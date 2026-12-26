@@ -1,0 +1,208 @@
+{
+  "pack": {
+    "version": 1,
+    "rules": [
+      {
+        "id": 101,
+        "point": "主动发动",
+        "bindTo": "current",
+        "order": {
+          "layer": 0,
+          "priority": 0,
+          "later": false
+        },
+        "requireAll": [],
+        "replace": null,
+        "body": {
+          "seq": {
+            "first": {
+              "act": {
+                "effect": "announce"
+              }
+            },
+            "rest": {
+              "seq": {
+                "first": {
+                  "act": {
+                    "effect": {
+                      "draw": {
+                        "who": "owner",
+                        "n": 1
+                      }
+                    }
+                  }
+                },
+                "rest": {
+                  "seq": {
+                    "first": {
+                      "act": {
+                        "effect": {
+                          "mark": {
+                            "n": 101
+                          }
+                        }
+                      }
+                    },
+                    "rest": {
+                      "act": {
+                        "effect": {
+                          "signal": {
+                            "name": "点兵完成"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": 102,
+        "point": "signal/点兵完成",
+        "bindTo": "actor",
+        "order": {
+          "layer": 0,
+          "priority": 0,
+          "later": false
+        },
+        "requireAll": [],
+        "replace": null,
+        "body": {
+          "ask": {
+            "yes": {
+              "seq": {
+                "first": {
+                  "act": {
+                    "effect": "announce"
+                  }
+                },
+                "rest": {
+                  "seq": {
+                    "first": {
+                      "act": {
+                        "effect": {
+                          "loseHp": {
+                            "who": "owner",
+                            "n": 1
+                          }
+                        }
+                      }
+                    },
+                    "rest": {
+                      "act": {
+                        "effect": {
+                          "draw": {
+                            "who": "owner",
+                            "n": 2
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "no": "skip"
+          }
+        }
+      },
+      {
+        "id": 103,
+        "point": "@distance",
+        "bindTo": "actor",
+        "order": {
+          "layer": 0,
+          "priority": 0,
+          "later": false
+        },
+        "requireAll": [
+          {
+            "marked": {
+              "n": 101
+            }
+          }
+        ],
+        "replace": {
+          "add": {
+            "n": -1
+          }
+        },
+        "body": "skip"
+      }
+    ],
+    "labels": [
+      {
+        "id": 101,
+        "title": "点兵",
+        "description": "出牌阶段限一次。摸一张牌，本回合你至其他角色的距离减一。随后发出点兵完成事件。"
+      },
+      {
+        "id": 102,
+        "title": "鸣鼓",
+        "description": "点兵完成后，你可以失去一点体力并摸两张牌。"
+      },
+      {
+        "id": 103,
+        "title": "疾行",
+        "description": "本回合点兵后，你至其他角色的距离减一，最小为一。"
+      }
+    ]
+  },
+  "board": {
+    "people": [
+      {
+        "general": "甲",
+        "hp": 4,
+        "cap": 4,
+        "equipment": [],
+        "linked": false,
+        "faceDown": false
+      },
+      {
+        "general": "乙",
+        "hp": 4,
+        "cap": 4,
+        "equipment": [],
+        "linked": false,
+        "faceDown": false
+      },
+      {
+        "general": "丙",
+        "hp": 4,
+        "cap": 4,
+        "equipment": [],
+        "linked": false,
+        "faceDown": false
+      }
+    ],
+    "slots": [
+      "pile",
+      "pile",
+      "pile",
+      "pile",
+      "pile",
+      "discard"
+    ],
+    "anchor": 0,
+    "turn": 1,
+    "extra": false,
+    "marks": [],
+    "extras": [],
+    "stopped": false
+  },
+  "event": {
+    "point": "主动发动",
+    "actor": 0,
+    "target": null,
+    "name": "",
+    "family": "",
+    "amount": 101,
+    "card": null
+  },
+  "choices": [
+    true
+  ]
+}

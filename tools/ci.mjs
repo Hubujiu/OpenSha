@@ -1,0 +1,52 @@
+import {spawnSync} from "node:child_process";
+import {mkdirSync,readFileSync,writeFileSync} from "node:fs";
+import {fileURLToPath} from "node:url";
+import {join} from "node:path";
+import assert from "node:assert/strict";
+import {plan} from "./ci/plan.mjs";
+
+process.chdir(fileURLToPath(new URL("../",import.meta.url)));
+const node=process.execPath,nsh=process.platform==="win32"?"nsh.exe":"nsh";
+const out=".nsh/ci/reports";
+mkdirSync(out,{recursive:true});
+const pr=process.argv[2]==="--plan";
+const suites=pr?JSON.parse(readFileSync(".nsh/ci/plan.json","utf8")):
+  process.argv.length>2?process.argv.slice(2):plan(null);
+assert.ok(suites.every(k=>["code","proof","art"].includes(k)),"Choose code, proof or art");
+assert.ok(Number(process.versions.node.split(".")[0])>=24,"Use Node 24+");
+assert.deepEqual(plan(["style-review/masters/portraits/new.png"]),["art"]);
+assert.deepEqual(plan(["README.md"]),[]);
+assert.ok(plan(["engine/game.ts"]).includes("proof"));
+assert.deepEqual(plan(["ui/board.tsx"]),["code"]);
+
+function run(exe,args,log){
+  console.log("> "+[exe===node?"node":exe,...args].join(" "));
+  const r=spawnSync(exe,args,{windowsHide:true,encoding:"utf8",timeout:20*60_000,maxBuffer:48*1024*1024});
+  const output=(r.stdout??"")+(r.stderr??"");
+  writeFileSync(join(out,log+".log"),output);
+  if(r.error)throw r.error;
+  if(r.status!==0){console.error(output.slice(-7000));throw Error(log+" failed ("+(r.status??r.signal)+")");}
+  console.log(output.trim().split(/\r?\n/).slice(log==="lean"?-6:-2).join("\n"));
+  return output;
+}
+
+for(const suite of suites){
+  const start=Date.now();
+  if(suite==="code"){
+    assert.match(run(nsh,["--version"],"compiler"),/nsh 0\.9\.0 \(24aaed6\)/);
+    run(nsh,["check"],"typecheck");
+    const report=join(out,"headless.xml");
+    run(nsh,["test","--junit",report],"headless");
+    const xml=readFileSync(report,"utf8");
+    assert.ok(xml.includes("<testcase")&&!/<(failure|error|skipped)\b/.test(xml),"Empty or incomplete tests");
+  }
+  if(suite==="proof"){
+    const result=run(node,["tools/verify.mjs"],"lean");
+    assert.match(result,/Audited [1-9][0-9]* theorem declarations/);
+    for(const t of ["Kernel.safe_run","Kernel.game_safety","Kernel.complete_contract","Ruleset.Replay.check_sound"])
+      assert.ok(result.includes("'OpenSha."+t+"'"),"Missing public guarantee: "+t);
+    assert.match(result,/Both checkers rejected [1-9][0-9]* modified traces/);
+  }
+  if(suite==="art")run(node,["tools/art/review.mjs",...(pr?[".nsh/ci/changes.json"]:[])],"art");
+  console.log("PASS "+suite+" "+((Date.now()-start)/1000).toFixed(1)+"s");
+}

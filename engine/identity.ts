@@ -1,0 +1,102 @@
+import { spend } from "./usage.ts";
+import { unwind } from "./triggers.ts";
+import type { Seat } from "./cards.ts";
+import { table, discard } from "./movement.ts";
+import { tick } from "./schedule.ts";
+import { initialHp, lifeCode, results, roleCode } from "./codes.ts";
+import { rule } from "./vm.ts";
+import { updateVitals } from "./health.ts";
+import type { Game, Player, Result } from "./model.ts";
+import { seatOrder } from "./rules.ts";
+import { clearZones, detach, draw, emit, shuffle, trace } from "./zones.ts";
+
+export function prepareDraft(g: Game) {
+  const config = g.scenario.identity;
+  if (!config) return deal(g);
+  const roles = [...config.roles];
+  shuffle(g, roles);
+  for (const p of g.players) p.role = roles[p.seat];
+  g.first = roles.indexOf("主公");
+  const all = [...config.generals];
+  shuffle(g, all);
+  const perSeat = Math.min(3, Math.floor(all.length / g.players.length));
+  g.draft = { pool: g.players.map(() => all.splice(0, perSeat)), order: seatOrder(g, g.first) };
+  g.prompt = { kind: "draft", actor: g.first };
+}
+
+export function chooseGeneral(g: Game, actor: Seat, index: number) {
+  const draft = g.draft!;
+  const p = g.players[actor];
+  p.general = draft.pool[actor][index];
+  emit(g, { type: "selected", actor });
+  draft.order.shift();
+  if (draft.order.length) {
+    g.prompt = { kind: "draft", actor: draft.order[0] };
+    return;
+  }
+  g.draft = null;
+  deal(g);
+}
+
+function deal(g: Game) {
+  shuffle(g, g.drawPile);
+  g.initialOrder = [...g.drawPile];
+  for (const seat of seatOrder(g, g.first)) {
+    const p = g.players[seat];
+    if (p.general && g.scenario.identity) p.maxHp = p.hp = initialHp(p.general.hp,p.role!,g.players.length);
+    draw(g, p, g.scenario.initialHand);
+  }
+  g.stack.push({ kind: "start", seat: g.first });
+}
+
+export function finish(g: Game, result: Result, winners: Seat[]) {
+  g.result = result;
+  g.winners = winners;
+  g.prompt = null;
+  if (g.turn.pending) spend(g,"fizzle");
+  unwind(g);
+  g.extraTurns = [];
+  for (const id of g.resolving) discard(g,id,table);
+  g.resolving = [];
+  g.market = [];
+  emit(g, { type: "result", winner: result });
+}
+
+// Identity victory is checked immediately upon death, before rewards and
+// before any remaining targets. Dead loyalists still share a lord victory.
+export function identityOutcome(g: Game) {
+  const alive = g.players.filter(p => p.life !== "dead");
+  const code = rule("outcome", Number(g.players[g.first].life !== "dead"), alive.length,
+    alive.filter(p => p.role === "反贼").length, alive.filter(p => p.role === "内奸").length);
+  const winner = results[code];
+  if (winner) finish(g, winner, g.players.filter(p =>
+    rule("winner",code,roleCode[p.role!],lifeCode[p.life]) === 1).map(p=>p.seat));
+}
+
+export function fall(g: Game, p: Player, source: Seat | null) {
+  g.stack = g.stack.filter(e=>e.kind !== "rescue" || e.target !== p.seat);
+  updateVitals(g,p,"death",0);
+  tick(g,"death",p.seat);
+  trace(g, { point: "死亡", actor: p.seat });
+  p.faceDown = p.linked = false;
+  p.shield = 0;
+  emit(g, { type: "death", actor: p.seat });
+  if (g.scenario.identity) {
+    const start = g.transfers.length;
+    const credit = source !== null && g.players[source].life === "alive" ? source : null;
+    identityOutcome(g);
+    const killer = credit === null ? null : g.players[credit];
+    const award = rule("reward",results.findIndex(name=>name===g.result),killer ? roleCode[killer.role!] : 4,roleCode[p.role!]);
+    if (killer && award === 1) draw(g,killer,3);
+    if (killer && award === 2) {
+      emit(g, { type: "penalty", actor: killer.seat });
+      for (const card of [...killer.hand, ...Object.values(killer.equipment)]) {
+        discard(g,card,detach(g,killer,card));
+      }
+    }
+    // A decisive death may already have swept the processing zone. Such
+    // cleanup is separate from award transfers, which must then be empty.
+    g.deaths.push({victim:p.seat,credit,start,stop:g.result === null ? g.transfers.length : start});
+  }
+  clearZones(g, p);
+}

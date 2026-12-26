@@ -1,0 +1,315 @@
+{
+  "version": 1,
+  "id": "training-duel-1",
+  "seats": [
+    {
+      "name": "先锋",
+      "team": 0,
+      "hp": 4
+    },
+    {
+      "name": "守将",
+      "team": 1,
+      "hp": 4
+    }
+  ],
+  "cards": [
+    {
+      "name": "试锋",
+      "aim": "other",
+      "copies": [
+        {
+          "suit": "♠",
+          "rank": 1
+        },
+        {
+          "suit": "♠",
+          "rank": 2
+        },
+        {
+          "suit": "♠",
+          "rank": 3
+        },
+        {
+          "suit": "♠",
+          "rank": 4
+        },
+        {
+          "suit": "♠",
+          "rank": 5
+        },
+        {
+          "suit": "♠",
+          "rank": 6
+        },
+        {
+          "suit": "♠",
+          "rank": 7
+        },
+        {
+          "suit": "♠",
+          "rank": 8
+        },
+        {
+          "suit": "♠",
+          "rank": 9
+        },
+        {
+          "suit": "♠",
+          "rank": 10
+        }
+      ]
+    },
+    {
+      "name": "养息",
+      "aim": "self",
+      "copies": [
+        {
+          "suit": "♥",
+          "rank": 1
+        },
+        {
+          "suit": "♥",
+          "rank": 2
+        },
+        {
+          "suit": "♥",
+          "rank": 3
+        }
+      ]
+    }
+  ],
+  "initialHand": 3,
+  "drawCount": 2,
+  "pack": {
+    "version": 1,
+    "rules": [
+      {
+        "id": 201,
+        "point": "卡牌效果",
+        "bindTo": {
+          "card": {
+            "name": "试锋"
+          }
+        },
+        "order": {
+          "layer": 2,
+          "priority": 0,
+          "later": false
+        },
+        "requireAll": [],
+        "replace": null,
+        "body": {
+          "seq": {
+            "first": {
+              "act": {
+                "effect": {
+                  "signal": {
+                    "name": "迎击"
+                  }
+                }
+              }
+            },
+            "rest": {
+              "act": {
+                "effect": {
+                  "damage": {
+                    "who": "target",
+                    "n": 1,
+                    "element": "normal"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": 202,
+        "point": "signal/迎击",
+        "bindTo": "target",
+        "order": {
+          "layer": 0,
+          "priority": 0,
+          "later": false
+        },
+        "requireAll": [],
+        "replace": null,
+        "body": {
+          "ask": {
+            "yes": {
+              "seq": {
+                "first": {
+                  "act": {
+                    "effect": "announce"
+                  }
+                },
+                "rest": {
+                  "act": {
+                    "effect": {
+                      "draw": {
+                        "who": "owner",
+                        "n": 1
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "no": "skip"
+          }
+        }
+      },
+      {
+        "id": 203,
+        "point": "卡牌效果",
+        "bindTo": {
+          "card": {
+            "name": "养息"
+          }
+        },
+        "order": {
+          "layer": 2,
+          "priority": 0,
+          "later": false
+        },
+        "requireAll": [],
+        "replace": null,
+        "body": {
+          "branch": {
+            "test": {
+              "injured": {
+                "who": "owner"
+              }
+            },
+            "yes": {
+              "act": {
+                "effect": {
+                  "heal": {
+                    "who": "owner",
+                    "n": 1
+                  }
+                }
+              }
+            },
+            "no": {
+              "act": {
+                "effect": {
+                  "draw": {
+                    "who": "owner",
+                    "n": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": 204,
+        "point": "扣减体力后",
+        "bindTo": {
+          "general": {
+            "name": "守将"
+          }
+        },
+        "order": {
+          "layer": 0,
+          "priority": 0,
+          "later": false
+        },
+        "requireAll": [
+          {
+            "isActor": {
+              "who": "owner"
+            }
+          }
+        ],
+        "replace": null,
+        "body": {
+          "ask": {
+            "yes": {
+              "seq": {
+                "first": {
+                  "act": {
+                    "effect": "announce"
+                  }
+                },
+                "rest": {
+                  "act": {
+                    "effect": {
+                      "draw": {
+                        "who": "owner",
+                        "n": 1
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "no": "skip"
+          }
+        }
+      },
+      {
+        "id": 205,
+        "point": "@drawCount",
+        "bindTo": {
+          "seat": {
+            "index": 0
+          }
+        },
+        "order": {
+          "layer": 0,
+          "priority": 0,
+          "later": false
+        },
+        "requireAll": [
+          {
+            "isTurn": {
+              "who": "owner"
+            }
+          },
+          {
+            "turnIs": {
+              "n": 1
+            }
+          }
+        ],
+        "replace": {
+          "set": {
+            "n": 1
+          }
+        },
+        "body": "skip"
+      }
+    ],
+    "labels": [
+      {
+        "id": 201,
+        "title": "试锋",
+        "description": "选择另一人。其可以先摸一张牌，随后受到一点伤害。"
+      },
+      {
+        "id": 202,
+        "title": "应战",
+        "description": ""
+      },
+      {
+        "id": 203,
+        "title": "养息",
+        "description": "若你已受伤，回复一点体力。否则摸一张牌。"
+      },
+      {
+        "id": 204,
+        "title": "整阵",
+        "description": ""
+      },
+      {
+        "id": 205,
+        "title": "先手",
+        "description": ""
+      }
+    ]
+  }
+}

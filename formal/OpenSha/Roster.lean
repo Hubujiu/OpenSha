@@ -1,0 +1,55 @@
+import Lean.Data.Json
+import Std
+
+namespace OpenSha.Roster
+
+structure Hero where
+  name : String
+  faction : String
+  gender : String
+  hp : Nat
+  skills : List String
+  deriving Lean.ToJson
+
+def roster : List Hero := [
+  ⟨"曹操","魏","男",4,["奸雄","护驾"]⟩,
+  ⟨"司马懿","魏","男",3,["反馈","鬼才"]⟩,
+  ⟨"夏侯惇","魏","男",4,["刚烈"]⟩,
+  ⟨"张辽","魏","男",4,["突袭"]⟩,
+  ⟨"许褚","魏","男",4,["裸衣"]⟩,
+  ⟨"郭嘉","魏","男",3,["天妒","遗计"]⟩,
+  ⟨"甄姬","魏","女",3,["倾国","洛神"]⟩,
+  ⟨"刘备","蜀","男",4,["仁德","激将"]⟩,
+  ⟨"关羽","蜀","男",4,["武圣"]⟩,
+  ⟨"张飞","蜀","男",4,["咆哮"]⟩,
+  ⟨"诸葛亮","蜀","男",3,["观星","空城"]⟩,
+  ⟨"赵云","蜀","男",4,["龙胆"]⟩,
+  ⟨"马超","蜀","男",4,["马术","铁骑"]⟩,
+  ⟨"黄月英","蜀","女",3,["集智","奇才"]⟩,
+  ⟨"孙权","吴","男",4,["制衡","救援"]⟩,
+  ⟨"甘宁","吴","男",4,["奇袭"]⟩,
+  ⟨"吕蒙","吴","男",4,["克己"]⟩,
+  ⟨"黄盖","吴","男",4,["苦肉"]⟩,
+  ⟨"周瑜","吴","男",3,["英姿","反间"]⟩,
+  ⟨"大乔","吴","女",3,["国色","流离"]⟩,
+  ⟨"陆逊","吴","男",3,["谦逊","连营"]⟩,
+  ⟨"孙尚香","吴","女",3,["结姻","枭姬"]⟩,
+  ⟨"华佗","群","男",3,["急救","青囊"]⟩,
+  ⟨"吕布","群","男",4,["无双"]⟩,
+  ⟨"貂蝉","群","女",3,["离间","闭月"]⟩]
+
+def names := roster.map Hero.name
+def lookup (name : String) := roster.find? (fun h => h.name == name)
+def base (name : String) := ((lookup name).map Hero.hp).getD 0
+def has (name skill : String) : Bool := ((lookup name).map (·.skills.contains skill)).getD false
+
+theorem roster_size : names.length = 25 := by decide
+theorem roster_unique : names.Nodup := by decide
+theorem no_empty : "" ∉ names := by decide
+theorem base_range : ∀ n ∈ names, base n = 3 ∨ base n = 4 := by
+  have valid : names.all (fun name => base name == 3 || base name == 4) = true := by decide
+  simpa only [List.all_eq_true, Bool.or_eq_true, beq_iff_eq] using valid
+theorem only_zhang_fei : names.filter (fun n => has n "咆哮") = ["张飞"] := by decide
+theorem only_hua_tuo : names.filter (fun n => has n "急救") = ["华佗"] := by decide
+
+end OpenSha.Roster

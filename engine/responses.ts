@@ -1,0 +1,152 @@
+import { processCard } from "./movement.ts";
+import { useTimings } from "./model.ts";
+import type { Assist, Defense, Effect, Game, Reply, Request, Response, Use } from "./model.ts";
+import { assistants, seatOrder, has, item, responses } from "./rules.ts";
+import { isBlack } from "./cards.ts";
+import { commit } from "./use.ts";
+import { def, detach, emit, pick, settle } from "./zones.ts";
+import { rule } from "./vm.ts";
+
+export function ask(g: Game, q: Response) {
+  const canCall = (q.kind === "evade" || q.kind === "duel" || q.kind === "borrow") && assistants(g,q).length > 0;
+  if (g.players[q.actor].life !== "dead" && (canCall || responses(g, q).length)) g.prompt = q;
+  else answer(g, q, null);
+}
+
+export function requestHelp(g: Game, request: Request, seats: number[]) {
+  if (g.players[request.actor].life === "dead") return;
+  const [actor, ...rest] = seats;
+  if (actor !== undefined) g.stack.push({ kind: "assist", actor, request, rest });
+  else if (request.kind === "evade" && request.attack.helpOffered) g.stack.push(request.attack);
+  else if (request.kind !== "lordAttack") ask(g, { ...request, called: true });
+}
+
+export function assist(g: Game, q: Assist) {
+  const { actor, request } = q;
+  if (request.kind === "evade" && !q.checked && item(g, g.players[actor], "armor") === "八卦阵") {
+    const checked = { ...q, checked: true };
+    pick(g, actor, "护驾 · 八卦阵", [
+      { label: "判定出闪", priority: 1, steps: [{ kind: "judgeStart", judge: { actor, reason: "八卦阵", assist: checked } }] },
+      { label: "放弃判定", steps: [checked] },
+    ]);
+  } else ask(g, q);
+}
+
+function defended(g: Game, q: Defense) {
+  if (q.kind === "evade") {
+    if ((q.attack.needed ?? 1) > 1) g.stack.push({ ...q.attack, needed: 1, helpOffered: false });
+    else g.stack.push({ kind: "miss", attack: q.attack });
+  } else if (q.kind === "duel") {
+    if ((q.needed ?? 1) > 1) {
+      g.stack.push({ kind: "duel", source: q.source, target: q.actor, needed: 1, card: q.card });
+    } else if (!q.invasion) {
+      g.stack.push({ kind: "duel", source: q.actor, target: q.source, needed: has(g.players[q.actor], "无双") ? 2 : 1, card: q.card });
+    }
+  }
+}
+
+export function helped(g: Game, q: Request) {
+  if (q.kind === "evade" || q.kind === "duel") defended(g, q);
+}
+
+export function answer(g: Game, q: Response, reply: Reply | null) {
+  const { actor } = q;
+  const p = g.players[actor];
+  if (!reply) return resolveReply(g,q,null);
+  if (q.kind === "rescue") {
+    // A rescue is a card use, with the same trigger windows as a proactive
+    // use. An outstanding rescue continues only if the patient is still dying.
+    g.stack.push({kind:"rescue",source:q.source,target:q.target,seats:[actor,...q.rest]});
+    commit(g,{actor,card:reply.card,as:reply.as,materials:reply.materials,target:q.target,rescuing:true},false);
+    return;
+  }
+  if (q.kind === "borrow") {
+    commit(g, { actor, card: reply.card, as: reply.as, materials: reply.materials, target: q.target }, false);
+    return;
+  }
+  if (q.kind === "assist" && (q.request.kind === "lordAttack" || q.request.kind === "borrow")) {
+    // The ally pays the actual card. Its color, nature and materials remain
+    // intact, but the lord is the user and the source of any damage.
+    const r = q.request;
+    emit(g, { type: "respond", actor, card: reply.card, as: reply.as });
+    commit(g, { actor:r.actor, target:r.target, card:reply.card, as:reply.as, materials:reply.materials }, false, actor, r.kind === "lordAttack");
+    return;
+  }
+  const costs = reply.materials ?? [reply.card];
+  const silver = actor !== g.turn.seat && item(g,p,"weapon") === "银月枪" && costs.length > 0 &&
+    costs.every(id => p.hand.includes(id) && isBlack(g.scenario.cards[id]));
+  g.stack.push({kind:"resolveReply",prompt:q,reply});
+  if (silver) g.stack.push({ kind:"silver",actor });
+  for (const card of costs) {
+    processCard(g,card,detach(g,p,card));
+  }
+  emit(g, { type: "respond", actor, card: reply.card, as: reply.as });
+  if (g.turn.seat === actor && g.turn.phase === "play" && def(g, reply).effect.kind === "attack") {
+    g.turn.flags.push("usedAttack");
+  }
+}
+
+export function resolveReply(g: Game, q: Response, reply: Reply | null) {
+  const {actor} = q;
+  const p = g.players[actor];
+  const costs = reply ? reply.materials ?? [reply.card] : [];
+  switch (q.kind) {
+    case "assist":
+      if (reply) g.stack.push({ kind: "helped", request: q.request });
+      else g.stack.push({ kind: "request", request: q.request, seats: q.rest });
+      break;
+    case "evade":
+      if (!reply) g.stack.push({ kind: "hit", attack: q.attack });
+      else defended(g,q);
+      break;
+    case "borrow": {
+      const card = p.equipment.weapon;
+      if (card != null) g.stack.push({ kind: "take", actor: q.source, target: actor, card, obtain: true });
+      break;
+    }
+    case "duel":
+      if (!reply) {
+        const bonus = !q.invasion && q.source === g.turn.seat && g.turn.flags.includes("裸衣") ? 1 : 0;
+        g.stack.push({ kind: "damage", source: q.source, target: actor, damage: 1 + bonus,
+          nature: "normal", spread: false, card: q.card });
+      } else defended(g,q);
+      break;
+    case "counter": {
+      if (!reply) {
+        g.stack.push({ kind: "counter", use: q.use, cancelled: q.cancelled, seats: q.rest, chain: q.chain });
+        return;
+      }
+      const chain = q.chain ?? [];
+      const use: Use = { actor, card: reply.card, target: chain.at(-1)?.actor ?? q.use.actor, as: reply.as, materials: costs };
+      const seats = seatOrder(g, g.turn.seat).filter(s => s !== actor);
+      g.stack.push({ kind: "counter", use: q.use, cancelled: rule("toggle", Number(q.cancelled)) === 1, seats, chain: [...chain, use] });
+      for (const point of useTimings.slice(2, 8).reverse()) g.stack.push({ kind: "time", point, use });
+      for (const point of useTimings.slice(0, 2).reverse()) g.stack.push({ kind: "time", point, use });
+      return;
+    }
+    case "rescue": {
+      g.stack.push({ kind: "rescue", source: q.source, target: q.target, seats: q.rest });
+      break;
+    }
+  }
+  for (const card of costs) settle(g, card);
+}
+
+export function followCounter(g: Game, e: Extract<Effect, { kind: "counter" }>) {
+  const [actor, ...rest] = e.seats;
+  if (actor != null) {
+    ask(g, { kind: "counter", actor, rest, use: e.use, cancelled: e.cancelled, chain: e.chain });
+    return;
+  }
+  // Resolve the last counter first. Until that point every earlier counter
+  // stays in the processing zone and cannot be drawn by a nested skill.
+  g.stack.push(e.cancelled ? { kind: "cancel", use: e.use } : { kind: "perform", use: e.use });
+  const chain = e.chain ?? [];
+  for (let i = 0; i < chain.length; i++) {
+    const use = chain[i];
+    for (const card of use.materials ?? [use.card]) g.stack.push({ kind: "settle", card });
+    for (const point of useTimings.slice(10).reverse()) g.stack.push({ kind: "time", point, use });
+    if ((chain.length - i) % 2 === 0) g.stack.push({ kind: "cancel", use });
+    else for (const point of useTimings.slice(8,10).reverse()) g.stack.push({ kind: "time", point, use });
+  }
+}

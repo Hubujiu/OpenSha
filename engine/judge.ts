@@ -1,0 +1,117 @@
+import { table, deck, move, delay, processCard, discard, receive } from "./movement.ts";
+import { isBlack, matches, pip } from "./cards.ts";
+import type { CardId, Seat } from "./cards.ts";
+import type { Effect, Game, Judge, Option, Use } from "./model.ts";
+import { seatOrder, has } from "./rules.ts";
+import { def, detach, emit, pick, remove, takeTop, trace } from "./zones.ts";
+import { rule } from "./vm.ts";
+
+/** A delayed trick stays in the judging zone until its owner's judgement
+ * phase. The trick and the revealed judgement card are different objects. */
+export function delayed(g: Game, card: CardId) {
+  const p = g.players[g.turn.seat];
+  const i = p.delays.findIndex(d => d.card === card);
+  if (p.life !== "alive" || i < 0) return;
+  const [entry] = p.delays.splice(i, 1);
+  processCard(g,card,delay(p.seat));
+  const use = { actor: entry.source, card, target: p.seat, judging: true, as: entry.as };
+  g.stack.push({ kind: "settle", card }, { kind: "target", use });
+}
+
+export function transfer(g: Game, use: Use) {
+  const e = def(g, use).effect;
+  if (e.kind !== "delay" || !e.lightning) return;
+  const next = seatOrder(g, use.target! + 1).find(i => i !== use.target &&
+    !g.players[i].delays.some(d => def(g, d).name === def(g, use).name));
+  if (next === undefined) return;
+  remove(g.resolving, use.card);
+  move(g,use.card,table,delay(next));
+  g.players[next].delays.push({ source: use.actor, card: use.card, as: use.as });
+}
+
+export function startJudge(g: Game, judge: Judge) {
+  const revealed = takeTop(g);
+  if (revealed === null) {
+    if (judge.use) {
+      emit(g, { type: "judgement", actor: judge.actor, card: judge.use.card, revealed: null, hit: false });
+      transfer(g, judge.use);
+    }
+    if (judge.attack) g.stack.push(judge.reason === "铁骑" ? judge.attack : { kind: "evade", attack: judge.attack });
+    if (judge.assist) g.stack.push(judge.assist);
+    return;
+  }
+  processCard(g,revealed,deck);
+  g.stack.push({ kind: "replaceJudge", judge, revealed, seats: seatOrder(g, g.turn.seat) });
+  trace(g, { point: "判定牌生效前", actor: judge.actor, card: revealed });
+}
+
+export function replaceJudge(g: Game, judge: Judge, revealed: CardId, seats: Seat[]) {
+  const [actor, ...rest] = seats;
+  if (actor === undefined) {
+    g.stack.push({ kind: "judgeResult", judge, revealed });
+    return;
+  }
+  const p = g.players[actor];
+  const name = has(p, "鬼才") ? "鬼才" : has(p, "鬼道") ? "鬼道" : "";
+  const ids = name === "鬼才" ? p.hand : name === "鬼道"
+    ? [...p.hand, ...Object.values(p.equipment)].filter(id => isBlack(g.scenario.cards[id])) : [];
+  const next: Effect = { kind: "replaceJudge", judge, revealed, seats: rest };
+  if (!ids.length) { g.stack.push(next); return; }
+  const choices: Option[] = ids.map(card => ({
+    card, label: g.scenario.cards[card].name,
+    steps: [{ kind: "swapJudge", actor, card, old: revealed, name }, { ...next, revealed: card }],
+  }));
+  choices.push({ label: "不改判", priority: 1, steps: [next] });
+  pick(g, actor, name + " · " + pip(g.scenario.cards[revealed]), choices);
+}
+
+export function swapJudge(g: Game, e: Extract<Effect, { kind: "swapJudge" }>) {
+  const p = g.players[e.actor];
+  const source = detach(g,p,e.card);
+  remove(g.resolving, e.old);
+  if (e.name === "鬼道") receive(g,p,e.old,table);
+  else discard(g,e.old,table);
+  processCard(g,e.card,source);
+  emit(g, { type: "skill", actor: e.actor, name: e.name });
+}
+
+export function judgeResult(g: Game, judge: Judge, revealed: CardId) {
+  const { actor, reason, use, attack } = judge;
+  const card = g.scenario.cards[revealed];
+  const red = !isBlack(card);
+  const after: Effect[] = [];
+  if (use) {
+    const e = def(g, use).effect;
+    if (e.kind !== "delay") throw new Error("Invalid delay");
+    const mode = ["乐不思蜀","兵粮寸断","闪电"].indexOf(def(g,use).name);
+    const hit = mode < 0 ? matches(card, e.when)
+      : rule("delayHit", mode, ["♠","♥","♣","♦"].indexOf(card.suit),card.rank) === 1;
+    emit(g, { type: "judgement", actor, card: use.card, revealed, hit });
+    if (!hit) transfer(g, use);
+    else if (e.then.kind === "skip") g.turn.skipped.push(e.then.phase);
+    else after.push({ kind: "damage", source: e.lightning ? null : use.actor,
+      target: actor, damage: e.then.amount, nature: e.then.nature, spread: true, card: use.card });
+  } else {
+    emit(g, { type: "judge", actor, card: revealed, name: reason });
+    if (reason === "八卦阵" && attack) {
+      if (!red) after.push({ kind: "evade", attack });
+      else if ((attack.needed ?? 1) > 1) after.push({ ...attack, needed: 1, helpOffered: false });
+      else after.push({ kind: "miss", attack });
+    }
+    if (judge.assist) after.push(red ? { kind: "helped", request: judge.assist.request } : judge.assist);
+    if (reason === "铁骑" && attack) after.push(red ? { kind: "hit", attack } : attack);
+    if (reason === "洛神" && !red) after.push({ kind: "skill", actor, name: "洛神" });
+    if (reason === "刚烈" && card.suit !== "♥" && judge.source != null) {
+      after.push({ kind: "retaliate", actor, target: judge.source });
+    }
+  }
+  g.stack.push(...after.reverse(), { kind: "settle", card: revealed });
+  if (reason === "洛神" && !red) g.stack.push({ kind: "gain", actor, card: revealed });
+  trace(g, { point: "判定牌生效后", actor, card: revealed });
+  if (has(g.players[actor], "天妒")) {
+    pick(g, actor, "天妒 · " + pip(card), [
+      { label: "获得判定牌", priority: 2, steps: [{ kind: "gain", actor, card: revealed }] },
+      { label: "放弃", steps: [] },
+    ]);
+  }
+}

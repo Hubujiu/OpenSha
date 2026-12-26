@@ -1,0 +1,74 @@
+import OpenSha
+import Lean
+
+open OpenSha Lean
+
+structure Transcript where
+  initial : Frame
+  moves : List Entry
+  deriving FromJson
+
+def validate (t : Transcript) (complete : Bool) : Except String Frame := do
+  let result := Kernel.audited t.initial t.moves complete
+  if let some last := result then return last
+  -- Only the failure path is replayed for a human-readable diagnostic.
+  unless Kernel.opening t.initial do
+    throw "invalid initial frame"
+  let mut s := t.initial
+  for e in t.moves do
+    unless Kernel.accepts s e do
+      throw s!"rejected after revision {s.revision}, actor {s.actor}, action {e.action.kind}"
+    s := e.next
+  if complete && s.result == 0 then throw "incomplete game"
+  throw "extension journal does not match the rule interpreter or the submitted choices"
+
+def validateFile (path : System.FilePath) (complete : Bool) : IO Unit := do
+  let h ← IO.FS.Handle.mk path .read
+  let mut games := 0
+  let mut steps := 0
+  repeat
+    let line ← h.getLine
+    if line.isEmpty then break
+    let checked := do
+      let json ← Json.parse line
+      let transcript ← fromJson? json
+      validate transcript complete
+    match checked with
+    | .error msg => throw (IO.userError s!"game {games+1}: {msg}")
+    | .ok s =>
+      games := games + 1
+      steps := steps + s.revision
+  if games = 0 then throw (IO.userError "empty transcript set")
+  let label := if complete then (if games = 1 then "complete match" else "complete matches")
+    else if games = 1 then "game prefix" else "game prefixes"
+  let unit := if steps = 1 then "move" else "moves"
+  IO.println s!"Lean accepted {games} {label}, {steps} submitted {unit}."
+
+def jsonFile (path : System.FilePath) : IO Json := do
+  IO.ofExcept (Json.parse (← IO.FS.readFile path))
+
+def main (args : List String) : IO UInt32 := do
+  try
+    match args with
+    | ["generate",path] => IO.FS.writeFile path exported
+    | ["samples",path] => IO.FS.writeFile path (toJson samples).compress
+    | ["verify",path] => validateFile path true
+    | ["prefix",path] => validateFile path false
+    | ["check-pack",path] =>
+      let json ← jsonFile path
+      let pack : Ruleset.Pack ← IO.ofExcept (fromJson? json)
+      unless toJson pack == json && pack.ok do throw (IO.userError "invalid rule pack or unknown fields")
+      IO.println s!"Lean accepted {pack.rules.length} rules."
+    | ["audit-pack",path] =>
+      let bundle : Ruleset.Replay.Bundle ← IO.ofExcept (fromJson? (← jsonFile path))
+      unless Ruleset.Replay.check bundle do throw (IO.userError "invalid rule journal")
+      IO.println s!"Lean accepted {bundle.journal.length} rule observations."
+    | ["run-pack",path] =>
+      let r : Ruleset.Request ← IO.ofExcept (fromJson? (← jsonFile path))
+      let result ← IO.ofExcept (Ruleset.inspectRequest r)
+      IO.println (toJson result).compress
+    | _ => throw (IO.userError "usage: rules (generate|samples|verify|prefix|check-pack|run-pack|audit-pack) FILE")
+    return 0
+  catch err =>
+    IO.eprintln s!"OpenSha: {err}"
+    return 1

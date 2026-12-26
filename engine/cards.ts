@@ -1,0 +1,103 @@
+import { loadPack } from "./ruleset/pack.ts";
+
+/** Only primitives live here. Names, card counts, seats and numbers belong
+ * to the supplied scenario; a CardId is an index into its physical cards. */
+export type Seat = number;
+export type CardId = number;
+export type Team = number;
+export type Nature = "normal" | "fire" | "thunder";
+export type Slot = "weapon" | "armor" | "offensive" | "defensive" | "treasure";
+export type Role = "主公" | "忠臣" | "反贼" | "内奸";
+export type General = {
+  readonly name: string;
+  readonly hp: number;
+  readonly gender: "男" | "女";
+  readonly faction: "魏" | "蜀" | "吴" | "群";
+  readonly skills: readonly string[];
+};
+export type Suit = "♠" | "♥" | "♣" | "♦";
+export type Condition = {
+  suit?: Suit;
+  color?: "red" | "black";
+  min?: number;
+  max?: number;
+  not?: boolean;
+};
+
+export type Hit = { kind: "damage"; amount: number; nature: Nature };
+export type Behaviour =
+  | { kind: "attack"; nature: Nature; amount: number; aim: "other" | "allOthers"; ranged: boolean; limited: boolean }
+  | { kind: "evade" | "counter" | "wine" | "borrow" | "fireAttack" | "harvest" | "invasion" | "massHeal" }
+  | { kind: "remove"; obtain: boolean; distance?: number }
+  | { kind: "recover"; amount: number; selfOnly?: boolean }
+  | { kind: "draw"; amount: number }
+  | { kind:"program"; aim:"self" | "any" | "other" | "allOthers" }
+  | { kind: "challenge" }
+  | { kind: "status"; flag: "linked" | "faceDown"; aim: "any" | "other"; recast?: boolean }
+  | { kind: "equipment"; slot: Slot; value: number; consumable?: boolean }
+  | { kind: "delay"; when: Condition; then: Hit | { kind: "skip"; phase: "draw" | "play" };
+      distance?: number; lightning?: boolean };
+
+export interface Card {
+  readonly name: string;
+  readonly suit: Suit;
+  readonly rank: number;
+  readonly effect: Behaviour;
+  readonly counterable?: boolean;
+  readonly family?: "基本" | "锦囊" | "延时" | "装备";
+}
+
+export interface Scenario {
+  /** A stable identifier including the revision of this rule set. */
+  readonly id: string;
+  readonly seats: readonly { team: Team; maxHp: number; general?:General }[];
+  readonly cards: readonly Card[];
+  readonly initialHand: number;
+  readonly drawCount: number;
+  readonly attackLimit: number;
+  readonly baseRange: number;
+  readonly identity?: { roles: readonly Role[]; generals: readonly General[] };
+  /** Portable, local JSON. Callbacks are never accepted. */
+  readonly rulePack?: string;
+}
+
+export const isBlack = (c: Card) => c.suit === "♠" || c.suit === "♣";
+export const pip = (c: Card) => c.suit + (["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"][c.rank]);
+
+export function matches(card: Card, rule: Condition): boolean {
+  const match = (!rule.color || (isBlack(card) ? "black" : "red") === rule.color)
+    && (!rule.suit || card.suit === rule.suit)
+    && card.rank >= (rule.min ?? 1) && card.rank <= (rule.max ?? 13);
+  return rule.not ? !match : match;
+}
+
+export function checkScenario(s: Scenario) {
+  const count = (n: number, min = 0) => Number.isSafeInteger(n) && n >= min;
+  if ("triggers" in s) throw new Error("Executable triggers are unsupported. Supply a local JSON rulePack.");
+  const book = loadPack(!!s.identity,s.rulePack);
+  if (s.identity && (s.identity.roles.length !== s.seats.length ||
+      s.identity.roles.filter(r => r === "主公").length !== 1 ||
+      s.identity.generals.length < s.seats.length ||
+      new Set(s.identity.generals.map(h => h.name)).size !== s.identity.generals.length ||
+      s.identity.generals.some(h => !count(h.hp, 1)))) throw new Error("Invalid identity setup");
+  if (!s.id || new Set(s.seats.map(p => p.team)).size < 2 ||
+      s.seats.some(p => !count(p.team) || !count(p.maxHp, 1)) ||
+      !count(s.initialHand) || !count(s.drawCount) || !count(s.attackLimit) || !count(s.baseRange, 1) ||
+      !s.cards.length || s.initialHand * s.seats.length > s.cards.length) {
+    throw new Error("Invalid scenario");
+  }
+  for (const c of s.cards) {
+    const e = c.effect;
+    if (e.kind === "program" && (!["self","other","any","allOthers"].includes(e.aim) ||
+        !book.rules.some(r=>r.point === "卡牌效果" && typeof r.bindTo === "object" &&
+          "card" in r.bindTo && r.bindTo.card.name === c.name && r.body !== "skip"))) {
+      throw new Error("Missing card program: " + c.name);
+    }
+    if (!c.name || !count(c.rank, 1) || c.rank > 13 || !["♠", "♥", "♣", "♦"].includes(c.suit)
+        || ("amount" in e && !count(e.amount, 1)) || (e.kind === "equipment" && !count(e.value, 1))
+        || (e.kind === "delay" && e.then.kind === "damage" && !count(e.then.amount, 1))) {
+      throw new Error("Invalid physical card: " + c.name);
+    }
+  }
+  return book;
+}
