@@ -1,0 +1,150 @@
+import { spend } from "./usage.ts";
+import { table, stored, gear, receive, move, discard } from "./movement.ts";
+import { damage, heal, lose } from "./damage.ts";
+import { fall } from "./identity.ts";
+import { delayed, judgeResult, replaceJudge, startJudge, swapJudge, transfer } from "./judge.ts";
+import type { Effect, Game, Option } from "./model.ts";
+import { useTimings } from "./model.ts";
+import { ask, assist, followCounter, helped, requestHelp, resolveReply } from "./responses.ts";
+import { distance, has, reach } from "./rules.ts";
+import { afterDamage, bequeath, guess, retaliate, selectSkill, skill, stars } from "./skills.ts";
+import { applyCard, beginTarget, commit, perform, validateTarget } from "./use.ts";
+import { runFrame, recordTarget } from "./triggers.ts";
+import { defend, hit, ice, miss, silver, twin } from "./weapons.ts";
+import { detach, draw, emit, pick, randomIndex, remove, settle, trace } from "./zones.ts";
+
+type CardEffect = Exclude<Effect, { kind: "start" | "phase" | "skip" | "phaseBody" | "resume" | "next" | "extraTurn" }>;
+export function resolveEffect(g: Game, e: CardEffect) {
+  switch (e.kind) {
+    case "resolveReply": resolveReply(g,e.prompt,e.reply); break;
+    case "assist": assist(g, e); break;
+    case "helped": helped(g, e.request); break;
+    case "request": requestHelp(g, e.request, e.seats); break;
+    case "silver": silver(g, e.actor); break;
+    case "twin": twin(g, e.source, e.target); break;
+    case "bus": runFrame(g,e.frame); break;
+    case "closeDrink": if (g.turn.pending) spend(g,"fizzle"); break;
+    case "targetCheck": recordTarget(g,e.use); break;
+    case "time":
+      if (e.point === useTimings[3] && g.stack.some(x=>x.kind === "target" && x.use === e.use))
+        g.stack.push({kind:"targetCheck",use:e.use});
+      trace(g, { point: e.point, actor: e.use.actor, target: e.use.target, card: e.use.card, as: e.use.as });
+      break;
+    case "cancel":
+      emit(g, { type: "cancel", actor: e.use.actor, card: e.use.card, as: e.use.as });
+      if (e.use.judging) g.stack.push({ kind: "transfer", use: e.use });
+      break;
+    case "judge": delayed(g, e.card); break;
+    case "judgeStart": startJudge(g, e.judge); break;
+    case "replaceJudge": replaceJudge(g, e.judge, e.revealed, e.seats); break;
+    case "swapJudge": swapJudge(g, e); break;
+    case "judgeResult": judgeResult(g, e.judge, e.revealed); break;
+    case "transfer": transfer(g, e.use); break;
+    case "target": beginTarget(g, e.use); break;
+    case "validate": validateTarget(g, e.use); break;
+    case "launch": commit(g, e.use, false); break;
+    case "perform": perform(g, e.use); break;
+    case "apply": applyCard(g, e.use); break;
+    case "settle":
+      settle(g, e.card);
+      if (g.market.includes(e.card)) remove(g.market, e.card);
+      break;
+    case "damage":
+      g.stack.push({ kind: "applyDamage", hit: e });
+      trace(g, { point: "伤害前", actor: e.target, target: e.source, card: e.card, amount: e.damage, nature: e.nature });
+      break;
+    case "applyDamage": damage(g, e.hit); break;
+    case "loseHp":
+    case "loseMaxHp": lose(g, e); break;
+    case "skill": skill(g, e.actor, e.name); break;
+    case "afterDamage": afterDamage(g, e); break;
+    case "selectSkill": selectSkill(g, e); break;
+    case "stars": stars(g, e); break;
+    case "bequeath": bequeath(g, e); break;
+    case "logSkill": emit(g, { type: "skill", actor: e.actor, name: e.name }); break;
+    case "flag": g.turn.flags.push(e.name); break;
+    case "guess": guess(g, e); break;
+    case "gift":
+      for (const card of e.cards) {
+        receive(g,g.players[e.target],card,detach(g,g.players[e.actor],card));
+      }
+      break;
+    case "store": {
+      const p = g.players[e.actor], t = g.players[e.target];
+      move(g,e.card,detach(g,p,e.card),stored(p.seat));
+      p.storage.push(e.card);
+      if (p !== t) {
+        move(g,p.equipment.treasure!,gear(p.seat),gear(t.seat));
+        for (const id of p.storage) move(g,id,stored(p.seat),stored(t.seat));
+        t.equipment.treasure = p.equipment.treasure;
+        delete p.equipment.treasure;
+        t.storage = p.storage;
+        p.storage = [];
+      }
+      break;
+    }
+    case "retaliate": retaliate(g, e.actor, e.target); break;
+    case "attack": defend(g, e, true); break;
+    case "evade": defend(g, e.attack, false); break;
+    case "hit": hit(g, e.attack); break;
+    case "miss": miss(g, e.attack); break;
+    case "ice": ice(g, e); break;
+    case "counter": followCounter(g, e); break;
+    case "duel":
+      if (g.players[e.target].life !== "dead") ask(g, { kind: "duel", actor: e.target, source: e.source,
+        card: e.card, invasion: e.invasion, needed: e.needed });
+      break;
+    case "borrow": {
+      const p = g.players[e.actor], t = g.players[e.target];
+      if (p.life !== "dead" && t.life !== "dead" && distance(g, p.seat, t.seat) <= reach(g.scenario, p)
+        && !(has(t, "空城") && !t.hand.length)) ask(g, e);
+      break;
+    }
+    case "rescue": {
+      const [actor, ...rest] = e.seats;
+      if (g.players[e.target].life !== "dying") break;
+      if (actor === undefined) fall(g, g.players[e.target], e.source);
+      else ask(g, { kind: "rescue", actor, target: e.target, source: e.source, rest });
+      break;
+    }
+    case "discard":
+      discard(g,e.card,detach(g,g.players[e.actor],e.card));
+      emit(g, { type: "discard", actor: e.actor, card: e.card });
+      break;
+    case "market":
+    case "gain":
+      if (g.resolving.includes(e.card) && g.players[e.actor].life !== "dead") {
+        remove(g.resolving, e.card);
+        receive(g,g.players[e.actor],e.card,table);
+        if (e.kind === "market") {
+          remove(g.market, e.card);
+          emit(g, { type: "reveal", actor: e.actor, card: e.card });
+        }
+      }
+      break;
+    case "draw": if (g.players[e.actor].life !== "dead") draw(g, g.players[e.actor], e.count); break;
+    case "heal": heal(g, g.players[e.actor], e.amount); break;
+    case "take": {
+      const t = g.players[e.target];
+      if (t.life === "dead" || (e.card === null ? !t.hand.length :
+        !Object.values(t.equipment).includes(e.card) && !t.delays.some(d => d.card === e.card))) break;
+      const id = e.card ?? t.hand[randomIndex(g, t.hand.length)];
+      const src = detach(g,t,id);
+      if (e.obtain && g.players[e.actor].life !== "dead") receive(g,g.players[e.actor],id,src);
+      else discard(g,id,src);
+      emit(g, { type: "take", actor: e.actor, target: e.target, card: e.obtain ? e.card : id, obtain: e.obtain });
+      break;
+    }
+    case "show": {
+      emit(g, { type: "reveal", actor: e.actor, card: e.card });
+      const suit = g.scenario.cards[e.card].suit;
+      const options: Option[] = g.players[e.source].hand.filter(id => g.scenario.cards[id].suit === suit)
+        .map(card => ({ label: g.scenario.cards[card].name, card, priority: 1,
+          steps: [{ kind: "discard", actor: e.source, card },
+            { kind: "damage", source: e.source, target: e.actor, damage: 1, nature: "fire", spread: true, card: e.cause }] }));
+      if (options.length) pick(g, e.source, "火攻 · 弃置 " + suit, [...options, { label: "放弃", steps: [] }]);
+      break;
+    }
+    default: e satisfies never;
+  }
+}

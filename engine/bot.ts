@@ -1,0 +1,109 @@
+import type { Action } from "./model.ts";
+import type { Perspective } from "./view.ts";
+import { isBlack } from "./cards.ts";
+import { def } from "./zones.ts";
+
+// Estimate allegiance only from the viewer's role, public deaths and
+// previously observed attacks against the lord.
+function threat(v: Perspective, seat: number): number {
+  const me = v.players[v.viewer], t = v.players[seat];
+  if (seat === v.viewer) return -10;
+  if (!me.role) return me.team === t.team ? -5 : 1;
+  if (seat === v.first) {
+    if (me.role === "反贼") return 5;
+    if (me.role === "内奸" && v.players.filter(p => p.life === "alive").length === 2) return 5;
+    return -5;
+  }
+  const attacked = v.events.some(e => e.type === "damage" && e.source === seat && e.actor === v.first);
+  if (me.role === "反贼") return attacked ? -2 : 1;
+  if (me.role === "内奸") return 2;
+  return attacked ? 4 : 1;
+}
+
+// Deterministic priorities over visible information only. The engine never
+// changes its list of legal targets to enforce the bot's preferences.
+function score(v: Perspective, a: Action): number {
+  if (a.type === "pass" || a.type === "end") return 0;
+  const self = v.players[v.viewer];
+  if (a.type === "choose") {
+    if (v.prompt?.kind !== "pick") return 0;
+    const o = v.prompt.options[a.index];
+    const priority = o.priority ?? 0;
+    if (o.target == null) return priority;
+    const skill = v.prompt.title.split(" · ")[0];
+    if (skill === "青囊" || skill === "结姻") return priority - threat(v,o.target);
+    if (["反间","银月枪","流离"].includes(skill)) return priority + threat(v,o.target);
+    return priority;
+  }
+  if (a.type === "activate") {
+    if (a.name === "激将" && v.prompt?.kind === "play") return -1;
+    if (a.name === "苦肉") return self.hp > 2 && v.hand.length <= 1 ? 8 : -1;
+    if (a.name === "青囊" || a.name === "结姻") {
+      const ally = v.players.some(p => p.life === "alive" && p.hp < p.maxHp &&
+        (a.name === "青囊" || (p.seat !== self.seat && p.general?.gender === "男")) && threat(v,p.seat) < 0);
+      return ally ? 18 : -1;
+    }
+    if (a.name === "木牛流马" && v.hand.length <= self.hp && v.storage.length >= 2) return -1;
+    return a.name === "仁德" ? -1 : 18;
+  }
+  if (a.type === "recast") return 35;
+  const e = def(v, a).effect;
+  if (a.type === "discard") {
+    const copies = v.hand.filter(i => v.scenario.cards[i].effect.kind === e.kind).length;
+    return copies - (e.kind === "recover" ? 5 : e.kind === "evade" ? 3 : 0);
+  }
+  if (a.type === "respond") {
+    const q = v.prompt;
+    if (q?.kind === "assist" && threat(v, q.request.actor) >= 0) return -1;
+    if (q?.kind === "rescue" && threat(v, q.target) >= 0) return -1;
+    if (q?.kind === "counter") {
+      const effect = def(v, q.use).effect;
+      const helpful = ["draw", "harvest", "massHeal"].includes(effect.kind) ||
+        effect.kind === "program" && effect.aim === "self";
+      const hostile = (threat(v, q.use.target ?? q.use.actor) < 0) !== helpful;
+      return hostile !== q.cancelled ? 1 : -1;
+    }
+    return 1;
+  }
+  const t = v.players[a.target ?? self.seat];
+  const enemy = threat(v, t.seat);
+  if (a.target !== null && enemy < 0) return -1;
+  switch (e.kind) {
+    case "recover": return 80;
+    case "program":
+    case "draw": return 70;
+    case "equipment": return self.equipment[e.slot] == null ? 60 : -1;
+    case "attack": {
+      if (e.aim === "allOthers") return 38;
+      if (a.extra?.some(s => threat(v,s) < 0)) return -1;
+      const weapon = self.equipment.weapon == null ? "" : v.scenario.cards[self.equipment.weapon].name;
+      const armor = t.equipment.armor == null || weapon === "青釭剑" ? "" : v.scenario.cards[t.equipment.armor].name;
+      if (armor === "藤甲" && e.nature === "normal") return -1;
+      if (armor === "仁王盾" && (a.materials ?? [a.card]).every(id => isBlack(v.scenario.cards[id]))) return -1;
+      const bonus = armor === "藤甲" && e.nature === "fire" ? 6 : 0;
+      return 50 - t.hp + enemy * 3 + (a.extra?.length ?? 0) + bonus;
+    }
+    case "wine": return v.actions.some(x => x.type === "play" && def(v, x).effect.kind === "attack" && x.card !== a.card) ? 90 : -1;
+    case "challenge": return 30 - t.handSize + enemy;
+    case "remove": return 52 + enemy;
+    case "borrow": return 28 + enemy + threat(v, a.extra![0]);
+    case "fireAttack": return 40 + enemy;
+    case "invasion": return 39;
+    case "harvest": return 24;
+    case "massHeal": return self.hp < self.maxHp ? 55 : -1;
+    case "status": return t[e.flag] ? -1 : 10;
+    case "delay": return 20;
+    default: return -1;
+  }
+}
+
+export function chooseBotAction(v: Perspective): Action {
+  if (!v.actions.length) throw new Error("Not this player's decision");
+  let best = v.actions[0];
+  let value = -Infinity;
+  for (const a of v.actions) {
+    const n = score(v, a);
+    if (n > value) { best = a; value = n; }
+  }
+  return best;
+}

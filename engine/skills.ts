@@ -1,0 +1,221 @@
+import { drawCount } from "./ruleset/core.ts";
+import { deck, table, move, processCard, receive } from "./movement.ts";
+import { pip } from "./cards.ts";
+import type { CardId, Seat } from "./cards.ts";
+import type { Effect, Game, Option } from "./model.ts";
+import { assistants, canInstigate, seatOrder, has, lordTargets } from "./rules.ts";
+import { zoneOptions } from "./use.ts";
+import { detach, emit, pick, randomIndex, remove, takeTop, trace } from "./zones.ts";
+
+const decline: Option = { label: "放弃", steps: [] };
+const discard = (actor: Seat, card: CardId): Effect => ({ kind: "discard", actor, card });
+const log = (actor: Seat, name: string): Effect => ({ kind: "logSkill", actor, name });
+const face = (g: Game, id: number) => pip(g.scenario.cards[id]) + " " + g.scenario.cards[id].name;
+const who = (g: Game, seat: Seat) => g.players[seat].general?.name ?? (seat + 1) + " 号";
+
+export function skill(g: Game, actor: Seat, name: string) {
+  const p = g.players[actor];
+  if (p.life === "dead") return;
+  const count = ["突袭","裸衣"].includes(name) ? drawCount(g) : g.scenario.drawCount;
+  const normal: Option = { label: "正常摸牌", steps: [{ kind: "draw", actor, count }] };
+  const options: Option[] = [];
+  switch (name) {
+    case "突袭": {
+      const ids = seatOrder(g, actor).filter(i => i !== actor && g.players[i].hand.length);
+      const take = (target: Seat): Effect => ({ kind: "take", actor, target, card: null, obtain: true });
+      for (let i = 0; i < ids.length; i++) {
+        const a = ids[i];
+        options.push({ label: who(g, a), priority: -1, steps: [log(actor, name), take(a)] });
+        for (const b of ids.slice(i + 1)) options.push({ label: who(g, a) + "、" + who(g, b),
+          priority: 1, steps: [log(actor, name), take(a), take(b)] });
+      }
+      if (!options.length) { g.stack.push(...normal.steps); return; }
+      options.push(normal);
+      break;
+    }
+    case "裸衣":
+      options.push({ label: "发动" + name, priority: -1, steps: [
+        log(actor, name), { kind: "flag", name }, { kind: "draw", actor, count: Math.max(0, count - 1) },
+      ] }, normal);
+      break;
+    case "洛神":
+      options.push({ label: "判定", priority: 1, steps: [log(actor, name), { kind: "judgeStart", judge: { actor, reason: "洛神" } }] }, decline);
+      break;
+    case "观星":
+      options.push({ label: "观看牌堆顶", priority: 1, steps: [log(actor, name),
+        { kind: "stars", actor, remaining: [], top: [], bottom: [] }] }, decline);
+      break;
+  }
+  pick(g, actor, name, options);
+}
+
+export function stars(g: Game, e: Extract<Effect, { kind: "stars" }>) {
+  const { actor, top, bottom } = e;
+  const remaining = [...e.remaining];
+  if (!remaining.length && !top.length && !bottom.length) {
+    const n = Math.min(seatOrder(g, actor).length, 5);
+    for (let i = 0; i < n; i++) {
+      const card = takeTop(g);
+      if (card === null) break;
+      remaining.push(card);
+      processCard(g,card,deck);
+    }
+  }
+  if (!remaining.length) {
+    for (const card of [...top].reverse()) {
+      remove(g.resolving,card);
+      move(g,card,table,deck);
+      g.drawPile.push(card);
+    }
+    for (const card of bottom) {
+      remove(g.resolving,card);
+      move(g,card,table,deck,true);
+      g.drawPile.unshift(card);
+    }
+    return;
+  }
+  const options: Option[] = [];
+  for (const id of remaining) {
+    const rest = remaining.filter(x => x !== id);
+    options.push({ label: "顶 · " + face(g, id), priority: g.scenario.cards[id].name === "桃" ? 2 : 1,
+      steps: [{ ...e, remaining: rest, top: [...top, id] }] });
+    options.push({ label: "底 · " + face(g, id), steps: [{ ...e, remaining: rest, bottom: [...bottom, id] }] });
+  }
+  pick(g, actor, "观星 · 依次放置", options);
+}
+
+export function afterDamage(g: Game, e: Extract<Effect, { kind: "afterDamage" }>) {
+  const { actor, source, card, amount } = e;
+  trace(g, { point: "伤害后", actor, target: source, amount, card });
+  const p = g.players[actor];
+  if (p.life !== "alive") return;
+  const costs = (e.materials ?? (card == null ? [] : [card])).filter(id => g.resolving.includes(id));
+  if (has(p, "奸雄") && costs.length) {
+    pick(g, actor, "奸雄", [{ label: "获得" + costs.map(id => face(g,id)).join("、"), priority: 1,
+      steps: [log(actor, "奸雄"), ...costs.map((card): Effect => ({ kind: "gain", actor, card }))] }, decline]);
+  }
+  if (has(p, "遗计")) g.stack.push({ kind: "bequeath", actor, left: amount });
+  if (source === null || g.players[source].life === "dead") return;
+  if (has(p, "反馈")) {
+    const options = zoneOptions(g, actor, source, true, false);
+    if (options.length) pick(g, actor, "反馈", [...options, decline]);
+  }
+  if (has(p, "刚烈")) {
+    pick(g, actor, "刚烈", [{ label: "判定", priority: 1,
+      steps: [log(actor, "刚烈"), { kind: "judgeStart", judge: { actor, reason: "刚烈", source } }] }, decline]);
+  }
+}
+
+export function bequeath(g: Game, e: Extract<Effect, { kind: "bequeath" }>) {
+  const { actor, left } = e;
+  if (left <= 0 || g.players[actor].life === "dead") return;
+  if (!e.ids) {
+    pick(g, actor, "遗计", [{ label: "分配两张牌", priority: 1,
+      steps: [log(actor, "遗计"), { ...e, ids: [] }] }, decline]);
+    return;
+  }
+  const ids = [...e.ids];
+  if (!ids.length) {
+    for (let i = 0; i < 2; i++) {
+      const card = takeTop(g);
+      if (card !== null) { ids.push(card); processCard(g,card,deck); }
+    }
+  }
+  const card = ids[0];
+  if (card == null) return;
+  pick(g, actor, "遗计 · " + face(g, card), seatOrder(g, actor).map(s => ({
+    label: who(g, s), target: s, priority: s === actor ? 2 : 0, steps: [
+      { kind: "gain", actor: s, card },
+      ids.length > 1 ? { ...e, ids: ids.slice(1) } : { kind: "bequeath", actor, left: left - 1 },
+    ],
+  })));
+}
+
+export function retaliate(g: Game, actor: Seat, target: Seat) {
+  const t = g.players[target];
+  if (t.life === "dead") return;
+  const options: Option[] = [];
+  for (let i = 0; i < t.hand.length; i++) for (const b of t.hand.slice(i + 1)) {
+    const a = t.hand[i];
+    options.push({ label: face(g, a) + "＋" + face(g, b), priority: 1, steps: [discard(target, a), discard(target, b)] });
+  }
+  const damage: Effect = { kind: "damage", source: actor, target, damage: 1, nature: "normal", spread: false };
+  if (options.length) pick(g, target, "刚烈 · 弃两张手牌", [...options, { label: "受到伤害", steps: [damage] }]);
+  else g.stack.push(damage);
+}
+
+export function guess(g: Game, e: Extract<Effect, { kind: "guess" }>) {
+  const { actor, target, suit } = e;
+  if (!suit) {
+    pick(g, target, "反间 · 猜花色", (["♠", "♥", "♣", "♦"] as const).map(s => ({ label: s, steps: [{ ...e, suit: s }] })));
+    return;
+  }
+  const p = g.players[actor];
+  if (!p.hand.length) return;
+  const card = p.hand[randomIndex(g, p.hand.length)];
+  receive(g,g.players[target],card,detach(g,p,card));
+  emit(g, { type: "reveal", actor: target, card });
+  if (g.scenario.cards[card].suit !== suit) {
+    g.stack.push({ kind: "damage", source: actor, target, damage: 1, nature: "normal", spread: false });
+  }
+}
+
+export function selectSkill(g: Game, e: Extract<Effect, { kind: "selectSkill" }>) {
+  const { actor, name, cards, targets } = e;
+  const p = g.players[actor];
+  if (name === "激将") {
+    const choices: Option[] = lordTargets(g,p).map(target => {
+      const request = { kind: "lordAttack" as const, actor, target };
+      return { target, label: who(g, target), steps: [log(actor, name), { kind: "request", request, seats: assistants(g, request) }] };
+    });
+    pick(g, actor, "激将 · 选择杀的目标", [...choices,decline]);
+    return;
+  }
+  const options: Option[] = [];
+  const any = name === "制衡" || name === "离间";
+  const min = name === "反间" || name === "苦肉" ? 0 : name === "结姻" ? 2 : 1;
+  const multi = name === "制衡" || name === "仁德";
+  const max = multi ? Infinity : min;
+  const seats = name === "制衡" || name === "苦肉" ? 0 : name === "离间" ? 2 : 1;
+  if (!targets.length && cards.length < max) {
+    for (const card of [...p.hand, ...any ? Object.values(p.equipment) : []]) {
+      if (cards.includes(card)) continue;
+      options.push({ label: face(g, card), card, priority: cards.length >= min ? -1 : 1,
+        steps: [{ ...e, cards: [...cards, card] }] });
+    }
+  }
+  if (cards.length >= min && targets.length < seats) {
+    for (const t of g.players) {
+      if (t.life !== "alive" || targets.includes(t.seat)) continue;
+      if (t === p && name !== "青囊" && name !== "木牛流马") continue;
+      if (name === "木牛流马" && t !== p && t.equipment.treasure != null) continue;
+      if ((name === "青囊" || name === "结姻") && t.hp >= t.maxHp) continue;
+      if ((name === "结姻" || name === "离间") && t.general?.gender !== "男") continue;
+      if (name === "离间" && !(targets.length ? canInstigate(g, actor, targets[0], t.seat)
+        : g.players.some(b => canInstigate(g, actor, t.seat, b.seat)))) continue;
+      options.push({ label: t === p ? "自己" : who(g, t.seat), target: t.seat, priority: t === p ? 5 : 2,
+        steps: [{ ...e, targets: [...targets, t.seat] }] });
+    }
+  }
+  if (cards.length >= min && targets.length === seats) {
+    const target = targets[0];
+    const steps: Effect[] = [log(actor, name)];
+    if (name !== "苦肉") steps.push({ kind: "flag", name });
+    if (name === "苦肉") steps.push({ kind: "loseHp", target: actor, amount: 1 }, { kind: "draw", actor, count: 2 });
+    else if (name === "木牛流马") steps.push({ kind: "store", actor, card: cards[0], target });
+    else if (name === "反间") steps.push({ kind: "guess", actor, target });
+    else if (name === "仁德") {
+      steps.push({ kind: "gift", actor, target, cards });
+      if (cards.length >= 2) steps.push({ kind: "heal", actor, amount: 1 });
+    } else {
+      steps.push(...cards.map(c => discard(actor, c)));
+      if (name === "制衡") steps.push({ kind: "draw", actor, count: cards.length });
+      if (name === "结姻") steps.push({ kind: "heal", actor, amount: 1 });
+      if (name === "青囊" || name === "结姻") steps.push({ kind: "heal", actor: target, amount: 1 });
+      if (name === "离间") steps.push({ kind: "duel", source: target, target: targets[1],
+        needed: has(g.players[target], "无双") ? 2 : 1 });
+    }
+    options.push({ label: "发动" + name, priority: 4, steps });
+  }
+  pick(g, actor, name + (cards.length ? " · 已选 " + cards.length + " 张" : ""), [...options, { label: "取消", priority: -2, steps: [] }]);
+}

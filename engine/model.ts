@@ -1,0 +1,222 @@
+import type { BusFrame } from "./triggers.ts";
+import type { Key, Observation, Pack } from "./ruleset/language.ts";
+import type { Edit } from "./status.ts";
+import type { CardId, General, Nature, Role, Scenario, Seat, Slot, Suit, Team } from "./cards.ts";
+import type { Tick } from "./schedule.ts";
+import type { Transfer } from "./movement.ts";
+import type { Delta } from "./health.ts";
+
+import { phases, useTimings } from "./generated.ts";
+export { phases, useTimings };
+export type Phase = typeof phases[number];
+export const phaseName: Record<Phase, string> = {
+  prepare: "准备", judge: "判定", draw: "摸牌", play: "出牌", discard: "弃牌", end: "结束",
+};
+export type Result = Team | "draw" | "主忠" | "反贼" | "内奸";
+
+export interface Player {
+  seat: Seat;
+  team: Team;
+  role?: Role;
+  general?: General;
+  hp: number;
+  maxHp: number;
+  life: "alive" | "dying" | "dead";
+  linked: boolean;
+  faceDown: boolean;
+  shield: number;
+  hand: CardId[];
+  equipment: Partial<Record<Slot, CardId>>;
+  storage: CardId[];
+  delays: { card: CardId; source: Seat; as?: string }[];
+}
+
+export interface Turn {
+  anchor: Seat;
+  number: number;
+  round: number;
+  seat: Seat;
+  phase: Phase;
+  skipped: Phase[];
+  attacks: number;
+  wine: boolean;
+  drank: boolean;
+  pending: boolean;
+  extra: boolean;
+  flags: string[];
+}
+
+export interface Use {
+  actor: Seat;
+  card: CardId;
+  target: Seat | null;
+  extra?: Seat[];
+  bonus?: number;
+  as?: string;
+  judging?: boolean;
+  rescuing?: boolean;
+  materials?: CardId[];
+  checkedRedirect?: boolean;
+  checkedWeapon?: boolean;
+}
+
+export type Timing = typeof useTimings[number] | "判定牌生效前" | "判定牌生效后" |
+  "伤害前" | "扣减体力后" | "伤害后" | "濒死" | "死亡" | "离开装备区后" | "失去最后手牌后" | "卡牌效果" | "主动发动" | Phase;
+export type Trace = { point: Timing; actor: Seat; target?: Seat | null; card?: CardId; as?: string;
+  amount?: number; nature?: Nature };
+export type Option = { label: string; card?: CardId; target?: Seat; priority?: number; steps: Effect[] };
+export type Judge = { actor: Seat; reason: "delay" | "八卦阵" | "洛神" | "铁骑" | "刚烈";
+  use?: Use; attack?: Attack; source?: Seat; assist?: Assist };
+export type Attack = { kind: "attack"; source: Seat; target: Seat; card: CardId; damage: number; nature: Nature;
+  ignoreArmor?: boolean; needed?: number; helpOffered?: boolean; as?: string; materials?: CardId[] };
+
+// Only plain data can be suspended. The head of each response queue has
+// priority; a new counter restarts priority around the table.
+export type Defense =
+  | { kind: "evade"; actor: Seat; source: Seat; card: CardId; damage: number; nature: Nature; attack: Attack; called?: boolean }
+  | { kind: "duel"; actor: Seat; source: Seat; needed?: number; invasion?: boolean; card?: CardId; called?: boolean }
+  | { kind: "borrow"; actor: Seat; source: Seat; target: Seat; called?: boolean };
+export type Request = Defense | { kind: "lordAttack"; actor: Seat; target: Seat };
+export type Assist = { kind: "assist"; actor: Seat; request: Request; rest: Seat[]; checked?: boolean };
+
+export type Prompt =
+  | { kind: "draft"; actor: Seat }
+  | { kind: "pick"; actor: Seat; title: string; options: Option[]; keji?: true }
+  | { kind: "play"; actor: Seat }
+  | { kind: "discard"; actor: Seat; count: number }
+  | Defense | Assist
+  | { kind: "counter"; actor: Seat; use: Use; cancelled: boolean; rest: Seat[]; chain?: Use[] }
+  | { kind: "rescue"; actor: Seat; target: Seat; source: Seat | null; rest: Seat[] };
+
+export type Action = { actor: Seat; at: number } & (
+  | { type: "choose"; index: number }
+  | { type: "activate"; name: string }
+  | { type: "play"; card: CardId; target: Seat | null; extra?: Seat[]; as?: string; materials?: CardId[] }
+  | { type: "recast"; card: CardId }
+  | { type: "end" }
+  | { type: "discard"; card: CardId }
+  | { type: "respond"; card: CardId; as?: string; materials?: CardId[] }
+  | { type: "pass" }
+);
+
+export type Response = Exclude<Prompt, { kind: "play" | "discard" | "draft" | "pick" }>;
+export type Reply = Extract<Action, { type: "respond" }>;
+
+export type Effect =
+  | { kind: "resolveReply"; prompt: Response; reply: Reply }
+  | { kind:"bus"; frame:BusFrame }
+  | { kind:"targetCheck"; use:Use }
+  | { kind:"closeDrink" }
+  | { kind: "phaseBody"; phase: Phase }
+  | { kind: "start"; seat: Seat; extra?: boolean }
+  | { kind: "phase"; phase: Phase; checked?: boolean }
+  | { kind: "skip"; phase: Phase }
+  | { kind: "resume" }
+  | { kind: "next"; after: Seat }
+  | { kind: "judge"; card: CardId }
+  | { kind: "settle"; card: CardId }
+  | { kind: "target"; use: Use }
+  | { kind: "validate"; use: Use }
+  | { kind: "apply"; use: Use }
+  | { kind: "cancel"; use: Use }
+  | { kind: "transfer"; use: Use }
+  | { kind: "time"; point: Timing; use: Use }
+  | { kind: "launch"; use: Use }
+  | { kind: "request"; request: Request; seats: Seat[] }
+  | { kind: "helped"; request: Request }
+  | Assist
+  | { kind: "twin"; source: Seat; target: Seat }
+  | { kind: "silver"; actor: Seat }
+  | { kind: "borrow"; actor: Seat; source: Seat; target: Seat }
+  | { kind: "show"; actor: Seat; card: CardId; source: Seat; cause: CardId }
+  | { kind: "take"; actor: Seat; target: Seat; card: CardId | null; obtain: boolean }
+  | { kind: "discard"; actor: Seat; card: CardId }
+  | { kind: "draw"; actor: Seat; count: number }
+  | { kind: "heal"; actor: Seat; amount: number }
+  | { kind: "market"; actor: Seat; card: CardId }
+  | { kind: "skill"; actor: Seat; name: string }
+  | { kind: "logSkill"; actor: Seat; name: string }
+  | { kind: "flag"; name: string }
+  | { kind: "afterDamage"; actor: Seat; source: Seat | null; amount: number; card?: CardId; materials?: CardId[] }
+  | { kind: "stars"; actor: Seat; remaining: CardId[]; top: CardId[]; bottom: CardId[] }
+  | { kind: "bequeath"; actor: Seat; left: number; ids?: CardId[] }
+  | { kind: "selectSkill"; name: string; actor: Seat; cards: CardId[]; targets: Seat[] }
+  | { kind: "gift"; actor: Seat; target: Seat; cards: CardId[] }
+  | { kind: "guess"; actor: Seat; target: Seat; suit?: Suit }
+  | { kind: "store"; actor: Seat; card: CardId; target: Seat }
+  | { kind: "judgeStart"; judge: Judge }
+  | { kind: "replaceJudge"; judge: Judge; revealed: CardId; seats: Seat[] }
+  | { kind: "judgeResult"; judge: Judge; revealed: CardId }
+  | { kind: "swapJudge"; actor: Seat; card: CardId; old: CardId; name: string }
+  | { kind: "retaliate"; actor: Seat; target: Seat }
+  | { kind: "gain"; actor: Seat; card: CardId }
+  | { kind: "evade"; attack: Attack }
+  | { kind: "hit"; attack: Attack }
+  | { kind: "miss"; attack: Attack }
+  | { kind: "ice"; source: Seat; target: Seat; left: number }
+  | { kind: "perform"; use: Use }
+  | { kind: "counter"; use: Use; cancelled: boolean; seats: Seat[]; chain?: Use[] }
+  | Attack
+  | { kind: "duel"; source: Seat; target: Seat; needed?: number; invasion?: boolean; card?: CardId }
+  | DamageEffect
+  | { kind: "applyDamage"; hit: DamageEffect }
+  | { kind: "loseHp" | "loseMaxHp"; target: Seat; amount: number }
+  | { kind: "extraTurn"; target: Seat }
+  | { kind: "rescue"; source: Seat | null; target: Seat; seats: Seat[] };
+
+export type DamageEffect = {
+  kind: "damage"; source: Seat | null; target: Seat; damage: number; nature: Nature;
+  spread: boolean; propagated?: boolean; ignoreArmor?: boolean; card?: CardId; materials?: CardId[];
+};
+
+export type EventData =
+  | { type: "turn" | "death" | "dying" | "selected" | "penalty"; actor: Seat }
+  | { type: "skill"; actor: Seat; name: string }
+  | { type: "take"; actor: Seat; target: Seat; card: CardId | null; obtain: boolean }
+  | { type: "judge"; actor: Seat; name: string; card: CardId }
+  | { type: "phase" | "skip"; actor: Seat; phase: Phase }
+  | { type: "draw" | "heal" | "shield" | "loseHp" | "loseMaxHp"; actor: Seat; amount: number }
+  | { type: "play"; actor: Seat; card: CardId; target: Seat | null; as?: string; extra?: Seat[] }
+  | { type: "discard" | "broken" | "cancel" | "respond" | "recast" | "reveal" | "immune"; actor: Seat; card: CardId; as?: string }
+  | { type: "judgement"; actor: Seat; card: CardId; revealed: CardId | null; hit: boolean }
+  | { type: "link" | "flip"; actor: Seat; active: boolean }
+  | { type: "absorb"; actor: Seat; amount: number; card: CardId }
+  | { type: "damage"; actor: Seat; source: Seat | null; amount: number; nature: Nature }
+  | { type: "shuffle" }
+  | { type: "result"; winner: Result };
+
+export type GameEvent = EventData & { seq: number; turn: number };
+
+export interface Game {
+  seed: number;
+  scenario: Scenario;
+  readonly rules: Pack;
+  ruleMarks: Key[];
+  journal: Observation[];
+  rng: number;
+  revision: number;
+  players: Player[];
+  edits: Edit[][];
+  changes: Delta[][];
+  modes: number[];
+  bonuses: number;
+  transfers: Transfer[];
+  initialOrder: number[];
+  ticks: Tick[];
+  deaths: {victim:Seat; credit:Seat | null; start:number; stop:number}[];
+  first: Seat;
+  draft: { pool: General[][]; order: Seat[] } | null;
+  extraTurns: Seat[];
+  turn: Turn;
+  drawPile: CardId[];
+  discardPile: CardId[];
+  resolving: CardId[];
+  market: CardId[];
+  trace: Trace[];
+  stack: Effect[];
+  prompt: Prompt | null;
+  result: Result | null;
+  winners: Seat[];
+  events: GameEvent[];
+  sequence: number;
+}

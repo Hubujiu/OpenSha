@@ -1,0 +1,29 @@
+# Local build products, toolchains and test recordings
+.nsh/
+target/
+node_modules/
+dist/
+.lake/
+*.trace.ndjson
+*.log
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.keystore
+*.jks
+*.nshpkg
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local exploratory sheets and superseded non-runtime mockups
+/preview*.png
+/ui/portraits.png
+/style-review/frame.svg
+/style-review/render.mjs
+/style-review/assets/*.webp
+/start.svg
+/title.svg

@@ -1,0 +1,118 @@
+import type { CardId, Slot } from "./cards.ts";
+import type { EventData, Game, Option, Player, Trace, Use } from "./model.ts";
+import { deck, trash, table, gear, delay, hand, stored, move, receive, discard } from "./movement.ts";
+import { dispatch } from "./triggers.ts";
+
+export function trace(g: Game, data: Trace) {
+  g.trace.push(data);
+  if (g.trace.length > 256) g.trace.shift();
+  dispatch(g, data);
+}
+
+export function pick(g: Game, actor: number, title: string, options: Option[]) {
+  if (options.length && g.players[actor].life !== "dead") g.prompt = { kind: "pick", actor, title, options };
+}
+
+export function def(g: Pick<Game,"scenario">, u: Pick<Use, "card" | "as">) {
+  if (!u.as) return g.scenario.cards[u.card];
+  const c = g.scenario.cards.find(c => c.name === u.as);
+  if (!c) throw new Error("Unknown virtual card");
+  return c;
+}
+
+export function randomIndex(g: Game, length: number) {
+  g.rng = (Math.imul(1664525, g.rng) + 1013904223) >>> 0;
+  return Math.floor(g.rng / 4294967296 * length);
+}
+
+export function emit(g: Game, data: EventData) {
+  g.events.push({ ...data, seq: ++g.sequence, turn: g.turn.number });
+  if (g.events.length > 160) g.events.shift();
+}
+
+// The whole PRNG state travels with the game, including across reshuffles.
+export function shuffle<T>(g: Game, pile: T[]) {
+  for (let i = pile.length - 1; i > 0; i--) {
+    const j = randomIndex(g, i + 1);
+    [pile[i], pile[j]] = [pile[j], pile[i]];
+  }
+}
+
+export function takeTop(g: Game): CardId | null {
+  if (!g.drawPile.length && g.discardPile.length) {
+    g.drawPile = g.discardPile;
+    g.discardPile = [];
+    shuffle(g, g.drawPile);
+    for (const id of g.drawPile) move(g,id,trash,deck);
+    emit(g, { type: "shuffle" });
+  }
+  return g.drawPile.pop() ?? null;
+}
+
+export function draw(g: Game, p: Player, count: number) {
+  let amount = 0;
+  for (; amount < count; amount++) {
+    const id = takeTop(g);
+    if (id === null) break;
+    receive(g,p,id,deck);
+  }
+  emit(g, { type: "draw", actor: p.seat, amount });
+}
+
+export function remove(zone: CardId[], card: CardId) {
+  const index = zone.indexOf(card);
+  if (index < 0) throw new Error("Card missing from zone: " + card);
+  zone.splice(index, 1);
+}
+
+export function equip(g: Game, p: Player, slot: Slot, card: CardId) {
+  const old = p.equipment[slot];
+  if (old != null) {
+    discard(g,old,detach(g,p,old));
+  }
+  remove(g.resolving, card);
+  move(g,card,table,gear(p.seat));
+  p.equipment[slot] = card;
+}
+
+/** Detach one physical card without moving it to a destination. */
+export function detach(g: Game, p: Player, card: CardId): number {
+  if (p.hand.includes(card)) {
+    remove(p.hand, card);
+    if (!p.hand.length) dispatch(g,{point:"失去最后手牌后",actor:p.seat});
+    return hand(p.seat);
+  }
+  if (p.storage.includes(card)) { remove(p.storage,card); return stored(p.seat); }
+  const i = p.delays.findIndex(d => d.card === card);
+  if (i >= 0) { p.delays.splice(i, 1); return delay(p.seat); }
+  const slot = (Object.keys(p.equipment) as Slot[]).find(k => p.equipment[k] === card);
+  if (!slot) throw new Error("Missing owned card " + card);
+  delete p.equipment[slot];
+  if (slot === "treasure") {
+    for (const id of p.storage) discard(g,id,stored(p.seat));
+    p.storage = [];
+  }
+  dispatch(g,{point:"离开装备区后",actor:p.seat,card});
+  if (g.scenario.cards[card].name === "白银狮子" && p.hp < p.maxHp) {
+    g.stack.push({ kind: "heal", actor: p.seat, amount: 1 });
+  }
+  return gear(p.seat);
+}
+
+export function settle(g: Game, card: CardId) {
+  if (g.resolving.includes(card)) {
+    remove(g.resolving, card);
+    discard(g,card,table);
+  }
+}
+
+export function clearZones(g: Game, p: Player) {
+  for (const id of p.hand) discard(g,id,hand(p.seat));
+  for (const id of p.storage) discard(g,id,stored(p.seat));
+  for (const id of Object.values(p.equipment)) discard(g,id,gear(p.seat));
+  for (const d of p.delays) discard(g,d.card,delay(p.seat));
+  p.hand = [];
+  p.storage = [];
+  p.delays = [];
+  p.equipment = {};
+}

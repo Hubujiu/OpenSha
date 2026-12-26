@@ -1,0 +1,361 @@
+import OpenSha.Ruleset.Contract
+import OpenSha.Ruleset.Observation
+import Lean.Data.Json
+import OpenSha.Checks
+import OpenSha.Cards
+import OpenSha.Health
+import OpenSha.Usage
+import OpenSha.Physical
+import OpenSha.Roster
+import OpenSha.Routing
+import OpenSha.Schedule
+import OpenSha.Windows
+import OpenSha.Status
+
+namespace OpenSha
+open Checks Identity
+
+def bit (b : Bool) : Int := if b then 1 else 0
+
+/-- Data at a decision boundary. Identity ids and physical card ids are
+retained; artwork, hand sort order, unrelated UI state and timers are not. -/
+structure Person where
+  role : Nat
+  hp : Int
+  cap : Nat
+  life : Nat
+  hand : List Nat
+  equipment : List Nat
+  delays : List Nat
+  delayKinds : List Nat
+  storage : List Nat
+  treasure : Bool
+  status : Status.Flags
+  pending : Bool
+  won : Bool
+  base : Nat
+  changes : List Health.Delta
+  general : String
+  slots : List String
+  edits : List Status.Change
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+namespace Person
+def flags (p : Person) := p.status.linked || p.status.faceDown || p.status.shield != 0
+def privateCards (p : Person) := p.hand ++ p.equipment ++ p.storage
+def owned (p : Person) := p.privateCards ++ p.delays
+def alive (p : Person) := p.life != 2
+def vitals (p : Person) : Health.Vitals := ⟨p.hp,p.cap,p.life⟩
+
+def loadout (p : Person) : Bool :=
+  (p.slots == p.equipment.map Deck.gear) && decide p.slots.Nodup &&
+  decide ("" ∉ p.slots) && (p.treasure == p.slots.contains "treasure") &&
+  (p.delays.zip p.delayKinds).all (fun d => Deck.properDelay d.1 d.2) &&
+  (p.general == "" || Roster.names.contains p.general) && (p.base == Roster.base p.general)
+
+structure Loadout (p : Person) : Prop where
+  correspondence : p.slots = p.equipment.map Deck.gear
+  unique : p.slots.Nodup
+  equipped : "" ∉ p.slots
+  treasure : p.treasure = p.slots.contains "treasure"
+  delay : ∀ pair ∈ p.delays.zip p.delayKinds, Deck.properDelay pair.1 pair.2 = true
+  known : p.general = "" ∨ p.general ∈ Roster.names
+  base : p.base = Roster.base p.general
+
+theorem loadout_iff (p : Person) : p.loadout = true ↔ p.Loadout := by
+  simp only [loadout, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, Bool.or_eq_true,
+    List.contains_iff, decide_eq_true_eq, and_assoc]
+  constructor
+  · rintro ⟨a,b,c,d,e,f,g⟩; exact ⟨a,b,c,d,e,f,g⟩
+  · rintro ⟨a,b,c,d,e,f,g⟩; exact ⟨a,b,c,d,e,f,g⟩
+
+def check (p : Person) (res : Nat) : Bool :=
+  decide (person.code.eval [p.hp,p.cap,p.life,p.owned.length,bit p.flags,bit p.pending,
+    res,p.role,p.storage.length,bit p.treasure] = 1) &&
+  (p.won == decide (winner.code.eval [res,p.role,p.life] = 1)) &&
+  (p.delays.length == p.delayKinds.length) && decide p.delayKinds.Nodup && p.loadout
+
+def Safe (p : Person) (res : Nat) : Prop :=
+  PersonOK p.hp p.cap p.life p.owned.length (bit p.flags) (bit p.pending) res p.role
+    p.storage.length (bit p.treasure) ∧
+  (p.won = true ↔ Won res p.role p.life) ∧
+  p.delays.length = p.delayKinds.length ∧ p.delayKinds.Nodup ∧ p.Loadout
+
+theorem check_iff (p : Person) (res : Nat) : p.check res = true ↔ p.Safe res := by
+  simp only [check, Safe, Bool.and_eq_true, decide_eq_true_eq, person_iff, beq_iff_eq, loadout_iff,
+    and_assoc]
+  have b := Bool.eq_iff_iff (a := p.won) (b := decide (winner.code.eval [res,p.role,p.life] = 1))
+  simp only [decide_eq_true_eq, winner_iff] at b
+  rw [b]
+
+theorem equipment_only {p : Person} {res id : Nat} (ok : p.Safe res)
+    (h : id ∈ p.equipment) : Deck.gear id ≠ "" := by
+  have l := ok.2.2.2.2
+  intro eq
+  apply l.equipped
+  rw [l.correspondence]
+  exact List.mem_map.mpr ⟨id,h,eq⟩
+
+theorem storage_backed {p : Person} {res : Nat} (ok : p.Safe res)
+    (h : p.storage ≠ []) : ∃ id ∈ p.equipment, Deck.gear id = "treasure" := by
+  have l := ok.2.2.2.2
+  have stored := ok.1.2.1
+  have has : p.treasure = true := by
+    rcases stored with a|b
+    · exact (h (List.length_eq_zero_iff.mp (by omega))).elim
+    · simpa [bit] using b
+  rw [l.treasure,l.correspondence,List.contains_iff,List.mem_map] at has
+  exact has
+
+theorem dead_has_no_cards {p : Person} {res : Nat} (ok : p.Safe res) (dead : p.life = 2) :
+    p.hand = [] ∧ p.equipment = [] ∧ p.storage = [] ∧ p.delays = [] ∧ p.flags = false := by
+  have h := dead_empty ok.1 (by omega)
+  simp only [owned, privateCards, List.length_append, bit] at h
+  simp only [← List.length_eq_zero_iff]
+  have f : p.flags = false := by cases hb : p.flags <;> simp_all
+  exact ⟨by omega, by omega, by omega, by omega, f⟩
+
+theorem living_hp {p : Person} {res : Nat} (ok : p.Safe res) (alive : p.life = 0) :
+    1 ≤ p.hp ∧ p.hp ≤ p.cap := by
+  have h := ok.1
+  unfold PersonOK at h
+  omega
+
+theorem dying_is_suspended {p : Person} (ok : p.Safe 0) (dying : p.life = 1) :
+    p.hp ≤ 0 ∧ 0 < p.cap ∧ p.pending = true := by
+  have h := dying_has_rescue ok.1 (by omega) rfl
+  simpa [bit] using h
+
+end Person
+
+/-- A death identifies its credited source, if any, and the half-open
+slice of the transfer log occupied by the immediate reward or penalty. -/
+structure Death where
+  victim : Nat
+  credit : Option Nat
+  start : Nat
+  stop : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure Frame where
+  revision : Nat
+  turn : Nat
+  phase : Nat
+  owner : Nat
+  first : Nat
+  result : Nat
+  prompt : Nat
+  actor : Nat
+  count : Nat
+  depth : Nat
+  people : List Person
+  draw : List Nat
+  discard : List Nat
+  resolving : List Nat
+  market : List Nat
+  usage : Usage.State
+  modes : List Nat
+  bonuses : Nat
+  pool : List (List String)
+  demand : Nat
+  patient : Nat
+  flags : List String
+  callAllowed : Bool
+  slashReply : Nat
+  followUps : List Nat
+  transfers : List Routing.Move
+  initialOrder : List Nat
+  ticks : List Schedule.Tick
+  round : Nat
+  anchor : Nat
+  extra : Bool
+  extras : List Nat
+  windows : List Windows.Window
+  keji : Bool
+  deaths : List Death
+  book : Ruleset.Library
+  ruleMarks : List Ruleset.Key
+  journal : List Ruleset.Observation
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+namespace Frame
+
+def clock (s : Frame) : Schedule.Clock :=
+  ⟨s.turn, s.owner, if s.turn = 0 then 0 else s.phase+1, s.round, s.anchor,
+    s.extra, s.extras, s.people.map Person.alive⟩
+
+def cards (s : Frame) := s.draw ++ s.discard ++ s.resolving ++ s.people.flatMap Person.owned
+def generals (s : Frame) := s.people.map Person.general
+def roles (s : Frame) := s.people.map Person.role
+def live (s : Frame) := s.people.filter Person.alive
+def livingRole (s : Frame) (r : Nat) := (s.live.map Person.role).count r
+def firstRole (s : Frame) := s.roles[s.first]?.getD 4
+def lordAlive (s : Frame) := bit ((s.people[s.first]?.map Person.alive).getD false)
+def activeLife (s : Frame) := (s.people[s.actor]?.map Person.life).getD 3
+def activeHand (s : Frame) := (s.people[s.actor]?.map Person.hand).getD []
+def activeHP (s : Frame) := (s.people[s.actor]?.map Person.hp).getD 0
+
+def validRoles (s : Frame) : Bool :=
+  decide (layout.code.eval [s.people.length,s.roles.count 0,s.roles.count 1,
+    s.roles.count 2,s.roles.count 3,s.firstRole] = 1)
+def validResult (s : Frame) : Bool :=
+  decide (outcome.eval [s.lordAlive,s.live.length,s.livingRole 2,s.livingRole 3] = s.result)
+def validBoundary (s : Frame) : Bool :=
+  decide (boundary.code.eval [s.phase,s.owner,s.turn,s.people.length,s.prompt,s.actor,
+    s.activeLife,s.count,s.activeHand.length,s.activeHP,s.depth,s.resolving.length,s.result] = 1)
+
+/-- During the simultaneous hidden draft, inputs are serialized in seat
+order. Each seat has three disjoint candidates, and no cards are dealt yet. -/
+def validDraft (s : Frame) : Bool :=
+  if s.prompt = 1 then
+    s.pool.length == s.people.length && s.pool.all (fun xs => xs.length == 3) &&
+    decide s.pool.flatten.Nodup && s.pool.flatten.all Roster.names.contains &&
+    decide (s.revision < s.people.length) && s.count == 3 &&
+    s.actor == (s.first + s.revision) % s.people.length &&
+    s.generals[s.actor]? == some "" && s.generals.count "" + s.revision == s.people.length &&
+    s.people.all (fun p => p.hp == 4 && p.cap == 4 && p.changes.isEmpty && p.status == Status.cleared && p.edits.isEmpty) &&
+    s.draw.length == 162 && s.phase == 0 && s.depth == 0 && s.usage == Usage.fresh &&
+    s.modes.isEmpty && s.bonuses == 0
+  else s.pool.isEmpty
+
+def DraftOK (s : Frame) : Prop :=
+  if s.prompt = 1 then
+    s.pool.length = s.people.length ∧ (∀ xs ∈ s.pool, xs.length = 3) ∧
+    s.pool.flatten.Nodup ∧ (∀ name ∈ s.pool.flatten, name ∈ Roster.names) ∧
+    s.revision < s.people.length ∧ s.count = 3 ∧
+    s.actor = (s.first + s.revision) % s.people.length ∧
+    s.generals[s.actor]? = some "" ∧ s.generals.count "" + s.revision = s.people.length ∧
+    (∀ p ∈ s.people, p.hp = 4 ∧ p.cap = 4 ∧ p.changes = [] ∧ p.status = Status.cleared ∧ p.edits = []) ∧
+    s.draw.length = 162 ∧ s.phase = 0 ∧ s.depth = 0 ∧ s.usage = Usage.fresh ∧
+    s.modes = [] ∧ s.bonuses = 0
+  else s.pool = []
+
+theorem validDraft_iff (s : Frame) : s.validDraft = true ↔ s.DraftOK := by
+  unfold validDraft DraftOK
+  split <;> simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, List.all_eq_true,
+    List.contains_iff, List.isEmpty_iff, and_assoc]
+
+def validDemand (s : Frame) : Bool :=
+  (if s.prompt = 5 then decide (1 ≤ s.demand ∧ s.demand ≤ 4) else s.demand == 0) &&
+  if s.demand = 4 then (s.people[s.patient]?.map Person.life) == some 1 else s.patient == 0
+
+def DemandOK (s : Frame) : Prop :=
+  (if s.prompt = 5 then 1 ≤ s.demand ∧ s.demand ≤ 4 else s.demand = 0) ∧
+  if s.demand = 4 then (s.people[s.patient]?.map Person.life) = some 1 else s.patient = 0
+
+theorem validDemand_iff (s : Frame) : s.validDemand = true ↔ s.DemandOK := by
+  by_cases reply : s.prompt = 5 <;> by_cases rescue : s.demand = 4 <;>
+    simp [validDemand,DemandOK,reply,rescue]
+
+def owed (s : Frame) := (Rules.overflow.eval [s.activeHand.length,s.activeHP]).toNat
+def canSkip (s : Frame) : Bool :=
+  (s.people[s.actor]?.map (fun p => Roster.has p.general "克己")).getD false &&
+    !s.flags.contains "usedAttack"
+
+def contextOK (s : Frame) : Prop :=
+  (if s.turn = 0 then s.round = 0 ∧ s.anchor = 0 ∧ s.extra = false ∧ s.extras = [] ∧ s.ticks = [] ∧ s.initialOrder = [] ∧ s.deaths = []
+   else 0 < s.round ∧ s.anchor < s.people.length ∧ (s.extra = true ∨ s.owner = s.anchor)) ∧
+  (∀ i ∈ s.extras, i < s.people.length) ∧ (s.result ≠ 0 → s.extras = []) ∧
+  (s.usage.pending = true → (s.prompt = 2 ∨ s.prompt = 5) ∧ s.usage.wine = false ∧
+    ∃ i ∈ s.resolving, Deck.face i = "酒") ∧
+  (s.usage.pending = true ∨ s.usage.wine = true → s.usage.drank = true) ∧
+  (s.slashReply = 0 ∨ ((s.slashReply = 1 ∨ s.slashReply = 2) ∧ s.demand = 2)) ∧
+  (∀ i ∈ s.followUps, i < s.count ∧ s.prompt = 2) ∧
+  (s.keji = true → s.prompt = 2 ∧ s.actor = s.owner ∧ s.phase = 3 ∧ s.count = 2 ∧
+    s.canSkip = true ∧ 0 < s.owed ∧ s.followUps = [] ∧ s.activeLife = 0 ∧ s.resolving = [])
+
+instance (s : Frame) : Decidable s.contextOK := by unfold contextOK; infer_instance
+
+def windowsOK (s : Frame) := Windows.validate s.windows s.owner s.demand s.actor s.patient
+  s.result s.resolving (s.people.map Person.pending)
+
+def rulesView (s : Frame) : Ruleset.View :=
+  let players := s.people.map fun p =>
+    Ruleset.PublicSeat.mk p.alive p.hp p.cap p.hand.length p.general
+      (p.equipment.map Deck.face) p.status.linked p.status.faceDown
+  ⟨players,s.owner,s.turn,s.extra,s.ruleMarks,s.result != 0,
+    s.draw.length + s.discard.length,s.resolving,s.extras⟩
+
+def Registered (s : Frame) :=
+  Ruleset.approved s.book = true ∧ s.ruleMarks.Nodup ∧
+  ∀ m ∈ s.ruleMarks, m.owner < s.people.length
+
+instance (s : Frame) : Decidable s.Registered := by unfold Registered; infer_instance
+
+def check (s : Frame) : Bool :=
+  Cards.check 162 s.cards && s.validRoles && s.validResult && s.validBoundary &&
+  s.people.all (·.check s.result) && decide s.market.Nodup &&
+  s.market.all (fun i => s.resolving.contains i) && s.validDraft && s.validDemand && decide s.contextOK && s.windowsOK && decide s.Registered
+
+def RolesOK (s : Frame) := LayoutSpec s.people.length (s.roles.count 0) (s.roles.count 1)
+    (s.roles.count 2) (s.roles.count 3) s.firstRole
+def ResultOK (s : Frame) :=
+    Identity.result s.lordAlive s.live.length (s.livingRole 2) (s.livingRole 3) = s.result
+def PromptOK (s : Frame) := BoundaryOK s.phase s.owner s.turn s.people.length s.prompt s.actor
+    s.activeLife s.count s.activeHand.length s.activeHP s.depth s.resolving.length s.result
+
+/-- This specification uses lists/permutations and propositions. It does
+not define safety by reference to the return value of the checker. -/
+structure Safe (s : Frame) : Prop where
+  deck : Cards.Conserved 162 s.cards
+  roles : s.RolesOK
+  outcome : s.ResultOK
+  prompt : s.PromptOK
+  seats : ∀ p ∈ s.people, p.Safe s.result
+  marketUnique : s.market.Nodup
+  marketInside : ∀ i ∈ s.market, i ∈ s.resolving
+  draft : s.DraftOK
+  reply : s.DemandOK
+  context : s.contextOK
+  windows : Windows.Safe s.windows s.owner s.demand s.actor s.patient s.result s.resolving
+    (s.people.map Person.pending)
+  registry : s.Registered
+
+theorem check_iff (s : Frame) : s.check = true ↔ s.Safe := by
+  simp only [check, Bool.and_eq_true, Cards.check_iff, validRoles, validResult,
+    validBoundary, decide_eq_true_eq, layout_iff, outcome_correct, boundary_iff,
+    List.all_eq_true, Person.check_iff, List.contains_iff, validDraft_iff, validDemand_iff, windowsOK, Windows.validate_iff, and_assoc]
+  constructor
+  · rintro ⟨a,b,c,d,e,f,g,h,i,j,k,l⟩; exact ⟨a,b,c,d,e,f,g,h,i,j,k,l⟩
+  · rintro ⟨a,b,c,d,e,f,g,h,i,j,k,l⟩; exact ⟨a,b,c,d,e,f,g,h,i,j,k,l⟩
+
+theorem responding_to_inner {s : Frame} (ok : s.Safe) (h : s.demand = 3 ∨ s.demand = 4) :
+    ∃ w, s.windows.head? = some w ∧ w.seats.head? = some s.actor ∧ w.seats.Nodup ∧
+     (if s.demand = 3 then w.kind = 0 ∧ (w.cancelled = true ↔ w.chain.length % 2 = 1)
+      else w.kind = 1 ∧ w.subject = s.patient) := by
+  have inner := ok.windows.inner
+  rw [Windows.top,if_pos h] at inner
+  obtain ⟨w,head,seat,row⟩ := inner
+  have valid := ok.windows.order w (List.mem_of_mem_head? (by rw [head]; exact rfl))
+  refine ⟨w,head,seat,Windows.priority_once valid,?_⟩
+  by_cases d : s.demand = 3
+  · rw [if_pos d] at row ⊢
+    rcases valid.policy with info|other
+    · exact info
+    · have := other.1; omega
+  · rw [if_neg d] at row ⊢
+    exact row
+
+theorem ended_empty {s : Frame} (ok : s.Safe) (ended : s.result ≠ 0) :
+    s.prompt = 0 ∧ s.depth = 0 ∧ s.resolving = [] := by
+  have h := ok.prompt
+  unfold PromptOK BoundaryOK at h
+  rw [← List.length_eq_zero_iff]
+  omega
+
+theorem acting_seat {s : Frame} (ok : s.Safe) (playing : s.result = 0) :
+    s.actor < s.people.length ∧ s.activeLife ≠ 2 := by
+  have h := ok.prompt
+  unfold PromptOK BoundaryOK at h
+  omega
+
+theorem spy_only {s : Frame} (ok : s.Safe) :
+    s.result = 3 ↔ s.lordAlive = 0 ∧ s.live.length = 1 ∧ s.livingRole 3 = 1 := by
+  have h := ok.outcome
+  unfold ResultOK at h
+  have t := spy_iff s.lordAlive s.live.length (s.livingRole 2) (s.livingRole 3)
+  rw [h] at t
+  omega
+
+end Frame
+end OpenSha

@@ -1,0 +1,142 @@
+import OpenSha.Safety
+import OpenSha.Ruleset.Replay
+
+namespace OpenSha.Kernel
+open Ruleset Ruleset.Replay
+
+theorem library_persistent {s t : Frame} {es : List Entry} (ok : replay s es = some t) :
+    t.book = s.book := by
+  induction es generalizing s with
+  | nil => cases ok; rfl
+  | cons e es ih =>
+    rw [replay] at ok
+    split at ok
+    · rename_i step
+      exact (ih ok).trans ((accepts_iff _ _).mp step).extensions.1
+    · cases ok
+
+theorem used_stays_used {s t : Frame} {es : List Entry} (safe : s.Safe)
+    (ok : replay s es = some t) (turn : s.turn = t.turn)
+    {name : String} (active : name.startsWith "rule#") (used : name ∈ s.flags) :
+    name ∈ t.flags := by
+  induction es generalizing s with
+  | nil => cases ok; exact used
+  | cons e es ih =>
+    rw [replay] at ok
+    split at ok
+    · rename_i h
+      have step := (accepts_iff _ _).mp h
+      have later := (replay_safe step.valid ok).forward
+      have clock := step.clock
+      unfold Checks.AdvanceOK at clock
+      have same : s.turn = e.next.turn := by omega
+      exact ih step.valid ok (same.symm.trans turn) ((step.extensions.2 same).1 name used active)
+    · cases ok
+
+theorem active_once {s u : Frame} {f g : Entry} {es : List Entry}
+    (first : accepts s f) (custom : f.action.name.startsWith "rule#")
+    (kind : f.action.kind = 1) (path : replay f.next es = some u)
+    (turn : s.turn = u.turn) (repeatAction : g.action.kind = 1)
+    (sameName : g.action.name = f.action.name) : commit u g = u := by
+  have step := (accepts_iff _ _).mp first
+  have later := (replay_safe step.valid path).forward
+  have clock := step.clock
+  unfold Checks.AdvanceOK at clock
+  have same : s.turn = f.next.turn := by omega
+  have spent := (step.extensions.2 same).2.1 kind custom
+  have used := used_stays_used step.valid path (same.symm.trans turn) custom spent
+  apply reject_preserves
+  intro next
+  have ok := next.action.intent
+  have a : f.action.name ≠ "激将" := by intro eq; rw [eq] at custom; exact Bool.noConfusion custom
+  have b : f.action.name ≠ "护驾" := by intro eq; rw [eq] at custom; exact Bool.noConfusion custom
+  cases get : u.people[u.actor]? <;>
+    simp [Intent.check,repeatAction,get,Intent.cardOrSkill,Intent.activate,Intent.canAsk,
+      sameName,used,a,b] at ok
+
+/-- Does the publicly visible suspension match the kernel's real prompt? -/
+def aligned (p : State) (s : Frame) : Bool :=
+  if s.result != 0 then p.closed else
+  p.paused && match p.awaiting with
+  | none => true
+  | some (k,v) => s.prompt == 2 && s.count == 2 && s.actor == k.owner && s.rulesView == v
+
+def nextChoice (p : State) (e : Entry) : Bool :=
+  match p.awaiting with
+  | none => true
+  | some (k,_) => e.action.kind == 0 && e.action.actor == k.owner && e.action.choice < 2 &&
+    e.next.journal.head? == some (.step (.answer k (e.action.choice == 0)))
+
+theorem reply_matches {p : State} {k : Key} {v : View} {e : Entry}
+    (ask : p.awaiting = some (k,v)) (ok : nextChoice p e) :
+    e.action.kind = 0 ∧ e.action.actor = k.owner ∧ e.action.choice < 2 ∧
+      e.next.journal.head? = some (.step (.answer k (e.action.choice == 0))) := by
+  simpa only [nextChoice,ask,Bool.and_eq_true,beq_iff_eq,decide_eq_true_eq,and_assoc] using ok
+
+def observations (es : List Entry) := es.flatMap (fun e => e.next.journal)
+
+def inspectSegments (b : Library) (n : Nat) (p : State) : List Entry → List Observation → Option State
+  | [],_ => some p
+  | e :: es,rest =>
+    if nextChoice p e then
+      match walk b n Deck.size p e.next.journal rest with
+      | none => none
+      | some q => if aligned q e.next then inspectSegments b n q es (rest.drop e.next.journal.length) else none
+    else none
+
+def inspectMoves (b : Library) (n : Nat) (p : State) (es : List Entry) :=
+  inspectSegments b n p es (observations es)
+
+theorem moves_scan {b : Library} {n : Nat} {p q : State} {es : List Entry} {rest : List Observation}
+    (ok : inspectSegments b n p es rest = some q) :
+    scan b p.stack ((observations es).filterMap label) = some q.stack := by
+  induction es generalizing p rest with
+  | nil => cases ok; rfl
+  | cons e es ih =>
+    rw [inspectSegments] at ok
+    split at ok <;> try contradiction
+    split at ok <;> try contradiction
+    rename_i next eq
+    split at ok <;> try contradiction
+    have part := walk_scan eq
+    simp only [observations,List.flatMap_cons,List.filterMap_append,scan_append,part]
+    exact ih ok
+
+/-- The authoritative native verifier combines identity ledgers and the
+entire extension interpretation. A game prefix may legitimately be paused. -/
+def audited (s : Frame) (es : List Entry) (complete : Bool) : Option Frame :=
+  if s.journal.isEmpty then
+    match (if complete then validate s es else verifyPrefix s es),
+        inspectMoves s.book s.people.length {} es with
+    | some last, some p => if aligned p last then some last else none
+    | _, _ => none
+  else none
+
+theorem audited_sound {s t : Frame} {es : List Entry} {complete : Bool}
+    (ok : audited s es complete = some t) :
+    (if complete then validate s es else verifyPrefix s es) = some t ∧
+    ∃ p, inspectMoves s.book s.people.length {} es = some p ∧ aligned p t ∧
+      scan s.book [] ((observations es).filterMap label) = some p.stack := by
+  unfold audited at ok
+  split at ok <;> try contradiction
+  split at ok <;> try contradiction
+  rename_i last p game trace
+  split at ok <;> try contradiction
+  cases ok
+  exact ⟨game,p,trace,by assumption,moves_scan trace⟩
+
+theorem complete_contract {s t : Frame} {es : List Entry}
+    (ok : audited s es true = some t) :
+    t.Safe ∧ t.result ≠ 0 ∧ t.revision = es.length ∧ t.book = s.book ∧
+    Unique t.book ∧ (∀ i < Deck.size, t.cards.count i = 1) ∧
+    scan s.book [] ((observations es).filterMap label) = some [] := by
+  obtain ⟨valid,p,_,alignedEnd,balanced⟩ := audited_sound ok
+  obtain ⟨safe,ended,rev,_,cards,_⟩ := validated_match valid
+  have replayed := ((validate_iff _ _ _).mp valid).2.1
+  have empty : p.stack = [] := by
+    simp [aligned,ended,State.closed] at alignedEnd
+    exact alignedEnd.2
+  exact ⟨safe,ended,rev,library_persistent replayed,approved_unique safe.registry.1,cards,
+    by rwa [empty] at balanced⟩
+
+end OpenSha.Kernel

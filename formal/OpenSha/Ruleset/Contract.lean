@@ -1,0 +1,143 @@
+import OpenSha.Ruleset.Modifiers
+import OpenSha.Flow
+
+namespace OpenSha.Ruleset
+open Lean
+
+/-- This list is also exported to the offline client. Strings beginning
+with signal/ are a separate namespace, inaccessible as engine timings. -/
+def timings : List String := Flow.phases ++ Flow.timings ++
+  ["判定牌生效前","判定牌生效后","伤害前","扣减体力后","伤害后","濒死","死亡",
+   "离开装备区后","失去最后手牌后","卡牌效果","主动发动"]
+
+def queries : List String := ["@distance","@damage","@target","@drawCount"]
+
+def validName (s : String) := 0 < s.length && s.length ≤ 80
+
+def Who.ok : Who → Bool
+  | .seat i => i < 65536
+  | _ => true
+
+def Binding.ok (layer : Nat) : Binding → Bool
+  | .seat i => i < 65536
+  | .general s => layer == 0 && validName s
+  | .equipment s => layer == 1 && validName s
+  | .card s => layer == 2 && validName s
+  | _ => true
+
+def Guard.ok : Guard → Bool
+  | .isActor w | .isTarget w | .isTurn w | .living w | .injured w | .linked w | .faceDown w => w.ok
+  | .hpAtMost w n => w.ok && -65535 ≤ n && n ≤ 65535
+  | .handAtLeast w n => w.ok && n ≤ 65535
+  | .equipped w n => w.ok && validName n
+  | .isCard s | .family s => validName s
+  | .turnIs n | .amountAtLeast n | .marked n => n ≤ 2147483647
+  | .plainTurn => true
+
+def Operation.ok (point : String) : Operation → Bool
+  | .announce => true
+  | .mark n => n ≤ 2147483647
+  | .draw w n | .heal w n | .loseHp w n | .loseMaxHp w n | .damage w n _ =>
+    point != "discard" && w.ok && 0 < n && n ≤ 255
+  | .signal s => point != "discard" && validName s
+  | .extraTurn w => point != "discard" && w.ok
+  | .takeJudgement w => point == "判定牌生效后" && w.ok
+
+def Program.ok (point : String) : Program → Bool
+  | .skip => true
+  | .act o => o.ok point
+  | .seq x y => x.ok point && y.ok point
+  | .branch g y n => g.ok && y.ok point && n.ok point
+  | .ask y n => point != "discard" && y.ok point && n.ok point
+
+/-- Markers are namespaced by (owner, rule id). An extension can read an
+explicitly named marker, but cannot forge another rule's use. -/
+def Program.ownsMarks (id : Nat) : Program → Bool
+  | .act (.mark n) => n == id
+  | .seq x y | .branch _ x y | .ask x y => x.ownsMarks id && y.ownsMarks id
+  | _ => true
+
+def Program.depth : Program → Nat
+  | .skip | .act _ => 1
+  | .seq x y | .branch _ x y | .ask x y => 1 + max x.depth y.depth
+
+def Program.nodes : Program → Nat
+  | .skip | .act _ => 1
+  | .seq x y | .branch _ x y | .ask x y => 1 + x.nodes + y.nodes
+
+def Edit.ok (point : String) : Edit → Bool
+  | .set n | .fix n => if point == "@target" then n == 0 || n == 1 else -65535 ≤ n && n ≤ 65535
+  | .add n | .floor n | .ceiling n => point != "@target" && -65535 ≤ n && n ≤ 65535
+
+def Rule.ok (r : Rule) : Bool :=
+  0 < r.id && r.id ≤ 2147483647 && r.order.layer ≤ 3 &&
+  -65535 ≤ r.order.priority && r.order.priority ≤ 65535 &&
+  r.bindTo.ok r.order.layer && r.requireAll.length ≤ 32 && r.requireAll.all Guard.ok &&
+  match r.replace with
+  | some edit => queries.contains r.point && !r.order.later && edit.ok r.point && decide (r.body = .skip)
+  | none =>
+    (timings.contains r.point || (r.point.startsWith "signal/" && validName (r.point.drop 7))) &&
+    r.body.ok r.point && r.body.ownsMarks r.id && r.body.depth ≤ 48 && r.body.nodes ≤ 256
+
+def approved (book : Library) :=
+  book.length ≤ 1024 && decide (book.map Rule.id).Nodup && book.all Rule.ok
+
+theorem approved_unique {b : Library} (ok : approved b) : Unique b := by
+  simp only [approved,Bool.and_eq_true,decide_eq_true_eq] at ok
+  exact ok.1.2
+
+theorem modifier_pure {b : Library} (ok : approved b) {r : Rule} (hr : r ∈ b)
+    {edit : Edit} (modifier : r.replace = some edit) :
+    r.point ∈ queries ∧ r.order.later = false ∧ r.body = .skip := by
+  have all : b.all Rule.ok := (Bool.and_eq_true _ _).mp ok |>.2
+  have rule := List.all_eq_true.mp all _ hr
+  simp only [Rule.ok,modifier,Bool.and_eq_true,Bool.not_eq_true',
+    decide_eq_true_eq,List.contains_iff] at rule
+  exact ⟨rule.2.1.1.1,rule.2.1.1.2,rule.2.2⟩
+
+structure Caption where
+  id : Nat
+  title : String
+  description : String
+  deriving Repr, DecidableEq, FromJson, ToJson
+
+structure Pack where
+  version : Nat
+  rules : Library
+  labels : List Caption
+  deriving Repr, DecidableEq, FromJson, ToJson
+
+def Pack.ok (pack : Pack) : Bool :=
+  pack.version == 1 && approved pack.rules && decide (pack.labels.map Caption.id).Nodup &&
+    pack.labels.all fun l =>
+      (pack.rules.map Rule.id).contains l.id && validName l.title && l.description.length ≤ 4096
+
+def Pack.load (pack : Pack) := if pack.ok then some pack.rules else none
+
+theorem read_only_text {a b : Pack} (ra : a.ok) (rb : b.ok) (program : a.rules = b.rules) :
+    a.load = b.load := by simp [Pack.load,ra,rb,program]
+
+def drawOptional (n : Nat) : Program :=
+  .ask (.seq (.act .announce) (.act (.draw .owner n))) .skip
+
+/-- Standard rules use exactly the same public language as added content. -/
+def standard : Pack := ⟨1,[
+  ⟨1,"end",.general "貂蝉",⟨0,0,false⟩,[.isActor .owner],none,drawOptional 1⟩,
+  ⟨2,"使用时",.general "黄月英",⟨0,0,false⟩,[.isActor .owner,.family "锦囊"],none,drawOptional 1⟩,
+  ⟨3,"失去最后手牌后",.general "陆逊",⟨0,0,false⟩,[.isActor .owner],none,drawOptional 1⟩,
+  ⟨4,"离开装备区后",.general "孙尚香",⟨0,0,false⟩,[.isActor .owner],none,drawOptional 2⟩,
+  ⟨5,"卡牌效果",.card "无中生有",⟨2,0,false⟩,[],none,.act (.draw .owner 2)⟩,
+  ⟨6,"draw",.general "周瑜",⟨0,0,false⟩,[.isActor .owner],none,
+    .ask (.seq (.act .announce) (.act (.mark 6))) .skip⟩,
+  ⟨7,"@drawCount",.general "周瑜",⟨0,0,false⟩,[.isActor .owner,.marked 6],some (.add 1),.skip⟩,
+  ⟨8,"@distance",.general "马超",⟨0,0,false⟩,[.isActor .owner],some (.add (-1)),.skip⟩],
+  [⟨1,"闭月","结束阶段可以摸一张牌。"⟩,⟨2,"集智","使用普通锦囊时可以摸一张牌。"⟩,
+   ⟨3,"连营","失去最后的手牌后可以摸一张牌。"⟩,⟨4,"枭姬","失去装备区的牌后可以摸两张牌。"⟩,
+   ⟨5,"无中生有","摸两张牌。"⟩,⟨6,"英姿","摸牌阶段可以多摸一张牌。"⟩,
+   ⟨8,"马术","计算你与其他角色的距离时减一。"⟩]⟩
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 2000000 in
+theorem standard_valid : standard.ok = true := by decide
+
+end OpenSha.Ruleset

@@ -1,0 +1,89 @@
+import { activeName, canInvoke, distanceQuery } from "./ruleset/core.ts";
+import type { View } from "./ruleset/language.ts";
+import { catalog, roster } from "./generated.ts";
+import type { Command, Frame } from "./kernel.ts";
+import { rule } from "./vm.ts";
+
+type Person = Frame["people"][number];
+const skills = new Map<string,readonly string[]>(roster.map(h=>[h.name,h.skills]));
+const tags = new Map<string,number>(catalog.map(row=>[row[0],row[6]]));
+const has = (p: Person, skill: string) => !!skills.get(p.general)?.includes(skill);
+const held = (p: Person, i: number) => p.hand.includes(i) || p.storage.includes(i);
+const weapon = (p: Person, paid: number[] = []) => p.equipment.find(i=>catalog[i][4] === "weapon" && !paid.includes(i));
+const equipped = (p: Person, paid: number[] = []) => catalog[weapon(p,paid) ?? -1]?.[0] ?? "";
+const effective = (c: Command) => c.name || catalog[c.costs[0]]?.[0] || "";
+export const cardTag = (c: Command) => tags.get(effective(c)) ?? 0;
+export const unlimited = (p: Person, costs: number[]) => has(p,"咆哮") || equipped(p,costs) === "诸葛连弩";
+
+// Verify an actual submitted card without relying on the menu of legal moves.
+function material(s: Frame, p: Person, c: Command): boolean {
+  if (c.costs.length === 2) return equipped(p) === "丈八蛇矛" && c.name === "杀" && c.costs.every(i=>held(p,i));
+  if (c.costs.length !== 1) return false;
+  const i = c.costs[0];
+  const [name,,suit,,,,tag] = catalog[i];
+  const red = suit === 1 || suit === 3;
+  if (c.name === "") return held(p,i);
+  if (c.name === name) return false;
+  switch (c.name) {
+    case "杀": return has(p,"武圣") && red || has(p,"龙胆") && name === "闪";
+    case "闪": return has(p,"龙胆") && tag === 1 || has(p,"倾国") && !red && held(p,i);
+    case "过河拆桥": return has(p,"奇袭") && !red;
+    case "乐不思蜀": return has(p,"国色") && suit === 3;
+    case "桃": return has(p,"急救") && s.owner !== s.actor && red && s.demand === 4;
+    case "火杀": return equipped(p) === "朱雀羽扇" && name === "杀";
+    default: return false;
+  }
+}
+
+export function rulesView(s:Frame): View {
+  const people = s.people.map(p=>({alive:p.life!==2,hp:p.hp,cap:p.cap,hand:p.hand.length,
+    general:p.general,equipment:p.equipment.map(id=>catalog[id][0]),linked:p.status.linked,faceDown:p.status.faceDown}));
+  return {people,anchor:s.owner,turn:s.turn,extra:s.extra,marks:s.ruleMarks,stopped:s.result!==0,
+    stock:s.draw.length+s.discard.length,processing:s.resolving,extras:s.extras};
+}
+
+function allows(s: Frame, c: Command, tag: number, a: number, t: number) {
+  const p = s.people[a], q = s.people[t];
+  if (!p || !q) return false;
+  const seats = s.people.map((_,i)=>i).filter(i=>s.people[i].life !== 2);
+  const gap = Math.abs(seats.indexOf(a)-seats.indexOf(t));
+  const paid = a === s.actor ? c.costs : [];
+  const mount = p.equipment.some(i=>catalog[i][4] === "offensive" && !paid.includes(i));
+  const base = rule("distance", gap, seats.length-gap, +q.slots.includes("defensive"), +mount);
+  const d = s.book.some(r=>r.point==="@distance") ? distanceQuery(s.book,rulesView(s),a,t,base) : base;
+  const hand = q.hand.filter(i=>s.actor !== t || !c.costs.includes(i)).length;
+  const dup = tag === 11 && q.delayKinds.includes(2) || tag === 12 && q.delayKinds.includes(0) ||
+    tag === 13 && q.delayKinds.includes(1);
+  const range = catalog[weapon(p,paid) ?? -1]?.[5] ?? 1;
+  return !!rule("target",tag,+(a === t),hand,q.hand.length+q.equipment.length+q.delays.length,+q.slots.includes("weapon"),
+    +(has(q,"空城") && !hand),+has(q,"谦逊"),+has(p,"奇才"),d,range,+dup);
+}
+
+function activate(s: Frame, p: Person, name: string) {
+  const lord = p.role === 0 && has(p,name) && s.callAllowed;
+  if (s.prompt === 5) return lord && (name === "护驾" && s.demand === 1 || name === "激将" && s.demand === 2);
+  if (name === "激将") return lord;
+  if (s.flags.includes(name)) return false;
+  if (name.startsWith("rule#")) return s.book.some(r=>activeName(r.id) === name && canInvoke(r,s.actor,rulesView(s),s.flags));
+  if (name === "木牛流马") return p.treasure && !!p.hand.length;
+  return has(p,name) && ["苦肉","制衡","仁德","反间","青囊","结姻","离间"].includes(name);
+}
+
+export function validIntent(s: Frame, c: Command) {
+  if (![1,2,3,6].includes(c.kind)) return c.name === "";
+  const p = s.people[s.actor];
+  if (!p) return false;
+  if (c.kind === 1) return activate(s,p,c.name);
+  if (!material(s,p,c)) return false;
+  const k = cardTag(c);
+  if (c.kind === 3) return !c.name && effective(c) === "铁索连环";
+  if (c.kind === 6) return !!rule("reply",s.demand,k,s.actor,s.patient);
+  const halberd = equipped(p) === "方天画戟" && p.hand.length === 1 && p.hand.includes(c.costs[0]);
+  if (!rule("shape",k,c.targets.length,p.hp,p.cap,+s.usage.drank,s.usage.attacks,
+    +unlimited(p,c.costs),+halberd)) return false;
+  if (k === 8) {
+    const [a,t] = c.targets;
+    return allows(s,c,k,s.actor,a) && allows(s,c,1,a,t);
+  }
+  return c.targets.every(t=>allows(s,c,k,s.actor,t));
+}
