@@ -14,7 +14,9 @@ const suites=pr?JSON.parse(readFileSync(".nsh/ci/plan.json","utf8")):
   process.argv.length>2?process.argv.slice(2):plan(null);
 assert.ok(suites.every(k=>["code","proof","art"].includes(k)),"Choose code, proof or art");
 assert.ok(Number(process.versions.node.split(".")[0])>=24,"Use Node 24+");
-assert.deepEqual(plan(["style-review/masters/portraits/new.png"]),["art"]);
+assert.deepEqual(plan(["style-review/masters/portraits/new.png",".agents/skills/opensha-art/references/characters.json"]),["art"]);
+assert.deepEqual(plan(["style-review/assets/paper/portrait.webp"]),["art"]);
+assert.deepEqual(plan(["style-review/assets/paper/life.webp"]),[]);
 assert.deepEqual(plan(["README.md"]),[]);
 assert.ok(plan(["engine/game.ts"]).includes("proof"));
 assert.deepEqual(plan(["ui/board.tsx"]),["code"]);

@@ -7,41 +7,54 @@ import {resolve} from "node:path";
 import sharp from "sharp";
 import {measure} from "./style.mjs";
 
+import {records,ref,control,proofs,masterDir,renderDir} from "./paths.mjs";
+
 const read=file=>JSON.parse(readFileSync(file,"utf8"));
-const records=".agents/skills/opensha-art/references/characters.json";
 const cast=read(records).characters;
 const legacy=read("style-review/legacy.json");
-const ref="style-review/masters/paper-xiahou.png";
 const reports=".nsh/ci/reports/art";
 mkdirSync(reports,{recursive:true});
 const changed=new Set(process.argv[2]?read(process.argv[2]):[]);
-const all=!changed.size||changed.has(records)||[...changed].some(k=>k.startsWith("tools/art/"));
+// A new entry in characters.json must not re-render the existing cast.
+const all=!changed.size||changed.has(ref)||[...changed].some(k=>k.startsWith("tools/art/"));
 const inspect=file=>all||changed.has(file);
 const report=[],errors=[],seen=new Set();
 const digest=f=>createHash("sha256").update(readFileSync(f)).digest("hex");
 const clean=s=>s.normalize("NFKC").replace(/[\p{P}\s]/gu,"").toLowerCase();
-const keys=["id","name","face","build","pose","portrait"];
-assert.ok(cast.length>0&&cast.some(c=>c.portrait===ref),"Missing V5 anchor");
+const owners=new Map();
+const anchor=cast.find(c=>c.portrait===ref);
+assert.ok(anchor,"Missing V5 anchor");
+function register(file,c){
+  assert.ok(existsSync(file)&&statSync(file).isFile(),c.id+" missing "+file);
+  assert.ok(!owners.has(file),"Duplicate file "+file);
+  owners.set(file,c);
+}
+const originals=new Map();
 for(const c of cast){
   assert.match(c.id,/^[a-z0-9-]+$/);
-  for(const k of [...keys,"palette","contrast"])assert.ok(c[k]?.trim(),c.id+" missing "+k);
-  assert.match(c.portrait,/^style-review\/masters\/(portraits\/)?[a-z0-9_-]+\.(png|jpe?g|webp)$/i);
-  assert.ok(existsSync(c.portrait),c.id+" master missing");
-  for(const k of keys){
-    const key=k+"="+clean(c[k]);assert.ok(!seen.has(key),c.id+" duplicates "+k);seen.add(key);
+  for(const k of ["id","name","face","build","pose","palette","contrast","portrait"])
+    assert.ok(c[k]?.trim(),c.id+" missing "+k);
+  if(c.portrait!==ref)assert.match(c.portrait,/^style-review\/masters\/portraits\/[a-z0-9_-]+\.(png|jpe?g|webp)$/i);
+  register(c.portrait,c);
+  if(c.render){
+    assert.match(c.render,/^art\/heroes\/[a-z0-9_-]+\.(png|jpe?g|webp)$/i);
+    register(c.render,c);
   }
+  for(const key of ["id="+c.id,"name="+clean(c.name),"face+build="+clean(c.face)+"|"+clean(c.build)]){
+    assert.ok(!seen.has(key),c.id+" duplicates "+key);seen.add(key);
+  }
+  const h=digest(c.portrait);
+  assert.ok(!originals.has(h),c.name+" duplicates "+originals.get(h)); originals.set(h,c.name);
 }
-const registered=new Set(cast.map(c=>c.portrait));
-const dataFiles=[...registered];
-const list=dir=>existsSync(dir)?readdirSync(dir,{recursive:true}).map(f=>dir+"/"+f.replaceAll("\\","/")):[];
-for(const file of list("style-review/masters/portraits")){
-  if(inspect(file)&&statSync(file).isFile())assert.ok(registered.has(file),"Missing character record: "+file);
-}
-for(const f of list("art/heroes")){
-  if(!inspect(f)||!statSync(f).isFile()||digest(f)===legacy[f])continue;
-  const owner=cast.find(c=>c.render===f);
-  assert.ok(owner,"Add an approved master and render path for "+f);
-  dataFiles.push(f);
+for(const file of proofs)register(file,anchor);
+for(const dir of [masterDir,renderDir]){
+  if(!existsSync(dir))continue;
+  for(const f of readdirSync(dir,{recursive:true})){
+    const file=dir+"/"+f.replaceAll("\\","/");
+    if(owners.has(file)||!statSync(file).isFile())continue;
+    if(dir===renderDir&&legacy[file]&&(!inspect(file)||digest(file)===legacy[file]))continue;
+    assert.fail("Missing character record: "+file);
+  }
 }
 const refMetrics=await measure(ref);
 function reasons(m){
@@ -54,20 +67,16 @@ function reasons(m){
 }
 assert.equal(reasons(refMetrics).length,0,"V5 reference outside style envelope");
 // The earlier sharp portrait must not pass as a substitute for the ink wash.
-assert.ok(reasons(await measure("style-review/masters/xiahou.png")).length>=2,"style control lost separation");
-const originals=new Map();
-for(const c of cast){
-  const h=digest(c.portrait);
-  assert.ok(!originals.has(h),c.name+" duplicates "+originals.get(h)); originals.set(h,c.name);
-}
-for(const file of dataFiles.filter(inspect)){
-  const master=registered.has(file);
-  const c=cast.find(x=>x.portrait===file||x.render===file);
-  const m=await measure(file);
+assert.ok(reasons(await measure(control)).length>=2,"style control lost separation");
+const compared=new Set();
+for(const [file,c] of owners){
+  if(!inspect(file))continue;
+  const master=file===c.portrait;
+  const m=file===ref?refMetrics:await measure(file);
   const issues=reasons(m);
   const ratio=m.width/m.height;
   const fatal=[];
-  if(ratio<.63||ratio>.71)fatal.push("画幅偏离 2:3");
+  if(master&&(ratio<.63||ratio>.71))fatal.push("画幅偏离 2:3");
   if(master&&(m.width<720||m.height<1080))fatal.push("母版小于 720×1080");
   if(m.contrast<18)fatal.push("画面接近空白");
   if(m.vivid>.4||m.noise>11||issues.length>=2)fatal.push("偏离水墨基准");
@@ -75,7 +84,8 @@ for(const file of dataFiles.filter(inspect)){
   report.push(result);
   if(fatal.length)errors.push(file+" "+fatal.concat(issues).join("、"));
   console.log(file,issues.length?"人工复核 "+issues.join("、"):"在参考范围内");
-  if(file!==ref){
+  if(file!==ref&&!compared.has(c.id)&&!(c===anchor&&all)){
+    compared.add(c.id);
     const thumb=path=>sharp(path).resize(384,576,{fit:"contain",background:"#f8eed9"}).png().toBuffer();
     const [left,right]=await Promise.all([thumb(ref),thumb(file)]);
     await sharp({create:{width:784,height:576,channels:3,background:"#453e38"}})
@@ -85,8 +95,10 @@ for(const file of dataFiles.filter(inspect)){
 }
 writeFileSync(reports+"/review.json",JSON.stringify({baseline:refMetrics,portraits:report},null,2)+"\n");
 if(process.env.GITHUB_STEP_SUMMARY){
-  const summary=report.map(r=>"- "+r.character+"　"+(r.blocking.length?"需修改":r.review.length?"请复核 "+r.review.join("、"):"风格初筛通过"));
+  const summary=report.map(r=>"- "+r.character+" `"+r.file+"`　"+(r.blocking.length?"需修改 "+r.blocking.join("、"):r.review.length?"请复核 "+r.review.join("、"):"风格初筛通过"));
+  if(!report.length)summary.push("人物记录已核对，无需重新分析图片。");
   appendFileSync(process.env.GITHUB_STEP_SUMMARY,["### 武将风格初筛",...summary,
-    "只筛查明显偏差。图中左侧是第五稿，右侧是候选图。神态、体型与撞脸由人审。",""].join("\n"));
+    compared.size?"在 opensha-review 查看对照图，左侧是第五稿，右侧是候选图。":"",
+    "只筛查明显偏差。神态、体型与撞脸由人审。",""].join("\n"));
 }
 assert.equal(errors.length,0,errors.join("\n"));

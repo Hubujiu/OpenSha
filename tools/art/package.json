@@ -3,10 +3,12 @@
   "version": "0.5.0",
   "private": true,
   "packageManager": "pnpm@10.32.1",
-  "description": "Development-only printer and screenshot comparison for the paper proof",
+  "description": "Local ink portrait checks and optional proof printing",
   "engines": { "node": ">=24" },
   "dependencies": {
-    "@napi-rs/canvas": "1.2.1",
     "sharp": "0.34.5"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "1.2.1"
   }
 }

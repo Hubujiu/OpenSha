@@ -3,13 +3,14 @@
 import {execFileSync} from "node:child_process";
 import {appendFileSync,mkdirSync,writeFileSync} from "node:fs";
 import assert from "node:assert/strict";
+import {isPortrait,records} from "../art/paths.mjs";
 
 export function plan(paths){
   if(!paths)return ["code","proof","art"];
   const todo=new Set();
   for(const p of paths){
     if(/^(tools\/ci(\/|\.mjs)|\.github\/workflows\/)/.test(p))return ["code","proof","art"];
-    if(/^(\.agents\/skills\/opensha-art\/references\/characters\.json|tools\/art\/|art\/heroes\/|style-review\/(masters\/|legacy\.json|assets\/paper\/.*portrait))/.test(p)){
+    if(p===records||p==="style-review/legacy.json"||p.startsWith("tools/art/")||isPortrait(p)){
       todo.add("art");continue;
     }
     if(/^(README\.md|ASSETS\.md|LICENSE$|LICENSES\/|docs\/|\.github\/|\.agents\/)/.test(p)||p.endsWith(".md"))continue;
@@ -22,7 +23,7 @@ export function plan(paths){
 
 if(import.meta.main){
   const base=process.env.BASE_SHA;
-  const pr=process.env.GITHUB_EVENT_NAME==="pull_request" || (process.env.GITHUB_EVENT_NAME==="push"&&base&&!/^0+$/.test(base));
+  const pr=process.env.GITHUB_EVENT_NAME==="pull_request";
   let changed=null;
   if(pr){
     assert.match(base??"",/^[a-f0-9]{40}$/);

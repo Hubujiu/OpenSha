@@ -2,8 +2,6 @@ name: OpenSha
 on:
   pull_request:
     branches: [main]
-  push:
-    branches: [main]
   workflow_dispatch:
   merge_group:
 
@@ -30,7 +28,7 @@ jobs:
       - name: Select checks from changed paths
         id: plan
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: node tools/ci/plan.mjs
       - name: Install NSH
         if: steps.plan.outputs.code == 'true'
@@ -40,7 +38,7 @@ jobs:
         run: ./tools/ci/install.ps1 -Job proof
       - name: Install image tools
         if: steps.plan.outputs.art == 'true'
-        run: npm.cmd exec --yes --package=pnpm@10.32.1 -- pnpm --dir tools/art install --frozen-lockfile --ignore-scripts
+        run: npm.cmd exec --yes --package=pnpm@10.32.1 -- pnpm --dir tools/art install --prod --frozen-lockfile --ignore-scripts
       - name: Verify selected checks
         run: node tools/ci.mjs --plan
       - name: Verify source tree
