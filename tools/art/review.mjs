@@ -10,7 +10,7 @@ import {measure} from "./style.mjs";
 import {records,ref,control,proofs,masterDir,renderDir} from "./paths.mjs";
 
 const read=file=>JSON.parse(readFileSync(file,"utf8"));
-const cast=read(records).characters;
+const {characters:cast,drafts=[]}=read(records);
 const legacy=read("style-review/legacy.json");
 const reports=".nsh/ci/reports/art";
 mkdirSync(reports,{recursive:true});
@@ -29,19 +29,25 @@ function register(file,c){
   assert.ok(!owners.has(file),"Duplicate file "+file);
   owners.set(file,c);
 }
+for(const c of [...cast,...drafts]){
+  assert.match(c.id,/^[a-z0-9-]+$/);
+  for(const k of ["id","name","face","build","pose","palette","contrast"])
+    assert.ok(c[k]?.trim(),c.id+" missing "+k);
+  for(const key of ["id="+c.id,"name="+clean(c.name),"face+build="+clean(c.face)+"|"+clean(c.build)]){
+    assert.ok(!seen.has(key),c.id+" duplicates "+key);seen.add(key);
+  }
+}
+for(const c of drafts){
+  assert.ok(!("portrait" in c)&&!("render" in c),c.id+" has registered art; move the record to characters");
+}
 const originals=new Map();
 for(const c of cast){
-  assert.match(c.id,/^[a-z0-9-]+$/);
-  for(const k of ["id","name","face","build","pose","palette","contrast","portrait"])
-    assert.ok(c[k]?.trim(),c.id+" missing "+k);
+  assert.ok(c.portrait?.trim(),c.id+" missing portrait");
   if(c.portrait!==ref)assert.match(c.portrait,/^style-review\/masters\/portraits\/[a-z0-9_-]+\.(png|jpe?g|webp)$/i);
   register(c.portrait,c);
   if(c.render){
     assert.match(c.render,/^art\/heroes\/[a-z0-9_-]+\.(png|jpe?g|webp)$/i);
     register(c.render,c);
-  }
-  for(const key of ["id="+c.id,"name="+clean(c.name),"face+build="+clean(c.face)+"|"+clean(c.build)]){
-    assert.ok(!seen.has(key),c.id+" duplicates "+key);seen.add(key);
   }
   const h=digest(c.portrait);
   assert.ok(!originals.has(h),c.name+" duplicates "+originals.get(h)); originals.set(h,c.name);
