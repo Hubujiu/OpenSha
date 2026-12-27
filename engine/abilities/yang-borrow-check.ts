@@ -4,8 +4,9 @@ const version="msgs-3664-classic",same=(a:unknown,b:unknown)=>JSON.stringify(a)=
 const pool=(s:Frame,t:number)=>[...s.people[t].hand,...s.people[t].equipment];
 const menu=(s:Frame)=>{
  const x=s.pilot,h=x.yangDamage.find(h=>h.seq===x.yangMenuHit);
+ if(!unique(x.yangOpen)||!same(x.yangOpen,[...x.yangOpen].sort((a,b)=>a-b))||x.yangOpen.some(id=>x.yangClosed.includes(id)||!x.yangDamage.some(h=>h.seq===id)))return false;
  if(x.tag!=="yangBorrow")return x.yangMenuHit===0&&x.yangRng===0&&!x.yangTargets.length;
- if(!h||s.book.some(r=>r.point==="@canGain")||s.actor!==h.actor||s.prompt!==2||s.people[h.actor]?.general!==version||s.people[h.actor].life!==0||
+ if(!h||!x.yangOpen.includes(h.seq)||s.book.some(r=>r.point==="@canGain")||s.actor!==h.actor||s.prompt!==2||s.people[h.actor]?.general!==version||s.people[h.actor].life!==0||
     x.yangClosed.includes(h.seq)||!Number.isSafeInteger(x.yangRng)||x.yangRng<0||x.yangRng>=4294967296)return false;
  const targets=s.people.flatMap((p,i)=>p.life===0&&i!==h.actor&&i+1!==h.source&&pool(s,i).length?[i+1]:[]);
  return targets.length>0&&same(x.yangTargets,[...targets,0])&&s.count===x.yangTargets.length;
@@ -16,6 +17,7 @@ export function yangBorrowMatches(s:Frame,t:Frame,c:Command){
  const added=q.yangDamage.slice(p.yangDamage.length);
  if(added.some((h,i)=>h.seq<=(i?added[i-1].seq:p.yangDamage.at(-1)?.seq??0)||h.revision!==t.revision||h.source<0||h.source>t.people.length||
    t.people[h.actor]?.general!==version||h.amount<=0||t.people[h.actor].changes[h.index]?.kind!==0||t.people[h.actor].changes[h.index]?.amount!==h.amount))return false;
+ if(q.yangOpen.some(id=>!p.yangOpen.includes(id)&&!added.some(h=>h.seq===id)))return false;
  const expected=t.people.flatMap((a,i)=>a.general===version?a.changes.flatMap((d,j)=>d.kind===0?[i+"/"+j]:[]):[]);
  if(!same(added.map(h=>h.actor+"/"+h.index).sort(),expected.sort()))return false;
  if(p.tag!=="yangBorrow")return same(q.yangClosed,p.yangClosed)&&q.yangReceipt.length===0;

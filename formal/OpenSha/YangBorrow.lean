@@ -7,17 +7,23 @@ def ticket (s : Frame) := s.pilot.yangDamage.find? (fun h => h.seq == s.pilot.ya
 def targets (s : Frame) (h : YangDamage) : List Nat :=
   s.people.zipIdx.filterMap fun (p,i) =>
     if p.life == 0 && i != h.actor && i+1 != h.source && !(pool p).isEmpty then some (i+1) else none
+def orderedOpen (xs : List Nat) (last : Nat) : Bool :=
+  match xs with
+  | [] => true
+  | x::rest => x > last && orderedOpen rest x
 def menu (s : Frame) : Bool :=
   let x := s.pilot
-  if x.tag != "yangBorrow" then x.yangMenuHit == 0 && x.yangRng == 0 && x.yangTargets.isEmpty
+  decide x.yangOpen.Nodup && orderedOpen x.yangOpen 0 &&
+    x.yangOpen.all (fun id => !x.yangClosed.contains id && x.yangDamage.any (fun h => h.seq == id)) &&
+  (if x.tag != "yangBorrow" then x.yangMenuHit == 0 && x.yangRng == 0 && x.yangTargets.isEmpty
   else match ticket s with
     | none => false
     | some h =>
       !(s.book.any fun r => r.point == "@canGain") &&
       s.actor == h.actor && s.prompt == 2 &&
       (s.people[h.actor]?).any (fun p => p.general == version && p.life == 0) &&
-      !x.yangClosed.contains h.seq && x.yangRng < 4294967296 &&
-      !(targets s h).isEmpty && x.yangTargets == targets s h ++ [0] && s.count == x.yangTargets.length
+      x.yangOpen.contains h.seq && !x.yangClosed.contains h.seq && x.yangRng < 4294967296 &&
+      !(targets s h).isEmpty && x.yangTargets == targets s h ++ [0] && s.count == x.yangTargets.length)
 def damageValid (t : Frame) (h : YangDamage) : Bool :=
   h.revision == t.revision && h.source <= t.people.length && h.amount > 0 &&
   (t.people[h.actor]?).any (fun p => p.general == version &&
@@ -54,7 +60,7 @@ def accepts (s t : Frame) (c : Command) : Bool :=
   menu s && menu t && q.yangDamage.take p.yangDamage.length == p.yangDamage &&
     decide (q.yangDamage.map (·.seq)).Nodup && ordered added ((p.yangDamage.getLast?).map (·.seq) |>.getD 0) &&
     added.all (damageValid t) && keys.length == wanted.length && decide keys.Nodup &&
-    wanted.all keys.contains &&
+    wanted.all keys.contains && q.yangOpen.all (fun id => p.yangOpen.contains id || added.any (fun h => h.seq == id)) &&
   (if p.tag != "yangBorrow" then q.yangClosed == p.yangClosed && q.yangReceipt.isEmpty
    else match ticket s,p.yangTargets[c.choice]?,q.yangReceipt with
     | some h,some target,[r] =>

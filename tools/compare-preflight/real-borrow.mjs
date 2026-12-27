@@ -61,6 +61,7 @@ function run(seed,policy){
      ["missing-receipt",x=>x.pilot.yangReceipt=[]],
      ["wrong-seq",x=>x.pilot.yangReceipt[0].seq++],
      ["not-closed",x=>x.pilot.yangClosed.pop()],
+     ["reopen-closed",x=>{x.pilot.yangOpen.push(step.hit.seq);x.pilot.yangOpen.sort((a,b)=>a-b);}],
      ["wrong-donor",x=>x.pilot.yangReceipt[0].target=(step.target??0)+1===1?2:1],
      ["changed-history",x=>x.pilot.yangDamage.find(h=>h.seq===step.hit.seq).source=(step.hit.source??-1)+2],
    ];

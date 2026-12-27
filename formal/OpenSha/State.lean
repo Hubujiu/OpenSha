@@ -256,6 +256,7 @@ structure Pilot where
   yangDamage : List YangDamage := []
   yangClosed : List Nat := []
   yangReceipt : List YangReceipt := []
+  yangOpen : List Nat := []
   yangMenuHit : Nat := 0
   yangTargets : List Nat := []
   yangRng : Nat := 0
