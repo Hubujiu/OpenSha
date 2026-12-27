@@ -2,13 +2,15 @@
 
 [![OpenSha CI](https://github.com/Hubujiu/OpenSha/actions/workflows/ci.yml/badge.svg)](https://github.com/Hubujiu/OpenSha/actions/workflows/ci.yml)
 
+**武将立绘**按 [Studio 制图流程](.agents/skills/opensha-art/references/studio.md)和[孙尚香疾跑定稿](.agents/skills/opensha-art/references/studio-sun.png)制作，统一为平滑低噪点、半写实国风、近 3D 立体感。旧水墨人物方案已停用。下图仅示意纸牌布局和状态分层。
+
 ![第五稿中的身份、体力与装备分层](.agents/skills/opensha-art/references/layout/status.webp)
 
 **试玩**用 `nsh run App.tsx`。**审查纸牌样板**用 `nsh run Paper.tsx`。两者完全本地运行，样板不读取或改写对局存档。第五稿覆盖一张纸牌基座、一种雷杀牌面和夏侯惇立绘。原型中的其他美术仍待逐张审查。
 
-[人物与纸牌技能](.agents/skills/opensha-art/SKILL.md) · [美术与制版](docs/art.md) · [本地验证及 PR 流程](docs/ci.md) · [授权与署名](ASSETS.md)
+[项目交接与验证清单](HANDOFF.md) · [开发分工](docs/workstreams.md) · [人物与纸牌技能](.agents/skills/opensha-art/SKILL.md) · [美术与制版](docs/art.md) · [本地验证及 PR 流程](docs/ci.md) · [授权与署名](ASSETS.md)
 
-本地身份局原型，使用 NSH 展示牌桌，使用 Lean 4 描述和验证规则。游戏不需要登录、连接服务器或安装 Lean。验证源码和重新生成规则时需要开发工具。
+本地牌桌提供 6 种身份局配置和 30 种竞技玩法，使用 NSH 展示牌桌，使用 Lean 4 描述和验证规则。[技能实验](docs/extra-skills.md)使用 93 名角色的独立无界面阵容，界面保留原有 25 名角色。游戏不需要登录、连接服务器或安装 Lean。验证源码和重新生成规则时需要开发工具。
 
 ## 通用规则引擎
 

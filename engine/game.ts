@@ -1,5 +1,21 @@
+import { returnSkill } from "./abilities/seizure.ts";
+import { creditDiscard,planPursuit } from "./abilities/endurance.ts";
+import { enterCamp } from "./abilities/camp.ts";
+import { clearSky } from "./abilities/weather.ts";
+import { matchCards } from "./abilities/deposits.ts";
+import { beginBluff } from "./abilities/bluff.ts";
+import { afterPlay,afterPaymentPhase,beforeDiscard } from "./abilities/authority.ts";
+import { beforePhase } from "./abilities/maneuvers.ts";
+import { beginUse,carried } from "./conversions.ts";
+import { skipPlay } from "./abilities/awakening.ts";
+import { afterDiscard as reclaim } from "./abilities/control.ts";
 import { activeName, activeRules, drawCount } from "./ruleset/core.ts";
+import { dispatch } from "./triggers.ts";
 import { statusChange } from "./status.ts";
+import { branchContest } from "./contest/types.ts";
+import { certifyContest,checkContest } from "./contest/check.ts";
+import { advanceContest } from "./contest/verdict.ts";
+import { askSupport,beginContestTurn, contestPhase, contestActivation } from "./contest/events.ts";
 import { checkScenario } from "./cards.ts";
 import type { Scenario, Seat } from "./cards.ts";
 import { resolveEffect } from "./effects.ts";
@@ -7,12 +23,17 @@ import { answer } from "./responses.ts";
 import { commit } from "./use.ts";
 import { phases } from "./model.ts";
 import type { Action, Effect, Game, Phase, Player, Turn } from "./model.ts";
-import { assistants, seatOrder, has, legalActions, sameAction } from "./rules.ts";
+import { assistants, seatOrder, has, legalActions, sameAction, discardOptions } from "./rules.ts";
+import { specialDraw } from "./abilities/economy.ts";
+import { phaseTraits } from "./traits.ts";
 import { detach, draw, emit, trace } from "./zones.ts";
 import { chooseGeneral, finish, prepareDraft } from "./identity.ts";
 import { discard } from "./movement.ts";
 import { tick } from "./schedule.ts";
 import { spend } from "./usage.ts";
+import { specialPhase,skippedPhase } from "./abilities/reactions.ts";
+import { startTalent } from "./abilities/actions.ts";
+import { certifyTrial } from "./abilities/certify.ts";
 import { rule } from "./vm.ts";
 import { authorize, certify, checkFrame, checkOpening, command, project } from "./kernel.ts";
 
@@ -24,13 +45,25 @@ function begin(g: Game, seat: Seat, extra = false) {
   const p = g.players[seat];
   tick(g,extra ? "extra" : "normal",seat);
   if (p.life === "dead") return;
+  if(g.scenario.training && g.players[g.turn.seat].withheld)returnSkill(g,g.turn.seat);
+  if(g.sky)clearSky(g,p);
+  delete g.players[g.turn.seat].breaches;
   const anchor = g.turn.anchor;
+  if(g.players[g.turn.seat].finalBlow)delete g.players[g.turn.seat].finalBlow;
   g.turn = turn(seat, g.turn.number + 1, g.turn.round || 1);
   g.turn.extra = extra;
   g.ruleMarks = [];
   if (extra) g.turn.anchor = anchor;
   emit(g, { type: "turn", actor: seat });
+  if(g.scenario.training)enterCamp(g,p);
+  if(g.contest) beginContestTurn(g,p);
   if (!extra) g.stack.push({ kind: "next", after: seat });
+  if(g.scenario.training)planPursuit(g);
+  if(g.masks?.owner===seat)g.stack.push({kind:"mask",actor:seat,name:"回合结束"});
+  if(g.camp?.holder===seat && g.camp.owner!==seat)g.stack.push({kind:"camp",actor:seat,collect:true});
+  if(g.scenario.training)g.stack.push({kind:"closeOrders",actor:seat});
+  if(g.scenario.training && has(p,"放权"))g.stack.push({kind:"legacy",actor:seat,name:"放权"});
+  dispatch(g,{point:"回合结束时",actor:seat});
   if (p.faceDown) {
     statusChange(g,p,"faceUp",0);
     emit(g, { type: "flip", actor: seat, active: false });
@@ -38,21 +71,34 @@ function begin(g: Game, seat: Seat, extra = false) {
       tick(g,"phase",phases.indexOf(phase));
       g.turn.phase = phase;
       emit(g, { type: "skip", actor: seat, phase });
+      if(g.scenario.training)skippedPhase(g,p,phase);
     }
     return;
   }
   // Stack order is the reverse of play order. A phase may place effects on
   // top, but it never needs to call another phase, even after a skipped turn.
   for (const phase of [...phases].reverse()) g.stack.push({ kind: "phase", phase });
+  dispatch(g,{point:"回合开始时",actor:seat});
+  if(g.notifiedRound!==g.turn.round){
+    g.notifiedRound=g.turn.round;
+    dispatch(g,{point:"轮次开始时",actor:seat,amount:g.turn.round});
+  }
+  if(g.turn.number===1)for(const actor of seatOrder(g,seat).reverse())dispatch(g,{point:"登场",actor});
+  if(g.masks?.owner===seat)g.stack.push({kind:"mask",actor:seat,name:"回合开始"});
 }
 
 function resume(g: Game) {
   const { seat, phase } = g.turn;
   const p = g.players[seat];
   if (p.life !== "alive") return;
-  if (phase === "play") g.prompt = { kind: "play", actor: seat };
+  if (phase === "play") {
+    if(g.scenario.training && g.turn.flags.includes("魄袭停牌")){
+      dispatch(g,{point:"出牌阶段结束时",actor:seat});
+      afterPlay(g,p);
+    }else g.prompt = { kind: "play", actor: seat };
+  }
   if (phase === "discard") {
-    const count = rule("overflow",p.hand.length,p.hp);
+    const count = rule("overflow",p.hand.length,discardOptions(g,p).allowance);
     if (count > 0) g.prompt = { kind: "discard", actor: seat, count };
   }
 }
@@ -65,8 +111,9 @@ function enter(g: Game, phase: Phase, checked = false) {
     g.turn.phase = phase;
     return;
   }
+  if(!checked && g.scenario.training && (beforePhase(g,p,phase) || phase==="play" && skipPlay(g,p)))return;
   if (phase === "discard" && !checked && !g.turn.skipped.includes(phase) &&
-      rule("closePlay",p.hand.length,p.hp,+(has(p,"克己") && !g.turn.flags.includes("usedAttack"))) === 2) {
+      rule("closePlay",p.hand.length,discardOptions(g,p).allowance,+(has(p,"克己") && !g.turn.flags.includes("usedAttack"))) === 2) {
     g.prompt = { kind:"pick", actor, title:"克己", keji:true, options:[
       { label: "跳过弃牌", priority: 2, steps: [{ kind: "logSkill", actor, name: "克己" }, { kind: "skip", phase }, { kind: "phase", phase, checked:true }] },
       { label: "弃牌", steps: [{ kind: "phase", phase, checked: true }] },
@@ -75,13 +122,35 @@ function enter(g: Game, phase: Phase, checked = false) {
   }
   tick(g,"phase",phases.indexOf(phase));
   g.turn.phase = phase;
+  // Discard is one mandatory countdown. Observers see its aggregate
+  // only after the clock exited that boundary, before end-phase skills.
+  const afterDiscard=()=>{
+    if(phase!=="end" || g.turn.skipped.includes("discard"))return;
+    const amount=g.turn.compulsory??0;
+    if(g.scenario.training){reclaim(g,p);afterPaymentPhase(g,p)}
+    dispatch(g,{point:"弃牌阶段结束时",actor,amount});
+    if(amount)dispatch(g,{point:"失去牌后",actor,amount});
+  };
   if (g.turn.skipped.includes(phase)) {
+    afterDiscard();
     emit(g, { type: "skip", actor, phase });
+    if(g.scenario.training)skippedPhase(g,p,phase);
     return;
   }
   emit(g, { type: "phase", actor, phase });
+  if(phase==="prepare"||phase==="judge"||phase==="draw"){
+    dispatch(g,{actor,point:phase==="prepare"?"准备阶段结束时":phase==="judge"?"判定阶段结束时":"摸牌阶段结束时"});
+  }
+  if(phase==="draw" && g.scenario.training && has(p,"七星"))g.stack.push(matchCards(actor,"七星"));
   g.stack.push({ kind: "phaseBody", phase });
   trace(g, { point: phase, actor });
+  if(g.contest) contestPhase(g,p);
+  if(g.scenario.training){
+    phaseTraits(g,p,phase);
+    specialPhase(g,p,phase);
+    if(phase==="discard")beforeDiscard(g,p);
+  }
+  afterDiscard();
 }
 
 function phaseBody(g: Game, phase: Phase) {
@@ -97,8 +166,12 @@ function phaseBody(g: Game, phase: Phase) {
       for (const { card } of p.delays) g.stack.push({ kind: "judge", card });
       break;
     case "draw": {
-      const name = ["突袭", "裸衣"].find(s => has(p, s));
-      if (name) g.stack.push({ kind: "skill", actor, name });
+      if(g.scenario.training && specialDraw(g,p))break;
+      const choices = ["突袭", "裸衣"].filter(s => has(p, s));
+      if (choices.length>1) g.prompt={kind:"pick",actor,title:"摸牌阶段 · 选择替代技能",options:[
+        ...choices.map(name=>({label:name,steps:[{kind:"skill" as const,actor,name}]})),
+        {label:"正常摸牌",steps:[{kind:"draw",actor,count:drawCount(g)}]}]};
+      else if (choices.length) g.stack.push({ kind: "skill", actor, name:choices[0] });
       else draw(g, p, drawCount(g));
       break;
     }
@@ -112,7 +185,7 @@ function phaseBody(g: Game, phase: Phase) {
 
 // Test scenarios without identities settle a whole effect before checking teams.
 function checkOutcome(g: Game) {
-  if (g.scenario.identity) return;
+  if (g.scenario.identity || g.contest) return;
   const teams = new Set(g.players.filter(p => p.life !== "dead").map(p => p.team));
   if (teams.size === 0) finish(g, "draw", []);
   else if (teams.size === 1) finish(g, [...teams][0], g.players.filter(p => teams.has(p.team)).map(p => p.seat));
@@ -124,7 +197,7 @@ function advance(g: Game) {
     if (++depth > 10000) throw new Error("Runaway effect loop");
     const e = g.stack.pop();
     if (!e) throw new Error("Missing continuation");
-    if (e.kind === "resume" || e.kind === "phase" || e.kind === "judge" || e.kind === "next") {
+    if (e.kind === "resume" || e.kind === "phase" || e.kind === "phaseBody" || e.kind === "judge" || e.kind === "next") {
       checkOutcome(g);
       if (g.result !== null) return;
     }
@@ -142,6 +215,7 @@ function advance(g: Game) {
           g.stack.push(e, { kind: "start", seat: extra, extra: true });
           break;
         }
+        if(g.contest) {advanceContest(g);break;}
         const seat = seatOrder(g, e.after + 1)[0];
         const order = (s: Seat) => (s - g.first + g.players.length) % g.players.length;
         if (order(seat) <= order(e.after)) g.turn.round++;
@@ -168,9 +242,15 @@ export function createGame(scenario: Scenario, seed: number): Game {
     first: 0, draft: null, winners: [], extraTurns: [],
     stack: [], result: null, prompt: null, events: [], sequence: 0,
   };
+  if(scenario.training)for(const p of players){
+    if(has(p,"怀橘"))p.oranges=3;
+    if(has(p,"狂暴"))p.rage=2;
+    if(has(p,"结营"))p.linked=true;
+  }
   prepareDraft(g);
   advance(g);
   if (scenario.identity) checkOpening(project(g));
+  if(g.contest) checkContest(g);
   return g;
 }
 
@@ -179,7 +259,23 @@ export function createGame(scenario: Scenario, seed: number): Game {
 function fork(g: Game): Game {
   return {
     ...g, ruleMarks:[...g.ruleMarks], journal:[], revision: g.revision + 1, prompt: null, changes:g.players.map(()=>[]), edits:g.players.map(()=>[]), modes:[], bonuses:0, transfers:[], ticks:[], deaths:[], initialOrder:[],
-    draft: g.draft ? { ...g.draft, order: [...g.draft.order] } : null,
+    ...(g.enduranceUse?{enduranceUse:undefined}:{}),
+    ...(g.rotated!=null?{rotated:undefined}:{}),
+    ...(g.camps?{camps:[]}:{}),
+    ...(g.exchange?{exchange:undefined}:{}),
+    ...(g.clashes?{clashes:[]}:{}),
+    ...(g.stratagem?{stratagem:undefined}:{}),
+    ...(g.disarms?{disarms:[]}:{}),
+    ...(g.hits?{hits:[]}:{}),
+    ...(g.settledHits?{settledHits:[]}:{}),
+    ...(g.tokens?{tokens:[]}:{}),
+    ...(g.ragePaid?{ragePaid:undefined}:{}),
+    ...(g.patterns?{patterns:[]}:{}),
+    ...(g.verdictAt!=null?{verdictAt:undefined}:{}),
+    ...(g.thresholds?{thresholds:{}}:{}),
+    ...(g.contest ? {contest:branchContest(g.contest)} : {}),
+    draft: g.draft ? { ...g.draft, order: [...g.draft.order], ...(g.draft.shared?{shared:g.draft.shared.slice()}:{}),
+      pool:g.contest ? g.draft.pool.map(p=>p.slice()) : g.draft.pool } : null,
     turn: { ...g.turn, skipped: [...g.turn.skipped], flags: [...g.turn.flags] },
     extraTurns: [...g.extraTurns],
     players: g.players.map(p => ({
@@ -190,9 +286,34 @@ function fork(g: Game): Game {
   };
 }
 
+/** Only remember an explicitly abandoned, cost-free activation. Choosing
+ * it again is legal. The private hint keeps a deterministic bot from
+ * opening the same empty menu over and over after it declines a gift. */
+function rememberDecline(g:Game,t:Game,a:Action) {
+  const old=g.attempts;
+  if(old)delete t.attempts;
+  if(g.sequence!==t.sequence || t.prompt?.actor!==a.actor || g.turn.number!==t.turn.number)return;
+  if(a.type==="activate" && (g.prompt?.kind==="play" || a.name==="蛊惑") && t.prompt.kind==="pick"){
+    t.attempts={actor:a.actor,current:a.name,declined:old?.declined??[]};
+    return;
+  }
+  if(!old?.current || old.actor!==a.actor || a.type!=="choose" || g.prompt?.kind!=="pick")return;
+  if(t.prompt.kind==="pick")t.attempts=old;
+  const steps=g.prompt.options[a.index].steps;
+  if(t.prompt.kind==="play" && !steps.length || steps.some(e=>e.kind==="bluff" && e.name==="撤回")){
+    t.attempts={actor:a.actor,declined:old.declined.includes(old.current)?old.declined:[...old.declined,old.current]};
+  }
+}
+
 /** Pure command boundary. Rejects wrong-seat, stale, wrong-phase, forged
  * target and unavailable-card commands before touching the input. */
 export function act(previous: Game, input: Action): Game {
+  return transition(previous,input).state;
+}
+
+/** Return the command reconstructed by the engine, never the caller's
+ * mutable object. This is the only command that may enter a replay. */
+export function transition(previous: Game, input: Action) {
   const q = previous.prompt;
   const action = legalActions(previous).find(a => sameAction(a, input));
   if (!q || !action) throw new Error("Illegal action at step " + previous.revision);
@@ -205,12 +326,21 @@ export function act(previous: Game, input: Action): Game {
   const actor = action.actor;
   switch (action.type) {
     case "activate":
+      if(g.scenario.training && action.name==="蛊惑"){beginBluff(g,q);break}
       if (q.kind === "evade" || q.kind === "duel" || q.kind === "borrow") {
         emit(g, { type: "skill", actor, name: action.name });
         g.stack.push({ kind: "request", request: q, seats: assistants(g,q) });
       } else {
         const r = activeRules(g,actor).find(r=>activeName(r.id) === action.name);
         g.stack.push({kind:"resume"});
+        if(g.contest && contestActivation(g,actor,action.name)) break;
+        if(g.scenario.training && startTalent(g,actor,action.name))break;
+        if(g.scenario.training && action.name==="机捷"){
+          g.turn.flags.push(action.name);
+          emit(g,{type:"skill",actor,name:action.name});
+          g.stack.push({kind:"trait",actor,name:action.name});
+          break;
+        }
         if (r) {
           g.turn.flags.push(action.name);
           trace(g,{point:"主动发动",actor,amount:r.id});
@@ -221,18 +351,29 @@ export function act(previous: Game, input: Action): Game {
       if (q.kind === "draft") chooseGeneral(g, actor, action.index);
       else if (q.kind === "pick") g.stack.push(...[...q.options[action.index].steps].reverse());
       break;
-    case "play": commit(g, { actor, card: action.card, target: action.target, extra: action.extra,
-      as: action.as, materials: action.materials }); break;
+    case "play": {
+      const use={actor,card:action.card,target:action.target,extra:action.extra,as:action.as,materials:action.materials};
+      if(g.scenario.contest!=="pact" || !askSupport(g,use))commit(g,use);
+      break;
+    }
     case "recast":
+      if(g.scenario.training && g.scenario.cards[action.card].family==="装备")
+        emit(g,{type:"skill",actor,name:"怀柔"});
       g.stack.push({ kind: "resume" }, { kind: "draw", actor, count: 1 });
       discard(g,action.card,detach(g,g.players[actor],action.card));
       emit(g, { type: "recast", actor, card: action.card });
       break;
-    case "end": break;
+    case "end":
+      if(g.turn.fury)delete g.turn.fury;
+      dispatch(g,{point:"出牌阶段结束时",actor});
+      if(g.scenario.training)afterPlay(g,g.players[actor]);
+      break;
     case "discard":
+      if(g.scenario.training)g.turn.scraps=[...g.turn.scraps??[],action.card];
       g.stack.push({ kind: "resume" });
-      discard(g,action.card,detach(g,g.players[actor],action.card));
+      discard(g,action.card,detach(g,g.players[actor],action.card,true,"discard"));
       emit(g, { type: "discard", actor, card: action.card });
+      if(g.scenario.training)creditDiscard(g,g.players[actor]);
       break;
     case "respond":
     case "pass":
@@ -241,6 +382,14 @@ export function act(previous: Game, input: Action): Game {
       break;
   }
   advance(g);
-  if (before) certify(before,project(g),command(action));
-  return g;
+  if(previous.attempts || action.type==="activate")rememberDecline(previous,g,action);
+  if (before) {
+    const c=command(action);
+    const active=beginUse(before.receipts,c);
+    if(active.length)g.receipts=carried(active,g.transfers);
+    certify(before,project(g),c);
+  }
+  if (g.contest) certifyContest(previous,g,action);
+  if (g.scenario.training)certifyTrial(previous,g,action);
+  return {state:g, action};
 }

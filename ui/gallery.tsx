@@ -103,7 +103,9 @@ export function gallery(media:Media) {
       </View>
       <View class="flex-row justify-between items-center" style={{height:tight?39:52,borderTopWidth:1,borderColor:line,paddingTop:5}}>
         <View class="flex-row" style={{gap:tiny?3:6}}>
-          {button("mute",media.sound()?"音效开":"静音",media.toggleSound,false,true,true)}
+          {button("mute",media.sound()?"声音开":"静音",media.toggleSound,false,true,true)}
+          {width>=540&&button("music",media.music()?"配乐开":"配乐关",media.toggleMusic,false,media.sound(),true)}
+          {width>=540&&button("voice",media.voice()?"报牌开":"报牌关",media.toggleVoice,false,media.sound(),true)}
           {button("motion",media.motion()?"动效开":"动效关",media.toggleMotion,false,true,true)}
         </View>
         {!small&&!tight&&<Text style={{fontSize:14,color:soft}}>点击大图可重播效果</Text>}

@@ -20,7 +20,15 @@ structure Pawn where
   equipment : List String := []
   linked : Bool := false
   faceDown : Bool := false
-  deriving DecidableEq, Repr, FromJson, ToJson
+  skills : List String := []
+  silenced : Bool := false
+  deriving DecidableEq, Repr, ToJson
+
+instance : FromJson Pawn where
+  fromJson? j := do
+    return ⟨← j.getObjValAs? String "general", ← j.getObjValAs? Int "hp", ← j.getObjValAs? Nat "cap",
+      ← j.getObjValAs? (List String) "equipment", ← j.getObjValAs? Bool "linked",
+      ← j.getObjValAs? Bool "faceDown", ← optionalField j "skills" [], ← optionalField j "silenced" false⟩
 
 inductive Place where
   | pile | hand (seat : Nat) | judgement | discard
@@ -55,7 +63,7 @@ instance (n m : Nat) (s : Board) : Decidable (Safe n m s) := by
 def Board.view (s : Board) : View :=
   let ps := s.people.zipIdx.map fun (p,i) =>
     PublicSeat.mk (0 < p.cap) p.hp p.cap (s.slots.count (.hand i))
-      p.general p.equipment p.linked p.faceDown
+      p.general p.equipment p.linked p.faceDown "" p.skills p.silenced
   ⟨ps,s.anchor,s.turn,s.extra,s.marks,s.stopped,s.slots.count .pile,
     s.slots.zipIdx.filterMap (fun (p,i) => if p = .judgement then some i else none),s.extras⟩
 

@@ -6,17 +6,17 @@ import type { ruleQueries, ruleTimings } from "../generated.ts";
 export type Key = { owner: number; id: number };
 export type Who = "owner" | "actor" | "target" | "current" | { seat: { index: number } };
 export type Binding = Exclude<Who,"owner"> | "every" |
-  { general: { name:string } } | { equipment: { name:string } } | { card: { name:string } };
+  { general: { name:string } } | { skill: Named } | { equipment: { name:string } } | { card: { name:string } };
 type Subject = { who: Who };
 type Named = { name:string };
 type Amount = { n:number };
 type Quantity = Subject & Amount;
 export type Guard =
-  | { isActor:Subject } | { isTarget:Subject } | { isTurn:Subject }
+  | { takesPart:Subject } | { isActor:Subject } | { isTarget:Subject } | { isTurn:Subject }
   | { living:Subject } | { injured:Subject } | { linked:Subject } | { faceDown:Subject }
-  | { hpAtMost:Quantity } | { handAtLeast:Quantity } | { equipped:Subject & Named }
+  | { hpAtMost:Quantity } | { handAtLeast:Quantity } | { equipped:Subject & Named } | { hasSkill:Subject & Named }
   | { isCard:Named } | { family:Named } | { turnIs:Amount } | { amountAtLeast:Amount }
-  | { marked:Amount } | "plainTurn";
+  | { unmarked:Amount } | { marked:Amount } | "plainTurn";
 
 export type Operation =
   | { draw:Quantity } | { heal:Quantity } | { damage:Quantity & { element:Nature } }
@@ -46,7 +46,8 @@ export type Pack = { version:1; rules:Library; labels:readonly Caption[] };
 
 export type PublicSeat = {
   alive:boolean; hp:number; cap:number; hand:number; general:string;
-  equipment:string[]; linked:boolean; faceDown:boolean;
+  equipment:string[]; linked:boolean; faceDown:boolean; partner?:string;
+  skills?:readonly string[]; silenced?:boolean;
 };
 export type View = {
   people:PublicSeat[]; anchor:number; turn:number; extra:boolean; marks:readonly Key[]; stopped:boolean;

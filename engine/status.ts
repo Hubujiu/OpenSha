@@ -1,3 +1,5 @@
+import { recognized } from "./conversions.ts";
+import type { Receipt } from "./conversions.ts";
 import type { Game, Player } from "./model.ts";
 import type { Frame } from "./kernel.ts";
 import { catalog } from "./generated.ts";
@@ -15,7 +17,7 @@ export function statusChange(g: Game, p: Player, op: keyof typeof code, value: n
   g.edits[p.seat].push({kind:code[op],value});
 }
 
-export function statusMatches(s: Frame, t: Frame) {
+export function statusMatches(s: Frame, t: Frame, inUse:readonly Receipt[]) {
   const active = new Set(s.resolving);
   for (const m of t.transfers) if (m.dst === 2) active.add(m.id);
   return s.people.every((p,i) => {
@@ -23,7 +25,7 @@ export function statusMatches(s: Frame, t: Frame) {
     let {linked,faceDown,shield} = p.status;
     for (const {kind,value:v} of q.edits) {
       if (!Number.isSafeInteger(v)) return false;
-      if (kind === 0 && active.has(v) && catalog[v]?.[0] === "铁索连环") linked = !linked;
+      if (kind === 0 && active.has(v) && recognized(inUse,v,catalog[v]?.[0],"铁索连环")) linked = !linked;
       else if (kind === 1 && linked && (v === 1 || v === 2)) linked = false;
       else if (kind === 2 && faceDown && v === 0) faceDown = false;
       else if (kind === 3 && v > 0 && v <= shield) shield -= v;
