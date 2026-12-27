@@ -27,6 +27,26 @@ export const fourthA = [
         "title": "司敌"
       }
     ]
-  }
+  },
+  {
+  "versionKey": "msgs-3300-classic",
+  "name": "满宠",
+  "hp": 3,
+  "revision": 21351,
+  "skills": [
+    {
+      "versionKey": "msgs-3300-classic",
+      "id": "sk-3301",
+      "key": "msgs-3300-classic/sk-3301",
+      "title": "峻刑"
+    },
+    {
+      "versionKey": "msgs-3300-classic",
+      "id": "sk-3302",
+      "key": "msgs-3300-classic/sk-3302",
+      "title": "御策"
+    }
+  ]
+}
 ] as const;
-export const fourthASkills = [...fourthA[0].skills,...fourthA[1].skills];
+export const fourthASkills = [...fourthA[0].skills,...fourthA[1].skills,...fourthA[2].skills];

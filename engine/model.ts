@@ -407,6 +407,7 @@ export interface Game {
   bonuses: number;
   transfers: Transfer[];
   haoReceipts?: HaoReceipt[];
+  manDecision?:import("./abilities/msgs-3300.ts").ManDecision;
   initialOrder: number[];
   ticks: Tick[];
   deaths: {victim:Seat; credit:Seat | null; start:number; stop:number}[];

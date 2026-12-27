@@ -171,11 +171,20 @@ def xiaRestore (s : Frame) (c : Command) (p : Person) :=
     p.general == "msgs-14396-classic" && p.life == 0 && c.kind == 0 && c.choice == 0 &&
     decide ((s.pilot.xiaHarm : Int) >= p.hp)
 
+def manFlip (s : Frame) (c : Command) (p : Person) : Option Nat :=
+  if s.pilot.tag == "manJunReply" && s.prompt == 2 && s.phase == 3 && s.count > 0 &&
+    s.owner != s.actor && s.generals[s.owner]? == some "msgs-3300-classic" &&
+    (s.people[s.owner]?.map Person.life).getD 2 == 0 && decide (s.people[s.actor]? = some p) &&
+    p.life == 0 && s.flags.contains "msgs-3300-classic/sk-3301" && c.kind == 0 && c.choice+1 == s.count
+  then some s.owner else none
+
 def statusMatches (rs : List Conversions.Receipt) (cards : List Nat) (p q : Person)
-    (ren : Bool := false) (flip : Bool := false) (restore : Bool := false) :=
+    (ren : Bool := false) (flip : Bool := false) (restore : Bool := false) (man : Option Nat := none) :=
   (q.edits.filter (·.kind == 4)).length == ren.toNat &&
     (q.edits.filter (·.kind == 5)).length == flip.toNat &&
     (q.edits.filter (·.kind == 6)).length == restore.toNat &&
+    (q.edits.filter (·.kind == 7)).length == man.isSome.toNat &&
+    (q.edits.filter (·.kind == 7)).all (fun e => man == some e.value) &&
     (Status.run rs cards p.status q.edits).map (Status.final q.life) == some q.status
 
 theorem status_stable {rs : List Conversions.Receipt} {cards : List Nat} {p q : Person} (ok : statusMatches rs cards p q)
@@ -226,7 +235,7 @@ def sunWitness (s t : Frame) (c : Command) : Bool :=
 def advances (s t : Frame) (c : Command) : Bool :=
   decide (advance.code.eval [s.revision,t.revision,s.turn,t.turn,s.phase,t.phase,s.owner,t.owner] = 1) &&
   sunWitness s t c && (s.roles == t.roles) && (s.first == t.first) && usageMatches s t && scheduled s t && deckOrder s t &&
-  (s.people.zip t.people).all (fun pair => statusMatches (inUse s c) (activeCards s t) pair.1 pair.2 (renFlip s c pair.1) (xiaFlip s c pair.1) (xiaRestore s c pair.1)) &&
+  (s.people.zip t.people).all (fun pair => statusMatches (inUse s c) (activeCards s t) pair.1 pair.2 (renFlip s c pair.1) (xiaFlip s c pair.1) (xiaRestore s c pair.1) (manFlip s c pair.1)) &&
   (s.people.zip t.people).all (fun pair => balanced (dealing s t) s.people.length pair.1 pair.2)
 
 /-- Content remains immutable across commits. A once-per-turn active
@@ -280,7 +289,7 @@ structure Transition (s : Frame) (e : Entry) : Prop where
   piles : Piles.Valid (dealing s e.next) e.next.initialOrder s.draw s.discard
     e.next.draw e.next.discard e.next.transfers ∨ reclaim s e.next = true
   status : ∀ pair ∈ s.people.zip e.next.people,
-    statusMatches (inUse s e.action) (activeCards s e.next) pair.1 pair.2 (renFlip s e.action pair.1) (xiaFlip s e.action pair.1) (xiaRestore s e.action pair.1) = true
+    statusMatches (inUse s e.action) (activeCards s e.next) pair.1 pair.2 (renFlip s e.action pair.1) (xiaFlip s e.action pair.1) (xiaRestore s e.action pair.1) (manFlip s e.action pair.1) = true
   ledger : ∀ pair ∈ s.people.zip e.next.people,
     balanced (dealing s e.next) s.people.length pair.1 pair.2 = true
   closing : Closing.Required s e.next e.action

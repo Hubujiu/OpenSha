@@ -345,3 +345,8 @@ run_cmd do
 #print axioms OpenSha.Msgs1642.exhausted
 #print axioms OpenSha.Msgs1642.once
 #print axioms OpenSha.Msgs1642.expired
+
+#print axioms OpenSha.Msgs3300.every_cost
+#print axioms OpenSha.Msgs3300.no_delayed
+#print axioms OpenSha.Msgs3300.allowed
+#print axioms OpenSha.Msgs3300.exact_draw

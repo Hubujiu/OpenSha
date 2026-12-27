@@ -1,3 +1,4 @@
+import {canJun} from "./abilities/h4a.ts";
 import {canJingce} from "./abilities/msgs-2846.ts";
 import {h4b2Active} from "./abilities/kuai.ts";
 import {benxiCount,benxiClose} from "./abilities/h110-cohort.ts";
@@ -397,6 +398,7 @@ function activeSkills(g: Game, p: Player) {
   const own = p.hand.length + Object.keys(p.equipment).length;
   const ready = (name: string) => has(p, name) && !g.turn.flags.includes(name);
   if(canJingce(g,p.seat))out.push("msgs-2846-classic/sk-2847");
+  if(canJun(g,p.seat))out.push("msgs-3300-classic/sk-3301");
   if(dzCan(g,p))out.push(expel);
   if(p.general?.versionKey)out.push(...h4b2Active(g,p));
   if(canAid(g,p))out.push(aidKey);
