@@ -111,7 +111,9 @@ test("actual verified41 to 44 explicit three independent binding source and revi
 test("44 rejects scope omissions, old status4/5/6 reuse and modification to exact old41",()=>{
  let m=JSON.parse(h4aRaw);m.statusExtension.added[0].code=5;let b=bytes(m);assert.throws(()=>parseManifest(b,hash(b)),/new exact status codes/);
  m=JSON.parse(h4aRaw);delete m.statusExtension;b=bytes(m);assert.throws(()=>parseManifest(b,hash(b)),/explicit status extension/);
- m=JSON.parse(h4aRaw);m.append.splice(1,1);b=bytes(m);let r=checkManifest(b,hash(b),verified41,h4a);assert.equal(r.passed,false);has(r,"wrong-append-scope");
+ m=JSON.parse(h4aRaw);m.append.splice(1,1);b=bytes(m);assert.throws(()=>parseManifest(b,hash(b)),/reviewed exact scope file-start/);
+ const omitted=p=>p==="engine/generated.ts"?h4a(p).replace(","+JSON.stringify(JSON.parse(h4aRaw).append[1].row),""):h4a(p);
+ let r=checkManifest(h4aRaw,h4aTrusted,verified41,omitted);assert.equal(r.passed,false);has(r,"wrong-append-scope");
  const modifiedStatus=p=>p==="engine/status.ts"?h4a(p).replace("jushou:4","jushou:7"):h4a(p);
  r=checkManifest(h4aRaw,h4aTrusted,verified41,modifiedStatus);assert.equal(r.passed,false);has(r,"status-extension-mismatch");
  const oldDriver=p=>p==="tools/verify-h4b-xia.mjs"?h4a(p)+"\n// drift":h4a(p);
