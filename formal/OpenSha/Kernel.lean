@@ -473,8 +473,8 @@ def fields (s : Frame) : Bool :=
   | some y =>
     s.people.length == 5 && s.seatRing.isEmpty && s.pilot.baiyi.isNone && s.pilot.jinglue == ({} : JinglueView) &&
     (match y.grant with
-    | [issuer,recipient,at] =>
-      issuer != recipient && at > 0 && at ≤ s.revision &&
+    | [issuer,recipient,stamp] =>
+      issuer != recipient && stamp > 0 && stamp ≤ s.revision &&
       (s.people[issuer]?).any (fun p => p.general == version) &&
       (s.people[recipient]?).any (fun p => p.general == "曹操" && p.role != 0) && y.menu.isEmpty
     | [] => match y.menu with
