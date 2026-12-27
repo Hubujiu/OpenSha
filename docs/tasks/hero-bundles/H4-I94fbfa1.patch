@@ -1,0 +1,539 @@
+diff --git a/engine/abilities/h4-c26.ts b/engine/abilities/h4-c26.ts
+new file mode 100644
+index 0000000..6fa57b5
+--- /dev/null
++++ b/engine/abilities/h4-c26.ts
+@@ -0,0 +1,81 @@
++// H4 · source-pinned mobile classic versions. A choice never owns or mutates
++// Game. The host supplies verified current windows, actual cost/range and
++// actual hand counts; the dispatcher must revalidate after each command.
++export const guoVersion="msgs-2048-classic",dianVersion="msgs-1065-classic",xunVersion="msgs-2153-classic";
++const printed=(versionKey:string,id:string,title:string)=>({versionKey,id,title,key:versionKey+"/"+id});
++export const tiandu=printed(guoVersion,"sk-3570","天妒");
++export const yiji=printed(guoVersion,"sk-3572","遗计");
++export const qiangxi=printed(dianVersion,"sk-4656","强袭");
++export const quhu=printed(xunVersion,"sk-4658","驱虎");
++export const jieming=printed(xunVersion,"sk-4660","节命");
++export const h4Skills=[tiandu,yiji,qiangxi,quhu,jieming] as const;
++export const h4Heroes=[
++  {versionKey:guoVersion,name:"界郭嘉",hp:3,faction:"魏",gender:"男",revision:34830,skills:[tiandu,yiji],ranked:true},
++  {versionKey:dianVersion,name:"界典韦",hp:4,faction:"魏",gender:"男",revision:35226,skills:[qiangxi],ranked:false},
++  {versionKey:xunVersion,name:"界荀彧",hp:3,faction:"魏",gender:"男",revision:34070,skills:[quhu,jieming],ranked:false},
++] as const;
++
++export type H4Skill=typeof h4Skills[number];
++export type Window={
++  versionKey:string;skills:readonly string[];mode:string;revealed:boolean;alive:boolean;
++  owner:number;actor:number;revision:number;phase:string;
++};
++export function owns(w:Window,skill:H4Skill) {
++  return w.versionKey===skill.versionKey && w.skills.includes(skill.key) && w.revealed && w.alive &&
++    (w.mode==="identity" || w.mode==="ranked" && w.versionKey===guoVersion);
++}
++export function canAct(w:Window,skill:H4Skill) {
++  return owns(w,skill) && w.actor===w.owner && w.phase==="play";
++}
++export function tianduChoice(w:Window,judgeOwner:number,card:number|null,resolving:readonly number[]) {
++  return owns(w,tiandu) && judgeOwner===w.owner && card!==null && resolving.includes(card) ? card : null;
++}
++export function damageWindows(w:Window,skill:typeof yiji|typeof jieming,receiver:number,amount:number) {
++  return owns(w,skill) && receiver===w.owner && Number.isSafeInteger(amount) && amount>0 && amount<=255 ? amount : 0;
++}
++type Recipient={seat:number;alive:boolean};
++type Gift={card:number;target:number;actor:number;revision:number};
++export function yijiGifts(w:Window,hand:readonly number[],recipients:readonly Recipient[],given:number):Gift[] {
++  if(!owns(w,yiji) || !Number.isSafeInteger(given) || given<0 || given>=2)return [];
++  return [...new Set(hand)].flatMap(card=>recipients.filter(t=>t.alive && t.seat!==w.owner).map(t=>
++    ({card,target:t.seat,actor:w.owner,revision:w.revision})));
++}
++export function validateGift(w:Window,hand:readonly number[],recipients:readonly Recipient[],given:number,a:Gift) {
++  return yijiGifts(w,hand,recipients,given).some(b=>a.card===b.card && a.target===b.target &&
++    a.actor===b.actor && a.revision===b.revision);
++}
++
++type AssaultCost={card:number|null;inRangeAfterCost:readonly number[]};
++type Assault={actor:number;target:number;card:number|null;revision:number};
++export function assaultChoices(w:Window,targets:readonly Recipient[],costs:readonly AssaultCost[],used:readonly number[]):Assault[] {
++  if(!canAct(w,qiangxi))return [];
++  return costs.flatMap(c=>targets.filter(t=>t.alive && t.seat!==w.owner && !used.includes(t.seat) &&
++    c.inRangeAfterCost.includes(t.seat)).map(t=>({actor:w.owner,target:t.seat,card:c.card,revision:w.revision})));
++}
++export function validateAssault(w:Window,targets:readonly Recipient[],costs:readonly AssaultCost[],used:readonly number[],a:Assault) {
++  return assaultChoices(w,targets,costs,used).some(b=>a.actor===b.actor && a.target===b.target &&
++    a.card===b.card && a.revision===b.revision);
++}
++
++type DuelTarget=Recipient & {hp:number;handCount:number;canCompare:boolean};
++export function tigerTargets(w:Window,hp:number,handCount:number,used:boolean,targets:readonly DuelTarget[]) {
++  return canAct(w,quhu) && !used && handCount>0 ?
++    targets.filter(t=>t.alive && t.seat!==w.owner && t.hp>hp && t.handCount>0 && t.canCompare).map(t=>t.seat) : [];
++}
++export function comparison(left:number,right:number) {
++  if(!Number.isSafeInteger(left) || !Number.isSafeInteger(right) || left<1 || right<1 || left>13 || right>13)
++    throw Error("Invalid comparison rank");
++  return left>right ? "win" : "not-win";
++}
++export function tigerVictims(compared:number,targets:readonly (Recipient & {inRange:boolean})[]) {
++  return targets.filter(t=>t.alive && t.inRange && t.seat!==compared).map(t=>t.seat);
++}
++export function jiemingTargets(w:Window,targets:readonly Recipient[]) {
++  return owns(w,jieming) ? targets.filter(t=>t.alive).map(t=>t.seat) : [];
++}
++// Must sample AFTER the chosen recipient's draw and any resulting new
++// windows settle; use maxHp, not current hp and not pre-draw hand count.
++export function jiemingBonus(w:Window,handCount:number,maxHp:number) {
++  return owns(w,jieming) && Number.isSafeInteger(handCount) && handCount>=0 &&
++    Number.isSafeInteger(maxHp) && maxHp>0 && handCount<maxHp ? 1 : 0;
++}
+diff --git a/engine/abilities/h4-pilot.ts b/engine/abilities/h4-pilot.ts
+new file mode 100644
+index 0000000..04102c4
+--- /dev/null
++++ b/engine/abilities/h4-pilot.ts
+@@ -0,0 +1,167 @@
++import {h4Heroes,tiandu,yiji,qiangxi,quhu,jieming,owns,tianduChoice,damageWindows,yijiGifts,
++  assaultChoices,tigerTargets,tigerVictims,comparison,jiemingTargets,jiemingBonus} from "./h4-c26.ts";
++import type {H4Skill,Window} from "./h4-c26.ts";
++import type {Game,Player,Option,Effect} from "../model.ts";
++import {has} from "./loadout.ts";
++import {emit,pick} from "../zones.ts";
++import {label,omit,owned,discardOne,drawN,loseOne,wounds} from "./jobs.ts";
++import {publicName,threatens} from "../rules.ts";
++import {printed} from "./filters.ts";
++import {payment,cost} from "./payment.ts";
++import {canGift} from "../ruleset/permissions.ts";
++
++type Stage=
++  {stage:"envy";card:number}|
++  {stage:"yiji"|"jieming";left:number}|
++  {stage:"giftMenu";given:number}|
++  {stage:"gift";given:number;card:number;target:number}|
++  {stage:"jiemingDraw"|"jiemingBonus";target:number}|
++  {stage:"assault";target:number;card:number|null}|
++  {stage:"duel";target:number;card?:number;other?:number}|
++  {stage:"victim";target:number;victim:number};
++export type H4Step={kind:"h4";actor:number}&Stage;
++const job=(actor:number,e:Stage):H4Step=>({kind:"h4",actor,...e});
++function window(g:Game,p:Player,skill:H4Skill):Window{
++  return {versionKey:p.general?.versionKey??"",skills:has(p,skill.key)?[skill.key]:[],mode:g.scenario.identity?"identity":"other",
++    revealed:!g.draft && !p.concealed,alive:p.life==="alive" && g.result===null,owner:p.seat,
++    actor:g.turn.seat,revision:g.revision,phase:g.turn.phase};
++}
++function publish(g:Game,actor:number,skill:H4Skill,branchId:string){
++  if(!owns(window(g,g.players[actor],skill),skill))throw Error("Invalid H4 skill owner");
++  emit(g,{type:"skill",actor,name:skill.title,origin:{versionKey:skill.versionKey,skillId:skill.id,sourceId:"printed",branchId}});
++}
++const people=(g:Game)=>g.players.map(p=>({seat:p.seat,alive:p.life==="alive"}));
++function gifts(g:Game,p:Player,given:number){
++  return yijiGifts(window(g,p,yiji),p.hand.filter(id=>canGift(g,p.seat,id)),people(g),given);
++}
++function assault(g:Game,p:Player) {
++  const weapons=owned(p).filter(id=>{
++    const effect=g.scenario.cards[id].effect;
++    return effect.kind==="equipment" && effect.slot==="weapon";
++  });
++  const costs=[null,...weapons].map(card=>({card,inRangeAfterCost:g.players.filter(t=>
++    threatens(g,p,t.seat,card??undefined)).map(t=>t.seat)}));
++  const prefix=qiangxi.key+"-";
++  const used=g.turn.flags.filter(f=>f.startsWith(prefix)).map(f=>Number(f.slice(prefix.length)));
++  return assaultChoices(window(g,p,qiangxi),people(g),costs,used);
++}
++function tiger(g:Game,p:Player){
++  return tigerTargets(window(g,p,quhu),p.hp,p.hand.length,g.turn.flags.includes(quhu.key),g.players.map(t=>
++    ({seat:t.seat,alive:t.life==="alive",hp:t.hp,handCount:t.hand.length,canCompare:!has(t,"谦节")})));
++}
++function victims(g:Game,t:Player) {
++  return tigerVictims(t.seat,g.players.map(q=>({seat:q.seat,alive:q.life==="alive",inRange:threatens(g,t,q.seat)})));
++}
++export function h4Actives(g:Game,p:Player) {
++  return [...(assault(g,p).length?[qiangxi.key]:[]),...(tiger(g,p).length?[quhu.key]:[])];
++}
++export function h4Menu(g:Game,actor:number,name:string) {
++  const p=g.players[actor],options:Option[]=[];
++  if(name===qiangxi.key){
++    for(const {target,card} of assault(g,p))options.push({target,...(card===null?{}:{card}),
++      label:(card===null?"失去体力":label(g,card))+" → "+publicName(g.players[target]),priority:card===null?-1:2,
++      steps:[job(actor,{stage:"assault",target,card})]});
++  }else if(name===quhu.key){
++    for(const target of tiger(g,p))options.push({target,label:publicName(g.players[target]),
++      steps:[job(actor,{stage:"duel",target})]});
++  }else return false;
++  if(!options.length)throw Error("H4 activation expired");
++  pick(g,actor,name===qiangxi.key?"强袭":"驱虎",[...options,omit]);
++  return true;
++}
++export function h4Judge(g:Game,actor:number,card:number){
++  const p=g.players[actor];
++  if(tianduChoice(window(g,p,tiandu),actor,card,g.resolving)===null)return false;
++  if(g.stack.some(e=>e.kind==="gain" && e.card===card))return false;
++  pick(g,actor,"天妒 · "+label(g,card),[{label:"获得判定牌",priority:2,steps:[job(actor,{stage:"envy",card})]},omit]);
++  return true;
++}
++export function h4Damage(g:Game,actor:number,amount:number){
++  const p=g.players[actor],y=damageWindows(window(g,p,yiji),yiji,actor,amount),
++    j=damageWindows(window(g,p,jieming),jieming,actor,amount);
++  if(y)g.stack.push(job(actor,{stage:"yiji",left:y}));
++  if(j)g.stack.push(job(actor,{stage:"jieming",left:j}));
++}
++function giveMenu(g:Game,p:Player,given:number){
++  const options:Option[]=gifts(g,p,given).map(({card,target})=>({card,target,
++    label:label(g,card)+" → "+publicName(g.players[target]),steps:[job(p.seat,{stage:"gift",given,card,target})]}));
++  if(options.length)pick(g,p.seat,"遗计 · 可再分配 "+(2-given)+" 张",[...options,{label:"保留",steps:[]}]);
++}
++export function h4Step(g:Game,e:H4Step){
++  const {actor}=e,p=g.players[actor];
++  if(g.result!==null || p.life!=="alive")return;
++  switch(e.stage){
++    case "envy":
++      if(tianduChoice(window(g,p,tiandu),actor,e.card,g.resolving)===null)throw Error("Expired judgement");
++      publish(g,actor,tiandu,"base");
++      g.stack.push({kind:"gain",actor,card:e.card});break;
++    case "yiji":
++      if(!owns(window(g,p,yiji),yiji))return;
++      if(e.left>1)g.stack.push({...e,left:e.left-1});
++      pick(g,actor,"遗计 · 摸两张",[{label:"发动",priority:2,steps:[job(actor,{stage:"giftMenu",given:-1})]},omit]);
++      break;
++    case "giftMenu":
++      if(!owns(window(g,p,yiji),yiji))return;
++      if(e.given===-1){
++        publish(g,actor,yiji,"draw");
++        g.stack.push(job(actor,{stage:"giftMenu",given:0}),drawN(actor,2));break;
++      }
++      giveMenu(g,p,e.given);break;
++    case "gift":
++      if(!gifts(g,p,e.given).some(a=>a.card===e.card&&a.target===e.target))throw Error("Expired distribution");
++      publish(g,actor,yiji,"gift");
++      g.stack.push(job(actor,{stage:"giftMenu",given:e.given+1}),{kind:"gift",actor,target:e.target,cards:[e.card]});break;
++    case "jieming":
++      if(e.left>1)g.stack.push({...e,left:e.left-1});
++      pick(g,actor,"节命 · 令一名角色摸两张",[
++        ...jiemingTargets(window(g,p,jieming),people(g)).map(target=>({target,label:publicName(g.players[target]),
++          priority:target===actor?2:0,steps:[job(actor,{stage:"jiemingDraw",target})]})),omit]);break;
++    case "jiemingDraw":
++      if(!jiemingTargets(window(g,p,jieming),people(g)).includes(e.target))throw Error("Expired recipient");
++      publish(g,actor,jieming,"draw");
++      g.stack.push(job(actor,{stage:"jiemingBonus",target:e.target}),drawN(e.target,2));break;
++    case "jiemingBonus":{
++      const q=g.players[e.target];
++      if(q.life==="alive" && jiemingBonus(window(g,p,jieming),q.hand.length,q.maxHp)){
++        publish(g,actor,jieming,"bonus");g.stack.push(drawN(actor,1));
++      }break;
++    }
++    case "assault":{
++      if(!assault(g,p).some(a=>a.target===e.target&&a.card===e.card))throw Error("Expired assault");
++      publish(g,actor,qiangxi,e.card===null?"hp":"weapon");
++      g.turn.flags.push(qiangxi.key+"-"+e.target);
++      g.stack.push(wounds(actor,e.target),e.card===null?loseOne(actor):discardOne(actor,e.card));break;
++    }
++    case "duel":{
++      const q=g.players[e.target];
++      // Activation has not mutated any state when the first card is picked.
++      if(!tiger(g,p).includes(e.target))throw Error("Expired comparison");
++      if(e.card===undefined||e.other===undefined){
++        const who=e.card===undefined?p:q;
++        pick(g,who.seat,"驱虎 · 拼点",who.hand.map(card=>({card,label:label(g,card),priority:printed(g,who,card).rank,
++          steps:[e.card===undefined?{...e,card}:{...e,other:card}]})));break;
++      }
++      if(!p.hand.includes(e.card)||!q.hand.includes(e.other))throw Error("Unowned comparison card");
++      g.turn.flags.push(quhu.key);
++      const won=comparison(printed(g,p,e.card).rank,printed(g,q,e.other).rank)==="win";
++      publish(g,actor,quhu,won?"win":"not-win");
++      emit(g,{type:"reveal",actor,card:e.card});emit(g,{type:"reveal",actor:q.seat,card:e.other});
++      if(won)g.stack.push(job(actor,{stage:"victim",target:q.seat,victim:-1}));
++      else g.stack.push(wounds(q.seat,actor));
++      payment(g,cost(actor,quhu.key,[e.card]));payment(g,cost(q.seat,quhu.key,[e.other]));
++      break;
++    }
++    case "victim":{
++      const q=g.players[e.target];
++      if(q.life!=="alive")return;
++      const choices=victims(g,q);
++      if(e.victim===-1){
++        if(choices.length)pick(g,actor,"驱虎 · 指定受伤者",choices.map(victim=>({target:victim,label:publicName(g.players[victim]),
++          steps:[{...e,victim}]})));
++      }else{
++        if(!choices.includes(e.victim))throw Error("Expired tiger target");
++        g.stack.push(wounds(q.seat,e.victim));
++      }break;
++    }
++  }
++}
+diff --git a/engine/abilities/pilot-contract.ts b/engine/abilities/pilot-contract.ts
+index c2a3326..2a390eb 100644
+--- a/engine/abilities/pilot-contract.ts
++++ b/engine/abilities/pilot-contract.ts
+@@ -19,7 +19,8 @@ export const musterSkill=printed(commandHero,"sk-3676","戎备");
+ export const loyalty=printed("msgs-2973-classic","sk-4835","忠勇");
+ export const raid=printed("msgs-12409-classic","sk-12410","奔袭");
+ export const commandSkills=[ming,musterSkill];
+-export const nativeSkills=[
++import {h4Skills} from "./h4-c26.ts";
++export const nativeSkills=[...h4Skills,
+   printed("msgs-3004-classic","sk-3641","良助"),printed("msgs-3004-classic","sk-3642","返乡"),
+   printed("msgs-3004-classic","sk-3007","枭姬"),printed("msgs-2797-classic","sk-2833","急盟"),
+   printed("msgs-2797-classic","sk-2834","率言"),
+diff --git a/engine/cards.ts b/engine/cards.ts
+index de31c53..723c678 100644
+--- a/engine/cards.ts
++++ b/engine/cards.ts
+@@ -1,3 +1,4 @@
++import {h4Heroes} from "./abilities/h4-c26.ts";
+ import {wuBan,jinRules} from "./abilities/h109-binding.ts";
+ import {ma,maRule,huang} from "./abilities/h207-binding.ts";
+ import {pang,riding} from "./abilities/msgs-2200.ts";
+@@ -109,6 +110,8 @@ export function checkScenario(s: Scenario) {
+   }
+   for(const h of s.identity?.generals??[]){
+     const pilot=pilotRoster.find(row=>row.name===(h.versionKey??h.name));
++    const h4=h4Heroes.find(row=>row.versionKey===h.versionKey);
++    if(h4 && (s.seats.length!==5 || s.rulePack!==undefined || h.name!==h4.name || s.id!=="identity-pilot-1-5-"+h4.versionKey))throw Error("Invalid H4 identity pilot");
+     if(!pilot && h.versionKey===undefined)continue;
+     if(h.versionKey==="msgs-2797-classic" && (s.seats.length!==5 || s.rulePack!==undefined ||
+       s.id!=="identity-pilot-1-5-"+h.versionKey || !("revision" in h) || h.revision!==37907))
+diff --git a/engine/effects.ts b/engine/effects.ts
+index 88e5d0d..4556fb1 100644
+--- a/engine/effects.ts
++++ b/engine/effects.ts
+@@ -1,3 +1,4 @@
++import {h4Step} from "./abilities/h4-pilot.ts";
+ import {sunAnswer} from "./abilities/h108a.ts";
+ import {dengStep} from "./abilities/deng.ts";
+ import {onTiming,resolveH207} from "./abilities/h207.ts";
+@@ -180,6 +181,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
+     case "loseMaxHp": lose(g, e); break;
+     case "skill": skill(g, e.actor, e.name); break;
+     case "afterDamage": afterDamage(g, e); break;
++    case "h4": h4Step(g,e); break;
+     case "raidPay": case "raidAim": case "raidFinish":raidStep(g,e,scheduleRaid);break;
+     case "loyalty": case "collectSlash":resolveLoyalty(g,e);break;
+     case "pilot": pilotStep(g,e); break;
+diff --git a/engine/intent.ts b/engine/intent.ts
+index 0064dee..e140af5 100644
+--- a/engine/intent.ts
++++ b/engine/intent.ts
+@@ -134,6 +134,8 @@ function activate(s: Frame, p: Person, name: string) {
+   if (s.prompt === 5) return lord && (name === "护驾" && s.demand === 1 || name === "激将" && s.demand === 2);
+   if (name === "激将") return lord;
+   if (s.flags.includes(name)) return false;
++  if(name==="msgs-1065-classic/sk-4656")return p.general==="msgs-1065-classic" && s.actor===s.owner && s.phase===3;
++  if(name==="msgs-2153-classic/sk-4658")return p.general==="msgs-2153-classic" && s.actor===s.owner && s.phase===3 && p.hand.length>0 && s.people.some(t=>t!==p && t.life===0 && t.hp>p.hp && t.hand.length>0);
+   if(name===musterSkill.key)return p.general===commandHero && !s.pilot.spent && s.actor===s.owner &&
+     s.people.some(t=>t.life===0 && t.equipment.length<5);
+   if(name==="msgs-263-classic/sk-273")return p.general==="msgs-263-classic" && s.actor===s.owner && p.awakened && p.fields.length>0;
+diff --git a/engine/judge.ts b/engine/judge.ts
+index d149aa6..7cbce28 100644
+--- a/engine/judge.ts
++++ b/engine/judge.ts
+@@ -1,3 +1,4 @@
++import {h4Judge} from "./abilities/h4-pilot.ts";
+ import {xyEnvy} from "./abilities/xi-yang.ts";
+ import {recordDefense} from "./abilities/loyalty-window.ts";
+ import { offerRetrial } from "./abilities/endurance.ts";
+@@ -148,6 +149,7 @@ export function judgeResult(g: Game, judge: Judge, revealed: CardId) {
+   if (reason==="双雄" || reason === "洛神" && !red) g.stack.push({ kind: "gain", actor, card: revealed });
+   trace(g, { point: "判定牌生效后", actor, card: revealed });
+   if(xyEnvy(g,actor,revealed))return;
++  if(h4Judge(g,actor,revealed))return;
+   if (has(g.players[actor], "天妒")) {
+     pick(g, actor, "天妒 · " + pip(card), [
+       { label: "获得判定牌", priority: 2, steps: [{ kind: "gain", actor, card: revealed }] },
+diff --git a/engine/model.ts b/engine/model.ts
+index 488b9fa..3372339 100644
+--- a/engine/model.ts
++++ b/engine/model.ts
+@@ -192,7 +192,10 @@ export type Action = { actor: Seat; at: number } & (
+ export type Response = Exclude<Prompt, { kind: "play" | "discard" | "draft" | "pick" }>;
+ export type Reply = Extract<Action, { type: "respond" }>;
+
++import type {H4Step} from "./abilities/h4-pilot.ts";
++
+ export type Effect =
++  | H4Step
+   | Endurance
+   | Rage
+   | Economy | Payment | Invasion | Seizure
+diff --git a/engine/rules.ts b/engine/rules.ts
+index df5b9d7..2df0c75 100644
+--- a/engine/rules.ts
++++ b/engine/rules.ts
+@@ -1,3 +1,4 @@
++import {h4Actives} from "./abilities/h4-pilot.ts";
+ import {yizanForms} from "./abilities/h108c.ts";
+ import {liegongBlocked} from "./abilities/msgs-3525.ts";
+ import {huang} from "./abilities/h207-binding.ts";
+@@ -383,6 +384,7 @@ function activeSkills(g: Game, p: Player) {
+   const own = p.hand.length + Object.keys(p.equipment).length;
+   const ready = (name: string) => has(p, name) && !g.turn.flags.includes(name);
+   if(dzCan(g,p))out.push(expel);
++  if(p.general?.versionKey)out.push(...h4Actives(g,p));
+   if(canMuster(g,p))out.push(musterSkill.key);
+   if(p.general?.versionKey===pang && pangOptions(g,p).length)out.push(deathKey);
+   if(g.scenario.identity && p.general?.versionKey===guo && ready(bique) && others.length)out.push(bique);
+diff --git a/engine/skills.ts b/engine/skills.ts
+index 333ddae..2cd368b 100644
+--- a/engine/skills.ts
++++ b/engine/skills.ts
+@@ -1,3 +1,4 @@
++import {h4Damage,h4Menu} from "./abilities/h4-pilot.ts";
+ import {guoMenu} from "./abilities/guo-pilot.ts";
+ import {bique} from "./abilities/guo-binding.ts";
+ import {musterSkill} from "./abilities/pilot-contract.ts";
+@@ -132,6 +133,7 @@ export function afterDamage(g: Game, e: Extract<Effect, { kind: "afterDamage" }>
+       creditWound(g,p,amount);
+     }
+     trace(g, { point: "伤害后", actor, target: source, amount, card });
++    h4Damage(g,actor,amount);
+     // Each prompt suspends the resolver. Re-evaluate the next reaction
+     // only after the previous choice (and all its consequences) settles.
+     for(const reaction of ["刚烈","反馈","遗计","奸雄"] as const)
+@@ -212,6 +214,7 @@ export function guess(g: Game, e: Extract<Effect, { kind: "guess" }>) {
+
+ export function selectSkill(g: Game, e: Extract<Effect, { kind: "selectSkill" }>) {
+   const { actor, name, cards, targets } = e;
++  if(h4Menu(g,actor,name))return;
+   const p = g.players[actor];
+   if(name===musterSkill.key)return musterMenu(g,actor);
+   if(name===expel){dzActivate(g,p);return;}
+diff --git a/formal/OpenSha/Intent.lean b/formal/OpenSha/Intent.lean
+index 89a7ec4..bbc69ab 100644
+--- a/formal/OpenSha/Intent.lean
++++ b/formal/OpenSha/Intent.lean
+@@ -374,7 +374,10 @@ def activate (s : Frame) (p : Person) (name : String) :=
+   else if name = "激将" then p.role == 0 && has p name && s.callAllowed
+   else !s.flags.contains name &&
+     (if name = "木牛流马" then p.treasure && !p.hand.isEmpty
+-     else (name == "msgs-3670-classic/sk-3676" && p.general == "msgs-3670-classic" &&
++     else (name == "msgs-1065-classic/sk-4656" && p.general == "msgs-1065-classic" && s.actor == s.owner && s.phase == 3) ||
++       (name == "msgs-2153-classic/sk-4658" && p.general == "msgs-2153-classic" &&
++        s.actor == s.owner && s.phase == 3 && !p.hand.isEmpty && s.people.zipIdx.any (fun (t,i) => i != s.actor && t.life == 0 && t.hp > p.hp && !t.hand.isEmpty)) ||
++       (name == "msgs-3670-classic/sk-3676" && p.general == "msgs-3670-classic" &&
+        s.actor == s.owner && !s.pilot.spent && s.people.any (fun t => t.life == 0 && t.equipment.length < 5)) ||
+        (name == "msgs-17464-classic/sk-17496" && p.general == "msgs-17464-classic" &&
+         has p name && s.actor == s.owner && (s.people.filter (·.life == 0)).length > 1) ||
+diff --git a/formal/OpenSha/Roster.lean b/formal/OpenSha/Roster.lean
+index a279da5..525b33e 100644
+--- a/formal/OpenSha/Roster.lean
++++ b/formal/OpenSha/Roster.lean
+@@ -42,6 +42,9 @@ def names := roster.map Hero.name
+ -- Kernel identifiers for opt-in identity pilots are version keys.
+ -- The historical roster and contest pool remain unchanged.
+ def pilot : List Hero := [
++  ⟨"msgs-2048-classic","魏","男",3,["msgs-2048-classic/sk-3570","msgs-2048-classic/sk-3572"]⟩,
++  ⟨"msgs-1065-classic","魏","男",4,["msgs-1065-classic/sk-4656"]⟩,
++  ⟨"msgs-2153-classic","魏","男",3,["msgs-2153-classic/sk-4658","msgs-2153-classic/sk-4660"]⟩,
+   ⟨"msgs-2797-classic","蜀","男",3,["msgs-2797-classic/sk-2833","msgs-2797-classic/sk-2834"]⟩,
+   ⟨"msgs-2468-classic","蜀","男",4,["msgs-2468-classic/sk-2469","msgs-2468-classic/sk-2470"]⟩,
+   ⟨"msgs-3004-classic","蜀","女",3,["msgs-3004-classic/sk-3641","msgs-3004-classic/sk-3642"]⟩,
+diff --git a/standard/hero-pilot.ts b/standard/hero-pilot.ts
+index 2828de0..94c7b24 100644
+--- a/standard/hero-pilot.ts
++++ b/standard/hero-pilot.ts
+@@ -22,7 +22,9 @@ import {identity} from "./identity.ts";
+ const h108=versions.filter(h=>["msgs-2468-classic","msgs-2797-classic","msgs-3004-classic"].includes(h.versionKey));
+
+ // A catalog entry alone does not make a version playable. No legacy aliases.
++import {h4Heroes} from "../engine/abilities/h4-c26.ts";
+ export const pilotRegistry=heroRegistry([
++  ...h4Heroes.map(h=>({versionKey:h.versionKey,name:h.name,version:"经典"})),
+   ...h108.map(({versionKey,name})=>({versionKey,name,version:"经典"})),
+   ...third.map(({versionKey,name})=>({versionKey,name,version:"经典"})),
+   {versionKey:wuBan,name:"吴班",version:"经典"},
+@@ -41,6 +43,7 @@ export const pilotRegistry=heroRegistry([
+ ]);
+
+ const active=new Map<string,readonly string[]>([
++  ...h4Heroes.map(h=>[h.versionKey,h.skills.map(s=>s.key)] as const),
+   ...h108.map(h=>[h.versionKey,trialGeneral(h.versionKey).skills] as const),
+   [wuBan,[jinKey]],
+   [raid.versionKey,[raid.key]],
+diff --git a/tools/verify-h4.mjs b/tools/verify-h4.mjs
+new file mode 100644
+index 0000000..7325cf2
+--- /dev/null
++++ b/tools/verify-h4.mjs
+@@ -0,0 +1,85 @@
++import assert from "node:assert/strict";
++import {spawnSync} from "node:child_process";
++import {writeFileSync,mkdirSync} from "node:fs";
++import {createHash} from "node:crypto";
++import {newMatch,encode,restore,submit,trySubmit,legalActions,perspective,chooseBotAction,checkState} from "../engine/index.ts";
++import {command,project} from "../engine/kernel.ts";
++import {pilotIdentity} from "../standard/hero-pilot.ts";
++import {h4Heroes,h4Skills} from "../engine/abilities/h4-c26.ts";
++
++function decide(g,key,policy){
++  const q=g.prompt,v=perspective(g,q.actor),a=legalActions(g);
++  if(q.kind==="draft"){
++    const i=v.candidates.findIndex(h=>h.versionKey===key);
++    if(i>=0)return a[i];
++  }
++  const activation=a.find(a=>a.type==="activate"&&a.name.startsWith(key+"/"));
++  if(activation && !(key==="msgs-1065-classic" && g.players[q.actor].hp<2))return activation;
++  if(activation && g.players[q.actor].hp<2)return chooseBotAction({...v,actions:v.actions.filter(x=>x!==activation&&!(x.type==="activate" && x.name===activation.name)),advice:undefined});
++  if(q.kind==="pick"){
++    if(q.title.startsWith("强袭")){
++      const target=q.options.findIndex(o=>o.target!==undefined&&(policy===0?o.card!==undefined:o.card===undefined));
++      if(target>=0)return a[target];
++      const cost=q.options.findIndex(o=>o.target!==undefined&&o.card!==undefined);
++      return a[cost>=0?cost:0];
++    }
++    if(q.title.startsWith("驱虎 · 拼点")) {
++      const sorted=q.options.map((o,i)=>({i,rank:v.scenario.cards[o.card].rank})).sort((x,y)=>y.rank-x.rank);
++      return a[(g.players[q.actor].general?.versionKey===key)===!!policy?sorted[0].i:sorted.at(-1).i];
++    }
++    if(q.title.startsWith("驱虎"))return a[0];
++    if(q.title.startsWith("节命")){
++      const best=q.options.findIndex(o=>o.target!==undefined&&g.players[o.target].hand.length+2<g.players[o.target].maxHp);
++      return a[best<0?0:best];
++    }
++    if(q.title.startsWith("天妒")||q.title.startsWith("遗计"))return a[0];
++  }
++  return chooseBotAction(v);
++}
++mkdirSync(".nsh/verify",{recursive:true});
++const runner="formal/.lake/build/bin/rules";
++const hash=x=>createHash("sha256").update(x).digest("hex");
++const out=[];
++for(const hero of h4Heroes){
++  const key=hero.versionKey,mode=pilotIdentity(5,key),seen=new Set(),evidence=[];
++  const wanted=hero.skills.flatMap(s=>s===h4Skills[0]?["sk-3570/base"]:s===h4Skills[1]?["sk-3572/draw","sk-3572/gift"]:
++   s===h4Skills[2]?["sk-4656/hp","sk-4656/weapon"]:s===h4Skills[3]?["sk-4658/win","sk-4658/not-win"]:["sk-4660/draw","sk-4660/bonus"]);
++  for(let seed=0;seed<80&&!wanted.every(b=>seen.has(b));seed++){
++    let m=newMatch(mode,seed),step=0,rejected=0,restoredAt=null,chosen=false;
++    const trace={initial:project(m.state),moves:[]},branches=new Set();
++    while(m.state.prompt&&step<5000){
++      let g=m.state,q=g.prompt,act=decide(g,key,seed%2),seq=g.sequence;
++      chosen ||= g.players.some(p=>p.general?.versionKey===key);
++      if(q.kind==="pick" && /天妒|遗计|强袭|驱虎|节命/.test(q.title) && q.title.includes("·")){
++        // Public view of another seat cannot expose an owner's private prompt.
++        const other=(q.actor+1)%g.players.length;
++        assert.equal(perspective(g,other).actions.length,0);
++      }
++      m=submit(m,act);checkState(m.state);
++      trace.moves.push({action:command(act),next:project(m.state)});step++;
++      const events=m.state.events.filter(e=>e.seq>seq && e.type==="skill" && e.origin?.versionKey===key);
++      if(events.length){
++        const stale=trySubmit(m,act);assert.equal(stale.accepted,false);assert.equal(stale.match,m);rejected++;
++        for(const e of events)branches.add(e.origin.skillId+"/"+e.origin.branchId);
++        if(restoredAt===null){
++          let before=encode(m),restored=restore(mode,before);
++          assert.deepEqual(restored.state,m.state);m=restored;restoredAt=step;
++        }
++      }
++    }
++    if(!chosen||!branches.size)continue;
++    if(!m.state.result){console.log(key,seed,"nonterminal",step,m.state.prompt?.kind);continue;}
++    assert.equal(encode(restore(mode,encode(m))),encode(m));
++    if(![...branches].some(b=>!seen.has(b)))continue;
++    const data=JSON.stringify(trace)+"\n",path=".nsh/verify/h4-"+key+"-"+seed+".ndjson";
++    writeFileSync(path,data);
++    const result=spawnSync(runner,["verify",path],{encoding:"utf8"});
++    if(result.status!==0)throw Error("Lean "+key+" seed "+seed+": "+result.stderr);
++    for(const b of branches)seen.add(b);
++    evidence.push({seed,steps:step,branches:[...branches].sort(),restoredAt,rejected,result:m.state.result,traceSHA:hash(data),saveSHA:hash(encode(m))});
++    console.log(key,seed,step,[...branches],result.stdout.trim());
++  }
++  out.push({key,wanted,observed:[...seen].sort(),missing:wanted.filter(b=>!seen.has(b)),games:evidence});
++}
++writeFileSync(".nsh/verify/h4-summary.json",JSON.stringify(out,null,2)+"\n");
++console.log(JSON.stringify(out));

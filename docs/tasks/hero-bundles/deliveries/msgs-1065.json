@@ -1,0 +1,171 @@
+{
+  "unit_key": "msgs-1065",
+  "owner": "H4",
+  "batch": "C26",
+  "claim": "d6d3c12476de60946b4595b7412dca379847bacf",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "versionKey": "msgs-1065-classic",
+  "name": "界典韦",
+  "version": "经典",
+  "sex": "男",
+  "faction": "魏",
+  "hp": 4,
+  "maxHp": 4,
+  "source": "https://wiki.biligame.com/msgs/index.php?title=界典韦&oldid=35226",
+  "revision": 35226,
+  "modesOnPage": [
+    "身份",
+    "国战",
+    "欢乐"
+  ],
+  "ranked": {
+    "eligible": false,
+    "season": "S12",
+    "source": "https://www.sanguosha.cn/index.php/pc/news-detail-2438.html",
+    "verifiedFrom": "完整260人图和体验名单；基将不作界将资格",
+    "implemented": false
+  },
+  "history": "典韦是陈留己吾人，勇力出众。跟随曹操后常担任亲卫，宛城突变时带领部下迎战，为主将撤离争取时间，战至力竭。",
+  "historySource": "三国志·魏书·典韦传（卷十八）",
+  "skills": [
+    {
+      "skillId": "sk-4656",
+      "title": "强袭",
+      "source": "https://wiki.biligame.com/msgs/强袭/界典韦",
+      "revision": null,
+      "rule": "出牌阶段，对每名攻击范围内的其他存活角色限一次；失去一点体力或弃武器，支付后仍须能触及目标，对其造成一点伤害。"
+    }
+  ],
+  "module": "engine/abilities/h4-c26.ts",
+  "test": "tests/h4-c26.test.ts",
+  "lean": "formal/OpenSha/H4C26.lean",
+  "rules": "独立确定性能力，身份候选在单独交接补丁；正式接入和实机验收未完成",
+  "integration": false,
+  "approved": false,
+  "source_verified": "待独立复核",
+  "portrait_accepted": "待核",
+  "voice_accepted": "待核",
+  "skills_accepted": "待独立复核",
+  "art": {
+    "reference": "界典韦经典原画",
+    "artist": "凝聚永恒",
+    "source": "https://wiki.biligame.com/msgs/index.php?title=界典韦&oldid=35226",
+    "referenceSha256": null,
+    "status": "图鉴标注已记录，未取图、转绘或发布；改编与分发权待确认"
+  },
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-1065-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-1065-classic-intro-base",
+      "subtitle": "吾在此，谁敢近前！",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "首次公开入场"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1065-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-1065-classic-death-base",
+      "subtitle": "力尽于此，护主无悔。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "公开死亡"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1065-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-1065-classic-win-base",
+      "subtitle": "此阵已破，诸君进军。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "终局胜"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1065-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-1065-classic-loss-base",
+      "subtitle": "纵败，吾未退半步。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "终局败"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1065-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-1065-classic-draw-base",
+      "subtitle": "两军相持，且待再战。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "终局和"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1065-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "hp",
+        "skillId": "sk-4656"
+      },
+      "workOrder": "msgs-1065-classic-4656-hp",
+      "subtitle": "以身挡阵，亦无所惧！",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "支付体力代价"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1065-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "weapon",
+        "skillId": "sk-4656"
+      },
+      "workOrder": "msgs-1065-classic-4656-weapon",
+      "subtitle": "弃兵近战，直取敌锋！",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "弃武器支付"
+    }
+  ],
+  "blockers": [
+    "图片及语音权利未确认；无实际立绘、配音、播放验收",
+    "正式接入 I/I2，原生 UI、排位、整局验收与独立签收尚未完成",
+    "空技能页修订号需独立核验；武将图鉴版本已固定"
+  ]
+}

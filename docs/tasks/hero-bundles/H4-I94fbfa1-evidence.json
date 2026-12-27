@@ -1,0 +1,118 @@
+[
+  {
+    "key": "msgs-2048-classic",
+    "wanted": [
+      "sk-3570/base",
+      "sk-3572/draw",
+      "sk-3572/gift"
+    ],
+    "observed": [
+      "sk-3570/base",
+      "sk-3572/draw",
+      "sk-3572/gift"
+    ],
+    "missing": [],
+    "games": [
+      {
+        "seed": 0,
+        "steps": 431,
+        "branches": [
+          "sk-3572/draw",
+          "sk-3572/gift"
+        ],
+        "restoredAt": 76,
+        "rejected": 15,
+        "result": "主忠",
+        "traceSHA": "717aeca58fab2e12e52b0ba845bac08277e04362e58caf14012a9ef838572ccb",
+        "saveSHA": "9901889f970c1fe0359b4fde229e0b25412d2a8f5cd779caae0833289fc5ac88"
+      },
+      {
+        "seed": 1,
+        "steps": 284,
+        "branches": [
+          "sk-3570/base",
+          "sk-3572/draw",
+          "sk-3572/gift"
+        ],
+        "restoredAt": 35,
+        "rejected": 21,
+        "result": "内奸",
+        "traceSHA": "dd335dfe1f72598f6d91605320f4e8cecddd7ec7956f5d7ce730af792a571e6a",
+        "saveSHA": "6056db7867b67117dee005f7aa7a2ddbe0d187642f0ebe094cc86f3f0978ccf3"
+      }
+    ]
+  },
+  {
+    "key": "msgs-1065-classic",
+    "wanted": [
+      "sk-4656/hp",
+      "sk-4656/weapon"
+    ],
+    "observed": [
+      "sk-4656/hp",
+      "sk-4656/weapon"
+    ],
+    "missing": [],
+    "games": [
+      {
+        "seed": 0,
+        "steps": 231,
+        "branches": [
+          "sk-4656/hp",
+          "sk-4656/weapon"
+        ],
+        "restoredAt": 41,
+        "rejected": 5,
+        "result": "内奸",
+        "traceSHA": "fa33dddf63f8534b245af1ddc5782d78455024e4a4ecbb802a9320358ac36520",
+        "saveSHA": "35e9847c98d8329d6d6ebe9d6b4add8a4ab4da190e2e31bf51a0047781981526"
+      }
+    ]
+  },
+  {
+    "key": "msgs-2153-classic",
+    "wanted": [
+      "sk-4658/win",
+      "sk-4658/not-win",
+      "sk-4660/draw",
+      "sk-4660/bonus"
+    ],
+    "observed": [
+      "sk-4658/not-win",
+      "sk-4658/win",
+      "sk-4660/bonus",
+      "sk-4660/draw"
+    ],
+    "missing": [],
+    "games": [
+      {
+        "seed": 0,
+        "steps": 326,
+        "branches": [
+          "sk-4658/not-win",
+          "sk-4660/bonus",
+          "sk-4660/draw"
+        ],
+        "restoredAt": 43,
+        "rejected": 4,
+        "result": "反贼",
+        "traceSHA": "cc04934a2b933ec1c0f799d69739fda757f124c5527cad3d175510d2c05d6b44",
+        "saveSHA": "16c3431ba05bb90cb4f78419ce843eda3474bde879280dea5dc21972a955fa1f"
+      },
+      {
+        "seed": 1,
+        "steps": 192,
+        "branches": [
+          "sk-4658/win",
+          "sk-4660/bonus",
+          "sk-4660/draw"
+        ],
+        "restoredAt": 65,
+        "rejected": 4,
+        "result": "反贼",
+        "traceSHA": "9a30c2b56a952cd0da5c682274917e304d9631af59b2ccbeede5aff79587dc6e",
+        "saveSHA": "abeb5a170597384961a8fb7428359d3b654bd79849fbdcfe06b7c4549365764c"
+      }
+    ]
+  }
+]

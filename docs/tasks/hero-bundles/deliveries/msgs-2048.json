@@ -1,0 +1,194 @@
+{
+  "unit_key": "msgs-2048",
+  "owner": "H4",
+  "batch": "C26",
+  "claim": "d6d3c12476de60946b4595b7412dca379847bacf",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "versionKey": "msgs-2048-classic",
+  "name": "界郭嘉",
+  "version": "经典",
+  "sex": "男",
+  "faction": "魏",
+  "hp": 3,
+  "maxHp": 3,
+  "source": "https://wiki.biligame.com/msgs/index.php?title=界郭嘉&oldid=34830",
+  "revision": 34830,
+  "modesOnPage": [
+    "身份",
+    "国战",
+    "欢乐"
+  ],
+  "ranked": {
+    "eligible": true,
+    "season": "S12",
+    "source": "https://www.sanguosha.cn/index.php/pc/news-detail-2438.html",
+    "verifiedFrom": "完整260人图和体验名单；基将不作界将资格",
+    "implemented": false
+  },
+  "history": "郭嘉字奉孝，颍川人。曹操招揽他入军中参议，屡以判断时势和行军谋略助其决策。北征乌桓归途中病逝。",
+  "historySource": "三国志·魏书·郭嘉传（卷十四）",
+  "skills": [
+    {
+      "skillId": "sk-3570",
+      "title": "天妒",
+      "source": "https://wiki.biligame.com/msgs/天妒/界郭嘉",
+      "revision": null,
+      "rule": "自身判定结束，若最终判定牌尚可取得，可选获得。"
+    },
+    {
+      "skillId": "sk-3572",
+      "title": "遗计",
+      "source": "https://wiki.biligame.com/msgs/遗计/界郭嘉",
+      "revision": 28315,
+      "rule": "每实际受到一点伤害，可摸两张牌，然后可从自身手牌中给其他存活角色合计零至两张。"
+    }
+  ],
+  "module": "engine/abilities/h4-c26.ts",
+  "test": "tests/h4-c26.test.ts",
+  "lean": "formal/OpenSha/H4C26.lean",
+  "rules": "独立确定性能力，身份候选在单独交接补丁；正式接入和实机验收未完成",
+  "integration": false,
+  "approved": false,
+  "source_verified": "待独立复核",
+  "portrait_accepted": "待核",
+  "voice_accepted": "待核",
+  "skills_accepted": "待独立复核",
+  "art": {
+    "reference": "界郭嘉经典原画",
+    "artist": "木美人",
+    "source": "https://wiki.biligame.com/msgs/index.php?title=界郭嘉&oldid=34830",
+    "referenceSha256": null,
+    "status": "图鉴标注已记录，未取图、转绘或发布；改编与分发权待确认"
+  },
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-2048-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2048-classic-intro-base",
+      "subtitle": "未雨绸缪，胜负自有端倪。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "首次公开入场"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2048-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2048-classic-death-base",
+      "subtitle": "此行，终有未竟之谋。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "公开死亡"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2048-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2048-classic-win-base",
+      "subtitle": "此局诸策，终见其效。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "终局胜"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2048-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2048-classic-loss-base",
+      "subtitle": "棋局虽败，尚可思来日。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "终局败"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2048-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2048-classic-draw-base",
+      "subtitle": "一时未分，且观后势。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "终局和"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2048-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-3570"
+      },
+      "workOrder": "msgs-2048-classic-3570-base",
+      "subtitle": "此象，或有可取之处。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "实际取得最终判定牌"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2048-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "draw",
+        "skillId": "sk-3572"
+      },
+      "workOrder": "msgs-2048-classic-3572-draw",
+      "subtitle": "且收下这一步之机。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "实际摸两张"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2048-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "gift",
+        "skillId": "sk-3572"
+      },
+      "workOrder": "msgs-2048-classic-3572-gift",
+      "subtitle": "将此筹交予同袍。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "实际交付手牌"
+    }
+  ],
+  "blockers": [
+    "图片及语音权利未确认；无实际立绘、配音、播放验收",
+    "正式接入 I/I2，原生 UI、排位、整局验收与独立签收尚未完成",
+    "空技能页修订号需独立核验；武将图鉴版本已固定"
+  ]
+}
