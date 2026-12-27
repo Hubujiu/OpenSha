@@ -1,0 +1,147 @@
+{
+  "schema": "opensha-producer-host-preflight/1",
+  "candidate": "ed33f9a02985b8fd9f8f367cba17908419ca9a66",
+  "tree": "76dc45fd6fb8cf72dee2ce5f2ec5486128ee7086",
+  "parent": "111ab29c1c29c81fd7dca59c2502c69ce8ae6bb5",
+  "versionKey": "msgs-2611-classic",
+  "skillId": "sk-2649",
+  "source": {
+    "revision": 31304,
+    "skillRevision": 20846,
+    "bindingBlob": "9ecdf87441b28c51473f4f7aff38c035d2c06285",
+    "sourceRecheck": "95419d94dfabb4358ddf9f3db78da68da71cd75e",
+    "olderVerifiedSourceCandidate": "0051be7c7342ab0c98e7828a51e6d1b7b0715f54"
+  },
+  "wrapper": {
+    "commit": "fe3710968ce44a5815f3c299c8ede12bd0f01e2c",
+    "workflowCommit": "40571e291aa1cfa19ed1e1273a882995979dd748"
+  },
+  "ci": {
+    "run": 52146432545,
+    "job": 161247051190,
+    "url": "https://github.com/Hubujiu/OpenSha/actions/runs/52146432545",
+    "conclusion": "success",
+    "platform": "Ubuntu Node"
+  },
+  "manifest": {
+    "run": 52146374713,
+    "job": 161246858813,
+    "tests": "18/18",
+    "actualSourceMs": 111.332,
+    "kind": "structural-only; not behavior proof"
+  },
+  "observed": {
+    "candidate": "ed33f9a02985b8fd9f8f367cba17908419ca9a66",
+    "evidenceKind": "actual-host-only",
+    "lean": "not-run",
+    "terminalMatches": 5,
+    "moves": 1424,
+    "hostRejected": [
+      "wrong-owner-count",
+      "wrong-boundary",
+      "missing-order",
+      "forged-private-debt"
+    ],
+    "elapsedMs": 3598,
+    "results": [
+      {
+        "policy": "draw",
+        "seed": 0,
+        "steps": 305,
+        "result": "主忠",
+        "offers": 10,
+        "origins": 10,
+        "own": 10,
+        "other": 8,
+        "draw": 11,
+        "discard": 3,
+        "zero": 4,
+        "expired": 1,
+        "large": [],
+        "restores": 32,
+        "traceSHA": "6130cbb29b468790405d8af3a849e857b31a031d668f00fd8a17c3e3adad99ee",
+        "saveSHA": "5e703bd5c565b2e9fb8ad2a1e33c0a5a341755b17d97b4ac6c98bc6527353445"
+      },
+      {
+        "policy": "discard",
+        "seed": 0,
+        "steps": 222,
+        "result": "主忠",
+        "offers": 6,
+        "origins": 6,
+        "own": 6,
+        "other": 5,
+        "draw": 6,
+        "discard": 2,
+        "zero": 3,
+        "expired": 0,
+        "large": [],
+        "restores": 16,
+        "traceSHA": "04e79fa2c580762f71df4b4ebfec1aa334c11c7ba6af2a8293bfcfd48ef50e01",
+        "saveSHA": "f1ca1f254759d1a7d8c5341d689f7ddefc3851a73dfc8caabbf953d4c72a9857"
+      },
+      {
+        "policy": "zero",
+        "seed": 0,
+        "steps": 298,
+        "result": "主忠",
+        "offers": 4,
+        "origins": 4,
+        "own": 4,
+        "other": 4,
+        "draw": 2,
+        "discard": 3,
+        "zero": 3,
+        "expired": 0,
+        "large": [],
+        "restores": 16,
+        "traceSHA": "ca5dd9207e486515bd202d1f9f8ff756bdb71d04bb4e7b1eae6bd8c61af675cd",
+        "saveSHA": "329f7e664c107ad9b7d4ca3e0b1d086b170197427596787b0ae54bc61f4637b0"
+      },
+      {
+        "policy": "decline",
+        "seed": 0,
+        "steps": 365,
+        "result": "主忠",
+        "offers": 16,
+        "origins": 0,
+        "own": 0,
+        "other": 0,
+        "draw": 0,
+        "discard": 0,
+        "zero": 0,
+        "expired": 0,
+        "large": [],
+        "restores": 32,
+        "traceSHA": "d4b5431d8a653b87cbb5d83427dbf2c36767628e1f3fb5c9e93d34ddcbb21a1d",
+        "saveSHA": "f91f0bb43e867b677a443eb3a66fe64f0030d49203fbf4e952d4df5963ea8053"
+      },
+      {
+        "seed": 1,
+        "steps": 234,
+        "result": "主忠",
+        "hit": [
+          {
+            "owner": 6,
+            "target": 7,
+            "delta": -1,
+            "old": -2,
+            "revision": 49,
+            "closing": 4
+          }
+        ],
+        "traceSHA": "4099ab8416b63a19b7ef9e56ac89792fe33253ae5b68766896a183a678a604f8",
+        "saveSHA": "df1b183d31c48a45beaf4a77f4c8257da24ecfa19de4a8d34b7390bbad89c78c"
+      }
+    ]
+  },
+  "scope": {
+    "rawFramesPublished": false,
+    "privateChoice": "at every actual offer/payment, the next non-actor viewer receives zero legal actions; no assertion for all viewers",
+    "restores": "96 mid-window checks over 4 regular policies + exact terminal replay equality for all 5; stale submitted commands refused on actual relevant windows",
+    "publicEvent": "20 exact source-specific confirmed origins, 16 decline offers with zero events/orders, empty approved voice library produces no clip",
+    "highHand": "seed1 revision49 closing seat4 owner6 target7, actual discard1 vs legacy discard2; no synthetic state",
+    "notRun": "Lean not run in host-only; cumulative standard CI #94 pending at time of receipt; no formal hero or media acceptance"
+  },
+  "accepted": false
+}
