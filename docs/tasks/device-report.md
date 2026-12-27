@@ -1,6 +1,6 @@
 # 实机性能采样与报告
 
-**待接手** · `collab/device-report` · 从 [main 的 bd7d310](https://github.com/Hubujiu/OpenSha/commit/bd7d3105ff3ea439def2ccb6c0c443714a705758) 独立分出，可直接开工。该分支起始提交仅包含本任务说明。
+**已认领，工具已实现** · Hubujiu / Codex · `collab/device-report` · [采样步骤与工具](../../tools/device-report/README.md)
 
 为实机测试者提供一页采样步骤、结构化输入样例和一个离线汇总命令。能分别比较构建版本、设备和运行环境，帮助定位慢帧与内存峰值。
 
@@ -15,10 +15,11 @@
 
 实现、测试、样例及用法说明放在 `tools/device-report/`。使用 Node 24 和仓库现有依赖，生成报告可放在忽略目录 `.nsh/device-report/`。无需合入其他开发分支。保留共享入口、工作流、依赖锁、生成文件和游戏资源原状。
 
-建议把命令入口命名为 `index.mjs`，将下列命令作为交付时的验收入口。
+以下命令用于验收。两份样例为模拟数据，实机结论需另行采集。
 
 ```sh
 node tools/device-report/index.mjs --help
+node tools/device-report/index.mjs tools/device-report/simulated.json tools/device-report/simulated.csv
 node --test tools/device-report/index.test.mjs
 node tools/ci.mjs code
 ```
