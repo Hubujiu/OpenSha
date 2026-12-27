@@ -1,5 +1,7 @@
 # 纸上风云 · 第五稿
 
+武将转绘见 [Studio 交接](art-studio/HANDOFF.md)和[图鉴试稿目录](art-studio/README.md)。下文说明已登记的第五稿样牌。
+
 使用 `nsh run Paper.tsx` 进入独立样牌。对局页可点中间的夏侯惇切换护甲，点装备读取名称与作用。在纸牌原样页可切换点数花色、查看原画或缩到 112×160。拆层页能分别开关 15 个武将图层和 7 个手牌图层。这里的演示局面与真实存档隔离。
 
 ![纸牌基座、雷杀和夏侯惇](../.agents/skills/opensha-art/references/stock.webp)
