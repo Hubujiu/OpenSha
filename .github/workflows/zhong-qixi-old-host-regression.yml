@@ -1,0 +1,37 @@
+name: Zhong Qixi new schema host regression on prior 37 true policies
+on:
+  push:
+    branches: ['dot/zhong-qixi-old-host-regression-ci']
+    paths: ['.github/workflows/zhong-qixi-old-host-regression.yml']
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ba12970b9c08bcd1692014bcf2839f812b5ddfe7
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Exact prior actual host policies under new source accounting
+        run: |
+          test "$(git rev-parse HEAD)" = "ba12970b9c08bcd1692014bcf2839f812b5ddfe7"
+          git rev-parse HEAD 'HEAD^{tree}'
+          node --experimental-strip-types tools/probe-zhong-zuoding-ledger.mjs /tmp/zuoding-ledger.json /tmp/zuoding-replay
+          node --experimental-strip-types tools/probe-zhong-huomo-formal-active.mjs /tmp/huomo-active-wire.json /tmp/huomo-active
+          node --experimental-strip-types tools/probe-zhong-huomo-formal-response.mjs /tmp/huomo-response-wire.json /tmp/huomo-response
+          node --experimental-strip-types tools/probe-zhong-jizhi-decline-proof.mjs /tmp/huomo-decline-wire.json /tmp/zuoding-decline
+          git diff --exit-code HEAD
