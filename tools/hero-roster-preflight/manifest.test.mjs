@@ -152,3 +152,11 @@ test("46 rejects omitted scope, old44 mutation, duplicate imports and status sou
  const oldDriver=p=>p==="tools/verify-h4a-man.mjs"?xiuLou(p)+"\n// drift":xiuLou(p);
  r=checkManifest(xiuLouRaw,xiuLouTrusted,verified44,oldDriver);assert.equal(r.passed,false);has(r,"prior-status-evidence-changed");
 });
+
+const fixedWireRaw=readFileSync(new URL("./manifests/i44-cao-xiu-lou-wire-fix.json",import.meta.url));
+const fixedWireTrusted="a4f25549693095f4c4fb7cf619e2304a293a495a9012974976e5b2e31e863373",fixedWireHead="0181c96fb4f4b11a1cd6178640eee6fcfc5020d0";
+test("46 actual wire fix keeps identical strict roster, independent sources and old status evidence",()=>{
+ const r=runManifest(root,fixedWireRaw,fixedWireTrusted,fixedWireHead,fixedWireHead);assert.equal(r.passed,true,JSON.stringify(r.errors));assert.equal(r.expectedRows,46);assert.equal(r.retainedStatusEvidence.length,9);
+ assert.equal(r.git.headTree,"38a427df1021df709037d8bdd1b3bcf065699fbe");
+ console.log(JSON.stringify({case:"manifest-46-wire-fix-real",report:r}));
+});
