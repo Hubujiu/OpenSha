@@ -1,6 +1,6 @@
 {
   "schema": "opensha-ci-checkout-tree-attestations/1",
-  "checkedAt": "2026-12-27T20:58:34.125Z",
+  "checkedAt": "2026-12-27T21:11:01.128Z",
   "method": "Actual GitHub Actions checkout logs read by job ID, each exact tested synthetic merge commit and PR head fetched using Git data commit GET, compare tree SHA; no actual main merge. The result pertains to the tested exact source tree and stated job only; no whole-hero approvals, media rights or live dispatch.",
   "receipts": [
     {
@@ -458,6 +458,18 @@
       "job": 161321455768,
       "conclusion": "success",
       "scope": "865/865 code68.1s proof333.7s; isolated self Jinglue 3 real games980 steps/8 proof negatives/3 decoder/3 exact ruleset scope controls, previous seven real games retained. Sima Shi incomplete, not ordinary identity increment or whole-hero approval"
+    },
+    {
+      "pr": "119",
+      "head": "1e3c82e12090c2e6cee10f30ea6f19df8c07333b",
+      "checkout": "d0aaa8fbb9226007dcfc135f4732619916277ec5",
+      "headTree": "b33de02c6834a19f5bea25214451ee7556a753dd",
+      "checkoutTree": "b33de02c6834a19f5bea25214451ee7556a753dd",
+      "equal": true,
+      "run": 52170743916,
+      "job": 161325059787,
+      "conclusion": "success",
+      "scope": "836/836 code45.1s proof283.4s; cumulative historical ranked25 Guo Huai exact classic candidate, not current eligibility or whole-hero approval"
     }
   ]
 }
