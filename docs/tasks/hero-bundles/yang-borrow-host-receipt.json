@@ -1,0 +1,201 @@
+{
+  "schema": "opensha-yang-borrow-host/1",
+  "candidate": "7af44642667cabd2485d896e2030ea4b58221fcd",
+  "tree": "a68a3f4bdf78fe0258112be6b4483d53b3136712",
+  "workflow": "507a60c8fe9aa20d4e363f11fa4dd356ef458f55",
+  "run": 52179475844,
+  "job": 161353223859,
+  "rows": [
+    {
+      "seed": 0,
+      "policy": "cancel",
+      "steps": 371,
+      "checks": [
+        {
+          "at": 75,
+          "hit": 125,
+          "source": 3,
+          "amount": 1,
+          "target": null,
+          "card": null,
+          "gear": false,
+          "equipment": false,
+          "src": null,
+          "restored": true,
+          "publicCues": 0
+        },
+        {
+          "at": 244,
+          "hit": 515,
+          "source": 2,
+          "amount": 1,
+          "target": null,
+          "card": null,
+          "gear": false,
+          "equipment": false,
+          "src": null,
+          "restored": true,
+          "publicCues": 0
+        },
+        {
+          "at": 248,
+          "hit": 519,
+          "source": 2,
+          "amount": 1,
+          "target": null,
+          "card": null,
+          "gear": false,
+          "equipment": false,
+          "src": null,
+          "restored": true,
+          "publicCues": 0
+        },
+        {
+          "at": 282,
+          "hit": 599,
+          "source": 2,
+          "amount": 1,
+          "target": null,
+          "card": null,
+          "gear": false,
+          "equipment": false,
+          "src": null,
+          "restored": true,
+          "publicCues": 0
+        },
+        {
+          "at": 284,
+          "hit": 601,
+          "source": 2,
+          "amount": 1,
+          "target": null,
+          "card": null,
+          "gear": false,
+          "equipment": false,
+          "src": null,
+          "restored": true,
+          "publicCues": 0
+        },
+        {
+          "at": 293,
+          "hit": 628,
+          "source": 0,
+          "amount": 1,
+          "target": null,
+          "card": null,
+          "gear": false,
+          "equipment": false,
+          "src": null,
+          "restored": true,
+          "publicCues": 0
+        }
+      ],
+      "save": "22f659b782eafa967c463e99da2da59f4ab22834d65b1f0f5b310862b3e2f212",
+      "trace": "efb7323f2ea03aec7536c8fd2d9660541bcf96dc794f15c7b8b1b21a3789fb30",
+      "result": "主忠"
+    },
+    {
+      "seed": 1,
+      "policy": "hand",
+      "steps": 269,
+      "checks": [
+        {
+          "at": 64,
+          "hit": 142,
+          "source": 3,
+          "amount": 1,
+          "target": 1,
+          "card": 79,
+          "gear": false,
+          "equipment": false,
+          "src": 7,
+          "restored": true,
+          "publicCues": 1
+        },
+        {
+          "at": 91,
+          "hit": 214,
+          "source": 3,
+          "amount": 1,
+          "target": 1,
+          "card": 27,
+          "gear": false,
+          "equipment": false,
+          "src": 7,
+          "restored": true,
+          "publicCues": 1
+        },
+        {
+          "at": 144,
+          "hit": 329,
+          "source": 4,
+          "amount": 1,
+          "target": 1,
+          "card": 152,
+          "gear": true,
+          "equipment": true,
+          "src": 8,
+          "restored": true,
+          "publicCues": 1
+        }
+      ],
+      "save": "91e310e94964cf0e5a888059878c8da86829fd0442a2cdf0cdfd30dd87bf4eee",
+      "trace": "d608079ce75f11e06c2e1393bf40889d9b0a8f973ead37e4b5fab2de82b034b1",
+      "result": "内奸"
+    },
+    {
+      "seed": 0,
+      "policy": "gear",
+      "steps": 277,
+      "checks": [
+        {
+          "at": 75,
+          "hit": 125,
+          "source": 3,
+          "amount": 1,
+          "target": 0,
+          "card": 161,
+          "gear": true,
+          "equipment": true,
+          "src": 4,
+          "restored": true,
+          "publicCues": 1
+        },
+        {
+          "at": 269,
+          "hit": 574,
+          "source": 2,
+          "amount": 1,
+          "target": 0,
+          "card": 149,
+          "gear": true,
+          "equipment": true,
+          "src": 4,
+          "restored": true,
+          "publicCues": 1
+        }
+      ],
+      "save": "3cf2634066d5a9eb346168905d647326e17cb59b451cd56c1ba9732e0e148ff1",
+      "trace": "6a4132f729684c16800d09aef8ddc5d33b2c046d932a813eff5604987241ecd7",
+      "result": "主忠"
+    }
+  ],
+  "totals": {
+    "games": 3,
+    "steps": 917,
+    "offers": 11,
+    "cancel": 6,
+    "accepted": 5,
+    "hand": 2,
+    "equip": 3,
+    "restores": 11,
+    "commandRejects": 33
+  },
+  "limitations": [
+    "actual host only",
+    "no observed source-free or multi-point damage",
+    "not standalone Lean borrow semantics",
+    "not standard full or shared registration",
+    "no approved media/rights/review"
+  ]
+}
