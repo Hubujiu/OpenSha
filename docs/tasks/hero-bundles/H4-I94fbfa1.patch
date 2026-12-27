@@ -425,7 +425,7 @@ index a279da5..525b33e 100644
    ⟨"msgs-2468-classic","蜀","男",4,["msgs-2468-classic/sk-2469","msgs-2468-classic/sk-2470"]⟩,
    ⟨"msgs-3004-classic","蜀","女",3,["msgs-3004-classic/sk-3641","msgs-3004-classic/sk-3642"]⟩,
 diff --git a/standard/hero-pilot.ts b/standard/hero-pilot.ts
-index 2828de0..94c7b24 100644
+index 2828de0..6f07da8 100644
 --- a/standard/hero-pilot.ts
 +++ b/standard/hero-pilot.ts
 @@ -22,7 +22,9 @@ import {identity} from "./identity.ts";
@@ -446,12 +446,42 @@ index 2828de0..94c7b24 100644
    ...h108.map(h=>[h.versionKey,trialGeneral(h.versionKey).skills] as const),
    [wuBan,[jinKey]],
    [raid.versionKey,[raid.key]],
+@@ -83,7 +86,7 @@ export function pilotIdentity(count=5,versionKey:string=wangJun.versionKey,ruleP
+     if(versionKey===ma)rulePack=maPack();
+   }
+   if(versionKey===guo && (count!==5 || rulePack!==undefined))throw Error("Only standard five-seat pilot supported");
+-  if((h3Identity(versionKey) || h108.some(h=>h.versionKey===versionKey)) && (count!==5 || rulePack!==undefined))throw Error("Only standard five-seat pilot supported");
++  if((h3Identity(versionKey) || h108.some(h=>h.versionKey===versionKey) || h4Heroes.some(h=>h.versionKey===versionKey)) && (count!==5 || rulePack!==undefined))throw Error("Only standard five-seat pilot supported");
+   if(versionKey===pang){
+     if(count!==5 || rulePack!==undefined)throw Error("Only standard five-seat pilot supported");
+     rulePack=pangPack();
+diff --git a/tests/hero-pilot.test.ts b/tests/hero-pilot.test.ts
+index 80da94d..b19a038 100644
+--- a/tests/hero-pilot.test.ts
++++ b/tests/hero-pilot.test.ts
+@@ -64,12 +64,14 @@ test("[sk-4745] 王濬 · 断索 clears only the selected link before fire on a
+
+ test("pilot identity rejects forged or unbound loadouts and unsigned saves",()=>{
+   expect(()=>pilotIdentity(5,"王濬")).toThrow();
+-  expect(pilotRegistry.size).toBe(23);
+-  for(const key of ["msgs-3602-classic","msgs-3807-classic","msgs-3833-classic","msgs-17464-classic","msgs-3521-classic","msgs-3525-classic","msgs-3670-classic","msgs-12409-classic","msgs-2973-classic"]){
++  expect(pilotRegistry.size).toBe(26);
++  for(const key of ["msgs-2048-classic","msgs-1065-classic","msgs-2153-classic","msgs-3602-classic","msgs-3807-classic","msgs-3833-classic","msgs-17464-classic","msgs-3521-classic","msgs-3525-classic","msgs-3670-classic","msgs-12409-classic","msgs-2973-classic"]){
+     expect(pilotRegistry.get(key)?.versionKey).toBe(key);
+     expect(()=>pilotIdentity(5,key+"-alt")).toThrow();
+     expect(()=>pilotIdentity(5,key,"{}")).toThrow();
+   }
++  for(const key of ["msgs-2048-classic","msgs-1065-classic","msgs-2153-classic"])
++    expect(()=>pilotIdentity(6,key)).toThrow();
+   const config=mode.identity!,h=config.generals.at(-1)!;
+   for(const forged of [{...h,skills:[cut.key]},{...h,versionKey:"msgs-4743-alt"},{...h,portable:["筑舰"]}])
+     expect(()=>newMatch({...mode,identity:{...config,generals:[...config.generals.slice(0,-1),forged]}},0)).toThrow();
 diff --git a/tools/verify-h4.mjs b/tools/verify-h4.mjs
 new file mode 100644
-index 0000000..7325cf2
+index 0000000..6f6c9ff
 --- /dev/null
 +++ b/tools/verify-h4.mjs
-@@ -0,0 +1,85 @@
+@@ -0,0 +1,101 @@
 +import assert from "node:assert/strict";
 +import {spawnSync} from "node:child_process";
 +import {writeFileSync,mkdirSync} from "node:fs";
@@ -493,7 +523,7 @@ index 0000000..7325cf2
 +mkdirSync(".nsh/verify",{recursive:true});
 +const runner="formal/.lake/build/bin/rules";
 +const hash=x=>createHash("sha256").update(x).digest("hex");
-+const out=[];
++const out=[],negative=[];
 +for(const hero of h4Heroes){
 +  const key=hero.versionKey,mode=pilotIdentity(5,key),seen=new Set(),evidence=[];
 +  const wanted=hero.skills.flatMap(s=>s===h4Skills[0]?["sk-3570/base"]:s===h4Skills[1]?["sk-3572/draw","sk-3572/gift"]:
@@ -529,11 +559,27 @@ index 0000000..7325cf2
 +    writeFileSync(path,data);
 +    const result=spawnSync(runner,["verify",path],{encoding:"utf8"});
 +    if(result.status!==0)throw Error("Lean "+key+" seed "+seed+": "+result.stderr);
++    const activate=trace.moves.find(m=>m.action.kind===1&&m.action.name.startsWith(key+"/"));
++    if(activate && !negative.some(n=>n.key===key)){
++      const wrongKey=key==="msgs-1065-classic"?"msgs-2153-classic/sk-4658":"msgs-1065-classic/sk-4656";
++      const name=activate.action.name;
++      activate.action.name=wrongKey;
++      const negativePath=path.replace(".ndjson","-wrong-hero.ndjson");
++      writeFileSync(negativePath,JSON.stringify(trace)+"\n");activate.action.name=name;
++      const bad=spawnSync(runner,["verify",negativePath],{encoding:"utf8"});
++      assert.equal(bad.status,1,"Cross-version activation must be rejected");
++      assert.match(bad.stderr,/rejected after revision/);
++      negative.push({key,wrongKey,at:activate.action.stamp});
++    }
 +    for(const b of branches)seen.add(b);
 +    evidence.push({seed,steps:step,branches:[...branches].sort(),restoredAt,rejected,result:m.state.result,traceSHA:hash(data),saveSHA:hash(encode(m))});
 +    console.log(key,seed,step,[...branches],result.stdout.trim());
 +  }
-+  out.push({key,wanted,observed:[...seen].sort(),missing:wanted.filter(b=>!seen.has(b)),games:evidence});
++  const missing=wanted.filter(b=>!seen.has(b));
++  assert.equal(missing.length,0,key+" missing "+missing.join(","));
++  out.push({key,wanted,observed:[...seen].sort(),missing,games:evidence});
 +}
 +writeFileSync(".nsh/verify/h4-summary.json",JSON.stringify(out,null,2)+"\n");
++assert.equal(negative.length,2);
++writeFileSync(".nsh/verify/h4-negative-summary.json",JSON.stringify(negative,null,2)+"\n");
 +console.log(JSON.stringify(out));
