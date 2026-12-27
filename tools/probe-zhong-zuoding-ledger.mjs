@@ -1,6 +1,9 @@
 // Independent actual Zuoding transition ledger and real private menu witnesses.
 import assert from "node:assert/strict";
-import {writeFileSync} from "node:fs";
+import {writeFileSync,mkdirSync} from "node:fs";
+import {createHash} from "node:crypto";
+const replayDir=process.argv[3];if(replayDir)mkdirSync(replayDir,{recursive:true});
+const digest=s=>createHash("sha256").update(s).digest("hex");
 import {newMatch,chooseBotAction,submit,trySubmit,perspective,restore,encode,checkState} from "../engine/index.ts";
 import {project,command,certify,checkOpening} from "../engine/kernel.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
@@ -84,6 +87,7 @@ for(const seed of [1,2,6,8,...Array.from({length:28},(_,i)=>i+9)]){
   if(!z.zhongJournal.length&&before.turn===next.turn)reject("forged-marker",p,b=>b.entry.next.flags.push(prefix+"999999"));
  }
  assert.ok(selected&&m.state.result!==null);assert.deepEqual(restore(mode,encode(m)).state,m.state);
+ if(replayDir){const moves=cases.filter(p=>p.seed===seed).map(p=>p.entry);assert.equal(moves.length,steps);const bytes=JSON.stringify({initial:opening,moves})+"\n";const path=replayDir+"/zuoding-"+seed+".ndjson";writeFileSync(path,bytes);console.log("ZUODING_FULL_TRACE "+JSON.stringify({seed,path,steps,used,raw:digest(bytes),save:digest(encode(m))}));}
  counts.games++;counts.steps+=steps;rows.push({seed,steps,used});
  console.log("ZUODING_LEDGER_GAME "+JSON.stringify({seed,steps,used,counts}));
  if(seed>=8&&counts.accepted&&counts.declined&&counts.blocked&&counts.damage&&counts.crossPhaseDamage&&counts.multiTarget&&counts.distinctBothHurt)break;
