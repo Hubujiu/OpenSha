@@ -1,0 +1,153 @@
+{
+  "schema": "opensha-host-preflight/1",
+  "candidate": {
+    "commit": "7901d0b07b087a41f24d5d599ad4cb1cc3fea1ed",
+    "tree": "daf4e205d79c3d5592a07fd0ac285e2487413b47"
+  },
+  "workflow": {
+    "commit": "6fb057c75d37cc6f4b4a24c54b86abfd3775ff18",
+    "run": 52151540865,
+    "job": 161263378543,
+    "status": "success"
+  },
+  "report": {
+    "version": "msgs-14393-classic",
+    "seed": 1,
+    "moves": 180,
+    "result": "主忠",
+    "branches": [
+      "sk-14395/first",
+      "sk-14394/replace",
+      "sk-14395/repeat"
+    ],
+    "events": [
+      {
+        "key": "sk-14395/first",
+        "actor": 0,
+        "seq": 17
+      },
+      {
+        "key": "sk-14394/replace",
+        "actor": 0,
+        "seq": 19
+      },
+      {
+        "key": "sk-14395/first",
+        "actor": 0,
+        "seq": 91
+      },
+      {
+        "key": "sk-14395/repeat",
+        "actor": 0,
+        "seq": 97
+      },
+      {
+        "key": "sk-14395/first",
+        "actor": 0,
+        "seq": 164
+      },
+      {
+        "key": "sk-14395/first",
+        "actor": 0,
+        "seq": 223
+      },
+      {
+        "key": "sk-14395/first",
+        "actor": 0,
+        "seq": 264
+      },
+      {
+        "key": "sk-14395/first",
+        "actor": 0,
+        "seq": 308
+      },
+      {
+        "key": "sk-14395/first",
+        "actor": 0,
+        "seq": 369
+      }
+    ],
+    "traceSha256": null,
+    "negativeSha256": null,
+    "negatives": [
+      {
+        "name": "forged-pick",
+        "sha256": null
+      },
+      {
+        "name": "forged-limited-spend",
+        "sha256": null
+      },
+      {
+        "name": "forged-bonus",
+        "sha256": null
+      },
+      {
+        "name": "wrong-private-cost-menu",
+        "sha256": null
+      },
+      {
+        "name": "lost-gained-obligation",
+        "sha256": null
+      },
+      {
+        "name": "third-repeat-forged",
+        "sha256": null
+      }
+    ],
+    "bonusGame": {
+      "seed": 6,
+      "moves": 536,
+      "result": "主忠",
+      "limit": 4,
+      "tested": [
+        {
+          "seed": 2,
+          "taken": true,
+          "accepted": false,
+          "moves": 8
+        },
+        {
+          "seed": 3,
+          "taken": false,
+          "accepted": false,
+          "moves": 199
+        },
+        {
+          "seed": 4,
+          "taken": false,
+          "accepted": false,
+          "moves": 90
+        },
+        {
+          "seed": 5,
+          "taken": false,
+          "accepted": false,
+          "moves": 258
+        },
+        {
+          "seed": 6,
+          "taken": true,
+          "accepted": true,
+          "moves": 536
+        }
+      ],
+      "restoreSha256": "5d1fc484437acf3e517c50fc44163bcc726cdd4d675b38474d09acc1529aa331",
+      "traceSha256": null
+    },
+    "restoreSha256": "74acdf1135d83929c37ba5444b8cd3c08f6a1066ce3fae9f34d417251d5ee854",
+    "hostOnly": true,
+    "leanAccepted": false,
+    "leanNegativeRejected": false,
+    "qualification": "host only; no Lean or hero signoff"
+  },
+  "trueFullTerminalSteps": 716,
+  "previousDiagnosticFailure": {
+    "candidate": "87d19c6e92cd62870cb6be71410e3b545319cb88",
+    "run": 52151367645,
+    "job": 161262834421,
+    "reason": "seed1 actual game completed but same-turn Guansha bonus was absent because turn immediately advanced; driver correctly rejected missing genuine witness. Next driver finds deterministic additional actual seed, not relaxed."
+  },
+  "elapsedCommandLogToOutputSeconds": 1.4602,
+  "qualification": "Only actual host execution. Both seed1 and seed6 complete, previous candidate seed1 restore hash unchanged, all6 host negatives rejected. Lean explicitly not executed, trace hashes null. Source limitations on response-as-use, insufficient categories, additional phases retained; no media/rights/independent signoff. No merge."
+}
