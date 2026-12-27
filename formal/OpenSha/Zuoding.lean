@@ -79,12 +79,21 @@ def queueRequired (s : Frame) (c : Command) : Bool :=
   relevantSingle s c && (sourceForm s c).isSome &&
     ((Deck.card (c.costs.headD Deck.size)).suit == 0) && Intent.suit s (c.costs.headD Deck.size) == 0
 
+def sourceZone (s : Frame) (z : ZhongSource) : Option Nat :=
+  match s.people[z.source]? with
+  | none => none
+  | some p =>
+    if p.hand.contains z.card then some (3+4*z.source)
+    else if p.equipment.contains z.card then some (4+4*z.source)
+    else if z.form == "printed" && p.storage.contains z.card && p.equipment.any (fun id => Deck.gear id == "treasure") then some (6+4*z.source)
+    else none
+
 def queueOK (s t : Frame) (c : Command) (z : ZhongSource) : Bool :=
   queueRequired s c && sourceForm s c == some (z.form,z.face) && z.suit == 0 &&
   z.turn == s.turn && s.phase == 3 && s.owner == c.actor && z.source == c.actor && z.owner != z.source &&
   (s.people[z.owner]?).any (fun p => p.general == version && p.life == 0) &&
   z.token == c.stamp && c.costs == [z.card] &&
-  t.transfers.any (fun m => m.id == z.card && (if z.form == "qixi" then (s.people[z.source]?).any (fun p => if p.hand.contains z.card then m.src == 3+4*z.source else p.equipment.contains z.card && m.src == 4+4*z.source) else m.src == 3+4*z.source || m.src == 4+4*z.source) && m.dst == 2 && !m.bottom) &&
+  t.transfers.any (fun m => m.id == z.card && some m.src == sourceZone s z && m.dst == 2 && !m.bottom) &&
   !z.targets.isEmpty && sameSet z.targets (targets s c z.card)
 
 def lifeAt (s t : Frame) (target n : Nat) : Option Int := do

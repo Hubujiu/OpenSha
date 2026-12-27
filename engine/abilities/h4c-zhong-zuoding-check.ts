@@ -68,12 +68,19 @@ function relevantSingle(s:Frame,c:Command){
 function queueRequired(s:Frame,c:Command){
  return relevantSingle(s,c)&&!!sourceForm(s,c)&&catalog[c.costs[0]]?.[2]===0&&effectiveSuit(s,c.costs[0])===0;
 }
+function sourceZone(s:Frame,z:ZhongSource){
+ const p=s.people[z.source];if(!p)return -1;
+ if(p.hand.includes(z.card))return 3+4*z.source;
+ if(p.equipment.includes(z.card))return 4+4*z.source;
+ if(z.form==="printed"&&p.storage.includes(z.card)&&p.equipment.some(id=>catalog[id]?.[4]==="treasure"))return 6+4*z.source;
+ return -1;
+}
 function queueOK(s:Frame,t:Frame,c:Command,z:ZhongSource){
  const form=sourceForm(s,c);
  return !!form&&queueRequired(s,c)&&z.form===form.form&&z.face===form.face&&z.suit===0&&
   z.turn===s.turn&&s.phase===3&&s.owner===c.actor&&z.source===c.actor&&z.owner!==z.source&&
   s.people[z.owner]?.general===ver&&s.people[z.owner]?.life===0&&z.token===c.stamp&&c.costs[0]===z.card&&
-  t.transfers.some(m=>m.id===z.card&&(z.form==="qixi"?(s.people[z.source]?.hand.includes(z.card)?m.src===3+4*z.source:s.people[z.source]?.equipment.includes(z.card)&&m.src===4+4*z.source):(m.src===3+4*z.source||m.src===4+4*z.source))&&m.dst===2&&!m.bottom)&&
+  t.transfers.some(m=>m.id===z.card&&m.src===sourceZone(s,z)&&m.dst===2&&!m.bottom)&&
   z.targets.length>0&&setEq(z.targets,targets(s,c,z.card));
 }
 function lifeAt(s:Frame,t:Frame,target:number,n:number){
