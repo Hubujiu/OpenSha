@@ -503,9 +503,9 @@ msgs-16307,msgs-16307-classic,魍,经典,群,C14,H1,active-C11-onward,transfer-p
 msgs-16298,msgs-16298-classic,魑,经典,群,C14,H1,active-C11-onward,transfer-pending,6,https://wiki.biligame.com/msgs/魑,36388,normal
 msgs-16332,msgs-16332-classic,黑无常,经典,群,C14,H1,active-C11-onward,transfer-pending,6,https://wiki.biligame.com/msgs/黑无常,36407,normal
 msgs-16945,msgs-16945-classic,界严颜,经典,群、蜀,C14,H1,active-C11-onward,transfer-pending,4,https://wiki.biligame.com/msgs/界严颜,40985,normal
-msgs-4743,msgs-4743-classic,王濬,经典,群（晋）,C14,H1,active-C11-onward,transfer-pending,5,https://wiki.biligame.com/msgs/王濬,35663,normal
-msgs-4367,msgs-4367-classic,裴秀,经典,群（晋）,C15,H1,active-C11-onward,transfer-pending,5,https://wiki.biligame.com/msgs/裴秀,33910,normal
-msgs-3670,msgs-3670-classic,羊祜,经典,群（晋）,C15,H1,active-C11-onward,transfer-pending,5,https://wiki.biligame.com/msgs/羊祜,38095,normal
+msgs-4743,msgs-4743-classic,王濬,经典,群（晋）,C14,H1,active-C11-onward,claimed-pilot,5,https://wiki.biligame.com/msgs/王濬,35663,normal
+msgs-4367,msgs-4367-classic,裴秀,经典,群（晋）,C15,H1,active-C11-onward,claimed-pilot,5,https://wiki.biligame.com/msgs/裴秀,33910,normal
+msgs-3670,msgs-3670-classic,羊祜,经典,群（晋）,C15,H1,active-C11-onward,claimed-pilot,5,https://wiki.biligame.com/msgs/羊祜,38095,normal
 msgs-1041,msgs-1041-classic,杜预,经典,群（晋）,C15,H1,active-C11-onward,transfer-pending,6,https://wiki.biligame.com/msgs/杜预,38632,normal
 msgs-1041,msgs-1041-guozhan,杜预,国战,群,G02,H1,active-C11-onward,transfer-pending,5,https://wiki.biligame.com/msgs/杜预,38632,normal
 msgs-17584,msgs-17584-classic,疆王濬,经典,群（晋）,C15,H1,active-C11-onward,transfer-pending,5,https://wiki.biligame.com/msgs/疆王濬,40883,normal
@@ -631,9 +631,9 @@ msgs-2759,msgs-2759-guozhan,界廖化,国战,蜀,G04,H2,active-C11-onward,transf
 msgs-1556,msgs-1556-classic,界马岱,经典,蜀,C18,H2,active-C11-onward,transfer-pending,5,https://wiki.biligame.com/msgs/界马岱,35820,normal
 msgs-1556,msgs-1556-guozhan,界马岱,国战,蜀,G04,H2,active-C11-onward,transfer-pending,5,https://wiki.biligame.com/msgs/界马岱,35820,normal
 msgs-1505,msgs-1505-classic,界简雍,经典,蜀,C18,H2,active-C11-onward,transfer-pending,5,https://wiki.biligame.com/msgs/界简雍,37569,normal
-msgs-12409,msgs-12409-classic,界吴懿,经典,蜀,C18,H2,active-C11-onward,transfer-pending,4,https://wiki.biligame.com/msgs/界吴懿,35968,normal
-msgs-2973,msgs-2973-classic,界周仓,经典,蜀,C18,H2,active-C11-onward,transfer-pending,4,https://wiki.biligame.com/msgs/界周仓,27963,normal
-msgs-13237,msgs-13237-classic,界张嶷,经典,蜀,C18,H2,active-C11-onward,transfer-pending,5,https://wiki.biligame.com/msgs/界张嶷,38562,normal
+msgs-12409,msgs-12409-classic,界吴懿,经典,蜀,C18,H2,active-C11-onward,claimed-pilot,4,https://wiki.biligame.com/msgs/界吴懿,35968,normal
+msgs-2973,msgs-2973-classic,界周仓,经典,蜀,C18,H2,active-C11-onward,claimed-pilot,4,https://wiki.biligame.com/msgs/界周仓,27963,normal
+msgs-13237,msgs-13237-classic,界张嶷,经典,蜀,C18,H2,active-C11-onward,claimed-pilot,5,https://wiki.biligame.com/msgs/界张嶷,38562,normal
 msgs-1796,msgs-1796-classic,界刘禅,经典,蜀,C18,H2,active-C11-onward,transfer-pending,7,https://wiki.biligame.com/msgs/界刘禅,36815,normal
 msgs-1791,msgs-1791-classic,界姜维,经典,蜀,C18,H2,active-C11-onward,transfer-pending,6,https://wiki.biligame.com/msgs/界姜维,35429,normal
 msgs-1475,msgs-1475-classic,界孟获,经典,蜀,C19,H2,active-C11-onward,transfer-pending,5,https://wiki.biligame.com/msgs/界孟获,35248,normal
