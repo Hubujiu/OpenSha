@@ -210,6 +210,7 @@ import type {ZhenStep} from "./abilities/h4b-zhen.ts";
 import type {ChunStep} from "./abilities/h4b-chun.ts";
 import type {HaoStep} from "./abilities/h4b-hao.ts";
 export type Effect =
+  | import("./abilities/jinglue.ts").JinglueEffect
   | import("./abilities/zhou-classic.ts").ZhouClassicStep
   | import("./abilities/caoang.ts").CaoAngStep
   | import("./abilities/xia-closing-pilot.ts").XiaStep
@@ -347,6 +348,8 @@ export type GameEvent = EventData & { seq: number; turn: number };
 
 import type {XiaState,XiaHit} from "./abilities/h4b-xia-binding.ts";
 export interface Game {
+  jinglueMark?:import("./abilities/jinglue.ts").JinglueMark;
+  jinglueVisited?: readonly number[];
   hanSupplies?:{card:number;target:number}[];
   mouTickets?:readonly MouTicket[];
   mouCreated?:MouTicket[];

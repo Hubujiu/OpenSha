@@ -124,6 +124,7 @@ export function checkScenario(s: Scenario) {
   }
   for(const h of s.identity?.generals??[]){
     if(h.versionKey==="msgs-13676-classic" && (s.seats.length!==5 || s.rulePack!==undefined || h.name!=="谋夏侯惇" || !("revision" in h) || h.revision!==39231 || s.id!=="identity-pilot-1-5-"+h.versionKey || s.identity?.generals.some(t=>t.versionKey && t.versionKey!==h.versionKey)))throw Error("Invalid Qingjian-only identity pilot");
+    if(h.versionKey==="msgs-2211-classic" && (s.seats.length!==5 || s.rulePack!==undefined || h.name!=="司马师" || !("revision" in h) || h.revision!==41555 || s.id!=="identity-pilot-1-5-msgs-2211-classic" || s.identity?.generals.some(t=>t.versionKey&&t.versionKey!==h.versionKey)))throw Error("Invalid Jinglue-only identity trial");
     const pilot=pilotRoster.find(row=>row.name===(h.versionKey??h.name));
     if(h.versionKey==="msgs-3101-classic" && (s.seats.length!==5 || s.rulePack!==undefined || h.name!=="蒯越蒯良" || !("revision" in h) || h.revision!==35827 || s.id!=="identity-pilot-1-5-"+h.versionKey))throw Error("Invalid Kuai identity");
     const h4=[...h4Heroes,mouCao,renHero,zhenHero,chunHero,haoHero,xiaHero,guoH4a,caoH4a,manH4a,caoXiuHero,louHero,hanHero].find(row=>row.versionKey===h.versionKey);

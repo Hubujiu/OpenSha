@@ -1,3 +1,4 @@
+import {jinglueUse} from "./abilities/jinglue.ts";
 import {usedA} from "./abilities/h4a.ts";
 import {used14393} from "./abilities/msgs-14393.ts";
 import {h4b2Target} from "./abilities/kuai.ts";
@@ -124,7 +125,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   if(g.h207)u.h207Id=++g.h207.serial;
   g.stack.push({ kind: "time", point: useTimings[11], use: u });
   if (e.kind === "wine" && !u.rescuing && !u.atlasDrink) g.stack.push({kind:"closeDrink"});
-  const selected=targets(g,u);
+  const selected=jinglueUse(g,actor,physical)?[]:targets(g,u);
   const list=g.scenario.training ? selected.filter(t=>eligible(g,u,def(g,u),t)) : selected;
   if(list.length>1 && (g.h207 || g.players.some(t=>t.general?.versionKey==="msgs-4084-classic")))u.chosen=list.slice();
   if(g.scenario.training){

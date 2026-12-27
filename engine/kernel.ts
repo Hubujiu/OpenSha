@@ -1,3 +1,4 @@
+import {jinglueProjection} from "./abilities/jinglue.ts";
 import {wuYi,benxiFlag} from "./abilities/h110-cohort-binding.ts";
 import {qingView} from "./abilities/qing-closing.ts";
 import {mouCaoMatches} from "./abilities/h4b-mou-cao-check.ts";
@@ -78,6 +79,7 @@ export function project(g: Game) {
   return {
     qing:qingView(g),
     pilot:{
+      ...jinglueProjection(g),
       mouReady:g.players.some(p=>p.general?.versionKey==="msgs-4647-classic"&&p.mouMarks!==undefined),
       mouMarks:g.players.find(p=>p.general?.versionKey==="msgs-4647-classic")?.mouMarks??0,
       mouGuardRound:g.players.find(p=>p.general?.versionKey==="msgs-4647-classic")?.mouGuardRound??0,
@@ -379,6 +381,10 @@ function checkTransfers(before: Frame, next: Frame, c: Command) {
   const supply=supplyUse(before,c,next.transfers);
   if(claims.length && supply){
     requireRule(claims.length===1,"extra supply payment hop");
+  }else if(claims.length && before.pilot.jinglue?.mark.length===4){
+    const [owner,holder,id]=before.pilot.jinglue.mark;
+    requireRule(claims.length===1 && before.people[owner]?.general==="msgs-2211-classic"&&before.people[owner].life===0&&holder!==owner&&holder<before.people.length&&
+      claims[0].id===id&&claims[0].dst===hand(owner)&&!next.pilot.jinglue?.mark.length&&next.transfers.some(m=>m.id===id && m.dst===trash),"unverified Jinglue physical discard recovery");
   }else if(claims.length && before.qing.card){
     requireRule(claims.length===1 && before.qing.eligible && before.people[before.actor]?.general==="msgs-13676-classic" &&
       before.prompt===2 && before.phase===4 && c.kind===0 && c.choice===0 && claims[0].id===before.qing.card-1 &&

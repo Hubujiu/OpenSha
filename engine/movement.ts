@@ -1,3 +1,4 @@
+import {jinglueMove,jinglueDiscard} from "./abilities/jinglue.ts";
 import {h4b2Move} from "./abilities/kuai.ts";
 import {chunHero} from "./abilities/h4b-chun-binding.ts";
 import { has } from "./abilities/loadout.ts";
@@ -28,6 +29,7 @@ export function move(g: Game, id: number, src: number, dst: number, bottom = fal
   if(src===table && g.veil?.card===id)delete g.veil;
   h4b2Move(g,id,src,dst);
   g.transfers.push({id,src,dst,bottom});
+  jinglueMove(g,id,src,dst);
   if(src!==dst&&src>=3&&(src-3)%4===0){
     const p=g.players[(src-3)/4];
     if(p?.zhenExempt?.includes(id))p.zhenExempt=p.zhenExempt.filter(c=>c!==id);
@@ -50,6 +52,7 @@ export function move(g: Game, id: number, src: number, dst: number, bottom = fal
 export function discard(g: Game, id: number, src: number) {
   move(g,id,src,trash);
   g.discardPile.push(id);
+  jinglueDiscard(g,id);
 }
 
 export function receive(g: Game, p: Player, id: number, src: number, notify=true,bottom=false) {

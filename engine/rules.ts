@@ -1,3 +1,4 @@
+import {jinglueAvailable,jinglueKey} from "./abilities/jinglue.ts";
 import {lostB} from "./abilities/msgs-3170.ts";
 import {canJun} from "./abilities/h4a.ts";
 import {canJingce} from "./abilities/msgs-2846.ts";
@@ -430,6 +431,7 @@ function activeSkills(g: Game, p: Player) {
   if (p.hand.length && item(g, p, "treasure") === "木牛流马" && !g.turn.flags.includes("木牛流马")) out.push("木牛流马");
   if (isLord(g,p) && has(p, "激将") && lordTargets(g,p).length &&
     assistants(g,{ kind: "lordAttack", actor: p.seat, target: p.seat }).length) out.push("激将");
+  if(jinglueAvailable(g,p))out.push(jinglueKey);
   return out;
 }
 

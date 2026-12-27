@@ -83,9 +83,12 @@ import { runFrame, recordTarget } from "./triggers.ts";
 import { defend, hit, ice, miss, silver, twin } from "./weapons.ts";
 import { detach, draw, emit, pick, randomIndex, remove, settle, trace } from "./zones.ts";
 
+import {resolveJinglue} from "./abilities/jinglue.ts";
+
 type CardEffect = Exclude<Effect, { kind: "start" | "phase" | "skip" | "phaseBody" | "resume" | "next" | "extraTurn" }>;
 export function resolveEffect(g: Game, e: CardEffect) {
   switch (e.kind) {
+    case "jinglue":resolveJinglue(g,e);break;
     case "seizure":seizure(g,e);break;
     case "endurance":endurance(g,e);break;
     case "chain": chain(g,e);break;

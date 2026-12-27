@@ -4,6 +4,7 @@ import {windowA} from "./abilities/h4a.ts";
 import {guansha} from "./abilities/msgs-14393.ts";
 import {activateLou} from "./abilities/lou-runtime.ts";
 import {qingStart,qingDiscarded,qingAnswer} from "./abilities/qing-closing.ts";
+import {openJinglue,jinglueIdentity} from "./abilities/jinglue.ts";
 import {h4b2Start} from "./abilities/kuai.ts";
 import {miDeal} from "./abilities/mi-gift.ts";
 import {fumanUse,fumanEnd} from "./abilities/ma-gift.ts";
@@ -98,6 +99,7 @@ function begin(g: Game, seat: Seat, extra = false) {
   if(g.scenario.training)enterCamp(g,p);
   if(g.contest) beginContestTurn(g,p);
   if (!extra) g.stack.push({ kind: "next", after: seat });
+  if(g.scenario.id===jinglueIdentity)g.stack.push({kind:"jinglue",stage:"end",actor:seat});
   h4b2Start(g,p);
   if(g.scenario.training)planPursuit(g);
   if(g.masks?.owner===seat)g.stack.push({kind:"mask",actor:seat,name:"回合结束"});
@@ -440,6 +442,7 @@ export function transition(previous: Game, input: Action) {
         }
         const r = activeRules(g,actor).find(r=>activeName(r.id) === action.name);
         g.stack.push({kind:"resume"});
+        if(openJinglue(g,actor,action.name))break;
         if(activateLou(g,g.players[actor],action.name))break;
         if(g.contest && contestActivation(g,actor,action.name)) break;
         if(g.scenario.training && startTalent(g,actor,action.name))break;

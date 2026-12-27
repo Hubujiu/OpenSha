@@ -1,3 +1,4 @@
+import {jinglueUse} from "./abilities/jinglue.ts";
 import {replyA} from "./abilities/h4a.ts";
 import {used14393} from "./abilities/msgs-14393.ts";
 import {offerZhouClassic} from "./abilities/zhou-classic.ts";
@@ -132,7 +133,12 @@ export function resolveReply(g: Game, q: Response, reply: Reply | null) {
       break;
     case "evade":
       if (!reply) g.stack.push({ kind: "hit", attack: q.attack });
-      else defended(g,q);
+      else {
+        const face=def(g,q.attack).effect;
+        // A Slash response is a use of Dodge; Archery asks to play it.
+        if(face.kind==="attack"&&face.aim==="other"&&jinglueUse(g,actor,costs))g.stack.push({kind:"hit",attack:q.attack});
+        else defended(g,q);
+      }
       break;
     case "borrow": {
       const card = p.equipment.weapon;
@@ -152,6 +158,10 @@ export function resolveReply(g: Game, q: Response, reply: Reply | null) {
       if (!reply) {
         g.stack.push({ kind: "counter", use: q.use, cancelled: q.cancelled, seats: q.rest, chain: q.chain });
         return;
+      }
+      if(jinglueUse(g,actor,costs)){
+        for(const card of costs)settle(g,card);
+        g.stack.push({kind:"counter",use:q.use,cancelled:q.cancelled,seats:q.rest,chain:q.chain});return;
       }
       const chain = q.chain ?? [];
       const use: Use = { actor, card: reply.card, target: chain.at(-1)?.actor ?? q.use.actor, as: reply.as, materials: costs };
