@@ -79,13 +79,16 @@ function privateFrame(g:Game,ranked:boolean){
   const xunTag=xun?.stage==="duel"?(q?.kind==="pick"&&q.title==="驱虎"?"h4XunTarget":xun.other===undefined?"h4XunFirst":"h4XunSecond"):
     xun?.stage==="victim"?"h4XunVictim":xun?.stage==="jiemingDraw"?"h4XunDraw":"";
   const xunTarget=xun?.stage==="duel" && xunTag!=="h4XunTarget" || xun?.stage==="victim"?xun.target:undefined;
+  const mao=ranked && g.scenario.ranked?.versionKey==="msgs-2828-classic" &&
+    g.mao?.turn===g.turn.number && g.turn.phase==="play"?g.mao:undefined;
+  const maoTag=mao&&first?.kind==="bingqing"?["","","maoDraw","maoDiscard","maoDamage"][mao.suits.length]:"";
   const returns=first?.kind==="guo" && first.stage==="return" && q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.card!):[];
   return {
     pilot:{
       yizan:g.h108c?.uses??0,longyuan:g.h108c?.awake??false,
       returns:g.guo?.use?[g.guo.use.card]:returns,
       pangCost:death?.target==null?0:death.cost+1,
-      tag:xunTag?xunTag:ranked && g.scenario.ranked?.versionKey==="msgs-1065-classic" && first?.kind==="h4" && first.stage==="assault"?"h4Assault":
+      tag:maoTag?maoTag:xunTag?xunTag:ranked && g.scenario.ranked?.versionKey==="msgs-1065-classic" && first?.kind==="h4" && first.stage==="assault"?"h4Assault":
         ranked && g.scenario.ranked?.versionKey==="msgs-2048-classic" && first?.kind==="h4"?
         first.stage==="envy"?"h4Envy":first.stage==="giftMenu"&&first.given===-1?"h4Draw":first.stage==="gift"?"h4Gift"+first.given:"":
         first?.kind==="deng" && first.stage==="reveal"?"dengOffer":
@@ -105,6 +108,7 @@ function privateFrame(g:Game,ranked:boolean){
       added:g.raid?.added.map(encodeAim)??[],candidates:g.raid?.choices.map(encodeAim)??[],
       extra:g.loyalty?.window.quota??0,boost:g.loyalty?.window.boost??false,
       banned:g.loyalty?.ban.cards??[],...receiptCards(g),
+      ...(mao?{maoSuits:mao.suits.map(s=>["♠","♥","♣","♦"].indexOf(s))}:{}),
       ...(xunTarget===undefined?{}:{xunTarget:[xunTarget]}),
       ...(xunTag==="h4XunSecond"&&xun?.stage==="duel"&&xun.card!==undefined?{xunCard:[xun.card]}:{}),
     },

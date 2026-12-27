@@ -8,6 +8,7 @@ import { zoneOptions } from "../use.ts";
 import { detach,draw,emit,pick } from "../zones.ts";
 import { printed } from "./filters.ts";
 import { muted } from "./loadout.ts";
+import {pilotMode} from "../contest/pilot.ts";
 
 // 2828@38309, 2829@43375. 2830@10946 is explicitly a historical
 // test-server entry; 迎奉 is absent from the current classic loadout.
@@ -99,7 +100,7 @@ export function finishBingqing(g:Game,s:MaoState,at:number,useId:number,choice:C
 // after the use, including all responses and movement, has unwound.
 export type BingEffect={kind:"bingqing";id:number;choice?:Choice|null};
 export function markMao(g:Game,u:Use){
-  if(!g.scenario.identity || g.turn.seat!==u.actor || g.turn.phase!=="play")return;
+  if(!pilotMode(g,maojie.versionKey) || g.turn.seat!==u.actor || g.turn.phase!=="play")return;
   const s=g.mao??=bindMao(maojie.versionKey,u.actor);
   const id=s.lastId+1;
   if(recordBingqing(g,s,id,u))g.stack.push({kind:"bingqing",id});

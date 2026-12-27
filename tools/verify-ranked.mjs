@@ -16,6 +16,7 @@ import {decide as decideH4} from "../tests/h4.ts";
 import {decide07} from "../tests/h207.ts";
 import {decideThird} from "../tests/h3-third.ts";
 import {giftDecision} from "../tests/gifts.ts";
+import {maoKey,decideMao,maoPrefixRuns,checkMao} from "./ranked-mao.mjs";
 import {caoDecision} from "../tests/cao-pilot.ts";
 import {caiDecision} from "../tests/cai-pilot.ts";
 import {guoDecision} from "../tests/guo-pilot.ts";
@@ -33,6 +34,7 @@ const sha=bytes=>createHash("sha256").update(bytes).digest("hex");
 const stateHash=g=>sha(JSON.stringify(g));
 
 const s12Runs=new Map([
+  [maoKey,{seed:5,extraSeeds:[1],decide:decideMao}],
   ["msgs-2153-classic",{seed:5,decide:g=>decideH4(g,"msgs-2153-classic",g.seed===17?1:0),extraSeeds:[17]}],
   ["msgs-1065-classic",{seed:37,decide:g=>decideH4(g,"msgs-1065-classic",0),extraSeeds:[22]}],
   ["msgs-2048-classic",{seed:0,decide:g=>decideH4(g,"msgs-2048-classic",0),extraSeeds:[20]}],
@@ -381,6 +383,7 @@ function trace(scenario,seed,inputs,run){
       seen.add(versionKey+"/"+e.origin.skillId);
       if(versionKey===liKey)checkFeng(g,t,e);
       if(versionKey===miKey)checkMi(g,t,e,action);
+      if(versionKey===maoKey)checkMao(g,t,e,action);
     }
   }
   if(run){
@@ -430,7 +433,7 @@ export function verifyRanked(runner,work){
     if(versionKey===wuVersion)s12Runs.set(wuVersion,discoverWu(scenario));
     const run={seed:s12Runs.get(versionKey)?.seed??(versionKey==="msgs-4743-classic"?1:5),events:[],negatives:[],prefixes:[]};
     runs.push(run);
-    for(const {seed,inputs} of [...branchRuns(scenario),...([liKey,miKey].includes(versionKey)?[s12Runs.get(versionKey).decline]:[]),...(versionKey===wuVersion?s12Runs.get(wuVersion).prefixes:[])]){
+    for(const {seed,inputs} of [...branchRuns(scenario),...([liKey,miKey].includes(versionKey)?[s12Runs.get(versionKey).decline]:[]),...(versionKey===wuVersion?s12Runs.get(wuVersion).prefixes:[]),...(versionKey===maoKey?maoPrefixRuns(scenario):[])]){
       const prefix={seed,events:[]};
       prefixes.push(trace(scenario,seed,inputs,prefix));
       run.prefixes.push(prefix);
@@ -573,6 +576,14 @@ export function verifyRanked(runner,work){
       reject(i,"Wu Ban erased first Slash marker",r=>r.moves[j].next.flags=r.moves[j].next.flags.filter(f=>f!==wuSkill));
       reject(i,"Wu Ban self-target Slash",r=>r.moves[j].action.targets=[r.moves[j].action.actor]);
     }
+    if(key===maoKey){
+      const j=r.moves.findIndex((_,i)=>i>=4&&r.moves[i-1].next.pilot.tag==="maoDiscard");
+      const k=r.moves.findIndex((_,i)=>i>=4&&r.moves[i-1].next.pilot.tag==="maoDamage");
+      assert.ok(j>=4&&k>=4);
+      reject(i,"Mao Jie wrong discard receipt",r=>r.moves[j].action.choice=0);
+      reject(i,"Mao Jie forged suit count",r=>r.moves[j-1].next.pilot.maoSuits=[0,1]);
+      reject(i,"Mao Jie cancelled damage still hits",r=>r.moves[k].action.choice=r.moves[k-1].next.count-1);
+    }
     if(s12Runs.has(key)){
       reject(i,"wrong season pool",r=>r.game.ranked.pool[0][0]="msgs-3833-classic");
       reject(i,"wrong season version",r=>r.game.ranked.scenario+="-old");
@@ -637,7 +648,7 @@ export function verifyRanked(runner,work){
     if(import.meta.main && process.argv.includes("--write-evidence")){
       mkdirSync(dir,{recursive:true});
       writeFileSync(resolve(dir,name),body);
-    }else if([liKey,miKey,wuVersion].includes(versionKey) && !existsSync(resolve(dir,name))){
+    }else if([liKey,miKey,wuVersion,maoKey].includes(versionKey) && !existsSync(resolve(dir,name))){
       // Candidate still needs its first independently inspected stable receipt.
       // Actual complete/prefix/negative Lean checks above are mandatory.
       console.log(versionKey,"new draft receipt generated under CI reports; no committed acceptance receipt yet");

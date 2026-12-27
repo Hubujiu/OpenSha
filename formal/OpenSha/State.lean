@@ -166,6 +166,7 @@ structure Pilot where
   aims : List Nat := []
   xunTarget : Option (List Nat) := none
   xunCard : Option (List Nat) := none
+  maoSuits : Option (List Nat) := none
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
 structure Frame where

@@ -8,6 +8,7 @@ import {wuPack} from "../engine/cards.ts";
 import {basePack} from "../engine/generated.ts";
 import {rankedEntries,rankedPairs} from "../standard/ranked.ts";
 import {decide as decideH4} from "./h4.ts";
+import {giftDecision} from "./gifts.ts";
 import {rankedDecision} from "./ranked-pilot.ts";
 import {load} from "../ui/session.ts";
 
@@ -527,4 +528,32 @@ test("pairs · historical Jie Xun Yu private comparison, strict win and post-dra
   const menu=sample(42),declined=submit(restore(scenario,encode(menu)),legalActions(menu.state).at(-1)!).state;
   expect(declined.turn.flags).not.toContain(key+"/sk-4658");
   expect(declined.events.filter(e=>e.seq>menu.state.sequence&&e.type==="skill")).toEqual([]);
+});
+
+test("pairs · exact historical Mao Jie private blind/self-hand discard and silent cancel",()=>{
+  const key="msgs-2828-classic",table=rankedPairs(key);
+  expect(table.id).toBe("contest-pairs-pilot-1-msgs-2828-classic-38309");
+  expect(s12Keys.includes(key)).toBe(false);
+  let m=newMatch(table,5);
+  while(m.state.revision<60)m=submit(m,giftDecision(m.state,key,0));
+  const g=m.state;
+  if(g.prompt?.kind!=="pick")throw Error("No Mao Jie menu");
+  const owner=g.prompt.actor,own=perspective(g,owner),other=perspective(g,(owner+1)%4),saved=encode(m);
+  if(own.prompt?.kind!=="pick"||other.prompt?.kind!=="pick")throw Error("Wrong Mao Jie projection");
+  expect(own.prompt.title).toBe("秉清 · 弃置一张牌");
+  expect(other.prompt.options).toEqual([]);
+  const blind=own.prompt.options.findIndex(o=>o.label.endsWith(" · 随机手牌"));
+  const self=own.prompt.options.findIndex(o=>o.label.includes(" · 手牌 · "));
+  expect(blind>=0&&self>=0).toBe(true);
+  expect(own.prompt.options[blind].card).toBeUndefined();
+  for(const index of [blind,self,own.actions.length-1]){
+    const loaded=load(saved);
+    expect(loaded.state).toEqual(g);
+    const action=own.actions[index];
+    expect(trySubmit(loaded,{...action,actor:(owner+1)%4}).accepted).toBe(false);
+    const t=submit(loaded,action).state;
+    if(index===own.actions.length-1){
+      expect(t.sequence).toBe(g.sequence);expect(t.transfers).toEqual([]);
+    }else expect(t.events.some(e=>e.seq>g.sequence&&e.type==="skill"&&e.origin?.versionKey===key&&e.origin.branchId==="discard")).toBe(true);
+  }
 });

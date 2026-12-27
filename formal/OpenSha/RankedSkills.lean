@@ -341,12 +341,75 @@ def wuCheck (s : Frame) (e : Entry) :=
     (t.flags.filter (· == wuKey)).length == min 2 ((s.flags.filter (· == wuKey)).length+1)
    else true)
 
+-- Mao Jie uses the unmodified base book. Reconstruct visible target order
+-- and physical discard sources (none denotes a foreign blind hand).
+def maoDiscardOptions (s : Frame) (a : Nat) : List (Nat × Option Nat) :=
+  (List.range s.people.length).flatMap fun i =>
+    match s.people[i]? with
+    | none => []
+    | some p =>
+      if p.life != 0 then [] else
+      (if i == a then p.hand.map (fun id => (i,some id))
+       else if p.hand.isEmpty then [] else [(i,none)]) ++
+      (p.equipment ++ p.delays).map (fun id => (i,some id))
+
+def maoMenu (s : Frame) (e : Entry) (a : Nat) :=
+  let t := e.next
+  let tag := s.pilot.tag
+  let suits := s.pilot.maoSuits.getD []
+  let expected := if tag == "maoDraw" then 2 else if tag == "maoDiscard" then 3 else 4
+  let targets := (List.range s.people.length).filter fun i =>
+    s.people[i]?.any (·.life == 0) && (tag != "maoDamage" || i != a)
+  let opts : List (Nat × Option Nat) := if tag == "maoDiscard" then maoDiscardOptions s a
+    else targets.map (fun i => (i,none))
+  s.prompt == 2 && s.owner == a && s.actor == a && s.phase == 3 &&
+  e.action.kind == 0 && e.action.actor == a && suits.length == expected &&
+  decide suits.Nodup && suits.all (· < 4) && s.count == opts.length+1 &&
+  match opts[e.action.choice]? with
+  | none => e.action.choice == opts.length && t.transfers.isEmpty && t.people.all (fun p => p.changes.isEmpty)
+  | some (i,card) =>
+    if tag == "maoDraw" then
+      (t.transfers.filter fun m => m.src == 0 && m.dst == 3+4*i).length ==
+        min 2 (s.draw.length+s.discard.length)
+    else if tag == "maoDamage" then
+      i != a && t.people[i]?.any (fun p => p.changes.any (fun d => d.kind == 0 && d.amount == 1))
+    else
+      match s.people[i]? with
+      | none => false
+      | some p =>
+        let removed := t.transfers.filter fun m => m.dst == 1 &&
+          [3+4*i,4+4*i,5+4*i].contains m.src
+        match removed with
+        | [m] =>
+          match card with
+          | none => i != a && m.src == 3+4*i && p.hand.contains m.id
+          | some id => id == m.id &&
+            ((m.src == 3+4*i && i == a && p.hand.contains id) ||
+             (m.src == 4+4*i && p.equipment.contains id) ||
+             (m.src == 5+4*i && p.delays.contains id))
+        | _ => false
+
+def maoCheck (s : Frame) (e : Entry) :=
+  let t := e.next
+  let hero := "msgs-2828-classic"
+  let a := s.generals.idxOf hero
+  if !s.generals.contains hero && !t.generals.contains hero then true else
+  decide (s.book = Ruleset.standard.rules ∧ t.book = Ruleset.standard.rules) &&
+  (if ["maoDraw","maoDiscard","maoDamage"].contains s.pilot.tag then maoMenu s e a else true) &&
+  (if s.owner == a && s.actor == a && s.phase == 3 && e.action.kind == 2 &&
+      e.action.costs.length == 1 && t.turn == s.turn && t.phase == 3 then
+    let after := t.pilot.maoSuits.getD []
+    (s.pilot.maoSuits.getD []).all after.contains &&
+      after.contains (Intent.suit s (e.action.costs.headD 162)).toNat &&
+      decide after.Nodup && after.all (· < 4)
+   else true)
+
 def aligned (s : Frame) : List Entry → List Contest.Replay.Step → Bool
   | [], [] => true
   | e :: es, t :: ts =>
     e.action.actor == t.actor && e.action.stamp == t.stamp &&
     (if s.prompt == 1 then t.pick == some e.action.choice else t.pick.isNone) &&
-    Kernel.authorizes s e.action && e.next.transfers == t.moves && slashDisposition s e && guojiaCheck s e && dianCheck s e && xunCheck s e && fengDepositCheck s e && miOpeningCheck s e && wuCheck s e &&
+    Kernel.authorizes s e.action && e.next.transfers == t.moves && slashDisposition s e && guojiaCheck s e && dianCheck s e && xunCheck s e && fengDepositCheck s e && miOpeningCheck s e && wuCheck s e && maoCheck s e &&
     t.moves.all (fun m => !(m.src == 1 && Routing.kind m.dst == 3) ||
       -- PilotReplay.selection separately binds every dodge to the preceding
       -- physical response ticket, ballot index and eligible recipient.
