@@ -1,0 +1,52 @@
+{
+  "schema": "opensha-reviewed-targeted-workflow-contract/1",
+  "checkout": "5aa7ee4bfff3630774870f14bff8ecc0ee07fb7b",
+  "files": [
+    {
+      "path": "tools/ci/install.ps1",
+      "blob": "3bbc3a498ef144d0c48a3194304663b1db866d74"
+    },
+    {
+      "path": "formal/lean-toolchain",
+      "blob": "7aca1d8a939cc24c413eddd793671cdce7070b74"
+    }
+  ],
+  "drivers": [
+    {
+      "path": "tools/verify-baiyi-nonlord.mjs",
+      "blob": "a7367ab6fd79f39cc21c797d3d5f0afedb421514",
+      "requires": [
+        {
+          "path": "docs/tasks/baiyi-nonlord-host-receipt.json",
+          "blob": "4b25b8b28a7de2eb306e127b4a78bf815446d286"
+        },
+        {
+          "path": "docs/tasks/baiyi-nonlord-actor-receipt.json",
+          "blob": "21be8a398ba09be5d8e13926d3c2d4f1538e663a"
+        }
+      ]
+    }
+  ],
+  "driverCommands": [
+    "node --experimental-strip-types tools/verify-baiyi-nonlord.mjs --host",
+    "node --experimental-strip-types tools/verify-baiyi-nonlord.mjs"
+  ],
+  "testFiles": [
+    "tests/baiyi-nonlord-scope.test.ts"
+  ],
+  "requiredCommands": [
+    "node --experimental-strip-types tools/verify-baiyi-nonlord.mjs --host",
+    "node --experimental-strip-types tools/verify-baiyi-nonlord.mjs",
+    "./tools/ci/install.ps1 -Job code",
+    "nsh check",
+    "./tools/ci/install.ps1 -Job proof",
+    "lake build",
+    "lake env lean Audit.lean",
+    "git diff --exit-code HEAD"
+  ],
+  "allowedAuxCommands": [
+    "git rev-parse HEAD 'HEAD^{tree}'",
+    "cd formal",
+    "cd .."
+  ]
+}

@@ -1,0 +1,12 @@
+# Targeted Windows CI workflow preflight (configuration only)
+
+This independent, read-only checker recognizes only the explicit Windows OpenSha targeted-workflow shape exercised by the frozen real history. It does **not** run shell/YAML, create or dispatch a workflow, check product correctness, replace code/proof, or authorize a merge. Unknown shell/YAML constructs are refused; use a separately reviewed contract for each new candidate. A trusted coordinator must pin exact contract bytes/SHA and candidate source blobs; the checker does not self-approve a newly supplied manifest.
+
+```sh
+node tools/ci/preflight-workflow.mjs . <40-char-workflow-ref> .github/workflows/<reviewed>.yml tools/ci/preflight-contracts/<reviewed>.json <trusted-sha256>
+node --test tools/ci/preflight-workflow.test.mjs
+```
+
+The recognizer requires the pinned checkout/setup-node actions, exact 40-hex candidate ref, credentials disabled, current repo-pinned toolchain installer and Lean lock blobs, code/proof ordering, one explicitly declared NSH test path per command (or a literal foreach with checked result), nominated driver invocation/source/dependencies, and final source tree check. Sparse checkouts for NSH code checks include art/style-review and all core paths; driver receipt dependencies are explicit and exact. Direct `readFileSync(resolve(root,"docs/...json"))` source references are also cross-checked. This is not recursive/static dependency inference; future drivers with computed paths require explicit review. Critical multiline commands must check nonzero exit immediately, except terminal commands and single commands, which use the Windows default shell exit behavior. No continue-on-error or unreviewed shell syntax.
+
+Actual historical controls (read from Git object, not synthetic rewritten YAML): 62a1 (Baiyi receipt ENOENT), 84d2 (missing art/style-review NSH inputs), 2307 (NSH CLI rejects multiple positional test paths). 181b fixes sparse config shape but its own product/skill check failed independently; it is only a configuration positive, never product success. f8bc (Baiyi exact successful short CI) and 8016 (Yang exact successful short CI) are genuine configuration positives. Unit mutation checks additionally reject wrong checkout/action pin, bypass, missing exit check, and changed scope. The checker performs no heavy old suite runs, and no numerical speedup is inferred from config failures avoided.

@@ -1,0 +1,59 @@
+{
+  "schema": "opensha-reviewed-targeted-workflow-contract/1",
+  "checkout": "3dcedd569ba182ea968100ec49e62ea5542c51b9",
+  "files": [
+    {
+      "path": "tools/ci/install.ps1",
+      "blob": "3bbc3a498ef144d0c48a3194304663b1db866d74"
+    },
+    {
+      "path": "formal/lean-toolchain",
+      "blob": "7aca1d8a939cc24c413eddd793671cdce7070b74"
+    }
+  ],
+  "drivers": [
+    {
+      "path": "tools/compare-preflight/probe.mjs",
+      "blob": "4537b9011e08b813a66a54c87064a3df5561886a",
+      "requires": []
+    },
+    {
+      "path": "tools/compare-preflight/real-action.mjs",
+      "blob": "9eee302be5769315a177721a4f7520bf0fa1bd21",
+      "requires": []
+    }
+  ],
+  "driverCommands": [
+    "node tools/compare-preflight/probe.mjs",
+    "node tools/compare-preflight/real-action.mjs"
+  ],
+  "testFiles": [
+    "tests/caoang-pilot.test.ts",
+    "tests/h110-cohort.test.ts",
+    "tests/qingjian-migration.test.ts",
+    "tests/zhou-classic-pilot.test.ts",
+    "tests/hero-pilot.test.ts"
+  ],
+  "requiredCommands": [
+    "node tools/compare-preflight/probe.mjs",
+    "node tools/compare-preflight/real-action.mjs",
+    "./tools/ci/install.ps1 -Job code",
+    "./tools/ci/install.ps1 -Job proof",
+    "nsh.exe check",
+    "lake.exe build",
+    "lake.exe env lean Audit.lean",
+    "git diff --exit-code HEAD",
+    "& formal/.lake/build/bin/rules.exe generate .nsh/verify/private-compare-generated.ts",
+    "node -e \"const a=require('node:fs');const t=p=>a.readFileSync(p,'utf8').replaceAll('\\r\\n','\\n');require('node:assert').strictEqual(t('engine/generated.ts'),t('.nsh/verify/private-compare-generated.ts'));console.log('EXACT_GENERATED_OK')\""
+  ],
+  "allowedAuxCommands": [
+    "$ErrorActionPreference = 'Stop'",
+    "if ((git rev-parse HEAD) -ne '3dcedd569ba182ea968100ec49e62ea5542c51b9') { throw 'Unexpected source' }",
+    "Push-Location formal",
+    "try {",
+    "} finally { Pop-Location }",
+    "New-Item -ItemType Directory -Force .nsh/verify | Out-Null",
+    "& formal/.lake/build/bin/rules.exe generate .nsh/verify/private-compare-generated.ts",
+    "node -e \"const a=require('node:fs');const t=p=>a.readFileSync(p,'utf8').replaceAll('\\r\\n','\\n');require('node:assert').strictEqual(t('engine/generated.ts'),t('.nsh/verify/private-compare-generated.ts'));console.log('EXACT_GENERATED_OK')\""
+  ]
+}
