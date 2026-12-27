@@ -1,0 +1,110 @@
+{
+  "versionKey": "msgs-3345-classic",
+  "source": "https://github.com/Hubujiu/OpenSha/blob/da3b046c93cbdc9184cf29f2a3b518b047e21cf1/docs/tasks/hero-bundles/deliveries/msgs-3345.json",
+  "deliverySha256": "087ac9a8cd26dabc4952b7ce293d996fb7494648410c0e54e66a028332883fe7",
+  "sourceRevision": 41572,
+  "mode": "identity-pilot-1-5-msgs-3345-classic",
+  "skills": [
+    "sk-3346"
+  ],
+  "enabledByDefault": false,
+  "verification": {
+    "identity": "tests/h110-cohort.test.ts (Node VM on fixed actual module graph; NSH and Lean pending)",
+    "moves": 90,
+    "seeds": [
+      0,
+      1
+    ],
+    "behavior": "node tools/verify-h110-cohort.mjs (requires Lean; not yet run)",
+    "runs": [
+      {
+        "key": "msgs-3345-classic",
+        "seed": 0,
+        "decline": 0,
+        "moves": 90,
+        "owner": 4,
+        "result": "反贼",
+        "selected": 1,
+        "skills": 5,
+        "extraTargets": 2,
+        "armorWindows": 1,
+        "ambush": 0,
+        "heart": 0,
+        "heartDamage": 0,
+        "nonHeart": 0,
+        "maxHpReplacement": 0,
+        "privateChoices": 0,
+        "riding": 0,
+        "stale": 90,
+        "foreign": 90,
+        "duplicateTargets": 2,
+        "forgedLedger": 10,
+        "voice": 5,
+        "intro": 1,
+        "resultVoice": 1,
+        "deathVoice": 1,
+        "restoreAtSkill": 1,
+        "declinePolicy": false
+      },
+      {
+        "key": "msgs-3345-classic",
+        "seed": 1,
+        "decline": 0,
+        "moves": 447,
+        "owner": 0,
+        "result": "主忠",
+        "selected": 1,
+        "skills": 49,
+        "extraTargets": 7,
+        "armorWindows": 6,
+        "ambush": 0,
+        "heart": 0,
+        "heartDamage": 0,
+        "nonHeart": 0,
+        "maxHpReplacement": 0,
+        "privateChoices": 0,
+        "riding": 0,
+        "stale": 447,
+        "foreign": 447,
+        "duplicateTargets": 7,
+        "forgedLedger": 98,
+        "voice": 49,
+        "intro": 1,
+        "resultVoice": 1,
+        "deathVoice": 0,
+        "restoreAtSkill": 1,
+        "declinePolicy": false
+      }
+    ],
+    "localTests": "5 contract tests / exact runtime assertions; original I registrations preserved",
+    "lean": "new formal roster, target-distance/extra-target/Benxi ledger checks and replay driver prepared; no local Lean binary; no result claimed"
+  },
+  "accepted": false,
+  "pending": [
+    "combined halberd + 4th target; off-turn forced and counter interactions; full semantic Lean witness",
+    "Windows NSH/hosted CI",
+    "independent skill and source review",
+    "portrait rights, visual layers/placement",
+    "licensed recordings, native playback and subtitle synchronization",
+    "ranked qualification not documented"
+  ],
+  "acceptance": {
+    "status": "开发中",
+    "displayName": "吴懿",
+    "version": "经典",
+    "sourceModes": [
+      "身份"
+    ],
+    "identity": "经典五人试点，本地真实内核通过，正式CI与Lean待验",
+    "ranked": "资料未列排位，关闭",
+    "voice": {
+      "approvedRecording": null,
+      "playback": "未验"
+    },
+    "portrait": {
+      "permission": "未获授权",
+      "assetSha256": null
+    },
+    "independentReview": null
+  }
+}
