@@ -142,7 +142,26 @@ structure Death where
   stop : Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
+structure HaoOrder where
+  target : Nat
+  turn : Nat
+  ownDone : Bool
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+structure HaoReceipt where
+  target : Nat
+  orderTurn : Nat
+  turn : Nat
+  closing : Nat
+  start : Nat
+  stop : Nat
+  delta : Int
+  expired : Bool
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 structure Pilot where
+  haoOrders : List HaoOrder := []
+  haoReceipts : List HaoReceipt := []
+  haoCost : Nat := 0
+  haoPicked : List Nat := []
   yizan : Nat := 0
   longyuan : Bool := false
   tag : String := ""

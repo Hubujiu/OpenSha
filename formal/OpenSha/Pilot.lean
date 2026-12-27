@@ -293,9 +293,101 @@ def yizanStep (s : Frame) (e : Entry) :=
     t.generals[t.owner]? == some "msgs-2468-classic"
   t.pilot.yizan == uses && t.pilot.longyuan == (s.pilot.longyuan || ready)
 
+def haoHero := "msgs-2611-classic"
+def haoChoose (s : Frame) := s.pilot.tag == "haoChoose"
+def haoPay (s : Frame) := s.pilot.tag == "haoPay"
+def haoTargets (s : Frame) (h : Nat) := (available s (fun _ => true)).filter (· != h)
+def haoWindow (s : Frame) (h : Nat) :=
+  if haoChoose s then h < s.people.length && s.owner == h && s.actor == h &&
+    s.prompt == 2 && s.phase == 5 && (s.people[h]?.any (·.life == 0)) &&
+    s.count == (haoTargets s h).length+1 && s.pilot.haoCost == 0 && s.pilot.haoPicked.isEmpty
+  else if !haoPay s then s.pilot.haoCost == 0 && s.pilot.haoPicked.isEmpty
+  else match s.people[s.actor]? with
+    | none => false
+    | some p => h < s.people.length && s.prompt == 2 && s.phase == 5 && p.life == 0 &&
+      s.pilot.haoCost <= p.hand.length && s.pilot.haoCost > s.pilot.haoPicked.length &&
+      decide s.pilot.haoPicked.Nodup && s.pilot.haoPicked.all p.hand.contains &&
+      s.count == p.hand.length-s.pilot.haoPicked.length
+
+def haoBoundaries (s t : Frame) : List (Nat × Nat) :=
+  let b := t.ticks.foldl (fun (st : Nat × List Bool × List (Nat × Nat)) tick =>
+    let (turn,live,out) := st
+    if tick.kind == 4 then (turn,live.set tick.value false,out)
+    else if tick.kind == 0 || tick.kind == 1 && live[tick.value]?.getD false then
+      (turn+1,live,out++[(turn+1,tick.value)])
+    else st) (s.turn,s.people.map (·.life != 2),[(s.turn,s.owner)])
+  b.2.2
+
+def haoCountAt (s t : Frame) (i pos : Nat) : Int :=
+  ((s.people[i]?.map (·.hand.length)).getD 0 : Int) +
+  (t.transfers.take pos).foldl (fun n m => n + bit (m.dst == hand i) - bit (m.src == hand i)) 0
+
+def haoStockAt (s t : Frame) (pos : Nat) : Int :=
+  (s.draw.length+s.discard.length : Int) + (t.transfers.take pos).foldl
+    (fun n m => n + bit (m.dst == 0 || m.dst == 1) - bit (m.src == 0 || m.src == 1)) 0
+
+def haoDelta (owner target : Int) : Int :=
+  if target > owner then owner-target else max 0 (min 5 owner-target)
+
+theorem hao_above_cap_discards_only_excess : haoDelta 7 8 = -1 := by decide
+theorem hao_above_cap_no_forced_discard : haoDelta 7 6 = 0 := by decide
+
+def haoOrdered (s t : Frame) (h : Nat) (bounds : List (Nat × Nat))
+    (orders : List HaoOrder) (stop last : Nat) (pending : Option Nat) :
+    List HaoReceipt → Option (List HaoOrder × Option Nat)
+  | [] => some (orders,pending)
+  | r :: rs => do
+    let o ← orders.find? (fun o => o.turn == r.orderTurn && o.target == r.target)
+    let own := !o.ownDone && r.closing == h && r.turn == o.turn
+    let other := o.ownDone && r.closing == o.target && r.turn > o.turn
+    let dead := [s.people[h]?,t.people[h]?,s.people[r.target]?,t.people[r.target]?].any
+      (fun p => p.any (·.life == 2))
+    if !(r.target < t.people.length && r.start >= stop && r.stop >= r.start &&
+      r.stop <= t.transfers.length && r.turn >= last && bounds.contains (r.turn,r.closing) &&
+      (r.turn != t.turn || t.phase == 5) && (if r.expired then dead else own || other)) then none else
+    let d := if r.expired then 0 else haoDelta (haoCountAt s t h r.start) (haoCountAt s t r.target r.start)
+    let slice := (t.transfers.drop r.start).take (r.stop-r.start)
+    let valid := if d > 0 then
+      slice.all (fun m => m.src == 0 && m.dst == hand r.target || m.src == 1 && m.dst == 0) &&
+      (slice.filter (fun m => m.dst == hand r.target)).length == (min d (haoStockAt s t r.start)).toNat
+      else slice.isEmpty
+    if !(d == r.delta && valid && (d >= 0 || pending.isNone && t.actor == r.target)) then none else
+    let next := orders.flatMap (fun a => if a != o then [a] else
+      if r.expired || other then [] else [{a with ownDone := true}])
+    haoOrdered s t h bounds next r.stop r.turn (if d < 0 then some (-d).toNat else pending) rs
+
+def haoStep (s : Frame) (e : Entry) :=
+  let t := e.next
+  let a := e.action
+  let h := t.generals.idxOf haoHero
+  let b := s.generals.idxOf haoHero
+  haoWindow s b && haoWindow t h &&
+    if h >= t.people.length then s.pilot.haoOrders.isEmpty && t.pilot.haoOrders.isEmpty && t.pilot.haoReceipts.isEmpty else
+    let selected := if haoChoose s && a.kind == 0 then (haoTargets s h)[a.choice]? else none
+    let added := if selected.isSome then [{target := selected.getD 0,turn := s.turn,ownDone := false : HaoOrder}] else []
+    let orders := s.pilot.haoOrders ++ added
+    let card := if haoPay s && a.kind == 0 then
+      ((s.people[s.actor]?.map (fun p => p.hand.filter (fun id => !s.pilot.haoPicked.contains id))).getD [])[a.choice]? else none
+    let ids := s.pilot.haoPicked ++ card.toList
+    (!haoChoose s || a.kind == 0 && (selected.isNone || !s.pilot.haoOrders.any (fun o => o.turn == s.turn))) &&
+    (!haoPay s || card.isSome) &&
+    if haoPay s && ids.length < s.pilot.haoCost then
+      t.turn == s.turn && haoPay t && t.actor == s.actor && t.pilot.haoCost == s.pilot.haoCost &&
+        t.pilot.haoPicked == ids && t.pilot.haoOrders == orders && t.pilot.haoReceipts.isEmpty && t.transfers.isEmpty
+    else (!haoPay s || (((t.transfers.filter fun m => m.src == hand s.actor && m.dst == 1).take ids.length).map (·.id) == ids)) &&
+      let bounds := haoBoundaries s t
+      match haoOrdered s t h bounds orders 0 0 none t.pilot.haoReceipts with
+      | none => false
+      | some (remaining,pending) =>
+        haoPay t == pending.isSome &&
+        (pending.isNone || (t.pilot.haoCost == pending.getD 0 && t.pilot.haoPicked.isEmpty)) &&
+        t.pilot.haoOrders == remaining &&
+        (t.result != 0 || !remaining.any fun o => bounds.any fun (n,i) =>
+          n < t.turn && (if !o.ownDone then n == o.turn && i == h else n > o.turn && i == o.target))
+
 def walk (s : Frame) (tickets : Tickets) : List Entry → Bool
   | [] => true
-  | e :: es => yizanStep s e && mountedStep s e && commandStep s e && pangStep s e && raidStep s e && loyaltyStep s e tickets && walk e.next (issue s e tickets) es
+  | e :: es => haoStep s e && yizanStep s e && mountedStep s e && commandStep s e && pangStep s e && raidStep s e && loyaltyStep s e tickets && walk e.next (issue s e tickets) es
 
 def biqueName (i : Nat) :=
   let name := Deck.face i

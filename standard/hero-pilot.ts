@@ -27,7 +27,9 @@ const h109=[
 const h108=versions.filter(h=>["msgs-2468-classic","msgs-2797-classic","msgs-3004-classic"].includes(h.versionKey));
 
 // A catalog entry alone does not make a version playable. No legacy aliases.
-import {h4Heroes} from "../engine/abilities/h4-c26.ts";
+import {h4Heroes as h4Base} from "../engine/abilities/h4-c26.ts";
+import {haoHero,haoSkill} from "../engine/abilities/h4b-hao-binding.ts";
+const h4Heroes=[...h4Base,{...haoHero,skills:[haoSkill]}];
 export const pilotRegistry=heroRegistry([
   ...h109.map(({versionKey,name})=>({versionKey,name,version:"经典"})),
   ...h4Heroes.map(h=>({versionKey:h.versionKey,name:h.name,version:"经典"})),

@@ -53,6 +53,7 @@ export const phaseName: Record<Phase, string> = {
 };
 export type Result = Team | "draw" | "主忠" | "反贼" | "内奸";
 
+import type {HaoOrder,HaoReceipt} from "./abilities/h4b-hao-binding.ts";
 export interface Player {
   seat: Seat;
   team: Team;
@@ -78,6 +79,7 @@ export interface Player {
   finalBlow?:true;
   pressure?:number;
   mountedSilence?:boolean;
+  haoOrders?:readonly HaoOrder[];
   raided?: readonly Seat[];
   orders?: readonly {target:Seat;turn:number}[];
   spent?: readonly string[];
@@ -194,7 +196,9 @@ export type Reply = Extract<Action, { type: "respond" }>;
 
 import type {H4Step} from "./abilities/h4-pilot.ts";
 
+import type {HaoStep} from "./abilities/h4b-hao.ts";
 export type Effect =
+  | HaoStep
   | H4Step
   | Endurance
   | Rage
@@ -372,6 +376,7 @@ export interface Game {
   modes: number[];
   bonuses: number;
   transfers: Transfer[];
+  haoReceipts?: HaoReceipt[];
   initialOrder: number[];
   ticks: Tick[];
   deaths: {victim:Seat; credit:Seat | null; start:number; stop:number}[];
