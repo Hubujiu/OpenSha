@@ -1,3 +1,4 @@
+import { creditWound } from "./abilities/endurance.ts";
 import { markDream } from "./abilities/sentence.ts";
 import { cost } from "./abilities/payment.ts";
 import { canGift } from "./ruleset/permissions.ts";
@@ -102,6 +103,7 @@ export function afterDamage(g: Game, e: Extract<Effect, { kind: "afterDamage" }>
     if(g.scenario.training){
       (g.settledHits??=[]).push({source,target:actor,amount});
       markDream(g,p,source,amount);
+      creditWound(g,p,amount);
     }
     trace(g, { point: "伤害后", actor, target: source, amount, card });
     // Each prompt suspends the resolver. Re-evaluate the next reaction

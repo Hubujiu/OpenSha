@@ -218,6 +218,36 @@ export function verifyTrials(runner,work) {
   reject(wind,v=>v.steps[fog].next.sky.fog=[99],"absent sky target");
   reject(wind,v=>v.steps[fog].next.sky.wind=3,"wind silently redirected");
   reject(wind,v=>v.steps[fog].next.starts.push(0),"weather after owner return");
+  {
+    const bench=["司马懿·神","张飞","关羽","马超"];
+    const seals=record(bench,15),retrial=record(bench,0);
+    const used=name=>seals.steps.findIndex(e=>e.next.strategy.used===name);
+    const awake=seals.steps.findIndex(e=>e.next.seats[0].spent.includes("拜印"));
+    const slain=seals.steps.findIndex(e=>e.next.strategy.slain!=null);
+    const drop=seals.steps.findIndex(e=>e.next.strategy.offer==="弃牌");
+    const swap=retrial.steps.findIndex(e=>e.next.strategy.used==="鬼才");
+    const [exchange,exclusive,pursuit,insight,exile]=["制衡","完杀","连破","集智","放逐"].map(used);
+    assert.ok([awake,slain,drop,exchange,exclusive,pursuit,insight,exile,swap].every(i=>i>0),
+      "Exercise awakening, all five paid skills, a physical discard and a credited extra turn");
+    for(const r of [seals,retrial])appendFileSync(path,JSON.stringify(r)+"\n");
+    reject(seals,v=>v.initial.strategy.marks++,"unearned opening endurance");
+    reject(seals,v=>v.steps[awake].next.strategy.owner=1,"reassigned awakening");
+    reject(seals,v=>v.steps[awake].next.starts=[],"awakening outside preparation");
+    reject(seals,v=>v.steps[drop].next.strategy.offer="","unreported discard credit");
+    reject(seals,v=>v.steps[exchange].next.strategy.exchange=false,"second exchange available");
+    reject(seals,v=>v.steps[exclusive].next.strategy.used="","temporary skill without payment");
+    reject(seals,v=>v.steps[insight].next.strategy.marks++,"returned strategy payment");
+    reject(seals,v=>v.steps[exile].next.strategy.used="集智","wrong decision window");
+    reject(retrial,v=>v.steps[swap-1].next.strategy.offer="","rejudgement without an offer");
+    reject(seals,v=>v.steps[slain].next.strategy.slain=0,"self kill credit");
+    reject(seals,v=>v.steps[slain].next.strategy.slain=2,"surviving kill target");
+    reject(seals,v=>v.steps[pursuit].next.strategy.queued=false,"unqueued pursuit");
+    reject(seals,v=>v.steps[pursuit].next.strategy.extra=false,"pursuit as a normal turn");
+    reject(seals,v=>v.steps[pursuit].next.strategy.used="","missing pursuit authorization");
+    reject(seals,v=>v.steps[pursuit].next.strategy.started++,"spent one grant twice");
+    reject(seals,v=>v.steps[pursuit].next.strategy.waiting++,"extra turn retained after use");
+    reject(seals,v=>v.steps[awake].next.strategy.extra=true,"normal preparation as extra turn");
+  }
   const fate=record(["关羽·神","司马懿","郭嘉","张飞"],1);
   const injury=fate.steps.findIndex(e=>e.next.hits.length);
   const held=fate.steps.findIndex(e=>e.next.waitingHits.length);

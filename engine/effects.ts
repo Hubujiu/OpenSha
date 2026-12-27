@@ -1,3 +1,4 @@
+import { strategy } from "./abilities/endurance.ts";
 import { chain } from "./abilities/chain.ts";
 import { camp } from "./abilities/camp.ts";
 import { tribute } from "./abilities/tribute.ts";
@@ -48,6 +49,7 @@ import { detach, draw, emit, pick, randomIndex, remove, settle, trace } from "./
 type CardEffect = Exclude<Effect, { kind: "start" | "phase" | "skip" | "phaseBody" | "resume" | "next" | "extraTurn" }>;
 export function resolveEffect(g: Game, e: CardEffect) {
   switch (e.kind) {
+    case "strategy":strategy(g,e);break;
     case "chain": chain(g,e);break;
     case "camp": camp(g,e);break;
     case "tribute": tribute(g,e);break;

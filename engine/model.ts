@@ -1,3 +1,4 @@
+import type { Strategy,StrategyDecision } from "./abilities/endurance.ts";
 import type { Hit } from "./abilities/injury.ts";
 import type { LinkedEffect } from "./abilities/chain.ts";
 import type { Camp,CampEvent,CampJob } from "./abilities/camp.ts";
@@ -65,6 +66,9 @@ export interface Player {
   noJudge?:boolean;
   oranges?: number;
   nightmares?:number;
+  endurance?:number;
+  finalBlow?:true;
+  pressure?:number;
   raided?: readonly Seat[];
   orders?: readonly {target:Seat;turn:number}[];
   spent?: readonly string[];
@@ -89,6 +93,7 @@ export interface Turn {
   phase: Phase;
   skipped: Phase[];
   compulsory?: number;
+  slain?:Seat;
   played?:number;
   fury?:"fire"|"thunder";
   directed?:number;
@@ -175,6 +180,7 @@ export type Response = Exclude<Prompt, { kind: "play" | "discard" | "draft" | "p
 export type Reply = Extract<Action, { type: "respond" }>;
 
 export type Effect =
+  | Strategy
   | Economy | Payment | Invasion
   | {kind:"blackPair";actor:Seat}
   | LinkedEffect | CampJob | Tribute | Four | Forecast | Matching | Sentence | Inspection | Mask | Bluff | Defiance | {kind:"distress";target:Seat;source:Seat|null}
@@ -297,6 +303,7 @@ export interface Game {
   changes: Delta[][];
   hits?:Hit[];
   settledHits?:Hit[];
+  strategy?:StrategyDecision;
   tokens?: FruitChange[];
   thresholds?:Partial<Record<Seat,number>>;
   modes: number[];

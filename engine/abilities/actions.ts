@@ -1,3 +1,4 @@
+import { tactics } from "./endurance.ts";
 import { cost,payment } from "./payment.ts";
 import { slotOptions } from "./slots.ts";
 import { canAdvise } from "./counsel.ts";
@@ -29,6 +30,7 @@ function recipient(g:Game,p:Player){
 
 export function activeTalents(g:Game,p:Player,out:string[]) {
   controls(g,p,out);
+  tactics(g,p,out);
   slotOptions(g,p,out);
   if(canAdvise(g,p))out.push("审时");
   if(canPledge(g,p))out.push("贞良");
@@ -49,6 +51,8 @@ export function activeTalents(g:Game,p:Player,out:string[]) {
 }
 export function startTalent(g:Game,actor:number,name:string) {
   switch(name){
+    case "极略 · 制衡":g.stack.push({kind:"strategy",name:"制衡",actor,cards:[]});return true;
+    case "极略 · 完杀":g.stack.push({kind:"strategy",name:"完杀",actor});return true;
     case "雄乱":case "决堰":case "踞襄":g.stack.push({kind:"slots",name,actor});return true;
     case "业炎":case "魄袭":g.stack.push({kind:"four",actor,name});return true;
     case "审时":g.stack.push({kind:"counsel",actor,name});return true;

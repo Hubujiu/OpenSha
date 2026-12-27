@@ -37,6 +37,18 @@ const copies=copySubscriptions(original,200,{general:{name:"左慈"}},transferab
 const maskedPack=JSON.stringify({version:1,rules:[...original,...copies],labels:[
   ...basePack.labels,...additions.labels,...copies.map(r=>({id:r.id,title:transferable[r.id-200],description:""}))]});
 
+// On tables with enhanced 完杀, a subscription attached to a named hero
+// must still own the corresponding skill during the rescue window. Keep
+// older laboratory packs byte-for-byte stable for existing replays.
+function guardSkills(pack:string){
+  const decoded=JSON.parse(pack);
+  decoded.rules=decoded.rules.map((r:Rule)=>!transferable[r.id]?r:{
+    ...r,requireAll:[...r.requireAll,{hasSkill:{who:"owner",name:transferable[r.id]}}],
+  });
+  return JSON.stringify(decoded);
+}
+const restrictedPack=guardSkills(rulePack),restrictedMasks=guardSkills(maskedPack);
+
 export function laboratory(list:readonly string[],options:{teams?:readonly number[];captain?:number}={}):Scenario {
   if(list.length<2 || list.length>10 || new Set(list).size!==list.length ||
       (options.teams && options.teams.length!==list.length) ||
@@ -46,6 +58,7 @@ export function laboratory(list:readonly string[],options:{teams?:readonly numbe
     if(!general)throw Error("Unknown binding "+name);
     return {team:options.teams?.[i]??i,general,maxHp:general.hp};
   });
+  const [plain,masks]=list.includes("司马懿·神")?[restrictedPack,restrictedMasks]:[rulePack,maskedPack];
   return sealScenario({id:"skill-bench-1",seats,training:{captain:options.captain??null},
-    cards:pack,initialHand:4,drawCount:2,attackLimit:1,baseRange:1,rulePack:list.includes("左慈")?maskedPack:rulePack});
+    cards:pack,initialHand:4,drawCount:2,attackLimit:1,baseRange:1,rulePack:list.includes("左慈")?masks:plain});
 }

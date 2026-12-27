@@ -1,3 +1,4 @@
+import { creditDiscard,planPursuit } from "./abilities/endurance.ts";
 import { enterCamp } from "./abilities/camp.ts";
 import { clearSky } from "./abilities/weather.ts";
 import { matchCards } from "./abilities/deposits.ts";
@@ -45,6 +46,7 @@ function begin(g: Game, seat: Seat, extra = false) {
   if (p.life === "dead") return;
   if(g.sky)clearSky(g,p);
   const anchor = g.turn.anchor;
+  if(g.players[g.turn.seat].finalBlow)delete g.players[g.turn.seat].finalBlow;
   g.turn = turn(seat, g.turn.number + 1, g.turn.round || 1);
   g.turn.extra = extra;
   g.ruleMarks = [];
@@ -53,6 +55,7 @@ function begin(g: Game, seat: Seat, extra = false) {
   if(g.scenario.training)enterCamp(g,p);
   if(g.contest) beginContestTurn(g,p);
   if (!extra) g.stack.push({ kind: "next", after: seat });
+  if(g.scenario.training)planPursuit(g);
   if(g.masks?.owner===seat)g.stack.push({kind:"mask",actor:seat,name:"回合结束"});
   if(g.camp?.holder===seat && g.camp.owner!==seat)g.stack.push({kind:"camp",actor:seat,collect:true});
   if(g.scenario.training)g.stack.push({kind:"closeOrders",actor:seat});
@@ -252,6 +255,7 @@ export function createGame(scenario: Scenario, seed: number): Game {
 function fork(g: Game): Game {
   return {
     ...g, ruleMarks:[...g.ruleMarks], journal:[], revision: g.revision + 1, prompt: null, changes:g.players.map(()=>[]), edits:g.players.map(()=>[]), modes:[], bonuses:0, transfers:[], ticks:[], deaths:[], initialOrder:[],
+    ...(g.strategy?{strategy:undefined}:{}),
     ...(g.rotated!=null?{rotated:undefined}:{}),
     ...(g.camps?{camps:[]}:{}),
     ...(g.hits?{hits:[]}:{}),
@@ -360,6 +364,7 @@ export function transition(previous: Game, input: Action) {
       g.stack.push({ kind: "resume" });
       discard(g,action.card,detach(g,g.players[actor],action.card,true,"discard"));
       emit(g, { type: "discard", actor, card: action.card });
+      if(g.scenario.training)creditDiscard(g,g.players[actor]);
       break;
     case "respond":
     case "pass":

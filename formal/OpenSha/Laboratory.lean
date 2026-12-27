@@ -1,3 +1,4 @@
+import OpenSha.Endurance
 import OpenSha.Injury
 import OpenSha.Contest
 import OpenSha.Endowment
@@ -43,6 +44,7 @@ structure Body where
 def Body.vitals (p : Body) : Health.Vitals := ⟨p.hp,p.cap,p.life⟩
 
 def Body.licensed (p : Body) (skill : String) := match skill with
+  | "拜印" => p.name == "司马懿·神"
   | "业炎" => p.name == "周瑜·神"
   | "涅槃" => p.name == "庞统"
   | "乱武" => p.name == "贾诩"
@@ -122,6 +124,7 @@ theorem no_revival {c : Defiance.Evidence} {a b : Body} (h : follows c a b) (dea
   · exact Endowment.no_revival (by simp [Body.vitals,dead]) eq
 
 structure Snapshot where
+  strategy : Option Endurance.State
   hits : List Injury.Hit
   waitingHits : List Injury.Hit
   settledHits : List Injury.Hit
@@ -309,9 +312,14 @@ def rotation (before : Option Snapshot) (t : Snapshot) :=
     p.name != "刘备·神" ||
       Fury.transition ((old.map Body.yin).getD false) p.yin (t.rotated == some i) p.changes
 
+def initialStrategy (s : Snapshot) :=
+  match s.strategy with
+  | none => !s.seats.any (·.name == "司马懿·神")
+  | some a => Endurance.initial a && s.seats[a.owner]?.any (fun (p : Body) => p.name == "司马懿·神")
+
 def opening (r : Record) :=
   let s := r.initial
-  s.hits.isEmpty && s.waitingHits.isEmpty && s.settledHits.isEmpty &&
+  initialStrategy s && s.hits.isEmpty && s.waitingHits.isEmpty && s.settledHits.isEmpty &&
   rotation none s && camping s s r.initialMoves none && s.sky.isNone && (s.seats.zipIdx.all fun (p,i) =>
     p.name != "诸葛亮·神" || s.locations.count (Attachments.slot i) == 7) &&
     s.fate.isNone && s.verdictAt.isNone && s.queued == 0 && s.seats.all (·.nightmares == 0) &&
@@ -412,8 +420,29 @@ def injuries (s t : Snapshot) :=
   Injury.payments (t.seats.map Body.changes) t.hits &&
     Injury.balance (s.waitingHits ++ t.hits) t.waitingHits t.settledHits (t.result != 0)
 
+def strategy (s : Snapshot) (e : Step) :=
+  let t := e.next
+  match s.strategy, t.strategy with
+  | none, none => true
+  | some a, some b =>
+    match s.seats[a.owner]?, t.seats[a.owner]? with
+    | some p, some q =>
+      let deaths := (s.seats.zip t.seats).zipIdx.filterMap fun (entry : (Body × Body) × Nat) =>
+        if entry.1.1.life != 2 && entry.1.2.life == 2 then some entry.2 else none
+      let c : Endurance.Context := {
+        actor := s.actor, active := s.active, starts := t.starts, sameTurn := s.turn == t.turn,
+        finished := t.result != 0, ready := p.life == 0 && !p.silenced && !(p.resent && p.hp == 1),
+        delegated := s.seats[s.actor]?.any (fun (d : Body) => d.name == "刘禅" && d.life == 0),
+        lost := q.silenced || q.life == 2, resent := p.resent || q.resent, awake := p.spent.contains "拜印",
+        awakening := !p.spent.contains "拜印" && q.spent.contains "拜印",
+        changes := q.changes, moves := e.moves, pending := s.waitingHits ++ t.hits, settled := t.settledHits,
+        deaths := deaths }
+      p.name == "司马懿·神" && Endurance.transition c a b
+    | _,_ => false
+  | _,_ => false
+
 def constraints (s : Snapshot) (e : Step) :=
-  sky s e && sacrifice s e && camping s e.next e.moves s.camp && rotation (some s) e.next && injuries s e.next
+  sky s e && sacrifice s e && camping s e.next e.moves s.camp && rotation (some s) e.next && injuries s e.next && strategy s e
 
 def abilities (s : Snapshot) (e : Step) :=
   loss s e.next && declarations s e && borrowed s e.next && patternsPaid s e && sentence s e
@@ -476,7 +505,7 @@ theorem ability_steps {s : Snapshot} {e : Step} (h : accepts s e) :
     ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp h).2).1
 
 theorem constraint_steps {s : Snapshot} {e : Step} (h : accepts s e) :
-    sky s e ∧ sacrifice s e ∧ camping s e.next e.moves s.camp ∧ rotation (some s) e.next ∧ injuries s e.next := by
+    sky s e ∧ sacrifice s e ∧ camping s e.next e.moves s.camp ∧ rotation (some s) e.next ∧ injuries s e.next ∧ strategy s e := by
   simpa only [constraints,Bool.and_eq_true,and_assoc] using
     ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp h).2).2
 
@@ -490,7 +519,10 @@ theorem rotation_checked {s : Snapshot} {e : Step} (h : accepts s e) :
     rotation (some s) e.next := (constraint_steps h).2.2.2.1
 
 theorem injury_checked {s : Snapshot} {e : Step} (h : accepts s e) :
-    injuries s e.next := (constraint_steps h).2.2.2.2
+    injuries s e.next := (constraint_steps h).2.2.2.2.1
+
+theorem strategy_checked {s : Snapshot} {e : Step} (h : accepts s e) :
+    strategy s e := (constraint_steps h).2.2.2.2.2
 
 theorem heavy_cost {s : Snapshot} {e : Step} {i : Nat} {a b : Body} {p : Patterns.Cost}
     (ok : accepts s e) (member : ((a,b),i) ∈ (s.seats.zip e.next.seats).zipIdx)

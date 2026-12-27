@@ -70,6 +70,15 @@ run_cmd do
 #print axioms OpenSha.Injury.paid
 #print axioms OpenSha.Injury.conserved
 #print axioms OpenSha.Laboratory.injury_checked
+#print axioms OpenSha.Endurance.no_mint
+#print axioms OpenSha.Endurance.exact_balance
+#print axioms OpenSha.Endurance.threshold
+#print axioms OpenSha.Endurance.paid
+#print axioms OpenSha.Endurance.expires
+#print axioms OpenSha.Endurance.credited
+#print axioms OpenSha.Endurance.extra_credit
+#print axioms OpenSha.Endurance.extra_turn
+#print axioms OpenSha.Laboratory.strategy_checked
 #print axioms OpenSha.Sentence.stable
 #print axioms OpenSha.Sentence.immediate
 #print axioms OpenSha.Sentence.creditor

@@ -3,6 +3,7 @@
 import type { General } from "../engine/cards.ts";
 
 export const bindings={
+  renjie:"忍戒",sbaiyin:"拜印",lianpo:"连破",
   nzry_longnu:"龙怒",nzry_jieying:"结营",
   new_guixin:"归心",feiying:"飞影",yeyan:"业炎",qinyin:"琴音",drlt_poxi:"魄袭",drlt_jieying:"劫营",
   qixing:"七星",kuangfeng:"狂风",dawu:"大雾",
@@ -98,4 +99,5 @@ export const probes:readonly General[]=[
   profile("周瑜·神","吴","男",4,"yeyan","qinyin"),
   profile("甘宁·神","吴","男",6,"drlt_poxi","drlt_jieying"),
   profile("刘备·神","蜀","男",6,"nzry_longnu","nzry_jieying"),
+  profile("司马懿·神","魏","男",4,"renjie","sbaiyin","lianpo"),
 ];
