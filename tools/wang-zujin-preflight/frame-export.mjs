@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {writeFileSync} from "node:fs";
+import {createHash} from "node:crypto";
 import {identity} from "../../standard/identity.ts";
 import {sealScenario} from "../../engine/ruleset/pack.ts";
 import {wangHero,wangRow,wangRewardHostId,wangFlag} from "../../engine/abilities/wangjing-binding.ts";
@@ -8,7 +9,8 @@ import {newMatch,submit,restore,encode} from "../../engine/match.ts";
 import {chooseBotAction,perspective,legalActions,checkState} from "../../engine/index.ts";
 const base=identity(5),scenario=sealScenario({...base,id:wangRewardHostId,identity:{roles:base.identity.roles,generals:[
  ...base.identity.generals.slice(0,14),{...wangHero,skills:[...wangRow.skills]}]}});
-const positive=[],negative=[],coverage=new Set(),games=[];
+const positive=[],negative=[],knownSelfConsistent=[],coverage=new Set(),games=[];let canonicalMoves=0,canonicalRejected=0;
+const hash=x=>createHash("sha256").update(x).digest("hex");
 const choose=(m,i)=>legalActions(m.state).find(a=>a.type==="choose"&&a.index===i);
 function row(b,g,a,owner,kind){
  const p=b.players[owner],events=g.events.filter(e=>e.seq>b.sequence);
@@ -19,7 +21,7 @@ function row(b,g,a,owner,kind){
   chosen:[],finalTarget:0,resolving:b.resolving,originActor:0,originCard:0,originTarget:0,cue:events.filter(e=>e.type==="skill"&&e.origin?.versionKey===wangHero.versionKey&&e.origin.branchId===kind).length,
   drawCount:0,targetHp:0,closeTurn:0,closeActor:0,closeBaseHp:0,closeCap:0,closeDeltas:[]};
 }
-function collect(b,g,a,owner){
+function collect(b,g,a,owner,out=positive,seen=coverage){
  const events=g.events.filter(e=>e.seq>b.sequence),step=b.prompt.kind==="pick"&&a.type==="choose"?b.prompt.options[a.index]?.steps[0]:undefined;
  for(const e of events.filter(x=>x.type==="skill"&&x.origin?.versionKey===wangHero.versionKey)){
   const k=e.origin.branchId,r=row(b,g,a,owner,k);
@@ -40,7 +42,7 @@ function collect(b,g,a,owner){
       finalTarget,originActor:play.actor,originCard:play.card,originTarget:play.target,
       drawCount:events.filter(x=>x.type==="draw"&&x.actor===owner&&x.seq<e.seq).reduce((n,x)=>n+x.amount,0)});
   }else continue;
-  positive.push(structuredClone(r));coverage.add(k);
+  out.push(structuredClone(r));seen.add(k);
  }
  for(const rec of g.wangRewards??[]){
   const k=rec.reward?"reward":"noReward",r=row(b,g,a,owner,k),old=b.wangGift?.marks.find(x=>x.target===rec.target),before=b.players[rec.target],closeDeltas=g.changes[rec.target].slice(0,rec.hpIndex);
@@ -49,16 +51,27 @@ function collect(b,g,a,owner){
   if(closeActor===undefined)continue;
   Object.assign(r,{target:rec.target,targetHp:rec.hp,closeTurn:rec.turn,closeActor,closeBaseHp:before.hp,closeCap:before.maxHp,closeDeltas,
    transfers:g.transfers.slice(rec.start,rec.stop),drawCount:events.filter(x=>x.type==="draw"&&x.actor===owner&&x.seq>rec.seqStart&&x.seq<=rec.seqEnd).reduce((n,x)=>n+x.amount,0)});
-  positive.push(structuredClone(r));coverage.add(k);
+  out.push(structuredClone(r));seen.add(k);
  }
+}
+function projection(b,g,a,claims){return structuredClone({rev:g.revision,action:a,beforePrompt:b.prompt,afterPrompt:g.prompt,beforeStack:b.stack,afterStack:g.stack,marksBefore:b.wangGift??null,marksAfter:g.wangGift??null,reward:g.wangRewards??[],flags:g.turn.flags,transfers:g.transfers,health:g.changes,events:g.events.filter(e=>e.seq>b.sequence),resolving:g.resolving,claims});}
+function verifyCanonical(save,alleged,owner){
+ const decoded=restore(scenario,save);let m=newMatch(scenario,decoded.state.seed);
+ assert.equal(alleged.length,decoded.moves.length);
+ for(const [i,action]of decoded.moves.entries()){
+  const b=m.state;m=submit(m,action);const rows=[];
+  if(!b.draft)collect(b,m.state,m.moves.at(-1),owner,rows,new Set());
+  assert.deepEqual(alleged[i],projection(b,m.state,m.moves.at(-1),rows),"canonical origin at "+(i+1));
+ }
+ assert.deepEqual(m.state,decoded.state);assert.equal(encode(m),save);return m;
 }
 const need=["slash","dodge","counter","give","redirect","reward","noReward"];
 for(let seed=0;seed<16&&(games.length<2||!need.every(k=>coverage.has(k)));seed++){
- let m=newMatch(scenario,seed),owner;
+ let m=newMatch(scenario,seed),owner;const trace=[];
  while(m.state.prompt?.kind==="draft"){
   const b=m.state,v=perspective(b,b.prompt.actor),i=v.candidates.findIndex(h=>h.versionKey===wangHero.versionKey);
   if(i>=0)owner=b.prompt.actor;
-  m=submit(m,i>=0?choose(m,i):chooseBotAction(v));
+  m=submit(m,i>=0?choose(m,i):chooseBotAction(v));trace.push(projection(b,m.state,m.moves.at(-1),[]));
  }
  for(let n=0;n<600&&!m.state.result;n++){
   const b=m.state,q=b.prompt,v=perspective(b,q.actor),step=q.kind==="pick"?q.options[0]?.steps[0]:undefined,marks=b.wangGift?.marks??[];
@@ -72,11 +85,30 @@ for(let seed=0;seed<16&&(games.length<2||!need.every(k=>coverage.has(k)));seed++
    const options=legalActions(b).filter(x=>x.type==="play"&&x.target!==null&&!x.extra?.length&&marks.some(z=>z.target===x.target)&&["杀","决斗"].includes(x.as??b.scenario.cards[x.card].name));
    a=options.find(x=>(x.as??b.scenario.cards[x.card].name)==="决斗")??options[0];
   }else if(seed%2===1&&["evade","duel"].includes(q.kind)&&marks.some(x=>x.target===q.actor)&&b.players[q.actor].hp>1)a=legalActions(b).find(x=>x.type==="pass");
-  m=submit(m,a??chooseBotAction(v));checkState(m.state);collect(b,m.state,m.moves.at(-1),owner);
+  m=submit(m,a??chooseBotAction(v));checkState(m.state);const start=positive.length;collect(b,m.state,m.moves.at(-1),owner);trace.push(projection(b,m.state,m.moves.at(-1),positive.slice(start)));
  }
  assert.ok(m.state.result,"complete game seed "+seed);
- assert.deepEqual(restore(scenario,encode(m)).state,m.state);
- games.push({seed,moves:m.state.revision,result:m.state.result});
+ const save=encode(m);
+ assert.deepEqual(verifyCanonical(save,trace,owner).state,m.state);canonicalMoves+=trace.length;
+ const i=trace.findIndex(x=>x.claims.some(r=>r.kind==="redirect"));
+ if(i>=0){
+  const forged=structuredClone(trace),r=forged[i].claims.find(x=>x.kind==="redirect");
+  const alt=[0,1,2,3,4].find(n=>n!==r.owner&&n!==r.source&&n!==r.target);
+  const current=r.source;r.source=alt;r.originActor=alt;
+  // A self-consistent local source assertion passes Lean's intentionally local predicate.
+  knownSelfConsistent.push(structuredClone(r));
+  const opts=forged[i].beforePrompt.options;
+  for(const o of opts)for(const step of o.steps)if(step.kind==="wangRedirect"&&step.use.actor===current)step.use.actor=alt;
+  // Alter the proposed continuation, without altering the genuine canonical save.
+  const use=structuredClone(opts[0].steps[0].use);
+  forged[i].afterStack.unshift({kind:"target",use});
+  assert.throws(()=>verifyCanonical(save,forged,owner),/canonical origin/);canonicalRejected++;
+  const stackOnly=structuredClone(trace);
+  stackOnly[i].afterStack.unshift({kind:"target",use:structuredClone(trace[i].beforePrompt.options[0].steps[0].use)});
+  assert.throws(()=>verifyCanonical(save,stackOnly,owner),/canonical origin/);canonicalRejected++;
+  console.log(JSON.stringify({seed,step:trace[i].rev,genuineSource:current,forgedSource:alt,canonicalRejected:2,localCounterexample:1}));
+ }
+ games.push({seed,moves:m.state.revision,result:m.state.result,saveSha256:hash(save),traceSha256:hash(JSON.stringify(trace))});
 }
 assert.ok(need.every(k=>coverage.has(k)),JSON.stringify([...coverage]));
 // Mutate actual positive row only, independent checker must reject each.
@@ -88,5 +120,6 @@ for(const k of need){
  else if(k==="redirect"){bad.finalTarget=bad.target;negative.push(bad);const source=structuredClone(r);source.originActor=source.owner;negative.push(source);}
  else {bad.afterMarks=bad.beforeMarks;negative.push(bad);const count=structuredClone(r);count.drawCount=k==="reward"?1:2;negative.push(count);}
 }
-writeFileSync(process.argv[2],JSON.stringify({positive,negative}));
-console.log(JSON.stringify({games,moves:games.reduce((s,g)=>s+g.moves,0),coverage:[...coverage],positive:positive.length,negative:negative.length}));
+assert.ok(knownSelfConsistent.length>0&&canonicalRejected>=2);
+writeFileSync(process.argv[2],JSON.stringify({positive,negative,knownSelfConsistent}));
+console.log(JSON.stringify({games,moves:games.reduce((s,g)=>s+g.moves,0),coverage:[...coverage],positive:positive.length,negative:negative.length,knownSelfConsistent:knownSelfConsistent.length,canonicalMoves,canonicalRejected}));

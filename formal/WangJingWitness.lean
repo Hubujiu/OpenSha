@@ -63,6 +63,7 @@ structure Row where
 structure Batch where
   positive : List Row
   negative : List Row
+  knownSelfConsistent : List Row
   deriving FromJson
 
 def hand (seat : Nat) := 3 + 4*seat
@@ -133,4 +134,7 @@ def main (args : List String) : IO Unit := do
   for r in batch.negative do
     if WangJingWitness.valid r then
       throw (IO.userError s!"negative accepted: {r.kind} rev={r.rev}")
-  IO.println s!"Wang Jing independent local frame checks: {batch.positive.length} positive, {batch.negative.length} negative rejected"
+  for r in batch.knownSelfConsistent do
+    unless WangJingWitness.valid r do
+      throw (IO.userError "expected local consistency counterexample changed")
+  IO.println s!"Wang Jing independent local frame checks: {batch.positive.length} positive, {batch.negative.length} negative rejected; {batch.knownSelfConsistent.length} known self-consistent source forgery accepted (NOT acceptance)"
