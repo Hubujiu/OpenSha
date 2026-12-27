@@ -4,11 +4,11 @@ import {createHash} from "node:crypto";
 import {readFileSync} from "node:fs";
 import {parseArgs} from "node:util";
 import {pathToFileURL} from "node:url";
-const sha=(s)=>createHash("sha256").update(s).digest("hex");
-const full=s=>typeof s==="string"&&/^[0-9a-f]{40}$/.test(s);
-const digest=s=>typeof s==="string"&&/^[0-9a-f]{64}$/.test(s);
-const prefix="docs/tasks/hero-bundles/";
-function git(root,args){
+export const sha=(s)=>createHash("sha256").update(s).digest("hex");
+export const full=s=>typeof s==="string"&&/^[0-9a-f]{40}$/.test(s);
+export const digest=s=>typeof s==="string"&&/^[0-9a-f]{64}$/.test(s);
+export const prefix="docs/tasks/hero-bundles/";
+export function git(root,args){
  const r=spawnSync("git",["-C",root,...args],{maxBuffer:16*1024*1024});
  assert.equal(r.status,0,String(r.stderr||r.error));return r.stdout;
 }
@@ -21,7 +21,7 @@ function file(root,ref,path,expected){
  assert.equal(createHash("sha1").update("blob "+body.length+"\0").update(body).digest("hex"),blob);
  return {path,blob,sha256:expected,body};
 }
-const publicRef=({body,...ref})=>ref;
+export const publicRef=({body,...ref})=>ref;
 function patchInfo(root,ref,rel,expected,test){
  assert(/^\.\.\/patches\/[\w.-]+\.patch$/.test(rel));
  const x=file(root,ref,prefix+rel.slice(3),expected),s=x.body.toString();
