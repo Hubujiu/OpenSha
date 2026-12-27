@@ -14,6 +14,8 @@ OpenSha 的程序、构建脚本和 Lean 源码采用 [MIT](LICENSE)。项目原
 
 ## 第三方内容
 
+[Studio 图鉴转绘](docs/art-studio/README.md)和美术 skill 中的 `studio-sun.png`、`breakout-preview.png` 是参考既有形象制作的评审样图，不列入上述原创素材授权范围。原画与角色设计的权利归各自权利人。样图未接入游戏，使用前需另行核对授权。
+
 制版用字形分别来自 [Ma Shan Zheng](https://github.com/googlefonts/mashanzheng) 与 [ZCOOL XiaoWei](https://github.com/googlefonts/zcool-xiaowei)，字体软件沿用 SIL Open Font License 1.1。保留了 [Ma Shan Zheng 声明](LICENSES/mashanzheng-OFL.txt)与 [ZCOOL XiaoWei 声明](LICENSES/zcoolxiaowei-OFL.txt)。应用没有内嵌这两套完整字体。
 
 第三方框架、工具及依赖各自沿用原许可。上述授权范围只涵盖贡献者有权授权的内容。未收录商业游戏的参考截图，第三方商标与原作素材不在本项目授权范围内。

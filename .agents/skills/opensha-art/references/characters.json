@@ -1,6 +1,6 @@
 {
   "version": 5,
-  "scope": "已按第五稿审阅的武将。原型资源未自动通过。",
+  "scope": "已登记母稿的身份特征和 CI 路径。仅用于比较人物与核验资源。新武将的画风见 studio.md 和 studio-sun.png。原型资源未自动通过。",
   "characters": [
     {
       "id": "xiahou-dun",
