@@ -16,7 +16,8 @@ export type Rage={kind:"rage";actor:Seat} & (
 );
 
 export function gainRage(g:Game,p:Player,amount:number) {
-  if(p.life!=="alive" || !has(p,"狂暴"))return;
+  // A response weapon can land a hit before its wielder’s rescue completes.
+  if(p.life==="dead" || !has(p,"狂暴"))return;
   p.rage=(p.rage??0)+amount;
   announce(g,p.seat,"狂暴");
 }

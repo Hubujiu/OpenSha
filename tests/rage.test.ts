@@ -41,6 +41,20 @@ test("[baonu] 狂暴 waits for rescue and expires with the owner, including an u
   expect(has(dead.players[0],"无双")).toBe(false);
 });
 
+test("[baonu] 狂暴 credits a 银月枪 hit while the wielder's own rescue is still pending",()=>{
+  const g=bench(["张飞",lord,"关羽"],[["杀"]]);
+  equip(g,1,"银月枪");
+  g.players[1].hand.push(take(g,"酒","♠",9));
+  g.players[1].hp=1;
+  const dying=play(g,"杀",1),held=respond(dying,"酒");
+  expect(held.players[1]).toMatchObject({life:"dying",hp:0,rage:2});
+  expect(held.prompt).toMatchObject({title:"银月枪 · 选择目标"});
+  const saved=pickSeat(held,0);
+  expect(saved.settledHits).toEqual([{source:1,target:0,amount:1},{source:0,target:1,amount:1}]);
+  expect(saved.players[1]).toMatchObject({life:"alive",hp:1,rage:4});
+  expect(choose(held,2).players[1]).toMatchObject({life:"alive",hp:1,rage:3});
+});
+
 test("[wumou] 无谋 charges once before all targets and allows a deliberate life payment",()=>{
   const g=bench([lord,"张飞","关羽"],[["铁索连环"]]);
   const q=play(g,"铁索连环",1,2);
