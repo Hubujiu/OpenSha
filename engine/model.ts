@@ -1,3 +1,5 @@
+import type { Authority } from "./abilities/authority.ts";
+import type { Vow } from "./abilities/vows.ts";
 import type { FruitChange } from "./abilities/tokens.ts";
 import type { Inquiry } from "./abilities/inquiry.ts";
 import type { Provision } from "./abilities/provisions.ts";
@@ -36,6 +38,7 @@ export interface Player {
   partner?: General;
   concealed?: boolean;
   silenced?: boolean;
+  yin?:boolean;
   oranges?: number;
   raided?: readonly Seat[];
   orders?: readonly {target:Seat;turn:number}[];
@@ -61,6 +64,9 @@ export interface Turn {
   phase: Phase;
   skipped: Phase[];
   compulsory?: number;
+  played?:number;
+  directed?:number;
+  bans?:readonly {actor:Seat;target:Seat}[];
   harm?: number;
   threw?: boolean;
   scraps?: readonly CardId[];
@@ -86,6 +92,8 @@ export interface Use {
   checkedRedirect?: boolean;
   guarded?:boolean;
   checkedBow?:boolean;
+  insist?:boolean;
+  stance?:boolean;
   disarmed?:boolean;
   taxed?:boolean;
   unanswerable?:boolean;
@@ -137,7 +145,7 @@ export type Reply = Extract<Action, { type: "respond" }>;
 
 export type Effect =
   | Economy | Payment | Invasion
-  | Legacy | Maneuver | Provision | Inquiry | {kind:"closeOrders";actor:Seat}
+  | Authority | Vow | Legacy | Maneuver | Provision | Inquiry | {kind:"closeOrders";actor:Seat}
   | Control
   | TalentJob
   | ContestEffect

@@ -3,7 +3,7 @@
  * after commitment, so a preview cannot reveal even the card family. */
 import type { Seat } from "../cards.ts";
 import type { Effect, Game, Option, Phase, Player, Use } from "../model.ts";
-import { attackRange, canDuel, distance, has, publicName, responses } from "../rules.ts";
+import { threatens, canDuel, has, publicName, responses } from "../rules.ts";
 import { receive, table, trash, move } from "../movement.ts";
 import { def, detach, emit, equip, pick, randomIndex, remove } from "../zones.ts";
 import { zoneOptions } from "../use.ts";
@@ -25,7 +25,7 @@ function canPlace(g:Game,id:number,t:Player) {
   return e.kind==="equipment" && t.equipment[e.slot]==null;
 }
 function challenge(g:Game,p:Player,t:Player) {
-  return distance(g,t.seat,p.seat)<=attackRange(g,t);
+  return threatens(g,t,p.seat);
 }
 
 export function controls(g:Game,p:Player,out:string[]){
@@ -128,7 +128,7 @@ export function control(g:Game,e:Control) {
       if(canDuel(t))for(const action of responses(g,{kind:"borrow",actor,target,source:target})) {
         if(action.type!=="respond")continue;
         const {card,as,materials}=action;
-        if(distance(g,actor,target,card)>attackRange(g,p,card))continue;
+        if(!threatens(g,p,target,card))continue;
         opts.push({label:label(g,card),card,target,priority:2,
           steps:[{kind:"launch",use:{actor,card,as,materials,target}}]});
       }

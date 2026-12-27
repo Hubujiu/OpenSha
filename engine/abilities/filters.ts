@@ -1,5 +1,6 @@
 /** Optional lab modifiers. Card identity is always physical. A suit or
  * name substitution is scoped to an owner and never changes the deck. */
+import { barred } from "./vows.ts";
 import { decide } from "../ruleset/permissions.ts";
 import { listens,snapshot } from "../ruleset/core.ts";
 import type { Card,Seat } from "../cards.ts";
@@ -36,7 +37,7 @@ export function sameSuit(g:Game,p:Player,a:number,b:number) {
   return !!rule("sameSuitPair",a,b,code(a),code(b));
 }
 export function forbidden(g:Game,p:Player,t:Player,c:Card,ids:readonly number[]) {
-  return has(t,"帷幕") && (c.family==="锦囊" || c.family==="延时") &&
+  return barred(g,p.seat,t.seat) || has(t,"帷幕") && (c.family==="锦囊" || c.family==="延时") &&
     ids.length>0 && ids.every(id=>isBlack(printed(g,p,id)));
 }
 export function eligible(g:Game,u:Use,c:Card,target:Seat) {
@@ -51,6 +52,7 @@ export function isCaptain(g:Game,p:Player) {
   return g.scenario.training?.captain===p.seat;
 }
 export function extendedLimit(g:Game,p:Player) {
+  if(p.seat===g.turn.seat && g.turn.flags.includes("庸肆"))return Math.max(0,p.maxHp-p.hp);
   const group=has(p,"血裔") && isCaptain(g,p) ?
     g.players.filter(t=>t!==p && t.life!=="dead" && t.general?.faction==="群").length : 0;
   const lost=g.turn.seat===p.seat?g.turn.flags.filter(f=>f==="妄尊").length:0;
@@ -63,9 +65,10 @@ export function bonusRange(g:Game,s:Seat) {
   return g.turn.seat===s ? g.turn.flags.filter(f=>f==="奇谋").length : 0;
 }
 export function extendedAttack(g:Game) {
-  return bonusRange(g,g.turn.seat)+Number(g.turn.flags.includes("天义胜"));
+  return bonusRange(g,g.turn.seat)+Number(g.turn.flags.includes("天义胜"))+Number(g.turn.flags.includes("增援"));
 }
 export function longShot(g:Game,p:Player,t:Player,card:Card,cost:number|undefined,gap:number) {
+  if(has(p,"往烈") && g.turn.seat===p.seat && g.turn.phase==="play" && (g.turn.directed??0)<2)return true;
   if(card.name==="兵粮寸断")return has(p,"断粮") && t.hand.length>=p.hand.length;
   return card.effect.kind==="attack" && (g.turn.flags.includes("天义胜") ||
     (has(p,"烈弓") && cost!==undefined && gap<=printed(g,p,cost).rank));

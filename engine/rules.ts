@@ -1,3 +1,4 @@
+import { barred } from "./abilities/vows.ts";
 import { allowed,canGift,discardPlan,hasHandRules,aliasOf,permissions,inRange,rangeModified,decide } from "./ruleset/permissions.ts";
 import { learned,has } from "./abilities/loadout.ts";
 import { afterPayment, statQuery, activeName, activeRules, distanceQuery, listens, snapshot } from "./ruleset/core.ts";
@@ -35,7 +36,8 @@ export function canDuel(p: Player) {
 export function canInstigate(g: Game, owner: Seat, attacker: Seat, target: Seat) {
   return owner !== attacker && target !== owner && attacker !== target &&
     g.players[attacker].life === "alive" && shownGeneral(g.players[attacker])?.gender === "男" &&
-    shownGeneral(g.players[target])?.gender === "男" && canDuel(g.players[target]);
+    shownGeneral(g.players[target])?.gender === "男" && canDuel(g.players[target]) &&
+    (!g.scenario.training || !barred(g,attacker,target));
 }
 export function item(g: Game, p: Player, slot: Slot) {
   const id = p.equipment[slot];
@@ -139,6 +141,18 @@ export function attackGap(g:Game,p:Player,target:Seat,base:number,cost?:number){
     "@attackDistance",p.seat,target,{name:""},base,1,65535);
 }
 
+/** A skill can ask who is in normal attack range, without assuming
+ * that the owner is holding or playing a particular card. */
+export function threatens(g:Game,p:Player,to:Seat,cost?:number){
+  if(p.seat===to || p.life==="dead" || g.players[to]?.life==="dead")return false;
+  const normal=attackGap(g,p,to,distance(g,p.seat,to,cost),cost)<=attackRange(g,p,cost);
+  const book=g.rules.rules;
+  if(!listens(book,"@inRange"))return normal;
+  const view=snapshot(g);
+  return !!decide(book,cost==null?view:afterPayment(view,p.seat,payment(g,p,cost)),
+    "@inRange",p.seat,to,{name:""},+normal,0,1);
+}
+
 function targetLimit(g:Game,p:Player,c:Card,id:number) {
   const e=c.effect;
   if(e.kind!=="attack" || e.aim!=="other")return e.kind==="status" && e.recast?2:1;
@@ -159,6 +173,10 @@ function allowedRange(g:Game,p:Player,t:Player,card:Card,cost:number|undefined,b
 function targets(g: Game, p: Player, card: Card, cost?: number,measure=distances(g)): (Seat | null)[] {
   const e = card.effect;
   let over=false;
+  if(g.scenario.training && (e.kind==="invasion" || e.kind==="massHeal" ||
+      (e.kind==="attack" || e.kind==="program") && e.aim==="allOthers") &&
+      !g.players.some(t=>t.life==="alive" && (e.kind==="massHeal"?t.hp<t.maxHp:t!==p)
+        && !forbidden(g,p,t,card,cost==null?[]:[cost])))return [];
   switch (e.kind) {
     case "counter":
     case "evade": return [];
@@ -188,7 +206,7 @@ function targets(g: Game, p: Player, card: Card, cost?: number,measure=distances
   return g.players.filter(t => {
     if (t.life !== "alive") return false;
     if(over && !extraSlash(g,p,card,t.seat,cost))return false;
-    if(g.scenario.training && cost!==undefined && forbidden(g,p,t,card,[cost]))return false;
+    if(g.scenario.training && forbidden(g,p,t,card,cost===undefined?[]:[cost]))return false;
     if (e.kind === "fireAttack") return t.hand.length > Number(t === p && cost != null && p.hand.includes(cost));
     if (e.kind === "delay" && e.lightning) return t === p && !p.delays.some(d => def(g,d).name === card.name);
     if (t.seat === p.seat && !((e.kind === "status" || e.kind === "program") && e.aim === "any")) return false;
@@ -285,7 +303,8 @@ function materials(g: Game, p: Player, q: Prompt) {
 }
 
 export function responses(g: Game, q: Prompt): Action[] {
-  if(g.scenario.training && q.kind==="rescue" && !rescueAllowed(g,q.actor,q.target))return [];
+  if(g.scenario.training && q.kind==="rescue" && (!rescueAllowed(g,q.actor,q.target) || barred(g,q.actor,q.target)))return [];
+  if(g.scenario.training && q.kind==="borrow" && barred(g,q.actor,q.target))return [];
   const permit=permissions(g,q.actor);
   return materials(g, g.players[q.actor], q).filter(m => {
     const card=def(g,m);
@@ -362,6 +381,7 @@ export function legalActions(g: Game): Action[] {
         if (e.kind === "borrow" && target !== null) {
           for (const other of g.players) {
             if (other.seat === target || !canDuel(other) ||
+              (g.scenario.training && barred(g,target,other.seat)) ||
               (other === p && has(p,"空城") && p.hand.length === 1 && p.hand.includes(card))) continue;
             const strike=g.scenario.cards.find(c=>c.name==="杀");
             if (strike && allowedRange(g,g.players[target],other,strike,undefined,

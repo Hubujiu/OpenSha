@@ -5,7 +5,7 @@ import { actors,laboratory } from "../standard/lab.ts";
 import { act,checkState,createGame,perspective,chooseBotAction,restore,encode } from "../engine/index.ts";
 
 export function playRoster(names,seed,policy="mixed",record,limit=3500) {
-  const captain=names.findIndex(n=>["袁绍","张角","董卓","曹丕","刘禅","孙策"].includes(n));
+  const captain=names.findIndex(n=>["袁绍","张角","董卓","曹丕","刘禅","孙策","袁术·雷","孙亮"].includes(n));
   const scenario=laboratory(names,{captain:Math.max(0,captain)});
   let g=createGame(scenario,seed);
   const moves=[],freq={};

@@ -1,3 +1,4 @@
+import { afterPlay,afterPaymentPhase,beforeDiscard } from "./abilities/authority.ts";
 import { beforePhase } from "./abilities/maneuvers.ts";
 import { beginUse,carried } from "./conversions.ts";
 import { skipPlay } from "./abilities/awakening.ts";
@@ -106,7 +107,7 @@ function enter(g: Game, phase: Phase, checked = false) {
   const afterDiscard=()=>{
     if(phase!=="end" || g.turn.skipped.includes("discard"))return;
     const amount=g.turn.compulsory??0;
-    if(g.scenario.training)reclaim(g,p);
+    if(g.scenario.training){reclaim(g,p);afterPaymentPhase(g,p)}
     dispatch(g,{point:"弃牌阶段结束时",actor,amount});
     if(amount)dispatch(g,{point:"失去牌后",actor,amount});
   };
@@ -123,7 +124,11 @@ function enter(g: Game, phase: Phase, checked = false) {
   g.stack.push({ kind: "phaseBody", phase });
   trace(g, { point: phase, actor });
   if(g.contest) contestPhase(g,p);
-  if(g.scenario.training){phaseTraits(g,p,phase);specialPhase(g,p,phase)}
+  if(g.scenario.training){
+    phaseTraits(g,p,phase);
+    specialPhase(g,p,phase);
+    if(phase==="discard")beforeDiscard(g,p);
+  }
   afterDiscard();
 }
 
@@ -298,11 +303,14 @@ export function transition(previous: Game, input: Action) {
       discard(g,action.card,detach(g,g.players[actor],action.card));
       emit(g, { type: "recast", actor, card: action.card });
       break;
-    case "end": dispatch(g,{point:"出牌阶段结束时",actor}); break;
+    case "end":
+      dispatch(g,{point:"出牌阶段结束时",actor});
+      if(g.scenario.training)afterPlay(g,g.players[actor]);
+      break;
     case "discard":
       if(g.scenario.training)g.turn.scraps=[...g.turn.scraps??[],action.card];
       g.stack.push({ kind: "resume" });
-      discard(g,action.card,detach(g,g.players[actor],action.card));
+      discard(g,action.card,detach(g,g.players[actor],action.card,true,"discard"));
       emit(g, { type: "discard", actor, card: action.card });
       break;
     case "respond":

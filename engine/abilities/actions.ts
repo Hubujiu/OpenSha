@@ -4,7 +4,7 @@ import { controls } from "./control.ts";
 import type { Game,Player,Option,Effect,Use } from "../model.ts";
 import type { Seat } from "../cards.ts";
 import { isCaptain,spent,printed } from "./filters.ts";
-import { canDuel,distance,has,publicName,attackRange,responses,seatOrder } from "../rules.ts";
+import { canDuel,distance,has,publicName,threatens,responses,seatOrder } from "../rules.ts";
 import { emit,pick } from "../zones.ts";
 import { rule } from "../vm.ts";
 import { zoneOptions } from "../use.ts";
@@ -85,8 +85,7 @@ function forceSlash(g:Game,actor:Seat) {
     const target=t.seat;
     for(const reply of responses(g,{kind:"borrow",actor,source:actor,target}))if(reply.type==="respond") {
       const {card,as,materials}=reply;
-      const range=attackRange(g,p,card);
-      if(distance(g,actor,target,card)>range)continue;
+      if(!threatens(g,p,target,card))continue;
       const use:Use={actor,target,card,as,materials};
       options.push({label:label(g,card)+" → "+publicName(t),card,target,priority:p.team===t.team?-1:1,steps:[{kind:"launch",use}]});
     }
@@ -116,7 +115,7 @@ export function runTalent(g:Game,e:TalentJob) {
     case "引虎":{
       const t=g.players[e.target];
       if(t.life!=="alive")break;
-      const options=others(g,t).filter(q=>distance(g,t.seat,q.seat)<=attackRange(g,t))
+      const options=others(g,t).filter(q=>threatens(g,t,q.seat))
         .map(q=>targetOption(q,[wounds(t.seat,q.seat)],q.team===p.team?-1:1));
       if(options.length)pick(g,actor,"驱虎 · 指定受伤者",options);
       break;

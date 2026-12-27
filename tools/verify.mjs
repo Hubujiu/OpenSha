@@ -363,3 +363,5 @@ verifyBindings(work,runner);
 verifyContests(runner,work);
 const {verifyTrials}=await import("./verify-trials.mjs");
 verifyTrials(runner,work);
+const {verifySelections}=await import("./verify-selections.mjs");
+verifySelections(runner,work);

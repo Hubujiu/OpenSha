@@ -1,6 +1,7 @@
 import OpenSha.Export
 import OpenSha.ContestReplay
 import OpenSha.Laboratory
+import OpenSha.TargetSum
 import OpenSha.EndPlay
 import OpenSha.Death
 import OpenSha.Ruleset.Console

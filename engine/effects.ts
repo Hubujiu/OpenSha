@@ -1,3 +1,5 @@
+import { authority,preventedByRange } from "./abilities/authority.ts";
+import { changeStance } from "./abilities/vows.ts";
 import { inquiry } from "./abilities/inquiry.ts";
 import { finishOrders,provision } from "./abilities/provisions.ts";
 import { maneuver } from "./abilities/maneuvers.ts";
@@ -29,6 +31,9 @@ import { detach, draw, emit, pick, randomIndex, remove, settle, trace } from "./
 type CardEffect = Exclude<Effect, { kind: "start" | "phase" | "skip" | "phaseBody" | "resume" | "next" | "extraTurn" }>;
 export function resolveEffect(g: Game, e: CardEffect) {
   switch (e.kind) {
+    case "authority": authority(g,e);break;
+    case "stance": changeStance(g,e);break;
+    case "insist": commit(g,e.use,e.active,e.payer,e.counted);break;
     case "inquiry": inquiry(g,e);break;
     case "provision": provision(g,e);break;
     case "closeOrders": finishOrders(g,e.actor);break;
@@ -78,6 +83,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
       if (g.market.includes(e.card)) remove(g.market, e.card);
       break;
     case "damage":
+      if(g.scenario.training && preventedByRange(g,e))break;
       g.stack.push({ kind: "applyDamage", hit: e });
       trace(g, { point: "伤害前", actor: e.target, target: e.source, card: e.card, amount: e.damage, nature: e.nature });
       if(g.scenario.training)beforeDamageTraits(g,e);

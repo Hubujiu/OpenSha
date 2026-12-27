@@ -29,6 +29,11 @@ export function canExchange(g:Game,p:Player){
 
 export function specialDraw(g:Game,p:Player){
   const actor=p.seat;
+  if(has(p,"庸肆")){
+    const factions=new Set(g.players.filter(t=>t.life!=="dead").map(t=>t.general?.faction));
+    g.stack.push(drawN(actor,factions.size),show(actor,"庸肆"));
+    return true;
+  }
   if(has(p,"双雄")){
     pick(g,actor,"双雄",[
       {label:"判定并获得判定牌",priority:p.hand.length>=3?1:-1,

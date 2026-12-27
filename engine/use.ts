@@ -1,3 +1,6 @@
+import { afterStrike } from "./abilities/authority.ts";
+import { answer } from "./responses.ts";
+import { insist,offerStance,rememberUse,barred } from "./abilities/vows.ts";
 import { ward } from "./abilities/inquiry.ts";
 import { canTake,counterable as allowsCounter } from "./ruleset/permissions.ts";
 import { fervor,indulge,seekAid } from "./abilities/awakening.ts";
@@ -33,6 +36,7 @@ function targets(g: Game, u: Use) {
 
 /** Schedule one use, with a single cost even when several targets react. */
 export function commit(g: Game, input: Use, active = true, payer = input.actor, counted = active) {
+  if(g.scenario.training && insist(g,input,active,payer,counted))return;
   const { actor, card } = input;
   const p = g.players[actor], owner = g.players[payer];
   const { effect: e } = def(g, input);
@@ -66,12 +70,18 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
     g.stack.push({ kind: "settle", card: id });
     g.resolving.push(id);
   }
-  if(g.scenario.training && e.kind==="invasion")openRaid(g,u);
+  if(g.scenario.training){
+    if(e.kind==="invasion")openRaid(g,u);
+    afterStrike(g,p,u);
+  }
   g.stack.push({ kind: "time", point: useTimings[11], use: u });
   if (e.kind === "wine" && !u.rescuing) g.stack.push({kind:"closeDrink"});
   const selected=targets(g,u);
   const list=g.scenario.training ? selected.filter(t=>eligible(g,u,def(g,u),t)) : selected;
-  if(g.scenario.training && list.length>1)u.chosen=list.slice();
+  if(g.scenario.training){
+    if(list.length>1)u.chosen=list.slice();
+    rememberUse(g,u,list);
+  }
   if (e.kind === "harvest") {
     for (const _ of list) {
       const id = takeTop(g);
@@ -108,6 +118,7 @@ export function beginTarget(g: Game, use: Use) {
   const { effect: e } = def(g, use);
   const slash = e.kind === "attack" && e.aim === "other";
   if(g.scenario.training && ward(g,g.players[actor],t,use))return;
+  if(slash && g.scenario.training && offerStance(g,g.players[actor],t,use))return;
   if(slash && g.scenario.training && uponAttack(g,g.players[actor],use,t))return;
   if(slash && g.scenario.training && bow(g,use,t))return;
   if(slash && g.scenario.training && guardTarget(g,use,t))return;
@@ -118,6 +129,8 @@ export function beginTarget(g: Game, use: Use) {
       const range = attackRange(g,t,cost);
       for (const other of g.players) {
         if (other.seat === actor || other === t || !canDuel(other) || use.extra?.includes(other.seat)) continue;
+        if(g.scenario.training && use.chosen?.includes(other.seat))continue;
+        if(g.scenario.training && barred(g,actor,other.seat) && !use.insist)continue;
         const dist = distance(g,t.seat,other.seat,cost);
         if (dist > range) continue;
         options.push({ label: g.scenario.cards[cost].name + " → " + publicName(other), card: cost, target: other.seat, priority: 1,
@@ -156,7 +169,7 @@ export function validateTarget(g: Game, use: Use) {
     emit(g, { type: "immune", actor: t.seat, card, as: use.as });
     return;
   }
-  if ((counterable || use.judging) && allowsCounter(g,actor,target,def(g,use),use.judging)) {
+  if (!use.insist && (counterable || use.judging) && allowsCounter(g,actor,target,def(g,use),use.judging)) {
     const seats = seatOrder(g, g.turn.seat).filter(s => g.scenario.identity || g.contest || s !== actor);
     g.stack.push({ kind: "counter", use, cancelled: false, seats });
   } else g.stack.push({ kind: "perform", use });
@@ -209,7 +222,7 @@ export function applyCard(g: Game, u: Use) {
         nature: u.element??e.nature, ignoreArmor: slash && weapon === "青釭剑",
         needed: (slash && (has(p,"无双") || (g.scenario.training && doubleDodge(p,t))) ? 2 : 1)+Number(!!u.empowered),
         as: u.as, materials: u.materials };
-      if(slash && u.unanswerable)g.stack.push({kind:"hit",attack:strike});
+      if(u.insist || slash && u.unanswerable)g.stack.push({kind:"hit",attack:strike});
       else if (slash && has(p, "铁骑")) {
         pick(g, actor, "铁骑", [
           { label: "判定", priority: 2, steps: [{ kind: "judgeStart", judge: { actor, reason: "铁骑", attack: strike } }] },
@@ -224,7 +237,8 @@ export function applyCard(g: Game, u: Use) {
     case "draw": draw(g, p, e.amount); break;
     case "invasion":
     case "challenge":
-      g.stack.push({ kind: "duel", source: actor, target: t.seat, card, invasion: e.kind === "invasion",
+      if(u.insist)answer(g,{kind:"duel",actor:t.seat,source:actor,card,invasion:e.kind==="invasion"},null);
+      else g.stack.push({ kind: "duel", source: actor, target: t.seat, card, invasion: e.kind === "invasion",
         needed: e.kind === "challenge" && has(p, "无双") ? 2 : 1 });
       break;
     case "massHeal": heal(g, t, 1); break;
@@ -239,7 +253,12 @@ export function applyCard(g: Game, u: Use) {
       pick(g, t.seat, "火攻 · 展示手牌", t.hand.map(id => ({ label: g.scenario.cards[id].name, card: id,
         steps: [{ kind: "show", actor: t.seat, source: actor, card: id, cause: card }] })));
       break;
-    case "borrow": g.stack.push({ kind: "borrow", actor: t.seat, source: actor, target: u.extra![0] }); break;
+    case "borrow": {
+      const request={kind:"borrow" as const,actor:t.seat,source:actor,target:u.extra![0]};
+      if(u.insist)answer(g,request,null);
+      else g.stack.push(request);
+      break;
+    }
     case "status":
       if (e.flag === "linked") statusChange(g,t,"chain",card);
       else t.faceDown = !t.faceDown;

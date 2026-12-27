@@ -68,6 +68,10 @@ run_cmd do
 #print axioms OpenSha.Laboratory.step_sound
 #print axioms OpenSha.Laboratory.no_reset
 #print axioms OpenSha.Laboratory.no_restoration
+#print axioms OpenSha.TargetSum.exact_sum
+#print axioms OpenSha.TargetSum.viable
+#print axioms OpenSha.TargetSum.no_reuse
+#print axioms OpenSha.TargetSum.marker_correct
 #print axioms OpenSha.Tokens.paid
 #print axioms OpenSha.Tokens.redeem_once
 #print axioms OpenSha.Tokens.transfer

@@ -99,7 +99,7 @@ export function offTurnLoss(g:Game,p:Player) {
 }
 
 /** Detach one physical card without moving it to a destination. */
-export function detach(g: Game, p: Player, card: CardId, first=true): number {
+export function detach(g: Game, p: Player, card: CardId, first=true,reason?:"discard"): number {
   if(p.fields?.includes(card)) {
     p.fields=p.fields.filter(c=>c!==card);
     return attached(p.seat);
@@ -114,7 +114,7 @@ export function detach(g: Game, p: Player, card: CardId, first=true): number {
       g.stack.push({kind:"draw",actor:p.seat,count:1});
     }
   }
-  if(g.turn.phase==="discard" && g.turn.seat===p.seat && p.hand.includes(card)){
+  if(reason==="discard" && g.turn.phase==="discard" && g.turn.seat===p.seat && p.hand.includes(card)){
     g.turn.compulsory=(g.turn.compulsory??0)+1;
   }else dispatch(g,{point:"失去牌后",actor:p.seat,amount:1});
   if (p.hand.includes(card)) {

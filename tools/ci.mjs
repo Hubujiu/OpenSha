@@ -66,6 +66,7 @@ for(const suite of suites){
       "Traits.after_cost","Traits.equalize_exact","Traits.equalize_stable","Traits.bounded_keep","Traits.first_ward",
       "Traits.unlock_exact","Traits.unlock_spent","Traits.survey_exact","Traits.growth_exact",
       "Laboratory.no_mint","Laboratory.not_new_again","Laboratory.resources_checked",
+      "TargetSum.exact_sum","TargetSum.viable","TargetSum.no_reuse","TargetSum.marker_correct",
       "Tokens.paid","Tokens.redeem_once","Tokens.transfer","Tokens.restock",
       "Laboratory.no_restoration","Laboratory.loss_on_death","Laboratory.limited_once","Laboratory.completed","Laboratory.keeps_unmoved","Laboratory.winner_sound"])
       assert.ok(result.includes("'OpenSha."+t+"'"),"Missing public guarantee: "+t);
@@ -75,6 +76,7 @@ for(const suite of suites){
     assert.match(result,/Both checkers rejected [1-9][0-9]* modified traces/);
     assert.match(result,/Lean accepted [1-9][0-9]* contest records, [1-9][0-9]* submitted moves/);
     assert.match(result,/Lean rejected [1-9][0-9]* modified contest records/);
+    assert.match(result,/Lean accepted [1-9][0-9]* selection records, [1-9][0-9]* submitted moves/);
     assert.match(result,/Lean accepted [1-9][0-9]* laboratory records, [1-9][0-9]* submitted moves/);
     assert.match(result,/Lean rejected [1-9][0-9]* modified laboratory records/);
   }

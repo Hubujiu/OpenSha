@@ -76,6 +76,7 @@ def main (args : List String) : IO UInt32 := do
     | ["contest",path] => contestFile path true
     | ["contest-prefix",path] => contestFile path false
     | ["subscriptions",path] => replayFile path "subscription" Ruleset.Subscription.verify (·.cases.length)
+    | ["selections",path] => replayFile path "selection" TargetSum.verify (·.possible.length)
     | ["laboratory",path] => replayFile path "laboratory" Laboratory.verify (·.steps.length)
     | ["check-pack",path] =>
       let json ← jsonFile path
@@ -90,7 +91,7 @@ def main (args : List String) : IO UInt32 := do
       let r : Ruleset.Request ← IO.ofExcept (fromJson? (← jsonFile path))
       let result ← IO.ofExcept (Ruleset.inspectRequest r)
       IO.println (toJson result).compress
-    | _ => throw (IO.userError "usage: rules (generate|samples|verify|prefix|contest|contest-prefix|laboratory|subscriptions|check-pack|run-pack|audit-pack) FILE")
+    | _ => throw (IO.userError "usage: rules (generate|samples|verify|prefix|contest|contest-prefix|laboratory|selections|subscriptions|check-pack|run-pack|audit-pack) FILE")
     return 0
   catch err =>
     IO.eprintln s!"OpenSha: {err}"
