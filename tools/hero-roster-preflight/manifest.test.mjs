@@ -257,3 +257,15 @@ test("50 Yang scope rejects wrong append, prior statuses/drivers, broad legacy c
  }
  const bad=JSON.parse(yangRaw);bad.append[0].row.name="msgs-12848-classic";bad.append[0].row.skills=["msgs-12848-classic/sk-12853","msgs-12848-classic/sk-12854"];const raw=bytes(bad);assert.throws(()=>parseManifest(raw,hash(raw)),/reviewed exact Yang/);
 });
+
+const yangRepairRaw=readFileSync(new URL("./manifests/i49-yang-legacy-driver-fix.json",import.meta.url)),yangRepairSha="7814cabdd7e4186ddc6da06d0ff36d8b326e0b07a4362395c1eb8a8153506c81",yangRepairHead="39ff1cff2ecb3cb184932a857896755369216a5d",yangRepair=p=>gitRead(root,yangRepairHead,p);
+test("50 exact historical driver repair retains all source scope and true previous discipline",()=>{
+ const r=runManifest(root,yangRepairRaw,yangRepairSha,yangRepairHead,yangRepairHead);assert.equal(r.passed,true,JSON.stringify(r.errors));assert.equal(r.baselineRows,49);assert.equal(r.expectedRows,50);assert.equal(r.git.headTree,"62a48aa78086515f7cdb1673eac65270107227b9");assert.equal(r.yangEvidence.length,35);console.log(JSON.stringify({case:"manifest-50-yang-legacy-driver-repair",report:r}));
+});
+test("50 historical driver repair rejects swapping validated driver or omitting actual raw trace identity even if manifest re-pinned",()=>{
+ const path="tools/compare-preflight/legacy49-wire.mjs";
+ for(const modified of [yangRepair(path).replace('tools/verify-h4b-chen.mjs','tools/verify-other.mjs'),yangRepair(path).replace('assert.equal(sha(raw),row.raw,','assert.ok(true,')]){
+   const m=JSON.parse(yangRepairRaw);m.yangEvidence.find(x=>x.path===path).blob=chenBlob(modified);
+   const raw=bytes(m),r=checkManifest(raw,hash(raw),verified49,p=>p===path?modified:yangRepair(p));assert.equal(r.passed,false);has(r,"yang-specialist-evidence-mismatch");
+ }
+});
