@@ -1,0 +1,26 @@
+name: Voice exact event replay test
+on:
+  push:
+    branches: [dot/voice-exact-event-replay]
+permissions:
+  contents: read
+jobs:
+  voice-exact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            ui
+            tests
+            tools
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - run: node --test tools/verify-voice-life.mjs
+      - run: node tools/verify-voice-exact.mjs --expect-baseline-duplicate
