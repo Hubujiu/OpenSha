@@ -81,7 +81,18 @@ for(const seed of [1,2,6,8,...Array.from({length:28},(_,i)=>i+9)]){
  console.log("ZUODING_LEDGER_GAME "+JSON.stringify({seed,steps,used,counts}));
  if(seed>=8&&counts.accepted&&counts.declined&&counts.blocked&&counts.damage&&counts.crossPhaseDamage&&counts.multiTarget&&counts.distinctBothHurt)break;
 }
-writeFileSync(process.argv[2]??"zuoding-ledger.json",JSON.stringify({cases,negative}));
+const wire=[cases[0].before,
+ cases.find(x=>x.entry.next.pilot.zhongDamage.length)?.entry.next,
+ cases.find(x=>x.entry.next.pilot.zhongChecked.some(w=>w.offered))?.entry.next,
+ cases.find(x=>x.entry.next.pilot.zhongChecked.some(w=>!w.offered))?.entry.next,
+ cases.find(x=>x.entry.next.pilot.zhongJournal.some(j=>j.target!==null))?.entry.next,
+ cases.find(x=>x.entry.next.pilot.zhongJournal.some(j=>j.target===null))?.entry.next];
+assert.ok(wire.every(x=>x));
+const fields=["zhongHurt","zhongDamage","zhongSources","zhongQueued","zhongConsumed","zhongOffer","zhongChecked","zhongJournal"],missing=[];
+for(const [i,frame] of wire.entries())for(const field of fields){const bad=structuredClone(frame);assert.ok(Object.hasOwn(bad.pilot,field));delete bad.pilot[field];missing.push({label:i+"/"+field,frame:bad});}
+writeFileSync(process.argv[2]??"zuoding-ledger.json",JSON.stringify({cases,negative,wire,missing}));
+console.log("ZUODING_WIRE_DATA "+JSON.stringify({actual:cases.length,negative:negative.length,wire:wire.length,missing:missing.length}));
+
 console.log("ZUODING_LEDGER_ACTUAL "+JSON.stringify({counts,rows,samples,unavailable,negative:[...seen],actualPairs:cases.length,missing:["accepted","declined","blocked","crossPhaseDamage","distinctBothHurt","draw0"].filter(k=>!counts[k]),lean:"not-run",scope:"actual TS narrow source/phase/damage/choice observer gate; not formal registration"}));
 
 assert.ok(counts.accepted&&counts.declined&&counts.blocked&&counts.damage&&counts.crossPhaseDamage&&counts.multiTarget&&counts.distinctBothHurt,"required true coverage missing; see exact report above");

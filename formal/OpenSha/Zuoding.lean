@@ -1,0 +1,139 @@
+import OpenSha.Intent
+
+namespace OpenSha.Zuoding
+
+def version := "msgs-2593-classic"
+def mark := version ++ "/sk-2659/seen/"
+def flag (seq : Nat) := mark ++ toString seq
+
+def sourceOf (w : ZhongChecked) : ZhongSource := ⟨w.owner,w.source,w.card,w.targets,w.token,w.turn⟩
+def offerOf (w : ZhongChecked) : ZhongOffer := ⟨w.owner,w.source,w.card,w.targets,w.token,w.turn,w.sourceSeq,w.eligible⟩
+def journalOffer (w : ZhongJournal) : ZhongOffer := ⟨w.owner,w.source,w.card,w.targets,w.token,w.turn,w.sourceSeq,w.eligible⟩
+def sourceKey (w : ZhongSource) := (w.token,w.source,w.card)
+
+def sameSet (a b : List Nat) : Bool :=
+  decide a.Nodup && decide b.Nodup && a.length == b.length && a.all (fun i => b.contains i)
+
+def phase (c : Schedule.Clock) : Nat := c.cursor-1
+
+def clockAt (s t : Frame) (atN : Nat) : Option (Schedule.Clock × Nat) :=
+  (t.ticks.take atN).zipIdx.foldlM (fun (prev,reset) (tick,i) =>
+    (Schedule.step s.first prev tick).map fun next =>
+      (next,if next.turn != prev.turn || tick.kind == 2 then i+1 else reset)) (s.clock,0)
+
+def appendUnique (xs : List Nat) (x : Nat) := if xs.contains x then xs else xs ++ [x]
+
+def hurtAt (s t : Frame) (atN n : Nat) : Option (List Nat) := do
+  let (c,reset) ← clockAt s t atN
+  if phase c != 3 then some [] else
+  let old := if reset == 0 then s.pilot.zhongHurt else []
+  let hits := ((t.pilot.zhongDamage.take n).filter (fun d => reset <= d.«at» && d.«at» <= atN && d.turn == c.turn && d.phase == 3)).map (·.target)
+  some (hits.foldl appendUnique old)
+
+def damageKey (d : ZhongDamage) := (d.target,d.index)
+def actualDamage (t : Frame) : List (Nat × Nat) :=
+  t.people.zipIdx.flatMap (fun (p,i) => p.changes.zipIdx.filterMap (fun (d,j) => if d.kind == 0 then some (i,j) else none))
+
+def damageOK (s t : Frame) : Bool :=
+  let ds := t.pilot.zhongDamage
+  if !t.generals.contains version then
+    ds.isEmpty && s.pilot.zhongHurt.isEmpty && t.pilot.zhongHurt.isEmpty
+  else
+    let keys := ds.map damageKey
+    let expected := actualDamage t
+    decide keys.Nodup && keys.length == expected.length && expected.all (fun k => keys.contains k) &&
+    decide ((ds.map (·.«at»)).Pairwise (· ≤ ·)) &&
+    ds.all (fun d => d.«at» <= t.ticks.length && d.amount > 0 &&
+      (t.people[d.target]?.bind (fun p => p.changes[d.index]?)).any (fun v => v.kind == 0 && v.amount == d.amount) &&
+      (clockAt s t d.«at»).any (fun (c,_) => c.turn == d.turn && phase c == d.phase)) &&
+    hurtAt s t t.ticks.length ds.length == some t.pilot.zhongHurt
+
+def targets (s : Frame) (c : Command) (id : Nat) : List Nat :=
+  let living := s.people.zipIdx.filterMap (fun (p,i) => if p.life != 2 then some i else none)
+  let face := Deck.face id
+  if face == "五谷丰登" then living
+  else if face == "桃园结义" then living.filter (fun i => (s.people[i]?).any (fun p => p.hp < (p.cap : Int)))
+  else if face == "南蛮入侵" || face == "万箭齐发" then living.filter (· != c.actor)
+  else if face == "借刀杀人" then c.targets.take 1
+  else if c.targets.isEmpty then [c.actor] else c.targets
+
+def queueOK (s t : Frame) (c : Command) (z : ZhongSource) : Bool :=
+  z.turn == s.turn && s.phase == 3 && s.owner == c.actor && z.source == c.actor && z.owner != z.source &&
+  (s.people[z.owner]?).any (fun p => p.general == version && p.life == 0) &&
+  z.token == c.stamp && c.kind == 2 && c.choice == 0 && c.name == "" && c.costs == [z.card] &&
+  z.card < Deck.size && (Deck.card z.card).suit == 0 &&
+  t.transfers.any (fun m => m.id == z.card && (m.src == 3+4*z.source || m.src == 4+4*z.source) && m.dst == 2 && !m.bottom) &&
+  !z.targets.isEmpty && sameSet z.targets (targets s c z.card)
+
+def lifeAt (s t : Frame) (target n : Nat) : Option Int := do
+  let p ← s.people[target]?
+  let q ← t.people[target]?
+  if n > q.changes.length then none else
+  (Health.run ⟨p.hp,p.cap,p.life⟩ (q.changes.take n)).map (·.life)
+
+def tableAt (s t : Frame) (id atN : Nat) : Bool :=
+  match ((t.transfers.take atN).reverse.find? (fun m => m.id == id)) with
+  | some m => m.dst == 2
+  | none => s.resolving.contains id
+
+def stockAt (s t : Frame) (atN : Nat) : Int :=
+  (t.transfers.take atN).foldl (fun n m => n + (if m.dst <= 1 then 1 else 0) - (if m.src <= 1 then 1 else 0))
+    ((s.draw.length+s.discard.length : Nat) : Int)
+
+def checkWindow (s t : Frame) (used : ZhongSource) (w : ZhongChecked) : Bool :=
+  sourceOf w == used && w.«at» <= t.ticks.length && w.damageCount <= t.pilot.zhongDamage.length &&
+  w.moveCount <= t.transfers.length && w.vitals.length == t.people.length &&
+  (w.vitals.zipIdx).all (fun (n,i) => (t.people[i]?).any (fun p => n <= p.changes.length)) &&
+  w.sourceSeq > 0 && w.checkedSeq >= w.sourceSeq && !s.flags.contains (flag w.sourceSeq) &&
+  tableAt s t w.card w.moveCount &&
+  (clockAt s t w.«at»).any (fun (c,_) => phase c == 3 && c.turn == w.turn && c.owner == w.source) &&
+  lifeAt s t w.owner (w.vitals[w.owner]?.getD (t.people.length+162)) == some 0 &&
+  t.pilot.zhongDamage.zipIdx.all (fun (d,i) =>
+    let n := w.vitals[d.target]?.getD 0
+    if i < w.damageCount then d.«at» <= w.«at» && d.index < n else d.«at» >= w.«at» && d.index >= n) &&
+  (hurtAt s t w.«at» w.damageCount).any (fun h =>
+    let alive := w.targets.filter (fun i => lifeAt s t i (w.vitals[i]?.getD (t.people.length+162)) == some 0)
+    let eligible := w.targets.filter (fun i => alive.contains i && (!h.contains w.owner || !h.contains i))
+    w.hurt == h && w.alive == alive && w.eligible == eligible && w.offered == !eligible.isEmpty)
+
+def checkChoice (s t : Frame) (c : Command) (menu : ZhongOffer) (j : ZhongJournal) : Bool :=
+  journalOffer j == menu && s.prompt == 2 && s.actor == j.owner && c.kind == 0 && c.actor == j.owner &&
+  s.count == j.eligible.length+1 && c.choice < s.count && j.turn == s.turn && !s.flags.contains (flag j.sourceSeq) &&
+  j.start <= j.«end» && j.«end» <= t.transfers.length && s.resolving.contains j.card &&
+  (if c.choice == j.eligible.length then j.target.isNone && j.draw == 0 && j.start == j.«end» else
+    match j.eligible[c.choice]? with
+    | none => false
+    | some target =>
+      let ms := (t.transfers.drop j.start).take (j.«end»-j.start)
+      let n := stockAt s t j.start
+      let draw := min 1 n.toNat
+      n >= 0 && j.target == some target && j.draw == draw &&
+      (ms.filter (fun m => m.src == 0 && m.dst == 3+4*target && !m.bottom)).length == draw &&
+      ms.all (fun m => (m.src == 0 && m.dst == 3+4*target && !m.bottom) || (m.src == 1 && m.dst == 0 && !m.bottom)))
+
+def markers (s t : Frame) (added : Option String) : Bool :=
+  let old := s.flags.filter (·.startsWith mark)
+  let now := t.flags.filter (·.startsWith mark)
+  let expected := if t.turn != s.turn then [] else old ++ added.toList
+  decide old.Nodup && now == expected
+
+def menuFinal (s t : Frame) (c : Command) (menu : Option ZhongOffer) : Bool :=
+  match t.pilot.zhongJournal, s.pilot.zhongOffer, menu with
+  | [], [], none => t.pilot.zhongOffer.isEmpty && markers s t none
+  | [], [], some w => t.pilot.zhongOffer == [w] && t.prompt == 2 && t.actor == w.owner && t.count == w.eligible.length+1 && markers s t none
+  | [j], [old], some w => old == w && checkChoice s t c w j && t.pilot.zhongOffer.isEmpty && markers s t (some (flag j.sourceSeq))
+  | _, _, _ => false
+
+def ledgerMatches (s t : Frame) (c : Command) : Bool :=
+  damageOK s t && s.pilot.zhongOffer.length <= 1 &&
+  t.pilot.zhongQueued.length <= 1 && t.pilot.zhongQueued.all (queueOK s t c) &&
+  (let pending := s.pilot.zhongSources ++ t.pilot.zhongQueued
+   decide (pending.map sourceKey).Nodup &&
+   (match t.pilot.zhongConsumed, t.pilot.zhongChecked with
+    | [], [] => pending == t.pilot.zhongSources && menuFinal s t c s.pilot.zhongOffer.head?
+    | [used], [w] => pending.contains used && pending.erase used == t.pilot.zhongSources &&
+      s.pilot.zhongOffer.isEmpty && checkWindow s t used w &&
+      menuFinal s t c (if w.offered then some (offerOf w) else none)
+    | _, _ => false))
+
+end OpenSha.Zuoding

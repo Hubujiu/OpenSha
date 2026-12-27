@@ -249,7 +249,78 @@ structure HuomoEffect where
   index : Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
+structure ZhongSource where
+  owner : Nat
+  source : Nat
+  card : Nat
+  targets : List Nat
+  token : Nat
+  turn : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure ZhongDamage where
+  target : Nat
+  index : Nat
+  amount : Nat
+  turn : Nat
+  phase : Nat
+  «at» : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure ZhongOffer where
+  owner : Nat
+  source : Nat
+  card : Nat
+  targets : List Nat
+  token : Nat
+  turn : Nat
+  sourceSeq : Nat
+  eligible : List Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure ZhongChecked where
+  owner : Nat
+  source : Nat
+  card : Nat
+  targets : List Nat
+  token : Nat
+  turn : Nat
+  sourceSeq : Nat
+  eligible : List Nat
+  hurt : List Nat
+  alive : List Nat
+  checkedSeq : Nat
+  offered : Bool
+  «at» : Nat
+  damageCount : Nat
+  moveCount : Nat
+  vitals : List Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure ZhongJournal where
+  owner : Nat
+  source : Nat
+  card : Nat
+  targets : List Nat
+  token : Nat
+  turn : Nat
+  sourceSeq : Nat
+  eligible : List Nat
+  target : Option Nat
+  draw : Nat
+  start : Nat
+  «end» : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
 structure Pilot where
+  zhongHurt : List Nat := []
+  zhongDamage : List ZhongDamage := []
+  zhongSources : List ZhongSource := []
+  zhongQueued : List ZhongSource := []
+  zhongConsumed : List ZhongSource := []
+  zhongOffer : List ZhongOffer := []
+  zhongChecked : List ZhongChecked := []
+  zhongJournal : List ZhongJournal := []
   huomoDemand : Nat := 0
   huomoTarget : Nat := 0
   huomoNeed : Nat := 0
