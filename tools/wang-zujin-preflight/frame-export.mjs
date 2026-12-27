@@ -131,4 +131,7 @@ for(const k of need){
 assert.ok(knownSelfConsistent.length>0&&canonicalRejected>=2);
 writeFileSync(process.argv[2],JSON.stringify({positive,negative,knownSelfConsistent,anchorNegative}));
 writeFileSync(process.argv[3],JSON.stringify(saves));
+const replaced=structuredClone(saves),forgedSource=knownSelfConsistent[0],badSave=replaced.find(s=>s.seed===forgedSource.seed);
+assert.ok(badSave);badSave.moves[forgedSource.originRev-1][1]=forgedSource.source;
+writeFileSync(process.argv[4],JSON.stringify(replaced));
 console.log(JSON.stringify({games,moves:games.reduce((s,g)=>s+g.moves,0),coverage:[...coverage],positive:positive.length,negative:negative.length,knownSelfConsistent:knownSelfConsistent.length,anchorNegative:anchorNegative.length,canonicalMoves,canonicalRejected}));

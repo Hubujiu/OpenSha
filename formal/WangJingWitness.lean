@@ -178,8 +178,12 @@ end WangJingWitness
 def main (args : List String) : IO Unit := do
   let some file := args[0]? | throw (IO.userError "usage: WangJingWitness trace.json")
   let some anchorFile := args[1]? | throw (IO.userError "missing genuine action archive")
+  let some replacementFile := args[2]? | throw (IO.userError "missing replacement archive negative control")
   let s ← IO.FS.readFile (System.FilePath.mk file)
-  let a ← IO.FS.readFile (System.FilePath.mk anchorFile)
+  let verified ← IO.Process.output {cmd := "node", args := #["tools/wang-zujin-preflight/verify-archive.mjs", anchorFile]}
+  unless verified.exitCode == 0 do throw (IO.userError verified.stderr)
+  IO.println verified.stderr
+  let a := verified.stdout
   let decoded : Except String (List WangJingWitness.CanonicalSave) := (Json.parse a).bind (fun j => fromJson? j)
   let saves ← match decoded with
     | .ok x => pure x
@@ -202,5 +206,16 @@ def main (args : List String) : IO Unit := do
   for r in batch.anchorNegative do
     unless WangJingWitness.valid r do throw (IO.userError "expected local origin-index counterexample changed")
     if WangJingWitness.anchored saves r then throw (IO.userError "false origin index passed canonical anchor")
+  let replaced ← IO.FS.readFile (System.FilePath.mk replacementFile)
+  let replacedDecoded : Except String (List WangJingWitness.CanonicalSave) := (Json.parse replaced).bind (fun j => fromJson? j)
+  let replacedSaves ← match replacedDecoded with
+    | .ok x => pure x
+    | .error e => throw (IO.userError e)
+  unless batch.knownSelfConsistent.any (WangJingWitness.anchored replacedSaves) do
+    throw (IO.userError "expected whole-archive substitution counterexample changed")
+  let rejected ← IO.Process.output {cmd := "node", args := #["tools/wang-zujin-preflight/verify-archive.mjs", replacementFile]}
+  if rejected.exitCode == 0 || !rejected.stderr.startsWith "Pinned canonical save digest mismatch" then
+    throw (IO.userError "whole-archive substitution passed pinned digest")
+  IO.println "Whole-archive substitution: old action anchor accepted; pinned canonical digest rejected"
   IO.println s!"Independent action anchor: {batch.positive.length} positive, {batch.knownSelfConsistent.length + batch.anchorNegative.length} self-consistent anchor forgeries rejected"
   IO.println s!"Wang Jing independent local frame checks: {batch.positive.length} positive, {batch.negative.length} negative rejected; {batch.knownSelfConsistent.length} known self-consistent source forgery accepted (NOT acceptance)"
