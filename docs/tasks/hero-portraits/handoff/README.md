@@ -7,7 +7,7 @@
 ## 保留与交接
 
 - [原会话保留 75 项](retained-75.csv)，仅 C11 至 C13 的 75 个经典版。10:16 UTC 的快照含 66 项首轮对照、3 项在制和 6 项缺完整原画。11:15 UTC 已完成 69 项的首轮对照和 112×160 预览，仍需核对分层、差异及许可。原快照保留不变。正式交付为 0。
-- [交接范围 656 项](pending-656.csv)在原会话均未开画，原会话已停止这部分工作。没有需移交的在制画稿，也没有需重做的选稿。原会话同意按下表整体交接。按[首轮确认](https://github.com/Hubujiu/OpenSha/pull/15#issuecomment-8117807716)和[协调账本 392e825](https://github.com/Hubujiu/OpenSha/blob/392e82529a3f878f7dc98eda25c39a9640a18998/docs/tasks/hero-bundles/roster.csv)，**已释放 120 项，仍锁定 536 项**。文件名保留最初待交接总数，当前状态以每行的 `claim_state` 和 `release` 为准。未完成交接的键不由新组抢做。
+- [交接范围 656 项](pending-656.csv)在原会话均未开画，原会话已停止这部分工作。没有需移交的在制画稿，也没有需重做的选稿。原会话同意按下表整体交接。按[首轮确认](https://github.com/Hubujiu/OpenSha/pull/15#issuecomment-8117807716)和[协调账本 5c5c0f4](https://github.com/Hubujiu/OpenSha/blob/5c5c0f422e636fbde7b6ea9505e1759597a38881/docs/tasks/hero-bundles/roster.csv)，**已释放 126 项，仍锁定 530 项**。文件名保留最初待交接总数，当前状态以每行的 `claim_state` 和 `release` 为准。未完成交接的键不由新组抢做。
 - 同一页面组可以有多个版本。P0 的 26 个其他模式版本仍在交接表内，不能按页面相同推定这 26 项已经交给本会话。
 
 | 拟交接组 | 涉及页面组 | 版本键 | 文件已核 | 缺图或占位 | 版本待核 | 范围待核 |
@@ -150,6 +150,15 @@
 - H2 在 [C21](../batches/C21.csv) 接手曹嵩 `msgs-5366-classic`、杨阜 `msgs-3664-classic`、牵招 `msgs-12848-classic`、郭女王 `msgs-13224-classic`、胡班 `msgs-13511-classic`、蒋干 `msgs-4363-classic`、清河公主 `msgs-14390-classic`、王经 `msgs-13875-classic`、蒋济 `msgs-13374-classic`，状态为 `claimed-batch-09`。
 
 截至本轮累计释放 120 项（H1 52、H2 47、H3 21）。另有 LEGACY 100、P0 26、H1 82、H2 84、H3 113、H4 131 共 536 项保持 `transfer-pending`，待协调方确认。
+
+## H1 第十一批释放
+
+本次按[协调方逐键确认](https://github.com/Hubujiu/OpenSha/blob/5c5c0f422e636fbde7b6ea9505e1759597a38881/docs/tasks/hero-bundles/README.md)核对 6 个版本。原会话均未开画。
+
+- H1 在 [C16](../batches/C16.csv) 接手董允 `msgs-2602-classic`、赵襄 `msgs-4116-classic`、杨仪 `msgs-4073-classic`、吕凯 `msgs-4067-classic`、鲍三娘 `msgs-3068-classic`，状态为 `claimed-batch-11`。
+- H1 在 [C17](../batches/C17.csv) 接手刘封 `msgs-2590-classic`，状态为 `claimed-batch-11`。
+
+截至本轮累计释放 126 项（H1 58、H2 47、H3 21）。另有 LEGACY 100、P0 26、H1 76、H2 84、H3 113、H4 131 共 530 项保持 `transfer-pending`，待协调方确认。
 
 ## 核对与保存
 
