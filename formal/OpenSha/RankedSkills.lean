@@ -445,7 +445,7 @@ def dengReturnCheck (s : Frame) (e : Entry) (a : Nat) :=
     let pool := p.hand ++ p.equipment
     let left := pool.filter (fun id => !ids.contains id)
     s.prompt == 2 && s.actor == a && s.owner == a && s.phase == 3 &&
-    e.action.kind == 0 && j != a && s.people[j]?.any (·.life == 0) &&
+    e.action.kind == 0 && j != a && s.people[j]?.any (fun (p : Person) => p.life == 0) &&
     n == min p.hp.toNat pool.length && ids.length < n && decide ids.Nodup &&
     ids.all pool.contains && s.count == left.length &&
     match left[e.action.choice]? with
@@ -457,9 +457,9 @@ def dengReturnCheck (s : Frame) (e : Entry) (a : Nat) :=
         t.pilot.dengTarget == some j && t.pilot.dengCount == some n &&
         t.pilot.dengSelected == some selected && t.transfers.isEmpty
       else
-        let pay := t.transfers.filter (fun m => m.dst == 3+4*j &&
+        let pay : List Routing.Move := t.transfers.filter (fun (m : Routing.Move) => m.dst == 3+4*j &&
           (m.src == 3+4*a || m.src == 4+4*a))
-        pay.map (·.id) == selected && pay.all (fun m =>
+        pay.map (fun (m : Routing.Move) => m.id) == selected && pay.all (fun (m : Routing.Move) =>
           (m.src == 3+4*a && p.hand.contains m.id) ||
           (m.src == 4+4*a && p.equipment.contains m.id)) &&
         t.pilot.tag != "dengReturn"
