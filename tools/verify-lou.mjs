@@ -35,15 +35,47 @@ assert.deepEqual(restore(mode,encode(m)).state,m.state);assert.equal(encode(rest
 const bad=structuredClone(trace),pick=bad.moves.find(x=>x.action.kind===0&&x.action.stamp>6)??bad.moves.find(x=>x.action.kind===0);
 assert.ok(pick);pick.action.choice=9999;
 const badIndex=bad.moves.indexOf(pick);assert.throws(()=>authorize(badIndex===0?bad.initial:bad.moves[badIndex-1].next,pick.action));
+// The primary known seed closes directly into the next turn after Guansha.
+ // Find the first genuine same-turn limit witness from a fixed, bounded set.
+ // Failed legal execution is never skipped. Only the absence of this exact
+ // branch is a reason to inspect another seed.
+function bonusGame(){
+ const tested=[];
+ for(let seed=2;seed<=64;seed++){
+   let m=newMatch(mode,seed),accepted=false,limit=0;
+   const trace={initial:project(m.state),moves:[]};
+   let taken=false;
+   while(m.state.prompt&&m.state.revision<5000){
+     const before=m,turn=m.state.turn.number,seq=m.state.sequence;
+     const a=decide(m.state);m=submit(m,a);checkState(m.state);trace.moves.push({action:command(a),next:project(m.state)});
+     const events=perspective(m.state,0).events.filter(e=>e.seq>seq&&e.type==="skill"&&e.origin?.versionKey===version);
+     if(events.length){const reject=trySubmit(before,{...a,at:a.at+1});assert.equal(reject.accepted,false);assert.equal(encode(reject.match),encode(before));}
+     if(a.type==="activate"&&a.name===version+"/sk-14394"){
+       assert.equal(events.filter(e=>e.origin.skillId==="sk-14394"&&e.origin.branchId==="replace").length,1);
+       taken=true;limit=m.state.turn.flags.filter(f=>f==="guansha/14393").length;
+       accepted=turn===m.state.turn.number&&limit>0;
+       if(!accepted)break;
+     }
+   }
+   tested.push({seed,taken,accepted,moves:m.state.revision});
+   if(accepted){
+     assert.ok(m.state.result);assert.deepEqual(restore(mode,encode(m)).state,m.state);
+     assert.equal(encode(restore(mode,encode(m))),encode(m));
+     return {trace,seed,limit,tested,result:m.state.result,moves:m.state.revision,restoreSha256:hash(encode(m))};
+   }
+ }
+ assert.fail("no real same-turn Guansha limit witness in bounded seeds: "+JSON.stringify(tested));
+}
+const bonus=bonusGame();
 const hostOnly=process.argv.includes("--host-only"),mutants=[];
-function mutant(name,predicate,change){
- const i=trace.moves.findIndex((m,i)=>predicate(i===0?trace.initial:trace.moves[i-1].next,m));
+function mutant(name,predicate,change,source=trace){
+ const i=source.moves.findIndex((m,i)=>predicate(i===0?source.initial:source.moves[i-1].next,m));
  assert.ok(i>=0,"required actual step: "+name);
- const b=structuredClone(trace),step=b.moves[i],prior=i===0?b.initial:b.moves[i-1].next;
+ const b=structuredClone(source),step=b.moves[i],prior=i===0?b.initial:b.moves[i-1].next;
  change(step.next);assert.throws(()=>certify(prior,step.next,step.action),undefined,name);mutants.push({name,trace:b});
 }
 mutant("forged-limited-spend",(_s,m)=>m.action.kind===1&&m.action.name===version+"/sk-14394",t=>t.pilot.louSpent=false);
-mutant("forged-bonus",(s,m)=>m.action.kind===1&&m.action.name===version+"/sk-14394"&&m.next.turn===s.turn,t=>t.flags.push("guansha/14393"));
+mutant("forged-bonus",(s,m)=>m.action.kind===1&&m.action.name===version+"/sk-14394"&&m.next.turn===s.turn,t=>t.flags.push("guansha/14393"),bonus.trace);
 mutant("wrong-private-cost-menu",(_s,m)=>m.action.kind===1&&m.action.name===version+"/sk-14395",t=>t.pilot.louMenu[0]=999);
 mutant("lost-gained-obligation",(s,m)=>s.pilot.louMenu?.length>0&&m.action.choice<s.pilot.louMenu.length&&m.next.pilot.louPending?.length>0,t=>t.pilot.louPending.pop());
 mutant("third-repeat-forged",(s,m)=>s.pilot.louMenu?.length>0&&s.flags.includes(version+"/sk-14395/second")&&m.action.choice<s.pilot.louMenu.length,t=>t.pilot.louPending=[t.people[t.owner].hand[0]]);
@@ -56,5 +88,6 @@ function run(t,name,reject){
  if(r.error)throw r.error;assert.equal(r.status,reject?1:0,r.stderr);return hash(bytes);
 }
 const negative=hostOnly?null:run(bad,"forged-pick",true),accepted=hostOnly?null:run(trace,"identity",false);
+const bonusHash=hostOnly?null:run(bonus.trace,"identity-limit",false);
 const negatives=[{name:"forged-pick",sha256:negative},...mutants.map(m=>({name:m.name,sha256:hostOnly?null:run(m.trace,m.name,true)}))];
-console.log(JSON.stringify({version,seed:1,moves:m.state.revision,result:m.state.result,branches:[...seen],events,traceSha256:accepted,negativeSha256:negative,negatives,restoreSha256:hash(encode(m)),hostOnly,leanAccepted:!hostOnly,leanNegativeRejected:!hostOnly,qualification:hostOnly?"host only; no Lean or hero signoff":"Lean replay and host; no audio or formal hero signoff"}));
+console.log(JSON.stringify({version,seed:1,moves:m.state.revision,result:m.state.result,branches:[...seen],events,traceSha256:accepted,negativeSha256:negative,negatives,bonusGame:{seed:bonus.seed,moves:bonus.moves,result:bonus.result,limit:bonus.limit,tested:bonus.tested,restoreSha256:bonus.restoreSha256,traceSha256:bonusHash},restoreSha256:hash(encode(m)),hostOnly,leanAccepted:!hostOnly,leanNegativeRejected:!hostOnly,qualification:hostOnly?"host only; no Lean or hero signoff":"Lean replay and host; no audio or formal hero signoff"}));
