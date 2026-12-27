@@ -1,0 +1,35 @@
+name: Yang borrow isolated actual host
+on:
+  push:
+    branches: [dot/h2-yang-borrow-host-check]
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 7af44642667cabd2485d896e2030ea4b58221fcd
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+            tests
+            art
+            style-review
+            docs
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.22.3
+          package-manager-cache: false
+      - name: Real canonical borrow games
+        run: node --experimental-strip-types tools/compare-preflight/real-borrow.mjs
+      - name: Exact source unchanged
+        run: git diff --exit-code HEAD
