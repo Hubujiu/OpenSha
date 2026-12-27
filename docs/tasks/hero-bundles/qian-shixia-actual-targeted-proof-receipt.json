@@ -1,0 +1,711 @@
+{
+  "schema": "opensha-qian-shixia-targeted-proof/1",
+  "candidate": "d5a58501c06f67db318df8ccde88c8802bfea957",
+  "tree": "391ca441e06247790403a88b5511bfd496054d99",
+  "workflow": "c9d9fcdc70d3504cd7f679f0a3ec21c82e76e2b9",
+  "run": 52188358118,
+  "job": 161381981845,
+  "actual": {
+    "nshCheck": true,
+    "leanBuild": true,
+    "auditTheorems": 2554,
+    "generated": true,
+    "oldFiveFiles": 27,
+    "qian": {
+      "games": 4,
+      "steps": 855,
+      "wholeTraceNegative": 44
+    },
+    "previousYangMandatory": true
+  },
+  "rows": [
+    {
+      "kind": "QIAN_REAL",
+      "data": {
+        "seed": 6,
+        "desired": "win",
+        "foreignProbe": false,
+        "steps": 239,
+        "compareAt": 21,
+        "outcome": {
+          "owner": 1,
+          "target": 0,
+          "cards": [
+            2,
+            139
+          ],
+          "ranks": [
+            8,
+            2
+          ],
+          "winner": 1,
+          "loser": 0,
+          "transferStart": 0,
+          "sequenceStart": 34
+        },
+        "discard": null,
+        "prevented": [
+          {
+            "owner": 1,
+            "source": 0,
+            "turn": 6,
+            "amount": 1,
+            "at": 65
+          }
+        ],
+        "expired": [
+          {
+            "owner": 1,
+            "source": 0,
+            "opened": 2,
+            "closed": 6,
+            "at": 67
+          }
+        ],
+        "foreignDamage": [],
+        "postExpiryDamage": [
+          {
+            "at": 107,
+            "source": 0,
+            "amount": 1
+          },
+          {
+            "at": 108,
+            "source": 0,
+            "amount": 1
+          }
+        ],
+        "privateSteps": 2,
+        "restores": 3,
+        "negative": [
+          "foreign-draft-ward",
+          "cancel-fabricated-ward",
+          "wrong-sealed-card",
+          "wrong-result",
+          "wrong-rank",
+          "wrong-physical",
+          "wrong-ward-source",
+          "omit-ward",
+          "wrong-prevent-source",
+          "late-prevention",
+          "omit-expiry",
+          "extend-expired-ward"
+        ],
+        "save": "2a1a7778c46de3f4d51924e8cedc7430d6baee86caa3bc95b62b5b9dbca69fd8",
+        "trace": "bdf6b724a2212c369485c5a1d6bd1f7730f37a4eea24027e10090b1f0574c4ae",
+        "result": "内奸"
+      }
+    },
+    {
+      "kind": "QIAN_REAL",
+      "data": {
+        "seed": 0,
+        "desired": "lose",
+        "foreignProbe": false,
+        "steps": 227,
+        "compareAt": 44,
+        "outcome": {
+          "owner": 4,
+          "target": 0,
+          "cards": [
+            24,
+            19
+          ],
+          "ranks": [
+            6,
+            9
+          ],
+          "winner": 0,
+          "loser": 4,
+          "transferStart": 0,
+          "sequenceStart": 75
+        },
+        "discard": {
+          "owner": 4,
+          "card": 133,
+          "rngBefore": 883825600,
+          "rngAfter": 4262779935
+        },
+        "prevented": [],
+        "expired": [],
+        "foreignDamage": [],
+        "postExpiryDamage": [],
+        "privateSteps": 2,
+        "restores": 3,
+        "negative": [
+          "foreign-draft-ward",
+          "cancel-fabricated-ward",
+          "wrong-sealed-card",
+          "wrong-result",
+          "wrong-rank",
+          "wrong-physical",
+          "wrong-random-card",
+          "wrong-random-seed",
+          "comparison-fake-discard",
+          "missing-real-discard"
+        ],
+        "save": "f0360c0672805c26d473ae44f9aabdacc5cf327c034beb1774267fc38292ea3c",
+        "trace": "4ef0bf7cf718c299c724f95d709566ed56bac6d0163bbed112500ccbba1bbb0f",
+        "result": "主忠"
+      }
+    },
+    {
+      "kind": "QIAN_REAL",
+      "data": {
+        "seed": 0,
+        "desired": "tie",
+        "foreignProbe": false,
+        "steps": 227,
+        "compareAt": 44,
+        "outcome": {
+          "owner": 4,
+          "target": 0,
+          "cards": [
+            62,
+            19
+          ],
+          "ranks": [
+            9,
+            9
+          ],
+          "winner": null,
+          "loser": null,
+          "transferStart": 0,
+          "sequenceStart": 75
+        },
+        "discard": {
+          "owner": 4,
+          "card": 133,
+          "rngBefore": 883825600,
+          "rngAfter": 4262779935
+        },
+        "prevented": [],
+        "expired": [],
+        "foreignDamage": [],
+        "postExpiryDamage": [],
+        "privateSteps": 2,
+        "restores": 3,
+        "negative": [
+          "foreign-draft-ward",
+          "cancel-fabricated-ward",
+          "wrong-sealed-card",
+          "wrong-result",
+          "wrong-rank",
+          "wrong-physical",
+          "wrong-random-card",
+          "wrong-random-seed",
+          "comparison-fake-discard",
+          "missing-real-discard"
+        ],
+        "save": "5c3bf590c78ee608e52a099aa5a8ebe096b3a87311dd96fa87472c5120a8e37c",
+        "trace": "0d7b45f384bcbf4e7511560cfd3c1c8c2911c8d9d1fce447cf7a4454431766ae",
+        "result": "主忠"
+      }
+    },
+    {
+      "kind": "QIAN_PROOF",
+      "data": {
+        "games": 3,
+        "steps": 693,
+        "negative": 32,
+        "lean": "verified",
+        "scope": "Shixia exact private comparison, ward ledger and physical discard; Zhenfu not implemented, no shared registration"
+      }
+    },
+    {
+      "kind": "QIAN_REAL",
+      "data": {
+        "seed": 1,
+        "desired": "win",
+        "foreignProbe": true,
+        "steps": 162,
+        "compareAt": 10,
+        "outcome": {
+          "owner": 0,
+          "target": 4,
+          "cards": [
+            28,
+            148
+          ],
+          "ranks": [
+            10,
+            2
+          ],
+          "winner": 0,
+          "loser": 4,
+          "transferStart": 0,
+          "sequenceStart": 17
+        },
+        "discard": null,
+        "prevented": [
+          {
+            "owner": 0,
+            "source": 4,
+            "turn": 5,
+            "amount": 1,
+            "at": 51
+          },
+          {
+            "owner": 0,
+            "source": 4,
+            "turn": 5,
+            "amount": 1,
+            "at": 54
+          }
+        ],
+        "expired": [
+          {
+            "owner": 0,
+            "source": 4,
+            "opened": 1,
+            "closed": 5,
+            "at": 57
+          }
+        ],
+        "foreignDamage": [
+          {
+            "at": 36,
+            "source": 2,
+            "amount": 1
+          }
+        ],
+        "postExpiryDamage": [],
+        "privateSteps": 2,
+        "restores": 3,
+        "negative": [
+          "foreign-draft-ward",
+          "cancel-fabricated-ward",
+          "wrong-sealed-card",
+          "wrong-result",
+          "wrong-rank",
+          "wrong-physical",
+          "wrong-ward-source",
+          "omit-ward",
+          "wrong-prevent-source",
+          "late-prevention",
+          "omit-expiry",
+          "extend-expired-ward"
+        ],
+        "save": "47b6ee3b50891fd5a9f2f4576a79270be23d7c0b21949618d04a0d7378ff93b0",
+        "trace": "c1bc7feab9cdd7f81a5d85e702d4430a285ceb91379f596daabf871548888620",
+        "result": "主忠"
+      }
+    },
+    {
+      "kind": "QIAN_FOREIGN_FIXED",
+      "data": {
+        "seed": 1,
+        "desired": "win",
+        "foreignProbe": true,
+        "steps": 162,
+        "compareAt": 10,
+        "outcome": {
+          "owner": 0,
+          "target": 4,
+          "cards": [
+            28,
+            148
+          ],
+          "ranks": [
+            10,
+            2
+          ],
+          "winner": 0,
+          "loser": 4,
+          "transferStart": 0,
+          "sequenceStart": 17
+        },
+        "discard": null,
+        "prevented": [
+          {
+            "owner": 0,
+            "source": 4,
+            "turn": 5,
+            "amount": 1,
+            "at": 51
+          },
+          {
+            "owner": 0,
+            "source": 4,
+            "turn": 5,
+            "amount": 1,
+            "at": 54
+          }
+        ],
+        "expired": [
+          {
+            "owner": 0,
+            "source": 4,
+            "opened": 1,
+            "closed": 5,
+            "at": 57
+          }
+        ],
+        "foreignDamage": [
+          {
+            "at": 36,
+            "source": 2,
+            "amount": 1
+          }
+        ],
+        "postExpiryDamage": [],
+        "privateSteps": 2,
+        "restores": 3,
+        "negative": [
+          "foreign-draft-ward",
+          "cancel-fabricated-ward",
+          "wrong-sealed-card",
+          "wrong-result",
+          "wrong-rank",
+          "wrong-physical",
+          "wrong-ward-source",
+          "omit-ward",
+          "wrong-prevent-source",
+          "late-prevention",
+          "omit-expiry",
+          "extend-expired-ward"
+        ],
+        "save": "47b6ee3b50891fd5a9f2f4576a79270be23d7c0b21949618d04a0d7378ff93b0",
+        "trace": "c1bc7feab9cdd7f81a5d85e702d4430a285ceb91379f596daabf871548888620",
+        "result": "主忠",
+        "lean": "verified"
+      }
+    },
+    {
+      "kind": "HANNAN_TOTAL",
+      "data": {
+        "games": 3,
+        "moves": 702,
+        "negatives": 15,
+        "privateSteps": 6,
+        "restores": 9,
+        "lean": "verified",
+        "scope": "exact experimental 扞难 scenarios; reactive 借兵 can coexist; no shared registration"
+      }
+    },
+    {
+      "kind": "JIEBING_HOST",
+      "data": {
+        "games": 3,
+        "steps": 917,
+        "offers": 11,
+        "lean": "verified",
+        "negativeClasses": 29,
+        "scope": "exact trial; wound delta and ticket source consistency, random acquisition and transfer; not independent global source or all equipment legality"
+      }
+    },
+    {
+      "kind": "JIEBING_SEED2",
+      "data": {
+        "seed": 2,
+        "policy": "hand",
+        "steps": 202,
+        "checks": [
+          {
+            "at": 19,
+            "hit": 41,
+            "source": 3,
+            "amount": 1,
+            "target": 0,
+            "card": 129,
+            "gear": false,
+            "equipment": false,
+            "src": 3,
+            "restored": true,
+            "publicCues": 1
+          },
+          {
+            "at": 62,
+            "hit": 137,
+            "source": 3,
+            "amount": 1,
+            "target": 0,
+            "card": 116,
+            "gear": false,
+            "equipment": false,
+            "src": 3,
+            "restored": true,
+            "publicCues": 1
+          },
+          {
+            "at": 185,
+            "hit": 436,
+            "source": 3,
+            "amount": 1,
+            "target": 1,
+            "card": 147,
+            "gear": true,
+            "equipment": true,
+            "src": 7,
+            "restored": true,
+            "publicCues": 1
+          },
+          {
+            "at": 200,
+            "hit": 477,
+            "source": 3,
+            "amount": 1,
+            "target": 4,
+            "card": 149,
+            "gear": true,
+            "equipment": false,
+            "src": 20,
+            "restored": true,
+            "publicCues": 1
+          }
+        ],
+        "negatives": [
+          "foreign-draft-ticket",
+          "missing-receipt",
+          "wrong-seq",
+          "not-closed",
+          "reopen-closed",
+          "wrong-donor",
+          "changed-history",
+          "wrong-card",
+          "wrong-rng",
+          "wrong-equip",
+          "wrong-route",
+          "drop-pending-equipment",
+          "wrong-pending-equipment-owner",
+          "nonterminal-equipment-abort"
+        ],
+        "save": "bfe103fb3f0d3b71ebd23e6f2cfbee81e0e275309dc7e9346f4e5909164e65d3",
+        "trace": "d597a67fe29db8a062eef9c6d5ede09a95dfe5a36e540db1b5da0c78ae080c18",
+        "result": "主忠",
+        "pendingAt": 200,
+        "pending": {
+          "seq": 477,
+          "actor": 2,
+          "card": 149
+        },
+        "settledAt": 201,
+        "exit": {
+          "id": 149,
+          "src": 2,
+          "dst": 1,
+          "bottom": false
+        },
+        "terminalResult": 1,
+        "lean": "verified"
+      }
+    },
+    {
+      "kind": "JIEBING_SEED12",
+      "data": {
+        "seed": 12,
+        "policy": "hand",
+        "steps": 123,
+        "checks": [
+          {
+            "at": 49,
+            "hit": 99,
+            "source": 2,
+            "amount": 1,
+            "target": 0,
+            "card": 73,
+            "gear": false,
+            "equipment": false,
+            "src": 3,
+            "restored": true,
+            "publicCues": 1
+          },
+          {
+            "at": 56,
+            "hit": 109,
+            "source": 2,
+            "amount": 1,
+            "target": 4,
+            "card": 74,
+            "gear": false,
+            "equipment": false,
+            "src": 19,
+            "restored": true,
+            "publicCues": 1
+          },
+          {
+            "at": 63,
+            "hit": 120,
+            "source": 2,
+            "amount": 1,
+            "target": 3,
+            "card": 137,
+            "gear": true,
+            "equipment": true,
+            "src": 16,
+            "restored": true,
+            "publicCues": 1
+          },
+          {
+            "at": 72,
+            "hit": 150,
+            "source": 4,
+            "amount": 1,
+            "target": 2,
+            "card": 141,
+            "gear": true,
+            "equipment": true,
+            "src": 12,
+            "restored": true,
+            "publicCues": 1
+          },
+          {
+            "at": 92,
+            "hit": 215,
+            "source": 3,
+            "amount": 1,
+            "target": 2,
+            "card": 155,
+            "gear": true,
+            "equipment": true,
+            "src": 12,
+            "restored": true,
+            "publicCues": 1
+          },
+          {
+            "at": 97,
+            "hit": 231,
+            "source": 2,
+            "amount": 2,
+            "target": 3,
+            "card": 149,
+            "gear": true,
+            "equipment": true,
+            "src": 16,
+            "restored": true,
+            "publicCues": 1
+          }
+        ],
+        "negatives": [
+          "foreign-draft-ticket",
+          "missing-receipt",
+          "wrong-seq",
+          "not-closed",
+          "reopen-closed",
+          "wrong-donor",
+          "changed-history",
+          "wrong-card",
+          "wrong-rng",
+          "wrong-equip",
+          "wrong-route"
+        ],
+        "save": "39e2bc756e139b353e553d7d1665c2fc19e26d8370b62f373e0af9216bb9426a",
+        "trace": "f0f7c1cb92d1fff1f807fec91c906399b7ab1b76bb063b436439c79b6b1e6532",
+        "result": "主忠",
+        "lean": "verified"
+      }
+    },
+    {
+      "kind": "JIEBING_LIGHTNING_FIXED",
+      "data": {
+        "seed": 1,
+        "policy": "lightning",
+        "steps": 281,
+        "checks": [
+          {
+            "at": 64,
+            "hit": 142,
+            "source": 3,
+            "amount": 1,
+            "target": 1,
+            "card": 79,
+            "gear": false,
+            "equipment": false,
+            "src": 7,
+            "restored": true,
+            "publicCues": 1
+          },
+          {
+            "at": 91,
+            "hit": 214,
+            "source": 3,
+            "amount": 1,
+            "target": 1,
+            "card": 27,
+            "gear": false,
+            "equipment": false,
+            "src": 7,
+            "restored": true,
+            "publicCues": 1
+          },
+          {
+            "at": 144,
+            "hit": 329,
+            "source": 4,
+            "amount": 1,
+            "target": 1,
+            "card": 152,
+            "gear": true,
+            "equipment": true,
+            "src": 8,
+            "restored": true,
+            "publicCues": 1
+          },
+          {
+            "at": 198,
+            "hit": 485,
+            "source": null,
+            "amount": 3,
+            "target": 1,
+            "card": 148,
+            "gear": true,
+            "equipment": true,
+            "src": 8,
+            "restored": true,
+            "publicCues": 1
+          }
+        ],
+        "negatives": [
+          "foreign-draft-ticket",
+          "missing-receipt",
+          "wrong-seq",
+          "not-closed",
+          "reopen-closed",
+          "wrong-donor",
+          "changed-history",
+          "wrong-card",
+          "wrong-rng",
+          "wrong-equip",
+          "wrong-route"
+        ],
+        "save": "9132d100ea42a327a0eb12e491bc57d862a9ac9f8cff9324827539b773579d40",
+        "trace": "effa24068ae276fa606d57591103dfab17ec5db2436f8085005766634e103142",
+        "result": "内奸",
+        "lean": "verified"
+      }
+    },
+    {
+      "kind": "YANG_LEGACY_WIRE",
+      "data": {
+        "sourceShape": "actual current non-Yang game with explicit removal of only new fields",
+        "oldTrace": "67ce1c0b096eb9a4eb084ffa38e8d77743cef782e8f40155f58111a410ea294b",
+        "currentTrace": "7162f047bfa8429c56bfd993bd3d5d459587a312676568b07d3d79f9683ad510",
+        "save": "a5eb494ac98e38dacf7bc904298e7e6a8bf62aa482dc13280976f79c5e49e380",
+        "sourceTrace": "7162f047bfa8429c56bfd993bd3d5d459587a312676568b07d3d79f9683ad510",
+        "steps": 288,
+        "result": 3,
+        "originalDriverSeeds": [
+          1,
+          2,
+          6
+        ],
+        "positives": 2,
+        "negatives": 7,
+        "scope": "whole-transcript legacy shape only, no Yang in seats, draft pool or reserved prompt; strict current wire otherwise"
+      }
+    }
+  ],
+  "priorFailure": {
+    "candidate": "6e8aa4498cf7a366a8113a308fb7e7e738877180",
+    "run": 52188067331,
+    "job": 161381032787,
+    "error": "NSH type narrowing event.target union only; fixed in d5a"
+  },
+  "sourceHostReceipt": "6d76f6b4991988b9b242fe538becf7986979da63",
+  "limits": [
+    "independent limited exact standard identity trial, not shared or formal registration",
+    "Zhenfu positive shield not yet implemented on this tree",
+    "independent ward ledger source/time and physical loss witness, not independent reconstruction of all possible damage effect sources",
+    "no authorized art/audio/playback/rights/independent review"
+  ]
+}
