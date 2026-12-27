@@ -1,0 +1,177 @@
+{
+  "candidate": "5ef88e2beca6aa18fc5aafda52b66f092a15cf87",
+  "receiptCommit": "91ee298c75a7d6769b3ffd4b39b25ae726be7ac0",
+  "rosterSha256": "b86adc6f2050df4b306af989c194551f5b8fd9411d8dd41595470840a4298d42",
+  "records": [
+    {
+      "versionKey": "msgs-1065-classic",
+      "path": "docs/tasks/hero-bundles/integration/msgs-1065-classic.json",
+      "receiptSha256": "b173c8f63b2ccaf4fab0a3021fb7be4a92281ac28ffc84b505ca0a2a4292f32f"
+    },
+    {
+      "versionKey": "msgs-12409-classic",
+      "path": "docs/tasks/hero-bundles/integration/msgs-12409-classic.json",
+      "receiptSha256": "06288faf91610b7b69cb4be3da882c5b80f1648398832da7d7ec0c6d5bd3be6b"
+    },
+    {
+      "versionKey": "msgs-13237-classic",
+      "path": "docs/tasks/hero-bundles/integration/msgs-13237-classic.json",
+      "receiptSha256": "ed235b9970cf72a12a5a7b689784e7a9e2f8255998fadef282a861ffcacf43fa"
+    },
+    {
+      "versionKey": "msgs-13406-classic",
+      "path": "docs/tasks/hero-bundles/integration/msgs-13406-classic.json",
+      "receiptSha256": "ec42832126a38a3bda38a821fe7c4758d2c0d60854c46c8de02ef1be2e52bff5"
+    },
+    {
+      "versionKey": "msgs-1541-classic",
+      "path": "docs/tasks/hero-bundles/integration/msgs-1541-classic.json",
+      "receiptSha256": "77d50525b8a9e5ebae1d25ea3d0ec97afd8a50d3777866e5a115f5f9ffd50e4b"
+    },
+    {
+      "versionKey": "msgs-17464-classic",
+      "path": "docs/tasks/hero-bundles/integration/msgs-17464-classic.json",
+      "receiptSha256": "f7956b5b4b62d189289a82f4e1019e5620dd372655c41751ab38776ae7c80f1a"
+    },
+    {
+      "versionKey": "msgs-2048-classic",
+      "path": "docs/tasks/hero-bundles/integration/msgs-2048-classic.json",
+      "receiptSha256": "f95447c83be40e649cd35e8ddd34805b35cea30c6ac7d6f4f5c7a3e935b27206"
+    },
+    {
+      "versionKey": "msgs-2153-classic",
+      "path": "docs/tasks/hero-bundles/integration/msgs-2153-classic.json",
+      "receiptSha256": "7b7d8ec951751f224202ab53fe8d11fa572b200ede652e23e545856c26986099"
+    },
+    {
+      "versionKey": "msgs-2200-classic",
+      "path": "docs/tasks/hero-bundles/integration/msgs-2200-classic.json",
+      "receiptSha256": "d2f7cc990cc5feecd25b44abadccab749e4276932bde616dccd7b5d858bf76c0"
+    },
+    {
+      "versionKey": "msgs-2468-classic",
+      "path": "docs/tasks/hero-bundles/integration/msgs-2468-classic.json",
+      "receiptSha256": "44c374bc6022b2e8bd03129c5b41facb2384ac16f4863e3e5a8b31e875444915"
+    },
+    {
+      "versionKey": "msgs-263-classic",
+      "path": "docs/tasks/hero-bundles/integration/msgs-263-classic.json",
+      "receiptSha256": "fa886133d45f5b31558f461f66de3c9d3776ec3eb871e09e88cf14be97193ab8"
+    },
+    {
+      "versionKey": "msgs-2762-classic",
+      "path": "docs/tasks/hero-bundles/integration/msgs-2762-classic.json",
+      "receiptSha256": "d2d7837ee77a55100e1aa521c5059594e37ad84e6cffb1a4458a52f9f96efb12"
+    },
+    {
+      "versionKey": "msgs-2797-classic",
+      "path": "docs/tasks/hero-bundles/integration/msgs-2797-classic.json",
+      "receiptSha256": "b0785ccaff5f3500717d08144530fc2f59aadb58e0bbe4ad72a7df952355d260"
+    },
+    {
+      "versionKey": "msgs-2828-classic",
+      "path": "docs/tasks/hero-bundles/integration/msgs-2828-classic.json",
+      "receiptSha256": "88f358260151b80e1bb1db9c4f25f6f417c4575decb78cd57d5027e64a6a4d9d"
+    },
+    {
+      "versionKey": "msgs-2938-classic",
+      "path": "docs/tasks/hero-bundles/integration/msgs-2938-classic.json",
+      "receiptSha256": "a20740eb90ca57f1033f92c7ba83506f63b45764905dab5333fdb7bb4ef623cb"
+    },
+    {
+      "versionKey": "msgs-2973-classic",
+      "path": "docs/tasks/hero-bundles/integration/msgs-2973-classic.json",
+      "receiptSha256": "fe73923c7e2b6dc95c2af4608266b9d018d579deb3ec09b2b62c8d38535a5218"
+    },
+    {
+      "versionKey": "msgs-3004-classic",
+      "path": "docs/tasks/hero-bundles/integration/msgs-3004-classic.json",
+      "receiptSha256": "02d1cad7fe75a40253a11d3bfe5ad4a79bf45c5c0276f2dd116786facedefe3f"
+    },
+    {
+      "versionKey": "msgs-3101-classic",
+      "path": "docs/tasks/hero-bundles/integration/msgs-3101-classic.json",
+      "receiptSha256": "0a9abd0b37aefab2cf43f2e6b6c712cc469e8289e0a39582dfc37b65a61281d5"
+    },
+    {
+      "versionKey": "msgs-3345-classic",
+      "path": "docs/tasks/hero-bundles/integration/msgs-3345-classic.json",
+      "receiptSha256": "bcc475b7307086ce5f7c24bdd6939e1c17ed8d7d1b4a4b63f1eefe7e96a4927c"
+    },
+    {
+      "versionKey": "msgs-3439-classic",
+      "path": "docs/tasks/hero-bundles/integration/msgs-3439-classic.json",
+      "receiptSha256": "c8bb2b9a76b381ad0172aaf56286c5a920bfaae3548aac411e5b59735a5fae16"
+    },
+    {
+      "versionKey": "msgs-3521-classic",
+      "path": "docs/tasks/hero-bundles/integration/msgs-3521-classic.json",
+      "receiptSha256": "8b4ceb40935dd2924c4916b39e879adce7ba8c6bb74668856823814ca7d9d309"
+    },
+    {
+      "versionKey": "msgs-3525-classic",
+      "path": "docs/tasks/hero-bundles/integration/msgs-3525-classic.json",
+      "receiptSha256": "76b4060756f3a15b1093371a55eb9de36963f21fc056b394ff237ac75b80d2e4"
+    },
+    {
+      "versionKey": "msgs-3602-classic",
+      "path": "docs/tasks/hero-bundles/integration/msgs-3602-classic.json",
+      "receiptSha256": "3ea2ac7374936a56b7d332abce2f86f572b58739c54603eb08758aeddf69d629"
+    },
+    {
+      "versionKey": "msgs-3670-classic",
+      "path": "docs/tasks/hero-bundles/integration/msgs-3670-classic.json",
+      "receiptSha256": "e0bce7d3549fc103b25b343d059719a926e74c6d5156d3f9e6ac626994f73f82"
+    },
+    {
+      "versionKey": "msgs-3776-classic",
+      "path": "docs/tasks/hero-bundles/integration/msgs-3776-classic.json",
+      "receiptSha256": "54e73de66f85a19d81e03d073941081173bb3e384fe43d1f97679aedc02c14b4"
+    },
+    {
+      "versionKey": "msgs-3807-classic",
+      "path": "docs/tasks/hero-bundles/integration/msgs-3807-classic.json",
+      "receiptSha256": "de07e21adb1f793931dadddf3bce85715de504e9fbbfcbc87c5070635a5a1c24"
+    },
+    {
+      "versionKey": "msgs-3833-classic",
+      "path": "docs/tasks/hero-bundles/integration/msgs-3833-classic.json",
+      "receiptSha256": "58cc78600e6bfe212e4a41b9e17288b1e43c6dd4cdf0aec6f3721204a0938016"
+    },
+    {
+      "versionKey": "msgs-3956-classic",
+      "path": "docs/tasks/hero-bundles/integration/msgs-3956-classic.json",
+      "receiptSha256": "238586b25a48450e8a6d568d19b95a0ae8358caf5bc4ca48a26af0bdebc3fe90"
+    },
+    {
+      "versionKey": "msgs-3986-classic",
+      "path": "docs/tasks/hero-bundles/integration/msgs-3986-classic.json",
+      "receiptSha256": "f157da89488b041d2b9e2246349ec64f4713782f908fe8f16b5b8b694676c0f0"
+    },
+    {
+      "versionKey": "msgs-3990-classic",
+      "path": "docs/tasks/hero-bundles/integration/msgs-3990-classic.json",
+      "receiptSha256": "1c3bfd514eb7980d20aadad50a7da9fdc9e46b8a208f9ffa239f82e04b0ef838"
+    },
+    {
+      "versionKey": "msgs-3998-classic",
+      "path": "docs/tasks/hero-bundles/integration/msgs-3998-classic.json",
+      "receiptSha256": "a98c63154314edb2e1649e01b442d4cf0f0af0c03b420b1d1e37f55dffd84e09"
+    },
+    {
+      "versionKey": "msgs-4084-classic",
+      "path": "docs/tasks/hero-bundles/integration/msgs-4084-classic.json",
+      "receiptSha256": "99c065e2349c2522e08e4a4818fffc8517607ab05068981b0af35cd10810bee7"
+    },
+    {
+      "versionKey": "msgs-4367-classic",
+      "path": "docs/tasks/hero-bundles/integration/msgs-4367-classic.json",
+      "receiptSha256": "9f1eb12871d270d44f0356b7f576523627264035033b68d0596617a76f7cab81"
+    },
+    {
+      "versionKey": "msgs-4743-classic",
+      "path": "docs/tasks/hero-bundles/integration/msgs-4743-classic.json",
+      "receiptSha256": "300d45ba667dd8a42da30653eb0d8dec9ae4817f6d95beb2aea99e216362fc3a"
+    }
+  ]
+}
