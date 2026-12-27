@@ -10,7 +10,7 @@ const equals=(a:ChenDingState,b:ChenDingState)=>a.owner===b.owner&&a.target===b.
 const owner=(s:Frame)=>s.people[s.owner]?.general===v&&s.people[s.owner].life===0;
 const pay=(s:Frame)=>s.people[s.owner].hand.filter(i=>!s.flags.includes(key+"/"+families[catalog[i][1]]));
 const targets=(s:Frame)=>s.people.flatMap((p,i)=>p.life===0&&p.hp<p.cap&&!s.flags.includes(key+"/done/"+i)?[i]:[]);
-const ghost=(s:Frame)=>[...roster,...pilotRoster].find(h=>h.name===s.people[s.actor]?.general)?.skills??[];
+const ghost=(s:Frame):readonly string[]=>[...roster,...pilotRoster].find(h=>h.name===s.people[s.actor]?.general)?.skills??[];
 function retrials(s:Frame){
   const p=s.people[s.actor],skills=ghost(s);
   if(!p||p.life!==0)return [];
