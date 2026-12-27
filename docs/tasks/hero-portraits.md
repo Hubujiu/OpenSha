@@ -1,6 +1,8 @@
 # 逐将立绘制作任务
 
-**待认领** · `collab/hero-portraits` · 基于 [main 的 bd7d310](https://github.com/Hubujiu/OpenSha/commit/bd7d3105ff3ea439def2ccb6c0c443714a705758) · 2026-12-27
+**按批次认领** · `collab/hero-portraits` · 基于 [main 的 bd7d310](https://github.com/Hubujiu/OpenSha/commit/bd7d3105ff3ea439def2ccb6c0c443714a705758) · 2026-12-27
+
+C11 已由 Hubujiu / Codex 认领，从何进开始。按[批次表](hero-portraits/batches/C11.csv)核对当前进度。各批武将以 [Studio 定稿](https://github.com/Hubujiu/OpenSha/blob/main/.agents/skills/opensha-art/references/studio.md)为准，旧水墨人物画风停用。
 
 **每一位武将、每一个列出的版本都要有可交付的独立人物立绘。交无字母稿、透明人物与纸底分层、卡位预览、人物记录和授权凭据。** [BWIKI《武将图鉴》](https://wiki.biligame.com/msgs/武将图鉴)用于核对收录范围。这里提供的是工作清单，尚未新增成品或接入游戏。
 
@@ -34,9 +36,9 @@
 只使用原创或明确获准改编与分发的素材。禁止复制、描摹受保护的游戏资产或直接收录网站原画。网页可见、标注画师、二次转绘都不能证明授权。
 
 1. **认领一批。** 按批次表登记认领后，核对人物及其所处时代、身份与场景。原版、界、谋、神、国战分别核对，保留版本名。双将按一条一幅构图，两人都要清晰可辨。皮肤另列所属版本和皮肤名，不抵扣基础形象。遇到重名或异名先标待核，勿按拼音自动合并。
-2. **画出人物。** 依照 [opensha-art](https://github.com/Hubujiu/OpenSha/blob/main/.agents/skills/opensha-art/SKILL.md) 第五稿，水墨淡彩、半身、背景轻淡。每个版本提交一份无字 2∶3 PNG 母稿至 `style-review/masters/portraits/<id>.png`，建议 1024×1536，最低 720×1080。逐张另交透明人物和纸片背景，分别放在同目录的 `layers/<id>/figure.png` 与 `layers/<id>/paper.png`。破框时山水止于纸边。姓名、势力、体力、护甲、身份、队伍和各装备槽均由界面独立绘制。
+2. **画出人物。** 依照 [opensha-art](https://github.com/Hubujiu/OpenSha/blob/main/.agents/skills/opensha-art/SKILL.md) 的孙尚香疾跑定稿，按平滑低噪点、半写实国风、近 3D 立体感绘制。连续明暗塑造体积，手、衣袖或兵器遮住内框，外缘保留透明留白。每个版本提交一份无字 2∶3 PNG 母稿至 `style-review/masters/portraits/<id>.png`，建议 1024×1536，最低 720×1080。逐张另交透明人物和纸片背景，分别放在同目录的 `layers/<id>/figure.png` 与 `layers/<id>/paper.png`。破框时山水止于纸边。姓名、势力、体力、护甲、身份、队伍和各装备槽均由界面独立绘制。
 3. **逐张登记。** 先把人物记录放在本批次交付表。接入时再向 `.agents/skills/opensha-art/references/characters.json` 的 `characters` 填入唯一的 `id`（小写字母、数字、短横线）、带版本的 `name`、`portrait` 路径，以及 `face`、`build`、`pose`、`palette`、`contrast`（与最相似武将的区别）。同一人物的不同版本如经审查允许复用，逐版登记同一母稿依据、适配及预览，不得直接勾选完成。若分支含 [#2](https://github.com/Hubujiu/OpenSha/pull/2) 的 826 条 `drafts`，只将匹配的待绘文字档案移入，勿重复登记或按草案数计成图。同步替换 `art/heroes/` 导出图时才填 `render`。依 [ASSETS.md](https://github.com/Hubujiu/OpenSha/blob/main/ASSETS.md) 记录作者、来源、创作工具、许可与改动。项目原创美术按 CC BY 4.0 署名，第三方须有允许相应用途、改编和分发的授权凭据，权利未清先搁置。
-4. **一批一份 PR。** 在仓库根运行 `node tools/ci.mjs art`，查看 `.nsh/ci/reports/art/` 或 CI 对照图。遮名、去道具、缩到 112×160 卡位，复核面孔、剪影、手指、器物归属与裁切。改布局再用 `nsh run Paper.tsx` 查分层。逐条回填文件路径、PR 和审查结果，CI 通过且画风、辨识度及权利经人工确认后才计完成。保留第五稿夏侯惇基准。
+4. **一批一份 PR。** 在仓库根运行 `node tools/ci.mjs art`，查看 `.nsh/ci/reports/art/` 或 CI 对照图。遮名、去道具、缩到 112×160 卡位，复核面孔、剪影、手指、器物归属与裁切。改布局再用 `nsh run Paper.tsx` 查分层。逐条回填文件路径、PR 和审查结果，CI 通过且画风、辨识度及权利经人工确认后才计完成。第五稿只供纸牌布局与印签核对，不再指导人物画风。
 
 ### 已有试稿如何计数
 
