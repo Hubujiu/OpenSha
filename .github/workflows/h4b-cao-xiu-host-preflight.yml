@@ -1,0 +1,31 @@
+name: Cao Xiu exact real host preflight
+on:
+  push:
+    branches: ['dot/h4b-cao-xiu-host-preflight']
+    paths: ['.github/workflows/h4b-cao-xiu-host-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  actual-host-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: de60d4117991b2e42c372804862fd2826cbba928
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Actual Cao Xiu host checks without Lean
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin 4b76ba4dd03b80ec5d5496662f035416630821be
+          git show 4b76ba4dd03b80ec5d5496662f035416630821be:tools/h4b-cao-xiu-host-only.mjs > tools/h4b-cao-xiu-host-only.mjs
+          git rev-parse HEAD HEAD^{tree}
+          node --experimental-strip-types tools/h4b-cao-xiu-host-only.mjs
+          rm tools/h4b-cao-xiu-host-only.mjs
+          git diff --exit-code HEAD
