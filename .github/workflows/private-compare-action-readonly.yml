@@ -1,0 +1,30 @@
+name: Exact Yang comparison real Action host preflight
+on:
+  push:
+    branches: ['dot/h2-private-compare-action-candidate']
+    paths: ['.github/workflows/private-compare-action-readonly.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 4af5c8ce18abab0c4ad6c6c113870df0a566653d
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Previous isolated controls and actual canonical identity Action games
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "4af5c8ce18abab0c4ad6c6c113870df0a566653d"
+          test "$(git rev-parse 'HEAD^{tree}')" = "c24e3fcf4e5e276296bd3494315a5d06ec7ac72d"
+          node tools/compare-preflight/probe.mjs
+          node tools/compare-preflight/real-action.mjs --host-only
+          git diff --exit-code HEAD
