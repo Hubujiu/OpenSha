@@ -1,3 +1,4 @@
+import { defiance } from "./abilities/defiance.ts";
 import { strings } from "./abilities/strings.ts";
 import { handleSlot,insight } from "./abilities/slots.ts";
 import { counsel } from "./abilities/counsel.ts";
@@ -21,7 +22,7 @@ import { economy } from "./abilities/economy.ts";
 import { printed } from "./abilities/filters.ts";
 import { beforeDamageTraits,giftTraits,resolveTrait } from "./traits.ts";
 import { table, stored, gear, receive, move, discard } from "./movement.ts";
-import { damage, heal, lose } from "./damage.ts";
+import { damage, heal, lose, distress } from "./damage.ts";
 import { fall } from "./identity.ts";
 import { delayed, judgeResult, replaceJudge, startJudge, swapJudge, transfer } from "./judge.ts";
 import type { Effect, Game, Option } from "./model.ts";
@@ -37,6 +38,8 @@ import { detach, draw, emit, pick, randomIndex, remove, settle, trace } from "./
 type CardEffect = Exclude<Effect, { kind: "start" | "phase" | "skip" | "phaseBody" | "resume" | "next" | "extraTurn" }>;
 export function resolveEffect(g: Game, e: CardEffect) {
   switch (e.kind) {
+    case "defiance": defiance(g,e);break;
+    case "distress": distress(g,g.players[e.target],e.source);break;
     case "strings": strings(g,e);break;
     case "slots": handleSlot(g,e);break;
     case "insight": insight(g,e.actor);break;

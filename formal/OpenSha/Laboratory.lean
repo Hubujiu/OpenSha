@@ -1,5 +1,6 @@
 import OpenSha.Contest
 import OpenSha.Endowment
+import OpenSha.Defiance
 import OpenSha.Attachments
 import OpenSha.Tokens
 import OpenSha.TrialDeck
@@ -42,21 +43,27 @@ def Body.licensed (p : Body) (skill : String) := match skill with
   | "若愚" => p.captain && p.name == "刘禅"
   | _ => false
 
+def Body.exempt (p : Body) := p.name == "周泰" && !p.silenced && 0 < p.cap
+
 def Body.ok (p : Body) :=
-  p.life ≤ 2 && p.hp ≤ (p.cap : Int) && (p.life == 0) == decide (0 < p.hp) &&
+  p.life ≤ 2 && p.hp ≤ (p.cap : Int) && ((p.life == 0) == decide (0 < p.hp) || (p.life == 0 && p.exempt)) &&
     !p.name.isEmpty && decide p.spent.Nodup && p.spent.all p.licensed
 
 def grant (a b : Body) := !a.spent.contains "若愚" && b.spent.contains "若愚"
-def follows (a b : Body) :=
-  a.name == b.name && a.team == b.team && a.spent.isPrefixOf b.spent &&
-    a.captain == b.captain && decide (Endowment.run a.vitals b.changes (grant a b) = some b.vitals)
+def execute (c : Defiance.Evidence) (a b : Body) :=
+  if a.name = "周泰" then Defiance.run c a.vitals b.changes
+  else Endowment.run a.vitals b.changes (grant a b)
 
-theorem follows_sound {a b : Body} (h : follows a b) :
+def follows (c : Defiance.Evidence) (a b : Body) :=
+  a.name == b.name && a.team == b.team && a.spent.isPrefixOf b.spent &&
+    a.captain == b.captain && decide (execute c a b = some b.vitals)
+
+theorem follows_sound {c : Defiance.Evidence} {a b : Body} (h : follows c a b) :
     a.name = b.name ∧ a.team = b.team ∧ a.spent <+: b.spent ∧
-    a.captain = b.captain ∧ Endowment.run a.vitals b.changes (grant a b) = some b.vitals := by
+    a.captain = b.captain ∧ execute c a b = some b.vitals := by
   simpa [follows,and_assoc] using h
 
-theorem no_reset {a b : Body} (h : follows a b) :
+theorem no_reset {c : Defiance.Evidence} {a b : Body} (h : follows c a b) :
     ∀ k ∈ a.spent, k ∈ b.spent := fun _ already => (follows_sound h).2.2.1.subset already
 
 theorem count_unique {α : Type} [BEq α] [LawfulBEq α] {k : α} {xs : List α} (seen : k ∈ xs) (uniq : xs.Nodup) :
@@ -71,24 +78,31 @@ theorem count_unique {α : Type} [BEq α] [LawfulBEq α] {k : α} {xs : List α}
     · have neq : x ≠ k := fun e => uniq.1 (e.symm ▸ inside)
       simp [List.count_cons,neq,ih inside uniq.2]
 
-theorem limited_once {a b : Body} (h : follows a b) (ok : b.ok) {k : String} (used : k ∈ a.spent) :
+theorem limited_once {c : Defiance.Evidence} {a b : Body} (h : follows c a b) (ok : b.ok) {k : String} (used : k ∈ a.spent) :
     b.spent.count k = 1 := by
   have uniq : b.spent.Nodup := by
     simp only [Body.ok,Bool.and_eq_true,decide_eq_true_eq] at ok
     exact ok.1.2
   exact count_unique (no_reset h k used) uniq
 
-theorem no_unlogged_change {a b : Body} (h : follows a b) (none : b.changes = []) :
+theorem no_unlogged_change {c : Defiance.Evidence} {a b : Body} (h : follows c a b) (none : b.changes = []) :
     a.vitals = b.vitals := by
   have run := (follows_sound h).2.2.2.2
-  rw [none,Endowment.run] at run
+  unfold execute at run
   split at run
-  · contradiction
-  · exact Option.some.inj run
+  · simpa [none,Defiance.run] using run
+  · rw [none,Endowment.run] at run
+    split at run
+    · contradiction
+    · exact Option.some.inj run
 
-theorem no_revival {a b : Body} (h : follows a b) (dead : a.life = 2) :
+theorem no_revival {c : Defiance.Evidence} {a b : Body} (h : follows c a b) (dead : a.life = 2) :
     b.vitals = a.vitals := by
-  exact Endowment.no_revival (by simp [Body.vitals,dead]) (follows_sound h).2.2.2.2
+  have run := (follows_sound h).2.2.2.2
+  unfold execute at run
+  split at run
+  · exact Defiance.no_revival (by simp [Body.vitals,dead]) run
+  · exact Endowment.no_revival (by simp [Body.vitals,dead]) run
 
 structure Snapshot where
   pending : Option Nat
@@ -123,10 +137,19 @@ def present (s : Snapshot) := ((s.seats.filter (·.life != 2)).map Body.team).er
 def winners (s : Snapshot) := s.seats.zipIdx.filterMap fun (p,i) =>
   if p.team + 2 == s.result then some i else none
 
+def survival (s : Snapshot) (i : Nat) (p : Body) :=
+  if p.life = 0 ∧ p.hp ≤ 0 then p.exempt && Defiance.support s.locations i p.hp else true
+
+theorem living_witness {s : Snapshot} {i : Nat} {p : Body}
+    (ok : survival s i p) (active : p.life = 0) (low : p.hp ≤ 0) :
+    p.name = "周泰" ∧ p.silenced = false ∧ 0 < p.cap ∧ p.hp + (Defiance.ranks s.locations i).length = 1 ∧
+      (Defiance.ranks s.locations i).Nodup := by
+  simpa [survival,active,low,Body.exempt,Defiance.support,and_assoc] using ok
+
 def manifest (s : Snapshot) :=
   let n := s.seats.length
   2 ≤ n && n ≤ 10 && (s.seats.filter Body.captain).length ≤ 1 && s.seats.all Body.ok && decide (s.seats.map Body.name).Nodup &&
-    s.seats.zipIdx.all (fun (p,i) => Areas.legal s.locations i p.areas) &&
+    s.seats.zipIdx.all (fun (p,i) => Areas.legal s.locations i p.areas && survival s i p) &&
     s.locations.size == 162 && s.locations.all (fun z =>
       Attachments.present n z && (z < 3 || (s.seats[Attachments.owner z]?.map Body.life) != some 2)) &&
     if s.result == 0 then s.winners.isEmpty && s.actor < n && (s.seats[s.actor]?.map Body.life) != some 2
@@ -233,9 +256,12 @@ def equipment (s : Snapshot) (e : Step) :=
   (s.seats.zip e.next.seats).zipIdx.all fun ((a,b),i) =>
     Areas.transition a.name a.areas b.areas b.spent e.moves i
 
+def witness (s : Snapshot) (e : Step) (i : Nat) (a : Body) : Defiance.Evidence :=
+  ⟨s.seats.length,i,s.locations,e.moves,!a.silenced,e.next.curse == some i⟩
+
 def accepts (s : Snapshot) (e : Step) :=
   decide (Contest.admits.code.eval [s.result,s.revision,e.next.revision,s.actor,e.actor,e.stamp] = 1) &&
-    s.seats.length == e.next.seats.length && (s.seats.zip e.next.seats).all (fun (p,q) => follows p q) &&
+    s.seats.length == e.next.seats.length && (s.seats.zip e.next.seats).zipIdx.all (fun ((p,q),i) => follows (witness s e i p) p q) &&
     ledger s.seats.length s.locations e.moves == some e.next.locations && manifest e.next &&
       ((equipment s e && thresholds s e) && (resources s e.next && TrialDeck.run (piles s) e.moves == some (piles e.next))) && loss s e.next
 
@@ -245,7 +271,7 @@ def run : Snapshot → List Step → Option Snapshot
 
 theorem step_sound {s : Snapshot} {e : Step} (h : accepts s e) :
     s.result = 0 ∧ s.revision + 1 = e.next.revision ∧ s.actor = e.actor ∧ e.stamp = s.revision ∧
-    (∀ pair ∈ s.seats.zip e.next.seats, follows pair.1 pair.2) ∧
+    (∀ pair ∈ (s.seats.zip e.next.seats).zipIdx, follows (witness s e pair.2 pair.1.1) pair.1.1 pair.1.2) ∧
     ledger s.seats.length s.locations e.moves = some e.next.locations ∧ manifest e.next := by
   simp only [accepts,Bool.and_eq_true,decide_eq_true_eq,beq_iff_eq,List.all_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨clock,_⟩,players⟩,cards⟩,ok⟩,_⟩,_⟩ := h

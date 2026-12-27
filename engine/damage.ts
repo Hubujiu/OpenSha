@@ -1,3 +1,5 @@
+import { tryDefiance } from "./abilities/defiance.ts";
+import { has } from "./abilities/loadout.ts";
 import { protect } from "./abilities/provisions.ts";
 import { queryEvent, resolveQuery, signal } from "./ruleset/core.ts";
 import { dispatch } from "./triggers.ts";
@@ -23,10 +25,20 @@ export function heal(g: Game, p: Player, value: number) {
   emit(g, { type: "heal", actor: p.seat, amount });
   if(g.scenario.training)healedTraits(g,p,amount);
   dispatch(g,{point:"回复体力后",actor:p.seat,amount});
+  if(g.scenario.training && has(p,"不屈") && p.fields?.length){
+    if(!rescue && p.hp<=0)g.stack.push({kind:"distress",target:p.seat,source:null});
+    g.stack.push({kind:"defiance",actor:p.seat,name:"移创"});
+  }
 }
 
 function dying(g: Game, p: Player, source: number | null) {
   if (p.life !== "dying" || rule("life",p.hp,p.maxHp) !== 1) return;
+  if(g.scenario.training && tryDefiance(g,p,source))return;
+  distress(g,p,source);
+}
+
+export function distress(g:Game,p:Player,source:number|null) {
+  if(p.life!=="dying")return;
   emit(g, { type: "dying", actor: p.seat });
   if(g.contest) {
     revealDying(g,p);
