@@ -136,6 +136,10 @@ function emitResult(name,r){
  for(const n of r.neg){const x=structuredClone(r.trace);x.moves[n.at].next=n.next;lean(name+"-"+n.name,x,n.revision);}
  console.log("QIAN_REAL "+JSON.stringify(r.summary));
 }
+if(process.argv.includes("--foreign-fixed")){
+ const found=run(1,"win",true);assert.ok(found&&found.summary.prevented.length&&found.summary.foreignDamage.length&&found.summary.expired.length,"fixed other-source damage inside exact ward window");
+ emitResult("foreign-source-window",found);console.log("QIAN_FOREIGN_FIXED "+JSON.stringify({...found.summary,lean:hostOnly?"not-run":"verified"}));process.exit(0);
+}
 if(process.argv.includes("--probe-foreign")){
  let found=null,attempted=0,completed=0;
  for(let seed=0;seed<60&&!found;seed++){
