@@ -371,3 +371,4 @@ execFileSync(process.execPath,["--experimental-strip-types","tools/verify-physic
 execFileSync(process.execPath,["--experimental-strip-types","tools/verify-jingxie-crossbow.mjs","--lean"],{cwd:root,stdio:"inherit"});
 execFileSync(process.execPath,["--experimental-strip-types","tools/verify-jingxie-shield.mjs","--lean"],{cwd:root,stdio:"inherit"});
 execFileSync(process.execPath,["--experimental-strip-types","tools/verify-jingxie-bagua.mjs","--lean"],{cwd:root,stdio:"inherit"});
+execFileSync(process.execPath,["--experimental-strip-types","tools/verify-jingxie-lion.mjs","--lean"],{cwd:root,stdio:"inherit"});

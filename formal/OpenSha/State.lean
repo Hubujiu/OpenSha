@@ -374,16 +374,16 @@ def jingxieChoices (s : Frame) :=
   if jingxieStandard s && s.turn > 0 && s.phase == 3 && s.result == 0 && s.actor == s.owner then
     match s.people[s.actor]? with
     | some p => if p.general == "msgs-2457-classic" && p.life == 0 then
-        (if s.jingxie.baguaEnabled then [135,136,148,149,150] else if s.jingxie.shieldEnabled then [135,136,150] else [135,136]).filter (fun id => (p.hand.contains id || p.equipment.contains id) && !(s.jingxie.issued.any (fun e => e.card == id))) else []
+        (if s.jingxie.lionEnabled then [135,136,148,149,150,153] else if s.jingxie.baguaEnabled then [135,136,148,149,150] else if s.jingxie.shieldEnabled then [135,136,150] else [135,136]).filter (fun id => (p.hand.contains id || p.equipment.contains id) && !(s.jingxie.issued.any (fun e => e.card == id))) else []
     | none => []
   else []
 
 def jingxieValid (s : Frame) : Bool :=
   let ids := s.jingxie.issued.map (·.card)
-  if s.jingxie.baguaEnabled && !s.jingxie.shieldEnabled then false else
+  if (s.jingxie.lionEnabled && !s.jingxie.baguaEnabled) || (s.jingxie.baguaEnabled && !s.jingxie.shieldEnabled) then false else
   if ids.isEmpty && s.jingxie.offer.isEmpty then true else
     s.revision > 0 && jingxieStandard s && ids.eraseDups == ids &&
-    ids == (ids.filter (· == 135) ++ ids.filter (· == 136) ++ (if s.jingxie.baguaEnabled then ids.filter (· == 148) ++ ids.filter (· == 149) else []) ++ (if s.jingxie.shieldEnabled then ids.filter (· == 150) else [])) &&
+    ids == (ids.filter (· == 135) ++ ids.filter (· == 136) ++ (if s.jingxie.baguaEnabled then ids.filter (· == 148) ++ ids.filter (· == 149) else []) ++ (if s.jingxie.shieldEnabled then ids.filter (· == 150) else []) ++ (if s.jingxie.lionEnabled then ids.filter (· == 153) else [])) &&
     s.jingxie.issued.all (fun e => s.generals[e.issuer]? == some "msgs-2457-classic" && e.stamp > 0 && e.stamp <= s.revision) &&
     (s.jingxie.offer.isEmpty || (s.prompt == 2 && !s.keji && s.count == s.jingxie.offer.length+1 && s.jingxie.offer == jingxieChoices s))
 

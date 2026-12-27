@@ -13,6 +13,7 @@ structure JingxieState where
   offer : List Nat := []
   shieldEnabled : Bool := false
   baguaEnabled : Bool := false
+  lionEnabled : Bool := false
   deriving Lean.ToJson, Repr, DecidableEq
 
 /-- Missing rollout flags represent older replay versions. Explicit malformed values do not. -/
@@ -27,7 +28,8 @@ instance : Lean.FromJson JingxieState where
     let offer ← j.getObjValAs? (List Nat) "offer"
     let shieldEnabled ← rolloutFlag j "shieldEnabled"
     let baguaEnabled ← rolloutFlag j "baguaEnabled"
-    pure ⟨issued, offer, shieldEnabled, baguaEnabled⟩
+    let lionEnabled ← rolloutFlag j "lionEnabled"
+    pure ⟨issued, offer, shieldEnabled, baguaEnabled, lionEnabled⟩
 
 private def decodedFlags (raw : String) : Option (Bool × Bool) := do
   let j ← (Lean.Json.parse raw).toOption
@@ -47,5 +49,17 @@ private def decodedFlags (raw : String) : Option (Bool × Bool) := do
 #guard decodedFlags "{\"offer\":[]}" == none
 #guard decodedFlags "{\"issued\":[]}" == none
 #guard decodedFlags "null" == none
+
+private def decodedLion (raw : String) : Option Bool := do
+  let j ← (Lean.Json.parse raw).toOption
+  let state ← (Lean.fromJson? (α := JingxieState) j).toOption
+  pure state.lionEnabled
+
+#guard decodedLion "{\"issued\":[],\"offer\":[]}" == some false
+#guard decodedLion "{\"issued\":[],\"offer\":[],\"lionEnabled\":true}" == some true
+#guard decodedLion "{\"issued\":[],\"offer\":[],\"lionEnabled\":false}" == some false
+#guard decodedLion "{\"issued\":[],\"offer\":[],\"lionEnabled\":null}" == none
+#guard decodedLion "{\"issued\":[],\"offer\":[],\"lionEnabled\":1}" == none
+#guard decodedLion "{\"issued\":[],\"offer\":[],\"lionEnabled\":\"true\"}" == none
 
 end OpenSha

@@ -1,9 +1,9 @@
 import type {Game,Player,Judge} from "../model.ts";
 import type {Suit} from "../cards.ts";
-import {jingxieRegistry,jingxieTraits,maJunBaguaIdentity} from "./jingxie-overlay.ts";
+import {jingxieRegistry,jingxieTraits,maJunBaguaIdentity,maJunLionIdentity} from "./jingxie-overlay.ts";
 
 function activeProfile(g:Game,id:number){
- if(g.scenario.id!==maJunBaguaIdentity||(id!==148&&id!==149)||!g.jingxie?.entries.some(e=>e.card===id))return false;
+ if((g.scenario.id!==maJunBaguaIdentity&&g.scenario.id!==maJunLionIdentity)||(id!==148&&id!==149)||!g.jingxie?.entries.some(e=>e.card===id))return false;
  const r=jingxieRegistry(g.scenario.cards);
  if(jingxieTraits(r,g.jingxie,id,g.revision,g.players.length)?.kind!=="bagua")throw Error("Invalid live Jingxie Bagua profile");
  return true;

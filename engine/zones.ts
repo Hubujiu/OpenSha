@@ -1,3 +1,4 @@
+import {upgradedLion} from "./abilities/jingxie-lion.ts";
 import {liveCrossbowCard} from "./abilities/jingxie-live.ts";
 import {recordGuoDiscard} from "./abilities/msgs-17464.ts";
 import { has,suppressedArmor } from "./abilities/loadout.ts";
@@ -144,8 +145,10 @@ export function detach(g: Game, p: Player, card: CardId, first=true,reason?:"dis
     p.storage = [];
   }
   dispatch(g,{point:"离开装备区后",actor:p.seat,card});
-  if (g.scenario.cards[card].name === "白银狮子" && p.hp < p.maxHp && !suppressedArmor(g,p)) {
-    g.stack.push({ kind: "heal", actor: p.seat, amount: 1 });
+  if (slot==="armor" && !suppressedArmor(g,p) && g.scenario.cards[card].name === "白银狮子") {
+    // LIFO resolver: recover before drawing; drawing does not depend on lost HP.
+    if(upgradedLion(g,card))g.stack.push({kind:"draw",actor:p.seat,count:2});
+    if(p.hp<p.maxHp)g.stack.push({ kind: "heal", actor: p.seat, amount: 1 });
   }
   return gear(p.seat);
 }
