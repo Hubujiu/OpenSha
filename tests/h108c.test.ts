@@ -167,3 +167,28 @@ test("[msgs-2481-classic-sk-2482] 祈禳 acquired trick loses the mark when disc
   expect(g.drawPile.length).toBe(n);
   expect(restoreC(g,saveC(g)!)?.marked).toEqual([]);
 });
+
+import {sameAction} from "../engine/rules.ts";
+import {command} from "../engine/kernel.ts";
+import {beginUse,recognized} from "../engine/conversions.ts";
+test("[sk-2469] same cards and target cannot charge spear as 翊赞, wine has one virtual face",()=>{
+  const g=trial(2,["闪","决斗"]),w=take(g,"丈八蛇矛");
+  processCard(g,w,deck);equip(g,g.players[0],"weapon",w);
+  const [a,b]=g.players[0].hand,opts=yizanChoices(g,0,[a,b]);
+  const x=opts.find(x=>x.type==="play"&&x.as==="杀"&&x.target===1);
+  if(x?.type!=="play")throw Error("missing 翊赞");
+  const ordinary={...x,via:undefined};
+  const spear=legalActions(g).find(a=>sameAction(a,ordinary))!;
+  expect(sameAction(spear,x)).toBe(false);
+  expect(command(spear)).toEqual({...command(x),choice:0});
+  expect(command(x).choice).toBe(2469);
+  const raw=saveC(g)!;
+  expect(yizan(g,0,raw,spear)).toBe(false);
+  expect(saveC(g)).toBe(raw);
+  const wine=opts.find(a=>a.type==="play"&&a.as==="酒")!;
+  const rs=beginUse([],command(wine));
+  expect(recognized(rs,a,"闪","酒")).toBe(true);
+  expect(recognized(rs,b,"酒","酒")).toBe(false);
+  expect(beginUse([],command(spear))).toEqual([]);
+  expect(yizan(g,0,raw,wine)).toBe(true);
+});

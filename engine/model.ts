@@ -181,11 +181,11 @@ export type Prompt =
 export type Action = { actor: Seat; at: number } & (
   | { type: "choose"; index: number }
   | { type: "activate"; name: string }
-  | { type: "play"; card: CardId; target: Seat | null; extra?: Seat[]; as?: string; materials?: CardId[] }
+  | { type: "play"; card: CardId; target: Seat | null; extra?: Seat[]; as?: string; materials?: CardId[]; via?: "msgs-2468-classic/sk-2469" }
   | { type: "recast"; card: CardId }
   | { type: "end" }
   | { type: "discard"; card: CardId }
-  | { type: "respond"; card: CardId; as?: string; materials?: CardId[] }
+  | { type: "respond"; card: CardId; as?: string; materials?: CardId[]; via?: "msgs-2468-classic/sk-2469" }
   | { type: "pass" }
 );
 

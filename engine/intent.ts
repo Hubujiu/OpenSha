@@ -30,6 +30,8 @@ export const unlimited = (p: Person, costs: number[]) => has(p,"咆哮") || equi
 
 // Verify an actual submitted card without relying on the menu of legal moves.
 function material(s: Frame, p: Person, c: Command): boolean {
+  // A skill-tagged payment must never acquire ordinary spear authority.
+  if(c.choice!==0)return false;
   if (c.costs.length === 2) return equipped(p) === "丈八蛇矛" && c.name === "杀" && c.costs.every(i=>held(p,i));
   if (c.costs.length !== 1) return false;
   const i = c.costs[0];

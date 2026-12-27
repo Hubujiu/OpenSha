@@ -522,7 +522,7 @@ export function sameAction(a: Action, b: Action): boolean {
   if (a.type === "choose" && b.type === "choose") return a.index === b.index;
   if (a.type === "activate" && b.type === "activate") return a.name === b.name;
   if ((a.type === "play" || a.type === "respond") && (b.type === "play" || b.type === "respond") &&
-    (a.as !== b.as || !sameIds(a.materials,b.materials))) return false;
+    (a.via !== b.via || a.as !== b.as || !sameIds(a.materials,b.materials))) return false;
   if (a.type === "play" && b.type === "play" && !sameIds(a.extra,b.extra)) return false;
   if (("card" in a) !== ("card" in b) || ("target" in a) !== ("target" in b)) return false;
   return (!("card" in a) || ("card" in b && a.card === b.card)) &&

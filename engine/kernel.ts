@@ -101,9 +101,13 @@ export function project(g: Game) {
 }
 
 export function command(a: Action) {
+  // Only choose uses a menu index. For play/reply zero denotes a legacy
+  // declaration, positive values identify an explicit conversion source.
+  const via=a.type==="play" || a.type==="respond"?a.via:undefined;
+  if(via!==undefined && via!=="msgs-2468-classic/sk-2469")throw Error("Unknown conversion source");
   return {
     name:a.type === "activate" ? a.name : a.type === "play" || a.type === "respond" ? a.as ?? "" : "",
-    stamp:a.at, actor:a.actor, kind:actionCode[a.type], choice:a.type === "choose" ? a.index : 0,
+    stamp:a.at, actor:a.actor, kind:actionCode[a.type], choice:a.type === "choose" ? a.index : via ? 2469 : 0,
     costs:a.type === "play" || a.type === "respond" ? a.materials ?? [a.card] : "card" in a ? [a.card] : [],
     targets:a.type === "play" && a.target !== null ? [a.target,...a.extra ?? []] : [],
   };

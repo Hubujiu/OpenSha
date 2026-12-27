@@ -166,8 +166,10 @@ export function yizanChoices(g:Trial,actor:number,ids:number[]):Action[]{
   const card=ids.find(id=>!p.hand.includes(id))??ids[0];
   const materials=card===ids[0]?ids.slice():[card,ids[0]];
   const basics=g.scenario.cards.filter(c=>c.family==="基本");
-  if(q.kind!=="play")return responses(g,q,[...new Set(basics.map(c=>c.name))].map(as=>({card,as,materials})));
-  return declarations(g,q,card).flatMap(a=>a.type==="play" && basics.some(c=>c.name===a.as)?[{...a,materials}]:[]);
+  const via="msgs-2468-classic/sk-2469" as const;
+  if(q.kind!=="play")return responses(g,q,[...new Set(basics.map(c=>c.name))].map(as=>({card,as,materials})))
+    .flatMap(a=>a.type==="respond"?[{...a,via}]:[]);
+  return declarations(g,q,card).flatMap(a=>a.type==="play" && basics.some(c=>c.name===a.as)?[{...a,materials,via}]:[]);
 }
 export function yizan(g:Trial,actor:number,raw:string,selection:Action|null){
   if(!selection || !restoreC(g,raw) || (selection.type!=="play" && selection.type!=="respond"))return false;

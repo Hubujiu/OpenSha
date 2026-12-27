@@ -99,6 +99,7 @@ def recast (s : Frame) (p : Person) (c : Command) :=
 /-- Conversion has to be witnessed by the physical cards and an actual
 skill or weapon. Ownership and disjointness are checked by the outer gate. -/
 def material (s : Frame) (p : Person) (c : Command) : Bool :=
+  c.choice == 0 &&
   match c.costs with
   | [i] =>
     let face := aliasOf s p i
@@ -115,12 +116,18 @@ def material (s : Frame) (p : Person) (c : Command) : Bool :=
   | [i,j] => weapon p == "丈八蛇矛" && c.name == "杀" && held p i && held p j
   | _ => false
 
+theorem explicit_source_not_spear {s : Frame} {p : Person} {c : Command}
+    (h : c.choice ≠ 0) : material s p c = false := by
+  simp [material,h]
+
 theorem physical_or_spear {s : Frame} {p : Person} {c : Command}
     (ok : material s p c) :
     c.costs.length = 1 ∨
     (c.costs.length = 2 ∧ weapon p = "丈八蛇矛" ∧ c.name = "杀" ∧
       ∀ i ∈ c.costs, held p i = true) := by
   unfold material at ok
+  rw [Bool.and_eq_true] at ok
+  have ok := ok.2
   split at ok
   · left; simp_all only [List.length_singleton]
   · rename_i i j h
