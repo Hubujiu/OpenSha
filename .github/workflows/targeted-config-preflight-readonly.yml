@@ -1,0 +1,33 @@
+name: Validate actual historical targeted CI configurations
+on:
+  push:
+    branches: ['dot/ci-targeted-preflight-config']
+    paths: ['.github/workflows/targeted-config-preflight-readonly.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 3495840d7d0c110e1874b46f20edbb7c93c0f50f
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Read pinned real workflow and checkout objects, no workflow execution
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "3495840d7d0c110e1874b46f20edbb7c93c0f50f"
+          test "$(git rev-parse 'HEAD^{tree}')" = "ff2d5c7888b2198226cb45ca56d17d3b6badde75"
+          for pin in 62a1a7ba67dab675987ae8c03f67889292dffb6f 84d2a4bf498cffffeaa372579e17b9bdcb5784d5 181b21c9dfeab624473b6f28b73b9e7f4148b23e f8bc2708aac809db685b6446ce3c0c0d7f963541 2307dfbeae20c94163da9485637664ae41e31b86 8016c3920e05de9adac7e22c514a9a26ecba233d 5aa7ee4bfff3630774870f14bff8ecc0ee07fb7b 7eacb7c0c1618ddde4bacc8014a99eb7d36c01d8 3dcedd569ba182ea968100ec49e62ea5542c51b9; do
+            if ! git cat-file -e "$pin^{commit}"; then git fetch --no-tags origin "$pin"; fi
+            git cat-file -e "$pin^{commit}"
+          done
+          node --test tools/ci/preflight-workflow.test.mjs
+          git diff --exit-code HEAD
