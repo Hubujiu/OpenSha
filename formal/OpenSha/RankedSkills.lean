@@ -178,12 +178,51 @@ def slashDisposition (s : Frame) (e : Entry) :=
     (choice+1 < s.count && (s.pilot.dodges.isEmpty || choice%2 == 1)) ||
     !e.next.transfers.any (fun m => m.src == 2 && Routing.kind m.dst == 3 && s.pilot.slash.contains m.id)
 
+-- A separate ranked-only check for the fixed classic Jie Guo Jia pilot.
+-- Menu ordering is reconstructed from actual hand, living seats and resolving cards.
+-- The published host trace identifies the tagged decision window; this does not
+-- prove that a host can never omit an entire trigger window.
+def guojiaTag (s : Frame) :=
+  ["h4Envy", "h4Draw", "h4Gift0", "h4Gift1"].contains s.pilot.tag
+
+def guojiaCheck (s : Frame) (e : Entry) :=
+  if !guojiaTag s then true else
+  let t := e.next
+  let c := e.action
+  let hand := 3 + 4*s.actor
+  let owned := s.people[s.actor]?
+  let alive := (List.range s.people.length).filter fun i =>
+    i != s.actor && s.people[i]?.any (fun x => x.life == 0)
+  let options := (owned.map (·.hand)).getD [] |>.flatMap fun card =>
+    alive.map fun seat => (card,seat)
+  let received := t.transfers.filter fun m => m.src == 2 && m.dst == hand
+  let drawn := t.transfers.filter fun m => m.src == 0 && m.dst == hand
+  let gifted := t.transfers.filter fun m => m.src == hand && alive.any (fun i => m.dst == 3+4*i)
+  let own := owned.any (fun p => p.general == "msgs-2048-classic" && p.life == 0)
+  own && s.prompt == 2 && c.kind == 0 && c.actor == s.actor &&
+  if s.pilot.tag == "h4Envy" then
+    s.count == 2 && (if c.choice == 0 then
+      s.resolving.getLast?.any (fun id => received.head?.any (fun m => m.id == id))
+      else received.isEmpty)
+  else if s.pilot.tag == "h4Draw" then
+    s.count == 2 && (if c.choice == 0 then
+      drawn.length == min 2 (s.draw.length+s.discard.length) &&
+      (t.pilot.tag != "h4Gift1")
+      else drawn.isEmpty && t.pilot.tag != "h4Gift0" && t.pilot.tag != "h4Gift1")
+  else
+    s.count == options.length + 1 &&
+    match options[c.choice]? with
+    | none => gifted.isEmpty && t.pilot.tag != "h4Gift0" && t.pilot.tag != "h4Gift1"
+    | some (card,seat) => gifted.head?.any (fun m => m.id == card && m.dst == 3+4*seat) &&
+      (if s.pilot.tag == "h4Gift1" then t.pilot.tag != "h4Gift0" && t.pilot.tag != "h4Gift1"
+       else t.pilot.tag != "h4Gift0")
+
 def aligned (s : Frame) : List Entry → List Contest.Replay.Step → Bool
   | [], [] => true
   | e :: es, t :: ts =>
     e.action.actor == t.actor && e.action.stamp == t.stamp &&
     (if s.prompt == 1 then t.pick == some e.action.choice else t.pick.isNone) &&
-    Kernel.authorizes s e.action && e.next.transfers == t.moves && slashDisposition s e &&
+    Kernel.authorizes s e.action && e.next.transfers == t.moves && slashDisposition s e && guojiaCheck s e &&
     t.moves.all (fun m => !(m.src == 1 && Routing.kind m.dst == 3) ||
       -- PilotReplay.selection separately binds every dodge to the preceding
       -- physical response ticket, ballot index and eligible recipient.
