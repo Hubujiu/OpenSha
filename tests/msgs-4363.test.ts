@@ -1,10 +1,10 @@
 import { expect,test } from "nsh/test";
 import { bindJiang,cues,daizui,daoshuChoice,disguise,guessDaoshu,jianggan,openDaoshu,returnShi,
   type JiangState } from "../engine/abilities/msgs-4363.ts";
-import { bench } from "./lab.ts";
-import { choose,take } from "./position.ts";
+import { bench,fixture } from "./lab.ts";
+import { choose,pass,take } from "./position.ts";
 import { checkState } from "../engine/invariants.ts";
-import { attached,deck,hand,move,processCard,table } from "../engine/movement.ts";
+import { attached,deck,hand,move,processCard,table,trash } from "../engine/movement.ts";
 import { settle } from "../engine/zones.ts";
 
 function start(){
@@ -108,4 +108,36 @@ test("[sk-4365] reject stale return and leave other attachments with the source"
   expect(g.transfers.slice(-2).map(m=>[m.id,m.src,m.dst])).toEqual([
     [card,attached(1),table],[card,table,hand(1)]]);
   checkState(g);
+});
+
+test("[sk-4365] source dies before return: native cleanup discards Shi once across rescue replay",()=>{
+  const {g,s}=start(),card=take(g,"杀");
+  processCard(g,card,deck);
+  const hit={kind:"damage",source:1,target:0,damage:4,nature:"normal",spread:false,card} as const;
+  expect(daizui(g,s,1,hit,4,card,true)).toEqual(cues.attach);
+  settle(g,card);
+  const dying=fixture(g,{kind:"loseHp",target:1,amount:g.players[1].hp});
+  expect(dying.prompt?.kind).toBe("rescue");
+  expect(dying.players[1].fields).toEqual([card]);
+  const checkpoint=JSON.stringify({dying,s});
+  function replay(position:typeof dying,state:JiangState){
+    let next=position;
+    for(let i=0;i<3 && next.prompt?.kind==="rescue";i++)next=pass(next);
+    expect(next.players[1].life).toBe("dead");
+    expect(next.players[1].fields).toEqual([]);
+    expect(next.transfers.filter(t=>t.id===card).map(t=>[t.src,t.dst])).toEqual([[attached(1),trash]]);
+    const cleared=JSON.stringify(next);
+    expect(returnShi(next,state)).toBe(false);
+    expect(state.shi).toBe(undefined);
+    expect(state.spent).toBe(true);
+    expect(returnShi(next,state)).toBe(false);
+    settle(next,card);
+    expect(JSON.stringify(next)).toBe(cleared);
+    expect(next.discardPile.filter(id=>id===card)).toHaveLength(1);
+    expect(next.players.some(p=>p.hand.includes(card))).toBe(false);
+    checkState(next);
+    return {events:next.events,transfers:next.transfers,discard:next.discardPile,state};
+  }
+  const restored=JSON.parse(checkpoint);
+  expect(replay(restored.dying,restored.s)).toEqual(replay(dying,s));
 });
