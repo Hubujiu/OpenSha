@@ -53,7 +53,7 @@ function victims(g:Game,t:Player) {
   return tigerVictims(t.seat,g.players.map(q=>({seat:q.seat,alive:q.life==="alive",inRange:threatens(g,t,q.seat)})));
 }
 export function h4Actives(g:Game,p:Player) {
-  if((!g.scenario.identity && !(g.scenario.contest==="pairs" && g.scenario.ranked?.versionKey===qiangxi.versionKey)) || !h4Heroes.some(h=>h.versionKey===p.general?.versionKey))return [];
+  if((!g.scenario.identity && !(g.scenario.contest==="pairs" && (g.scenario.ranked?.versionKey===qiangxi.versionKey || g.scenario.ranked?.versionKey===quhu.versionKey))) || !h4Heroes.some(h=>h.versionKey===p.general?.versionKey))return [];
   return [...(assault(g,p).length?[qiangxi.key]:[]),...(tiger(g,p).length?[quhu.key]:[])];
 }
 export function h4Menu(g:Game,actor:number,name:string) {
