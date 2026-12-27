@@ -31,7 +31,7 @@ function run(seed,desired){
  let outcome=null,compareAt=-1;
  for(let i=0;i<2500&&m.state.prompt;i++){
   const g=m.state,q=g.prompt,v=perspective(g,q.actor),before=project(g),tag=before.pilot.tag;
-  assert.ok(!v.actions.some(a=>a.type==="activate"&&a.name===version+"/sk-3667"),"borrow remains disabled");
+  assert.ok(!v.actions.some(a=>a.type==="activate"&&a.name===version+"/sk-3667"),"borrow must remain reactive rather than manually activated");
   const targetIndex=v.candidates.findIndex(h=>h.versionKey===version);
   let a;
   if(g.draft&&targetIndex>=0)a=v.actions[targetIndex];
@@ -91,4 +91,4 @@ for(const wanted of ["owner-win","peer-win","tie"]){
  lean(wanted,found.trace);for(const n of found.neg){const copy=structuredClone(found.trace);copy.moves[n.at].next=n.b;lean(wanted+"-"+n.name,copy,true);}
  console.log("REAL_HANNAN "+JSON.stringify(found.summary));summaries.push(found.summary);
 }
-console.log("HANNAN_TOTAL "+JSON.stringify({games:summaries.length,moves:summaries.reduce((n,s)=>n+s.moves,0),negatives:summaries.reduce((n,s)=>n+s.negative,0),privateSteps:summaries.reduce((n,s)=>n+s.privateSteps,0),restores:summaries.reduce((n,s)=>n+s.restores,0),lean:hostOnly?"not-run":"verified",scope:"exact experimental 扞难 only; 借兵 disabled; no shared registration"}));
+console.log("HANNAN_TOTAL "+JSON.stringify({games:summaries.length,moves:summaries.reduce((n,s)=>n+s.moves,0),negatives:summaries.reduce((n,s)=>n+s.negative,0),privateSteps:summaries.reduce((n,s)=>n+s.privateSteps,0),restores:summaries.reduce((n,s)=>n+s.restores,0),lean:hostOnly?"not-run":"verified",scope:"exact experimental 扞难 scenarios; reactive 借兵 can coexist; no shared registration"}));

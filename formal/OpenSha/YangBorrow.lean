@@ -11,6 +11,11 @@ def orderedOpen (xs : List Nat) (last : Nat) : Bool :=
   match xs with
   | [] => true
   | x::rest => x > last && orderedOpen rest x
+def scope (s : Frame) : Bool :=
+  let x := s.pilot
+  (s.revision != 0 && s.people.any (fun p => p.general == version)) ||
+    (x.yangDamage.isEmpty && x.yangClosed.isEmpty && x.yangReceipt.isEmpty && x.yangOpen.isEmpty &&
+      x.yangEquipment.isEmpty && x.tag != "yangBorrow" && x.yangMenuHit == 0 && x.yangRng == 0 && x.yangTargets.isEmpty)
 def menu (s : Frame) : Bool :=
   let x := s.pilot
   decide x.yangOpen.Nodup && orderedOpen x.yangOpen 0 &&
@@ -69,7 +74,7 @@ def accepts (s t : Frame) (c : Command) : Bool :=
   let added := q.yangDamage.drop p.yangDamage.length
   let keys := added.map (fun h => (h.actor,h.index))
   let wanted := expected t
-  equipment s t && menu s && menu t && q.yangDamage.take p.yangDamage.length == p.yangDamage &&
+  scope s && scope t && equipment s t && menu s && menu t && q.yangDamage.take p.yangDamage.length == p.yangDamage &&
     decide (q.yangDamage.map (·.seq)).Nodup && ordered added ((p.yangDamage.getLast?).map (·.seq) |>.getD 0) &&
     added.all (damageValid t) && keys.length == wanted.length && decide keys.Nodup &&
     wanted.all keys.contains && q.yangOpen.all (fun id => p.yangOpen.contains id || added.any (fun h => h.seq == id)) &&

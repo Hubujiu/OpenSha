@@ -3,6 +3,7 @@ import {catalog} from "../generated.ts";
 import {hand,gear,table,trash} from "../movement.ts";
 const version="msgs-3664-classic",same=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b),unique=(xs:number[])=>new Set(xs).size===xs.length;
 const pool=(s:Frame,t:number)=>[...s.people[t].hand,...s.people[t].equipment];
+const scope=(s:Frame)=>s.revision!==0&&s.people.some(p=>p.general===version)||(!s.pilot.yangDamage.length&&!s.pilot.yangClosed.length&&!s.pilot.yangReceipt.length&&!s.pilot.yangOpen.length&&!s.pilot.yangEquipment.length&&s.pilot.tag!=="yangBorrow"&&s.pilot.yangMenuHit===0&&s.pilot.yangRng===0&&!s.pilot.yangTargets.length);
 const menu=(s:Frame)=>{
  const x=s.pilot,h=x.yangDamage.find(h=>h.seq===x.yangMenuHit);
  if(!unique(x.yangOpen)||!same(x.yangOpen,[...x.yangOpen].sort((a,b)=>a-b))||x.yangOpen.some(id=>x.yangClosed.includes(id)||!x.yangDamage.some(h=>h.seq===id)))return false;
@@ -29,7 +30,7 @@ function equipment(s:Frame,t:Frame){
 }
 export function yangBorrowMatches(s:Frame,t:Frame,c:Command){
  const p=s.pilot,q=t.pilot;
- if(!equipment(s,t)||!menu(s)||!menu(t)||!same(q.yangDamage.slice(0,p.yangDamage.length),p.yangDamage)||!unique(q.yangDamage.map(h=>h.seq)))return false;
+ if(!scope(s)||!scope(t)||!equipment(s,t)||!menu(s)||!menu(t)||!same(q.yangDamage.slice(0,p.yangDamage.length),p.yangDamage)||!unique(q.yangDamage.map(h=>h.seq)))return false;
  const added=q.yangDamage.slice(p.yangDamage.length);
  if(added.some((h,i)=>h.seq<=(i?added[i-1].seq:p.yangDamage.at(-1)?.seq??0)||h.revision!==t.revision||h.source<0||h.source>t.people.length||
    t.people[h.actor]?.general!==version||h.amount<=0||t.people[h.actor].changes[h.index]?.kind!==0||t.people[h.actor].changes[h.index]?.amount!==h.amount))return false;

@@ -48,8 +48,14 @@ function run(seed,policy){
    rejected(m,{...a,actor:(q.actor+1)%g.players.length});rejected(m,{...a,at:a.at-1});rejected(m,{...a,index:9999});
    const rec=restore(mode,encode(m));assert.deepEqual(rec.state,g);assert.deepEqual(submit(rec,a).state,submit(m,a).state);
   }
+  if(!a&&policy==="lightning")a=v.actions.find(x=>x.type==="play"&&g.scenario.cards[x.card]?.name==="闪电");
   a??=chooseBotAction({...v,actions:v.actions.filter(a=>!(a.type==="activate"&&a.name===version+"/sk-3668"))});
   m=submit(m,a);checkState(m.state);const next=project(m.state);trace.moves.push({action:command(a),next});
+  if(i===0){
+   const x=structuredClone(next);x.pilot.yangClosed=[1];
+   assert.equal(yangBorrowMatches(before,x,command(a)),false);assert.throws(()=>certify(before,x,command(a)));
+   neg.push({name:"foreign-draft-ticket",at:i,next:x});
+  }
   if(borrow){
    const events=m.state.events.filter(e=>e.seq>g.sequence),cue=events.filter(e=>e.type==="skill"&&e.origin?.versionKey===version&&e.origin.skillId==="sk-3667");
    assert.ok(m.state.yangBorrowClosed.includes(step.hit.seq));
@@ -88,6 +94,23 @@ function run(seed,policy){
  assert.equal(new Set(checks.map(c=>c.hit)).size,checks.length,"each real wound offered at most once");
  assert.deepEqual(restore(mode,encode(m)).state,m.state);
  return {trace,neg,summary:{seed,policy,steps:trace.moves.length,checks,negatives:neg.map(n=>n.name),save:sha(encode(m)),trace:sha(JSON.stringify(trace)+"\n"),result:m.state.result}};
+}
+if(process.argv.includes("--seed12")){
+ const r=run(12,"hand");assert.ok(r,"seed12 must finish");
+ assert.ok(r.summary.checks.some(x=>x.amount===2&&x.target!==null&&x.publicCues===1),"actual two-point single borrow");
+ lean("seed12",r.trace);for(const n of r.neg){const bad=structuredClone(r.trace);bad.moves[n.at].next=n.next;lean("seed12-"+n.name,bad,true);}
+ console.log("JIEBING_SEED12 "+JSON.stringify({...r.summary,lean:hostOnly?"not-run":"verified"}));process.exit(0);
+}
+if(process.argv.includes("--probe-lightning")){
+ let found=null,attempted=0,completed=0;
+ for(let seed=0;seed<80&&!found;seed++){
+  const r=run(seed,"lightning");attempted++;
+  if(!r)continue;completed++;
+  if(r.summary.checks.some(x=>x.source===null&&x.target!==null)){
+    found=r.summary;lean("lightning-source-free",r.trace);for(const n of r.neg){const bad=structuredClone(r.trace);bad.moves[n.at].next=n.next;lean("lightning-source-free-"+n.name,bad,true);}
+  }
+ }
+ console.log("JIEBING_LIGHTNING "+JSON.stringify({attempted,completed,found,lean:hostOnly?"not-run":"verified-found-only"}));process.exit(0);
 }
 if(process.argv.includes("--seed2")){
  const r=run(2,"hand");assert.ok(r,"seed2 must finish");
