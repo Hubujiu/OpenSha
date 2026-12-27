@@ -7,7 +7,7 @@ import {resolve} from "node:path";
 import sharp from "sharp";
 import {measure} from "./style.mjs";
 
-import {records,ref,control,proofs,masterDir,renderDir} from "./paths.mjs";
+import {records,ref,layout,control,proofs,masterDir,renderDir} from "./paths.mjs";
 
 const read=file=>JSON.parse(readFileSync(file,"utf8"));
 const {characters:cast,drafts=[]}=read(records);
@@ -22,8 +22,8 @@ const report=[],errors=[],seen=new Set();
 const digest=f=>createHash("sha256").update(readFileSync(f)).digest("hex");
 const clean=s=>s.normalize("NFKC").replace(/[\p{P}\s]/gu,"").toLowerCase();
 const owners=new Map();
-const anchor=cast.find(c=>c.portrait===ref);
-assert.ok(anchor,"Missing V5 anchor");
+const anchor=cast.find(c=>c.portrait===layout);
+assert.ok(anchor,"Missing card layout proof");
 function register(file,c){
   assert.ok(existsSync(file)&&statSync(file).isFile(),c.id+" missing "+file);
   assert.ok(!owners.has(file),"Duplicate file "+file);
@@ -43,7 +43,7 @@ for(const c of drafts){
 const originals=new Map();
 for(const c of cast){
   assert.ok(c.portrait?.trim(),c.id+" missing portrait");
-  if(c.portrait!==ref)assert.match(c.portrait,/^style-review\/masters\/portraits\/[a-z0-9_-]+\.(png|jpe?g|webp)$/i);
+  if(c.portrait!==layout)assert.match(c.portrait,/^style-review\/masters\/portraits\/[a-z0-9_-]+\.(png|jpe?g|webp)$/i);
   register(c.portrait,c);
   if(c.render){
     assert.match(c.render,/^art\/heroes\/[a-z0-9_-]+\.(png|jpe?g|webp)$/i);
@@ -65,46 +65,46 @@ for(const dir of [masterDir,renderDir]){
 const refMetrics=await measure(ref);
 function reasons(m){
   const out=[];
-  if(m.mean<95||m.mean>221||m.dark>.23)out.push("明暗分布");
-  if(m.vivid>.14||m.color>68)out.push("高饱和色块");
-  if(m.hard>.065)out.push("硬轮廓");
-  if(m.noise>6.2)out.push("高频笔触或噪点");
+  if(m.mean<95||m.mean>221||m.dark>.35)out.push("明暗分布");
+  if(m.vivid>.25||m.color>68)out.push("高饱和色块");
+  if(m.hard>.145)out.push("硬轮廓");
+  if(m.noise>6.8)out.push("高频笔触或噪点");
   return out;
 }
-assert.equal(reasons(refMetrics).length,0,"V5 reference outside style envelope");
-// The earlier sharp portrait must not pass as a substitute for the ink wash.
+assert.equal(reasons(refMetrics).length,0,"Studio reference outside style envelope");
+// Keep detecting the very dark, high-frequency negative control.
 assert.ok(reasons(await measure(control)).length>=2,"style control lost separation");
 const compared=new Set();
 for(const [file,c] of owners){
   if(!inspect(file))continue;
   const master=file===c.portrait;
-  const m=file===ref?refMetrics:await measure(file);
+  const m=await measure(file);
   const issues=reasons(m);
   const ratio=m.width/m.height;
   const fatal=[];
   if(master&&(ratio<.63||ratio>.71))fatal.push("画幅偏离 2:3");
   if(master&&(m.width<720||m.height<1080))fatal.push("母版小于 720×1080");
   if(m.contrast<18)fatal.push("画面接近空白");
-  if(m.vivid>.4||m.noise>11||issues.length>=2)fatal.push("偏离水墨基准");
+  if(m.vivid>.4||m.noise>11||issues.length>=2)fatal.push("偏离 Studio 明暗、色彩或平滑度范围");
   const result={file,character:c.name,measurements:m,review:issues,blocking:fatal};
   report.push(result);
   if(fatal.length)errors.push(file+" "+fatal.concat(issues).join("、"));
   console.log(file,issues.length?"人工复核 "+issues.join("、"):"在参考范围内");
-  if(file!==ref&&!compared.has(c.id)&&!(c===anchor&&all)){
+  if(c!==anchor&&!compared.has(c.id)){
     compared.add(c.id);
-    const thumb=path=>sharp(path).resize(384,576,{fit:"contain",background:"#f8eed9"}).png().toBuffer();
+    const thumb=path=>sharp(path).flatten({background:"#f8eed9"}).resize(384,576,{fit:"contain",background:"#f8eed9"}).png().toBuffer();
     const [left,right]=await Promise.all([thumb(ref),thumb(file)]);
     await sharp({create:{width:784,height:576,channels:3,background:"#453e38"}})
       .composite([{input:left,left:0,top:0},{input:right,left:400,top:0}])
       .jpeg({quality:92}).toFile(resolve(reports,c.id+(master?"-master":"-print")+".jpg"));
   }
 }
-writeFileSync(reports+"/review.json",JSON.stringify({baseline:refMetrics,portraits:report},null,2)+"\n");
+writeFileSync(reports+"/review.json",JSON.stringify({reference:ref,baseline:refMetrics,portraits:report},null,2)+"\n");
 if(process.env.GITHUB_STEP_SUMMARY){
   const summary=report.map(r=>"- "+r.character+" `"+r.file+"`　"+(r.blocking.length?"需修改 "+r.blocking.join("、"):r.review.length?"请复核 "+r.review.join("、"):"风格初筛通过"));
   if(!report.length)summary.push("人物记录已核对，无需重新分析图片。");
   appendFileSync(process.env.GITHUB_STEP_SUMMARY,["### 武将风格初筛",...summary,
-    compared.size?"在 opensha-review 查看对照图，左侧是第五稿，右侧是候选图。":"",
+    compared.size?"在 opensha-review 查看对照图，左侧是 Studio 孙尚香疾跑定稿，右侧是候选图。":"",
     "只筛查明显偏差。神态、体型与撞脸由人审。",""].join("\n"));
 }
 assert.equal(errors.length,0,errors.join("\n"));
