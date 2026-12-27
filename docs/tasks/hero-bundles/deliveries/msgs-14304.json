@@ -1,0 +1,241 @@
+{
+  "owner": "H3",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "version": "经典",
+  "faction": "魏",
+  "excluded": [
+    "国战"
+  ],
+  "ranked": {
+    "season": "2026 S12",
+    "notice": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+    "roster": "https://www.sanguosha.cn/storage/uploads/images/aofdzET6sdBLNR4y2bC3sMQ3ful9w2Ij87qpe4sR.png",
+    "position": "2026 S12 名单未列该版，不开放。",
+    "sha256": "93741a9fa8a2f182812efa087ca81a3bbd1437bd57ead9e90abda36e70c4967a",
+    "liveEligibility": "pending · 只验证 2026 S12 名单，未确认当前线上资格。"
+  },
+  "approved": false,
+  "source_verified": "待复核",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待核",
+  "skills_tested": "待复核",
+  "independent_review": "待复核",
+  "author": "OpenSha H3 / Codex 原创简介及台本，逐字字幕同台本。",
+  "recording": "无声线许可，未录音。只对已确认的公开事件按序号触发，隐将、取消、拒绝和恢复旧序号静默。无独立状态分支。",
+  "batch": "C23",
+  "sex": "男",
+  "claim": "4352b50290b2a6496f630c3505e5dd7a94d5e7ca",
+  "unit_key": "msgs-14304",
+  "versionKey": "msgs-14304-classic",
+  "name": "势董昭",
+  "hp": 3,
+  "maxHp": 3,
+  "source": "https://wiki.biligame.com/msgs/势董昭",
+  "revision": 42534,
+  "modesOnPage": [
+    "身份",
+    "欢乐"
+  ],
+  "history": "董昭字公仁，济阴定陶人。早年在袁绍幕府，他就常在几股势力之间斡旋。汉献帝回到洛阳后，董昭为曹操筹划迁往许县，把途中可能阻拦车驾的将领也算入了谋划。",
+  "historySource": "三国志·魏书卷十四·董昭传",
+  "historyUrl": "https://zh.wikisource.org/zh-hant/三國志/卷14",
+  "skills": [
+    {
+      "skillId": "sk-14287",
+      "title": "妙略",
+      "source": "https://wiki.biligame.com/msgs/妙略",
+      "revision": 33521
+    },
+    {
+      "skillId": "sk-14290",
+      "title": "迎驾",
+      "source": "https://wiki.biligame.com/msgs/迎驾",
+      "revision": 29402
+    }
+  ],
+  "art": {
+    "author": "腥鱼仔",
+    "source": "https://wiki.biligame.com/msgs/文件:势董昭-经典形象.jpg",
+    "revision": 38062,
+    "sha256": "422b2b4be228e6045052b83db0811e701f55ed9cba9b3a282c15e671f0551ee1",
+    "status": "流式哈希与交接一致。缺可改编素材及分发许可，未制作。"
+  },
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-14304-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "车马未动，沿途的信得先发。",
+      "take": 1,
+      "approved": false,
+      "trigger": "首次公开登场"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14304-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "opening",
+        "skillId": "sk-14287"
+      },
+      "subtitle": "两封文书，分走水陆。",
+      "take": 1,
+      "approved": false,
+      "trigger": "开局确实获得两张瞒天过海后，标准身份局缺牌不触发"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14304-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "draw",
+        "skillId": "sk-14287"
+      },
+      "subtitle": "这一处受阻，再拟两策。",
+      "take": 1,
+      "approved": false,
+      "trigger": "受伤后确认摸二"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14304-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "deck",
+        "skillId": "sk-14287"
+      },
+      "subtitle": "请取卷宗，照章办事。",
+      "take": 1,
+      "approved": false,
+      "trigger": "指定智囊在牌堆取得，不播牌名"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14304-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "discard",
+        "skillId": "sk-14287"
+      },
+      "subtitle": "旧案重提，今日正合用。",
+      "take": 1,
+      "approved": false,
+      "trigger": "指定智囊在弃牌堆取得"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14304-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "empty",
+        "skillId": "sk-14287"
+      },
+      "subtitle": "卷宗不在，另寻出路。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开确认所选来源未取得指定牌，不报牌名"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14304-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "extra",
+        "skillId": "sk-14290"
+      },
+      "subtitle": "移驾在即，请君再领一程。",
+      "take": 1,
+      "approved": false,
+      "trigger": "同名锦囊达标且支付手牌后授予额外回合"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14304-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "draw",
+        "skillId": "sk-14290"
+      },
+      "subtitle": "两道关牒，沿途放行。",
+      "take": 1,
+      "approved": false,
+      "trigger": "该额外回合开始摸二"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14304-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "车驾已远……不必等我。",
+      "take": 1,
+      "approved": false,
+      "trigger": "确认阵亡"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14304-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "道上已清，开城迎驾。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开胜方"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14304-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "传令后队，改在渡口会合。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开负方"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14304-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "今夜就驻在驿舍吧。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开平局"
+    }
+  ],
+  "rules": "妙略按伤害事件一次，摸二或指定过河拆桥、无懈可击、无中生有之一，自指定牌堆或弃牌堆获得，搜索不显示库存或跳过的牌。迎驾限一次，任意回合末同名锦囊至少使用两次后，弃一手牌给一人额外回合，开始时摸二。",
+  "module": "engine/abilities/msgs-14304.ts",
+  "test": "tests/msgs-14304.test.ts",
+  "lean": "formal/OpenSha/Msgs14304.lean",
+  "integrated": "制作中",
+  "integration": false,
+  "evidence": [
+    "nsh test tests/msgs-14304.test.ts 3/3",
+    "lean formal/OpenSha/Msgs14304.lean 4 条局部命题"
+  ],
+  "blockers": [
+    "标准 162 张身份牌堆无瞒天过海。两张派生牌仅在独立扩展牌堆样例验证开局获得、上限豁免查询、依次取牌再交还和私密恢复，未接共享选牌、无懈、实体账本与 Lean 整局。不得以摸二替代开局。",
+    "尚未正式迁入 I。立绘改编分发、声线许可、实机播放及独立签收待办。"
+  ],
+  "derivedCard": {
+    "title": "瞒天过海",
+    "page": 14288,
+    "revision": 33049,
+    "source": "https://wiki.biligame.com/msgs/瞒天过海",
+    "status": "仅扩展牌堆独立样例"
+  },
+  "wisdomSource": "https://wiki.biligame.com/msgs/智囊"
+}

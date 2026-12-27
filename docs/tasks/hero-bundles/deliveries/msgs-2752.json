@@ -1,0 +1,220 @@
+{
+  "owner": "H3",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "version": "经典",
+  "faction": "魏",
+  "excluded": [
+    "国战"
+  ],
+  "ranked": {
+    "season": "2026 S12",
+    "notice": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+    "roster": "https://www.sanguosha.cn/storage/uploads/images/aofdzET6sdBLNR4y2bC3sMQ3ful9w2Ij87qpe4sR.png",
+    "position": "当季名单列势辛宪英，非本页经典辛宪英，不开放。",
+    "sha256": "93741a9fa8a2f182812efa087ca81a3bbd1437bd57ead9e90abda36e70c4967a",
+    "liveEligibility": "pending · 只验证 2026 S12 名单，未确认当前线上资格。"
+  },
+  "approved": false,
+  "source_verified": "待复核",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待核",
+  "skills_tested": "待复核",
+  "independent_review": "待复核",
+  "author": "OpenSha H3 / Codex 原创简介及台本，逐字字幕同台本。",
+  "recording": "无声线许可，未录音。只对已确认的公开事件按序号触发，隐将、取消、拒绝和恢复旧序号静默。无独立状态分支。",
+  "batch": "C23",
+  "sex": "女",
+  "claim": "4352b50290b2a6496f630c3505e5dd7a94d5e7ca",
+  "unit_key": "msgs-2752",
+  "versionKey": "msgs-2752-classic",
+  "name": "辛宪英",
+  "hp": 3,
+  "maxHp": 3,
+  "source": "https://wiki.biligame.com/msgs/辛宪英",
+  "revision": 40924,
+  "modesOnPage": [
+    "身份",
+    "欢乐"
+  ],
+  "history": "辛宪英是辛毗之女。高平陵事变时，弟弟辛敞在曹爽幕府任职，赶来问她该不该出城。她料定曹爽难有胜算，却仍劝弟弟守住职分，不能因看清胜负就丢下同僚。",
+  "historySource": "晋书·列女传·羊耽妻辛宪英",
+  "historyUrl": "https://zh.wikisource.org/zh-hant/晉書/卷096",
+  "skills": [
+    {
+      "skillId": "sk-2761",
+      "title": "忠鉴",
+      "source": "https://wiki.biligame.com/msgs/忠鉴",
+      "revision": 43343
+    },
+    {
+      "skillId": "sk-2765",
+      "title": "才识",
+      "source": "https://wiki.biligame.com/msgs/才识",
+      "revision": 43094
+    }
+  ],
+  "art": {
+    "author": "玫芍之言",
+    "source": "https://wiki.biligame.com/msgs/文件:辛宪英-经典形象.jpg",
+    "revision": 5028,
+    "sha256": "39d03fc8d2b7f4e115b3f334b2c05873d559adf33424582e3f20fceebd5322db",
+    "status": "流式哈希与交接一致。缺可改编素材及分发许可，未制作。"
+  },
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-2752-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "先把来龙去脉说给我听。",
+      "take": 1,
+      "approved": false,
+      "trigger": "首次公开登场"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2752-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "rank",
+        "skillId": "sk-2761"
+      },
+      "subtitle": "两相印证，还可再问。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开展示后点数相合，取得第二次机会"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2752-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "miss",
+        "skillId": "sk-2761"
+      },
+      "subtitle": "这番推断，我须自省。",
+      "take": 1,
+      "approved": false,
+      "trigger": "展示后颜色点数均不合，上限减一"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2752-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "draw",
+        "skillId": "sk-2761"
+      },
+      "subtitle": "此处有据，容我再读一卷。",
+      "take": 1,
+      "approved": false,
+      "trigger": "同色后确认自己摸牌"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2752-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "discard",
+        "skillId": "sk-2761"
+      },
+      "subtitle": "删去这句，意思反倒清楚。",
+      "take": 1,
+      "approved": false,
+      "trigger": "同色后确认弃目标一张牌，不预报暗牌"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2752-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "limit",
+        "skillId": "sk-2765"
+      },
+      "subtitle": "今日闭门，且多留些书简。",
+      "take": 1,
+      "approved": false,
+      "trigger": "摸牌阶段结束确认增加上限"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2752-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "heal",
+        "skillId": "sk-2765"
+      },
+      "subtitle": "心绪已平，先去照看旁人。",
+      "take": 1,
+      "approved": false,
+      "trigger": "摸牌阶段结束确认回复体力"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2752-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "窗外天明了么……",
+      "take": 1,
+      "approved": false,
+      "trigger": "确认阵亡"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2752-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "幸而那封信，送到得及时。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开胜方"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2752-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "我看清了局势，没能劝住人。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开负方"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2752-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "两家各退一步，正好归家。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开平局"
+    }
+  ],
+  "rules": "忠鉴选择手牌数大于体力的他人，公开本人一牌与对方差额张不重复手牌。比色可摸一或弃对方一张，比点可将本阶段次数提到二，均不合永久减一上限。才识摸牌结束可放弃、增加上限并限制对他人用牌、回复并限制对自己用牌。",
+  "module": "engine/abilities/msgs-2752.ts",
+  "test": "tests/msgs-2752.test.ts",
+  "lean": "formal/OpenSha/Msgs2752.lean",
+  "integrated": "制作中",
+  "integration": false,
+  "evidence": [
+    "nsh test tests/msgs-2752.test.ts 3/3",
+    "lean formal/OpenSha/Msgs2752.lean 4 条局部命题"
+  ],
+  "blockers": [
+    "随机展示和正差额按本版技能描述解释。额外阶段、转换用牌、群体锦囊及特殊响应禁令组合仍需复核。",
+    "尚未正式迁入 I。立绘改编分发、声线许可、实机播放及独立签收待办。"
+  ]
+}
