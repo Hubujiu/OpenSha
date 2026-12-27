@@ -16,7 +16,30 @@ const one=(a,message)=>{assert.equal(new Set(a).size,1,message);return a[0];};
 const declared=/^\+export const \w+=\{versionKey:"(msgs-\d+-classic)"/gm;
 const testDiff=/^diff --git a\/(tests\/[\w-]+\.test\.ts) b\/\1$/gm;
 const scriptDiff=/^diff --git a\/(tools\/verify-[\w-]+\.mjs) b\/\1$/gm;
-function patchRow(root,report,d,delivery,patches){
+export function sourceFollowup(root,ref,d,tree,baseline,read=object,run=git){
+ const o=d.sourceRecheck;if(!o)return undefined;
+ const f=o.candidateMetadataFollowup,commit=f?.candidateCommit;
+ assert(d.source_verified==="通过"&&o.producerVerified===true&&full(o.ref)&&full(commit)&&full(f?.candidateTree)&&f.baseCandidateTree===tree,"unbound source followup");
+ assert.equal(o.path,"../source-rechecks/"+d.versionKey+".json");
+ run(root,["merge-base","--is-ancestor",o.ref,ref]);
+ const receipt=read(root,o.ref,prefix+o.path.slice(3)),v=JSON.parse(receipt.body);
+ assert(v.versionKey===d.versionKey&&v.sourceRevision===d.revision&&v.priorCandidateTree===tree&&v.sourceVerifiedByProducer===true&&v.independentApproval===false&&v.accepted===false,"source receipt binding");
+ assert.equal(run(root,["rev-parse",commit+"^{tree}"]).toString().trim(),f.candidateTree,"source candidate tree mismatch");
+ const parent=run(root,["show","-s","--format=%P",commit]).toString().trim();
+ assert(full(parent),"source candidate parent must be unique");
+ assert.equal(run(root,["rev-parse",parent+"^{tree}"]).toString().trim(),tree,"source candidate parent tree mismatch");
+ assert.equal(run(root,["show","-s","--format=%P",parent]).toString().trim(),baseline,"original candidate baseline mismatch");
+ const paths=run(root,["diff","--name-only",parent,commit]).toString().trim().split("\n");
+ const binding=paths.filter(p=>/^engine\/abilities\/[\w-]+-binding\.ts$/.test(p)),tests=paths.filter(p=>/^tests\/[\w-]+\.test\.ts$/.test(p));
+ assert(paths.length===2&&binding.length===1&&tests.length===1,"unexpected source followup code scope");
+ const before=read(root,parent,binding[0]).body.toString(),after=read(root,commit,binding[0]).body.toString();
+ assert(before.includes("sourceVerified:false")&&after.includes("sourceVerified:true")&&before.replace(/^\/\/[^\n]*\n/,"").replace("sourceVerified:false","sourceVerified:true")===after.replace(/^\/\/[^\n]*\n/,""),"source marker change must preserve behavior");
+ const a=read(root,parent,tests[0]).body.toString(),b=read(root,commit,tests[0]).body.toString();
+ assert(a.includes(".sourceVerified).toBe(false)")&&a.replace(".sourceVerified).toBe(false)",".sourceVerified).toBe(true)")===b,"source marker assertion mismatch");
+ const ci=f.ci;assert(ci?.conclusion==="success"&&Number.isSafeInteger(ci.runId)&&ci.runId>0&&Number.isSafeInteger(ci.jobId)&&ci.jobId>0&&ci.url==="https://github.com/Hubujiu/OpenSha/actions/runs/"+ci.runId,"source followup CI receipt missing or invalid");
+ return {sourceReceipt:publicRef(receipt),originalCandidateCommit:parent,candidateCommit:commit,candidateTree:f.candidateTree,changedPaths:paths,ci:{...ci,kind:"producer-reported exact candidate CI; not independently queried by this CLI"},status:f.status,accepted:false};
+}
+function patchRow(root,ref,report,d,delivery,patches,read){
  assert(d.approved===false&&d.integrated==="待I接入"&&d.voice.every(v=>v.approved===false),"non-candidate record");
  const candidates=patches.filter(p=>matches(p.body.toString(),declared).includes(d.versionKey));
  assert.equal(candidates.length,1,candidates.length?"multiple exact candidate patches":"no exact candidate patch binding");
@@ -30,8 +53,9 @@ function patchRow(root,report,d,delivery,patches){
  const tests=matches(patch.body.toString(),testDiff).filter(p=>part.includes("nsh test "+p)||p.startsWith("tests/h4b-"));
  const scripts=matches(patch.body.toString(),scriptDiff).filter(p=>part.includes("node "+p));
  assert(tests.length&&scripts.length,"missing exact focused tests or replay script");
+ const sourceRecheck=sourceFollowup(root,ref,d,tree,baseline,read);
  const individualEvidence=part.split("\n").filter(l=>/合计\d+步|共\d+步|五局共\d+实际步数|上述\d+步|隔离集成 code lane|全量 .*隔离候选|proof lane \d+\.\d+s PASS/.test(l)&&!l.startsWith("本 PR"));
- return {versionKey:d.versionKey,name:d.name,revision:d.revision,source:d.source,sourceStatus:d.source_verified,skills:d.skills.map(s=>({skillId:s.skillId,title:s.title,source:s.source,revision:s.revision})),delivery:publicRef(delivery),baseline,patch:publicRef(patch),reportedTree:tree,reportedStatus:"producer-reported individual isolated candidate; exact report section, not production PR CI",reportSection:part.split("\n")[0],reportedEvidence:individualEvidence,replay:{kind:"producer-report-only",report:publicRef(report),note:"No separate JSON; exact report contains individual game counts, hashes and code/proof results."},media:{portrait:d.portrait_accepted,voice:d.voice_accepted,recording:d.recording,profile:d.profile_accepted,lines:d.lines_accepted,independentReview:d.independent_review},targetModes:d.targetModes,reproduce:{tests:tests.map(p=>"nsh test "+p),replays:scripts.map(p=>"node "+p),full:"node tools/ci.mjs code proof"},accepted:false,disposition:d.source_verified==="通过"?"isolated-producer-candidate; migrate and rerun on exact I target":"hold-source-unverified; isolated experimental candidate only"};
+ return {versionKey:d.versionKey,name:d.name,revision:d.revision,source:d.source,sourceStatus:d.source_verified,skills:d.skills.map(s=>({skillId:s.skillId,title:s.title,source:s.source,revision:s.revision})),delivery:publicRef(delivery),baseline,patch:publicRef(patch),reportedTree:tree,sourceRecheck,reportedStatus:"producer-reported individual isolated candidate; exact report section, not production PR CI",reportSection:part.split("\n")[0],reportedEvidence:individualEvidence,replay:{kind:"producer-report-only",report:publicRef(report),note:"No separate JSON; exact report contains individual game counts, hashes and code/proof results."},media:{portrait:d.portrait_accepted,voice:d.voice_accepted,recording:d.recording,profile:d.profile_accepted,lines:d.lines_accepted,independentReview:d.independent_review},targetModes:d.targetModes,reproduce:{tests:tests.map(p=>"nsh test "+p),replays:scripts.map(p=>"node "+p),full:"node tools/ci.mjs code proof"},accepted:false,disposition:d.source_verified==="通过"?"isolated-producer-candidate; migrate and rerun on exact I target":"hold-source-unverified; isolated experimental candidate only"};
 }
 export function discoverPatches(root,ref,reportPath,{patchFiles,read=object}={}){
  assert(full(ref));assert.equal(git(root,["cat-file","-t",ref]).toString().trim(),"commit");
@@ -42,7 +66,7 @@ export function discoverPatches(root,ref,reportPath,{patchFiles,read=object}={})
   const delivery=read(root,ref,path);let d;
   try{d=JSON.parse(delivery.body);}catch(e){pending.push({path,reason:"invalid delivery JSON",disposition:"hold-unbound-producer-evidence"});continue;}
   if(d.evidence!=="../"+reportPath.split("/").at(-1))continue;
-  try{assert(/^msgs-\d+-classic$/.test(d.versionKey));assert(!seen.has(d.versionKey),"duplicate delivery version");seen.add(d.versionKey);rows.push(patchRow(root,report,d,delivery,patches));}
+  try{assert(/^msgs-\d+-classic$/.test(d.versionKey));assert(!seen.has(d.versionKey),"duplicate delivery version");seen.add(d.versionKey);rows.push(patchRow(root,ref,report,d,delivery,patches,read));}
   catch(e){pending.push({versionKey:d.versionKey,reason:e.message,disposition:"hold-unbound-producer-evidence"});}
  }
  const held=new Set(pending.map(x=>x.versionKey));
