@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 31ab24bdf821793fc44c4b56759669fdca729547
+          ref: fd7d2d8ff81d701c755bd58e03bc3ab259c75bdc
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
@@ -23,12 +23,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git fetch --no-tags origin 74a0fba4be964afbe181debf74b638b25dfe1966 94fff57a1ce5ba5e8c82b60ace6e635a6ac6f2a2
-          git show 74a0fba4be964afbe181debf74b638b25dfe1966:tools/h4b-han-host-only.mjs > tools/h4b-han-host-only.mjs
-          git show 94fff57a1ce5ba5e8c82b60ace6e635a6ac6f2a2:tools/h4b-han-wire-fixtures.mjs > tools/h4b-han-wire-fixtures.mjs
-          git show 94fff57a1ce5ba5e8c82b60ace6e635a6ac6f2a2:formal/HanWireDecode.lean > formal/HanWireDecode.lean
+          git fetch --no-tags origin e6b1d0410715db2b233da57b5de57446235c56c7
+          git show e6b1d0410715db2b233da57b5de57446235c56c7:tools/h4b-han-host-only.mjs > tools/h4b-han-host-only.mjs
+          git show e6b1d0410715db2b233da57b5de57446235c56c7:tools/h4b-han-wire-diagnostic.mjs > tools/h4b-han-wire-diagnostic.mjs
+          git show e6b1d0410715db2b233da57b5de57446235c56c7:tools/h4b-han-wire-fixtures.mjs > tools/h4b-han-wire-fixtures.mjs
+          git show e6b1d0410715db2b233da57b5de57446235c56c7:formal/HanWireDecode.lean > formal/HanWireDecode.lean
           git rev-parse HEAD HEAD^{tree}
           node --experimental-strip-types tools/h4b-han-host-only.mjs
+          node tools/h4b-han-wire-diagnostic.mjs
           node --experimental-strip-types tools/h4b-han-wire-fixtures.mjs
       - name: Install repository-pinned verified Lean
         run: ./tools/ci/install.ps1 -Job proof
@@ -40,5 +42,5 @@ jobs:
           lake env lean --run HanWireDecode.lean ../.nsh/verify/h4b-han/wire-samples.json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cd ..
-          Remove-Item tools/h4b-han-host-only.mjs,tools/h4b-han-wire-fixtures.mjs,formal/HanWireDecode.lean
+          Remove-Item tools/h4b-han-host-only.mjs,tools/h4b-han-wire-diagnostic.mjs,tools/h4b-han-wire-fixtures.mjs,formal/HanWireDecode.lean
           git diff --exit-code HEAD
