@@ -1,0 +1,33 @@
+name: Zhong Yao exact observed delayed source reproduction
+on:
+  push:
+    branches: ['dot/zhong-zuoding-delayed-real-ci']
+    paths: ['.github/workflows/zhong-zuoding-delayed-real.yml']
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: a9fa63fd1bfede2a9f74846a2032b298fb3153f4
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Actual original pre-hook source and delayed check
+        run: |
+          git rev-parse HEAD 'HEAD^{tree}'
+          node --experimental-strip-types tools/probe-zhong-delayed-source-real.mjs zuoding-delayed-wire.json
+          git diff --exit-code HEAD
