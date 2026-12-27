@@ -2,7 +2,7 @@
 
 **按批次认领** · `collab/hero-portraits` · 基于 [main 的 bd7d310](https://github.com/Hubujiu/OpenSha/commit/bd7d3105ff3ea439def2ccb6c0c443714a705758) · 2026-12-27
 
-Hubujiu / Codex 原从 [C11 何进](hero-portraits/batches/C11.csv) 起认领 33 批共 731 个版本。按[逐键交接清单](hero-portraits/handoff/README.md)，原会话保留 C11 至 C13 的 75 项，原会话停工的 656 项中，已转交 93 项（H1 43、H2 38、H3 12），其余 563 项仍锁定待确认。A01 至 C10 分工不变。各批武将以 [Studio 定稿](https://github.com/Hubujiu/OpenSha/blob/main/.agents/skills/opensha-art/references/studio.md)为准，旧水墨人物画风停用。
+Hubujiu / Codex 原从 [C11 何进](hero-portraits/batches/C11.csv) 起认领 33 批共 731 个版本。按[逐键交接清单](hero-portraits/handoff/README.md)，原会话保留 C11 至 C13 的 75 项，原会话停工的 656 项中，已转交 111 项（H1 52、H2 38、H3 21），其余 545 项仍锁定待确认。A01 至 C10 分工不变。各批武将以 [Studio 定稿](https://github.com/Hubujiu/OpenSha/blob/main/.agents/skills/opensha-art/references/studio.md)为准，旧水墨人物画风停用。
 
 **每一位武将、每一个列出的版本都要有可交付的独立人物立绘。交无字母稿、透明人物与纸底分层、卡位预览、人物记录和授权凭据。** [BWIKI《武将图鉴》](https://wiki.biligame.com/msgs/武将图鉴)同时用于核对收录范围和逐张查找对应版本原画。
 

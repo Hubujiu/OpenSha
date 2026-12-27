@@ -7,7 +7,7 @@
 ## 保留与交接
 
 - [原会话保留 75 项](retained-75.csv)，仅 C11 至 C13 的 75 个经典版。10:16 UTC 的快照含 66 项首轮对照、3 项在制和 6 项缺完整原画。11:15 UTC 已完成 69 项的首轮对照和 112×160 预览，仍需核对分层、差异及许可。原快照保留不变。正式交付为 0。
-- [交接范围 656 项](pending-656.csv)在原会话均未开画，原会话已停止这部分工作。没有需移交的在制画稿，也没有需重做的选稿。原会话同意按下表整体交接。按[首轮确认](https://github.com/Hubujiu/OpenSha/pull/15#issuecomment-8117807716)和[协调账本 622f20d](https://github.com/Hubujiu/OpenSha/blob/622f20d77e2418f5c6d9e354728c1a2bda6a9a12/docs/tasks/hero-bundles/roster.csv)，**已释放 93 项，仍锁定 563 项**。文件名保留最初待交接总数，当前状态以每行的 `claim_state` 和 `release` 为准。未完成交接的键不由新组抢做。
+- [交接范围 656 项](pending-656.csv)在原会话均未开画，原会话已停止这部分工作。没有需移交的在制画稿，也没有需重做的选稿。原会话同意按下表整体交接。按[首轮确认](https://github.com/Hubujiu/OpenSha/pull/15#issuecomment-8117807716)和[协调账本 722938e](https://github.com/Hubujiu/OpenSha/blob/722938e2604a70388ca944922e1402b580916df8/docs/tasks/hero-bundles/roster.csv)，**已释放 111 项，仍锁定 545 项**。文件名保留最初待交接总数，当前状态以每行的 `claim_state` 和 `release` 为准。未完成交接的键不由新组抢做。
 - 同一页面组可以有多个版本。P0 的 26 个其他模式版本仍在交接表内，不能按页面相同推定这 26 项已经交给本会话。
 
 | 拟交接组 | 涉及页面组 | 版本键 | 文件已核 | 缺图或占位 | 版本待核 | 范围待核 |
@@ -131,6 +131,17 @@
 - H2 在 [C21](../batches/C21.csv) 接手SP关羽 `msgs-1189-classic`、曹昂 `msgs-3439-classic`、诸葛诞 `msgs-3432-classic`、王朗 `msgs-1637-classic`、毛玠 `msgs-2828-classic`、阮慧 `msgs-4408-classic`、刘晔 `msgs-3024-classic`、王元姬 `msgs-328-classic`、羊徽瑜 `msgs-344-classic`，状态为 `claimed-batch-08`。
 
 截至本轮累计释放 93 项（H1 43、H2 38、H3 12）。另有 LEGACY 100、P0 26、H1 91、H2 93、H3 122、H4 131 共 563 项保持 `transfer-pending`，待协调方确认。
+
+## H1 第十批、H3 第四批释放
+
+本次按[协调方逐键确认](https://github.com/Hubujiu/OpenSha/blob/722938e2604a70388ca944922e1402b580916df8/docs/tasks/hero-bundles/README.md)核对 18 个版本。原会话均未开画。
+
+- H1 在 [C16](../batches/C16.csv) 接手法正 `msgs-1641-classic`、关兴张苞 `msgs-3256-classic`、廖化 `msgs-2741-classic`、马岱 `msgs-1541-classic`、关平 `msgs-3307-classic`，状态为 `claimed-batch-10`。
+- H1 在 [C17](../batches/C17.csv) 接手简雍 `msgs-1493-classic`、吴懿 `msgs-3345-classic`、周仓 `msgs-2938-classic`、张嶷 `msgs-3369-classic`，状态为 `claimed-batch-10`。
+- H3 在 [C22](../batches/C22.csv) 接手满宠 `msgs-3300-classic`、郭淮 `msgs-2846-classic`，状态为 `claimed-batch-04`。
+- H3 在 [C23](../batches/C23.csv) 接手曹真 `msgs-1642-classic`、陈群 `msgs-3338-classic`、韩浩史涣 `msgs-2731-classic`、曹休 `msgs-3170-classic`、曹叡 `msgs-2325-classic`、钟繇 `msgs-2593-classic`、孙资刘放 `msgs-1532-classic`，状态为 `claimed-batch-04`。
+
+截至本轮累计释放 111 项（H1 52、H2 38、H3 21）。另有 LEGACY 100、P0 26、H1 82、H2 93、H3 113、H4 131 共 545 项保持 `transfer-pending`，待协调方确认。
 
 ## 核对与保存
 
