@@ -1,3 +1,4 @@
+import {endHan,phaseHan} from "./abilities/h4b-han.ts";
 import {jingce} from "./abilities/msgs-2846.ts";
 import {windowA} from "./abilities/h4a.ts";
 import {guansha} from "./abilities/msgs-14393.ts";
@@ -30,7 +31,7 @@ import { matchCards } from "./abilities/deposits.ts";
 import { beginBluff } from "./abilities/bluff.ts";
 import { afterPlay,afterPaymentPhase,beforeDiscard } from "./abilities/authority.ts";
 import { beforePhase } from "./abilities/maneuvers.ts";
-import { beginUse,carried } from "./conversions.ts";
+import { beginUse } from "./conversions.ts";
 import { skipPlay } from "./abilities/awakening.ts";
 import { afterDiscard as reclaim } from "./abilities/control.ts";
 import { activeName, activeRules, drawCount } from "./ruleset/core.ts";
@@ -59,7 +60,7 @@ import { specialPhase,skippedPhase } from "./abilities/reactions.ts";
 import { startTalent } from "./abilities/actions.ts";
 import { certifyTrial } from "./abilities/certify.ts";
 import { rule } from "./vm.ts";
-import { authorize, certify, checkFrame, checkOpening, command, project } from "./kernel.ts";
+import { authorize, certify, checkFrame, checkOpening, command, project, supplyUse, receiptsAfter } from "./kernel.ts";
 
 function turn(seat: Seat, number: number, round: number): Turn {
   return { seat, anchor:seat, number, round, phase: "prepare", skipped: [], attacks: 0, wine: false, drank: false, pending: false, extra: false, flags: [] };
@@ -209,6 +210,7 @@ function enter(g: Game, phase: Phase, checked = false) {
     if(phase==="discard")beforeDiscard(g,p);
   }
   afterDiscard();
+  if(phase==="end")endHan(g);
 }
 
 function phaseBody(g: Game, phase: Phase) {
@@ -223,6 +225,7 @@ function phaseBody(g: Game, phase: Phase) {
     case "judge":
       // The most recently attached delayed card resolves first.
       for (const { card } of p.delays) g.stack.push({ kind: "judge", card });
+      phaseHan(g);
       break;
     case "draw": {
       if(g.scenario.training && specialDraw(g,p))break;
@@ -488,11 +491,16 @@ export function transition(previous: Game, input: Action) {
       break;
   }
   advance(g);
+  if(g.hanSupplies){
+    const remaining=g.hanSupplies.filter(r=>g.resolving.includes(r.card) &&
+      !g.transfers.some(m=>m.id===r.card && m.src===2 && m.dst!==2));
+    if(remaining.length)g.hanSupplies=remaining;else delete g.hanSupplies;
+  }
   if(previous.attempts || action.type==="activate")rememberDecline(previous,g,action);
   if (before) {
     const c=command(action);
     const active=beginUse(before.receipts,c);
-    if(active.length)g.receipts=carried(active,g.transfers);
+    if(active.length || supplyUse(before,c,g.transfers))g.receipts=receiptsAfter(before,c,g.transfers);
     certify(before,project(g),c);
   }
   if (g.contest) certifyContest(previous,g,action);

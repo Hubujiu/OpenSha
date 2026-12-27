@@ -73,6 +73,7 @@ export function project(g: Game) {
   const count = q?.kind === "draft" ? g.draft!.pool[q.actor].length :
     q?.kind === "pick" ? q.options.length : q?.kind === "discard" ? q.count : 0;
   const first=q?.kind==="pick"?q.options[0]?.steps[0]:undefined;
+  const supply=first?.kind==="han"&&first.stage==="supply"?first.card:undefined;
   const returns=first?.kind==="guo" && first.stage==="return" && q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.card!):[];
   return {
     qing:qingView(g),
@@ -112,7 +113,9 @@ export function project(g: Game) {
       yizan:g.h108c?.uses??0,longyuan:g.h108c?.awake??false,
       returns:g.guo?.use?[g.guo.use.card]:returns,
       pangCost:death?.target==null?0:death.cost+1,
-      tag:first?.kind==="h4a" && first.stage==="reply" && g.manDecision?.skill==="msgs-3300-classic/sk-3301"?"manJunReply":
+      ...(supply===undefined?{}:{supplyCard:supply+1,supplyTargets:q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.target!):[]}),
+      ...(g.hanSupplies?.length?{hanSupplies:g.hanSupplies}:{}),
+      tag:supply!==undefined?"shenduan":first?.kind==="h4a" && first.stage==="reply" && g.manDecision?.skill==="msgs-3300-classic/sk-3301"?"manJunReply":
         first?.kind==="xia"?(first.stage==="plan"?"xiaPlan":first.stage==="slash"?"xiaSlash":"xiaRecover"):
         first?.kind==="mouCao"?"mou-"+first.stage:
         first?.kind==="zhen"?(first.stage==="choose"?"zhenChoose":"zhenShow"):
@@ -328,6 +331,35 @@ function permitsPile(s:Frame,z:number,id:number) {
   return p && (["msgs-1642-classic","msgs-263-classic","msgs-3990-classic","msgs-3998-classic"].includes(p.general) ||
     p.general!=="msgs-3776-classic" && catalog[id][2]===1 && s.people.some(t=>t.general==="msgs-3776-classic"));
 }
+// A single physical black basic discarded from this seat's hand is returned
+// only through the synchronous payment hop for the exact chosen delay target.
+export function supplyUse(s:Frame,c:Command,moves:Frame["transfers"]){
+  const id=(s.pilot.supplyCard??0)-1,a=moves[0],b=moves[1],targets=s.pilot.supplyTargets??[],target=targets[c.choice];
+  return s.pilot.tag==="shenduan" && s.prompt===2 && c.kind===0 && c.choice+1<s.count &&
+    targets.length+1===s.count && unique(targets) && targets.every(t=>natural(t) && t!==s.actor && s.people[t]?.life===0 && !s.people[t].delayKinds.includes(1)) && target!==undefined && target!==s.actor &&
+    s.people[target]?.life===0 && !s.people[target].delayKinds.includes(1) &&
+    s.people[s.actor]?.general==="msgs-2731-classic" && s.people[s.actor].life===0 &&
+    s.discard.includes(id) && catalog[id]?.[1]===0 && catalog[id][2]%2===0 &&
+    s.flags.includes("supplyB/"+s.actor+"/"+id) &&
+    a?.id===id && a.src===trash && a.dst===hand(s.actor) && !a.bottom &&
+    b?.id===id && b.src===a.dst && b.dst===table && !b.bottom &&
+    moves.slice(2).every(m=>(m.src!==trash || m.dst===deck) &&
+      (m.id!==id || m.src!==table || category(m.dst)!==5 || m.dst===delay(target)));
+}
+export function supplyTargetsMatch(s:Frame,t:Frame,c:Command){
+  const old=s.pilot.hanSupplies??[];
+  const added=supplyUse(s,c,t.transfers)?[{card:(s.pilot.supplyCard??0)-1,target:s.pilot.supplyTargets![c.choice]}]:[];
+  const active=[...old,...added];
+  const next=active.filter(r=>t.resolving.includes(r.card) &&
+    !t.transfers.some(m=>m.id===r.card && m.src===table && m.dst!==table));
+  return unique(active.map(r=>r.card)) && active.every(r=>t.transfers.every(m=>
+    m.id!==r.card || m.src!==table || category(m.dst)!==5 || m.dst===delay(r.target))) &&
+    sameData(next,t.pilot.hanSupplies??[]);
+}
+export function receiptsAfter(s:Frame,c:Command,moves:Frame["transfers"]){
+  if(supplyUse(s,c,moves))return carried([...s.receipts,{id:(s.pilot.supplyCard??0)-1,kind:1}],moves.slice(1));
+  return carried(beginUse(s.receipts,c),moves);
+}
 function checkTransfers(before: Frame, next: Frame, c: Command) {
   const n = before.people.length;
   const deal = before.prompt === 1 && next.prompt !== 1;
@@ -337,8 +369,18 @@ function checkTransfers(before: Frame, next: Frame, c: Command) {
   const stock = [...(deal ? initial : before.draw)], waste = [...before.discard];
   let sweeping = false;
   const board = locations(before);
+  for(const f of next.flags)if(f.startsWith("supplyB/")){
+    const [,a,i]=f.split("/"),id=Number(i),actor=Number(a);
+    requireRule(natural(actor) && natural(id) && f==="supplyB/"+actor+"/"+id && before.people[actor]?.general==="msgs-2731-classic" && next.discard.includes(id) &&
+      catalog[id]?.[1]===0 && catalog[id][2]%2===0 &&
+      (before.turn===next.turn && before.flags.includes(f) && !next.transfers.some(m=>m.id===id) ||
+        next.transfers.some(m=>m.src===hand(actor) && m.dst===trash && m.id===id)),"unverified supply source");
+  }
   const claims=next.transfers.filter(m=>m.src===trash && category(m.dst)===3);
-  if(claims.length && before.qing.card){
+  const supply=supplyUse(before,c,next.transfers);
+  if(claims.length && supply){
+    requireRule(claims.length===1,"extra supply payment hop");
+  }else if(claims.length && before.qing.card){
     requireRule(claims.length===1 && before.qing.eligible && before.people[before.actor]?.general==="msgs-13676-classic" &&
       before.prompt===2 && before.phase===4 && c.kind===0 && c.choice===0 && claims[0].id===before.qing.card-1 &&
       claims[0].dst===hand(before.owner),"Qingjian exact return");
@@ -668,8 +710,9 @@ export function certify(before: Frame, next: Frame, c: Command) {
     requireRule(current.hp === q.hp && current.cap === q.cap && current.life === q.life,"health ledger");
   }
   checkFrame(next);
+  requireRule(supplyTargetsMatch(before,next,c),"Han supply exact pending target");
   const inUse=beginUse(before.receipts,c);
-  if(inUse.length || next.receipts.length)requireRule(sameData(carried(inUse,next.transfers),next.receipts),"conversion receipt");
+  if(inUse.length || next.receipts.length || supplyUse(before,c,next.transfers))requireRule(sameData(receiptsAfter(before,c,next.transfers),next.receipts),"conversion receipt");
   requireRule(statusMatches(before,next,inUse,c),"status ledger");
   if(before.pilot.tag==="jushou"){
     const eligible=before.prompt===2&&before.phase===5&&before.owner===before.actor&&

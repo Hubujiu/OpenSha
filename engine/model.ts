@@ -223,6 +223,7 @@ export type Effect =
   | H4Step
   | import("./abilities/h4a.ts").H4AStep
   | import("./abilities/h4b-cao-xiu.ts").CaoXiuStep
+  | import("./abilities/h4b-han.ts").HanStep
   | Endurance
   | Rage
   | Economy | Payment | Invasion | Seizure
@@ -346,6 +347,7 @@ export type GameEvent = EventData & { seq: number; turn: number };
 
 import type {XiaState,XiaHit} from "./abilities/h4b-xia-binding.ts";
 export interface Game {
+  hanSupplies?:{card:number;target:number}[];
   mouTickets?:readonly MouTicket[];
   mouCreated?:MouTicket[];
   mouConsumed?:MouConsume[];
