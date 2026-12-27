@@ -1,0 +1,278 @@
+{
+  "kind": "isolated-actual-active-huomo-budget-dodge-immune-host",
+  "versionKey": "msgs-2593-classic",
+  "skillId": "sk-2658",
+  "candidate": "7d97ab53d17e9d67a23e000079f8ac8dba59f5fb",
+  "tree": "ec06615a29b14da1e3c2c8c9fec690c9ef77b475",
+  "applicationBase": "2c7d07b05801d0e72dbbfe07b47357f0e88d3f39",
+  "run": 52171257769,
+  "job": 161326661431,
+  "push": "1e8e8c6ecf900b9d02d890ad4a638e1a68f99091",
+  "conclusion": "success",
+  "actual": {
+    "counts": {
+      "games": 25,
+      "steps": 5297,
+      "used": 65,
+      "priorSameName": 2,
+      "repeatContexts": 5,
+      "repeatRejected": 15,
+      "threeNameRepeatContexts": 5,
+      "crossTurn": 43,
+      "dodgeResponses": 20,
+      "dodgeNoDamage": 20,
+      "immuneNoDamage": 15,
+      "blackCostVsRenwang": 1,
+      "restores": 65
+    },
+    "samples": {
+      "dodgeNoDamage": {
+        "seed": 1,
+        "target": 1,
+        "responseCard": 61,
+        "responseFace": "闪",
+        "receipt": {
+          "actor": 0,
+          "target": 1,
+          "cost": 149,
+          "name": "杀",
+          "turn": 1,
+          "token": 5,
+          "src": 3
+        }
+      },
+      "crossTurn": {
+        "seed": 1,
+        "actor": 0,
+        "priorTurns": [
+          1
+        ],
+        "newTurn": 6,
+        "actualFace": "杀"
+      },
+      "repeat": {
+        "seed": 1,
+        "actor": 0,
+        "turn": 6,
+        "marker": "huomo/0/杀",
+        "actualLegal": 0,
+        "otherwiseLegalFaces": [
+          "杀",
+          "火杀",
+          "雷杀"
+        ]
+      },
+      "priorSameName": {
+        "seed": 1,
+        "turn": 15,
+        "actor": 0,
+        "ordinary": {
+          "seq": 303,
+          "id": 36,
+          "name": "雷杀"
+        },
+        "virtual": {
+          "actor": 0,
+          "target": 4,
+          "cost": 148,
+          "name": "杀",
+          "turn": 15,
+          "token": 143,
+          "src": 4
+        }
+      },
+      "immuneNoDamage": {
+        "seed": 6,
+        "event": {
+          "type": "virtualImmune",
+          "actor": 0,
+          "name": "杀",
+          "target": 0,
+          "sourceId": "msgs-2593-classic/sk-2658",
+          "seq": 37,
+          "turn": 2
+        },
+        "receipt": {
+          "actor": 1,
+          "target": 0,
+          "cost": 116,
+          "name": "杀",
+          "turn": 2,
+          "token": 14,
+          "src": 7
+        }
+      },
+      "blackCostVsRenwang": {
+        "seed": 45,
+        "receipt": {
+          "actor": 3,
+          "target": 0,
+          "cost": 91,
+          "name": "杀",
+          "turn": 38,
+          "token": 204,
+          "src": 15
+        },
+        "hit": false,
+        "responded": true,
+        "armorAtActualEvade": "仁王盾"
+      }
+    },
+    "rows": [
+      {
+        "seed": 1,
+        "steps": 158,
+        "used": 4
+      },
+      {
+        "seed": 2,
+        "steps": 223,
+        "used": 4
+      },
+      {
+        "seed": 6,
+        "steps": 330,
+        "used": 1
+      },
+      {
+        "seed": 8,
+        "steps": 98,
+        "used": 1
+      },
+      {
+        "seed": 9,
+        "steps": 264,
+        "used": 1
+      },
+      {
+        "seed": 10,
+        "steps": 272,
+        "used": 0
+      },
+      {
+        "seed": 11,
+        "steps": 120,
+        "used": 2
+      },
+      {
+        "seed": 12,
+        "steps": 219,
+        "used": 1
+      },
+      {
+        "seed": 13,
+        "steps": 121,
+        "used": 0
+      },
+      {
+        "seed": 14,
+        "steps": 274,
+        "used": 10
+      },
+      {
+        "seed": 17,
+        "steps": 197,
+        "used": 4
+      },
+      {
+        "seed": 18,
+        "steps": 269,
+        "used": 1
+      },
+      {
+        "seed": 20,
+        "steps": 175,
+        "used": 2
+      },
+      {
+        "seed": 24,
+        "steps": 77,
+        "used": 1
+      },
+      {
+        "seed": 25,
+        "steps": 149,
+        "used": 3
+      },
+      {
+        "seed": 28,
+        "steps": 162,
+        "used": 2
+      },
+      {
+        "seed": 29,
+        "steps": 194,
+        "used": 3
+      },
+      {
+        "seed": 30,
+        "steps": 220,
+        "used": 1
+      },
+      {
+        "seed": 32,
+        "steps": 335,
+        "used": 0
+      },
+      {
+        "seed": 33,
+        "steps": 171,
+        "used": 2
+      },
+      {
+        "seed": 35,
+        "steps": 221,
+        "used": 3
+      },
+      {
+        "seed": 36,
+        "steps": 190,
+        "used": 2
+      },
+      {
+        "seed": 40,
+        "steps": 118,
+        "used": 1
+      },
+      {
+        "seed": 44,
+        "steps": 225,
+        "used": 1
+      },
+      {
+        "seed": 45,
+        "steps": 515,
+        "used": 15
+      }
+    ],
+    "unavailableSeeds": [
+      3,
+      4,
+      5,
+      7,
+      15,
+      16,
+      19,
+      21,
+      22,
+      23,
+      26,
+      27,
+      31,
+      34,
+      37,
+      38,
+      39,
+      41,
+      42,
+      43
+    ],
+    "missing": [],
+    "scope": "actual original Game and one-marker counterfactual enumeration followed by actual rejection; no response Huomo/peach/wine/formal/wire"
+  },
+  "limits": [
+    "Real original Game. Counterfactual clone strips only spent Huomo slash marker to enumerate otherwise-legal choices; all 15 are rejected by unchanged original Game and exact save unchanged.",
+    "25 actual selected games, three zero-use games remain noncoverage. 20 physical dodge responses with same token no damage and 15 actual virtual immune terminal closures. One Renwang shield was equipped at actual evade prompt; cost had no black-card immunity.",
+    "No integrated Huomo response or active peach/wine, formal Lean/wire or whole-hero acceptance."
+  ]
+}
