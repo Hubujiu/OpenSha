@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: cf771ac9073c685707ed250e5d8042169fb403ba
+          ref: 3b459f8b7b555a3485fe537503af206668368a91
           persist-credentials: false
           sparse-checkout: |
             engine
@@ -28,7 +28,7 @@ jobs:
         shell: pwsh
         run: |
           git rev-parse HEAD 'HEAD^{tree}'
-          if ((git rev-parse HEAD) -ne 'cf771ac9073c685707ed250e5d8042169fb403ba') { throw 'wrong checkout' }
+          if ((git rev-parse HEAD) -ne '3b459f8b7b555a3485fe537503af206668368a91') { throw 'wrong checkout' }
           node --experimental-strip-types tools/probe-zhenlue-native.mjs --fixed --capture
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Install existing pinned Lean
