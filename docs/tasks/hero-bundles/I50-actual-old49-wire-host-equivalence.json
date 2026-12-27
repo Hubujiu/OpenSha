@@ -1,0 +1,39 @@
+{
+  "schema": "opensha-i50-real-old49-wire-host-equivalence/1",
+  "old": "a566da41e10ad60bc79214d95f7bac5d953d363f",
+  "candidate": "39ff1cff2ecb3cb184932a857896755369216a5d",
+  "diagnosticSource": "b4b1d64ee68b774cad9e1c5071b4f02750b709a1",
+  "workflow": "ab220230754b80943febd824b3680dfc94a13da3",
+  "run": 52185643122,
+  "job": 161373169589,
+  "actual": {
+    "reports": [
+      {
+        "seed": 1,
+        "steps": 288,
+        "oldRaw": "3f46e30e2d0dab5d7e08d71c278f768eedd7a6eecddabfb268de32d594d9ceee",
+        "newRaw": "2d4bbffb382a2c58f604703a90cc16f72992b8475f5b63d2ef2e6cd08efd6f85",
+        "normalizedRaw": "3f46e30e2d0dab5d7e08d71c278f768eedd7a6eecddabfb268de32d594d9ceee",
+        "save": "a5eb494ac98e38dacf7bc904298e7e6a8bf62aa482dc13280976f79c5e49e380"
+      },
+      {
+        "seed": 2,
+        "steps": 221,
+        "oldRaw": "591c238faf19b68ff80a42adf9d10bc36a4f32627436db0e023777d4a320504d",
+        "newRaw": "68ec98c1fd97ed25c8463f861a494539c6dfb972448e41261f70f47a1e6e55cf",
+        "normalizedRaw": "591c238faf19b68ff80a42adf9d10bc36a4f32627436db0e023777d4a320504d",
+        "save": "ba61e22be4e770e3bd3d4752dce61a01d0331452cc0919ac4462d4ba7c72cb6e"
+      },
+      {
+        "seed": 6,
+        "steps": 138,
+        "oldRaw": "747ed3ad172bb181a8ddfd308900d423cedc53284b7a7f1e59834b9db547e731",
+        "newRaw": "3cc0e53bf09b494e75491e475253f03281671b8e3e14ebac53d3f56d6c19bf56",
+        "normalizedRaw": "747ed3ad172bb181a8ddfd308900d423cedc53284b7a7f1e59834b9db547e731",
+        "save": "f16e229d6db129a0793398847e8ca89cbcc981c647b6956302fde2f656e23c23"
+      }
+    ],
+    "scope": "actual source old and new original driver, exact raw normalization; no Lean execution in this diagnostic"
+  },
+  "qualification": "actual old/current original Chen driver three full match host equivalence; exact old raw after only twelve empty new fields removed, save exact. Lean decoder separate."
+}
