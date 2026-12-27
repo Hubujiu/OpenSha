@@ -104,3 +104,54 @@ patch("engine/intent.ts",[
 patch("formal/OpenSha/Intent.lean",[
   ["let face := aliasOf s p i",`let face := if (c.kind == 2 || c.kind == 6) && p.general == "msgs-3369-classic" &&
       p.hp == 1 && Deck.face i == "闪" then "杀" else aliasOf s p i`]]);
+
+// Separate trace schema. Re-run prepare without --fuli for the baseline.
+if(process.argv.includes("--fuli")){
+  patch("engine/host.mjs",[
+    ["a.fuli(g,g.h110a.owner,g.sequence,true);",
+     "if(a.fuli(g,g.h110a.owner,g.sequence,true))g.edits[g.h110a.owner].push({kind:5,value:2753});"]]);
+  patch("engine/kernel.ts",[
+    ["edits:g.edits[i],","edits:g.edits[i], fuliSpent:g.h110a?.owner===i && g.h110a.revived===true,"],
+    ["!p.edits.length &&","!p.edits.length && !p.fuliSpent &&"]]);
+  patch("formal/OpenSha/Match.lean",[[',0,[],"",[],[]⟩',',0,[],"",[],[],false⟩']]);
+  patch("formal/OpenSha/State.lean",[
+    ["  edits : List Status.Change","  edits : List Status.Change\n  fuliSpent : Bool"],
+    ["p.edits.isEmpty)","p.edits.isEmpty && p.fuliSpent == false)"],
+    ["p.edits = [])","p.edits = [] ∧ p.fuliSpent = false)"]]);
+  patch("formal/OpenSha/Kernel.lean",[
+    ["def advances (s t : Frame)",`def fuliStatus (s t : Frame) (c : Command) (p q : Person) :=
+  if p.fuliSpent == q.fuliSpent then statusMatches (inUse s c) (activeCards s t) p q
+  else
+    let live := s.people.filter (fun a => a.life != 2)
+    let camps := live.filterMap (fun a => (Roster.lookup a.general).map Roster.Hero.faction)
+    let goal := min camps.eraseDups.length p.cap
+    p.general == "msgs-2741-classic" && !p.fuliSpent && q.fuliSpent &&
+    q.edits == [⟨5,2753⟩] && q.status == {p.status with faceDown := !p.status.faceDown} &&
+    camps.length == live.length && t.deaths.isEmpty && p.life == 0 && q.life == 0 &&
+    q.hp == Int.ofNat goal &&
+    match q.changes with
+    | [hit, heal] =>
+      let dying := Health.applyDelta p.vitals hit
+      (hit.kind == 0 || hit.kind == 1) && dying.life == 1 &&
+      heal.kind == 2 && dying.hp + Int.ofNat heal.amount == q.hp
+    | _ => false
+
+def advances (s t : Frame)`],
+    ["statusMatches (inUse s c) (activeCards s t) pair.1 pair.2","fuliStatus s t c pair.1 pair.2"],
+    ["statusMatches (inUse s e.action) (activeCards s e.next) pair.1 pair.2","fuliStatus s e.next e.action pair.1 pair.2"]]);
+  patch("engine/status.ts",[
+    ["import { catalog }", 'import {nextVitals} from "./health.ts";\nimport { catalog, roster }'],
+    ["    let {linked,faceDown,shield}",`    if(p.fuliSpent!==q.fuliSpent){
+      const [hit,heal]=q.changes;
+      if(p.general!=="msgs-2741-classic" || p.fuliSpent || !q.fuliSpent || q.edits.length!==1 ||
+         q.edits[0].kind!==5 || q.edits[0].value!==2753 || p.life!==0 || q.life!==0 ||
+         t.deaths.length || q.changes.length!==2 || ![0,1].includes(hit.kind) || heal.kind!==2)return false;
+      const camps=s.people.filter(a=>a.life!==2).map(a=>a.general==="msgs-2741-classic"?"蜀":
+        roster.find(h=>h.name===a.general)?.faction);
+      const dying=nextVitals(p,hit);
+      return !camps.includes(undefined) && q.hp===Math.min(p.cap,new Set(camps).size) &&
+        dying.life===1 && dying.hp+heal.amount===q.hp && p.status.faceDown!==q.status.faceDown &&
+        p.status.linked===q.status.linked && p.status.shield===q.status.shield;
+    }
+    let {linked,faceDown,shield}`]]);
+}

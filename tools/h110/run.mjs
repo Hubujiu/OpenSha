@@ -10,9 +10,11 @@ import {project,command,authorize} from "../../.nsh/h110/engine/kernel.ts";
 import {sealScenario,definePack} from "../../.nsh/h110/engine/ruleset/pack.ts";
 const hash=s=>createHash("sha256").update(s).digest("hex");
 const root=".nsh/h110/";
+const fuli=process.argv[2]==="--fuli";
+const verifyFuli=fuli?(await import("./fuli.mjs")).checkFuli:null;
 const shizhi=process.argv[2]==="--shizhi";
 function play(v,seed){
-  const key=v.versionKey+(shizhi?"-shizhi-"+seed:"");
+  const key=v.versionKey+(fuli?"-fuli":"")+(shizhi?"-shizhi-"+seed:"");
   const base=identity(4),hero=trialGeneral(v.versionKey);
   const own={bindTo:{general:{name:v.versionKey}},requireAll:[{isActor:{who:"owner"}}]};
   const modifier=v.versionKey==="msgs-1541-classic"?{rulePack:definePack([
@@ -65,6 +67,13 @@ function play(v,seed){
     }
     const next=m.state;
     checkState(next);
+    if(fuli && next.revision===297){
+      const emitted=next.events.filter(e=>e.seq>s.sequence && e.actor===owner).map(e=>e.type);
+      assert.ok(emitted.join(",").includes("dying,skill,heal,flip"),emitted.join(","));
+      assert.equal(next.h110a.revived,true);
+      m=restore(scenario,encode(m));
+      assert.deepEqual(m.state,next);
+    }
     assert.equal(JSON.stringify(s),before);
     trace.moves.push({action:command(m.moves.at(-1)),next:project(next)});
     if(owner===undefined || next.draft)continue;
@@ -105,6 +114,7 @@ function play(v,seed){
     assert.notEqual(rejected.status,0);
     assert.ok((rejected.stdout+rejected.stderr).includes("rejected after revision "+index+","));
   }
+  if(fuli)verifyFuli(trace,events,root);
   const record={versionKey:v.versionKey,seed,owner,steps:m.state.revision,result:m.state.result,events,
     saveSha256:hash(raw),traceSha256:hash(data)};
   writeFileSync(root+key+".json",JSON.stringify(record,null,2)+"\n");
@@ -112,6 +122,10 @@ function play(v,seed){
   return true;
 }
 for(const v of versions){
+  if(fuli){
+    if(v.versionKey==="msgs-2741-classic")assert.ok(play(v,0));
+    continue;
+  }
   if(shizhi){
     if(v.versionKey==="msgs-3369-classic")for(const seed of [0,186,92])assert.ok(play(v,seed));
     continue;

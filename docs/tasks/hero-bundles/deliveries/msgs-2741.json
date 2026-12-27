@@ -267,8 +267,34 @@
   },
   "restore": "首次技能事件所在指令后与终局分别 encode / restore，完整状态相等，错场景拒绝",
   "lean": "rules verify 四人经典身份局通过，仅核公开规则及内核账，不证明全部技能语义",
-  "pending": "当先额外出牌仅验可结束并立即结束，未计入普通六阶段时钟。伏枥翻面触发状态账拒绝，种子 0 至 6 未通过。",
+  "pending": "当先额外阶段仍未完整接入。伏枥独立翻面账仅验种子 0 单次致濒死后回复，无同指令其他死亡。正式接线、独立复核及音画待补。",
   "integrated": "隔离试验，未注册",
   "independent_review": "待复核",
-  "approved": false
+  "approved": false,
+  "fuli": {
+    "versionKey": "msgs-2741-classic",
+    "seed": 0,
+    "owner": 2,
+    "steps": 329,
+    "result": "主忠",
+    "events": [
+      {
+        "at": 297,
+        "seq": 794,
+        "versionKey": "msgs-2741-classic",
+        "skillId": "sk-2753",
+        "sourceId": "printed",
+        "branchId": "base"
+      }
+    ],
+    "saveSha256": "a34e0f4d212486df638f4f8bdd82cf223a7c9a56c6ec7b9d0fd3acdab0cf88d7",
+    "traceSha256": "f145aab4354a455491ddaa5e7daace9d113abef75dea940e6a1b60127b2ebfe1",
+    "base": "2a5a827b4227a7666aebf34b81813eda63227b4e",
+    "skillRevision": 21144,
+    "skillHtmlSha256": "58312304e91f18321b00d0d2f9f28215e255bf11a76cb1db9b70d5a5a68296d9",
+    "resumeAt": 297,
+    "secondDying": 328,
+    "negativePrefixes": 7,
+    "command": "node tools/h110/run.mjs --fuli"
+  }
 }
