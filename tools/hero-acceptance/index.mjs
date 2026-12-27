@@ -186,10 +186,14 @@ export function evaluate(row,delivery,receipt,{candidate,trust,read}){
   for(const [k,line] of voices??[]){
     const c=cueRecords?.get(k);
     check(c?.subtitle===line.subtitle&&c?.trigger===line.trigger&&c?.listened?.passed===true&&c?.listened?.audioSha256===c?.audio?.sha256&&c?.listened?.subtitle===line.subtitle&&c?.listened?.clear===true,"voice:listening:"+k);
-    check(c?.rights?.approved===true&&text(c?.rights?.basis)&&c?.rights?.permitsGameUse===true&&c?.rights?.permitsDistribution===true,"voice:rights:"+k);
-    artifact(c?.rights?.evidence,"voice:rights:"+k);
-    artifact(c?.listened?.evidence,"voice:listen:"+k);
-    const b=artifact(c?.audio,"voice:file:"+k,"wav");
+    const rightsOK=check(c?.rights?.approved===true&&text(c?.rights?.basis)&&c?.rights?.permitsGameUse===true&&c?.rights?.permitsDistribution===true,"voice:rights:"+k);
+    // Do not open candidate voice bytes merely to diagnose additional format
+    // issues when independently reviewed rights have not cleared their gate.
+    const rightsProof=rightsOK&&artifact(c?.rights?.evidence,"voice:rights:"+k);
+    if(rightsProof)artifact(c?.listened?.evidence,"voice:listen:"+k);
+    else check(false,"voice:listen:"+k+":rights-not-cleared");
+    const b=rightsProof?artifact(c?.audio,"voice:file:"+k,"wav"):null;
+    if(!rightsProof)check(false,"voice:file:"+k+":rights-not-cleared");
     if(b){check(!playedHashes.has(c.audio.sha256),"voice:duplicate-audio:"+k);playedHashes.add(c.audio.sha256);durations.set(k,wavDuration(b)*1000);}
     check(["public-event","audition-only"].includes(c?.triggerMode),"voice:trigger-mode:"+k);
     if(c?.triggerMode==="audition-only")check(text(c.auditionOnlyReason)&&c.auditionOnlyReviewed===true,"voice:audition-only:"+k);
@@ -237,7 +241,33 @@ export function report({roster,deliveries,receipts,candidate,trust,read}){
   assert(Array.isArray(roster)&&roster.length>0,"empty roster");
   const expected=new Set(roster.map(x=>x.version_key));
   for(const k of [...deliveries.keys(),...receipts.keys()])assert(expected.has(k),"unexpected version "+k);
-  return roster.map(row=>evaluate(row,deliveries.get(row.version_key),receipts.get(row.version_key),{candidate,trust,read}));
+  const rows=roster.map(row=>evaluate(row,deliveries.get(row.version_key),receipts.get(row.version_key),{candidate,trust,read}));
+  // An independently qualified public skill event is one actor/source
+  // occurrence; different version receipts must not count that occurrence
+  // twice. Lifecycle events can legitimately have multiple local viewers.
+  // Never let an untrusted/already-pending claimant poison another receipt.
+  const claimed=new Map();
+  for(const [i,row] of rows.entries()){
+    if(row.status!=="pass")continue;
+    const receipt=receipts.get(row.versionKey).data;
+    for(const mode of modes){
+      if(receipt.sourceReview.eligibility[mode].applicable!==true)continue;
+      for(const p of receipt.modes[mode].playback){
+        if(p.address.kind!=="skill"||p.kind!=="actual-audio"||!text(p.eventId))continue;
+        const owners=claimed.get(p.eventId)??new Set();owners.add(i);claimed.set(p.eventId,owners);
+      }
+    }
+  }
+  const collisions=new Map();
+  for(const [eventId,owners] of claimed){
+    if(owners.size<2)continue;
+    const issue="voice:cross-version-skill-event:"+digest(Buffer.from(eventId,"utf8"));
+    for(const i of owners){const issues=collisions.get(i)??[];issues.push(issue);collisions.set(i,issues);}
+  }
+  for(const [i,issues] of collisions){
+    rows[i]={...rows[i],status:"pending",issues:[...new Set([...rows[i].issues,...issues])].sort()};
+  }
+  return rows;
 }
 export function main(args){
   const {values}=parseArgs({args,options:{roster:{type:"string"},"roster-sha":{type:"string"},deliveries:{type:"string"},receipts:{type:"string"},root:{type:"string"},"evidence-root":{type:"string"},candidate:{type:"string"},trust:{type:"string"},"trust-sha":{type:"string"},"require-pass":{type:"boolean"},help:{type:"boolean"}},strict:true});

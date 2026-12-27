@@ -130,3 +130,106 @@ test("valid WebP card metadata accepted; wrong RIFF length and fake chunk reject
   assert.equal(f.go().status,"pass");
   b.writeUInt32LE(20,4);assert.equal(imageSize(b),null);
 });
+
+test("unauthorized candidate voice media is never read; probe intercepts all denied path accesses",()=>{
+  const expectBaseline=process.env.VOICE_RIGHTS_EXPECT_BASELINE==="1";
+  let attempts=0;
+  for(const [caseId,edit] of [
+    ["unapproved",f=>{f.receipt.cues[3].rights={...f.receipt.cues[3].rights,approved:false};}],
+    ["distribution missing",f=>{f.receipt.cues[3].rights={...f.receipt.cues[3].rights,permitsDistribution:false};}],
+    ["missing rights evidence",f=>{f.receipt.cues[3].rights={...f.receipt.cues[3].rights,evidence:{path:"qa/missing-rights",sha256:"1".repeat(64)}};}],
+    ["wrong rights evidence hash",f=>{f.assets.set("qa/wrong-rights",Buffer.from("fixture rights bytes"));f.receipt.cues[3].rights={...f.receipt.cues[3].rights,evidence:{path:"qa/wrong-rights",sha256:"2".repeat(64)}};}],
+  ]){
+    const f=make();edit(f);const path=f.receipt.cues[3].audio.path,o=f.options();let deniedReads=0;
+    const out=evaluate(row,record(f.delivery),f.review(),{...o,read(p,kind){
+      if(p===path){deniedReads++;throw Error("read spy blocked candidate media before content read");}
+      return o.read(p,kind);
+    }});
+    assert.equal(out.status,"pending",caseId);assert.ok(out.issues.some(x=>x.startsWith("voice:rights:")),caseId);
+    assert.equal(deniedReads,expectBaseline?1:0,caseId);attempts+=deniedReads;
+  }
+  console.log(JSON.stringify({baseline:expectBaseline,rightsNegativeCases:4,unauthorizedCandidateReadAttempts:attempts,actualAudioBytesRead:0}));
+});
+
+function twoVersionFixtures({distinct=false,untrusted=false,pending=false}={}){
+  // Structural in-memory complete controls only. No actual hero receipt,
+  // reviewer authorization, audio file, or playback is created.
+  const one=make(),two=make(),v2="unit-2-classic",row2={...row,unit_key:"unit-2",version_key:v2,hero:"测试乙"};
+  const remap=x=>JSON.parse(JSON.stringify(x).replaceAll("unit-1","unit-2").replaceAll("测试甲","测试乙"));
+  const d2=remap(two.delivery),r2=remap(two.receipt);
+  r2.deliverySha256=record(d2).sha256;
+  const events=r2.modes.identity.playback.concat(r2.modes.ranked.playback).filter(x=>x.address.kind==="skill");
+  if(distinct)for(const e of events)e.eventId+="-version-two";
+  if(pending)events[0].started=false;
+  const deliveries=new Map([[v,record(one.delivery)],[v2,record(d2)]]),receipts=new Map([[v,one.review()],[v2,record(r2)]]);
+  const trust=[...one.trust(),...(!untrusted?[{versionKey:v2,candidateCommit:commit,reviewerId:r2.reviewerId,receiptSha256:record(r2).sha256}]:[])];
+  const read=one.options().read;
+  return {roster:[row,row2],deliveries,receipts,candidate:commit,trust,read,one,two:{row:row2,delivery:d2,receipt:r2},events};
+}
+test("cross-version reuse of an otherwise passing public skill event cannot count two heroes",()=>{
+  const baseline=process.env.GLOBAL_SKILL_EVENT_EXPECT_BASELINE==="1",f=twoVersionFixtures();
+  assert.deepEqual(f.roster.map(r=>evaluate(r,f.deliveries.get(r.version_key),f.receipts.get(r.version_key),f).status),["pass","pass"]);
+  const rows=report(f),reverse=report({...f,roster:f.roster.slice().reverse()});
+  assert.deepEqual(rows,reverse.reverse());
+  assert.deepEqual(rows.map(r=>r.status),baseline?["pass","pass"]:["pending","pending"]);
+  if(!baseline){
+    const expected=f.events.map(e=>"voice:cross-version-skill-event:"+digest(Buffer.from(e.eventId))).sort();
+    assert.deepEqual(rows[0].issues,expected);assert.deepEqual(rows[1].issues,expected);
+    for(const r of rows)for(const e of f.events)assert.ok(!r.issues.some(x=>x.includes(e.eventId)),"raw event ID leaked");
+  }
+  console.log(JSON.stringify({baseline,individuallyQualified:2,sharedSkillEventIds:f.events.length,batchPass:rows.filter(r=>r.status==="pass").length,batchPending:rows.filter(r=>r.status==="pending").length,actualMedia:false}));
+});
+test("different public skill IDs and shared lifecycle multi-viewer IDs remain valid",()=>{
+  const f=twoVersionFixtures({distinct:true});
+  // Non-skill lifecycle rows intentionally retain equal event IDs across
+  // different version viewers. Their one-event/multiple-viewer case is legal.
+  assert.deepEqual(report(f).map(r=>r.status),["pass","pass"]);
+});
+test("untrusted or independently pending claimant cannot poison a qualified event receipt",()=>{
+  for(const opts of [{untrusted:true},{pending:true}]){
+    const f=twoVersionFixtures(opts),rows=report(f);
+    assert.deepEqual(rows.map(r=>r.status),["pass","pending"]);
+    assert.ok(rows.every(r=>!r.issues.some(x=>x.startsWith("voice:cross-version-skill-event:"))));
+  }
+});
+
+function isolatedSecond({denied=false,distinct=false}={}){
+  const f=twoVersionFixtures({distinct}),v2=f.two.row.version_key,r=f.two.receipt,c=r.cues.find(x=>x.address.kind==="skill");
+  // Separate every targeted path from candidate A, so an access counter can
+  // discriminate B. All bytes are fixture-only in-memory stubs. The spy
+  // throws before the denied path can read any contents.
+  const aliases=new Map(),alias=(p,tag)=>{
+    const q="second/"+tag+"/"+p;aliases.set(q,{path:p,tag});return q;
+  };
+  c.audio={...c.audio,path:alias(c.audio.path,"wav")};
+  c.listened={...c.listened,evidence:{...c.listened.evidence,path:alias(c.listened.evidence.path,"listen")}};
+  c.rights={...c.rights,approved:!denied,evidence:{...c.rights.evidence,path:alias(c.rights.evidence.path,"rights")}};
+  for(const mode of ["identity","ranked"]){
+    const p=r.modes[mode].playback.find(x=>x.address.kind==="skill");
+    p.evidence={...p.evidence,path:alias(p.evidence.path,"playback-"+mode)};
+  }
+  const rr=record(r);f.receipts.set(v2,rr);f.trust=f.trust.filter(t=>t.versionKey!==v2).concat([{versionKey:v2,candidateCommit:commit,reviewerId:r.reviewerId,receiptSha256:rr.sha256}]);
+  const reads={wav:0,listen:0,rights:0,"playback-identity":0,"playback-ranked":0},originalRead=f.read;
+  f.read=(p,kind)=>{
+    const a=aliases.get(p);
+    if(!a)return originalRead(p,kind);
+    reads[a.tag]++;
+    if(denied)throw Error("spy prevented reading denied second-version artifact");
+    return originalRead(a.path,kind);
+  };
+  return {f,reads};
+}
+test("combined rights/access and duplicate gate: denied B cannot poison A; authorized collision holds both",()=>{
+ const baseline=process.env.COMBINED_PLAYBACK_EXPECT_BASELINE==="1";
+ const denied=isolatedSecond({denied:true});
+ const out=report(denied.f);assert.deepEqual(out.map(r=>r.status),["pass","pending"]);
+ assert.ok(out[1].issues.some(x=>x.startsWith("voice:rights:")));assert.ok(out.every(r=>!r.issues.some(x=>x.startsWith("voice:cross-version-skill-event:"))));
+ assert.deepEqual(denied.reads,{wav:0,listen:0,rights:0,"playback-identity":baseline?1:0,"playback-ranked":baseline?1:0});
+ const eligible=isolatedSecond();
+ assert.deepEqual(report(eligible.f).map(r=>r.status),["pending","pending"]);
+ assert.deepEqual(eligible.reads,{wav:1,listen:1,rights:1,"playback-identity":1,"playback-ranked":1});
+ const distinct=isolatedSecond({distinct:true});
+ assert.deepEqual(report(distinct.f).map(r=>r.status),["pass","pass"]);
+ assert.deepEqual(distinct.reads,{wav:1,listen:1,rights:1,"playback-identity":1,"playback-ranked":1});
+ console.log(JSON.stringify({baseline,deniedStatuses:["pass","pending"],deniedReadAttempts:denied.reads,qualifiedCollision:["pending","pending"],differentSkillIds:["pass","pass"],actualMedia:false}));
+});

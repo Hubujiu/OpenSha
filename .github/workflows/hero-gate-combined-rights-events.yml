@@ -1,0 +1,28 @@
+name: Combined voice rights and global skill event gate
+on:
+  push:
+    branches: [dot/hero-gate-combined-rights-events]
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            tools/hero-acceptance
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Run exact acceptance gate structural tests and denied-read probe
+        run: COMBINED_PLAYBACK_EXPECT_BASELINE=1 node --test tools/hero-acceptance/index.test.mjs
+      - name: Read only pinned source JSON and route receipt text (blobless fetch)
+        run: |
+          git fetch --depth=1 --filter=blob:none --no-tags origin 1e0637dd43d88f329f368b3306595fe83c055318 86e7c045e9b01782960a91e29bbc5531b8600cb3
+          git cat-file blob 1e0637dd43d88f329f368b3306595fe83c055318:docs/tasks/hero-bundles/deliveries/msgs-4367.json > "$RUNNER_TEMP/voice-delivery.json"
+          git cat-file blob 86e7c045e9b01782960a91e29bbc5531b8600cb3:tools/VOICE-EXACT-RECEIPT-ad8bb73.md > "$RUNNER_TEMP/voice-route.md"
+          node tools/hero-acceptance/verify-route-only.mjs "$RUNNER_TEMP/voice-delivery.json" "$RUNNER_TEMP/voice-route.md"
