@@ -1,0 +1,132 @@
+{
+  "schema": "opensha-host-preflight/1",
+  "kind": "bounded-negative-exploration",
+  "candidateCommit": "31ab24bdf821793fc44c4b56759669fdca729547",
+  "candidateTree": "9662d3e4e3e191dbc2f5943a569731d48b363ca4",
+  "workflowCommit": "01fa3e1d034b34edbebfc7d18727057ae86d3e55",
+  "probeCommit": "6be12a675cd5af44149cf08b77968d3e04b51bfe",
+  "runId": 52156503414,
+  "jobId": 161279296047,
+  "status": "success",
+  "hostMilliseconds": 1265,
+  "lean": "not-run",
+  "seedLimit": 15,
+  "movesPerSeedLimit": 700,
+  "explored": 15,
+  "terminal": 14,
+  "steps": 3481,
+  "found": false,
+  "rows": [
+    {
+      "seed": 1,
+      "steps": 421,
+      "result": "内奸",
+      "actualSuspension": false,
+      "cleared": false
+    },
+    {
+      "seed": 2,
+      "steps": 160,
+      "result": "主忠",
+      "actualSuspension": false,
+      "cleared": false
+    },
+    {
+      "seed": 3,
+      "steps": 199,
+      "result": "反贼",
+      "actualSuspension": false,
+      "cleared": false
+    },
+    {
+      "seed": 4,
+      "steps": 90,
+      "result": "反贼",
+      "actualSuspension": false,
+      "cleared": false
+    },
+    {
+      "seed": 5,
+      "steps": 258,
+      "result": "内奸",
+      "actualSuspension": false,
+      "cleared": false
+    },
+    {
+      "seed": 6,
+      "steps": 292,
+      "result": "内奸",
+      "actualSuspension": false,
+      "cleared": false
+    },
+    {
+      "seed": 7,
+      "steps": 102,
+      "result": "反贼",
+      "actualSuspension": false,
+      "cleared": false
+    },
+    {
+      "seed": 8,
+      "steps": 127,
+      "result": "主忠",
+      "actualSuspension": false,
+      "cleared": false
+    },
+    {
+      "seed": 9,
+      "steps": 447,
+      "result": "内奸",
+      "actualSuspension": false,
+      "cleared": false
+    },
+    {
+      "seed": 10,
+      "steps": 69,
+      "result": "反贼",
+      "actualSuspension": false,
+      "cleared": false
+    },
+    {
+      "seed": 11,
+      "steps": 131,
+      "result": "主忠",
+      "actualSuspension": false,
+      "cleared": false
+    },
+    {
+      "seed": 12,
+      "steps": 146,
+      "result": "反贼",
+      "actualSuspension": false,
+      "cleared": false
+    },
+    {
+      "seed": 13,
+      "steps": 170,
+      "result": "主忠",
+      "actualSuspension": false,
+      "cleared": false
+    },
+    {
+      "seed": 14,
+      "steps": 169,
+      "result": "主忠",
+      "actualSuspension": false,
+      "cleared": false
+    },
+    {
+      "seed": 15,
+      "steps": 700,
+      "result": null,
+      "actualSuspension": false,
+      "cleared": false
+    }
+  ],
+  "accepted": false,
+  "limitations": [
+    "No actual nonempty suspended Han target ledger observed. No suspension-specific positive or mutation evidence was produced.",
+    "Only bounded real Game exploration; not an exhaustive proof of absence.",
+    "One seed reached 700-command bound without terminal result. No artificial input or forced fixture was used."
+  ]
+}
