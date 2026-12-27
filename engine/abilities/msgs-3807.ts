@@ -1,3 +1,4 @@
+import {pilotMode} from "../contest/pilot.ts";
 import type {Action,Game} from "../model.ts";
 import {declarations,has,responses,sameAction} from "../rules.ts";
 import {canTake} from "../ruleset/permissions.ts";
@@ -20,7 +21,7 @@ export type Cai3807={
 const ids={"陈情":"sk-3808","默识":"sk-3809"} as const;
 function ready(g:Game,s:Cai3807,name:keyof typeof ids){
   const p=g.players[s.actor],hero=p?.general;
-  return !!g.scenario.identity && g.result===null &&
+  return pilotMode(g,cai3807.versionKey) && g.result===null &&
     !!hero && "versionKey" in hero && hero.versionKey===cai3807.versionKey &&
     hero.name===cai3807.name && p.life!=="dead" && has(p,cai3807.versionKey+"/"+ids[name]);
 }

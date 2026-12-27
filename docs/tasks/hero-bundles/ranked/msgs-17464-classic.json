@@ -1,0 +1,308 @@
+{
+  "versionKey": "msgs-17464-classic",
+  "mode": "contest-pairs-pilot-1-msgs-17464-classic-40681",
+  "status": "开发中",
+  "accepted": false,
+  "enabledByDefault": false,
+  "source": "docs/tasks/hero-bundles/deliveries/msgs-17464.json",
+  "name": "谋郭攸之",
+  "version": "经典",
+  "faction": "蜀",
+  "sourceFaction": "蜀",
+  "gender": "男",
+  "hp": 3,
+  "maxHp": 3,
+  "page": "https://wiki.biligame.com/msgs/谋郭攸之",
+  "revision": 40681,
+  "nameReview": "已与交付记录核对，待独立复核",
+  "profile": {
+    "text": "诸葛亮将要离开成都北伐，在给刘禅的奏表里把郭攸之与费祎、董允并列。前方的军情隔着山路，宫中大小事却日日都要裁决。郭攸之所担的，正是让君主在作决定前多听一份意见。",
+    "source": "https://zh.wikisource.org/wiki/三國志/卷35",
+    "review": "待复核"
+  },
+  "eligibility": {
+    "source": "docs/tasks/hero-bundles/ranked-sources.md",
+    "scope": "本地双人排位试点，仅证历届入池",
+    "changes": [
+      {
+        "season": "2026 S10",
+        "change": "新增",
+        "url": "https://www.sanguosha.cn/pc/news-detail-2394.html"
+      },
+      {
+        "season": "2026 S12",
+        "change": "正式将池 谋·郭攸之",
+        "url": "https://www.sanguosha.cn/pc/news-detail-2438.html"
+      }
+    ]
+  },
+  "identity": {
+    "source": "docs/tasks/hero-bundles/integration/msgs-17464-classic.json",
+    "mode": "identity-pilot-1-5-msgs-17464-classic",
+    "review": "身份场另查，排位不代验"
+  },
+  "skills": [
+    {
+      "skillId": "sk-17496",
+      "name": "裨阙",
+      "source": "https://wiki.biligame.com/msgs/裨阙",
+      "revision": 40676,
+      "review": "待独立裁定",
+      "branches": [
+        {
+          "branchId": "view",
+          "triggers": 2
+        }
+      ]
+    },
+    {
+      "skillId": "sk-17498",
+      "name": "忠纯",
+      "source": "https://wiki.biligame.com/msgs/忠纯",
+      "revision": 40677,
+      "review": "待独立裁定",
+      "branches": [
+        {
+          "branchId": "return",
+          "triggers": 2
+        }
+      ]
+    }
+  ],
+  "run": {
+    "seed": 4,
+    "seat": 0,
+    "moves": 136,
+    "events": [
+      {
+        "seq": 15,
+        "revision": 6,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-17464-classic",
+          "skillId": "sk-17496",
+          "sourceId": "printed",
+          "branchId": "view"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 88,
+        "revision": 60,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-17464-classic",
+          "skillId": "sk-17498",
+          "sourceId": "printed",
+          "branchId": "return"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 95,
+        "revision": 63,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-17464-classic",
+          "skillId": "sk-17496",
+          "sourceId": "printed",
+          "branchId": "view"
+        },
+        "audio": "missing"
+      }
+    ],
+    "winner": 1,
+    "prefixes": [
+      {
+        "seed": 17,
+        "seat": 2,
+        "moves": 21,
+        "events": [
+          {
+            "seq": 33,
+            "revision": 20,
+            "actor": 2,
+            "origin": {
+              "versionKey": "msgs-17464-classic",
+              "skillId": "sk-17498",
+              "sourceId": "printed",
+              "branchId": "return"
+            },
+            "audio": "missing"
+          }
+        ]
+      }
+    ],
+    "negatives": [
+      "wrong season pool",
+      "wrong season version",
+      "invalid menu index",
+      "false return"
+    ],
+    "verification": "tools/verify-ranked.mjs · 本局终局、存档恢复及 Lean 回放与反例",
+    "restoreAfter": 6,
+    "perTrigger": [
+      "过期与越席拒绝且状态不变",
+      "其他座位可见该公开事件",
+      "隐将与错误版本、来源、技能不进入语音队列"
+    ],
+    "playback": "未验收，审批目录无音频"
+  },
+  "portrait": {
+    "artist": null,
+    "filePage": "https://wiki.biligame.com/msgs/文件:谋郭攸之-经典形象.jpg",
+    "fileRevision": 40527,
+    "referenceSha256": "a8ae6c97f182df50449836236577a51129e51298b25a8981b54eb31350542ad9",
+    "candidateSha256": null,
+    "previewSha256": null,
+    "comparison": "仅核来源，未获改编及分发授权。未绘制或接入。",
+    "card": "无成稿，卡位待核",
+    "layers": "人物与纸底待分层",
+    "rights": "改编分发授权待核",
+    "accepted": false
+  },
+  "voice": {
+    "recording": "待确认本批虚构声线私有保存许可。仅台本，未录音。",
+    "lines": [
+      {
+        "workOrder": "msgs-17464-classic-intro",
+        "address": {
+          "versionKey": "msgs-17464-classic",
+          "kind": "intro",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "选将结束且公开首次入场",
+        "subtitle": "臣带了几桩尚未议定的事。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-17464-classic-sk-17496",
+        "address": {
+          "versionKey": "msgs-17464-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "view",
+          "skillId": "sk-17496"
+        },
+        "trigger": "确认发动查看",
+        "subtitle": "容臣再核一遍，免有疏漏。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "complete",
+            "seq": 15
+          },
+          {
+            "trace": "complete",
+            "seq": 95
+          }
+        ]
+      },
+      {
+        "workOrder": "msgs-17464-classic-sk-17498",
+        "address": {
+          "versionKey": "msgs-17464-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "return",
+          "skillId": "sk-17498"
+        },
+        "trigger": "归还完成",
+        "subtitle": "这一件，还请留案再议。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "complete",
+            "seq": 88
+          },
+          {
+            "trace": "prefix-0",
+            "seq": 33
+          }
+        ]
+      },
+      {
+        "workOrder": "msgs-17464-classic-death",
+        "address": {
+          "versionKey": "msgs-17464-classic",
+          "kind": "death",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "确认阵亡",
+        "subtitle": "案头那封疏……尚欠一笔……",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-17464-classic-win",
+        "address": {
+          "versionKey": "msgs-17464-classic",
+          "kind": "win",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "公开终局胜者",
+        "subtitle": "众议得行，臣也能安睡了。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      }
+    ],
+    "missingLines": [
+      "loss",
+      "draw"
+    ],
+    "unseenSkillBranches": [],
+    "rights": "逐条授权及审批待核",
+    "accepted": false
+  },
+  "pending": [
+    "姓名、势力及小传独立复核",
+    "技能逐分支复核",
+    "身份场独立验收",
+    "立绘授权、分层与卡位验收",
+    "逐句台词、录音授权及听审",
+    "缺录音及文件地址",
+    "缺台词地址 loss, draw",
+    "技能确认后实际发声、字幕同步与恢复不重播",
+    "Windows 原生实机",
+    "独立终审"
+  ]
+}

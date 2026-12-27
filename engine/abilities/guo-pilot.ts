@@ -1,3 +1,4 @@
+import {pilotMode} from "../contest/pilot.ts";
 import type {Game,Action,Option} from "../model.ts";
 import {pick} from "../zones.ts";
 import {publicName} from "../rules.ts";
@@ -9,7 +10,7 @@ export type GuoStep={kind:"guo"} & (
   {stage:"view";target:number}|{stage:"gift"|"send";ids:number[]}|
   {stage:"refill";yes:boolean}|{stage:"return";card:number|null}|{stage:"use";action:Action|null});
 export function startGuo(g:Game){
-  if(!g.scenario.identity || g.guo)return;
+  if(!pilotMode(g,guo) || g.guo)return;
   const p=g.players.find(t=>t.general?.versionKey===guo);
   if(p)g.guo=bindGuo(guo,p.seat);
 }

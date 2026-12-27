@@ -1,5 +1,6 @@
 // Offline audit only. A public trigger, a delivery address and an approved
 // recording are separate facts. No private game state or audio reaches the UI.
+import {createHash} from "node:crypto";
 import assert from "node:assert/strict";
 import {existsSync,readFileSync} from "node:fs";
 import {rankedPairs,rankedEntries} from "../standard/ranked.ts";
@@ -8,6 +9,9 @@ const root=new URL("../",import.meta.url);
 const bundles="docs/tasks/hero-bundles/";
 const read=path=>JSON.parse(readFileSync(new URL(path,root),"utf8"));
 const history={
+  "msgs-3807-classic":[["2026 S12",2438,"正式将池 SP蔡文姬"]],
+  "msgs-12409-classic":[["2023 S5",1511,"换上"],["2026 S12",2438,"正式将池 界吴懿"]],
+  "msgs-17464-classic":[["2026 S10",2394,"新增"],["2026 S12",2438,"正式将池 谋·郭攸之"]],
   "msgs-4743-classic":[["2023 S2",1426,"换上"],["2023 S6",1529,"移除"]],
   "msgs-4367-classic":[["2024 S2",1756,"新增"]],
   "msgs-13237-classic":[["2025 S4",2037,"新增"]],
@@ -76,6 +80,7 @@ export function evidence(hero,run){
     d.faction.replace("（晋）",""),d.hp,d.maxHp,d.sex??d.gender],
     [unit,versionKey,"经典",revision,name,faction,hp,hp,gender]);
   assert.equal(identity.versionKey,versionKey);
+  if(identity.deliverySha256)assert.equal(createHash("sha256").update(readFileSync(new URL(source,root))).digest("hex"),identity.deliverySha256);
   const skills=d.skills.map(s=>({
     skillId:s.skillId,name:s.title??s.name,source:s.source??s.url,
     // 断索 was recovered separately, as documented in ranked-sources.md.
@@ -100,8 +105,9 @@ export function evidence(hero,run){
   const unseen=lines.filter(l=>l.address.kind==="skill"&&!l.triggers.length)
     .map(l=>l.address.skillId+"/"+l.address.branchId);
   const referenceSha256=art.referenceSha256??art.reference_sha256;
-  const candidateSha256=art.localCandidateSHA256??art.layout_sha256;
-  assert.ok(digest.test(referenceSha256)&&digest.test(candidateSha256));
+  const candidateSha256=art.localCandidateSHA256??art.layout_sha256??null;
+  const missing=["msgs-3807-classic","msgs-17464-classic"].includes(versionKey);
+  assert.ok(digest.test(referenceSha256)&&(missing?candidateSha256===null:digest.test(candidateSha256)));
   return {
     versionKey,mode:scenario.id,status:"开发中",accepted:false,enabledByDefault:false,
     source,name,version:d.version,faction,sourceFaction:d.faction,gender,hp,maxHp:d.maxHp,
@@ -118,8 +124,8 @@ export function evidence(hero,run){
       playback:"未验收，审批目录无音频"},
     portrait:{artist:art.artist,filePage:art.filePage??art.file,fileRevision:art.fileRevision??art.file_revision,
       referenceSha256,candidateSha256,previewSha256:art.preview_sha256??null,
-      marginsLTRB:art.marginsLTRB??art.alpha_margins_ltrb,comparison:art.comparison??art.review,
-      card:"112×160 仅本地对照，待实机验收",layers:"人物与纸底待分层",
+      marginsLTRB:art.marginsLTRB??art.alpha_margins_ltrb,comparison:art.comparison??art.review??art.status??art.rights,
+      card:missing?"无成稿，卡位待核":"112×160 仅本地对照，待实机验收",layers:"人物与纸底待分层",
       rights:"改编分发授权待核",accepted:false},
     voice:{recording:d.recording??d.voice,lines,missingLines,unseenSkillBranches:unseen,
       rights:"逐条授权及审批待核",accepted:false},

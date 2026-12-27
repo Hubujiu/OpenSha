@@ -1,4 +1,4 @@
-import type { Game } from "./model.ts";
+import type { Action,Game } from "./model.ts";
 import { attached,hand,gear,delay,stored,deck,trash,table } from "./movement.ts";
 import { rule } from "./vm.ts";
 
@@ -66,14 +66,30 @@ export function checkPiles(g:Game,t:Game){
   insist(!sweep && same(stock,t.drawPile) && same(waste,t.discardPile),"pile order");
 }
 
-/** Lab-only transfers are verified separately from the ordinary kernel. */
-export function checkTransfers(before:Game,next:Game){
+// Only the selected Zhongchun discard may return to the current seat.
+// The ordinary path VM and the lab attachment rules stay unchanged.
+function returnedCard(g:Game,t:Game,a?:Action){
+  const s=g.guo,q=g.prompt;
+  if(!s || g.scenario.contest!=="pairs" || g.scenario.ranked?.versionKey!=="msgs-17464-classic" ||
+    g.players[s.actor]?.general!==g.scenario.ranked || g.turn.phase!=="end" || s.endId>=g.turn.number ||
+    s.discards.turn!==g.turn.number || q?.kind!=="pick" || q.actor!==s.actor ||
+    a?.type!=="choose" || a.actor!==s.actor || a.at!==g.revision || t.transfers.length!==1)return;
+  const step=q.options[a.index]?.steps[0];
+  if(step?.kind!=="guo" || step.stage!=="return" || step.card===null)return;
+  const id=step.card,w=t.guo?.use;
+  if(s.discards.cards.includes(id) && g.discardPile.includes(id) && w?.card===id &&
+     w.actor===g.turn.seat && w.turn===g.turn.number)return id;
+}
+
+export function checkTransfers(before:Game,next:Game,action?:Action){
   const from=locations(before), after=locations(next);
   const n=next.players.length;
   const address=(z:number)=>natural(z) && (z<3+4*n || (next.scenario.training && z>=43 && z<attached(n)));
+  const returned=returnedCard(before,next,action);
   for(const m of next.transfers) {
+    const recovery=m.id===returned && m.src===trash && m.dst===hand(before.turn.seat) && !m.bottom;
     insist(natural(m.id) && from[m.id]===m.src && m.src!==m.dst && address(m.src) && address(m.dst) &&
-      (rule("path",zone(m.src),zone(m.dst)) || (next.scenario.training && rule("attachmentPath",zone(m.src),zone(m.dst)))),"transfer");
+      (recovery || rule("path",zone(m.src),zone(m.dst)) || (next.scenario.training && rule("attachmentPath",zone(m.src),zone(m.dst)))),"transfer");
     from[m.id]=m.dst;
   }
   insist(from.every((z,id)=>z===after[id]),"unrecorded transfer");

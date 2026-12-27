@@ -90,7 +90,17 @@ local instance : Coe Scope Plan := ⟨Scope.toPlan⟩
 -- Identity additions never implicitly become eligible for ranked pairs.
 def Ranked.versions : List (String × Nat) := [
   ("msgs-4743-classic",35663), ("msgs-4367-classic",33910),
-  ("msgs-13237-classic",38562), ("msgs-3670-classic",38095)]
+  ("msgs-13237-classic",38562), ("msgs-3670-classic",38095),
+  ("msgs-3807-classic",41430), ("msgs-12409-classic",35968), ("msgs-17464-classic",40681)]
+
+-- Fixed intersection from H3 ccbddd3. Never repool existing ranked saves.
+def Ranked.s12Keys := ["msgs-3807-classic","msgs-12409-classic","msgs-17464-classic"]
+def Ranked.s12Standard := ["刘备","关羽","张飞","诸葛亮","赵云","司马懿","夏侯惇","张辽",
+  "许褚","郭嘉","甄姬","孙权","甘宁","黄盖","周瑜","孙尚香","吕布","貂蝉"]
+def Ranked.poolNames (key : String) :=
+  if s12Keys.contains key then Roster.names.filter s12Standard.contains else Roster.names
+
+theorem s12_count : (Ranked.poolNames "msgs-3807-classic").length = 18 := by decide
 
 def Ranked.keys := versions.map Prod.fst
 
@@ -106,7 +116,7 @@ def Ranked.draw (state : Nat) := (1664525 * state + 1013904223) % 4294967296
 def Ranked.deal (r : Ranked) : Nat × List (List String) := Id.run do
   let mut state := draw r.seed
   let first := state * 4 / 4294967296
-  let mut names := Roster.names.toArray.push r.versionKey
+  let mut names := (poolNames r.versionKey).toArray.push r.versionKey
   for i in (List.range (names.size - 1)).reverse do
     state := draw state
     names := names.swapIfInBounds (i+1) (state * (i+2) / 4294967296)

@@ -1,5 +1,6 @@
 import type { General,Seat } from "../cards.ts";
 import type { Game,Player } from "../model.ts";
+import {s12Keys,s12Standard} from "./ranked-versions.ts";
 import { roster } from "../generated.ts";
 import { draw,emit,randomIndex,shuffle } from "../zones.ts";
 import { planFor } from "./types.ts";
@@ -50,7 +51,8 @@ export function openContest(g:Game) {
     c.disguise=map[2+randomIndex(g,3)];
     c.intel[map[5]][c.disguise]="反贼";
   }
-  const all:General[]=[...roster];
+  const all:General[]=s12Keys.includes(g.scenario.ranked?.versionKey??"")
+    ?roster.filter(h=>s12Standard.includes(h.name)):[...roster];
   if(g.scenario.ranked)all.push(g.scenario.ranked);
   shuffle(g,all);
   const pool=g.players.map(():General[]=>[]);

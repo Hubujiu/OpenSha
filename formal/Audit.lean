@@ -21,6 +21,7 @@ run_cmd do
 
 #print axioms OpenSha.Kernel.prefix_safe
 #print axioms OpenSha.Contest.templates_checked
+#print axioms OpenSha.Contest.Replay.s12_count
 #print axioms OpenSha.Contest.Replay.ranked_scope
 #print axioms OpenSha.Contest.Replay.ranked_roster
 #print axioms OpenSha.Contest.Replay.ranked_pick
@@ -334,3 +335,5 @@ run_cmd do
 #print axioms OpenSha.Usage.cancelled_drink
 #print axioms OpenSha.Ruleset.Portable.order_wire
 #print axioms OpenSha.Ruleset.Portable.clamp_wire
+#print axioms OpenSha.RankedSkills.Cai.helper_excludes_both
+#print axioms OpenSha.RankedSkills.Cai.four_suits

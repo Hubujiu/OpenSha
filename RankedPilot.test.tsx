@@ -2,6 +2,7 @@ import {expect,open,test} from "nsh/test";
 import {enableRankedPilot,rankedVersion} from "./content/ranked.ts";
 import {encode,newMatch,submit} from "./engine/match.ts";
 import {perspective} from "./engine/view.ts";
+import {s12Keys} from "./engine/contest/ranked-versions.ts";
 import {rankedPairs} from "./standard/ranked.ts";
 import {draftBots,load,SAVE_KEY,startTable} from "./ui/session.ts";
 
@@ -45,7 +46,7 @@ async function lobby(seed:number){
 }
 
 test("双人排位 · mode 10 deals three private candidates and honors the build switch",async()=>{
-  await lobby(5);
+  await lobby(s12Keys.includes(rankedVersion)?4:5);
 });
 
 // Enabled versions must come through the live lobby. Other builds still
@@ -58,7 +59,7 @@ async function board(key:string,seed=5,index=0){
     await open("./App.tsx",{...screen,storage:{[SAVE_KEY]:encode(deal)}});
   if(live){
     expect(app.storage()[SAVE_KEY]).toBe(encode(deal));
-    await app.press("id:menu");
+    await app.press(app.shows("id:prompt-menu")?"id:prompt-menu":"id:menu");
     await app.press("id:exit");
   }else await app.press("启动游戏");
   await app.waitFor("id:resume");
@@ -151,4 +152,92 @@ test("[sk-4745] 双人排位 · 王濬 links 吕布 then resolves 断索 before 
   expect(release).toMatchObject({type:"link",actor:1,active:false});
   expect(hit).toMatchObject({type:"damage",actor:1,source:0,amount:1,nature:"fire"});
   expect(g.players[1].hp).toBe(deal.state.players[1].hp-1);
+});
+
+test("[sk-3809] 双人排位 · SP蔡文姬 recalls 火杀 with a private card after a cold start",async()=>{
+  const key="msgs-3807-classic";
+  const {app,deal}=await board(key,4,2);
+  await app.press("id:card-155");
+  await app.press("id:confirm");
+  await app.press("id:card-31");
+  await app.press("id:seat-1");
+  await app.press("id:confirm");
+  await app.wait(600);
+  await app.waitFor("id:pass");
+  await app.press("id:pass");
+  await app.waitFor("id:choice-0");
+  await app.waitUntil(()=>JSON.parse(app.storage()[SAVE_KEY]).moves.length===8);
+  const text=app.storage()[SAVE_KEY],pending=load(text).state;
+  expect(pending.scenario.id).toBe(deal.state.scenario.id);
+  expect(pending.turn.phase).toBe("end");
+  expect(perspective(pending,1).prompt).toEqual({kind:"pick",actor:0,title:"选择中",options:[]});
+  const next=await open("./App.tsx",{...screen,storage:{[SAVE_KEY]:text}});
+  await next.press("启动游戏");
+  await next.waitFor("id:resume");
+  await next.press("id:resume");
+  await next.waitFor("id:choice-0");
+  expect(next.texts().includes("默识 · 使用牌")).toBe(true);
+  await next.press("id:choice-0");
+  await next.waitUntil(()=>JSON.parse(next.storage()[SAVE_KEY]).moves.length>=9);
+  const g=load(next.storage()[SAVE_KEY]).state;
+  const events=g.events.filter(e=>e.seq>pending.sequence);
+  expect(events[0]).toMatchObject({type:"skill",actor:0,
+    origin:{versionKey:key,skillId:"sk-3809",sourceId:"printed",branchId:"first"}});
+  expect(events[1]).toMatchObject({type:"play",actor:0,card:46,as:"火杀",target:1});
+  expect(g.players[0].hand.includes(46)).toBe(false);
+});
+
+test("[sk-17496] 双人排位 · 谋郭攸之 privately checks 关羽, gives three names and refills with 裨阙",async()=>{
+  const key="msgs-17464-classic";
+  const {app,deal}=await board(key,4,2);
+  const button="id:skill-"+key+"/sk-17496";
+  await app.press(button);
+  await app.press("id:choice-1");
+  await app.waitUntil(()=>JSON.parse(app.storage()[SAVE_KEY]).moves.length===6);
+  const pending=load(app.storage()[SAVE_KEY]).state;
+  expect(pending.guo?.bique?.target).toBe(2);
+  expect(app.texts().some(t=>t.includes("裨阙 · 对方手牌") && t.includes("白银狮子"))).toBe(true);
+  expect(perspective(pending,1).prompt).toEqual({kind:"pick",actor:0,title:"选择中",options:[]});
+  for(let i=0;i<3;i++)await app.press("id:choice-0");
+  expect(app.texts().includes("交给对方 3 张")).toBe(true);
+  await app.press("id:choice-2");
+  expect(app.texts().includes("摸 1 张")).toBe(true);
+  await app.press("id:choice-0");
+  await app.waitUntil(()=>JSON.parse(app.storage()[SAVE_KEY]).moves.length===11);
+  const g=load(app.storage()[SAVE_KEY]).state;
+  expect(g.players[2].hand).toEqual([...deal.state.players[2].hand,31,46,126]);
+  expect(g.players[0].hand).toHaveLength(3);
+  expect(g.guo?.bique).toBe(undefined);
+  expect(app.shows(button)).toBe(false);
+  const events=g.events.filter(e=>e.seq>deal.state.sequence);
+  expect(events[0]).toMatchObject({type:"skill",actor:0,
+    origin:{versionKey:key,skillId:"sk-17496",sourceId:"printed",branchId:"view"}});
+});
+
+test("[sk-12410] 双人排位 · 界吴懿 pays for 奔袭 then adds 关羽 to 火杀",async()=>{
+  const key="msgs-12409-classic";
+  const {app,deal}=await board(key,4,2);
+  await app.waitFor("id:choice-1");
+  await app.press("id:choice-1");
+  expect(app.texts().includes("确认弃置")).toBe(true);
+  await app.press("id:choice-4");
+  await app.waitUntil(()=>JSON.parse(app.storage()[SAVE_KEY]).moves.length===6);
+  const paid=load(app.storage()[SAVE_KEY]).state;
+  expect(paid.players[0].hand).toEqual([31,126,12,155]);
+  expect(paid.raid?.reduction).toBe(1);
+  expect(perspective(deal.state,0).players[2].distance).toBe(2);
+  expect(perspective(paid,0).players[2].distance).toBe(1);
+  const skill=paid.events.find(e=>e.type==="skill" && e.origin?.skillId==="sk-12410");
+  expect(skill).toMatchObject({type:"skill",actor:0,
+    origin:{versionKey:key,skillId:"sk-12410",sourceId:"printed",branchId:"base"}});
+  await app.press("id:card-31");
+  await app.press("id:seat-1");
+  await app.press("id:confirm");
+  await app.waitFor("id:choice-0");
+  expect(app.texts().includes("奔袭 · 追加目标")).toBe(true);
+  await app.press("id:choice-0");
+  await app.waitUntil(()=>JSON.parse(app.storage()[SAVE_KEY]).moves.length>=8);
+  const g=load(app.storage()[SAVE_KEY]).state;
+  expect(g.raid?.added).toEqual([{seat:2}]);
+  expect(g.raid?.choices.some(a=>a.seat===2)).toBe(false);
 });

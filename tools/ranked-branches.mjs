@@ -5,9 +5,23 @@ import {newMatch,submit,checkState,encode,restore} from "../engine/index.ts";
 import {zhangNi} from "../engine/abilities/rong-binding.ts";
 import {rongDecision} from "../tests/rong-pilot.ts";
 
+import {guoDecision} from "../tests/guo-pilot.ts";
 import {rankedDecision} from "../tests/ranked-pilot.ts";
 
 export function branchRuns(scenario){
+  if(scenario.contest==="pairs" && scenario.ranked?.versionKey==="msgs-17464-classic"){
+    const seed=17;
+    let m=newMatch(scenario,seed);
+    while(m.state.revision<20)m=submit(m,guoDecision(m.state));
+    const before=m.state;
+    const {actor,card}=before.guo.use;
+    assert.ok(before.players[actor].hand.includes(card));
+    m=submit(m,guoDecision(before));
+    const play=m.state.events.find(e=>e.seq>before.sequence && e.type==="play");
+    assert.equal(play.actor,actor);
+    assert.equal(play.card,card);
+    return [{seed,inputs:m.moves}];
+  }
   if(scenario.contest==="pairs" && scenario.ranked?.versionKey==="msgs-3670-classic"){
     const seed=16;
     let m=newMatch(scenario,seed);

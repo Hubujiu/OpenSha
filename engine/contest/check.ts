@@ -132,7 +132,7 @@ export function certifyContest(before:Game,next:Game,a:Action) {
   checkFighters(before,next);
   if(c.lastDeployment!==b.lastDeployment)insist(c.lastDeployment>=before.turn.round && !before.draft &&
     next.players.some((p,i)=>p.general!.name!==before.players[i].general!.name),"spurious deployment");
-  checkTransfers(before,next);
+  checkTransfers(before,next,a);
   if(next.scenario.contest==="race" && next.result!==null && contenders(next).length>1)
     insist(next.turn.round>before.turn.round,"early trophy score");
 }

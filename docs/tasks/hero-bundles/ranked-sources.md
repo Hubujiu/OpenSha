@@ -1,5 +1,21 @@
 # 双人排位 · 历史入池与经典版技能
 
+## 当前批次与重放
+
+固定 [#24 的 2999ca9](https://github.com/Hubujiu/OpenSha/actions/runs/52110154122)。在 `engine/rules.ts` 同时保留界张嶷矢志和谋黄忠无武器转化判断。原四版 25+1 试点沿用各自场景、候选、种子和记录。新三版分别按 [2026 S12 公告](https://www.sanguosha.cn/pc/news-detail-2438.html) 的[正式双人排位名单](https://www.sanguosha.cn/storage/uploads/images/aofdzET6sdBLNR4y2bC3sMQ3ful9w2Ij87qpe4sR.png)核名，沿用 [H3 的 18 名标准将交集](https://github.com/Hubujiu/OpenSha/blob/ccbddd3ef07d641a6e3ae31799365557ababcb29/engine/contest/s12.ts)，每次仅追加一位。名单不证明当前赛季资格或当时的完整技能修订，试点只运行本地经典版，未实现联机、排名或积分。
+
+| 独立回执 | 版本及修订 | 种子 / 终局步数 | 应用入口与补充证据 |
+| --- | --- | --- | --- |
+| [SP蔡文姬](ranked/msgs-3807-classic.json) | msgs-3807-classic @41430 | 17 / 118 | 默识冷启动后确认。陈情弃牌成桃与未成桃、默识第一次和第二次均有实局记录。公开事件与 [H3 隔离证据](https://github.com/Hubujiu/OpenSha/blob/c962f6d39e308c6dacb9a1e711a7cf9bf022eaec/docs/tasks/hero-bundles/acceptance/msgs-3807-classic.json)的 8 个序号一致。 |
+| [界吴懿](ranked/msgs-12409-classic.json) | msgs-12409-classic @35968 | 4 / 162 | 奔袭实付、距离和追加目标，另测放弃、伤害摸牌和未造成伤害。 |
+| [谋郭攸之](ranked/msgs-17464-classic.json) | msgs-17464-classic @40681 | 4 / 136 | 裨阙查看、赠牌与补牌。忠纯归还、放弃、错误接收者和错牌拒绝。种子 17 另取 21 步前缀验证归还后立即使用。 |
+
+两份新增交付 JSON 按身份记录的原始 SHA-256 核对，只保存来源与文本。全部七版共 1,035 步终局、153 步前缀，拒绝 39 个 Lean 反例。60 个公开技能事件均缺已审批录音。每版的完整命令和候选只留在本机，CI 输出摘要、公开事件和拒绝凭证。SP蔡文姬新增的 Lean 投影验证已记录的私有窗口、指令、支付和效果，未证明生成端不会漏记整个窗口。
+
+运行 `cd formal && lake build` 后回到仓库根目录，执行 `node tools/verify-ranked.mjs`、`nsh test tests/ranked-pilot.test.ts` 和 `nsh test RankedPilot.test.tsx`。新三版应用测试各自在临时构建中开启 content/ranked.ts 的 enableRankedPilot 并单独设置 rankedVersion，种子 4 选第三个候选。使用 `--target web --browser /usr/bin/chromium --filter '[sk-3809]'` 复验默识，奔袭和裨阙分别替换为 sk-12410、sk-17496。全部版本待独立验收，缺真实语音播放、立绘授权及最终卡位。
+
+## 初始四版历史证据
+
 四人都有移动版官方排位将池记录。下表按公告的「将池修改」核对姓名，日期为公告发布日。公告只列当期增减，未附武将页号、技能修订或完整赛季将池。
 
 | 排位赛季 | 官方公告 | 与四人有关的变动 |

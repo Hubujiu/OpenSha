@@ -1,0 +1,479 @@
+{
+  "versionKey": "msgs-3807-classic",
+  "mode": "contest-pairs-pilot-1-msgs-3807-classic-41430",
+  "status": "开发中",
+  "accepted": false,
+  "enabledByDefault": false,
+  "source": "docs/tasks/hero-bundles/deliveries/msgs-3807.json",
+  "name": "SP蔡文姬",
+  "version": "经典",
+  "faction": "魏",
+  "sourceFaction": "魏",
+  "gender": "女",
+  "hp": 3,
+  "maxHp": 3,
+  "page": "https://wiki.biligame.com/msgs/SP蔡文姬",
+  "revision": 41430,
+  "nameReview": "已与交付记录核对，待独立复核",
+  "profile": {
+    "text": "蔡琰，字文姬。丈夫董祀获罪，她当着满堂宾客向曹操求情，促成追赦。谈到家中散失的藏书，她说自己还记得四百余篇，便要了纸笔，亲手把记得的篇章写了下来。",
+    "source": "后汉书·列女传·董祀妻",
+    "review": "待复核"
+  },
+  "eligibility": {
+    "source": "docs/tasks/hero-bundles/ranked-sources.md",
+    "scope": "本地双人排位试点，仅证历届入池",
+    "changes": [
+      {
+        "season": "2026 S12",
+        "change": "正式将池 SP蔡文姬",
+        "url": "https://www.sanguosha.cn/pc/news-detail-2438.html"
+      }
+    ]
+  },
+  "identity": {
+    "source": "docs/tasks/hero-bundles/integration/msgs-3807-classic.json",
+    "mode": "identity-pilot-1-5-msgs-3807-classic",
+    "review": "身份场另查，排位不代验"
+  },
+  "skills": [
+    {
+      "skillId": "sk-3808",
+      "name": "陈情",
+      "source": "https://wiki.biligame.com/msgs/陈情",
+      "revision": 27440,
+      "review": "待独立裁定",
+      "branches": [
+        {
+          "branchId": "draw",
+          "triggers": 3
+        },
+        {
+          "branchId": "peach",
+          "triggers": 1
+        },
+        {
+          "branchId": "discard",
+          "triggers": 2
+        }
+      ]
+    },
+    {
+      "skillId": "sk-3809",
+      "name": "默识",
+      "source": "https://wiki.biligame.com/msgs/默识",
+      "revision": 27441,
+      "review": "待独立裁定",
+      "branches": [
+        {
+          "branchId": "first",
+          "triggers": 1
+        },
+        {
+          "branchId": "second",
+          "triggers": 1
+        }
+      ]
+    }
+  ],
+  "run": {
+    "seed": 17,
+    "seat": 2,
+    "moves": 118,
+    "events": [
+      {
+        "seq": 71,
+        "revision": 36,
+        "actor": 2,
+        "origin": {
+          "versionKey": "msgs-3807-classic",
+          "skillId": "sk-3809",
+          "sourceId": "printed",
+          "branchId": "first"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 74,
+        "revision": 38,
+        "actor": 2,
+        "origin": {
+          "versionKey": "msgs-3807-classic",
+          "skillId": "sk-3809",
+          "sourceId": "printed",
+          "branchId": "second"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 92,
+        "revision": 46,
+        "actor": 2,
+        "origin": {
+          "versionKey": "msgs-3807-classic",
+          "skillId": "sk-3808",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 98,
+        "revision": 50,
+        "actor": 2,
+        "origin": {
+          "versionKey": "msgs-3807-classic",
+          "skillId": "sk-3808",
+          "sourceId": "printed",
+          "branchId": "peach"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 122,
+        "revision": 61,
+        "actor": 2,
+        "origin": {
+          "versionKey": "msgs-3807-classic",
+          "skillId": "sk-3808",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 128,
+        "revision": 65,
+        "actor": 2,
+        "origin": {
+          "versionKey": "msgs-3807-classic",
+          "skillId": "sk-3808",
+          "sourceId": "printed",
+          "branchId": "discard"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 246,
+        "revision": 114,
+        "actor": 2,
+        "origin": {
+          "versionKey": "msgs-3807-classic",
+          "skillId": "sk-3808",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 252,
+        "revision": 118,
+        "actor": 2,
+        "origin": {
+          "versionKey": "msgs-3807-classic",
+          "skillId": "sk-3808",
+          "sourceId": "printed",
+          "branchId": "discard"
+        },
+        "audio": "missing"
+      }
+    ],
+    "winner": 0,
+    "prefixes": [],
+    "negatives": [
+      "wrong season pool",
+      "wrong season version",
+      "invalid menu index",
+      "missing SP Cai witness",
+      "wrong first recall",
+      "reuse first recall",
+      "wrong patient",
+      "foreign discard",
+      "deny four suits",
+      "false peach"
+    ],
+    "verification": "tools/verify-ranked.mjs · 本局终局、存档恢复及 Lean 回放与反例",
+    "restoreAfter": 36,
+    "perTrigger": [
+      "过期与越席拒绝且状态不变",
+      "其他座位可见该公开事件",
+      "隐将与错误版本、来源、技能不进入语音队列"
+    ],
+    "playback": "未验收，审批目录无音频"
+  },
+  "portrait": {
+    "artist": "木美人",
+    "filePage": "https://wiki.biligame.com/msgs/文件:SP蔡文姬-经典形象.jpg",
+    "fileRevision": 7678,
+    "referenceSha256": "7a27cbba2a887aabb321f212a6e93abecb255a8a4374538c3855df4f27513498",
+    "candidateSha256": null,
+    "previewSha256": null,
+    "comparison": "原始文件 SHA-256 同 #19。未收到可改编原画和改编分发许可，未转绘、入库或发布。",
+    "card": "无成稿，卡位待核",
+    "layers": "人物与纸底待分层",
+    "rights": "改编分发授权待核",
+    "accepted": false
+  },
+  "voice": {
+    "recording": "声线及录音许可未核，未录制。无独立状态技。仅对已公开提交的新事件按序号去重。隐将、取消、拒绝、恢复旧事件静默。",
+    "lines": [
+      {
+        "workOrder": "msgs-3807-classic-intro",
+        "address": {
+          "versionKey": "msgs-3807-classic",
+          "kind": "intro",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "首次公开亮将",
+        "subtitle": "这卷书，今日总算能续下去了。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-3807-classic-sk-3808",
+        "address": {
+          "versionKey": "msgs-3807-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "draw",
+          "skillId": "sk-3808"
+        },
+        "trigger": "进入濒死后选定援手并确认发动",
+        "subtitle": "还请留步，容我把此事说完。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "complete",
+            "seq": 92
+          },
+          {
+            "trace": "complete",
+            "seq": 122
+          },
+          {
+            "trace": "complete",
+            "seq": 246
+          }
+        ]
+      },
+      {
+        "workOrder": "msgs-3807-classic-sk-3808",
+        "address": {
+          "versionKey": "msgs-3807-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "peach",
+          "skillId": "sk-3808"
+        },
+        "trigger": "四种花色且允许使用桃",
+        "subtitle": "快马已出，还追得上！",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "complete",
+            "seq": 98
+          }
+        ]
+      },
+      {
+        "workOrder": "msgs-3807-classic-sk-3808",
+        "address": {
+          "versionKey": "msgs-3807-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "discard",
+          "skillId": "sk-3808"
+        },
+        "trigger": "弃牌已结算，未能用桃",
+        "subtitle": "四简呈毕，余事还请斟酌。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "complete",
+            "seq": 128
+          },
+          {
+            "trace": "complete",
+            "seq": 252
+          }
+        ]
+      },
+      {
+        "workOrder": "msgs-3807-classic-sk-3809",
+        "address": {
+          "versionKey": "msgs-3807-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "first",
+          "skillId": "sk-3809"
+        },
+        "trigger": "按首张牌名公开使用手牌",
+        "subtitle": "这一行，父亲曾教我读过。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "complete",
+            "seq": 71
+          }
+        ]
+      },
+      {
+        "workOrder": "msgs-3807-classic-sk-3809",
+        "address": {
+          "versionKey": "msgs-3807-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "second",
+          "skillId": "sk-3809"
+        },
+        "trigger": "首张结算完毕，按次张牌名公开使用手牌",
+        "subtitle": "下文在此，请接着看。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "complete",
+            "seq": 74
+          }
+        ]
+      },
+      {
+        "workOrder": "msgs-3807-classic-death",
+        "address": {
+          "versionKey": "msgs-3807-classic",
+          "kind": "death",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "确认阵亡",
+        "subtitle": "墨还未干……别合上书。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-3807-classic-win",
+        "address": {
+          "versionKey": "msgs-3807-classic",
+          "kind": "win",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "公开胜利",
+        "subtitle": "兵戈一歇，孩子们又能读书了。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-3807-classic-loss",
+        "address": {
+          "versionKey": "msgs-3807-classic",
+          "kind": "loss",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "公开战败",
+        "subtitle": "带上这些简册，我们走。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-3807-classic-draw",
+        "address": {
+          "versionKey": "msgs-3807-classic",
+          "kind": "draw",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "公开平局",
+        "subtitle": "各存一份，来日再校。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      }
+    ],
+    "missingLines": [],
+    "unseenSkillBranches": [],
+    "rights": "逐条授权及审批待核",
+    "accepted": false
+  },
+  "pending": [
+    "姓名、势力及小传独立复核",
+    "技能逐分支复核",
+    "身份场独立验收",
+    "立绘授权、分层与卡位验收",
+    "逐句台词、录音授权及听审",
+    "缺录音及文件地址",
+    "技能确认后实际发声、字幕同步与恢复不重播",
+    "Windows 原生实机",
+    "独立终审"
+  ]
+}

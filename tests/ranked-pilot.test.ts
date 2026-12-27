@@ -2,6 +2,7 @@ import {rankedVoices} from "../ui/ranked-voice.ts";
 import {expect,test} from "nsh/test";
 import {newMatch,submit,trySubmit,encode,perspective,legalActions,restore} from "../engine/index.ts";
 import type {Match} from "../engine/match.ts";
+import {s12Keys,s12Standard} from "../engine/contest/ranked-versions.ts";
 import {contest} from "../standard/contest.ts";
 import {rankedEntries,rankedPairs} from "../standard/ranked.ts";
 import {rankedDecision} from "./ranked-pilot.ts";
@@ -20,7 +21,10 @@ test("pairs · every enabled revision uses ABBA, private disjoint offers and the
   for(const {versionKey,revision} of rankedEntries){
     const table=rankedPairs(versionKey);
     expect(table.id.endsWith(versionKey+"-"+revision)).toBe(true);
-    let m=newMatch(table,5);
+    const season=s12Keys.includes(versionKey);
+    let m=newMatch(table,season?4:5);
+    if(season)for(const h of m.state.draft!.pool.flat())
+      expect(h.versionKey===versionKey || s12Standard.includes(h.name)).toBe(true);
     const names:string[]=[];
     for(let actor=0;actor<4;actor++){
       const own=perspective(m.state,actor);
@@ -46,7 +50,7 @@ test("pairs · every enabled revision uses ABBA, private disjoint offers and the
 });
 
 test("pairs · no aliases, activity entries, foreign tables or forged subscriptions",()=>{
-  for(const key of ["裴秀","msgs-4367","msgs-16322-classic","msgs-16746-classic","msgs-12409-classic"])
+  for(const key of ["裴秀","msgs-4367","msgs-16322-classic","msgs-16746-classic","msgs-3833-classic","msgs-3602-classic","msgs-2200-classic"])
     expect(()=>rankedPairs(key)).toThrow();
   const s=rankedPairs("msgs-4367-classic");
   for(const change of [{contest:"reserves" as const},{id:"contest-1-pairs"},{ranked:undefined},
@@ -129,4 +133,60 @@ test("pairs · only a fresh, visible, correctly owned skill reaches the empty ap
   for(const change of [{actor:2},{origin:{...event.origin,skillId:"sk-4745"}},
     {origin:{...event.origin,versionKey:"msgs-4743-classic"}},{origin:undefined}])
     expect(rankedVoices({...v,events:[{...event,...change}]},last)).toEqual([]);
+});
+
+import {caiDecision} from "./cai-pilot.ts";
+import {windowDecision} from "./window-pilot.ts";
+import {guoDecision} from "./guo-pilot.ts";
+import {checkTransfers} from "../engine/ledger.ts";
+
+function seasonAt(key:string,seed:number,n:number,decide:typeof caiDecision){
+  let m=newMatch(rankedPairs(key),seed);
+  while(m.state.revision<n)m=submit(m,decide(m.state));
+  return load(encode(m));
+}
+
+test("S12 · 陈情 keeps payment sealed and grants a virtual 桃 only for four suits",()=>{
+  const at=(n:number)=>seasonAt("msgs-3807-classic",17,n,caiDecision);
+  const request=at(45),decline=choose(request,2);
+  expect(decline.state.cai?.pending).toBeUndefined();
+  expect(decline.state.events.some(e=>e.seq>request.state.sequence && e.type==="skill" && e.origin?.skillId==="sk-3808")).toBe(false);
+  const paid=at(49);
+  expect(perspective(paid.state,2).prompt).toEqual({kind:"pick",actor:0,title:"选择中",options:[]});
+  const saved=choose(paid,0).state;
+  expect(saved.players[3].hp).toBe(1);
+  expect(saved.events.slice(-3).map(e=>e.type)).toEqual(["skill","play","heal"]);
+  const failed=choose(at(64),0).state;
+  expect(failed.players[1].life).toBe("dead");
+  expect(failed.events.slice(-2)[0]).toMatchObject({type:"skill",origin:{branchId:"discard"}});
+  const recall=at(35);
+  const skipped=choose(recall,4);
+  expect(skipped.state.events.some(e=>e.seq>recall.state.sequence && e.type==="skill" && e.origin?.skillId==="sk-3809")).toBe(false);
+});
+
+test("S12 · 奔袭 can be declined, only damage earns a draw",()=>{
+  const at=(n:number)=>seasonAt("msgs-12409-classic",4,n,windowDecision);
+  const pay=at(4),decline=choose(pay,5).state;
+  expect(decline.raid).toBeUndefined();
+  expect(decline.players[0].hand).toEqual(pay.state.players[0].hand);
+  const hit=at(10).state,miss=at(59).state;
+  expect(hit.raid).toMatchObject({settled:true,hit:1});
+  expect(hit.events.slice(-2).map(e=>e.type)).toEqual(["damage","draw"]);
+  expect(miss.raid).toMatchObject({settled:true,hit:0});
+  expect(miss.events.slice(-2).map(e=>e.type)).toEqual(["heal","heal"]);
+});
+
+test("S12 · 忠纯 binds discard, end phase, recipient and the one private return command",()=>{
+  const m=seasonAt("msgs-17464-classic",17,19,guoDecision);
+  const g=m.state,a=guoDecision(g),t=submit(m,a).state;
+  if(a.type!=="choose" || !t.guo?.use || !g.guo)throw Error("missing return choice");
+  expect(t.guo.use.actor).toBe(g.turn.seat);
+  expect(t.players[g.turn.seat].hand.includes(t.guo.use.card)).toBe(true);
+  expect(choose(m,legalActions(g).length-1).state.guo?.use).toBeUndefined();
+  checkTransfers(g,t,a);
+  for(const change of [{index:99},{actor:g.turn.seat},{at:0}])
+    expect(()=>checkTransfers(g,t,{...a,...change})).toThrow();
+  expect(()=>checkTransfers({...g,guo:{...g.guo!,discards:{turn:g.turn.number,cards:[]}}},t,a)).toThrow();
+  const use=t.guo.use;
+  expect(()=>checkTransfers(g,{...t,guo:{...t.guo!,use:{...use,actor:a.actor}}},a)).toThrow();
 });

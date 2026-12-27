@@ -1,0 +1,271 @@
+{
+  "versionKey": "msgs-12409-classic",
+  "mode": "contest-pairs-pilot-1-msgs-12409-classic-35968",
+  "status": "开发中",
+  "accepted": false,
+  "enabledByDefault": false,
+  "source": "docs/tasks/hero-bundles/deliveries/msgs-12409.json",
+  "name": "界吴懿",
+  "version": "经典",
+  "faction": "蜀",
+  "sourceFaction": "蜀",
+  "gender": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "page": "https://wiki.biligame.com/msgs/界吴懿",
+  "revision": 35968,
+  "nameReview": "已与交付记录核对，待独立复核",
+  "profile": {
+    "text": "吴懿字子远，随刘焉入蜀，后为刘备效力。他与魏延出兵阳谿，后来又领兵镇守汉中。游戏中的吴懿习惯把辎重留给后队，轻骑只带一夜干粮，趁敌人还在盘算山路远近时赶到阵前。",
+    "source": "《三国志》蜀书·二主妃子传、魏延传、杨戏传",
+    "review": "待复核"
+  },
+  "eligibility": {
+    "source": "docs/tasks/hero-bundles/ranked-sources.md",
+    "scope": "本地双人排位试点，仅证历届入池",
+    "changes": [
+      {
+        "season": "2023 S5",
+        "change": "换上",
+        "url": "https://www.sanguosha.cn/pc/news-detail-1511.html"
+      },
+      {
+        "season": "2026 S12",
+        "change": "正式将池 界吴懿",
+        "url": "https://www.sanguosha.cn/pc/news-detail-2438.html"
+      }
+    ]
+  },
+  "identity": {
+    "source": "docs/tasks/hero-bundles/integration/msgs-12409-classic.json",
+    "mode": "identity-pilot-1-5-msgs-12409-classic",
+    "review": "身份场另查，排位不代验"
+  },
+  "skills": [
+    {
+      "skillId": "sk-12410",
+      "name": "奔袭",
+      "source": "https://wiki.biligame.com/msgs/奔袭/界吴懿",
+      "revision": 21691,
+      "review": "待独立裁定",
+      "branches": [
+        {
+          "branchId": "base",
+          "triggers": 4
+        }
+      ]
+    }
+  ],
+  "run": {
+    "seed": 4,
+    "seat": 0,
+    "moves": 162,
+    "events": [
+      {
+        "seq": 16,
+        "revision": 6,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-12409-classic",
+          "skillId": "sk-12410",
+          "sourceId": "printed",
+          "branchId": "base"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 101,
+        "revision": 57,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-12409-classic",
+          "skillId": "sk-12410",
+          "sourceId": "printed",
+          "branchId": "base"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 161,
+        "revision": 82,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-12409-classic",
+          "skillId": "sk-12410",
+          "sourceId": "printed",
+          "branchId": "base"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 216,
+        "revision": 107,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-12409-classic",
+          "skillId": "sk-12410",
+          "sourceId": "printed",
+          "branchId": "base"
+        },
+        "audio": "missing"
+      }
+    ],
+    "winner": 1,
+    "prefixes": [],
+    "negatives": [
+      "wrong season pool",
+      "wrong season version",
+      "invalid menu index",
+      "forged raid reduction"
+    ],
+    "verification": "tools/verify-ranked.mjs · 本局终局、存档恢复及 Lean 回放与反例",
+    "restoreAfter": 6,
+    "perTrigger": [
+      "过期与越席拒绝且状态不变",
+      "其他座位可见该公开事件",
+      "隐将与错误版本、来源、技能不进入语音队列"
+    ],
+    "playback": "未验收，审批目录无音频"
+  },
+  "portrait": {
+    "artist": "鬼画府",
+    "filePage": "https://wiki.biligame.com/msgs/文件:界吴懿-经典形象.jpg",
+    "fileRevision": 20815,
+    "referenceSha256": "ef903516bb3eac1c47e5f5d66e53adcd86897b9483931f6bca38da366e15f444",
+    "candidateSha256": "1c9ba698ce55e060c0ced27d2baa4012690c33128a7a96604649c5b342ce2e56",
+    "previewSha256": "ddf91a887cf3ca2f51cb5decaff55bfc13c9062de31beada9006a9653160c164",
+    "marginsLTRB": [
+      41,
+      63,
+      41,
+      103
+    ],
+    "comparison": "恢复右向骑马、红缨金盔、横刀握缰、落日尘土和后队。盔饰更亮，马口较完整，尘土颗粒偏多。",
+    "card": "112×160 仅本地对照，待实机验收",
+    "layers": "人物与纸底待分层",
+    "rights": "改编分发授权待核",
+    "accepted": false
+  },
+  "voice": {
+    "recording": "Sound 内容政策阻止保存声线，无录音",
+    "lines": [
+      {
+        "workOrder": "msgs-12409-classic-intro",
+        "address": {
+          "versionKey": "msgs-12409-classic",
+          "kind": "intro",
+          "branchId": "base",
+          "sourceId": "hero"
+        },
+        "trigger": "公开入场一次",
+        "subtitle": "山口风紧，换上轻骑。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-12409-classic-sk-12410",
+        "address": {
+          "versionKey": "msgs-12409-classic",
+          "kind": "skill",
+          "branchId": "base",
+          "sourceId": "printed",
+          "skillId": "sk-12410"
+        },
+        "trigger": "阶段开始弃牌已支付",
+        "subtitle": "卸了辎重，抄近道！",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "complete",
+            "seq": 16
+          },
+          {
+            "trace": "complete",
+            "seq": 101
+          },
+          {
+            "trace": "complete",
+            "seq": 161
+          },
+          {
+            "trace": "complete",
+            "seq": 216
+          }
+        ]
+      },
+      {
+        "workOrder": "msgs-12409-classic-death",
+        "address": {
+          "versionKey": "msgs-12409-classic",
+          "kind": "death",
+          "branchId": "base",
+          "sourceId": "hero"
+        },
+        "trigger": "确认阵亡",
+        "subtitle": "前锋，走慢些……",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-12409-classic-win",
+        "address": {
+          "versionKey": "msgs-12409-classic",
+          "kind": "win",
+          "branchId": "base",
+          "sourceId": "hero"
+        },
+        "trigger": "终局胜者",
+        "subtitle": "封住隘口，接应后军！",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      }
+    ],
+    "missingLines": [
+      "loss",
+      "draw"
+    ],
+    "unseenSkillBranches": [],
+    "rights": "逐条授权及审批待核",
+    "accepted": false
+  },
+  "pending": [
+    "姓名、势力及小传独立复核",
+    "技能逐分支复核",
+    "身份场独立验收",
+    "立绘授权、分层与卡位验收",
+    "逐句台词、录音授权及听审",
+    "缺录音及文件地址",
+    "缺台词地址 loss, draw",
+    "技能确认后实际发声、字幕同步与恢复不重播",
+    "Windows 原生实机",
+    "独立终审"
+  ]
+}

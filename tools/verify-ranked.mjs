@@ -10,6 +10,10 @@ import {newMatch,encode,restore,submit,checkState,perspective,trySubmit} from ".
 import {rankedFrame,command} from "../engine/kernel.ts";
 import {contestFrame} from "../engine/contest/check.ts";
 import {rankedEntries,rankedPairs} from "../standard/ranked.ts";
+import {caiDecision} from "../tests/cai-pilot.ts";
+import {guoDecision} from "../tests/guo-pilot.ts";
+import {windowDecision} from "../tests/window-pilot.ts";
+import {caiFrame} from "./ranked-cai.mjs";
 import {rankedDecision} from "../tests/ranked-pilot.ts";
 import {negativeReplays} from "./negative-replays.mjs";
 
@@ -21,18 +25,26 @@ import {branchRuns} from "./ranked-branches.mjs";
 const sha=bytes=>createHash("sha256").update(bytes).digest("hex");
 const stateHash=g=>sha(JSON.stringify(g));
 
+const s12Runs=new Map([
+  ["msgs-3807-classic",{seed:17,decide:caiDecision}],
+  ["msgs-12409-classic",{seed:4,decide:windowDecision}],
+  ["msgs-17464-classic",{seed:4,decide:guoDecision}],
+]);
+
 function trace(scenario,seed,inputs,run){
   let m=newMatch(scenario,seed);
   const versionKey=scenario.ranked.versionKey;
   const pool=m.state.draft.pool.map(row=>row.map(h=>h.versionKey??h.name));
   const game={mode:"pairs",ranked:{seed,versionKey,scenario:scenario.id,pool},initial:contestFrame(m.state),steps:[]};
   const record={game,initial:rankedFrame(m.state),moves:[]};
+  if(versionKey==="msgs-3807-classic")record.cai=[];
+  const decide=s12Runs.get(versionKey)?.decide??rankedDecision;
   const seen=new Set();
   const stream=pilotSpeech();
   stream.reset(scenario.id,0);
   while(inputs?m.state.revision<inputs.length:m.state.prompt && m.state.revision<1000){
     const g=m.state;
-    const action=inputs?inputs[g.revision]:rankedDecision(g);
+    const action=inputs?inputs[g.revision]:decide(g);
     if(run && action.type==="activate" && action.name.startsWith("msgs-")){
       const before=JSON.stringify(g);
       for(const change of [{at:g.revision-1},{actor:(action.actor+1)%4},{name:"msgs-16322-classic/sk-16327"}]){
@@ -46,6 +58,7 @@ function trace(scenario,seed,inputs,run){
     m=submit(m,action);
     checkState(m.state);
     const t=m.state;
+    record.cai?.push(caiFrame(g,t));
     game.steps.push({actor:action.actor,stamp:action.at,...(g.draft?{pick:action.index}:{}),
       moves:t.transfers,next:contestFrame(t)});
     record.moves.push({action:command(action),next:rankedFrame(t)});
@@ -132,7 +145,7 @@ export function verifyRanked(runner,work){
   const runs=[],prefixes=[];
   const records=rankedEntries.map(({versionKey})=>{
     const scenario=rankedPairs(versionKey);
-    const run={seed:versionKey==="msgs-4743-classic"?1:5,events:[],negatives:[],prefixes:[]};
+    const run={seed:s12Runs.get(versionKey)?.seed??(versionKey==="msgs-4743-classic"?1:5),events:[],negatives:[],prefixes:[]};
     runs.push(run);
     for(const {seed,inputs} of branchRuns(scenario)){
       const prefix={seed,events:[]};
@@ -167,11 +180,28 @@ export function verifyRanked(runner,work){
   reject(atlas,"missing draft witness",r=>delete r.game.ranked);
   reject(atlas,"unearned victory",r=>r.game.steps.at(-1).next.winners=[]);
   for(const [i,r] of records.entries()){
+    const key=r.game.ranked.versionKey;
+    if(s12Runs.has(key)){
+      reject(i,"wrong season pool",r=>r.game.ranked.pool[0][0]="msgs-3833-classic");
+      reject(i,"wrong season version",r=>r.game.ranked.scenario+="-old");
+      reject(i,"invalid menu index",r=>r.moves.find((e,j)=>j>=4 && e.action.kind===0).action.choice=999);
+      continue;
+    }
     const k=r.moves.findIndex(e=>e.action.kind===1 && e.action.name.startsWith("msgs-"));
     assert.ok(k>=4);
     reject(i,"unowned activation",r=>r.moves[k].action.name="msgs-16322-classic/sk-16327");
     reject(i,"invalid menu index",r=>r.moves[k+1].action.choice=99);
   }
+  const cai=index("msgs-3807-classic");
+  reject(cai,"missing SP Cai witness",r=>delete r.cai);
+  reject(cai,"wrong first recall",r=>r.cai[35].faces[0]="桃");
+  reject(cai,"reuse first recall",r=>r.cai[37].branch="first");
+  reject(cai,"wrong patient",r=>r.cai[45].patient=2);
+  reject(cai,"foreign discard",r=>r.cai[47].cards[0]=999);
+  reject(cai,"deny four suits",r=>r.cai[49].branch="discard");
+  reject(cai,"false peach",r=>r.cai[64].branch="peach");
+  reject(index("msgs-12409-classic"),"forged raid reduction",r=>r.moves.find(e=>e.next.pilot.range>0).next.pilot.range++);
+  reject(index("msgs-17464-classic"),"false return",r=>r.moves.find(e=>e.next.pilot.tag==="guoReturn").next.pilot.returns[0]=999);
   reject(atlas,"forged rank history",r=>r.moves[4].next.atlasRank=13);
   reject(index("msgs-13237-classic"),"fabricated order result",r=>r.moves.find(e=>e.next.rongBranch).next.rongBranch="skip");
   reject(index("msgs-3670-classic"),"muster reused",r=>r.moves[5].next.pilot.spent=false);

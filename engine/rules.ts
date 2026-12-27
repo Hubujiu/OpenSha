@@ -372,7 +372,7 @@ function activeSkills(g: Game, p: Player) {
   const ready = (name: string) => has(p, name) && !g.turn.flags.includes(name);
   if(canMuster(g,p))out.push(musterSkill.key);
   if(p.general?.versionKey===pang && pangOptions(g,p).length)out.push(deathKey);
-  if(g.scenario.identity && p.general?.versionKey===guo && ready(bique) && others.length)out.push(bique);
+  if(pilotMode(g,guo) && p.general?.versionKey===guo && ready(bique) && others.length)out.push(bique);
   if(p.general?.versionKey===sima && medicines(g,p).length)out.push(qu.key);
   if(p.general?.versionKey===cao && feintTargets(g,p).length)out.push(feint.key);
   if(rongReady(g,p))out.push(rongKey);
