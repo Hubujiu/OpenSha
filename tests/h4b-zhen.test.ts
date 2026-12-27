@@ -6,7 +6,7 @@ import {zhenHero,luoSkill,qingguoSkill} from "../engine/abilities/h4b-zhen-bindi
 import {zhenDecision} from "./h4b-zhen-policy.ts";
 import {isBlack} from "../engine/cards.ts";
 const mode=pilotIdentity(5,zhenHero.versionKey);
-test("[sk-12406] 谋洛神 actual private reveal, exact material, retained exempt discard and decline",()=>{
+test("[sk-12406] 谋洛神 actual private reveal, exact material and decline",()=>{
  let m=newMatch(mode,0);
  while(m.state.prompt&&project(m.state).pilot.tag!=="zhenChoose")m=submit(m,zhenDecision(m.state,true));
  const q=m.state.prompt!;
@@ -21,19 +21,20 @@ test("[sk-12406] 谋洛神 actual private reveal, exact material, retained exemp
  expect(perspective(offered.state,(offered.state.prompt!.actor+1)%5).actions).toHaveLength(0);
  expect(restore(mode,encode(offered)).state).toEqual(offered.state);
  expect(()=>certify(before,{...after,pilot:{...after.pilot,zhenRemaining:[...after.pilot.zhenRemaining].reverse()}},command(a))).toThrow();
- m=offered;let n=0;
+});
+test("[sk-12406] 谋洛神 actual retained exempt discard rejects the protected cost",()=>{
+ let m=newMatch(mode,0);
  while(m.state.prompt&&m.state.revision<1200){
   const g=m.state,q=g.prompt!,f=project(g),a=zhenDecision(g,true);
   if(q.kind==="discard"&&f.pilot.zhenExempt.length&&g.players[q.actor].general?.versionKey===zhenHero.versionKey){
     expect(()=>authorize(f,{...command(a),costs:[f.pilot.zhenExempt[0]]})).toThrow();
-    n++;
+    return;
   }
   m=submit(m,a);
  }
- expect(m.state.result).not.toBe(null);
- expect(n).toBeGreaterThan(0);
- expect(restore(mode,encode(m)).state).toEqual(m.state);
+ throw Error("No actual retained exempt discard window");
 });
+
 test("[sk-12407] 谋倾国 actual accepted black hand dodge, red hand and stale command negative",()=>{
  let m=newMatch(mode,0);
  while(m.state.prompt&&m.state.revision<1200){

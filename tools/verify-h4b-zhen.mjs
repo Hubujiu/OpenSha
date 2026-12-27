@@ -19,6 +19,8 @@ for(const [style,accept] of [["hold",true],["use",true],["hold",false]]){
   let m=newMatch(mode,seed),trace={initial:project(m.state),moves:[]},stats0={offers:0,luo:0,dodges:0,black:0,red:0,skips:0,exemptDiscard:0,departed:0,restores:0,selfStarts:0};
   while(m.state.prompt&&trace.moves.length<3000){
    const g=m.state,q=g.prompt,a=zhenDecision(g,accept,style),before=project(g),p=g.players[q.actor],h=g.players.findIndex(p=>p.general?.versionKey===zhenHero.versionKey);
+   if(h>=0&&before.pilot.zhenExempt.length)
+     for(const viewer of g.players)assert.equal("zhenExempt" in perspective(g,viewer.seat).players[h],false);
    const offer=before.pilot.tag==="zhenChoose",show=before.pilot.tag==="zhenShow";
    if(offer||show){
      assert.equal(perspective(g,(q.actor+1)%5).actions.length,0);
@@ -66,7 +68,9 @@ for(const [style,accept] of [["hold",true],["use",true],["hold",false]]){
   }
   const ok=m.state.result&&stats0.offers&&(accept?stats0.black&&stats0.red&&stats0.dodges&&(style==="hold"?stats0.exemptDiscard:stats0.departed):stats0.luo===0&&stats0.dodges===0);
   if(!ok)continue;
-  found=true;assert.equal(encode(restore(mode,encode(m))),encode(m));
+  found=true;
+  if(style==="hold"&&accept){assert.equal(seed,0,"original full seed0 hold regression must still reach terminal");assert.ok(stats0.exemptDiscard>0);}
+  const saved=restore(mode,encode(m));assert.deepEqual(saved.state,m.state);assert.equal(encode(saved),encode(m));
   const tag=accept?style:"decline",path=dir+"/"+tag+".ndjson",data=JSON.stringify(trace)+"\n";writeFileSync(path,data);
   const r=spawnSync(runner,["verify",path],{encoding:"utf8"});assert.equal(r.status,0,r.stderr);
   const result={style,accept,seed,steps:trace.moves.length,result:m.state.result,...stats0,traceSHA:sha(data),saveSHA:sha(encode(m))};
