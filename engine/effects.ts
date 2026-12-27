@@ -1,6 +1,7 @@
 import { chain } from "./abilities/chain.ts";
 import { camp } from "./abilities/camp.ts";
 import { tribute } from "./abilities/tribute.ts";
+import { strategy } from "./abilities/strategy.ts";
 import { four } from "./abilities/four.ts";
 import { forecast } from "./abilities/weather.ts";
 import { matching } from "./abilities/deposits.ts";
@@ -51,6 +52,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "chain": chain(g,e);break;
     case "camp": camp(g,e);break;
     case "tribute": tribute(g,e);break;
+    case "strategy": strategy(g,e);break;
     case "four": four(g,e);break;
     case "forecast": forecast(g,e);break;
     case "matching": matching(g,e);break;

@@ -3,6 +3,7 @@ import { slotOptions } from "./slots.ts";
 import { canAdvise } from "./counsel.ts";
 import { canClear } from "./honor.ts";
 import { canPledge } from "./writ.ts";
+import { canKindle } from "./strategy.ts";
 import { canRaid } from "./provisions.ts";
 import { challengeLord } from "./awakening.ts";
 import { controls } from "./control.ts";
@@ -34,6 +35,7 @@ export function activeTalents(g:Game,p:Player,out:string[]) {
   if(canPledge(g,p))out.push("贞良");
   if(canClear(g,p))out.push("清侧");
   if(canRaid(g,p))out.push("飞军");
+  if(canKindle(g,p))out.push("绽火");
   if(challengeLord(g,p))out.push("制霸");
   const ready=(name:string)=>has(p,name) && !spent(p,name) && !g.turn.flags.includes(name);
   for(const name of ["驱虎","天义"] as const)if(ready(name) && others(g,p).some(t=>legalDuel(p,t,name)))out.push(name);
@@ -56,6 +58,7 @@ export function startTalent(g:Game,actor:number,name:string) {
     case "清侧":g.stack.push({kind:"honor",actor,name});return true;
     case "攻心":g.stack.push({kind:"inspection",actor,name});return true;
     case "成略":g.stack.push({kind:"study",actor,name});return true;
+    case "绽火":g.stack.push({kind:"strategy",actor,name,chosen:[]});return true;
     case "飞军":g.stack.push({kind:"provision",actor,name});return true;
     case "制霸":{
       const t=challengeLord(g,g.players[actor]);

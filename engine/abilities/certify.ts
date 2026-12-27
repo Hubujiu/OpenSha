@@ -1,4 +1,5 @@
 import { validHits,waitingHits } from "./injury.ts";
+import { strategyValid } from "./strategy-check.ts";
 import { validWeather } from "./weather.ts";
 import { legalFate,pendingMarks } from "./sentence.ts";
 import { maskSnapshot,masksLegal } from "./masks.ts";
@@ -51,6 +52,7 @@ export function certifyTrial(g:Game,t:Game,a:Action){
     rule("contestStep",code(g),g.revision,t.revision,g.prompt!.actor,a.actor,a.at),"command");
   if(g.sky || t.sky)demand(validWeather(g,t),"invalid star cost");
   demand(validHits(g,t),"invalid damage receipts");
+  demand(strategyValid(g,t,a),"invalid strategy payment");
   demand(legalFate(g,t),"invalid nightmare judgement");
   if(g.masks || t.masks)demand(masksLegal(g,t),"invalid mask change");
   demand(t.deaths.length<=1,"skill loss count");
@@ -146,11 +148,12 @@ export function certifyTrial(g:Game,t:Game,a:Action){
 /** No prompts, captions, judgments in progress or private hand order
  * cross this verification boundary. Keep all traces out of the bundle. */
 export function trialFrame(g:Game){
-  return {hits:g.hits??[],settledHits:g.settledHits??[],waitingHits:waitingHits(g),
+  return {stratagem:g.stratagem??null,fireline:g.fireline??null,disarms:g.disarms??[],
+    hits:g.hits??[],settledHits:g.settledHits??[],waitingHits:waitingHits(g),
     rotated:g.rotated??null,camp:g.camp??null,camps:g.camps??[],starts:g.ticks.filter(t=>t.kind<=1).map(t=>t.value),sky:g.sky??null,fate:g.fate??null,verdictAt:g.verdictAt??null,queued:pendingMarks(g),
     patterns:g.patterns??[],masks:maskSnapshot(g),oath:g.oath??null,turn:g.turn.number,active:g.turn.seat,tokens:g.tokens??[],pending:pendingFruit(g),curse:g.deaths[0]?.credit??null,revision:g.revision,actor:g.prompt?.actor??g.players.length,result:code(g),
     winners:g.winners,stock:g.drawPile,waste:g.discardPile,locations:Array.from(locations(g)),seats:g.players.map(p=>({
-      yin:!!p.yin,linked:p.linked,nightmares:p.nightmares??0,team:p.team,name:p.general!.name,resent:!!p.resent,hp:p.hp,cap:p.maxHp,life:lifeCode[p.life],
+      strategy:p.strategy??0,yin:!!p.yin,linked:p.linked,nightmares:p.nightmares??0,team:p.team,name:p.general!.name,resent:!!p.resent,hp:p.hp,cap:p.maxHp,life:lifeCode[p.life],
       areas:{closed:p.disabled??[],noJudge:!!p.noJudge,benefit:p.benefit??null},
       checkpoint:g.thresholds?.[p.seat]??null,oranges:p.oranges??0,raided:p.raided??[],silenced:!!p.silenced,captain:g.scenario.training?.captain===p.seat,spent:p.spent??[],changes:g.changes[p.seat],
     }))};

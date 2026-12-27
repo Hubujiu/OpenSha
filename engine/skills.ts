@@ -1,3 +1,4 @@
+import { earnStrategy } from "./abilities/strategy.ts";
 import { markDream } from "./abilities/sentence.ts";
 import { cost } from "./abilities/payment.ts";
 import { canGift } from "./ruleset/permissions.ts";
@@ -102,6 +103,8 @@ export function afterDamage(g: Game, e: Extract<Effect, { kind: "afterDamage" }>
     if(g.scenario.training){
       (g.settledHits??=[]).push({source,target:actor,amount});
       markDream(g,p,source,amount);
+      earnStrategy(g,actor,amount);
+      if(source!=null)earnStrategy(g,source,amount);
     }
     trace(g, { point: "伤害后", actor, target: source, amount, card });
     // Each prompt suspends the resolver. Re-evaluate the next reaction

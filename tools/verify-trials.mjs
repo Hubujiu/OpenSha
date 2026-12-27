@@ -269,6 +269,27 @@ export function verifyTrials(runner,work) {
   const use=field.steps.findIndex(x=>x.moves.some(m=>m.src>=43 && m.dst===2));
   assert.ok(use>turn,"Exercise an actual attachment payment");
   reject(field,v=>v.steps[use].moves.find(m=>m.src>=43 && m.dst===2).dst=7,"direct field claim");
+  const tacticsFire=record(["陆逊·神","刘备·神","张飞","马超","孙坚"],93);
+  const plan=kind=>tacticsFire.steps.findIndex(e=>e.next.stratagem?.kind===kind);
+  const even=plan("横置"),odd=plan("奇袭"),volley=plan("齐攻"),arm=plan("绽火"),fireAt=plan("点火");
+  assert.ok(even>=0 && odd>even && volley>odd && arm>volley && fireAt>arm &&
+    tacticsFire.steps[arm].next.disarms.length>=2 && tacticsFire.steps[arm].moves.length>0,
+    "Exercise both parities, a full-price volley and a multi-seat fire line");
+  appendFileSync(path,JSON.stringify(tacticsFire)+"\n");
+  reject(tacticsFire,v=>v.initial.seats[0].strategy=1,"free opening strategy");
+  reject(tacticsFire,v=>v.steps[even].next.stratagem.kind="奇袭","strike with even marks");
+  reject(tacticsFire,v=>v.steps[odd].next.stratagem.kind="横置","link with odd marks");
+  reject(tacticsFire,v=>v.steps[odd].next.seats[0].strategy++,"duplicate damage credit");
+  reject(tacticsFire,v=>v.steps[volley].next.stratagem.targets.pop(),"incomplete volley");
+  reject(tacticsFire,v=>v.steps[volley].next.seats[0].strategy+=8,"refunded volley");
+  reject(tacticsFire,v=>v.steps[arm].next.seats[0].spent=[],"unpaid fire line");
+  reject(tacticsFire,v=>v.steps[arm].next.stratagem.targets[1]=1,"duplicate fire seat");
+  reject(tacticsFire,v=>v.steps[arm].next.stratagem.actor=1,"foreign fire line");
+  reject(tacticsFire,v=>v.steps[arm].next.disarms[1]=0,"overlapping equipment batches");
+  reject(tacticsFire,v=>v.steps[arm].next.disarms.pop(),"skipped equipment batch");
+  reject(tacticsFire,v=>v.steps[arm].next.fireline.next--,"early fire choice");
+  reject(tacticsFire,v=>v.steps[fireAt].next.stratagem.targets=[0],"unchosen fire target");
+  reject(tacticsFire,v=>v.steps[fireAt].next.stratagem=null,"lost fire decision");
   const errors=batch.finish();
   execFileSync(runner,["laboratory",path],{stdio:"inherit",windowsHide:true});
   console.log("Lean rejected "+errors+" modified laboratory records.");

@@ -94,6 +94,15 @@ run_cmd do
 #print axioms OpenSha.Patterns.private_share
 #print axioms OpenSha.Patterns.spread_limit
 #print axioms OpenSha.Patterns.concentrated
+#print axioms OpenSha.Strategy.both_roles
+#print axioms OpenSha.Strategy.full_price
+#print axioms OpenSha.Strategy.no_mint
+#print axioms OpenSha.Strategy.parity
+#print axioms OpenSha.Strategy.threshold
+#print axioms OpenSha.Strategy.linked_subset
+#print axioms OpenSha.Strategy.only_selected
+#print axioms OpenSha.Strategy.whole_zone
+#print axioms OpenSha.Laboratory.strategy_checked
 #print axioms OpenSha.Camp.no_equipment
 #print axioms OpenSha.Camp.conserved
 #print axioms OpenSha.Camp.owner_only

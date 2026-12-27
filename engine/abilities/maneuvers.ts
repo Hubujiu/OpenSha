@@ -159,6 +159,7 @@ export function silence(g:Game,victim:Player,source:Seat|null) {
   withdrawScars(g,p);
   clearSky(g,p);
   releaseCamp(g,p);
+  if(p.strategy!=null)delete p.strategy;
   delete p.resent;
   p.silenced=true;
   g.deaths.push({victim:victim.seat,credit:source,start:g.transfers.length,stop:g.transfers.length});

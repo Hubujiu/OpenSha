@@ -101,6 +101,7 @@ export function fall(g: Game, p: Player, source: Seat | null) {
     g.changes[p.seat].push({kind:8,amount:0});
   }else updateVitals(g,p,"death",0);
   if(g.camp)releaseCamp(g,p);
+  if(p.strategy!=null)delete p.strategy;
   if(g.sky)clearSky(g,p);
   tick(g,"death",p.seat);
   trace(g, { point: "死亡", actor: p.seat, target:source });
