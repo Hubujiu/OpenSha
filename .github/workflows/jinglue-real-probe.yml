@@ -1,0 +1,27 @@
+name: Jinglue bounded exact legitimate game probe
+on:
+  push:
+    branches: ['dot/jinglue-real-probe']
+    paths: ['.github/workflows/jinglue-real-probe.yml']
+permissions:
+  contents: read
+jobs:
+  real-game-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 57e31f93f8753f0999c05fc664b04bf8e637990e
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Bounded real game probe without Lean
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD HEAD^{tree}
+          node --experimental-strip-types tools/probe-jinglue.mjs
+          git diff --exit-code HEAD
