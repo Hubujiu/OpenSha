@@ -1,0 +1,174 @@
+{
+  "versionKey": "msgs-3338-classic",
+  "skillId": "sk-3340",
+  "sourceRevision": 10890,
+  "kind": "isolated-actual-faen-host-policy-probe",
+  "candidate": "b053318d658ed74122b6868127e5c76731d6f1de",
+  "tree": "7bdda3de50dd6adf3760b0898ff858c4e9ab8b49",
+  "applicationBase": "a566da41e10ad60bc79214d95f7bac5d953d363f",
+  "applicationTree": "091d385e8ac519a98a0281a40550738ee3f826d2",
+  "push": "bb00dc8167bb29c6b1516081f9be35958e0da7aa",
+  "run": 52165561699,
+  "job": 161308312582,
+  "conclusion": "success",
+  "actual": {
+    "counts": {
+      "games": 5,
+      "steps": 1150,
+      "accept": 25,
+      "decline": 23,
+      "restored": 48,
+      "staleRejected": 48,
+      "link": 11,
+      "flipDown": 20,
+      "flipUp": 17,
+      "unlink": 9
+    },
+    "samples": {
+      "link": {
+        "seed": 1,
+        "trigger": {
+          "type": "link",
+          "active": true,
+          "actor": 0,
+          "seq": 46
+        },
+        "physical": {
+          "actor": 0,
+          "type": "link",
+          "active": true,
+          "kind": 0
+        },
+        "draw": 1,
+        "move": {
+          "id": 51,
+          "src": 0,
+          "dst": 3,
+          "bottom": false
+        }
+      },
+      "flipDown": {
+        "seed": 1,
+        "trigger": {
+          "type": "flip",
+          "active": true,
+          "actor": 0,
+          "seq": 178
+        },
+        "physical": {
+          "actor": 0,
+          "type": "flip",
+          "active": true,
+          "kind": 8
+        },
+        "draw": 1,
+        "move": {
+          "id": 99,
+          "src": 0,
+          "dst": 3,
+          "bottom": false
+        }
+      },
+      "flipUp": {
+        "seed": 1,
+        "trigger": {
+          "type": "flip",
+          "active": false,
+          "actor": 0,
+          "seq": 185
+        },
+        "physical": {
+          "actor": 0,
+          "type": "flip",
+          "active": false,
+          "kind": 8
+        },
+        "draw": 1,
+        "move": {
+          "id": 80,
+          "src": 0,
+          "dst": 3,
+          "bottom": false
+        }
+      },
+      "decline": {
+        "seed": 1,
+        "trigger": {
+          "type": "link",
+          "active": true,
+          "actor": 0,
+          "seq": 46
+        },
+        "physical": {
+          "actor": 0,
+          "type": "link",
+          "active": true,
+          "kind": 0
+        }
+      }
+    },
+    "lean": "not-run"
+  },
+  "rows": [
+    {
+      "seed": 1,
+      "decline": false,
+      "steps": 288,
+      "offers": 17,
+      "accepted": 17,
+      "declined": 0,
+      "unlinks": 2,
+      "rejected": 17
+    },
+    {
+      "seed": 2,
+      "decline": false,
+      "steps": 221,
+      "offers": 7,
+      "accepted": 7,
+      "declined": 0,
+      "unlinks": 2,
+      "rejected": 7
+    },
+    {
+      "seed": 6,
+      "decline": false,
+      "steps": 138,
+      "offers": 1,
+      "accepted": 1,
+      "declined": 0,
+      "unlinks": 1,
+      "rejected": 1
+    },
+    {
+      "seed": 1,
+      "decline": true,
+      "steps": 293,
+      "offers": 14,
+      "accepted": 0,
+      "declined": 14,
+      "unlinks": 2,
+      "rejected": 14
+    },
+    {
+      "seed": 2,
+      "decline": true,
+      "steps": 210,
+      "offers": 9,
+      "accepted": 0,
+      "declined": 9,
+      "unlinks": 2,
+      "rejected": 9
+    }
+  ],
+  "checks": [
+    "Legal live Chen offers only for actual emitted flip or active link with observed matching status edit; one exact event sequence per match.",
+    "Exact recipient actual draw amount and physical deck-to-hand destination after printed skill event.",
+    "Decline no printed Faen activation; consume event sequence in same turn; no offers for inactive unlink.",
+    "Nonactor private menu hidden, full save/restore equality, stale action rejected without changing save."
+  ],
+  "limitations": [
+    "Host only, not a Lean-verified Faen-specific predicate. No full source candidate acceptance or media approval.",
+    "Only first sample per link/down/up/decline printed; all actual 48 offer assertions ran. No empty-deck case claimed."
+  ]
+}
