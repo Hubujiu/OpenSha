@@ -35,6 +35,9 @@ jobs:
 
       - run: node tools/wang-zujin-preflight/chain.mjs
 
+      - name: Re-evaluate unified gate with only verified single-target physical Chain extension
+        run: node tools/wang-zujin-preflight/unified.mjs --chain
+
   lean-local-frame:
     runs-on: windows-2025
     timeout-minutes: 8
