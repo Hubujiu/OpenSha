@@ -1,0 +1,56 @@
+{
+  "schema": "opensha-cumulative-identity-proof-receipt/1",
+  "count": 48,
+  "versionKey": "msgs-1532-classic",
+  "revision": 41621,
+  "head": "5086acffe98bb6edad2fccadf118ae2891bb31e0",
+  "tree": "f1cbfda164f5c8c80a7714666a844184630b7212",
+  "actualCheckout": "5dc620946cd925e25616b111e8ad8eabaddc0008",
+  "checkoutTreeVerifiedByCoordinator": true,
+  "pr": 108,
+  "run": 52161740009,
+  "job": 161296033713,
+  "actual": {
+    "code": {
+      "tests": 866,
+      "passed": 866,
+      "failed": 0,
+      "seconds": 75.3
+    },
+    "proof": {
+      "passed": true,
+      "seconds": 381.5
+    },
+    "seconds": 456.8
+  },
+  "structuralRepair": {
+    "receipt": "b87bcf681663fdf09f11ac86f7bd0ed4e275bb99",
+    "run": 52161178520,
+    "job": 161294244524,
+    "checks": 34
+  },
+  "originalFailure": {
+    "head": "1235e4b77ed5e6e00ac79dea56c1b2a819514802",
+    "codePassed": true,
+    "proofPassed": false,
+    "reason": "Extension.active_once concrete name startsWith proof failed"
+  },
+  "historicalSameRuntimeIndependentHostWire": {
+    "head": "1235e4b77ed5e6e00ac79dea56c1b2a819514802",
+    "run": 52159511291,
+    "job": 161288892420,
+    "games": 3,
+    "steps": 472,
+    "midRestores": 53,
+    "hostMutationRejects": 13,
+    "wirePositive": 5,
+    "wireMissingFieldRejects": 50
+  },
+  "mandatoryDrivers": {
+    "preservedAllPrior": true,
+    "new": "tools/verify-h4c-sun-liu.mjs",
+    "sourceBlob": "0b49d0853be531a2af4c4951fbe1dc9ac1f9b7b1",
+    "actualPerTrajectoryHashesFromFullLog": null
+  },
+  "qualification": "Actual standard Windows same-tree code and full proof passed. Host/wire counts are historical exact same runtime and driver bytes from prior proof-failed candidate, not invented from truncated current full logs. Scope preserves all old 47 versions and 9 as new Sun flips only; 8 remains reserved. Not whole hero acceptance, source and audio/art independently pending; no main merge."
+}
