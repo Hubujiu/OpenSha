@@ -1,0 +1,779 @@
+diff --git a/engine/abilities/h4b-hao-binding.ts b/engine/abilities/h4b-hao-binding.ts
+new file mode 100644
+index 0000000..fd05254
+--- /dev/null
++++ b/engine/abilities/h4b-hao-binding.ts
+@@ -0,0 +1,8 @@
++// Target revision 31304 is only a source candidate until independently verified.
++export const haoHero={versionKey:"msgs-2611-classic",name:"郝昭",hp:4,faction:"魏",gender:"男",revision:31304,sourceVerified:false} as const;
++export const haoSkill={versionKey:haoHero.versionKey,id:"sk-2649",key:"msgs-2611-classic/sk-2649",title:"镇骨"} as const;
++export type HaoOrder={target:number;turn:number;ownDone:boolean};
++export type HaoReceipt={target:number;orderTurn:number;turn:number;closing:number;start:number;stop:number;delta:number;expired:boolean};
++export function haoDelta(owner:number,target:number){
++  return target>owner?owner-target:Math.max(0,Math.min(5,owner)-target);
++}
+diff --git a/engine/abilities/h4b-hao-check.ts b/engine/abilities/h4b-hao-check.ts
+new file mode 100644
+index 0000000..34d1bab
+--- /dev/null
++++ b/engine/abilities/h4b-hao-check.ts
+@@ -0,0 +1,90 @@
++import type {Command,Frame} from "../kernel.ts";
++import {haoHero,haoDelta} from "./h4b-hao-binding.ts";
++import {deck,trash,hand} from "../movement.ts";
++const same=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b);
++const choose=(f:Frame)=>f.pilot.tag==="haoChoose";
++const pay=(f:Frame)=>f.pilot.tag==="haoPay";
++const targets=(f:Frame,h:number)=>f.people.flatMap((p,i)=>i!==h&&p.life===0?[i]:[]);
++function validWindow(f:Frame,h:number){
++  if(choose(f))return h>=0&&f.owner===h&&f.actor===h&&f.prompt===2&&f.phase===5&&
++    f.people[h].life===0&&f.count===targets(f,h).length+1&&f.pilot.haoCost===0&&!f.pilot.haoPicked.length;
++  if(!pay(f))return f.pilot.haoCost===0&&!f.pilot.haoPicked.length;
++  const xs=f.pilot.haoPicked,p=f.people[f.actor];
++  return h>=0&&f.prompt===2&&f.phase===5&&p.life===0&&f.pilot.haoCost<=p.hand.length&&f.pilot.haoCost>xs.length&&
++    new Set(xs).size===xs.length&&xs.every(id=>p.hand.includes(id))&&f.count===p.hand.length-xs.length;
++}
++function boundaries(s:Frame,t:Frame){
++  const alive=s.people.map(p=>p.life!==2),out=[{turn:s.turn,seat:s.owner}];
++  let turn=s.turn;
++  for(const tick of t.ticks){
++    if(tick.kind===4)alive[tick.value]=false;
++    else if(tick.kind===0||tick.kind===1&&alive[tick.value])out.push({turn:++turn,seat:tick.value});
++  }
++  return out;
++}
++function countAt(s:Frame,t:Frame,i:number,at:number){
++  const zone=hand(i);
++  return s.people[i].hand.length+t.transfers.slice(0,at).reduce((n,m)=>n+Number(m.dst===zone)-Number(m.src===zone),0);
++}
++export function haoMatches(s:Frame,t:Frame,c:Command){
++  const h=t.people.findIndex(p=>p.general===haoHero.versionKey),b=s.people.findIndex(p=>p.general===haoHero.versionKey);
++  if(!validWindow(s,b)||!validWindow(t,h))return false;
++  if(h<0)return !s.pilot.haoOrders.length&&!t.pilot.haoOrders.length&&!t.pilot.haoReceipts.length;
++  let orders=s.pilot.haoOrders.slice();
++  if(choose(s)){
++    if(c.kind!==0)return false;
++    const target=targets(s,h)[c.choice];
++    if(target!==undefined){
++      if(orders.some(o=>o.turn===s.turn))return false;
++      orders.push({target,turn:s.turn,ownDone:false});
++    }
++  }
++  let pending:number|undefined;
++  if(pay(s)){
++    if(c.kind!==0)return false;
++    const card=s.people[s.actor].hand.filter(id=>!s.pilot.haoPicked.includes(id))[c.choice];
++    if(card===undefined)return false;
++    const ids=[...s.pilot.haoPicked,card];
++    if(ids.length<s.pilot.haoCost){
++      return t.turn===s.turn&&pay(t)&&t.actor===s.actor&&t.pilot.haoCost===s.pilot.haoCost&&
++        same(t.pilot.haoPicked,ids)&&same(orders,t.pilot.haoOrders)&&!t.pilot.haoReceipts.length&&!t.transfers.length;
++    }
++    const paid=t.transfers.filter(m=>m.src===hand(s.actor)&&m.dst===trash).slice(0,ids.length).map(m=>m.id);
++    if(!same(paid,ids))return false;
++  }
++  const bs=boundaries(s,t);
++  let stop=0,turn=0;
++  for(const r of t.pilot.haoReceipts){
++    const order=orders.find(o=>o.turn===r.orderTurn&&o.target===r.target);
++    if(!order||r.start<stop||r.stop<r.start||r.stop>t.transfers.length||r.turn<turn||
++      !bs.some(x=>x.turn===r.turn&&x.seat===r.closing)||r.turn===t.turn&&t.phase!==5)return false;
++    const self=!order.ownDone&&r.closing===h&&r.turn===order.turn;
++    const other=order.ownDone&&r.closing===order.target&&r.turn>order.turn;
++    const dead=[s.people[h],t.people[h],s.people[r.target],t.people[r.target]].some(p=>p?.life===2);
++    if(r.expired?!dead:!self&&!other)return false;
++    const d=r.expired?0:haoDelta(countAt(s,t,h,r.start),countAt(s,t,r.target,r.start));
++    if(d!==r.delta)return false;
++    const slice=t.transfers.slice(r.start,r.stop);
++    const stock=s.draw.length+s.discard.length+t.transfers.slice(0,r.start).reduce((n,m)=>
++      n+Number(m.dst===deck||m.dst===trash)-Number(m.src===deck||m.src===trash),0);
++    if(d>0){
++      if(slice.some(m=>!(m.src===deck&&m.dst===hand(r.target)||m.src===trash&&m.dst===deck))||
++        slice.filter(m=>m.dst===hand(r.target)).length!==Math.min(d,stock))return false;
++    }else if(slice.length)return false;
++    if(d<0){
++      if(pending!==undefined)return false;
++      pending=-d;
++      if(t.actor!==r.target)return false;
++    }
++    orders=orders.flatMap(o=>o!==order?[o]:r.expired||other?[]:[{...o,ownDone:true}]);
++    stop=r.stop;turn=r.turn;
++  }
++  if(pay(t)!==(pending!==undefined)||pending!==undefined&&(t.pilot.haoCost!==pending||t.pilot.haoPicked.length!==0))return false;
++  if(!same(orders,t.pilot.haoOrders))return false;
++  // Any turn that already closed must have consumed its due order, even
++  // if the target's entire turn was skipped. A terminal state discards
++  // continuations and cannot demand resolution of an unfinished turn.
++  if(!t.result&&orders.some(o=>bs.some(x=>x.turn<t.turn&&
++    (!o.ownDone?x.turn===o.turn&&x.seat===h:x.turn>o.turn&&x.seat===o.target))))return false;
++  return true;
++}
+diff --git a/engine/abilities/h4b-hao.ts b/engine/abilities/h4b-hao.ts
+new file mode 100644
+index 0000000..d546641
+--- /dev/null
++++ b/engine/abilities/h4b-hao.ts
+@@ -0,0 +1,65 @@
++import type {Game,Player} from "../model.ts";
++import {haoHero,haoSkill,haoDelta} from "./h4b-hao-binding.ts";
++import {owner,publish,ballot} from "./pilot-contract.ts";
++import {has} from "./loadout.ts";
++import {label,targetOption} from "./jobs.ts";
++import {draw,detach,emit,pick} from "../zones.ts";
++import {discard} from "../movement.ts";
++
++export type HaoStep={kind:"hao";actor:number}&(
++  {stage:"choose";target:number} | {stage:"close"} |
++  {stage:"settle";target:number;orderTurn:number} |
++  {stage:"pay";count:number;selected:readonly number[]});
++const living=(g:Game,p:Player)=>g.players.filter(t=>t!==p&&t.life==="alive");
++export function haoOffer(g:Game,p:Player){
++  if(!owner(g,p,haoSkill))return;
++  const targets=living(g,p);
++  if(targets.length)ballot(g,haoSkill,p.seat,"选择其他角色",targets.map(t=>targetOption(t,
++    [{kind:"hao",actor:p.seat,stage:"choose",target:t.seat}])),true);
++}
++function available(p:Player){
++  return p.general?.versionKey===haoHero.versionKey&&p.life==="alive"&&!p.concealed&&has(p,haoSkill.key);
++}
++export function haoStep(g:Game,e:HaoStep){
++ const {actor}=e,p=g.players[actor];
++ if(e.stage==="close"){
++   const h=g.players.find(q=>q.general?.versionKey===haoHero.versionKey);
++   if(!h)return;
++   const due=(h.haoOrders??[]).filter(o=>!available(h)||g.players[o.target].life!=="alive"||
++     !o.ownDone&&h.seat===actor&&o.turn===g.turn.number||o.ownDone&&o.target===actor&&o.turn<g.turn.number);
++   g.stack.push(...due.slice().reverse().map(o=>({kind:"hao" as const,actor:h.seat,stage:"settle" as const,target:o.target,orderTurn:o.turn})));
++   return;
++ }
++ if(e.stage==="choose"){
++   if(!owner(g,p,haoSkill)||g.turn.phase!=="end"||!living(g,p).some(t=>t.seat===e.target)||
++      p.haoOrders?.some(o=>o.turn===g.turn.number))throw Error("Invalid 镇骨 target");
++   p.haoOrders=[...p.haoOrders??[],{target:e.target,turn:g.turn.number,ownDone:false}];
++   publish(g,actor,haoSkill,"base");return;
++ }
++ if(e.stage==="pay"){
++   if(p.life!=="alive"||e.count<1||e.count>p.hand.length||e.selected.length>e.count||
++      new Set(e.selected).size!==e.selected.length||e.selected.some(id=>!p.hand.includes(id)))throw Error("Invalid 镇骨 payment");
++   if(e.selected.length<e.count){
++     pick(g,actor,"镇骨 · 弃置手牌 "+e.selected.length+"/"+e.count,p.hand.filter(id=>!e.selected.includes(id))
++       .map(card=>({card,label:label(g,card),priority:1,steps:[{...e,selected:[...e.selected,card]}]})));
++     return;
++   }
++   for(const card of e.selected){
++      discard(g,card,detach(g,p,card,card===e.selected[0]));
++      emit(g,{type:"discard",actor,card});
++   }
++   return;
++ }
++ const order=p.haoOrders?.find(o=>o.target===e.target&&o.turn===e.orderTurn),target=g.players[e.target];
++ if(!order)throw Error("Missing 镇骨 order");
++ const expired=!available(p)||target.life!=="alive";
++ const finishingSelf=!order.ownDone&&g.turn.seat===actor&&order.turn===g.turn.number;
++ const finishingTarget=order.ownDone&&g.turn.seat===e.target&&order.turn<g.turn.number;
++ if(!expired&&!finishingSelf&&!finishingTarget)throw Error("Wrong 镇骨 boundary");
++ p.haoOrders=p.haoOrders!.flatMap(o=>o!==order?[o]:expired||finishingTarget?[]:[{...o,ownDone:true}]);
++ const delta=expired?0:haoDelta(p.hand.length,target.hand.length),start=g.transfers.length;
++ if(delta>0)draw(g,target,delta);
++ (g.haoReceipts??=[]).push({target:e.target,orderTurn:e.orderTurn,turn:g.turn.number,closing:g.turn.seat,
++   start,stop:g.transfers.length,delta,expired});
++ if(delta<0)g.stack.push({kind:"hao",actor:target.seat,stage:"pay",count:-delta,selected:[]});
++}
+diff --git a/engine/abilities/pilot-contract.ts b/engine/abilities/pilot-contract.ts
+index af74dc6..22542dc 100644
+--- a/engine/abilities/pilot-contract.ts
++++ b/engine/abilities/pilot-contract.ts
+@@ -20,7 +20,8 @@ export const loyalty=printed("msgs-2973-classic","sk-4835","忠勇");
+ export const raid=printed("msgs-12409-classic","sk-12410","奔袭");
+ export const commandSkills=[ming,musterSkill];
+ import {h4Skills} from "./h4-c26.ts";
+-export const nativeSkills=[...h4Skills,
++import {haoSkill} from "./h4b-hao-binding.ts";
++export const nativeSkills=[...h4Skills,haoSkill,
+   printed("msgs-2828-classic","sk-2829","秉清"),
+   printed("msgs-2762-classic","sk-2772","资援"),printed("msgs-2762-classic","sk-2773","巨贾"),
+   printed("msgs-3986-classic","sk-3987","抚蛮"),
+diff --git a/engine/abilities/pilot-windows.ts b/engine/abilities/pilot-windows.ts
+index 3790a5c..e3ec8cb 100644
+--- a/engine/abilities/pilot-windows.ts
++++ b/engine/abilities/pilot-windows.ts
+@@ -1,3 +1,5 @@
++import {haoOffer} from "./h4b-hao.ts";
++import {haoHero} from "./h4b-hao-binding.ts";
+ import {startRaid} from "./raid-window.ts";
+ import {startLoyalty} from "./loyalty-window.ts";
+ import type {Game,Player,Option} from "../model.ts";
+@@ -14,6 +16,7 @@ export type PilotEffect={kind:"pilot";actor:number}&Stage;
+ const job=(actor:number,e:Stage):PilotEffect=>({kind:"pilot",actor,...e});
+ 
+ export function pilotPhase(g:Game,p:Player,phase:"start"|"play"|"end"){
++  if(phase==="end"&&p.general?.versionKey===haoHero.versionKey)return haoOffer(g,p);
+   if(phase==="play" && owner(g,p,raid))return startRaid(g,p.seat);
+   if(phase==="play" && owner(g,p,loyalty))return startLoyalty(g,p.seat);
+   if(!owner(g,p,ming))return;
+diff --git a/engine/cards.ts b/engine/cards.ts
+index 58ec1a3..901abca 100644
+--- a/engine/cards.ts
++++ b/engine/cards.ts
+@@ -1,4 +1,5 @@
+ import {h4Heroes} from "./abilities/h4-c26.ts";
++import {haoHero} from "./abilities/h4b-hao-binding.ts";
+ import {wuBan,jinRules} from "./abilities/h109-binding.ts";
+ import {ma,maRule,huang} from "./abilities/h207-binding.ts";
+ import {pang,riding} from "./abilities/msgs-2200.ts";
+@@ -110,7 +111,7 @@ export function checkScenario(s: Scenario) {
+   }
+   for(const h of s.identity?.generals??[]){
+     const pilot=pilotRoster.find(row=>row.name===(h.versionKey??h.name));
+-    const h4=h4Heroes.find(row=>row.versionKey===h.versionKey);
++    const h4=[...h4Heroes,haoHero].find(row=>row.versionKey===h.versionKey);
+     if(h4 && (s.seats.length!==5 || s.rulePack!==undefined || h.name!==h4.name || !("revision" in h) || h.revision!==h4.revision || s.id!=="identity-pilot-1-5-"+h4.versionKey))throw Error("Invalid H4 identity pilot");
+     if(!pilot && h.versionKey===undefined)continue;
+     if(h.versionKey==="msgs-3986-classic" && (s.seats.length!==5 || s.rulePack!==undefined ||
+diff --git a/engine/effects.ts b/engine/effects.ts
+index 43bc011..4baad84 100644
+--- a/engine/effects.ts
++++ b/engine/effects.ts
+@@ -1,3 +1,4 @@
++import {haoStep} from "./abilities/h4b-hao.ts";
+ import {offerMao} from "./abilities/msgs-2828.ts";
+ import {h4Step} from "./abilities/h4-pilot.ts";
+ import {sunAnswer} from "./abilities/h108a.ts";
+@@ -115,6 +116,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
+     case "control": control(g,e);break;
+     case "invasionEnd": closeRaid(g,e);break;
+     case "economy": economy(g,e);break;
++    case "hao":haoStep(g,e);break;
+     case "payment": payment(g,e);break;
+     case "ability": runTalent(g,e);break;
+     case "trait":resolveTrait(g,e);break;
+diff --git a/engine/game.ts b/engine/game.ts
+index 6a7b4f0..a68d2db 100644
+--- a/engine/game.ts
++++ b/engine/game.ts
+@@ -88,6 +88,7 @@ function begin(g: Game, seat: Seat, extra = false) {
+   if(g.masks?.owner===seat)g.stack.push({kind:"mask",actor:seat,name:"回合结束"});
+   if(g.camp?.holder===seat && g.camp.owner!==seat)g.stack.push({kind:"camp",actor:seat,collect:true});
+   if(g.scenario.training)g.stack.push({kind:"closeOrders",actor:seat});
++  if(g.scenario.identity && g.players.some(p=>p.general?.versionKey==="msgs-2611-classic"))g.stack.push({kind:"hao",stage:"close",actor:seat});
+   if(g.scenario.training && has(p,"放权"))g.stack.push({kind:"legacy",actor:seat,name:"放权"});
+   dispatch(g,{point:"回合结束时",actor:seat});
+   if (p.faceDown) {
+@@ -315,6 +316,7 @@ export function createGame(scenario: Scenario, seed: number): Game {
+ function fork(g: Game): Game {
+   return {
+     ...g, ruleMarks:[...g.ruleMarks], journal:[], revision: g.revision + 1, prompt: null, changes:g.players.map(()=>[]), edits:g.players.map(()=>[]), modes:[], bonuses:0, transfers:[], ticks:[], deaths:[], initialOrder:[],
++    ...(g.haoReceipts?{haoReceipts:[]}:{}),
+     ...(g.enduranceUse?{enduranceUse:undefined}:{}),
+     ...(g.rotated!=null?{rotated:undefined}:{}),
+     ...(g.camps?{camps:[]}:{}),
+diff --git a/engine/generated.ts b/engine/generated.ts
+index 9902f11..331bc6e 100644
+--- a/engine/generated.ts
++++ b/engine/generated.ts
+@@ -49,7 +49,7 @@ export const trials = [
+   {"skills":["机捷","急援"],"name":"伊籍","hp":3,"gender":"男","faction":"蜀"},
+   {"skills":["妄尊","同疾"],"name":"袁术","hp":4,"gender":"男","faction":"群"},
+ ] as const;
+-export const pilotRoster = [{"skills":["msgs-3986-classic/sk-3987"],"name":"msgs-3986-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-2762-classic/sk-2772","msgs-2762-classic/sk-2773"],"name":"msgs-2762-classic","hp":3,"gender":"男","faction":"蜀"},{"skills":["msgs-2828-classic/sk-2829"],"name":"msgs-2828-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-2048-classic/sk-3570","msgs-2048-classic/sk-3572"],"name":"msgs-2048-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-1065-classic/sk-4656"],"name":"msgs-1065-classic","hp":4,"gender":"男","faction":"魏"},{"skills":["msgs-2153-classic/sk-4658","msgs-2153-classic/sk-4660"],"name":"msgs-2153-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-2797-classic/sk-2833","msgs-2797-classic/sk-2834"],"name":"msgs-2797-classic","hp":3,"gender":"男","faction":"蜀"},{"skills":["msgs-2468-classic/sk-2469","msgs-2468-classic/sk-2470"],"name":"msgs-2468-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-3004-classic/sk-3641","msgs-3004-classic/sk-3642"],"name":"msgs-3004-classic","hp":3,"gender":"女","faction":"蜀"},{"skills":["msgs-3990-classic/sk-3991"],"name":"msgs-3990-classic","hp":4,"gender":"男","faction":"魏"},{"skills":["msgs-3998-classic/sk-3999","msgs-3998-classic/sk-4000"],"name":"msgs-3998-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-3956-classic/sk-3962","msgs-3956-classic/sk-3963","msgs-3956-classic/sk-3964"],"name":"msgs-3956-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-4084-classic/sk-4085","msgs-4084-classic/sk-4086"],"name":"msgs-4084-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-3776-classic/sk-3777","msgs-3776-classic/sk-3778"],"name":"msgs-3776-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-263-classic/sk-264","msgs-263-classic/sk-265"],"name":"msgs-263-classic","hp":4,"gender":"男","faction":"魏"},{"skills":["msgs-4743-classic/sk-4744","msgs-4743-classic/sk-4745"],"name":"msgs-4743-classic","hp":4,"gender":"男","faction":"群"},{"skills":["msgs-4367-classic/sk-4369","msgs-4367-classic/sk-4368"],"name":"msgs-4367-classic","hp":3,"gender":"男","faction":"群"},{"skills":["msgs-13237-classic/sk-13244","msgs-13237-classic/sk-13241"],"name":"msgs-13237-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-3670-classic/sk-3674","msgs-3670-classic/sk-3676"],"name":"msgs-3670-classic","hp":4,"gender":"男","faction":"群"},{"skills":["msgs-12409-classic/sk-12410"],"name":"msgs-12409-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-2973-classic/sk-4835"],"name":"msgs-2973-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-3807-classic/sk-3808","msgs-3807-classic/sk-3809"],"name":"msgs-3807-classic","hp":3,"gender":"女","faction":"魏"},{"skills":["msgs-3833-classic/sk-3845","msgs-3833-classic/sk-3848"],"name":"msgs-3833-classic","hp":4,"gender":"男","faction":"魏"},{"skills":["msgs-3602-classic/sk-3609","msgs-3602-classic/sk-3610"],"name":"msgs-3602-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-2200-classic/sk-2201","msgs-2200-classic/sk-2202"],"name":"msgs-2200-classic","hp":4,"gender":"男","faction":"魏"},{"skills":["msgs-3521-classic/sk-3522","msgs-3521-classic/sk-3523"],"name":"msgs-3521-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-3525-classic/sk-3527"],"name":"msgs-3525-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-13406-classic/sk-13408"],"name":"msgs-13406-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-17464-classic/sk-17496","msgs-17464-classic/sk-17498"],"name":"msgs-17464-classic","hp":3,"gender":"男","faction":"蜀"}] as const;
++export const pilotRoster = [{"skills":["msgs-3986-classic/sk-3987"],"name":"msgs-3986-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-2762-classic/sk-2772","msgs-2762-classic/sk-2773"],"name":"msgs-2762-classic","hp":3,"gender":"男","faction":"蜀"},{"skills":["msgs-2828-classic/sk-2829"],"name":"msgs-2828-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-2048-classic/sk-3570","msgs-2048-classic/sk-3572"],"name":"msgs-2048-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-1065-classic/sk-4656"],"name":"msgs-1065-classic","hp":4,"gender":"男","faction":"魏"},{"skills":["msgs-2153-classic/sk-4658","msgs-2153-classic/sk-4660"],"name":"msgs-2153-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-2797-classic/sk-2833","msgs-2797-classic/sk-2834"],"name":"msgs-2797-classic","hp":3,"gender":"男","faction":"蜀"},{"skills":["msgs-2468-classic/sk-2469","msgs-2468-classic/sk-2470"],"name":"msgs-2468-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-3004-classic/sk-3641","msgs-3004-classic/sk-3642"],"name":"msgs-3004-classic","hp":3,"gender":"女","faction":"蜀"},{"skills":["msgs-3990-classic/sk-3991"],"name":"msgs-3990-classic","hp":4,"gender":"男","faction":"魏"},{"skills":["msgs-3998-classic/sk-3999","msgs-3998-classic/sk-4000"],"name":"msgs-3998-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-3956-classic/sk-3962","msgs-3956-classic/sk-3963","msgs-3956-classic/sk-3964"],"name":"msgs-3956-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-4084-classic/sk-4085","msgs-4084-classic/sk-4086"],"name":"msgs-4084-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-3776-classic/sk-3777","msgs-3776-classic/sk-3778"],"name":"msgs-3776-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-263-classic/sk-264","msgs-263-classic/sk-265"],"name":"msgs-263-classic","hp":4,"gender":"男","faction":"魏"},{"skills":["msgs-4743-classic/sk-4744","msgs-4743-classic/sk-4745"],"name":"msgs-4743-classic","hp":4,"gender":"男","faction":"群"},{"skills":["msgs-4367-classic/sk-4369","msgs-4367-classic/sk-4368"],"name":"msgs-4367-classic","hp":3,"gender":"男","faction":"群"},{"skills":["msgs-13237-classic/sk-13244","msgs-13237-classic/sk-13241"],"name":"msgs-13237-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-3670-classic/sk-3674","msgs-3670-classic/sk-3676"],"name":"msgs-3670-classic","hp":4,"gender":"男","faction":"群"},{"skills":["msgs-12409-classic/sk-12410"],"name":"msgs-12409-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-2973-classic/sk-4835"],"name":"msgs-2973-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-3807-classic/sk-3808","msgs-3807-classic/sk-3809"],"name":"msgs-3807-classic","hp":3,"gender":"女","faction":"魏"},{"skills":["msgs-3833-classic/sk-3845","msgs-3833-classic/sk-3848"],"name":"msgs-3833-classic","hp":4,"gender":"男","faction":"魏"},{"skills":["msgs-3602-classic/sk-3609","msgs-3602-classic/sk-3610"],"name":"msgs-3602-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-2200-classic/sk-2201","msgs-2200-classic/sk-2202"],"name":"msgs-2200-classic","hp":4,"gender":"男","faction":"魏"},{"skills":["msgs-3521-classic/sk-3522","msgs-3521-classic/sk-3523"],"name":"msgs-3521-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-3525-classic/sk-3527"],"name":"msgs-3525-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-13406-classic/sk-13408"],"name":"msgs-13406-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-17464-classic/sk-17496","msgs-17464-classic/sk-17498"],"name":"msgs-17464-classic","hp":3,"gender":"男","faction":"蜀"},{"skills":["msgs-2611-classic/sk-2649"],"name":"msgs-2611-classic","hp":4,"gender":"男","faction":"魏"}] as const;
+ export const roster = [
+   {"skills":["奸雄","护驾"],"name":"曹操","hp":4,"gender":"男","faction":"魏"},
+   {"skills":["反馈","鬼才"],"name":"司马懿","hp":3,"gender":"男","faction":"魏"},
+diff --git a/engine/kernel.ts b/engine/kernel.ts
+index de4ecb1..391cc6e 100644
+--- a/engine/kernel.ts
++++ b/engine/kernel.ts
+@@ -1,3 +1,4 @@
++import {haoMatches} from "./abilities/h4b-hao-check.ts";
+ import {encodeAim} from "./abilities/raid-window.ts";
+ import {receiptCards} from "./abilities/loyalty-window.ts";
+ import { beginUse, carried, legalDelay, recognized } from "./conversions.ts";
+@@ -68,10 +69,15 @@ export function project(g: Game) {
+   const returns=first?.kind==="guo" && first.stage==="return" && q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.card!):[];
+   return {
+     pilot:{
++      haoOrders:g.players.find(p=>p.general?.versionKey==="msgs-2611-classic")?.haoOrders??[],
++      haoReceipts:g.haoReceipts??[],
++      haoCost:first?.kind==="hao"&&first.stage==="pay"?first.count:0,
++      haoPicked:first?.kind==="hao"&&first.stage==="pay"?first.selected.slice(0,-1):[],
+       yizan:g.h108c?.uses??0,longyuan:g.h108c?.awake??false,
+       returns:g.guo?.use?[g.guo.use.card]:returns,
+       pangCost:death?.target==null?0:death.cost+1,
+-      tag:first?.kind==="deng" && first.stage==="reveal"?"dengOffer":
++      tag:first?.kind==="hao"?(first.stage==="choose"?"haoChoose":"haoPay"):
++        first?.kind==="deng" && first.stage==="reveal"?"dengOffer":
+         first?.kind==="deng" && first.stage==="give"?"dengGive":mounted?mounted:death?(death.paid?"pangReply":death.target==null?"pangPay":"pangAim"):
+         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="raidPay"?"raidPay":
+         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="raidAim"?"raidAim":
+@@ -132,6 +138,7 @@ heroes.set("",0);
+ const kejiOwners = new Set<string>(roster.filter(h=>h.skills.some(name=>name === "克己")).map(h=>h.name));
+ const canSkip = (s:Frame) => kejiOwners.has(s.people[s.actor]?.general) && !s.flags.includes("usedAttack");
+ export function checkOpening(s: Frame) {
++  requireRule(!s.pilot.haoOrders.length&&!s.pilot.haoReceipts.length&&!s.pilot.haoPicked.length&&s.pilot.haoCost===0,"initial Hao Zhao ledger");
+   checkFrame(s);
+   requireRule(s.revision === 0 && s.prompt === 1 && s.actor === s.first && s.depth === 0 &&
+     s.draw.length === 162 && s.draw.every((id,i)=>id===i) && s.phase === 0 && s.turn === 0 && s.result === 0 &&
+@@ -571,6 +578,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
+   const inUse=beginUse(before.receipts,c);
+   if(inUse.length || next.receipts.length)requireRule(sameData(carried(inUse,next.transfers),next.receipts),"conversion receipt");
+   requireRule(statusMatches(before,next,inUse),"status ledger");
++  requireRule(haoMatches(before,next,c),"classic Hao Zhao order ledger");
+   requireRule(scheduled(before,next),"phase or turn ledger");
+   checkTransfers(before,next,c);
+ }
+diff --git a/engine/model.ts b/engine/model.ts
+index 6e5cb86..d1a648c 100644
+--- a/engine/model.ts
++++ b/engine/model.ts
+@@ -53,6 +53,7 @@ export const phaseName: Record<Phase, string> = {
+ };
+ export type Result = Team | "draw" | "主忠" | "反贼" | "内奸";
+ 
++import type {HaoOrder,HaoReceipt} from "./abilities/h4b-hao-binding.ts";
+ export interface Player {
+   seat: Seat;
+   team: Team;
+@@ -78,6 +79,7 @@ export interface Player {
+   finalBlow?:true;
+   pressure?:number;
+   mountedSilence?:boolean;
++  haoOrders?:readonly HaoOrder[];
+   raided?: readonly Seat[];
+   orders?: readonly {target:Seat;turn:number}[];
+   spent?: readonly string[];
+@@ -194,7 +196,9 @@ export type Reply = Extract<Action, { type: "respond" }>;
+ 
+ import type {H4Step} from "./abilities/h4-pilot.ts";
+ 
++import type {HaoStep} from "./abilities/h4b-hao.ts";
+ export type Effect =
++  | HaoStep
+   | H4Step
+   | Endurance
+   | Rage
+@@ -372,6 +376,7 @@ export interface Game {
+   modes: number[];
+   bonuses: number;
+   transfers: Transfer[];
++  haoReceipts?: HaoReceipt[];
+   initialOrder: number[];
+   ticks: Tick[];
+   deaths: {victim:Seat; credit:Seat | null; start:number; stop:number}[];
+diff --git a/formal/OpenSha/Pilot.lean b/formal/OpenSha/Pilot.lean
+index e399ed4..fa96863 100644
+--- a/formal/OpenSha/Pilot.lean
++++ b/formal/OpenSha/Pilot.lean
+@@ -293,9 +293,101 @@ def yizanStep (s : Frame) (e : Entry) :=
+     t.generals[t.owner]? == some "msgs-2468-classic"
+   t.pilot.yizan == uses && t.pilot.longyuan == (s.pilot.longyuan || ready)
+ 
++def haoHero := "msgs-2611-classic"
++def haoChoose (s : Frame) := s.pilot.tag == "haoChoose"
++def haoPay (s : Frame) := s.pilot.tag == "haoPay"
++def haoTargets (s : Frame) (h : Nat) := (available s (fun _ => true)).filter (· != h)
++def haoWindow (s : Frame) (h : Nat) :=
++  if haoChoose s then h < s.people.length && s.owner == h && s.actor == h &&
++    s.prompt == 2 && s.phase == 5 && (s.people[h]?.any (·.life == 0)) &&
++    s.count == (haoTargets s h).length+1 && s.pilot.haoCost == 0 && s.pilot.haoPicked.isEmpty
++  else if !haoPay s then s.pilot.haoCost == 0 && s.pilot.haoPicked.isEmpty
++  else match s.people[s.actor]? with
++    | none => false
++    | some p => h < s.people.length && s.prompt == 2 && s.phase == 5 && p.life == 0 &&
++      s.pilot.haoCost <= p.hand.length && s.pilot.haoCost > s.pilot.haoPicked.length &&
++      decide s.pilot.haoPicked.Nodup && s.pilot.haoPicked.all p.hand.contains &&
++      s.count == p.hand.length-s.pilot.haoPicked.length
++
++def haoBoundaries (s t : Frame) : List (Nat × Nat) :=
++  let b := t.ticks.foldl (fun (st : Nat × List Bool × List (Nat × Nat)) tick =>
++    let (turn,live,out) := st
++    if tick.kind == 4 then (turn,live.set tick.value false,out)
++    else if tick.kind == 0 || tick.kind == 1 && live[tick.value]?.getD false then
++      (turn+1,live,out++[(turn+1,tick.value)])
++    else st) (s.turn,s.people.map (·.life != 2),[(s.turn,s.owner)])
++  b.2.2
++
++def haoCountAt (s t : Frame) (i pos : Nat) : Int :=
++  ((s.people[i]?.map (·.hand.length)).getD 0 : Int) +
++  (t.transfers.take pos).foldl (fun n m => n + bit (m.dst == hand i) - bit (m.src == hand i)) 0
++
++def haoStockAt (s t : Frame) (pos : Nat) : Int :=
++  (s.draw.length+s.discard.length : Int) + (t.transfers.take pos).foldl
++    (fun n m => n + bit (m.dst == 0 || m.dst == 1) - bit (m.src == 0 || m.src == 1)) 0
++
++def haoDelta (owner target : Int) : Int :=
++  if target > owner then owner-target else max 0 (min 5 owner-target)
++
++theorem hao_above_cap_discards_only_excess : haoDelta 7 8 = -1 := by decide
++theorem hao_above_cap_no_forced_discard : haoDelta 7 6 = 0 := by decide
++
++def haoOrdered (s t : Frame) (h : Nat) (bounds : List (Nat × Nat))
++    (orders : List HaoOrder) (stop last : Nat) (pending : Option Nat) :
++    List HaoReceipt → Option (List HaoOrder × Option Nat)
++  | [] => some (orders,pending)
++  | r :: rs => do
++    let o ← orders.find? (fun o => o.turn == r.orderTurn && o.target == r.target)
++    let own := !o.ownDone && r.closing == h && r.turn == o.turn
++    let other := o.ownDone && r.closing == o.target && r.turn > o.turn
++    let dead := [s.people[h]?,t.people[h]?,s.people[r.target]?,t.people[r.target]?].any
++      (fun p => p.any (·.life == 2))
++    if !(r.target < t.people.length && r.start >= stop && r.stop >= r.start &&
++      r.stop <= t.transfers.length && r.turn >= last && bounds.contains (r.turn,r.closing) &&
++      (r.turn != t.turn || t.phase == 5) && (if r.expired then dead else own || other)) then none else
++    let d := if r.expired then 0 else haoDelta (haoCountAt s t h r.start) (haoCountAt s t r.target r.start)
++    let slice := (t.transfers.drop r.start).take (r.stop-r.start)
++    let valid := if d > 0 then
++      slice.all (fun m => m.src == 0 && m.dst == hand r.target || m.src == 1 && m.dst == 0) &&
++      (slice.filter (fun m => m.dst == hand r.target)).length == (min d (haoStockAt s t r.start)).toNat
++      else slice.isEmpty
++    if !(d == r.delta && valid && (d >= 0 || pending.isNone && t.actor == r.target)) then none else
++    let next := orders.flatMap (fun a => if a != o then [a] else
++      if r.expired || other then [] else [{a with ownDone := true}])
++    haoOrdered s t h bounds next r.stop r.turn (if d < 0 then some (-d).toNat else pending) rs
++
++def haoStep (s : Frame) (e : Entry) :=
++  let t := e.next
++  let a := e.action
++  let h := t.generals.idxOf haoHero
++  let b := s.generals.idxOf haoHero
++  haoWindow s b && haoWindow t h &&
++    if h >= t.people.length then s.pilot.haoOrders.isEmpty && t.pilot.haoOrders.isEmpty && t.pilot.haoReceipts.isEmpty else
++    let selected := if haoChoose s && a.kind == 0 then (haoTargets s h)[a.choice]? else none
++    let added := if selected.isSome then [{target := selected.getD 0,turn := s.turn,ownDone := false : HaoOrder}] else []
++    let orders := s.pilot.haoOrders ++ added
++    let card := if haoPay s && a.kind == 0 then
++      ((s.people[s.actor]?.map (fun p => p.hand.filter (fun id => !s.pilot.haoPicked.contains id))).getD [])[a.choice]? else none
++    let ids := s.pilot.haoPicked ++ card.toList
++    (!haoChoose s || a.kind == 0 && (selected.isNone || !s.pilot.haoOrders.any (fun o => o.turn == s.turn))) &&
++    (!haoPay s || card.isSome) &&
++    if haoPay s && ids.length < s.pilot.haoCost then
++      t.turn == s.turn && haoPay t && t.actor == s.actor && t.pilot.haoCost == s.pilot.haoCost &&
++        t.pilot.haoPicked == ids && t.pilot.haoOrders == orders && t.pilot.haoReceipts.isEmpty && t.transfers.isEmpty
++    else (!haoPay s || (((t.transfers.filter fun m => m.src == hand s.actor && m.dst == 1).take ids.length).map (·.id) == ids)) &&
++      let bounds := haoBoundaries s t
++      match haoOrdered s t h bounds orders 0 0 none t.pilot.haoReceipts with
++      | none => false
++      | some (remaining,pending) =>
++        haoPay t == pending.isSome &&
++        (pending.isNone || (t.pilot.haoCost == pending.getD 0 && t.pilot.haoPicked.isEmpty)) &&
++        t.pilot.haoOrders == remaining &&
++        (t.result != 0 || !remaining.any fun o => bounds.any fun (n,i) =>
++          n < t.turn && (if !o.ownDone then n == o.turn && i == h else n > o.turn && i == o.target))
++
+ def walk (s : Frame) (tickets : Tickets) : List Entry → Bool
+   | [] => true
+-  | e :: es => yizanStep s e && mountedStep s e && commandStep s e && pangStep s e && raidStep s e && loyaltyStep s e tickets && walk e.next (issue s e tickets) es
++  | e :: es => haoStep s e && yizanStep s e && mountedStep s e && commandStep s e && pangStep s e && raidStep s e && loyaltyStep s e tickets && walk e.next (issue s e tickets) es
+ 
+ def biqueName (i : Nat) :=
+   let name := Deck.face i
+diff --git a/formal/OpenSha/Roster.lean b/formal/OpenSha/Roster.lean
+index 39a8ed4..e735ce3 100644
+--- a/formal/OpenSha/Roster.lean
++++ b/formal/OpenSha/Roster.lean
+@@ -75,7 +75,8 @@ def pilot : List Hero := [
+   ⟨"msgs-3521-classic","蜀","男",4,["msgs-3521-classic/sk-3522","msgs-3521-classic/sk-3523"]⟩,
+   ⟨"msgs-3525-classic","蜀","男",4,["msgs-3525-classic/sk-3527"]⟩,
+   ⟨"msgs-13406-classic","蜀","男",4,["msgs-13406-classic/sk-13408"]⟩,
+-  ⟨"msgs-17464-classic","蜀","男",3,["msgs-17464-classic/sk-17496","msgs-17464-classic/sk-17498"]⟩]
++  ⟨"msgs-17464-classic","蜀","男",3,["msgs-17464-classic/sk-17496","msgs-17464-classic/sk-17498"]⟩,
++  ⟨"msgs-2611-classic","魏","男",4,["msgs-2611-classic/sk-2649"]⟩]
+ 
+ def identityNames := names ++ pilot.map Hero.name
+ theorem identity_unique : identityNames.Nodup := by decide
+diff --git a/formal/OpenSha/State.lean b/formal/OpenSha/State.lean
+index 505bbc4..2461291 100644
+--- a/formal/OpenSha/State.lean
++++ b/formal/OpenSha/State.lean
+@@ -142,7 +142,26 @@ structure Death where
+   stop : Nat
+   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+ 
++structure HaoOrder where
++  target : Nat
++  turn : Nat
++  ownDone : Bool
++  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
++structure HaoReceipt where
++  target : Nat
++  orderTurn : Nat
++  turn : Nat
++  closing : Nat
++  start : Nat
++  stop : Nat
++  delta : Int
++  expired : Bool
++  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+ structure Pilot where
++  haoOrders : List HaoOrder := []
++  haoReceipts : List HaoReceipt := []
++  haoCost : Nat := 0
++  haoPicked : List Nat := []
+   yizan : Nat := 0
+   longyuan : Bool := false
+   tag : String := ""
+diff --git a/standard/hero-pilot.ts b/standard/hero-pilot.ts
+index 2a5c17b..adfb7e4 100644
+--- a/standard/hero-pilot.ts
++++ b/standard/hero-pilot.ts
+@@ -27,7 +27,9 @@ const h109=[
+ const h108=versions.filter(h=>["msgs-2468-classic","msgs-2797-classic","msgs-3004-classic"].includes(h.versionKey));
+ 
+ // A catalog entry alone does not make a version playable. No legacy aliases.
+-import {h4Heroes} from "../engine/abilities/h4-c26.ts";
++import {h4Heroes as h4Base} from "../engine/abilities/h4-c26.ts";
++import {haoHero,haoSkill} from "../engine/abilities/h4b-hao-binding.ts";
++const h4Heroes=[...h4Base,{...haoHero,skills:[haoSkill]}];
+ export const pilotRegistry=heroRegistry([
+   ...h109.map(({versionKey,name})=>({versionKey,name,version:"经典"})),
+   ...h4Heroes.map(h=>({versionKey:h.versionKey,name:h.name,version:"经典"})),
+diff --git a/tests/h4b-hao-policy.ts b/tests/h4b-hao-policy.ts
+new file mode 100644
+index 0000000..3693eba
+--- /dev/null
++++ b/tests/h4b-hao-policy.ts
+@@ -0,0 +1,49 @@
++import type {Game} from "../engine/model.ts";
++import {chooseBotAction,perspective} from "../engine/index.ts";
++import {haoHero,haoDelta} from "../engine/abilities/h4b-hao-binding.ts";
++export function haoDecision(g:Game,policy:"draw"|"discard"|"zero"|"decline"){
++  const q=g.prompt!,v=perspective(g,q.actor),p=g.players[q.actor];
++  const i=v.candidates.findIndex(h=>h.versionKey===haoHero.versionKey);
++  if(g.draft&&i>=0)return v.actions.find(a=>a.type==="choose"&&a.index===i)!;
++  if(q.kind==="pick"&&q.title==="镇骨 · 选择其他角色"){
++    const opts=q.options.slice(0,-1).map((o,i)=>({i,delta:haoDelta(p.hand.length,g.players[o.target!].hand.length)}));
++    const chosen=policy==="decline"?q.options.length-1:
++      (opts.find(o=>policy==="draw"?o.delta>0:policy==="discard"?o.delta<0:o.delta===0)??opts[0]).i;
++    return v.actions.find(a=>a.type==="choose"&&a.index===chosen)!;
++  }
++  if(q.kind==="pick"&&q.title.startsWith("镇骨 · 弃置手牌"))return v.actions.find(a=>a.type==="choose"&&a.index===0)!;
++  return chooseBotAction(v);
++}
++
++export function haoHighDecision(g:Game){
++  const q=g.prompt!,v=perspective(g,q.actor),p=g.players[q.actor],h=g.players.find(p=>p.general?.versionKey===haoHero.versionKey);
++  if(q.kind==="draft"){
++    const wanted=[haoHero.versionKey,"吕蒙","刘备"];
++    for(const name of wanted){
++      const i=v.candidates.findIndex(x=>x.versionKey===name||x.name===name);
++      if(i>=0)return v.actions.find(a=>a.type==="choose"&&a.index===i)!;
++    }
++  }
++  if(q.kind==="pick"&&q.title==="镇骨 · 选择其他角色"){
++    const i=q.options.findIndex(o=>o.target!==undefined&&g.players[o.target].general?.name==="吕蒙");
++    if(i>=0)return v.actions.find(a=>a.type==="choose"&&a.index===i)!;
++  }
++  if(q.kind==="play"&&h?.life==="alive"){
++    if(p===h||p.general?.name==="吕蒙")return v.actions.find(a=>a.type==="end")!;
++    if(h.haoOrders?.some(o=>o.ownDone)&&h.hand.length<9){
++      const aid=v.actions.find(a=>a.type==="activate"&&a.name==="仁德");
++      if(aid)return aid;
++      const harvest=v.actions.find(a=>a.type==="play"&&g.scenario.cards[a.card].name==="五谷丰登");
++      if(harvest)return harvest;
++    }
++  }
++  if(q.kind==="pick"&&h&&q.title.startsWith("仁德")){
++    const confirm=q.options.findIndex(o=>o.label==="发动仁德");
++    const seat=q.options.findIndex(o=>o.target===h.seat);
++    const card=q.options.findIndex(o=>o.card!==undefined);
++    const i=confirm>=0?confirm:seat>=0?seat:card;
++    if(i>=0)return v.actions.find(a=>a.type==="choose"&&a.index===i)!;
++  }
++  if(q.kind==="pick"&&q.title==="克己")return v.actions.find(a=>a.type==="choose"&&a.index===0)!;
++  return haoDecision(g,"zero");
++}
+diff --git a/tests/h4b-hao.test.ts b/tests/h4b-hao.test.ts
+new file mode 100644
+index 0000000..7f7b6ff
+--- /dev/null
++++ b/tests/h4b-hao.test.ts
+@@ -0,0 +1,52 @@
++import {test,expect} from "nsh/test";
++import {newMatch,submit,trySubmit,encode,restore,perspective} from "../engine/index.ts";
++import {project,certify,command} from "../engine/kernel.ts";
++import {pilotIdentity} from "../standard/hero-pilot.ts";
++import {haoHero,haoSkill,haoDelta} from "../engine/abilities/h4b-hao-binding.ts";
++import {haoDecision} from "./h4b-hao-policy.ts";
++import {rule} from "../engine/vm.ts";
++const mode=pilotIdentity(5,haoHero.versionKey);
++
++test("[sk-2649] candidate 镇骨 draw cap differs from unchanged legacy discard cap",()=>{
++  expect(haoHero.sourceVerified).toBe(false);
++  expect(haoDelta(7,8)).toBe(-1);
++  expect(haoDelta(7,6)).toBe(0);
++  expect(haoDelta(8,3)).toBe(2);
++  expect(rule("equalize",5,7,8)).toBe(-3);
++  expect(rule("equalize",5,7,6)).toBe(-1);
++  for(let p=0;p<=12;p++)for(let q=0;q<=12;q++){
++    const n=haoDelta(p,q);
++    expect(q+n).toBe(q>p?p:Math.max(q,Math.min(5,p)));
++  }
++});
++
++test("[sk-2649] real identity private selection and two separate closing orders",()=>{
++  let m=newMatch(mode,0);
++  while(m.state.prompt&&project(m.state).pilot.tag!=="haoChoose")m=submit(m,haoDecision(m.state,"draw"));
++  const q=m.state.prompt!;
++  expect(q.kind).toBe("pick");
++  expect(m.state.players[q.actor].general?.versionKey).toBe(haoHero.versionKey);
++  expect(perspective(m.state,(q.actor+1)%5).actions).toHaveLength(0);
++  expect(restore(mode,encode(m)).state).toEqual(m.state);
++  if(q.kind!=="pick")throw Error("Missing prompt");
++  const declined=submit(m,{type:"choose",actor:q.actor,at:m.state.revision,index:q.options.length-1});
++  expect(project(declined.state).pilot.haoOrders).toHaveLength(0);
++  expect(declined.state.events.filter(e=>e.seq>m.state.sequence&&e.type==="skill"&&e.origin?.versionKey===haoHero.versionKey)).toHaveLength(0);
++  const a=haoDecision(m.state,"draw"),before=project(m.state),next=submit(m,a),after=project(next.state);
++  expect(after.pilot.haoReceipts.length).toBeGreaterThan(0);
++  const r=after.pilot.haoReceipts[0];
++  expect(r.turn).toBe(r.orderTurn);
++  expect(trySubmit(next,a).accepted).toBe(false);
++  expect(()=>certify(before,{...after,pilot:{...after.pilot,haoReceipts:[{...r,delta:r.delta+1}]}},command(a))).toThrow();
++  expect(next.state.events.filter(e=>e.seq>m.state.sequence&&e.type==="skill"&&e.origin?.skillId===haoSkill.id)).toHaveLength(1);
++  m=next;
++  let later=0;
++  while(m.state.prompt&&m.state.revision<1000){
++    const g=m.state;
++    m=submit(m,haoDecision(g,"draw"));
++    later+=project(m.state).pilot.haoReceipts.filter(x=>!x.expired&&x.orderTurn===r.orderTurn&&x.turn>x.orderTurn&&x.target===r.target).length;
++  }
++  expect(m.state.result).not.toBe(null);
++  expect(later).toBe(1);
++  expect(restore(mode,encode(m)).state).toEqual(m.state);
++});
+diff --git a/tests/hero-pilot.test.ts b/tests/hero-pilot.test.ts
+index 4ac4bf8..2b8d216 100644
+--- a/tests/hero-pilot.test.ts
++++ b/tests/hero-pilot.test.ts
+@@ -64,7 +64,7 @@ test("[sk-4745] 王濬 · 断索 clears only the selected link before fire on a
+ 
+ test("pilot identity rejects forged or unbound loadouts and unsigned saves",()=>{
+   expect(()=>pilotIdentity(5,"王濬")).toThrow();
+-  expect(pilotRegistry.size).toBe(29);
++  expect(pilotRegistry.size).toBe(30);
+   for(const key of ["msgs-2048-classic","msgs-1065-classic","msgs-2153-classic","msgs-3602-classic","msgs-3807-classic","msgs-3833-classic","msgs-17464-classic","msgs-3521-classic","msgs-3525-classic","msgs-3670-classic","msgs-12409-classic","msgs-2973-classic"]){
+     expect(pilotRegistry.get(key)?.versionKey).toBe(key);
+     expect(()=>pilotIdentity(5,key+"-alt")).toThrow();
+diff --git a/tools/verify-h4b-hao-high.mjs b/tools/verify-h4b-hao-high.mjs
+new file mode 100644
+index 0000000..02b65a8
+--- /dev/null
++++ b/tools/verify-h4b-hao-high.mjs
+@@ -0,0 +1,38 @@
++import assert from "node:assert/strict";
++import {spawnSync} from "node:child_process";
++import {mkdirSync,writeFileSync} from "node:fs";
++import {createHash} from "node:crypto";
++import {newMatch,submit,restore,encode,checkState} from "../engine/index.ts";
++import {project,command} from "../engine/kernel.ts";
++import {pilotIdentity} from "../standard/hero-pilot.ts";
++import {haoHero,haoDelta} from "../engine/abilities/h4b-hao-binding.ts";
++import {haoHighDecision,haoDecision} from "../tests/h4b-hao-policy.ts";
++const mode=pilotIdentity(5,haoHero.versionKey),dir=".nsh/verify/hao";
++mkdirSync(dir,{recursive:true});
++const runner="formal/.lake/build/bin/rules"+(process.platform==="win32"?".exe":"");
++for(let seed=0;seed<70;seed++){
++ let m=newMatch(mode,seed),trace={initial:project(m.state),moves:[]},hit=[];
++ while(m.state.prompt&&trace.moves.length<2000){
++   const g=m.state,before=project(g),a=hit.length?haoDecision(g,"zero"):haoHighDecision(g);
++   m=submit(m,a);checkState(m.state);const after=project(m.state);
++   trace.moves.push({action:command(a),next:after});
++   for(const r of after.pilot.haoReceipts){
++    if(r.expired)continue;
++    const h=after.people.findIndex(p=>p.general===haoHero.versionKey),zone=i=>3+4*i;
++    const n=i=>before.people[i].hand.length+after.transfers.slice(0,r.start).reduce((v,x)=>v+Number(x.dst===zone(i))-Number(x.src===zone(i)),0);
++    const owner=n(h),target=n(r.target),old=Math.min(5,owner)-target;
++    if(owner>5&&target>5&&old!==r.delta){
++      assert.equal(r.delta,haoDelta(owner,target));hit.push({owner,target,delta:r.delta,old,revision:g.revision,closing:r.closing});
++    }
++   }
++ }
++ if(hit.length&&m.state.result){
++   assert.equal(encode(restore(mode,encode(m))),encode(m));
++   const path=dir+"/high.ndjson",data=JSON.stringify(trace)+"\n";writeFileSync(path,data);
++   const r=spawnSync(runner,["verify",path],{encoding:"utf8"});assert.equal(r.status,0,r.stderr);
++   const evidence={seed,steps:trace.moves.length,result:m.state.result,hit,traceSHA:createHash("sha256").update(data).digest("hex"),saveSHA:createHash("sha256").update(encode(m)).digest("hex")};
++   console.log(r.stdout.trim(),JSON.stringify(evidence));writeFileSync(dir+"/high.json",JSON.stringify(evidence,null,2)+"\n");process.exit(0);
++ }
++ if(seed%10===0)console.log("searched",seed+1,"last",trace.moves.length,"hit",hit.length);
++}
++throw Error("No complete high-hand differential match in 70 seeds");
+diff --git a/tools/verify-h4b-hao.mjs b/tools/verify-h4b-hao.mjs
+new file mode 100644
+index 0000000..d014a8a
+--- /dev/null
++++ b/tools/verify-h4b-hao.mjs
+@@ -0,0 +1,74 @@
++import assert from "node:assert/strict";
++import {spawnSync} from "node:child_process";
++import {createHash} from "node:crypto";
++import {mkdirSync,writeFileSync} from "node:fs";
++import {newMatch,submit,restore,encode,trySubmit,checkState,perspective} from "../engine/index.ts";
++import {project,command,certify} from "../engine/kernel.ts";
++import {pilotIdentity} from "../standard/hero-pilot.ts";
++import {haoHero,haoSkill,haoDelta} from "../engine/abilities/h4b-hao-binding.ts";
++import {haoDecision} from "../tests/h4b-hao-policy.ts";
++import {publicVoiceEvents,heroVoiceQueue} from "../ui/hero-voice.ts";
++const dir=".nsh/verify/hao";
++mkdirSync(dir,{recursive:true});
++const runner="formal/.lake/build/bin/rules"+(process.platform==="win32"?".exe":"");
++const mode=pilotIdentity(5,haoHero.versionKey),stats=[],runs=[];
++const sha=s=>createHash("sha256").update(s).digest("hex");
++const policies=["draw","discard","zero","decline"];
++for(const policy of policies){
++ let found=false;
++ for(let seed=0;seed<30&&!found;seed++){
++  let m=newMatch(mode,seed),trace={initial:project(m.state),moves:[]},receipts=[],offers=0,origins=0,restores=0,large=[];
++  while(m.state.prompt&&trace.moves.length<3000){
++   const g=m.state,q=g.prompt,a=haoDecision(g,policy),before=project(g);
++   const isOffer=before.pilot.tag==="haoChoose",isPay=before.pilot.tag==="haoPay";
++   if(isOffer||isPay){
++     assert.deepEqual(restore(mode,encode(m)).state,g);
++     assert.equal(perspective(g,(q.actor+1)%5).actions.length,0);
++     restores++;
++   }
++   m=submit(m,a);checkState(m.state);const after=project(m.state);
++   trace.moves.push({action:command(a),next:after});
++   if(isOffer||isPay){
++     assert.equal(trySubmit(m,a).accepted,false);
++     assert.deepEqual(restore(mode,encode(m)).state,m.state);
++     restores++;
++   }
++   for(const r of after.pilot.haoReceipts){
++    receipts.push(r);
++    const h=after.people.findIndex(p=>p.general===haoHero.versionKey),zone=i=>3+4*i;
++    const count=i=>before.people[i].hand.length+after.transfers.slice(0,r.start).reduce((n,m)=>n+Number(m.dst===zone(i))-Number(m.src===zone(i)),0);
++    if(!r.expired){assert.equal(r.delta,haoDelta(count(h),count(r.target)));if(count(h)>5)large.push([count(h),count(r.target),r.delta]);}
++   }
++   const events=m.state.events.filter(e=>e.seq>g.sequence);
++   const voice=events.filter(e=>e.type==="skill"&&e.origin?.versionKey===haoHero.versionKey);
++   if(isOffer){offers++;assert.equal(voice.length,policy==="decline"?0:1);}
++   for(const e of voice)assert.deepEqual(e.origin,{versionKey:haoHero.versionKey,skillId:haoSkill.id,sourceId:"printed",branchId:"base"});
++   origins+=voice.length;
++   const queue=heroVoiceQueue([]);queue.reset("hao",g.sequence);queue.observe(publicVoiceEvents("hao",events));assert.equal(queue.take(),undefined);
++  }
++  const own=receipts.filter(r=>r.turn===r.orderTurn&&!r.expired).length,other=receipts.filter(r=>r.turn>r.orderTurn&&!r.expired).length;
++  const wanted=policy==="draw"?receipts.some(r=>r.delta>0):policy==="discard"?receipts.some(r=>r.delta<0):policy==="zero"?receipts.some(r=>r.delta===0&&!r.expired):origins===0&&receipts.length===0;
++  if(!offers||!m.state.result||!wanted||policy!=="decline"&&(!own||!other))continue;
++  found=true;assert.equal(encode(restore(mode,encode(m))),encode(m));
++  const path=dir+"/"+policy+".ndjson",data=JSON.stringify(trace)+"\n";writeFileSync(path,data);
++  const r=spawnSync(runner,["verify",path],{encoding:"utf8"});assert.equal(r.status,0,r.stderr);
++  const evidence={policy,seed,steps:trace.moves.length,result:m.state.result,offers,origins,own,other,draw:receipts.filter(r=>r.delta>0).length,discard:receipts.filter(r=>r.delta<0).length,zero:receipts.filter(r=>r.delta===0&&!r.expired).length,expired:receipts.filter(r=>r.expired).length,large,restores,traceSHA:sha(data),saveSHA:sha(encode(m))};
++  console.log(r.stdout.trim(),JSON.stringify(evidence));stats.push(evidence);runs.push(trace);
++ }
++ assert.ok(found,"no completed required policy "+policy);
++}
++const trace=runs[0],idx=trace.moves.findIndex(m=>m.next.pilot.haoReceipts.length>0);
++const payTrace=runs[1],pi=payTrace.moves.findIndex(m=>m.next.pilot.tag==="haoPay");
++for(const [name,t0,i,mutate] of [
++ ["wrong-owner-count",trace,idx,m=>m.next.pilot.haoReceipts[0].delta++],
++ ["wrong-boundary",trace,idx,m=>m.next.pilot.haoReceipts[0].closing=(m.next.pilot.haoReceipts[0].closing+1)%5],
++ ["missing-order",trace,idx,m=>m.next.pilot.haoOrders=[]],
++ ["forged-private-debt",payTrace,pi,m=>m.next.pilot.haoCost++],
++]){
++ const t=structuredClone(t0);assert.ok(i>=0);mutate(t.moves[i]);
++ const prev=i===0?t.initial:t.moves[i-1].next;
++ assert.throws(()=>certify(prev,t.moves[i].next,t.moves[i].action));
++ const path=dir+"/"+name+".ndjson";writeFileSync(path,JSON.stringify(t)+"\n");
++ const r=spawnSync(runner,["verify",path],{encoding:"utf8"});assert.equal(r.status,1,name);console.log(name,r.stderr.trim());
++}
++writeFileSync(dir+"/summary.json",JSON.stringify(stats,null,2)+"\n");
