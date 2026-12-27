@@ -16,7 +16,7 @@ function owns(g:State,a:number,key:string){
   return !!g.legacy2494?.some(t=>t.actor===a && (key===canyun || key===jue && t.inherit));
 }
 function publish(g:Game,actor:number,key:string,branchId:string){
-  const origin={versionKey,skillId:key.split("/")[1],sourceId:key===canyun?"derived" as const:"printed" as const,branchId};
+  const origin={versionKey,skillId:key.split("/")[1],sourceId:key===canyun?"sk-2508" as const:"printed" as const,branchId};
   emit(g,{type:"skill",actor,name:key===qing?"清弦":key===jue?"绝响":"残韵",...{origin}});
 }
 export function tuneMenu(g:State,actor:number){
