@@ -23,7 +23,8 @@ theorem receipt_origin {s t : Frame} {es : List Entry} {r : Conversions.Receipt}
     r ∈ s.receipts ∨ ∃ e ∈ es, ∃ atFrame : Frame, accepts atFrame e = true ∧
       ((e.action.costs = [r.id] ∧ (e.action.kind = 2 ∨ e.action.kind = 6) ∧
         e.action.name ≠ "" ∧ r.kind = Conversions.code e.action.name) ∨
-       (e.action.choice = 2469 ∧ e.action.costs.length = 2 ∧ r ∈ Yizan.receipts e.action)) := by
+       (e.action.choice = 2469 ∧ e.action.costs.length = 2 ∧ r ∈ Yizan.receipts e.action) ∨
+       (supplyUse atFrame e = true ∧ r.id = atFrame.pilot.supplyCard-1 ∧ r.kind = 1)) := by
   induction es generalizing s with
   | nil => cases ok; exact .inl live
   | cons e es ih =>
@@ -31,17 +32,24 @@ theorem receipt_origin {s t : Frame} {es : List Entry} {r : Conversions.Receipt}
     split at ok
     · rename_i step
       rcases ih ok with first|⟨entry,h,w⟩
-      · rw [((accepts_iff _ _).mp step).converts] at first
-        rcases Conversions.origin first with prev|issued
-        · rcases List.mem_append.mp prev with old|pair
-          · exact .inl old
-          · unfold extraReceipts at pair
-            split at pair
-            · rename_i h
-              simp only [Bool.and_eq_true, beq_iff_eq] at h
-              exact .inr ⟨e,List.mem_cons_self,s,step,.inr ⟨h.1.2,h.2,pair⟩⟩
-            · contradiction
-        · exact .inr ⟨e,List.mem_cons_self,s,step,.inl (Conversions.single_cost issued.1)⟩
+      · rw [((accepts_iff _ _).mp step).converts.1] at first
+        unfold receiptsB at first
+        split at first
+        · rename_i yes
+          rcases Conversions.origin first with prev|issued
+          · exact .inl prev
+          · have id := List.cons.inj issued.2
+            exact .inr ⟨e,List.mem_cons_self,s,step,.inr (.inr ⟨yes,id.1.symm,(Conversions.single_cost issued.1).2.2.2⟩)⟩
+        · rcases Conversions.origin first with prev|issued
+          · rcases List.mem_append.mp prev with old|pair
+            · exact .inl old
+            · unfold extraReceipts at pair
+              split at pair
+              · rename_i h
+                simp only [Bool.and_eq_true, beq_iff_eq] at h
+                exact .inr ⟨e,List.mem_cons_self,s,step,.inr (.inl ⟨h.1.2,h.2,pair⟩)⟩
+              · contradiction
+          · exact .inr ⟨e,List.mem_cons_self,s,step,.inl (Conversions.single_cost issued.1)⟩
       · exact .inr ⟨entry,List.mem_cons_of_mem _ h,w⟩
     · cases ok
 
