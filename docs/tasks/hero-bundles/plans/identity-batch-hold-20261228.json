@@ -1,0 +1,1301 @@
+{
+  "schema": "opensha-code-batch-hold-snapshot/1",
+  "recordedAt": "2026-12-28T07:47:44+08:00",
+  "basis": "Read-only exact Git refs and observed per-lane evidence supplied within this coordination pass. Not live dispatch, not an admission/acceptance/cumulative registration. These WIP refs are historical snapshots, and may already have advanced.",
+  "tool": {
+    "pr": 140,
+    "head": "f4804a23525480c122dda19e3c5571946fb59424",
+    "tree": "b25abfde29ca5a25e6349f1b62edf2bae27b6ff9",
+    "run": 52189583456,
+    "job": 161385880911,
+    "tests": "11/11",
+    "scope": "historical-ranked preflight only, not identity acceptance. Snapshot manually includes effective Pilot extends PilotLegacy fields for SP; not an automated identity admission decision."
+  },
+  "verifiedPrefix": {
+    "scope": "identity50",
+    "head": "39ff1cff2ecb3cb184932a857896755369216a5d",
+    "tree": "62a48aa78086515f7cdb1673eac65270107227b9",
+    "pr": 138,
+    "checkout": "9b8481eb92fb2f782701b45b05a89a23da1ad7d4",
+    "run": 52186053408,
+    "job": 161374533466,
+    "result": "869/869 plus mandatory 9 actual games 2225 moves and 80 negative controls; not whole-hero/media acceptance"
+  },
+  "candidates": [
+    {
+      "name": "牵招",
+      "base": "39ff1cff2ecb3cb184932a857896755369216a5d",
+      "head": "24c2b6f011dd818a5a27ab98d85ee9d5c68b7416",
+      "tree": "2c75a75d58c6a10480352f4e15701c09b0fa86d3",
+      "parents": [
+        "2e22d702949ec6160863bf3fb2c8e2f73ffe888e"
+      ],
+      "status": "ahead",
+      "files": [
+        "docs/tasks/hero-bundles/qian-shixia-experiment-checkpoint.md",
+        "engine/abilities/h2-qian-binding.ts",
+        "engine/abilities/h2-qian.ts",
+        "engine/abilities/pilot-contract.ts",
+        "engine/abilities/qian-shixia-check.ts",
+        "engine/cards.ts",
+        "engine/damage.ts",
+        "engine/effects.ts",
+        "engine/game.ts",
+        "engine/generated.ts",
+        "engine/intent.ts",
+        "engine/kernel.ts",
+        "engine/model.ts",
+        "engine/rules.ts",
+        "engine/skills.ts",
+        "engine/status.ts",
+        "engine/zones.ts",
+        "formal/OpenSha/Intent.lean",
+        "formal/OpenSha/Kernel.lean",
+        "formal/OpenSha/QianShixia.lean",
+        "formal/OpenSha/Roster.lean",
+        "formal/OpenSha/State.lean",
+        "formal/OpenSha/Status.lean",
+        "standard/hero-pilot.ts",
+        "tests/pilot-roster-contract.ts",
+        "tests/qingjian-migration.test.ts",
+        "tools/compare-preflight/real-qian.mjs"
+      ],
+      "versionKey": "msgs-12848-classic",
+      "revision": 31846,
+      "ownerRole": "identity cumulative QA",
+      "scope": "identity candidate, not accepted 51",
+      "ownSourceDelta": {
+        "pilot": {
+          "added": [
+            {
+              "key": "qianShieldTargets",
+              "value": "List Nat := []"
+            },
+            {
+              "key": "qianAskedTurn",
+              "value": "Nat := 0"
+            },
+            {
+              "key": "qianDoneTurn",
+              "value": "Nat := 0"
+            },
+            {
+              "key": "qianShieldReceipt",
+              "value": "List QianShieldReceipt := []"
+            },
+            {
+              "key": "qianTargets",
+              "value": "List Nat := []"
+            },
+            {
+              "key": "qianCards",
+              "value": "List Nat := []"
+            },
+            {
+              "key": "qianPending",
+              "value": "List ComparePending := []"
+            },
+            {
+              "key": "qianResults",
+              "value": "List CompareResult := []"
+            },
+            {
+              "key": "qianWards",
+              "value": "List QianWard := []"
+            },
+            {
+              "key": "qianPrevented",
+              "value": "List QianPrevention := []"
+            },
+            {
+              "key": "qianExpired",
+              "value": "List QianExpire := []"
+            },
+            {
+              "key": "qianLoss",
+              "value": "List QianLoss := []"
+            },
+            {
+              "key": "qianDiscard",
+              "value": "List QianDiscard := []"
+            },
+            {
+              "key": "qianRng",
+              "value": "Nat := 0"
+            }
+          ],
+          "removed": [],
+          "changed": []
+        },
+        "game": {
+          "added": [
+            {
+              "key": "qianAskedTurn",
+              "value": "number;"
+            },
+            {
+              "key": "qianDoneTurn",
+              "value": "number;"
+            },
+            {
+              "key": "qianShieldReceipt",
+              "value": "import(\"./abilities/h2-qian.ts\").QianShieldReceipt;"
+            },
+            {
+              "key": "qianCompare",
+              "value": "import(\"./abilities/private-compare.ts\").ComparePending;"
+            },
+            {
+              "key": "qianOutcome",
+              "value": "import(\"./abilities/private-compare.ts\").CompareOutcome;"
+            },
+            {
+              "key": "qianWards",
+              "value": "import(\"./abilities/h2-qian.ts\").QianWard[];"
+            },
+            {
+              "key": "qianPrevented",
+              "value": "import(\"./abilities/h2-qian.ts\").QianPrevention[];"
+            },
+            {
+              "key": "qianExpired",
+              "value": "(import(\"./abilities/h2-qian.ts\").QianWard&{closed:number})[];"
+            },
+            {
+              "key": "qianLoss",
+              "value": "import(\"./abilities/h2-qian.ts\").QianLoss[];"
+            },
+            {
+              "key": "qianDiscard",
+              "value": "{owner:number;card:number;rngBefore:number;rngAfter:number};"
+            }
+          ],
+          "removed": [],
+          "changed": []
+        },
+        "status": {
+          "added": [
+            {
+              "key": "qianGrant",
+              "value": 10
+            }
+          ],
+          "removed": [],
+          "changed": []
+        },
+        "roster": {
+          "added": [
+            "msgs-12848-classic"
+          ],
+          "removed": []
+        }
+      },
+      "versusVerified50": {
+        "pilot": {
+          "added": [
+            {
+              "key": "qianShieldTargets",
+              "value": "List Nat := []"
+            },
+            {
+              "key": "qianAskedTurn",
+              "value": "Nat := 0"
+            },
+            {
+              "key": "qianDoneTurn",
+              "value": "Nat := 0"
+            },
+            {
+              "key": "qianShieldReceipt",
+              "value": "List QianShieldReceipt := []"
+            },
+            {
+              "key": "qianTargets",
+              "value": "List Nat := []"
+            },
+            {
+              "key": "qianCards",
+              "value": "List Nat := []"
+            },
+            {
+              "key": "qianPending",
+              "value": "List ComparePending := []"
+            },
+            {
+              "key": "qianResults",
+              "value": "List CompareResult := []"
+            },
+            {
+              "key": "qianWards",
+              "value": "List QianWard := []"
+            },
+            {
+              "key": "qianPrevented",
+              "value": "List QianPrevention := []"
+            },
+            {
+              "key": "qianExpired",
+              "value": "List QianExpire := []"
+            },
+            {
+              "key": "qianLoss",
+              "value": "List QianLoss := []"
+            },
+            {
+              "key": "qianDiscard",
+              "value": "List QianDiscard := []"
+            },
+            {
+              "key": "qianRng",
+              "value": "Nat := 0"
+            }
+          ],
+          "removed": [],
+          "changed": []
+        },
+        "game": {
+          "added": [
+            {
+              "key": "qianAskedTurn",
+              "value": "number;"
+            },
+            {
+              "key": "qianDoneTurn",
+              "value": "number;"
+            },
+            {
+              "key": "qianShieldReceipt",
+              "value": "import(\"./abilities/h2-qian.ts\").QianShieldReceipt;"
+            },
+            {
+              "key": "qianCompare",
+              "value": "import(\"./abilities/private-compare.ts\").ComparePending;"
+            },
+            {
+              "key": "qianOutcome",
+              "value": "import(\"./abilities/private-compare.ts\").CompareOutcome;"
+            },
+            {
+              "key": "qianWards",
+              "value": "import(\"./abilities/h2-qian.ts\").QianWard[];"
+            },
+            {
+              "key": "qianPrevented",
+              "value": "import(\"./abilities/h2-qian.ts\").QianPrevention[];"
+            },
+            {
+              "key": "qianExpired",
+              "value": "(import(\"./abilities/h2-qian.ts\").QianWard&{closed:number})[];"
+            },
+            {
+              "key": "qianLoss",
+              "value": "import(\"./abilities/h2-qian.ts\").QianLoss[];"
+            },
+            {
+              "key": "qianDiscard",
+              "value": "{owner:number;card:number;rngBefore:number;rngAfter:number};"
+            }
+          ],
+          "removed": [],
+          "changed": []
+        },
+        "status": {
+          "added": [
+            {
+              "key": "qianGrant",
+              "value": 10
+            }
+          ],
+          "removed": [],
+          "changed": []
+        },
+        "roster": {
+          "added": [
+            "msgs-12848-classic"
+          ],
+          "removed": []
+        }
+      },
+      "observed": "7 actual host games including seed100 other-actor two-card loss to shield; earlier separate Shixia-only targeted Lean 4 games/855 moves +44 negatives and old Yang passed. Neither is full acceptance of this exact source.",
+      "holds": [
+        "Full exact source Lean proof including shield actor metadata/expiry/prevention",
+        "Legacy identity50 and Yang wire/driver regression",
+        "Mandatory exact all-skill driver integration",
+        "Independent full cumulative standard and native/media acceptance"
+      ],
+      "drivers": [
+        "tools/compare-preflight/real-qian.mjs",
+        "tools/verify-h2-yang.mjs"
+      ],
+      "requiredAfterReady": "Qian actor/source/target/card balance, legal other-actor loss, true shield code10, absorb/expiry/prevention, both branches and every actual negative; preserve all identity50."
+    },
+    {
+      "name": "钟繇",
+      "base": "a566da41e10ad60bc79214d95f7bac5d953d363f",
+      "head": "f4f47ce3daf322af3de6245132e4d1dec4cb64d3",
+      "tree": "9b2bca8e5365e42f3b1e29582036414dea1d95b6",
+      "parents": [
+        "cbff6dbf15762a7d0a62dd3f989aeec16d4f74cc"
+      ],
+      "status": "ahead",
+      "files": [
+        "engine/abilities/h4c-zhong-binding.ts",
+        "engine/abilities/h4c-zhong-huomo-active.ts",
+        "engine/abilities/h4c-zhong-huomo-check.ts",
+        "engine/abilities/h4c-zhong-huomo-model.ts",
+        "engine/abilities/h4c-zhong-zuoding-check.ts",
+        "engine/abilities/h4c-zhong-zuoding.ts",
+        "engine/abilities/pilot-contract.ts",
+        "engine/cards.ts",
+        "engine/conversions.ts",
+        "engine/damage.ts",
+        "engine/effects.ts",
+        "engine/game.ts",
+        "engine/generated.ts",
+        "engine/intent.ts",
+        "engine/kernel.ts",
+        "engine/match.ts",
+        "engine/model.ts",
+        "engine/responses.ts",
+        "engine/rules.ts",
+        "engine/use.ts",
+        "engine/weapons.ts",
+        "formal/HuomoActiveProbe.lean",
+        "formal/HuomoJizhiDeclineProbe.lean",
+        "formal/HuomoResponseProbe.lean",
+        "formal/Main.lean",
+        "formal/OpenSha/Actions.lean",
+        "formal/OpenSha/Extension.lean",
+        "formal/OpenSha/Huomo.lean",
+        "formal/OpenSha/Intent.lean",
+        "formal/OpenSha/Inventory.lean",
+        "formal/OpenSha/Kernel.lean",
+        "formal/OpenSha/Roster.lean",
+        "formal/OpenSha/Routing.lean",
+        "formal/OpenSha/State.lean",
+        "formal/OpenSha/Zuoding.lean",
+        "formal/ZuodingLedgerProbe.lean",
+        "formal/ZuodingQixiProbe.lean",
+        "formal/ZuodingStoredPrintedProbe.lean",
+        "standard/hero-pilot.ts",
+        "tools/probe-zhong-huomo-active.mjs",
+        "tools/probe-zhong-huomo-availability.mjs",
+        "tools/probe-zhong-huomo-formal-active.mjs",
+        "tools/probe-zhong-huomo-formal-response.mjs",
+        "tools/probe-zhong-huomo-payment.mjs",
+        "tools/probe-zhong-huomo-peach-wine.mjs",
+        "tools/probe-zhong-huomo-response.mjs",
+        "tools/probe-zhong-jizhi-decline-proof.mjs",
+        "tools/probe-zhong-opening-markers.mjs",
+        "tools/probe-zhong-zuoding-ledger.mjs",
+        "tools/probe-zhong-zuoding-only.mjs",
+        "tools/probe-zuoding-printed-storage-real.mjs",
+        "tools/probe-zuoding-qixi-real.mjs"
+      ],
+      "versionKey": "msgs-2593-classic",
+      "revision": 35601,
+      "ownerRole": "independent voice/engine experiment",
+      "scope": "isolated trial from identity49, not identity50 or historical-ranked registration",
+      "ownSourceDelta": {
+        "pilot": {
+          "added": [
+            {
+              "key": "zhongHurt",
+              "value": "List Nat := []"
+            },
+            {
+              "key": "zhongDamage",
+              "value": "List ZhongDamage := []"
+            },
+            {
+              "key": "zhongSources",
+              "value": "List ZhongSource := []"
+            },
+            {
+              "key": "zhongQueued",
+              "value": "List ZhongSource := []"
+            },
+            {
+              "key": "zhongConsumed",
+              "value": "List ZhongSource := []"
+            },
+            {
+              "key": "zhongOffer",
+              "value": "List ZhongOffer := []"
+            },
+            {
+              "key": "zhongChecked",
+              "value": "List ZhongChecked := []"
+            },
+            {
+              "key": "zhongJournal",
+              "value": "List ZhongJournal := []"
+            },
+            {
+              "key": "huomoDemand",
+              "value": "Nat := 0"
+            },
+            {
+              "key": "huomoTarget",
+              "value": "Nat := 0"
+            },
+            {
+              "key": "huomoNeed",
+              "value": "Nat := 0"
+            },
+            {
+              "key": "huomoActive",
+              "value": "List HuomoReceipt := []"
+            },
+            {
+              "key": "huomoIssued",
+              "value": "List HuomoReceipt := []"
+            },
+            {
+              "key": "huomoClosed",
+              "value": "List Nat := []"
+            },
+            {
+              "key": "huomoHits",
+              "value": "List HuomoHit := []"
+            },
+            {
+              "key": "huomoEffects",
+              "value": "List HuomoEffect := []"
+            },
+            {
+              "key": "huomoResolved",
+              "value": "List Nat := []"
+            }
+          ],
+          "removed": [],
+          "changed": []
+        },
+        "game": {
+          "added": [
+            {
+              "key": "huomoActive",
+              "value": "import(\"./abilities/h4c-zhong-huomo-active.ts\").HuomoReceipt;"
+            },
+            {
+              "key": "huomoIssued",
+              "value": "import(\"./abilities/h4c-zhong-huomo-active.ts\").HuomoReceipt[];"
+            },
+            {
+              "key": "huomoClosed",
+              "value": "number[];"
+            },
+            {
+              "key": "huomoHits",
+              "value": "import(\"./abilities/h4c-zhong-huomo-active.ts\").HuomoHit[];"
+            },
+            {
+              "key": "huomoEffects",
+              "value": "import(\"./abilities/h4c-zhong-huomo-active.ts\").HuomoEffect[];"
+            },
+            {
+              "key": "huomoResolved",
+              "value": "number;"
+            },
+            {
+              "key": "zhongHurt",
+              "value": "readonly number[];"
+            },
+            {
+              "key": "zhongDamage",
+              "value": "import(\"./abilities/h4c-zhong-zuoding.ts\").ZhongDamage[];"
+            },
+            {
+              "key": "zhongSources",
+              "value": "import(\"./abilities/h4c-zhong-zuoding.ts\").ZhongSource[];"
+            },
+            {
+              "key": "zhongQueued",
+              "value": "import(\"./abilities/h4c-zhong-zuoding.ts\").ZhongSource[];"
+            },
+            {
+              "key": "zhongConsumed",
+              "value": "import(\"./abilities/h4c-zhong-zuoding.ts\").ZhongSource[];"
+            },
+            {
+              "key": "zhongOffer",
+              "value": "import(\"./abilities/h4c-zhong-zuoding.ts\").ZhongOffer;"
+            },
+            {
+              "key": "zhongChecked",
+              "value": "import(\"./abilities/h4c-zhong-zuoding.ts\").ZhongChecked[];"
+            },
+            {
+              "key": "zhongJournal",
+              "value": "import(\"./abilities/h4c-zhong-zuoding.ts\").ZhongJournal[];"
+            }
+          ],
+          "removed": [],
+          "changed": []
+        },
+        "status": {
+          "added": [],
+          "removed": [],
+          "changed": []
+        },
+        "roster": {
+          "added": [
+            "msgs-2593-classic"
+          ],
+          "removed": []
+        }
+      },
+      "versusVerified50": {
+        "pilot": {
+          "added": [
+            {
+              "key": "zhongHurt",
+              "value": "List Nat := []"
+            },
+            {
+              "key": "zhongDamage",
+              "value": "List ZhongDamage := []"
+            },
+            {
+              "key": "zhongSources",
+              "value": "List ZhongSource := []"
+            },
+            {
+              "key": "zhongQueued",
+              "value": "List ZhongSource := []"
+            },
+            {
+              "key": "zhongConsumed",
+              "value": "List ZhongSource := []"
+            },
+            {
+              "key": "zhongOffer",
+              "value": "List ZhongOffer := []"
+            },
+            {
+              "key": "zhongChecked",
+              "value": "List ZhongChecked := []"
+            },
+            {
+              "key": "zhongJournal",
+              "value": "List ZhongJournal := []"
+            },
+            {
+              "key": "huomoDemand",
+              "value": "Nat := 0"
+            },
+            {
+              "key": "huomoTarget",
+              "value": "Nat := 0"
+            },
+            {
+              "key": "huomoNeed",
+              "value": "Nat := 0"
+            },
+            {
+              "key": "huomoActive",
+              "value": "List HuomoReceipt := []"
+            },
+            {
+              "key": "huomoIssued",
+              "value": "List HuomoReceipt := []"
+            },
+            {
+              "key": "huomoClosed",
+              "value": "List Nat := []"
+            },
+            {
+              "key": "huomoHits",
+              "value": "List HuomoHit := []"
+            },
+            {
+              "key": "huomoEffects",
+              "value": "List HuomoEffect := []"
+            },
+            {
+              "key": "huomoResolved",
+              "value": "List Nat := []"
+            }
+          ],
+          "removed": [
+            {
+              "key": "yangDamage",
+              "value": "List YangDamage := []"
+            },
+            {
+              "key": "yangClosed",
+              "value": "List Nat := []"
+            },
+            {
+              "key": "yangReceipt",
+              "value": "List YangReceipt := []"
+            },
+            {
+              "key": "yangOpen",
+              "value": "List Nat := []"
+            },
+            {
+              "key": "yangEquipment",
+              "value": "List YangEquipTicket := []"
+            },
+            {
+              "key": "yangMenuHit",
+              "value": "Nat := 0"
+            },
+            {
+              "key": "yangTargets",
+              "value": "List Nat := []"
+            },
+            {
+              "key": "yangRng",
+              "value": "Nat := 0"
+            },
+            {
+              "key": "compareTargets",
+              "value": "List Nat := []"
+            },
+            {
+              "key": "compareCards",
+              "value": "List Nat := []"
+            },
+            {
+              "key": "comparePending",
+              "value": "List ComparePending := []"
+            },
+            {
+              "key": "compareResults",
+              "value": "List CompareResult := []"
+            }
+          ],
+          "changed": []
+        },
+        "game": {
+          "added": [
+            {
+              "key": "huomoActive",
+              "value": "import(\"./abilities/h4c-zhong-huomo-active.ts\").HuomoReceipt;"
+            },
+            {
+              "key": "huomoIssued",
+              "value": "import(\"./abilities/h4c-zhong-huomo-active.ts\").HuomoReceipt[];"
+            },
+            {
+              "key": "huomoClosed",
+              "value": "number[];"
+            },
+            {
+              "key": "huomoHits",
+              "value": "import(\"./abilities/h4c-zhong-huomo-active.ts\").HuomoHit[];"
+            },
+            {
+              "key": "huomoEffects",
+              "value": "import(\"./abilities/h4c-zhong-huomo-active.ts\").HuomoEffect[];"
+            },
+            {
+              "key": "huomoResolved",
+              "value": "number;"
+            },
+            {
+              "key": "zhongHurt",
+              "value": "readonly number[];"
+            },
+            {
+              "key": "zhongDamage",
+              "value": "import(\"./abilities/h4c-zhong-zuoding.ts\").ZhongDamage[];"
+            },
+            {
+              "key": "zhongSources",
+              "value": "import(\"./abilities/h4c-zhong-zuoding.ts\").ZhongSource[];"
+            },
+            {
+              "key": "zhongQueued",
+              "value": "import(\"./abilities/h4c-zhong-zuoding.ts\").ZhongSource[];"
+            },
+            {
+              "key": "zhongConsumed",
+              "value": "import(\"./abilities/h4c-zhong-zuoding.ts\").ZhongSource[];"
+            },
+            {
+              "key": "zhongOffer",
+              "value": "import(\"./abilities/h4c-zhong-zuoding.ts\").ZhongOffer;"
+            },
+            {
+              "key": "zhongChecked",
+              "value": "import(\"./abilities/h4c-zhong-zuoding.ts\").ZhongChecked[];"
+            },
+            {
+              "key": "zhongJournal",
+              "value": "import(\"./abilities/h4c-zhong-zuoding.ts\").ZhongJournal[];"
+            }
+          ],
+          "removed": [
+            {
+              "key": "yangBorrowClosed",
+              "value": "number[];"
+            },
+            {
+              "key": "yangDamage",
+              "value": "import('./abilities/h2-yang-borrow.ts').YangDamage[];"
+            },
+            {
+              "key": "yangReceipt",
+              "value": "import('./abilities/h2-yang-borrow.ts').YangReceipt;"
+            },
+            {
+              "key": "yangEquipment",
+              "value": "import('./abilities/h2-yang-borrow.ts').YangEquipTicket[];"
+            },
+            {
+              "key": "privateCompare",
+              "value": "import(\"./abilities/private-compare.ts\").ComparePending;"
+            },
+            {
+              "key": "compareOutcome",
+              "value": "import(\"./abilities/private-compare.ts\").CompareOutcome;"
+            }
+          ],
+          "changed": []
+        },
+        "status": {
+          "added": [],
+          "removed": [],
+          "changed": []
+        },
+        "roster": {
+          "added": [
+            "msgs-2593-classic"
+          ],
+          "removed": [
+            "msgs-3664-classic"
+          ]
+        }
+      },
+      "observed": "39 strategies, 8534 host steps reported real green for this independent trial, formal/NSH full pending. No registration.",
+      "holds": [
+        "Selective migration onto exact identity50 prefix (current source from identity49)",
+        "Legal unknown Longdan/other conversions, suit rewrite, multi-material, nested Huomo/complex timing",
+        "Full independent Lean/NSH and native/media acceptance",
+        "Mandatory exact skill driver/old identity50 compatibility"
+      ],
+      "drivers": [
+        "tools/probe-zhong-zuoding-ledger.mjs",
+        "tools/probe-zhong-huomo-formal-active.mjs",
+        "tools/probe-zhong-huomo-formal-response.mjs",
+        "tools/probe-zhong-jizhi-decline-proof.mjs",
+        "tools/probe-zuoding-qixi-real.mjs",
+        "tools/probe-zuoding-printed-storage-real.mjs"
+      ],
+      "requiredAfterReady": "Complete missing conversion/suit/source/event proof, then fresh actual active/response and source-bound damage-free spade-target windows, including each real negative and deterministic regression on exact cumulative head."
+    },
+    {
+      "name": "SP贾诩",
+      "base": "73dddb230fd3978558c694fdd50ce17708c73d67",
+      "head": "cf771ac9073c685707ed250e5d8042169fb403ba",
+      "tree": "beba8d542270e2687bf5e87660725fac852d822a",
+      "parents": [
+        "2cc912a5285c4864aa763cabc3c9402172afea02"
+      ],
+      "status": "ahead",
+      "files": [
+        "docs/tasks/zhenlue-host-receipt.json",
+        "docs/tasks/zhenlue-native-boundary.md",
+        "engine/abilities/yongdi-binding.ts",
+        "engine/abilities/zhenlue-check.ts",
+        "engine/abilities/zhenlue-native.ts",
+        "engine/cards.ts",
+        "engine/game.ts",
+        "engine/intent.ts",
+        "engine/kernel.ts",
+        "engine/model.ts",
+        "engine/responses.ts",
+        "engine/rules.ts",
+        "engine/use.ts",
+        "formal/Main.lean",
+        "formal/OpenSha/Intent.lean",
+        "formal/OpenSha/Kernel.lean",
+        "formal/OpenSha/State.lean",
+        "standard/zhenlue-pilot.ts",
+        "tools/probe-zhenlue-native.mjs"
+      ],
+      "compareTo49": {
+        "status": "diverged",
+        "files": [
+          "docs/tasks/baiyi-cross-anchor-mandatory.json",
+          "docs/tasks/baiyi-nonlord-actor-receipt.json",
+          "docs/tasks/baiyi-nonlord-host-receipt.json",
+          "docs/tasks/jianshu-native-boundary.md",
+          "docs/tasks/jianshu-native-host-receipt.json",
+          "docs/tasks/jinglue-native.md",
+          "docs/tasks/jinglue-probe-receipt.json",
+          "docs/tasks/jinglue-self-probe-receipt.json",
+          "docs/tasks/seat-ring-host-receipt.json",
+          "docs/tasks/yongdi-hujia-boundary.md",
+          "docs/tasks/yongdi-hujia-host-receipt.json",
+          "docs/tasks/zhenlue-host-receipt.json",
+          "docs/tasks/zhenlue-native-boundary.md",
+          "engine/abilities/actions.ts",
+          "engine/abilities/baiyi.ts",
+          "engine/abilities/jianshu-check.ts",
+          "engine/abilities/jianshu-native.ts",
+          "engine/abilities/jinglue.ts",
+          "engine/abilities/rage.ts",
+          "engine/abilities/sima-shi-identity.ts",
+          "engine/abilities/yongdi-binding.ts",
+          "engine/abilities/yongdi-native.ts",
+          "engine/abilities/zhenlue-check.ts",
+          "engine/abilities/zhenlue-native.ts",
+          "engine/cards.ts",
+          "engine/effects.ts",
+          "engine/game.ts",
+          "engine/generated.ts",
+          "engine/intent.ts",
+          "engine/judge.ts",
+          "engine/kernel.ts",
+          "engine/model.ts",
+          "engine/movement.ts",
+          "engine/responses.ts",
+          "engine/rules.ts",
+          "engine/schedule.ts",
+          "engine/seat-ring.ts",
+          "engine/skills.ts",
+          "engine/use.ts",
+          "engine/windows.ts",
+          "formal/Audit.lean",
+          "formal/Main.lean",
+          "formal/OpenSha.lean",
+          "formal/OpenSha/BaiyiBudget.lean",
+          "formal/OpenSha/Closing.lean",
+          "formal/OpenSha/EndPlay.lean",
+          "formal/OpenSha/Export.lean",
+          "formal/OpenSha/Intent.lean",
+          "formal/OpenSha/Inventory.lean",
+          "formal/OpenSha/Kernel.lean",
+          "formal/OpenSha/Match.lean",
+          "formal/OpenSha/Roster.lean",
+          "formal/OpenSha/Schedule.lean",
+          "formal/OpenSha/SeatRing.lean",
+          "formal/OpenSha/State.lean",
+          "formal/OpenSha/Windows.lean",
+          "standard/baiyi-pilot.ts",
+          "standard/jianshu-pilot.ts",
+          "standard/jinglue-pilot.ts",
+          "standard/seat-ring-pilot.ts",
+          "standard/yongdi-pilot.ts",
+          "standard/zhenlue-pilot.ts",
+          "tests/baiyi-nonlord-scope.test.ts",
+          "tests/jianshu-scope.test.ts",
+          "tests/jinglue-roster-isolation.test.ts",
+          "tests/jinglue-self-scope.test.ts",
+          "tests/yongdi-hujia-scope.test.ts",
+          "tools/baiyi-turn-ledger.mjs",
+          "tools/ci.mjs",
+          "tools/probe-baiyi-nonlord.mjs",
+          "tools/probe-jianshu-native.mjs",
+          "tools/probe-jinglue-self.mjs",
+          "tools/probe-jinglue.mjs",
+          "tools/probe-seat-ring.mjs",
+          "tools/probe-yongdi-controls.mjs",
+          "tools/probe-yongdi-hujia.mjs",
+          "tools/probe-zhenlue-native.mjs",
+          "tools/verify-baiyi-nonlord.mjs",
+          "tools/verify-jianshu-native.mjs",
+          "tools/verify-jinglue-self.mjs",
+          "tools/verify-jinglue.mjs",
+          "tools/verify-seat-ring.mjs",
+          "tools/verify-yongdi-hujia.mjs",
+          "tools/verify.mjs"
+        ],
+        "mergeBase": "fd7d2d8ff81d701c755bd58e03bc3ab259c75bdc"
+      },
+      "versionKey": "msgs-1190-classic",
+      "revision": 41674,
+      "ownerRole": "independent engine trial",
+      "scope": "three isolated mutually exclusive skills; old divergent tree also includes Sima Shi partial trials, never overwrite cumulative identity50",
+      "ownSourceDelta": {
+        "pilot": {
+          "added": [
+            {
+              "key": "zhenlue",
+              "value": "Option ZhenlueView := none"
+            }
+          ],
+          "removed": [],
+          "changed": []
+        },
+        "game": {
+          "added": [
+            {
+              "key": "zhenOrigins",
+              "value": "readonly import(\"./abilities/zhenlue-native.ts\").ZhenOrigin[];"
+            },
+            {
+              "key": "zhenCreated",
+              "value": "readonly import(\"./abilities/zhenlue-native.ts\").ZhenOrigin[];"
+            },
+            {
+              "key": "zhenVetoes",
+              "value": "readonly import(\"./abilities/zhenlue-native.ts\").ZhenVeto[];"
+            }
+          ],
+          "removed": [],
+          "changed": []
+        },
+        "status": {
+          "added": [],
+          "removed": [],
+          "changed": []
+        },
+        "roster": {
+          "added": [],
+          "removed": []
+        }
+      },
+      "versusVerified50": {
+        "pilot": {
+          "added": [
+            {
+              "key": "jinglue",
+              "value": "JinglueView := {}"
+            },
+            {
+              "key": "baiyi",
+              "value": "Option BaiyiView := none"
+            },
+            {
+              "key": "yongdi",
+              "value": "Option YongdiView := none"
+            },
+            {
+              "key": "jianshu",
+              "value": "Option JianshuView := none"
+            },
+            {
+              "key": "zhenlue",
+              "value": "Option ZhenlueView := none"
+            }
+          ],
+          "removed": [
+            {
+              "key": "yangDamage",
+              "value": "List YangDamage := []"
+            },
+            {
+              "key": "yangClosed",
+              "value": "List Nat := []"
+            },
+            {
+              "key": "yangReceipt",
+              "value": "List YangReceipt := []"
+            },
+            {
+              "key": "yangOpen",
+              "value": "List Nat := []"
+            },
+            {
+              "key": "yangEquipment",
+              "value": "List YangEquipTicket := []"
+            },
+            {
+              "key": "yangMenuHit",
+              "value": "Nat := 0"
+            },
+            {
+              "key": "yangTargets",
+              "value": "List Nat := []"
+            },
+            {
+              "key": "yangRng",
+              "value": "Nat := 0"
+            },
+            {
+              "key": "compareTargets",
+              "value": "List Nat := []"
+            },
+            {
+              "key": "compareCards",
+              "value": "List Nat := []"
+            },
+            {
+              "key": "comparePending",
+              "value": "List ComparePending := []"
+            },
+            {
+              "key": "compareResults",
+              "value": "List CompareResult := []"
+            },
+            {
+              "key": "chenCards",
+              "value": "List Nat := []"
+            },
+            {
+              "key": "chenTargets",
+              "value": "List Nat := []"
+            },
+            {
+              "key": "chenPaid",
+              "value": "Nat := 0"
+            },
+            {
+              "key": "chenRetrials",
+              "value": "List Nat := []"
+            },
+            {
+              "key": "chenPending",
+              "value": "List ChenDingState := []"
+            },
+            {
+              "key": "chenRewards",
+              "value": "List ChenReward := []"
+            },
+            {
+              "key": "chenJournal",
+              "value": "List ChenDingEntry := []"
+            },
+            {
+              "key": "sunLiuScraps",
+              "value": "List Nat := []"
+            },
+            {
+              "key": "sunLiuTargets",
+              "value": "List Nat := []"
+            },
+            {
+              "key": "sunLiuCards",
+              "value": "List Nat := []"
+            }
+          ],
+          "changed": []
+        },
+        "game": {
+          "added": [
+            {
+              "key": "seatRing",
+              "value": "readonly Seat[];"
+            },
+            {
+              "key": "jinglueMark",
+              "value": "import(\"./abilities/jinglue.ts\").JinglueMark;"
+            },
+            {
+              "key": "jinglueVisited",
+              "value": "readonly number[];"
+            },
+            {
+              "key": "yongdiGrant",
+              "value": "import(\"./abilities/yongdi-native.ts\").YongdiGrant;"
+            },
+            {
+              "key": "jianshuReceipt",
+              "value": "import(\"./abilities/jianshu-native.ts\").JianshuReceipt;"
+            },
+            {
+              "key": "zhenOrigins",
+              "value": "readonly import(\"./abilities/zhenlue-native.ts\").ZhenOrigin[];"
+            },
+            {
+              "key": "zhenCreated",
+              "value": "readonly import(\"./abilities/zhenlue-native.ts\").ZhenOrigin[];"
+            },
+            {
+              "key": "zhenVetoes",
+              "value": "readonly import(\"./abilities/zhenlue-native.ts\").ZhenVeto[];"
+            }
+          ],
+          "removed": [
+            {
+              "key": "yangBorrowClosed",
+              "value": "number[];"
+            },
+            {
+              "key": "yangDamage",
+              "value": "import('./abilities/h2-yang-borrow.ts').YangDamage[];"
+            },
+            {
+              "key": "yangReceipt",
+              "value": "import('./abilities/h2-yang-borrow.ts').YangReceipt;"
+            },
+            {
+              "key": "yangEquipment",
+              "value": "import('./abilities/h2-yang-borrow.ts').YangEquipTicket[];"
+            },
+            {
+              "key": "privateCompare",
+              "value": "import(\"./abilities/private-compare.ts\").ComparePending;"
+            },
+            {
+              "key": "compareOutcome",
+              "value": "import(\"./abilities/private-compare.ts\").CompareOutcome;"
+            },
+            {
+              "key": "chenDing",
+              "value": "import(\"./abilities/chen-judge-ledger.ts\").ChenDingState;"
+            },
+            {
+              "key": "chenReward",
+              "value": "import(\"./abilities/chen-judge-ledger.ts\").ChenReward;"
+            },
+            {
+              "key": "chenJournal",
+              "value": "import(\"./abilities/chen-judge-ledger.ts\").ChenDingEntry[];"
+            }
+          ],
+          "changed": []
+        },
+        "status": {
+          "added": [],
+          "removed": [
+            {
+              "key": "chenFlip",
+              "value": 8
+            },
+            {
+              "key": "sunLiuFlip",
+              "value": 9
+            }
+          ],
+          "changed": []
+        },
+        "roster": {
+          "added": [
+            "msgs-1190-classic",
+            "msgs-2211-classic"
+          ],
+          "removed": [
+            "msgs-1532-classic",
+            "msgs-3338-classic",
+            "msgs-3664-classic"
+          ]
+        }
+      },
+      "observed": "Yongdi Hujia #130 7e37290b… independently green; JianShu #137 exact73dd… independently green 868/868/six-game scope; ZhenLue v3 WIP cf771… host four classes green, Lean downstream pending. Three separate proofs do not prove all skills jointly.",
+      "holds": [
+        "No whole SP integration/registration or cross-skill interaction proof",
+        "ZhenLue downstream Lean and Lightning migration, other Yongdi recipient variants",
+        "Selective port only SP source into current identity50, leave partial Sima Shi unregistered; never take divergent entire tree",
+        "Complete each scope + exact all-skill cumulative driver and native/media acceptance"
+      ],
+      "drivers": [
+        "tools/verify-yongdi-hujia.mjs",
+        "tools/verify-jianshu-native.mjs",
+        "tools/probe-zhenlue-native.mjs"
+      ],
+      "requiredAfterReady": "Revalidate gifted authority, JianShu physical source/private compare, ZhenLue ordinary/response/Lightning and real combined skill interactions; adapt to identity50 without deleting previous proof state."
+    }
+  ],
+  "overlap": {
+    "scopeDeltaCommonAll": [
+      "engine/cards.ts",
+      "engine/game.ts",
+      "engine/intent.ts",
+      "engine/kernel.ts",
+      "engine/model.ts",
+      "engine/rules.ts",
+      "formal/OpenSha/Intent.lean",
+      "formal/OpenSha/Kernel.lean",
+      "formal/OpenSha/State.lean"
+    ],
+    "qianZhong": [
+      "engine/abilities/pilot-contract.ts",
+      "engine/cards.ts",
+      "engine/damage.ts",
+      "engine/effects.ts",
+      "engine/game.ts",
+      "engine/generated.ts",
+      "engine/intent.ts",
+      "engine/kernel.ts",
+      "engine/model.ts",
+      "engine/rules.ts",
+      "formal/OpenSha/Intent.lean",
+      "formal/OpenSha/Kernel.lean",
+      "formal/OpenSha/Roster.lean",
+      "formal/OpenSha/State.lean",
+      "standard/hero-pilot.ts"
+    ],
+    "qianSpZhen": [
+      "engine/cards.ts",
+      "engine/game.ts",
+      "engine/intent.ts",
+      "engine/kernel.ts",
+      "engine/model.ts",
+      "engine/rules.ts",
+      "formal/OpenSha/Intent.lean",
+      "formal/OpenSha/Kernel.lean",
+      "formal/OpenSha/State.lean"
+    ],
+    "zhongSpZhen": [
+      "engine/cards.ts",
+      "engine/game.ts",
+      "engine/intent.ts",
+      "engine/kernel.ts",
+      "engine/model.ts",
+      "engine/responses.ts",
+      "engine/rules.ts",
+      "engine/use.ts",
+      "formal/Main.lean",
+      "formal/OpenSha/Intent.lean",
+      "formal/OpenSha/Kernel.lean",
+      "formal/OpenSha/State.lean"
+    ],
+    "spDivergentBranchDeltaComparedTo49": {
+      "qian": [
+        "engine/cards.ts",
+        "engine/effects.ts",
+        "engine/game.ts",
+        "engine/generated.ts",
+        "engine/intent.ts",
+        "engine/kernel.ts",
+        "engine/model.ts",
+        "engine/rules.ts",
+        "engine/skills.ts",
+        "formal/OpenSha/Intent.lean",
+        "formal/OpenSha/Kernel.lean",
+        "formal/OpenSha/Roster.lean",
+        "formal/OpenSha/State.lean"
+      ],
+      "zhong": [
+        "engine/cards.ts",
+        "engine/effects.ts",
+        "engine/game.ts",
+        "engine/generated.ts",
+        "engine/intent.ts",
+        "engine/kernel.ts",
+        "engine/model.ts",
+        "engine/responses.ts",
+        "engine/rules.ts",
+        "engine/use.ts",
+        "formal/Main.lean",
+        "formal/OpenSha/Intent.lean",
+        "formal/OpenSha/Inventory.lean",
+        "formal/OpenSha/Kernel.lean",
+        "formal/OpenSha/Roster.lean",
+        "formal/OpenSha/State.lean"
+      ]
+    }
+  },
+  "collisionNotes": [
+    "Three intended hero pages are distinct. SP divergent ancestor carries unregistered partial Sima Shi, must not import its whole tree or same-page split trial as a ready hero.",
+    "Qian alone selected new code10. Zhong uses no new status kind; SP old status map would remove code8/9 if its whole file replaced. No automatic status/field rename or broad permission path.",
+    "Shared State/Kernel/Intent/Roster and host mechanics require one integration owner and exact cross-scope review. Common filenames are actual observed overlap; neither static field comparison nor Git file collision proves runtime interaction or soundness."
+  ],
+  "readyCandidates": [],
+  "decision": "HOLD: no two complete independently verified candidates. Do not force batch or register any of these snapshots. A single ready candidate may be handled separately rather than waiting indefinitely.",
+  "next": {
+    "primaryPairIfBothReady": [
+      "msgs-12848-classic",
+      "msgs-2593-classic"
+    ],
+    "conditions": [
+      "Fresh exact heads/trees and individually matching actual complete proof/negative receipts",
+      "Qian targeted proof → cumulative short verification on identity50 exact prefix; Zhong selective port onto that common prefix, not identity49 replacement",
+      "SP only after three-skill interactions/remaining scope and selective migration excluding Sima Shi; never overwrite entire divergent tree",
+      "One manual integration owner plans conflict review across shared files/fields/number codes; review previous receipt/source preservation",
+      "On final exact cumulative source regenerate and re-execute all old/new actual positive/negative/restore traces; mandatory per-hero drivers and original single full node tools/ci.mjs code proof; no old-test reuse"
+    ],
+    "finalAcceptance": false,
+    "automaticMerge": false,
+    "actualClaimLedgerChanged": false,
+    "actualTaskSend": false,
+    "nativeAndMediaApproval": false
+  },
+  "notes": "Do not use this snapshot as authorization or current readiness. Re-read exact source/attestations after candidates change."
+}
