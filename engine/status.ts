@@ -1,3 +1,4 @@
+import {sunLiuFlip} from "./abilities/h4c-sun-liu-check.ts";
 import { recognized } from "./conversions.ts";
 import type { Receipt } from "./conversions.ts";
 import type { Game, Player } from "./model.ts";
@@ -5,14 +6,14 @@ import type { Frame,Command } from "./kernel.ts";
 import { catalog } from "./generated.ts";
 
 export type Edit = {kind:number; value:number};
-const code = {chain:0, release:1, faceUp:2, absorb:3, jushou:4, xiaFlip:5, xiaRestore:6, manFlip:7} as const;
+const code = {chain:0, release:1, faceUp:2, absorb:3, jushou:4, xiaFlip:5, xiaRestore:6, manFlip:7, sunLiuFlip:9} as const;
 
 export function statusChange(g: Game, p: Player, op: keyof typeof code, value: number) {
   switch (op) {
     case "chain": p.linked = !p.linked; break;
     case "release": p.linked = false; break;
     case "faceUp": p.faceDown = false; break;
-    case "xiaFlip":case "manFlip":p.faceDown=!p.faceDown;break;
+    case "xiaFlip":case "manFlip":case "sunLiuFlip":p.faceDown=!p.faceDown;break;
     case "xiaRestore":p.faceDown=false;p.linked=false;break;
     case "absorb": p.shield -= value; break;
     case "jushou": p.faceDown = !p.faceDown; break;
@@ -33,6 +34,8 @@ export function statusMatches(s: Frame, t: Frame, inUse:readonly Receipt[],c:Com
       s.owner!==s.actor && i===s.actor && p.life===0 && s.people[s.owner]?.general==="msgs-3300-classic" &&
       s.people[s.owner]?.life===0 && s.flags.includes("msgs-3300-classic/sk-3301") && c.kind===0 && c.choice+1===s.count;
     if(q.edits.filter(e=>e.kind===7).length!==Number(man))return false;
+    const sun=sunLiuFlip(s,c,i);
+    if(q.edits.filter(e=>e.kind===9).length!==Number(sun!==undefined))return false;
     let {linked,faceDown,shield} = p.status;
     for (const {kind,value:v} of q.edits) {
       if (!Number.isSafeInteger(v)) return false;
@@ -44,6 +47,7 @@ export function statusMatches(s: Frame, t: Frame, inUse:readonly Receipt[],c:Com
       else if (kind === 3 && v > 0 && v <= shield) shield -= v;
       else if (kind === 4 && allowed && v === 0) faceDown = !faceDown;
       else if (kind === 7 && man && v === s.owner) faceDown = !faceDown;
+      else if (kind === 9 && sun!==undefined && v===sun) faceDown = !faceDown;
       else return false;
     }
     if (q.life === 2) { linked=faceDown=false; shield=0; }

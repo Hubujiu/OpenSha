@@ -1,3 +1,4 @@
+import {sunLiuMatches} from "./abilities/h4c-sun-liu-check.ts";
 import {wuYi,benxiFlag} from "./abilities/h110-cohort-binding.ts";
 import {qingView} from "./abilities/qing-closing.ts";
 import {mouCaoMatches} from "./abilities/h4b-mou-cao-check.ts";
@@ -74,6 +75,9 @@ export function project(g: Game) {
     q?.kind === "pick" ? q.options.length : q?.kind === "discard" ? q.count : 0;
   const first=q?.kind==="pick"?q.options[0]?.steps[0]:undefined;
   const supply=first?.kind==="han"&&first.stage==="supply"?first.card:undefined;
+  const sunLiuTarget=first?.kind==="sunLiu"&&first.stage==="discard"&&first.id===undefined;
+  const sunLiuPay=first?.kind==="sunLiu"&&first.stage==="discard"&&first.id!==undefined;
+  const sunLiuGui=first?.kind==="sunLiu"&&first.stage==="gui";
   const returns=first?.kind==="guo" && first.stage==="return" && q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.card!):[];
   return {
     qing:qingView(g),
@@ -114,7 +118,10 @@ export function project(g: Game) {
       supplyCard:supply===undefined?0:supply+1,
       supplyTargets:supply!==undefined&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.target!):[],
       hanSupplies:g.hanSupplies??[],
-      tag:supply!==undefined?"shenduan":first?.kind==="h4a" && first.stage==="reply" && g.manDecision?.skill==="msgs-3300-classic/sk-3301"?"manJunReply":
+      sunLiuScraps:g.players[g.turn.seat]?.general?.versionKey==="msgs-1532-classic"?g.turn.scraps??[]:[],
+      sunLiuTargets:sunLiuTarget&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.target!):[],
+      sunLiuCards:sunLiuPay&&q?.kind==="pick"?q.options.map(o=>o.card!):[],
+      tag:sunLiuTarget?"sunLiuTarget":sunLiuPay?"sunLiuPay":sunLiuGui?"sunLiuGui":supply!==undefined?"shenduan":first?.kind==="h4a" && first.stage==="reply" && g.manDecision?.skill==="msgs-3300-classic/sk-3301"?"manJunReply":
         first?.kind==="xia"?(first.stage==="plan"?"xiaPlan":first.stage==="slash"?"xiaSlash":"xiaRecover"):
         first?.kind==="mouCao"?"mou-"+first.stage:
         first?.kind==="zhen"?(first.stage==="choose"?"zhenChoose":"zhenShow"):
@@ -710,6 +717,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
   }
   checkFrame(next);
   requireRule(supplyTargetsMatch(before,next,c),"Han supply exact pending target");
+  requireRule(sunLiuMatches(before,next,c),"Sun Liu exact menu, discard, loss and Gui ledger");
   const inUse=beginUse(before.receipts,c);
   if(inUse.length || next.receipts.length || supplyUse(before,c,next.transfers))requireRule(sameData(receiptsAfter(before,c,next.transfers),next.receipts),"conversion receipt");
   requireRule(statusMatches(before,next,inUse,c),"status ledger");

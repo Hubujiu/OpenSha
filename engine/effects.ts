@@ -1,3 +1,4 @@
+import {sunLiuStep} from "./abilities/h4c-sun-liu.ts";
 import {hanStep} from "./abilities/h4b-han.ts";
 import {beforeCaoXiu,caoXiuStep} from "./abilities/h4b-cao-xiu.ts";
 import {stepA} from "./abilities/h4a.ts";
@@ -215,6 +216,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "h4a": stepA(g,e); break;
     case "caoXiu": caoXiuStep(g,e); break;
     case "han": hanStep(g,e); break;
+    case "sunLiu": sunLiuStep(g,e); break;
     case "h4": h4Step(g,e); break;
     case "raidPay": case "raidAim": case "raidFinish":raidStep(g,e,scheduleRaid);break;
     case "loyalty": case "collectSlash":resolveLoyalty(g,e);break;
