@@ -1,6 +1,6 @@
 {
   "schema": "opensha-ci-checkout-tree-attestations/1",
-  "checkedAt": "2026-12-27T18:46:17.096Z",
+  "checkedAt": "2026-12-27T18:55:50.874Z",
   "method": "Actual GitHub Actions checkout logs read by job ID, each exact tested synthetic merge commit and PR head fetched using Git data commit GET, compare tree SHA; no actual main merge. The result pertains to the tested exact source tree and stated job only; no whole-hero approvals, media rights or live dispatch.",
   "receipts": [
     {
@@ -254,6 +254,18 @@
       "job": 161269107155,
       "conclusion": "success",
       "scope": "831/831 code55.1s proof228.6s; 2020 S12 historic Deng Zhi cumulative 20 ranked program candidate, not current rank eligibility or whole-hero approval"
+    },
+    {
+      "pr": "102",
+      "head": "0181c96fb4f4b11a1cd6178640eee6fcfc5020d0",
+      "checkout": "04a6126fbb0a43cf32e656784dffcf994e08a746",
+      "headTree": "38a427df1021df709037d8bdd1b3bcf065699fbe",
+      "checkoutTree": "38a427df1021df709037d8bdd1b3bcf065699fbe",
+      "equal": true,
+      "run": 52154611102,
+      "job": 161273267309,
+      "conclusion": "success",
+      "scope": "860/860 code73.9s proof359.2s; 46 identity program candidate with corrected explicit projection fields; independent Cao Xiu and Lou Gui real match replay; no formal whole-hero approval"
     }
   ]
 }
