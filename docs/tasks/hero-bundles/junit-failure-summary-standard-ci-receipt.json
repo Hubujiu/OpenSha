@@ -1,0 +1,32 @@
+{
+  "schema": "opensha-junit-diagnostic-standard-ci/1",
+  "pr": 114,
+  "head": "08b91eb581ba98d91b3221ef20f22bb2be7d1384",
+  "tree": "cb4f82141a85477a33297c4e5c8b239ebac38ee0",
+  "checkout": "5c54c7044d49af38b67a1db7adcd50004e374f8a",
+  "actualCheckoutTreeVerifiedByCoordinator": true,
+  "run": 52164735809,
+  "job": 161305659599,
+  "selected": [
+    "code",
+    "proof",
+    "art"
+  ],
+  "code": {
+    "passed": true,
+    "tests": 593,
+    "failed": 0,
+    "seconds": 38.4,
+    "cliTestsCommandIncludesNew": true
+  },
+  "proof": {
+    "passed": true,
+    "seconds": 164.3
+  },
+  "art": {
+    "passed": true,
+    "seconds": 1.5
+  },
+  "syntheticExperimentReceipt": "ad184d4525448135c2d5e11c52d5b3cfc72f502b",
+  "qualification": "Actual same-tree standard code/proof/art on exact three-file diagnostic proposal. Fake-runner experiment remains labeled synthetic, no claim about parsing historical whole XML. No gameplay changes; draft unmerged."
+}
