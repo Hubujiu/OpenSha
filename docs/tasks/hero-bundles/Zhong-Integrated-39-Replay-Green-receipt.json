@@ -1,0 +1,455 @@
+{
+  "scope": "Independent Zhong Yao existing narrow proven scopes. Not registration or complete hero.",
+  "candidate": {
+    "sha": "f4f47ce3daf322af3de6245132e4d1dec4cb64d3",
+    "tree": "9b2bca8e5365e42f3b1e29582036414dea1d95b6"
+  },
+  "actual": {
+    "host": {
+      "head": "cbff6dbf15762a7d0a62dd3f989aeec16d4f74cc",
+      "run": 52189544127,
+      "job": 161385755487
+    },
+    "lean": {
+      "head": "f4f47ce3daf322af3de6245132e4d1dec4cb64d3",
+      "run": 52189854660,
+      "job": 161386754425,
+      "verdict": "success",
+      "uniqueCanonical": 39,
+      "canonicalMoves": 8534,
+      "negativeOpening": [
+        "zuoding",
+        "huomo"
+      ],
+      "storedDuplicate": "same exact raw SHA as Zuoding seed2, not counted twice",
+      "checks": [
+        {
+          "scope": "stored",
+          "actual": 217,
+          "negative": 9,
+          "wire": 2,
+          "missingRejected": 15
+        },
+        {
+          "scope": "qixi",
+          "actual": 232,
+          "negative": 20,
+          "wire": 5,
+          "missingRejected": 42
+        },
+        {
+          "scope": "zuoding",
+          "actual": 3641,
+          "negative": 24,
+          "wire": 6,
+          "missingRejected": 48
+        },
+        {
+          "scope": "active",
+          "actual": 15,
+          "negative": 7,
+          "wire": 6,
+          "missingRejected": 54
+        },
+        {
+          "scope": "response",
+          "actual": 54,
+          "negative": 35,
+          "wire": 6,
+          "missingRejected": 54
+        },
+        {
+          "scope": "alternate-jizhi-decline",
+          "actual": 48,
+          "negative": 36,
+          "wire": 6,
+          "missingRejected": 54
+        }
+      ]
+    },
+    "nsh": {
+      "head": "f4f47ce3daf322af3de6245132e4d1dec4cb64d3",
+      "run": 52189888993,
+      "job": 161386866316,
+      "verdict": "success"
+    }
+  },
+  "traceHashes": [
+    {
+      "steps": 217,
+      "raw": "bafe8250c215f1ac00f9304018f9ce1d0ea9b6844fa5f9fbb131ca505a48e684",
+      "trace": "stored-2"
+    },
+    {
+      "branch": "decline",
+      "seed": 1,
+      "steps": 77,
+      "raw": "11e976492b275764fbd38f01abfe102f885c5fa5ce6d4b81d9d2094b78a203db",
+      "save": "96c031679708bbece850aa213eb1252768877fd2819694670ce4c89246464a6b",
+      "trace": "qixi/decline"
+    },
+    {
+      "branch": "accept",
+      "seed": 1,
+      "steps": 155,
+      "raw": "02d9e8a956c39bffdb70cd1b6db6fa9af233cdae492b5034ba2f44850d5e6a5c",
+      "save": "06ef526b159ad1fac230eb9ec0920d189697515bbb75765f58a462381b19be93",
+      "trace": "qixi/accept"
+    },
+    {
+      "seed": 1,
+      "steps": 204,
+      "used": 13,
+      "raw": "03d04cbcb2755338177954f8dc7f3f419535effa3e68ce84a9b6100f74c62412",
+      "save": "18de708cbaccf3482d28e57ecfdf867e663972500171623e3493b9563c05c641",
+      "trace": "zuoding-replay/zuoding-1.ndjson"
+    },
+    {
+      "seed": 2,
+      "steps": 217,
+      "used": 26,
+      "raw": "bafe8250c215f1ac00f9304018f9ce1d0ea9b6844fa5f9fbb131ca505a48e684",
+      "save": "8e380e7d644885f59020a516d52bfddef54ef7d7d51b747482165e6dfdd03f8e",
+      "trace": "zuoding-replay/zuoding-2.ndjson"
+    },
+    {
+      "seed": 6,
+      "steps": 330,
+      "used": 7,
+      "raw": "614505b5d005397ddc7a4b45bd9c465ebb76b34c824b42e32c19c2d626f34ffc",
+      "save": "508c1147cff88637e179e2730e97b37e4f593529f100854ac2ec9ea8cbad38f7",
+      "trace": "zuoding-replay/zuoding-6.ndjson"
+    },
+    {
+      "seed": 8,
+      "steps": 129,
+      "used": 7,
+      "raw": "18cf67f0f25cc2d2e77e5b14bac8c87f8d11b355f9579dbc2b4a44c936d0fb25",
+      "save": "84270ac242b5d6526e0931b512f6da0ed45198834b456b65752dd03e74bf8def",
+      "trace": "zuoding-replay/zuoding-8.ndjson"
+    },
+    {
+      "seed": 9,
+      "steps": 205,
+      "used": 4,
+      "raw": "267de559733645bb11b9121cad97864c089d4181d59bb251cbeed4553176f30d",
+      "save": "99de2a07998a945d7305386319a393e1fb3e14d566dcd05455cee1f92edd41b8",
+      "trace": "zuoding-replay/zuoding-9.ndjson"
+    },
+    {
+      "seed": 10,
+      "steps": 196,
+      "used": 7,
+      "raw": "6933b2ca70ed326c7f3088d33e3fb848586aebc9421f0c213ec55a3b7344fff0",
+      "save": "6e0faea74b4e5c6dabe40fbc2a80bea00f501fa94834fbee28978d90bbf3fa3b",
+      "trace": "zuoding-replay/zuoding-10.ndjson"
+    },
+    {
+      "seed": 11,
+      "steps": 152,
+      "used": 7,
+      "raw": "5c0f3530473ff5dd13aca2b2feec7d7e14e208e71f02dc8b0eb5df92bb49455b",
+      "save": "cfde71789bce9582ef753a50e2eb3fb378cd7dd291b262a3efc8143c255b81d0",
+      "trace": "zuoding-replay/zuoding-11.ndjson"
+    },
+    {
+      "seed": 12,
+      "steps": 251,
+      "used": 6,
+      "raw": "4c5a74485814bc824cc9b092ae263d708c4c98fc9606add37afdbbd210f16044",
+      "save": "13ca547567f03c57da628fe180c3d755417e77974b327e1654b21d871e870dda",
+      "trace": "zuoding-replay/zuoding-12.ndjson"
+    },
+    {
+      "seed": 13,
+      "steps": 309,
+      "used": 9,
+      "raw": "04265e29f549e0a3abddcf11fa90943956ad2803b2d2cb3da2a44f87833f336f",
+      "save": "cd7211661f2cf4c2d983ad8c3ff7320a7cdfe787f3cacd97bd48e9ad862be120",
+      "trace": "zuoding-replay/zuoding-13.ndjson"
+    },
+    {
+      "seed": 14,
+      "steps": 220,
+      "used": 11,
+      "raw": "62b2c35f7fd3eb7fd8ea22b66865d4a5fe7353331c5ade68b0bf01e6990dc815",
+      "save": "896ddb6955480a7c784ef3611c4edbe942b6441f91442466bf70749e3ee823f3",
+      "trace": "zuoding-replay/zuoding-14.ndjson"
+    },
+    {
+      "seed": 17,
+      "steps": 215,
+      "used": 4,
+      "raw": "fa63008461dc10819f63f7eddc5fdc642a633c400515d25ae607a675bfc266d9",
+      "save": "cca4790e84326d85c51956bf34b9e503af11e76b4e544697a23a0aa4bc510925",
+      "trace": "zuoding-replay/zuoding-17.ndjson"
+    },
+    {
+      "seed": 18,
+      "steps": 186,
+      "used": 13,
+      "raw": "def1fdda0753e741284d667e656d48ce5de95d965fa1cef836cfacc67ba1f009",
+      "save": "7cfe3688475581e8cd0c33c45c5b5fdfcecf97bd2c8747fb7610b2a86402877a",
+      "trace": "zuoding-replay/zuoding-18.ndjson"
+    },
+    {
+      "seed": 20,
+      "steps": 142,
+      "used": 2,
+      "raw": "c612a786324c1f2cd534958c5376585d47670480915b1758f3258a4068d0c88e",
+      "save": "5f412690bdaebf3978935fe260134bd24004873cc3b71cd40d5c4d97bb2e7153",
+      "trace": "zuoding-replay/zuoding-20.ndjson"
+    },
+    {
+      "seed": 24,
+      "steps": 282,
+      "used": 2,
+      "raw": "cf9dd3e8c49247db16b93aae9142f77f4ace9536aa764e028fa84ec4d66f38ef",
+      "save": "5421315a7eb3c572b1f8327dd56c28726263f52bd3f9f57d296effcfeb7e9339",
+      "trace": "zuoding-replay/zuoding-24.ndjson"
+    },
+    {
+      "seed": 25,
+      "steps": 361,
+      "used": 19,
+      "raw": "3d67cf68e6fa3f2792b1560d2ce9af3ec9a5fb83362cff7fbd43e0eca0c80c16",
+      "save": "888260581948188f66dbd1900b41b223b3eacb20ee60b7ce15df5f3e7a7afae4",
+      "trace": "zuoding-replay/zuoding-25.ndjson"
+    },
+    {
+      "seed": 28,
+      "steps": 242,
+      "used": 5,
+      "raw": "586aa7a3b05aca36513c784af9bba852c29e1ffe45c88c4f9cc58ecbc3470b71",
+      "save": "b516420454113f4fd424a26ff7028aedaea103e4af34e92479603fba9d1dcfbf",
+      "trace": "zuoding-replay/zuoding-28.ndjson"
+    },
+    {
+      "seed": 1,
+      "steps": 225,
+      "used": 6,
+      "raw": "904ed84cc5de5e3b1c587687148d3d016cbc5370f8ed765eb3d585086c9a66a1",
+      "save": "466d9c0411a9fab23fff56a7811cb27fcf98a01e102a643194a29cf4ed3e1686",
+      "trace": "huomo-active/active-1.ndjson"
+    },
+    {
+      "seed": 2,
+      "steps": 160,
+      "used": 5,
+      "raw": "2e564de0d15f1dd74b420012c886056d89a4e1d1183041dd95d461040425ebcf",
+      "save": "7622f5a65893c277640887ad28537864cf693271040f03a51073fec0b31c221e",
+      "trace": "huomo-active/active-2.ndjson"
+    },
+    {
+      "seed": 1,
+      "steps": 141,
+      "used": 4,
+      "raw": "a2bf0865426894a955fe1f9cf73d89e610ec85efbf5b51b431439596fbbb1f19",
+      "save": "268ee7e414d56943733bc18243b8884561572699e21e10d6a96694b30c8c6bdf",
+      "trace": "huomo-response/response-1.ndjson"
+    },
+    {
+      "seed": 2,
+      "steps": 195,
+      "used": 3,
+      "raw": "101f99868264318fbe872c0715c15ee18f3391942b5495de892a558f26f3d79c",
+      "save": "e2f481da13751834f732931870914c1d6b0382c07f22ad51f045ab0b5c6abb98",
+      "trace": "huomo-response/response-2.ndjson"
+    },
+    {
+      "seed": 6,
+      "steps": 226,
+      "used": 1,
+      "raw": "529edd0c03be77c2f9800919abc90c722db65d781db0d71830c480a04d2b29a3",
+      "save": "2a8d95e6ec6f5283b776a00dd05f6bcb48bd0e255094406519f3f94dfce6c0a1",
+      "trace": "huomo-response/response-6.ndjson"
+    },
+    {
+      "seed": 8,
+      "steps": 92,
+      "used": 2,
+      "raw": "6f975d005b7740ae6cbcc327ba0b85e80495eb578712d97c0407edddcd082b7f",
+      "save": "ab3179ea5f6963d5c19233ef0fe56c4f889df9a0e6c545e23f9e69fb935b2ab0",
+      "trace": "huomo-response/response-8.ndjson"
+    },
+    {
+      "seed": 9,
+      "steps": 358,
+      "used": 3,
+      "raw": "a6c40eecf3089a82b72fe8e20466db1721bd992288da008b6e89c9512ed6e6c6",
+      "save": "d606cbb53b7b90364bc0710d02e93fd9b1e8a8d07a421bfb0430ee2d2a8cc5be",
+      "trace": "huomo-response/response-9.ndjson"
+    },
+    {
+      "seed": 10,
+      "steps": 132,
+      "used": 3,
+      "raw": "fa2665a4204129bfb09df360e65efa8780b4cef6b9509dbfbf12f2e4bffe8649",
+      "save": "dd02924313c57001e326f99f5df633276bd15fb5031bc4f565ea57380fccca02",
+      "trace": "huomo-response/response-10.ndjson"
+    },
+    {
+      "seed": 11,
+      "steps": 213,
+      "used": 4,
+      "raw": "00859af1b71146c1669a618fbd1159452df5e4bba9048af3eb5e59765527800a",
+      "save": "c5301eee51c5ce6fa02e90c0facc9de56748c491042c24eeb59207115c0ae409",
+      "trace": "huomo-response/response-11.ndjson"
+    },
+    {
+      "seed": 12,
+      "steps": 221,
+      "used": 1,
+      "raw": "97024ec9b449f7afa84b137464046b59c7120f812d0cc402de3672ed9067e2d7",
+      "save": "9039c6094e187db0e9712a1b202a3651345aecb780fcf4bb4fd2af1954d12fa5",
+      "trace": "huomo-response/response-12.ndjson"
+    },
+    {
+      "seed": 13,
+      "steps": 292,
+      "used": 5,
+      "raw": "3d2221bba5b1e98b333836000e2bfc7cdb4ea97830c82fbcf3df1ded0da57650",
+      "save": "f6691aba99cf43ce9a3d2d5b84f4cfc0ea4024c1c6501eadce5605e3f94bc180",
+      "trace": "huomo-response/response-13.ndjson"
+    },
+    {
+      "seed": 14,
+      "steps": 380,
+      "used": 3,
+      "raw": "77393b24ef03fb2a2f7efe048857b5179380f5cbd7331079c10f1ab7b8a32db3",
+      "save": "29db4e154a0b895dbffd9b86d91fd31b1b0c7b2d1344c2ec6b81a655a8182ddc",
+      "trace": "huomo-response/response-14.ndjson"
+    },
+    {
+      "seed": 17,
+      "steps": 123,
+      "used": 0,
+      "raw": "08b861582cdac42c3dd8aaef099fdbb3de16615b5820dcdf2f45bf2d18b5adfb",
+      "save": "032fb9ac3afdcac511f1a5992a1fead045e389160ab088efa3c43c282c544765",
+      "trace": "huomo-response/response-17.ndjson"
+    },
+    {
+      "seed": 18,
+      "steps": 205,
+      "used": 3,
+      "raw": "67180097f2873b93ad3477ea156c29560259845d4648113940638196029cf9cd",
+      "save": "0d627c57788376db0c266f412939a1948ad4fdaa9a607242689ff97b4a68ee00",
+      "trace": "huomo-response/response-18.ndjson"
+    },
+    {
+      "seed": 20,
+      "steps": 162,
+      "used": 2,
+      "raw": "37946beb52c04c9676a929d8fd06479b0d585e3ffca4f88c6723024997df893a",
+      "save": "512e14d2b21256e8b2d01ef7dd549cb5f4cf70a3fadb79be6e3f5661b1f402d1",
+      "trace": "huomo-response/response-20.ndjson"
+    },
+    {
+      "seed": 24,
+      "steps": 254,
+      "used": 3,
+      "raw": "4292fd1291f4f0e7181f276817800eda352fff69ba44a54fa8dae0becda2b48f",
+      "save": "11fd50ab74c4d9711869e34638b3095cff89919acf040cc0e1e7cc9824248723",
+      "trace": "huomo-response/response-24.ndjson"
+    },
+    {
+      "seed": 25,
+      "steps": 134,
+      "used": 1,
+      "raw": "f06b9d4f28305d1cd5fbfc576d78a04448edc88e87be4279a8c4200d934f2012",
+      "save": "00f297f1d933230d720a5b09bc5078496113d55634d0efc3f3cbf85cf3d7bf12",
+      "trace": "huomo-response/response-25.ndjson"
+    },
+    {
+      "seed": 28,
+      "steps": 110,
+      "used": 0,
+      "raw": "140eeaa1e8dea6ac594840b7bf69e2a0b3e89cbabbd5e8260c3371802465643c",
+      "save": "df8d3bee199c3738529af3bf40706378736ebd5c0fc1102594eed83159915a71",
+      "trace": "huomo-response/response-28.ndjson"
+    },
+    {
+      "seed": 29,
+      "steps": 385,
+      "used": 5,
+      "raw": "8f7ea27e2acbb0d2748507e98c20a5a9f4420afc88e444aceeafa5529d211153",
+      "save": "4fe1ced3cb670e9f4ec4068707c1a0526b4ef7f3853defe21814a6f907685c87",
+      "trace": "huomo-response/response-29.ndjson"
+    },
+    {
+      "seed": 30,
+      "steps": 294,
+      "used": 3,
+      "raw": "ab677c645f4cc888b1c6f4e43dd8884d01524a61b2e3f2788f924bca2aaa7917",
+      "save": "cdc8753863619cb952eeeddbb7522eeb129bce8e1463a6007f66f2fccda2a18b",
+      "trace": "huomo-response/response-30.ndjson"
+    },
+    {
+      "seed": 29,
+      "steps": 359,
+      "used": 4,
+      "raw": "417f63e5241ea66bb993ea83e40a45298560c832f00595554f810f6275d2d7b2",
+      "save": "6fd1f21e214b32a1ec1b6690e4d0aef09b0b9def307eb03a646a264908a4a7b6",
+      "trace": "zuoding-decline/response-29.ndjson"
+    }
+  ],
+  "scopeSource": {
+    "qixiHandAndEquipment": {
+      "receipt": "edd10ced5412c2e55c84cc146f452c27124d3af8",
+      "originalEquipmentRun": 52187255861,
+      "actualCard": 140,
+      "originalHandCard": 2
+    },
+    "printedStorage": {
+      "originalHead": "106b8f78292ca525e453d44b10afa1d3bd45414e",
+      "run": 52189093236,
+      "job": 161384295543,
+      "seed": 2,
+      "stamp": 169,
+      "actor": 4,
+      "card": 143,
+      "treasure": 161,
+      "storageBefore": [
+        143,
+        146
+      ],
+      "storageAfter": [
+        146
+      ],
+      "transfer": {
+        "id": 143,
+        "src": 22,
+        "dst": 2,
+        "bottom": false
+      },
+      "publicSeq": 349,
+      "eligible": [
+        4
+      ],
+      "draw": 1
+    }
+  },
+  "priorBaseline": {
+    "head": "76d4111cacc14e7ae823068911e32b15062ec3e5",
+    "games": 37,
+    "moves": 8228,
+    "regressionFirstFail": {
+      "head": "ba12970b9c08bcd1692014bcf2839f812b5ddfe7",
+      "run": 52188166321,
+      "job": 161381357293,
+      "reason": "actual stored physical source not yet supported",
+      "diagnosticRun": 52188529482
+    },
+    "oldDiagnosticOnlyFailure": {
+      "head": "ba12970b9c08bcd1692014bcf2839f812b5ddfe7",
+      "run": 52188102783,
+      "job": 161381148032,
+      "reason": "independent Lean diagnostic unless syntax, fixed and rerun exactly"
+    }
+  },
+  "excluded": [
+    "other single physical conversions, effective suit rewrite, uncertain multiple materials, nested Huomo, unobserved complex temporal interactions, zero-deck scope, art/voice/license/playback"
+  ],
+  "registered": false,
+  "wholeHeroAccepted": false
+}
