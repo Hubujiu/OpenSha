@@ -1,6 +1,6 @@
-import { returnSkill } from "./seizure.ts";
 /** Optional replacements offered before the phase clock advances.
  * Both answers resume exactly one phase. Only the paid branch skips it. */
+import { returnSkill } from "./seizure.ts";
 import { releaseCamp } from "./camp.ts";
 import { dropRage } from "./loadout.ts";
 import { clearSky } from "./weather.ts";

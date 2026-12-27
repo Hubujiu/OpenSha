@@ -1,6 +1,6 @@
-import { intimidates } from "./seizure.ts";
 /** Optional lab modifiers. Card identity is always physical. A suit or
  * name substitution is scoped to an owner and never changes the deck. */
+import { intimidates } from "./seizure.ts";
 import { muted } from "./loadout.ts";
 import { slotBuff } from "./slots.ts";
 import { barred } from "./vows.ts";

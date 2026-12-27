@@ -7,13 +7,17 @@ import {trialFrame} from "../engine/abilities/certify.ts";
 import {playRoster} from "./strain.mjs";
 import {actors} from "../standard/lab.ts";
 
-function record(names,seed,prefer) {
+export function collectTrial(names,seed,policy,prefer) {
   const r={steps:[]};
-  playRoster(names,seed,"mixed",(g,a)=>{
+  const outcome=playRoster(names,seed,policy,(g,a)=>{
     if(a)r.steps.push({actor:a.actor,stamp:a.at,moves:g.transfers,next:trialFrame(g)});
     else Object.assign(r,{initialOrder:g.initialOrder,initialMoves:g.transfers,initialCaps:g.scenario.seats.map(p=>p.maxHp),initial:trialFrame(g)});
   },3500,prefer);
-  return r;
+  return {trace:r,outcome};
+}
+
+function record(names,seed,prefer) {
+  return collectTrial(names,seed,"mixed",prefer).trace;
 }
 
 export function verifyTrials(runner,work) {
@@ -388,6 +392,17 @@ export function verifyTrials(runner,work) {
   reject(rage,v=>v.steps[burst].next.rage.burst=false,"repeatable mass damage");
   reject(rage,v=>v.steps[burst].next.rage.marks++,"unearned damage credit");
   reject(rage,v=>v.steps[burst].next.rage.bill.price=2,"underpaid mass damage");
+  // Use all four ledgers in the same match. A single wound can
+  // legitimately pay both an outgoing and an incoming trigger.
+  const joint=record(["张辽·神","吕布·神","陆逊·神","司马懿·神","蔡文姬","太史慈"],30160);
+  const paired=target=>joint.steps.findIndex(({next:t})=>t.settledHits.some(h=>h.source===2 && h.target===target)
+    && t.seats[target].life===0 && !t.seats[target].silenced);
+  const rageHit=paired(1),enduranceHit=paired(3);
+  assert.ok(rageHit>=0 && enduranceHit>=0 && joint.steps.some(e=>e.next.raid.loan),"Exercise shared hit accounting");
+  appendFileSync(path,JSON.stringify(joint)+"\n");
+  reject(joint,v=>v.steps[rageHit].next.rage.marks--,"omitted recipient rage");
+  reject(joint,v=>v.steps[enduranceHit].next.endurance.marks--,"omitted recipient endurance");
+  reject(joint,v=>v.steps[enduranceHit].next.seats[2].strategy--,"omitted source strategy");
   const errors=batch.finish();
   execFileSync(runner,["laboratory",path],{stdio:"inherit",windowsHide:true});
   console.log("Lean rejected "+errors+" modified laboratory records.");

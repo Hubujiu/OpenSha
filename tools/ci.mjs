@@ -68,7 +68,7 @@ for(const suite of suites){
       "Traits.after_cost","Traits.equalize_exact","Traits.equalize_stable","Traits.bounded_keep","Traits.first_ward",
       "Traits.unlock_exact","Traits.unlock_spent","Traits.survey_exact","Traits.growth_exact",
       "Laboratory.no_mint","Laboratory.not_new_again","Laboratory.resources_checked",
-      "Seizure.printed","Seizure.strict_win","Seizure.sourced","Seizure.payment","Seizure.waived",
+      "Seizure.printed","Seizure.before_grant","Seizure.no_resuspend","Seizure.strict_win","Seizure.sourced","Seizure.payment","Seizure.waived",
       "Seizure.one_slot","Seizure.expires","Seizure.exclusive","Laboratory.seizure_checked",
       "Rage.targeted","Rage.once","Rage.life_cost","Rage.exact","Rage.expires","Rage.charged","Laboratory.rage_checked",
       "Injury.paid","Injury.conserved","Laboratory.injury_checked",
