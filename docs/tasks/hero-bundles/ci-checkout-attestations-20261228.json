@@ -1,6 +1,6 @@
 {
   "schema": "opensha-ci-checkout-tree-attestations/1",
-  "checkedAt": "2026-12-27T18:31:07.831Z",
+  "checkedAt": "2026-12-27T18:41:02.535Z",
   "method": "Actual GitHub Actions checkout logs read by job ID, each exact tested synthetic merge commit and PR head fetched using Git data commit GET, compare tree SHA; no actual main merge. The result pertains to the tested exact source tree and stated job only; no whole-hero approvals, media rights or live dispatch.",
   "receipts": [
     {
@@ -218,6 +218,30 @@
       "job": 161263981102,
       "conclusion": "failure",
       "scope": "831/831 code56.4s; Lean RankedSkills type inference failed at lines448,460–462; no 20-version approval"
+    },
+    {
+      "pr": "98",
+      "head": "2e95fe9ace46e109806faeb6c2585df03dc5f50c",
+      "checkout": "6d147eacfd7159995e4df21d8cb64fb24236496b",
+      "headTree": "a613fd20aa7aa8d713cfbd68817141d5c7adbb3c",
+      "checkoutTree": "a613fd20aa7aa8d713cfbd68817141d5c7adbb3c",
+      "equal": true,
+      "run": 52152877434,
+      "job": 161267659267,
+      "conclusion": "success",
+      "scope": "817/817 code68.2s proof325.6s; five real dying rescue cases 645 steps and 14 rejected mutations; trial only, not whole Ma Jun approval"
+    },
+    {
+      "pr": "102",
+      "head": "994fb02d913a9f14b6fe6f8130e1e48f2869d825",
+      "checkout": "45778e7a04e0643ec7891e8b689adaec7a10d73f",
+      "headTree": "f58998bec2377517c3cd277e4d8800bcd7d166c8",
+      "checkoutTree": "f58998bec2377517c3cd277e4d8800bcd7d166c8",
+      "equal": true,
+      "run": 52153224087,
+      "job": 161268789170,
+      "conclusion": "failure",
+      "scope": "860/860 code62.6s; Lean build and 17664 VM match, old save-prefix transcript initial Pilot.louSpent Bool expected, proof fails; no 46 approval"
     }
   ]
 }
