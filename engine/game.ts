@@ -502,7 +502,8 @@ export function transition(previous: Game, input: Action) {
         else if(q.kind==="rescue"){
           g.stack.push({kind:"rescue",source:q.source,target:q.target,seats:[actor,...q.rest]});
           commit(g,use,false,actor,false);
-        }else throw Error("Unsupported Huomo response");
+        }else if(q.kind==="borrow")commit(g,use,false,actor,false);
+        else throw Error("Unsupported Huomo response");
       }else answer(g, q, action.type === "pass" ? null : action);
       break;
   }

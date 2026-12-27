@@ -381,7 +381,7 @@ export function responses(g: Game, q: Prompt,inputs?:readonly Material[]): Actio
   if(g.scenario.training && q.kind==="rescue" && (!rescueAllowed(g,q.actor,q.target) || barred(g,q.actor,q.target)))return [];
   if(g.scenario.training && q.kind==="borrow" && barred(g,q.actor,q.target))return [];
   const permit=permissions(g,q.actor);
-  return (inputs??materials(g, g.players[q.actor], q)).filter(m => {
+  const ordinary:Action[]=(inputs??materials(g, g.players[q.actor], q)).filter(m => {
     if(q.kind==="evade" && g.h207?.bow && liegongBlocked(g,g.h207.bow,q.attack.h207Id??-1,q.actor,m))return false;
     if((m.materials??[m.card]).some(id=>jileiBlocked(g,q.actor,id)))return false;
     if(["evade","rescue","borrow","counter"].includes(q.kind) && (m.materials??[m.card]).some(id=>blocked1532(g,g.players[q.actor],id)))return false;
@@ -399,6 +399,23 @@ export function responses(g: Game, q: Prompt,inputs?:readonly Material[]): Actio
     return true;
   })
     .map(m => ({ actor: q.actor, at: g.revision, type: "respond", ...m }));
+  // ask() calls responses before publishing a prompt; do not rely on g.prompt
+  // or the public legalActions menu to keep a virtual-only opportunity alive.
+  if(inputs || !(q.kind==="evade"||q.kind==="rescue"||q.kind==="borrow"))return ordinary;
+  const p=g.players[q.actor];
+  for(const cost of [...p.hand,...Object.values(p.equipment)])for(const as of huomoForms(g,p.seat,cost,q)){
+    const face=def(g,{card:cost,as});
+    if(!canRespond(q,face)||jileiBlocked(g,p.seat,cost)||blocked1532(g,p,cost)||
+        g.loyalty?.ban.actor===p.seat&&q.kind!=="evade"&&g.loyalty.ban.cards.includes(cost)||
+        permit&&!permit(q.kind==="rescue"?"save":"respond",face,{card:cost}))continue;
+    if(q.kind==="borrow"){
+      const target=g.players[q.target];
+      if(!target||target===p||!canDuel(target)||
+        !allowedRange(g,p,target,face,cost,attackGap(g,p,target.seat,distance(g,p.seat,target.seat,cost),cost)<=attackRange(g,p,cost)))continue;
+    }
+    ordinary.push({actor:q.actor,at:g.revision,type:"respond",card:cost,as,via:huomoSkill.key});
+  }
+  return ordinary;
 }
 
 function activeSkills(g: Game, p: Player) {
@@ -560,7 +577,6 @@ export function legalActions(g: Game): Action[] {
     for(const card of discardOptions(g,p).choices) list.push({ ...stamp, type: "discard", card });
   } else {
     list.push(...responses(g, q));
-    if(q.kind==="evade"||q.kind==="rescue")for(const cost of [...p.hand,...Object.values(p.equipment)])for(const as of huomoForms(g,p.seat,cost))if(canRespond(q,def(g,{card:cost,as})))list.push({...stamp,type:"respond",card:cost,as,via:huomoSkill.key});
     if(canDeclare(g,q))list.push({...stamp,type:"activate",name:"蛊惑"});
     if ((q.kind === "duel" || q.kind === "evade" || q.kind === "borrow") && assistants(g, q).length) {
       list.push({ ...stamp, type: "activate", name: q.kind === "evade" ? "护驾" : "激将" });

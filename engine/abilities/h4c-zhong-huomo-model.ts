@@ -34,8 +34,8 @@ function paySource(g:Game,p:Player,cost:number){
 }
 // Potential face names at the current prompt. This does not grant ordinary
 // card legality (targets, attack budget, healing, etc.); no Action is registered.
-export function huomoForms(g:Game,actor:number,cost:number):HuomoName[]{
-  const p=g.players[actor],q=g.prompt;
+export function huomoForms(g:Game,actor:number,cost:number,q:Prompt|null=g.prompt):HuomoName[]{
+  const p=g.players[actor];
   if(!q||g.huomoActive||!ready(g,p,q)||paySource(g,p,cost)===undefined)return [];
   return demand(q,actor).filter(name=>!g.turn.flags.includes(huomoBudget(actor,name)));
 }
@@ -65,7 +65,7 @@ function executePrice(g:Game,plan:HuomoPlan){
 
 export function moveHuomoCostOnFork(g:Game,plan:HuomoPlan,q:Prompt){
   const p=g.players[plan.actor];
-  if(g.revision!==plan.revision+1||g.prompt!==null||!["play","evade","rescue"].includes(q.kind)||q.actor!==plan.actor||
+  if(g.revision!==plan.revision+1||g.prompt!==null||!["play","evade","rescue","borrow"].includes(q.kind)||q.actor!==plan.actor||
     plan.prompt!==q.kind||plan.turn!==g.turn.number||q.kind==="play"&&(g.turn.seat!==plan.actor||!isHuomoActive(plan.name))||
     g.huomoActive||!ready(g,p,q)||paySource(g,p,plan.cost)===undefined||!demand(q,p.seat).includes(plan.name)||
     g.turn.flags.includes(huomoBudget(p.seat,plan.name))||

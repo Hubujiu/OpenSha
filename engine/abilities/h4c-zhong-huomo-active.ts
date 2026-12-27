@@ -3,7 +3,7 @@ import {emit} from "../zones.ts";
 import {huomoSkill} from "./h4c-zhong-binding.ts";
 import type {HuomoName} from "./h4c-zhong-huomo-model.ts";
 import {prepareHuomo,isHuomoSlash,isHuomoActive,moveHuomoCostOnFork} from "./h4c-zhong-huomo-model.ts";
-export type HuomoReceipt={actor:number;target:number;cost:number;name:HuomoName;mode:"active"|"evade"|"rescue";need:number;turn:number;token:number;src:number};
+export type HuomoReceipt={actor:number;target:number;cost:number;name:HuomoName;mode:"active"|"evade"|"rescue"|"borrow";need:number;turn:number;token:number;src:number};
 export type HuomoHit={token:number;source:number;target:number;amount:number;index:number};
 export function openHuomoUse(before:Game,g:Game,a:Extract<Action,{type:"play"|"respond"}>,q:Prompt):Use{
   if(a.via!==huomoSkill.key||a.materials||g.huomoActive)throw Error("Invalid Huomo virtual use");
@@ -12,6 +12,8 @@ export function openHuomoUse(before:Game,g:Game,a:Extract<Action,{type:"play"|"r
     mode="active";target=a.target??a.actor;name=a.as;
   }else if(a.type==="respond"&&q.kind==="evade"&&a.as==="闪"){
     mode="evade";target=q.actor;need=q.attack.needed??1;name=a.as;
+  }else if(a.type==="respond"&&q.kind==="borrow"&&isHuomoSlash(a.as)){
+    mode="borrow";target=q.target;name=a.as;
   }else if(a.type==="respond"&&q.kind==="rescue"&&(a.as==="桃"||a.as==="酒"&&q.target===a.actor)){
     mode="rescue";target=q.target;name=a.as;
   }else throw Error("Unsupported Huomo timing or target");

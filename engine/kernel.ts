@@ -87,8 +87,8 @@ export function project(g: Game) {
   return {
     qing:qingView(g),
     pilot:{
-      huomoDemand:q&&g.players[q.actor]?.general?.versionKey==="msgs-2593-classic"?(q.kind==="play"?1:q.kind==="evade"?2:q.kind==="rescue"?4:0):0,
-      huomoTarget:q&&g.players[q.actor]?.general?.versionKey==="msgs-2593-classic"?(q.kind==="evade"?q.actor+1:q.kind==="rescue"?q.target+1:0):0,
+      huomoDemand:q&&g.players[q.actor]?.general?.versionKey==="msgs-2593-classic"?(q.kind==="play"?1:q.kind==="evade"?2:q.kind==="borrow"?3:q.kind==="rescue"?4:0):0,
+      huomoTarget:q&&g.players[q.actor]?.general?.versionKey==="msgs-2593-classic"?(q.kind==="evade"?q.actor+1:q.kind==="rescue"||q.kind==="borrow"?q.target+1:0):0,
       huomoNeed:q?.kind==="evade"&&g.players[q.actor]?.general?.versionKey==="msgs-2593-classic"?(q.attack.needed??1):0,
       huomoActive:g.huomoActive?[g.huomoActive]:[],huomoIssued:g.huomoIssued??[],huomoClosed:g.huomoClosed??[],huomoHits:g.huomoHits??[],huomoEffects:g.huomoEffects??[],huomoResolved:g.huomoResolved===undefined?[]:[g.huomoResolved],
       mouReady:g.players.some(p=>p.general?.versionKey==="msgs-4647-classic"&&p.mouMarks!==undefined),

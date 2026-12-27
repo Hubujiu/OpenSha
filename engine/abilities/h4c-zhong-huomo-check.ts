@@ -14,6 +14,7 @@ export function huomoSource(s:Frame,c:Command){
     ["杀","火杀","雷杀","桃","酒"].includes(c.name)&&(slash(c.name)?c.targets.length===1&&c.targets[0]!==s.actor&&s.people[c.targets[0]]?.life===0:c.targets.length===0);
   if(c.kind!==6||s.prompt!==5||c.targets.length)return false;
   if(d===2)return s.demand===1&&p.life===0&&target===s.actor&&s.pilot.huomoNeed>0&&c.name==="闪";
+  if(d===3)return s.borrowUse&&s.demand===2&&p.life===0&&target!==s.actor&&s.people[target]?.life===0&&slash(c.name);
   if(d===4)return s.demand===4&&target===s.patient&&s.people[target]?.life===1&&
     (p.life===0||p.life===1&&target===s.actor)&&(c.name==="桃"||c.name==="酒"&&target===s.actor);
   return false;
@@ -32,7 +33,7 @@ export function huomoLedger(s:Frame,t:Frame,c:Command){
     const id=c.costs[0],price=t.transfers.filter(m=>huomoPrice(s,c,m));
     if(price.length!==1)return false;
     const r=t.pilot.huomoIssued[0];
-    const mode=c.kind===2?"active":s.pilot.huomoDemand===2?"evade":"rescue",target=c.kind===2?(c.targets[0]??c.actor):s.pilot.huomoTarget-1;
+    const mode=c.kind===2?"active":s.pilot.huomoDemand===2?"evade":s.pilot.huomoDemand===3?"borrow":"rescue",target=c.kind===2?(c.targets[0]??c.actor):s.pilot.huomoTarget-1;
     if(r.actor!==c.actor||r.target!==target||r.cost!==id||r.name!==c.name||r.mode!==mode||r.need!==(mode==="evade"?s.pilot.huomoNeed:0)||r.turn!==s.turn||r.token!==c.stamp||
       r.src!==price[0].src||t.turn===s.turn&&!t.flags.includes(budget(c.actor,c.name))||t.receipts.some(x=>x.id===id))return false;
     active=r;
