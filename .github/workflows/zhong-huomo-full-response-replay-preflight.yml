@@ -1,0 +1,51 @@
+name: Zhong Yao exact eighteen complete response Huomo games
+on:
+  push:
+    branches: ['dot/zhong-huomo-full-response-replay-preflight']
+    paths: ['.github/workflows/zhong-huomo-full-response-replay-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 5dbb4b2e55e95c38941c731bd7c5dbfe17c95bcb
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Actual canonical complete response game generation
+        run: |
+          git rev-parse HEAD 'HEAD^{tree}'
+          node --experimental-strip-types tools/probe-zhong-huomo-formal-response.mjs huomo-response-wire.json huomo-replay
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install repository-pinned Lean
+        run: ./tools/ci/install.ps1 -Job proof
+      - name: Actual canonical full response replay and narrow witness
+        run: |
+          cd formal
+          lake build rules
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          lake env lean --run HuomoResponseProbe.lean ../huomo-response-wire.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cd ..
+          $traces = @(Get-ChildItem huomo-replay/response-*.ndjson | Sort-Object Name)
+          if ($traces.Count -ne 18) { throw "Expected exact eighteen complete generated response traces" }
+          foreach ($trace in $traces) {
+            Write-Output "HUOMO_FULL_VERIFY $($trace.Name)"
+            ./formal/.lake/build/bin/rules.exe verify $trace.FullName
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          git diff --exit-code HEAD
