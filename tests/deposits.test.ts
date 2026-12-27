@@ -73,6 +73,21 @@ test("[zhengrong] 征荣 evaluates hand count after paying, hides the face until
   expect(t.events.filter(e=>e.type==="skill" && e.name==="征荣")).toHaveLength(1);
 });
 
+test("[qingce] 清侧 cannot remove a board card after 良姻 consumes the only available price",()=>{
+  const g=bench(["毌丘俭","周妃","吕布"],[[],["闪"]]);
+  g.players[0].spent=["鸿举"];
+  const field=take(g,"桃");
+  g.players[0].fields=[field];
+  equip(g,2,"青釭剑");
+  const takeBack=pickCard(activate(g,"清侧"),field);
+  const next=pickSeat(takeBack,0);
+  const done=choose(choose(next));
+  expect(done.players[0].hand).toEqual([]);
+  expect(done.discardPile).toContain(field);
+  expect(done.players[2].equipment).toEqual(g.players[2].equipment);
+  expect(done.prompt).toMatchObject({kind:"play",actor:0});
+});
+
 test("[hongju] 鸿举 exchanges equal sets at three attachments, licenses [qingce] 清侧 and loses one cap",()=>{
   const g=bench(["张飞","毌丘俭","吕布"],[[],["闪","桃"]]);
   const p=g.players[1],before=p.hand.slice();
