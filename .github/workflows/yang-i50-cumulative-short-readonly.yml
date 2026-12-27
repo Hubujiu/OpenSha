@@ -1,0 +1,71 @@
+name: Exact identity50 Yang cumulative short
+on:
+  push:
+    branches: ['dot/hero-i50-yang-short-check']
+    paths: ['.github/workflows/yang-i50-cumulative-short-readonly.yml']
+permissions:
+  contents: read
+jobs:
+  short:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 38994ad9eeb2adb6474df4bfae62e5bcb0f20364
+          path: candidate
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: a566da41e10ad60bc79214d95f7bac5d953d363f
+          path: legacy49
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Fixed nine actual host games before installing Lean
+        working-directory: candidate
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD) -ne '38994ad9eeb2adb6474df4bfae62e5bcb0f20364') { throw 'Unexpected cumulative source' }
+          node tools/compare-preflight/real-action.mjs --host-only
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/compare-preflight/real-borrow.mjs --host-only
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/compare-preflight/real-borrow.mjs --host-only --seed2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/compare-preflight/real-borrow.mjs --host-only --seed12
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/compare-preflight/real-borrow.mjs --host-only --seed-lightning
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install pinned project toolchains
+        working-directory: candidate
+        run: |
+          ./tools/ci/install.ps1 -Job code
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./tools/ci/install.ps1 -Job proof
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Actual NSH and Lean decoder with exact real old49 wire
+        working-directory: candidate
+        run: |
+          nsh.exe check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Push-Location formal
+          try {
+            lake.exe build
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally { Pop-Location }
+          node tools/compare-preflight/legacy49-wire.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/compare-preflight/legacy49-wire.mjs --old-root ../legacy49
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git diff --exit-code HEAD
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Exact historical source unchanged
+        working-directory: legacy49
+        run: |
+          if ((git rev-parse HEAD) -ne 'a566da41e10ad60bc79214d95f7bac5d953d363f') { throw 'Unexpected historical source' }
+          git diff --exit-code HEAD
