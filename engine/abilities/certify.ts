@@ -1,4 +1,5 @@
 import { validSeizure,raidFrame } from "./seizure.ts";
+import { enduranceFrame,validEndurance } from "./endurance-check.ts";
 import { validHits,waitingHits } from "./injury.ts";
 import { strategyValid } from "./strategy-check.ts";
 import { rageBook,validRage } from "./rage-check.ts";
@@ -56,6 +57,7 @@ export function certifyTrial(g:Game,t:Game,a:Action){
   demand(validSeizure(g,t,a),"invalid temporary skill transfer");
   demand(validHits(g,t),"invalid damage receipts");
   demand(strategyValid(g,t,a),"invalid strategy payment");
+  demand(validEndurance(g,t,a),"invalid endurance or extra turn");
   demand(legalFate(g,t),"invalid nightmare judgement");
   if(g.masks || t.masks)demand(masksLegal(g,t),"invalid mask change");
   demand(t.deaths.length<=1,"skill loss count");
@@ -154,7 +156,7 @@ export function certifyTrial(g:Game,t:Game,a:Action){
  * cross this verification boundary. Keep all traces out of the bundle. */
 export function trialFrame(g:Game){
   return {stratagem:g.stratagem??null,fireline:g.fireline??null,disarms:g.disarms??[],
-    rage:rageBook(g),raid:raidFrame(g),hits:g.hits??[],settledHits:g.settledHits??[],waitingHits:waitingHits(g),
+    endurance:enduranceFrame(g),rage:rageBook(g),raid:raidFrame(g),hits:g.hits??[],settledHits:g.settledHits??[],waitingHits:waitingHits(g),
     rotated:g.rotated??null,camp:g.camp??null,camps:g.camps??[],starts:g.ticks.filter(t=>t.kind<=1).map(t=>t.value),sky:g.sky??null,fate:g.fate??null,verdictAt:g.verdictAt??null,queued:pendingMarks(g),
     patterns:g.patterns??[],masks:maskSnapshot(g),oath:g.oath??null,turn:g.turn.number,active:g.turn.seat,tokens:g.tokens??[],pending:pendingFruit(g),curse:g.deaths[0]?.credit??null,revision:g.revision,actor:g.prompt?.actor??g.players.length,result:code(g),
     winners:g.winners,stock:g.drawPile,waste:g.discardPile,locations:Array.from(locations(g)),seats:g.players.map(p=>({

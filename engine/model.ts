@@ -1,4 +1,5 @@
 import type { Loan,Exchange,Clash,Seizure } from "./abilities/seizure.ts";
+import type { Endurance,EnduranceDecision } from "./abilities/endurance.ts";
 import type { Hit } from "./abilities/injury.ts";
 import type { LinkedEffect } from "./abilities/chain.ts";
 import type { Rage,RageBill } from "./abilities/rage.ts";
@@ -73,6 +74,9 @@ export interface Player {
   rage?:number;
   breaches?:readonly Seat[];
   nightmares?:number;
+  endurance?:number;
+  finalBlow?:true;
+  pressure?:number;
   raided?: readonly Seat[];
   orders?: readonly {target:Seat;turn:number}[];
   spent?: readonly string[];
@@ -97,6 +101,7 @@ export interface Turn {
   phase: Phase;
   skipped: Phase[];
   compulsory?: number;
+  slain?:Seat;
   played?:number;
   fury?:"fire"|"thunder";
   directed?:number;
@@ -183,6 +188,7 @@ export type Response = Exclude<Prompt, { kind: "play" | "discard" | "draft" | "p
 export type Reply = Extract<Action, { type: "respond" }>;
 
 export type Effect =
+  | Endurance
   | Rage
   | Economy | Payment | Invasion | Seizure
   | {kind:"blackPair";actor:Seat}
@@ -312,6 +318,7 @@ export interface Game {
   settledHits?:Hit[];
   exchange?:Exchange;
   clashes?:Clash[];
+  enduranceUse?:EnduranceDecision;
   tokens?: FruitChange[];
   ragePaid?: RageBill;
   thresholds?:Partial<Record<Seat,number>>;

@@ -61,7 +61,10 @@ export function slotBuff(g:Game,p:Player,slot:Slot){
 
 export function wisdom(g:Game,p:Player,u:Use){
   const family=def(g,u).family;
-  if((family==="锦囊" || family==="延时") && slotBuff(g,p,"treasure"))
+  if(family!=="锦囊" && family!=="延时")return;
+  if(has(p,"极略") && !u.as && (u.materials==null || u.materials.length===1 && u.materials[0]===u.card))
+    g.stack.push({kind:"endurance",actor:p.seat,name:"集智"});
+  if(slotBuff(g,p,"treasure"))
     g.stack.push({kind:"slots",actor:p.seat,name:"集智"});
 }
 

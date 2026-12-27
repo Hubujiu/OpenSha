@@ -1,3 +1,4 @@
+import { sealRescue } from "./abilities/endurance.ts";
 import { releaseChain,linkUp } from "./abilities/chain.ts";
 import { weatherDamage } from "./abilities/weather.ts";
 import { brink } from "./abilities/soul.ts";
@@ -51,6 +52,7 @@ export function distress(g:Game,p:Player,source:number|null) {
     revealDying(g,p);
     if(p.hp>0) return;
   }
+  if(g.scenario.training)sealRescue(g,p);
   g.stack.push({ kind: "rescue", source, target: p.seat, seats: seatOrder(g, g.turn.seat) });
   trace(g, { point: "濒死", actor: p.seat, target:source });
   if(g.scenario.training){allowRevival(g,p);brink(g,p)}

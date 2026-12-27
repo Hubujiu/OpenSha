@@ -72,6 +72,8 @@ for(const suite of suites){
       "Seizure.one_slot","Seizure.expires","Seizure.exclusive","Laboratory.seizure_checked",
       "Rage.targeted","Rage.once","Rage.life_cost","Rage.exact","Rage.expires","Rage.charged","Laboratory.rage_checked",
       "Injury.paid","Injury.conserved","Laboratory.injury_checked",
+      "Endurance.no_mint","Endurance.exact_balance","Endurance.threshold","Endurance.paid","Endurance.expires",
+      "Endurance.credited","Endurance.extra_credit","Endurance.extra_turn","Laboratory.endurance_checked",
       "Sentence.stable","Sentence.immediate","Sentence.creditor","Sentence.exact_card","Sentence.spared","Sentence.no_redirection","Laboratory.ability_steps","Laboratory.sentence_checked","Laboratory.mark_bound","Laboratory.rightful_owner","Laboratory.single_execution",
       "Traits.weather_exact","Traits.fog_bound","Traits.thunder","Weather.unique_targets","Weather.expires","Weather.not_free","Weather.fixed","Weather.no_refill","Laboratory.sky_checked",
       "Patterns.four_suits","Patterns.private_share","Patterns.spread_limit","Patterns.concentrated","Camp.no_equipment","Camp.conserved","Camp.owner_only","Camp.claim","Camp.no_double_claim","Laboratory.camp_checked","Laboratory.heavy_cost",

@@ -13,8 +13,9 @@ export function distinctScars(g:Game,ids:readonly number[],hp:number) {
   return hp<=0 && ids.length+hp===1 && new Set(ids.map(id=>g.scenario.cards[id].rank)).size===ids.length;
 }
 
+// A previously earned scar waiver still justifies life while 完杀 blocks new triggers.
 export function supported(g:Game,p:Player) {
-  return !!g.scenario.training && p.general?.name==="周泰" && has(p,"不屈") && p.maxHp>0 &&
+  return !!g.scenario.training && p.general?.name==="周泰" && has(p.pressure?{...p,pressure:0}:p,"不屈") && p.maxHp>0 &&
     distinctScars(g,p.fields??[],p.hp);
 }
 

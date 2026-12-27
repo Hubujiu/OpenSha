@@ -1,4 +1,5 @@
 import { seizure } from "./abilities/seizure.ts";
+import { endurance } from "./abilities/endurance.ts";
 import { chain } from "./abilities/chain.ts";
 import { rage,trickFee } from "./abilities/rage.ts";
 import { camp } from "./abilities/camp.ts";
@@ -52,6 +53,7 @@ type CardEffect = Exclude<Effect, { kind: "start" | "phase" | "skip" | "phaseBod
 export function resolveEffect(g: Game, e: CardEffect) {
   switch (e.kind) {
     case "seizure":seizure(g,e);break;
+    case "endurance":endurance(g,e);break;
     case "chain": chain(g,e);break;
     case "rage": rage(g,e);break;
     case "camp": camp(g,e);break;

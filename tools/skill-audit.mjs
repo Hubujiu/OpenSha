@@ -19,7 +19,7 @@ const ids = {
 // Learned abilities can share a title with an initial ability but have
 // different rules. jixi isn't an initial entry at this reference revision.
 const learned={rejizhi:"集智",reguanxing:"观星",reyingzi:"英姿",rejijiang:"激将"};
-const derived={chanyuan:"缠怨",drlt_huairou:"怀柔",jixi:"急袭",qingce:"清侧"};
+const derived={jilue:"极略",chanyuan:"缠怨",drlt_huairou:"怀柔",jixi:"急袭",qingce:"清侧"};
 export const mapped=new Map(Object.entries({...ids,...bindings,...learned}));
 const read=file=>readFileSync(file,"utf8");
 export function cases(xml) {
