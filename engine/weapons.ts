@@ -1,3 +1,4 @@
+import {baguaTicket} from "./abilities/jingxie-bagua.ts";
 import type { Attack, Effect, Game, Option } from "./model.ts";
 import { cost } from "./abilities/payment.ts";
 import { ask } from "./responses.ts";
@@ -45,7 +46,7 @@ export function defend(g: Game, a: Attack, allowArmor: boolean) {
       return;
     }
     pick(g, p.seat, "八卦阵", [
-      { label: "判定出闪", priority: 2, steps: [{ kind: "judgeStart", judge: { actor: p.seat, reason: "八卦阵", attack: a } }] },
+      { label: "判定出闪", priority: 2, steps: [{ kind: "judgeStart", judge: { actor: p.seat, reason: "八卦阵", attack: a, ...baguaTicket(g,p) } }] },
       { label: "放弃", steps: [{ kind: "evade", attack: a }] },
     ]);
   } else ask(g, request);

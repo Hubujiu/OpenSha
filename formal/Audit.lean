@@ -340,3 +340,8 @@ run_cmd do
 #print axioms OpenSha.PhysicalOverlay.Jingxie.shield_mixed_heart
 #print axioms OpenSha.PhysicalOverlay.Jingxie.shield_ignored
 #print axioms OpenSha.PhysicalOverlay.Jingxie.shield_not_slash
+
+#print axioms OpenSha.PhysicalOverlay.Jingxie.bagua_old
+#print axioms OpenSha.PhysicalOverlay.Jingxie.bagua_club
+#print axioms OpenSha.PhysicalOverlay.Jingxie.bagua_spade
+#print axioms OpenSha.PhysicalOverlay.Jingxie.bagua_red

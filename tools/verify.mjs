@@ -370,3 +370,4 @@ for(const driver of ["windows","guo","h207","h3","h3-third","h109","yizan","sun"
 execFileSync(process.execPath,["--experimental-strip-types","tools/verify-physical-overlay.mjs","--lean"],{cwd:root,stdio:"inherit"});
 execFileSync(process.execPath,["--experimental-strip-types","tools/verify-jingxie-crossbow.mjs","--lean"],{cwd:root,stdio:"inherit"});
 execFileSync(process.execPath,["--experimental-strip-types","tools/verify-jingxie-shield.mjs","--lean"],{cwd:root,stdio:"inherit"});
+execFileSync(process.execPath,["--experimental-strip-types","tools/verify-jingxie-bagua.mjs","--lean"],{cwd:root,stdio:"inherit"});

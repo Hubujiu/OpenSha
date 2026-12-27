@@ -1,3 +1,4 @@
+import {verifyBaguaStart,resolveBagua} from "./abilities/jingxie-bagua.ts";
 import {h4Judge} from "./abilities/h4-pilot.ts";
 import {xyEnvy} from "./abilities/xi-yang.ts";
 import {recordDefense} from "./abilities/loyalty-window.ts";
@@ -7,7 +8,7 @@ import { attached, table, deck, move, delay, processCard, discard, receive } fro
 import { isBlack, matches, pip } from "./cards.ts";
 import type { CardId, Seat } from "./cards.ts";
 import type { Effect, Game, Judge, Option, Use } from "./model.ts";
-import { seatOrder, has } from "./rules.ts";
+import { seatOrder, has, item } from "./rules.ts";
 import { salute } from "./abilities/economy.ts";
 import { dispatch } from "./triggers.ts";
 import { def, detach, emit, pick, remove, takeTop, trace } from "./zones.ts";
@@ -42,6 +43,7 @@ export function transfer(g: Game, use: Use) {
 }
 
 export function startJudge(g: Game, judge: Judge) {
+  if(judge.jingxieBagua!==undefined)verifyBaguaStart(g,judge,item(g,g.players[judge.actor],"armor"));
   const revealed = takeTop(g);
   if (revealed === null) {
     if (judge.reason==="武魂")resolveFate(g,judge.actor,null);
@@ -108,14 +110,15 @@ export function judgeResult(g: Game, judge: Judge, revealed: CardId) {
     else after.push({ kind: "damage", source: e.lightning ? null : use.actor,
       target: actor, damage: e.then.amount, nature: e.then.nature, spread: true, card: use.card });
   } else {
-    emit(g, { type: "judge", actor, card: revealed, name: reason });
+    const bagua=reason==="八卦阵"?resolveBagua(g,judge,card.suit):red;
+    emit(g, { type: "judge", actor, card: revealed, name: reason,...(judge.jingxieBagua!==undefined?{jingxieArmor:judge.jingxieBagua,success:bagua}:{}) });
     if (reason === "八卦阵" && attack) {
-      if(red && g.loyalty)recordDefense(g,attack);
-      if (!red) after.push({ kind: "evade", attack });
+      if(bagua && g.loyalty)recordDefense(g,attack);
+      if (!bagua) after.push({ kind: "evade", attack });
       else if ((attack.needed ?? 1) > 1) after.push({ ...attack, needed: attack.needed!-1, helpOffered: false });
       else after.push({ kind: "miss", attack });
     }
-    if (judge.assist) after.push(red ? { kind: "helped", request: judge.assist.request } : judge.assist);
+    if (judge.assist) after.push(bagua ? { kind: "helped", request: judge.assist.request } : judge.assist);
     if (reason === "铁骑" && attack) after.push(red ? { kind: "hit", attack } : attack);
     if(reason==="武魂")after.push(...resolveFate(g,actor,revealed));
     if(reason==="双雄")g.turn.flags.push(red?"双雄红":"双雄黑");

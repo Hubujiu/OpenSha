@@ -1,0 +1,282 @@
+{
+  "scope": "actual separate v3 Bagua trial; no default hero selection; formal judgment outcome proof remains separate",
+  "formal": false,
+  "results": [
+    {
+      "seed": 1,
+      "steps": 103,
+      "winner": "反贼",
+      "traceSHA": "95926840181f2d752d5029296531557b2f6d72df824db2e6e8d003899e03f423",
+      "saveSHA": "0fa0c0779a259e478d31b754f72a3c0cee5b75ce3cc08a99d8de318b97afc2f2",
+      "lean": null,
+      "selected": true,
+      "upgrades": 1,
+      "stale": 1,
+      "restores": 2,
+      "transfer": 2,
+      "judgments": [
+        {
+          "at": 23,
+          "actor": 0,
+          "issuer": 0,
+          "armor": 149,
+          "card": 51,
+          "suit": "♦",
+          "success": true,
+          "next": "play",
+          "assist": false
+        },
+        {
+          "at": 32,
+          "actor": 0,
+          "issuer": 0,
+          "armor": 149,
+          "card": 158,
+          "suit": "♠",
+          "success": false,
+          "next": "evade",
+          "assist": false
+        },
+        {
+          "at": 48,
+          "actor": 0,
+          "issuer": 0,
+          "armor": 149,
+          "card": 135,
+          "suit": "♣",
+          "success": true,
+          "next": "play",
+          "assist": false
+        },
+        {
+          "at": 60,
+          "actor": 0,
+          "issuer": 0,
+          "armor": 149,
+          "card": 56,
+          "suit": "♦",
+          "success": true,
+          "next": "play",
+          "assist": false
+        },
+        {
+          "at": 76,
+          "actor": 0,
+          "issuer": 0,
+          "armor": 149,
+          "card": 138,
+          "suit": "♠",
+          "success": false,
+          "next": "evade",
+          "assist": false
+        },
+        {
+          "at": 84,
+          "actor": 0,
+          "issuer": 0,
+          "armor": 149,
+          "card": 92,
+          "suit": "♠",
+          "success": false,
+          "next": "evade",
+          "assist": false
+        },
+        {
+          "at": 102,
+          "actor": 0,
+          "issuer": 0,
+          "armor": 149,
+          "card": 130,
+          "suit": "♠",
+          "success": false,
+          "next": null,
+          "assist": false
+        }
+      ]
+    },
+    {
+      "seed": 11,
+      "steps": 245,
+      "winner": "主忠",
+      "traceSHA": "87b60a101d48bfd0287dcbed4c82a40f47e2f1bc96d67975ed9567420d4c48fe",
+      "saveSHA": "8a1e3e9c7d6705ee8108fb5449a71fbaa8d71d10d460f25a94b1a1c2df6ac172",
+      "lean": null,
+      "selected": true,
+      "upgrades": 1,
+      "stale": 1,
+      "restores": 2,
+      "transfer": 2,
+      "judgments": [
+        {
+          "at": 108,
+          "actor": 4,
+          "issuer": 4,
+          "armor": 148,
+          "card": 16,
+          "suit": "♣",
+          "success": true,
+          "next": "play",
+          "assist": false
+        },
+        {
+          "at": 121,
+          "actor": 4,
+          "issuer": 4,
+          "armor": 148,
+          "card": 55,
+          "suit": "♦",
+          "success": true,
+          "next": "play",
+          "assist": false
+        },
+        {
+          "at": 134,
+          "actor": 4,
+          "issuer": 4,
+          "armor": 148,
+          "card": 44,
+          "suit": "♥",
+          "success": true,
+          "next": "play",
+          "assist": false
+        }
+      ]
+    },
+    {
+      "seed": 29,
+      "steps": 668,
+      "winner": "内奸",
+      "traceSHA": "38db6819a89fe6750a57f76569e28d0661fd95d98deae5bcb6711590f88b8c18",
+      "saveSHA": "4efbb00599835ce0458d2702cada92f44f4ec4f88dad03db79f4725d0f8aab45",
+      "lean": null,
+      "selected": true,
+      "upgrades": 1,
+      "stale": 1,
+      "restores": 2,
+      "transfer": 5,
+      "judgments": [
+        {
+          "at": 63,
+          "actor": 1,
+          "issuer": 1,
+          "armor": 148,
+          "card": 138,
+          "suit": "♠",
+          "success": false,
+          "next": "evade",
+          "assist": false
+        },
+        {
+          "at": 66,
+          "actor": 1,
+          "issuer": 1,
+          "armor": 148,
+          "card": 10,
+          "suit": "♣",
+          "success": true,
+          "next": "play",
+          "assist": false
+        },
+        {
+          "at": 96,
+          "actor": 1,
+          "issuer": 1,
+          "armor": 148,
+          "card": 137,
+          "suit": "♠",
+          "success": false,
+          "next": "evade",
+          "assist": false
+        },
+        {
+          "at": 111,
+          "actor": 1,
+          "issuer": 1,
+          "armor": 148,
+          "card": 110,
+          "suit": "♣",
+          "success": true,
+          "next": "play",
+          "assist": false
+        },
+        {
+          "at": 133,
+          "actor": 2,
+          "issuer": 1,
+          "armor": 148,
+          "card": 79,
+          "suit": "♦",
+          "success": true,
+          "next": "play",
+          "assist": false
+        },
+        {
+          "at": 186,
+          "actor": 2,
+          "issuer": 1,
+          "armor": 148,
+          "card": 117,
+          "suit": "♣",
+          "success": true,
+          "next": "play",
+          "assist": false
+        },
+        {
+          "at": 195,
+          "actor": 2,
+          "issuer": 1,
+          "armor": 148,
+          "card": 90,
+          "suit": "♣",
+          "success": true,
+          "next": "play",
+          "assist": false
+        },
+        {
+          "at": 198,
+          "actor": 2,
+          "issuer": 1,
+          "armor": 148,
+          "card": 72,
+          "suit": "♥",
+          "success": true,
+          "next": "play",
+          "assist": false
+        },
+        {
+          "at": 313,
+          "actor": 2,
+          "issuer": 1,
+          "armor": 148,
+          "card": 115,
+          "suit": "♣",
+          "success": true,
+          "next": "play",
+          "assist": false
+        }
+      ]
+    }
+  ],
+  "mutants": [
+    {
+      "kind": "v3-loses-mode",
+      "sha": "31ead25ea48978e6dab0c0e38ba725fbe030fa7635d8db5a58e4a625581b3850",
+      "lean": null
+    },
+    {
+      "kind": "wrong-bagua-copy",
+      "sha": "6ab8174ab9d73e49a7db608d01d96f5a1288b806aabab6c9833e1a82ea0d7df6",
+      "lean": null
+    },
+    {
+      "kind": "stale-bagua-stamp",
+      "sha": "c0f67cb58c9f58da084731c6758a1217a5e74a3e7cc7f8103c85a08e01fd7ae6",
+      "lean": null
+    },
+    {
+      "kind": "decline-with-bagua",
+      "sha": "6884f77abbef15b2d36769cac59107b347d7b3815b0b0267983d1d22845ec3d9",
+      "lean": null
+    }
+  ]
+}

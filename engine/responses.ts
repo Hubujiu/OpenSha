@@ -1,3 +1,4 @@
+import {baguaTicket} from "./abilities/jingxie-bagua.ts";
 import {recordDefense} from "./abilities/loyalty-window.ts";
 import {recordShizhi} from "./abilities/rong.ts";
 import { wonClash } from "./abilities/seizure.ts";
@@ -41,7 +42,7 @@ export function assist(g: Game, q: Assist) {
   if (request.kind === "evade" && !q.checked && item(g, g.players[actor], "armor") === "八卦阵") {
     const checked = { ...q, checked: true };
     pick(g, actor, "护驾 · 八卦阵", [
-      { label: "判定出闪", priority: 1, steps: [{ kind: "judgeStart", judge: { actor, reason: "八卦阵", assist: checked } }] },
+      { label: "判定出闪", priority: 1, steps: [{ kind: "judgeStart", judge: { actor, reason: "八卦阵", assist: checked, ...baguaTicket(g,g.players[actor]) } }] },
       { label: "放弃判定", steps: [checked] },
     ]);
   } else ask(g, q);

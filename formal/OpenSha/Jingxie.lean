@@ -3,9 +3,10 @@ namespace OpenSha.Jingxie
 
 -- Real projected transition, not the earlier abstract host contract.
 -- Version 1 upgrades only the two physical crossbow copies; version 2
--- additionally permits the exact shield ID. Mode is immutable in replay.
+-- additionally permits the exact shield ID, v3 adds the two Bagua IDs.
+-- Mode is immutable in replay.
 def activation (c : Command) := c.kind == 1 && c.name == "msgs-2457-classic/sk-2458"
-def quiet (s t : Frame) := t.jingxie.shieldEnabled == s.jingxie.shieldEnabled && t.turn == s.turn && t.phase == 3 && t.owner == s.owner && t.actor == s.actor &&
+def quiet (s t : Frame) := t.jingxie.shieldEnabled == s.jingxie.shieldEnabled && t.jingxie.baguaEnabled == s.jingxie.baguaEnabled && t.turn == s.turn && t.phase == 3 && t.owner == s.owner && t.actor == s.actor &&
   t.result == s.result && t.transfers.isEmpty && t.ticks.isEmpty && t.usage == s.usage && t.flags == s.flags &&
   t.draw == s.draw && t.discard == s.discard && t.people == s.people.map (fun p => {p with changes := [], edits := []})
 

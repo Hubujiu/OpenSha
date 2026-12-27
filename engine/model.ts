@@ -156,7 +156,7 @@ export type Trace = { point: Timing; actor: Seat; target?: Seat | null; card?: C
   amount?: number; nature?: Nature };
 export type Option = { label: string; card?: CardId; target?: Seat; cell?:number; priority?: number; steps: Effect[] };
 export type Judge = { actor: Seat; reason: "筹策" | "delay" | "武魂" | "悲歌" | "双雄" | "屯田" | "八卦阵" | "洛神" | "铁骑" | "刚烈" | "暴虐" | "雷击";
-  use?: Use; attack?: Attack; source?: Seat; assist?: Assist };
+  use?: Use; attack?: Attack; source?: Seat; assist?: Assist; jingxieBagua?:CardId };
 export type Attack = { kind: "attack"; source: Seat; target: Seat; card: CardId; damage: number; nature: Nature;
   h207Id?:number;
   ignoreArmor?: boolean; needed?: number; helpOffered?: boolean; as?: string; materials?: CardId[] };
@@ -304,7 +304,7 @@ export type EventData =
       origin?:{versionKey:string;skillId:string;sourceId:"printed"|"sk-265";branchId:string} |
         {versionKey:"msgs-3004-classic";skillId:"sk-3007";sourceId:"derived";branchId:"base"} }
   | { type: "take"; actor: Seat; target: Seat; card: CardId | null; obtain: boolean }
-  | { type: "judge"; actor: Seat; name: string; card: CardId }
+  | { type: "judge"; actor: Seat; name: string; card: CardId; jingxieArmor?:CardId; success?:boolean }
   | { type: "phase" | "skip"; actor: Seat; phase: Phase }
   | { type: "draw" | "heal" | "shield" | "loseHp" | "gainMaxHp" | "loseMaxHp"; actor: Seat; amount: number }
   | { type: "play"; actor: Seat; card: CardId; target: Seat | null; as?: string; extra?: Seat[] }

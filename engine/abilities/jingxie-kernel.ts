@@ -3,7 +3,7 @@ import {roster} from "../generated.ts";
 import {loadPack} from "../ruleset/pack.ts";
 const ownerKey="msgs-2457-classic",skillKey=ownerKey+"/sk-2458";
 const crossbowIds=[135,136] as const;
-const ids=(s:Frame)=>s.jingxie.shieldEnabled?[135,136,150]:crossbowIds;
+const ids=(s:Frame)=>s.jingxie.baguaEnabled?[135,136,148,149,150]:s.jingxie.shieldEnabled?[135,136,150]:crossbowIds;
 const baseBook=JSON.stringify(loadPack(true).rules);
 const nat=(n:number)=>Number.isSafeInteger(n)&&n>=0;
 const same=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b);
@@ -15,13 +15,13 @@ export function frameJingxieChoices(s:Frame):number[]{
 }
 export function frameCrossbowRange(s:Frame,id:number|undefined,printed:number){return id!==undefined&&crossbowIds.some(x=>x===id)&&s.jingxie.issued.some(e=>e.card===id)?3:printed;}
 export function validJingxieFrame(s:Frame){
- const x=s.jingxie;if(!x||!Array.isArray(x.issued)||!Array.isArray(x.offer)||(x.shieldEnabled!==undefined&&x.shieldEnabled!==true))return false;
+ const x=s.jingxie;if(!x||!Array.isArray(x.issued)||!Array.isArray(x.offer)||(x.shieldEnabled!==undefined&&x.shieldEnabled!==true)||(x.baguaEnabled!==undefined&&x.baguaEnabled!==true)||(x.baguaEnabled&&!x.shieldEnabled))return false;
  if(!x.issued.length&&!x.offer.length)return true;
  if(s.revision===0||!standard(s))return false;
  if(!x.issued.every((e,i)=>ids(s).some(id=>id===e.card)&&nat(e.issuer)&&s.people[e.issuer]?.general===ownerKey&&nat(e.stamp)&&e.stamp>0&&e.stamp<=s.revision&&(i===0||x.issued[i-1].card<e.card)))return false;
  return !x.offer.length||s.prompt===2&&!s.keji&&s.count===x.offer.length+1&&same(x.offer,frameJingxieChoices(s));
 }
-function quiet(s:Frame,t:Frame){return t.jingxie.shieldEnabled===s.jingxie.shieldEnabled&&t.turn===s.turn&&t.phase===3&&t.owner===s.owner&&t.actor===s.actor&&t.result===s.result&&
+function quiet(s:Frame,t:Frame){return t.jingxie.shieldEnabled===s.jingxie.shieldEnabled&&t.jingxie.baguaEnabled===s.jingxie.baguaEnabled&&t.turn===s.turn&&t.phase===3&&t.owner===s.owner&&t.actor===s.actor&&t.result===s.result&&
  !t.transfers.length&&!t.ticks.length&&same(s.usage,t.usage)&&same(s.flags,t.flags)&&same(s.draw,t.draw)&&same(s.discard,t.discard)&&
  same(t.people,s.people.map(p=>({...p,changes:[],edits:[]})));}
 /** Real frame verification: every old command keeps the exact ledger;

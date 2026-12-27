@@ -270,5 +270,15 @@ theorem shield_ignored (slash upgraded : Bool) (suits : List Nat) : shieldBlocks
 
 theorem shield_not_slash (active upgraded : Bool) (suits : List Nat) : shieldBlocks active false upgraded suits = false := by simp [shieldBlocks]
 
+-- Exact effective judgment suit predicate; the caller's sealed physical
+-- armor receipt is a separate authority. Ordinary red stays unchanged.
+def baguaJudgment (upgraded : Bool) (suit : Nat) : Bool :=
+  if upgraded then suit != 0 else suit == 1 || suit == 3
+
+theorem bagua_old (suit : Nat) : baguaJudgment false suit = (suit == 1 || suit == 3) := by simp [baguaJudgment]
+theorem bagua_club : baguaJudgment true 2 = true ∧ baguaJudgment false 2 = false := by decide
+theorem bagua_spade : baguaJudgment true 0 = false ∧ baguaJudgment false 0 = false := by decide
+theorem bagua_red : baguaJudgment true 1 = true ∧ baguaJudgment true 3 = true := by decide
+
 end Jingxie
 end OpenSha.PhysicalOverlay
