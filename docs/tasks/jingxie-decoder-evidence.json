@@ -1,0 +1,168 @@
+{
+  "scope": "decoder follow-up; actual independent Lean source guards and real Node replay hashes only; no complete corrected formal verifier",
+  "leanGuardExit": 0,
+  "leanGuards": 13,
+  "priorTree": "e23d68369efaf6668fbd5c9eabf874bf71c32730",
+  "priorBuildTargets": 175,
+  "priorReplayError": "Transcript.initial: OpenSha.Frame.jingxie: OpenSha.JingxieState.shieldEnabled: Bool expected",
+  "correctedFullGate": "pending after cloud rollback",
+  "identicalPriorReplayHashes": [
+    {
+      "version": "v1",
+      "games": [
+        {
+          "seed": 0,
+          "steps": 143,
+          "traceSHA": "b102dc9b860dbd2af4a4beb6aa62ba2cd4b6004b204c320025403859007f4020",
+          "saveSHA": "a1e9babe568fbcd2314d0cccfc026f4fcf0d6cc2a106b22ea4e55d57c4d9ff65"
+        },
+        {
+          "seed": 0,
+          "steps": 145,
+          "traceSHA": "27fc214b4e834082a012ad00d95338320e0758a13e19935142924eea63148b7b",
+          "saveSHA": "7d843c70882a99831fc126735f3f9b4aba6af17a84acf1df2b96526c7453c3d9"
+        }
+      ],
+      "oldMutants": [
+        {
+          "kind": "wrong-copy",
+          "sha": "aff5fed7eb83c0b148e0f35598422ffed94a357cdab2209add6fd88b7fbce692"
+        },
+        {
+          "kind": "wrong-issuer",
+          "sha": "d67c08811c53c78ab263ccfda6d1d0d8314d4c22b67d73fa352b001ad54d44b2"
+        },
+        {
+          "kind": "stale-stamp",
+          "sha": "90ce034c98cf17911d0bfd703ee5c7b5014312deb8014ce49295f2192bf9b7f4"
+        },
+        {
+          "kind": "forged-offer",
+          "sha": "7ef5af60c93c8f3bfb8420c551e59daab7446850922e8a7dc5e6e0681fbd8f1e"
+        },
+        {
+          "kind": "transfer-loses-overlay",
+          "sha": "d4f95eae16a34101e55f7ee142cd7e670bc1caa89ef5f83d58fac024fa2a99fb"
+        },
+        {
+          "kind": "decline-with-issue",
+          "sha": "289cfaeb5871c71aa693788867ea0e5d6aab38c73dea6136ea3a0c2bfde3d64e"
+        }
+      ]
+    },
+    {
+      "version": "v2",
+      "games": [
+        {
+          "seed": 17,
+          "steps": 173,
+          "traceSHA": "e6fa96ab85c1d3bd302da2f4ab549ffa363a1ca02ad3d37c6ea74e72df392190",
+          "saveSHA": "188199e76b455c1c15d044d57b181769b4dd933816a16a084066b5e6c324b272"
+        },
+        {
+          "seed": 28,
+          "steps": 111,
+          "traceSHA": "83c3b8df3ef961909c30f211001f60066ede275baf12a531798079b4a6935c3b",
+          "saveSHA": "86aae9d1b2b41d84a4325e007e8b67c1896d012bf30b38b08ce40dbe9158e5ed"
+        },
+        {
+          "seed": 44,
+          "steps": 412,
+          "traceSHA": "fe303364b5cbd4c0e09a69293ff47cec79d7b79a1b937302499a507c8fcbba0a",
+          "saveSHA": "dcaa042259b503a2d13d6ccf2c70eb9efc756a7c0032352c4c2886c2370427b4"
+        }
+      ],
+      "oldMutants": [
+        {
+          "kind": "v2-loses-mode",
+          "sha": "a5466d7c5d1477f2f924deaff5a204af8bbecac19d2c82c51713d739243cd4fe"
+        },
+        {
+          "kind": "wrong-armor-id",
+          "sha": "882e09a91f695cbfec1a261eec12a36ced93606f9a7c8c2d6903fce402a4ef02"
+        },
+        {
+          "kind": "stale-shield-stamp",
+          "sha": "e8cc24f978111b01bbb2afc9c490dee3633187eb6bb688df6f08c09672a64731"
+        },
+        {
+          "kind": "decline-with-shield",
+          "sha": "cf2a424cd78b89d90e5b751a16e49566c4d15b8d5c47808fbeb3cc773ab267d8"
+        }
+      ]
+    },
+    {
+      "version": "v3",
+      "games": [
+        {
+          "seed": 1,
+          "steps": 103,
+          "traceSHA": "95926840181f2d752d5029296531557b2f6d72df824db2e6e8d003899e03f423",
+          "saveSHA": "0fa0c0779a259e478d31b754f72a3c0cee5b75ce3cc08a99d8de318b97afc2f2"
+        },
+        {
+          "seed": 11,
+          "steps": 245,
+          "traceSHA": "87b60a101d48bfd0287dcbed4c82a40f47e2f1bc96d67975ed9567420d4c48fe",
+          "saveSHA": "8a1e3e9c7d6705ee8108fb5449a71fbaa8d71d10d460f25a94b1a1c2df6ac172"
+        },
+        {
+          "seed": 29,
+          "steps": 668,
+          "traceSHA": "38db6819a89fe6750a57f76569e28d0661fd95d98deae5bcb6711590f88b8c18",
+          "saveSHA": "4efbb00599835ce0458d2702cada92f44f4ec4f88dad03db79f4725d0f8aab45"
+        }
+      ],
+      "oldMutants": [
+        {
+          "kind": "v3-loses-mode",
+          "sha": "31ead25ea48978e6dab0c0e38ba725fbe030fa7635d8db5a58e4a625581b3850"
+        },
+        {
+          "kind": "wrong-bagua-copy",
+          "sha": "6ab8174ab9d73e49a7db608d01d96f5a1288b806aabab6c9833e1a82ea0d7df6"
+        },
+        {
+          "kind": "stale-bagua-stamp",
+          "sha": "c0f67cb58c9f58da084731c6758a1217a5e74a3e7cc7f8103c85a08e01fd7ae6"
+        },
+        {
+          "kind": "decline-with-bagua",
+          "sha": "6884f77abbef15b2d36769cac59107b347d7b3815b0b0267983d1d22845ec3d9"
+        }
+      ]
+    }
+  ],
+  "newDecoderMutants": [
+    {
+      "kind": "invalid-shieldEnabled-null",
+      "sha": "9e50ab235ec6282aa29b11d6b29df2cab3e92bd984fa45d949dc9d830b355d87",
+      "lean": null
+    },
+    {
+      "kind": "invalid-shieldEnabled-number",
+      "sha": "c2c74839da446484c8b45c246e890b9672c2b783485aedbf94e54bb803502db1",
+      "lean": null
+    },
+    {
+      "kind": "invalid-shieldEnabled-string",
+      "sha": "54c237bd8328fe96b1f126630e75aa862e18d6a32bbbc5f8b0b7866a2f6bfe37",
+      "lean": null
+    },
+    {
+      "kind": "invalid-baguaEnabled-null",
+      "sha": "e2d03aefe768fac3fbb192d48eaf4119cec28949f7242b16e7efd2880e0511b4",
+      "lean": null
+    },
+    {
+      "kind": "invalid-baguaEnabled-number",
+      "sha": "c37423aaf1886813a1cc574e4b86466e75707c4b58afd43aa8ada3aab03237e0",
+      "lean": null
+    },
+    {
+      "kind": "invalid-baguaEnabled-string",
+      "sha": "f2e0be82f195a46d21b77cf57f1c9aa19225bead79b9a1fcad4595f9bfeac5d1",
+      "lean": null
+    }
+  ]
+}

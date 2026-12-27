@@ -1,6 +1,7 @@
 import OpenSha.Ruleset.Contract
 import OpenSha.Ruleset.Observation
 import Lean.Data.Json
+import OpenSha.JingxieState
 import OpenSha.Checks
 import OpenSha.Cards
 import OpenSha.Health
@@ -164,19 +165,6 @@ structure Pilot where
   returns : List Nat := []
   dodges : List Nat := []
   aims : List Nat := []
-  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
-
-structure JingxieIssue where
-  card : Nat
-  issuer : Nat
-  stamp : Nat
-  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
-
-structure JingxieState where
-  issued : List JingxieIssue := []
-  offer : List Nat := []
-  shieldEnabled : Bool := false
-  baguaEnabled : Bool := false
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
 structure Frame where

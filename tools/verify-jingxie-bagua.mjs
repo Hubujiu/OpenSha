@@ -20,6 +20,7 @@ for(const seed of [1,11,29]){
   change("wrong-bagua-copy",t=>t.moves[i].next.jingxie.issued.find(e=>e.card===149).card=148);
   change("stale-bagua-stamp",t=>t.moves[i].next.jingxie.issued.find(e=>e.card===149).stamp=1);
   change("decline-with-bagua",t=>t.moves[i].action.choice=t.moves[i-1].next.jingxie.offer.length);
+  for(const field of ["shieldEnabled","baguaEnabled"])for(const [kind,value] of [["null",null],["number",1],["string","true"]])change(`invalid-${field}-${kind}`,t=>t.initial.jingxie[field]=value);
  }
 }
 const j=results.flatMap(x=>x.judgments);assert.ok(j.some(x=>x.suit==="♣"&&x.success)&&j.some(x=>x.suit==="♠"&&!x.success)&&j.some(x=>x.armor===148)&&j.some(x=>x.armor===149)&&j.some(x=>x.actor!==x.issuer));
