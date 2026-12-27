@@ -1,3 +1,4 @@
+import {compareMatches} from "./abilities/private-compare-check.ts";
 import {chenMatches} from "./abilities/chen-judge-check.ts";
 import {sunLiuMatches} from "./abilities/h4c-sun-liu-check.ts";
 import {wuYi,benxiFlag} from "./abilities/h110-cohort-binding.ts";
@@ -75,6 +76,7 @@ export function project(g: Game) {
   const count = q?.kind === "draft" ? g.draft!.pool[q.actor].length :
     q?.kind === "pick" ? q.options.length : q?.kind === "discard" ? q.count : 0;
   const first=q?.kind==="pick"?q.options[0]?.steps[0]:undefined;
+  const comparison=first?.kind==="privateCompare"?first.stage:"";
   const chenPay=first?.kind==="chen"&&first.stage==="pay";
   const chenTarget=first?.kind==="chen"&&first.stage==="ding";
   const chenRetrial=first?.kind==="swapJudge"&&g.chenDing?.card===first.old+1;
@@ -130,7 +132,11 @@ export function project(g: Game) {
       chenPaid:chenTarget?first.card+1:0,
       chenRetrials:chenRetrial&&q?.kind==="pick"?q.options.map(o=>{const e=o.steps[0];return e?.kind==="swapJudge"?e.card+1:0;}):[],
       chenPending:g.chenDing?[g.chenDing]:[],chenRewards:g.chenReward?[g.chenReward]:[],chenJournal:g.chenJournal??[],
-      tag:chenPay?"chenPay":chenTarget?"chenTarget":chenRetrial?"chenRetrial":sunLiuTarget?"sunLiuTarget":sunLiuPay?"sunLiuPay":sunLiuGui?"sunLiuGui":supply!==undefined?"shenduan":first?.kind==="h4a" && first.stage==="reply" && g.manDecision?.skill==="msgs-3300-classic/sk-3301"?"manJunReply":
+      compareTargets:comparison==="target"&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.target!):[],
+      compareCards:(comparison==="owner"||comparison==="peer")&&q?.kind==="pick"?q.options.map(o=>o.card!):[],
+      comparePending:g.privateCompare?[{owner:g.privateCompare.owner,target:g.privateCompare.target,first:(g.privateCompare.first??-1)+1}]:[],
+      compareResults:g.compareOutcome?[{owner:g.compareOutcome.owner,target:g.compareOutcome.target,cards:g.compareOutcome.cards,ranks:g.compareOutcome.ranks,winner:(g.compareOutcome.winner??-1)+1,loser:(g.compareOutcome.loser??-1)+1}]:[],
+      tag:comparison==="target"?"compareTarget":comparison==="owner"?"compareOwner":comparison==="peer"?"comparePeer":chenPay?"chenPay":chenTarget?"chenTarget":chenRetrial?"chenRetrial":sunLiuTarget?"sunLiuTarget":sunLiuPay?"sunLiuPay":sunLiuGui?"sunLiuGui":supply!==undefined?"shenduan":first?.kind==="h4a" && first.stage==="reply" && g.manDecision?.skill==="msgs-3300-classic/sk-3301"?"manJunReply":
         first?.kind==="xia"?(first.stage==="plan"?"xiaPlan":first.stage==="slash"?"xiaSlash":"xiaRecover"):
         first?.kind==="mouCao"?"mou-"+first.stage:
         first?.kind==="zhen"?(first.stage==="choose"?"zhenChoose":"zhenShow"):
@@ -728,6 +734,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
   requireRule(supplyTargetsMatch(before,next,c),"Han supply exact pending target");
   requireRule(sunLiuMatches(before,next,c),"Sun Liu exact menu, discard, loss and Gui ledger");
   requireRule(chenMatches(before,next,c),"Chen exact paid judgment, retrial, result and reward ledger");
+  requireRule(compareMatches(before,next,c),"Private comparison exact choice, physical cards and ranks");
   const inUse=beginUse(before.receipts,c);
   if(inUse.length || next.receipts.length || supplyUse(before,c,next.transfers))requireRule(sameData(receiptsAfter(before,c,next.transfers),next.receipts),"conversion receipt");
   requireRule(statusMatches(before,next,inUse,c),"status ledger");

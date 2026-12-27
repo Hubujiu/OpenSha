@@ -399,6 +399,9 @@ def activate (s : Frame) (p : Person) (name : String) :=
   else if !name.startsWith "rule#" && name == "msgs-1532-classic/sk-1550" then
     p.general == "msgs-1532-classic" && s.actor == s.owner && s.phase == 3 && !s.flags.contains "jiyu/stop" &&
     s.people.zipIdx.any (fun (t,i) => t.life == 0 && !t.hand.isEmpty && !s.flags.contains ("jiyu/target/" ++ toString i))
+  else if !name.startsWith "rule#" && name == "msgs-3664-classic/sk-3668" then
+    !s.flags.contains name && p.general == "msgs-3664-classic" && s.actor == s.owner && s.phase == 3 && !p.hand.isEmpty &&
+    s.people.zipIdx.any (fun (t,i) => i != s.owner && t.life == 0 && !t.hand.isEmpty && !(((Roster.lookup t.general).map (·.skills)).getD []).contains "谦节")
   else !s.flags.contains name &&
     (if name = "木牛流马" then p.treasure && !p.hand.isEmpty
      else (name == "msgs-3338-classic/sk-3339" && has p name && s.actor == s.owner && s.phase == 3 &&

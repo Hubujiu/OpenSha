@@ -9,7 +9,7 @@ const xia="msgs-13676-classic";
 test("Qingjian migration retains exact original34 roster order, registry, isolation and round defaults",async()=>{
   assertPilotRosterContract();
   expect(pilotRoster.slice(0,35).map(x=>x.name)).toEqual([...previous,xia]);
-  expect(pilotRoster.slice(35).map(x=>x.name)).toEqual(["msgs-4647-classic","msgs-1990-classic","msgs-12405-classic","msgs-2475-classic","msgs-2611-classic","msgs-14396-classic","msgs-2846-classic","msgs-1642-classic","msgs-3300-classic","msgs-3170-classic","msgs-14393-classic","msgs-2731-classic","msgs-1532-classic","msgs-3338-classic"]);
+  expect(pilotRoster.slice(35).map(x=>x.name)).toEqual(["msgs-4647-classic","msgs-1990-classic","msgs-12405-classic","msgs-2475-classic","msgs-2611-classic","msgs-14396-classic","msgs-2846-classic","msgs-1642-classic","msgs-3300-classic","msgs-3170-classic","msgs-14393-classic","msgs-2731-classic","msgs-1532-classic","msgs-3338-classic","msgs-3664-classic"]);
   for(const [i,key] of previous.entries()){
     const table=pilotIdentity(5,key),m=newMatch(table,1);expect(table.identity!.generals.at(-1)?.versionKey).toBe(key);
     expect(project(m.state).qing).toEqual({used:[],initial:0,card:0,eligible:false});

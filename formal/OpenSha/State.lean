@@ -220,7 +220,26 @@ structure ChenDingEntry where
   «end» : Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
+structure ComparePending where
+  owner : Nat
+  target : Nat
+  first : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure CompareResult where
+  owner : Nat
+  target : Nat
+  cards : List Nat
+  ranks : List Nat
+  winner : Nat
+  loser : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
 structure Pilot where
+  compareTargets : List Nat := []
+  compareCards : List Nat := []
+  comparePending : List ComparePending := []
+  compareResults : List CompareResult := []
   chenCards : List Nat := []
   chenTargets : List Nat := []
   chenPaid : Nat := 0

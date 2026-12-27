@@ -1,3 +1,4 @@
+import {canHannan} from "./abilities/h2-yang-compare.ts";
 import {canChen} from "./abilities/h4b-chen.ts";
 import {activeSunLiu} from "./abilities/h4c-sun-liu.ts";
 import {blocked1532} from "./abilities/msgs-1532.ts";
@@ -409,6 +410,7 @@ function activeSkills(g: Game, p: Player) {
   if(canJun(g,p.seat))out.push("msgs-3300-classic/sk-3301");
   if(activeSunLiu(g,p))out.push("msgs-1532-classic/sk-1550");
   if(canChen(g,p))out.push("msgs-3338-classic/sk-3339");
+  if(canHannan(g,p))out.push("msgs-3664-classic/sk-3668");
   if(dzCan(g,p))out.push(expel);
   if(p.general?.versionKey)out.push(...h4b2Active(g,p));
   if(canAid(g,p))out.push(aidKey);

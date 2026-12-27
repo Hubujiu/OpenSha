@@ -1,10 +1,8 @@
 // Isolated host-only private comparison preflight. Not a game action, skill grant,
 // roster registration or a formal replay theorem. The caller authenticates viewer.
 import {createHash,timingSafeEqual} from "node:crypto";
-import {detach,emit,settle} from "../../engine/zones.ts";
-import {hand,table,trash,processCard} from "../../engine/movement.ts";
-import {printed} from "../../engine/abilities/filters.ts";
-import {has,muted} from "../../engine/abilities/loadout.ts";
+import {hand,table,trash} from "../../engine/movement.ts";
+import {beginCompare as coreBegin,seal as coreSeal,compareMenu as coreMenu,compareTargets as coreTargets,outcomeOf} from "../../engine/abilities/private-compare.ts";
 import {checkState} from "../../engine/invariants.ts";
 import type {Game} from "../../engine/model.ts";
 type Phase="owner"|"target"|"closed";
@@ -15,25 +13,20 @@ const sha=(x:string)=>createHash("sha256").update(x).digest("hex");
 const gamePin=(g:Game)=>sha(JSON.stringify(g));
 const safe=(n:number)=>Number.isSafeInteger(n)&&n>=0;
 const clone=<T>(x:T):T=>structuredClone(x);
-function eligible(g:Game,owner:number,target:number){
-  if(!safe(owner)||!safe(target)||owner===target||!g.scenario.identity||g.scenario.training||g.scenario.contest||g.result!==null||g.draft||
-     g.turn.phase!=="play"||g.turn.seat!==owner||g.prompt?.kind!=="play"||g.prompt.actor!==owner||g.turn.skipped.includes("play"))return false;
-  const a=g.players[owner],b=g.players[target];
-  return !!a&&!!b&&a.life==="alive"&&b.life==="alive"&&!a.concealed&&!a.pressure&&!muted(a)&&a.hand.length>0&&b.hand.length>0&&!has(b,"谦节");
-}
+function eligible(g:Game,owner:number,target:number){return safe(owner)&&safe(target)&&g.prompt?.kind==="play"&&g.prompt.actor===owner&&coreTargets(g,owner).includes(target)}
 function bound(g:Game,s:Session){
   return (s.stage==="owner"||s.stage==="target")&&s.at===g.revision&&s.turn===g.turn.number&&s.seq===g.sequence&&s.binding===gamePin(g)&&eligible(g,s.owner,s.target)&&
     (s.stage==="owner"?s.step===0&&s.first===undefined:s.step===1&&s.first!==undefined&&g.players[s.owner].hand.includes(s.first));
 }
 export function beginCompare(g:Game,at:number,owner:number,target:number|null):Session|null {
-  if(target===null||at!==g.revision||!eligible(g,owner,target))return null;
+  if(target===null||!eligible(g,owner,target)||!coreBegin(g,at,owner,target))return null;
   return {owner,target,at,turn:g.turn.number,seq:g.sequence,binding:gamePin(g),stage:"owner",step:0};
 }
 // Never send Session or its binding digest to the client. Return only the
 // authenticated actor's available IDs, without the other participant's choice.
 export function compareMenu(g:Game,s:Session,viewer:number){
   if(!bound(g,s)||viewer!==(s.stage==="owner"?s.owner:s.target))return null;
-  return {at:s.at,step:s.step,actor:viewer,cards:g.players[viewer].hand.slice()};
+  return {at:s.at,step:s.step,actor:viewer,cards:coreMenu(g,s,viewer)};
 }
 export function cancelCompare(g:Game,s:Session,viewer:number,at:number,step:number):Session|null{
   // A prospective offer may be withdrawn before either private commitment.
@@ -41,11 +34,7 @@ export function cancelCompare(g:Game,s:Session,viewer:number,at:number,step:numb
   if(!bound(g,s)||s.stage!=="owner"||viewer!==s.owner||at!==s.at||step!==s.step)return null;
   return {...s,stage:"closed",step:2,closed:"cancelled"};
 }
-function actualOutcome(g:Game,owner:number,target:number,a:number,b:number):Outcome{
-  const ranks:[number,number]=[printed(g,g.players[owner],a).rank,printed(g,g.players[target],b).rank];
-  return {owner,target,cards:[a,b],ranks,winner:ranks[0]===ranks[1]?null:ranks[0]>ranks[1]?owner:target,
-    loser:ranks[0]===ranks[1]?null:ranks[0]>ranks[1]?target:owner,transferStart:g.transfers.length,sequenceStart:g.sequence};
-}
+const actualOutcome=outcomeOf;
 const same=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b);
 // Re-check the actual effect slice, not self-reported winner or arbitrary
 // card IDs. Non-comparison side effects are not silently attributed to it.
@@ -75,18 +64,17 @@ export function seal(g:Game,s:Session,authenticatedViewer:number,c:Choice):
   {kind:"rejected"}|{kind:"sealed";session:Session}|{kind:"compared";session:Session;game:Game;receipt:Outcome}{
   const menu=compareMenu(g,s,authenticatedViewer);
   if(!menu||c.actor!==authenticatedViewer||c.at!==menu.at||c.step!==menu.step||!menu.cards.includes(c.card))return {kind:"rejected"};
-  if(s.stage==="owner")return {kind:"sealed",session:{...s,stage:"target",step:1,first:c.card}};
+  if(s.stage==="owner"){
+    const first=coreSeal(g,s,c.at,authenticatedViewer,c.card);
+    if(first?.kind!=="sealed")return {kind:"rejected"};
+    return {kind:"sealed",session:{...s,stage:"target",step:1,first:first.pending.first}};
+  }
   if(s.first===undefined||s.first===c.card)return {kind:"rejected"};
-  // Atomic isolated fork: never partially mutate the original Game if a
-  // downstream primitive or invariant rejects. No host state is sent to anyone.
-  const next=clone(g),r=actualOutcome(g,s.owner,s.target,s.first,c.card);
+  const next=clone(g);
   try{
-    const a=next.players[s.owner],b=next.players[s.target];
-    processCard(next,s.first,detach(next,a,s.first));processCard(next,c.card,detach(next,b,c.card));
-    emit(next,{type:"reveal",actor:s.owner,card:s.first});emit(next,{type:"reveal",actor:s.target,card:c.card});
-    settle(next,s.first);settle(next,c.card);
-    if(!checkCompare(g,next,r))return {kind:"rejected"};
-    return {kind:"compared",session:{owner:s.owner,target:s.target,at:s.at,turn:s.turn,seq:s.seq,binding:s.binding,stage:"closed",step:2,closed:"compared"},game:next,receipt:r};
+    const final=coreSeal(next,s,c.at,authenticatedViewer,c.card);
+    if(final?.kind!=="compared"||!checkCompare(g,next,final.outcome))return {kind:"rejected"};
+    return {kind:"compared",session:{owner:s.owner,target:s.target,at:s.at,turn:s.turn,seq:s.seq,binding:s.binding,stage:"closed",step:2,closed:"compared"},game:next,receipt:final.outcome};
   }catch{return {kind:"rejected"}}
 }
 // Only the host persists the private checkpoint. A trusted external digest
