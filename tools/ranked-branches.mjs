@@ -12,6 +12,17 @@ import {guoDecision} from "../tests/guo-pilot.ts";
 import {rankedDecision} from "../tests/ranked-pilot.ts";
 
 export function branchRuns(scenario){
+  if(scenario.contest==="pairs" && scenario.ranked?.versionKey==="msgs-1065-classic"){
+    const seed=37,key=scenario.ranked.versionKey;
+    let m=newMatch(scenario,seed);
+    while(m.state.revision<38)m=submit(m,decideH4(m.state,key,0));
+    const before=m.state,q=before.prompt;
+    assert.ok(q.kind==="pick"&&q.title==="强袭");
+    m=submit(restore(scenario,encode(m)),{type:"choose",actor:q.actor,at:38,index:q.options.length-1});
+    assert.equal(m.state.players[0].hp,before.players[0].hp);
+    assert.equal(m.state.events.some(e=>e.seq>before.sequence&&e.origin?.versionKey===key),false);
+    return [{seed,inputs:m.moves}];
+  }
   if(scenario.contest==="pairs" && scenario.ranked?.versionKey==="msgs-2048-classic"){
     return [24,25,34,75].map(at=>{
       const seed=0,key=scenario.ranked.versionKey;
