@@ -1,3 +1,5 @@
+import {newMatch,chooseBotAction,perspective,submit} from "../engine/index.ts";
+import {identity} from "../standard/identity.ts";
 import {test,expect} from "nsh/test";
 import {bench} from "./lab.ts";
 import {equip} from "./position.ts";
@@ -79,4 +81,21 @@ test("[msgs-3670-classic-sk-3676] 戎备 rejects closed slots and re-use, commit
     expect(muster(x,s,x.sequence,0)).toBe(undefined);
   }
   expect(JSON.stringify(g)).toBe(JSON.stringify(copy));
+});
+
+test("[sk-3676] 戎备 · a buried weapon respects the identity top-card ledger",()=>{
+  let m=newMatch(identity(5),0);
+  while(m.state.revision<5)m=submit(m,chooseBotAction(perspective(m.state,m.state.prompt!.actor)));
+  // Isolated equipment continuation on a real deal. No forged identity action.
+  const g=m.state,stock=g.drawPile.slice(),seq=g.sequence;
+  g.transfers=[];
+  expect(stock.at(-1)).toBe(19);
+  expect(arm(g,{target:1,turn:g.turn.number,pending:["weapon"]})).toBe(true);
+  for(const t of g.transfers){
+    if(t.src===0)expect(stock.pop()).toBe(t.id);
+    if(t.dst===0)stock.push(t.id);
+  }
+  expect(g.drawPile).toEqual(stock);
+  expect(g.resolving).toEqual([138]);
+  expect(g.events.filter(e=>e.seq>seq).map(e=>e.type)).toEqual(["play"]);
 });

@@ -1,6 +1,6 @@
 import type {Effect,Game,Option,Player} from "../model.ts";
-import {deck,move,table,receive} from "../movement.ts";
-import {emit,pick,randomIndex,remove} from "../zones.ts";
+import {gainMatching} from "./pile-search.ts";
+import {emit,pick} from "../zones.ts";
 import {drawN,label,omit,owned} from "./jobs.ts";
 import {cost,payment} from "./payment.ts";
 import {printed} from "./filters.ts";
@@ -42,20 +42,7 @@ export function atlasUse(g:Game,s:Atlas,useSeq:number,n:number|undefined){
 }
 
 export function gainRank(g:Game,actor:number,n:number){
-  const pool=g.drawPile.filter(id=>g.scenario.cards[id].rank===n);
-  if(!pool.length)return;
-  const id=pool[randomIndex(g,pool.length)];
-  // Account for the search in the private pile ledger. Restore every
-  // skipped card in reverse order, without publishing a reveal or draw.
-  const skipped=g.drawPile.splice(g.drawPile.indexOf(id)+1);
-  for(let i=skipped.length-1;i>=0;i--)move(g,skipped[i],deck,table);
-  remove(g.drawPile,id);
-  move(g,id,deck,table);
-  for(const card of skipped){
-    move(g,card,table,deck);
-    g.drawPile.push(card);
-  }
-  receive(g,g.players[actor],id,table);
+  gainMatching(g,actor,id=>g.scenario.cards[id].rank===n);
 }
 
 export function grant(g:Game,s:Atlas,seq:number,cards:readonly number[]){

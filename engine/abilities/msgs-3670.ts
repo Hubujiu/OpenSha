@@ -1,9 +1,9 @@
 import type {Game,Player} from "../model.ts";
 import type {Slot} from "../cards.ts";
 import {has} from "../rules.ts";
-import {deck,receive} from "../movement.ts";
+import {gainMatching} from "./pile-search.ts";
 import {commit,zoneOptions} from "../use.ts";
-import {emit,pick,randomIndex,remove} from "../zones.ts";
+import {emit,pick} from "../zones.ts";
 import {printed,spendOnce,spent} from "./filters.ts";
 import {announce,owned} from "./jobs.ts";
 import {cost,payment} from "./payment.ts";
@@ -106,14 +106,11 @@ export function arm(g:Game,q:{target:number;pending:Slot[];turn:number}){
   while(q.pending.length){
     const slot=q.pending.shift()!;
     if(!vacant(t,slot))continue;
-    const pool=g.drawPile.filter(id=>{
+    const card=gainMatching(g,t.seat,id=>{
       const e=g.scenario.cards[id].effect;
       return e.kind==="equipment" && e.slot===slot;
     });
-    if(!pool.length)continue;
-    const card=pool[randomIndex(g,pool.length)];
-    remove(g.drawPile,card);
-    receive(g,t,card,deck);
+    if(card===undefined)continue;
     commit(g,{actor:t.seat,card,target:t.seat},false);
     return true;
   }

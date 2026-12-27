@@ -131,3 +131,18 @@ test("msgs-13237-classic sk-13241 mandatory face at exactly one HP",()=>{
   p.hp=2;
   expect(shizhi(key,p,"闪")).toBe("闪");
 });
+
+test("[sk-12410] 奔袭 · a subordinate victim or implicit table cannot accept a flat extra target",()=>{
+  for(const name of ["借刀杀人","南蛮入侵","万箭齐发","五谷丰登","桃园结义"]){
+    const g=bench(["张飞","赵云","关羽","马超"],[[name,"闪"]]);
+    const w=windowFor(g,12409),[card,c]=g.players[0].hand;
+    expect(benxi(g,w,[c])).toBe(true);
+    const u:Use=name==="借刀杀人"?{actor:0,card,target:1,extra:[2]}:{actor:0,card,target:null};
+    const old=JSON.stringify(u);
+    expect(extend(g,w,u,20,[3],[3])).toBe(false);
+    expect(w.useSeq).toBe(undefined);
+    expect(extend(g,w,u,20,[],[])).toBe(true);
+    expect(JSON.stringify(u)).toBe(old);
+    expect(extend(g,w,u,21,[],[])).toBe(false);
+  }
+});

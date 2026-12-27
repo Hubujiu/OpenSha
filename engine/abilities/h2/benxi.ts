@@ -33,13 +33,18 @@ export function gap(g:Game,w:Window,to:number){
 // after prohibitions. Reject the whole proposal on an invalid addition.
 export function extend(g:Game,w:Window,u:Use,seq:number,extra:number[],legal:readonly number[]){
   if(!active(g,w,key)||u.actor!==w.actor||!w.reduction||w.useSeq!==undefined)return false;
-  const family=def(g,u).family;
+  const {family,effect}=def(g,u);
   if(family!=="基本"&&family!=="锦囊")return false;
+  // Borrow carries a subordinate victim in extra[0]. Global uses rebuild
+  // their target list from seat order. Neither accepts flat additions.
+  if(extra.length && (effect.kind==="borrow" || effect.kind==="harvest" ||
+    effect.kind==="massHeal" || effect.kind==="invasion" ||
+    (effect.kind==="attack" || effect.kind==="program") && effect.aim==="allOthers"))return false;
   if(extra.length>w.reduction||new Set(extra).size!==extra.length||extra.some(t=>
     t===u.actor||t===u.target||u.extra?.includes(t)||!legal.includes(t)||
     g.players[t]?.life!=="alive"||gap(g,w,t)!==1))return false;
   w.useSeq=seq;
-  u.extra=[...(u.extra??[]),...extra];
+  if(extra.length)u.extra=[...(u.extra??[]),...extra];
   return true;
 }
 export function finish(g:Game,w:Window,seq:number,damageDealt:number){

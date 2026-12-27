@@ -1,0 +1,20 @@
+{
+  "versionKey": "msgs-12409-classic",
+  "source": "../deliveries/msgs-12409.json",
+  "skills": [
+    "sk-12410"
+  ],
+  "identityPlayable": false,
+  "verification": {
+    "stage": "isolated extra target guard",
+    "command": "nsh test tests/h2.test.ts"
+  },
+  "pending": [
+    "identity wiring",
+    "full replay",
+    "independent review",
+    "portrait rights",
+    "voice review"
+  ],
+  "accepted": false
+}

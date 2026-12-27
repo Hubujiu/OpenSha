@@ -1,0 +1,20 @@
+{
+  "versionKey": "msgs-2973-classic",
+  "source": "../deliveries/msgs-2973.json",
+  "skills": [
+    "sk-4835"
+  ],
+  "identityPlayable": false,
+  "verification": {
+    "stage": "isolated direct response proof",
+    "command": "node tools/verify-loyalty.mjs"
+  },
+  "pending": [
+    "identity wiring",
+    "full replay",
+    "independent review",
+    "portrait rights",
+    "voice review"
+  ],
+  "accepted": false
+}

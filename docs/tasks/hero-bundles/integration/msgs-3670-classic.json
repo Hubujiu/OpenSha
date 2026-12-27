@@ -1,0 +1,21 @@
+{
+  "versionKey": "msgs-3670-classic",
+  "source": "../deliveries/msgs-3670.json",
+  "skills": [
+    "sk-3674",
+    "sk-3676"
+  ],
+  "identityPlayable": false,
+  "verification": {
+    "stage": "isolated equipment ledger",
+    "command": "nsh test tests/msgs-3670.test.ts"
+  },
+  "pending": [
+    "identity wiring",
+    "full replay",
+    "independent review",
+    "portrait rights",
+    "voice review"
+  ],
+  "accepted": false
+}

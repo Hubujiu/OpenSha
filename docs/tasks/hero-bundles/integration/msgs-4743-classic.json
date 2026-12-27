@@ -1,0 +1,18 @@
+{
+  "versionKey": "msgs-4743-classic",
+  "source": "../deliveries/msgs-4743.json",
+  "mode": "identity-pilot-1-5-msgs-4743-classic",
+  "skills": ["sk-4744", "sk-4745"],
+  "enabledByDefault": false,
+  "verification": {
+    "identity": "node tools/verify-hero-pilot.mjs",
+    "completeSeeds": [0],
+    "moves": 303,
+    "negative": ["skillId", "target"],
+    "behavior": "nsh test tests/hero-pilot.test.ts",
+    "application": "nsh test HeroPilot.test.tsx --target web",
+    "resume": {"seed": 1, "from": 42, "to": 46}
+  },
+  "pending": ["Windows native", "independent rules review", "portrait rights", "voice review"],
+  "accepted": false
+}

@@ -364,3 +364,4 @@ verifySelections(runner,work);
 execFileSync(process.execPath,["tools/verify-hero-pilot.mjs"],{cwd:root,stdio:"inherit"});
 execFileSync(process.execPath,["tools/verify-atlas.mjs"],{cwd:root,stdio:"inherit"});
 execFileSync(process.execPath,["tools/verify-rong.mjs"],{cwd:root,stdio:"inherit"});
+execFileSync(process.execPath,["tools/verify-loyalty.mjs"],{cwd:root,stdio:"inherit"});
