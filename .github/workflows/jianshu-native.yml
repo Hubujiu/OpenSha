@@ -1,0 +1,35 @@
+name: Focused genuine JianShu native comparison
+on:
+  push:
+    branches: [coord/jianshu-native-ci]
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: a9fd8745aad05c3004542af598cd4770b389fc90
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+            docs/tasks
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.22.3
+      - name: Verify actual older Yongdi and new bounded real comparison
+        shell: pwsh
+        run: |
+          git rev-parse HEAD 'HEAD^{tree}'
+          if ((git rev-parse HEAD) -ne 'a9fd8745aad05c3004542af598cd4770b389fc90') { throw 'wrong checkout' }
+          node --experimental-strip-types tools/verify-yongdi-hujia.mjs --host
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --experimental-strip-types tools/probe-jianshu-native.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
