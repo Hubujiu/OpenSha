@@ -1,0 +1,218 @@
+{
+  "schema": "opensha-roster-preflight-receipt/1",
+  "tool": {
+    "head": "6d24d2d4cd984ea413fcd3fa6f12a1172c4504e0",
+    "tree": "8a2e13d73d69845ad289356eaf6f9f0f759cd786",
+    "manifestSha256": "797573846dfe31c50dc841ab695a63836c77cd89b527f8a5236b2eb0f8be01dd"
+  },
+  "workflow": {
+    "run": 52153092992,
+    "job": 161268368184,
+    "tests": 26,
+    "pass": 26,
+    "fail": 0
+  },
+  "actual": {
+    "case": "manifest-46-real",
+    "report": {
+      "schema": "opensha-pilot-roster-preflight/1",
+      "scope": "i44-cao-xiu-lou",
+      "passed": true,
+      "errors": [],
+      "qualification": "structure-only, not code/proof or hero signoff",
+      "baselineRows": 44,
+      "candidateRows": 46,
+      "expectedRows": 46,
+      "retainedStatusEvidence": [
+        {
+          "path": "engine/status.ts",
+          "blob": "107136ea8125330988db1c84ada204b3dca8f302"
+        },
+        {
+          "path": "formal/OpenSha/Status.lean",
+          "blob": "7f07934849fec33bc908705ba2b395803084134f"
+        },
+        {
+          "path": "formal/OpenSha/Kernel.lean",
+          "blob": "45084515a632e0dab6429942d57a93b302594229"
+        },
+        {
+          "path": "tools/verify-h4a-man.mjs",
+          "blob": "ee4c94a3e9fe444523bded7dcdb2141c850a5bde"
+        },
+        {
+          "path": "tests/msgs-3300.test.ts",
+          "blob": "188250697e553f64eb09734e96ccd3734b5f188f"
+        },
+        {
+          "path": "tools/verify-h4b-ren.mjs",
+          "blob": "d46bed276c786ee21a98d6ad7842756c4aafb33e"
+        },
+        {
+          "path": "tools/verify-h4b-xia.mjs",
+          "blob": "e938e1b66f02f80893a2d67e07ded79ea9c4b140"
+        },
+        {
+          "path": "tests/h4b-xia.test.ts",
+          "blob": "bd7448435443cf87d41fd3af66e6cfb06bec84f6"
+        },
+        {
+          "path": "engine/abilities/h4b-xia-check.ts",
+          "blob": "53e715a1b1c1474e423bca7e8efeb430fe3a9952"
+        }
+      ],
+      "manifestSha256": "797573846dfe31c50dc841ab695a63836c77cd89b527f8a5236b2eb0f8be01dd",
+      "git": {
+        "baseline": "51d3e6624b331b6d195935b35f23657c9b4cf69e",
+        "baselineTree": "9d2c98c03977730a5dda12c862d29e5a66cdbd8c",
+        "head": "994fb02d913a9f14b6fe6f8130e1e48f2869d825",
+        "headTree": "f58998bec2377517c3cd277e4d8800bcd7d166c8",
+        "checkout": {
+          "commit": "994fb02d913a9f14b6fe6f8130e1e48f2869d825",
+          "tree": "f58998bec2377517c3cd277e4d8800bcd7d166c8",
+          "headAncestor": true,
+          "treeEqualsHead": true
+        }
+      },
+      "producerBindings": [
+        {
+          "commit": "7d7ce5ec70cdca6965483884561af4c497315644",
+          "path": "engine/abilities/h4b-cao-xiu-binding.ts",
+          "expectedBlob": "f85eef54958dbbc1dee8e71ed1e66240b1b6abbb",
+          "observedBlob": "f85eef54958dbbc1dee8e71ed1e66240b1b6abbb"
+        },
+        {
+          "commit": "ad2973ec65599c090bb640106e14902f00954832",
+          "path": "engine/abilities/lou-binding.ts",
+          "expectedBlob": "280a5cf1eb5a6f4c79f36b05f99d0d525244902b",
+          "observedBlob": "280a5cf1eb5a6f4c79f36b05f99d0d525244902b"
+        }
+      ],
+      "elapsedMs": 153.326
+    }
+  },
+  "negative81": {
+    "case": "actual-81-failure",
+    "report": {
+      "schema": "opensha-pilot-roster-preflight/1",
+      "scope": "mou",
+      "passed": false,
+      "errors": [
+        {
+          "code": "old-h4-insertion",
+          "path": "standard/hero-pilot.ts",
+          "detail": "new versions must not be inserted into the old H4 cohort"
+        },
+        {
+          "code": "registry-order-changed",
+          "path": "standard/hero-pilot.ts",
+          "detail": "preserve old mapping block byte-for-byte; append after old35"
+        },
+        {
+          "code": "active-order-changed",
+          "path": "standard/hero-pilot.ts",
+          "detail": "preserve old mapping block byte-for-byte; append after old35"
+        },
+        {
+          "code": "scope-registration-structure",
+          "path": "standard/hero-pilot.ts",
+          "detail": "explicit appended scope and old profile list required"
+        },
+        {
+          "code": "scope-profile-not-bound",
+          "path": "standard/hero-pilot.ts",
+          "detail": "identity profile and five-seat eligibility must use the explicit appended set"
+        },
+        {
+          "code": "other-registry-behavior-changed",
+          "path": "standard/hero-pilot.ts",
+          "detail": "this narrow preflight cannot approve unrelated behavior changes"
+        },
+        {
+          "code": "unrecognized-registry-source",
+          "path": "standard/hero-pilot.ts",
+          "detail": "this preflight recognizes only the exact append-only edit; any other source change needs review"
+        },
+        {
+          "code": "stale-total-35",
+          "path": "tests/caoang-pilot.test.ts",
+          "detail": "historical scalar total is invalid after append"
+        },
+        {
+          "code": "missing-strict-roster-fixture",
+          "path": "tests/caoang-pilot.test.ts",
+          "detail": "keep exact full-roster contract in historical test"
+        },
+        {
+          "code": "stale-total-35",
+          "path": "tests/h110-cohort.test.ts",
+          "detail": "historical scalar total is invalid after append"
+        },
+        {
+          "code": "missing-strict-roster-fixture",
+          "path": "tests/h110-cohort.test.ts",
+          "detail": "keep exact full-roster contract in historical test"
+        },
+        {
+          "code": "stale-total-35",
+          "path": "tests/qingjian-migration.test.ts",
+          "detail": "historical scalar total is invalid after append"
+        },
+        {
+          "code": "stale-qingjian-tail",
+          "path": "tests/qingjian-migration.test.ts",
+          "detail": "Qingjian is frozen index34, not last after append"
+        },
+        {
+          "code": "missing-strict-roster-fixture",
+          "path": "tests/qingjian-migration.test.ts",
+          "detail": "keep exact full-roster contract in historical test"
+        },
+        {
+          "code": "stale-total-35",
+          "path": "tests/zhou-classic-pilot.test.ts",
+          "detail": "historical scalar total is invalid after append"
+        },
+        {
+          "code": "missing-strict-roster-fixture",
+          "path": "tests/zhou-classic-pilot.test.ts",
+          "detail": "keep exact full-roster contract in historical test"
+        },
+        {
+          "code": "stale-total-35",
+          "path": "tests/hero-pilot.test.ts",
+          "detail": "historical scalar total is invalid after append"
+        },
+        {
+          "code": "missing-strict-roster-fixture",
+          "path": "tests/hero-pilot.test.ts",
+          "detail": "keep exact full-roster contract in historical test"
+        },
+        {
+          "code": "fixture-missing",
+          "path": "tests/pilot-roster-contract.ts",
+          "detail": "Command failed: git -C /home/runner/work/OpenSha/OpenSha/ show f299dfdbe0c83a69130da26a17a61fcd911f805d:tests/pilot-roster-contract.ts\nfatal: path 'tests/pilot-roster-contract.ts' exists on disk, but not in 'f299dfdbe0c83a69130da26a17a61fcd911f805d'\n"
+        }
+      ],
+      "qualification": "structure-only, not code/proof or hero signoff",
+      "baselineRows": 35,
+      "candidateRows": 36,
+      "expectedRows": 36,
+      "git": {
+        "baseline": "803e829eca6afa61c1c884edd52223120c4918b4",
+        "baselineTree": "197b322d7f6cab266f3baede977f21242606d941",
+        "head": "f299dfdbe0c83a69130da26a17a61fcd911f805d",
+        "headTree": "0716629d0ede9dc926107d2cb7125ae71cfd02ed",
+        "checkout": {
+          "commit": "da12554669dce4f44ea4fdb02e1fa0578bb57523",
+          "tree": "0716629d0ede9dc926107d2cb7125ae71cfd02ed",
+          "headAncestor": true,
+          "treeEqualsHead": true
+        }
+      },
+      "elapsedMs": 36.513
+    }
+  },
+  "cliElapsedMilliseconds": 151.205,
+  "qualification": "strict two-version structure and unchanged 0..7 source evidence only, no code/proof or rights/media/independent approval"
+}
