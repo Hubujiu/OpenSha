@@ -105,9 +105,11 @@ theorem slash_in_range {s : Frame} {e : Entry} {t : Nat} (ok : accepts s e)
   cases targetRow : s.people[t]? with
   | none => simp [targetRow] at life
   | some q =>
-    simp only [allows,row,targetRow,decide_eq_true_eq,targetArgs,if_pos rfl] at one
-    change Targeting.target.code.eval [1,_,_,_,_,_,_,_,distance s s.actor t p q e.action.costs,_,_] = 1 at one
-    have h := (slash_target_iff _ _ _ _ _ _ _ _ _ _).mp one
+    simp only [allows,row,targetRow,Bool.and_eq_true] at one
+    have targetLegal := one.2
+    simp only [decide_eq_true_eq,targetArgs,if_pos rfl] at targetLegal
+    change Targeting.target.code.eval [1,_,_,_,_,_,_,_,distance s s.actor t p q e.action.costs,_,_] = 1 at targetLegal
+    have h := (slash_target_iff _ _ _ _ _ _ _ _ _ _).mp targetLegal
     simp [bit] at h
     refine ⟨p,q,row,rfl,by simpa [targetRow] using life,?_,?_,?_⟩
     · exact h.1
