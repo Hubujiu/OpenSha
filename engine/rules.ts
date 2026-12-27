@@ -1,3 +1,4 @@
+import {zhenDelayBlocked} from "./abilities/zhenlue-native.ts";
 import {jianshuAvailable,jianshuKey} from "./abilities/jianshu-native.ts";
 import {yongdiHujia} from "./abilities/yongdi-native.ts";
 import {baiyiAvailable,baiyiKey} from "./abilities/baiyi.ts";
@@ -265,7 +266,7 @@ function targets(g: Game, p: Player, card: Card, cost?:Price,measure=distances(g
       break;
   }
   return g.players.filter(t => {
-    if (t.life !== "alive") return false;
+    if (t.life !== "alive" || zhenDelayBlocked(g,t,card)) return false;
     if(over && !extraSlash(g,p,card,t.seat,cost))return false;
     if(g.scenario.training && forbidden(g,p,t,card,ids))return false;
     if (e.kind === "fireAttack") return t.hand.length > Number(t === p && ids.some(id=>p.hand.includes(id)));

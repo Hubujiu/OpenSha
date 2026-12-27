@@ -1,3 +1,4 @@
+import {zhenOriginLive} from "./abilities/zhenlue-native.ts";
 import {openJianshu} from "./abilities/jianshu-native.ts";
 import {openBaiyi} from "./abilities/baiyi.ts";
 import {seatAfter,seatRank} from "./seat-ring.ts";
@@ -349,6 +350,8 @@ function fork(g: Game): Game {
     ...(g.mouCreated?{mouCreated:[]}:{}),...(g.mouConsumed?{mouConsumed:[]}:{}),...(g.mouDamage?{mouDamage:[]}:{}),
     ...(g.haoReceipts?{haoReceipts:[]}:{}),
     ...(g.jianshuReceipt?{jianshuReceipt:{...g.jianshuReceipt,discarded:g.jianshuReceipt.discarded.slice(),losses:g.jianshuReceipt.losses.slice()}}:{}),
+    ...(g.zhenOrigins?{zhenOrigins:g.zhenOrigins.filter(o=>zhenOriginLive(g,o.card))}:{}),
+    ...(g.zhenCreated?{zhenCreated:[]}:{}),...(g.zhenVetoes?{zhenVetoes:[]}:{}),
     ...(g.xiaHits?{xiaHits:[]}:{}),
     ...(g.enduranceUse?{enduranceUse:undefined}:{}),
     ...(g.rotated!=null?{rotated:undefined}:{}),

@@ -357,6 +357,9 @@ export interface Game {
   jinglueVisited?: readonly number[];
   yongdiGrant?:import("./abilities/yongdi-native.ts").YongdiGrant;
   jianshuReceipt?:import("./abilities/jianshu-native.ts").JianshuReceipt;
+  zhenOrigins?:readonly import("./abilities/zhenlue-native.ts").ZhenOrigin[];
+  zhenCreated?:readonly import("./abilities/zhenlue-native.ts").ZhenOrigin[];
+  zhenVetoes?:readonly import("./abilities/zhenlue-native.ts").ZhenVeto[];
   hanSupplies?:{card:number;target:number}[];
   mouTickets?:readonly MouTicket[];
   mouCreated?:MouTicket[];

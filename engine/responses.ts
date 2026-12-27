@@ -1,3 +1,4 @@
+import {zhenOrigin,zhenCounterVeto} from "./abilities/zhenlue-native.ts";
 import {jinglueUse} from "./abilities/jinglue.ts";
 import {replyA} from "./abilities/h4a.ts";
 import {used14393} from "./abilities/msgs-14393.ts";
@@ -112,6 +113,7 @@ export function answer(g: Game, q: Response, reply: Reply | null,prepaid=false) 
   if(!prepaid)for (const card of costs) {
     processCard(g,card,detach(g,p,card,card===costs[0]));
   }
+  if(q.kind==="counter")zhenOrigin(g,actor,reply.card,def(g,reply),costs);
   emit(g, { type: "respond", actor, card: reply.card, as: reply.as }); replyA(g);
   recordBenxiCounter(g,q,reply);
   dispatch(g,{point:"打出时",actor,card:reply.card,as:reply.as});
@@ -166,7 +168,7 @@ export function resolveReply(g: Game, q: Response, reply: Reply | null) {
       const chain = q.chain ?? [];
       const use: Use = { actor, card: reply.card, target: chain.at(-1)?.actor ?? q.use.actor, as: reply.as, materials: costs };
       if(g.scenario.training && recordFamily(g,p,use))use.study=true;
-      const seats = counterable(g,actor,use.target,def(g,use)) ? seatOrder(g, g.turn.seat).filter(s => s !== actor) : [];
+      const seats = !zhenCounterVeto(g,use,def(g,use),"counter") && counterable(g,actor,use.target,def(g,use)) ? seatOrder(g, g.turn.seat).filter(s => s !== actor) : [];
       g.stack.push({ kind: "counter", use: q.use, cancelled: rule("toggle", Number(q.cancelled)) === 1, seats, chain: [...chain, use] });
       if(g.scenario.training)wisdom(g,p,use);
       for (const point of useTimings.slice(2, 8).reverse()) g.stack.push({ kind: "time", point, use });

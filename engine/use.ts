@@ -1,3 +1,4 @@
+import {zhenOrigin,zhenCounterVeto,zhenDelayBlocked} from "./abilities/zhenlue-native.ts";
 import {jinglueUse} from "./abilities/jinglue.ts";
 import {usedA} from "./abilities/h4a.ts";
 import {used14393} from "./abilities/msgs-14393.ts";
@@ -156,6 +157,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   if(g.scenario.training && has(owner,"急袭") && u.as==="顺手牵羊" && owner.fields?.includes(card))
     emit(g,{type:"skill",actor,name:"急袭"});
   if(!prepaid)for (const id of physical) move(g,id,detach(g,owner,id,id===physical[0]),table);
+  zhenOrigin(g,actor,card,def(g,u),physical);
   emit(g, { type: "play", actor, card, target: u.target, as: u.as, extra: u.extra });
   usedA(g);
   used14393(g,u);
@@ -238,7 +240,7 @@ export function beginTarget(g: Game, use: Use) {
 export function validateTarget(g: Game, use: Use) {
   const { actor, card, target } = use;
   const t = g.players[target!];
-  if (t.life === "dead") return;
+  if (t.life === "dead" || !use.judging&&zhenDelayBlocked(g,t,def(g,use))) return;
   const { effect: e, counterable } = def(g, use);
   const slash = e.kind === "attack" && e.aim === "other";
   if(g.loyalty && slash)recordTarget(g,use);
@@ -250,7 +252,7 @@ export function validateTarget(g: Game, use: Use) {
     emit(g, { type: "immune", actor: t.seat, card, as: use.as });
     return;
   }
-  if (!use.insist && (counterable || use.judging) && allowsCounter(g,actor,target,def(g,use),use.judging)) {
+  if (!use.insist && (counterable || use.judging) && !zhenCounterVeto(g,use,def(g,use),"trick") && allowsCounter(g,actor,target,def(g,use),use.judging)) {
     const seats = seatOrder(g, g.turn.seat).filter(s => g.scenario.identity || g.contest || s !== actor);
     g.stack.push({ kind: "counter", use, cancelled: false, seats });
   } else g.stack.push({ kind: "perform", use });

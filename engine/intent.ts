@@ -123,7 +123,7 @@ function benxiNear(s:Frame,p:Person,c:Command){
 }
 function allows(s: Frame, c: Command, tag: number, a: number, t: number) {
   const p = s.people[a], q = s.people[t];
-  if (!p || !q) return false;
+  if (!p || !q || s.pilot.zhenlue&&q.general==="msgs-1190-classic"&&catalog.find(row=>row[0]===effective(c))?.[1]===2) return false;
   const seats = seating(s.people.length,s.seatRing).filter(i=>s.people[i].life !== 2);
   const gap = Math.abs(seats.indexOf(a)-seats.indexOf(t));
   const paid = a === s.actor ? c.costs : [];
