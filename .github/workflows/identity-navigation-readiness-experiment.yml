@@ -1,0 +1,85 @@
+name: Identity navigation readiness repeat experiment
+on:
+  push:
+    branches: ['dot/identity-navigation-readiness-experiment']
+    paths: ['.github/workflows/identity-navigation-readiness-experiment.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 858789546d70adca47e9cdf94b30afcf20affd86
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Install repository-pinned NSH
+        run: ./tools/ci/install.ps1 -Job code
+      - name: Interleave exact old and new trees with normal 4 worker scheduling
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $candidate = (Get-Location).Path
+          $baseline = Join-Path $env:RUNNER_TEMP 'opensha-navigation-baseline'
+          $reports = Join-Path $candidate '.nsh/ci/navigation-experiment'
+          New-Item -ItemType Directory -Force $reports | Out-Null
+          git worktree add --detach $baseline f65c19743d59d145dcb8905dd910acbafffdb816
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          function Test-Exact($root, $side, $mode, $round, $pin, $tree) {
+            Push-Location $root
+            try {
+              $headNow = git rev-parse HEAD
+              $treeNow = git rev-parse 'HEAD^{tree}'
+              if ($headNow -ne $pin -or $treeNow -ne $tree) { throw 'Unexpected tree' }
+              $report = Join-Path $reports "$side-$mode-$round.xml"
+              $a = @('test','--jobs','4','--junit',$report)
+              if ($mode -eq 'file') { $a = @('test','tests/identity-modes.test.ts','--jobs','4','--junit',$report) }
+              $timer = [System.Diagnostics.Stopwatch]::StartNew()
+              & nsh.exe @a *> (Join-Path $reports "$side-$mode-$round.log")
+              $result = $LASTEXITCODE
+              $timer.Stop()
+              if (!(Test-Path $report)) { throw "Missing junit $report" }
+              [xml]$xml = Get-Content -Raw $report
+              $cases = $xml.SelectNodes('//testcase')
+              $failures = @($cases | Where-Object {$_.failure -or $_.error -or $_.skipped})
+              $target = @($cases | Where-Object {$_.name -eq 'a failed replacement write keeps the previous data and reports the in-memory match'})
+              if ($target.Count -ne 1 -or ($mode -eq 'file' -and $cases.Count -ne 16) -or ($mode -eq 'full' -and $cases.Count -lt 800)) { throw 'Incomplete or wrong suite' }
+              foreach ($f in $failures) { Write-Host "FAILURE $side $mode $round $($f.OuterXml)" }
+              $summary = [ordered]@{side=$side;mode=$mode;round=$round;head=$headNow;tree=$treeNow;cases=$cases.Count;exit=$result;failed=@($failures | ForEach-Object {$_.name});targetPassed=(!$target[0].failure -and !$target[0].error -and !$target[0].skipped);elapsedMs=$timer.ElapsedMilliseconds}
+              Write-Host ("NAV_RESULT "+($summary | ConvertTo-Json -Compress))
+              if ($result -ne 0 -and $failures.Count -eq 0) { throw 'Nonzero exit without recorded failure' }
+              if ($result -eq 0 -and $failures.Count -ne 0) { throw 'Successful exit with failed test' }
+              git diff --exit-code HEAD
+              if ($LASTEXITCODE -ne 0) { throw 'Source tree changed' }
+              return [int]$result
+            } finally { Pop-Location }
+          }
+          $newFailed = $false
+          foreach ($mode in @('file','full')) {
+            $rounds = if ($mode -eq 'file') { @(1,2,3) } else { @(1,2) }
+            foreach ($round in $rounds) {
+              if ($round % 2 -eq 1) {
+                $before = Test-Exact $baseline 'old' $mode $round 'f65c19743d59d145dcb8905dd910acbafffdb816' '44076ffb41120154d01c94a5bc6a22b452469ab8'
+                $after = Test-Exact $candidate 'new' $mode $round '858789546d70adca47e9cdf94b30afcf20affd86' 'c25fd595956897e93d6c917fa007abfe32c7eaa9'
+              } else {
+                $after = Test-Exact $candidate 'new' $mode $round '858789546d70adca47e9cdf94b30afcf20affd86' 'c25fd595956897e93d6c917fa007abfe32c7eaa9'
+                $before = Test-Exact $baseline 'old' $mode $round 'f65c19743d59d145dcb8905dd910acbafffdb816' '44076ffb41120154d01c94a5bc6a22b452469ab8'
+              }
+              if ($after -ne 0) { $newFailed = $true }
+            }
+          }
+          if ($newFailed) { exit 1 }
+      - name: Preserve comparison reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: identity-navigation-readiness-experiment
+          path: .nsh/ci/navigation-experiment/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
