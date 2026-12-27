@@ -47,8 +47,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Old exact roster controls and new complete canonical match proof
         run: |
-          nsh.exe test tests/caoang-pilot.test.ts tests/h110-cohort.test.ts tests/qingjian-migration.test.ts tests/zhou-classic-pilot.test.ts tests/hero-pilot.test.ts --jobs 4
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($file in @("tests/caoang-pilot.test.ts","tests/h110-cohort.test.ts","tests/qingjian-migration.test.ts","tests/zhou-classic-pilot.test.ts","tests/hero-pilot.test.ts")) {
+            nsh.exe test $file --jobs 4
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
           node tools/compare-preflight/real-action.mjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           git diff --exit-code HEAD
