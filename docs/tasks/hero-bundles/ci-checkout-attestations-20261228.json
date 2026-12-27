@@ -1,6 +1,6 @@
 {
   "schema": "opensha-ci-checkout-tree-attestations/1",
-  "checkedAt": "2026-12-27T19:54:42.485Z",
+  "checkedAt": "2026-12-27T20:11:13.460Z",
   "method": "Actual GitHub Actions checkout logs read by job ID, each exact tested synthetic merge commit and PR head fetched using Git data commit GET, compare tree SHA; no actual main merge. The result pertains to the tested exact source tree and stated job only; no whole-hero approvals, media rights or live dispatch.",
   "receipts": [
     {
@@ -374,6 +374,30 @@
       "job": 161296033713,
       "conclusion": "success",
       "scope": "866/866 code75.3s proof381.5s; cumulative identity48 program candidate with narrow status9, guarded repeat proof; whole-hero/media not approved"
+    },
+    {
+      "pr": "110",
+      "head": "44df41e3b696b6e4d2acfee96d7aeb2fa5e12971",
+      "checkout": "f5532c4e05a9245a832f6cdaf0c116585e57b8d2",
+      "headTree": "e543625ce76b6fb50babd02e2423a165985eee2f",
+      "checkoutTree": "e543625ce76b6fb50babd02e2423a165985eee2f",
+      "equal": true,
+      "run": 52163619290,
+      "job": 161302064166,
+      "conclusion": "failure",
+      "scope": "858/863 before proof; five JUnit old exact-pilot-roster cases, identified after artifact inspection; targeted seven-game proof distinct, trial ordinary registry isolation requires repair; no whole-hero approval"
+    },
+    {
+      "pr": "113",
+      "head": "11cdad8eb20047ffc0cd37e9e69ffdc3f0834ed0",
+      "checkout": "91c9eb1b08ea2beea6d5cd3954add3c74f79b656",
+      "headTree": "f7a5f4cc2b3c94b9c81f7bcedf8206b55788aa8a",
+      "checkoutTree": "f7a5f4cc2b3c94b9c81f7bcedf8206b55788aa8a",
+      "equal": true,
+      "run": 52164338512,
+      "job": 161304351928,
+      "conclusion": "failure",
+      "scope": "NSH typecheck failed before headless: chen-judge-check.ts18 TS2367 ghost skill string comparison union no overlap. Host/Kernel/Frame decoder evidence separate; no cumulative49 approval"
     }
   ]
 }
