@@ -1,0 +1,23 @@
+{
+  "schema": "opensha-i50-yang-standard-receipt/1",
+  "candidate": "39ff1cff2ecb3cb184932a857896755369216a5d",
+  "tree": "62a48aa78086515f7cdb1673eac65270107227b9",
+  "actualCheckout": "9b8481eb92fb2f782701b45b05a89a23da1ad7d4",
+  "checkoutTree": "62a48aa78086515f7cdb1673eac65270107227b9",
+  "coordinatorAttestation": "d563c1746c0019623eef89b1ca89f74c16b00142",
+  "draftPR": 138,
+  "run": 52186053408,
+  "job": 161374533466,
+  "actual": {
+    "tests": 869,
+    "passed": 869,
+    "codeSeconds": 65.1,
+    "proofSeconds": 391.7
+  },
+  "mandatory": "tools/verify.mjs invokes h2-yang (original probe, fixed nine games and negative classes, strict legacy wire); standard tail omits inner per-game hashes; those independently verified on exact candidate short and exact predecessor targeted",
+  "shortReceipt": "bc1fd483a90dfe42f78722c58502d9586d3b3903",
+  "targetedReceipt": "11562428639ee403224f151f48948e43cb065b37",
+  "structuralReceipt": "a41d4a855a9dfc2b75c67f89de665f41709a4b63",
+  "knownOldGenericIssue": "ea0f837adbac3924747781c43e0c61cd589bb18d",
+  "qualification": "cumulative identity50 program candidate only, no merged main/shared production, no whole-hero acceptance. Source frozen classic identity, historical ranked not authorized; image/voice/rights/actual playback/independent review unverified."
+}
