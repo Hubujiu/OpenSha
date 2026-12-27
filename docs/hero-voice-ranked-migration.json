@@ -1,0 +1,155 @@
+{
+  "schema": "opensha.hero-voice-ranked-migration/1",
+  "base": "e0a1052840f0fdcbc250526fea350053b55cdd36",
+  "routeIdentityMigration": "ad7c4d24b6a3f9f2f0902a641730ebbe1e58fc0c",
+  "scope": "in-memory exact source patch, Node v24.24.0 vm + TypeScript strip, 150 project modules, no NSH actual device or Lean run",
+  "patch": "hero-voice-ranked-migration.patch",
+  "files": [
+    {
+      "path": "engine/voice-origin.ts",
+      "patchedSha256": "df7cd767d5c1affc13ddf9ddb844f57d22df7dd4eec1f6b30dc70aa43a1fde28",
+      "baseSha256": null
+    },
+    {
+      "path": "ui/hero-voice.ts",
+      "patchedSha256": "d4c005cf7215544e69b8e8f4f4d719fde133e870c7874362398dacd5b08d0848",
+      "baseSha256": "b0731d7ada8ba6618ae86c30f6a160a93367d82c45a038f2452600b897c71108"
+    },
+    {
+      "path": "engine/model.ts",
+      "patchedSha256": "45ea4c78b2700c2afe6e468c9f0ab981ef50edeb9b182b9f92d9882e4c7f8661",
+      "baseSha256": "318250d6269711c1982636208aec3f478525d6189bf24a19548ab8ad61101bfe"
+    },
+    {
+      "path": "engine/identity.ts",
+      "patchedSha256": "6c0e13d9cf36955549168c416ebeceb7be5ea672229ad58344653d7571510a21",
+      "baseSha256": "4f84ccb9513fe7fa82bdc9cec12cf43ba6b9c623b412018b7b0fefd84278461f"
+    },
+    {
+      "path": "engine/contest/opening.ts",
+      "patchedSha256": "f59d546577142b032371b142be9cb33a8d8822e0d2807eeccb175ff27872c565",
+      "baseSha256": "a2755bac86915495a53295da6515adc21d9cce83e1552567b3146edec80e607b"
+    },
+    {
+      "path": "engine/zones.ts",
+      "patchedSha256": "d65d4c13f8e1cc36489b6422d6fd3a88bdf8540185e46744a7d1b45212960e60",
+      "baseSha256": "70846162bf9b733af30370b7d235d9e0bf86be588b06865a8580ad87703000ca"
+    },
+    {
+      "path": "tests/hero-voice-ranked-migration.test.ts",
+      "patchedSha256": "f066a2d4343f1ac54976d25a3725565607ca27372b18c09d230f38e4e98c8723",
+      "baseSha256": null
+    }
+  ],
+  "results": [
+    {
+      "versionKey": "msgs-4743-classic",
+      "seed": 1,
+      "moves": 131,
+      "opening": 1,
+      "confirmedOwnerDeath": 1,
+      "result": 1,
+      "skillEvents": 6,
+      "matchedOriginalSkillRoute": true,
+      "restoreNoReplay": true,
+      "duplicateNoReplay": true,
+      "approvedAudioAvailable": false
+    },
+    {
+      "versionKey": "msgs-4367-classic",
+      "seed": 5,
+      "moves": 325,
+      "opening": 1,
+      "confirmedOwnerDeath": 1,
+      "result": 1,
+      "skillEvents": 11,
+      "matchedOriginalSkillRoute": true,
+      "restoreNoReplay": true,
+      "duplicateNoReplay": true,
+      "approvedAudioAvailable": false
+    },
+    {
+      "versionKey": "msgs-13237-classic",
+      "seed": 5,
+      "moves": 76,
+      "opening": 1,
+      "confirmedOwnerDeath": 0,
+      "result": 1,
+      "skillEvents": 4,
+      "matchedOriginalSkillRoute": true,
+      "restoreNoReplay": true,
+      "duplicateNoReplay": true,
+      "approvedAudioAvailable": false
+    },
+    {
+      "versionKey": "msgs-3670-classic",
+      "seed": 5,
+      "moves": 87,
+      "opening": 1,
+      "confirmedOwnerDeath": 0,
+      "result": 1,
+      "skillEvents": 12,
+      "matchedOriginalSkillRoute": true,
+      "restoreNoReplay": true,
+      "duplicateNoReplay": true,
+      "approvedAudioAvailable": false
+    },
+    {
+      "versionKey": "msgs-3807-classic",
+      "seed": 17,
+      "moves": 118,
+      "opening": 1,
+      "confirmedOwnerDeath": 1,
+      "result": 1,
+      "skillEvents": 8,
+      "matchedOriginalSkillRoute": true,
+      "restoreNoReplay": true,
+      "duplicateNoReplay": true,
+      "approvedAudioAvailable": false
+    },
+    {
+      "versionKey": "msgs-12409-classic",
+      "seed": 4,
+      "moves": 162,
+      "opening": 1,
+      "confirmedOwnerDeath": 1,
+      "result": 1,
+      "skillEvents": 4,
+      "matchedOriginalSkillRoute": true,
+      "restoreNoReplay": true,
+      "duplicateNoReplay": true,
+      "approvedAudioAvailable": false
+    },
+    {
+      "versionKey": "msgs-17464-classic",
+      "seed": 4,
+      "moves": 136,
+      "opening": 1,
+      "confirmedOwnerDeath": 1,
+      "result": 1,
+      "skillEvents": 3,
+      "matchedOriginalSkillRoute": true,
+      "restoreNoReplay": true,
+      "duplicateNoReplay": true,
+      "approvedAudioAvailable": false
+    }
+  ],
+  "total": {
+    "rankedVersions": 7,
+    "fullGames": 7,
+    "opening": 7,
+    "result": 7,
+    "confirmedOwnerDeath": 5,
+    "skillEvents": 48
+  },
+  "notProven": [
+    "actual I2 branch integration",
+    "hosted CI, Lean and NSH",
+    "all death branches: two surviving target heroes did not die in these seeds",
+    "licensed assets",
+    "device audio and audible start",
+    "subtitle synchronization",
+    "formal hero acceptance"
+  ],
+  "followup": "Apply patch only to exact e0a105 base or port to newer I2 preserving all current rule changes. In tools/verify-ranked.mjs retain original strict skill-array comparison by filtering observed to address.kind===skill; keep independent lifecycle test. Then port ui/voice-playback.ts and ui/media.ts wiring from I94 preserving pairs mode and run full CI. No committed I2 changes."
+}
