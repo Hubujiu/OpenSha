@@ -10,11 +10,16 @@ import type {Attack,Game,Judge} from "../engine/model.ts";
 import {pilotRegistry} from "../standard/hero-pilot.ts";
 import {maJunVersion} from "../engine/abilities/jingxie-overlay.ts";
 
-test("[sk-2458] actual v3 Bagua identity: club succeeds and spade falls through to real evade, save restores",()=>{
- const r=baguaReplay(1,120,false);expect(r.selected).toBe(true);expect(r.upgrades).toBeGreaterThan(0);expect(r.stale).toBeGreaterThan(0);
+test("[sk-2458] actual v3 Bagua identity: club succeeds and spade falls through to real evade",()=>{
+ // Exact seed 1 reaches diamond at revision 23, spade at 32 and club at 48.
+ // Terminal and full-length cold restore are asserted by the mandatory Node/Lean proof driver.
+ const r=baguaReplay(1,50,false);expect(r.selected).toBe(true);expect(r.upgrades).toBeGreaterThan(0);expect(r.stale).toBeGreaterThan(0);
  expect(r.judgments.some(j=>j.suit==="♣"&&j.success&&j.next==="play"&&j.armor===149)).toBe(true);
  expect(r.judgments.some(j=>j.suit==="♠"&&!j.success&&j.next==="evade")).toBe(true);expect(r.judgments.some(j=>j.suit==="♦"&&j.success)).toBe(true);
- expect(r.match.state.result).not.toBe(null);expect(encode(restore(mode,encode(r.match)))).toBe(encode(r.match));
+});
+test("Bagua real upgraded prefix save restores byte-for-byte",()=>{
+ const r=baguaReplay(1,20,false);expect(r.selected).toBe(true);expect(r.upgrades).toBeGreaterThan(0);
+ expect(encode(restore(mode,encode(r.match)))).toBe(encode(r.match));
 });
 test("Bagua exact judgment suit: old red unchanged, upgraded club succeeds",()=>{
  expect(baguaSuccess(false,"♥")).toBe(true);expect(baguaSuccess(false,"♦")).toBe(true);expect(baguaSuccess(false,"♣")).toBe(false);expect(baguaSuccess(false,"♠")).toBe(false);

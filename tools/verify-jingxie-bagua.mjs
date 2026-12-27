@@ -14,7 +14,18 @@ const results=[],mutants=[];
 for(const seed of [1,11,29]){
  const {match,trace,...stats}=baguaReplay(seed);assert.ok(match.state.result&&stats.selected&&stats.upgrades&&stats.judgments.length);assert.equal(encode(restore(mode,encode(match))),encode(match));
  const raw=JSON.stringify(trace)+"\n";results.push({seed,steps:trace.moves.length,winner:match.state.result,traceSHA:hash(raw),saveSHA:hash(encode(match)),lean:verify(raw,"real"),...stats});
- if(seed===1){const i=trace.moves.findIndex(x=>x.next.jingxie.issued.some(e=>e.card===149));assert.ok(i>0);
+ if(seed===1){
+  // Exact assertions formerly in the long NSH callback. Preserve the same
+  // full seed, behavior, terminal result, and byte-identical cold restore.
+  assert.ok(stats.stale>0);
+  assert.ok(stats.judgments.some(j=>j.suit==="♣"&&j.success&&j.next==="play"&&j.armor===149));
+  assert.ok(stats.judgments.some(j=>j.suit==="♠"&&!j.success&&j.next==="evade"));
+  assert.ok(stats.judgments.some(j=>j.suit==="♦"&&j.success));
+  assert.equal(trace.moves.length,103);
+  assert.equal(match.state.result,"反贼");
+  assert.equal(hash(raw),"95926840181f2d752d5029296531557b2f6d72df824db2e6e8d003899e03f423");
+  assert.equal(hash(encode(match)),"0fa0c0779a259e478d31b754f72a3c0cee5b75ce3cc08a99d8de318b97afc2f2");
+  const i=trace.moves.findIndex(x=>x.next.jingxie.issued.some(e=>e.card===149));assert.ok(i>0);
   const change=(kind,f)=>{const t=structuredClone(trace);f(t);const raw=JSON.stringify(t)+"\n";mutants.push({kind,sha:hash(raw),lean:verify(raw,kind)});};
   change("v3-loses-mode",t=>delete t.moves[i].next.jingxie.baguaEnabled);
   change("wrong-bagua-copy",t=>t.moves[i].next.jingxie.issued.find(e=>e.card===149).card=148);
