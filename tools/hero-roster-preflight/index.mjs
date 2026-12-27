@@ -127,7 +127,7 @@ const chun={row:{skills:["msgs-2475-classic/sk-2476"],name:"msgs-2475-classic",h
  imported:'import {chunHero,chunSkill} from "../engine/abilities/h4b-chun-binding.ts";',
  profile:"{...chunHero,skills:[chunSkill]}"};
 const extensionScopes=Object.freeze({"i37-zhen":Object.freeze([zhen]),"i37-zhen-chun":Object.freeze([zhen,chun])});
-function patchFile(source,path){
+export function patchFile(source,path){
  const prefix="diff --git a/"+path+" b/"+path+"\n",matches=source.split(prefix);
  if(matches.length!==2)throw Error("exact producer patch file required");
  const section=matches[1].split(/^diff --git /m)[0],lines=section.split("\n");
@@ -151,46 +151,50 @@ function uniqueReplace(source,needle,replacement){
 const genLine=rows=>"export const pilotRoster = "+JSON.stringify(rows)+" as const;";
 const leanRow=r=>"  ⟨"+JSON.stringify(r.name)+","+JSON.stringify(r.faction)+","+JSON.stringify(r.gender)+","+r.hp+","+JSON.stringify(r.skills)+"⟩";
 const tail37=additions.at(-1);
-function check37(readBaseline,readCandidate,scope){
- const specs=extensionScopes[scope],errs=[],bad=(code,path,detail)=>errs.push({code,path,detail}),req=(ok,code,path,detail)=>{if(!ok)bad(code,path,detail);};
+export function checkConfiguredAppend(readBaseline,readCandidate,scope,config){
+ const {specs,baselineRows,baselineActive,priorBindings,priorAppend,fixtureCommentFrom,fixtureCommentTo,baselineRosterSha256,verifiedSuffix}=config;
+ const errs=[],bad=(code,path,detail)=>errs.push({code,path,detail}),req=(ok,code,path,detail)=>{if(!ok)bad(code,path,detail);};
  const inspect=(fn,code,path)=>{try{return fn()}catch(e){bad(code,path,String(e.message));return null;}};
  const base=inspect(()=>roster(readBaseline(generated)),"baseline37-invalid",generated);
  if(!base)return result(scope,errs);
- req(base.length===37&&uniq(base.map(r=>r.name))&&same(base.slice(35),additions)&&same(base.map(r=>r.name).sort(),[...prefix37Active].sort()),"baseline37-not-exact",generated,"old verified 37 key set and two prior exact rows required");
- const newRows=specs.map(s=>s.row),final=[...base,...newRows],finalActive=[...prefix37Active,...newRows.map(r=>r.name)];
+ req(base.length===baselineRows&&uniq(base.map(r=>r.name))&&same(base.map(r=>r.name).sort(),[...baselineActive].sort())&&(!verifiedSuffix||same(base.slice(35),verifiedSuffix))&&(!baselineRosterSha256||createHash("sha256").update(JSON.stringify(base)).digest("hex")===baselineRosterSha256),"baseline37-not-exact",generated,"old verified baseline exact keys and declared roster fingerprint required");
+ const lastPrevious=base.at(-1);
+ const newRows=specs.map(s=>s.row),final=[...base,...newRows],finalActive=[...baselineActive,...newRows.map(r=>r.name)];
+ req(uniq(final.map(r=>r.name)),"duplicate-declared-scope",generated,"manifest additions must be distinct from baseline");
  const actual=inspect(()=>roster(readCandidate(generated)),"generated-invalid",generated);
  if(actual){
   req(uniq(actual.map(r=>r.name)),"duplicate-generated-key",generated,"unique complete candidate keys required");
-  req(same(actual.slice(0,37),base),"old37-roster-prefix-changed",generated,"all exact 37 old rows and their order are immutable");
-  req(same(actual.slice(37),newRows),"wrong-append-scope",generated,"only declared exact row(s) in order");
+  req(same(actual.slice(0,baselineRows),base),"old37-roster-prefix-changed",generated,"all exact old rows and their order are immutable");
+  req(same(actual.slice(baselineRows),newRows),"wrong-append-scope",generated,"only declared exact row(s) in order");
   inspect(()=>req(readCandidate(generated)===uniqueReplace(readBaseline(generated),genLine(base),genLine(final)),"other-generated-source-changed",generated,"only append generated roster row(s)"),"generated-unsupported-structure",generated);
  }
  inspect(()=>{
-  const previous=readBaseline(formalRoster),last=leanRow(tail37)+"]";
-  const newTail=leanRow(tail37)+",\n"+newRows.map(leanRow).join(",\n")+"]";
+  const previous=readBaseline(formalRoster),last=leanRow(lastPrevious)+"]";
+  const newTail=leanRow(lastPrevious)+",\n"+newRows.map(leanRow).join(",\n")+"]";
   req(readCandidate(formalRoster)===uniqueReplace(previous,last,newTail),"lean-roster-not-append-only",formalRoster,"preserve exact Lean 37-row prefix and append same declared rows");
  },"lean-roster-invalid",formalRoster);
  inspect(()=>{
   const old=readBaseline(registry),next=readCandidate(registry);
-  const newAppend=oldAppend.replace("] as const;",","+specs.map(s=>s.profile).join(",")+"] as const;");
+  const newAppend=priorAppend.replace("] as const;",","+specs.map(s=>s.profile).join(",")+"] as const;");
   const withImports=uniqueReplace(old,oldH4,specs.map(s=>s.imported).join("\n")+"\n"+oldH4);
-  req(next===uniqueReplace(withImports,oldAppend,newAppend),"registry37-not-append-only",registry,"preserve all old registry/active order and mode/profile checks, append exact new binding only");
+  req(next===uniqueReplace(withImports,priorAppend,newAppend),"registry37-not-append-only",registry,"preserve all old registry/active order and mode/profile checks, append exact new binding only");
  },"registry37-invalid",registry);
- for(const [path,sha] of [...bindingPaths,...specs.map(s=>s.binding)])inspect(()=>req(blob(readCandidate(path))===sha,"binding-bytes-changed",path,"exact producer binding expected"),"binding-missing",path);
+ for(const [path,sha] of [...priorBindings,...specs.map(s=>s.binding)])inspect(()=>req(blob(readCandidate(path))===sha,"binding-bytes-changed",path,"exact producer binding expected"),"binding-missing",path);
  inspect(()=>{
   const old=readBaseline(fixture),next=readCandidate(fixture);
-  req(same(literalArray(old,"export const expectedPilotRoster"),base)&&same(literalArray(old,"const expectedActive"),prefix37Active),"baseline37-fixture-invalid",fixture,"old independent fixture must match exact verified baseline");
+  req(same(literalArray(old,"export const expectedPilotRoster"),base)&&same(literalArray(old,"const expectedActive"),baselineActive),"baseline37-fixture-invalid",fixture,"old independent fixture must match exact verified baseline");
   req(same(literalArray(next,"export const expectedPilotRoster"),final)&&same(literalArray(next,"const expectedActive"),finalActive),"fixture37-mismatch",fixture,"keep every old row/active order and append exact declared keys");
-  let expected=uniqueReplace(old,previousFixtureComment,newFixtureComment);
-  expected=uniqueReplace(expected,"  "+JSON.stringify(tail37)+",\n] as const;","  "+JSON.stringify(tail37)+",\n"+newRows.map(r=>"  "+JSON.stringify(r)+",").join("\n")+"\n] as const;");
-  expected=uniqueReplace(expected,"  "+JSON.stringify(tail37.name)+",\n] as const;","  "+JSON.stringify(tail37.name)+",\n"+newRows.map(r=>"  "+JSON.stringify(r.name)+",").join("\n")+"\n] as const;");
+  let expected=old;
+  if(fixtureCommentFrom!==fixtureCommentTo)expected=uniqueReplace(expected,fixtureCommentFrom,fixtureCommentTo);
+  expected=uniqueReplace(expected,"  "+JSON.stringify(lastPrevious)+",\n] as const;","  "+JSON.stringify(lastPrevious)+",\n"+newRows.map(r=>"  "+JSON.stringify(r)+",").join("\n")+"\n] as const;");
+  expected=uniqueReplace(expected,"  "+JSON.stringify(lastPrevious.name)+",\n] as const;","  "+JSON.stringify(lastPrevious.name)+",\n"+newRows.map(r=>"  "+JSON.stringify(r.name)+",").join("\n")+"\n] as const;");
   req(next===expected,"fixture37-nonappend-edit",fixture,"do not weaken any previous fixture assertion");
  },"fixture37-invalid",fixture);
  for(const path of guardedTests)inspect(()=>{
   let expected=readBaseline(path);
   if(path==="tests/qingjian-migration.test.ts"){
-   const before="  expect(pilotRoster.slice(35).map(x=>x.name)).toEqual("+JSON.stringify(additions.map(r=>r.name))+");";
-   const after="  expect(pilotRoster.slice(35).map(x=>x.name)).toEqual("+JSON.stringify([...additions,...newRows].map(r=>r.name))+");";
+   const before="  expect(pilotRoster.slice(35).map(x=>x.name)).toEqual("+JSON.stringify(base.slice(35).map(r=>r.name))+");";
+   const after="  expect(pilotRoster.slice(35).map(x=>x.name)).toEqual("+JSON.stringify([...base.slice(35),...newRows].map(r=>r.name))+");";
    expected=uniqueReplace(expected,before,after);
   }
   const text=readCandidate(path);
@@ -199,6 +203,7 @@ function check37(readBaseline,readCandidate,scope){
  },"old37-test-invalid",path);
  return result(scope,errs,{baselineRows:base.length,candidateRows:actual?.length??null,expectedRows:final.length});
 }
+function check37(readBaseline,readCandidate,scope){return checkConfiguredAppend(readBaseline,readCandidate,scope,{specs:extensionScopes[scope],baselineRows:37,baselineActive:prefix37Active,priorBindings:bindingPaths,priorAppend:oldAppend,fixtureCommentFrom:previousFixtureComment,fixtureCommentTo:newFixtureComment,verifiedSuffix:additions});}
 export function check(readBaseline,readCandidate,scope){
  return Object.hasOwn(extensionScopes,scope)?check37(readBaseline,readCandidate,scope):checkLegacy(readBaseline,readCandidate,scope);
 }

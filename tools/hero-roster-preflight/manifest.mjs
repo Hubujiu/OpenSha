@@ -1,0 +1,96 @@
+import assert from "node:assert/strict";
+import {createHash} from "node:crypto";
+import {readFileSync} from "node:fs";
+import {execFileSync} from "node:child_process";
+import {resolve} from "node:path";
+import {performance} from "node:perf_hooks";
+import {checkConfiguredAppend,gitRead,patchFile} from "./index.mjs";
+const hash=x=>createHash("sha256").update(x).digest("hex");
+const blob=x=>{const b=Buffer.from(x,"utf8");return createHash("sha1").update("blob "+b.length+"\0").update(b).digest("hex");};
+const oid=/^[a-f0-9]{40}$/,digest=/^[a-f0-9]{64}$/,identifier=/^[A-Za-z_$][A-Za-z0-9_$]*$/,key=/^msgs-[1-9][0-9]*-[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/,bindingPath=/^engine\/abilities\/[A-Za-z0-9_-]+\.ts$/,patchPath=/^docs\/tasks\/hero-bundles\/patches\/[A-Za-z0-9_.-]+\.patch$/;
+function exact(value,keys,label){
+ assert.ok(value&&typeof value==="object"&&!Array.isArray(value),label+" object");
+ assert.deepEqual(Object.keys(value).sort(),keys.slice().sort(),label+" fields");return value;
+}
+const matches=(value,re,label)=>assert.ok(typeof value==="string"&&re.test(value),label);
+const unique=(arr,label)=>assert.equal(new Set(arr).size,arr.length,label+" uniqueness");
+function profile(p,added=false){
+ exact(p,["path","blob","hero","skills"],"profile");matches(p.path,bindingPath,"binding path");matches(p.blob,oid,"binding blob");matches(p.hero,identifier,"hero identifier");
+ if(!added&&Object.hasOwn(p.skills,"collection")){exact(p.skills,["collection"],"skills");matches(p.skills.collection,identifier,"collection identifier");}
+ else {exact(p.skills,["symbols"],"skills");assert.ok(Array.isArray(p.skills.symbols)&&p.skills.symbols.length>=1&&p.skills.symbols.length<=8);for(const s of p.skills.symbols)matches(s,identifier,"skill identifier");unique(p.skills.symbols,"skill identifiers");}
+ return p;
+}
+function profileExpr(p){return "{..."+p.hero+",skills:"+(p.skills.collection??"["+p.skills.symbols.join(",")+"]")+"}";}
+function importExpr(p){return "import {"+[p.hero,...p.skills.symbols].join(",")+'} from "../'+p.path+'";';}
+function comments(text){assert.ok(typeof text==="string"&&text.length<=1000&&text.split("\n").every(s=>s.startsWith("// ")&&!s.includes("\r")),"comment-only fixture change");}
+export function parseManifest(raw,trustedSha){
+ matches(trustedSha,digest,"independently trusted manifest SHA256");
+ assert.equal(hash(raw),trustedSha,"manifest bytes do not match trusted SHA256");
+ const m=JSON.parse(raw.toString("utf8"));exact(m,["schema","scope","baseline","candidate","append","fixtureComment"],"manifest");
+ assert.equal(m.schema,"opensha-roster-scope/1");matches(m.scope,/^[a-z0-9-]{1,80}$/,"scope");
+ const b=exact(m.baseline,["commit","tree","rows","rosterSha256","active","profiles"],"baseline");
+ const t=exact(m.candidate,["commit","tree"],"candidate");
+ for(const x of [b,t]){matches(x.commit,oid,"commit");matches(x.tree,oid,"tree");}
+ matches(b.rosterSha256,digest,"baseline roster SHA256");assert.ok(Number.isSafeInteger(b.rows)&&b.rows>=37&&b.rows<=10000,"known append-only baseline family");
+ assert.ok(Array.isArray(b.active)&&b.active.length===b.rows);for(const id of b.active)matches(id,key,"active key");unique(b.active,"baseline active");
+ assert.ok(Array.isArray(b.profiles)&&b.profiles.length===b.rows-35,"prior appended profile count");b.profiles.forEach(p=>profile(p));
+ assert.ok(Array.isArray(m.append)&&m.append.length>=1&&m.append.length<=32,"explicit new scope, max32");
+ for(const a of m.append){
+  exact(a,["row","displayName","revision","profile","source"],"append");
+  const r=exact(a.row,["skills","name","hp","gender","faction"],"row");matches(r.name,key,"version key");
+  assert.ok(Number.isSafeInteger(r.hp)&&r.hp>0&&r.hp<=99);assert.ok(["男","女"].includes(r.gender));assert.ok(["魏","蜀","吴","群","神","晋","其他"].includes(r.faction));
+  assert.ok(typeof a.displayName==="string"&&a.displayName.trim()===a.displayName&&a.displayName.length>0&&a.displayName.length<=40);
+  assert.ok(Number.isSafeInteger(a.revision)&&a.revision>0);
+  profile(a.profile,true);assert.ok(Array.isArray(r.skills)&&r.skills.length===a.profile.skills.symbols.length);
+  for(const id of r.skills){assert.ok(typeof id==="string"&&id.startsWith(r.name+"/")&&/^sk-[1-9][0-9]*$/.test(id.slice(r.name.length+1)),"exact printed skill key");}unique(r.skills,"skill keys");
+  const source=exact(a.source,Object.hasOwn(a.source,"patch")?["commit","patch"]:["commit"],"producer");matches(source.commit,oid,"producer commit");
+  if(source.patch){exact(source.patch,["path","sha256"],"producer patch");matches(source.patch.path,patchPath,"patch path");matches(source.patch.sha256,digest,"patch SHA256");}
+ }
+ const all=[...b.profiles,...m.append.map(a=>a.profile)];unique(all.map(p=>p.path),"binding paths");unique(all.map(p=>p.hero),"hero identifiers");unique([...b.active,...m.append.map(a=>a.row.name)],"candidate scope keys");
+ exact(m.fixtureComment,["from","to"],"fixture comment");comments(m.fixtureComment.from);comments(m.fixtureComment.to);
+ return m;
+}
+export function options(m){
+ return {specs:m.append.map(a=>({row:a.row,binding:[a.profile.path,a.profile.blob],source:a.source.commit,patch:a.source.patch,imported:importExpr(a.profile),profile:profileExpr(a.profile)})),
+ baselineRows:m.baseline.rows,baselineActive:m.baseline.active,baselineRosterSha256:m.baseline.rosterSha256,
+ priorBindings:m.baseline.profiles.map(p=>[p.path,p.blob]),
+ priorAppend:"const appended=["+m.baseline.profiles.map(profileExpr).join(",")+"] as const;",
+ fixtureCommentFrom:m.fixtureComment.from,fixtureCommentTo:m.fixtureComment.to};
+}
+export function checkManifest(raw,sha,readBaseline,readCandidate){
+ const m=parseManifest(raw,sha),report=checkConfiguredAppend(readBaseline,readCandidate,m.scope,options(m));
+ for(const p of m.baseline.profiles){let observed=null;try{observed=blob(readBaseline(p.path));}catch{}if(observed!==p.blob)report.errors.push({code:"prior-binding-baseline-mismatch",path:p.path,detail:"prior declared binding differs from verified baseline"});}
+ for(const a of m.append){
+   try{
+    const s=readCandidate(a.profile.path),p=a.profile,r=a.row;
+    const record="export const "+p.hero+"={versionKey:"+JSON.stringify(r.name)+",name:"+JSON.stringify(a.displayName)+",hp:"+r.hp+",faction:"+JSON.stringify(r.faction)+",gender:"+JSON.stringify(r.gender)+",revision:"+a.revision+"} as const;";
+    assert.equal(s.split(record).length,2,"exact profile data declaration");
+    for(let i=0;i<r.skills.length;i++){
+     const id=r.skills[i].split("/")[1],prefix="export const "+p.skills.symbols[i]+"={versionKey:"+p.hero+".versionKey,id:"+JSON.stringify(id)+",key:"+JSON.stringify(r.skills[i])+",title:";
+     assert.equal(s.split(prefix).length,2,"exact printed skill declaration");
+    }
+   }catch(e){report.errors.push({code:"binding-profile-data-mismatch",path:a.profile.path,detail:String(e.message)});}
+ }
+ report.passed=report.errors.length===0;
+ return report;
+}
+const git=(root,...args)=>execFileSync("git",["-C",root,...args],{encoding:"utf8",maxBuffer:32*1024*1024}).trim();
+export function runManifest(root,raw,sha,head,checkout){
+ const start=performance.now(),m=parseManifest(raw,sha);matches(head,oid,"immutable head");assert.equal(head,m.candidate.commit,"manifest candidate head");
+ const actualBaseTree=git(root,"rev-parse",m.baseline.commit+"^{tree}"),actualHeadTree=git(root,"rev-parse",head+"^{tree}");
+ assert.equal(actualBaseTree,m.baseline.tree,"manifest verified baseline tree");assert.equal(actualHeadTree,m.candidate.tree,"manifest candidate tree");
+ const r=checkManifest(raw,sha,path=>gitRead(root,m.baseline.commit,path),path=>gitRead(root,head,path));
+ r.manifestSha256=sha;r.git={baseline:m.baseline.commit,baselineTree:actualBaseTree,head,headTree:actualHeadTree,checkout:null};
+ r.producerBindings=[];
+ for(const a of m.append){
+  const {path,blob:expected}=a.profile;let observed=null;
+  try{if(a.source.patch){const p=gitRead(root,a.source.commit,a.source.patch.path);assert.equal(hash(p),a.source.patch.sha256);observed=blob(patchFile(p,path));}else observed=blob(gitRead(root,a.source.commit,path));}catch{}
+  r.producerBindings.push({commit:a.source.commit,path,expectedBlob:expected,observedBlob:observed,...(a.source.patch?{sourcePatch:a.source.patch}:{})});
+  if(observed!==expected)r.errors.push({code:"producer-binding-source-mismatch",path,detail:"fixed independent producer source differs"});
+ }
+ if(checkout){matches(checkout,oid,"immutable checkout");const tree=git(root,"rev-parse",checkout+"^{tree}");let ancestor=true;try{git(root,"merge-base","--is-ancestor",head,checkout);}catch{ancestor=false;}r.git.checkout={commit:checkout,tree,headAncestor:ancestor,treeEqualsHead:tree===actualHeadTree};if(!ancestor||tree!==actualHeadTree)r.errors.push({code:"checkout-head-tree-mismatch",path:"git",detail:"actual checkout must match candidate tree"});}
+ r.passed=r.errors.length===0;r.elapsedMs=Number((performance.now()-start).toFixed(3));return r;
+}
+function main(args){const o={};for(let i=0;i<args.length;i+=2){assert.ok(["--root","--manifest","--manifest-sha","--head","--checkout"].includes(args[i])&&args[i+1]&&!Object.hasOwn(o,args[i]),"invalid options");o[args[i]]=args[i+1];}
+ const r=runManifest(resolve(o["--root"]??"."),readFileSync(o["--manifest"]),o["--manifest-sha"],o["--head"],o["--checkout"]);console.log(JSON.stringify(r,null,2));process.exitCode=r.passed?0:2;}
+if(import.meta.main)try{main(process.argv.slice(2))}catch(e){console.error(String(e.message));process.exitCode=2;}
