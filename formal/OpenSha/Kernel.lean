@@ -6,6 +6,7 @@ import OpenSha.Selection
 import OpenSha.Inventory
 import OpenSha.Piles
 import OpenSha.Chen
+import OpenSha.Zuoding
 
 /-!
 A command has a revision and a seat. The expansion layer proposes the next
@@ -405,7 +406,7 @@ def accepts (s : Frame) (e : Entry) : Bool :=
   Intent.debitOK s e.next e.action && Inventory.paid s e.next e.action && advances s e.next e.action &&
   decide (Closing.Required s e.next e.action) && decide (Closing.Remembers s e.next e.action) &&
   Verdict.check s e.next && e.next.check && decide (Extends s e) && decide (Issued s e) &&
-  decide (e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true ∧ sunLiuMatches s e.next e.action = true ∧ Chen.ledgerMatches s e.next e.action = true ∧ Huomo.ledgerMatches s e.next e.action = true)
+  decide (e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true ∧ sunLiuMatches s e.next e.action = true ∧ Chen.ledgerMatches s e.next e.action = true ∧ Huomo.ledgerMatches s e.next e.action = true ∧ Zuoding.ledgerMatches s e.next e.action = true)
 
 def commit (s : Frame) (e : Entry) : Frame := if accepts s e then e.next else s
 
@@ -433,7 +434,7 @@ structure Transition (s : Frame) (e : Entry) : Prop where
   valid : e.next.Safe
   extensions : Extends s e
   issued : Issued s e
-  converts : e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true ∧ sunLiuMatches s e.next e.action = true ∧ Chen.ledgerMatches s e.next e.action = true ∧ Huomo.ledgerMatches s e.next e.action = true
+  converts : e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true ∧ sunLiuMatches s e.next e.action = true ∧ Chen.ledgerMatches s e.next e.action = true ∧ Huomo.ledgerMatches s e.next e.action = true ∧ Zuoding.ledgerMatches s e.next e.action = true
 
 theorem accepts_iff (s : Frame) (e : Entry) : accepts s e = true ↔ Transition s e := by
   simp only [accepts, advances, Bool.and_eq_true, authorizes_iff, Selection.check_iff, Inventory.paid_iff,deckOrder_iff, decide_eq_true_eq, advance_iff,

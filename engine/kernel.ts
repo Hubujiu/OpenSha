@@ -1,3 +1,4 @@
+import {zuodingHold,zuodingLedger} from "./abilities/h4c-zhong-zuoding-check.ts";
 import {huomoPrice,huomoLedger} from "./abilities/h4c-zhong-huomo-check.ts";
 import {chenMatches} from "./abilities/chen-judge-check.ts";
 import {sunLiuMatches} from "./abilities/h4c-sun-liu-check.ts";
@@ -205,6 +206,7 @@ heroes.set("",0);
 const kejiOwners = new Set<string>(roster.filter(h=>h.skills.some(name=>name === "克己")).map(h=>h.name));
 const canSkip = (s:Frame) => kejiOwners.has(s.people[s.actor]?.general) && !s.flags.includes("usedAttack");
 export function checkOpening(s: Frame) {
+  requireRule(!s.pilot.zhongHurt.length&&!s.pilot.zhongDamage.length&&!s.pilot.zhongSources.length&&!s.pilot.zhongQueued.length&&!s.pilot.zhongConsumed.length&&!s.pilot.zhongOffer.length&&!s.pilot.zhongChecked.length&&!s.pilot.zhongJournal.length&&!s.flags.some(f=>f.startsWith("msgs-2593-classic/sk-2659/seen/")||f.startsWith("huomo/")),"initial Zhong ledgers empty");
   requireRule(!s.pilot.huomoActive.length&&!s.pilot.huomoIssued.length&&!s.pilot.huomoClosed.length&&!s.pilot.huomoHits.length&&!s.pilot.huomoEffects.length&&!s.pilot.huomoResolved.length&&!s.pilot.huomoDemand&&!s.pilot.huomoTarget&&!s.pilot.huomoNeed,"initial Huomo empty");
   requireRule(!s.pilot.mouReady&&!s.pilot.mouMarks&&!s.pilot.mouTickets.length,"initial Mou Cao ledger");
   requireRule(!s.pilot.xiaMask&&!s.pilot.xiaHarm&&!s.pilot.xiaHits.length,"initial Xia ledger");
@@ -642,6 +644,9 @@ function benxiLedger(before:Frame,next:Frame,c:Command){
   return now===old+Number(used);
 }
 export function certify(before: Frame, next: Frame, c: Command) {
+  const hold=zuodingHold(before,next,c);
+  requireRule(hold===0,"Zuoding interaction hold "+hold+" (unproved legal-interaction class)");
+  requireRule(zuodingLedger(before,next,c),"Zuoding exact physical source, phase damage and reward ledger");
   requireRule(huomoLedger(before,next,c),"Huomo exact price and virtual slash ledger");
   requireRule(benxiLedger(before,next,c),"H110 Benxi use ledger");
   requireRule(sameData(before.book,next.book),"changed rule pack");

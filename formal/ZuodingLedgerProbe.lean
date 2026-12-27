@@ -39,7 +39,7 @@ def main (args : List String) : IO Unit := do
   for n in negatives do
     if n.hold.isSome && n.hold != some (Zuoding.holdCode n.pair.before n.pair.entry.next n.pair.entry.action) then
       throw (IO.userError ("wrong hold classification " ++ n.label))
-    if Zuoding.ledgerMatches n.pair.before n.pair.entry.next n.pair.entry.action then throw (IO.userError ("Zuoding negative accepted " ++ n.label))
+    if Zuoding.ledgerMatches n.pair.before n.pair.entry.next n.pair.entry.action || Kernel.accepts n.pair.before n.pair.entry then throw (IO.userError ("Zuoding negative accepted " ++ n.label))
     IO.println ("ZUODING_LEAN_REJECT " ++ n.label)
   for m in missing do
     match (fromJson? m.frame : Except String OpenSha.Frame) with

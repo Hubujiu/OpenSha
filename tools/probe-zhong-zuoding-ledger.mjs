@@ -2,18 +2,20 @@
 import assert from "node:assert/strict";
 import {writeFileSync} from "node:fs";
 import {newMatch,chooseBotAction,submit,trySubmit,perspective,restore,encode,checkState} from "../engine/index.ts";
-import {project,command} from "../engine/kernel.ts";
+import {project,command,certify,checkOpening} from "../engine/kernel.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
 import {zuodingLedger,zuodingHold} from "../engine/abilities/h4c-zhong-zuoding-check.ts";
 import {zuodingSkill,huomoSkill} from "../engine/abilities/h4c-zhong-binding.ts";
 const ver="msgs-2593-classic",mode=pilotIdentity(5,ver),prefix=zuodingSkill.key+"/seen/";
 const counts={games:0,steps:0,queued:0,checked:0,offered:0,blocked:0,accepted:0,declined:0,draw1:0,draw0:0,restores:0,hostReject:0,damage:0,crossPhaseDamage:0,playDamage:0,otherDamage:0,multiTarget:0,bothSafe:0,ownerSafeTargetHurt:0,ownerHurtTargetSafe:0,bothHurt:0,distinctBothHurt:0,checkedBeforeDamage:0,checkedBeforeHealth:0,playEntryDamage:0,delayedCheck:0};
 const cases=[],negative=[],seen=new Set(),samples={},rows=[],unavailable=[];
-const reject=(label,pair,mutate)=>{if(seen.has(label))return;const bad=structuredClone(pair);mutate(bad);assert.equal(zuodingLedger(bad.before,bad.entry.next,bad.entry.action),false,label);seen.add(label);negative.push({label,pair:bad,hold:null});};
+const reject=(label,pair,mutate)=>{if(seen.has(label))return;const bad=structuredClone(pair);mutate(bad);assert.equal(zuodingLedger(bad.before,bad.entry.next,bad.entry.action),false,label);assert.throws(()=>certify(bad.before,bad.entry.next,bad.entry.action));seen.add(label);negative.push({label,pair:bad,hold:null});};
 for(const seed of [1,2,6,8,...Array.from({length:28},(_,i)=>i+9)]){
  let m=newMatch(mode,seed),selected=false,steps=0,used=0;
  if(!m.state.draft.pool.flat().some(h=>h.versionKey===ver)){unavailable.push(seed);continue;}
- const opening=project(m.state);assert.ok(!opening.pilot.zhongSources.length&&!opening.pilot.zhongOffer.length&&!opening.pilot.zhongDamage.length&&!opening.pilot.zhongHurt.length);
+ const opening=project(m.state);checkOpening(opening);
+ for(const flag of [prefix+"999","huomo/0/杀"]){const bad=structuredClone(opening);bad.flags.push(flag);assert.throws(()=>checkOpening(bad));}
+ assert.ok(!opening.pilot.zhongSources.length&&!opening.pilot.zhongOffer.length&&!opening.pilot.zhongDamage.length&&!opening.pilot.zhongHurt.length);
  while(m.state.prompt&&steps<5000){
   const g=m.state,q=g.prompt,v=perspective(g,q.actor),hero=g.players.find(p=>p.general?.versionKey===ver);
   const plain={...v,actions:v.actions.filter(a=>a.via!==huomoSkill.key)},idx=v.candidates.findIndex(h=>h.versionKey===ver);
@@ -95,6 +97,7 @@ console.log("ZUODING_HOLD_DIAGNOSTIC "+JSON.stringify({realCheckedWithLaterDamag
 const scopeNeg=(label,pair,hold,mutate)=>{
  const bad=structuredClone(pair);mutate(bad);assert.equal(zuodingHold(bad.before,bad.entry.next,bad.entry.action),hold,label);
  assert.equal(zuodingLedger(bad.before,bad.entry.next,bad.entry.action),false,label);
+ assert.throws(()=>certify(bad.before,bad.entry.next,bad.entry.action),new RegExp("Zuoding interaction hold "+hold));
  seen.add(label);negative.push({label,pair:bad,hold});
 };
 scopeNeg("hold-play-entry-damage",realCross,1,p=>{p.entry.next.phase=3;p.entry.next.ticks.push({kind:2,value:3});});

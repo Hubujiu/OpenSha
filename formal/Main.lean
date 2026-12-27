@@ -9,6 +9,8 @@ structure Transcript where
   deriving FromJson
 
 def validate (t : Transcript) (complete : Bool) : Except String Frame := do
+  unless !t.initial.flags.any (fun f => f.startsWith Zuoding.mark || f.startsWith "huomo/") do
+    throw "invalid initial Zhong budget or source marker"
   let result := Kernel.audited t.initial t.moves complete
   if let some last := result then
     unless Fleet.check t.initial none t.moves do throw "invalid fleet selection or settlement"
@@ -21,6 +23,8 @@ def validate (t : Transcript) (complete : Bool) : Except String Frame := do
     throw "invalid initial frame"
   let mut s := t.initial
   for e in t.moves do
+    let hold := Zuoding.holdCode s e.next e.action
+    if hold != 0 then throw s!"Zuoding interaction hold {hold} after revision {s.revision} (unproved legal-interaction class)"
     unless Kernel.accepts s e do
       throw s!"rejected after revision {s.revision}, actor {s.actor}, action {e.action.kind}"
     s := e.next
