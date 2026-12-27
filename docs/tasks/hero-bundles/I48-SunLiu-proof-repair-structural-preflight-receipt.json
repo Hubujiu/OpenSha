@@ -1,0 +1,170 @@
+{
+  "schema": "opensha-roster-preflight-receipt/1",
+  "tool": {
+    "head": "1cad7cc5f7c2640c9413d81d29872e26bbaab7cc",
+    "tree": "aa35d774710e9e9593a75277cb10927c215aed12",
+    "manifestSha256": "151e87718f5315cfda5ecfb2efb51c5133df06fd6e32af4d250cbe0ed3565d39"
+  },
+  "run": 52161178520,
+  "job": 161294244524,
+  "tests": {
+    "total": 34,
+    "pass": 34,
+    "fail": 0,
+    "unchangedHistorical": 32
+  },
+  "actual": {
+    "case": "manifest-48-sun-liu-proof-fix-real",
+    "report": {
+      "schema": "opensha-pilot-roster-preflight/1",
+      "scope": "i47-sun-liu",
+      "passed": true,
+      "errors": [],
+      "qualification": "structure-only, not code/proof or hero signoff",
+      "baselineRows": 47,
+      "candidateRows": 48,
+      "expectedRows": 48,
+      "statusExtension": {
+        "prior": [
+          {
+            "operation": "chain",
+            "code": 0
+          },
+          {
+            "operation": "release",
+            "code": 1
+          },
+          {
+            "operation": "faceUp",
+            "code": 2
+          },
+          {
+            "operation": "absorb",
+            "code": 3
+          },
+          {
+            "operation": "jushou",
+            "code": 4
+          },
+          {
+            "operation": "xiaFlip",
+            "code": 5
+          },
+          {
+            "operation": "xiaRestore",
+            "code": 6
+          },
+          {
+            "operation": "manFlip",
+            "code": 7
+          }
+        ],
+        "added": [
+          {
+            "operation": "sunLiuFlip",
+            "code": 9
+          }
+        ],
+        "evidence": [
+          {
+            "path": "engine/status.ts",
+            "blob": "5e6341c0520202ebf564abc144c70ba11a46c2ad"
+          },
+          {
+            "path": "formal/OpenSha/Status.lean",
+            "blob": "3fe9d517dc67906662b9bc9b129adaa26cd6a820"
+          },
+          {
+            "path": "formal/OpenSha/Kernel.lean",
+            "blob": "95338f592c6c2207b1922878f814a661f2270d55"
+          },
+          {
+            "path": "formal/OpenSha/State.lean",
+            "blob": "c1de2bec632b5878be3f3480b2b7a18be9da1ac3"
+          },
+          {
+            "path": "formal/OpenSha/Extension.lean",
+            "blob": "fdce1f32a4544cf62f117ec41d62fc35b30b5181"
+          },
+          {
+            "path": "engine/kernel.ts",
+            "blob": "eb21efa1ae057c568e0902c68f55497919da5653"
+          },
+          {
+            "path": "engine/game.ts",
+            "blob": "44b01c217f10af8fe403337cc951312df893a73a"
+          },
+          {
+            "path": "engine/abilities/pilot-contract.ts",
+            "blob": "f8be4f120414efc15932b6de1062288efe4bb5ca"
+          },
+          {
+            "path": "engine/abilities/h4c-sun-liu-check.ts",
+            "blob": "62a5eedba66958f007eaec058137eac7ce436605"
+          },
+          {
+            "path": "engine/abilities/h4c-sun-liu.ts",
+            "blob": "b35b156fe12d53ff18c84f750cca07adfc34d40c"
+          },
+          {
+            "path": "engine/abilities/msgs-1532.ts",
+            "blob": "8f418970982c43dc0b227414ae69d8a547a1a2b2"
+          },
+          {
+            "path": "formal/OpenSha/Msgs1532.lean",
+            "blob": "b41c93b79f4e6423f9facefbca7c9d8c580351d1"
+          },
+          {
+            "path": "tests/msgs-1532.test.ts",
+            "blob": "88773e924a45368f134f761c1729bc459bbb5b06"
+          },
+          {
+            "path": "tools/verify-h4c-sun-liu.mjs",
+            "blob": "0b49d0853be531a2af4c4951fbe1dc9ac1f9b7b1"
+          },
+          {
+            "path": "tools/verify.mjs",
+            "blob": "32724db74c17fc15096d82e1909171045cd109ce"
+          },
+          {
+            "path": "formal/OpenSha/Intent.lean",
+            "blob": "c62fdd97c8462c3fa1a244b1ad8f104a7c7244aa"
+          }
+        ],
+        "reserved": [
+          {
+            "code": 8,
+            "versionKey": "msgs-3338-classic"
+          }
+        ]
+      },
+      "manifestSha256": "151e87718f5315cfda5ecfb2efb51c5133df06fd6e32af4d250cbe0ed3565d39",
+      "git": {
+        "baseline": "fd7d2d8ff81d701c755bd58e03bc3ab259c75bdc",
+        "baselineTree": "0e7c1451593e640a971bdc9fc5ae63cf94f55475",
+        "head": "5086acffe98bb6edad2fccadf118ae2891bb31e0",
+        "headTree": "f1cbfda164f5c8c80a7714666a844184630b7212",
+        "checkout": {
+          "commit": "5086acffe98bb6edad2fccadf118ae2891bb31e0",
+          "tree": "f1cbfda164f5c8c80a7714666a844184630b7212",
+          "headAncestor": true,
+          "treeEqualsHead": true
+        }
+      },
+      "producerBindings": [
+        {
+          "commit": "d402982bb66b9133431ba7695b9c722c5a3695cf",
+          "path": "engine/abilities/h4c-sun-liu-binding.ts",
+          "expectedBlob": "0a85041c3af85dfaa32e8c7abd4eed3c84ae3d85",
+          "observedBlob": "0a85041c3af85dfaa32e8c7abd4eed3c84ae3d85"
+        }
+      ],
+      "elapsedMs": 325.347
+    }
+  },
+  "originalFullFailure": {
+    "commit": "1235e4b77ed5e6e00ac79dea56c1b2a819514802",
+    "scope": "Lean Extension.active_once proof failed after code pass"
+  },
+  "qualification": "Structure-only; no full proof or hero signoff. Exact non-rule# disjoint printed name and custom simp; original 0..8 negative actions unchanged. Other critical source and old complete Intent/Extension reconstructed identically. Original 32/32 source-only controls preserved; full original proof failure not overwritten."
+}
