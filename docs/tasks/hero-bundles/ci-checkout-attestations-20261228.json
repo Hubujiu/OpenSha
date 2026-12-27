@@ -1,6 +1,6 @@
 {
   "schema": "opensha-ci-checkout-tree-attestations/1",
-  "checkedAt": "2026-12-28T00:57:00+08:00",
+  "checkedAt": "2026-12-28T01:02:00+08:00",
   "method": "Actual GitHub Actions checkout logs read by job ID, each exact tested synthetic merge commit and PR head fetched using Git data commit GET, compare tree SHA; no actual main merge. The result pertains to the tested exact source tree and stated job only; no whole-hero approvals, media rights or live dispatch.",
   "receipts": [
     {
@@ -74,6 +74,18 @@
       "job": 161223626827,
       "conclusion": "failure",
       "scope": "code registry/ordering failures; proof not executed"
+    },
+    {
+      "pr": "87",
+      "head": "340148bf43dbdfbfe8a0a1863ba40377d64c230f",
+      "checkout": "e61971b2f9ba575e09d971c6bdd44d76e89e6a6b",
+      "headTree": "b8c5382f6e11f7b07f268e74d8008a19086336df",
+      "checkoutTree": "b8c5382f6e11f7b07f268e74d8008a19086336df",
+      "equal": true,
+      "run": 52140483715,
+      "job": 161228033800,
+      "conclusion": "success",
+      "scope": "832/832, code77.7s and proof331.5s; two hero cumulative identity candidate; not formal whole-hero acceptance"
     }
   ]
 }
