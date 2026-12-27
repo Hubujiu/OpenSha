@@ -134,6 +134,7 @@ export function project(g: Game) {
       chenRetrials:chenRetrial&&q?.kind==="pick"?q.options.map(o=>{const e=o.steps[0];return e?.kind==="swapJudge"?e.card+1:0;}):[],
       chenPending:g.chenDing?[g.chenDing]:[],chenRewards:g.chenReward?[g.chenReward]:[],chenJournal:g.chenJournal??[],
       yangDamage:g.yangDamage??[],yangClosed:g.yangBorrowClosed??[],yangReceipt:g.yangReceipt?[g.yangReceipt]:[],
+      yangEquipment:g.yangEquipment??[],
       yangOpen:[...g.stack.flatMap(e=>e.kind==="afterDamage"&&!e.reaction&&e.yangSeq!==undefined?[e.yangSeq]:[]),...(first?.kind==="yangBorrow"?[first.hit.seq]:[])].sort((a,b)=>a-b),
       yangMenuHit:first?.kind==="yangBorrow"?first.hit.seq:0,
       yangTargets:first?.kind==="yangBorrow"&&q?.kind==="pick"?q.options.map(o=>{const e=o.steps[0];return e?.kind==="yangBorrow"?(e.target??-1)+1:0;}):[],

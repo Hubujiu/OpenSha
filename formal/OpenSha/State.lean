@@ -243,6 +243,11 @@ structure YangDamage where
   revision : Nat
   index : Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+structure YangEquipTicket where
+  seq : Nat
+  actor : Nat
+  card : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 structure YangReceipt where
   seq : Nat
   actor : Nat
@@ -257,6 +262,7 @@ structure Pilot where
   yangClosed : List Nat := []
   yangReceipt : List YangReceipt := []
   yangOpen : List Nat := []
+  yangEquipment : List YangEquipTicket := []
   yangMenuHit : Nat := 0
   yangTargets : List Nat := []
   yangRng : Nat := 0

@@ -354,6 +354,7 @@ export interface Game {
   yangBorrowClosed?:number[];
   yangDamage?:import('./abilities/h2-yang-borrow.ts').YangDamage[];
   yangReceipt?:import('./abilities/h2-yang-borrow.ts').YangReceipt;
+  yangEquipment?:import('./abilities/h2-yang-borrow.ts').YangEquipTicket[];
   privateCompare?:import("./abilities/private-compare.ts").ComparePending;
   compareOutcome?:import("./abilities/private-compare.ts").CompareOutcome;
   chenDing?:import("./abilities/chen-judge-ledger.ts").ChenDingState;

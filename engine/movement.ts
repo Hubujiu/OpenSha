@@ -28,6 +28,7 @@ export function move(g: Game, id: number, src: number, dst: number, bottom = fal
   if(src===table && g.veil?.card===id)delete g.veil;
   h4b2Move(g,id,src,dst);
   g.transfers.push({id,src,dst,bottom});
+  if(src===table&&g.yangEquipment?.some(x=>x.card===id))g.yangEquipment=g.yangEquipment.filter(x=>x.card!==id);
   if(src!==dst&&src>=3&&(src-3)%4===0){
     const p=g.players[(src-3)/4];
     if(p?.zhenExempt?.includes(id))p.zhenExempt=p.zhenExempt.filter(c=>c!==id);

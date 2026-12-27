@@ -71,6 +71,10 @@ function run(seed,policy){
      ["wrong-equip",x=>x.pilot.yangReceipt[0].equip=!x.pilot.yangReceipt[0].equip],
      ["wrong-route",x=>{const z=x.transfers.find(y=>y.id===expected.card&&y.src===expected.src&&y.dst===3+4*q.actor);z.src=0;}]
    );
+   if(next.pilot.yangEquipment.length)variants.push(
+     ["drop-pending-equipment",x=>x.pilot.yangEquipment=[]],
+     ["wrong-pending-equipment-owner",x=>x.pilot.yangEquipment[0].actor=(x.pilot.yangEquipment[0].actor+1)%g.players.length]
+   );
    // Each class once per complete match. The actual accepted trace remains unchanged.
    for(const [name,mutate] of variants)if(!neg.some(n=>n.name===name)){
      const x=structuredClone(next);mutate(x);assert.throws(()=>certify(before,x,command(a)));neg.push({name,at:i,next:x});
@@ -83,6 +87,16 @@ function run(seed,policy){
  assert.equal(new Set(checks.map(c=>c.hit)).size,checks.length,"each real wound offered at most once");
  assert.deepEqual(restore(mode,encode(m)).state,m.state);
  return {trace,neg,summary:{seed,policy,steps:trace.moves.length,checks,negatives:neg.map(n=>n.name),save:sha(encode(m)),trace:sha(JSON.stringify(trace)+"\n"),result:m.state.result}};
+}
+if(process.argv.includes("--seed2")){
+ const r=run(2,"hand");assert.ok(r,"seed2 must finish");
+ const pendingAt=r.trace.moves.findIndex(m=>m.next.pilot.yangEquipment.length>0);
+ assert.ok(pendingAt>=0,"seed2 actual suspended equipment must reach pending boundary");
+ const pending=r.trace.moves[pendingAt].next.pilot.yangEquipment[0];
+ const settledAt=r.trace.moves.findIndex((m,i)=>i>pendingAt&&m.next.transfers.some(x=>x.id===pending.card&&x.src===2&&x.dst===4+4*pending.actor));
+ assert.ok(settledAt>pendingAt,"seed2 must later complete exact equipment use");
+ lean("seed2",r.trace);for(const n of r.neg){const bad=structuredClone(r.trace);bad.moves[n.at].next=n.next;lean("seed2-"+n.name,bad,true);}
+ console.log("JIEBING_SEED2 "+JSON.stringify({...r.summary,pendingAt,pending,settledAt,lean:hostOnly?"not-run":"verified"}));process.exit(0);
 }
 if(process.argv.includes("--probe-extra")){
  const found={sourceFree:null,multiple:null};let attempted=0,completed=0;

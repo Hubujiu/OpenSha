@@ -1,5 +1,6 @@
 import type {Frame,Command} from "../kernel.ts";
-import {hand,gear,table} from "../movement.ts";
+import {catalog} from "../generated.ts";
+import {hand,gear,table,trash} from "../movement.ts";
 const version="msgs-3664-classic",same=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b),unique=(xs:number[])=>new Set(xs).size===xs.length;
 const pool=(s:Frame,t:number)=>[...s.people[t].hand,...s.people[t].equipment];
 const menu=(s:Frame)=>{
@@ -11,9 +12,24 @@ const menu=(s:Frame)=>{
  const targets=s.people.flatMap((p,i)=>p.life===0&&i!==h.actor&&i+1!==h.source&&pool(s,i).length?[i+1]:[]);
  return targets.length>0&&same(x.yangTargets,[...targets,0])&&s.count===x.yangTargets.length;
 };
+function equipment(s:Frame,t:Frame){
+ const p=s.pilot,q=t.pilot,entries=[...p.yangEquipment,...q.yangReceipt.filter(r=>r.equip).map(r=>({seq:r.seq,actor:r.actor,card:r.card-1}))];
+ if(!unique(entries.map(x=>x.card))||entries.some(x=>!catalog[x.card]?.[4]||t.people[x.actor]?.general!==version))return false;
+ const left=[];
+ for(const x of entries){
+   const exit=t.transfers.find(m=>m.id===x.card&&m.src===table);
+   if(exit){
+     if(exit.dst!==gear(x.actor)&&!(exit.dst===trash&&t.people[x.actor].life===2))return false;
+   }else{
+     if(!t.resolving.includes(x.card))return false;
+     left.push(x);
+   }
+ }
+ return (t.result===0||left.length===0)&&same(q.yangEquipment,left);
+}
 export function yangBorrowMatches(s:Frame,t:Frame,c:Command){
  const p=s.pilot,q=t.pilot;
- if(!menu(s)||!menu(t)||!same(q.yangDamage.slice(0,p.yangDamage.length),p.yangDamage)||!unique(q.yangDamage.map(h=>h.seq)))return false;
+ if(!equipment(s,t)||!menu(s)||!menu(t)||!same(q.yangDamage.slice(0,p.yangDamage.length),p.yangDamage)||!unique(q.yangDamage.map(h=>h.seq)))return false;
  const added=q.yangDamage.slice(p.yangDamage.length);
  if(added.some((h,i)=>h.seq<=(i?added[i-1].seq:p.yangDamage.at(-1)?.seq??0)||h.revision!==t.revision||h.source<0||h.source>t.people.length||
    t.people[h.actor]?.general!==version||h.amount<=0||t.people[h.actor].changes[h.index]?.kind!==0||t.people[h.actor].changes[h.index]?.amount!==h.amount))return false;
@@ -30,6 +46,5 @@ export function yangBorrowMatches(s:Frame,t:Frame,c:Command){
  const src=s.people[target-1].hand.includes(card)?hand(target-1):gear(target-1);
  const at=t.transfers.findIndex(m=>m.id===card&&m.src===src&&m.dst===hand(h.actor)&&!m.bottom);
  if(at<0)return false;
- return r.equip===(t.transfers.slice(at+1).some(m=>m.id===card&&m.src===hand(h.actor)&&m.dst===table)&&
-   t.transfers.slice(at+1).some(m=>m.id===card&&m.src===table&&m.dst===gear(h.actor)));
+ return r.equip===t.transfers.slice(at+1).some(m=>m.id===card&&m.src===hand(h.actor)&&m.dst===table);
 }

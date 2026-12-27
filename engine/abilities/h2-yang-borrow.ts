@@ -7,6 +7,7 @@ import {receive} from "../movement.ts";
 import {yangHero,jiebingSkill} from "./h2-yang-binding.ts";
 export type YangHit={seq:number;actor:number;source:number|null;amount:number};
 export type YangDamage={seq:number;actor:number;source:number;amount:number;revision:number;index:number};
+export type YangEquipTicket={seq:number;actor:number;card:number};
 export type YangReceipt={seq:number;actor:number;target:number;card:number;rngBefore:number;rngAfter:number;equip:boolean};
 export type YangBorrowStep={kind:"yangBorrow";actor:number;hit:YangHit;target:number|null};
 function exact(g:Game,actor:number){
@@ -49,5 +50,8 @@ export function yangBorrow(g:Game,e:YangBorrowStep){
      (p.equipment[effect.slot]==null||allowed(g,e.actor,"@canReplace",face))&&
      (permissions(g,e.actor)?.("use",face,{card})??true);
   g.yangReceipt={seq:h.seq,actor:e.actor,target:e.target+1,card:card+1,rngBefore,rngAfter,equip};
-  if(equip)g.stack.push({kind:"launch",use:{actor:e.actor,card,target:null}});
+  if(equip){
+    g.yangEquipment=[...g.yangEquipment??[],{seq:h.seq,actor:e.actor,card}];
+    g.stack.push({kind:"launch",use:{actor:e.actor,card,target:null}});
+  }
 }

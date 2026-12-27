@@ -49,15 +49,27 @@ def acquire (s t : Frame) (h : YangDamage) (target : Nat) (r : YangReceipt) : Bo
       let moves := t.transfers.dropWhile (fun m => !(m.id == card && m.src == src && m.dst == 3+4*h.actor && !m.bottom))
       let later := moves.drop 1
       !moves.isEmpty && r.card == card+1 && r.rngBefore == s.pilot.yangRng && r.rngAfter == rng &&
-      (r.equip == (later.any (fun m => m.id == card && m.src == 3+4*h.actor && m.dst == 2) &&
-        later.any (fun m => m.id == card && m.src == 2 && m.dst == 4+4*h.actor)))
+      (r.equip == later.any (fun m => m.id == card && m.src == 3+4*h.actor && m.dst == 2))
+def exitMove (t : Frame) (x : YangEquipTicket) :=
+  t.transfers.find? (fun m => m.id == x.card && m.src == 2)
+def equipment (s t : Frame) : Bool :=
+  let entries := s.pilot.yangEquipment ++ t.pilot.yangReceipt.filterMap (fun r =>
+    if r.equip then some (⟨r.seq,r.actor,r.card-1⟩ : YangEquipTicket) else none)
+  decide (entries.map (·.card)).Nodup &&
+  entries.all (fun x => Deck.gear x.card != "" &&
+    (t.people[x.actor]?).any (fun p => p.general == version &&
+      match exitMove t x with
+      | some m => m.dst == 4+4*x.actor || (m.dst == 1 && p.life == 2)
+      | none => t.resolving.contains x.card)) &&
+  (let left := entries.filter (fun x => (exitMove t x).isNone)
+   (t.result == 0 || left.isEmpty) && t.pilot.yangEquipment == left)
 def accepts (s t : Frame) (c : Command) : Bool :=
   let p := s.pilot
   let q := t.pilot
   let added := q.yangDamage.drop p.yangDamage.length
   let keys := added.map (fun h => (h.actor,h.index))
   let wanted := expected t
-  menu s && menu t && q.yangDamage.take p.yangDamage.length == p.yangDamage &&
+  equipment s t && menu s && menu t && q.yangDamage.take p.yangDamage.length == p.yangDamage &&
     decide (q.yangDamage.map (·.seq)).Nodup && ordered added ((p.yangDamage.getLast?).map (·.seq) |>.getD 0) &&
     added.all (damageValid t) && keys.length == wanted.length && decide keys.Nodup &&
     wanted.all keys.contains && q.yangOpen.all (fun id => p.yangOpen.contains id || added.any (fun h => h.seq == id)) &&
