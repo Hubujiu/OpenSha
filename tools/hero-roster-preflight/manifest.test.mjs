@@ -163,17 +163,24 @@ test("46 actual wire fix keeps identical strict roster, independent sources and 
 
 const hanRaw=readFileSync(new URL("./manifests/i46-han.json",import.meta.url));
 const hanTrusted="d38b8c686932e92561a1f0b7be983b5b690013124e93fa34fe76ab0e0ccf0354",hanHead="31ab24bdf821793fc44c4b56759669fdca729547",verified46=p=>gitRead(root,fixedWireHead,p),han=p=>gitRead(root,hanHead,p);
-test("actual verified46 to Han exact source, specialist conversion lineage and unchanged old proofs",()=>{
+test("actual first Han candidate is rejected for real malformed old fixture declaration",()=>{
  const r=runManifest(root,hanRaw,hanTrusted,hanHead,hanHead);
+ assert.equal(r.passed,false);assert.deepEqual(r.errors.map(e=>e.code),["fixture37-invalid"]);
+ console.log(JSON.stringify({case:"manifest-47-han-original-fixture-fail",report:r}));
+});
+const hanFixedRaw=readFileSync(new URL("./manifests/i46-han-fixture-fix.json",import.meta.url)),hanFixedTrusted="3d68003d665d9e9d991bcf0c120c9b1aa28516edd3b5abc41af23dc623dbc339",hanFixedHead="fd7d2d8ff81d701c755bd58e03bc3ab259c75bdc",hanFixed=p=>gitRead(root,hanFixedHead,p);
+test("actual fixed Han exact new fixture, source, specialist conversion lineage and unchanged old proofs",()=>{
+ const r=runManifest(root,hanFixedRaw,hanFixedTrusted,hanFixedHead,hanFixedHead);
  assert.equal(r.passed,true,JSON.stringify(r.errors));assert.equal(r.baselineRows,46);assert.equal(r.expectedRows,47);
  assert.equal(r.producerBindings[0].observedBlob,"3ac74d5e37cbf19334977386cc2c2e9a874c453c");assert.equal(r.conversionEvidence.length,11);
- console.log(JSON.stringify({case:"manifest-47-han-real",report:r}));
+ assert.equal(r.git.headTree,"0e7c1451593e640a971bdc9fc5ae63cf94f55475");
+ console.log(JSON.stringify({case:"manifest-47-han-fixture-fix-real",report:r}));
 });
 test("Han exact scope requires conversion evidence, rejects old Yizan/Qing/status/roster or target proof change",()=>{
- let m=JSON.parse(hanRaw);delete m.conversionEvidence;let b=bytes(m);assert.throws(()=>parseManifest(b,hash(b)),/Han conversion evidence required/);
+ let m=JSON.parse(hanFixedRaw);delete m.conversionEvidence;let b=bytes(m);assert.throws(()=>parseManifest(b,hash(b)),/Han conversion evidence required/);
  for(const [path,change] of [["formal/OpenSha/Kernel.lean",s=>s.replace("(s.receipts ++ extraReceipts e.action)","s.receipts")],["formal/OpenSha/Kernel.lean",s=>s.replace("Closing.qMoves s t","true")],["formal/OpenSha/Kernel.lean",s=>s.replace("∧ supplyTargetsMatch s e = true","")],["engine/status.ts",s=>s.replace("manFlip:7","manFlip:8")],["tools/verify-lou.mjs",s=>s+"\n// prior drift"]]){
-   const modified=p=>p===path?change(han(p)):han(p);const r=checkManifest(hanRaw,hanTrusted,verified46,modified);assert.equal(r.passed,false);has(r,"han-conversion-evidence-mismatch");
+   const modified=p=>p===path?change(hanFixed(p)):hanFixed(p);const r=checkManifest(hanFixedRaw,hanFixedTrusted,verified46,modified);assert.equal(r.passed,false);has(r,"han-conversion-evidence-mismatch");
  }
- const gen="engine/generated.ts",wrong=p=>{const s=han(p);if(p!==gen)return s;const rows=roster(s),a=structuredClone(rows);a[45].hp=4;return s.replace("export const pilotRoster = "+JSON.stringify(rows)+" as const;","export const pilotRoster = "+JSON.stringify(a)+" as const;");};
- const r=checkManifest(hanRaw,hanTrusted,verified46,wrong);assert.equal(r.passed,false);has(r,"old37-roster-prefix-changed");
+ const gen="engine/generated.ts",wrong=p=>{const s=hanFixed(p);if(p!==gen)return s;const rows=roster(s),a=structuredClone(rows);a[45].hp=4;return s.replace("export const pilotRoster = "+JSON.stringify(rows)+" as const;","export const pilotRoster = "+JSON.stringify(a)+" as const;");};
+ const r=checkManifest(hanFixedRaw,hanFixedTrusted,verified46,wrong);assert.equal(r.passed,false);has(r,"old37-roster-prefix-changed");
 });
