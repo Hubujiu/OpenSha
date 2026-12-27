@@ -1,6 +1,6 @@
 {
   "schema": "opensha-ci-checkout-tree-attestations/1",
-  "checkedAt": "2026-12-27T18:10:43.333Z",
+  "checkedAt": "2026-12-27T18:20:45.384Z",
   "method": "Actual GitHub Actions checkout logs read by job ID, each exact tested synthetic merge commit and PR head fetched using Git data commit GET, compare tree SHA; no actual main merge. The result pertains to the tested exact source tree and stated job only; no whole-hero approvals, media rights or live dispatch.",
   "receipts": [
     {
@@ -182,6 +182,18 @@
       "job": 161256063503,
       "conclusion": "success",
       "scope": "830/830 code68.2s proof298.3s; exact historical 2024S1 Mao Jie cumulative 19 program candidate, not current ranked qualification or whole-hero approval"
+    },
+    {
+      "pr": "98",
+      "head": "b8ce736b2a343a73fa9f0aea21d8c16022b597fa",
+      "checkout": "01534c0d619a529a0f48d828741e0d2548138f23",
+      "headTree": "454beac3d6efebdcb13bdba2ca8725ce6c94caac",
+      "checkoutTree": "454beac3d6efebdcb13bdba2ca8725ce6c94caac",
+      "equal": true,
+      "run": 52150049672,
+      "job": 161258623710,
+      "conclusion": "failure",
+      "scope": "817/817 code53.5s; Lean Kernel.lean:275 ordinary compatibility premise missing, proof failed during lake build; no v6 approval"
     }
   ]
 }
