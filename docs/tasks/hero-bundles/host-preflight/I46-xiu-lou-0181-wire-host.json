@@ -1,0 +1,217 @@
+{
+  "schema": "opensha-cumulative-host-preflight/1",
+  "candidate": {
+    "head": "0181c96fb4f4b11a1cd6178640eee6fcfc5020d0",
+    "tree": "38a427df1021df709037d8bdd1b3bcf065699fbe"
+  },
+  "run": 52154421695,
+  "job": 161272667679,
+  "status": "success",
+  "xiu": {
+    "games": [
+      {
+        "version": "msgs-3170-classic",
+        "revision": 27145,
+        "seed": 0,
+        "decline": false,
+        "steps": 210,
+        "result": "主忠",
+        "branches": {
+          "sk-3173/base": 3,
+          "sk-3174/discard": 1,
+          "sk-3174/boost": 2
+        },
+        "midRestores": 13,
+        "offers": 3,
+        "refusals": 0,
+        "payments": 1,
+        "boosts": 2,
+        "saveSHA": "9706063891b49f44c5920a236807172a26449d6f42880ac1ea70a30c056747f4",
+        "traceSHA": "0ea6cd3d0f6fc58e0817490a562b11323e0c3cfbfd230e2d70659726da2f6298"
+      },
+      {
+        "version": "msgs-3170-classic",
+        "revision": 27145,
+        "seed": 0,
+        "decline": true,
+        "steps": 278,
+        "result": "主忠",
+        "branches": {
+          "sk-3173/base": 2
+        },
+        "midRestores": 5,
+        "offers": 3,
+        "refusals": 3,
+        "payments": 0,
+        "boosts": 0,
+        "saveSHA": "249b94738122f3221d41f798161f79ef2a97c8a30686e9e3a290891ee0c0239e",
+        "traceSHA": "8a76aa42b75835a111475e392bee034adcadea37715dc8d16c67d354ef7ecb85"
+      }
+    ],
+    "normalizedFrames": 490,
+    "normalization": [
+      {
+        "name": "accept",
+        "candidate": "0181c96fb4f4b11a1cd6178640eee6fcfc5020d0",
+        "frames": 211,
+        "steps": 210,
+        "rawSHA": "0ea6cd3d0f6fc58e0817490a562b11323e0c3cfbfd230e2d70659726da2f6298",
+        "saveSHA": "9706063891b49f44c5920a236807172a26449d6f42880ac1ea70a30c056747f4",
+        "normalizedSHA": "817ece34f7f90dfc374d3764613afae1e7e80307b0bbbcaba2d6d5ca2ee59de0",
+        "historicalTraceSHA": "817ece34f7f90dfc374d3764613afae1e7e80307b0bbbcaba2d6d5ca2ee59de0",
+        "allLouFieldsDefault": true,
+        "normalizedIdentical": true
+      },
+      {
+        "name": "decline",
+        "candidate": "0181c96fb4f4b11a1cd6178640eee6fcfc5020d0",
+        "frames": 279,
+        "steps": 278,
+        "rawSHA": "8a76aa42b75835a111475e392bee034adcadea37715dc8d16c67d354ef7ecb85",
+        "saveSHA": "249b94738122f3221d41f798161f79ef2a97c8a30686e9e3a290891ee0c0239e",
+        "normalizedSHA": "6eab777a7540deaa354c04208828853564644bd7dd1dcbe92d6f521952a24d35",
+        "historicalTraceSHA": "6eab777a7540deaa354c04208828853564644bd7dd1dcbe92d6f521952a24d35",
+        "allLouFieldsDefault": true,
+        "normalizedIdentical": true
+      }
+    ],
+    "qualification": "actual raw traces changed, exact four known default fields stripped in diagnostic only; both normalized SHA identical to historical and saves identical"
+  },
+  "lou": {
+    "report": {
+      "version": "msgs-14393-classic",
+      "seed": 1,
+      "moves": 180,
+      "result": "主忠",
+      "branches": [
+        "sk-14395/first",
+        "sk-14394/replace",
+        "sk-14395/repeat"
+      ],
+      "events": [
+        {
+          "key": "sk-14395/first",
+          "actor": 0,
+          "seq": 17
+        },
+        {
+          "key": "sk-14394/replace",
+          "actor": 0,
+          "seq": 19
+        },
+        {
+          "key": "sk-14395/first",
+          "actor": 0,
+          "seq": 91
+        },
+        {
+          "key": "sk-14395/repeat",
+          "actor": 0,
+          "seq": 97
+        },
+        {
+          "key": "sk-14395/first",
+          "actor": 0,
+          "seq": 164
+        },
+        {
+          "key": "sk-14395/first",
+          "actor": 0,
+          "seq": 223
+        },
+        {
+          "key": "sk-14395/first",
+          "actor": 0,
+          "seq": 264
+        },
+        {
+          "key": "sk-14395/first",
+          "actor": 0,
+          "seq": 308
+        },
+        {
+          "key": "sk-14395/first",
+          "actor": 0,
+          "seq": 369
+        }
+      ],
+      "traceSha256": null,
+      "negativeSha256": null,
+      "negatives": [
+        {
+          "name": "forged-pick",
+          "sha256": null
+        },
+        {
+          "name": "forged-limited-spend",
+          "sha256": null
+        },
+        {
+          "name": "forged-bonus",
+          "sha256": null
+        },
+        {
+          "name": "wrong-private-cost-menu",
+          "sha256": null
+        },
+        {
+          "name": "lost-gained-obligation",
+          "sha256": null
+        },
+        {
+          "name": "third-repeat-forged",
+          "sha256": null
+        }
+      ],
+      "bonusGame": {
+        "seed": 6,
+        "moves": 536,
+        "result": "主忠",
+        "limit": 4,
+        "tested": [
+          {
+            "seed": 2,
+            "taken": true,
+            "accepted": false,
+            "moves": 8
+          },
+          {
+            "seed": 3,
+            "taken": false,
+            "accepted": false,
+            "moves": 199
+          },
+          {
+            "seed": 4,
+            "taken": false,
+            "accepted": false,
+            "moves": 90
+          },
+          {
+            "seed": 5,
+            "taken": false,
+            "accepted": false,
+            "moves": 258
+          },
+          {
+            "seed": 6,
+            "taken": true,
+            "accepted": true,
+            "moves": 536
+          }
+        ],
+        "restoreSha256": "5d1fc484437acf3e517c50fc44163bcc726cdd4d675b38474d09acc1529aa331",
+        "traceSha256": null
+      },
+      "restoreSha256": "74acdf1135d83929c37ba5444b8cd3c08f6a1066ce3fae9f34d417251d5ee854",
+      "hostOnly": true,
+      "leanAccepted": false,
+      "leanNegativeRejected": false,
+      "qualification": "host only; no Lean or hero signoff"
+    },
+    "identicalToIndependent7901": true
+  },
+  "fullGames": 4,
+  "totalMoves": 1204,
+  "qualification": "Host only; actual source wire compatibility proof separately 4 positive/8 negative; full standard on new candidate pending, no hero/media approval."
+}
