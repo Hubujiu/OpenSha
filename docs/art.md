@@ -1,16 +1,22 @@
-# 纸上风云 · 第五稿
+# 武将立绘与纸牌制版
+
+武将立绘默认使用 [Studio 制图流程](../.agents/skills/opensha-art/references/studio.md)和[孙尚香疾跑定稿](../.agents/skills/opensha-art/references/studio-sun.png)。试画记录见 [Studio 交接](art-studio/HANDOFF.md)和[图鉴试稿目录](art-studio/README.md)。
+
+## 第五稿纸牌布局
+
+以下截图供核对纸底、卡位和状态组件。武将画风以 Studio 定稿为准。
 
 使用 `nsh run Paper.tsx` 进入独立样牌。对局页可点中间的夏侯惇切换护甲，点装备读取名称与作用。在纸牌原样页可切换点数花色、查看原画或缩到 112×160。拆层页能分别开关 15 个武将图层和 7 个手牌图层。这里的演示局面与真实存档隔离。
 
-![纸牌基座、雷杀和夏侯惇](../.agents/skills/opensha-art/references/stock.webp)
-![未公开、忠臣和虎队的印签细节](../.agents/skills/opensha-art/references/impressions.webp)
+![纸牌基座、雷杀和夏侯惇](../.agents/skills/opensha-art/references/layout/stock.webp)
+![未公开、忠臣和虎队的印签细节](../.agents/skills/opensha-art/references/layout/impressions.webp)
 
 ## 加一张牌或一名武将
 
 1. 读 [opensha-art](../.agents/skills/opensha-art/SKILL.md)。为武将记录骨相、体型、动作、配色及与最近似角色的差异。对照姓名遮挡后的剪影。原型 25 人中只有夏侯惇经过这一版的审查。
 2. 交付无字原画。分离身份证明、队伍、势力与战斗状态。用 [project.ts](../ui/paper/project.ts) 从玩家能看的局面填入独立模型。图层不读取完整游戏、存档或事件总线。自然语言效果说明与规则执行分开。
 3. 用 [ink.ts](../style-review/ink.ts) 注册资源。角色角印的纸坯、字图和实时投影可分别替换。压印颜色和索引由 [imprints.ts](../style-review/imprints.ts) 定义。对局内的护甲值与防具装备占用不同位置。
-4. 立绘 PR 直接看 CI 生成的并排对照图，确认水墨风格、人物辨识度与来源许可。只有改动布局时才按需在本地查看相关状态。
+4. 对照角色原画与新稿确认人物辨识、动作和武器比例，对照 Studio 定稿检查平滑度、体积和破框。登记资源时另看 CI 的历史母稿对照和来源许可。只有改动布局时才按需在本地查看相关状态。
 
 ## 制版
 

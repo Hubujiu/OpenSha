@@ -2,6 +2,6 @@
 
 从最新的 main 建分支。使用 gh 创建 PR，等待 OpenSha CI，通过 PR 更新 main。不要直推 main、绕过检查或擅自发布新版本。
 
-涉及武将、插画、纸牌材质或印签时使用仓库的 `$opensha-art`。第五稿是风格样板。人物和战斗状态分层，详情见 `.agents/skills/opensha-art/SKILL.md`。
+涉及武将、插画、纸牌材质或印签时使用仓库的 `$opensha-art`。武将立绘默认按 Studio 的孙尚香疾跑定稿绘制，保持平滑低噪点、立体破框。第五稿供纸牌布局、纸材与印签参考。人物和战斗状态分层，详情见 `.agents/skills/opensha-art/SKILL.md`。
 
 按改动运行 `node tools/ci.mjs art`、`code` 或 `proof`。修改规则时维护 Lean 源码与导出结果的一致性。不要让 UI 执行说明文字或读取完整私有局面。PR 不要求重复做像素级界面验收。
