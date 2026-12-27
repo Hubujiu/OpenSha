@@ -1,0 +1,33 @@
+name: Jinglue exact real self continuation diagnosis
+on:
+  push:
+    branches: ['dot/jinglue-self-continuation-diagnosis']
+    paths: ['.github/workflows/jinglue-self-continuation-diagnosis.yml']
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 227d5c9da140823b6264bf00b911f6c164395772
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Install repository-pinned Lean
+        run: ./tools/ci/install.ps1 -Job proof
+      - name: Exact formal compile and real prefix diagnosis
+        run: |
+          git rev-parse HEAD 'HEAD^{tree}'
+          cd formal
+          lake build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cd ..
+          node --experimental-strip-types tools/diagnose-jinglue-self.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git diff --exit-code HEAD
