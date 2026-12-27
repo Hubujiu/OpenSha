@@ -251,7 +251,7 @@ def live (s : Frame) (i : Nat) :=
   (s.people[i]?).any (fun p => p.general == version && p.life == 0)
 
 def targets (s : Frame) : List Nat :=
-  (s.people.zipIdx.filter (fun (p,i) => i != s.actor && p.life == 0 && !p.hand.isEmpty)).map Prod.snd
+  (s.people.zipIdx.filter (fun (p,i) => (i != s.actor || s.pilot.jinglue.selfTrial) && p.life == 0 && !p.hand.isEmpty)).map Prod.snd
 
 def fields (s : Frame) : Bool :=
   let j := s.pilot.jinglue
@@ -260,7 +260,7 @@ def fields (s : Frame) : Bool :=
   (ownerExists || (j.visited.isEmpty && j.mark.isEmpty && j.stage == "")) &&
   (match j.mark with
    | [] => true
-   | [o,b,id,stamp] => o != b && live s o && stamp <= s.revision && j.visited.contains b &&
+   | [o,b,id,stamp] => (o != b || j.selfTrial) && live s o && stamp <= s.revision && j.visited.contains b &&
        (s.people[b]?).any (fun p => p.life != 2 && (p.hand ++ p.equipment ++ p.delays ++ s.resolving).contains id)
    | _ => false) &&
   (if j.stage == "" then j.target == 0 && j.menu.isEmpty
@@ -274,14 +274,15 @@ def fields (s : Frame) : Bool :=
 a recorded disposal in this transition, never a freely named pile card. -/
 def recovery (s t : Frame) : Bool :=
   match s.pilot.jinglue.mark, t.transfers.filter (fun m => m.src == 1 && Routing.kind m.dst == 3) with
-  | [o,b,id,_], [m] => live s o && o != b && m.id == id && m.dst == 3+4*o && !m.bottom &&
+  | [o,b,id,_], [m] => live s o && (o != b || s.pilot.jinglue.selfTrial) && m.id == id && m.dst == 3+4*o && !m.bottom &&
       t.pilot.jinglue.mark.isEmpty && t.transfers.any (fun x => x.id == id && x.dst == 1)
   | _, _ => false
 
 def lifecycle (s t : Frame) (c : Command) : Bool :=
   let a := s.pilot.jinglue
   let b := t.pilot.jinglue
-  fields s && fields t &&
+  fields s && fields t && a.selfTrial == b.selfTrial &&
+  (s.turn != t.turn || !s.flags.contains skill || t.flags.contains skill) &&
   (if c.kind == 1 && c.name == skill then
     a.stage == "" && a.mark.isEmpty && b.stage == "target" && a.visited == b.visited && t.transfers.isEmpty
    else if a.stage == "target" && c.kind == 0 && c.choice < a.menu.length then
@@ -303,7 +304,9 @@ def lifecycle (s t : Frame) (c : Command) : Bool :=
          (c.kind == 2 || (c.kind == 6 && (s.demand == 3 || s.demand == 4 || s.borrowUse)))
        if !b.mark.isEmpty then b.mark == a.mark && !disposed && !used
        else if t.result != 0 || !live t o then true
-       else !moves.isEmpty && !(used && recovery s t)
+       else if moves.isEmpty then a.selfTrial && o == h && s.owner == h && s.turn < t.turn &&
+         (s.people[o]?).any (fun p => p.hand.contains id) && (t.people[o]?).any (fun p => p.hand.contains id)
+       else !(used && recovery s t)
      | _ => false))
 
 end Jinglue

@@ -372,3 +372,5 @@ execFileSync(process.execPath,["--experimental-strip-types","tools/verify-qingji
 execFileSync(process.execPath,["--experimental-strip-types","tools/verify-discard-budget.mjs"],{cwd:root,stdio:"inherit"});
 
 execFileSync(process.execPath,["--experimental-strip-types","tools/verify-jinglue.mjs"],{cwd:root,stdio:"inherit"});
+
+execFileSync(process.execPath,["--experimental-strip-types","tools/verify-jinglue-self.mjs"],{cwd:root,stdio:"inherit"});

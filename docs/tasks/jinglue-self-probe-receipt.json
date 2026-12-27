@@ -1,0 +1,819 @@
+{
+  "source": "92a171a0e6b76e30e724e23d92d5ddd2ce3fab76",
+  "run": 52163910626,
+  "job": 161302981124,
+  "scope": "host only; no Lean proof yet",
+  "elapsedMs": 933,
+  "covered": [
+    "self-mark",
+    "self-mandatory-return",
+    "self-end-in-hand",
+    "self-use-nullify"
+  ],
+  "results": [
+    {
+      "seed": 0,
+      "strategy": "discard",
+      "steps": 380,
+      "winner": "主忠",
+      "selected": true,
+      "restores": 13,
+      "stale": 13,
+      "invalid": 13,
+      "privacy": 13,
+      "records": [
+        {
+          "kind": "mark",
+          "at": 41,
+          "owner": 4,
+          "holder": 4,
+          "card": 24,
+          "name": "杀"
+        },
+        {
+          "kind": "discard",
+          "at": 43,
+          "owner": 4,
+          "holder": 4,
+          "card": 24,
+          "name": "杀",
+          "prompt": "discard",
+          "action": "discard",
+          "source": null,
+          "moves": [
+            {
+              "id": 24,
+              "src": 19,
+              "dst": 1,
+              "bottom": false
+            },
+            {
+              "id": 24,
+              "src": 1,
+              "dst": 19,
+              "bottom": false
+            }
+          ],
+          "next": "discard",
+          "beforeCount": 2,
+          "afterCount": 2,
+          "beforeTurn": 4,
+          "afterTurn": 4
+        },
+        {
+          "kind": "mark",
+          "at": 74,
+          "owner": 4,
+          "holder": 4,
+          "card": 136,
+          "name": "诸葛连弩"
+        },
+        {
+          "kind": "discard",
+          "at": 76,
+          "owner": 4,
+          "holder": 4,
+          "card": 136,
+          "name": "诸葛连弩",
+          "prompt": "discard",
+          "action": "discard",
+          "source": null,
+          "moves": [
+            {
+              "id": 136,
+              "src": 19,
+              "dst": 1,
+              "bottom": false
+            },
+            {
+              "id": 136,
+              "src": 1,
+              "dst": 19,
+              "bottom": false
+            }
+          ],
+          "next": "discard",
+          "beforeCount": 2,
+          "afterCount": 2,
+          "beforeTurn": 4,
+          "afterTurn": 4
+        },
+        {
+          "kind": "mark",
+          "at": 112,
+          "owner": 4,
+          "holder": 4,
+          "card": 133,
+          "name": "兵粮寸断"
+        },
+        {
+          "kind": "discard",
+          "at": 114,
+          "owner": 4,
+          "holder": 4,
+          "card": 133,
+          "name": "兵粮寸断",
+          "prompt": "discard",
+          "action": "discard",
+          "source": null,
+          "moves": [
+            {
+              "id": 133,
+              "src": 19,
+              "dst": 1,
+              "bottom": false
+            },
+            {
+              "id": 133,
+              "src": 1,
+              "dst": 19,
+              "bottom": false
+            }
+          ],
+          "next": "discard",
+          "beforeCount": 1,
+          "afterCount": 1,
+          "beforeTurn": 4,
+          "afterTurn": 4
+        },
+        {
+          "kind": "mark",
+          "at": 139,
+          "owner": 4,
+          "holder": 4,
+          "card": 156,
+          "name": "骅骝"
+        },
+        {
+          "kind": "discard",
+          "at": 141,
+          "owner": 4,
+          "holder": 4,
+          "card": 156,
+          "name": "骅骝",
+          "prompt": "discard",
+          "action": "discard",
+          "source": null,
+          "moves": [
+            {
+              "id": 156,
+              "src": 19,
+              "dst": 1,
+              "bottom": false
+            },
+            {
+              "id": 156,
+              "src": 1,
+              "dst": 19,
+              "bottom": false
+            }
+          ],
+          "next": "discard",
+          "beforeCount": 2,
+          "afterCount": 2,
+          "beforeTurn": 4,
+          "afterTurn": 4
+        },
+        {
+          "kind": "mark",
+          "at": 170,
+          "owner": 4,
+          "holder": 4,
+          "card": 89,
+          "name": "过河拆桥"
+        },
+        {
+          "kind": "discard",
+          "at": 172,
+          "owner": 4,
+          "holder": 4,
+          "card": 89,
+          "name": "过河拆桥",
+          "prompt": "discard",
+          "action": "discard",
+          "source": null,
+          "moves": [
+            {
+              "id": 89,
+              "src": 19,
+              "dst": 1,
+              "bottom": false
+            },
+            {
+              "id": 89,
+              "src": 1,
+              "dst": 19,
+              "bottom": false
+            }
+          ],
+          "next": "discard",
+          "beforeCount": 2,
+          "afterCount": 2,
+          "beforeTurn": 4,
+          "afterTurn": 4
+        },
+        {
+          "kind": "mark",
+          "at": 196,
+          "owner": 4,
+          "holder": 4,
+          "card": 10,
+          "name": "杀"
+        },
+        {
+          "kind": "discard",
+          "at": 198,
+          "owner": 4,
+          "holder": 4,
+          "card": 10,
+          "name": "杀",
+          "prompt": "discard",
+          "action": "discard",
+          "source": null,
+          "moves": [
+            {
+              "id": 10,
+              "src": 19,
+              "dst": 1,
+              "bottom": false
+            },
+            {
+              "id": 10,
+              "src": 1,
+              "dst": 19,
+              "bottom": false
+            }
+          ],
+          "next": "discard",
+          "beforeCount": 2,
+          "afterCount": 2,
+          "beforeTurn": 4,
+          "afterTurn": 4
+        },
+        {
+          "kind": "mark",
+          "at": 226,
+          "owner": 4,
+          "holder": 4,
+          "card": 69,
+          "name": "桃"
+        },
+        {
+          "kind": "discard",
+          "at": 228,
+          "owner": 4,
+          "holder": 4,
+          "card": 69,
+          "name": "桃",
+          "prompt": "discard",
+          "action": "discard",
+          "source": null,
+          "moves": [
+            {
+              "id": 69,
+              "src": 19,
+              "dst": 1,
+              "bottom": false
+            },
+            {
+              "id": 69,
+              "src": 1,
+              "dst": 19,
+              "bottom": false
+            }
+          ],
+          "next": "discard",
+          "beforeCount": 2,
+          "afterCount": 2,
+          "beforeTurn": 4,
+          "afterTurn": 4
+        },
+        {
+          "kind": "mark",
+          "at": 246,
+          "owner": 4,
+          "holder": 4,
+          "card": 47,
+          "name": "闪"
+        },
+        {
+          "kind": "discard",
+          "at": 248,
+          "owner": 4,
+          "holder": 4,
+          "card": 47,
+          "name": "闪",
+          "prompt": "discard",
+          "action": "discard",
+          "source": null,
+          "moves": [
+            {
+              "id": 47,
+              "src": 19,
+              "dst": 1,
+              "bottom": false
+            },
+            {
+              "id": 47,
+              "src": 1,
+              "dst": 19,
+              "bottom": false
+            }
+          ],
+          "next": "discard",
+          "beforeCount": 2,
+          "afterCount": 2,
+          "beforeTurn": 4,
+          "afterTurn": 4
+        },
+        {
+          "kind": "mark",
+          "at": 280,
+          "owner": 4,
+          "holder": 4,
+          "card": 63,
+          "name": "闪"
+        },
+        {
+          "kind": "discard",
+          "at": 282,
+          "owner": 4,
+          "holder": 4,
+          "card": 63,
+          "name": "闪",
+          "prompt": "discard",
+          "action": "discard",
+          "source": null,
+          "moves": [
+            {
+              "id": 63,
+              "src": 19,
+              "dst": 1,
+              "bottom": false
+            },
+            {
+              "id": 63,
+              "src": 1,
+              "dst": 19,
+              "bottom": false
+            }
+          ],
+          "next": "discard",
+          "beforeCount": 3,
+          "afterCount": 3,
+          "beforeTurn": 4,
+          "afterTurn": 4
+        },
+        {
+          "kind": "mark",
+          "at": 310,
+          "owner": 4,
+          "holder": 4,
+          "card": 69,
+          "name": "桃"
+        },
+        {
+          "kind": "discard",
+          "at": 312,
+          "owner": 4,
+          "holder": 4,
+          "card": 69,
+          "name": "桃",
+          "prompt": "discard",
+          "action": "discard",
+          "source": null,
+          "moves": [
+            {
+              "id": 69,
+              "src": 19,
+              "dst": 1,
+              "bottom": false
+            },
+            {
+              "id": 69,
+              "src": 1,
+              "dst": 19,
+              "bottom": false
+            }
+          ],
+          "next": "discard",
+          "beforeCount": 2,
+          "afterCount": 2,
+          "beforeTurn": 4,
+          "afterTurn": 4
+        },
+        {
+          "kind": "mark",
+          "at": 335,
+          "owner": 4,
+          "holder": 4,
+          "card": 63,
+          "name": "闪"
+        },
+        {
+          "kind": "discard",
+          "at": 337,
+          "owner": 4,
+          "holder": 4,
+          "card": 63,
+          "name": "闪",
+          "prompt": "discard",
+          "action": "discard",
+          "source": null,
+          "moves": [
+            {
+              "id": 63,
+              "src": 19,
+              "dst": 1,
+              "bottom": false
+            },
+            {
+              "id": 63,
+              "src": 1,
+              "dst": 19,
+              "bottom": false
+            }
+          ],
+          "next": "discard",
+          "beforeCount": 1,
+          "afterCount": 1,
+          "beforeTurn": 4,
+          "afterTurn": 4
+        },
+        {
+          "kind": "mark",
+          "at": 358,
+          "owner": 4,
+          "holder": 4,
+          "card": 78,
+          "name": "桃"
+        },
+        {
+          "kind": "discard",
+          "at": 360,
+          "owner": 4,
+          "holder": 4,
+          "card": 78,
+          "name": "桃",
+          "prompt": "discard",
+          "action": "discard",
+          "source": null,
+          "moves": [
+            {
+              "id": 78,
+              "src": 19,
+              "dst": 1,
+              "bottom": false
+            },
+            {
+              "id": 78,
+              "src": 1,
+              "dst": 19,
+              "bottom": false
+            }
+          ],
+          "next": "discard",
+          "beforeCount": 1,
+          "afterCount": 1,
+          "beforeTurn": 4,
+          "afterTurn": 4
+        },
+        {
+          "kind": "mark",
+          "at": 372,
+          "owner": 4,
+          "holder": 4,
+          "card": 7,
+          "name": "杀"
+        },
+        {
+          "kind": "discard",
+          "at": 374,
+          "owner": 4,
+          "holder": 4,
+          "card": 7,
+          "name": "杀",
+          "prompt": "discard",
+          "action": "discard",
+          "source": null,
+          "moves": [
+            {
+              "id": 7,
+              "src": 19,
+              "dst": 1,
+              "bottom": false
+            },
+            {
+              "id": 7,
+              "src": 1,
+              "dst": 19,
+              "bottom": false
+            }
+          ],
+          "next": "discard",
+          "beforeCount": 1,
+          "afterCount": 1,
+          "beforeTurn": 4,
+          "afterTurn": 4
+        }
+      ],
+      "traceSHA": "ee1fb80874d04872ba3c7fb315bfb403ce67ee518f5ba5fb696c3f6db02330cb",
+      "saveSHA": "7d2cd9b6d4e38a4b3daf1fad026f628a5afa71efe8df8691f972bd786536e69f"
+    },
+    {
+      "seed": 0,
+      "strategy": "end",
+      "steps": 219,
+      "winner": "反贼",
+      "selected": true,
+      "restores": 3,
+      "stale": 3,
+      "invalid": 3,
+      "privacy": 3,
+      "records": [
+        {
+          "kind": "mark",
+          "at": 41,
+          "owner": 4,
+          "holder": 4,
+          "card": 24,
+          "name": "杀"
+        },
+        {
+          "kind": "end",
+          "at": 44,
+          "owner": 4,
+          "holder": 4,
+          "card": 24,
+          "name": "杀",
+          "prompt": "discard",
+          "action": "discard",
+          "source": null,
+          "moves": [],
+          "next": "play",
+          "beforeCount": 1,
+          "afterCount": null,
+          "beforeTurn": 4,
+          "afterTurn": 0
+        },
+        {
+          "kind": "mark",
+          "at": 72,
+          "owner": 4,
+          "holder": 4,
+          "card": 24,
+          "name": "杀"
+        },
+        {
+          "kind": "end",
+          "at": 77,
+          "owner": 4,
+          "holder": 4,
+          "card": 24,
+          "name": "杀",
+          "prompt": "discard",
+          "action": "discard",
+          "source": null,
+          "moves": [],
+          "next": "play",
+          "beforeCount": 1,
+          "afterCount": null,
+          "beforeTurn": 4,
+          "afterTurn": 0
+        },
+        {
+          "kind": "mark",
+          "at": 109,
+          "owner": 4,
+          "holder": 4,
+          "card": 16,
+          "name": "杀"
+        },
+        {
+          "kind": "end",
+          "at": 112,
+          "owner": 4,
+          "holder": 4,
+          "card": 16,
+          "name": "杀",
+          "prompt": "discard",
+          "action": "discard",
+          "source": null,
+          "moves": [],
+          "next": "play",
+          "beforeCount": 1,
+          "afterCount": null,
+          "beforeTurn": 4,
+          "afterTurn": 0
+        }
+      ],
+      "traceSHA": "c1313696d85f8eec3ebdd85e728830529b5912e4ebae2e41ef5fa8244d3e4439",
+      "saveSHA": "57bd4e56691b33ebe9735788eb159f9bc7fcbaf58f6ab9bd7076f5a39d85715a"
+    },
+    {
+      "seed": 0,
+      "strategy": "use",
+      "steps": 381,
+      "winner": "主忠",
+      "selected": true,
+      "restores": 5,
+      "stale": 5,
+      "invalid": 5,
+      "privacy": 5,
+      "records": [
+        {
+          "kind": "mark",
+          "at": 41,
+          "owner": 4,
+          "holder": 4,
+          "card": 24,
+          "name": "杀"
+        },
+        {
+          "kind": "nullify",
+          "at": 42,
+          "owner": 4,
+          "holder": 4,
+          "card": 24,
+          "name": "杀",
+          "prompt": "play",
+          "action": "play",
+          "source": null,
+          "moves": [
+            {
+              "id": 24,
+              "src": 19,
+              "dst": 2,
+              "bottom": false
+            },
+            {
+              "id": 24,
+              "src": 2,
+              "dst": 1,
+              "bottom": false
+            }
+          ],
+          "next": "play",
+          "beforeCount": null,
+          "afterCount": null,
+          "beforeTurn": 4,
+          "afterTurn": 4
+        },
+        {
+          "kind": "mark",
+          "at": 86,
+          "owner": 4,
+          "holder": 4,
+          "card": 13,
+          "name": "杀"
+        },
+        {
+          "kind": "nullify",
+          "at": 87,
+          "owner": 4,
+          "holder": 4,
+          "card": 13,
+          "name": "杀",
+          "prompt": "play",
+          "action": "play",
+          "source": null,
+          "moves": [
+            {
+              "id": 13,
+              "src": 19,
+              "dst": 2,
+              "bottom": false
+            },
+            {
+              "id": 13,
+              "src": 2,
+              "dst": 1,
+              "bottom": false
+            }
+          ],
+          "next": "play",
+          "beforeCount": null,
+          "afterCount": null,
+          "beforeTurn": 4,
+          "afterTurn": 4
+        },
+        {
+          "kind": "mark",
+          "at": 122,
+          "owner": 4,
+          "holder": 4,
+          "card": 116,
+          "name": "铁索连环"
+        },
+        {
+          "kind": "nullify",
+          "at": 123,
+          "owner": 4,
+          "holder": 4,
+          "card": 116,
+          "name": "铁索连环",
+          "prompt": "play",
+          "action": "play",
+          "source": null,
+          "moves": [
+            {
+              "id": 116,
+              "src": 19,
+              "dst": 2,
+              "bottom": false
+            },
+            {
+              "id": 116,
+              "src": 2,
+              "dst": 1,
+              "bottom": false
+            }
+          ],
+          "next": "play",
+          "beforeCount": null,
+          "afterCount": null,
+          "beforeTurn": 4,
+          "afterTurn": 4
+        },
+        {
+          "kind": "mark",
+          "at": 148,
+          "owner": 4,
+          "holder": 4,
+          "card": 89,
+          "name": "过河拆桥"
+        },
+        {
+          "kind": "nullify",
+          "at": 149,
+          "owner": 4,
+          "holder": 4,
+          "card": 89,
+          "name": "过河拆桥",
+          "prompt": "play",
+          "action": "play",
+          "source": null,
+          "moves": [
+            {
+              "id": 89,
+              "src": 19,
+              "dst": 2,
+              "bottom": false
+            },
+            {
+              "id": 89,
+              "src": 2,
+              "dst": 1,
+              "bottom": false
+            }
+          ],
+          "next": "play",
+          "beforeCount": null,
+          "afterCount": null,
+          "beforeTurn": 4,
+          "afterTurn": 4
+        },
+        {
+          "kind": "mark",
+          "at": 179,
+          "owner": 4,
+          "holder": 4,
+          "card": 82,
+          "name": "酒"
+        },
+        {
+          "kind": "nullify",
+          "at": 180,
+          "owner": 4,
+          "holder": 4,
+          "card": 82,
+          "name": "酒",
+          "prompt": "play",
+          "action": "play",
+          "source": null,
+          "moves": [
+            {
+              "id": 82,
+              "src": 19,
+              "dst": 2,
+              "bottom": false
+            },
+            {
+              "id": 82,
+              "src": 2,
+              "dst": 1,
+              "bottom": false
+            }
+          ],
+          "next": "play",
+          "beforeCount": null,
+          "afterCount": null,
+          "beforeTurn": 4,
+          "afterTurn": 4
+        }
+      ],
+      "traceSHA": "3387bd5ca69c2217f74b7f17ced73befa1501cc371974a701d2e4de052b8e6a2",
+      "saveSHA": "bbfefdd6dfeb74ead2bed6aa76ee6e19ee3205996e61a00d4bd0a48af182cf77"
+    }
+  ]
+}

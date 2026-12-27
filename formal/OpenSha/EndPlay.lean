@@ -115,16 +115,16 @@ theorem legacyDecreases {s : Frame} {e : Entry} {turn : Nat}
 -- it consumes the token rather than resetting the countdown.
 def weighted (available : Bool) (n : Nat) := if available then 2*n+4 else n
 
-def remaining (s : Frame) := if qStage s then 5 else weighted s.qing.eligible (legacyRemaining s)
-def closingBudget (s : Frame) := weighted s.qing.eligible (legacyBudget s)
+def remaining (s : Frame) := if qStage s then 5 else weighted s.qing.eligible (legacyRemaining s) + jToken s
+def closingBudget (s : Frame) := weighted s.qing.eligible (legacyBudget s) + jToken s
 def ClosingAt (turn : Nat) (s : Frame) := LegacyAt turn s ∨ (s.turn = turn ∧ qStage s ∧ s.prompt = 2)
 
 theorem weighted_strict (b : Bool) {m n : Nat} (h : m < n) : weighted b m < weighted b n := by
   cases b <;> simp [weighted] <;> omega
 
-theorem old_exact (s : Frame) (h : s.qing.eligible = false) (k : ¬ qStage s) :
+theorem old_exact (s : Frame) (h : s.qing.eligible = false) (k : ¬ qStage s) (self : jToken s = 0) :
     remaining s = legacyRemaining s ∧ closingBudget s = legacyBudget s := by
-  simp [remaining,closingBudget,k,h,weighted]
+  simp [remaining,closingBudget,k,h,weighted,self]
 
 theorem remaining_positive {s : Frame} {turn : Nat} (h : s.Safe) (pending : ClosingAt turn s) :
     0 < remaining s := by
@@ -139,7 +139,7 @@ theorem remaining_positive {s : Frame} {turn : Nat} (h : s.Safe) (pending : Clos
 theorem end_starts_closing {s : Frame} {e : Entry} (accepted : accepts s e)
     (ended : e.action.kind = 4) :
     Past s.turn e.next ∨ (ClosingAt s.turn e.next ∧ remaining e.next = closingBudget s) := by
-  have req := ((accepts_iff _ _).mp accepted).closing.2.2.2.2
+  have req := ((accepts_iff _ _).mp accepted).closing.2.2.2.2.2
   by_cases a : qStage s
   · rw [if_pos a] at req
     have kind := req.2.2.2.1
@@ -149,18 +149,24 @@ theorem end_starts_closing {s : Frame} {e : Entry} (accepted : accepts s e)
     have kind := req.2.1
     omega
   rw [if_neg a,if_neg b] at req
+  by_cases j : jRetry s e.action
+  · have kind := j.2.1
+    omega
+  rw [if_neg j] at req
   rcases legacyEndStarts accepted ended req.1 with past|⟨pending,amount⟩
   · exact .inl past
   by_cases past : Past s.turn e.next
   · exact .inl past
   have same := req.2.1 (.inl ended) past
-  exact .inr ⟨.inl pending,by simp [remaining,closingBudget,b,same,amount]⟩
+  have self := req.2.2.2 (.inl ended) past
+  exact .inr ⟨.inl pending,by simp [remaining,closingBudget,b,same,amount,self]⟩
 
 theorem closing_decreases {s : Frame} {e : Entry} {turn : Nat}
     (ok : s.Safe) (pending : ClosingAt turn s) (accepted : accepts s e) :
     Past turn e.next ∨ (ClosingAt turn e.next ∧ remaining e.next < remaining s) := by
   have step := (accepts_iff _ _).mp accepted
-  have req := step.closing.2.2.2.2
+  have co := step.closing.2.2.2.2.1
+  have req := step.closing.2.2.2.2.2
   have same : s.turn = turn := pending.elim (fun h => h.1) (fun h => h.1)
   subst turn
   by_cases a : qStage s
@@ -170,7 +176,7 @@ theorem closing_decreases {s : Frame} {e : Entry} {turn : Nat}
     split at rest
     · obtain ⟨same,_,_,_,prompt,used,count,_⟩ := rest
       refine .inr ⟨.inl ⟨same,.inr (.inl prompt)⟩,?_⟩
-      rw [remaining,if_neg b,remaining,if_pos a,discard_left step.valid prompt,weighted,if_neg (by simp [used])]
+      rw [remaining,if_neg b,remaining,if_pos a,discard_left step.valid prompt,weighted,if_neg (by simp [used]),(co (.inl a)).2]
       split at count <;> omega
     · exact .inl rest.2
   have legacy := pending.resolve_right (by simp [a])
@@ -178,15 +184,23 @@ theorem closing_decreases {s : Frame} {e : Entry} {turn : Nat}
   · rw [if_neg a,if_pos b] at req
     obtain ⟨prompt,_,count,_,token,same,_,_,_,_,after,_,_⟩ := req
     refine .inr ⟨.inr ⟨same,b,after⟩,?_⟩
-    rw [remaining,if_pos b,remaining,if_neg a,discard_left ok prompt,weighted,if_pos token,count]
+    rw [remaining,if_pos b,remaining,if_neg a,discard_left ok prompt,weighted,if_pos token,count,(co (.inr b)).1]
     decide
   rw [if_neg a,if_neg b] at req
+  by_cases j : jRetry s e.action
+  · rw [if_pos j] at req
+    obtain ⟨q0,q1,token,spent,_,forceReq,_,_,_,_⟩ := req
+    obtain ⟨active,amount⟩ := forced step.valid forceReq
+    refine .inr ⟨.inl active,?_⟩
+    simp [remaining,a,b,q0,q1,weighted,token,spent,amount,discard_left ok j.1]
+  rw [if_neg j] at req
   rcases legacyDecreases ok legacy accepted req.1 with past|⟨last,dec⟩
   · exact .inl past
   by_cases past : Past s.turn e.next
   · exact .inl past
   have same := req.2.1 (.inr legacy.2) past
-  exact .inr ⟨.inl last,by simpa [remaining,a,b,same] using weighted_strict s.qing.eligible dec⟩
+  have self := req.2.2.2 (.inr legacy.2) past
+  exact .inr ⟨.inl last,by simpa [remaining,a,b,same,self] using Nat.add_lt_add_right (weighted_strict s.qing.eligible dec) (jToken s)⟩
 
 theorem past_stays_past {s t : Frame} {turn : Nat} {xs : List Entry}
     (ok : s.Safe) (past : Past turn s) (path : replay s xs = some t) : Past turn t := by
@@ -250,11 +264,11 @@ theorem end_play_bound {s t : Frame} {e : Entry} {xs : List Entry}
 
 -- An ordinary repository with no entitlement retains the exact old bound.
 theorem no_budget_end_play {s t : Frame} {e : Entry} {xs : List Entry}
-    (ok : accepts s e) (ended : e.action.kind = 4) (empty : s.qing.eligible = false)
+    (ok : accepts s e) (ended : e.action.kind = 4) (empty : s.qing.eligible = false) (self : jToken s = 0)
     (path : replay e.next xs = some t) :
     (t.turn = s.turn → t.prompt ≠ 3) ∧ (legacyBudget s ≤ xs.length → Past s.turn t) := by
   have h := end_play_bound ok ended path
-  exact ⟨h.1,by simpa [closingBudget,weighted,empty] using h.2.1⟩
+  exact ⟨h.1,by simpa [closingBudget,weighted,empty,self] using h.2.1⟩
 
 -- The actual accepted transition keeps the owner/recipient ledger in the
 -- same round; only an accepted sealed reply appends the target.

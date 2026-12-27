@@ -253,13 +253,25 @@ structure PilotLegacy where
   aims : List Nat := []
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
-structure JinglueView where
+structure JinglueLegacyView where
   mark : List Nat := []
   visited : List Nat := []
   stage : String := ""
   target : Nat := 0
   menu : List Nat := []
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure JinglueView extends JinglueLegacyView where
+  selfTrial : Bool := false
+  deriving Lean.ToJson, Repr, DecidableEq
+
+instance : Lean.FromJson JinglueView where
+  fromJson? j := do
+    let legacy ← Lean.fromJson? (α := JinglueLegacyView) j
+    let scope ← match j.getObjVal? "selfTrial" with
+      | .error _ => pure false
+      | .ok v => Lean.fromJson? (α := Bool) v
+    pure {toJinglueLegacyView := legacy,selfTrial := scope}
 
 structure Pilot extends PilotLegacy where
   jinglue : JinglueView := {}

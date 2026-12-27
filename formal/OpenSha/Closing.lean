@@ -153,11 +153,41 @@ def qInitial (s t : Frame) : Prop :=
 def qStable (s t : Frame) (c : Command) : Prop :=
   (c.kind = 4 ∨ s.keji = true ∨ s.prompt = 4 ∨ stage s = true) → ¬ Past s.turn t → t.qing.eligible = s.qing.eligible
 
+-- The optional v2 self-mark supplies precisely one physical return on
+-- this owner's own discard phase; it is not a general hand refilling rule.
+def jToken (s : Frame) : Nat :=
+  if s.pilot.jinglue.selfTrial then
+    match s.pilot.jinglue.mark with
+    | [o,h,id,_] => if o == h && o == s.owner &&
+        (s.people[o]?).any (fun p => p.general == "msgs-2211-classic" && p.life == 0 && p.hand.contains id)
+      then 1 else 0
+    | _ => 0
+  else 0
+
+def jRetry (s : Frame) (c : Command) : Prop :=
+  s.prompt = 4 ∧ c.kind = 5 ∧ jToken s = 1 ∧
+    c.costs.headD 162 = s.pilot.jinglue.mark[2]?.getD 162
+
+def jAnswer (s t : Frame) (c : Command) : Prop :=
+  let id := c.costs.headD 162
+  s.qing.eligible = false ∧ t.qing.eligible = false ∧ jToken s = 1 ∧ jToken t = 0 ∧
+  t.pilot.jinglue.mark = [] ∧ Force s t s.count (s.activeHand.erase id ++ [id]) ∧
+  s.owner = s.actor ∧ t.owner = s.owner ∧ t.phase = 4 ∧
+  t.transfers = [⟨id,3+4*s.owner,1,false⟩,⟨id,1,3+4*s.owner,false⟩]
+
+def jStable (s t : Frame) (c : Command) : Prop :=
+  (c.kind = 4 ∨ s.keji = true ∨ s.prompt = 4 ∨ stage s = true) → ¬ Past s.turn t → jToken t = jToken s
+
+def jCoexist (s t : Frame) : Prop :=
+  (qStage s ∨ qStage t) → jToken s = 0 ∧ jToken t = 0
+
 def Required (s t : Frame) (c : Command) : Prop :=
   qFields s = true ∧ qFields t = true ∧ qLedger s t c ∧ qInitial s t ∧
+  jCoexist s t ∧
   if qStage s then qAnswer s t c
   else if qStage t then qOpen s t c
-  else LegacyRequired s t c ∧ qStable s t c ∧ ¬ (s.prompt = 4 ∧ s.count = 1 ∧ s.qing.initial = 1 ∧ s.qing.eligible = true)
+  else if jRetry s c then jAnswer s t c
+  else LegacyRequired s t c ∧ qStable s t c ∧ ¬ (s.prompt = 4 ∧ s.count = 1 ∧ s.qing.initial = 1 ∧ s.qing.eligible = true) ∧ jStable s t c
 
 /-- An active attack, including a converted slash, prevents using 克己
 for the rest of this play phase. -/
@@ -173,6 +203,10 @@ instance (s t : Frame) (c : Command) : Decidable (qAnswer s t c) := by unfold qA
 instance (s t : Frame) (c : Command) : Decidable (qLedger s t c) := by unfold qLedger; infer_instance
 instance (s t : Frame) : Decidable (qInitial s t) := by unfold qInitial; infer_instance
 instance (s t : Frame) (c : Command) : Decidable (qStable s t c) := by unfold qStable Past; infer_instance
+instance (s : Frame) (c : Command) : Decidable (jRetry s c) := by unfold jRetry; infer_instance
+instance (s t : Frame) (c : Command) : Decidable (jAnswer s t c) := by unfold jAnswer Force; infer_instance
+instance (s t : Frame) (c : Command) : Decidable (jStable s t c) := by unfold jStable Past; infer_instance
+instance (s t : Frame) : Decidable (jCoexist s t) := by unfold jCoexist; infer_instance
 instance (s t : Frame) (c : Command) : Decidable (Required s t c) := by unfold Required; infer_instance
 instance (s t : Frame) (c : Command) : Decidable (Remembers s t c) := by
   unfold Remembers; infer_instance

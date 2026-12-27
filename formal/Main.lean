@@ -14,7 +14,8 @@ def validate (t : Transcript) (complete : Bool) : Except String Frame := do
     unless Fleet.check t.initial none t.moves do throw "invalid fleet selection or settlement"
     unless Atlas.check t.initial t.moves do throw "invalid atlas history or payment"
     unless Rong.walk t.initial .idle t.moves do throw "invalid sealed order or reply"
-    unless t.initial.pilot == {} && PilotReplay.check t.initial t.moves do throw "invalid pilot continuation"
+    unless t.initial.pilot == {jinglue := {selfTrial := t.initial.pilot.jinglue.selfTrial}} &&
+      (!t.initial.pilot.jinglue.selfTrial || (t.initial.people.length == 5 && t.initial.book.isEmpty)) && PilotReplay.check t.initial t.moves do throw "invalid pilot continuation"
     return last
   -- Only the failure path is replayed for a human-readable diagnostic.
   unless Kernel.opening t.initial do
