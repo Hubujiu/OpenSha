@@ -9,7 +9,7 @@ import {qianHero,shixiaSkill} from "./h2-qian-binding.ts";
 export type QianStep={kind:"qianCompare";actor:number}&({stage:"target";target:number}|{stage:"owner"|"peer";card:number});
 export type QianWard={owner:number;source:number;opened:number};
 export type QianPrevention={owner:number;source:number;turn:number;amount:number};
-export type QianLoss={owner:number;turn:number;seq:number;card:number|null;kind:"discard"|"take"};
+export type QianLoss={owner:number;turn:number;seq:number;card:number;kind:"discard"|"take";revision:number;index:number};
 const exact=(g:Game,p:Player)=>g.scenario.id==="identity-pilot-1-5-"+qianHero.versionKey&&!!g.scenario.identity&&g.scenario.rulePack===undefined&&p?.general?.versionKey===qianHero.versionKey;
 const bound=(g:Game,p:Player)=>exact(g,p)&&p.life==="alive"&&has(p,shixiaSkill.key)&&p.withheld!=="势吓";
 export function canShixia(g:Game,p:Player){return bound(g,p)&&!g.qianCompare&&!g.turn.flags.includes(shixiaSkill.key)&&compareTargets(g,p.seat).length>0}
@@ -38,7 +38,7 @@ export function qianStep(g:Game,e:QianStep){
  }
  const p=g.players[q.owner],book=g.rules.rules,v=listens(book,"@discardable")?snapshot(g):null;
  const candidates=owned(p).filter(id=>!v||decide(book,v,"@discardable",q.owner,null,g.scenario.cards[id],1,0,1));
- if(candidates.length){const before=g.rng,card=candidates[randomIndex(g,candidates.length)];g.qianDiscard={owner:q.owner,card,before,after:g.rng};g.stack.push(discardOne(q.owner,card));}
+ if(candidates.length){const before=g.rng,card=candidates[randomIndex(g,candidates.length)];g.qianDiscard={owner:q.owner,card,rngBefore:before,rngAfter:g.rng};g.stack.push(discardOne(q.owner,card));}
 }
 export function qianPrevent(g:Game,e:DamageEffect,amount:number){
  const p=g.players[e.target];if(amount<=0||e.source===null||!exact(g,p)||p.life!=="alive"||
@@ -54,6 +54,13 @@ export function qianClose(g:Game){
 export function qianLossEvent(g:Game,e:GameEvent){
  if(e.turn!==g.turn.number||e.type!=="discard"&&!(e.type==="take"&&!e.obtain))return;
  const owner=e.type==="discard"?e.actor:e.target,p=g.players[owner];
- if(owner!==g.turn.seat||!exact(g,p)||p.life!=="alive")return;
- g.qianLoss=[...g.qianLoss??[],{owner,turn:e.turn,seq:e.seq,card:e.card,kind:e.type}];
+ if(owner!==g.turn.seat||!exact(g,p)||p.life!=="alive"||e.card===null)return;
+ let index=g.transfers.length-1;
+ for(;index>=0;index--){
+  const m=g.transfers[index];
+  if(m.id===e.card&&m.dst===1&&[3+4*owner,4+4*owner,5+4*owner].includes(m.src))break;
+ }
+ if(index<0)return;
+ if(g.qianLoss?.some(x=>x.revision===g.revision&&x.index===index))return;
+ g.qianLoss=[...g.qianLoss??[],{owner,turn:e.turn,seq:e.seq,card:e.card,kind:e.type,revision:g.revision,index}];
 }

@@ -362,7 +362,7 @@ export interface Game {
   qianPrevented?:import("./abilities/h2-qian.ts").QianPrevention[];
   qianExpired?:(import("./abilities/h2-qian.ts").QianWard&{closed:number})[];
   qianLoss?:import("./abilities/h2-qian.ts").QianLoss[];
-  qianDiscard?:{owner:number;card:number;before:number;after:number};
+  qianDiscard?:{owner:number;card:number;rngBefore:number;rngAfter:number};
   privateCompare?:import("./abilities/private-compare.ts").ComparePending;
   compareOutcome?:import("./abilities/private-compare.ts").CompareOutcome;
   chenDing?:import("./abilities/chen-judge-ledger.ts").ChenDingState;

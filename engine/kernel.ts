@@ -1,3 +1,4 @@
+import {qianMatches} from "./abilities/qian-shixia-check.ts";
 import {yangBorrowMatches} from "./abilities/yang-borrow-check.ts";
 import {compareMatches} from "./abilities/private-compare-check.ts";
 import {chenMatches} from "./abilities/chen-judge-check.ts";
@@ -78,6 +79,7 @@ export function project(g: Game) {
     q?.kind === "pick" ? q.options.length : q?.kind === "discard" ? q.count : 0;
   const first=q?.kind==="pick"?q.options[0]?.steps[0]:undefined;
   const comparison=first?.kind==="privateCompare"?first.stage:"";
+  const qianComparison=first?.kind==="qianCompare"?first.stage:"";
   const chenPay=first?.kind==="chen"&&first.stage==="pay";
   const chenTarget=first?.kind==="chen"&&first.stage==="ding";
   const chenRetrial=first?.kind==="swapJudge"&&g.chenDing?.card===first.old+1;
@@ -133,6 +135,12 @@ export function project(g: Game) {
       chenPaid:chenTarget?first.card+1:0,
       chenRetrials:chenRetrial&&q?.kind==="pick"?q.options.map(o=>{const e=o.steps[0];return e?.kind==="swapJudge"?e.card+1:0;}):[],
       chenPending:g.chenDing?[g.chenDing]:[],chenRewards:g.chenReward?[g.chenReward]:[],chenJournal:g.chenJournal??[],
+      qianTargets:qianComparison==="target"&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.target!):[],
+      qianCards:(qianComparison==="owner"||qianComparison==="peer")&&q?.kind==="pick"?q.options.map(o=>o.card!):[],
+      qianPending:g.qianCompare?[{owner:g.qianCompare.owner,target:g.qianCompare.target,first:(g.qianCompare.first??-1)+1}]:[],
+      qianResults:g.qianOutcome?[{owner:g.qianOutcome.owner,target:g.qianOutcome.target,cards:g.qianOutcome.cards,ranks:g.qianOutcome.ranks,winner:(g.qianOutcome.winner??-1)+1,loser:(g.qianOutcome.loser??-1)+1}]:[],
+      qianWards:g.qianWards??[],qianPrevented:g.qianPrevented??[],qianExpired:g.qianExpired??[],qianLoss:g.qianLoss??[],qianDiscard:g.qianDiscard?[g.qianDiscard]:[],
+      qianRng:qianComparison==="peer"?g.rng:0,
       yangDamage:g.yangDamage??[],yangClosed:g.yangBorrowClosed??[],yangReceipt:g.yangReceipt?[g.yangReceipt]:[],
       yangEquipment:g.yangEquipment??[],
       yangOpen:[...g.stack.flatMap(e=>e.kind==="afterDamage"&&!e.reaction&&e.yangSeq!==undefined?[e.yangSeq]:[]),...(first?.kind==="yangBorrow"?[first.hit.seq]:[])].sort((a,b)=>a-b),
@@ -143,7 +151,7 @@ export function project(g: Game) {
       compareCards:(comparison==="owner"||comparison==="peer")&&q?.kind==="pick"?q.options.map(o=>o.card!):[],
       comparePending:g.privateCompare?[{owner:g.privateCompare.owner,target:g.privateCompare.target,first:(g.privateCompare.first??-1)+1}]:[],
       compareResults:g.compareOutcome?[{owner:g.compareOutcome.owner,target:g.compareOutcome.target,cards:g.compareOutcome.cards,ranks:g.compareOutcome.ranks,winner:(g.compareOutcome.winner??-1)+1,loser:(g.compareOutcome.loser??-1)+1}]:[],
-      tag:first?.kind==="yangBorrow"?"yangBorrow":comparison==="target"?"compareTarget":comparison==="owner"?"compareOwner":comparison==="peer"?"comparePeer":chenPay?"chenPay":chenTarget?"chenTarget":chenRetrial?"chenRetrial":sunLiuTarget?"sunLiuTarget":sunLiuPay?"sunLiuPay":sunLiuGui?"sunLiuGui":supply!==undefined?"shenduan":first?.kind==="h4a" && first.stage==="reply" && g.manDecision?.skill==="msgs-3300-classic/sk-3301"?"manJunReply":
+      tag:qianComparison==="target"?"qianTarget":qianComparison==="owner"?"qianOwner":qianComparison==="peer"?"qianPeer":first?.kind==="yangBorrow"?"yangBorrow":comparison==="target"?"compareTarget":comparison==="owner"?"compareOwner":comparison==="peer"?"comparePeer":chenPay?"chenPay":chenTarget?"chenTarget":chenRetrial?"chenRetrial":sunLiuTarget?"sunLiuTarget":sunLiuPay?"sunLiuPay":sunLiuGui?"sunLiuGui":supply!==undefined?"shenduan":first?.kind==="h4a" && first.stage==="reply" && g.manDecision?.skill==="msgs-3300-classic/sk-3301"?"manJunReply":
         first?.kind==="xia"?(first.stage==="plan"?"xiaPlan":first.stage==="slash"?"xiaSlash":"xiaRecover"):
         first?.kind==="mouCao"?"mou-"+first.stage:
         first?.kind==="zhen"?(first.stage==="choose"?"zhenChoose":"zhenShow"):
@@ -742,6 +750,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
   requireRule(sunLiuMatches(before,next,c),"Sun Liu exact menu, discard, loss and Gui ledger");
   requireRule(chenMatches(before,next,c),"Chen exact paid judgment, retrial, result and reward ledger");
   requireRule(compareMatches(before,next,c),"Private comparison exact choice, physical cards and ranks");
+  requireRule(qianMatches(before,next,c),"Qian private compare, ward source/window and real discard journal");
   requireRule(yangBorrowMatches(before,next,c),"Yang borrow wound ticket, menu, random acquisition and physical route");
   const inUse=beginUse(before.receipts,c);
   if(inUse.length || next.receipts.length || supplyUse(before,c,next.transfers))requireRule(sameData(receiptsAfter(before,c,next.transfers),next.receipts),"conversion receipt");
