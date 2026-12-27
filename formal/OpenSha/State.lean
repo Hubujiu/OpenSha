@@ -522,7 +522,7 @@ def contextOK (s : Frame) : Prop :=
   (∀ i ∈ s.extras, i < s.people.length) ∧ (s.result ≠ 0 → s.extras = []) ∧
   (s.usage.pending = true → (s.prompt = 2 ∨ s.prompt = 5) ∧ s.usage.wine = false ∧
     ((∃ i ∈ s.resolving, Conversions.recognizes s.receipts i "酒" = true) ∨
-     ∃ h ∈ s.pilot.huomoActive, h.name = "酒" ∧ h.actor = s.owner ∧ h.turn = s.turn)) ∧
+     s.pilot.huomoActive.any (fun h => h.name == "酒" && h.actor == s.owner && h.turn == s.turn) = true)) ∧
   (s.usage.pending = true ∨ s.usage.wine = true → s.usage.drank = true) ∧
   (s.slashReply = 0 ∨ ((s.slashReply = 1 ∨ s.slashReply = 2) ∧ s.demand = 2)) ∧
   (if s.slashReply = 1 then s.aidedTarget < s.people.length ∧ s.aidedTarget ≠ s.owner
