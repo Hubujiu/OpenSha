@@ -1,0 +1,182 @@
+{
+  "unit_key": "msgs-16322",
+  "versionKey": "msgs-16322-classic",
+  "name": "马面",
+  "owner": "H1",
+  "batch": "C14 / 05",
+  "version": "经典",
+  "claim": "34b3694eadc899cc9d4924f8332472a100f0777f",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "source": "https://wiki.biligame.com/msgs/马面",
+  "revision": 36394,
+  "sex": "男",
+  "faction": "群",
+  "hp": 6,
+  "maxHp": 6,
+  "mode": "驱鬼逐邪",
+  "stage": 2,
+  "availability": "驱鬼逐邪第二关专属",
+  "history": "第二关的石桥年年被水冲坏，马面索性把旧桥板都搬到岸上。来人若肯留下修桥的木料，他便牵马试水。只有桥头三盏灯一齐熄灭的时候，连他也不敢再往前走。",
+  "historyKind": "原创模式小传（虚构）",
+  "skills": [
+    {
+      "skillId": "sk-16324",
+      "title": "诡计",
+      "source": "https://wiki.biligame.com/msgs/诡计/马面",
+      "revision": 36408,
+      "role": "printed"
+    },
+    {
+      "skillId": "sk-16325",
+      "title": "反馈",
+      "source": "https://wiki.biligame.com/msgs/反馈/马面",
+      "revision": 36398,
+      "role": "printed"
+    },
+    {
+      "skillId": "sk-16327",
+      "title": "炼狱",
+      "source": "https://wiki.biligame.com/msgs/炼狱/马面",
+      "revision": 43187,
+      "role": "printed"
+    }
+  ],
+  "module": "engine/abilities/msgs-16322.ts",
+  "test": "tests/msgs-16322.test.ts",
+  "proof": "formal/H1Ma.lean",
+  "evidenceCommit": "c1d636a19ee706ec932a2f86eaa2698024fbb5aa",
+  "evidence": "../H1-05.md",
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:马面-经典形象.png",
+    "handoffSha256": "f429a8d0674606f73f5b1f8807937b9aed2b38d51410e37407c2241b92be8c9d",
+    "status": "仅登记交接记录。未取得可改编素材与分发授权，不转绘或公开，未制作分层和卡位。"
+  },
+  "source_verified": "通过",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待制作",
+  "skills_tested": "待复核",
+  "integrated": "待制作",
+  "independent_review": "待复核",
+  "approved": false,
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-16322-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16322-classic-intro",
+      "take": 1,
+      "subtitle": "蹄印到此为止。诸位，回头吧。",
+      "trigger": "第二关选定马面并首次明置",
+      "delivery": "从容",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16322-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-16324"
+      },
+      "workOrder": "msgs-16322-classic-sk-16324",
+      "take": 1,
+      "subtitle": "这道符，就让马蹄替我揭了。",
+      "trigger": "准备阶段实际弃置一张判定区牌",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16322-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-16325"
+      },
+      "workOrder": "msgs-16322-classic-sk-16325",
+      "take": 1,
+      "subtitle": "挨你一记，总得讨点路费。",
+      "trigger": "受伤后确认反馈，不报暗牌牌面",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16322-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-16327"
+      },
+      "workOrder": "msgs-16322-classic-sk-16327",
+      "take": 1,
+      "subtitle": "关前关后，一并点火！",
+      "trigger": "结束阶段确认对所有其他角色发动炼狱",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16322-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16322-classic-death",
+      "take": 1,
+      "subtitle": "这一跤，怕是起不来了……",
+      "trigger": "确认阵亡",
+      "delivery": "气弱",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16322-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16322-classic-win",
+      "take": 1,
+      "subtitle": "把桥板铺好，下一队快到了。",
+      "trigger": "终局胜利",
+      "delivery": "释然",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16322-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16322-classic-loss",
+      "take": 1,
+      "subtitle": "缰绳已断，拦不住了。",
+      "trigger": "终局失败",
+      "delivery": "克制",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16322-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16322-classic-draw",
+      "take": 1,
+      "subtitle": "隔河歇马，等雾散了再说。",
+      "trigger": "终局平局",
+      "delivery": "平静",
+      "approved": false
+    }
+  ],
+  "recording": "本批无声线保存授权，无音频或试听验收。"
+}

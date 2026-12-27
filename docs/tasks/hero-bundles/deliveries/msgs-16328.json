@@ -1,0 +1,182 @@
+{
+  "unit_key": "msgs-16328",
+  "versionKey": "msgs-16328-classic",
+  "name": "白无常",
+  "owner": "H1",
+  "batch": "C14 / 05",
+  "version": "经典",
+  "claim": "34b3694eadc899cc9d4924f8332472a100f0777f",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "source": "https://wiki.biligame.com/msgs/白无常",
+  "revision": 36403,
+  "sex": "男",
+  "faction": "群",
+  "hp": 9,
+  "maxHp": 9,
+  "mode": "驱鬼逐邪",
+  "stage": 3,
+  "availability": "驱鬼逐邪第三关专属",
+  "history": "白无常值守第三关，腰间挂着一本被酒浸皱的簿子。旅人缴来的物件，他从来不问贵贱，只在名字旁画下形状。待有人摸黑回来寻亲，凭半枚铜钱或一只旧鞋，他就能翻到那一页。",
+  "historyKind": "原创模式小传（虚构）",
+  "skills": [
+    {
+      "skillId": "sk-16319",
+      "title": "暴敛",
+      "source": "https://wiki.biligame.com/msgs/暴敛/白无常",
+      "revision": 36385,
+      "role": "printed"
+    },
+    {
+      "skillId": "sk-16329",
+      "title": "强征",
+      "source": "https://wiki.biligame.com/msgs/强征/白无常",
+      "revision": 37412,
+      "role": "printed"
+    },
+    {
+      "skillId": "sk-16331",
+      "title": "醉酒",
+      "source": "https://wiki.biligame.com/msgs/醉酒",
+      "revision": 36406,
+      "role": "printed"
+    }
+  ],
+  "module": "engine/abilities/msgs-16328.ts",
+  "test": "tests/msgs-16328.test.ts",
+  "proof": "formal/H1Bai.lean",
+  "evidenceCommit": "98f5180a88efb8f14869cc27d26432217b45698f",
+  "evidence": "../H1-05.md",
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:白无常-经典形象.png",
+    "handoffSha256": "ba833eec118a66c42b9854d39b34afa53c0a74b2a472482cbcb83d73f03468ac",
+    "status": "仅登记交接记录。未取得可改编素材与分发授权，不转绘或公开，未制作分层和卡位。"
+  },
+  "source_verified": "通过",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待制作",
+  "skills_tested": "待复核",
+  "integrated": "待制作",
+  "independent_review": "待复核",
+  "approved": false,
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-16328-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16328-classic-intro",
+      "take": 1,
+      "subtitle": "过了这道桥，便由我来点名。",
+      "trigger": "第三关选定白无常并首次明置",
+      "delivery": "从容",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16328-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-16319"
+      },
+      "workOrder": "msgs-16328-classic-sk-16319",
+      "take": 1,
+      "subtitle": "添两张纸，今晚的账还长。",
+      "trigger": "本人结束阶段暴敛确认",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16328-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-16329"
+      },
+      "workOrder": "msgs-16328-classic-sk-16329",
+      "take": 1,
+      "subtitle": "每人留下一件信物，往后才好相认。",
+      "trigger": "强征确认取牌，不报所获牌面",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16328-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-16331"
+      },
+      "workOrder": "msgs-16328-classic-sk-16331",
+      "take": 1,
+      "subtitle": "这碗酒下肚，手上就没个轻重了。",
+      "trigger": "本人使用杀直接造成的伤害加值已提交",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16328-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16328-classic-death",
+      "take": 1,
+      "subtitle": "簿上最后一行，竟是我……",
+      "trigger": "确认阵亡",
+      "delivery": "气弱",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16328-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16328-classic-win",
+      "take": 1,
+      "subtitle": "人齐了，收幡回去交差。",
+      "trigger": "终局胜利",
+      "delivery": "释然",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16328-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16328-classic-loss",
+      "take": 1,
+      "subtitle": "少了几人，回去如何销账？",
+      "trigger": "终局失败",
+      "delivery": "克制",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16328-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16328-classic-draw",
+      "take": 1,
+      "subtitle": "这笔悬账，留待下回。",
+      "trigger": "终局平局",
+      "delivery": "平静",
+      "approved": false
+    }
+  ],
+  "recording": "本批无声线保存授权，无音频或试听验收。"
+}

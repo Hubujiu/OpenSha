@@ -1,0 +1,212 @@
+{
+  "unit_key": "msgs-16351",
+  "versionKey": "msgs-16351-classic",
+  "name": "罗刹",
+  "owner": "H1",
+  "batch": "C14 / 05",
+  "version": "经典",
+  "claim": "34b3694eadc899cc9d4924f8332472a100f0777f",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "source": "https://wiki.biligame.com/msgs/罗刹",
+  "revision": 36439,
+  "sex": "女",
+  "faction": "群",
+  "hp": 12,
+  "maxHp": 12,
+  "mode": "驱鬼逐邪",
+  "stage": 3,
+  "availability": "驱鬼逐邪第三关专属",
+  "history": "罗刹在第三关外的山谷养兽。她用骨哨分派巡路的兽群，自己守着一盆埋在灰里的炭火。谷口常年有风，火星往哪边落，她就知道哪条山道来了生人。",
+  "historyKind": "原创模式小传（虚构）",
+  "skills": [
+    {
+      "skillId": "sk-16346",
+      "title": "魔道",
+      "source": "https://wiki.biligame.com/msgs/魔道/罗刹",
+      "revision": 36429,
+      "role": "printed"
+    },
+    {
+      "skillId": "sk-16353",
+      "title": "驭兽",
+      "source": "https://wiki.biligame.com/msgs/驭兽/罗刹",
+      "revision": 36441,
+      "role": "printed"
+    },
+    {
+      "skillId": "sk-16355",
+      "title": "魔炎",
+      "source": "https://wiki.biligame.com/msgs/魔炎/罗刹",
+      "revision": 43496,
+      "role": "printed"
+    }
+  ],
+  "module": "engine/abilities/msgs-16351.ts",
+  "test": "tests/msgs-16351.test.ts",
+  "proof": "formal/H1Luo.lean",
+  "evidenceCommit": "e67ffa114a0fe0b26ed0b889a3a8358fe0d3e34d",
+  "evidence": "../H1-05.md",
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:罗刹-经典形象.png",
+    "handoffSha256": "ab31d8a16009304a0bc9f204817631cbc21c5f39b5526deda88ea5ba9afcb1a2",
+    "status": "仅登记交接记录。未取得可改编素材与分发授权，不转绘或公开，未制作分层和卡位。"
+  },
+  "source_verified": "通过",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待制作",
+  "skills_tested": "待复核",
+  "integrated": "待制作",
+  "independent_review": "待复核",
+  "approved": false,
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-16351-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16351-classic-intro",
+      "take": 1,
+      "subtitle": "听见谷中的回声了么？它们醒了。",
+      "trigger": "第三关选定罗刹并首次明置",
+      "delivery": "从容",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16351-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-16346"
+      },
+      "workOrder": "msgs-16351-classic-sk-16346",
+      "take": 1,
+      "subtitle": "两声骨哨，山门自开。",
+      "trigger": "本人准备阶段魔道确认",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16351-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-16353"
+      },
+      "workOrder": "msgs-16351-classic-sk-16353",
+      "take": 1,
+      "subtitle": "松开缰索，踏平前阵！",
+      "trigger": "驭兽公开使用南蛮入侵",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16351-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "judge",
+        "skillId": "sk-16355"
+      },
+      "workOrder": "msgs-16351-classic-sk-16355",
+      "take": 1,
+      "subtitle": "借一点余烬，试试风向。",
+      "trigger": "回合外失牌后确认魔炎判定",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16351-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "red",
+        "skillId": "sk-16355"
+      },
+      "workOrder": "msgs-16351-classic-sk-16355",
+      "take": 1,
+      "subtitle": "火舌抬头了。",
+      "trigger": "最终判定公开为红色",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16351-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "black",
+        "skillId": "sk-16355"
+      },
+      "workOrder": "msgs-16351-classic-sk-16355",
+      "take": 1,
+      "subtitle": "风里湿气太重，罢了。",
+      "trigger": "最终判定公开为黑色",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16351-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16351-classic-death",
+      "take": 1,
+      "subtitle": "都散了吧，别再跟着我……",
+      "trigger": "确认阵亡",
+      "delivery": "气弱",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16351-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16351-classic-win",
+      "take": 1,
+      "subtitle": "留下守谷的，其余随我回山。",
+      "trigger": "终局胜利",
+      "delivery": "释然",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16351-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16351-classic-loss",
+      "take": 1,
+      "subtitle": "趁烟还浓，带幼兽先走。",
+      "trigger": "终局失败",
+      "delivery": "克制",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16351-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16351-classic-draw",
+      "take": 1,
+      "subtitle": "各自收队，莫惊了山林。",
+      "trigger": "终局平局",
+      "delivery": "平静",
+      "approved": false
+    }
+  ],
+  "recording": "本批无声线保存授权，无音频或试听验收。"
+}

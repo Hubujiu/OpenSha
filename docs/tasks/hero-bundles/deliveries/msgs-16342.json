@@ -1,0 +1,212 @@
+{
+  "unit_key": "msgs-16342",
+  "versionKey": "msgs-16342-classic",
+  "name": "夜叉",
+  "owner": "H1",
+  "batch": "C14 / 04",
+  "version": "经典",
+  "claim": "5084663131c1aa60dab47e1eb8d1c7f6d2e0126a",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "source": "https://wiki.biligame.com/msgs/夜叉",
+  "revision": 41596,
+  "sex": "男",
+  "faction": "群",
+  "hp": 12,
+  "maxHp": 12,
+  "mode": "驱鬼逐邪",
+  "stage": 3,
+  "availability": "驱鬼逐邪第三关专属",
+  "history": "第三关换防的时辰，夜叉总先去箭楼走一遭，再回丹房看火。他在每支箭尾系一小片铜，夜里只要听一阵风，就知道哪一段城墙还缺守兵。",
+  "historyKind": "原创模式小传（虚构）",
+  "skills": [
+    {
+      "skillId": "sk-16344",
+      "title": "魔道",
+      "source": "https://wiki.biligame.com/msgs/魔道/夜叉",
+      "revision": 36427,
+      "role": "printed"
+    },
+    {
+      "skillId": "sk-16349",
+      "title": "魔箭",
+      "source": "https://wiki.biligame.com/msgs/魔箭/夜叉",
+      "revision": 36437,
+      "role": "printed"
+    },
+    {
+      "skillId": "sk-16350",
+      "title": "丹术",
+      "source": "https://wiki.biligame.com/msgs/丹术/夜叉",
+      "revision": 36438,
+      "role": "printed"
+    }
+  ],
+  "module": "engine/abilities/msgs-16342.ts",
+  "test": "tests/msgs-16342.test.ts",
+  "proof": "formal/H1Ye.lean",
+  "evidenceCommit": "cb62ca3d2cc2e7a177c20acc61ed0b377ed677c8",
+  "evidence": "../H1-04.md",
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:夜叉-经典形象.png",
+    "handoffSha256": "317e052f88b131bbf3889561b35b24825e0585219fe147b3a84d41ce684def05",
+    "status": "仅登记交接记录。未取得可改编素材与分发授权，不转绘或公开，未制作分层和卡位。"
+  },
+  "source_verified": "通过",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待制作",
+  "skills_tested": "待复核",
+  "integrated": "待制作",
+  "independent_review": "待复核",
+  "approved": false,
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-16342-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16342-classic-intro",
+      "take": 1,
+      "subtitle": "第三道关门，听我的铃响。",
+      "trigger": "第三关首度明置入场",
+      "delivery": "从容",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16342-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-16344"
+      },
+      "workOrder": "msgs-16342-classic-sk-16344",
+      "take": 1,
+      "subtitle": "两道夜符，归我掌中。",
+      "trigger": "准备阶段锁定技确认",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16342-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-16349"
+      },
+      "workOrder": "msgs-16342-classic-sk-16349",
+      "take": 1,
+      "subtitle": "把火把举高些，好叫箭矢认路！",
+      "trigger": "出牌阶段开始确认使用万箭齐发",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16342-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "judge",
+        "skillId": "sk-16350"
+      },
+      "workOrder": "msgs-16342-classic-sk-16350",
+      "take": 1,
+      "subtitle": "这炉丹，且看火候。",
+      "trigger": "回合外失牌后确认判定",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16342-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "red",
+        "skillId": "sk-16350"
+      },
+      "workOrder": "msgs-16342-classic-sk-16350",
+      "take": 1,
+      "subtitle": "丹砂透亮，炉火正旺。",
+      "trigger": "最终判定公开且为红色",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16342-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "black",
+        "skillId": "sk-16350"
+      },
+      "workOrder": "msgs-16342-classic-sk-16350",
+      "take": 1,
+      "subtitle": "一炉冷灰，散了吧。",
+      "trigger": "最终判定公开且为黑色",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16342-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16342-classic-death",
+      "take": 1,
+      "subtitle": "铃舌断了，谁来交更……",
+      "trigger": "确认阵亡",
+      "delivery": "气弱",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16342-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16342-classic-win",
+      "take": 1,
+      "subtitle": "收起弓弩，换下一班巡夜。",
+      "trigger": "终局胜利",
+      "delivery": "释然",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16342-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16342-classic-loss",
+      "take": 1,
+      "subtitle": "把残箭捡回来，退守内门。",
+      "trigger": "终局失败",
+      "delivery": "克制",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16342-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16342-classic-draw",
+      "take": 1,
+      "subtitle": "天快亮了，来夜再会。",
+      "trigger": "终局平局",
+      "delivery": "平静",
+      "approved": false
+    }
+  ],
+  "recording": "本批无声线保存授权，无音频或试听验收。"
+}

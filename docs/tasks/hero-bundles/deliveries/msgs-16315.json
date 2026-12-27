@@ -1,0 +1,197 @@
+{
+  "unit_key": "msgs-16315",
+  "versionKey": "msgs-16315-classic",
+  "name": "牛头",
+  "owner": "H1",
+  "batch": "C14 / 04",
+  "version": "经典",
+  "claim": "5084663131c1aa60dab47e1eb8d1c7f6d2e0126a",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "source": "https://wiki.biligame.com/msgs/牛头",
+  "revision": 36386,
+  "sex": "男",
+  "faction": "群",
+  "hp": 7,
+  "maxHp": 7,
+  "mode": "驱鬼逐邪",
+  "stage": 2,
+  "availability": "驱鬼逐邪第二关专属",
+  "history": "牛头领到第二关的钥匙时，门轴已经歪了。他从山坡上割来老藤，缠紧门柱，又把剩下的藤条编成护身甲。如今每逢夜里火把靠近，他总得先闻一闻风。",
+  "historyKind": "原创模式小传（虚构）",
+  "skills": [
+    {
+      "skillId": "sk-16318",
+      "title": "暴敛",
+      "source": "https://wiki.biligame.com/msgs/暴敛/牛头",
+      "revision": 36384,
+      "role": "printed"
+    },
+    {
+      "skillId": "sk-16320",
+      "title": "蛮甲",
+      "source": "https://wiki.biligame.com/msgs/蛮甲",
+      "revision": 36391,
+      "role": "printed"
+    },
+    {
+      "skillId": "sk-16321",
+      "title": "枭首",
+      "source": "https://wiki.biligame.com/msgs/枭首",
+      "revision": 36392,
+      "role": "printed"
+    }
+  ],
+  "module": "engine/abilities/msgs-16315.ts",
+  "test": "tests/msgs-16315.test.ts",
+  "proof": "formal/H1Niu.lean",
+  "evidenceCommit": "6abddf71b784ed0b6eb18a98f1ad34ed332d322c",
+  "evidence": "../H1-04.md",
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:牛头-经典形象.png",
+    "handoffSha256": "37e84f2d8bc2e4aa8a2c54d4c3db039deb6b37ca5b99e832d628bcdacb399fda",
+    "status": "仅登记交接记录。未取得可改编素材与分发授权，不转绘或公开，未制作分层和卡位。"
+  },
+  "source_verified": "通过",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待制作",
+  "skills_tested": "待复核",
+  "integrated": "待制作",
+  "independent_review": "待复核",
+  "approved": false,
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-16315-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16315-classic-intro",
+      "take": 1,
+      "subtitle": "第二关的路，到我这儿就窄了。",
+      "trigger": "第二关首度明置入场",
+      "delivery": "从容",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16315-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-16318"
+      },
+      "workOrder": "msgs-16315-classic-sk-16318",
+      "take": 1,
+      "subtitle": "两份过关钱，一份也别少！",
+      "trigger": "结束阶段锁定技确认",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16315-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "immune",
+        "skillId": "sk-16320"
+      },
+      "workOrder": "msgs-16315-classic-sk-16320",
+      "take": 1,
+      "subtitle": "这层老藤，你砍不穿。",
+      "trigger": "无实体防具且蛮甲实际抵消牌效",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16315-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "fire",
+        "skillId": "sk-16320"
+      },
+      "workOrder": "msgs-16315-classic-sk-16320",
+      "take": 1,
+      "subtitle": "糟了，火顺藤缝钻进来了！",
+      "trigger": "蛮甲令火焰伤害实际增加",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16315-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-16321"
+      },
+      "workOrder": "msgs-16315-classic-sk-16321",
+      "take": 1,
+      "subtitle": "站得最高的，先吃我一斧！",
+      "trigger": "结束阶段目标与伤害提交",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16315-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16315-classic-death",
+      "take": 1,
+      "subtitle": "角断了，门也守不住了……",
+      "trigger": "确认阵亡",
+      "delivery": "气弱",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16315-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16315-classic-win",
+      "take": 1,
+      "subtitle": "关门落闩，清点来客。",
+      "trigger": "终局胜利",
+      "delivery": "释然",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16315-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16315-classic-loss",
+      "take": 1,
+      "subtitle": "让开路，我自去领罚。",
+      "trigger": "终局失败",
+      "delivery": "克制",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16315-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16315-classic-draw",
+      "take": 1,
+      "subtitle": "各守一头，谁也别越线。",
+      "trigger": "终局平局",
+      "delivery": "平静",
+      "approved": false
+    }
+  ],
+  "recording": "本批无声线保存授权，无音频或试听验收。"
+}
