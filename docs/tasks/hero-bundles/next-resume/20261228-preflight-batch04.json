@@ -1,0 +1,542 @@
+{
+  "schema": "opensha-resume-queue/1",
+  "kind": "preflight-only-no-claims",
+  "batch": 4,
+  "sourceQualification": {
+    "pageFooterRevisionChecked": 9,
+    "classicIdentityVerified": 8,
+    "held": 16,
+    "historicalRanked": "unknown",
+    "note": "15 normal public bodies unavailable; one mode-branch ambiguity. H4 provisional pool not owner assignment. All classic skillIDs roster work-order evidence only. No media or claim."
+  },
+  "lanes": {
+    "H1": [
+      [
+        {
+          "versionKey": "msgs-14427-classic",
+          "unitKey": "msgs-14427",
+          "name": "势庞羲",
+          "version": "经典",
+          "wikiRevision": "41704",
+          "verifiedWikiRevision": "41704",
+          "source": "https://wiki.biligame.com/msgs/势庞羲",
+          "identityModeEvidence": "verified-public-page-classic-identity-and-footer-revision",
+          "skillIds": [
+            "sk-14454",
+            "sk-14453"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "historicalS12Ranked": "unknown",
+          "targetModeStatus": "identity-source-verified-recheck-ledger-before-claim",
+          "claimState": "transfer-pending",
+          "notes": "蓄业每回合、匡襄特殊分支"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-15191-classic",
+          "unitKey": "msgs-15191",
+          "name": "势陈祗",
+          "version": "经典",
+          "wikiRevision": "41736",
+          "verifiedWikiRevision": null,
+          "source": "https://wiki.biligame.com/msgs/势陈祗",
+          "identityModeEvidence": "unknown",
+          "skillIds": [
+            "sk-15195",
+            "sk-15197"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "historicalS12Ranked": "unknown",
+          "targetModeStatus": "hold-source-verification",
+          "claimState": "transfer-pending",
+          "notes": "正文失败"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-14419-classic",
+          "unitKey": "msgs-14419",
+          "name": "势陈到",
+          "version": "经典",
+          "wikiRevision": "41734",
+          "verifiedWikiRevision": null,
+          "source": "https://wiki.biligame.com/msgs/势陈到",
+          "identityModeEvidence": "unknown",
+          "skillIds": [
+            "sk-14604",
+            "sk-14602"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "historicalS12Ranked": "unknown",
+          "targetModeStatus": "hold-source-verification",
+          "claimState": "transfer-pending",
+          "notes": "正文失败"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-17475-classic",
+          "unitKey": "msgs-17475",
+          "name": "势赵云",
+          "version": "经典",
+          "wikiRevision": "41728",
+          "verifiedWikiRevision": "41728",
+          "source": "https://wiki.biligame.com/msgs/势赵云",
+          "identityModeEvidence": "verified-public-page-classic-identity-and-footer-revision",
+          "skillIds": [
+            "sk-17493",
+            "sk-17495"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "historicalS12Ranked": "unknown",
+          "targetModeStatus": "identity-source-verified-recheck-ledger-before-claim",
+          "claimState": "transfer-pending",
+          "notes": "武翊牌名数限制、摧锋每轮两次"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-1625-classic",
+          "unitKey": "msgs-1625",
+          "name": "费祎",
+          "version": "经典",
+          "wikiRevision": "33576",
+          "verifiedWikiRevision": "33576",
+          "source": "https://wiki.biligame.com/msgs/费祎",
+          "identityModeEvidence": "verified-public-page-classic-identity-and-footer-revision",
+          "skillIds": [
+            "sk-1632",
+            "sk-1634"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "historicalS12Ranked": "unknown",
+          "targetModeStatus": "identity-source-verified-recheck-ledger-before-claim",
+          "claimState": "transfer-pending",
+          "notes": "谏喻持续关系、生息额外牌，获取暂绝版非禁止"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-1589-classic",
+          "unitKey": "msgs-1589",
+          "name": "陈震",
+          "version": "经典",
+          "wikiRevision": "36289",
+          "verifiedWikiRevision": null,
+          "source": "https://wiki.biligame.com/msgs/陈震",
+          "identityModeEvidence": "unknown",
+          "skillIds": [
+            "sk-1597"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "historicalS12Ranked": "unknown",
+          "targetModeStatus": "hold-source-verification",
+          "claimState": "transfer-pending",
+          "notes": "正文失败"
+        },
+        {
+          "versionKey": "msgs-1589-guozhan",
+          "unitKey": "msgs-1589",
+          "name": "陈震",
+          "version": "国战",
+          "wikiRevision": "36289",
+          "claimState": "transfer-pending",
+          "targetModeStatus": "defer-current-mode-if-group-claimed"
+        }
+      ]
+    ],
+    "H3": [
+      [
+        {
+          "versionKey": "msgs-274-classic",
+          "unitKey": "msgs-274",
+          "name": "界钟会",
+          "version": "经典",
+          "wikiRevision": "33704",
+          "verifiedWikiRevision": "33704",
+          "source": "https://wiki.biligame.com/msgs/界钟会",
+          "identityModeEvidence": "verified-public-page-classic-identity-and-footer-revision",
+          "skillIds": [
+            "sk-4335",
+            "sk-4337",
+            "sk-4338"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "historicalS12Ranked": "unknown",
+          "targetModeStatus": "identity-source-verified-recheck-ledger-before-claim",
+          "claimState": "transfer-pending",
+          "notes": "排异衍生，国战未开放"
+        },
+        {
+          "versionKey": "msgs-274-guozhan",
+          "unitKey": "msgs-274",
+          "name": "界钟会",
+          "version": "国战",
+          "wikiRevision": "33704",
+          "claimState": "transfer-pending",
+          "targetModeStatus": "defer-current-mode-if-group-claimed"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-3306-classic",
+          "unitKey": "msgs-3306",
+          "name": "界满宠",
+          "version": "经典",
+          "wikiRevision": "35512",
+          "verifiedWikiRevision": null,
+          "source": "https://wiki.biligame.com/msgs/界满宠",
+          "identityModeEvidence": "unknown",
+          "skillIds": [
+            "sk-4810",
+            "sk-4812"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "historicalS12Ranked": "unknown",
+          "targetModeStatus": "hold-source-verification",
+          "claimState": "transfer-pending",
+          "notes": "正文失败"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-2851-classic",
+          "unitKey": "msgs-2851",
+          "name": "界郭淮",
+          "version": "经典",
+          "wikiRevision": "33812",
+          "verifiedWikiRevision": null,
+          "source": "https://wiki.biligame.com/msgs/界郭淮",
+          "identityModeEvidence": "unknown",
+          "skillIds": [
+            "sk-4814"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "historicalS12Ranked": "unknown",
+          "targetModeStatus": "hold-source-verification",
+          "claimState": "transfer-pending",
+          "notes": "正文失败"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-1669-classic",
+          "unitKey": "msgs-1669",
+          "name": "界曹真",
+          "version": "经典",
+          "wikiRevision": "39390",
+          "verifiedWikiRevision": null,
+          "source": "https://wiki.biligame.com/msgs/界曹真",
+          "identityModeEvidence": "unknown",
+          "skillIds": [
+            "sk-4415"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "historicalS12Ranked": "unknown",
+          "targetModeStatus": "hold-source-verification",
+          "claimState": "transfer-pending",
+          "notes": "正文失败"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-3344-classic",
+          "unitKey": "msgs-3344",
+          "name": "界陈群",
+          "version": "经典",
+          "wikiRevision": "35764",
+          "verifiedWikiRevision": null,
+          "source": "https://wiki.biligame.com/msgs/界陈群",
+          "identityModeEvidence": "unknown",
+          "skillIds": [
+            "sk-4839",
+            "sk-4838"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "historicalS12Ranked": "unknown",
+          "targetModeStatus": "hold-source-verification",
+          "claimState": "transfer-pending",
+          "notes": "正文失败"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-4554-classic",
+          "unitKey": "msgs-4554",
+          "name": "界曹休",
+          "version": "经典",
+          "wikiRevision": "36583",
+          "verifiedWikiRevision": null,
+          "source": "https://wiki.biligame.com/msgs/界曹休",
+          "identityModeEvidence": "unknown",
+          "skillIds": [
+            "sk-4556",
+            "sk-4558"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "historicalS12Ranked": "unknown",
+          "targetModeStatus": "hold-source-verification",
+          "claimState": "transfer-pending",
+          "notes": "正文失败"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-17563-classic",
+          "unitKey": "msgs-17563",
+          "name": "界郭皇后",
+          "version": "经典",
+          "wikiRevision": "41000",
+          "verifiedWikiRevision": "41000",
+          "source": "https://wiki.biligame.com/msgs/界郭皇后",
+          "identityModeEvidence": "verified-public-page-classic-identity-and-footer-revision",
+          "skillIds": [
+            "sk-17570",
+            "sk-17568"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "historicalS12Ranked": "unknown",
+          "targetModeStatus": "identity-source-verified-recheck-ledger-before-claim",
+          "claimState": "transfer-pending",
+          "notes": "矫诏逐角色限制、距离与持续期限"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-2319-classic",
+          "unitKey": "msgs-2319",
+          "name": "界邓艾",
+          "version": "经典",
+          "wikiRevision": "33782",
+          "verifiedWikiRevision": null,
+          "source": "https://wiki.biligame.com/msgs/界邓艾",
+          "identityModeEvidence": "unknown",
+          "skillIds": [
+            "sk-4685",
+            "sk-4688",
+            "sk-4687"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "historicalS12Ranked": "unknown",
+          "targetModeStatus": "hold-source-verification",
+          "claimState": "transfer-pending",
+          "notes": "正文失败，急袭衍生待证"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-2259-classic",
+          "unitKey": "msgs-2259",
+          "name": "界徐晃",
+          "version": "经典",
+          "wikiRevision": "34649",
+          "verifiedWikiRevision": null,
+          "source": "https://wiki.biligame.com/msgs/界徐晃",
+          "identityModeEvidence": "unknown",
+          "skillIds": [
+            "sk-4423",
+            "sk-2258"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "historicalS12Ranked": "unknown",
+          "targetModeStatus": "hold-source-verification",
+          "claimState": "transfer-pending",
+          "notes": "正文失败"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-2279-classic",
+          "unitKey": "msgs-2279",
+          "name": "界曹丕",
+          "version": "经典",
+          "wikiRevision": "33810",
+          "verifiedWikiRevision": null,
+          "source": "https://wiki.biligame.com/msgs/界曹丕",
+          "identityModeEvidence": "unknown",
+          "skillIds": [
+            "sk-4424",
+            "sk-4425",
+            "sk-4427"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "historicalS12Ranked": "unknown",
+          "targetModeStatus": "hold-source-verification",
+          "claimState": "transfer-pending",
+          "notes": "正文失败"
+        }
+      ]
+    ],
+    "H4": [
+      [
+        {
+          "versionKey": "msgs-14252-classic",
+          "unitKey": "msgs-14252",
+          "name": "谋张辽",
+          "version": "经典",
+          "wikiRevision": "33747",
+          "verifiedWikiRevision": "33747",
+          "source": "https://wiki.biligame.com/msgs/谋张辽",
+          "identityModeEvidence": "hold-multimode-branch-unknown",
+          "skillIds": [
+            "sk-14253",
+            "sk-14262"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "historicalS12Ranked": "unknown",
+          "targetModeStatus": "hold-source-verification",
+          "claimState": "transfer-pending",
+          "notes": "正文版本可证，突袭次数与模式颜色图例不明"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-3530-classic",
+          "unitKey": "msgs-3530",
+          "name": "谋于禁",
+          "version": "经典",
+          "wikiRevision": "35816",
+          "verifiedWikiRevision": null,
+          "source": "https://wiki.biligame.com/msgs/谋于禁",
+          "identityModeEvidence": "unknown",
+          "skillIds": [
+            "sk-3531",
+            "sk-3532"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "historicalS12Ranked": "unknown",
+          "targetModeStatus": "hold-source-verification",
+          "claimState": "transfer-pending",
+          "notes": "正文失败"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-12413-classic",
+          "unitKey": "msgs-12413",
+          "name": "谋曹仁",
+          "version": "经典",
+          "wikiRevision": "37632",
+          "verifiedWikiRevision": null,
+          "source": "https://wiki.biligame.com/msgs/谋曹仁",
+          "identityModeEvidence": "unknown",
+          "skillIds": [
+            "sk-12414",
+            "sk-12416"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "historicalS12Ranked": "unknown",
+          "targetModeStatus": "hold-source-verification",
+          "claimState": "transfer-pending",
+          "notes": "正文失败"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-14298-classic",
+          "unitKey": "msgs-14298",
+          "name": "谋郭淮",
+          "version": "经典",
+          "wikiRevision": "35086",
+          "verifiedWikiRevision": null,
+          "source": "https://wiki.biligame.com/msgs/谋郭淮",
+          "identityModeEvidence": "unknown",
+          "skillIds": [
+            "sk-14300"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "historicalS12Ranked": "unknown",
+          "targetModeStatus": "hold-source-verification",
+          "claimState": "transfer-pending",
+          "notes": "正文失败"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-16143-classic",
+          "unitKey": "msgs-16143",
+          "name": "谋张郃",
+          "version": "经典",
+          "wikiRevision": "38192",
+          "verifiedWikiRevision": null,
+          "source": "https://wiki.biligame.com/msgs/谋张郃",
+          "identityModeEvidence": "unknown",
+          "skillIds": [
+            "sk-16144",
+            "sk-16145"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "historicalS12Ranked": "unknown",
+          "targetModeStatus": "hold-source-verification",
+          "claimState": "transfer-pending",
+          "notes": "正文失败"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-2529-classic",
+          "unitKey": "msgs-2529",
+          "name": "谋徐晃",
+          "version": "经典",
+          "wikiRevision": "34651",
+          "verifiedWikiRevision": "34651",
+          "source": "https://wiki.biligame.com/msgs/谋徐晃",
+          "identityModeEvidence": "verified-public-page-classic-identity-and-footer-revision",
+          "skillIds": [
+            "sk-3497",
+            "sk-3498"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "historicalS12Ranked": "unknown",
+          "targetModeStatus": "identity-source-verified-recheck-ledger-before-claim",
+          "claimState": "transfer-pending",
+          "notes": "断粮谋弈及判定区变化；暂绝版非禁止"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-13576-classic",
+          "unitKey": "msgs-13576",
+          "name": "谋曹丕",
+          "version": "经典",
+          "wikiRevision": "43427",
+          "verifiedWikiRevision": "43427",
+          "source": "https://wiki.biligame.com/msgs/谋曹丕",
+          "identityModeEvidence": "verified-public-page-classic-identity-and-footer-revision",
+          "skillIds": [
+            "sk-13587",
+            "sk-13619",
+            "sk-13620"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "historicalS12Ranked": "unknown",
+          "targetModeStatus": "identity-source-verified-recheck-ledger-before-claim",
+          "claimState": "transfer-pending",
+          "notes": "模式描述、主公颂威和标记/技能生命周期分别验"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-14255-classic",
+          "unitKey": "msgs-14255",
+          "name": "谋郭嘉",
+          "version": "经典",
+          "wikiRevision": "38001",
+          "verifiedWikiRevision": "38001",
+          "source": "https://wiki.biligame.com/msgs/谋郭嘉",
+          "identityModeEvidence": "verified-public-page-classic-identity-and-footer-revision",
+          "skillIds": [
+            "sk-14268",
+            "sk-14266"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "historicalS12Ranked": "unknown",
+          "targetModeStatus": "identity-source-verified-recheck-ledger-before-claim",
+          "claimState": "transfer-pending",
+          "notes": "军争与团战斗地主数量差异明确，分模式验"
+        }
+      ]
+    ]
+  }
+}
