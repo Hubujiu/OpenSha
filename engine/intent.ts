@@ -8,7 +8,8 @@ import { afterPayment, statQuery, activeName, canInvoke, distanceQuery } from ".
 import type { View } from "./ruleset/language.ts";
 import {grantKey,peiXiu} from "./abilities/atlas-binding.ts";
 import { fleetSkills,wangJun } from "./abilities/fleet-binding.ts";
-import { catalog, pilotRoster, roster } from "./generated.ts";
+import {catalog} from "./veil-cards.ts";
+import { pilotRoster, roster } from "./generated.ts";
 import type { Command, Frame } from "./kernel.ts";
 import { rule } from "./vm.ts";
 
@@ -216,6 +217,7 @@ export function validIntent(s: Frame, c: Command) {
   }
   if (!rule("shape",k,c.targets.length,p.hp,p.cap,+(s.usage.drank && !atlasMultiple(s,p,c.costs)),s.usage.attacks,
     +(k===1 && extended(s,c)),+(halberd||more))) return false;
+  if(effective(c)==="瞒天过海")return !c.name && new Set(c.targets).size===c.targets.length && c.targets.every(t=>allows(s,c,5,s.actor,t));
   if (k === 8) {
     const [a,t] = c.targets;
     return allows(s,c,k,s.actor,a) && allows(s,c,1,a,t);

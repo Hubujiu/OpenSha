@@ -32,6 +32,7 @@ import { branchContest } from "./contest/types.ts";
 import { certifyContest,checkContest } from "./contest/check.ts";
 import { advanceContest } from "./contest/verdict.ts";
 import { askSupport,beginContestTurn, contestPhase, contestActivation } from "./contest/events.ts";
+import {dongId,checkVeils} from "./veil-cards.ts";
 import { checkScenario } from "./cards.ts";
 import type { Scenario, Seat } from "./cards.ts";
 import { resolveEffect } from "./effects.ts";
@@ -283,13 +284,14 @@ function advance(g: Game) {
 export function createGame(scenario: Scenario, seed: number): Game {
   if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) throw new Error("Invalid seed");
   const rules = checkScenario(scenario);
+  checkVeils(scenario);
   const players = scenario.seats.map(({ team, maxHp, general }, seat): Player => ({
     seat, team, general:scenario.identity ? undefined : general, hp: maxHp, maxHp,
     life: "alive", linked: false, faceDown: false, shield: 0, hand: [], storage: [], equipment: {}, delays: [],
   }));
   const g: Game = {
     scenario, rules, ruleMarks:[], journal:[], seed, rng: seed, players, changes:players.map(()=>[]), edits:players.map(()=>[]), modes:[], bonuses:0, transfers:[], ticks:[], deaths:[], initialOrder:[], revision: 0, turn: turn(0, 0, 0),
-    drawPile: scenario.cards.map((_, i) => i), discardPile: [], resolving: [], market: [], trace: [],
+    drawPile: scenario.cards.map((_, i) => i).filter(i=>scenario.id!==dongId || i<162), discardPile: [], resolving: [], market: [], trace: [],
     first: 0, draft: null, winners: [], extraTurns: [],
     stack: [], result: null, prompt: null, events: [], sequence: 0,
   };

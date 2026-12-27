@@ -53,6 +53,7 @@ export function turnLimit(g:Game,p:Player) {
  * remains the public base alone, even when the hand contains exceptions. */
 export function discardOptions(g:Game,p:Player){
   const book=g.rules.rules,base=turnLimit(g,p);
+  if(p.general?.versionKey==="msgs-14304-classic")return {choices:p.hand.filter(i=>i<162),allowance:base+p.hand.filter(i=>i>=162).length};
   if(g.turn.flags.some(f=>f.startsWith("andong/") || f.startsWith("msgs-4084-classic/sk-4086/"))){
     const andong=g.turn.flags.includes("andong/"+p.seat);
     const hearts=andong?p.hand.filter(i=>g.scenario.cards[i].suit==="♥"):[];
@@ -196,6 +197,7 @@ export function threatens(g:Game,p:Player,to:Seat,cost?:Price){
 
 function targetLimit(g:Game,p:Player,c:Card,id:Price) {
   const e=c.effect;
+  if(c.name==="瞒天过海")return 2;
   if(e.kind!=="attack" || e.aim!=="other")return e.kind==="status" && e.recast?2:1;
   const halberd=p.hand.length===1 && p.hand[0]===id && item(g,p,"weapon")==="方天画戟";
   const n=halberd?3:(g.scenario.training && g.turn.flags.includes("天义胜")?2:1);

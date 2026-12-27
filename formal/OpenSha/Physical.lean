@@ -12,7 +12,8 @@ structure Card where
 def physical : List Card := rows.flatMap fun r => r.suits.zipIdx.flatMap fun group =>
   group.1.map fun rank => ⟨r.name,r.family,group.2,rank⟩
 def table := physical.toArray
-def card (i : Nat) : Card := table[i]?.getD default
+def card (i : Nat) : Card :=
+  if i == 162 then ⟨"瞒天过海",1,1,5⟩ else if i == 163 then ⟨"瞒天过海",1,3,5⟩ else table[i]?.getD default
 def face (i : Nat) := (card i).name
 def red (i : Nat) : Bool := (card i).suit == 1 || (card i).suit == 3
 def diamond (i : Nat) : Bool := (card i).suit == 3

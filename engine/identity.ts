@@ -1,3 +1,4 @@
+import {openB} from "./abilities/h5b.ts";
 import {death5A} from "./abilities/h5a.ts";
 import {dzDeath} from "./abilities/du-zhong.ts";
 import { returnSkill } from "./abilities/seizure.ts";
@@ -63,6 +64,7 @@ function deal(g: Game) {
     if(g.scenario.training && p.general?.name==="甘宁·神")updateVitals(g,p,"loseHp",3);
     draw(g, p, g.scenario.initialHand);
   }
+  openB(g);
   g.stack.push({ kind: "start", seat: g.first });
   if(g.scenario.training){
     openingWrits(g);

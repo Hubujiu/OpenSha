@@ -306,7 +306,15 @@ export function applyCard(g: Game, u: Use) {
         steps: [{ kind: "market", actor: t.seat, card: id }],
       })));
       break;
-    case "remove": pick(g, actor, def(g, u).name, zoneOptions(g, actor, t.seat, e.obtain)); break;
+    case "remove": {
+      const options=zoneOptions(g,actor,t.seat,e.obtain);
+      if(def(g,u).name==="瞒天过海")for(const opt of options){
+        const take=opt.steps[0];
+        if(take.kind==="take")take.veilCard=card;
+      }
+      pick(g,actor,def(g,u).name,options);
+      break;
+    }
     case "fireAttack":
       pick(g, t.seat, "火攻 · 展示手牌", t.hand.map(id => ({ label: g.scenario.cards[id].name, card: id,
         steps: [{ kind: "show", actor: t.seat, source: actor, card: id, cause: card }] })));

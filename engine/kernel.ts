@@ -4,7 +4,8 @@ import { discardPlan,hasHandRules } from "./ruleset/permissions.ts";
 import { statQuery, listens, activeEvent, activeName, canInvoke } from "./ruleset/core.ts";
 import { statusMatches } from "./status.ts";
 import { actionCode, lifeCode, promptCode, results, roleCode } from "./codes.ts";
-import { catalog, phases, pilotRoster, roster } from "./generated.ts";
+import {catalog,dongId} from "./veil-cards.ts";
+import { phases, pilotRoster, roster } from "./generated.ts";
 import type { Action, Game } from "./model.ts";
 import { rule } from "./vm.ts";
 import { attached, hand, stored, delay, gear, trash, table, deck } from "./movement.ts";
@@ -53,7 +54,7 @@ export function project(g: Game) {
       pending, won:g.winners.includes(i), base:p.general?.hp ?? 0, changes:g.changes[i],
     };
   });
-  requireRule(g.scenario.cards.length === 162, "identity deck");
+  requireRule(g.scenario.cards.length === (g.scenario.id===dongId?164:162), "identity deck");
   requireRule(g.winners.length === people.filter(p=>p.won).length, "winner seats");
   const result = results.findIndex(name => name === g.result);
   const trigger=q?.kind==="pick"?q.options[0]?.steps[0]:undefined;
@@ -127,11 +128,13 @@ function allowance(s:Frame) {
   const p=s.people[s.actor];
   const hp=Math.max(1,(p?.hp??0)+(s.actor===s.owner?s.flags.filter(f=>f==="xin/plus").length-s.flags.filter(f=>f==="xin/minus").length:0))+(s.actor===s.owner?s.flags.filter(f=>f==="mingjian/2325" || f==="guansha/14393").length:0)+(p?.general==="msgs-263-classic"?p.fields.length:0);
   const limit=listens(s.book,"@handLimit") ? statQuery(s.book,rulesView(s),"@handLimit",s.actor,hp) : hp;
+  if(p?.general==="msgs-14304-classic")return limit+p.hand.filter(i=>i>=162).length;
   return hasHandRules(s.book) || s.flags.some(f=>f.startsWith("andong/") || f.startsWith("msgs-4084-classic/sk-4086/"))?paymentSet(s,limit).allowance:limit;
 }
 function paymentSet(s:Frame,limit:number){
   const family=["基本","锦囊","延时","装备"] as const;
   const hand=s.people[s.actor]?.hand??[];
+  if(s.people[s.actor]?.general==="msgs-14304-classic")return {choices:hand.filter(i=>i<162),allowance:limit+hand.filter(i=>i>=162).length};
   if(s.flags.some(f=>f.startsWith("andong/") || f.startsWith("msgs-4084-classic/sk-4086/"))){
     const andong=s.flags.includes("andong/"+s.actor);
     const count=andong?hand.filter(i=>catalog[i][2]===1).length:0;
@@ -181,10 +184,10 @@ export function checkFrame(s: Frame) {
       !s.usage.wine && !s.usage.pending && !s.modes.length && !s.bonuses,"draft");
   } else requireRule(!s.pool.length,"post-draft pool");
   requireRule(validWindows(s),"response priority or counter chain");
-  const freq = new Uint8Array(162);
+  const freq = new Uint8Array(s.prompt!==1 && s.people.some(p=>p.general==="msgs-14304-classic")?164:162);
   function add(ids:number[]) {
     for (const id of ids) {
-      requireRule(natural(id) && id < 162 && freq[id] === 0,"physical card " + id);
+      requireRule(natural(id) && id < freq.length && freq[id] === 0,"physical card " + id);
       freq[id] = 1;
     }
   }
@@ -236,7 +239,8 @@ function sameList<T>(a: T[], b: T[]) {
 }
 
 function locations(s: Frame) {
-  const board = new Uint8Array(162);
+  const board = new Uint8Array(164);
+  board.fill(table,162);
   const mark = (ids: number[], at: number) => { for (const id of ids) board[id] = at; };
   mark(s.draw,deck);
   mark(s.discard,trash);
@@ -296,6 +300,11 @@ function checkTransfers(before: Frame, next: Frame, c: Command) {
   const n = before.people.length;
   const deal = before.prompt === 1 && next.prompt !== 1;
   const initial = next.initialOrder;
+  const owner=next.people.findIndex(p=>p.general==="msgs-14304-classic");
+  const issued=next.transfers.filter(m=>m.id>=162);
+  if(deal && owner>=0)requireRule(issued.length===2 && issued.every((m,i)=>m.id===162+i &&
+    m.src===table && m.dst===hand(owner) && !m.bottom && m===next.transfers[4*n+i]),"derived opening");
+  else if(before.prompt===1 || owner<0)requireRule(!issued.length,"unissued derived card");
   requireRule(deal ? initial.length === 162 && unique(initial) && initial.every(i=>natural(i) && i < 162)
     : !initial.length,"initial shuffle");
   const stock = [...(deal ? initial : before.draw)], waste = [...before.discard];

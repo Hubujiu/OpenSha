@@ -164,6 +164,14 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "perform": perform(g, e.use); break;
     case "apply": applyCard(g, e.use); break;
     case "settle":
+      if(g.veilExchange?.card===e.card){
+        const {actor}=g.veilExchange;
+        if(g.players[actor].life==="alive"){
+          step5B(g,{kind:"h5b",actor,stage:"return",cards:[]});
+          break;
+        }
+        delete g.veilExchange;
+      }
       settle(g, e.card);
       if (g.market.includes(e.card)) remove(g.market, e.card);
       break;
@@ -268,6 +276,11 @@ export function resolveEffect(g: Game, e: CardEffect) {
       const src = detach(g,t,id);
       if (e.obtain && g.players[e.actor].life !== "dead") receive(g,g.players[e.actor],id,src);
       else discard(g,id,src);
+      if(e.veilCard!==undefined && g.players[e.actor].life==="alive"){
+        const prior=g.veilExchange;
+        if(prior && prior.card!==e.veilCard)throw Error("Overlapping derived cards");
+        g.veilExchange={actor:e.actor,targets:[...prior?.targets??[],e.target],card:e.veilCard,turn:g.turn.number};
+      }
       emit(g, { type: "take", actor: e.actor, target: e.target, card: e.obtain ? e.card : id, obtain: e.obtain });
       break;
     }

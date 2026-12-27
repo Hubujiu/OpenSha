@@ -100,7 +100,7 @@ theorem slash_in_range {s : Frame} {e : Entry} {t : Nat} (ok : accepts s e)
       distance s s.actor t p q e.action.costs ≤ attackReach s e.action s.actor t p q e.action.costs := by
   obtain ⟨p,row,_,_,legal⟩ := play_legal ok play
   have life := ((accepts_iff _ _).mp ok).action.living t chosen
-  simp only [targets,slash,show (1:Nat) ≠ 8 by decide,if_false,List.all_eq_true] at legal
+  simp only [targets,slash,show ((1:Nat) == 9) = false by decide, Bool.false_and, Bool.false_eq_true,show (1:Nat) ≠ 8 by decide,if_false,List.all_eq_true] at legal
   have one := legal t chosen
   cases targetRow : s.people[t]? with
   | none => simp [targetRow] at life

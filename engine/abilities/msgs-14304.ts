@@ -15,10 +15,17 @@ function publish(g:Game,actor:number,key:string,branchId:string){
   const origin={versionKey:dong,skillId:key===scheme?"sk-14287":"sk-14290",sourceId:"printed" as const,branchId};
   emit(g,{type:"skill",actor,name:key===scheme?"妙略":"迎驾",...{origin}});
 }
-// Requires a host-authorized expanded deck. No substitute card and no
-// synthetic IDs in the 162-card identity scenario.
+// Fixed reserve is separate from the 162-card shuffle. Expanded test packs use their own physical cards.
 export function grantVeils(g:Game,actor:number){
   const p=g.players[actor];
+  if(g.scenario.id==="identity-pilot-1-5-msgs-14304-classic"){
+    if(!ownsDong(g,p,scheme) || g.turn.number!==0 || p.spent?.includes(scheme) ||
+       g.transfers.length!==4*g.players.length || ![162,163].every(id=>veilExempt(g,id)))return false;
+    p.spent=[...p.spent??[],scheme];
+    for(const id of [162,163])receive(g,p,id,table);
+    publish(g,actor,scheme,"opening");
+    return true;
+  }
   if(!ownsDong(g,p,scheme) || g.turn.number!==1 || g.turn.phase!=="prepare" || p.spent?.includes(scheme))return false;
   const ids=["♥","♦"].map(s=>g.drawPile.find(i=>{
     const c=g.scenario.cards[i];

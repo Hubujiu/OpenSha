@@ -10,7 +10,7 @@ def privateZones (row : Person × Nat) :=
   mark (6+4*i) p.storage ++ mark (5+4*i) p.delays ++ mark (43+i) p.fields
 def zones (s : Frame) :=
   mark 0 s.draw ++ mark 1 s.discard ++ mark 2 s.resolving ++
-    s.people.zipIdx.flatMap privateZones
+    s.people.zipIdx.flatMap privateZones ++ mark 2 s.reserve
 
 theorem marked (z : Nat) (ids : List Nat) : (mark z ids).map Prod.fst = ids := by
   simp [mark,Function.comp_def]
@@ -19,14 +19,14 @@ theorem marked_person (r : Person × Nat) :
     (privateZones r).map Prod.fst = r.1.owned := by
   simp only [privateZones,List.map_append,marked,Person.owned,Person.privateCards]
 
-theorem projected (s : Frame) : (zones s).map Prod.fst = s.cards := by
+theorem projected (s : Frame) : (zones s).map Prod.fst = s.inventory := by
   have eq : (s.people.zipIdx.map Prod.fst).flatMap Person.owned = s.people.flatMap Person.owned :=
     by rw [List.zipIdx_map_fst]
   rw [List.flatMap_map] at eq
-  simp only [zones,Frame.cards,List.map_append,List.map_flatMap,marked,marked_person,eq]
+  simp only [zones,Frame.inventory,Frame.physical,List.map_append,List.map_flatMap,marked,marked_person,eq]
 
 def place (b : Array Nat) (p : Nat × Nat) := b.setIfInBounds p.1 p.2
-def board (s : Frame) := (zones s).foldl place (Array.replicate 162 35)
+def board (s : Frame) := (zones s).foldl place (Array.replicate 164 35)
 
 theorem untouched_key (i : Nat) (ps : List (Nat × Nat)) (b : Array Nat)
     (h : i ∉ ps.map Prod.fst) : (ps.foldl place b)[i]? = b[i]? := by
@@ -53,8 +53,8 @@ theorem correct {s : Frame} (safe : s.Safe) {i z : Nat} (h : (i,z) ∈ zones s) 
     (board s)[i]? = some z := by
   have mem : i ∈ (zones s).map Prod.fst := List.mem_map.mpr ⟨_,h,rfl⟩
   rw [projected] at mem
-  have below := List.mem_range.mp (safe.deck.mem_iff.mp mem)
-  exact placed _ (by simpa using below) (by rw [projected]; exact safe.deck.nodup_iff.mpr List.nodup_range) h
+  have below := List.mem_range.mp (safe.complete.mem_iff.mp mem)
+  exact placed _ (by simpa using below) (by rw [projected]; exact safe.complete.nodup_iff.mpr List.nodup_range) h
 
 def payment (c : Command) (ms : List Move) (id : Nat) :=
   ((ms.find? (fun m => m.id == id)).map Move.dst) ==

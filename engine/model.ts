@@ -228,7 +228,7 @@ export type Effect =
   | { kind: "silver"; actor: Seat }
   | { kind: "borrow"; actor: Seat; source: Seat; target: Seat }
   | { kind: "show"; actor: Seat; card: CardId; source: Seat; cause: CardId }
-  | { kind: "take"; actor: Seat; target: Seat; card: CardId | null; obtain: boolean }
+  | { kind: "take"; veilCard?:number; actor: Seat; target: Seat; card: CardId | null; obtain: boolean }
   | { kind: "discard"; actor: Seat; card: CardId }
   | { kind: "draw"; actor: Seat; count: number }
   | { kind: "heal"; actor: Seat; amount: number }
@@ -310,6 +310,7 @@ export type GameEvent = EventData & { seq: number; turn: number };
 
 export interface Game {
   legacy2494?:readonly {actor:number;inherit:boolean;used:number[]}[];
+  veilExchange?:{actor:number;targets:number[];card:number;turn:number};
   lou14393?:readonly number[];
   loyalty?:import("./abilities/loyalty-window.ts").LoyaltyState;
   commandHero?:import("./abilities/msgs-3670.ts").Command;

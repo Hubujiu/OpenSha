@@ -2,9 +2,10 @@ import type {Game,Player,GameEvent,Use,Option} from "../model.ts";
 import {pick} from "../zones.ts";
 import {label,omit,targetOption} from "./jobs.ts";
 import {canInsight,idea,mirrorTargets,compareXin,colourPending,colourXin} from "./msgs-2752.ts";
-import {ownsDong,dong,scheme,grantVeils,strategy,wisdomNames,noteTrick,canEscort,invite,escortStart} from "./msgs-14304.ts";
+import {giveVeils,ownsDong,dong,scheme,grantVeils,strategy,wisdomNames,noteTrick,canEscort,invite,escortStart} from "./msgs-14304.ts";
 
 export type H5BStep={kind:"h5b";actor:number}&(
+  {stage:"return";cards:number[]}|
   {stage:"idea";seq:number;choice:"limit"|"heal"|"pass"}|
   {stage:"show";card:number}|{stage:"compare";card:number;target:number;seq:number}|
   {stage:"colour";target:number;seq:number;card:number|null|"draw"}|
@@ -28,7 +29,7 @@ export function openB(g:Game){
   if(p)grantVeils(g,p.seat);
 }
 export function turnB(g:Game){
-  if(g.turn.number===1)openB(g);
+
   if(g.turn.extra)escortStart(g);
 }
 export function hitB(g:Game,actor:number){
@@ -47,6 +48,21 @@ export function endB(g:Game){
 export function stepB(g:Game,e:H5BStep){
   const {actor}=e,p=g.players[actor];
   switch(e.stage){
+    case "return":{
+      const pending=g.veilExchange;
+      if(!pending || pending.actor!==actor)throw Error("Missing exchange");
+      if(e.cards.length===pending.targets.length){
+        if(!giveVeils(g,actor,g.sequence,e.cards))throw Error("Invalid exchange");
+        return;
+      }
+      const to=pending.targets[e.cards.length];
+      const choices=[...p.hand,...Object.values(p.equipment)].filter(id=>!e.cards.includes(id));
+      if(!choices.length)throw Error("Missing exchange payment");
+      pick(g,actor,"瞒天过海 · 交给 "+(to+1)+" 号",choices.map(card=>({
+        card,label:label(g,card),steps:[{...e,cards:[...e.cards,card]}]
+      })));
+      return;
+    }
     case "idea":
       if(!idea(g,actor,e.seq,e.choice))throw Error("Invalid 才识");
       return;

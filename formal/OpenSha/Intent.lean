@@ -313,6 +313,8 @@ def targets (s : Frame) (c : Command) : Bool :=
     match c.targets with
     | [a,t] => allows s c k s.actor a && allows s c 1 a t
     | _ => false
+  else if k == 9 && effective c == "瞒天过海" then
+    c.name == "" && decide c.targets.Nodup && c.targets.all (allows s c 5 s.actor)
   else c.targets.all (allows s c k s.actor)
 
 def canAsk (s : Frame) (p : Person) (name : String) :=

@@ -54,7 +54,9 @@ def modes := [[0,1,3,2],[0,1,3,2,2],[0,1,3,2,2,2],[0,1,3,1,2,2,2],
   [0,1,3,1,2,2,2,2],[0,1,3,1,3,2,2,2]]
 
 theorem fresh_cards (rs : List Nat) : (fresh rs).cards = List.range 162 := by
-  simp [fresh, Frame.cards, Function.comp_def, waiting, Person.owned, Person.privateCards]
+  have f : (List.range 162).filter (fun i => decide (i < 162)) = List.range 162 :=
+    List.filter_eq_self.mpr (fun _ hi => decide_eq_true (List.mem_range.mp hi))
+  simp [fresh, Frame.cards, Frame.physical, Function.comp_def, waiting, Person.owned, Person.privateCards,f]
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 1200000 in
@@ -70,10 +72,16 @@ theorem openings_exist : ∀ rs ∈ modes, opening (fresh rs) = true := by
     rw [Frame.check, fresh_cards]
     have deck : Cards.check 162 (List.range 162) = true :=
       (Cards.check_iff _ _).mpr (.refl _)
+    have total : Cards.check 164 (fresh rs).inventory = true := by
+      have eq : (fresh rs).inventory = List.range 164 := by
+        have raw : (fresh rs).physical = List.range 162 := by simp [fresh,Frame.physical,Function.comp_def,waiting,Person.owned,Person.privateCards]
+        rw [Frame.inventory,raw,show (fresh rs).reserve = [162,163] by rfl]
+        <;> decide
+      rw [eq]; exact (Cards.check_iff _ _).mpr (.refl _)
     have draft := List.all_eq_true.mp drafts rs hr
     have context : (fresh rs).contextOK := by simp [Frame.contextOK,fresh,Usage.fresh]
     have demand : (fresh rs).validDemand = true := rfl
-    simp only [context,decide_true,demand,draft, Bool.and_true, deck, h.1.1.1.1, h.1.1.1.2, h.1.1.2, h.1.2, h.2, Bool.true_and]
+    simp only [context,decide_true,demand,draft, Bool.and_true, total, deck, h.1.1.1.1, h.1.1.1.2, h.1.1.2, h.1.2, h.2, Bool.true_and]
     simp [fresh,Frame.Registered,Ruleset.approved]
   exact (opening_iff _).mpr ⟨(Frame.check_iff _).mp check,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩
 

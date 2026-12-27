@@ -1,3 +1,4 @@
+import {dongId} from "./veil-cards.ts";
 import { supported } from "./abilities/defiance.ts";
 import type { Game } from "./model.ts";
 import { fallback, discardOptions, legalActions, sameAction } from "./rules.ts";
@@ -11,6 +12,7 @@ export function checkState(g: Game) {
     if (!ok) throw new Error(`${g.scenario.id} seed=${g.seed} step=${g.revision}: ${what}`);
   }
   const ids = [...g.drawPile, ...g.discardPile, ...g.resolving];
+  if(g.scenario.id===dongId && (g.draft || !g.players.some(p=>p.general?.versionKey==="msgs-14304-classic")))ids.push(162,163);
   const q = g.prompt;
   const deck = g.scenario.cards;
   if(g.scenario.contest) checkContest(g);

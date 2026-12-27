@@ -109,7 +109,7 @@ def inspectSegments (b : Library) (n : Nat) (p : State) : List Entry → List Ob
   | [],_ => some p
   | e :: es,rest =>
     if nextChoice p e then
-      match walk b n Deck.size p e.next.journal rest with
+      match walk b n (if e.next.reserve.isEmpty then Deck.size + 2 else Deck.size) p e.next.journal rest with
       | none => none
       | some q => if aligned q e.next then inspectSegments b n q es (rest.drop e.next.journal.length) else none
     else none

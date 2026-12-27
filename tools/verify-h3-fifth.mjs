@@ -103,6 +103,17 @@ for(const {name,versionKey:version,mode,pairs} of cases){
     assert.equal(encode(load(encode(m))),encode(m));
     console.log(version,seed,m.state.revision,[...seen]);
     label=id+"-"+seed+"-"+variant;
+    if(unit==="msgs-14304"){
+      const swapped=structuredClone(trace);
+      const deal=swapped.moves.find(x=>x.next.initialOrder.length);
+      const ts=deal.next.transfers;
+      assert.deepEqual(ts.slice(20,22).map(t=>t.id),[162,163]);
+      assert.equal(evidence.filter(e=>e.skillId==="sk-14287" && e.branch==="opening").length,1);
+      [ts[20],ts[21]]=[ts[21],ts[20]];
+      label+="-swapped";
+      run(swapped,"verify",true);
+      label=id+"-"+seed+"-"+variant;
+    }
     const bad=structuredClone(trace);
     if(pairs){
       const wrong=structuredClone(trace);

@@ -1,3 +1,4 @@
+import {veils,dongId} from "../engine/veil-cards.ts";
 import {fifth} from "../engine/abilities/h3-fifth.ts";
 import {fourth} from "../engine/abilities/h3-fourth.ts";
 import {third} from "../engine/abilities/h3-third.ts";
@@ -64,6 +65,7 @@ export function pilotIdentity(count=5,versionKey:string=wangJun.versionKey,ruleP
     rulePack=entry.pack;
   }
   const general=pilotGeneral(versionKey);
-  return sealScenario({...base,id:"identity-pilot-1-"+count+"-"+versionKey,
+  const id="identity-pilot-1-"+count+"-"+versionKey;
+  return sealScenario({...base,id,cards:id===dongId?[...base.cards,...veils]:base.cards,
     identity:{...config,generals:[...config.generals,general]},...(rulePack===undefined?{}:{rulePack})});
 }

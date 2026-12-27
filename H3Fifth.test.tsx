@@ -19,7 +19,13 @@ for(const {versionKey:key,name,pairs} of cases){
     await app.press("id:general-2");
     await app.waitFor("id:board");
     await app.waitUntil(()=>!!app.storage()[SAVE_KEY]);
-    expect(load(app.storage()[SAVE_KEY]).state.players[0].general?.versionKey).toBe(key);
+    const g=load(app.storage()[SAVE_KEY]).state;
+    expect(g.players[0].general?.versionKey).toBe(key);
+    if(key==="msgs-14304-classic"){
+      expect(g.players[0].hand.slice(4,6)).toEqual([162,163]);
+      expect(g.events.filter(e=>e.type==="skill" && e.actor===0 && e.turn===0 && e.origin?.versionKey===key &&
+        e.origin.skillId==="sk-14287" && e.origin.sourceId==="printed" && e.origin.branchId==="opening").length).toBe(1);
+    }
   });
 }
 
@@ -33,7 +39,7 @@ for(const [id,pairs,seed,variant,rev,path,skill,branch] of [
   [2752,false,1,0,5,["choice-0"],2765,"limit"],
   [2752,false,1,0,9,["choice-0"],2761,"draw"],
   [14304,false,9,77,10,["choice-0"],14287,"draw"],
-  [14304,false,9,77,38,["choice-0"],14290,"extra"],
+  [14304,false,1,77,22,["choice-0"],14290,"extra"],
   [14393,false,1,0,6,["choice-0"],14395,"first"],
   [14393,false,1,0,7,["skill-msgs-14393-classic/sk-14394"],14394,"replace"],
   [16130,false,1,0,8,["choice-0"],16132,"spend"],

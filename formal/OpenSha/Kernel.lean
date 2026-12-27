@@ -202,11 +202,22 @@ def fifthRoute (s t : Frame) : Bool :=
      (rest.map Routing.Move.dst).eraseDups.length == rest.length &&
      (rest.isEmpty || !t.draw.any (fun i => (Deck.card i).suit == 1)))
 
+def grantOrder (s t : Frame) : Bool :=
+  if s.prompt == 1 && t.prompt != 1 then
+    let issued := t.transfers.filter (fun m => m.id >= 162)
+    match t.people.findIdx? (fun p => p.general == "msgs-14304-classic") with
+    | none => issued.isEmpty
+    | some i =>
+      let expected : List Routing.Move := [⟨162,2,3+4*i,false⟩,⟨163,2,3+4*i,false⟩]
+      issued == expected && (t.transfers.drop (4*s.people.length)).take 2 == expected
+  else !s.reserve.isEmpty == false || t.transfers.all (fun m => m.id < 162)
+
 def fifthChoice (s t : Frame) (c : Command) : Bool :=
+  grantOrder s t && (
   !fifthRoute s t || (c.kind == 0 && c.choice + 1 < s.count &&
     (s.pilot.tag != "miaolue" || (c.choice >= 4 &&
       (t.transfers.filter (fun m => m.src == 1 && Routing.kind m.dst == 3)).all (fun m =>
-        ["过河拆桥","无懈可击","无中生有"][c.choice - 4]? == some (Deck.card m.id).name))))
+        ["过河拆桥","无懈可击","无中生有"][c.choice - 4]? == some (Deck.card m.id).name)))))
 
 def reclaim (s t : Frame) : Bool :=
   if supplyRoute s t || fifthRoute s t then true else

@@ -15,7 +15,7 @@ export function decideFifth(g:Game,version:string,variant=0){
     if(q.title.startsWith("忠鉴 · 同色") && variant%2 && q.options.length>2)return v.actions[1];
     if(q.title.startsWith("殚心") && variant%2)return v.actions[1];
     if(q.title==="妙略" && variant===77){
-      const n=v.events.filter(e=>e.type==="skill" && e.origin?.skillId==="sk-14287").length;
+      const n=v.events.filter(e=>e.type==="skill" && e.origin?.skillId==="sk-14287" && e.origin.branchId!=="opening").length;
       return v.actions[[0,1,4,6,5,2][n%6]];
     }
     if(q.title.startsWith("妙略"))return v.actions[variant%7];
