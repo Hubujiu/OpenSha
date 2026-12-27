@@ -12,6 +12,7 @@ import {dzPhase} from "./abilities/du-zhong.ts";
 import {caoWindow} from "./abilities/cao-pilot.ts";
 import {askCai,caiStep} from "./abilities/cai-pilot.ts";
 import {offerJun} from "./abilities/sima-pilot.ts";
+import {zhenOffer} from "./abilities/h4b-zhen.ts";
 import {pilotPhase} from "./abilities/pilot-windows.ts";
 import {skipDraw} from "./abilities/h2/wurong.ts";
 import { returnSkill } from "./abilities/seizure.ts";
@@ -76,6 +77,7 @@ function begin(g: Game, seat: Seat, extra = false) {
   startYizan(g);
   delete g.loyalty;
   delete g.raid;
+  for(const t of g.players)if(t.zhenExempt)delete t.zhenExempt;
   g.turn = turn(seat, g.turn.number + 1, g.turn.round || 1);
   g.turn.extra = extra;
   g.ruleMarks = [];
@@ -201,6 +203,7 @@ function phaseBody(g: Game, phase: Phase) {
   if (p.life !== "alive") return;
   switch (phase) {
     case "prepare":
+      if(p.general?.versionKey==="msgs-12405-classic")zhenOffer(g,p);
       for (const name of ["洛神", "观星"]) if (has(p, name)) g.stack.push({ kind: "skill", actor, name });
       break;
     case "judge":

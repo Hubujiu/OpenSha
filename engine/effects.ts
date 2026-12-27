@@ -1,4 +1,5 @@
 import {h4b2Step} from "./abilities/kuai.ts";
+import {zhenStep} from "./abilities/h4b-zhen.ts";
 import {offerMao} from "./abilities/msgs-2828.ts";
 import {h4Step} from "./abilities/h4-pilot.ts";
 import {sunAnswer} from "./abilities/h108a.ts";
@@ -116,6 +117,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "control": control(g,e);break;
     case "invasionEnd": closeRaid(g,e);break;
     case "economy": economy(g,e);break;
+    case "zhen":zhenStep(g,e);break;
     case "payment": payment(g,e);break;
     case "ability": runTalent(g,e);break;
     case "trait":resolveTrait(g,e);break;

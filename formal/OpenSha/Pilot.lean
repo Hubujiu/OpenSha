@@ -293,9 +293,56 @@ def yizanStep (s : Frame) (e : Entry) :=
     t.generals[t.owner]? == some "msgs-2468-classic"
   t.pilot.yizan == uses && t.pilot.longyuan == (s.pilot.longyuan || ready)
 
+def zhenHero := "msgs-12405-classic"
+def zhenChoose (s : Frame) := s.pilot.tag == "zhenChoose"
+def zhenShow (s : Frame) := s.pilot.tag == "zhenShow"
+def zhenLive (s : Frame) := available s (fun _ => true)
+def zhenBlack (id : Nat) := (Deck.card id).suit == 0 || (Deck.card id).suit == 2
+def zhenStart (s : Frame) (h i : Nat) :=
+  let live := zhenLive s
+  let pos := live.idxOf i
+  (((live.drop pos)++live.take pos).filter (· != h)).take ((live.length+1)/2)
+def zhenReady (s : Frame) (i : Nat) := s.people[i]?.any (fun p => p.life == 0 && !p.hand.isEmpty)
+def zhenWindow (s : Frame) (h : Nat) :=
+  let ids := s.pilot.zhenExempt
+  let rest := s.pilot.zhenRemaining
+  decide ids.Nodup && ids.all (fun id => zhenBlack id && (s.people[h]?.any (fun p => p.hand.contains id))) &&
+    (ids.isEmpty || h == s.owner && h < s.people.length) &&
+    if !zhenChoose s && !zhenShow s then rest.isEmpty
+    else h < s.people.length && s.owner == h && s.phase == 0 && s.prompt == 2 &&
+      (s.people[h]?.any (·.life == 0)) &&
+      if zhenChoose s then s.actor == h && s.count == (zhenLive s).length+1 && rest.isEmpty
+      else !rest.isEmpty && rest.headD h == s.actor && s.actor != h && zhenReady s s.actor &&
+        (s.people[s.actor]?.any (fun p => p.hand.length == s.count)) &&
+        decide rest.Nodup && rest.all (fun i => i != h && i < s.people.length)
+def zhenStep (s : Frame) (e : Entry) :=
+  let t := e.next
+  let a := e.action
+  let h := t.generals.idxOf zhenHero
+  let old := s.generals.idxOf zhenHero
+  zhenWindow s old && zhenWindow t h &&
+    if h >= t.people.length then t.pilot.zhenExempt.isEmpty else
+    let chosen := if zhenChoose s && a.kind == 0 then (zhenLive s)[a.choice]? else none
+    let card := if zhenShow s && a.kind == 0 then ((s.people[s.actor]?.map (·.hand)).getD [])[a.choice]? else none
+    let gain := card.filter zhenBlack
+    let rest := if zhenChoose s then (chosen.map (zhenStart s h)).getD [] else
+      if zhenShow s then s.pilot.zhenRemaining.drop 1 else []
+    let remain := rest.dropWhile (fun i => !zhenReady t i)
+    let exempt := t.transfers.zipIdx.foldl (fun acc (m,i) =>
+      let next := if m.src == hand h && m.dst != m.src then acc.filter (· != m.id) else acc
+      if i == 0 then next++gain.toList else next) s.pilot.zhenExempt
+    (!zhenChoose s || a.kind == 0) &&
+    (!zhenShow s || (card.isSome && t.transfers.head? == card.map (fun id =>
+      {id := id, src := hand s.actor, dst := if zhenBlack id then hand h else 1, bottom := false : Routing.Move}))) &&
+    (if t.turn == s.turn && t.phase == 0 then zhenShow t == !remain.isEmpty &&
+      (!zhenShow t || t.pilot.zhenRemaining == remain)
+      else (t.result != 0 || remain.isEmpty) && (!zhenShow t || t.turn != s.turn)) &&
+    (!zhenChoose s || !zhenChoose t || s.turn != t.turn) &&
+    t.pilot.zhenExempt == (if t.turn == s.turn then exempt else [])
+
 def walk (s : Frame) (tickets : Tickets) : List Entry → Bool
   | [] => true
-  | e :: es => yizanStep s e && mountedStep s e && commandStep s e && pangStep s e && raidStep s e && loyaltyStep s e tickets && walk e.next (issue s e tickets) es
+  | e :: es => zhenStep s e && yizanStep s e && mountedStep s e && commandStep s e && pangStep s e && raidStep s e && loyaltyStep s e tickets && walk e.next (issue s e tickets) es
 
 def biqueName (i : Nat) :=
   let name := Deck.face i

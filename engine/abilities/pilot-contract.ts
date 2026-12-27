@@ -21,7 +21,8 @@ export const raid=printed("msgs-12409-classic","sk-12410","奔袭");
 export const commandSkills=[ming,musterSkill];
 import {h4Skills} from "./h4-c26.ts";
 import {jianxiang,shenshi} from "./kuai-binding.ts";
-export const nativeSkills=[jianxiang,shenshi,...h4Skills,
+import {luoSkill,qingguoSkill} from "./h4b-zhen-binding.ts";
+export const nativeSkills=[jianxiang,shenshi,...h4Skills,luoSkill,qingguoSkill,
   printed("msgs-2828-classic","sk-2829","秉清"),
   printed("msgs-2762-classic","sk-2772","资援"),printed("msgs-2762-classic","sk-2773","巨贾"),
   printed("msgs-3986-classic","sk-3987","抚蛮"),

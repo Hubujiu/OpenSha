@@ -27,6 +27,10 @@ export function move(g: Game, id: number, src: number, dst: number, bottom = fal
   if(src===table && g.veil?.card===id)delete g.veil;
   h4b2Move(g,id,src,dst);
   g.transfers.push({id,src,dst,bottom});
+  if(src!==dst&&src>=3&&(src-3)%4===0){
+    const p=g.players[(src-3)/4];
+    if(p?.zhenExempt?.includes(id))p.zhenExempt=p.zhenExempt.filter(c=>c!==id);
+  }
   if(g.scenario.training && g.turn.number && g.result===null && outside(src)!==outside(dst)){
     const out=outside(dst);
     for(const p of g.players)if(p.life==="alive" && has(p,"良姻")){

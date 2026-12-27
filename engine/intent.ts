@@ -50,7 +50,7 @@ function material(s: Frame, p: Person, c: Command): boolean {
   if (c.name === name) return held(p,i) && name!==raw;
   switch (c.name) {
     case "杀": return has(p,"武圣") && red || has(p,"龙胆") && name === "闪";
-    case "闪": return has(p,"龙胆") && tags.get(name)===1 || has(p,"倾国") && !red && held(p,i);
+    case "闪": return p.general==="msgs-12405-classic" && !red && p.hand.includes(i) || has(p,"龙胆") && tags.get(name)===1 || has(p,"倾国") && !red && held(p,i);
     case "过河拆桥": return has(p,"奇袭") && !red;
     case "乐不思蜀": return has(p,"国色") && suit === 3;
     case "桃": return has(p,"急救") && s.owner !== s.actor && red && s.demand === 4;
