@@ -1,0 +1,599 @@
+diff --git a/engine/abilities/h4b-xia-binding.ts b/engine/abilities/h4b-xia-binding.ts
+new file mode 100644
+index 0000000..f006ebe
+--- /dev/null
++++ b/engine/abilities/h4b-xia-binding.ts
+@@ -0,0 +1,9 @@
++export const xiaHero={versionKey:"msgs-14396-classic",name:"谋夏侯渊",hp:4,faction:"魏",gender:"男",revision:40986} as const;
++export const shensu={versionKey:xiaHero.versionKey,id:"sk-14402",key:"msgs-14396-classic/sk-14402",title:"神速"} as const;
++export const zhengzi={versionKey:xiaHero.versionKey,id:"sk-14401",key:"msgs-14396-classic/sk-14401",title:"整辎"} as const;
++export const xiaOptions=(mask:number)=>[1,2,3].filter(i=>mask&(1<<(i-1)));
++export const xiaOverlap=(mask:number)=>[3,6,7].includes(mask);
++export const xiaSkip=(mask:number)=>[...new Set(xiaOptions(mask).flatMap(i=>i===1?[1,2]:i===2?[2,3]:[3,4]))];
++export const xiaFaces=["杀","火杀","雷杀"] as const;
++export type XiaState={mask:number;next:number;previous:number|null};
++export type XiaHit={source:number|null;target:number;amount:number;turn:number;index:number};
+diff --git a/engine/abilities/h4b-xia-check.ts b/engine/abilities/h4b-xia-check.ts
+new file mode 100644
+index 0000000..ac9e4d6
+--- /dev/null
++++ b/engine/abilities/h4b-xia-check.ts
+@@ -0,0 +1,66 @@
++import type {Frame,Command} from "../kernel.ts";
++import {roster,pilotRoster} from "../generated.ts";
++import {xiaHero,xiaOptions,xiaOverlap,xiaSkip} from "./h4b-xia-binding.ts";
++const same=(a:readonly number[],b:readonly number[])=>a.length===b.length&&a.every((n,i)=>n===b[i]);
++const plan=(s:Frame)=>s.pilot.tag==="xiaPlan";
++const slash=(s:Frame)=>s.pilot.tag==="xiaSlash";
++const recover=(s:Frame)=>s.pilot.tag==="xiaRecover";
++const eligible=(s:Frame,h:number,previous=0)=>s.people.flatMap((p,i)=>i!==h&&i+1!==previous&&p.life===0&&
++ (p.hand.length||![...roster,...pilotRoster].find(q=>q.name===p.general)?.skills.some(x=>x==="空城"))?[i]:[]);
++const masks=(s:Frame,h:number)=>eligible(s,h).length===0?[]:eligible(s,h).length===1?[1,2,4]:[1,2,3,4,5,6,7];
++const slashes=(s:Frame,h:number)=>eligible(s,h,s.pilot.xiaPrev).flatMap(i=>[i*3,i*3+1,i*3+2]);
++function valid(s:Frame,h:number){
++ const x=s.pilot;
++ if([x.xiaMask,x.xiaNext,x.xiaPrev,x.xiaHarm].some(n=>!Number.isSafeInteger(n)||n<0)||x.xiaPrev>s.people.length||
++ x.xiaMask>7||x.xiaNext>xiaOptions(x.xiaMask).length||(!x.xiaMask&&(x.xiaNext||x.xiaPrev||x.xiaSkips.length))||
++ (x.xiaHarm||x.xiaMask)&&s.owner!==h||!xiaSkip(x.xiaMask).every(i=>x.xiaSkips.includes(i)))return false;
++ if(x.xiaMask&&s.phase>0&&x.xiaNext!==xiaOptions(x.xiaMask).length)return false;
++ if(s.owner===h&&s.prompt===3&&x.xiaSkips.includes(3)||s.owner===h&&s.prompt===4&&x.xiaSkips.includes(4))return false;
++ if(!plan(s)&&!slash(s)&&!recover(s))return !x.xiaMenus.length;
++ if(h<0||s.owner!==h||s.actor!==h||s.prompt!==2||s.people[h].life!==0)return false;
++ if(plan(s))return s.phase===0&&!x.xiaMask&&same(x.xiaMenus,masks(s,h))&&s.count===x.xiaMenus.length+1&&x.xiaMenus.length>0;
++ if(slash(s))return s.phase===0&&x.xiaMask>0&&x.xiaNext<xiaOptions(x.xiaMask).length&&
++ same(x.xiaMenus,slashes(s,h))&&s.count===x.xiaMenus.length&&same(s.followUps,x.xiaMenus.map((_,i)=>i));
++ return s.phase===5&&x.xiaHarm>=s.people[h].hp&&s.count===2&&!x.xiaMenus.length;
++}
++export function xiaMatches(s:Frame,t:Frame,c:Command){
++ const h=t.people.findIndex(p=>p.general===xiaHero.versionKey),old=s.people.findIndex(p=>p.general===xiaHero.versionKey);
++ if(!valid(s,old)||!valid(t,h))return false;
++ const selected=plan(s)&&c.kind===0?s.pilot.xiaMenus[c.choice]??0:0;
++ const healing=recover(s)&&c.kind===0&&c.choice===0;
++ for(const [i,p] of t.people.entries()){
++ const flips=p.edits.filter(e=>e.kind===4),restores=p.edits.filter(e=>e.kind===5);
++ if(flips.length!==Number(i===h&&xiaOverlap(selected))||restores.length!==Number(i===h&&healing)||
++ [...flips,...restores].some(e=>e.value!==0))return false;
++ }
++ if(h<0)return !t.pilot.xiaHits.length&&!t.pilot.xiaHarm;
++ const hits=t.pilot.xiaHits,indices=new Set<string>();
++ for(const r of hits){
++ const key=r.target+"/"+r.index,d=t.people[r.target]?.changes[r.index];
++ if(indices.has(key)||r.source!==null&&(!Number.isSafeInteger(r.source)||r.source<0||r.source>=t.people.length)||
++ !Number.isSafeInteger(r.turn)||r.turn<s.turn||r.turn>t.turn||!d||d.kind!==0||d.amount!==r.amount||r.amount<=0)return false;
++ indices.add(key);
++ }
++ if(t.people.some((p,i)=>p.changes.some((d,j)=>d.kind===0&&!indices.has(i+"/"+j))))return false;
++ const harm=(s.turn===t.turn?s.pilot.xiaHarm:0)+hits.filter(r=>r.turn===t.turn&&r.source===h).reduce((n,r)=>n+r.amount,0);
++ if(t.pilot.xiaHarm!==(t.owner===h?harm:0))return false;
++ if(healing){
++ const p=s.people[h],heals=t.people[h].changes.filter(d=>d.kind===2&&d.amount===1).length;
++ if(heals!==Number(p.hp<p.cap))return false;
++ }
++ if(plan(s)&&c.kind!==0||recover(s)&&c.kind!==0)return false;
++ if(slash(s)&&(c.kind!==0||s.pilot.xiaMenus[c.choice]===undefined||!t.modes.includes(3)))return false;
++ if(s.turn!==t.turn)return !selected&&!t.pilot.xiaMask;
++ const mask=selected||s.pilot.xiaMask;
++ if(t.pilot.xiaMask!==mask)return false;
++ if(selected)return t.pilot.xiaNext===0&&t.pilot.xiaPrev===0&&slash(t);
++ if(slash(s)){
++ const v=s.pilot.xiaMenus[c.choice];if(c.kind!==0||v===undefined)return false;
++ const target=Math.floor(v/3),n=s.pilot.xiaNext+1,option=xiaOptions(mask)[s.pilot.xiaNext];
++ if(!t.modes.includes(3)||t.pilot.xiaPrev!==target+1||
++ !(t.pilot.xiaNext===n||t.pilot.xiaNext===xiaOptions(mask).length&&(!eligible(t,h,target+1).length||t.people[h].life!==0))||
++ option!==1&&t.prompt===5&&t.demand===1&&t.actor===target)return false;
++ }else if(t.pilot.xiaPrev!==s.pilot.xiaPrev||
++ !(t.pilot.xiaNext===s.pilot.xiaNext||t.pilot.xiaNext===xiaOptions(mask).length&&(!eligible(t,h,s.pilot.xiaPrev).length||t.people[h].life!==0)))return false;
++ return !(plan(s)&&plan(t));
++}
+diff --git a/engine/abilities/h4b-xia.ts b/engine/abilities/h4b-xia.ts
+new file mode 100644
+index 0000000..8d11a08
+--- /dev/null
++++ b/engine/abilities/h4b-xia.ts
+@@ -0,0 +1,63 @@
++import type {Game,Player,Option} from "../model.ts";
++import {phases} from "../model.ts";
++import {xiaHero,shensu,zhengzi,xiaOptions,xiaOverlap,xiaSkip,xiaFaces} from "./h4b-xia-binding.ts";
++import {owner,publish,ballot} from "./pilot-contract.ts";
++import {canDuel,publicName} from "../rules.ts";
++import {targetOption} from "./jobs.ts";
++import {emit} from "../zones.ts";
++import {statusChange} from "../status.ts";
++import {heal} from "../damage.ts";
++export type XiaStep={kind:"xia";actor:number}&(
++ {stage:"plan";mask:number}|{stage:"next"}|{stage:"slash";target:number;face:number}|{stage:"recover"});
++const eligible=(g:Game,p:Player,previous:number|null=null)=>g.players.filter(t=>t!==p&&t.seat!==previous&&canDuel(t));
++const labels=["判定+摸牌","摸牌+出牌","出牌+弃牌"];
++export function xiaOffer(g:Game,p:Player){
++ if(!owner(g,p,shensu)||p.faceDown)return;
++ const ts=eligible(g,p);
++ if(!ts.length)return;
++ const masks=ts.length===1?[1,2,4]:[1,2,3,4,5,6,7];
++ ballot(g,shensu,p.seat,"选择跳过的阶段",masks.map(mask=>({label:xiaOptions(mask).map(i=>labels[i-1]).join("、"),
++    steps:[{kind:"xia",actor:p.seat,stage:"plan",mask}],priority:1})),true);
++}
++export function xiaRecover(g:Game,p:Player){
++ if(owner(g,p,zhengzi)&&(g.turn.xiaHarm??0)>=p.hp)
++   ballot(g,zhengzi,p.seat,"恢复体力并复原",[{label:"发动",steps:[{kind:"xia",actor:p.seat,stage:"recover"}],priority:1}],true);
++}
++export function xiaStep(g:Game,e:XiaStep){
++ const p=g.players[e.actor],actor=p.seat;
++ if(e.stage==="recover"){
++   if(!owner(g,p,zhengzi)||g.turn.phase!=="end"||(g.turn.xiaHarm??0)<p.hp)throw Error("Invalid 整辎");
++   publish(g,actor,zhengzi,"base");const down=p.faceDown,linked=p.linked;heal(g,p,1);statusChange(g,p,"xiaRestore",0);
++   if(down)emit(g,{type:"flip",actor,active:false});if(linked)emit(g,{type:"link",actor,active:false});return;
++ }
++ if(e.stage==="next"&&!owner(g,p,shensu)){if(g.xia)g.xia={...g.xia,next:xiaOptions(g.xia.mask).length};return;}
++ if(!owner(g,p,shensu)||g.turn.phase!=="prepare")throw Error("Expired 谋神速");
++ if(e.stage==="plan"){
++   const ts=eligible(g,p);
++   if(g.xia||!ts.length||!Number.isInteger(e.mask)||e.mask<1||e.mask>7||ts.length===1&&xiaOptions(e.mask).length>1)
++     throw Error("Invalid 神速 subset");
++   g.xia={mask:e.mask,next:0,previous:null};
++   for(const i of xiaSkip(e.mask))if(!g.turn.skipped.includes(phases[i]))g.turn.skipped.push(phases[i]);
++   if(xiaOverlap(e.mask)){
++     statusChange(g,p,"xiaFlip",0);emit(g,{type:"flip",actor,active:p.faceDown});
++   }
++   publish(g,actor,shensu,"base");g.stack.push({kind:"xia",actor,stage:"next"});return;
++ }
++ const s=g.xia,options=s?xiaOptions(s.mask):[];
++ if(!s)throw Error("Missing 神速 plan");
++ const option=options[s.next];
++ if(option===undefined)return;
++ const ts=eligible(g,p,s.previous);
++ if(e.stage==="next"){
++   if(!ts.length){g.xia={...s,next:options.length};return;}
++   const opts:Option[]=ts.flatMap(t=>xiaFaces.map((face,i)=>targetOption(t,
++     [{kind:"xia",actor,stage:"slash",target:t.seat,face:i}],1,"使用"+face+" → "+publicName(t))));
++   ballot(g,shensu,actor,"选择杀及目标",opts);return;
++ }
++ if(!ts.some(t=>t.seat===e.target)||!xiaFaces[e.face])throw Error("Invalid 神速 slash");
++ const name=xiaFaces[e.face],card=g.scenario.cards.findIndex(c=>c.name===name);
++ if(card<0)throw Error("Missing virtual slash face");
++ g.xia={...s,next:s.next+1,previous:e.target};
++ publish(g,actor,shensu,["judge-draw","draw-play","play-discard"][option-1]);
++ g.stack.push({kind:"xia",actor,stage:"next"},{kind:"launch",use:{actor,target:e.target,card,as:name,materials:[],unanswerable:option!==1}});
++}
+diff --git a/engine/abilities/pilot-contract.ts b/engine/abilities/pilot-contract.ts
+index 203f399..a20c35c 100644
+--- a/engine/abilities/pilot-contract.ts
++++ b/engine/abilities/pilot-contract.ts
+@@ -21,7 +21,8 @@ export const raid=printed("msgs-12409-classic","sk-12410","奔袭");
+ export const commandSkills=[ming,musterSkill];
+ import {h4Skills} from "./h4-c26.ts";
+ import {jianxiang,shenshi} from "./kuai-binding.ts";
+-export const nativeSkills=[jianxiang,shenshi,...h4Skills,
++import {shensu,zhengzi} from "./h4b-xia-binding.ts";
++export const nativeSkills=[jianxiang,shenshi,...h4Skills,shensu,zhengzi,
+   printed("msgs-2828-classic","sk-2829","秉清"),
+   printed("msgs-2762-classic","sk-2772","资援"),printed("msgs-2762-classic","sk-2773","巨贾"),
+   printed("msgs-3986-classic","sk-3987","抚蛮"),
+diff --git a/engine/cards.ts b/engine/cards.ts
+index 01deede..8cdc426 100644
+--- a/engine/cards.ts
++++ b/engine/cards.ts
+@@ -1,4 +1,5 @@
+ import {h4Heroes} from "./abilities/h4-c26.ts";
++import {xiaHero} from "./abilities/h4b-xia-binding.ts";
+ import {wuBan,jinRules} from "./abilities/h109-binding.ts";
+ import {ma,maRule,huang} from "./abilities/h207-binding.ts";
+ import {pang,riding} from "./abilities/msgs-2200.ts";
+@@ -111,7 +112,7 @@ export function checkScenario(s: Scenario) {
+   for(const h of s.identity?.generals??[]){
+     const pilot=pilotRoster.find(row=>row.name===(h.versionKey??h.name));
+     if(h.versionKey==="msgs-3101-classic" && (s.seats.length!==5 || s.rulePack!==undefined || h.name!=="蒯越蒯良" || !("revision" in h) || h.revision!==35827 || s.id!=="identity-pilot-1-5-"+h.versionKey))throw Error("Invalid Kuai identity");
+-    const h4=h4Heroes.find(row=>row.versionKey===h.versionKey);
++    const h4=[...h4Heroes,xiaHero].find(row=>row.versionKey===h.versionKey);
+     if(h4 && (s.seats.length!==5 || s.rulePack!==undefined || h.name!==h4.name || !("revision" in h) || h.revision!==h4.revision || s.id!=="identity-pilot-1-5-"+h4.versionKey))throw Error("Invalid H4 identity pilot");
+     if(!pilot && h.versionKey===undefined)continue;
+     if(h.versionKey==="msgs-3986-classic" && (s.seats.length!==5 || s.rulePack!==undefined ||
+diff --git a/engine/damage.ts b/engine/damage.ts
+index c39d2ba..6ac2f47 100644
+--- a/engine/damage.ts
++++ b/engine/damage.ts
+@@ -116,6 +116,10 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
+   }
+   if (!amount) return;
+   updateVitals(g,p,"damage",amount);
++  if(g.scenario.identity&&g.players.some(t=>t.general?.versionKey==="msgs-14396-classic")){
++    (g.xiaHits??=[]).push({source:e.source,target:p.seat,amount,turn:g.turn.number,index:g.changes[p.seat].length-1});
++    if(e.source===g.turn.seat&&g.players[e.source].general?.versionKey==="msgs-14396-classic")g.turn.xiaHarm=(g.turn.xiaHarm??0)+amount;
++  }
+   if(g.raid && e.card!=null && g.raid.card===e.card && !g.raid.settled)g.raid.hit+=amount;
+   if(g.scenario.training)(g.hits??=[]).push({source:e.source,target:p.seat,amount});
+   if(g.scenario.training && e.source===g.turn.seat)g.turn.harm=(g.turn.harm??0)+amount;
+diff --git a/engine/effects.ts b/engine/effects.ts
+index d030a42..4f98d64 100644
+--- a/engine/effects.ts
++++ b/engine/effects.ts
+@@ -1,4 +1,5 @@
+ import {h4b2Step} from "./abilities/kuai.ts";
++import {xiaStep} from "./abilities/h4b-xia.ts";
+ import {offerMao} from "./abilities/msgs-2828.ts";
+ import {h4Step} from "./abilities/h4-pilot.ts";
+ import {sunAnswer} from "./abilities/h108a.ts";
+@@ -116,6 +117,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
+     case "control": control(g,e);break;
+     case "invasionEnd": closeRaid(g,e);break;
+     case "economy": economy(g,e);break;
++    case "xia":xiaStep(g,e);break;
+     case "payment": payment(g,e);break;
+     case "ability": runTalent(g,e);break;
+     case "trait":resolveTrait(g,e);break;
+diff --git a/engine/game.ts b/engine/game.ts
+index e80b9da..eb9b2d8 100644
+--- a/engine/game.ts
++++ b/engine/game.ts
+@@ -12,6 +12,7 @@ import {dzPhase} from "./abilities/du-zhong.ts";
+ import {caoWindow} from "./abilities/cao-pilot.ts";
+ import {askCai,caiStep} from "./abilities/cai-pilot.ts";
+ import {offerJun} from "./abilities/sima-pilot.ts";
++import {xiaOffer,xiaRecover} from "./abilities/h4b-xia.ts";
+ import {pilotPhase} from "./abilities/pilot-windows.ts";
+ import {skipDraw} from "./abilities/h2/wurong.ts";
+ import { returnSkill } from "./abilities/seizure.ts";
+@@ -76,6 +77,7 @@ function begin(g: Game, seat: Seat, extra = false) {
+   startYizan(g);
+   delete g.loyalty;
+   delete g.raid;
++  delete g.xia;
+   g.turn = turn(seat, g.turn.number + 1, g.turn.round || 1);
+   g.turn.extra = extra;
+   g.ruleMarks = [];
+@@ -201,6 +203,7 @@ function phaseBody(g: Game, phase: Phase) {
+   if (p.life !== "alive") return;
+   switch (phase) {
+     case "prepare":
++      if(p.general?.versionKey==="msgs-14396-classic")xiaOffer(g,p);
+       for (const name of ["洛神", "观星"]) if (has(p, name)) g.stack.push({ kind: "skill", actor, name });
+       break;
+     case "judge":
+@@ -225,6 +228,7 @@ function phaseBody(g: Game, phase: Phase) {
+     case "end":
+       if (g.turn.wine) spend(g,"expire");
+       guoEnd(g);
++      if(p.general?.versionKey==="msgs-14396-classic")xiaRecover(g,p);
+       if(p.general?.versionKey)pilotPhase(g,p,"end");
+       if(!g.prompt)offerJun(g);
+       if(!g.prompt && g.cai?.actor===actor)caiStep(g,{kind:"cai",stage:"recall"});
+@@ -317,6 +321,7 @@ export function createGame(scenario: Scenario, seed: number): Game {
+ function fork(g: Game): Game {
+   return {
+     ...g, ruleMarks:[...g.ruleMarks], journal:[], revision: g.revision + 1, prompt: null, changes:g.players.map(()=>[]), edits:g.players.map(()=>[]), modes:[], bonuses:0, transfers:[], ticks:[], deaths:[], initialOrder:[],
++    ...(g.xiaHits?{xiaHits:[]}:{}),
+     ...(g.enduranceUse?{enduranceUse:undefined}:{}),
+     ...(g.rotated!=null?{rotated:undefined}:{}),
+     ...(g.camps?{camps:[]}:{}),
+diff --git a/engine/kernel.ts b/engine/kernel.ts
+index de4ecb1..c2933e7 100644
+--- a/engine/kernel.ts
++++ b/engine/kernel.ts
+@@ -1,3 +1,4 @@
++import {xiaMatches} from "./abilities/h4b-xia-check.ts";
+ import {encodeAim} from "./abilities/raid-window.ts";
+ import {receiptCards} from "./abilities/loyalty-window.ts";
+ import { beginUse, carried, legalDelay, recognized } from "./conversions.ts";
+@@ -33,7 +34,7 @@ export function project(g: Game) {
+      q?.kind === "borrow" && q.actor === g.turn.seat) ? 2 : 0;
+   const followUps = q?.kind === "pick" ? q.options.flatMap((opt,i) =>
+     opt.steps.some(e=>e.kind==="guo" && e.stage==="use" && e.action?.type==="play" &&
+-      cardTag(command(e.action))===1 || e.kind === "launch" && e.use.actor === g.turn.seat ||
++      cardTag(command(e.action))===1 || e.kind === "launch" && e.use.actor === g.turn.seat || e.kind==="xia"&&e.stage==="slash"&&e.actor===g.turn.seat ||
+       e.kind==="cao" && e.stage==="slash" && e.actor===g.turn.seat ||
+       e.kind==="cai" && e.stage==="commit" && e.action.type==="play" &&
+         e.action.actor===g.turn.seat && ["杀","火杀","雷杀"].includes(e.action.as??"")) ? [i] : []) : [];
+@@ -68,10 +69,15 @@ export function project(g: Game) {
+   const returns=first?.kind==="guo" && first.stage==="return" && q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.card!):[];
+   return {
+     pilot:{
++      xiaMask:g.xia?.mask??0,xiaNext:g.xia?.next??0,xiaPrev:(g.xia?.previous??-1)+1,
++      xiaHarm:g.turn.xiaHarm??0,xiaHits:g.xiaHits??[],
++      xiaSkips:g.xia?g.turn.skipped.map(p=>phases.indexOf(p)):[],
++      xiaMenus:first?.kind==="xia"&&q?.kind==="pick"?q.options.flatMap(o=>{const e=o.steps[0];return e?.kind==="xia"&&e.stage==="plan"?[e.mask]:e?.kind==="xia"&&e.stage==="slash"?[e.target*3+e.face]:[]}):[],
+       yizan:g.h108c?.uses??0,longyuan:g.h108c?.awake??false,
+       returns:g.guo?.use?[g.guo.use.card]:returns,
+       pangCost:death?.target==null?0:death.cost+1,
+-      tag:first?.kind==="deng" && first.stage==="reveal"?"dengOffer":
++      tag:first?.kind==="xia"?(first.stage==="plan"?"xiaPlan":first.stage==="slash"?"xiaSlash":"xiaRecover"):
++        first?.kind==="deng" && first.stage==="reveal"?"dengOffer":
+         first?.kind==="deng" && first.stage==="give"?"dengGive":mounted?mounted:death?(death.paid?"pangReply":death.target==null?"pangPay":"pangAim"):
+         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="raidPay"?"raidPay":
+         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="raidAim"?"raidAim":
+@@ -132,6 +138,7 @@ heroes.set("",0);
+ const kejiOwners = new Set<string>(roster.filter(h=>h.skills.some(name=>name === "克己")).map(h=>h.name));
+ const canSkip = (s:Frame) => kejiOwners.has(s.people[s.actor]?.general) && !s.flags.includes("usedAttack");
+ export function checkOpening(s: Frame) {
++  requireRule(!s.pilot.xiaMask&&!s.pilot.xiaHarm&&!s.pilot.xiaHits.length,"initial Xia ledger");
+   checkFrame(s);
+   requireRule(s.revision === 0 && s.prompt === 1 && s.actor === s.first && s.depth === 0 &&
+     s.draw.length === 162 && s.draw.every((id,i)=>id===i) && s.phase === 0 && s.turn === 0 && s.result === 0 &&
+@@ -571,6 +578,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
+   const inUse=beginUse(before.receipts,c);
+   if(inUse.length || next.receipts.length)requireRule(sameData(carried(inUse,next.transfers),next.receipts),"conversion receipt");
+   requireRule(statusMatches(before,next,inUse),"status ledger");
++  requireRule(xiaMatches(before,next,c),"Mou Xiahou Yuan phase/damage ledger");
+   requireRule(scheduled(before,next),"phase or turn ledger");
+   checkTransfers(before,next,c);
+ }
+diff --git a/engine/model.ts b/engine/model.ts
+index 3056233..be211b3 100644
+--- a/engine/model.ts
++++ b/engine/model.ts
+@@ -96,6 +96,7 @@ export interface Player {
+ }
+ 
+ export interface Turn {
++  xiaHarm?:number;
+   anchor: Seat;
+   number: number;
+   round: number;
+@@ -195,7 +196,9 @@ export type Reply = Extract<Action, { type: "respond" }>;
+ 
+ import type {H4Step} from "./abilities/h4-pilot.ts";
+ 
++import type {XiaStep} from "./abilities/h4b-xia.ts";
+ export type Effect =
++  | XiaStep
+   | import("./abilities/kuai.ts").H4B2Step
+   | H4Step
+   | Endurance
+@@ -318,7 +321,10 @@ export type EventData =
+ 
+ export type GameEvent = EventData & { seq: number; turn: number };
+ 
++import type {XiaState,XiaHit} from "./abilities/h4b-xia-binding.ts";
+ export interface Game {
++  xia?:XiaState;
++  xiaHits?:XiaHit[];
+   mao?:import("./abilities/msgs-2828.ts").MaoState;
+   h109c?:import("./abilities/ma-gift.ts").Mark;
+   h108c?:import("./abilities/h108c.ts").State;
+diff --git a/engine/status.ts b/engine/status.ts
+index cab2348..69bfd40 100644
+--- a/engine/status.ts
++++ b/engine/status.ts
+@@ -5,13 +5,15 @@ import type { Frame } from "./kernel.ts";
+ import { catalog } from "./generated.ts";
+ 
+ export type Edit = {kind:number; value:number};
+-const code = {chain:0, release:1, faceUp:2, absorb:3} as const;
++const code = {chain:0, release:1, faceUp:2, absorb:3,xiaFlip:4,xiaRestore:5} as const;
+ 
+ export function statusChange(g: Game, p: Player, op: keyof typeof code, value: number) {
+   switch (op) {
+     case "chain": p.linked = !p.linked; break;
+     case "release": p.linked = false; break;
+     case "faceUp": p.faceDown = false; break;
++    case "xiaFlip":p.faceDown=!p.faceDown;break;
++    case "xiaRestore":p.faceDown=false;p.linked=false;break;
+     case "absorb": p.shield -= value; break;
+   }
+   g.edits[p.seat].push({kind:code[op],value});
+@@ -28,6 +30,8 @@ export function statusMatches(s: Frame, t: Frame, inUse:readonly Receipt[]) {
+       if (kind === 0 && active.has(v) && recognized(inUse,v,catalog[v]?.[0],"铁索连环")) linked = !linked;
+       else if (kind === 1 && linked && (v === 1 || v === 2)) linked = false;
+       else if (kind === 2 && faceDown && v === 0) faceDown = false;
++      else if(kind===4&&v===0&&p.general==="msgs-14396-classic")faceDown=!faceDown;
++      else if(kind===5&&v===0&&p.general==="msgs-14396-classic"){faceDown=false;linked=false;}
+       else if (kind === 3 && v > 0 && v <= shield) shield -= v;
+       else return false;
+     }
+diff --git a/formal/OpenSha/Kernel.lean b/formal/OpenSha/Kernel.lean
+index 1cd8d06..cf230ff 100644
+--- a/formal/OpenSha/Kernel.lean
++++ b/formal/OpenSha/Kernel.lean
+@@ -155,12 +155,27 @@ def extraReceipts (c : Command) : List Conversions.Receipt :=
+ def inUse (s : Frame) (c : Command) :=
+   (s.receipts ++ extraReceipts c) ++ Conversions.issue c.kind c.name c.costs
+ 
+-def statusMatches (rs : List Conversions.Receipt) (cards : List Nat) (p q : Person) :=
+-  (Status.run rs cards p.status q.edits).map (Status.final q.life) == some q.status
++def xiaFlip (s : Frame) (c : Command) (p : Person) :=
++  s.pilot.tag == "xiaPlan" && s.prompt == 2 && s.phase == 0 &&
++    s.owner == s.actor && s.generals[s.actor]? == some "msgs-14396-classic" &&
++    p.general == "msgs-14396-classic" && p.life == 0 && c.kind == 0 &&
++    [3,6,7].contains (s.pilot.xiaMenus[c.choice]?.getD 0)
++def xiaRestore (s : Frame) (c : Command) (p : Person) :=
++  s.pilot.tag == "xiaRecover" && s.prompt == 2 && s.phase == 5 && s.count == 2 &&
++    s.owner == s.actor && s.generals[s.actor]? == some "msgs-14396-classic" &&
++    p.general == "msgs-14396-classic" && p.life == 0 && c.kind == 0 && c.choice == 0 &&
++    decide ((s.pilot.xiaHarm : Int) >= p.hp)
++
++def statusMatches (rs : List Conversions.Receipt) (cards : List Nat) (p q : Person)
++    (flip : Bool := false) (restore : Bool := false) :=
++  (q.edits.filter (·.kind == 4)).length == flip.toNat &&
++    (q.edits.filter (·.kind == 5)).length == restore.toNat &&
++    (Status.run rs cards p.status q.edits).map (Status.final q.life) == some q.status
+ 
+ theorem status_stable {rs : List Conversions.Receipt} {cards : List Nat} {p q : Person} (ok : statusMatches rs cards p q)
+     (quiet : q.edits = []) (alive : q.life ≠ 2) : q.status = p.status := by
+-  simpa [statusMatches,quiet,Status.run,Status.final,alive] using Eq.symm (beq_iff_eq.mp ok)
++  simp only [statusMatches, Bool.and_eq_true] at ok
++  simpa [quiet,Status.run,Status.final,alive] using Eq.symm (beq_iff_eq.mp ok.2)
+ 
+ def reclaim (s t : Frame) : Bool :=
+   let xs := t.transfers.filter (fun m => m.src == 1)
+@@ -204,7 +219,7 @@ def sunWitness (s t : Frame) (c : Command) : Bool :=
+ def advances (s t : Frame) (c : Command) : Bool :=
+   decide (advance.code.eval [s.revision,t.revision,s.turn,t.turn,s.phase,t.phase,s.owner,t.owner] = 1) &&
+   sunWitness s t c && (s.roles == t.roles) && (s.first == t.first) && usageMatches s t && scheduled s t && deckOrder s t &&
+-  (s.people.zip t.people).all (fun pair => statusMatches (inUse s c) (activeCards s t) pair.1 pair.2) &&
++  (s.people.zip t.people).all (fun pair => statusMatches (inUse s c) (activeCards s t) pair.1 pair.2 (xiaFlip s c pair.1) (xiaRestore s c pair.1)) &&
+   (s.people.zip t.people).all (fun pair => balanced (dealing s t) s.people.length pair.1 pair.2)
+ 
+ /-- Content remains immutable across commits. A once-per-turn active
+@@ -248,7 +263,7 @@ structure Transition (s : Frame) (e : Entry) : Prop where
+   piles : Piles.Valid (dealing s e.next) e.next.initialOrder s.draw s.discard
+     e.next.draw e.next.discard e.next.transfers ∨ reclaim s e.next = true
+   status : ∀ pair ∈ s.people.zip e.next.people,
+-    statusMatches (inUse s e.action) (activeCards s e.next) pair.1 pair.2 = true
++    statusMatches (inUse s e.action) (activeCards s e.next) pair.1 pair.2 (xiaFlip s e.action pair.1) (xiaRestore s e.action pair.1) = true
+   ledger : ∀ pair ∈ s.people.zip e.next.people,
+     balanced (dealing s e.next) s.people.length pair.1 pair.2 = true
+   closing : Closing.Required s e.next e.action
+diff --git a/formal/OpenSha/Pilot.lean b/formal/OpenSha/Pilot.lean
+index e399ed4..4677c34 100644
+--- a/formal/OpenSha/Pilot.lean
++++ b/formal/OpenSha/Pilot.lean
+@@ -293,9 +293,80 @@ def yizanStep (s : Frame) (e : Entry) :=
+     t.generals[t.owner]? == some "msgs-2468-classic"
+   t.pilot.yizan == uses && t.pilot.longyuan == (s.pilot.longyuan || ready)
+ 
++def xiaHero := "msgs-14396-classic"
++def xiaPlan (s : Frame) := s.pilot.tag == "xiaPlan"
++def xiaSlash (s : Frame) := s.pilot.tag == "xiaSlash"
++def xiaRecover (s : Frame) := s.pilot.tag == "xiaRecover"
++def xiaOpts (mask : Nat) := [1,2,3].filter (fun i => (mask / (2^(i-1)))%2 == 1)
++def xiaSkip (mask : Nat) := [1,2,3,4].filter (fun i => (xiaOpts mask).any (fun c => i == c || i == c+1))
++def xiaEligible (s : Frame) (h prev : Nat) :=
++  (available s (fun p => !p.hand.isEmpty || !Roster.has p.general "空城")).filter (fun i => i != h && i+1 != prev)
++def xiaMasks (s : Frame) (h : Nat) :=
++  let n := (xiaEligible s h 0).length
++  if n == 0 then [] else if n == 1 then [1,2,4] else [1,2,3,4,5,6,7]
++def xiaMenu (s : Frame) (h : Nat) := (xiaEligible s h s.pilot.xiaPrev).flatMap (fun i => [i*3,i*3+1,i*3+2])
++def xiaWindow (s : Frame) (h : Nat) :=
++  let x := s.pilot
++  x.xiaMask <= 7 && x.xiaPrev <= s.people.length && x.xiaNext <= (xiaOpts x.xiaMask).length &&
++    (x.xiaMask != 0 || x.xiaNext == 0 && x.xiaPrev == 0 && x.xiaSkips.isEmpty) &&
++    (x.xiaHarm == 0 && x.xiaMask == 0 || s.owner == h) &&
++    (xiaSkip x.xiaMask).all x.xiaSkips.contains &&
++    (x.xiaMask == 0 || s.phase == 0 || x.xiaNext == (xiaOpts x.xiaMask).length) &&
++    (!(s.owner == h && s.prompt == 3 && x.xiaSkips.contains 3) && !(s.owner == h && s.prompt == 4 && x.xiaSkips.contains 4)) &&
++    if !xiaPlan s && !xiaSlash s && !xiaRecover s then x.xiaMenus.isEmpty
++    else h < s.people.length && s.owner == h && s.actor == h && s.prompt == 2 &&
++      (s.people[h]?.any (·.life == 0)) &&
++      if xiaPlan s then s.phase == 0 && x.xiaMask == 0 && x.xiaMenus == xiaMasks s h &&
++        s.count == x.xiaMenus.length+1 && !x.xiaMenus.isEmpty
++      else if xiaSlash s then s.phase == 0 && x.xiaMask > 0 && x.xiaNext < (xiaOpts x.xiaMask).length &&
++        x.xiaMenus == xiaMenu s h && s.count == x.xiaMenus.length && s.followUps == List.range x.xiaMenus.length
++      else s.phase == 5 && (s.people[h]?.any (fun p => decide ((x.xiaHarm : Int) >= p.hp))) &&
++        s.count == 2 && x.xiaMenus.isEmpty
++
++def xiaHitsOK (s t : Frame) :=
++  let hits := t.pilot.xiaHits
++  decide (hits.map (fun r => (r.target,r.index))).Nodup &&
++    hits.all (fun r => (r.source.isNone || r.source.any (· < t.people.length)) &&
++      s.turn <= r.turn && r.turn <= t.turn && r.amount > 0 &&
++      (t.people[r.target]?.any (fun p => p.changes[r.index]? == some ⟨0,r.amount⟩))) &&
++    t.people.zipIdx.all (fun (p,i) => p.changes.zipIdx.all (fun (d,j) => d.kind != 0 ||
++      hits.any (fun r => r.target == i && r.index == j)))
++
++def xiaStep (s : Frame) (e : Entry) :=
++  let t := e.next
++  let a := e.action
++  let h := t.generals.idxOf xiaHero
++  let old := s.generals.idxOf xiaHero
++  let selected := if xiaPlan s && a.kind == 0 then s.pilot.xiaMenus[a.choice]?.getD 0 else 0
++  let healing := xiaRecover s && a.kind == 0 && a.choice == 0
++  let harm := (if s.turn == t.turn then s.pilot.xiaHarm else 0) +
++    (t.pilot.xiaHits.filter (fun r => r.source == some h && r.turn == t.turn)).foldl (fun n r => n+r.amount) 0
++  let mask := if selected != 0 then selected else s.pilot.xiaMask
++  xiaWindow s old && xiaWindow t h &&
++    if h >= t.people.length then t.pilot.xiaHits.isEmpty && t.pilot.xiaHarm == 0 else
++    xiaHitsOK s t && t.pilot.xiaHarm == (if t.owner == h then harm else 0) &&
++      (!healing || match s.people[h]?,t.people[h]? with
++       | some p,some q => (q.changes.filter (fun d => d.kind == 2 && d.amount == 1)).length == (if p.hp < p.cap then 1 else 0)
++       | _,_ => false) &&
++      (!xiaPlan s || a.kind == 0) && (!xiaRecover s || a.kind == 0) &&
++      (!xiaSlash s || a.kind == 0 && s.pilot.xiaMenus[a.choice]?.isSome && t.modes.contains 3) &&
++      if s.turn != t.turn then selected == 0 && t.pilot.xiaMask == 0 else
++      t.pilot.xiaMask == mask &&
++      if selected != 0 then t.pilot.xiaNext == 0 && t.pilot.xiaPrev == 0 && xiaSlash t
++      else if xiaSlash s then
++        let target := (s.pilot.xiaMenus[a.choice]?.getD 0)/3
++        let n := s.pilot.xiaNext+1
++        let option := (xiaOpts mask)[s.pilot.xiaNext]?.getD 0
++        t.pilot.xiaPrev == target+1 &&
++          (t.pilot.xiaNext == n || t.pilot.xiaNext == (xiaOpts mask).length && ((xiaEligible t h (target+1)).isEmpty || !(t.people[h]?.any (·.life == 0)))) &&
++          (option == 1 || !(t.prompt == 5 && t.demand == 1 && t.actor == target))
++      else t.pilot.xiaPrev == s.pilot.xiaPrev &&
++        (t.pilot.xiaNext == s.pilot.xiaNext || t.pilot.xiaNext == (xiaOpts mask).length && ((xiaEligible t h s.pilot.xiaPrev).isEmpty || !(t.people[h]?.any (·.life == 0)))) &&
++        (!xiaPlan s || !xiaPlan t)
++
+ def walk (s : Frame) (tickets : Tickets) : List Entry → Bool
+   | [] => true
+-  | e :: es => yizanStep s e && mountedStep s e && commandStep s e && pangStep s e && raidStep s e && loyaltyStep s e tickets && walk e.next (issue s e tickets) es
++  | e :: es => xiaStep s e && yizanStep s e && mountedStep s e && commandStep s e && pangStep s e && raidStep s e && loyaltyStep s e tickets && walk e.next (issue s e tickets) es
+ 
+ def biqueName (i : Nat) :=
+   let name := Deck.face i
+diff --git a/formal/OpenSha/Roster.lean b/formal/OpenSha/Roster.lean
+index 7fe9868..738402b 100644
+--- a/formal/OpenSha/Roster.lean
++++ b/formal/OpenSha/Roster.lean
+@@ -76,7 +76,8 @@ def pilot : List Hero := [
+   ⟨"msgs-3521-classic","蜀","男",4,["msgs-3521-classic/sk-3522","msgs-3521-classic/sk-3523"]⟩,
+   ⟨"msgs-3525-classic","蜀","男",4,["msgs-3525-classic/sk-3527"]⟩,
+   ⟨"msgs-13406-classic","蜀","男",4,["msgs-13406-classic/sk-13408"]⟩,
+-  ⟨"msgs-17464-classic","蜀","男",3,["msgs-17464-classic/sk-17496","msgs-17464-classic/sk-17498"]⟩]
++  ⟨"msgs-17464-classic","蜀","男",3,["msgs-17464-classic/sk-17496","msgs-17464-classic/sk-17498"]⟩,
++  ⟨"msgs-14396-classic","魏","男",4,["msgs-14396-classic/sk-14402","msgs-14396-classic/sk-14401"]⟩]
+ 
+ def identityNames := names ++ pilot.map Hero.name
+ theorem identity_unique : identityNames.Nodup := by decide
+diff --git a/formal/OpenSha/State.lean b/formal/OpenSha/State.lean
+index 505bbc4..5ad956c 100644
+--- a/formal/OpenSha/State.lean
++++ b/formal/OpenSha/State.lean
+@@ -142,7 +142,21 @@ structure Death where
+   stop : Nat
+   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+ 
++structure XiaHit where
++  source : Option Nat
++  target : Nat
++  amount : Nat
++  turn : Nat
++  index : Nat
++  deriving Lean.FromJson,Lean.ToJson,Repr,DecidableEq
+ structure Pilot where
++  xiaMask : Nat := 0
++  xiaNext : Nat := 0
++  xiaPrev : Nat := 0
++  xiaHarm : Nat := 0
++  xiaHits : List XiaHit := []
++  xiaSkips : List Nat := []
++  xiaMenus : List Nat := []
+   yizan : Nat := 0
+   longyuan : Bool := false
+   tag : String := ""
+diff --git a/formal/OpenSha/Status.lean b/formal/OpenSha/Status.lean
+index bf4339a..fd03a8a 100644
+--- a/formal/OpenSha/Status.lean
++++ b/formal/OpenSha/Status.lean
+@@ -25,6 +25,8 @@ def step (rs : List Conversions.Receipt) (active : List Nat) (s : Flags) (m : Ch
+   else if m.kind = 1 ∧ s.linked = true ∧ (v = 1 ∨ v = 2) then some {s with linked := false}
+   else if m.kind = 2 ∧ s.faceDown = true ∧ v = 0 then some {s with faceDown := false}
+   else if m.kind = 3 ∧ 0 < v ∧ v ≤ s.shield then some {s with shield := s.shield - v}
++  else if m.kind = 4 ∧ v = 0 then some {s with faceDown := !s.faceDown}
++  else if m.kind = 5 ∧ v = 0 then some {s with faceDown := false, linked := false}
+   else none
+ 
+ def run (rs : List Conversions.Receipt) (active : List Nat) : Flags → List Change → Option Flags
+diff --git a/standard/hero-pilot.ts b/standard/hero-pilot.ts
+index 2578a4c..7f67554 100644
+--- a/standard/hero-pilot.ts
++++ b/standard/hero-pilot.ts
+@@ -29,7 +29,8 @@ const h108=versions.filter(h=>["msgs-2468-classic","msgs-2797-classic","msgs-300
+ // A catalog entry alone does not make a version playable. No legacy aliases.
+ import {h4Heroes as first} from "../engine/abilities/h4-c26.ts";
+ import {batch2} from "../engine/abilities/kuai-binding.ts";
+-const h4Heroes=[...first,...batch2];
++import {xiaHero,shensu,zhengzi} from "../engine/abilities/h4b-xia-binding.ts";
++const h4Heroes=[...first,...batch2,{...xiaHero,skills:[shensu,zhengzi]}];
+ export const pilotRegistry=heroRegistry([
+   ...h109.map(({versionKey,name})=>({versionKey,name,version:"经典"})),
+   ...h4Heroes.map(h=>({versionKey:h.versionKey,name:h.name,version:"经典"})),
+diff --git a/tests/hero-pilot.test.ts b/tests/hero-pilot.test.ts
+index 2b8d216..8edafa0 100644
+--- a/tests/hero-pilot.test.ts
++++ b/tests/hero-pilot.test.ts
+@@ -64,7 +64,7 @@ test("[sk-4745] 王濬 · 断索 clears only the selected link before fire on a
+ 
+ test("pilot identity rejects forged or unbound loadouts and unsigned saves",()=>{
+   expect(()=>pilotIdentity(5,"王濬")).toThrow();
+-  expect(pilotRegistry.size).toBe(30);
++  expect(pilotRegistry.size).toBe(31);
+   for(const key of ["msgs-2048-classic","msgs-1065-classic","msgs-2153-classic","msgs-3602-classic","msgs-3807-classic","msgs-3833-classic","msgs-17464-classic","msgs-3521-classic","msgs-3525-classic","msgs-3670-classic","msgs-12409-classic","msgs-2973-classic"]){
+     expect(pilotRegistry.get(key)?.versionKey).toBe(key);
+     expect(()=>pilotIdentity(5,key+"-alt")).toThrow();
