@@ -119,7 +119,7 @@ export function checkTransfers(before:Game,next:Game,action?:Action){
   const from=locations(before), after=locations(next);
   const n=next.players.length;
   const trap=(z:number)=>z>=43 && before.scenario.contest==="pairs" &&
-    ["msgs-3998-classic","msgs-3990-classic"].includes(before.scenario.ranked?.versionKey??"") &&
+    ["msgs-3998-classic","msgs-3990-classic","msgs-263-classic"].includes(before.scenario.ranked?.versionKey??"") &&
     before.players[z-43]?.general===before.scenario.ranked && before.players[z-43].life!=="dead";
   const address=(z:number)=>natural(z) && (z<3+4*n || (next.scenario.training && z>=43 && z<attached(n)) || trap(z));
   const returned=returnedCard(before,next,action);

@@ -1,0 +1,224 @@
+{
+  "owner": "H3",
+  "batch": "C22",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "version": "经典",
+  "sex": "男",
+  "faction": "魏",
+  "approved": false,
+  "source_verified": "待复核",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待核",
+  "skills_tested": "待复核",
+  "independent_review": "待复核",
+  "unit_key": "msgs-263",
+  "versionKey": "msgs-263-classic",
+  "claim": "eb309141a50a01ea8580c4a0711ef3f5aa8a6307",
+  "name": "钟会",
+  "hp": 4,
+  "maxHp": 4,
+  "source": "https://wiki.biligame.com/msgs/钟会",
+  "revision": 33703,
+  "modesOnPage": [
+    "身份",
+    "国战",
+    "欢乐"
+  ],
+  "excludedModes": [
+    "国战",
+    "欢乐"
+  ],
+  "scope": [
+    "经典身份"
+  ],
+  "ranked": {
+    "season": "2026 S12",
+    "notice": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+    "roster": "https://www.sanguosha.cn/storage/uploads/images/aofdzET6sdBLNR4y2bC3sMQ3ful9w2Ij87qpe4sR.png",
+    "position": "当季名单未列经典版钟会。势钟会为另一版本。其他赛季另核。",
+    "sha256": "93741a9fa8a2f182812efa087ca81a3bbd1437bd57ead9e90abda36e70c4967a"
+  },
+  "history": "钟会字士季，颍川长社人。司马昭筹划伐蜀时，他参与推演山川形势，后来领兵进入汉中。剑阁前蜀军坚守，邓艾另出阴平。蜀亡后，钟会想把入蜀各军尽握在手，最终死于成都兵变。",
+  "historySource": "三国志·魏书·钟会传",
+  "historyUrl": "https://zh.wikisource.org/zh/三國志/卷28",
+  "skills": [
+    {
+      "skillId": "sk-264",
+      "title": "权计",
+      "source": "https://wiki.biligame.com/msgs/权计/钟会",
+      "revision": 21164,
+      "role": "printed"
+    },
+    {
+      "skillId": "sk-265",
+      "title": "自立",
+      "source": "https://wiki.biligame.com/msgs/自立/钟会",
+      "revision": 23274,
+      "role": "printed"
+    },
+    {
+      "skillId": "sk-273",
+      "title": "排异",
+      "source": "https://wiki.biligame.com/msgs/排异/钟会",
+      "revision": 21173,
+      "role": "derived",
+      "parentSkillId": "sk-265"
+    }
+  ],
+  "art": {
+    "author": "雪君S",
+    "source": "https://wiki.biligame.com/msgs/文件:钟会-经典形象.jpg",
+    "revision": 543,
+    "sha256": "c4d2221114864dd6aedf5355d02dc683aa0566319c5a7e09a2da62646a531fc4",
+    "status": "原画字节哈希与交接一致。缺可改编素材与明确的改编分发授权，未制作。"
+  },
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-263-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "关中的舆图，展开给我看。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开登场"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-263-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "store",
+        "skillId": "sk-264"
+      },
+      "subtitle": "今日吃的亏，记在这封简里。",
+      "take": 1,
+      "approved": false,
+      "trigger": "每点伤害确认发动权计"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-263-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "draw",
+        "skillId": "sk-265"
+      },
+      "subtitle": "两道军报，先送到我帐中。",
+      "take": 1,
+      "approved": false,
+      "trigger": "自立选择摸二"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-263-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "heal",
+        "skillId": "sk-265"
+      },
+      "subtitle": "伤口包好，我要亲自点兵。",
+      "take": 1,
+      "approved": false,
+      "trigger": "自立选择回复"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-263-classic",
+        "kind": "skill",
+        "sourceId": "sk-265",
+        "branchId": "strike",
+        "skillId": "sk-273"
+      },
+      "subtitle": "兵权如此之重，岂能留在你手里？",
+      "take": 1,
+      "approved": false,
+      "trigger": "排异摸二后手牌严格较多，提交伤害"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-263-classic",
+        "kind": "skill",
+        "sourceId": "sk-265",
+        "branchId": "supply",
+        "skillId": "sk-273"
+      },
+      "subtitle": "这批辎重，拨给你营。",
+      "take": 1,
+      "approved": false,
+      "trigger": "排异摸二后未追加伤害"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-263-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "帐外喧哗……谁开的营门？",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开阵亡"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-263-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "把各营印信，一并呈上来。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开胜利"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-263-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "剑阁的山路，终是算漏了一程。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开失败"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-263-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "暂封关隘，待下一道军令。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开平局"
+    }
+  ],
+  "author": "OpenSha H3 / Codex 原创简介及台本，字幕逐字同台本。",
+  "recording": "未获声线许可，未录制。只对已确认的公开事件按序号触发，取消、拒绝、隐藏及恢复旧事件不应发声。真实播放待核。",
+  "rules": "经典版权计仅在受到伤害后逐点询问，摸一张后私选一张手牌作权，每权增加一张手牌上限。准备阶段至少三权时自立觉醒，先回复一点或摸二，再减一点上限，获得排异。每出牌阶段一次移去一权，允许选择自己，目标摸二后手牌严格多于钟会才受其一点伤害。",
+  "module": "engine/abilities/msgs-263.ts",
+  "test": "tests/msgs-263.test.ts",
+  "lean": "formal/OpenSha/Msgs263.lean",
+  "integrated": "制作中",
+  "integration": false,
+  "evidence": [
+    "nsh test tests/msgs-263.test.ts 5/5",
+    "lean formal/OpenSha/Msgs263.lean 8 条局部命题"
+  ],
+  "blockers": [
+    "身份副本需同时迁移附件私密投影、上限、觉醒记录与技能授予。其他附牌共存及扩展摸牌替代尚待复核。",
+    "未正式接入，立绘与语音授权、成稿、播放、独立复核待办。非目标模式暂缓。",
+    "正式集成、独立复核、立绘和声音授权及真实播放未通过。非目标模式暂缓。"
+  ],
+  "evidenceCommit": "b8b6e75da9888280e87ca3c8f74d7719bda023da",
+  "acceptance_record": "../acceptance/msgs-263-classic.json"
+}

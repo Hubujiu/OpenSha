@@ -167,6 +167,9 @@ structure Pilot where
   xunTarget : Option (List Nat) := none
   xunCard : Option (List Nat) := none
   maoSuits : Option (List Nat) := none
+  zhongHit : Option Nat := none
+  zhongPoint : Option Nat := none
+  zhongAmount : Option Nat := none
   dengTarget : Option Nat := none
   dengSelected : Option (List Nat) := none
   dengCount : Option Nat := none

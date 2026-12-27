@@ -10,6 +10,7 @@ const bundles="docs/tasks/hero-bundles/";
 const read=path=>JSON.parse(readFileSync(new URL(path,root),"utf8"));
 const resultLines=read(bundles+"ranked-result-lines.json");
 const history={
+  "msgs-263-classic":[["2026 S5 调整",2304,"常规2v2移除钟会；仅证明调整前曾入池"]],
   "msgs-2468-classic":[["2019 第14赛季",538,"换上赵统赵广"],["2021 S3",967,"移除赵统赵广"]],
   "msgs-2797-classic":[["2020 S12",920,"换上邓芝"],["2021 S2",954,"移除邓芝"]],
   "msgs-2828-classic":[["2024 S1",1722,"新增毛玠"]],
@@ -54,7 +55,7 @@ function voiceLines(d,versionKey,skills){
     const {address,subtitle,take,trigger,approved}=line;
     assert.equal(address.versionKey,versionKey);
     if(address.kind==="skill"){
-      assert.equal(address.sourceId,"printed");
+      assert.equal(address.sourceId,versionKey==="msgs-263-classic"&&address.skillId==="sk-273"?"sk-265":"printed");
       assert.ok(skills.some(s=>s.skillId===address.skillId));
     }else assert.equal(address.sourceId,"hero");
     assert.ok(text(subtitle)&&text(address.branchId)&&positive(take));
@@ -82,7 +83,7 @@ function collect({seed,seat,moves,events:input},versionKey,lines,trace){
     assert.equal(actor,seat);
     assert.equal(audio,"missing");
     const {skillId,sourceId,branchId}=origin;
-    assert.deepEqual(origin,{versionKey,skillId,sourceId:"printed",branchId});
+    assert.deepEqual(origin,{versionKey,skillId,sourceId:versionKey==="msgs-263-classic"&&skillId==="sk-273"?"sk-265":"printed",branchId});
     const matching=lines.filter(({address:a})=>a.kind==="skill"&&a.skillId===skillId&&
       a.sourceId===sourceId&&a.branchId===branchId);
     assert.equal(matching.length,1,"Expected one exact subtitle address for "+versionKey+"/"+skillId+"/"+branchId);
@@ -113,8 +114,10 @@ export function evidence(hero,run){
     // 断索 was recovered separately, as documented in ranked-sources.md.
     revision:s.revision??(s.skillId==="sk-4745"?28522:versionKey==="msgs-2153-classic"&&s.skillId==="sk-4658"?38637:versionKey==="msgs-1065-classic"&&s.skillId==="sk-4656"?20696:versionKey==="msgs-2048-classic"&&s.skillId==="sk-3570"?20154:null),
     review:"待独立裁定",branches:[],
+    ...(versionKey==="msgs-263-classic"&&s.skillId==="sk-273"?{derivedFrom:s.parentSkillId}:{}),
   }));
-  assert.deepEqual(skills.map(s=>versionKey+"/"+s.skillId),hero.skills);
+  assert.deepEqual(skills.filter(s=>!s.derivedFrom).map(s=>versionKey+"/"+s.skillId),hero.skills);
+  if(versionKey==="msgs-263-classic")assert.equal(skills.find(s=>s.skillId==="sk-273")?.derivedFrom,"sk-265");
   assert.ok(skills.every(s=>positive(s.revision)&&text(s.name)));
   const lines=voiceLines(d,versionKey,skills);
   const {winner,negatives}=run;
@@ -141,10 +144,10 @@ export function evidence(hero,run){
   const missingLines=["intro","death","win","loss","draw"].filter(kind=>!lines.some(l=>l.address.kind===kind));
   const unseen=lines.filter(l=>l.address.kind==="skill"&&!l.triggers.length && !skills.some(s=>s.silentQuery && s.skillId===l.address.skillId))
     .map(l=>l.address.skillId+"/"+l.address.branchId);
-  const referenceSha256=art.referenceSha256??art.reference_sha256??null;
+  const referenceSha256=art.referenceSha256??art.reference_sha256??(versionKey==="msgs-263-classic"?art.sha256:null);
   const candidateSha256=art.localCandidateSHA256??art.layout_sha256??art.candidate_sha256??null;
   if(["msgs-2797-classic","msgs-2468-classic"].includes(versionKey))assert.ok(digest.test(art.handoffSha256)&&referenceSha256==null);
-  const missing=["msgs-2468-classic","msgs-2797-classic","msgs-2828-classic","msgs-13406-classic","msgs-2762-classic","msgs-3990-classic","msgs-2153-classic","msgs-1065-classic","msgs-2048-classic","msgs-3521-classic","msgs-3525-classic","msgs-3998-classic","msgs-3833-classic","msgs-3807-classic","msgs-17464-classic"].includes(versionKey);
+  const missing=["msgs-263-classic","msgs-2468-classic","msgs-2797-classic","msgs-2828-classic","msgs-13406-classic","msgs-2762-classic","msgs-3990-classic","msgs-2153-classic","msgs-1065-classic","msgs-2048-classic","msgs-3521-classic","msgs-3525-classic","msgs-3998-classic","msgs-3833-classic","msgs-3807-classic","msgs-17464-classic"].includes(versionKey);
   assert.ok((["msgs-2468-classic","msgs-2797-classic","msgs-2048-classic","msgs-1065-classic","msgs-2153-classic"].includes(versionKey)?referenceSha256==null:digest.test(referenceSha256))&&(missing?candidateSha256===null:digest.test(candidateSha256)));
   return {
     versionKey,mode:scenario.id,status:"开发中",accepted:false,enabledByDefault:false,
@@ -160,7 +163,7 @@ export function evidence(hero,run){
       restoreAfter:complete.events[0].revision,
       perTrigger:["过期与越席拒绝且状态不变","其他座位可见该公开事件","隐将与错误版本、来源、技能不进入语音队列"],
       playback:"未验收，审批目录无音频"},
-    portrait:{artist:art.artist,filePage:art.filePage??art.file,fileRevision:art.fileRevision??art.file_revision,
+    portrait:{artist:art.artist??(versionKey==="msgs-263-classic"?art.author:undefined),filePage:art.filePage??art.file??(versionKey==="msgs-263-classic"?art.source:undefined),fileRevision:art.fileRevision??art.file_revision??(versionKey==="msgs-263-classic"?art.revision:undefined),
       referenceSha256,candidateSha256,previewSha256:art.preview_sha256??null,
       ...(["msgs-2797-classic","msgs-2468-classic"].includes(versionKey)?{handoffSha256:art.handoffSha256,referenceVerification:"仅H1交接摘要，未取得/核验原始图像"}:{}),
       marginsLTRB:art.marginsLTRB??art.alpha_margins_ltrb,comparison:art.comparison??art.review??art.status??art.rights,

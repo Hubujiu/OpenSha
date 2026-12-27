@@ -1,3 +1,4 @@
+import {pilotMode} from "../contest/pilot.ts";
 import type {Game,Player} from "../model.ts";
 import {attached,discard,move,table} from "../movement.ts";
 import {detach,draw,emit} from "../zones.ts";
@@ -11,7 +12,7 @@ export const expelKey=zhong+"/sk-273";
 type Authority=Game & {quanPending?:{actor:number;seq:number}};
 function ready(g:Game,p:Player,i:0|1){
   const h=p?.general;
-  return !!g.scenario.identity && !g.result && !g.draft && p?.life==="alive" && !!h &&
+  return pilotMode(g,zhong) && g.result===null && !g.draft && p?.life==="alive" && !!h &&
     "versionKey" in h && h.versionKey===zhong && has(p,zhongHui.skills[i]);
 }
 function announce(g:Game,actor:number,i:0|1|2,branchId:string){

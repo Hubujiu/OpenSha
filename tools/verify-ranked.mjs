@@ -17,6 +17,7 @@ import {decide07} from "../tests/h207.ts";
 import {decideThird} from "../tests/h3-third.ts";
 import {giftDecision} from "../tests/gifts.ts";
 import {maoKey,decideMao,maoPrefixRuns,checkMao} from "./ranked-mao.mjs";
+import {zhongKey,decideZhong,zhongPrefixRuns,checkZhong,verifyZhongHost} from "./ranked-zhong.mjs";
 import {brothersKey,decideBrothers,brothersPrefixRuns,checkBrothers,verifyBrothersHost} from "./ranked-brothers.mjs";
 import {dengKey,decideDeng,dengPrefixRuns,checkDeng} from "./ranked-deng.mjs";
 import {caoDecision} from "../tests/cao-pilot.ts";
@@ -36,6 +37,7 @@ const sha=bytes=>createHash("sha256").update(bytes).digest("hex");
 const stateHash=g=>sha(JSON.stringify(g));
 
 const s12Runs=new Map([
+  [zhongKey,{seed:1,extraSeeds:[4],decide:decideZhong}],
   [brothersKey,{seed:5,extraSeeds:[1,4],decide:decideBrothers}],
   [dengKey,{seed:9,extraSeeds:[1,4],decide:decideDeng}],
   [maoKey,{seed:5,extraSeeds:[1],decide:decideMao}],
@@ -306,6 +308,7 @@ function trace(scenario,seed,inputs,run){
     const t=m.state;
     if(versionKey===dengKey)checkDeng(g,t,action);
     if(versionKey===brothersKey)checkBrothers(g,t,action);
+    if(versionKey===zhongKey)checkZhong(g,t,action);
     if(run && t.lcTraps?.length){
       for(const p of t.players)if(p.general!==scenario.ranked){
         const view=perspective(t,p.seat);
@@ -383,7 +386,13 @@ function trace(scenario,seed,inputs,run){
     }
     for(const e of t.events)if(e.seq>g.sequence && e.type==="skill" && e.origin){
       assert.equal(e.origin.versionKey,versionKey);
-      assert.equal(e.origin.sourceId,"printed");
+      assert.equal(e.origin.sourceId,versionKey===zhongKey&&e.origin.skillId==="sk-273"?"sk-265":"printed");
+      if(versionKey===zhongKey&&e.origin.skillId==="sk-273"){
+        assert.ok(t.players[e.actor].spent.includes(zhongKey+"/sk-265"));
+        const view=perspective(t,e.actor),bare=view.players.map(p=>p.seat===e.actor?{...p,spent:[]}:p);
+        assert.deepEqual(rankedVoices({...view,events:[{...e,origin:{...e.origin,sourceId:"printed"}}]},g.sequence),[]);
+        assert.deepEqual(rankedVoices({...view,players:bare,events:[e]},g.sequence),[]);
+      }
       assert.equal(t.players[e.actor].general.versionKey,versionKey);
       if(versionKey==="msgs-3521-classic")assert.equal(e.origin.skillId,"sk-3523");
       seen.add(versionKey+"/"+e.origin.skillId);
@@ -415,7 +424,7 @@ function trace(scenario,seed,inputs,run){
       assert.equal(run.silentQuery.skill,"sk-3522");
       covered.add(versionKey+"/"+run.silentQuery.skill);
     }
-    assert.deepEqual(covered,new Set(scenario.ranked.skills));
+    assert.deepEqual(covered,new Set([...scenario.ranked.skills,...(versionKey===zhongKey?[zhongKey+"/sk-273"]:[])]));
 
     console.log(versionKey,"seed",seed,"moves",m.state.revision,"winner",m.state.result);
   }
@@ -435,12 +444,13 @@ export function verifyRanked(runner,work){
   const records=rankedEntries.map(({versionKey})=>{
     const scenario=rankedPairs(versionKey);
     if(versionKey===brothersKey)verifyBrothersHost(scenario);
+    if(versionKey===zhongKey)verifyZhongHost(scenario);
     if(versionKey===liKey)s12Runs.set(liKey,discoverLi(scenario));
     if(versionKey===miKey)s12Runs.set(miKey,discoverMi(scenario));
     if(versionKey===wuVersion)s12Runs.set(wuVersion,discoverWu(scenario));
     const run={seed:s12Runs.get(versionKey)?.seed??(versionKey==="msgs-4743-classic"?1:5),events:[],negatives:[],prefixes:[]};
     runs.push(run);
-    for(const {seed,inputs} of [...branchRuns(scenario),...([liKey,miKey].includes(versionKey)?[s12Runs.get(versionKey).decline]:[]),...(versionKey===wuVersion?s12Runs.get(wuVersion).prefixes:[]),...(versionKey===maoKey?maoPrefixRuns(scenario):[]),...(versionKey===dengKey?dengPrefixRuns(scenario):[]),...(versionKey===brothersKey?brothersPrefixRuns(scenario):[])]){
+    for(const {seed,inputs} of [...branchRuns(scenario),...([liKey,miKey].includes(versionKey)?[s12Runs.get(versionKey).decline]:[]),...(versionKey===wuVersion?s12Runs.get(wuVersion).prefixes:[]),...(versionKey===maoKey?maoPrefixRuns(scenario):[]),...(versionKey===dengKey?dengPrefixRuns(scenario):[]),...(versionKey===brothersKey?brothersPrefixRuns(scenario):[]),...(versionKey===zhongKey?zhongPrefixRuns(scenario):[])]){
       const prefix={seed,events:[]};
       prefixes.push(trace(scenario,seed,inputs,prefix));
       run.prefixes.push(prefix);
@@ -591,6 +601,22 @@ export function verifyRanked(runner,work){
       reject(i,"Mao Jie forged suit count",r=>r.moves[j-1].next.pilot.maoSuits=[0,1]);
       reject(i,"Mao Jie cancelled damage still hits",r=>r.moves[k].action.choice=r.moves[k-1].next.count-1);
     }
+    if(key===zhongKey){
+      const offer=r.moves.findIndex((_,j)=>j>=4&&r.moves[j-1].next.pilot.tag==="zhongOffer");
+      const store=r.moves.findIndex((_,j)=>j>=4&&r.moves[j-1].next.pilot.tag==="zhongStore");
+      const wake=r.moves.findIndex((_,j)=>j>=4&&r.moves[j-1].next.pilot.tag==="zhongWake");
+      const expel=r.moves.findIndex((_,j)=>j>=4&&r.moves[j-1].next.pilot.tag==="zhongExpel");
+      assert.ok(offer>=4&&store>offer&&wake>store&&expel>wake);
+      reject(i,"Zhong Hui unearned store window",r=>r.moves[offer-1].next.pilot.tag="zhongStore");
+      reject(i,"Zhong Hui unearned expel window",r=>r.moves[offer-1].next.pilot.tag="zhongExpel");
+      reject(i,"Zhong Hui fabricated damage point",r=>r.moves[offer-1].next.pilot.zhongPoint=9);
+      reject(i,"Zhong Hui wrong stored physical card",r=>r.moves[store].action.choice++);
+      reject(i,"Zhong Hui forged early awakening",r=>r.moves[offer].next.people[r.moves[offer].action.actor].awakened=true);
+      reject(i,"Zhong Hui wrong awakening branch",r=>r.moves[wake].action.choice=0);
+      reject(i,"Zhong Hui wrong expel target",r=>r.moves[expel].action.choice++);
+      reject(i,"Zhong Hui missing expel cost",r=>r.moves[expel].next.transfers=r.moves[expel].next.transfers.slice(1));
+      reject(i,"Zhong Hui unearned derived activation",r=>r.moves[expel-1].action.name="msgs-263-classic/sk-265");
+    }
     if(key===brothersKey){
       const j=r.moves.findIndex(e=>e.action.choice===2469),wake=r.moves.findIndex(e=>e.next.pilot.longyuan);
       const single=r.moves.findIndex(e=>e.action.choice===2469&&e.action.costs.length===1);
@@ -677,7 +703,7 @@ export function verifyRanked(runner,work){
     if(import.meta.main && process.argv.includes("--write-evidence")){
       mkdirSync(dir,{recursive:true});
       writeFileSync(resolve(dir,name),body);
-    }else if([liKey,miKey,wuVersion,maoKey,dengKey,brothersKey].includes(versionKey) && !existsSync(resolve(dir,name))){
+    }else if([liKey,miKey,wuVersion,maoKey,dengKey,brothersKey,zhongKey].includes(versionKey) && !existsSync(resolve(dir,name))){
       // Candidate still needs its first independently inspected stable receipt.
       // Actual complete/prefix/negative Lean checks above are mandatory.
       console.log(versionKey,"new draft receipt generated under CI reports; no committed acceptance receipt yet");

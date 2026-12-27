@@ -600,3 +600,30 @@ test("pairs · historical Zhao brothers exact two-card payment preserves private
   expect(t.transfers.filter(x=>x.src===3+4*owner&&x.dst===2).map(x=>x.id)).toEqual(a.materials);
   expect(rankedVoices(perspective(t,(owner+1)%4),g.sequence)).toMatchObject([{origin:{versionKey:key,skillId:"sk-2469",sourceId:"printed",branchId:"base"},available:false}]);
 });
+
+test("pairs · exact historical Zhong Hui grants Paiyi only after Zili and restores source-bound payment",()=>{
+  const key="msgs-263-classic",table=rankedPairs(key),name=key+"/sk-273";
+  expect(table.id).toBe("contest-pairs-pilot-1-msgs-263-classic-33703");
+  expect(s12Keys.includes(key)).toBe(false);
+  let m=newMatch(table,1);
+  while(m.state.revision<103)m=submit(m,decideThird(m.state,key,1));
+  const g=m.state,owner=g.prompt!.actor;
+  expect(g.prompt).toMatchObject({kind:"pick",title:"自立"});
+  expect(legalActions(g).some(a=>a.type==="activate"&&a.name===name)).toBe(false);
+  expect(trySubmit(m,{type:"activate",name,actor:owner,at:103}).accepted).toBe(false);
+  m=submit(load(encode(m)),decideThird(g,key,1));
+  expect(m.state.players[owner].spent).toContain(key+"/sk-265");
+  expect(legalActions(m.state).some(a=>a.type==="activate"&&a.name===name)).toBe(true);
+  m=submit(m,decideThird(m.state,key,1));
+  const menu=m.state,chosen=decideThird(menu,key,1),saved=encode(m),resumed=load(saved);
+  expect(resumed.state).toEqual(menu);
+  expect(trySubmit(resumed,{...chosen,actor:(owner+1)%4}).accepted).toBe(false);
+  expect(encode(resumed)).toBe(saved);
+  const next=submit(resumed,chosen).state;
+  expect(next.transfers.filter(t=>t.src===43+owner&&t.dst===1)).toHaveLength(1);
+  const view=perspective(next,(owner+1)%4);
+  expect(rankedVoices(view,menu.sequence)).toMatchObject([{origin:{versionKey:key,skillId:"sk-273",sourceId:"sk-265",branchId:"strike"},available:false}]);
+  const seen=view.events.find(e=>e.type==="skill"&&e.origin?.skillId==="sk-273"&&e.seq>menu.sequence);
+  if(!seen||seen.type!=="skill"||!seen.origin)throw Error("Missing derived event");
+  expect(rankedVoices({...view,events:[{...seen,origin:{...seen.origin,sourceId:"printed"}}]},menu.sequence)).toEqual([]);
+});

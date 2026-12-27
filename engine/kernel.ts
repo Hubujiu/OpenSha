@@ -85,13 +85,19 @@ function privateFrame(g:Game,ranked:boolean){
   const dengRanked=ranked && g.scenario.ranked?.versionKey==="msgs-2797-classic";
   const dengReturn=dengRanked && first?.kind==="deng" && first.stage==="return" && g.h108b?.pending?.kind==="return"?g.h108b.pending:undefined;
   const dengTag=dengRanked && first?.kind==="deng" && first.stage==="pact"?"dengPact":dengReturn?"dengReturn":"";
+  const zhongRanked=ranked && g.scenario.ranked?.versionKey==="msgs-263-classic" && first?.kind==="dz"?first:undefined;
+  const zhongTag=zhongRanked?.stage==="drawOne"?"zhongOffer":zhongRanked?.stage==="store"?"zhongStore":
+    zhongRanked?.stage==="draw"?"zhongWake":zhongRanked?.stage==="expel"?"zhongExpel":"";
+  const zhongHit=zhongRanked?.stage==="drawOne"?zhongRanked.seq:zhongRanked?.stage==="store"?
+    Number(g.turn.flags.findLast(f=>f.startsWith("msgs-263-classic/sk-264/"))?.split("/")[2]):undefined;
+  const zhongDamage=g.events.find(e=>e.seq===zhongHit && e.type==="damage");
   const returns=first?.kind==="guo" && first.stage==="return" && q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.card!):[];
   return {
     pilot:{
       yizan:g.h108c?.uses??0,longyuan:g.h108c?.awake??false,
       returns:g.guo?.use?[g.guo.use.card]:returns,
       pangCost:death?.target==null?0:death.cost+1,
-      tag:dengTag?dengTag:maoTag?maoTag:xunTag?xunTag:ranked && g.scenario.ranked?.versionKey==="msgs-1065-classic" && first?.kind==="h4" && first.stage==="assault"?"h4Assault":
+      tag:zhongTag?zhongTag:dengTag?dengTag:maoTag?maoTag:xunTag?xunTag:ranked && g.scenario.ranked?.versionKey==="msgs-1065-classic" && first?.kind==="h4" && first.stage==="assault"?"h4Assault":
         ranked && g.scenario.ranked?.versionKey==="msgs-2048-classic" && first?.kind==="h4"?
         first.stage==="envy"?"h4Envy":first.stage==="giftMenu"&&first.given===-1?"h4Draw":first.stage==="gift"?"h4Gift"+first.given:"":
         first?.kind==="deng" && first.stage==="reveal"?"dengOffer":
@@ -111,6 +117,8 @@ function privateFrame(g:Game,ranked:boolean){
       added:g.raid?.added.map(encodeAim)??[],candidates:g.raid?.choices.map(encodeAim)??[],
       extra:g.loyalty?.window.quota??0,boost:g.loyalty?.window.boost??false,
       banned:g.loyalty?.ban.cards??[],...receiptCards(g),
+      ...(zhongDamage?.type==="damage" && zhongRanked && (zhongRanked.stage==="drawOne" || zhongRanked.stage==="store")?{
+        zhongHit:zhongHit!,zhongPoint:zhongRanked.point,zhongAmount:zhongDamage.amount}:{}),
       ...(mao?{maoSuits:mao.suits.map(s=>["♠","♥","♣","♦"].indexOf(s))}:{}),
       ...(dengReturn && first?.kind==="deng" && first.stage==="return"?{
         dengTarget:dengReturn.target,dengSelected:first.ids.slice(0,-1),dengCount:dengReturn.count}:{}),

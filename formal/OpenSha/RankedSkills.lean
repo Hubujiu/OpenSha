@@ -497,12 +497,108 @@ def brothersCheck (s : Frame) (e : Entry) : Bool :=
         (m.src == 4+4*a && p.equipment.contains m.id))
   else true
 
+def zhongHero := "msgs-263-classic"
+def zhongExpel := zhongHero ++ "/sk-273"
+def zhongFlag (seq point : Nat) := zhongHero ++ "/sk-264/" ++ toString seq ++ "/" ++ toString point
+
+def zhongDraw (t : Frame) (a : Nat) :=
+  (t.transfers.filter (fun (m : Routing.Move) => m.src == 0 && m.dst == 3+4*a)).length
+
+def zhongIncoming (s t : Frame) (a : Nat) :=
+  if t.pilot.tag == "zhongOffer" then
+    match t.pilot.zhongHit,t.pilot.zhongPoint,t.pilot.zhongAmount,t.people[a]? with
+    | some seq,some point,some amount,some p =>
+      t.actor == a && t.prompt == 2 && t.count == 2 && p.life == 0 &&
+      point < amount && !t.flags.contains (zhongFlag seq point) &&
+      if s.pilot.zhongHit == some seq && ["zhongOffer","zhongStore"].contains s.pilot.tag then
+        s.pilot.zhongPoint.map (·+1) == some point && s.pilot.zhongAmount == some amount
+      else point == 0 && p.changes.any (fun (d : Health.Delta) => d.kind == 0 && d.amount == amount)
+    | _,_,_,_ => false
+  else true
+
+def zhongStep (s : Frame) (e : Entry) (a : Nat) (p q : Person) : Bool :=
+  let t := e.next
+  let c := e.action
+  let tag := s.pilot.tag
+  let ms := t.transfers
+  let zone := 43+a
+  let deposited := ms.filter (fun (m : Routing.Move) => m.dst == zone)
+  let spent := ms.filter (fun (m : Routing.Move) => m.src == zone)
+  let woke := !p.awakened && q.awakened
+  let wake := tag == "zhongWake"
+  let expel := tag == "zhongExpel"
+  (deposited.isEmpty || tag == "zhongStore") &&
+  (spent.isEmpty || expel || q.life == 2) &&
+  (if p.awakened then q.awakened else woke == wake) &&
+  (if t.pilot.tag == "zhongWake" then
+    !q.awakened && q.life == 0 && q.fields.length >= 3 && t.phase == 0 && t.actor == a && t.owner == a &&
+    t.ticks.contains ⟨2,0⟩ && t.count == (if q.hp < q.cap then 2 else 1)
+   else true) &&
+  zhongIncoming s t a &&
+  (if t.pilot.tag == "zhongStore" then tag == "zhongOffer" && c.kind == 0 && c.choice == 0 else true) &&
+  (if t.pilot.tag == "zhongExpel" then c.kind == 1 && c.name == zhongExpel else true) &&
+  (if ["zhongOffer","zhongStore"].contains t.pilot.tag then
+    t.pilot.zhongHit.isSome && t.pilot.zhongPoint.isSome && t.pilot.zhongAmount.isSome
+   else t.pilot.zhongHit.isNone && t.pilot.zhongPoint.isNone && t.pilot.zhongAmount.isNone) &&
+  (if tag == "zhongOffer" then
+    match s.pilot.zhongHit,s.pilot.zhongPoint,s.pilot.zhongAmount with
+    | some seq,some point,some amount =>
+      s.actor == a && c.kind == 0 && s.prompt == 2 && s.count == 2 &&
+      point < amount && !s.flags.contains (zhongFlag seq point) &&
+      if c.choice == 0 then
+        t.pilot.tag == "zhongStore" && t.actor == a && t.prompt == 2 &&
+        t.pilot.zhongHit == some seq && t.pilot.zhongPoint == some point &&
+        t.pilot.zhongAmount == some amount && t.flags.contains (zhongFlag seq point) &&
+        zhongDraw t a == 1 && q.fields == p.fields && t.count == q.hand.length
+      else c.choice == 1 && !t.flags.contains (zhongFlag seq point) && t.pilot.tag != "zhongStore"
+    | _,_,_ => false
+  else if tag == "zhongStore" then
+    match p.hand[c.choice]? with
+    | none => false
+    | some id => s.actor == a && s.prompt == 2 && c.kind == 0 && s.count == p.hand.length &&
+      q.fields == p.fields ++ [id] && deposited.map (fun (m : Routing.Move) => m.id) == [id] &&
+      ms.head? == some ⟨id,3+4*a,2,false⟩ && ms[1]? == some ⟨id,2,zone,false⟩
+  else if wake then
+    s.actor == a && s.owner == a && s.phase == 0 && !p.awakened && p.fields.length >= 3 &&
+    c.kind == 0 && q.cap+1 == p.cap && q.changes.any (fun (d : Health.Delta) => d.kind == 3 && d.amount == 1) &&
+    if c.choice == 0 then zhongDraw t a >= 2 && !q.changes.any (fun d => d.kind == 2)
+    else c.choice == 1 && p.hp < p.cap && q.changes.any (fun (d : Health.Delta) => d.kind == 2 && d.amount == 1)
+  else if c.kind == 1 && c.name == zhongExpel then
+    s.actor == a && s.owner == a && s.phase == 3 && p.awakened && !p.fields.isEmpty &&
+    !s.flags.contains zhongExpel && t.pilot.tag == "zhongExpel" && t.actor == a && ms.isEmpty
+  else if expel then
+    let seats := (List.range s.people.length).filter (fun i => s.people[i]?.any (fun (r : Person) => r.life == 0))
+    let opts := p.fields.flatMap (fun id => seats.map (fun j => (id,j)))
+    s.actor == a && s.owner == a && s.phase == 3 && c.kind == 0 && p.awakened &&
+    !s.flags.contains zhongExpel && s.count == opts.length+1 &&
+    match opts[c.choice]? with
+    | none => c.choice == opts.length && spent.isEmpty && !t.flags.contains zhongExpel
+    | some (id,j) =>
+      match s.people[j]?, t.people[j]? with
+      | some r, some r' =>
+        let strike := j != a && r.hand.length+2 > p.hand.length
+        spent == [⟨id,zone,1,false⟩] && q.fields == p.fields.filter (· != id) &&
+        zhongDraw t j == 2 && (t.turn != s.turn || t.flags.contains zhongExpel) &&
+        r'.changes.any (fun (d : Health.Delta) => d.kind == 0 && d.amount == 1) == strike
+      | _,_ => false
+  else true)
+
+def zhongCheck (s : Frame) (e : Entry) : Bool :=
+  let t := e.next
+  let a := s.generals.idxOf zhongHero
+  if !s.generals.contains zhongHero && !t.generals.contains zhongHero then true else
+  decide (s.book = Ruleset.standard.rules ∧ t.book = Ruleset.standard.rules) &&
+  if a >= s.people.length then true else
+  match s.people[a]?,t.people[a]? with
+  | some p,some q => Kernel.awakenedOK p q && zhongStep s e a p q
+  | _,_ => false
+
 def aligned (s : Frame) : List Entry → List Contest.Replay.Step → Bool
   | [], [] => true
   | e :: es, t :: ts =>
     e.action.actor == t.actor && e.action.stamp == t.stamp &&
     (if s.prompt == 1 then t.pick == some e.action.choice else t.pick.isNone) &&
-    Kernel.authorizes s e.action && e.next.transfers == t.moves && slashDisposition s e && guojiaCheck s e && dianCheck s e && xunCheck s e && fengDepositCheck s e && miOpeningCheck s e && wuCheck s e && maoCheck s e && dengCheck s e && brothersCheck s e &&
+    Kernel.authorizes s e.action && e.next.transfers == t.moves && slashDisposition s e && guojiaCheck s e && dianCheck s e && xunCheck s e && fengDepositCheck s e && miOpeningCheck s e && wuCheck s e && maoCheck s e && dengCheck s e && brothersCheck s e && zhongCheck s e &&
     t.moves.all (fun m => !(m.src == 1 && Routing.kind m.dst == 3) ||
       -- PilotReplay.selection separately binds every dodge to the preceding
       -- physical response ticket, ballot index and eligible recipient.

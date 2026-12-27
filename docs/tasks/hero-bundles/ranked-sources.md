@@ -200,3 +200,6 @@ seed5 第60步实际菜单的盲弃、自己明确手牌、放弃3种独立前�
 
 ## 赵统赵广 · 2019 第14赛季历史试点
 [2019 第十四赛季](https://www.sanguosha.cn/pc/news-detail-538.html)列入赵统赵广，[2021 S3](https://www.sanguosha.cn/pc/news-detail-967.html)明确移除。经典 24282、翊赞11385、龙渊29236；[H1 固定交付](https://github.com/Hubujiu/OpenSha/blob/b7ac5047c9f04f80c84da2309c3824680e59c969/docs/tasks/hero-bundles/deliveries/msgs-2468.json)原blob ce8dd07bda5103e8cbac15b7b3473585214bb9e1、SHA256 7a41008d0426c0753c8f8582dcd76b8a3e8de2d9d7c6b608b5e3f4231bd51a11。只开放默认关闭的独立本地25+1历史试点，非该赛季完整将池或当前资格。图像交接摘要不等于原始素材独立核验，无授权图像与录音，无真实实播。
+
+## 钟会 · 2026 S5 调整前历史资格
+[官方2026 S5常规2v2公告](https://www.sanguosha.cn/pc/news-detail-2304.html)在普通排位将池移除名单中列明钟会，不是界钟会、限时体验或巅峰。仅证明此次调整前曾在池内，不推断首次加入、连续资格、确切旧赛季区间或当前入池。经典33703，权计21164、自立23274、派生排异21173，[H3固定交付](https://github.com/Hubujiu/OpenSha/blob/06619b3713692cf74240b2b2594794b7b22cd968/docs/tasks/hero-bundles/deliveries/msgs-263.json)原blob5b047b063e4bece075be0ffa00cf0d225a86d7e9，SHA256 0fa62bd3e7684d41a0b6917dcdfd120eefa1801a73575a0971c92b09dd7a83d5。仅默认关闭本地25+1历史试点；排异来源严格为自立sk-265，未获原画改编分发权、录音授权或实播验收。
