@@ -1,0 +1,96 @@
+{
+  "schema": "opensha-host-preflight/1",
+  "kind": "host-only",
+  "candidateCommit": "903908be52a617ef15fe0532cf1d97cce89e268c",
+  "candidateTree": "f486e43630549a7e2f8720a8e10d4e16368ef06d",
+  "parentCandidate": "329da9288d3f150d1ba6f36c2c6b5c01da677dc0",
+  "baseline": "a21ac40060d658e16c573fac8dbe2fbb87ddd7c7",
+  "workflowCommit": "08be249555b91a8d942098e88670c8cb67421394",
+  "wrapperCommit": "680227065bfdaca1e734ecbbc82ce6729fe332d6",
+  "runId": 52149417460,
+  "jobId": 161256591347,
+  "status": "success",
+  "hostMilliseconds": 2636,
+  "lean": "not-run",
+  "sourceCandidate": "a21bfb1b0fb9dcf69e43bc0285b8c89ab22bdcab",
+  "sourceModuleCommit": "5ac8bd6562359e970b61b714e36644534b9bc889",
+  "sourceReceiptCommit": "ca47b102604f3be77ea2f1fbee9acf829cf44c53",
+  "sourceReceipt": "docs/tasks/hero-bundles/acceptance/msgs-3300-classic.json",
+  "versionKey": "msgs-3300-classic",
+  "revision": 21351,
+  "sourceURL": "https://wiki.biligame.com/msgs/满宠",
+  "skillSource": [
+    {
+      "skillId": "sk-3301",
+      "source": "https://wiki.biligame.com/msgs/峻刑/满宠",
+      "revision": 21353
+    },
+    {
+      "skillId": "sk-3302",
+      "source": "https://wiki.biligame.com/msgs/御策/满宠",
+      "revision": 21354
+    }
+  ],
+  "matches": [
+    {
+      "version": "msgs-3300-classic",
+      "revision": 21351,
+      "seed": 1,
+      "variant": 1,
+      "steps": 218,
+      "result": "主忠",
+      "origins": 13,
+      "midRestores": 47,
+      "saveSHA": "3d34d405a04e853fad18809650665b236d79694afea238d7f53846b3863c1ba4",
+      "traceSHA": "8559790769b4626c7625f94a9c62ca6fda6f819b38909ef824928e774c1deb48"
+    },
+    {
+      "version": "msgs-3300-classic",
+      "revision": 21351,
+      "seed": 2,
+      "variant": 0,
+      "steps": 198,
+      "result": "主忠",
+      "origins": 10,
+      "midRestores": 38,
+      "saveSHA": "ec84fd98a4a2863da8b3ba69fe5e785e431878284b8f878a9785bd56ed325a72",
+      "traceSHA": "0a43209ca68eb3b634984cb6ee0e5d14b345d9ed1a01a6e817f22b8f58ed8ba6"
+    }
+  ],
+  "branches": {
+    "sk-3301/flip": 10,
+    "sk-3302/heal": 6,
+    "sk-3301/discard": 6,
+    "sk-3302/discard": 1
+  },
+  "hostMutationRejects": [
+    "wrong-code-4",
+    "wrong-code-5",
+    "wrong-code-6",
+    "wrong-source",
+    "missing-flip"
+  ],
+  "checks": [
+    "real classic identity draft selects exact version and revision",
+    "every actual legal action and state invariant",
+    "all private choices redacted from other viewers",
+    "stale revision rejected with save unchanged",
+    "exact skill public origin and printed branch",
+    "real four skill branches",
+    "every actual flip produces exactly one kind7 on target seat, value owner",
+    "five actual certify rejects on cloned real frame",
+    "approved audio queue empty",
+    "mid- and terminal restore exact",
+    "temporary wrapper removed, original source unchanged"
+  ],
+  "accepted": false,
+  "portraitRights": "pending",
+  "voiceRights": "pending",
+  "actualPlayback": "pending",
+  "limits": [
+    "Host-only; full NSH typecheck, directed suites and Lean verifier not run by this job.",
+    "Negative Lean traces exist and are marked expected rejection; observed actual rejection is host certify only.",
+    "Pair host proof references different parent tree; full cumulative candidate still must run all mandatory drivers.",
+    "No independent acceptance, authorized artwork, actual voice playback or official current ranked eligibility."
+  ]
+}
