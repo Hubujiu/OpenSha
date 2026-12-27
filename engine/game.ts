@@ -1,5 +1,6 @@
 import {startYizan,awaken,recordYizan} from "./abilities/h108c.ts";
 import {bindA,fanxiang,sunWindow} from "./abilities/h108a.ts";
+import {dengPhase} from "./abilities/deng.ts";
 import {startH207} from "./abilities/h207.ts";
 import {guoEnd,startGuo} from "./abilities/guo-pilot.ts";
 import {xyOpen} from "./abilities/xi-yang.ts";
@@ -176,6 +177,7 @@ function enter(g: Game, phase: Phase, checked = false) {
   }
   if(phase==="draw" && g.scenario.training && has(p,"七星"))g.stack.push(matchCards(actor,"七星"));
   g.stack.push({ kind: "phaseBody", phase });
+  dengPhase(g,phase);
   dzPhase(g,phase);
   if(phase==="prepare" && g.turn.number===1)xyOpen(g);
   trace(g, { point: phase, actor });
@@ -315,6 +317,7 @@ function fork(g: Game): Game {
     ...(g.clashes?{clashes:[]}:{}),
     ...(g.stratagem?{stratagem:undefined}:{}),
     ...(g.disarms?{disarms:[]}:{}),
+    ...(g.h108b?{h108b:JSON.parse(JSON.stringify(g.h108b))}:{}),
     ...(g.h207?{h207:JSON.parse(JSON.stringify(g.h207))}:{}),
     ...(g.raid?{raid:{...g.raid}}:{}),
     ...(g.guo?{guo:JSON.parse(JSON.stringify(g.guo))}:{}),

@@ -19,7 +19,11 @@ export const musterSkill=printed(commandHero,"sk-3676","戎备");
 export const loyalty=printed("msgs-2973-classic","sk-4835","忠勇");
 export const raid=printed("msgs-12409-classic","sk-12410","奔袭");
 export const commandSkills=[ming,musterSkill];
-export const nativeSkills=[printed("msgs-2468-classic","sk-2469","翊赞"),printed("msgs-2468-classic","sk-2470","龙渊"),...commandSkills,loyalty,raid,{key:jinKey,title:"进讨"},...third.flatMap(h=>[...h.skills]),{key:expel,title:"排异"},...caoSkills,...caiSkills,...simaSkills,...guoSkills,...riders.flatMap(h=>h.skills)];
+export const nativeSkills=[
+  printed("msgs-3004-classic","sk-3641","良助"),printed("msgs-3004-classic","sk-3642","返乡"),
+  printed("msgs-3004-classic","sk-3007","枭姬"),printed("msgs-2797-classic","sk-2833","急盟"),
+  printed("msgs-2797-classic","sk-2834","率言"),
+  printed("msgs-2468-classic","sk-2469","翊赞"),printed("msgs-2468-classic","sk-2470","龙渊"),...commandSkills,loyalty,raid,{key:jinKey,title:"进讨"},...third.flatMap(h=>[...h.skills]),{key:expel,title:"排异"},...caoSkills,...caiSkills,...simaSkills,...guoSkills,...riders.flatMap(h=>h.skills)];
 type Skill=ReturnType<typeof printed>;
 
 export function owner(g:Game,p:Player,skill:Skill){

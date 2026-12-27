@@ -1,0 +1,129 @@
+{
+  "versionKey": "msgs-2797-classic",
+  "source": "https://github.com/Hubujiu/OpenSha/blob/b7ac5047c9f04f80c84da2309c3824680e59c969/docs/tasks/hero-bundles/deliveries/msgs-2797.json",
+  "deliverySha256": "0a8539bfc36f6034bf3aaf7a113283cdab3edb07e43944c0c504e91953c6358e",
+  "mode": "identity-pilot-1-5-msgs-2797-classic",
+  "skills": [
+    "sk-2833",
+    "sk-2834"
+  ],
+  "enabledByDefault": false,
+  "verification": {
+    "identity": "node tools/verify-deng.mjs",
+    "behavior": "nsh test tests/deng.test.ts",
+    "application": "nsh test H108.test.tsx",
+    "seeds": [
+      1
+    ],
+    "moves": 136,
+    "negative": [
+      "错位、重复支付和取消",
+      "放弃不改变强制弃牌数"
+    ]
+  },
+  "pending": [
+    "independent review",
+    "ranked eligibility",
+    "portrait rights",
+    "licensed clips",
+    "live playback",
+    "platform"
+  ],
+  "accepted": false,
+  "acceptance": {
+    "status": "开发中",
+    "displayName": "邓芝",
+    "version": "经典",
+    "sourceFaction": "蜀",
+    "identityFaction": "蜀",
+    "sourceModes": [
+      "身份"
+    ],
+    "identity": "经典五人试点",
+    "ranked": "待核，不开放",
+    "report": ".nsh/ci/reports/hero-pilots/msgs-2797-classic.json",
+    "portrait": {
+      "permission": "未获授权",
+      "referenceSha256": "d770052aaf1bb09f34fbc3acb68c5787a0248d34ee5f563ae562d7ddfe48c672",
+      "assetSha256": null,
+      "layers": null,
+      "cardPlacement": null,
+      "visualComparison": null
+    },
+    "skills": {
+      "sk-2833": {
+        "name": "急盟",
+        "positive": "急盟暗取、按体力返还",
+        "negative": "错位、重复支付和取消",
+        "branches": [
+          "base"
+        ],
+        "unobserved": []
+      },
+      "sk-2834": {
+        "name": "率言",
+        "positive": "率言公开手牌，受选者私下交牌后重新计算强弃",
+        "negative": "放弃不改变强制弃牌数",
+        "branches": [
+          "base"
+        ],
+        "unobserved": []
+      }
+    },
+    "derivedSkills": "未登记，待独立复核",
+    "subtitles": [
+      {
+        "pointer": "/voice/0/subtitle",
+        "address": "hero/intro/-/base",
+        "take": 1,
+        "textSha256": "a1b1abafd307b79f23590a927978b3fee93c56009edb4abc111dfe1ebb7df284",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/1/subtitle",
+        "address": "hero/death/-/base",
+        "take": 1,
+        "textSha256": "6fecfa860bc4d7fe0b8b49f201ef88f3aae62d6571791c1e8fdbe1653efe741f",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/2/subtitle",
+        "address": "hero/win/-/base",
+        "take": 1,
+        "textSha256": "02c7cb8cd5714ce03db29550118facd4253017bb910819f5a89cc589d2c8bd5a",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/3/subtitle",
+        "address": "hero/loss/-/base",
+        "take": 1,
+        "textSha256": "1373409ac6a01413ec61f72ed9123f52c68e5a3febd7c0dff5559d64f6e0e5ff",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/4/subtitle",
+        "address": "hero/draw/-/base",
+        "take": 1,
+        "textSha256": "d0d40f69f6f45545fcf13fb19af8e3d089245fcb0b70de93fab0cc6c64467907",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/5/subtitle",
+        "address": "printed/skill/sk-2833/base",
+        "take": 1,
+        "textSha256": "d81b6ec5bbbd1f693258ae156ac8dd3d930147d25baba02157ef683d442eb993",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/6/subtitle",
+        "address": "printed/skill/sk-2834/base",
+        "take": 1,
+        "textSha256": "bce826710ff40ca8457035a1480238dcdc9216448b43a45f1b49a2c3be377ce5",
+        "review": "待审"
+      }
+    ],
+    "recordings": [],
+    "playback": "pending",
+    "reviewer": null
+  }
+}

@@ -85,7 +85,7 @@ export function matches(card: Card, rule: Condition): boolean {
   return rule.not ? !match : match;
 }
 
-export const h3Identity=(key:string|undefined)=>key==="msgs-2468-classic" || third.some(h=>h.versionKey===key) || key==="msgs-3602-classic" ||
+export const h3Identity=(key:string|undefined)=>third.some(h=>h.versionKey===key) || key==="msgs-3602-classic" ||
   key==="msgs-3807-classic" || key==="msgs-3833-classic";
 export const standardPilot=(key:string|undefined)=>key==="msgs-3670-classic" ||
   key==="msgs-2973-classic" || key==="msgs-12409-classic";
@@ -110,12 +110,15 @@ export function checkScenario(s: Scenario) {
   for(const h of s.identity?.generals??[]){
     const pilot=pilotRoster.find(row=>row.name===(h.versionKey??h.name));
     if(!pilot && h.versionKey===undefined)continue;
+    if(h.versionKey==="msgs-2797-classic" && (s.seats.length!==5 || s.rulePack!==undefined ||
+      s.id!=="identity-pilot-1-5-"+h.versionKey || !("revision" in h) || h.revision!==37907))
+      throw Error("Invalid Deng Zhi pilot");
     if(h.versionKey===wuBan && (s.seats.length!==5 || s.id!=="identity-pilot-1-5-"+wuBan || s.rulePack!==wuPack()))
       throw Error("Invalid Wu Ban identity table");
     if(h.versionKey==="msgs-3004-classic" && (s.seats.length!==5 || s.rulePack!==undefined ||
         s.id!=="identity-pilot-1-5-"+h.versionKey || !("revision" in h) || h.revision!==41422 || h.name!=="SP孙尚香"))
       throw Error("Invalid SP Sun identity table");
-    if(h3Identity(h.versionKey) && (s.seats.length!==5 || s.rulePack!==undefined || s.id!=="identity-pilot-1-5-"+h.versionKey))
+    if((h3Identity(h.versionKey) || h.versionKey==="msgs-2468-classic") && (s.seats.length!==5 || s.rulePack!==undefined || s.id!=="identity-pilot-1-5-"+h.versionKey))
       throw Error("Invalid H3 identity rules");
     if(standardPilot(h.versionKey) && s.rulePack!==undefined)
       throw new Error("Command pilot requires standard rules");

@@ -1,4 +1,5 @@
 import {sunAnswer} from "./abilities/h108a.ts";
+import {dengStep} from "./abilities/deng.ts";
 import {onTiming,resolveH207} from "./abilities/h207.ts";
 import {raidStep} from "./abilities/raid-window.ts";
 import {scheduleRaid} from "./use.ts";
@@ -131,6 +132,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "xy": xyStep(g,e); break;
     case "sun":sunAnswer(g,e.choice);break;
     case "lc": lcStep(g,e); break;
+    case "deng": dengStep(g,e); break;
     case "dz": dzStep(g,e); break;
     case "time":
       if(e.point===useTimings[5])xyTrick(g,e.use);
