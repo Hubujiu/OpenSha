@@ -3,13 +3,16 @@ import {writeFileSync} from "node:fs";
 import {createHash} from "node:crypto";
 import {execFileSync} from "node:child_process";
 import {versions,trialGeneral} from "../../engine/abilities/h109.ts";
-import {identity} from "../../.nsh/h109/standard/identity.ts";
-import {newMatch,submit,encode,restore,trySubmit} from "../../.nsh/h109/engine/match.ts";
-import {chooseBotAction,perspective,checkState,legalActions} from "../../.nsh/h109/engine/index.ts";
-import {project,command} from "../../.nsh/h109/engine/kernel.ts";
-import {sealScenario,definePack} from "../../.nsh/h109/engine/ruleset/pack.ts";
+const recovery=process.argv.includes("--jieyu");
+const root=recovery?".nsh/h109-jieyu/":".nsh/h109/";
+const load=file=>import("../../"+root+file);
+const {identity}=await load("standard/identity.ts");
+const {newMatch,submit,encode,restore,trySubmit}=await load("engine/match.ts");
+const {chooseBotAction,perspective,checkState,legalActions}=await load("engine/index.ts");
+const {project,command}=await load("engine/kernel.ts");
+const {sealScenario,definePack}=await load("engine/ruleset/pack.ts");
 const hash=s=>createHash("sha256").update(s).digest("hex");
-const root=".nsh/h109/";
+
 function play(v,seed){
   const base=identity(4),hero=trialGeneral(v.versionKey);
   const own={bindTo:{general:{name:v.versionKey}},requireAll:[{isActor:{who:"owner"}}]};
@@ -17,7 +20,7 @@ function play(v,seed){
     {...own,id:134081,title:"进讨·距离",point:"@inRange",replace:{fix:{n:1}}},
     {...own,id:134082,title:"进讨·次数",point:"@cardUsable",replace:{add:{n:1}}}
   ])}:{};
-  const scenario=sealScenario({...base,...modifier,id:"h109-"+v.versionKey+"-"+v.revision,identity:{
+  const scenario=sealScenario({...base,...modifier,id:(recovery?"h109-jieyu-":"h109-")+v.versionKey+"-"+v.revision,identity:{
     roles:base.identity.roles,generals:[...base.identity.generals.slice(0,11),hero]}});
   let m=newMatch(scenario,seed),owner;
   const trace={initial:project(m.state),moves:[]},events=[];
@@ -46,6 +49,10 @@ function play(v,seed){
       events.push({at:next.revision,seq:e.seq,...e.origin});
     }
   }
+  if(recovery){
+    assert.ok(events.some(e=>e.skillId==="sk-13618"));
+    assert.ok(trace.moves.some(m=>m.next.transfers.some(t=>t.src===1 && t.dst===3+4*owner)));
+  }
   if(!events.length)return;
   const raw=encode(m);
   assert.deepEqual(restore(scenario,raw).state,m.state);
@@ -60,7 +67,7 @@ function play(v,seed){
   return true;
 }
 for(const v of versions){
-  if(process.argv[2] && !v.versionKey.includes(process.argv[2]))continue;
+  if(recovery?v.versionKey!=="msgs-13582-classic":process.argv[2] && !v.versionKey.includes(process.argv[2]))continue;
   const seed=({"来敏":7,"SP徐庶":5,"张星彩":4,"孙乾":2})[v.name]??0;
   try{assert.equal(play(v,seed),true,v.name+" no observed trigger")}
   catch(e){console.error(v.name,seed,e.stack.slice(0,800));process.exitCode=1}

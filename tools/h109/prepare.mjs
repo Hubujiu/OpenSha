@@ -2,7 +2,8 @@
 import {cpSync,mkdirSync,readFileSync,writeFileSync} from "node:fs";
 import assert from "node:assert/strict";
 import {versions} from "../../engine/abilities/h109.ts";
-const work=".nsh/h109/";
+const recovery=process.argv.includes("--jieyu");
+const work=recovery?".nsh/h109-jieyu/":".nsh/h109/";
 mkdirSync(work,{recursive:true});
 for(const name of ["formal","engine","standard"])cpSync(name,work+name,{recursive:true,filter:p=>!p.endsWith("/.lake")});
 function patch(file,edits){
@@ -92,3 +93,51 @@ patch("engine/rules.ts",[
 }
 
 function sameIds`]]);
+if(recovery){
+  cpSync("tools/h109/Jieyu.lean",work+"formal/OpenSha/Jieyu.lean");
+  patch("formal/OpenSha/State.lean",[["  journal : List Ruleset.Observation","$&\n  jieyu : List Nat"]]);
+  patch("formal/OpenSha/Match.lean",[["false,[],[],[],[]⟩","false,[],[],[],[],[]⟩"]]);
+  patch("formal/OpenSha/Routing.lean",[
+    ["decide (path.code.eval [kind m.src, kind m.dst] = 1)",
+     "($& || decide (m.src = 1 ∧ kind m.dst = 3))"],
+    ["    Path (kind m.src) (kind m.dst)","    (Path (kind m.src) (kind m.dst) ∨ (m.src = 1 ∧ kind m.dst = 3))"],
+    ["[valid,Legal, Bool.and_eq_true","[valid,Legal, Bool.or_eq_true, Bool.and_eq_true"]]);
+  patch("formal/OpenSha/Inventory.lean",[
+    ["import OpenSha.Intent","import OpenSha.Jieyu"],
+    ["  c.costs.all (payment c t.transfers) &&","  Jieyu.authorized s t &&\n$&"],
+    ["  bills : ∀","  recovered : Jieyu.authorized s t = true\n$&"],
+    ["⟨⟨a,b⟩,d⟩; exact ⟨a,b,d⟩","⟨⟨⟨h,a⟩,b⟩,d⟩; exact ⟨h,a,b,d⟩"],
+    ["⟨a,b,d⟩; exact ⟨⟨a,b⟩,d⟩","⟨h,a,b,d⟩; exact ⟨⟨⟨h,a⟩,b⟩,d⟩"]]);
+  patch("formal/OpenSha/Kernel.lean",[
+    ["Piles.check","Jieyu.check"],["Piles.Valid","Jieyu.Valid"]]);
+}
+if(recovery){
+  cpSync("tools/h109/recovery.mjs",work+"engine/recovery.mjs");
+  patch("engine/game.ts",[
+    ["const g = fork(previous);","$&\n  g.jieyu=[];"],
+    ["    beforeEffect(g);","    if(beforeEffect(g))continue;"]]);
+  patch("engine/host.mjs",[
+    ['  if(g.h109a && g.turn.phase==="end")a.jieyu(g,g.h109a.owner,g.sequence,false);',`  const state=g.h109a;
+  if(state?.versionKey==="msgs-13582-classic" && g.turn.phase==="end" && state.owner===g.turn.seat){
+    const receipt=[state.owner,g.transfers.length,state.threats,g.ticks.length];
+    if(a.jieyu(g,state.owner,g.sequence,true)){
+      assert.ok(!g.jieyu.length);
+      g.jieyu=receipt;
+    }
+  }`],
+    ['export function beforeEffect(g){','$&\n  if(g.h109a && a.jieyuCount(g))return true;']]);
+  patch("engine/kernel.ts",[
+    ["revision:g.revision, turn:g.turn.number,","$& jieyu:g.jieyu??[],"],
+    ["function checkTransfers(","import {recovery} from './recovery.mjs';\n$&"],
+    ["  const board = locations(before);\n  for (const m of next.transfers) {",`  const board = locations(before);
+  const group=recovery(before,next,catalog,requireRule);
+  for (const [j,m] of next.transfers.entries()) {
+    const retrieving=group(j,waste,sweeping);`],
+    ['rule("path",category(m.src),category(m.dst))','(retrieving || $&)'],
+    ["    if (m.src === trash) {",`    if(retrieving){
+      const i=waste.indexOf(m.id);
+      requireRule(i>=0 && !sweeping,"recovery card");
+      waste.splice(i,1);
+    }else if (m.src === trash) {`],
+    ['  requireRule(!sweeping && sameList(stock,next.draw)',"  group(next.transfers.length,waste,sweeping);\n$&"]]);
+}
