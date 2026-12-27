@@ -6,7 +6,7 @@ import {pilotRoster} from "../engine/generated.ts";
 import {heroRegistry} from "../engine/hero-registry.ts";
 import {atlasSkills,peiXiu} from "../engine/abilities/atlas-binding.ts";
 import {fleetSkills,wangJun} from "../engine/abilities/fleet-binding.ts";
-import {pangPack} from "../engine/cards.ts";
+import {pangPack,standardPilot} from "../engine/cards.ts";
 import {sealScenario} from "../engine/ruleset/pack.ts";
 import {identity} from "./identity.ts";
 
@@ -45,6 +45,7 @@ function pilotGeneral(versionKey:string):General {
 
 export function pilotIdentity(count=5,versionKey:string=wangJun.versionKey,rulePack?:string):Scenario {
   const base=identity(count),config=base.identity!;
+  if(standardPilot(versionKey) && rulePack!==undefined)throw Error("Command pilot requires standard rules");
   if(versionKey===pang){
     if(count!==5 || rulePack!==undefined)throw Error("Only standard five-seat pilot supported");
     rulePack=pangPack();
