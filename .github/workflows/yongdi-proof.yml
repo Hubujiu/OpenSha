@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 67da69f0dc5d3d25b7ddda9f308d623492b8d5ed
+          ref: 66f1b18c74f4cdec6ed94e35254e77c8f9ac9bf4
           persist-credentials: false
           sparse-checkout: |
             engine
@@ -28,7 +28,7 @@ jobs:
         shell: pwsh
         run: |
           git rev-parse HEAD 'HEAD^{tree}'
-          if ((git rev-parse HEAD) -ne '67da69f0dc5d3d25b7ddda9f308d623492b8d5ed') { throw 'wrong checkout' }
+          if ((git rev-parse HEAD) -ne '66f1b18c74f4cdec6ed94e35254e77c8f9ac9bf4') { throw 'wrong checkout' }
           node --experimental-strip-types tools/probe-yongdi-controls.mjs --fixed --capture
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Install existing pinned Lean
