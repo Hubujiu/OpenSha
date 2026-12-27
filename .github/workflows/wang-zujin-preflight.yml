@@ -25,3 +25,5 @@ jobs:
       - run: node tools/wang-zujin-preflight/gift.mjs
 
       - run: node tools/wang-zujin-preflight/redirect.mjs
+
+      - run: node tools/wang-zujin-preflight/reward.mjs

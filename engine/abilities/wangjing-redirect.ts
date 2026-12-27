@@ -1,12 +1,12 @@
 import type {Game,Use,Action} from "../model.ts";
-import {wangHero,jiejianKey,wangRedirectHostId} from "./wangjing-binding.ts";
+import {wangHero,jiejianKey,wangRedirectHostId,wangRewardHostId} from "./wangjing-binding.ts";
 import {has} from "./loadout.ts";
 import {canDuel,distance,attackRange,item} from "../rules.ts";
 import {draw,emit,pick,def} from "../zones.ts";
 export type WangRedirectStep={kind:"wangRedirect";actor:number;accept:boolean;use:Use};
 const used="wangjing/jiejian/redirect";
 function owner(g:Game,u:Use){
- if(g.scenario.id!==wangRedirectHostId||!g.scenario.identity||g.result!==null||g.turn.extra||u.wangChecked||u.judging||u.rescuing||
+ if((g.scenario.id!==wangRedirectHostId&&g.scenario.id!==wangRewardHostId)||!g.scenario.identity||g.result!==null||g.turn.extra||u.wangChecked||u.judging||u.rescuing||
   u.target===null||u.wangTargets?.length!==1||u.wangTargets[0]!==u.target||u.extra?.length)return;
  const p=g.players.find(t=>t.general?.versionKey===wangHero.versionKey),target=g.players[u.target],source=g.players[u.actor],card=def(g,u);
  if(!p||p.life!=="alive"||!has(p,jiejianKey)||source===p||target===p||target?.life!=="alive"||source.life!=="alive"||
@@ -47,7 +47,7 @@ export function wangExpire(g:Game,seat:number){
 }
 const req=(x:unknown,s:string)=>{if(!x)throw Error("Wang Jing redirect witness: "+s)};
 export function checkWangRedirect(before:Game,next:Game,a:Action){
- if(before.scenario.id!==wangRedirectHostId)return;
+ if(before.scenario.id!==wangRedirectHostId&&before.scenario.id!==wangRewardHostId)return;
  const q=before.prompt,e=q?.kind==="pick"&&a.type==="choose"?q.options[a.index]?.steps[0]:undefined;
  const events=next.events.filter(x=>x.seq>before.sequence),cues=events.filter(x=>x.type==="skill"&&x.origin?.versionKey===wangHero.versionKey&&x.origin.skillId==="sk-13881"&&x.origin.branchId==="redirect");
  if(e?.kind!=="wangRedirect"){req(!cues.length,"no spontaneous redirect");return;}

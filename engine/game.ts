@@ -1,3 +1,4 @@
+import {wangReward,checkWangReward} from "./abilities/wangjing-reward.ts";
 import {wangExpire,checkWangRedirect} from "./abilities/wangjing-redirect.ts";
 import {wangGiftOffer,checkWangGift} from "./abilities/wangjing-gift.ts";
 import {wangCommit} from "./abilities/wangjing-zujin.ts";
@@ -281,6 +282,7 @@ function advance(g: Game) {
       case "phaseBody": phaseBody(g, e.phase); break;
       case "resume": resume(g); break;
       case "next": {
+        wangReward(g,g.turn.seat);
         wangExpire(g,g.turn.seat);
         if(g.h109c)fumanEnd(g,g.turn.seat);
         const extra = g.extraTurns.pop();
@@ -334,6 +336,7 @@ function fork(g: Game): Game {
     ...g, ruleMarks:[...g.ruleMarks], journal:[], revision: g.revision + 1, prompt: null, changes:g.players.map(()=>[]), edits:g.players.map(()=>[]), modes:[], bonuses:0, transfers:[], ticks:[], deaths:[], initialOrder:[],
     ...(g.mouCreated?{mouCreated:[]}:{}),...(g.mouConsumed?{mouConsumed:[]}:{}),...(g.mouDamage?{mouDamage:[]}:{}),
     ...(g.haoReceipts?{haoReceipts:[]}:{}),
+    ...(g.wangRewards?{wangRewards:[]}:{}),
     ...(g.enduranceUse?{enduranceUse:undefined}:{}),
     ...(g.rotated!=null?{rotated:undefined}:{}),
     ...(g.camps?{camps:[]}:{}),
@@ -474,6 +477,7 @@ export function transition(previous: Game, input: Action) {
   advance(g);
   checkWangGift(previous,g,action);
   checkWangRedirect(previous,g,action);
+  checkWangReward(previous,g,action);
   if(previous.attempts || action.type==="activate")rememberDecline(previous,g,action);
   if (before) {
     const c=command(action);

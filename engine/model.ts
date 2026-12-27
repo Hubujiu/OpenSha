@@ -343,6 +343,7 @@ export type GameEvent = EventData & { seq: number; turn: number };
 
 export interface Game {
   wangGift?:import("./abilities/wangjing-gift.ts").WangGiftState;
+  wangRewards?:import("./abilities/wangjing-reward.ts").WangRewardReceipt[];
   mouTickets?:readonly MouTicket[];
   mouCreated?:MouTicket[];
   mouConsumed?:MouConsume[];
