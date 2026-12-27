@@ -4,7 +4,7 @@ import {mkdirSync,writeFileSync} from "node:fs";
 import {spawnSync} from "node:child_process";
 import {chooseBotAction,newMatch,perspective,submit,restore,encode,checkState} from "../engine/index.ts";
 import {trySubmit} from "../engine/match.ts";
-import {project,command} from "../engine/kernel.ts";
+import {project,command,authorize} from "../engine/kernel.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
 const version="msgs-14393-classic",mode=pilotIdentity(5,version),hash=x=>createHash("sha256").update(x).digest("hex");
 let m=newMatch(mode,1),seen=new Set(),events=[];
@@ -34,6 +34,8 @@ assert.ok(m.state.result);assert.deepEqual([...seen].sort(),["sk-14394/replace",
 assert.deepEqual(restore(mode,encode(m)).state,m.state);assert.equal(encode(restore(mode,encode(m))),encode(m));
 const bad=structuredClone(trace),pick=bad.moves.find(x=>x.action.kind===0&&x.action.stamp>6)??bad.moves.find(x=>x.action.kind===0);
 assert.ok(pick);pick.action.choice=9999;
+const badIndex=bad.moves.indexOf(pick);assert.throws(()=>authorize(badIndex===0?bad.initial:bad.moves[badIndex-1].next,pick.action));
+const hostOnly=process.argv.includes("--host-only");
 mkdirSync(".nsh/verify",{recursive:true});
 function run(t,name,reject){
  const path=".nsh/verify/lou-"+name+".trace.ndjson",bytes=JSON.stringify(t)+"\n";
@@ -41,5 +43,5 @@ function run(t,name,reject){
  const r=spawnSync("formal/.lake/build/bin/rules"+(process.platform==="win32"?".exe":""),["verify",path],{encoding:"utf8"});
  if(r.error)throw r.error;assert.equal(r.status,reject?1:0,r.stderr);return hash(bytes);
 }
-const negative=run(bad,"forged-pick",true),accepted=run(trace,"identity",false);
-console.log(JSON.stringify({version,seed:1,moves:m.state.revision,result:m.state.result,branches:[...seen],events,traceSha256:accepted,negativeSha256:negative,restoreSha256:hash(encode(m)),qualification:"no audio or formal hero signoff"}));
+const negative=hostOnly?null:run(bad,"forged-pick",true),accepted=hostOnly?null:run(trace,"identity",false);
+console.log(JSON.stringify({version,seed:1,moves:m.state.revision,result:m.state.result,branches:[...seen],events,traceSha256:accepted,negativeSha256:negative,restoreSha256:hash(encode(m)),hostOnly,leanAccepted:!hostOnly,leanNegativeRejected:!hostOnly,qualification:hostOnly?"host only; no Lean or hero signoff":"Lean replay and host; no audio or formal hero signoff"}));
