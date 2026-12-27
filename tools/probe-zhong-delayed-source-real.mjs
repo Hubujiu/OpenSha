@@ -77,7 +77,7 @@ for(let seed=1;seed<=128;seed++){
      const sourcePair=zHistory.find(x=>x.entry.action.stamp===checked.token);assert.ok(sourcePair);
      assert.ok(before.pilot.zhongSources.some(s=>s.token===checked.token&&s.card===checked.card));
      assert.ok(sourcePair.entry.next.pilot.zhongQueued.some(s=>s.token===checked.token&&s.card===checked.card));
-     assert.equal(next.pilot.zhongOffer[0]?.token,checked.token);assert.deepEqual(restore(mode,encode(m)).state,m.state);
+     if(checked.offered)assert.equal(next.pilot.zhongOffer[0]?.token,checked.token);else assert.equal(next.pilot.zhongOffer.length,0);assert.deepEqual(restore(mode,encode(m)).state,m.state);
      delayed={seed,stamp:cmd.stamp,command:cmd,prompt:{kind:q.kind,title:q.title,actor:q.actor},sourceCommand:sourcePair.entry.action,sourceQueued:sourcePair.entry.next.pilot.zhongQueued,sourceMoves:sourcePair.entry.next.transfers,priorPending:before.pilot.zhongSources,priorHurt:before.pilot.zhongHurt,priorPhase:before.phase,priorTurn:before.turn,priorResolving:before.resolving,checked,offer:next.pilot.zhongOffer,consumed:next.pilot.zhongConsumed,actualDamage:next.pilot.zhongDamage,actualHealth:next.people.map(p=>p.changes),ticks:next.ticks,moves:next.transfers,sourceEvent:m.state.events.find(e=>e.seq===checked.sourceSeq),nextPrompt:{kind:m.state.prompt?.kind,title:m.state.prompt?.title,actor:m.state.prompt?.actor},sourcePendingPrompt:sourcePair.entry.next.prompt};
      writeFileSync("zuoding-delayed-real-fixture.json",JSON.stringify({prefix:zHistory,delayed}));
      console.log("ZUODING_DELAYED_REAL "+JSON.stringify(delayed));
