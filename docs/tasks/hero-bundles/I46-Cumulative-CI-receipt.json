@@ -1,0 +1,104 @@
+{
+  "schema": "opensha-cumulative-ci-receipt/1",
+  "candidate": {
+    "head": "0181c96fb4f4b11a1cd6178640eee6fcfc5020d0",
+    "tree": "38a427df1021df709037d8bdd1b3bcf065699fbe",
+    "actualCheckout": "04a6126fbb0a43cf32e656784dffcf994e08a746",
+    "actualCheckoutTree": "38a427df1021df709037d8bdd1b3bcf065699fbe",
+    "attestation": "Coordinator raw Git independently verified identical head and checkout tree"
+  },
+  "standard": {
+    "pr": 102,
+    "run": 52154611102,
+    "job": 161273267309,
+    "status": "success",
+    "code": {
+      "tests": 860,
+      "passed": 860,
+      "failed": 0,
+      "nshRuntime": "1m 5s",
+      "elapsedSeconds": 73.9
+    },
+    "proof": {
+      "status": "success",
+      "elapsedSeconds": 359.2,
+      "mandatoryDrivers": [
+        {
+          "versionKey": "msgs-3170-classic",
+          "driver": "tools/verify-h4b-cao-xiu.mjs",
+          "requiredRealTerminalGames": 2,
+          "requiredForgedChoicesRejected": 2
+        },
+        {
+          "versionKey": "msgs-14393-classic",
+          "driver": "tools/verify-lou.mjs",
+          "requiredRealTerminalGames": 2,
+          "requiredMutationsRejected": 6
+        }
+      ],
+      "qualification": "Actual standard proof success and exact mandatory driver sequence prove driver assertions were required and returned success. Full CI log does not print per-seed exact trace SHA or move counts; independently observed exact same-tree host data below remains separate.",
+      "individualLeanTraceSha256": null,
+      "individualLeanMoveCount": null
+    }
+  },
+  "sourceFailure": {
+    "head": "994fb02d913a9f14b6fe6f8130e1e48f2869d825",
+    "run": 52153224087,
+    "job": 161268789170,
+    "codeTests": 860,
+    "vmOutputsMatched": 17664,
+    "reason": "old prefix FromJson missing louSpent; fixed one kernel projection file emitting four canonical defaults"
+  },
+  "structure": {
+    "run": 52154367046,
+    "job": 161272493988,
+    "tests": 27,
+    "pass": 27,
+    "receipt": "1aa71463d1c6ef30a1341c8b2654f12db766d0f4"
+  },
+  "decoder": {
+    "run": 52154209609,
+    "job": 161271985102,
+    "actualFramePositive": 4,
+    "actualMissingFieldNegative": 8,
+    "receipt": "1aa71463d1c6ef30a1341c8b2654f12db766d0f4"
+  },
+  "sameTreeHost": {
+    "run": 52154421695,
+    "job": 161272667679,
+    "actualTerminalGames": 4,
+    "moves": 1204,
+    "caoXiuActualMoves": 488,
+    "louActualMoves": 716,
+    "caoXiuNormalized490FramesMatchPrevious": true,
+    "louActualSixHostMutants": true,
+    "receipt": "c32aef85ff113eeffc8471665fbb4b6719b2e038"
+  },
+  "driverSourceBlobs": [
+    {
+      "path": "tools/verify.mjs",
+      "blob": "db02aaf70dc65d343108f6a8cb55dd5f98158771"
+    },
+    {
+      "path": "tools/verify-h4b-cao-xiu.mjs",
+      "blob": "291dd5a5a1aaa6bf816236bd27e67858a15eb486"
+    },
+    {
+      "path": "tools/verify-lou.mjs",
+      "blob": "234b217ace9d39ecdc018d646bd025fc667f6aa8"
+    },
+    {
+      "path": "tools/ci.mjs",
+      "blob": "69c7fd81c01bbbacffcca8faf2e4815fd4785ca7"
+    },
+    {
+      "path": "engine/kernel.ts",
+      "blob": "99301cc4615945b05145a73da9331b516c8fdca0"
+    },
+    {
+      "path": "formal/OpenSha/Pilot.lean",
+      "blob": "df4bda0979612639749d12c59aef59f203231dca"
+    }
+  ],
+  "qualification": "Cumulative 46 identity program code/proof passed. Source limitations remain, no media/rights/independent whole-hero signoff, historical ranked not inferred, no merge or deploy."
+}
