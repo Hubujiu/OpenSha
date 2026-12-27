@@ -1,3 +1,5 @@
+import {canMuster} from "./abilities/pilot-windows.ts";
+import {musterSkill} from "./abilities/pilot-contract.ts";
 import {rongKey,zhangNi} from "./abilities/rong-binding.ts";
 import {rongReady} from "./abilities/rong.ts";
 import {shizhi} from "./abilities/h2/wurong.ts";
@@ -351,6 +353,7 @@ function activeSkills(g: Game, p: Player) {
   const males = others.filter(t => shownGeneral(t)?.gender === "男");
   const own = p.hand.length + Object.keys(p.equipment).length;
   const ready = (name: string) => has(p, name) && !g.turn.flags.includes(name);
+  if(canMuster(g,p))out.push(musterSkill.key);
   if(rongReady(g,p))out.push(rongKey);
   if(grantReady(g,p))out.push(grantKey);
   if (p.general?.versionKey)out.push(...fleetActions(g,p));
@@ -467,6 +470,11 @@ export function legalActions(g: Game): Action[] {
       }
     }
     playChoices(g,p,materials(g,p,q),list,true);
+    if(g.commandHero?.restricted===g.turn.number)for(let i=list.length-1;i>=0;i--){
+      const a=list[i];
+      if(a.type==="play" && (a.target!==null && a.target!==q.actor || a.extra?.some(t=>t!==q.actor) ||
+         ["万箭齐发","南蛮入侵","桃园结义","五谷丰登"].includes(def(g,a).name)))list.splice(i,1);
+    }
     if(canDeclare(g,q))list.push({...stamp,type:"activate",name:"蛊惑"});
     for (const r of activeRules(g,p.seat)) list.push({...stamp,type:"activate",name:activeName(r.id)});
     for (const name of activeSkills(g, p)) list.push({ ...stamp, type: "activate", name });

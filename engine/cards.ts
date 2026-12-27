@@ -99,6 +99,8 @@ export function checkScenario(s: Scenario) {
   for(const h of s.identity?.generals??[]){
     const pilot=pilotRoster.find(row=>row.name===(h.versionKey??h.name));
     if(!pilot && h.versionKey===undefined)continue;
+    if(h.versionKey==="msgs-3670-classic" && s.rulePack!==undefined)
+      throw new Error("Command pilot requires standard rules");
     if(h.versionKey==="msgs-13237-classic" && book.rules.some(r=>
       ["@cardName","@canGain","@canGift","@canPay"].includes(r.point)))
       throw new Error("Unsupported Wurong overrides");

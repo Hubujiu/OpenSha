@@ -137,6 +137,17 @@ structure Death where
   stop : Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
+structure Pilot where
+  tag : String := ""
+  shown : Nat := 0
+  spent : Bool := false
+  blocked : Bool := false
+  range : Nat := 0
+  extra : Nat := 0
+  boost : Bool := false
+  banned : List Nat := []
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
 structure Frame where
   revision : Nat
   turn : Nat
@@ -183,6 +194,7 @@ structure Frame where
   borrowUse : Bool
   rongBranch : String
   rongTarget : Nat
+  pilot : Pilot
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
 namespace Frame

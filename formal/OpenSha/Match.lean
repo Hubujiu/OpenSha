@@ -49,7 +49,7 @@ def waiting (r : Nat) : Person :=
   ⟨r,4,4,0,[],[],[],[],[],false,Status.cleared,false,false,0,[],"",[],[]⟩
 def fresh (roles : List Nat) : Frame :=
   ⟨0,0,0,0,0,0,1,0,3,0,roles.map waiting,List.range 162,[],[],[],Usage.fresh,[],0,
-    (List.range roles.length).map (fun i => (Roster.names.drop (i*3)).take 3),0,0,[],false,0,0,[],[],[],[],0,0,false,[],[],[],false,[],[],[],[],0,0,false,"",0⟩
+    (List.range roles.length).map (fun i => (Roster.names.drop (i*3)).take 3),0,0,[],false,0,0,[],[],[],[],0,0,false,[],[],[],false,[],[],[],[],0,0,false,"",0,{}⟩
 def modes := [[0,1,3,2],[0,1,3,2,2],[0,1,3,2,2,2],[0,1,3,1,2,2,2],
   [0,1,3,1,2,2,2,2],[0,1,3,1,3,2,2,2]]
 

@@ -1,3 +1,4 @@
+import {windowAt} from "./tests/window-pilot.ts";
 import {rongAt} from "./tests/rong-pilot.ts";
 import {atlasAt} from "./tests/atlas-pilot.ts";
 import {open,expect,test} from "nsh/test";
@@ -60,4 +61,19 @@ test("[sk-13244] 界张嶷 · resume after sealed choices and complete the blind
   const saved=load(app.storage()[SAVE_KEY]);
   expect(saved.state.players[1].hand.length).toBe(5);
   expect(saved.state.events.filter(e=>e.type==="skill" && e.origin?.branchId==="exchange")).toHaveLength(1);
+});
+
+test("[sk-3676] 羊祜 · resume a real draft and equip through 戎备",async()=>{
+  const app=await open("./App.tsx",{width:1280,height:720,clock:{time:1},
+    storage:{[SAVE_KEY]:encode(windowAt(1,5))}});
+  await app.press("启动游戏");
+  await app.waitFor("id:resume");
+  await app.press("id:resume");
+  await app.waitFor("id:board");
+  await app.press("id:skill-msgs-3670-classic/sk-3676");
+  await app.press("id:choice-0");
+  await app.waitUntil(()=>JSON.parse(app.storage()[SAVE_KEY]).moves.length===7);
+  const saved=load(app.storage()[SAVE_KEY]);
+  expect(Object.keys(saved.state.players[0].equipment)).toHaveLength(5);
+  expect(app.shows("id:skill-msgs-3670-classic/sk-3676")).toBe(false);
 });

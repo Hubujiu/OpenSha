@@ -11,3 +11,4 @@ import OpenSha.Ruleset.Authority
 import OpenSha.Fleet
 import OpenSha.Atlas
 import OpenSha.Rong
+import OpenSha.Pilot

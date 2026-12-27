@@ -339,7 +339,9 @@ def activate (s : Frame) (p : Person) (name : String) :=
   else if name = "激将" then p.role == 0 && has p name && s.callAllowed
   else !s.flags.contains name &&
     (if name = "木牛流马" then p.treasure && !p.hand.isEmpty
-     else (name == "msgs-13237-classic/sk-13244" && p.general == "msgs-13237-classic" &&
+     else (name == "msgs-3670-classic/sk-3676" && p.general == "msgs-3670-classic" &&
+       s.actor == s.owner && !s.pilot.spent && s.people.any (fun t => t.life == 0 && t.equipment.length < 5)) ||
+       (name == "msgs-13237-classic/sk-13244" && p.general == "msgs-13237-classic" &&
        s.actor == s.owner && (s.people.filter (·.life == 0)).length > 1) ||
        grantReady s p name || fleetReady s p name || (has p name && ["苦肉","制衡","仁德","反间","青囊","结姻","离间"].contains name) ||
        s.book.any fun r => name == activatedName r.id && canInvoke s r.id)
@@ -347,7 +349,9 @@ def activate (s : Frame) (p : Person) (name : String) :=
 def cardOrSkill (s : Frame) (p : Person) (c : Command) : Bool :=
   match c.kind with
   | 1 => activate s p c.name
-  | 2 => (policy s c && bounds s p c) && material s p c && decide (shape.code.eval (shapeArgs s p c) = 1) && targets s c
+  | 2 => (!s.pilot.blocked || (c.targets.all (· == s.actor) &&
+      !["万箭齐发","南蛮入侵","桃园结义","五谷丰登"].contains (effective c))) &&
+      (policy s c && bounds s p c) && material s p c && decide (shape.code.eval (shapeArgs s p c) = 1) && targets s c
   | 3 => policy s c && recast s p c
   | 6 => (policy s c && bounds s p c) && material s p c &&
     decide (reply.code.eval [s.demand,tag (effective c),s.actor,s.patient] = 1)

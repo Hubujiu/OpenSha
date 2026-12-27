@@ -1,0 +1,33 @@
+import type {Game,Player,Option} from "../model.ts";
+import {skillKey} from "./skill-bundles.ts";
+import {has} from "./loadout.ts";
+import {emit,pick} from "../zones.ts";
+
+function printed(versionKey:string,id:string,title:string){
+  return {versionKey,id,key:skillKey(versionKey,id),title};
+}
+export const commandHero="msgs-3670-classic";
+export const ming=printed(commandHero,"sk-3674","明伐");
+export const musterSkill=printed(commandHero,"sk-3676","戎备");
+export const loyalty=printed("msgs-2973-classic","sk-4835","忠勇");
+export const raid=printed("msgs-12409-classic","sk-12410","奔袭");
+export const commandSkills=[ming,musterSkill];
+export const nativeSkills=[...commandSkills,loyalty,raid];
+type Skill=ReturnType<typeof printed>;
+
+export function owner(g:Game,p:Player,skill:Skill){
+  return !!g.scenario.identity && !g.draft && p.general?.versionKey===skill.versionKey &&
+    p.life==="alive" && !p.concealed && has(p,skill.key) && g.turn.seat===p.seat;
+}
+export function publish(g:Game,actor:number,s:Skill,branchId:string){
+  if(!owner(g,g.players[actor],s))throw Error("Pilot skill owner mismatch");
+  emit(g,{type:"skill",actor,name:s.title,origin:{versionKey:s.versionKey,skillId:s.id,sourceId:"printed",branchId}});
+}
+
+// Options contain immutable server-only continuations. Only the seat that
+// answers gets labels. The replay stores its normal revision-stamped index.
+export function ballot(g:Game,skill:Skill,actor:number,title:string,options:Option[],cancel=false){
+  if(!owner(g,g.players[g.turn.seat],skill) || !options.length ||
+    g.players[actor]?.life!=="alive")throw Error("Invalid private ballot");
+  pick(g,actor,skill.title+" · "+title,cancel?[...options,{label:"放弃",steps:[]}]:options);
+}

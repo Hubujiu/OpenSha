@@ -1,3 +1,4 @@
+import {commandHero,musterSkill} from "./abilities/pilot-contract.ts";
 import {rongKey,zhangNi} from "./abilities/rong-binding.ts";
 import { aliasOf,permission,hasPolicy,decide,inRange,rangeModified } from "./ruleset/permissions.ts";
 import { afterPayment, statQuery, activeName, canInvoke, distanceQuery } from "./ruleset/core.ts";
@@ -115,6 +116,8 @@ function activate(s: Frame, p: Person, name: string) {
   if (s.prompt === 5) return lord && (name === "护驾" && s.demand === 1 || name === "激将" && s.demand === 2);
   if (name === "激将") return lord;
   if (s.flags.includes(name)) return false;
+  if(name===musterSkill.key)return p.general===commandHero && !s.pilot.spent && s.actor===s.owner &&
+    s.people.some(t=>t.life===0 && t.equipment.length<5);
   if(name===rongKey)return p.general===zhangNi && s.actor===s.owner && s.people.some(t=>t!==p && t.life===0);
   if(name===grantKey){
     if(p.general!==peiXiu.versionKey || s.actor!==s.owner)return false;
@@ -139,6 +142,8 @@ export function validIntent(s: Frame, c: Command) {
   if (!p) return false;
   if (c.kind === 1) return activate(s,p,c.name);
   if (!material(s,p,c)) return false;
+  if(c.kind===2 && s.pilot.blocked && (c.targets.some(i=>i!==c.actor) ||
+    ["万箭齐发","南蛮入侵","桃园结义","五谷丰登"].includes(effective(c))))return false;
   if(hasPolicy(s.book)){
     const permit=permission(s.book,s.actor,()=>rulesView(s),id=>({name:catalog[id][0],family:families[catalog[id][1]]}));
     const name=c.kind===3?"铁索连环":effective(c), family=familyByName.get(name);

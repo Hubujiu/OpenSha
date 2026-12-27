@@ -1,21 +1,16 @@
 {
   "versionKey": "msgs-3670-classic",
   "source": "../deliveries/msgs-3670.json",
-  "skills": [
-    "sk-3674",
-    "sk-3676"
-  ],
-  "identityPlayable": false,
+  "mode": "identity-pilot-1-5-msgs-3670-classic",
+  "enabledByDefault": false,
+  "skills": ["sk-3674","sk-3676"],
   "verification": {
-    "stage": "isolated equipment ledger",
-    "command": "nsh test tests/msgs-3670.test.ts"
+    "behavior": "nsh test tests/window-pilot.test.ts",
+    "identity": "node tools/verify-windows.mjs",
+    "seedsAndPolicy": [[1,0],[1,1],[0,0],[6,1]],
+    "moves": 1100,
+    "application": "nsh test HeroPilot.test.tsx --target web"
   },
-  "pending": [
-    "identity wiring",
-    "full replay",
-    "independent review",
-    "portrait rights",
-    "voice review"
-  ],
+  "pending": ["non-stock equipment sources", "independent rules review", "Windows native", "portrait rights", "voice review"],
   "accepted": false
 }

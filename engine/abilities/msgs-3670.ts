@@ -1,3 +1,4 @@
+import {ming,musterSkill,publish} from "./pilot-contract.ts";
 import type {Game,Player} from "../model.ts";
 import type {Slot} from "../cards.ts";
 import {has} from "../rules.ts";
@@ -27,7 +28,7 @@ export function declare(g:Game,s:Command,seq:number,card:number){
   if(!ready(g,s) || g.turn.phase!=="end" || seq!==g.sequence || s.shown ||
     !owned(g.players[s.actor]).includes(card))return false;
   s.shown={turn:g.turn.number,card};
-  announce(g,s.actor,"明伐");
+  if(g.scenario.identity)publish(g,s.actor,ming,"show");else announce(g,s.actor,"明伐");
   emit(g,{type:"reveal",actor:s.actor,card});
   return true;
 }
@@ -62,10 +63,15 @@ export function compare(g:Game,s:Command,seq:number,answer:{target:number;other:
   const {target,other}=answer,t=g.players[target],card=m.card;
   if(actor===target || t?.life!=="alive" || !t.hand.includes(other) || has(t,"谦节"))return;
   delete s.shown;
-  announce(g,actor,"明伐");
+  if(g.scenario.identity)publish(g,actor,ming,"duel");else announce(g,actor,"明伐");
   emit(g,{type:"reveal",actor,card});
   emit(g,{type:"reveal",actor:target,card:other});
-  const a=boosted(printed(g,p,card).rank),b=printed(g,t,other).rank;
+  const original=printed(g,p,card).rank;
+  const a=boosted(original),b=printed(g,t,other).rank;
+  if(g.scenario.identity){
+    publish(g,actor,ming,"boost");
+    publish(g,actor,ming,a>b?"won":"blocked");
+  }
   payment(g,cost(actor,"明伐",[card]));
   payment(g,cost(target,"明伐",[other]));
   if(a<=b){
@@ -76,7 +82,7 @@ export function compare(g:Game,s:Command,seq:number,answer:{target:number;other:
   wonClash(g,actor,target,[card,other]);
   const options=zoneOptions(g,actor,target,true,false);
   if(options.length)pick(g,actor,"明伐 · 获得牌",options);
-  return {reward:a-1,actor,turn:g.turn.number};
+  return {reward:original-1,actor,turn:g.turn.number};
 }
 
 // Trusted single-use continuation after the chosen take resolves (or no card).
@@ -89,13 +95,16 @@ export function reward(g:Game,ticket:{reward:number;actor:number;turn:number}){
 
 const vacant=(p:Player,k:Slot)=>!p.disabled?.includes(k) && p.equipment[k]==null;
 export function muster(g:Game,s:Command,seq:number,target:number){
+  if(g.prompt?.kind==="play")return beginMuster(g,s,seq,target);
+}
+export function beginMuster(g:Game,s:Command,seq:number,target:number){
   const t=g.players[target],p=g.players[s.actor];
-  if(!ready(g,s) || g.turn.phase!=="play" || g.prompt?.kind!=="play" || g.sequence!==seq ||
-     spent(p,"戎备") || t?.life!=="alive")return;
+  if(!ready(g,s) || g.turn.phase!=="play" || g.sequence!==seq ||
+     spent(p,musterSkill.key) || t?.life!=="alive")return;
   const pending=slots.filter(k=>vacant(t,k));
   if(!pending.length)return;
-  spendOnce(p,"戎备");
-  announce(g,s.actor,"戎备");
+  spendOnce(p,musterSkill.key);
+  if(g.scenario.identity)publish(g,s.actor,musterSkill,"base");else announce(g,s.actor,"戎备");
   return {target,pending,turn:g.turn.number};
 }
 

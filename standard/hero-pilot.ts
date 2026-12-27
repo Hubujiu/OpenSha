@@ -1,3 +1,4 @@
+import {commandHero,commandSkills} from "../engine/abilities/pilot-contract.ts";
 import {rongSkills,zhangNi} from "../engine/abilities/rong-binding.ts";
 import type {General,Scenario} from "../engine/cards.ts";
 import {pilotRoster} from "../engine/generated.ts";
@@ -18,10 +19,13 @@ export const pilotRegistry=heroRegistry([
 ]);
 
 const active=new Map<string,readonly string[]>([
+  [commandHero,commandSkills.map(s=>s.key)],
   [zhangNi,rongSkills.map(s=>s.key)],
   [peiXiu.versionKey,atlasSkills.map(s=>s.key)],
   [wangJun.versionKey,fleetSkills.map(s=>s.key)],
 ]);
+
+export const pilotKeys=[...active.keys()];
 
 // The kernel and the DSL use the same qualified subscriptions. An enabled
 // module must agree with the corresponding generated Lean row in full.

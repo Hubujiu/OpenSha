@@ -1,3 +1,4 @@
+import {pilotPhase} from "./abilities/pilot-windows.ts";
 import {skipDraw} from "./abilities/h2/wurong.ts";
 import { returnSkill } from "./abilities/seizure.ts";
 import { creditDiscard,planPursuit } from "./abilities/endurance.ts";
@@ -56,6 +57,7 @@ function begin(g: Game, seat: Seat, extra = false) {
   g.ruleMarks = [];
   if (extra) g.turn.anchor = anchor;
   emit(g, { type: "turn", actor: seat });
+  if(p.general?.versionKey)pilotPhase(g,p,"start");
   if(g.scenario.training)enterCamp(g,p);
   if(g.contest) beginContestTurn(g,p);
   if (!extra) g.stack.push({ kind: "next", after: seat });
@@ -185,10 +187,14 @@ function phaseBody(g: Game, phase: Phase) {
       else draw(g, p, drawCount(g));
       break;
     }
-    case "play": resume(g); break;
+    case "play":
+      if(p.general?.versionKey)pilotPhase(g,p,"play");
+      if(!g.prompt)resume(g);
+      break;
     case "discard": resume(g); break;
     case "end":
       if (g.turn.wine) spend(g,"expire");
+      if(p.general?.versionKey)pilotPhase(g,p,"end");
       break;
   }
 }
@@ -276,6 +282,7 @@ function fork(g: Game): Game {
     ...(g.clashes?{clashes:[]}:{}),
     ...(g.stratagem?{stratagem:undefined}:{}),
     ...(g.disarms?{disarms:[]}:{}),
+    ...(g.commandHero?{commandHero:{...g.commandHero,...(g.commandHero.shown?{shown:{...g.commandHero.shown}}:{})}}:{}),
     ...(g.rongResult?{rongResult:undefined}:{}),
     ...(g.hits?{hits:[]}:{}),
     ...(g.settledHits?{settledHits:[]}:{}),

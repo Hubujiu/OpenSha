@@ -50,7 +50,7 @@ test("[msgs-3670-classic-sk-3674] 明伐 boost, win, replay, tie and cleanup",()
     if(!ticket || typeof ticket==="string")throw Error("expected win");
     reward(g,ticket);reward(g,ticket);
     expect(g.players[0].hand.length).toBe(1);
-    expect(g.scenario.cards[g.players[0].hand[0]].rank).toBe(8);
+    expect(g.scenario.cards[g.players[0].hand[0]].rank).toBe(6);
   }
   expect(JSON.stringify(a)).toBe(JSON.stringify(b));
   const {g,s,other}=opening(7,9);

@@ -26,7 +26,7 @@ theorem paid_material_allowed {s : Frame} {e : Entry} (ok : accepts s e)
     rcases card with play|play|play <;> simp [Intent.check,play,row] at h
   | some p =>
     rcases card with play|play|play <;> simp [-Test.correct,Intent.check,play,row,cardOrSkill] at h
-    · exact h.1.1.1.1
+    · exact h.1.1.1.2.1
     · exact h.1
     · exact h.1.1.1
 
@@ -88,7 +88,7 @@ theorem slash_bounds {s : Frame} {e : Entry} (ok : accepts s e)
   | none => simp [Intent.check,play,row] at h
   | some p =>
     simp [-Test.correct,Intent.check,play,row,cardOrSkill] at h
-    have b := h.1.1.1.2
+    have b := h.1.1.1.2.2
     simp [bounds,play,slash] at b
     exact ⟨p,rfl,b⟩
 
