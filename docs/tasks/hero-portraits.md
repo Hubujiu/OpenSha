@@ -2,7 +2,7 @@
 
 **按批次认领** · `collab/hero-portraits` · 基于 [main 的 bd7d310](https://github.com/Hubujiu/OpenSha/commit/bd7d3105ff3ea439def2ccb6c0c443714a705758) · 2026-12-27
 
-C11 已由 Hubujiu / Codex 认领，从何进开始。按[批次表](hero-portraits/batches/C11.csv)核对当前进度。各批武将以 [Studio 定稿](https://github.com/Hubujiu/OpenSha/blob/main/.agents/skills/opensha-art/references/studio.md)为准，旧水墨人物画风停用。
+Hubujiu / Codex 从 [C11 何进](hero-portraits/batches/C11.csv) 起认领后续 33 批的制作或核对工作。共 731 个版本键，含 X01、X02、Z01 的 34 条待核项。A01 至 C10 的分工保持不变。按下方批次表查进度。各批武将以 [Studio 定稿](https://github.com/Hubujiu/OpenSha/blob/main/.agents/skills/opensha-art/references/studio.md)为准，旧水墨人物画风停用。
 
 **每一位武将、每一个列出的版本都要有可交付的独立人物立绘。交无字母稿、透明人物与纸底分层、卡位预览、人物记录和授权凭据。** [BWIKI《武将图鉴》](https://wiki.biligame.com/msgs/武将图鉴)同时用于核对收录范围和逐张查找对应版本原画。
 
@@ -12,6 +12,8 @@ C11 已由 Hubujiu / Codex 认领，从何进开始。按[批次表](hero-portra
 2. 看图记下五官年龄、动作、衣甲主色、器物归属与握法、镜头、光向和背景事件。人物档案仅辅助查找与辨识。图鉴原画与文字草案冲突时以已核对的对应版本原画为准，禁止凭名字或草案自行补画。
 3. 按 [Studio 流程](https://github.com/Hubujiu/OpenSha/blob/main/.agents/skills/opensha-art/references/studio.md)做静态评审。图一为该版本原画，图二为孙尚香疾跑定稿，仅参考平滑度、体积光影和破框层次。记录实际输入顺序、提示词和修订，逐图对照原画。评审记录保留出处链接和署名，图鉴原图不入库。
 4. 评审图与正式游戏资源分开。需核对许可、构图、分层、人物辨识及留白，未经确认不能改为已交付、接入游戏或发布。
+
+[C11 待核](hero-portraits/batches/C11.csv)中，武安国与韩玄的经典形象文件均为相同的月下花枝剪影，劫煞星、天煞星和灾煞星只有头像或上传占位。找到对应版本的完整原画前暂停这五项。
 
 先看 [A01 现有 25 将](hero-portraits/batches/A01.csv) 或 [B01 四位神将](hero-portraits/batches/B01.csv)。两批的文字建议只供辨识。所有批次都要核对对应版本原画。
 
