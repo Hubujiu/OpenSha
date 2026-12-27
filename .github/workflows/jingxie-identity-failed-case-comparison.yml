@@ -31,7 +31,7 @@ jobs:
           function Test-Exact($root, $mode) {
             Push-Location $root
             try {
-              git rev-parse HEAD HEAD^{tree}
+              git rev-parse HEAD 'HEAD^{tree}' | Out-Host
               New-Item -ItemType Directory -Force .nsh/ci/reports | Out-Null
               $report = ".nsh/ci/reports/identity-$mode.xml"
               if ($mode -eq 'target') {
