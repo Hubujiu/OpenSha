@@ -130,3 +130,45 @@ test("valid WebP card metadata accepted; wrong RIFF length and fake chunk reject
   assert.equal(f.go().status,"pass");
   b.writeUInt32LE(20,4);assert.equal(imageSize(b),null);
 });
+
+function twoVersionFixtures({distinct=false,untrusted=false,pending=false}={}){
+  // Structural in-memory complete controls only. No actual hero receipt,
+  // reviewer authorization, audio file, or playback is created.
+  const one=make(),two=make(),v2="unit-2-classic",row2={...row,unit_key:"unit-2",version_key:v2,hero:"测试乙"};
+  const remap=x=>JSON.parse(JSON.stringify(x).replaceAll("unit-1","unit-2").replaceAll("测试甲","测试乙"));
+  const d2=remap(two.delivery),r2=remap(two.receipt);
+  r2.deliverySha256=record(d2).sha256;
+  const events=r2.modes.identity.playback.concat(r2.modes.ranked.playback).filter(x=>x.address.kind==="skill");
+  if(distinct)for(const e of events)e.eventId+="-version-two";
+  if(pending)events[0].started=false;
+  const deliveries=new Map([[v,record(one.delivery)],[v2,record(d2)]]),receipts=new Map([[v,one.review()],[v2,record(r2)]]);
+  const trust=[...one.trust(),...(!untrusted?[{versionKey:v2,candidateCommit:commit,reviewerId:r2.reviewerId,receiptSha256:record(r2).sha256}]:[])];
+  const read=one.options().read;
+  return {roster:[row,row2],deliveries,receipts,candidate:commit,trust,read,one,two:{row:row2,delivery:d2,receipt:r2},events};
+}
+test("cross-version reuse of an otherwise passing public skill event cannot count two heroes",()=>{
+  const baseline=process.env.GLOBAL_SKILL_EVENT_EXPECT_BASELINE==="1",f=twoVersionFixtures();
+  assert.deepEqual(f.roster.map(r=>evaluate(r,f.deliveries.get(r.version_key),f.receipts.get(r.version_key),f).status),["pass","pass"]);
+  const rows=report(f),reverse=report({...f,roster:f.roster.slice().reverse()});
+  assert.deepEqual(rows,reverse.reverse());
+  assert.deepEqual(rows.map(r=>r.status),baseline?["pass","pass"]:["pending","pending"]);
+  if(!baseline){
+    const expected=f.events.map(e=>"voice:cross-version-skill-event:"+digest(Buffer.from(e.eventId))).sort();
+    assert.deepEqual(rows[0].issues,expected);assert.deepEqual(rows[1].issues,expected);
+    for(const r of rows)for(const e of f.events)assert.ok(!r.issues.some(x=>x.includes(e.eventId)),"raw event ID leaked");
+  }
+  console.log(JSON.stringify({baseline,individuallyQualified:2,sharedSkillEventIds:f.events.length,batchPass:rows.filter(r=>r.status==="pass").length,batchPending:rows.filter(r=>r.status==="pending").length,actualMedia:false}));
+});
+test("different public skill IDs and shared lifecycle multi-viewer IDs remain valid",()=>{
+  const f=twoVersionFixtures({distinct:true});
+  // Non-skill lifecycle rows intentionally retain equal event IDs across
+  // different version viewers. Their one-event/multiple-viewer case is legal.
+  assert.deepEqual(report(f).map(r=>r.status),["pass","pass"]);
+});
+test("untrusted or independently pending claimant cannot poison a qualified event receipt",()=>{
+  for(const opts of [{untrusted:true},{pending:true}]){
+    const f=twoVersionFixtures(opts),rows=report(f);
+    assert.deepEqual(rows.map(r=>r.status),["pass","pending"]);
+    assert.ok(rows.every(r=>!r.issues.some(x=>x.startsWith("voice:cross-version-skill-event:"))));
+  }
+});
