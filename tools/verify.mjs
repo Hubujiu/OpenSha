@@ -1,5 +1,6 @@
 // Run from any working directory. Only Lean, its bundled standard library
 // and a recent Node with built-in TypeScript support are required.
+import {timedProofStage} from "./proof-timing.mjs";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -355,20 +356,20 @@ console.log("Both checkers rejected "+rejections+" modified traces. Checked "+st
   offers+" offered commands and "+movements+" physical transfers.");
 
 const {verifyConversions}=await import("./verify-conversions.mjs");
-verifyConversions(work,runner);
+timedProofStage("verifyConversions",()=>verifyConversions(work,runner));
 const { verifyContent } = await import("./verify-content.mjs");
-verifyContent(root,runner,work);
+timedProofStage("verifyContent",()=>verifyContent(root,runner,work));
 const {verifyCoreHooks}=await import("./probe-hooks.mjs");
-verifyCoreHooks(work,runner);
+timedProofStage("verifyCoreHooks",()=>verifyCoreHooks(work,runner));
 const {verifyBindings}=await import("./verify-bindings.mjs");
-verifyBindings(work,runner);
-verifyContests(runner,work);
+timedProofStage("verifyBindings",()=>verifyBindings(work,runner));
+timedProofStage("verifyContests",()=>verifyContests(runner,work));
 const {verifyRanked}=await import("./verify-ranked.mjs");
-verifyRanked(runner,work);
+timedProofStage("verifyRanked",()=>verifyRanked(runner,work));
 const {verifyTrials}=await import("./verify-trials.mjs");
-verifyTrials(runner,work);
+timedProofStage("verifyTrials",()=>verifyTrials(runner,work));
 const {verifySelections}=await import("./verify-selections.mjs");
-verifySelections(runner,work);
+timedProofStage("verifySelections",()=>verifySelections(runner,work));
 execFileSync(process.execPath,["tools/verify-hero-pilot.mjs"],{cwd:root,stdio:"inherit"});
 execFileSync(process.execPath,["tools/verify-atlas.mjs"],{cwd:root,stdio:"inherit"});
 execFileSync(process.execPath,["tools/verify-rong.mjs"],{cwd:root,stdio:"inherit"});
