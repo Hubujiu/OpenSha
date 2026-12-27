@@ -1,0 +1,79 @@
+{
+  "schema": "opensha-ci-checkout-tree-attestations/1",
+  "checkedAt": "2026-12-28T00:57:00+08:00",
+  "method": "Actual GitHub Actions checkout logs read by job ID, each exact tested synthetic merge commit and PR head fetched using Git data commit GET, compare tree SHA; no actual main merge. The result pertains to the tested exact source tree and stated job only; no whole-hero approvals, media rights or live dispatch.",
+  "receipts": [
+    {
+      "pr": "78",
+      "head": "5541b82921964e9c6f70cd6ce7e0dbac80cf0dff",
+      "checkout": "931ab5463a68bff01ec279b1aac1440db533d043",
+      "headTree": "7282485a70faa00d32d64c4e01bc623706514193",
+      "checkoutTree": "7282485a70faa00d32d64c4e01bc623706514193",
+      "equal": true,
+      "run": 52136651912,
+      "job": 161215724407,
+      "conclusion": "success",
+      "scope": "code/proof; cumulative jingxie v1-v3"
+    },
+    {
+      "pr": "79",
+      "head": "caa530cc4bb87a7e5f921ea129097419ac19a85e",
+      "checkout": "008fde36d1586d8b6ad3800419d8363e85a36e07",
+      "headTree": "505d4250928152ed59c1a6ef57a3bbe24c18de76",
+      "checkoutTree": "505d4250928152ed59c1a6ef57a3bbe24c18de76",
+      "equal": true,
+      "run": 52136829872,
+      "job": 161216284985,
+      "conclusion": "success",
+      "scope": "read-only guarded and snapshot smoke, 32/32; no live dispatch"
+    },
+    {
+      "pr": "85",
+      "head": "b7070fb48c4230cca69e7d53e66c64257354f58a",
+      "checkout": "8ed8503558bddb5cf383fcb9409cf63604b6ecfb",
+      "headTree": "e7f95e23f415cbb1ba7b632898885bf2d565792d",
+      "checkoutTree": "e7f95e23f415cbb1ba7b632898885bf2d565792d",
+      "equal": true,
+      "run": 52139684953,
+      "job": 161225473760,
+      "conclusion": "success",
+      "scope": "code/proof, Li Tong 2018 historical ranked isolated candidate"
+    },
+    {
+      "pr": "86",
+      "head": "cdd78a395da031a33bc16707a8542b3d50db311e",
+      "checkout": "1e573a6323e39936cfead05d9e72f9306f2da08a",
+      "headTree": "ef9b7104f05ff01c585b80472482474da9cd00a2",
+      "checkoutTree": "ef9b7104f05ff01c585b80472482474da9cd00a2",
+      "equal": true,
+      "run": 52139971199,
+      "job": 161226382422,
+      "conclusion": "success",
+      "scope": "code/proof, corrected Zhen Ji isolated candidate"
+    },
+    {
+      "pr": "83",
+      "head": "0051be7c7342ab0c98e7828a51e6d1b7b0715f54",
+      "checkout": "dc577ccc90cd441e6520e3e56e1d7ce19c590333",
+      "headTree": "1cfa634dd6d1fba785b4157715e9af9a426391a7",
+      "checkoutTree": "1cfa634dd6d1fba785b4157715e9af9a426391a7",
+      "equal": true,
+      "run": 52139567345,
+      "job": 161225081307,
+      "conclusion": "success",
+      "scope": "code/proof, source-corrected Hao Zhao isolated candidate"
+    },
+    {
+      "pr": "81",
+      "head": "f299dfdbe0c83a69130da26a17a61fcd911f805d",
+      "checkout": "da12554669dce4f44ea4fdb02e1fa0578bb57523",
+      "headTree": "0716629d0ede9dc926107d2cb7125ae71cfd02ed",
+      "checkoutTree": "0716629d0ede9dc926107d2cb7125ae71cfd02ed",
+      "equal": true,
+      "run": 52139112072,
+      "job": 161223626827,
+      "conclusion": "failure",
+      "scope": "code registry/ordering failures; proof not executed"
+    }
+  ]
+}
