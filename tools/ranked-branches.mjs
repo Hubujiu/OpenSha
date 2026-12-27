@@ -12,6 +12,24 @@ import {guoDecision} from "../tests/guo-pilot.ts";
 import {rankedDecision} from "../tests/ranked-pilot.ts";
 
 export function branchRuns(scenario){
+  if(scenario.contest==="pairs" && scenario.ranked?.versionKey==="msgs-2153-classic"){
+    return [[42,"decline"],[46,"decline"],[46,"equal"]].map(([at,policy])=>{
+      const seed=5,key=scenario.ranked.versionKey;
+      let m=newMatch(scenario,seed);
+      while(m.state.revision<at)m=submit(m,decideH4(m.state,key,0));
+      const before=m.state,q=before.prompt;
+      assert.ok(q.kind==="pick"&&q.actor===0);
+      const index=policy==="equal"?q.options.findIndex(o=>o.target===2):q.options.length-1;
+      assert.ok(index>=0);
+      m=submit(restore(scenario,encode(m)),{type:"choose",actor:q.actor,at,index});
+      const events=m.state.events.filter(e=>e.seq>before.sequence&&e.origin?.versionKey===key);
+      if(policy==="equal"){
+        assert.deepEqual(events.map(e=>e.origin.branchId),["draw"]);
+        assert.equal(m.state.players[2].hand.length,m.state.players[2].maxHp);
+      }else assert.deepEqual(events,[]);
+      return {seed,inputs:m.moves};
+    });
+  }
   if(scenario.contest==="pairs" && scenario.ranked?.versionKey==="msgs-1065-classic"){
     const seed=37,key=scenario.ranked.versionKey;
     let m=newMatch(scenario,seed);
