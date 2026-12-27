@@ -1,0 +1,49 @@
+{
+  "schema": "opensha-historical-chen-generic-strategy-diagnostic/1",
+  "old": "a566da41e10ad60bc79214d95f7bac5d953d363f",
+  "candidate": "38994ad9eeb2adb6474df4bfae62e5bcb0f20364",
+  "diagnosticSource": "5027a0298422ca0d2ec1cc5255341cb2180c7fe8",
+  "workflow": "846955336bb443cfdbce6cb4e52d3c32dd8c14fd",
+  "run": 52184553226,
+  "job": 161369671897,
+  "actual": {
+    "old": {
+      "accepted": false,
+      "revision": 184,
+      "action": {
+        "name": "",
+        "stamp": 184,
+        "actor": 0,
+        "kind": 3,
+        "choice": 0,
+        "costs": [
+          116
+        ],
+        "targets": []
+      },
+      "prompt": "play",
+      "title": null,
+      "error": "Identity kernel rejected Chen exact paid judgment, retrial, result and reward ledger"
+    },
+    "candidate": {
+      "accepted": false,
+      "revision": 184,
+      "action": {
+        "name": "",
+        "stamp": 184,
+        "actor": 0,
+        "kind": 3,
+        "choice": 0,
+        "costs": [
+          116
+        ],
+        "targets": []
+      },
+      "prompt": "play",
+      "title": null,
+      "error": "Identity kernel rejected Chen exact paid judgment, retrial, result and reward ledger"
+    }
+  },
+  "qualification": "same legal host offered generic bot path rejected identically by pre-existing Chen checker; root cause not yet established; independent from Yang adaptation; not a successful generic play or old hero full quality",
+  "disposition": "preserve failure; compatibility gate uses original separately verified producer action driver, no modification to Chen runtime or proof"
+}
