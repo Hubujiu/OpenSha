@@ -289,7 +289,8 @@ export type DamageEffect = {
 export type EventData =
   | { type: "turn" | "death" | "dying" | "selected" | "penalty"; actor: Seat }
   | { type: "skill"; actor: Seat; name: string;
-      origin?:{versionKey:string;skillId:string;sourceId:"printed";branchId:string} }
+      origin?:{versionKey:string;skillId:string;sourceId:"printed";branchId:string} |
+        {versionKey:"msgs-3004-classic";skillId:"sk-3007";sourceId:"derived";branchId:"base"} }
   | { type: "take"; actor: Seat; target: Seat; card: CardId | null; obtain: boolean }
   | { type: "judge"; actor: Seat; name: string; card: CardId }
   | { type: "phase" | "skip"; actor: Seat; phase: Phase }

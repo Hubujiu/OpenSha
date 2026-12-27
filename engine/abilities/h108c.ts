@@ -38,7 +38,7 @@ function announce(g:Trial,name:string){
   const {owner:actor,versionKey}=g.h108c!;
   const row=h108c.find(r=>r.versionKey===versionKey)!;
   const skillId=(row.skills as Record<string,string>)[name];
-  const event={type:"skill" as const,actor,name,origin:{versionKey,skillId,sourceId:"printed",branchId:"base"}};
+  const event={type:"skill" as const,actor,name,origin:{versionKey,skillId,sourceId:"printed" as const,branchId:"base"}};
   emit(g,event);
 }
 // Compare against the trusted private snapshot, never accept a client counter.

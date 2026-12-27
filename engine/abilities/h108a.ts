@@ -30,10 +30,10 @@ function profile(g:Board,owner:number,key:string){
     (!g.scenario.training && !g.scenario.identity) || g.draft || g.result)return false;
   const row=profilesA.find(r=>r.versionKey===key);
   if(!row || !exactSeat(g,owner,key))return false;
-  const initial=g.scenario.identity?g.scenario.identity.generals.find(h=>h.name===row.name):g.scenario.seats[owner]?.general;
+  const initial=g.scenario.identity?g.scenario.identity.generals.find(h=>h.versionKey===key):g.scenario.seats[owner]?.general;
   for(const h of [initial,g.players[owner].general]){
-    if(h?.name!==row.name || h.faction!=="蜀" || h.hp!==row.hp || h.gender!==row.gender ||
-      h.portable?.length || (h.skills.length && JSON.stringify(h.skills)!==JSON.stringify(row.skills)))return false;
+    if(h?.versionKey!==key || h.name!==row.name || h.faction!=="蜀" || h.hp!==row.hp || h.gender!==row.gender ||
+      h.portable?.length || JSON.stringify(h.skills)!==JSON.stringify(g.players[owner].general!.skills))return false;
   }
   return true;
 }
@@ -51,7 +51,9 @@ function active(g:Board,key:string,skill:string,dying=false){
   return s;
 }
 function announce(g:Board,s:State,name:string,skillId:string){
-  const origin={versionKey:s.versionKey,skillId,sourceId:name==="枭姬"?"derived":"printed",branchId:"base"};
+  const origin=s.versionKey==="msgs-3004-classic" && skillId==="sk-3007"
+    ? {versionKey:s.versionKey,skillId,sourceId:"derived",branchId:"base"} as const
+    : {versionKey:s.versionKey,skillId,sourceId:"printed",branchId:"base"} as const;
   const e={type:"skill" as const,actor:s.owner,name,origin};
   emit(g,e);
 }
