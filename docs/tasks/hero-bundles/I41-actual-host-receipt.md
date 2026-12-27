@@ -1,0 +1,7 @@
+# Actual cumulative41 short host-only receipt
+
+Fixed candidate66483afd53f14998693e4fb0d88c675da39413c7/tree705aacf905a98bab856b63dcabe2ef19093f564d checked out detached in [actual host-only run](https://github.com/Hubujiu/OpenSha/actions/runs/52147931692/job/161251861035) with wrapper source dfa07042b017a3c0e650eb8920254f12ecdc72b1; two wrappers temporarily extracted, run under Node, removed. No Lean/NSH invoked; original candidate unchanged. Actual two printed summaries preserved.
+
+Mou Xiahou Yuan: four terminal host matches 228/228/281/365 =1102 moves, 4197ms, masks7/5/1/0, five host mutants rejected (includes forged old Ren4 code). Real classic Cao Ren control seed0 offer revision44 actor4: confirmed code4, decline no edit, no 5/6 status, restored and stale rejected, explicitly forged 5/6 rejected, public accepted origin1/declined0. Hao Zhao: five terminal host matches305/222/298/365/234=1424 moves,3733ms, four host mutants rejected, high-hand delta -1 not old -2. Exact new host trace/save hashes and observed policy metrics in JSON. These are actual short host receipts for this exact cumulative tree, not borrowed from d7ceb or old producer runs.
+
+Standard #95 full candidate still needs actual code/Lean; do not substitute these host SHA values for a separate Lean run unless exact actual evidence says so. Full independent portrait/audio/rights/actual playback and hero signoff not passed. No main merge/deployment.
