@@ -1,0 +1,104 @@
+{
+  "schema": "opensha-host-preflight/1",
+  "kind": "host-only",
+  "candidateCommit": "de60d4117991b2e42c372804862fd2826cbba928",
+  "candidateTree": "d7ee353e8811cecd8a04700266cdff4e60172527",
+  "baseline": "51d3e6624b331b6d195935b35f23657c9b4cf69e",
+  "workflowCommit": "e7114e4927345e8c7b189840b7e88f577dde3004",
+  "wrapperCommit": "4b76ba4dd03b80ec5d5496662f035416630821be",
+  "runId": 52151668750,
+  "jobId": 161263787180,
+  "status": "success",
+  "hostMilliseconds": 1141,
+  "lean": "not-run",
+  "sourceCandidate": "a21bfb1b0fb9dcf69e43bc0285b8c89ab22bdcab",
+  "sourceModuleCommit": "eba1c5a3b9ae28d727d21f79f9ca9624c139527e",
+  "sourceReceiptCommit": "ca47b102604f3be77ea2f1fbee9acf829cf44c53",
+  "sourceReceipt": "docs/tasks/hero-bundles/acceptance/msgs-3170-classic.json",
+  "sourceBindingCommit": "7d7ce5ec70cdca6965483884561af4c497315644",
+  "sourceBindingBlob": "f85eef54958dbbc1dee8e71ed1e66240b1b6abbb",
+  "versionKey": "msgs-3170-classic",
+  "revision": 27145,
+  "sourceURL": "https://wiki.biligame.com/msgs/曹休",
+  "skills": [
+    {
+      "skillId": "sk-3173",
+      "source": "https://wiki.biligame.com/msgs/千驹/曹休",
+      "revision": 9838,
+      "publicBranches": [
+        "base"
+      ]
+    },
+    {
+      "skillId": "sk-3174",
+      "source": "https://wiki.biligame.com/msgs/倾袭/曹休",
+      "revision": 38752,
+      "publicBranches": [
+        "discard",
+        "boost"
+      ]
+    }
+  ],
+  "matches": [
+    {
+      "version": "msgs-3170-classic",
+      "revision": 27145,
+      "seed": 0,
+      "decline": false,
+      "steps": 210,
+      "result": "主忠",
+      "branches": {
+        "sk-3173/base": 3,
+        "sk-3174/discard": 1,
+        "sk-3174/boost": 2
+      },
+      "midRestores": 13,
+      "offers": 3,
+      "refusals": 0,
+      "payments": 1,
+      "boosts": 2,
+      "saveSHA": "9706063891b49f44c5920a236807172a26449d6f42880ac1ea70a30c056747f4",
+      "traceSHA": "817ece34f7f90dfc374d3764613afae1e7e80307b0bbbcaba2d6d5ca2ee59de0"
+    },
+    {
+      "version": "msgs-3170-classic",
+      "revision": 27145,
+      "seed": 0,
+      "decline": true,
+      "steps": 278,
+      "result": "主忠",
+      "branches": {
+        "sk-3173/base": 2
+      },
+      "midRestores": 5,
+      "offers": 3,
+      "refusals": 3,
+      "payments": 0,
+      "boosts": 0,
+      "saveSHA": "249b94738122f3221d41f798161f79ef2a97c8a30686e9e3a290891ee0c0239e",
+      "traceSHA": "6eab777a7540deaa354c04208828853564644bd7dd1dcbe92d6f521952a24d35"
+    }
+  ],
+  "totalSteps": 488,
+  "midRestores": 18,
+  "checks": [
+    "real identity draft exact version and revision",
+    "all actual legal moves and state invariants",
+    "private pick redacted from other viewer",
+    "stale revision rejected with unchanged save",
+    "out of range actual Qingxi pick rejected",
+    "accepted Qingxi exact weapon range payment and weapon discard, or damage boost",
+    "all actual public skill sources exact printed key and title",
+    "real decline leaves no Qingxi origin",
+    "approved audio queue empty",
+    "mid and terminal save/restore equality",
+    "temporary wrapper removed and candidate source unchanged"
+  ],
+  "accepted": false,
+  "limits": [
+    "Host-only; no current NSH directed test, typecheck, or Lean result claimed.",
+    "Prior historical source replay is separate.",
+    "Qianju damage/lost-health voice notice is the existing pilot convention, pending independent review.",
+    "Portrait rights, sound rights, actual playback, independent acceptance and current ranked eligibility remain pending."
+  ]
+}
