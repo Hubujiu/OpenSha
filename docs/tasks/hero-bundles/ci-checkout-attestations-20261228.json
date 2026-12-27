@@ -1,6 +1,6 @@
 {
   "schema": "opensha-ci-checkout-tree-attestations/1",
-  "checkedAt": "2026-12-27T19:50:48.297Z",
+  "checkedAt": "2026-12-27T19:54:42.485Z",
   "method": "Actual GitHub Actions checkout logs read by job ID, each exact tested synthetic merge commit and PR head fetched using Git data commit GET, compare tree SHA; no actual main merge. The result pertains to the tested exact source tree and stated job only; no whole-hero approvals, media rights or live dispatch.",
   "receipts": [
     {
@@ -362,6 +362,18 @@
       "job": 161296086778,
       "conclusion": "success",
       "scope": "same-head once retry after both exact versions targeted1/1 and file16/16; 833/833 code45.1s proof191.2s, old15 receipts preserved, historical ranked22 program candidate Zhong Hui; prior one headless failure retained, root cause unproven; no present eligibility/whole-hero approval"
+    },
+    {
+      "pr": "108",
+      "head": "5086acffe98bb6edad2fccadf118ae2891bb31e0",
+      "checkout": "5dc620946cd925e25616b111e8ad8eabaddc0008",
+      "headTree": "f1cbfda164f5c8c80a7714666a844184630b7212",
+      "checkoutTree": "f1cbfda164f5c8c80a7714666a844184630b7212",
+      "equal": true,
+      "run": 52161740009,
+      "job": 161296033713,
+      "conclusion": "success",
+      "scope": "866/866 code75.3s proof381.5s; cumulative identity48 program candidate with narrow status9, guarded repeat proof; whole-hero/media not approved"
     }
   ]
 }
