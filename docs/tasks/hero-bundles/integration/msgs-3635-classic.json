@@ -1,0 +1,23 @@
+{
+  "versionKey": "msgs-3635-classic",
+  "source": "../deliveries/msgs-3635.json",
+  "skills": [
+    "sk-3636",
+    "sk-3637"
+  ],
+  "identityPlayable": false,
+  "enabledByDefault": false,
+  "activityPlayable": false,
+  "verification": {
+    "stage": "isolated version and replay checks",
+    "command": "nsh test tests/msgs-3635.test.ts"
+  },
+  "pending": [
+    "identity wiring",
+    "full replay",
+    "independent review",
+    "portrait rights",
+    "voice review"
+  ],
+  "accepted": false
+}

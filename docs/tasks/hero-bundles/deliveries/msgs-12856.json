@@ -1,0 +1,215 @@
+{
+  "unit_key": "msgs-12856",
+  "version_key": "msgs-12856-classic",
+  "owner": "H2",
+  "batch": "C20",
+  "claim": "claimed-batch-06",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "70f559d98a2ac299b0dcc5f7f80efc714215767a",
+  "hero": "谋祝融",
+  "version": "经典",
+  "faction": "蜀",
+  "gender": "女",
+  "hp": 4,
+  "maxHp": 4,
+  "modes": [
+    "身份"
+  ],
+  "mode_icons": {
+    "身份": "check",
+    "国战": "times",
+    "欢乐": "check"
+  },
+  "legacy_probe": "engine/abilities/actions.ts 烈刃胜取牌，invasion.ts 巨象处理实体牌。",
+  "difference": "唯一目标杀指定后可拼点，严格胜才可对另一人造成一点伤害。巨象增加游戏外两张南蛮的赠牌窗口。",
+  "page": "https://wiki.biligame.com/msgs/谋祝融",
+  "revision": 35522,
+  "profile": "《三国演义》里的祝融夫人惯使飞刀。蜀军逼近寨门时，她亲自出阵，先伤张嶷，又以诈败诱住马忠。两员蜀将成了寨中俘虏，也为后来双方交换人质埋下伏笔。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國演義/第090回",
+  "skills": [
+    {
+      "skillId": "sk-12858",
+      "name": "烈刃",
+      "binding": "msgs-12856-classic/sk-12858",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/烈刃/谋祝融",
+      "revision": 38994
+    },
+    {
+      "skillId": "sk-12857",
+      "name": "巨象",
+      "binding": "msgs-12856-classic/sk-12857",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/巨象/谋祝融",
+      "revision": 24652
+    }
+  ],
+  "implementation": "8524e12ac49014cf28d9ebd372191ff64be5e159",
+  "module": "engine/abilities/msgs-12856.ts",
+  "tests": "tests/msgs-12856.test.ts",
+  "lean": "formal/H212856.lean",
+  "portrait": {
+    "artist": "刘小狼Syaoran",
+    "file": "https://wiki.biligame.com/msgs/文件:谋祝融-经典形象.png",
+    "file_page_id": 12850,
+    "file_revision": 23698,
+    "reference_sha256": "c1a24295b78addefeb836c893a62558b463ecfe9bfb9c62b69303def166a13eb",
+    "rights": "仅核来源，未获改编及分发授权。未绘制或接入。"
+  },
+  "lines": [
+    {
+      "work_item": "msgs-12856-classic-intro",
+      "address": {
+        "versionKey": "msgs-12856-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "谋祝融",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "山道上有马蹄声，随我迎客！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-12856/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-12856-classic-sk-12858",
+      "address": {
+        "versionKey": "msgs-12856-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "duel",
+        "skillId": "sk-12858"
+      },
+      "speaker": "谋祝融",
+      "trigger": "公开拼点",
+      "subtitle": "亮出你的本事来！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-12856/classic/skill__sk-12858-duel__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-12856-classic-sk-12858",
+      "address": {
+        "versionKey": "msgs-12856-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "strike",
+        "skillId": "sk-12858"
+      },
+      "speaker": "谋祝融",
+      "trigger": "胜后确认伤害",
+      "subtitle": "后头那个，也接我一刀！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-12856/classic/skill__sk-12858-strike__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-12856-classic-sk-12857",
+      "address": {
+        "versionKey": "msgs-12856-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "immune",
+        "skillId": "sk-12857"
+      },
+      "speaker": "谋祝融",
+      "trigger": "南蛮对本人无效",
+      "subtitle": "这群老伙计认得我。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-12856/classic/skill__sk-12857-immune__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-12856-classic-sk-12857",
+      "address": {
+        "versionKey": "msgs-12856-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "recover",
+        "skillId": "sk-12857"
+      },
+      "speaker": "谋祝融",
+      "trigger": "取得结算牌",
+      "subtitle": "一声唿哨，都回来了。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-12856/classic/skill__sk-12857-recover__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-12856-classic-sk-12857",
+      "address": {
+        "versionKey": "msgs-12856-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "gift",
+        "skillId": "sk-12857"
+      },
+      "speaker": "谋祝融",
+      "trigger": "游戏外赠牌完成",
+      "subtitle": "带上这队人马，抄小路走！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-12856/classic/skill__sk-12857-gift__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-12856-classic-death",
+      "address": {
+        "versionKey": "msgs-12856-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "谋祝融",
+      "trigger": "确认阵亡",
+      "subtitle": "寨门……快关上……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-12856/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-12856-classic-win",
+      "address": {
+        "versionKey": "msgs-12856-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "谋祝融",
+      "trigger": "公开终局胜者",
+      "subtitle": "把火塘烧旺些，今晚全寨同庆！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-12856/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "待确认本批虚构声线私有保存许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救、失败或平局均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待制作",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "未获图像改编分发和录音许可",
+    "待授权、独立复核、共享注册、事件适配及整局回放",
+    "排位池未核，不启用。欢乐暂缓。"
+  ],
+  "evidence": "../H2-06.md",
+  "profile_revisions": {
+    "90": 2568053
+  }
+}

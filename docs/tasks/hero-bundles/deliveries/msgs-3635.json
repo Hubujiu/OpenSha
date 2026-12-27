@@ -1,0 +1,187 @@
+{
+  "unit_key": "msgs-3635",
+  "version_key": "msgs-3635-classic",
+  "owner": "H2",
+  "batch": "C20",
+  "claim": "claimed-batch-06",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "70f559d98a2ac299b0dcc5f7f80efc714215767a",
+  "hero": "谋赵云",
+  "version": "经典",
+  "faction": "蜀",
+  "gender": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "modes": [
+    "身份"
+  ],
+  "mode_icons": {
+    "身份": "check",
+    "国战": "times",
+    "欢乐": "check"
+  },
+  "legacy_probe": "标准龙胆见 engine/rules.ts，不计蓄力。",
+  "difference": "改为蓄力一至多三，每回合结束回复一点，使用后摸牌。积著依经典协力暂时扩大基本牌转换，不取测试服版本。",
+  "page": "https://wiki.biligame.com/msgs/谋赵云",
+  "revision": 35071,
+  "profile": "当阳长坂兵荒马乱，赵云抱着年幼的刘禅，护送甘夫人脱险。多年后他随诸葛亮出兵，在箕谷失利仍能收拢部众，使队伍有序撤回。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志/卷36",
+  "skills": [
+    {
+      "skillId": "sk-3636",
+      "name": "龙胆",
+      "binding": "msgs-3635-classic/sk-3636",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/龙胆/谋赵云",
+      "revision": 43506
+    },
+    {
+      "skillId": "sk-3637",
+      "name": "积著",
+      "binding": "msgs-3635-classic/sk-3637",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/积著",
+      "revision": 43377
+    }
+  ],
+  "implementation": "8524e12ac49014cf28d9ebd372191ff64be5e159",
+  "module": "engine/abilities/msgs-3635.ts",
+  "tests": "tests/msgs-3635.test.ts",
+  "lean": "formal/H23635.lean",
+  "portrait": {
+    "artist": "匠人绘",
+    "file": "https://wiki.biligame.com/msgs/文件:谋赵云-经典形象.jpg",
+    "file_page_id": 3633,
+    "file_revision": 7253,
+    "reference_sha256": "c5cdfb1f8275f100a9772ec3f2cdcaf3fccde6a9ad38f6c5f91948f15b48ef67",
+    "rights": "仅核来源，未获改编及分发授权。未绘制或接入。"
+  },
+  "lines": [
+    {
+      "work_item": "msgs-3635-classic-intro",
+      "address": {
+        "versionKey": "msgs-3635-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "谋赵云",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "前队随我开路，后队护好百姓。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3635/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3635-classic-sk-3636",
+      "address": {
+        "versionKey": "msgs-3635-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "convert",
+        "skillId": "sk-3636"
+      },
+      "speaker": "谋赵云",
+      "trigger": "转化支付成立",
+      "subtitle": "枪随势走，守中有攻！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3635/classic/skill__sk-3636-convert__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3635-classic-sk-3637",
+      "address": {
+        "versionKey": "msgs-3635-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "cooperate",
+        "skillId": "sk-3637"
+      },
+      "speaker": "谋赵云",
+      "trigger": "协力约定公开成立",
+      "subtitle": "我守左翼，右边就托付给你了。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3635/classic/skill__sk-3637-cooperate__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3635-classic-sk-3637",
+      "address": {
+        "versionKey": "msgs-3635-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "upgrade",
+        "skillId": "sk-3637"
+      },
+      "speaker": "谋赵云",
+      "trigger": "协力达成并升级",
+      "subtitle": "两翼已合，随我突阵！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3635/classic/skill__sk-3637-upgrade__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3635-classic-death",
+      "address": {
+        "versionKey": "msgs-3635-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "谋赵云",
+      "trigger": "确认阵亡",
+      "subtitle": "不必回马……继续走……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3635/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3635-classic-win",
+      "address": {
+        "versionKey": "msgs-3635-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "谋赵云",
+      "trigger": "公开终局胜者",
+      "subtitle": "清点人马，一个也别落下。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3635/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "待确认本批虚构声线私有保存许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救、失败或平局均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待制作",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "未获图像改编分发和录音许可",
+    "待授权、独立复核、共享注册、事件适配及整局回放",
+    "排位池未核，不启用。欢乐暂缓。"
+  ],
+  "evidence": "../H2-06.md",
+  "profile_revisions": {
+    "36": 14160227
+  },
+  "cooperation": {
+    "page": "https://wiki.biligame.com/msgs/技能概念介绍",
+    "id": 3650,
+    "revision": 41393,
+    "variant": "协力（旧）"
+  }
+}

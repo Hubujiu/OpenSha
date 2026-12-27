@@ -1,0 +1,23 @@
+{
+  "versionKey": "msgs-17464-classic",
+  "source": "../deliveries/msgs-17464.json",
+  "skills": [
+    "sk-17496",
+    "sk-17498"
+  ],
+  "identityPlayable": false,
+  "enabledByDefault": false,
+  "activityPlayable": false,
+  "verification": {
+    "stage": "isolated version and replay checks",
+    "command": "nsh test tests/msgs-17464.test.ts"
+  },
+  "pending": [
+    "identity wiring",
+    "full replay",
+    "independent review",
+    "portrait rights",
+    "voice review"
+  ],
+  "accepted": false
+}

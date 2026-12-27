@@ -1,0 +1,164 @@
+{
+  "unit_key": "msgs-17464",
+  "version_key": "msgs-17464-classic",
+  "owner": "H2",
+  "batch": "C20",
+  "claim": "claimed-batch-06",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "70f559d98a2ac299b0dcc5f7f80efc714215767a",
+  "hero": "谋郭攸之",
+  "version": "经典",
+  "faction": "蜀",
+  "gender": "男",
+  "hp": 3,
+  "maxHp": 3,
+  "modes": [
+    "身份"
+  ],
+  "mode_icons": {
+    "身份": "check",
+    "国战": "times",
+    "欢乐": "check"
+  },
+  "legacy_probe": "main 无裨阙、忠纯同名订阅。复用 receive、dispatch 与原生出牌合法性。",
+  "difference": "裨阙限出牌阶段一次，先看手牌，再按对方缺少的牌名赠牌，补牌上限按赠牌不同名称数计算。忠纯限当回合角色本回合弃置且仍在弃牌堆的一张，归还后由该角色选择使用。",
+  "page": "https://wiki.biligame.com/msgs/谋郭攸之",
+  "revision": 40681,
+  "profile": "诸葛亮将要离开成都北伐，在给刘禅的奏表里把郭攸之与费祎、董允并列。前方的军情隔着山路，宫中大小事却日日都要裁决。郭攸之所担的，正是让君主在作决定前多听一份意见。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志/卷35",
+  "skills": [
+    {
+      "skillId": "sk-17496",
+      "name": "裨阙",
+      "binding": "msgs-17464-classic/sk-17496",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/裨阙",
+      "revision": 40676
+    },
+    {
+      "skillId": "sk-17498",
+      "name": "忠纯",
+      "binding": "msgs-17464-classic/sk-17498",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/忠纯",
+      "revision": 40677
+    }
+  ],
+  "implementation": "6adc20da7a4636262036ad478fb58a7ed902b7bd",
+  "module": "engine/abilities/msgs-17464.ts",
+  "tests": "tests/msgs-17464.test.ts",
+  "lean": "formal/H217464.lean",
+  "portrait": {
+    "artist": null,
+    "file": "https://wiki.biligame.com/msgs/文件:谋郭攸之-经典形象.jpg",
+    "file_page_id": 17465,
+    "file_revision": 40527,
+    "reference_sha256": "a8ae6c97f182df50449836236577a51129e51298b25a8981b54eb31350542ad9",
+    "rights": "仅核来源，未获改编及分发授权。未绘制或接入。"
+  },
+  "lines": [
+    {
+      "work_item": "msgs-17464-classic-intro",
+      "address": {
+        "versionKey": "msgs-17464-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "谋郭攸之",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "臣带了几桩尚未议定的事。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-17464/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-17464-classic-sk-17496",
+      "address": {
+        "versionKey": "msgs-17464-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "view",
+        "skillId": "sk-17496"
+      },
+      "speaker": "谋郭攸之",
+      "trigger": "确认发动查看",
+      "subtitle": "容臣再核一遍，免有疏漏。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-17464/classic/skill__sk-17496-view__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-17464-classic-sk-17498",
+      "address": {
+        "versionKey": "msgs-17464-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "return",
+        "skillId": "sk-17498"
+      },
+      "speaker": "谋郭攸之",
+      "trigger": "归还完成",
+      "subtitle": "这一件，还请留案再议。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-17464/classic/skill__sk-17498-return__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-17464-classic-death",
+      "address": {
+        "versionKey": "msgs-17464-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "谋郭攸之",
+      "trigger": "确认阵亡",
+      "subtitle": "案头那封疏……尚欠一笔……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-17464/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-17464-classic-win",
+      "address": {
+        "versionKey": "msgs-17464-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "谋郭攸之",
+      "trigger": "公开终局胜者",
+      "subtitle": "众议得行，臣也能安睡了。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-17464/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "待确认本批虚构声线私有保存许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救、失败或平局均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待制作",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "未获图像改编分发和录音许可",
+    "待授权、独立复核、共享注册、事件适配及整局回放",
+    "排位池未核，不启用。欢乐暂缓。"
+  ],
+  "evidence": "../H2-06.md",
+  "profile_revisions": {
+    "35": 14160225
+  }
+}
