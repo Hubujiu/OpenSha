@@ -8,6 +8,7 @@ import {crc32} from "node:zlib";
 import sharp from "sharp";
 import {overlap} from "./layers.mjs";
 import {partition, verifySplit, writeSplit, splitPng} from "./split.mjs";
+import {partitionForeground,inspectForeground,verifyForeground,writeForegroundSplit,auditDirectory,stackOrder} from "./foreground.mjs";
 import {compile, report, roster, verifyInput, verifyPage} from "./index.mjs";
 
 const [row] = roster(["C11"]);
@@ -398,4 +399,88 @@ test("直接标注选稿可独立拆分，禁止借用或遗留其他稿件的�
   assert.equal((await run()).inspection.layerReview,"轮廓");
   write(file,{...qa,underpaint_sha256:note.underpaint_sha256});
   await assert.rejects(run(),/多出补全背景/);
+});
+
+test("三层原位分割、卡位112×160与人物触边分开记录",async()=>{
+  const width=8,height=8,rgba=Buffer.alloc(width*height*4),labels=Buffer.alloc(width*height);
+  for(let y=1;y<7;y++)for(let x=1;x<7;x++){
+    const p=y*width+x;
+    rgba.set([x*20,y*20,80,255],p*4);
+    labels[p]=x<3?0:x<5?127:255;
+  }
+  rgba.set([30,40,50,0],0);labels[0]=255;
+  rgba.set([80,90,100,127],4*4);
+  rgba.set([60,70,80,255],4*3);labels[3]=127;
+  const png=await sharp(rgba,{raw:{width,height,channels:4}}).png().toBuffer();
+  const mask=await maskPng(labels,width,height),layers=await partitionForeground(png,mask);
+  const {evidence,cardImages}=await verifyForeground(png,mask,layers);
+  assert.equal(evidence.mismatches,0);
+  assert.equal(evidence.overlap,0);
+  assert.equal(evidence.geometry.figure.touching,true);
+  assert.equal(evidence.geometry.figure.meetsMasterTarget,false);
+  assert.equal(evidence.card.mismatches,0);
+  for(const bytes of Object.values(cardImages)){
+    const m=await sharp(bytes).metadata();assert.equal(m.width,112);assert.equal(m.height,160);
+  }
+  await assert.rejects(verifyForeground(png,mask,layers,["paper","foreground","figure"]),/顺序|叠放/);
+  const badLabels=Buffer.from(labels);badLabels[1]=128;
+  await assert.rejects(partitionForeground(png,await maskPng(badLabels,width,height)),/仅允许/);
+  const small=await sharp({create:{width:7,height:8,channels:4,background:{r:0,g:0,b:0,alpha:0}}}).png().toBuffer();
+  await assert.rejects(verifyForeground(png,mask,{...layers,foreground:small}),/尺寸不符/);
+  const badStack={...layers,foreground:png};
+  const bad=await inspectForeground(png,mask,badStack);
+  assert.ok(bad.evidence.overlap>0&&bad.evidence.wrongMember>0);
+  await assert.rejects(verifyForeground(png,mask,badStack),/RGBA 不符/);
+  const changed=Buffer.from(rgba);changed[4*(3*width+3)]=255;
+  const changedPng=await sharp(changed,{raw:{width,height,channels:4}}).png().toBuffer();
+  const changedLayers=await partitionForeground(changedPng,mask);
+  const visible=await inspectForeground(png,mask,changedLayers);
+  assert.ok(visible.evidence.visibleMismatch>0&&visible.evidence.card.mismatches>0);
+  const diff=await sharp(visible.cardImages.diff).raw().toBuffer();
+  assert.ok(diff.some(v=>v!==0));
+});
+
+test("三层对照册绑定前景、卡位摘要、原始蒙版及复核意见，保留两层兼容",async t=>{
+  const {dir,review,run}=await layerFixture(t);
+  const master=readFileSync(join(dir,"../..",original));
+  const plane=Buffer.alloc(720*1080);
+  for(let y=0;y<1080;y++){
+    plane.fill(127,720*y+150,720*y+400);
+    plane.fill(255,720*y+400,720*y+470);
+  }
+  const mask=await maskPng(plane,720,1080),dst=join(dir,"split3");
+  const e=await writeForegroundSplit(master,mask,dst);
+  const sha=k=>createHash("sha256").update(readFileSync(join(dst,k+".png"))).digest("hex");
+  const note={...review,method:"rgba-partition-v2",basis:"selection-only",order:[...stackOrder],
+    mask_sha256:sha("mask"),figure_sha256:sha("figure"),paper_sha256:sha("paper"),
+    foreground_sha256:sha("foreground"),foreground:"桌前景"};
+  const path=join(dst,"review.json");
+  assert.equal((await run()).layers,undefined);
+  write(path,note);
+  const r=await run(), layers=r.layers;
+  assert.equal(layers.foreground.sha,note.foreground_sha256);
+  assert.equal(layers.card.width,112);assert.equal(layers.card.height,160);
+  assert.equal(layers.card.mismatches,0);
+  assert.equal(layers.exact.mismatches,0);
+  assert.equal(layers.status,"待复核");
+  assert.equal(layers.geometry.master.meetsMasterTarget,true);
+  assert.equal(e.sha256.foreground,note.foreground_sha256);
+  assert.ok(report([r]).includes("前景层")||report([r]).includes("独立前景"));
+  write(path,{...note,foreground_sha256:"wrong"});
+  await assert.rejects(run(),/摘要不符/);
+  write(path,{...note,order:["paper","foreground","figure"]});
+  await assert.rejects(run(),/依据不符 order/);
+  write(path,note);
+  const inspection=join(dir,"../../inspection");mkdirSync(inspection);
+  const q=join(inspection,row.id+".json"),qa={...note,face:"神情",clothes:"肩甲",pose:"托颏",props:"剑",camera:"取景",
+    scene:"旗阵",layerReview:"轮廓",imageStatus:"待复核",layerStatus:"待复核"};
+  write(q,{...qa,foreground_sha256:undefined});
+  await assert.rejects(run(),/前景|foreground_sha256/);
+  write(q,qa);assert.equal((await run()).inspection.layerReview,"轮廓");
+  const file=join(dst,"card-master.png"),bytes=readFileSync(file);
+  writeFileSync(file,Buffer.concat([bytes,Buffer.from([0])]));
+  await assert.rejects(run(),/卡位证据已变化/);
+  writeFileSync(file,bytes);
+  const newReport=join(dir,"audit3");assert.equal((await auditDirectory(master,dst,newReport)).mismatches,0);
+  await assert.rejects(auditDirectory(master,dst,newReport),/EEXIST/);
 });
