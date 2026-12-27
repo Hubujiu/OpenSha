@@ -1,4 +1,4 @@
-name: Focused actual Jianshu sealed comparison and Lean
+name: Focused Jianshu mandatory physical wire and sealed scope
 on:
   push:
     branches: [coord/jianshu-native-ci]
@@ -7,11 +7,11 @@ permissions:
 jobs:
   targeted:
     runs-on: windows-2025
-    timeout-minutes: 15
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: cea491d4b1502581b593e6a3b82dd982dcb6dbe8
+          ref: 0ae8d8ac7155b740baf99757b85d2644a921ea25
           persist-credentials: false
           sparse-checkout: |
             engine
@@ -20,30 +20,45 @@ jobs:
             ui
             content
             formal
-            docs/tasks
+            docs
+            art
+            style-review
+            tests
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 24.22.3
-      - name: Check fixed host and capture complete histories
+      - name: Check exact candidate and true host wire
         shell: pwsh
         run: |
           git rev-parse HEAD 'HEAD^{tree}'
-          if ((git rev-parse HEAD) -ne 'cea491d4b1502581b593e6a3b82dd982dcb6dbe8') { throw 'wrong checkout' }
-          node --experimental-strip-types tools/verify-yongdi-hujia.mjs --host
+          if ((git rev-parse HEAD) -ne '0ae8d8ac7155b740baf99757b85d2644a921ea25') { throw 'wrong checkout' }
+          node --experimental-strip-types tools/verify-jianshu-native.mjs --host
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node --experimental-strip-types tools/probe-jianshu-native.mjs --fixed --capture
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Install existing pinned Lean
-        run: ./tools/ci/install.ps1 -Job proof
-      - name: Compile Lean
-        working-directory: formal
-        run: lake build
-      - name: Verify actual fixed Jianshu whole games and old Yongdi
+      - name: Install existing pinned NSH
+        run: ./tools/ci/install.ps1 -Job code
+      - name: Check NSH and actual independent source scopes
         shell: pwsh
         run: |
-          foreach ($name in @('1-left','1-right','1-tie','0-left')) {
-            & formal/.lake/build/bin/rules.exe verify ".nsh/verify/jianshu-$name.trace.ndjson"
+          nsh check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($name in @('tests/jianshu-scope.test.ts','tests/yongdi-hujia-scope.test.ts','tests/jinglue-roster-isolation.test.ts')) {
+            nsh test --jobs 1 $name
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
+      - name: Install existing pinned Lean
+        run: ./tools/ci/install.ps1 -Job proof
+      - name: Compile Lean and audit axioms
+        working-directory: formal
+        shell: pwsh
+        run: |
+          lake build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          lake env lean Audit.lean
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify actual typed Jianshu and old Yongdi
+        shell: pwsh
+        run: |
+          node --experimental-strip-types tools/verify-jianshu-native.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node --experimental-strip-types tools/verify-yongdi-hujia.mjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
