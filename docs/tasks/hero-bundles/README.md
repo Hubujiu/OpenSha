@@ -155,3 +155,7 @@ H1 [#36](https://github.com/Hubujiu/OpenSha/pull/36) CI通过，界严颜身份�
 ## 20. H2 第七批扩大至七页（12 月 27 日约20:22）
 
 H2 第六批 [#38](https://github.com/Hubujiu/OpenSha/pull/38) CI通过，三版有独立验收记录。谋郭攸之隔离提交 8bc695ca693994d59cbe4f60c667f40d0b155233 真实五人选将、两技、78步终局及存档Lean复验；另两版接线缺口明列。三版身份图标可用，排位资格无证据，正式整将0/3。经 #19 与账本核查释放七页先核目标模式：谋关羽 `msgs-13510-classic`、谋姜维 `msgs-12529-classic`、谋孟获 `msgs-12997-classic`、谋黄忠 `msgs-3525-classic`、谋黄月英 `msgs-13478-classic`、谋法正 `msgs-12576-classic`、谋马超 `msgs-3521-classic`，分支 `codex/hero-bundle-h2-batch-07`。七页拆分最多3子Agent（3/2/2）。合格版本逐将独立开发及逐项验收，统一批次回归但不代替每版实际运行结果；不可确认或不适用模式单列。累计69新认领，587待释放，354保留。用户20:18的逐将立绘/音频/实际释放触发等严格合同优先。不合main、不部署。
+
+## 21. H3 第三批扩大至六页（12 月 27 日约20:29）
+
+H3 第二批 [#37](https://github.com/Hubujiu/OpenSha/pull/37) CI通过；隔离副本 ccbddd3ef07d641a6e3ae31799365557ababcb29 逐版7局1244步，SP曹仁身份2局、SP蔡文姬身份3局与S12试点排位1局、司马朗身份1局，曹仁及司马朗S12不适用。53次以上真实公开事件不等于声音播放，三版#41验收门禁均 pending，尚未正式迁入I。第3批经 #19 与账本核对释放六页先核身份/排位资格：李通 `msgs-3990-classic`、程昱 `msgs-3998-classic`、戏志才 `msgs-3956-classic`、杨修 `msgs-4084-classic`、杜畿 `msgs-3776-classic`、钟会 `msgs-263-classic`，分支 `codex/hero-bundle-h3-batch-03`（3子Agent各2页）。每武将实局、每技真实行为、音画与实际发声证据单独验收，统筹共享批量驱动不代替逐版结果。累计75新认领，581待释放，354保留。保持I/I2共享接线同步、不合main、不部署。
