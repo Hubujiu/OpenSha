@@ -1,0 +1,519 @@
+{
+  "versionKey": "msgs-1065-classic",
+  "mode": "contest-pairs-pilot-1-msgs-1065-classic-35226",
+  "status": "开发中",
+  "accepted": false,
+  "enabledByDefault": false,
+  "source": "docs/tasks/hero-bundles/deliveries/msgs-1065.json",
+  "name": "界典韦",
+  "version": "经典",
+  "faction": "魏",
+  "sourceFaction": "魏",
+  "gender": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "page": "https://wiki.biligame.com/msgs/index.php?title=界典韦&oldid=35226",
+  "revision": 35226,
+  "nameReview": "已与交付记录核对，待独立复核",
+  "profile": {
+    "text": "典韦是陈留己吾人，勇力出众。跟随曹操后常担任亲卫，宛城突变时带领部下迎战，为主将撤离争取时间，战至力竭。",
+    "source": "三国志·魏书·典韦传（卷十八）",
+    "review": "待复核"
+  },
+  "eligibility": {
+    "source": "docs/tasks/hero-bundles/ranked-sources.md",
+    "scope": "本地双人排位试点，仅证历届入池",
+    "changes": [
+      {
+        "season": "2019 第21赛季",
+        "change": "换上界典韦",
+        "url": "https://www.sanguosha.cn/pc/news-detail-665.html"
+      },
+      {
+        "season": "2019 第24赛季",
+        "change": "移除界典韦",
+        "url": "https://www.sanguosha.cn/pc/news-detail-717.html"
+      }
+    ]
+  },
+  "identity": {
+    "source": "docs/tasks/hero-bundles/integration/msgs-1065-classic.json",
+    "mode": "identity-pilot-1-5-msgs-1065-classic",
+    "review": "身份场另查，排位不代验"
+  },
+  "skills": [
+    {
+      "skillId": "sk-4656",
+      "name": "强袭",
+      "source": "https://wiki.biligame.com/msgs/强袭/界典韦",
+      "revision": 20696,
+      "review": "待独立裁定",
+      "branches": [
+        {
+          "branchId": "hp",
+          "triggers": 5
+        },
+        {
+          "branchId": "weapon",
+          "triggers": 3
+        }
+      ]
+    }
+  ],
+  "run": {
+    "seed": 37,
+    "seat": 0,
+    "moves": 71,
+    "events": [
+      {
+        "seq": 53,
+        "revision": 19,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-1065-classic",
+          "skillId": "sk-4656",
+          "sourceId": "printed",
+          "branchId": "weapon"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 107,
+        "revision": 39,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-1065-classic",
+          "skillId": "sk-4656",
+          "sourceId": "printed",
+          "branchId": "hp"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 112,
+        "revision": 43,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-1065-classic",
+          "skillId": "sk-4656",
+          "sourceId": "printed",
+          "branchId": "hp"
+        },
+        "audio": "missing"
+      }
+    ],
+    "winner": 0,
+    "additional": [
+      {
+        "seed": 22,
+        "seat": 0,
+        "moves": 82,
+        "events": [
+          {
+            "seq": 15,
+            "revision": 6,
+            "actor": 0,
+            "origin": {
+              "versionKey": "msgs-1065-classic",
+              "skillId": "sk-4656",
+              "sourceId": "printed",
+              "branchId": "hp"
+            },
+            "audio": "missing"
+          },
+          {
+            "seq": 18,
+            "revision": 8,
+            "actor": 0,
+            "origin": {
+              "versionKey": "msgs-1065-classic",
+              "skillId": "sk-4656",
+              "sourceId": "printed",
+              "branchId": "hp"
+            },
+            "audio": "missing"
+          },
+          {
+            "seq": 94,
+            "revision": 46,
+            "actor": 0,
+            "origin": {
+              "versionKey": "msgs-1065-classic",
+              "skillId": "sk-4656",
+              "sourceId": "printed",
+              "branchId": "hp"
+            },
+            "audio": "missing"
+          },
+          {
+            "seq": 143,
+            "revision": 68,
+            "actor": 0,
+            "origin": {
+              "versionKey": "msgs-1065-classic",
+              "skillId": "sk-4656",
+              "sourceId": "printed",
+              "branchId": "weapon"
+            },
+            "audio": "missing"
+          }
+        ],
+        "winner": 1,
+        "restoreAfter": 6
+      }
+    ],
+    "prefixes": [
+      {
+        "seed": 37,
+        "seat": 0,
+        "moves": 39,
+        "events": [
+          {
+            "seq": 53,
+            "revision": 19,
+            "actor": 0,
+            "origin": {
+              "versionKey": "msgs-1065-classic",
+              "skillId": "sk-4656",
+              "sourceId": "printed",
+              "branchId": "weapon"
+            },
+            "audio": "missing"
+          }
+        ]
+      }
+    ],
+    "negatives": [
+      "Dian Wei wrong cost choice",
+      "Dian Wei decline paid assault",
+      "Dian Wei missing per-target lock",
+      "Dian Wei wrong target lock",
+      "wrong season pool",
+      "wrong season version",
+      "invalid menu index"
+    ],
+    "verification": "tools/verify-ranked.mjs · 本局终局、存档恢复及 Lean 回放与反例",
+    "restoreAfter": 19,
+    "perTrigger": [
+      "过期与越席拒绝且状态不变",
+      "其他座位可见该公开事件",
+      "隐将与错误版本、来源、技能不进入语音队列"
+    ],
+    "playback": "未验收，审批目录无音频"
+  },
+  "portrait": {
+    "artist": "凝聚永恒",
+    "referenceSha256": null,
+    "candidateSha256": null,
+    "previewSha256": null,
+    "comparison": "图鉴标注已记录，未取图、转绘或发布；改编与分发权待确认",
+    "card": "无成稿，卡位待核",
+    "layers": "人物与纸底待分层",
+    "rights": "改编分发授权待核",
+    "accepted": false
+  },
+  "voice": {
+    "recording": [
+      {
+        "address": {
+          "versionKey": "msgs-1065-classic",
+          "kind": "intro",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "workOrder": "msgs-1065-classic-intro-base",
+        "subtitle": "吾在此，谁敢近前！",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "trigger": "首次公开入场"
+      },
+      {
+        "address": {
+          "versionKey": "msgs-1065-classic",
+          "kind": "death",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "workOrder": "msgs-1065-classic-death-base",
+        "subtitle": "力尽于此，护主无悔。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "trigger": "公开死亡"
+      },
+      {
+        "address": {
+          "versionKey": "msgs-1065-classic",
+          "kind": "win",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "workOrder": "msgs-1065-classic-win-base",
+        "subtitle": "此阵已破，诸君进军。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "trigger": "终局胜"
+      },
+      {
+        "address": {
+          "versionKey": "msgs-1065-classic",
+          "kind": "loss",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "workOrder": "msgs-1065-classic-loss-base",
+        "subtitle": "纵败，吾未退半步。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "trigger": "终局败"
+      },
+      {
+        "address": {
+          "versionKey": "msgs-1065-classic",
+          "kind": "draw",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "workOrder": "msgs-1065-classic-draw-base",
+        "subtitle": "两军相持，且待再战。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "trigger": "终局和"
+      },
+      {
+        "address": {
+          "versionKey": "msgs-1065-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "hp",
+          "skillId": "sk-4656"
+        },
+        "workOrder": "msgs-1065-classic-4656-hp",
+        "subtitle": "以身挡阵，亦无所惧！",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "trigger": "支付体力代价"
+      },
+      {
+        "address": {
+          "versionKey": "msgs-1065-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "weapon",
+          "skillId": "sk-4656"
+        },
+        "workOrder": "msgs-1065-classic-4656-weapon",
+        "subtitle": "弃兵近战，直取敌锋！",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "trigger": "弃武器支付"
+      }
+    ],
+    "lines": [
+      {
+        "workOrder": "msgs-1065-classic-intro-base",
+        "address": {
+          "versionKey": "msgs-1065-classic",
+          "kind": "intro",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "首次公开入场",
+        "subtitle": "吾在此，谁敢近前！",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-1065-classic-death-base",
+        "address": {
+          "versionKey": "msgs-1065-classic",
+          "kind": "death",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "公开死亡",
+        "subtitle": "力尽于此，护主无悔。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-1065-classic-win-base",
+        "address": {
+          "versionKey": "msgs-1065-classic",
+          "kind": "win",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "终局胜",
+        "subtitle": "此阵已破，诸君进军。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-1065-classic-loss-base",
+        "address": {
+          "versionKey": "msgs-1065-classic",
+          "kind": "loss",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "终局败",
+        "subtitle": "纵败，吾未退半步。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-1065-classic-draw-base",
+        "address": {
+          "versionKey": "msgs-1065-classic",
+          "kind": "draw",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "终局和",
+        "subtitle": "两军相持，且待再战。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-1065-classic-4656-hp",
+        "address": {
+          "versionKey": "msgs-1065-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "hp",
+          "skillId": "sk-4656"
+        },
+        "trigger": "支付体力代价",
+        "subtitle": "以身挡阵，亦无所惧！",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "complete",
+            "seq": 107
+          },
+          {
+            "trace": "complete",
+            "seq": 112
+          },
+          {
+            "trace": "additional-0",
+            "seq": 15
+          },
+          {
+            "trace": "additional-0",
+            "seq": 18
+          },
+          {
+            "trace": "additional-0",
+            "seq": 94
+          }
+        ]
+      },
+      {
+        "workOrder": "msgs-1065-classic-4656-weapon",
+        "address": {
+          "versionKey": "msgs-1065-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "weapon",
+          "skillId": "sk-4656"
+        },
+        "trigger": "弃武器支付",
+        "subtitle": "弃兵近战，直取敌锋！",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "complete",
+            "seq": 53
+          },
+          {
+            "trace": "additional-0",
+            "seq": 143
+          },
+          {
+            "trace": "prefix-0",
+            "seq": 53
+          }
+        ]
+      }
+    ],
+    "missingLines": [],
+    "unseenSkillBranches": [],
+    "rights": "逐条授权及审批待核",
+    "accepted": false
+  },
+  "pending": [
+    "姓名、势力及小传独立复核",
+    "技能逐分支复核",
+    "身份场独立验收",
+    "立绘授权、分层与卡位验收",
+    "逐句台词、录音授权及听审",
+    "缺录音及文件地址",
+    "技能确认后实际发声、字幕同步与恢复不重播",
+    "Windows 原生实机",
+    "独立终审"
+  ]
+}
