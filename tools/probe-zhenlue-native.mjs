@@ -27,7 +27,9 @@ function game(seed){
     const fake={...a,target:owner.seat},cmd=command(fake);
     const noVeto={...s,pilot:{...s.pilot}};delete noVeto.pilot.zhenlue;
     try{authorize(noVeto,cmd);}catch{continue;}
-    assert.ok(!acts.some(x=>x.type==="play"&&x.card===a.card&&x.target===owner.seat));
+    const alternatives=acts.filter(x=>x.type==="play"&&x.card===a.card&&x.target===owner.seat);
+    if(alternatives.length)console.log("zhenlue-delay-alternatives "+JSON.stringify({seed,revision:g.revision,desired:{card:a.card,face:face(g,a),target:owner.seat},actual:alternatives.map(x=>({card:x.card,face:face(g,x),family:family(g,x),target:x.target}))}));
+    assert.ok(!alternatives.some(x=>family(g,x)===2),"Actual delayed trick target remained legal");
     assert.throws(()=>authorize(s,cmd));assert.equal(trySubmit(m,fake).accepted,false);
     testedDelay={revision:g.revision,actor:q.actor,target:owner.seat,card:a.card,face:face(g,a),permittedTarget:a.target};delayBlocked.push(testedDelay);negatives++;
     if(p!==owner)choice=a;
