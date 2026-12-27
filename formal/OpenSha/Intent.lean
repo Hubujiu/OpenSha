@@ -254,8 +254,15 @@ theorem ordinary_quota (s : Frame) (p : Person) (c : Command)
     (t : s.book.any (·.point == "@cardUsableTarget") = false) :
     extended s p c = (loyalty s p || multiple s p c.costs || unlimited p c.costs) := by simp [extended,h,extra,t]
 
+def exactCrossbow (s : Frame) (p : Person) (paid : List Nat) : Bool :=
+  (p.equipment.find? (fun i => Deck.gear i == "weapon" && !paid.contains i)).any
+    (fun i => (i == 135 || i == 136) && s.jingxie.issued.any (fun e => e.card == i))
+
+def reachBase (s : Frame) (p : Person) (paid : List Nat) : Nat :=
+  if exactCrossbow s p paid then 3 else max 1 (Deck.weapon (weapon p paid))
+
 def reach (s : Frame) (a : Nat) (p : Person) (paid : List Nat) : Int :=
-  let base : Int := max 1 (Deck.weapon (weapon p paid))
+  let base : Int := reachBase s p paid
   let e := Ruleset.Signal.mk "@reach" a none "" "" base.toNat none
   Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length)
     (afterPayment s a p paid) e ⟨1,65535⟩ base
@@ -377,7 +384,8 @@ def activate (s : Frame) (p : Person) (name : String) :=
   else if name = "激将" then p.role == 0 && has p name && s.callAllowed
   else !s.flags.contains name &&
     (if name = "木牛流马" then p.treasure && !p.hand.isEmpty
-     else (name == "msgs-3101-classic/sk-3103" && p.general == "msgs-3101-classic" && s.actor == s.owner && s.phase == 3) ||
+     else (name == "msgs-2457-classic/sk-2458" && s.prompt == 3 && !s.jingxieChoices.isEmpty) ||
+       (name == "msgs-3101-classic/sk-3103" && p.general == "msgs-3101-classic" && s.actor == s.owner && s.phase == 3) ||
        (name == "msgs-2762-classic/sk-2772" && p.general == "msgs-2762-classic" &&
        s.actor == s.owner && (s.people.filter (·.life == 0)).length > 1 && aidSum (p.hand ++ p.equipment)) ||
        (name == "msgs-3986-classic/sk-3987" && p.general == "msgs-3986-classic" &&

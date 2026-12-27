@@ -319,6 +319,8 @@ export type EventData =
 export type GameEvent = EventData & { seq: number; turn: number };
 
 export interface Game {
+  jingxie?:import("./abilities/physical-overlay.ts").Overlay;
+  jingxieTicket?:import("./abilities/jingxie-overlay.ts").JingxieTicket;
   mao?:import("./abilities/msgs-2828.ts").MaoState;
   h109c?:import("./abilities/ma-gift.ts").Mark;
   h108c?:import("./abilities/h108c.ts").State;

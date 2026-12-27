@@ -1,3 +1,4 @@
+import {openCrossbow,resolveCrossbow,jingxieKey} from "./abilities/jingxie-live.ts";
 import {h4b2Start} from "./abilities/kuai.ts";
 import {miDeal} from "./abilities/mi-gift.ts";
 import {fumanUse,fumanEnd} from "./abilities/ma-gift.ts";
@@ -397,6 +398,7 @@ export function transition(previous: Game, input: Action) {
   if((action.type==="play" || action.type==="respond") && action.via)recordYizan(g,actor);
   switch (action.type) {
     case "activate":
+      if(action.name===jingxieKey){openCrossbow(previous,g,action);break;}
       if(g.scenario.training && action.name==="蛊惑"){beginBluff(g,q);break}
       if (q.kind === "evade" || q.kind === "duel" || q.kind === "borrow") {
         emit(g, { type: "skill", actor, name: action.name });
@@ -419,6 +421,7 @@ export function transition(previous: Game, input: Action) {
       }
       break;
     case "choose":
+      if(resolveCrossbow(previous,g,action))break;
       if (q.kind === "draft") chooseGeneral(g, actor, action.index);
       else if (q.kind === "pick") g.stack.push(...[...q.options[action.index].steps].reverse());
       break;

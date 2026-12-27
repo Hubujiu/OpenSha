@@ -327,3 +327,9 @@ run_cmd do
 #print axioms OpenSha.Usage.cancelled_drink
 #print axioms OpenSha.Ruleset.Portable.order_wire
 #print axioms OpenSha.Ruleset.Portable.clamp_wire
+
+#print axioms OpenSha.Kernel.jingxie_ordinary
+#print axioms OpenSha.Kernel.jingxie_receipt
+#print axioms OpenSha.Jingxie.upgraded_reach
+#print axioms OpenSha.Jingxie.old_reach
+#print axioms OpenSha.PhysicalOverlay.Jingxie.confirm_exact

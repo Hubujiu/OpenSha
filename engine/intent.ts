@@ -1,3 +1,4 @@
+import {frameJingxieChoices,frameCrossbowRange} from "./abilities/jingxie-kernel.ts";
 import {huang} from "./abilities/h207-binding.ts";
 import {guo,bique} from "./abilities/guo-binding.ts";
 import {commandHero,musterSkill,loyalty} from "./abilities/pilot-contract.ts";
@@ -117,7 +118,8 @@ function allows(s: Frame, c: Command, tag: number, a: number, t: number) {
   const hand = q.hand.filter(i=>s.actor !== t || !c.costs.includes(i)).length;
   const dup = tag === 11 && q.delayKinds.includes(2) || tag === 12 && q.delayKinds.includes(0) ||
     tag === 13 && q.delayKinds.includes(1);
-  const weaponRange = catalog[weapon(p,paid) ?? -1]?.[5] ?? 1;
+  const w=weapon(p,paid);
+  const weaponRange = frameCrossbowRange(s,w,catalog[w ?? -1]?.[5] ?? 1);
   const range=v?statQuery(s.book,v,"@reach",a,weaponRange):weaponRange;
   const limited=tag===6 || tag===13, genius=has(p,"奇才");
   const name=a===s.actor?effective(c):"杀";
@@ -134,6 +136,7 @@ function activate(s: Frame, p: Person, name: string) {
   if (s.prompt === 5) return lord && (name === "护驾" && s.demand === 1 || name === "激将" && s.demand === 2);
   if (name === "激将") return lord;
   if (s.flags.includes(name)) return false;
+  if(name==="msgs-2457-classic/sk-2458")return s.prompt===3&&frameJingxieChoices(s).length>0;
   if(name==="msgs-2762-classic/sk-2772"){
     const sums=[...p.hand,...p.equipment].reduce((mask,i)=>mask|(mask<<catalog[i][3]),1);
     return p.general==="msgs-2762-classic" && s.actor===s.owner && !!(sums & 8192) &&

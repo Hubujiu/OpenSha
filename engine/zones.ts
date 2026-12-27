@@ -1,3 +1,4 @@
+import {liveCrossbowCard} from "./abilities/jingxie-live.ts";
 import {recordGuoDiscard} from "./abilities/msgs-17464.ts";
 import { has,suppressedArmor } from "./abilities/loadout.ts";
 import type { CardId, Slot } from "./cards.ts";
@@ -18,7 +19,7 @@ export function pick(g: Game, actor: number, title: string, options: Option[]) {
 }
 
 export function def(g: Pick<Game,"scenario">, u: Pick<Use, "card" | "as">) {
-  if (!u.as) return g.scenario.cards[u.card];
+  if (!u.as) return "jingxie" in g && g.jingxie?liveCrossbowCard(g as Game,u.card):g.scenario.cards[u.card];
   const c = g.scenario.cards.find(c => c.name === u.as);
   if (!c) throw new Error("Unknown virtual card");
   return c;

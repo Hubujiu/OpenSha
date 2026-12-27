@@ -1,0 +1,174 @@
+{
+  "scope": "actual identity partial crossbow trial; other four upgrades not enabled",
+  "formal": false,
+  "results": [
+    {
+      "seed": 0,
+      "decline": false,
+      "steps": 143,
+      "winner": "主忠",
+      "traceSHA": "b102dc9b860dbd2af4a4beb6aa62ba2cd4b6004b204c320025403859007f4020",
+      "saveSHA": "a1e9babe568fbcd2314d0cccfc026f4fcf0d6cc2a106b22ea4e55d57c4d9ff65",
+      "lean": null,
+      "selected": true,
+      "upgrades": 1,
+      "declines": 0,
+      "restores": 1,
+      "stale": 1,
+      "far": 5,
+      "damage": 3,
+      "responses": 1,
+      "other": 2,
+      "repeat": 3,
+      "rangeRejected": 1,
+      "transfer": 4,
+      "farRecords": [
+        {
+          "at": 42,
+          "source": 4,
+          "target": 2,
+          "weapon": 136,
+          "distance": 2,
+          "attacks": 0,
+          "issuer": 4
+        },
+        {
+          "at": 45,
+          "source": 4,
+          "target": 2,
+          "weapon": 136,
+          "distance": 2,
+          "attacks": 1,
+          "issuer": 4
+        },
+        {
+          "at": 49,
+          "source": 4,
+          "target": 2,
+          "weapon": 136,
+          "distance": 2,
+          "attacks": 2,
+          "issuer": 4
+        },
+        {
+          "at": 73,
+          "source": 2,
+          "target": 0,
+          "weapon": 136,
+          "distance": 3,
+          "attacks": 0,
+          "issuer": 4
+        },
+        {
+          "at": 77,
+          "source": 2,
+          "target": 0,
+          "weapon": 136,
+          "distance": 3,
+          "attacks": 1,
+          "issuer": 4
+        }
+      ]
+    },
+    {
+      "seed": 0,
+      "decline": true,
+      "steps": 145,
+      "winner": "主忠",
+      "traceSHA": "27fc214b4e834082a012ad00d95338320e0758a13e19935142924eea63148b7b",
+      "saveSHA": "7d843c70882a99831fc126735f3f9b4aba6af17a84acf1df2b96526c7453c3d9",
+      "lean": null,
+      "selected": true,
+      "upgrades": 1,
+      "declines": 1,
+      "restores": 1,
+      "stale": 2,
+      "far": 5,
+      "damage": 3,
+      "responses": 1,
+      "other": 2,
+      "repeat": 3,
+      "rangeRejected": 1,
+      "transfer": 4,
+      "farRecords": [
+        {
+          "at": 44,
+          "source": 4,
+          "target": 2,
+          "weapon": 136,
+          "distance": 2,
+          "attacks": 0,
+          "issuer": 4
+        },
+        {
+          "at": 47,
+          "source": 4,
+          "target": 2,
+          "weapon": 136,
+          "distance": 2,
+          "attacks": 1,
+          "issuer": 4
+        },
+        {
+          "at": 51,
+          "source": 4,
+          "target": 2,
+          "weapon": 136,
+          "distance": 2,
+          "attacks": 2,
+          "issuer": 4
+        },
+        {
+          "at": 75,
+          "source": 2,
+          "target": 0,
+          "weapon": 136,
+          "distance": 3,
+          "attacks": 0,
+          "issuer": 4
+        },
+        {
+          "at": 79,
+          "source": 2,
+          "target": 0,
+          "weapon": 136,
+          "distance": 3,
+          "attacks": 1,
+          "issuer": 4
+        }
+      ]
+    }
+  ],
+  "negatives": [
+    {
+      "kind": "wrong-copy",
+      "sha": "aff5fed7eb83c0b148e0f35598422ffed94a357cdab2209add6fd88b7fbce692",
+      "lean": null
+    },
+    {
+      "kind": "wrong-issuer",
+      "sha": "d67c08811c53c78ab263ccfda6d1d0d8314d4c22b67d73fa352b001ad54d44b2",
+      "lean": null
+    },
+    {
+      "kind": "stale-stamp",
+      "sha": "90ce034c98cf17911d0bfd703ee5c7b5014312deb8014ce49295f2192bf9b7f4",
+      "lean": null
+    },
+    {
+      "kind": "forged-offer",
+      "sha": "7ef5af60c93c8f3bfb8420c551e59daab7446850922e8a7dc5e6e0681fbd8f1e",
+      "lean": null
+    },
+    {
+      "kind": "transfer-loses-overlay",
+      "sha": "d4f95eae16a34101e55f7ee142cd7e670bc1caa89ef5f83d58fac024fa2a99fb",
+      "lean": null
+    },
+    {
+      "kind": "decline-with-issue",
+      "sha": "289cfaeb5871c71aa693788867ea0e5d6aab38c73dea6136ea3a0c2bfde3d64e",
+      "lean": null
+    }
+  ]
+}

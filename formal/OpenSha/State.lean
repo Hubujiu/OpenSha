@@ -166,6 +166,17 @@ structure Pilot where
   aims : List Nat := []
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
+structure JingxieIssue where
+  card : Nat
+  issuer : Nat
+  stamp : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure JingxieState where
+  issued : List JingxieIssue := []
+  offer : List Nat := []
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
 structure Frame where
   revision : Nat
   turn : Nat
@@ -213,6 +224,7 @@ structure Frame where
   rongBranch : String
   rongTarget : Nat
   pilot : Pilot
+  jingxie : JingxieState := {}
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
 namespace Frame
@@ -363,12 +375,33 @@ instance (s : Frame) : Decidable s.contextOK := by unfold contextOK; infer_insta
 def windowsOK (s : Frame) := Windows.validate s.receipts s.windows s.owner s.demand s.actor s.patient
   s.result s.resolving (s.people.map Person.pending)
 
+def jingxieStandard (s : Frame) :=
+  s.people.length == 5 && (s.book == Ruleset.standard.rules) &&
+    (s.people.filter (fun p => p.general == "msgs-2457-classic")).length == 1 &&
+    s.people.all (fun p => p.general == "msgs-2457-classic" || Roster.names.contains p.general)
+
+def jingxieChoices (s : Frame) :=
+  if jingxieStandard s && s.turn > 0 && s.phase == 3 && s.result == 0 && s.actor == s.owner then
+    match s.people[s.actor]? with
+    | some p => if p.general == "msgs-2457-classic" && p.life == 0 then
+        [135,136].filter (fun id => (p.hand.contains id || p.equipment.contains id) && !(s.jingxie.issued.any (fun e => e.card == id))) else []
+    | none => []
+  else []
+
+def jingxieValid (s : Frame) : Bool :=
+  let ids := s.jingxie.issued.map (·.card)
+  if ids.isEmpty && s.jingxie.offer.isEmpty then true else
+    s.revision > 0 && jingxieStandard s && ids.eraseDups == ids &&
+    ids == (ids.filter (· == 135) ++ ids.filter (· == 136)) &&
+    s.jingxie.issued.all (fun e => s.generals[e.issuer]? == some "msgs-2457-classic" && e.stamp > 0 && e.stamp <= s.revision) &&
+    (s.jingxie.offer.isEmpty || (s.prompt == 2 && !s.keji && s.count == s.jingxie.offer.length+1 && s.jingxie.offer == jingxieChoices s))
+
 def Registered (s : Frame) :=
   Ruleset.approved s.book = true ∧ s.ruleMarks.Nodup ∧
   (∀ m ∈ s.ruleMarks, m.owner < s.people.length) ∧
   (s.revision = 0 → s.receipts = []) ∧ (s.receipts.map (·.id)).Nodup ∧
-  ∀ r ∈ s.receipts, r.kind ≤ 6 ∧ (r.id ∈ s.resolving ∨
-    ∃ p ∈ s.people, (r.id,r.kind) ∈ p.delays.zip p.delayKinds)
+  (∀ r ∈ s.receipts, r.kind ≤ 6 ∧ (r.id ∈ s.resolving ∨
+    ∃ p ∈ s.people, (r.id,r.kind) ∈ p.delays.zip p.delayKinds)) ∧ s.jingxieValid = true
 
 instance (s : Frame) : Decidable s.Registered := by unfold Registered; infer_instance
 

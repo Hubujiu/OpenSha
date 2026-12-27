@@ -1,3 +1,4 @@
+import OpenSha.Jingxie
 import OpenSha.Endowment
 import OpenSha.TrialDeck
 import OpenSha.Verdict
@@ -230,7 +231,8 @@ def accepts (s : Frame) (e : Entry) : Bool :=
   Intent.debitOK s e.next e.action && Inventory.paid s e.next e.action && advances s e.next e.action &&
   decide (Closing.Required s e.next e.action) && decide (Closing.Remembers s e.next e.action) &&
   Verdict.check s e.next && e.next.check && decide (Extends s e) && decide (Issued s e) &&
-  decide (e.next.receipts = Conversions.advance (s.receipts ++ extraReceipts e.action) e.action.kind e.action.name e.action.costs e.next.transfers)
+  decide (e.next.receipts = Conversions.advance (s.receipts ++ extraReceipts e.action) e.action.kind e.action.name e.action.costs e.next.transfers) &&
+  Jingxie.check s e.next e.action
 
 def commit (s : Frame) (e : Entry) : Frame := if accepts s e then e.next else s
 
@@ -259,13 +261,24 @@ structure Transition (s : Frame) (e : Entry) : Prop where
   extensions : Extends s e
   issued : Issued s e
   converts : e.next.receipts = Conversions.advance (s.receipts ++ extraReceipts e.action) e.action.kind e.action.name e.action.costs e.next.transfers
+  jingxie : Jingxie.check s e.next e.action = true
 
 theorem accepts_iff (s : Frame) (e : Entry) : accepts s e = true ↔ Transition s e := by
   simp only [accepts, advances, Bool.and_eq_true, authorizes_iff, Selection.check_iff, Inventory.paid_iff,deckOrder_iff, decide_eq_true_eq, advance_iff,
     beq_iff_eq, Verdict.check_iff, Frame.check_iff, List.all_eq_true, and_assoc]
   constructor
-  · rintro ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩; exact ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩
-  · rintro ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩; exact ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩
+  · rintro ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z,jx⟩; exact ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z,jx⟩
+  · rintro ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z,jx⟩; exact ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z,jx⟩
+
+theorem jingxie_ordinary {s : Frame} {e : Entry} (ok : accepts s e)
+    (other : Jingxie.activation e.action = false) (empty : s.jingxie.offer = []) : e.next.jingxie = s.jingxie :=
+  Jingxie.ordinary ((accepts_iff _ _).mp ok).jingxie other empty
+
+theorem jingxie_receipt {s : Frame} {e : Entry} {id : Nat} (ok : accepts s e)
+    (other : Jingxie.activation e.action = false) (pending : s.jingxie.offer.isEmpty = false)
+    (selected : s.jingxie.offer[e.action.choice]? = some id) (notCancel : e.action.choice ≠ s.jingxie.offer.length) :
+    e.next.jingxie.offer = [] ∧ e.next.jingxie.issued = Jingxie.addIssue s.jingxie.issued ⟨id,s.actor,e.next.revision⟩ :=
+  Jingxie.issued_exact ((accepts_iff _ _).mp ok).jingxie other pending selected notCancel
 
 theorem no_phase_holes {s : Frame} {e : Entry} (ok : accepts s e)
     (same : s.turn = e.next.turn) :

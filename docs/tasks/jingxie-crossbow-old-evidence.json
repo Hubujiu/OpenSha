@@ -1,0 +1,229 @@
+{
+  "scope": "ordinary source trajectories; synthetic overlay is shadow-only",
+  "baseDigest": "c8a73456b1d76d53411a0c7c987bdec980c7dfa9bb32debd2d821661426dffc5",
+  "results": [
+    {
+      "seed": 0,
+      "steps": 188,
+      "winner": "主忠",
+      "traceSHA": "c1778d7668b35d3d73146c9d772bee071c250fd3109f2718cf7e787388126c98",
+      "saveSHA": "4fed6eed26071c2aa454645f231232cd769051a0f949309e4bc10663917c2495",
+      "views": 30456,
+      "ranges": 940,
+      "grants": 2,
+      "movements": 2,
+      "changedOwner": 0,
+      "shadowRange": 95,
+      "rejections": 12,
+      "decodes": 2,
+      "ordinaryHostDenials": 91,
+      "receipts": [
+        {
+          "card": 148,
+          "owner": 2,
+          "at": 31,
+          "physicalTransfer": {
+            "src": 2,
+            "dst": 12
+          }
+        },
+        {
+          "card": 135,
+          "owner": 3,
+          "at": 40,
+          "physicalTransfer": {
+            "src": 2,
+            "dst": 16
+          }
+        }
+      ],
+      "lean": null
+    },
+    {
+      "seed": 1,
+      "steps": 201,
+      "winner": "主忠",
+      "traceSHA": "f447fefbc70ae6502935b2c52a83eab5b38eb81e461205bccfa1a5769b4f1469",
+      "saveSHA": "8f961b28ba83397cc8c8ff35fa3963975fe058412da1e2ed83ec6a962adc81e1",
+      "views": 32562,
+      "ranges": 1005,
+      "grants": 1,
+      "movements": 1,
+      "changedOwner": 0,
+      "shadowRange": 0,
+      "rejections": 6,
+      "decodes": 1,
+      "ordinaryHostDenials": 91,
+      "receipts": [
+        {
+          "card": 148,
+          "owner": 0,
+          "at": 6,
+          "physicalTransfer": {
+            "src": 2,
+            "dst": 4
+          }
+        }
+      ],
+      "lean": null
+    },
+    {
+      "seed": 2,
+      "steps": 106,
+      "winner": "反贼",
+      "traceSHA": "88265b389cd1271fbc72fabd6656c59cf4bceda434c1f1fe79f45826c3f56e5b",
+      "saveSHA": "d80ed89e9f1c10f62f76f3e1c5e538e7975654af5b163846162974fcc390f264",
+      "views": 17172,
+      "ranges": 530,
+      "grants": 1,
+      "movements": 2,
+      "changedOwner": 0,
+      "shadowRange": 0,
+      "rejections": 6,
+      "decodes": 1,
+      "ordinaryHostDenials": 68,
+      "receipts": [
+        {
+          "card": 148,
+          "owner": 1,
+          "at": 43,
+          "physicalTransfer": {
+            "src": 2,
+            "dst": 8
+          }
+        }
+      ],
+      "lean": null
+    },
+    {
+      "seed": 3,
+      "steps": 236,
+      "winner": "主忠",
+      "traceSHA": "3a808291840d9343382ec5816aaea93a5bb690dacac530b0ab8ca83e9d21d9a1",
+      "saveSHA": "c9dec284a7d72647cc477a23b1c2ef49b42cb1519482a82d61bd7d353b743668",
+      "views": 38232,
+      "ranges": 1180,
+      "grants": 1,
+      "movements": 3,
+      "changedOwner": 1,
+      "shadowRange": 154,
+      "rejections": 6,
+      "decodes": 1,
+      "ordinaryHostDenials": 128,
+      "receipts": [
+        {
+          "card": 135,
+          "owner": 3,
+          "at": 82,
+          "physicalTransfer": {
+            "src": 2,
+            "dst": 16
+          }
+        }
+      ],
+      "lean": null
+    },
+    {
+      "seed": 4,
+      "steps": 221,
+      "winner": "内奸",
+      "traceSHA": "e874a617cddaa4a5ef31697aebe73230cf9041fd9753ca0a69ed9eb66e3eeaa0",
+      "saveSHA": "d36e0a3b01f08514e87783f97a40dfe5ce3201e97e397989674055740de543b7",
+      "views": 35802,
+      "ranges": 1105,
+      "grants": 1,
+      "movements": 0,
+      "changedOwner": 0,
+      "shadowRange": 0,
+      "rejections": 6,
+      "decodes": 1,
+      "ordinaryHostDenials": 114,
+      "receipts": [
+        {
+          "card": 148,
+          "owner": 3,
+          "at": 185,
+          "physicalTransfer": {
+            "src": 2,
+            "dst": 16
+          }
+        }
+      ],
+      "lean": null
+    },
+    {
+      "seed": 5,
+      "steps": 147,
+      "winner": "主忠",
+      "traceSHA": "a47fe75e6346dcce74a840e9bbc8395430fd7923683398968b173a2a0c329fad",
+      "saveSHA": "2e4f3a389553d545734bb8c376ed6ad2487f329d8cd4e28993202462a785b178",
+      "views": 23814,
+      "ranges": 735,
+      "grants": 0,
+      "movements": 0,
+      "changedOwner": 0,
+      "shadowRange": 0,
+      "rejections": 0,
+      "decodes": 0,
+      "ordinaryHostDenials": 67,
+      "receipts": [],
+      "lean": null
+    },
+    {
+      "seed": 6,
+      "steps": 122,
+      "winner": "主忠",
+      "traceSHA": "e432a7352e281722b531eecf737e7420e49a587bd93affd446cf362576c13c40",
+      "saveSHA": "bee4c1fd571a136becb17be3ce647d3ea19277fbf39a188c3bf7049d8a03ca87",
+      "views": 19764,
+      "ranges": 610,
+      "grants": 1,
+      "movements": 0,
+      "changedOwner": 0,
+      "shadowRange": 0,
+      "rejections": 6,
+      "decodes": 1,
+      "ordinaryHostDenials": 65,
+      "receipts": [
+        {
+          "card": 148,
+          "owner": 4,
+          "at": 93,
+          "physicalTransfer": {
+            "src": 2,
+            "dst": 20
+          }
+        }
+      ],
+      "lean": null
+    },
+    {
+      "seed": 7,
+      "steps": 205,
+      "winner": "主忠",
+      "traceSHA": "1e7c75fea3a95341ad4ec1c5721db464c19930811979832e17e2b2e78522820b",
+      "saveSHA": "0e0b513b87a3cd9e0f02c9226f113a50bd0d46350ac3c1517fe7a2f1a4ba2d58",
+      "views": 33210,
+      "ranges": 1025,
+      "grants": 1,
+      "movements": 0,
+      "changedOwner": 0,
+      "shadowRange": 131,
+      "rejections": 6,
+      "decodes": 1,
+      "ordinaryHostDenials": 123,
+      "receipts": [
+        {
+          "card": 135,
+          "owner": 4,
+          "at": 75,
+          "physicalTransfer": {
+            "src": 2,
+            "dst": 20
+          }
+        }
+      ],
+      "lean": null
+    }
+  ]
+}

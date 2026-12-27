@@ -1,3 +1,5 @@
+import {projectCrossbow} from "./abilities/jingxie-live.ts";
+import {checkJingxie,validJingxieFrame} from "./abilities/jingxie-kernel.ts";
 import {encodeAim} from "./abilities/raid-window.ts";
 import {receiptCards} from "./abilities/loyalty-window.ts";
 import { beginUse, carried, legalDelay, recognized } from "./conversions.ts";
@@ -67,6 +69,7 @@ export function project(g: Game) {
   const first=q?.kind==="pick"?q.options[0]?.steps[0]:undefined;
   const returns=first?.kind==="guo" && first.stage==="return" && q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.card!):[];
   return {
+    jingxie:projectCrossbow(g),
     pilot:{
       yizan:g.h108c?.uses??0,longyuan:g.h108c?.awake??false,
       returns:g.guo?.use?[g.guo.use.card]:returns,
@@ -162,6 +165,7 @@ function paymentSet(s:Frame,limit:number){
     id=>({name:catalog[id][0],family:family[catalog[id][1]]}));
 }
 export function checkFrame(s: Frame) {
+  requireRule(validJingxieFrame(s),"Jingxie state");
   if(s.receipts.length)requireRule(s.revision>0 && unique(s.receipts.map(r=>r.id)) &&
     s.receipts.every(r=>natural(r.id) && natural(r.kind) && r.kind<=6 && (s.resolving.includes(r.id) ||
       s.people.some(p=>p.delays.some((id,i)=>id===r.id && p.delayKinds[i]===r.kind)))),"inactive conversion");
@@ -495,6 +499,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
       before.flags.every(f=>!f.startsWith("rule#") || next.flags.includes(f)) &&
       (c.kind !== 1 || !c.name.startsWith("rule#") || next.flags.includes(c.name)),"forgotten rule use");
   }
+  requireRule(checkJingxie(before,next,c),"Jingxie receipt");
   closePhase(before,next,c);
   const k = cardTag(c);
   const usingReturn=before.pilot.tag==="guoUse" && c.kind===0 && c.choice+1<before.count;

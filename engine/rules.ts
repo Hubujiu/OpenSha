@@ -1,3 +1,4 @@
+import {jingxieAvailable,jingxieKey,upgradedCrossbow,liveCrossbowCard} from "./abilities/jingxie-live.ts";
 import {h4b2Active} from "./abilities/kuai.ts";
 import {canAid,aidKey} from "./abilities/mi-gift.ts";
 import {canGive,fumanKey} from "./abilities/ma-gift.ts";
@@ -91,7 +92,10 @@ function payment(g:Game,p:Player,cost:Price){
 }
 
 export function attackRange(g:Game,p:Player,cost?:Price) {
-  const base=includes(cost,p.equipment.weapon)?g.scenario.baseRange:reach(g.scenario,p);
+  const id=p.equipment.weapon;
+  const upgraded=id!==undefined&&!includes(cost,id)&&upgradedCrossbow(g,id);
+  const value=upgraded?liveCrossbowCard(g,id!).effect:null;
+  const base=includes(cost,id)?g.scenario.baseRange:value?.kind==="equipment"?value.value:reach(g.scenario,p);
   const book=g.rules.rules;
   if(!listens(book,"@reach"))return base;
   const v=snapshot(g);
@@ -153,7 +157,7 @@ export function distance(g: Game, from: Seat, to: Seat, cost?:Price) {
 /** Shared by menu creation and debit. An equipment source cannot pay for
  * the very use it authorizes. Normal/elemental slashes share one pool. */
 export function slashBudget(g:Game,p:Player,cost?:Price) {
-  const waived=atlasFree(g,p,cost) || has(p,"咆哮") || (!!g.scenario.training && (freeSuit(g,p,cost) || heartStrike(g,p,cost) || freeThunder(g,p,cost))) || (!includes(cost,p.equipment.weapon) && item(g,p,"weapon")==="诸葛连弩");
+  const waived=atlasFree(g,p,cost) || has(p,"咆哮") || (!!g.scenario.training && (freeSuit(g,p,cost) || heartStrike(g,p,cost) || freeThunder(g,p,cost))) || (!includes(cost,p.equipment.weapon) && (upgradedCrossbow(g,p.equipment.weapon)||item(g,p,"weapon")==="诸葛连弩"));
   const bonus=p.general?.versionKey==="msgs-3990-classic" && g.turn.seat===p.seat?g.turn.flags.filter(s=>s==="feng/3990").length:g.loyalty?.window.actor===p.seat?g.loyalty.window.quota??0:0;
   const book=g.rules.rules, base=attackBudget(g)+bonus;
   if(!listens(book,"@cardUsable"))return {limit:base,extended:waived || bonus>0,unlimited:waived};
@@ -382,6 +386,7 @@ export function responses(g: Game, q: Prompt,inputs?:readonly Material[]): Actio
 
 function activeSkills(g: Game, p: Player) {
   const out: string[] = [];
+  if(jingxieAvailable(g,p))out.push(jingxieKey);
   const others = g.players.filter(t => p !== t && t.life === "alive");
   const males = others.filter(t => shownGeneral(t)?.gender === "男");
   const own = p.hand.length + Object.keys(p.equipment).length;
