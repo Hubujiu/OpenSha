@@ -7,7 +7,7 @@
 ## 保留与交接
 
 - [原会话保留 75 项](retained-75.csv)，仅 C11 至 C13 的 75 个经典版。66 项做过首轮逐图对照，3 项排在本批制作中，另有 6 项缺完整原画。已对照的稿件仍要做独立复核、修订、分层与许可核验。正式交付为 0。
-- [交接范围 656 项](pending-656.csv)在原会话均未开画，原会话已停止这部分工作。没有需移交的在制画稿，也没有需重做的选稿。原会话同意按下表整体交接。按[首轮确认](https://github.com/Hubujiu/OpenSha/pull/15#issuecomment-8117807716)和[协调账本 e97e6fc](https://github.com/Hubujiu/OpenSha/blob/e97e6fc/docs/tasks/hero-bundles/roster.csv)，**已释放 6 项，仍锁定 650 项**。文件名保留最初待交接总数，当前状态以每行的 `claim_state` 和 `release` 为准。未完成交接的键不由新组抢做。
+- [交接范围 656 项](pending-656.csv)在原会话均未开画，原会话已停止这部分工作。没有需移交的在制画稿，也没有需重做的选稿。原会话同意按下表整体交接。按[首轮确认](https://github.com/Hubujiu/OpenSha/pull/15#issuecomment-8117807716)和[协调账本 3bdf5bb](https://github.com/Hubujiu/OpenSha/blob/3bdf5bbe55d231d0e0d0da0847c530ed2293e240/docs/tasks/hero-bundles/roster.csv)，**已释放 16 项，仍锁定 640 项**。文件名保留最初待交接总数，当前状态以每行的 `claim_state` 和 `release` 为准。未完成交接的键不由新组抢做。
 - 同一页面组可以有多个版本。P0 的 26 个其他模式版本仍在交接表内，不能按页面相同推定这 26 项已经交给本会话。
 
 | 拟交接组 | 涉及页面组 | 版本键 | 文件已核 | 缺图或占位 | 版本待核 | 范围待核 |
@@ -27,7 +27,16 @@
 - H1 · `codex/hero-bundle-h1-pilot` 接手王濬 `msgs-4743-classic`、裴秀 `msgs-4367-classic`、羊祜 `msgs-3670-classic`。
 - H2 · `codex/hero-bundle-h2-pilot` 接手界吴懿 `msgs-12409-classic`、界周仓 `msgs-2973-classic`、界张嶷 `msgs-13237-classic`。
 
-两组各有三个版本标为 `claimed-pilot`，余下 LEGACY 100、P0 26、H1 131、H2 128、H3 134、H4 131 共 650 项仍是 `transfer-pending`。本轮未改变任何合格、授权或交付状态。
+两组各有三个版本标为 `claimed-pilot`。首轮完成后仍有 650 项待协调方逐键确认。
+
+## 第二批释放
+
+按[协调方第二批确认](https://github.com/Hubujiu/OpenSha/blob/3bdf5bbe55d231d0e0d0da0847c530ed2293e240/docs/tasks/hero-bundles/README.md)，另有 10 个版本标为 `claimed-batch-02`。逐键核对过页面、修订和原画文件摘要。原会话均未开画，没有需要移交的在制稿。
+
+- H1 在 [C14](../batches/C14.csv) 接手起刘宏 `msgs-14010-classic`、起孙坚 `msgs-13955-classic`、起曹操 `msgs-13959-classic`、起王允 `msgs-14011-classic`、缘吕布 `msgs-16493-classic`。
+- H2 在 [C18](../batches/C18.csv) 接手工神月英 `msgs-16203-classic`、界关兴张苞 `msgs-3264-classic`、界简雍 `msgs-1505-classic`、界刘禅 `msgs-1796-classic`、界姜维 `msgs-1791-classic`。
+
+两批累计释放 16 项。余下 LEGACY 100、P0 26、H1 126、H2 123、H3 134、H4 131 共 640 项仍是 `transfer-pending`。本次只同步认领，保留原 75 项的快照，未改动验收、授权或交付状态。
 
 ## 核对与保存
 
