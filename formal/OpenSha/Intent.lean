@@ -294,7 +294,8 @@ def distance (s : Frame) (a t : Nat) (p q : Person) (paid : List Nat) : Int :=
     bit horse]
   let e := Ruleset.Signal.mk "@distance" a (some t) "" "" base.toNat none
   let d := Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length) (afterPayment s a p paid) e ⟨1,65535⟩ base
-  let actual := if a == s.owner && s.phase == 3 then max 1 (d - s.pilot.range) else d
+  let wounded := if p.general == "msgs-3170-classic" then max 1 (d - max 0 ((p.cap : Int)-p.hp)) else d
+  let actual := if a == s.owner && s.phase == 3 then max 1 (wounded - s.pilot.range) else wounded
   if benxiCount s a = 0 then actual else max 1 (actual - benxiCount s a)
 
 def remaining (s : Frame) (t : Nat) (q : Person) (c : Command) :=

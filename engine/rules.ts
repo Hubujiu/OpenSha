@@ -1,3 +1,4 @@
+import {lostB} from "./abilities/msgs-3170.ts";
 import {canJun} from "./abilities/h4a.ts";
 import {canJingce} from "./abilities/msgs-2846.ts";
 import {h4b2Active} from "./abilities/kuai.ts";
@@ -148,6 +149,7 @@ export function distances(g:Game) {
       const n=has(g.players[from],"屯田") ? (g.players[from].fields?.length??0)-Number(field) : 0;
       d=Math.max(1,d-bonusRange(g,from)-n);
     }
+    const wounded=lostB(g,from);if(wounded)d=Math.max(1,d-wounded);
     if(g.raid?.actor===from && g.turn.phase==="play")d=Math.max(1,d-(g.raid.reduction??0));
     const benxi=benxiCount(g,from);if(benxi)d=Math.max(1,d-benxi);
     if(!changed && !field)cache[index]=d;

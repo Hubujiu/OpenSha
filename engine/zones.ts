@@ -1,3 +1,4 @@
+import {horse} from "./abilities/msgs-3170.ts";
 import {recordGuoDiscard} from "./abilities/msgs-17464.ts";
 import { has,suppressedArmor } from "./abilities/loadout.ts";
 import type { CardId, Slot } from "./cards.ts";
@@ -40,6 +41,7 @@ export function emit(g: Game, data: EventData) {
   if(g.veil && "card" in data && data.card===g.veil.card)data={...data,card:g.veil.face};
   g.events.push({ ...data, seq: ++g.sequence, turn: g.turn.number });
   if (g.events.length > 160) g.events.shift();
+  if(data.type==="damage" || data.type==="loseHp")horse(g,data.actor);
   if(data.type==="flip"||data.type==="link"){
     dispatch(g,{point:data.type==="flip"?"翻面后":"横置变化后",actor:data.actor,amount:+data.active});
   }

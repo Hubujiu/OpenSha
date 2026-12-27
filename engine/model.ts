@@ -220,6 +220,7 @@ export type Effect =
   | HaoStep
   | H4Step
   | import("./abilities/h4a.ts").H4AStep
+  | import("./abilities/h4b-cao-xiu.ts").CaoXiuStep
   | Endurance
   | Rage
   | Economy | Payment | Invasion | Seizure

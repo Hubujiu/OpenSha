@@ -350,3 +350,8 @@ run_cmd do
 #print axioms OpenSha.Msgs3300.no_delayed
 #print axioms OpenSha.Msgs3300.allowed
 #print axioms OpenSha.Msgs3300.exact_draw
+
+#print axioms OpenSha.Msgs3170.floor_one
+#print axioms OpenSha.Msgs3170.monotone
+#print axioms OpenSha.Msgs3170.exact_price
+#print axioms OpenSha.Msgs3170.no_duplicate

@@ -130,7 +130,8 @@ function allows(s: Frame, c: Command, tag: number, a: number, t: number) {
   const modifiers=s.book.some(r=>r.point==="@distance" || r.point==="@reach" || r.point==="@attackDistance") || rangeModified(s.book);
   const v=modifiers ? afterPayment(rulesView(s),a,p.equipment.filter(i=>!paid.includes(i)).map(i=>catalog[i][0])) : null;
   const gapValue=p.general===cao && s.flags.includes(closeTo(a,t,s.turn))?1:v?distanceQuery(s.book,v,a,t,base):base;
-  const actual=a===s.owner && s.phase===3?Math.max(1,gapValue-s.pilot.range):gapValue;
+  const wounded=p.general==="msgs-3170-classic"?Math.max(1,gapValue-Math.max(0,p.cap-p.hp)):gapValue;
+  const actual=a===s.owner && s.phase===3?Math.max(1,wounded-s.pilot.range):wounded;
   const count=benxiCount(s,a),d=count?Math.max(1,actual-count):actual;
   const hand = q.hand.filter(i=>s.actor !== t || !c.costs.includes(i)).length;
   const dup = tag === 11 && q.delayKinds.includes(2) || tag === 12 && q.delayKinds.includes(0) ||
