@@ -469,7 +469,7 @@ def version := "msgs-1190-classic"
 
 def fields (s : Frame) : Bool :=
   match s.pilot.yongdi with
-  | none => !(s.people.any (fun p => p.general == version) || s.pool.flatten.contains version) || s.pilot.jianshu.isSome
+  | none => !(s.people.any (fun p => p.general == version) || s.pool.flatten.contains version) || s.pilot.jianshu.isSome || s.pilot.zhenlue.isSome
   | some y =>
     s.people.length == 5 && s.seatRing.isEmpty && s.pilot.baiyi.isNone && s.pilot.jinglue == ({} : JinglueView) &&
     (match y.grant with
@@ -652,11 +652,104 @@ theorem first_is_private {s t : Frame} {a b : JianshuView} {r n : JianshuReceipt
 
 end Jianshu
 
+namespace Zhenlue
+
+def version := "msgs-1190-classic"
+def familyOf (name : String) :=
+  if Intent.family name == "锦囊" then 1 else if Intent.family name == "延时" then 2 else 0
+
+def live (s : Frame) (id : Nat) :=
+  s.resolving.contains id || s.people.any (fun p => p.delays.contains id)
+
+def shape (s : Frame) (o : ZhenlueOrigin) :=
+  o.card < 162 && o.stamp > 0 && o.stamp ≤ s.revision && (o.family == 1 || o.family == 2) &&
+  familyOf o.name == o.family &&
+  (s.people[o.actor]?).any (fun p => o.locked == (o.family == 1 && p.general == version))
+
+def allowedCounter (origin latest : ZhenlueOrigin) (chain seats : List Nat) :=
+  (!origin.locked || chain.isEmpty) && (!latest.locked || seats.isEmpty)
+
+theorem locked_latest_no_response (origin latest : ZhenlueOrigin) (chain seats : List Nat)
+    (locked : latest.locked = true) (ok : allowedCounter origin latest chain seats = true) :
+    seats = [] := by
+  simp [allowedCounter,locked] at ok
+  exact ok.2
+
+theorem locked_original_no_chain (origin latest : ZhenlueOrigin) (chain seats : List Nat)
+    (locked : origin.locked = true) (ok : allowedCounter origin latest chain seats = true) :
+    chain = [] := by
+  simp [allowedCounter,locked] at ok
+  exact ok.1
+
+def windowMatch (s : Frame) (z : ZhenlueView) (bases : List ZhenlueOrigin) (w : ZhenlueWindow) (x : Windows.Window) :=
+  match bases,z.active.find? (fun o => o.card == w.latest) with
+  | [origin],some last =>
+    origin.card == w.base && s.resolving.contains w.latest &&
+    x.chain.all (fun id => z.active.any (fun o => o.card == id && o.name == "无懈可击")) &&
+    origin.actor == w.actor && last.actor == w.latestActor && w.subject == x.subject &&
+    (!w.judging || origin.family == 2) &&
+    w.latest == (x.chain.reverse.head?).getD w.base &&
+    (x.chain.isEmpty || last.name == "无懈可击") && allowedCounter origin last x.chain x.seats
+  | _,_ => false
+
+def fields (s : Frame) : Bool :=
+  match s.pilot.zhenlue with
+  | none => true
+  | some z =>
+    let all := s.windows.filter (fun w => w.kind == 0)
+    let bases := z.active.filter (fun o => o.name != "无懈可击" && s.resolving.contains o.card)
+    s.people.length == 5 && s.seatRing.isEmpty && s.pilot.yongdi.isNone && s.pilot.jianshu.isNone &&
+    s.pilot.baiyi.isNone && s.pilot.jinglue == ({} : JinglueView) &&
+    z.active.all (fun o => shape s o && live s o.card) && decide (z.active.map ZhenlueOrigin.card).Nodup &&
+    z.created.all (fun o => shape s o && o.stamp == s.revision) && z.created.length ≤ 1 &&
+    z.vetoes.all (fun v => v.card < 162 && v.actor < s.people.length && v.subject < s.people.length &&
+      v.stamp == s.revision && (v.kind == "trick" || v.kind == "counter")) &&
+    z.windows.length == all.length && (z.windows.zip all).all (fun (w,x) => windowMatch s z bases w x)
+
+def physical (s t : Frame) (actor id : Nat) :=
+  t.transfers.any (fun m => m.id == id && m.dst == 2 &&
+    (m.src == 3+4*actor || m.src == 4+4*actor ||
+      (m.src == 6+4*actor && (s.people[actor]?).any (fun p => p.storage.contains id))))
+
+def issued (s t : Frame) (c : Command) : Option (List ZhenlueOrigin) :=
+  if c.kind == 2 || (c.kind == 6 && s.demand == 3) then
+    match c.costs with
+    | id :: _ =>
+      let name := Intent.effective c
+      let f := familyOf name
+      if f == 1 || f == 2 then
+        if c.costs == [id] && physical s t c.actor id then
+          some [{card := id, actor := c.actor, name := name, family := f, stamp := t.revision,
+            locked := f == 1 && (s.people[c.actor]?).any (fun p => p.general == version)}]
+        else none
+      else some []
+    | [] => some []
+  else some []
+
+def vetoMatches (origins : List ZhenlueOrigin) (v : ZhenlueVeto) :=
+  origins.any (fun o => o.card == v.card && o.actor == v.actor && o.locked && o.family == 1 &&
+    (if v.kind == "counter" then o.name == "无懈可击" else o.name != "无懈可击"))
+
+def lifecycle (s t : Frame) (c : Command) : Bool :=
+  fields s && fields t &&
+  match s.pilot.zhenlue,t.pilot.zhenlue with
+  | none,none => true
+  | some a,some b =>
+    match issued s t c with
+    | none => false
+    | some expected =>
+      b.created == expected &&
+      b.active == ((a.active.filter (fun o => !expected.any (fun x => x.card == o.card))) ++ expected).filter (fun o => live t o.card) &&
+      b.vetoes.all (vetoMatches (a.active ++ expected))
+  | _,_ => false
+
+end Zhenlue
+
 def accepts (s : Frame) (e : Entry) : Bool :=
   authorizes s e.action && Selection.check s e.next e.action.choice &&
   Intent.debitOK s e.next e.action && Inventory.paid s e.next e.action && advances s e.next e.action &&
   decide (Closing.Required s e.next e.action) && decide (Closing.Remembers s e.next e.action) &&
-  Verdict.check s e.next && e.next.check && decide (Extends s e) && decide (Issued s e) && Yongdi.lifecycle s e.next e.action && Jianshu.lifecycle s e.next e.action &&
+  Verdict.check s e.next && e.next.check && decide (Extends s e) && decide (Issued s e) && Yongdi.lifecycle s e.next e.action && Jianshu.lifecycle s e.next e.action && Zhenlue.lifecycle s e.next e.action &&
   decide (e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true ∧ Jinglue.lifecycle s e.next e.action = true ∧ Baiyi.lifecycle s e.next e.action = true)
 
 def commit (s : Frame) (e : Entry) : Frame := if accepts s e then e.next else s
@@ -687,14 +780,15 @@ structure Transition (s : Frame) (e : Entry) : Prop where
   issued : Issued s e
   yongdi : Yongdi.lifecycle s e.next e.action = true
   jianshu : Jianshu.lifecycle s e.next e.action = true
+  zhenlue : Zhenlue.lifecycle s e.next e.action = true
   converts : e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true ∧ Jinglue.lifecycle s e.next e.action = true ∧ Baiyi.lifecycle s e.next e.action = true
 
 theorem accepts_iff (s : Frame) (e : Entry) : accepts s e = true ↔ Transition s e := by
   simp only [accepts, advances, Bool.and_eq_true, authorizes_iff, Selection.check_iff, Inventory.paid_iff,deckOrder_iff, decide_eq_true_eq, advance_iff,
     beq_iff_eq, Verdict.check_iff, Frame.check_iff, List.all_eq_true, and_assoc]
   constructor
-  · rintro ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,yd,js,z⟩; exact ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,yd,js,z⟩
-  · rintro ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,yd,js,z⟩; exact ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,yd,js,z⟩
+  · rintro ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,yd,js,zl,z⟩; exact ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,yd,js,zl,z⟩
+  · rintro ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,yd,js,zl,z⟩; exact ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,yd,js,zl,z⟩
 
 theorem no_phase_holes {s : Frame} {e : Entry} (ok : accepts s e)
     (same : s.turn = e.next.turn) :

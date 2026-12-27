@@ -344,7 +344,9 @@ def targetArgs (s : Frame) (c : Command) (k a t : Nat) (p q : Person) : List Int
 
 def allows (s : Frame) (c : Command) (k a t : Nat) : Bool :=
   match s.people[a]?, s.people[t]? with
-  | some p, some q => decide (target.code.eval (targetArgs s c k a t p q) = 1)
+  | some p, some q =>
+    !(s.pilot.zhenlue.isSome && q.general == "msgs-1190-classic" && family (effective c) == "延时") &&
+    decide (target.code.eval (targetArgs s c k a t p q) = 1)
   | _, _ => false
 
 def targets (s : Frame) (c : Command) : Bool :=

@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
+import {mkdirSync,writeFileSync} from "node:fs";
+import {resolve} from "node:path";
+import {fileURLToPath} from "node:url";
 import {newMatch,submit,restore,encode,perspective,chooseBotAction,checkState,legalActions,trySubmit} from "../engine/index.ts";
 import {project,command,authorize,certify} from "../engine/kernel.ts";
 import {catalog} from "../engine/generated.ts";
@@ -71,8 +74,12 @@ function game(seed){
   trace.moves.push({action:c,next:t});
  }
  const save=encode(m);if(m.state.result)assert.equal(encode(restore(mode,save)),save);
+ if(process.argv.includes("--capture")){const root=fileURLToPath(new URL("../",import.meta.url)),work=resolve(root,".nsh/verify");mkdirSync(work,{recursive:true});writeFileSync(resolve(work,"zhenlue-"+seed+".trace.ndjson"),JSON.stringify(trace)+"\n");writeFileSync(resolve(work,"zhenlue-"+seed+".save.json"),save);}
  return {seed,steps:trace.moves.length,winner:m.state.result,ordinary,counter,delayBlocked,delayNormal,normalReplies,restores,retained,negatives,lightningMoved,traceSHA:hash(JSON.stringify(trace)+"\n"),saveSHA:hash(save)};
 }
+if(process.argv.includes("--fixed")){
+ for(const seed of [0,1,2,20])console.log("zhenlue-fixed "+JSON.stringify(game(seed)));
+}else{
 const covered=new Set(),results=[];
 for(let seed=0;seed<180&&results.length<60;seed++){
  if(!newMatch(mode,seed).state.draft?.pool.some(row=>row.some(p=>p.versionKey===yongdiVersion)))continue;
@@ -88,3 +95,5 @@ for(let seed=0;seed<180&&results.length<60;seed++){
 }
 console.log("zhenlue-summary "+JSON.stringify({covered:[...covered],elapsedMs:Date.now()-start,tries:results.length}));
 assert.equal(covered.size,4,"No genuine bounded ordinary/counter/delay/normal controls");
+
+}

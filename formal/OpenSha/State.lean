@@ -339,11 +339,45 @@ instance : Lean.FromJson JianshuView where
     let receipt ← Lean.fromJson? (α := (Option JianshuReceipt)) (← j.getObjVal? "receipt")
     pure {toJianshuFields := fields,receipt}
 
+structure ZhenlueOrigin where
+  card : Nat
+  actor : Nat
+  name : String
+  family : Nat
+  stamp : Nat
+  locked : Bool
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure ZhenlueVeto where
+  card : Nat
+  actor : Nat
+  subject : Nat
+  kind : String
+  stamp : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure ZhenlueWindow where
+  base : Nat
+  actor : Nat
+  latest : Nat
+  latestActor : Nat
+  subject : Nat
+  judging : Bool
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure ZhenlueView where
+  active : List ZhenlueOrigin := []
+  created : List ZhenlueOrigin := []
+  vetoes : List ZhenlueVeto := []
+  windows : List ZhenlueWindow := []
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
 structure Pilot extends PilotLegacy where
   jinglue : JinglueView := {}
   baiyi : Option BaiyiView := none
   yongdi : Option YongdiView := none
   jianshu : Option JianshuView := none
+  zhenlue : Option ZhenlueView := none
   deriving Lean.ToJson, Repr, DecidableEq
 
 /-- Legacy frames omitted the independent trial projection. Only the
@@ -363,7 +397,10 @@ instance : Lean.FromJson Pilot where
     let jianshu ← match j.getObjVal? "jianshu" with
       | .error _ => pure (none : Option JianshuView)
       | .ok v => some <$> Lean.fromJson? (α := JianshuView) v
-    pure {toPilotLegacy := legacy, jinglue := extra, baiyi := baiyi, yongdi := yongdi, jianshu := jianshu}
+    let zhenlue ← match j.getObjVal? "zhenlue" with
+      | .error _ => pure (none : Option ZhenlueView)
+      | .ok v => some <$> Lean.fromJson? (α := ZhenlueView) v
+    pure {toPilotLegacy := legacy, jinglue := extra, baiyi := baiyi, yongdi := yongdi, jianshu := jianshu, zhenlue := zhenlue}
 
 structure Qing where
   used : List Nat := []
