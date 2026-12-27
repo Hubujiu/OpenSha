@@ -411,6 +411,8 @@ def activate (s : Frame) (p : Person) (name : String) :=
        (name == "msgs-3986-classic/sk-3987" && p.general == "msgs-3986-classic" &&
        s.actor == s.owner && p.hand.any (fun i => tag (Deck.face i) == 1) &&
        s.people.zipIdx.any (fun (q,t) => t != s.actor && q.life == 0 && !s.flags.contains ("抚蛮/" ++ toString t))) ||
+       (name == "msgs-2211-classic/sk-2245" && p.general == "msgs-2211-classic" && s.actor == s.owner &&
+        s.phase == 3 && s.pilot.jinglue.mark.isEmpty && s.people.zipIdx.any (fun (t,i) => i != s.actor && t.life == 0 && !t.hand.isEmpty)) ||
        (name == "msgs-1065-classic/sk-4656" && p.general == "msgs-1065-classic" && s.actor == s.owner && s.phase == 3) ||
        (name == "msgs-2153-classic/sk-4658" && p.general == "msgs-2153-classic" &&
         s.actor == s.owner && s.phase == 3 && !p.hand.isEmpty && s.people.zipIdx.any (fun (t,i) => i != s.actor && t.life == 0 && t.hp > p.hp && !t.hand.isEmpty)) ||

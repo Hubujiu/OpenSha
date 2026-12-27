@@ -221,7 +221,59 @@ function paymentSet(s:Frame,limit:number){
   return discardPlan(s.book,rulesView(s),s.actor,hand,limit,
     id=>({name:catalog[id][0],family:family[catalog[id][1]]}));
 }
+const emptyJinglue={mark:[] as number[],visited:[] as number[],stage:"",target:0,menu:[] as number[]};
+const jinglueName="msgs-2211-classic",jinglueSkill=jinglueName+"/sk-2245";
+const jinglueView=(s:Frame)=>s.pilot.jinglue??emptyJinglue;
+function jinglueTargets(s:Frame){return s.people.flatMap((p,i)=>i!==s.actor&&p.life===0&&p.hand.length?[i]:[]);}
+function jinglueLive(s:Frame,i:number){return s.people[i]?.general===jinglueName&&s.people[i].life===0;}
+function jinglueFields(s:Frame){
+ const j=jinglueView(s);
+ if(!s.pilot.jinglue)return true;
+ if(!Array.isArray(j.mark)||!Array.isArray(j.visited)||!Array.isArray(j.menu)||!j.visited.every(i=>natural(i)&&i<s.people.length)||!unique(j.visited))return false;
+ const o=s.people.findIndex(p=>p.general===jinglueName);
+ if(o<0&&(j.visited.length||j.mark.length||j.stage))return false;
+ if(j.mark.length){
+  const [a,b,id,at]=j.mark,p=s.people[b];
+  if(j.mark.length!==4||!j.mark.every(natural)||a===b||!jinglueLive(s,a)||!p||p.life===2||at>s.revision||
+     !j.visited.includes(b)||![...p.hand,...p.equipment,...p.delays,...s.resolving].includes(id))return false;
+ }
+ if(j.stage==="")return !j.target&&!j.menu.length;
+ if(j.mark.length||s.prompt!==2||s.phase!==3||s.owner!==s.actor||!jinglueLive(s,s.actor)||s.flags.includes(jinglueSkill)||s.count!==j.menu.length+1)return false;
+ if(j.stage==="target")return !j.target&&j.menu.length>0&&sameList(j.menu,jinglueTargets(s));
+ if(j.stage==="card")return natural(j.target)&&j.target>0&&jinglueTargets(s).includes(j.target-1)&&sameList(j.menu,s.people[j.target-1].hand);
+ return false;
+}
+function jinglueClaim(s:Frame,t:Frame){const [o,b,id]=jinglueView(s).mark;
+ const xs=t.transfers.filter(m=>m.src===trash&&category(m.dst)===3);
+ return jinglueView(s).mark.length===4&&jinglueLive(s,o)&&o!==b&&xs.length===1&&xs[0].id===id&&xs[0].dst===hand(o)&&!xs[0].bottom&&
+ !jinglueView(t).mark.length&&t.transfers.some(m=>m.id===id&&m.dst===trash);
+}
+function jinglueMatches(s:Frame,t:Frame,c:Command){
+ const a=jinglueView(s),b=jinglueView(t);
+ if(!jinglueFields(s)||!jinglueFields(t))return false;
+ if(!s.pilot.jinglue&&!t.pilot.jinglue)return true;
+ if(!s.pilot.jinglue||!t.pilot.jinglue)return false;
+ const open=c.kind===1&&c.name===jinglueSkill;
+ if(open)return !a.stage&&!a.mark.length&&b.stage==="target"&&sameList(a.visited,b.visited)&&!t.transfers.length;
+ if(a.stage==="target"&&c.kind===0&&c.choice<a.menu.length)return b.stage==="card"&&b.target===a.menu[c.choice]+1&&sameList(a.visited,b.visited)&&!t.transfers.length;
+ if(a.stage==="card"&&c.kind===0&&c.choice<a.menu.length){
+  const holder=a.target-1,id=a.menu[c.choice],visited=a.visited.includes(holder)?a.visited:[...a.visited,holder];
+  return !b.stage&&sameList(b.mark,[s.actor,holder,id,t.revision])&&sameList(b.visited,visited)&&t.flags.includes(jinglueSkill)&&!t.transfers.length;
+ }
+ if(b.stage||!sameList(a.visited,b.visited))return false;
+ if(!a.mark.length)return !b.mark.length;
+ const [owner,holder,id]=a.mark, moves=t.transfers.filter(m=>m.id===id);
+ const disposed=moves.some(m=>m.dst===trash||![table,hand(holder),gear(holder),delay(holder)].includes(m.dst));
+ const trueDirectUse=c.actor===holder&&c.costs.includes(id)&&(c.kind===2||c.kind===6&&(s.demand===3||s.demand===4||s.borrowUse));
+ if(b.mark.length)return sameList(a.mark,b.mark)&&!disposed&&!trueDirectUse;
+ if(t.result||!jinglueLive(t,owner))return true;
+ if(!moves.length)return false;
+ if(trueDirectUse&&jinglueClaim(s,t))return false;
+ return true;
+}
+
 export function checkFrame(s: Frame) {
+  requireRule(jinglueFields(s),"Jinglue private projection shape and ownership");
   if(s.receipts.length)requireRule(s.revision>0 && unique(s.receipts.map(r=>r.id)) &&
     s.receipts.every(r=>natural(r.id) && natural(r.kind) && r.kind<=6 && (s.resolving.includes(r.id) ||
       s.people.some(p=>p.delays.some((id,i)=>id===r.id && p.delayKinds[i]===r.kind)))),"inactive conversion");
@@ -382,9 +434,7 @@ function checkTransfers(before: Frame, next: Frame, c: Command) {
   if(claims.length && supply){
     requireRule(claims.length===1,"extra supply payment hop");
   }else if(claims.length && before.pilot.jinglue?.mark.length===4){
-    const [owner,holder,id]=before.pilot.jinglue.mark;
-    requireRule(claims.length===1 && before.people[owner]?.general==="msgs-2211-classic"&&before.people[owner].life===0&&holder!==owner&&holder<before.people.length&&
-      claims[0].id===id&&claims[0].dst===hand(owner)&&!next.pilot.jinglue?.mark.length&&next.transfers.some(m=>m.id===id && m.dst===trash),"unverified Jinglue physical discard recovery");
+    requireRule(jinglueClaim(before,next),"unverified Jinglue physical discard recovery");
   }else if(claims.length && before.qing.card){
     requireRule(claims.length===1 && before.qing.eligible && before.people[before.actor]?.general==="msgs-13676-classic" &&
       before.prompt===2 && before.phase===4 && c.kind===0 && c.choice===0 && claims[0].id===before.qing.card-1 &&
@@ -622,6 +672,7 @@ function benxiLedger(before:Frame,next:Frame,c:Command){
   return now===old+Number(used);
 }
 export function certify(before: Frame, next: Frame, c: Command) {
+  requireRule(jinglueMatches(before,next,c),"Jinglue exact menu and physical marker lifecycle");
   requireRule(benxiLedger(before,next,c),"H110 Benxi use ledger");
   requireRule(sameData(before.book,next.book),"changed rule pack");
   const paid=(c.kind===2 || c.kind===6) && c.choice===2469;

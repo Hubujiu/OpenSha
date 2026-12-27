@@ -242,6 +242,72 @@ def receiptsB (s : Frame) (e : Entry) :=
     Conversions.advance s.receipts 2 "兵粮寸断" [s.pilot.supplyCard-1] (e.next.transfers.drop 1)
   else Conversions.advance (s.receipts ++ extraReceipts e.action) e.action.kind e.action.name e.action.costs e.next.transfers
 
+namespace Jinglue
+
+def version := "msgs-2211-classic"
+def skill := version ++ "/sk-2245"
+
+def live (s : Frame) (i : Nat) :=
+  (s.people[i]?).any (fun p => p.general == version && p.life == 0)
+
+def targets (s : Frame) : List Nat :=
+  (s.people.zipIdx.filter (fun (p,i) => i != s.actor && p.life == 0 && !p.hand.isEmpty)).map Prod.snd
+
+def fields (s : Frame) : Bool :=
+  let j := s.pilot.jinglue
+  let ownerExists := s.people.any (fun p => p.general == version)
+  decide j.visited.Nodup && j.visited.all (fun i => i < s.people.length) &&
+  (ownerExists || (j.visited.isEmpty && j.mark.isEmpty && j.stage == "")) &&
+  (match j.mark with
+   | [] => true
+   | [o,b,id,at] => o != b && live s o && at <= s.revision && j.visited.contains b &&
+       (s.people[b]?).any (fun p => p.life != 2 && (p.hand ++ p.equipment ++ p.delays ++ s.resolving).contains id)
+   | _ => false) &&
+  (if j.stage == "" then j.target == 0 && j.menu.isEmpty
+   else j.mark.isEmpty && s.prompt == 2 && s.phase == 3 && s.owner == s.actor && live s s.actor &&
+      !s.flags.contains skill && s.count == j.menu.length+1 &&
+      (if j.stage == "target" then j.target == 0 && !j.menu.isEmpty && j.menu == targets s
+       else j.stage == "card" && j.target > 0 && (targets s).contains (j.target-1) &&
+         (s.people[j.target-1]?).any (fun p => p.hand == j.menu)))
+
+/-- Narrow, previously marked physical card may leave trash only after
+a recorded disposal in this transition, never a freely named pile card. -/
+def recovery (s t : Frame) : Bool :=
+  match s.pilot.jinglue.mark, t.transfers.filter (fun m => m.src == 1 && Routing.kind m.dst == 3) with
+  | [o,b,id,_], [m] => live s o && o != b && m.id == id && m.dst == 3+4*o && !m.bottom &&
+      t.pilot.jinglue.mark.isEmpty && t.transfers.any (fun x => x.id == id && x.dst == 1)
+  | _, _ => false
+
+def matches (s t : Frame) (c : Command) : Bool :=
+  let a := s.pilot.jinglue
+  let b := t.pilot.jinglue
+  fields s && fields t &&
+  (if c.kind == 1 && c.name == skill then
+    a.stage == "" && a.mark.isEmpty && b.stage == "target" && a.visited == b.visited && t.transfers.isEmpty
+   else if a.stage == "target" && c.kind == 0 && c.choice < a.menu.length then
+    b.stage == "card" && b.target == a.menu[c.choice]?.getD 0 + 1 &&
+      a.visited == b.visited && t.transfers.isEmpty
+   else if a.stage == "card" && c.kind == 0 && c.choice < a.menu.length then
+    let holder := a.target-1
+    let id := a.menu[c.choice]?.getD 0
+    let visited := if a.visited.contains holder then a.visited else a.visited ++ [holder]
+    b.stage == "" && b.mark == [s.actor,holder,id,t.revision] && b.visited == visited &&
+      t.flags.contains skill && t.transfers.isEmpty
+   else b.stage == "" && a.visited == b.visited &&
+    (match a.mark with
+     | [] => b.mark.isEmpty
+     | [o,h,id,_] =>
+       let moves := t.transfers.filter (fun m => m.id == id)
+       let disposed := moves.any (fun m => m.dst == 1 || ![2,3+4*h,4+4*h,5+4*h].contains m.dst)
+       let used := c.actor == h && c.costs.contains id &&
+         (c.kind == 2 || (c.kind == 6 && (s.demand == 3 || s.demand == 4 || s.borrowUse)))
+       if !b.mark.isEmpty then b.mark == a.mark && !disposed && !used
+       else if t.result != 0 || !live t o then true
+       else !moves.isEmpty && !(used && recovery s t)
+     | _ => false))
+
+end Jinglue
+
 def reclaim (s t : Frame) : Bool :=
   if supplyRoute s t then true else
   let xs := t.transfers.filter (fun m => m.src == 1)
@@ -249,7 +315,7 @@ def reclaim (s t : Frame) : Bool :=
     s.prompt == 2 && s.phase == 5 && t.transfers.length == 1 && xs.length == 1 &&
     xs.all (fun m => m.dst == 3 + 4*s.owner && !m.bottom && s.pilot.returns.contains m.id)
   let qing := s.qing.card > 0 && s.qing.eligible && s.prompt == 2 && s.phase == 4 && Closing.qMoves s t
-  (qing || guo || (s.pilot.tag == "loyalty" && s.generals[s.actor]? == some "msgs-2973-classic" &&
+  (Jinglue.recovery s t || qing || guo || (s.pilot.tag == "loyalty" && s.generals[s.actor]? == some "msgs-2973-classic" &&
     s.prompt == 2 && s.actor == s.owner && s.phase == 3 && !xs.isEmpty &&
     xs.map Routing.Move.id == s.pilot.dodges &&
     xs.all (fun m => Routing.kind m.dst == 3 && !m.bottom) &&
@@ -322,7 +388,7 @@ def accepts (s : Frame) (e : Entry) : Bool :=
   Intent.debitOK s e.next e.action && Inventory.paid s e.next e.action && advances s e.next e.action &&
   decide (Closing.Required s e.next e.action) && decide (Closing.Remembers s e.next e.action) &&
   Verdict.check s e.next && e.next.check && decide (Extends s e) && decide (Issued s e) &&
-  decide (e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true)
+  decide (e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true ∧ Jinglue.matches s e.next e.action = true)
 
 def commit (s : Frame) (e : Entry) : Frame := if accepts s e then e.next else s
 
@@ -350,7 +416,7 @@ structure Transition (s : Frame) (e : Entry) : Prop where
   valid : e.next.Safe
   extensions : Extends s e
   issued : Issued s e
-  converts : e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true
+  converts : e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true ∧ Jinglue.matches s e.next e.action = true
 
 theorem accepts_iff (s : Frame) (e : Entry) : accepts s e = true ↔ Transition s e := by
   simp only [accepts, advances, Bool.and_eq_true, authorizes_iff, Selection.check_iff, Inventory.paid_iff,deckOrder_iff, decide_eq_true_eq, advance_iff,
