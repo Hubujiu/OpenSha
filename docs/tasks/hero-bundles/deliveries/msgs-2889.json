@@ -1,0 +1,239 @@
+{
+  "unit_key": "msgs-2889",
+  "owner": "H3",
+  "batch": "C23",
+  "claim": "4352b50290b2a6496f630c3505e5dd7a94d5e7ca",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "versionKey": "msgs-2889-classic",
+  "name": "郭皇后",
+  "version": "经典",
+  "sex": "女",
+  "faction": "魏",
+  "hp": 3,
+  "maxHp": 3,
+  "source": "https://wiki.biligame.com/msgs/郭皇后",
+  "revision": 40925,
+  "modesOnPage": [
+    "身份",
+    "欢乐"
+  ],
+  "excludedModes": [
+    "国战"
+  ],
+  "scope": [
+    "经典身份"
+  ],
+  "ranked": {
+    "season": "2026 S12",
+    "notice": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+    "roster": "https://www.sanguosha.cn/storage/uploads/images/aofdzET6sdBLNR4y2bC3sMQ3ful9w2Ij87qpe4sR.png",
+    "position": "移动版2v2排位赛正式将池260名未列郭皇后经典版，当前适用性待核。",
+    "sha256": "93741a9fa8a2f182812efa087ca81a3bbd1437bd57ead9e90abda36e70c4967a",
+    "liveEligibility": "pending · 只验证 2026 S12 名单，未确认当前线上资格。"
+  },
+  "history": "明元郭皇后出身西平大族，黄初年间因乡里叛乱入宫。曹叡即位后，先封她为夫人，直到病重才立她为后。曹芳年幼继位，她便以皇太后的身份居于永宁宫。",
+  "historySource": "三国志·魏书·明元郭皇后传",
+  "historyUrl": "https://zh.wikisource.org/zh/三國志/卷05",
+  "skills": [
+    {
+      "skillId": "sk-2918",
+      "title": "矫诏",
+      "source": "https://wiki.biligame.com/msgs/矫诏/郭皇后",
+      "revision": 43366
+    },
+    {
+      "skillId": "sk-2919",
+      "title": "殚心",
+      "source": "https://wiki.biligame.com/msgs/殚心/郭皇后",
+      "revision": 43158
+    }
+  ],
+  "art": {
+    "reference": "郭皇后-经典形象.jpg",
+    "filePage": "https://wiki.biligame.com/msgs/文件:郭皇后-经典形象.jpg",
+    "fileRevision": 5329,
+    "artist": "樱花闪乱",
+    "source": "https://patchwiki.biligame.com/images/msgs/0/00/gb4yxa1t21zgrotfho2oi4ck15k6q6s.jpg",
+    "referenceSha256": "ff62bbd3ba17101343554d18853a6d7dd109cc37324ad8b681f841674711a32e",
+    "status": "原始文件 SHA-256 同 #19。缺可改编素材和分发许可，未转绘或发布。"
+  },
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-2889-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2889-classic-intro",
+      "subtitle": "宫门既闭，请把今日的奏章送进来。",
+      "take": 1,
+      "approved": false,
+      "trigger": "首次公开亮将"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2889-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2889-classic-death",
+      "subtitle": "那盏灯……留给值夜的人。",
+      "take": 1,
+      "approved": false,
+      "trigger": "确认阵亡"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2889-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2889-classic-win",
+      "subtitle": "传令四门，今夜撤去戒备。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开胜利"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2889-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2889-classic-loss",
+      "subtitle": "收起印绶，先护宫人出城。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开战败"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2889-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2889-classic-draw",
+      "subtitle": "两份议书，都留下吧。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开平局"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2889-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "nearest",
+        "skillId": "sk-2918"
+      },
+      "workOrder": "msgs-2889-classic-sk-2918",
+      "subtitle": "近前来，替我念出这道诏令。",
+      "take": 1,
+      "approved": false,
+      "trigger": "最近的另一人完成声明"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2889-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "self",
+        "skillId": "sk-2918"
+      },
+      "workOrder": "msgs-2889-classic-sk-2918",
+      "subtitle": "笔给我，这道诏我亲自拟。",
+      "take": 1,
+      "approved": false,
+      "trigger": "二次修改后本人完成声明"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2889-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "use",
+        "skillId": "sk-2918"
+      },
+      "workOrder": "msgs-2889-classic-sk-2918",
+      "subtitle": "封缄已拆，照此行事。",
+      "take": 1,
+      "approved": false,
+      "trigger": "实际使用或响应对应转化牌"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2889-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "draw",
+        "skillId": "sk-2919"
+      },
+      "workOrder": "msgs-2889-classic-sk-2919",
+      "subtitle": "再取一卷旧档来。",
+      "take": 1,
+      "approved": false,
+      "trigger": "受伤后确认摸牌"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2889-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "trick",
+        "skillId": "sk-2919"
+      },
+      "workOrder": "msgs-2889-classic-sk-2919",
+      "subtitle": "把军中权宜之法也写进去。",
+      "take": 1,
+      "approved": false,
+      "trigger": "第一次修改，开放普通锦囊"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2889-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "author",
+        "skillId": "sk-2919"
+      },
+      "workOrder": "msgs-2889-classic-sk-2919",
+      "subtitle": "诸位退下，容我独断一回。",
+      "take": 1,
+      "approved": false,
+      "trigger": "第二次修改，改为亲自声明"
+    }
+  ],
+  "author": "OpenSha H3 / Codex 原创简介和台本，字幕即逐字台本。",
+  "recording": "声线及录音许可未核，未录制。无独立状态技。仅对已公开提交的新事件按序号去重。隐将、取消、拒绝、恢复旧事件静默。",
+  "module": "engine/abilities/msgs-2889.ts",
+  "test": "tests/msgs-2889.test.ts",
+  "lean": "formal/OpenSha/Msgs2889.lean",
+  "rules": "出牌阶段限一次，先公开手牌，再由最近的其他人声明基本牌名。本回合可按该名使用此牌，禁指定自己。殚心每次受伤后可摸一或依次升级为可声明普通锦囊、亲自声明。受限于现有转化调度，含自己的全体锦囊暂不开放。",
+  "evidence": [
+    "nsh test tests/msgs-2889.test.ts",
+    "lean formal/OpenSha/Msgs2889.lean",
+    "tsc --noEmit"
+  ],
+  "blockers": [
+    "供隔离副本接线，未迁入 I，正式存档、原生平台和当前排位资格待核。",
+    "独立复核、授权立绘与分层、声线许可和实际录音播放待办。"
+  ],
+  "source_verified": "通过",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待核",
+  "skills_tested": "待复核",
+  "integrated": "制作中",
+  "independent_review": "待复核",
+  "integration": false,
+  "approved": false,
+  "evidenceCommit": "1ab7cbcb04de78fdafd5f3426406c1e06ca694f3",
+  "acceptance_record": "../acceptance/msgs-2889-classic.json"
+}

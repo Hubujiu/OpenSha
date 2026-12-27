@@ -1,0 +1,319 @@
+{
+  "unit_key": "msgs-2494",
+  "owner": "H3",
+  "batch": "C23",
+  "claim": "4352b50290b2a6496f630c3505e5dd7a94d5e7ca",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "versionKey": "msgs-2494-classic",
+  "name": "嵇康",
+  "version": "经典",
+  "sex": "男",
+  "faction": "魏",
+  "hp": 3,
+  "maxHp": 3,
+  "source": "https://wiki.biligame.com/msgs/嵇康",
+  "revision": 41637,
+  "modesOnPage": [
+    "身份",
+    "欢乐"
+  ],
+  "excludedModes": [
+    "国战"
+  ],
+  "scope": [
+    "经典身份"
+  ],
+  "ranked": {
+    "season": "2026 S12",
+    "notice": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+    "roster": "https://www.sanguosha.cn/storage/uploads/images/aofdzET6sdBLNR4y2bC3sMQ3ful9w2Ij87qpe4sR.png",
+    "position": "移动版2v2排位赛正式将池260名未列嵇康经典版，当前适用性待核。",
+    "sha256": "93741a9fa8a2f182812efa087ca81a3bbd1437bd57ead9e90abda36e70c4967a",
+    "liveEligibility": "pending · 只验证 2026 S12 名单，未确认当前线上资格。"
+  },
+  "history": "嵇康字叔夜，谯国铚县人。他读书没有固定的师承，尤爱老庄。虽曾任中散大夫，平日却常把时间留给琴与诗，还把自己对调养身心的思索写进《养生论》。",
+  "historySource": "晋书·嵇康传",
+  "historyUrl": "https://zh.wikisource.org/zh/晉書/卷049",
+  "skills": [
+    {
+      "skillId": "sk-2507",
+      "title": "清弦",
+      "source": "https://wiki.biligame.com/msgs/清弦",
+      "revision": 38071
+    },
+    {
+      "skillId": "sk-2508",
+      "title": "绝响",
+      "source": "https://wiki.biligame.com/msgs/绝响",
+      "revision": 38073
+    },
+    {
+      "skillId": "sk-2509",
+      "title": "残韵",
+      "source": "https://wiki.biligame.com/msgs/残韵",
+      "revision": 43157,
+      "role": "derived",
+      "parentSkillId": "sk-2508"
+    }
+  ],
+  "art": {
+    "reference": "嵇康-经典形象.jpg",
+    "filePage": "https://wiki.biligame.com/msgs/文件:嵇康-经典形象.jpg",
+    "fileRevision": 4289,
+    "artist": "眉毛子",
+    "source": "https://patchwiki.biligame.com/images/msgs/c/c5/43bwadn8oipzvhnx2wz1j8mni64m1aj.jpg",
+    "referenceSha256": "2a07015bcdd8e330f2a078bbca0047a876bb5b73cdc77d2adb3bd27af15fbc2c",
+    "status": "原始文件 SHA-256 同 #19。缺可改编素材和分发许可，未转绘或发布。"
+  },
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-2494-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2494-classic-intro",
+      "subtitle": "林下有席，诸位自便。",
+      "take": 1,
+      "approved": false,
+      "trigger": "首次公开亮将"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2494-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2494-classic-death",
+      "subtitle": "我去后，山风还会过竹林。",
+      "take": 1,
+      "approved": false,
+      "trigger": "确认阵亡"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2494-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2494-classic-win",
+      "subtitle": "且把战鼓收了，听一听溪声。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开胜利"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2494-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2494-classic-loss",
+      "subtitle": "输这一局，倒换得一刻清闲。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开战败"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2494-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2494-classic-draw",
+      "subtitle": "你我各有所会，何妨就此散席。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开平局"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2494-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "heal",
+        "skillId": "sk-2507"
+      },
+      "workOrder": "msgs-2494-classic-sk-2507",
+      "subtitle": "放松些，让气息缓下来。",
+      "take": 1,
+      "approved": false,
+      "trigger": "目标装备更少，安排回复"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2494-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "draw",
+        "skillId": "sk-2507"
+      },
+      "workOrder": "msgs-2494-classic-sk-2507",
+      "subtitle": "两音相合，正好接一拍。",
+      "take": 1,
+      "approved": false,
+      "trigger": "目标装备相等，安排摸牌"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2494-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "loss",
+        "skillId": "sk-2507"
+      },
+      "workOrder": "msgs-2494-classic-sk-2507",
+      "subtitle": "负重太过，弦要绷断了。",
+      "take": 1,
+      "approved": false,
+      "trigger": "目标装备更多，安排失去体力"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2494-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "full",
+        "skillId": "sk-2507"
+      },
+      "workOrder": "msgs-2494-classic-sk-2507",
+      "subtitle": "诸声齐备，我也添一笔。",
+      "take": 1,
+      "approved": false,
+      "trigger": "目标数等于体力，追加摸牌"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2494-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "punish",
+        "skillId": "sk-2508"
+      },
+      "workOrder": "msgs-2494-classic-sk-2508",
+      "subtitle": "你这一击，也震落了自己的甲。",
+      "take": 1,
+      "approved": false,
+      "trigger": "死亡时确认存活击杀者受罚"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2494-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "pass",
+        "skillId": "sk-2508"
+      },
+      "workOrder": "msgs-2494-classic-sk-2508",
+      "subtitle": "琴留给你，往后随你的心意。",
+      "take": 1,
+      "approved": false,
+      "trigger": "确认传人获得残韵"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2494-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "inherit",
+        "skillId": "sk-2508"
+      },
+      "workOrder": "msgs-2494-classic-sk-2508",
+      "subtitle": "拂去落梅，收好这张琴。",
+      "take": 1,
+      "approved": false,
+      "trigger": "传人弃场上梅花获得绝响"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2494-classic",
+        "kind": "skill",
+        "sourceId": "sk-2508",
+        "branchId": "heal",
+        "skillId": "sk-2509"
+      },
+      "workOrder": "msgs-2494-classic-sk-2509",
+      "subtitle": "余音尚暖，且歇一息。",
+      "take": 1,
+      "approved": false,
+      "trigger": "残韵目标装备较少"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2494-classic",
+        "kind": "skill",
+        "sourceId": "sk-2508",
+        "branchId": "draw",
+        "skillId": "sk-2509"
+      },
+      "workOrder": "msgs-2494-classic-sk-2509",
+      "subtitle": "此声恰与前声应。",
+      "take": 1,
+      "approved": false,
+      "trigger": "残韵目标装备相等"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2494-classic",
+        "kind": "skill",
+        "sourceId": "sk-2508",
+        "branchId": "loss",
+        "skillId": "sk-2509"
+      },
+      "workOrder": "msgs-2494-classic-sk-2509",
+      "subtitle": "繁响催人，且卸重负。",
+      "take": 1,
+      "approved": false,
+      "trigger": "残韵目标装备更多"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2494-classic",
+        "kind": "skill",
+        "sourceId": "sk-2508",
+        "branchId": "full",
+        "skillId": "sk-2509"
+      },
+      "workOrder": "msgs-2494-classic-sk-2509",
+      "subtitle": "一席听罢，余兴未消。",
+      "take": 1,
+      "approved": false,
+      "trigger": "残韵目标数达到体力，上手摸一"
+    }
+  ],
+  "author": "OpenSha H3 / Codex 原创简介和台本，字幕即逐字台本。",
+  "recording": "声线及录音许可未核，未录制。无独立状态技。仅对已公开提交的新事件按序号去重。隐将、取消、拒绝、恢复旧事件静默。",
+  "module": "engine/abilities/msgs-2494.ts",
+  "test": "tests/msgs-2494.test.ts",
+  "lean": "formal/OpenSha/Msgs2494.lean",
+  "rules": "清弦限出牌阶段一次，弃牌后比较双方装备数，目标更少则回复，相等摸一，更多失去体力；选满体力数自己摸一。清弦技能页将小于重复两次，按移动版官网明确的相等摸一裁定。绝响在濒死救援已失败、死亡结算前询问传人。击杀者弃全部装备且失去一点体力，传人获得不可重复指定旧目标的残韵，可弃场上一张梅花获得绝响。",
+  "evidence": [
+    "nsh test tests/msgs-2494.test.ts",
+    "lean formal/OpenSha/Msgs2494.lean",
+    "tsc --noEmit"
+  ],
+  "blockers": [
+    "供隔离副本接线，未迁入 I，正式存档、原生平台和当前排位资格待核。",
+    "独立复核、授权立绘与分层、声线许可和实际录音播放待办。",
+    "连锁死亡、击杀者兼传人和跨角色衍生技语音归属待独立复核。"
+  ],
+  "source_verified": "通过",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待核",
+  "skills_tested": "待复核",
+  "integrated": "制作中",
+  "independent_review": "待复核",
+  "integration": false,
+  "approved": false,
+  "evidenceCommit": "1ab7cbcb04de78fdafd5f3426406c1e06ca694f3",
+  "acceptance_record": "../acceptance/msgs-2494-classic.json",
+  "ruleClarification": "https://www.sanguosha.cn/hero-detail-229.html"
+}
