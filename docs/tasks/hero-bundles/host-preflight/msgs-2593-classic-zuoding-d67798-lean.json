@@ -1,0 +1,46 @@
+{
+  "kind": "actual-independent-zuoding-lean-sidecar",
+  "versionKey": "msgs-2593-classic",
+  "skillId": "sk-2659",
+  "skillRevision": 40363,
+  "candidate": "d67798f583c767cce86420c5eaf9ea0de589dcbf",
+  "tree": "86b64a494813ecf3b4a58ba23cb9e18578963f08",
+  "run": 52169717899,
+  "job": 161321730067,
+  "push": "2f9c6cfc15c6427c1e922b174f920cfc89eb6ebb",
+  "conclusion": "success",
+  "priorSyntaxFailure": {
+    "candidate": "36f75d3bf4b86cd6dfc0e85571c9a3c046d39f0e",
+    "run": 52169209996,
+    "job": 161320082676,
+    "error": "reserved prefix field; only diagnostic syntax changed"
+  },
+  "actual": {
+    "hostWindows": 53,
+    "tsRepresentatives": 9,
+    "leanUnique": 6,
+    "leanNegative": 7,
+    "kernelBuild": "39/39",
+    "positiveLines": [
+      "seed=1 seq=45 source=1 owner=0 targets=[0] hurt=[] eligible=[0]",
+      "seed=1 seq=249 source=3 owner=0 targets=[3] hurt=[0] eligible=[3]",
+      "seed=2 seq=41 source=3 owner=2 targets=[4, 0, 1, 2] hurt=[4] eligible=[4, 0, 1, 2]",
+      "seed=6 seq=19 source=0 owner=1 targets=[1] hurt=[] eligible=[1]",
+      "seed=6 seq=24 source=0 owner=1 targets=[1] hurt=[1] eligible=[]",
+      "seed=8 seq=98 source=2 owner=1 targets=[0] hurt=[1, 0] eligible=[]"
+    ],
+    "negativeLabels": [
+      "wrong-card",
+      "forged-phase-hurt",
+      "wrong-draw-recipient",
+      "wrong-draw-amount",
+      "wrong-source-owner",
+      "blocked-forged-eligible",
+      "multi-target-omission"
+    ]
+  },
+  "limits": [
+    "Independent sidecar, no runtime checker registration; does not prove all possible windows.",
+    "Real distinct owner1 target0 both hurt, no eligible; virtual/card conversion, Huomo, empty stock, ranked and formal whole hero not complete."
+  ]
+}
