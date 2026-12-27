@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
 import {createHash} from "node:crypto";
-import {copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync} from "node:fs";
+import {readFileSync, copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import sharp from "sharp";
+import {overlap} from "./layers.mjs";
 import {compile, report, roster, verifyInput, verifyPage} from "./index.mjs";
 
 const [row] = roster(["C11"]);
@@ -130,4 +131,78 @@ test("离线页面的记录安全保留原文，脚本和样式无需外部加�
   assert.ok(!block.includes("<"));
   assert.deepEqual(JSON.parse(block),rows);
   assert.doesNotMatch(html,/<script[^>]+\bsrc=|__LOGIC__|__RECORDS__/);
+});
+
+test("按实际透明度叠加计算轮廓交并比，不重复计交叠面积",()=>{
+  const m=overlap([0,128,128,129],[80,0,70,126],[80,127,90,127]);
+  assert.deepEqual(m,{common:2,missing:1,extra:1,ratio:.5});
+  assert.throws(()=>overlap([0],[0],[0]));
+  assert.throws(()=>overlap([0],[0],[]));
+});
+
+async function layerFixture(t) {
+  const {root,dir,metadata,draft}=await fixture(t);
+  const sub="layers/"+row.id+"/";
+  mkdirSync(join(dir,sub),{recursive:true});
+  const src="/local/studio-review/"+original;
+  const layerInput={...args,referenced_image_paths:[src]};
+  const sha=name=>createHash("sha256").update(readFileSync(join(dir,name+".png"))).digest("hex");
+  const run=async()=> (await compile(root,[row]))[0];
+  await draft(row.id,40);
+  write(join(dir,row.id+".record.json"),notes);
+  await draft(sub+"figure",50,layerInput);
+  await draft(sub+"paper",55,layerInput);
+  const review={id:row.id,name:row.name,source_sha256:metadata.digest,selection_sha256:sha(row.id),
+    figure_sha256:sha(sub+"figure"),paper_sha256:sha(sub+"paper"),
+    figure:"主将与前军",paper:"背景与旗帜",status:"待复核",review:"右下角待核"};
+  return {dir:join(dir,sub),review,run,layerInput,path:join(dir,sub,"review.json")};
+}
+
+test("分层记录就绪后才展示人物和纸底，读取相对路径并测量边界",async t=>{
+  const {review,run,path}=await layerFixture(t);
+  assert.equal((await run()).layers,undefined);
+  write(path,review);
+  const r=await run();
+  assert.equal(r.layers.figure.file,"layers/"+row.id+"/figure.png");
+  assert.equal(r.layers.paper.margins[0],55);
+  assert.equal(r.layers.coverage.missing,10*970);
+  assert.equal(r.layers.coverage.extra,0);
+  assert.equal(r.layers.status,"待复核");
+  assert.ok(report([r]).includes("拆看图层"));
+});
+
+test("分层试稿不允许串版、跳过原画校验或冒称已验收",async t=>{
+  const {dir,review,run,path,layerInput}=await layerFixture(t);
+  for (const changes of [{id:"其他"},{name:"起何进"},{status:"通过"},{source_sha256:"changed"},
+    {selection_sha256:"old"},{figure_sha256:"wrong"},{paper_sha256:"wrong"}]){
+    write(path,{...review,...changes});
+    await assert.rejects(run(),/分层|已变更/);
+  }
+  write(path,review);
+  write(join(dir,"paper.json"),{...layerInput,referenced_image_paths:["/local/studio-review/other.png"]});
+  await assert.rejects(run(),/分层输入/);
+  write(join(dir,"paper.json"),layerInput);
+  copyFileSync(join(dir,"figure.png"),join(dir,"paper.png"));
+  write(path,{...review,paper_sha256:review.figure_sha256});
+  await assert.rejects(run(),/重复/);
+});
+
+test("单传原图不能代替选稿，修订层须保留可核对的首稿",async t=>{
+  const {dir,review,run,path,layerInput}=await layerFixture(t);
+  const file=join(dir,"figure.json");
+  write(path,review);
+  write(file,{...layerInput,referenced_image_paths:[files[0]]});
+  await assert.rejects(run(),/未引用分层选稿/);
+  const initial="/local/studio-review/layers/"+row.id+"/first/figure.png";
+  write(file,{...layerInput,referenced_image_paths:[initial]});
+  await assert.rejects(run(),/初稿未保留/);
+  mkdirSync(join(dir,"first"));
+  copyFileSync(join(dir,"figure.png"),join(dir,"first","figure.png"));
+  const first=join(dir,"first","figure.json");
+  write(first,{...layerInput,referenced_image_paths:["/local/studio-review/another.png"]});
+  await assert.rejects(run(),/初稿选图不符/);
+  write(first,layerInput);
+  assert.equal((await run()).layers.figure.sha,review.figure_sha256);
+  write(path,{...review,status:"需修改"});
+  assert.equal((await run()).state,"待修");
 });

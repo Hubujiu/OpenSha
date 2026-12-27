@@ -5,6 +5,7 @@ import {basename, join, resolve} from "node:path";
 import {fileURLToPath} from "node:url";
 import sharp from "sharp";
 import {measurePng} from "../margins/index.mjs";
+import {layerReview} from "./layers.mjs";
 import {ref} from "../paths.mjs";
 
 const repo = fileURLToPath(new URL("../../../", import.meta.url));
@@ -120,6 +121,8 @@ export async function compile(root, rows) {
     const d = groups.get(r.batch)[r.id];
     const base = {...r, state:"核图中", note:d?.reason || r.task, drafts:[]};
     const list = versions(folder, files, r.id);
+    const hasLayers = files.includes("layers/" + r.id + "/review.json");
+    if (hasLayers) assert.ok(list.length > 0, r.id + " 有分层记录但无选稿");
     if (d?.status !== "matched" || !d.original) {
       assert.equal(list.length, 0, r.id + " 没有已核实的版本原画，禁止补画");
       if (["missing","placeholder","scope"].includes(d?.status) || /^[XZ]/.test(r.batch)) base.state = "待核";
@@ -168,6 +171,11 @@ export async function compile(root, rows) {
         base.state = base.drafts[index].status === "pass" && !notes.needsRevision && !/^待修|需要重绘|需要修改/.test(notes.review)
           ? "待复核" : "待修";
       }
+    }
+    if (hasLayers) {
+      assert.ok(base.record, r.id + " 缺选稿对照记录");
+      base.layers = await layerReview(folder, base, base.drafts[base.chosen], d.original, seen, style);
+      if (base.layers.status === "需修改") base.state = "待修";
     }
     output.push(base);
   }

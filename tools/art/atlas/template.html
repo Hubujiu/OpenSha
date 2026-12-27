@@ -18,6 +18,12 @@ article{padding:22px clamp(16px,2.6vw,52px);min-width:0}.head{margin-bottom:15px
 @media(max-width:850px){header{padding:12px 16px}main{grid-template-columns:minmax(0,1fr)}aside{border-right:none;border-bottom:1px solid var(--line)}.rail{position:static;padding:10px 15px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}#result{display:none}nav{grid-column:1/-1;flex-direction:row;overflow-x:auto;scrollbar-width:none}nav button{white-space:nowrap;grid-template-columns:1fr auto;padding:6px 10px}nav button .num{display:none}nav i{font-size:11px}.filters select{width:50%}article{padding:16px}.plate{height:58vw;padding:7px}h1{font-size:27px}.tools{font-size:12px}.journal dl{grid-template-columns:1fr}.pair{gap:10px}.pair.history{grid-template-columns:repeat(2,minmax(0,1fr))}.history .plate{height:60vw}.actions button,.toggle button{padding:6px 8px}figcaption small{display:block;font-size:11px}.brand{font-size:10px}.journal{margin-top:14px}.note{font-size:11px}footer{flex-wrap:wrap}}
 @media(max-width:450px){.rail{grid-template-columns:42% minmax(0,1fr)}.plate{padding:4px}.tools{gap:8px}article{padding:13px}.logo b{font-size:19px}#total strong{font-size:16px}.head{gap:9px}.filters select{padding:4px 2px}.plate.generated{background-size:14px 14px}}
 @media print{header,aside,.tools,.actions,dialog,footer{display:none}main{display:block}.plate{height:110mm}.journal dl{font-size:11px}article{padding:0}.pair{break-inside:avoid}}
+#zoom{display:grid;height:100%;width:100%;grid-template:minmax(0,1fr)/minmax(0,1fr)}
+#zoom img{grid-area:1/1;min-height:0;min-width:0}
+#layer-tools{margin-bottom:14px;background:#e8eee8;padding:10px 12px;border-radius:6px;font-size:13px}
+#layer-note{margin-top:14px;background:#e8eee8;padding:12px;border-radius:6px;font-size:13px;color:var(--ink);line-height:1.7;overflow-wrap:anywhere}
+#coverage{font-size:12px;color:var(--jade);font-variant-numeric:tabular-nums}
+#total{flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -28,14 +34,18 @@ article{padding:22px clamp(16px,2.6vw,52px);min-width:0}.head{margin-bottom:15px
 <div id="empty" hidden>没有符合条件的记录。<button id="reset">清除筛选</button></div>
 <div id="content">
 <section class="line head"><div><h1></h1><span id="subtitle"></span><div id="identity"></div></div><div class="actions"><button id="prev" aria-label="上一位">← 上一位</button><button id="next" aria-label="下一位">下一位 →</button></div></section>
-<div class="line tools"><div class="toggle" id="view"><button data-v="pair">原画对照</button><button data-v="history">全部稿次</button><button data-v="mini">112 × 160</button></div><div class="toggle" id="background"><span>评审底色</span><button data-v="grid">透明格</button><button data-v="light">浅色</button><button data-v="dark">深色</button></div></div>
+<div class="line tools"><div class="toggle" id="view"><button data-v="pair">原画对照</button><button data-v="history">全部稿次</button><button data-v="mini">112 × 160</button><button data-v="layers" hidden>拆看图层</button></div><div class="toggle" id="background"><span>评审底色</span><button data-v="grid">透明格</button><button data-v="light">浅色</button><button data-v="dark">深色</button></div></div>
+<div id="layer-tools" hidden>
+  <div class="line"><div class="toggle" id="stack"><button data-part="both">叠放</button><button data-part="figure">人物</button><button data-part="paper">纸底</button></div><span id="coverage"></span></div>
+</div>
 <section id="pictures" class="pair" aria-label="原画和评审稿"></section>
+<p id="layer-note" hidden></p>
 <section class="journal"><div class="line"><h2>逐图记录</h2><div id="source"></div></div><p id="notes"></p><dl></dl><details><summary>核对版本与输入记录</summary><div id="trace"></div></details></section>
 <footer><span>静态评审 · 授权与分层待核 · 不计入游戏成品</span><span>按 ← → 切换武将，点图放大，按 Esc 返回</span></footer>
 </div>
 </article>
 </main>
-<dialog aria-label="大图"><img alt=""><button>关闭　×</button></dialog>
+<dialog aria-label="大图"><div id="zoom"></div><button>关闭　×</button></dialog>
 <script type="application/json" id="records">__RECORDS__</script>
 <script>
 __LOGIC__

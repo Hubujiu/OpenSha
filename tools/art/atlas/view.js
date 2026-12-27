@@ -18,7 +18,7 @@ const batch = $("#batch"), state = $("#state"), query = $("#query"), nav = $("na
 const color = s => s === "待修" || s === "待核" ? "warn" : s === "待复核" ? "good" : "";
 const byId = new Map(rows.map(r=>[r.id,r]));
 const start = byId.get(location.hash.slice(1)) || rows.find(r=>r.record) || rows[0];
-let active = start, shown = [], mode = "pair", background = "grid";
+let active = start, shown = [], mode = "pair", background = "grid", part = "both";
 function options(control, all, values) {
   control.add(new Option(all,""));
   for (const s of new Set(values)) control.add(new Option(s,s));
@@ -30,24 +30,30 @@ total.append("已记录 ",element("strong",rows.filter(r=>r.record).length)," / 
   "　·　待核 ",element("strong",rows.filter(r=>r.state==="待核").length));
 const dialog = $("dialog");
 $("dialog button").onclick = () => dialog.close();
-$("dialog img").onclick = () => dialog.close();
+$("#zoom").onclick = () => dialog.close();
+dialog.onclose = () => $("#zoom").replaceChildren();
+const layersButton = $('#view [data-v="layers"]');
+layersButton.hidden = !rows.some(r=>r.layers);
+if (!layersButton.hidden) total.append("　·　分层试稿 ",element("strong",rows.filter(r=>r.layers).length));
 function panel(label, desc, src, css, note) {
   const figure = element("figure"), head = element("figcaption");
   head.append(element("b",label),element("small",desc));
   const holder = element(src ? "button" : "div","","plate " + css);
   if (src) {
-    const im = element("img");
-    im.alt = active.name + " · " + label;
-    im.src = src;
-    if (mode === "mini" && css.includes("generated")) im.className = "fitted";
-    holder.setAttribute("aria-label","放大" + im.alt);
+    const alt = active.name + " · " + label;
+    holder.setAttribute("aria-label","放大" + alt);
     holder.onclick = () => {
-      $("dialog img").src = src;
-      $("dialog img").alt = im.alt;
+      $("#zoom").replaceChildren(...Array.from(holder.children, im=>im.cloneNode()));
       dialog.showModal();
     };
-    im.onerror = () => {holder.textContent = "本地文件不可用"; holder.disabled = true};
-    holder.append(im);
+    for (const path of [src].flat()) {
+      const im = element("img");
+      im.alt = alt;
+      if (mode === "mini" && css.includes("generated")) im.className = "fitted";
+      im.onerror = () => {holder.textContent = "本地文件不可用"; holder.disabled = true};
+      im.src = path;
+      holder.append(im);
+    }
   } else holder.textContent = desc;
   figure.append(head,holder,element("p",note,"note"));
   return figure;
@@ -69,6 +75,31 @@ function paint() {
     const note = mode==="history" ? d.review : "左、上、右、下留白　"+d.margins.join(" / ")+" px　·　α ≥ 128";
     area.append(panel(label,names[d.status],d.file,"generated "+background,note));
   });
+  const layerMode = mode === "layers";
+  $("#layer-tools").hidden = !layerMode;
+  $("#layer-note").hidden = !layerMode;
+  if (layerMode) {
+    const layers = r.layers;
+    for (const button of $("#stack").children) {
+      button.disabled = !layers;
+      button.setAttribute("aria-pressed",String(button.dataset.part === part));
+    }
+    $("#coverage").textContent = "";
+    $("#layer-note").textContent = "这一版尚无配对的分层记录。";
+    if (layers) {
+      const d = r.drafts[r.chosen], {paper,figure,coverage} = layers;
+      const separate = layers[part];
+      const label = {figure:"透明人物",paper:"纸底",both:"纸底与人物叠放"}[part];
+      const images = separate ? separate.file : [paper.file,figure.file];
+      $("#coverage").textContent = "轮廓交并比 " + (coverage.ratio*100).toFixed(2) + "%　·　α ≥ 128";
+      $("#layer-note").replaceChildren(element("strong",layers.status+"　",layers.status==="需修改"?"warn":"good"),layers.review);
+      area.replaceChildren(
+        panel("当前选稿","第 "+(r.chosen+1)+" 稿",d.file,"generated "+background,r.note),
+        panel(label, separate ? names[separate.status] : "原坐标",images,"generated "+background,
+          separate ? separate.note : "与选稿相比，叠放后轮廓少 "+coverage.missing+" 像素，多 "+coverage.extra+" 像素。另需目检面容、器物、边框和光影。")
+      );
+    }
+  }
   trace.replaceChildren();
   trace.append(element("p",r.id+"　·　图鉴修订 "+r.rev+"　·　"+r.task));
   if (src) {
@@ -81,6 +112,14 @@ function paint() {
     trace.append(detail,element("p",d.width+" × "+d.height+"　·　"+names[d.status]+"　·　四边余量 "+d.margins.join(" / ")+" px　·　四角 α "+d.corners.join(" / ")),
       element("p","PNG SHA-256　"+d.sha));
   });
+  if (r.layers) {
+    for (const [k,label] of [["figure","透明人物"],["paper","纸底"]]) {
+      const d=r.layers[k], detail=element("p");
+      detail.append(link(d.file,label),"　",link(d.args,"分层输入与提示词"),"　",names[d.status]);
+      trace.append(detail,element("p","左上右下余量 "+d.margins.join(" / ")+" px"),
+        element("p","PNG SHA-256　"+d.sha));
+    }
+  }
 }
 function select(r,scroll=false) {
   active = r;
@@ -135,6 +174,7 @@ const move = step => {const r=shown[shown.indexOf(active)+step];if(r)select(r,tr
 $("#prev").onclick = () => move(-1);
 $("#next").onclick = () => move(1);
 $("#view").onclick = e => {if(e.target.dataset.v){mode=e.target.dataset.v;paint()}};
+$("#stack").onclick = e => {if(e.target.dataset.part){part=e.target.dataset.part;paint()}};
 $("#background").onclick = e => {if(e.target.dataset.v){background=e.target.dataset.v;paint()}};
 document.addEventListener("keydown",e=>{
   if (!active || dialog.open || e.target.matches("input,select") || e.altKey || e.ctrlKey || e.metaKey) return;
