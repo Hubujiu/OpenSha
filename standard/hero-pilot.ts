@@ -34,9 +34,10 @@ import {h4Heroes as first} from "../engine/abilities/h4-c26.ts";
 import {batch2} from "../engine/abilities/kuai-binding.ts";
 import {mouCao,mouCaoSkills} from "../engine/abilities/h4b-mou-cao-binding.ts";
 import {zhenHero,luoSkill,qingguoSkill} from "../engine/abilities/h4b-zhen-binding.ts";
+import {chunHero,chunSkill} from "../engine/abilities/h4b-chun-binding.ts";
 const h4Heroes=[...first,...batch2];
 import {renHero,renSkill} from "../engine/abilities/h4b-ren.ts";
-const appended=[{...mouCao,skills:mouCaoSkills},{...renHero,skills:[renSkill]},{...zhenHero,skills:[luoSkill,qingguoSkill]}] as const;
+const appended=[{...mouCao,skills:mouCaoSkills},{...renHero,skills:[renSkill]},{...zhenHero,skills:[luoSkill,qingguoSkill]},{...chunHero,skills:[chunSkill]}] as const;
 const h4Pilots=[...h4Heroes,...appended];
 export const pilotRegistry=heroRegistry([
   ...h109.map(({versionKey,name})=>({versionKey,name,version:"经典"})),

@@ -9,7 +9,7 @@ const xia="msgs-13676-classic";
 test("Qingjian migration retains exact original34 roster order, registry, isolation and round defaults",async()=>{
   assertPilotRosterContract();
   expect(pilotRoster.slice(0,35).map(x=>x.name)).toEqual([...previous,xia]);
-  expect(pilotRoster.slice(35).map(x=>x.name)).toEqual(["msgs-4647-classic","msgs-1990-classic","msgs-12405-classic"]);
+  expect(pilotRoster.slice(35).map(x=>x.name)).toEqual(["msgs-4647-classic","msgs-1990-classic","msgs-12405-classic","msgs-2475-classic"]);
   for(const [i,key] of previous.entries()){
     const table=pilotIdentity(5,key),m=newMatch(table,1);expect(table.identity!.generals.at(-1)?.versionKey).toBe(key);
     expect(project(m.state).qing).toEqual({used:[],initial:0,card:0,eligible:false});

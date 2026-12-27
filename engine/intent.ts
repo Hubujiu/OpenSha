@@ -60,6 +60,7 @@ function material(s: Frame, p: Person, c: Command): boolean {
   }
 }
 
+const chunRange="msgs-2475-classic/sk-2476/range";
 export function rulesView(s:Frame): View {
   const people = s.people.map(p=>({alive:p.life!==2,hp:p.hp,cap:p.cap,hand:p.hand.length,
     general:p.general,skills:skills.get(p.general)??[],silenced:false,equipment:p.equipment.map(id=>catalog[id][0]),linked:p.status.linked,faceDown:p.status.faceDown,partner:""}));
@@ -135,7 +136,7 @@ function allows(s: Frame, c: Command, tag: number, a: number, t: number) {
     tag === 13 && q.delayKinds.includes(1);
   const weaponRange = catalog[weapon(p,paid) ?? -1]?.[5] ?? 1;
   const range=v?statQuery(s.book,v,"@reach",a,weaponRange):weaponRange;
-  const limited=tag===6 || tag===13, genius=has(p,"奇才");
+  const limited=tag===6 || tag===13, genius=has(p,"奇才") || p.general==="msgs-2475-classic" && a===s.owner && s.phase===3 && s.flags.includes(chunRange);
   const name=a===s.actor?effective(c):"杀";
   const measured=tag===1 && v && s.book.some(r=>r.point==="@attackDistance")?
     decide(s.book,v,"@attackDistance",a,t,{name:""},d,1,65535):d;
@@ -150,6 +151,7 @@ function activate(s: Frame, p: Person, name: string) {
   if (s.prompt === 5) return lord && (name === "护驾" && s.demand === 1 || name === "激将" && s.demand === 2);
   if (name === "激将") return lord;
   if (s.flags.includes(name)) return false;
+  if(name==="msgs-2475-classic/sk-2476")return p.general==="msgs-2475-classic" && s.actor===s.owner && s.phase===3;
   if(name==="msgs-2762-classic/sk-2772"){
     const sums=[...p.hand,...p.equipment].reduce((mask,i)=>mask|(mask<<catalog[i][3]),1);
     return p.general==="msgs-2762-classic" && s.actor===s.owner && !!(sums & 8192) &&

@@ -1,6 +1,8 @@
 import {h4b2Active} from "./abilities/kuai.ts";
 import {benxiCount,benxiClose} from "./abilities/h110-cohort.ts";
 import {zhenExempt,zhenDodge} from "./abilities/h4b-zhen.ts";
+import {canChun,freeTrick} from "./abilities/h4b-chun.ts";
+import {chunSkill} from "./abilities/h4b-chun-binding.ts";
 import {canAid,aidKey} from "./abilities/mi-gift.ts";
 import {canGive,fumanKey} from "./abilities/ma-gift.ts";
 import {h4Actives} from "./abilities/h4-pilot.ts";
@@ -266,7 +268,7 @@ function targets(g: Game, p: Player, card: Card, cost?:Price,measure=distances(g
     if(limit){
       const base=measure(p.seat,t.seat,cost);
       const gap=e.kind==="attack"?attackGap(g,p,t.seat,base,cost):base;
-      const normal=gap<=limit || (e.kind!=="attack" && has(p,"奇才")) ||
+      const normal=gap<=limit || (e.kind!=="attack" && (has(p,"奇才") || freeTrick(g,p) && (card.family==="锦囊"||card.family==="延时"))) ||
         (!!g.scenario.training && longShot(g,p,t,card,cost,gap));
       if(!allowedRange(g,p,t,card,cost,normal))return false;
     }
@@ -398,6 +400,7 @@ function activeSkills(g: Game, p: Player) {
   if(canAid(g,p))out.push(aidKey);
   if(canGive(g,p))out.push(fumanKey);
   if(p.general?.versionKey)out.push(...h4Actives(g,p));
+  if(canChun(g,p))out.push(chunSkill.key);
   if(canMuster(g,p))out.push(musterSkill.key);
   if(p.general?.versionKey===pang && pangOptions(g,p).length)out.push(deathKey);
   if(g.scenario.identity && p.general?.versionKey===guo && ready(bique) && others.length)out.push(bique);

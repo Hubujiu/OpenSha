@@ -181,6 +181,10 @@ structure Pilot where
   mouMenus : List Nat := []
   zhenExempt : List Nat := []
   zhenRemaining : List Nat := []
+  chunLost : Nat := 0
+  chunCost : Nat := 0
+  chunPicked : List Nat := []
+  chunTargets : List Nat := []
   yizan : Nat := 0
   longyuan : Bool := false
   tag : String := ""

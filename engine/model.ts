@@ -82,6 +82,7 @@ export interface Player {
   mouMarks?:number;
   mouGuardRound?:number;
   zhenExempt?:readonly number[];
+  chunLost?:number;
   raided?: readonly Seat[];
   orders?: readonly {target:Seat;turn:number}[];
   spent?: readonly string[];
@@ -201,6 +202,7 @@ import type {H4Step} from "./abilities/h4-pilot.ts";
 import type {MouTicket,MouConsume,MouDamage} from "./abilities/h4b-mou-cao-binding.ts";
 import type {MouCaoStep} from "./abilities/h4b-mou-cao.ts";
 import type {ZhenStep} from "./abilities/h4b-zhen.ts";
+import type {ChunStep} from "./abilities/h4b-chun.ts";
 export type Effect =
   | import("./abilities/zhou-classic.ts").ZhouClassicStep
   | import("./abilities/caoang.ts").CaoAngStep
@@ -208,6 +210,7 @@ export type Effect =
   | MouCaoStep
   | ZhenStep
   | import("./abilities/kuai.ts").H4B2Step
+  | ChunStep
   | H4Step
   | Endurance
   | Rage

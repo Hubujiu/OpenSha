@@ -1,4 +1,5 @@
 import {h4b2Move} from "./abilities/kuai.ts";
+import {chunHero} from "./abilities/h4b-chun-binding.ts";
 import { has } from "./abilities/loadout.ts";
 import { dispatch } from "./triggers.ts";
 import type { Game, Player } from "./model.ts";
@@ -30,6 +31,10 @@ export function move(g: Game, id: number, src: number, dst: number, bottom = fal
   if(src!==dst&&src>=3&&(src-3)%4===0){
     const p=g.players[(src-3)/4];
     if(p?.zhenExempt?.includes(id))p.zhenExempt=p.zhenExempt.filter(c=>c!==id);
+  }
+  if(src!==dst&&src>=4&&(src-4)%4===0){
+    const p=g.players[(src-4)/4];
+    if(p?.general?.versionKey===chunHero.versionKey)p.chunLost=Math.min(3,(p.chunLost??0)+1);
   }
   if(g.scenario.training && g.turn.number && g.result===null && outside(src)!==outside(dst)){
     const out=outside(dst);

@@ -457,9 +457,66 @@ def zhenStep (s : Frame) (e : Entry) :=
     (!zhenChoose s || !zhenChoose t || s.turn != t.turn) &&
     t.pilot.zhenExempt == (if t.turn == s.turn then exempt else [])
 
+def chunHero := "msgs-2475-classic"
+def chunSkill := "msgs-2475-classic/sk-2476"
+def chunRange := chunSkill ++ "/range"
+def chunActive (s : Frame) := s.generals[s.owner]? == some chunHero && s.phase == 3
+def chunPool (s : Frame) := (s.people[s.owner]?.map fun p => p.hand ++ p.equipment).getD []
+def chunPay (s : Frame) := s.pilot.tag == "chunPay"
+def chunSlash (s : Frame) := s.pilot.tag == "chunSlash"
+def chunTargets (s : Frame) :=
+  if !chunActive s then [] else
+  match s.people[s.owner]? with
+  | none => []
+  | some p => (List.range s.people.length).filter (fun i => i != s.owner &&
+      (s.people[i]?.any (fun q => q.life == 0 &&
+        (!q.hand.isEmpty || !Roster.has q.general "空城") &&
+        decide (Intent.distance s s.owner i p q [] <= Intent.reach s s.owner p []))))
+def chunWindow (s : Frame) :=
+  if !chunPay s && !chunSlash s then s.pilot.chunCost == 0 && s.pilot.chunPicked.isEmpty && s.pilot.chunTargets.isEmpty
+  else chunActive s && s.owner == s.actor && s.prompt == 2 && s.flags.contains chunSkill &&
+    if chunSlash s then s.count >= 2 && s.followUps == List.range (s.count-1) &&
+      s.pilot.chunCost == 0 && s.pilot.chunPicked.isEmpty &&
+      s.pilot.chunTargets == chunTargets s && s.count == s.pilot.chunTargets.length+1
+    else s.pilot.chunCost > s.pilot.chunPicked.length && s.pilot.chunCost <= 3 &&
+      decide s.pilot.chunPicked.Nodup && s.pilot.chunPicked.all (chunPool s).contains &&
+      s.count == (chunPool s).length-s.pilot.chunPicked.length && s.pilot.chunTargets.isEmpty
+
+def chunStep (s : Frame) (e : Entry) :=
+  let t := e.next
+  let a := e.action
+  let i := t.generals.idxOf chunHero
+  let losses := (t.transfers.filter (fun m => m.src == 4+4*i && m.dst != m.src)).length
+  let activation := a.kind == 1 && a.name == chunSkill
+  let selected := if chunPay s && a.kind == 0 then
+      ((chunPool s).filter fun id => !s.pilot.chunPicked.contains id)[a.choice]? else none
+  let ids := if selected.isSome then s.pilot.chunPicked ++ selected.toList else []
+  let final := chunPay s && ids.length == s.pilot.chunCost
+  let draws := min 3 (s.draw.length+s.discard.length)
+  let cost := min (3-s.pilot.chunLost) ((chunPool s).length+draws)
+  let empty := activation && cost == 0
+  let range := empty || final && ids.all (fun id => let f := Intent.family (Deck.face id); f != "锦囊" && f != "延时")
+  let slash := empty || final && ids.all (fun id => Intent.family (Deck.face id) != "基本")
+  t.pilot.chunLost == (if i < t.people.length then min 3 (s.pilot.chunLost+losses) else 0) &&
+    chunWindow s && chunWindow t &&
+    (t.flags.contains chunSkill == (s.turn == t.turn && (s.flags.contains chunSkill || activation))) &&
+    (t.flags.contains chunRange == (s.turn == t.turn && (s.flags.contains chunRange || range))) &&
+    (chunSlash t == (slash && t.turn == s.turn && t.result == 0 && !(chunTargets t).isEmpty)) &&
+    (if activation then
+      chunActive s && s.actor == s.owner && !s.flags.contains chunSkill &&
+      ((t.transfers.filter (fun m => m.src == 0 && m.dst == hand s.owner)).length == draws || t.result != 0) &&
+      (cost == 0 || (chunPay t && t.pilot.chunCost == cost && t.pilot.chunPicked.isEmpty))
+    else if chunPay s then selected.isSome &&
+      if final then !chunPay t &&
+        (t.transfers.filter (fun m => m.dst == 1 && (m.src == hand s.owner || m.src == 4+4*s.owner))).map (·.id) == ids
+      else chunPay t && s.turn == t.turn && t.transfers.isEmpty &&
+        t.pilot.chunCost == s.pilot.chunCost && t.pilot.chunPicked == ids
+    else !chunPay t) &&
+    (!chunSlash s || (a.kind == 0 && !chunSlash t && (t.modes.contains 3 == (a.choice < s.count-1))))
+
 def walk (s : Frame) (tickets : Tickets) : List Entry → Bool
   | [] => true
-  | e :: es => renStep s e && mouStep s e && zhenStep s e && yizanStep s e && mountedStep s e && commandStep s e && pangStep s e && raidStep s e && loyaltyStep s e tickets && walk e.next (issue s e tickets) es
+  | e :: es => renStep s e && mouStep s e && zhenStep s e && chunStep s e && yizanStep s e && mountedStep s e && commandStep s e && pangStep s e && raidStep s e && loyaltyStep s e tickets && walk e.next (issue s e tickets) es
 
 def biqueName (i : Nat) :=
   let name := Deck.face i

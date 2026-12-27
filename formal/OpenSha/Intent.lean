@@ -336,7 +336,7 @@ def targetArgs (s : Frame) (c : Command) (k a t : Nat) (p q : Person) : List Int
   let d := distance s a t p q paid
   let limited := k == 6 || k == 13
   let allowed := rangeGate s (afterPayment s a p paid) a t "@targetInRange"
-    (effective c) (has p "奇才" || decide (d ≤ 1))
+    (effective c) (has p "奇才" || p.general == "msgs-2475-classic" && a == s.owner && s.phase == 3 && s.flags.contains "msgs-2475-classic/sk-2476/range" || decide (d ≤ 1))
   [k,bit (a == t),hand,q.hand.length + q.equipment.length + q.delays.length,
    bit (q.slots.contains "weapon"),bit (has q "空城" && hand == 0),bit (has q "谦逊"),
    bit allowed,(if limited then 2 else d),attackReach s c a t p q paid,bit (duplicate q k)]
@@ -398,6 +398,7 @@ def activate (s : Frame) (p : Person) (name : String) :=
   else !s.flags.contains name &&
     (if name = "木牛流马" then p.treasure && !p.hand.isEmpty
      else (name == "msgs-3101-classic/sk-3103" && p.general == "msgs-3101-classic" && s.actor == s.owner && s.phase == 3) ||
+       (name == "msgs-2475-classic/sk-2476" && p.general == "msgs-2475-classic" && s.actor == s.owner && s.phase == 3) ||
        (name == "msgs-2762-classic/sk-2772" && p.general == "msgs-2762-classic" &&
        s.actor == s.owner && (s.people.filter (·.life == 0)).length > 1 && aidSum (p.hand ++ p.equipment)) ||
        (name == "msgs-3986-classic/sk-3987" && p.general == "msgs-3986-classic" &&

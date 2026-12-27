@@ -7,6 +7,8 @@ import {guoMenu} from "./abilities/guo-pilot.ts";
 import {bique} from "./abilities/guo-binding.ts";
 import {musterSkill} from "./abilities/pilot-contract.ts";
 import {mouCaoAfter} from "./abilities/h4b-mou-cao.ts";
+import {startChun} from "./abilities/h4b-chun.ts";
+import {chunSkill} from "./abilities/h4b-chun-binding.ts";
 import {musterMenu} from "./abilities/pilot-windows.ts";
 import {dzActivate} from "./abilities/du-zhong.ts";
 import {expel} from "./abilities/h3-third.ts";
@@ -227,6 +229,7 @@ export function selectSkill(g: Game, e: Extract<Effect, { kind: "selectSkill" }>
   const p = g.players[actor];
   if(name===aidKey)return aidMenu(g,e);
   if(name===fumanKey)return giftMenu(g,e);
+  if(name===chunSkill.key)return startChun(g,actor);
   if(name===musterSkill.key)return musterMenu(g,actor);
   if(name===expel){dzActivate(g,p);return;}
   if(name===deathKey && p.general?.versionKey===pang)return pangMenu(g,actor);

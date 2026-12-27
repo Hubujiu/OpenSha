@@ -3,6 +3,7 @@ import {cohort,maDai,cohortRiding} from "./abilities/h110-cohort-binding.ts";
 import {mouCao} from "./abilities/h4b-mou-cao-binding.ts";
 import {renHero} from "./abilities/h4b-ren.ts";
 import {zhenHero} from "./abilities/h4b-zhen-binding.ts";
+import {chunHero} from "./abilities/h4b-chun-binding.ts";
 import {wuBan,jinRules} from "./abilities/h109-binding.ts";
 import {ma,maRule,huang} from "./abilities/h207-binding.ts";
 import {pang,riding} from "./abilities/msgs-2200.ts";
@@ -117,7 +118,7 @@ export function checkScenario(s: Scenario) {
     if(h.versionKey==="msgs-13676-classic" && (s.seats.length!==5 || s.rulePack!==undefined || h.name!=="谋夏侯惇" || !("revision" in h) || h.revision!==39231 || s.id!=="identity-pilot-1-5-"+h.versionKey || s.identity?.generals.some(t=>t.versionKey && t.versionKey!==h.versionKey)))throw Error("Invalid Qingjian-only identity pilot");
     const pilot=pilotRoster.find(row=>row.name===(h.versionKey??h.name));
     if(h.versionKey==="msgs-3101-classic" && (s.seats.length!==5 || s.rulePack!==undefined || h.name!=="蒯越蒯良" || !("revision" in h) || h.revision!==35827 || s.id!=="identity-pilot-1-5-"+h.versionKey))throw Error("Invalid Kuai identity");
-    const h4=[...h4Heroes,mouCao,renHero,zhenHero].find(row=>row.versionKey===h.versionKey);
+    const h4=[...h4Heroes,mouCao,renHero,zhenHero,chunHero].find(row=>row.versionKey===h.versionKey);
     if(h4 && (s.seats.length!==5 || s.rulePack!==undefined || h.name!==h4.name || !("revision" in h) || h.revision!==h4.revision || s.id!=="identity-pilot-1-5-"+h4.versionKey))throw Error("Invalid H4 identity pilot");
     if(!pilot && h.versionKey===undefined)continue;
     const member=cohort.find(x=>x.versionKey===h.versionKey);
