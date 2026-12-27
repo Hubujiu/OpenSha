@@ -1,0 +1,195 @@
+{
+  "unit_key": "msgs-1541",
+  "versionKey": "msgs-1541-classic",
+  "name": "马岱",
+  "owner": "H1",
+  "batch": "C16 / 10",
+  "version": "经典",
+  "faction": "蜀",
+  "sex": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "claim": "837fdc67b085cc6ba102c60c137b8cb84f61a599",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "source": "https://wiki.biligame.com/msgs/马岱",
+  "revision": 35819,
+  "sourceUrl": "https://wiki.biligame.com/msgs/?curid=1541",
+  "sourceHtmlSha256": "e45d69c7191c5d578e3c937c468aaf13523dd67d88aa5350aaec377e72c98c87",
+  "targetModes": {
+    "identity": "身份 fa-check，四人隔离试点",
+    "ranked": "未列排位，无赛季资格证据，关闭",
+    "enabled": []
+  },
+  "history": "马岱随马超入蜀。诸葛亮病逝后，北伐军撤回汉中，魏延和杨仪的争执演成兵变，马岱奉命追击魏延。",
+  "historyKind": "史事取材，原创叙述",
+  "skills": [
+    {
+      "skillId": "sk-1539",
+      "title": "马术",
+      "source": "https://wiki.biligame.com/msgs/马术/马岱",
+      "revision": 10650,
+      "role": "printed",
+      "cases": [
+        "[msgs-1541-classic-sk-1539] 马术 outgoing only, floor one, pure and exact"
+      ],
+      "identityEvent": false,
+      "playback": "缺音频，未验证"
+    },
+    {
+      "skillId": "sk-1540",
+      "title": "潜袭",
+      "source": "https://wiki.biligame.com/msgs/潜袭/马岱",
+      "revision": 38984,
+      "role": "printed",
+      "cases": [
+        "[msgs-1541-classic-sk-1540] 潜袭 physical slash, replace damage only on non-heart, private restore",
+        "[msgs-1541-classic-sk-1540] 潜袭 respects native retrial before replacement",
+        "[msgs-1541-classic-sk-1540] 潜袭 rejects a slash flag without an active use"
+      ],
+      "identityEvent": true,
+      "playback": "缺音频，未验证"
+    }
+  ],
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-1541-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "选将后首次公开",
+      "workOrder": "msgs-1541-classic-intro",
+      "subtitle": "山路上的蹄印，到这里断了。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1541-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "阵亡确认",
+      "workOrder": "msgs-1541-classic-death",
+      "subtitle": "缰绳……握不住了。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1541-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "获胜名单确认",
+      "workOrder": "msgs-1541-classic-win",
+      "subtitle": "人马已回，沿途无警。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1541-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "落败名单确认",
+      "workOrder": "msgs-1541-classic-loss",
+      "subtitle": "这一程，行迹露了。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1541-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "终局平局",
+      "workOrder": "msgs-1541-classic-draw",
+      "subtitle": "隔山相望，各守一边。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1541-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-1539"
+      },
+      "trigger": "马术公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-1541-classic-sk-1539",
+      "subtitle": "勒紧鞍带，走近道。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1541-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-1540"
+      },
+      "trigger": "潜袭公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-1541-classic-sk-1540",
+      "subtitle": "等他听见蹄声，就迟了。",
+      "approved": false,
+      "take": 1
+    }
+  ],
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:马岱-经典形象.jpg",
+    "handoffSha256": "ad0a1670921665a3ed8cdeed30f6adf60dc00bd5b25cdf84cd792d44601bf461",
+    "referenceSha256": "ad0a1670921665a3ed8cdeed30f6adf60dc00bd5b25cdf84cd792d44601bf461",
+    "referenceBasis": "仅据 #19 文件交接摘要，未重取原图或核验改编权",
+    "license": "未取得改编分发权",
+    "portrait": null,
+    "layers": null,
+    "slot112x160": null,
+    "comparison": "未执行"
+  },
+  "recording": {
+    "authorized": false,
+    "files": [],
+    "clarity": "未试听",
+    "eventPlayback": "缺真实配音。来源、取消、隐私及读档不重播未作音频实测。"
+  },
+  "module": "engine/abilities/h110b.ts",
+  "test": "tests/h110b.test.ts",
+  "proof": "formal/H110B.lean",
+  "evidence": "../H1-10.md",
+  "evidenceCommit": "48abcaafe3fba3fdc4e2de0ed4da6e636fb32801",
+  "trial": {
+    "versionKey": "msgs-1541-classic",
+    "seed": 1,
+    "owner": 0,
+    "steps": 243,
+    "result": "主忠",
+    "events": [
+      {
+        "at": 17,
+        "seq": 36,
+        "versionKey": "msgs-1541-classic",
+        "skillId": "sk-1540",
+        "sourceId": "printed",
+        "branchId": "base"
+      }
+    ],
+    "saveSha256": "28c373de21d370168bbc075d6c02731581dbec0c665433108d62272345554119",
+    "traceSha256": "f92dbe32e99e6631cf30472df1ae03535db3db58d5b42e2c02db05f7aae8e933"
+  },
+  "restore": "首次技能事件所在指令后与终局分别 encode / restore，完整状态相等，错场景拒绝",
+  "lean": "rules verify 四人经典身份局通过，仅核公开规则及内核账，不证明全部技能语义",
+  "pending": "马术使用版本约束的距离 DSL，纯查询不发事件。种子 0 未触发潜袭，种子 1 触发。改判组合待验。",
+  "integrated": "隔离试验，未注册",
+  "independent_review": "待复核",
+  "approved": false
+}

@@ -1,0 +1,408 @@
+{
+  "unit_key": "msgs-3345",
+  "versionKey": "msgs-3345-classic",
+  "name": "吴懿",
+  "owner": "H1",
+  "batch": "C17 / 10",
+  "version": "经典",
+  "faction": "蜀",
+  "sex": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "claim": "837fdc67b085cc6ba102c60c137b8cb84f61a599",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "source": "https://wiki.biligame.com/msgs/吴懿",
+  "revision": 41572,
+  "sourceUrl": "https://wiki.biligame.com/msgs/index.php?curid=3345",
+  "sourceHtmlSha256": "6e26a740fce420b3ef15a288dbe6982d2cbbf32823cc188c79ff4e06ad94a108",
+  "targetModes": {
+    "identity": "身份 fa-check，四人隔离试点",
+    "ranked": "未列排位，无赛季资格证据，关闭",
+    "enabled": []
+  },
+  "history": "吴懿原在刘璋麾下，转投刘备后历任军职。他与魏延曾率军西入羌地，在阳溪击败魏军，后来督守汉中。",
+  "historyKind": "史事取材，原创叙述",
+  "skills": [
+    {
+      "skillId": "sk-3346",
+      "title": "奔袭",
+      "source": "https://wiki.biligame.com/msgs/奔袭/吴懿",
+      "revision": 38822,
+      "role": "printed",
+      "cases": [
+        "[msgs-3345-classic-sk-3346] 奔袭 cumulative actual uses, two targets, armor bypass and turn expiry",
+        "[msgs-3345-classic-sk-3346] 奔袭 one distant seat blocks bonus, no cross-version activation"
+      ],
+      "identityEvent": true,
+      "playback": "缺音频，未验证"
+    }
+  ],
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-3345-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "选将后首次公开",
+      "workOrder": "msgs-3345-classic-intro",
+      "subtitle": "趁山雾未散，把队伍带出去。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3345-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "阵亡确认",
+      "workOrder": "msgs-3345-classic-death",
+      "subtitle": "离汉中还有几程……",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3345-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "获胜名单确认",
+      "workOrder": "msgs-3345-classic-win",
+      "subtitle": "阳溪一路，已无阻兵。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3345-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "落败名单确认",
+      "workOrder": "msgs-3345-classic-loss",
+      "subtitle": "先寻水草，安顿疲军。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3345-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "终局平局",
+      "workOrder": "msgs-3345-classic-draw",
+      "subtitle": "两阵相持，轮换前哨。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3345-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-3346"
+      },
+      "trigger": "奔袭公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-3345-classic-sk-3346",
+      "subtitle": "越过这道坡，便是敌营！",
+      "approved": false,
+      "take": 1
+    }
+  ],
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:吴懿-经典形象.jpg",
+    "handoffSha256": "eeab890f26b23c2eb051018b98b730fb348de3b8b1150163b07ff4224f1ce184",
+    "referenceSha256": "eeab890f26b23c2eb051018b98b730fb348de3b8b1150163b07ff4224f1ce184",
+    "referenceBasis": "仅据 #19 文件交接摘要，未重取原图或核验改编权",
+    "license": "未取得改编分发权",
+    "portrait": null,
+    "layers": null,
+    "slot112x160": null,
+    "comparison": "未执行"
+  },
+  "recording": {
+    "authorized": false,
+    "files": [],
+    "clarity": "未试听",
+    "eventPlayback": "缺真实配音。来源、取消、隐私及读档不重播未作音频实测。"
+  },
+  "module": "engine/abilities/h110c.ts",
+  "test": "tests/h110c.test.ts",
+  "proof": "formal/H110C.lean",
+  "evidence": "../H1-10.md",
+  "evidenceCommit": "48abcaafe3fba3fdc4e2de0ed4da6e636fb32801",
+  "trial": {
+    "versionKey": "msgs-3345-classic",
+    "seed": 0,
+    "owner": 2,
+    "steps": 298,
+    "result": "主忠",
+    "events": [
+      {
+        "at": 29,
+        "seq": 61,
+        "versionKey": "msgs-3345-classic",
+        "skillId": "sk-3346",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 31,
+        "seq": 64,
+        "versionKey": "msgs-3345-classic",
+        "skillId": "sk-3346",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 32,
+        "seq": 66,
+        "versionKey": "msgs-3345-classic",
+        "skillId": "sk-3346",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 53,
+        "seq": 120,
+        "versionKey": "msgs-3345-classic",
+        "skillId": "sk-3346",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 87,
+        "seq": 211,
+        "versionKey": "msgs-3345-classic",
+        "skillId": "sk-3346",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 89,
+        "seq": 214,
+        "versionKey": "msgs-3345-classic",
+        "skillId": "sk-3346",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 90,
+        "seq": 216,
+        "versionKey": "msgs-3345-classic",
+        "skillId": "sk-3346",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 100,
+        "seq": 242,
+        "versionKey": "msgs-3345-classic",
+        "skillId": "sk-3346",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 102,
+        "seq": 246,
+        "versionKey": "msgs-3345-classic",
+        "skillId": "sk-3346",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 104,
+        "seq": 249,
+        "versionKey": "msgs-3345-classic",
+        "skillId": "sk-3346",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 123,
+        "seq": 305,
+        "versionKey": "msgs-3345-classic",
+        "skillId": "sk-3346",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 125,
+        "seq": 308,
+        "versionKey": "msgs-3345-classic",
+        "skillId": "sk-3346",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 136,
+        "seq": 336,
+        "versionKey": "msgs-3345-classic",
+        "skillId": "sk-3346",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 137,
+        "seq": 339,
+        "versionKey": "msgs-3345-classic",
+        "skillId": "sk-3346",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 147,
+        "seq": 367,
+        "versionKey": "msgs-3345-classic",
+        "skillId": "sk-3346",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 148,
+        "seq": 370,
+        "versionKey": "msgs-3345-classic",
+        "skillId": "sk-3346",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 158,
+        "seq": 397,
+        "versionKey": "msgs-3345-classic",
+        "skillId": "sk-3346",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 161,
+        "seq": 401,
+        "versionKey": "msgs-3345-classic",
+        "skillId": "sk-3346",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 168,
+        "seq": 426,
+        "versionKey": "msgs-3345-classic",
+        "skillId": "sk-3346",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 199,
+        "seq": 499,
+        "versionKey": "msgs-3345-classic",
+        "skillId": "sk-3346",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 200,
+        "seq": 502,
+        "versionKey": "msgs-3345-classic",
+        "skillId": "sk-3346",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 212,
+        "seq": 535,
+        "versionKey": "msgs-3345-classic",
+        "skillId": "sk-3346",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 213,
+        "seq": 537,
+        "versionKey": "msgs-3345-classic",
+        "skillId": "sk-3346",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 218,
+        "seq": 560,
+        "versionKey": "msgs-3345-classic",
+        "skillId": "sk-3346",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 219,
+        "seq": 563,
+        "versionKey": "msgs-3345-classic",
+        "skillId": "sk-3346",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 225,
+        "seq": 588,
+        "versionKey": "msgs-3345-classic",
+        "skillId": "sk-3346",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 233,
+        "seq": 614,
+        "versionKey": "msgs-3345-classic",
+        "skillId": "sk-3346",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 252,
+        "seq": 668,
+        "versionKey": "msgs-3345-classic",
+        "skillId": "sk-3346",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 277,
+        "seq": 719,
+        "versionKey": "msgs-3345-classic",
+        "skillId": "sk-3346",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 279,
+        "seq": 722,
+        "versionKey": "msgs-3345-classic",
+        "skillId": "sk-3346",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 284,
+        "seq": 743,
+        "versionKey": "msgs-3345-classic",
+        "skillId": "sk-3346",
+        "sourceId": "printed",
+        "branchId": "base"
+      }
+    ],
+    "saveSha256": "2aa11784b28e51933191b1896a995c5bb29efa961e7a8f528c7c947ccdaf0f70",
+    "traceSha256": "2193e273aeb22fc9092dadb3a781d57ede0dae1111228d379eeca0bfe0a60f04"
+  },
+  "restore": "首次技能事件所在指令后与终局分别 encode / restore，完整状态相等，错场景拒绝",
+  "lean": "rules verify 四人经典身份局通过，仅核公开规则及内核账，不证明全部技能语义",
+  "pending": "奔袭累计、距离和防具已挂钩，额外目标与防具分支待实局单验。",
+  "integrated": "隔离试验，未注册",
+  "independent_review": "待复核",
+  "approved": false
+}

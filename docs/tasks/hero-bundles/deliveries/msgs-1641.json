@@ -1,0 +1,203 @@
+{
+  "unit_key": "msgs-1641",
+  "versionKey": "msgs-1641-classic",
+  "name": "法正",
+  "owner": "H1",
+  "batch": "C16 / 10",
+  "version": "经典",
+  "faction": "蜀",
+  "sex": "男",
+  "hp": 3,
+  "maxHp": 3,
+  "claim": "837fdc67b085cc6ba102c60c137b8cb84f61a599",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "source": "https://wiki.biligame.com/msgs/法正",
+  "revision": 21042,
+  "sourceUrl": "https://wiki.biligame.com/msgs/?curid=1641",
+  "sourceHtmlSha256": "f82c08da2fb35037e9fe8f265cb5dac3d62bd451a27ecedbbfc4bcb69464068e",
+  "targetModes": {
+    "identity": "身份 fa-check，四人隔离试点",
+    "ranked": "未列排位，无赛季资格证据，关闭",
+    "enabled": []
+  },
+  "history": "刘璋遣法正迎刘备入蜀，法正却从这趟差事中看见了益州易主的机会。后来刘备争汉中，他又随军辨察山势，谋取定军山。",
+  "historyKind": "史事取材，原创叙述",
+  "skills": [
+    {
+      "skillId": "sk-1658",
+      "title": "恩怨",
+      "source": "https://wiki.biligame.com/msgs/恩怨/法正",
+      "revision": 36363,
+      "role": "printed",
+      "cases": [
+        "[msgs-1641-classic-sk-1658] 恩怨 actual healing per point, trusted source, no self or replay",
+        "[msgs-1641-classic-sk-1658] 恩怨 mandatory private heart or loss once per damage"
+      ],
+      "identityEvent": true,
+      "playback": "缺音频，未验证"
+    },
+    {
+      "skillId": "sk-1655",
+      "title": "眩惑",
+      "source": "https://wiki.biligame.com/msgs/眩惑/法正",
+      "revision": 20991,
+      "role": "printed",
+      "cases": [
+        "[msgs-1641-classic-sk-1655] 眩惑 three distinct seats, exact equipment, invalid costs atomic",
+        "[msgs-1641-classic-sk-1655] 眩惑 blind pick includes gifted heart, no public hand identifier"
+      ],
+      "identityEvent": true,
+      "playback": "缺音频，未验证"
+    }
+  ],
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-1641-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "选将后首次公开",
+      "workOrder": "msgs-1641-classic-intro",
+      "subtitle": "进益州的路，我走过两回。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1641-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "阵亡确认",
+      "workOrder": "msgs-1641-classic-death",
+      "subtitle": "案上那封信，替我焚了。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1641-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "获胜名单确认",
+      "workOrder": "msgs-1641-classic-win",
+      "subtitle": "山头旗换，汉中可定。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1641-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "落败名单确认",
+      "workOrder": "msgs-1641-classic-loss",
+      "subtitle": "这回倒教他看透了。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1641-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "终局平局",
+      "workOrder": "msgs-1641-classic-draw",
+      "subtitle": "旧账先封在匣里。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1641-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-1658"
+      },
+      "trigger": "恩怨公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-1641-classic-sk-1658",
+      "subtitle": "哪一笔来往，我不曾记得？",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1641-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-1655"
+      },
+      "trigger": "眩惑公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-1641-classic-sk-1655",
+      "subtitle": "先送他一件称心的礼。",
+      "approved": false,
+      "take": 1
+    }
+  ],
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:法正-经典形象.png",
+    "handoffSha256": "df12d032f6548506e2d7c074d3f5bc3c02d5836983fb4ad5a669ba1675e29335",
+    "referenceSha256": "df12d032f6548506e2d7c074d3f5bc3c02d5836983fb4ad5a669ba1675e29335",
+    "referenceBasis": "仅据 #19 文件交接摘要，未重取原图或核验改编权",
+    "license": "未取得改编分发权",
+    "portrait": null,
+    "layers": null,
+    "slot112x160": null,
+    "comparison": "未执行"
+  },
+  "recording": {
+    "authorized": false,
+    "files": [],
+    "clarity": "未试听",
+    "eventPlayback": "缺真实配音。来源、取消、隐私及读档不重播未作音频实测。"
+  },
+  "module": "engine/abilities/h110a.ts",
+  "test": "tests/h110a.test.ts",
+  "proof": "formal/H110A.lean",
+  "evidence": "../H1-10.md",
+  "evidenceCommit": "48abcaafe3fba3fdc4e2de0ed4da6e636fb32801",
+  "trial": {
+    "versionKey": "msgs-1641-classic",
+    "seed": 0,
+    "owner": 2,
+    "steps": 85,
+    "result": "主忠",
+    "events": [
+      {
+        "at": 19,
+        "seq": 41,
+        "versionKey": "msgs-1641-classic",
+        "skillId": "sk-1658",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 27,
+        "seq": 62,
+        "versionKey": "msgs-1641-classic",
+        "skillId": "sk-1655",
+        "sourceId": "printed",
+        "branchId": "base"
+      }
+    ],
+    "saveSha256": "efd385fbdbc3a4f67b14102652e4943f650bb3eb5396a01770fefe66b88cceef",
+    "traceSha256": "18cd938c9cd7d6300c2b37319a445a1fab0c523c1e8b5e58c43dfb176191d29a"
+  },
+  "restore": "首次技能事件所在指令后与终局分别 encode / restore，完整状态相等，错场景拒绝",
+  "lean": "rules verify 四人经典身份局通过，仅核公开规则及内核账，不证明全部技能语义",
+  "pending": "眩惑盲取并转交第三人，恩怨伤害选失去体力。其他支付与回复来源待实局核验。",
+  "integrated": "隔离试验，未注册",
+  "independent_review": "待复核",
+  "approved": false
+}

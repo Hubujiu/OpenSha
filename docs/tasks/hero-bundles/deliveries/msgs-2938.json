@@ -1,0 +1,177 @@
+{
+  "unit_key": "msgs-2938",
+  "versionKey": "msgs-2938-classic",
+  "name": "周仓",
+  "owner": "H1",
+  "batch": "C17 / 10",
+  "version": "经典",
+  "faction": "蜀",
+  "sex": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "claim": "837fdc67b085cc6ba102c60c137b8cb84f61a599",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "source": "https://wiki.biligame.com/msgs/周仓",
+  "revision": 41579,
+  "sourceUrl": "https://wiki.biligame.com/msgs/index.php?curid=2938",
+  "sourceHtmlSha256": "ccc03457aaa35215cd9f9a342d656f0d52a9e2127e439dd50760fe3abd3f443b",
+  "targetModes": {
+    "identity": "身份 fa-check，四人隔离试点",
+    "ranked": "未列排位，无赛季资格证据，关闭",
+    "enabled": []
+  },
+  "history": "在三国故事里，周仓从山中投奔关羽，常替他扛刀随行。樊城水战一节，又写他凭水性在急流中擒住庞德。",
+  "historyKind": "演义或传说取材，原创场景",
+  "skills": [
+    {
+      "skillId": "sk-2971",
+      "title": "忠勇",
+      "source": "https://wiki.biligame.com/msgs/忠勇/周仓",
+      "revision": 38852,
+      "role": "printed",
+      "cases": [
+        "[msgs-2938-classic-sk-2971] 忠勇 table-only receipt, self keeps dodge, no slash reclaim",
+        "[msgs-2938-classic-sk-2971] 忠勇 declined or stale dodge, third party and paid follow-up",
+        "[msgs-2938-classic-sk-2971] 忠勇 rejects missing costs, forged source and non-final defense"
+      ],
+      "identityEvent": true,
+      "playback": "缺音频，未验证"
+    }
+  ],
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-2938-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "选将后首次公开",
+      "workOrder": "msgs-2938-classic-intro",
+      "subtitle": "刀交给我，走吧！",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2938-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "阵亡确认",
+      "workOrder": "msgs-2938-classic-death",
+      "subtitle": "往后谁替将军扛刀……",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2938-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "获胜名单确认",
+      "workOrder": "msgs-2938-classic-win",
+      "subtitle": "江里捞上来的，又是一员大将！",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2938-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "落败名单确认",
+      "workOrder": "msgs-2938-classic-loss",
+      "subtitle": "我去寻条退路。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2938-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "终局平局",
+      "workOrder": "msgs-2938-classic-draw",
+      "subtitle": "各回岸上，改日再比。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2938-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-2971"
+      },
+      "trigger": "忠勇公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-2938-classic-sk-2971",
+      "subtitle": "刚才那一下，我可看清了！",
+      "approved": false,
+      "take": 1
+    }
+  ],
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:周仓-经典形象.jpg",
+    "handoffSha256": "73e4ad70f3bb76f7fb90fdfcff5b219a6a8db6ec46671615086777678a90187b",
+    "referenceSha256": "73e4ad70f3bb76f7fb90fdfcff5b219a6a8db6ec46671615086777678a90187b",
+    "referenceBasis": "仅据 #19 文件交接摘要，未重取原图或核验改编权",
+    "license": "未取得改编分发权",
+    "portrait": null,
+    "layers": null,
+    "slot112x160": null,
+    "comparison": "未执行"
+  },
+  "recording": {
+    "authorized": false,
+    "files": [],
+    "clarity": "未试听",
+    "eventPlayback": "缺真实配音。来源、取消、隐私及读档不重播未作音频实测。"
+  },
+  "module": "engine/abilities/h110c.ts",
+  "test": "tests/h110c.test.ts",
+  "proof": "formal/H110C.lean",
+  "evidence": "../H1-10.md",
+  "evidenceCommit": "48abcaafe3fba3fdc4e2de0ed4da6e636fb32801",
+  "trial": {
+    "versionKey": "msgs-2938-classic",
+    "seed": 0,
+    "owner": 2,
+    "steps": 139,
+    "result": "反贼",
+    "events": [
+      {
+        "at": 30,
+        "seq": 62,
+        "versionKey": "msgs-2938-classic",
+        "skillId": "sk-2971",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 55,
+        "seq": 120,
+        "versionKey": "msgs-2938-classic",
+        "skillId": "sk-2971",
+        "sourceId": "printed",
+        "branchId": "base"
+      }
+    ],
+    "saveSha256": "8bb0bebabec7d5a07be13047e0799c9edbb1bd71a5dcd8f46f49beea2ba9dba3",
+    "traceSha256": "13b18b441d76dbdb7b0064ee9c290edef2d7a9a1fef00902b46dc448fedd9fad"
+  },
+  "restore": "首次技能事件所在指令后与终局分别 encode / restore，完整状态相等，错场景拒绝",
+  "lean": "rules verify 四人经典身份局通过，仅核公开规则及内核账，不证明全部技能语义",
+  "pending": "忠勇只收回闪给本人。转赠与追杀仅定向，追杀对象待裁定。",
+  "integrated": "隔离试验，未注册",
+  "independent_review": "待复核",
+  "approved": false
+}

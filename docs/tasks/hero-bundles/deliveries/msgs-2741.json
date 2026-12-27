@@ -1,0 +1,274 @@
+{
+  "unit_key": "msgs-2741",
+  "versionKey": "msgs-2741-classic",
+  "name": "廖化",
+  "owner": "H1",
+  "batch": "C16 / 10",
+  "version": "经典",
+  "faction": "蜀",
+  "sex": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "claim": "837fdc67b085cc6ba102c60c137b8cb84f61a599",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "source": "https://wiki.biligame.com/msgs/廖化",
+  "revision": 41642,
+  "sourceUrl": "https://wiki.biligame.com/msgs/index.php?curid=2741",
+  "sourceHtmlSha256": "2ce83b3b7c76892f97d2c1a4c982ebad6465ed20dd1ab859c442e0277abbdd87",
+  "targetModes": {
+    "identity": "身份 fa-check，四人隔离试点",
+    "ranked": "未列排位，无赛季资格证据，关闭",
+    "enabled": []
+  },
+  "history": "廖化早年随关羽在荆州任职，失散后辗转归蜀。从夷陵兵败到蜀汉晚年的边地战事，军中几代人都曾见他披甲。",
+  "historyKind": "史事取材，原创叙述",
+  "skills": [
+    {
+      "skillId": "sk-2751",
+      "title": "当先",
+      "source": "https://wiki.biligame.com/msgs/当先/廖化",
+      "revision": 21143,
+      "role": "printed",
+      "cases": [
+        "[msgs-2741-classic-sk-2751] 当先 inserts one play above prepare, reset at transition"
+      ],
+      "identityEvent": true,
+      "playback": "缺音频，未验证"
+    },
+    {
+      "skillId": "sk-2753",
+      "title": "伏枥",
+      "source": "https://wiki.biligame.com/msgs/伏枥/廖化",
+      "revision": 21144,
+      "role": "printed",
+      "cases": [
+        "[msgs-2741-classic-sk-2753] 伏枥 heals to living faction count from negative HP before flip",
+        "[msgs-2741-classic-sk-2753] 伏枥 decline keeps rescue; cap and face-up recovery"
+      ],
+      "identityEvent": false,
+      "playback": "缺音频，未验证"
+    }
+  ],
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-2741-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "选将后首次公开",
+      "workOrder": "msgs-2741-classic-intro",
+      "subtitle": "前哨走哪条道，我熟。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2741-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "阵亡确认",
+      "workOrder": "msgs-2741-classic-death",
+      "subtitle": "此去怕赶不上归队了。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2741-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "获胜名单确认",
+      "workOrder": "msgs-2741-classic-win",
+      "subtitle": "点清人马，一个也别落下。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2741-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "落败名单确认",
+      "workOrder": "msgs-2741-classic-loss",
+      "subtitle": "留下火把，我来断后。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2741-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "终局平局",
+      "workOrder": "msgs-2741-classic-draw",
+      "subtitle": "两军收兵，今夜好生歇息。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2741-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-2751"
+      },
+      "trigger": "当先公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-2741-classic-sk-2751",
+      "subtitle": "列阵还早，我先探一程！",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2741-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-2753"
+      },
+      "trigger": "伏枥公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-2741-classic-sk-2753",
+      "subtitle": "旧甲尚合身，扶我上马！",
+      "approved": false,
+      "take": 1
+    }
+  ],
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:廖化-经典形象.jpg",
+    "handoffSha256": "5b6067bc9aaaf5b83aef36cde1e505cb3f8e3b0bfed9c44f5a18a9ebd40179e9",
+    "referenceSha256": "5b6067bc9aaaf5b83aef36cde1e505cb3f8e3b0bfed9c44f5a18a9ebd40179e9",
+    "referenceBasis": "仅据 #19 文件交接摘要，未重取原图或核验改编权",
+    "license": "未取得改编分发权",
+    "portrait": null,
+    "layers": null,
+    "slot112x160": null,
+    "comparison": "未执行"
+  },
+  "recording": {
+    "authorized": false,
+    "files": [],
+    "clarity": "未试听",
+    "eventPlayback": "缺真实配音。来源、取消、隐私及读档不重播未作音频实测。"
+  },
+  "module": "engine/abilities/h110a.ts",
+  "test": "tests/h110a.test.ts",
+  "proof": "formal/H110A.lean",
+  "evidence": "../H1-10.md",
+  "evidenceCommit": "48abcaafe3fba3fdc4e2de0ed4da6e636fb32801",
+  "trial": {
+    "versionKey": "msgs-2741-classic",
+    "seed": 7,
+    "owner": 3,
+    "steps": 174,
+    "result": "主忠",
+    "events": [
+      {
+        "at": 4,
+        "seq": 10,
+        "versionKey": "msgs-2741-classic",
+        "skillId": "sk-2751",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 37,
+        "seq": 81,
+        "versionKey": "msgs-2741-classic",
+        "skillId": "sk-2751",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 55,
+        "seq": 133,
+        "versionKey": "msgs-2741-classic",
+        "skillId": "sk-2751",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 71,
+        "seq": 187,
+        "versionKey": "msgs-2741-classic",
+        "skillId": "sk-2751",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 83,
+        "seq": 233,
+        "versionKey": "msgs-2741-classic",
+        "skillId": "sk-2751",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 104,
+        "seq": 291,
+        "versionKey": "msgs-2741-classic",
+        "skillId": "sk-2751",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 124,
+        "seq": 349,
+        "versionKey": "msgs-2741-classic",
+        "skillId": "sk-2751",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 134,
+        "seq": 385,
+        "versionKey": "msgs-2741-classic",
+        "skillId": "sk-2751",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 143,
+        "seq": 418,
+        "versionKey": "msgs-2741-classic",
+        "skillId": "sk-2751",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 152,
+        "seq": 450,
+        "versionKey": "msgs-2741-classic",
+        "skillId": "sk-2751",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 169,
+        "seq": 490,
+        "versionKey": "msgs-2741-classic",
+        "skillId": "sk-2751",
+        "sourceId": "printed",
+        "branchId": "base"
+      }
+    ],
+    "saveSha256": "cbed6a5211a7bf45a23ec7115e1c83514a3d2066684060280ec9a492c9550dd3",
+    "traceSha256": "663a64aea0b24faa137d425e3b644142223615a490be0935735b5d0fc1eb5d2b"
+  },
+  "restore": "首次技能事件所在指令后与终局分别 encode / restore，完整状态相等，错场景拒绝",
+  "lean": "rules verify 四人经典身份局通过，仅核公开规则及内核账，不证明全部技能语义",
+  "pending": "当先额外出牌仅验可结束并立即结束，未计入普通六阶段时钟。伏枥翻面触发状态账拒绝，种子 0 至 6 未通过。",
+  "integrated": "隔离试验，未注册",
+  "independent_review": "待复核",
+  "approved": false
+}

@@ -1,0 +1,202 @@
+{
+  "unit_key": "msgs-3369",
+  "versionKey": "msgs-3369-classic",
+  "name": "张嶷",
+  "owner": "H1",
+  "batch": "C17 / 10",
+  "version": "经典",
+  "faction": "蜀",
+  "sex": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "claim": "837fdc67b085cc6ba102c60c137b8cb84f61a599",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "source": "https://wiki.biligame.com/msgs/张嶷",
+  "revision": 41648,
+  "sourceUrl": "https://wiki.biligame.com/msgs/?curid=3369",
+  "sourceHtmlSha256": "66451e589ed29c4739bccc87753365c3d376929bb1493291f4bfef61917153bd",
+  "targetModes": {
+    "identity": "身份 fa-check，四人隔离试点",
+    "ranked": "未列排位，无赛季资格证据，关闭",
+    "enabled": []
+  },
+  "history": "张嶷任越巂太守时，修复道路，与当地各部重建往来。晚年他带病随姜维北伐，在与魏军交战时阵亡。",
+  "historyKind": "史事取材，原创叙述",
+  "skills": [
+    {
+      "skillId": "sk-3370",
+      "title": "怃戎",
+      "source": "https://wiki.biligame.com/msgs/怃戎/张嶷",
+      "revision": 38854,
+      "role": "printed",
+      "cases": [
+        "[msgs-3369-classic-sk-3370] 怃戎 simultaneous reveals, discard then damage, private replay",
+        "[msgs-3369-classic-sk-3370] 怃戎 opaque hand gain and both non-matching branches"
+      ],
+      "identityEvent": true,
+      "playback": "缺音频，未验证"
+    },
+    {
+      "skillId": "sk-3371",
+      "title": "矢志",
+      "source": "https://wiki.biligame.com/msgs/矢志/张嶷",
+      "revision": 39016,
+      "role": "printed",
+      "cases": [
+        "[msgs-3369-classic-sk-3371] 矢志 forced slash at exactly one HP for play and response"
+      ],
+      "identityEvent": false,
+      "playback": "缺音频，未验证"
+    }
+  ],
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-3369-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "选将后首次公开",
+      "workOrder": "msgs-3369-classic-intro",
+      "subtitle": "山里各寨的人，我认得。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3369-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "阵亡确认",
+      "workOrder": "msgs-3369-classic-death",
+      "subtitle": "那条栈道，还差几丈……",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3369-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "获胜名单确认",
+      "workOrder": "msgs-3369-classic-win",
+      "subtitle": "路通了，商旅可以回来了。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3369-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "落败名单确认",
+      "workOrder": "msgs-3369-classic-loss",
+      "subtitle": "是我没摸清山口的虚实。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3369-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "终局平局",
+      "workOrder": "msgs-3369-classic-draw",
+      "subtitle": "传话各寨，且息干戈。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3369-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-3370"
+      },
+      "trigger": "怃戎公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-3369-classic-sk-3370",
+      "subtitle": "各亮一手，再谈去留。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3369-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-3371"
+      },
+      "trigger": "矢志公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-3369-classic-sk-3371",
+      "subtitle": "这身病骨，还能冲一回！",
+      "approved": false,
+      "take": 1
+    }
+  ],
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:张嶷-经典形象.jpg",
+    "handoffSha256": "e104b3b36d0a99d19d6474f3d4f9b174be987be9da5822d17dc59eb5e550ae7e",
+    "referenceSha256": "e104b3b36d0a99d19d6474f3d4f9b174be987be9da5822d17dc59eb5e550ae7e",
+    "referenceBasis": "仅据 #19 文件交接摘要，未重取原图或核验改编权",
+    "license": "未取得改编分发权",
+    "portrait": null,
+    "layers": null,
+    "slot112x160": null,
+    "comparison": "未执行"
+  },
+  "recording": {
+    "authorized": false,
+    "files": [],
+    "clarity": "未试听",
+    "eventPlayback": "缺真实配音。来源、取消、隐私及读档不重播未作音频实测。"
+  },
+  "module": "engine/abilities/h110c.ts",
+  "test": "tests/h110c.test.ts",
+  "proof": "formal/H110C.lean",
+  "evidence": "../H1-10.md",
+  "evidenceCommit": "48abcaafe3fba3fdc4e2de0ed4da6e636fb32801",
+  "trial": {
+    "versionKey": "msgs-3369-classic",
+    "seed": 1,
+    "owner": 0,
+    "steps": 85,
+    "result": "主忠",
+    "events": [
+      {
+        "at": 11,
+        "seq": 30,
+        "versionKey": "msgs-3369-classic",
+        "skillId": "sk-3370",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 41,
+        "seq": 87,
+        "versionKey": "msgs-3369-classic",
+        "skillId": "sk-3370",
+        "sourceId": "printed",
+        "branchId": "base"
+      }
+    ],
+    "saveSha256": "d16aba33ef3255703d17f09b6e99216773ed13a1adbe27e525049282eef268be",
+    "traceSha256": "38ddde95b9dfad7ae60c6becd519896bc5c970b580685d647987515dc20146bf"
+  },
+  "restore": "首次技能事件所在指令后与终局分别 encode / restore，完整状态相等，错场景拒绝",
+  "lean": "rules verify 四人经典身份局通过，仅核公开规则及内核账，不证明全部技能语义",
+  "pending": "怃戎双方各出第一张手牌。矢志转杀在种子 0 被身份内核拒绝，种子 1 仅验怃戎。",
+  "integrated": "隔离试验，未注册",
+  "independent_review": "待复核",
+  "approved": false
+}
