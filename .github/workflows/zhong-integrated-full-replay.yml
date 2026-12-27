@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: bb07beb085d683e50f14ee08029ec835986dc887
+          ref: 56ec2a6cbc3992f71eba3f41c1da82708caa50ec
           fetch-depth: 1
           persist-credentials: false
           sparse-checkout: |
@@ -58,6 +58,9 @@ jobs:
             ./formal/.lake/build/bin/rules.exe verify $trace.FullName
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
-          node --input-type=module -e "import fs from 'node:fs'; import {spawnSync} from 'node:child_process'; const raw=fs.readFileSync('huomo-active/active-1.ndjson','utf8'); for(const [label,marker] of [['zuoding','msgs-2593-classic/sk-2659/seen/999'],['huomo','huomo/0/杀']]){const x=JSON.parse(raw);x.initial.flags.push(marker);const path='negative-initial-'+label+'.ndjson';fs.writeFileSync(path,JSON.stringify(x)+'\\n');const r=spawnSync('formal/.lake/build/bin/rules.exe',['verify',path],{encoding:'utf8'});const out=r.stdout+r.stderr;if(r.status!==1||!out.includes('invalid initial Zhong budget or source marker'))throw Error(label+': '+out);console.log('ZHONG_INITIAL_MARKER_REJECT '+label);}"
+          git diff --exit-code HEAD
+      - name: Separate valid NDJSON opening marker negative proof
+        run: |
+          node tools/probe-zhong-opening-markers.mjs huomo-active/active-1.ndjson
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           git diff --exit-code HEAD
