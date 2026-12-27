@@ -416,5 +416,18 @@
     "run": 52184721014,
     "job": 161370238991,
     "status": "true NSH check/3 scope, lake build/Audit, 4 games686/16 typed/5scope/5decoder4680ms, old Yongdi664/13/5/4 4588ms; seed0 rev47 winner seat0 hand/equipment empty exactly"
+  },
+  "retainedFailure": {
+    "source": "4a99c984ee477e5b692850b62ec88bbc22a3c611",
+    "diagnosis": "a94ec8f2d7011d63669a7aa9782cd1d2513127aa",
+    "run": 52186397093,
+    "job": 161375642898,
+    "result": "actual failure",
+    "seed": 1,
+    "strategy": "left",
+    "revision": 11,
+    "oldReceiptFirst": 0,
+    "mutatedPreviousFirst": 156,
+    "error": "previous Match.state was mutated by this action"
   }
 }

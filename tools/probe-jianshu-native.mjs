@@ -9,7 +9,7 @@ import {jianshuTrial} from "../standard/jianshu-pilot.ts";
 import {yongdiVersion} from "../engine/abilities/yongdi-binding.ts";
 const mode=jianshuTrial(),hash=x=>createHash("sha256").update(x).digest("hex"),start=Date.now();
 function game(seed,strategy,edge=false){
- let m=newMatch(mode,seed),trace={initial:project(m.state),moves:[]},cancel=0,restores=0,invalid=0,stale=0,privacy=0,compared=null,cancelStages=[],edgeChoices=[];
+ let m=newMatch(mode,seed),trace={initial:project(m.state),moves:[]},cancel=0,restores=0,invalid=0,stale=0,privacy=0,compared=null,cancelStages=[],edgeChoices=[],forkChecked=false;
  const rank=(g,id)=>g.scenario.cards[id].rank;
  while(m.state.prompt&&trace.moves.length<900){
   const g=m.state,q=g.prompt,p=g.players[q.actor],acts=legalActions(g),v=perspective(g,q.actor),s=project(g),j=s.pilot.jianshu;
@@ -38,7 +38,21 @@ function game(seed,strategy,edge=false){
     }
    }else choice=acts[0];
   }
-  try{m=submit(m,choice);checkState(m.state);}catch(error){console.log("jianshu-error "+JSON.stringify({seed,strategy,revision:g.revision,prompt:q.kind,choice,stage:j.stage,receipt:j.receipt,error:String(error)}));throw error;}
+  const retained=m.state,old=JSON.stringify(project(retained));
+  if(!forkChecked&&j.stage==="first"&&acts.length>=2){
+   const a=submit(m,acts[0]),aFrame=project(a.state),aBytes=JSON.stringify(aFrame),b=submit(m,acts[1]),bFrame=project(b.state);
+   assert.equal(JSON.stringify(project(retained)),old,"retained decision boundary mutated by sibling actions");
+   assert.equal(JSON.stringify(project(a.state)),aBytes,"second branch contaminated first");
+   assert.equal(aFrame.pilot.jianshu.receipt.first,j.menu[0]+1);
+   assert.equal(bFrame.pilot.jianshu.receipt.first,j.menu[1]+1);
+   assert.notEqual(aFrame.pilot.jianshu.receipt.first,bFrame.pilot.jianshu.receipt.first);
+   assert.deepEqual(project(restore(mode,encode(a)).state),aFrame);
+   assert.deepEqual(project(restore(mode,encode(b)).state),bFrame);
+   assert.equal(trySubmit(a,acts[1]).accepted,false);assert.equal(trySubmit(b,acts[0]).accepted,false);
+   forkChecked=true;
+   console.log("jianshu-fork-isolation "+JSON.stringify({seed,strategy,revision:g.revision,first:aFrame.pilot.jianshu.receipt.first,second:bFrame.pilot.jianshu.receipt.first,firstSHA:hash(aBytes),secondSHA:hash(JSON.stringify(bFrame)),stale:2}));
+  }
+  try{m=submit(m,choice);checkState(m.state);assert.equal(JSON.stringify(project(retained)),old,"previous Match.state was mutated by this action");}catch(error){console.log("jianshu-error "+JSON.stringify({seed,strategy,revision:g.revision,prompt:q.kind,choice,stage:j.stage,receipt:j.receipt,error:String(error)}));throw error;}
   const n=m.state,t=project(n),k=t.pilot.jianshu;
   if(q.kind==="pick"&&j.stage){assert.equal(trySubmit(m,choice).accepted,false);stale++;}
   if(edge&&["card","left","right"].includes(j.stage)&&choice.index===j.menu.length){assert.equal(k.receipt,null);assert.equal(t.transfers.length,0);assert.deepEqual(t.people,s.people.map(p=>({...p,changes:[],edits:[]})));}

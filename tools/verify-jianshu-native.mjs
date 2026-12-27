@@ -11,7 +11,9 @@ mkdirSync(work,{recursive:true});
 const expected=JSON.parse(readFileSync(resolve(root,"docs/tasks/jianshu-native-host-receipt.json"),"utf8"));
 const out=execFileSync(process.execPath,["--experimental-strip-types","tools/probe-jianshu-native.mjs","--fixed","--capture"],{cwd:root,encoding:"utf8",timeout:120000});
 const rows=out.split("\n").filter(l=>l.startsWith("jianshu-fixed ")).map(l=>JSON.parse(l.slice("jianshu-fixed ".length)));
-assert.deepEqual(rows,expected.rows,"exact four real Jianshu traces changed");console.log(out.trim());
+assert.deepEqual(rows,expected.rows,"exact six real Jianshu traces changed");
+const isolated=out.split("\n").filter(l=>l.startsWith("jianshu-fork-isolation ")).map(l=>JSON.parse(l.slice("jianshu-fork-isolation ".length)));
+assert.ok(isolated.length>0);assert.ok(isolated.every(r=>r.first!==r.second&&r.firstSHA!==r.secondSHA&&r.stale===2));console.log(out.trim());
 const traces=rows.map(r=>{
  const path=resolve(work,"jianshu-"+r.seed+"-"+r.strategy+".trace.ndjson");
  if(proof)execFileSync(runner,["verify",path],{stdio:"inherit",timeout:120000});
@@ -111,4 +113,4 @@ if(proof){
   decoderControls++;
  }
 }
-console.log(JSON.stringify({jianshuVerification:proof,elapsedMs:Date.now()-started,games:traces.length,steps:traces.reduce((n,t)=>n+t.moves.length,0),negatives:labels,scopeControls,decoderControls}));
+console.log(JSON.stringify({jianshuVerification:proof,elapsedMs:Date.now()-started,games:traces.length,steps:traces.reduce((n,t)=>n+t.moves.length,0),negatives:labels,scopeControls,decoderControls,retainedFrames:rows.reduce((n,r)=>n+r.steps,0),forkIsolation:isolated.length,forkStale:isolated.reduce((n,r)=>n+r.stale,0)}));
