@@ -25,7 +25,7 @@ export type NightWatch=TrialBinding & {
 function active(g:Game,s:NightWatch,seq:number){
   const p=g.players[s.owner];
   return !!trialStamp(g,s) && s.versionKey===yeCha.versionKey && s.mode===yeCha.mode && s.stage===yeCha.stage &&
-    !g.result && seq===g.sequence && p?.life==="alive" && !p.concealed && !muted(p);
+    g.result===null && seq===g.sequence && p?.life==="alive" && !p.concealed && !muted(p);
 }
 
 function starts(g:Game,s:NightWatch,seq:number,phase:"prepare"|"play"){
@@ -80,10 +80,15 @@ export function restoreLoss(g:Game,s:NightWatch,begin:number,saved:string){
 }
 
 // This function runs in the private dispatcher, never from a UI card list.
-export function alchemy(g:Game,s:NightWatch,begin:number,saved:string,accept:boolean){
-  const w=restoreLoss(g,s,begin,saved);
+export function alchemy(g:Game,s:NightWatch,begin:number,saved:string,accept:boolean,previous:Game=g){
+  // A real submitted choice forks a fresh transfer ledger. Validate the
+  // original receipt against its own frame, then post only new transfers.
+  if(previous!==g && (previous.scenario!==g.scenario || previous.seed!==g.seed ||
+      previous.revision+1!==g.revision || previous.sequence!==g.sequence ||
+      previous.guardian!==g.guardian || !active(g,s,g.sequence)))return;
+  const w=restoreLoss(previous,s,begin,saved);
   if(!w)return;
-  s.consumed={revision:g.revision,end:w.end};
+  s.consumed={revision:previous.revision,end:w.end};
   if(!accept)return "declined";
   const actor=s.owner;
   recordSkill(g,actor,yeCha.versionKey,"sk-16350","judge");

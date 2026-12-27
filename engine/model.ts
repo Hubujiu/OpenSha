@@ -169,7 +169,7 @@ export type Assist = { kind: "assist"; actor: Seat; request: Request; rest: Seat
 type LevyBoundary={phaseSeq:number;turn:number;depth:number};
 export type Prompt =
   | { kind: "draft"; actor: Seat }
-  | { kind: "pick"; actor: Seat; title: string; options: Option[]; keji?: true; pve?:{kind:"fire"|"take"}|{kind:"execute"|"requisition";a:LevyBoundary} }
+  | { kind: "pick"; actor: Seat; title: string; options: Option[]; keji?: true; pve?:{kind:"fire"|"take"|"raid"}|{kind:"loss";begin:number;saved:string}|{kind:"execute"|"requisition";a:LevyBoundary} }
   | { kind: "play"; actor: Seat }
   | { kind: "discard"; actor: Seat; count: number }
   | Defense | Assist
@@ -297,6 +297,7 @@ export type GameEvent = EventData & { seq: number; turn: number };
 export interface Game {
   guardian?:import("./abilities/h1-05.ts").TrialBinding;
   afterLevy?:LevyBoundary;
+  suspendedTraining?:{depth:number;prompt:Prompt};
   rongResult?:{target:number;branch:string};
   rongSkips?:number[];
   atlasRank?: number;

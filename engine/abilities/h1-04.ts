@@ -32,6 +32,7 @@ export type TrialBinding=Readonly<{
   mode:string;stage:number;revision:number;cursor:number;
 }>;
 export function trialStamp(g:Game,b:TrialBinding){
+  if(!g.scenario.training || g.scenario.identity || g.scenario.contest)return;
   const row=h1Trials.find(x=>x.versionKey===b.versionKey);
   if(!row || b.revision!==row.revision || b.mode!==row.mode || b.stage!==row.stage ||
     !b.matchId.trim() || !b.scenarioRevision.trim() || !Number.isSafeInteger(b.cursor) || b.cursor<0 ||

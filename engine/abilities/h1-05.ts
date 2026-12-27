@@ -49,7 +49,7 @@ function context(g:Game,b:TrialBinding){
 }
 export function bindStage(g:TrialGame,b:TrialBinding){
   const tag=context(g,b);
-  if(!tag || g.h1Stage05!==undefined || g.draft || g.result)return false;
+  if(!tag || g.h1Stage05!==undefined || g.draft || g.result!==null)return false;
   g.h1Stage05=tag;
   return true;
 }

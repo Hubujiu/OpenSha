@@ -13,7 +13,7 @@ export const baiWuChang={
 } as const;
 
 function ready(g:Game,b:TrialBinding){
-  if(!trialStamp(g,b) || b.versionKey!==baiWuChang.versionKey || g.result)return false;
+  if(!trialStamp(g,b) || b.versionKey!==baiWuChang.versionKey || g.result!==null)return false;
   const p=g.players[b.owner];
   return p.life==="alive" && !p.concealed && !muted(p);
 }

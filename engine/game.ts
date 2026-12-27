@@ -1,4 +1,4 @@
-import {openTraining,enterTraining,beforeTrainingStep,answerTraining} from "./pve.ts";
+import {trainingLoss,openTraining,enterTraining,beforeTrainingStep,answerTraining} from "./pve.ts";
 import {skipDraw} from "./abilities/h2/wurong.ts";
 import { returnSkill } from "./abilities/seizure.ts";
 import { creditDiscard,planPursuit } from "./abilities/endurance.ts";
@@ -208,6 +208,7 @@ function advance(g: Game) {
   while (!g.prompt && g.result === null) {
     if (++depth > 10000) throw new Error("Runaway effect loop");
     if(g.guardian){beforeTrainingStep(g);if(g.prompt)break}
+    const beginTransfer=g.transfers.length;
     const e = g.stack.pop();
     if (!e) throw new Error("Missing continuation");
     if (e.kind === "resume" || e.kind === "phase" || e.kind === "phaseBody" || e.kind === "judge" || e.kind === "next") {
@@ -238,6 +239,7 @@ function advance(g: Game) {
       case "extraTurn": tick(g,"enqueue",e.target); g.extraTurns.push(e.target); break;
       default: resolveEffect(g, e);
     }
+    if(g.guardian && beginTransfer<g.transfers.length)trainingLoss(g,beginTransfer);
   }
 }
 
@@ -364,7 +366,7 @@ export function transition(previous: Game, input: Action) {
       break;
     case "choose":
       if (q.kind === "draft") chooseGeneral(g, actor, action.index);
-      else if(q.kind==="pick" && q.pve)answerTraining(g,q,action.index);
+      else if(q.kind==="pick" && q.pve)answerTraining(g,q,action.index,previous);
       else if (q.kind === "pick") g.stack.push(...[...q.options[action.index].steps].reverse());
       break;
     case "play": {
@@ -397,6 +399,7 @@ export function transition(previous: Game, input: Action) {
       answer(g, q, action.type === "pass" ? null : action);
       break;
   }
+  if(g.guardian && g.transfers.length)trainingLoss(g,0);
   advance(g);
   if(previous.attempts || action.type==="activate")rememberDecline(previous,g,action);
   if (before) {

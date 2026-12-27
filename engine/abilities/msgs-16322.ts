@@ -15,7 +15,7 @@ export const maMian={
 
 function active(g:Game,b:TrialBinding){
   const p=g.players[b.owner];
-  return b.versionKey===maMian.versionKey && !!trialStamp(g,b) && !g.result && !g.prompt &&
+  return b.versionKey===maMian.versionKey && !!trialStamp(g,b) && g.result===null && !g.prompt &&
     p?.life==="alive" && !p.concealed && !muted(p);
 }
 function phase(g:Game,b:TrialBinding,name:"prepare"|"end"){

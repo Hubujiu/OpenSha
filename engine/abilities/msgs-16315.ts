@@ -15,7 +15,7 @@ export type NiuBinding=TrialBinding;
 function active(g:Game,b:NiuBinding){
   const p=g.players[b.owner];
   return b.versionKey===niuTou.versionKey && b.mode===niuTou.mode && b.stage===niuTou.stage &&
-    !!trialStamp(g,b) && p?.life==="alive" && !p.concealed && !muted(p) && !g.result;
+    !!trialStamp(g,b) && p?.life==="alive" && !p.concealed && !muted(p) && g.result===null;
 }
 function ending(g:Game,b:NiuBinding){
   return active(g,b) && g.turn.phase==="end" && g.turn.seat===b.owner && !g.prompt;

@@ -26,7 +26,7 @@ export type FlameWatch=TrialBinding & {
 function active(g:Game,s:FlameWatch,seq:number){
   const p=g.players[s.owner];
   return !!trialStamp(g,s) && s.versionKey===luoSha.versionKey && s.mode===luoSha.mode && s.stage===luoSha.stage &&
-    !g.result && seq===g.sequence && p?.life==="alive" && !p.concealed && !muted(p);
+    g.result===null && seq===g.sequence && p?.life==="alive" && !p.concealed && !muted(p);
 }
 
 function starts(g:Game,s:FlameWatch,seq:number,phase:"prepare"|"play"){
@@ -112,10 +112,15 @@ function resume(g:Game,s:FlameWatch,saved:string) {
   });
 }
 
-export function ignite(g:Game,s:FlameWatch,begin:number,saved:string,accept:boolean){
-  const w=restoreLoss(g,s,begin,saved);
+export function ignite(g:Game,s:FlameWatch,begin:number,saved:string,accept:boolean,previous:Game=g){
+  // A real submitted choice forks a fresh transfer ledger. Validate the
+  // original receipt against its own frame, then post only new transfers.
+  if(previous!==g && (previous.scenario!==g.scenario || previous.seed!==g.seed ||
+      previous.revision+1!==g.revision || previous.sequence!==g.sequence ||
+      previous.guardian!==g.guardian || !active(g,s,g.sequence)))return;
+  const w=restoreLoss(previous,s,begin,saved);
   if(!w)return;
-  s.consumed={revision:g.revision,end:w.end};
+  s.consumed={revision:previous.revision,end:w.end};
   if(!accept)return "declined";
   recordSkill(g,s,"sk-16355","judge");
   const card=takeTop(g);

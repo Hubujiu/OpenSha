@@ -10,6 +10,8 @@ const seats=[
   ["msgs-16322-classic","马面",6],
   ["msgs-16315-classic","牛头",7],
   ["msgs-16328-classic","白无常",9],
+  ["msgs-16342-classic","夜叉",12],
+  ["msgs-16351-classic","罗刹",12],
 ] as const;
 const tables=new Map<string,Scenario>();
 export function trainingTable(versionKey:string):Scenario {
@@ -18,7 +20,7 @@ export function trainingTable(versionKey:string):Scenario {
   const spec=seats.find(x=>x[0]===versionKey),row=guardians.find(x=>x.versionKey===versionKey);
   if(!spec || !row)throw Error("Unavailable training version");
   const [,name,hp]=spec;
-  const general:General={versionKey,name,hp,gender:"男",faction:"群",
+  const general:General={versionKey,name,hp,gender:versionKey==="msgs-16351-classic"?"女":"男",faction:"群",
     skills:row.skills.map(([id])=>versionKey+"/"+id)};
   const opponents=["赵云","黄盖"].map(n=>{
     const general=roster.find(h=>h.name===n)!;
