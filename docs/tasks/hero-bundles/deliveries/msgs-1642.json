@@ -1,0 +1,177 @@
+{
+  "unit_key": "msgs-1642",
+  "owner": "H3",
+  "batch": "C23",
+  "claim": "722938e2604a70388ca944922e1402b580916df8",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "versionKey": "msgs-1642-classic",
+  "name": "曹真",
+  "version": "经典",
+  "sex": "男",
+  "faction": "魏",
+  "hp": 4,
+  "maxHp": 4,
+  "source": "https://wiki.biligame.com/msgs/曹真",
+  "revision": 26191,
+  "modesOnPage": [
+    "身份",
+    "欢乐"
+  ],
+  "excludedModes": [
+    "国战"
+  ],
+  "scope": [
+    "经典身份"
+  ],
+  "ranked": {
+    "season": "2026 S12",
+    "notice": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+    "roster": "https://www.sanguosha.cn/storage/uploads/images/aofdzET6sdBLNR4y2bC3sMQ3ful9w2Ij87qpe4sR.png",
+    "position": "移动版2v2排位赛正式将池260名未列曹真经典版，当前适用性待核。",
+    "sha256": "93741a9fa8a2f182812efa087ca81a3bbd1437bd57ead9e90abda36e70c4967a",
+    "liveEligibility": "pending · 只验证 2026 S12 名单，未确认当前线上资格。"
+  },
+  "history": "曹真字子丹。领军远征时，他与士卒一道受苦。军中奖赏不够，他便从自家财物中取出补足。后来曹真病归洛阳，魏明帝亲自前往府中探视。",
+  "historySource": "三国志·魏书·曹真传",
+  "historyUrl": "https://zh.wikisource.org/zh/三國志/卷09",
+  "skills": [
+    {
+      "skillId": "sk-1664",
+      "title": "司敌",
+      "source": "https://wiki.biligame.com/msgs/司敌/曹真",
+      "revision": 38794
+    }
+  ],
+  "art": {
+    "reference": "曹真-经典形象.png",
+    "filePage": "https://wiki.biligame.com/msgs/文件:曹真-经典形象.png",
+    "fileRevision": 2975,
+    "artist": "Thinking",
+    "source": "https://patchwiki.biligame.com/images/msgs/0/04/c2x1ax8oj48hwyizyrovjwi40ldrejp.png",
+    "referenceSha256": "e6ec9f8cd787ee430743df19534a2a2259487c8cb5eb6ef99bb59d7f116f168a",
+    "status": "原始文件 SHA-256 同 #19。缺可改编素材和分发许可，未转绘或发布。"
+  },
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-1642-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-1642-classic-intro",
+      "subtitle": "带我到前哨去，看看敌营的灯火。",
+      "take": 1,
+      "approved": false,
+      "trigger": "首次公开亮将"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1642-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-1642-classic-death",
+      "subtitle": "军中欠下的赏钱……从我府里取。",
+      "take": 1,
+      "approved": false,
+      "trigger": "确认阵亡"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1642-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-1642-classic-win",
+      "subtitle": "把犒赏先送到前营。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开胜利"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1642-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-1642-classic-loss",
+      "subtitle": "换后队掩护，分营退回。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开战败"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1642-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-1642-classic-draw",
+      "subtitle": "兵刃入鞘，岗哨仍得留人。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开平局"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1642-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "store",
+        "skillId": "sk-1664"
+      },
+      "workOrder": "msgs-1642-classic-sk-1664",
+      "subtitle": "记下这一步，下一阵用得着。",
+      "take": 1,
+      "approved": false,
+      "trigger": "本人用闪或本人回合内他人用闪，确认置顶牌成功，隐藏实体"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1642-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "reduce",
+        "skillId": "sk-1664"
+      },
+      "workOrder": "msgs-1642-classic-sk-1664",
+      "subtitle": "封住前路，迫他收刀。",
+      "take": 1,
+      "approved": false,
+      "trigger": "其他人出牌阶段开始时，实际移去一张司敌牌"
+    }
+  ],
+  "author": "OpenSha H3 / Codex 原创简介和台本，字幕即逐字台本。",
+  "recording": "声线及录音许可未核，未录制。无独立状态技。仅对已公开提交的新事件按序号去重。隐将、取消、拒绝、恢复旧事件静默。",
+  "module": "engine/abilities/msgs-1642.ts",
+  "test": "tests/msgs-1642.test.ts",
+  "lean": "formal/OpenSha/Msgs1642.lean",
+  "rules": "本人用闪或他人在本人回合内用闪后可将牌堆顶一张牌移入专属区。其他人出牌阶段开始可移去一张，使其本阶段杀上限减一，最低为零。不改变其他阶段。",
+  "evidence": [
+    "nsh test tests/msgs-1642.test.ts",
+    "lean formal/OpenSha/Msgs1642.lean 4 个局部命题",
+    "tsc --noEmit"
+  ],
+  "blockers": [
+    "供隔离副本接线，未迁入 I，正式存档、原生平台和当前排位资格待核。",
+    "独立复核、授权立绘与分层、声线许可和实际录音播放待办。"
+  ],
+  "source_verified": "通过",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待核",
+  "skills_tested": "待复核",
+  "integrated": "制作中",
+  "independent_review": "待复核",
+  "integration": false,
+  "approved": false,
+  "evidenceCommit": "5ac8bd6562359e970b61b714e36644534b9bc889",
+  "acceptance_record": "../acceptance/msgs-1642-classic.json"
+}

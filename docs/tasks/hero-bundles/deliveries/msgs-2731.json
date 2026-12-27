@@ -1,0 +1,183 @@
+{
+  "owner": "H3",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "version": "经典",
+  "sex": "男",
+  "faction": "魏",
+  "excluded": [
+    "国战"
+  ],
+  "ranked": {
+    "season": "2026 S12",
+    "notice": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+    "roster": "https://www.sanguosha.cn/storage/uploads/images/aofdzET6sdBLNR4y2bC3sMQ3ful9w2Ij87qpe4sR.png",
+    "position": "2026 S12 名单未列该版，不开放。",
+    "sha256": "93741a9fa8a2f182812efa087ca81a3bbd1437bd57ead9e90abda36e70c4967a",
+    "liveEligibility": "pending · 只验证 2026 S12 名单，未确认当前线上资格。"
+  },
+  "approved": false,
+  "source_verified": "待复核",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待核",
+  "skills_tested": "待复核",
+  "independent_review": "待复核",
+  "author": "OpenSha H3 / Codex 原创简介及台本，逐字字幕同台本。",
+  "recording": "无声线许可，未录音。只对已确认的公开事件按序号触发，隐将、取消、拒绝和恢复旧序号静默。无独立状态分支。",
+  "batch": "C23",
+  "claim": "722938e2604a70388ca944922e1402b580916df8",
+  "unit_key": "msgs-2731",
+  "versionKey": "msgs-2731-classic",
+  "name": "韩浩史涣",
+  "hp": 4,
+  "maxHp": 4,
+  "source": "https://wiki.biligame.com/msgs/韩浩史涣",
+  "revision": 5013,
+  "modesOnPage": [
+    "身份",
+    "欢乐"
+  ],
+  "history": "韩浩是河内人，史涣来自沛国。夏侯惇一度遭人劫持，韩浩先稳住各营，随后才去处置危局。后来韩浩任中护军，史涣任中领军，两人都曾担负禁兵的统领之责。",
+  "historySource": "三国志·魏书卷09",
+  "historyUrl": "https://zh.wikisource.org/zh-hant/三國志/卷09",
+  "skills": [
+    {
+      "skillId": "sk-2746",
+      "title": "慎断",
+      "source": "https://wiki.biligame.com/msgs/慎断",
+      "revision": 28368
+    },
+    {
+      "skillId": "sk-2747",
+      "title": "勇略",
+      "source": "https://wiki.biligame.com/msgs/勇略",
+      "revision": 38779
+    }
+  ],
+  "art": {
+    "author": "lylylyang",
+    "source": "https://wiki.biligame.com/msgs/文件:韩浩史涣-经典形象.jpg",
+    "revision": 5003,
+    "sha256": "e247187ad1a3cfa548a553eb6efffa387ede9ad93f836412b0606cd95337cf63",
+    "status": "流式哈希与交接一致。缺可改编素材及分发许可，未制作。"
+  },
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-2731-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "中营交印，前哨换防。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开登场"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2731-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-2746"
+      },
+      "subtitle": "沿途的粮栈，一并封了！",
+      "take": 1,
+      "approved": false,
+      "trigger": "弃置的黑色基本牌确认为兵粮寸断"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2731-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "slash",
+        "skillId": "sk-2747"
+      },
+      "subtitle": "撤去营障，随我抢这一阵！",
+      "take": 1,
+      "approved": false,
+      "trigger": "判定阶段弃牌并发动突袭"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2731-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "miss",
+        "skillId": "sk-2747"
+      },
+      "subtitle": "攻势虽止，探报已到。",
+      "take": 1,
+      "approved": false,
+      "trigger": "突袭未造成伤害后摸牌"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2731-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "两道军令……都迟了。",
+      "take": 1,
+      "approved": false,
+      "trigger": "确认阵亡"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2731-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "收旗归营，照旧轮值。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开胜方"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2731-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "护住辎重，次第退回。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开负方"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2731-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "各守营门，待明日号令。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开平局"
+    }
+  ],
+  "rules": "慎断把因弃置入弃牌堆的本人黑色基本牌当无距离限制的兵粮寸断使用。勇略限攻击范围内他人判定阶段，弃其判定牌后发动虚拟杀，没造成伤害则摸一张。",
+  "module": "engine/abilities/msgs-2731.ts",
+  "test": "tests/msgs-2731.test.ts",
+  "lean": "formal/OpenSha/Msgs2731.lean",
+  "integrated": "制作中",
+  "integration": false,
+  "evidence": [
+    "nsh test tests/msgs-2731.test.ts 3/3",
+    "lean formal/OpenSha/Msgs2731.lean 4 条局部命题"
+  ],
+  "blockers": [
+    "为维持身份场强制弃牌倒计时，强制弃牌的慎断窗口延至结束阶段入口、其他结束技能之前。与逐张即时发动的差异、多人同时弃牌及复杂改判交互待复核。",
+    "尚未正式迁入 I。立绘改编分发、声线许可、实机播放及独立签收待办。"
+  ],
+  "evidenceCommit": "eba1c5a3b9ae28d727d21f79f9ca9624c139527e",
+  "acceptance_record": "../acceptance/msgs-2731-classic.json"
+}

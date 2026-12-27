@@ -1,0 +1,199 @@
+{
+  "owner": "H3",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "version": "经典",
+  "sex": "男",
+  "faction": "魏",
+  "approved": false,
+  "source_verified": "待复核",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待核",
+  "skills_tested": "待复核",
+  "independent_review": "待复核",
+  "unit_key": "msgs-1532",
+  "versionKey": "msgs-1532-classic",
+  "batch": "C23",
+  "claim": "722938e2604a70388ca944922e1402b580916df8",
+  "name": "孙资刘放",
+  "hp": 3,
+  "maxHp": 3,
+  "source": "https://wiki.biligame.com/msgs/孙资刘放",
+  "revision": 41621,
+  "modesOnPage": [
+    "身份",
+    "国战",
+    "欢乐"
+  ],
+  "scope": [
+    "经典身份"
+  ],
+  "ranked": {
+    "season": "2026 S12",
+    "notice": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+    "roster": "https://www.sanguosha.cn/storage/uploads/images/aofdzET6sdBLNR4y2bC3sMQ3ful9w2Ij87qpe4sR.png",
+    "position": "移动版2v2排位赛正式将池，名单中未列该版，当前不开放。其他赛季另核。",
+    "sha256": "93741a9fa8a2f182812efa087ca81a3bbd1437bd57ead9e90abda36e70c4967a",
+    "liveEligibility": "pending · 只验证 2026 S12 名单，未确认当前线上资格。"
+  },
+  "history": "黄初初年，曹魏改秘书为中书，刘放任中书监，孙资任中书令。边郡急报送到宫中，两人常在御前商议对策。明帝即位后，二人又一同加任散骑常侍，继续掌管机密文书。",
+  "historySource": "三国志·魏书·刘放传",
+  "historyUrl": "https://zh.wikisource.org/zh/三國志/卷14",
+  "skills": [
+    {
+      "skillId": "sk-1549",
+      "title": "瑰藻",
+      "source": "https://wiki.biligame.com/msgs/瑰藻",
+      "revision": 11576,
+      "role": "printed"
+    },
+    {
+      "skillId": "sk-1550",
+      "title": "讥谀",
+      "source": "https://wiki.biligame.com/msgs/讥谀",
+      "revision": 11578,
+      "role": "printed"
+    }
+  ],
+  "art": {
+    "author": "sinno",
+    "source": "https://wiki.biligame.com/msgs/文件:孙资刘放-经典形象.jpg",
+    "revision": 2794,
+    "sha256": "1545e9ba4366c6016ff20bdc206f8afaa607ee5998ea6514775996c7b092f6e7",
+    "status": "原画字节哈希与交接一致。缺可改编素材与明确的改编分发授权，未制作。"
+  },
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-1532-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "臣等带来两份奏疏，请陛下过目。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开登场"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1532-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "draw",
+        "skillId": "sk-1549"
+      },
+      "subtitle": "几家说法，正好合成一疏。",
+      "take": 1,
+      "approved": false,
+      "trigger": "瑰藻选摸牌"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1532-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "heal",
+        "skillId": "sk-1549"
+      },
+      "subtitle": "删去锋芒，便能保全自身。",
+      "take": 1,
+      "approved": false,
+      "trigger": "瑰藻选回复"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1532-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "lock",
+        "skillId": "sk-1550"
+      },
+      "subtitle": "这桩事，今日谁也别再提。",
+      "take": 1,
+      "approved": false,
+      "trigger": "讥谀目标弃置非黑桃手牌"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1532-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "spade",
+        "skillId": "sk-1550"
+      },
+      "subtitle": "话已传进宫里，你我都难脱身。",
+      "take": 1,
+      "approved": false,
+      "trigger": "讥谀目标弃黑桃，翻面并令其失去体力"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1532-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "诏书上……再没有我们的名字了。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开阵亡"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1532-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "陛下采纳了，快去誊清诏书。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开胜利"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1532-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "这回，连辩解的机会也没了。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开失败"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1532-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "两份奏疏，且一同留中。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开平局"
+    }
+  ],
+  "author": "OpenSha H3 / Codex 原创简介及台本，字幕逐字同台本。",
+  "recording": "未获声线许可，未录制。只对已确认的公开事件按序号触发，取消、拒绝、隐藏及恢复旧事件不应发声。真实播放待核。无独立状态语音。",
+  "rules": "瑰藻在自己弃牌阶段结束时检查本阶段弃置至少两张且花色全异，任选摸一张或回复一点。讥谀令有手牌者自弃一张，本回合禁用同花色牌。黑桃时发动者翻面，目标失去一点体力。仍有可使用手牌才追加次数，追加不可再选本回合已选者。",
+  "module": "engine/abilities/msgs-1532.ts",
+  "test": "tests/msgs-1532.test.ts",
+  "lean": "formal/OpenSha/Msgs1532.lean",
+  "integrated": "制作中",
+  "integration": false,
+  "evidence": [
+    "nsh test tests/msgs-1532.test.ts 3/3",
+    "lean formal/OpenSha/Msgs1532.lean 7 条局部命题"
+  ],
+  "blockers": [
+    "特殊弃置事件、其他扩展赋予的额外出牌阶段以及目标濒死后再检查可用手牌的时序待复核。",
+    "未正式接入，立绘与语音授权、成稿、播放、独立复核待办。非目标模式暂缓。"
+  ],
+  "evidenceCommit": "8c5283a5a18d841da9b4cab35b2d327abb6e791b",
+  "acceptance_record": "../acceptance/msgs-1532-classic.json"
+}

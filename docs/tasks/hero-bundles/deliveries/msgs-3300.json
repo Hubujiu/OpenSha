@@ -1,0 +1,211 @@
+{
+  "unit_key": "msgs-3300",
+  "owner": "H3",
+  "batch": "C22",
+  "claim": "722938e2604a70388ca944922e1402b580916df8",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "versionKey": "msgs-3300-classic",
+  "name": "满宠",
+  "version": "经典",
+  "sex": "男",
+  "faction": "魏",
+  "hp": 3,
+  "maxHp": 3,
+  "source": "https://wiki.biligame.com/msgs/满宠",
+  "revision": 21351,
+  "modesOnPage": [
+    "身份",
+    "欢乐"
+  ],
+  "excludedModes": [
+    "国战"
+  ],
+  "scope": [
+    "经典身份"
+  ],
+  "ranked": {
+    "season": "2026 S12",
+    "notice": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+    "roster": "https://www.sanguosha.cn/storage/uploads/images/aofdzET6sdBLNR4y2bC3sMQ3ful9w2Ij87qpe4sR.png",
+    "position": "移动版2v2排位赛正式将池260名未列满宠经典版，当前适用性待核。",
+    "sha256": "93741a9fa8a2f182812efa087ca81a3bbd1437bd57ead9e90abda36e70c4967a",
+    "liveEligibility": "pending · 只验证 2026 S12 名单，未确认当前线上资格。"
+  },
+  "history": "满宠字伯宁，山阳昌邑人。十八岁任郡督邮时，他便接了一件棘手的差事。李朔等人手下各有武装，时常侵扰乡民。满宠奉命查办，几人认罪，当地的劫掠才停下来。",
+  "historySource": "三国志·魏书·满宠传",
+  "historyUrl": "https://zh.wikisource.org/zh/三國志/卷26",
+  "skills": [
+    {
+      "skillId": "sk-3301",
+      "title": "峻刑",
+      "source": "https://wiki.biligame.com/msgs/峻刑/满宠",
+      "revision": 21353
+    },
+    {
+      "skillId": "sk-3302",
+      "title": "御策",
+      "source": "https://wiki.biligame.com/msgs/御策/满宠",
+      "revision": 21354
+    }
+  ],
+  "art": {
+    "reference": "满宠-经典形象.jpg",
+    "filePage": "https://wiki.biligame.com/msgs/文件:满宠-经典形象.jpg",
+    "fileRevision": 6229,
+    "artist": "Aimer彩三",
+    "source": "https://patchwiki.biligame.com/images/msgs/a/ad/jn5hh14upk610ffnmotwryf9630f3vc.jpg",
+    "referenceSha256": "b961adf9a1e83f0a8587dbf4af5a7c3ddb6de56387c85342e2dad0fcef45ed58",
+    "status": "原始文件 SHA-256 同 #19。缺可改编素材和分发许可，未转绘或发布。"
+  },
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-3300-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-3300-classic-intro",
+      "subtitle": "今日开堂，先听乡里人怎么说。",
+      "take": 1,
+      "approved": false,
+      "trigger": "首次公开亮将"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3300-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-3300-classic-death",
+      "subtitle": "案头还有几桩……未结。",
+      "take": 1,
+      "approved": false,
+      "trigger": "确认阵亡"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3300-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-3300-classic-win",
+      "subtitle": "解去路障，放乡亲们回家。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开胜利"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3300-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-3300-classic-loss",
+      "subtitle": "是我失察，过错记在我名下。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开战败"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3300-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-3300-classic-draw",
+      "subtitle": "两家各执一词，暂且休堂。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开平局"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3300-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "discard",
+        "skillId": "sk-3301"
+      },
+      "workOrder": "msgs-3300-classic-sk-3301",
+      "subtitle": "供状既改，须得另呈实据。",
+      "take": 1,
+      "approved": false,
+      "trigger": "目标弃置异类手牌"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3300-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "flip",
+        "skillId": "sk-3301"
+      },
+      "workOrder": "msgs-3300-classic-sk-3301",
+      "subtitle": "把卷宗转过来，从头再审。",
+      "take": 1,
+      "approved": false,
+      "trigger": "目标翻面后按成本张数摸牌"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3300-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "discard",
+        "skillId": "sk-3302"
+      },
+      "workOrder": "msgs-3300-classic-sk-3302",
+      "subtitle": "这份证词，倒能与前案相照。",
+      "take": 1,
+      "approved": false,
+      "trigger": "伤害来源弃置与展示牌类别不同的手牌"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3300-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "heal",
+        "skillId": "sk-3302"
+      },
+      "workOrder": "msgs-3300-classic-sk-3302",
+      "subtitle": "伤可裹，疑处还得细查。",
+      "take": 1,
+      "approved": false,
+      "trigger": "来源放弃弃牌，确认回复效果"
+    }
+  ],
+  "author": "OpenSha H3 / Codex 原创简介和台本，字幕即逐字台本。",
+  "recording": "声线及录音许可未核，未录制。无独立状态技。仅对已公开提交的新事件按序号去重。隐将、取消、拒绝、恢复旧事件静默。",
+  "module": "engine/abilities/msgs-3300.ts",
+  "test": "tests/msgs-3300.test.ts",
+  "lean": "formal/OpenSha/Msgs3300.lean",
+  "rules": "峻刑仅本人出牌阶段一次，先付手牌，再由另一人弃一张与所有成本类别均不同的手牌，或翻面并摸成本等量。延时与普通锦囊归同类。御策每个受伤事件展示一张手牌，来源弃异类手牌或令满宠回复一点。无存活来源不打开选择。",
+  "evidence": [
+    "nsh test tests/msgs-3300.test.ts",
+    "lean formal/OpenSha/Msgs3300.lean 4 个局部命题",
+    "tsc --noEmit"
+  ],
+  "blockers": [
+    "供隔离副本接线，未迁入 I，正式存档、原生平台和当前排位资格待核。",
+    "独立复核、授权立绘与分层、声线许可和实际录音播放待办。"
+  ],
+  "source_verified": "通过",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待核",
+  "skills_tested": "待复核",
+  "integrated": "制作中",
+  "independent_review": "待复核",
+  "integration": false,
+  "approved": false,
+  "evidenceCommit": "5ac8bd6562359e970b61b714e36644534b9bc889",
+  "acceptance_record": "../acceptance/msgs-3300-classic.json"
+}

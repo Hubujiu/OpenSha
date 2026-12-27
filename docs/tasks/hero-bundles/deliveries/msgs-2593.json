@@ -1,0 +1,239 @@
+{
+  "owner": "H3",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "version": "经典",
+  "sex": "男",
+  "faction": "魏",
+  "approved": false,
+  "source_verified": "待复核",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待核",
+  "skills_tested": "待复核",
+  "independent_review": "待复核",
+  "unit_key": "msgs-2593",
+  "versionKey": "msgs-2593-classic",
+  "batch": "C23",
+  "claim": "722938e2604a70388ca944922e1402b580916df8",
+  "name": "钟繇",
+  "hp": 3,
+  "maxHp": 3,
+  "source": "https://wiki.biligame.com/msgs/钟繇",
+  "revision": 35601,
+  "modesOnPage": [
+    "身份",
+    "国战",
+    "欢乐"
+  ],
+  "scope": [
+    "经典身份",
+    "双人排位"
+  ],
+  "ranked": {
+    "season": "2026 S12",
+    "notice": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+    "roster": "https://www.sanguosha.cn/storage/uploads/images/aofdzET6sdBLNR4y2bC3sMQ3ful9w2Ij87qpe4sR.png",
+    "position": "移动版2v2排位赛正式将池，一将成名第1行第3列。其他赛季另核。",
+    "sha256": "93741a9fa8a2f182812efa087ca81a3bbd1437bd57ead9e90abda36e70c4967a",
+    "liveEligibility": "pending · 只验证 2026 S12 名单，未确认当前线上资格。"
+  },
+  "history": "钟繇字元常，颍川长社人。关中诸将各拥兵马，钟繇到长安后，写信给马腾和韩遂，逐一陈说利害。官渡战事胶着时，他又从关中调出两千多匹马，送往曹操军中。",
+  "historySource": "三国志·魏书·钟繇传",
+  "historyUrl": "https://zh.wikisource.org/zh/三國志/卷13",
+  "skills": [
+    {
+      "skillId": "sk-2658",
+      "title": "活墨",
+      "source": "https://wiki.biligame.com/msgs/活墨",
+      "revision": 40370,
+      "role": "printed"
+    },
+    {
+      "skillId": "sk-2659",
+      "title": "佐定",
+      "source": "https://wiki.biligame.com/msgs/佐定",
+      "revision": 40363,
+      "role": "printed"
+    }
+  ],
+  "art": {
+    "author": "eshao111",
+    "source": "https://wiki.biligame.com/msgs/文件:钟繇-经典形象.jpg",
+    "revision": 4539,
+    "sha256": "49b69d2687b4ac0dba59600ac9fba5ac8d16e6521713228afc51bfe5424b23b8",
+    "status": "原画字节哈希与交接一致。缺可改编素材与明确的改编分发授权，未制作。"
+  },
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-2593-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "把关中各郡的来书，依次摆开。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开登场"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2593-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "slash",
+        "skillId": "sk-2658"
+      },
+      "subtitle": "这一竖，直抵敌阵。",
+      "take": 1,
+      "approved": false,
+      "trigger": "活墨置顶作杀"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2593-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "fire",
+        "skillId": "sk-2658"
+      },
+      "subtitle": "一点朱光，照着敌营。",
+      "take": 1,
+      "approved": false,
+      "trigger": "活墨置顶作火杀"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2593-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "thunder",
+        "skillId": "sk-2658"
+      },
+      "subtitle": "笔锋一顿，雷落关前。",
+      "take": 1,
+      "approved": false,
+      "trigger": "活墨置顶作雷杀"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2593-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "peach",
+        "skillId": "sk-2658"
+      },
+      "subtitle": "药方在此，快去抓药。",
+      "take": 1,
+      "approved": false,
+      "trigger": "活墨置顶作桃"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2593-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "wine",
+        "skillId": "sk-2658"
+      },
+      "subtitle": "借杯中物，催我落笔。",
+      "take": 1,
+      "approved": false,
+      "trigger": "活墨置顶作酒"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2593-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "evade",
+        "skillId": "sk-2658"
+      },
+      "subtitle": "轻轻侧锋，便避开了。",
+      "take": 1,
+      "approved": false,
+      "trigger": "活墨置顶作闪"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2593-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "draw",
+        "skillId": "sk-2659"
+      },
+      "subtitle": "这行留白，请君补上一笔。",
+      "take": 1,
+      "approved": false,
+      "trigger": "佐定选定一名目标摸牌"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2593-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "墨还没干，手却抬不起来了。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开阵亡"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2593-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "捷书送到，砚也该洗了。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开胜利"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2593-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "此处用笔太急，误了全篇。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开失败"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2593-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "暂且收卷，来日接着写。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开平局"
+    }
+  ],
+  "author": "OpenSha H3 / Codex 原创简介及台本，字幕逐字同台本。",
+  "recording": "未获声线许可，未录制。只对已确认的公开事件按序号触发，取消、拒绝、隐藏及恢复旧事件不应发声。真实播放待核。无独立状态语音。",
+  "rules": "活墨用一张黑色非基本手牌或装备作代价，经处理区置于牌堆顶，再按声明的基本牌结算。按每回合每种牌名限一次处理，普通杀、雷杀、火杀共用杀的额度。佐定在他人出牌阶段使用黑桃牌指定目标后，若钟繇或所选目标本阶段未受伤，可令该目标摸一张。",
+  "module": "engine/abilities/msgs-2593.ts",
+  "test": "tests/msgs-2593.test.ts",
+  "lean": "formal/OpenSha/Msgs2593.lean",
+  "integrated": "制作中",
+  "integration": false,
+  "evidence": [
+    "nsh test tests/msgs-2593.test.ts 3/3",
+    "lean formal/OpenSha/Msgs2593.lean 7 条局部命题"
+  ],
+  "blockers": [
+    "当前活墨支持主动使用、响应杀使用闪、借刀使用杀及濒死救援。多重转化、普通基本牌与活墨次数的关系、不同属性杀的同名裁定、无实体牌的嵌套取牌和借刀续步需复核。",
+    "未正式接入，立绘与语音授权、成稿、播放、独立复核待办。非目标模式暂缓。"
+  ],
+  "evidenceCommit": "8c5283a5a18d841da9b4cab35b2d327abb6e791b",
+  "acceptance_record": "../acceptance/msgs-2593-classic.json"
+}

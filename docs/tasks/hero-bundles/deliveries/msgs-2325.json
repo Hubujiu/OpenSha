@@ -1,0 +1,218 @@
+{
+  "owner": "H3",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "version": "经典",
+  "sex": "男",
+  "faction": "魏",
+  "approved": false,
+  "source_verified": "待复核",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待核",
+  "skills_tested": "待复核",
+  "independent_review": "待复核",
+  "unit_key": "msgs-2325",
+  "versionKey": "msgs-2325-classic",
+  "batch": "C23",
+  "claim": "722938e2604a70388ca944922e1402b580916df8",
+  "name": "曹叡",
+  "hp": 3,
+  "maxHp": 3,
+  "source": "https://wiki.biligame.com/msgs/曹叡",
+  "revision": 27039,
+  "modesOnPage": [
+    "身份"
+  ],
+  "scope": [
+    "经典身份",
+    "双人排位"
+  ],
+  "ranked": {
+    "season": "2026 S12",
+    "notice": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+    "roster": "https://www.sanguosha.cn/storage/uploads/images/aofdzET6sdBLNR4y2bC3sMQ3ful9w2Ij87qpe4sR.png",
+    "position": "移动版2v2排位赛正式将池，一将成名第1行第7列。其他赛季另核。",
+    "sha256": "93741a9fa8a2f182812efa087ca81a3bbd1437bd57ead9e90abda36e70c4967a",
+    "liveEligibility": "pending · 只验证 2026 S12 名单，未确认当前线上资格。"
+  },
+  "history": "曹叡字元仲，是曹丕的儿子。幼年时曹操常把他带在身旁，席间让他同侍中近臣坐在一处。他尤其喜欢钻研法理。后来他从平原王入继帝位，成为魏明帝。",
+  "historySource": "三国志·魏书·明帝纪",
+  "historyUrl": "https://zh.wikisource.org/zh/三國志/卷03",
+  "skills": [
+    {
+      "skillId": "sk-2347",
+      "title": "恢拓",
+      "source": "https://wiki.biligame.com/msgs/恢拓",
+      "revision": 41819,
+      "role": "printed"
+    },
+    {
+      "skillId": "sk-2348",
+      "title": "明鉴",
+      "source": "https://wiki.biligame.com/msgs/明鉴",
+      "revision": 38887,
+      "role": "printed"
+    },
+    {
+      "skillId": "sk-2349",
+      "title": "兴衰",
+      "source": "https://wiki.biligame.com/msgs/兴衰",
+      "revision": 20403,
+      "role": "printed"
+    }
+  ],
+  "art": {
+    "author": "Thinking",
+    "source": "https://wiki.biligame.com/msgs/文件:曹叡-经典形象.jpg",
+    "revision": 4049,
+    "sha256": "49573bf800c8abbb9c7af8133f18b5bc8889e446dd02c599e262d54068a8c028",
+    "status": "原画字节哈希与交接一致。缺可改编素材与明确的改编分发授权，未制作。"
+  },
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-2325-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "诸卿先坐，今日要议的是边防。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开登场"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2325-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "black",
+        "skillId": "sk-2347"
+      },
+      "subtitle": "发新军粮，数目照战损报来。",
+      "take": 1,
+      "approved": false,
+      "trigger": "恢拓黑色判定生效"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2325-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "red",
+        "skillId": "sk-2347"
+      },
+      "subtitle": "撤下伤兵，让医官随营照看。",
+      "take": 1,
+      "approved": false,
+      "trigger": "恢拓红色判定生效"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2325-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "gift",
+        "skillId": "sk-2348"
+      },
+      "subtitle": "这匣军书，尽数托付给卿。",
+      "take": 1,
+      "approved": false,
+      "trigger": "明鉴确定交出所有手牌"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2325-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "summon",
+        "skillId": "sk-2349"
+      },
+      "subtitle": "魏国的臣子，谁肯来扶朕一把？",
+      "take": 1,
+      "approved": false,
+      "trigger": "身份主公发动兴衰"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2325-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "aid",
+        "skillId": "sk-2349"
+      },
+      "subtitle": "卿今日之痛，朕记下了。",
+      "take": 1,
+      "approved": false,
+      "trigger": "一名魏将确认援助"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2325-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "叫辅臣来……笔墨备好。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开阵亡"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2325-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "边郡报安，传令各营轮休。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开胜利"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2325-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "朕先担下失地之责。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开失败"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2325-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "搁下争议，明日再听诸卿陈奏。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开平局"
+    }
+  ],
+  "author": "OpenSha H3 / Codex 原创简介及台本，字幕逐字同台本。",
+  "recording": "未获声线许可，未录制。只对已确认的公开事件按序号触发，取消、拒绝、隐藏及恢复旧事件不应发声。真实播放待核。无独立状态语音。",
+  "rules": "恢拓在一整次伤害结算后可令一人判定，红色回复一点，黑色按伤害值摸牌。明鉴每出牌阶段限一次，交出全部手牌，受赠者的下个回合增加一张手牌上限和一次出牌阶段使用杀的额度。兴衰仅身份主公新进入濒死时可发动一次，其他魏势力依序决定是否令主公回复一点，允诺者待濒死窗口结束后各受一点无来源伤害。",
+  "module": "engine/abilities/msgs-2325.ts",
+  "test": "tests/msgs-2325.test.ts",
+  "lean": "formal/OpenSha/Msgs2325.lean",
+  "integrated": "制作中",
+  "integration": false,
+  "evidence": [
+    "nsh test tests/msgs-2325.test.ts 3/3",
+    "lean formal/OpenSha/Msgs2325.lean 7 条局部命题"
+  ],
+  "blockers": [
+    "排位无主公身份，兴衰不适用。多名援助者在救援中连续回复的上限、嵌套濒死待复核。",
+    "未正式接入，立绘与语音授权、成稿、播放、独立复核待办。非目标模式暂缓。"
+  ],
+  "evidenceCommit": "8c5283a5a18d841da9b4cab35b2d327abb6e791b",
+  "acceptance_record": "../acceptance/msgs-2325-classic.json"
+}
