@@ -159,3 +159,7 @@ H2 第六批 [#38](https://github.com/Hubujiu/OpenSha/pull/38) CI通过，三版
 ## 21. H3 第三批扩大至六页（12 月 27 日约20:29）
 
 H3 第二批 [#37](https://github.com/Hubujiu/OpenSha/pull/37) CI通过；隔离副本 ccbddd3ef07d641a6e3ae31799365557ababcb29 逐版7局1244步，SP曹仁身份2局、SP蔡文姬身份3局与S12试点排位1局、司马朗身份1局，曹仁及司马朗S12不适用。53次以上真实公开事件不等于声音播放，三版#41验收门禁均 pending，尚未正式迁入I。第3批经 #19 与账本核对释放六页先核身份/排位资格：李通 `msgs-3990-classic`、程昱 `msgs-3998-classic`、戏志才 `msgs-3956-classic`、杨修 `msgs-4084-classic`、杜畿 `msgs-3776-classic`、钟会 `msgs-263-classic`，分支 `codex/hero-bundle-h3-batch-03`（3子Agent各2页）。每武将实局、每技真实行为、音画与实际发声证据单独验收，统筹共享批量驱动不代替逐版结果。累计75新认领，581待释放，354保留。保持I/I2共享接线同步、不合main、不部署。
+
+## 22. H1 第九批（12 月 27 日约20:32）
+
+H1 第八批 [#40](https://github.com/Hubujiu/OpenSha/pull/40) CI通过。九版独立身份终局记录共2211步、10/19项技能有整局触发证据，27定向测试、30局部Lean性质；其余技能实际接线、排位资格、立绘、语音实播、独立签收未完成，9版全部pending。经 #19 最新账本核对释放9个完整页面组先核目标模式：吴班 `msgs-13406-classic`、来敏 `msgs-13385-classic`、霍峻 `msgs-13582-classic`、关银屏 `msgs-3799-classic`、SP徐庶 `msgs-1270-classic`、糜竺 `msgs-2762-classic`、孙乾 `msgs-3208-classic`、张星彩 `msgs-3728-classic`、马忠 `msgs-3986-classic`，分支 `codex/hero-bundle-h1-batch-09`，3子Agent各3页。累计84新认领、572待释放、354保留。沿用成功的批量逐版独立实局驱动，关键每一技能未真实触发须列缺项；正式I/I2接入与声音发声证据单列。工具 #41 强制缺失/过期/错版等未验，不自签、不合main、不部署。
