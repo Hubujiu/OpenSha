@@ -1,0 +1,476 @@
+{
+  "schema": "opensha-resume-queue/1",
+  "kind": "preflight-only-no-claims",
+  "batch": 2,
+  "sourceQualification": {
+    "pageFooterRevisionChecked": 18,
+    "classicIdentityVerified": 16,
+    "held": 2,
+    "historicalRanked": "unknown",
+    "note": "Only public text and roster skill IDs; no runtime/media/approval or claim. H2 four valid, do not fill with special heroes. Recheck current ledger and latest handoff before dispatch."
+  },
+  "lanes": {
+    "H1": [
+      [
+        {
+          "versionKey": "msgs-2488-classic",
+          "unitKey": "msgs-2488",
+          "name": "李丰",
+          "version": "经典",
+          "wikiRevision": "35713",
+          "source": "https://wiki.biligame.com/msgs/李丰",
+          "identityModeEvidence": "verified-public-page-classic-identity-and-footer-revision",
+          "skillIds": [
+            "sk-2489",
+            "sk-2490"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "historicalS12Ranked": "unknown",
+          "targetModeStatus": "identity-source-verified-recheck-ledger-before-claim",
+          "claimState": "transfer-pending",
+          "notes": "屯储有粮不许用杀；区别历史及国战版"
+        },
+        {
+          "versionKey": "msgs-2488-guozhan",
+          "unitKey": "msgs-2488",
+          "name": "李丰",
+          "version": "国战",
+          "wikiRevision": "35713",
+          "claimState": "transfer-pending",
+          "targetModeStatus": "defer-current-mode-if-group-claimed"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-501-classic",
+          "unitKey": "msgs-501",
+          "name": "彭羕",
+          "version": "经典",
+          "wikiRevision": "41781",
+          "source": "https://wiki.biligame.com/msgs/彭羕",
+          "identityModeEvidence": "verified-public-page-classic-identity-and-footer-revision",
+          "skillIds": [
+            "sk-504",
+            "sk-505"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "historicalS12Ranked": "unknown",
+          "targetModeStatus": "identity-source-verified-recheck-ledger-before-claim",
+          "claimState": "transfer-pending",
+          "notes": "达命共享触发；嚣逆标记、目标及手牌上限"
+        },
+        {
+          "versionKey": "msgs-501-guozhan",
+          "unitKey": "msgs-501",
+          "name": "彭羕",
+          "version": "国战",
+          "wikiRevision": "41781",
+          "claimState": "transfer-pending",
+          "targetModeStatus": "defer-current-mode-if-group-claimed"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-1070-classic",
+          "unitKey": "msgs-1070",
+          "name": "甘夫人",
+          "version": "经典",
+          "wikiRevision": "40984",
+          "source": "https://wiki.biligame.com/msgs/甘夫人",
+          "identityModeEvidence": "verified-public-page-classic-identity-and-footer-revision",
+          "skillIds": [
+            "sk-14265",
+            "sk-1074"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "historicalS12Ranked": "unknown",
+          "targetModeStatus": "identity-source-verified-recheck-ledger-before-claim",
+          "claimState": "transfer-pending",
+          "notes": "身份/国战技能不同"
+        },
+        {
+          "versionKey": "msgs-1070-guozhan",
+          "unitKey": "msgs-1070",
+          "name": "甘夫人",
+          "version": "国战",
+          "wikiRevision": "40984",
+          "claimState": "transfer-pending",
+          "targetModeStatus": "defer-current-mode-if-group-claimed"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-3221-classic",
+          "unitKey": "msgs-3221",
+          "name": "马云騄",
+          "version": "经典",
+          "wikiRevision": "41347",
+          "source": "https://wiki.biligame.com/msgs/马云騄",
+          "identityModeEvidence": "verified-public-page-classic-identity-and-footer-revision",
+          "skillIds": [
+            "sk-3223",
+            "sk-3222"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "historicalS12Ranked": "unknown",
+          "targetModeStatus": "identity-source-verified-recheck-ledger-before-claim",
+          "claimState": "transfer-pending",
+          "notes": "凤魄每阶段分支、唯一目标和范围"
+        },
+        {
+          "versionKey": "msgs-3221-guozhan",
+          "unitKey": "msgs-3221",
+          "name": "马云騄",
+          "version": "国战",
+          "wikiRevision": "41347",
+          "claimState": "transfer-pending",
+          "targetModeStatus": "defer-current-mode-if-group-claimed"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-2410-classic",
+          "unitKey": "msgs-2410",
+          "name": "沙摩柯",
+          "version": "经典",
+          "wikiRevision": "37555",
+          "source": "https://wiki.biligame.com/msgs/沙摩柯",
+          "identityModeEvidence": "verified-public-page-classic-identity-and-footer-revision",
+          "skillIds": [
+            "sk-2412"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "historicalS12Ranked": "unknown",
+          "targetModeStatus": "identity-source-verified-recheck-ledger-before-claim",
+          "claimState": "transfer-pending",
+          "notes": "蒺藜牌序与实时范围"
+        },
+        {
+          "versionKey": "msgs-2410-guozhan",
+          "unitKey": "msgs-2410",
+          "name": "沙摩柯",
+          "version": "国战",
+          "wikiRevision": "37555",
+          "claimState": "transfer-pending",
+          "targetModeStatus": "defer-current-mode-if-group-claimed"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-2391-classic",
+          "unitKey": "msgs-2391",
+          "name": "马谡",
+          "version": "经典",
+          "wikiRevision": "24570",
+          "source": "https://wiki.biligame.com/msgs/马谡",
+          "identityModeEvidence": "verified-public-page-classic-identity-and-footer-revision",
+          "skillIds": [
+            "sk-2392",
+            "sk-2393"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "historicalS12Ranked": "unknown",
+          "targetModeStatus": "identity-source-verified-recheck-ledger-before-claim",
+          "claimState": "transfer-pending",
+          "notes": "散谣最大体力；制蛮伤害替换"
+        },
+        {
+          "versionKey": "msgs-2391-guozhan",
+          "unitKey": "msgs-2391",
+          "name": "马谡",
+          "version": "国战",
+          "wikiRevision": "24570",
+          "claimState": "transfer-pending",
+          "targetModeStatus": "defer-current-mode-if-group-claimed"
+        }
+      ]
+    ],
+    "H2": [
+      [
+        {
+          "versionKey": "msgs-1896-classic",
+          "unitKey": "msgs-1896",
+          "name": "黄忠",
+          "version": "经典",
+          "wikiRevision": "34842",
+          "source": "https://wiki.biligame.com/msgs/黄忠",
+          "identityModeEvidence": "verified-public-page-classic-identity-and-footer-revision",
+          "skillIds": [
+            "sk-3526"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "historicalS12Ranked": "unknown",
+          "targetModeStatus": "identity-source-verified-recheck-ledger-before-claim",
+          "claimState": "transfer-pending",
+          "notes": "烈弓比较手牌/当前体力/范围"
+        },
+        {
+          "versionKey": "msgs-1896-guozhan",
+          "unitKey": "msgs-1896",
+          "name": "黄忠",
+          "version": "国战",
+          "wikiRevision": "34842",
+          "claimState": "transfer-pending",
+          "targetModeStatus": "defer-current-mode-if-group-claimed"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-12598-classic",
+          "unitKey": "msgs-12598",
+          "name": "谋庞统",
+          "version": "经典",
+          "wikiRevision": "33713",
+          "source": "https://wiki.biligame.com/msgs/谋庞统",
+          "identityModeEvidence": "verified-public-page-classic-identity-and-footer-revision",
+          "skillIds": [
+            "sk-12599",
+            "sk-12600"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "historicalS12Ranked": "unknown",
+          "targetModeStatus": "identity-source-verified-recheck-ledger-before-claim",
+          "claimState": "transfer-pending",
+          "notes": "巅峰为变更后状态；涅槃精确验证"
+        },
+        {
+          "versionKey": "msgs-12598-peak",
+          "unitKey": "msgs-12598",
+          "name": "谋庞统",
+          "version": "巅峰",
+          "wikiRevision": "33713",
+          "claimState": "transfer-pending",
+          "targetModeStatus": "defer-current-mode-if-group-claimed"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-1144-classic",
+          "unitKey": "msgs-1144",
+          "name": "SP司马昭",
+          "version": "经典",
+          "wikiRevision": "41419",
+          "source": "https://wiki.biligame.com/msgs/SP司马昭",
+          "identityModeEvidence": "verified-public-page-classic-identity-and-footer-revision",
+          "skillIds": [
+            "sk-1161",
+            "sk-1162"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "historicalS12Ranked": "unknown",
+          "targetModeStatus": "identity-source-verified-recheck-ledger-before-claim",
+          "claimState": "transfer-pending",
+          "notes": "怠攻及昭心望区上限、范围"
+        },
+        {
+          "versionKey": "msgs-1144-guozhan",
+          "unitKey": "msgs-1144",
+          "name": "SP司马昭",
+          "version": "国战",
+          "wikiRevision": "41419",
+          "claimState": "transfer-pending",
+          "targetModeStatus": "defer-current-mode-if-group-claimed"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-1963-classic",
+          "unitKey": "msgs-1963",
+          "name": "朱灵",
+          "version": "经典",
+          "wikiRevision": "38077",
+          "source": "https://wiki.biligame.com/msgs/朱灵",
+          "identityModeEvidence": "verified-public-page-classic-identity-and-footer-revision",
+          "skillIds": [
+            "sk-1964"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "historicalS12Ranked": "unknown",
+          "targetModeStatus": "identity-source-verified-recheck-ledger-before-claim",
+          "claimState": "transfer-pending",
+          "notes": "战意三分支，标记清除待核"
+        },
+        {
+          "versionKey": "msgs-1963-guozhan",
+          "unitKey": "msgs-1963",
+          "name": "朱灵",
+          "version": "国战",
+          "wikiRevision": "38077",
+          "claimState": "transfer-pending",
+          "targetModeStatus": "defer-current-mode-if-group-claimed"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-17429-classic",
+          "unitKey": "msgs-17429",
+          "name": "刘禅想学",
+          "version": "经典",
+          "wikiRevision": "41726",
+          "source": "https://wiki.biligame.com/msgs/刘禅想学",
+          "identityModeEvidence": "hold-special",
+          "skillIds": [
+            "sk-17431",
+            "sk-17433"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "historicalS12Ranked": "unknown",
+          "targetModeStatus": "hold-special",
+          "claimState": "transfer-pending",
+          "notes": "明确斗地主限时"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-14162-classic",
+          "unitKey": "msgs-14162",
+          "name": "兴李密",
+          "version": "经典",
+          "wikiRevision": "41686",
+          "source": "https://wiki.biligame.com/msgs/兴李密",
+          "identityModeEvidence": "hold-unknown",
+          "skillIds": [
+            "sk-14178",
+            "sk-14179"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "historicalS12Ranked": "unknown",
+          "targetModeStatus": "hold-unknown",
+          "claimState": "transfer-pending",
+          "notes": "获取方式及普通身份资格不足"
+        }
+      ]
+    ],
+    "H3": [
+      [
+        {
+          "versionKey": "msgs-2800-classic",
+          "unitKey": "msgs-2800",
+          "name": "崔琰",
+          "version": "经典",
+          "wikiRevision": "41770",
+          "source": "https://wiki.biligame.com/msgs/崔琰",
+          "identityModeEvidence": "verified-public-page-classic-identity-and-footer-revision",
+          "skillIds": [
+            "sk-2823",
+            "sk-2824"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "historicalS12Ranked": "unknown",
+          "targetModeStatus": "identity-source-verified-recheck-ledger-before-claim",
+          "claimState": "transfer-pending",
+          "notes": "雅俊拼点及两分支；尊嫡判定"
+        },
+        {
+          "versionKey": "msgs-2800-guozhan",
+          "unitKey": "msgs-2800",
+          "name": "崔琰",
+          "version": "国战",
+          "wikiRevision": "41770",
+          "claimState": "transfer-pending",
+          "targetModeStatus": "defer-current-mode-if-group-claimed"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-1869-classic",
+          "unitKey": "msgs-1869",
+          "name": "张昌蒲",
+          "version": "经典",
+          "wikiRevision": "41778",
+          "source": "https://wiki.biligame.com/msgs/张昌蒲",
+          "identityModeEvidence": "verified-public-page-classic-identity-and-footer-revision",
+          "skillIds": [
+            "sk-1871",
+            "sk-1872"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "historicalS12Ranked": "unknown",
+          "targetModeStatus": "identity-source-verified-recheck-ledger-before-claim",
+          "claimState": "transfer-pending",
+          "notes": "抵诽回合限制；严教同花色及后续回合"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-2869-classic",
+          "unitKey": "msgs-2869",
+          "name": "华歆",
+          "version": "经典",
+          "wikiRevision": "41745",
+          "source": "https://wiki.biligame.com/msgs/华歆",
+          "identityModeEvidence": "verified-public-page-classic-identity-and-footer-revision",
+          "skillIds": [
+            "sk-2884",
+            "sk-2885"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "historicalS12Ranked": "unknown",
+          "targetModeStatus": "identity-source-verified-recheck-ledger-before-claim",
+          "claimState": "transfer-pending",
+          "notes": "共享仁区、牌类、濒死救援"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-1096-classic",
+          "unitKey": "msgs-1096",
+          "name": "蔡贞姬",
+          "version": "经典",
+          "wikiRevision": "35793",
+          "source": "https://wiki.biligame.com/msgs/蔡贞姬",
+          "identityModeEvidence": "verified-public-page-classic-identity-and-footer-revision",
+          "skillIds": [
+            "sk-1122",
+            "sk-1123"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "historicalS12Ranked": "unknown",
+          "targetModeStatus": "identity-source-verified-recheck-ledger-before-claim",
+          "claimState": "transfer-pending",
+          "notes": "舍裔轮限制、目标体力；天音未使用类型"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-2614-classic",
+          "unitKey": "msgs-2614",
+          "name": "辛毗",
+          "version": "经典",
+          "wikiRevision": "36608",
+          "source": "https://wiki.biligame.com/msgs/辛毗",
+          "identityModeEvidence": "verified-public-page-classic-identity-and-footer-revision",
+          "skillIds": [
+            "sk-2686",
+            "sk-2687"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "historicalS12Ranked": "unknown",
+          "targetModeStatus": "identity-source-verified-recheck-ledger-before-claim",
+          "claimState": "transfer-pending",
+          "notes": "引裾无距离杀或跳阶段；持节每回合限制"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-3558-classic",
+          "unitKey": "msgs-3558",
+          "name": "王双",
+          "version": "经典",
+          "wikiRevision": "35759",
+          "source": "https://wiki.biligame.com/msgs/王双",
+          "identityModeEvidence": "verified-public-page-classic-identity-and-footer-revision",
+          "skillIds": [
+            "sk-3559",
+            "sk-3560"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "historicalS12Ranked": "unknown",
+          "targetModeStatus": "identity-source-verified-recheck-ledger-before-claim",
+          "claimState": "transfer-pending",
+          "notes": "异勇真实受杀伤及装备武器；擅械范围与点数"
+        }
+      ]
+    ]
+  }
+}
