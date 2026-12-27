@@ -371,3 +371,18 @@ test("双人排位 · 界郭嘉 恢复真实天妒与遗计私选",async()=>{
       type:"skill",actor:0,origin:{versionKey:key,sourceId:"printed",skillId:skill,branchId:branch}});
   }
 });
+
+test("[sk-4656] 双人排位 · 界典韦 恢复强袭两种支付",async()=>{
+  const key="msgs-1065-classic",scenario=rankedPairs(key);
+  if(enableRankedPilot&&rankedVersion===key)await lobby(37);
+  for(const [step,index,branch] of [[18,1,"weapon"],[38,0,"hp"]] as const){
+    let m=newMatch(scenario,37);
+    while(m.state.revision<step)m=submit(m,decideH4(m.state,key,0));
+    const app=await open("./App.tsx",{...screen,storage:{[SAVE_KEY]:encode(m)}});
+    await app.press("启动游戏");await app.waitFor("id:resume");await app.press("id:resume");
+    await app.waitFor("id:choice-"+index);await app.press("id:choice-"+index);
+    await app.waitUntil(()=>JSON.parse(app.storage()[SAVE_KEY]).moves.length>step);
+    const g=load(app.storage()[SAVE_KEY]).state;
+    expect(g.events.find(e=>e.seq>m.state.sequence&&e.type==="skill"&&e.origin?.versionKey===key)).toMatchObject({actor:0,origin:{versionKey:key,sourceId:"printed",skillId:"sk-4656",branchId:branch}});
+  }
+});
