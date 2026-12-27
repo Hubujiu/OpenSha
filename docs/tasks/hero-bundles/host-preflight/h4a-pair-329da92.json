@@ -1,0 +1,88 @@
+{
+  "schema": "opensha-host-preflight/1",
+  "kind": "host-only",
+  "candidateCommit": "329da9288d3f150d1ba6f36c2c6b5c01da677dc0",
+  "candidateTree": "a7108107efd5fb7f6224e25546c6f34374783a4e",
+  "baseline": "a21ac40060d658e16c573fac8dbe2fbb87ddd7c7",
+  "workflowCommit": "ec0c7abe25f395f463e7be4273f7a9530559f160",
+  "wrapperCommit": "d4ee530ae19aaaf3b8403c8f05b3d52a170e8663",
+  "runId": 52149126826,
+  "jobId": 161255658151,
+  "status": "success",
+  "hostMilliseconds": 1612,
+  "lean": "not-run",
+  "sourceCandidate": "a21bfb1b0fb9dcf69e43bc0285b8c89ab22bdcab",
+  "sourceModuleCommit": "5ac8bd6562359e970b61b714e36644534b9bc889",
+  "sourceReceiptCommit": "ca47b102604f3be77ea2f1fbee9acf829cf44c53",
+  "heroes": [
+    {
+      "version": "msgs-2846-classic",
+      "revision": 33756,
+      "seed": 1,
+      "steps": 249,
+      "result": "内奸",
+      "branches": {
+        "draw": 4
+      },
+      "midRestores": 4,
+      "saveSHA": "976607ea3a97be42a9372e0a1876244cb20b9e0a2438ab0e9ca9e5d8dfe78bc8",
+      "traceSHA": "5eecb4987ce5533ab328112869dd79a4ec3d58be019c6e45d8d87a3822b37a10",
+      "sourceReceipt": "docs/tasks/hero-bundles/acceptance/msgs-2846-classic.json",
+      "sourceURL": "https://wiki.biligame.com/msgs/郭淮",
+      "skillSource": [
+        {
+          "skillId": "sk-2847",
+          "source": "https://wiki.biligame.com/msgs/精策/郭淮",
+          "revision": 21358
+        }
+      ],
+      "accepted": false,
+      "portraitRights": "pending",
+      "voiceRights": "pending",
+      "actualPlayback": "pending"
+    },
+    {
+      "version": "msgs-1642-classic",
+      "revision": 26191,
+      "seed": 0,
+      "steps": 245,
+      "result": "主忠",
+      "branches": {
+        "store": 9,
+        "reduce": 9
+      },
+      "midRestores": 36,
+      "saveSHA": "3e262ad1022795239d692d517eac1306f3bc2bca1413a4a042a9cb4c6a20c953",
+      "traceSHA": "d3f0a422801d0d3b2b18dd10614e674baa615e8a3b9d33673547e533d33bb8ad",
+      "sourceReceipt": "docs/tasks/hero-bundles/acceptance/msgs-1642-classic.json",
+      "sourceURL": "https://wiki.biligame.com/msgs/曹真",
+      "skillSource": [
+        {
+          "skillId": "sk-1664",
+          "source": "https://wiki.biligame.com/msgs/司敌/曹真",
+          "revision": 38794
+        }
+      ],
+      "accepted": false,
+      "portraitRights": "pending",
+      "voiceRights": "pending",
+      "actualPlayback": "pending"
+    }
+  ],
+  "checks": [
+    "real classic identity draft selects exact version and revision",
+    "every real submit and state invariant",
+    "every private pick redacted from another seat",
+    "stale revision rejected and preserved original save",
+    "real public branch and exact source printed address",
+    "approved audio queue empty",
+    "actual skill mid-game restore equality and terminal restore equality",
+    "source files unchanged by temporary wrapper"
+  ],
+  "limits": [
+    "Host-only; full NSH typecheck, directed suites and Lean verifier not run by this job.",
+    "Negative Lean traces were written and labelled expected rejection only; no Lean outcome is asserted.",
+    "Prior isolated source proof evidence belongs to its original tree; it is not current cumulative proof.",
+    "No artwork authorization, actual voice playback, independent acceptance, current ranked eligibility or main merge."
+  ]
+}
