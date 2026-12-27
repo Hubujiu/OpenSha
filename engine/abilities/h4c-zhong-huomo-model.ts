@@ -11,7 +11,7 @@ export type HuomoPlan={actor:number;cost:number;revision:number;turn:number;prom
 export const huomoBudget=(actor:number,name:HuomoName)=>"huomo/"+actor+"/"+(name.endsWith("杀")?"杀":name);
 function ready(g:Game,p:Player){
   return !!g.scenario.identity && !g.scenario.contest && !g.scenario.training && !g.draft && g.result===null &&
-    p?.life==="alive" && p.general?.versionKey===zhongHero.versionKey && has(p,huomoSkill.key);
+    (p?.life==="alive" || (p?.life==="dying"&&g.prompt?.kind==="rescue"&&g.prompt.actor===p.seat&&g.prompt.target===p.seat)) && p.general?.versionKey===zhongHero.versionKey && has(p,huomoSkill.key);
 }
 function demand(q:Prompt,actor:number):HuomoName[]{
   if(q.actor!==actor)return [];

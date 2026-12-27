@@ -47,11 +47,11 @@ for(let seed=1;seed<=24;seed++){
    const g=m.state,q=g.prompt,v=perspective(g,q.actor),i=v.candidates.findIndex(h=>h.versionKey===zhongHero.versionKey);
    const hero=g.players.find(p=>p.general?.versionKey===zhongHero.versionKey);
    if(hero&&q.actor===hero.seat&&["play","evade","borrow","rescue"].includes(q.kind)&&
-      !samples[q.kind]&&hero.life==="alive"){
+      !samples[q.kind]&&(hero.life==="alive"||q.kind==="rescue"&&q.target===hero.seat&&hero.life==="dying")){
      const material=hero.hand.find(id=>blackNonbasic(g.scenario.cards[id]));
      if(material!==undefined){
        const fixture=independentClone(g,hero.seat),name=q.kind==="evade"?"闪":q.kind==="rescue"?"桃":"杀";
-       const ctl=insertHand(fixture,hero.seat,c=>c.family!=="基本"&&c.suit==="♥");
+       const ctl=insertHand(fixture,hero.seat,c=>c.family!=="基本"&&(c.suit==="♥"||c.suit==="♦"));
        const basic=insertHand(fixture,hero.seat,c=>c.family==="基本"&&c.suit==="♠");
        assert.deepEqual(huomoForms(fixture,hero.seat,ctl),[]);assert.deepEqual(huomoForms(fixture,hero.seat,basic),[]);counts.negative+=2;
        if(q.kind==="play"){fixture.turn.flags.push("usedAttack");assert.ok(huomoForms(fixture,hero.seat,material).includes("杀"));}
