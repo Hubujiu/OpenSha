@@ -1,0 +1,33 @@
+name: Exact original legal printed storage source and actual reward
+on:
+  push:
+    branches: ['dot/zhong-qixi-storage-original-ci']
+    paths: ['.github/workflows/zhong-qixi-storage-original.yml']
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: f340f9bbf395b8921457954bd511f1cf05ebf013
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Actual original host exact ordinary source and true terminal
+        run: |
+          test "$(git rev-parse HEAD)" = "f340f9bbf395b8921457954bd511f1cf05ebf013"
+          node --experimental-strip-types tools/probe-zuoding-printed-storage-real.mjs
+          git diff --exit-code HEAD
