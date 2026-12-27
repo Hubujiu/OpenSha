@@ -2,7 +2,7 @@
 
 要画武将，请接手 [逐将立绘制作任务](https://github.com/Hubujiu/OpenSha/blob/collab/hero-portraits/docs/tasks/hero-portraits.md)。该组按图鉴逐将、逐版交付人物母稿、分层和卡位预览。这里负责透明图留白检查，使用合成测试图即可独立验证。
 
-**待接手** · `collab/portrait-margins` · 从 [main 的 bd7d310](https://github.com/Hubujiu/OpenSha/commit/bd7d3105ff3ea439def2ccb6c0c443714a705758) 独立分出，可直接开工。该分支起始提交仅包含本任务说明。
+**Hubujiu / Codex 已认领，已完成本地实现与验证** · `codex/portrait-margins` · [工具与用法](../../tools/art/margins/README.md)
 
 为美术同事做一个可在不同平台运行的只读检查命令。输入一个或多个带透明通道的 PNG，输出每张图的四边余量及最窄一边。先读仓库的 [opensha-art](../../.agents/skills/opensha-art/SKILL.md)。
 
