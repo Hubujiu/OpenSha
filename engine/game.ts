@@ -1,3 +1,5 @@
+import {jingce} from "./abilities/msgs-2846.ts";
+import {windowA} from "./abilities/h4a.ts";
 import {qingStart,qingDiscarded,qingAnswer} from "./abilities/qing-closing.ts";
 import {h4b2Start} from "./abilities/kuai.ts";
 import {miDeal} from "./abilities/mi-gift.ts";
@@ -261,7 +263,8 @@ function advance(g: Game) {
     if(g.h109c)fumanUse(g);
     if(g.h108a && g.stack.at(-1)?.kind!=="sun")sunWindow(g);
     if(g.prompt)break;
-    if(g.stack.at(-1)?.kind==="rescue")askCai(g);
+    if(!g.prompt)windowA(g);
+    if(!g.prompt && g.stack.at(-1)?.kind==="rescue")askCai(g);
     if(!g.prompt && (g.feint3833 || g.stack.at(-1)?.kind==="phaseBody"))caoWindow(g);
     if(!g.prompt && g.stack.at(-1)?.kind==="afterDamage")damageLC(g);
     if(!g.prompt && g.stack.at(-1)?.kind==="phaseBody")phaseLC(g);
@@ -419,6 +422,11 @@ export function transition(previous: Game, input: Action) {
         emit(g, { type: "skill", actor, name: action.name });
         g.stack.push({ kind: "request", request: q, seats: assistants(g,q) });
       } else {
+        if(action.name==="msgs-2846-classic/sk-2847"){
+          if(!jingce(g,actor,g.revision,true))throw Error("Invalid 精策");
+          dispatch(g,{point:"出牌阶段结束时",actor});
+          break;
+        }
         const r = activeRules(g,actor).find(r=>activeName(r.id) === action.name);
         g.stack.push({kind:"resume"});
         if(g.contest && contestActivation(g,actor,action.name)) break;

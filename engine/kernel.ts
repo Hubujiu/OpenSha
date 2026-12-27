@@ -318,7 +318,7 @@ function locations(s: Frame) {
 const category = (z: number) => z < 3 ? z : z>=43 ? 7 : 3 + (z-3)%4;
 function permitsPile(s:Frame,z:number,id:number) {
   const p=s.people[z-43];
-  return p && (["msgs-263-classic","msgs-3990-classic","msgs-3998-classic"].includes(p.general) ||
+  return p && (["msgs-1642-classic","msgs-263-classic","msgs-3990-classic","msgs-3998-classic"].includes(p.general) ||
     p.general!=="msgs-3776-classic" && catalog[id][2]===1 && s.people.some(t=>t.general==="msgs-3776-classic"));
 }
 function checkTransfers(before: Frame, next: Frame, c: Command) {

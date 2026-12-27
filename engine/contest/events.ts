@@ -41,8 +41,8 @@ export function adapt(g:Game,p:Player,materials:readonly number[]) {
 }
 export function attackBudget(g:Game) {
   const extra=g.contest && g.first===g.turn.seat?planFor(g.scenario.contest!).hostAttack:0;
-  return g.scenario.attackLimit+extra+Number(g.scenario.contest==="surge")+
-    (g.scenario.training?extendedAttack(g):0);
+  return Math.max(0,g.scenario.attackLimit+extra+Number(g.scenario.contest==="surge")+
+    (g.scenario.training?extendedAttack(g):0)-Number(g.turn.phase==="play" && g.turn.flags.includes("sidi/1642")));
 }
 export function openingDraw(g:Game) {
   const k=g.scenario.contest;

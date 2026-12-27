@@ -219,6 +219,7 @@ export type Effect =
   | ChunStep
   | HaoStep
   | H4Step
+  | import("./abilities/h4a.ts").H4AStep
   | Endurance
   | Rage
   | Economy | Payment | Invasion | Seizure

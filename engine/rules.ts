@@ -1,3 +1,4 @@
+import {canJingce} from "./abilities/msgs-2846.ts";
 import {h4b2Active} from "./abilities/kuai.ts";
 import {benxiCount,benxiClose} from "./abilities/h110-cohort.ts";
 import {zhenExempt,zhenDodge} from "./abilities/h4b-zhen.ts";
@@ -395,6 +396,7 @@ function activeSkills(g: Game, p: Player) {
   const males = others.filter(t => shownGeneral(t)?.gender === "男");
   const own = p.hand.length + Object.keys(p.equipment).length;
   const ready = (name: string) => has(p, name) && !g.turn.flags.includes(name);
+  if(canJingce(g,p.seat))out.push("msgs-2846-classic/sk-2847");
   if(dzCan(g,p))out.push(expel);
   if(p.general?.versionKey)out.push(...h4b2Active(g,p));
   if(canAid(g,p))out.push(aidKey);
