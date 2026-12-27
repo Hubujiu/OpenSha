@@ -224,3 +224,13 @@ test("Chen status and judgment source exact; wrong code, wrong reservation, prio
  for(const [path,change] of [["engine/status.ts",s=>s.replace("sunLiuFlip:9","sunLiuFlip:8")],["formal/OpenSha/Kernel.lean",s=>s.replace("sunLiuMatches s e.next e.action = true","true")],["formal/OpenSha/Chen.lean",s=>s.replace("inTable s t j","true")],["formal/OpenSha/Extension.lean",s=>s.replace("sameName,used,a,b,custom]","sameName,used,a,b]")],["tools/verify-h4c-sun-liu.mjs",s=>s+"\n// proof drift"],["tools/verify-h4b-chen.mjs",s=>s.replace("[0,1,2,3,4,5,6,7,9]","[0,1,2,3,4,5,6,7]")]]){
  const r=checkManifest(chenRaw,chenTrusted,verified48,p=>p===path?change(chen(p)):chen(p));assert.equal(r.passed,false);has(r,"status-extension-mismatch");}
 });
+
+const chenParityRaw=readFileSync(new URL("./manifests/i48-chen-parity.json",import.meta.url)),chenParitySha="390c93f7cabad32336ad669bf31de4299d8a80dcfcc43abcb4b18e5e005785eb",chenParityHead="11cdad8eb20047ffc0cd37e9e69ffdc3f0834ed0",chenParity=p=>gitRead(root,chenParityHead,p);
+test("49 exact parity-enhanced scope protects old kernel and 34 source pins",()=>{
+ const r=runManifest(root,chenParityRaw,chenParitySha,chenParityHead,chenParityHead);assert.equal(r.passed,true,JSON.stringify(r.errors));assert.equal(r.git.headTree,"f7a5f4cc2b3c94b9c81f7bcedf8206b55788aa8a");assert.equal(r.statusExtension.evidence.length,34);assert.deepEqual(r.statusExtension.fulfilled,[{code:8,versionKey:"msgs-3338-classic"}]);console.log(JSON.stringify({case:"manifest-49-chen-parity-structure",report:r}));
+});
+test("49 parity scope rejects missing original, broadened retrial, mandatory mutation omission and prior audit drift",()=>{
+ for(const [path,change] of [["formal/OpenSha/Chen.lean",s=>s.replace("!(a.pending.any (fun p => p.card == 0) && (t.transfers.drop a.pos).any (fun m => m.src == 0 && m.dst == 2))","true")],["formal/OpenSha/Chen.lean",s=>s.replace("old.dst == (if guiCai then 1 else 3+4*s.actor)","(old.dst == 1 || old.dst == 3+4*s.actor)")],["tools/verify-h4b-chen.mjs",s=>s.replace('"omit-original-pending-zero","swap-wrong-owner"','"swap-wrong-owner"')],["formal/Audit.lean",s=>s.replace("#print axioms OpenSha.Msgs1532.no_repeat","")],["engine/status.ts",s=>s.replace("sunLiuFlip:9","sunLiuFlip:8")]]){
+  const r=checkManifest(chenParityRaw,chenParitySha,verified48,p=>p===path?change(chenParity(p)):chenParity(p));assert.equal(r.passed,false);has(r,"status-extension-mismatch");
+ }
+});
