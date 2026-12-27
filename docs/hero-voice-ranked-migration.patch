@@ -1,0 +1,279 @@
+diff --git a/engine/voice-origin.ts b/engine/voice-origin.ts
+new file mode 100644
+--- /dev/null
++++ b/engine/voice-origin.ts
+@@ -0,0 +1,30 @@
++import type { Game, Player, Result } from "./model.ts";
++
++// Presentation metadata only. Do not use it to change rules or infer private choices.
++export type LifecycleVoiceOrigin = Readonly<{
++  actor:number;versionKey:string;kind:"intro"|"death"|"win"|"loss"|"draw";
++  sourceId:"hero";branchId:"base";
++}>;
++export function voiceMode(s:Game["scenario"]){
++  return !!s.identity && s.id.startsWith("identity-pilot-") ||
++    s.contest==="pairs" && s.id.startsWith("contest-pairs-pilot-") &&
++    "ranked" in s && typeof s.ranked==="object" && s.ranked!==null;
++}
++function origin(p:Player,kind:LifecycleVoiceOrigin["kind"]):LifecycleVoiceOrigin|undefined{
++  const versionKey=p.general?.versionKey;
++  if(p.concealed || p.partner || !versionKey || !/^msgs-[1-9][0-9]*-[a-z0-9][a-z0-9-]*$/.test(versionKey))return;
++  return {actor:p.seat,versionKey,kind,sourceId:"hero",branchId:"base"};
++}
++export function openingVoices(g:Game){
++  // Only the final *committed* selection opens the table; no earlier draft identity leaves the engine.
++  return voiceMode(g.scenario) && g.draft?.order.length===1 ?
++    g.players.flatMap(p=>{const item=origin(p,"intro");return item?[item]:[]}) : [];
++}
++export function deathVoices(g:Game,p:Player){
++  const item=voiceMode(g.scenario) && p.life==="dead" ? origin(p,"death") : undefined;
++  return item?[item]:[];
++}
++export function resultVoices(g:Game,result:Result,winners:readonly number[]){
++  return voiceMode(g.scenario) && g.result===result ?
++    g.players.flatMap(p=>{const item=origin(p,result==="draw"?"draw":winners.includes(p.seat)?"win":"loss");return item?[item]:[]}) : [];
++}
+diff --git a/ui/hero-voice.ts b/ui/hero-voice.ts
+--- a/ui/hero-voice.ts
++++ b/ui/hero-voice.ts
+@@ -67,6 +67,7 @@
+   matchId: string;
+   seq: number;
+   clip: VoiceClip;
++  address: VoiceAddress;
+ }>;
+ 
+ // Pull one ticket at a time. Platform code calls isCurrent *after* async
+@@ -98,7 +99,7 @@
+       cursor = event.seq;
+       if (muted || pending.length >= capacity) continue;
+       const clip = resolve(event);
+-      if (clip) pending.push(Object.freeze({matchId,seq:event.seq,clip}));
++      if (clip) pending.push(Object.freeze({matchId,seq:event.seq,clip,address:Object.freeze({...event.address!})}));
+     }
+   }
+   function take(): VoiceTicket | undefined {
+@@ -122,31 +123,65 @@
+ 
+ // The build contains no reviewed pilot recordings. Do not register audition
+ // paths, generic card calls, or captions as proof of a playable recording.
+-export const approvedPilotVoices:readonly VoiceAsset[]=Object.freeze([]);
++export type ApprovedVoiceAsset = VoiceAsset & Readonly<{
++  audioSha256:string;subtitleSha256:string;permissionReceipt:string;
++}>;
++export const approvedPilotVoices:readonly ApprovedVoiceAsset[]=Object.freeze([]);
++function approvedRecordings(){
++  return approvedPilotVoices.filter(a=>a.approved===true &&
++    /^[a-f0-9]{64}$/.test(a.audioSha256) && /^[a-f0-9]{64}$/.test(a.subtitleSha256) &&
++    a.permissionReceipt.trim().length>0);
++}
+ 
+-export function pilotSpeech(){
+-  const queue=heroVoiceQueue(approvedPilotVoices);
+-  const catalog=voiceCatalog(approvedPilotVoices);
++// Only engine-produced exact source tuples are supported. A generic "granted"
++ // claim or a name match cannot validate a new grant/derivation.
++function committedAddress(v:Pick<import("../engine/view.ts").Perspective,"players"|"viewer"|"result"|"winners"|"prompt">,
++  event:import("../engine/model.ts").GameEvent):VoiceAddress|undefined{
++  if(event.type==="skill" && event.origin){
++    const {versionKey,skillId,sourceId}=event.origin;
++    const p=v.players[event.actor];
++    if(!p || p.concealed || p.general?.versionKey!==versionKey)return;
++    const printed=sourceId==="printed" && p.general.skills.includes(versionKey+"/"+skillId);
++    const granted=sourceId==="sk-265" && versionKey==="msgs-263-classic" && skillId==="sk-273" &&
++      p.general.skills.includes(versionKey+"/"+sourceId) && p.spent?.includes(versionKey+"/"+sourceId);
++    // Latest I publishes the consumed Fanxiang marker as an additional guard.
++    // Require both the exact origin and that public awakening marker.
++    const derived=sourceId==="derived" && versionKey==="msgs-3004-classic" &&
++      skillId==="sk-3007" && event.origin.branchId==="base" &&
++      p.general.skills.includes(versionKey+"/sk-3642") && p.spent?.includes(versionKey+"/sk-3642");
++    if(printed || granted || derived)return {kind:"skill",...event.origin};
++    return;
++  }
++  if(event.type!=="selected" && event.type!=="death" && event.type!=="result")return;
++  if(!event.voiceOrigins)return;
++  const actor=event.type==="death"?event.actor:v.viewer;
++  const entries=event.voiceOrigins.filter(o=>o.actor===actor);
++  if(entries.length!==1)return;
++  const {actor:_,...address}=entries[0];
++  const p=v.players[actor];
++  if(!p || p.concealed || p.partner || p.general?.versionKey!==address.versionKey ||
++    address.sourceId!=="hero" || address.branchId!=="base")return;
++  const expected=event.type==="death"?(p.life==="dead"?"death":undefined):
++    event.type==="selected"?(v.prompt?.kind!=="draft"?"intro":undefined):
++    v.result===event.winner?(v.result==="draw"?"draw":v.winners.includes(actor)?"win":"loss"):undefined;
++  return address.kind===expected?address:undefined;
++}
++export function pilotSpeech(assets:readonly VoiceAsset[]=approvedRecordings()){
++  const queue=heroVoiceQueue(assets);
++  const catalog=voiceCatalog(assets);
+   let match="",cursor=0;
+   function reset(id:string,after:number){
+     match=id;cursor=after;
+     queue.reset(id,after);
+   }
+-  function observe(v:Pick<import("../engine/view.ts").Perspective,"events"|"players">,after:number){
++  function observe(v:Pick<import("../engine/view.ts").Perspective,"events"|"players"|"viewer"|"result"|"winners"|"prompt">,after:number){
+     const accepted:VoiceEvent[]=[];
+     if(!match)return [];
+     const delta=v.events.filter(e=>e.seq>Math.max(after,cursor));
+     for(const event of delta){
+       cursor=event.seq;
+-      if(event.type!=="skill" || !event.origin)continue;
+-      const {versionKey,skillId,sourceId}=event.origin;
+-      const p=v.players[event.actor];
+-      if(!p || p.concealed || p.general?.versionKey!==versionKey)continue;
+-      const printed=sourceId==="printed" && p.general.skills.includes(versionKey+"/"+skillId);
+-      const awakened=versionKey==="msgs-263-classic" && skillId==="sk-273" && sourceId==="sk-265" &&
+-        p.general.skills.includes(versionKey+"/"+sourceId) && p.spent?.includes(versionKey+"/"+sourceId);
+-      if(!printed && !awakened)continue;
+-      accepted.push(...publicVoiceEvents(match,[event]));
++      const address=committedAddress(v,event);
++      if(address)accepted.push({matchId:match,seq:event.seq,committed:true,visibility:"public",address});
+     }
+     queue.observe(accepted);
+     return accepted.map(e=>({seq:e.seq,address:e.address!,available:!!catalog(e)}));
+diff --git a/engine/model.ts b/engine/model.ts
+--- a/engine/model.ts
++++ b/engine/model.ts
+@@ -290,7 +290,8 @@
+ };
+ 
+ export type EventData =
+-  | { type: "turn" | "death" | "dying" | "selected" | "penalty"; actor: Seat }
++  | { type: "turn" | "dying" | "penalty"; actor: Seat }
++  | { type: "death" | "selected"; actor: Seat; voiceOrigins?:readonly import("./voice-origin.ts").LifecycleVoiceOrigin[] }
+   | { type: "skill"; actor: Seat; name: string;
+       origin?:{versionKey:string;skillId:string;sourceId:"printed"|"sk-265";branchId:string} |
+         {versionKey:"msgs-3004-classic";skillId:"sk-3007";sourceId:"derived";branchId:"base"} }
+@@ -305,7 +306,7 @@
+   | { type: "absorb"; actor: Seat; amount: number; card: CardId }
+   | { type: "damage"; actor: Seat; source: Seat | null; amount: number; nature: Nature }
+   | { type: "shuffle" }
+-  | { type: "result"; winner: Result };
++  | { type: "result"; winner: Result; voiceOrigins?:readonly import("./voice-origin.ts").LifecycleVoiceOrigin[] };
+ 
+ export type GameEvent = EventData & { seq: number; turn: number };
+ 
+diff --git a/engine/identity.ts b/engine/identity.ts
+--- a/engine/identity.ts
++++ b/engine/identity.ts
+@@ -1,3 +1,4 @@
++import {openingVoices,deathVoices,resultVoices} from "./voice-origin.ts";
+ import {dzDeath} from "./abilities/du-zhong.ts";
+ import { returnSkill } from "./abilities/seizure.ts";
+ import { creditDeath } from "./abilities/endurance.ts";
+@@ -43,7 +44,8 @@
+   const draft = g.draft!;
+   const p = g.players[actor];
+   p.general = draft.pool[actor][index];
+-  emit(g, { type: "selected", actor });
++  const voiceOrigins=openingVoices(g);
++  emit(g, { type: "selected", actor,...(voiceOrigins.length?{voiceOrigins}:{}) });
+   draft.order.shift();
+   if (draft.order.length) {
+     g.prompt = { kind: "draft", actor: draft.order[0] };
+@@ -84,7 +86,8 @@
+   for (const id of g.resolving) discard(g,id,table);
+   g.resolving = [];
+   g.market = [];
+-  emit(g, { type: "result", winner: result });
++  const voiceOrigins=resultVoices(g,result,winners);
++  emit(g, { type: "result", winner: result,...(voiceOrigins.length?{voiceOrigins}:{}) });
+ }
+ 
+ // Identity victory is checked immediately upon death, before rewards and
+@@ -116,7 +119,8 @@
+   trace(g, { point: "死亡", actor: p.seat, target:source });
+   p.faceDown = p.linked = false;
+   p.shield = 0;
+-  emit(g, { type: "death", actor: p.seat });
++  const voiceOrigins=deathVoices(g,p);
++  emit(g, { type: "death", actor: p.seat,...(voiceOrigins.length?{voiceOrigins}:{}) });
+   dzDeath(g,p);
+   if(g.contest) contestDeath(g,p,source);
+   if (g.scenario.identity) {
+diff --git a/engine/contest/opening.ts b/engine/contest/opening.ts
+--- a/engine/contest/opening.ts
++++ b/engine/contest/opening.ts
+@@ -1,3 +1,4 @@
++import {openingVoices} from "../voice-origin.ts";
+ import type { General,Seat } from "../cards.ts";
+ import type { Game,Player } from "../model.ts";
+ import {s12Keys,s12Standard} from "./ranked-versions.ts";
+@@ -125,7 +126,8 @@
+   } else {
+     c.benches[actor].push(h);
+   }
+-  emit(g,{type:"selected",actor});
++  const voiceOrigins=plan.hidden?[]:openingVoices(g);
++  emit(g,{type:"selected",actor,...(voiceOrigins.length?{voiceOrigins}:{})});
+   draft.order.shift();
+   if(key==="mixedFactions" && draft.order.length===g.players.length) {
+     const chosen=new Set(g.players.map(q=>q.general!.name));
+diff --git a/engine/zones.ts b/engine/zones.ts
+--- a/engine/zones.ts
++++ b/engine/zones.ts
+@@ -32,6 +32,10 @@
+ export function emit(g: Game, data: EventData) {
+   if(g.guo && data.type==="discard")recordGuoDiscard(g,g.guo,data.actor,data.card);
+   if(g.scenario.training && data.type==="discard" && data.actor===g.turn.seat)g.turn.threw=true;
++  // A concealed skill cannot become a public voice address later on reveal.
++  if(data.type==="skill" && data.origin && g.players[data.actor]?.concealed){
++    const {origin:_,...visible}=data;data=visible;
++  }
+   // A trusted face-down payment is not identified by the public log.
+   if(g.veil && "card" in data && data.card===g.veil.card)data={...data,card:g.veil.face};
+   g.events.push({ ...data, seq: ++g.sequence, turn: g.turn.number });
+diff --git a/tests/hero-voice-ranked-migration.test.ts b/tests/hero-voice-ranked-migration.test.ts
+new file mode 100644
+--- /dev/null
++++ b/tests/hero-voice-ranked-migration.test.ts
+@@ -0,0 +1,47 @@
++import {expect,test} from "nsh/test";
++import {newMatch,submit,perspective,encode,restore} from "../engine/index.ts";
++import {rankedPairs,rankedEntries} from "../standard/ranked.ts";
++import {rankedDecision} from "./ranked-pilot.ts";
++import {caiDecision} from "./cai-pilot.ts";
++import {guoDecision} from "./guo-pilot.ts";
++import {windowDecision} from "./window-pilot.ts";
++import {rankedVoices} from "../ui/ranked-voice.ts";
++import {pilotSpeech} from "../ui/hero-voice.ts";
++import {voiceMode} from "../engine/voice-origin.ts";
++const special={
++  "msgs-3807-classic":{seed:17,decide:caiDecision},
++  "msgs-12409-classic":{seed:4,decide:windowDecision},
++  "msgs-17464-classic":{seed:4,decide:guoDecision},
++};
++for(const {versionKey} of rankedEntries)test("ranked route migration "+versionKey,()=>{
++  const scenario=rankedPairs(versionKey),cfg=special[versionKey as keyof typeof special]??{seed:versionKey==="msgs-4743-classic"?1:5,decide:rankedDecision};
++  expect(voiceMode(scenario)).toBe(true);
++  let m=newMatch(scenario,cfg.seed),opening=0,result=0,death=0,skillCalls=0,owner=0;
++  const stream=pilotSpeech();stream.reset(scenario.id,0);
++  while(m.state.prompt&&m.state.revision<1000){
++    const before=m.state.sequence;
++    const next=submit(m,cfg.decide(m.state));
++    const target=next.state.players.find(p=>p.general?.versionKey===versionKey);
++    if(target)owner=target.seat;
++    const v=perspective(next.state,owner);
++    const calls=rankedVoices(v,before),observed=stream.observe(v,before);
++    const skills=observed.filter(a=>a.address.kind==="skill");
++    expect(skills).toEqual(calls.map(({seq,origin,available})=>({seq,address:{kind:"skill",...origin},available})));
++    expect(observed.every(a=>!a.available)).toBe(true);
++    expect(stream.take()).toBe(undefined);
++    for(const row of observed){
++      if(row.address.kind==="skill"){skillCalls++;continue}
++      expect(row.address.versionKey).toBe(versionKey);
++      if(row.address.kind==="intro")opening++;
++      else if(row.address.kind==="death"){death++;expect(target?.life).toBe("dead")}
++      else{result++;expect(next.state.result!==null).toBe(true)}
++    }
++    if(next.state.draft)expect(observed.length).toBe(0);
++    expect(stream.observe(v,before)).toEqual([]);
++    m=next;
++  }
++  expect(m.state.result!==null).toBe(true);expect(opening).toBe(1);expect(result).toBe(1);expect(skillCalls>0).toBe(true);
++  stream.reset(scenario.id,m.state.sequence);
++  expect(stream.observe(perspective(restore(scenario,encode(m)).state,owner),m.state.sequence)).toEqual([]);
++  console.log("RANK",versionKey,m.state.revision,opening,death,result,skillCalls);
++});
