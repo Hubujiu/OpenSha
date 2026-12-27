@@ -60,6 +60,11 @@ test("2828 秉清 · each use unwinds before a private, optional, seat-bound cho
     expect(perspective(g,1).actions.length).toBe(0);
     expect(trySubmit(m,{...a,actor:1}).accepted).toBe(false);
     expect(trySubmit(m,{...a,type:"choose",index:q.options.length}).accepted).toBe(false);
+    if(branch==="discard"){
+      expect(q.options.filter(o=>o.target===0 && o.label.includes("手牌 · ")).length).toBe(g.players[0].hand.length);
+      expect(q.options.some(o=>o.target===0 && o.label.includes("装备 · "))).toBe(true);
+      expect(q.options.filter(o=>o.target===4).map(o=>o.label)).toEqual(["许褚 · 随机手牌"]);
+    }
     if(branch==="damage")expect(q.options.some(o=>o.target===0)).toBe(false);
     const cancel=submit(m,legalActions(g).at(-1)!);
     expect(cancel.state.events.some(e=>e.seq>g.sequence && e.type==="skill" && e.origin)).toBe(false);
