@@ -52,6 +52,15 @@ test("pairs · every enabled revision uses ABBA, private disjoint offers and the
       m=submit(m,rankedDecision(m.state));
     }
     expect(new Set(names).size).toBe(12);
+    if(versionKey==="msgs-3956-classic"){
+      const opening=m.state;
+      expect(opening.players.map(p=>p.hand.length)).toEqual([4,4,4,5]);
+      expect(opening.prompt).toMatchObject({kind:"pick",actor:0,title:"先辅 · 选择其他角色"});
+      expect(legalActions(opening)).toHaveLength(3);
+      expect(load(encode(m)).state).toEqual(opening);
+      m=submit(m,legalActions(opening)[0]);
+      expect(m.state.xi3956).toEqual({actor:0,target:1});
+    }
     const g=m.state;
     expect(g.players[0].general?.versionKey).toBe(versionKey);
     expect(g.players.map(p=>p.team)).toEqual([0,1,1,0]);
@@ -647,4 +656,29 @@ test("pairs · historic Du Ji posts a physical reward on another seat and restor
   expect(t.transfers.slice(0,2).map(x=>[x.id,x.src,x.dst])).toEqual([[bounty.cards[0],44,2],[bounty.cards[0],2,15]]);
   expect(t.duReward).toBeUndefined();
   expect(rankedVoices(perspective(t,actor),g.sequence)).toMatchObject([{actor:bounty.owner,origin:{versionKey:key,skillId:"sk-3778",sourceId:"printed",branchId:"claim"},available:false}]);
+});
+
+test("pairs · historical Xi Zhicai restores a two-point aid mirror, one plan per point",()=>{
+  const key="msgs-3956-classic",table=rankedPairs(key);
+  expect(table.id).toBe("contest-pairs-pilot-1-msgs-3956-classic-22338");
+  expect(s12Keys.includes(key)).toBe(false);
+  let m=newMatch(table,58);
+  while(m.state.revision<14)m=submit(m,decideThird(m.state,key,0));
+  const g=m.state,saved=encode(m),loaded=load(saved);
+  expect(loaded.state).toEqual(g);
+  const owner=g.xi3956?.actor;
+  expect(owner).toBe(3);expect(g.xi3956?.target).toBe(0);
+  expect(g.prompt).toMatchObject({kind:"pick",title:"筹策 · 是否判定",actor:3});
+  expect(g.changes[0]).toContainEqual({kind:0,amount:2});
+  expect(g.changes[3]).toContainEqual({kind:0,amount:2});
+  expect(g.xiMirrorReceipts).toHaveLength(1);
+  const choice=legalActions(g)[0];
+  expect(trySubmit(loaded,{...choice,actor:0}).accepted).toBe(false);
+  expect(encode(loaded)).toBe(saved);
+  m=submit(loaded,choice);
+  for(let i=0;i<2;i++)m=submit(m,decideThird(m.state,key,0));
+  expect(m.state.prompt).toMatchObject({kind:"pick",title:"筹策 · 是否判定",actor:3});
+  expect(m.state.turn.flags.filter(f=>f.startsWith(key+"/sk-3964/"))).toHaveLength(1);
+  const next=submit(load(encode(m)),decideThird(m.state,key,0)).state;
+  expect(next.turn.flags.filter(f=>f.startsWith(key+"/sk-3964/"))).toHaveLength(2);
 });

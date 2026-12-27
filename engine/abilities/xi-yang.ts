@@ -20,7 +20,7 @@ export function xyOpen(g:Game){
   if(p && !g.xi3956)g.stack.push({kind:"xy",stage:"open",actor:p.seat});
 }
 export function xyHit(g:Game,event:GameEvent){
-  if(!g.scenario.identity || (event.type!=="damage" && event.type!=="heal"))return;
+  if((!g.scenario.identity && g.scenario.ranked?.versionKey!=="msgs-3956-classic") || (event.type!=="damage" && event.type!=="heal"))return;
   const actor=event.actor;
   if(g.xi3956?.target===actor)g.stack.push({kind:"xy",stage:"mirror",actor:g.xi3956.actor,event});
   if(event.type!=="damage")return;

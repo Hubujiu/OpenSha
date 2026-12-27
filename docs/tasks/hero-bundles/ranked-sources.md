@@ -206,3 +206,6 @@ seed5 第60步实际菜单的盲弃、自己明确手牌、放弃3种独立前�
 
 ## 杜畿 · 2020 S3 历史试点
 [2020 S3](https://www.sanguosha.cn/pc/news-detail-770.html)明确换上杜畿，[2020 S5](https://www.sanguosha.cn/pc/news-detail-807.html)明确移除。经典7577、安东10925、应势38840，[H3固定交付](https://github.com/Hubujiu/OpenSha/blob/06619b3713692cf74240b2b2594794b7b22cd968/docs/tasks/hero-bundles/deliveries/msgs-3776.json)原blob616f25009d41614d6e1484504a2299596069e178、SHA256 c689497a3039c0ce53f1c9ea9a752a95b721cbb9c1e5ff10369aea6c75b7993d。仅默认关闭独立本地25+1历史试点；跨席酬牌身份与实际物理牌严格对应，不泛开放附属区。只承认历史资料与本地试点，不是当年完整将池或当前资格；原画授权、音频与真实播放仍待。
+
+## 戏志才 · 2020 S1 历史试点
+[2020 S1](https://www.sanguosha.cn/pc/news-detail-736.html)列为换上武将，[2021 S3](https://www.sanguosha.cn/pc/news-detail-967.html)明确移除。经典22338、天妒20147、先辅26231、筹策20908，[H3固定交付](https://github.com/Hubujiu/OpenSha/blob/06619b3713692cf74240b2b2594794b7b22cd968/docs/tasks/hero-bundles/deliveries/msgs-3956.json)原blob50b66517125cef8d025eac04919dd445937a8832、SHA256 ad74c4a707cd3415a65758dcba38d19e9d3b99f4d17c2a4db00e537182adf417。另[官方英雄技能说明](https://www.sanguosha.cn/pc/hero-detail-215.html)明确先辅受伤的目标必须存活，本历史试点于续窗重查存活，旧身份实现保持待单独复核。仅默认关闭独立本地25+1历史试点，非当季完整将池或当前资格。原画权利、声音实播与独立验收仍待。

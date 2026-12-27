@@ -730,12 +730,181 @@ def duCheck (s : Frame) (e : Entry) : Bool :=
   (if s.prompt == 4 && s.flags.contains ("andong/" ++ toString s.actor) then
     e.action.costs.all (fun id => !duHeart id) else true)
 
+def xiHero := "msgs-3956-classic"
+def xiAidFlag (seq : Nat) := xiHero ++ "/sk-3963/" ++ toString seq
+def xiPlanFlag (seq : Nat) := xiHero ++ "/sk-3964/" ++ toString seq
+def xiFresh (s t : Frame) := t.pilot.xiHealth.filter (fun (h : XiHealth) => h.seq > s.pilot.xiSeq.getD 0)
+def xiEvent (s : Frame) (seq : Nat) := s.pilot.xiHealth.find? (fun (h : XiHealth) => h.seq == seq)
+def xiAlive (s : Frame) (a : Nat) := s.people[a]?.any (fun (p : Person) => p.life == 0)
+def xiNotDead (s : Frame) (a : Nat) := s.people[a]?.any (fun (p : Person) => p.life != 2)
+def xiSeats (s : Frame) := (List.range s.people.length).filter (xiAlive s)
+
+def xiEvents (s t : Frame) : Bool :=
+  let prev := s.pilot.xiSeq.getD 0
+  let now := t.pilot.xiSeq.getD 0
+  let fresh := xiFresh s t
+  let newJudged := t.pilot.xiJudged.filter (fun (h : XiJudgment) => h.seq > prev)
+  t.pilot.xiSeq.isSome && prev <= now &&
+  decide (t.pilot.xiHealth.map XiHealth.seq).Nodup &&
+  decide (t.pilot.xiJudged.map XiJudgment.seq).Nodup &&
+  t.pilot.xiHealth.all (fun (h : XiHealth) =>
+    h.seq <= now && h.amount > 0 && h.actor < t.people.length && [0,2].contains h.kind &&
+    (h.seq > prev || s.pilot.xiHealth.contains h)) &&
+  t.pilot.xiJudged.all (fun (h : XiJudgment) => h.seq <= now && h.card < 162 &&
+    (h.seq > prev || s.pilot.xiJudged.contains h)) &&
+  newJudged.all (fun (h : XiJudgment) =>
+    s.resolving.contains h.card || t.transfers.any (fun (m : Routing.Move) => m.id == h.card && m.dst == 2)) &&
+  (t.people.zipIdx).all (fun ((p : Person),i) =>
+    (fresh.filter (fun h => h.actor == i)).map (fun h => (h.kind,h.amount)) ==
+    (p.changes.filter (fun d => [0,2].contains d.kind)).map (fun d => (d.kind,d.amount)))
+
+def xiMirrors (s t : Frame) (a j : Nat) : Bool :=
+  let newHealth := xiFresh s t
+  let newSources := (newHealth.filter (fun (h : XiHealth) => h.actor == j)).map XiHealth.seq
+  let sources := s.pilot.xiPending ++ newSources
+  let consumed := t.pilot.xiMirrored.map XiMirror.source
+  let pending := t.pilot.xiPending
+  let receipts := t.pilot.xiMirrored
+  let all := pending ++ consumed
+  decide all.Nodup &&
+  all.all sources.contains &&
+  (if xiNotDead t a && t.result == 0 then
+    sources.all (fun seq => all.contains seq ||
+      (xiEvent t seq).any (fun (h : XiHealth) => h.turn != t.turn || h.kind == 0 && !xiNotDead t j))
+   else true) &&
+  receipts.all (fun (r : XiMirror) =>
+    match xiEvent t r.source,s.people[a]? with
+    | some h,some p =>
+      let after := (receipts.filter (fun rr => rr.seq > r.seq)).map XiMirror.seq
+      let next := after.headD (t.pilot.xiSeq.getD 0 + 1)
+      let actual := newHealth.filter (fun x => x.actor == a && x.seq > r.seq && x.seq < next && x.kind == h.kind)
+      let prior := newHealth.filter (fun x => x.actor == a && x.seq < r.seq)
+      let hp := prior.foldl (fun n x => n + (if x.kind == 2 then (x.amount : Int) else -(x.amount : Int))) p.hp
+      let healed := min h.amount ((p.cap : Int)-hp).toNat
+      h.actor == j && h.seq < r.seq && r.seq > s.pilot.xiSeq.getD 0 &&
+      (h.turn != t.turn || t.flags.contains (xiAidFlag h.seq)) &&
+      if h.kind == 0 then
+        xiAlive t j && actual.any (fun x => x.amount == h.amount && x.source.isNone && x.nature == "normal")
+      else if healed == 0 then actual.isEmpty else actual.any (fun x => x.amount == healed)
+    | _,_ => false) &&
+  (if s.turn == t.turn then
+    t.flags.filter (·.startsWith (xiHero ++ "/sk-3963/")) ==
+      (s.flags.filter (·.startsWith (xiHero ++ "/sk-3963/"))) ++ consumed.map xiAidFlag
+   else true)
+
+def xiPlanCount (s : Frame) (seq : Nat) :=
+  (s.flags.filter (· == xiPlanFlag seq)).length
+
+def xiPlans (s : Frame) (e : Entry) (a : Nat) : Bool :=
+  let t := e.next
+  let active := t.pilot.xiOffers
+  let old := s.pilot.xiOffers
+  let available := old ++ ((xiFresh s t).filter (fun (h : XiHealth) => h.actor == a && h.kind == 0)).map XiHealth.seq
+  let ids := available.eraseDups
+  active.all available.contains &&
+  active.all (fun seq => (xiEvent t seq).any (fun (h : XiHealth) =>
+    h.actor == a && h.kind == 0 && h.turn == t.turn &&
+    (active.filter (· == seq)).length + xiPlanCount t seq <= h.amount)) &&
+  (if t.result == 0 && xiNotDead t a then
+    ids.all (fun seq => (xiEvent t seq).any (fun (h : XiHealth) =>
+      h.turn != t.turn || (active.filter (· == seq)).length + xiPlanCount t seq == h.amount))
+   else true) &&
+  (if s.turn == t.turn then
+    let prior := s.flags.filter (·.startsWith (xiHero ++ "/sk-3964/"))
+    t.flags.filter (·.startsWith (xiHero ++ "/sk-3964/")) ==
+      prior ++ (if s.pilot.tag == "xiJudge" then (s.pilot.xiJudgeSeq.map xiPlanFlag).toList else [])
+   else true)
+
+def xiBlackOptions (s : Frame) (a : Nat) : List (Nat × Option Nat) :=
+  (xiSeats s).flatMap fun j =>
+    match s.people[j]? with
+    | none => []
+    | some p =>
+      (if j == a then p.hand.map (fun id => (j,some id)) else if p.hand.isEmpty then [] else [(j,none)]) ++
+      (p.equipment ++ p.delays).map (fun id => (j,some id))
+
+def xiMenu (s : Frame) (e : Entry) (a : Nat) : Bool :=
+  let t := e.next
+  let c := e.action
+  let tag := s.pilot.tag
+  let next := t.pilot.tag
+  let plan := s.pilot.xiPlan
+  let after := t.pilot.xiPlan
+  (if next == "xiChoose" then s.prompt == 1 && t.turn == 1 && t.phase == 0 && t.actor == a &&
+    t.count == (xiSeats t).length-1 && t.pilot.xiTarget.isNone else true) &&
+  (if next == "xiJudge" then
+    t.actor == a && t.prompt == 2 && t.count == 2 && after.isNone &&
+    t.pilot.xiJudgeSeq.any (fun seq => t.pilot.xiOffers.contains seq &&
+      (xiEvent t seq).any (fun (h : XiHealth) => h.kind == 0 && h.actor == a && xiPlanCount t seq < h.amount))
+   else t.pilot.xiJudgeSeq.isNone) &&
+  (if next == "xiEnvy" then t.actor == a && t.prompt == 2 && t.count == 2 &&
+    t.pilot.xiJudgeCard.any (fun id => t.resolving.contains id && (t.pilot.xiJudged.getLast?).any
+      (fun (j : XiJudgment) => j.card == id) &&
+      (if after.isSome then after == some (if [0,2].contains (Deck.card id).suit then "black" else "red") else true))
+   else t.pilot.xiJudgeCard.isNone) &&
+  (if next == "xiRed" then after == some "red" && t.actor == a && t.count == (xiSeats t).length
+   else if next == "xiBlack" then after == some "black" && t.actor == a && t.count == (xiBlackOptions t a).length
+   else true) &&
+  (if tag == "xiChoose" then
+    let opts := (xiSeats s).filter (· != a)
+    s.turn == 1 && s.phase == 0 && s.actor == a && c.kind == 0 &&
+    s.pilot.xiTarget.isNone && s.count == opts.length && t.pilot.xiTarget == opts[c.choice]? &&
+    t.pilot.xiTarget.isSome
+   else s.pilot.xiTarget == t.pilot.xiTarget) &&
+  (if tag == "xiJudge" then
+    s.actor == a && c.kind == 0 && plan.isNone && s.pilot.xiJudgeSeq.isSome &&
+    if c.choice == 0 then after.isSome &&
+      t.transfers.any (fun (m : Routing.Move) => m.src == 0 && m.dst == 2)
+    else c.choice == 1 && after.isNone
+   else if tag == "xiEnvy" then
+    match s.pilot.xiJudgeCard with
+    | none => false
+    | some id =>
+      s.actor == a && c.kind == 0 && after == plan &&
+      if c.choice == 0 then t.transfers.any (fun (m : Routing.Move) => m == ⟨id,2,3+4*a,false⟩)
+      else c.choice == 1 && !t.transfers.any (fun (m : Routing.Move) => m.id == id && m.dst == 3+4*a)
+   else if tag == "xiRed" then
+    s.actor == a && c.kind == 0 && plan == some "red" && after.isNone &&
+    match (xiSeats s)[c.choice]? with
+    | none => false
+    | some j =>
+      let n := if s.pilot.xiTarget == some j then 2 else 1
+      ((t.transfers.filter (fun (m : Routing.Move) => m.src == 0)).take n).map Routing.Move.dst == List.replicate n (3+4*j)
+   else if tag == "xiBlack" then
+    s.actor == a && c.kind == 0 && plan == some "black" && after.isNone &&
+    match (xiBlackOptions s a)[c.choice]? with
+    | none => false
+    | some (j,card) =>
+      match s.people[j]?,t.transfers.head? with
+      | some p,some m => m.dst == 1 &&
+        match card with
+        | none => m.src == 3+4*j && p.hand.contains m.id
+        | some id => m.id == id &&
+          ((m.src == 3+4*j && j == a && p.hand.contains id) ||
+           (m.src == 4+4*j && p.equipment.contains id) || (m.src == 5+4*j && p.delays.contains id))
+      | _,_ => false
+   else if plan == some "waiting" then after == plan || (next == "xiEnvy" && after.isSome)
+   else after == plan)
+
+def xiCheck (s : Frame) (e : Entry) : Bool :=
+  let t := e.next
+  let a := s.generals.idxOf xiHero
+  if !s.generals.contains xiHero && !t.generals.contains xiHero then true else
+  decide (s.book = Ruleset.standard.rules ∧ t.book = Ruleset.standard.rules) &&
+  if t.prompt == 1 then t.pilot.xiSeq.isNone else
+  xiEvents s t &&
+  if s.prompt == 1 then t.pilot.tag == "xiChoose" && t.pilot.xiTarget.isNone && xiMenu s e (t.generals.idxOf xiHero) else
+    xiMenu s e a && xiPlans s e a &&
+    match s.pilot.xiTarget with
+    | none => t.pilot.xiPending.isEmpty && t.pilot.xiMirrored.isEmpty
+    | some j => xiMirrors s t a j
+
 def aligned (s : Frame) : List Entry → List Contest.Replay.Step → Bool
   | [], [] => true
   | e :: es, t :: ts =>
     e.action.actor == t.actor && e.action.stamp == t.stamp &&
     (if s.prompt == 1 then t.pick == some e.action.choice else t.pick.isNone) &&
-    Kernel.authorizes s e.action && e.next.transfers == t.moves && slashDisposition s e && guojiaCheck s e && dianCheck s e && xunCheck s e && fengDepositCheck s e && miOpeningCheck s e && wuCheck s e && maoCheck s e && dengCheck s e && brothersCheck s e && zhongCheck s e && duCheck s e &&
+    Kernel.authorizes s e.action && e.next.transfers == t.moves && slashDisposition s e && guojiaCheck s e && dianCheck s e && xunCheck s e && fengDepositCheck s e && miOpeningCheck s e && wuCheck s e && maoCheck s e && dengCheck s e && brothersCheck s e && zhongCheck s e && duCheck s e && xiCheck s e &&
     t.moves.all (fun m => !(m.src == 1 && Routing.kind m.dst == 3) ||
       -- PilotReplay.selection separately binds every dodge to the preceding
       -- physical response ticket, ballot index and eligible recipient.

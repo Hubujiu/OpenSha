@@ -329,6 +329,7 @@ export interface Game {
   duReward?:{owner:number;holder:number;cards:readonly number[]};
   h108a?:import("./abilities/h108a.ts").State;
   xi3956?:import("./abilities/msgs-3956.ts").XiState;
+  xiMirrorReceipts?:{source:number;seq:number}[];
   lcTraps?:readonly {actor:number;card:number;name:string}[];
   cai?:import("./abilities/msgs-3807.ts").Cai3807;
   feint3833?:{actor:number;target:number;turn:number;depth:number};

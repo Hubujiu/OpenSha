@@ -1,3 +1,4 @@
+import {pilotMode} from "../contest/pilot.ts";
 import type {Game,GameEvent,Judge} from "../model.ts";
 import {isBlack} from "../cards.ts";
 import {emit} from "../zones.ts";
@@ -14,7 +15,7 @@ export type XiState={actor:number;target:number;plan?:"waiting"|"red"|"black"};
 type Board=Game & {xi3956?:XiState};
 export function xiOwner(g:Game,actor:number,index:0|1|2){
   const p=g.players[actor];
-  return !!g.scenario.identity && !g.draft && g.result===null && p?.life==="alive" &&
+  return pilotMode(g,xi) && !g.draft && g.result===null && p?.life==="alive" &&
     !!p.general && "versionKey" in p.general && p.general.versionKey===xi && has(p,xiSkills[index].key);
 }
 function publish(g:Game,actor:number,index:0|1|2,branchId:string){
@@ -36,9 +37,10 @@ function actual(g:Game,event:GameEvent){
 export function mirrorAid(g:Board,actor:number,event:GameEvent){
   const mark=xiSkills[1].key+"/"+event.seq;
   if(!xiOwner(g,actor,1) || g.xi3956?.actor!==actor || (event.type!=="damage" && event.type!=="heal") ||
-    event.actor!==g.xi3956.target || !actual(g,event) || g.turn.flags.includes(mark))return false;
+    event.actor!==g.xi3956.target || (g.scenario.ranked?.versionKey===xi && event.type==="damage" && g.players[event.actor].life!=="alive") || !actual(g,event) || g.turn.flags.includes(mark))return false;
   g.turn.flags.push(mark);
   publish(g,actor,1,event.type);
+  if(g.scenario.ranked?.versionKey===xi)(g.xiMirrorReceipts??=[]).push({source:event.seq,seq:g.sequence});
   g.stack.push(event.type==="damage"?wounds(null,actor,event.amount):{kind:"heal",actor,amount:event.amount});
   return true;
 }

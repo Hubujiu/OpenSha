@@ -330,6 +330,7 @@ function fork(g: Game): Game {
     ...(g.loyalty?{loyalty:{window:{...g.loyalty.window},ban:{...g.loyalty.ban,cards:g.loyalty.ban.cards.slice()},
       pending:g.loyalty.pending.map(r=>({...r,targets:r.targets.slice(),responses:r.responses.slice(),invalid:r.invalid.slice()}))}}:{}),
     ...(g.xi3956?{xi3956:{...g.xi3956}}:{}),
+    ...(g.scenario.ranked?.versionKey==="msgs-3956-classic"?{xiMirrorReceipts:[]}:{}),
     ...(g.cai?{cai:{...g.cai,...(g.cai.pending?{pending:{...g.cai.pending}}:{}),
       ...(g.cai.memory?{memory:{...g.cai.memory,names:g.cai.memory.names.slice()}}:{})}}:{}),
     ...(g.commandHero?{commandHero:{...g.commandHero,...(g.commandHero.shown?{shown:{...g.commandHero.shown}}:{})}}:{}),

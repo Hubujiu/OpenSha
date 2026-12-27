@@ -17,6 +17,7 @@ import {decide07} from "../tests/h207.ts";
 import {decideThird} from "../tests/h3-third.ts";
 import {giftDecision} from "../tests/gifts.ts";
 import {maoKey,decideMao,maoPrefixRuns,checkMao} from "./ranked-mao.mjs";
+import {xiKey,decideXi,xiPrefixRuns,checkXi,verifyXiHost} from "./ranked-xi.mjs";
 import {duKey,decideDu,duPrefixRuns,checkDu,verifyDuHost} from "./ranked-du.mjs";
 import {zhongKey,decideZhong,zhongPrefixRuns,checkZhong,verifyZhongHost} from "./ranked-zhong.mjs";
 import {brothersKey,decideBrothers,brothersPrefixRuns,checkBrothers,verifyBrothersHost} from "./ranked-brothers.mjs";
@@ -38,6 +39,7 @@ const sha=bytes=>createHash("sha256").update(bytes).digest("hex");
 const stateHash=g=>sha(JSON.stringify(g));
 
 const s12Runs=new Map([
+  [xiKey,{seed:91,extraSeeds:[58],decide:decideXi}],
   [duKey,{seed:31,extraSeeds:[38,27],decide:decideDu}],
   [zhongKey,{seed:1,extraSeeds:[4],decide:decideZhong}],
   [brothersKey,{seed:5,extraSeeds:[1,4],decide:decideBrothers}],
@@ -312,6 +314,7 @@ function trace(scenario,seed,inputs,run){
     if(versionKey===brothersKey)checkBrothers(g,t,action);
     if(versionKey===zhongKey)checkZhong(g,t,action);
     if(versionKey===duKey)checkDu(g,t,action);
+    if(versionKey===xiKey)checkXi(g,t,action);
     if(run && t.lcTraps?.length){
       for(const p of t.players)if(p.general!==scenario.ranked){
         const view=perspective(t,p.seat);
@@ -449,12 +452,13 @@ export function verifyRanked(runner,work){
     if(versionKey===brothersKey)verifyBrothersHost(scenario);
     if(versionKey===zhongKey)verifyZhongHost(scenario);
     if(versionKey===duKey)verifyDuHost(scenario);
+    if(versionKey===xiKey)verifyXiHost(scenario);
     if(versionKey===liKey)s12Runs.set(liKey,discoverLi(scenario));
     if(versionKey===miKey)s12Runs.set(miKey,discoverMi(scenario));
     if(versionKey===wuVersion)s12Runs.set(wuVersion,discoverWu(scenario));
     const run={seed:s12Runs.get(versionKey)?.seed??(versionKey==="msgs-4743-classic"?1:5),events:[],negatives:[],prefixes:[]};
     runs.push(run);
-    for(const {seed,inputs} of [...branchRuns(scenario),...([liKey,miKey].includes(versionKey)?[s12Runs.get(versionKey).decline]:[]),...(versionKey===wuVersion?s12Runs.get(wuVersion).prefixes:[]),...(versionKey===maoKey?maoPrefixRuns(scenario):[]),...(versionKey===dengKey?dengPrefixRuns(scenario):[]),...(versionKey===brothersKey?brothersPrefixRuns(scenario):[]),...(versionKey===zhongKey?zhongPrefixRuns(scenario):[]),...(versionKey===duKey?duPrefixRuns(scenario):[])]){
+    for(const {seed,inputs} of [...branchRuns(scenario),...([liKey,miKey].includes(versionKey)?[s12Runs.get(versionKey).decline]:[]),...(versionKey===wuVersion?s12Runs.get(wuVersion).prefixes:[]),...(versionKey===maoKey?maoPrefixRuns(scenario):[]),...(versionKey===dengKey?dengPrefixRuns(scenario):[]),...(versionKey===brothersKey?brothersPrefixRuns(scenario):[]),...(versionKey===zhongKey?zhongPrefixRuns(scenario):[]),...(versionKey===duKey?duPrefixRuns(scenario):[]),...(versionKey===xiKey?xiPrefixRuns(scenario):[])]){
       const prefix={seed,events:[]};
       prefixes.push(trace(scenario,seed,inputs,prefix));
       run.prefixes.push(prefix);
@@ -605,6 +609,47 @@ export function verifyRanked(runner,work){
       reject(i,"Mao Jie forged suit count",r=>r.moves[j-1].next.pilot.maoSuits=[0,1]);
       reject(i,"Mao Jie cancelled damage still hits",r=>r.moves[k].action.choice=r.moves[k-1].next.count-1);
     }
+    if(key===xiKey){
+      const choose=r.moves.findIndex((_,j)=>j>=4&&r.moves[j-1].next.pilot.tag==="xiChoose");
+      const judge=r.moves.findIndex((_,j)=>j>=4&&r.moves[j-1].next.pilot.tag==="xiJudge");
+      const envy=r.moves.findIndex((_,j)=>j>=4&&r.moves[j-1].next.pilot.tag==="xiEnvy");
+      const red=r.moves.findIndex((_,j)=>j>=4&&r.moves[j-1].next.pilot.tag==="xiRed");
+      const black=r.moves.findIndex((_,j)=>j>=4&&r.moves[j-1].next.pilot.tag==="xiBlack");
+      const mirror=r.moves.findIndex(e=>e.next.pilot.xiAudit?.xiMirrored?.length);
+      const pending=r.moves.findIndex(e=>e.next.pilot.xiAudit?.xiPending?.length);
+      const death=r.moves.findIndex((e,j)=>j>=4&&r.moves[j-1].next.pilot.xiAudit?.xiTarget!==undefined&&
+        e.next.people[r.moves[j-1].next.pilot.xiAudit.xiTarget].life===2&&r.moves[j-1].next.people[r.moves[j-1].next.pilot.xiAudit.xiTarget].life!==2);
+      assert.ok(choose>=4&&judge>choose&&envy>judge&&red>envy&&black>red&&mirror>=4&&pending>=4&&death>=4);
+      reject(i,"Xi Zhicai wrong initial aid target",r=>r.moves[choose].action.choice++);
+      reject(i,"Xi Zhicai changed permanent aid target",r=>r.moves[judge].next.pilot.xiAudit.xiTarget=r.moves[judge].action.actor);
+      reject(i,"Xi Zhicai lost pending mirror",r=>r.moves[pending].next.pilot.xiAudit.xiPending=[]);
+      reject(i,"Xi Zhicai forged mirror source",r=>r.moves[mirror].next.pilot.xiAudit.xiMirrored[0].source++);
+      reject(i,"Xi Zhicai forged damage source for plan",r=>r.moves[judge-1].next.pilot.xiAudit.xiJudgeSeq++);
+      reject(i,"Xi Zhicai wrong effective judgment card",r=>r.moves[envy-1].next.pilot.xiAudit.xiJudgeCard++);
+      reject(i,"Xi Zhicai wrong red recipient",r=>r.moves[red].action.choice++);
+      reject(i,"Xi Zhicai wrong black physical payment",r=>r.moves[black].action.choice++);
+      reject(i,"Xi Zhicai mirror after aid death",r=>{
+        const p=r.moves[death].next.pilot.xiAudit,source=p.xiPending[0];
+        assert.notEqual(source,undefined);p.xiMirrored=[{source,seq:p.xiSeq}];p.xiPending=[];
+      });
+      const extra=additional.find(x=>x.game.ranked.versionKey===xiKey&&x.game.ranked.seed===58);
+      assert.ok(extra);
+      for(const [label,mutate] of [
+        ["Xi Zhicai omitted second point offer",x=>{
+          const j=x.moves.findIndex(e=>e.next.pilot.xiAudit?.xiOffers?.length===2);assert.ok(j>=4);
+          x.moves[j].next.pilot.xiAudit.xiOffers.pop();
+        }],
+        ["Xi Zhicai mirror damage amount fabricated",x=>{
+          const j=x.moves.findIndex(e=>e.next.pilot.xiAudit?.xiMirrored?.length);assert.ok(j>=4);
+          const p=x.moves[j].next.pilot.xiAudit,e=p.xiHealth.find(h=>h.seq>p.xiMirrored[0].seq&&h.kind===0);
+          assert.ok(e);e.amount++;
+        }],
+        ["Xi Zhicai doubled draw to wrong target",x=>{
+          const j=x.moves.findIndex((_,k)=>k>=4&&x.moves[k-1].next.pilot.tag==="xiRed");assert.ok(j>=4);
+          x.moves[j].action.choice++;
+        }],
+      ]){const wrong=structuredClone(extra);mutate(wrong);bad.add(label,wrong);runs[i].negatives.push(label);}
+    }
     if(key===duKey){
       const post=r.moves.findIndex((_,j)=>j>=4&&r.moves[j-1].next.pilot.tag==="duPost");
       const claim=r.moves.findIndex((_,j)=>j>=4&&r.moves[j-1].next.pilot.tag==="duClaim");
@@ -749,7 +794,7 @@ export function verifyRanked(runner,work){
     if(import.meta.main && process.argv.includes("--write-evidence")){
       mkdirSync(dir,{recursive:true});
       writeFileSync(resolve(dir,name),body);
-    }else if([liKey,miKey,wuVersion,maoKey,dengKey,brothersKey,zhongKey,duKey].includes(versionKey) && !existsSync(resolve(dir,name))){
+    }else if([liKey,miKey,wuVersion,maoKey,dengKey,brothersKey,zhongKey,duKey,xiKey].includes(versionKey) && !existsSync(resolve(dir,name))){
       // Candidate still needs its first independently inspected stable receipt.
       // Actual complete/prefix/negative Lean checks above are mandatory.
       console.log(versionKey,"new draft receipt generated under CI reports; no committed acceptance receipt yet");

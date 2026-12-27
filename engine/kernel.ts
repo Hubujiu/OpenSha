@@ -96,13 +96,17 @@ function privateFrame(g:Game,ranked:boolean){
   const duTag=duStage?.stage==="answer"?"duOffer":duStage?.stage==="inspect"?"duAnswer":
     duStage?.stage==="take"?"duInspect":duStage?.stage==="post"?"duPost":duStage?.stage==="reward"?"duClaim":"";
   const duHit=duStage && "hit" in duStage?duStage.hit:undefined;
+  const xiRanked=ranked && !g.draft && g.scenario.ranked?.versionKey==="msgs-3956-classic";
+  const xiStage=xiRanked && first?.kind==="xy"?first:undefined;
+  const xiTag=xiStage?.stage==="choose"?"xiChoose":xiStage?.stage==="judge"?"xiJudge":
+    xiStage?.stage==="envy"?"xiEnvy":xiStage?.stage==="finish"?g.xi3956?.plan==="red"?"xiRed":"xiBlack":"";
   const returns=first?.kind==="guo" && first.stage==="return" && q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.card!):[];
   return {
     pilot:{
       yizan:g.h108c?.uses??0,longyuan:g.h108c?.awake??false,
       returns:g.guo?.use?[g.guo.use.card]:returns,
       pangCost:death?.target==null?0:death.cost+1,
-      tag:duTag?duTag:zhongTag?zhongTag:dengTag?dengTag:maoTag?maoTag:xunTag?xunTag:ranked && g.scenario.ranked?.versionKey==="msgs-1065-classic" && first?.kind==="h4" && first.stage==="assault"?"h4Assault":
+      tag:xiTag?xiTag:duTag?duTag:zhongTag?zhongTag:dengTag?dengTag:maoTag?maoTag:xunTag?xunTag:ranked && g.scenario.ranked?.versionKey==="msgs-1065-classic" && first?.kind==="h4" && first.stage==="assault"?"h4Assault":
         ranked && g.scenario.ranked?.versionKey==="msgs-2048-classic" && first?.kind==="h4"?
         first.stage==="envy"?"h4Envy":first.stage==="giftMenu"&&first.given===-1?"h4Draw":first.stage==="gift"?"h4Gift"+first.given:"":
         first?.kind==="deng" && first.stage==="reveal"?"dengOffer":
@@ -122,6 +126,18 @@ function privateFrame(g:Game,ranked:boolean){
       added:g.raid?.added.map(encodeAim)??[],candidates:g.raid?.choices.map(encodeAim)??[],
       extra:g.loyalty?.window.quota??0,boost:g.loyalty?.window.boost??false,
       banned:g.loyalty?.ban.cards??[],...receiptCards(g),
+      ...(xiRanked?{xiAudit:{
+        xiSeq:g.sequence,
+        xiHealth:g.events.flatMap(e=>e.type==="damage"||e.type==="heal"?[{seq:e.seq,turn:e.turn,actor:e.actor,
+          kind:e.type==="damage"?0:2,amount:e.amount,...(e.type==="damage"?{source:e.source,nature:e.nature}:{nature:""})}]:[]),
+        xiJudged:g.events.flatMap(e=>e.type==="judge"&&g.players[e.actor].general?.versionKey==="msgs-3956-classic"?[{seq:e.seq,card:e.card}]:e.type==="judgement"&&e.revealed!==null&&g.players[e.actor].general?.versionKey==="msgs-3956-classic"?[{seq:e.seq,card:e.revealed}]:[]),
+        xiPending:g.stack.flatMap(e=>e.kind==="xy"&&e.stage==="mirror"?[e.event.seq]:[]),
+        xiOffers:[...g.stack.flatMap(e=>e.kind==="xy"&&e.stage==="askPlan"?[e.event.seq]:[]),
+          ...(xiStage?.stage==="judge"?[xiStage.event.seq]:[])],
+        xiMirrored:g.xiMirrorReceipts??[],
+        ...(g.xi3956?{xiTarget:g.xi3956.target,...(g.xi3956.plan?{xiPlan:g.xi3956.plan}:{})}:{}),
+        ...(xiStage?.stage==="judge"?{xiJudgeSeq:xiStage.event.seq}:{}),
+        ...(xiStage?.stage==="envy"?{xiJudgeCard:xiStage.card}:{})}}:{}),
       ...(duRanked && g.duReward?{duOwner:g.duReward.owner,duHolder:g.duReward.holder,duCards:g.duReward.cards.slice()}:{}),
       ...(duHit && duHit.source!=null?{duSource:duHit.source,duTarget:duHit.target,duAmount:duHit.damage,
         duSlash:!!duHit.slash,...(duHit.card===undefined?{}:{duCard:duHit.card})}:{}),

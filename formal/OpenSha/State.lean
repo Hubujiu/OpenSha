@@ -142,6 +142,39 @@ structure Death where
   stop : Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
+structure XiHealth where
+  seq : Nat
+  turn : Nat
+  actor : Nat
+  kind : Nat
+  amount : Nat
+  source : Option Nat := none
+  nature : String
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure XiJudgment where
+  seq : Nat
+  card : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure XiMirror where
+  source : Nat
+  seq : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure XiAudit where
+  xiSeq : Option Nat := none
+  xiHealth : List XiHealth := []
+  xiJudged : List XiJudgment := []
+  xiPending : List Nat := []
+  xiOffers : List Nat := []
+  xiMirrored : List XiMirror := []
+  xiTarget : Option Nat := none
+  xiPlan : Option String := none
+  xiJudgeSeq : Option Nat := none
+  xiJudgeCard : Option Nat := none
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
 structure Pilot where
   yizan : Nat := 0
   longyuan : Bool := false
@@ -167,6 +200,7 @@ structure Pilot where
   xunTarget : Option (List Nat) := none
   xunCard : Option (List Nat) := none
   maoSuits : Option (List Nat) := none
+  xiAudit : Option XiAudit := none
   duOwner : Option Nat := none
   duHolder : Option Nat := none
   duCards : Option (List Nat) := none
@@ -182,6 +216,19 @@ structure Pilot where
   dengSelected : Option (List Nat) := none
   dengCount : Option Nat := none
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+namespace Pilot
+def xiSeq (p : Pilot) := (p.xiAudit.getD {}).xiSeq
+def xiHealth (p : Pilot) := (p.xiAudit.getD {}).xiHealth
+def xiJudged (p : Pilot) := (p.xiAudit.getD {}).xiJudged
+def xiPending (p : Pilot) := (p.xiAudit.getD {}).xiPending
+def xiOffers (p : Pilot) := (p.xiAudit.getD {}).xiOffers
+def xiMirrored (p : Pilot) := (p.xiAudit.getD {}).xiMirrored
+def xiTarget (p : Pilot) := (p.xiAudit.getD {}).xiTarget
+def xiPlan (p : Pilot) := (p.xiAudit.getD {}).xiPlan
+def xiJudgeSeq (p : Pilot) := (p.xiAudit.getD {}).xiJudgeSeq
+def xiJudgeCard (p : Pilot) := (p.xiAudit.getD {}).xiJudgeCard
+end Pilot
 
 structure Frame where
   revision : Nat
