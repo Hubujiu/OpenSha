@@ -49,6 +49,7 @@ export const trials = [
   {"skills":["机捷","急援"],"name":"伊籍","hp":3,"gender":"男","faction":"蜀"},
   {"skills":["妄尊","同疾"],"name":"袁术","hp":4,"gender":"男","faction":"群"},
 ] as const;
+export const pilotRoster = [{"skills":["msgs-4743-classic/sk-4744","msgs-4743-classic/sk-4745"],"name":"msgs-4743-classic","hp":4,"gender":"男","faction":"群"}] as const;
 export const roster = [
   {"skills":["奸雄","护驾"],"name":"曹操","hp":4,"gender":"男","faction":"魏"},
   {"skills":["反馈","鬼才"],"name":"司马懿","hp":3,"gender":"男","faction":"魏"},

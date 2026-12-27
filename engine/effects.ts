@@ -1,3 +1,4 @@
+import { commitFleet } from "./abilities/msgs-4743.ts";
 import { seizure } from "./abilities/seizure.ts";
 import { endurance } from "./abilities/endurance.ts";
 import { chain } from "./abilities/chain.ts";
@@ -151,6 +152,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "loseMaxHp": lose(g, e); break;
     case "skill": skill(g, e.actor, e.name); break;
     case "afterDamage": afterDamage(g, e); break;
+    case "fleetCommit": commitFleet(g,e); break;
     case "selectSkill": selectSkill(g, e); break;
     case "stars": stars(g, e); break;
     case "bequeath": bequeath(g, e); break;

@@ -1,12 +1,13 @@
 import { aliasOf,permission,hasPolicy,decide,inRange,rangeModified } from "./ruleset/permissions.ts";
 import { afterPayment, statQuery, activeName, canInvoke, distanceQuery } from "./ruleset/core.ts";
 import type { View } from "./ruleset/language.ts";
-import { catalog, roster } from "./generated.ts";
+import { fleetSkills,wangJun } from "./abilities/fleet-binding.ts";
+import { catalog, pilotRoster, roster } from "./generated.ts";
 import type { Command, Frame } from "./kernel.ts";
 import { rule } from "./vm.ts";
 
 type Person = Frame["people"][number];
-const skills = new Map<string,readonly string[]>(roster.map(h=>[h.name,h.skills]));
+const skills = new Map<string,readonly string[]>([...roster,...pilotRoster].map(h=>[h.name,h.skills]));
 const slots = new Map<string,string>(catalog.map(row=>[row[0],row[4]]));
 const tags = new Map<string,number>(catalog.map(row=>[row[0],row[6]]));
 const families=["基本","锦囊","延时","装备"] as const;
@@ -108,6 +109,9 @@ function activate(s: Frame, p: Person, name: string) {
   if (s.prompt === 5) return lord && (name === "护驾" && s.demand === 1 || name === "激将" && s.demand === 2);
   if (name === "激将") return lord;
   if (s.flags.includes(name)) return false;
+  const fleet=fleetSkills.find(x=>x.key===name);
+  if(fleet)return p.general===wangJun.versionKey && s.actor===s.owner && has(p,name) &&
+    s.people.filter(t=>t.life===0 && (fleet.min===2?t.equipment.length:t.status.linked)).length>=fleet.min;
   if (name.startsWith("rule#")) return s.book.some(r=>activeName(r.id) === name && canInvoke(r,s.actor,rulesView(s),s.flags));
   if (name === "木牛流马") return p.treasure && !!p.hand.length;
   return has(p,name) && ["苦肉","制衡","仁德","反间","青囊","结姻","离间"].includes(name);

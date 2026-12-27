@@ -137,6 +137,10 @@ function enter(g: Game, phase: Phase, checked = false) {
     if(g.scenario.training)skippedPhase(g,p,phase);
     return;
   }
+  if(phase==="play" && p.general?.versionKey){
+    const prefix=p.general.versionKey+"/";
+    g.turn.flags=g.turn.flags.filter(f=>!f.startsWith(prefix));
+  }
   emit(g, { type: "phase", actor, phase });
   if(phase==="prepare"||phase==="judge"||phase==="draw"){
     dispatch(g,{actor,point:phase==="prepare"?"准备阶段结束时":phase==="judge"?"判定阶段结束时":"摸牌阶段结束时"});

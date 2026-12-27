@@ -239,6 +239,7 @@ export type Effect =
   | { kind: "stars"; actor: Seat; remaining: CardId[]; top: CardId[]; bottom: CardId[];
       look?: number; keep?: number; title?: string; repeat?:boolean }
   | { kind: "bequeath"; actor: Seat; left: number; ids?: CardId[] }
+  | { kind: "fleetCommit"; actor:Seat; name:string; targets:Seat[] }
   | { kind: "selectSkill"; name: string; actor: Seat; cards: CardId[]; targets: Seat[] }
   | { kind: "gift"; actor: Seat; target: Seat; cards: CardId[] }
   | { kind: "guess"; actor: Seat; target: Seat; suit?: Suit }
@@ -271,7 +272,8 @@ export type DamageEffect = {
 
 export type EventData =
   | { type: "turn" | "death" | "dying" | "selected" | "penalty"; actor: Seat }
-  | { type: "skill"; actor: Seat; name: string }
+  | { type: "skill"; actor: Seat; name: string;
+      origin?:{versionKey:string;skillId:string;sourceId:"printed";branchId:string} }
   | { type: "take"; actor: Seat; target: Seat; card: CardId | null; obtain: boolean }
   | { type: "judge"; actor: Seat; name: string; card: CardId }
   | { type: "phase" | "skip"; actor: Seat; phase: Phase }

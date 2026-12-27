@@ -292,12 +292,24 @@ def canInvoke (s : Frame) (id : Nat) :=
   s.actor == s.owner && !s.flags.contains (activatedName id) &&
     Ruleset.enabled s.book s.rulesView ⟨"主动发动",s.actor,none,"","",id,none⟩ false ⟨s.actor,id⟩
 
+def fleetReady (s : Frame) (p : Person) (name : String) : Bool :=
+  p.general == "msgs-4743-classic" && s.actor == s.owner && has p name &&
+    ((name == "msgs-4743-classic/sk-4744" &&
+      (s.people.filter fun t => t.life == 0 && !t.equipment.isEmpty).length >= 2) ||
+     (name == "msgs-4743-classic/sk-4745" &&
+      s.people.any fun t => t.life == 0 && t.status.linked))
+
+theorem fleet_owner {s : Frame} {p : Person} {name : String} (h : fleetReady s p name) :
+    p.general = "msgs-4743-classic" ∧ s.actor = s.owner ∧ has p name = true := by
+  simp only [fleetReady, Bool.and_eq_true, beq_iff_eq] at h
+  exact ⟨h.1.1.1, h.1.1.2, h.1.2⟩
+
 def activate (s : Frame) (p : Person) (name : String) :=
   if s.prompt = 5 then canAsk s p name
   else if name = "激将" then p.role == 0 && has p name && s.callAllowed
   else !s.flags.contains name &&
     (if name = "木牛流马" then p.treasure && !p.hand.isEmpty
-     else (has p name && ["苦肉","制衡","仁德","反间","青囊","结姻","离间"].contains name) ||
+     else fleetReady s p name || (has p name && ["苦肉","制衡","仁德","反间","青囊","结姻","离间"].contains name) ||
        s.book.any fun r => name == activatedName r.id && canInvoke s r.id)
 
 def cardOrSkill (s : Frame) (p : Person) (c : Command) : Bool :=

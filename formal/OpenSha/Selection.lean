@@ -38,7 +38,7 @@ theorem check_iff (s t : Frame) (i : Nat) : check s t i = true ↔ Valid s t i :
 
 theorem chosen {s t : Frame} {i : Nat} (safe : s.Safe) (draft : s.prompt = 1)
     (step : Valid s t i) :
-    ∃ n ∈ Roster.names, candidate s i = some n ∧ t.generals[s.actor]? = some n ∧
+    ∃ n ∈ Roster.identityNames, candidate s i = some n ∧ t.generals[s.actor]? = some n ∧
       ∀ j, j ≠ s.actor → t.generals[j]? = s.generals[j]? := by
   have h := safe.draft
   rw [Frame.DraftOK, if_pos draft] at h

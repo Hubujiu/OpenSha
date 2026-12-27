@@ -4,7 +4,7 @@ import type { Action } from "../engine/model.ts";
 import { phases, phaseName } from "../engine/model.ts";
 import type { Perspective, VisiblePlayer } from "../engine/view.ts";
 import { def } from "../engine/zones.ts";
-import { describe, instruction, message, objective, skills, who } from "./labels.ts";
+import { describe, instruction, message, objective, skills, skillTitle, who } from "./labels.ts";
 import { brush, button, face, gold, hp, ivory, line, panel, portrait, soft } from "./pieces.tsx";
 import { flourish } from "./fx.tsx";
 import { cardCue, heroCue, shownPlay } from "./feedback.ts";
@@ -217,7 +217,7 @@ export function board(v: Perspective, width: number, height: number, s: Selectio
   function controls() {
     const list = [
       ...(variants.length > 1 ? [button("variant","用法",() => ctl.open("variant"),false,true,true)] : []),
-      ...abilities.map(a => button("skill-" + a.name,v.abilityTitles[a.name] ?? a.name,() => ctl.send(a),false,true,compact)),
+      ...abilities.map(a => button("skill-" + a.name,v.abilityTitles[a.name] ?? skillTitle(a.name),() => ctl.send(a),false,true,compact)),
       button("confirm",q?.kind === "discard" ? "弃置" : me ? "出牌" : "响应",
         () => { if (confirm) ctl.send(confirm); },true,!!confirm,compact),
       ...(fallback ? [button("pass", fallback.type === "end" ? "结束出牌" : "放弃",
@@ -302,7 +302,7 @@ export function board(v: Perspective, width: number, height: number, s: Selectio
               {inspect.partner && <Text style={{color:gold,fontSize:15}}>{"副将 · "+inspect.partner.name}</Text>}
               {c && <Text style={{color:gold,fontSize:14}}>{[counter(v,inspect),c.intel[inspect.seat]].filter(Boolean).join("  ·  ")}</Text>}
               <Text style={{ color: ivory, fontSize: 15 }}>{"体力 " + inspect.hp + "/" + inspect.maxHp + "   手牌 " + inspect.handSize + "   距离 " + inspect.distance + "   范围 " + inspect.range}</Text>
-              {inspect.general?.skills.map(k => <Text style={{ color: soft, fontSize: 15 }}>{k + " · " + (skills[k]??"")}</Text>)}
+              {inspect.general?.skills.map(k => <Text style={{ color: soft, fontSize: 15 }}>{skillTitle(k) + " · " + (skills[k]??"")}</Text>)}
               {Object.values(inspect.equipment).map(id => <View class="flex-row items-center" style={{gap:10}}>
                 {face(v.scenario.cards[id],49,70,false,true)}
                 <Text style={{ color: gold, fontSize: 15,flex:1 }}>{name(id) + " · " + describe(v.scenario.cards[id])}</Text>

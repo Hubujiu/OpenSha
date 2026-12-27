@@ -1,3 +1,4 @@
+import { fleetSkills } from "../engine/abilities/fleet-binding.ts";
 import { pip } from "../engine/cards.ts";
 import type { Card, Role, Seat } from "../engine/cards.ts";
 import { phaseName } from "../engine/model.ts";
@@ -9,7 +10,10 @@ export const objective: Record<Role, string> = {
   主公: "消灭所有反贼和内奸", 忠臣: "保护主公，清除反贼和内奸",
   反贼: "击败主公", 内奸: "活到最后，与主公单挑获胜",
 };
+export const skillTitle=(key:string)=>fleetSkills.find(s=>s.key===key)?.title??key;
 export const skills: Record<string,string> = {
+  "msgs-4743-classic/sk-4744":"出牌阶段限一次。选至少两名装备区有牌的角色，各摸一张。",
+  "msgs-4743-classic/sk-4745":"出牌阶段限一次。选至少一名横置角色，全部解除横置并翻回正面，再依次受到一点火焰伤害。",
   奸雄: "受到伤害后，可获得造成伤害的牌。", 护驾: "身为主公时，可请魏将代为出闪。",
   反馈: "受伤后可获得来源的一张牌。", 鬼才: "判定生效前可用手牌替换判定牌。",
   刚烈: "受伤后可判定，非红桃令来源弃两张手牌或受伤。", 突袭: "放弃摸牌，改拿至多两人的各一张手牌。",

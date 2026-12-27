@@ -116,7 +116,7 @@ export function encode(match: Match): string {
 export function restore(scenario: Scenario, text: string): Match {
   if (text.length > 12_000_000) throw new Error("Save too large");
   const data = JSON.parse(text);
-  const legacy = data?.version === 1 && !scenario.contest && scenario.rulePack === undefined;
+  const legacy = data?.version === 1 && !scenario.identity?.generals.some(h=>h.versionKey) && !scenario.contest && scenario.rulePack === undefined;
   if ((!legacy && (data?.version !== 2 || scenario.contest) && data?.version !== VERSION) || !Number.isInteger(data.seed) ||
       data.scenario !== scenario.id || !Array.isArray(data.moves) || data.moves.length > 50000) {
     throw new Error("Unsupported save");

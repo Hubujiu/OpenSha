@@ -110,3 +110,12 @@ export function heroVoiceQueue(assets: readonly VoiceAsset[], capacity = 160) {
   function finish(ticket: VoiceTicket) { if (isCurrent(ticket)) current = undefined }
   return { reset,exit,setMuted,observe,take,isCurrent,finish };
 }
+
+// Consume committed Perspective events only. No player, hand, scenario or
+// draft lookup. Reset the queue to the restored event watermark before observe.
+export function publicVoiceEvents(matchId:string,events:readonly import("../engine/model.ts").GameEvent[]):VoiceEvent[]{
+  return events.map(event=>({
+    matchId,seq:event.seq,committed:true,visibility:"public",
+    ...(event.type==="skill" && event.origin ? {address:{kind:"skill" as const,...event.origin}}:{}),
+  }));
+}

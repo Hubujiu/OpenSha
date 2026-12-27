@@ -3,7 +3,7 @@ import { discardPlan,hasHandRules } from "./ruleset/permissions.ts";
 import { statQuery, listens, activeEvent, activeName, canInvoke } from "./ruleset/core.ts";
 import { statusMatches } from "./status.ts";
 import { actionCode, lifeCode, promptCode, results, roleCode } from "./codes.ts";
-import { catalog, phases, roster } from "./generated.ts";
+import { catalog, phases, pilotRoster, roster } from "./generated.ts";
 import type { Action, Game } from "./model.ts";
 import { rule } from "./vm.ts";
 import { hand, stored, delay, gear, trash, table, deck } from "./movement.ts";
@@ -36,7 +36,7 @@ export function project(g: Game) {
     const pending = (q?.kind === "rescue" && q.target === i) ||
       g.stack.some(e => e.kind === "rescue" && e.target === i);
     return {
-      general:p.general?.name ?? "", slots:Object.keys(p.equipment),
+      general:p.general?.versionKey ?? p.general?.name ?? "", slots:Object.keys(p.equipment),
       role:roleCode[p.role], hp:p.hp, cap:p.maxHp, life:lifeCode[p.life],
       hand:p.hand, equipment:Object.values(p.equipment), storage:p.storage,
       delays:p.delays.map(d=>d.card),
@@ -57,7 +57,7 @@ export function project(g: Game) {
     first:g.first, result, prompt:q ? promptCode[q.kind] : 0, actor:q?.actor ?? 0, count,
     aidedTarget:q?.kind==="assist" && q.request.kind==="lordAttack"?q.request.target:0,
     demand, patient:q?.kind === "rescue" ? q.target : 0, flags:g.turn.flags, callAllowed, slashReply, followUps,
-    pool:g.draft?.pool.map(row=>row.map(h=>h.name)) ?? [],
+    pool:g.draft?.pool.map(row=>row.map(h=>h.versionKey??h.name)) ?? [],
     keji:q?.kind === "pick" && q.keji === true,
     receipts:g.receipts??[],windows:windows(g), transfers:g.transfers, deaths:g.deaths, initialOrder:g.initialOrder, ticks:g.ticks, round:g.turn.round, anchor:g.turn.anchor,
     extra:g.turn.extra, extras:[...g.extraTurns].reverse(),
@@ -84,7 +84,7 @@ export class KernelViolation extends Error {
 function requireRule(ok: unknown, reason: string): asserts ok {
   if (!ok) throw new KernelViolation(reason);
 }
-const heroes = new Map<string,number>(roster.map(h=>[h.name,h.hp]));
+const heroes = new Map<string,number>([...roster,...pilotRoster].map(h=>[h.name,h.hp]));
 heroes.set("",0);
 const kejiOwners = new Set<string>(roster.filter(h=>h.skills.some(name=>name === "克己")).map(h=>h.name));
 const canSkip = (s:Frame) => kejiOwners.has(s.people[s.actor]?.general) && !s.flags.includes("usedAttack");

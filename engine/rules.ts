@@ -1,3 +1,4 @@
+import { fleetActions } from "./abilities/msgs-4743.ts";
 import { dragonForms } from "./abilities/soul.ts";
 import { aliases } from "./generated.ts";
 import { barred } from "./abilities/vows.ts";
@@ -344,6 +345,7 @@ function activeSkills(g: Game, p: Player) {
   const males = others.filter(t => shownGeneral(t)?.gender === "男");
   const own = p.hand.length + Object.keys(p.equipment).length;
   const ready = (name: string) => has(p, name) && !g.turn.flags.includes(name);
+  if (p.general?.versionKey)out.push(...fleetActions(g,p));
   if (ready("苦肉")) out.push("苦肉");
   if (g.scenario.training && ready("机捷") && g.drawPile.length+g.discardPile.length)out.push("机捷");
   if(g.scenario.training)activeTalents(g,p,out);

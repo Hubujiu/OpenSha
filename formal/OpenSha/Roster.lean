@@ -39,7 +39,15 @@ def roster : List Hero := [
   ⟨"貂蝉","群","女",3,["离间","闭月"]⟩]
 
 def names := roster.map Hero.name
-def lookup (name : String) := roster.find? (fun h => h.name == name)
+-- Kernel identifiers for opt-in identity pilots are version keys.
+-- The historical roster and contest pool remain unchanged.
+def pilot : List Hero := [
+  ⟨"msgs-4743-classic","群","男",4,
+    ["msgs-4743-classic/sk-4744","msgs-4743-classic/sk-4745"]⟩]
+
+def identityNames := names ++ pilot.map Hero.name
+theorem identity_unique : identityNames.Nodup := by decide
+def lookup (name : String) := (roster ++ pilot).find? (fun h => h.name == name)
 def base (name : String) := ((lookup name).map Hero.hp).getD 0
 def has (name skill : String) : Bool := ((lookup name).map (·.skills.contains skill)).getD false
 

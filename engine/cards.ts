@@ -1,3 +1,4 @@
+import { pilotRoster } from "./generated.ts";
 import { loadPack } from "./ruleset/pack.ts";
 import { planFor } from "./contest/types.ts";
 import type { Contest } from "./contest/types.ts";
@@ -11,6 +12,7 @@ export type Nature = "normal" | "fire" | "thunder";
 export type Slot = "weapon" | "armor" | "offensive" | "defensive" | "treasure";
 export type Role = "主公" | "忠臣" | "反贼" | "内奸";
 export type General = {
+  readonly versionKey?: string;
   readonly name: string;
   readonly hp: number;
   readonly gender: "男" | "女";
@@ -94,10 +96,18 @@ export function checkScenario(s: Scenario) {
         s.cards.length < 4*s.seats.length+plan.firstCards+plan.lastCards-8)
       throw new Error("Invalid contest setup");
   }
+  for(const h of s.identity?.generals??[]){
+    const pilot=pilotRoster.find(row=>row.name===(h.versionKey??h.name));
+    if(!pilot && h.versionKey===undefined)continue;
+    if(!pilot || pilot.name!==h.versionKey || h.portable!==undefined ||
+       h.hp!==pilot.hp || h.faction!==pilot.faction || h.gender!==pilot.gender ||
+       h.skills.length!==pilot.skills.length || pilot.skills.some((key,i)=>key!==h.skills[i]))
+      throw new Error("Unknown or mismatched identity pilot");
+  }
   if (s.identity && (s.identity.roles.length !== s.seats.length ||
       s.identity.roles.filter(r => r === "主公").length !== 1 ||
       s.identity.generals.length < s.seats.length ||
-      new Set(s.identity.generals.map(h => h.name)).size !== s.identity.generals.length ||
+      new Set(s.identity.generals.map(h => h.versionKey??h.name)).size !== s.identity.generals.length ||
       s.identity.generals.some(h => !count(h.hp, 1)))) throw new Error("Invalid identity setup");
   if (!s.id || new Set(s.seats.map(p => p.team)).size < 2 ||
       s.seats.some(p => !count(p.team) || !count(p.maxHp, 1)) ||

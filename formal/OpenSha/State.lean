@@ -51,7 +51,7 @@ def loadout (p : Person) (rs : List Conversions.Receipt) : Bool :=
   (p.slots == p.equipment.map Deck.gear) && decide p.slots.Nodup &&
   decide ("" ∉ p.slots) && (p.treasure == p.slots.contains "treasure") &&
   (p.delays.zip p.delayKinds).all (fun d => Conversions.delay rs d.1 d.2) &&
-  (p.general == "" || Roster.names.contains p.general) && (p.base == Roster.base p.general)
+  (p.general == "" || Roster.identityNames.contains p.general) && (p.base == Roster.base p.general)
 
 structure Loadout (p : Person) (rs : List Conversions.Receipt) : Prop where
   correspondence : p.slots = p.equipment.map Deck.gear
@@ -59,7 +59,7 @@ structure Loadout (p : Person) (rs : List Conversions.Receipt) : Prop where
   equipped : "" ∉ p.slots
   treasure : p.treasure = p.slots.contains "treasure"
   delay : ∀ pair ∈ p.delays.zip p.delayKinds, Conversions.delay rs pair.1 pair.2 = true
-  known : p.general = "" ∨ p.general ∈ Roster.names
+  known : p.general = "" ∨ p.general ∈ Roster.identityNames
   base : p.base = Roster.base p.general
 
 theorem loadout_iff (p : Person) (rs : List Conversions.Receipt) : p.loadout rs = true ↔ p.Loadout rs := by
@@ -254,7 +254,7 @@ order. Each seat has three disjoint candidates, and no cards are dealt yet. -/
 def validDraft (s : Frame) : Bool :=
   if s.prompt = 1 then
     s.pool.length == s.people.length && s.pool.all (fun xs => xs.length == 3) &&
-    decide s.pool.flatten.Nodup && s.pool.flatten.all Roster.names.contains &&
+    decide s.pool.flatten.Nodup && s.pool.flatten.all Roster.identityNames.contains &&
     decide (s.revision < s.people.length) && s.count == 3 &&
     s.actor == (s.first + s.revision) % s.people.length &&
     s.generals[s.actor]? == some "" && s.generals.count "" + s.revision == s.people.length &&
@@ -266,7 +266,7 @@ def validDraft (s : Frame) : Bool :=
 def DraftOK (s : Frame) : Prop :=
   if s.prompt = 1 then
     s.pool.length = s.people.length ∧ (∀ xs ∈ s.pool, xs.length = 3) ∧
-    s.pool.flatten.Nodup ∧ (∀ name ∈ s.pool.flatten, name ∈ Roster.names) ∧
+    s.pool.flatten.Nodup ∧ (∀ name ∈ s.pool.flatten, name ∈ Roster.identityNames) ∧
     s.revision < s.people.length ∧ s.count = 3 ∧
     s.actor = (s.first + s.revision) % s.people.length ∧
     s.generals[s.actor]? = some "" ∧ s.generals.count "" + s.revision = s.people.length ∧

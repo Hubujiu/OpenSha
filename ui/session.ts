@@ -1,3 +1,5 @@
+import { enableHeroPilot } from "../content/hero-pilot.ts";
+import { pilotIdentity } from "../standard/hero-pilot.ts";
 import { localRulePack } from "../content/selected.ts";
 import { chooseBotAction } from "../engine/bot.ts";
 import { encode, newMatch, restore, submit, trySubmit } from "../engine/match.ts";
@@ -22,15 +24,16 @@ export const lineup:Contest[]=[
 export const layouts = [4, 5, 6, 7, 8].map(n => identity(n)).concat(identity(8, true))
   .map(s=>localRulePack === undefined ? s : sealScenario({...s,rulePack:localRulePack}))
   .concat(lineup.map(key=>contest(key,localRulePack)));
-export const layoutName = (index: number) => index>=6 ? forms[lineup[index-6]][0] :
+const pilot=pilotIdentity(5,undefined,localRulePack);
+export const layoutName = (index: number) => enableHeroPilot && index===1 ? "5 人试点" : index>=6 ? forms[lineup[index-6]][0] :
   index === 5 ? "8 人双内" : (4 + index) + " 人";
 export const serialize = encode;
-export const layoutIndex=(s:Scenario)=>layouts.findIndex(l=>s.contest ? s.contest===l.contest : s.id===l.id);
+export const layoutIndex=(s:Scenario)=>s.id===pilot.id?1:layouts.findIndex(l=>s.contest ? s.contest===l.contest : s.id===l.id);
 
 export function load(text: string) {
   if (text.length > 12_000_000) throw new Error("Save too large");
   const { scenario } = JSON.parse(text);
-  const layout = layouts.find(l => l.id === scenario)??contestById(scenario,localRulePack);
+  const layout = scenario===pilot.id?pilot:layouts.find(l => l.id === scenario)??contestById(scenario,localRulePack);
   if (!layout) throw new Error("Unknown save format");
   return restore(layout, text);
 }
@@ -88,7 +91,7 @@ export function draftBots(m: Match) {
 }
 
 export function startTable(index: number, seed: number,opener=0) {
-  const game=layouts[index];
+  const game=enableHeroPilot && index===1?pilot:layouts[index];
   if(opener && game.contest!=="auction")throw new Error("Unexpected bid");
   return draftBots(newMatch(opener?contest("auction",localRulePack,opener):game, seed));
 }

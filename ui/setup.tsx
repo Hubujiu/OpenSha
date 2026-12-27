@@ -2,7 +2,7 @@ import { Text, View } from "nsh";
 import type { Perspective } from "../engine/view.ts";
 import { initialHp } from "../engine/codes.ts";
 import { brush, button, gold, hp, ivory, line, panel, portrait, soft } from "./pieces.tsx";
-import { objective, skills } from "./labels.ts";
+import { objective, skills, skillTitle } from "./labels.ts";
 import { groups,layoutName, layouts } from "./session.ts";
 import { forms } from "../standard/contest.ts";
 import { contestHp } from "../engine/contest/opening.ts";
@@ -134,7 +134,7 @@ export function draft(v: Perspective, width: number, height: number, select: (i:
             <View class="flex-1" style={{gap:tiny?3:7}}>
               <Text style={{color:ivory,fontFamily:brush,fontSize:width<420?18:tiny?21:25}}>{h.name}</Text>
               {health(h.hp)}
-              <Text style={{color:gold,fontSize:width<420?12:14,numberOfLines:2}}>{h.skills.join(" · ")}</Text>
+              <Text style={{color:gold,fontSize:width<420?12:14,numberOfLines:2}}>{h.skills.map(skillTitle).join(" · ")}</Text>
             </View>
           </View>)}
       </View>
@@ -160,7 +160,7 @@ export function draft(v: Perspective, width: number, height: number, select: (i:
             <Text style={{color:ivory,fontFamily:brush,fontSize:24}}>{h.name}</Text>
             {health(h.hp)}
           </View>
-          {h.skills.map(s => <Text style={{ color:soft,fontSize:13,lineHeight:17 }}>{s + " · " + skills[s]}</Text>)}
+          {h.skills.map(s => <Text style={{ color:soft,fontSize:13,lineHeight:17 }}>{skillTitle(s) + " · " + skills[s]}</Text>)}
         </View>
       </View> : <View testID={"general-" + i} role="button" accessibilityLabel={"选择" + h.name}
         onPress={() => select(i)} class="items-center active:opacity-70"
@@ -169,7 +169,7 @@ export function draft(v: Perspective, width: number, height: number, select: (i:
         {portrait(h,size,artHeight,true)}
         <Text style={{ color: ivory, fontFamily: brush, fontSize: narrow ? 24 : tiny ? 22 : 31 }}>{h.name}</Text>
         {health(h.hp)}
-        <Text style={{ color: gold, fontSize: narrow ? 12 : 15 }}>{h.skills.join(" · ")}</Text>
+        <Text style={{ color: gold, fontSize: narrow ? 12 : 15 }}>{h.skills.map(skillTitle).join(" · ")}</Text>
         {!tiny && !narrow && <View style={{ width: size, gap: 4 }}>
           {h.skills.map(s => <Text style={{ color: soft, fontSize: 13, lineHeight: 18 }}>{skills[s]}</Text>)}
         </View>}

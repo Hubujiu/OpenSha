@@ -361,3 +361,4 @@ const {verifyTrials}=await import("./verify-trials.mjs");
 verifyTrials(runner,work);
 const {verifySelections}=await import("./verify-selections.mjs");
 verifySelections(runner,work);
+execFileSync(process.execPath,["tools/verify-hero-pilot.mjs"],{cwd:root,stdio:"inherit"});
