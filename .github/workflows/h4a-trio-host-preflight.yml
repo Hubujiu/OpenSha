@@ -1,0 +1,31 @@
+name: OpenSha exact three explicit bindings actual host preflight
+on:
+  push:
+    branches: ['dot/h4a-trio-host-preflight']
+    paths: ['.github/workflows/h4a-trio-host-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  actual-host-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 51d3e6624b331b6d195935b35f23657c9b4cf69e
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Actual separate Guo Cao Man Game host checks without Lean
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin 2fb0547006846b771b5b43554c658e3e1034fd27
+          git show 2fb0547006846b771b5b43554c658e3e1034fd27:tools/h4a-trio-host-only.mjs > tools/h4a-trio-host-only.mjs
+          git rev-parse HEAD HEAD^{tree}
+          node --experimental-strip-types tools/h4a-trio-host-only.mjs
+          rm tools/h4a-trio-host-only.mjs
+          git diff --exit-code HEAD
