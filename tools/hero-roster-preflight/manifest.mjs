@@ -27,7 +27,7 @@ function comments(text){assert.ok(typeof text==="string"&&text.length<=1000&&tex
 export function parseManifest(raw,trustedSha){
  matches(trustedSha,digest,"independently trusted manifest SHA256");
  assert.equal(hash(raw),trustedSha,"manifest bytes do not match trusted SHA256");
- const m=JSON.parse(raw.toString("utf8"));exact(m,Object.hasOwn(m,"statusExtension")?["schema","scope","baseline","candidate","append","fixtureComment","statusExtension"]:["schema","scope","baseline","candidate","append","fixtureComment"],"manifest");
+ const m=JSON.parse(raw.toString("utf8"));exact(m,["schema","scope","baseline","candidate","append","fixtureComment",...(Object.hasOwn(m,"statusExtension")?["statusExtension"]:[]),...(Object.hasOwn(m,"registryImportPlacement")?["registryImportPlacement"]:[])],"manifest");
  assert.equal(m.schema,"opensha-roster-scope/1");matches(m.scope,/^[a-z0-9-]{1,80}$/,"scope");
  const b=exact(m.baseline,["commit","tree","rows","rosterSha256","active","profiles"],"baseline");
  const t=exact(m.candidate,["commit","tree"],"candidate");
@@ -50,6 +50,11 @@ export function parseManifest(raw,trustedSha){
  }
  const all=[...b.profiles,...m.append.map(a=>a.profile)];unique(all.map(p=>p.path),"binding paths");unique(all.map(p=>p.alias??p.hero),"effective hero identifiers");unique([...b.active,...m.append.map(a=>a.row.name)],"candidate scope keys");
  exact(m.fixtureComment,["from","to"],"fixture comment");comments(m.fixtureComment.from);comments(m.fixtureComment.to);
+ if(Object.hasOwn(m,"registryImportPlacement")){
+   assert.equal(m.registryImportPlacement,"file-start","only exact explicit file-start import placement");
+   assert.equal(m.scope,"i41-guo-cao-man","reviewed scope only");
+   assert.equal(b.rows,41);assert.deepEqual(m.append.map(a=>a.row.name),["msgs-2846-classic","msgs-1642-classic","msgs-3300-classic"],"reviewed exact scope file-start");
+ }
  const xiaScope=m.append.some(a=>a.row.name==="msgs-14396-classic"),manScope=m.append.some(a=>a.row.name==="msgs-3300-classic");
  const oldStatus=[{operation:"chain",code:0},{operation:"release",code:1},{operation:"faceUp",code:2},{operation:"absorb",code:3},{operation:"jushou",code:4}],xiaStatus=[{operation:"xiaFlip",code:5},{operation:"xiaRestore",code:6}];
  if(xiaScope||manScope)assert.ok(Object.hasOwn(m,"statusExtension")&&m.statusExtension,"explicit status extension required");
@@ -69,7 +74,7 @@ export function options(m){
  baselineRows:m.baseline.rows,baselineActive:m.baseline.active,baselineRosterSha256:m.baseline.rosterSha256,
  priorBindings:m.baseline.profiles.map(p=>[p.path,p.blob]),
  priorAppend:"const appended=["+m.baseline.profiles.map(profileExpr).join(",")+"] as const;",
- fixtureCommentFrom:m.fixtureComment.from,fixtureCommentTo:m.fixtureComment.to};
+ fixtureCommentFrom:m.fixtureComment.from,fixtureCommentTo:m.fixtureComment.to,registryImportPlacement:m.registryImportPlacement};
 }
 export function checkManifest(raw,sha,readBaseline,readCandidate){
  const m=parseManifest(raw,sha),report=checkConfiguredAppend(readBaseline,readCandidate,m.scope,options(m));

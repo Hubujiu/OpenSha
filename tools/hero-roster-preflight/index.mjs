@@ -152,7 +152,7 @@ const genLine=rows=>"export const pilotRoster = "+JSON.stringify(rows)+" as cons
 const leanRow=r=>"  ⟨"+JSON.stringify(r.name)+","+JSON.stringify(r.faction)+","+JSON.stringify(r.gender)+","+r.hp+","+JSON.stringify(r.skills)+"⟩";
 const tail37=additions.at(-1);
 export function checkConfiguredAppend(readBaseline,readCandidate,scope,config){
- const {specs,baselineRows,baselineActive,priorBindings,priorAppend,fixtureCommentFrom,fixtureCommentTo,baselineRosterSha256,verifiedSuffix}=config;
+ const {specs,baselineRows,baselineActive,priorBindings,priorAppend,fixtureCommentFrom,fixtureCommentTo,baselineRosterSha256,verifiedSuffix,registryImportPlacement}=config;
  const errs=[],bad=(code,path,detail)=>errs.push({code,path,detail}),req=(ok,code,path,detail)=>{if(!ok)bad(code,path,detail);};
  const inspect=(fn,code,path)=>{try{return fn()}catch(e){bad(code,path,String(e.message));return null;}};
  const base=inspect(()=>roster(readBaseline(generated)),"baseline37-invalid",generated);
@@ -176,7 +176,8 @@ export function checkConfiguredAppend(readBaseline,readCandidate,scope,config){
  inspect(()=>{
   const old=readBaseline(registry),next=readCandidate(registry);
   const newAppend=priorAppend.replace("] as const;",","+specs.map(s=>s.profile).join(",")+"] as const;");
-  const withImports=uniqueReplace(old,oldH4,specs.map(s=>s.imported).join("\n")+"\n"+oldH4);
+  const imports=specs.map(s=>s.imported).join("\n")+"\n";
+  const withImports=registryImportPlacement==="file-start"?imports+old:uniqueReplace(old,oldH4,imports+oldH4);
   req(next===uniqueReplace(withImports,priorAppend,newAppend),"registry37-not-append-only",registry,"preserve all old registry/active order and mode/profile checks, append exact new binding only");
  },"registry37-invalid",registry);
  for(const [path,sha] of [...priorBindings,...specs.map(s=>s.binding)])inspect(()=>req(blob(readCandidate(path))===sha,"binding-bytes-changed",path,"exact producer binding expected"),"binding-missing",path);

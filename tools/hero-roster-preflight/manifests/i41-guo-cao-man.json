@@ -266,5 +266,6 @@
         "blob": "ee4c94a3e9fe444523bded7dcdb2141c850a5bde"
       }
     ]
-  }
+  },
+  "registryImportPlacement": "file-start"
 }

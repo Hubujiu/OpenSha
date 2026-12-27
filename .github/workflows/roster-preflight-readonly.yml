@@ -34,7 +34,7 @@ jobs:
           node tools/hero-roster-preflight/manifest.mjs --manifest tools/hero-roster-preflight/manifests/i39-hao.json --manifest-sha ea6a6d19b000484d0b44148ec0f8c7dbc2bb1399e920fbab58848f629613c3a8 --head ed33f9a02985b8fd9f8f367cba17908419ca9a66 --checkout ed33f9a02985b8fd9f8f367cba17908419ca9a66
           node tools/hero-roster-preflight/manifest.mjs --manifest tools/hero-roster-preflight/manifests/i40-mou-xia.json --manifest-sha b669e5c5215faed03bd2c2d0593516eeba0b2e52d4770479cad81962279d4cd7 --head 66483afd53f14998693e4fb0d88c675da39413c7 --checkout 66483afd53f14998693e4fb0d88c675da39413c7
           node tools/hero-roster-preflight/manifest.mjs --manifest tools/hero-roster-preflight/manifests/i40-mou-xia-typecheck-fix.json --manifest-sha e59a7b870a4ae0a9cf25b474044630f3c6b3ef041acea89d9090d04dc143e65f --head a21ac40060d658e16c573fac8dbe2fbb87ddd7c7 --checkout a21ac40060d658e16c573fac8dbe2fbb87ddd7c7
-          node tools/hero-roster-preflight/manifest.mjs --manifest tools/hero-roster-preflight/manifests/i41-guo-cao-man.json --manifest-sha f2d073836f213b0505605be06f95e5d066fa716fbdb1b92bbf2b139d09b3bcd4 --head 51d3e6624b331b6d195935b35f23657c9b4cf69e --checkout 51d3e6624b331b6d195935b35f23657c9b4cf69e
+          node tools/hero-roster-preflight/manifest.mjs --manifest tools/hero-roster-preflight/manifests/i41-guo-cao-man.json --manifest-sha aafbbf02bfa4a4c62f9c25e1be3baf6cc5e256be3156fc2a8f696b142597c354 --head 51d3e6624b331b6d195935b35f23657c9b4cf69e --checkout 51d3e6624b331b6d195935b35f23657c9b4cf69e
           set +e
           node tools/hero-roster-preflight/index.mjs --head f299dfdbe0c83a69130da26a17a61fcd911f805d --checkout da12554669dce4f44ea4fdb02e1fa0578bb57523 --scope mou
           code=$?

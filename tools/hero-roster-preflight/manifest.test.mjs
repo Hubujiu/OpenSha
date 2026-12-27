@@ -98,7 +98,7 @@ test("actual typecheck-repair tree keeps exact old4 rejection and all status evi
 });
 
 const h4aRaw=readFileSync(new URL("./manifests/i41-guo-cao-man.json",import.meta.url));
-const h4aTrusted="f2d073836f213b0505605be06f95e5d066fa716fbdb1b92bbf2b139d09b3bcd4",h4aHead="51d3e6624b331b6d195935b35f23657c9b4cf69e";
+const h4aTrusted="aafbbf02bfa4a4c62f9c25e1be3baf6cc5e256be3156fc2a8f696b142597c354",h4aHead="51d3e6624b331b6d195935b35f23657c9b4cf69e";
 const verified41=p=>gitRead(root,repairedHead,p),h4a=p=>gitRead(root,h4aHead,p);
 test("actual verified41 to 44 explicit three independent binding source and reviewed status7",()=>{
  const r=runManifest(root,h4aRaw,h4aTrusted,h4aHead,h4aHead);
@@ -118,4 +118,13 @@ test("44 rejects scope omissions, old status4/5/6 reuse and modification to exac
  r=checkManifest(h4aRaw,h4aTrusted,verified41,oldDriver);assert.equal(r.passed,false);has(r,"status-extension-mismatch");
  const gen="engine/generated.ts",wrongOld=p=>{const s=h4a(p);if(p!==gen)return s;const rows=roster(s),a=structuredClone(rows);a[40].hp=3;return s.replace("export const pilotRoster = "+JSON.stringify(rows)+" as const;","export const pilotRoster = "+JSON.stringify(a)+" as const;");};
  r=checkManifest(h4aRaw,h4aTrusted,verified41,wrongOld);assert.equal(r.passed,false);has(r,"old37-roster-prefix-changed");
+});
+
+test("44 registry exact declared file-start only; relocation not silently approved",()=>{
+ let m=JSON.parse(h4aRaw);m.registryImportPlacement="arbitrary";let b=bytes(m);assert.throws(()=>parseManifest(b,hash(b)),/only exact explicit/);
+ m=JSON.parse(h4aRaw);delete m.registryImportPlacement;b=bytes(m);let r=checkManifest(b,hash(b),verified41,h4a);assert.equal(r.passed,false);has(r,"registry37-not-append-only");
+ const prev=p=>p==="standard/hero-pilot.ts"?h4a(p).replace('const h4Pilots=[...h4Heroes,...appended];','const h4Pilots=[...appended,...h4Heroes];'):h4a(p);
+ r=checkManifest(h4aRaw,h4aTrusted,verified41,prev);assert.equal(r.passed,false);has(r,"registry37-not-append-only");
+ const duplicate=p=>p==="standard/hero-pilot.ts"?h4a(p).split("\n")[0]+"\n"+h4a(p):h4a(p);
+ r=checkManifest(h4aRaw,h4aTrusted,verified41,duplicate);assert.equal(r.passed,false);has(r,"registry37-not-append-only");
 });
