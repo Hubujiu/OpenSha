@@ -1,0 +1,250 @@
+{
+  "schema": "opensha-roster-preflight-receipt/1",
+  "tool": {
+    "head": "aaebe555f48bb5e2a89723fc2bde334d440b8161",
+    "tree": "0ec26fb9b9d03260f5865344cdd99b08b880a26c",
+    "manifestSha256": "bd26b70d910e57f044d1ea2c5c459df1bc084db15048aa6c1df91e9b93e67c38"
+  },
+  "run": 52165513248,
+  "job": 161308152919,
+  "tests": {
+    "total": 40,
+    "pass": 40,
+    "fail": 0,
+    "unchangedPrior": 38
+  },
+  "actual": {
+    "case": "manifest-49-chen-type-repair-structure",
+    "report": {
+      "schema": "opensha-pilot-roster-preflight/1",
+      "scope": "i48-chen",
+      "passed": true,
+      "errors": [],
+      "qualification": "structure-only, not code/proof or hero signoff",
+      "baselineRows": 48,
+      "candidateRows": 49,
+      "expectedRows": 49,
+      "statusExtension": {
+        "prior": [
+          {
+            "operation": "chain",
+            "code": 0
+          },
+          {
+            "operation": "release",
+            "code": 1
+          },
+          {
+            "operation": "faceUp",
+            "code": 2
+          },
+          {
+            "operation": "absorb",
+            "code": 3
+          },
+          {
+            "operation": "jushou",
+            "code": 4
+          },
+          {
+            "operation": "xiaFlip",
+            "code": 5
+          },
+          {
+            "operation": "xiaRestore",
+            "code": 6
+          },
+          {
+            "operation": "manFlip",
+            "code": 7
+          },
+          {
+            "operation": "sunLiuFlip",
+            "code": 9
+          }
+        ],
+        "added": [
+          {
+            "operation": "chenFlip",
+            "code": 8
+          }
+        ],
+        "evidence": [
+          {
+            "path": "engine/abilities/chen-judge-check.ts",
+            "blob": "96f3e5440297e23078ccba3b021047a6aee7b9d6"
+          },
+          {
+            "path": "engine/abilities/chen-judge-ledger.ts",
+            "blob": "5228f0cb238c08c58f44cff50d9fea281ce207f3"
+          },
+          {
+            "path": "engine/abilities/h4b-chen-binding.ts",
+            "blob": "4f1e1d034fe7ce5b7cd87b31ee5e12d1738ea550"
+          },
+          {
+            "path": "engine/abilities/h4b-chen.ts",
+            "blob": "1c7dc031ce083ff176a94c735abd40da375c6d47"
+          },
+          {
+            "path": "engine/abilities/msgs-3338.ts",
+            "blob": "a14e2ba8e87ac0af5c8e48b7ae2f4f71a3c7a52a"
+          },
+          {
+            "path": "engine/abilities/pilot-contract.ts",
+            "blob": "c18a1b4c76f3e909f64e28a9b886fe25697e17bf"
+          },
+          {
+            "path": "engine/cards.ts",
+            "blob": "93cd911d0a8615c52f1d54e7d08516f2f1a56095"
+          },
+          {
+            "path": "engine/effects.ts",
+            "blob": "cfe471f8572e8ba89326bbb085af612fd83ee51d"
+          },
+          {
+            "path": "engine/game.ts",
+            "blob": "efb4649a3c5b6fe1050663d7a3e937351603ff65"
+          },
+          {
+            "path": "engine/generated.ts",
+            "blob": "b5ebad40e0103daa7b0473c16909f08cd87c1fc1"
+          },
+          {
+            "path": "engine/intent.ts",
+            "blob": "46092c748bc03e1e0dfa900602436698a66f448c"
+          },
+          {
+            "path": "engine/judge.ts",
+            "blob": "4aa5dfa2ffa5aaf4284416bf936a5605cb7031a8"
+          },
+          {
+            "path": "engine/kernel.ts",
+            "blob": "53a0194374415f09fcbc7f0195229c3dcb6816b2"
+          },
+          {
+            "path": "engine/model.ts",
+            "blob": "79113abd009ba0f23772bb30ab16887ec906f2df"
+          },
+          {
+            "path": "engine/rules.ts",
+            "blob": "5c0ad60751bce0bcf70d3711c52c2fe2f46c253f"
+          },
+          {
+            "path": "engine/skills.ts",
+            "blob": "70aa3b45f9d5ba3e15286b667b0bd9e484e69e2f"
+          },
+          {
+            "path": "engine/status.ts",
+            "blob": "def9b0987c2102b5b7cb062963c42beded668b7d"
+          },
+          {
+            "path": "engine/zones.ts",
+            "blob": "13a34770284e0b26d3b332c96608c21884eb1957"
+          },
+          {
+            "path": "formal/Audit.lean",
+            "blob": "a6d3de6f85cd14afe9daa1ab2d6d7bd414cb920c"
+          },
+          {
+            "path": "formal/OpenSha.lean",
+            "blob": "7f2f2cc5df160a9f01f8afb0a4e9e2fe51f30fb7"
+          },
+          {
+            "path": "formal/OpenSha/Chen.lean",
+            "blob": "1352741b3d60e2c71a8e68b2c8af9262fa01cb90"
+          },
+          {
+            "path": "formal/OpenSha/Intent.lean",
+            "blob": "67d776952014384c78ffdb9fb4bceef7d5487092"
+          },
+          {
+            "path": "formal/OpenSha/Kernel.lean",
+            "blob": "004946e144281467a3650e2db412075fa0a1a01c"
+          },
+          {
+            "path": "formal/OpenSha/Msgs3338.lean",
+            "blob": "4ce7c1aab49c425698958d3bfddac648cfe47b7f"
+          },
+          {
+            "path": "formal/OpenSha/Roster.lean",
+            "blob": "da5c2895c0a09fedfd50bbd3257308bfd37136b6"
+          },
+          {
+            "path": "formal/OpenSha/State.lean",
+            "blob": "d9e19fce417ab29a48b7ab9f8d2b083e06881053"
+          },
+          {
+            "path": "formal/OpenSha/Status.lean",
+            "blob": "f4213d12cd3b5173405143d2ca3c186929d4643c"
+          },
+          {
+            "path": "standard/hero-pilot.ts",
+            "blob": "99d1273e43174dbf055658aa06b2f284f202d995"
+          },
+          {
+            "path": "tests/h4b-chen.test.ts",
+            "blob": "1bcf4d78522b63c3b3e5dffd2aa86df5610b90b7"
+          },
+          {
+            "path": "tests/pilot-roster-contract.ts",
+            "blob": "55bb1baa9250d16fe9e9b6c171e3332dd6d4b593"
+          },
+          {
+            "path": "tests/qingjian-migration.test.ts",
+            "blob": "8f18f8f0f6ee67826a0f7e82933e6373fb2ef3f3"
+          },
+          {
+            "path": "tools/probe-chen-experiment.mjs",
+            "blob": "a5e0cc9d8dfb59815ef82ac9a663b754656aaf8f"
+          },
+          {
+            "path": "tools/verify-h4b-chen.mjs",
+            "blob": "e26cdec5a6c2c4a57c7e84554406a4dbb49f674a"
+          },
+          {
+            "path": "tools/verify.mjs",
+            "blob": "bc80a2ea0b5d7156e96c6758254d1dd7fa119698"
+          }
+        ],
+        "fulfilled": [
+          {
+            "code": 8,
+            "versionKey": "msgs-3338-classic"
+          }
+        ]
+      },
+      "manifestSha256": "bd26b70d910e57f044d1ea2c5c459df1bc084db15048aa6c1df91e9b93e67c38",
+      "git": {
+        "baseline": "5086acffe98bb6edad2fccadf118ae2891bb31e0",
+        "baselineTree": "f1cbfda164f5c8c80a7714666a844184630b7212",
+        "head": "a566da41e10ad60bc79214d95f7bac5d953d363f",
+        "headTree": "091d385e8ac519a98a0281a40550738ee3f826d2",
+        "checkout": {
+          "commit": "a566da41e10ad60bc79214d95f7bac5d953d363f",
+          "tree": "091d385e8ac519a98a0281a40550738ee3f826d2",
+          "headAncestor": true,
+          "treeEqualsHead": true
+        }
+      },
+      "producerBindings": [
+        {
+          "commit": "01229a0421d90ab6577651320ec096327f5566b9",
+          "path": "engine/abilities/h4b-chen-binding.ts",
+          "expectedBlob": "4f1e1d034fe7ce5b7cd87b31ee5e12d1738ea550",
+          "observedBlob": "4f1e1d034fe7ce5b7cd87b31ee5e12d1738ea550"
+        }
+      ],
+      "elapsedMs": 437.685
+    }
+  },
+  "candidateChange": {
+    "previous": "11cdad8eb20047ffc0cd37e9e69ffdc3f0834ed0",
+    "oldBlob": "9d69dcb5830102ec85839fef188aa86ef09340f1",
+    "newBlob": "96f3e5440297e23078ccba3b021047a6aee7b9d6",
+    "file": "engine/abilities/chen-judge-check.ts",
+    "change": "explicit readonly string[] type annotation only",
+    "sourceInverseVerified": true
+  },
+  "qualification": "Structural only. All old 38 tests remain; independently tested type-only inverse rejects behavior drift even if candidate manifest rehashes it; old statuses0–7/9 preserved and8 exact new Chen. No full code or Lean claim from source preflight."
+}
