@@ -6,6 +6,7 @@ import {pilotIdentity} from "../../standard/hero-pilot.ts";
 import {newMatch,submit,trySubmit,restore,encode,perspective,chooseBotAction,checkState} from "../../engine/index.ts";
 import {project,command,certify} from "../../engine/kernel.ts";
 import {randomIndex} from "../../engine/zones.ts";
+import {yangBorrowMatches} from "../../engine/abilities/yang-borrow-check.ts";
 import {pool} from "../../engine/abilities/h2-yang-borrow.ts";
 const version="msgs-3664-classic",mode=pilotIdentity(5,version);
 const sha=x=>createHash("sha256").update(x).digest("hex");
@@ -77,7 +78,7 @@ function run(seed,policy){
    );
    // Each class once per complete match. The actual accepted trace remains unchanged.
    for(const [name,mutate] of variants)if(!neg.some(n=>n.name===name)){
-     const x=structuredClone(next);mutate(x);assert.throws(()=>certify(before,x,command(a)));neg.push({name,at:i,next:x});
+     const x=structuredClone(next);mutate(x);assert.equal(yangBorrowMatches(before,x,command(a)),false);assert.throws(()=>certify(before,x,command(a)));neg.push({name,at:i,next:x});
    }
    const equipment=expected?Object.values(m.state.players[q.actor].equipment).includes(expected.card):false;
    checks.push({at:i,hit:step.hit.seq,source:step.hit.source,amount:step.hit.amount,target:step.target,card:expected?.card??null,gear:expected?.gear??false,equipment,src:expected?.src??null,restored:true,publicCues:cue.length});
@@ -93,10 +94,20 @@ if(process.argv.includes("--seed2")){
  const pendingAt=r.trace.moves.findIndex(m=>m.next.pilot.yangEquipment.length>0);
  assert.ok(pendingAt>=0,"seed2 actual suspended equipment must reach pending boundary");
  const pending=r.trace.moves[pendingAt].next.pilot.yangEquipment[0];
- const settledAt=r.trace.moves.findIndex((m,i)=>i>pendingAt&&m.next.transfers.some(x=>x.id===pending.card&&x.src===2&&x.dst===4+4*pending.actor));
- assert.ok(settledAt>pendingAt,"seed2 must later complete exact equipment use");
+ const settledAt=r.trace.moves.findIndex((m,i)=>i>pendingAt&&m.next.transfers.some(x=>x.id===pending.card&&x.src===2));
+ assert.ok(settledAt>pendingAt,"seed2 must later resolve exact equipment use");
+ const resolution=r.trace.moves[settledAt],exit=resolution.next.transfers.find(x=>x.id===pending.card&&x.src===2);
+ assert.ok(!resolution.next.pilot.yangEquipment.some(x=>x.seq===pending.seq));
+ assert.equal(exit.dst,1,"actual seed2 ends during silver-spear inserted attack, before armor application");
+ assert.ok(resolution.next.result!==0,"only actual terminal cleanup permits this alive actor's equipment discard");
+ assert.equal(resolution.next.people[pending.actor].life,0);
+ const before=r.trace.moves[settledAt-1].next,bad=structuredClone(resolution.next);bad.result=0;
+ assert.equal(yangBorrowMatches(before,bad,resolution.action),false);
+ assert.throws(()=>certify(before,bad,resolution.action));
+ r.neg.push({name:"nonterminal-equipment-abort",at:settledAt,next:bad});
+ r.summary.negatives.push("nonterminal-equipment-abort");
  lean("seed2",r.trace);for(const n of r.neg){const bad=structuredClone(r.trace);bad.moves[n.at].next=n.next;lean("seed2-"+n.name,bad,true);}
- console.log("JIEBING_SEED2 "+JSON.stringify({...r.summary,pendingAt,pending,settledAt,lean:hostOnly?"not-run":"verified"}));process.exit(0);
+ console.log("JIEBING_SEED2 "+JSON.stringify({...r.summary,pendingAt,pending,settledAt,exit,terminalResult:resolution.next.result,lean:hostOnly?"not-run":"verified"}));process.exit(0);
 }
 if(process.argv.includes("--probe-extra")){
  const found={sourceFree:null,multiple:null};let attempted=0,completed=0;
