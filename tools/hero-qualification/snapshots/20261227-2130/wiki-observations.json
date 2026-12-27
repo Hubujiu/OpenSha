@@ -1,0 +1,168 @@
+[
+  {
+    "unitKey": "msgs-1041",
+    "latestRevision": "38632",
+    "currentDate": "2026-06-05",
+    "historyDate": "2026-06-05",
+    "labels": [
+      "身份",
+      "国战"
+    ],
+    "sections": [
+      {
+        "version": "经典",
+        "access": "non-mode-specific-acquisition"
+      },
+      {
+        "version": "国战",
+        "access": "separate-mode-edition"
+      }
+    ],
+    "note": "Current rendered page plus latest history revision. Classic acquisition is not an explicit per-version playability statement.",
+    "referenceUrl": "https://wiki.biligame.com/msgs/杜预",
+    "rosterRevision": "38632",
+    "historyUrl": "https://wiki.biligame.com/msgs/index.php?action=history&title=%E6%9D%9C%E9%A2%84",
+    "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=38632&title=%E6%9D%9C%E9%A2%84",
+    "revisionBody": "login-required",
+    "observedAt": "2026-12-27",
+    "scope": "rendered global labels and listed version sections; page ID from exact roster URL/revision, not independent API pageid"
+  },
+  {
+    "unitKey": "msgs-16001",
+    "latestRevision": "36380",
+    "currentDate": "2026-01-02",
+    "historyDate": "2026-01-02",
+    "labels": [
+      "身份",
+      "国战",
+      "欢乐"
+    ],
+    "sections": [
+      {
+        "version": "经典",
+        "access": "explicit-other-mode-only",
+        "restriction": "2025-12-12 to 2025-12-19 limited experience, Dou Dizhu only"
+      }
+    ],
+    "note": "Page-level identity icon conflicts with actual classic availability; do not infer identity.",
+    "referenceUrl": "https://wiki.biligame.com/msgs/数刘徽",
+    "rosterRevision": "36380",
+    "historyUrl": "https://wiki.biligame.com/msgs/index.php?action=history&title=%E6%95%B0%E5%88%98%E5%BE%BD",
+    "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36380&title=%E6%95%B0%E5%88%98%E5%BE%BD",
+    "revisionBody": "login-required",
+    "observedAt": "2026-12-27",
+    "scope": "rendered global labels and listed version sections; page ID from exact roster URL/revision, not independent API pageid"
+  },
+  {
+    "unitKey": "msgs-3998",
+    "latestRevision": "31044",
+    "currentDate": "2025-06-17",
+    "historyDate": "2025-06-17",
+    "labels": [
+      "身份",
+      "国战"
+    ],
+    "sections": [
+      {
+        "version": "经典",
+        "access": "non-mode-specific-acquisition"
+      },
+      {
+        "version": "国战",
+        "access": "separate-mode-edition"
+      }
+    ],
+    "note": "Current page date matches latest history; dynamic skill text not proof of historical client revision.",
+    "referenceUrl": "https://wiki.biligame.com/msgs/程昱",
+    "rosterRevision": "31044",
+    "historyUrl": "https://wiki.biligame.com/msgs/index.php?action=history&title=%E7%A8%8B%E6%98%B1",
+    "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=31044&title=%E7%A8%8B%E6%98%B1",
+    "revisionBody": "login-required",
+    "observedAt": "2026-12-27",
+    "scope": "rendered global labels and listed version sections; page ID from exact roster URL/revision, not independent API pageid"
+  },
+  {
+    "unitKey": "msgs-13417",
+    "latestRevision": "38598",
+    "currentDate": "2026-06-04",
+    "historyDate": "2026-06-04",
+    "labels": [
+      "身份",
+      "国战",
+      "欢乐"
+    ],
+    "sections": [
+      {
+        "version": "经典",
+        "access": "non-mode-specific-acquisition"
+      },
+      {
+        "version": "国战",
+        "access": "explicit-other-mode-only",
+        "restriction": "Separate limited experience in Guozhan"
+      }
+    ],
+    "note": "Guozhan row has its own availability; classic label is not inherited by that row.",
+    "referenceUrl": "https://wiki.biligame.com/msgs/李遗",
+    "rosterRevision": "38598",
+    "historyUrl": "https://wiki.biligame.com/msgs/index.php?action=history&title=%E6%9D%8E%E9%81%97",
+    "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=38598&title=%E6%9D%8E%E9%81%97",
+    "revisionBody": "login-required",
+    "observedAt": "2026-12-27",
+    "scope": "rendered global labels and listed version sections; page ID from exact roster URL/revision, not independent API pageid"
+  },
+  {
+    "unitKey": "msgs-14164",
+    "latestRevision": "41687",
+    "currentDate": "2026-03-18",
+    "historyDate": "2026-12-21",
+    "labels": [
+      "身份",
+      "国战",
+      "欢乐"
+    ],
+    "sections": [
+      {
+        "version": "经典",
+        "access": "unreviewed"
+      }
+    ],
+    "note": "Rendered page update date differs from current revision history date. Different named page from 王濬; no inherited eligibility.",
+    "referenceUrl": "https://wiki.biligame.com/msgs/兴王濬",
+    "rosterRevision": "41687",
+    "historyUrl": "https://wiki.biligame.com/msgs/index.php?action=history&title=%E5%85%B4%E7%8E%8B%E6%BF%AC",
+    "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41687&title=%E5%85%B4%E7%8E%8B%E6%BF%AC",
+    "revisionBody": "login-required",
+    "observedAt": "2026-12-27",
+    "scope": "rendered global labels and listed version sections; page ID from exact roster URL/revision, not independent API pageid"
+  },
+  {
+    "unitKey": "msgs-13727",
+    "latestRevision": "43608",
+    "currentDate": "2026-09-11",
+    "historyDate": "2026-12-26",
+    "labels": [
+      "身份",
+      "国战",
+      "欢乐"
+    ],
+    "sections": [
+      {
+        "version": "经典",
+        "access": "unreviewed"
+      },
+      {
+        "version": "巅峰",
+        "access": "separate-mode-edition"
+      }
+    ],
+    "note": "Rendered page update date differs from latest revision history; preserve separate Peak edition; no inherited rank status.",
+    "referenceUrl": "https://wiki.biligame.com/msgs/曹髦",
+    "rosterRevision": "43608",
+    "historyUrl": "https://wiki.biligame.com/msgs/index.php?action=history&title=%E6%9B%B9%E9%AB%A6",
+    "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43608&title=%E6%9B%B9%E9%AB%A6",
+    "revisionBody": "login-required",
+    "observedAt": "2026-12-27",
+    "scope": "rendered global labels and listed version sections; page ID from exact roster URL/revision, not independent API pageid"
+  }
+]
