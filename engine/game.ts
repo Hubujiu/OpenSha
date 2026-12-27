@@ -1,4 +1,3 @@
-import {trainingLoss,openTraining,enterTraining,beforeTrainingStep,answerTraining} from "./pve.ts";
 import {skipDraw} from "./abilities/h2/wurong.ts";
 import { returnSkill } from "./abilities/seizure.ts";
 import { creditDiscard,planPursuit } from "./abilities/endurance.ts";
@@ -17,6 +16,7 @@ import { statusChange } from "./status.ts";
 import { branchContest } from "./contest/types.ts";
 import { certifyContest,checkContest } from "./contest/check.ts";
 import { advanceContest } from "./contest/verdict.ts";
+import {trainingLoss,openTraining,enterTraining,beforeTrainingStep,answerTraining} from "./pve.ts";
 import { askSupport,beginContestTurn, contestPhase, contestActivation } from "./contest/events.ts";
 import { checkScenario } from "./cards.ts";
 import type { Scenario, Seat } from "./cards.ts";

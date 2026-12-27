@@ -23,16 +23,22 @@ export const lineup:Contest[]=[
   "stratagem","triad","chess","melee","streak","pact",
   "auction","openFactions","mixedFactions","adaptive","chessLeader","chessWing",
 ];
+export const practiceTable=enableMaTraining?trainingTable(trainingVersion):undefined;
 export const layouts = [4, 5, 6, 7, 8].map(n => identity(n)).concat(identity(8, true))
   .map(s=>localRulePack === undefined ? s : sealScenario({...s,rulePack:localRulePack}))
   .concat(lineup.map(key=>contest(key,localRulePack)));
 const pilotKey=(id:string)=>["msgs-4743-classic","msgs-4367-classic","msgs-13237-classic"].find(key=>id==="identity-pilot-1-5-"+key);
-export const practiceTable=enableMaTraining?trainingTable(trainingVersion):undefined;
-export const layoutName = (index: number) => practiceTable && index===0?practiceTable.seats[0].general!.name+"训练":enableHeroPilot && index===1 ? "5 人试点" : index>=6 ? forms[lineup[index-6]][0] :
+export const layoutName = (index: number) => enableHeroPilot && index===1 ? "5 人试点" : index>=6 ? forms[lineup[index-6]][0] :
+  practiceTable && index===0?practiceTable.seats[0].general!.name+"训练":
   index === 5 ? "8 人双内" : (4 + index) + " 人";
 export const serialize = encode;
 export const layoutIndex=(s:Scenario)=>trainingById(s.id)?0:pilotKey(s.id)?1:layouts.findIndex(l=>s.contest ? s.contest===l.contest : s.id===l.id);
 
+export function savedLayoutName(s:Scenario){
+  if(s.training)return s.seats[0].general!.name+"训练";
+  if(s.identity && s.seats.length===4)return "4 人";
+  return layoutName(layoutIndex(s));
+}
 export function load(text: string) {
   if (text.length > 12_000_000) throw new Error("Save too large");
   const { scenario } = JSON.parse(text);

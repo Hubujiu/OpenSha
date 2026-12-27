@@ -1,8 +1,8 @@
 import {test,expect} from "nsh/test";
-import {checkState,encode,newMatch,perspective,submit,trySubmit} from "../engine/index.ts";
+import {checkState,encode,legalActions,newMatch,perspective,submit,trySubmit} from "../engine/index.ts";
 import {guardians,trainingTable} from "../standard/pve.ts";
 import {automatic,load} from "../ui/session.ts";
-import {skillTitle,skills} from "../ui/labels.ts";
+import {trainingSkills} from "../ui/pve-labels.ts";
 
 for(const row of guardians){
   test(row.versionKey+" · seeded training through termination, private choices and exact replay",()=>{
@@ -47,8 +47,8 @@ for(const row of guardians){
     }
     for(const [id,title,branches] of row.skills){
       const key=row.versionKey+"/"+id;
-      expect(skillTitle(key)).toBe(title);
-      expect(!!skills[key]).toBe(true);
+      expect(trainingSkills[key][0]).toBe(title);
+      expect(!!trainingSkills[key][1]).toBe(true);
       for(const branch of branches)expect(seen.has(id+"/"+branch)).toBe(true);
     }
   });
@@ -60,4 +60,22 @@ test("训练场景拒绝更换关卡、版本、阵容和爆料版",()=>{
   expect(()=>load(JSON.stringify({...saved,scenario:table.id+"0"}))).toThrow();
   expect(()=>newMatch({...table,seats:table.seats.slice().reverse()},1)).toThrow();
   expect(()=>trainingTable("msgs-16746-classic")).toThrow();
+});
+
+test("守将阵亡 · no continuation or revival on restore, seat zero can lose",()=>{
+  for(const {versionKey} of guardians){
+    let m=newMatch(trainingTable(versionKey),0);
+    while(m.state.prompt && m.state.revision<250){
+      const legal=legalActions(m.state);
+      m=m.state.prompt.actor===0
+        ?submit(m,legal.find(a=>a.type==="end" || a.type==="pass")??legal[legal.length-1])
+        :automatic(m);
+    }
+    const final=load(encode(m)).state;
+    expect(final.result).toBe(1);
+    expect(final.winners).toEqual([1,2]);
+    expect(final.players[0].life).toBe("dead");
+    expect(final.prompt).toBeNull();
+    expect(legalActions(final)).toEqual([]);
+  }
 });

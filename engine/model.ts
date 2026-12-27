@@ -295,9 +295,6 @@ export type EventData =
 export type GameEvent = EventData & { seq: number; turn: number };
 
 export interface Game {
-  guardian?:import("./abilities/h1-05.ts").TrialBinding;
-  afterLevy?:LevyBoundary;
-  suspendedTraining?:{depth:number;prompt:Prompt};
   rongResult?:{target:number;branch:string};
   rongSkips?:number[];
   atlasRank?: number;
@@ -339,6 +336,9 @@ export interface Game {
   bonuses: number;
   transfers: Transfer[];
   initialOrder: number[];
+  guardian?:import("./abilities/h1-05.ts").TrialBinding;
+  afterLevy?:LevyBoundary;
+  suspendedTraining?:{depth:number;prompt:Prompt};
   ticks: Tick[];
   deaths: {victim:Seat; credit:Seat | null; start:number; stop:number}[];
   first: Seat;
