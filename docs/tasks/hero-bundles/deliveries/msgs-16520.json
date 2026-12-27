@@ -1,0 +1,180 @@
+{
+  "unit_key": "msgs-16520",
+  "versionKey": "msgs-16520-classic",
+  "name": "缘檀石槐",
+  "owner": "H1",
+  "batch": "C14 / 03",
+  "version": "经典",
+  "claim": "ba716138e0fffd894393f5088e35d06b3e8e9a50",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "source": "https://wiki.biligame.com/msgs/缘檀石槐",
+  "revision": 40075,
+  "sex": "男",
+  "faction": "群",
+  "hp": 4,
+  "maxHp": 4,
+  "pageLabels": [
+    "身份",
+    "国战",
+    "欢乐"
+  ],
+  "history": "檀石槐少年时追还部中失去的牲畜，渐渐有了声望。他在弹汗山一带设庭，把辽阔的草原分为东、中、西三部，令各部首领分掌其地。",
+  "historyUrl": "https://zh.wikisource.org/zh/三國志/卷30",
+  "skills": [
+    {
+      "skillId": "sk-16522",
+      "title": "连斩",
+      "source": "https://wiki.biligame.com/msgs/连斩",
+      "revision": 37257,
+      "role": "printed"
+    },
+    {
+      "skillId": "sk-16524",
+      "title": "寇掠",
+      "source": "https://wiki.biligame.com/msgs/寇掠",
+      "revision": 37254,
+      "role": "printed"
+    }
+  ],
+  "module": "engine/abilities/msgs-16520.ts",
+  "test": "tests/msgs-16520.test.ts",
+  "evidenceCommit": "3dc30f27ef7b4c998d9ceacc1c2a29fc8a80d5c7",
+  "evidence": "../H1-03.md",
+  "art": {
+    "artist": "特特肉",
+    "reference": "缘檀石槐-经典形象.jpg",
+    "filePage": "https://wiki.biligame.com/msgs/文件:缘檀石槐-经典形象.jpg",
+    "fileRevision": 37260,
+    "source": "https://patchwiki.biligame.com/images/msgs/0/0c/92xqj54mlg66d8riqhukhbhyrgsk4vx.jpg",
+    "referenceSha256": "9c1ebde3ec8b92c7cb51fff4e523e10fd5a2ec144e48498c603e11f769fbc010",
+    "status": "仅核对图鉴与原图。待用户提供可用于改编的对应素材及权利凭据，未转绘、分层或验收。"
+  },
+  "source_verified": "通过",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待制作",
+  "skills_tested": "待复核",
+  "integrated": "待制作",
+  "independent_review": "待复核",
+  "approved": false,
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-16520-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16520-classic-intro",
+      "take": 1,
+      "subtitle": "把各部的火，聚到这座山下。",
+      "trigger": "首次公开入场",
+      "delivery": "从容",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16520-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-16522"
+      },
+      "workOrder": "msgs-16520-classic-sk-16522",
+      "take": 1,
+      "subtitle": "追着前骑的蹄印，再冲一阵！",
+      "trigger": "连斩追击使用确认",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16520-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "use",
+        "skillId": "sk-16524"
+      },
+      "workOrder": "msgs-16520-classic-sk-16524",
+      "take": 1,
+      "subtitle": "新得的利刃，正好开锋！",
+      "trigger": "本人以受限手牌公开使用杀",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16520-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "respond",
+        "skillId": "sk-16524"
+      },
+      "workOrder": "msgs-16520-classic-sk-16524",
+      "take": 1,
+      "subtitle": "来得好，接这一刀！",
+      "trigger": "本人以受限手牌公开打出杀",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16520-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16520-classic-death",
+      "take": 1,
+      "subtitle": "帐外的马，怎么都散了……",
+      "trigger": "确认阵亡",
+      "delivery": "气弱",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16520-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16520-classic-win",
+      "take": 1,
+      "subtitle": "今夜各部，同饮一泉。",
+      "trigger": "终局胜利",
+      "delivery": "释然",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16520-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16520-classic-loss",
+      "take": 1,
+      "subtitle": "携老幼先走，我来断后。",
+      "trigger": "终局失败",
+      "delivery": "克制",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16520-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16520-classic-draw",
+      "take": 1,
+      "subtitle": "以这条河为界，各自收兵。",
+      "trigger": "终局平局",
+      "delivery": "平静",
+      "approved": false
+    }
+  ],
+  "recording": "本批新声线保存授权待确认，未录音。"
+}

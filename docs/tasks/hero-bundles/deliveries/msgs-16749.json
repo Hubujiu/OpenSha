@@ -1,0 +1,219 @@
+{
+  "unit_key": "msgs-16749",
+  "versionKey": "msgs-16749-classic",
+  "name": "疑刘备",
+  "owner": "H1",
+  "batch": "C14 / 03",
+  "version": "经典",
+  "claim": "ba716138e0fffd894393f5088e35d06b3e8e9a50",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "source": "https://wiki.biligame.com/msgs/疑刘备",
+  "revision": 37715,
+  "sex": "男",
+  "faction": "群",
+  "hp": 4,
+  "maxHp": 4,
+  "pageLabels": [
+    "身份",
+    "国战",
+    "欢乐"
+  ],
+  "history": "刘备在荆州南撤，沿途归附的人越来越多，车马只能缓行。有人劝他轻装赶往江陵，他顾念这些一路跟来的人，仍让大队同行。追兵已在身后。",
+  "historyUrl": "https://zh.wikisource.org/zh/三國志/卷32",
+  "skills": [
+    {
+      "skillId": "sk-16759",
+      "title": "乘变",
+      "source": "https://wiki.biligame.com/msgs/乘变",
+      "revision": 38715,
+      "role": "printed"
+    }
+  ],
+  "module": "engine/abilities/msgs-16749.ts",
+  "test": "tests/msgs-16749.test.ts",
+  "evidenceCommit": "8d42c13b822d5ea5f99a4fb0e9fbc5f4a873011a",
+  "evidence": "../H1-03.md",
+  "art": {
+    "artist": "待核",
+    "reference": "疑刘备-经典形象.png",
+    "filePage": "https://wiki.biligame.com/msgs/文件:疑刘备-经典形象.png",
+    "fileRevision": 38064,
+    "source": "https://patchwiki.biligame.com/images/msgs/7/75/swsuzu1fglo1yay2uhuz50f3ct77ejb.png",
+    "referenceSha256": "27b4f6e6ebde317b14ad83b65df395d57d4fd7c819c14048a4e7149fcf4fd727",
+    "status": "仅核对图鉴与原图。待用户提供可用于改编的对应素材及权利凭据，未转绘、分层或验收。"
+  },
+  "source_verified": "通过",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待制作",
+  "skills_tested": "待复核",
+  "integrated": "待制作",
+  "independent_review": "待复核",
+  "approved": false,
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-16749-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16749-classic-intro",
+      "take": 1,
+      "subtitle": "帘外脚步声杂，先听一听。",
+      "trigger": "首次公开入场",
+      "delivery": "从容",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16749-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "prepare",
+        "skillId": "sk-16759"
+      },
+      "workOrder": "msgs-16749-classic-sk-16759",
+      "take": 1,
+      "subtitle": "趁他立足未稳，探一探虚实。",
+      "trigger": "准备阶段乘变公开确认",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16749-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "end",
+        "skillId": "sk-16759"
+      },
+      "workOrder": "msgs-16749-classic-sk-16759",
+      "take": 1,
+      "subtitle": "灯还未熄，局中尚有变数。",
+      "trigger": "结束阶段乘变公开确认",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16749-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "convert",
+        "skillId": "sk-16759"
+      },
+      "workOrder": "msgs-16749-classic-sk-16759",
+      "take": 1,
+      "subtitle": "就从此处，打开缺口！",
+      "trigger": "仅本人以乘变转杀公开打出",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16749-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "owner-win",
+        "skillId": "sk-16759"
+      },
+      "workOrder": "msgs-16749-classic-sk-16759",
+      "take": 1,
+      "subtitle": "这一着，终究占了先。",
+      "trigger": "双方明牌且本人赢",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16749-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "target-win",
+        "skillId": "sk-16759"
+      },
+      "workOrder": "msgs-16749-classic-sk-16759",
+      "take": 1,
+      "subtitle": "好手段，备当记取。",
+      "trigger": "双方明牌且对手赢",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16749-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "tie",
+        "skillId": "sk-16759"
+      },
+      "workOrder": "msgs-16749-classic-sk-16759",
+      "take": 1,
+      "subtitle": "竟与我想到一处了。",
+      "trigger": "双方明牌且同点",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16749-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16749-classic-death",
+      "take": 1,
+      "subtitle": "窗外天色，已看不清了……",
+      "trigger": "确认阵亡",
+      "delivery": "气弱",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16749-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16749-classic-win",
+      "take": 1,
+      "subtitle": "开门吧，让百姓都回家。",
+      "trigger": "终局胜利",
+      "delivery": "释然",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16749-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16749-classic-loss",
+      "take": 1,
+      "subtitle": "传令各部，沿小路撤回。",
+      "trigger": "终局失败",
+      "delivery": "克制",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16749-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16749-classic-draw",
+      "take": 1,
+      "subtitle": "各退一程，也好省些粮草。",
+      "trigger": "终局平局",
+      "delivery": "平静",
+      "approved": false
+    }
+  ],
+  "recording": "本批新声线保存授权待确认，未录音。",
+  "availability": "仅爆料版本，正式服待核"
+}

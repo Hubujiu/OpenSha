@@ -1,0 +1,202 @@
+{
+  "unit_key": "msgs-14386",
+  "versionKey": "msgs-14386-classic",
+  "name": "友石韬",
+  "owner": "H1",
+  "batch": "C14 / 03",
+  "version": "经典",
+  "claim": "ba716138e0fffd894393f5088e35d06b3e8e9a50",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "source": "https://wiki.biligame.com/msgs/友石韬",
+  "revision": 41751,
+  "sex": "男",
+  "faction": "群",
+  "hp": 3,
+  "maxHp": 3,
+  "pageLabels": [
+    "身份",
+    "国战",
+    "欢乐"
+  ],
+  "history": "石韬字广元，颍川人。他同徐庶、孟建和诸葛亮一起游学荆州。几人读书各有门径，石韬一心求精，诸葛亮却更爱先把全篇的脉络看明白。",
+  "historyUrl": "https://zh.wikisource.org/zh/三國志/卷35",
+  "skills": [
+    {
+      "skillId": "sk-14388",
+      "title": "钦英",
+      "source": "https://wiki.biligame.com/msgs/钦英",
+      "revision": 29658,
+      "role": "printed"
+    },
+    {
+      "skillId": "sk-14405",
+      "title": "论雄",
+      "source": "https://wiki.biligame.com/msgs/论雄",
+      "revision": 29712,
+      "role": "printed"
+    },
+    {
+      "skillId": "sk-14406",
+      "title": "共砺",
+      "source": "https://wiki.biligame.com/msgs/共砺/友石韬",
+      "revision": 29713,
+      "role": "printed"
+    }
+  ],
+  "module": "engine/abilities/msgs-14386.ts",
+  "test": "tests/msgs-14386.test.ts",
+  "evidenceCommit": "6386f0b38e2a200654a5dc85a2e4ac645ee43bcf",
+  "evidence": "../H1-03.md",
+  "art": {
+    "artist": "凝聚永恒",
+    "reference": "友石韬-经典形象.png",
+    "filePage": "https://wiki.biligame.com/msgs/文件:友石韬-经典形象.png",
+    "fileRevision": 29787,
+    "source": "https://patchwiki.biligame.com/images/msgs/f/fc/aei1jl9x7vpcjcj3ide3q9ux25ilu7x.png",
+    "referenceSha256": "c16d6d0b1dccb49daf9ed2dd57eca08d642090da16f3beffe1089e89049be5b9",
+    "status": "仅核对图鉴与原图。待用户提供可用于改编的对应素材及权利凭据，未转绘、分层或验收。"
+  },
+  "source_verified": "通过",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待制作",
+  "skills_tested": "待复核",
+  "integrated": "待制作",
+  "independent_review": "待复核",
+  "approved": false,
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-14386-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-14386-classic-intro",
+      "take": 1,
+      "subtitle": "竹下有酒，座中可有英雄？",
+      "trigger": "首次公开入场",
+      "delivery": "从容",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14386-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "duel",
+        "skillId": "sk-14388"
+      },
+      "workOrder": "msgs-14386-classic-sk-14388",
+      "take": 1,
+      "subtitle": "旧刃回炉，再试一合！",
+      "trigger": "重铸并公开使用决斗",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14386-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "slash",
+        "skillId": "sk-14388"
+      },
+      "workOrder": "msgs-14386-classic-sk-14388",
+      "take": 1,
+      "subtitle": "借手边一物，接你这招！",
+      "trigger": "本人以钦英弃牌并公开响应",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14386-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-14405"
+      },
+      "workOrder": "msgs-14386-classic-sk-14405",
+      "take": 1,
+      "subtitle": "这一番较量，叫我又长了见识。",
+      "trigger": "论雄弃置已确认",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14386-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-14406"
+      },
+      "workOrder": "msgs-14386-classic-sk-14406",
+      "take": 1,
+      "subtitle": "好友在场，且让我自限一着。",
+      "trigger": "开局减少弃置类别已确认",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14386-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-14386-classic-death",
+      "take": 1,
+      "subtitle": "酒还热着，人却要走了……",
+      "trigger": "确认阵亡",
+      "delivery": "气弱",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14386-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-14386-classic-win",
+      "take": 1,
+      "subtitle": "这最后一杯，当敬对手。",
+      "trigger": "终局胜利",
+      "delivery": "释然",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14386-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-14386-classic-loss",
+      "take": 1,
+      "subtitle": "锋芒太露，倒叫人看透了。",
+      "trigger": "终局失败",
+      "delivery": "克制",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14386-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-14386-classic-draw",
+      "take": 1,
+      "subtitle": "各有所长，正好结伴。",
+      "trigger": "终局平局",
+      "delivery": "平静",
+      "approved": false
+    }
+  ],
+  "recording": "本批新声线保存授权待确认，未录音。"
+}

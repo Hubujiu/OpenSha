@@ -1,0 +1,202 @@
+{
+  "unit_key": "msgs-14380",
+  "versionKey": "msgs-14380-classic",
+  "name": "友崔钧",
+  "owner": "H1",
+  "batch": "C14 / 03",
+  "version": "经典",
+  "claim": "ba716138e0fffd894393f5088e35d06b3e8e9a50",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "source": "https://wiki.biligame.com/msgs/友崔钧",
+  "revision": 41546,
+  "sex": "男",
+  "faction": "群",
+  "hp": 3,
+  "maxHp": 3,
+  "pageLabels": [
+    "身份",
+    "国战",
+    "欢乐"
+  ],
+  "history": "崔钧字州平，出身博陵。诸葛亮躬耕时常把自己比作管仲、乐毅，旁人多不肯信。崔州平和徐庶与他交好，恰是少数肯认真看待这番自许的人。",
+  "historyUrl": "https://zh.wikisource.org/zh/三國志/卷35",
+  "skills": [
+    {
+      "skillId": "sk-14382",
+      "title": "顺逸",
+      "source": "https://wiki.biligame.com/msgs/顺逸",
+      "revision": 29648,
+      "role": "printed"
+    },
+    {
+      "skillId": "sk-14384",
+      "title": "鄙位",
+      "source": "https://wiki.biligame.com/msgs/鄙位",
+      "revision": 29651,
+      "role": "printed"
+    },
+    {
+      "skillId": "sk-14385",
+      "title": "共砺",
+      "source": "https://wiki.biligame.com/msgs/共砺/友崔钧",
+      "revision": 29699,
+      "role": "printed"
+    }
+  ],
+  "module": "engine/abilities/msgs-14380.ts",
+  "test": "tests/msgs-14380.test.ts",
+  "evidenceCommit": "8d42c13b822d5ea5f99a4fb0e9fbc5f4a873011a",
+  "evidence": "../H1-03.md",
+  "art": {
+    "artist": "凝聚永恒",
+    "reference": "友崔钧-经典形象.png",
+    "filePage": "https://wiki.biligame.com/msgs/文件:友崔钧-经典形象.png",
+    "fileRevision": 29788,
+    "source": "https://patchwiki.biligame.com/images/msgs/b/b7/56vz7ujnirfq1dal92gjifvyl73v83u.png",
+    "referenceSha256": "3a258a2775713801e2650044dfca6c80c0b2ea4b082f2e19a223abf472e9e1dd",
+    "status": "仅核对图鉴与原图。待用户提供可用于改编的对应素材及权利凭据，未转绘、分层或验收。"
+  },
+  "source_verified": "通过",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待制作",
+  "skills_tested": "待复核",
+  "integrated": "待制作",
+  "independent_review": "待复核",
+  "approved": false,
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-14380-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-14380-classic-intro",
+      "take": 1,
+      "subtitle": "竹帘半卷，恰好听诸君高论。",
+      "trigger": "首次公开入场",
+      "delivery": "从容",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14380-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-14382"
+      },
+      "workOrder": "msgs-14380-classic-sk-14382",
+      "take": 1,
+      "subtitle": "这一节，容我先按下。",
+      "trigger": "顺逸扣置公开确认，不报花色及牌名",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14380-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "discard",
+        "skillId": "sk-14384"
+      },
+      "workOrder": "msgs-14380-classic-sk-14384",
+      "take": 1,
+      "subtitle": "位居人上，也该听听堂下之言。",
+      "trigger": "鄙位弃牌结算有实际弃牌",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14380-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "reset",
+        "skillId": "sk-14384"
+      },
+      "workOrder": "msgs-14380-classic-sk-14384",
+      "take": 1,
+      "subtitle": "原来如此，且容我再问。",
+      "trigger": "鄙位零弃牌并复原",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14380-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-14385"
+      },
+      "workOrder": "msgs-14380-classic-sk-14385",
+      "take": 1,
+      "subtitle": "同席论道，各有所得。",
+      "trigger": "开局增加花色已确认",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14380-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-14380-classic-death",
+      "take": 1,
+      "subtitle": "窗下那卷书，还差半页……",
+      "trigger": "确认阵亡",
+      "delivery": "气弱",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14380-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-14380-classic-win",
+      "take": 1,
+      "subtitle": "诸君今日之论，足可传抄。",
+      "trigger": "终局胜利",
+      "delivery": "释然",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14380-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-14380-classic-loss",
+      "take": 1,
+      "subtitle": "是我执见太深。",
+      "trigger": "终局失败",
+      "delivery": "克制",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14380-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-14380-classic-draw",
+      "take": 1,
+      "subtitle": "留个疑处，明日再谈。",
+      "trigger": "终局平局",
+      "delivery": "平静",
+      "approved": false
+    }
+  ],
+  "recording": "本批新声线保存授权待确认，未录音。"
+}
