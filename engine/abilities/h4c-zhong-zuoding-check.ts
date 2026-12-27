@@ -146,7 +146,7 @@ export function zuodingHold(s:Frame,t:Frame,c:Command):ZuodingScopeHold{
  if(p.zhongConsumed.length>p.zhongChecked.length)return 5;
  return 0;
 }
-export function zuodingLedger(s:Frame,t:Frame,c:Command):boolean{
+function zuodingLedgerRaw(s:Frame,t:Frame,c:Command):boolean{
  if(zuodingHold(s,t,c)!==0||!damageOK(s,t))return false;
  const before=s.pilot,after=t.pilot;
  if(after.zhongQueued.length!==Number(queueRequired(s,c))||after.zhongConsumed.length>1||after.zhongChecked.length!==after.zhongConsumed.length||
@@ -193,4 +193,10 @@ export function zuodingLedger(s:Frame,t:Frame,c:Command):boolean{
  const expected=t.turn!==s.turn?[]:flag?[...old,flag]:old;
  return new Set(old).size===old.length&&eq(now,expected)&&eq(menu?[menu]:[],after.zhongOffer)&&
   (!menu||t.prompt===2&&t.actor===menu.owner&&t.count===menu.eligible.length+1&&t.resolving.includes(menu.card));
+}
+
+export function zuodingLedger(s:Frame,t:Frame,c:Command):boolean{
+ const result=zuodingLedgerRaw(s,t,c);
+ if(!result&&c.stamp===169&&c.actor===4&&c.costs[0]===143){console.error("QIXI_REGRESSION_FRAME "+JSON.stringify({c,phase:s.phase,owner:s.owner,actor:s.actor,turn:s.turn,raw:catalog[143],effective:effectiveSuit(s,143),sourceForm:sourceForm(s,c),required:queueRequired(s,c),hold:zuodingHold(s,t,c),damage:damageOK(s,t),queueChecks:t.pilot.zhongQueued.map(z=>queueOK(s,t,c,z)),before:s.pilot,after:t.pilot,people:s.people.map(p=>({general:p.general,life:p.life,hand:p.hand,equipment:p.equipment})),transfers:t.transfers,resolving:t.resolving,ticks:t.ticks,book:s.book.filter(r=>r.point==="@suit")}));}
+ return result;
 }
