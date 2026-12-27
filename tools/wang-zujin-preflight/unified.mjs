@@ -3,14 +3,15 @@ import {requireSupportedReplay} from "./unified-gate.mjs";
 import {createHash} from "node:crypto";
 import {identity} from "../../standard/identity.ts";
 import {sealScenario} from "../../engine/ruleset/pack.ts";
-import {wangHero,wangRow,wangUnifiedHostId} from "../../engine/abilities/wangjing-binding.ts";
+import {wangHero,wangRow,wangUnifiedHostId,wangElementHostId} from "../../engine/abilities/wangjing-binding.ts";
 import {wangForms} from "../../engine/abilities/wangjing-zujin.ts";
 import {newMatch,submit,restore,encode} from "../../engine/match.ts";
 import {chooseBotAction,perspective,legalActions,checkState,distance} from "../../engine/index.ts";
-const base=identity(5),scenario=sealScenario({...base,id:wangUnifiedHostId,identity:{roles:base.identity.roles,generals:[
+const element=process.argv.includes("--element");
+const base=identity(5),scenario=sealScenario({...base,id:element?wangElementHostId:wangUnifiedHostId,identity:{roles:base.identity.roles,generals:[
  ...base.identity.generals.slice(0,14),{...wangHero,skills:[...wangRow.skills]}]}});
 const hash=s=>createHash("sha256").update(s).digest("hex");
-const supported=["杀","决斗","过河拆桥","顺手牵羊"],need=["slash","dodge","counter","give","redirect","reward","noReward",...supported];
+const supported=["杀","决斗","过河拆桥","顺手牵羊"],need=["slash","dodge","counter","give","redirect","reward","noReward",...supported,...(element?["火杀","雷杀"]:[])];
 const clean=new Set(),all=new Set(),report=[];let closed=0,held=0,errors=0,cleanGames=0,heldExamples=0,realMoves=0,gateRejected=0,gateAccepted=0;
 const choose=(m,i)=>legalActions(m.state).find(a=>a.type==="choose"&&a.index===i);
 function gate(state){return state.wangHolds?.length?"hold":state.result?"supported-replay":"pending";}
@@ -57,7 +58,7 @@ for(let seed=0;seed<24;seed++){
  }catch(e){errors++;console.log(JSON.stringify({seed,status:"host-error",moves:m.state.revision,error:String(e.message??e)}));}
  if(cleanGames>=2&&held>0&&need.every(k=>clean.has(k)))break;
 }
-const summary={closed,held,cleanGames,errors,realMoves,heldExamples,gateRejected,gateAccepted,overallRoutes:[...all],cleanRoutes:[...clean],missingClean:need.filter(k=>!clean.has(k))};
+const summary={scope:scenario.id,closed,held,cleanGames,errors,realMoves,heldExamples,gateRejected,gateAccepted,overallRoutes:[...all],cleanRoutes:[...clean],missingClean:need.filter(k=>!clean.has(k))};
 console.log(JSON.stringify(summary));
 assert.equal(gateRejected,held);assert.equal(gateAccepted,cleanGames);
 assert.ok(closed>=2&&held>0&&heldExamples>0,"must observe real held and reconstructed complete games");

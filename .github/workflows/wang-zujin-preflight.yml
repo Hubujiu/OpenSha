@@ -30,6 +30,8 @@ jobs:
       - run: node tools/wang-zujin-preflight/trick.mjs
       - run: node tools/wang-zujin-preflight/unified.mjs
       - run: node tools/wang-zujin-preflight/element.mjs
+      - name: Re-evaluate unified hold gate with only verified elemental extension
+        run: node tools/wang-zujin-preflight/unified.mjs --element
 
   lean-local-frame:
     runs-on: windows-2025
