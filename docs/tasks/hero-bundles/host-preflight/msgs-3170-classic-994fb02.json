@@ -1,0 +1,71 @@
+{
+  "schema": "opensha-host-preflight/1",
+  "kind": "host-only",
+  "candidateCommit": "994fb02d913a9f14b6fe6f8130e1e48f2869d825",
+  "candidateTree": "f58998bec2377517c3cd277e4d8800bcd7d166c8",
+  "baseline": "51d3e6624b331b6d195935b35f23657c9b4cf69e",
+  "previousCandidate": "de60d4117991b2e42c372804862fd2826cbba928",
+  "previousReceipt": "7bf67cae58f73446c2ebba57072241ee507104bd",
+  "workflowCommit": "2d7c3698845261224b86bbf31a0c31657fd98ffc",
+  "wrapperCommit": "cd6aa1be4d9d55eece947c920f6b63f80987c6f0",
+  "runId": 52153139131,
+  "jobId": 161268518852,
+  "status": "success",
+  "hostMilliseconds": 1549,
+  "lean": "not-run",
+  "driverBlob": "291dd5a5a1aaa6bf816236bd27e67858a15eb486",
+  "matches": [
+    {
+      "version": "msgs-3170-classic",
+      "revision": 27145,
+      "seed": 0,
+      "decline": false,
+      "steps": 210,
+      "result": "主忠",
+      "branches": {
+        "sk-3173/base": 3,
+        "sk-3174/discard": 1,
+        "sk-3174/boost": 2
+      },
+      "midRestores": 13,
+      "offers": 3,
+      "refusals": 0,
+      "payments": 1,
+      "boosts": 2,
+      "saveSHA": "9706063891b49f44c5920a236807172a26449d6f42880ac1ea70a30c056747f4",
+      "traceSHA": "817ece34f7f90dfc374d3764613afae1e7e80307b0bbbcaba2d6d5ca2ee59de0"
+    },
+    {
+      "version": "msgs-3170-classic",
+      "revision": 27145,
+      "seed": 0,
+      "decline": true,
+      "steps": 278,
+      "result": "主忠",
+      "branches": {
+        "sk-3173/base": 2
+      },
+      "midRestores": 5,
+      "offers": 3,
+      "refusals": 3,
+      "payments": 0,
+      "boosts": 0,
+      "saveSHA": "249b94738122f3221d41f798161f79ef2a97c8a30686e9e3a290891ee0c0239e",
+      "traceSHA": "6eab777a7540deaa354c04208828853564644bd7dd1dcbe92d6f521952a24d35"
+    }
+  ],
+  "identicalPriorRows": true,
+  "totalSteps": 488,
+  "midRestores": 18,
+  "priorFailedPinCheck": {
+    "runId": 52152958259,
+    "jobId": 161267927316,
+    "reason": "Independent de60 wrapper rejected 994fb checkout before any game; fixed by re-pinning wrapper, not weakening check."
+  },
+  "accepted": false,
+  "limitations": [
+    "Only Cao Xiu portion of actual combined host run; Lou has separately scoped receipt.",
+    "Host-only; no Lean, full directed tests or typecheck claimed.",
+    "Real media rights and playback, independent acceptance and current ranked eligibility remain pending."
+  ]
+}
