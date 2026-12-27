@@ -12,19 +12,24 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 89acf90be60d6227d429994d2702b7678ab95192
+          ref: 44df41e3b696b6e4d2acfee96d7aeb2fa5e12971
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: '24.22.3'
           package-manager-cache: false
       - name: Real game host check without Lean
-        run: node --experimental-strip-types tools/probe-jinglue.mjs
+        run: node --experimental-strip-types tools/verify-jinglue.mjs --host
       - name: Install repository-pinned verified Lean
         run: ./tools/ci/install.ps1 -Job proof
-      - name: Exact Kernel compile, no full proof
+      - name: Exact Lean compile and targeted Jinglue real replay proof
         run: |
           git rev-parse HEAD 'HEAD^{tree}'
           lean --version
           cd formal
-          lake build OpenSha.Kernel
+          lake build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cd ..
+          node --experimental-strip-types tools/verify-jinglue.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git diff --exit-code HEAD
