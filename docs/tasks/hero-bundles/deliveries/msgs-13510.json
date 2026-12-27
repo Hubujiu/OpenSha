@@ -1,0 +1,231 @@
+{
+  "unit_key": "msgs-13510",
+  "version_key": "msgs-13510-classic",
+  "owner": "H2",
+  "batch": "C20",
+  "claim": "claimed-batch-07",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "c710ecd80eab637a6548619ff8188dcbfd305fea",
+  "hero": "谋关羽",
+  "version": "经典",
+  "faction": "蜀",
+  "gender": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "modes": [
+    "身份"
+  ],
+  "mode_icons": {
+    "身份": "check",
+    "国战": "times",
+    "欢乐": "check"
+  },
+  "legacy_probe": "标准武圣按红色牌转普通杀。旧义绝以弃牌展示判色。",
+  "difference": "身份模式红字限定非主公，指定后摸两张。任意手牌转各属性杀，选中者三次后排除。义绝在己方回合按角色整局各防一次致濒死伤害，取消后续指定仅限当回合。",
+  "page": "https://wiki.biligame.com/msgs/谋关羽",
+  "revision": 37709,
+  "profile": "关羽在曹营立功，封存赏赐，向曹操辞行，仍去寻找刘备。后来他独当荆州一面，趁汉水暴涨围困樊城。水路给了他攻城的机会，也让江陵的后方安危更显紧要。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志/卷36",
+  "skills": [
+    {
+      "skillId": "sk-13564",
+      "name": "武圣",
+      "binding": "msgs-13510-classic/sk-13564",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/武圣/谋关羽",
+      "revision": 43141
+    },
+    {
+      "skillId": "sk-13563",
+      "name": "义绝",
+      "binding": "msgs-13510-classic/sk-13563",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/义绝/谋关羽",
+      "revision": 29277
+    }
+  ],
+  "implementation": "e3fdab8c901810001b50f49d6cec330c5b8c01a4",
+  "module": "engine/abilities/msgs-13510.ts",
+  "tests": "tests/msgs-13510.test.ts",
+  "lean": "formal/H213510.lean",
+  "portrait": {
+    "artist": "错落宇宙",
+    "file": "https://wiki.biligame.com/msgs/文件:谋关羽-经典形象.jpg",
+    "file_page_id": 13514,
+    "file_revision": 30421,
+    "reference_sha256": "f25866d22ab14e5f53fef54d86637d1fcf2546f42e6e255a519caff85090416b",
+    "rights": "仅核来源，未获改编及分发授权。未绘制或接入。",
+    "reference_check": "横幅，绿袍骑红马迎面冲阵，长兵向左，前景敌军遮挡。",
+    "candidate_sha256": null,
+    "layers": null,
+    "slot_112x160": null,
+    "visual_accepted": false
+  },
+  "lines": [
+    {
+      "work_item": "msgs-13510-classic-intro",
+      "address": {
+        "versionKey": "msgs-13510-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "谋关羽",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "荆州军听令，随我出营！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-13510/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-13510-classic-sk-13564",
+      "address": {
+        "versionKey": "msgs-13510-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "focus",
+        "skillId": "sk-13564"
+      },
+      "speaker": "谋关羽",
+      "trigger": "出牌阶段开始确认非主公目标",
+      "subtitle": "阵前那员将，且来接刀！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-13510/classic/skill__sk-13564-focus__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-13510-classic-sk-13564",
+      "address": {
+        "versionKey": "msgs-13510-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "convert",
+        "skillId": "sk-13564"
+      },
+      "speaker": "谋关羽",
+      "trigger": "确认以手牌转杀并支付",
+      "subtitle": "刀锋所向，风雷俱至！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-13510/classic/skill__sk-13564-convert__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-13510-classic-sk-13563",
+      "address": {
+        "versionKey": "msgs-13510-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "spare",
+        "skillId": "sk-13563"
+      },
+      "speaker": "谋关羽",
+      "trigger": "义绝首次防止该角色致濒死伤害",
+      "subtitle": "今日收刀，留你归营。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-13510/classic/skill__sk-13563-spare__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-13510-classic-death",
+      "address": {
+        "versionKey": "msgs-13510-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "谋关羽",
+      "trigger": "确认阵亡",
+      "subtitle": "麦城外……还有路么……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-13510/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-13510-classic-win",
+      "address": {
+        "versionKey": "msgs-13510-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "谋关羽",
+      "trigger": "公开终局胜者",
+      "subtitle": "卷起旌旗，让船队靠岸。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-13510/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "无本批声线及录音分发许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待制作",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "未获图像改编分发和录音许可",
+    "待授权、独立复核、共享注册、事件适配及整局回放",
+    "待接版本绑定、转化支付及多目标距离和次数过滤、指定后摸牌、伤害调整后扣护甲前防止、回合目标取消与私有保存。",
+    "排位池未核，不启用。欢乐暂缓。"
+  ],
+  "evidence": "../H2-07.md",
+  "profile_revisions": {
+    "36": 14160227
+  },
+  "initial_shield": 0,
+  "acceptance": {
+    "version": "msgs-13510-classic",
+    "scope": "独立规则，未进正式版本。隔离接入如有另列 PR 同版记录。",
+    "identity": {
+      "eligible": true,
+      "draft": null,
+      "display": null,
+      "match": null,
+      "restore": null,
+      "leanReplay": null
+    },
+    "ranked": {
+      "enabled": false,
+      "reason": "图鉴未给本版排位池资格，仓库 pairs 赛制说明不足以授权入池。"
+    },
+    "skills": [
+      {
+        "skillId": "sk-13564",
+        "cases": "tests/msgs-13510.test.ts",
+        "branches": [
+          "focus",
+          "convert"
+        ],
+        "live": null
+      },
+      {
+        "skillId": "sk-13563",
+        "cases": "tests/msgs-13510.test.ts",
+        "branches": [
+          "spare"
+        ],
+        "live": null
+      }
+    ],
+    "recording": null,
+    "clarity": null,
+    "livePlayback": null,
+    "subtitleSync": null,
+    "silenceOnWrongSourceCancelPrivate": null,
+    "noRepeatOnRestore": null,
+    "review": null,
+    "accepted": false
+  }
+}

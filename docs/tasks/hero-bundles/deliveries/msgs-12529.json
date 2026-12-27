@@ -1,0 +1,213 @@
+{
+  "unit_key": "msgs-12529",
+  "version_key": "msgs-12529-classic",
+  "owner": "H2",
+  "batch": "C20",
+  "claim": "claimed-batch-07",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "c710ecd80eab637a6548619ff8188dcbfd305fea",
+  "hero": "谋姜维",
+  "version": "经典",
+  "faction": "蜀",
+  "gender": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "modes": [
+    "身份"
+  ],
+  "mode_icons": {
+    "身份": "check",
+    "国战": "times",
+    "欢乐": "check"
+  },
+  "legacy_probe": "旧挑衅要求对方攻击范围包含自己，拒杀时由发动者弃其牌。旧志继检查空手并授予观星。",
+  "difference": "正式版带1护甲。挑衅初始及上限4，逐人支付，依次无距离杀或交牌，弃牌阶段按弃牌张数补充。志继累计四人后减上限，北伐标记约束用牌至自己下回合开始。",
+  "page": "https://wiki.biligame.com/msgs/谋姜维",
+  "revision": 35432,
+  "profile": "姜维离开天水后随诸葛亮入蜀，在军府中习练兵事。此后数十年间，他一次次领军越过陇山，既要寻找进取的机会，也得算清粮道能支撑多少时日。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志/卷44",
+  "skills": [
+    {
+      "skillId": "sk-15413",
+      "name": "挑衅",
+      "binding": "msgs-12529-classic/sk-15413",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/挑衅/谋姜维",
+      "revision": 43105
+    },
+    {
+      "skillId": "sk-12531",
+      "name": "志继",
+      "binding": "msgs-12529-classic/sk-12531",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/志继/谋姜维",
+      "revision": 34431
+    }
+  ],
+  "implementation": "dd157e9bd03a5bf9a98d877376f370c4bdd74e02",
+  "module": "engine/abilities/msgs-12529.ts",
+  "tests": "tests/msgs-12529.test.ts",
+  "lean": "formal/H212529.lean",
+  "portrait": {
+    "artist": "君桓文化",
+    "file": "https://wiki.biligame.com/msgs/文件:谋姜维-经典形象.jpg",
+    "file_page_id": 12567,
+    "file_revision": 21825,
+    "reference_sha256": "f5985b6d557ef83a83a42a138f6b215a9b357dfca05aabc600d8027159c403c2",
+    "rights": "仅核来源，未获改编及分发授权。未绘制或接入。",
+    "reference_check": "城垛前回身举臂，飞禽在左上，远山逆光。",
+    "candidate_sha256": null,
+    "layers": null,
+    "slot_112x160": null,
+    "visual_accepted": false
+  },
+  "lines": [
+    {
+      "work_item": "msgs-12529-classic-intro",
+      "address": {
+        "versionKey": "msgs-12529-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "谋姜维",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "陇上诸道，我已踏勘过了。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-12529/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-12529-classic-sk-15413",
+      "address": {
+        "versionKey": "msgs-12529-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "challenge",
+        "skillId": "sk-15413"
+      },
+      "speaker": "谋姜维",
+      "trigger": "出牌阶段确认挑衅目标并支付蓄力",
+      "subtitle": "诸位可敢出阵，与我一决？",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-12529/classic/skill__sk-15413-challenge__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-12529-classic-sk-12531",
+      "address": {
+        "versionKey": "msgs-12529-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "awaken",
+        "skillId": "sk-12531"
+      },
+      "speaker": "谋姜维",
+      "trigger": "准备阶段达标觉醒并减体力上限",
+      "subtitle": "丞相遗志在胸，今日再越秦岭！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-12529/classic/skill__sk-12531-awaken__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-12529-classic-death",
+      "address": {
+        "versionKey": "msgs-12529-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "谋姜维",
+      "trigger": "确认阵亡",
+      "subtitle": "营火将灭……北面还远……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-12529/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-12529-classic-win",
+      "address": {
+        "versionKey": "msgs-12529-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "谋姜维",
+      "trigger": "公开终局胜者",
+      "subtitle": "急报成都，粮车可以过隘了。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-12529/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "无本批声线及录音分发许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待制作",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "未获图像改编分发和录音许可",
+    "待授权、独立复核、共享注册、事件适配及整局回放",
+    "跨次重复席位暂按累计人次，待复核。待接初始护甲、角色绑定、选择队列续接、弃牌事件、觉醒和逐目标北伐过滤、私有存档。",
+    "排位池未核，不启用。欢乐暂缓。"
+  ],
+  "evidence": "../H2-07.md",
+  "profile_revisions": {
+    "44": 14160250
+  },
+  "initial_shield": 1,
+  "acceptance": {
+    "version": "msgs-12529-classic",
+    "scope": "独立规则，未进正式版本。隔离接入如有另列 PR 同版记录。",
+    "identity": {
+      "eligible": true,
+      "draft": null,
+      "display": null,
+      "match": null,
+      "restore": null,
+      "leanReplay": null
+    },
+    "ranked": {
+      "enabled": false,
+      "reason": "图鉴未给本版排位池资格，仓库 pairs 赛制说明不足以授权入池。"
+    },
+    "skills": [
+      {
+        "skillId": "sk-15413",
+        "cases": "tests/msgs-12529.test.ts",
+        "branches": [
+          "challenge"
+        ],
+        "live": null
+      },
+      {
+        "skillId": "sk-12531",
+        "cases": "tests/msgs-12529.test.ts",
+        "branches": [
+          "awaken"
+        ],
+        "live": null
+      }
+    ],
+    "recording": null,
+    "clarity": null,
+    "livePlayback": null,
+    "subtitleSync": null,
+    "silenceOnWrongSourceCancelPrivate": null,
+    "noRepeatOnRestore": null,
+    "review": null,
+    "accepted": false
+  }
+}

@@ -1,0 +1,231 @@
+{
+  "unit_key": "msgs-13478",
+  "version_key": "msgs-13478-classic",
+  "owner": "H2",
+  "batch": "C20",
+  "claim": "claimed-batch-07",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "c710ecd80eab637a6548619ff8188dcbfd305fea",
+  "hero": "谋黄月英",
+  "version": "经典",
+  "faction": "蜀",
+  "gender": "女",
+  "hp": 3,
+  "maxHp": 3,
+  "modes": [
+    "身份"
+  ],
+  "mode_icons": {
+    "身份": "check",
+    "国战": "times",
+    "欢乐": "check"
+  },
+  "legacy_probe": "标准黄月英已有集智和奇才，保留原技能与注册。",
+  "difference": "身份版集智锁定摸牌，所得牌当回合不计手牌上限。奇才被动只跳过锦囊距离，主动每出牌阶段一次，从手牌或弃牌堆给他人装任意装备，追收随后三张锦囊，含延时。无斗地主牌名限制。",
+  "page": "https://wiki.biligame.com/msgs/谋黄月英",
+  "revision": 33942,
+  "profile": "《三国志》裴注引《襄阳记》，记下黄承彦以女儿的才识向诸葛亮说亲的故事。史书没有留下她的名字。此处沿用后世的黄月英之名，把她写成在案头反复试制器械的巧匠。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志/卷35",
+  "skills": [
+    {
+      "skillId": "sk-13480",
+      "name": "集智",
+      "binding": "msgs-13478-classic/sk-13480",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/集智/谋黄月英",
+      "revision": 25890
+    },
+    {
+      "skillId": "sk-13482",
+      "name": "奇才",
+      "binding": "msgs-13478-classic/sk-13482",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/奇才/谋黄月英",
+      "revision": 43151
+    }
+  ],
+  "implementation": "e3fdab8c901810001b50f49d6cec330c5b8c01a4",
+  "module": "engine/abilities/msgs-13478.ts",
+  "tests": "tests/msgs-13478.test.ts",
+  "lean": "formal/H213478.lean",
+  "portrait": {
+    "artist": "黯荧岛",
+    "file": "https://wiki.biligame.com/msgs/文件:谋黄月英-经典形象.png",
+    "file_page_id": 13479,
+    "file_revision": 30069,
+    "reference_sha256": "f0ccb7dc1a7e07b54713336d93c510818655257eed290834970d4af8ff9fb8e0",
+    "rights": "仅核来源，未获改编及分发授权。未绘制或接入。",
+    "reference_check": "室内窗边银发红衣，临案侧坐，手中纸页，飞鸟与紫叶。",
+    "candidate_sha256": null,
+    "layers": null,
+    "slot_112x160": null,
+    "visual_accepted": false
+  },
+  "lines": [
+    {
+      "work_item": "msgs-13478-classic-intro",
+      "address": {
+        "versionKey": "msgs-13478-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "谋黄月英",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "把窗推开些，借点天光。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-13478/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-13478-classic-sk-13480",
+      "address": {
+        "versionKey": "msgs-13478-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "draw",
+        "skillId": "sk-13480"
+      },
+      "speaker": "谋黄月英",
+      "trigger": "普通锦囊使用后确认摸牌",
+      "subtitle": "这一着落定，下一着便有了眉目。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-13478/classic/skill__sk-13480-draw__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-13478-classic-sk-13482",
+      "address": {
+        "versionKey": "msgs-13478-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "install",
+        "skillId": "sk-13482"
+      },
+      "speaker": "谋黄月英",
+      "trigger": "奇才置入装备后",
+      "subtitle": "这件新器，正好借君一试。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-13478/classic/skill__sk-13482-install__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-13478-classic-sk-13482",
+      "address": {
+        "versionKey": "msgs-13478-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "collect",
+        "skillId": "sk-13482"
+      },
+      "speaker": "谋黄月英",
+      "trigger": "后续锦囊交付完成",
+      "subtitle": "图样我已看过，尚能再改两处。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-13478/classic/skill__sk-13482-collect__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-13478-classic-death",
+      "address": {
+        "versionKey": "msgs-13478-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "谋黄月英",
+      "trigger": "确认阵亡",
+      "subtitle": "这一页……替我收好……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-13478/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-13478-classic-win",
+      "address": {
+        "versionKey": "msgs-13478-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "谋黄月英",
+      "trigger": "公开终局胜者",
+      "subtitle": "果然，只须将轴心挪开半寸。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-13478/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "无本批声线及录音分发许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待制作",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "未获图像改编分发和录音许可",
+    "待授权、独立复核、共享注册、事件适配及整局回放",
+    "待接身份注册、私有存档、用牌和无懈响应、弃牌上限、距离和分批移动钩子。同一目标再装备按追加三张处理，装备替换沿用原生规则，叠加与替换边界待实机核对。被动距离查询静默。",
+    "排位池未核，不启用。欢乐暂缓。"
+  ],
+  "evidence": "../H2-07.md",
+  "profile_revisions": {
+    "35": 14160225
+  },
+  "initial_shield": 0,
+  "acceptance": {
+    "version": "msgs-13478-classic",
+    "scope": "独立规则，未进正式版本。隔离接入如有另列 PR 同版记录。",
+    "identity": {
+      "eligible": true,
+      "draft": null,
+      "display": null,
+      "match": null,
+      "restore": null,
+      "leanReplay": null
+    },
+    "ranked": {
+      "enabled": false,
+      "reason": "图鉴未给本版排位池资格，仓库 pairs 赛制说明不足以授权入池。"
+    },
+    "skills": [
+      {
+        "skillId": "sk-13480",
+        "cases": "tests/msgs-13478.test.ts",
+        "branches": [
+          "draw"
+        ],
+        "live": null
+      },
+      {
+        "skillId": "sk-13482",
+        "cases": "tests/msgs-13478.test.ts",
+        "branches": [
+          "install",
+          "collect"
+        ],
+        "live": null
+      }
+    ],
+    "recording": null,
+    "clarity": null,
+    "livePlayback": null,
+    "subtitleSync": null,
+    "silenceOnWrongSourceCancelPrivate": null,
+    "noRepeatOnRestore": null,
+    "review": null,
+    "accepted": false
+  }
+}

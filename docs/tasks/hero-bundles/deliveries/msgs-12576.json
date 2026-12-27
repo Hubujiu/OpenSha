@@ -1,0 +1,249 @@
+{
+  "unit_key": "msgs-12576",
+  "version_key": "msgs-12576-classic",
+  "owner": "H2",
+  "batch": "C20",
+  "claim": "claimed-batch-07",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "c710ecd80eab637a6548619ff8188dcbfd305fea",
+  "hero": "谋法正",
+  "version": "经典",
+  "faction": "蜀",
+  "gender": "男",
+  "hp": 3,
+  "maxHp": 3,
+  "modes": [
+    "身份"
+  ],
+  "mode_icons": {
+    "身份": "check",
+    "国战": "times",
+    "欢乐": "check"
+  },
+  "legacy_probe": "主线未见同版本注册，不复用法正或界法正同名技能。",
+  "difference": "身份版先交牌后置眩。按标记分别记眩惑所取上限五张、设标后从该人所得总张数。其本人摸牌阶段不随机取。准备阶段依座次结算，满三还三，未满令其失去体力并回复自身。",
+  "page": "https://wiki.biligame.com/msgs/谋法正",
+  "revision": 35519,
+  "profile": "法正从关中入蜀，在刘璋帐下多年未得重用。他奉命去荆州迎接刘备，后来转而为刘备谋划益州与汉中。定军山前，他看准魏军的调动，劝刘备把握出击的时刻。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志/卷37",
+  "skills": [
+    {
+      "skillId": "sk-12577",
+      "name": "眩惑",
+      "binding": "msgs-12576-classic/sk-12577",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/眩惑/谋法正",
+      "revision": 23232
+    },
+    {
+      "skillId": "sk-12578",
+      "name": "恩怨",
+      "binding": "msgs-12576-classic/sk-12578",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/恩怨/谋法正",
+      "revision": 23235
+    }
+  ],
+  "implementation": "dd157e9bd03a5bf9a98d877376f370c4bdd74e02",
+  "module": "engine/abilities/msgs-12576.ts",
+  "tests": "tests/msgs-12576.test.ts",
+  "lean": "formal/H212576.lean",
+  "portrait": {
+    "artist": "凝聚永恒",
+    "file": "https://wiki.biligame.com/msgs/文件:谋法正-经典形象.jpg",
+    "file_page_id": 12618,
+    "file_revision": 22295,
+    "reference_sha256": "aaf2a91a87bf45a9fc4cb960349fa48e3ceb04b77804adeb09f57242c3a9319a",
+    "rights": "仅核来源，未获改编及分发授权。未绘制或接入。",
+    "reference_check": "红发红袍立于案后，一手近面，一手指向图纸。",
+    "candidate_sha256": null,
+    "layers": null,
+    "slot_112x160": null,
+    "visual_accepted": false
+  },
+  "lines": [
+    {
+      "work_item": "msgs-12576-classic-intro",
+      "address": {
+        "versionKey": "msgs-12576-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "谋法正",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "帐中可有汉中的舆图？",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-12576/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-12576-classic-sk-12577",
+      "address": {
+        "versionKey": "msgs-12576-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "mark",
+        "skillId": "sk-12577"
+      },
+      "speaker": "谋法正",
+      "trigger": "交牌并置眩后",
+      "subtitle": "薄礼一份，且看君如何回敬。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-12576/classic/skill__sk-12577-mark__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-12576-classic-sk-12577",
+      "address": {
+        "versionKey": "msgs-12576-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "take",
+        "skillId": "sk-12577"
+      },
+      "speaker": "谋法正",
+      "trigger": "眩惑随机取得手牌后",
+      "subtitle": "来往账目，添上这一笔。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-12576/classic/skill__sk-12577-take__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-12576-classic-sk-12578",
+      "address": {
+        "versionKey": "msgs-12576-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "repay",
+        "skillId": "sk-12578"
+      },
+      "speaker": "谋法正",
+      "trigger": "清除标记并结算还牌",
+      "subtitle": "当日所承，今日如数奉还。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-12576/classic/skill__sk-12578-repay__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-12576-classic-sk-12578",
+      "address": {
+        "versionKey": "msgs-12576-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "loss",
+        "skillId": "sk-12578"
+      },
+      "speaker": "谋法正",
+      "trigger": "清除标记并确认失去体力分支",
+      "subtitle": "旧账未清，岂可一笔勾销？",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-12576/classic/skill__sk-12578-loss__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-12576-classic-death",
+      "address": {
+        "versionKey": "msgs-12576-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "谋法正",
+      "trigger": "确认阵亡",
+      "subtitle": "世间的账……难算清啊……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-12576/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-12576-classic-win",
+      "address": {
+        "versionKey": "msgs-12576-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "谋法正",
+      "trigger": "公开终局胜者",
+      "subtitle": "先机已得，余下的路便好走了。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-12576/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "无本批声线及录音分发许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待制作",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "未获图像改编分发和录音许可",
+    "待授权、独立复核、共享注册、事件适配及整局回放",
+    "12578@23235 仍写还二，与 12576@35519 现行正文、摘要、当前版本表冲突，采用后三处的还三。可交不足三按全部交付，待实机核对。待接阶段和逐批获得钩子、私有存档、标记及逐人濒死恢复队列。",
+    "排位池未核，不启用。欢乐暂缓。"
+  ],
+  "evidence": "../H2-07.md",
+  "profile_revisions": {
+    "37": 14160231
+  },
+  "initial_shield": 0,
+  "acceptance": {
+    "version": "msgs-12576-classic",
+    "scope": "独立规则，未进正式版本。隔离接入如有另列 PR 同版记录。",
+    "identity": {
+      "eligible": true,
+      "draft": null,
+      "display": null,
+      "match": null,
+      "restore": null,
+      "leanReplay": null
+    },
+    "ranked": {
+      "enabled": false,
+      "reason": "图鉴未给本版排位池资格，仓库 pairs 赛制说明不足以授权入池。"
+    },
+    "skills": [
+      {
+        "skillId": "sk-12577",
+        "cases": "tests/msgs-12576.test.ts",
+        "branches": [
+          "mark",
+          "take"
+        ],
+        "live": null
+      },
+      {
+        "skillId": "sk-12578",
+        "cases": "tests/msgs-12576.test.ts",
+        "branches": [
+          "repay",
+          "loss"
+        ],
+        "live": null
+      }
+    ],
+    "recording": null,
+    "clarity": null,
+    "livePlayback": null,
+    "subtitleSync": null,
+    "silenceOnWrongSourceCancelPrivate": null,
+    "noRepeatOnRestore": null,
+    "review": null,
+    "accepted": false
+  }
+}

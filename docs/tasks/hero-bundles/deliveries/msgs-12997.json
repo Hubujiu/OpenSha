@@ -1,0 +1,231 @@
+{
+  "unit_key": "msgs-12997",
+  "version_key": "msgs-12997-classic",
+  "owner": "H2",
+  "batch": "C20",
+  "claim": "claimed-batch-07",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "c710ecd80eab637a6548619ff8188dcbfd305fea",
+  "hero": "谋孟获",
+  "version": "经典",
+  "faction": "蜀",
+  "gender": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "modes": [
+    "身份"
+  ],
+  "mode_icons": {
+    "身份": "check",
+    "国战": "times",
+    "欢乐": "check"
+  },
+  "legacy_probe": "基础祸首只处理南蛮免疫与伤害归属，基础再起替代摸牌。历史蓄力版本曾为1/7或3/7。",
+  "difference": "正式再起初始0上限7，每回合首次造成伤害后加1，弃牌阶段结束按所选人数支付，可选自己。祸首另有出牌阶段开始随机取回弃牌堆南蛮和本阶段限用一张。",
+  "page": "https://wiki.biligame.com/msgs/谋孟获",
+  "revision": 35518,
+  "profile": "《三国志》裴注引《汉晋春秋》，说孟获在南中各部之间素有威望。诸葛亮邀他察看蜀军营垒，想听他如何评说军势。这段会面，也给后世留下了许多关于降与不降的故事。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志/卷35",
+  "skills": [
+    {
+      "skillId": "sk-12994",
+      "name": "祸首",
+      "binding": "msgs-12997-classic/sk-12994",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/祸首/谋孟获",
+      "revision": 27506
+    },
+    {
+      "skillId": "sk-12995",
+      "name": "再起",
+      "binding": "msgs-12997-classic/sk-12995",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/再起/谋孟获",
+      "revision": 33011
+    }
+  ],
+  "implementation": "8047d0921a21395046f6800b066a94a2f5d45740",
+  "module": "engine/abilities/msgs-12997.ts",
+  "tests": "tests/msgs-12997.test.ts",
+  "lean": "formal/H212997.lean",
+  "portrait": {
+    "artist": "刘小狼Syaoran",
+    "file": "https://wiki.biligame.com/msgs/文件:谋孟获-经典形象.png",
+    "file_page_id": 12998,
+    "file_revision": 24841,
+    "reference_sha256": "32e5ba97135249d875d5ed08876fd74ad2c42049ee4abda56522a8e3d358e5d5",
+    "rights": "仅核来源，未获改编及分发授权。未绘制或接入。",
+    "reference_check": "仰视魁梧壮汉，双手分持重兵，林叶在前，云雾在后。",
+    "candidate_sha256": null,
+    "layers": null,
+    "slot_112x160": null,
+    "visual_accepted": false
+  },
+  "lines": [
+    {
+      "work_item": "msgs-12997-classic-intro",
+      "address": {
+        "versionKey": "msgs-12997-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "谋孟获",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "各寨的头人，都到齐了吗？",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-12997/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-12997-classic-sk-12994",
+      "address": {
+        "versionKey": "msgs-12997-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "recover",
+        "skillId": "sk-12994"
+      },
+      "speaker": "谋孟获",
+      "trigger": "出牌阶段开始从弃牌堆取得南蛮入侵",
+      "subtitle": "山口鼓声又起，旧部随我归营！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-12997/classic/skill__sk-12994-recover__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-12997-classic-sk-12994",
+      "address": {
+        "versionKey": "msgs-12997-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "source",
+        "skillId": "sk-12994"
+      },
+      "speaker": "谋孟获",
+      "trigger": "他人南蛮入侵指定目标后接管伤害来源",
+      "subtitle": "各寨听令，随我冲阵！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-12997/classic/skill__sk-12994-source__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-12997-classic-sk-12995",
+      "address": {
+        "versionKey": "msgs-12997-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "rally",
+        "skillId": "sk-12995"
+      },
+      "speaker": "谋孟获",
+      "trigger": "弃牌阶段结束确认再起并支付蓄力",
+      "subtitle": "诸寨相扶，明日再战！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-12997/classic/skill__sk-12995-rally__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-12997-classic-death",
+      "address": {
+        "versionKey": "msgs-12997-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "谋孟获",
+      "trigger": "确认阵亡",
+      "subtitle": "且把族人……带回山里……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-12997/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-12997-classic-win",
+      "address": {
+        "versionKey": "msgs-12997-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "谋孟获",
+      "trigger": "公开终局胜者",
+      "subtitle": "把栅门打开，迎儿郎们回家！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-12997/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "无本批声线及录音分发许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待制作",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "未获图像改编分发和录音许可",
+    "待授权、独立复核、共享注册、事件适配及整局回放",
+    "待接出牌阶段实例、祸首免疫及伤害归属、南蛮使用限制、首次伤害事件与弃牌阶段结束的私有选择续接、私有存档。",
+    "排位池未核，不启用。欢乐暂缓。"
+  ],
+  "evidence": "../H2-07.md",
+  "profile_revisions": {
+    "35": 14160225
+  },
+  "initial_shield": 0,
+  "acceptance": {
+    "version": "msgs-12997-classic",
+    "scope": "独立规则，未进正式版本。隔离接入如有另列 PR 同版记录。",
+    "identity": {
+      "eligible": true,
+      "draft": null,
+      "display": null,
+      "match": null,
+      "restore": null,
+      "leanReplay": null
+    },
+    "ranked": {
+      "enabled": false,
+      "reason": "图鉴未给本版排位池资格，仓库 pairs 赛制说明不足以授权入池。"
+    },
+    "skills": [
+      {
+        "skillId": "sk-12994",
+        "cases": "tests/msgs-12997.test.ts",
+        "branches": [
+          "recover",
+          "source"
+        ],
+        "live": null
+      },
+      {
+        "skillId": "sk-12995",
+        "cases": "tests/msgs-12997.test.ts",
+        "branches": [
+          "rally"
+        ],
+        "live": null
+      }
+    ],
+    "recording": null,
+    "clarity": null,
+    "livePlayback": null,
+    "subtitleSync": null,
+    "silenceOnWrongSourceCancelPrivate": null,
+    "noRepeatOnRestore": null,
+    "review": null,
+    "accepted": false
+  }
+}
