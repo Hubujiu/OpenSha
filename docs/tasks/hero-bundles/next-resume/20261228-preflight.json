@@ -482,7 +482,12 @@
             "sk-4095"
           ],
           "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
-          "acceptanceNotes": "正文不可达；仅检索摘要，凌人/伏间及衍生技能须核。暂停派发"
+          "acceptanceNotes": "正文不可达；仅检索摘要，凌人/伏间及衍生技能须核。暂停派发",
+          "alternatePublicSourceCheck": {
+            "url": "https://www.sanguosha.cn/pc/hero-detail-288.html",
+            "status": "official-identity-tag-major-skills-match-frozen-revision-unverified",
+            "qualifiesForDispatch": false
+          }
         },
         {
           "versionKey": "msgs-4091-guozhan",
@@ -626,6 +631,7 @@
     "classicPending": 1,
     "classicPendingKey": "msgs-4091-classic",
     "historicalS12RankedConfirmed": 0,
-    "notes": "Public text source and page-footer revision only. No media acquisitions, no runtime test or acceptance, no claims. Preserve group ownership and recheck fresh ledger before dispatch."
+    "notes": "Public text source and page-footer revision only. No media acquisitions, no runtime test or acceptance, no claims. Preserve group ownership and recheck fresh ledger before dispatch.",
+    "alternateSourceCheck": "Checked alternative official pages; no hold lifted. Exact frozen version and mode must still be jointly confirmed. Official historical or same-name labels alone do not qualify."
   }
 }
