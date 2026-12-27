@@ -1,0 +1,15 @@
+﻿批次,武将,版本,事件,技能,负责人,进度,交付链接,授权依据,验收,工单键,图鉴字段,触发与限制,来源页,版本键,录音目录
+D03,界曹仁,1V1,技能,据守,,待认领,,,,msgs-1993-duel-sk-4327,列有台词字段,确认公开发动与来源，按分支分录，取消不播,https://wiki.biligame.com/msgs/据守/界曹仁,msgs-1993-duel,art/voice/hero/msgs-1993/duel/
+D03,界曹仁,1V1,技能,解围,,待认领,,,,msgs-1993-duel-sk-1992,列有台词字段,确认公开发动与来源，按分支分录，取消不播,https://wiki.biligame.com/msgs/解围/界曹仁,msgs-1993-duel,art/voice/hero/msgs-1993/duel/
+D03,界曹仁,1V1,出场,,,待认领,,,,msgs-1993-duel-intro,项目补录项,武将已公开且选将结束，首次入场一次,https://wiki.biligame.com/msgs/界曹仁,msgs-1993-duel,art/voice/hero/msgs-1993/duel/
+D03,界曹仁,1V1,阵亡,,,待认领,,,,msgs-1993-duel-death,列有台词字段,仅确认阵亡，濒死或获救不播,https://wiki.biligame.com/msgs/界曹仁,msgs-1993-duel,art/voice/hero/msgs-1993/duel/
+D03,界曹仁,1V1,胜利,,,待认领,,,,msgs-1993-duel-win,未列台词字段,按公开终局获胜名单，平局不播,https://wiki.biligame.com/msgs/界曹仁,msgs-1993-duel,art/voice/hero/msgs-1993/duel/
+D03,典韦,1V1,技能,强袭,,待认领,,,,msgs-1058-duel-sk-1059,列有台词字段,确认公开发动与来源，按分支分录，取消不播,https://wiki.biligame.com/msgs/强袭/典韦,msgs-1058-duel,art/voice/hero/msgs-1058/duel/
+D03,典韦,1V1,出场,,,待认领,,,,msgs-1058-duel-intro,项目补录项,武将已公开且选将结束，首次入场一次,https://wiki.biligame.com/msgs/典韦,msgs-1058-duel,art/voice/hero/msgs-1058/duel/
+D03,典韦,1V1,阵亡,,,待认领,,,,msgs-1058-duel-death,列有台词字段,仅确认阵亡，濒死或获救不播,https://wiki.biligame.com/msgs/典韦,msgs-1058-duel,art/voice/hero/msgs-1058/duel/
+D03,典韦,1V1,胜利,,,待认领,,,,msgs-1058-duel-win,未列台词字段,按公开终局获胜名单，平局不播,https://wiki.biligame.com/msgs/典韦,msgs-1058-duel,art/voice/hero/msgs-1058/duel/
+D03,王基,1V1,技能,奇制,,待认领,,,,msgs-2608-duel-sk-2629,列有台词字段,确认公开发动与来源，按分支分录，取消不播,https://wiki.biligame.com/msgs/奇制/王基,msgs-2608-duel,art/voice/hero/msgs-2608/duel/
+D03,王基,1V1,技能,进趋,,待认领,,,,msgs-2608-duel-sk-2647,列有台词字段,确认公开发动与来源，按分支分录，取消不播,https://wiki.biligame.com/msgs/进趋/王基,msgs-2608-duel,art/voice/hero/msgs-2608/duel/
+D03,王基,1V1,出场,,,待认领,,,,msgs-2608-duel-intro,项目补录项,武将已公开且选将结束，首次入场一次,https://wiki.biligame.com/msgs/王基,msgs-2608-duel,art/voice/hero/msgs-2608/duel/
+D03,王基,1V1,阵亡,,,待认领,,,,msgs-2608-duel-death,列有台词字段,仅确认阵亡，濒死或获救不播,https://wiki.biligame.com/msgs/王基,msgs-2608-duel,art/voice/hero/msgs-2608/duel/
+D03,王基,1V1,胜利,,,待认领,,,,msgs-2608-duel-win,未列台词字段,按公开终局获胜名单，平局不播,https://wiki.biligame.com/msgs/王基,msgs-2608-duel,art/voice/hero/msgs-2608/duel/

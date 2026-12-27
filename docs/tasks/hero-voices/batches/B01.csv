@@ -1,0 +1,32 @@
+﻿批次,武将,版本,事件,技能,负责人,进度,交付链接,授权依据,验收,工单键,图鉴字段,触发与限制,来源页,版本键,录音目录
+B01,神陆逊,经典,技能,军略,,待认领,,,,msgs-673-classic-sk-676,列有台词字段,实验。神陆逊造成或受到实际伤害，结算后按点得标记，以公开发动为准。防止、护甲吸收和失去体力不播。,https://wiki.biligame.com/msgs/军略,msgs-673-classic,art/voice/hero/msgs-673/classic/
+B01,神陆逊,经典,技能,摧克,,待认领,,,,msgs-673-classic-sk-677,列有台词字段,实验。出牌阶段开始，确认奇数伤害或偶数横置弃牌时播。结算后超过七枚可另发齐攻，取消不播。,https://wiki.biligame.com/msgs/摧克,msgs-673-classic,art/voice/hero/msgs-673/classic/
+B01,神陆逊,经典,技能,绽火,,待认领,,,,msgs-673-classic-sk-678,列有台词字段,实验。确认横置目标并耗尽军略时播一次。选人中途、取消、逐人弃装备和后续选定火伤目标不再播。,https://wiki.biligame.com/msgs/绽火,msgs-673-classic,art/voice/hero/msgs-673/classic/
+B01,神陆逊,经典,出场,,,待认领,,,,msgs-673-classic-intro,项目补录项,武将已公开且选将结束，首次入场一次,https://wiki.biligame.com/msgs/神陆逊,msgs-673-classic,art/voice/hero/msgs-673/classic/
+B01,神陆逊,经典,阵亡,,,待认领,,,,msgs-673-classic-death,列有台词字段,仅确认阵亡，濒死或获救不播,https://wiki.biligame.com/msgs/神陆逊,msgs-673-classic,art/voice/hero/msgs-673/classic/
+B01,神陆逊,经典,胜利,,,待认领,,,,msgs-673-classic-win,未列台词字段,按公开终局获胜名单，平局不播,https://wiki.biligame.com/msgs/神陆逊,msgs-673-classic,art/voice/hero/msgs-673/classic/
+B01,神吕布,经典,技能,狂暴,,待认领,,,,msgs-632-classic-sk-633,列有台词字段,实验。神吕布造成或受到实际伤害后，按公开获得暴怒的事件播。起始两枚、护甲抵消和失去体力不播。,https://wiki.biligame.com/msgs/狂暴,msgs-632-classic,art/voice/hero/msgs-632/classic/
+B01,神吕布,经典,技能,无谋,,待认领,,,,msgs-632-classic-sk-634,列有台词字段,实验。神吕布使用普通锦囊时播一次，含无懈，后来被抵消仍算。延时锦囊、重铸和逐目标结算不播。,https://wiki.biligame.com/msgs/无谋,msgs-632-classic,art/voice/hero/msgs-632/classic/
+B01,神吕布,经典,技能,无前,,待认领,,,,msgs-632-classic-sk-635,列有台词字段,实验用OL版，经典待核。出牌阶段选定他人并支付两枚暴怒时播。取消、同回合重复指定该座不播。,https://wiki.biligame.com/msgs/无前,msgs-632-classic,art/voice/hero/msgs-632/classic/
+B01,神吕布,经典,技能,神愤,,待认领,,,,msgs-632-classic-sk-636,列有台词字段,实验用OL版，经典待核。出牌阶段确认支付六枚暴怒时播一次。取消、逐人受伤弃牌和翻面不重播。,https://wiki.biligame.com/msgs/神愤,msgs-632-classic,art/voice/hero/msgs-632/classic/
+B01,神吕布,经典,衍生技,无双,,待认领,,,,msgs-632-classic-sk-637,列有台词字段,实验待接入。仅神吕布由无前获得的双闪或决斗双杀要求生效时适用。缺独立公开事件，勿套普通吕布。,https://wiki.biligame.com/msgs/无双/神吕布,msgs-632-classic,art/voice/hero/msgs-632/classic/
+B01,神吕布,经典,出场,,,待认领,,,,msgs-632-classic-intro,项目补录项,武将已公开且选将结束，首次入场一次,https://wiki.biligame.com/msgs/神吕布,msgs-632-classic,art/voice/hero/msgs-632/classic/
+B01,神吕布,经典,阵亡,,,待认领,,,,msgs-632-classic-death,列有台词字段,仅确认阵亡，濒死或获救不播,https://wiki.biligame.com/msgs/神吕布,msgs-632-classic,art/voice/hero/msgs-632/classic/
+B01,神吕布,经典,胜利,,,待认领,,,,msgs-632-classic-win,未列台词字段,按公开终局获胜名单，平局不播,https://wiki.biligame.com/msgs/神吕布,msgs-632-classic,art/voice/hero/msgs-632/classic/
+B01,神司马懿,经典,技能,忍戒,,待认领,,,,msgs-649-classic-sk-650,列有台词字段,实验。神司马懿受实伤按点，或自己弃牌阶段因手牌上限弃牌按张得忍。失去体力、重铸和其他弃牌不播。,https://wiki.biligame.com/msgs/忍戒,msgs-649-classic,art/voice/hero/msgs-649/classic/
+B01,神司马懿,经典,技能,拜印,,待认领,,,,msgs-649-classic-sk-651,列有台词字段,实验。准备阶段开始时至少四枚忍，公开觉醒、减一点体力上限并获得极略。跳过准备或已觉醒不播。,https://wiki.biligame.com/msgs/拜印,msgs-649-classic,art/voice/hero/msgs-649/classic/
+B01,神司马懿,经典,技能,连破,,待认领,,,,msgs-649-classic-sk-652,列有台词字段,实验。任一回合有神司马懿击杀记录，回合结束确认额外回合时播。多杀仅一次，放弃或终局不播。,https://wiki.biligame.com/msgs/连破,msgs-649-classic,art/voice/hero/msgs-649/classic/
+B01,神司马懿,经典,衍生技,极略,,待认领,,,,msgs-649-classic-sk-653,列有台词字段,实验待接入。拜印后神司马懿耗忍发动，按公开的极略分支名分流。无独立总技事件，不读隐藏栈或重复播。,https://wiki.biligame.com/msgs/极略,msgs-649-classic,art/voice/hero/msgs-649/classic/
+B01,神司马懿,经典,衍生技,鬼才,,待认领,,,,msgs-649-classic-sk-13954,列有台词字段,实验。只认神司马懿公开的「极略 · 鬼才」，耗一忍并实际替换判定牌时播。放弃、普通鬼才不播。,https://wiki.biligame.com/msgs/鬼才/神司马懿,msgs-649-classic,art/voice/hero/msgs-649/classic/
+B01,神司马懿,经典,衍生技,放逐,,待认领,,,,msgs-649-classic-sk-656,列有台词字段,实验。只认神司马懿公开的「极略 · 放逐」，受伤后耗一忍选他人摸牌翻面。每次伤害一次，取消不播。,https://wiki.biligame.com/msgs/放逐/神司马懿,msgs-649-classic,art/voice/hero/msgs-649/classic/
+B01,神司马懿,经典,衍生技,集智,,待认领,,,,msgs-649-classic-sk-660,列有台词字段,实验。只认神司马懿公开的「极略 · 集智」，使用实体锦囊后耗一忍确认摸牌。转化、取消及同名技不播。,https://wiki.biligame.com/msgs/集智/神司马懿,msgs-649-classic,art/voice/hero/msgs-649/classic/
+B01,神司马懿,经典,衍生技,制衡,,待认领,,,,msgs-649-classic-sk-659,列有台词字段,实验。只认神司马懿公开的「极略 · 制衡」，出牌阶段耗一忍确认弃牌换牌。私选、取消和普通制衡不播。,https://wiki.biligame.com/msgs/制衡/神司马懿,msgs-649-classic,art/voice/hero/msgs-649/classic/
+B01,神司马懿,经典,衍生技,完杀,,待认领,,,,msgs-649-classic-sk-13953,列有台词字段,实验为强化版，经典待核。只认神司马懿公开的「极略 · 完杀」，耗一忍获得时播，濒死封技不重播。,https://wiki.biligame.com/msgs/完杀/神司马懿,msgs-649-classic,art/voice/hero/msgs-649/classic/
+B01,神司马懿,经典,出场,,,待认领,,,,msgs-649-classic-intro,项目补录项,武将已公开且选将结束，首次入场一次,https://wiki.biligame.com/msgs/神司马懿,msgs-649-classic,art/voice/hero/msgs-649/classic/
+B01,神司马懿,经典,阵亡,,,待认领,,,,msgs-649-classic-death,列有台词字段,仅确认阵亡，濒死或获救不播,https://wiki.biligame.com/msgs/神司马懿,msgs-649-classic,art/voice/hero/msgs-649/classic/
+B01,神司马懿,经典,胜利,,,待认领,,,,msgs-649-classic-win,未列台词字段,按公开终局获胜名单，平局不播,https://wiki.biligame.com/msgs/神司马懿,msgs-649-classic,art/voice/hero/msgs-649/classic/
+B01,神张辽,经典,技能,夺锐,,待认领,,,,msgs-666-classic-sk-669,列有台词字段,实验限白名单。自己出牌阶段伤及他人，确认借技并废栏时播，全栏已废免付。取消、失装后授技不重播。,https://wiki.biligame.com/msgs/夺锐,msgs-666-classic,art/voice/hero/msgs-666/classic/
+B01,神张辽,经典,技能,止啼,,待认领,,,,msgs-666-classic-sk-670,列有台词字段,实验。对攻击范围内已受伤的他人，受其伤害或拼点、决斗胜出后实际恢复装备栏时播。仅减手牌上限不播。,https://wiki.biligame.com/msgs/止啼,msgs-666-classic,art/voice/hero/msgs-666/classic/
+B01,神张辽,经典,出场,,,待认领,,,,msgs-666-classic-intro,项目补录项,武将已公开且选将结束，首次入场一次,https://wiki.biligame.com/msgs/神张辽,msgs-666-classic,art/voice/hero/msgs-666/classic/
+B01,神张辽,经典,阵亡,,,待认领,,,,msgs-666-classic-death,列有台词字段,仅确认阵亡，濒死或获救不播,https://wiki.biligame.com/msgs/神张辽,msgs-666-classic,art/voice/hero/msgs-666/classic/
+B01,神张辽,经典,胜利,,,待认领,,,,msgs-666-classic-win,未列台词字段,按公开终局获胜名单，平局不播,https://wiki.biligame.com/msgs/神张辽,msgs-666-classic,art/voice/hero/msgs-666/classic/

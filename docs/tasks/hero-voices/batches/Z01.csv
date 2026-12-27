@@ -1,0 +1,6 @@
+﻿批次,武将,版本,事件,技能,负责人,进度,交付链接,授权依据,验收,工单键,图鉴字段,触发与限制,来源页,版本键,录音目录
+Z01,吕虔,经典,技能,威虏,,待核,,,,msgs-2777-classic-sk-2782,列有台词字段,确认公开发动与来源，按分支分录，取消不播,https://wiki.biligame.com/msgs/威虏,msgs-2777-classic,art/voice/hero/msgs-2777/classic/
+Z01,吕虔,经典,技能,赠刀,,待核,,,,msgs-2777-classic-sk-2783,列有台词字段,确认公开发动与来源，按分支分录，取消不播,https://wiki.biligame.com/msgs/赠刀,msgs-2777-classic,art/voice/hero/msgs-2777/classic/
+Z01,吕虔,经典,出场,,,待核,,,,msgs-2777-classic-intro,项目补录项,武将已公开且选将结束，首次入场一次,https://wiki.biligame.com/msgs/吕虔,msgs-2777-classic,art/voice/hero/msgs-2777/classic/
+Z01,吕虔,经典,阵亡,,,待核,,,,msgs-2777-classic-death,未列台词字段,仅确认阵亡，濒死或获救不播,https://wiki.biligame.com/msgs/吕虔,msgs-2777-classic,art/voice/hero/msgs-2777/classic/
+Z01,吕虔,经典,胜利,,,待核,,,,msgs-2777-classic-win,未列台词字段,按公开终局获胜名单，平局不播,https://wiki.biligame.com/msgs/吕虔,msgs-2777-classic,art/voice/hero/msgs-2777/classic/
