@@ -1,3 +1,4 @@
+import {jinTao,wuBan} from "./abilities/h109-binding.ts";
 import {captureRaid} from "./abilities/raid-window.ts";
 import {ambushLC} from "./abilities/li-cheng.ts";
 import {recordCai} from "./abilities/cai-pilot.ts";
@@ -111,6 +112,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
     if(e.kind==="invasion")openRaid(g,u);
     afterStrike(g,p,u);
   }
+  const jin=e.kind==="attack" && e.aim==="other" && jinTao(g,u);
   if(g.loyalty && e.kind==="attack" && e.aim==="other")openSlash(g,u);
   if(g.h207)u.h207Id=++g.h207.serial;
   g.stack.push({ kind: "time", point: useTimings[11], use: u });
@@ -148,6 +150,8 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   if(!prepaid)for (const id of physical) move(g,id,detach(g,owner,id,id===physical[0]),table);
   emit(g, { type: "play", actor, card, target: u.target, as: u.as, extra: u.extra });
   ambushLC(g);
+  if(jin)emit(g,{type:"skill",actor,name:"进讨",origin:{
+    versionKey:wuBan,skillId:"sk-13408",sourceId:"printed",branchId:"base"}});
   recordCai(g,actor);
   if(actor===payer)recordShizhi(g,p,card,u.as,input.materials);
   recordAtlas(g,p,physical);

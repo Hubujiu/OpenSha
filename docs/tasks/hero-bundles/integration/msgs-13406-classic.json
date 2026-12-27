@@ -1,0 +1,114 @@
+{
+  "versionKey": "msgs-13406-classic",
+  "source": "https://github.com/Hubujiu/OpenSha/blob/e029a521e98baf30fbf89b5d1f3b2aa5c7028e69/docs/tasks/hero-bundles/deliveries/msgs-13406.json",
+  "deliverySha256": "96789600f552fae2a3d3435f801ce9548641e928423feed0e2f4180b13c2d321",
+  "mode": "identity-pilot-1-5-msgs-13406-classic",
+  "skills": [
+    "sk-13408"
+  ],
+  "enabledByDefault": false,
+  "verification": {
+    "identity": "node tools/verify-h109.mjs",
+    "behavior": "nsh test tests/h109.test.ts",
+    "application": "pending",
+    "seeds": [
+      1
+    ],
+    "moves": 155,
+    "negative": [
+      "self-target Slash"
+    ],
+    "upstreamTraceSha256": "5f7be0347c72222f9684b8ef65ae6e7aabe5bf9bba3a71e7209ef53932b48354"
+  },
+  "pending": [
+    "independent review",
+    "ranked eligibility",
+    "portrait rights",
+    "licensed clips",
+    "live playback",
+    "platform",
+    "application",
+    "extra phase and forced Slash review"
+  ],
+  "accepted": false,
+  "acceptance": {
+    "status": "开发中",
+    "displayName": "吴班",
+    "version": "经典",
+    "sourceFaction": "蜀",
+    "identityFaction": "蜀",
+    "sourceModes": [
+      "身份"
+    ],
+    "identity": "经典五人试点",
+    "ranked": "待核，不开放",
+    "report": ".nsh/ci/reports/hero-pilots/msgs-13406-classic.json",
+    "portrait": {
+      "permission": "未获授权",
+      "referenceSha256": "c28624d7008d4e1449bccbe45eb6bd1b9b86b66df4bfa3b2fb999613fbaea7e9",
+      "assetSha256": null,
+      "layers": null,
+      "cardPlacement": null,
+      "visualComparison": null
+    },
+    "skills": {
+      "sk-13408": {
+        "name": "进讨",
+        "positive": "远杀、持闪首杀不可响应、次杀可闪或额外一点伤害",
+        "negative": "杀不能指定自己，过期动作拒绝，普通攻击范围不延长",
+        "branches": [
+          "base"
+        ],
+        "unobserved": []
+      }
+    },
+    "derivedSkills": "未登记，待独立复核",
+    "subtitles": [
+      {
+        "pointer": "/voice/0/subtitle",
+        "address": "hero/intro/-/base",
+        "take": 1,
+        "textSha256": "aff01533d1ad590e64b8f664439c9ddce93d643f7eb87404bf93bea0b57d186e",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/1/subtitle",
+        "address": "hero/death/-/base",
+        "take": 1,
+        "textSha256": "12af412e0ef96d6f313a959eaccca2191c35b8c7ad656acd525b937d136c3bda",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/2/subtitle",
+        "address": "hero/win/-/base",
+        "take": 1,
+        "textSha256": "2e5e8fade762822303772f8c5af673dba7e01df277ec29e5b6f92f5b1f5522fe",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/3/subtitle",
+        "address": "hero/loss/-/base",
+        "take": 1,
+        "textSha256": "b9efd97c831fe6c6022fbba72fa824da747db5b51f58a27a4da25399a5a0a647",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/4/subtitle",
+        "address": "hero/draw/-/base",
+        "take": 1,
+        "textSha256": "2ea41d45a56572e6d26b641b2d573e924c88c48c15674fe227abc46ad88af831",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/5/subtitle",
+        "address": "printed/skill/sk-13408/base",
+        "take": 1,
+        "textSha256": "f513426ceb5bdaf5b701e280f5109ce67d7f0ce65af9ac5eef0a49a2ae35adf4",
+        "review": "待审"
+      }
+    ],
+    "recordings": [],
+    "playback": "pending",
+    "reviewer": null
+  }
+}
