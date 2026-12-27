@@ -1,0 +1,270 @@
+{
+  "schema": "opensha-roster-scope/1",
+  "scope": "i41-guo-cao-man",
+  "baseline": {
+    "commit": "a21ac40060d658e16c573fac8dbe2fbb87ddd7c7",
+    "tree": "5fd9672b3d32337c96bb2f4bb729160243bafde4",
+    "rows": 41,
+    "rosterSha256": "9d48ad8233c379fdec6fbca659e3ab4830356d2f01dc5c0c0aee9b15b624b9dd",
+    "active": [
+      "msgs-2828-classic",
+      "msgs-2762-classic",
+      "msgs-3986-classic",
+      "msgs-2048-classic",
+      "msgs-1065-classic",
+      "msgs-2153-classic",
+      "msgs-3101-classic",
+      "msgs-3004-classic",
+      "msgs-2797-classic",
+      "msgs-2468-classic",
+      "msgs-13406-classic",
+      "msgs-12409-classic",
+      "msgs-17464-classic",
+      "msgs-2973-classic",
+      "msgs-3670-classic",
+      "msgs-3990-classic",
+      "msgs-3998-classic",
+      "msgs-3956-classic",
+      "msgs-4084-classic",
+      "msgs-3776-classic",
+      "msgs-263-classic",
+      "msgs-3521-classic",
+      "msgs-3525-classic",
+      "msgs-3602-classic",
+      "msgs-3833-classic",
+      "msgs-3807-classic",
+      "msgs-2200-classic",
+      "msgs-13237-classic",
+      "msgs-4367-classic",
+      "msgs-4743-classic",
+      "msgs-1541-classic",
+      "msgs-3345-classic",
+      "msgs-3439-classic",
+      "msgs-2938-classic",
+      "msgs-13676-classic",
+      "msgs-4647-classic",
+      "msgs-1990-classic",
+      "msgs-12405-classic",
+      "msgs-2475-classic",
+      "msgs-2611-classic",
+      "msgs-14396-classic"
+    ],
+    "profiles": [
+      {
+        "path": "engine/abilities/h4b-mou-cao-binding.ts",
+        "blob": "81dec23321ead24c7503fac09e47c1434efcd3bc",
+        "hero": "mouCao",
+        "skills": {
+          "collection": "mouCaoSkills"
+        }
+      },
+      {
+        "path": "engine/abilities/h4b-ren.ts",
+        "blob": "b84396b5c17ad67463e1c837876dd1171c13a244",
+        "hero": "renHero",
+        "skills": {
+          "symbols": [
+            "renSkill"
+          ]
+        }
+      },
+      {
+        "path": "engine/abilities/h4b-zhen-binding.ts",
+        "blob": "2b3d04f9547528ca61da1f0cd3d4dcc65ce5431d",
+        "hero": "zhenHero",
+        "skills": {
+          "symbols": [
+            "luoSkill",
+            "qingguoSkill"
+          ]
+        }
+      },
+      {
+        "path": "engine/abilities/h4b-chun-binding.ts",
+        "blob": "abba7b68f5dcdf5d5ada5705cd6a7cd1b39c9590",
+        "hero": "chunHero",
+        "skills": {
+          "symbols": [
+            "chunSkill"
+          ]
+        }
+      },
+      {
+        "path": "engine/abilities/h4b-hao-binding.ts",
+        "blob": "9ecdf87441b28c51473f4f7aff38c035d2c06285",
+        "hero": "haoHero",
+        "skills": {
+          "symbols": [
+            "haoSkill"
+          ]
+        }
+      },
+      {
+        "path": "engine/abilities/h4b-xia-binding.ts",
+        "blob": "f006ebe91df8ed79a7a1845b9970ccef545dc712",
+        "hero": "xiaHero",
+        "alias": "mouXiaHero",
+        "skills": {
+          "symbols": [
+            "shensu",
+            "zhengzi"
+          ]
+        }
+      }
+    ]
+  },
+  "candidate": {
+    "commit": "51d3e6624b331b6d195935b35f23657c9b4cf69e",
+    "tree": "9d2c98c03977730a5dda12c862d29e5a66cdbd8c"
+  },
+  "append": [
+    {
+      "row": {
+        "skills": [
+          "msgs-2846-classic/sk-2847"
+        ],
+        "name": "msgs-2846-classic",
+        "hp": 4,
+        "gender": "男",
+        "faction": "魏"
+      },
+      "displayName": "郭淮",
+      "revision": 33756,
+      "profile": {
+        "path": "engine/abilities/h4a-guo-binding.ts",
+        "blob": "449a478bf2c73df90420e9a9b81dd6f4e2d3c883",
+        "hero": "guoH4a",
+        "skills": {
+          "symbols": [
+            "jingceSkill"
+          ]
+        }
+      },
+      "source": {
+        "commit": "6e3cedd64b03d1ba3bad9a8e7b3745129b1af497"
+      }
+    },
+    {
+      "row": {
+        "skills": [
+          "msgs-1642-classic/sk-1664"
+        ],
+        "name": "msgs-1642-classic",
+        "hp": 4,
+        "gender": "男",
+        "faction": "魏"
+      },
+      "displayName": "曹真",
+      "revision": 26191,
+      "profile": {
+        "path": "engine/abilities/h4a-cao-binding.ts",
+        "blob": "5ee1d1828ddaa4d657f24592f8cbb32ce6cfac7c",
+        "hero": "caoH4a",
+        "skills": {
+          "symbols": [
+            "sidiSkill"
+          ]
+        }
+      },
+      "source": {
+        "commit": "6e3cedd64b03d1ba3bad9a8e7b3745129b1af497"
+      }
+    },
+    {
+      "row": {
+        "skills": [
+          "msgs-3300-classic/sk-3301",
+          "msgs-3300-classic/sk-3302"
+        ],
+        "name": "msgs-3300-classic",
+        "hp": 3,
+        "gender": "男",
+        "faction": "魏"
+      },
+      "displayName": "满宠",
+      "revision": 21351,
+      "profile": {
+        "path": "engine/abilities/h4a-man-binding.ts",
+        "blob": "79a6fddcd437ac0dcc66c6cf8efc42d343ed1a78",
+        "hero": "manH4a",
+        "skills": {
+          "symbols": [
+            "junxingSkill",
+            "yuceSkill"
+          ]
+        }
+      },
+      "source": {
+        "commit": "6e3cedd64b03d1ba3bad9a8e7b3745129b1af497"
+      }
+    }
+  ],
+  "fixtureComment": {
+    "from": "// Fixed 35-row verified I3 prefix bf10c65, plus the two verified cumulative and one proposed producer versions. Intentionally independent of the runtime registry.",
+    "to": "// Fixed 35-row verified I3 prefix bf10c65, plus the two verified cumulative and one proposed producer versions. Intentionally independent of the runtime registry."
+  },
+  "statusExtension": {
+    "prior": [
+      {
+        "operation": "chain",
+        "code": 0
+      },
+      {
+        "operation": "release",
+        "code": 1
+      },
+      {
+        "operation": "faceUp",
+        "code": 2
+      },
+      {
+        "operation": "absorb",
+        "code": 3
+      },
+      {
+        "operation": "jushou",
+        "code": 4
+      },
+      {
+        "operation": "xiaFlip",
+        "code": 5
+      },
+      {
+        "operation": "xiaRestore",
+        "code": 6
+      }
+    ],
+    "added": [
+      {
+        "operation": "manFlip",
+        "code": 7
+      }
+    ],
+    "evidence": [
+      {
+        "path": "engine/status.ts",
+        "blob": "107136ea8125330988db1c84ada204b3dca8f302"
+      },
+      {
+        "path": "formal/OpenSha/Status.lean",
+        "blob": "7f07934849fec33bc908705ba2b395803084134f"
+      },
+      {
+        "path": "formal/OpenSha/Kernel.lean",
+        "blob": "45084515a632e0dab6429942d57a93b302594229"
+      },
+      {
+        "path": "engine/abilities/msgs-3300.ts",
+        "blob": "4b7309d70abf30bd5c37599dde3ad00c16d43164"
+      },
+      {
+        "path": "tests/msgs-3300.test.ts",
+        "blob": "188250697e553f64eb09734e96ccd3734b5f188f"
+      },
+      {
+        "path": "tools/verify-h4a-man.mjs",
+        "blob": "ee4c94a3e9fe444523bded7dcdb2141c850a5bde"
+      }
+    ]
+  }
+}

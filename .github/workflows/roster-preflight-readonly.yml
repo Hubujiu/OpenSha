@@ -22,7 +22,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for pin in 803e829eca6afa61c1c884edd52223120c4918b4 f299dfdbe0c83a69130da26a17a61fcd911f805d da12554669dce4f44ea4fdb02e1fa0578bb57523 340148bf43dbdfbfe8a0a1863ba40377d64c230f e61971b2f9ba575e09d971c6bdd44d76e89e6a6b 173d257778f57f9a4d3a4833e645c5c0071be028 cdd78a395da031a33bc16707a8542b3d50db311e 111ab29c1c29c81fd7dca59c2502c69ce8ae6bb5 65f039742f8de9929302607dd711c85a4a1025d7 ed33f9a02985b8fd9f8f367cba17908419ca9a66 0051be7c7342ab0c98e7828a51e6d1b7b0715f54 66483afd53f14998693e4fb0d88c675da39413c7 256b495a24452823b34425c40dd9498a6971a438 a21ac40060d658e16c573fac8dbe2fbb87ddd7c7; do
+          for pin in 803e829eca6afa61c1c884edd52223120c4918b4 f299dfdbe0c83a69130da26a17a61fcd911f805d da12554669dce4f44ea4fdb02e1fa0578bb57523 340148bf43dbdfbfe8a0a1863ba40377d64c230f e61971b2f9ba575e09d971c6bdd44d76e89e6a6b 173d257778f57f9a4d3a4833e645c5c0071be028 cdd78a395da031a33bc16707a8542b3d50db311e 111ab29c1c29c81fd7dca59c2502c69ce8ae6bb5 65f039742f8de9929302607dd711c85a4a1025d7 ed33f9a02985b8fd9f8f367cba17908419ca9a66 0051be7c7342ab0c98e7828a51e6d1b7b0715f54 66483afd53f14998693e4fb0d88c675da39413c7 256b495a24452823b34425c40dd9498a6971a438 a21ac40060d658e16c573fac8dbe2fbb87ddd7c7 51d3e6624b331b6d195935b35f23657c9b4cf69e 6e3cedd64b03d1ba3bad9a8e7b3745129b1af497; do
             if ! git cat-file -e "$pin^{commit}"; then git fetch --no-tags origin "$pin"; fi
             git cat-file -e "$pin^{commit}"
           done
@@ -34,6 +34,7 @@ jobs:
           node tools/hero-roster-preflight/manifest.mjs --manifest tools/hero-roster-preflight/manifests/i39-hao.json --manifest-sha ea6a6d19b000484d0b44148ec0f8c7dbc2bb1399e920fbab58848f629613c3a8 --head ed33f9a02985b8fd9f8f367cba17908419ca9a66 --checkout ed33f9a02985b8fd9f8f367cba17908419ca9a66
           node tools/hero-roster-preflight/manifest.mjs --manifest tools/hero-roster-preflight/manifests/i40-mou-xia.json --manifest-sha b669e5c5215faed03bd2c2d0593516eeba0b2e52d4770479cad81962279d4cd7 --head 66483afd53f14998693e4fb0d88c675da39413c7 --checkout 66483afd53f14998693e4fb0d88c675da39413c7
           node tools/hero-roster-preflight/manifest.mjs --manifest tools/hero-roster-preflight/manifests/i40-mou-xia-typecheck-fix.json --manifest-sha e59a7b870a4ae0a9cf25b474044630f3c6b3ef041acea89d9090d04dc143e65f --head a21ac40060d658e16c573fac8dbe2fbb87ddd7c7 --checkout a21ac40060d658e16c573fac8dbe2fbb87ddd7c7
+          node tools/hero-roster-preflight/manifest.mjs --manifest tools/hero-roster-preflight/manifests/i41-guo-cao-man.json --manifest-sha f2d073836f213b0505605be06f95e5d066fa716fbdb1b92bbf2b139d09b3bcd4 --head 51d3e6624b331b6d195935b35f23657c9b4cf69e --checkout 51d3e6624b331b6d195935b35f23657c9b4cf69e
           set +e
           node tools/hero-roster-preflight/index.mjs --head f299dfdbe0c83a69130da26a17a61fcd911f805d --checkout da12554669dce4f44ea4fdb02e1fa0578bb57523 --scope mou
           code=$?

@@ -50,14 +50,17 @@ export function parseManifest(raw,trustedSha){
  }
  const all=[...b.profiles,...m.append.map(a=>a.profile)];unique(all.map(p=>p.path),"binding paths");unique(all.map(p=>p.alias??p.hero),"effective hero identifiers");unique([...b.active,...m.append.map(a=>a.row.name)],"candidate scope keys");
  exact(m.fixtureComment,["from","to"],"fixture comment");comments(m.fixtureComment.from);comments(m.fixtureComment.to);
- if(m.append.some(a=>a.row.name==="msgs-14396-classic"))assert.ok(Object.hasOwn(m,"statusExtension")&&m.statusExtension,"explicit status extension required for Mou Xia");
+ const xiaScope=m.append.some(a=>a.row.name==="msgs-14396-classic"),manScope=m.append.some(a=>a.row.name==="msgs-3300-classic");
+ const oldStatus=[{operation:"chain",code:0},{operation:"release",code:1},{operation:"faceUp",code:2},{operation:"absorb",code:3},{operation:"jushou",code:4}],xiaStatus=[{operation:"xiaFlip",code:5},{operation:"xiaRestore",code:6}];
+ if(xiaScope||manScope)assert.ok(Object.hasOwn(m,"statusExtension")&&m.statusExtension,"explicit status extension required");
  if(Object.hasOwn(m,"statusExtension")){
   const s=exact(m.statusExtension,["prior","added","evidence"],"status extension");
-  assert.ok(m.append.some(a=>a.row.name==="msgs-14396-classic"),"status shape is specifically the reviewed Mou Xia extension");
-  assert.deepEqual(s.prior,[{operation:"chain",code:0},{operation:"release",code:1},{operation:"faceUp",code:2},{operation:"absorb",code:3},{operation:"jushou",code:4}],"old status codes immutable");
-  assert.deepEqual(s.added,[{operation:"xiaFlip",code:5},{operation:"xiaRestore",code:6}],"new exact status codes");
+  assert.ok(xiaScope!==manScope,"status shape must be exactly one reviewed extension");
+  if(manScope)assert.ok(m.baseline.active.includes("msgs-14396-classic"),"Man extension requires previous exact Mou Xia baseline");
+  assert.deepEqual(s.prior,manScope?[...oldStatus,...xiaStatus]:oldStatus,"old status codes immutable");
+  assert.deepEqual(s.added,manScope?[{operation:"manFlip",code:7}]:xiaStatus,"new exact status codes");
   assert.ok(Array.isArray(s.evidence));for(const e of s.evidence){exact(e,["path","blob"],"status evidence");matches(e.blob,oid,"status evidence blob");}
-  assert.deepEqual(s.evidence.map(e=>e.path),["engine/status.ts","formal/OpenSha/Status.lean","formal/OpenSha/Kernel.lean","engine/abilities/h4b-xia-check.ts","tests/h4b-xia.test.ts","tools/verify-h4b-xia.mjs"],"explicit status evidence paths");
+  assert.deepEqual(s.evidence.map(e=>e.path),manScope?["engine/status.ts","formal/OpenSha/Status.lean","formal/OpenSha/Kernel.lean","engine/abilities/msgs-3300.ts","tests/msgs-3300.test.ts","tools/verify-h4a-man.mjs"]:["engine/status.ts","formal/OpenSha/Status.lean","formal/OpenSha/Kernel.lean","engine/abilities/h4b-xia-check.ts","tests/h4b-xia.test.ts","tools/verify-h4b-xia.mjs"],"explicit status evidence paths");
  }
  return m;
 }
@@ -91,11 +94,17 @@ export function checkManifest(raw,sha,readBaseline,readCandidate){
   try{assert.deepEqual(codes(readBaseline("engine/status.ts")),s.prior);assert.deepEqual(codes(readCandidate("engine/status.ts")),[...s.prior,...s.added]);}catch(e){fail("engine/status.ts",String(e.message));}
   for(const e of s.evidence){try{assert.equal(blob(readCandidate(e.path)),e.blob);}catch(err){fail(e.path,String(err.message));}}
   try{
+   if(s.added[0].operation==="manFlip"){
+    const k=readCandidate("formal/OpenSha/Kernel.lean"),h=readCandidate("engine/status.ts"),t=readCandidate("tests/msgs-3300.test.ts"),d=readCandidate("tools/verify-h4a-man.mjs"),stat=readCandidate("formal/OpenSha/Status.lean"),runtime=readCandidate("engine/abilities/msgs-3300.ts");
+    for(const [text,needle] of [[k,"(q.edits.filter (·.kind == 4)).length == ren.toNat"],[k,"(q.edits.filter (·.kind == 5)).length == flip.toNat"],[k,"(q.edits.filter (·.kind == 6)).length == restore.toNat"],[k,"(q.edits.filter (·.kind == 7)).length == man.isSome.toNat"],[k,"man == some e.value"],[k,'s.generals[s.owner]? == some "msgs-3300-classic"'],[h,"q.edits.filter(e=>e.kind===7).length!==Number(man)"],[h,"kind === 7 && man && v === s.owner"],[h,'s.flags.includes("msgs-3300-classic/sk-3301")'],[stat,"m.kind = 7"],[runtime,'statusChange(g,p,"manFlip",w.actor)'],[t,"{kind:7,value:0}"],[d,'[4,5,6].map(kind=>["wrong-code-"+kind'],[d,'"wrong-source"']])assert.ok(text.includes(needle),needle);
+    for(const path of ["tools/verify-h4b-ren.mjs","tools/verify-h4b-xia.mjs","tests/h4b-xia.test.ts","engine/abilities/h4b-xia-check.ts"])assert.equal(readCandidate(path),readBaseline(path),"prior exact Ren/Xia evidence unchanged "+path);
+   }else{
    const k=readCandidate("formal/OpenSha/Kernel.lean"),h=readCandidate("engine/abilities/h4b-xia-check.ts"),t=readCandidate("tests/h4b-xia.test.ts"),d=readCandidate("tools/verify-h4b-xia.mjs"),stat=readCandidate("formal/OpenSha/Status.lean");
    for(const [text,needle] of [[k,"(q.edits.filter (·.kind == 4)).length == ren.toNat"],[k,"(q.edits.filter (·.kind == 5)).length == flip.toNat"],[k,"(q.edits.filter (·.kind == 6)).length == restore.toNat"],[h,"e.kind===5"],[h,"e.kind===6"],[stat,"m.kind = 5"],[stat,"m.kind = 6"],[d,'"forged-ren-status-code"']])assert.ok(text.includes(needle),needle);
    assert.ok(t.includes(".kind=4;")||t.includes("e.kind===5?{...e,kind:4}:e"),"exact forged old4 test copy shape");
    assert.ok(t.includes("expect(()=>certify(before,wrong,command(a))).toThrow();"),"old4 forged rejection assertion");
    assert.equal(readCandidate("tools/verify-h4b-ren.mjs"),readBaseline("tools/verify-h4b-ren.mjs"),"old actual Ren driver unchanged");
+   }
   }catch(e){fail("status-evidence",String(e.message));}
   report.statusExtension={prior:s.prior,added:s.added,evidence:s.evidence};
  }

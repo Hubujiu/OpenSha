@@ -96,3 +96,26 @@ test("actual typecheck-repair tree keeps exact old4 rejection and all status evi
  assert.equal(r.statusExtension.evidence.find(e=>e.path==="tests/h4b-xia.test.ts").blob,"bd7448435443cf87d41fd3af66e6cfb06bec84f6");
  console.log(JSON.stringify({case:"manifest-41-typecheck-fix-real",report:r}));
 });
+
+const h4aRaw=readFileSync(new URL("./manifests/i41-guo-cao-man.json",import.meta.url));
+const h4aTrusted="f2d073836f213b0505605be06f95e5d066fa716fbdb1b92bbf2b139d09b3bcd4",h4aHead="51d3e6624b331b6d195935b35f23657c9b4cf69e";
+const verified41=p=>gitRead(root,repairedHead,p),h4a=p=>gitRead(root,h4aHead,p);
+test("actual verified41 to 44 explicit three independent binding source and reviewed status7",()=>{
+ const r=runManifest(root,h4aRaw,h4aTrusted,h4aHead,h4aHead);
+ assert.equal(r.passed,true,JSON.stringify(r.errors));
+ assert.equal(r.baselineRows,41);assert.equal(r.expectedRows,44);
+ assert.deepEqual(r.producerBindings.map(x=>x.observedBlob),["449a478bf2c73df90420e9a9b81dd6f4e2d3c883","5ee1d1828ddaa4d657f24592f8cbb32ce6cfac7c","79a6fddcd437ac0dcc66c6cf8efc42d343ed1a78"]);
+ assert.deepEqual(r.statusExtension.added,[{operation:"manFlip",code:7}]);
+ console.log(JSON.stringify({case:"manifest-44-real",report:r}));
+});
+test("44 rejects scope omissions, old status4/5/6 reuse and modification to exact old41",()=>{
+ let m=JSON.parse(h4aRaw);m.statusExtension.added[0].code=5;let b=bytes(m);assert.throws(()=>parseManifest(b,hash(b)),/new exact status codes/);
+ m=JSON.parse(h4aRaw);delete m.statusExtension;b=bytes(m);assert.throws(()=>parseManifest(b,hash(b)),/explicit status extension/);
+ m=JSON.parse(h4aRaw);m.append.splice(1,1);b=bytes(m);let r=checkManifest(b,hash(b),verified41,h4a);assert.equal(r.passed,false);has(r,"wrong-append-scope");
+ const modifiedStatus=p=>p==="engine/status.ts"?h4a(p).replace("jushou:4","jushou:7"):h4a(p);
+ r=checkManifest(h4aRaw,h4aTrusted,verified41,modifiedStatus);assert.equal(r.passed,false);has(r,"status-extension-mismatch");
+ const oldDriver=p=>p==="tools/verify-h4b-xia.mjs"?h4a(p)+"\n// drift":h4a(p);
+ r=checkManifest(h4aRaw,h4aTrusted,verified41,oldDriver);assert.equal(r.passed,false);has(r,"status-extension-mismatch");
+ const gen="engine/generated.ts",wrongOld=p=>{const s=h4a(p);if(p!==gen)return s;const rows=roster(s),a=structuredClone(rows);a[40].hp=3;return s.replace("export const pilotRoster = "+JSON.stringify(rows)+" as const;","export const pilotRoster = "+JSON.stringify(a)+" as const;");};
+ r=checkManifest(h4aRaw,h4aTrusted,verified41,wrongOld);assert.equal(r.passed,false);has(r,"old37-roster-prefix-changed");
+});
