@@ -1,3 +1,4 @@
+import {rankedFifth} from "../engine/abilities/h3-fifth.ts";
 import {rankedFourth} from "../engine/abilities/h3-fourth.ts";
 import {rankedPilot,rankedFourthPilot} from "../standard/contest.ts";
 import {cai3807} from "../engine/abilities/cai-binding.ts";
@@ -96,7 +97,7 @@ export function draftBots(m: Match) {
 
 export function startTable(index: number, seed: number,opener=0) {
   const forCheng=String(pilotVersion)==="msgs-3998-classic";
-  const fourth=rankedFourth.some(h=>h.versionKey===String(pilotVersion));
+  const fourth=[...rankedFourth,...rankedFifth].some(h=>h.versionKey===String(pilotVersion));
   const ranked=enableHeroPilot && (fourth || forCheng || String(pilotVersion)===cai3807.versionKey);
   if(ranked && layouts[index]?.contest==="pairs" && localRulePack!==undefined)throw Error("S12 requires standard rules");
   const game=ranked && layouts[index]?.contest==="pairs" ? (fourth?rankedFourthPilot(pilotVersion):rankedPilot(forCheng)) :

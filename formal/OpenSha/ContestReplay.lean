@@ -158,7 +158,7 @@ def formation (p : Plan) (s : Snapshot) :=
 -- Separate S12 pilot transcript. Legacy pairs keep the legacy roster.
 def s12 := "pairs-2026-s12-h3"
 def chengSeason := "pairs-2026-s12-h3-cheng"
-def fourthKey (id : String) := ["msgs-2325-classic","msgs-2593-classic"].find? (fun k => id == "pairs-2026-s12-h3-" ++ k)
+def fourthKey (id : String) := ["msgs-16130-classic","msgs-2325-classic","msgs-2593-classic"].find? (fun k => id == "pairs-2026-s12-h3-" ++ k)
 def s12Pool := ["刘备","关羽","张飞","诸葛亮","赵云","司马懿","夏侯惇","张辽",
   "许褚","郭嘉","甄姬","孙权","甘宁","黄盖","周瑜","孙尚香","吕布","貂蝉","msgs-3807-classic"]
 
@@ -205,7 +205,7 @@ def onClock (s : Snapshot) (e : Step) := decide (admits.code.eval
     [s.result,s.revision,e.next.revision,s.actor,e.actor,e.stamp] = 1)
 
 def initialVitals (p : Plan) (s : Snapshot) (i : Nat) (f : Fighter) : Health.Vitals :=
-  let main := if fourthKey p.key == some f.general || (p.key == s12 && f.general == "msgs-3807-classic") || (p.key == chengSeason && f.general == "msgs-3998-classic") then 3 else Roster.base f.general
+  let main := if fourthKey p.key == some f.general && f.general == "msgs-16130-classic" then 4 else if fourthKey p.key == some f.general || (p.key == s12 && f.general == "msgs-3807-classic") || (p.key == chengSeason && f.general == "msgs-3998-classic") then 3 else Roster.base f.general
   let base := if p.partner then (main + Roster.base f.partner) / 2 else main
   let cap := if p.key == "surge" then 10
     else if p.key == "court" then base + (i == s.first).toNat

@@ -234,10 +234,11 @@ def pileBonus (s : Frame) : Nat :=
     | some p => if p.general == "msgs-263-classic" then p.fields.length else 0
     | none => 0
 
-def grantBonus (s : Frame) : Nat := if s.actor == s.owner then (s.flags.filter (· == "mingjian/2325")).length else 0
+def grantBonus (s : Frame) : Nat := if s.actor == s.owner then (s.flags.filter (fun f => f == "mingjian/2325" || f == "guansha/14393")).length else 0
 
 def baseAllowance (s : Frame) : Int :=
-  let base := s.activeHP.toNat + s.pileBonus + s.grantBonus
+  let hp := s.activeHP.toNat + (s.flags.filter (· == "xin/plus")).length - (s.flags.filter (· == "xin/minus")).length
+  let base := max 1 hp + s.pileBonus + s.grantBonus
   if s.book.any (·.point == "@handLimit") then
     let e := Ruleset.Signal.mk "@handLimit" s.actor none "" "" base none
     Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length) s.rulesView e ⟨1,65535⟩ base
@@ -269,7 +270,7 @@ def allowance (s : Frame) : Int :=
   max (s.baseAllowance + (s.activeHand.filter s.exempt).length)
     ((s.activeHand.length : Int) - s.choices.length)
 
-theorem allowance_positive (s : Frame) (live : 0 < s.activeHP) : 1 ≤ s.allowance := by
+theorem allowance_positive (s : Frame) (_live : 0 < s.activeHP) : 1 ≤ s.allowance := by
   suffices h : 1 ≤ s.baseAllowance by unfold allowance; omega
   unfold baseAllowance
   split

@@ -243,6 +243,9 @@ export type Effect =
   | { kind: "bequeath"; actor: Seat; left: number; ids?: CardId[] }
   | import("./abilities/loyalty-window.ts").LoyaltyEffect
   | import("./abilities/pilot-windows.ts").PilotEffect
+  | import("./abilities/h5a.ts").H5AStep
+  | import("./abilities/h5b.ts").H5BStep
+  | import("./abilities/h5c.ts").H5CStep
   | import("./abilities/h4a.ts").H4AStep
   | import("./abilities/h4b.ts").H4BStep
   | import("./abilities/h4c.ts").H4CStep
@@ -289,7 +292,7 @@ export type DamageEffect = {
 export type EventData =
   | { type: "turn" | "death" | "dying" | "selected" | "penalty"; actor: Seat }
   | { type: "skill"; actor: Seat; name: string;
-      origin?:{versionKey:string;skillId:string;sourceId:"printed"|"sk-265";branchId:string} }
+      origin?:{versionKey:string;skillId:string;sourceId:"printed"|"sk-265"|"sk-2508";branchId:string} }
   | { type: "take"; actor: Seat; target: Seat; card: CardId | null; obtain: boolean }
   | { type: "judge"; actor: Seat; name: string; card: CardId }
   | { type: "phase" | "skip"; actor: Seat; phase: Phase }
@@ -306,6 +309,8 @@ export type EventData =
 export type GameEvent = EventData & { seq: number; turn: number };
 
 export interface Game {
+  legacy2494?:readonly {actor:number;inherit:boolean;used:number[]}[];
+  lou14393?:readonly number[];
   loyalty?:import("./abilities/loyalty-window.ts").LoyaltyState;
   commandHero?:import("./abilities/msgs-3670.ts").Command;
   mingjianQueue?:readonly number[];

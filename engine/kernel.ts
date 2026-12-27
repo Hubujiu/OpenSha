@@ -56,16 +56,19 @@ export function project(g: Game) {
   requireRule(g.scenario.cards.length === 162, "identity deck");
   requireRule(g.winners.length === people.filter(p=>p.won).length, "winner seats");
   const result = results.findIndex(name => name === g.result);
+  const trigger=q?.kind==="pick"?q.options[0]?.steps[0]:undefined;
+  const spend=trigger?.kind==="h5c" && trigger.stage==="spend" && q?.kind==="pick" && q.title==="屯田 · 选择角色"?trigger.n:0;
+  const strategy=trigger?.kind==="h5b" && trigger.stage==="strategy";
   const count = q?.kind === "draft" ? g.draft!.pool[q.actor].length :
     q?.kind === "pick" ? q.options.length : q?.kind === "discard" ? q.count : 0;
   return {
     pilot:{
-      tag:supply!==undefined?"shenduan":q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="loyalty"?"loyalty":
+      tag:spend?"tuntian":strategy?"miaolue":supply!==undefined?"shenduan":q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="loyalty"?"loyalty":
         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="pilot"?q.options[0].steps[0].stage:"",
       shown:(g.commandHero?.shown?.card??-1)+1,
       spent:g.players.some(p=>p.general?.versionKey==="msgs-3670-classic" && p.spent?.includes("msgs-3670-classic/sk-3676")),
       blocked:g.commandHero?.restricted===g.turn.number,
-      range:supply!==undefined?supply+1:0,extra:g.loyalty?.window.quota??0,boost:g.loyalty?.window.boost??false,
+      range:spend || (supply!==undefined?supply+1:0),extra:g.loyalty?.window.quota??0,boost:g.loyalty?.window.boost??false,
       banned:g.loyalty?.ban.cards??[],...receiptCards(g),
     },
     rongBranch:g.rongResult?.branch??"",rongTarget:g.rongResult?.target??0,
@@ -74,7 +77,10 @@ export function project(g: Game) {
     revision:g.revision, turn:g.turn.number, phase:phases.indexOf(g.turn.phase), owner:g.turn.seat,
     first:g.first, result, prompt:q ? promptCode[q.kind] : 0, actor:q?.actor ?? 0, count,
     aidedTarget:q?.kind==="assist" && q.request.kind==="lordAttack"?q.request.target:0,
-    demand, patient:q?.kind === "rescue" ? q.target : 0, flags:g.turn.flags, callAllowed, slashReply, followUps,
+    demand, patient:q?.kind === "rescue" ? q.target : 0, flags:[...g.turn.flags,
+      ...(g.players[g.turn.seat].spent??[]).filter(f=>f==="xin/plus" || f==="xin/minus" || f==="msgs-14393-classic/sk-14394"),
+      ...g.legacy2494?.map(t=>"canyun/"+t.actor)??[],
+      ...g.players.filter(t=>t.general?.versionKey==="msgs-16130-classic" && (t.strategy??0)>0).map(t=>"charge/"+t.seat)], callAllowed, slashReply, followUps,
     pool:g.draft?.pool.map(row=>row.map(h=>h.versionKey??h.name)) ?? [],
     keji:q?.kind === "pick" && q.keji === true,
     receipts:g.receipts??[],windows:windows(g), transfers:g.transfers, deaths:g.deaths, initialOrder:g.initialOrder, ticks:g.ticks, round:g.turn.round, anchor:g.turn.anchor,
@@ -119,7 +125,7 @@ const unique = (ids: number[] | string[]) => new Set<string | number>(ids).size 
 // The public harvest row aliases resolving cards; it never owns them.
 function allowance(s:Frame) {
   const p=s.people[s.actor];
-  const hp=Math.max(0,p?.hp??0)+(s.actor===s.owner?s.flags.filter(f=>f==="mingjian/2325").length:0)+(p?.general==="msgs-263-classic"?p.fields.length:0);
+  const hp=Math.max(1,(p?.hp??0)+(s.actor===s.owner?s.flags.filter(f=>f==="xin/plus").length-s.flags.filter(f=>f==="xin/minus").length:0))+(s.actor===s.owner?s.flags.filter(f=>f==="mingjian/2325" || f==="guansha/14393").length:0)+(p?.general==="msgs-263-classic"?p.fields.length:0);
   const limit=listens(s.book,"@handLimit") ? statQuery(s.book,rulesView(s),"@handLimit",s.actor,hp) : hp;
   return hasHandRules(s.book) || s.flags.some(f=>f.startsWith("andong/") || f.startsWith("msgs-4084-classic/sk-4086/"))?paymentSet(s,limit).allowance:limit;
 }
@@ -263,6 +269,29 @@ export function activeB(s:Frame,c:Command,moves:Frame["transfers"]){
   if(supplyB(s,c,moves))return carried([...s.receipts,{id:s.pilot.range-1,kind:1}],moves.slice(1));
   return carried(beginUse(s.receipts,c),moves);
 }
+function fifthRecovery(s:Frame,t:Frame,c:Command){
+  const claims=t.transfers.filter(m=>m.src===trash && category(m.dst)===3);
+  const p=s.people[s.actor];
+  if(!p || p.life!==0 || s.prompt!==2 || c.kind!==0 || c.choice+1>=s.count)return false;
+  if(s.pilot.tag==="miaolue" && p.general==="msgs-14304-classic"){
+    const expected=["过河拆桥","无懈可击","无中生有"][c.choice-4];
+    return !!expected && claims.length===1 && claims[0].dst===hand(s.actor) &&
+      s.discard.findLast(id=>catalog[id][0]===expected)===claims[0].id;
+  }
+  if(s.pilot.tag!=="tuntian" || p.general!=="msgs-16130-classic" || s.actor!==s.owner || s.phase!==3 ||
+     !s.flags.includes("charge/"+s.actor) || !t.flags.includes("msgs-16130-classic/sk-16132"))return false;
+  const names=["无中生有","无懈可击","五谷丰登"].filter((_,i)=>s.pilot.range>=3+i*2);
+  const waste=[...s.discard];
+  for(const name of names){
+    const i=waste.findIndex(id=>catalog[id][0]===name);
+    if(i<0)continue;
+    const m=claims.shift();
+    if(!m || m.dst!==hand(s.actor) || m.id!==waste[i])return false;
+    waste.splice(i,1);
+  }
+  return (!claims.length || !t.draw.some(id=>catalog[id][2]===1)) && claims.length<=s.pilot.range &&
+    unique(claims.map(m=>m.dst)) && claims.every((m,i)=>m.id===waste.filter(id=>catalog[id][2]===1)[i]);
+}
 function checkTransfers(before: Frame, next: Frame, c: Command) {
   const n = before.people.length;
   const deal = before.prompt === 1 && next.prompt !== 1;
@@ -280,7 +309,7 @@ function checkTransfers(before: Frame, next: Frame, c: Command) {
           m.dst===trash && m.id===id)),"unverified supply source");
   }
   const claims=next.transfers.filter(m=>m.src===trash && category(m.dst)===3);
-  if(claims.length && !supplyB(before,c,next.transfers)){
+  if(claims.length && !fifthRecovery(before,next,c) && !supplyB(before,c,next.transfers)){
     const others=before.people.map((_,i)=>i).filter(i=>i!==before.owner &&
       before.people[i].life===0 && !before.pilot.aims.includes(i));
     const recipient=c.choice && c.choice%2===0?others[c.choice/2-1]:before.owner;

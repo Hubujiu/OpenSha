@@ -1,3 +1,4 @@
+import {activateB as activate5B} from "./abilities/h5b.ts";
 import {activateC} from "./abilities/h4c.ts";
 import {activateB} from "./abilities/h4b.ts";
 import {startJun} from "./abilities/h4a.ts";
@@ -214,6 +215,7 @@ export function guess(g: Game, e: Extract<Effect, { kind: "guess" }>) {
 export function selectSkill(g: Game, e: Extract<Effect, { kind: "selectSkill" }>) {
   const { actor, name, cards, targets } = e;
   const p = g.players[actor];
+  if(name==="msgs-2752-classic/sk-2761"){activate5B(g,p);return;}
   if(name===musterSkill.key)return musterMenu(g,actor);
   if(name==="msgs-3300-classic/sk-3301"){startJun(g,actor);return;}
   if(name==="msgs-3338-classic/sk-3339"){activateB(g,p);return;}

@@ -1,3 +1,6 @@
+import {stepC5} from "./abilities/h5c.ts";
+import {stepB as step5B} from "./abilities/h5b.ts";
+import {step5A} from "./abilities/h5a.ts";
 import {stepC} from "./abilities/h4c.ts";
 import {stepB,beforeB,resultB} from "./abilities/h4b.ts";
 import {stepA} from "./abilities/h4a.ts";
@@ -125,6 +128,9 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "bus": runFrame(g,e.frame); break;
     case "closeDrink": if (g.turn.pending) spend(g,"fizzle"); break;
     case "targetCheck": recordTarget(g,e.use); break;
+    case "h5a": step5A(g,e); break;
+    case "h5b": step5B(g,e); break;
+    case "h5c": stepC5(g,e); break;
     case "h4a": stepA(g,e); break;
     case "h4b": stepB(g,e); break;
     case "h4c": stepC(g,e); break;

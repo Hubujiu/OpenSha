@@ -1,3 +1,6 @@
+import {useC5} from "./abilities/h5c.ts";
+import {playB} from "./abilities/h5b.ts";
+import {used5A} from "./abilities/h5a.ts";
 import {useC} from "./abilities/h4c.ts";
 import {usedA} from "./abilities/h4a.ts";
 import {ambushLC} from "./abilities/li-cheng.ts";
@@ -37,7 +40,7 @@ import { dispatch } from "./triggers.ts";
 import { listens,resolveQuery } from "./ruleset/core.ts";
 import { def, detach, draw, emit, equip, pick, remove, takeTop, trace } from "./zones.ts";
 
-function targets(g: Game, u: Use) {
+export function targets(g: Game, u: Use) {
   const e = def(g, u).effect;
   const order = seatOrder(g, g.turn.seat);
   if (e.kind === "harvest") return order;
@@ -152,6 +155,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
     emit(g,{type:"skill",actor,name:"急袭"});
   if(!prepaid)for (const id of physical) move(g,id,detach(g,owner,id,id===physical[0]),table);
   emit(g, { type: "play", actor, card, target: u.target, as: u.as, extra: u.extra });
+  used5A(g);playB(g,u);useC5(g,u,list);
   usedA(g);
   ambushLC(g);
   recordCai(g,actor);

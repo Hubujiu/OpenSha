@@ -1,3 +1,4 @@
+import {fifth} from "../engine/abilities/h3-fifth.ts";
 import {fourth} from "../engine/abilities/h3-fourth.ts";
 import {third} from "./abilities/h3-third.ts";
 import { pilotRoster } from "./generated.ts";
@@ -102,7 +103,7 @@ export function checkScenario(s: Scenario) {
       throw new Error("Invalid contest setup");
   }
   for(const h of s.identity?.generals??[]){
-    if(fourth.some(r=>r.versionKey===h.versionKey) || third.some(r=>r.versionKey===h.versionKey) || h.versionKey===pang || h.versionKey==="msgs-3602-classic" ||
+    if(fifth.some(r=>r.versionKey===h.versionKey) || fourth.some(r=>r.versionKey===h.versionKey) || third.some(r=>r.versionKey===h.versionKey) || h.versionKey===pang || h.versionKey==="msgs-3602-classic" ||
        h.versionKey==="msgs-3807-classic" || h.versionKey==="msgs-3833-classic"){
       const expected=h.versionKey===pang?definePack([{...riding,requireAll:[...riding.requireAll]}]):undefined;
       if(s.seats.length!==5 || s.rulePack!==expected || s.id!=="identity-pilot-1-5-"+h.versionKey)

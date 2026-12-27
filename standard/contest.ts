@@ -1,3 +1,4 @@
+import {rankedFifth} from "../engine/abilities/h3-fifth.ts";
 import {rankedFourth,fourthId} from "../engine/abilities/h3-fourth.ts";
 import {s12Id,chengId} from "../engine/contest/s12.ts";
 import { contests } from "../engine/generated.ts";
@@ -58,7 +59,7 @@ export function contest(key:Contest,rulePack?:string,opener=0):Scenario {
 export const modes:readonly Contest[]=contests.map(p=>p.key);
 
 export function rankedFourthPilot(key:string){
-  if(!rankedFourth.some(h=>h.versionKey===key))throw Error("Unlisted S12 version");
+  if(![...rankedFourth,...rankedFifth].some(h=>h.versionKey===key))throw Error("Unlisted S12 version");
   return sealScenario({...contest("pairs"),id:fourthId(key)});
 }
 
@@ -67,7 +68,7 @@ export function rankedPilot(forCheng=false){
 }
 
 export function contestById(id:unknown,pack?:string) {
-  const extra=rankedFourth.find(h=>fourthId(h.versionKey)===id);
+  const extra=[...rankedFourth,...rankedFifth].find(h=>fourthId(h.versionKey)===id);
   if(extra && pack===undefined)return rankedFourthPilot(extra.versionKey);
   if(id===chengId && pack===undefined)return rankedPilot(true);
   if(id===s12Id && pack===undefined)return rankedPilot();

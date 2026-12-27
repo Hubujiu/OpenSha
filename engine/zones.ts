@@ -1,3 +1,4 @@
+import {lossC5} from "./abilities/h5c.ts";
 import {eventB} from "./abilities/h4b.ts";
 import { has,suppressedArmor } from "./abilities/loadout.ts";
 import type { CardId, Slot } from "./cards.ts";
@@ -106,6 +107,7 @@ export function offTurnLoss(g:Game,p:Player) {
 
 /** Detach one physical card without moving it to a destination. */
 export function detach(g: Game, p: Player, card: CardId, first=true,reason?:"discard"): number {
+  lossC5(g,p,card);
   if(p.fields?.includes(card)) {
     p.fields=p.fields.filter(c=>c!==card);
     return attached(p.seat);

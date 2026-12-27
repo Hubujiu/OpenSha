@@ -74,9 +74,16 @@ export function checkTransfers(before:Game,next:Game){
   const address=(z:number)=>natural(z) && (z<3+4*n || (z>=43 && z<attached(n) &&
     (next.scenario.training || cheng && next.players[z-43].general?.versionKey==="msgs-3998-classic")));
   for(const m of next.transfers) {
+    const q=before.prompt,step=q?.kind==="pick"?q.options[0]?.steps[0]:undefined;
+    const harvest=step?.kind==="h5c" && step.stage==="spend" && q?.kind==="pick" && q.title==="屯田 · 选择角色" &&
+      before.scenario.id==="contest-pairs-2026-s12-h3-msgs-16130-classic" && before.turn.seat===q.actor &&
+      before.players[q.actor].general?.versionKey==="msgs-16130-classic" && next.turn.flags.includes("msgs-16130-classic/sk-16132") &&
+      m.src===trash && zone(m.dst)===3 && before.discardPile.includes(m.id) && !m.bottom &&
+      (before.scenario.cards[m.id].suit==="♥" && !next.drawPile.some(i=>next.scenario.cards[i].suit==="♥") ||
+      m.dst===hand(q.actor) && ["无中生有","无懈可击","五谷丰登"].some((name,i)=>step.n>=3+i*2 && before.scenario.cards[m.id].name===name));
     const attachment=cheng && (m.src===table && m.dst>=43 || m.src>=43 && (m.dst===trash || m.dst===table));
     insist(natural(m.id) && from[m.id]===m.src && m.src!==m.dst && address(m.src) && address(m.dst) &&
-      (rule("path",zone(m.src),zone(m.dst)) || ((next.scenario.training || attachment) && rule("attachmentPath",zone(m.src),zone(m.dst)))),"transfer");
+      (harvest || rule("path",zone(m.src),zone(m.dst)) || ((next.scenario.training || attachment) && rule("attachmentPath",zone(m.src),zone(m.dst)))),"transfer");
     from[m.id]=m.dst;
   }
   insist(from.every((z,id)=>z===after[id]),"unrecorded transfer");

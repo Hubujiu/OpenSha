@@ -38,6 +38,8 @@ function material(s: Frame, p: Person, c: Command): boolean {
   const suit=s.book.some(r=>r.point==="@suit")?
     decide(s.book,rulesView(s),"@suit",s.actor,null,{name:raw,family:families[group]},ink,0,3):ink;
   const red = suit === 1 || suit === 3;
+  if(p.general==="msgs-2889-classic" && s.actor===s.owner && p.hand.includes(i) && c.name &&
+    s.flags.includes("jiao/"+s.actor+"/"+i+"/"+c.name))return !c.targets.includes(s.actor) && !(s.demand===4 && s.patient===s.actor);
   if(p.general==="msgs-2593-classic" && group!==0 && !red && (p.hand.includes(i)||p.equipment.includes(i)) &&
     (c.kind===2?["杀","火杀","雷杀","桃","酒"]:s.demand===4?["桃","酒"]:s.borrowUse?["杀","火杀","雷杀"]:s.demand===1?["闪"]:[]).includes(c.name))
     return !s.flags.includes("huomo/"+s.actor+"/"+(c.name.endsWith("杀")?"杀":c.name));
@@ -130,9 +132,15 @@ function activate(s: Frame, p: Person, name: string) {
   const lord = p.role === 0 && has(p,name) && s.callAllowed;
   if (s.prompt === 5) return lord && (name === "护驾" && s.demand === 1 || name === "激将" && s.demand === 2);
   if (name === "激将") return lord;
+  if(name==="msgs-2752-classic/sk-2761")return s.actor===s.owner && has(p,name) && p.hand.length>0 &&
+    s.flags.filter(f=>f===name).length<(s.flags.includes(name+"/twice")?2:1) && s.people.some((t,i)=>i!==s.actor && t.life===0 && t.hand.length>t.hp);
   if(name==="msgs-1532-classic/sk-1550")return p.general==="msgs-1532-classic" && s.actor===s.owner &&
     !s.flags.includes("jiyu/stop") && s.people.some((t,i)=>t.life===0 && t.hand.length && !s.flags.includes("jiyu/target/"+i));
   if (s.flags.includes(name)) return false;
+  if(name==="msgs-2494-classic/sk-2509")return s.actor===s.owner && s.flags.includes("canyun/"+s.actor) && p.hand.length+p.equipment.length>0;
+  if(name==="msgs-2494-classic/sk-2507" || name==="msgs-14393-classic/sk-14394")return s.actor===s.owner && has(p,name) && p.hand.length+p.equipment.length>0;
+  if(name==="msgs-2889-classic/sk-2918" || name==="msgs-14393-classic/sk-14395")return s.actor===s.owner && has(p,name) && p.hand.length>0;
+  if(name==="msgs-16130-classic/sk-16132")return s.actor===s.owner && has(p,name) && s.flags.includes("charge/"+s.actor);
   if(name==="msgs-2325-classic/sk-2348" || name==="msgs-3300-classic/sk-3301")
     return has(p,name) && s.actor===s.owner && p.hand.length>0 && s.people.some((t,i)=>i!==s.actor && t.life===0);
   if(name==="msgs-2846-classic/sk-2847")return has(p,name) && s.actor===s.owner && s.flags.filter(f=>f.startsWith(name+"/")).length>=p.hp;

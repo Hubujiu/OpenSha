@@ -104,6 +104,9 @@ def material (s : Frame) (p : Person) (c : Command) : Bool :=
     if c.name = "" then held p i && face == Deck.face i
     else if c.name = face then held p i && face != Deck.face i
     else (
+      (p.general == "msgs-2889-classic" && s.actor == s.owner && p.hand.contains i &&
+        s.flags.contains ("jiao/" ++ toString s.actor ++ "/" ++ toString i ++ "/" ++ c.name) &&
+        !c.targets.contains s.actor && !(s.demand == 4 && s.patient == s.actor)) ||
       (p.general == "msgs-2593-classic" && (Deck.card i).family != 0 && !red s i &&
         (p.hand.contains i || p.equipment.contains i) &&
         (if c.kind == 2 then ["杀","火杀","雷杀","桃","酒"] else if s.demand == 4 then ["桃","酒"]
@@ -350,12 +353,19 @@ def grantReady (s : Frame) (p : Person) (name : String) :=
 def activate (s : Frame) (p : Person) (name : String) :=
   if s.prompt = 5 then canAsk s p name
   else if name = "激将" then p.role == 0 && has p name && s.callAllowed
+  else if name == "msgs-2752-classic/sk-2761" then
+    s.actor == s.owner && has p name && !p.hand.isEmpty && (s.flags.filter (· == name)).length < (if s.flags.contains (name ++ "/twice") then 2 else 1) &&
+      s.people.zipIdx.any (fun (t,i) => i != s.actor && t.life == 0 && t.hand.length > t.hp.toNat)
   else if !name.startsWith "rule#" && name == "msgs-1532-classic/sk-1550" then
     p.general == "msgs-1532-classic" && s.actor == s.owner && !s.flags.contains "jiyu/stop" &&
     s.people.zipIdx.any (fun (t,i) => t.life == 0 && !t.hand.isEmpty && !s.flags.contains ("jiyu/target/" ++ toString i))
   else !s.flags.contains name &&
     (if name = "木牛流马" then p.treasure && !p.hand.isEmpty
-     else (["msgs-2325-classic/sk-2348","msgs-3300-classic/sk-3301"].contains name &&
+     else (name == "msgs-2494-classic/sk-2509" && s.actor == s.owner && s.flags.contains ("canyun/" ++ toString s.actor) && p.hand.length + p.equipment.length > 0) ||
+       (["msgs-2494-classic/sk-2507","msgs-14393-classic/sk-14394"].contains name && s.actor == s.owner && has p name && p.hand.length + p.equipment.length > 0) ||
+       (["msgs-2889-classic/sk-2918","msgs-14393-classic/sk-14395"].contains name && s.actor == s.owner && has p name && !p.hand.isEmpty) ||
+       (name == "msgs-16130-classic/sk-16132" && s.actor == s.owner && has p name && s.flags.contains ("charge/" ++ toString s.actor)) ||
+       (["msgs-2325-classic/sk-2348","msgs-3300-classic/sk-3301"].contains name &&
         has p name && s.actor == s.owner && !p.hand.isEmpty && s.people.zipIdx.any (fun (t,i) => t.life == 0 && i != s.actor)) ||
        (name == "msgs-2846-classic/sk-2847" && has p name && s.actor == s.owner &&
         (s.flags.filter (fun f => f.startsWith (name ++ "/"))).length >= p.hp.toNat) ||

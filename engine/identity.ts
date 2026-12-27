@@ -1,3 +1,4 @@
+import {death5A} from "./abilities/h5a.ts";
 import {dzDeath} from "./abilities/du-zhong.ts";
 import { returnSkill } from "./abilities/seizure.ts";
 import { creditDeath } from "./abilities/endurance.ts";
@@ -99,6 +100,7 @@ export function identityOutcome(g: Game) {
 }
 
 export function fall(g: Game, p: Player, source: Seat | null) {
+  if(death5A(g,p,source))return;
   g.stack = g.stack.filter(e=>e.kind !== "rescue" || e.target !== p.seat);
   if(g.scenario.training && chooseFate(g,p,source))return;
   if(g.fate?.stage==="doomed" && g.fate.target===p.seat){

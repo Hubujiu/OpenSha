@@ -1,3 +1,6 @@
+import {activateC5,beginC5,endTurnC5,endPlayC5} from "./abilities/h5c.ts";
+import {turnB,drawEndB,endB as finish5B} from "./abilities/h5b.ts";
+import {window5A,activate5A} from "./abilities/h5a.ts";
 import {beginUse} from "./conversions.ts";
 import {jingce} from "./abilities/msgs-2846.ts";
 import {beginC,phaseC,endDiscardC,paidC} from "./abilities/h4c.ts";
@@ -70,6 +73,8 @@ function begin(g: Game, seat: Seat, extra = false) {
   g.ruleMarks = [];
   if (extra) g.turn.anchor = anchor;
   emit(g, { type: "turn", actor: seat });
+  turnB(g);
+  beginC5(g);
   if(p.general?.versionKey)pilotPhase(g,p,"start");
   if(g.scenario.training)enterCamp(g,p);
   if(g.contest) beginContestTurn(g,p);
@@ -79,6 +84,7 @@ function begin(g: Game, seat: Seat, extra = false) {
   if(g.camp?.holder===seat && g.camp.owner!==seat)g.stack.push({kind:"camp",actor:seat,collect:true});
   if(g.scenario.training)g.stack.push({kind:"closeOrders",actor:seat});
   if(g.scenario.training && has(p,"放权"))g.stack.push({kind:"legacy",actor:seat,name:"放权"});
+  endTurnC5(g);
   dispatch(g,{point:"回合结束时",actor:seat});
   if (p.faceDown) {
     statusChange(g,p,"faceUp",0);
@@ -203,7 +209,7 @@ function phaseBody(g: Game, phase: Phase) {
         ...choices.map(name=>({label:name,steps:[{kind:"skill" as const,actor,name}]})),
         {label:"正常摸牌",steps:[{kind:"draw",actor,count:drawCount(g)}]}]};
       else if (choices.length) g.stack.push({ kind: "skill", actor, name:choices[0] });
-      else draw(g, p, drawCount(g));
+      else {draw(g, p, drawCount(g));drawEndB(g);}
       break;
     }
     case "play":
@@ -232,6 +238,8 @@ function advance(g: Game) {
   let depth = 0;
   while (!g.prompt && g.result === null) {
     if (++depth > 10000) throw new Error("Runaway effect loop");
+    if(!g.prompt && g.stack.at(-1)?.kind==="next")finish5B(g);
+    if(!g.prompt)window5A(g);
     if(!g.prompt)windowA(g);
     if(!g.prompt && g.stack.at(-1)?.kind==="rescue")askCai(g);
     if(!g.prompt && (g.feint3833 || g.stack.at(-1)?.kind==="phaseBody"))caoWindow(g);
@@ -381,6 +389,11 @@ export function transition(previous: Game, input: Action) {
         emit(g, { type: "skill", actor, name: action.name });
         g.stack.push({ kind: "request", request: q, seats: assistants(g,q) });
       } else {
+        if(action.name==="msgs-14393-classic/sk-14394"){
+          dispatch(g,{point:"出牌阶段结束时",actor});
+          endPlayC5(g);
+          break;
+        }
         if(action.name==="msgs-2846-classic/sk-2847"){
           if(!jingce(g,actor,g.revision,true))throw Error("Invalid 精策");
           dispatch(g,{point:"出牌阶段结束时",actor});
@@ -388,6 +401,7 @@ export function transition(previous: Game, input: Action) {
         }
         const r = activeRules(g,actor).find(r=>activeName(r.id) === action.name);
         g.stack.push({kind:"resume"});
+        if(activate5A(g,actor,action.name) || activateC5(g,g.players[actor],action.name))break;
         if(g.contest && contestActivation(g,actor,action.name)) break;
         if(g.scenario.training && startTalent(g,actor,action.name))break;
         if(g.scenario.training && action.name==="机捷"){

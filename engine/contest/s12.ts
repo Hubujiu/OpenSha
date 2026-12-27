@@ -1,3 +1,4 @@
+import {rankedFifth} from "../abilities/h3-fifth.ts";
 import {rankedFourth,fourthId} from "../../engine/abilities/h3-fourth.ts";
 import {cheng} from "../abilities/h3-third.ts";
 import {roster} from "../generated.ts";
@@ -13,7 +14,7 @@ export const s12Pool:readonly General[]=[...roster.filter(h=>standard.has(h.name
 export const chengSeason="pairs-2026-s12-h3-cheng";
 export const chengId="contest-"+chengSeason;
 const chengPool:readonly General[]=[...roster.filter(h=>standard.has(h.name)),cheng];
-const pools=new Map(rankedFourth.map(h=>[fourthId(h.versionKey),[...roster.filter(t=>standard.has(t.name)),h]]));
+const pools=new Map([...rankedFourth,...rankedFifth].map(h=>[fourthId(h.versionKey),[...roster.filter(t=>standard.has(t.name)),h]]));
 export const fourthSeason=(id:string)=>pools.has(id);
 export const seasonPool=(s:Scenario):readonly General[]=>pools.get(s.id)??(s.id===chengId?chengPool:s12Pool);
 export const isS12=(s:Scenario)=>(s.id===s12Id || s.id===chengId || fourthSeason(s.id)) && s.contest==="pairs" && s.rulePack===undefined;

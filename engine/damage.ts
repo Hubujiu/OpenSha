@@ -1,3 +1,4 @@
+import {hitB} from "./abilities/h5b.ts";
 import {damageC,dyingC} from "./abilities/h4c.ts";
 import {xyHit} from "./abilities/xi-yang.ts";
 import {dzAfter} from "./abilities/du-zhong.ts";
@@ -131,6 +132,7 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
   }
   if(g.scenario.training && e.counsel && e.source!=null && p.hp<=0)
     g.stack.push({kind:"counsel",actor:e.source,name:"赏功",target:p.seat});
+  hitB(g,p.seat);
   damageC(g,e,amount);
   dzAfter(g,e,amount);
   g.stack.push({ kind: "afterDamage", actor: p.seat, source: e.source, amount, card: e.card, materials: e.materials });

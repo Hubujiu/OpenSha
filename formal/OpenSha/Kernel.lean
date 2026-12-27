@@ -179,8 +179,37 @@ def receiptsB (s : Frame) (e : Entry) :=
     Conversions.advance s.receipts 2 "兵粮寸断" [s.pilot.range-1] (e.next.transfers.drop 1)
   else Conversions.advance s.receipts e.action.kind e.action.name e.action.costs e.next.transfers
 
+def fifthRoute (s t : Frame) : Bool :=
+  let xs := t.transfers.filter (fun m => m.src == 1 && Routing.kind m.dst == 3)
+  let n := s.pilot.range
+  let h := 3 + 4*s.actor
+  let gifts := ([("无中生有",3),("无懈可击",5),("五谷丰登",7)] : List (String × Nat)).filterMap fun (name,k) =>
+    if n < k then none else s.discard.find? (fun i => (Deck.card i).name == name)
+  let hearts := (s.discard.filter fun i => !gifts.contains i && (Deck.card i).suit == 1)
+  let rest := xs.drop gifts.length
+  !xs.isEmpty && s.prompt == 2 && (s.people[s.actor]?.map Person.life) == some 0 &&
+  xs.all (fun m => !m.bottom) &&
+  TrialDeck.run ⟨s.draw.reverse,s.discard.reverse,false⟩ t.transfers == some ⟨t.draw.reverse,t.discard.reverse,false⟩ &&
+  (if s.pilot.tag == "miaolue" then
+    s.generals[s.actor]? == some "msgs-14304-classic" && xs.length == 1 && xs.all fun m =>
+      m.dst == h && ["过河拆桥","无懈可击","无中生有"].contains (Deck.card m.id).name &&
+      s.discard.reverse.find? (fun i => (Deck.card i).name == (Deck.card m.id).name) == some m.id
+   else s.pilot.tag == "tuntian" && n > 0 && s.actor == s.owner && s.phase == 3 &&
+     s.generals[s.actor]? == some "msgs-16130-classic" && s.flags.contains ("charge/" ++ toString s.actor) &&
+     t.flags.contains "msgs-16130-classic/sk-16132" &&
+     xs.take gifts.length == gifts.map (fun i => ⟨i,1,h,false⟩) &&
+     rest.length <= n && rest.map Routing.Move.id == hearts.take rest.length &&
+     (rest.map Routing.Move.dst).eraseDups.length == rest.length &&
+     (rest.isEmpty || !t.draw.any (fun i => (Deck.card i).suit == 1)))
+
+def fifthChoice (s t : Frame) (c : Command) : Bool :=
+  !fifthRoute s t || (c.kind == 0 && c.choice + 1 < s.count &&
+    (s.pilot.tag != "miaolue" || (c.choice >= 4 &&
+      (t.transfers.filter (fun m => m.src == 1 && Routing.kind m.dst == 3)).all (fun m =>
+        ["过河拆桥","无懈可击","无中生有"][c.choice - 4]? == some (Deck.card m.id).name))))
+
 def reclaim (s t : Frame) : Bool :=
-  if supplyRoute s t then true else
+  if supplyRoute s t || fifthRoute s t then true else
   let xs := t.transfers.filter (fun m => m.src == 1)
   s.pilot.tag == "loyalty" && s.generals[s.actor]? == some "msgs-2973-classic" &&
     s.prompt == 2 && s.actor == s.owner && s.phase == 3 && !xs.isEmpty &&
@@ -210,7 +239,7 @@ def skillFlips (s t : Frame) : Bool :=
 
 def advances (s t : Frame) (c : Command) : Bool :=
   decide (advance.code.eval [s.revision,t.revision,s.turn,t.turn,s.phase,t.phase,s.owner,t.owner] = 1) &&
-  (s.roles == t.roles) && (s.first == t.first) && usageMatches s t && scheduled s t && deckOrder s t &&
+  (s.roles == t.roles) && (s.first == t.first) && usageMatches s t && scheduled s t && (deckOrder s t && fifthChoice s t c) &&
   skillFlips s t && (s.people.zip t.people).all (fun pair => statusMatches (inUse s c) (activeCards s t) pair.1 pair.2) &&
   (s.people.zip t.people).all (fun pair => balanced (dealing s t) s.people.length pair.1 pair.2)
 
@@ -253,6 +282,7 @@ structure Transition (s : Frame) (e : Entry) : Prop where
   scheduler : scheduled s e.next = true
   piles : Piles.Valid (dealing s e.next) e.next.initialOrder s.draw s.discard
     e.next.draw e.next.discard e.next.transfers ∨ reclaim s e.next = true
+  fifthChoiceOK : fifthChoice s e.next e.action = true
   skillFlipsOK : skillFlips s e.next = true
   status : ∀ pair ∈ s.people.zip e.next.people,
     statusMatches (inUse s e.action) (activeCards s e.next) pair.1 pair.2 = true
@@ -271,8 +301,8 @@ theorem accepts_iff (s : Frame) (e : Entry) : accepts s e = true ↔ Transition 
   simp only [accepts, advances, Bool.and_eq_true, authorizes_iff, Selection.check_iff, Inventory.paid_iff,deckOrder_iff, decide_eq_true_eq, advance_iff,
     beq_iff_eq, Verdict.check_iff, Frame.check_iff, List.all_eq_true, and_assoc]
   constructor
-  · rintro ⟨a,p,q,f,b,c,d,u,w,l,fl,x,i,m,n,j,k,h,r,y,z⟩; exact ⟨a,p,q,f,b,c,d,u,w,l,fl,x,i,m,n,j,k,h,r,y,z⟩
-  · rintro ⟨a,p,q,f,b,c,d,u,w,l,fl,x,i,m,n,j,k,h,r,y,z⟩; exact ⟨a,p,q,f,b,c,d,u,w,l,fl,x,i,m,n,j,k,h,r,y,z⟩
+  · rintro ⟨a,p,q,f,b,c,d,u,w,l,ft,fl,x,i,m,n,j,k,h,r,y,z⟩; exact ⟨a,p,q,f,b,c,d,u,w,l,ft,fl,x,i,m,n,j,k,h,r,y,z⟩
+  · rintro ⟨a,p,q,f,b,c,d,u,w,l,ft,fl,x,i,m,n,j,k,h,r,y,z⟩; exact ⟨a,p,q,f,b,c,d,u,w,l,ft,fl,x,i,m,n,j,k,h,r,y,z⟩
 
 theorem no_phase_holes {s : Frame} {e : Entry} (ok : accepts s e)
     (same : s.turn = e.next.turn) :

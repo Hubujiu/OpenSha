@@ -1,3 +1,8 @@
+import {targets as actualTargets} from "./use.ts";
+import {activeC5} from "./abilities/h5c.ts";
+import {canB as can5B} from "./abilities/h5b.ts";
+import {limitXin,forbiddenXin} from "./abilities/msgs-2752.ts";
+import {active5A,add5A} from "./abilities/h5a.ts";
 import {canJingce} from "./abilities/msgs-2846.ts";
 import {lostB} from "./abilities/msgs-3170.ts";
 import {activeC,formsC,blockedC} from "./abilities/h4c.ts";
@@ -39,7 +44,7 @@ import type { Action, Game, Player, Prompt, Request } from "./model.ts";
 
 export const handLimit = (p: Pick<Player, "hp">) => rule("handLimit", p.hp);
 export function turnLimit(g:Game,p:Player) {
-  const base=g.scenario.training ? extendedLimit(g,p) : handLimit(p) + (g.turn.seat===p.seat?g.turn.flags.filter(f=>f==="mingjian/2325").length:0) +
+  const base=g.scenario.training ? extendedLimit(g,p) : Math.max(1,handLimit(p)+limitXin(p)) + (g.turn.seat===p.seat?g.turn.flags.filter(f=>f==="mingjian/2325" || f==="guansha/14393").length:0) +
     (p.general?.versionKey==="msgs-263-classic" ? p.fields?.length??0 : 0);
   const book=g.rules.rules;
   return listens(book,"@handLimit") ? statQuery(book,snapshot(g),"@handLimit",p.seat,base) : base;
@@ -296,6 +301,11 @@ function conversions(g: Game, p: Player, id: number, q: Prompt, shape?:Card): st
   const raw=printed(g,p,id);
   const card=shape ? {...raw,name:shape.name,effect:shape.effect,family:shape.family} : raw;
   const names: string[] = [];
+  if(p.general?.versionKey==="msgs-2889-classic" && p.hand.includes(id)){
+    const key="jiao/"+p.seat+"/"+id+"/";
+    const flag=g.turn.flags.find(f=>f.startsWith(key));
+    if(flag)names.push(flag.slice(key.length));
+  }
   names.push(...formsC(g,p,id,q));
   if(card.name==="桃" && exhausted(g)) names.push("杀","闪");
   if(g.scenario.training)variation(g,p,id,names);
@@ -384,6 +394,9 @@ function activeSkills(g: Game, p: Player) {
   if(canJingce(g,p.seat))out.push("msgs-2846-classic/sk-2847");
   if(canJun(g,p.seat))out.push("msgs-3300-classic/sk-3301");
   if(canB(g,p))out.push("msgs-3338-classic/sk-3339");
+  active5A(g,p,out);
+  if(can5B(g,p))out.push("msgs-2752-classic/sk-2761");
+  out.push(...activeC5(g,p));
   out.push(...activeC(g,p));
   if(dzCan(g,p))out.push(expel);
   if(canMuster(g,p))out.push(musterSkill.key);
@@ -529,6 +542,16 @@ export function legalActions(g: Game): Action[] {
     }
     list.push({ ...stamp, type: "pass" });
   }
+  if(g.turn.flags.includes("xin/noSelf") || g.turn.flags.includes("xin/noOther")){
+    for(let i=list.length-1;i>=0;i--){
+      const a=list[i];
+      if(a.type==="play"){
+        const recipients=actualTargets(g,a);
+        if(recipients.some(t=>forbiddenXin(g,a.actor,t)))list.splice(i,1);
+      }else if(a.type==="respond" && q.kind==="rescue" && forbiddenXin(g,a.actor,q.target))list.splice(i,1);
+    }
+  }
+  add5A(g,list);
   return list;
 }
 
