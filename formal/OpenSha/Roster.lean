@@ -93,13 +93,17 @@ def pilot : List Hero := [
   ⟨"msgs-3300-classic","魏","男",3,["msgs-3300-classic/sk-3301","msgs-3300-classic/sk-3302"]⟩,
   ⟨"msgs-3170-classic","魏","男",4,["msgs-3170-classic/sk-3173","msgs-3170-classic/sk-3174"]⟩,
   ⟨"msgs-14393-classic","魏","男",3,["msgs-14393-classic/sk-14394","msgs-14393-classic/sk-14395"]⟩,
-  ⟨"msgs-2731-classic","魏","男",4,["msgs-2731-classic/sk-2746","msgs-2731-classic/sk-2747"]⟩,
+  ⟨"msgs-2731-classic","魏","男",4,["msgs-2731-classic/sk-2746","msgs-2731-classic/sk-2747"]⟩
+]
+
+-- Independent, incomplete skill trial; excluded from the registered pilot roster.
+def trials : List Hero := [
   ⟨"msgs-2211-classic","魏","男",4,["msgs-2211-classic/sk-2245","msgs-2211-classic/sk-2246","msgs-2211-classic/sk-2247"]⟩
 ]
 
-def identityNames := names ++ pilot.map Hero.name
+def identityNames := names ++ pilot.map Hero.name ++ trials.map Hero.name
 theorem identity_unique : identityNames.Nodup := by decide
-def lookup (name : String) := (roster ++ pilot).find? (fun h => h.name == name)
+def lookup (name : String) := (roster ++ pilot ++ trials).find? (fun h => h.name == name)
 def base (name : String) := ((lookup name).map Hero.hp).getD 0
 def has (name skill : String) : Bool := ((lookup name).map (·.skills.contains skill)).getD false
 
