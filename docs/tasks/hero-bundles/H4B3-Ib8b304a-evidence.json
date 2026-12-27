@@ -1,0 +1,183 @@
+[
+  {
+    "key": "msgs-2211-classic",
+    "wanted": [
+      "sk-2245/mark",
+      "sk-2245/nullify",
+      "sk-2245/discard",
+      "sk-2245/end",
+      "sk-2246/base",
+      "sk-2247/base"
+    ],
+    "observed": [
+      "sk-2245/discard",
+      "sk-2245/end",
+      "sk-2245/mark",
+      "sk-2245/nullify"
+    ],
+    "missing": [
+      "sk-2246/base",
+      "sk-2247/base"
+    ],
+    "games": [
+      {
+        "seed": 0,
+        "steps": 374,
+        "branches": [
+          "sk-2245/discard",
+          "sk-2245/end",
+          "sk-2245/mark",
+          "sk-2245/nullify"
+        ],
+        "restoredAt": 42,
+        "rejected": 27,
+        "routes": {
+          "accepted": 29,
+          "missing": 29,
+          "lifecycle": [
+            "intro",
+            "win"
+          ],
+          "clips": 0
+        },
+        "result": "主忠",
+        "traceSHA": "33425c74347eb2d48b80dc2b570d79e7167a6ac86a785a58ac7b3dcb3c6b2e5e",
+        "saveSHA": "8ba2de901ab5e9279a2c1d2e85c66bf69ee9780d8327da21c9e91c2dd494b998"
+      }
+    ]
+  },
+  {
+    "key": "msgs-2457-classic",
+    "wanted": [
+      "sk-2458/recast",
+      "sk-2458/upgrade",
+      "sk-2459/receive",
+      "sk-2459/discard",
+      "sk-2459/gift"
+    ],
+    "observed": [
+      "sk-2458/recast"
+    ],
+    "missing": [
+      "sk-2458/upgrade",
+      "sk-2459/receive",
+      "sk-2459/discard",
+      "sk-2459/gift"
+    ],
+    "games": [
+      {
+        "seed": 0,
+        "steps": 495,
+        "branches": [
+          "sk-2458/recast"
+        ],
+        "restoredAt": 293,
+        "rejected": 2,
+        "routes": {
+          "accepted": 5,
+          "missing": 5,
+          "lifecycle": [
+            "intro",
+            "death",
+            "win"
+          ],
+          "clips": 0
+        },
+        "result": "主忠",
+        "traceSHA": "c02691305db83f4b42f96f72e78018ff69d26167f8e0f89275ed97c3358f124f",
+        "saveSHA": "9bd4f7bd33de6df746775b595f6c5fbe83a87b362cbcc4d0e76da5526016b998"
+      }
+    ]
+  },
+  {
+    "key": "msgs-13676-classic",
+    "wanted": [
+      "sk-13702/discard",
+      "sk-13702/damage",
+      "sk-13702/black-damage",
+      "sk-13702/equal-discard",
+      "sk-13704/base"
+    ],
+    "observed": [
+      "sk-13702/black-damage",
+      "sk-13702/damage",
+      "sk-13702/discard",
+      "sk-13702/equal-discard",
+      "sk-13704/base"
+    ],
+    "missing": [],
+    "games": [
+      {
+        "seed": 0,
+        "steps": 179,
+        "branches": [
+          "sk-13702/black-damage",
+          "sk-13702/discard",
+          "sk-13704/base"
+        ],
+        "restoredAt": 77,
+        "rejected": 4,
+        "routes": {
+          "accepted": 8,
+          "missing": 8,
+          "lifecycle": [
+            "intro",
+            "win"
+          ],
+          "clips": 0
+        },
+        "result": "主忠",
+        "traceSHA": "24083fccedc9f16d97846cd011a0cfe1cc695b79531554403eb8a4b2bd030c3d",
+        "saveSHA": "4c2fbf3e2a25aee83612a4f8924ce4051939f97bc9b9cf871fa6ebcb85b308ad"
+      },
+      {
+        "seed": 1,
+        "steps": 360,
+        "branches": [
+          "sk-13702/damage",
+          "sk-13704/base"
+        ],
+        "restoredAt": 64,
+        "rejected": 6,
+        "routes": {
+          "accepted": 9,
+          "missing": 9,
+          "lifecycle": [
+            "intro",
+            "death",
+            "loss"
+          ],
+          "clips": 0
+        },
+        "result": "内奸",
+        "traceSHA": "93541dee83b88a91aa5c3496d1d875d97ee5d590b23fa51f5a45557a02ba74fc",
+        "saveSHA": "2dd65f6abdc06fc4253f08e5550d1af12d6fcfca8ea500aae6af7e78f687f64b"
+      },
+      {
+        "seed": 9,
+        "steps": 165,
+        "branches": [
+          "sk-13702/damage",
+          "sk-13702/discard",
+          "sk-13702/equal-discard",
+          "sk-13704/base"
+        ],
+        "restoredAt": 11,
+        "rejected": 8,
+        "routes": {
+          "accepted": 12,
+          "missing": 12,
+          "lifecycle": [
+            "intro",
+            "death",
+            "loss"
+          ],
+          "clips": 0
+        },
+        "result": "主忠",
+        "traceSHA": "b4eab080388c838ad3e25aa318451049621a5addc202bef6b60553cabb63f014",
+        "saveSHA": "90d0b66c32935aa21eafe7b1bfbffd3976455f817a06dd9e00f3de2d0462771c"
+      }
+    ]
+  }
+]

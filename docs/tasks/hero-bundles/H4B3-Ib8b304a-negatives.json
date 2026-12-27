@@ -1,0 +1,25 @@
+[
+  {
+    "key": "msgs-2211-classic",
+    "kind": "wrong-skill",
+    "actual": "msgs-2211-classic/sk-2245",
+    "wrong": "msgs-2457-classic/sk-2459",
+    "revision": 39
+  },
+  {
+    "key": "msgs-2211-classic",
+    "kind": "wrong-recovery",
+    "field": "h4mark",
+    "revision": 92,
+    "actualCard": 5,
+    "wrongCard": 6
+  },
+  {
+    "key": "msgs-13676-classic",
+    "kind": "wrong-recovery",
+    "field": "h4qing",
+    "revision": 77,
+    "actualCard": 13,
+    "wrongCard": 14
+  }
+]
