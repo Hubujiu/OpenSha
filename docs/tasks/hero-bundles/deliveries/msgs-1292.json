@@ -1,0 +1,89 @@
+{
+  "unit_key": "msgs-1292",
+  "owner": "P0",
+  "batch": "C11",
+  "claim": "06e25e22ff95a638f74839b93786c499ef87c4f8",
+  "versionKey": "msgs-1292-classic",
+  "name": "马腾",
+  "version": "经典",
+  "faction": "群",
+  "source": "https://wiki.biligame.com/msgs/马腾",
+  "revision": 39708,
+  "scope": "仅登记本版本立绘，其他模式和非立绘分项另行协调。",
+  "approved": false,
+  "integration": false,
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:马腾-经典形象.jpg",
+    "artist": "凝聚永恒",
+    "fileTimestamp": "2025-07-16T17:22:31Z",
+    "referenceSha256": "83b35f3218efc60bca00c6142050d3a32b741f8db06f28f5967f28b731c7f2bd",
+    "referenceState": "matched",
+    "license": "待核",
+    "approved": false,
+    "tool": "ImageGen",
+    "initialInputs": [
+      "马腾-经典形象.jpg",
+      ".agents/skills/opensha-art/references/studio-sun.png"
+    ],
+    "localCandidateSHA256": "1c93beb30dd81a89167b627448ca52054d0864fd526036cf84c55c84ed006887",
+    "localFigureSHA256": "063f7074f8f189d4bc333997f81184ca19b557018dd12f4253afb9fb21939b8f",
+    "localPaperSHA256": "e699586b878144c17c38b58eaf538188a7f039844a6f1975c2317a1b03aab15a",
+    "localPreviewSHA256": "ac958446445835909ba7d1bc95506d7103f6dda6b651650192bd6a2175f3bf9a",
+    "candidateReview": "需修改",
+    "layerReview": "待复核",
+    "marginsLTRB": [
+      54,
+      164,
+      40,
+      144
+    ],
+    "localMaskSHA256": "960f0fdef38aea897371989b2e499b0f184792e4678357956300473323af9832",
+    "localUnderpaintSHA256": "00d61b52de5da3c5e9fed302b8c7ed87585a9c7fd20a67ff94fdc2aad3deb077",
+    "dimensions": [
+      1024,
+      1536
+    ],
+    "cardDimensions": [
+      112,
+      160
+    ],
+    "layerMethod": "rgba-partition-v1",
+    "pixels": {
+      "pixels": 1572864,
+      "front": 964090,
+      "back": 141914,
+      "mismatches": 0,
+      "overlap": 0
+    },
+    "figureMarginsLTRB": [
+      63,
+      164,
+      40,
+      153
+    ],
+    "paperMarginsLTRB": [
+      54,
+      164,
+      67,
+      144
+    ],
+    "reviewedAgainstPortrait": true,
+    "reviewedLayerPlacement": true,
+    "licenseVerified": false,
+    "humanApproved": false,
+    "evidenceScope": "仅静态立绘。未登记授权、正式交付或整将通过。"
+  },
+  "source_verified": "待复核",
+  "portrait_accepted": "制作中",
+  "independent_review": "待复核",
+  "profile_accepted": "待核",
+  "lines_accepted": "待核",
+  "voice_accepted": "待核",
+  "skills_tested": "待核",
+  "integrated": "待制作",
+  "blockers": "选稿需修改、改编及分发许可待核、待人工验收",
+  "evidence": "../../hero-portraits/deliveries/C11-codex.csv",
+  "evidenceCommit": "aec5f02a2ed9619486ec54690e7b39c0d2298d1c",
+  "claimLedger": "652d260c9bfb6eba0025252cb92d8f1200549317",
+  "reviewPR": "https://github.com/Hubujiu/OpenSha/pull/43"
+}

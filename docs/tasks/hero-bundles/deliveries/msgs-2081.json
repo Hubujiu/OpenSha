@@ -1,0 +1,89 @@
+{
+  "unit_key": "msgs-2081",
+  "owner": "P0",
+  "batch": "C11",
+  "claim": "06e25e22ff95a638f74839b93786c499ef87c4f8",
+  "versionKey": "msgs-2081-classic",
+  "name": "界吕布",
+  "version": "经典",
+  "faction": "群",
+  "source": "https://wiki.biligame.com/msgs/界吕布",
+  "revision": 33847,
+  "scope": "仅登记本版本立绘，其他模式和非立绘分项另行协调。",
+  "approved": false,
+  "integration": false,
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:界吕布-经典形象.jpg",
+    "artist": "张帅",
+    "fileTimestamp": "2022-03-04T13:11:31Z",
+    "referenceSha256": "28fe5e35b4abe21ed13266210f5bf306fbd6bdf1d547f0c5848958d489a833ff",
+    "referenceState": "matched",
+    "license": "待核",
+    "approved": false,
+    "tool": "ImageGen",
+    "initialInputs": [
+      "界吕布-经典形象.jpg",
+      ".agents/skills/opensha-art/references/studio-sun.png"
+    ],
+    "localCandidateSHA256": "f4e786ea49d6d5fbf528d9648297b46812e14634d545443a4e1bf5574166e722",
+    "localFigureSHA256": "c07e65fd956052f2c7ea5c735d538ea0c44bdaa92c5ffc991a0554c081104a30",
+    "localPaperSHA256": "bb2ce7fdec99ae073e4ab6bc2f536fa1062b2a097381eb4ac622d9bd718aa41e",
+    "localPreviewSHA256": "e46f46950589ed16fb8de1a3563a7abf21a5cdb5eaa61601f7a161756a8ec5fb",
+    "candidateReview": "需修改",
+    "layerReview": "待复核",
+    "marginsLTRB": [
+      50,
+      109,
+      35,
+      136
+    ],
+    "localMaskSHA256": "e8c15e2829465bf5246b7c96f0fc1487b9b64ad9a45533d055bcac1c541a03c9",
+    "localUnderpaintSHA256": "765a79050affcdcd8a1b644ab2f367678e62513b1e2271cec5787e3f1c10d4f0",
+    "dimensions": [
+      1024,
+      1536
+    ],
+    "cardDimensions": [
+      112,
+      160
+    ],
+    "layerMethod": "rgba-partition-v1",
+    "pixels": {
+      "pixels": 1572864,
+      "front": 957280,
+      "back": 183258,
+      "mismatches": 0,
+      "overlap": 0
+    },
+    "figureMarginsLTRB": [
+      58,
+      109,
+      35,
+      145
+    ],
+    "paperMarginsLTRB": [
+      50,
+      180,
+      54,
+      136
+    ],
+    "reviewedAgainstPortrait": true,
+    "reviewedLayerPlacement": true,
+    "licenseVerified": false,
+    "humanApproved": false,
+    "evidenceScope": "仅静态立绘。未登记授权、正式交付或整将通过。"
+  },
+  "source_verified": "待复核",
+  "portrait_accepted": "制作中",
+  "independent_review": "待复核",
+  "profile_accepted": "待核",
+  "lines_accepted": "待核",
+  "voice_accepted": "待核",
+  "skills_tested": "待核",
+  "integrated": "待制作",
+  "blockers": "选稿需修改、改编及分发许可待核、待人工验收",
+  "evidence": "../../hero-portraits/deliveries/C11-codex.csv",
+  "evidenceCommit": "aec5f02a2ed9619486ec54690e7b39c0d2298d1c",
+  "claimLedger": "652d260c9bfb6eba0025252cb92d8f1200549317",
+  "reviewPR": "https://github.com/Hubujiu/OpenSha/pull/43"
+}
