@@ -2,12 +2,13 @@ import type {Game,Option,Player,Reply,Response,Use} from "../model.ts";
 import {pick} from "../zones.ts";
 import {label,omit,targetOption} from "./jobs.ts";
 import {guansha,jiyu14393,louCosts,louGui,sandCards,used14393} from "./msgs-14393.ts";
-import {canSpend,dengAi,grow16130,jixi16130,lost16130,raidCosts,raidTargets,spend16130,track16130} from "./msgs-16130.ts";
+import {canSpend,dengAi,grow16130,payRaid,resolveRaid,lost16130,raidCosts,paidTargets,spend16130,track16130} from "./msgs-16130.ts";
 export type H5CStep={kind:"h5c";actor:number}&(
   {stage:"cost";id:number}|
   {stage:"spend";n:number;targets:number[];done?:boolean}|
   {stage:"endturn"}|
-  {stage:"raid";id:number|null;targets:number[];done?:boolean});
+  {stage:"payRaid";id:number|null}|
+  {stage:"raid";id:number;targets:number[];done?:boolean});
 export function beginC5(g:Game){
   const p=g.players.find(t=>t.general?.versionKey===dengAi.versionKey);
   if(p)grow16130(g,p);
@@ -50,22 +51,28 @@ export function stepC5(g:Game,e:H5CStep){
     case "cost":jiyu14393(g,actor,g.sequence,e.id);return;
     case "endturn":{
       const opts:Option[]=raidCosts(g,p).map(id=>({label:id==null?"随机手牌":label(g,id),card:id??undefined,
-        priority:1,steps:[{kind:"h5c",actor,stage:"raid",id,targets:[]}]}));
+        priority:1,steps:[{kind:"h5c",actor,stage:"payRaid",id}]}));
       if(opts.length)pick(g,actor,"急袭 · 弃置当前角色一张牌",[...opts,omit]);
+      return;
+    }
+    case "payRaid":{
+      const depth=g.stack.length,id=payRaid(g,actor,g.sequence,e.id);
+      if(id===undefined)throw Error("Invalid raid cost");
+      g.stack.splice(depth,0,{kind:"h5c",actor,stage:"raid",id,targets:[]});
       return;
     }
     case "spend":
     case "raid":{
-      const pool=(e.stage==="spend"?g.players.filter(t=>t.life==="alive"):raidTargets(g,p))
+      const pool=(e.stage==="spend"?g.players.filter(t=>t.life==="alive"):paidTargets(g,p,e.id))
         .filter(t=>!e.targets.includes(t.seat));
       if(e.done || !pool.length || e.stage==="spend" && e.targets.length===e.n){
         if(e.stage==="spend")spend16130(g,actor,g.sequence,e.n,e.targets);
-        else jixi16130(g,actor,g.sequence,e.id,e.targets);
+        else if(!resolveRaid(g,actor,e.id,e.targets))throw Error("Invalid raid targets");
         return;
       }
       const opts=pool.map(t=>targetOption(t,[{...e,targets:[...e.targets,t.seat]}],t===p?2:1));
       if(e.targets.length)opts.push({label:"确定",steps:[{...e,done:true}]});
-      pick(g,actor,e.stage==="spend"?"屯田 · 选择角色":"急袭 · 选择目标",[...opts,omit]);
+      pick(g,actor,e.stage==="spend"?"屯田 · 选择角色":"急袭 · 选择目标",e.stage==="spend"?[...opts,omit]:opts);
     }
   }
 }

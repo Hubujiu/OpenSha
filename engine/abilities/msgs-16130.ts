@@ -67,10 +67,17 @@ export function track16130(g:Game,u:Use,list:number[]){
   if(!ready(g,g.players[u.actor],2) || u.judging)return;
   for(const i of list)if(i!==u.actor && !g.turn.flags.includes(aim(i)))g.turn.flags.push(aim(i));
 }
-export function raidTargets(g:Game,p:Player){
-  if(!ready(g,p,2) || g.turn.phase!=="end" || g.turn.flags.includes(dengAi.skills[2]))return [];
+function eligibleRaid(g:Game,p:Player){
+  if(!ready(g,p,2) || g.turn.phase!=="end")return [];
   return g.players.filter(t=>t!==p && t.life==="alive" && g.turn.flags.includes(aim(t.seat)) &&
     (t.hand.length || t.delays.length || Object.values(t.equipment).length));
+}
+export function raidTargets(g:Game,p:Player){
+  return g.turn.flags.includes(dengAi.skills[2])?[]:eligibleRaid(g,p);
+}
+const receipt=(actor:number,id:number)=>"raid-paid/"+actor+"/"+id;
+export function paidTargets(g:Game,p:Player,id:number){
+  return g.turn.flags.includes(receipt(p.seat,id))?eligibleRaid(g,p):[];
 }
 export function raidCosts(g:Game,p:Player):(number|null)[]{
   const t=g.players[g.turn.seat];
@@ -78,15 +85,24 @@ export function raidCosts(g:Game,p:Player):(number|null)[]{
   const pool:(number|null)[]=p===t?t.hand.slice():t.hand.length?[null]:[];
   return [...pool,...Object.values(t.equipment)].filter(id=>canTake(g,p.seat,t.seat,false,id));
 }
-export function jixi16130(g:Game,actor:number,seq:number,choice:number|null,targets:number[]){
-  const p=g.players[actor],t=g.players[g.turn.seat],pool=raidTargets(g,p);
-  if(seq!==g.sequence || !targets.length || !raidCosts(g,p).includes(choice) ||
-    new Set(targets).size!==targets.length || targets.some(i=>!pool.includes(g.players[i])))return false;
+// Lose-card effects resolve before the next target menu is built.
+export function payRaid(g:Game,actor:number,seq:number,choice:number|null){
+  const p=g.players[actor],t=g.players[g.turn.seat];
+  if(seq!==g.sequence || !raidCosts(g,p).includes(choice))return;
   const id=choice??t.hand[randomIndex(g,t.hand.length)];
-  g.turn.flags.push(dengAi.skills[2]);
+  g.turn.flags.push(dengAi.skills[2],receipt(actor,id));
+  discard(g,id,detach(g,t,id));
+  emit(g,{type:"discard",actor:t.seat,card:id});
   cue(g,actor,2,"raid");
-  discard(g,id,detach(g,t,id));emit(g,{type:"discard",actor:t.seat,card:id});
-  const live=targets.filter(i=>g.players[i].hand.length || Object.values(g.players[i].equipment).length || g.players[i].delays.length);
-  if(live.length)g.stack.push({kind:"launch",use:{actor,card:id,materials:[],as:"顺手牵羊",target:live[0],extra:live.slice(1)}});
+  return id;
+}
+export function resolveRaid(g:Game,actor:number,id:number,targets:number[]){
+  const token=receipt(actor,id),i=g.turn.flags.indexOf(token);
+  if(i<0 || !g.turn.flags.includes(dengAi.skills[2]))return false;
+  const pool=paidTargets(g,g.players[actor],id);
+  if((pool.length && !targets.length) || new Set(targets).size!==targets.length ||
+    targets.some(t=>!pool.includes(g.players[t])))return false;
+  g.turn.flags.splice(i,1);
+  if(targets.length)g.stack.push({kind:"launch",use:{actor,card:id,materials:[],as:"顺手牵羊",target:targets[0],extra:targets.slice(1)}});
   return true;
 }

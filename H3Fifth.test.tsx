@@ -43,10 +43,10 @@ for(const [id,pairs,seed,variant,rev,path,skill,branch] of [
   [14393,false,1,0,6,["choice-0"],14395,"first"],
   [14393,false,1,0,7,["skill-msgs-14393-classic/sk-14394"],14394,"replace"],
   [16130,false,1,0,8,["choice-0"],16132,"spend"],
-  [16130,false,1,0,24,["choice-0"],16133,"raid"],
+  [16130,false,1,0,20,["choice-0"],16133,"raid"],
   [16130,false,1,0,98,["choice-0"],16134,"draw"],
   [16130,true,4,0,7,["choice-0"],16132,"spend"],
-  [16130,true,4,0,21,["choice-0"],16133,"raid"],
+  [16130,true,4,0,18,["choice-0"],16133,"raid"],
   [16130,true,4,0,100,["choice-0"],16134,"draw"],
 ] as const){
   const key="msgs-"+id+"-classic";

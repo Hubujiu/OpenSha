@@ -78,3 +78,25 @@ test("[sk-14287] counter, private return and two-target exchange survive restore
   expect(m.state.discardPile).toContain(162);
   expect(m.state.veilExchange).toBe(undefined);
 });
+
+for(const [pairs,seed,rev] of [[false,1,20],[true,4,18]] as const){
+  test("[sk-16133] "+(pairs?"S12":"identity")+" · discard first, cancel only before payment",()=>{
+    const key="msgs-16130-classic",m=fifthAt(key,pairs,seed,rev);
+    const a=decideFifth(m.state,key);
+    const cancel=legalActions(m.state).at(-1)!;
+    const skipped=submit(m,cancel);
+    expect(skipped.state.events.some(e=>e.seq>m.state.sequence && e.type==="skill" && e.origin?.skillId==="sk-16133")).toBe(false);
+    const paid=submit(m,a),g=paid.state;
+    const events=g.events.filter(e=>e.seq>m.state.sequence);
+    const cost=events.find(e=>e.type==="discard");
+    const skill=events.find(e=>e.type==="skill" && e.origin?.skillId==="sk-16133");
+    expect(cost!.seq<skill!.seq).toBe(true);
+    expect(g.prompt).toMatchObject({kind:"pick",title:"急袭 · 选择目标"});
+    expect(perspective(g,1).actions).toEqual([]);
+    expect(trySubmit(paid,a).accepted).toBe(false);
+    const restored=load(encode(paid));
+    expect(restored.state).toEqual(g);
+    const next=decideFifth(g,key);
+    expect(encode(submit(restored,next))).toBe(encode(submit(paid,next)));
+  });
+}
