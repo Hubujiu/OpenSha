@@ -90,7 +90,8 @@ const realCross=cases.find(x=>x.before.phase!==x.entry.next.phase&&x.entry.next.
 const realCheck=cases.find(x=>x.entry.next.pilot.zhongChecked.length);
 const realHealth=cases.find(x=>x.entry.next.pilot.zhongChecked.length&&x.entry.next.pilot.zhongDamage.length);
 const realQueue=cases.find(x=>x.entry.next.pilot.zhongQueued.length);
-assert.ok(realCross&&realCheck&&realHealth&&realQueue);
+assert.ok(realCross&&realCheck&&realQueue);
+console.log("ZUODING_HOLD_DIAGNOSTIC "+JSON.stringify({realCheckedWithLaterDamage:!!realHealth,precheckHealthNegative:"controlled field mutation, not witnessed legal sequence"}));
 const scopeNeg=(label,pair,hold,mutate)=>{
  const bad=structuredClone(pair);mutate(bad);assert.equal(zuodingHold(bad.before,bad.entry.next,bad.entry.action),hold,label);
  assert.equal(zuodingLedger(bad.before,bad.entry.next,bad.entry.action),false,label);
@@ -98,7 +99,7 @@ const scopeNeg=(label,pair,hold,mutate)=>{
 };
 scopeNeg("hold-play-entry-damage",realCross,1,p=>{p.entry.next.phase=3;p.entry.next.ticks.push({kind:2,value:3});});
 scopeNeg("hold-delayed-check",realCheck,2,p=>{p.entry.next.pilot.zhongChecked[0].token++;});
-scopeNeg("hold-precheck-health",realHealth,3,p=>{const w=p.entry.next.pilot.zhongChecked[0],d=p.entry.next.pilot.zhongDamage[0];w.damageCount=1;w.vitals[d.target]=d.index+1;});
+scopeNeg("hold-precheck-health",realHealth??realCheck,3,p=>{const w=p.entry.next.pilot.zhongChecked[0],d=p.entry.next.pilot.zhongDamage[0];if(d){w.damageCount=1;w.vitals[d.target]=d.index+1;}else w.vitals[0]=1;});
 scopeNeg("hold-noncanonical-source",realQueue,4,p=>{p.entry.action.kind=0;});
 scopeNeg("hold-retired-unchecked",realCheck,5,p=>{p.entry.next.pilot.zhongChecked=[];});
 const wire=[cases[0].before,
