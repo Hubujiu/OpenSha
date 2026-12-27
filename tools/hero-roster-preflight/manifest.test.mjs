@@ -234,3 +234,13 @@ test("49 parity scope rejects missing original, broadened retrial, mandatory mut
   const r=checkManifest(chenParityRaw,chenParitySha,verified48,p=>p===path?change(chenParity(p)):chenParity(p));assert.equal(r.passed,false);has(r,"status-extension-mismatch");
  }
 });
+
+const chenBlob=x=>{const b=Buffer.from(x,"utf8");return createHash("sha1").update("blob "+b.length+"\0").update(b).digest("hex");};
+const chenTypeRaw=readFileSync(new URL("./manifests/i48-chen-type-fix.json",import.meta.url)),chenTypeSha="bd26b70d910e57f044d1ea2c5c459df1bc084db15048aa6c1df91e9b93e67c38",chenTypeHead="a566da41e10ad60bc79214d95f7bac5d953d363f",chenType=p=>gitRead(root,chenTypeHead,p);
+test("49 actual one-line type-only repair keeps exact parity proof and all old status guards",()=>{
+ const r=runManifest(root,chenTypeRaw,chenTypeSha,chenTypeHead,chenTypeHead);assert.equal(r.passed,true,JSON.stringify(r.errors));assert.equal(r.git.headTree,"091d385e8ac519a98a0281a40550738ee3f826d2");assert.equal(r.statusExtension.evidence.length,34);assert.deepEqual(r.statusExtension.fulfilled,[{code:8,versionKey:"msgs-3338-classic"}]);console.log(JSON.stringify({case:"manifest-49-chen-type-repair-structure",report:r}));
+});
+test("49 type repair rejects same-file behavior drift, no type widening and unchanged prior 9",()=>{
+ const p="engine/abilities/chen-judge-check.ts",m=JSON.parse(chenTypeRaw);const modified=chenType(p).replace("active?.card===0&&t.transfers.some","active?.card===1&&t.transfers.some");m.statusExtension.evidence.find(x=>x.path===p).blob=chenBlob(modified);let raw=bytes(m),r=checkManifest(raw,hash(raw),verified48,x=>x===p?modified:chenType(x));assert.equal(r.passed,false);has(r,"status-extension-mismatch");
+ const changed=chenType(p).replace(":readonly string[]=>",":string[]=>");const n=JSON.parse(chenTypeRaw);n.statusExtension.evidence.find(x=>x.path===p).blob=chenBlob(changed);raw=bytes(n);r=checkManifest(raw,hash(raw),verified48,x=>x===p?changed:chenType(x));assert.equal(r.passed,false);has(r,"status-extension-mismatch");
+});
