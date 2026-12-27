@@ -10,7 +10,7 @@ import { detach,emit } from "../engine/zones.ts";
 import { alchemy,demonArrows,demonPath,lossWindow,restoreLoss,settleAlchemy,yeCha } from "../engine/abilities/msgs-16342.ts";
 import type { NightWatch } from "../engine/abilities/msgs-16342.ts";
 
-const binding=():NightWatch=>({versionKey:yeCha.versionKey,mode:yeCha.mode,stage:yeCha.stage,owner:0});
+const binding=():NightWatch=>({versionKey:yeCha.versionKey,mode:yeCha.mode,stage:yeCha.stage,owner:0,revision:41596,cursor:1,matchId:"night",scenarioRevision:"stage-v1"});
 const clone=<T>(v:T):T=>JSON.parse(JSON.stringify(v));
 function start(phase:Phase,actor=0,retrial=false){
   const g=bench(["张飞",retrial?"司马懿":"赵云","吕布"]);
@@ -94,6 +94,9 @@ function loss(red:boolean,retrial=false){
 test("[msgs-16342-classic-sk-16350] 丹术 off-turn private loss snapshot rejects forged, stale and duplicate choices",()=>{
   const {g,s,saved,hidden}=loss(true),before=JSON.stringify(g);
   expect(restoreLoss(g,s,0,saved)?.moves[0].id).toBe(hidden);
+  for(const patch of [{matchId:"elsewhere"},{scenarioRevision:"old"},{revision:37711},{cursor:2}]){
+    expect(restoreLoss(g,{...s,...patch},0,saved)).toBe(undefined);
+  }
   expect(restoreLoss(g,s,0,JSON.stringify({...JSON.parse(saved),owner:1}))).toBe(undefined);
   expect(restoreLoss(g,s,0,JSON.stringify({...JSON.parse(saved),moves:[]}))).toBe(undefined);
   expect(restoreLoss({...g,revision:g.revision+1},s,0,saved)).toBe(undefined);

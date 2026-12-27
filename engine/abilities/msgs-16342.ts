@@ -1,4 +1,4 @@
-import {recordSkill} from "./h1-04.ts";
+import {recordSkill,trialStamp,type TrialBinding} from "./h1-04.ts";
 import { isBlack } from "../cards.ts";
 import type { Game } from "../model.ts";
 import { deck,gear,hand,processCard } from "../movement.ts";
@@ -18,14 +18,13 @@ export const yeCha={
 
 // Issued by the stage dispatcher only after selecting this boss. No matching
 // by name, portrait, skill title, or the team to which the actor belongs.
-export type NightWatch={
-  owner:number;versionKey:string;mode:string;stage:number;
+export type NightWatch=TrialBinding & {
   declined?:number;
   consumed?:{revision:number;end:number};
 };
 function active(g:Game,s:NightWatch,seq:number){
   const p=g.players[s.owner];
-  return s.versionKey===yeCha.versionKey && s.mode===yeCha.mode && s.stage===yeCha.stage &&
+  return !!trialStamp(g,s) && s.versionKey===yeCha.versionKey && s.mode===yeCha.mode && s.stage===yeCha.stage &&
     !g.result && seq===g.sequence && p?.life==="alive" && !p.concealed && !muted(p);
 }
 
@@ -70,7 +69,7 @@ export function lossWindow(g:Game,s:NightWatch,begin:number){
   const loss=moves.some((m,i)=>personal(m.src) && !personal(m.dst) &&
     !moves.slice(i+1).some(n=>n.id===m.id && personal(n.dst)));
   if(!loss)return;
-  return {versionKey:s.versionKey,owner,turn:g.turn.number,revision:g.revision,seq:g.sequence,begin,end,moves};
+  return {stamp:trialStamp(g,s),versionKey:s.versionKey,owner,turn:g.turn.number,revision:g.revision,seq:g.sequence,begin,end,moves};
 }
 
 // Restore against a trusted saved Game and the authoritative transaction
