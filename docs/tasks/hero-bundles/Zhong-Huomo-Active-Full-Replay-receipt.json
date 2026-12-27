@@ -1,0 +1,33 @@
+{
+  "candidate": "5dbb4b2e55e95c38941c731bd7c5dbfe17c95bcb",
+  "tree": "4929e61b79a0a94b8e8c066a29924a476f8130d1",
+  "run": 52177118980,
+  "job": 161345680133,
+  "push": "c188f1d3e46b6b8f6b05caaef8694d56a02b522c",
+  "traces": [
+    {
+      "seed": 1,
+      "path": "huomo-replay/active-1.ndjson",
+      "steps": 225,
+      "used": 6,
+      "raw": "deac46678cb4f0b0c9d45166933e2786df740f8251adca3fa72df01f0ebf1a35",
+      "save": "466d9c0411a9fab23fff56a7811cb27fcf98a01e102a643194a29cf4ed3e1686"
+    },
+    {
+      "seed": 2,
+      "path": "huomo-replay/active-2.ndjson",
+      "steps": 161,
+      "used": 6,
+      "raw": "9cccee1c0efce6d8f8e7afce03e106d3b3cf8ef4e5e1538b1691b1782cc5699c",
+      "save": "03b1083b285370d3c4f7f84730dd4c2d85b5561db02b3257f6b79ac345bc9a72"
+    }
+  ],
+  "result": [
+    "Build completed successfully.",
+    "HUOMO_LEAN_ACTIVE actual=16 negatives=7 wire=6 missingRejected=54",
+    "Lean accepted 1 complete match, 225 submitted moves.",
+    "Lean accepted 1 complete match, 161 submitted moves."
+  ],
+  "scope": "Two entire actual terminal games independently verified by repository executable, active choices only; response full replay and nested use not established; no formal registration or whole hero gate",
+  "wholeHero": false
+}
