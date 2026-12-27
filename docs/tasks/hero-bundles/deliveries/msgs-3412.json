@@ -196,8 +196,109 @@
   },
   "restore": "首次技能事件所在指令后与终局分别 encode / restore，完整状态相等，错场景拒绝",
   "lean": "rules verify 四人经典身份局通过，仅核公开规则及内核账，不证明全部技能语义",
-  "pending": "福绵选加摸，怠宴选首位其他存活者。红牌增目标及切换仅定向，特殊目标和空堆待核。",
+  "pending": "已实测红杀加一目标、切换加摸两张。其他红牌、特殊目标、额外两目标和空堆待核。",
   "integrated": "隔离试验，未注册",
   "independent_review": "待复核",
-  "approved": false
+  "approved": false,
+  "alternatives": [
+    {
+      "branches": [
+        {
+          "label": "3413.red",
+          "at": 28
+        }
+      ],
+      "versionKey": "msgs-3412-classic",
+      "seed": 0,
+      "owner": 2,
+      "steps": 183,
+      "result": "主忠",
+      "events": [
+        {
+          "at": 27,
+          "seq": 56,
+          "versionKey": "msgs-3412-classic",
+          "skillId": "sk-3413",
+          "sourceId": "printed",
+          "branchId": "base"
+        },
+        {
+          "at": 36,
+          "seq": 71,
+          "versionKey": "msgs-3412-classic",
+          "skillId": "sk-3414",
+          "sourceId": "printed",
+          "branchId": "base"
+        }
+      ],
+      "saveSha256": "7741d2f3f5788ed72940fffdaf109b2a312198f1da34dc5cfaab9a9519d0472b",
+      "traceSha256": "748c6b58e6792c413ab88460ebecb7d37a420509499df0422fded10afd6b208a"
+    },
+    {
+      "branches": [
+        {
+          "label": "3413.switch",
+          "at": 42
+        }
+      ],
+      "versionKey": "msgs-3412-classic",
+      "seed": 2,
+      "owner": 0,
+      "steps": 140,
+      "result": "主忠",
+      "events": [
+        {
+          "at": 12,
+          "seq": 23,
+          "versionKey": "msgs-3412-classic",
+          "skillId": "sk-3413",
+          "sourceId": "printed",
+          "branchId": "base"
+        },
+        {
+          "at": 18,
+          "seq": 37,
+          "versionKey": "msgs-3412-classic",
+          "skillId": "sk-3414",
+          "sourceId": "printed",
+          "branchId": "base"
+        },
+        {
+          "at": 42,
+          "seq": 82,
+          "versionKey": "msgs-3412-classic",
+          "skillId": "sk-3413",
+          "sourceId": "printed",
+          "branchId": "base"
+        },
+        {
+          "at": 49,
+          "seq": 101,
+          "versionKey": "msgs-3412-classic",
+          "skillId": "sk-3414",
+          "sourceId": "printed",
+          "branchId": "base"
+        },
+        {
+          "at": 61,
+          "seq": 129,
+          "versionKey": "msgs-3412-classic",
+          "skillId": "sk-3413",
+          "sourceId": "printed",
+          "branchId": "base"
+        },
+        {
+          "at": 66,
+          "seq": 142,
+          "versionKey": "msgs-3412-classic",
+          "skillId": "sk-3414",
+          "sourceId": "printed",
+          "branchId": "base"
+        }
+      ],
+      "saveSha256": "633e9529e45098eaa64ddbdfd3a3cf4b8d9612930eb607cd957309d9eeb12571",
+      "traceSha256": "ef60f2f204b4e6b878854de1bf7a502d35d746b105513f51132f61058b2a8f0c"
+    }
+  ],
+  "alternativeCommit": "a542b76b0d87873f0097489cd131953f10d175a1"
 }

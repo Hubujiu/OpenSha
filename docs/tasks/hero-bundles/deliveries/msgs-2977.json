@@ -196,8 +196,44 @@
   },
   "restore": "首次技能事件所在指令后与终局分别 encode / restore，完整状态相等，错场景拒绝",
   "lean": "rules verify 四人经典身份局通过，仅核公开规则及内核账，不证明全部技能语义",
-  "pending": "督粮盲取选下次多摸，腹鳞排除本回合仍在手的获得牌。观顶分支仅定向，替代摸牌优先级待核。",
+  "pending": "观顶和延迟多摸各一场。跨洗牌仅定向，替代摸牌优先级待核。",
   "integrated": "隔离试验，未注册",
   "independent_review": "待复核",
-  "approved": false
+  "approved": false,
+  "alternatives": [
+    {
+      "branches": [
+        {
+          "label": "2998.look",
+          "at": 27
+        }
+      ],
+      "versionKey": "msgs-2977-classic",
+      "seed": 0,
+      "owner": 2,
+      "steps": 114,
+      "result": "主忠",
+      "events": [
+        {
+          "at": 27,
+          "seq": 60,
+          "versionKey": "msgs-2977-classic",
+          "skillId": "sk-2998",
+          "sourceId": "printed",
+          "branchId": "base"
+        },
+        {
+          "at": 33,
+          "seq": 68,
+          "versionKey": "msgs-2977-classic",
+          "skillId": "sk-2999",
+          "sourceId": "printed",
+          "branchId": "base"
+        }
+      ],
+      "saveSha256": "1737f8ddca41292ebf5a3a119fbe381b8f6134499589dc10e47de3a68a1ce60b",
+      "traceSha256": "35ef8a91117835db852fa94cab14a405dab9fef2e4ff11c7bb376c618ef31a0d"
+    }
+  ],
+  "alternativeCommit": "a542b76b0d87873f0097489cd131953f10d175a1"
 }
