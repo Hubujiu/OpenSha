@@ -82,13 +82,13 @@ function trial(seed){
  if(process.argv.includes("--capture")){const root=fileURLToPath(new URL("../",import.meta.url)),work=resolve(root,".nsh/verify");mkdirSync(work,{recursive:true});writeFileSync(resolve(work,"baiyi-"+seed+".trace.ndjson"),JSON.stringify(trace)+"\n");writeFileSync(resolve(work,"baiyi-"+seed+".save.json"),save);}
  return {seed,steps:trace.moves.length,winner:m.state.result,selected,first,fullDenied,cancel1,cancel2,restores,invalid,stale,limited,swap,post,negatives,traceSHA:hash(JSON.stringify(trace)+"\n"),saveSHA:hash(save)};
 }
-const nonLordOnly=process.argv.includes("--nonlord-only");
+const crossAnchor=process.argv.includes("--cross-anchor"),nonLordOnly=crossAnchor||process.argv.includes("--nonlord-only");
 let results=[],found=false;
 for(let seed=0;seed<80&&results.length<24;seed++){
  const initial=newMatch(mode,seed).state;
- if(!initial.draft?.pool.some((row,i)=>(!nonLordOnly||i!==initial.first)&&row.some(p=>p.versionKey===jinglueVersion)))continue;
+ if(!initial.draft?.pool.some((row,i)=>(!nonLordOnly||i!==initial.first)&&(!crossAnchor||[2,3].includes(rank([0,1,2,3,4],initial.first,i)))&&row.some(p=>p.versionKey===jinglueVersion)))continue;
  const r=trial(seed);results.push(r);console.log("baiyi-trial "+JSON.stringify(r));
- if(r.winner&&r.swap?.changes.length&&r.post&&r.fullDenied&&r.cancel1&&r.cancel2&&r.limited&&(!nonLordOnly||r.swap.actor!==r.first)){found=true;break;}
+ if(r.winner&&r.swap?.changes.length&&r.post&&r.fullDenied&&r.cancel1&&r.cancel2&&r.limited&&(!nonLordOnly||r.swap.actor!==r.first)&&(!crossAnchor||rank(r.swap.before,r.first,r.swap.x)<rank(r.swap.before,r.first,r.swap.actor)&&rank(r.swap.before,r.first,r.swap.actor)<rank(r.swap.before,r.first,r.swap.y))){found=true;break;}
 }
 console.log("baiyi-summary "+JSON.stringify({elapsedMs:Date.now()-start,found,results}));
 assert.ok(found,"No qualifying complete real non-lord Baiyi within bounded seed set");
