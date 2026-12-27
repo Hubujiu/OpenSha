@@ -1,0 +1,32 @@
+name: Focused genuine Jianshu edge controls
+on:
+  push:
+    branches: [coord/jianshu-edge-ci]
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 62331800c6b1dd5967fe0bfd4817caf0f5cec4f6
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.22.3
+      - name: Verify exact source and genuine edge search
+        shell: pwsh
+        run: |
+          git rev-parse HEAD 'HEAD^{tree}'
+          if ((git rev-parse HEAD) -ne '62331800c6b1dd5967fe0bfd4817caf0f5cec4f6') { throw 'wrong checkout' }
+          node --experimental-strip-types tools/probe-jianshu-edges.mjs --edges
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
