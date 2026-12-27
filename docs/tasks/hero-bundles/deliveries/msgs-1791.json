@@ -1,0 +1,252 @@
+{
+  "unit_key": "msgs-1791",
+  "version_key": "msgs-1791-classic",
+  "owner": "H2",
+  "batch": "C18",
+  "claim": "claimed-batch-02",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "3bdf5bbe55d231d0e0d0da0847c530ed2293e240",
+  "hero": "界姜维",
+  "version": "经典",
+  "faction": "蜀",
+  "gender": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "modes": [
+    "身份",
+    "欢乐"
+  ],
+  "page": "https://wiki.biligame.com/msgs/界姜维",
+  "revision": 35429,
+  "profile": "姜维字伯约，天水冀县人。诸葛亮北出祁山时，他辗转进入蜀军，后来多次率军出陇右。对姜维而言，那些山道既是行军路线，也通往故乡。游戏以剑和羽扇并置，写他临阵与筹谋的两面。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志/卷44",
+  "skills": [
+    {
+      "skillId": "sk-4680",
+      "name": "挑衅",
+      "binding": "msgs-1791-classic/sk-4680",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/挑衅/界姜维",
+      "revision": 38870
+    },
+    {
+      "skillId": "sk-4683",
+      "name": "志继",
+      "binding": "msgs-1791-classic/sk-4683",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/志继/界姜维",
+      "revision": 23276
+    },
+    {
+      "skillId": "sk-4682",
+      "name": "观星",
+      "binding": "msgs-1791-classic/sk-4682",
+      "derived": true,
+      "source": "https://wiki.biligame.com/msgs/观星/界姜维",
+      "revision": 23358
+    }
+  ],
+  "implementation": "32cff98813fd0f0489e05bc9bf57734cef673fab",
+  "module": "engine/abilities/msgs-1791.ts",
+  "tests": "tests/msgs-1791.test.ts",
+  "lean": "formal/H21791.lean",
+  "portrait": {
+    "artist": "石蝉",
+    "file": "https://wiki.biligame.com/msgs/文件:界姜维-经典形象.jpg",
+    "file_page_id": 1744,
+    "file_revision": 10268,
+    "input_1": "https://patchwiki.biligame.com/images/msgs/c/c9/0l4orzc2ucy0npx57q4noasvberzjt5.jpg",
+    "reference_sha256": "d1026d3bda0930232c7f7651445ad381c6b3c7b439f4815ebad282284d3548c5",
+    "input_2": ".agents/skills/opensha-art/references/studio-sun.png",
+    "studio_sha256": "d5a1b854af4d9bbd56577db5ee3369a78446bddcada677f92742fab72ffdaeb5",
+    "alpha_margins_ltrb": [
+      45,
+      108,
+      49,
+      126
+    ],
+    "comparison": [
+      "银额饰、高马尾、红披风和白裤保留，面庞较原画圆润，披风金边更显眼。",
+      "俯冲屈膝、近手羽扇和远手剑保留，剑穗与火光分离得更明显。",
+      "左侧鹰影仍在，原画烟尘中的远景被补成较清晰的旗帜与城垣。"
+    ],
+    "rights": "仅供私人评审，未获改编分发授权。分层为独立候选，未验收。",
+    "sha256": {
+      "candidate": "a205ca5241a3ff89573b2fa4c3159a07d32371f4b75ea176b35bc2556e5b3bfe",
+      "layout": "a44c1f852540af38edd125fcdaa12eb7b1e74288b200e53a1653ea9e6d7c2048",
+      "pair": "ae2530a5c2e678fe92b760c12f3b2f690c67c2b66a5885cc639c91cc90c315ba",
+      "card": "4c0f6790d27d6f7804d403b925339c382d920635fc6eee31515ac471dbbd69a5",
+      "figure": "6a8766ceb51e279fb7641ab8595b9b874da2e5521bf039411ec533d49334bc48",
+      "paper": "b8d0b42ca749cd0dee5bc9c009b4fa4d2c151c88bf04d9252ed68eddecd6d939"
+    }
+  },
+  "lines": [
+    {
+      "work_item": "msgs-1791-classic-intro",
+      "address": {
+        "versionKey": "msgs-1791-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "界姜维",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "把舆图展开，先看山口。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1791/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1791-classic-sk-4680",
+      "address": {
+        "versionKey": "msgs-1791-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "slash",
+        "skillId": "sk-4680"
+      },
+      "speaker": "界姜维",
+      "trigger": "对方实际出杀",
+      "subtitle": "好，正等你出阵！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1791/classic/skill__sk-4680-slash__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1791-classic-sk-4680",
+      "address": {
+        "versionKey": "msgs-1791-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "discard",
+        "skillId": "sk-4680"
+      },
+      "speaker": "界姜维",
+      "trigger": "实际弃置目标一张牌",
+      "subtitle": "阵脚已松，卸他的兵刃！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1791/classic/skill__sk-4680-discard__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1791-classic-sk-4683",
+      "address": {
+        "versionKey": "msgs-1791-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "heal",
+        "skillId": "sk-4683"
+      },
+      "speaker": "界姜维",
+      "trigger": "觉醒回复",
+      "subtitle": "裹好伤口，还能上马。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1791/classic/skill__sk-4683-heal__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1791-classic-sk-4683",
+      "address": {
+        "versionKey": "msgs-1791-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "draw",
+        "skillId": "sk-4683"
+      },
+      "speaker": "界姜维",
+      "trigger": "觉醒摸二",
+      "subtitle": "再调两队，随我向北。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1791/classic/skill__sk-4683-draw__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1791-classic-sk-4682",
+      "address": {
+        "versionKey": "msgs-1791-classic",
+        "kind": "skill",
+        "sourceId": "sk-4683",
+        "branchId": "prepare",
+        "skillId": "sk-4682"
+      },
+      "speaker": "界姜维",
+      "trigger": "准备阶段公开发动观星",
+      "subtitle": "今夜星明，且辨方位。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1791/classic/skill__sk-4682-prepare__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1791-classic-sk-4682",
+      "address": {
+        "versionKey": "msgs-1791-classic",
+        "kind": "skill",
+        "sourceId": "sk-4683",
+        "branchId": "end",
+        "skillId": "sk-4682"
+      },
+      "speaker": "界姜维",
+      "trigger": "结束阶段公开再次观星",
+      "subtitle": "天将晓，再看一回。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1791/classic/skill__sk-4682-end__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1791-classic-death",
+      "address": {
+        "versionKey": "msgs-1791-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "界姜维",
+      "trigger": "确认阵亡",
+      "subtitle": "那条栈道，终究没走完……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1791/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1791-classic-win",
+      "address": {
+        "versionKey": "msgs-1791-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "界姜维",
+      "trigger": "公开终局胜者",
+      "subtitle": "山口已通，迎粮车入营！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1791/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "待确认本批虚构声线私有保存许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救、失败或平局均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待复核",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "每个阶段只投递一次。挑衅允许选任一其他角色，反向距离只限制出杀。志继后的观星须关闭旧同名触发，私密排序不得进入公开事件。",
+    "待授权、独立复核、共享注册、事件适配及整局回放"
+  ],
+  "evidence": "../H2-02.md"
+}

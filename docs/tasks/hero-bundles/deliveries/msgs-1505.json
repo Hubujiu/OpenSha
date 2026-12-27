@@ -1,0 +1,227 @@
+{
+  "unit_key": "msgs-1505",
+  "version_key": "msgs-1505-classic",
+  "owner": "H2",
+  "batch": "C18",
+  "claim": "claimed-batch-02",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "3bdf5bbe55d231d0e0d0da0847c530ed2293e240",
+  "hero": "界简雍",
+  "version": "经典",
+  "faction": "蜀",
+  "gender": "男",
+  "hp": 3,
+  "maxHp": 3,
+  "modes": [
+    "身份",
+    "欢乐"
+  ],
+  "page": "https://wiki.biligame.com/msgs/界简雍",
+  "revision": 37569,
+  "profile": "简雍字宪和，涿郡人，早年便与刘备相识。成都被围，简雍进城见刘璋，后来两人同车出城。他能坐得随意，也能在满座屏息时开口，让对方有余地把话接下去。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志/卷38",
+  "skills": [
+    {
+      "skillId": "sk-4802",
+      "name": "巧说",
+      "binding": "msgs-1505-classic/sk-4802",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/巧说/界简雍",
+      "revision": 21343
+    },
+    {
+      "skillId": "sk-4805",
+      "name": "纵适",
+      "binding": "msgs-1505-classic/sk-4805",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/纵适/界简雍",
+      "revision": 21344
+    }
+  ],
+  "implementation": "0f93c79c0bba50ebdd1bb307c3a81e2aaa0eae3f",
+  "module": "engine/abilities/msgs-1505.ts",
+  "tests": "tests/msgs-1505.test.ts",
+  "lean": "formal/H21505.lean",
+  "portrait": {
+    "artist": "zoo",
+    "file": "https://wiki.biligame.com/msgs/文件:界简雍-经典形象.jpg",
+    "file_page_id": 1488,
+    "file_revision": 10753,
+    "input_1": "https://patchwiki.biligame.com/images/msgs/5/51/109qqrneymeuoxj0gxmtj33464glbil.jpg",
+    "reference_sha256": "bd5356106c90dab342add29e262697501a8674d2688e1f4ed5103961d5967bc1",
+    "input_2": ".agents/skills/opensha-art/references/studio-sun.png",
+    "studio_sha256": "d5a1b854af4d9bbd56577db5ee3369a78446bddcada677f92742fab72ffdaeb5",
+    "alpha_margins_ltrb": [
+      48,
+      138,
+      50,
+      130
+    ],
+    "comparison": [
+      "短须、橙绿衣襟、红裤和圆腰扣保留。笑容更开，眼睛更圆。",
+      "斜坐、竖指和握扇的姿势保留。草帽近景较亮，桌沿仍遮住握扇手下方。",
+      "窗棂和竹影仍构成逆光，亮窗区域扩大，案边杯盏更清楚。"
+    ],
+    "rights": "仅供私人评审，未获改编分发授权。分层为独立候选，未验收。",
+    "sha256": {
+      "candidate": "8a379b0800e74c405e681a656995db900be499eb72b2fac1d4243cc3f266fcbf",
+      "layout": "ced54b66de0b5123bc0784d9f6ba1eeb01bae68032483c7c419f57a2f5932544",
+      "pair": "b210f492a23d57f9910b7784f98c1eff518dc5620812efec2ca2d63e44526175",
+      "card": "cfd1b97e5f08eab209eb9794ed8b45fde982b579d1812d0b5645ebada19dd190",
+      "figure": "664d58cab438a196e257e4741ab14836972145fa5911e0e786dc0346884c0bc9",
+      "paper": "fe825ade718ce96227c293f4e15447101ec93975187bbc4d0f502cb68054049c"
+    }
+  },
+  "lines": [
+    {
+      "work_item": "msgs-1505-classic-intro",
+      "address": {
+        "versionKey": "msgs-1505-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "界简雍",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "且慢落座，容我说句话。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1505/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1505-classic-sk-4802",
+      "address": {
+        "versionKey": "msgs-1505-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "win",
+        "skillId": "sk-4802"
+      },
+      "speaker": "界简雍",
+      "trigger": "拼点获胜",
+      "subtitle": "这话，可是你亲口说的。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1505/classic/skill__sk-4802-win__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1505-classic-sk-4802",
+      "address": {
+        "versionKey": "msgs-1505-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "loss",
+        "skillId": "sk-4802"
+      },
+      "speaker": "界简雍",
+      "trigger": "拼点未胜含平局",
+      "subtitle": "罢了，算我失言。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1505/classic/skill__sk-4802-loss__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1505-classic-sk-4802",
+      "address": {
+        "versionKey": "msgs-1505-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "add",
+        "skillId": "sk-4802"
+      },
+      "speaker": "界简雍",
+      "trigger": "下张牌实际增加目标",
+      "subtitle": "还有一位，也请入席。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1505/classic/skill__sk-4802-add__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1505-classic-sk-4802",
+      "address": {
+        "versionKey": "msgs-1505-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "remove",
+        "skillId": "sk-4802"
+      },
+      "speaker": "界简雍",
+      "trigger": "下张牌实际减少目标",
+      "subtitle": "您且留步。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1505/classic/skill__sk-4802-remove__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1505-classic-sk-4805",
+      "address": {
+        "versionKey": "msgs-1505-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "take",
+        "skillId": "sk-4805"
+      },
+      "speaker": "界简雍",
+      "trigger": "公开确认获得一牌且不披露牌源",
+      "subtitle": "承情，恭敬不如从命。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1505/classic/skill__sk-4805-take__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1505-classic-death",
+      "address": {
+        "versionKey": "msgs-1505-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "界简雍",
+      "trigger": "确认阵亡",
+      "subtitle": "再听我，说半句……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1505/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1505-classic-win",
+      "address": {
+        "versionKey": "msgs-1505-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "界简雍",
+      "trigger": "公开终局胜者",
+      "subtitle": "省了一场刀兵，酒钱我出！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1505/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "待确认本批虚构声线私有保存许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救、失败或平局均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待复核",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "巧说按可信阶段编号限次，由宿主提供合法可增目标。允许移除唯一目标的边界、复合目标及多名纵适者争牌待核。纵适仅公开获得，隐藏牌源、牌顶和放弃。",
+    "待授权、独立复核、共享注册、事件适配及整局回放"
+  ],
+  "evidence": "../H2-02.md"
+}

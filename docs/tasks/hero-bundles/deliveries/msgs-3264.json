@@ -1,0 +1,286 @@
+{
+  "unit_key": "msgs-3264",
+  "version_key": "msgs-3264-classic",
+  "owner": "H2",
+  "batch": "C18",
+  "claim": "claimed-batch-02",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "3bdf5bbe55d231d0e0d0da0847c530ed2293e240",
+  "hero": "界关兴张苞",
+  "version": "经典",
+  "faction": "蜀",
+  "gender": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "modes": [
+    "身份",
+    "欢乐"
+  ],
+  "page": "https://wiki.biligame.com/msgs/界关兴张苞",
+  "revision": 24686,
+  "profile": "关兴是关羽之子，张苞是张飞长子。史书给二人留下的篇幅很短。游戏把两人放在同一面战旗下，关兴望着远处的阵脚，张苞已将长兵横在胸前。两杆一交，便是相互接应的信号。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志/卷36",
+  "skills": [
+    {
+      "skillId": "sk-4757",
+      "name": "父魂",
+      "binding": "msgs-3264-classic/sk-4757",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/父魂/界关兴张苞",
+      "revision": 39000
+    },
+    {
+      "skillId": "sk-4758",
+      "name": "武圣",
+      "binding": "msgs-3264-classic/sk-4758",
+      "derived": true,
+      "source": "https://wiki.biligame.com/msgs/武圣/界关兴张苞",
+      "revision": 38942
+    },
+    {
+      "skillId": "sk-4759",
+      "name": "咆哮",
+      "binding": "msgs-3264-classic/sk-4759",
+      "derived": true,
+      "source": "https://wiki.biligame.com/msgs/咆哮/界关兴张苞",
+      "revision": 38803
+    }
+  ],
+  "implementation": "9a9cba3b58d6fa7838207ed9f24d9d41a7d1bc22",
+  "module": "engine/abilities/msgs-3264.ts",
+  "tests": "tests/msgs-3264.test.ts",
+  "lean": "formal/H23264.lean",
+  "portrait": {
+    "artist": "HOOO",
+    "file": "https://wiki.biligame.com/msgs/文件:界关兴张苞-经典形象.jpg",
+    "file_page_id": 3245,
+    "file_revision": 10592,
+    "input_1": "https://patchwiki.biligame.com/images/msgs/4/4a/ok2bxirudsfpxtukd4cbtfqj6k12cd9.jpg",
+    "reference_sha256": "cfa43575001b838264e59fff7bc77b1fbca237ff76cebcd84ff83d6129d6c563",
+    "input_2": ".agents/skills/opensha-art/references/studio-sun.png",
+    "studio_sha256": "d5a1b854af4d9bbd56577db5ee3369a78446bddcada677f92742fab72ffdaeb5",
+    "alpha_margins_ltrb": [
+      45,
+      116,
+      49,
+      122
+    ],
+    "comparison": [
+      "绿衣金甲在后、红衣银甲在前，双玉坠和兽面护肩保留，毛领比原画明亮。",
+      "前将双手控杆，后将向右上持杆，后将另一手与前将手腕重叠处需看指节。",
+      "晚霞与阵旗保留。前景战袍展开更多，右下杆端附近有一小片亮边需检查。"
+    ],
+    "rights": "仅供私人评审，未获改编分发授权。分层为独立候选，未验收。",
+    "sha256": {
+      "candidate": "efd56517ff90a8491a023821e777c9dcddf5f20e81d9d4ba3243a3237012e95a",
+      "layout": "fe1e3203fcfde6c04ffd0cc22f1a60f87c72aad7a74b3ae2ec218880e5fa03b3",
+      "pair": "f14fb14c75424f87d99c688295186ea7db3b87960aca528e8e40e6eafb2d29d7",
+      "card": "496156bc6b1495d663034e3f40f3cecb867edb10897c56561ce460ce2dbb9f80",
+      "figure": "c8ae893b990ce59dcd514b307d526e5858b09a38456146a3a8890abe4d0337e1",
+      "paper": "0e64d2c5fbd242c8e33b125e874bf9abf4d4c343978d066beb395cf970b24a26"
+    }
+  },
+  "lines": [
+    {
+      "work_item": "msgs-3264-classic-intro",
+      "address": {
+        "versionKey": "msgs-3264-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "关兴",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "咱们各守一翼。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3264/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3264-classic-sk-4757",
+      "address": {
+        "versionKey": "msgs-3264-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "use",
+        "skillId": "sk-4757"
+      },
+      "speaker": "张苞",
+      "trigger": "两手牌当杀使用",
+      "subtitle": "两路合围，随我来！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3264/classic/skill__sk-4757-use__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3264-classic-sk-4757",
+      "address": {
+        "versionKey": "msgs-3264-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "respond",
+        "skillId": "sk-4757"
+      },
+      "speaker": "关兴",
+      "trigger": "两手牌当杀打出",
+      "subtitle": "这一阵，我接下了！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3264/classic/skill__sk-4757-respond__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3264-classic-sk-4757",
+      "address": {
+        "versionKey": "msgs-3264-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "grant",
+        "skillId": "sk-4757"
+      },
+      "speaker": "张苞",
+      "trigger": "造成伤害后实际获得两技",
+      "subtitle": "父辈的本领，今日用上了！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3264/classic/skill__sk-4757-grant__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3264-classic-sk-4758",
+      "address": {
+        "versionKey": "msgs-3264-classic",
+        "kind": "skill",
+        "sourceId": "sk-4757",
+        "branchId": "use",
+        "skillId": "sk-4758"
+      },
+      "speaker": "关兴",
+      "trigger": "红牌当杀使用",
+      "subtitle": "看我回身这一刀！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3264/classic/skill__sk-4758-use__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3264-classic-sk-4758",
+      "address": {
+        "versionKey": "msgs-3264-classic",
+        "kind": "skill",
+        "sourceId": "sk-4757",
+        "branchId": "respond",
+        "skillId": "sk-4758"
+      },
+      "speaker": "关兴",
+      "trigger": "红牌当杀打出",
+      "subtitle": "刀在手，岂容你近身！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3264/classic/skill__sk-4758-respond__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3264-classic-sk-4758",
+      "address": {
+        "versionKey": "msgs-3264-classic",
+        "kind": "skill",
+        "sourceId": "sk-4757",
+        "branchId": "range",
+        "skillId": "sk-4758"
+      },
+      "speaker": "关兴",
+      "trigger": "方片杀突破距离",
+      "subtitle": "再远，也赶得上！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3264/classic/skill__sk-4758-range__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3264-classic-sk-4759",
+      "address": {
+        "versionKey": "msgs-3264-classic",
+        "kind": "skill",
+        "sourceId": "sk-4757",
+        "branchId": "quota",
+        "skillId": "sk-4759"
+      },
+      "speaker": "张苞",
+      "trigger": "实际使用超额杀",
+      "subtitle": "再来！我还没尽兴！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3264/classic/skill__sk-4759-quota__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3264-classic-sk-4759",
+      "address": {
+        "versionKey": "msgs-3264-classic",
+        "kind": "skill",
+        "sourceId": "sk-4757",
+        "branchId": "range",
+        "skillId": "sk-4759"
+      },
+      "speaker": "张苞",
+      "trigger": "阶段内续杀突破距离",
+      "subtitle": "追到阵尾也不放手！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3264/classic/skill__sk-4759-range__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3264-classic-death",
+      "address": {
+        "versionKey": "msgs-3264-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "张苞",
+      "trigger": "确认阵亡",
+      "subtitle": "兄弟，别回头……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3264/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3264-classic-win",
+      "address": {
+        "versionKey": "msgs-3264-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "关兴",
+      "trigger": "公开终局胜者",
+      "subtitle": "两面战旗，一同回营！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3264/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "待确认本批虚构声线私有保存许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救、失败或平局均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待复核",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "标准单目标用杀及打出已测，伤害后授技需宿主传原出牌序号。多目标、额外强制使用和跨技能叠加待适配。",
+    "待授权、独立复核、共享注册、事件适配及整局回放"
+  ],
+  "evidence": "../H2-02.md"
+}

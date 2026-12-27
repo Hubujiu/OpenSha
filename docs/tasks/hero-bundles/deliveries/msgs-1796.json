@@ -1,0 +1,277 @@
+{
+  "unit_key": "msgs-1796",
+  "version_key": "msgs-1796-classic",
+  "owner": "H2",
+  "batch": "C18",
+  "claim": "claimed-batch-02",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "3bdf5bbe55d231d0e0d0da0847c530ed2293e240",
+  "hero": "界刘禅",
+  "version": "经典",
+  "faction": "蜀",
+  "gender": "男",
+  "hp": 3,
+  "maxHp": 3,
+  "modes": [
+    "身份",
+    "欢乐"
+  ],
+  "page": "https://wiki.biligame.com/msgs/界刘禅",
+  "revision": 36815,
+  "profile": "刘禅字公嗣，刘备去世后在成都即位。诸葛亮、蒋琬和费祎先后主持军政，蜀汉的朝议也随之换了几代面孔。游戏截取一刻闲景，案上的书还没有翻开，鹦鹉先落到了他手上。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志/卷33",
+  "skills": [
+    {
+      "skillId": "sk-4674",
+      "name": "享乐",
+      "binding": "msgs-1796-classic/sk-4674",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/享乐/界刘禅",
+      "revision": 38721
+    },
+    {
+      "skillId": "sk-4676",
+      "name": "放权",
+      "binding": "msgs-1796-classic/sk-4676",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/放权/界刘禅",
+      "revision": 20741
+    },
+    {
+      "skillId": "sk-4679",
+      "name": "若愚",
+      "binding": "msgs-1796-classic/sk-4679",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/若愚/界刘禅",
+      "revision": 26609
+    },
+    {
+      "skillId": "sk-4677",
+      "name": "激将",
+      "binding": "msgs-1796-classic/sk-4677",
+      "derived": true,
+      "source": "https://wiki.biligame.com/msgs/激将/界刘禅",
+      "revision": 38987
+    }
+  ],
+  "implementation": "d5c0906a59f8120cdce6c4024b25606bee18c26c",
+  "module": "engine/abilities/msgs-1796.ts",
+  "tests": "tests/msgs-1796.test.ts",
+  "lean": "formal/H21796.lean",
+  "portrait": {
+    "artist": "绘聚艺堂",
+    "file": "https://wiki.biligame.com/msgs/文件:界刘禅-经典形象.jpg",
+    "file_page_id": 1747,
+    "file_revision": 10244,
+    "input_1": "https://patchwiki.biligame.com/images/msgs/4/4b/gzh516olkhcr5sz3va9jlz0qbnh6a4j.jpg",
+    "reference_sha256": "3420242262a72c2131d73a40accc78620ace559749b01f4ba53e0709453e354d",
+    "input_2": ".agents/skills/opensha-art/references/studio-sun.png",
+    "studio_sha256": "d5a1b854af4d9bbd56577db5ee3369a78446bddcada677f92742fab72ffdaeb5",
+    "alpha_margins_ltrb": [
+      43,
+      106,
+      44,
+      152
+    ],
+    "comparison": [
+      "红金衣袍、珠冕、圆脸与抬头神情保留，冠珠更密，腰封纹路更清楚。",
+      "一手搭椅一手托鸟，蓝金鹦鹉右翅越框，翼尖靠近画幅右缘。",
+      "侍臣、案上书册、左下鸟笼和帷幕逆光保留，后排衣纹比原图清楚。"
+    ],
+    "rights": "仅供私人评审，未获改编分发授权。分层为独立候选，未验收。",
+    "sha256": {
+      "candidate": "70ae2673bc38a7138fef6947742a5e472a13706836dbf18691a08cbd2aa1b002",
+      "layout": "cdbb07c74fa3c2f67cd6dd0a7f3a1b014c8452d1fb221a9157ac5dc10e604de5",
+      "pair": "a4f9865548f56f8988f301109279b2d585cda96456ad96f2d4c3ea95bf5cf74f",
+      "card": "0f28193b2fd5ac35e9305794d9cb887004e3ac427ae971db3a65752fb6670c5f",
+      "figure": "0a7a7c1cb10360c2c65a92fc6e8eb21d42e91d15743c90da701cb176a7ab9c11",
+      "paper": "a514e5c17b648ae7b5ddec3c6d83ab16d9989d9d44c55103d84b26524da0e64a"
+    }
+  },
+  "lines": [
+    {
+      "work_item": "msgs-1796-classic-intro",
+      "address": {
+        "versionKey": "msgs-1796-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "界刘禅",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "今日朝议，谁先开口？",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1796/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1796-classic-sk-4674",
+      "address": {
+        "versionKey": "msgs-1796-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "pay",
+        "skillId": "sk-4674"
+      },
+      "speaker": "界刘禅",
+      "trigger": "来袭者支付基本牌",
+      "subtitle": "有此诚意，那便准了。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1796/classic/skill__sk-4674-pay__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1796-classic-sk-4674",
+      "address": {
+        "versionKey": "msgs-1796-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "void",
+        "skillId": "sk-4674"
+      },
+      "speaker": "界刘禅",
+      "trigger": "杀对本人无效",
+      "subtitle": "这道门，可不好进。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1796/classic/skill__sk-4674-void__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1796-classic-sk-4676",
+      "address": {
+        "versionKey": "msgs-1796-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "skip",
+        "skillId": "sk-4676"
+      },
+      "speaker": "界刘禅",
+      "trigger": "跳过出牌阶段",
+      "subtitle": "今日的奏章，先搁着吧。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1796/classic/skill__sk-4676-skip__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1796-classic-sk-4676",
+      "address": {
+        "versionKey": "msgs-1796-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "grant",
+        "skillId": "sk-4676"
+      },
+      "speaker": "界刘禅",
+      "trigger": "弃手牌并授予额外回合",
+      "subtitle": "朕已用印，卿去办吧。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1796/classic/skill__sk-4676-grant__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1796-classic-sk-4679",
+      "address": {
+        "versionKey": "msgs-1796-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-4679"
+      },
+      "speaker": "界刘禅",
+      "trigger": "主公觉醒",
+      "subtitle": "这一次，朕自己拿主意。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1796/classic/skill__sk-4679__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1796-classic-sk-4677",
+      "address": {
+        "versionKey": "msgs-1796-classic",
+        "kind": "skill",
+        "sourceId": "sk-4679",
+        "branchId": "use",
+        "skillId": "sk-4677"
+      },
+      "speaker": "界刘禅",
+      "trigger": "蜀将响应并实际视为使用杀",
+      "subtitle": "请将军替朕开路！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1796/classic/skill__sk-4677-use__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1796-classic-sk-4677",
+      "address": {
+        "versionKey": "msgs-1796-classic",
+        "kind": "skill",
+        "sourceId": "sk-4679",
+        "branchId": "respond",
+        "skillId": "sk-4677"
+      },
+      "speaker": "界刘禅",
+      "trigger": "蜀将响应并实际视为打出杀",
+      "subtitle": "护住御前！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1796/classic/skill__sk-4677-respond__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1796-classic-death",
+      "address": {
+        "versionKey": "msgs-1796-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "界刘禅",
+      "trigger": "确认阵亡",
+      "subtitle": "殿外，怎么这样静……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1796/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1796-classic-win",
+      "address": {
+        "versionKey": "msgs-1796-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "界刘禅",
+      "trigger": "公开终局胜者",
+      "subtitle": "把捷报，也念给百姓听。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1796/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "待确认本批虚构声线私有保存许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救、失败或平局均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待复核",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "放权手限需接入弃牌查询，若愚成长只在实验场主公核验。激将依赖宿主援军分流，抑制旧版摸牌。",
+    "待授权、独立复核、共享注册、事件适配及整局回放"
+  ],
+  "evidence": "../H2-02.md"
+}

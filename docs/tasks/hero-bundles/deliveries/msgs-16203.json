@@ -1,0 +1,234 @@
+{
+  "unit_key": "msgs-16203",
+  "version_key": "msgs-16203-classic",
+  "owner": "H2",
+  "batch": "C18",
+  "claim": "claimed-batch-02",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "3bdf5bbe55d231d0e0d0da0847c530ed2293e240",
+  "hero": "工神月英",
+  "version": "经典",
+  "faction": "蜀",
+  "gender": "女",
+  "hp": 3,
+  "maxHp": 3,
+  "modes": [
+    "守卫剑阁（已下线）"
+  ],
+  "page": "https://wiki.biligame.com/msgs/工神月英",
+  "revision": 41638,
+  "profile": "《三国志》卷三十五裴注引《襄阳记》记载黄承彦为女择婿的故事，未载其名。月英是这位游戏人物的名字。剑阁守城时，她把城楼当作工坊，听轮轴的响动就能判断哪架器械该换零件。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志/卷35",
+  "skills": [
+    {
+      "skillId": "sk-16204",
+      "name": "工神",
+      "binding": "msgs-16203-classic/sk-16204",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/工神",
+      "revision": 36149
+    },
+    {
+      "skillId": "sk-16206",
+      "name": "智囊",
+      "binding": "msgs-16203-classic/sk-16206",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/智囊/工神月英",
+      "revision": 36152
+    },
+    {
+      "skillId": "sk-16207",
+      "name": "精妙",
+      "binding": "msgs-16203-classic/sk-16207",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/精妙",
+      "revision": 36154
+    }
+  ],
+  "implementation": "9a9cba3b58d6fa7838207ed9f24d9d41a7d1bc22",
+  "module": "engine/abilities/msgs-16203.ts",
+  "tests": "tests/msgs-16203.test.ts",
+  "lean": "formal/H216203.lean",
+  "portrait": {
+    "artist": "未见署名",
+    "file": "https://wiki.biligame.com/msgs/文件:工神月英-经典形象.jpg",
+    "file_page_id": 16208,
+    "file_revision": 36155,
+    "input_1": "https://patchwiki.biligame.com/images/msgs/2/2e/gt1l0cphhuqgxwucbffqmwm1o6qvsu8.jpg",
+    "reference_sha256": "0212267648f9f9b1c7936c0fbb2ed6f2d433190d1b608e01a36a2444b9d3f5ba",
+    "input_2": ".agents/skills/opensha-art/references/studio-sun.png",
+    "studio_sha256": "d5a1b854af4d9bbd56577db5ee3369a78446bddcada677f92742fab72ffdaeb5",
+    "alpha_margins_ltrb": [
+      65,
+      150,
+      51,
+      117
+    ],
+    "comparison": [
+      "金冠、银发侧辫和紫色面纱保留，面纱下的嘴形比原画清晰。",
+      "指尖金鸟与左上飞鸟同在，右侧鸟尾略短，肩前白带回环较宽。",
+      "暖光、左侧建筑和斜树仍在，枝叶较原画清晰。"
+    ],
+    "rights": "仅供私人评审，未获改编分发授权。分层为独立候选，未验收。",
+    "sha256": {
+      "candidate": "f10b4cad552109795de8d0dd6875e531ec65332530113bef4186681e18d5c079",
+      "layout": "80bc090ac69b7de3da80a92ad86f9112be77fff7d34bc73054b0f336d50434c4",
+      "pair": "35d3137f52679a671648c6ff0d92c3b1a3c4183f3147a3ad8ee4de5608817c9c",
+      "card": "59907ff29aa7acbe66bd7f694d8cd6da5bf9002f65a0bfa54f6a30e7c73e8eb4",
+      "figure": "8bcc353484e377592ec9bc042508a1704c7598131383d93d2997a92ce91f24f8",
+      "paper": "560a20b177fddd38b53d835f1d970e12c937a8902fee664dc3f3d970b8e8a56f"
+    }
+  },
+  "lines": [
+    {
+      "work_item": "msgs-16203-classic-intro",
+      "address": {
+        "versionKey": "msgs-16203-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "工神月英",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "听，齿轮已经咬合了。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-16203/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-16203-classic-sk-16204",
+      "address": {
+        "versionKey": "msgs-16203-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "repair",
+        "skillId": "sk-16204"
+      },
+      "speaker": "工神月英",
+      "trigger": "己方守城器械修复",
+      "subtitle": "换根轮轴，还能再撑一阵。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-16203/classic/skill__sk-16204-repair__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-16203-classic-sk-16204",
+      "address": {
+        "versionKey": "msgs-16203-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "fire",
+        "skillId": "sk-16204"
+      },
+      "speaker": "工神月英",
+      "trigger": "敌方攻城器械受到火攻",
+      "subtitle": "火从木隙走，铁甲也难防。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-16203/classic/skill__sk-16204-fire__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-16203-classic-sk-16206",
+      "address": {
+        "versionKey": "msgs-16203-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "reveal",
+        "skillId": "sk-16206"
+      },
+      "speaker": "工神月英",
+      "trigger": "已公开亮牌",
+      "subtitle": "先把图样摊开。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-16203/classic/skill__sk-16206-reveal__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-16203-classic-sk-16206",
+      "address": {
+        "versionKey": "msgs-16203-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "give",
+        "skillId": "sk-16206"
+      },
+      "speaker": "工神月英",
+      "trigger": "非基本牌已交付",
+      "subtitle": "这套机括，交给你了。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-16203/classic/skill__sk-16206-give__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-16203-classic-sk-16207",
+      "address": {
+        "versionKey": "msgs-16203-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-16207"
+      },
+      "speaker": "工神月英",
+      "trigger": "敌方无懈生效后失去体力",
+      "subtitle": "拆了前扣，还有后簧。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-16203/classic/skill__sk-16207__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-16203-classic-death",
+      "address": {
+        "versionKey": "msgs-16203-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "工神月英",
+      "trigger": "确认阵亡",
+      "subtitle": "这枚小齿，装反了……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-16203/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-16203-classic-win",
+      "address": {
+        "versionKey": "msgs-16203-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "工神月英",
+      "trigger": "公开终局胜者",
+      "subtitle": "收起吊桥，城里安稳了。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-16203/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "待确认本批虚构声线私有保存许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救、失败或平局均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待复核",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "仅剑阁。非基本牌按整组交给一名己方角色，亮出后不交暂按处理区通常结算弃置。精妙依赖可信无懈结算链。",
+    "待授权、独立复核、共享注册、事件适配及整局回放"
+  ],
+  "evidence": "../H2-02.md"
+}
