@@ -236,6 +236,8 @@ theorem reach_positive (s : Frame) (a : Nat) (p : Person) (paid : List Nat) :
     1 ≤ reach s a p paid := Ruleset.Modifiers.distance_positive _ _ _ _ _ (by decide) _
 
 def distance (s : Frame) (a t : Nat) (p q : Person) (paid : List Nat) : Int :=
+  if p.general == "msgs-3833-classic" && a == s.owner &&
+    s.flags.contains ("feint/" ++ toString a ++ "/" ++ toString t ++ "/" ++ toString s.turn) then 1 else
   let seats := living s
   let i := seats.idxOf a
   let j := seats.idxOf t
@@ -350,10 +352,14 @@ def activate (s : Frame) (p : Person) (name : String) :=
         has p name && s.actor == s.owner && (s.people.filter (·.life == 0)).length > 1) ||
        (name == "msgs-13237-classic/sk-13244" && p.general == "msgs-13237-classic" &&
        s.actor == s.owner && (s.people.filter (·.life == 0)).length > 1) ||
+       (name == "msgs-3602-classic/sk-3610" && p.general == "msgs-3602-classic" &&
+        s.actor == s.owner && p.hp < p.cap && p.cap <= p.hp + (p.hand ++ p.equipment).length) ||
        (name == "msgs-2200-classic/sk-2202" && p.general == "msgs-2200-classic" &&
          s.actor == s.owner && p.hand.any (fun i => tag (Deck.face i) == 1) &&
          s.people.zipIdx.any (fun (q,t) => t != s.actor && q.life == 0 &&
            (!q.hand.isEmpty || !q.equipment.isEmpty) && distance s s.actor t p q [] <= reach s s.actor p [])) ||
+       (name == "msgs-3833-classic/sk-3845" && p.general == "msgs-3833-classic" &&
+        s.actor == s.owner && s.people.zipIdx.any (fun (q,t) => t != s.actor && q.life == 0 && !q.hand.isEmpty)) ||
        grantReady s p name || fleetReady s p name || (has p name && ["苦肉","制衡","仁德","反间","青囊","结姻","离间"].contains name) ||
        s.book.any fun r => name == activatedName r.id && canInvoke s r.id)
 

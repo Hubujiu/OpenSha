@@ -1,5 +1,8 @@
 import {startH207} from "./abilities/h207.ts";
 import {guoEnd,startGuo} from "./abilities/guo-pilot.ts";
+import {caoWindow} from "./abilities/cao-pilot.ts";
+import {askCai,caiStep} from "./abilities/cai-pilot.ts";
+import {offerJun} from "./abilities/sima-pilot.ts";
 import {pilotPhase} from "./abilities/pilot-windows.ts";
 import {skipDraw} from "./abilities/h2/wurong.ts";
 import { returnSkill } from "./abilities/seizure.ts";
@@ -202,6 +205,8 @@ function phaseBody(g: Game, phase: Phase) {
       if (g.turn.wine) spend(g,"expire");
       guoEnd(g);
       if(p.general?.versionKey)pilotPhase(g,p,"end");
+      if(!g.prompt)offerJun(g);
+      if(!g.prompt && g.cai?.actor===actor)caiStep(g,{kind:"cai",stage:"recall"});
       break;
   }
 }
@@ -218,6 +223,9 @@ function advance(g: Game) {
   let depth = 0;
   while (!g.prompt && g.result === null) {
     if (++depth > 10000) throw new Error("Runaway effect loop");
+    if(g.stack.at(-1)?.kind==="rescue")askCai(g);
+    if(!g.prompt && (g.feint3833 || g.stack.at(-1)?.kind==="phaseBody"))caoWindow(g);
+    if(g.prompt)break;
     const e = g.stack.pop();
     if (!e) throw new Error("Missing continuation");
     if (e.kind === "resume" || e.kind === "phase" || e.kind === "phaseBody" || e.kind === "judge" || e.kind === "next") {
@@ -294,6 +302,8 @@ function fork(g: Game): Game {
     ...(g.guo?{guo:JSON.parse(JSON.stringify(g.guo))}:{}),
     ...(g.loyalty?{loyalty:{window:{...g.loyalty.window},ban:{...g.loyalty.ban,cards:g.loyalty.ban.cards.slice()},
       pending:g.loyalty.pending.map(r=>({...r,targets:r.targets.slice(),responses:r.responses.slice(),invalid:r.invalid.slice()}))}}:{}),
+    ...(g.cai?{cai:{...g.cai,...(g.cai.pending?{pending:{...g.cai.pending}}:{}),
+      ...(g.cai.memory?{memory:{...g.cai.memory,names:g.cai.memory.names.slice()}}:{})}}:{}),
     ...(g.commandHero?{commandHero:{...g.commandHero,...(g.commandHero.shown?{shown:{...g.commandHero.shown}}:{})}}:{}),
     ...(g.rongResult?{rongResult:undefined}:{}),
     ...(g.hits?{hits:[]}:{}),

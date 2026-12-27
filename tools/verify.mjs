@@ -365,5 +365,5 @@ execFileSync(process.execPath,["tools/verify-hero-pilot.mjs"],{cwd:root,stdio:"i
 execFileSync(process.execPath,["tools/verify-atlas.mjs"],{cwd:root,stdio:"inherit"});
 execFileSync(process.execPath,["tools/verify-rong.mjs"],{cwd:root,stdio:"inherit"});
 execFileSync(process.execPath,["tools/verify-loyalty.mjs"],{cwd:root,stdio:"inherit"});
-for(const driver of ["windows","guo","h207"])
+for(const driver of ["windows","guo","h207","h3"])
   execFileSync(process.execPath,["tools/verify-"+driver+".mjs"],{cwd:root,stdio:"inherit"});

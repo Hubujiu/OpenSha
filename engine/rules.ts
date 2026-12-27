@@ -3,8 +3,11 @@ import {huang} from "./abilities/h207-binding.ts";
 import {guo,bique} from "./abilities/guo-binding.ts";
 import {canMuster} from "./abilities/pilot-windows.ts";
 import {musterSkill} from "./abilities/pilot-contract.ts";
+import {cao,feint,closeTo} from "./abilities/cao-binding.ts";
+import {feintTargets} from "./abilities/cao-pilot.ts";
 import {pangOptions} from "./abilities/pang-pilot.ts";
 import {deathKey,pang} from "./abilities/msgs-2200.ts";
+import {medicines,qu,sima} from "./abilities/msgs-3602.ts";
 import {rongKey,zhangNi} from "./abilities/rong-binding.ts";
 import {rongReady} from "./abilities/rong.ts";
 import {shizhi} from "./abilities/h2/wurong.ts";
@@ -106,6 +109,7 @@ export function distances(g:Game) {
     const a=indices[from], b=indices[to];
     if(a==null || b==null || a<0 || b<0) return Infinity;
     if(a===b) return 0;
+    if(g.players[from].general?.versionKey===cao && g.turn.flags.includes(closeTo(from,to,g.turn.number)))return 1;
     const mount=g.players[from].equipment.offensive;
     const bonus=Number(mount!=null && !includes(cost,mount));
     const index=(from*indices.length+to)*2+bonus;
@@ -368,6 +372,8 @@ function activeSkills(g: Game, p: Player) {
   if(canMuster(g,p))out.push(musterSkill.key);
   if(p.general?.versionKey===pang && pangOptions(g,p).length)out.push(deathKey);
   if(g.scenario.identity && p.general?.versionKey===guo && ready(bique) && others.length)out.push(bique);
+  if(p.general?.versionKey===sima && medicines(g,p).length)out.push(qu.key);
+  if(p.general?.versionKey===cao && feintTargets(g,p).length)out.push(feint.key);
   if(rongReady(g,p))out.push(rongKey);
   if(grantReady(g,p))out.push(grantKey);
   if (p.general?.versionKey)out.push(...fleetActions(g,p));

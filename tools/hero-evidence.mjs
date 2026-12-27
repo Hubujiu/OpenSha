@@ -88,7 +88,7 @@ export function reportPilot(mode,traces){
     const r=records.get(t);
     assert.ok(r?.result);
     assert.equal(r.moves,t.moves.length);
-    return r;
+    return {...r,traceSha256:sha(JSON.stringify(t)+"\n")};
   });
   const root="docs/tasks/hero-bundles/integration/";
   const review=JSON.parse(readFileSync(root+versionKey+".json","utf8"));

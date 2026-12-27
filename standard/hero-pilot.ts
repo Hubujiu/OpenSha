@@ -8,13 +8,19 @@ import {pilotRoster} from "../engine/generated.ts";
 import {heroRegistry} from "../engine/hero-registry.ts";
 import {atlasSkills,peiXiu} from "../engine/abilities/atlas-binding.ts";
 import {fleetSkills,wangJun} from "../engine/abilities/fleet-binding.ts";
-import {maPack,pangPack,standardPilot} from "../engine/cards.ts";
+import {cai3807,caiSkills} from "../engine/abilities/cai-binding.ts";
+import {cao,caoSkills} from "../engine/abilities/cao-binding.ts";
+import {sima,simaSkills} from "../engine/abilities/msgs-3602.ts";
+import {maPack,h3Identity,pangPack,standardPilot} from "../engine/cards.ts";
 import {sealScenario} from "../engine/ruleset/pack.ts";
 import {identity} from "./identity.ts";
 
 // A catalog entry alone does not make a version playable. No legacy aliases.
 export const pilotRegistry=heroRegistry([
   ...riders.map(({versionKey,name,version})=>({versionKey,name,version})),
+  {versionKey:cao,name:"SP曹仁",version:"经典"},
+  {versionKey:cai3807.versionKey,name:cai3807.name,version:"经典"},
+  {versionKey:sima,name:"司马朗",version:"经典"},
   {versionKey:pang,name:"SP庞德",version:"经典"},
   {versionKey:guo,name:"谋郭攸之",version:"经典"},
   {versionKey:"msgs-4743-classic",name:"王濬",version:"经典"},
@@ -31,6 +37,9 @@ const active=new Map<string,readonly string[]>([
   [loyalty.versionKey,[loyalty.key]],
   [commandHero,commandSkills.map(s=>s.key)],
   ...riders.map(h=>[h.versionKey,h.skills.map(s=>s.key)] as const),
+  [sima,simaSkills.map(s=>s.key)],
+  [cao,caoSkills.map(s=>s.key)],
+  [cai3807.versionKey,caiSkills.map(s=>s.key)],
   [pang,pangSkills.map(s=>s.key)],
   [zhangNi,rongSkills.map(s=>s.key)],
   [peiXiu.versionKey,atlasSkills.map(s=>s.key)],
@@ -57,6 +66,7 @@ export function pilotIdentity(count=5,versionKey:string=wangJun.versionKey,ruleP
     if(versionKey===ma)rulePack=maPack();
   }
   if(versionKey===guo && (count!==5 || rulePack!==undefined))throw Error("Only standard five-seat pilot supported");
+  if(h3Identity(versionKey) && (count!==5 || rulePack!==undefined))throw Error("Only standard five-seat pilot supported");
   if(versionKey===pang){
     if(count!==5 || rulePack!==undefined)throw Error("Only standard five-seat pilot supported");
     rulePack=pangPack();

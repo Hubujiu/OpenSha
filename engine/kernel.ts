@@ -33,7 +33,10 @@ export function project(g: Game) {
      q?.kind === "borrow" && q.actor === g.turn.seat) ? 2 : 0;
   const followUps = q?.kind === "pick" ? q.options.flatMap((opt,i) =>
     opt.steps.some(e=>e.kind==="guo" && e.stage==="use" && e.action?.type==="play" &&
-      cardTag(command(e.action))===1 || e.kind === "launch" && e.use.actor === g.turn.seat) ? [i] : []) : [];
+      cardTag(command(e.action))===1 || e.kind === "launch" && e.use.actor === g.turn.seat ||
+      e.kind==="cao" && e.stage==="slash" && e.actor===g.turn.seat ||
+      e.kind==="cai" && e.stage==="commit" && e.action.type==="play" &&
+        e.action.actor===g.turn.seat && ["杀","火杀","雷杀"].includes(e.action.as??"")) ? [i] : []) : [];
   const people = g.players.map((p,i) => {
     requireRule(p.seat === i && p.role != null, "seat index or identity");
     const pending = (q?.kind === "rescue" && q.target === i) ||
