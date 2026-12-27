@@ -1,0 +1,44 @@
+diff --git a/engine/view.ts b/engine/view.ts
+index 8f91be7..e263072 100644
+--- a/engine/view.ts
++++ b/engine/view.ts
+@@ -9,7 +9,7 @@ import { contestView, knowsTeam } from "./contest/public.ts";
+ import type { ContestView } from "./contest/public.ts";
+ import { draftOptions } from "./contest/opening.ts";
+ 
+-export type VisiblePlayer = Omit<Player, "hand" | "storage" | "h4gift"> & { fieldCount?:number;range:number; limit:number; handSize: number; distance: number; stored: number };
++export type VisiblePlayer = Omit<Player, "hand" | "storage" | "h4gift" | "zhenExempt"> & { fieldCount?:number;range:number; limit:number; handSize: number; distance: number; stored: number };
+ export interface Perspective extends Pick<Game, "scenario" | "revision" | "turn" | "result" | "first" | "winners" | "sky" | "camp"> {
+   prompt: Exclude<Prompt, { kind: "pick" }> | { kind: "pick"; actor: Seat; title: string; options: Omit<Option,"steps">[] } | null;
+   candidates: General[];
+@@ -72,7 +72,7 @@ export function perspective(g: Game, viewer: Seat): Perspective {
+     storage: [...g.players[viewer].storage],
+     hand: [...g.players[viewer].hand], remaining: g.drawPile.length, discarded: g.discardPile.length,
+     discardPile: [...g.discardPile], market: [...g.market],
+-    players: stats.players.map(({hand,storage,h4gift,...p}) => {
++    players: stats.players.map(({hand,storage,h4gift,zhenExempt,...p}) => {
+       const known=g.contest ? knowsTeam(g,viewer,p.seat) :
+         p.seat===viewer || p.seat===g.first || p.life==="dead" || g.result!==null;
+       const hide=p.seat!==viewer && p.concealed && !known;
+diff --git a/tests/h4b-zhen.test.ts b/tests/h4b-zhen.test.ts
+index dccff12..92a0479 100644
+--- a/tests/h4b-zhen.test.ts
++++ b/tests/h4b-zhen.test.ts
+@@ -52,3 +52,17 @@ test("[sk-12407] 谋倾国 actual accepted black hand dodge, red hand and stale
+  }
+  throw Error("No real black-hand response");
+ });
++
++test("Mou Zhen Ji exemptions never expose hand IDs in any player's perspective",()=>{
++ let m=newMatch(mode,0);
++ while(m.state.prompt&&m.state.revision<1200){
++   const g=m.state,f=project(g);
++   if(f.pilot.zhenExempt.length){
++     const owner=g.players.find(p=>p.general?.versionKey===zhenHero.versionKey)!;
++     for(const viewer of g.players)expect("zhenExempt" in perspective(g,viewer.seat).players[owner.seat]).toBe(false);
++     return;
++   }
++   m=submit(m,zhenDecision(g,true));
++ }
++ throw Error("No real exempt hand card");
++});
