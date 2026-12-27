@@ -37,7 +37,7 @@ structure ZhongJournal where
 structure ZhongSample where
   seed : Nat
   window : ZhongWindow
-  prefix : List ZhongPair
+  «prefix» : List ZhongPair
   sourcePair : ZhongPair
   choicePair : Option ZhongPair
   journal : Option ZhongJournal
@@ -58,10 +58,10 @@ def zPhaseTick (f : OpenSha.Frame) := f.ticks.any (fun t => t.kind == 2 && t.val
 def zPairOK (p : ZhongPair) := OpenSha.Kernel.accepts p.before p.entry
 
 def zHurt (sample : ZhongSample) : Option (List Nat) := do
-  let first ← sample.prefix.head?
+  let first ← sample.«prefix».head?
   let w := sample.window
   if !(zPlay first.entry.next w && zPhaseTick first.entry.next && (zDamage first.entry.next).isEmpty) then none else
-  let (last,hurt) ← sample.prefix.tail.foldlM (fun (prev,hurt) p =>
+  let (last,hurt) ← sample.«prefix».tail.foldlM (fun (prev,hurt) p =>
     if decide (prev = p.before) && zPlay p.before w && zPlay p.entry.next w && !zPhaseTick p.entry.next then
       some (p.entry.next,(zDamage p.entry.next).foldl (fun h i => if h.contains i then h else h++[i]) hurt)
     else none) (first.entry.next,([] : List Nat))
@@ -119,7 +119,7 @@ def zAudit (sample : ZhongSample) : Bool :=
   let w := sample.window
   (zHurt sample).any (fun hurt =>
     let eligible := w.targets.filter (fun i => w.alive.contains i && (!hurt.contains w.owner || !hurt.contains i))
-    zSetSame hurt w.hurt && sample.prefix.all zPairOK && zPairOK sample.sourcePair &&
+    zSetSame hurt w.hurt && sample.«prefix».all zPairOK && zPairOK sample.sourcePair &&
       zSource sample && eligible == w.eligible && w.offered == !eligible.isEmpty && zChoice sample)
 
 structure ZhongNegative where
