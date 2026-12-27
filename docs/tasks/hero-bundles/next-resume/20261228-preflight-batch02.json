@@ -4,10 +4,10 @@
   "batch": 2,
   "sourceQualification": {
     "pageFooterRevisionChecked": 18,
-    "classicIdentityVerified": 16,
-    "held": 2,
+    "classicIdentityVerified": 15,
+    "held": 3,
     "historicalRanked": "unknown",
-    "note": "Only public text and roster skill IDs; no runtime/media/approval or claim. H2 four valid, do not fill with special heroes. Recheck current ledger and latest handoff before dispatch."
+    "note": "Only public text and roster skill IDs; no runtime/media/approval or claim. H2 four valid, do not fill with special heroes. Recheck current ledger and latest handoff before dispatch. 甘夫人经典模式字段与正文有冲突，保守撤回派单资格。"
   },
   "lanes": {
     "H1": [
@@ -77,16 +77,16 @@
           "version": "经典",
           "wikiRevision": "40984",
           "source": "https://wiki.biligame.com/msgs/甘夫人",
-          "identityModeEvidence": "verified-public-page-classic-identity-and-footer-revision",
+          "identityModeEvidence": "conflicting-public-page-mode-vs-version-body",
           "skillIds": [
             "sk-14265",
             "sk-1074"
           ],
           "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
           "historicalS12Ranked": "unknown",
-          "targetModeStatus": "identity-source-verified-recheck-ledger-before-claim",
+          "targetModeStatus": "hold-source-verification",
           "claimState": "transfer-pending",
-          "notes": "身份/国战技能不同"
+          "notes": "身份/国战技能不同；另一核查发现出现模式仅国战、正文含身份获取，模式资格需独立复核后派单。"
         },
         {
           "versionKey": "msgs-1070-guozhan",
