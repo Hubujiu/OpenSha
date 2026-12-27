@@ -1,0 +1,42 @@
+name: Zhong Yao Zuoding exact independent Lean witness
+on:
+  push:
+    branches: ['dot/zhong-zuoding-local-lean']
+    paths: ['.github/workflows/zhong-zuoding-local-lean.yml']
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 36f75d3bf4b86cd6dfc0e85571c9a3c046d39f0e
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Actual Game Frame pairs and bounded host checks
+        run: node --experimental-strip-types tools/probe-zhong-zuoding-sidecar.mjs
+      - name: Install repository-pinned Lean
+        run: ./tools/ci/install.ps1 -Job proof
+      - name: Exact Kernel compile and independent actual witnesses
+        run: |
+          git rev-parse HEAD 'HEAD^{tree}'
+          cd formal
+          lake build OpenSha.Kernel
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          lake env lean --run ZhongZuodingProbe.lean ../.nsh/verify/zhong-zuoding/witness.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cd ..
+          git diff --exit-code HEAD
