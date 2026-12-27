@@ -11,7 +11,7 @@ export const jieming=printed(xunVersion,"sk-4660","节命");
 export const h4Skills=[tiandu,yiji,qiangxi,quhu,jieming] as const;
 export const h4Heroes=[
   {versionKey:guoVersion,name:"界郭嘉",hp:3,faction:"魏",gender:"男",revision:34830,skills:[tiandu,yiji],ranked:true},
-  {versionKey:dianVersion,name:"界典韦",hp:4,faction:"魏",gender:"男",revision:35226,skills:[qiangxi],ranked:false},
+  {versionKey:dianVersion,name:"界典韦",hp:4,faction:"魏",gender:"男",revision:35226,skills:[qiangxi],ranked:true},
   {versionKey:xunVersion,name:"界荀彧",hp:3,faction:"魏",gender:"男",revision:34070,skills:[quhu,jieming],ranked:false},
 ] as const;
 
@@ -22,7 +22,7 @@ export type Window={
 };
 export function owns(w:Window,skill:H4Skill) {
   return w.versionKey===skill.versionKey && w.skills.includes(skill.key) && w.revealed && w.alive &&
-    (w.mode==="identity" || w.mode==="ranked" && w.versionKey===guoVersion);
+    (w.mode==="identity" || w.mode==="ranked" && (w.versionKey===guoVersion || w.versionKey===dianVersion));
 }
 export function canAct(w:Window,skill:H4Skill) {
   return owns(w,skill) && w.actor===w.owner && w.phase==="play";
