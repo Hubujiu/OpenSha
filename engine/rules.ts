@@ -1,3 +1,4 @@
+import { aliases } from "./generated.ts";
 import { barred } from "./abilities/vows.ts";
 import { allowed,canGift,discardPlan,hasHandRules,aliasOf,permissions,inRange,rangeModified,decide } from "./ruleset/permissions.ts";
 import { learned,has } from "./abilities/loadout.ts";
@@ -304,11 +305,11 @@ function materials(g: Game, p: Player, q: Prompt) {
   return list;
 }
 
-export function responses(g: Game, q: Prompt): Action[] {
+export function responses(g: Game, q: Prompt,inputs?:readonly Material[]): Action[] {
   if(g.scenario.training && q.kind==="rescue" && (!rescueAllowed(g,q.actor,q.target) || barred(g,q.actor,q.target)))return [];
   if(g.scenario.training && q.kind==="borrow" && barred(g,q.actor,q.target))return [];
   const permit=permissions(g,q.actor);
-  return materials(g, g.players[q.actor], q).filter(m => {
+  return (inputs??materials(g, g.players[q.actor], q)).filter(m => {
     if(g.scenario.training && q.actor===g.turn.lockedHand &&
       (m.materials??[m.card]).some(id=>g.players[q.actor].hand.includes(id)))return false;
     const card=def(g,m);
@@ -358,6 +359,68 @@ export function fallback(g: Game): Action | null {
   }
 }
 
+type Material={card:number;as?:string;materials?:number[]};
+
+function playChoices(g:Game,p:Player,inputs:readonly Material[],list:Action[],recast:boolean) {
+  const stamp={actor:p.seat,at:g.revision},measure=distances(g),permit=permissions(g,p.seat);
+  for (const material of inputs) {
+    const { card } = material;
+    const definition = def(g, material);
+    const e = definition.effect;
+    const play = { ...stamp, type: "play" as const, ...material };
+    if (recast && e.kind === "status" && e.recast && (!permit || permit("recast",definition,material)))
+      list.push({ ...stamp, type: "recast", card });
+    if(permit && !permit("use",definition,material))continue;
+    const valid = targets(g, p, definition, card, measure);
+    const count=targetLimit(g,p,definition,card);
+    for (const target of valid) {
+      if (e.kind === "borrow" && target !== null) {
+        for (const other of g.players) {
+          if (other.seat === target || !canDuel(other) ||
+            (g.scenario.training && barred(g,target,other.seat)) ||
+            (other === p && has(p,"空城") && p.hand.length === 1 && p.hand.includes(card))) continue;
+          const strike=g.scenario.cards.find(c=>c.name==="杀");
+          if (strike && allowedRange(g,g.players[target],other,strike,undefined,
+              attackGap(g,g.players[target],other.seat,measure(target,other.seat)) <= attackRange(g,g.players[target]))) {
+            list.push({ ...play, target, extra: [other.seat] });
+          }
+        }
+        continue;
+      }
+      list.push({ ...play, target });
+      if(target!==null && count>=2) {
+        for (const b of valid) {
+          if (b === null || b <= target) continue;
+          list.push({ ...play, target, extra: [b] });
+          if (count>=3) for (const c of valid) {
+            if (c !== null && c > b) list.push({ ...play, target, extra: [b, c] });
+          }
+        }
+      }
+    }
+  }
+}
+
+/** Declarations and printed cards share the same quota, target,
+ * post-payment reach and response gates. A declaration cannot recast. */
+export function declarations(g:Game,q:Prompt,card:number) {
+  const p=g.players[q.actor];
+  const candidates=aliases.map(as=>({card,as})).filter(m=>{
+    const face=def(g,m);
+    return (face.family==="基本" || face.family==="锦囊") && (q.kind==="play" || canRespond(q,face));
+  });
+  if(q.kind!=="play")return responses(g,q,candidates);
+  const list:Action[]=[];
+  playChoices(g,p,candidates,list,false);
+  return list;
+}
+
+export function canDeclare(g:Game,q:Prompt) {
+  const p=g.players[q.actor];
+  return !!g.scenario.training && has(p,"蛊惑") && g.oath?.turn!==g.turn.number &&
+    p.life!=="dead" && p.seat!==g.turn.lockedHand && p.hand.some(id=>declarations(g,q,id).length>0);
+}
+
 /** Sole source of legal choices for all callers, including replays. */
 export function legalActions(g: Game): Action[] {
   const q = g.prompt;
@@ -370,7 +433,7 @@ export function legalActions(g: Game): Action[] {
   } else if (q.kind === "pick") {
     q.options.forEach((_, index) => list.push({ ...stamp, type: "choose", index }));
   } else if (q.kind === "play") {
-    const measure=distances(g),permit=permissions(g,p.seat);
+    const permit=permissions(g,p.seat);
     if(g.scenario.training && learned(p,"怀柔")){
       for(const card of [...p.hand,...Object.values(p.equipment)]){
         const face=g.scenario.cards[card];
@@ -378,42 +441,8 @@ export function legalActions(g: Game): Action[] {
           list.push({...stamp,type:"recast",card});
       }
     }
-    for (const material of materials(g, p, q)) {
-      const { card } = material;
-      const definition = def(g, material);
-      const e = definition.effect;
-      const play = { ...stamp, type: "play" as const, ...material };
-      if (e.kind === "status" && e.recast && (!permit || permit("recast",definition,material)))
-        list.push({ ...stamp, type: "recast", card });
-      if(permit && !permit("use",definition,material))continue;
-      const valid = targets(g, p, definition, card, measure);
-      const count=targetLimit(g,p,definition,card);
-      for (const target of valid) {
-        if (e.kind === "borrow" && target !== null) {
-          for (const other of g.players) {
-            if (other.seat === target || !canDuel(other) ||
-              (g.scenario.training && barred(g,target,other.seat)) ||
-              (other === p && has(p,"空城") && p.hand.length === 1 && p.hand.includes(card))) continue;
-            const strike=g.scenario.cards.find(c=>c.name==="杀");
-            if (strike && allowedRange(g,g.players[target],other,strike,undefined,
-                attackGap(g,g.players[target],other.seat,measure(target,other.seat)) <= attackRange(g,g.players[target]))) {
-              list.push({ ...play, target, extra: [other.seat] });
-            }
-          }
-          continue;
-        }
-        list.push({ ...play, target });
-        if(target!==null && count>=2) {
-          for (const b of valid) {
-            if (b === null || b <= target) continue;
-            list.push({ ...play, target, extra: [b] });
-            if (count>=3) for (const c of valid) {
-              if (c !== null && c > b) list.push({ ...play, target, extra: [b, c] });
-            }
-          }
-        }
-      }
-    }
+    playChoices(g,p,materials(g,p,q),list,true);
+    if(canDeclare(g,q))list.push({...stamp,type:"activate",name:"蛊惑"});
     for (const r of activeRules(g,p.seat)) list.push({...stamp,type:"activate",name:activeName(r.id)});
     for (const name of activeSkills(g, p)) list.push({ ...stamp, type: "activate", name });
     if(g.contest) for(const name of contestActions(g,p)) list.push({...stamp,type:"activate",name});
@@ -422,6 +451,7 @@ export function legalActions(g: Game): Action[] {
     for(const card of discardOptions(g,p).choices) list.push({ ...stamp, type: "discard", card });
   } else {
     list.push(...responses(g, q));
+    if(canDeclare(g,q))list.push({...stamp,type:"activate",name:"蛊惑"});
     if ((q.kind === "duel" || q.kind === "evade" || q.kind === "borrow") && assistants(g, q).length) {
       list.push({ ...stamp, type: "activate", name: q.kind === "evade" ? "护驾" : "激将" });
     }

@@ -66,6 +66,8 @@ for(const suite of suites){
       "Traits.after_cost","Traits.equalize_exact","Traits.equalize_stable","Traits.bounded_keep","Traits.first_ward",
       "Traits.unlock_exact","Traits.unlock_spent","Traits.survey_exact","Traits.growth_exact",
       "Laboratory.no_mint","Laboratory.not_new_again","Laboratory.resources_checked",
+      "Oath.sealed_identity","Oath.answer_bound","Oath.first_challenge","Oath.refusal","Oath.from_hand","Oath.once",
+      "Laboratory.oath_checked","Laboratory.penalty_authorized",
       "Defiance.evidence","Defiance.payment","Defiance.no_revival","Laboratory.living_witness",
       "TargetSum.signed_sum","TargetSum.exact_sum","TargetSum.viable","TargetSum.no_reuse","TargetSum.marker_correct",
       "TrialDeck.bottom","TrialDeck.ends","TrialDeck.recover","TrialDeck.together","Laboratory.exact_draw","Laboratory.threshold_paid",

@@ -1,3 +1,4 @@
+import { bluff } from "./abilities/bluff.ts";
 import { defiance } from "./abilities/defiance.ts";
 import { strings } from "./abilities/strings.ts";
 import { handleSlot,insight } from "./abilities/slots.ts";
@@ -38,6 +39,7 @@ import { detach, draw, emit, pick, randomIndex, remove, settle, trace } from "./
 type CardEffect = Exclude<Effect, { kind: "start" | "phase" | "skip" | "phaseBody" | "resume" | "next" | "extraTurn" }>;
 export function resolveEffect(g: Game, e: CardEffect) {
   switch (e.kind) {
+    case "bluff": bluff(g,e);break;
     case "defiance": defiance(g,e);break;
     case "distress": distress(g,g.players[e.target],e.source);break;
     case "strings": strings(g,e);break;

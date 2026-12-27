@@ -30,6 +30,8 @@ export function randomIndex(g: Game, length: number) {
 
 export function emit(g: Game, data: EventData) {
   if(g.scenario.training && data.type==="discard" && data.actor===g.turn.seat)g.turn.threw=true;
+  // A trusted face-down payment is not identified by the public log.
+  if(g.veil && "card" in data && data.card===g.veil.card)data={...data,card:g.veil.face};
   g.events.push({ ...data, seq: ++g.sequence, turn: g.turn.number });
   if (g.events.length > 160) g.events.shift();
   if(data.type==="flip"||data.type==="link"){

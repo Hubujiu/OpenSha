@@ -1,3 +1,4 @@
+import { muted } from "./loadout.ts";
 import type { Seat } from "../cards.ts";
 import type { Game,Option,Player,Phase } from "../model.ts";
 import { has,seatOrder } from "../rules.ts";
@@ -36,7 +37,7 @@ function chooseCards(g:Game,p:Player,cards:readonly number[]){
 
 export function strings(g:Game,e:Strings){
   const {actor,name}=e,p=g.players[actor];
-  if(p.life!=="alive" || p.silenced)return;
+  if(p.life!=="alive" || muted(p))return;
   switch(e.name){
     case "箜声":chooseCards(g,p,[]);break;
     case "储存":chooseCards(g,p,e.cards);break;

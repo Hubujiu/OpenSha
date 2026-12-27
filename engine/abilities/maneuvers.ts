@@ -153,6 +153,7 @@ export function silence(g:Game,victim:Player,source:Seat|null) {
   if(p.life==="dead" || p.silenced)return;
   announce(g,victim.seat,"断肠");
   withdrawScars(g,p);
+  delete p.resent;
   p.silenced=true;
   g.deaths.push({victim:victim.seat,credit:source,start:g.transfers.length,stop:g.transfers.length});
 }

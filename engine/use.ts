@@ -40,7 +40,9 @@ function targets(g: Game, u: Use) {
 }
 
 /** Schedule one use, with a single cost even when several targets react. */
-export function commit(g: Game, input: Use, active = true, payer = input.actor, counted = active) {
+export function commit(g: Game, input: Use, active = true, payer = input.actor, counted = active, prepaid=false) {
+  if(prepaid && (!g.scenario.training || g.oath?.actor!==payer || g.oath.card!==input.card ||
+      input.materials || !g.resolving.includes(input.card)))throw Error("Missing declaration cost");
   if(g.scenario.training && insist(g,input,active,payer,counted))return;
   const { actor, card } = input;
   const p = g.players[actor], owner = g.players[payer];
@@ -70,10 +72,10 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   }
   if (active) g.stack.push({ kind: "resume" });
   const silver = payer !== g.turn.seat && item(g,owner,"weapon") === "银月枪" && physical.length > 0 &&
-    physical.every(id => owner.hand.includes(id) && isBlack(printed(g,owner,id)));
+    physical.every(id => (prepaid || owner.hand.includes(id)) && isBlack(printed(g,owner,id)));
   for (const id of physical) {
     g.stack.push({ kind: "settle", card: id });
-    g.resolving.push(id);
+    if(!prepaid)g.resolving.push(id);
   }
   if(g.scenario.training){
     afterPledge(g,p,physical);
@@ -121,7 +123,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   if(g.contest)adapt(g,owner,physical);
   if(g.scenario.training && has(owner,"急袭") && u.as==="顺手牵羊" && owner.fields?.includes(card))
     emit(g,{type:"skill",actor,name:"急袭"});
-  for (const id of physical) move(g,id,detach(g,owner,id,id===physical[0]),table);
+  if(!prepaid)for (const id of physical) move(g,id,detach(g,owner,id,id===physical[0]),table);
   emit(g, { type: "play", actor, card, target: u.target, as: u.as, extra: u.extra });
 }
 

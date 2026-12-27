@@ -9,7 +9,7 @@ import { dispatch } from "./triggers.ts";
 import { processCard } from "./movement.ts";
 import { useTimings } from "./model.ts";
 import type { Assist, Defense, Effect, Game, Reply, Request, Response, Use } from "./model.ts";
-import { assistants, seatOrder, has, item, responses } from "./rules.ts";
+import { canDeclare,assistants, seatOrder, has, item, responses } from "./rules.ts";
 import { isBlack } from "./cards.ts";
 import { commit } from "./use.ts";
 import { def, detach, emit, pick, settle } from "./zones.ts";
@@ -19,7 +19,7 @@ import { lightning } from "./abilities/reactions.ts";
 
 export function ask(g: Game, q: Response) {
   const canCall = (q.kind === "evade" || q.kind === "duel" || q.kind === "borrow") && assistants(g,q).length > 0;
-  if (g.players[q.actor].life !== "dead" && (canCall || responses(g, q).length)) g.prompt = q;
+  if (g.players[q.actor].life !== "dead" && (canCall || responses(g, q).length || canDeclare(g,q))) g.prompt = q;
   else answer(g, q, null);
 }
 
@@ -59,7 +59,7 @@ export function helped(g: Game, q: Request) {
   if (q.kind === "evade" || q.kind === "duel") defended(g, q);
 }
 
-export function answer(g: Game, q: Response, reply: Reply | null) {
+export function answer(g: Game, q: Response, reply: Reply | null,prepaid=false) {
   const { actor } = q;
   const p = g.players[actor];
   if (!reply) return resolveReply(g,q,null);
@@ -67,11 +67,11 @@ export function answer(g: Game, q: Response, reply: Reply | null) {
     // A rescue is a card use, with the same trigger windows as a proactive
     // use. An outstanding rescue continues only if the patient is still dying.
     g.stack.push({kind:"rescue",source:q.source,target:q.target,seats:[actor,...q.rest]});
-    commit(g,{actor,card:reply.card,as:reply.as,materials:reply.materials,target:q.target,rescuing:true},false);
+    commit(g,{actor,card:reply.card,as:reply.as,materials:reply.materials,target:q.target,rescuing:true},false,actor,false,prepaid);
     return;
   }
   if (q.kind === "borrow") {
-    commit(g, { actor, card: reply.card, as: reply.as, materials: reply.materials, target: q.target }, false);
+    commit(g, { actor, card: reply.card, as: reply.as, materials: reply.materials, target: q.target }, false,actor,false,prepaid);
     return;
   }
   if (q.kind === "assist" && (q.request.kind === "lordAttack" || q.request.kind === "borrow")) {
@@ -80,7 +80,7 @@ export function answer(g: Game, q: Response, reply: Reply | null) {
     const r = q.request;
     emit(g, { type: "respond", actor, card: reply.card, as: reply.as });
     dispatch(g,{point:"打出后",actor,card:reply.card,as:reply.as});
-    commit(g, { actor:r.actor, target:r.target, card:reply.card, as:reply.as, materials:reply.materials }, false, actor, r.kind === "lordAttack");
+    commit(g, { actor:r.actor, target:r.target, card:reply.card, as:reply.as, materials:reply.materials }, false, actor, r.kind === "lordAttack",prepaid);
     dispatch(g,{point:"打出时",actor,card:reply.card,as:reply.as});
     return;
   }
@@ -88,12 +88,12 @@ export function answer(g: Game, q: Response, reply: Reply | null) {
   if(g.scenario.training)afterPledge(g,p,costs);
   if(g.scenario.training && def(g,reply).effect.kind==="attack")seekAid(g,p);
   const silver = actor !== g.turn.seat && item(g,p,"weapon") === "银月枪" && costs.length > 0 &&
-    costs.every(id => p.hand.includes(id) && isBlack(printed(g,p,id)));
+    costs.every(id => (prepaid || p.hand.includes(id)) && isBlack(printed(g,p,id)));
   dispatch(g,{point:"打出后",actor,card:reply.card,as:reply.as});
   g.stack.push({kind:"resolveReply",prompt:q,reply});
   if (silver) g.stack.push({ kind:"silver",actor });
   if(g.contest)adapt(g,p,costs);
-  for (const card of costs) {
+  if(!prepaid)for (const card of costs) {
     processCard(g,card,detach(g,p,card,card===costs[0]));
   }
   emit(g, { type: "respond", actor, card: reply.card, as: reply.as });
