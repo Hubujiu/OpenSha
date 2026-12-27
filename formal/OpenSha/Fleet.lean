@@ -34,7 +34,11 @@ def pending (s : Frame) (m : Menu) : Bool :=
 -- Only the first draw is synchronous when a custom pack interrupts receipt.
 -- The ordinary identity pack has no such window. A release precedes damage.
 def outcome (s t : Frame) (m : Menu) : Bool :=
-  t.flags.contains m.key &&
+  -- A lethal self-target can finish the turn before the next decision.
+  -- Its phase flag expires. Require both the selected owner and a death.
+  let fatal := m.key == cut && m.chosen.contains m.actor && t.turn > s.turn &&
+    (t.people[m.actor]?.map (·.life)) == some 2
+  (if t.turn == s.turn then t.flags.contains m.key else fatal) &&
     if m.key == build then
       let seats := ((List.range s.people.length).map fun i => (s.owner+i)%s.people.length).filter m.chosen.contains
       let expected := seats.take (s.draw.length+s.discard.length)

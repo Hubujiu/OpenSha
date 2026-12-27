@@ -8,6 +8,7 @@
     "identity": "node tools/verify-hero-pilot.mjs",
     "completeSeeds": [0],
     "moves": 303,
+    "fatalSelfRelease": {"seats": 7, "seed": 4, "revision": 101, "moves": 214},
     "negative": ["skillId", "target"],
     "behavior": "nsh test tests/hero-pilot.test.ts",
     "application": "nsh test HeroPilot.test.tsx --target web",

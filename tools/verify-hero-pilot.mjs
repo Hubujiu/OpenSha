@@ -69,3 +69,28 @@ pick.choice=0;
 const valid=verify();
 assert.equal(valid.status,0,valid.stderr);
 console.log(valid.stdout.trim(),[...seen]);
+
+// Seven seats, seed 4: the owner cuts his own link, dies, and the
+// engine advances before asking for another command. Phase flags expire.
+const seven=pilotIdentity(7);
+let game=newMatch(seven,4),fatal=false;
+const deathTrace={initial:project(game.state),moves:[]};
+while(game.state.prompt && deathTrace.moves.length<5000){
+  const s=game.state,a=pilotDecision(s);
+  game=submit(game,a);
+  checkState(game.state);
+  const t=game.state;
+  if(s.revision===101){
+    assert.ok(t.turn.number>s.turn.number);
+    assert.equal(t.players[s.turn.seat].life,"dead");
+    assert.ok(t.events.some(e=>e.seq>s.sequence && e.type==="skill" &&
+      e.actor===s.turn.seat && e.origin?.skillId===fleetSkills[1].id));
+    fatal=true;
+  }
+  deathTrace.moves.push({action:command(a),next:project(t)});
+}
+assert.ok(fatal && game.state.result);
+assert.deepEqual(restore(seven,encode(game)).state,game.state);
+const checkedDeath=verify(deathTrace);
+assert.equal(checkedDeath.status,0,checkedDeath.stderr);
+console.log("Fatal self-release:",checkedDeath.stdout.trim());
