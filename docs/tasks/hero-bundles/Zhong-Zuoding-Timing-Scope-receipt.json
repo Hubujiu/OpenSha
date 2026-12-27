@@ -1,0 +1,258 @@
+{
+  "candidate": "5d9d9ece46dcc04f34af300904350ca3298c2dee",
+  "tree": "adfb469ed883db7f58b379ec1d3c547b11b98c83",
+  "push": "88a07a01beb4110f1775532d1eb13e0d572f8b2c",
+  "run": 52180335647,
+  "job": 161355997198,
+  "actual": {
+    "counts": {
+      "games": 16,
+      "steps": 3502,
+      "queued": 140,
+      "checked": 140,
+      "offered": 134,
+      "blocked": 6,
+      "accepted": 102,
+      "declined": 32,
+      "draw1": 102,
+      "draw0": 0,
+      "restores": 134,
+      "hostReject": 268,
+      "damage": 307,
+      "crossPhaseDamage": 1,
+      "playDamage": 306,
+      "otherDamage": 1,
+      "multiTarget": 9,
+      "bothSafe": 129,
+      "ownerSafeTargetHurt": 6,
+      "ownerHurtTargetSafe": 23,
+      "bothHurt": 9,
+      "distinctBothHurt": 2,
+      "checkedBeforeDamage": 0,
+      "checkedBeforeHealth": 0,
+      "playEntryDamage": 0,
+      "delayedCheck": 0
+    },
+    "rows": [
+      {
+        "seed": 1,
+        "steps": 204,
+        "used": 13
+      },
+      {
+        "seed": 2,
+        "steps": 230,
+        "used": 23
+      },
+      {
+        "seed": 6,
+        "steps": 330,
+        "used": 7
+      },
+      {
+        "seed": 8,
+        "steps": 129,
+        "used": 7
+      },
+      {
+        "seed": 9,
+        "steps": 205,
+        "used": 4
+      },
+      {
+        "seed": 10,
+        "steps": 196,
+        "used": 7
+      },
+      {
+        "seed": 11,
+        "steps": 152,
+        "used": 7
+      },
+      {
+        "seed": 12,
+        "steps": 251,
+        "used": 6
+      },
+      {
+        "seed": 13,
+        "steps": 309,
+        "used": 9
+      },
+      {
+        "seed": 14,
+        "steps": 220,
+        "used": 11
+      },
+      {
+        "seed": 17,
+        "steps": 215,
+        "used": 4
+      },
+      {
+        "seed": 18,
+        "steps": 186,
+        "used": 13
+      },
+      {
+        "seed": 20,
+        "steps": 142,
+        "used": 2
+      },
+      {
+        "seed": 24,
+        "steps": 282,
+        "used": 2
+      },
+      {
+        "seed": 25,
+        "steps": 209,
+        "used": 14
+      },
+      {
+        "seed": 28,
+        "steps": 242,
+        "used": 5
+      }
+    ],
+    "samples": {
+      "distinctBothHurt": {
+        "seed": 8,
+        "sourceSeq": 98,
+        "owner": 1,
+        "target": 0,
+        "hurt": [
+          1,
+          0
+        ],
+        "eligible": []
+      },
+      "crossPhase": {
+        "seed": 28,
+        "revision": 40,
+        "oldPhase": 1,
+        "newPhase": 2,
+        "oldTurn": 7,
+        "newTurn": 7,
+        "damage": [
+          {
+            "target": 1,
+            "index": 0,
+            "amount": 3,
+            "turn": 7,
+            "phase": 1,
+            "at": 0
+          }
+        ],
+        "ticks": [
+          {
+            "kind": 2,
+            "value": 2
+          }
+        ]
+      }
+    },
+    "unavailable": [
+      15,
+      16,
+      19,
+      21,
+      22,
+      23,
+      26,
+      27
+    ],
+    "negative": [
+      "forged-marker",
+      "missing-damage",
+      "forged-damage-amount",
+      "forged-damage-tick",
+      "forged-hurt",
+      "omit-entire-opportunity",
+      "wrong-source-card",
+      "wrong-source-token",
+      "wrong-source-owner",
+      "missing-source",
+      "checked-hurt",
+      "checked-vitals",
+      "checked-eligible",
+      "missing-choice",
+      "wrong-draw-target",
+      "wrong-draw-amount",
+      "missing-source-marker",
+      "wrong-journal-token",
+      "multi-target-omission",
+      "hold-play-entry-damage",
+      "hold-delayed-check",
+      "hold-precheck-health",
+      "hold-noncanonical-source",
+      "hold-retired-unchecked"
+    ],
+    "scopeHoldNegatives": [
+      {
+        "label": "hold-play-entry-damage",
+        "hold": 1
+      },
+      {
+        "label": "hold-delayed-check",
+        "hold": 2
+      },
+      {
+        "label": "hold-precheck-health",
+        "hold": 3
+      },
+      {
+        "label": "hold-noncanonical-source",
+        "hold": 4
+      },
+      {
+        "label": "hold-retired-unchecked",
+        "hold": 5
+      }
+    ],
+    "actualPairs": 3502,
+    "missing": [
+      "draw0"
+    ],
+    "lean": "not-run",
+    "scope": "actual TS narrow source/phase/damage/choice observer gate; not formal registration"
+  },
+  "result": [
+    "ZUODING_HOLD_DIAGNOSTIC {\"realCheckedWithLaterDamage\":false,\"precheckHealthNegative\":\"controlled field mutation, not witnessed legal sequence\"}",
+    "ZUODING_WIRE_DATA {\"actual\":3502,\"negative\":24,\"wire\":6,\"missing\":48}",
+    "Build completed successfully.",
+    "ZUODING_LEAN_REJECT forged-marker",
+    "ZUODING_LEAN_REJECT missing-damage",
+    "ZUODING_LEAN_REJECT forged-damage-amount",
+    "ZUODING_LEAN_REJECT forged-damage-tick",
+    "ZUODING_LEAN_REJECT forged-hurt",
+    "ZUODING_LEAN_REJECT omit-entire-opportunity",
+    "ZUODING_LEAN_REJECT wrong-source-card",
+    "ZUODING_LEAN_REJECT wrong-source-token",
+    "ZUODING_LEAN_REJECT wrong-source-owner",
+    "ZUODING_LEAN_REJECT missing-source",
+    "ZUODING_LEAN_REJECT checked-hurt",
+    "ZUODING_LEAN_REJECT checked-vitals",
+    "ZUODING_LEAN_REJECT checked-eligible",
+    "ZUODING_LEAN_REJECT missing-choice",
+    "ZUODING_LEAN_REJECT wrong-draw-target",
+    "ZUODING_LEAN_REJECT wrong-draw-amount",
+    "ZUODING_LEAN_REJECT missing-source-marker",
+    "ZUODING_LEAN_REJECT wrong-journal-token",
+    "ZUODING_LEAN_REJECT multi-target-omission",
+    "ZUODING_LEAN_REJECT hold-play-entry-damage",
+    "ZUODING_LEAN_REJECT hold-delayed-check",
+    "ZUODING_LEAN_REJECT hold-precheck-health",
+    "ZUODING_LEAN_REJECT hold-noncanonical-source",
+    "ZUODING_LEAN_REJECT hold-retired-unchecked",
+    "ZUODING_LEAN_LEDGER actual=3502 negative=24 wire=6 missingRejected=48"
+  ],
+  "previousFailure": {
+    "candidate": "80db794ed192286e97cc4631b0ad5699ad873c4a",
+    "run": 52179877006,
+    "job": 161354519170,
+    "reason": "diagnostic demanded a checked transition with later damage, no such actual sample; no claimed positive coverage"
+  },
+  "scope": "Five typed hold conditions demonstrated by controlled actual-frame mutations; no real legal complicated condition observed. No whole registration",
+  "wholeHero": false
+}
