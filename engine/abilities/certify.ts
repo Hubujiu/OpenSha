@@ -1,6 +1,7 @@
 import { pendingFruit,validTokens } from "./tokens.ts";
 import type { Action,Game } from "../model.ts";
 import { checkPiles,checkTransfers,locations } from "../ledger.ts";
+import { attached } from "../movement.ts";
 import { lifeCode } from "../codes.ts";
 import { trialVitals } from "../health.ts";
 import { rule } from "../vm.ts";
@@ -34,6 +35,19 @@ export function certifyTrial(g:Game,t:Game,a:Action){
       (!p.silenced || old.length===used.length),"unexplained skill loss or restoration");
     const captain=g.scenario.training?.captain===i;
     demand(used.every(k=>p.general?.skills.includes(k) && (k!=="若愚" || captain)),"skill owner");
+    const checkpoint=t.thresholds?.[i];
+    const claimed=used.slice(old.length).some(k=>k==="凿险" || k==="鸿举");
+    demand((checkpoint!=null)===claimed,"threshold receipt");
+    if(checkpoint!=null){
+      demand(Number.isInteger(checkpoint) && checkpoint>=0 && checkpoint<=t.transfers.length,"threshold step");
+      const slot=attached(i);
+      let held=p.fields?.length??0;
+      for(let j=0;j<checkpoint;j++){
+        const m=t.transfers[j];
+        held+=Number(m.dst===slot)-Number(m.src===slot);
+      }
+      demand(held>=3 && t.changes[i].filter(d=>d.kind===3 && d.amount===1).length===1,"threshold cost");
+    }
     const promoted=captain && !old.includes("若愚") && used.includes("若愚");
     demand(t.changes[i].filter(d=>d.kind===5).length===Number(promoted),"promotion count");
     const v=t.changes[i].reduce((v,d)=>trialVitals(v,d,promoted),{hp:p.hp,cap:p.maxHp,life:lifeCode[p.life]});
@@ -55,6 +69,6 @@ export function trialFrame(g:Game){
   return {tokens:g.tokens??[],pending:pendingFruit(g),curse:g.deaths[0]?.credit??null,revision:g.revision,actor:g.prompt?.actor??g.players.length,result:code(g),
     winners:g.winners,stock:g.drawPile,waste:g.discardPile,locations:Array.from(locations(g)),seats:g.players.map(p=>({
       team:p.team,name:p.general!.name,hp:p.hp,cap:p.maxHp,life:lifeCode[p.life],
-      oranges:p.oranges??0,raided:p.raided??[],silenced:!!p.silenced,captain:g.scenario.training?.captain===p.seat,spent:p.spent??[],changes:g.changes[p.seat],
+      checkpoint:g.thresholds?.[p.seat]??null,oranges:p.oranges??0,raided:p.raided??[],silenced:!!p.silenced,captain:g.scenario.training?.captain===p.seat,spent:p.spent??[],changes:g.changes[p.seat],
     }))};
 }

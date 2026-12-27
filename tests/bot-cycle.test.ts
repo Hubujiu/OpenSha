@@ -37,6 +37,13 @@ test("Seed 2467 clears the shield versus stockpiling stalemate without disabling
   expect(stored<=4).toBe(true);
 });
 
+test("Seed 500 can finish a defensive endgame with two repeatable healing abilities",()=>{
+  let g=createGame(laboratory(["刘备","周瑜","孟获","甘夫人","华佗"],{captain:0}),500);
+  while(g.result===null && g.revision<1800)
+    g=act(g,chooseBotAction(perspective(g,g.prompt!.actor)));
+  expect(g.result===null).toBe(false);
+});
+
 test("Seed 2283 can replace an early weapon through a long recovery duel",()=>{
   let g=createGame(laboratory(["张昭张纮","孟获","许褚","许攸","贾诩","孙坚"],{captain:0}),2283);
   while(g.result===null && g.revision<1800)

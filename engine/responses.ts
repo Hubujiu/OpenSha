@@ -1,3 +1,4 @@
+import { afterPledge } from "./abilities/writ.ts";
 import { afterUse,recordFamily } from "./abilities/study.ts";
 import { counterable } from "./ruleset/permissions.ts";
 import { printed } from "./abilities/filters.ts";
@@ -83,6 +84,7 @@ export function answer(g: Game, q: Response, reply: Reply | null) {
     return;
   }
   const costs = reply.materials ?? [reply.card];
+  if(g.scenario.training)afterPledge(g,p,costs);
   if(g.scenario.training && def(g,reply).effect.kind==="attack")seekAid(g,p);
   const silver = actor !== g.turn.seat && item(g,p,"weapon") === "银月枪" && costs.length > 0 &&
     costs.every(id => p.hand.includes(id) && isBlack(printed(g,p,id)));

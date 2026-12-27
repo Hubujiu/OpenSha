@@ -1,3 +1,5 @@
+import type { Writ } from "./abilities/writ.ts";
+import type { Honor } from "./abilities/honor.ts";
 import type { Study } from "./abilities/study.ts";
 import type { Authority } from "./abilities/authority.ts";
 import type { Vow } from "./abilities/vows.ts";
@@ -149,7 +151,7 @@ export type Reply = Extract<Action, { type: "respond" }>;
 
 export type Effect =
   | Economy | Payment | Invasion
-  | Study | Authority | Vow | Legacy | Maneuver | Provision | Inquiry | {kind:"closeOrders";actor:Seat}
+  | Honor | Writ | Study | Authority | Vow | Legacy | Maneuver | Provision | Inquiry | {kind:"closeOrders";actor:Seat}
   | Control
   | TalentJob
   | ContestEffect
@@ -255,6 +257,7 @@ export interface Game {
   edits: Edit[][];
   changes: Delta[][];
   tokens?: FruitChange[];
+  thresholds?:Partial<Record<Seat,number>>;
   modes: number[];
   bonuses: number;
   transfers: Transfer[];

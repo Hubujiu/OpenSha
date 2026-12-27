@@ -7,6 +7,7 @@ import { learned } from "./loadout.ts";
 import { has, publicName } from "../rules.ts";
 import { emit, pick, def } from "../zones.ts";
 import { rule } from "../vm.ts";
+import { threshold } from "./deposits.ts";
 import { grow } from "../health.ts";
 import { printed, isCaptain, spent, spendOnce } from "./filters.ts";
 import { announce, discardOne, drawN, flag, healOne, job, label, offer, omit, others, show } from "./jobs.ts";
@@ -98,8 +99,7 @@ export function legacy(g:Game,e:Legacy) {
       break;
     case "凿险":
       if(eligible(p,name,2,p.fields?.length??0)){
-        announce(g,actor,name);spendOnce(p,name);
-        g.stack.push(lower(actor));
+        announce(g,actor,name);threshold(g,p,"凿险");
       }
       break;
     case "若愚":

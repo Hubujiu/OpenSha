@@ -18,6 +18,7 @@ structure Body where
   life : Nat
   captain : Bool
   silenced : Bool
+  checkpoint : Option Nat
   oranges : Nat
   raided : List Nat
   spent : List String
@@ -30,6 +31,7 @@ def Body.licensed (p : Body) (skill : String) := match skill with
   | "涅槃" => p.name == "庞统"
   | "乱武" => p.name == "贾诩"
   | "奇谋" => p.name == "魏延"
+  | "鸿举" => p.name == "毌丘俭"
   | "魂姿" => p.name == "孙策"
   | "志继" => p.name == "姜维"
   | "凿险" => p.name == "邓艾"
@@ -190,11 +192,30 @@ theorem no_mint {s t : Snapshot} (ok : resources s t) (zero : t.tokens = []) :
 
 def piles (s : Snapshot) : Piles.Piles := ⟨s.stock.reverse,s.waste.reverse,false⟩
 
+def acquired (a b : Body) :=
+  ["凿险","鸿举"].any fun skill => b.spent.contains skill && !a.spent.contains skill
+
+def capPayments (b : Body) :=
+  b.changes.countP (fun d => d.kind == 3 && d.amount == 1)
+
+/-- Multiple transfers can occur during one action. Check the count at
+    the stated payment prefix instead of assuming it at the end. -/
+def paidAt (s : Snapshot) (e : Step) (i : Nat) (a b : Body) :=
+  if acquired a b then
+    b.checkpoint.any fun k =>
+      k ≤ e.moves.length && capPayments b == 1 &&
+        (ledger s.seats.length s.locations (e.moves.take k)).any fun loc =>
+          3 ≤ loc.count (Attachments.slot i)
+  else b.checkpoint.isNone
+
+def thresholds (s : Snapshot) (e : Step) :=
+  (s.seats.zip e.next.seats).zipIdx.all fun ((a,b),i) => paidAt s e i a b
+
 def opening (r : Record) :=
   let s := r.initial
   s.revision == 0 && s.result == 0 && manifest s && s.curse.isNone &&
     s.pending.isNone && s.tokens.isEmpty &&
-    s.seats.all (fun p => !p.silenced && p.raided.isEmpty && p.oranges == (if p.name == "陆绩" then 3 else 0)) &&
+    s.seats.all (fun p => !p.silenced && p.checkpoint.isNone && p.raided.isEmpty && p.oranges == (if p.name == "陆绩" then 3 else 0)) &&
     r.initialCaps.length == s.seats.length &&
     (r.initialCaps.zip s.seats).all (fun (cap,p) =>
       cap > 0 && p.spent.all (· == "若愚") &&
@@ -207,7 +228,7 @@ def accepts (s : Snapshot) (e : Step) :=
   decide (Contest.admits.code.eval [s.result,s.revision,e.next.revision,s.actor,e.actor,e.stamp] = 1) &&
     s.seats.length == e.next.seats.length && (s.seats.zip e.next.seats).all (fun (p,q) => follows p q) &&
     ledger s.seats.length s.locations e.moves == some e.next.locations && manifest e.next &&
-      (resources s e.next && TrialDeck.run (piles s) e.moves == some (piles e.next)) && loss s e.next
+      (thresholds s e && (resources s e.next && TrialDeck.run (piles s) e.moves == some (piles e.next))) && loss s e.next
 
 def run : Snapshot → List Step → Option Snapshot
   | s,[] => some s
@@ -222,10 +243,27 @@ theorem step_sound {s : Snapshot} {e : Step} (h : accepts s e) :
   rw [Contest.admits_iff] at clock
   exact ⟨by omega,by omega,by omega,by omega,players,cards,ok⟩
 
+theorem threshold_paid {s : Snapshot} {e : Step} (ok : accepts s e)
+    {i : Nat} {a b : Body} (seat : ((a,b),i) ∈ (s.seats.zip e.next.seats).zipIdx) (gain : acquired a b) :
+    ∃ k loc, b.checkpoint = some k ∧ k ≤ e.moves.length ∧ capPayments b = 1 ∧
+      ledger s.seats.length s.locations (e.moves.take k) = some loc ∧
+      3 ≤ loc.count (Attachments.slot i) := by
+  have h : thresholds s e :=
+    ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp ok).1).2).1
+  have chosen : paidAt s e i a b := List.all_eq_true.mp h _ seat
+  cases ck : b.checkpoint with
+  | none => simp [paidAt,gain,ck] at chosen
+  | some k =>
+    cases data : ledger s.seats.length s.locations (e.moves.take k) with
+    | none => simp [paidAt,gain,ck,data] at chosen
+    | some loc =>
+      simp [paidAt,gain,ck,data] at chosen
+      exact ⟨k,loc,rfl,chosen.1.1,chosen.1.2,data,chosen.2⟩
+
 theorem resources_checked {s : Snapshot} {e : Step} (h : accepts s e) :
     resources s e.next = true ∧ TrialDeck.run (piles s) e.moves = some (piles e.next) := by
   simpa only [Bool.and_eq_true,beq_iff_eq] using
-    ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp h).1).2
+    ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp h).1).2).2
 
 theorem exact_draw {s : Snapshot} {e : Step} (h : accepts s e)
     {pre post : List Routing.Move} {m : Routing.Move} (inside : e.moves = pre ++ m::post) (draw : m.src = 0) :

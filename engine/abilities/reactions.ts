@@ -14,6 +14,8 @@ import type { TalentJob } from "./jobs.ts";
 
 export function specialPhase(g:Game,p:Player,phase:Phase){
   legacyPhase(g,p,phase);
+  if(phase==="prepare" && has(p,"鸿举"))g.stack.push({kind:"honor",actor:p.seat,name:"鸿举"});
+  if(phase==="end" && has(p,"明任"))g.stack.push({kind:"writ",actor:p.seat,name:"易任"});
   controlPhase(g,p,phase);
   provisionPhase(g,p,phase);
   if(phase==="end" && has(p,"罪论"))g.stack.push({kind:"inquiry",actor:p.seat,name:"罪论"});

@@ -48,6 +48,7 @@ function chooseEquipment(v:Perspective,slot:keyof Perspective["players"][number]
   function rank(card:number) {
     const c=v.scenario.cards[card];
     const basic=c.effect.kind==="equipment"?c.effect.value:0;
+    if(!foes.some(t=>t.distance<=basic))return 0;
     if(c.name==="青釭剑" && armor)return 11;
     if(c.name==="诸葛连弩")return 9;
     if(c.name==="贯石斧")return 8;
@@ -64,6 +65,10 @@ function score(v: Perspective, a: Action): number {
     if (v.prompt?.kind !== "pick") return 0;
     const o = v.prompt.options[a.index];
     const priority = o.priority ?? 0;
+    if(o.target==null && v.turn.round>=10 && (v.prompt.title==="顺手牵羊" || v.prompt.title==="过河拆桥")){
+      if(["八卦阵","藤甲","仁王盾","白银狮子"].includes(o.label))return priority+4;
+      if(o.label==="木牛流马")return priority+2;
+    }
     if (o.target == null) return priority;
     const skill = v.prompt.title.split(" · ")[0];
     if (skill === "青囊" || skill === "结姻") return priority - threat(v,o.target);
@@ -91,7 +96,7 @@ function score(v: Perspective, a: Action): number {
   const e = def(v, a).effect;
   if (a.type === "discard") {
     const copies = v.hand.filter(i => v.scenario.cards[i].effect.kind === e.kind).length;
-    return copies - (e.kind === "recover" ? 5 : e.kind === "evade" ? 3 : 0);
+    return copies - (e.kind === "recover" ? 5 : e.kind === "evade" ? 3 : e.kind==="wine" && v.turn.round>=10?2:0);
   }
   if (a.type === "respond") {
     const q = v.prompt;

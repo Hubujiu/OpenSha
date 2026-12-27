@@ -235,6 +235,7 @@ function fork(g: Game): Game {
   return {
     ...g, ruleMarks:[...g.ruleMarks], journal:[], revision: g.revision + 1, prompt: null, changes:g.players.map(()=>[]), edits:g.players.map(()=>[]), modes:[], bonuses:0, transfers:[], ticks:[], deaths:[], initialOrder:[],
     ...(g.tokens?{tokens:[]}:{}),
+    ...(g.thresholds?{thresholds:{}}:{}),
     ...(g.contest ? {contest:branchContest(g.contest)} : {}),
     draft: g.draft ? { ...g.draft, order: [...g.draft.order], ...(g.draft.shared?{shared:g.draft.shared.slice()}:{}),
       pool:g.contest ? g.draft.pool.map(p=>p.slice()) : g.draft.pool } : null,

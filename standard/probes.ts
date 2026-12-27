@@ -3,6 +3,7 @@
 import type { General } from "../engine/cards.ts";
 
 export const bindings={
+  nzry_mingren:"明任",nzry_zhenliang:"贞良",zhengrong:"征荣",hongju:"鸿举",
   nzry_chenglve:"成略",nzry_shicai:"恃才",nzry_cunmu:"存目",
   drlt_yongsi:"庸肆",drlt_weidi:"伪帝",nzry_kuizhu:"溃诛",nzry_zhizheng:"掣政",nzry_lijun:"立军",
   nzry_juzhan:"拒战",dcwanglie:"往烈",
@@ -68,4 +69,6 @@ export const probes:readonly General[]=[
   profile("袁术·雷","群","男",4,"drlt_yongsi","drlt_weidi"),
   profile("孙亮","吴","男",3,"nzry_kuizhu","nzry_zhizheng","nzry_lijun"),
   profile("许攸","群","男",3,"nzry_chenglve","nzry_shicai","nzry_cunmu"),
+  profile("卢植","群","男",3,"nzry_mingren","nzry_zhenliang"),
+  profile("毌丘俭","魏","男",4,"zhengrong","hongju"),
 ];

@@ -105,6 +105,22 @@ export function verifyTrials(runner,work) {
   reject(granted,v=>captain(v).changes.find(d=>d.kind===5).amount=2,"double growth");
   reject(granted,v=>v.steps[0].next.seats[1].spent.push("魂姿"),"foreign ability");
   reject(granted,v=>v.steps[0].next.seats[0].captain=false,"changed leader");
+  const deeds=record(["毌丘俭","卢植","许攸","张飞"],1);
+  const earned=deeds.steps.findIndex(s=>s.next.seats[0].checkpoint!=null);
+  assert.ok(earned>0,"Exercise the threshold at a real awakening");
+  appendFileSync(path,JSON.stringify(deeds)+"\n");
+  reject(deeds,v=>v.steps[earned].next.seats[0].checkpoint=null,"missing threshold");
+  reject(deeds,v=>v.steps[earned].next.seats[0].checkpoint=v.steps[earned].moves.length+1,"unreachable prefix");
+  reject(deeds,v=>v.steps[earned].next.seats[0].changes=[],"lost cost");
+  reject(deeds,v=>v.steps[0].next.seats[0].checkpoint=0,"receipt without activation");
+  reject(deeds,v=>{
+    const falseGrant=v.steps[0].next.seats[0];
+    falseGrant.checkpoint=0;
+    falseGrant.spent.push("鸿举");
+    falseGrant.changes.push({kind:3,amount:1});
+    falseGrant.cap--;
+    falseGrant.hp=Math.min(falseGrant.cap,falseGrant.hp);
+  },"no attachments at the selected prefix");
   const field=record(["张飞","邓艾","关羽","吕布"],60855);
   const turn=field.steps.findIndex(x=>x.moves.some(m=>m.dst>=43));
   assert.ok(turn>=0,"Exercise attachment ownership");

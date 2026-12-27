@@ -1,3 +1,5 @@
+import { afterPledge } from "./abilities/writ.ts";
+import { onThreat } from "./abilities/honor.ts";
 import { afterUse,beforeEquip,recordFamily } from "./abilities/study.ts";
 import { afterStrike } from "./abilities/authority.ts";
 import { answer } from "./responses.ts";
@@ -72,6 +74,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
     g.resolving.push(id);
   }
   if(g.scenario.training){
+    afterPledge(g,p,physical);
     if(recordFamily(g,p,u)){
       u.study=true;
       if(e.kind!=="equipment")afterUse(g,u);
@@ -105,6 +108,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   }
   if(g.scenario.training){
     uponSelection(g,p,u,list);
+    onThreat(g,p,u,list);
     fervor(g,p,u,list);
     if(e.kind==="attack" && e.aim==="other")seekAid(g,owner);
   }

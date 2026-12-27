@@ -76,6 +76,7 @@ run_cmd do
 #print axioms OpenSha.TrialDeck.ends
 #print axioms OpenSha.TrialDeck.recover
 #print axioms OpenSha.TrialDeck.together
+#print axioms OpenSha.Laboratory.threshold_paid
 #print axioms OpenSha.Laboratory.exact_draw
 #print axioms OpenSha.Tokens.paid
 #print axioms OpenSha.Tokens.redeem_once
