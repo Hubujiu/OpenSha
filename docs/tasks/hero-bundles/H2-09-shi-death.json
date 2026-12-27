@@ -1,0 +1,103 @@
+{
+  "chain": {
+    "at": 30,
+    "source": 1,
+    "id": 30,
+    "name": "火杀",
+    "turn": 3,
+    "attachSeq": 58,
+    "midSaveSha256": "26fbb3d9d5a17ee39324a4b2e5f9d4e2fde4b3e46a88b6913dcbc060ad20d558",
+    "kurou": [
+      31,
+      33,
+      35,
+      37
+    ],
+    "rescueSaveSha256": "dbe70320b6b5b81db1db633e223f769648d9b7ee414bcc8b6dfac691ebb77dde",
+    "cleaned": 39,
+    "prefixSha256": "888766263f66d42cb1365dd08736255cbc143cfe35ce0acea28e7a5c5bfe3af5",
+    "rejected": [
+      [
+        "premature discard",
+        30
+      ],
+      [
+        "no death record",
+        38
+      ],
+      [
+        "duplicate discard",
+        38
+      ],
+      [
+        "return to Jiang Gan",
+        38
+      ]
+    ]
+  },
+  "versionKey": "msgs-4363-classic",
+  "seed": 0,
+  "owner": 2,
+  "steps": 221,
+  "result": "主忠",
+  "events": [
+    {
+      "at": 30,
+      "seq": 58,
+      "versionKey": "msgs-4363-classic",
+      "sourceId": "printed",
+      "skillId": "sk-4365",
+      "branchId": "attach"
+    },
+    {
+      "at": 39,
+      "seq": 78,
+      "versionKey": "msgs-4363-classic",
+      "sourceId": "printed",
+      "skillId": "sk-4364",
+      "branchId": "inspect"
+    },
+    {
+      "at": 39,
+      "seq": 79,
+      "versionKey": "msgs-4363-classic",
+      "sourceId": "printed",
+      "skillId": "sk-4364",
+      "branchId": "correct"
+    },
+    {
+      "at": 55,
+      "seq": 119,
+      "versionKey": "msgs-4363-classic",
+      "sourceId": "printed",
+      "skillId": "sk-4364",
+      "branchId": "inspect"
+    },
+    {
+      "at": 55,
+      "seq": 120,
+      "versionKey": "msgs-4363-classic",
+      "sourceId": "printed",
+      "skillId": "sk-4364",
+      "branchId": "correct"
+    },
+    {
+      "at": 82,
+      "seq": 197,
+      "versionKey": "msgs-4363-classic",
+      "sourceId": "printed",
+      "skillId": "sk-4364",
+      "branchId": "inspect"
+    },
+    {
+      "at": 82,
+      "seq": 200,
+      "versionKey": "msgs-4363-classic",
+      "sourceId": "printed",
+      "skillId": "sk-4364",
+      "branchId": "wrong"
+    }
+  ],
+  "saveSha256": "51eaa4531ab1e74f24f7407ba2931cbc8aa1dbb892f4fa66c4c4e1589cdf034a",
+  "traceSha256": "f8454778d418ebbdfbc604d6823d2b2f1565c730018b124e3146d99d6bfeb00c"
+}

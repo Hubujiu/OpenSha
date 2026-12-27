@@ -31,7 +31,8 @@ export function step(g,i,s,say,e){
 export function preHp(g,i,s,say,e,amount){
   if(e.target!==i)return false;
   const use=s.uses.findLast(u=>u.card===e.card);
-  if(g.scenario.id==="h209-msgs-4363-classic-38100-shi"){
+  if(g.scenario.id==="h209-msgs-4363-classic-38100-shi" || g.scenario.id==="h209-msgs-4363-classic-38100-shi-death"){
+    if(g.scenario.id.endsWith("-death") && g.players[e.source]?.general?.name!=="黄盖")return false;
     // Accept only an unconverted physical use by the active source.
     if(!use || use.virtual || e.materials || e.source!==g.turn.seat || e.source===i ||
        g.players[i].hp!==1 || !g.resolving.includes(e.card))return false;
@@ -47,4 +48,8 @@ export function preHp(g,i,s,say,e,amount){
 }
 export function before(g,i,s,say,e){
   if(e?.kind==="next")returnShi(g,s.jiang);
+}
+// Native fall owns physical cleanup, including terminal deaths with no next turn.
+export function death(g,i,s,say,victim){
+  if(s.jiang.shi?.source===victim)delete s.jiang.shi;
 }
