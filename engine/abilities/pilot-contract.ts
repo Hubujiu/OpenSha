@@ -1,4 +1,5 @@
 import type {Game,Player,Option} from "../model.ts";
+import {pilotMode} from "../contest/pilot.ts";
 import {skillKey} from "./skill-bundles.ts";
 import {has} from "./loadout.ts";
 import {emit,pick} from "../zones.ts";
@@ -16,7 +17,7 @@ export const nativeSkills=[...commandSkills,loyalty,raid];
 type Skill=ReturnType<typeof printed>;
 
 export function owner(g:Game,p:Player,skill:Skill){
-  return !!g.scenario.identity && !g.draft && p.general?.versionKey===skill.versionKey &&
+  return pilotMode(g,skill.versionKey) && !g.draft && p.general?.versionKey===skill.versionKey &&
     p.life==="alive" && !p.concealed && has(p,skill.key) && g.turn.seat===p.seat;
 }
 export function publish(g:Game,actor:number,s:Skill,branchId:string){

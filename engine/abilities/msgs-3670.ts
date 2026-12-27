@@ -1,4 +1,5 @@
 import {ming,musterSkill,publish} from "./pilot-contract.ts";
+import {pilotMode} from "../contest/pilot.ts";
 import type {Game,Player} from "../model.ts";
 import type {Slot} from "../cards.ts";
 import {has} from "../rules.ts";
@@ -28,7 +29,7 @@ export function declare(g:Game,s:Command,seq:number,card:number){
   if(!ready(g,s) || g.turn.phase!=="end" || seq!==g.sequence || s.shown ||
     !owned(g.players[s.actor]).includes(card))return false;
   s.shown={turn:g.turn.number,card};
-  if(g.scenario.identity)publish(g,s.actor,ming,"show");else announce(g,s.actor,"明伐");
+  if(pilotMode(g,yangHu.versionKey))publish(g,s.actor,ming,"show");else announce(g,s.actor,"明伐");
   emit(g,{type:"reveal",actor:s.actor,card});
   return true;
 }
@@ -63,12 +64,12 @@ export function compare(g:Game,s:Command,seq:number,answer:{target:number;other:
   const {target,other}=answer,t=g.players[target],card=m.card;
   if(actor===target || t?.life!=="alive" || !t.hand.includes(other) || has(t,"谦节"))return;
   delete s.shown;
-  if(g.scenario.identity)publish(g,actor,ming,"duel");else announce(g,actor,"明伐");
+  if(pilotMode(g,yangHu.versionKey))publish(g,actor,ming,"duel");else announce(g,actor,"明伐");
   emit(g,{type:"reveal",actor,card});
   emit(g,{type:"reveal",actor:target,card:other});
   const original=printed(g,p,card).rank;
   const a=boosted(original),b=printed(g,t,other).rank;
-  if(g.scenario.identity){
+  if(pilotMode(g,yangHu.versionKey)){
     publish(g,actor,ming,"boost");
     publish(g,actor,ming,a>b?"won":"blocked");
   }
@@ -104,7 +105,7 @@ export function beginMuster(g:Game,s:Command,seq:number,target:number){
   const pending=slots.filter(k=>vacant(t,k));
   if(!pending.length)return;
   spendOnce(p,musterSkill.key);
-  if(g.scenario.identity)publish(g,s.actor,musterSkill,"base");else announce(g,s.actor,"戎备");
+  if(pilotMode(g,yangHu.versionKey))publish(g,s.actor,musterSkill,"base");else announce(g,s.actor,"戎备");
   return {target,pending,turn:g.turn.number};
 }
 

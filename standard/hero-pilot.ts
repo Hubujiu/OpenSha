@@ -29,7 +29,7 @@ export const pilotKeys=[...active.keys()];
 
 // The kernel and the DSL use the same qualified subscriptions. An enabled
 // module must agree with the corresponding generated Lean row in full.
-function pilotGeneral(versionKey:string):General {
+export function pilotGeneral(versionKey:string):General {
   const row=pilotRegistry.get(versionKey),keys=active.get(versionKey);
   const spec=pilotRoster.find(h=>h.name===versionKey);
   if(!row || !spec || row.legacyName || !keys || spec.skills.length!==keys.length ||

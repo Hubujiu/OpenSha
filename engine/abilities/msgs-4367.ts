@@ -1,4 +1,5 @@
 import type {Effect,Game,Option,Player} from "../model.ts";
+import {pilotMode} from "../contest/pilot.ts";
 import {gainMatching} from "./pile-search.ts";
 import {emit,pick} from "../zones.ts";
 import {drawN,label,omit,owned} from "./jobs.ts";
@@ -12,7 +13,7 @@ import {atlasKey,grantKey,peiXiu} from "./atlas-binding.ts";
 export {peiXiu};
 
 function announce(g:Game,actor:number,index:0|1,branchId:string){
-  const origin=g.scenario.identity && g.players[actor].general?.versionKey===peiXiu.versionKey ?
+  const origin=pilotMode(g,peiXiu.versionKey) && g.players[actor].general?.versionKey===peiXiu.versionKey ?
     {versionKey:peiXiu.versionKey,skillId:peiXiu.skillIds[index],sourceId:"printed" as const,branchId}:undefined;
   emit(g,{type:"skill",actor,name:index===0?"行图":"爵制",...(origin?{origin}:{})});
 }
@@ -62,7 +63,7 @@ function resolveGrant(g:Game,s:Atlas,seq:number,cards:readonly number[]){
 }
 
 export function atlasFree(g:Game,p:Player,cost?:number|readonly number[]){
-  if(!g.scenario.identity || p.general?.versionKey!==peiXiu.versionKey || !has(p,atlasKey))return false;
+  if(!pilotMode(g,peiXiu.versionKey) || p.general?.versionKey!==peiXiu.versionKey || !has(p,atlasKey))return false;
   const id=typeof cost==="number"?cost:cost?.length===1?cost[0]:undefined;
   return id!==undefined && scale({actor:p.seat,versionKey:peiXiu.versionKey,previous:g.atlasRank},
     g.scenario.cards[id]?.rank).unlimited;
@@ -71,7 +72,7 @@ export function atlasFree(g:Game,p:Player,cost?:number|readonly number[]){
 // Called once after payment and the public use event. A multi-card spear
 // has no number. Ordinary responses and recasts never enter this path.
 export function recordAtlas(g:Game,p:Player,costs:readonly number[]){
-  if(!g.scenario.identity || p.general?.versionKey!==peiXiu.versionKey || !has(p,atlasKey))return;
+  if(!pilotMode(g,peiXiu.versionKey) || p.general?.versionKey!==peiXiu.versionKey || !has(p,atlasKey))return;
   const state:Atlas={actor:p.seat,versionKey:peiXiu.versionKey,previous:g.atlasRank};
   const n=costs.length===1?g.scenario.cards[costs[0]].rank:undefined;
   if(atlasUse(g,state,g.sequence,n))g.atlasRank=state.previous??0;
@@ -86,7 +87,7 @@ function grantCards(g:Game,p:Player){
 }
 
 export function grantReady(g:Game,p:Player){
-  return !!g.scenario.identity && p.general?.versionKey===peiXiu.versionKey &&
+  return pilotMode(g,peiXiu.versionKey) && p.general?.versionKey===peiXiu.versionKey &&
     has(p,grantKey) && g.turn.seat===p.seat && p.life==="alive" &&
     g.turn.phase==="play" && grantCards(g,p).length>=2;
 }

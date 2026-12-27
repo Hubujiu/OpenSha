@@ -1,0 +1,35 @@
+# 双人排位 · 历史入池与经典版技能
+
+四人都有移动版官方排位将池记录。下表按公告的「将池修改」核对姓名，日期为公告发布日。公告只列当期增减，未附武将页号、技能修订或完整赛季将池。
+
+| 排位赛季 | 官方公告 | 与四人有关的变动 |
+| --- | --- | --- |
+| 2023 S2 | [2023-01-31](https://www.sanguosha.cn/pc/news-detail-1426.html) | 换上王濬，移除羊祜 |
+| 2023 S6 | [2023-05-31](https://www.sanguosha.cn/pc/news-detail-1529.html) | 移除王濬 |
+| 2024 S2 | [2024-01-29](https://www.sanguosha.cn/pc/news-detail-1756.html) | 新增裴秀 |
+| 2024 S5 | [2024-04-30](https://www.sanguosha.cn/pc/news-detail-1826.html) | 移除羊祜 |
+| 2024 S9 | [2024-08-29](https://www.sanguosha.cn/pc/news-detail-1900.html) | 新增羊祜 |
+| 2025 S4 | [2025-03-28](https://www.sanguosha.cn/pc/news-detail-2037.html) | 新增界张嶷 |
+
+这组公告不是连续的赛季记录。每人曾经入池可以分别证实，四人同季可选、现在仍可选和首次入池时间都不能由此推出。尤其不能把王濬换上与羊祜移除记作两人同季新增。
+
+## 版本核对
+
+比对移动版 BWIKI 武将和技能页的页号、修订、所属武将及经典正文，与 OpenSha `ca66575` 的 [交付记录](deliveries/)、[试点注册](../../../standard/hero-pilot.ts) 和 [生成数据](../../../engine/generated.ts) 对照。表中版本键内的数字是武将页号，技能后依次为技能键和技能页修订。执行时按完整的 `版本键/技能键` 归属。
+
+| 武将 | 版本键 | 武将页修订 | 技能一 | 技能二 |
+| --- | --- | ---: | --- | --- |
+| [王濬](https://wiki.biligame.com/msgs/王濬) | [msgs-4743-classic](deliveries/msgs-4743.json) | 35663 | [筑舰](https://wiki.biligame.com/msgs/筑舰) sk-4744 / 10569 | [断索](https://wiki.biligame.com/msgs/断索) sk-4745 / 28522 |
+| [裴秀](https://wiki.biligame.com/msgs/裴秀) | [msgs-4367-classic](deliveries/msgs-4367.json) | 33910 | [行图](https://wiki.biligame.com/msgs/行图) sk-4369 / 29424 | [爵制](https://wiki.biligame.com/msgs/爵制) sk-4368 / 29425 |
+| [界张嶷](https://wiki.biligame.com/msgs/界张嶷) | [msgs-13237-classic](deliveries/msgs-13237.json) | 38562 | [怃戎](https://wiki.biligame.com/msgs/怃戎/界张嶷) sk-13244 / 43078 | [矢志](https://wiki.biligame.com/msgs/矢志/界张嶷) sk-13241 / 40718 |
+| [羊祜](https://wiki.biligame.com/msgs/羊祜) | [msgs-3670-classic](deliveries/msgs-3670.json) | 38095 | [明伐](https://wiki.biligame.com/msgs/明伐) sk-3674 / 11379 | [戎备](https://wiki.biligame.com/msgs/戎备) sk-3676 / 11375 |
+
+- 王濬的交付记录以武将页核对断索，未写技能页修订。本次取回独立技能页 4745，修订 28522 与武将页的经典效果一致。保留「濬」字，不按同音姓名匹配。
+- 界张嶷武将页另列历史怃戎，曾限制连续对同一目标安抚，谋弈分支也有差异。固定版按独立技能页 43078 的四分支执行，不能加入旧限制，不能换成普通张嶷。
+- 所核公告及八个技能页均未列排位特化文本。裴秀页的王者之战标签、羊祜页的排位奖励皮肤，都不能用来判定排位技能版本。公告与图鉴之间按明确武将名和界限突破标识对应。选用仓库固定经典版是本地实现选择，无法证明当年客户端逐字采用今天所核的修订。
+
+## OpenSha 基线范围
+
+在 `ca66575`，[双人排位入口](../../../standard/contest.ts) 构造 `contest-1-pairs`，按先手起算的一、四座同队，二、三座同队。[发将](../../../engine/contest/opening.ts) 从通用 `roster` 洗牌，每席三名候选，[校验](../../../engine/contest/check.ts) 也以该表检查名称与重复。上述四个版本在独立的 `pilotRoster`，经 `pilotIdentity` 接入身份试点，基线的普通排位没有自动导入它们。
+
+若在本地双人排位中接入四版，可标明「历届入池武将，采用本地经典版规则」。将池变化需落实到场景、发将、校验与存档恢复，不能靠显示名或图鉴导航开放。历史入池记录不适用于其他竞技模式，也不能据此宣称还原了官方赛季的完整将池、匹配、段位或奖励。

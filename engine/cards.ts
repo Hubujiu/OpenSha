@@ -3,6 +3,7 @@ import { loadPack } from "./ruleset/pack.ts";
 import { planFor } from "./contest/types.ts";
 import type { Contest } from "./contest/types.ts";
 
+import {rankedGeneral} from "../standard/ranked.ts";
 /** Only primitives live here. Names, card counts, seats and numbers belong
  * to the supplied scenario; a CardId is an index into its physical cards. */
 export type Seat = number;
@@ -64,6 +65,7 @@ export interface Scenario {
   readonly baseRange: number;
   readonly identity?: { roles: readonly Role[]; generals: readonly General[] };
   readonly contest?: Contest;
+  readonly ranked?: General;
   readonly opener?: number;
   /** Explicit, face-up loadouts used for reproducible skill trials. */
   readonly training?: { captain:Seat|null };
@@ -89,6 +91,8 @@ export function checkScenario(s: Scenario) {
     throw new Error("Invalid opening bid");
   if(s.training && (s.identity || s.contest || (s.training.captain!==null &&
     (!count(s.training.captain) || !s.seats[s.training.captain]))))throw new Error("Invalid training table");
+  if((s.ranked!==undefined || s.id?.startsWith("contest-pairs-pilot-")) && !rankedGeneral(s))
+    throw Error("Invalid ranked scenario");
   if(s.contest!==undefined) {
     const plan=planFor(s.contest);
     if(s.identity || plan.teams.length!==s.seats.length ||

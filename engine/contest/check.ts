@@ -68,7 +68,7 @@ export function checkContest(g:Game) {
     insist(c.benches[s].length<=plan.bench && (!c.entering[s] || p.life==="dead"),"reserves");
     if(!g.draft) insist(p.general && !!p.partner===plan.partner,"formation");
     for(const h of [p.general,p.partner,c.entering[s],...c.benches[s]]) if(h) {
-      insist(validNames.has(h.name) && !names.has(h.name),"unknown or duplicate general");
+      insist((h.versionKey===undefined?validNames.has(h.name):g.scenario.ranked===h) && !names.has(h.name),"unknown or duplicate general");
       names.add(h.name);
     }
   }
@@ -146,7 +146,7 @@ export function contestFrame(g:Game) {
     order:c.order,cursor:c.cursor,anchor:g.turn.anchor,offers:c.offers,bonds:c.bonds,betrayal:c.betrayal??[],
     cells:planFor(g.scenario.contest!).grid ? c.cells.slice() : [],
     seats:g.players.map(p=>({team:p.team,life:lifeCode[p.life],hp:p.hp,cap:p.maxHp,
-      general:p.general?.name??"",partner:p.partner?.name??"",lord:p.role==="主公",
+      general:p.general?.versionKey??p.general?.name??"",partner:p.partner?.name??"",lord:p.role==="主公",
       reserve:c.benches[p.seat].map(h=>h.name),entering:c.entering[p.seat]?.name??"",
       visible:c.visible[p.seat],tokens:c.tokens[p.seat],changes:g.changes[p.seat]})),
   };

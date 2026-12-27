@@ -1,4 +1,6 @@
 import { enableHeroPilot,pilotVersion } from "../content/hero-pilot.ts";
+import {enableRankedPilot,rankedVersion} from "../content/ranked.ts";
+import {rankedById,rankedPairs} from "../standard/ranked.ts";
 import { pilotIdentity,pilotKeys } from "../standard/hero-pilot.ts";
 import { localRulePack } from "../content/selected.ts";
 import { chooseBotAction } from "../engine/bot.ts";
@@ -34,7 +36,8 @@ export function load(text: string) {
   if (text.length > 12_000_000) throw new Error("Save too large");
   const { scenario } = JSON.parse(text);
   const key=pilotKey(scenario);
-  const layout = key?pilotIdentity(5,key,localRulePack):layouts.find(l => l.id === scenario)??contestById(scenario,localRulePack);
+  const layout = rankedById(scenario)??(key?pilotIdentity(5,key,localRulePack):
+    layouts.find(l => l.id === scenario)??contestById(scenario,localRulePack));
   if (!layout) throw new Error("Unknown save format");
   return restore(layout, text);
 }
@@ -92,6 +95,10 @@ export function draftBots(m: Match) {
 }
 
 export function startTable(index: number, seed: number,opener=0) {
+  if(enableRankedPilot && layouts[index]?.contest==="pairs"){
+    if(opener || localRulePack!==undefined)throw Error("Ranked pilot requires standard rules and no bids");
+    return draftBots(newMatch(rankedPairs(rankedVersion),seed));
+  }
   const game=enableHeroPilot && index===1?pilotIdentity(5,pilotVersion,localRulePack):layouts[index];
   if(opener && game.contest!=="auction")throw new Error("Unexpected bid");
   return draftBots(newMatch(opener?contest("auction",localRulePack,opener):game, seed));

@@ -51,6 +51,7 @@ export function openContest(g:Game) {
     c.intel[map[5]][c.disguise]="反贼";
   }
   const all:General[]=[...roster];
+  if(g.scenario.ranked)all.push(g.scenario.ranked);
   shuffle(g,all);
   const pool=g.players.map(():General[]=>[]);
   if(plan.kingdoms) {

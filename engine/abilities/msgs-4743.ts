@@ -1,4 +1,5 @@
 import type {Effect,Game,Option,Player} from "../model.ts";
+import {pilotMode} from "../contest/pilot.ts";
 import {publicName,seatOrder} from "../rules.ts";
 import {statusChange} from "../status.ts";
 import {emit,pick} from "../zones.ts";
@@ -28,7 +29,7 @@ function resolveFleet(g:Game,s:ReturnType<typeof fleetPhase>,seq:number,id:strin
     return p.life!=="alive" || (build?!Object.values(p.equipment).length:!p.linked);
   }))return false;
   s.used.push(id);
-  const origin=g.scenario.identity && g.players[actor].general?.versionKey===wangJun.versionKey ?
+  const origin=pilotMode(g,wangJun.versionKey) && g.players[actor].general?.versionKey===wangJun.versionKey ?
     {versionKey:s.versionKey,skillId:id,sourceId:"printed" as const,branchId:"base"}:undefined;
   emit(g,{type:"skill",actor,name:build?"筑舰":"断索",...(origin?{origin}:{})});
   // Remove every link before the first hit. Stack resolves last in first out.
@@ -54,7 +55,7 @@ function candidates(g:Game,id:string){
 }
 
 export function fleetActions(g:Game,p:Player){
-  if(!g.scenario.identity || p.general?.versionKey!==wangJun.versionKey ||
+  if(!pilotMode(g,wangJun.versionKey) || p.general?.versionKey!==wangJun.versionKey ||
      p.life!=="alive" || p.seat!==g.turn.seat || g.turn.phase!=="play")return [];
   return fleetSkills.filter(x=>has(p,x.key) && !g.turn.flags.includes(x.key) &&
     candidates(g,x.id).length>=x.min).map(x=>x.key);

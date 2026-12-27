@@ -1,4 +1,5 @@
 import type {Effect,Game,Option,Player} from "../model.ts";
+import {pilotMode} from "../contest/pilot.ts";
 import {publicName} from "../rules.ts";
 import {emit,pick} from "../zones.ts";
 import {has} from "./loadout.ts";
@@ -16,7 +17,7 @@ function announce(g:Game,actor:number,index:number,branchId:string){
 }
 
 export function recordShizhi(g:Game,p:Player,id:number,as?:string,materials?:readonly number[]){
-  if(g.scenario.identity && p.general?.versionKey===zhangNi && p.hp===1 && !materials &&
+  if(pilotMode(g,zhangNi) && p.general?.versionKey===zhangNi && p.hp===1 && !materials &&
     g.scenario.cards[id].name==="闪" && (as==="杀" || as==="火杀"))announce(g,p.seat,1,"base");
 }
 
@@ -24,7 +25,7 @@ function targets(g:Game,p:Player){
   return g.players.filter(t=>t!==p && t.life==="alive");
 }
 export function rongReady(g:Game,p:Player){
-  return !!g.scenario.identity && p.general?.versionKey===zhangNi && has(p,rongKey) &&
+  return pilotMode(g,zhangNi) && p.general?.versionKey===zhangNi && has(p,rongKey) &&
     g.turn.phase==="play" && g.turn.seat===p.seat && p.life==="alive" &&
     !g.turn.flags.includes(rongKey) && targets(g,p).length>0;
 }

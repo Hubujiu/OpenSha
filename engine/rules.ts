@@ -1,4 +1,5 @@
 import {canMuster} from "./abilities/pilot-windows.ts";
+import {pilotMode} from "./contest/pilot.ts";
 import {musterSkill} from "./abilities/pilot-contract.ts";
 import {rongKey,zhangNi} from "./abilities/rong-binding.ts";
 import {rongReady} from "./abilities/rong.ts";
@@ -292,7 +293,7 @@ function materials(g: Game, p: Player, q: Prompt) {
   const list: { card: number; as?: string; materials?: number[] }[] = [];
   const ids = [...p.hand, ...p.storage];
   const forced=g.scenario.training && (has(p,"武神") || g.turn.fury && has(p,"龙怒"))?new Set<number>():null;
-  const rong=g.scenario.identity && p.general?.versionKey===zhangNi;
+  const rong=pilotMode(g,zhangNi) && p.general?.versionKey===zhangNi;
   const alternate=rong || listens(g.rules.rules,"@cardName")?new Map<number,Card>():null;
   const v=alternate?snapshot(g):undefined;
   for (const card of ids) {
