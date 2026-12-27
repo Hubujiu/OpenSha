@@ -60,3 +60,25 @@ test('corrupt, unknown and unverified terminal state, orphan marker, local/globa
 
 test('two concurrent CLI processes cannot both create journals from a clear directory',async()=>{const t=setup();try{const start=(j,o)=>new Promise((resolve,reject)=>{const p=spawn(process.execPath,args(t,t.p,j,o));let out='',err='';p.stdout.on('data',x=>out+=x);p.stderr.on('data',x=>err+=x);p.on('error',reject);p.on('close',status=>resolve({status,out,err}));});const results=await Promise.all([start(t.a,t.oa),start(t.b,t.ob)]);assert.deepEqual(results.map(x=>x.status).sort(),[0,2]);const p=inspectCLI(t,false);assert.equal(p.journals.length,1);assert.equal(readdirSync(t.journalDir).filter(n=>n.endsWith('.dispatch-journal.json')).length,1);}finally{cleanup(t)}});
 test('old terminal without seal remains blocked until exact trusted recovery, never treats missing abort proof as verified',()=>{const t=setup();try{let x=prepareA(t);x=advanceA(t,x);t.oa.receipt={taskId:t.a.taskId,actionId:x.action.actionId,status:'failed',side:'roster',observedAt:at,evidenceSha256:proof};x=advanceA(t,x);delete t.oa.receipt;t.oa.resolution={kind:'verified-aborted',taskId:t.a.taskId,coordinatorConfirmed:true,evidenceSha256:proof,observedAt:at};x=advanceA(t,x);assert.equal(x.state.phase,'aborted');unlinkSync(join(t.journalDir,x.journalFile+'.guard.json'));blocked(run(t,t.p,t.b,t.ob),'unverified-journal-seal');let y=advanceA(t,x);assert.equal(y.state.phase,'aborted');assert.equal(y.action.sideEffect,false);inspectCLI(t,true);const path=join(t.journalDir,x.journalFile);let invalid=JSON.parse(readFileSync(path));delete invalid.abortReceipt;writeFileSync(path,JSON.stringify(invalid));blocked(run(t,t.p,t.b,t.ob),'unverified-abort-receipt');}finally{cleanup(t)}});
+
+test('private snapshot across rollback: both files preserved, fresh directory blocks B and exact A can inspect pending action',async()=>{
+ const {capture,verify,restore}=await import('./snapshot.mjs');const t=setup();try{
+ let x=prepareA(t);x=oneCAS(t,x);x=advanceA(t,x);assert.equal(x.action.kind,'cas-handoff');
+ const snap=capture(t.journalDir);assert.equal(snap.files,2);assert.equal(verify(snap.bytes,snap.sha256).size,2);
+ const original=t.journalDir;t.journalDir=join(t.temp,'recovered');const r=restore(t.journalDir,snap.bytes,snap.sha256);assert.equal(r.readyForNewScope,false);assert.ok(r.journals[0].sealed);
+ for(const n of readdirSync(original))assert.deepEqual(readFileSync(join(original,n)),readFileSync(join(t.journalDir,n)));
+ blocked(run(t,t.p,t.b,t.ob),'unresolved-journal');const y=advanceA(t,x);assert.equal(y.action.sideEffect,false);assert.equal(y.action.kind,'observe-cas-receipt');
+ assert.throws(()=>restore(t.journalDir,snap.bytes,snap.sha256),/EEXIST/);
+ }finally{cleanup(t)}
+});
+test('snapshot rejects corruption, missing files, unknown paths, stale or missing trusted digest; capture refuses damaged directory',async()=>{
+ const {capture,verify,restore}=await import('./snapshot.mjs');const t=setup();try{
+ const x=prepareA(t),snap=capture(t.journalDir),p=JSON.parse(snap.bytes);
+ const reject=doc=>{const b=Buffer.from(JSON.stringify(doc));assert.throws(()=>verify(b,sha(b)));};
+ reject({...p,files:p.files.slice(0,1)});reject({...p,files:[p.files[0],p.files[0]]});reject({...p,files:[...p.files,{...p.files[0],name:'../escape'}]});
+ reject({...p,files:p.files.map((f,i)=>i?f:{...f,base64:f.base64+'x'})});
+ assert.throws(()=>verify(snap.bytes,'b'.repeat(64)),/digest/);assert.throws(()=>verify(snap.bytes),/digest/);
+ const y=advanceA(t,x);const newer=capture(t.journalDir);assert.notEqual(newer.sha256,snap.sha256);assert.throws(()=>restore(join(t.temp,'stale'),snap.bytes,newer.sha256),/digest/);
+ unlinkSync(join(t.journalDir,y.journalFile+'.guard.json'));assert.throws(()=>capture(t.journalDir),/damage/);blocked(run(t,t.p,t.b,t.ob),'unverified-journal-seal');
+ }finally{cleanup(t)}
+});

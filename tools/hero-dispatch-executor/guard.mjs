@@ -31,6 +31,36 @@ function stateProblem(s,name){
   if(s.phase==='aborted'&&(!s.abortReceipt||s.abortReceipt.coordinatorConfirmed!==true||!hash(s.abortReceipt.evidenceSha256)||!time(s.abortReceipt.observedAt)||last!=='coordinator-confirmed-abort'))return 'unverified-abort-receipt';
   return null;
 }
+function markerMatches(mark,name,s,stateSha256){
+  return mark.schema==='opensha.dispatch-journal-seal/1'&&mark.file===name&&mark.taskId===s.taskId&&mark.mode===s.mode&&mark.phase===s.phase&&mark.stateSha256===stateSha256;
+}
+export function validateJournalSnapshotFiles(files){
+  if(!(files instanceof Map)||!files.size)throw Error('empty journal snapshot is not recovery evidence');
+  for(const [name,bytes] of files){
+    if(name.endsWith(markerSuffix)){
+      const stateName=name.slice(0,-markerSuffix.length);
+      if(!journal.test(stateName)||!files.has(stateName))throw Error('orphan or unknown snapshot sidecar');
+      continue;
+    }
+    if(!journal.test(name))throw Error('unknown snapshot entry');
+    const s=object(bytes),problem=stateProblem(s,name);
+    if(problem)throw Error(problem);
+    const mark=files.get(name+markerSuffix);
+    if(!mark||!markerMatches(object(mark),name,s,digest(bytes)))throw Error('unverified snapshot journal seal');
+  }
+}
+export function captureJournalSnapshotFiles(journalDir){
+  const dir=resolve(journalDir),lock=resolve(dir,globalLock);
+  if(!lstatSync(dir).isDirectory())throw Error('not a regular journal directory');
+  mkdirSync(lock,{mode:0o700});
+  try{
+    const r=report(dir,true);
+    if(r.blockers.some(b=>b.kind!=='unresolved-journal'))throw Error('journal directory has damage, unknown entries or local locks; reconcile first');
+    const files=new Map(readdirSync(dir).sort().filter(n=>n!==globalLock).map(n=>[n,regularBytes(dir,n)]));
+    validateJournalSnapshotFiles(files);
+    return files;
+  }finally{rmdirSync(lock);}
+}
 function report(dir,ignoreOwnedGlobal=false){
   const blockers=[],journals=[];let names;
   try{if(!lstatSync(dir).isDirectory())throw Error('not a private regular directory');names=readdirSync(dir).sort()}catch(e){
@@ -51,7 +81,7 @@ function report(dir,ignoreOwnedGlobal=false){
     const row={file:name,taskId:m[1],mode:m[2],phase:typeof s?.phase==='string'&&phases.has(s.phase)?s.phase:null,stateSha256:bytes?digest(bytes):null,structurallyValid:!problem,sealed:false};journals.push(row);
     if(problem){blockers.push({kind:problem,file:name,taskId:m[1]});continue;}
     try{
-      const mark=object(regularBytes(dir,name+markerSuffix));row.sealed=mark.schema==='opensha.dispatch-journal-seal/1'&&mark.file===name&&mark.taskId===m[1]&&mark.mode===m[2]&&mark.phase===s.phase&&mark.stateSha256===row.stateSha256;
+      const mark=object(regularBytes(dir,name+markerSuffix));row.sealed=markerMatches(mark,name,s,row.stateSha256);
     }catch{}
     if(!row.sealed)blockers.push({kind:'unverified-journal-seal',file:name,taskId:m[1]});
     if(!terminal.has(s.phase))blockers.push({kind:'unresolved-journal',file:name,taskId:m[1],phase:s.phase});
