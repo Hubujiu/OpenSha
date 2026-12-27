@@ -1,0 +1,130 @@
+{
+  "unit_key": "msgs-12409",
+  "version_key": "msgs-12409-classic",
+  "owner": "H2",
+  "batch": "C18",
+  "handoff": "https://github.com/Hubujiu/OpenSha/pull/15#issuecomment-8117807716",
+  "ledger": "a0573b7e52b5981dfb6a335501daa52065ff1c9b",
+  "implementation": "9cd91073952c388377d773775adebc87d72b1f84",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待核",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "hero": "界吴懿",
+  "version": "经典",
+  "faction": "蜀",
+  "gender": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "modes": [
+    "身份"
+  ],
+  "page": "https://wiki.biligame.com/msgs/界吴懿",
+  "revision": 35968,
+  "profile": "吴懿字子远，随刘焉入蜀，后为刘备效力。他与魏延出兵阳谿，后来又领兵镇守汉中。游戏中的吴懿习惯把辎重留给后队，轻骑只带一夜干粮，趁敌人还在盘算山路远近时赶到阵前。",
+  "profile_source": "《三国志》蜀书·二主妃子传、魏延传、杨戏传",
+  "skills": [
+    {
+      "skillId": "sk-12410",
+      "name": "奔袭",
+      "url": "https://wiki.biligame.com/msgs/奔袭/界吴懿",
+      "revision": 21691,
+      "module": "engine/abilities/h2/benxi.ts"
+    }
+  ],
+  "portrait": {
+    "artist": "鬼画府",
+    "file": "https://wiki.biligame.com/msgs/文件:界吴懿-经典形象.jpg",
+    "file_revision": 20815,
+    "input_1": "https://patchwiki.biligame.com/images/msgs/b/b7/6yn1i142614otdu5wkuukgxnqn0cs32.jpg",
+    "reference_sha256": "ef903516bb3eac1c47e5f5d66e53adcd86897b9483931f6bca38da366e15f444",
+    "input_2": ".agents/skills/opensha-art/references/studio-sun.png",
+    "first_draft": "需修，单图自设稿废弃",
+    "review": "仅限本地，改编分发权待核，未拆人物和纸底",
+    "comparison": "恢复右向骑马、红缨金盔、横刀握缰、落日尘土和后队。盔饰更亮，马口较完整，尘土颗粒偏多。",
+    "layout_sha256": "1c9ba698ce55e060c0ced27d2baa4012690c33128a7a96604649c5b342ce2e56",
+    "alpha_margins_ltrb": [
+      41,
+      63,
+      41,
+      103
+    ],
+    "local_pair": "界吴懿-layout-pair.jpg",
+    "pair_sha256": "d3e9b9716d2572fd9262ad2917fc7922b7cd578b23e6fd7b964dba7b70b1abca",
+    "preview_sha256": "ddf91a887cf3ca2f51cb5decaff55bfc13c9062de31beada9006a9653160c164"
+  },
+  "voice": "Sound 内容政策阻止保存声线，无录音",
+  "lines": [
+    {
+      "work_item": "msgs-12409-classic-intro",
+      "address": {
+        "versionKey": "msgs-12409-classic",
+        "kind": "intro",
+        "branchId": "base",
+        "sourceId": "hero"
+      },
+      "trigger": "公开入场一次",
+      "subtitle": "山口风紧，换上轻骑。",
+      "take": 1,
+      "approved": false,
+      "delivery": null
+    },
+    {
+      "work_item": "msgs-12409-classic-sk-12410",
+      "address": {
+        "versionKey": "msgs-12409-classic",
+        "kind": "skill",
+        "branchId": "base",
+        "sourceId": "printed",
+        "skillId": "sk-12410"
+      },
+      "trigger": "阶段开始弃牌已支付",
+      "subtitle": "卸了辎重，抄近道！",
+      "take": 1,
+      "approved": false,
+      "delivery": null
+    },
+    {
+      "work_item": "msgs-12409-classic-death",
+      "address": {
+        "versionKey": "msgs-12409-classic",
+        "kind": "death",
+        "branchId": "base",
+        "sourceId": "hero"
+      },
+      "trigger": "确认阵亡",
+      "subtitle": "前锋，走慢些……",
+      "take": 1,
+      "approved": false,
+      "delivery": null
+    },
+    {
+      "work_item": "msgs-12409-classic-win",
+      "address": {
+        "versionKey": "msgs-12409-classic",
+        "kind": "win",
+        "branchId": "base",
+        "sourceId": "hero"
+      },
+      "trigger": "终局胜者",
+      "subtitle": "封住隘口，接应后军！",
+      "take": 1,
+      "approved": false,
+      "delivery": null
+    }
+  ],
+  "exclusions": "仅公开、已提交且版本、来源、分支完全匹配。隐藏、取消、预选、濒死、获救、恢复历史、失败、平局与无独立状态事件均不播。",
+  "evidence": "../H2.md",
+  "blockers": [
+    "无原图改编分发凭据",
+    "未接入 E1/E2/E3、身份存档与 Lean 回放",
+    "未独立复核",
+    "缺四条录音"
+  ]
+}
