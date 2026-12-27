@@ -1,3 +1,4 @@
+import {skipDraw} from "./abilities/h2/wurong.ts";
 import { returnSkill } from "./abilities/seizure.ts";
 import { creditDiscard,planPursuit } from "./abilities/endurance.ts";
 import { enterCamp } from "./abilities/camp.ts";
@@ -131,6 +132,11 @@ function enter(g: Game, phase: Phase, checked = false) {
     dispatch(g,{point:"弃牌阶段结束时",actor,amount});
     if(amount)dispatch(g,{point:"失去牌后",actor,amount});
   };
+  if(phase==="draw" && g.rongSkips?.includes(actor)){
+    g.rongSkips=g.rongSkips.slice();
+    skipDraw(g.rongSkips,actor);
+    if(!g.turn.skipped.includes(phase))g.turn.skipped.push(phase);
+  }
   if (g.turn.skipped.includes(phase)) {
     afterDiscard();
     emit(g, { type: "skip", actor, phase });
@@ -270,6 +276,7 @@ function fork(g: Game): Game {
     ...(g.clashes?{clashes:[]}:{}),
     ...(g.stratagem?{stratagem:undefined}:{}),
     ...(g.disarms?{disarms:[]}:{}),
+    ...(g.rongResult?{rongResult:undefined}:{}),
     ...(g.hits?{hits:[]}:{}),
     ...(g.settledHits?{settledHits:[]}:{}),
     ...(g.tokens?{tokens:[]}:{}),

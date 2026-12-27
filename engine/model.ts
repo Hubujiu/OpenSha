@@ -241,6 +241,7 @@ export type Effect =
   | { kind: "stars"; actor: Seat; remaining: CardId[]; top: CardId[]; bottom: CardId[];
       look?: number; keep?: number; title?: string; repeat?:boolean }
   | { kind: "bequeath"; actor: Seat; left: number; ids?: CardId[] }
+  | import("./abilities/rong.ts").RongChoice
   | { kind:"grantCommit"; actor:Seat; cards:number[] }
   | { kind: "fleetCommit"; actor:Seat; name:string; targets:Seat[] }
   | { kind: "selectSkill"; name: string; actor: Seat; cards: CardId[]; targets: Seat[] }
@@ -293,6 +294,8 @@ export type EventData =
 export type GameEvent = EventData & { seq: number; turn: number };
 
 export interface Game {
+  rongResult?:{target:number;branch:string};
+  rongSkips?:number[];
   atlasRank?: number;
   seed: number;
   scenario: Scenario;

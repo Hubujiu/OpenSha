@@ -1,3 +1,4 @@
+import {rongAt} from "./tests/rong-pilot.ts";
 import {atlasAt} from "./tests/atlas-pilot.ts";
 import {open,expect,test} from "nsh/test";
 import {newMatch,encode,submit} from "./engine/match.ts";
@@ -43,4 +44,20 @@ test("[sk-4368] 裴秀 · resume a deal and save the confirmed 爵制 payment",a
   expect(encode(saved)).toBe(encode(atlasAt(1,21)));
   expect(saved.state.players[0].hand).toEqual([105]);
   expect(saved.state.atlasRank).toBe(8);
+});
+
+test("[sk-13244] 界张嶷 · resume after sealed choices and complete the blind exchange",async()=>{
+  const m=rongAt(1,9,2);
+  const app=await open("./App.tsx",{width:1280,height:720,clock:{time:1},storage:{[SAVE_KEY]:encode(m)}});
+  await app.press("启动游戏");
+  await app.waitFor("id:resume");
+  await app.press("id:resume");
+  await app.waitFor("id:board");
+  await app.press("id:choice-0");
+  await app.press("id:choice-0");
+  await app.press("id:choice-0");
+  await app.waitUntil(()=>JSON.parse(app.storage()[SAVE_KEY]).moves.length===12);
+  const saved=load(app.storage()[SAVE_KEY]);
+  expect(saved.state.players[1].hand.length).toBe(5);
+  expect(saved.state.events.filter(e=>e.type==="skill" && e.origin?.branchId==="exchange")).toHaveLength(1);
 });

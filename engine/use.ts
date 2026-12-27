@@ -1,3 +1,4 @@
+import {recordShizhi} from "./abilities/rong.ts";
 import {atlasFree,recordAtlas} from "./abilities/msgs-4367.ts";
 import { freeThunder,heartStrike } from "./abilities/filters.ts";
 import { dragon } from "./abilities/soul.ts";
@@ -144,6 +145,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
     emit(g,{type:"skill",actor,name:"急袭"});
   if(!prepaid)for (const id of physical) move(g,id,detach(g,owner,id,id===physical[0]),table);
   emit(g, { type: "play", actor, card, target: u.target, as: u.as, extra: u.extra });
+  if(actor===payer)recordShizhi(g,p,card,u.as,input.materials);
   recordAtlas(g,p,physical);
 }
 

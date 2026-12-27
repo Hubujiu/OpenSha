@@ -1,3 +1,4 @@
+import {rongSkills,zhangNi} from "../engine/abilities/rong-binding.ts";
 import type {General,Scenario} from "../engine/cards.ts";
 import {pilotRoster} from "../engine/generated.ts";
 import {heroRegistry} from "../engine/hero-registry.ts";
@@ -17,6 +18,7 @@ export const pilotRegistry=heroRegistry([
 ]);
 
 const active=new Map<string,readonly string[]>([
+  [zhangNi,rongSkills.map(s=>s.key)],
   [peiXiu.versionKey,atlasSkills.map(s=>s.key)],
   [wangJun.versionKey,fleetSkills.map(s=>s.key)],
 ]);

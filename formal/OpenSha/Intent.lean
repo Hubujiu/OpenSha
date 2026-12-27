@@ -78,7 +78,8 @@ def red (s : Frame) (id : Nat) := suit s id == 1 || suit s id == 3
 create equipment or alter the ownership ledger of the original card. -/
 def aliasOf (s : Frame) (p : Person) (id : Nat) :=
   let raw := Deck.face id
-  if held p id && s.book.any (·.point == "@cardName") then
+  if p.general == "msgs-13237-classic" && p.hp == 1 && raw == "闪" then "杀"
+  else if held p id && s.book.any (·.point == "@cardName") then
     let e := Ruleset.Signal.mk "@cardName" s.actor none raw (family raw) 0 none
     let code := Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length)
       s.rulesView e ⟨0,21⟩ 0
@@ -338,7 +339,9 @@ def activate (s : Frame) (p : Person) (name : String) :=
   else if name = "激将" then p.role == 0 && has p name && s.callAllowed
   else !s.flags.contains name &&
     (if name = "木牛流马" then p.treasure && !p.hand.isEmpty
-     else grantReady s p name || fleetReady s p name || (has p name && ["苦肉","制衡","仁德","反间","青囊","结姻","离间"].contains name) ||
+     else (name == "msgs-13237-classic/sk-13244" && p.general == "msgs-13237-classic" &&
+       s.actor == s.owner && (s.people.filter (·.life == 0)).length > 1) ||
+       grantReady s p name || fleetReady s p name || (has p name && ["苦肉","制衡","仁德","反间","青囊","结姻","离间"].contains name) ||
        s.book.any fun r => name == activatedName r.id && canInvoke s r.id)
 
 def cardOrSkill (s : Frame) (p : Person) (c : Command) : Bool :=

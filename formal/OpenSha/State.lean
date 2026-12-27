@@ -181,6 +181,8 @@ structure Frame where
   atlasRank : Nat
   atlasWine : Nat
   borrowUse : Bool
+  rongBranch : String
+  rongTarget : Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
 namespace Frame

@@ -1,3 +1,4 @@
+import {recordShizhi} from "./abilities/rong.ts";
 import { wonClash } from "./abilities/seizure.ts";
 import { dragon } from "./abilities/soul.ts";
 import { wisdom } from "./abilities/slots.ts";
@@ -77,6 +78,7 @@ export function answer(g: Game, q: Response, reply: Reply | null,prepaid=false) 
     commit(g, { actor, card: reply.card, as: reply.as, materials: reply.materials, target: q.target }, false,actor,false,prepaid);
     return;
   }
+  recordShizhi(g,p,reply.card,reply.as,reply.materials);
   if (q.kind === "assist" && (q.request.kind === "lordAttack" || q.request.kind === "borrow")) {
     // The ally pays the actual card. Its color, nature and materials remain
     // intact, but the lord is the user and the source of any damage.

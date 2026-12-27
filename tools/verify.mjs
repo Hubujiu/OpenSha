@@ -363,3 +363,4 @@ const {verifySelections}=await import("./verify-selections.mjs");
 verifySelections(runner,work);
 execFileSync(process.execPath,["tools/verify-hero-pilot.mjs"],{cwd:root,stdio:"inherit"});
 execFileSync(process.execPath,["tools/verify-atlas.mjs"],{cwd:root,stdio:"inherit"});
+execFileSync(process.execPath,["tools/verify-rong.mjs"],{cwd:root,stdio:"inherit"});

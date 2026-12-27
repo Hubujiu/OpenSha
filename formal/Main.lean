@@ -13,6 +13,7 @@ def validate (t : Transcript) (complete : Bool) : Except String Frame := do
   if let some last := result then
     unless Fleet.check t.initial none t.moves do throw "invalid fleet selection or settlement"
     unless Atlas.check t.initial t.moves do throw "invalid atlas history or payment"
+    unless Rong.walk t.initial .idle t.moves do throw "invalid sealed order or reply"
     return last
   -- Only the failure path is replayed for a human-readable diagnostic.
   unless Kernel.opening t.initial do

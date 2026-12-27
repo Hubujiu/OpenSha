@@ -1,3 +1,4 @@
+import {rongKey,zhangNi} from "./abilities/rong-binding.ts";
 import { aliasOf,permission,hasPolicy,decide,inRange,rangeModified } from "./ruleset/permissions.ts";
 import { afterPayment, statQuery, activeName, canInvoke, distanceQuery } from "./ruleset/core.ts";
 import type { View } from "./ruleset/language.ts";
@@ -27,7 +28,7 @@ function material(s: Frame, p: Person, c: Command): boolean {
   if (c.costs.length !== 1) return false;
   const i = c.costs[0];
   const [raw,group,ink] = catalog[i];
-  const name=held(p,i) && s.book.some(r=>r.point==="@cardName")?
+  const name=p.general===zhangNi && p.hp===1 && raw==="闪"?"杀":held(p,i) && s.book.some(r=>r.point==="@cardName")?
     aliasOf(s.book,rulesView(s),s.actor,{name:raw,family:families[group]}):raw;
   if(c.kind===3)return !c.name && held(p,i) && name==="铁索连环";
   const suit=s.book.some(r=>r.point==="@suit")?
@@ -114,6 +115,7 @@ function activate(s: Frame, p: Person, name: string) {
   if (s.prompt === 5) return lord && (name === "护驾" && s.demand === 1 || name === "激将" && s.demand === 2);
   if (name === "激将") return lord;
   if (s.flags.includes(name)) return false;
+  if(name===rongKey)return p.general===zhangNi && s.actor===s.owner && s.people.some(t=>t!==p && t.life===0);
   if(name===grantKey){
     if(p.general!==peiXiu.versionKey || s.actor!==s.owner)return false;
     const view=rulesView(s);

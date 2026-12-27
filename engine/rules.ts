@@ -1,3 +1,6 @@
+import {rongKey,zhangNi} from "./abilities/rong-binding.ts";
+import {rongReady} from "./abilities/rong.ts";
+import {shizhi} from "./abilities/h2/wurong.ts";
 import { grantKey } from "./abilities/atlas-binding.ts";
 import { atlasFree,grantReady } from "./abilities/msgs-4367.ts";
 import { fleetActions } from "./abilities/msgs-4743.ts";
@@ -287,7 +290,8 @@ function materials(g: Game, p: Player, q: Prompt) {
   const list: { card: number; as?: string; materials?: number[] }[] = [];
   const ids = [...p.hand, ...p.storage];
   const forced=g.scenario.training && (has(p,"武神") || g.turn.fury && has(p,"龙怒"))?new Set<number>():null;
-  const alternate=listens(g.rules.rules,"@cardName")?new Map<number,Card>():null;
+  const rong=g.scenario.identity && p.general?.versionKey===zhangNi;
+  const alternate=rong || listens(g.rules.rules,"@cardName")?new Map<number,Card>():null;
   const v=alternate?snapshot(g):undefined;
   for (const card of ids) {
     const raw=g.scenario.cards[card];
@@ -297,7 +301,7 @@ function materials(g: Game, p: Player, q: Prompt) {
       list.push(raw.name===strike?{card}:{card,as:strike});
       continue;
     }
-    const name=v?aliasOf(g.rules.rules,v,p.seat,raw):raw.name;
+    const name=rong?shizhi(zhangNi,p,raw.name):v?aliasOf(g.rules.rules,v,p.seat,raw):raw.name;
     const shape=name===raw.name?undefined:g.scenario.cards.find(c=>c.name===name);
     if(shape)alternate!.set(card,shape);
     if(!exhausted(g) || (shape??raw).name!=="桃")list.push(shape?{card,as:shape.name}:{card});
@@ -347,6 +351,7 @@ function activeSkills(g: Game, p: Player) {
   const males = others.filter(t => shownGeneral(t)?.gender === "男");
   const own = p.hand.length + Object.keys(p.equipment).length;
   const ready = (name: string) => has(p, name) && !g.turn.flags.includes(name);
+  if(rongReady(g,p))out.push(rongKey);
   if(grantReady(g,p))out.push(grantKey);
   if (p.general?.versionKey)out.push(...fleetActions(g,p));
   if (ready("苦肉")) out.push("苦肉");

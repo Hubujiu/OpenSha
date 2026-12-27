@@ -99,6 +99,9 @@ export function checkScenario(s: Scenario) {
   for(const h of s.identity?.generals??[]){
     const pilot=pilotRoster.find(row=>row.name===(h.versionKey??h.name));
     if(!pilot && h.versionKey===undefined)continue;
+    if(h.versionKey==="msgs-13237-classic" && book.rules.some(r=>
+      ["@cardName","@canGain","@canGift","@canPay"].includes(r.point)))
+      throw new Error("Unsupported Wurong overrides");
     if(h.versionKey==="msgs-4367-classic" && book.rules.some(r=>r.point==="@rank"))
       throw new Error("Atlas does not support modified ranks");
     if(!pilot || pilot.name!==h.versionKey || h.portable!==undefined ||
