@@ -333,3 +333,10 @@ run_cmd do
 #print axioms OpenSha.Jingxie.upgraded_reach
 #print axioms OpenSha.Jingxie.old_reach
 #print axioms OpenSha.PhysicalOverlay.Jingxie.confirm_exact
+
+#print axioms OpenSha.PhysicalOverlay.Jingxie.shield_old
+#print axioms OpenSha.PhysicalOverlay.Jingxie.shield_heart
+#print axioms OpenSha.PhysicalOverlay.Jingxie.shield_diamond
+#print axioms OpenSha.PhysicalOverlay.Jingxie.shield_mixed_heart
+#print axioms OpenSha.PhysicalOverlay.Jingxie.shield_ignored
+#print axioms OpenSha.PhysicalOverlay.Jingxie.shield_not_slash

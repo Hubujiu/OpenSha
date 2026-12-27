@@ -252,5 +252,23 @@ theorem ready_owner {h : Host} (yes : ready h = true) : h.version = 2457 ∧ h.s
     0 < h.turn ∧ h.play = true ∧ h.alive = true ∧ h.visible = true ∧ h.standard = true := by
   simpa [ready,Bool.and_eq_true,and_assoc] using yes
 
+-- Publisher-sourced shield immunity over the *effective* material suits.
+-- The existing black-color path is unchanged. A heart suit is asserted
+-- only for a single material; not inferred from a multi-card red use.
+def shieldBlocks (active slash upgraded : Bool) (suits : List Nat) : Bool :=
+  active && slash && !suits.isEmpty && (suits.all (fun i => i == 0 || i == 2) || upgraded && suits == [1])
+
+theorem shield_old (active slash : Bool) (suits : List Nat) :
+    shieldBlocks active slash false suits = (active && slash && !suits.isEmpty && suits.all (fun i => i == 0 || i == 2)) := by
+  simp [shieldBlocks]
+
+theorem shield_heart : shieldBlocks true true true [1] = true := by decide
+theorem shield_diamond : shieldBlocks true true true [3] = false := by decide
+theorem shield_mixed_heart : shieldBlocks true true true [1,1] = false := by decide
+
+theorem shield_ignored (slash upgraded : Bool) (suits : List Nat) : shieldBlocks false slash upgraded suits = false := by simp [shieldBlocks]
+
+theorem shield_not_slash (active upgraded : Bool) (suits : List Nat) : shieldBlocks active false upgraded suits = false := by simp [shieldBlocks]
+
 end Jingxie
 end OpenSha.PhysicalOverlay

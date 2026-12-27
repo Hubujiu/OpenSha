@@ -1,0 +1,493 @@
+{
+  "scope": "actual separate v2 shield trial, no default hero registration; formal armor result proof remains separate",
+  "formal": false,
+  "results": [
+    {
+      "seed": 17,
+      "steps": 173,
+      "winner": "主忠",
+      "traceSHA": "e6fa96ab85c1d3bd302da2f4ab549ffa363a1ca02ad3d37c6ea74e72df392190",
+      "saveSHA": "188199e76b455c1c15d044d57b181769b4dd933816a16a084066b5e6c324b272",
+      "lean": null,
+      "selected": true,
+      "upgrades": 1,
+      "restores": 1,
+      "stale": 1,
+      "transfer": 1,
+      "attacks": [
+        {
+          "at": 163,
+          "source": 1,
+          "target": 4,
+          "card": 35,
+          "suit": "♠",
+          "issuer": 4,
+          "bypass": false,
+          "armorActive": true,
+          "immune": true,
+          "damage": false
+        }
+      ]
+    },
+    {
+      "seed": 28,
+      "steps": 111,
+      "winner": "反贼",
+      "traceSHA": "83c3b8df3ef961909c30f211001f60066ede275baf12a531798079b4a6935c3b",
+      "saveSHA": "86aae9d1b2b41d84a4325e007e8b67c1896d012bf30b38b08ce40dbe9158e5ed",
+      "lean": null,
+      "selected": true,
+      "upgrades": 1,
+      "restores": 1,
+      "stale": 1,
+      "transfer": 1,
+      "attacks": [
+        {
+          "at": 89,
+          "source": 3,
+          "target": 2,
+          "card": 50,
+          "suit": "♥",
+          "issuer": 2,
+          "bypass": false,
+          "armorActive": true,
+          "immune": true,
+          "damage": false
+        },
+        {
+          "at": 103,
+          "source": 3,
+          "target": 2,
+          "card": 28,
+          "suit": "♦",
+          "issuer": 2,
+          "bypass": false,
+          "armorActive": true,
+          "immune": false,
+          "damage": false
+        }
+      ]
+    },
+    {
+      "seed": 44,
+      "steps": 412,
+      "winner": "主忠",
+      "traceSHA": "fe303364b5cbd4c0e09a69293ff47cec79d7b79a1b937302499a507c8fcbba0a",
+      "saveSHA": "dcaa042259b503a2d13d6ccf2c70eb9efc756a7c0032352c4c2886c2370427b4",
+      "lean": null,
+      "selected": true,
+      "upgrades": 1,
+      "restores": 1,
+      "stale": 1,
+      "transfer": 6,
+      "attacks": [
+        {
+          "at": 95,
+          "source": 4,
+          "target": 3,
+          "card": 10,
+          "suit": "♣",
+          "issuer": 3,
+          "bypass": false,
+          "armorActive": true,
+          "immune": true,
+          "damage": false
+        },
+        {
+          "at": 104,
+          "source": 2,
+          "target": 3,
+          "card": 74,
+          "suit": "♥",
+          "issuer": 3,
+          "bypass": false,
+          "armorActive": true,
+          "immune": true,
+          "damage": false
+        },
+        {
+          "at": 115,
+          "source": 4,
+          "target": 3,
+          "card": 3,
+          "suit": "♠",
+          "issuer": 3,
+          "bypass": false,
+          "armorActive": true,
+          "immune": true,
+          "damage": false
+        },
+        {
+          "at": 122,
+          "source": 2,
+          "target": 3,
+          "card": 88,
+          "suit": "♥",
+          "issuer": 3,
+          "bypass": false,
+          "armorActive": true,
+          "immune": true,
+          "damage": false
+        },
+        {
+          "at": 143,
+          "source": 4,
+          "target": 3,
+          "card": 22,
+          "suit": "♣",
+          "issuer": 3,
+          "bypass": false,
+          "armorActive": true,
+          "immune": true,
+          "damage": false
+        },
+        {
+          "at": 155,
+          "source": 2,
+          "target": 3,
+          "card": 94,
+          "suit": "♦",
+          "issuer": 3,
+          "bypass": false,
+          "armorActive": true,
+          "immune": false,
+          "damage": false
+        },
+        {
+          "at": 166,
+          "source": 4,
+          "target": 3,
+          "card": 24,
+          "suit": "♦",
+          "issuer": 3,
+          "bypass": false,
+          "armorActive": true,
+          "immune": false,
+          "damage": true
+        },
+        {
+          "at": 173,
+          "source": 2,
+          "target": 3,
+          "card": 25,
+          "suit": "♦",
+          "issuer": 3,
+          "bypass": false,
+          "armorActive": true,
+          "immune": false,
+          "damage": false
+        },
+        {
+          "at": 190,
+          "source": 2,
+          "target": 3,
+          "card": 71,
+          "suit": "♥",
+          "issuer": 3,
+          "bypass": false,
+          "armorActive": true,
+          "immune": true,
+          "damage": false
+        },
+        {
+          "at": 216,
+          "source": 2,
+          "target": 3,
+          "card": 147,
+          "suit": "♦",
+          "issuer": 3,
+          "bypass": false,
+          "armorActive": true,
+          "immune": false,
+          "damage": true
+        },
+        {
+          "at": 223,
+          "source": 4,
+          "target": 2,
+          "card": 4,
+          "suit": "♠",
+          "issuer": 3,
+          "bypass": false,
+          "armorActive": true,
+          "immune": true,
+          "damage": false
+        },
+        {
+          "at": 226,
+          "source": 1,
+          "target": 2,
+          "card": 7,
+          "suit": "♥",
+          "issuer": 3,
+          "bypass": false,
+          "armorActive": true,
+          "immune": true,
+          "damage": false
+        },
+        {
+          "at": 231,
+          "source": 1,
+          "target": 2,
+          "card": 36,
+          "suit": "♠",
+          "issuer": 3,
+          "bypass": false,
+          "armorActive": true,
+          "immune": true,
+          "damage": false
+        },
+        {
+          "at": 232,
+          "source": 1,
+          "target": 2,
+          "card": 23,
+          "suit": "♣",
+          "issuer": 3,
+          "bypass": false,
+          "armorActive": true,
+          "immune": true,
+          "damage": false
+        },
+        {
+          "at": 242,
+          "source": 1,
+          "target": 2,
+          "card": 21,
+          "suit": "♣",
+          "issuer": 3,
+          "bypass": false,
+          "armorActive": true,
+          "immune": true,
+          "damage": false
+        },
+        {
+          "at": 254,
+          "source": 1,
+          "target": 2,
+          "card": 20,
+          "suit": "♣",
+          "issuer": 3,
+          "bypass": false,
+          "armorActive": true,
+          "immune": true,
+          "damage": false
+        },
+        {
+          "at": 255,
+          "source": 1,
+          "target": 2,
+          "card": 2,
+          "suit": "♠",
+          "issuer": 3,
+          "bypass": false,
+          "armorActive": true,
+          "immune": true,
+          "damage": false
+        },
+        {
+          "at": 263,
+          "source": 4,
+          "target": 2,
+          "card": 28,
+          "suit": "♦",
+          "issuer": 3,
+          "bypass": false,
+          "armorActive": true,
+          "immune": false,
+          "damage": true
+        },
+        {
+          "at": 269,
+          "source": 1,
+          "target": 2,
+          "card": 38,
+          "suit": "♠",
+          "issuer": 3,
+          "bypass": false,
+          "armorActive": true,
+          "immune": true,
+          "damage": false
+        },
+        {
+          "at": 278,
+          "source": 4,
+          "target": 2,
+          "card": 10,
+          "suit": "♣",
+          "issuer": 3,
+          "bypass": false,
+          "armorActive": true,
+          "immune": true,
+          "damage": false
+        },
+        {
+          "at": 281,
+          "source": 1,
+          "target": 2,
+          "card": 38,
+          "suit": "♠",
+          "issuer": 3,
+          "bypass": false,
+          "armorActive": true,
+          "immune": true,
+          "damage": false
+        },
+        {
+          "at": 287,
+          "source": 4,
+          "target": 2,
+          "card": 33,
+          "suit": "♦",
+          "issuer": 3,
+          "bypass": false,
+          "armorActive": true,
+          "immune": false,
+          "damage": true
+        },
+        {
+          "at": 290,
+          "source": 1,
+          "target": 2,
+          "card": 43,
+          "suit": "♣",
+          "issuer": 3,
+          "bypass": false,
+          "armorActive": true,
+          "immune": true,
+          "damage": false
+        },
+        {
+          "at": 292,
+          "source": 1,
+          "target": 2,
+          "card": 25,
+          "suit": "♦",
+          "issuer": 3,
+          "bypass": false,
+          "armorActive": true,
+          "immune": false,
+          "damage": false
+        },
+        {
+          "at": 301,
+          "source": 1,
+          "target": 2,
+          "card": 40,
+          "suit": "♣",
+          "issuer": 3,
+          "bypass": true,
+          "armorActive": true,
+          "immune": false,
+          "damage": false
+        },
+        {
+          "at": 313,
+          "source": 1,
+          "target": 2,
+          "card": 8,
+          "suit": "♥",
+          "issuer": 3,
+          "bypass": true,
+          "armorActive": true,
+          "immune": false,
+          "damage": true
+        },
+        {
+          "at": 324,
+          "source": 4,
+          "target": 2,
+          "card": 14,
+          "suit": "♣",
+          "issuer": 3,
+          "bypass": false,
+          "armorActive": true,
+          "immune": true,
+          "damage": false
+        },
+        {
+          "at": 345,
+          "source": 1,
+          "target": 2,
+          "card": 21,
+          "suit": "♣",
+          "issuer": 3,
+          "bypass": true,
+          "armorActive": true,
+          "immune": false,
+          "damage": false
+        },
+        {
+          "at": 354,
+          "source": 4,
+          "target": 2,
+          "card": 30,
+          "suit": "♥",
+          "issuer": 3,
+          "bypass": false,
+          "armorActive": true,
+          "immune": true,
+          "damage": false
+        },
+        {
+          "at": 356,
+          "source": 1,
+          "target": 2,
+          "card": 28,
+          "suit": "♦",
+          "issuer": 3,
+          "bypass": true,
+          "armorActive": true,
+          "immune": false,
+          "damage": true
+        },
+        {
+          "at": 363,
+          "source": 4,
+          "target": 2,
+          "card": 6,
+          "suit": "♠",
+          "issuer": 3,
+          "bypass": false,
+          "armorActive": true,
+          "immune": true,
+          "damage": false
+        },
+        {
+          "at": 372,
+          "source": 4,
+          "target": 2,
+          "card": 13,
+          "suit": "♣",
+          "issuer": 3,
+          "bypass": false,
+          "armorActive": true,
+          "immune": true,
+          "damage": false
+        }
+      ]
+    }
+  ],
+  "mutants": [
+    {
+      "kind": "v2-loses-mode",
+      "sha": "a5466d7c5d1477f2f924deaff5a204af8bbecac19d2c82c51713d739243cd4fe",
+      "lean": null
+    },
+    {
+      "kind": "wrong-armor-id",
+      "sha": "882e09a91f695cbfec1a261eec12a36ced93606f9a7c8c2d6903fce402a4ef02",
+      "lean": null
+    },
+    {
+      "kind": "stale-shield-stamp",
+      "sha": "e8cc24f978111b01bbb2afc9c490dee3633187eb6bb688df6f08c09672a64731",
+      "lean": null
+    },
+    {
+      "kind": "decline-with-shield",
+      "sha": "cf2a424cd78b89d90e5b751a16e49566c4d15b8d5c47808fbeb3cc773ab267d8",
+      "lean": null
+    }
+  ]
+}

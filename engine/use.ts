@@ -1,3 +1,4 @@
+import {shieldSlashBlocked,upgradedShield} from "./abilities/jingxie-shield.ts";
 import {h4b2Target} from "./abilities/kuai.ts";
 import {markMao} from "./abilities/msgs-2828.ts";
 import {fumanUse} from "./abilities/ma-gift.ts";
@@ -238,7 +239,7 @@ export function validateTarget(g: Game, use: Use) {
   const armor = slash && item(g, g.players[actor], "weapon") === "青釭剑" ? null : item(g, t, "armor");
   const material = use.materials ?? [card];
   if ((g.scenario.training && e.kind==="invasion" && blocksRaid(t)) ||
-      (armor === "仁王盾" && slash && material.length > 0 && material.every(id => isBlack(printed(g,g.players[actor],id)))) ||
+      (armor === "仁王盾" && slash && shieldSlashBlocked(true,slash,material.map(id=>printed(g,g.players[actor],id).suit),upgradedShield(g,t))) ||
       (armor === "藤甲" && (e.kind === "invasion" || (e.kind === "attack" && (use.element??e.nature) === "normal")))) {
     emit(g, { type: "immune", actor: t.seat, card, as: use.as });
     return;

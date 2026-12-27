@@ -2,7 +2,8 @@ import type {Frame,Command} from "../kernel.ts";
 import {roster} from "../generated.ts";
 import {loadPack} from "../ruleset/pack.ts";
 const ownerKey="msgs-2457-classic",skillKey=ownerKey+"/sk-2458";
-const ids=[135,136] as const;
+const crossbowIds=[135,136] as const;
+const ids=(s:Frame)=>s.jingxie.shieldEnabled?[135,136,150]:crossbowIds;
 const baseBook=JSON.stringify(loadPack(true).rules);
 const nat=(n:number)=>Number.isSafeInteger(n)&&n>=0;
 const same=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b);
@@ -10,17 +11,17 @@ const legacy=new Set<string>(roster.map(p=>p.name));
 function standard(s:Frame){return s.people.length===5&&JSON.stringify(s.book)===baseBook&&s.people.filter(p=>p.general===ownerKey).length===1&&s.people.every(p=>p.general===ownerKey||legacy.has(p.general));}
 export function frameJingxieChoices(s:Frame):number[]{
  const p=s.people[s.actor];if(!standard(s)||s.turn===0||s.phase!==3||s.result!==0||s.actor!==s.owner||p?.general!==ownerKey||p.life!==0)return [];
- return ids.filter(id=>(p.hand.includes(id)||p.equipment.includes(id))&&!s.jingxie.issued.some(x=>x.card===id));
+ return ids(s).filter(id=>(p.hand.includes(id)||p.equipment.includes(id))&&!s.jingxie.issued.some(x=>x.card===id));
 }
-export function frameCrossbowRange(s:Frame,id:number|undefined,printed:number){return id!==undefined&&ids.some(x=>x===id)&&s.jingxie.issued.some(e=>e.card===id)?3:printed;}
+export function frameCrossbowRange(s:Frame,id:number|undefined,printed:number){return id!==undefined&&crossbowIds.some(x=>x===id)&&s.jingxie.issued.some(e=>e.card===id)?3:printed;}
 export function validJingxieFrame(s:Frame){
- const x=s.jingxie;if(!x||!Array.isArray(x.issued)||!Array.isArray(x.offer))return false;
+ const x=s.jingxie;if(!x||!Array.isArray(x.issued)||!Array.isArray(x.offer)||(x.shieldEnabled!==undefined&&x.shieldEnabled!==true))return false;
  if(!x.issued.length&&!x.offer.length)return true;
  if(s.revision===0||!standard(s))return false;
- if(!x.issued.every((e,i)=>ids.some(id=>id===e.card)&&nat(e.issuer)&&s.people[e.issuer]?.general===ownerKey&&nat(e.stamp)&&e.stamp>0&&e.stamp<=s.revision&&(i===0||x.issued[i-1].card<e.card)))return false;
+ if(!x.issued.every((e,i)=>ids(s).some(id=>id===e.card)&&nat(e.issuer)&&s.people[e.issuer]?.general===ownerKey&&nat(e.stamp)&&e.stamp>0&&e.stamp<=s.revision&&(i===0||x.issued[i-1].card<e.card)))return false;
  return !x.offer.length||s.prompt===2&&!s.keji&&s.count===x.offer.length+1&&same(x.offer,frameJingxieChoices(s));
 }
-function quiet(s:Frame,t:Frame){return t.turn===s.turn&&t.phase===3&&t.owner===s.owner&&t.actor===s.actor&&t.result===s.result&&
+function quiet(s:Frame,t:Frame){return t.jingxie.shieldEnabled===s.jingxie.shieldEnabled&&t.turn===s.turn&&t.phase===3&&t.owner===s.owner&&t.actor===s.actor&&t.result===s.result&&
  !t.transfers.length&&!t.ticks.length&&same(s.usage,t.usage)&&same(s.flags,t.flags)&&same(s.draw,t.draw)&&same(s.discard,t.discard)&&
  same(t.people,s.people.map(p=>({...p,changes:[],edits:[]})));}
 /** Real frame verification: every old command keeps the exact ledger;

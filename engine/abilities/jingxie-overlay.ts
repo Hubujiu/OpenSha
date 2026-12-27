@@ -13,6 +13,9 @@ import type {Overlay,Profile,Issued,Registry} from "./physical-overlay.ts";
 export const maJunVersion="msgs-2457-classic",jingxieKey=maJunVersion+"/sk-2458",qiaosiKey=maJunVersion+"/sk-2459";
 export const jingxieRevision=38463;
 export const maJunIdentity="identity-pilot-1-5-"+maJunVersion;
+// Separate explicit trial version: adding a candidate can change a saved
+// menu index, so the proven v1 identity must keep its original scope.
+export const maJunShieldIdentity="identity-pilot-2-5-"+maJunVersion;
 const rule=(name:string)=>jingxieKey+"/"+name;
 const variants={
  crossbow:{label:"元戎精械弩",key:rule("crossbow"),value:3,traits:{kind:"crossbow",range:3,unlimitedAttack:true}},
@@ -69,7 +72,7 @@ function board(g:Game){
  if(zones.some(z=>z<0))return null;return zones;
 }
 function authority(g:Game,s:Overlay,actor:number){
- if(!nat(actor)||!nat(g.revision)||g.players.length!==5||g.scenario.seats.length!==5||g.scenario.id!==maJunIdentity||
+ if(!nat(actor)||!nat(g.revision)||g.players.length!==5||g.scenario.seats.length!==5||(g.scenario.id!==maJunIdentity&&g.scenario.id!==maJunShieldIdentity)||
   !g.scenario.identity||JSON.stringify(g.scenario.identity.roles)!==JSON.stringify(["主公","忠臣","内奸","反贼","反贼"])||
   g.scenario.baseRange!==1||g.scenario.initialHand!==4||g.scenario.drawCount!==2||g.scenario.attackLimit!==1||
   !g.scenario.seats.every((seat,i)=>seat.team===i&&seat.maxHp===4&&!seat.general)||g.scenario.training||g.scenario.contest||g.scenario.rulePack!==undefined||g.result!==null||g.draft||
@@ -83,8 +86,8 @@ function authority(g:Game,s:Overlay,actor:number){
  const allowed=r.profiles.filter(x=>(zones[x.card]===3+4*actor||zones[x.card]===4+4*actor)&&!s.entries.some(e=>e.card===x.card)).map(x=>x.card);
  return {r,zones,allowed};
 }
-export type JingxieScope="all"|"crossbow";
-const scoped=(ids:readonly CardId[],scope:JingxieScope)=>scope==="crossbow"?ids.filter(id=>id===135||id===136):ids;
+export type JingxieScope="all"|"crossbow"|"crossbow-shield";
+const scoped=(ids:readonly CardId[],scope:JingxieScope)=>scope==="crossbow"?ids.filter(id=>id===135||id===136):scope==="crossbow-shield"?ids.filter(id=>id===135||id===136||id===150):ids;
 export type JingxieTicket=Readonly<{kind:"jingxie-present";owner:number;turn:number;openRevision:number;ids:readonly CardId[];scope:JingxieScope}>;
 export type JingxiePlan=Readonly<{ticket:JingxieTicket;options:readonly Option[]}>;
 export function jingxieChoices(g:Game,s:Overlay,scope:JingxieScope="all"):readonly CardId[]{
