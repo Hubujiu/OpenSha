@@ -20,6 +20,7 @@ assert.deepEqual(plan(["style-review/assets/paper/life.webp"]),[]);
 assert.deepEqual(plan(["README.md"]),[]);
 assert.ok(plan(["engine/game.ts"]).includes("proof"));
 assert.deepEqual(plan(["ui/board.tsx"]),["code"]);
+assert.deepEqual(plan(["art/voice/voice1.wav"]),["code"]);
 
 function run(exe,args,log){
   console.log("> "+[exe===node?"node":exe,...args].join(" "));
@@ -41,13 +42,29 @@ for(const suite of suites){
     run(nsh,["test","--junit",report],"headless");
     const xml=readFileSync(report,"utf8");
     assert.ok(xml.includes("<testcase")&&!/<(failure|error|skipped)\b/.test(xml),"Empty or incomplete tests");
+    const {cases}=await import("./skill-audit.mjs");
+    cases(xml);
+    run(node,["tools/ci/audio.mjs"],"audio");
   }
   if(suite==="proof"){
     const result=run(node,["tools/verify.mjs"],"lean");
     assert.match(result,/Audited [1-9][0-9]* theorem declarations/);
-    for(const t of ["Kernel.safe_run","Kernel.game_safety","Kernel.complete_contract","Ruleset.Replay.check_sound"])
+    for(const t of ["Kernel.safe_run","Kernel.game_safety","Kernel.complete_contract","Ruleset.Replay.check_sound",
+      "Ruleset.Replay.callback_exact","Ruleset.Replay.one_delivery",
+      "Ruleset.Subscription.recipients","Ruleset.Subscription.alive_and_open",
+      "Ruleset.once_in_turn","Ruleset.counterpart","Frame.allowance_positive","Intent.reach_positive",
+      "Contest.Replay.step_sound","Contest.Replay.reserve_history","Contest.Replay.no_unlogged_change",
+      "Contest.Replay.no_revival","Contest.Replay.victory_sound",
+      "Contest.Replay.walk_safe","Contest.Replay.no_grid_collision","Contest.higher_bid_costs_more",
+      "Contest.fatigue_safe","Traits.rescue_window","Traits.pair_iff","Traits.refill_once",
+      "Laboratory.limited_once","Laboratory.completed","Laboratory.keeps_unmoved","Laboratory.winner_sound"])
       assert.ok(result.includes("'OpenSha."+t+"'"),"Missing public guarantee: "+t);
+    assert.match(result,/Checked [1-9][0-9]* hook selections\. Rejected [1-9][0-9]* modified subscription records/);
     assert.match(result,/Both checkers rejected [1-9][0-9]* modified traces/);
+    assert.match(result,/Lean accepted [1-9][0-9]* contest records, [1-9][0-9]* submitted moves/);
+    assert.match(result,/Lean rejected [1-9][0-9]* modified contest records/);
+    assert.match(result,/Lean accepted [1-9][0-9]* laboratory records, [1-9][0-9]* submitted moves/);
+    assert.match(result,/Lean rejected [1-9][0-9]* modified laboratory records/);
   }
   if(suite==="art")run(node,["tools/art/review.mjs",...(pr?[".nsh/ci/changes.json"]:[])],"art");
   console.log("PASS "+suite+" "+((Date.now()-start)/1000).toFixed(1)+"s");

@@ -15,7 +15,7 @@ export function plan(paths){
     }
     if(/^(README\.md|ASSETS\.md|LICENSE$|LICENSES\/|docs\/|\.github\/|\.agents\/)/.test(p)||p.endsWith(".md"))continue;
     if(/^(formal\/|engine\/|standard\/|content\/|tools\/verify)/.test(p))todo.add("proof");
-    if(/\.(?:png|webp|jpg|jpeg|wav|svg)$/i.test(p))continue;
+    if(/\.(?:png|webp|jpg|jpeg|svg)$/i.test(p))continue;
     todo.add("code");
   }
   return [...todo];

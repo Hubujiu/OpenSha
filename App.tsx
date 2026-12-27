@@ -2,13 +2,14 @@ import { Image, View, Storage, batch, computed, effect, mount, safeArea, signal,
 import type { Match } from "./engine/match.ts";
 import type { Action } from "./engine/model.ts";
 import { perspective } from "./engine/view.ts";
-import { localDecision, layoutName, layouts, load, SAVE_KEY, saveQueue, serialize, startTable } from "./ui/session.ts";
+import { localDecision, layoutIndex,layoutName, layouts, load, SAVE_KEY, saveQueue, serialize, startTable } from "./ui/session.ts";
 import { board } from "./ui/board.tsx";
 import type { Panel } from "./ui/board.tsx";
 import { empty } from "./ui/selection.ts";
-import { draft, lobby, replacement } from "./ui/setup.tsx";
+import { callBid,draft, lobby, replacement } from "./ui/setup.tsx";
 import { endgame } from "./ui/endgame.ts";
 import { media } from "./ui/media.ts";
+import { button } from "./ui/pieces.tsx";
 import { gallery } from "./ui/gallery.tsx";
 import { heroCue, moveCue } from "./ui/feedback.ts";
 import table from "./art/ui/table.webp";
@@ -20,7 +21,7 @@ function App() {
   const fx = media();
   const book = gallery(fx);
   const pressed = signal(false);
-  const screen = signal<"title" | "lobby" | "replace" | "table" | "gallery">("title");
+  const screen = signal<"title" | "lobby" | "replace" | "bid" | "table" | "gallery">("title");
   const match = signal<Match | null>(null);
   const saved = signal<Match | null>(null);
   const mode = signal(1);
@@ -37,6 +38,7 @@ function App() {
     return m ? perspective(m.state, 0) : null;
   });
   async function launch() {
+    fx.score();
     if (pressed()) return;
     if (loaded) { screen.set("lobby"); return; }
     pressed.set(true);
@@ -46,7 +48,7 @@ function App() {
         const current = load(text);
         if (current.state.result === null && !current.state.draft) {
           saved.set(current);
-          mode.set(layouts.findIndex(l => l.id === current.state.scenario.id));
+          mode.set(layoutIndex(current.state.scenario));
         }
       }
     } catch {
@@ -59,6 +61,7 @@ function App() {
   }
   function change(next: Match) {
     batch(() => {
+      fx.battle(!next.state.draft);
       selection.set(empty);
       panel.set(null);
       fault.set("");
@@ -86,6 +89,7 @@ function App() {
   function exit() {
     fx.quiet();
     batch(() => {
+      fx.battle(false);
       screen.set("lobby");
       practice.set(false);
       fast.set(false);
@@ -139,17 +143,23 @@ function App() {
     const w = size.width - inset.left - inset.right, h = size.height - inset.top - inset.bottom;
     const previous = saved();
     const v = view();
-    const begin = () => change(startTable(mode(), Date.now() >>> 0));
+    const deal = (opening=0) => change(startTable(mode(), Date.now() >>> 0,opening));
+    const begin = () => layouts[mode()].contest==="auction" ? screen.set("bid") : deal();
     const saveLabel = previous
-      ? layoutName(layouts.findIndex(l => l.id === previous.state.scenario.id)) + "局 · 第 " + previous.state.turn.round + " 轮" : "";
+      ? layoutName(layoutIndex(previous.state.scenario)) + "局 · 第 " + previous.state.turn.round + " 轮" : "";
     if (screen() === "title") return <>
       <Image src={title} class="absolute object-contain" style={placement(true)} />
+      <View class="absolute flex-row" style={{right:16,top:14,gap:8}}>
+        {button("title-music",fx.music()?"配乐开":"配乐关",fx.toggleMusic,false,fx.sound(),true)}
+        {button("title-mute",fx.sound()?"声音开":"静音",fx.toggleSound,false,true,true)}
+      </View>
       <View role="button" accessibilityLabel="启动游戏" onPress={launch}
         class="absolute active:opacity-75" style={placement(false)}>
         <Image src={start} class="w-full h-full object-contain" />
       </View>
     </>;
     if (screen() === "gallery") return book.page(w,h,exit);
+    if (screen() === "bid")return callBid(w,deal,()=>screen.set("lobby"));
     if (screen() === "replace") return replacement(w, saveLabel, begin, () => screen.set("lobby"));
     if (screen() === "lobby" || !v) return lobby(w, h, mode(), mode.set,
       () => previous ? screen.set("replace") : begin(), () => screen.set("title"), saveLabel,

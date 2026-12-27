@@ -3,7 +3,31 @@ import type { Perspective } from "../engine/view.ts";
 import { initialHp } from "../engine/codes.ts";
 import { brush, button, gold, hp, ivory, line, panel, portrait, soft } from "./pieces.tsx";
 import { objective, skills } from "./labels.ts";
-import { layoutName, layouts } from "./session.ts";
+import { groups,layoutName, layouts } from "./session.ts";
+import { forms } from "../standard/contest.ts";
+import { contestHp } from "../engine/contest/opening.ts";
+import { crest } from "./contest.ts";
+import { auction } from "../engine/contest/auction.ts";
+
+export function callBid(width:number,decide:(offer:number)=>void,back:()=>void) {
+  return <View class="flex-1 items-center justify-center" style={{backgroundColor:"#100d0bd4"}}>
+    <View style={{...panel,width:Math.min(464,width-20),padding:18,gap:16,
+      backgroundImage:"linear-gradient(140deg,#33281f,#171716)"}}>
+      <View class="flex-row items-center justify-between">
+        <Text testID="auction" style={{color:gold,fontFamily:brush,fontSize:28}}>叫阵 · 请出价</Text>
+        {button("bid-back","返回",back,false,true,true)}
+      </View>
+      <Text style={{color:ivory,fontSize:15,lineHeight:22}}>
+        你先叫阵，每人一次。价高者为地主，叫三立即定局。全员不叫时由你坐庄。只影响起手牌。
+      </Text>
+      {[0,2].map(start=><View class="flex-row" style={{gap:8}}>
+        {auction([]).choices.slice(start,start+2).map(n=><View class="flex-1">
+          {button("bid-"+n,["不叫","叫一 · 六张","叫二 · 五张","叫三 · 四张"][n],()=>decide(n),n===2,true,true)}
+        </View>)}
+      </View>)}
+    </View>
+  </View>;
+}
 
 export function replacement(width: number, saved: string, begin: () => void, back: () => void) {
   return <View class="flex-1 items-center justify-center" style={{ backgroundColor: "#110c09a8" }}>
@@ -23,14 +47,15 @@ export function replacement(width: number, saved: string, begin: () => void, bac
 export function lobby(width: number, height: number, selected: number, select: (n: number) => void, begin: () => void,
   back: () => void, saved: string, resume: () => void, notice: string, gallery: () => void, trial: () => void) {
   const tiny = height < 490;
-  const roles = layouts[selected].identity!.roles;
-  const gap = tiny ? 10 : 20;
+  const layout=layouts[selected], roles=layout.identity?.roles;
+  const page=Math.floor(selected/6);
+  const gap = tiny ? 7 : height<570 ? 12 : 18;
   return <View class="flex-1 justify-center" style={{ alignItems: width > 790 ? "flex-end" : "center",
     paddingHorizontal: width > 790 ? width * .1 : 8 }}>
-    <View style={{ ...panel, padding: tiny ? 14 : 24, gap, width: Math.min(450, width - 16),
+    <View style={{ ...panel, padding: tiny ? 12 : width<430?15:24, gap, width: Math.min(468, width - 16),
       boxShadow: "0 14px 45px #090502a0", backgroundImage: "linear-gradient(180deg,#392c20,#171716)" }}>
       <View class="flex-row items-center justify-between">
-        <Text style={{ color: ivory, fontFamily: brush, fontSize: tiny ? 27 : 38 }}>身份局</Text>
+        <Text style={{ color: ivory, fontFamily: brush, fontSize: tiny ? 26 : width<430?29:36 }}>{roles?"身份局":layoutName(selected)}</Text>
         <View class="flex-row" style={{gap:7}}>
           {button("gallery-open","图鉴",gallery,false,true,true)}
           {button("home","返回",back,false,true,true)}
@@ -41,14 +66,21 @@ export function lobby(width: number, height: number, selected: number, select: (
         {button("resume","继续对局",resume,true,true,true)}
       </View>}
       <View style={{ gap: 8 }}>
-        <Text style={{ color: soft, fontSize: 14 }}>选择人数   ·   本地人机</Text>
-        {[0, 3].map(start => <View class="flex-row" style={{ gap: 7 }}>
+        <View class="flex-row items-center" style={{gap:4}}>
+          {groups.map((label,i)=><View class="flex-1 items-center active:opacity-75" testID={"group-"+i}
+            role="button" accessibilityLabel={label+"模式"} onPress={()=>select(i*6)}
+            style={{paddingVertical:7,borderBottomWidth:2,borderColor:i===page?gold:"#83643964"}}>
+            <Text style={{color:i===page?ivory:soft,fontSize:15,fontWeight:i===page?700:400}}>{label}</Text>
+          </View>)}
+        </View>
+        {[6*page,6*page+3].map(start => <View class="flex-row" style={{ gap: 7 }}>
           {layouts.slice(start, start + 3).map((_, i) =>
             <View class="flex-1">{button("mode-" + (start+i), layoutName(start+i), () => select(start+i), selected === start+i, true, true)}</View>)}
         </View>)}
       </View>
-      <Text style={{ color: ivory, fontSize: 14, textAlign: "center" }}>
-        {["主公", "忠臣", "反贼", "内奸"].map(r => r + " " + roles.filter(role => role === r).length).join("    ")}
+      <Text testID="mode-detail" style={{ color: ivory, fontSize: 14, lineHeight:20,textAlign: "center" }}>
+        {roles?["主公", "忠臣", "反贼", "内奸"].map(r => r + " " + roles.filter(role => role === r).length).join("    ") :
+          layout.seats.length+" 人 · "+forms[layout.contest!][1]}
       </Text>
       {notice !== "" && <Text style={{ color: "#ffb080", fontSize: 13 }}>{notice}</Text>}
       <View class="flex-row" style={{gap:10}}>
@@ -60,7 +92,7 @@ export function lobby(width: number, height: number, selected: number, select: (
 }
 
 export function draft(v: Perspective, width: number, height: number, select: (i: number) => void, back: () => void, fault = "") {
-  const role = v.players[0].role!;
+  const p=v.players[0],role=p.role!, c=v.contest;
   const narrow = width < 590;
   const tiny = height < 510;
   const stacked = narrow && height >= 620;
@@ -68,15 +100,54 @@ export function draft(v: Perspective, width: number, height: number, select: (i:
   const artHeight = Math.round(size * 1.38);
   const side = Math.floor(Math.min(width * .28, (height - 250) / 3.9, 125));
   const lord = v.players[v.first].general;
-  const heading = "你的身份 · " + role;
+  const heading = c ? forms[c.key][0]+" · "+crest(v,p) : "你的身份 · " + role;
+  const another=c && p.general;
+  const partner=c?.paired;
+  const picking=c?.offers.length ? "叫阵 "+c.offers.map(n=>n||"过").join(" · ")+"    "+(v.first+1)+" 号位坐庄" :
+    c?.bidding?"争选明将  ·  "+(7-v.candidates.length)+"/6" :
+    another ? "已选 "+another.name+"  ·  "+(partner?"选择副将":"选择第 "+(c!.bench.length+1)+" 位后备") :
+    c?.key==="court" && lord ? "明忠 "+lord.name+" 先手" : c ? forms[c.key][1] : "";
   const health = (base: number) => {
-    const max = initialHp(base,role,v.players.length);
+    const max = c ? contestHp(c.key,another && partner ? Math.floor((base+another.hp)/2) : base,
+      c.leaders.includes(0),v.first===0) : initialHp(base,role,v.players.length);
+    if(max>6) return <Text style={{color:ivory,fontSize:14}}>{"体力 "+max}</Text>;
     return hp(max,max,true);
   };
+  if(c && (c.bidding || v.candidates.length>3)) {
+    const columns=width<640?2:3;
+    const cardWidth=Math.floor((Math.min(990,width)-42)/columns)-7;
+    const cardHeight=Math.floor(Math.min(164,(height-(tiny?154:216))/Math.ceil(6/columns)));
+    const thumb=Math.max(36,Math.min(cardWidth*.39,(cardHeight-10)*.72));
+    return <View testID="draft-pool" class="flex-1 items-center justify-center"
+      style={{backgroundColor:"#0d0d10cb",gap:tiny?7:14}}>
+      <Text testID="role" style={{color:gold,fontFamily:brush,fontSize:tiny?24:32}}>{heading}</Text>
+      <Text testID="draft-status" style={{color:ivory,maxWidth:width-30,fontSize:tiny?14:16,textAlign:"center"}}>{picking}</Text>
+      {fault!=="" && <Text style={{color:"#ff9271",fontSize:14}}>{fault}</Text>}
+      <View class="flex-row justify-center" style={{width:Math.min(990,width)-30,flexWrap:"wrap",gap:8}}>
+        {v.candidates.map((h,i)=>
+          <View testID={"general-"+i} accessibilityLabel={"选择"+h.name} role="button" onPress={()=>select(i)}
+            class="flex-row items-center active:opacity-75"
+            style={{...panel,width:cardWidth,height:cardHeight,padding:6,gap:width<420?5:12,
+              backgroundImage:"linear-gradient(120deg,#3e3026,#1a1817)"}}>
+            {portrait(h,thumb,thumb*1.32,true)}
+            <View class="flex-1" style={{gap:tiny?3:7}}>
+              <Text style={{color:ivory,fontFamily:brush,fontSize:width<420?18:tiny?21:25}}>{h.name}</Text>
+              {health(h.hp)}
+              <Text style={{color:gold,fontSize:width<420?12:14,numberOfLines:2}}>{h.skills.join(" · ")}</Text>
+            </View>
+          </View>)}
+      </View>
+      {c.bidding && <Text testID="draft-owned" style={{color:gold,fontSize:14,textAlign:"center",maxWidth:width-26}}>
+        {"我方候选 · "+c.recruits.map(h=>h.name).join("、")}</Text>}
+      {button("draft-back","返回",back,false,true,true)}
+    </View>;
+  }
   return <View class="flex-1 items-center justify-center" style={{ backgroundColor: "#080c10af", gap: tiny ? 8 : 18 }}>
     {fault !== "" && <Text style={{ color:"#ff9271", fontSize:14 }}>{fault}</Text>}
     <Text testID="role" style={{ color: gold, fontSize: tiny ? 25 : 35, fontFamily: brush }}>{heading}</Text>
-    <Text style={{ color: ivory, fontSize: narrow ? 13 : 17 }}>{(lord ? "主公 " + lord.name + "  ·  " : "") + objective[role]}</Text>
+    <Text style={{ color: ivory, fontSize: narrow ? 13 : 17, textAlign:"center", maxWidth:width-24 }}>
+      {c ? picking :
+        (lord ? "主公 " + lord.name + "  ·  " : "") + objective[role]}</Text>
     <View style={{ gap: stacked ? 10 : narrow ? 5 : 16, flexDirection: stacked ? "column" : "row" }}>
       {v.candidates.map((h, i) => stacked ? <View testID={"general-" + i} role="button" accessibilityLabel={"选择" + h.name}
         onPress={() => select(i)} class="flex-row items-center active:opacity-70"
@@ -105,7 +176,7 @@ export function draft(v: Perspective, width: number, height: number, select: (i:
     </View>
     <View class="flex-row items-center" style={{ gap: 14 }}>
       {button("draft-back","返回",back,false,true,true)}
-      <Text style={{ color: ivory, fontSize: 14 }}>点击武将出战</Text>
+      <Text style={{ color: ivory, fontSize: 14 }}>{another?"确认人选":"点击武将出战"}</Text>
     </View>
   </View>;
 }

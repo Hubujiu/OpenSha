@@ -15,7 +15,7 @@ export const skills: Record<string,string> = {
   刚烈: "受伤后可判定，非红桃令来源弃两张手牌或受伤。", 突袭: "放弃摸牌，改拿至多两人的各一张手牌。",
   裸衣: "少摸一张，本回合杀和决斗的伤害加一。", 天妒: "可获得自己的判定牌。",
   遗计: "每受一点伤害，可分配牌堆顶两张牌。", 倾国: "黑色手牌可当闪。", 洛神: "准备阶段可重复判定，获得黑色判定牌，红色停止。",
-  仁德: "将手牌交给他人，至少两张可回复一点。", 激将: "身为主公时，可请蜀将代为出杀。",
+  仁德: "可分次给他人手牌，每回合送出第二张时回复一点。", 激将: "身为主公时，可请蜀将代为出杀。",
   武圣: "红色牌可当杀。", 咆哮: "出杀没有次数限制。", 观星: "准备阶段可安排牌堆顶至多五张牌。", 空城: "没有手牌时，不能成为杀或决斗的目标。",
   龙胆: "杀和闪可以互换使用。", 马术: "计算与他人的距离时减一。", 铁骑: "出杀可判定，红色令目标不能闪避。",
   集智: "使用非延时锦囊可摸一张。", 奇才: "使用锦囊没有距离限制。", 制衡: "每阶段一次，弃牌后摸等量的牌。",
@@ -51,6 +51,7 @@ export function describe(c: Card) {
   return (e.slot === "weapon" ? "范围 " + e.value + " · " : "") + (cardText[c.name] ?? "");
 }
 
+import { crest, outcome } from "./contest.ts";
 export function who(v: Perspective, s: Seat) {
   return s === v.viewer ? "你" : v.players[s].general?.name ?? (s + 1) + " 号";
 }
@@ -73,9 +74,9 @@ export function message(v: Perspective, e: GameEvent): string {
     case "loseHp": return n + "失去 " + e.amount + " 点体力";
     case "loseMaxHp": return n + "失去 " + e.amount + " 点体力上限";
     case "dying": return n + "进入濒死状态";
-    case "death": return n + "阵亡 · " + (v.players[e.actor].role ?? "");
+    case "death": return n + "阵亡 · " + crest(v,v.players[e.actor]);
     case "skill": return n + "发动「" + e.name + "」";
-    case "result": return e.winner + "获胜";
+    case "result": return outcome(v);
     case "cancel": return card + "被抵消";
     case "immune": return n + "免疫" + card;
     case "link": return n + (e.active ? "横置" : "解除连环");
@@ -85,21 +86,21 @@ export function message(v: Perspective, e: GameEvent): string {
     case "judge": return n + "判定" + e.name + " · " + pip(v.scenario.cards[e.card]);
     case "absorb": return n + "的" + card + "抵消 " + e.amount + " 点伤害";
     case "shuffle": return "弃牌已洗回牌堆";
-    case "penalty": return "主公击杀忠臣，弃置手牌和装备";
+    case "penalty": return v.contest ? n+"误伤同伴，弃置手牌和装备" : "主公击杀忠臣，弃置手牌和装备";
     default: return "";
   }
 }
 
 export function instruction(v: Perspective) {
   const q = v.prompt;
-  if (!q) return v.result + "获胜";
+  if (!q) return outcome(v);
   if (q.actor !== v.viewer) return who(v, q.actor) + (q.kind === "play" ? " 出牌中" : " 思考中");
   switch (q.kind) {
     case "draft": return "选择武将";
     case "play": return "请选择手牌或发动技能";
     case "discard": return "请弃置 " + q.count + " 张手牌";
     case "evade": return who(v,q.source) + "使用" + def(v,q.attack).name + "，" +
-      ((q.attack.needed ?? 1) === 2 ? "需连续打出两张闪" : "请出闪抵消 " + q.damage + " 点伤害");
+      ((q.attack.needed ?? 1) > 1 ? "需连续打出"+q.attack.needed+"张闪" : "请出闪抵消 " + q.damage + " 点伤害");
     case "duel": return (q.invasion ? "南蛮入侵" : "决斗") + (q.needed === 2 ? " · 需连续打出两张杀" : " · 请打出杀");
     case "counter": return (q.cancelled ? "是否反制无懈可击" : "是否抵消" + def(v,q.use).name) + " · 目标" + who(v,q.use.target ?? q.use.actor);
     case "borrow": return "向" + who(v,q.target) + "出杀，否则交出武器";
