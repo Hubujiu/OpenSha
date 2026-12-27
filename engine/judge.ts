@@ -1,3 +1,4 @@
+import {seatAfter} from "./seat-ring.ts";
 import {dodgeA} from "./abilities/h4a.ts";
 import {h4Judge} from "./abilities/h4-pilot.ts";
 import {finishAmbush} from "./abilities/h110-cohort.ts";
@@ -33,7 +34,7 @@ export function delayed(g: Game, card: CardId) {
 export function transfer(g: Game, use: Use) {
   const e = def(g, use).effect;
   if (e.kind !== "delay" || !e.lightning) return;
-  const next = seatOrder(g, use.target! + 1).find(i => i !== use.target &&
+  const next = seatOrder(g, seatAfter(g,use.target!)).find(i => i !== use.target &&
     (!g.scenario.training || eligible(g,use,def(g,use),i)) &&
     !g.players[i].delays.some(d => def(g, d).name === def(g, use).name));
   if (next === undefined) return;

@@ -16,6 +16,7 @@ import {wuBan,jinRules} from "./abilities/h109-binding.ts";
 import {ma,maRule,huang} from "./abilities/h207-binding.ts";
 import {pang,riding} from "./abilities/msgs-2200.ts";
 import { pilotRoster, trialRoster, roster } from "./generated.ts";
+import {staticSeatRingId,staticSeatRing,sameSeatRing,validSeatRing} from "./seat-ring.ts";
 import {third} from "./abilities/h3-third.ts";
 import { definePack,loadPack } from "./ruleset/pack.ts";
 import { planFor } from "./contest/types.ts";
@@ -74,6 +75,7 @@ export interface Card {
 export interface Scenario {
   /** A stable identifier including the revision of this rule set. */
   readonly id: string;
+  readonly seatRing?:readonly Seat[];
   readonly seats: readonly { team: Team; maxHp: number; general?:General }[];
   readonly cards: readonly Card[];
   readonly initialHand: number;
@@ -110,6 +112,11 @@ export const pangPack=()=>definePack([{...riding,requireAll:[...riding.requireAl
 export function checkScenario(s: Scenario) {
   const count = (n: number, min = 0) => Number.isSafeInteger(n) && n >= min;
   if ("triggers" in s) throw new Error("Executable triggers are unsupported. Supply a local JSON rulePack.");
+  if(s.seatRing!==undefined || s.id===staticSeatRingId){
+    if(s.id!==staticSeatRingId||s.seats.length!==5||!s.identity||s.training||s.contest||s.rulePack!==undefined||
+       !s.seatRing||!Array.isArray(s.seatRing)||!validSeatRing(5,s.seatRing)||!sameSeatRing(s.seatRing,staticSeatRing)||
+       JSON.stringify(s.identity.generals)!==JSON.stringify(roster))throw Error("Invalid independent static seat-ring trial");
+  }
   const book = loadPack(!!s.identity || !!s.contest,s.rulePack);
   if(s.opener!==undefined && (s.contest!=="auction" || !count(s.opener) || s.opener>3))
     throw new Error("Invalid opening bid");

@@ -1,3 +1,4 @@
+import {seatAfter} from "../seat-ring.ts";
 import { wonClash } from "./seizure.ts";
 import { tactics } from "./endurance.ts";
 import { cost,payment } from "./payment.ts";
@@ -158,7 +159,7 @@ export function runTalent(g:Game,e:TalentJob) {
       break;
     }
     case "乱武":{
-      const jobs=seatOrder(g,actor+1).filter(s=>s!==actor).map((s):TalentJob=>({kind:"ability",name:"近攻",actor:s,target:actor}));
+      const jobs=seatOrder(g,seatAfter(g,actor)).filter(s=>s!==actor).map((s):TalentJob=>({kind:"ability",name:"近攻",actor:s,target:actor}));
       pick(g,actor,name,[{label:"发动",priority:1,steps:[show(actor,name),mark(actor,name),...jobs]},omit]);
       break;
     }

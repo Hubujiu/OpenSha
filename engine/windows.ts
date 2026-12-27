@@ -1,3 +1,4 @@
+import {seatRank} from "./seat-ring.ts";
 import { recognized } from "./conversions.ts";
 import type { Game, Use } from "./model.ts";
 import type { Frame } from "./kernel.ts";
@@ -36,7 +37,8 @@ export function validWindows(s: Frame): boolean {
     if (!seat(w.subject)) return false;
     let last = -1;
     for (const i of w.seats) {
-      const rank = (i+n-s.owner)%n;
+      if(!seat(i))return false;
+      const rank = seatRank(n,s.owner,i,s.seatRing);
       if (!seat(i) || rank <= last) return false;
       last = rank;
     }

@@ -1,3 +1,4 @@
+import {seatAfter,seatRank} from "./seat-ring.ts";
 import {endHan,phaseHan} from "./abilities/h4b-han.ts";
 import {jingce} from "./abilities/msgs-2846.ts";
 import {windowA} from "./abilities/h4a.ts";
@@ -299,8 +300,8 @@ function advance(g: Game) {
           break;
         }
         if(g.contest) {advanceContest(g);break;}
-        const seat = seatOrder(g, e.after + 1)[0];
-        const order = (s: Seat) => (s - g.first + g.players.length) % g.players.length;
+        const seat = seatOrder(g, seatAfter(g,e.after))[0];
+        const order = (s: Seat) => seatRank(g.players.length,g.first,s,g.seatRing);
         if (order(seat) <= order(e.after)) g.turn.round++;
         g.stack.push({ kind: "start", seat });
         break;
@@ -320,6 +321,7 @@ export function createGame(scenario: Scenario, seed: number): Game {
     life: "alive", linked: false, faceDown: false, shield: 0, hand: [], storage: [], equipment: {}, delays: [],
   }));
   const g: Game = {
+    ...(scenario.seatRing?{seatRing:Object.freeze([...scenario.seatRing])}:{}),
     scenario, rules, ruleMarks:[], journal:[], seed, rng: seed, players, changes:players.map(()=>[]), edits:players.map(()=>[]), modes:[], bonuses:0, transfers:[], ticks:[], deaths:[], initialOrder:[], revision: 0, turn: turn(0, 0, 0),
     drawPile: scenario.cards.map((_, i) => i), discardPile: [], resolving: [], market: [], trace: [],
     first: 0, draft: null, winners: [], extraTurns: [],

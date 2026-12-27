@@ -348,6 +348,8 @@ export type GameEvent = EventData & { seq: number; turn: number };
 
 import type {XiaState,XiaHit} from "./abilities/h4b-xia-binding.ts";
 export interface Game {
+  /** Optional independent physical seating; actor IDs remain stable. */
+  seatRing?:readonly Seat[];
   jinglueMark?:import("./abilities/jinglue.ts").JinglueMark;
   jinglueVisited?: readonly number[];
   hanSupplies?:{card:number;target:number}[];

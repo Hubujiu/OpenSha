@@ -1,3 +1,4 @@
+import {seatAt,seating} from "./seat-ring.ts";
 import {jinglueAvailable,jinglueKey} from "./abilities/jinglue.ts";
 import {lostB} from "./abilities/msgs-3170.ts";
 import {canJun} from "./abilities/h4a.ts";
@@ -110,12 +111,12 @@ export function attackRange(g:Game,p:Player,cost?:Price) {
   return statQuery(book,cost==null?v:afterPayment(v,p.seat,payment(g,p,cost)),"@reach",p.seat,base);
 }
 
-// Seat numbers increase counterclockwise. Seat 1 is to the right of 0
-// on the board. Everyone, including a dying player, keeps a seat until death.
+// The default participant ring increases counterclockwise. A trial ring
+// optionally orders stable participant IDs. A dying player remains seated until death.
 export function seatOrder(g: Game, first: Seat): Seat[] {
   const seats:Seat[]=[];
   for(let i=0;i<g.players.length;i++) {
-    const seat=(first+i)%g.players.length;
+    const seat=seatAt(g.players.length,first,i,g.seatRing);
     if(g.players[seat].life!=="dead") seats.push(seat);
   }
   return seats;
@@ -126,7 +127,8 @@ export function seatOrder(g: Game, first: Seat): Seat[] {
 export function distances(g:Game) {
   const indices:number[]=[], cache:number[]=[];
   let alive=0;
-  for(const p of g.players) indices.push(p.life==="dead" ? -1 : alive++);
+  if(g.seatRing){for(const i of seating(g.players.length,g.seatRing))indices[i]=g.players[i].life==="dead"?-1:alive++;}
+  else for(const p of g.players) indices.push(p.life==="dead" ? -1 : alive++);
   const book=g.rules.rules, modified=listens(book,"@distance");
   let view:ReturnType<typeof snapshot>|undefined;
   // A paid armor, weapon or treasure can change a guard independently

@@ -1,3 +1,4 @@
+import {seatAt,seatRank} from "./seat-ring.ts";
 import type { Frame } from "./kernel.ts";
 import { rule } from "./vm.ts";
 import type { Game } from "./model.ts";
@@ -16,7 +17,7 @@ export function scheduled(s: Frame, t: Frame) {
   const queue = [...s.extras];
   const alive = s.people.map(p=>p.life !== 2);
   const n = alive.length;
-  const index = (seat: number) => (seat+n-s.first)%n;
+  const index = (seat: number) => seatRank(n,s.first,seat,s.seatRing);
   let decided = false;
   for (const {kind,value:i} of t.ticks) {
     if (decided) return false;
@@ -24,8 +25,8 @@ export function scheduled(s: Frame, t: Frame) {
     switch (kind) {
       case code.normal: {
         if ((turn && cursor !== 6) || queue.length || !alive[i]) return false;
-        let next = turn ? (anchor+1)%n : s.first;
-        if (turn) while (!alive[next]) next = (next+1)%n;
+        let next = turn ? seatAt(n,anchor,1,s.seatRing) : s.first;
+        if (turn) while (!alive[next]) next = seatAt(n,next,1,s.seatRing);
         if (i !== next) return false;
         round = turn ? round + Number(index(i) <= index(anchor)) : 1;
         owner = anchor = i;

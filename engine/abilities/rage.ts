@@ -1,3 +1,4 @@
+import {seatAfter} from "../seat-ring.ts";
 import type { Seat } from "../cards.ts";
 import type { Game,Player,Use } from "../model.ts";
 import { has } from "./loadout.ts";
@@ -79,7 +80,7 @@ export function rage(g:Game,e:Rage) {
       announce(g,actor,name);
       // Finish each pass around the table, including nested reactions,
       // before inspecting any cards for the next pass.
-      const order=seatOrder(g,actor+1).filter(i=>i!==actor).reverse();
+      const order=seatOrder(g,seatAfter(g,actor)).filter(i=>i!==actor).reverse();
       g.stack.push(job(actor,"翻面"));
       for(const i of order)g.stack.push({kind:"rage",name:"弃四张",actor:i});
       for(const i of order)g.stack.push({kind:"rage",name:"弃装备",actor:i});

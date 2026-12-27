@@ -1,3 +1,4 @@
+import {seatAt,validSeatRing,sameSeatRing,staticSeatRing} from "./seat-ring.ts";
 import {jinglueProjection} from "./abilities/jinglue.ts";
 import {wuYi,benxiFlag} from "./abilities/h110-cohort-binding.ts";
 import {qingView} from "./abilities/qing-closing.ts";
@@ -77,6 +78,7 @@ export function project(g: Game) {
   const supply=first?.kind==="han"&&first.stage==="supply"?first.card:undefined;
   const returns=first?.kind==="guo" && first.stage==="return" && q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.card!):[];
   return {
+    ...(g.seatRing?{seatRing:[...g.seatRing]}:{}),
     qing:qingView(g),
     pilot:{
       ...jinglueProjection(g),
@@ -274,6 +276,7 @@ function jinglueMatches(s:Frame,t:Frame,c:Command){
 }
 
 export function checkFrame(s: Frame) {
+  requireRule(s.seatRing===undefined||Array.isArray(s.seatRing)&&validSeatRing(s.people.length,s.seatRing)&&sameSeatRing(s.seatRing,staticSeatRing),"isolated physical seat ring");
   requireRule(jinglueFields(s),"Jinglue private projection shape and ownership");
   if(s.receipts.length)requireRule(s.revision>0 && unique(s.receipts.map(r=>r.id)) &&
     s.receipts.every(r=>natural(r.id) && natural(r.kind) && r.kind<=6 && (s.resolving.includes(r.id) ||
@@ -305,7 +308,7 @@ export function checkFrame(s: Frame) {
     const pool = s.pool.flat();
     requireRule(s.pool.length === s.people.length && s.pool.every(row => row.length === 3) &&
       unique(pool) && pool.every(n => n && heroes.has(n)) && s.revision < s.people.length &&
-      s.count === 3 && s.actor === (s.first+s.revision)%s.people.length &&
+      s.count === 3 && s.actor === seatAt(s.people.length,s.first,s.revision,s.seatRing) &&
       s.people[s.actor]?.general === "" && s.people.filter(p=>p.general === "").length + s.revision === s.people.length &&
       s.people.every(p=>p.hp === 4 && p.cap === 4 && !p.changes.length && !p.edits.length &&
         !p.status.linked && !p.status.faceDown && !p.status.shield) &&
@@ -496,7 +499,7 @@ function checkTransfers(before: Frame, next: Frame, c: Command) {
   if (next.prompt === 1) requireRule(!next.transfers.length,"early deal");
   else for (let i=0;i<4*n;i++) {
     const m = next.transfers[i];
-    requireRule(m?.src === deck && m.dst === hand((before.first+Math.floor(i/4))%n),"initial deal");
+    requireRule(m?.src === deck && m.dst === hand(seatAt(n,before.first,Math.floor(i/4),before.seatRing)),"initial deal");
   }
 }
 
@@ -684,6 +687,7 @@ function benxiLedger(before:Frame,next:Frame,c:Command){
   return now===old+Number(used);
 }
 export function certify(before: Frame, next: Frame, c: Command) {
+  requireRule(before.seatRing===undefined?next.seatRing===undefined:next.seatRing!==undefined&&sameSeatRing(before.seatRing,next.seatRing),"static seat ring changed without authorization");
   requireRule(jinglueMatches(before,next,c),"Jinglue exact menu and physical marker lifecycle");
   requireRule(benxiLedger(before,next,c),"H110 Benxi use ledger");
   requireRule(sameData(before.book,next.book),"changed rule pack");

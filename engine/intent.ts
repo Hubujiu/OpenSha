@@ -1,3 +1,4 @@
+import {seating} from "./seat-ring.ts";
 import {wuYi,benxiFlag} from "./abilities/h110-cohort-binding.ts";
 import {huang} from "./abilities/h207-binding.ts";
 import {guo,bique} from "./abilities/guo-binding.ts";
@@ -110,7 +111,7 @@ function benxiCount(s:Frame,a:number){
 }
 function benxiNear(s:Frame,p:Person,c:Command){
   if(p.general!==wuYi || s.actor!==s.owner)return false;
-  const seats=s.people.map((_,i)=>i).filter(i=>s.people[i].life!==2);
+  const seats=seating(s.people.length,s.seatRing).filter(i=>s.people[i].life!==2);
   const horse=p.equipment.some(i=>catalog[i][4]==="offensive" && !c.costs.includes(i));
   return seats.every(t=>{
     if(t===s.actor)return true;
@@ -122,7 +123,7 @@ function benxiNear(s:Frame,p:Person,c:Command){
 function allows(s: Frame, c: Command, tag: number, a: number, t: number) {
   const p = s.people[a], q = s.people[t];
   if (!p || !q) return false;
-  const seats = s.people.map((_,i)=>i).filter(i=>s.people[i].life !== 2);
+  const seats = seating(s.people.length,s.seatRing).filter(i=>s.people[i].life !== 2);
   const gap = Math.abs(seats.indexOf(a)-seats.indexOf(t));
   const paid = a === s.actor ? c.costs : [];
   const mount = p.equipment.some(i=>catalog[i][4] === "offensive" && !paid.includes(i));
@@ -176,7 +177,7 @@ function activate(s: Frame, p: Person, name: string) {
     p.cap-p.hp<=p.hand.length+p.equipment.length;
   if(name===deathKey){
     if(p.general!==pang || s.actor!==s.owner || !p.hand.some(i=>catalog[i][6]===1))return false;
-    const seats=s.people.map((_,i)=>i).filter(i=>s.people[i].life!==2),v=rulesView(s);
+    const seats=seating(s.people.length,s.seatRing).filter(i=>s.people[i].life!==2),v=rulesView(s);
     return s.people.some((q,t)=>{
       if(t===s.actor || q.life!==0 || !(q.hand.length+q.equipment.length))return false;
       const gap=Math.abs(seats.indexOf(t)-seats.indexOf(s.actor));
