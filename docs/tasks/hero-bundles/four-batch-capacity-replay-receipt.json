@@ -1,0 +1,1176 @@
+{
+  "schema": "opensha-four-batch-capacity-replay-receipt/1",
+  "candidate": {
+    "head": "379d667d96c6f4aea37be81cd4ae65223670c726",
+    "tree": "b71ce9606117a2436d609e0e451185b8dfbef404",
+    "base": "caa530cc4bb87a7e5f921ea129097419ac19a85e",
+    "plannerBlob": "a95799ab4a89d6e467a594de97e7806b1e3521a3",
+    "originalPlannerCommit": "a75f45a15aa17ef1f2d25caf551b1ffe9936a247"
+  },
+  "workflow": {
+    "head": "6d041bac666c2da918bbb8259ded2a81c49d75a4",
+    "tree": "c030d0bd8dbff81b6dd4256a5e5c3684417522af",
+    "run": 52168349424,
+    "job": 161317320086,
+    "reportSha256": "99e56b1ad7990e5b9c8295c4b68931cb00ae905d2b1f7fd9f1a4a6de8129607b",
+    "artifactId": 17999376190
+  },
+  "input": {
+    "coord": {
+      "ref": "3f729c23e81e06716ccfa142d0d8fa322b1cf6e1",
+      "tree": "6d0d5b61e4f87e86d96d8975f901d00a3cb17b06",
+      "rosterBlob": "a4ed38cce30468e971990109c4ba77edb560b1a2"
+    },
+    "handoff": {
+      "ref": "4d5a7f8818a6e0cbc9510f2f4c5373bc1a039a8f",
+      "tree": "3142508ea24141a06fb172629edbb97d70d47ac9",
+      "blob": "efee95baf2c6762cab574b629df7f722dd55c620"
+    },
+    "gateRef": "cf89f7466c3b8e28fa99640d2edabdfc5f427911",
+    "gates": [
+      {
+        "path": "tools/hero-qualification/snapshots/20261227-2130/index.json",
+        "blob": "4ff2ba07e8beef0db9df8ec566ef76cf4e5b9a09"
+      },
+      {
+        "path": "tools/hero-qualification/snapshots/20261227-2130/manifest.json",
+        "blob": "049844cc0ae91b70b09d4cd5a0097f299d5be00e"
+      },
+      {
+        "path": "tools/hero-matrix/snapshots/20261227-2035/integration-candidates.json",
+        "blob": "ee87fc03f1ccd98c9c41fada817f2bcaa8fece6f"
+      },
+      {
+        "path": "tools/hero-acceptance/index.mjs",
+        "blob": "7c49a88fbb61bf0803e60c790b7c38036cc5f22d"
+      },
+      {
+        "path": "tools/hero-matrix/index.mjs",
+        "blob": "74d3063214f389f30b3f731a280343b077418acf"
+      },
+      {
+        "path": "tools/hero-qualification/snapshots/20261227-2130/queue-1.json",
+        "blob": "33123cbfb6bcd73f74194b407aed827359e5def6"
+      },
+      {
+        "path": "tools/hero-qualification/snapshots/20261227-2130/queue-2.json",
+        "blob": "9c5071e2f44596d87210fd7195c080a9b8659d6f"
+      },
+      {
+        "path": "tools/hero-qualification/snapshots/20261227-2130/queue-3.json",
+        "blob": "a72cb3c72a78e2c8887598c39175cf97351fa7fd"
+      },
+      {
+        "path": "tools/hero-qualification/snapshots/20261227-2130/queue-4.json",
+        "blob": "2f19d175b76c12becf04f3f402f3a5a1f8ca26f9"
+      }
+    ],
+    "historicalOccupancyBlob": "43e4e23860046d3a50c6c153a6ec95b0a36f9f86",
+    "historicalOccupancyVerifiedLive": false
+  },
+  "actual": {
+    "kind": "historical-replay-and-synthetic-capacity-only",
+    "batches": [
+      {
+        "batch": 1,
+        "path": "docs/tasks/hero-bundles/next-resume/20261228-preflight.json",
+        "blob": "e05d7d331e4264cb077402bae2913d2016728a22",
+        "listed": 18,
+        "ready": 17,
+        "held": 1
+      },
+      {
+        "batch": 2,
+        "path": "docs/tasks/hero-bundles/next-resume/20261228-preflight-batch02.json",
+        "blob": "fa6ee66d6c82efbd4811c060d026e6e9a78d64f4",
+        "listed": 18,
+        "ready": 15,
+        "held": 3
+      },
+      {
+        "batch": 3,
+        "path": "docs/tasks/hero-bundles/next-resume/20261228-preflight-batch03.json",
+        "blob": "3732906a31ae04df8b4970133115d08e2a34ccc1",
+        "listed": 24,
+        "ready": 15,
+        "held": 9
+      },
+      {
+        "batch": 4,
+        "path": "docs/tasks/hero-bundles/next-resume/20261228-preflight-batch04.json",
+        "blob": "c64e788ef05933a412ce6b00a454a071cf7424b2",
+        "listed": 24,
+        "ready": 8,
+        "held": 16
+      }
+    ],
+    "negative": [
+      "duplicate complete page",
+      "incomplete page loses companion",
+      "revision mismatch",
+      "Gam forced positive still independently held"
+    ],
+    "actualAdmission": "blocked",
+    "actualSendCount": 0,
+    "actualLedgerWrites": 0,
+    "formalAcceptance": 0,
+    "plans": [
+      {
+        "targetGroups": 12,
+        "counts": {
+          "listed": 84,
+          "candidates": 55,
+          "selected": 12,
+          "selectedVersions": 20,
+          "dispatchable": 0,
+          "deferred": 43,
+          "rejected": 29,
+          "formalAcceptance": 0
+        },
+        "perLane": {
+          "H1": {
+            "candidate": 21,
+            "selected": 4,
+            "deferred": 17
+          },
+          "H2": {
+            "candidate": 10,
+            "selected": 4,
+            "deferred": 6
+          },
+          "H3": {
+            "candidate": 18,
+            "selected": 4,
+            "deferred": 14
+          },
+          "H4": {
+            "candidate": 6,
+            "selected": 0,
+            "deferred": 6
+          }
+        },
+        "selected": [
+          {
+            "unitKey": "msgs-3397",
+            "lane": "H1",
+            "versions": [
+              "msgs-3397-classic"
+            ]
+          },
+          {
+            "unitKey": "msgs-2890",
+            "lane": "H1",
+            "versions": [
+              "msgs-2890-classic"
+            ]
+          },
+          {
+            "unitKey": "msgs-2584",
+            "lane": "H1",
+            "versions": [
+              "msgs-2584-classic"
+            ]
+          },
+          {
+            "unitKey": "msgs-570",
+            "lane": "H1",
+            "versions": [
+              "msgs-570-classic"
+            ]
+          },
+          {
+            "unitKey": "msgs-236",
+            "lane": "H2",
+            "versions": [
+              "msgs-236-classic",
+              "msgs-236-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-1753",
+            "lane": "H2",
+            "versions": [
+              "msgs-1753-classic",
+              "msgs-1753-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-1462",
+            "lane": "H2",
+            "versions": [
+              "msgs-1462-classic",
+              "msgs-1462-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-1108",
+            "lane": "H2",
+            "versions": [
+              "msgs-1108-classic",
+              "msgs-1108-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-2224",
+            "lane": "H3",
+            "versions": [
+              "msgs-2224-classic",
+              "msgs-2224-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-1983",
+            "lane": "H3",
+            "versions": [
+              "msgs-1983-classic",
+              "msgs-1983-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-2217",
+            "lane": "H3",
+            "versions": [
+              "msgs-2217-classic",
+              "msgs-2217-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-2161",
+            "lane": "H3",
+            "versions": [
+              "msgs-2161-classic",
+              "msgs-2161-guozhan"
+            ]
+          }
+        ]
+      },
+      {
+        "targetGroups": 9,
+        "counts": {
+          "listed": 84,
+          "candidates": 55,
+          "selected": 9,
+          "selectedVersions": 15,
+          "dispatchable": 0,
+          "deferred": 46,
+          "rejected": 29,
+          "formalAcceptance": 0
+        },
+        "perLane": {
+          "H1": {
+            "candidate": 21,
+            "selected": 3,
+            "deferred": 18
+          },
+          "H2": {
+            "candidate": 10,
+            "selected": 3,
+            "deferred": 7
+          },
+          "H3": {
+            "candidate": 18,
+            "selected": 3,
+            "deferred": 15
+          },
+          "H4": {
+            "candidate": 6,
+            "selected": 0,
+            "deferred": 6
+          }
+        },
+        "selected": [
+          {
+            "unitKey": "msgs-3397",
+            "lane": "H1",
+            "versions": [
+              "msgs-3397-classic"
+            ]
+          },
+          {
+            "unitKey": "msgs-2890",
+            "lane": "H1",
+            "versions": [
+              "msgs-2890-classic"
+            ]
+          },
+          {
+            "unitKey": "msgs-2584",
+            "lane": "H1",
+            "versions": [
+              "msgs-2584-classic"
+            ]
+          },
+          {
+            "unitKey": "msgs-236",
+            "lane": "H2",
+            "versions": [
+              "msgs-236-classic",
+              "msgs-236-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-1753",
+            "lane": "H2",
+            "versions": [
+              "msgs-1753-classic",
+              "msgs-1753-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-1462",
+            "lane": "H2",
+            "versions": [
+              "msgs-1462-classic",
+              "msgs-1462-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-2224",
+            "lane": "H3",
+            "versions": [
+              "msgs-2224-classic",
+              "msgs-2224-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-1983",
+            "lane": "H3",
+            "versions": [
+              "msgs-1983-classic",
+              "msgs-1983-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-2217",
+            "lane": "H3",
+            "versions": [
+              "msgs-2217-classic",
+              "msgs-2217-guozhan"
+            ]
+          }
+        ]
+      },
+      {
+        "targetGroups": 6,
+        "counts": {
+          "listed": 84,
+          "candidates": 55,
+          "selected": 6,
+          "selectedVersions": 10,
+          "dispatchable": 0,
+          "deferred": 49,
+          "rejected": 29,
+          "formalAcceptance": 0
+        },
+        "perLane": {
+          "H1": {
+            "candidate": 21,
+            "selected": 2,
+            "deferred": 19
+          },
+          "H2": {
+            "candidate": 10,
+            "selected": 2,
+            "deferred": 8
+          },
+          "H3": {
+            "candidate": 18,
+            "selected": 2,
+            "deferred": 16
+          },
+          "H4": {
+            "candidate": 6,
+            "selected": 0,
+            "deferred": 6
+          }
+        },
+        "selected": [
+          {
+            "unitKey": "msgs-3397",
+            "lane": "H1",
+            "versions": [
+              "msgs-3397-classic"
+            ]
+          },
+          {
+            "unitKey": "msgs-2890",
+            "lane": "H1",
+            "versions": [
+              "msgs-2890-classic"
+            ]
+          },
+          {
+            "unitKey": "msgs-236",
+            "lane": "H2",
+            "versions": [
+              "msgs-236-classic",
+              "msgs-236-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-1753",
+            "lane": "H2",
+            "versions": [
+              "msgs-1753-classic",
+              "msgs-1753-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-2224",
+            "lane": "H3",
+            "versions": [
+              "msgs-2224-classic",
+              "msgs-2224-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-1983",
+            "lane": "H3",
+            "versions": [
+              "msgs-1983-classic",
+              "msgs-1983-guozhan"
+            ]
+          }
+        ]
+      }
+    ],
+    "candidateIds": [
+      [
+        1,
+        "H1",
+        "msgs-3397",
+        [
+          "msgs-3397-classic"
+        ]
+      ],
+      [
+        1,
+        "H1",
+        "msgs-2890",
+        [
+          "msgs-2890-classic"
+        ]
+      ],
+      [
+        1,
+        "H1",
+        "msgs-2584",
+        [
+          "msgs-2584-classic"
+        ]
+      ],
+      [
+        1,
+        "H1",
+        "msgs-570",
+        [
+          "msgs-570-classic"
+        ]
+      ],
+      [
+        1,
+        "H1",
+        "msgs-3683",
+        [
+          "msgs-3683-classic"
+        ]
+      ],
+      [
+        1,
+        "H1",
+        "msgs-1124",
+        [
+          "msgs-1124-classic"
+        ]
+      ],
+      [
+        1,
+        "H2",
+        "msgs-236",
+        [
+          "msgs-236-classic",
+          "msgs-236-guozhan"
+        ]
+      ],
+      [
+        1,
+        "H2",
+        "msgs-1753",
+        [
+          "msgs-1753-classic",
+          "msgs-1753-guozhan"
+        ]
+      ],
+      [
+        1,
+        "H2",
+        "msgs-1462",
+        [
+          "msgs-1462-classic",
+          "msgs-1462-guozhan"
+        ]
+      ],
+      [
+        1,
+        "H2",
+        "msgs-1108",
+        [
+          "msgs-1108-classic",
+          "msgs-1108-guozhan"
+        ]
+      ],
+      [
+        1,
+        "H2",
+        "msgs-1097",
+        [
+          "msgs-1097-classic",
+          "msgs-1097-guozhan"
+        ]
+      ],
+      [
+        1,
+        "H2",
+        "msgs-1752",
+        [
+          "msgs-1752-classic",
+          "msgs-1752-guozhan"
+        ]
+      ],
+      [
+        1,
+        "H3",
+        "msgs-2224",
+        [
+          "msgs-2224-classic",
+          "msgs-2224-guozhan"
+        ]
+      ],
+      [
+        1,
+        "H3",
+        "msgs-1983",
+        [
+          "msgs-1983-classic",
+          "msgs-1983-guozhan"
+        ]
+      ],
+      [
+        1,
+        "H3",
+        "msgs-2217",
+        [
+          "msgs-2217-classic",
+          "msgs-2217-guozhan"
+        ]
+      ],
+      [
+        1,
+        "H3",
+        "msgs-2161",
+        [
+          "msgs-2161-classic",
+          "msgs-2161-guozhan"
+        ]
+      ],
+      [
+        1,
+        "H3",
+        "msgs-3295",
+        [
+          "msgs-3295-classic",
+          "msgs-3295-guozhan"
+        ]
+      ],
+      [
+        2,
+        "H1",
+        "msgs-2488",
+        [
+          "msgs-2488-classic",
+          "msgs-2488-guozhan"
+        ]
+      ],
+      [
+        2,
+        "H1",
+        "msgs-501",
+        [
+          "msgs-501-classic",
+          "msgs-501-guozhan"
+        ]
+      ],
+      [
+        2,
+        "H1",
+        "msgs-3221",
+        [
+          "msgs-3221-classic",
+          "msgs-3221-guozhan"
+        ]
+      ],
+      [
+        2,
+        "H1",
+        "msgs-2410",
+        [
+          "msgs-2410-classic",
+          "msgs-2410-guozhan"
+        ]
+      ],
+      [
+        2,
+        "H1",
+        "msgs-2391",
+        [
+          "msgs-2391-classic",
+          "msgs-2391-guozhan"
+        ]
+      ],
+      [
+        2,
+        "H2",
+        "msgs-1896",
+        [
+          "msgs-1896-classic",
+          "msgs-1896-guozhan"
+        ]
+      ],
+      [
+        2,
+        "H2",
+        "msgs-12598",
+        [
+          "msgs-12598-classic",
+          "msgs-12598-peak"
+        ]
+      ],
+      [
+        2,
+        "H2",
+        "msgs-1144",
+        [
+          "msgs-1144-classic",
+          "msgs-1144-guozhan"
+        ]
+      ],
+      [
+        2,
+        "H2",
+        "msgs-1963",
+        [
+          "msgs-1963-classic",
+          "msgs-1963-guozhan"
+        ]
+      ],
+      [
+        2,
+        "H3",
+        "msgs-2800",
+        [
+          "msgs-2800-classic",
+          "msgs-2800-guozhan"
+        ]
+      ],
+      [
+        2,
+        "H3",
+        "msgs-1869",
+        [
+          "msgs-1869-classic"
+        ]
+      ],
+      [
+        2,
+        "H3",
+        "msgs-2869",
+        [
+          "msgs-2869-classic"
+        ]
+      ],
+      [
+        2,
+        "H3",
+        "msgs-1096",
+        [
+          "msgs-1096-classic"
+        ]
+      ],
+      [
+        2,
+        "H3",
+        "msgs-2614",
+        [
+          "msgs-2614-classic"
+        ]
+      ],
+      [
+        2,
+        "H3",
+        "msgs-3558",
+        [
+          "msgs-3558-classic"
+        ]
+      ],
+      [
+        3,
+        "H1",
+        "msgs-1041",
+        [
+          "msgs-1041-classic",
+          "msgs-1041-guozhan"
+        ]
+      ],
+      [
+        3,
+        "H1",
+        "msgs-14060",
+        [
+          "msgs-14060-classic"
+        ]
+      ],
+      [
+        3,
+        "H1",
+        "msgs-13417",
+        [
+          "msgs-13417-classic",
+          "msgs-13417-guozhan"
+        ]
+      ],
+      [
+        3,
+        "H1",
+        "msgs-3971",
+        [
+          "msgs-3971-classic",
+          "msgs-3971-guozhan"
+        ]
+      ],
+      [
+        3,
+        "H1",
+        "msgs-3349",
+        [
+          "msgs-3349-classic",
+          "msgs-3349-guozhan"
+        ]
+      ],
+      [
+        3,
+        "H1",
+        "msgs-1103",
+        [
+          "msgs-1103-classic",
+          "msgs-1103-guozhan"
+        ]
+      ],
+      [
+        3,
+        "H1",
+        "msgs-498",
+        [
+          "msgs-498-classic",
+          "msgs-498-guozhan"
+        ]
+      ],
+      [
+        3,
+        "H3",
+        "msgs-3547",
+        [
+          "msgs-3547-classic"
+        ]
+      ],
+      [
+        3,
+        "H3",
+        "msgs-967",
+        [
+          "msgs-967-classic",
+          "msgs-967-guozhan"
+        ]
+      ],
+      [
+        3,
+        "H3",
+        "msgs-1588",
+        [
+          "msgs-1588-classic"
+        ]
+      ],
+      [
+        3,
+        "H3",
+        "msgs-16397",
+        [
+          "msgs-16397-classic"
+        ]
+      ],
+      [
+        3,
+        "H3",
+        "msgs-3240",
+        [
+          "msgs-3240-classic",
+          "msgs-3240-guozhan"
+        ]
+      ],
+      [
+        3,
+        "H4",
+        "msgs-2273",
+        [
+          "msgs-2273-classic",
+          "msgs-2273-guozhan"
+        ]
+      ],
+      [
+        3,
+        "H4",
+        "msgs-16150",
+        [
+          "msgs-16150-classic"
+        ]
+      ],
+      [
+        3,
+        "H4",
+        "msgs-13603",
+        [
+          "msgs-13603-classic"
+        ]
+      ],
+      [
+        4,
+        "H1",
+        "msgs-14427",
+        [
+          "msgs-14427-classic"
+        ]
+      ],
+      [
+        4,
+        "H1",
+        "msgs-17475",
+        [
+          "msgs-17475-classic"
+        ]
+      ],
+      [
+        4,
+        "H1",
+        "msgs-1625",
+        [
+          "msgs-1625-classic"
+        ]
+      ],
+      [
+        4,
+        "H3",
+        "msgs-274",
+        [
+          "msgs-274-classic",
+          "msgs-274-guozhan"
+        ]
+      ],
+      [
+        4,
+        "H3",
+        "msgs-17563",
+        [
+          "msgs-17563-classic"
+        ]
+      ],
+      [
+        4,
+        "H4",
+        "msgs-2529",
+        [
+          "msgs-2529-classic"
+        ]
+      ],
+      [
+        4,
+        "H4",
+        "msgs-13576",
+        [
+          "msgs-13576-classic"
+        ]
+      ],
+      [
+        4,
+        "H4",
+        "msgs-14255",
+        [
+          "msgs-14255-classic"
+        ]
+      ]
+    ],
+    "rejected": [
+      {
+        "lane": "H3",
+        "batch": 1,
+        "unitKey": "msgs-4091",
+        "reasons": [
+          "unknown-or-restricted-target-mode",
+          "observed-revision-conflict"
+        ]
+      },
+      {
+        "lane": "H1",
+        "batch": 2,
+        "unitKey": "msgs-1070",
+        "reasons": [
+          "independent-source-conflict",
+          "unknown-or-restricted-target-mode",
+          "missing-explicit-source-revision"
+        ]
+      },
+      {
+        "lane": "H2",
+        "batch": 2,
+        "unitKey": "msgs-17429",
+        "reasons": [
+          "unknown-or-restricted-target-mode",
+          "missing-explicit-source-revision"
+        ]
+      },
+      {
+        "lane": "H2",
+        "batch": 2,
+        "unitKey": "msgs-14162",
+        "reasons": [
+          "unknown-or-restricted-target-mode",
+          "missing-explicit-source-revision"
+        ]
+      },
+      {
+        "lane": "H1",
+        "batch": 3,
+        "unitKey": "msgs-1252",
+        "reasons": [
+          "unknown-or-restricted-target-mode",
+          "observed-revision-conflict"
+        ]
+      },
+      {
+        "lane": "H3",
+        "batch": 3,
+        "unitKey": "msgs-17058",
+        "reasons": [
+          "unknown-or-restricted-target-mode",
+          "observed-revision-conflict"
+        ]
+      },
+      {
+        "lane": "H3",
+        "batch": 3,
+        "unitKey": "msgs-2379",
+        "reasons": [
+          "unknown-or-restricted-target-mode",
+          "observed-revision-conflict"
+        ]
+      },
+      {
+        "lane": "H3",
+        "batch": 3,
+        "unitKey": "msgs-3138",
+        "reasons": [
+          "unknown-or-restricted-target-mode",
+          "observed-revision-conflict"
+        ]
+      },
+      {
+        "lane": "H4",
+        "batch": 3,
+        "unitKey": "msgs-2263",
+        "reasons": [
+          "unknown-or-restricted-target-mode",
+          "observed-revision-conflict"
+        ]
+      },
+      {
+        "lane": "H4",
+        "batch": 3,
+        "unitKey": "msgs-2300",
+        "reasons": [
+          "unknown-or-restricted-target-mode",
+          "observed-revision-conflict"
+        ]
+      },
+      {
+        "lane": "H4",
+        "batch": 3,
+        "unitKey": "msgs-2256",
+        "reasons": [
+          "unknown-or-restricted-target-mode",
+          "observed-revision-conflict"
+        ]
+      },
+      {
+        "lane": "H4",
+        "batch": 3,
+        "unitKey": "msgs-2150",
+        "reasons": [
+          "unknown-or-restricted-target-mode",
+          "observed-revision-conflict"
+        ]
+      },
+      {
+        "lane": "H4",
+        "batch": 3,
+        "unitKey": "msgs-2009",
+        "reasons": [
+          "unknown-or-restricted-target-mode",
+          "observed-revision-conflict"
+        ]
+      },
+      {
+        "lane": "H1",
+        "batch": 4,
+        "unitKey": "msgs-15191",
+        "reasons": [
+          "unknown-or-restricted-target-mode",
+          "observed-revision-conflict"
+        ]
+      },
+      {
+        "lane": "H1",
+        "batch": 4,
+        "unitKey": "msgs-14419",
+        "reasons": [
+          "unknown-or-restricted-target-mode",
+          "observed-revision-conflict"
+        ]
+      },
+      {
+        "lane": "H1",
+        "batch": 4,
+        "unitKey": "msgs-1589",
+        "reasons": [
+          "unknown-or-restricted-target-mode",
+          "observed-revision-conflict"
+        ]
+      },
+      {
+        "lane": "H3",
+        "batch": 4,
+        "unitKey": "msgs-3306",
+        "reasons": [
+          "unknown-or-restricted-target-mode",
+          "observed-revision-conflict"
+        ]
+      },
+      {
+        "lane": "H3",
+        "batch": 4,
+        "unitKey": "msgs-2851",
+        "reasons": [
+          "unknown-or-restricted-target-mode",
+          "observed-revision-conflict"
+        ]
+      },
+      {
+        "lane": "H3",
+        "batch": 4,
+        "unitKey": "msgs-1669",
+        "reasons": [
+          "unknown-or-restricted-target-mode",
+          "observed-revision-conflict"
+        ]
+      },
+      {
+        "lane": "H3",
+        "batch": 4,
+        "unitKey": "msgs-3344",
+        "reasons": [
+          "unknown-or-restricted-target-mode",
+          "observed-revision-conflict"
+        ]
+      },
+      {
+        "lane": "H3",
+        "batch": 4,
+        "unitKey": "msgs-4554",
+        "reasons": [
+          "unknown-or-restricted-target-mode",
+          "observed-revision-conflict"
+        ]
+      },
+      {
+        "lane": "H3",
+        "batch": 4,
+        "unitKey": "msgs-2319",
+        "reasons": [
+          "unknown-or-restricted-target-mode",
+          "observed-revision-conflict"
+        ]
+      },
+      {
+        "lane": "H3",
+        "batch": 4,
+        "unitKey": "msgs-2259",
+        "reasons": [
+          "unknown-or-restricted-target-mode",
+          "observed-revision-conflict"
+        ]
+      },
+      {
+        "lane": "H3",
+        "batch": 4,
+        "unitKey": "msgs-2279",
+        "reasons": [
+          "unknown-or-restricted-target-mode",
+          "observed-revision-conflict"
+        ]
+      },
+      {
+        "lane": "H4",
+        "batch": 4,
+        "unitKey": "msgs-14252",
+        "reasons": [
+          "unknown-or-restricted-target-mode"
+        ]
+      },
+      {
+        "lane": "H4",
+        "batch": 4,
+        "unitKey": "msgs-3530",
+        "reasons": [
+          "unknown-or-restricted-target-mode",
+          "observed-revision-conflict"
+        ]
+      },
+      {
+        "lane": "H4",
+        "batch": 4,
+        "unitKey": "msgs-12413",
+        "reasons": [
+          "unknown-or-restricted-target-mode",
+          "observed-revision-conflict"
+        ]
+      },
+      {
+        "lane": "H4",
+        "batch": 4,
+        "unitKey": "msgs-14298",
+        "reasons": [
+          "unknown-or-restricted-target-mode",
+          "observed-revision-conflict"
+        ]
+      },
+      {
+        "lane": "H4",
+        "batch": 4,
+        "unitKey": "msgs-16143",
+        "reasons": [
+          "unknown-or-restricted-target-mode",
+          "observed-revision-conflict"
+        ]
+      }
+    ],
+    "qualification": "Prewarm-source candidates only; historic jobs/holds replayed, no authority. Before any future actual claim obtain fresh source, latest roster/handoff/occupancy, actual task admission and explicit full-page release; then serialize fresh CAS through the durable global guard, with real receipts."
+  },
+  "qualification": "Actual Node execution of pinned real repository data, historical occupancy and hypothetical capacities only. No real ledger writes, sends, or formal acceptance. Existing historical busy lanes and holds retained. Every new claim requires fresh source/roster/handoff/occupancy, actual normal admission, explicit whole-page release, serialized CAS through durable global guard and real task receipt."
+}
