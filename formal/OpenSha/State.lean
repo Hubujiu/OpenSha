@@ -257,7 +257,59 @@ structure YangReceipt where
   rngAfter : Nat
   equip : Bool
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+structure QianWard where
+  owner : Nat
+  source : Nat
+  opened : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+structure QianExpire where
+  owner : Nat
+  source : Nat
+  opened : Nat
+  closed : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+structure QianPrevention where
+  owner : Nat
+  source : Nat
+  turn : Nat
+  amount : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+structure QianLoss where
+  owner : Nat
+  actor : Nat
+  turn : Nat
+  seq : Nat
+  card : Nat
+  kind : String
+  revision : Nat
+  index : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+structure QianDiscard where
+  owner : Nat
+  card : Nat
+  rngBefore : Nat
+  rngAfter : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+structure QianShieldReceipt where
+  owner : Nat
+  turn : Nat
+  target : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 structure Pilot where
+  qianShieldTargets : List Nat := []
+  qianAskedTurn : Nat := 0
+  qianDoneTurn : Nat := 0
+  qianShieldReceipt : List QianShieldReceipt := []
+  qianTargets : List Nat := []
+  qianCards : List Nat := []
+  qianPending : List ComparePending := []
+  qianResults : List CompareResult := []
+  qianWards : List QianWard := []
+  qianPrevented : List QianPrevention := []
+  qianExpired : List QianExpire := []
+  qianLoss : List QianLoss := []
+  qianDiscard : List QianDiscard := []
+  qianRng : Nat := 0
   yangDamage : List YangDamage := []
   yangClosed : List Nat := []
   yangReceipt : List YangReceipt := []

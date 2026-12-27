@@ -8,6 +8,7 @@ import OpenSha.Piles
 import OpenSha.Chen
 import OpenSha.PrivateCompare
 import OpenSha.YangBorrow
+import OpenSha.QianShixia
 
 /-!
 A command has a revision and a seat. The expansion layer proposes the next
@@ -270,6 +271,29 @@ def statusMatches (rs : List Conversions.Receipt) (cards : List Nat) (p q : Pers
     (q.edits.filter (·.kind == 9)).all (fun e => sun == some e.value) &&
     (Status.run rs cards p.status q.edits).map (Status.final q.life) == some q.status
 
+/-- The old status predicate remains the default; only an exact Qian
+end-menu receipt enters this separately authorized positive-shield path. -/
+def statusMatchesQian (rs : List Conversions.Receipt) (cards : List Nat) (p q : Person)
+    (ren flip restore : Bool) (man sun chen : Option Nat) (grant : Bool) : Bool :=
+  if !grant then statusMatches rs cards p q ren flip restore man sun chen else
+  (q.edits.filter (·.kind == 4)).length == ren.toNat &&
+    (q.edits.filter (·.kind == 5)).length == flip.toNat &&
+    (q.edits.filter (·.kind == 6)).length == restore.toNat &&
+    (q.edits.filter (·.kind == 7)).length == man.isSome.toNat &&
+    (q.edits.filter (·.kind == 7)).all (fun e => man == some e.value) &&
+    (q.edits.filter (·.kind == 8)).length == chen.isSome.toNat &&
+    (q.edits.filter (·.kind == 8)).all (fun e => chen == some e.value) &&
+    (q.edits.filter (·.kind == 9)).length == sun.isSome.toNat &&
+    (q.edits.filter (·.kind == 9)).all (fun e => sun == some e.value) &&
+    (q.edits.filter (·.kind == 10)).length == 1 &&
+    (q.edits.filter (·.kind == 10)).all (fun e => e.value == 1) &&
+    (Status.runQian rs cards p.status q.edits).map (Status.final q.life) == some q.status
+
+theorem status_no_qian_credit (rs : List Conversions.Receipt) (cards : List Nat) (p q : Person)
+    (ren flip restore : Bool) (man sun chen : Option Nat) :
+    statusMatchesQian rs cards p q ren flip restore man sun chen false =
+      statusMatches rs cards p q ren flip restore man sun chen := by simp [statusMatchesQian]
+
 theorem status_stable {rs : List Conversions.Receipt} {cards : List Nat} {p q : Person} (ok : statusMatches rs cards p q)
     (quiet : q.edits = []) (alive : q.life ≠ 2) : q.status = p.status := by
   simp only [statusMatches, Bool.and_eq_true] at ok
@@ -369,7 +393,7 @@ def sunWitness (s t : Frame) (c : Command) : Bool :=
 def advances (s t : Frame) (c : Command) : Bool :=
   decide (advance.code.eval [s.revision,t.revision,s.turn,t.turn,s.phase,t.phase,s.owner,t.owner] = 1) &&
   sunWitness s t c && (s.roles == t.roles) && (s.first == t.first) && usageMatches s t && scheduled s t && deckOrder s t &&
-  (s.people.zip t.people).all (fun pair => statusMatches (inUse s c) (activeCards s t) pair.1 pair.2 (renFlip s c pair.1) (xiaFlip s c pair.1) (xiaRestore s c pair.1) (manFlip s c pair.1) (sunLiuFlip s c pair.1) (Chen.flip s t pair.1)) &&
+  (s.people.zip t.people).zipIdx.all (fun (pair,i) => statusMatchesQian (inUse s c) (activeCards s t) pair.1 pair.2 (renFlip s c pair.1) (xiaFlip s c pair.1) (xiaRestore s c pair.1) (manFlip s c pair.1) (sunLiuFlip s c pair.1) (Chen.flip s t pair.1) (QianShixia.grant s t c i)) &&
   (s.people.zip t.people).all (fun pair => balanced (dealing s t) s.people.length pair.1 pair.2)
 
 /-- Content remains immutable across commits. A once-per-turn active
@@ -405,7 +429,7 @@ def accepts (s : Frame) (e : Entry) : Bool :=
   Intent.debitOK s e.next e.action && Inventory.paid s e.next e.action && advances s e.next e.action &&
   decide (Closing.Required s e.next e.action) && decide (Closing.Remembers s e.next e.action) &&
   Verdict.check s e.next && e.next.check && decide (Extends s e) && decide (Issued s e) &&
-  decide (e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true ∧ sunLiuMatches s e.next e.action = true ∧ Chen.ledgerMatches s e.next e.action = true ∧ PrivateCompare.accepts s e.next e.action = true ∧ YangBorrow.accepts s e.next e.action = true)
+  decide (e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true ∧ sunLiuMatches s e.next e.action = true ∧ Chen.ledgerMatches s e.next e.action = true ∧ PrivateCompare.accepts s e.next e.action = true ∧ YangBorrow.accepts s e.next e.action = true ∧ QianShixia.accepts s e.next e.action = true)
 
 def commit (s : Frame) (e : Entry) : Frame := if accepts s e then e.next else s
 
@@ -422,8 +446,9 @@ structure Transition (s : Frame) (e : Entry) : Prop where
   scheduler : scheduled s e.next = true
   piles : Piles.Valid (dealing s e.next) e.next.initialOrder s.draw s.discard
     e.next.draw e.next.discard e.next.transfers ∨ reclaim s e.next = true
-  status : ∀ pair ∈ s.people.zip e.next.people,
-    statusMatches (inUse s e.action) (activeCards s e.next) pair.1 pair.2 (renFlip s e.action pair.1) (xiaFlip s e.action pair.1) (xiaRestore s e.action pair.1) (manFlip s e.action pair.1) (sunLiuFlip s e.action pair.1) (Chen.flip s e.next pair.1) = true
+  status : ∀ entry ∈ (s.people.zip e.next.people).zipIdx,
+    let pair := entry.1
+    statusMatchesQian (inUse s e.action) (activeCards s e.next) pair.1 pair.2 (renFlip s e.action pair.1) (xiaFlip s e.action pair.1) (xiaRestore s e.action pair.1) (manFlip s e.action pair.1) (sunLiuFlip s e.action pair.1) (Chen.flip s e.next pair.1) (QianShixia.grant s e.next e.action entry.2) = true
   ledger : ∀ pair ∈ s.people.zip e.next.people,
     balanced (dealing s e.next) s.people.length pair.1 pair.2 = true
   closing : Closing.Required s e.next e.action
@@ -433,7 +458,7 @@ structure Transition (s : Frame) (e : Entry) : Prop where
   valid : e.next.Safe
   extensions : Extends s e
   issued : Issued s e
-  converts : e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true ∧ sunLiuMatches s e.next e.action = true ∧ Chen.ledgerMatches s e.next e.action = true ∧ PrivateCompare.accepts s e.next e.action = true ∧ YangBorrow.accepts s e.next e.action = true
+  converts : e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true ∧ sunLiuMatches s e.next e.action = true ∧ Chen.ledgerMatches s e.next e.action = true ∧ PrivateCompare.accepts s e.next e.action = true ∧ YangBorrow.accepts s e.next e.action = true ∧ QianShixia.accepts s e.next e.action = true
 
 theorem accepts_iff (s : Frame) (e : Entry) : accepts s e = true ↔ Transition s e := by
   simp only [accepts, advances, Bool.and_eq_true, authorizes_iff, Selection.check_iff, Inventory.paid_iff,deckOrder_iff, decide_eq_true_eq, advance_iff,

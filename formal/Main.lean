@@ -53,9 +53,56 @@ private def normalizeYangWire (json : Json) : Except String Json := do
     return entry.setObjVal! "next" frame
   return (json.setObjVal! "initial" init).setObjVal! "moves" (Json.arr next)
 
+/-- Independent historical 50-hero compatibility. The preceding Yang
+normalizer remains exact; this only adds the fourteen empty Qian fields to
+whole old transcripts with no Qian seat, draft candidate or reserved prompt. -/
+private def qianWireDefaults : List (String × Json) :=
+  (["qianShieldTargets","qianShieldReceipt","qianTargets","qianCards","qianPending","qianResults",
+     "qianWards","qianPrevented","qianExpired","qianLoss","qianDiscard"].map (fun key => (key,Json.arr #[]))) ++
+  [("qianAskedTurn",toJson (0 : Nat)),("qianDoneTurn",toJson (0 : Nat)),("qianRng",toJson (0 : Nat))]
+
+private def qianWireCount (frame : Json) : Except String Nat := do
+  let pilot ← frame.getObjVal? "pilot"
+  let _ ← pilot.getObj?
+  return (qianWireDefaults.filter fun (key,_) =>
+    match pilot.getObjVal? key with | .ok _ => true | .error _ => false).length
+
+private def legacyQianFrame (frame : Json) : Except String Json := do
+  let pilot ← frame.getObjVal? "pilot"
+  let tag ← (← pilot.getObjVal? "tag").getStr?
+  if ["qianTarget","qianOwner","qianPeer","qianShield"].contains tag then
+    throw "legacy Qian wire cannot contain Qian prompt"
+  let people ← (← frame.getObjVal? "people").getArr?
+  for person in people do
+    if (← (← person.getObjVal? "general").getStr?) == "msgs-12848-classic" then
+      throw "legacy Qian wire cannot contain Qian"
+  let pools ← (← frame.getObjVal? "pool").getArr?
+  for pool in pools do
+    let generals ← pool.getArr?
+    for general in generals do
+      if (← general.getStr?) == "msgs-12848-classic" then
+        throw "legacy Qian wire cannot contain Qian"
+  let normalized := qianWireDefaults.foldl (fun obj (key,value) => obj.setObjVal! key value) pilot
+  return frame.setObjVal! "pilot" normalized
+
+private def normalizeQianWire (json : Json) : Except String Json := do
+  let initial ← json.getObjVal? "initial"
+  let moves ← (← json.getObjVal? "moves").getArr?
+  let later ← moves.mapM (fun entry => entry.getObjVal? "next")
+  let frames := #[initial] ++ later
+  let counts ← frames.mapM qianWireCount
+  if counts.all (· == qianWireDefaults.length) then return json
+  unless counts.all (· == 0) do throw "mixed or partial Qian wire fields"
+  let init ← legacyQianFrame initial
+  let next ← moves.mapM fun entry => do
+    let frame ← legacyQianFrame (← entry.getObjVal? "next")
+    return entry.setObjVal! "next" frame
+  return (json.setObjVal! "initial" init).setObjVal! "moves" (Json.arr next)
+
 instance : FromJson Transcript where
   fromJson? json := do
     let normalized ← normalizeYangWire json
+    let normalized ← normalizeQianWire normalized
     let initial : Frame ← fromJson? (← normalized.getObjVal? "initial")
     let moves : List Entry ← fromJson? (← normalized.getObjVal? "moves")
     return ⟨initial,moves⟩
