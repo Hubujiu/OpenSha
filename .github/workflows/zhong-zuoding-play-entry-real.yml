@@ -1,0 +1,33 @@
+name: Zhong Yao exact observed play-entry damage reproduction
+on:
+  push:
+    branches: ['dot/zhong-zuoding-play-entry-real-ci']
+    paths: ['.github/workflows/zhong-zuoding-play-entry-real.yml']
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 9f5b8ff89cf1b25d30ab211fe6c87e48752714db
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Actual original phase and damage evidence before hook
+        run: |
+          git rev-parse HEAD 'HEAD^{tree}'
+          node --experimental-strip-types tools/probe-zhong-play-entry-real.mjs zuoding-play-entry-wire.json
+          git diff --exit-code HEAD
