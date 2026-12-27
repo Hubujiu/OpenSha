@@ -1,3 +1,4 @@
+import {yongdiHujia} from "./abilities/yongdi-native.ts";
 import {baiyiAvailable,baiyiKey} from "./abilities/baiyi.ts";
 import {seatAt,seating} from "./seat-ring.ts";
 import {jinglueAvailable,jinglueKey} from "./abilities/jinglue.ts";
@@ -304,7 +305,7 @@ export function canRespond(q: Prompt, card: Card): boolean {
 export function assistants(g: Game, request: Request) {
   const p = g.players[request.actor];
   const defend = request.kind === "evade";
-  if (!isLord(g,p) || !has(p, defend ? "护驾" : "激将") || ("called" in request && request.called)) return [];
+  if ((!isLord(g,p) && !(defend&&yongdiHujia(g,p))) || !has(p, defend ? "护驾" : "激将") || ("called" in request && request.called)) return [];
   return seatOrder(g, g.turn.seat).filter(i => i !== p.seat && shownGeneral(g.players[i])?.faction === (defend ? "魏" : "蜀"));
 }
 

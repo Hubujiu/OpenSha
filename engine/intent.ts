@@ -150,7 +150,7 @@ function allows(s: Frame, c: Command, tag: number, a: number, t: number) {
 }
 
 function activate(s: Frame, p: Person, name: string) {
-  const lord = p.role === 0 && has(p,name) && s.callAllowed;
+  const lord = (p.role === 0 || name==="护驾"&&s.pilot.yongdi?.grant[1]===s.actor) && has(p,name) && s.callAllowed;
   if (s.prompt === 5) return lord && (name === "护驾" && s.demand === 1 || name === "激将" && s.demand === 2);
   if (name === "激将") return lord;
   if (s.flags.includes(name)) return false;

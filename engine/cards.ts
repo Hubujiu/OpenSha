@@ -1,3 +1,4 @@
+import {yongdiIdentity,yongdiHero,yongdiVersion} from "./abilities/yongdi-binding.ts";
 import {hanHero} from "./abilities/h4b-han-binding.ts";
 import {caoXiuHero} from "./abilities/h4b-cao-xiu-binding.ts";
 import {guoH4a} from "./abilities/h4a-guo-binding.ts";
@@ -119,6 +120,8 @@ export function checkScenario(s: Scenario) {
        !s.seatRing||!Array.isArray(s.seatRing)||!validSeatRing(5,s.seatRing)||!sameSeatRing(s.seatRing,staticSeatRing)||
        JSON.stringify(s.identity.generals)!==JSON.stringify(roster))throw Error("Invalid independent static seat-ring trial");
   }
+  if(s.id===yongdiIdentity&&(!s.identity||s.seats.length!==5||s.training||s.contest||s.rulePack!==undefined||s.seatRing!==undefined||
+     JSON.stringify(s.identity.generals)!==JSON.stringify([...roster,yongdiHero])))throw Error("Invalid isolated Yongdi opening");
   const book = loadPack(!!s.identity || !!s.contest,s.rulePack);
   if(s.opener!==undefined && (s.contest!=="auction" || !count(s.opener) || s.opener>3))
     throw new Error("Invalid opening bid");
@@ -135,7 +138,8 @@ export function checkScenario(s: Scenario) {
     if(h.versionKey==="msgs-13676-classic" && (s.seats.length!==5 || s.rulePack!==undefined || h.name!=="谋夏侯惇" || !("revision" in h) || h.revision!==39231 || s.id!=="identity-pilot-1-5-"+h.versionKey || s.identity?.generals.some(t=>t.versionKey && t.versionKey!==h.versionKey)))throw Error("Invalid Qingjian-only identity pilot");
     if((h.name==="司马师"||h.name==="msgs-2211-classic")&&h.versionKey!=="msgs-2211-classic")throw Error("Unversioned Jinglue trial");
     if(h.versionKey==="msgs-2211-classic" && (s.seats.length!==5 || s.rulePack!==undefined || h.name!=="司马师" || !("revision" in h) || h.revision!==41555 || !["identity-pilot-1-5-msgs-2211-classic","identity-pilot-1-5-msgs-2211-classic-self-v2",baiyiSeatRingId].includes(s.id) || s.identity?.generals.length!==roster.length+1||s.identity.generals.at(-1)!==h||JSON.stringify(s.identity.generals.slice(0,-1))!==JSON.stringify(roster)))throw Error("Invalid Jinglue-only identity trial");
-    const pilot=(h.versionKey==="msgs-2211-classic"?trialRoster:pilotRoster).find(row=>row.name===(h.versionKey??h.name));
+    if((h.name===yongdiHero.name||h.versionKey===yongdiVersion)&&s.id!==yongdiIdentity)throw Error("Yongdi trial cannot enter registered identity");
+    const pilot=([yongdiVersion,"msgs-2211-classic"].some(v=>v===h.versionKey)?trialRoster:pilotRoster).find(row=>row.name===(h.versionKey??h.name));
     if(h.versionKey==="msgs-3101-classic" && (s.seats.length!==5 || s.rulePack!==undefined || h.name!=="蒯越蒯良" || !("revision" in h) || h.revision!==35827 || s.id!=="identity-pilot-1-5-"+h.versionKey))throw Error("Invalid Kuai identity");
     const h4=[...h4Heroes,mouCao,renHero,zhenHero,chunHero,haoHero,xiaHero,guoH4a,caoH4a,manH4a,caoXiuHero,louHero,hanHero].find(row=>row.versionKey===h.versionKey);
     if(h4 && (s.seats.length!==5 || s.rulePack!==undefined || h.name!==h4.name || !("revision" in h) || h.revision!==h4.revision || s.id!=="identity-pilot-1-5-"+h4.versionKey))throw Error("Invalid H4 identity pilot");

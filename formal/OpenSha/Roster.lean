@@ -98,7 +98,8 @@ def pilot : List Hero := [
 
 -- Independent, incomplete skill trial; excluded from the registered pilot roster.
 def trials : List Hero := [
-  ⟨"msgs-2211-classic","魏","男",4,["msgs-2211-classic/sk-2245","msgs-2211-classic/sk-2246","msgs-2211-classic/sk-2247"]⟩
+  ⟨"msgs-2211-classic","魏","男",4,["msgs-2211-classic/sk-2245","msgs-2211-classic/sk-2246","msgs-2211-classic/sk-2247"]⟩,
+  ��"msgs-1190-classic","魏","男",3,["缜略","间书","拥嫡"]⟩
 ]
 
 def identityNames := names ++ pilot.map Hero.name ++ trials.map Hero.name

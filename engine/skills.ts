@@ -1,3 +1,4 @@
+import {offerYongdi} from "./abilities/yongdi-native.ts";
 import {startJun} from "./abilities/h4a.ts";
 import {xiaDamage} from "./abilities/xia-closing-pilot.ts";
 import {h4b2Menu,h4b2Damage} from "./abilities/kuai.ts";
@@ -149,6 +150,7 @@ export function afterDamage(g: Game, e: Extract<Effect, { kind: "afterDamage" }>
     // only after the previous choice (and all its consequences) settles.
     for(const reaction of ["刚烈","反馈","遗计","奸雄"] as const)
       if(has(p,reaction))g.stack.push({...e,reaction});
+    offerYongdi(g,e);
     return;
   }
   if (p.life !== "alive") return;

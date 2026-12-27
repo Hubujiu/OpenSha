@@ -1,3 +1,4 @@
+import {yongdiProjection} from "./abilities/yongdi-native.ts";
 import {baiyiProjection,baiyiKey} from "./abilities/baiyi.ts";
 import {seatAt,seating,validSeatRing,sameSeatRing,staticSeatRing,swapRing} from "./seat-ring.ts";
 import {jinglueProjection} from "./abilities/jinglue.ts";
@@ -84,6 +85,7 @@ export function project(g: Game) {
     pilot:{
       ...jinglueProjection(g),
       ...baiyiProjection(g),
+      ...yongdiProjection(g),
       mouReady:g.players.some(p=>p.general?.versionKey==="msgs-4647-classic"&&p.mouMarks!==undefined),
       mouMarks:g.players.find(p=>p.general?.versionKey==="msgs-4647-classic")?.mouMarks??0,
       mouGuardRound:g.players.find(p=>p.general?.versionKey==="msgs-4647-classic")?.mouGuardRound??0,
@@ -187,6 +189,7 @@ heroes.set("",0);
 const kejiOwners = new Set<string>(roster.filter(h=>h.skills.some(name=>name === "克己")).map(h=>h.name));
 const canSkip = (s:Frame) => kejiOwners.has(s.people[s.actor]?.general) && !s.flags.includes("usedAttack");
 export function checkOpening(s: Frame) {
+  if(s.pilot.yongdi)requireRule(s.people.length===5&&!s.seatRing&&!s.pilot.jinglue&&sameData(s.book,basePack.rules)&&s.pool.flat().every(n=>n==="msgs-1190-classic"||roster.some(h=>h.name===n))&&!s.pilot.yongdi.grant.length&&!s.pilot.yongdi.menu.length,"invalid isolated Yongdi opening");
   if(s.pilot.baiyi)requireRule(s.people.length===5&&!!s.seatRing&&sameSeatRing(s.seatRing,seating(5))&&s.pilot.jinglue?.selfTrial===true&&s.pool.flat().every(n=>n==="msgs-2211-classic"||roster.some(h=>h.name===n))&&sameData(s.book,basePack.rules),"invalid isolated Baiyi opening");
   if(s.seatRing&&!sameSeatRing(s.seatRing,seating(s.people.length)))requireRule(s.people.length===5&&sameSeatRing(s.seatRing,staticSeatRing)&&s.pool.flat().every(n=>roster.some(h=>h.name===n))&&sameData(s.book,basePack.rules)&&!s.pilot.jinglue?.selfTrial,"invalid static seat-ring trial scope");
   requireRule(!s.pilot.mouReady&&!s.pilot.mouMarks&&!s.pilot.mouTickets.length,"initial Mou Cao ledger");
@@ -313,7 +316,32 @@ function baiyiMatches(s:Frame,t:Frame,c:Command){
  }
  return stable&&!t.ticks.some(x=>x.kind===5)&&!b.stage&&a.spent===b.spent;
 }
+const yongdiSource="msgs-1190-classic";
+function yongdiFields(s:Frame){
+ const y=s.pilot.yongdi,hasSource=s.people.some(p=>p.general===yongdiSource)||s.pool.flat().includes(yongdiSource);
+ if(!y)return !hasSource;
+ if(s.people.length!==5||s.seatRing||s.pilot.jinglue||!Array.isArray(y.grant)||!Array.isArray(y.menu))return false;
+ if(y.grant.length){
+  const [issuer,recipient,at]=y.grant,a=s.people[issuer],b=s.people[recipient];
+  return y.grant.length===3&&y.grant.every(natural)&&issuer!==recipient&&at>0&&at<=s.revision&&
+   a?.general===yongdiSource&&b?.general==="曹操"&&b.role!==0&&!y.menu.length;
+ }
+ if(!y.menu.length)return true;
+ const p=s.people[s.actor],t=s.people[y.menu[0]];
+ return s.prompt===2&&s.count===2&&y.menu.length===1&&natural(y.menu[0])&&y.menu[0]!==s.actor&&
+   p?.general===yongdiSource&&p.life===0&&p.changes.some(d=>d.kind===0&&d.amount>0)&&t?.general==="曹操"&&t.life===0&&t.role!==0;
+}
+function yongdiMatches(s:Frame,t:Frame,c:Command){
+ const a=s.pilot.yongdi,b=t.pilot.yongdi;
+ if(!a&&!b)return true;
+ if(!a||!b||!yongdiFields(s)||!yongdiFields(t))return false;
+ if(a.grant.length)return sameList(a.grant,b.grant);
+ if(!b.grant.length)return !(a.menu.length&&c.kind===0&&c.choice===0);
+ return a.menu.length===1&&c.kind===0&&c.choice===0&&sameList(b.grant,[s.actor,a.menu[0],t.revision])&&
+   t.people[a.menu[0]].changes.filter(d=>d.kind===5&&d.amount===1).length===1;
+}
 export function checkFrame(s: Frame) {
+  requireRule(yongdiFields(s),"Yongdi exact isolated grant projection");
   requireRule(baiyiFields(s),"isolated physical seat ring and Baiyi scope");
   requireRule(jinglueFields(s),"Jinglue private projection shape and ownership");
   if(s.receipts.length)requireRule(s.revision>0 && unique(s.receipts.map(r=>r.id)) &&
@@ -725,6 +753,7 @@ function benxiLedger(before:Frame,next:Frame,c:Command){
   return now===old+Number(used);
 }
 export function certify(before: Frame, next: Frame, c: Command) {
+  requireRule(yongdiMatches(before,next,c),"Yongdi actual damaged-source menu and append-only lord-skill grant");
   requireRule(baiyiMatches(before,next,c),"Baiyi exact menu, one permitted physical swap or unchanged seat ring");
   requireRule(jinglueMatches(before,next,c),"Jinglue exact menu and physical marker lifecycle");
   requireRule(benxiLedger(before,next,c),"H110 Benxi use ledger");
@@ -815,6 +844,9 @@ export function certify(before: Frame, next: Frame, c: Command) {
     if(grant)requireRule(p.general===q.general && p.life===0 && next.owner===i &&
       next.ticks.some(t=>t.kind===2 && t.value===0) && q.changes.some(d=>d.kind===2 && d.amount===1) &&
       p.patients.some(j=>before.people[j].life===0 && before.people[j].hp<before.people[j].cap),"Sun awakening");
+    const grownByYongdi=before.pilot.yongdi?.grant.length===0&&next.pilot.yongdi?.grant[1]===i;
+    requireRule(!grant||!grownByYongdi,"multiple growth sources");
+    grant ||= grownByYongdi;
     for (const d of q.changes){current=trialVitals(current,d,grant);if(d.kind===5)grant=false;}
     requireRule(!grant,"missing growth");
     requireRule(current.hp === q.hp && current.cap === q.cap && current.life === q.life,"health ledger");
