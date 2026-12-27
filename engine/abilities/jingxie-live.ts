@@ -1,9 +1,9 @@
 import type {Game,Player,Action} from "../model.ts";
 import {emptyOverlay,effective,validOverlay} from "./physical-overlay.ts";
-import {jingxieChoices,planJingxie,resolveJingxie,jingxieRegistry,jingxieKey,maJunVersion,jingxieTraits,maJunShieldIdentity,maJunBaguaIdentity,maJunLionIdentity} from "./jingxie-overlay.ts";
+import {jingxieChoices,planJingxie,resolveJingxie,jingxieRegistry,jingxieKey,maJunVersion,jingxieTraits,maJunShieldIdentity,maJunBaguaIdentity,maJunLionIdentity,maJunVineIdentity} from "./jingxie-overlay.ts";
 import {emit,pick} from "../zones.ts";
 import type {Card} from "../cards.ts";
-const scope=(g:Pick<Game,"scenario">)=>g.scenario.id===maJunLionIdentity?"crossbow-shield-bagua-lion" as const:g.scenario.id===maJunBaguaIdentity?"crossbow-shield-bagua" as const:g.scenario.id===maJunShieldIdentity?"crossbow-shield" as const:"crossbow" as const;
+const scope=(g:Pick<Game,"scenario">)=>g.scenario.id===maJunVineIdentity?"crossbow-shield-bagua-lion-vine" as const:g.scenario.id===maJunLionIdentity?"crossbow-shield-bagua-lion" as const:g.scenario.id===maJunBaguaIdentity?"crossbow-shield-bagua" as const:g.scenario.id===maJunShieldIdentity?"crossbow-shield" as const:"crossbow" as const;
 export const upgradedCrossbow=(g:Pick<Game,"jingxie">,id:number|undefined)=>id!==undefined&&(id===135||id===136)&&!!g.jingxie?.entries.some(e=>e.card===id);
 export function jingxieAvailable(g:Game,p:Player){return g.prompt?.actor===p.seat&&jingxieChoices(g,g.jingxie??emptyOverlay(),scope(g)).length>0;}
 /** Use only after the ordinary legal-menu and kernel authorization have accepted activation. */
@@ -34,10 +34,10 @@ export {jingxieKey};
 
 export function projectCrossbow(g:Game){
  const overlay=g.jingxie,ticket=g.jingxieTicket;
- const lionEnabled=scope(g)==="crossbow-shield-bagua-lion",baguaEnabled=lionEnabled||scope(g)==="crossbow-shield-bagua",shieldEnabled=scope(g)!=="crossbow";
- if(overlay){const r=jingxieRegistry(g.scenario.cards);if(!validOverlay(r,overlay,g.revision,g.players.length)||overlay.entries.some(e=>e.card!==135&&e.card!==136&&(!shieldEnabled||e.card!==150)&&(!baguaEnabled||e.card!==148&&e.card!==149)&&(!lionEnabled||e.card!==153)))throw Error("Invalid live Jingxie ledger");}
+ const vineEnabled=scope(g)==="crossbow-shield-bagua-lion-vine",lionEnabled=vineEnabled||scope(g)==="crossbow-shield-bagua-lion",baguaEnabled=lionEnabled||scope(g)==="crossbow-shield-bagua",shieldEnabled=scope(g)!=="crossbow";
+ if(overlay){const r=jingxieRegistry(g.scenario.cards);if(!validOverlay(r,overlay,g.revision,g.players.length)||overlay.entries.some(e=>e.card!==135&&e.card!==136&&(!shieldEnabled||e.card!==150)&&(!baguaEnabled||e.card!==148&&e.card!==149)&&(!lionEnabled||e.card!==153)&&(!vineEnabled||e.card!==151&&e.card!==152)))throw Error("Invalid live Jingxie ledger");}
  if(ticket&&ticket.scope!==scope(g))throw Error("Invalid live Jingxie ticket");
  // Preserve the v1 projected frame and replay hashes byte-for-byte: the
  // new mode marker is present only on the new explicit trial scenario.
- return {issued:overlay?.entries.map(e=>({card:e.card,issuer:e.issuer,stamp:e.at}))??[],offer:ticket?.ids.slice()??[],...(shieldEnabled?{shieldEnabled:true as const}:{}),...(baguaEnabled?{baguaEnabled:true as const}:{}),...(lionEnabled?{lionEnabled:true as const}:{})};
+ return {issued:overlay?.entries.map(e=>({card:e.card,issuer:e.issuer,stamp:e.at}))??[],offer:ticket?.ids.slice()??[],...(shieldEnabled?{shieldEnabled:true as const}:{}),...(baguaEnabled?{baguaEnabled:true as const}:{}),...(lionEnabled?{lionEnabled:true as const}:{}),...(vineEnabled?{vineEnabled:true as const}:{})};
 }

@@ -1,5 +1,6 @@
 import type { Seat,Nature } from "../cards.ts";
 import type { Game,Player,Option } from "../model.ts";
+import { blocksVineLink } from "./jingxie-vine.ts";
 import { has } from "./loadout.ts";
 import { seatOrder } from "../rules.ts";
 import { statusChange } from "../status.ts";
@@ -14,7 +15,7 @@ export type LinkedEffect={kind:"chain";actor:Seat} & (
 );
 
 export function linkUp(g:Game,t:Player){
-  if(t.life!=="alive" || t.linked)return;
+  if(t.life!=="alive" || t.linked || blocksVineLink(g,t))return;
   if(has(t,"谦节")){announce(g,t.seat,"谦节");return}
   t.linked=true;
   emit(g,{type:"link",actor:t.seat,active:true});

@@ -1,3 +1,4 @@
+import { blocksVineLink } from "./abilities/jingxie-vine.ts";
 import { recognized } from "./conversions.ts";
 import type { Receipt } from "./conversions.ts";
 import type { Game, Player } from "./model.ts";
@@ -8,6 +9,7 @@ export type Edit = {kind:number; value:number};
 const code = {chain:0, release:1, faceUp:2, absorb:3} as const;
 
 export function statusChange(g: Game, p: Player, op: keyof typeof code, value: number) {
+  if(op==="chain" && !p.linked && blocksVineLink(g,p))return false;
   switch (op) {
     case "chain": p.linked = !p.linked; break;
     case "release": p.linked = false; break;
@@ -15,6 +17,7 @@ export function statusChange(g: Game, p: Player, op: keyof typeof code, value: n
     case "absorb": p.shield -= value; break;
   }
   g.edits[p.seat].push({kind:code[op],value});
+  return true;
 }
 
 export function statusMatches(s: Frame, t: Frame, inUse:readonly Receipt[]) {

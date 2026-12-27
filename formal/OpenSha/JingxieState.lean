@@ -14,6 +14,7 @@ structure JingxieState where
   shieldEnabled : Bool := false
   baguaEnabled : Bool := false
   lionEnabled : Bool := false
+  vineEnabled : Bool := false
   deriving Lean.ToJson, Repr, DecidableEq
 
 /-- Missing rollout flags represent older replay versions. Explicit malformed values do not. -/
@@ -29,7 +30,8 @@ instance : Lean.FromJson JingxieState where
     let shieldEnabled ← rolloutFlag j "shieldEnabled"
     let baguaEnabled ← rolloutFlag j "baguaEnabled"
     let lionEnabled ← rolloutFlag j "lionEnabled"
-    pure ⟨issued, offer, shieldEnabled, baguaEnabled, lionEnabled⟩
+    let vineEnabled ← rolloutFlag j "vineEnabled"
+    pure ⟨issued, offer, shieldEnabled, baguaEnabled, lionEnabled, vineEnabled⟩
 
 private def decodedFlags (raw : String) : Option (Bool × Bool) := do
   let j ← (Lean.Json.parse raw).toOption
@@ -61,5 +63,17 @@ private def decodedLion (raw : String) : Option Bool := do
 #guard decodedLion "{\"issued\":[],\"offer\":[],\"lionEnabled\":null}" == none
 #guard decodedLion "{\"issued\":[],\"offer\":[],\"lionEnabled\":1}" == none
 #guard decodedLion "{\"issued\":[],\"offer\":[],\"lionEnabled\":\"true\"}" == none
+
+private def decodedVine (raw : String) : Option Bool := do
+  let j ← (Lean.Json.parse raw).toOption
+  let state ← (Lean.fromJson? (α := JingxieState) j).toOption
+  pure state.vineEnabled
+
+#guard decodedVine "{\"issued\":[],\"offer\":[]}" == some false
+#guard decodedVine "{\"issued\":[],\"offer\":[],\"vineEnabled\":true}" == some true
+#guard decodedVine "{\"issued\":[],\"offer\":[],\"vineEnabled\":false}" == some false
+#guard decodedVine "{\"issued\":[],\"offer\":[],\"vineEnabled\":null}" == none
+#guard decodedVine "{\"issued\":[],\"offer\":[],\"vineEnabled\":1}" == none
+#guard decodedVine "{\"issued\":[],\"offer\":[],\"vineEnabled\":\"true\"}" == none
 
 end OpenSha

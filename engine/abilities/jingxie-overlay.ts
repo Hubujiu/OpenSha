@@ -18,6 +18,7 @@ export const maJunIdentity="identity-pilot-1-5-"+maJunVersion;
 export const maJunShieldIdentity="identity-pilot-2-5-"+maJunVersion;
 export const maJunBaguaIdentity="identity-pilot-3-5-"+maJunVersion;
 export const maJunLionIdentity="identity-pilot-4-5-"+maJunVersion;
+export const maJunVineIdentity="identity-pilot-5-5-"+maJunVersion;
 const rule=(name:string)=>jingxieKey+"/"+name;
 const variants={
  crossbow:{label:"元戎精械弩",key:rule("crossbow"),value:3,traits:{kind:"crossbow",range:3,unlimitedAttack:true}},
@@ -74,7 +75,7 @@ function board(g:Game){
  if(zones.some(z=>z<0))return null;return zones;
 }
 function authority(g:Game,s:Overlay,actor:number){
- if(!nat(actor)||!nat(g.revision)||g.players.length!==5||g.scenario.seats.length!==5||(g.scenario.id!==maJunIdentity&&g.scenario.id!==maJunShieldIdentity&&g.scenario.id!==maJunBaguaIdentity&&g.scenario.id!==maJunLionIdentity)||
+ if(!nat(actor)||!nat(g.revision)||g.players.length!==5||g.scenario.seats.length!==5||(g.scenario.id!==maJunIdentity&&g.scenario.id!==maJunShieldIdentity&&g.scenario.id!==maJunBaguaIdentity&&g.scenario.id!==maJunLionIdentity&&g.scenario.id!==maJunVineIdentity)||
   !g.scenario.identity||JSON.stringify(g.scenario.identity.roles)!==JSON.stringify(["主公","忠臣","内奸","反贼","反贼"])||
   g.scenario.baseRange!==1||g.scenario.initialHand!==4||g.scenario.drawCount!==2||g.scenario.attackLimit!==1||
   !g.scenario.seats.every((seat,i)=>seat.team===i&&seat.maxHp===4&&!seat.general)||g.scenario.training||g.scenario.contest||g.scenario.rulePack!==undefined||g.result!==null||g.draft||
@@ -88,8 +89,8 @@ function authority(g:Game,s:Overlay,actor:number){
  const allowed=r.profiles.filter(x=>(zones[x.card]===3+4*actor||zones[x.card]===4+4*actor)&&!s.entries.some(e=>e.card===x.card)).map(x=>x.card);
  return {r,zones,allowed};
 }
-export type JingxieScope="all"|"crossbow"|"crossbow-shield"|"crossbow-shield-bagua"|"crossbow-shield-bagua-lion";
-const scoped=(ids:readonly CardId[],scope:JingxieScope)=>scope==="crossbow"?ids.filter(id=>id===135||id===136):scope==="crossbow-shield"?ids.filter(id=>id===135||id===136||id===150):scope==="crossbow-shield-bagua"?ids.filter(id=>id===135||id===136||id===148||id===149||id===150):scope==="crossbow-shield-bagua-lion"?ids.filter(id=>id===135||id===136||id===148||id===149||id===150||id===153):ids;
+export type JingxieScope="all"|"crossbow"|"crossbow-shield"|"crossbow-shield-bagua"|"crossbow-shield-bagua-lion"|"crossbow-shield-bagua-lion-vine";
+const scoped=(ids:readonly CardId[],scope:JingxieScope)=>scope==="crossbow"?ids.filter(id=>id===135||id===136):scope==="crossbow-shield"?ids.filter(id=>id===135||id===136||id===150):scope==="crossbow-shield-bagua"?ids.filter(id=>id===135||id===136||id===148||id===149||id===150):scope==="crossbow-shield-bagua-lion"?ids.filter(id=>id===135||id===136||id===148||id===149||id===150||id===153):scope==="crossbow-shield-bagua-lion-vine"?ids.filter(id=>id===135||id===136||id===148||id===149||id===150||id===151||id===152||id===153):ids;
 export type JingxieTicket=Readonly<{kind:"jingxie-present";owner:number;turn:number;openRevision:number;ids:readonly CardId[];scope:JingxieScope}>;
 export type JingxiePlan=Readonly<{ticket:JingxieTicket;options:readonly Option[]}>;
 export function jingxieChoices(g:Game,s:Overlay,scope:JingxieScope="all"):readonly CardId[]{
