@@ -160,6 +160,7 @@ export function silence(g:Game,victim:Player,source:Seat|null) {
   withdrawScars(g,p);
   clearSky(g,p);
   releaseCamp(g,p);
+  if(p.strategy!=null)delete p.strategy;
   delete p.resent;
   p.silenced=true;
   if(p.seized)returnSkill(g,p.seat);

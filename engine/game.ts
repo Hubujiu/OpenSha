@@ -193,7 +193,7 @@ function advance(g: Game) {
     if (++depth > 10000) throw new Error("Runaway effect loop");
     const e = g.stack.pop();
     if (!e) throw new Error("Missing continuation");
-    if (e.kind === "resume" || e.kind === "phase" || e.kind === "judge" || e.kind === "next") {
+    if (e.kind === "resume" || e.kind === "phase" || e.kind === "phaseBody" || e.kind === "judge" || e.kind === "next") {
       checkOutcome(g);
       if (g.result !== null) return;
     }
@@ -258,6 +258,8 @@ function fork(g: Game): Game {
     ...(g.camps?{camps:[]}:{}),
     ...(g.exchange?{exchange:undefined}:{}),
     ...(g.clashes?{clashes:[]}:{}),
+    ...(g.stratagem?{stratagem:undefined}:{}),
+    ...(g.disarms?{disarms:[]}:{}),
     ...(g.hits?{hits:[]}:{}),
     ...(g.settledHits?{settledHits:[]}:{}),
     ...(g.tokens?{tokens:[]}:{}),

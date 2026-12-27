@@ -104,6 +104,7 @@ export function fall(g: Game, p: Player, source: Seat | null) {
   }else updateVitals(g,p,"death",0);
   if(p.seized || p.withheld)returnSkill(g,p.seat);
   if(g.camp)releaseCamp(g,p);
+  if(p.strategy!=null)delete p.strategy;
   if(g.sky)clearSky(g,p);
   tick(g,"death",p.seat);
   trace(g, { point: "死亡", actor: p.seat, target:source });

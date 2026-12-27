@@ -3,6 +3,7 @@ import type { Hit } from "./abilities/injury.ts";
 import type { LinkedEffect } from "./abilities/chain.ts";
 import type { Camp,CampEvent,CampJob } from "./abilities/camp.ts";
 import type { Tribute } from "./abilities/tribute.ts";
+import type { Strategy,Stratagem,Fireline } from "./abilities/strategy.ts";
 import type { Four } from "./abilities/four.ts";
 import type { Forecast,Weather } from "./abilities/weather.ts";
 import type { Matching } from "./abilities/deposits.ts";
@@ -67,6 +68,7 @@ export interface Player {
   benefit?:Slot;
   noJudge?:boolean;
   oranges?: number;
+  strategy?:number;
   nightmares?:number;
   raided?: readonly Seat[];
   orders?: readonly {target:Seat;turn:number}[];
@@ -180,6 +182,7 @@ export type Reply = Extract<Action, { type: "respond" }>;
 export type Effect =
   | Economy | Payment | Invasion | Seizure
   | {kind:"blackPair";actor:Seat}
+  | Strategy
   | LinkedEffect | CampJob | Tribute | Four | Forecast | Matching | Sentence | Inspection | Mask | Bluff | Defiance | {kind:"distress";target:Seat;source:Seat|null}
   | Strings | SlotEffect | {kind:"insight";actor:Seat} | Counsel | Honor | Writ | Study | Authority | Vow | Legacy | Maneuver | Provision | Inquiry | {kind:"closeOrders";actor:Seat}
   | Control
@@ -282,6 +285,9 @@ export interface Game {
   ruleMarks: Key[];
   patterns?:Pattern[];
   rotated?:Seat;
+  stratagem?:Stratagem;
+  fireline?:Fireline;
+  disarms?:number[];
   camp?:Camp;
   camps?:CampEvent[];
   sky?:Weather;
