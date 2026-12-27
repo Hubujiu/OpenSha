@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 7dcc6528449bc345da77d4cc1a8027affe27411f
+          ref: e98fa42b39c9a1065eac40b7f4cc2196febd7067
           persist-credentials: false
           sparse-checkout: |
             engine
@@ -28,7 +28,7 @@ jobs:
         shell: pwsh
         run: |
           git rev-parse HEAD 'HEAD^{tree}'
-          if ((git rev-parse HEAD) -ne '7dcc6528449bc345da77d4cc1a8027affe27411f') { throw 'wrong checkout' }
+          if ((git rev-parse HEAD) -ne 'e98fa42b39c9a1065eac40b7f4cc2196febd7067') { throw 'wrong checkout' }
       - name: Genuine bounded ZhenLue host and source
         shell: pwsh
         run: |
