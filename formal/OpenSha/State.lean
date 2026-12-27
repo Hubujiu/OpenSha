@@ -199,6 +199,7 @@ def rulesView (s : Frame) : Ruleset.View :=
   let players := s.people.map fun p =>
     Ruleset.PublicSeat.mk p.alive p.hp p.cap p.hand.length p.general
       (p.equipment.map Deck.face) p.status.linked p.status.faceDown ""
+      (((Roster.lookup p.general).map (·.skills)).getD []) false
   ⟨players,s.owner,s.turn,s.extra,s.ruleMarks,s.result != 0,
     s.draw.length + s.discard.length,s.resolving,s.extras⟩
 

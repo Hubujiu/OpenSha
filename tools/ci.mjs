@@ -52,6 +52,7 @@ for(const suite of suites){
     for(const t of ["Kernel.safe_run","Kernel.game_safety","Kernel.complete_contract","Ruleset.Replay.check_sound",
       "Ruleset.Replay.callback_exact","Ruleset.Replay.one_delivery",
       "Ruleset.Subscription.recipients","Ruleset.Subscription.alive_and_open",
+      "Ruleset.skill_binding","Ruleset.skill_guard","Ruleset.silence_general",
       "Ruleset.once_in_turn","Ruleset.counterpart","Frame.allowance_positive","Intent.reach_positive",
       "Contest.Replay.step_sound","Contest.Replay.reserve_history","Contest.Replay.no_unlogged_change",
       "Contest.Replay.no_revival","Contest.Replay.victory_sound",
@@ -63,6 +64,7 @@ for(const suite of suites){
       "Traits.unlock_exact","Traits.unlock_spent","Traits.survey_exact","Traits.growth_exact",
       "Laboratory.limited_once","Laboratory.completed","Laboratory.keeps_unmoved","Laboratory.winner_sound"])
       assert.ok(result.includes("'OpenSha."+t+"'"),"Missing public guarantee: "+t);
+    assert.match(result,/Checked [1-9][0-9]* skill binding cases/);
     assert.match(result,/Checked [1-9][0-9]* hook selections\. Rejected [1-9][0-9]* modified subscription records/);
     assert.match(result,/Both checkers rejected [1-9][0-9]* modified traces/);
     assert.match(result,/Lean accepted [1-9][0-9]* contest records, [1-9][0-9]* submitted moves/);

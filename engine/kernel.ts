@@ -329,15 +329,27 @@ function closePhase(s: Frame,t: Frame,c: Command) {
     sameList(q.hand,p.hand),"mandatory discard");
 }
 
+// The wire format is JSON data. Object insertion order carries no rule
+// meaning. Array order (including keys and skill names) does.
+function sameData(a:unknown,b:unknown):boolean {
+  if(a===b)return true;
+  if(!a || !b || typeof a!=="object" || typeof b!=="object")return false;
+  if(Array.isArray(a))return Array.isArray(b) && a.length===b.length && a.every((v,i)=>sameData(v,b[i]));
+  if(Array.isArray(b))return false;
+  const keys=Object.keys(a);
+  return keys.length===Object.keys(b).length && keys.every(k=>Object.hasOwn(b,k) &&
+    sameData((a as Record<string,unknown>)[k],(b as Record<string,unknown>)[k]));
+}
+
 export function certify(before: Frame, next: Frame, c: Command) {
-  requireRule(before.book === next.book || JSON.stringify(before.book) === JSON.stringify(next.book),"changed rule pack");
+  requireRule(sameData(before.book,next.book),"changed rule pack");
   if (c.kind === 1 && c.name.startsWith("rule#")) {
     const v = rulesView(before);
     const r = before.book.find(r=>activeName(r.id) === c.name && canInvoke(r,before.actor,v,before.flags));
     const record = next.journal[0];
     requireRule(r && record && typeof record === "object" && "begin" in record &&
-      JSON.stringify(record.begin.initial) === JSON.stringify(v) &&
-      JSON.stringify(record.begin.event) === JSON.stringify(activeEvent(before.actor,r.id)),"missing rule invocation");
+      sameData(record.begin.initial,v) &&
+      sameData(record.begin.event,activeEvent(before.actor,r.id)),"missing rule invocation");
   }
   if (before.turn === next.turn) {
     requireRule(before.ruleMarks.every(m=>next.ruleMarks.some(n=>m.id===n.id && m.owner===n.owner)) &&

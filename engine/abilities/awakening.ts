@@ -3,6 +3,7 @@
 import type { Seat } from "../cards.ts";
 import { isBlack } from "../cards.ts";
 import type { Game, Player, Effect, Use, Option, Phase } from "../model.ts";
+import { learned } from "./loadout.ts";
 import { has, publicName } from "../rules.ts";
 import { emit, pick, def } from "../zones.ts";
 import { rule } from "../vm.ts";
@@ -15,16 +16,6 @@ export type Legacy = {kind:"legacy";actor:Seat} & (
   {name:"制霸"|"激将";target:Seat} |
   {name:"纳牌";cards:readonly number[]}
 );
-export const learned=(p:Player,skill:string)=>{
-  if(!p.spent?.length || p.concealed)return false;
-  switch(skill) {
-    case "观星":return spent(p,"志继");
-    case "英姿":case "英魂":return spent(p,"魂姿");
-    case "激将":return spent(p,"若愚");
-    case "急袭":return spent(p,"凿险");
-    default:return false;
-  }
-};
 
 const lower=(target:Seat):Effect=>({kind:"loseMaxHp",target,amount:1});
 function eligible(p:Player,name:string,kind:number,n:number,bound=0) {

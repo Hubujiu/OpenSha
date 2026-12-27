@@ -76,14 +76,14 @@ function subscription(id,part,granted,s,index){
   const once=part.usable===1&&s.kind!=="query";
   if(once)requireAll.push({unmarked:{n:index}});
   const priority=Number.isInteger(part.priority)&&Math.abs(part.priority)<=65535?part.priority:0;
-  const def={id:index,title:id,bindTo:granted?"every":{general:{name:id}},point,priority,
+  const def={id:index,title:id,bindTo:granted?"every":{skill:{name:id}},point,priority,
     later:s.kind!=="query"&&part.lastDo===true,requireAll};
   if(s.kind==="query")def.replace=gates.has(point)?{fix:{n:0}}:point==="@cardName"?{fix:{n:2}}:{add:{n:1}};
   else def.body=once?sequence(actOn({mark:{n:index}}),actOn("announce")):actOn("announce");
   return def;
 }
 const seat=(general,partner,alive=true)=>({alive,hp:alive?3:0,cap:4,hand:alive?2:0,general,partner,
-  equipment:[],linked:false,faceDown:false});
+  equipment:[],linked:false,faceDown:false,skills:[partner||general],silenced:false});
 function bench(name) {
   return {people:[seat(name,""),seat("other",name),seat("other",""),seat(name,"",false)],
     anchor:1,turn:8,extra:false,marks:[],stopped:false,stock:15,processing:[],extras:[]};
@@ -135,7 +135,7 @@ export function probe(name,part,granted,s,index) {
   return {initial,book,cases};
 }
 
-function lean(runner,path,pass){
+export function checkSubscriptions(runner,path,pass){
   const result=spawnSync(runner,["subscriptions",path],{windowsHide:true,encoding:"utf8",timeout:10*60*1000});
   if(result.error)throw result.error;
   if(pass){
@@ -146,7 +146,7 @@ function lean(runner,path,pass){
   }
 }
 function checkMutations(runner,path,first){
-  const save=(b)=>{writeFileSync(path,JSON.stringify(b)+"\n");lean(runner,path,false)};
+  const save=(b)=>{writeFileSync(path,JSON.stringify(b)+"\n");checkSubscriptions(runner,path,false)};
   for(const change of [p=>p.expected.pop(),p=>p.stopped=true,p=>p.blocked=p.expected.slice(),
     p=>p.expected.push({owner:3,id:p.expected[0].id}),p=>p.expected.push(p.expected[0])]){
     const batch=structuredClone(first);
@@ -181,7 +181,7 @@ export function verifyHooks(work,runner,variants){
       [...missing].join(","),[...dynamic].join(","),[...globals].join(","),bindings.join(" | ")].join("\t"));
   }
   appendFileSync(path,buffer);
-  lean(runner,path,true);
+  checkSubscriptions(runner,path,true);
   checkMutations(runner,bad,first);
   // The receipts contain only local, synthetic events. Retain the compact
   // report, not a second multi-megabyte copy of the passing test fixtures.

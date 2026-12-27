@@ -30,6 +30,7 @@ export interface Player {
   general?: General;
   partner?: General;
   concealed?: boolean;
+  silenced?: boolean;
   spent?: readonly string[];
   fields?: readonly CardId[];
   hp: number;

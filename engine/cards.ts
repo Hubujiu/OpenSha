@@ -16,6 +16,8 @@ export type General = {
   readonly gender: "男" | "女";
   readonly faction: "魏" | "蜀" | "吴" | "群";
   readonly skills: readonly string[];
+  /** Public subscriptions declared by a portable table. Not native abilities. */
+  readonly portable?: readonly string[];
 };
 export type Suit = "♠" | "♥" | "♣" | "♦";
 export type Condition = {

@@ -26,7 +26,7 @@ def Who.ok : Who → Bool
 
 def Binding.ok (layer : Nat) : Binding → Bool
   | .seat i => i < 65536
-  | .general s => layer == 0 && validName s
+  | .general s | .skill s => layer == 0 && validName s
   | .equipment s => layer == 1 && validName s
   | .card s => layer == 2 && validName s
   | _ => true
@@ -35,7 +35,7 @@ def Guard.ok : Guard → Bool
   | .isActor w | .isTarget w | .takesPart w | .isTurn w | .living w | .injured w | .linked w | .faceDown w => w.ok
   | .hpAtMost w n => w.ok && -65535 ≤ n && n ≤ 65535
   | .handAtLeast w n => w.ok && n ≤ 65535
-  | .equipped w n => w.ok && validName n
+  | .hasSkill w n | .equipped w n => w.ok && validName n
   | .isCard s | .family s => validName s
   | .turnIs n | .amountAtLeast n | .marked n | .unmarked n => n ≤ 2147483647
   | .plainTurn => true

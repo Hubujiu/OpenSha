@@ -1,3 +1,4 @@
+import { publicSkills } from "../abilities/loadout.ts";
 import { isInstalled } from "./pack.ts";
 import { openingDraw } from "../contest/events.ts";
 import { rule } from "../vm.ts";
@@ -9,6 +10,7 @@ export function snapshot(g:Game): View {
   const people = g.players.map((p):PublicSeat => ({
     alive:p.life !== "dead", hp:p.hp, cap:p.maxHp, hand:p.hand.length, general:p.concealed?"":p.general?.name ?? "",
     equipment:Object.values(p.equipment).map(id=>g.scenario.cards[id].name),
+    skills:publicSkills(p),silenced:!!p.silenced,
     linked:p.linked, faceDown:p.faceDown, partner:p.concealed?"":p.partner?.name??"",
   }));
   return {people,anchor:g.turn.seat,turn:g.turn.number,extra:g.turn.extra,marks:[...g.ruleMarks],stopped:g.result !== null,
@@ -32,13 +34,16 @@ export function resolve(v:View,e:Signal,k:Key,w:Who): number|null {
 }
 export function eligible(v:View,k:Key) { return !v.stopped && !!v.people[k.owner]?.alive; }
 
+const knows=(p:PublicSeat,name:string)=>p.alive && !p.silenced && !!p.skills?.includes(name);
+
 function binding(v:View,e:Signal,k:Key,w:Binding) {
   if (w === "every") return true;
   if (typeof w === "string" || "seat" in w) return k.owner === resolve(v,e,k,w);
   if ("general" in w) {
     const p=v.people[k.owner];
-    return p.general===w.general.name || !!p.partner && p.partner===w.general.name;
+    return !p.silenced && (p.general===w.general.name || !!p.partner && p.partner===w.general.name);
   }
+  if ("skill" in w) return knows(v.people[k.owner],w.skill.name);
   if ("equipment" in w) return v.people[k.owner].equipment.includes(w.equipment.name);
   return k.owner === e.actor && e.name === w.card.name;
 }
@@ -66,6 +71,7 @@ export function testGuard(v:View,e:Signal,k:Key,g:Guard):boolean {
   if ("faceDown" in g) return p.faceDown;
   if ("hpAtMost" in g) return p.hp <= g.hpAtMost.n;
   if ("handAtLeast" in g) return p.hand >= g.handAtLeast.n;
+  if ("hasSkill" in g) return knows(p,g.hasSkill.name);
   return p.equipment.includes(g.equipped.name);
 }
 

@@ -1,5 +1,5 @@
 import { printed } from "./abilities/filters.ts";
-import { learned } from "./abilities/awakening.ts";
+import { learned } from "./abilities/loadout.ts";
 import { drawCount } from "./ruleset/core.ts";
 import { rule } from "./vm.ts";
 import { deck, table, move, processCard, receive } from "./movement.ts";

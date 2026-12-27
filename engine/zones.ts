@@ -1,3 +1,4 @@
+import { has } from "./abilities/loadout.ts";
 import type { CardId, Slot } from "./cards.ts";
 import type { EventData, Game, Option, Player, Trace, Use } from "./model.ts";
 import { attached, deck, trash, table, gear, delay, hand, stored, move, receive, discard } from "./movement.ts";
@@ -92,7 +93,7 @@ export function equip(g: Game, p: Player, slot: Slot, card: CardId) {
 
 /** Only the first loss of a simultaneous payment opens this window. */
 export function offTurnLoss(g:Game,p:Player) {
-  if(g.scenario.training && p.seat!==g.turn.seat && p.life==="alive" && p.general?.skills.includes("屯田"))
+  if(g.scenario.training && p.seat!==g.turn.seat && p.life==="alive" && has(p,"屯田"))
     g.stack.push({kind:"legacy",actor:p.seat,name:"屯田"});
 }
 

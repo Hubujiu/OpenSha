@@ -1,5 +1,5 @@
 import { discardPlan,hasHandRules,aliasOf,permissions,inRange,rangeModified,decide } from "./ruleset/permissions.ts";
-import { learned } from "./abilities/awakening.ts";
+import { learned,has } from "./abilities/loadout.ts";
 import { afterPayment, statQuery, activeName, activeRules, distanceQuery, listens, snapshot } from "./ruleset/core.ts";
 import type { Card, Scenario, Seat, Slot } from "./cards.ts";
 import { isBlack } from "./cards.ts";
@@ -27,7 +27,7 @@ export function discardOptions(g:Game,p:Player){
 }
 export const shownGeneral = (p:Player) => p.concealed ? undefined : p.general;
 export const publicName = (p:Player) => shownGeneral(p)?.name ?? (p.seat+1)+" 号";
-export const has = (p: Player, skill: string) => !!shownGeneral(p)?.skills.includes(skill) || learned(p,skill);
+export { has };
 export function canDuel(p: Player) {
   return p.life === "alive" && (p.hand.length > 0 || !has(p, "空城"));
 }

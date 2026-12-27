@@ -106,6 +106,14 @@ const variable=definePack([
     {takesPart:{who:"owner"}},{unmarked:{n:612}}],body:actOn({mark:{n:612}})}
 ]);
 scenarios.push({mode:{...modes[3],rulePack:variable},seed:3});
+const bonded=definePack([
+  {id:671,point:"prepare",title:"同舟",bindTo:{skill:{name:"仁德"}},
+    requireAll:[{isActor:{who:"owner"}},{hasSkill:{who:"actor",name:"激将"}}],
+    body:actOn({mark:{n:671}})},
+  {id:672,point:"@reach",title:"远交",bindTo:{skill:{name:"仁德"}},
+    requireAll:[{isActor:{who:"owner"}}],replace:{add:{n:1}}},
+]);
+scenarios.push({mode:{...modes[2],rulePack:bonded},seed:7});
 // The caller cannot expand its own card quota, reach or selection count.
 const fixed=(id,point,n,name)=>({id,point,title:"试规",bindTo:"actor",replace:{fix:{n}},
   requireAll:name?[{isCard:{name}}]:[]});
@@ -150,6 +158,7 @@ for (const {mode,seed,mixed} of scenarios) {
     assert.ok(trace.moves.some(e=>e.action.kind===2 && e.action.targets.length===2 && e.next.modes[0]===2),
       "Unexercised multi-target attack");
   }
+  if(mode.rulePack===bonded)assert.ok(trace.moves.some(e=>e.next.ruleMarks.some(k=>k.id===671)));
   if(mode.rulePack===variable){
     assert.ok(trace.moves.some(e=>e.next.ruleMarks.some(k=>k.id===612)));
     assert.ok(trace.moves.some(e=>e.next.prompt===4 && e.next.count>0));
@@ -335,6 +344,8 @@ const { verifyContent } = await import("./verify-content.mjs");
 verifyContent(root,runner,work);
 const {verifyCoreHooks}=await import("./probe-hooks.mjs");
 verifyCoreHooks(work,runner);
+const {verifyBindings}=await import("./verify-bindings.mjs");
+verifyBindings(work,runner);
 verifyContests(runner,work);
 const {verifyTrials}=await import("./verify-trials.mjs");
 verifyTrials(runner,work);

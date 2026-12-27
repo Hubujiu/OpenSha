@@ -38,7 +38,7 @@ function who(w:unknown, layer?:number) {
   }
   const [op,d] = tag(w);
   if (op === "seat") { integer(fields(d,"index").index,0,65535); return; }
-  if (layer == null || layer > 2 || op !== layers[layer]) fail("binding layer");
+  if (layer == null || layer > 2 || (op !== layers[layer] && !(layer===0 && op==="skill"))) fail("binding layer");
   text(fields(d,"name").name);
 }
 function guard(x:unknown) {
@@ -49,7 +49,7 @@ function guard(x:unknown) {
   } else if (g === "hpAtMost" || g === "handAtLeast") {
     const d = fields(data,"n who");
     who(d.who); integer(d.n,g === "hpAtMost" ? -65535 : 0,65535);
-  } else if (g === "equipped") {
+  } else if (g === "equipped" || g === "hasSkill") {
     const d = fields(data,"name who");
     who(d.who); text(d.name);
   } else if (g === "isCard" || g === "family") text(fields(data,"name").name);
@@ -224,9 +224,12 @@ export function readTable(source:string): Scenario {
   const a = fields(JSON.parse(source),"cards drawCount id initialHand pack seats version");
   if (a.version !== 1) fail("table version");
   const seats = list(a.seats,64).map(v=>{
-    const s = fields(v,"hp name team");
+    const extended=!!v && typeof v==="object" && "skills" in v;
+    const s = fields(v,extended?"hp name skills team":"hp name team");
+    const portable=extended?list(s.skills,128).map(name=>text(name)):[];
+    if(new Set(portable).size!==portable.length)fail("duplicate skill");
     const team = integer(s.team), hp = integer(s.hp,1,255), name = text(s.name);
-    return {team,maxHp:hp,general:{name,hp,gender:"男" as const,faction:"群" as const,skills:[]}};
+    return {team,maxHp:hp,general:{name,hp,gender:"男" as const,faction:"群" as const,skills:[],...(portable.length?{portable}:{})}};
   });
   if (new Set(seats.map(p=>p.team)).size < 2) fail("teams");
   const pack = validate(a.pack);

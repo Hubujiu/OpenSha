@@ -73,6 +73,8 @@ export function verifyContent(root,runner,work) {
     rejected("prefix",broken,reason);
   };
   alter("remove the activation entirely",(a,b)=>{a.length=0;b.length=0});
+  alter("grant a skill in the opening view",a=>a[0].begin.initial.people[0].skills.push("forged"));
+  alter("silence an active owner",a=>a[0].begin.initial.people[0].silenced=true);
   alter("omit an eligible key",a=>{a[1].step.label.automatic.note.opened.keys=[]});
   alter("move a suspended parent ahead of its child",(a,b)=>{b.reverse()});
   alter("wrong script command",a=>{a.find(o=>o.step?.label.automatic?.note.execute).step.label.automatic.note.execute.effect={heal:{who:"owner",n:3}}});
