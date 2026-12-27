@@ -1,0 +1,33 @@
+name: Zhong Yao exact independent Zuoding ledger
+on:
+  push:
+    branches: ['dot/zhong-zuoding-ledger-preflight']
+    paths: ['.github/workflows/zhong-zuoding-ledger-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 0dd045e4b4ee12cd480b14b107721506578ff606
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Actual independent ledger
+        run: |
+          git rev-parse HEAD 'HEAD^{tree}'
+          node --experimental-strip-types tools/probe-zhong-zuoding-ledger.mjs zuoding-ledger.json
+          git diff --exit-code HEAD
