@@ -1,0 +1,151 @@
+{
+  "unit_key": "msgs-3051",
+  "version_key": "msgs-3051-classic",
+  "owner": "H2",
+  "batch": "C19",
+  "claim": "claimed-batch-04",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "aadb95284c8bbca0b9b455abcaaef6b047290859",
+  "hero": "严颜",
+  "version": "经典",
+  "faction": "蜀",
+  "gender": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "modes": [
+    "身份",
+    "欢乐"
+  ],
+  "legacy_probe": "nzry_juzhan",
+  "difference": "经典拒战与当前实验桌同名技对应，复用原生阴阳转换、禁用有向对和摸牌取牌续步。不引入界版的第三次触发或乘势。",
+  "page": "https://wiki.biligame.com/msgs/严颜",
+  "revision": 41441,
+  "profile": "张飞率军沿江入蜀，攻至江州，巴郡太守严颜兵败被俘。面对责问，严颜反问来军为何犯境。张飞见他临刑仍不改口，亲自为他解缚，以宾客之礼相待。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志/卷36",
+  "skills": [
+    {
+      "skillId": "sk-3052",
+      "name": "拒战",
+      "binding": "msgs-3051-classic/sk-3052",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/拒战/严颜",
+      "revision": 40028
+    }
+  ],
+  "implementation": "a44b76f9b9f2bfbab78bb2851d68a634e895c69e",
+  "module": "engine/abilities/msgs-3051.ts",
+  "tests": "tests/msgs-3051.test.ts",
+  "lean": "formal/H23051.lean",
+  "portrait": {
+    "artist": "Town",
+    "file": "https://wiki.biligame.com/msgs/文件:严颜-经典形象.jpg",
+    "file_page_id": 3050,
+    "file_revision": 5856,
+    "reference_sha256": "d3ebd72c114423bb1abb5bfe7a287f5d205c6458526b1d9f283a4324f81696dc",
+    "rights": "仅核来源，未获改编及分发授权。未绘制或接入。"
+  },
+  "lines": [
+    {
+      "work_item": "msgs-3051-classic-intro",
+      "address": {
+        "versionKey": "msgs-3051-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "严颜",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "江州这道门，今日还是老夫来守。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3051/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3051-classic-sk-3052",
+      "address": {
+        "versionKey": "msgs-3051-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "yang",
+        "skillId": "sk-3052"
+      },
+      "speaker": "严颜",
+      "trigger": "阳面接受各摸一张的选项，拒战技能事件已公开提交",
+      "subtitle": "这一阵算过了，各自回营！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3051/classic/skill__sk-3052-yang__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3051-classic-sk-3052",
+      "address": {
+        "versionKey": "msgs-3051-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "yin",
+        "skillId": "sk-3052"
+      },
+      "speaker": "严颜",
+      "trigger": "阴面接受取牌选项，拒战技能事件已公开提交，隐藏取牌内容",
+      "subtitle": "留下件信物，老夫便收刀。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3051/classic/skill__sk-3052-yin__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3051-classic-death",
+      "address": {
+        "versionKey": "msgs-3051-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "严颜",
+      "trigger": "确认阵亡",
+      "subtitle": "城头那面旗，莫让它落地……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3051/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3051-classic-win",
+      "address": {
+        "versionKey": "msgs-3051-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "严颜",
+      "trigger": "公开终局胜者",
+      "subtitle": "去给守夜的儿郎们，烫一壶酒。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3051/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "待确认本批虚构声线私有保存许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救、失败或平局均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待制作",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "未获图像改编分发和录音许可",
+    "待授权、独立复核、共享注册、事件适配及整局回放"
+  ],
+  "evidence": "../H2-04.md",
+  "profile_revisions": {
+    "36": 14160227
+  }
+}

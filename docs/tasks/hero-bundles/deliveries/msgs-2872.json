@@ -1,0 +1,136 @@
+{
+  "unit_key": "msgs-2872",
+  "version_key": "msgs-2872-classic",
+  "owner": "H2",
+  "batch": "C19",
+  "claim": "claimed-batch-04",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "aadb95284c8bbca0b9b455abcaaef6b047290859",
+  "hero": "陈到",
+  "version": "经典",
+  "faction": "蜀",
+  "gender": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "modes": [
+    "身份",
+    "欢乐"
+  ],
+  "legacy_probe": "dcwanglie",
+  "difference": "经典往烈首张用牌即计，含自用。发动后本回合不得再使用牌。旧实验桌只计前两张涉及他人的牌，且后续仍可自用，不能沿用其计数与禁令。",
+  "page": "https://wiki.biligame.com/msgs/陈到",
+  "revision": 35025,
+  "profile": "建兴四年，诸葛亮将赴汉中。李严移驻江州，把永安的守务留给护军陈到。江水从城旁穿过，东面的关口交给了这支留守部队。杨戏后来在《季汉辅臣赞》中把陈到与赵云并列。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志/卷40",
+  "skills": [
+    {
+      "skillId": "sk-2877",
+      "name": "往烈",
+      "binding": "msgs-2872-classic/sk-2877",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/往烈/陈到",
+      "revision": 30036
+    }
+  ],
+  "implementation": "d92eb6b087dd464e20f5eb4eb196ae9a3ee271b0",
+  "module": "engine/abilities/msgs-2872.ts",
+  "tests": "tests/msgs-2872.test.ts",
+  "lean": "formal/H22872.lean",
+  "portrait": {
+    "artist": "王立雄",
+    "file": "https://wiki.biligame.com/msgs/文件:陈到-经典形象.jpg",
+    "file_page_id": 2873,
+    "file_revision": 5279,
+    "reference_sha256": "37e84d6c665cde9deb954c78f35c07a61dd5fad93890d23a62f49b91cbde8010",
+    "rights": "仅核来源，未获改编及分发授权。未绘制或接入。"
+  },
+  "lines": [
+    {
+      "work_item": "msgs-2872-classic-intro",
+      "address": {
+        "versionKey": "msgs-2872-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "陈到",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "永安水急，巡江的船再添两队。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-2872/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-2872-classic-sk-2877",
+      "address": {
+        "versionKey": "msgs-2872-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "insist",
+        "skillId": "sk-2877"
+      },
+      "speaker": "陈到",
+      "trigger": "往烈主动确认后用牌已提交，不因目标数重复，首牌距离不播",
+      "subtitle": "诸营止步，随我出这一击！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-2872/classic/skill__sk-2877-insist__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-2872-classic-death",
+      "address": {
+        "versionKey": "msgs-2872-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "陈到",
+      "trigger": "确认阵亡",
+      "subtitle": "交班的更鼓，听不清了……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-2872/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-2872-classic-win",
+      "address": {
+        "versionKey": "msgs-2872-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "陈到",
+      "trigger": "公开终局胜者",
+      "subtitle": "江面已清，放商船过关。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-2872/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "待确认本批虚构声线私有保存许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救、失败或平局均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待制作",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "未获图像改编分发和录音许可",
+    "待授权、独立复核、共享注册、事件适配及整局回放"
+  ],
+  "evidence": "../H2-04.md",
+  "profile_revisions": {
+    "40": 14160240,
+    "45": 14160252
+  },
+  "profile_supplement": "https://zh.wikisource.org/wiki/三國志/卷45"
+}

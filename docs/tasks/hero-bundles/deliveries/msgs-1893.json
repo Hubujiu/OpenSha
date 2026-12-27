@@ -1,0 +1,134 @@
+{
+  "unit_key": "msgs-1893",
+  "version_key": "msgs-1893-classic",
+  "owner": "H2",
+  "batch": "C20",
+  "claim": "claimed-batch-04",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "aadb95284c8bbca0b9b455abcaaef6b047290859",
+  "hero": "魏延",
+  "version": "经典",
+  "faction": "蜀",
+  "gender": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "modes": [
+    "身份",
+    "欢乐"
+  ],
+  "legacy_probe": "xinkuanggu + qimou",
+  "difference": "经典狂骨为锁定技，以受伤者扣体力前的距离为准，逐点回复，无摸牌选择、无判定、无奇谋。仅复用距离与回复原语。",
+  "page": "https://wiki.biligame.com/msgs/魏延",
+  "revision": 34841,
+  "profile": "刘备称汉中王后，准备移治成都，留下谁守汉中成了军中议题。众人都猜是张飞，刘备却把重任交给了随他入蜀、屡立战功的魏延。后来魏延随诸葛亮北驻汉中，又率军西入羌地。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志/卷40",
+  "skills": [
+    {
+      "skillId": "sk-1894",
+      "name": "狂骨",
+      "binding": "msgs-1893-classic/sk-1894",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/狂骨/魏延",
+      "revision": 20548
+    }
+  ],
+  "implementation": "d92eb6b087dd464e20f5eb4eb196ae9a3ee271b0",
+  "module": "engine/abilities/msgs-1893.ts",
+  "tests": "tests/msgs-1893.test.ts",
+  "lean": "formal/H21893.lean",
+  "portrait": {
+    "artist": "SoniaTang",
+    "file": "https://wiki.biligame.com/msgs/文件:魏延-经典形象.jpg",
+    "file_page_id": 1899,
+    "file_revision": 3390,
+    "reference_sha256": "f74c673698b3468c327fe5293c8e9c438d2c42a6008440e4c5caa2b55d55664e",
+    "rights": "仅核来源，未获改编及分发授权。未绘制或接入。"
+  },
+  "lines": [
+    {
+      "work_item": "msgs-1893-classic-intro",
+      "address": {
+        "versionKey": "msgs-1893-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "魏延",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "汉中印绶在此，诸营听令！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1893/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1893-classic-sk-1894",
+      "address": {
+        "versionKey": "msgs-1893-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-1894"
+      },
+      "speaker": "魏延",
+      "trigger": "锁定狂骨逐点实际回复成功，按新公开技能事件序号各播一次，满体力静默",
+      "subtitle": "再近一步，我还有劲！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1893/classic/skill__sk-1894__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1893-classic-death",
+      "address": {
+        "versionKey": "msgs-1893-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "魏延",
+      "trigger": "确认阵亡",
+      "subtitle": "走了这么远，竟回不去汉中……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1893/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1893-classic-win",
+      "address": {
+        "versionKey": "msgs-1893-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "魏延",
+      "trigger": "公开终局胜者",
+      "subtitle": "今日军报，先写前锋营的名字！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1893/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "待确认本批虚构声线私有保存许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救、失败或平局均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待制作",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "未获图像改编分发和录音许可",
+    "待授权、独立复核、共享注册、事件适配及整局回放"
+  ],
+  "evidence": "../H2-04.md",
+  "profile_revisions": {
+    "40": 14160240
+  }
+}

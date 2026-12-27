@@ -1,0 +1,20 @@
+{
+  "versionKey": "msgs-2872-classic",
+  "source": "../deliveries/msgs-2872.json",
+  "skills": [
+    "sk-2877"
+  ],
+  "identityPlayable": false,
+  "verification": {
+    "stage": "isolated version and replay checks",
+    "command": "nsh test tests/msgs-2872.test.ts"
+  },
+  "pending": [
+    "identity wiring",
+    "full replay",
+    "independent review",
+    "portrait rights",
+    "voice review"
+  ],
+  "accepted": false
+}
