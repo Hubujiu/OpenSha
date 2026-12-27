@@ -1,0 +1,208 @@
+{
+  "kind": "actual-zuoding-host-and-narrow-ts-sidecar",
+  "versionKey": "msgs-2593-classic",
+  "revision": 35601,
+  "skillId": "sk-2659",
+  "skillRevision": 40363,
+  "candidate": "36f75d3bf4b86cd6dfc0e85571c9a3c046d39f0e",
+  "tree": "7c94e816b12aa9f25edbea44256e522afe2c025f",
+  "applicationTrialBase": "7233e39d83d4a13158537335f91b213d78d7c0be",
+  "run": 52168990955,
+  "job": 161319369708,
+  "push": "f6a6c8255743ca19542e1f92683075b757261886",
+  "conclusion": "success",
+  "host": {
+    "counts": {
+      "games": 4,
+      "steps": 886,
+      "windows": 53,
+      "offered": 50,
+      "blocked": 3,
+      "accepted": 43,
+      "declined": 7,
+      "draw1": 43,
+      "draw0": 0,
+      "restores": 50,
+      "stale": 50,
+      "invalid": 50,
+      "bothSafe": 46,
+      "ownerSafeTargetHurt": 1,
+      "ownerHurtTargetSafe": 8,
+      "bothHurt": 4,
+      "multiTarget": 2,
+      "distinctBothHurt": 1
+    },
+    "rows": [
+      {
+        "seed": 1,
+        "steps": 200,
+        "offered": 13,
+        "accepted": 13,
+        "declined": 0,
+        "windows": 13
+      },
+      {
+        "seed": 2,
+        "steps": 230,
+        "offered": 23,
+        "accepted": 23,
+        "declined": 0,
+        "windows": 23
+      },
+      {
+        "seed": 6,
+        "steps": 328,
+        "offered": 7,
+        "accepted": 0,
+        "declined": 7,
+        "windows": 8
+      },
+      {
+        "seed": 8,
+        "steps": 128,
+        "offered": 7,
+        "accepted": 7,
+        "declined": 0,
+        "windows": 9
+      }
+    ],
+    "samples": {
+      "bothSafe": {
+        "seed": 1,
+        "sourceSeq": 45,
+        "source": 1,
+        "card": 2,
+        "owner": 0,
+        "target": 0,
+        "damage": [],
+        "eligible": [
+          0
+        ],
+        "offered": true
+      },
+      "actualDraw": {
+        "seed": 1,
+        "sourceSeq": 45,
+        "source": 1,
+        "card": 2,
+        "owner": 0,
+        "target": 0,
+        "slice": [
+          {
+            "id": 51,
+            "src": 0,
+            "dst": 3,
+            "bottom": false
+          }
+        ]
+      },
+      "ownerHurtTargetSafe": {
+        "seed": 1,
+        "sourceSeq": 249,
+        "source": 3,
+        "card": 138,
+        "owner": 0,
+        "target": 3,
+        "damage": [
+          0
+        ],
+        "eligible": [
+          3
+        ],
+        "offered": true
+      },
+      "ownerSafeTargetHurt": {
+        "seed": 2,
+        "sourceSeq": 41,
+        "source": 3,
+        "card": 123,
+        "owner": 2,
+        "target": 4,
+        "damage": [
+          4
+        ],
+        "eligible": [
+          4,
+          0,
+          1,
+          2
+        ],
+        "offered": true
+      },
+      "bothHurt": {
+        "seed": 6,
+        "sourceSeq": 24,
+        "source": 0,
+        "card": 2,
+        "owner": 1,
+        "target": 1,
+        "damage": [
+          1
+        ],
+        "eligible": [],
+        "offered": false
+      },
+      "distinctBothHurt": {
+        "seed": 8,
+        "sourceSeq": 98,
+        "owner": 1,
+        "target": 0,
+        "damage": [
+          1,
+          0
+        ],
+        "eligible": [],
+        "offered": false
+      }
+    },
+    "unavailableSeeds": [
+      3,
+      4,
+      5,
+      7
+    ],
+    "missing": [],
+    "lean": "not-run",
+    "huomo": "not-implemented",
+    "roster": "isolated Zuoding-only trial"
+  },
+  "sidecar": {
+    "actualWindows": 53,
+    "representatives": [
+      "bothSafe",
+      "accepted",
+      "ownerHurtTargetSafe",
+      "ownerSafeTargetHurt",
+      "multiTarget",
+      "declined",
+      "bothHurtSame",
+      "blocked",
+      "bothHurtDistinct"
+    ],
+    "unique": 6,
+    "negative": [
+      "wrong-card",
+      "forged-phase-hurt",
+      "wrong-draw-recipient",
+      "wrong-draw-amount",
+      "wrong-source-owner",
+      "blocked-forged-eligible",
+      "multi-target-omission"
+    ],
+    "skipped": {},
+    "lean": "not-run"
+  },
+  "denominators": {
+    "windows": 53,
+    "menus": 50,
+    "blocked": 3,
+    "liveTargetOccurrences": 59,
+    "distinctBothHurt": 1
+  },
+  "priorHostReceipt": "7220a76f230dbe011648356cedfbf881bfbc506e",
+  "limitations": [
+    "Actual sidecar TS recomputed full phase prefix damage and matches source/target/choice/physical draw. Lean not run; actual runtime does not include this formal sidecar.",
+    "Distinct double-hurt real owner1 target0 seed8 sourceSeq98, no menu.",
+    "No actual zero-card draw, Huomo, virtual/view-as/multi-material source, raid retargeting, ranked or full hero acceptance."
+  ]
+}
