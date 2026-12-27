@@ -1,0 +1,34 @@
+name: Zhong bounded actual native effective source categories
+on:
+  push:
+    branches: ['dot/zhong-native-source-category-real-ci']
+    paths: ['.github/workflows/zhong-native-source-category-real.yml']
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 0ac1b552a72b8bd900a734793ddbe7725b2a8213
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Actual lawful source search, independent original host only
+        run: |
+          test "$(git rev-parse HEAD)" = "0ac1b552a72b8bd900a734793ddbe7725b2a8213"
+          git rev-parse HEAD 'HEAD^{tree}'
+          node --experimental-strip-types tools/probe-zhong-native-source-categories.mjs
+          git diff --exit-code HEAD
