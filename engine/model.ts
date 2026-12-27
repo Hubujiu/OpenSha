@@ -207,6 +207,7 @@ import type {ZhenStep} from "./abilities/h4b-zhen.ts";
 import type {ChunStep} from "./abilities/h4b-chun.ts";
 import type {HaoStep} from "./abilities/h4b-hao.ts";
 export type Effect =
+  | import("./abilities/huban.ts").HuStep
   | import("./abilities/zhou-classic.ts").ZhouClassicStep
   | import("./abilities/caoang.ts").CaoAngStep
   | import("./abilities/xia-closing-pilot.ts").XiaStep
@@ -338,6 +339,7 @@ export type EventData =
 export type GameEvent = EventData & { seq: number; turn: number };
 
 export interface Game {
+  huban?:import("./abilities/huban.ts").HuState;
   mouTickets?:readonly MouTicket[];
   mouCreated?:MouTicket[];
   mouConsumed?:MouConsume[];

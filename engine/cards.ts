@@ -8,6 +8,7 @@ import {haoHero} from "./abilities/h4b-hao-binding.ts";
 import {wuBan,jinRules} from "./abilities/h109-binding.ts";
 import {ma,maRule,huang} from "./abilities/h207-binding.ts";
 import {pang,riding} from "./abilities/msgs-2200.ts";
+import {huHero,huRow,huHostId} from "./abilities/huban-binding.ts";
 import { pilotRoster } from "./generated.ts";
 import {third} from "./abilities/h3-third.ts";
 import { definePack,loadPack } from "./ruleset/pack.ts";
@@ -117,7 +118,9 @@ export function checkScenario(s: Scenario) {
   }
   for(const h of s.identity?.generals??[]){
     if(h.versionKey==="msgs-13676-classic" && (s.seats.length!==5 || s.rulePack!==undefined || h.name!=="谋夏侯惇" || !("revision" in h) || h.revision!==39231 || s.id!=="identity-pilot-1-5-"+h.versionKey || s.identity?.generals.some(t=>t.versionKey && t.versionKey!==h.versionKey)))throw Error("Invalid Qingjian-only identity pilot");
-    const pilot=pilotRoster.find(row=>row.name===(h.versionKey??h.name));
+    const hu=h.versionKey===huHero.versionKey;
+    if(hu && (s.id!==huHostId||s.seats.length!==5||s.rulePack!==undefined||h.name!==huHero.name||!("revision" in h)||h.revision!==huHero.revision||s.identity?.generals.some(t=>t.versionKey&&t.versionKey!==huHero.versionKey)))throw Error("Invalid Hu Ban preflight table");
+    const pilot=hu?huRow:pilotRoster.find(row=>row.name===(h.versionKey??h.name));
     if(h.versionKey==="msgs-3101-classic" && (s.seats.length!==5 || s.rulePack!==undefined || h.name!=="蒯越蒯良" || !("revision" in h) || h.revision!==35827 || s.id!=="identity-pilot-1-5-"+h.versionKey))throw Error("Invalid Kuai identity");
     const h4=[...h4Heroes,mouCao,renHero,zhenHero,chunHero,haoHero].find(row=>row.versionKey===h.versionKey);
     if(h4 && (s.seats.length!==5 || s.rulePack!==undefined || h.name!==h4.name || !("revision" in h) || h.revision!==h4.revision || s.id!=="identity-pilot-1-5-"+h4.versionKey))throw Error("Invalid H4 identity pilot");

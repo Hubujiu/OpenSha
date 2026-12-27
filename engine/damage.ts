@@ -1,3 +1,4 @@
+import {huPrevent,huRecover} from "./abilities/huban.ts";
 import {benxiArmor} from "./abilities/h110-cohort.ts";
 import {aidWindow} from "./abilities/h108a.ts";
 import {xyHit} from "./abilities/xi-yang.ts";
@@ -116,7 +117,7 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
       emit(g, { type: "broken", actor: p.seat, card: armor });
     }
   }
-  if (!amount) return;
+  if (!amount || huPrevent(g,p.seat,amount)) return;
   updateVitals(g,p,"damage",amount);
   let mouTicket:number|undefined;
   if(g.scenario.identity&&g.players.some(t=>t.general?.versionKey==="msgs-4647-classic")){
@@ -151,5 +152,6 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
   if(g.contest) contestDamage(g,p,e.source,amount);
   if(g.scenario.training){damageTraits(g,e,amount);wounded(g,e,amount)}
   trace(g, { point: "扣减体力后", actor: p.seat, target: e.source, card: e.card, amount, nature: e.nature });
+  huRecover(g,e.source,p.seat,amount);
   dying(g, p, e.source);
 }

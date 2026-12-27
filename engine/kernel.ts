@@ -1,3 +1,4 @@
+import {huHero} from "./abilities/huban-binding.ts";
 import {wuYi,benxiFlag} from "./abilities/h110-cohort-binding.ts";
 import {qingView} from "./abilities/qing-closing.ts";
 import {mouCaoMatches} from "./abilities/h4b-mou-cao-check.ts";
@@ -163,6 +164,8 @@ function requireRule(ok: unknown, reason: string): asserts ok {
 }
 const heroes = new Map<string,number>([...roster,...pilotRoster].map(h=>[h.name,h.hp]));
 heroes.set("",0);
+// Host-only branch whitelist; deliberately excluded from the generated/Lean roster.
+heroes.set(huHero.versionKey,huHero.hp);
 const kejiOwners = new Set<string>(roster.filter(h=>h.skills.some(name=>name === "克己")).map(h=>h.name));
 const canSkip = (s:Frame) => kejiOwners.has(s.people[s.actor]?.general) && !s.flags.includes("usedAttack");
 export function checkOpening(s: Frame) {

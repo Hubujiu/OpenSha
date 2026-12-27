@@ -1,3 +1,4 @@
+import {huOpening,huPay} from "./abilities/huban.ts";
 import {qingStart,qingDiscarded,qingAnswer} from "./abilities/qing-closing.ts";
 import {h4b2Start} from "./abilities/kuai.ts";
 import {miDeal} from "./abilities/mi-gift.ts";
@@ -190,6 +191,7 @@ function enter(g: Game, phase: Phase, checked = false) {
   }
   if(phase==="draw" && g.scenario.training && has(p,"七星"))g.stack.push(matchCards(actor,"七星"));
   g.stack.push({ kind: "phaseBody", phase });
+  if(phase==="prepare" && g.turn.number===1)huOpening(g);
   dengPhase(g,phase);
   dzPhase(g,phase);
   if(phase==="prepare" && g.turn.number===1)xyOpen(g);
@@ -233,6 +235,7 @@ function phaseBody(g: Game, phase: Phase) {
       break;
     case "discard": delete g.raid; resume(g); break;
     case "end":
+      huPay(g);
       if (g.turn.wine) spend(g,"expire");
       guoEnd(g);
       if(p.general?.versionKey)pilotPhase(g,p,"end");
