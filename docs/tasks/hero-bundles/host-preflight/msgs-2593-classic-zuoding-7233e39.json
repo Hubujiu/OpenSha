@@ -1,0 +1,166 @@
+{
+  "kind": "isolated-actual-host-zuoding-only",
+  "versionKey": "msgs-2593-classic",
+  "revision": 35601,
+  "skillId": "sk-2659",
+  "skillRevision": 40363,
+  "candidate": "7233e39d83d4a13158537335f91b213d78d7c0be",
+  "tree": "5688414fd5cedd819a8984c725e733c0786d943d",
+  "push": "a5a50194d12ef97c7dc408ab127c78e7e2f00339",
+  "run": 52168166280,
+  "job": 161316720867,
+  "conclusion": "success",
+  "sourceBinding": "2039640ff770368d7598d8ccd8f541f7870e731f",
+  "applicationBase": "a566da41e10ad60bc79214d95f7bac5d953d363f",
+  "priorFailure": {
+    "candidate": "1250ed6008e40970082b5d11cae3abc5b6db1706",
+    "run": 52168003882,
+    "job": 161316188228,
+    "error": "heroSelected assertion; random draft did not offer the hero. Probe alone corrected to report unavailable seeds and exclude no-hero games."
+  },
+  "actual": {
+    "counts": {
+      "games": 3,
+      "steps": 758,
+      "windows": 44,
+      "offered": 43,
+      "blocked": 1,
+      "accepted": 36,
+      "declined": 7,
+      "draw1": 36,
+      "draw0": 0,
+      "restores": 43,
+      "stale": 43,
+      "invalid": 43,
+      "bothSafe": 44,
+      "ownerSafeTargetHurt": 1,
+      "ownerHurtTargetSafe": 1,
+      "bothHurt": 1,
+      "multiTarget": 1
+    },
+    "rows": [
+      {
+        "seed": 1,
+        "steps": 200,
+        "offered": 13,
+        "accepted": 13,
+        "declined": 0,
+        "windows": 13
+      },
+      {
+        "seed": 2,
+        "steps": 230,
+        "offered": 23,
+        "accepted": 23,
+        "declined": 0,
+        "windows": 23
+      },
+      {
+        "seed": 6,
+        "steps": 328,
+        "offered": 7,
+        "accepted": 0,
+        "declined": 7,
+        "windows": 8
+      }
+    ],
+    "samples": {
+      "bothSafe": {
+        "seed": 1,
+        "sourceSeq": 45,
+        "source": 1,
+        "card": 2,
+        "owner": 0,
+        "target": 0,
+        "damage": [],
+        "eligible": [
+          0
+        ],
+        "offered": true
+      },
+      "actualDraw": {
+        "seed": 1,
+        "sourceSeq": 45,
+        "source": 1,
+        "card": 2,
+        "owner": 0,
+        "target": 0,
+        "slice": [
+          {
+            "id": 51,
+            "src": 0,
+            "dst": 3,
+            "bottom": false
+          }
+        ]
+      },
+      "ownerHurtTargetSafe": {
+        "seed": 1,
+        "sourceSeq": 249,
+        "source": 3,
+        "card": 138,
+        "owner": 0,
+        "target": 3,
+        "damage": [
+          0
+        ],
+        "eligible": [
+          3
+        ],
+        "offered": true
+      },
+      "ownerSafeTargetHurt": {
+        "seed": 2,
+        "sourceSeq": 41,
+        "source": 3,
+        "card": 123,
+        "owner": 2,
+        "target": 4,
+        "damage": [
+          4
+        ],
+        "eligible": [
+          4,
+          0,
+          1,
+          2
+        ],
+        "offered": true
+      },
+      "bothHurt": {
+        "seed": 6,
+        "sourceSeq": 24,
+        "source": 0,
+        "card": 2,
+        "owner": 1,
+        "target": 1,
+        "damage": [
+          1
+        ],
+        "eligible": [],
+        "offered": false
+      }
+    },
+    "unavailableSeeds": [
+      3,
+      4,
+      5
+    ],
+    "missing": [],
+    "lean": "not-run",
+    "huomo": "not-implemented",
+    "roster": "isolated Zuoding-only trial"
+  },
+  "denominators": {
+    "windows": 44,
+    "menus": 43,
+    "blockedWindows": 1,
+    "liveTargets": 47,
+    "description": "Four damage-state counters are per live target, not per window; sole multi-target window adds 3 extra live targets. 43 actual menu offers each had hidden perspective, restore, stale and invalid-choice rejection."
+  },
+  "limitations": [
+    "BothHurt sample owner=target=1; distinct owner and target both harmed has not yet been observed.",
+    "No zero-card draw, virtual/view-as/multi-material source, raid retargeting or Huomo; no ranked/current eligibility or Lean/full hero acceptance.",
+    "Host-only trial profile contains Zuoding alone; not cumulative count 50."
+  ]
+}
