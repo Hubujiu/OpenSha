@@ -1,24 +1,22 @@
 import assert from "node:assert/strict";
 import {readFileSync,mkdirSync,writeFileSync} from "node:fs";
 import {resolve} from "node:path";
-import {pathToFileURL} from "node:url";
 import {spawnSync} from "node:child_process";
 import {createHash} from "node:crypto";
 const keys=["compareTargets","compareCards","comparePending","compareResults","yangDamage","yangClosed","yangReceipt","yangOpen","yangEquipment","yangTargets","yangMenuHit","yangRng"];
 const sha=x=>createHash("sha256").update(x).digest("hex");
 const oldAt=process.argv.indexOf("--old-root"),oldRoot=oldAt<0?null:resolve(process.argv[oldAt+1]);
 const src=oldRoot??process.cwd();
-const from=async path=>import(pathToFileURL(resolve(src,path)).href);
-const {pilotIdentity}=await from("standard/hero-pilot.ts"),{newMatch,submit,perspective,chooseBotAction,restore,encode}=await from("engine/index.ts"),{project,command}=await from("engine/kernel.ts");
-const version="msgs-3338-classic",mode=pilotIdentity(5,version);
-let m=newMatch(mode,1),trace={initial:project(m.state),moves:[]};
-while(m.state.prompt&&trace.moves.length<1800){
- const q=m.state.prompt,v=perspective(m.state,q.actor),i=v.candidates.findIndex(x=>x.versionKey===version);
- const a=m.state.draft&&i>=0?v.actions[i]:chooseBotAction(v);
- m=submit(m,a);trace.moves.push({action:command(a),next:project(m.state)});
-}
-assert.ok(m.state.result!==null&&m.state.players.some(p=>p.general?.versionKey===version),"real old hero game must finish");
-assert.deepEqual(restore(mode,encode(m)).state,m.state);
+// The previously verified Chen driver encodes its exact legal action policy;
+// do not substitute a generic bot for this historical proof fixture.
+const run=spawnSync(process.execPath,["tools/verify-h4b-chen.mjs","--host-only"],{cwd:src,encoding:"utf8",maxBuffer:16*1024*1024});
+if(run.error)throw run.error;
+assert.equal(run.status,0,run.stderr);
+const rows=run.stdout.split(/\r?\n/).filter(x=>x.startsWith("CHEN_REAL_GAME ")).map(x=>JSON.parse(x.slice(15)));
+assert.deepEqual(rows.map(x=>x.seed),[1,2,6],"original exact Chen driver game scope");
+const row=rows[0],raw=readFileSync(resolve(src,".nsh/verify/chen-experiment/seed1.ndjson"),"utf8"),trace=JSON.parse(raw);
+assert.equal(sha(raw),row.raw,"original Chen driver actual trace identity");assert.equal(trace.moves.length,row.steps);
+assert.ok(trace.moves.at(-1).next.result!==0&&trace.moves.at(-1).next.people.some(p=>p.general==="msgs-3338-classic"),"actual Chen completed game");
 const frames=t=>[t.initial,...t.moves.map(x=>x.next)];
 assert.ok(frames(trace).every(q=>keys.every(k=>Object.hasOwn(q.pilot,k)===!oldRoot)),"exact old/new wire shape");
 function oldShape(t){const copy=structuredClone(t);for(const q of frames(copy))for(const k of keys)delete q.pilot[k];return copy;}
@@ -45,4 +43,4 @@ const trueYang=JSON.parse(readFileSync(".nsh/verify/yang-borrow/hand.ndjson","ut
 verify("actual-yang-omits-all",oldShape(trueYang),"legacy Yang wire cannot contain Yang");
 const partial=structuredClone(trueYang);delete partial.initial.pilot.yangMenuHit;
 verify("actual-yang-omits-one",partial,"mixed or partial Yang wire fields");
-console.log("YANG_LEGACY_WIRE "+JSON.stringify({sourceShape:oldRoot?"actual separately checked out old49":"actual current non-Yang game with explicit removal of only new fields",oldTrace,currentTrace,save:sha(encode(m)),steps:trace.moves.length,result:m.state.result,positives,negatives,scope:"whole-transcript legacy shape only, no Yang in seats, draft pool or reserved prompt; strict current wire otherwise"}));
+console.log("YANG_LEGACY_WIRE "+JSON.stringify({sourceShape:oldRoot?"actual separately checked out old49":"actual current non-Yang game with explicit removal of only new fields",oldTrace,currentTrace,save:row.save,sourceTrace:row.raw,steps:trace.moves.length,result:trace.moves.at(-1).next.result,originalDriverSeeds:rows.map(x=>x.seed),positives,negatives,scope:"whole-transcript legacy shape only, no Yang in seats, draft pool or reserved prompt; strict current wire otherwise"}));

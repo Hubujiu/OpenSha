@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 38994ad9eeb2adb6474df4bfae62e5bcb0f20364
+          ref: 39ff1cff2ecb3cb184932a857896755369216a5d
           path: candidate
           fetch-depth: 1
           persist-credentials: false
@@ -30,7 +30,7 @@ jobs:
         working-directory: candidate
         run: |
           $ErrorActionPreference = 'Stop'
-          if ((git rev-parse HEAD) -ne '38994ad9eeb2adb6474df4bfae62e5bcb0f20364') { throw 'Unexpected cumulative source' }
+          if ((git rev-parse HEAD) -ne '39ff1cff2ecb3cb184932a857896755369216a5d') { throw 'Unexpected cumulative source' }
           node tools/compare-preflight/real-action.mjs --host-only
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node tools/compare-preflight/real-borrow.mjs --host-only
