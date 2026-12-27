@@ -1,4 +1,4 @@
-import {wangRedirectHostId,wangRewardHostId,wangTrickHostId,wangUnifiedHostId} from "./abilities/wangjing-binding.ts";
+import {wangRedirectHostId,wangRewardHostId,wangTrickHostId,wangUnifiedHostId,wangElementHostId} from "./abilities/wangjing-binding.ts";
 import {wangRedirectOffer,wangObserveTarget} from "./abilities/wangjing-redirect.ts";
 import {h4b2Target} from "./abilities/kuai.ts";
 import {recordBenxi,benxiArmor} from "./abilities/h110-cohort.ts";
@@ -126,7 +126,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   if (e.kind === "wine" && !u.rescuing && !u.atlasDrink) g.stack.push({kind:"closeDrink"});
   const selected=targets(g,u);
   const list=g.scenario.training ? selected.filter(t=>eligible(g,u,def(g,u),t)) : selected;
-  if(g.scenario.id===wangRedirectHostId||g.scenario.id===wangRewardHostId||g.scenario.id===wangTrickHostId||g.scenario.id===wangUnifiedHostId)u.wangTargets=list.slice();
+  if(g.scenario.id===wangRedirectHostId||g.scenario.id===wangRewardHostId||g.scenario.id===wangTrickHostId||g.scenario.id===wangUnifiedHostId||g.scenario.id===wangElementHostId)u.wangTargets=list.slice();
   if(list.length>1 && (g.h207 || g.players.some(t=>t.general?.versionKey==="msgs-4084-classic")))u.chosen=list.slice();
   if(g.scenario.training){
     rememberUse(g,u,list);

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {requireSupportedReplay} from "./unified-gate.mjs";
 import {createHash} from "node:crypto";
 import {identity} from "../../standard/identity.ts";
 import {sealScenario} from "../../engine/ruleset/pack.ts";
@@ -10,7 +11,7 @@ const base=identity(5),scenario=sealScenario({...base,id:wangUnifiedHostId,ident
  ...base.identity.generals.slice(0,14),{...wangHero,skills:[...wangRow.skills]}]}});
 const hash=s=>createHash("sha256").update(s).digest("hex");
 const supported=["杀","决斗","过河拆桥","顺手牵羊"],need=["slash","dodge","counter","give","redirect","reward","noReward",...supported];
-const clean=new Set(),all=new Set(),report=[];let closed=0,held=0,errors=0,cleanGames=0,heldExamples=0,realMoves=0;
+const clean=new Set(),all=new Set(),report=[];let closed=0,held=0,errors=0,cleanGames=0,heldExamples=0,realMoves=0,gateRejected=0,gateAccepted=0;
 const choose=(m,i)=>legalActions(m.state).find(a=>a.type==="choose"&&a.index===i);
 function gate(state){return state.wangHolds?.length?"hold":state.result?"supported-replay":"pending";}
 for(let seed=0;seed<24;seed++){
@@ -48,16 +49,17 @@ for(let seed=0;seed<24;seed++){
   if(m.state.result){
    assert.deepEqual(restore(scenario,encode(m)).state,m.state);closed++;realMoves+=m.state.revision;
    for(const r of routes)all.add(r);
-   if(status==="hold"){held++;heldExamples+=m.state.wangHolds.length;assert.notEqual(gate(m.state),"supported-replay");}
-   else if(status==="supported-replay"){cleanGames++;for(const r of routes)clean.add(r);}
+   if(status==="hold"){held++;heldExamples+=m.state.wangHolds.length;assert.notEqual(gate(m.state),"supported-replay");assert.throws(()=>requireSupportedReplay(scenario,encode(m)),/Unified scope HOLD/);gateRejected++;}
+   else if(status==="supported-replay"){assert.deepEqual(requireSupportedReplay(scenario,encode(m)).state,m.state);gateAccepted++;cleanGames++;for(const r of routes)clean.add(r);}
   }
   const row={seed,owner,status,moves:m.state.revision,winner:m.state.result,routes:[...routes],holds:m.state.wangHolds??[],saveSha:hash(encode(m))};
   report.push(row);console.log(JSON.stringify(row));
  }catch(e){errors++;console.log(JSON.stringify({seed,status:"host-error",moves:m.state.revision,error:String(e.message??e)}));}
  if(cleanGames>=2&&held>0&&need.every(k=>clean.has(k)))break;
 }
-const summary={closed,held,cleanGames,errors,realMoves,heldExamples,overallRoutes:[...all],cleanRoutes:[...clean],missingClean:need.filter(k=>!clean.has(k))};
+const summary={closed,held,cleanGames,errors,realMoves,heldExamples,gateRejected,gateAccepted,overallRoutes:[...all],cleanRoutes:[...clean],missingClean:need.filter(k=>!clean.has(k))};
 console.log(JSON.stringify(summary));
+assert.equal(gateRejected,held);assert.equal(gateAccepted,cleanGames);
 assert.ok(closed>=2&&held>0&&heldExamples>0,"must observe real held and reconstructed complete games");
 // Exit 0 indicates the classifier experiment ran, not production acceptance.
 // No-hold clean coverage is explicitly reported above and never silently filled.

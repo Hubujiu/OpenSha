@@ -29,6 +29,7 @@ jobs:
       - run: node tools/wang-zujin-preflight/reward.mjs
       - run: node tools/wang-zujin-preflight/trick.mjs
       - run: node tools/wang-zujin-preflight/unified.mjs
+      - run: node tools/wang-zujin-preflight/element.mjs
 
   lean-local-frame:
     runs-on: windows-2025

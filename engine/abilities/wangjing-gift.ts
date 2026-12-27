@@ -1,6 +1,6 @@
 import {wangHold} from "./wangjing-scope.ts";
 import type {Game,Player,Action} from "../model.ts";
-import {wangHero,jiejianKey,wangGiftHostId,wangRedirectHostId,wangRewardHostId,wangTrickHostId,wangUnifiedHostId} from "./wangjing-binding.ts";
+import {wangHero,jiejianKey,wangGiftHostId,wangRedirectHostId,wangRewardHostId,wangTrickHostId,wangUnifiedHostId,wangElementHostId} from "./wangjing-binding.ts";
 import {has} from "./loadout.ts";
 import {canGift} from "../ruleset/permissions.ts";
 import {emit,pick} from "../zones.ts";
@@ -8,7 +8,7 @@ import {resolveEffect} from "../effects.ts";
 import {hand} from "../movement.ts";
 export type WangGiftState={actor:number;offered:number;marks:readonly {target:number;hp:number;turn:number}[];pending:null|{target:number|null;selected:readonly number[]}};
 export type WangGiftStep={kind:"wangGift";actor:number}&({stage:"target";target:number}|{stage:"card";card:number}|{stage:"commit"}|{stage:"cancel"});
-function active(g:Game,p:Player){return (g.scenario.id===wangGiftHostId||g.scenario.id===wangRedirectHostId||g.scenario.id===wangRewardHostId||g.scenario.id===wangTrickHostId||g.scenario.id===wangUnifiedHostId)&&!!g.scenario.identity&&!g.draft&&g.result===null&&p.general?.versionKey===wangHero.versionKey&&p.life==="alive"&&has(p,jiejianKey)&&g.turn.seat===p.seat&&g.turn.phase==="prepare"&&!g.turn.skipped.includes("prepare")}
+function active(g:Game,p:Player){return (g.scenario.id===wangGiftHostId||g.scenario.id===wangRedirectHostId||g.scenario.id===wangRewardHostId||g.scenario.id===wangTrickHostId||g.scenario.id===wangUnifiedHostId||g.scenario.id===wangElementHostId)&&!!g.scenario.identity&&!g.draft&&g.result===null&&p.general?.versionKey===wangHero.versionKey&&p.life==="alive"&&has(p,jiejianKey)&&g.turn.seat===p.seat&&g.turn.phase==="prepare"&&!g.turn.skipped.includes("prepare")}
 const eligible=(g:Game,p:Player)=>p.hand.filter(id=>canGift(g,p.seat,id));
 const targets=(g:Game,p:Player)=>g.players.filter(t=>t!==p&&t.life==="alive");
 export function wangGiftOffer(g:Game,p:Player){
@@ -48,7 +48,7 @@ export function wangGiftStep(g:Game,e:WangGiftStep){
 const req=(yes:unknown,msg:string)=>{if(!yes)throw Error("Wang Jing gift witness: "+msg)};
 const same=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b);
 export function checkWangGift(before:Game,next:Game,a:Action){
- if(before.scenario.id!==wangGiftHostId&&before.scenario.id!==wangRedirectHostId&&before.scenario.id!==wangRewardHostId&&before.scenario.id!==wangTrickHostId&&before.scenario.id!==wangUnifiedHostId)return;
+ if(before.scenario.id!==wangGiftHostId&&before.scenario.id!==wangRedirectHostId&&before.scenario.id!==wangRewardHostId&&before.scenario.id!==wangTrickHostId&&before.scenario.id!==wangUnifiedHostId&&before.scenario.id!==wangElementHostId)return;
  const s=before.wangGift,t=next.wangGift;
  const cue=next.events.filter(e=>e.seq>before.sequence&&e.type==="skill"&&e.origin?.versionKey===wangHero.versionKey&&e.origin.skillId==="sk-13881"&&e.origin.branchId==="give");
  const q=before.prompt,step=q?.kind==="pick"&&a.type==="choose"?q.options[a.index]?.steps[0]:undefined;
