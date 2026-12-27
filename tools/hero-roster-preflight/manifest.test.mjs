@@ -130,3 +130,25 @@ test("44 registry exact declared file-start only; relocation not silently approv
  const duplicate=p=>p==="standard/hero-pilot.ts"?h4a(p).split("\n")[0]+"\n"+h4a(p):h4a(p);
  r=checkManifest(h4aRaw,h4aTrusted,verified41,duplicate);assert.equal(r.passed,false);has(r,"registry37-not-append-only");
 });
+
+const xiuLouRaw=readFileSync(new URL("./manifests/i44-cao-xiu-lou.json",import.meta.url));
+const xiuLouTrusted="797573846dfe31c50dc841ab695a63836c77cd89b527f8a5236b2eb0f8be01dd",xiuLouHead="994fb02d913a9f14b6fe6f8130e1e48f2869d825";
+const verified44=p=>gitRead(root,h4aHead,p),xiuLou=p=>gitRead(root,xiuLouHead,p);
+test("actual verified44 to 46 two explicit sources, exact prefix and retained 0..7 status",()=>{
+ const r=runManifest(root,xiuLouRaw,xiuLouTrusted,xiuLouHead,xiuLouHead);
+ assert.equal(r.passed,true,JSON.stringify(r.errors));assert.equal(r.baselineRows,44);assert.equal(r.expectedRows,46);
+ assert.deepEqual(r.producerBindings.map(x=>x.observedBlob),["f85eef54958dbbc1dee8e71ed1e66240b1b6abbb","280a5cf1eb5a6f4c79f36b05f99d0d525244902b"]);
+ assert.equal(r.retainedStatusEvidence.length,9);
+ console.log(JSON.stringify({case:"manifest-46-real",report:r}));
+});
+test("46 rejects omitted scope, old44 mutation, duplicate imports and status source alteration",()=>{
+ let m=JSON.parse(xiuLouRaw);m.append.pop();let b=bytes(m);assert.throws(()=>parseManifest(b,hash(b)),/reviewed exact scope file-start/);
+ const gen="engine/generated.ts",wrongOld=p=>{const s=xiuLou(p);if(p!==gen)return s;const rows=roster(s),a=structuredClone(rows);a[43].hp=4;return s.replace("export const pilotRoster = "+JSON.stringify(rows)+" as const;","export const pilotRoster = "+JSON.stringify(a)+" as const;");};
+ let r=checkManifest(xiuLouRaw,xiuLouTrusted,verified44,wrongOld);assert.equal(r.passed,false);has(r,"old37-roster-prefix-changed");
+ const duplicate=p=>p==="standard/hero-pilot.ts"?xiuLou(p).split("\n")[0]+"\n"+xiuLou(p):xiuLou(p);
+ r=checkManifest(xiuLouRaw,xiuLouTrusted,verified44,duplicate);assert.equal(r.passed,false);has(r,"registry37-not-append-only");
+ const status=p=>p==="engine/status.ts"?xiuLou(p).replace("manFlip:7","manFlip:8"):xiuLou(p);
+ r=checkManifest(xiuLouRaw,xiuLouTrusted,verified44,status);assert.equal(r.passed,false);has(r,"prior-status-evidence-changed");
+ const oldDriver=p=>p==="tools/verify-h4a-man.mjs"?xiuLou(p)+"\n// drift":xiuLou(p);
+ r=checkManifest(xiuLouRaw,xiuLouTrusted,verified44,oldDriver);assert.equal(r.passed,false);has(r,"prior-status-evidence-changed");
+});

@@ -52,12 +52,16 @@ export function parseManifest(raw,trustedSha){
  exact(m.fixtureComment,["from","to"],"fixture comment");comments(m.fixtureComment.from);comments(m.fixtureComment.to);
  if(Object.hasOwn(m,"registryImportPlacement")){
    assert.equal(m.registryImportPlacement,"file-start","only exact explicit file-start import placement");
-   assert.equal(m.scope,"i41-guo-cao-man","reviewed scope only");
-   assert.equal(b.rows,41);assert.deepEqual(m.append.map(a=>a.row.name),["msgs-2846-classic","msgs-1642-classic","msgs-3300-classic"],"reviewed exact scope file-start");
+   if(m.scope==="i41-guo-cao-man"){
+     assert.equal(b.rows,41);assert.deepEqual(m.append.map(a=>a.row.name),["msgs-2846-classic","msgs-1642-classic","msgs-3300-classic"],"reviewed exact scope file-start");
+   }else if(m.scope==="i44-cao-xiu-lou"){
+     assert.equal(b.rows,44);assert.deepEqual(m.append.map(a=>a.row.name),["msgs-3170-classic","msgs-14393-classic"],"reviewed exact scope file-start");
+   }else assert.fail("reviewed scope only");
  }
  const xiaScope=m.append.some(a=>a.row.name==="msgs-14396-classic"),manScope=m.append.some(a=>a.row.name==="msgs-3300-classic");
  const oldStatus=[{operation:"chain",code:0},{operation:"release",code:1},{operation:"faceUp",code:2},{operation:"absorb",code:3},{operation:"jushou",code:4}],xiaStatus=[{operation:"xiaFlip",code:5},{operation:"xiaRestore",code:6}];
  if(xiaScope||manScope)assert.ok(Object.hasOwn(m,"statusExtension")&&m.statusExtension,"explicit status extension required");
+ if(m.scope==="i44-cao-xiu-lou")assert.ok(!Object.hasOwn(m,"statusExtension")&&m.registryImportPlacement==="file-start","reviewed 44 scope retains status codes and exact file-start");
  if(Object.hasOwn(m,"statusExtension")){
   const s=exact(m.statusExtension,["prior","added","evidence"],"status extension");
   assert.ok(xiaScope!==manScope,"status shape must be exactly one reviewed extension");
@@ -112,6 +116,13 @@ export function checkManifest(raw,sha,readBaseline,readCandidate){
    }
   }catch(e){fail("status-evidence",String(e.message));}
   report.statusExtension={prior:s.prior,added:s.added,evidence:s.evidence};
+ }
+ if(m.scope==="i44-cao-xiu-lou"){
+   const paths=["engine/status.ts","formal/OpenSha/Status.lean","formal/OpenSha/Kernel.lean","tools/verify-h4a-man.mjs","tests/msgs-3300.test.ts","tools/verify-h4b-ren.mjs","tools/verify-h4b-xia.mjs","tests/h4b-xia.test.ts","engine/abilities/h4b-xia-check.ts"];
+   const retained=[];
+   for(const path of paths){try{const b=readBaseline(path),c=readCandidate(path);assert.equal(c,b,"prior exact status source");retained.push({path,blob:blob(b)});}catch(e){report.errors.push({code:"prior-status-evidence-changed",path,detail:String(e.message)});}}
+   try{assert.ok(readBaseline("engine/status.ts").includes("const code = {chain:0, release:1, faceUp:2, absorb:3, jushou:4, xiaFlip:5, xiaRestore:6, manFlip:7} as const;"),"exact verified 0..7 source map");}catch(e){report.errors.push({code:"prior-status-evidence-changed",path:"engine/status.ts",detail:String(e.message)});}
+   report.retainedStatusEvidence=retained;
  }
  report.passed=report.errors.length===0;
  return report;
