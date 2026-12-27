@@ -116,3 +116,13 @@ Lean 在双人排位核对伏兵区的归属、转移方向和中间路径。隐
 ## 十二版公开结算台词核对
 
 [排位补充台本](ranked-result-lines.json)为界吴懿、界张嶷、谋郭攸之、界周仓、谋马超、谋黄忠各补两句原创草案。其余六版沿用交付原文，原始交付文件及哈希保持不变。运行 `node tools/verify-ranked.mjs` 核对每版各有一条 loss 和 draw，地址固定为该版本键、结算类型、sourceId 为 hero、branchId 为 base。引擎按本人所属队伍的公开赛果路由，阵亡不等于落败。地址齐备不代表两种赛果均有实局。没有平局实局。所有补句未录音、未审批，仍待字幕复核、真实播放及听审。
+
+## 第十三版 · 界郭嘉 2026 S12 独立排位
+
+[独立回执](ranked/msgs-2048-classic.json)固定 msgs-2048-classic 修订 34830；天妒 sk-3570 修订 20154、遗计 sk-3572 修订 28315。采用 [H4 原始交付](https://github.com/Hubujiu/OpenSha/blob/6d14fec44d0359e42f0d26a6db747c6db7de1bcc/docs/tasks/hero-bundles/deliveries/msgs-2048.json)，核对 SHA-256 `b88bd13424a27f6344e81f26b40cb944c2c70faade52199db523c46ead295e8a`。官方 [2026 S12 公告](https://www.sanguosha.cn/pc/news-detail-2438.html)（2026-11-30）的[正式池图](https://www.sanguosha.cn/storage/uploads/images/aofdzET6sdBLNR4y2bC3sMQ3ful9w2Ij87qpe4sR.png)界限突破部分第三行第三列为界郭嘉；另有标准郭嘉，二者不得混同。此为历史按名试点，未证明当前赛季资格或当时完整技能版。沿用原18个标准将，独立加一位，不替换此前十二版。
+
+`(cd formal && lake build) && node tools/verify-ranked.mjs`。种子0首席第三位，121步胜局；种子20第二队座位2，242步负局并阵亡。两局都实际经过天妒、遗计摸牌和赠牌。第24、25、34、75步之前独立重放四个真实可选分支，分别核对留牌/放弃继续赠牌、放弃摸牌和放弃天妒。Lean 对这批数据校验判定结果归属、两张摸牌数量、手牌与合法赠牌目标、最多两次赠牌及取消后不转移；另拒绝错判定牌、取消仍摸、错人、错牌和伪第三次赠牌等反例。此为有限轨迹检验，非任意主机遗漏全部触发的完整证明。原十二份公开回执保持不变。
+
+`nsh test tests/ranked-pilot.test.ts`；本地隔离构建可在 content/ranked.ts 临时开启 enableRankedPilot 并指定 msgs-2048-classic，执行 `nsh test RankedPilot.test.tsx --filter '界郭嘉'`。默认关闭。天妒及遗计全部技能地址、登场、阵亡、胜/负/和原创台词均已记录，没有批准录音。没有平局实际样本，未证明媒体授权、分层素材、实机卡位、真实播放、字幕同步、独立复核或联网排名服务。
+
+基线 b6e8239 在隔离目录用相同新版 Lean 复跑：旧13个完整轨迹文件及旧9个前缀记录逐字节与本候选一致，原十二份公开回执零修改。候选排位全套15个终局2,056步、13个前缀440步，拒绝65个反例；基线为13个终局1,693步、9个前缀278步，拒绝57个。目标规则测试22/22、开启本地试点后 NSH headless 应用选将及恢复实际私选用例1/1通过；不是原生或Web实机验收。
