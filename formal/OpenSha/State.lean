@@ -256,6 +256,9 @@ structure ZhongSource where
   targets : List Nat
   token : Nat
   turn : Nat
+  face : String
+  form : String
+  suit : Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
 structure ZhongDamage where
@@ -274,6 +277,9 @@ structure ZhongOffer where
   targets : List Nat
   token : Nat
   turn : Nat
+  face : String
+  form : String
+  suit : Nat
   sourceSeq : Nat
   eligible : List Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
@@ -285,6 +291,9 @@ structure ZhongChecked where
   targets : List Nat
   token : Nat
   turn : Nat
+  face : String
+  form : String
+  suit : Nat
   sourceSeq : Nat
   eligible : List Nat
   hurt : List Nat
@@ -304,6 +313,9 @@ structure ZhongJournal where
   targets : List Nat
   token : Nat
   turn : Nat
+  face : String
+  form : String
+  suit : Nat
   sourceSeq : Nat
   eligible : List Nat
   target : Option Nat

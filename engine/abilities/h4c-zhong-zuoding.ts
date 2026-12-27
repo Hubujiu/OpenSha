@@ -1,12 +1,13 @@
 import type {Game,Use,Option,Phase} from "../model.ts";
 import {phases} from "../model.ts";
 import {has} from "./loadout.ts";
+import {printed} from "./filters.ts";
 import {draw,emit,pick} from "../zones.ts";
 import {deck,hand} from "../movement.ts";
 import {omit,targetOption} from "./jobs.ts";
 import {zhongHero,zuodingSkill} from "./h4c-zhong-binding.ts";
 
-export type ZhongSource={owner:number;source:number;card:number;targets:number[];token:number;turn:number};
+export type ZhongSource={owner:number;source:number;card:number;targets:number[];token:number;turn:number;face:string;form:"printed"|"qixi";suit:number};
 export type ZhongDamage={target:number;index:number;amount:number;turn:number;phase:number;at:number};
 export type ZhongOffer=ZhongSource&{sourceSeq:number;eligible:number[]};
 export type ZhongChecked=ZhongOffer&{hurt:readonly number[];alive:number[];checkedSeq:number;offered:boolean;at:number;damageCount:number;moveCount:number;vitals:number[]};
@@ -31,7 +32,7 @@ export function damageZhong(g:Game,actor:number,amount:number){
 }
 function eligible(g:Game,owner:number,s:ZhongSource){
   if(!ready(g,owner)||g.turn.phase!=="play"||g.turn.seat!==s.source||owner===s.source||
-    !g.resolving.includes(s.card)||g.scenario.cards[s.card]?.suit!=="♠")return [];
+    !g.resolving.includes(s.card)||s.suit!==0)return [];
   const hurt=g.zhongHurt??[];
   return s.targets.filter(i=>g.players[i]?.life==="alive"&&(!hurt.includes(owner)||!hurt.includes(i)));
 }
@@ -39,19 +40,21 @@ function eligible(g:Game,owner:number,s:ZhongSource){
 // raid target replacement, rescue or judge. These paths remain independently unproved.
 export function queueZhong(g:Game,reversed:readonly Use[]){
   if(!present(g)||!reversed.length||g.raid)return;
-  const u=reversed[0],p=g.players.find(t=>ready(g,t.seat));
-  if(!p||g.turn.phase!=="play"||u.actor!==g.turn.seat||p.seat===u.actor||
-    u.as||u.materials||u.judging||u.rescuing||g.scenario.cards[u.card]?.suit!=="♠"||
-    reversed.some(v=>v.actor!==u.actor||v.card!==u.card||v.as||v.materials||v.target==null))return;
+  const u=reversed[0],p=g.players.find(t=>ready(g,t.seat)),actor=g.players[u.actor],raw=g.scenario.cards[u.card];
+  if(!p||g.turn.phase!=="play"||u.actor!==g.turn.seat||p.seat===u.actor||u.virtual||u.materials||u.judging||u.rescuing||
+    raw?.suit!=="♠"||printed(g,actor,u.card).suit!=="♠"||
+    reversed.some(v=>v.actor!==u.actor||v.card!==u.card||v.as!==u.as||v.materials||v.virtual||v.target==null))return;
+  const qixi=u.as==="过河拆桥"&&raw.name!==u.as&&actor.general?.name==="甘宁"&&has(actor,"奇袭")&&actor.hand.includes(u.card);
+  if(u.as&&!qixi)return;
   const targets=[...new Set(reversed.slice().reverse().map(v=>v.target!))];
   if(targets.length){
-    const source:ZhongSource={owner:p.seat,source:u.actor,card:u.card,targets,token:g.revision-1,turn:g.turn.number};
+    const source:ZhongSource={owner:p.seat,source:u.actor,card:u.card,targets,token:g.revision-1,turn:g.turn.number,face:u.as??raw.name,form:qixi?"qixi":"printed",suit:0};
     g.zhongSources=[...g.zhongSources??[],source];g.zhongQueued=[...g.zhongQueued??[],source];
     g.stack.push({kind:"zhong",actor:p.seat,stage:"offer",source});
   }
 }
 function sourceEvent(g:Game,s:ZhongSource){
-  return g.events.findLast(e=>e.type==="play"&&e.actor===s.source&&e.card===s.card&&!e.as&&e.turn===g.turn.number);
+  return g.events.findLast(e=>e.type==="play"&&e.actor===s.source&&e.card===s.card&&(s.form==="qixi"?e.as===s.face:!e.as)&&e.turn===g.turn.number);
 }
 const mark=(seq:number)=>zuodingSkill.key+"/seen/"+seq;
 export function stepZhong(g:Game,e:ZhongStep){

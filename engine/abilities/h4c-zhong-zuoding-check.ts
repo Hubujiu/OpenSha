@@ -1,13 +1,15 @@
 import type {Frame,Command} from "../kernel.ts";
 import {catalog} from "../generated.ts";
 import {nextVitals} from "../health.ts";
+import {rulesView} from "../intent.ts";
+import {decide,aliasOf} from "../ruleset/permissions.ts";
 import type {ZhongSource,ZhongOffer} from "./h4c-zhong-zuoding.ts";
 const ver="msgs-2593-classic",prefix=ver+"/sk-2659/seen/";
 const eq=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b);
 const natural=(n:number)=>Number.isSafeInteger(n)&&n>=0;
 const setEq=(a:readonly number[],b:readonly number[])=>new Set(a).size===a.length&&new Set(b).size===b.length&&a.length===b.length&&a.every(i=>b.includes(i));
 const key=(s:ZhongSource)=>s.token+"/"+s.source+"/"+s.card;
-const src=(s:ZhongSource):ZhongSource=>({owner:s.owner,source:s.source,card:s.card,targets:s.targets,token:s.token,turn:s.turn});
+const src=(s:ZhongSource):ZhongSource=>({owner:s.owner,source:s.source,card:s.card,targets:s.targets,token:s.token,turn:s.turn,face:s.face,form:s.form,suit:s.suit});
 const offer=(s:ZhongOffer):ZhongOffer=>({...src(s),sourceSeq:s.sourceSeq,eligible:s.eligible});
 const hasZhong=(s:Frame)=>s.people.some(p=>p.general===ver);
 function clockAt(s:Frame,t:Frame,at:number){
@@ -39,22 +41,39 @@ function damageOK(s:Frame,t:Frame){
   eq(hurtAt(s,t,t.ticks.length,ds.length),t.pilot.zhongHurt);
 }
 function targets(s:Frame,c:Command,id:number){
- const living=s.people.flatMap((p,i)=>p.life!==2?[i]:[]),name=catalog[id]?.[0];
+ const living=s.people.flatMap((p,i)=>p.life!==2?[i]:[]),name=c.name||catalog[id]?.[0];
  if(name==="五谷丰登")return living;
  if(name==="桃园结义")return living.filter(i=>s.people[i].hp<s.people[i].cap);
  if(name==="南蛮入侵"||name==="万箭齐发")return living.filter(i=>i!==c.actor);
  if(name==="借刀杀人")return c.targets.slice(0,1);
  return c.targets.length?c.targets:[c.actor];
 }
+const families=["基本","锦囊","延时","装备"];
+function effectiveSuit(s:Frame,id:number){
+ const row=catalog[id];if(!row)return -1;
+ return s.book.some(r=>r.point==="@suit")?decide(s.book,rulesView(s),"@suit",s.actor,null,{name:row[0],family:families[row[1]]},row[2],0,3):row[2];
+}
+function sourceForm(s:Frame,c:Command):{form:ZhongSource["form"];face:string}|null{
+ if(c.kind!==2||c.choice!==0||c.costs.length!==1)return null;
+ const id=c.costs[0],raw=catalog[id],p=s.people[c.actor];if(!raw||!p)return null;
+ if(c.name==="")return {form:"printed",face:raw[0]};
+ if(c.name==="过河拆桥"&&raw[0]!==c.name&&p.general==="甘宁"&&p.hand.includes(id)&&
+   aliasOf(s.book,rulesView(s),s.actor,{name:raw[0],family:families[raw[1]]})===raw[0])return {form:"qixi",face:c.name};
+ return null;
+}
+function relevantSingle(s:Frame,c:Command){
+ return s.phase===3&&s.owner===c.actor&&c.actor===s.actor&&c.kind===2&&c.costs.length===1&&
+  s.people.some((p,i)=>p.general===ver&&p.life===0&&i!==c.actor)&&targets(s,c,c.costs[0]).length>0;
+}
 function queueRequired(s:Frame,c:Command){
- return s.phase===3&&s.owner===c.actor&&c.kind===2&&c.choice===0&&c.name===""&&c.costs.length===1&&
-  catalog[c.costs[0]]?.[2]===0&&s.people.some((p,i)=>p.general===ver&&p.life===0&&i!==c.actor)&&targets(s,c,c.costs[0]).length>0;
+ return relevantSingle(s,c)&&!!sourceForm(s,c)&&catalog[c.costs[0]]?.[2]===0&&effectiveSuit(s,c.costs[0])===0;
 }
 function queueOK(s:Frame,t:Frame,c:Command,z:ZhongSource){
- return z.turn===s.turn&&s.phase===3&&s.owner===c.actor&&z.source===c.actor&&z.owner!==z.source&&
-  s.people[z.owner]?.general===ver&&s.people[z.owner]?.life===0&&z.token===c.stamp&&c.kind===2&&c.choice===0&&c.name===""&&
-  c.costs.length===1&&c.costs[0]===z.card&&catalog[z.card]?.[2]===0&&
-  t.transfers.some(m=>m.id===z.card&&(m.src===3+4*z.source||m.src===4+4*z.source)&&m.dst===2&&!m.bottom)&&
+ const form=sourceForm(s,c);
+ return !!form&&queueRequired(s,c)&&z.form===form.form&&z.face===form.face&&z.suit===0&&
+  z.turn===s.turn&&s.phase===3&&s.owner===c.actor&&z.source===c.actor&&z.owner!==z.source&&
+  s.people[z.owner]?.general===ver&&s.people[z.owner]?.life===0&&z.token===c.stamp&&c.costs[0]===z.card&&
+  t.transfers.some(m=>m.id===z.card&&(m.src===3+4*z.source||z.form==="printed"&&m.src===4+4*z.source)&&m.dst===2&&!m.bottom)&&
   z.targets.length>0&&setEq(z.targets,targets(s,c,z.card));
 }
 function lifeAt(s:Frame,t:Frame,target:number,n:number){
@@ -81,7 +100,7 @@ const jizhiRule={id:2,point:"使用时",bindTo:{general:{name:"黄月英"}},orde
 export function delayedZuodingOK(s:Frame,t:Frame,c:Command,w:Frame["pilot"]["zhongChecked"][number]):boolean{
  const z=src(w),key={owner:z.source,id:2},event={point:"使用时",actor:z.source,target:null,name:catalog[z.card]?.[0],family:"锦囊",amount:0,card:z.card};
  if(z.token+1!==c.stamp||s.prompt!==2||s.count!==2||c.kind!==0||(c.choice!==0&&c.choice!==1)||c.actor!==z.source||s.actor!==z.source||s.owner!==z.source||
-    s.people[z.source]?.general!=="黄月英"||catalog[z.card]?.[1]!==1||catalog[z.card]?.[2]!==0||
+    s.people[z.source]?.general!=="黄月英"||z.form!=="printed"||z.suit!==0||z.face!==catalog[z.card]?.[0]||catalog[z.card]?.[1]!==1||catalog[z.card]?.[2]!==0||
     z.turn!==s.turn||t.turn!==s.turn||s.phase!==3||t.phase!==3||t.owner!==z.source||t.ticks.length||
     !s.resolving.includes(z.card)||!t.resolving.includes(z.card)||!eq(s.pilot.zhongSources,[z])||
     !eq(t.pilot.zhongConsumed,[z])||t.pilot.zhongQueued.length||t.pilot.zhongChecked.length!==1||!w.offered||
@@ -103,7 +122,7 @@ export function delayedZuodingOK(s:Frame,t:Frame,c:Command,w:Frame["pilot"]["zho
    struct(after[3],note({execute:{key,effect:{draw:{who:"owner",n:1}}}}))&&isOutput(after[4])&&
    struct(after[5],note({returned:{key}}))&&struct(after[6],note({closed:{event}}))&&after[7]==="finish";
 }
-export type ZuodingScopeHold=0|1|2|3|4|5;
+export type ZuodingScopeHold=0|1|2|3|4|5|6|7;
 // 0 is supported by the current immediate-source proof. Other codes are
 // unresolved legal-interaction classes, not declarations that a game rule is invalid.
 export function deadZuodingQuiescent(s:Frame,t:Frame):boolean{
@@ -115,10 +134,15 @@ export function deadZuodingQuiescent(s:Frame,t:Frame):boolean{
 }
 export function zuodingHold(s:Frame,t:Frame,c:Command):ZuodingScopeHold{
  const p=t.pilot;if(!hasZhong(t))return 0;
+ if(relevantSingle(s,c)){
+   const raw=catalog[c.costs[0]]?.[2],eff=effectiveSuit(s,c.costs[0]);
+   if(raw!==eff&&(raw===0||eff===0))return 6;
+   if(eff===0&&c.name!==""&&!sourceForm(s,c))return 7;
+ }
  if(t.phase===3&&(s.phase!==3||s.turn!==t.turn)&&p.zhongDamage.length&&!deadZuodingQuiescent(s,t))return 1;
  if(p.zhongChecked.some(w=>w.token!==c.stamp&&!delayedZuodingOK(s,t,c,w)))return 2;
  if(p.zhongChecked.some(w=>w.damageCount>0||w.vitals.some(n=>n>0)))return 3;
- if(p.zhongQueued.length&&(c.kind!==2||c.choice!==0||c.name!==""))return 4;
+ if(p.zhongQueued.length&&!sourceForm(s,c))return 4;
  if(p.zhongConsumed.length>p.zhongChecked.length)return 5;
  return 0;
 }

@@ -6,9 +6,9 @@ def version := "msgs-2593-classic"
 def mark := version ++ "/sk-2659/seen/"
 def flag (seq : Nat) := mark ++ toString seq
 
-def sourceOf (w : ZhongChecked) : ZhongSource := ⟨w.owner,w.source,w.card,w.targets,w.token,w.turn⟩
-def offerOf (w : ZhongChecked) : ZhongOffer := ⟨w.owner,w.source,w.card,w.targets,w.token,w.turn,w.sourceSeq,w.eligible⟩
-def journalOffer (w : ZhongJournal) : ZhongOffer := ⟨w.owner,w.source,w.card,w.targets,w.token,w.turn,w.sourceSeq,w.eligible⟩
+def sourceOf (w : ZhongChecked) : ZhongSource := ⟨w.owner,w.source,w.card,w.targets,w.token,w.turn,w.face,w.form,w.suit⟩
+def offerOf (w : ZhongChecked) : ZhongOffer := ⟨w.owner,w.source,w.card,w.targets,w.token,w.turn,w.face,w.form,w.suit,w.sourceSeq,w.eligible⟩
+def journalOffer (w : ZhongJournal) : ZhongOffer := ⟨w.owner,w.source,w.card,w.targets,w.token,w.turn,w.face,w.form,w.suit,w.sourceSeq,w.eligible⟩
 def sourceKey (w : ZhongSource) := (w.token,w.source,w.card)
 
 def sameSet (a b : List Nat) : Bool :=
@@ -50,27 +50,41 @@ def damageOK (s t : Frame) : Bool :=
 
 def targets (s : Frame) (c : Command) (id : Nat) : List Nat :=
   let living := s.people.zipIdx.filterMap (fun (p,i) => if p.life != 2 then some i else none)
-  let face := Deck.face id
+  let face := if c.name == "" then Deck.face id else c.name
   if face == "五谷丰登" then living
   else if face == "桃园结义" then living.filter (fun i => (s.people[i]?).any (fun p => p.hp < (p.cap : Int)))
   else if face == "南蛮入侵" || face == "万箭齐发" then living.filter (· != c.actor)
   else if face == "借刀杀人" then c.targets.take 1
   else if c.targets.isEmpty then [c.actor] else c.targets
 
-def queueRequired (s : Frame) (c : Command) : Bool :=
-  s.phase == 3 && s.owner == c.actor && c.kind == 2 && c.choice == 0 && c.name == "" &&
+def sourceForm (s : Frame) (c : Command) : Option (String × String) :=
+  match s.people[c.actor]?,c.costs with
+  | some p,[id] =>
+    if c.kind != 2 || c.choice != 0 || id >= Deck.size then none
+    else if c.name == "" then some ("printed",Deck.face id)
+    else if c.name == "过河拆桥" && Deck.face id != c.name && p.general == "甘宁" && p.hand.contains id &&
+      Intent.aliasOf s p id == Deck.face id && Intent.has p "奇袭" then some ("qixi",c.name)
+    else none
+  | _,_ => none
+
+def relevantSingle (s : Frame) (c : Command) : Bool :=
+  s.phase == 3 && s.owner == c.actor && c.actor == s.actor && c.kind == 2 &&
   (match c.costs with
-   | [id] => id < Deck.size && (Deck.card id).suit == 0 &&
+   | [id] => id < Deck.size &&
       s.people.zipIdx.any (fun (p,i) => p.general == version && p.life == 0 && i != c.actor) &&
       !(targets s c id).isEmpty
    | _ => false)
 
+def queueRequired (s : Frame) (c : Command) : Bool :=
+  relevantSingle s c && (sourceForm s c).isSome &&
+    ((Deck.card (c.costs.headD Deck.size)).suit == 0) && Intent.suit s (c.costs.headD Deck.size) == 0
+
 def queueOK (s t : Frame) (c : Command) (z : ZhongSource) : Bool :=
+  queueRequired s c && sourceForm s c == some (z.form,z.face) && z.suit == 0 &&
   z.turn == s.turn && s.phase == 3 && s.owner == c.actor && z.source == c.actor && z.owner != z.source &&
   (s.people[z.owner]?).any (fun p => p.general == version && p.life == 0) &&
-  z.token == c.stamp && c.kind == 2 && c.choice == 0 && c.name == "" && c.costs == [z.card] &&
-  z.card < Deck.size && (Deck.card z.card).suit == 0 &&
-  t.transfers.any (fun m => m.id == z.card && (m.src == 3+4*z.source || m.src == 4+4*z.source) && m.dst == 2 && !m.bottom) &&
+  z.token == c.stamp && c.costs == [z.card] &&
+  t.transfers.any (fun m => m.id == z.card && (m.src == 3+4*z.source || (z.form == "printed" && m.src == 4+4*z.source)) && m.dst == 2 && !m.bottom) &&
   !z.targets.isEmpty && sameSet z.targets (targets s c z.card)
 
 def lifeAt (s t : Frame) (target n : Nat) : Option Int := do
@@ -161,7 +175,7 @@ def delayedOK (s t : Frame) (c : Command) (w : ZhongChecked) : Bool :=
   let z := sourceOf w
   z.token+1 == c.stamp && s.prompt == 2 && s.count == 2 && c.kind == 0 && c.choice <= 1 &&
   c.actor == z.source && s.actor == z.source && s.owner == z.source &&
-  (s.people[z.source]?.map Person.general) == some "黄月英" && z.card < Deck.size &&
+  (s.people[z.source]?.map Person.general) == some "黄月英" && z.card < Deck.size && z.form == "printed" && z.face == Deck.face z.card && z.suit == 0 &&
   (Deck.card z.card).family == 1 && (Deck.card z.card).suit == 0 &&
   z.turn == s.turn && t.turn == s.turn && s.phase == 3 && t.phase == 3 && t.owner == z.source && t.ticks.isEmpty &&
   s.resolving.contains z.card && t.resolving.contains z.card && s.pilot.zhongSources == [z] &&
@@ -185,11 +199,16 @@ def deadQuiescent (s t : Frame) : Bool :=
 
 def holdCode (s t : Frame) (c : Command) : Nat :=
   let p := t.pilot
+  let id := c.costs.headD Deck.size
+  let raw := (Deck.card id).suit
+  let eff := Intent.suit s id
   if !t.generals.contains version then 0
+  else if relevantSingle s c && ((raw : Int) != eff) && (raw == 0 || eff == 0) then 6
+  else if relevantSingle s c && eff == 0 && c.name != "" && (sourceForm s c).isNone then 7
   else if t.phase == 3 && (s.phase != 3 || s.turn != t.turn) && !p.zhongDamage.isEmpty && !deadQuiescent s t then 1
   else if p.zhongChecked.any (fun w => w.token != c.stamp && !delayedOK s t c w) then 2
   else if p.zhongChecked.any (fun w => w.damageCount > 0 || w.vitals.any (· > 0)) then 3
-  else if !p.zhongQueued.isEmpty && (c.kind != 2 || c.choice != 0 || c.name != "") then 4
+  else if !p.zhongQueued.isEmpty && (sourceForm s c).isNone then 4
   else if p.zhongConsumed.length > p.zhongChecked.length then 5
   else 0
 
