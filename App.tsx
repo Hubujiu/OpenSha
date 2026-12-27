@@ -1,5 +1,6 @@
 import { Image, View, Storage, batch, computed, effect, mount, safeArea, signal, windowSize } from "nsh";
 import type { Match } from "./engine/match.ts";
+import { LegacyCourtPenalty } from "./engine/contest/types.ts";
 import type { Action } from "./engine/model.ts";
 import { perspective } from "./engine/view.ts";
 import { localDecision, layoutIndex,layoutName, layouts, load, SAVE_KEY, saveQueue, serialize, startTable } from "./ui/session.ts";
@@ -51,8 +52,10 @@ function App() {
           mode.set(layoutIndex(current.state.scenario));
         }
       }
-    } catch {
-      notice.set("无法读取上局，仍可开始新局。");
+    } catch (error) {
+      notice.set(error instanceof LegacyCourtPenalty
+        ? "旧版明忠存档包含已取消的误伤惩罚，无法原样恢复。"
+        : "无法读取上局，仍可开始新局。");
     } finally {
       loaded = true;
       pressed.set(false);

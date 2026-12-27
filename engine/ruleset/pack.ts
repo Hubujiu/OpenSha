@@ -273,6 +273,20 @@ export function saveIdentity(s:Scenario,pack:Pack):string {
   let cache=cacheable ? identities.get(s) : undefined;
   const cached=cache?.get(pack);
   if(cached!==undefined) return cached;
+  const identity=saveDictionary(s,pack,s.contest==="court");
+  if(cacheable){
+    if(!cache) identities.set(s,cache=new WeakMap());
+    cache.set(pack,identity);
+  }
+  return identity;
+}
+
+/** Only the original 明忠 table can migrate its old rule dictionary. */
+export function legacyCourtIdentity(s:Scenario,pack:Pack) {
+  if(s.contest==="court" && s.id==="contest-1-court")return saveDictionary(s,pack,false);
+}
+
+function saveDictionary(s:Scenario,pack:Pack,publicLordPenalty:boolean):string {
   const codes=new Map<string,string>(), entries:string[]=[];
   function ref(value:unknown):string {
     if (value===undefined) return "u";
@@ -288,11 +302,7 @@ export function saveIdentity(s:Scenario,pack:Pack):string {
     return code;
   }
   const {rulePack:_,...game}=s;
-  const root=ref(s.contest ? [game,pack.rules,planFor(s.contest),roster] : [game,pack.rules]);
-  const identity=entries.join("\n")+"\n"+root;
-  if(cacheable){
-    if(!cache) identities.set(s,cache=new WeakMap());
-    cache.set(pack,identity);
-  }
-  return identity;
+  const root=ref(s.contest ? [game,pack.rules,planFor(s.contest),roster,
+    ...(publicLordPenalty ? ["publicLordPenalty"] : [])] : [game,pack.rules]);
+  return entries.join("\n")+"\n"+root;
 }
