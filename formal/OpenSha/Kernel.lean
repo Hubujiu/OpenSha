@@ -501,6 +501,13 @@ def lifecycle (s t : Frame) (c : Command) : Bool :=
       | _ => false
   | _,_ => false)
 
+theorem recorded_immutable {s t : Frame} {c : Command} {a b : YongdiView}
+    (before : s.pilot.yongdi = some a) (after : t.pilot.yongdi = some b)
+    (issued : a.grant.isEmpty = false) (ok : lifecycle s t c = true) :
+    a.grant = b.grant := by
+  simp [lifecycle,before,after,issued,and_assoc] at ok
+  exact ok.2.2
+
 end Yongdi
 
 def accepts (s : Frame) (e : Entry) : Bool :=

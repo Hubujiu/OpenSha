@@ -359,6 +359,11 @@ def canAsk (s : Frame) (p : Person) (name : String) :=
   (p.role == 0 || (name == "护驾" && p.general == "曹操" && s.pilot.yongdi.any (fun b => b.grant[1]? == some s.actor))) && has p name && s.callAllowed &&
   ((name == "护驾" && s.demand == 1) || (name == "激将" && s.demand == 2))
 
+theorem no_ungranted_hujia (s : Frame) (p : Person) (nonlord : p.role ≠ 0)
+    (noGrant : (s.pilot.yongdi.any (fun b => b.grant[1]? == some s.actor)) = false) :
+    canAsk s p "护驾" = false := by
+  simp [canAsk,nonlord,noGrant]
+
 def activatedName (id : Nat) := "rule#" ++ toString id
 
 def canInvoke (s : Frame) (id : Nat) :=

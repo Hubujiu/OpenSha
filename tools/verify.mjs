@@ -378,3 +378,4 @@ execFileSync(process.execPath,["--experimental-strip-types","tools/verify-jinglu
 execFileSync(process.execPath,["--experimental-strip-types","tools/verify-seat-ring.mjs"],{cwd:root,stdio:"inherit"});
 
 execFileSync(process.execPath,["--experimental-strip-types","tools/verify-baiyi-nonlord.mjs"],{cwd:root,stdio:"inherit"});
+execFileSync(process.execPath,["--experimental-strip-types","tools/verify-yongdi-hujia.mjs"],{cwd:root,stdio:"inherit"});

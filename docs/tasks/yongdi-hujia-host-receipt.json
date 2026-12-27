@@ -74,5 +74,12 @@
       "traceSHA": "df421b52c829ee6ffe8acafa0ca3e7232ba63c69d5a1f4c1eff680648ac85822",
       "saveSHA": "572ff9beef18afc6cfc1ecd48b901ff125a74146e143402970cc4e57c2b82f02"
     }
-  ]
+  ],
+  "firstActualLean": {
+    "head": "069eae1160812b6865ab2982dfc9ffcb0d5be25d",
+    "tree": "070cad139a23cb1eba3502cbf8d96148f1fc9862",
+    "run": 52181099600,
+    "job": 161358517582,
+    "status": "full lake build and actual complete 252/193/219 replay accepted; typed wire mutations not yet run"
+  }
 }
