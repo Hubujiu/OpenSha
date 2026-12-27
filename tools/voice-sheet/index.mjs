@@ -15,8 +15,18 @@ function readRows(file) {
   let bytes;
   try { bytes = readFileSync(file); }
   catch { throw Error("无法读取清单，请检查文件路径和权限"); }
-  try { return JSON.parse(new TextDecoder("utf-8", {fatal: true}).decode(bytes)); }
-  catch { throw Error("清单须为有效的 UTF-8 JSON"); }
+  let source, rows, count = 0;
+  try {
+    source = new TextDecoder("utf-8", {fatal: true}).decode(bytes);
+    rows = JSON.parse(source, (_, value) => {
+      if (value && typeof value === "object" && !Array.isArray(value)) count += Object.keys(value).length;
+      return value;
+    });
+  } catch { throw Error("清单须为有效的 UTF-8 JSON"); }
+  // JSON.parse keeps the last duplicate key. Count delimiters outside quoted notes.
+  for (const [token] of source.matchAll(/"(?:[^"\\]|\\.)*"|:/g)) if (token === ":") count--;
+  if (count !== 0) throw Error("清单含重复字段，请先合并人工记录");
+  return rows;
 }
 
 function main() {

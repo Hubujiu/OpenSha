@@ -79,7 +79,7 @@ test("文案与录音独立核对凭据，录音编号和验收状态不可越�
   const rows = generate();
   const row = rows[0];
   row.文案.授权状态 = "已授权";
-  for (const placeholder of ["  ", "待核", "-", "N/A", "未提供"]) {
+  for (const placeholder of ["  ", "待核", "-", "N/A", "未提供", "无记录", "暂缺", "暂无录音", "暂无凭据。"]) {
     row.文案.来源记录 = placeholder;
     assert.throws(() => reconcile(rows), /文案缺少来源记录/);
   }
@@ -95,6 +95,10 @@ test("文案与录音独立核对凭据，录音编号和验收状态不可越�
   assert.throws(() => reconcile(rows), /缺少录音编号/);
   row.录音.录音编号 = "DEMO-TAKE-001";
   assert.deepEqual(generate(rows), rows);
+  for (const reading of ["—", "待核", "暂无读音"]) {
+    assert.throws(() => generate([{...row, 读音提示: reading}]), /验收/);
+  }
+  assert.throws(() => generate([{...row, 录音: {...row.录音, 录音编号: "暂无录音"}}]), /录音编号/);
   row.文案.授权状态 = "未授权";
   assert.throws(() => reconcile(rows), /验收/);
 });
@@ -160,5 +164,24 @@ test("CLI 校验失败退出非零，不覆盖旧文件，不输出半张清单"
     assert.equal(result.status, 1);
     assert.match(result.stderr, /UTF-8 JSON/);
     assert.equal(result.stdout, "");
+  }
+});
+
+test("拒绝重复的备注及嵌套凭据，完整保留引号、网址与冒号", t => {
+  const file = join(temporary(t), "notes.json");
+  const rows = generate();
+  rows[0].备注 = '原句 "侧翼:\\甲" https://example.invalid:123/';
+  const text = JSON.stringify(rows);
+  writeFileSync(file, text);
+  assert.equal(JSON.parse(cli("generate", file).stdout)[0].备注, rows[0].备注);
+  for (const bad of [text.replace('"备注":', '"备注":"前一份","备注":'),
+                     text.replace('"来源记录":', '"来源记录":"第一条","来源记录":')]) {
+    writeFileSync(file, bad);
+    for (const cmd of ["check", "generate"]) {
+      const result = cli(cmd, file);
+      assert.equal(result.status, 1);
+      assert.equal(result.stdout, "");
+      assert.match(result.stderr, /重复字段/);
+    }
   }
 });

@@ -60,7 +60,9 @@ function checkFields(value, template, location) {
 }
 
 function hasRecord(value) {
-  return /[\p{L}\p{N}]/u.test(value) && !/^(待核|待补|无|暂无|未填|未录|未提供|未知|N\/A|TBD)$/iu.test(value.trim());
+  const text = value.normalize("NFKC").replace(/[\p{P}\p{Z}\s]/gu, "");
+  return /[\p{L}\p{N}]/u.test(text) &&
+    !/^(?:待核|待补|无|暂无|暂缺|未填|未录|未提供|未知|缺少|NA|TBD|NULL|NONE)(?:录音|来源|授权|记录|依据|编号|读音|文件|凭据|材料)*$/iu.test(text);
 }
 
 function checkStatus(row) {
@@ -78,7 +80,7 @@ function checkStatus(row) {
     throw Error(name + "缺少录音编号");
   if (!["待验收", "需修改", "通过"].includes(row.验收状态)) throw Error(name + "验收状态无效");
   if (row.验收状态 === "通过" && (row.文案.授权状态 !== "已授权" ||
-      row.录音.授权状态 !== "已授权" || row.读音提示.trim() === "待核"))
+      row.录音.授权状态 !== "已授权" || !hasRecord(row.读音提示) || !hasRecord(row.候选短句)))
     throw Error(name + "须先核对读音，文案及录音均已授权后才能通过验收");
 }
 
