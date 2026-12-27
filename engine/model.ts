@@ -154,7 +154,7 @@ export type Timing = typeof ruleTimings[number];
 export type Trace = { point: Timing; actor: Seat; target?: Seat | null; card?: CardId; as?: string;
   amount?: number; nature?: Nature };
 export type Option = { label: string; card?: CardId; target?: Seat; cell?:number; priority?: number; steps: Effect[] };
-export type Judge = { actor: Seat; reason: "delay" | "武魂" | "悲歌" | "双雄" | "屯田" | "八卦阵" | "洛神" | "铁骑" | "刚烈" | "暴虐" | "雷击";
+export type Judge = { actor: Seat; reason: "筹策" | "delay" | "武魂" | "悲歌" | "双雄" | "屯田" | "八卦阵" | "洛神" | "铁骑" | "刚烈" | "暴虐" | "雷击";
   use?: Use; attack?: Attack; source?: Seat; assist?: Assist };
 export type Attack = { kind: "attack"; source: Seat; target: Seat; card: CardId; damage: number; nature: Nature;
   h207Id?:number;
@@ -181,11 +181,11 @@ export type Prompt =
 export type Action = { actor: Seat; at: number } & (
   | { type: "choose"; index: number }
   | { type: "activate"; name: string }
-  | { type: "play"; card: CardId; target: Seat | null; extra?: Seat[]; as?: string; materials?: CardId[] }
+  | { type: "play"; card: CardId; target: Seat | null; extra?: Seat[]; as?: string; materials?: CardId[]; via?: "msgs-2468-classic/sk-2469" }
   | { type: "recast"; card: CardId }
   | { type: "end" }
   | { type: "discard"; card: CardId }
-  | { type: "respond"; card: CardId; as?: string; materials?: CardId[] }
+  | { type: "respond"; card: CardId; as?: string; materials?: CardId[]; via?: "msgs-2468-classic/sk-2469" }
   | { type: "pass" }
 );
 
@@ -248,6 +248,9 @@ export type Effect =
   | import("./abilities/loyalty-window.ts").LoyaltyEffect
   | import("./abilities/pilot-windows.ts").PilotEffect
   | import("./abilities/h207.ts").Choice
+  | import("./abilities/li-cheng.ts").LCStep
+  | import("./abilities/xi-yang.ts").XYStep
+  | import("./abilities/du-zhong.ts").DZStep
   | import("./abilities/pang-pilot.ts").DeathChoice
   | import("./abilities/guo-pilot.ts").GuoStep
   | import("./abilities/sima-pilot.ts").SimaChoice
@@ -289,7 +292,8 @@ export type DamageEffect = {
 export type EventData =
   | { type: "turn" | "death" | "dying" | "selected" | "penalty"; actor: Seat }
   | { type: "skill"; actor: Seat; name: string;
-      origin?:{versionKey:string;skillId:string;sourceId:"printed";branchId:string} }
+      origin?:{versionKey:string;skillId:string;sourceId:"printed"|"sk-265";branchId:string} |
+        {versionKey:"msgs-3004-classic";skillId:"sk-3007";sourceId:"derived";branchId:"base"} }
   | { type: "take"; actor: Seat; target: Seat; card: CardId | null; obtain: boolean }
   | { type: "judge"; actor: Seat; name: string; card: CardId }
   | { type: "phase" | "skip"; actor: Seat; phase: Phase }
@@ -311,6 +315,9 @@ export interface Game {
   guo?:import("./abilities/msgs-17464.ts").GuoState;
   loyalty?:import("./abilities/loyalty-window.ts").LoyaltyState;
   commandHero?:import("./abilities/msgs-3670.ts").Command;
+  duReward?:{owner:number;holder:number;cards:readonly number[]};
+  xi3956?:import("./abilities/msgs-3956.ts").XiState;
+  lcTraps?:readonly {actor:number;card:number;name:string}[];
   cai?:import("./abilities/msgs-3807.ts").Cai3807;
   feint3833?:{actor:number;target:number;turn:number;depth:number};
   rongResult?:{target:number;branch:string};

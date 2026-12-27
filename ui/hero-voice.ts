@@ -141,8 +141,11 @@ export function pilotSpeech(){
       if(event.type!=="skill" || !event.origin)continue;
       const {versionKey,skillId,sourceId}=event.origin;
       const p=v.players[event.actor];
-      if(!p || p.concealed || p.general?.versionKey!==versionKey || sourceId!=="printed" ||
-        !p.general.skills.includes(versionKey+"/"+skillId))continue;
+      if(!p || p.concealed || p.general?.versionKey!==versionKey)continue;
+      const printed=sourceId==="printed" && p.general.skills.includes(versionKey+"/"+skillId);
+      const awakened=versionKey==="msgs-263-classic" && skillId==="sk-273" && sourceId==="sk-265" &&
+        p.general.skills.includes(versionKey+"/"+sourceId) && p.spent?.includes(versionKey+"/"+sourceId);
+      if(!printed && !awakened)continue;
       accepted.push(...publicVoiceEvents(match,[event]));
     }
     queue.observe(accepted);

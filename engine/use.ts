@@ -1,4 +1,6 @@
+import {jinTao,wuBan} from "./abilities/h109-binding.ts";
 import {captureRaid} from "./abilities/raid-window.ts";
+import {ambushLC} from "./abilities/li-cheng.ts";
 import {recordCai} from "./abilities/cai-pilot.ts";
 import {openSlash,recordTarget} from "./abilities/loyalty-window.ts";
 import {recordShizhi} from "./abilities/rong.ts";
@@ -110,15 +112,15 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
     if(e.kind==="invasion")openRaid(g,u);
     afterStrike(g,p,u);
   }
+  const jin=e.kind==="attack" && e.aim==="other" && jinTao(g,u);
   if(g.loyalty && e.kind==="attack" && e.aim==="other")openSlash(g,u);
   if(g.h207)u.h207Id=++g.h207.serial;
   g.stack.push({ kind: "time", point: useTimings[11], use: u });
   if (e.kind === "wine" && !u.rescuing && !u.atlasDrink) g.stack.push({kind:"closeDrink"});
   const selected=targets(g,u);
   const list=g.scenario.training ? selected.filter(t=>eligible(g,u,def(g,u),t)) : selected;
-  if(g.h207 && list.length>1)u.chosen=list.slice();
+  if(list.length>1 && (g.h207 || g.players.some(t=>t.general?.versionKey==="msgs-4084-classic")))u.chosen=list.slice();
   if(g.scenario.training){
-    if(list.length>1)u.chosen=list.slice();
     rememberUse(g,u,list);
   }
   if (e.kind === "harvest") {
@@ -147,6 +149,9 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
     emit(g,{type:"skill",actor,name:"急袭"});
   if(!prepaid)for (const id of physical) move(g,id,detach(g,owner,id,id===physical[0]),table);
   emit(g, { type: "play", actor, card, target: u.target, as: u.as, extra: u.extra });
+  ambushLC(g);
+  if(jin)emit(g,{type:"skill",actor,name:"进讨",origin:{
+    versionKey:wuBan,skillId:"sk-13408",sourceId:"printed",branchId:"base"}});
   recordCai(g,actor);
   if(actor===payer)recordShizhi(g,p,card,u.as,input.materials);
   recordAtlas(g,p,physical);

@@ -42,6 +42,12 @@ def names := roster.map Hero.name
 -- Kernel identifiers for opt-in identity pilots are version keys.
 -- The historical roster and contest pool remain unchanged.
 def pilot : List Hero := [
+  ⟨"msgs-3990-classic","魏","男",4,["msgs-3990-classic/sk-3991"]⟩,
+  ⟨"msgs-3998-classic","魏","男",3,["msgs-3998-classic/sk-3999", "msgs-3998-classic/sk-4000"]⟩,
+  ⟨"msgs-3956-classic","魏","男",3,["msgs-3956-classic/sk-3962", "msgs-3956-classic/sk-3963", "msgs-3956-classic/sk-3964"]⟩,
+  ⟨"msgs-4084-classic","魏","男",3,["msgs-4084-classic/sk-4085", "msgs-4084-classic/sk-4086"]⟩,
+  ⟨"msgs-3776-classic","魏","男",3,["msgs-3776-classic/sk-3777", "msgs-3776-classic/sk-3778"]⟩,
+  ⟨"msgs-263-classic","魏","男",4,["msgs-263-classic/sk-264", "msgs-263-classic/sk-265"]⟩,
   ⟨"msgs-4743-classic","群","男",4,
     ["msgs-4743-classic/sk-4744","msgs-4743-classic/sk-4745"]⟩,
   ⟨"msgs-4367-classic","群","男",3,
@@ -59,6 +65,7 @@ def pilot : List Hero := [
     ["msgs-2200-classic/sk-2201","msgs-2200-classic/sk-2202"]⟩,
   ⟨"msgs-3521-classic","蜀","男",4,["msgs-3521-classic/sk-3522","msgs-3521-classic/sk-3523"]⟩,
   ⟨"msgs-3525-classic","蜀","男",4,["msgs-3525-classic/sk-3527"]⟩,
+  ⟨"msgs-13406-classic","蜀","男",4,["msgs-13406-classic/sk-13408"]⟩,
   ⟨"msgs-17464-classic","蜀","男",3,["msgs-17464-classic/sk-17496","msgs-17464-classic/sk-17498"]⟩]
 
 def identityNames := names ++ pilot.map Hero.name

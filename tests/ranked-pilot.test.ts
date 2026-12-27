@@ -124,7 +124,7 @@ test("pairs · only a fresh, visible, correctly owned skill reaches the empty ap
   expect(rankedVoices(perspective(canceled.state,1),last)).toEqual([]);
   const paid=choose(m,3),v=perspective(paid.state,1);
   const event=v.events.find(e=>e.type==="skill" && e.origin?.skillId==="sk-4368");
-  if(event?.type!=="skill" || !event.origin)throw Error("missing public skill");
+  if(event?.type!=="skill" || event.origin?.sourceId!=="printed")throw Error("missing public skill");
   const calls=rankedVoices(v,last);
   expect(calls).toHaveLength(1);
   expect(calls[0].available).toBe(false);

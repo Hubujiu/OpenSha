@@ -4,6 +4,9 @@ import {guo,bique} from "./abilities/guo-binding.ts";
 import {canMuster} from "./abilities/pilot-windows.ts";
 import {pilotMode} from "./contest/pilot.ts";
 import {musterSkill} from "./abilities/pilot-contract.ts";
+import {jileiBlocked} from "./abilities/msgs-4084.ts";
+import {dzCan} from "./abilities/du-zhong.ts";
+import {expel} from "./abilities/h3-third.ts";
 import {cao,feint,closeTo} from "./abilities/cao-binding.ts";
 import {feintTargets} from "./abilities/cao-pilot.ts";
 import {pangOptions} from "./abilities/pang-pilot.ts";
@@ -35,7 +38,8 @@ import type { Action, Game, Player, Prompt, Request } from "./model.ts";
 
 export const handLimit = (p: Pick<Player, "hp">) => rule("handLimit", p.hp);
 export function turnLimit(g:Game,p:Player) {
-  const base=g.scenario.training ? extendedLimit(g,p) : handLimit(p);
+  const base=g.scenario.training ? extendedLimit(g,p) : handLimit(p) +
+    (p.general?.versionKey==="msgs-263-classic" ? p.fields?.length??0 : 0);
   const book=g.rules.rules;
   return listens(book,"@handLimit") ? statQuery(book,snapshot(g),"@handLimit",p.seat,base) : base;
 }
@@ -43,6 +47,12 @@ export function turnLimit(g:Game,p:Player) {
  * remains the public base alone, even when the hand contains exceptions. */
 export function discardOptions(g:Game,p:Player){
   const book=g.rules.rules,base=turnLimit(g,p);
+  if(g.turn.flags.some(f=>f.startsWith("andong/") || f.startsWith("msgs-4084-classic/sk-4086/"))){
+    const andong=g.turn.flags.includes("andong/"+p.seat);
+    const hearts=andong?p.hand.filter(i=>g.scenario.cards[i].suit==="♥"):[];
+    const choices=p.hand.filter(i=>!hearts.includes(i) && !jileiBlocked(g,p.seat,i));
+    return {choices,allowance:Math.max(base+hearts.length,p.hand.length-choices.length)};
+  }
   return hasHandRules(book)?discardPlan(book,snapshot(g),p.seat,p.hand,base,id=>g.scenario.cards[id]):
     {choices:p.hand,allowance:base};
 }
@@ -140,7 +150,7 @@ export function distance(g: Game, from: Seat, to: Seat, cost?:Price) {
  * the very use it authorizes. Normal/elemental slashes share one pool. */
 export function slashBudget(g:Game,p:Player,cost?:Price) {
   const waived=atlasFree(g,p,cost) || has(p,"咆哮") || (!!g.scenario.training && (freeSuit(g,p,cost) || heartStrike(g,p,cost) || freeThunder(g,p,cost))) || (!includes(cost,p.equipment.weapon) && item(g,p,"weapon")==="诸葛连弩");
-  const bonus=g.loyalty?.window.actor===p.seat?g.loyalty.window.quota??0:0;
+  const bonus=p.general?.versionKey==="msgs-3990-classic" && g.turn.seat===p.seat?g.turn.flags.filter(s=>s==="feng/3990").length:g.loyalty?.window.actor===p.seat?g.loyalty.window.quota??0:0;
   const book=g.rules.rules, base=attackBudget(g)+bonus;
   if(!listens(book,"@cardUsable"))return {limit:base,extended:waived || bonus>0,unlimited:waived};
   const v=snapshot(g);
@@ -348,6 +358,7 @@ export function responses(g: Game, q: Prompt,inputs?:readonly Material[]): Actio
   const permit=permissions(g,q.actor);
   return (inputs??materials(g, g.players[q.actor], q)).filter(m => {
     if(q.kind==="evade" && g.h207?.bow && liegongBlocked(g,g.h207.bow,q.attack.h207Id??-1,q.actor,m))return false;
+    if((m.materials??[m.card]).some(id=>jileiBlocked(g,q.actor,id)))return false;
     if(g.loyalty?.ban.actor===q.actor && (q.kind==="borrow" || q.kind==="counter" || q.kind==="rescue") &&
       (m.materials??[m.card]).some(id=>g.loyalty!.ban.cards.includes(id)))return false;
     if(g.scenario.training && q.actor===g.turn.lockedHand &&
@@ -370,6 +381,7 @@ function activeSkills(g: Game, p: Player) {
   const males = others.filter(t => shownGeneral(t)?.gender === "男");
   const own = p.hand.length + Object.keys(p.equipment).length;
   const ready = (name: string) => has(p, name) && !g.turn.flags.includes(name);
+  if(dzCan(g,p))out.push(expel);
   if(canMuster(g,p))out.push(musterSkill.key);
   if(p.general?.versionKey===pang && pangOptions(g,p).length)out.push(deathKey);
   if(pilotMode(g,guo) && p.general?.versionKey===guo && ready(bique) && others.length)out.push(bique);
@@ -418,6 +430,7 @@ export function playChoices(g:Game,p:Player,inputs:readonly Material[],list:Acti
     const play = { ...stamp, type: "play" as const, ...material };
     if (recast && e.kind === "status" && e.recast && (!permit || permit("recast",definition,material)))
       list.push({ ...stamp, type: "recast", card });
+    if((material.materials??[card]).some(id=>jileiBlocked(g,p.seat,id)))continue;
     if(g.loyalty?.ban.actor===p.seat && (material.materials??[card]).some(id=>g.loyalty!.ban.cards.includes(id)))continue;
     if(permit && !permit("use",definition,material))continue;
     const price=material.materials??card;
@@ -523,7 +536,7 @@ export function sameAction(a: Action, b: Action): boolean {
   if (a.type === "choose" && b.type === "choose") return a.index === b.index;
   if (a.type === "activate" && b.type === "activate") return a.name === b.name;
   if ((a.type === "play" || a.type === "respond") && (b.type === "play" || b.type === "respond") &&
-    (a.as !== b.as || !sameIds(a.materials,b.materials))) return false;
+    (a.via !== b.via || a.as !== b.as || !sameIds(a.materials,b.materials))) return false;
   if (a.type === "play" && b.type === "play" && !sameIds(a.extra,b.extra)) return false;
   if (("card" in a) !== ("card" in b) || ("target" in a) !== ("target" in b)) return false;
   return (!("card" in a) || ("card" in b && a.card === b.card)) &&

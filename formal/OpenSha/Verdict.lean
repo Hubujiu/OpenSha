@@ -129,7 +129,7 @@ def Penalty (i : Nat) (b : Array Nat) (ms : List Routing.Move) : Prop :=
 
 def Sweep (t : Frame) (r : Death) : Prop :=
   ∀ m ∈ t.transfers.drop r.start,
-    m.dst = 1 ∧ (m.src = 2 ∨ (3+4*r.victim ≤ m.src ∧ m.src ≤ 6+4*r.victim))
+    m.dst = 1 ∧ (m.src = 2 ∨ m.src = 43+r.victim ∨ (3+4*r.victim ≤ m.src ∧ m.src ≤ 6+4*r.victim))
 
 def resultAt (t : Frame) (i : Nat) := if i+1 = t.deaths.length then t.result else 0
 def killer (s : Frame) (r : Death) := r.credit.getD s.people.length

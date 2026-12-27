@@ -1,6 +1,8 @@
+import {wuBan,jinRules} from "./abilities/h109-binding.ts";
 import {ma,maRule,huang} from "./abilities/h207-binding.ts";
 import {pang,riding} from "./abilities/msgs-2200.ts";
 import { pilotRoster } from "./generated.ts";
+import {third} from "./abilities/h3-third.ts";
 import { definePack,loadPack } from "./ruleset/pack.ts";
 import { planFor } from "./contest/types.ts";
 import type { Contest } from "./contest/types.ts";
@@ -85,10 +87,11 @@ export function matches(card: Card, rule: Condition): boolean {
   return rule.not ? !match : match;
 }
 
-export const h3Identity=(key:string|undefined)=>key==="msgs-3602-classic" ||
+export const h3Identity=(key:string|undefined)=>third.some(h=>h.versionKey===key) || key==="msgs-3602-classic" ||
   key==="msgs-3807-classic" || key==="msgs-3833-classic";
 export const standardPilot=(key:string|undefined)=>key==="msgs-3670-classic" ||
   key==="msgs-2973-classic" || key==="msgs-12409-classic";
+export const wuPack=()=>definePack(jinRules);
 export const maPack=()=>definePack([maRule]);
 export const pangPack=()=>definePack([{...riding,requireAll:[...riding.requireAll]}]);
 export function checkScenario(s: Scenario) {
@@ -111,6 +114,8 @@ export function checkScenario(s: Scenario) {
   for(const h of s.identity?.generals??[]){
     const pilot=pilotRoster.find(row=>row.name===(h.versionKey??h.name));
     if(!pilot && h.versionKey===undefined)continue;
+    if(h.versionKey===wuBan && (s.seats.length!==5 || s.id!=="identity-pilot-1-5-"+wuBan || s.rulePack!==wuPack()))
+      throw Error("Invalid Wu Ban identity table");
     if(h3Identity(h.versionKey) && (s.seats.length!==5 || s.rulePack!==undefined || s.id!=="identity-pilot-1-5-"+h.versionKey))
       throw Error("Invalid H3 identity rules");
     if(standardPilot(h.versionKey) && s.rulePack!==undefined)

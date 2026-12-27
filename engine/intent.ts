@@ -30,6 +30,8 @@ export const unlimited = (p: Person, costs: number[]) => has(p,"咆哮") || equi
 
 // Verify an actual submitted card without relying on the menu of legal moves.
 function material(s: Frame, p: Person, c: Command): boolean {
+  // A skill-tagged payment must never acquire ordinary spear authority.
+  if(c.choice!==0)return false;
   if (c.costs.length === 2) return equipped(p) === "丈八蛇矛" && c.name === "杀" && c.costs.every(i=>held(p,i));
   if (c.costs.length !== 1) return false;
   const i = c.costs[0];
@@ -71,6 +73,7 @@ function quota(s:Frame,costs:number[]){
   return decide(s.book,v,"@cardUsable",s.owner,null,{name:"杀",family:"基本"},base,0,65535);
 }
 function loyal(s:Frame){
+  if(s.people[s.owner].general==="msgs-3990-classic")return s.flags.includes("feng/3990") && s.usage.attacks<=s.flags.filter(f=>f==="feng/3990").length;
   return s.people[s.owner].general===loyalty.versionKey && s.pilot.extra>0 && s.usage.attacks<1+s.pilot.extra;
 }
 function ordinary(s:Frame,c:Command) {
@@ -130,6 +133,7 @@ function activate(s: Frame, p: Person, name: string) {
   if (s.flags.includes(name)) return false;
   if(name===musterSkill.key)return p.general===commandHero && !s.pilot.spent && s.actor===s.owner &&
     s.people.some(t=>t.life===0 && t.equipment.length<5);
+  if(name==="msgs-263-classic/sk-273")return p.general==="msgs-263-classic" && s.actor===s.owner && p.awakened && p.fields.length>0;
   if(name===qu.key)return p.general===sima && s.actor===s.owner && p.hp<p.cap &&
     p.cap-p.hp<=p.hand.length+p.equipment.length;
   if(name===deathKey){
@@ -168,6 +172,8 @@ export function validIntent(s: Frame, c: Command) {
   if (!p) return false;
   if (c.kind === 1) return activate(s,p,c.name);
   if (!material(s,p,c)) return false;
+  if(c.kind!==3 && c.costs.some(i=>p.hand.includes(i) && s.flags.includes(
+    "msgs-4084-classic/sk-4086/"+s.turn+"/"+s.actor+"/"+["basic","trick","trick","equipment"][catalog[i][1]])))return false;
   if(s.actor===s.owner && p.general===loyalty.versionKey && (c.kind===2 || c.kind===6 &&
     (s.borrowUse || s.demand===3 || s.demand===4)) && c.costs.some(id=>s.pilot.banned.includes(id)))return false;
   if(c.kind===2 && s.pilot.blocked && (c.targets.some(i=>i!==c.actor) ||

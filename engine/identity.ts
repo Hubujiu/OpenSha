@@ -1,3 +1,4 @@
+import {dzDeath} from "./abilities/du-zhong.ts";
 import { returnSkill } from "./abilities/seizure.ts";
 import { creditDeath } from "./abilities/endurance.ts";
 import { releaseCamp } from "./abilities/camp.ts";
@@ -116,6 +117,7 @@ export function fall(g: Game, p: Player, source: Seat | null) {
   p.faceDown = p.linked = false;
   p.shield = 0;
   emit(g, { type: "death", actor: p.seat });
+  dzDeath(g,p);
   if(g.contest) contestDeath(g,p,source);
   if (g.scenario.identity) {
     const start = g.transfers.length;
