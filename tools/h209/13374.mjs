@@ -12,7 +12,7 @@ function give(g,i,s,say){
   const cards=g.players[i].hand.filter(id=>s.names.includes(g.scenario.cards[id].name));
   if(t && cards.length)say(jiang.jiangGive(g,s,i,g.revision,t.seat,cards),"急筹");
 }
-const preferred=["无中生有","决斗","过河拆桥","顺手牵羊","火攻","铁索连环","南蛮入侵"];
+const preferred=["无中生有","决斗","过河拆桥","顺手牵羊","火攻","南蛮入侵"];
 function pick(g,s,skill){
   const uses=jiang.jiangChoices(g,s,skill);
   for(const name of preferred){

@@ -16,7 +16,7 @@ export function phase(g,i,s,say){
   if(cost)resolveEffect(g,cost);
   if(g.turn.seat!==i || g.turn.phase!=="play")return;
   const target=g.players.find(p=>p.seat!==i && p.life==="alive" && !song.heldBy(s,p.seat));
-  const item=["贾凶","通神","厚任","拥蔽","金迷","膴仕"].find(name=>s.reserve.includes(name));
+  const item=["通神","厚任","拥蔽","金迷","贾凶","膴仕"].find(name=>s.reserve.includes(name));
   if(target && item)say(song.grant(g,s,song.song.yijin,g.revision,target.seat,item),"亿金");
 }
 export function step(g,i,s,say,e){
