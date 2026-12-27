@@ -1,0 +1,95 @@
+{
+  "source": "a5ad936315923216fdd3b8640c2a7550295b3620",
+  "tree": "b467a1ddd71f4af584e9812b136c165722b45b1a",
+  "run": 52143382628,
+  "job": 161237308030,
+  "conclusion": "success",
+  "nativeTests": 815,
+  "nativeFailed": 0,
+  "nativeSeconds": 41.2,
+  "codeSeconds": 46.1,
+  "proofSeconds": 208.8,
+  "actual": {
+    "lionVerification": true,
+    "elapsedMs": 2383,
+    "accepted": [
+      {
+        "seed": 68,
+        "steps": 179,
+        "traceSHA": "0cd093d614613500143bda997e0232d940883bee3bc8a56128b495c83588c3c0",
+        "saveSHA": "4e4cda0edcc2ec7e927f4abf6a917dc5da03217aad51377699b3a689af3d3ded",
+        "losses": [
+          {
+            "at": 39,
+            "actor": 3,
+            "issuer": 3,
+            "healed": 0,
+            "drawn": 2,
+            "wounded": false
+          }
+        ],
+        "restores": 1,
+        "stale": 1,
+        "transfer": 2
+      },
+      {
+        "seed": 156,
+        "steps": 101,
+        "traceSHA": "8121cf77badb309c24963e199267f6d7fb60d5240194f5ae91b235434384fa48",
+        "saveSHA": "dc739e4babc96d7c6cbbf6ab99103ffa3fac4e965b8a0d586022bc18317e5bb4",
+        "losses": [
+          {
+            "at": 67,
+            "actor": 2,
+            "issuer": 2,
+            "healed": 0,
+            "drawn": 0,
+            "wounded": true
+          }
+        ],
+        "restores": 1,
+        "stale": 1,
+        "transfer": 2
+      },
+      {
+        "seed": 668,
+        "steps": 105,
+        "traceSHA": "b287ad5da793181cb38d2ea582262a2fbfacffbbb7e299359d02b65ff5e4b4a1",
+        "saveSHA": "91f9405fb526be43c8b43fed7e77b251aa1ccc3ca99ad7440033c44f871e4f3d",
+        "losses": [
+          {
+            "at": 64,
+            "actor": 1,
+            "issuer": 1,
+            "healed": 0,
+            "drawn": 0,
+            "wounded": true
+          }
+        ],
+        "restores": 1,
+        "stale": 1,
+        "transfer": 2
+      },
+      {
+        "seed": 687,
+        "steps": 149,
+        "traceSHA": "0ef77f075168d68fa7996013a840782e38c8abab3b54a1877fad47eb5babaa0b",
+        "saveSHA": "05802a391bfbf8f1b45a2f235ba7f3eaa62efce418c1cb2a05171855e5504f91",
+        "losses": [
+          {
+            "at": 32,
+            "actor": 3,
+            "issuer": 3,
+            "healed": 1,
+            "drawn": 2,
+            "wounded": true
+          }
+        ],
+        "restores": 1,
+        "stale": 1,
+        "transfer": 2
+      }
+    ],
+    "rejected": 6
+  }
+}
