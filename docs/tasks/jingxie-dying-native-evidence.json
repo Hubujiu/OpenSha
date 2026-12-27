@@ -237,5 +237,78 @@
       "traceSHA": "34872427680714bd51fd1db1ac70204b22616271838298cccd0ac67674803c07",
       "saveSHA": "01e88c3a79b5e58075555b441bf51f8015d4efad6c631c711ee5c3ce87668072"
     }
-  ]
+  ],
+  "lionMixed": {
+    "source": {
+      "run": 52154457802,
+      "job": 161272787946,
+      "head": "1662d32cd12ae0990960a07abffeb0a0b1b52ef8",
+      "elapsedMs": 699,
+      "scanned": 156,
+      "eligible": 2
+    },
+    "result": {
+      "seed": 156,
+      "strategy": "gear",
+      "steps": 178,
+      "winner": "内奸",
+      "windows": 1,
+      "restores": 1,
+      "stale": 1,
+      "invalid": 1,
+      "noArmorDying": 1,
+      "events": [
+        {
+          "at": 46,
+          "owner": 2,
+          "zone": "gear",
+          "card": 153,
+          "upgraded": true,
+          "beforeHP": 0,
+          "afterHP": 1,
+          "afterLife": "alive",
+          "heals": [
+            1
+          ],
+          "draws": [
+            2,
+            1
+          ],
+          "recast": [
+            153
+          ],
+          "skills": 1,
+          "transfers": [
+            {
+              "id": 153,
+              "src": 12,
+              "dst": 1,
+              "bottom": false
+            },
+            {
+              "id": 71,
+              "src": 0,
+              "dst": 11,
+              "bottom": false
+            },
+            {
+              "id": 109,
+              "src": 0,
+              "dst": 11,
+              "bottom": false
+            },
+            {
+              "id": 147,
+              "src": 0,
+              "dst": 11,
+              "bottom": false
+            }
+          ],
+          "next": "counter"
+        }
+      ],
+      "traceSHA": "1f765c6046f17fe00eea7c7ce4c6e2b9d8d0b02d1cfb27cf8da6e9a37250455f",
+      "saveSHA": "7d91bcc917d8eec155e246d1ebb64d3453554f7a0fa6a6299b41fe4ae52abfcb"
+    }
+  }
 }
