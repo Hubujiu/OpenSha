@@ -9,8 +9,8 @@ let carry;
 import {newMatch,chooseBotAction,submit,trySubmit,perspective,restore,encode,checkState} from "../engine/index.ts";
 import {project,command,certify} from "../engine/kernel.ts";
 import {responses} from "../engine/rules.ts";
-import {zuodingHold,zuodingLedger,delayedZuodingOK} from "../engine/abilities/h4c-zhong-zuoding-check.ts";
-let delayedSource,delayedChecked,delayedChoice;
+import {zuodingHold,zuodingLedger,delayedZuodingOK,deadZuodingQuiescent} from "../engine/abilities/h4c-zhong-zuoding-check.ts";
+let delayedSource,delayedChecked,delayedChoice,deadPlayEntry;
 import {pilotIdentity} from "../standard/hero-pilot.ts";
 import {huomoSkill,zuodingSkill,zhongHero} from "../engine/abilities/h4c-zhong-binding.ts";
 import {huomoForms,huomoBudget} from "../engine/abilities/h4c-zhong-huomo-model.ts";
@@ -72,6 +72,7 @@ for(let seed=1;seed<=128;seed++){
    const next=project(m.state),cmd=command(a);
    if(seed===29&&g.revision===17){assert.equal(cmd.kind,2);assert.deepEqual(cmd.costs,[123]);assert.ok(next.pilot.zhongQueued.some(z=>z.token===17&&z.card===123));delayedSource={seed,before,action:cmd,next};witness.push(delayedSource);}
    if(seed===29&&g.revision===18){const w=next.pilot.zhongChecked[0];assert.ok(w&&w.token===17&&w.card===123&&w.offered);assert.equal(q.title,"集智");assert.ok(delayedZuodingOK(before,next,cmd,w));assert.equal(zuodingHold(before,next,cmd),0);assert.ok(zuodingLedger(before,next,cmd));assert.deepEqual(restore(mode,encode(m)).state,m.state);delayedChecked={seed,before,action:cmd,next};witness.push(delayedChecked);}
+   if(seed===30&&g.revision===247){assert.ok(deadZuodingQuiescent(before,next));assert.equal(zuodingHold(before,next,cmd),0);assert.ok(zuodingLedger(before,next,cmd));assert.equal(next.pilot.zhongDamage.length,1);assert.equal(next.pilot.zhongDamage[0].turn,before.turn);assert.equal(next.pilot.zhongDamage[0].phase,3);assert.equal(next.turn,before.turn+1);assert.deepEqual(restore(mode,encode(m)).state,m.state);deadPlayEntry={seed,before,action:cmd,next};witness.push(deadPlayEntry);console.log("ZUODING_DEAD_ENTRY_SUPPORTED "+JSON.stringify({seed,stamp:cmd.stamp,previousTurn:before.turn,turn:next.turn,deathBefore:before.people.find(p=>p.general===ver).life,deathAfter:next.people.find(p=>p.general===ver).life,damage:next.pilot.zhongDamage,ticks:next.ticks}));}
    if(seed===29&&g.revision===19){assert.equal(q.title,"佐定 · 选择摸牌者");assert.ok(next.pilot.zhongJournal.some(j=>j.token===17&&j.card===123));delayedChoice={seed,before,action:cmd,next};witness.push(delayedChoice);console.log("ZUODING_DELAYED_SUPPORTED "+JSON.stringify({seed,source:delayedSource.next.pilot.zhongQueued[0],sourceCommand:delayedSource.action,blocker:delayedChecked.action,check:delayedChecked.next.pilot.zhongChecked[0],choice:cmd,journal:next.pilot.zhongJournal[0]}));}
    if(replayDir)trace.moves.push({action:cmd,next});
    if(witness.length===0||before.pilot.huomoActive.length||next.pilot.huomoIssued.length||next.pilot.huomoClosed.length)witness.push({seed,before,action:cmd,next});
@@ -160,6 +161,14 @@ for(const [label,change] of [
  ["wrong-draw-top",x=>x.next.transfers[0].id=(x.next.transfers[0].id+1)%162],
  ["wrong-source-token",x=>x.before.pilot.zhongSources[0].token++]
 ]){const a=structuredClone(delayedChecked);change(a);assert.notEqual(zuodingHold(a.before,a.next,a.action),0,label);assert.throws(()=>certify(a.before,a.next,a.action));negative.push({label:"zuoding-delay-"+label,pair:a});}
+assert.ok(deadPlayEntry,"fixed actual dead-hero play entry did not pass");
+for(const [label,change] of [
+ ["pending-source",x=>x.before.pilot.zhongSources=[structuredClone(delayedSource.next.pilot.zhongQueued[0])]],
+ ["pending-menu",x=>x.before.pilot.zhongOffer=[structuredClone(delayedChecked.next.pilot.zhongOffer[0])]],
+ ["revived",x=>{const p=x.next.people.find(p=>p.general===ver);p.life=0;p.hp=1;p.changes.push({kind:2,amount:1});}],
+ ["living-cross",x=>{for(const f of [x.before,x.next]){const p=f.people.find(p=>p.general===ver);p.life=0;p.hp=1;}}],
+ ["dying-cross",x=>{const p=x.before.people.find(p=>p.general===ver);p.life=1;}]
+]){const a=structuredClone(deadPlayEntry);change(a);assert.equal(deadZuodingQuiescent(a.before,a.next),false,label);assert.equal(zuodingHold(a.before,a.next,a.action),1,label);assert.throws(()=>certify(a.before,a.next,a.action));negative.push({label:"zuoding-dead-"+label,pair:a});}
 const fields=["huomoDemand","huomoTarget","huomoNeed","huomoActive","huomoIssued","huomoClosed","huomoHits","huomoEffects","huomoResolved"];
 const wire=[ordinary.before,ordinary.next,sample.before,sample.next,borrow.before,borrow.next];
 const missing=[];

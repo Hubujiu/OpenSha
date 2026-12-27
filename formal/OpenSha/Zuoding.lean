@@ -167,10 +167,19 @@ def delayedOK (s t : Frame) (c : Command) (w : ZhongChecked) : Bool :=
 
 -- These codes identify unproved legal interaction classes. The gate does
 -- not infer the order of damage and phase markers when the order matters.
+def deadQuiescent (s t : Frame) : Bool :=
+  match s.people.zipIdx.filter (fun (p,_) => p.general == version),
+    t.people.zipIdx.filter (fun (p,_) => p.general == version) with
+  | [(p,i)], [(q,j)] => i == j && p.life == 2 && q.life == 2 && p.hp == 0 && q.hp == 0 &&
+    q.changes.isEmpty && s.pilot.zhongSources.isEmpty && s.pilot.zhongOffer.isEmpty &&
+    t.pilot.zhongSources.isEmpty && t.pilot.zhongOffer.isEmpty && t.pilot.zhongQueued.isEmpty &&
+    t.pilot.zhongConsumed.isEmpty && t.pilot.zhongChecked.isEmpty && t.pilot.zhongJournal.isEmpty
+  | _, _ => false
+
 def holdCode (s t : Frame) (c : Command) : Nat :=
   let p := t.pilot
   if !t.generals.contains version then 0
-  else if t.phase == 3 && (s.phase != 3 || s.turn != t.turn) && !p.zhongDamage.isEmpty then 1
+  else if t.phase == 3 && (s.phase != 3 || s.turn != t.turn) && !p.zhongDamage.isEmpty && !deadQuiescent s t then 1
   else if p.zhongChecked.any (fun w => w.token != c.stamp && !delayedOK s t c w) then 2
   else if p.zhongChecked.any (fun w => w.damageCount > 0 || w.vitals.any (· > 0)) then 3
   else if !p.zhongQueued.isEmpty && (c.kind != 2 || c.choice != 0 || c.name != "") then 4

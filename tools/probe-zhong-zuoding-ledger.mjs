@@ -100,7 +100,7 @@ const scopeNeg=(label,pair,hold,mutate)=>{
  assert.throws(()=>certify(bad.before,bad.entry.next,bad.entry.action),new RegExp("Zuoding interaction hold "+hold));
  seen.add(label);negative.push({label,pair:bad,hold});
 };
-scopeNeg("hold-play-entry-damage",realCross,1,p=>{p.entry.next.phase=3;p.entry.next.ticks.push({kind:2,value:3});});
+scopeNeg("hold-play-entry-damage",realCross,1,p=>{p.entry.next.phase=3;p.entry.next.ticks.push({kind:2,value:3});if(p.before.people.find(x=>x.general===ver)?.life===2){for(const f of [p.before,p.entry.next]){const z=f.people.find(x=>x.general===ver);z.life=0;z.hp=1;}}});
 scopeNeg("hold-delayed-check",realCheck,2,p=>{p.entry.next.pilot.zhongChecked[0].token++;});
 scopeNeg("hold-precheck-health",realHealth??realCheck,3,p=>{const w=p.entry.next.pilot.zhongChecked[0],d=p.entry.next.pilot.zhongDamage[0];if(d){w.damageCount=1;w.vitals[d.target]=d.index+1;}else w.vitals[0]=1;});
 scopeNeg("hold-noncanonical-source",realQueue,4,p=>{p.entry.action.kind=0;});

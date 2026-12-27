@@ -103,9 +103,16 @@ export function delayedZuodingOK(s:Frame,t:Frame,c:Command,w:Frame["pilot"]["zho
 export type ZuodingScopeHold=0|1|2|3|4|5;
 // 0 is supported by the current immediate-source proof. Other codes are
 // unresolved legal-interaction classes, not declarations that a game rule is invalid.
+export function deadZuodingQuiescent(s:Frame,t:Frame):boolean{
+ const old=s.people.flatMap((p,i)=>p.general===ver?[{p,i}]:[]),now=t.people.flatMap((p,i)=>p.general===ver?[{p,i}]:[]);
+ return old.length===1&&now.length===1&&old[0].i===now[0].i&&old[0].p.life===2&&now[0].p.life===2&&
+  old[0].p.hp===0&&now[0].p.hp===0&&now[0].p.changes.length===0&&
+  !s.pilot.zhongSources.length&&!s.pilot.zhongOffer.length&&!t.pilot.zhongSources.length&&!t.pilot.zhongOffer.length&&
+  !t.pilot.zhongQueued.length&&!t.pilot.zhongConsumed.length&&!t.pilot.zhongChecked.length&&!t.pilot.zhongJournal.length;
+}
 export function zuodingHold(s:Frame,t:Frame,c:Command):ZuodingScopeHold{
  const p=t.pilot;if(!hasZhong(t))return 0;
- if(t.phase===3&&(s.phase!==3||s.turn!==t.turn)&&p.zhongDamage.length)return 1;
+ if(t.phase===3&&(s.phase!==3||s.turn!==t.turn)&&p.zhongDamage.length&&!deadZuodingQuiescent(s,t))return 1;
  if(p.zhongChecked.some(w=>w.token!==c.stamp&&!delayedZuodingOK(s,t,c,w)))return 2;
  if(p.zhongChecked.some(w=>w.damageCount>0||w.vitals.some(n=>n>0)))return 3;
  if(p.zhongQueued.length&&(c.kind!==2||c.choice!==0||c.name!==""))return 4;
