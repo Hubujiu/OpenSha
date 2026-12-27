@@ -1,0 +1,26 @@
+name: OpenSha Jingxie lion real game probe
+on:
+  push:
+    branches: ['coord/jingxie-lion-probe']
+    paths: ['tools/probe-jingxie-lion.mjs', '.github/workflows/jingxie-lion-probe.yml']
+permissions:
+  contents: read
+jobs:
+  bounded-trial:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Run bounded actual game probe without provisioning Lean
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD HEAD^{tree}
+          node --experimental-strip-types tools/probe-jingxie-lion.mjs
+          git diff --exit-code HEAD
