@@ -79,7 +79,8 @@ theorem discard_not_protected {s : Frame} {c : Command} (accepted : authorizes s
   have k := (discard_hand_only accepted d).1
   have selected : i ∈ s.choices := by
     simpa [possessions,k] using ((authorizes_iff s c).mp accepted).owned i paid
-  simpa [Frame.removable] using (List.mem_filter.mp selected).2
+  have h := (Bool.and_eq_true _ _).mp (List.mem_filter.mp selected).2
+  simpa using h.1
 
 def dealing (s t : Frame) := s.prompt == 1 && t.prompt != 1
 
@@ -89,8 +90,13 @@ def startingVitals (deal : Bool) (size : Nat) (p q : Person) : Health.Vitals :=
     ⟨cap,cap,0⟩
   else p.vitals
 
+def awakenedOK (p q : Person) :=
+  if p.awakened then q.awakened && q.general == "msgs-263-classic"
+  else !q.awakened || (q.general == "msgs-263-classic" && p.general == q.general &&
+    decide (3 ≤ p.fields.length) && q.changes.any (fun d => d.kind == 3 && d.amount == 1))
+
 def balanced (deal : Bool) (size : Nat) (p q : Person) : Bool :=
-  (!deal || (p.life == 0 && (q.base == 3 || q.base == 4))) &&
+  awakenedOK p q && (!deal || (p.life == 0 && (q.base == 3 || q.base == 4))) &&
   (Health.run (startingVitals deal size p q) q.changes == some q.vitals)
 
 theorem ledger_exact {deal : Bool} {size : Nat} {p q : Person} (ok : balanced deal size p q) :

@@ -2,6 +2,7 @@ import {riders,ma,huang} from "../engine/abilities/h207-binding.ts";
 import {commandHero,commandSkills,loyalty,raid} from "../engine/abilities/pilot-contract.ts";
 import {pang,pangSkills} from "../engine/abilities/msgs-2200.ts";
 import {guo,guoSkills} from "../engine/abilities/guo-binding.ts";
+import {third} from "../engine/abilities/h3-third.ts";
 import {rongSkills,zhangNi} from "../engine/abilities/rong-binding.ts";
 import type {General,Scenario} from "../engine/cards.ts";
 import {pilotRoster} from "../engine/generated.ts";
@@ -17,6 +18,7 @@ import {identity} from "./identity.ts";
 
 // A catalog entry alone does not make a version playable. No legacy aliases.
 export const pilotRegistry=heroRegistry([
+  ...third.map(({versionKey,name})=>({versionKey,name,version:"经典"})),
   ...riders.map(({versionKey,name,version})=>({versionKey,name,version})),
   {versionKey:cao,name:"SP曹仁",version:"经典"},
   {versionKey:cai3807.versionKey,name:cai3807.name,version:"经典"},
@@ -36,6 +38,7 @@ const active=new Map<string,readonly string[]>([
   [guo,guoSkills.map(s=>s.key)],
   [loyalty.versionKey,[loyalty.key]],
   [commandHero,commandSkills.map(s=>s.key)],
+  ...third.map(h=>[h.versionKey,h.skills.map(s=>s.key)] as const),
   ...riders.map(h=>[h.versionKey,h.skills.map(s=>s.key)] as const),
   [sima,simaSkills.map(s=>s.key)],
   [cao,caoSkills.map(s=>s.key)],

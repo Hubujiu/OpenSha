@@ -178,6 +178,7 @@ def quota (s : Frame) (p : Person) (paid : List Nat) : Int :=
   else base
 
 def loyalty (s : Frame) (p : Person) :=
+  (p.general == "msgs-3990-classic" && s.flags.contains "feng/3990" && s.usage.attacks <= (s.flags.filter (· == "feng/3990")).length) ||
   p.general == "msgs-2973-classic" && s.pilot.extra > 0 && s.usage.attacks < 1+s.pilot.extra
 
 def ordinary (s : Frame) (p : Person) (paid : List Nat) :=
@@ -359,6 +360,7 @@ def activate (s : Frame) (p : Person) (name : String) :=
         has p name && s.actor == s.owner && (s.people.filter (·.life == 0)).length > 1) ||
        (name == "msgs-13237-classic/sk-13244" && p.general == "msgs-13237-classic" &&
        s.actor == s.owner && (s.people.filter (·.life == 0)).length > 1) ||
+       (name == "msgs-263-classic/sk-273" && p.general == "msgs-263-classic" && s.actor == s.owner && p.awakened && !p.fields.isEmpty) ||
        (name == "msgs-3602-classic/sk-3610" && p.general == "msgs-3602-classic" &&
         s.actor == s.owner && p.hp < p.cap && p.cap <= p.hp + (p.hand ++ p.equipment).length) ||
        (name == "msgs-2200-classic/sk-2202" && p.general == "msgs-2200-classic" &&
@@ -373,14 +375,22 @@ def activate (s : Frame) (p : Person) (name : String) :=
 def permitted (s : Frame) (p : Person) (c : Command) :=
   p.general != "msgs-2973-classic" || s.owner != s.actor || !c.costs.any s.pilot.banned.contains
 
+def unblockedHand (s : Frame) (p : Person) (c : Command) :=
+  !c.costs.any fun i =>
+    let tag := match family (Deck.face i) with
+      | "基本" => "basic"
+      | "装备" => "equipment"
+      | _ => "trick"
+    p.hand.contains i && s.flags.contains ("msgs-4084-classic/sk-4086/" ++ toString s.turn ++ "/" ++ toString s.actor ++ "/" ++ tag)
+
 def cardOrSkill (s : Frame) (p : Person) (c : Command) : Bool :=
   match c.kind with
   | 1 => activate s p c.name
-  | 2 => (permitted s p c && (!s.pilot.blocked || (c.targets.all (· == s.actor) &&
+  | 2 => unblockedHand s p c && (permitted s p c && (!s.pilot.blocked || (c.targets.all (· == s.actor) &&
       !["万箭齐发","南蛮入侵","桃园结义","五谷丰登"].contains (effective c)))) &&
       (policy s c && bounds s p c) && material s p c && decide (shape.code.eval (shapeArgs s p c) = 1) && targets s c
   | 3 => policy s c && recast s p c
-  | 6 => (policy s c && (bounds s p c && (!(s.borrowUse || s.demand == 3 || s.demand == 4) || permitted s p c))) && material s p c &&
+  | 6 => unblockedHand s p c && (policy s c && (bounds s p c && (!(s.borrowUse || s.demand == 3 || s.demand == 4) || permitted s p c))) && material s p c &&
     decide (reply.code.eval [s.demand,tag (effective c),s.actor,s.patient] = 1)
   | _ => false
 

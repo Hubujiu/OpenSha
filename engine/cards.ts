@@ -1,6 +1,7 @@
 import {ma,maRule,huang} from "./abilities/h207-binding.ts";
 import {pang,riding} from "./abilities/msgs-2200.ts";
 import { pilotRoster } from "./generated.ts";
+import {third} from "./abilities/h3-third.ts";
 import { definePack,loadPack } from "./ruleset/pack.ts";
 import { planFor } from "./contest/types.ts";
 import type { Contest } from "./contest/types.ts";
@@ -83,7 +84,7 @@ export function matches(card: Card, rule: Condition): boolean {
   return rule.not ? !match : match;
 }
 
-export const h3Identity=(key:string|undefined)=>key==="msgs-3602-classic" ||
+export const h3Identity=(key:string|undefined)=>third.some(h=>h.versionKey===key) || key==="msgs-3602-classic" ||
   key==="msgs-3807-classic" || key==="msgs-3833-classic";
 export const standardPilot=(key:string|undefined)=>key==="msgs-3670-classic" ||
   key==="msgs-2973-classic" || key==="msgs-12409-classic";

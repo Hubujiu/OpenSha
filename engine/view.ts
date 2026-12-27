@@ -77,7 +77,7 @@ export function perspective(g: Game, viewer: Seat): Perspective {
         p.seat===viewer || p.seat===g.first || p.life==="dead" || g.result!==null;
       const hide=p.seat!==viewer && p.concealed && !known;
       const original=stats.players[p.seat];
-      const hidden=p.seat!==viewer && privateFields(original);
+      const hidden=p.seat!==viewer && (privateFields(original) || original.general?.versionKey==="msgs-3998-classic");
       return {...p,...(hidden?{fields:undefined,fieldCount:p.fields?.length}:{}),range:attackRange(stats,original),limit:turnLimit(stats,original),stored:storage.length,handSize:hand.length,distance:measure(viewer,p.seat),
         team:g.contest && !known ? -1 : p.team,role:known?p.role:undefined,
         general:hide?undefined:p.general,partner:hide?undefined:p.partner};

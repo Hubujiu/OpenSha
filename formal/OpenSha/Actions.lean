@@ -28,7 +28,7 @@ theorem paid_material_allowed {s : Frame} {e : Entry} (ok : accepts s e)
     rcases card with play|play|play <;> simp [-Test.correct,Intent.check,play,row,cardOrSkill] at h
     · exact h.1.1.1.2.1
     · exact h.1
-    · exact h.1.1.1
+    · exact h.1.1.2.1
 
 theorem no_proactive_reply {s : Frame} {e : Entry} (ok : accepts s e)
     (play : e.action.kind = 2) :

@@ -1,0 +1,99 @@
+import {trackPilot,reportPilot} from "./hero-evidence.mjs";
+import {spawnSync} from "node:child_process";
+import {readFileSync,mkdirSync,writeFileSync} from "node:fs";
+import assert from "node:assert/strict";
+import {newMatch,encode,submit,restore,checkState,perspective} from "../engine/index.ts";
+import {command,project} from "../engine/kernel.ts";
+import {cases,decideThird} from "../tests/h3-third.ts";
+import {trySubmit} from "../engine/match.ts";
+import {createHash} from "node:crypto";
+const hash=value=>createHash("sha256").update(value).digest("hex");
+import {skillTitle} from "../ui/labels.ts";
+import {heroVoiceQueue,publicVoiceEvents} from "../ui/hero-voice.ts";
+import {load} from "../ui/session.ts";
+
+mkdirSync(".nsh/verify",{recursive:true});
+let label;
+function run(trace,kind,reject=false){
+  const path=".nsh/verify/"+label+"."+kind+(reject?".negative":"")+".trace.ndjson";
+  writeFileSync(path,JSON.stringify(trace)+"\n");
+  const r=spawnSync("formal/.lake/build/bin/rules"+(process.platform==="win32"?".exe":""),[kind,path],{encoding:"utf8"});
+  if(r.error)throw r.error;
+  assert.equal(r.status,reject?1:0,r.stderr);
+  if(reject)assert.match(r.stderr,/rejected after revision/);
+  console.log((r.stderr+r.stdout).trim());
+}
+for(const {name,versionKey:version,mode} of cases){
+  const unit=version.replace("-classic","");
+  const id=unit+"-identity";
+  const seen=new Set(),traces=[];
+  const schedule=JSON.parse(readFileSync("tools/h3-third-games.json","utf8"));
+  for(const [seed,variant] of schedule[id]){
+    let m=newMatch(mode,seed);
+    const evidence=[],queue=heroVoiceQueue([]);
+    queue.reset(version);
+    const trace={initial:project(m.state),moves:[]};
+    const observe=trackPilot(trace,mode,seed,variant);
+    traces.push(trace);
+    while(m.state.prompt && m.state.revision<5000){
+      const a=decideThird(m.state,version,variant),seq=m.state.sequence;
+      const before=m,prev=m.state;
+      if(prev.prompt.kind==="pick"){
+        const other=perspective(prev,(prev.prompt.actor+1)%prev.players.length);
+        assert.equal(other.prompt.title,"选择中");
+        assert.equal(other.prompt.options.length,0);
+        assert.equal(other.actions.length,0);
+      }
+      m=submit(m,a);
+      checkState(m.state);
+      observe(m,seq);
+      const events=perspective(m.state,0).events.filter(e=>e.seq>seq);
+      const feed=publicVoiceEvents(version,events);
+      queue.observe(feed);
+      assert.equal(queue.take(),undefined); // No approved audio. Never claim playback.
+      for(const e of feed){
+        if(!e.address)continue;
+        assert.equal(e.address.versionKey,version);
+        seen.add(e.address.skillId+"/"+e.address.branchId);
+        const event=events.find(x=>x.seq===e.seq);
+        assert.equal(event.type,"skill");
+        const general=m.state.players[event.actor].general;
+        assert.equal(general.versionKey,version);
+        assert.equal(e.address.kind,"skill");
+        const source=e.address.skillId==="sk-273"?"sk-265":"printed";
+        assert.equal(e.address.sourceId,source);
+        assert.equal(event.name,skillTitle(version+"/"+e.address.skillId));
+        if(source==="printed")assert.ok(general.skills.includes(version+"/"+e.address.skillId));
+        else assert.ok(m.state.players[event.actor].spent.includes(version+"/"+source));
+        const original=hash(encode(before));
+        const rejected=trySubmit(before,{...a,at:a.at+1});
+        assert.equal(rejected.accepted,false);
+        assert.equal(hash(encode(rejected.match)),original);
+        assert.equal(general.name,name);
+        evidence.push({source,staleBefore:original,staleAfter:hash(encode(rejected.match)),revision:m.state.revision,seq:e.seq,actor:event.actor,skillId:e.address.skillId,branch:e.address.branchId});
+      }
+      trace.moves.push({action:command(a),next:project(m.state)});
+    }
+    assert.ok(m.state.result!==null);
+    const rebuilt=restore(mode,encode(m));
+    assert.deepEqual(rebuilt.state,m.state);
+    const restoreBefore=hash(encode(m)),restoreAfter=hash(encode(rebuilt));
+    assert.equal(restoreBefore,restoreAfter);
+    assert.equal(encode(load(encode(m))),encode(m));
+    console.log(version,seed,m.state.revision,[...seen]);
+    label=id+"-"+seed+"-"+variant;
+    const bad=structuredClone(trace);
+    const pick=bad.moves.find(x=>x.action.kind===0 && x.action.stamp>6);
+    assert.ok(pick);
+    pick.action.choice=9999;
+    run(bad,"verify",true);
+    run(trace,"verify");
+    assert.ok(evidence.length);
+  }
+  for(const key of mode.identity.generals.at(-1).skills){
+    const id=key.split("/")[1];
+    assert.ok([...seen].some(branch=>branch.startsWith(id+"/")),key);
+  }
+  if(version==="msgs-263-classic")assert.ok(seen.has("sk-273/strike"));
+  reportPilot(mode,traces);
+}

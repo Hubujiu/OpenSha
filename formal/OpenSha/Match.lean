@@ -46,7 +46,7 @@ theorem validated_match {s t : Frame} {es : List Entry} (ok : validate s es = so
 
 -- Non-vacuity: exhibit real waiting positions in each supported layout.
 def waiting (r : Nat) : Person :=
-  ⟨r,4,4,0,[],[],[],[],[],false,Status.cleared,false,false,0,[],"",[],[]⟩
+  ⟨r,4,4,0,[],[],[],[],[],false,Status.cleared,false,false,0,[],"",[],[],[],false⟩
 def fresh (roles : List Nat) : Frame :=
   ⟨0,0,0,0,0,0,1,0,3,0,roles.map waiting,List.range 162,[],[],[],Usage.fresh,[],0,
     (List.range roles.length).map (fun i => (Roster.names.drop (i*3)).take 3),0,0,[],false,0,0,[],[],[],[],0,0,false,[],[],[],false,[],[],[],[],0,0,false,"",0,{}⟩
