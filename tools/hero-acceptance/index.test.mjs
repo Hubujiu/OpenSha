@@ -130,3 +130,23 @@ test("valid WebP card metadata accepted; wrong RIFF length and fake chunk reject
   assert.equal(f.go().status,"pass");
   b.writeUInt32LE(20,4);assert.equal(imageSize(b),null);
 });
+
+test("unauthorized candidate voice media is never read; probe intercepts all denied path accesses",()=>{
+  const expectBaseline=process.env.VOICE_RIGHTS_EXPECT_BASELINE==="1";
+  let attempts=0;
+  for(const [caseId,edit] of [
+    ["unapproved",f=>{f.receipt.cues[3].rights={...f.receipt.cues[3].rights,approved:false};}],
+    ["distribution missing",f=>{f.receipt.cues[3].rights={...f.receipt.cues[3].rights,permitsDistribution:false};}],
+    ["missing rights evidence",f=>{f.receipt.cues[3].rights={...f.receipt.cues[3].rights,evidence:{path:"qa/missing-rights",sha256:"1".repeat(64)}};}],
+    ["wrong rights evidence hash",f=>{f.assets.set("qa/wrong-rights",Buffer.from("fixture rights bytes"));f.receipt.cues[3].rights={...f.receipt.cues[3].rights,evidence:{path:"qa/wrong-rights",sha256:"2".repeat(64)}};}],
+  ]){
+    const f=make();edit(f);const path=f.receipt.cues[3].audio.path,o=f.options();let deniedReads=0;
+    const out=evaluate(row,record(f.delivery),f.review(),{...o,read(p,kind){
+      if(p===path){deniedReads++;throw Error("read spy blocked candidate media before content read");}
+      return o.read(p,kind);
+    }});
+    assert.equal(out.status,"pending",caseId);assert.ok(out.issues.some(x=>x.startsWith("voice:rights:")),caseId);
+    assert.equal(deniedReads,expectBaseline?1:0,caseId);attempts+=deniedReads;
+  }
+  console.log(JSON.stringify({baseline:expectBaseline,rightsNegativeCases:4,unauthorizedCandidateReadAttempts:attempts,actualAudioBytesRead:0}));
+});

@@ -1,0 +1,16 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {digest,evaluate} from "./index.mjs";
+const deliveryBytes=readFileSync(process.argv[2]),receiptBytes=readFileSync(process.argv[3]);
+assert.equal(digest(deliveryBytes),"c3262a2845b1b4e9a64f0e372d5eea542a1357b3901d8877ffcb723764a2d767");
+const d=JSON.parse(deliveryBytes),route=JSON.parse(receiptBytes.toString("utf8").match(/```json\s*([\s\S]*?)\s*```/)[1]);
+assert.equal(route.actualAudio,false);assert.equal(route.productionApproved,0);assert.equal(route.rows.filter(x=>x.key==="msgs-4367-classic").length,3);assert.ok(route.rows.every(x=>x.actualAudio===false&&x.hostTickets===1));
+const row={unit_key:"msgs-4367",version_key:"msgs-4367-classic",hero:"裴秀",version:"经典",faction:"群（晋）",reference_url:"https://wiki.biligame.com/msgs/裴秀",wiki_revision:"33910"};
+let reads=0;
+const options={candidate:"86e7c045e9b01782960a91e29bbc5531b8600cb3",trust:[],read(){reads++;throw Error("no candidate or private proof access for route-only receipt");}};
+const delivery={data:d,sha256:digest(deliveryBytes)},receipt={data:route,sha256:digest(receiptBytes)};
+const a=evaluate(row,delivery,null,options),b=evaluate(row,delivery,receipt,options);
+assert.equal(a.status,"pending");assert.ok(a.issues.includes("review:missing"));
+assert.equal(b.status,"pending");assert.ok(b.issues.includes("review:untrusted-or-stale"));
+assert.equal(reads,0);
+console.log(JSON.stringify({candidate:options.candidate,deliverySha256:delivery.sha256,actualRouteReportSha256:receipt.sha256,actualPublicBranches:3,routeEvidenceOnly:true,productionApproved:0,actualAudio:false,missingReceipt:a.status,routeOnly:b.status,issues:b.issues,artifactReadAttempts:reads}));
