@@ -1,3 +1,4 @@
+import {phaseZhong} from "./abilities/h4c-zhong-zuoding.ts";
 import {phaseSunLiu,endDiscardSunLiu} from "./abilities/h4c-sun-liu.ts";
 import {endHan,phaseHan} from "./abilities/h4b-han.ts";
 import {jingce} from "./abilities/msgs-2846.ts";
@@ -166,6 +167,7 @@ function enter(g: Game, phase: Phase, checked = false) {
   tick(g,"phase",phases.indexOf(phase));
   g.turn.phase = phase;
   phaseSunLiu(g,phase);
+  phaseZhong(g,phase);
   // Discard is one mandatory countdown. Observers see its aggregate
   // only after the clock exited that boundary, before end-phase skills.
   const afterDiscard=()=>{
@@ -345,6 +347,7 @@ function fork(g: Game): Game {
     ...(g.mouCreated?{mouCreated:[]}:{}),...(g.mouConsumed?{mouConsumed:[]}:{}),...(g.mouDamage?{mouDamage:[]}:{}),
     ...(g.haoReceipts?{haoReceipts:[]}:{}),
     ...(g.chenJournal?{chenJournal:[]}:{}),
+    ...(g.zhongJournal?{zhongJournal:[]}:{}),
     ...(g.xiaHits?{xiaHits:[]}:{}),
     ...(g.enduranceUse?{enduranceUse:undefined}:{}),
     ...(g.rotated!=null?{rotated:undefined}:{}),

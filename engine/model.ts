@@ -226,6 +226,7 @@ export type Effect =
   | import("./abilities/h4b-han.ts").HanStep
   | import("./abilities/h4c-sun-liu.ts").SunLiuStep
   | import("./abilities/h4b-chen.ts").ChenStep
+  | import("./abilities/h4c-zhong-zuoding.ts").ZhongStep
   | Endurance
   | Rage
   | Economy | Payment | Invasion | Seizure
@@ -349,6 +350,8 @@ export type GameEvent = EventData & { seq: number; turn: number };
 
 import type {XiaState,XiaHit} from "./abilities/h4b-xia-binding.ts";
 export interface Game {
+  zhongHurt?:readonly number[];
+  zhongJournal?:import("./abilities/h4c-zhong-zuoding.ts").ZhongJournal[];
   chenDing?:import("./abilities/chen-judge-ledger.ts").ChenDingState;
   chenReward?:import("./abilities/chen-judge-ledger.ts").ChenReward;
   chenJournal?:import("./abilities/chen-judge-ledger.ts").ChenDingEntry[];

@@ -1,3 +1,4 @@
+import {queueZhong} from "./abilities/h4c-zhong-zuoding.ts";
 import {usedA} from "./abilities/h4a.ts";
 import {used14393} from "./abilities/msgs-14393.ts";
 import {h4b2Target} from "./abilities/kuai.ts";
@@ -173,6 +174,7 @@ function schedule(g:Game,reversed:Use[]){
   // Each chosen player gets a distinct target lifecycle. A trigger can
   // remove one player without losing the other targets or paying again.
   for (const point of useTimings.slice(2, 6).reverse()) {
+    if(point===useTimings[4])queueZhong(g,reversed);
     for (const use of reversed) g.stack.push({ kind: "time", point, use });
   }
 }

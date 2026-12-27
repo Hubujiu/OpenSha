@@ -1,4 +1,5 @@
 import {finishChenReward} from "./abilities/chen-judge-ledger.ts";
+import {stepZhong} from "./abilities/h4c-zhong-zuoding.ts";
 import {chenStep} from "./abilities/h4b-chen.ts";
 import {resultB} from "./abilities/msgs-3338.ts";
 import {sunLiuStep} from "./abilities/h4c-sun-liu.ts";
@@ -222,6 +223,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "han": hanStep(g,e); break;
     case "sunLiu": sunLiuStep(g,e); break;
     case "chen": chenStep(g,e); break;
+    case "zhong": stepZhong(g,e); break;
     case "h4": h4Step(g,e); break;
     case "raidPay": case "raidAim": case "raidFinish":raidStep(g,e,scheduleRaid);break;
     case "loyalty": case "collectSlash":resolveLoyalty(g,e);break;
