@@ -2,6 +2,7 @@ import OpenSha.Contest
 import OpenSha.Endowment
 import OpenSha.Attachments
 import OpenSha.Tokens
+import OpenSha.TrialDeck
 
 /-! This projection deliberately does not import a skill database. It
 checks the effects of an arbitrary loadout. The same ledger, vitals and
@@ -91,6 +92,8 @@ structure Snapshot where
   actor : Nat
   result : Nat
   winners : List Nat
+  stock : List Nat
+  waste : List Nat
   locations : Array Nat
   seats : List Body
   deriving FromJson
@@ -104,6 +107,7 @@ structure Step where
 
 structure Record where
   initial : Snapshot
+  initialOrder : List Nat
   initialMoves : List Routing.Move
   initialCaps : List Nat
   steps : List Step
@@ -184,6 +188,8 @@ theorem no_mint {s t : Snapshot} (ok : resources s t) (zero : t.tokens = []) :
     s.seats.map Body.oranges = t.seats.map Body.oranges ∧ s.pending = t.pending := by
   simpa [resources,zero,Tokens.run] using ((Bool.and_eq_true _ _).mp ok).1
 
+def piles (s : Snapshot) : Piles.Piles := ⟨s.stock.reverse,s.waste.reverse,false⟩
+
 def opening (r : Record) :=
   let s := r.initial
   s.revision == 0 && s.result == 0 && manifest s && s.curse.isNone &&
@@ -193,12 +199,15 @@ def opening (r : Record) :=
     (r.initialCaps.zip s.seats).all (fun (cap,p) =>
       cap > 0 && p.spent.all (· == "若愚") &&
       decide (Endowment.run ⟨cap,cap,0⟩ p.changes (p.spent.contains "若愚") = some p.vitals)) &&
+    Cards.check 162 r.initialOrder &&
+    TrialDeck.run ⟨r.initialOrder.reverse,[],false⟩ r.initialMoves == some (piles s) &&
     ledger s.seats.length (Array.replicate 162 0) r.initialMoves == some s.locations
 
 def accepts (s : Snapshot) (e : Step) :=
   decide (Contest.admits.code.eval [s.result,s.revision,e.next.revision,s.actor,e.actor,e.stamp] = 1) &&
     s.seats.length == e.next.seats.length && (s.seats.zip e.next.seats).all (fun (p,q) => follows p q) &&
-    ledger s.seats.length s.locations e.moves == some e.next.locations && manifest e.next && resources s e.next && loss s e.next
+    ledger s.seats.length s.locations e.moves == some e.next.locations && manifest e.next &&
+      (resources s e.next && TrialDeck.run (piles s) e.moves == some (piles e.next)) && loss s e.next
 
 def run : Snapshot → List Step → Option Snapshot
   | s,[] => some s
@@ -213,8 +222,17 @@ theorem step_sound {s : Snapshot} {e : Step} (h : accepts s e) :
   rw [Contest.admits_iff] at clock
   exact ⟨by omega,by omega,by omega,by omega,players,cards,ok⟩
 
-theorem resources_checked {s : Snapshot} {e : Step} (h : accepts s e) : resources s e.next = true :=
-  ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp h).1).2
+theorem resources_checked {s : Snapshot} {e : Step} (h : accepts s e) :
+    resources s e.next = true ∧ TrialDeck.run (piles s) e.moves = some (piles e.next) := by
+  simpa only [Bool.and_eq_true,beq_iff_eq] using
+    ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp h).1).2
+
+theorem exact_draw {s : Snapshot} {e : Step} (h : accepts s e)
+    {pre post : List Routing.Move} {m : Routing.Move} (inside : e.moves = pre ++ m::post) (draw : m.src = 0) :
+    ∃ before after, TrialDeck.run (piles s) pre = some before ∧ TrialDeck.run after post = some (piles e.next) ∧
+      before.sweeping = false ∧ after.waste = before.waste ∧
+      before.stock = (if m.bottom then after.stock ++ [m.id] else m.id :: after.stock) :=
+  TrialDeck.together (resources_checked h).2 inside draw
 
 theorem loss_checked {s : Snapshot} {e : Step} (h : accepts s e) : loss s e.next = true :=
   ((Bool.and_eq_true _ _).mp h).2

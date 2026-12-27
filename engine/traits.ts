@@ -107,7 +107,7 @@ export function resolveTrait(g:Game,e:TraitJob){
     case "机捷":{
       const card=takeBottom(g);
       if(card===null)return;
-      processCard(g,card,deck);
+      processCard(g,card,deck,true);
       const options=seatOrder(g,actor).map(target=>{
         const steps:Effect[]=[{kind:"gain",actor:target,card}];
         if(target!==actor && has(owner,"急援"))steps.push(pair(actor,target,"急援"));

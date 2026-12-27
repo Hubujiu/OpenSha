@@ -21,13 +21,13 @@ export function discard(g: Game, id: number, src: number) {
   g.discardPile.push(id);
 }
 
-export function receive(g: Game, p: Player, id: number, src: number, notify=true) {
-  move(g,id,src,hand(p.seat));
+export function receive(g: Game, p: Player, id: number, src: number, notify=true,bottom=false) {
+  move(g,id,src,hand(p.seat),bottom);
   p.hand.push(id);
   if(notify && g.turn.number)dispatch(g,{point:"获得牌后",actor:p.seat,amount:1});
 }
 
-export function processCard(g: Game, id: number, src: number) {
-  move(g,id,src,table);
+export function processCard(g: Game, id: number, src: number, bottom=false) {
+  move(g,id,src,table,bottom);
   g.resolving.push(id);
 }

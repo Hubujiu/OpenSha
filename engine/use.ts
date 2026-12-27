@@ -1,3 +1,4 @@
+import { afterUse,beforeEquip,recordFamily } from "./abilities/study.ts";
 import { afterStrike } from "./abilities/authority.ts";
 import { answer } from "./responses.ts";
 import { insist,offerStance,rememberUse,barred } from "./abilities/vows.ts";
@@ -46,7 +47,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
     u.element=choices[resolveQuery(g,{point:"@nature",actor,target:null,name:c.name,family:c.family??"",
       amount:choices.indexOf(e.nature),card:null},0,2)];
   }
-  if (e.kind === "wine" && !u.rescuing) spend(g,"drink");
+  if (e.kind === "wine" && !u.rescuing) spend(g,"drink",card);
   const physical = input.materials ?? [card];
   if (e.kind === "attack" && e.limited && g.turn.seat === actor) {
     const budget=slashBudget(g,p,physical[0]);
@@ -71,6 +72,10 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
     g.resolving.push(id);
   }
   if(g.scenario.training){
+    if(recordFamily(g,p,u)){
+      u.study=true;
+      if(e.kind!=="equipment")afterUse(g,u);
+    }
     if(e.kind==="invasion")openRaid(g,u);
     afterStrike(g,p,u);
   }
@@ -117,6 +122,7 @@ export function beginTarget(g: Game, use: Use) {
   if (!t || t.life === "dead") return;
   const { effect: e } = def(g, use);
   const slash = e.kind === "attack" && e.aim === "other";
+  if(g.scenario.training && e.kind==="equipment" && beforeEquip(g,use))return;
   if(g.scenario.training && ward(g,g.players[actor],t,use))return;
   if(slash && g.scenario.training && offerStance(g,g.players[actor],t,use))return;
   if(slash && g.scenario.training && uponAttack(g,g.players[actor],use,t))return;

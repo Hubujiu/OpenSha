@@ -1,3 +1,4 @@
+import type { Study } from "./abilities/study.ts";
 import type { Authority } from "./abilities/authority.ts";
 import type { Vow } from "./abilities/vows.ts";
 import type { FruitChange } from "./abilities/tokens.ts";
@@ -66,6 +67,8 @@ export interface Turn {
   compulsory?: number;
   played?:number;
   directed?:number;
+  suits?:readonly Suit[];
+  reserveWine?:number;
   bans?:readonly {actor:Seat;target:Seat}[];
   harm?: number;
   threw?: boolean;
@@ -94,6 +97,7 @@ export interface Use {
   checkedBow?:boolean;
   insist?:boolean;
   stance?:boolean;
+  study?:boolean;
   disarmed?:boolean;
   taxed?:boolean;
   unanswerable?:boolean;
@@ -145,7 +149,7 @@ export type Reply = Extract<Action, { type: "respond" }>;
 
 export type Effect =
   | Economy | Payment | Invasion
-  | Authority | Vow | Legacy | Maneuver | Provision | Inquiry | {kind:"closeOrders";actor:Seat}
+  | Study | Authority | Vow | Legacy | Maneuver | Provision | Inquiry | {kind:"closeOrders";actor:Seat}
   | Control
   | TalentJob
   | ContestEffect

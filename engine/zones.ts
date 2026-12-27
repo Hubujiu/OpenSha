@@ -66,10 +66,11 @@ export function takeBottom(g: Game): CardId | null {
 
 export function draw(g: Game, p: Player, count: number) {
   let amount = 0;
+  const bottom=!!g.scenario.training && g.turn.number>0 && has(p,"存目");
   for (; amount < count; amount++) {
-    const id = takeTop(g);
+    const id = bottom?takeBottom(g):takeTop(g);
     if (id === null) break;
-    receive(g,p,id,deck,false);
+    receive(g,p,id,deck,false,bottom);
   }
   emit(g, { type: "draw", actor: p.seat, amount });
   if(amount && g.turn.number)dispatch(g,{point:"获得牌后",actor:p.seat,amount});

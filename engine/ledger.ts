@@ -35,6 +35,37 @@ export function locations(g:Game) {
 
 const zone=(z:number)=>z<3?z:z>=43?7:3+(z-3)%4;
 
+/** Extend the order check for lab draws and discard recovery.
+ * During a shuffle the whole waste pile must be exhausted first. */
+export function checkPiles(g:Game,t:Game){
+  const stock=g.drawPile.slice(),waste=g.discardPile.slice();
+  let sweep=false;
+  for(const {src,dst,id,bottom} of t.transfers){
+    insist(!bottom || src===deck || src===table && dst===deck,"unexpected bottom");
+    if(src===trash && dst===deck){
+      const index=waste.indexOf(id);
+      insist((sweep || !stock.length) && index>=0,"reshuffle");
+      waste.splice(index,1);
+      stock.push(id);
+      sweep=!!waste.length;
+      continue;
+    }
+    insist(!sweep,"partial reshuffle");
+    if(src===deck)insist((bottom?stock.shift():stock.pop())===id,"wrong draw");
+    else if(src===trash){
+      const index=waste.indexOf(id);
+      insist(zone(dst)===3 && index>=0,"discard recovery");
+      waste.splice(index,1);
+    }else if(dst===deck){
+      insist(src===table,"return without reveal");
+      if(bottom)stock.unshift(id);
+      else stock.push(id);
+    }else if(dst===trash)waste.push(id);
+  }
+  const same=(xs:number[],ys:number[])=>xs.length===ys.length && xs.every((x,i)=>x===ys[i]);
+  insist(!sweep && same(stock,t.drawPile) && same(waste,t.discardPile),"pile order");
+}
+
 /** Lab-only transfers are verified separately from the ordinary kernel. */
 export function checkTransfers(before:Game,next:Game){
   const from=locations(before), after=locations(next);

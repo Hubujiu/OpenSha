@@ -10,7 +10,7 @@ function record(names,seed) {
   const r={steps:[]};
   playRoster(names,seed,"mixed",(g,a)=>{
     if(a)r.steps.push({actor:a.actor,stamp:a.at,moves:g.transfers,next:trialFrame(g)});
-    else Object.assign(r,{initialMoves:g.transfers,initialCaps:g.scenario.seats.map(p=>p.maxHp),initial:trialFrame(g)});
+    else Object.assign(r,{initialOrder:g.initialOrder,initialMoves:g.transfers,initialCaps:g.scenario.seats.map(p=>p.maxHp),initial:trialFrame(g)});
   });
   return r;
 }
@@ -40,6 +40,11 @@ export function verifyTrials(runner,work) {
       reject(r,v=>v.steps[0].next.seats[0].team=8,"changed allegiance");
       reject(r,v=>v.initialCaps[0]++,"bad initial health");
       reject(r,v=>v.steps[0].next.seats[0].hp--,"unsupported wound");
+      reject(r,v=>v.initialOrder[0]=v.initialOrder[1],"non-permutation initial deck");
+      reject(r,v=>v.initial.stock.reverse(),"reordered opening deck");
+      reject(r,v=>v.steps[0].next.stock.reverse(),"reordered live deck");
+      reject(r,v=>v.steps.find(s=>s.next.waste.length>1).next.waste.reverse(),"reordered discards");
+      reject(r,v=>v.initialMoves.find(m=>m.src===0).bottom=true,"dealt from the wrong end");
       reject(r,v=>v.initialMoves.pop(),"missing opening transfer");
       reject(r,v=>v.steps.find(s=>s.moves.length).moves.pop(),"lost physical card");
       reject(r,v=>v.steps.at(-1).next.winners=[],"false winner");
@@ -82,6 +87,14 @@ export function verifyTrials(runner,work) {
   reject(orchard,v=>v.steps[raid+1].next.seats[3].raided=[],"erased raid");
   reject(orchard,v=>v.steps[raid].next.seats[3].raided.push(3),"self raid");
   reject(orchard,v=>v.steps[raid].next.seats[3].raided.push(v.steps[raid].next.seats[3].raided[0]),"repeated initial contact");
+  const ends=record(["许攸","伊籍","严颜","陈到"],1);
+  const under=ends.steps.findIndex(s=>s.moves.some(m=>m.src===0 && m.bottom && m.dst===2));
+  const book=ends.steps.findIndex(s=>s.moves.some(m=>m.src===2 && m.dst===0));
+  assert.ok(under>=0 && book>=0,"Exercise both ends of the stock");
+  appendFileSync(path,JSON.stringify(ends)+"\n");
+  reject(ends,v=>v.initialMoves.find(m=>m.src===0 && m.bottom && m.dst===3).bottom=false,"bottom draw from top");
+  reject(ends,v=>v.steps[under].moves.find(m=>m.src===0 && m.bottom).bottom=false,"private selection from top");
+  reject(ends,v=>v.steps[book].moves.find(m=>m.src===2 && m.dst===0).bottom=true,"returned to wrong end");
   const granted=record(["刘禅","张飞","关羽","赵云"],4109);
   const captain=v=>v.initial.seats[0];
   assert.equal(captain(granted).changes.filter(d=>d.kind===5).length,1);

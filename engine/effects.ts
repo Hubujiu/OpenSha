@@ -1,3 +1,4 @@
+import { study } from "./abilities/study.ts";
 import { authority,preventedByRange } from "./abilities/authority.ts";
 import { changeStance } from "./abilities/vows.ts";
 import { inquiry } from "./abilities/inquiry.ts";
@@ -31,6 +32,7 @@ import { detach, draw, emit, pick, randomIndex, remove, settle, trace } from "./
 type CardEffect = Exclude<Effect, { kind: "start" | "phase" | "skip" | "phaseBody" | "resume" | "next" | "extraTurn" }>;
 export function resolveEffect(g: Game, e: CardEffect) {
   switch (e.kind) {
+    case "study": study(g,e);break;
     case "authority": authority(g,e);break;
     case "stance": changeStance(g,e);break;
     case "insist": commit(g,e.use,e.active,e.payer,e.counted);break;

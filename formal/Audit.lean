@@ -72,6 +72,11 @@ run_cmd do
 #print axioms OpenSha.TargetSum.viable
 #print axioms OpenSha.TargetSum.no_reuse
 #print axioms OpenSha.TargetSum.marker_correct
+#print axioms OpenSha.TrialDeck.bottom
+#print axioms OpenSha.TrialDeck.ends
+#print axioms OpenSha.TrialDeck.recover
+#print axioms OpenSha.TrialDeck.together
+#print axioms OpenSha.Laboratory.exact_draw
 #print axioms OpenSha.Tokens.paid
 #print axioms OpenSha.Tokens.redeem_once
 #print axioms OpenSha.Tokens.transfer

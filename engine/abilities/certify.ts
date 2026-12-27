@@ -1,6 +1,6 @@
 import { pendingFruit,validTokens } from "./tokens.ts";
 import type { Action,Game } from "../model.ts";
-import { checkTransfers,locations } from "../ledger.ts";
+import { checkPiles,checkTransfers,locations } from "../ledger.ts";
 import { lifeCode } from "../codes.ts";
 import { trialVitals } from "../health.ts";
 import { rule } from "../vm.ts";
@@ -42,6 +42,7 @@ export function certifyTrial(g:Game,t:Game,a:Action){
   if(g.tokens || t.tokens || g.players.some(p=>p.oranges) || t.players.some(p=>p.oranges))
     demand(validTokens(g,t),"fruit ledger");
   checkTransfers(g,t);
+  checkPiles(g,t);
   if(t.result!==null) {
     const sides=[...new Set(t.players.filter(p=>p.life!=="dead").map(p=>p.team))];
     demand(code(t)===rule("contestResult",sides.length,sides[0]??0),"result");
@@ -52,7 +53,7 @@ export function certifyTrial(g:Game,t:Game,a:Action){
  * cross this verification boundary. Keep all traces out of the bundle. */
 export function trialFrame(g:Game){
   return {tokens:g.tokens??[],pending:pendingFruit(g),curse:g.deaths[0]?.credit??null,revision:g.revision,actor:g.prompt?.actor??g.players.length,result:code(g),
-    winners:g.winners,locations:Array.from(locations(g)),seats:g.players.map(p=>({
+    winners:g.winners,stock:g.drawPile,waste:g.discardPile,locations:Array.from(locations(g)),seats:g.players.map(p=>({
       team:p.team,name:p.general!.name,hp:p.hp,cap:p.maxHp,life:lifeCode[p.life],
       oranges:p.oranges??0,raided:p.raided??[],silenced:!!p.silenced,captain:g.scenario.training?.captain===p.seat,spent:p.spent??[],changes:g.changes[p.seat],
     }))};

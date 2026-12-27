@@ -1,3 +1,4 @@
+import { afterUse,recordFamily } from "./abilities/study.ts";
 import { counterable } from "./ruleset/permissions.ts";
 import { printed } from "./abilities/filters.ts";
 import { seekAid } from "./abilities/awakening.ts";
@@ -133,6 +134,7 @@ export function resolveReply(g: Game, q: Response, reply: Reply | null) {
       }
       const chain = q.chain ?? [];
       const use: Use = { actor, card: reply.card, target: chain.at(-1)?.actor ?? q.use.actor, as: reply.as, materials: costs };
+      if(g.scenario.training && recordFamily(g,p,use))use.study=true;
       const seats = counterable(g,actor,use.target,def(g,use)) ? seatOrder(g, g.turn.seat).filter(s => s !== actor) : [];
       g.stack.push({ kind: "counter", use: q.use, cancelled: rule("toggle", Number(q.cancelled)) === 1, seats, chain: [...chain, use] });
       for (const point of useTimings.slice(2, 8).reverse()) g.stack.push({ kind: "time", point, use });
@@ -160,6 +162,7 @@ export function followCounter(g: Game, e: Extract<Effect, { kind: "counter" }>) 
   for (let i = 0; i < chain.length; i++) {
     const use = chain[i];
     for (const card of use.materials ?? [use.card]) g.stack.push({ kind: "settle", card });
+    if(g.scenario.training)afterUse(g,use);
     for (const point of useTimings.slice(10).reverse()) g.stack.push({ kind: "time", point, use });
     if ((chain.length - i) % 2 === 0) g.stack.push({ kind: "cancel", use });
     else for (const point of useTimings.slice(8,10).reverse()) g.stack.push({ kind: "time", point, use });

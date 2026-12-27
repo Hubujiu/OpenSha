@@ -30,12 +30,14 @@ export function activeTalents(g:Game,p:Player,out:string[]) {
   for(const name of ["驱虎","天义"] as const)if(ready(name) && others(g,p).some(t=>legalDuel(p,t,name)))out.push(name);
   if(ready("强袭") && g.turn.flags.filter(f=>f.startsWith("强袭-")).length<2 && others(g,p).some(t=>!charged(g,t)))out.push("强袭");
   if(canExchange(g,p))out.push("缔盟");
+  if(ready("成略"))out.push("成略");
   if(ready("奇谋") && p.hp>0)out.push("奇谋");
   if(ready("乱武") && others(g,p).length)out.push("乱武");
   if(!g.turn.flags.includes("黄天") && recipient(g,p) && offerings(g,p).length)out.push("黄天");
 }
 export function startTalent(g:Game,actor:number,name:string) {
   switch(name){
+    case "成略":g.stack.push({kind:"study",actor,name});return true;
     case "飞军":g.stack.push({kind:"provision",actor,name});return true;
     case "制霸":{
       const t=challengeLord(g,g.players[actor]);

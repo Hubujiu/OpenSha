@@ -9,7 +9,7 @@ import { rule } from "./vm.ts";
 import { attackBudget, contestActions, exhausted,gridDistance, isLord } from "./contest/events.ts";
 import { draftOptions } from "./contest/opening.ts";
 import { activeTalents } from "./abilities/actions.ts";
-import { printed,bonusRange,extendedLimit,forbidden,longShot,rescueAllowed,sameSuit,variation } from "./abilities/filters.ts";
+import { printed,bonusRange,extendedLimit,freeSuit,forbidden,longShot,rescueAllowed,sameSuit,variation } from "./abilities/filters.ts";
 import { planFor } from "./contest/types.ts";
 import type { Action, Game, Player, Prompt, Request } from "./model.ts";
 
@@ -116,7 +116,7 @@ export function distance(g: Game, from: Seat, to: Seat, cost?: number) {
 /** Shared by menu creation and debit. An equipment source cannot pay for
  * the very use it authorizes. Normal/elemental slashes share one pool. */
 export function slashBudget(g:Game,p:Player,cost?:number) {
-  const waived=has(p,"咆哮") || (p.equipment.weapon!==cost && item(g,p,"weapon")==="诸葛连弩");
+  const waived=has(p,"咆哮") || (!!g.scenario.training && freeSuit(g,p,cost)) || (p.equipment.weapon!==cost && item(g,p,"weapon")==="诸葛连弩");
   const book=g.rules.rules, base=attackBudget(g);
   if(!listens(book,"@cardUsable"))return {limit:base,extended:waived,unlimited:waived};
   const v=snapshot(g);
@@ -181,7 +181,7 @@ function targets(g: Game, p: Player, card: Card, cost?: number,measure=distances
     case "counter":
     case "evade": return [];
     case "recover": return p.hp < p.maxHp ? [null] : [];
-    case "wine": return g.turn.drank ? [] : [null];
+    case "wine": return g.turn.drank && !(g.scenario.training && freeSuit(g,p,cost)) ? [] : [null];
     case "program":
       if (e.aim === "self" || e.aim === "allOthers") return [null];
       break;

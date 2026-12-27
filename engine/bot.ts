@@ -36,6 +36,27 @@ function threat(v: Perspective, seat: number): number {
 
 // Deterministic priorities over visible information only. The engine never
 // changes its list of legal targets to enforce the bot's preferences.
+function chooseEquipment(v:Perspective,slot:keyof Perspective["players"][number]["equipment"],id:number) {
+  const self=v.players[v.viewer],old=self.equipment[slot];
+  if(old==null)return 60;
+  // In a protracted duel, prefer an actual way through the opponent's
+  // visible defense. A strict upgrade avoids swapping back and forth.
+  if(slot!=="weapon" || v.turn.round<10)return -1;
+  const foes=v.players.filter(t=>t.life==="alive" && threat(v,t.seat)>0);
+  if(foes.length>2 || !foes.length)return -1;
+  const armor=foes.some(t=>t.equipment.armor!=null);
+  function rank(card:number) {
+    const c=v.scenario.cards[card];
+    const basic=c.effect.kind==="equipment"?c.effect.value:0;
+    if(c.name==="青釭剑" && armor)return 11;
+    if(c.name==="诸葛连弩")return 9;
+    if(c.name==="贯石斧")return 8;
+    if(c.name==="朱雀羽扇" && armor)return 7;
+    if(c.name==="古锭刀")return 6;
+    return basic;
+  }
+  return rank(id)>rank(old)?60:-1;
+}
 function score(v: Perspective, a: Action): number {
   if (a.type === "pass" || a.type === "end") return 0;
   const self = v.players[v.viewer];
@@ -92,7 +113,7 @@ function score(v: Perspective, a: Action): number {
     case "recover": return 80;
     case "program":
     case "draw": return recycled(v,a.card)?-1:70;
-    case "equipment": return self.equipment[e.slot] == null ? 60 : -1;
+    case "equipment": return chooseEquipment(v,e.slot,a.card);
     case "attack": {
       if (e.aim === "allOthers") return 38;
       if (a.extra?.some(s => threat(v,s) < 0)) return -1;

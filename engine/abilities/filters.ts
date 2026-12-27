@@ -67,7 +67,11 @@ export function bonusRange(g:Game,s:Seat) {
 export function extendedAttack(g:Game) {
   return bonusRange(g,g.turn.seat)+Number(g.turn.flags.includes("天义胜"))+Number(g.turn.flags.includes("增援"));
 }
+export function freeSuit(g:Game,p:Player,cost?:number){
+  return cost!==undefined && g.turn.seat===p.seat && !!g.turn.suits?.includes(printed(g,p,cost).suit);
+}
 export function longShot(g:Game,p:Player,t:Player,card:Card,cost:number|undefined,gap:number) {
+  if(freeSuit(g,p,cost))return true;
   if(has(p,"往烈") && g.turn.seat===p.seat && g.turn.phase==="play" && (g.turn.directed??0)<2)return true;
   if(card.name==="兵粮寸断")return has(p,"断粮") && t.hand.length>=p.hand.length;
   return card.effect.kind==="attack" && (g.turn.flags.includes("天义胜") ||
