@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: bb07beb085d683e50f14ee08029ec835986dc887
+          ref: 56ec2a6cbc3992f71eba3f41c1da82708caa50ec
           fetch-depth: 1
           persist-credentials: false
           sparse-checkout: |
@@ -24,6 +24,7 @@ jobs:
             formal
             tests
             style-review
+            art
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: '24.22.3'
