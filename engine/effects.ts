@@ -1,3 +1,6 @@
+import {caiStep} from "./abilities/cai-pilot.ts";
+import {resolvePang} from "./abilities/pang-pilot.ts";
+import {simaStep} from "./abilities/sima-pilot.ts";
 import {resolveLoyalty} from "./abilities/loyalty-window.ts";
 import {pilotStep} from "./abilities/pilot-windows.ts";
 import {resolveRong} from "./abilities/rong.ts";
@@ -158,6 +161,9 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "afterDamage": afterDamage(g, e); break;
     case "loyalty": case "collectSlash":resolveLoyalty(g,e);break;
     case "pilot": pilotStep(g,e); break;
+    case "sima": simaStep(g,e); break;
+    case "deathChoice": resolvePang(g,e); break;
+    case "cai": caiStep(g,e); break;
     case "rong": resolveRong(g,e); break;
     case "grantCommit": commitGrant(g,e.actor,e.cards); break;
     case "fleetCommit": commitFleet(g,e); break;

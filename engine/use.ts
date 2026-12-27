@@ -1,3 +1,4 @@
+import {recordCai} from "./abilities/cai-pilot.ts";
 import {openSlash,recordTarget} from "./abilities/loyalty-window.ts";
 import {recordShizhi} from "./abilities/rong.ts";
 import {atlasFree,recordAtlas} from "./abilities/msgs-4367.ts";
@@ -147,6 +148,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
     emit(g,{type:"skill",actor,name:"急袭"});
   if(!prepaid)for (const id of physical) move(g,id,detach(g,owner,id,id===physical[0]),table);
   emit(g, { type: "play", actor, card, target: u.target, as: u.as, extra: u.extra });
+  recordCai(g,actor);
   if(actor===payer)recordShizhi(g,p,card,u.as,input.materials);
   recordAtlas(g,p,physical);
 }

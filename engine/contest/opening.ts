@@ -1,3 +1,4 @@
+import {s12Pool,isS12} from "./s12.ts";
 import type { General,Seat } from "../cards.ts";
 import type { Game,Player } from "../model.ts";
 import { roster } from "../generated.ts";
@@ -50,7 +51,7 @@ export function openContest(g:Game) {
     c.disguise=map[2+randomIndex(g,3)];
     c.intel[map[5]][c.disguise]="反贼";
   }
-  const all:General[]=[...roster];
+  const all:General[]=isS12(g.scenario)?[...s12Pool]:[...roster];
   shuffle(g,all);
   const pool=g.players.map(():General[]=>[]);
   if(plan.kingdoms) {

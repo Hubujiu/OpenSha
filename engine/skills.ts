@@ -1,3 +1,7 @@
+import {pangMenu} from "./abilities/pang-pilot.ts";
+import {deathKey,pang} from "./abilities/msgs-2200.ts";
+import {qu} from "./abilities/msgs-3602.ts";
+import {offerQu} from "./abilities/sima-pilot.ts";
 import {musterSkill} from "./abilities/pilot-contract.ts";
 import {musterMenu} from "./abilities/pilot-windows.ts";
 import {rongKey} from "./abilities/rong-binding.ts";
@@ -204,6 +208,8 @@ export function selectSkill(g: Game, e: Extract<Effect, { kind: "selectSkill" }>
   const { actor, name, cards, targets } = e;
   const p = g.players[actor];
   if(name===musterSkill.key)return musterMenu(g,actor);
+  if(name===qu.key)return offerQu(g,actor);
+  if(name===deathKey && p.general?.versionKey===pang)return pangMenu(g,actor);
   if(name===rongKey)return rongMenu(g,actor);
   if(name===grantKey)return grantMenu(g,e);
   if(p.general?.versionKey && fleetMenu(g,e))return;

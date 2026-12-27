@@ -1,3 +1,4 @@
+import {s12Id} from "../engine/contest/s12.ts";
 import { contests } from "../engine/generated.ts";
 import type { Scenario } from "../engine/cards.ts";
 import { planFor } from "../engine/contest/types.ts";
@@ -55,7 +56,12 @@ export function contest(key:Contest,rulePack?:string,opener=0):Scenario {
 }
 export const modes:readonly Contest[]=contests.map(p=>p.key);
 
+export function rankedPilot(){
+  return sealScenario({...contest("pairs"),id:s12Id});
+}
+
 export function contestById(id:unknown,pack?:string) {
+  if(id===s12Id && pack===undefined)return rankedPilot();
   if(typeof id!=="string")return undefined;
   const price=/^contest-1-auction-([123])$/.exec(id);
   if(price)return contest("auction",pack,Number(price[1]));

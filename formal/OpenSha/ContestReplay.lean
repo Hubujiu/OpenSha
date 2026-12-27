@@ -155,6 +155,11 @@ def formation (p : Plan) (s : Snapshot) :=
       (s.leaders == p.leaders.map turn && p.teams.zipIdx.all (fun (team,i) =>
         (s.seats[turn i]?.map Fighter.team) == some team)))
 
+-- Separate S12 pilot transcript. Legacy pairs keep the legacy roster.
+def s12 := "pairs-2026-s12-h3"
+def s12Pool := ["刘备","关羽","张飞","诸葛亮","赵云","司马懿","夏侯惇","张辽",
+  "许褚","郭嘉","甄姬","孙权","甘宁","黄盖","周瑜","孙尚香","吕布","貂蝉","msgs-3807-classic"]
+
 def manifest (p : Plan) (s : Snapshot) : Bool :=
   let n := p.teams.length
   let names := s.seats.flatMap Fighter.roster
@@ -163,7 +168,7 @@ def manifest (p : Plan) (s : Snapshot) : Bool :=
     s.first < n && s.seats.length == n && s.seats.all (Fighter.valid p s.draft) &&
     (s.seats.map Fighter.team).mergeSort == p.teams.mergeSort &&
     (s.seats.map Fighter.tokens).sum == (if p.goal == "race" then 5 else 0) &&
-    names.eraseDups.length == names.length && names.all Roster.names.contains &&
+    names.eraseDups.length == names.length && names.all (if p.key == s12 then s12Pool else Roster.names).contains &&
     s.leaders.all (· < n) && s.leaders.eraseDups == s.leaders &&
     s.leaders.length == (if p.key == "stratagem" then 1 else p.leaders.length) &&
     (p.goal != "court" || (s.seats.filter Fighter.lord).length == 1 &&
@@ -196,7 +201,7 @@ def onClock (s : Snapshot) (e : Step) := decide (admits.code.eval
     [s.result,s.revision,e.next.revision,s.actor,e.actor,e.stamp] = 1)
 
 def initialVitals (p : Plan) (s : Snapshot) (i : Nat) (f : Fighter) : Health.Vitals :=
-  let main := Roster.base f.general
+  let main := if p.key == s12 && f.general == "msgs-3807-classic" then 3 else Roster.base f.general
   let base := if p.partner then (main + Roster.base f.partner) / 2 else main
   let cap := if p.key == "surge" then 10
     else if p.key == "court" then base + (i == s.first).toNat
@@ -357,7 +362,9 @@ theorem victory_sound {p : Plan} {s : Snapshot} {b : Bool} {team : Nat}
   simp [winningSeats,List.mem_filterMap,win]
 
 def verify (r : Record) (complete : Bool) : Bool := Id.run do
-  let some p := plans.find? (·.key == r.mode) | return false
+  let key := if r.mode == s12 then "pairs" else r.mode
+  let some original := plans.find? (·.key == key) | return false
+  let p := {original with key := r.mode}
   if !opening p r.initial then return false
   let some last := run p r.initial r.steps | return false
   return !complete || last.result != 0
