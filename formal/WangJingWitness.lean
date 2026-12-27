@@ -121,7 +121,7 @@ end WangJingWitness
 
 def main (args : List String) : IO Unit := do
   let some file := args[0]? | throw (IO.userError "usage: WangJingWitness trace.json")
-  let s ← IO.FS.readFile file
+  let s ← IO.FS.readFile (System.FilePath.mk file)
   let batch : WangJingWitness.Batch ←
     match (Json.parse s >>= fromJson?) with
     | .ok x => pure x
