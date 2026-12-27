@@ -1,6 +1,6 @@
 {
   "schema": "opensha-ci-checkout-tree-attestations/1",
-  "checkedAt": "2026-12-28T06:21:00+08:00",
+  "checkedAt": "2026-12-28T06:51:00+08:00",
   "method": "Actual GitHub Actions checkout logs read by job ID, each exact tested synthetic merge commit and PR head fetched using Git data commit GET, compare tree SHA; no actual main merge. The result pertains to the tested exact source tree and stated job only; no whole-hero approvals, media rights or live dispatch.",
   "receipts": [
     {
@@ -530,6 +530,18 @@
       "job": 161350628377,
       "conclusion": "success",
       "scope": "839/839 code70.3s proof749.0s; historical ranked28 program candidate, exact classic Chen Qun 2019 S19/S22; 535 actual full/prefix moves and 13+2 typed/format negatives, not current eligibility or whole-hero approval"
+    },
+    {
+      "pr": "130",
+      "head": "7e37290b80c8d35ae86565f723d9bde637392f72",
+      "checkout": "a60b07fef599f89961d4c5b1a1afbcf882db5371",
+      "headTree": "a50f161057265874a5760dac60dd8c845c8715a5",
+      "checkoutTree": "a50f161057265874a5760dac60dd8c845c8715a5",
+      "equal": true,
+      "run": 52182381342,
+      "job": 161362653847,
+      "conclusion": "success",
+      "scope": "867/867 code66.7s proof365.7s art1.5s; isolated printed standard Cao Cao non-lord Hujia grant, real complete 3 matches 664 moves, 13 typed negatives, 5 scope/4 decoder; no whole SP Jia Xu or Shanli approval"
     }
   ]
 }
