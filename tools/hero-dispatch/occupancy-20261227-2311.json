@@ -1,0 +1,28 @@
+{
+  "schema":"opensha.dispatch-occupancy/1",
+  "kind":"coordination-snapshot-not-sending",
+  "capturedAt":"2026-12-27T23:11:00+08:00",
+  "complete":true,
+  "admission":"blocked",
+  "note":"Coordinator snapshot of active work and blocked task admission; public Git refs only, not private session IDs. Later PR heads may differ; always refresh refs and occupancy before proposed release. Job unitKeys reflect known delivery paths; roster/handoff and prior production paths supplement them. No current mode eligibility or completion inference.",
+  "refs":{"roster":"09523af7da093e94d98c7906faf096faf236aa09","handoff":"4d5a7f8818a6e0cbc9510f2f4c5373bc1a039a8f","gate":"cf89f7466c3b8e28fa99640d2edabdfc5f427911"},
+  "lanes":{
+    "H1":{"owner":"H1","claimState":"claimed-batch-13","maxGroups":3,"maxVersions":6},
+    "H2":{"owner":"H2","claimState":"claimed-batch-11","maxGroups":3,"maxVersions":6},
+    "H3":{"owner":"H3","claimState":"claimed-batch-06","maxGroups":3,"maxVersions":6},
+    "H4":{"owner":"H4","claimState":"claimed-batch-04","maxGroups":3,"maxVersions":6}
+  },
+  "jobs":[
+    {"id":"H1-last","lane":"H1","state":"idle","canSend":false,"unitKeys":["msgs-1493","msgs-1541","msgs-1641","msgs-2741","msgs-2938","msgs-3256","msgs-3307","msgs-3345","msgs-3369"],"refs":[{"pr":48,"commit":"48b4150c59f477413d03c3cdfea2c1c3977abf35"}]},
+    {"id":"H2-last","lane":"H2","state":"idle","canSend":false,"unitKeys":["msgs-12848","msgs-13224","msgs-13374","msgs-13511","msgs-13875","msgs-14390","msgs-3664","msgs-4363","msgs-5366"],"refs":[{"pr":51,"commit":"8fb0c9500aab98c6ec3e7099a9875e8d7acf2e3b"}]},
+    {"id":"H3-last","lane":"H3","state":"idle","canSend":false,"unitKeys":["msgs-1532","msgs-1642","msgs-2325","msgs-2593","msgs-2731","msgs-2846","msgs-3170","msgs-3300","msgs-3338"],"refs":[{"pr":49,"commit":"bc3a2d1938bd60732e8d14a5e502a50cd9ffb1a5"}]},
+    {"id":"I-last","lane":"I","state":"idle","canSend":false,"unitKeys":["msgs-12409","msgs-13237","msgs-2973","msgs-3670","msgs-4367","msgs-4743"],"refs":[{"pr":24,"commit":"a869c8c4a4686a2a5f13f607f5e65cc2cb94a317"}]},
+    {"id":"I2-last","lane":"I2","state":"idle","canSend":false,"unitKeys":["msgs-17464","msgs-3521","msgs-3525","msgs-3807","msgs-3833","msgs-3998"],"refs":[{"pr":39,"commit":"b6e8239a7e761c10a44788d2f343102110ecd2e1"}]},
+    {"id":"H4-native","lane":"H4","state":"running","canSend":false,"unitKeys":["msgs-13676","msgs-2211","msgs-2457"],"refs":[{"pr":63,"commit":"0b79247de82b748f8d1d3d3a0a394b8edc66ec97"},{"pr":68,"commit":"8f5aaa04243b0adf2a0984d76c307d5eb45b95cb"}],"note":"Physical overlay also under independent active development; no new production group."},
+    {"id":"H4B-native","lane":"H4B","blocksLane":"H4","state":"running","canSend":false,"unitKeys":["msgs-1990","msgs-2475","msgs-2611","msgs-14396","msgs-4647","msgs-12405"],"refs":[{"pr":61,"commit":"65f039742f8de9929302607dd711c85a4a1025d7"},{"pr":67,"commit":"75ce7a9798b295e3ec9c97fc3e390339994272e5"}]},
+    {"id":"I3-native","lane":"I3","state":"running","canSend":false,"unitKeys":["msgs-2973"],"refs":[{"pr":62,"commit":"330b7207ff3e8be15fc05e5946d80aed01b08743"},{"pr":68,"commit":"8f5aaa04243b0adf2a0984d76c307d5eb45b95cb"}]},
+    {"id":"I4-native","lane":"I4","state":"completed","canSend":false,"unitKeys":["msgs-2048","msgs-1065","msgs-2153"],"refs":[{"pr":69,"commit":"2cb5ddf92620842e34056e3e144a3e3e1fdb9c07"}]},
+    {"id":"P0-last","lane":"P0","state":"failed","canSend":false,"unitKeys":[],"refs":[{"pr":19,"commit":"4d5a7f8818a6e0cbc9510f2f4c5373bc1a039a8f"}],"note":"23:10 coordinator-confirmed failure; original session cannot send. Protected scope remains protected."}
+  ],
+  "holds":[{"versionKey":"msgs-1070-classic","reason":"Appearance-mode says only 国战 while acquisition body lists both identity and 国战; independent mode conflict, not eligible until reconciled.","evidence":"Coordinator report 2026-12-27 23:10 + exact page revision 40984; public page https://wiki.biligame.com/msgs/甘夫人"}]
+}

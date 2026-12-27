@@ -1,0 +1,365 @@
+{
+  "schema": "opensha-production-smoke-receipt/1",
+  "sourceRefs": {
+    "coord": "09523af7da093e94d98c7906faf096faf236aa09",
+    "handoff": "4d5a7f8818a6e0cbc9510f2f4c5373bc1a039a8f",
+    "gate": "cf89f7466c3b8e28fa99640d2edabdfc5f427911",
+    "dispatcher": "a75f45a15aa17ef1f2d25caf551b1ffe9936a247",
+    "rework": "db19e60af40047411d97326def23c0fc7cbc59af"
+  },
+  "outputSha256": "e086bd0251cf99e954da18f7d707a74dd39cfad4d644f703548f0f82b96e3384",
+  "service": {
+    "called": false,
+    "actualAdmission": "not-queried",
+    "actualDispatch": 0,
+    "claimsWritten": 0,
+    "mediaFetched": 0,
+    "producerPassAuthority": false
+  },
+  "dispatch": {
+    "summary": {
+      "blockedAdmission": {
+        "listed": 60,
+        "candidates": 47,
+        "selected": 9,
+        "selectedVersions": 15,
+        "dispatchable": 0,
+        "deferred": 38,
+        "rejected": 13,
+        "formalAcceptance": 0
+      },
+      "simulatedAdmission": {
+        "listed": 60,
+        "candidates": 47,
+        "selected": 9,
+        "selectedVersions": 15,
+        "dispatchable": 0,
+        "deferred": 38,
+        "rejected": 13,
+        "formalAcceptance": 0
+      },
+      "actualServiceAdmission": "not-called",
+      "actualDispatch": 0,
+      "claimsWritten": 0,
+      "queues": [
+        {
+          "path": "docs/tasks/hero-bundles/next-resume/20261228-preflight.json",
+          "sha256": "edfe5b75a14a0ac5a3f3a148514dc9c58f9b57e06db70dcdfda5046e0815d8f2",
+          "blob": "407e687fd009f20831cf1c38efbdd1d2575eda91"
+        },
+        {
+          "path": "docs/tasks/hero-bundles/next-resume/20261228-preflight-batch02.json",
+          "sha256": "bd5f9cf63a14dfa0c937aec5ae866729fac8bed04fb495abf8b7f620db59b25d",
+          "blob": "b20dc3b5da2f9c97b7656472e9f15cbc4241952a"
+        },
+        {
+          "path": "docs/tasks/hero-bundles/next-resume/20261228-preflight-batch03.json",
+          "sha256": "f808edf1acb0661f72e38d93e6c78879e288a3aa003d856f78b10b755879316a",
+          "blob": "25cb0df0d1b31e9343a05b99b6842e6fecdb435d"
+        }
+      ],
+      "sourceRefs": {
+        "coord": "09523af7da093e94d98c7906faf096faf236aa09",
+        "handoff": "4d5a7f8818a6e0cbc9510f2f4c5373bc1a039a8f",
+        "gate": "cf89f7466c3b8e28fa99640d2edabdfc5f427911",
+        "dispatcher": "a75f45a15aa17ef1f2d25caf551b1ffe9936a247",
+        "rework": "db19e60af40047411d97326def23c0fc7cbc59af"
+      }
+    },
+    "selected": [
+      {
+        "unitKey": "msgs-3397",
+        "owner": "H1",
+        "claimId": "a1314c7c293c339fb8f0818b",
+        "versionKeys": [
+          "msgs-3397-classic"
+        ],
+        "dispatchable": false,
+        "admission": "simulated-available"
+      },
+      {
+        "unitKey": "msgs-2890",
+        "owner": "H1",
+        "claimId": "752ce0451aae769d4c7ef280",
+        "versionKeys": [
+          "msgs-2890-classic"
+        ],
+        "dispatchable": false,
+        "admission": "simulated-available"
+      },
+      {
+        "unitKey": "msgs-2584",
+        "owner": "H1",
+        "claimId": "a104b03b937c40cff71a3543",
+        "versionKeys": [
+          "msgs-2584-classic"
+        ],
+        "dispatchable": false,
+        "admission": "simulated-available"
+      },
+      {
+        "unitKey": "msgs-236",
+        "owner": "H2",
+        "claimId": "b2bce58fb317e8dabab92932",
+        "versionKeys": [
+          "msgs-236-classic",
+          "msgs-236-guozhan"
+        ],
+        "dispatchable": false,
+        "admission": "simulated-available"
+      },
+      {
+        "unitKey": "msgs-1753",
+        "owner": "H2",
+        "claimId": "11fddfd00c022a327837ed6b",
+        "versionKeys": [
+          "msgs-1753-classic",
+          "msgs-1753-guozhan"
+        ],
+        "dispatchable": false,
+        "admission": "simulated-available"
+      },
+      {
+        "unitKey": "msgs-1462",
+        "owner": "H2",
+        "claimId": "d36288ab76e1132939993eef",
+        "versionKeys": [
+          "msgs-1462-classic",
+          "msgs-1462-guozhan"
+        ],
+        "dispatchable": false,
+        "admission": "simulated-available"
+      },
+      {
+        "unitKey": "msgs-2224",
+        "owner": "H3",
+        "claimId": "5d82ed0e85645df5f2e51f4f",
+        "versionKeys": [
+          "msgs-2224-classic",
+          "msgs-2224-guozhan"
+        ],
+        "dispatchable": false,
+        "admission": "simulated-available"
+      },
+      {
+        "unitKey": "msgs-1983",
+        "owner": "H3",
+        "claimId": "7939e5771ae3b20b9987d6fa",
+        "versionKeys": [
+          "msgs-1983-classic",
+          "msgs-1983-guozhan"
+        ],
+        "dispatchable": false,
+        "admission": "simulated-available"
+      },
+      {
+        "unitKey": "msgs-2217",
+        "owner": "H3",
+        "claimId": "f3bf837952359b4956b11b51",
+        "versionKeys": [
+          "msgs-2217-classic",
+          "msgs-2217-guozhan"
+        ],
+        "dispatchable": false,
+        "admission": "simulated-available"
+      }
+    ],
+    "negatives": [
+      {
+        "name": "incomplete-occupancy",
+        "status": 2
+      },
+      {
+        "name": "stale-ledger-binding",
+        "status": 2
+      },
+      {
+        "name": "duplicate-session-id",
+        "status": 2
+      },
+      {
+        "name": "invalid-permission-field",
+        "status": 2
+      },
+      {
+        "name": "interrupted-lane",
+        "status": 0,
+        "result": "no-send"
+      },
+      {
+        "name": "already-occupied-proposal",
+        "status": 0,
+        "result": "no-send"
+      },
+      {
+        "name": "simulated-service-available-does-not-send",
+        "status": 0,
+        "result": "no-send"
+      },
+      {
+        "name": "changed-gate-source",
+        "status": 2
+      },
+      {
+        "name": "nonpinned-coordination-ref",
+        "status": 2
+      }
+    ]
+  },
+  "rework": {
+    "summary": {
+      "uniqueVersionKeys": 34,
+      "evidenceObservations": 49,
+      "complete": 0,
+      "ready": 0,
+      "modes": {
+        "identity": {
+          "candidate": "5ef88e2beca6aa18fc5aafda52b66f092a15cf87",
+          "summary": {
+            "total": 34,
+            "complete": 0,
+            "pending": 34,
+            "deferred": 0,
+            "ready": 0,
+            "hold": 272,
+            "exhausted": 0
+          },
+          "byGate": {
+            "voice-rights": 34,
+            "review": 34,
+            "identity-playback": 34,
+            "portrait": 34,
+            "portrait-rights": 34,
+            "voice": 34,
+            "scope": 68
+          }
+        },
+        "ranked": {
+          "candidate": "2cb5ddf92620842e34056e3e144a3e3e1fdb9c07",
+          "summary": {
+            "total": 15,
+            "complete": 0,
+            "pending": 15,
+            "deferred": 0,
+            "ready": 0,
+            "hold": 120,
+            "exhausted": 0
+          },
+          "byGate": {
+            "voice-rights": 15,
+            "ranked-playback": 15,
+            "scope": 30,
+            "portrait": 15,
+            "review": 15,
+            "portrait-rights": 15,
+            "voice": 15
+          }
+        }
+      }
+    },
+    "negatives": [
+      {
+        "name": "identity-require-complete",
+        "status": 1
+      },
+      {
+        "name": "ranked-require-complete",
+        "status": 1
+      },
+      {
+        "name": "wrong-candidate",
+        "status": 2
+      },
+      {
+        "name": "changed-roster-pin",
+        "status": 2
+      },
+      {
+        "name": "duplicate-receipt",
+        "status": 2
+      },
+      {
+        "name": "wrong-version-path",
+        "status": 2
+      },
+      {
+        "name": "changed-receipt-bytes",
+        "status": 2
+      },
+      {
+        "name": "attempt-count-cannot-authorize-pilot",
+        "status": 0,
+        "result": "hold"
+      }
+    ],
+    "heldVersionKeys": {
+      "identity": [
+        "msgs-1065-classic",
+        "msgs-12409-classic",
+        "msgs-13237-classic",
+        "msgs-13406-classic",
+        "msgs-1541-classic",
+        "msgs-17464-classic",
+        "msgs-2048-classic",
+        "msgs-2153-classic",
+        "msgs-2200-classic",
+        "msgs-2468-classic",
+        "msgs-263-classic",
+        "msgs-2762-classic",
+        "msgs-2797-classic",
+        "msgs-2828-classic",
+        "msgs-2938-classic",
+        "msgs-2973-classic",
+        "msgs-3004-classic",
+        "msgs-3101-classic",
+        "msgs-3345-classic",
+        "msgs-3439-classic",
+        "msgs-3521-classic",
+        "msgs-3525-classic",
+        "msgs-3602-classic",
+        "msgs-3670-classic",
+        "msgs-3776-classic",
+        "msgs-3807-classic",
+        "msgs-3833-classic",
+        "msgs-3956-classic",
+        "msgs-3986-classic",
+        "msgs-3990-classic",
+        "msgs-3998-classic",
+        "msgs-4084-classic",
+        "msgs-4367-classic",
+        "msgs-4743-classic"
+      ],
+      "ranked": [
+        "msgs-1065-classic",
+        "msgs-12409-classic",
+        "msgs-13237-classic",
+        "msgs-17464-classic",
+        "msgs-2048-classic",
+        "msgs-2153-classic",
+        "msgs-2973-classic",
+        "msgs-3521-classic",
+        "msgs-3525-classic",
+        "msgs-3670-classic",
+        "msgs-3807-classic",
+        "msgs-3833-classic",
+        "msgs-3998-classic",
+        "msgs-4367-classic",
+        "msgs-4743-classic"
+      ]
+    }
+  },
+  "tests": {
+    "sourceModules": {
+      "passed": 53,
+      "failed": 0
+    },
+    "sourceRealPlanner": {
+      "passed": 1,
+      "failed": 0
+    },
+    "integration": {
+      "passed": 2,
+      "failed": 0
+    }
+  }
+}
