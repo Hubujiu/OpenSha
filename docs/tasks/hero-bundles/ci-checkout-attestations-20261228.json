@@ -1,6 +1,6 @@
 {
   "schema": "opensha-ci-checkout-tree-attestations/1",
-  "checkedAt": "2026-12-27T18:08:25.535Z",
+  "checkedAt": "2026-12-27T18:10:43.333Z",
   "method": "Actual GitHub Actions checkout logs read by job ID, each exact tested synthetic merge commit and PR head fetched using Git data commit GET, compare tree SHA; no actual main merge. The result pertains to the tested exact source tree and stated job only; no whole-hero approvals, media rights or live dispatch.",
   "receipts": [
     {
@@ -170,6 +170,18 @@
       "job": 161253856868,
       "conclusion": "success",
       "scope": "846/846 code61.6s proof298.6s; exact cumulative identity 41 candidate; no media/whole hero approval"
+    },
+    {
+      "pr": "97",
+      "head": "37490a02747b3409aa095a6eea58e590249cb4ad",
+      "checkout": "67cb4e267529a05522874c8e47e5e7f4d71db8bf",
+      "headTree": "759dd4a591f988e16c1885f503c47ba80ca893cf",
+      "checkoutTree": "759dd4a591f988e16c1885f503c47ba80ca893cf",
+      "equal": true,
+      "run": 52149252457,
+      "job": 161256063503,
+      "conclusion": "success",
+      "scope": "830/830 code68.2s proof298.3s; exact historical 2024S1 Mao Jie cumulative 19 program candidate, not current ranked qualification or whole-hero approval"
     }
   ]
 }
