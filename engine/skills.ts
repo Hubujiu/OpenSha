@@ -99,7 +99,10 @@ export function afterDamage(g: Game, e: Extract<Effect, { kind: "afterDamage" }>
   const { actor, source, card, amount } = e;
   const p = g.players[actor];
   if(!e.reaction) {
-    if(g.scenario.training)markDream(g,p,source,amount);
+    if(g.scenario.training){
+      (g.settledHits??=[]).push({source,target:actor,amount});
+      markDream(g,p,source,amount);
+    }
     trace(g, { point: "伤害后", actor, target: source, amount, card });
     // Each prompt suspends the resolver. Re-evaluate the next reaction
     // only after the previous choice (and all its consequences) settles.

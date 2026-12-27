@@ -67,6 +67,9 @@ run_cmd do
 #print axioms OpenSha.Contest.Replay.victory_sound
 #print axioms OpenSha.Laboratory.step_sound
 #print axioms OpenSha.Patterns.suit_unique
+#print axioms OpenSha.Injury.paid
+#print axioms OpenSha.Injury.conserved
+#print axioms OpenSha.Laboratory.injury_checked
 #print axioms OpenSha.Sentence.stable
 #print axioms OpenSha.Sentence.immediate
 #print axioms OpenSha.Sentence.creditor

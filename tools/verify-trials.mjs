@@ -219,6 +219,18 @@ export function verifyTrials(runner,work) {
   reject(wind,v=>v.steps[fog].next.sky.wind=3,"wind silently redirected");
   reject(wind,v=>v.steps[fog].next.starts.push(0),"weather after owner return");
   const fate=record(["关羽·神","司马懿","郭嘉","张飞"],1);
+  const injury=fate.steps.findIndex(e=>e.next.hits.length);
+  const held=fate.steps.findIndex(e=>e.next.waitingHits.length);
+  const paidHit=fate.steps.findIndex(e=>e.next.settledHits.length);
+  assert.ok(injury>=0 && held>=0 && paidHit>=0,"Exercise actual, suspended and settled damage");
+  reject(fate,v=>v.initial.hits.push({source:null,target:1,amount:1}),"unpaid opening damage");
+  reject(fate,v=>v.steps[injury].next.hits[0].amount++,"inflated damage");
+  reject(fate,v=>v.steps[injury].next.hits[0].source=4,"unseated source of damage");
+  reject(fate,v=>v.steps[held].next.waitingHits.pop(),"lost pending damage");
+  reject(fate,v=>{
+    const hits=v.steps[paidHit].next.settledHits;
+    hits.push(hits[0]);
+  },"repeated damage settlement");
   const accuse=fate.steps.findIndex(e=>e.next.fate?.stage==="chosen");
   const execute=fate.steps.findIndex(e=>e.next.fate?.stage==="dead");
   assert.ok(accuse>=0 && execute>accuse && fate.steps[execute].next.fate.target===1,"Exercise nightmare verdict");

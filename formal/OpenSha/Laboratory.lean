@@ -1,3 +1,4 @@
+import OpenSha.Injury
 import OpenSha.Contest
 import OpenSha.Endowment
 import OpenSha.Defiance
@@ -121,6 +122,9 @@ theorem no_revival {c : Defiance.Evidence} {a b : Body} (h : follows c a b) (dea
   · exact Endowment.no_revival (by simp [Body.vitals,dead]) eq
 
 structure Snapshot where
+  hits : List Injury.Hit
+  waitingHits : List Injury.Hit
+  settledHits : List Injury.Hit
   rotated : Option Nat
   camp : Option Camp.Token
   camps : List Camp.Receipt
@@ -307,6 +311,7 @@ def rotation (before : Option Snapshot) (t : Snapshot) :=
 
 def opening (r : Record) :=
   let s := r.initial
+  s.hits.isEmpty && s.waitingHits.isEmpty && s.settledHits.isEmpty &&
   rotation none s && camping s s r.initialMoves none && s.sky.isNone && (s.seats.zipIdx.all fun (p,i) =>
     p.name != "诸葛亮·神" || s.locations.count (Attachments.slot i) == 7) &&
     s.fate.isNone && s.verdictAt.isNone && s.queued == 0 && s.seats.all (·.nightmares == 0) &&
@@ -403,8 +408,12 @@ def sacrifice (s : Snapshot) (e : Step) :=
     paid.length == (if invoked then 1 else 0) &&
       paid.all (fun c => c.bonus == 0 || b.changes.any (fun d => d.kind == 1 && d.amount == 3))
 
+def injuries (s t : Snapshot) :=
+  Injury.payments (t.seats.map Body.changes) t.hits &&
+    Injury.balance (s.waitingHits ++ t.hits) t.waitingHits t.settledHits (t.result != 0)
+
 def constraints (s : Snapshot) (e : Step) :=
-  sky s e && sacrifice s e && camping s e.next e.moves s.camp && rotation (some s) e.next
+  sky s e && sacrifice s e && camping s e.next e.moves s.camp && rotation (some s) e.next && injuries s e.next
 
 def abilities (s : Snapshot) (e : Step) :=
   loss s e.next && declarations s e && borrowed s e.next && patternsPaid s e && sentence s e
@@ -467,7 +476,7 @@ theorem ability_steps {s : Snapshot} {e : Step} (h : accepts s e) :
     ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp h).2).1
 
 theorem constraint_steps {s : Snapshot} {e : Step} (h : accepts s e) :
-    sky s e ∧ sacrifice s e ∧ camping s e.next e.moves s.camp ∧ rotation (some s) e.next := by
+    sky s e ∧ sacrifice s e ∧ camping s e.next e.moves s.camp ∧ rotation (some s) e.next ∧ injuries s e.next := by
   simpa only [constraints,Bool.and_eq_true,and_assoc] using
     ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp h).2).2
 
@@ -478,7 +487,10 @@ theorem camp_checked {s : Snapshot} {e : Step} (h : accepts s e) :
     camping s e.next e.moves s.camp := (constraint_steps h).2.2.1
 
 theorem rotation_checked {s : Snapshot} {e : Step} (h : accepts s e) :
-    rotation (some s) e.next := (constraint_steps h).2.2.2
+    rotation (some s) e.next := (constraint_steps h).2.2.2.1
+
+theorem injury_checked {s : Snapshot} {e : Step} (h : accepts s e) :
+    injuries s e.next := (constraint_steps h).2.2.2.2
 
 theorem heavy_cost {s : Snapshot} {e : Step} {i : Nat} {a b : Body} {p : Patterns.Cost}
     (ok : accepts s e) (member : ((a,b),i) ∈ (s.seats.zip e.next.seats).zipIdx)

@@ -1,3 +1,4 @@
+import type { Hit } from "./abilities/injury.ts";
 import type { LinkedEffect } from "./abilities/chain.ts";
 import type { Camp,CampEvent,CampJob } from "./abilities/camp.ts";
 import type { Tribute } from "./abilities/tribute.ts";
@@ -294,6 +295,8 @@ export interface Game {
   players: Player[];
   edits: Edit[][];
   changes: Delta[][];
+  hits?:Hit[];
+  settledHits?:Hit[];
   tokens?: FruitChange[];
   thresholds?:Partial<Record<Seat,number>>;
   modes: number[];
