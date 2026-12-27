@@ -34,10 +34,11 @@ export function replacement(width: number, saved: string, begin: () => void, bac
     <View style={{ ...panel, width: Math.min(418, width - 24), padding: 22, gap: 16 }}>
       <Text style={{ color: gold, fontFamily: brush, fontSize: 28 }}>开始新的对局？</Text>
       <Text style={{ color: ivory, fontSize: 16, lineHeight: 25 }}>
-        {saved + " 尚未结束。选定新武将后将覆盖这份存档。"}
+        {saved ? saved + " 尚未结束。选定新武将后将覆盖这份存档。"
+          : "无法读取本机存档。完成选将后，新局首次保存成功时会覆盖已有的存档。"}
       </Text>
       <View class="flex-row justify-between">
-        {button("keep","保留上局",back,true)}
+        {button("keep",saved?"保留上局":"返回",back,true)}
         {button("replace","继续选将",begin)}
       </View>
     </View>
