@@ -53,7 +53,12 @@ function cover(q:Prompt,veil:{card:number;face:number}):Prompt {
 export function perspective(g: Game, viewer: Seat): Perspective {
   if(!Number.isSafeInteger(viewer) || !g.players[viewer]) throw new Error("Unknown seat");
   const q = g.prompt && g.veil && g.oath?.actor!==viewer?cover(g.prompt,g.veil):g.prompt;
-  const measure=distances(g);
+  // A draft pick can modify any seat's distance, reach or hand limit.
+  // Remove private picks before querying modifiers, including the deputy.
+  const publicFirst=!g.contest || g.scenario.contest==="court";
+  const stats=g.draft ? {...g,players:g.players.map(p=>
+    p.seat===viewer || publicFirst && p.seat===g.first ? p : {...p,general:undefined,partner:undefined})} : g;
+  const measure=distances(stats);
   const view:Perspective={
     ...(g.contest ? {contest:contestView(g,viewer)} : {}),
     ...(g.camp?{camp:{...g.camp}}:{}),
@@ -67,13 +72,13 @@ export function perspective(g: Game, viewer: Seat): Perspective {
     storage: [...g.players[viewer].storage],
     hand: [...g.players[viewer].hand], remaining: g.drawPile.length, discarded: g.discardPile.length,
     discardPile: [...g.discardPile], market: [...g.market],
-    players: g.players.map(({hand,storage,...p}) => {
+    players: stats.players.map(({hand,storage,...p}) => {
       const known=g.contest ? knowsTeam(g,viewer,p.seat) :
         p.seat===viewer || p.seat===g.first || p.life==="dead" || g.result!==null;
-      const hide=p.seat!==viewer && (g.draft ? (!!g.contest && g.scenario.contest!=="court") || p.seat!==g.first : p.concealed && !known);
-      const original=g.players[p.seat];
+      const hide=p.seat!==viewer && p.concealed && !known;
+      const original=stats.players[p.seat];
       const hidden=p.seat!==viewer && privateFields(original);
-      return {...p,...(hidden?{fields:undefined,fieldCount:p.fields?.length}:{}),range:attackRange(g,original),limit:turnLimit(g,original),stored:storage.length,handSize:hand.length,distance:measure(viewer,p.seat),
+      return {...p,...(hidden?{fields:undefined,fieldCount:p.fields?.length}:{}),range:attackRange(stats,original),limit:turnLimit(stats,original),stored:storage.length,handSize:hand.length,distance:measure(viewer,p.seat),
         team:g.contest && !known ? -1 : p.team,role:known?p.role:undefined,
         general:hide?undefined:p.general,partner:hide?undefined:p.partner};
     }),
