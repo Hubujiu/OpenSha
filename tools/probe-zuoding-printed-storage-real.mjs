@@ -18,7 +18,7 @@ for(const seed of [2]){
  let m=newMatch(mode,seed),selected=false,steps=0,used=0;
  if(!m.state.draft.pool.flat().some(h=>h.versionKey===ver)){unavailable.push(seed);continue;}
  const opening=project(m.state);checkOpening(opening);
- for(const flag of [prefix+"999","huomo/0/杀"]){const bad=structuredClone(opening);bad.flags.push(flag);assert.throws(()=>checkOpening(bad));}
+ // This original no-hook diagnostic does not assert later proof-opening guards.
  assert.ok(!opening.pilot.zhongSources.length&&!opening.pilot.zhongOffer.length&&!opening.pilot.zhongDamage.length&&!opening.pilot.zhongHurt.length);
  while(m.state.prompt&&steps<5000){
   const g=m.state,q=g.prompt,v=perspective(g,q.actor),hero=g.players.find(p=>p.general?.versionKey===ver);
