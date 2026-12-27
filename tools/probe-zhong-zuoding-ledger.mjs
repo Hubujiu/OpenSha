@@ -7,7 +7,7 @@ import {pilotIdentity} from "../standard/hero-pilot.ts";
 import {zuodingLedger} from "../engine/abilities/h4c-zhong-zuoding-check.ts";
 import {zuodingSkill,huomoSkill} from "../engine/abilities/h4c-zhong-binding.ts";
 const ver="msgs-2593-classic",mode=pilotIdentity(5,ver),prefix=zuodingSkill.key+"/seen/";
-const counts={games:0,steps:0,queued:0,checked:0,offered:0,blocked:0,accepted:0,declined:0,draw1:0,draw0:0,restores:0,hostReject:0,damage:0,crossPhaseDamage:0,playDamage:0,otherDamage:0,multiTarget:0,bothSafe:0,ownerSafeTargetHurt:0,ownerHurtTargetSafe:0,bothHurt:0,distinctBothHurt:0};
+const counts={games:0,steps:0,queued:0,checked:0,offered:0,blocked:0,accepted:0,declined:0,draw1:0,draw0:0,restores:0,hostReject:0,damage:0,crossPhaseDamage:0,playDamage:0,otherDamage:0,multiTarget:0,bothSafe:0,ownerSafeTargetHurt:0,ownerHurtTargetSafe:0,bothHurt:0,distinctBothHurt:0,checkedBeforeDamage:0,checkedBeforeHealth:0,playEntryDamage:0,delayedCheck:0};
 const cases=[],negative=[],seen=new Set(),samples={},rows=[],unavailable=[];
 const reject=(label,pair,mutate)=>{if(seen.has(label))return;const bad=structuredClone(pair);mutate(bad);assert.equal(zuodingLedger(bad.before,bad.entry.next,bad.entry.action),false,label);seen.add(label);negative.push({label,pair:bad});};
 for(const seed of [1,2,6,8,...Array.from({length:28},(_,i)=>i+9)]){
@@ -40,6 +40,7 @@ for(const seed of [1,2,6,8,...Array.from({length:28},(_,i)=>i+9)]){
   const z=next.pilot;cases.push(p);
   if(z.zhongDamage.length){
     counts.damage+=z.zhongDamage.length;counts.playDamage+=z.zhongDamage.filter(x=>x.phase===3).length;counts.otherDamage+=z.zhongDamage.filter(x=>x.phase!==3).length;
+    if(next.phase===3&&(before.phase!==3||before.turn!==next.turn))counts.playEntryDamage++;
     if(before.phase!==next.phase||before.turn!==next.turn){counts.crossPhaseDamage++;samples.crossPhase??={seed,revision:g.revision,oldPhase:before.phase,newPhase:next.phase,oldTurn:before.turn,newTurn:next.turn,damage:z.zhongDamage,ticks:next.ticks};}
     reject("missing-damage",p,b=>b.entry.next.pilot.zhongDamage.pop());
     reject("forged-damage-amount",p,b=>b.entry.next.pilot.zhongDamage[0].amount++);
@@ -47,13 +48,16 @@ for(const seed of [1,2,6,8,...Array.from({length:28},(_,i)=>i+9)]){
   }
   if(next.phase===3&&z.zhongHurt.length)reject("forged-hurt",p,b=>b.entry.next.pilot.zhongHurt=[]);
   if(z.zhongQueued.length){
-   counts.queued++;reject("wrong-source-card",p,b=>b.entry.next.pilot.zhongQueued[0].card=(b.entry.next.pilot.zhongQueued[0].card+1)%162);
+   counts.queued++;
+   if(z.zhongChecked.length&&z.zhongOffer.length)reject("omit-entire-opportunity",p,b=>{b.entry.next.pilot.zhongQueued=[];b.entry.next.pilot.zhongConsumed=[];b.entry.next.pilot.zhongChecked=[];b.entry.next.pilot.zhongOffer=[];b.entry.next.pilot.zhongSources=[];});
+   reject("wrong-source-card",p,b=>b.entry.next.pilot.zhongQueued[0].card=(b.entry.next.pilot.zhongQueued[0].card+1)%162);
    reject("wrong-source-token",p,b=>b.entry.next.pilot.zhongQueued[0].token++);
    reject("wrong-source-owner",p,b=>b.entry.next.pilot.zhongQueued[0].owner=b.entry.next.pilot.zhongQueued[0].source);
    reject("missing-source",p,b=>b.entry.next.pilot.zhongQueued=[]);
   }
   for(const w of z.zhongChecked){
-   counts.checked++;if(w.offered)counts.offered++;else counts.blocked++;
+   counts.checked++;if(w.damageCount)counts.checkedBeforeDamage++;if(w.vitals.some(n=>n>0))counts.checkedBeforeHealth++;if(w.token!==action.stamp)counts.delayedCheck++;
+   if(w.offered)counts.offered++;else counts.blocked++;
    if(w.targets.length>1){counts.multiTarget++;reject("multi-target-omission",p,b=>b.entry.next.pilot.zhongChecked[0].targets.pop());}
    for(const target of w.alive){
     const own=w.hurt.includes(w.owner),hit=w.hurt.includes(target);

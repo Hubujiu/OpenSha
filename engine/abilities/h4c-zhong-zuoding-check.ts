@@ -46,6 +46,10 @@ function targets(s:Frame,c:Command,id:number){
  if(name==="借刀杀人")return c.targets.slice(0,1);
  return c.targets.length?c.targets:[c.actor];
 }
+function queueRequired(s:Frame,c:Command){
+ return s.phase===3&&s.owner===c.actor&&c.kind===2&&c.choice===0&&c.name===""&&c.costs.length===1&&
+  catalog[c.costs[0]]?.[2]===0&&s.people.some((p,i)=>p.general===ver&&p.life===0&&i!==c.actor)&&targets(s,c,c.costs[0]).length>0;
+}
 function queueOK(s:Frame,t:Frame,c:Command,z:ZhongSource){
  return z.turn===s.turn&&s.phase===3&&s.owner===c.actor&&z.source===c.actor&&z.owner!==z.source&&
   s.people[z.owner]?.general===ver&&s.people[z.owner]?.life===0&&z.token===c.stamp&&c.kind===2&&c.choice===0&&c.name===""&&
@@ -69,7 +73,7 @@ function stockAt(s:Frame,t:Frame,at:number){
 export function zuodingLedger(s:Frame,t:Frame,c:Command):boolean{
  if(!damageOK(s,t))return false;
  const before=s.pilot,after=t.pilot;
- if(after.zhongQueued.length>1||after.zhongConsumed.length>1||after.zhongChecked.length!==after.zhongConsumed.length||
+ if(after.zhongQueued.length!==Number(queueRequired(s,c))||after.zhongConsumed.length>1||after.zhongChecked.length!==after.zhongConsumed.length||
    before.zhongOffer.length>1||after.zhongOffer.length>1||after.zhongJournal.length>1)return false;
  if(!after.zhongQueued.every(z=>queueOK(s,t,c,z)))return false;
  let pending=[...before.zhongSources,...after.zhongQueued];
@@ -92,7 +96,7 @@ export function zuodingLedger(s:Frame,t:Frame,c:Command):boolean{
   if(!eq(w.eligible,expected)||w.offered!==(expected.length>0)||menu)return false;
   if(w.offered)menu=offer(w);
  }
- if(!eq(pending,after.zhongSources))return false;
+ if(!eq(pending,after.zhongSources)||pending.some(z=>!t.resolving.includes(z.card)))return false;
  let flag:string|undefined;
  if(after.zhongJournal.length){
   const j=after.zhongJournal[0];
@@ -112,5 +116,5 @@ export function zuodingLedger(s:Frame,t:Frame,c:Command):boolean{
  const old=s.flags.filter(f=>f.startsWith(prefix)),now=t.flags.filter(f=>f.startsWith(prefix));
  const expected=t.turn!==s.turn?[]:flag?[...old,flag]:old;
  return new Set(old).size===old.length&&eq(now,expected)&&eq(menu?[menu]:[],after.zhongOffer)&&
-  (!menu||t.prompt===2&&t.actor===menu.owner&&t.count===menu.eligible.length+1);
+  (!menu||t.prompt===2&&t.actor===menu.owner&&t.count===menu.eligible.length+1&&t.resolving.includes(menu.card));
 }

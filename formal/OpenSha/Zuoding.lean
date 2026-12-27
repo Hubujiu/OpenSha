@@ -57,6 +57,14 @@ def targets (s : Frame) (c : Command) (id : Nat) : List Nat :=
   else if face == "借刀杀人" then c.targets.take 1
   else if c.targets.isEmpty then [c.actor] else c.targets
 
+def queueRequired (s : Frame) (c : Command) : Bool :=
+  s.phase == 3 && s.owner == c.actor && c.kind == 2 && c.choice == 0 && c.name == "" &&
+  (match c.costs with
+   | [id] => id < Deck.size && (Deck.card id).suit == 0 &&
+      s.people.zipIdx.any (fun (p,i) => p.general == version && p.life == 0 && i != c.actor) &&
+      !(targets s c id).isEmpty
+   | _ => false)
+
 def queueOK (s t : Frame) (c : Command) (z : ZhongSource) : Bool :=
   z.turn == s.turn && s.phase == 3 && s.owner == c.actor && z.source == c.actor && z.owner != z.source &&
   (s.people[z.owner]?).any (fun p => p.general == version && p.life == 0) &&
@@ -120,15 +128,15 @@ def markers (s t : Frame) (added : Option String) : Bool :=
 def menuFinal (s t : Frame) (c : Command) (menu : Option ZhongOffer) : Bool :=
   match t.pilot.zhongJournal, s.pilot.zhongOffer, menu with
   | [], [], none => t.pilot.zhongOffer.isEmpty && markers s t none
-  | [], [], some w => t.pilot.zhongOffer == [w] && t.prompt == 2 && t.actor == w.owner && t.count == w.eligible.length+1 && markers s t none
+  | [], [], some w => t.pilot.zhongOffer == [w] && t.prompt == 2 && t.actor == w.owner && t.count == w.eligible.length+1 && t.resolving.contains w.card && markers s t none
   | [j], [old], some w => old == w && checkChoice s t c w j && t.pilot.zhongOffer.isEmpty && markers s t (some (flag j.sourceSeq))
   | _, _, _ => false
 
 def ledgerMatches (s t : Frame) (c : Command) : Bool :=
   damageOK s t && s.pilot.zhongOffer.length <= 1 &&
-  t.pilot.zhongQueued.length <= 1 && t.pilot.zhongQueued.all (queueOK s t c) &&
+  t.pilot.zhongQueued.length == (queueRequired s c).toNat && t.pilot.zhongQueued.all (queueOK s t c) &&
   (let pending := s.pilot.zhongSources ++ t.pilot.zhongQueued
-   decide (pending.map sourceKey).Nodup &&
+   decide (pending.map sourceKey).Nodup && t.pilot.zhongSources.all (fun z => t.resolving.contains z.card) &&
    (match t.pilot.zhongConsumed, t.pilot.zhongChecked with
     | [], [] => pending == t.pilot.zhongSources && menuFinal s t c s.pilot.zhongOffer.head?
     | [used], [w] => pending.contains used && pending.erase used == t.pilot.zhongSources &&
