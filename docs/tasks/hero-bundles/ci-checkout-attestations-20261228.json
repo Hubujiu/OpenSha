@@ -1,6 +1,6 @@
 {
   "schema": "opensha-ci-checkout-tree-attestations/1",
-  "checkedAt": "2026-12-28T07:21:00+08:00",
+  "checkedAt": "2026-12-28T07:30:00+08:00",
   "method": "Actual GitHub Actions checkout logs read by job ID, each exact tested synthetic merge commit and PR head fetched using Git data commit GET, compare tree SHA; no actual main merge. The result pertains to the tested exact source tree and stated job only; no whole-hero approvals, media rights or live dispatch.",
   "receipts": [
     {
@@ -578,6 +578,18 @@
       "job": 161374313945,
       "conclusion": "success",
       "scope": "868/868 code68.0 proof383.6 art1.4; 6 Jianshu actual matches 1181, 18/5/5 controls. Historical superseded candidate: real old-state mutation bug reproduced run52186397093; corrected branch not yet standard. NOT a current acceptance."
+    },
+    {
+      "pr": "137",
+      "head": "73dddb230fd3978558c694fdd50ce17708c73d67",
+      "checkout": "bdf231bc677017af91a0baa404531034f8366bb1",
+      "headTree": "fed74fc94ec819073145824d12af70298b0d817d",
+      "checkoutTree": "fed74fc94ec819073145824d12af70298b0d817d",
+      "equal": true,
+      "run": 52187167911,
+      "job": 161378149160,
+      "conclusion": "success",
+      "scope": "868/868 code77.2s proof446.9s art1.7s; current corrected isolated Jianshu six actual complete 1181, 18 typed rejects, 5scope/5decoder; 1181 retained previous-state checks, 5 actual fork isolation, 10 stale rejects, original six hashes unchanged; not whole SP Jia Xu or media approval"
     }
   ]
 }
