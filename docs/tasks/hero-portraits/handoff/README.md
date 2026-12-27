@@ -7,7 +7,7 @@
 ## 保留与交接
 
 - [原会话保留 75 项](retained-75.csv)，仅 C11 至 C13 的 75 个经典版。10:16 UTC 的快照含 66 项首轮对照、3 项在制和 6 项缺完整原画。11:15 UTC 已完成 69 项的首轮对照和 112×160 预览，仍需核对分层、差异及许可。原快照保留不变。正式交付为 0。
-- [交接范围 656 项](pending-656.csv)在原会话均未开画，原会话已停止这部分工作。没有需移交的在制画稿，也没有需重做的选稿。原会话同意按下表整体交接。按[首轮确认](https://github.com/Hubujiu/OpenSha/pull/15#issuecomment-8117807716)和[协调账本 aed1d85](https://github.com/Hubujiu/OpenSha/blob/aed1d85ee7b5bc8393338bc1431672cbcb880210/docs/tasks/hero-bundles/roster.csv)，**已释放 44 项，仍锁定 612 项**。文件名保留最初待交接总数，当前状态以每行的 `claim_state` 和 `release` 为准。未完成交接的键不由新组抢做。
+- [交接范围 656 项](pending-656.csv)在原会话均未开画，原会话已停止这部分工作。没有需移交的在制画稿，也没有需重做的选稿。原会话同意按下表整体交接。按[首轮确认](https://github.com/Hubujiu/OpenSha/pull/15#issuecomment-8117807716)和[协调账本 de0487d](https://github.com/Hubujiu/OpenSha/blob/de0487d020679e1aa6cb2b84a5164f3cdd828000/docs/tasks/hero-bundles/roster.csv)，**已释放 47 项，仍锁定 609 项**。文件名保留最初待交接总数，当前状态以每行的 `claim_state` 和 `release` 为准。未完成交接的键不由新组抢做。
 - 同一页面组可以有多个版本。P0 的 26 个其他模式版本仍在交接表内，不能按页面相同推定这 26 项已经交给本会话。
 
 | 拟交接组 | 涉及页面组 | 版本键 | 文件已核 | 缺图或占位 | 版本待核 | 范围待核 |
@@ -81,6 +81,14 @@
 - H3 在 [C21](../batches/C21.csv) 接手SP贾诩 `msgs-1190-classic`、文聘 `msgs-2768-classic`、SP庞德 `msgs-2200-classic`，状态为 `claimed-pilot`。
 
 截至本轮累计释放 44 项（H1 22、H2 19、H3 3）。另有 LEGACY 100、P0 26、H1 112、H2 112、H3 131、H4 131 共 612 项保持 `transfer-pending`，待协调方确认。
+
+## H1 第七批释放
+
+本次按[协调方逐键确认](https://github.com/Hubujiu/OpenSha/blob/de0487d020679e1aa6cb2b84a5164f3cdd828000/docs/tasks/hero-bundles/README.md)核对 3 个版本。原会话均未开画。
+
+- H1 在 [C14](../batches/C14.csv) 接手魑 `msgs-16298-classic`、黑无常 `msgs-16332-classic`、界严颜 `msgs-16945-classic`，状态为 `claimed-batch-07`。
+
+截至本轮累计释放 47 项（H1 25、H2 19、H3 3）。另有 LEGACY 100、P0 26、H1 109、H2 112、H3 131、H4 131 共 609 项保持 `transfer-pending`，待协调方确认。
 
 ## 核对与保存
 
