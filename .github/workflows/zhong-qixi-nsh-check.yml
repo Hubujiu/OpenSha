@@ -1,0 +1,42 @@
+name: Zhong Qixi exact source ownership NSH check
+on:
+  push:
+    branches: ['dot/zhong-qixi-nsh-check-ci']
+    paths: ['.github/workflows/zhong-qixi-nsh-check.yml']
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ba12970b9c08bcd1692014bcf2839f812b5ddfe7
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+            tests
+            style-review
+            art
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Install repository-pinned NSH
+        run: ./tools/ci/install.ps1 -Job code
+      - name: Actual pinned NSH typecheck
+        run: |
+          if ((git rev-parse HEAD) -ne 'ba12970b9c08bcd1692014bcf2839f812b5ddfe7') { throw "wrong candidate" }
+          git rev-parse HEAD 'HEAD^{tree}'
+          nsh.exe --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          nsh.exe check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git diff --exit-code HEAD
