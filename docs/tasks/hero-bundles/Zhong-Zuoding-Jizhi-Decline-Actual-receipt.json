@@ -1,0 +1,890 @@
+{
+  "candidate": "86a59a53fb77b8f9be4a23348cc6d92353aabde2",
+  "tree": "cc0dea7e5ad71d2390187317f8d425821b0a5076",
+  "push": "a8c15d3f9c366f32b7117897a1de7f5192f6a902",
+  "run": 52183720577,
+  "job": 161366984352,
+  "actual": {
+    "seed": 29,
+    "stamp": 18,
+    "command": {
+      "name": "",
+      "stamp": 18,
+      "actor": 2,
+      "kind": 0,
+      "choice": 1,
+      "costs": [],
+      "targets": []
+    },
+    "prompt": {
+      "kind": "pick",
+      "title": "集智",
+      "actor": 2
+    },
+    "sourceCommand": {
+      "name": "",
+      "stamp": 17,
+      "actor": 2,
+      "kind": 2,
+      "choice": 0,
+      "costs": [
+        123
+      ],
+      "targets": []
+    },
+    "sourceQueued": [
+      {
+        "owner": 1,
+        "source": 2,
+        "card": 123,
+        "targets": [
+          3,
+          4,
+          0,
+          1
+        ],
+        "token": 17,
+        "turn": 3
+      }
+    ],
+    "sourceMoves": [
+      {
+        "id": 123,
+        "src": 11,
+        "dst": 2,
+        "bottom": false
+      }
+    ],
+    "priorPending": [
+      {
+        "owner": 1,
+        "source": 2,
+        "card": 123,
+        "targets": [
+          3,
+          4,
+          0,
+          1
+        ],
+        "token": 17,
+        "turn": 3
+      }
+    ],
+    "priorHurt": [],
+    "priorPhase": 3,
+    "priorTurn": 3,
+    "priorResolving": [
+      123
+    ],
+    "checked": {
+      "owner": 1,
+      "source": 2,
+      "card": 123,
+      "targets": [
+        3,
+        4,
+        0,
+        1
+      ],
+      "token": 17,
+      "turn": 3,
+      "sourceSeq": 47,
+      "eligible": [
+        3,
+        4,
+        0,
+        1
+      ],
+      "hurt": [],
+      "alive": [
+        3,
+        4,
+        0,
+        1
+      ],
+      "checkedSeq": 47,
+      "offered": true,
+      "at": 0,
+      "damageCount": 0,
+      "moveCount": 0,
+      "vitals": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "offer": [
+      {
+        "owner": 1,
+        "source": 2,
+        "card": 123,
+        "targets": [
+          3,
+          4,
+          0,
+          1
+        ],
+        "token": 17,
+        "turn": 3,
+        "sourceSeq": 47,
+        "eligible": [
+          3,
+          4,
+          0,
+          1
+        ]
+      }
+    ],
+    "consumed": [
+      {
+        "owner": 1,
+        "source": 2,
+        "card": 123,
+        "targets": [
+          3,
+          4,
+          0,
+          1
+        ],
+        "token": 17,
+        "turn": 3
+      }
+    ],
+    "actualDamage": [],
+    "actualHealth": [
+      [],
+      [],
+      [],
+      [],
+      []
+    ],
+    "ticks": [],
+    "moves": [],
+    "sourceEvent": {
+      "type": "play",
+      "actor": 2,
+      "card": 123,
+      "target": null,
+      "seq": 47,
+      "turn": 3
+    },
+    "nextPrompt": {
+      "kind": "pick",
+      "title": "佐定 · 选择摸牌者",
+      "actor": 1
+    },
+    "sourcePendingPrompt": 2,
+    "blockerOptions": [
+      {
+        "label": "发动",
+        "priority": 1,
+        "steps": [
+          {
+            "kind": "bus",
+            "frame": {
+              "op": "answer",
+              "event": {
+                "point": "使用时",
+                "actor": 2,
+                "target": null,
+                "name": "南蛮入侵",
+                "family": "锦囊",
+                "amount": 0,
+                "card": 123
+              },
+              "key": {
+                "owner": 2,
+                "id": 2
+              },
+              "yes": true,
+              "body": {
+                "seq": {
+                  "rest": {
+                    "act": {
+                      "effect": {
+                        "draw": {
+                          "who": "owner",
+                          "n": 1
+                        }
+                      }
+                    }
+                  },
+                  "first": {
+                    "act": {
+                      "effect": "announce"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "label": "放弃",
+        "priority": 0,
+        "steps": [
+          {
+            "kind": "bus",
+            "frame": {
+              "op": "answer",
+              "event": {
+                "point": "使用时",
+                "actor": 2,
+                "target": null,
+                "name": "南蛮入侵",
+                "family": "锦囊",
+                "amount": 0,
+                "card": 123
+              },
+              "key": {
+                "owner": 2,
+                "id": 2
+              },
+              "yes": false,
+              "body": "skip"
+            }
+          }
+        ]
+      }
+    ],
+    "blockerGeneral": "黄月英",
+    "blockerJournal": [
+      {
+        "begin": {
+          "initial": {
+            "people": [
+              {
+                "alive": true,
+                "hp": 4,
+                "cap": 4,
+                "hand": 3,
+                "general": "华佗",
+                "equipment": [],
+                "skills": [
+                  "急救",
+                  "青囊"
+                ],
+                "silenced": false,
+                "linked": false,
+                "faceDown": false,
+                "partner": ""
+              },
+              {
+                "alive": true,
+                "hp": 3,
+                "cap": 3,
+                "hand": 4,
+                "general": "msgs-2593-classic",
+                "equipment": [
+                  "藤甲"
+                ],
+                "skills": [
+                  "msgs-2593-classic/sk-2658",
+                  "msgs-2593-classic/sk-2659"
+                ],
+                "silenced": false,
+                "linked": false,
+                "faceDown": false,
+                "partner": ""
+              },
+              {
+                "alive": true,
+                "hp": 3,
+                "cap": 3,
+                "hand": 4,
+                "general": "黄月英",
+                "equipment": [],
+                "skills": [
+                  "集智",
+                  "奇才"
+                ],
+                "silenced": false,
+                "linked": false,
+                "faceDown": false,
+                "partner": ""
+              },
+              {
+                "alive": true,
+                "hp": 4,
+                "cap": 4,
+                "hand": 4,
+                "general": "吕布",
+                "equipment": [],
+                "skills": [
+                  "无双"
+                ],
+                "silenced": false,
+                "linked": false,
+                "faceDown": false,
+                "partner": ""
+              },
+              {
+                "alive": true,
+                "hp": 4,
+                "cap": 4,
+                "hand": 4,
+                "general": "张飞",
+                "equipment": [],
+                "skills": [
+                  "咆哮"
+                ],
+                "silenced": false,
+                "linked": false,
+                "faceDown": false,
+                "partner": ""
+              }
+            ],
+            "anchor": 2,
+            "turn": 3,
+            "extra": false,
+            "marks": [],
+            "stopped": false,
+            "stock": 141,
+            "processing": [
+              123
+            ],
+            "extras": []
+          },
+          "event": {
+            "point": "使用时",
+            "actor": 2,
+            "target": null,
+            "name": "南蛮入侵",
+            "family": "锦囊",
+            "amount": 0,
+            "card": 123
+          }
+        }
+      },
+      {
+        "step": {
+          "label": {
+            "automatic": {
+              "note": {
+                "opened": {
+                  "event": {
+                    "point": "使用时",
+                    "actor": 2,
+                    "target": null,
+                    "name": "南蛮入侵",
+                    "family": "锦囊",
+                    "amount": 0,
+                    "card": 123
+                  },
+                  "anchor": 2,
+                  "keys": [
+                    {
+                      "owner": 2,
+                      "id": 2
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "step": {
+          "label": {
+            "automatic": {
+              "note": {
+                "entered": {
+                  "key": {
+                    "owner": 2,
+                    "id": 2
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "afterBlockerJournal": [
+      {
+        "step": {
+          "label": {
+            "answer": {
+              "key": {
+                "owner": 2,
+                "id": 2
+              },
+              "yes": false
+            }
+          }
+        }
+      },
+      {
+        "step": {
+          "label": {
+            "automatic": {
+              "note": {
+                "returned": {
+                  "key": {
+                    "owner": 2,
+                    "id": 2
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "step": {
+          "label": {
+            "automatic": {
+              "note": {
+                "closed": {
+                  "event": {
+                    "point": "使用时",
+                    "actor": 2,
+                    "target": null,
+                    "name": "南蛮入侵",
+                    "family": "锦囊",
+                    "amount": 0,
+                    "card": 123
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "finish"
+    ],
+    "blockerRules": [
+      {
+        "requireAll": [
+          {
+            "isActor": {
+              "who": "owner"
+            }
+          },
+          {
+            "family": {
+              "name": "锦囊"
+            }
+          }
+        ],
+        "replace": null,
+        "point": "使用时",
+        "order": {
+          "priority": 0,
+          "layer": 0,
+          "later": false
+        },
+        "id": 2,
+        "body": {
+          "ask": {
+            "yes": {
+              "seq": {
+                "rest": {
+                  "act": {
+                    "effect": {
+                      "draw": {
+                        "who": "owner",
+                        "n": 1
+                      }
+                    }
+                  }
+                },
+                "first": {
+                  "act": {
+                    "effect": "announce"
+                  }
+                }
+              }
+            },
+            "no": "skip"
+          }
+        },
+        "bindTo": {
+          "general": {
+            "name": "黄月英"
+          }
+        }
+      }
+    ]
+  },
+  "result": {
+    "counts": {
+      "games": 17,
+      "steps": 3661,
+      "response": 43,
+      "evade": 36,
+      "rescue": 6,
+      "selfPeach": 0,
+      "selfWine": 1,
+      "otherPeach": 5,
+      "evadeEffects": 36,
+      "healEffects": 6,
+      "saved": 6,
+      "evadeNoImmediateDamage": 34,
+      "duelBlocked": 2,
+      "invasionBlocked": 0,
+      "borrowObserved": 1,
+      "topExit": 43,
+      "restores": 43,
+      "negative": 215,
+      "closed": 43,
+      "onlyEvade": 25,
+      "onlyRescue": 5,
+      "onlyBorrow": 1,
+      "onlyPass": 1,
+      "onlyAccept": 30,
+      "borrowUsed": 1,
+      "borrowHit": 1
+    },
+    "samples": {
+      "evade": {
+        "seed": 1,
+        "receipt": {
+          "actor": 0,
+          "target": 0,
+          "cost": 149,
+          "name": "闪",
+          "mode": "evade",
+          "need": 1,
+          "turn": 2,
+          "token": 23,
+          "src": 4
+        },
+        "payment": {
+          "id": 149,
+          "src": 4,
+          "dst": 0,
+          "bottom": false
+        },
+        "virtual": {
+          "type": "virtualRespond",
+          "actor": 0,
+          "name": "闪",
+          "target": 0,
+          "sourceId": "msgs-2593-classic/sk-2658",
+          "seq": 50,
+          "turn": 2
+        }
+      },
+      "evadeNoImmediateDamage": {
+        "seed": 1,
+        "receipt": {
+          "actor": 0,
+          "target": 0,
+          "cost": 149,
+          "name": "闪",
+          "mode": "evade",
+          "need": 1,
+          "turn": 2,
+          "token": 23,
+          "src": 4
+        },
+        "effect": {
+          "token": 23,
+          "actor": 0,
+          "target": 0,
+          "kind": "evade",
+          "amount": 1,
+          "index": 1
+        }
+      },
+      "topExit": {
+        "seed": 1,
+        "token": 23,
+        "move": {
+          "id": 149,
+          "src": 0,
+          "dst": 7,
+          "bottom": false
+        }
+      },
+      "onlyEvade": {
+        "seed": 1,
+        "revision": 51,
+        "prompt": "evade",
+        "actor": 0,
+        "choices": 1,
+        "ordinary": 0
+      },
+      "onlyPass": {
+        "seed": 1,
+        "revision": 51,
+        "prompt": "evade",
+        "actor": 0
+      },
+      "onlyBorrow": {
+        "seed": 1,
+        "revision": 88,
+        "prompt": "borrow",
+        "actor": 0,
+        "choices": 6,
+        "ordinary": 0
+      },
+      "onlyAccept": {
+        "seed": 1,
+        "revision": 88,
+        "prompt": "borrow",
+        "actor": 0,
+        "choice": "杀"
+      },
+      "borrowUsed": {
+        "seed": 1,
+        "receipt": {
+          "actor": 0,
+          "target": 4,
+          "cost": 135,
+          "name": "杀",
+          "mode": "borrow",
+          "need": 0,
+          "turn": 10,
+          "token": 88,
+          "src": 4
+        },
+        "payment": {
+          "id": 135,
+          "src": 4,
+          "dst": 0,
+          "bottom": false
+        },
+        "virtual": {
+          "type": "virtualPlay",
+          "actor": 0,
+          "name": "杀",
+          "target": 4,
+          "sourceId": "msgs-2593-classic/sk-2658",
+          "seq": 194,
+          "turn": 10
+        }
+      },
+      "borrowHit": {
+        "seed": 1,
+        "receipt": {
+          "actor": 0,
+          "target": 4,
+          "cost": 135,
+          "name": "杀",
+          "mode": "borrow",
+          "need": 0,
+          "turn": 10,
+          "token": 88,
+          "src": 4
+        },
+        "hit": {
+          "token": 88,
+          "source": 0,
+          "target": 4,
+          "amount": 1,
+          "index": 0
+        }
+      },
+      "onlyRescue": {
+        "seed": 1,
+        "revision": 115,
+        "prompt": "rescue",
+        "actor": 0,
+        "choices": 1,
+        "ordinary": 0
+      },
+      "otherPeach": {
+        "seed": 1,
+        "receipt": {
+          "actor": 0,
+          "target": 3,
+          "cost": 157,
+          "name": "桃",
+          "mode": "rescue",
+          "need": 0,
+          "turn": 13,
+          "token": 115,
+          "src": 4
+        },
+        "payment": {
+          "id": 157,
+          "src": 4,
+          "dst": 0,
+          "bottom": false
+        },
+        "virtual": {
+          "type": "virtualPlay",
+          "actor": 0,
+          "name": "桃",
+          "target": 3,
+          "sourceId": "msgs-2593-classic/sk-2658",
+          "seq": 250,
+          "turn": 13
+        }
+      },
+      "saved": {
+        "seed": 1,
+        "receipt": {
+          "actor": 0,
+          "target": 3,
+          "cost": 157,
+          "name": "桃",
+          "mode": "rescue",
+          "need": 0,
+          "turn": 13,
+          "token": 115,
+          "src": 4
+        },
+        "effect": {
+          "token": 115,
+          "actor": 0,
+          "target": 3,
+          "kind": "heal",
+          "amount": 1,
+          "index": 0
+        },
+        "hp": 1
+      },
+      "selfWine": {
+        "seed": 11,
+        "receipt": {
+          "actor": 4,
+          "target": 4,
+          "cost": 148,
+          "name": "酒",
+          "mode": "rescue",
+          "need": 0,
+          "turn": 21,
+          "token": 172,
+          "src": 20
+        },
+        "payment": {
+          "id": 148,
+          "src": 20,
+          "dst": 0,
+          "bottom": false
+        },
+        "virtual": {
+          "type": "virtualPlay",
+          "actor": 4,
+          "name": "酒",
+          "target": 4,
+          "sourceId": "msgs-2593-classic/sk-2658",
+          "seq": 354,
+          "turn": 21
+        }
+      },
+      "duelBlocked": {
+        "seed": 24,
+        "actor": 1,
+        "turn": 4,
+        "cost": 97
+      }
+    },
+    "rows": [
+      {
+        "seed": 1,
+        "steps": 141,
+        "used": 4
+      },
+      {
+        "seed": 2,
+        "steps": 206,
+        "used": 3
+      },
+      {
+        "seed": 6,
+        "steps": 245,
+        "used": 1
+      },
+      {
+        "seed": 8,
+        "steps": 92,
+        "used": 2
+      },
+      {
+        "seed": 9,
+        "steps": 358,
+        "used": 3
+      },
+      {
+        "seed": 10,
+        "steps": 132,
+        "used": 3
+      },
+      {
+        "seed": 11,
+        "steps": 213,
+        "used": 4
+      },
+      {
+        "seed": 12,
+        "steps": 221,
+        "used": 1
+      },
+      {
+        "seed": 13,
+        "steps": 292,
+        "used": 5
+      },
+      {
+        "seed": 14,
+        "steps": 380,
+        "used": 3
+      },
+      {
+        "seed": 17,
+        "steps": 123,
+        "used": 0
+      },
+      {
+        "seed": 18,
+        "steps": 205,
+        "used": 3
+      },
+      {
+        "seed": 20,
+        "steps": 162,
+        "used": 2
+      },
+      {
+        "seed": 24,
+        "steps": 254,
+        "used": 3
+      },
+      {
+        "seed": 25,
+        "steps": 168,
+        "used": 2
+      },
+      {
+        "seed": 28,
+        "steps": 110,
+        "used": 0
+      },
+      {
+        "seed": 29,
+        "steps": 359,
+        "used": 4
+      }
+    ],
+    "unavailable": [
+      3,
+      4,
+      5,
+      7,
+      15,
+      16,
+      19,
+      21,
+      22,
+      23,
+      26,
+      27
+    ],
+    "missing": [
+      "selfPeach",
+      "invasionBlocked"
+    ],
+    "scope": "real virtual-only response, explicit before-publish pure enum, real pass and acceptance and borrow where observed; pure duel/invasion rejected; no formal wire or whole hero acceptance",
+    "lean": "not-run"
+  },
+  "scope": "Actual alternate legal command on original genuine seed29 source; zero draw and exact same source; no formal acceptance of decline yet",
+  "wholeHero": false
+}
