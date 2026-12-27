@@ -1,0 +1,63 @@
+name: Exact historical failed identity regression comparison
+on:
+  push:
+    branches: ['dot/jingxie-identity-failed-case-comparison']
+    paths: ['.github/workflows/jingxie-identity-failed-case-comparison.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 0656639edc8e44047f426a023f87705c5ef279c0
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Install repository-pinned NSH
+        run: ./tools/ci/install.ps1 -Job code
+      - name: Compare exact two unchanged identity test revisions
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $candidate = (Get-Location).Path
+          $baseline = Join-Path $env:RUNNER_TEMP 'opensha-identity-baseline'
+          git worktree add --detach $baseline 2e95fe9ace46e109806faeb6c2585df03dc5f50c
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          function Test-Exact($root, $mode) {
+            Push-Location $root
+            try {
+              git rev-parse HEAD HEAD^{tree}
+              New-Item -ItemType Directory -Force .nsh/ci/reports | Out-Null
+              $report = ".nsh/ci/reports/identity-$mode.xml"
+              if ($mode -eq 'target') {
+                & nsh.exe test tests/identity-modes.test.ts --filter 'a failed replacement write keeps the previous data and reports the in-memory match' --jobs 1 --junit $report | Out-Host
+              } else {
+                & nsh.exe test tests/identity-modes.test.ts --jobs 1 --junit $report | Out-Host
+              }
+              $result = $LASTEXITCODE
+              Write-Host "MODE=$mode ROOT=$root EXIT=$result"
+              if (Test-Path $report) {
+                [xml]$xml = Get-Content -Raw $report
+                foreach ($case in $xml.SelectNodes('//testcase')) {
+                  if ($case.failure -or $case.error) { Write-Host "FAILED CASE $($case.name)"; Write-Host $case.OuterXml }
+                }
+                Write-Host "CASES=$($xml.SelectNodes('//testcase').Count)"
+                if ($mode -eq 'target' -and $xml.SelectNodes('//testcase').Count -ne 1) { throw 'Expected exactly one targeted test' }
+              } else { throw "Missing junit $report" }
+              return [int]$result
+            } finally { Pop-Location }
+          }
+          $a = Test-Exact $baseline 'target'
+          $b = Test-Exact $candidate 'target'
+          if ($a -eq 0 -and $b -eq 0) {
+            $a = Test-Exact $baseline 'file'
+            $b = Test-Exact $candidate 'file'
+          }
+          Write-Host "FINAL BASELINE=$a CANDIDATE=$b"
+          if ($a -ne 0 -or $b -ne 0) { exit 1 }
+          git diff --exit-code HEAD
