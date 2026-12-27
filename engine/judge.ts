@@ -1,3 +1,4 @@
+import { resolveFate } from "./abilities/sentence.ts";
 import { attached, table, deck, move, delay, processCard, discard, receive } from "./movement.ts";
 import { isBlack, matches, pip } from "./cards.ts";
 import type { CardId, Seat } from "./cards.ts";
@@ -39,6 +40,7 @@ export function transfer(g: Game, use: Use) {
 export function startJudge(g: Game, judge: Judge) {
   const revealed = takeTop(g);
   if (revealed === null) {
+    if (judge.reason==="武魂")resolveFate(g,judge.actor,null);
     if (judge.use) {
       emit(g, { type: "judgement", actor: judge.actor, card: judge.use.card, revealed: null, hit: false });
       transfer(g, judge.use);
@@ -48,6 +50,7 @@ export function startJudge(g: Game, judge: Judge) {
     return;
   }
   processCard(g,revealed,deck);
+  if(judge.reason==="武魂" && g.fate)g.fate={...g.fate,card:revealed};
   g.stack.push({ kind: "replaceJudge", judge, revealed, seats: seatOrder(g, g.turn.seat) });
   trace(g, { point: "判定牌生效前", actor: judge.actor, card: revealed });
 }
@@ -79,6 +82,7 @@ export function swapJudge(g: Game, e: Extract<Effect, { kind: "swapJudge" }>) {
   if (e.name === "鬼道") receive(g,p,e.old,table);
   else discard(g,e.old,table);
   processCard(g,e.card,source);
+  if(g.fate?.stage==="chosen" && g.fate.card===e.old)g.fate={...g.fate,card:e.card};
   emit(g, { type: "skill", actor: e.actor, name: e.name });
 }
 
@@ -107,6 +111,7 @@ export function judgeResult(g: Game, judge: Judge, revealed: CardId) {
     }
     if (judge.assist) after.push(red ? { kind: "helped", request: judge.assist.request } : judge.assist);
     if (reason === "铁骑" && attack) after.push(red ? { kind: "hit", attack } : attack);
+    if(reason==="武魂")after.push(...resolveFate(g,actor,revealed));
     if(reason==="双雄")g.turn.flags.push(red?"双雄红":"双雄黑");
     if(reason==="悲歌"){
       if(card.suit==="♥")after.push(healOne(actor));

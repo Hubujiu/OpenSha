@@ -1,3 +1,4 @@
+import { chooseFate } from "./abilities/sentence.ts";
 import { openingMasks } from "./abilities/masks.ts";
 import { openingWrits } from "./abilities/writ.ts";
 import { silence } from "./abilities/maneuvers.ts";
@@ -84,7 +85,13 @@ export function identityOutcome(g: Game) {
 
 export function fall(g: Game, p: Player, source: Seat | null) {
   g.stack = g.stack.filter(e=>e.kind !== "rescue" || e.target !== p.seat);
-  updateVitals(g,p,"death",0);
+  if(g.scenario.training && chooseFate(g,p,source))return;
+  if(g.fate?.stage==="doomed" && g.fate.target===p.seat){
+    g.fate={...g.fate,stage:"dead"};
+    p.hp=Math.min(0,p.hp);
+    p.life="dead";
+    g.changes[p.seat].push({kind:8,amount:0});
+  }else updateVitals(g,p,"death",0);
   tick(g,"death",p.seat);
   trace(g, { point: "死亡", actor: p.seat, target:source });
   p.faceDown = p.linked = false;

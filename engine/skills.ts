@@ -1,3 +1,4 @@
+import { markDream } from "./abilities/sentence.ts";
 import { cost } from "./abilities/payment.ts";
 import { canGift } from "./ruleset/permissions.ts";
 import { printed } from "./abilities/filters.ts";
@@ -98,6 +99,7 @@ export function afterDamage(g: Game, e: Extract<Effect, { kind: "afterDamage" }>
   const { actor, source, card, amount } = e;
   const p = g.players[actor];
   if(!e.reaction) {
+    if(g.scenario.training)markDream(g,p,source,amount);
     trace(g, { point: "伤害后", actor, target: source, amount, card });
     // Each prompt suspends the resolver. Re-evaluate the next reaction
     // only after the previous choice (and all its consequences) settles.

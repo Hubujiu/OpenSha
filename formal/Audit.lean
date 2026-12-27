@@ -67,6 +67,17 @@ run_cmd do
 #print axioms OpenSha.Contest.Replay.victory_sound
 #print axioms OpenSha.Laboratory.step_sound
 #print axioms OpenSha.Patterns.suit_unique
+#print axioms OpenSha.Sentence.stable
+#print axioms OpenSha.Sentence.immediate
+#print axioms OpenSha.Sentence.creditor
+#print axioms OpenSha.Sentence.exact_card
+#print axioms OpenSha.Sentence.spared
+#print axioms OpenSha.Sentence.no_redirection
+#print axioms OpenSha.Laboratory.ability_steps
+#print axioms OpenSha.Laboratory.sentence_checked
+#print axioms OpenSha.Laboratory.mark_bound
+#print axioms OpenSha.Laboratory.rightful_owner
+#print axioms OpenSha.Laboratory.single_execution
 #print axioms OpenSha.Patterns.conversion
 #print axioms OpenSha.Patterns.same_suit
 #print axioms OpenSha.Patterns.heart

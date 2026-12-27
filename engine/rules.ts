@@ -12,7 +12,7 @@ import { attackBudget, contestActions, exhausted,gridDistance, isLord } from "./
 import { draftOptions } from "./contest/opening.ts";
 import { activeTalents } from "./abilities/actions.ts";
 import type { Price } from "./abilities/filters.ts";
-import { includes,printed,bonusRange,extendedLimit,freeSuit,forbidden,longShot,rescueAllowed,sameSuit,variation } from "./abilities/filters.ts";
+import { includes,printed,bonusRange,extendedLimit,freeSuit,heartStrike,forbidden,longShot,rescueAllowed,sameSuit,variation } from "./abilities/filters.ts";
 import { planFor } from "./contest/types.ts";
 import type { Action, Game, Player, Prompt, Request } from "./model.ts";
 
@@ -119,7 +119,7 @@ export function distance(g: Game, from: Seat, to: Seat, cost?:Price) {
 /** Shared by menu creation and debit. An equipment source cannot pay for
  * the very use it authorizes. Normal/elemental slashes share one pool. */
 export function slashBudget(g:Game,p:Player,cost?:Price) {
-  const waived=has(p,"咆哮") || (!!g.scenario.training && freeSuit(g,p,cost)) || (!includes(cost,p.equipment.weapon) && item(g,p,"weapon")==="诸葛连弩");
+  const waived=has(p,"咆哮") || (!!g.scenario.training && (freeSuit(g,p,cost) || heartStrike(g,p,cost))) || (!includes(cost,p.equipment.weapon) && item(g,p,"weapon")==="诸葛连弩");
   const book=g.rules.rules, base=attackBudget(g);
   if(!listens(book,"@cardUsable"))return {limit:base,extended:waived,unlimited:waived};
   const v=snapshot(g);
@@ -286,6 +286,10 @@ function materials(g: Game, p: Player, q: Prompt) {
   const v=alternate?snapshot(g):undefined;
   for (const card of ids) {
     const raw=g.scenario.cards[card];
+    if(g.scenario.training && heartStrike(g,p,card)){
+      list.push(raw.name==="杀"?{card}:{card,as:"杀"});
+      continue;
+    }
     const name=v?aliasOf(g.rules.rules,v,p.seat,raw):raw.name;
     const shape=name===raw.name?undefined:g.scenario.cards.find(c=>c.name===name);
     if(shape)alternate!.set(card,shape);
@@ -294,6 +298,7 @@ function materials(g: Game, p: Player, q: Prompt) {
   const all=[...ids,...Object.values(p.equipment)];
   if(g.scenario.training && has(p,"龙魂"))dragonForms(g,p,all,list);
   for (const card of all) {
+    if(g.scenario.training && heartStrike(g,p,card))continue;
     for (const as of conversions(g, p, card, q,alternate?.get(card))) list.push({ card, as });
   }
   if (item(g, p, "weapon") === "丈八蛇矛") {
