@@ -135,3 +135,5 @@ H1 第六批 [#33](https://github.com/Hubujiu/OpenSha/pull/33) CI通过，9项�
 ## 16. H3 第二批（12 月 27 日约20:05）
 
 H3 首批 [#34](https://github.com/Hubujiu/OpenSha/pull/34) CI通过，三版15定向测试及原创资料。SP庞德独立试点副本 4950e9e807f51ca8f22406bd6aea1c8dfcb4ca97 可选、两局708步 Lean、Web及无界面各2/2；尚未合入I，不计正式整将。第二批经 #19 及账本复核释放3页：SP曹仁 `msgs-3833-classic`、SP蔡文姬 `msgs-3807-classic`、司马朗 `msgs-3602-classic`，分支 `codex/hero-bundle-h3-batch-02`，累计50新认领、606待释放、354保留。优先独立可玩接入试点，保留首批副本，最小可迁移接线向I交接；未授权媒体不生成或发布，未合main不部署。
+
+H2 第五批 [#35](https://github.com/Hubujiu/OpenSha/pull/35) CI 611/611，三版18定向，I/I2隔离入口核验通过，缘关羽活动限定，专属关卡待核。第六批经 #19 与账本核对释放3页：谋祝融 `msgs-12856-classic`、谋赵云 `msgs-3635-classic`、谋郭攸之 `msgs-17464-classic`，分支 `codex/hero-bundle-h2-batch-06`。累计53新认领、603待释放、354保留。继续验证精确适用模式、可复用独占规则和存档，兼顾真实可玩试点副本；权限、正式音画与独立审核分开记录，不合 main 或部署。
