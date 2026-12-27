@@ -1,6 +1,6 @@
 {
   "schema": "opensha-ci-checkout-tree-attestations/1",
-  "checkedAt": "2026-12-27T19:19:40.287Z",
+  "checkedAt": "2026-12-27T19:30:28.157Z",
   "method": "Actual GitHub Actions checkout logs read by job ID, each exact tested synthetic merge commit and PR head fetched using Git data commit GET, compare tree SHA; no actual main merge. The result pertains to the tested exact source tree and stated job only; no whole-hero approvals, media rights or live dispatch.",
   "receipts": [
     {
@@ -314,6 +314,18 @@
       "job": 161282853877,
       "conclusion": "success",
       "scope": "same-head one retry after exact 1/1,16/16 targeted comparison; 817/817 code68.3s proof325.5s; 6 real games823 steps,17 rejected mutants; prior 816/817 historical failure kept, root cause not established; Jingxie trial only"
+    },
+    {
+      "pr": "107",
+      "head": "ec4b228fd373d55cc092e12b1c5c48b1a683d5bf",
+      "checkout": "b95f656195601065ac66b46c39ec676deddaa807",
+      "headTree": "ae257531cda75c5542cad4bf4d2708d01950f2ca",
+      "checkoutTree": "ae257531cda75c5542cad4bf4d2708d01950f2ca",
+      "equal": true,
+      "run": 52158235676,
+      "job": 161284799237,
+      "conclusion": "failure",
+      "scope": "833/833 code68.8s; proof-stage Node strictEqual existing receipt mismatch; agent localized nullable portrait field serialization, exact controlled reproduction pending; historical ranked 22 not approved"
     }
   ]
 }
