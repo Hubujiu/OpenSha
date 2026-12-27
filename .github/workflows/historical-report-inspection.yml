@@ -1,0 +1,45 @@
+name: OpenSha historical failed report inspection (read-only)
+on:
+  push:
+    branches: ['coord/ci-failed-report-inspection']
+    paths: ['.github/workflows/historical-report-inspection.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  inspect-existing-report:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - run: '52140139062'
+            expected: '1'
+    steps:
+      - name: Inspect the exact historical JUnit result
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FIXED_RUN: ${{ matrix.run }}
+          EXPECTED: ${{ matrix.expected }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$(mktemp -d)"
+          gh run download "$FIXED_RUN" --repo Hubujiu/OpenSha --name opensha-review --dir "$report"
+          REPORT_DIR="$report" python3 - <<'PY'
+          import os, pathlib, xml.etree.ElementTree as ET
+          paths = list(pathlib.Path(os.environ["REPORT_DIR"]).rglob("headless.xml"))
+          assert len(paths) == 1, f"Expected exactly one headless.xml, got {len(paths)}"
+          root = ET.parse(paths[0]).getroot()
+          failures = []
+          print("FIXED_RUN=" + os.environ["FIXED_RUN"])
+          for case in root.iter("testcase"):
+              for result in list(case):
+                  if result.tag in ("failure", "error"):
+                      failures.append(case)
+                      print("FAILED CASE:", case.get("classname", ""), case.get("name", ""))
+                      print("FAILURE:", result.get("message", "")[:2000])
+                      print((result.text or "")[:2500])
+          assert len(failures) == int(os.environ["EXPECTED"]), f"Expected {os.environ['EXPECTED']} observed failures, got {len(failures)}"
+          PY
