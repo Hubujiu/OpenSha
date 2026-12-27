@@ -357,6 +357,8 @@ verifyCoreHooks(work,runner);
 const {verifyBindings}=await import("./verify-bindings.mjs");
 verifyBindings(work,runner);
 verifyContests(runner,work);
+const {verifyRanked}=await import("./verify-ranked.mjs");
+verifyRanked(runner,work);
 const {verifyTrials}=await import("./verify-trials.mjs");
 verifyTrials(runner,work);
 const {verifySelections}=await import("./verify-selections.mjs");

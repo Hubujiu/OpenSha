@@ -1,0 +1,90 @@
+// Private double projection: the team ledger and the shared skill validators
+// must accept the same sequence of real commands. Never ship these traces.
+import assert from "node:assert/strict";
+import {execFileSync} from "node:child_process";
+import {writeFileSync,mkdirSync} from "node:fs";
+import {resolve} from "node:path";
+import {fileURLToPath} from "node:url";
+import {newMatch,encode,restore,submit,checkState} from "../engine/index.ts";
+import {rankedFrame,command} from "../engine/kernel.ts";
+import {contestFrame} from "../engine/contest/check.ts";
+import {rankedEntries,rankedPairs} from "../standard/ranked.ts";
+import {rankedDecision} from "../tests/ranked-pilot.ts";
+import {negativeReplays} from "./negative-replays.mjs";
+
+function trace(scenario,seed,inputs){
+  let m=newMatch(scenario,seed);
+  const versionKey=scenario.ranked.versionKey;
+  const pool=m.state.draft.pool.map(row=>row.map(h=>h.versionKey??h.name));
+  const game={mode:"pairs",ranked:{seed,versionKey,scenario:scenario.id,pool},initial:contestFrame(m.state),steps:[]};
+  const record={game,initial:rankedFrame(m.state),moves:[]};
+  const seen=new Set();
+  while(inputs?m.state.revision<inputs.length:m.state.prompt && m.state.revision<1000){
+    const g=m.state;
+    const action=inputs?inputs[g.revision]:rankedDecision(g);
+    m=submit(m,action);
+    checkState(m.state);
+    const t=m.state;
+    game.steps.push({actor:action.actor,stamp:action.at,...(g.draft?{pick:action.index}:{}),
+      moves:t.transfers,next:contestFrame(t)});
+    record.moves.push({action:command(action),next:rankedFrame(t)});
+    for(const e of t.events)if(e.seq>g.sequence && e.type==="skill" && e.origin){
+      assert.equal(e.origin.versionKey,versionKey);
+      assert.equal(e.origin.sourceId,"printed");
+      assert.equal(t.players[e.actor].general.versionKey,versionKey);
+      seen.add(versionKey+"/"+e.origin.skillId);
+    }
+  }
+  if(!inputs){
+    assert.notEqual(m.state.result,null);
+    assert.deepEqual(seen,new Set(scenario.ranked.skills));
+    assert.deepEqual(restore(scenario,encode(m)).state,m.state);
+    console.log(versionKey,"seed",seed,"moves",m.state.revision,"winner",m.state.result);
+  }
+  return record;
+}
+
+export function inspectRanked(runner,work,s,save){
+  const m=restore(s,save),path=resolve(work,"ranked-save.ndjson");
+  writeFileSync(path,JSON.stringify(trace(s,m.state.seed,m.moves))+"\n");
+  execFileSync(runner,[m.state.result===null?"ranked-prefix":"ranked",path],{stdio:"inherit"});
+}
+
+export function verifyRanked(runner,work){
+  mkdirSync(work,{recursive:true});
+  const path=resolve(work,"ranked.ndjson");
+  const records=rankedEntries.map(({versionKey})=>trace(rankedPairs(versionKey),versionKey==="msgs-4743-classic"?1:5));
+  writeFileSync(path,records.map(r=>JSON.stringify(r)+"\n").join(""));
+  execFileSync(runner,["ranked",path],{stdio:"inherit"});
+  const bad=negativeReplays(runner,"ranked");
+  const reject=(i,label,change)=>{
+    const r=JSON.parse(JSON.stringify(records[i]));
+    change(r);
+    bad.add(label,r);
+  };
+  reject(0,"unknown version",r=>r.game.ranked.versionKey="msgs-16322-classic");
+  reject(0,"wrong revision",r=>r.game.ranked.scenario+="0");
+  reject(0,"wrong mode",r=>r.game.mode="reserves");
+  reject(0,"seed substitution",r=>r.game.ranked.seed++);
+  reject(0,"offer permutation",r=>r.game.ranked.pool[0].reverse());
+  reject(0,"cross-seat draft",r=>r.game.steps[0].actor++);
+  reject(0,"forged choice",r=>{r.game.steps[0].pick=1;r.moves[0].action.choice=1});
+  reject(0,"missing draft witness",r=>delete r.game.ranked);
+  reject(0,"unearned victory",r=>r.game.steps.at(-1).next.winners=[]);
+  for(const [i,r] of records.entries()){
+    const k=r.moves.findIndex(e=>e.action.kind===1 && e.action.name.startsWith("msgs-"));
+    assert.ok(k>=4);
+    reject(i,"unowned activation",r=>r.moves[k].action.name="msgs-16322-classic/sk-16327");
+    reject(i,"invalid menu index",r=>r.moves[k+1].action.choice=99);
+  }
+  reject(0,"forged rank history",r=>r.moves[4].next.atlasRank=13);
+  reject(1,"fabricated order result",r=>r.moves.find(e=>e.next.rongBranch).next.rongBranch="skip");
+  reject(2,"muster reused",r=>r.moves[5].next.pilot.spent=false);
+  reject(3,"missing fleet use",r=>r.moves.find(e=>e.next.flags.some(f=>f.startsWith("msgs-4743"))).next.flags=[]);
+  console.log("Lean rejected",bad.finish(),"ranked counterexamples.");
+}
+
+if(import.meta.main){
+  const root=fileURLToPath(new URL("../",import.meta.url));
+  verifyRanked(resolve(root,"formal/.lake/build/bin",process.platform==="win32"?"rules.exe":"rules"),resolve(root,".nsh/verify"));
+}

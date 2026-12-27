@@ -19,6 +19,16 @@ import type { Vitals } from "./health.ts";
 // files consumed by formal/Main.lean. It contains hidden cards, so it must
 // never be passed to a bot, display widget or public match log.
 export function project(g: Game) {
+  return privateFrame(g,false);
+}
+
+// Private offline evidence only. Team games have no identity role. Do not
+// feed this frame to the identity validator or publish it to a player.
+export function rankedFrame(g:Game){
+  requireRule(!!g.scenario.ranked && g.scenario.contest==="pairs" && !!g.contest,"ranked pairs");
+  return privateFrame(g,true);
+}
+function privateFrame(g:Game,ranked:boolean){
   const q = g.prompt;
   const demand = !q ? 0 : q.kind === "assist" ? q.request.kind === "evade" ? 1 : 2 :
     q.kind === "evade" ? 1 : q.kind === "duel" || q.kind === "borrow" ? 2 :
@@ -32,12 +42,12 @@ export function project(g: Game) {
   const followUps = q?.kind === "pick" ? q.options.flatMap((opt,i) =>
     opt.steps.some(e=>e.kind === "launch" && e.use.actor === g.turn.seat) ? [i] : []) : [];
   const people = g.players.map((p,i) => {
-    requireRule(p.seat === i && p.role != null, "seat index or identity");
+    requireRule(p.seat === i && (ranked?p.role==null:p.role!=null), "seat index or identity");
     const pending = (q?.kind === "rescue" && q.target === i) ||
       g.stack.some(e => e.kind === "rescue" && e.target === i);
     return {
       general:p.general?.versionKey ?? p.general?.name ?? "", slots:Object.keys(p.equipment),
-      role:roleCode[p.role], hp:p.hp, cap:p.maxHp, life:lifeCode[p.life],
+      role:ranked?4:roleCode[p.role!], hp:p.hp, cap:p.maxHp, life:lifeCode[p.life],
       hand:p.hand, equipment:Object.values(p.equipment), storage:p.storage,
       delays:p.delays.map(d=>d.card),
       delayKinds:p.delays.map(d=>["乐不思蜀","兵粮寸断","闪电"].indexOf(d.as ?? g.scenario.cards[d.card].name)),
@@ -63,7 +73,7 @@ export function project(g: Game) {
     atlasRank:g.atlasRank??0,atlasWine:g.turn.atlasWine??0,borrowUse:q?.kind==="borrow",
     book:g.rules.rules, ruleMarks:g.ruleMarks, journal:g.journal,
     revision:g.revision, turn:g.turn.number, phase:phases.indexOf(g.turn.phase), owner:g.turn.seat,
-    first:g.first, result, prompt:q ? promptCode[q.kind] : 0, actor:q?.actor ?? 0, count,
+    first:g.first, result:ranked?(g.result===null?0:g.result==="draw"?1:2+Number(g.result)):result, prompt:q ? promptCode[q.kind] : 0, actor:q?.actor ?? (ranked?people.length:0), count,
     aidedTarget:q?.kind==="assist" && q.request.kind==="lordAttack"?q.request.target:0,
     demand, patient:q?.kind === "rescue" ? q.target : 0, flags:g.turn.flags, callAllowed, slashReply, followUps,
     pool:g.draft?.pool.map(row=>row.map(h=>h.versionKey??h.name)) ?? [],

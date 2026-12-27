@@ -60,15 +60,117 @@ structure Snapshot where
 structure Step where
   actor : Nat
   stamp : Nat
+  pick : Option Nat
   moves : List Routing.Move
   next : Snapshot
   deriving FromJson
 
+/-- Only the private ranked replay carries the seed and the four offers.
+The pool is indexed by physical seat, independently of the first player. -/
+structure Ranked where
+  versionKey : String
+  scenario : String
+  seed : Nat
+  pool : List (List String)
+  deriving FromJson
+
 structure Record where
+  ranked : Option Ranked
   mode : String
   initial : Snapshot
   steps : List Step
   deriving FromJson
+
+/-- The scope is fixed by the record, never by an individual frame. -/
+structure Scope extends Plan where
+  ranked : Option Ranked
+
+local instance : Coe Scope Plan := ⟨Scope.toPlan⟩
+
+-- Identity additions never implicitly become eligible for ranked pairs.
+def Ranked.versions : List (String × Nat) := [
+  ("msgs-4743-classic",35663), ("msgs-4367-classic",33910),
+  ("msgs-13237-classic",38562), ("msgs-3670-classic",38095)]
+
+def Ranked.keys := versions.map Prod.fst
+
+theorem ranked_roster : ∀ k ∈ Ranked.keys, k ∈ Roster.pilot.map Roster.Hero.name := by decide
+
+def Ranked.scenarioId (key : String) (rev : Nat) :=
+  "contest-pairs-pilot-1-" ++ key ++ "-" ++ toString rev
+
+-- The random draw for first seat precedes Fisher-Yates. At most 26 names
+-- are shuffled, so the host's scaled integer is exactly representable.
+def Ranked.draw (state : Nat) := (1664525 * state + 1013904223) % 4294967296
+
+def Ranked.deal (r : Ranked) : Nat × List (List String) := Id.run do
+  let mut state := draw r.seed
+  let first := state * 4 / 4294967296
+  let mut names := Roster.names.toArray.push r.versionKey
+  for i in (List.range (names.size - 1)).reverse do
+    state := draw state
+    names := names.swapIfInBounds (i+1) (state * (i+2) / 4294967296)
+  let pool := (List.range 4).map fun seat =>
+    (names.toList.drop (((seat + 4 - first) % 4) * 3)).take 3
+  return (first,pool)
+
+def Ranked.valid (r : Ranked) (mode : String) (first : Nat) :=
+  mode == "pairs" && versions.any (fun (key,rev) =>
+    key == r.versionKey && scenarioId key rev == r.scenario) && r.seed < 4294967296 &&
+    r.deal == (first,r.pool)
+
+theorem ranked_scope {r : Ranked} {mode : String} {first : Nat}
+    (h : r.valid mode first) :
+    mode = "pairs" ∧ (∃ k ∈ Ranked.versions,
+      k.1 = r.versionKey ∧ Ranked.scenarioId k.1 k.2 = r.scenario) ∧ r.seed < 4294967296 ∧
+      r.deal = (first,r.pool) := by
+  simpa [Ranked.valid,List.contains_iff_mem,and_assoc] using h
+
+def Scope.allowed (p : Scope) (name : String) :=
+  Roster.names.contains name ||
+    (p.key == "pairs" && p.ranked.any (fun r => Ranked.keys.contains name && r.versionKey == name))
+
+theorem legacy_roster (p : Scope) (name : String) (old : p.ranked = none) :
+    p.allowed name ↔ name ∈ Roster.names := by
+  simp [Scope.allowed,old,List.contains_iff_mem]
+
+def Ranked.pick (r : Ranked) (s : Snapshot) (index : Nat) : Option String := do
+  let row ← r.pool[s.actor]?
+  if row.length != 3 then none else row[index]?
+
+def Ranked.step (r : Ranked) (s : Snapshot) (e : Step) : Bool :=
+  let before := s.seats.map Fighter.general
+  let after := e.next.seats.map Fighter.general
+  if s.draft then
+    match e.pick with
+    | none => false
+    | some i =>
+      s.revision < 4 && s.actor == (s.first + s.revision) % 4 &&
+      before[s.actor]? == some "" && i < 3 &&
+      (r.pick s i).any (fun name => after == before.set s.actor name) &&
+      e.next.draft == decide (s.revision < 3) &&
+      (!e.next.draft || (e.moves.isEmpty && e.next.locations.all (· == 0)))
+  else e.pick.isNone && before == after
+
+theorem ranked_pick {r : Ranked} {s : Snapshot} {e : Step}
+    (draft : s.draft) (h : r.step s e) :
+    s.actor = (s.first + s.revision) % 4 ∧ ∃ i < 3, e.pick = some i ∧
+      ∃ name, r.pick s i = some name ∧
+        e.next.seats.map Fighter.general = (s.seats.map Fighter.general).set s.actor name := by
+  cases hp : e.pick with
+  | none => simp [Ranked.step,draft,hp] at h
+  | some i =>
+    simp only [Ranked.step,draft,if_true,hp,Bool.and_eq_true,beq_iff_eq,decide_eq_true_eq] at h
+    refine ⟨h.1.1.1.1.1.2, i, h.1.1.1.2, rfl, ?_⟩
+    have picked := h.1.1.2
+    cases hn : r.pick s i with
+    | none => simp [hn] at picked
+    | some name => exact ⟨name,rfl,by simpa [hn] using picked⟩
+
+theorem ranked_frozen {r : Ranked} {s : Snapshot} {e : Step}
+    (done : s.draft = false) (h : r.step s e) :
+    e.pick = none ∧ s.seats.map Fighter.general = e.next.seats.map Fighter.general := by
+  simpa [Ranked.step,done] using h
 
 def score (s : Snapshot) (team : Nat) :=
   ((s.seats.filter (·.team == team)).map Fighter.tokens).sum
@@ -155,7 +257,7 @@ def formation (p : Plan) (s : Snapshot) :=
       (s.leaders == p.leaders.map turn && p.teams.zipIdx.all (fun (team,i) =>
         (s.seats[turn i]?.map Fighter.team) == some team)))
 
-def manifest (p : Plan) (s : Snapshot) : Bool :=
+def manifest (p : Scope) (s : Snapshot) : Bool :=
   let n := p.teams.length
   let names := s.seats.flatMap Fighter.roster
   gridOk p s && formation p s && alliance p s &&
@@ -163,7 +265,10 @@ def manifest (p : Plan) (s : Snapshot) : Bool :=
     s.first < n && s.seats.length == n && s.seats.all (Fighter.valid p s.draft) &&
     (s.seats.map Fighter.team).mergeSort == p.teams.mergeSort &&
     (s.seats.map Fighter.tokens).sum == (if p.goal == "race" then 5 else 0) &&
-    names.eraseDups.length == names.length && names.all Roster.names.contains &&
+    names.eraseDups.length == names.length && names.all p.allowed &&
+    (p.ranked.isNone || (s.seats.all (fun f => f.entering.isEmpty && f.partner.isEmpty &&
+      f.reserve.isEmpty && !f.lord && f.visible) &&
+      (!s.draft || (s.actor == (s.first + s.revision) % 4 && s.round == 0)))) &&
     s.leaders.all (· < n) && s.leaders.eraseDups == s.leaders &&
     s.leaders.length == (if p.key == "stratagem" then 1 else p.leaders.length) &&
     (p.goal != "court" || (s.seats.filter Fighter.lord).length == 1 &&
@@ -176,10 +281,10 @@ def manifest (p : Plan) (s : Snapshot) : Bool :=
     (if s.result == 0 then s.actor < n && (s.seats[s.actor]?.map Fighter.life) != some 2
       else s.actor == n && !s.draft && !s.locations.contains 2)
 
-def valid (p : Plan) (s : Snapshot) (atRound : Bool) :=
+def valid (p : Scope) (s : Snapshot) (atRound : Bool) :=
   manifest p s && s.result == decideWinner (eligible p s atRound) && s.winners == winningSeats s
 
-theorem no_grid_collision {p : Plan} {s : Snapshot} {b : Bool}
+theorem no_grid_collision {p : Scope} {s : Snapshot} {b : Bool}
     (h : valid p s b) (grid : p.grid) : (occupied s).Nodup := by
   have validGrid : gridOk p s := by
     simp only [valid,manifest,Bool.and_eq_true] at h
@@ -187,7 +292,8 @@ theorem no_grid_collision {p : Plan} {s : Snapshot} {b : Bool}
   simp [gridOk,grid] at validGrid
   exact validGrid.2
 
-def opening (p : Plan) (s : Snapshot) :=
+def opening (p : Scope) (s : Snapshot) :=
+  (p.ranked.all (fun r => r.valid p.key s.first)) &&
   s.revision == 0 && s.round == 0 && s.result == 0 && s.draft &&
     s.locations.all (· == 0) && s.seats.all (fun a => a.life == 0 && a.general.isEmpty) &&
     valid p s false
@@ -248,34 +354,36 @@ def stable (p : Plan) (s t : Snapshot) :=
     (if s.draft then t.draft || (waiting t).length == p.bench * t.seats.length
       else settled s t))
 
-def accepts (p : Plan) (s : Snapshot) (e : Step) :=
-  onClock s e && stable p s e.next &&
+def accepts (p : Scope) (s : Snapshot) (e : Step) :=
+  (onClock s e && (match p.ranked with
+    | none => e.pick.isNone
+    | some r => r.step s e)) && stable p s e.next &&
     Routing.run s.seats.length s.locations e.moves == some e.next.locations &&
     valid p e.next (s.round < e.next.round)
 
-def run (p : Plan) : Snapshot → List Step → Option Snapshot
+def run (p : Scope) : Snapshot → List Step → Option Snapshot
   | s,[] => some s
   | s,e::es => if accepts p s e then run p e.next es else none
 
-theorem step_sound {p : Plan} {s : Snapshot} {e : Step} (h : accepts p s e = true) :
+theorem step_sound {p : Scope} {s : Snapshot} {e : Step} (h : accepts p s e = true) :
     s.result = 0 ∧ s.revision + 1 = e.next.revision ∧ s.actor = e.actor ∧ s.revision = e.stamp ∧
     s.seats.map Fighter.team = e.next.seats.map Fighter.team ∧
     Routing.Transfers s.seats.length s.locations e.moves e.next.locations ∧
     valid p e.next (s.round < e.next.round) := by
   simp only [accepts,onClock,Bool.and_eq_true,decide_eq_true_eq,beq_iff_eq] at h
-  obtain ⟨⟨⟨clock,teams⟩,moves⟩,ok⟩ := h
+  obtain ⟨⟨⟨⟨clock,_⟩,teams⟩,moves⟩,ok⟩ := h
   rw [admits_iff] at clock
   simp only [stable,Bool.and_eq_true,beq_iff_eq] at teams
   exact ⟨by omega,by omega,by omega,by omega,teams.1,Routing.run_iff.mp moves,ok⟩
 
-theorem terminal_absorbing {p : Plan} {s : Snapshot} {e : Step} {es : List Step}
+theorem terminal_absorbing {p : Scope} {s : Snapshot} {e : Step} {es : List Step}
     (h : s.result ≠ 0) : run p s (e::es) = none := by
   rw [run]
   split
   · rename_i a; exact False.elim (h (step_sound a).1)
   · rfl
 
-theorem paid_step {p : Plan} {s : Snapshot} {e : Step}
+theorem paid_step {p : Scope} {s : Snapshot} {e : Step}
     (h : accepts p s e) (started : s.draft = false) :
     e.next.draft = false ∧ (waiting s).length = (waiting e.next).length + replaced s e.next ∧
     (∀ name ∈ waiting e.next, name ∈ waiting s) ∧
@@ -288,7 +396,7 @@ theorem paid_step {p : Plan} {s : Snapshot} {e : Step}
 
 /-- Across an arbitrary accepted suffix after drafting, eliminated names
 cannot return and every replacement decreases the unused reserve. -/
-theorem reserve_history {p : Plan} {s t : Snapshot} {es : List Step}
+theorem reserve_history {p : Scope} {s t : Snapshot} {es : List Step}
     (started : s.draft = false) (h : run p s es = some t) :
     t.draft = false ∧ (waiting t).length ≤ (waiting s).length ∧
     (∀ name ∈ waiting t, name ∈ waiting s) ∧
@@ -307,7 +415,7 @@ theorem reserve_history {p : Plan} {s t : Snapshot} {es : List Step}
       exact ⟨last,by omega,fun n m => reserve n (subset n m),fun n m => roster n (remain n m)⟩
     · contradiction
 
-theorem health_ledger {p : Plan} {s : Snapshot} {e : Step} {a b : Fighter} {i : Nat}
+theorem health_ledger {p : Scope} {s : Snapshot} {e : Step} {a b : Fighter} {i : Nat}
     (h : accepts p s e) (started : s.draft = false)
     (seat : ((a,b),i) ∈ (s.seats.zip e.next.seats).zipIdx) (same : a.general = b.general) :
     Health.run a.vitals b.changes = some b.vitals := by
@@ -316,19 +424,19 @@ theorem health_ledger {p : Plan} {s : Snapshot} {e : Step} {a b : Fighter} {i : 
   simp [healthy,started,same] at hb
   exact hb.2
 
-theorem no_unlogged_change {p : Plan} {s : Snapshot} {e : Step} {a b : Fighter} {i : Nat}
+theorem no_unlogged_change {p : Scope} {s : Snapshot} {e : Step} {a b : Fighter} {i : Nat}
     (h : accepts p s e) (started : s.draft = false)
     (seat : ((a,b),i) ∈ (s.seats.zip e.next.seats).zipIdx) (same : a.general = b.general)
     (empty : b.changes = []) : a.vitals = b.vitals := by
   simpa [empty,Health.run] using health_ledger h started seat same
 
-theorem no_revival {p : Plan} {s : Snapshot} {e : Step} {a b : Fighter} {i : Nat}
+theorem no_revival {p : Scope} {s : Snapshot} {e : Step} {a b : Fighter} {i : Nat}
     (h : accepts p s e) (started : s.draft = false)
     (seat : ((a,b),i) ∈ (s.seats.zip e.next.seats).zipIdx) (same : a.general = b.general)
     (dead : a.life = 2) : b.changes = [] ∧ b.vitals = a.vitals := by
   exact Health.death_stable (by simp [Fighter.vitals,dead]) (health_ledger h started seat same)
 
-theorem history {p : Plan} {s t : Snapshot} {es : List Step}
+theorem history {p : Scope} {s t : Snapshot} {es : List Step}
     (ok : ∃ b, valid p s b) (h : run p s es = some t) :
     t.revision = s.revision + es.length ∧
     s.seats.map Fighter.team = t.seats.map Fighter.team ∧ ∃ b, valid p t b := by
@@ -346,7 +454,7 @@ theorem history {p : Plan} {s t : Snapshot} {es : List Step}
       exact ⟨by simp [List.length_cons]; omega,sides.trans teams,last⟩
     · contradiction
 
-theorem victory_sound {p : Plan} {s : Snapshot} {b : Bool} {team : Nat}
+theorem victory_sound {p : Scope} {s : Snapshot} {b : Bool} {team : Nat}
     (ok : valid p s b) (win : s.result = team+2) :
     eligible p s b = [team] ∧ ∀ i, i ∈ s.winners ↔
       ∃ f, (f,i) ∈ s.seats.zipIdx ∧ f.team = team := by
@@ -358,6 +466,7 @@ theorem victory_sound {p : Plan} {s : Snapshot} {b : Bool} {team : Nat}
 
 def verify (r : Record) (complete : Bool) : Bool := Id.run do
   let some p := plans.find? (·.key == r.mode) | return false
+  let p : Scope := ⟨p,r.ranked⟩
   if !opening p r.initial then return false
   let some last := run p r.initial r.steps | return false
   return !complete || last.result != 0

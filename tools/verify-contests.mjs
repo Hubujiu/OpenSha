@@ -7,6 +7,8 @@ import { resolve } from "node:path";
 import assert from "node:assert/strict";
 import { contest,contestById,modes } from "../standard/contest.ts";
 import { act,chooseBotAction,createGame,perspective,checkState,restore,encode } from "../engine/index.ts";
+import {rankedById} from "../standard/ranked.ts";
+import {inspectRanked} from "./verify-ranked.mjs";
 import { contestFrame } from "../engine/contest/check.ts";
 
 function replay(scenario,seed,inputs) {
@@ -30,6 +32,11 @@ export function inspectContest(runner,work,file,pack) {
   const text=readFileSync(file,"utf8");
   if(text.length>12000000) throw new Error("Save too large");
   const id=JSON.parse(text).scenario;
+  const ranked=rankedById(id);
+  if(ranked){
+    assert.equal(pack,undefined,"Ranked pilot requires standard rules");
+    return inspectRanked(runner,work,ranked,text);
+  }
   const scenario=contestById(id,pack);
   assert.ok(scenario,"Unknown contest");
   const m=restore(scenario,text);

@@ -1,5 +1,6 @@
 import OpenSha
 import Lean
+import OpenSha.RankedSkills
 
 open OpenSha Lean
 
@@ -100,12 +101,15 @@ def main (args : List String) : IO UInt32 := do
   try
     match args with
     | ["negative","identity"] => negative failsAt
+    | ["negative","ranked"] => negative (fun r i => i.isNone && !RankedSkills.verify r true)
     | ["negative","contest"] => negative (fun r i => i.isNone && !Contest.Replay.verify r true)
     | ["negative","laboratory"] => negative (fun r i => i.isNone && !Laboratory.verify r)
     | ["generate",path] => IO.FS.writeFile path exported
     | ["samples",path] => IO.FS.writeFile path (toJson samples).compress
     | ["verify",path] => validateFile path true
     | ["prefix",path] => validateFile path false
+    | ["ranked",path] => replayFile path "ranked" (fun r => RankedSkills.verify r true) (·.moves.length)
+    | ["ranked-prefix",path] => replayFile path "ranked-prefix" (fun r => RankedSkills.verify r false) (·.moves.length)
     | ["contest",path] => contestFile path true
     | ["contest-prefix",path] => contestFile path false
     | ["subscriptions",path] => replayFile path "subscription" Ruleset.Subscription.verify (·.cases.length)
@@ -124,7 +128,7 @@ def main (args : List String) : IO UInt32 := do
       let r : Ruleset.Request ← IO.ofExcept (fromJson? (← jsonFile path))
       let result ← IO.ofExcept (Ruleset.inspectRequest r)
       IO.println (toJson result).compress
-    | _ => throw (IO.userError "usage: rules (generate|samples|verify|prefix|contest|contest-prefix|laboratory|selections|subscriptions|check-pack|run-pack|audit-pack) FILE")
+    | _ => throw (IO.userError "usage: rules (generate|samples|verify|prefix|contest|contest-prefix|ranked|ranked-prefix|laboratory|selections|subscriptions|check-pack|run-pack|audit-pack) FILE")
     return 0
   catch err =>
     IO.eprintln s!"OpenSha: {err}"
