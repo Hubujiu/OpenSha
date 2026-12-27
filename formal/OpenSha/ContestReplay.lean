@@ -2,6 +2,7 @@ import OpenSha.Contest
 import OpenSha.Routing
 import OpenSha.Roster
 import OpenSha.Health
+import OpenSha.Physical
 
 /-!
 A second, executable checker for competitive matches. The projection
@@ -55,6 +56,9 @@ structure Snapshot where
   locations : Array Nat
   draft : Bool
   seats : List Fighter
+  duOwner : Option Nat := none
+  duHolder : Option Nat := none
+  duCards : Option (List Nat) := none
   deriving FromJson
 
 structure Step where
@@ -93,7 +97,7 @@ def Ranked.versions : List (String × Nat) := [
   ("msgs-13237-classic",38562), ("msgs-3670-classic",38095),
   ("msgs-3807-classic",41430), ("msgs-12409-classic",35968), ("msgs-17464-classic",40681), ("msgs-3833-classic",41427),
   ("msgs-3998-classic",31044), ("msgs-2973-classic",27963), ("msgs-3525-classic",38004),
-  ("msgs-3521-classic",38176), ("msgs-2048-classic",34830), ("msgs-1065-classic",35226), ("msgs-2153-classic",34070), ("msgs-3990-classic",8111), ("msgs-2762-classic",26947), ("msgs-13406-classic",41760), ("msgs-2828-classic",38309), ("msgs-2797-classic",37907), ("msgs-2468-classic",24282), ("msgs-263-classic",33703)]
+  ("msgs-3521-classic",38176), ("msgs-2048-classic",34830), ("msgs-1065-classic",35226), ("msgs-2153-classic",34070), ("msgs-3990-classic",8111), ("msgs-2762-classic",26947), ("msgs-13406-classic",41760), ("msgs-2828-classic",38309), ("msgs-2797-classic",37907), ("msgs-2468-classic",24282), ("msgs-263-classic",33703), ("msgs-3776-classic",7577)]
 
 -- Fixed intersection from H3 ccbddd3. Never repool existing ranked saves.
 def Ranked.s12Keys := ["msgs-3807-classic","msgs-12409-classic","msgs-17464-classic","msgs-3998-classic","msgs-2048-classic"]
@@ -273,11 +277,34 @@ def trapSeat (p : Scope) (s : Snapshot) (z : Nat) :=
   z >= 43 && p.key == "pairs" && p.ranked.any (fun r => ["msgs-3998-classic","msgs-3990-classic","msgs-263-classic"].contains r.versionKey &&
     s.seats[z-43]?.any (fun f => f.general == r.versionKey && f.life != 2))
 
+-- Cross-seat reward attachments have a specific owner, holder and physical
+-- card set. Neither a hero name alone nor a heart-shaped card grants a zone.
+def duBountyOk (p : Scope) (s : Snapshot) :=
+  match s.duOwner,s.duHolder,s.duCards with
+  | none,none,none => true
+  | some a,some j,some cards =>
+    p.key == "pairs" && p.ranked.any (fun (r : Ranked) => r.versionKey == "msgs-3776-classic") &&
+    a != j && s.seats[a]?.any (fun (f : Fighter) => f.general == "msgs-3776-classic") &&
+    s.seats[j]?.any (fun (f : Fighter) => f.life != 2) &&
+    !cards.isEmpty && decide cards.Nodup &&
+    cards.all (fun id => s.locations[id]? == some (43+j) && (Deck.card id).suit == 1) &&
+    (s.locations.toList.filter (· == 43+j)).length == cards.length
+  | _,_,_ => false
+
+def duZone (p : Scope) (s : Snapshot) (z : Nat) :=
+  duBountyOk p s && s.duHolder.any (fun j => z == 43+j)
+
+def duCardAt (p : Scope) (s : Snapshot) (z id : Nat) :=
+  duZone p s z && s.duCards.any (fun xs => xs.contains id)
+
 -- Validate intermediate moves as well as the final board. A detour via a
 -- different seat's hidden pile must fail even if it leaves no visible change.
-def scopedMove (p : Scope) (s : Snapshot) (m : Routing.Move) :=
+def scopedMove (p : Scope) (s t : Snapshot) (m : Routing.Move) :=
   (m.src < 43 && m.dst < 43) || (!m.bottom &&
-    ((m.src == 2 && trapSeat p s m.dst) || (trapSeat p s m.src && m.dst == 1)))
+    ((m.src == 2 && trapSeat p s m.dst) || (trapSeat p s m.src && m.dst == 1) ||
+     (m.src == 2 && duCardAt p t m.dst m.id) ||
+     (duCardAt p s m.src m.id &&
+       (m.dst == 2 || m.dst == 1 && t.seats[m.src-43]?.any (fun (f : Fighter) => f.life == 2)))))
 
 def manifest (p : Scope) (s : Snapshot) : Bool :=
   let n := p.teams.length
@@ -298,7 +325,7 @@ def manifest (p : Scope) (s : Snapshot) : Bool :=
     (p.goal != "captain" && p.goal != "triad" ||
       (s.leaders.filterMap fun i => s.seats[i]?.map Fighter.team).mergeSort == [0,1]) &&
     s.locations.size == (if p.key == "tandem" then 157 else 162) &&
-    s.locations.all (fun z => trapSeat p s z || z < 3+4*n &&
+    duBountyOk p s && s.locations.all (fun z => trapSeat p s z || duZone p s z || z < 3+4*n &&
       (z < 3 || ((s.seats[(z-3)/4]?.map Fighter.life) != some 2))) &&
     (if s.result == 0 then s.actor < n && (s.seats[s.actor]?.map Fighter.life) != some 2
       else s.actor == n && !s.draft && !s.locations.contains 2)
@@ -377,7 +404,7 @@ def stable (p : Plan) (s t : Snapshot) :=
       else settled s t))
 
 def accepts (p : Scope) (s : Snapshot) (e : Step) :=
-  (onClock s e && e.moves.all (scopedMove p s) && (match p.ranked with
+  (onClock s e && e.moves.all (scopedMove p s e.next) && (match p.ranked with
     | none => e.pick.isNone
     | some r => r.step s e)) && stable p s e.next &&
     Routing.run s.seats.length s.locations e.moves == some e.next.locations &&

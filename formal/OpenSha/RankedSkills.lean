@@ -167,6 +167,7 @@ def same (s : Frame) (c : Contest.Replay.Snapshot) : Bool :=
   s.revision == c.revision && s.first == c.first && s.actor == c.actor &&
   s.round == c.round && s.result == c.result && (s.prompt == 1) == c.draft &&
   s.people.length == c.seats.length && s.cards.length == 162 && Inventory.board s == c.locations &&
+  s.pilot.duOwner == c.duOwner && s.pilot.duHolder == c.duHolder && s.pilot.duCards == c.duCards &&
   (s.people.zip c.seats).all fun (a,b) =>
     a.role == 4 && a.general == b.general && a.vitals == b.vitals
 
@@ -593,12 +594,148 @@ def zhongCheck (s : Frame) (e : Entry) : Bool :=
   | some p,some q => Kernel.awakenedOK p q && zhongStep s e a p q
   | _,_ => false
 
+def duHero := "msgs-3776-classic"
+def duPostFlag := duHero ++ "/sk-3778"
+def duFlags (s : Frame) := s.flags.filter (·.startsWith "andong/")
+def duHeart (id : Nat) := (Deck.card id).suit == 1
+
+def duBountySame (s t : Frame) :=
+  s.pilot.duOwner == t.pilot.duOwner && s.pilot.duHolder == t.pilot.duHolder && s.pilot.duCards == t.pilot.duCards
+
+def duHitSame (s t : Frame) :=
+  s.pilot.duSource == t.pilot.duSource && s.pilot.duTarget == t.pilot.duTarget &&
+  s.pilot.duAmount == t.pilot.duAmount && s.pilot.duSlash == t.pilot.duSlash && s.pilot.duCard == t.pilot.duCard
+
+def duAlive (s : Frame) (a : Nat) := s.people[a]?.any (fun (p : Person) => p.life == 0)
+def duDamage (s : Frame) (a n : Nat) :=
+  s.people[a]?.any (fun (p : Person) => p.changes.any (fun (d : Health.Delta) => d.kind == 0 && d.amount == n))
+def duTargets (s : Frame) (a : Nat) := (List.range s.people.length).filter (fun j => j != a && duAlive s j)
+def duHearts (s : Frame) (a : Nat) :=
+  ((s.people[a]?.map (fun (p : Person) => p.hand ++ p.equipment)).getD []).filter duHeart
+def duHitOK (t : Frame) :=
+  match t.pilot.duSource,t.pilot.duTarget,t.pilot.duAmount,t.pilot.duSlash with
+  | some i,some j,some n,some _ => i != j && duAlive t i && duAlive t j && n>0 &&
+    t.pilot.duCard.all (fun id => t.resolving.contains id)
+  | _,_,_,_ => false
+
+def duIncoming (s : Frame) (e : Entry) (a : Nat) : Bool :=
+  let t := e.next
+  let c := e.action
+  let tag := t.pilot.tag
+  if tag == "duOffer" then
+    duHitOK t && t.pilot.duTarget == some a && t.actor == a && t.prompt == 2 && t.count == 2
+  else if tag == "duAnswer" then
+    s.pilot.tag == "duOffer" && c.kind == 0 && c.choice == 0 &&
+    duHitOK t && duHitSame s t && t.pilot.duSource == some t.actor && t.prompt == 2 && t.count == 2
+  else if tag == "duInspect" then
+    s.pilot.tag == "duAnswer" && c.kind == 0 && c.choice == 0 &&
+    duHitOK t && duHitSame s t && t.actor == a && t.prompt == 2 && t.count == 1
+  else if tag == "duPost" then
+    t.actor == a && t.owner == a && t.phase == 3 && t.ticks.contains ⟨2,3⟩ &&
+    t.pilot.duCards.isNone && !t.flags.contains duPostFlag && !(duHearts t a).isEmpty &&
+    t.count == (duTargets t a).length+1
+  else if tag == "duClaim" then
+    match t.pilot.duTarget,t.pilot.duAmount,t.pilot.duCards,t.pilot.duCard with
+    | some j,some n,some cards,some id =>
+      duHitOK t && t.pilot.duSource == some t.actor && t.pilot.duSlash == some true &&
+      t.pilot.duOwner == some a && t.pilot.duHolder == some j && t.count == cards.length+1 &&
+      ["杀","火杀","雷杀"].contains (Deck.face id) && duDamage t j n
+    | _,_,_,_ => false
+  else true
+
+def duFlagCheck (s : Frame) (e : Entry) :=
+  let t := e.next
+  let previous := if s.turn == t.turn then duFlags s else []
+  let flag := "andong/" ++ toString s.actor
+  let fresh := s.pilot.tag == "duAnswer" && e.action.kind == 0 && e.action.choice == 1 && s.turn == t.turn
+  duFlags t == (if fresh && !previous.contains flag then previous ++ [flag] else previous)
+
+def duClear (t : Frame) :=
+  t.pilot.duOwner.isNone && t.pilot.duHolder.isNone && t.pilot.duCards.isNone
+
+def duAttachment (m : Routing.Move) := m.src >= 43 || m.dst >= 43
+
+def duTransferPair (id src dst : Nat) : List Routing.Move := [⟨id,src,2,false⟩,⟨id,2,dst,false⟩]
+
+def duBountyStep (s : Frame) (e : Entry) (a : Nat) : Bool :=
+  let t := e.next
+  let c := e.action
+  let tag := s.pilot.tag
+  let attached := t.transfers.filter duAttachment
+  match s.pilot.duHolder,s.pilot.duCards with
+  | some j,some cards =>
+    if t.people[j]?.any (fun (p : Person) => p.life == 2) then
+      duClear t && (if duAlive s a && duAlive t a then
+        attached == cards.map (fun id => ⟨id,43+j,2,false⟩) &&
+        cards.all (fun id => t.transfers.any (fun (m : Routing.Move) => m == ⟨id,2,3+4*a,false⟩))
+        else attached == cards.map (fun id => ⟨id,43+j,1,false⟩))
+    else if tag == "duClaim" then
+      s.pilot.duOwner == some a && s.pilot.duSource == some s.actor && s.pilot.duTarget == some j &&
+      s.pilot.duSlash == some true && c.kind == 0 && s.count == cards.length+1 &&
+      match cards[c.choice]? with
+      | none => c.choice == cards.length && attached.isEmpty && duBountySame s t
+      | some id =>
+        let remain := cards.filter (· != id)
+        (t.transfers.take 2) == duTransferPair id (43+j) (3+4*s.actor) &&
+        attached == [⟨id,43+j,2,false⟩] &&
+        (if remain.isEmpty then duClear t
+         else t.pilot.duOwner == some a && t.pilot.duHolder == some j && t.pilot.duCards == some remain)
+    else attached.isEmpty && duBountySame s t
+  | none,none =>
+    if tag == "duPost" then
+      let cards := duHearts s a
+      let seats := duTargets s a
+      s.actor == a && s.owner == a && s.phase == 3 && c.kind == 0 && !cards.isEmpty &&
+      s.count == seats.length+1 &&
+      match seats[c.choice]? with
+      | none => c.choice == seats.length && attached.isEmpty && duClear t
+      | some j =>
+        let held := (s.people[a]?.map Person.hand).getD []
+        t.transfers == cards.flatMap (fun id => duTransferPair id
+          (if held.contains id then 3+4*a else 4+4*a) (43+j)) &&
+        t.pilot.duOwner == some a && t.pilot.duHolder == some j && t.pilot.duCards == some cards &&
+        (t.turn != s.turn || t.flags.contains duPostFlag)
+    else attached.isEmpty && duClear t
+  | _,_ => false
+
+def duAndongStep (s : Frame) (e : Entry) (a : Nat) : Bool :=
+  let t := e.next
+  let c := e.action
+  let tag := s.pilot.tag
+  if !["duOffer","duAnswer","duInspect"].contains tag then true else
+  match s.pilot.duSource,s.pilot.duTarget,s.pilot.duAmount with
+  | some i,some j,some n =>
+    j == a && c.kind == 0 && duHitOK s &&
+    if tag == "duOffer" then s.actor == a && s.count == 2 &&
+      (if c.choice == 0 then t.pilot.tag == "duAnswer" && t.transfers.isEmpty
+       else c.choice == 1 && duDamage t a n)
+    else if tag == "duAnswer" then s.actor == i && s.count == 2 &&
+      (if c.choice == 0 then t.pilot.tag == "duInspect" && t.transfers.isEmpty
+       else c.choice == 1 && !duDamage t a n &&
+         (s.people[a]?.map Person.hp) == (t.people[a]?.map Person.hp))
+    else
+      let hearts := ((s.people[i]?.map Person.hand).getD []).filter duHeart
+      let paid := t.transfers.filter (fun (m : Routing.Move) => m.src == 3+4*i && m.dst == 3+4*a)
+      s.actor == a && s.count == 1 && c.choice == 0 && duDamage t a n &&
+      paid.map (fun (m : Routing.Move) => m.id) == hearts
+  | _,_,_ => false
+
+def duCheck (s : Frame) (e : Entry) : Bool :=
+  let t := e.next
+  let a := s.generals.idxOf duHero
+  if !s.generals.contains duHero && !t.generals.contains duHero then true else
+  decide (s.book = Ruleset.standard.rules ∧ t.book = Ruleset.standard.rules) &&
+  if a >= s.people.length then duClear t else
+  duIncoming s e a && duFlagCheck s e && duBountyStep s e a && duAndongStep s e a &&
+  (if s.prompt == 4 && s.flags.contains ("andong/" ++ toString s.actor) then
+    e.action.costs.all (fun id => !duHeart id) else true)
+
 def aligned (s : Frame) : List Entry → List Contest.Replay.Step → Bool
   | [], [] => true
   | e :: es, t :: ts =>
     e.action.actor == t.actor && e.action.stamp == t.stamp &&
     (if s.prompt == 1 then t.pick == some e.action.choice else t.pick.isNone) &&
-    Kernel.authorizes s e.action && e.next.transfers == t.moves && slashDisposition s e && guojiaCheck s e && dianCheck s e && xunCheck s e && fengDepositCheck s e && miOpeningCheck s e && wuCheck s e && maoCheck s e && dengCheck s e && brothersCheck s e && zhongCheck s e &&
+    Kernel.authorizes s e.action && e.next.transfers == t.moves && slashDisposition s e && guojiaCheck s e && dianCheck s e && xunCheck s e && fengDepositCheck s e && miOpeningCheck s e && wuCheck s e && maoCheck s e && dengCheck s e && brothersCheck s e && zhongCheck s e && duCheck s e &&
     t.moves.all (fun m => !(m.src == 1 && Routing.kind m.dst == 3) ||
       -- PilotReplay.selection separately binds every dodge to the preceding
       -- physical response ticket, ballot index and eligible recipient.

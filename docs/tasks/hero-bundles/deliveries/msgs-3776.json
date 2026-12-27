@@ -1,0 +1,214 @@
+{
+  "owner": "H3",
+  "batch": "C22",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "version": "经典",
+  "sex": "男",
+  "faction": "魏",
+  "approved": false,
+  "source_verified": "待复核",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待核",
+  "skills_tested": "待复核",
+  "independent_review": "待复核",
+  "unit_key": "msgs-3776",
+  "versionKey": "msgs-3776-classic",
+  "claim": "eb309141a50a01ea8580c4a0711ef3f5aa8a6307",
+  "name": "杜畿",
+  "hp": 3,
+  "maxHp": 3,
+  "source": "https://wiki.biligame.com/msgs/杜畿",
+  "revision": 7577,
+  "modesOnPage": [
+    "身份",
+    "国战"
+  ],
+  "excludedModes": [
+    "国战"
+  ],
+  "scope": [
+    "经典身份"
+  ],
+  "ranked": {
+    "season": "2026 S12",
+    "notice": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+    "roster": "https://www.sanguosha.cn/storage/uploads/images/aofdzET6sdBLNR4y2bC3sMQ3ful9w2Ij87qpe4sR.png",
+    "position": "当季名单未列经典版杜畿。其他赛季另核。",
+    "sha256": "93741a9fa8a2f182812efa087ca81a3bbd1437bd57ead9e90abda36e70c4967a"
+  },
+  "history": "杜畿字伯侯，京兆杜陵人。河东局势不稳，荀彧举荐他去做太守。后来乡人到郡府争讼，杜畿常亲自劝解，允许他们回去细想，有不服的再来。案子渐少，他便把心思用在农桑和牲畜繁育上。",
+  "historySource": "三国志·魏书·杜畿传",
+  "historyUrl": "https://zh.wikisource.org/zh/三國志/卷16",
+  "skills": [
+    {
+      "skillId": "sk-3777",
+      "title": "安东",
+      "source": "https://wiki.biligame.com/msgs/安东",
+      "revision": 10925,
+      "role": "printed"
+    },
+    {
+      "skillId": "sk-3778",
+      "title": "应势",
+      "source": "https://wiki.biligame.com/msgs/应势",
+      "revision": 38840,
+      "role": "printed"
+    }
+  ],
+  "art": {
+    "author": "李秀森",
+    "source": "https://wiki.biligame.com/msgs/文件:杜畿-经典形象.jpg",
+    "revision": 7567,
+    "sha256": "34ef51cf6b4fdb1e88a95aaa41fe1929a38e37753a672161cf9e6e5bce312ddd",
+    "status": "原画字节哈希与交接一致。缺可改编素材与明确的改编分发授权，未制作。"
+  },
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-3776-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "渡口先通，粮车才能进郡。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开登场"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3776-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "prevent",
+        "skillId": "sk-3777"
+      },
+      "subtitle": "收兵吧，乡里的田还等着人耕。",
+      "take": 1,
+      "approved": false,
+      "trigger": "来源确认防止伤害"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3776-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "inspect",
+        "skillId": "sk-3777"
+      },
+      "subtitle": "把底账摊开，我亲自看。",
+      "take": 1,
+      "approved": false,
+      "trigger": "查看并确认后继续伤害"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3776-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "post",
+        "skillId": "sk-3778"
+      },
+      "subtitle": "谁能平定此患，便领这份赏。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开放置全部酬"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3776-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "claim",
+        "skillId": "sk-3778"
+      },
+      "subtitle": "军功已记，当面给赏。",
+      "take": 1,
+      "approved": false,
+      "trigger": "杀伤来源确认领取一张酬"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3776-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "recover",
+        "skillId": "sk-3778"
+      },
+      "subtitle": "余下的赏钱，收回郡库。",
+      "take": 1,
+      "approved": false,
+      "trigger": "持酬者死亡后收回余酬"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3776-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "这条船……靠不了岸了。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开阵亡"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3776-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "郡里安定了，来岁再添几头耕牛。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开胜利"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3776-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "封好粮仓，护送百姓过河。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开失败"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3776-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "各自回去想想，明日再议。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开平局"
+    }
+  ],
+  "author": "OpenSha H3 / Codex 原创简介及台本，字幕逐字同台本。",
+  "recording": "未获声线许可，未录制。只对已确认的公开事件按序号触发，取消、拒绝、隐藏及恢复旧事件不应发声。真实播放待核。",
+  "rules": "安东由受伤前的杜畿决定是否发动，来源选择防止整次伤害并使其本回合手牌中的红桃不计上限，或仅让杜畿查看其手牌并取走所有红桃后继续结算。应势在出牌阶段开始且无人持酬时，将手牌和装备中的全部红桃置于一名其他角色处。杀造成伤害后来源可取一张，持酬者死亡时剩余酬归杜畿。",
+  "module": "engine/abilities/msgs-3776.ts",
+  "test": "tests/msgs-3776.test.ts",
+  "lean": "formal/OpenSha/Msgs3776.lean",
+  "integrated": "制作中",
+  "integration": false,
+  "evidence": [
+    "nsh test tests/msgs-3776.test.ts 5/5",
+    "lean formal/OpenSha/Msgs3776.lean 8 条局部命题"
+  ],
+  "blockers": [
+    "杜畿先死亡、与其他附牌系统混用和伤害连环的复合裁定待核。私看与公开触发分开，正式游戏尚待接线复核。",
+    "未正式接入，立绘与语音授权、成稿、播放、独立复核待办。非目标模式暂缓。",
+    "正式集成、独立复核、立绘和声音授权及真实播放未通过。非目标模式暂缓。"
+  ],
+  "evidenceCommit": "b8b6e75da9888280e87ca3c8f74d7719bda023da",
+  "acceptance_record": "../acceptance/msgs-3776-classic.json"
+}

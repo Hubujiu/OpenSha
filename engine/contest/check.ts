@@ -145,6 +145,8 @@ export function contestFrame(g:Game) {
     round:g.turn.round,leaders:c.leaders.slice(),locations:Array.from(locations(g)),draft:!!g.draft,
     order:c.order,cursor:c.cursor,anchor:g.turn.anchor,offers:c.offers,bonds:c.bonds,betrayal:c.betrayal??[],
     cells:planFor(g.scenario.contest!).grid ? c.cells.slice() : [],
+    ...(g.scenario.ranked?.versionKey==="msgs-3776-classic" && g.duReward?{
+      duOwner:g.duReward.owner,duHolder:g.duReward.holder,duCards:g.duReward.cards.slice()}:{}),
     seats:g.players.map(p=>({team:p.team,life:lifeCode[p.life],hp:p.hp,cap:p.maxHp,
       general:p.general?.versionKey??p.general?.name??"",partner:p.partner?.name??"",lord:p.role==="主公",
       reserve:c.benches[p.seat].map(h=>h.name),entering:c.entering[p.seat]?.name??"",

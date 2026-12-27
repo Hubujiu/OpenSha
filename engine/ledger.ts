@@ -122,13 +122,22 @@ export function checkTransfers(before:Game,next:Game,action?:Action){
     ["msgs-3998-classic","msgs-3990-classic","msgs-263-classic"].includes(before.scenario.ranked?.versionKey??"") &&
     before.players[z-43]?.general===before.scenario.ranked && before.players[z-43].life!=="dead";
   const address=(z:number)=>natural(z) && (z<3+4*n || (next.scenario.training && z>=43 && z<attached(n)) || trap(z));
+  const duBounty=(g:Game,z:number,id:number)=>{
+    const b=g.duReward;
+    return before.scenario.contest==="pairs" && before.scenario.ranked?.versionKey==="msgs-3776-classic" &&
+      !!b && z===attached(b.holder) && b.owner!==b.holder && g.players[b.owner]?.general===g.scenario.ranked &&
+      b.cards.includes(id) && g.scenario.cards[id]?.suit==="♥";
+  };
   const returned=returnedCard(before,next,action);
   const claimed=loyaltyClaims(before,next,action)??0;
   for(const [i,m] of next.transfers.entries()) {
     const shefu=!m.bottom && (m.src===table && trap(m.dst) || trap(m.src) && m.dst===trash);
+    const duSource=duBounty(before,m.src,m.id),duDest=duBounty(next,m.dst,m.id);
+    const duMove=!m.bottom && ((m.src===table&&duDest) ||
+      (duSource&&(m.dst===table || m.dst===trash&&next.players[m.src-43]?.life==="dead")));
     const recovery=m.id===returned && m.src===trash && m.dst===hand(before.turn.seat) && !m.bottom;
-    insist(natural(m.id) && from[m.id]===m.src && m.src!==m.dst && address(m.src) && address(m.dst) &&
-      (i<claimed || recovery || rule("path",zone(m.src),zone(m.dst)) || ((next.scenario.training || shefu) && rule("attachmentPath",zone(m.src),zone(m.dst)))),"transfer");
+    insist(natural(m.id) && from[m.id]===m.src && m.src!==m.dst && (address(m.src)||duSource) && (address(m.dst)||duDest) &&
+      (i<claimed || recovery || rule("path",zone(m.src),zone(m.dst)) || ((next.scenario.training || shefu || duMove) && rule("attachmentPath",zone(m.src),zone(m.dst)))),"transfer");
     from[m.id]=m.dst;
   }
   insist(from.every((z,id)=>z===after[id]),"unrecorded transfer");

@@ -627,3 +627,24 @@ test("pairs · exact historical Zhong Hui grants Paiyi only after Zili and resto
   if(!seen||seen.type!=="skill"||!seen.origin)throw Error("Missing derived event");
   expect(rankedVoices({...view,events:[{...seen,origin:{...seen.origin,sourceId:"printed"}}]},menu.sequence)).toEqual([]);
 });
+
+test("pairs · historic Du Ji posts a physical reward on another seat and restores private claim",()=>{
+  const key="msgs-3776-classic",table=rankedPairs(key);
+  expect(table.id).toBe("contest-pairs-pilot-1-msgs-3776-classic-7577");
+  expect(s12Keys.includes(key)).toBe(false);
+  let m=newMatch(table,31);
+  while(m.state.revision<101)m=submit(m,decideThird(m.state,key,1));
+  const g=m.state,actor=g.prompt!.actor,bounty=g.duReward;
+  if(!bounty)throw Error("Missing exact Du Ji reward");
+  expect(bounty.owner).toBe(0);expect(bounty.holder).toBe(1);
+  expect(actor).toBe(3);expect(g.players[bounty.holder].fields).toEqual(bounty.cards);
+  expect(perspective(g,(actor+1)%4).actions).toEqual([]);
+  const saved=encode(m),loaded=load(saved),a=legalActions(g)[0];
+  expect(loaded.state).toEqual(g);
+  expect(trySubmit(loaded,{...a,actor:bounty.holder}).accepted).toBe(false);
+  expect(encode(loaded)).toBe(saved);
+  const t=submit(loaded,a).state;
+  expect(t.transfers.slice(0,2).map(x=>[x.id,x.src,x.dst])).toEqual([[bounty.cards[0],44,2],[bounty.cards[0],2,15]]);
+  expect(t.duReward).toBeUndefined();
+  expect(rankedVoices(perspective(t,actor),g.sequence)).toMatchObject([{actor:bounty.owner,origin:{versionKey:key,skillId:"sk-3778",sourceId:"printed",branchId:"claim"},available:false}]);
+});

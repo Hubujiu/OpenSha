@@ -203,3 +203,6 @@ seed5 第60步实际菜单的盲弃、自己明确手牌、放弃3种独立前�
 
 ## 钟会 · 2026 S5 调整前历史资格
 [官方2026 S5常规2v2公告](https://www.sanguosha.cn/pc/news-detail-2304.html)在普通排位将池移除名单中列明钟会，不是界钟会、限时体验或巅峰。仅证明此次调整前曾在池内，不推断首次加入、连续资格、确切旧赛季区间或当前入池。经典33703，权计21164、自立23274、派生排异21173，[H3固定交付](https://github.com/Hubujiu/OpenSha/blob/06619b3713692cf74240b2b2594794b7b22cd968/docs/tasks/hero-bundles/deliveries/msgs-263.json)原blob5b047b063e4bece075be0ffa00cf0d225a86d7e9，SHA256 0fa62bd3e7684d41a0b6917dcdfd120eefa1801a73575a0971c92b09dd7a83d5。仅默认关闭本地25+1历史试点；排异来源严格为自立sk-265，未获原画改编分发权、录音授权或实播验收。
+
+## 杜畿 · 2020 S3 历史试点
+[2020 S3](https://www.sanguosha.cn/pc/news-detail-770.html)明确换上杜畿，[2020 S5](https://www.sanguosha.cn/pc/news-detail-807.html)明确移除。经典7577、安东10925、应势38840，[H3固定交付](https://github.com/Hubujiu/OpenSha/blob/06619b3713692cf74240b2b2594794b7b22cd968/docs/tasks/hero-bundles/deliveries/msgs-3776.json)原blob616f25009d41614d6e1484504a2299596069e178、SHA256 c689497a3039c0ce53f1c9ea9a752a95b721cbb9c1e5ff10369aea6c75b7993d。仅默认关闭独立本地25+1历史试点；跨席酬牌身份与实际物理牌严格对应，不泛开放附属区。只承认历史资料与本地试点，不是当年完整将池或当前资格；原画授权、音频与真实播放仍待。

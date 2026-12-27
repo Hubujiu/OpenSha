@@ -1,3 +1,4 @@
+import {pilotMode} from "../contest/pilot.ts";
 import type {Game,Player,DamageEffect} from "../model.ts";
 import {attached,move,receive,table} from "../movement.ts";
 import {detach,emit} from "../zones.ts";
@@ -9,7 +10,7 @@ export const duJi={versionKey:du,name:"杜畿",hp:3,gender:"男",faction:"魏",
 type Rewards=Game & {duReward?:{owner:number;holder:number;cards:readonly number[]}};
 function ready(g:Game,p:Player,i:0|1){
   const h=p?.general;
-  return !!g.scenario.identity && !g.draft && !g.result && p?.life==="alive" && !!h &&
+  return pilotMode(g,du) && !g.draft && g.result===null && p?.life==="alive" && !!h &&
     "versionKey" in h && h.versionKey===du && has(p,duJi.skills[i]);
 }
 function announce(g:Game,actor:number,i:0|1,branchId:string){
@@ -85,7 +86,8 @@ export function claim3776(g:Rewards,e:DamageEffect,seq:number,actor:number,id:nu
 }
 export function recover3776(g:Rewards,t:Player){
   const b=g.duReward;
-  if(!b || t.life!=="dead" || b.holder!==t.seat || !ready(g,g.players[b.owner],1))return false;
+  if(!b || t.life!=="dead" || b.holder!==t.seat)return false;
+  if(!ready(g,g.players[b.owner],1)){if(g.scenario.ranked?.versionKey===du)delete g.duReward;return false;}
   const cards=b.cards.filter(i=>t.fields?.includes(i));
   delete g.duReward;
   if(!cards.length)return false;

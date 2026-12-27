@@ -167,6 +167,14 @@ structure Pilot where
   xunTarget : Option (List Nat) := none
   xunCard : Option (List Nat) := none
   maoSuits : Option (List Nat) := none
+  duOwner : Option Nat := none
+  duHolder : Option Nat := none
+  duCards : Option (List Nat) := none
+  duSource : Option Nat := none
+  duTarget : Option Nat := none
+  duAmount : Option Nat := none
+  duSlash : Option Bool := none
+  duCard : Option Nat := none
   zhongHit : Option Nat := none
   zhongPoint : Option Nat := none
   zhongAmount : Option Nat := none

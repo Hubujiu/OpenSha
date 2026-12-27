@@ -91,13 +91,18 @@ function privateFrame(g:Game,ranked:boolean){
   const zhongHit=zhongRanked?.stage==="drawOne"?zhongRanked.seq:zhongRanked?.stage==="store"?
     Number(g.turn.flags.findLast(f=>f.startsWith("msgs-263-classic/sk-264/"))?.split("/")[2]):undefined;
   const zhongDamage=g.events.find(e=>e.seq===zhongHit && e.type==="damage");
+  const duRanked=ranked && g.scenario.ranked?.versionKey==="msgs-3776-classic";
+  const duStage=duRanked && first?.kind==="dz"?first:undefined;
+  const duTag=duStage?.stage==="answer"?"duOffer":duStage?.stage==="inspect"?"duAnswer":
+    duStage?.stage==="take"?"duInspect":duStage?.stage==="post"?"duPost":duStage?.stage==="reward"?"duClaim":"";
+  const duHit=duStage && "hit" in duStage?duStage.hit:undefined;
   const returns=first?.kind==="guo" && first.stage==="return" && q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.card!):[];
   return {
     pilot:{
       yizan:g.h108c?.uses??0,longyuan:g.h108c?.awake??false,
       returns:g.guo?.use?[g.guo.use.card]:returns,
       pangCost:death?.target==null?0:death.cost+1,
-      tag:zhongTag?zhongTag:dengTag?dengTag:maoTag?maoTag:xunTag?xunTag:ranked && g.scenario.ranked?.versionKey==="msgs-1065-classic" && first?.kind==="h4" && first.stage==="assault"?"h4Assault":
+      tag:duTag?duTag:zhongTag?zhongTag:dengTag?dengTag:maoTag?maoTag:xunTag?xunTag:ranked && g.scenario.ranked?.versionKey==="msgs-1065-classic" && first?.kind==="h4" && first.stage==="assault"?"h4Assault":
         ranked && g.scenario.ranked?.versionKey==="msgs-2048-classic" && first?.kind==="h4"?
         first.stage==="envy"?"h4Envy":first.stage==="giftMenu"&&first.given===-1?"h4Draw":first.stage==="gift"?"h4Gift"+first.given:"":
         first?.kind==="deng" && first.stage==="reveal"?"dengOffer":
@@ -117,6 +122,9 @@ function privateFrame(g:Game,ranked:boolean){
       added:g.raid?.added.map(encodeAim)??[],candidates:g.raid?.choices.map(encodeAim)??[],
       extra:g.loyalty?.window.quota??0,boost:g.loyalty?.window.boost??false,
       banned:g.loyalty?.ban.cards??[],...receiptCards(g),
+      ...(duRanked && g.duReward?{duOwner:g.duReward.owner,duHolder:g.duReward.holder,duCards:g.duReward.cards.slice()}:{}),
+      ...(duHit && duHit.source!=null?{duSource:duHit.source,duTarget:duHit.target,duAmount:duHit.damage,
+        duSlash:!!duHit.slash,...(duHit.card===undefined?{}:{duCard:duHit.card})}:{}),
       ...(zhongDamage?.type==="damage" && zhongRanked && (zhongRanked.stage==="drawOne" || zhongRanked.stage==="store")?{
         zhongHit:zhongHit!,zhongPoint:zhongRanked.point,zhongAmount:zhongDamage.amount}:{}),
       ...(mao?{maoSuits:mao.suits.map(s=>["♠","♥","♣","♦"].indexOf(s))}:{}),
