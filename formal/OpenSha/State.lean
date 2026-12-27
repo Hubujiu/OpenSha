@@ -175,7 +175,15 @@ structure XiAudit where
   xiJudgeCard : Option Nat := none
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
+structure SunLiuAudit where
+  scraps : List Nat := []
+  targets : List Nat := []
+  cards : List Nat := []
+  pending : Bool := false
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
 structure Pilot where
+  sunLiuAudit : Option SunLiuAudit := none
   yizan : Nat := 0
   longyuan : Bool := false
   tag : String := ""

@@ -1,3 +1,5 @@
+import {activeSunLiu} from "./abilities/h4c-sun-liu.ts";
+import {blocked1532} from "./abilities/msgs-1532.ts";
 import {canAid,aidKey} from "./abilities/mi-gift.ts";
 import {canGive,fumanKey} from "./abilities/ma-gift.ts";
 import {h4Actives} from "./abilities/h4-pilot.ts";
@@ -364,6 +366,7 @@ export function responses(g: Game, q: Prompt,inputs?:readonly Material[]): Actio
   return (inputs??materials(g, g.players[q.actor], q)).filter(m => {
     if(q.kind==="evade" && g.h207?.bow && liegongBlocked(g,g.h207.bow,q.attack.h207Id??-1,q.actor,m))return false;
     if((m.materials??[m.card]).some(id=>jileiBlocked(g,q.actor,id)))return false;
+    if(["evade","rescue","borrow","counter"].includes(q.kind) && (m.materials??[m.card]).some(id=>blocked1532(g,g.players[q.actor],id)))return false;
     if(g.loyalty?.ban.actor===q.actor && (q.kind==="borrow" || q.kind==="counter" || q.kind==="rescue") &&
       (m.materials??[m.card]).some(id=>g.loyalty!.ban.cards.includes(id)))return false;
     if(g.scenario.training && q.actor===g.turn.lockedHand &&
@@ -386,6 +389,7 @@ function activeSkills(g: Game, p: Player) {
   const males = others.filter(t => shownGeneral(t)?.gender === "男");
   const own = p.hand.length + Object.keys(p.equipment).length;
   const ready = (name: string) => has(p, name) && !g.turn.flags.includes(name);
+  if(activeSunLiu(g,p))out.push("msgs-1532-classic/sk-1550");
   if(dzCan(g,p))out.push(expel);
   if(canAid(g,p))out.push(aidKey);
   if(canGive(g,p))out.push(fumanKey);
@@ -439,6 +443,7 @@ export function playChoices(g:Game,p:Player,inputs:readonly Material[],list:Acti
     if (recast && e.kind === "status" && e.recast && (!permit || permit("recast",definition,material)))
       list.push({ ...stamp, type: "recast", card });
     if((material.materials??[card]).some(id=>jileiBlocked(g,p.seat,id)))continue;
+    if((material.materials??[card]).some(id=>blocked1532(g,p,id)))continue;
     if(g.loyalty?.ban.actor===p.seat && (material.materials??[card]).some(id=>g.loyalty!.ban.cards.includes(id)))continue;
     if(permit && !permit("use",definition,material))continue;
     const price=material.materials??card;

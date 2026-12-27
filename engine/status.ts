@@ -5,13 +5,16 @@ import type { Frame } from "./kernel.ts";
 import { catalog } from "./generated.ts";
 
 export type Edit = {kind:number; value:number};
-const code = {chain:0, release:1, faceUp:2, absorb:3} as const;
+const code = {chain:0, release:1, faceUp:2, absorb:3,sunLiuFlip:9} as const;
 
 export function statusChange(g: Game, p: Player, op: keyof typeof code, value: number) {
   switch (op) {
     case "chain": p.linked = !p.linked; break;
     case "release": p.linked = false; break;
     case "faceUp": p.faceDown = false; break;
+    case "sunLiuFlip":
+      if(g.scenario.ranked?.versionKey!=="msgs-1532-classic" || p.general?.versionKey!=="msgs-1532-classic" || g.scenario.cards[value]?.suit!=="♠")throw Error("Illegal historical Sun Liu flip");
+      p.faceDown=!p.faceDown;break;
     case "absorb": p.shield -= value; break;
   }
   g.edits[p.seat].push({kind:code[op],value});

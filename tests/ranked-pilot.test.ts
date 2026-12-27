@@ -708,3 +708,36 @@ test("pairs · historical classic Guo Huai uses one current-phase count and can 
   expect(accepted.transfers.filter(t=>t.src===0&&t.dst===3+4*owner)).toHaveLength(2);
   expect(rankedVoices(perspective(accepted,owner),g.sequence)).toMatchObject([{origin:{versionKey:key,skillId:"sk-2847",sourceId:"printed",branchId:"draw"},available:false}]);
 });
+
+test("pairs · historical Sun Liu restores private payment and binds status nine to its spade",()=>{
+  const key="msgs-1532-classic",table=rankedPairs(key),skill=key+"/sk-1550";
+  expect(table.id).toBe("contest-pairs-pilot-1-msgs-1532-classic-41621");
+  expect(s12Keys.includes(key)).toBe(false);
+  let m=newMatch(table,1);
+  while(m.state.prompt&&m.state.revision<600){
+    const g=m.state,q=g.prompt!,v=perspective(g,q.actor),i=v.candidates.findIndex(h=>h.versionKey===key);
+    if(q.kind==="pick"&&q.title==="讥谀 · 弃置一张手牌"&&g.scenario.cards[q.options[0].card!].suit==="♠")break;
+    const a=g.draft&&i>=0?v.actions[i]:
+      q.kind==="pick"&&q.title==="瑰藻"&&q.options[1]?.label==="回复一点体力"?v.actions[1]:
+      q.kind==="pick"&&q.title==="讥谀 · 令一名角色弃牌"?v.actions.find((a,i)=>q.options[i]?.target!==undefined&&q.options[i]?.target!==q.actor)??v.actions[0]:
+      q.kind==="pick"&&q.title==="讥谀 · 弃置一张手牌"?v.actions[0]:
+      v.actions.find(a=>a.type==="activate"&&a.name===skill)??chooseBotAction(v);
+    m=submit(m,a);
+  }
+  const g=m.state,q=g.prompt,owner=g.turn.seat;
+  if(q?.kind!=="pick")throw Error("Missing genuine Sun Liu spade payment");
+  const id=q.options[0].card!,target=q.actor;
+  expect(g.scenario.cards[id].suit).toBe("♠");
+  const saved=encode(m),loaded=load(saved);
+  expect(loaded.state).toEqual(g);
+  expect(perspective(g,(target+1)%4).actions).toEqual([]);
+  const a=legalActions(g)[0];
+  expect(trySubmit(loaded,{...a,actor:(target+1)%4}).accepted).toBe(false);
+  expect(trySubmit(loaded,{...a,at:a.at-1}).accepted).toBe(false);
+  expect(encode(loaded)).toBe(saved);
+  const t=submit(loaded,a).state;
+  expect(t.edits[owner].filter(e=>e.kind===9)).toEqual([{kind:9,value:id}]);
+  expect(t.changes[target].filter(e=>e.kind===1)).toEqual([{kind:1,amount:1}]);
+  expect(t.transfers.filter(e=>e.id===id&&e.src===3+4*target&&e.dst===1)).toHaveLength(1);
+  expect(rankedVoices(perspective(t,owner),g.sequence)).toMatchObject([{origin:{versionKey:key,skillId:"sk-1550",sourceId:"printed",branchId:"spade"},available:false}]);
+});

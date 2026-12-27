@@ -1,0 +1,10 @@
+{
+  "versionKey": "msgs-1532-classic",
+  "source": "https://github.com/Hubujiu/OpenSha/blob/bc3a2d1938bd60732e8d14a5e502a50cd9ffb1a5/docs/tasks/hero-bundles/deliveries/msgs-1532.json",
+  "deliverySha256": "682328db48aa69868ff40a5898c63c5d852f9db76e9d12671473f98542fdad5d",
+  "mode": "Identity independently staged in 5086acffe98bb6edad2fccadf118ae2891bb31e0; not enabled in this rank-only branch",
+  "identityCandidate": "https://github.com/Hubujiu/OpenSha/pull/108",
+  "enabledByDefault": false,
+  "accepted": false,
+  "pending": ["independent review", "portrait rights", "licensed clips", "live playback", "native platform"]
+}

@@ -1,3 +1,4 @@
+import {activateSunLiu} from "./abilities/h4c-sun-liu.ts";
 import {aidMenu,aidKey} from "./abilities/mi-gift.ts";
 import {giftMenu,fumanKey} from "./abilities/ma-gift.ts";
 import {h4Damage,h4Menu} from "./abilities/h4-pilot.ts";
@@ -216,6 +217,7 @@ export function guess(g: Game, e: Extract<Effect, { kind: "guess" }>) {
 
 export function selectSkill(g: Game, e: Extract<Effect, { kind: "selectSkill" }>) {
   const { actor, name, cards, targets } = e;
+  if(activateSunLiu(g,g.players[actor],name))return;
   if(h4Menu(g,actor,name))return;
   const p = g.players[actor];
   if(name===aidKey)return aidMenu(g,e);

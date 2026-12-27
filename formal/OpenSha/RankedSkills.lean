@@ -937,12 +937,122 @@ def jingceCheck (s : Frame) (e : Entry) : Bool :=
       (t.transfers.filter (fun (m : Routing.Move) => m.src == 0 && m.dst == 3+4*a)).length == n
     else true)
 
+-- Independent exact classic Sun Zi/Liu Fang rank contract. No ordinary
+-- status code was repurposed: nine is admitted only by the physical
+-- spade payment proof tied to the current private target ballot.
+def sunLiuHero := "msgs-1532-classic"
+def sunLiuGui := sunLiuHero ++ "/sk-1549"
+def sunLiuJiyu := sunLiuHero ++ "/sk-1550"
+def sunLiuA (s : Frame) := s.pilot.sunLiuAudit.getD {}
+def sunLiuOwner (s : Frame) := (s.people[s.owner]?).any (fun p => p.general == sunLiuHero && p.life == 0)
+def sunLiuTargets (s : Frame) :=
+  s.people.zipIdx.filterMap fun (p,i) =>
+    if p.life == 0 && !p.hand.isEmpty && !s.flags.contains ("jiyu/target/" ++ toString i) then some i else none
+def sunLiuGuiReady (s : Frame) :=
+  sunLiuOwner s && s.phase == 5 && s.actor == s.owner && (sunLiuA s).scraps.length >= 2 &&
+    decide (((sunLiuA s).scraps.map (fun i => (Deck.card i).suit)).Nodup) && !s.flags.contains sunLiuGui
+def sunLiuCard (s : Frame) (c : Command) : Option Nat :=
+  match s.people[s.actor]? with
+  | none => none
+  | some p =>
+    if sunLiuOwner s && s.phase == 3 && s.prompt == 2 && s.pilot.tag == "sunLiuPay" &&
+      c.kind == 0 && !s.flags.contains "jiyu/stop" && (sunLiuTargets s).contains s.actor &&
+      (sunLiuA s).cards == p.hand && (sunLiuA s).cards.length == s.count
+    then (sunLiuA s).cards[c.choice]? else none
+def sunLiuRun (rs : List Conversions.Receipt) (cards : List Nat) : Status.Flags → List Status.Change → Option Status.Flags
+  | p, [] => some p
+  | p, m::ms =>
+    if m.kind == 9 then sunLiuRun rs cards {p with faceDown := !p.faceDown} ms
+    else (Status.step rs cards p m).bind (fun q => sunLiuRun rs cards q ms)
+def sunLiuStatus (s : Frame) (e : Entry) (a : Nat) : Bool :=
+  let t := e.next
+  let spade := (sunLiuCard s e.action).filter (fun i => (Deck.card i).suit == 0)
+  (s.people.zip t.people).zipIdx.all (fun ((p,q),i) =>
+    (q.edits.filter (·.kind == 9)).map Status.Change.value ==
+      (if i == a then spade.toList else []) &&
+    (sunLiuRun (Kernel.inUse s e.action) (Kernel.activeCards s t) p.status q.edits).map (Status.final q.life) == some q.status)
+def sunLiuPlayable (s : Frame) (a : Nat) : Bool :=
+  let seats := List.range s.people.length
+  let aims := [[]] ++ seats.map (fun j => [j]) ++ seats.flatMap (fun i => (seats.filter (· != i)).map (fun j => [i,j]))
+  let q := {s with actor := a, prompt := 3, demand := 0}
+  (s.people[a]?).any (fun p => p.hand.any fun id => aims.any fun target =>
+    Kernel.authorizes q ⟨s.revision,a,2,0,[id],target,""⟩)
+def sunLiuFlags (s : Frame) := s.flags.filter fun f => f.startsWith "jiyu/" || f == sunLiuGui || f == sunLiuJiyu
+def sunLiuCheck (s : Frame) (e : Entry) : Bool :=
+  let t := e.next
+  let c := e.action
+  let a := s.generals.idxOf sunLiuHero
+  let x := sunLiuA s
+  let y := sunLiuA t
+  if s.prompt == 1 then t.pilot.sunLiuAudit.isSome == (t.prompt != 1 && t.generals.contains sunLiuHero)
+  else if !s.generals.contains sunLiuHero then t.pilot.sunLiuAudit.isNone && (sunLiuFlags t).isEmpty &&
+    t.people.all (fun p => p.edits.all (·.kind != 9))
+  else
+    let paid := sunLiuCard s c
+    let spade := paid.any (fun id => (Deck.card id).suit == 0)
+    let scraps := if s.turn == t.turn && s.owner == a then x.scraps else []
+    let newScraps := if s.turn == t.turn && s.owner == a && s.phase == 4 && s.actor == a && s.prompt == 4 && c.kind == 5
+      then scraps ++ c.costs else scraps
+    let ask := c.kind == 1 && c.name == sunLiuJiyu
+    let select := s.pilot.tag == "sunLiuTarget" && c.kind == 0 && c.choice+1 < s.count
+    let enteredDeath := (s.people.zip t.people).any (fun (p,q) => p.life != 2 && q.life == 2)
+    let pending := (spade || x.pending) && s.turn == t.turn && t.phase == 3 && t.result == 0 &&
+      ((t.prompt == 5 && t.demand == 4) || (t.prompt == 2 && t.pilot.tag == "" && enteredDeath))
+    let budget := (paid.isSome || x.pending) && !pending && s.turn == t.turn && t.result == 0 &&
+      t.phase == 3 && sunLiuOwner t
+    let newFlag := match paid with
+      | none => []
+      | some id => [sunLiuJiyu,"jiyu/target/" ++ toString s.actor,"jiyu/" ++ toString a ++ "/" ++ toString (Deck.card id).suit]
+    let guiUse := s.pilot.tag == "sunLiuGui"
+    let paidScraps := x.scraps ++ (if c.kind == 5 && s.actor == a then c.costs else [])
+    let guiRequired := s.owner == a && s.phase == 4 && c.kind == 5 && (t.phase != 4 || s.turn != t.turn) &&
+      paidScraps.length >= 2 && decide ((paidScraps.map (fun i => (Deck.card i).suit)).Nodup) &&
+      sunLiuOwner s && !s.flags.contains sunLiuGui
+    let extra := (if budget && !sunLiuPlayable t a then ["jiyu/stop"] else []) ++
+      (if guiUse && c.choice+1 < s.count then [sunLiuGui] else [])
+    s.pilot.sunLiuAudit.isSome && t.pilot.sunLiuAudit.isSome &&
+    decide (s.book = Ruleset.standard.rules ∧ t.book = Ruleset.standard.rules) &&
+    y.scraps == newScraps &&
+    (if s.turn == t.turn && c.kind == 5 && s.owner == a && s.phase == 4 then
+      c.costs.all (fun id => t.transfers.contains ⟨id,3+4*a,1,false⟩) else true) &&
+    y.pending == pending &&
+    sunLiuFlags t == (if s.turn == t.turn then sunLiuFlags s ++ newFlag ++ extra else []) &&
+    (if ask then sunLiuOwner s && s.phase == 3 && s.actor == a && !x.pending &&
+      t.pilot.tag == "sunLiuTarget" && t.prompt == 2 && t.actor == a && y.targets == sunLiuTargets s &&
+      t.count == y.targets.length+1 else t.pilot.tag != "sunLiuTarget") &&
+    (t.pilot.tag == "sunLiuTarget" || y.targets.isEmpty) &&
+    (if select then sunLiuOwner s && x.targets == sunLiuTargets s && s.count == x.targets.length+1 &&
+      match x.targets[c.choice]? with
+      | none => false
+      | some target => t.pilot.tag == "sunLiuPay" && t.prompt == 2 && t.actor == target && t.owner == a &&
+        (s.people[target]?).any (fun p => y.cards == p.hand) && y.cards.length == t.count
+      else t.pilot.tag != "sunLiuPay") &&
+    (t.pilot.tag == "sunLiuPay" || y.cards.isEmpty) &&
+    (if s.pilot.tag == "sunLiuPay" then
+      match paid with
+      | none => false
+      | some id => (t.transfers.filter (fun m => m == ⟨id,3+4*s.actor,1,false⟩)).length == 1 &&
+        (t.people[s.actor]?).any (fun p => (p.changes.filter (·.kind == 1)).map (·.amount) == (if spade then [1] else []))
+      else true) &&
+    (t.pilot.tag == "sunLiuGui") == guiRequired &&
+    (if t.pilot.tag == "sunLiuGui" then sunLiuGuiReady t && t.prompt == 2 &&
+      (t.people[a]?).any (fun p => t.count == 2+(decide (p.hp < (p.cap : Int))).toNat) else true) &&
+    (if guiUse then sunLiuGuiReady s && c.kind == 0 &&
+      (s.people[a]?).any (fun p => s.count == 2+(decide (p.hp < (p.cap : Int))).toNat) &&
+      (t.people[a]?).any (fun p =>
+        let draws := (t.transfers.filter (fun m => m.src == 0 && m.dst == 3+4*a)).length
+        let heals := (p.changes.filter (·.kind == 2)).map (·.amount)
+        if c.choice == 0 then draws == min 1 (s.draw.length+s.discard.length) && heals.isEmpty
+        else if c.choice == 1 && s.count == 3 then draws == 0 && heals == [1]
+        else c.choice+1 == s.count && draws == 0 && heals.isEmpty)
+      else true) && sunLiuStatus s e a
+
 def aligned (s : Frame) : List Entry → List Contest.Replay.Step → Bool
   | [], [] => true
   | e :: es, t :: ts =>
     e.action.actor == t.actor && e.action.stamp == t.stamp &&
     (if s.prompt == 1 then t.pick == some e.action.choice else t.pick.isNone) &&
-    Kernel.authorizes s e.action && e.next.transfers == t.moves && slashDisposition s e && guojiaCheck s e && dianCheck s e && xunCheck s e && fengDepositCheck s e && miOpeningCheck s e && wuCheck s e && maoCheck s e && dengCheck s e && brothersCheck s e && zhongCheck s e && duCheck s e && xiCheck s e && jingceCheck s e &&
+    Kernel.authorizes s e.action && e.next.transfers == t.moves && slashDisposition s e && guojiaCheck s e && dianCheck s e && xunCheck s e && fengDepositCheck s e && miOpeningCheck s e && wuCheck s e && maoCheck s e && dengCheck s e && brothersCheck s e && zhongCheck s e && duCheck s e && xiCheck s e && jingceCheck s e && sunLiuCheck s e &&
     t.moves.all (fun m => !(m.src == 1 && Routing.kind m.dst == 3) ||
       -- PilotReplay.selection separately binds every dodge to the preceding
       -- physical response ticket, ballot index and eligible recipient.

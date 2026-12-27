@@ -1,3 +1,4 @@
+import {sunLiuStep} from "./abilities/h4c-sun-liu.ts";
 import {jingce} from "./abilities/msgs-2846.ts";
 import {offerMao} from "./abilities/msgs-2828.ts";
 import {h4Step} from "./abilities/h4-pilot.ts";
@@ -184,6 +185,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "loseMaxHp": lose(g, e); break;
     case "skill": skill(g, e.actor, e.name); break;
     case "afterDamage": afterDamage(g, e); break;
+    case "sunLiu": sunLiuStep(g,e);break;
     case "jingce": jingce(g,e.actor,e.revision,e.accept); break;
     case "h4": h4Step(g,e); break;
     case "raidPay": case "raidAim": case "raidFinish":raidStep(g,e,scheduleRaid);break;

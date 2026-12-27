@@ -17,6 +17,7 @@ import {decide07} from "../tests/h207.ts";
 import {decideThird} from "../tests/h3-third.ts";
 import {giftDecision} from "../tests/gifts.ts";
 import {maoKey,decideMao,maoPrefixRuns,checkMao} from "./ranked-mao.mjs";
+import {sunLiuKey,sunLiuSeeds,decideSunLiu,checkSunLiu,verifySunLiuHost,sunLiuPrefixes} from "./ranked-sunliu.mjs";
 import {guohuaiKey,guohuaiSeeds,decideGuohuai,checkGuohuai,verifyGuohuaiHost,guohuaiPrefixRuns} from "./ranked-guohuai.mjs";
 import {xiKey,decideXi,xiPrefixRuns,checkXi,verifyXiHost} from "./ranked-xi.mjs";
 import {duKey,decideDu,duPrefixRuns,checkDu,verifyDuHost} from "./ranked-du.mjs";
@@ -40,6 +41,7 @@ const sha=bytes=>createHash("sha256").update(bytes).digest("hex");
 const stateHash=g=>sha(JSON.stringify(g));
 
 const s12Runs=new Map([
+  [sunLiuKey,{seed:sunLiuSeeds[0],extraSeeds:sunLiuSeeds.slice(1),decide:decideSunLiu}],
   [guohuaiKey,{seed:guohuaiSeeds[0],extraSeeds:guohuaiSeeds.slice(1),decide:decideGuohuai}],
   [xiKey,{seed:91,extraSeeds:[58],decide:decideXi}],
   [duKey,{seed:31,extraSeeds:[38,27],decide:decideDu}],
@@ -316,6 +318,7 @@ function trace(scenario,seed,inputs,run){
     if(versionKey===brothersKey)checkBrothers(g,t,action);
     if(versionKey===zhongKey)checkZhong(g,t,action);
     if(versionKey===duKey)checkDu(g,t,action);
+    if(versionKey===sunLiuKey)checkSunLiu(g,t,action);
     if(versionKey===guohuaiKey)checkGuohuai(g,t,action);
     if(versionKey===xiKey)checkXi(g,t,action);
     if(run && t.lcTraps?.length){
@@ -455,6 +458,7 @@ export function verifyRanked(runner,work){
     if(versionKey===brothersKey)verifyBrothersHost(scenario);
     if(versionKey===zhongKey)verifyZhongHost(scenario);
     if(versionKey===duKey)verifyDuHost(scenario);
+    if(versionKey===sunLiuKey)verifySunLiuHost(scenario);
     if(versionKey===guohuaiKey)verifyGuohuaiHost(scenario);
     if(versionKey===xiKey)verifyXiHost(scenario);
     if(versionKey===liKey)s12Runs.set(liKey,discoverLi(scenario));
@@ -462,7 +466,7 @@ export function verifyRanked(runner,work){
     if(versionKey===wuVersion)s12Runs.set(wuVersion,discoverWu(scenario));
     const run={seed:s12Runs.get(versionKey)?.seed??(versionKey==="msgs-4743-classic"?1:5),events:[],negatives:[],prefixes:[]};
     runs.push(run);
-    for(const {seed,inputs} of [...branchRuns(scenario),...([liKey,miKey].includes(versionKey)?[s12Runs.get(versionKey).decline]:[]),...(versionKey===wuVersion?s12Runs.get(wuVersion).prefixes:[]),...(versionKey===maoKey?maoPrefixRuns(scenario):[]),...(versionKey===dengKey?dengPrefixRuns(scenario):[]),...(versionKey===brothersKey?brothersPrefixRuns(scenario):[]),...(versionKey===zhongKey?zhongPrefixRuns(scenario):[]),...(versionKey===duKey?duPrefixRuns(scenario):[]),...(versionKey===xiKey?xiPrefixRuns(scenario):[]),...(versionKey===guohuaiKey?guohuaiPrefixRuns(scenario):[])]){
+    for(const {seed,inputs} of [...branchRuns(scenario),...([liKey,miKey].includes(versionKey)?[s12Runs.get(versionKey).decline]:[]),...(versionKey===wuVersion?s12Runs.get(wuVersion).prefixes:[]),...(versionKey===maoKey?maoPrefixRuns(scenario):[]),...(versionKey===dengKey?dengPrefixRuns(scenario):[]),...(versionKey===brothersKey?brothersPrefixRuns(scenario):[]),...(versionKey===zhongKey?zhongPrefixRuns(scenario):[]),...(versionKey===duKey?duPrefixRuns(scenario):[]),...(versionKey===xiKey?xiPrefixRuns(scenario):[]),...(versionKey===guohuaiKey?guohuaiPrefixRuns(scenario):[]),...(versionKey===sunLiuKey?sunLiuPrefixes(scenario):[])]){
       const prefix={seed,events:[]};
       prefixes.push(trace(scenario,seed,inputs,prefix));
       run.prefixes.push(prefix);
@@ -612,6 +616,31 @@ export function verifyRanked(runner,work){
       reject(i,"Mao Jie wrong discard receipt",r=>r.moves[j].action.choice=0);
       reject(i,"Mao Jie forged suit count",r=>r.moves[j-1].next.pilot.maoSuits=[0,1]);
       reject(i,"Mao Jie cancelled damage still hits",r=>r.moves[k].action.choice=r.moves[k-1].next.count-1);
+    }
+    if(key===sunLiuKey){
+      const spade=r.moves.findIndex(e=>e.next.people.some(p=>p.edits.some(x=>x.kind===9)));
+      const target=r.moves.findIndex(e=>e.next.pilot.tag==="sunLiuTarget");
+      const pay=r.moves.findIndex(e=>e.next.pilot.tag==="sunLiuPay");
+      const gui=r.moves.findIndex(e=>e.next.pilot.tag==="sunLiuGui");
+      const pending=r.moves.findIndex(e=>e.next.pilot.sunLiuAudit?.pending);
+      const stop=r.moves.findIndex((e,j)=>j>=4&&e.next.flags.includes("jiyu/stop")&&!r.moves[j-1].next.flags.includes("jiyu/stop"));
+      assert.ok(spade>=4&&target>=4&&pay>=4&&gui>=4&&pending>=4&&stop>=4);
+      const src=r.moves[spade].next.people.findIndex(p=>p.edits.some(e=>e.kind===9)),victim=r.moves[spade].action.actor;
+      const edit=x=>x.moves[spade].next.people[src].edits.find(e=>e.kind===9);
+      for(let code=0;code<9;code++)reject(i,"Sun Liu wrong status code "+code,x=>edit(x).kind=code);
+      reject(i,"Sun Liu wrong physical status card",x=>edit(x).value=(edit(x).value+1)%162);
+      reject(i,"Sun Liu wrong status owner",x=>{
+        const list=x.moves[spade].next.people[src].edits;
+        x.moves[spade].next.people[(src+1)%4].edits.push(list.splice(list.findIndex(e=>e.kind===9),1)[0]);
+      });
+      reject(i,"Sun Liu missing status edit",x=>x.moves[spade].next.people[src].edits=x.moves[spade].next.people[src].edits.filter(e=>e.kind!==9));
+      reject(i,"Sun Liu missing physical hp loss",x=>x.moves[spade].next.people[victim].changes=x.moves[spade].next.people[victim].changes.filter(e=>e.kind!==1));
+      reject(i,"Sun Liu missing target menu",x=>x.moves[target].next.pilot.sunLiuAudit.targets.pop());
+      reject(i,"Sun Liu forged payment menu",x=>x.moves[pay].next.pilot.sunLiuAudit.cards[0]=(x.moves[pay].next.pilot.sunLiuAudit.cards[0]+1)%162);
+      reject(i,"Sun Liu forged distinct discard",x=>x.moves[gui].next.pilot.sunLiuAudit.scraps.push(x.moves[gui].next.pilot.sunLiuAudit.scraps[0]));
+      reject(i,"Sun Liu missing deferred budget",x=>x.moves[pending].next.pilot.sunLiuAudit.pending=false);
+      reject(i,"Sun Liu forged repeat budget",x=>x.moves[stop].next.flags=x.moves[stop].next.flags.filter(f=>f!=="jiyu/stop"));
+      reject(i,"Sun Liu missing active audit",x=>delete x.moves[gui].next.pilot.sunLiuAudit);
     }
     if(key===guohuaiKey){
       const skill=guohuaiKey+"/sk-2847", prefix=skill+"/";
@@ -817,7 +846,7 @@ export function verifyRanked(runner,work){
     if(import.meta.main && process.argv.includes("--write-evidence")){
       mkdirSync(dir,{recursive:true});
       writeFileSync(resolve(dir,name),body);
-    }else if([liKey,miKey,wuVersion,maoKey,dengKey,brothersKey,zhongKey,duKey,xiKey,guohuaiKey].includes(versionKey) && !existsSync(resolve(dir,name))){
+    }else if([liKey,miKey,wuVersion,maoKey,dengKey,brothersKey,zhongKey,duKey,xiKey,guohuaiKey,sunLiuKey].includes(versionKey) && !existsSync(resolve(dir,name))){
       // Candidate still needs its first independently inspected stable receipt.
       // Actual complete/prefix/negative Lean checks above are mandatory.
       console.log(versionKey,"new draft receipt generated under CI reports; no committed acceptance receipt yet");

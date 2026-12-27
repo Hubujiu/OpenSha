@@ -215,3 +215,9 @@ seed5 第60步实际菜单的盲弃、自己明确手牌、放弃3种独立前�
 - H3 C22 delivery `bc3a2d1938bd60732e8d14a5e502a50cd9ffb1a5:docs/tasks/hero-bundles/deliveries/msgs-2846.json` blob `5c47edbded2a466bd3962a47b1981bf0005e0d59`；SHA256 `d415450d219ccea51060ab8c6f1aa45a83042446dab06ef77d17b53e285a1dbb`。经典33756、精策21358；官方[经典124](https://www.sanguosha.cn/hero-detail-124.html)区别于[界392](https://www.sanguosha.cn/hero-detail-392.html)及[谋607](https://www.sanguosha.cn/hero-detail-607.html)。
 - 独立历史排位沿用已接身份合同的出牌阶段实际用牌：重铸、决斗打出的杀及其他人响应不计；实际桃、无懈及闪使用可计。每个公开事件序号一次，出牌阶段结束达到当前体力才可私下选择摸二；撤销、旧命令及越席不发动。身份候选独立，当前分支不新增默认身份入口/其他武将。
 - 仅代码及证明试点，素材授权/实卡显示/录音和实际播放/完整武将验收待办。
+
+## 孙资刘放经典独立历史试点
+- 官方2019第23赛季[699](https://www.sanguosha.cn/pc/news-detail-699.html)于2019-10-31列换上孙资刘放、2020 S2[758](https://www.sanguosha.cn/pc/news-detail-758.html)于2020-01-31列移除。仅证历届入池，不声明2026 S12当前资格或重制2019整套规则。
+- H3 C23 delivery `bc3a2d1938bd60732e8d14a5e502a50cd9ffb1a5:docs/tasks/hero-bundles/deliveries/msgs-1532.json` blob `dd83deeb49a82f03aeb81f239cf8c1d1dd2eb1e4`；SHA256 `682328db48aa69868ff40a5898c63c5d852f9db76e9d12671473f98542fdad5d`、经典41621、瑰藻11576/讥谀11578。官方[经典222](https://www.sanguosha.cn/hero-detail-222.html)独立身份候选不代验排位。
+- 仅当前标准本地双人排位独立候选：弃牌阶段结束至少两张且花色全异，选择摸一或者回复一；讥谀私下选择目标及实际物理手牌、禁用同色；黑桃绑定真实状态9和失去体力。再次发动预算须在真实损失、救援或同伴阵亡补偿全部解决后按可实际使用的本人手牌复核；对象不能重复。普通0–3与保留4–8均不冒充状态9，不改旧身份候选。
+- 媒体授权、素材成稿、卡位、实际录音/播放和完整独立验收待办。

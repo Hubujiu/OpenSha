@@ -1,3 +1,4 @@
+import {phaseSunLiu,endDiscardSunLiu} from "./abilities/h4c-sun-liu.ts";
 import {offerJingce} from "./abilities/msgs-2846.ts";
 import {miDeal} from "./abilities/mi-gift.ts";
 import {fumanUse,fumanEnd} from "./abilities/ma-gift.ts";
@@ -149,6 +150,7 @@ function enter(g: Game, phase: Phase, checked = false) {
   }
   tick(g,"phase",phases.indexOf(phase));
   g.turn.phase = phase;
+  phaseSunLiu(g,phase);
   // Discard is one mandatory countdown. Observers see its aggregate
   // only after the clock exited that boundary, before end-phase skills.
   const afterDiscard=()=>{
@@ -192,6 +194,7 @@ function enter(g: Game, phase: Phase, checked = false) {
     if(phase==="discard")beforeDiscard(g,p);
   }
   afterDiscard();
+  if(phase==="end")endDiscardSunLiu(g);
 }
 
 function phaseBody(g: Game, phase: Phase) {
@@ -441,7 +444,7 @@ export function transition(previous: Game, input: Action) {
       if(g.scenario.training)afterPlay(g,g.players[actor]);
       break;
     case "discard":
-      if(g.scenario.training)g.turn.scraps=[...g.turn.scraps??[],action.card];
+      if(g.scenario.training || g.scenario.ranked?.versionKey==="msgs-1532-classic" && g.players[actor].general?.versionKey==="msgs-1532-classic")g.turn.scraps=[...g.turn.scraps??[],action.card];
       g.stack.push({ kind: "resume" });
       discard(g,action.card,detach(g,g.players[actor],action.card,true,"discard"));
       emit(g, { type: "discard", actor, card: action.card });
