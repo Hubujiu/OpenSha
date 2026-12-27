@@ -152,7 +152,7 @@ export type Timing = typeof ruleTimings[number];
 export type Trace = { point: Timing; actor: Seat; target?: Seat | null; card?: CardId; as?: string;
   amount?: number; nature?: Nature };
 export type Option = { label: string; card?: CardId; target?: Seat; cell?:number; priority?: number; steps: Effect[] };
-export type Judge = { actor: Seat; reason: "筹策" | "delay" | "武魂" | "悲歌" | "双雄" | "屯田" | "八卦阵" | "洛神" | "铁骑" | "刚烈" | "暴虐" | "雷击";
+export type Judge = { actor: Seat; reason: "定品" | "恢拓" | "筹策" | "delay" | "武魂" | "悲歌" | "双雄" | "屯田" | "八卦阵" | "洛神" | "铁骑" | "刚烈" | "暴虐" | "雷击";
   use?: Use; attack?: Attack; source?: Seat; assist?: Assist };
 export type Attack = { kind: "attack"; source: Seat; target: Seat; card: CardId; damage: number; nature: Nature;
   ignoreArmor?: boolean; needed?: number; helpOffered?: boolean; as?: string; materials?: CardId[] };
@@ -243,6 +243,9 @@ export type Effect =
   | { kind: "bequeath"; actor: Seat; left: number; ids?: CardId[] }
   | import("./abilities/loyalty-window.ts").LoyaltyEffect
   | import("./abilities/pilot-windows.ts").PilotEffect
+  | import("./abilities/h4a.ts").H4AStep
+  | import("./abilities/h4b.ts").H4BStep
+  | import("./abilities/h4c.ts").H4CStep
   | import("./abilities/li-cheng.ts").LCStep
   | import("./abilities/xi-yang.ts").XYStep
   | import("./abilities/du-zhong.ts").DZStep
@@ -305,6 +308,7 @@ export type GameEvent = EventData & { seq: number; turn: number };
 export interface Game {
   loyalty?:import("./abilities/loyalty-window.ts").LoyaltyState;
   commandHero?:import("./abilities/msgs-3670.ts").Command;
+  mingjianQueue?:readonly number[];
   duReward?:{owner:number;holder:number;cards:readonly number[]};
   xi3956?:import("./abilities/msgs-3956.ts").XiState;
   lcTraps?:readonly {actor:number;card:number;name:string}[];

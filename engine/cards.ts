@@ -1,7 +1,8 @@
+import {fourth} from "../engine/abilities/h3-fourth.ts";
 import {third} from "./abilities/h3-third.ts";
 import { pilotRoster } from "./generated.ts";
 import {pang,riding} from "./abilities/msgs-2200.ts";
-import {isS12,s12Id,chengId} from "./contest/s12.ts";
+import {isS12,s12Id,chengId,fourthSeason} from "./contest/s12.ts";
 import { definePack,loadPack } from "./ruleset/pack.ts";
 import { planFor } from "./contest/types.ts";
 import type { Contest } from "./contest/types.ts";
@@ -85,7 +86,7 @@ export function matches(card: Card, rule: Condition): boolean {
 }
 
 export function checkScenario(s: Scenario) {
-  if((s.id===s12Id || s.id===chengId) && !isS12(s))throw Error("Invalid S12 scenario");
+  if((s.id===s12Id || s.id===chengId || fourthSeason(s.id)) && !isS12(s))throw Error("Invalid S12 scenario");
   const count = (n: number, min = 0) => Number.isSafeInteger(n) && n >= min;
   if ("triggers" in s) throw new Error("Executable triggers are unsupported. Supply a local JSON rulePack.");
   const book = loadPack(!!s.identity || !!s.contest,s.rulePack);
@@ -101,7 +102,7 @@ export function checkScenario(s: Scenario) {
       throw new Error("Invalid contest setup");
   }
   for(const h of s.identity?.generals??[]){
-    if(third.some(r=>r.versionKey===h.versionKey) || h.versionKey===pang || h.versionKey==="msgs-3602-classic" ||
+    if(fourth.some(r=>r.versionKey===h.versionKey) || third.some(r=>r.versionKey===h.versionKey) || h.versionKey===pang || h.versionKey==="msgs-3602-classic" ||
        h.versionKey==="msgs-3807-classic" || h.versionKey==="msgs-3833-classic"){
       const expected=h.versionKey===pang?definePack([{...riding,requireAll:[...riding.requireAll]}]):undefined;
       if(s.seats.length!==5 || s.rulePack!==expected || s.id!=="identity-pilot-1-5-"+h.versionKey)

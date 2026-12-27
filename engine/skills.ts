@@ -1,3 +1,6 @@
+import {activateC} from "./abilities/h4c.ts";
+import {activateB} from "./abilities/h4b.ts";
+import {startJun} from "./abilities/h4a.ts";
 import {dzActivate} from "./abilities/du-zhong.ts";
 import {expel} from "./abilities/h3-third.ts";
 import {feintMenu} from "./abilities/cao-pilot.ts";
@@ -212,6 +215,9 @@ export function selectSkill(g: Game, e: Extract<Effect, { kind: "selectSkill" }>
   const { actor, name, cards, targets } = e;
   const p = g.players[actor];
   if(name===musterSkill.key)return musterMenu(g,actor);
+  if(name==="msgs-3300-classic/sk-3301"){startJun(g,actor);return;}
+  if(name==="msgs-3338-classic/sk-3339"){activateB(g,p);return;}
+  if(activateC(g,p,name))return;
   if(name===expel){dzActivate(g,p);return;}
   if(name===qu.key)return offerQu(g,actor);
   if(name===deathKey && p.general?.versionKey===pang)return pangMenu(g,actor);

@@ -1,3 +1,5 @@
+import {judgeC} from "./abilities/h4c.ts";
+import {dodgeA} from "./abilities/h4a.ts";
 import {xyEnvy} from "./abilities/xi-yang.ts";
 import {recordDefense} from "./abilities/loyalty-window.ts";
 import { offerRetrial } from "./abilities/endurance.ts";
@@ -108,6 +110,8 @@ export function judgeResult(g: Game, judge: Judge, revealed: CardId) {
       target: actor, damage: e.then.amount, nature: e.then.nature, spread: true, card: use.card });
   } else {
     emit(g, { type: "judge", actor, card: revealed, name: reason });
+    if(reason==="恢拓")after.push(...judgeC(g,judge,revealed));
+    if(reason==="八卦阵" && red)dodgeA(g,actor);
     if (reason === "八卦阵" && attack) {
       if(red && g.loyalty)recordDefense(g,attack);
       if (!red) after.push({ kind: "evade", attack });

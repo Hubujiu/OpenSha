@@ -1,0 +1,35 @@
+import {chooseBotAction,newMatch,perspective,submit} from "../engine/index.ts";
+import type {Game} from "../engine/model.ts";
+import {pilotIdentity} from "../standard/hero-pilot.ts";
+import {rankedFourthPilot} from "../standard/contest.ts";
+import {fourth,rankedFourth} from "../engine/abilities/h3-fourth.ts";
+export const cases=fourth.flatMap(h=>[false,...(rankedFourth.some(t=>t.versionKey===h.versionKey)?[true]:[])].map(pairs=>({
+  ...h,pairs,mode:pairs?rankedFourthPilot(h.versionKey):pilotIdentity(5,h.versionKey)
+})));
+export function decideFourth(g:Game,version:string,variant=0){
+  const v=perspective(g,g.prompt!.actor),index=v.candidates.findIndex(h=>h.versionKey===version);
+  if(g.draft && index>=0)return v.actions[index];
+  const q=v.prompt;
+  if(q?.kind==="pick" && /^(峻刑|御策|精策|司敌|定品|法恩|慎断|勇略|千驹|倾袭|恢拓|兴衰|佐定|瑰藻|明鉴|讥谀)/.test(q.title)){
+    if(variant%2 && /选择后果|倾袭 · 弃置/.test(q.title))return v.actions.at(-1)!;
+    if(variant%2 && q.title==="瑰藻" && q.options[1]?.label==="回复一点体力")return v.actions[1];
+    return v.actions[0];
+  }
+  if(version==="msgs-3338-classic" && variant===7){
+    const chain=v.actions.find(a=>a.type==="play" && v.scenario.cards[a.card].name==="铁索连环");
+    if(chain)return chain;
+  }
+  const skill=v.actions.find(a=>a.type==="activate" && a.name.startsWith(version+"/"));
+  if(skill && !(variant===3 && version==="msgs-1532-classic"))return skill;
+  if(version==="msgs-2593-classic"){
+    for(const as of ["桃","闪","酒",["杀","火杀","雷杀"][variant%3],"杀"])
+      for(const a of v.actions)if((a.type==="play" || a.type==="respond") && a.as===as)return a;
+  }
+  return chooseBotAction(v);
+}
+export function fourthAt(key:string,pairs:boolean,seed:number,stop:number,variant=0){
+  const entry=cases.find(c=>c.versionKey===key && c.pairs===pairs)!;
+  let m=newMatch(entry.mode,seed);
+  while(m.state.revision<stop)m=submit(m,decideFourth(m.state,key,variant));
+  return m;
+}

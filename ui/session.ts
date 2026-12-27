@@ -1,4 +1,5 @@
-import {rankedPilot} from "../standard/contest.ts";
+import {rankedFourth} from "../engine/abilities/h3-fourth.ts";
+import {rankedPilot,rankedFourthPilot} from "../standard/contest.ts";
 import {cai3807} from "../engine/abilities/cai-binding.ts";
 import { enableHeroPilot,pilotVersion } from "../content/hero-pilot.ts";
 import { pilotIdentity,pilotKeys } from "../standard/hero-pilot.ts";
@@ -95,9 +96,10 @@ export function draftBots(m: Match) {
 
 export function startTable(index: number, seed: number,opener=0) {
   const forCheng=String(pilotVersion)==="msgs-3998-classic";
-  const ranked=enableHeroPilot && (forCheng || String(pilotVersion)===cai3807.versionKey);
+  const fourth=rankedFourth.some(h=>h.versionKey===String(pilotVersion));
+  const ranked=enableHeroPilot && (fourth || forCheng || String(pilotVersion)===cai3807.versionKey);
   if(ranked && layouts[index]?.contest==="pairs" && localRulePack!==undefined)throw Error("S12 requires standard rules");
-  const game=ranked && layouts[index]?.contest==="pairs" ? rankedPilot(forCheng) :
+  const game=ranked && layouts[index]?.contest==="pairs" ? (fourth?rankedFourthPilot(pilotVersion):rankedPilot(forCheng)) :
     enableHeroPilot && index===1 ? pilotIdentity(5,pilotVersion,localRulePack) : layouts[index];
   if(opener && game.contest!=="auction")throw new Error("Unexpected bid");
   return draftBots(newMatch(opener?contest("auction",localRulePack,opener):game, seed));

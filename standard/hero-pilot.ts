@@ -1,3 +1,4 @@
+import {fourth} from "../engine/abilities/h3-fourth.ts";
 import {third} from "../engine/abilities/h3-third.ts";
 import {cai3807,caiSkills} from "../engine/abilities/cai-binding.ts";
 import {cao,caoSkills} from "../engine/abilities/cao-binding.ts";
@@ -15,6 +16,7 @@ import {identity} from "./identity.ts";
 
 // A catalog entry alone does not make a version playable. No legacy aliases.
 const h3=[
+  ...fourth.map(h=>({...h,pack:undefined})),
   ...third.map(h=>({...h,pack:undefined})),
   {versionKey:cao,name:"SP曹仁",skills:caoSkills,pack:undefined},
   {versionKey:cai3807.versionKey,name:cai3807.name,skills:caiSkills,pack:undefined},

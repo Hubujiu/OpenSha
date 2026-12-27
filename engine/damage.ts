@@ -1,3 +1,4 @@
+import {damageC,dyingC} from "./abilities/h4c.ts";
 import {xyHit} from "./abilities/xi-yang.ts";
 import {dzAfter} from "./abilities/du-zhong.ts";
 import { sealRescue } from "./abilities/endurance.ts";
@@ -57,6 +58,7 @@ export function distress(g:Game,p:Player,source:number|null) {
   }
   if(g.scenario.training)sealRescue(g,p);
   g.stack.push({ kind: "rescue", source, target: p.seat, seats: seatOrder(g, g.turn.seat) });
+  dyingC(g,p);
   trace(g, { point: "濒死", actor: p.seat, target:source });
   if(g.scenario.training){allowRevival(g,p);brink(g,p)}
 }
@@ -129,6 +131,7 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
   }
   if(g.scenario.training && e.counsel && e.source!=null && p.hp<=0)
     g.stack.push({kind:"counsel",actor:e.source,name:"赏功",target:p.seat});
+  damageC(g,e,amount);
   dzAfter(g,e,amount);
   g.stack.push({ kind: "afterDamage", actor: p.seat, source: e.source, amount, card: e.card, materials: e.materials });
   if(g.contest) contestDamage(g,p,e.source,amount);

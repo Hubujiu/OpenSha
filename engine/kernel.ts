@@ -21,6 +21,8 @@ import type { Vitals } from "./health.ts";
 // never be passed to a bot, display widget or public match log.
 export function project(g: Game) {
   const q = g.prompt;
+  const firstB=q?.kind==="pick"?q.options[0]?.steps[0]:undefined;
+  const supply=firstB?.kind==="h4b" && firstB.stage==="supply"?firstB.card:undefined;
   const demand = !q ? 0 : q.kind === "assist" ? q.request.kind === "evade" ? 1 : 2 :
     q.kind === "evade" ? 1 : q.kind === "duel" || q.kind === "borrow" ? 2 :
     q.kind === "counter" ? 3 : q.kind === "rescue" ? 4 : 0;
@@ -58,12 +60,12 @@ export function project(g: Game) {
     q?.kind === "pick" ? q.options.length : q?.kind === "discard" ? q.count : 0;
   return {
     pilot:{
-      tag:q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="loyalty"?"loyalty":
+      tag:supply!==undefined?"shenduan":q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="loyalty"?"loyalty":
         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="pilot"?q.options[0].steps[0].stage:"",
       shown:(g.commandHero?.shown?.card??-1)+1,
       spent:g.players.some(p=>p.general?.versionKey==="msgs-3670-classic" && p.spent?.includes("msgs-3670-classic/sk-3676")),
       blocked:g.commandHero?.restricted===g.turn.number,
-      range:0,extra:g.loyalty?.window.quota??0,boost:g.loyalty?.window.boost??false,
+      range:supply!==undefined?supply+1:0,extra:g.loyalty?.window.quota??0,boost:g.loyalty?.window.boost??false,
       banned:g.loyalty?.ban.cards??[],...receiptCards(g),
     },
     rongBranch:g.rongResult?.branch??"",rongTarget:g.rongResult?.target??0,
@@ -117,7 +119,7 @@ const unique = (ids: number[] | string[]) => new Set<string | number>(ids).size 
 // The public harvest row aliases resolving cards; it never owns them.
 function allowance(s:Frame) {
   const p=s.people[s.actor];
-  const hp=Math.max(0,p?.hp??0)+(p?.general==="msgs-263-classic"?p.fields.length:0);
+  const hp=Math.max(0,p?.hp??0)+(s.actor===s.owner?s.flags.filter(f=>f==="mingjian/2325").length:0)+(p?.general==="msgs-263-classic"?p.fields.length:0);
   const limit=listens(s.book,"@handLimit") ? statQuery(s.book,rulesView(s),"@handLimit",s.actor,hp) : hp;
   return hasHandRules(s.book) || s.flags.some(f=>f.startsWith("andong/") || f.startsWith("msgs-4084-classic/sk-4086/"))?paymentSet(s,limit).allowance:limit;
 }
@@ -242,8 +244,24 @@ function locations(s: Frame) {
 const category = (z: number) => z < 3 ? z : z>=43 ? 7 : 3 + (z-3)%4;
 function permitsPile(s:Frame,z:number,id:number) {
   const p=s.people[z-43];
-  return p && (["msgs-263-classic","msgs-3990-classic","msgs-3998-classic"].includes(p.general) ||
+  return p && (["msgs-1642-classic","msgs-263-classic","msgs-3990-classic","msgs-3998-classic"].includes(p.general) ||
     p.general!=="msgs-3776-classic" && catalog[id][2]===1 && s.people.some(t=>t.general==="msgs-3776-classic"));
+}
+// A black basic may leave the discard pile only as the same seat's
+// immediate payment for 兵粮寸断. The hand hop is not an acquisition.
+function supplyB(s:Frame,c:Command,moves:Frame["transfers"]){
+  const id=s.pilot.range-1,a=moves[0],b=moves[1];
+  return s.pilot.tag==="shenduan" && s.prompt===2 && c.kind===0 && c.choice+1<s.count &&
+    s.people[s.actor].general==="msgs-2731-classic" && s.people[s.actor].life===0 &&
+    s.discard.includes(id) && catalog[id]?.[1]===0 && catalog[id][2]%2===0 &&
+    s.flags.includes("supplyB/"+s.actor+"/"+id) &&
+    a?.id===id && a.src===trash && a.dst===hand(s.actor) && !a.bottom &&
+    b?.id===id && b.src===a.dst && b.dst===table && !b.bottom &&
+    moves.slice(2).every(m=>m.src!==trash || m.dst===deck);
+}
+export function activeB(s:Frame,c:Command,moves:Frame["transfers"]){
+  if(supplyB(s,c,moves))return carried([...s.receipts,{id:s.pilot.range-1,kind:1}],moves.slice(1));
+  return carried(beginUse(s.receipts,c),moves);
 }
 function checkTransfers(before: Frame, next: Frame, c: Command) {
   const n = before.people.length;
@@ -254,8 +272,15 @@ function checkTransfers(before: Frame, next: Frame, c: Command) {
   const stock = [...(deal ? initial : before.draw)], waste = [...before.discard];
   let sweeping = false;
   const board = locations(before);
+  for(const f of next.flags)if(f.startsWith("supplyB/")){
+    const [,a,i]=f.split("/"),id=Number(i),actor=Number(a);
+    requireRule(before.people[actor]?.general==="msgs-2731-classic" &&
+      next.discard.includes(id) && (before.turn===next.turn && before.flags.includes(f) &&
+        !next.transfers.some(m=>m.id===id) || next.transfers.some(m=>m.src===hand(actor) &&
+          m.dst===trash && m.id===id)),"unverified supply source");
+  }
   const claims=next.transfers.filter(m=>m.src===trash && category(m.dst)===3);
-  if(claims.length){
+  if(claims.length && !supplyB(before,c,next.transfers)){
     const others=before.people.map((_,i)=>i).filter(i=>i!==before.owner &&
       before.people[i].life===0 && !before.pilot.aims.includes(i));
     const recipient=c.choice && c.choice%2===0?others[c.choice/2-1]:before.owner;
@@ -464,7 +489,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
   }
   checkFrame(next);
   const inUse=beginUse(before.receipts,c);
-  if(inUse.length || next.receipts.length)requireRule(sameData(carried(inUse,next.transfers),next.receipts),"conversion receipt");
+  requireRule(sameData(activeB(before,c,next.transfers),next.receipts),"conversion receipt");
   requireRule(statusMatches(before,next,inUse),"status ledger");
   requireRule(scheduled(before,next),"phase or turn ledger");
   checkTransfers(before,next,c);

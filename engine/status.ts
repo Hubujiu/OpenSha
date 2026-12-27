@@ -29,6 +29,10 @@ export function statusMatches(s: Frame, t: Frame, inUse:readonly Receipt[]) {
       else if (kind === 1 && linked && (v === 1 || v === 2)) linked = false;
       else if (kind === 2 && faceDown && v === 0) faceDown = false;
       else if (kind === 3 && v > 0 && v <= shield) shield -= v;
+      else if(kind===4 && p.general==="msgs-3338-classic" && active.has(v) && [1,3].includes(catalog[v]?.[2]))faceDown=!faceDown;
+      else if(kind===5 && s.people[v]?.general==="msgs-3300-classic" && i!==v && v===s.owner && s.flags.includes("msgs-3300-classic/sk-3301"))faceDown=!faceDown;
+      else if(kind===6 && p.general==="msgs-1532-classic" && catalog[v]?.[2]===0 &&
+        t.transfers.some(m=>m.id===v && m.dst===1 && m.src>=3 && m.src<3+4*s.people.length && (m.src-3)%4===0))faceDown=!faceDown;
       else return false;
     }
     if (q.life === 2) { linked=faceDown=false; shield=0; }

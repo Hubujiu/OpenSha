@@ -1,3 +1,5 @@
+import {useC} from "./abilities/h4c.ts";
+import {usedA} from "./abilities/h4a.ts";
 import {ambushLC} from "./abilities/li-cheng.ts";
 import {recordCai} from "./abilities/cai-pilot.ts";
 import {openSlash,recordTarget} from "./abilities/loyalty-window.ts";
@@ -132,6 +134,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   // Each chosen player gets a distinct target lifecycle. A trigger can
   // remove one player without losing the other targets or paying again.
   for (const point of useTimings.slice(2, 6).reverse()) {
+    if(point===useTimings[4])useC(g,u,list);
     for (const use of reversed) g.stack.push({ kind: "time", point, use });
   }
   if(g.scenario.training){
@@ -149,6 +152,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
     emit(g,{type:"skill",actor,name:"急袭"});
   if(!prepaid)for (const id of physical) move(g,id,detach(g,owner,id,id===physical[0]),table);
   emit(g, { type: "play", actor, card, target: u.target, as: u.as, extra: u.extra });
+  usedA(g);
   ambushLC(g);
   recordCai(g,actor);
   if(actor===payer)recordShizhi(g,p,card,u.as,input.materials);

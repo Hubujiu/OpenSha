@@ -149,7 +149,38 @@ theorem status_stable {rs : List Conversions.Receipt} {cards : List Nat} {p q : 
     (quiet : q.edits = []) (alive : q.life ≠ 2) : q.status = p.status := by
   simpa [statusMatches,quiet,Status.run,Status.final,alive] using Eq.symm (beq_iff_eq.mp ok)
 
+def supplyRoute (s t : Frame) : Bool :=
+  let id := s.pilot.range - 1
+  let h := 3 + 4*s.actor
+  s.pilot.tag == "shenduan" && s.pilot.range > 0 && s.prompt == 2 &&
+    s.generals[s.actor]? == some "msgs-2731-classic" &&
+    (s.people[s.actor]?.map Person.life) == some 0 &&
+    s.discard.contains id && (Deck.card id).family == 0 && (Deck.card id).suit % 2 == 0 &&
+    s.flags.contains ("supplyB/" ++ toString s.actor ++ "/" ++ toString id) &&
+    t.transfers.take 2 == [⟨id,1,h,false⟩,⟨id,h,2,false⟩] &&
+    (t.transfers.drop 2).all (fun m => m.src != 1 || m.dst == 0) &&
+    t.transfers.all (fun m => !m.bottom || (m.src == 2 && m.dst == 0)) &&
+    TrialDeck.run ⟨s.draw.reverse,s.discard.reverse,false⟩ t.transfers ==
+      some ⟨t.draw.reverse,t.discard.reverse,false⟩
+
+def supplySources (s t : Frame) :=
+  t.flags.all fun f => !f.startsWith "supplyB/" ||
+    t.discard.any fun id => (List.range s.people.length).any fun actor =>
+      s.generals[actor]? == some "msgs-2731-classic" &&
+      f == ("supplyB/" ++ toString actor ++ "/" ++ toString id) &&
+      ((s.turn == t.turn && s.flags.contains f && !t.transfers.any (·.id == id)) ||
+       t.transfers.contains ⟨id,3+4*actor,1,false⟩)
+
+def supplyUse (s : Frame) (e : Entry) :=
+  supplyRoute s e.next && e.action.kind == 0 && e.action.choice + 1 < s.count
+
+def receiptsB (s : Frame) (e : Entry) :=
+  if supplyUse s e then
+    Conversions.advance s.receipts 2 "兵粮寸断" [s.pilot.range-1] (e.next.transfers.drop 1)
+  else Conversions.advance s.receipts e.action.kind e.action.name e.action.costs e.next.transfers
+
 def reclaim (s t : Frame) : Bool :=
+  if supplyRoute s t then true else
   let xs := t.transfers.filter (fun m => m.src == 1)
   s.pilot.tag == "loyalty" && s.generals[s.actor]? == some "msgs-2973-classic" &&
     s.prompt == 2 && s.actor == s.owner && s.phase == 3 && !xs.isEmpty &&
@@ -166,10 +197,21 @@ theorem deckOrder_iff (s t : Frame) :
     deckOrder s t = true ↔ Piles.Valid (dealing s t) t.initialOrder s.draw s.discard t.draw t.discard t.transfers ∨
       reclaim s t = true := by simp only [deckOrder,Bool.or_eq_true,Piles.check_iff]
 
+def skillFlips (s t : Frame) : Bool :=
+  t.people.zipIdx.all fun (p,i) => p.edits.all fun m =>
+    let v := m.value
+    if m.kind == 4 then p.general == "msgs-3338-classic" && (activeCards s t).contains v &&
+      [1,3].contains (Deck.card v).suit
+    else if m.kind == 5 then (s.people[v]?.map Person.general == some "msgs-3300-classic") &&
+      i != v && v == s.owner && s.flags.contains "msgs-3300-classic/sk-3301"
+    else if m.kind == 6 then p.general == "msgs-1532-classic" && (Deck.card v).suit == 0 &&
+      t.transfers.any (fun a => a.id == v && a.dst == 1 && a.src >= 3 && a.src < 3+4*s.people.length && (a.src-3)%4 == 0)
+    else true
+
 def advances (s t : Frame) (c : Command) : Bool :=
   decide (advance.code.eval [s.revision,t.revision,s.turn,t.turn,s.phase,t.phase,s.owner,t.owner] = 1) &&
   (s.roles == t.roles) && (s.first == t.first) && usageMatches s t && scheduled s t && deckOrder s t &&
-  (s.people.zip t.people).all (fun pair => statusMatches (inUse s c) (activeCards s t) pair.1 pair.2) &&
+  skillFlips s t && (s.people.zip t.people).all (fun pair => statusMatches (inUse s c) (activeCards s t) pair.1 pair.2) &&
   (s.people.zip t.people).all (fun pair => balanced (dealing s t) s.people.length pair.1 pair.2)
 
 /-- Content remains immutable across commits. A once-per-turn active
@@ -195,7 +237,7 @@ def accepts (s : Frame) (e : Entry) : Bool :=
   Intent.debitOK s e.next e.action && Inventory.paid s e.next e.action && advances s e.next e.action &&
   decide (Closing.Required s e.next e.action) && decide (Closing.Remembers s e.next e.action) &&
   Verdict.check s e.next && e.next.check && decide (Extends s e) && decide (Issued s e) &&
-  decide (e.next.receipts = Conversions.advance s.receipts e.action.kind e.action.name e.action.costs e.next.transfers)
+  decide (e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true))
 
 def commit (s : Frame) (e : Entry) : Frame := if accepts s e then e.next else s
 
@@ -211,6 +253,7 @@ structure Transition (s : Frame) (e : Entry) : Prop where
   scheduler : scheduled s e.next = true
   piles : Piles.Valid (dealing s e.next) e.next.initialOrder s.draw s.discard
     e.next.draw e.next.discard e.next.transfers ∨ reclaim s e.next = true
+  skillFlipsOK : skillFlips s e.next = true
   status : ∀ pair ∈ s.people.zip e.next.people,
     statusMatches (inUse s e.action) (activeCards s e.next) pair.1 pair.2 = true
   ledger : ∀ pair ∈ s.people.zip e.next.people,
@@ -222,14 +265,14 @@ structure Transition (s : Frame) (e : Entry) : Prop where
   valid : e.next.Safe
   extensions : Extends s e
   issued : Issued s e
-  converts : e.next.receipts = Conversions.advance s.receipts e.action.kind e.action.name e.action.costs e.next.transfers
+  converts : e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true)
 
 theorem accepts_iff (s : Frame) (e : Entry) : accepts s e = true ↔ Transition s e := by
   simp only [accepts, advances, Bool.and_eq_true, authorizes_iff, Selection.check_iff, Inventory.paid_iff,deckOrder_iff, decide_eq_true_eq, advance_iff,
     beq_iff_eq, Verdict.check_iff, Frame.check_iff, List.all_eq_true, and_assoc]
   constructor
-  · rintro ⟨a,p,q,f,b,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩; exact ⟨a,p,q,f,b,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩
-  · rintro ⟨a,p,q,f,b,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩; exact ⟨a,p,q,f,b,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩
+  · rintro ⟨a,p,q,f,b,c,d,u,w,l,fl,x,i,m,n,j,k,h,r,y,z⟩; exact ⟨a,p,q,f,b,c,d,u,w,l,fl,x,i,m,n,j,k,h,r,y,z⟩
+  · rintro ⟨a,p,q,f,b,c,d,u,w,l,fl,x,i,m,n,j,k,h,r,y,z⟩; exact ⟨a,p,q,f,b,c,d,u,w,l,fl,x,i,m,n,j,k,h,r,y,z⟩
 
 theorem no_phase_holes {s : Frame} {e : Entry} (ok : accepts s e)
     (same : s.turn = e.next.turn) :

@@ -16,13 +16,14 @@ theorem library_persistent {s t : Frame} {es : List Entry} (ok : replay s es = s
     · cases ok
 
 /-- A receipt cannot appear spontaneously in an accepted history.
-    There is an actual authorized use or response with a single cost,
+    Each conversion has a single cost from play, response or checked 慎断,
     even if several prompts have intervened since it was submitted. -/
 theorem receipt_origin {s t : Frame} {es : List Entry} {r : Conversions.Receipt}
     (ok : replay s es = some t) (live : r ∈ t.receipts) :
     r ∈ s.receipts ∨ ∃ e ∈ es, ∃ atFrame : Frame, accepts atFrame e = true ∧
-      e.action.costs = [r.id] ∧ (e.action.kind = 2 ∨ e.action.kind = 6) ∧
-      e.action.name ≠ "" ∧ r.kind = Conversions.code e.action.name := by
+      ((e.action.costs = [r.id] ∧ (e.action.kind = 2 ∨ e.action.kind = 6) ∧
+      e.action.name ≠ "" ∧ r.kind = Conversions.code e.action.name) ∨
+       (supplyUse atFrame e = true ∧ r.id = atFrame.pilot.range-1 ∧ r.kind = 1)) := by
   induction es generalizing s with
   | nil => cases ok; exact .inl live
   | cons e es ih =>
@@ -30,10 +31,17 @@ theorem receipt_origin {s t : Frame} {es : List Entry} {r : Conversions.Receipt}
     split at ok
     · rename_i step
       rcases ih ok with first|⟨entry,h,w⟩
-      · rw [((accepts_iff _ _).mp step).converts] at first
-        rcases Conversions.origin first with prev|issued
-        · exact .inl prev
-        · exact .inr ⟨e,List.mem_cons_self,s,step,Conversions.single_cost issued.1⟩
+      · rw [((accepts_iff _ _).mp step).converts.1] at first
+        unfold receiptsB at first
+        split at first
+        · rename_i yes
+          rcases Conversions.origin first with prev|issued
+          · exact .inl prev
+          · have id := List.cons.inj issued.2
+            exact .inr ⟨e,List.mem_cons_self,s,step,.inr ⟨yes,id.1.symm,(Conversions.single_cost issued.1).2.2.2⟩⟩
+        · rcases Conversions.origin first with prev|issued
+          · exact .inl prev
+          · exact .inr ⟨e,List.mem_cons_self,s,step,.inl (Conversions.single_cost issued.1)⟩
       · exact .inr ⟨entry,List.mem_cons_of_mem _ h,w⟩
     · cases ok
 
@@ -74,7 +82,7 @@ theorem active_once {s u : Frame} {f g : Entry} {es : List Entry}
   have b : f.action.name ≠ "护驾" := by intro eq; rw [eq] at custom; exact Bool.noConfusion custom
   cases get : u.people[u.actor]? <;>
     simp [Intent.check,repeatAction,get,Intent.cardOrSkill,Intent.activate,Intent.canAsk,
-      sameName,used,a,b] at ok
+      sameName,used,a,b,custom] at ok
 
 /-- Does the publicly visible suspension match the kernel's real prompt? -/
 def aligned (p : State) (s : Frame) : Bool :=

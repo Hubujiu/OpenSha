@@ -104,6 +104,11 @@ def material (s : Frame) (p : Person) (c : Command) : Bool :=
     if c.name = "" then held p i && face == Deck.face i
     else if c.name = face then held p i && face != Deck.face i
     else (
+      (p.general == "msgs-2593-classic" && (Deck.card i).family != 0 && !red s i &&
+        (p.hand.contains i || p.equipment.contains i) &&
+        (if c.kind == 2 then ["杀","火杀","雷杀","桃","酒"] else if s.demand == 4 then ["桃","酒"]
+          else if s.borrowUse then ["杀","火杀","雷杀"] else if s.demand == 1 then ["闪"] else []).contains c.name &&
+        !s.flags.contains ("huomo/" ++ toString s.actor ++ "/" ++ (if c.name.endsWith "杀" then "杀" else c.name))) ||
       (c.name == "杀" && ((has p "武圣" && red s i) || (has p "龙胆" && face == "闪"))) ||
       (c.name == "闪" && ((has p "龙胆" && tag face == 1) ||
        (has p "倾国" && !red s i && held p i))) ||
@@ -170,11 +175,12 @@ def quota (s : Frame) (p : Person) (paid : List Nat) : Int :=
   else base
 
 def loyalty (s : Frame) (p : Person) :=
+  (s.flags.contains "mingjian/2325" && s.usage.attacks <= (s.flags.filter (· == "mingjian/2325")).length) ||
   (p.general == "msgs-3990-classic" && s.flags.contains "feng/3990" && s.usage.attacks <= (s.flags.filter (· == "feng/3990")).length) ||
   p.general == "msgs-2973-classic" && s.pilot.extra > 0 && s.usage.attacks < 1+s.pilot.extra
 
 def ordinary (s : Frame) (p : Person) (paid : List Nat) :=
-  if s.book.any (·.point == "@cardUsable") then decide ((s.usage.attacks : Int) < quota s p paid)
+  if s.flags.contains "sidi/1642" then unlimited p paid else if s.book.any (·.point == "@cardUsable") then decide ((s.usage.attacks : Int) < quota s p paid)
   else s.usage.attacks == 0 || loyalty s p || multiple s p paid || unlimited p paid
 
 def chargedTargets (s : Frame) (c : Command) :=
@@ -245,6 +251,7 @@ def distance (s : Frame) (a t : Nat) (p q : Person) (paid : List Nat) : Int :=
   let horse := p.equipment.any (fun id => Deck.gear id == "offensive" && !paid.contains id)
   let base := Rules.distance.eval [gap,seats.length - gap,bit (q.slots.contains "defensive"),
     bit horse]
+  let base := if p.general == "msgs-3170-classic" then max 1 (base - max 0 ((p.cap : Int)-p.hp)) else base
   let e := Ruleset.Signal.mk "@distance" a (some t) "" "" base.toNat none
   Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length) (afterPayment s a p paid) e ⟨1,65535⟩ base
 
@@ -343,9 +350,19 @@ def grantReady (s : Frame) (p : Person) (name : String) :=
 def activate (s : Frame) (p : Person) (name : String) :=
   if s.prompt = 5 then canAsk s p name
   else if name = "激将" then p.role == 0 && has p name && s.callAllowed
+  else if !name.startsWith "rule#" && name == "msgs-1532-classic/sk-1550" then
+    p.general == "msgs-1532-classic" && s.actor == s.owner && !s.flags.contains "jiyu/stop" &&
+    s.people.zipIdx.any (fun (t,i) => t.life == 0 && !t.hand.isEmpty && !s.flags.contains ("jiyu/target/" ++ toString i))
   else !s.flags.contains name &&
     (if name = "木牛流马" then p.treasure && !p.hand.isEmpty
-     else (name == "msgs-3670-classic/sk-3676" && p.general == "msgs-3670-classic" &&
+     else (["msgs-2325-classic/sk-2348","msgs-3300-classic/sk-3301"].contains name &&
+        has p name && s.actor == s.owner && !p.hand.isEmpty && s.people.zipIdx.any (fun (t,i) => t.life == 0 && i != s.actor)) ||
+       (name == "msgs-2846-classic/sk-2847" && has p name && s.actor == s.owner &&
+        (s.flags.filter (fun f => f.startsWith (name ++ "/"))).length >= p.hp.toNat) ||
+       (name == "msgs-3338-classic/sk-3339" && has p name && s.actor == s.owner &&
+        p.hand.any (fun i => !s.flags.contains (name ++ "/" ++ (["基本","锦囊","锦囊","装备"][(Deck.card i).family]?.getD ""))) &&
+        s.people.zipIdx.any (fun (t,i) => t.life == 0 && t.hp < t.cap && !s.flags.contains (name ++ "/done/" ++ toString i))) ||
+       (name == "msgs-3670-classic/sk-3676" && p.general == "msgs-3670-classic" &&
        s.actor == s.owner && !s.pilot.spent && s.people.any (fun t => t.life == 0 && t.equipment.length < 5)) ||
        (name == "msgs-13237-classic/sk-13244" && p.general == "msgs-13237-classic" &&
        s.actor == s.owner && (s.people.filter (·.life == 0)).length > 1) ||
@@ -370,6 +387,7 @@ def unblockedHand (s : Frame) (p : Person) (c : Command) :=
       | "基本" => "basic"
       | "装备" => "equipment"
       | _ => "trick"
+    (c.kind == 2 || (c.kind == 6 && (s.borrowUse || [1,3,4].contains s.demand))) && s.flags.contains ("jiyu/" ++ toString s.actor ++ "/" ++ toString (Deck.card i).suit) ||
     p.hand.contains i && s.flags.contains ("msgs-4084-classic/sk-4086/" ++ toString s.turn ++ "/" ++ toString s.actor ++ "/" ++ tag)
 
 def cardOrSkill (s : Frame) (p : Person) (c : Command) : Bool :=

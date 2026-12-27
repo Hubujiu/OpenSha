@@ -1,3 +1,8 @@
+import {canJingce} from "./abilities/msgs-2846.ts";
+import {lostB} from "./abilities/msgs-3170.ts";
+import {activeC,formsC,blockedC} from "./abilities/h4c.ts";
+import {canB} from "./abilities/h4b.ts";
+import {canJun} from "./abilities/h4a.ts";
 import {jileiBlocked} from "./abilities/msgs-4084.ts";
 import {dzCan} from "./abilities/du-zhong.ts";
 import {expel} from "./abilities/h3-third.ts";
@@ -34,7 +39,7 @@ import type { Action, Game, Player, Prompt, Request } from "./model.ts";
 
 export const handLimit = (p: Pick<Player, "hp">) => rule("handLimit", p.hp);
 export function turnLimit(g:Game,p:Player) {
-  const base=g.scenario.training ? extendedLimit(g,p) : handLimit(p) +
+  const base=g.scenario.training ? extendedLimit(g,p) : handLimit(p) + (g.turn.seat===p.seat?g.turn.flags.filter(f=>f==="mingjian/2325").length:0) +
     (p.general?.versionKey==="msgs-263-classic" ? p.fields?.length??0 : 0);
   const book=g.rules.rules;
   return listens(book,"@handLimit") ? statQuery(book,snapshot(g),"@handLimit",p.seat,base) : base;
@@ -132,6 +137,7 @@ export function distances(g:Game) {
       const n=has(g.players[from],"屯田") ? (g.players[from].fields?.length??0)-Number(field) : 0;
       d=Math.max(1,d-bonusRange(g,from)-n);
     }
+    d=Math.max(1,d-lostB(g,from));
     if(!changed && !field)cache[index]=d;
     return d;
   };
@@ -145,7 +151,7 @@ export function distance(g: Game, from: Seat, to: Seat, cost?:Price) {
  * the very use it authorizes. Normal/elemental slashes share one pool. */
 export function slashBudget(g:Game,p:Player,cost?:Price) {
   const waived=atlasFree(g,p,cost) || has(p,"咆哮") || (!!g.scenario.training && (freeSuit(g,p,cost) || heartStrike(g,p,cost) || freeThunder(g,p,cost))) || (!includes(cost,p.equipment.weapon) && item(g,p,"weapon")==="诸葛连弩");
-  const bonus=p.general?.versionKey==="msgs-3990-classic" && g.turn.seat===p.seat?g.turn.flags.filter(s=>s==="feng/3990").length:g.loyalty?.window.actor===p.seat?g.loyalty.window.quota??0:0;
+  const bonus=g.turn.flags.includes("mingjian/2325") && g.turn.seat===p.seat?g.turn.flags.filter(f=>f==="mingjian/2325").length:p.general?.versionKey==="msgs-3990-classic" && g.turn.seat===p.seat?g.turn.flags.filter(s=>s==="feng/3990").length:g.loyalty?.window.actor===p.seat?g.loyalty.window.quota??0:0;
   const book=g.rules.rules, base=attackBudget(g)+bonus;
   if(!listens(book,"@cardUsable"))return {limit:base,extended:waived || bonus>0,unlimited:waived};
   const v=snapshot(g);
@@ -290,6 +296,7 @@ function conversions(g: Game, p: Player, id: number, q: Prompt, shape?:Card): st
   const raw=printed(g,p,id);
   const card=shape ? {...raw,name:shape.name,effect:shape.effect,family:shape.family} : raw;
   const names: string[] = [];
+  names.push(...formsC(g,p,id,q));
   if(card.name==="桃" && exhausted(g)) names.push("杀","闪");
   if(g.scenario.training)variation(g,p,id,names);
   if (has(p, "武圣") && !isBlack(card)) names.push("杀");
@@ -350,6 +357,7 @@ export function responses(g: Game, q: Prompt,inputs?:readonly Material[]): Actio
   if(g.scenario.training && q.kind==="borrow" && barred(g,q.actor,q.target))return [];
   const permit=permissions(g,q.actor);
   return (inputs??materials(g, g.players[q.actor], q)).filter(m => {
+    if(["evade","rescue","borrow","counter"].includes(q.kind) && (m.materials??[m.card]).some(id=>blockedC(g,g.players[q.actor],id)))return false;
     if((m.materials??[m.card]).some(id=>jileiBlocked(g,q.actor,id)))return false;
     if(g.loyalty?.ban.actor===q.actor && (q.kind==="borrow" || q.kind==="counter" || q.kind==="rescue") &&
       (m.materials??[m.card]).some(id=>g.loyalty!.ban.cards.includes(id)))return false;
@@ -373,6 +381,10 @@ function activeSkills(g: Game, p: Player) {
   const males = others.filter(t => shownGeneral(t)?.gender === "男");
   const own = p.hand.length + Object.keys(p.equipment).length;
   const ready = (name: string) => has(p, name) && !g.turn.flags.includes(name);
+  if(canJingce(g,p.seat))out.push("msgs-2846-classic/sk-2847");
+  if(canJun(g,p.seat))out.push("msgs-3300-classic/sk-3301");
+  if(canB(g,p))out.push("msgs-3338-classic/sk-3339");
+  out.push(...activeC(g,p));
   if(dzCan(g,p))out.push(expel);
   if(canMuster(g,p))out.push(musterSkill.key);
   if(p.general?.versionKey===sima && medicines(g,p).length)out.push(qu.key);
@@ -421,6 +433,7 @@ function playChoices(g:Game,p:Player,inputs:readonly Material[],list:Action[],re
     const play = { ...stamp, type: "play" as const, ...material };
     if (recast && e.kind === "status" && e.recast && (!permit || permit("recast",definition,material)))
       list.push({ ...stamp, type: "recast", card });
+    if((material.materials??[card]).some(id=>blockedC(g,p,id)))continue;
     if((material.materials??[card]).some(id=>jileiBlocked(g,p.seat,id)))continue;
     if(g.loyalty?.ban.actor===p.seat && (material.materials??[card]).some(id=>g.loyalty!.ban.cards.includes(id)))continue;
     if(permit && !permit("use",definition,material))continue;

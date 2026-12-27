@@ -38,6 +38,9 @@ function material(s: Frame, p: Person, c: Command): boolean {
   const suit=s.book.some(r=>r.point==="@suit")?
     decide(s.book,rulesView(s),"@suit",s.actor,null,{name:raw,family:families[group]},ink,0,3):ink;
   const red = suit === 1 || suit === 3;
+  if(p.general==="msgs-2593-classic" && group!==0 && !red && (p.hand.includes(i)||p.equipment.includes(i)) &&
+    (c.kind===2?["杀","火杀","雷杀","桃","酒"]:s.demand===4?["桃","酒"]:s.borrowUse?["杀","火杀","雷杀"]:s.demand===1?["闪"]:[]).includes(c.name))
+    return !s.flags.includes("huomo/"+s.actor+"/"+(c.name.endsWith("杀")?"杀":c.name));
   if (c.name === "") return held(p,i) && name===raw;
   if (c.name === name) return held(p,i) && name!==raw;
   switch (c.name) {
@@ -68,10 +71,12 @@ function quota(s:Frame,costs:number[]){
   return decide(s.book,v,"@cardUsable",s.owner,null,{name:"杀",family:"基本"},base,0,65535);
 }
 function loyal(s:Frame){
+  if(s.flags.includes("mingjian/2325"))return s.usage.attacks<=s.flags.filter(f=>f==="mingjian/2325").length;
   if(s.people[s.owner].general==="msgs-3990-classic")return s.flags.includes("feng/3990") && s.usage.attacks<=s.flags.filter(f=>f==="feng/3990").length;
   return s.people[s.owner].general===loyalty.versionKey && s.pilot.extra>0 && s.usage.attacks<1+s.pilot.extra;
 }
 function ordinary(s:Frame,c:Command) {
+  if(s.flags.includes("sidi/1642"))return unlimited(s.people[s.owner],c.costs);
   if(loyal(s))return true;
   if(s.book.some(r=>r.point==="@cardUsable"))return s.usage.attacks<quota(s,c.costs);
   return s.usage.attacks===0 || atlasMultiple(s,s.people[s.owner],c.costs) || unlimited(s.people[s.owner],c.costs);
@@ -101,7 +106,8 @@ function allows(s: Frame, c: Command, tag: number, a: number, t: number) {
   const gap = Math.abs(seats.indexOf(a)-seats.indexOf(t));
   const paid = a === s.actor ? c.costs : [];
   const mount = p.equipment.some(i=>catalog[i][4] === "offensive" && !paid.includes(i));
-  const base = rule("distance", gap, seats.length-gap, +q.slots.includes("defensive"), +mount);
+  const base = Math.max(1,rule("distance",gap,seats.length-gap,+q.slots.includes("defensive"),+mount)-
+    (p.general==="msgs-3170-classic"?Math.max(0,p.cap-p.hp):0));
   const modifiers=s.book.some(r=>r.point==="@distance" || r.point==="@reach" || r.point==="@attackDistance") || rangeModified(s.book);
   const v=modifiers ? afterPayment(rulesView(s),a,p.equipment.filter(i=>!paid.includes(i)).map(i=>catalog[i][0])) : null;
   const d=p.general===cao && s.flags.includes(closeTo(a,t,s.turn))?1:v?distanceQuery(s.book,v,a,t,base):base;
@@ -124,7 +130,15 @@ function activate(s: Frame, p: Person, name: string) {
   const lord = p.role === 0 && has(p,name) && s.callAllowed;
   if (s.prompt === 5) return lord && (name === "护驾" && s.demand === 1 || name === "激将" && s.demand === 2);
   if (name === "激将") return lord;
+  if(name==="msgs-1532-classic/sk-1550")return p.general==="msgs-1532-classic" && s.actor===s.owner &&
+    !s.flags.includes("jiyu/stop") && s.people.some((t,i)=>t.life===0 && t.hand.length && !s.flags.includes("jiyu/target/"+i));
   if (s.flags.includes(name)) return false;
+  if(name==="msgs-2325-classic/sk-2348" || name==="msgs-3300-classic/sk-3301")
+    return has(p,name) && s.actor===s.owner && p.hand.length>0 && s.people.some((t,i)=>i!==s.actor && t.life===0);
+  if(name==="msgs-2846-classic/sk-2847")return has(p,name) && s.actor===s.owner && s.flags.filter(f=>f.startsWith(name+"/")).length>=p.hp;
+  if(name==="msgs-3338-classic/sk-3339")return has(p,name) && s.actor===s.owner &&
+    p.hand.some(i=>!s.flags.includes(name+"/"+["基本","锦囊","锦囊","装备"][catalog[i][1]])) &&
+    s.people.some((t,i)=>t.life===0 && t.hp<t.cap && !s.flags.includes(name+"/done/"+i));
   if(name===musterSkill.key)return p.general===commandHero && !s.pilot.spent && s.actor===s.owner &&
     s.people.some(t=>t.life===0 && t.equipment.length<5);
   if(name==="msgs-263-classic/sk-273")return p.general==="msgs-263-classic" && s.actor===s.owner && p.awakened && p.fields.length>0;
@@ -165,6 +179,7 @@ export function validIntent(s: Frame, c: Command) {
   if (!p) return false;
   if (c.kind === 1) return activate(s,p,c.name);
   if (!material(s,p,c)) return false;
+  if((c.kind===2 || c.kind===6 && (s.borrowUse || [1,3,4].includes(s.demand))) && c.costs.some(i=>s.flags.includes("jiyu/"+s.actor+"/"+catalog[i][2])))return false;
   if(c.kind!==3 && c.costs.some(i=>p.hand.includes(i) && s.flags.includes(
     "msgs-4084-classic/sk-4086/"+s.turn+"/"+s.actor+"/"+["basic","trick","trick","equipment"][catalog[i][1]])))return false;
   if(s.actor===s.owner && p.general===loyalty.versionKey && (c.kind===2 || c.kind===6 &&

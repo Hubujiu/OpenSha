@@ -1,3 +1,7 @@
+import {jingce} from "./abilities/msgs-2846.ts";
+import {beginC,phaseC,endDiscardC,paidC} from "./abilities/h4c.ts";
+import {phaseB,endB} from "./abilities/h4b.ts";
+import {windowA} from "./abilities/h4a.ts";
 import {xyOpen} from "./abilities/xi-yang.ts";
 import {phaseLC,damageLC} from "./abilities/li-cheng.ts";
 import {dzPhase} from "./abilities/du-zhong.ts";
@@ -14,7 +18,7 @@ import { matchCards } from "./abilities/deposits.ts";
 import { beginBluff } from "./abilities/bluff.ts";
 import { afterPlay,afterPaymentPhase,beforeDiscard } from "./abilities/authority.ts";
 import { beforePhase } from "./abilities/maneuvers.ts";
-import { beginUse,carried } from "./conversions.ts";
+import {activeB} from "./kernel.ts";
 import { skipPlay } from "./abilities/awakening.ts";
 import { afterDiscard as reclaim } from "./abilities/control.ts";
 import { activeName, activeRules, drawCount } from "./ruleset/core.ts";
@@ -61,6 +65,7 @@ function begin(g: Game, seat: Seat, extra = false) {
   delete g.loyalty;
   g.turn = turn(seat, g.turn.number + 1, g.turn.round || 1);
   g.turn.extra = extra;
+  beginC(g);
   g.ruleMarks = [];
   if (extra) g.turn.anchor = anchor;
   emit(g, { type: "turn", actor: seat });
@@ -136,6 +141,7 @@ function enter(g: Game, phase: Phase, checked = false) {
   // only after the clock exited that boundary, before end-phase skills.
   const afterDiscard=()=>{
     if(phase!=="end" || g.turn.skipped.includes("discard"))return;
+    endDiscardC(g);
     const amount=g.turn.compulsory??0;
     if(g.scenario.training){reclaim(g,p);afterPaymentPhase(g,p)}
     dispatch(g,{point:"弃牌阶段结束时",actor,amount});
@@ -162,6 +168,7 @@ function enter(g: Game, phase: Phase, checked = false) {
   }
   if(phase==="draw" && g.scenario.training && has(p,"七星"))g.stack.push(matchCards(actor,"七星"));
   g.stack.push({ kind: "phaseBody", phase });
+  phaseC(g,phase);
   dzPhase(g,phase);
   if(phase==="prepare" && g.turn.number===1)xyOpen(g);
   trace(g, { point: phase, actor });
@@ -172,6 +179,7 @@ function enter(g: Game, phase: Phase, checked = false) {
     if(phase==="discard")beforeDiscard(g,p);
   }
   afterDiscard();
+  if(phase==="end")endB(g);
 }
 
 function phaseBody(g: Game, phase: Phase) {
@@ -185,6 +193,7 @@ function phaseBody(g: Game, phase: Phase) {
     case "judge":
       // The most recently attached delayed card resolves first.
       for (const { card } of p.delays) g.stack.push({ kind: "judge", card });
+      phaseB(g);
       break;
     case "draw": {
       if(g.scenario.training && specialDraw(g,p))break;
@@ -222,7 +231,8 @@ function advance(g: Game) {
   let depth = 0;
   while (!g.prompt && g.result === null) {
     if (++depth > 10000) throw new Error("Runaway effect loop");
-    if(g.stack.at(-1)?.kind==="rescue")askCai(g);
+    if(!g.prompt)windowA(g);
+    if(!g.prompt && g.stack.at(-1)?.kind==="rescue")askCai(g);
     if(!g.prompt && (g.feint3833 || g.stack.at(-1)?.kind==="phaseBody"))caoWindow(g);
     if(!g.prompt && g.stack.at(-1)?.kind==="afterDamage")damageLC(g);
     if(!g.prompt && g.stack.at(-1)?.kind==="phaseBody")phaseLC(g);
@@ -370,6 +380,11 @@ export function transition(previous: Game, input: Action) {
         emit(g, { type: "skill", actor, name: action.name });
         g.stack.push({ kind: "request", request: q, seats: assistants(g,q) });
       } else {
+        if(action.name==="msgs-2846-classic/sk-2847"){
+          if(!jingce(g,actor,g.revision,true))throw Error("Invalid 精策");
+          dispatch(g,{point:"出牌阶段结束时",actor});
+          break;
+        }
         const r = activeRules(g,actor).find(r=>activeName(r.id) === action.name);
         g.stack.push({kind:"resume"});
         if(g.contest && contestActivation(g,actor,action.name)) break;
@@ -408,7 +423,7 @@ export function transition(previous: Game, input: Action) {
       if(g.scenario.training)afterPlay(g,g.players[actor]);
       break;
     case "discard":
-      if(g.scenario.training)g.turn.scraps=[...g.turn.scraps??[],action.card];
+      if(g.scenario.training || g.players[actor].general?.versionKey==="msgs-1532-classic")g.turn.scraps=[...g.turn.scraps??[],action.card];
       g.stack.push({ kind: "resume" });
       discard(g,action.card,detach(g,g.players[actor],action.card,true,"discard"));
       emit(g, { type: "discard", actor, card: action.card });
@@ -420,12 +435,13 @@ export function transition(previous: Game, input: Action) {
       answer(g, q, action.type === "pass" ? null : action);
       break;
   }
+  paidC(g,action);
   advance(g);
   if(previous.attempts || action.type==="activate")rememberDecline(previous,g,action);
   if (before) {
     const c=command(action);
-    const active=beginUse(before.receipts,c);
-    if(active.length)g.receipts=carried(active,g.transfers);
+    const active=activeB(before,c,g.transfers);
+    if(active.length || before.receipts.length)g.receipts=active;
     certify(before,project(g),c);
   }
   if (g.contest) certifyContest(previous,g,action);

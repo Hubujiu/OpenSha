@@ -1,3 +1,6 @@
+import {stepC} from "./abilities/h4c.ts";
+import {stepB,beforeB,resultB} from "./abilities/h4b.ts";
+import {stepA} from "./abilities/h4a.ts";
 import {xyStep,xyResult,xyTrick} from "./abilities/xi-yang.ts";
 import {lcStep} from "./abilities/li-cheng.ts";
 import {dzStep,dzBefore} from "./abilities/du-zhong.ts";
@@ -122,6 +125,9 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "bus": runFrame(g,e.frame); break;
     case "closeDrink": if (g.turn.pending) spend(g,"fizzle"); break;
     case "targetCheck": recordTarget(g,e.use); break;
+    case "h4a": stepA(g,e); break;
+    case "h4b": stepB(g,e); break;
+    case "h4c": stepC(g,e); break;
     case "xy": xyStep(g,e); break;
     case "lc": lcStep(g,e); break;
     case "dz": dzStep(g,e); break;
@@ -141,6 +147,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "replaceJudge": replaceJudge(g, e.judge, e.revealed, e.seats); break;
     case "swapJudge": swapJudge(g, e); break;
     case "judgeResult":
+      if(e.judge.reason==="定品")resultB(g,e.judge.actor,e.revealed);
       if(e.judge.reason==="筹策")xyResult(g,e.judge.actor,e.revealed);
       judgeResult(g, e.judge, e.revealed); break;
     case "transfer": transfer(g, e.use); break;
@@ -163,6 +170,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "applyDamage":
       if(!e.accepted && ((g.contest && blockHit(g,e.hit)) ||
         (g.scenario.training && transferWound(g,e.hit))))break;
+      if(!e.accepted && beforeB(g,e.hit))break;
       if(!e.accepted && dzBefore(g,e.hit))break;
       damage(g,e.hit);
       break;

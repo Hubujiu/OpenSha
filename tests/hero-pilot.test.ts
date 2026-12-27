@@ -64,8 +64,8 @@ test("[sk-4745] 王濬 · 断索 clears only the selected link before fire on a 
 
 test("pilot identity rejects forged or unbound loadouts and unsigned saves",()=>{
   expect(()=>pilotIdentity(5,"王濬")).toThrow();
-  expect(pilotRegistry.size).toBe(16);
-  for(const id of [3990,3998,3956,4084,3776,263]){
+  expect(pilotRegistry.size).toBe(25);
+  for(const id of [3990,3998,3956,4084,3776,263,3300,2846,1642,3338,2731,3170,2325,2593,1532]){
     const key="msgs-"+id+"-classic";
     expect(pilotRegistry.get(key)?.versionKey).toBe(key);
     expect(()=>pilotIdentity(5,key,"{}")).toThrow();
