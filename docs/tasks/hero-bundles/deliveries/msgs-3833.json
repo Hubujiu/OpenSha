@@ -1,0 +1,193 @@
+{
+  "unit_key": "msgs-3833",
+  "owner": "H3",
+  "batch": "C22",
+  "claim": "32a3da37086f59fa9014fd96079bf5d9f0ff40b2",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "versionKey": "msgs-3833-classic",
+  "name": "SP曹仁",
+  "version": "经典",
+  "sex": "男",
+  "faction": "魏",
+  "hp": 4,
+  "maxHp": 4,
+  "source": "https://wiki.biligame.com/msgs/SP曹仁",
+  "revision": 41427,
+  "modesOnPage": [
+    "身份"
+  ],
+  "excluded": [
+    "国战"
+  ],
+  "ranked": {
+    "season": "2026 S12",
+    "notice": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+    "roster": "https://www.sanguosha.cn/storage/uploads/images/aofdzET6sdBLNR4y2bC3sMQ3ful9w2Ij87qpe4sR.png",
+    "position": "当季名单未列该版，不开放。",
+    "sha256": "93741a9fa8a2f182812efa087ca81a3bbd1437bd57ead9e90abda36e70c4967a"
+  },
+  "history": "曹仁字子孝。江陵城外，牛金带去的三百人陷入重围。曹仁在城头看见，急命牵马，带着几十骑冲出去救人。第一趟接出了牛金，他又折回阵中，把落在后面的士兵也带了出来。",
+  "historySource": "三国志·魏书卷九·曹仁传",
+  "historyUrl": "https://zh.wikisource.org/zh-hant/三國志/卷09",
+  "skills": [
+    {
+      "skillId": "sk-3845",
+      "title": "伪溃",
+      "source": "https://wiki.biligame.com/msgs/伪溃",
+      "revision": 38749,
+      "branches": [
+        "slash",
+        "discard"
+      ]
+    },
+    {
+      "skillId": "sk-3848",
+      "title": "励战",
+      "source": "https://wiki.biligame.com/msgs/励战/SP曹仁",
+      "revision": 36458,
+      "branches": [
+        "base"
+      ]
+    }
+  ],
+  "module": "engine/abilities/msgs-3833.ts",
+  "test": "tests/msgs-3833.test.ts",
+  "proof": "formal/OpenSha/SPCaoRen3833.lean",
+  "integration": false,
+  "approved": false,
+  "art": {
+    "reference": "SP曹仁-经典形象.jpg",
+    "filePage": "https://wiki.biligame.com/msgs/文件:SP曹仁-经典形象.jpg",
+    "fileRevision": 7755,
+    "artist": "张帅",
+    "source": "https://patchwiki.biligame.com/images/msgs/c/ce/17m1q6wb8m4h7sx4cs3bpfjy2d3nby6.jpg",
+    "referenceSha256": "ebbbbc561066e41de250b20cd566ee0634ab9b7c504823dd98418604f7db1310",
+    "status": "流式核对，与交接 SHA-256 一致。未提供可改编素材和分发许可，未转绘或收录。"
+  },
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-3833-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-3833-classic-intro",
+      "subtitle": "把城门留着，还有人没回来。",
+      "take": 1,
+      "approved": false,
+      "trigger": "选将结束，首次公开亮相"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3833-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "slash",
+        "skillId": "sk-3845"
+      },
+      "workOrder": "msgs-3833-classic-sk-3845",
+      "subtitle": "回马！直取追兵的前队！",
+      "take": 1,
+      "approved": false,
+      "trigger": "仅公开确认虚拟杀后，与使用动作同批呈现"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3833-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "discard",
+        "skillId": "sk-3845"
+      },
+      "workOrder": "msgs-3833-classic-sk-3845",
+      "subtitle": "趁他追得急，截下辎重！",
+      "take": 1,
+      "approved": false,
+      "trigger": "仅确认公开弃牌后，同批呈现"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3833-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-3848"
+      },
+      "workOrder": "msgs-3833-classic-sk-3848",
+      "subtitle": "负伤的弟兄，先来领粮！",
+      "take": 1,
+      "approved": false,
+      "trigger": "结束阶段结束，确认至少一名受伤目标"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3833-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-3833-classic-death",
+      "subtitle": "余下的路……你们自己走。",
+      "take": 1,
+      "approved": false,
+      "trigger": "确认阵亡，排除濒死获救"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3833-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-3833-classic-win",
+      "subtitle": "点齐人马，一个也没丢！",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开胜方"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3833-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-3833-classic-loss",
+      "subtitle": "沿河收拢散兵，我来断后。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开负方"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3833-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-3833-classic-draw",
+      "subtitle": "暂且休兵，先把伤者抬回去。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开平局"
+    }
+  ],
+  "recording": "H3 原创台本即逐字字幕。无声线许可，未录音。私下看牌、取消、拒绝、隐藏及恢复旧序号不播。",
+  "rules": "仅经典身份，不接历史版溃围和严整。伪溃每出牌阶段一次，其他有手牌者，失去体力后先等濒死等事件清空。仅发动者可看牌，有闪用不占次数的虚拟杀并单向距离一至回合结束，无闪须弃一张合法手牌。励战在结束阶段最后一帧选任意不重复受伤角色，含自己，按行动顺序各摸一张。",
+  "evidence": "nsh test tests/msgs-3833.test.ts 7/7，含 JSON 分支重放、濒死暂停、私有查看、实际出闪窗口和励战摸牌顺序。lean formal/OpenSha/SPCaoRen3833.lean 独立局部七条命题。",
+  "blockers": [
+    "I 须接选将和玩家命令、feint3833 私有续点及存档校验，在对应 resume 前调用 finishFeint。每次出牌阶段入口重置伪溃，统一距离查询接入 feintDistance。在 end 的 phaseBody 帧调用 rally。",
+    "正式整局、原生平台、音画待验。非目标模式暂缓。"
+  ],
+  "source_verified": "待复核",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待核",
+  "skills_tested": "待复核",
+  "integrated": "待制作",
+  "independent_review": "待复核",
+  "evidenceCommit": "96f867254b3ed925ddae138e88cd9fb919da273f"
+}

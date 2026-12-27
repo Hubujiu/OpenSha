@@ -1,0 +1,192 @@
+{
+  "owner": "H3",
+  "batch": "C22",
+  "claim": "32a3da37086f59fa9014fd96079bf5d9f0ff40b2",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "version": "经典",
+  "sex": "男",
+  "faction": "魏",
+  "modesOnPage": [
+    "身份"
+  ],
+  "excluded": [
+    "国战"
+  ],
+  "ranked": {
+    "season": "2026 S12",
+    "notice": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+    "roster": "https://www.sanguosha.cn/storage/uploads/images/aofdzET6sdBLNR4y2bC3sMQ3ful9w2Ij87qpe4sR.png",
+    "position": "当季名单未列该版，不开放。",
+    "sha256": "93741a9fa8a2f182812efa087ca81a3bbd1437bd57ead9e90abda36e70c4967a"
+  },
+  "approved": false,
+  "source_verified": "待复核",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待核",
+  "skills_tested": "待复核",
+  "independent_review": "待复核",
+  "unit_key": "msgs-3602",
+  "versionKey": "msgs-3602-classic",
+  "name": "司马朗",
+  "hp": 3,
+  "maxHp": 3,
+  "source": "https://wiki.biligame.com/msgs/司马朗",
+  "revision": 41559,
+  "history": "司马朗字伯达，曾任兖州刺史。建安二十二年，他随军抵达居巢，营中疫病蔓延。他亲自巡过一处处营帐，把医者和药物送到病卒身边。后来他也染病，临终只嘱咐用平日的衣裳入殓。",
+  "historySource": "三国志·魏书卷十五·司马朗传",
+  "historyUrl": "https://zh.wikisource.org/zh-hant/三國志/卷15",
+  "skills": [
+    {
+      "skillId": "sk-3609",
+      "title": "郡兵",
+      "source": "https://wiki.biligame.com/msgs/郡兵",
+      "revision": 19409
+    },
+    {
+      "skillId": "sk-3610",
+      "title": "去疾",
+      "source": "https://wiki.biligame.com/msgs/去疾",
+      "revision": 19407
+    }
+  ],
+  "art": {
+    "author": "Sky",
+    "source": "https://wiki.biligame.com/msgs/文件:司马朗-经典形象.jpg",
+    "revision": 7152,
+    "sha256": "b0de77780901cfa5bcbe4cb76b22fee4d91b71f56aee016a08f79fb5b50c3e20",
+    "status": "流式哈希与交接一致。缺可改编素材及分发许可，未制作。"
+  },
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-3602-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "把郡中户册和军中名簿一并拿来。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开登场"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3602-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "self",
+        "skillId": "sk-3609"
+      },
+      "subtitle": "且点一遍库里的余粮。",
+      "take": 1,
+      "approved": false,
+      "trigger": "本人接受郡兵"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3602-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "exchange",
+        "skillId": "sk-3609"
+      },
+      "subtitle": "各营报上所缺，我来调拨。",
+      "take": 1,
+      "approved": false,
+      "trigger": "其他角色接受郡兵"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3602-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "red",
+        "skillId": "sk-3610"
+      },
+      "subtitle": "药已煎好，趁热分下去。",
+      "take": 1,
+      "approved": false,
+      "trigger": "去疾全红"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3602-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "black",
+        "skillId": "sk-3610"
+      },
+      "subtitle": "我这碗留给后营的病卒。",
+      "take": 1,
+      "approved": false,
+      "trigger": "去疾含黑"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3602-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "衣裳用旧的就好……",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开阵亡"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3602-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "开营门，让家人来接他们。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开胜利"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3602-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "车马先载伤者，余人随我步行。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开失败"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3602-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "两营伤者，都送来吧。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开平局"
+    }
+  ],
+  "author": "OpenSha H3 / Codex 原创简介及台本，逐字字幕同台本。",
+  "recording": "无声线许可，未录音。只对已确认的公开事件按序号触发，隐将、取消、拒绝和恢复旧序号静默。无独立状态分支。",
+  "rules": "郡兵由结束阶段手牌不足两张的当事人选择。摸一后本人无需自交，其他人交全部手牌，再由司马朗私选等量手牌或装备交还。去疾每出牌阶段一次，按已损失体力弃等量手牌或装备，依行动顺序治疗一至 X 名不同伤者，含黑牌最后失去一点体力。",
+  "module": "engine/abilities/msgs-3602.ts",
+  "test": "tests/msgs-3602.test.ts",
+  "lean": "formal/OpenSha/Sima3602.lean",
+  "integrated": "制作中",
+  "evidence": [
+    "nsh test tests/msgs-3602.test.ts 6/6",
+    "lean formal/OpenSha/Sima3602.lean 7 条局部命题"
+  ],
+  "blockers": [
+    "I 需正式注册两项精确键、郡兵结束阶段窗口、去疾选择及跨阶段清理，复核其他扩展获得牌反应及交还装备裁定。",
+    "未进入主分支，音画与独立复核待办。"
+  ],
+  "evidenceCommit": "96f867254b3ed925ddae138e88cd9fb919da273f"
+}
