@@ -1,3 +1,4 @@
+import {decide as decideH4} from "../tests/h4.ts";
 import {decide07} from "../tests/h207.ts";
 import {windowDecision} from "../tests/window-pilot.ts";
 // Additional real pairs prefixes. The main ranked replay already reaches
@@ -11,6 +12,24 @@ import {guoDecision} from "../tests/guo-pilot.ts";
 import {rankedDecision} from "../tests/ranked-pilot.ts";
 
 export function branchRuns(scenario){
+  if(scenario.contest==="pairs" && scenario.ranked?.versionKey==="msgs-2048-classic"){
+    return [24,25,34,75].map(at=>{
+      const seed=0,key=scenario.ranked.versionKey;
+      let m=newMatch(scenario,seed);
+      while(m.state.revision<at)m=submit(m,decideH4(m.state,key,0));
+      const before=m.state,q=before.prompt;
+      assert.ok(q.kind==="pick"&&q.actor===0);
+      const tag=q.options[0].steps[0];
+      assert.ok(tag.kind==="h4");
+      const index=q.options.length-1;
+      m=submit(restore(scenario,encode(m)),{type:"choose",actor:q.actor,at,index});
+      assert.ok(!m.state.events.some(e=>e.seq>before.sequence&&e.origin?.versionKey===key));
+      if(at===75)assert.ok(!m.state.transfers.some(x=>x.src===2&&x.dst===3&&x.id===tag.card));
+      if(at===34)assert.ok(!m.state.transfers.some(x=>x.src===0&&x.dst===3));
+      if(at===24||at===25)assert.ok(!m.state.transfers.some(x=>x.src===3&&(x.dst===7||x.dst===11||x.dst===15)));
+      return {seed,inputs:m.moves};
+    });
+  }
   if(scenario.contest==="pairs" && scenario.ranked?.versionKey==="msgs-3521-classic"){
     return [0,1].map(defense=>{
       const seed=5;
