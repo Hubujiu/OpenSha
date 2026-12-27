@@ -19,6 +19,10 @@ export function decideFourth(g:Game,version:string,variant=0){
     const chain=v.actions.find(a=>a.type==="play" && v.scenario.cards[a.card].name==="铁索连环");
     if(chain)return chain;
   }
+  if(variant===4 && version==="msgs-1532-classic" && g.players[g.prompt!.actor].general?.versionKey===version){
+    if(q?.kind==="play")return v.actions.find(a=>a.type==="end")!;
+    if(q?.kind==="discard")return v.actions.find(a=>a.type==="discard" && !(g.turn.scraps??[]).some(i=>v.scenario.cards[i].suit===v.scenario.cards[a.card].suit))??v.actions[0];
+  }
   const skill=v.actions.find(a=>a.type==="activate" && a.name.startsWith(version+"/"));
   if(skill && !(variant===3 && version==="msgs-1532-classic"))return skill;
   if(version==="msgs-2593-classic"){
