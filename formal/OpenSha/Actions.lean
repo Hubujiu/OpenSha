@@ -60,7 +60,7 @@ theorem legal_slash {s : Frame} {e : Entry} (ok : accepts s e)
     (play : e.action.kind = 2) (slash : tag (effective e.action) = 1) :
     ∃ p, s.people[s.actor]? = some p ∧
       1 ≤ e.action.targets.length ∧ e.action.targets.length ≤ 3 ∧
-      (e.action.targets.length ≠ 1 → (halberd p e.action || s.book.any (·.point == "@selectTarget")) = true) ∧
+      (e.action.targets.length ≠ 1 → (halberd p e.action || s.book.any (·.point == "@selectTarget") || benxiNear s p e.action) = true) ∧
       (0 < s.usage.attacks → extended s p e.action = true) := by
   obtain ⟨p,row,_,sh,_⟩ := play_legal ok play
   unfold shapeArgs at sh
