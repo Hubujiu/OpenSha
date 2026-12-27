@@ -1,0 +1,142 @@
+{
+  "schema": "opensha-lou-wire-preflight/1",
+  "candidate": {
+    "commit": "0181c96fb4f4b11a1cd6178640eee6fcfc5020d0",
+    "tree": "38a427df1021df709037d8bdd1b3bcf065699fbe"
+  },
+  "sourceFailure": {
+    "head": "994fb02d913a9f14b6fe6f8130e1e48f2869d825",
+    "run": 52153224087,
+    "job": 161268789170,
+    "codeTests": 860,
+    "pass": 860,
+    "codeSeconds": 62.6,
+    "vmOutputsMatched": 17664,
+    "leanStage": "first ordinary saved-game prefix decode",
+    "actualError": "OpenSha.Frame.pilot: OpenSha.Pilot.louSpent: Bool expected"
+  },
+  "repair": "one kernel projection file; four exact required fields now always present; true values for real Lou unchanged. Prior game state encoding unchanged; ordinary raw trace schema hash changes.",
+  "wire": {
+    "workflowCommit": "c1049e5c868d61da7cc3422741ec1a65c3afd06e",
+    "run": 52154209609,
+    "job": 161271985102,
+    "actual": {
+      "candidate": "0181c96fb4f4b11a1cd6178640eee6fcfc5020d0",
+      "candidateTree": "38a427df1021df709037d8bdd1b3bcf065699fbe",
+      "ordinaryDefaults": [
+        false,
+        [],
+        [],
+        false
+      ],
+      "selectedRevision": 1,
+      "pendingRevision": 7,
+      "pendingCount": 2,
+      "spentRevision": 8,
+      "negativeCount": 8,
+      "qualification": "actual host projections for independent Lean FromJson check"
+    },
+    "leanModuleBuild": "success",
+    "actualFrameFromJsonAccepted": 4,
+    "omissionsRejected": 8,
+    "errors": [
+      "rejected ordinary missing louSpent: OpenSha.Frame.pilot: OpenSha.Pilot.louSpent: Bool expected",
+      "rejected ordinary missing louPending: OpenSha.Frame.pilot: OpenSha.Pilot.louPending: expected JSON array, got 'null'",
+      "rejected ordinary missing louMenu: OpenSha.Frame.pilot: OpenSha.Pilot.louMenu: expected JSON array, got 'null'",
+      "rejected ordinary missing louResponse: OpenSha.Frame.pilot: OpenSha.Pilot.louResponse: Bool expected",
+      "rejected Lou missing louSpent: OpenSha.Frame.pilot: OpenSha.Pilot.louSpent: Bool expected",
+      "rejected Lou missing louPending: OpenSha.Frame.pilot: OpenSha.Pilot.louPending: expected JSON array, got 'null'",
+      "rejected Lou missing louMenu: OpenSha.Frame.pilot: OpenSha.Pilot.louMenu: expected JSON array, got 'null'",
+      "rejected Lou missing louResponse: OpenSha.Frame.pilot: OpenSha.Pilot.louResponse: Bool expected"
+    ]
+  },
+  "structure": {
+    "toolHead": "8b10f7453a90888a170d9428cd8b6e674ec9e60b",
+    "manifestSha256": "a4f25549693095f4c4fb7cf619e2304a293a495a9012974976e5b2e31e863373",
+    "run": 52154367046,
+    "job": 161272493988,
+    "tests": 27,
+    "pass": 27,
+    "actual": {
+      "case": "manifest-46-wire-fix-real",
+      "report": {
+        "schema": "opensha-pilot-roster-preflight/1",
+        "scope": "i44-cao-xiu-lou",
+        "passed": true,
+        "errors": [],
+        "qualification": "structure-only, not code/proof or hero signoff",
+        "baselineRows": 44,
+        "candidateRows": 46,
+        "expectedRows": 46,
+        "retainedStatusEvidence": [
+          {
+            "path": "engine/status.ts",
+            "blob": "107136ea8125330988db1c84ada204b3dca8f302"
+          },
+          {
+            "path": "formal/OpenSha/Status.lean",
+            "blob": "7f07934849fec33bc908705ba2b395803084134f"
+          },
+          {
+            "path": "formal/OpenSha/Kernel.lean",
+            "blob": "45084515a632e0dab6429942d57a93b302594229"
+          },
+          {
+            "path": "tools/verify-h4a-man.mjs",
+            "blob": "ee4c94a3e9fe444523bded7dcdb2141c850a5bde"
+          },
+          {
+            "path": "tests/msgs-3300.test.ts",
+            "blob": "188250697e553f64eb09734e96ccd3734b5f188f"
+          },
+          {
+            "path": "tools/verify-h4b-ren.mjs",
+            "blob": "d46bed276c786ee21a98d6ad7842756c4aafb33e"
+          },
+          {
+            "path": "tools/verify-h4b-xia.mjs",
+            "blob": "e938e1b66f02f80893a2d67e07ded79ea9c4b140"
+          },
+          {
+            "path": "tests/h4b-xia.test.ts",
+            "blob": "bd7448435443cf87d41fd3af66e6cfb06bec84f6"
+          },
+          {
+            "path": "engine/abilities/h4b-xia-check.ts",
+            "blob": "53e715a1b1c1474e423bca7e8efeb430fe3a9952"
+          }
+        ],
+        "manifestSha256": "a4f25549693095f4c4fb7cf619e2304a293a495a9012974976e5b2e31e863373",
+        "git": {
+          "baseline": "51d3e6624b331b6d195935b35f23657c9b4cf69e",
+          "baselineTree": "9d2c98c03977730a5dda12c862d29e5a66cdbd8c",
+          "head": "0181c96fb4f4b11a1cd6178640eee6fcfc5020d0",
+          "headTree": "38a427df1021df709037d8bdd1b3bcf065699fbe",
+          "checkout": {
+            "commit": "0181c96fb4f4b11a1cd6178640eee6fcfc5020d0",
+            "tree": "38a427df1021df709037d8bdd1b3bcf065699fbe",
+            "headAncestor": true,
+            "treeEqualsHead": true
+          }
+        },
+        "producerBindings": [
+          {
+            "commit": "7d7ce5ec70cdca6965483884561af4c497315644",
+            "path": "engine/abilities/h4b-cao-xiu-binding.ts",
+            "expectedBlob": "f85eef54958dbbc1dee8e71ed1e66240b1b6abbb",
+            "observedBlob": "f85eef54958dbbc1dee8e71ed1e66240b1b6abbb"
+          },
+          {
+            "commit": "ad2973ec65599c090bb640106e14902f00954832",
+            "path": "engine/abilities/lou-binding.ts",
+            "expectedBlob": "280a5cf1eb5a6f4c79f36b05f99d0d525244902b",
+            "observedBlob": "280a5cf1eb5a6f4c79f36b05f99d0d525244902b"
+          }
+        ],
+        "elapsedMs": 173.058
+      }
+    },
+    "cliElapsedMilliseconds": 191.688
+  },
+  "qualification": "Only actual Lean decoder/structure and host fixture projections, not complete code/proof on new candidate; no formal hero signoff or audio/rights"
+}
