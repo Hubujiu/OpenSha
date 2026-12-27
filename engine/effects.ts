@@ -1,5 +1,6 @@
 import {resolveZhouClassic} from "./abilities/zhou-classic.ts";
 import {caoAngStep,offerKangKai} from "./abilities/caoang.ts";
+import {xiaStep} from "./abilities/xia-closing-pilot.ts";
 import {h4b2Step} from "./abilities/kuai.ts";
 import {offerAmbush,resolveAmbush} from "./abilities/h110-cohort.ts";
 import {offerMao} from "./abilities/msgs-2828.ts";
@@ -192,6 +193,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "afterDamage": afterDamage(g, e); break;
     case "zhouClassic":resolveZhouClassic(g,e);break;
     case "caoAng":caoAngStep(g,e);break;
+    case "xiaClosing": xiaStep(g,e);break;
     case "h4b2": h4b2Step(g,e);break;
     case "h4": h4Step(g,e); break;
     case "raidPay": case "raidAim": case "raidFinish":raidStep(g,e,scheduleRaid);break;

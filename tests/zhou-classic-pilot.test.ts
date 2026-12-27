@@ -12,7 +12,7 @@ function position(){let m=newMatch(pilotIdentity(5,zhouClassic),1);while(m.state
   return g;
 }
 test("Classic Zhou Cang has exact separate binding and 33 previous versions retained",async()=>{
-  expect(pilotRegistry.size).toBe(34);expect(pilotKeys.length).toBe(34);
+  expect(pilotRegistry.size).toBe(35);expect(pilotKeys.length).toBe(35);
   for(const [i,row] of pilotRoster.slice(0,33).entries()){const cfg=pilotIdentity(5,row.name),m=newMatch(cfg,0);expect(cfg.identity!.generals.at(-1)?.versionKey).toBe(row.name);expect(encode(restore(cfg,encode(m)))).toBe(encode(m));if(i%8===7)await new Promise<void>(r=>setTimeout(r,0));}
   const cfg=pilotIdentity(5,zhouClassic),h=cfg.identity!.generals.at(-1)!;
   expect(h).toMatchObject({versionKey:zhouClassic,revision:41579,hp:4,name:"周仓",skills:[zhouClassic+"/sk-2971"]});

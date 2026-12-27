@@ -198,6 +198,7 @@ import type {H4Step} from "./abilities/h4-pilot.ts";
 export type Effect =
   | import("./abilities/zhou-classic.ts").ZhouClassicStep
   | import("./abilities/caoang.ts").CaoAngStep
+  | import("./abilities/xia-closing-pilot.ts").XiaStep
   | import("./abilities/kuai.ts").H4B2Step
   | H4Step
   | Endurance
@@ -322,6 +323,8 @@ export type EventData =
 export type GameEvent = EventData & { seq: number; turn: number };
 
 export interface Game {
+  qingBatch?:import("./abilities/discard-budget.ts").ClosingBatch;
+  qingLedger?:import("./abilities/discard-budget.ts").RoundLedger;
   mao?:import("./abilities/msgs-2828.ts").MaoState;
   h109c?:import("./abilities/ma-gift.ts").Mark;
   h108c?:import("./abilities/h108c.ts").State;

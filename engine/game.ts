@@ -1,3 +1,4 @@
+import {qingStart,qingDiscarded,qingAnswer} from "./abilities/qing-closing.ts";
 import {h4b2Start} from "./abilities/kuai.ts";
 import {miDeal} from "./abilities/mi-gift.ts";
 import {fumanUse,fumanEnd} from "./abilities/ma-gift.ts";
@@ -77,6 +78,7 @@ function begin(g: Game, seat: Seat, extra = false) {
   delete g.loyalty;
   delete g.raid;
   g.turn = turn(seat, g.turn.number + 1, g.turn.round || 1);
+  delete g.qingBatch;
   g.turn.extra = extra;
   g.ruleMarks = [];
   if (extra) g.turn.anchor = anchor;
@@ -127,7 +129,7 @@ function resume(g: Game) {
   }
   if (phase === "discard") {
     const count = rule("overflow",p.hand.length,discardOptions(g,p).allowance);
-    if (count > 0) g.prompt = { kind: "discard", actor: seat, count };
+    if (count > 0) { qingStart(g,discardOptions(g,p).allowance);g.prompt = { kind: "discard", actor: seat, count }; }
   }
 }
 
@@ -154,6 +156,7 @@ function enter(g: Game, phase: Phase, checked = false) {
   // only after the clock exited that boundary, before end-phase skills.
   const afterDiscard=()=>{
     if(phase!=="end" || g.turn.skipped.includes("discard"))return;
+    delete g.qingBatch;
     const amount=g.turn.compulsory??0;
     if(g.scenario.training){reclaim(g,p);afterPaymentPhase(g,p)}
     dispatch(g,{point:"弃牌阶段结束时",actor,amount});
@@ -420,7 +423,7 @@ export function transition(previous: Game, input: Action) {
       break;
     case "choose":
       if (q.kind === "draft") chooseGeneral(g, actor, action.index);
-      else if (q.kind === "pick") g.stack.push(...[...q.options[action.index].steps].reverse());
+      else if (q.kind === "pick" && !qingAnswer(g,actor,action.index)) g.stack.push(...[...q.options[action.index].steps].reverse());
       break;
     case "play": {
       const use={actor,card:action.card,target:action.target,extra:action.extra,as:action.as,materials:action.materials};
@@ -444,6 +447,7 @@ export function transition(previous: Game, input: Action) {
       g.stack.push({ kind: "resume" });
       discard(g,action.card,detach(g,g.players[actor],action.card,true,"discard"));
       emit(g, { type: "discard", actor, card: action.card });
+      qingDiscarded(g,action.card);
       if(g.scenario.training)creditDiscard(g,g.players[actor]);
       break;
     case "respond":

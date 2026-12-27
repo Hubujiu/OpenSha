@@ -166,6 +166,13 @@ structure Pilot where
   aims : List Nat := []
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
+structure Qing where
+  used : List Nat := []
+  initial : Nat := 0
+  card : Nat := 0
+  eligible : Bool := false
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
 structure Frame where
   revision : Nat
   turn : Nat
@@ -213,6 +220,7 @@ structure Frame where
   rongBranch : String
   rongTarget : Nat
   pilot : Pilot
+  qing : Qing := {}
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
 namespace Frame
