@@ -1,0 +1,477 @@
+{
+  "candidate": "76d4111cacc14e7ae823068911e32b15062ec3e5",
+  "tree": "2ded1c7f25b8417d09e310d6cb12cb0844ada9f9",
+  "push": "07d79e075112c057690d4262c29c8f503cc97be2",
+  "run": 52184877578,
+  "job": 161370758212,
+  "typecheck": {
+    "push": "d7f22473ebe5641e4bb5847946d75bd9356e5f72",
+    "run": 52184886432,
+    "job": 161370785583,
+    "result": "success"
+  },
+  "traces": [
+    {
+      "seed": 1,
+      "path": "zuoding-replay/zuoding-1.ndjson",
+      "steps": 204,
+      "used": 13,
+      "raw": "ddeb4c2db90bb9f16ebd6002243784bcdb8c044d32e86b4c611144cbeb8b64cb",
+      "save": "18de708cbaccf3482d28e57ecfdf867e663972500171623e3493b9563c05c641"
+    },
+    {
+      "seed": 2,
+      "path": "zuoding-replay/zuoding-2.ndjson",
+      "steps": 230,
+      "used": 23,
+      "raw": "28e6056ef4aa76bcbeb75a0a992868701a06b2c57bd861e7bdba14911ca1af87",
+      "save": "e2e0877e49891c80c3d75e13c686d77559be3f50643c48d174853dee0df144a3"
+    },
+    {
+      "seed": 6,
+      "path": "zuoding-replay/zuoding-6.ndjson",
+      "steps": 330,
+      "used": 7,
+      "raw": "109e37e9c258fa6ae89166ce23ee8ca8f1d11d7be7734579234f5bffda312271",
+      "save": "508c1147cff88637e179e2730e97b37e4f593529f100854ac2ec9ea8cbad38f7"
+    },
+    {
+      "seed": 8,
+      "path": "zuoding-replay/zuoding-8.ndjson",
+      "steps": 129,
+      "used": 7,
+      "raw": "abb453ecddab121ad1e946a4d3134f6d56ee835973780bf696db29d6cc3459d5",
+      "save": "84270ac242b5d6526e0931b512f6da0ed45198834b456b65752dd03e74bf8def"
+    },
+    {
+      "seed": 9,
+      "path": "zuoding-replay/zuoding-9.ndjson",
+      "steps": 205,
+      "used": 4,
+      "raw": "63c9a7ee008bb299881ed100303f3b5091e1912ebd8afdf8b02f10f6d368168b",
+      "save": "99de2a07998a945d7305386319a393e1fb3e14d566dcd05455cee1f92edd41b8"
+    },
+    {
+      "seed": 10,
+      "path": "zuoding-replay/zuoding-10.ndjson",
+      "steps": 196,
+      "used": 7,
+      "raw": "1d9b06ccf32cb2fe0d53d1783c598e53e9687ac86ee07bd2f5f6564072fa39dd",
+      "save": "6e0faea74b4e5c6dabe40fbc2a80bea00f501fa94834fbee28978d90bbf3fa3b"
+    },
+    {
+      "seed": 11,
+      "path": "zuoding-replay/zuoding-11.ndjson",
+      "steps": 152,
+      "used": 7,
+      "raw": "3d9841daee88a635c285f095fe1934e87b030fdb8153faff0d528bcc3f4fd857",
+      "save": "cfde71789bce9582ef753a50e2eb3fb378cd7dd291b262a3efc8143c255b81d0"
+    },
+    {
+      "seed": 12,
+      "path": "zuoding-replay/zuoding-12.ndjson",
+      "steps": 251,
+      "used": 6,
+      "raw": "f6dcd52b9c1e8b7fed4c959fdc8ff1e9b257d7b7bc9eb317ac5f72e228a1b7c9",
+      "save": "13ca547567f03c57da628fe180c3d755417e77974b327e1654b21d871e870dda"
+    },
+    {
+      "seed": 13,
+      "path": "zuoding-replay/zuoding-13.ndjson",
+      "steps": 309,
+      "used": 9,
+      "raw": "8033d397d9e30f4905b89a2e879c6258a01c3c1eb34c2f272109369a6966dc5a",
+      "save": "cd7211661f2cf4c2d983ad8c3ff7320a7cdfe787f3cacd97bd48e9ad862be120"
+    },
+    {
+      "seed": 14,
+      "path": "zuoding-replay/zuoding-14.ndjson",
+      "steps": 220,
+      "used": 11,
+      "raw": "7a9940f082dfc39e225698315f3cd0f1b6d17cb055a9fe543253bf49e18e566b",
+      "save": "896ddb6955480a7c784ef3611c4edbe942b6441f91442466bf70749e3ee823f3"
+    },
+    {
+      "seed": 17,
+      "path": "zuoding-replay/zuoding-17.ndjson",
+      "steps": 215,
+      "used": 4,
+      "raw": "a9de69b7cbabf51909f8053f6e462ab97cff0cb6d487adec0137f1319c959c3a",
+      "save": "cca4790e84326d85c51956bf34b9e503af11e76b4e544697a23a0aa4bc510925"
+    },
+    {
+      "seed": 18,
+      "path": "zuoding-replay/zuoding-18.ndjson",
+      "steps": 186,
+      "used": 13,
+      "raw": "e18c97ff857675e23e6f1d8f7b487290291ca01d3ed41571895f8048ecf149b6",
+      "save": "7cfe3688475581e8cd0c33c45c5b5fdfcecf97bd2c8747fb7610b2a86402877a"
+    },
+    {
+      "seed": 20,
+      "path": "zuoding-replay/zuoding-20.ndjson",
+      "steps": 142,
+      "used": 2,
+      "raw": "2b5f0704facf86a15e7d16d39bfc4cb97e057e6dc9f86b0ac3c25253dc0056ba",
+      "save": "5f412690bdaebf3978935fe260134bd24004873cc3b71cd40d5c4d97bb2e7153"
+    },
+    {
+      "seed": 24,
+      "path": "zuoding-replay/zuoding-24.ndjson",
+      "steps": 282,
+      "used": 2,
+      "raw": "8670517cb1673a04256bb065b9692bd435bed2c1e72717868647c33b10032eca",
+      "save": "5421315a7eb3c572b1f8327dd56c28726263f52bd3f9f57d296effcfeb7e9339"
+    },
+    {
+      "seed": 25,
+      "path": "zuoding-replay/zuoding-25.ndjson",
+      "steps": 209,
+      "used": 14,
+      "raw": "b6524c47fb956664898802fcd46b15e63329fced8dde7652e000168ed651697e",
+      "save": "6a1babb6a4047081682263a0128414425057ec368b711959073b1d1b841dcfd8"
+    },
+    {
+      "seed": 28,
+      "path": "zuoding-replay/zuoding-28.ndjson",
+      "steps": 242,
+      "used": 5,
+      "raw": "c2752f50d0681d2bb2d800eb82beb528d5e2e5976fd5dfdf3b276299865ffc85",
+      "save": "b516420454113f4fd424a26ff7028aedaea103e4af34e92479603fba9d1dcfbf"
+    },
+    {
+      "seed": 1,
+      "path": "huomo-active/active-1.ndjson",
+      "steps": 225,
+      "used": 6,
+      "raw": "484bff4645bbb4fd5c0a1e58d05fce5e6db8f1dd1753c4684c449993f2af7900",
+      "save": "466d9c0411a9fab23fff56a7811cb27fcf98a01e102a643194a29cf4ed3e1686"
+    },
+    {
+      "seed": 2,
+      "path": "huomo-active/active-2.ndjson",
+      "steps": 161,
+      "used": 6,
+      "raw": "005575bed1901a4358c4a0dfc48de1dd644018db423dbe84a8b65f70b3df0d94",
+      "save": "03b1083b285370d3c4f7f84730dd4c2d85b5561db02b3257f6b79ac345bc9a72"
+    },
+    {
+      "seed": 1,
+      "path": "huomo-response/response-1.ndjson",
+      "steps": 141,
+      "used": 4,
+      "raw": "7fc580b656f97051955bd461744cef4302b53b1e70880844d57c177217367436",
+      "save": "268ee7e414d56943733bc18243b8884561572699e21e10d6a96694b30c8c6bdf"
+    },
+    {
+      "seed": 2,
+      "path": "huomo-response/response-2.ndjson",
+      "steps": 206,
+      "used": 3,
+      "raw": "157858995c4bf6139933264a7177ee49ecc4c74c61720883755ddb24cb5f5494",
+      "save": "490bddf96850db7a0ca74a5ade0de216bed907305717e1976d8caadab3cc28ab"
+    },
+    {
+      "seed": 6,
+      "path": "huomo-response/response-6.ndjson",
+      "steps": 245,
+      "used": 1,
+      "raw": "7d23fcb6440a899e2afd3b9e09c3ed831c3963c2285d4bde660d1ffc241b7e1a",
+      "save": "5c0eee0839ad9c36e227636b877644451bd2837946b824e1244506564c80b515"
+    },
+    {
+      "seed": 8,
+      "path": "huomo-response/response-8.ndjson",
+      "steps": 92,
+      "used": 2,
+      "raw": "9f77e88278519d7c84c712a3219c55f80f3cfa318864eee083779b7930bfc231",
+      "save": "ab3179ea5f6963d5c19233ef0fe56c4f889df9a0e6c545e23f9e69fb935b2ab0"
+    },
+    {
+      "seed": 9,
+      "path": "huomo-response/response-9.ndjson",
+      "steps": 358,
+      "used": 3,
+      "raw": "d4f65252eab070da6845ce20b363b1755ff174449f7b645927e0d7b312735e81",
+      "save": "d606cbb53b7b90364bc0710d02e93fd9b1e8a8d07a421bfb0430ee2d2a8cc5be"
+    },
+    {
+      "seed": 10,
+      "path": "huomo-response/response-10.ndjson",
+      "steps": 132,
+      "used": 3,
+      "raw": "79b7549baab7a8048ca34dd6912d68272a792dad7d80e5ad6f957d4829807ba6",
+      "save": "dd02924313c57001e326f99f5df633276bd15fb5031bc4f565ea57380fccca02"
+    },
+    {
+      "seed": 11,
+      "path": "huomo-response/response-11.ndjson",
+      "steps": 213,
+      "used": 4,
+      "raw": "0a9952b0469095408bc7ca5f0dc3c48fbe0287014791bae7f17141352b1cc139",
+      "save": "c5301eee51c5ce6fa02e90c0facc9de56748c491042c24eeb59207115c0ae409"
+    },
+    {
+      "seed": 12,
+      "path": "huomo-response/response-12.ndjson",
+      "steps": 221,
+      "used": 1,
+      "raw": "deb58805b3e71c9bed74a57c59317e62b7389b44726a497fd5a0143f3dbac87d",
+      "save": "9039c6094e187db0e9712a1b202a3651345aecb780fcf4bb4fd2af1954d12fa5"
+    },
+    {
+      "seed": 13,
+      "path": "huomo-response/response-13.ndjson",
+      "steps": 292,
+      "used": 5,
+      "raw": "2a28ecf764493ec886f4c484c71215e27abaa6cf45796a24730976871109aab9",
+      "save": "f6691aba99cf43ce9a3d2d5b84f4cfc0ea4024c1c6501eadce5605e3f94bc180"
+    },
+    {
+      "seed": 14,
+      "path": "huomo-response/response-14.ndjson",
+      "steps": 380,
+      "used": 3,
+      "raw": "3e3b2de6e5761334de68374d96f3c47646b56dee30495c3414e3c677d1749953",
+      "save": "29db4e154a0b895dbffd9b86d91fd31b1b0c7b2d1344c2ec6b81a655a8182ddc"
+    },
+    {
+      "seed": 17,
+      "path": "huomo-response/response-17.ndjson",
+      "steps": 123,
+      "used": 0,
+      "raw": "3ed71ccc73bb368c57c15b7af870d20d1a5f53876e408b7f07b349dc3245308d",
+      "save": "032fb9ac3afdcac511f1a5992a1fead045e389160ab088efa3c43c282c544765"
+    },
+    {
+      "seed": 18,
+      "path": "huomo-response/response-18.ndjson",
+      "steps": 205,
+      "used": 3,
+      "raw": "842154e3d2812dec09671280c43f781373c5d54c48792cad60349c37069b2ad0",
+      "save": "0d627c57788376db0c266f412939a1948ad4fdaa9a607242689ff97b4a68ee00"
+    },
+    {
+      "seed": 20,
+      "path": "huomo-response/response-20.ndjson",
+      "steps": 162,
+      "used": 2,
+      "raw": "03e1a1cdcb738de2b48b442ce18a84aee793450d0742a4f154fa59d7d8834049",
+      "save": "512e14d2b21256e8b2d01ef7dd549cb5f4cf70a3fadb79be6e3f5661b1f402d1"
+    },
+    {
+      "seed": 24,
+      "path": "huomo-response/response-24.ndjson",
+      "steps": 254,
+      "used": 3,
+      "raw": "0056eaf3467f6712158180c28ce839c8534b3ab0558d697cfba6613ec9fdc11f",
+      "save": "11fd50ab74c4d9711869e34638b3095cff89919acf040cc0e1e7cc9824248723"
+    },
+    {
+      "seed": 25,
+      "path": "huomo-response/response-25.ndjson",
+      "steps": 168,
+      "used": 2,
+      "raw": "dafffc9a553202aa58a23be89ff0181e35490a021e00ee803ccc72d681a6743f",
+      "save": "3c37eec90c498f31903d6fdadf057f59d5f9aa644a2542263488fac1155da87c"
+    },
+    {
+      "seed": 28,
+      "path": "huomo-response/response-28.ndjson",
+      "steps": 110,
+      "used": 0,
+      "raw": "5585b12bb3df566d08deaad4a1d96d18cf0e319a39ec8bd0d1265822b5fe8e28",
+      "save": "df8d3bee199c3738529af3bf40706378736ebd5c0fc1102594eed83159915a71"
+    },
+    {
+      "seed": 29,
+      "path": "huomo-response/response-29.ndjson",
+      "steps": 385,
+      "used": 5,
+      "raw": "1f6af042406e15a84a9e6b407264147c7e8d1d6c18eec3e5480ac9546fafa1ab",
+      "save": "4fe1ced3cb670e9f4ec4068707c1a0526b4ef7f3853defe21814a6f907685c87"
+    },
+    {
+      "seed": 30,
+      "path": "huomo-response/response-30.ndjson",
+      "steps": 294,
+      "used": 3,
+      "raw": "82f2eea20a054e048375e4b3a4d3976959c1d6a66bf000c5d79d0868ca9435a7",
+      "save": "cdc8753863619cb952eeeddbb7522eeb129bce8e1463a6007f66f2fccda2a18b"
+    },
+    {
+      "seed": 29,
+      "path": "zuoding-decline/response-29.ndjson",
+      "steps": 359,
+      "used": 4,
+      "raw": "a54022d98ae5c30736c19a1a13258bc6a3d81c0b7bf72a5323c3578ae576e381",
+      "save": "6fd1f21e214b32a1ec1b6690e4d0aef09b0b9def307eb03a646a264908a4a7b6"
+    }
+  ],
+  "verified": [
+    {
+      "name": "zuoding-1.ndjson",
+      "steps": 204
+    },
+    {
+      "name": "zuoding-10.ndjson",
+      "steps": 196
+    },
+    {
+      "name": "zuoding-11.ndjson",
+      "steps": 152
+    },
+    {
+      "name": "zuoding-12.ndjson",
+      "steps": 251
+    },
+    {
+      "name": "zuoding-13.ndjson",
+      "steps": 309
+    },
+    {
+      "name": "zuoding-14.ndjson",
+      "steps": 220
+    },
+    {
+      "name": "zuoding-17.ndjson",
+      "steps": 215
+    },
+    {
+      "name": "zuoding-18.ndjson",
+      "steps": 186
+    },
+    {
+      "name": "zuoding-2.ndjson",
+      "steps": 230
+    },
+    {
+      "name": "zuoding-20.ndjson",
+      "steps": 142
+    },
+    {
+      "name": "zuoding-24.ndjson",
+      "steps": 282
+    },
+    {
+      "name": "zuoding-25.ndjson",
+      "steps": 209
+    },
+    {
+      "name": "zuoding-28.ndjson",
+      "steps": 242
+    },
+    {
+      "name": "zuoding-6.ndjson",
+      "steps": 330
+    },
+    {
+      "name": "zuoding-8.ndjson",
+      "steps": 129
+    },
+    {
+      "name": "zuoding-9.ndjson",
+      "steps": 205
+    },
+    {
+      "name": "active-1.ndjson",
+      "steps": 225
+    },
+    {
+      "name": "active-2.ndjson",
+      "steps": 161
+    },
+    {
+      "name": "response-1.ndjson",
+      "steps": 141
+    },
+    {
+      "name": "response-10.ndjson",
+      "steps": 132
+    },
+    {
+      "name": "response-11.ndjson",
+      "steps": 213
+    },
+    {
+      "name": "response-12.ndjson",
+      "steps": 221
+    },
+    {
+      "name": "response-13.ndjson",
+      "steps": 292
+    },
+    {
+      "name": "response-14.ndjson",
+      "steps": 380
+    },
+    {
+      "name": "response-17.ndjson",
+      "steps": 123
+    },
+    {
+      "name": "response-18.ndjson",
+      "steps": 205
+    },
+    {
+      "name": "response-2.ndjson",
+      "steps": 206
+    },
+    {
+      "name": "response-20.ndjson",
+      "steps": 162
+    },
+    {
+      "name": "response-24.ndjson",
+      "steps": 254
+    },
+    {
+      "name": "response-25.ndjson",
+      "steps": 168
+    },
+    {
+      "name": "response-28.ndjson",
+      "steps": 110
+    },
+    {
+      "name": "response-29.ndjson",
+      "steps": 385
+    },
+    {
+      "name": "response-30.ndjson",
+      "steps": 294
+    },
+    {
+      "name": "response-6.ndjson",
+      "steps": 245
+    },
+    {
+      "name": "response-8.ndjson",
+      "steps": 92
+    },
+    {
+      "name": "response-9.ndjson",
+      "steps": 358
+    },
+    {
+      "name": "zuoding-decline/response-29.ndjson",
+      "steps": 359
+    }
+  ],
+  "results": [
+    "Build completed successfully.",
+    "ZUODING_LEAN_LEDGER actual=3502 negative=24 wire=6 missingRejected=48",
+    "HUOMO_LEAN_ACTIVE actual=16 negatives=7 wire=6 missingRejected=54",
+    "HUOMO_LEAN_RESPONSE actual=55 negatives=35 wire=6 missingRejected=54",
+    "HUOMO_LEAN_JIZHI_DECLINE actual=49 negatives=36 wire=6 missingRejected=54",
+    "ZHONG_INITIAL_MARKER_REJECT zuoding",
+    "ZHONG_INITIAL_MARKER_REJECT huomo"
+  ],
+  "totals": {
+    "normalGames": 36,
+    "alternateGames": 1,
+    "steps": 8228
+  },
+  "scope": "37 exact whole canonical games, typed negatives and semantic opening rejects, fixed alternate Jizhi decline. Other 16 repeated alternate-generation games not counted. Whole hero remains unregistered due unproved rule interactions and media",
+  "wholeHero": false
+}
