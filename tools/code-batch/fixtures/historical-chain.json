@@ -24,6 +24,13 @@
       "negativeLabels": [
         "Sun Liu wrong physical status card",
         "Sun Liu missing active audit"
+      ],
+      "bindings": [
+        {
+          "driver": "tools/ranked-sunliu.mjs",
+          "source": "engine/abilities/msgs-1532.ts",
+          "exportName": "pair1532"
+        }
       ]
     },
     {

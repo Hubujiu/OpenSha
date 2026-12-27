@@ -2,7 +2,7 @@
 // attestation signer, production/asset planner or acceptance gate.
 import {execFileSync} from "node:child_process";
 import {readFileSync} from "node:fs";
-import {resolve} from "node:path";
+import {resolve,posix} from "node:path";
 import {pathToFileURL} from "node:url";
 import assert from "node:assert/strict";
 
@@ -79,6 +79,19 @@ function collisionGroups(rows,extract){
   }
   return [...seen].filter(([,v])=>new Set(v.map(x=>x.head)).size>1).map(([key,items])=>({key,items})).sort((a,b)=>a.key.localeCompare(b.key));
 }
+function importedVersion(g,head,driver,version,declared){
+  if(!declared||declared.driver!==driver||!pathOK(declared.source)||!/^[A-Za-z_][A-Za-z0-9_]*$/.test(declared.exportName??""))return null;
+  const text=g.read(head,driver),source=g.read(head,declared.source);if(!text||!source)return null;
+  const name=declared.exportName,imported=[...text.matchAll(/\bimport\s*\{([^}]+)\}\s*from\s*["']([^"']+)["']/g)]
+    .some(m=>m[1].split(",").map(x=>x.trim()).includes(name)&&m[2].startsWith(".")&&posix.normalize(posix.join(posix.dirname(driver),m[2]))===declared.source);
+  if(!imported||!new RegExp("\\b"+name+"\\.versionKey\\b").test(text))return null;
+  const m=source.match(new RegExp("\\bexport\\s+const\\s+"+name+"\\s*=\\s*\\{\\s*versionKey\\s*:\\s*(?:\"([^\"]+)\"|'([^']+)'|([A-Za-z_][A-Za-z0-9_]*))"));
+  if(!m)return null;
+  let found=m[1]??m[2];
+  if(m[3]){const key=source.match(new RegExp("\\bconst\\s+"+m[3]+"\\s*=\\s*(?:\"([^\"]+)\"|'([^']+)')"));found=key?.[1]??key?.[2]}
+  const blob=g.blob(head,declared.source);
+  return found===version&&blob?{source:declared.source,exportName:name,blob}:null;
+}
 export function planBatch(input,g){
   need(input?.schema==="opensha-code-batch-input/1","bad schema");
   need(shaOK(input.base)&&shaOK(input.baseTree)&&g.commit(input.base).tree===input.baseTree,"wrong fixed common base/tree");
@@ -117,7 +130,12 @@ export function planBatch(input,g){
       catch{hold.push("receipt:actual-checkout-object-unavailable")}
     }
     const drivers=Array.isArray(c.drivers)?c.drivers:[];need(drivers.every(pathOK),"bad driver path");
-    const driverBindings=drivers.map(path=>({path,blob:g.blob(c.head,path),containsExactVersion:(g.read(c.head,path)??"").includes(c.versionKey)}));
+    const driverBindings=drivers.map(path=>{
+      const direct=(g.read(c.head,path)??"").includes(c.versionKey);
+      const declared=Array.isArray(c.bindings)?c.bindings.filter(b=>b?.driver===path):[];
+      const binding=declared.length===1?importedVersion(g,c.head,path,c.versionKey,declared[0]):null;
+      return {path,blob:g.blob(c.head,path),containsExactVersion:direct||!!binding,binding};
+    });
     if(!driverBindings.length||driverBindings.some(d=>!d.blob)||!driverBindings.some(d=>d.containsExactVersion))hold.push("driver:missing-or-not-exact-version");
     const expectedNeg=Array.isArray(c.negativeLabels)?c.negativeLabels.filter(x=>typeof x==="string"&&x):[];
     if(!pathOK(c.negativeSource)||!expectedNeg.length||expectedNeg.length!==c.negativeLabels?.length)hold.push("negative:missing-explicit-contract");
@@ -144,7 +162,10 @@ export function planBatch(input,g){
   if(input.topology==="chain"){
     const h=rows.at(-1).head,violations=[];
     for(const row of rows){
-      for(const d of row.drivers)if(g.blob(h,d.path)!==d.blob)violations.push(row.versionKey+":driver-bytes-changed:"+d.path);
+      for(const d of row.drivers){
+        if(g.blob(h,d.path)!==d.blob)violations.push(row.versionKey+":driver-bytes-changed:"+d.path);
+        if(d.binding&&g.blob(h,d.binding.source)!==d.binding.blob)violations.push(row.versionKey+":driver-binding-bytes-changed:"+d.binding.source);
+      }
       const v=pathOK(row.negativeSource)?g.read(h,row.negativeSource)??"":"";
       if(!pathOK(row.negativeSource))violations.push(row.versionKey+":invalid-negative-path");
       for(const l of row.requiredNegativeLabels)if(!v.includes(JSON.stringify(l)))violations.push(row.versionKey+":missing-final-negative:"+l);

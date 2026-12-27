@@ -22,7 +22,9 @@ explicitly fetches these fixed public objects for the fixture tests.
 
 Inputs bind exact 40-character head/tree/parent, intended scope, version key
 and revision, version-specific driver path(s), and explicit negative label
-source. Registry is a fixed commit/path/blob containing previously independently
+source. If the driver takes its exact version from a direct named imported
+descriptor rather than a literal, declare driver/source/exportName; its
+literal descriptor and source blob are checked and retained in the chain. Registry is a fixed commit/path/blob containing previously independently
 recorded GitHub checkout attestations. The tool independently checks Git
 commit/tree bindings, but doesn't re-query GitHub or re-execute a receipt;
 discard stale or disputed attestations at consumer review. A source receipt

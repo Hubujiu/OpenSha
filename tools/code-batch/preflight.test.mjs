@@ -17,6 +17,7 @@ test("real exact Sun Liu → Cao Xiu → Chen history preserves independent evid
   assert.deepEqual(p.holds,[]);assert.equal(p.readyForHumanBatchReview,true);
   assert.equal(p.finalAcceptance,false);assert.equal(p.automaticMerge,false);
   assert.deepEqual(p.rows.map(r=>r.receipt.pr),["122","124","127"]);
+  assert.equal(p.rows[0].drivers[0].binding.source,"engine/abilities/msgs-1532.ts");
   assert.deepEqual(p.rows.map(r=>r.observed.pilotKeys.added.map(x=>x.key)),[["sunLiuAudit"],["caoXiuAudit"],["chenAudit"]]);
   assert.deepEqual(p.rows.map(r=>r.observed.statusCodes.added.map(x=>x.value)),[[9],[],[8]]);
   assert.deepEqual(p.rows.map(r=>r.observed.rankedNegativeLabels.added.length),[11,13,13]);
@@ -76,6 +77,11 @@ test("missing driver and missing literal negative cannot be passed by attestatio
   assert.ok(p.rows[1].hold.includes("driver:missing-or-not-exact-version"));
   assert.ok(p.rows[1].hold.includes("negative:label-not-found"));
   assert.ok(p.preservation.violations.some(x=>x.endsWith("fabricated assertion")));
+});
+test("actual indirect descriptor must use exact direct import and named version binding",()=>{
+  const a=structuredClone(positive);a.candidates[0].bindings[0].exportName="incorrectExport";
+  const p=planBatch(a,git);assert.equal(p.readyForHumanBatchReview,false);
+  assert.ok(p.rows[0].hold.includes("driver:missing-or-not-exact-version"));
 });
 test("synthetic status-number reuse on immutable snapshot is detected, not real Git evidence",()=>{
   const h=positive.candidates[2].head;
