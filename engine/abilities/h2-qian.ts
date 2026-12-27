@@ -7,6 +7,7 @@ import {decide} from "../ruleset/permissions.ts";
 import {listens,snapshot} from "../ruleset/core.ts";
 import {qianHero,shixiaSkill,zhenfuSkill} from "./h2-qian-binding.ts";
 import {statusChange} from "../status.ts";
+export const dyingLossDiagnostics:{owner:number;actor:number;turn:number;seq:number;card:number;life:string;index:number;revision:number}[]=[];
 export type QianStep={kind:"qianCompare";actor:number}&({stage:"target";target:number}|{stage:"owner"|"peer";card:number});
 export type QianShieldStep={kind:"qianShield";actor:number;turn:number;target:number|null};
 export type QianShieldReceipt={owner:number;turn:number;target:number};
@@ -61,13 +62,14 @@ export function qianLossEvent(g:Game,e:GameEvent){
  else if(e.type==="take"&&!e.obtain){owner=e.target;kind="take";}
  else return;
  const p=g.players[owner];
- if(owner!==g.turn.seat||!exact(g,p)||p.life!=="alive"||e.card===null)return;
+ if(owner!==g.turn.seat||!exact(g,p)||e.card===null)return;
  let index=g.transfers.length-1;
  for(;index>=0;index--){
   const m=g.transfers[index];
   if(m.id===e.card&&m.dst===1&&[3+4*owner,4+4*owner,5+4*owner].includes(m.src))break;
  }
  if(index<0)return;
+ if(p.life!=="alive"){dyingLossDiagnostics.push({owner,actor:e.actor,turn:e.turn,seq:e.seq,card:e.card,life:p.life,index,revision:g.revision});return;}
  if(g.qianLoss?.some(x=>x.revision===g.revision&&x.index===index))return;
  g.qianLoss=[...g.qianLoss??[],{owner,actor:e.actor,turn:e.turn,seq:e.seq,card:e.card,kind,revision:g.revision,index}];
 }
