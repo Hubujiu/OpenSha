@@ -67,6 +67,7 @@ export type VoiceTicket = Readonly<{
   matchId: string;
   seq: number;
   clip: VoiceClip;
+  address: VoiceAddress;
 }>;
 
 // Pull one ticket at a time. Platform code calls isCurrent *after* async
@@ -98,7 +99,7 @@ export function heroVoiceQueue(assets: readonly VoiceAsset[], capacity = 160) {
       cursor = event.seq;
       if (muted || pending.length >= capacity) continue;
       const clip = resolve(event);
-      if (clip) pending.push(Object.freeze({matchId,seq:event.seq,clip}));
+      if (clip) pending.push(Object.freeze({matchId,seq:event.seq,clip,address:Object.freeze({...event.address!})}));
     }
   }
   function take(): VoiceTicket | undefined {
@@ -122,31 +123,64 @@ export function publicVoiceEvents(matchId:string,events:readonly import("../engi
 
 // The build contains no reviewed pilot recordings. Do not register audition
 // paths, generic card calls, or captions as proof of a playable recording.
-export const approvedPilotVoices:readonly VoiceAsset[]=Object.freeze([]);
+export type ApprovedVoiceAsset = VoiceAsset & Readonly<{
+  audioSha256:string;subtitleSha256:string;permissionReceipt:string;
+}>;
+export const approvedPilotVoices:readonly ApprovedVoiceAsset[]=Object.freeze([]);
+function approvedRecordings(){
+  return approvedPilotVoices.filter(a=>a.approved===true &&
+    /^[a-f0-9]{64}$/.test(a.audioSha256) && /^[a-f0-9]{64}$/.test(a.subtitleSha256) &&
+    a.permissionReceipt.trim().length>0);
+}
 
-export function pilotSpeech(){
-  const queue=heroVoiceQueue(approvedPilotVoices);
-  const catalog=voiceCatalog(approvedPilotVoices);
+// Only engine-produced exact source tuples are supported. A generic "granted"
+ // claim or a name match cannot validate a new grant/derivation.
+function committedAddress(v:Pick<import("../engine/view.ts").Perspective,"players"|"viewer"|"result"|"winners"|"prompt">,
+  event:import("../engine/model.ts").GameEvent):VoiceAddress|undefined{
+  if(event.type==="skill" && event.origin){
+    const {versionKey,skillId,sourceId}=event.origin;
+    const p=v.players[event.actor];
+    if(!p || p.concealed || p.general?.versionKey!==versionKey)return;
+    const printed=sourceId==="printed" && p.general.skills.includes(versionKey+"/"+skillId);
+    const granted=sourceId==="sk-265" && versionKey==="msgs-263-classic" && skillId==="sk-273" &&
+      p.general.skills.includes(versionKey+"/"+sourceId) && p.spent?.includes(versionKey+"/"+sourceId);
+    // h108a announces this exact derived tuple only after the engine's awakening
+    // and accepted equipment loss. That state is private; never reconstruct it from names.
+    const derived=sourceId==="derived" && versionKey==="msgs-3004-classic" &&
+      skillId==="sk-3007" && event.origin.branchId==="base";
+    if(printed || granted || derived)return {kind:"skill",...event.origin};
+    return;
+  }
+  if(event.type!=="selected" && event.type!=="death" && event.type!=="result")return;
+  if(!event.voiceOrigins)return;
+  const actor=event.type==="death"?event.actor:v.viewer;
+  const entries=event.voiceOrigins.filter(o=>o.actor===actor);
+  if(entries.length!==1)return;
+  const {actor:_,...address}=entries[0];
+  const p=v.players[actor];
+  if(!p || p.concealed || p.partner || p.general?.versionKey!==address.versionKey ||
+    address.sourceId!=="hero" || address.branchId!=="base")return;
+  const expected=event.type==="death"?(p.life==="dead"?"death":undefined):
+    event.type==="selected"?(v.prompt?.kind!=="draft"?"intro":undefined):
+    v.result===event.winner?(v.result==="draw"?"draw":v.winners.includes(actor)?"win":"loss"):undefined;
+  return address.kind===expected?address:undefined;
+}
+export function pilotSpeech(assets:readonly VoiceAsset[]=approvedRecordings()){
+  const queue=heroVoiceQueue(assets);
+  const catalog=voiceCatalog(assets);
   let match="",cursor=0;
   function reset(id:string,after:number){
     match=id;cursor=after;
     queue.reset(id,after);
   }
-  function observe(v:Pick<import("../engine/view.ts").Perspective,"events"|"players">,after:number){
+  function observe(v:Pick<import("../engine/view.ts").Perspective,"events"|"players"|"viewer"|"result"|"winners"|"prompt">,after:number){
     const accepted:VoiceEvent[]=[];
     if(!match)return [];
     const delta=v.events.filter(e=>e.seq>Math.max(after,cursor));
     for(const event of delta){
       cursor=event.seq;
-      if(event.type!=="skill" || !event.origin)continue;
-      const {versionKey,skillId,sourceId}=event.origin;
-      const p=v.players[event.actor];
-      if(!p || p.concealed || p.general?.versionKey!==versionKey)continue;
-      const printed=sourceId==="printed" && p.general.skills.includes(versionKey+"/"+skillId);
-      const awakened=versionKey==="msgs-263-classic" && skillId==="sk-273" && sourceId==="sk-265" &&
-        p.general.skills.includes(versionKey+"/"+sourceId) && p.spent?.includes(versionKey+"/"+sourceId);
-      if(!printed && !awakened)continue;
-      accepted.push(...publicVoiceEvents(match,[event]));
+      const address=committedAddress(v,event);
+      if(address)accepted.push({matchId:match,seq:event.seq,committed:true,visibility:"public",address});
     }
     queue.observe(accepted);
     return accepted.map(e=>({seq:e.seq,address:e.address!,available:!!catalog(e)}));
