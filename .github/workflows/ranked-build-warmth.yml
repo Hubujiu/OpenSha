@@ -1,0 +1,112 @@
+name: OpenSha same-tree cold warm proof observation
+on:
+  pull_request:
+    branches: [codex/ci-ranked-proof-timing-only]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 5344cdee8e83e0ca5f31bade8c831bfd0357206c
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Install the original pinned Lean release
+        run: ./tools/ci/install.ps1 -Job proof
+      - name: Measure cold full proof then same-tree warm build and fresh ranked checks
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          Set-StrictMode -Version Latest
+          $source = (git rev-parse HEAD).Trim()
+          $tree = (git rev-parse 'HEAD^{tree}').Trim()
+          if ($source -ne '5344cdee8e83e0ca5f31bade8c831bfd0357206c' -or $tree -ne 'eb54cbdee8393dbd49d5b05ec5cfc8f9dce604a7') { throw "Wrong pinned proof source" }
+          if (Test-Path 'formal/.lake/build') { throw "Cold build directory already exists" }
+          $triggerCommit = $env:GITHUB_SHA
+          # Child observer's field records this real checkout, not the experiment's trigger ref.
+          $env:GITHUB_SHA = $source
+          $coldLog = '.nsh/ci/reports/lean.log'
+          $warmLog = Join-Path $env:RUNNER_TEMP 'opensha-warm-ranked.log'
+          $auditLog = Join-Path $env:RUNNER_TEMP 'opensha-warm-audit.log'
+          $warmBuildLog = Join-Path $env:RUNNER_TEMP 'opensha-warm-build.log'
+          function AssertCleanSource {
+            if ((git rev-parse HEAD).Trim() -ne $source -or (git rev-parse 'HEAD^{tree}').Trim() -ne $tree) { throw "Source identity changed" }
+            git diff --exit-code HEAD
+            if ($LASTEXITCODE -ne 0) { throw "Tracked source changed" }
+          }
+          function Digests {
+            $files = @('formal/.lake/build/bin/rules.exe','formal/.lake/build/lib/lean/OpenSha/RankedSkills.olean','formal/lean-toolchain','engine/generated.ts','engine/contest/ranked-versions.ts')
+            $h = [ordered]@{}
+            foreach ($file in $files) { $h[$file] = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant() }
+            return $h
+          }
+          $coldTimer = [Diagnostics.Stopwatch]::StartNew()
+          node tools/ci.mjs proof
+          $coldExit = $LASTEXITCODE
+          $coldTimer.Stop()
+          if (Test-Path $coldLog) { Get-Content -LiteralPath $coldLog -Tail 8 }
+          if ($coldExit -ne 0) { throw "Cold full proof failed: $coldExit" }
+          $line = @(Get-Content -LiteralPath $coldLog | Where-Object { $_.StartsWith('PROOF_TIMES ') })
+          if ($line.Count -ne 1) { throw "Missing exact cold timing" }
+          $coldProfile = $line[0].Substring('PROOF_TIMES '.Length) | ConvertFrom-Json
+          if ($coldProfile.exit -ne 0 -or $coldProfile.checkout -ne $source -or $coldProfile.children.'lake:build'.calls -ne 1 -or $coldProfile.children.'lake:build'.ok -ne 1) { throw "Cold profile does not bind the real successful build" }
+          AssertCleanSource
+          $coldDigests = Digests
+          $coldRanked = (Get-FileHash -LiteralPath '.nsh/verify/ranked.ndjson' -Algorithm SHA256).Hash.ToLowerInvariant()
+          $coldPrefixes = (Get-FileHash -LiteralPath '.nsh/verify/ranked-prefix.ndjson' -Algorithm SHA256).Hash.ToLowerInvariant()
+          $coldAudit = @(Get-Content -LiteralPath $coldLog | Where-Object { $_ -match 'Audited [1-9][0-9]* theorem declarations' })
+          $coldNeg = @(Get-Content -LiteralPath $coldLog | Where-Object { $_ -match '^Lean rejected [1-9][0-9]* ranked counterexamples\.$' })
+          if ($coldAudit.Count -ne 1 -or $coldNeg.Count -ne 1) { throw "Cold full proof summaries missing" }
+
+          Push-Location formal
+          try {
+            $warmTimer = [Diagnostics.Stopwatch]::StartNew()
+            lake build | Tee-Object -FilePath $warmBuildLog | Out-Null
+            $warmBuildExit = $LASTEXITCODE
+            $warmTimer.Stop()
+            Get-Content -LiteralPath $warmBuildLog -Tail 6
+            if ($warmBuildExit -ne 0) { throw "Warm build failed: $warmBuildExit" }
+            $auditTimer = [Diagnostics.Stopwatch]::StartNew()
+            lake env lean Audit.lean | Tee-Object -FilePath $auditLog | Out-Null
+            $warmAuditExit = $LASTEXITCODE
+            $auditTimer.Stop()
+            if ($warmAuditExit -ne 0) { throw "Warm theorem audit failed: $warmAuditExit" }
+            $leanVersion = (lake env lean --version).Trim()
+            if ($LASTEXITCODE -ne 0 -or $leanVersion -notmatch 'version 4\.19\.0,') { throw "Unexpected Lean release" }
+          } finally { Pop-Location }
+          AssertCleanSource
+          $warmDigests = Digests
+          if (($warmDigests | ConvertTo-Json -Compress) -ne ($coldDigests | ConvertTo-Json -Compress)) { throw "Warm proof executable or pinned input bytes differ" }
+          $warmAudit = @(Get-Content -LiteralPath $auditLog | Where-Object { $_ -match 'Audited [1-9][0-9]* theorem declarations' })
+          if ($warmAudit.Count -ne 1 -or $warmAudit[0] -ne $coldAudit[0]) { throw "Fresh theorem audit count differs" }
+
+          # Fresh host generation, complete and prefix Lean replays, all original ranked negatives.
+          $rankTimer = [Diagnostics.Stopwatch]::StartNew()
+          node tools/verify-ranked.mjs | Tee-Object -FilePath $warmLog | Out-Null
+          $warmRankExit = $LASTEXITCODE
+          $rankTimer.Stop()
+          Get-Content -LiteralPath $warmLog -Tail 8
+          if ($warmRankExit -ne 0) { throw "Fresh warm ranked proof failed: $warmRankExit" }
+          AssertCleanSource
+          $warmRanked = (Get-FileHash -LiteralPath '.nsh/verify/ranked.ndjson' -Algorithm SHA256).Hash.ToLowerInvariant()
+          $warmPrefixes = (Get-FileHash -LiteralPath '.nsh/verify/ranked-prefix.ndjson' -Algorithm SHA256).Hash.ToLowerInvariant()
+          $warmNeg = @(Get-Content -LiteralPath $warmLog | Where-Object { $_ -match '^Lean rejected [1-9][0-9]* ranked counterexamples\.$' })
+          if ($warmRanked -ne $coldRanked -or $warmPrefixes -ne $coldPrefixes -or $warmNeg.Count -ne 1 -or $warmNeg[0] -ne $coldNeg[0]) { throw "Fresh ranked proofs or rejection count differ" }
+          $result = [ordered]@{
+            schema='OpenSha-same-tree-build-timing/1'; source=$source; tree=$tree; trigger=$triggerCommit
+            platform='windows-2025'; lean=$leanVersion; node=(node --version)
+            coldBuildMs=[math]::Round($coldProfile.children.'lake:build'.ms); coldFullProofMs=[math]::Round($coldTimer.Elapsed.TotalMilliseconds)
+            warmBuildMs=[math]::Round($warmTimer.Elapsed.TotalMilliseconds); warmAuditMs=[math]::Round($auditTimer.Elapsed.TotalMilliseconds)
+            warmFreshRankedMs=[math]::Round($rankTimer.Elapsed.TotalMilliseconds)
+            coldFullProofExit=$coldExit; warmBuildExit=$warmBuildExit; warmAuditExit=$warmAuditExit; warmFreshRankedExit=$warmRankExit
+            digests=$warmDigests; completeRankedSha256=$warmRanked; prefixRankedSha256=$warmPrefixes
+            freshAuditSummary=$warmAudit[0]; freshRankedNegativeSummary=$warmNeg[0]
+          }
+          Write-Output ('BUILD_WARM_TIMES ' + ($result | ConvertTo-Json -Compress -Depth 8))
