@@ -1,0 +1,99 @@
+{
+  "schema": "opensha-i39-cumulative-ci-evidence/1",
+  "candidate": "111ab29c1c29c81fd7dca59c2502c69ce8ae6bb5",
+  "tree": "572dd5a682b19ed6a0d3914dc5a026bf2f865817",
+  "actualCheckout": "13f90bb0d10fde4684cfeaf00cb0fc3e5e2bd8e1",
+  "checkoutTree": "572dd5a682b19ed6a0d3914dc5a026bf2f865817",
+  "checkoutAttestation": "coordinator independently checked raw Git data; coord attestation 55df974e8b2a42b1017986ec46834c9591f95447; actual job log records checkout commit",
+  "workflow": {
+    "pr": 92,
+    "run": 52144177135,
+    "job": 161239807124,
+    "runner": "windows-2025",
+    "codeTests": {
+      "total": 840,
+      "passed": 840,
+      "failed": 0
+    },
+    "codeSeconds": 69.3,
+    "proofSeconds": 318.3,
+    "totalSeconds": 387.6,
+    "sourceDiff": "success",
+    "reportArtifacts": 0
+  },
+  "drivers": [
+    {
+      "versionKey": "msgs-12405-classic",
+      "revision": 35521,
+      "skills": [
+        "sk-12406",
+        "sk-12407"
+      ],
+      "driver": "tools/verify-h4b-zhen.mjs",
+      "gitBlob": "b2be42f7ce1851b308809f4472756a291af7134c",
+      "mandatoryCompletedMatches": 3,
+      "mandatoryRejectedMutants": 3,
+      "observations": "hold/use/decline; privacy and discard exclusion; correct printed origin, restore, empty approved audio; host and Lean mutant rejection",
+      "actualSteps": null,
+      "actualTraceSHA": null,
+      "oldProducerOnly": {
+        "head": "cdd78a395da031a33bc16707a8542b3d50db311e",
+        "pr": 86,
+        "run": 52139971199,
+        "job": 161226382422,
+        "matches": 3,
+        "steps": 1077,
+        "codeTests": 795,
+        "codeSeconds": 67.8,
+        "proofSeconds": 308.3
+      }
+    },
+    {
+      "versionKey": "msgs-2475-classic",
+      "revision": 38255,
+      "skills": [
+        "sk-2476"
+      ],
+      "driver": "tools/verify-h4b-chun.mjs",
+      "gitBlob": "b647d4ac88153623051a32cc874bfa2aed3e9180",
+      "mandatoryCompletedMatches": 5,
+      "mandatoryRejectedMutants": 5,
+      "observations": "both/slash/range/none/disabled; all 0/1/2/3 costs, use/decline and remote; restore, printed origin, empty approved audio; host/Lean mutants all reject",
+      "actualSteps": null,
+      "actualTraceSHA": null,
+      "oldProducerOnly": {
+        "patchTree": "45a66c6b7fa037ec41a7992fc71f8e9cc9f0363d",
+        "pr": 61,
+        "matches": 5,
+        "steps": 1433,
+        "codeTests": 789,
+        "codeSeconds": 66,
+        "proofSeconds": 256
+      }
+    }
+  ],
+  "driverProof": {
+    "verifyBlob": "2578153a966fff880e6a5475d81d22c542e3d234",
+    "ciBlob": "69c7fd81c01bbbacffcca8faf2e4815fd4785ca7",
+    "basis": "fixed verify unconditionally execFileSync all old and both new scripts, any failed assertion terminates job. Successful report artifact not uploaded (zero artifacts). Current raw per-run steps and hashes unavailable, do not reuse old ones."
+  },
+  "previousCumulative": {
+    "candidate": "340148bf43dbdfbfe8a0a1863ba40377d64c230f",
+    "pr": 87,
+    "codeSeconds": 77.7,
+    "proofSeconds": 331.5,
+    "totalSeconds": 409.2,
+    "codeTests": 832
+  },
+  "oldSeparateCurrentPair": {
+    "codeSeconds": 133.8,
+    "proofSeconds": 564.3,
+    "totalSeconds": 698.1,
+    "comparison": "descriptive differing trees and environment; no independent speed ratio"
+  },
+  "formalAcceptance": false,
+  "mediaRights": "pending",
+  "actualAudioPlayback": false,
+  "officialCurrentQualification": "not established",
+  "noMergeOrDeployment": true
+}
