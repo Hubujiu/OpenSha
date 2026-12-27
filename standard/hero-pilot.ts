@@ -1,6 +1,7 @@
 import type {General,Scenario} from "../engine/cards.ts";
 import {pilotRoster} from "../engine/generated.ts";
 import {heroRegistry} from "../engine/hero-registry.ts";
+import {atlasSkills,peiXiu} from "../engine/abilities/atlas-binding.ts";
 import {fleetSkills,wangJun} from "../engine/abilities/fleet-binding.ts";
 import {sealScenario} from "../engine/ruleset/pack.ts";
 import {identity} from "./identity.ts";
@@ -16,6 +17,7 @@ export const pilotRegistry=heroRegistry([
 ]);
 
 const active=new Map<string,readonly string[]>([
+  [peiXiu.versionKey,atlasSkills.map(s=>s.key)],
   [wangJun.versionKey,fleetSkills.map(s=>s.key)],
 ]);
 

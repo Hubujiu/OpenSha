@@ -1,3 +1,5 @@
+import { grantKey } from "./abilities/atlas-binding.ts";
+import { atlasFree,grantReady } from "./abilities/msgs-4367.ts";
 import { fleetActions } from "./abilities/msgs-4743.ts";
 import { dragonForms } from "./abilities/soul.ts";
 import { aliases } from "./generated.ts";
@@ -121,7 +123,7 @@ export function distance(g: Game, from: Seat, to: Seat, cost?:Price) {
 /** Shared by menu creation and debit. An equipment source cannot pay for
  * the very use it authorizes. Normal/elemental slashes share one pool. */
 export function slashBudget(g:Game,p:Player,cost?:Price) {
-  const waived=has(p,"咆哮") || (!!g.scenario.training && (freeSuit(g,p,cost) || heartStrike(g,p,cost) || freeThunder(g,p,cost))) || (!includes(cost,p.equipment.weapon) && item(g,p,"weapon")==="诸葛连弩");
+  const waived=atlasFree(g,p,cost) || has(p,"咆哮") || (!!g.scenario.training && (freeSuit(g,p,cost) || heartStrike(g,p,cost) || freeThunder(g,p,cost))) || (!includes(cost,p.equipment.weapon) && item(g,p,"weapon")==="诸葛连弩");
   const book=g.rules.rules, base=attackBudget(g);
   if(!listens(book,"@cardUsable"))return {limit:base,extended:waived,unlimited:waived};
   const v=snapshot(g);
@@ -188,7 +190,7 @@ function targets(g: Game, p: Player, card: Card, cost?:Price,measure=distances(g
     case "counter":
     case "evade": return [];
     case "recover": return p.hp < p.maxHp ? [null] : [];
-    case "wine": return g.turn.drank && !(g.scenario.training && freeSuit(g,p,cost)) ? [] : [null];
+    case "wine": return g.turn.drank && !atlasFree(g,p,cost) && !(g.scenario.training && freeSuit(g,p,cost)) ? [] : [null];
     case "program":
       if (e.aim === "self" || e.aim === "allOthers") return [null];
       break;
@@ -345,6 +347,7 @@ function activeSkills(g: Game, p: Player) {
   const males = others.filter(t => shownGeneral(t)?.gender === "男");
   const own = p.hand.length + Object.keys(p.equipment).length;
   const ready = (name: string) => has(p, name) && !g.turn.flags.includes(name);
+  if(grantReady(g,p))out.push(grantKey);
   if (p.general?.versionKey)out.push(...fleetActions(g,p));
   if (ready("苦肉")) out.push("苦肉");
   if (g.scenario.training && ready("机捷") && g.drawPile.length+g.discardPile.length)out.push("机捷");

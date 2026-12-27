@@ -178,6 +178,9 @@ structure Frame where
   book : Ruleset.Library
   ruleMarks : List Ruleset.Key
   journal : List Ruleset.Observation
+  atlasRank : Nat
+  atlasWine : Nat
+  borrowUse : Bool
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
 namespace Frame

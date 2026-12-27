@@ -1,3 +1,4 @@
+import {atlasAt} from "./tests/atlas-pilot.ts";
 import {open,expect,test} from "nsh/test";
 import {newMatch,encode,submit} from "./engine/match.ts";
 import {pilotIdentity} from "./standard/hero-pilot.ts";
@@ -22,4 +23,24 @@ test("[sk-4744] 王濬 · resume a real five-seat deal, choose self and another 
   expect(after.players.map(p=>p.hand.length-m.state.players[p.seat].hand.length)).toEqual([1,1,0,0,0]);
   expect(after.events.filter(e=>e.type==="skill" && e.origin?.skillId==="sk-4744")).toHaveLength(1);
   expect(app.shows("id:skill-msgs-4743-classic/sk-4744")).toBe(false);
+});
+
+
+test("[sk-4368] 裴秀 · resume a deal and save the confirmed 爵制 payment",async()=>{
+  const m=atlasAt(1,17);
+  const app=await open("./App.tsx",{width:1280,height:720,clock:{time:1},storage:{[SAVE_KEY]:encode(m)}});
+  await app.press("启动游戏");
+  await app.waitFor("id:resume");
+  await app.press("id:resume");
+  await app.waitFor("id:board");
+  expect(app.texts().includes("爵制")).toBe(true);
+  await app.press("id:skill-msgs-4367-classic/sk-4368");
+  await app.press("id:choice-0");
+  await app.press("id:choice-0");
+  await app.press("id:choice-1");
+  await app.waitUntil(()=>JSON.parse(app.storage()[SAVE_KEY]).moves.length===21);
+  const saved=load(app.storage()[SAVE_KEY]);
+  expect(encode(saved)).toBe(encode(atlasAt(1,21)));
+  expect(saved.state.players[0].hand).toEqual([105]);
+  expect(saved.state.atlasRank).toBe(8);
 });

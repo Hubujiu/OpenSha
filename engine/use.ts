@@ -1,3 +1,4 @@
+import {atlasFree,recordAtlas} from "./abilities/msgs-4367.ts";
 import { freeThunder,heartStrike } from "./abilities/filters.ts";
 import { dragon } from "./abilities/soul.ts";
 import { adviseTogether,wisdom } from "./abilities/slots.ts";
@@ -56,7 +57,10 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
     u.element=choices[resolveQuery(g,{point:"@nature",actor,target:null,name:c.name,family:c.family??"",
       amount:choices.indexOf(e.nature),card:null},0,2)];
   }
-  if (e.kind === "wine" && !u.rescuing) spend(g,"drink",card);
+  if (e.kind === "wine" && !u.rescuing) {
+    if(g.turn.drank && atlasFree(g,p,card))u.atlasDrink=true;
+    else spend(g,"drink",card);
+  }
   const physical = input.materials ?? [card];
   if(g.scenario.training && actor===payer && e.kind==="attack" && e.aim==="other" &&
       !input.materials && heartStrike(g,p,card)){
@@ -72,6 +76,10 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
     if(over && (input.target==null || ![input.target,...input.extra??[]].every(t=>
         extraSlash(g,p,def(g,input),t,price))))throw Error("Attack quota exhausted");
     const bonus = spend(g,!counted ? "forced" : over || budget.extended ? "unlimited" : "attack");
+    if(g.turn.atlasWine){
+      u.bonus=(u.bonus??0)+g.turn.atlasWine;
+      g.turn.atlasWine=0;
+    }
     if (bonus) u.bonus = (u.bonus??0)+bonus;
     if(g.scenario.contest==="siege" && g.turn.round>=3 && g.turn.attacks===1 && counted)
       u.bonus=(u.bonus??0)+1;
@@ -98,7 +106,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
     afterStrike(g,p,u);
   }
   g.stack.push({ kind: "time", point: useTimings[11], use: u });
-  if (e.kind === "wine" && !u.rescuing) g.stack.push({kind:"closeDrink"});
+  if (e.kind === "wine" && !u.rescuing && !u.atlasDrink) g.stack.push({kind:"closeDrink"});
   const selected=targets(g,u);
   const list=g.scenario.training ? selected.filter(t=>eligible(g,u,def(g,u),t)) : selected;
   if(g.scenario.training){
@@ -136,6 +144,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
     emit(g,{type:"skill",actor,name:"急袭"});
   if(!prepaid)for (const id of physical) move(g,id,detach(g,owner,id,id===physical[0]),table);
   emit(g, { type: "play", actor, card, target: u.target, as: u.as, extra: u.extra });
+  recordAtlas(g,p,physical);
 }
 
 export function beginTarget(g: Game, use: Use) {
@@ -261,7 +270,10 @@ export function applyCard(g: Game, u: Use) {
       break;
     }
     case "recover": heal(g, p, e.amount+(u.bonus??0)); break;
-    case "wine": spend(g,"resolve"); break;
+    case "wine":
+      if(u.atlasDrink)g.turn.atlasWine=(g.turn.atlasWine??0)+1;
+      else spend(g,"resolve");
+      break;
     case "program": trace(g,{point:"卡牌效果",actor,card,target,as:u.as}); break;
     case "draw": draw(g, p, e.amount); break;
     case "invasion":

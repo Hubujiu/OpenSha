@@ -127,6 +127,22 @@ theorem physical_or_spear {s : Frame} {p : Person} {c : Command}
     simp [h,ok.1.1.1,ok.1.1.2,ok.1.2,ok.2]
   · contradiction
 
+def atlasRank : List Nat → Nat
+  | [i] => (Deck.card i).rank
+  | _ => 0
+
+def multiple (s : Frame) (p : Person) (paid : List Nat) :=
+  p.general == "msgs-4367-classic" && s.atlasRank > 0 && atlasRank paid > 0 &&
+    atlasRank paid % s.atlasRank == 0
+
+theorem multiple_iff (s : Frame) (p : Person) (paid : List Nat) :
+    multiple s p paid ↔ p.general = "msgs-4367-classic" ∧ 0 < s.atlasRank ∧
+      0 < atlasRank paid ∧ atlasRank paid % s.atlasRank = 0 := by
+  simp [multiple, and_assoc]
+
+def repeatDrink (s : Frame) (c : Command) :=
+  s.usage.drank && (s.people[s.actor]?.map fun p => multiple s p c.costs).getD false
+
 def unlimited (p : Person) (paid : List Nat) := has p "咆哮" || weapon p paid == "诸葛连弩"
 def halberd (p : Person) (c : Command) :=
   weapon p == "方天画戟" && p.hand.length == 1 && p.hand.contains (c.costs.headD 162)
@@ -145,7 +161,7 @@ def afterPayment (s : Frame) (a : Nat) (p : Person) (paid : List Nat) : Ruleset.
 /-- A slash of any nature uses the same counter. The accepted amount
 is recomputed by both referees before the physical payment. -/
 def quota (s : Frame) (p : Person) (paid : List Nat) : Int :=
-  let base : Nat := if unlimited p paid then 65535 else 1
+  let base : Nat := if multiple s p paid || unlimited p paid then 65535 else 1
   if s.book.any (·.point == "@cardUsable") then
     let e := Ruleset.Signal.mk "@cardUsable" s.owner none "杀" "基本" base none
     Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length)
@@ -154,7 +170,7 @@ def quota (s : Frame) (p : Person) (paid : List Nat) : Int :=
 
 def ordinary (s : Frame) (p : Person) (paid : List Nat) :=
   if s.book.any (·.point == "@cardUsable") then decide ((s.usage.attacks : Int) < quota s p paid)
-  else s.usage.attacks == 0 || unlimited p paid
+  else s.usage.attacks == 0 || multiple s p paid || unlimited p paid
 
 def chargedTargets (s : Frame) (c : Command) :=
   if c.kind == 6 && s.slashReply == 1 then [s.aidedTarget] else c.targets
@@ -169,7 +185,7 @@ def extra (s : Frame) (p : Person) (c : Command) :=
     (chargedTargets s c).all (extraAgainst s p c)
 
 def extended (s : Frame) (p : Person) (c : Command) :=
-  unlimited p c.costs || (s.book.any (·.point == "@cardUsable") && decide (1 < quota s p c.costs)) ||
+  multiple s p c.costs || unlimited p c.costs || (s.book.any (·.point == "@cardUsable") && decide (1 < quota s p c.costs)) ||
     (!ordinary s p c.costs && extra s p c)
 
 def targetLimit (s : Frame) (p : Person) (c : Command) : Int :=
@@ -197,13 +213,13 @@ def bounds (s : Frame) (p : Person) (c : Command) :=
   else true
 
 def shapeArgs (s : Frame) (p : Person) (c : Command) : List Int :=
-  [tag (effective c),c.targets.length,p.hp,p.cap,bit s.usage.drank,s.usage.attacks,
+  [tag (effective c),c.targets.length,p.hp,p.cap,bit (s.usage.drank && !multiple s p c.costs),s.usage.attacks,
     bit (extended s p c),bit (halberd p c || s.book.any (·.point == "@selectTarget"))]
 
 theorem ordinary_quota (s : Frame) (p : Person) (c : Command)
     (h : s.book.any (·.point == "@cardUsable") = false)
     (t : s.book.any (·.point == "@cardUsableTarget") = false) :
-    extended s p c = unlimited p c.costs := by simp [extended,h,extra,t]
+    extended s p c = (multiple s p c.costs || unlimited p c.costs) := by simp [extended,h,extra,t]
 
 def reach (s : Frame) (a : Nat) (p : Person) (paid : List Nat) : Int :=
   let base : Int := max 1 (Deck.weapon (weapon p paid))
@@ -304,12 +320,25 @@ theorem fleet_owner {s : Frame} {p : Person} {name : String} (h : fleetReady s p
   simp only [fleetReady, Bool.and_eq_true, beq_iff_eq] at h
   exact ⟨h.1.1.1, h.1.1.2, h.1.2⟩
 
+def grantable (s : Frame) (id : Nat) :=
+  let n := Deck.face id
+  gate s "@canPay" n && gate s "@discardable" n &&
+    if s.book.any (·.point == "@canDiscard") then
+      let e := Ruleset.Signal.mk "@canDiscard" s.actor (some s.actor) n (family n) 1 none
+      decide (Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length)
+        s.rulesView e ⟨0,1⟩ 1 = 1)
+    else true
+
+def grantReady (s : Frame) (p : Person) (name : String) :=
+  name == "msgs-4367-classic/sk-4368" && p.general == "msgs-4367-classic" &&
+    s.actor == s.owner && ((p.hand ++ p.equipment).filter (grantable s)).length >= 2
+
 def activate (s : Frame) (p : Person) (name : String) :=
   if s.prompt = 5 then canAsk s p name
   else if name = "激将" then p.role == 0 && has p name && s.callAllowed
   else !s.flags.contains name &&
     (if name = "木牛流马" then p.treasure && !p.hand.isEmpty
-     else fleetReady s p name || (has p name && ["苦肉","制衡","仁德","反间","青囊","结姻","离间"].contains name) ||
+     else grantReady s p name || fleetReady s p name || (has p name && ["苦肉","制衡","仁德","反间","青囊","结姻","离间"].contains name) ||
        s.book.any fun r => name == activatedName r.id && canInvoke s r.id)
 
 def cardOrSkill (s : Frame) (p : Person) (c : Command) : Bool :=
@@ -330,7 +359,7 @@ def check (s : Frame) (c : Command) : Bool :=
 physical card or several targets share the use. A duel response is free. -/
 def debits (s : Frame) (c : Command) : List Nat :=
   let k := tag (effective c)
-  if c.kind = 2 ∧ k = 3 then [0]
+  if c.kind = 2 ∧ k = 3 then (if repeatDrink s c then [] else [0])
   else if (c.kind = 2 ∧ k = 1) ∨ (c.kind = 6 ∧ s.slashReply = 1) then
     let unlim := (s.people[s.owner]?.map (fun p => extended s p c)).getD false
     [if unlim then 2 else 1]
@@ -353,9 +382,10 @@ theorem slash_charged {s t : Frame} {c : Command} {p : Person}
   cases flag : extended s p c <;> simp [debitOK,h,flag] at ok ⊢ <;> exact ok
 
 theorem drink_charged {s t : Frame} {c : Command}
-    (ok : debitOK s t c) (play : c.kind = 2) (drink : tag (effective c) = 3) :
+    (ok : debitOK s t c) (play : c.kind = 2) (drink : tag (effective c) = 3)
+    (ordinaryDrink : repeatDrink s c = false) :
     (t.modes = [0] ∨ t.modes = [0,5]) ∨ t.modes = [0,6] := by
-  have h : debits s c = [0] := by simp [debits,play,drink]
+  have h : debits s c = [0] := by simp [debits,play,drink,ordinaryDrink]
   simpa [debitOK,h] using ok
 
 end Intent

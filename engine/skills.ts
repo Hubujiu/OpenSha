@@ -1,3 +1,5 @@
+import {grantKey} from "./abilities/atlas-binding.ts";
+import {grantMenu} from "./abilities/msgs-4367.ts";
 import { fleetMenu } from "./abilities/msgs-4743.ts";
 import { afterInjury } from "./abilities/seizure.ts";
 import { earnStrategy } from "./abilities/strategy.ts";
@@ -197,6 +199,7 @@ export function guess(g: Game, e: Extract<Effect, { kind: "guess" }>) {
 export function selectSkill(g: Game, e: Extract<Effect, { kind: "selectSkill" }>) {
   const { actor, name, cards, targets } = e;
   const p = g.players[actor];
+  if(name===grantKey)return grantMenu(g,e);
   if(p.general?.versionKey && fleetMenu(g,e))return;
   if (name === "激将") {
     const choices: Option[] = lordTargets(g,p).map(target => {

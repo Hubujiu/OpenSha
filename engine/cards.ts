@@ -99,6 +99,8 @@ export function checkScenario(s: Scenario) {
   for(const h of s.identity?.generals??[]){
     const pilot=pilotRoster.find(row=>row.name===(h.versionKey??h.name));
     if(!pilot && h.versionKey===undefined)continue;
+    if(h.versionKey==="msgs-4367-classic" && book.rules.some(r=>r.point==="@rank"))
+      throw new Error("Atlas does not support modified ranks");
     if(!pilot || pilot.name!==h.versionKey || h.portable!==undefined ||
        h.hp!==pilot.hp || h.faction!==pilot.faction || h.gender!==pilot.gender ||
        h.skills.length!==pilot.skills.length || pilot.skills.some((key,i)=>key!==h.skills[i]))

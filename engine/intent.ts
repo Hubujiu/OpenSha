@@ -1,6 +1,7 @@
 import { aliasOf,permission,hasPolicy,decide,inRange,rangeModified } from "./ruleset/permissions.ts";
 import { afterPayment, statQuery, activeName, canInvoke, distanceQuery } from "./ruleset/core.ts";
 import type { View } from "./ruleset/language.ts";
+import {grantKey,peiXiu} from "./abilities/atlas-binding.ts";
 import { fleetSkills,wangJun } from "./abilities/fleet-binding.ts";
 import { catalog, pilotRoster, roster } from "./generated.ts";
 import type { Command, Frame } from "./kernel.ts";
@@ -52,14 +53,18 @@ export function rulesView(s:Frame): View {
     stock:s.draw.length+s.discard.length,processing:s.resolving,extras:s.extras};
 }
 
+export function atlasMultiple(s:Frame,p:Person,costs:number[]){
+  return p.general===peiXiu.versionKey && costs.length===1 && s.atlasRank>0 &&
+    catalog[costs[0]][3]%s.atlasRank===0;
+}
 function quota(s:Frame,costs:number[]){
-  const p=s.people[s.owner], base=unlimited(p,costs)?65535:1;
+  const p=s.people[s.owner], base=atlasMultiple(s,p,costs)||unlimited(p,costs)?65535:1;
   const v=afterPayment(rulesView(s),s.owner,p.equipment.filter(i=>!costs.includes(i)).map(i=>catalog[i][0]));
   return decide(s.book,v,"@cardUsable",s.owner,null,{name:"杀",family:"基本"},base,0,65535);
 }
 function ordinary(s:Frame,c:Command) {
   if(s.book.some(r=>r.point==="@cardUsable"))return s.usage.attacks<quota(s,c.costs);
-  return s.usage.attacks===0 || unlimited(s.people[s.owner],c.costs);
+  return s.usage.attacks===0 || atlasMultiple(s,s.people[s.owner],c.costs) || unlimited(s.people[s.owner],c.costs);
 }
 function extraPermission(s:Frame,c:Command) {
   if(!s.book.some(r=>r.point==="@cardUsableTarget"))return false;
@@ -70,7 +75,7 @@ function extraPermission(s:Frame,c:Command) {
   return targets.every(t=>decide(s.book,v,"@cardUsableTarget",s.owner,t,{name:effective(c),family:"基本"},0,0,1));
 }
 export function extended(s:Frame,c:Command){
-  return unlimited(s.people[s.owner],c.costs) || s.book.some(r=>r.point==="@cardUsable") && quota(s,c.costs)>1 ||
+  return atlasMultiple(s,s.people[s.owner],c.costs) || unlimited(s.people[s.owner],c.costs) || s.book.some(r=>r.point==="@cardUsable") && quota(s,c.costs)>1 ||
     !ordinary(s,c) && extraPermission(s,c);
 }
 function replaceable(s:Frame,p:Person,c:Command) {
@@ -109,6 +114,15 @@ function activate(s: Frame, p: Person, name: string) {
   if (s.prompt === 5) return lord && (name === "护驾" && s.demand === 1 || name === "激将" && s.demand === 2);
   if (name === "激将") return lord;
   if (s.flags.includes(name)) return false;
+  if(name===grantKey){
+    if(p.general!==peiXiu.versionKey || s.actor!==s.owner)return false;
+    const view=rulesView(s);
+    return [...p.hand,...p.equipment].filter(id=>{
+      const card={name:catalog[id][0],family:families[catalog[id][1]]};
+      return (["@canPay","@discardable","@canDiscard"] as const).every(q=>
+        decide(s.book,view,q,s.actor,q==="@canDiscard"?s.actor:null,card,1,0,1));
+    }).length>=2;
+  }
   const fleet=fleetSkills.find(x=>x.key===name);
   if(fleet)return p.general===wangJun.versionKey && s.actor===s.owner && has(p,name) &&
     s.people.filter(t=>t.life===0 && (fleet.min===2?t.equipment.length:t.status.linked)).length>=fleet.min;
@@ -143,7 +157,7 @@ export function validIntent(s: Frame, c: Command) {
     const v=afterPayment(rulesView(s),s.actor,p.equipment.filter(i=>!c.costs.includes(i)).map(i=>catalog[i][0]));
     if(c.targets.length>decide(s.book,v,"@selectTarget",s.actor,null,{name:effective(c),family:"基本"},halberd?3:1,1,3))return false;
   }
-  if (!rule("shape",k,c.targets.length,p.hp,p.cap,+s.usage.drank,s.usage.attacks,
+  if (!rule("shape",k,c.targets.length,p.hp,p.cap,+(s.usage.drank && !atlasMultiple(s,p,c.costs)),s.usage.attacks,
     +(k===1 && extended(s,c)),+(halberd||more))) return false;
   if (k === 8) {
     const [a,t] = c.targets;

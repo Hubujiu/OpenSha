@@ -1,0 +1,18 @@
+{
+  "versionKey": "msgs-4367-classic",
+  "source": "../deliveries/msgs-4367.json",
+  "mode": "identity-pilot-1-5-msgs-4367-classic",
+  "skills": ["sk-4369", "sk-4368"],
+  "enabledByDefault": false,
+  "verification": {
+    "identity": "node tools/verify-atlas.mjs",
+    "completeSeeds": [2, 1, 116, 0],
+    "moves": 792,
+    "negative": ["history", "choice", "skillId", "wine"],
+    "behavior": "nsh test tests/atlas-pilot.test.ts",
+    "application": "nsh test HeroPilot.test.tsx --target web",
+    "resume": {"seed": 1, "from": 17, "to": 21}
+  },
+  "pending": ["Windows native", "independent rules review", "portrait rights", "voice review"],
+  "accepted": false
+}

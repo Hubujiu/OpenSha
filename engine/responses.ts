@@ -13,6 +13,7 @@ import { useTimings } from "./model.ts";
 import type { Assist, Defense, Effect, Game, Reply, Request, Response, Use } from "./model.ts";
 import { canDeclare,assistants, seatOrder, has, item, responses } from "./rules.ts";
 import { isBlack } from "./cards.ts";
+import {recordAtlas} from "./abilities/msgs-4367.ts";
 import { commit } from "./use.ts";
 import { def, detach, emit, pick, settle } from "./zones.ts";
 import { rule } from "./vm.ts";
@@ -101,6 +102,7 @@ export function answer(g: Game, q: Response, reply: Reply | null,prepaid=false) 
   }
   emit(g, { type: "respond", actor, card: reply.card, as: reply.as });
   dispatch(g,{point:"打出时",actor,card:reply.card,as:reply.as});
+  if(q.kind==="counter")recordAtlas(g,p,costs);
   if(g.scenario.training && def(g,reply).effect.kind==="evade")lightning(g,p);
   if (g.turn.seat === actor && g.turn.phase === "play" && def(g, reply).effect.kind === "attack") {
     g.turn.flags.push("usedAttack");
