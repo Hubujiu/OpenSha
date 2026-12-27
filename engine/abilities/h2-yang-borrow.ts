@@ -17,7 +17,7 @@ export function pool(g:Game,actor:number,target:number){
   return owned(t).filter(id=>canTake(g,actor,target,true,t.hand.includes(id)?null:id));
 }
 export function donors(g:Game,hit:YangHit){
-  if(!exact(g,hit.actor)||hit.amount<=0||!Number.isSafeInteger(hit.seq)||hit.seq<=(g.yangBorrowClosed??-1))return [];
+  if(!exact(g,hit.actor)||hit.amount<=0||!Number.isSafeInteger(hit.seq)||(g.yangBorrowClosed??[]).includes(hit.seq))return [];
   const event=g.events.find(e=>e.seq===hit.seq);
   if(event?.type!=="damage"||event.actor!==hit.actor||event.source!==hit.source||event.amount!==hit.amount)return [];
   return g.players.filter(t=>t.seat!==hit.actor&&t.seat!==hit.source&&pool(g,hit.actor,t.seat).length>0).map(t=>t.seat);
@@ -32,7 +32,7 @@ export function offerYangBorrow(g:Game,e:Extract<Effect,{kind:"afterDamage"}>){
 export function yangBorrow(g:Game,e:YangBorrowStep){
   const h=e.hit,targets=donors(g,h);
   if(e.actor!==h.actor||!targets.length||e.target!==null&&!targets.includes(e.target))throw Error("Invalid 借兵 continuation");
-  g.yangBorrowClosed=h.seq;
+  g.yangBorrowClosed=[...g.yangBorrowClosed??[],h.seq];
   if(e.target===null)return;
   const cards=pool(g,e.actor,e.target),card=cards[randomIndex(g,cards.length)];
   const p=g.players[e.actor],t=g.players[e.target];
