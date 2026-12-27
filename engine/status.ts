@@ -1,3 +1,4 @@
+import {chenFlip} from "./abilities/chen-judge-check.ts";
 import {sunLiuFlip} from "./abilities/h4c-sun-liu-check.ts";
 import { recognized } from "./conversions.ts";
 import type { Receipt } from "./conversions.ts";
@@ -34,6 +35,8 @@ export function statusMatches(s: Frame, t: Frame, inUse:readonly Receipt[],c:Com
       s.owner!==s.actor && i===s.actor && p.life===0 && s.people[s.owner]?.general==="msgs-3300-classic" &&
       s.people[s.owner]?.life===0 && s.flags.includes("msgs-3300-classic/sk-3301") && c.kind===0 && c.choice+1===s.count;
     if(q.edits.filter(e=>e.kind===7).length!==Number(man))return false;
+    const chen=chenFlip(t,i);
+    if(q.edits.filter(e=>e.kind===8).length!==Number(chen!==undefined))return false;
     const sun=sunLiuFlip(s,c,i);
     if(q.edits.filter(e=>e.kind===9).length!==Number(sun!==undefined))return false;
     let {linked,faceDown,shield} = p.status;
@@ -47,6 +50,7 @@ export function statusMatches(s: Frame, t: Frame, inUse:readonly Receipt[],c:Com
       else if (kind === 3 && v > 0 && v <= shield) shield -= v;
       else if (kind === 4 && allowed && v === 0) faceDown = !faceDown;
       else if (kind === 7 && man && v === s.owner) faceDown = !faceDown;
+      else if (kind === 8 && chen!==undefined && v===chen) faceDown = !faceDown;
       else if (kind === 9 && sun!==undefined && v===sun) faceDown = !faceDown;
       else return false;
     }

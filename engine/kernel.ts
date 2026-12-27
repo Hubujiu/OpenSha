@@ -1,3 +1,4 @@
+import {chenMatches} from "./abilities/chen-judge-check.ts";
 import {sunLiuMatches} from "./abilities/h4c-sun-liu-check.ts";
 import {wuYi,benxiFlag} from "./abilities/h110-cohort-binding.ts";
 import {qingView} from "./abilities/qing-closing.ts";
@@ -726,6 +727,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
   checkFrame(next);
   requireRule(supplyTargetsMatch(before,next,c),"Han supply exact pending target");
   requireRule(sunLiuMatches(before,next,c),"Sun Liu exact menu, discard, loss and Gui ledger");
+  requireRule(chenMatches(before,next,c),"Chen exact paid judgment, retrial, result and reward ledger");
   const inUse=beginUse(before.receipts,c);
   if(inUse.length || next.receipts.length || supplyUse(before,c,next.transfers))requireRule(sameData(receiptsAfter(before,c,next.transfers),next.receipts),"conversion receipt");
   requireRule(statusMatches(before,next,inUse,c),"status ledger");
