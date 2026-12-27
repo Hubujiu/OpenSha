@@ -140,6 +140,7 @@ structure Death where
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
 structure Pilot where
+  supplySeats : List Nat := []
   tag : String := ""
   shown : Nat := 0
   spent : Bool := false

@@ -10,7 +10,8 @@ export function decideFourth(g:Game,version:string,variant=0){
   const v=perspective(g,g.prompt!.actor),index=v.candidates.findIndex(h=>h.versionKey===version);
   if(g.draft && index>=0)return v.actions[index];
   const q=v.prompt;
-  if(version==="msgs-2731-classic" && variant===81 && g.players[g.prompt!.actor].general?.versionKey===version){
+  if(version==="msgs-2731-classic" && (variant===81 || variant===82) && g.players[g.prompt!.actor].general?.versionKey===version){
+    if(variant===82 && g.revision===41 && q?.kind==="pick" && q.title.startsWith("慎断"))return v.actions.at(-1)!;
     if(q?.kind==="play")return v.actions.find(a=>a.type==="end")!;
     if(q?.kind==="discard")return v.actions.find(a=>a.type==="discard" &&
       g.scenario.cards[a.card].family==="基本" && "♠♣".includes(g.scenario.cards[a.card].suit))??chooseBotAction(v);

@@ -60,6 +60,10 @@ export function project(g: Game) {
     q?.kind === "pick" ? q.options.length : q?.kind === "discard" ? q.count : 0;
   return {
     pilot:{
+      supplySeats:supply!==undefined && q?.kind==="pick"?q.options.flatMap(o=>{
+        const e=o.steps[0];
+        return e?.kind==="h4b" && e.stage==="supply"?[e.target]:[];
+      }):[],
       tag:supply!==undefined?"shenduan":q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="loyalty"?"loyalty":
         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="pilot"?q.options[0].steps[0].stage:"",
       shown:(g.commandHero?.shown?.card??-1)+1,
@@ -387,28 +391,20 @@ function closePhase(s: Frame,t: Frame,c: Command) {
   }
   const han=(f:Frame)=>f.people[f.owner]?.general==="msgs-2731-classic";
   const offer=(f:Frame)=>f.phase===4 && han(f) && f.prompt===2 && f.actor===f.owner && f.pilot.tag==="shenduan";
-  const counter=(f:Frame)=>f.phase===4 && han(f) && f.prompt===5 && f.demand===3 &&
-    f.receipts.some(r=>r.kind===1 && f.resolving.includes(r.id));
-  if (c.kind !== 4 && !s.keji && s.prompt !== 4 && !offer(s) && !counter(s)) return;
+  if (c.kind !== 4 && !s.keji && s.prompt !== 4 && !offer(s)) return;
   const p = s.people[s.actor], q = t.people[t.actor];
   const past = t.turn > s.turn || (t.turn === s.turn && t.phase > 4);
   const same = s.turn === t.turn && t.actor === s.actor && q?.hp === p.hp && allowance(t) === allowance(s);
-  if(offer(s) || counter(s)){
-    const cancel=offer(s) && c.choice+1===s.count;
-    const owner=s.people[s.owner],next=t.people[s.owner];
-    const due=Math.max(0,owner.hand.length-Math.max(1,owner.hp));
-    if(offer(s))requireRule(cancel || supplyB(s,c,t.transfers),"supply payment");
-    if(past)return requireRule(!due,"unfinished discard");
-    requireRule(t.turn===s.turn && t.owner===s.owner && han(t) && next.hp===owner.hp,"supply owner");
-    if(counter(t)){
-      const a=s.windows[0],b=t.windows[0];
-      requireRule(!cancel && (offer(s) || b.chain.length>a.chain.length ||
-        b.chain.length===a.chain.length && b.seats.length<a.seats.length),"supply counter order");
-      return;
-    }
-    requireRule(t.prompt===4 && t.actor===s.owner && t.count>0 && t.count<=due &&
-      (!cancel || sameList(next.hand,owner.hand)),"supply resume");
-    return;
+  if(offer(s)){
+    const cancel=c.choice+1===s.count, target=s.pilot.supplySeats[c.choice];
+    const id=s.pilot.range-1,place=t.transfers[2];
+    requireRule(cancel ? t.transfers[0]?.src!==trash || t.transfers[0]?.dst!==hand(s.actor) :
+      supplyB(s,c,t.transfers) && place?.src===table && place.id===id && place.dst===delay(target),
+      "supply payment and chosen target");
+    const due=rule("overflow",p.hand.length,allowance(s));
+    if(!due)return requireRule(past,"last supply");
+    return requireRule(same && han(t) && t.prompt===4 && t.count===due && sameList(q.hand,p.hand),
+      "supply resume");
   }
   if (c.kind === 4) {
     const route = rule("closePlay",p.hand.length,allowance(s),+canSkip(s));
@@ -421,6 +417,8 @@ function closePhase(s: Frame,t: Frame,c: Command) {
     const id=c.costs[0],marked=t.flags.includes("supplyB/"+s.actor+"/"+id);
     if(offer(t) || marked && t.turn===s.turn && han(s)){
       requireRule(same && han(s) && offer(t) && marked && t.pilot.range===id+1 && t.count>=2 &&
+        t.count===t.pilot.supplySeats.length+1 && unique(t.pilot.supplySeats) &&
+        t.pilot.supplySeats.every(i=>i!==s.actor && s.people[i]?.life===0 && !s.people[i].delayKinds.includes(1)) &&
         t.discard.includes(id) && catalog[id]?.[1]===0 && catalog[id][2]%2===0 &&
         sameList(q.hand,remaining),"immediate supply offer");
       return;

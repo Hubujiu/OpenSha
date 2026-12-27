@@ -16,12 +16,13 @@ import {load} from "../ui/session.ts";
 
 mkdirSync(".nsh/verify",{recursive:true});
 let label;
-function run(trace,kind,reject=false){
+function run(trace,kind,reject=false,at){
   const path=".nsh/verify/"+label+"."+kind+(reject?".negative":"")+".trace.ndjson";
   writeFileSync(path,JSON.stringify(trace)+"\n");
   const r=spawnSync("formal/.lake/build/bin/rules"+(process.platform==="win32"?".exe":""),[kind,path],{encoding:"utf8"});
   if(r.error)throw r.error;
   assert.equal(r.status,reject?1:0,r.stderr);
+  if(at!==undefined)assert.ok((r.stderr+r.stdout).includes("rejected after revision "+at+","));
   console.log((r.stderr+r.stdout).trim());
 }
 for(const {name,versionKey:version,mode,pairs} of cases){
@@ -97,6 +98,28 @@ for(const {name,versionKey:version,mode,pairs} of cases){
     assert.equal(encode(load(encode(m))),encode(m));
     console.log(version,seed,m.state.revision,[...seen]);
     label=id+"-"+seed+"-"+variant;
+    if(unit==="msgs-2731" && (variant===81 || variant===82)){
+      const base=label;
+      const reject=(suffix,at,edit)=>{
+        const wrong=structuredClone(trace);
+        label=base+"-"+suffix;
+        edit(wrong.moves[at]);
+        run(wrong,"verify",true,at);
+      };
+      assert.equal(trace.moves[40].next.pilot.range,14);
+      assert.equal(trace.moves[42].next.pilot.range,43);
+      if(variant===81){
+        reject("deferred",40,({next})=>{
+          next.prompt=4; next.count=1; next.pilot.tag=""; next.pilot.range=0; next.pilot.supplySeats=[];
+        });
+        reject("redirect",41,({action})=>{action.choice=1});
+        reject("occupied",42,({next})=>{next.pilot.supplySeats[0]=0});
+      }else{
+        assert.equal(trace.moves[41].action.choice,4);
+        reject("unpaid",41,({action})=>{action.choice=0});
+      }
+      label=base;
+    }
     const bad=structuredClone(trace);
     if(pairs){
       const wrong=structuredClone(trace);
