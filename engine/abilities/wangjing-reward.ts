@@ -1,5 +1,5 @@
 import type {Game,Action} from "../model.ts";
-import {wangHero,jiejianKey,wangRewardHostId,wangTrickHostId} from "./wangjing-binding.ts";
+import {wangHero,jiejianKey,wangRewardHostId,wangTrickHostId,wangUnifiedHostId} from "./wangjing-binding.ts";
 import {has} from "./loadout.ts";
 import {draw,emit} from "../zones.ts";
 import {nextVitals} from "../health.ts";
@@ -8,7 +8,7 @@ export type WangRewardReceipt={target:number;turn:number;recorded:number;hp:numb
 /** Actual turn close, not a phase entry. Extra turns are intentionally held
  * in this still-unregistered host experiment. */
 export function wangReward(g:Game,seat:number){
- if((g.scenario.id!==wangRewardHostId&&g.scenario.id!==wangTrickHostId)||g.turn.extra||seat!==g.turn.seat||!g.wangGift)return;
+ if((g.scenario.id!==wangRewardHostId&&g.scenario.id!==wangTrickHostId&&g.scenario.id!==wangUnifiedHostId)||g.turn.extra||seat!==g.turn.seat||!g.wangGift)return;
  const s=g.wangGift,m=s.marks.find(x=>x.target===seat);
  if(!m)return;
  const target=g.players[seat],p=g.players[s.actor];
@@ -27,7 +27,7 @@ function atHp(before:Game,next:Game,id:number,index:number){
  return ds.slice(0,index).reduce(nextVitals,{hp:p.hp,cap:p.maxHp,life:life(p.life)});
 }
 export function checkWangReward(before:Game,next:Game,a:Action){
- if(before.scenario.id!==wangRewardHostId&&before.scenario.id!==wangTrickHostId)return;
+ if(before.scenario.id!==wangRewardHostId&&before.scenario.id!==wangTrickHostId&&before.scenario.id!==wangUnifiedHostId)return;
  const events=next.events.filter(x=>x.seq>before.sequence),cues=events.filter(x=>x.type==="skill"&&x.origin?.versionKey===wangHero.versionKey&&x.origin.skillId==="sk-13881"&&x.origin.branchId==="reward");
  const records=next.wangRewards??[],marks=before.wangGift?.marks??[];
  req(a.at===before.revision,"revision");

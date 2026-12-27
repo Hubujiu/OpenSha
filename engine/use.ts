@@ -1,5 +1,5 @@
-import {wangRedirectHostId,wangRewardHostId,wangTrickHostId} from "./abilities/wangjing-binding.ts";
-import {wangRedirectOffer} from "./abilities/wangjing-redirect.ts";
+import {wangRedirectHostId,wangRewardHostId,wangTrickHostId,wangUnifiedHostId} from "./abilities/wangjing-binding.ts";
+import {wangRedirectOffer,wangObserveTarget} from "./abilities/wangjing-redirect.ts";
 import {h4b2Target} from "./abilities/kuai.ts";
 import {recordBenxi,benxiArmor} from "./abilities/h110-cohort.ts";
 import {markMao} from "./abilities/msgs-2828.ts";
@@ -126,7 +126,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   if (e.kind === "wine" && !u.rescuing && !u.atlasDrink) g.stack.push({kind:"closeDrink"});
   const selected=targets(g,u);
   const list=g.scenario.training ? selected.filter(t=>eligible(g,u,def(g,u),t)) : selected;
-  if(g.scenario.id===wangRedirectHostId||g.scenario.id===wangRewardHostId||g.scenario.id===wangTrickHostId)u.wangTargets=list.slice();
+  if(g.scenario.id===wangRedirectHostId||g.scenario.id===wangRewardHostId||g.scenario.id===wangTrickHostId||g.scenario.id===wangUnifiedHostId)u.wangTargets=list.slice();
   if(list.length>1 && (g.h207 || g.players.some(t=>t.general?.versionKey==="msgs-4084-classic")))u.chosen=list.slice();
   if(g.scenario.training){
     rememberUse(g,u,list);
@@ -200,6 +200,7 @@ export function beginTarget(g: Game, use: Use) {
   if(slash && g.scenario.training && uponAttack(g,g.players[actor],use,t))return;
   if(slash && g.scenario.training && bow(g,use,t))return;
   if(slash && g.scenario.training && guardTarget(g,use,t))return;
+  wangObserveTarget(g,use);
   if(wangRedirectOffer(g,use))return;
   if (slash && !use.checkedRedirect && has(t, "流离")) {
     const options: Option[] = [];

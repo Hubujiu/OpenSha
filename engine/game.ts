@@ -1,3 +1,4 @@
+import {wangScopeExtra,wangScopeSuppression} from "./abilities/wangjing-scope.ts";
 import {wangReward,checkWangReward} from "./abilities/wangjing-reward.ts";
 import {wangExpire,checkWangRedirect} from "./abilities/wangjing-redirect.ts";
 import {wangGiftOffer,checkWangGift} from "./abilities/wangjing-gift.ts";
@@ -87,6 +88,7 @@ function begin(g: Game, seat: Seat, extra = false) {
   g.turn = turn(seat, g.turn.number + 1, g.turn.round || 1);
   delete g.qingBatch;
   g.turn.extra = extra;
+  wangScopeExtra(g,seat,extra);
   g.ruleMarks = [];
   if (extra) g.turn.anchor = anchor;
   emit(g, { type: "turn", actor: seat });
@@ -478,6 +480,7 @@ export function transition(previous: Game, input: Action) {
   checkWangGift(previous,g,action);
   checkWangRedirect(previous,g,action);
   checkWangReward(previous,g,action);
+  wangScopeSuppression(g);
   if(previous.attempts || action.type==="activate")rememberDecline(previous,g,action);
   if (before) {
     const c=command(action);

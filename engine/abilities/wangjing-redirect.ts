@@ -1,12 +1,13 @@
+import {wangHold} from "./wangjing-scope.ts";
 import type {Game,Use,Action} from "../model.ts";
-import {wangHero,jiejianKey,wangRedirectHostId,wangRewardHostId,wangTrickHostId} from "./wangjing-binding.ts";
+import {wangHero,jiejianKey,wangRedirectHostId,wangRewardHostId,wangTrickHostId,wangUnifiedHostId} from "./wangjing-binding.ts";
 import {has} from "./loadout.ts";
 import {canDuel,distance,attackRange,item} from "../rules.ts";
 import {draw,emit,pick,def} from "../zones.ts";
 export type WangRedirectStep={kind:"wangRedirect";actor:number;accept:boolean;use:Use};
 const used="wangjing/jiejian/redirect";
 function owner(g:Game,u:Use){
- if((g.scenario.id!==wangRedirectHostId&&g.scenario.id!==wangRewardHostId&&g.scenario.id!==wangTrickHostId)||!g.scenario.identity||g.result!==null||g.turn.extra||u.wangChecked||u.judging||u.rescuing||
+ if((g.scenario.id!==wangRedirectHostId&&g.scenario.id!==wangRewardHostId&&g.scenario.id!==wangTrickHostId&&g.scenario.id!==wangUnifiedHostId)||!g.scenario.identity||g.result!==null||g.turn.extra||u.wangChecked||u.judging||u.rescuing||
   u.target===null||u.wangTargets?.length!==1||u.wangTargets[0]!==u.target||u.extra?.length)return;
  const p=g.players.find(t=>t.general?.versionKey===wangHero.versionKey),target=g.players[u.target],source=g.players[u.actor],card=def(g,u);
  if(!p||p.life!=="alive"||!has(p,jiejianKey)||source===p||target===p||target?.life!=="alive"||source.life!=="alive"||
@@ -17,11 +18,26 @@ function owner(g:Game,u:Use){
   if(card.effect.kind!=="attack"||card.effect.aim!=="other"||has(target,"流离")||item(g,source,"weapon")==="雌雄双股剑"||
     distance(g,source.seat,p.seat)>attackRange(g,source))return;
  }else if(card.name==="决斗"&&card.effect.kind==="challenge"){}
- else if(g.scenario.id===wangTrickHostId&&card.effect.kind==="remove"&&["过河拆桥","顺手牵羊"].includes(card.name)){
+ else if((g.scenario.id===wangTrickHostId||g.scenario.id===wangUnifiedHostId)&&card.effect.kind==="remove"&&["过河拆桥","顺手牵羊"].includes(card.name)){
   if(!p.hand.length&&!p.delays.length&&!Object.keys(p.equipment).length)return;
   if(card.name==="顺手牵羊"&&(distance(g,source.seat,p.seat)>1||has(p,"谦逊")))return;
  }else return;
  return p;
+}
+export function wangObserveTarget(g:Game,u:Use){
+ if(g.scenario.id!==wangUnifiedHostId||u.wangChecked||u.target===null||g.turn.flags.includes(used))return;
+ const p=g.players.find(t=>t.general?.versionKey===wangHero.versionKey),t=g.players[u.target],card=def(g,u);
+ if(!p||p.life!=="alive"||!has(p,jiejianKey)||u.actor===p.seat||t?.life!=="alive"||!g.wangGift?.marks.some(m=>m.target===t.seat)||card.effect.kind==="equipment")return;
+ if(owner(g,u))return;
+ if(u.wangTargets?.length&&u.wangTargets.length>1&&!u.extra?.length)return; // definitely multi-target
+ let reason="special-card-or-target";
+ if(g.turn.extra)reason="extra-turn-redirect";
+ else if(!u.wangTargets?.length)reason="unknown-target-list";
+ else if(u.wangTargets[0]!==u.target||u.extra?.length)reason="changed-or-secondary-target";
+ else if(u.judging||u.rescuing)reason="judgement-or-rescue";
+ else if(card.name==="杀"&&distance(g,u.actor,p.seat)>attackRange(g,g.players[u.actor])||card.name==="顺手牵羊"&&distance(g,u.actor,p.seat)>1)reason="out-of-normal-range";
+ else if(["杀","决斗","过河拆桥","顺手牵羊"].includes(card.name))reason="ordinary-card-special-legality-or-timing";
+ wangHold(g,reason,u.actor,t.seat,u.card,card.name);
 }
 export function wangRedirectOffer(g:Game,u:Use){
  const p=owner(g,u);
@@ -51,7 +67,7 @@ export function wangExpire(g:Game,seat:number){
 }
 const req=(x:unknown,s:string)=>{if(!x)throw Error("Wang Jing redirect witness: "+s)};
 export function checkWangRedirect(before:Game,next:Game,a:Action){
- if(before.scenario.id!==wangRedirectHostId&&before.scenario.id!==wangRewardHostId&&before.scenario.id!==wangTrickHostId)return;
+ if(before.scenario.id!==wangRedirectHostId&&before.scenario.id!==wangRewardHostId&&before.scenario.id!==wangTrickHostId&&before.scenario.id!==wangUnifiedHostId)return;
  const q=before.prompt,e=q?.kind==="pick"&&a.type==="choose"?q.options[a.index]?.steps[0]:undefined;
  const events=next.events.filter(x=>x.seq>before.sequence),cues=events.filter(x=>x.type==="skill"&&x.origin?.versionKey===wangHero.versionKey&&x.origin.skillId==="sk-13881"&&x.origin.branchId==="redirect");
  if(e?.kind!=="wangRedirect"){req(!cues.length,"no spontaneous redirect");return;}
