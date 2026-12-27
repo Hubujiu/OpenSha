@@ -1,0 +1,63 @@
+{
+  "chain": {
+    "at": 37,
+    "source": 3,
+    "id": 3,
+    "name": "杀",
+    "turn": 5,
+    "attachSeq": 81,
+    "midSaveSha256": "873143ab01cc884ff8284affc7000ba93aff3c0d4f1ccbe0af98dc334deb3a0f",
+    "returned": 38,
+    "rejected": [
+      [
+        "wrong attachment owner",
+        36
+      ],
+      [
+        "missing debit",
+        36
+      ],
+      [
+        "wrong recipient",
+        37
+      ],
+      [
+        "duplicate return",
+        37
+      ]
+    ]
+  },
+  "versionKey": "msgs-4363-classic",
+  "seed": 0,
+  "owner": 2,
+  "steps": 84,
+  "result": "主忠",
+  "events": [
+    {
+      "at": 27,
+      "seq": 60,
+      "versionKey": "msgs-4363-classic",
+      "sourceId": "printed",
+      "skillId": "sk-4364",
+      "branchId": "inspect"
+    },
+    {
+      "at": 27,
+      "seq": 61,
+      "versionKey": "msgs-4363-classic",
+      "sourceId": "printed",
+      "skillId": "sk-4364",
+      "branchId": "correct"
+    },
+    {
+      "at": 37,
+      "seq": 81,
+      "versionKey": "msgs-4363-classic",
+      "sourceId": "printed",
+      "skillId": "sk-4365",
+      "branchId": "attach"
+    }
+  ],
+  "saveSha256": "34a8e62c626bb056bfc52fac7f813905af2f2be5da41fc999ef78d804c4c1daa",
+  "traceSha256": "627df1c9f66caaf442ab1a14891356a6d45174da3ee7e7a4aff6083d37a2bfc5"
+}

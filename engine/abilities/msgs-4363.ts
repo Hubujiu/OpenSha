@@ -109,6 +109,7 @@ export function returnShi(g:Game,s:JiangState){
   delete s.shi;
   const source=g.players[w.source];
   if(source.life==="dead"||!source.fields?.includes(w.card))return false;
-  receive(g,source,w.card,detach(g,source,w.card));
+  move(g,w.card,detach(g,source,w.card),table);
+  receive(g,source,w.card,table);
   return true;
 }

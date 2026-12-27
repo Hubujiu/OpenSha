@@ -133,3 +133,5 @@ function responseCount(g,q){
 `);
 import {installGold} from "./gold.mjs";
 installGold(patch);
+import {installShi} from "./shi.mjs";
+if(process.argv.includes("--shi"))installShi(patch);

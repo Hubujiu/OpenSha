@@ -31,8 +31,15 @@ export function step(g,i,s,say,e){
 export function preHp(g,i,s,say,e,amount){
   if(e.target!==i)return false;
   const use=s.uses.findLast(u=>u.card===e.card);
-  // The current identity kernel cannot certify general attachments. Decline
-  // physical-card windows in this verifier; never relabel one as virtual.
+  if(g.scenario.id==="h209-msgs-4363-classic-38100-shi"){
+    // Accept only an unconverted physical use by the active source.
+    if(!use || use.virtual || e.materials || e.source!==g.turn.seat || e.source===i ||
+       g.players[i].hp!==1 || !g.resolving.includes(e.card))return false;
+    const cue=daizui(g,s.jiang,++s.serial,e,amount,e.card,true);
+    if(cue)say(cue,"戴罪");
+    return !!cue;
+  }
+  // Original policy declines physical windows.
   if(e.card!=null&&!e.materials&&!use?.virtual)return false;
   const cue=daizui(g,s.jiang,++s.serial,e,amount,null,true);
   if(cue)say(cue,"戴罪");

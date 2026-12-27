@@ -22,10 +22,11 @@ const trials={
   13875:[4,"give slash redirect reward counter dodge"],
   13374:[10,"record give draw imitate"]
 };
+const shi=process.argv[2]==="4363" && process.argv[3]==="--shi";
 const ruin=process.argv[2]==="5366" && process.argv[3]==="--ruin";
 const peach=process.argv[2]==="14390" && process.argv[3]==="--peach";
 function play(v,seed,required){
-  const suffix=peach?"-peach":ruin?"-ruin":"";
+  const suffix=shi?"-shi":peach?"-peach":ruin?"-ruin":"";
   let chain;
   const base=identity(4),hero=trialGeneral(v.versionKey);
   const scenario=sealScenario({...base,id:"h209-"+v.versionKey+"-"+v.revision+suffix,identity:{
@@ -57,6 +58,37 @@ function play(v,seed,required){
     assert.ok(spectator.players.every(p=>!("hand" in p) && !("storage" in p)));
     if(q.actor!==owner && !s.result)assert.ok(!("h209" in view));
     const visible=spectator.events.filter(e=>e.seq>s.sequence);
+    if(shi && visible.some(e=>e.origin?.branchId==="attach")){
+      assert.equal(chain,undefined);
+      const source=q.actor,id=action.card,p=next.players[source];
+      assert.equal(action.type,"play");
+      assert.equal(action.as,undefined);
+      assert.equal(action.target,owner);
+      assert.notEqual(source,owner);
+      assert.ok(s.players[source].hand.includes(id));
+      assert.deepEqual(visible.map(e=>e.type),["play","skill"]);
+      assert.equal(visible[0].card,id);
+      assert.deepEqual(visible[1].origin,{versionKey:v.versionKey,sourceId:"printed",skillId:"sk-4365",branchId:"attach"});
+      assert.equal(s.players[owner].hp,1);
+      assert.equal(next.players[owner].hp,1);
+      assert.deepEqual(next.h209.s.jiang.shi,{source,card:id,turn:s.turn.number});
+      assert.deepEqual(p.fields,[id]);
+      assert.ok(!p.hand.includes(id) && !next.discardPile.includes(id) && !next.resolving.includes(id));
+      const saved=encode(m);
+      assert.deepEqual(restore(scenario,saved).state,next);
+      chain={at:next.revision,source,id,name:scenario.cards[id].name,turn:s.turn.number,
+        attachSeq:visible[1].seq,midSaveSha256:hash(saved)};
+    }
+    if(shi && s.h209?.s.jiang?.shi && !next.h209.s.jiang.shi){
+      const {source,id}=chain,p=next.players[source];
+      assert.ok(next.turn.number>chain.turn);
+      assert.deepEqual(p.fields,[]);
+      assert.ok(p.hand.includes(id) && next.h209.s.jiang.spent);
+      assert.deepEqual(next.transfers.filter(t=>t.id===id).map(t=>[t.src,t.dst]),[[43+source,2],[2,3+4*source]]);
+      assert.deepEqual(submit(restore(scenario,encode(prior)),action).state,next);
+      assert.ok(!visible.some(e=>e.origin?.skillId==="sk-4365"));
+      chain.returned=next.revision;
+    }
     if(ruin && visible.some(e=>e.origin?.branchId==="ruin")){
       assert.equal(chain,undefined);
       const rows=visible.slice(-4);
@@ -121,8 +153,26 @@ function play(v,seed,required){
   writeFileSync(file,data);
   execFileSync(root+"formal/.lake/build/bin/rules",["verify",file],{stdio:"inherit"});
   const bad=root+v.versionKey+suffix+".invalid.ndjson";
-  if(ruin){
-    const invalid=[
+  if(shi || ruin){
+    if(shi){
+      assert.ok(chain.returned>chain.at);
+      assert.equal(events.filter(e=>e.skillId==="sk-4365").length,1);
+    }
+    const invalid=shi?[
+      ["wrong attachment owner",chain.at-1,f=>{
+        f.transfers.find(t=>t.dst>=43).dst=43+owner;
+        f.people[owner].shi=f.people[chain.source].shi;
+        f.people[chain.source].shi=[];
+      }],
+      ["missing debit",chain.at-1,f=>f.flags=f.flags.filter(x=>x!=="h209#spent")],
+      ["wrong recipient",chain.returned-1,f=>{
+        f.transfers.find(t=>t.id===chain.id && t.src===2).dst=3+4*owner;
+        const p=f.people[chain.source];
+        p.hand=p.hand.filter(id=>id!==chain.id);
+        f.people[owner].hand.push(chain.id);
+      }],
+      ["duplicate return",chain.returned-1,f=>f.transfers.push(...f.transfers.filter(t=>t.id===chain.id))]
+    ]:[
       ["early gift",events.find(e=>e.branchId==="grant").at-1,f=>f.flags.push("h209#gift")],
       ["credit",chain.at-1,f=>f.deaths[0].credit=3],
       ["ordinary death",chain.at-1,f=>f.people[owner].changes[0].kind=4],
@@ -158,7 +208,7 @@ function play(v,seed,required){
 }
 for(const v of versions){
   if(process.argv[2] && !process.argv[2].split(",").includes(v.versionKey.split("-")[1]))continue;
-  const [seed,required]=ruin?[13,"treasury grant provoke ruin"]:peach?[5,"inspect replace mark loss discard clear imitate"]:trials[v.versionKey.split("-")[1]];
+  const [seed,required]=shi?[0,"inspect correct attach"]:ruin?[13,"treasury grant provoke ruin"]:peach?[5,"inspect replace mark loss discard clear imitate"]:trials[v.versionKey.split("-")[1]];
   try{assert.equal(play(v,seed,required),true,v.name+" no observed trigger")}
   catch(e){console.error(v.name,seed,e.stack.slice(0,800));process.exitCode=1}
 }

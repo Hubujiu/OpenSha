@@ -4,7 +4,7 @@ import { bindJiang,cues,daizui,daoshuChoice,disguise,guessDaoshu,jianggan,openDa
 import { bench } from "./lab.ts";
 import { choose,take } from "./position.ts";
 import { checkState } from "../engine/invariants.ts";
-import { deck,processCard } from "../engine/movement.ts";
+import { attached,deck,hand,move,processCard,table } from "../engine/movement.ts";
 import { settle } from "../engine/zones.ts";
 
 function start(){
@@ -87,5 +87,25 @@ test("[sk-4365] physical attachment survives ordinary settlement then returns to
   expect(returnShi(g,copy)).toBe(false);
   expect(g.players[1].hand).toContain(card);
   expect(g.players[1].fields).toEqual([]);
+  checkState(g);
+});
+
+test("[sk-4365] reject stale return and leave other attachments with the source",()=>{
+  const {g,s}=start(),card=take(g,"杀"),other=take(g,"闪"),source=g.players[1];
+  move(g,other,deck,table);
+  move(g,other,table,attached(1));
+  source.fields=[other];
+  processCard(g,card,deck);
+  const e={kind:"damage",target:0,source:1,damage:4,nature:"normal",spread:false,card} as const;
+  expect(daizui(g,s,1,e,4,card,true)).toEqual(cues.attach);
+  const snapshot=JSON.stringify({g,s});
+  expect(returnShi({...g,turn:{...g.turn,number:g.turn.number+1}},s)).toBe(false);
+  expect(daizui(g,s,2,e,4,card,true)).toBe(undefined);
+  expect(JSON.stringify({g,s})).toBe(snapshot);
+  expect(returnShi(g,s)).toBe(true);
+  expect(source.fields).toEqual([other]);
+  expect(source.hand.filter(id=>id===card)).toHaveLength(1);
+  expect(g.transfers.slice(-2).map(m=>[m.id,m.src,m.dst])).toEqual([
+    [card,attached(1),table],[card,table,hand(1)]]);
   checkState(g);
 });
