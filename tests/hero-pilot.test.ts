@@ -2,7 +2,7 @@ import {expect,test} from "nsh/test";
 import {encode,legalActions,newMatch,perspective,restore,submit,trySubmit} from "../engine/index.ts";
 import {fleetSkills,wangJun} from "../engine/abilities/fleet-binding.ts";
 import {actOn,definePack} from "../engine/ruleset/pack.ts";
-import {pilotIdentity} from "../standard/hero-pilot.ts";
+import {pilotIdentity,pilotRegistry} from "../standard/hero-pilot.ts";
 import {identity} from "../standard/identity.ts";
 import {load} from "../ui/session.ts";
 import {heroVoiceQueue,publicVoiceEvents} from "../ui/hero-voice.ts";
@@ -64,6 +64,11 @@ test("[sk-4745] 王濬 · 断索 clears only the selected link before fire on a 
 
 test("pilot identity rejects forged or unbound loadouts and unsigned saves",()=>{
   expect(()=>pilotIdentity(5,"王濬")).toThrow();
+  expect(pilotRegistry.size).toBe(6);
+  for(const key of ["msgs-4367-classic","msgs-3670-classic","msgs-12409-classic","msgs-2973-classic","msgs-13237-classic"]){
+    expect(pilotRegistry.get(key)?.versionKey).toBe(key);
+    expect(()=>pilotIdentity(5,key)).toThrow();
+  }
   const config=mode.identity!,h=config.generals.at(-1)!;
   for(const forged of [{...h,skills:[cut.key]},{...h,versionKey:"msgs-4743-alt"},{...h,portable:["筑舰"]}])
     expect(()=>newMatch({...mode,identity:{...config,generals:[...config.generals.slice(0,-1),forged]}},0)).toThrow();
@@ -83,4 +88,15 @@ test("pilot native subscription is addressable by exact DSL key only",()=>{
     expect(!!a).toBe(key===build.key);
     if(a)expect(submit(m,a).state.players[a.actor].hand.length).toBe(m.state.players[a.actor].hand.length+1);
   }
+});
+
+test("a private draft pick never publishes the pilot owner or a voice origin",()=>{
+  const m=step(step(newMatch(mode,6)));
+  expect(m.state.players[1].general?.versionKey).toBe(wangJun.versionKey);
+  const v=perspective(m.state,2);
+  expect(v.players[1].general).toBe(undefined);
+  expect(publicVoiceEvents("pilot",v.events).some(e=>e.address)).toBe(false);
+  const hidden=perspective(load(encode(m)).state,2);
+  expect(hidden.players[1].general).toBe(undefined);
+  expect(hidden.events).toEqual(v.events);
 });

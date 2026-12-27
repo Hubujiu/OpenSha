@@ -5,17 +5,27 @@ import {fleetSkills,wangJun} from "../engine/abilities/fleet-binding.ts";
 import {sealScenario} from "../engine/ruleset/pack.ts";
 import {identity} from "./identity.ts";
 
+// A catalog entry alone does not make a version playable. No legacy aliases.
 export const pilotRegistry=heroRegistry([
-  {versionKey:wangJun.versionKey,name:"王濬",version:"经典"},
+  {versionKey:"msgs-4743-classic",name:"王濬",version:"经典"},
+  {versionKey:"msgs-4367-classic",name:"裴秀",version:"经典"},
+  {versionKey:"msgs-3670-classic",name:"羊祜",version:"经典"},
+  {versionKey:"msgs-12409-classic",name:"界吴懿",version:"经典"},
+  {versionKey:"msgs-2973-classic",name:"界周仓",version:"经典"},
+  {versionKey:"msgs-13237-classic",name:"界张嶷",version:"经典"},
 ]);
 
-// Keep the version key, native skill subscriptions and public display
-// metadata in the scenario dictionary. Never infer an alias by display name.
+const active=new Map<string,readonly string[]>([
+  [wangJun.versionKey,fleetSkills.map(s=>s.key)],
+]);
+
+// The kernel and the DSL use the same qualified subscriptions. An enabled
+// module must agree with the corresponding generated Lean row in full.
 function pilotGeneral(versionKey:string):General {
-  const row=pilotRegistry.get(versionKey);
+  const row=pilotRegistry.get(versionKey),keys=active.get(versionKey);
   const spec=pilotRoster.find(h=>h.name===versionKey);
-  if(!row || !spec || row.legacyName || spec.skills.length!==fleetSkills.length ||
-     spec.skills.some((key,i)=>key!==fleetSkills[i].key))throw new Error("Unbound identity pilot");
+  if(!row || !spec || row.legacyName || !keys || spec.skills.length!==keys.length ||
+     spec.skills.some((key,i)=>key!==keys[i]))throw new Error("Unbound identity pilot");
   return {...spec,versionKey,name:row.name};
 }
 

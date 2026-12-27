@@ -1,0 +1,25 @@
+import {open,expect,test} from "nsh/test";
+import {newMatch,encode,submit} from "./engine/match.ts";
+import {pilotIdentity} from "./standard/hero-pilot.ts";
+import {pilotDecision} from "./tests/hero-pilot.ts";
+import {load,SAVE_KEY} from "./ui/session.ts";
+
+test("[sk-4744] 王濬 · resume a real five-seat deal, choose self and another owner and persist 筑舰",async()=>{
+  let m=newMatch(pilotIdentity(),1);
+  while(m.state.revision<42)m=submit(m,pilotDecision(m.state));
+  const app=await open("./App.tsx",{width:1280,height:720,clock:{time:1},storage:{[SAVE_KEY]:encode(m)}});
+  await app.press("启动游戏");
+  await app.waitFor("id:resume");
+  await app.press("id:resume");
+  await app.waitFor("id:board");
+  expect(app.texts().includes("筑舰")).toBe(true);
+  await app.press("id:skill-msgs-4743-classic/sk-4744");
+  await app.press("id:choice-0");
+  await app.press("id:choice-0");
+  await app.press("id:choice-2");
+  await app.waitUntil(()=>JSON.parse(app.storage()[SAVE_KEY]).moves.length===46);
+  const after=load(app.storage()[SAVE_KEY]).state;
+  expect(after.players.map(p=>p.hand.length-m.state.players[p.seat].hand.length)).toEqual([1,1,0,0,0]);
+  expect(after.events.filter(e=>e.type==="skill" && e.origin?.skillId==="sk-4744")).toHaveLength(1);
+  expect(app.shows("id:skill-msgs-4743-classic/sk-4744")).toBe(false);
+});

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
 import {writeFileSync} from "node:fs";
 import {fileURLToPath} from "node:url";
-import {encode,newMatch,restore,submit,checkState} from "../engine/index.ts";
+import {encode,newMatch,restore,submit,legalActions,checkState} from "../engine/index.ts";
 import {command,project} from "../engine/kernel.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
 import {pilotDecision} from "../tests/hero-pilot.ts";
@@ -12,9 +12,18 @@ import {fleetSkills,wangJun} from "../engine/abilities/fleet-binding.ts";
 process.chdir(fileURLToPath(new URL("../",import.meta.url)));
 const mode=pilotIdentity();
 let m=newMatch(mode,0);
+let cancelled;
 const trace={initial:project(m.state),moves:[]},seen=new Set();
 while(m.state.prompt && trace.moves.length<5000){
   const before=m.state,a=pilotDecision(before);
+  if(!cancelled && a.type==="activate" && a.name===fleetSkills[0].key){
+    const open=submit(m,a);
+    const cancel=legalActions(open.state).at(-1);
+    const back=submit(open,cancel);
+    assert.deepEqual(before.events,back.state.events);
+    cancelled={initial:trace.initial,moves:[...trace.moves,
+      {action:command(a),next:project(open.state)},{action:command(cancel),next:project(back.state)}]};
+  }
   m=submit(m,a);
   checkState(m.state);
   for(const e of m.state.events){
@@ -30,9 +39,9 @@ assert.ok(m.state.result);
 assert.deepEqual(seen,new Set(wangJun.skillIds));
 assert.deepEqual(restore(mode,encode(m)).state,m.state);
 const path=".nsh/verify/pilot.trace.ndjson";
-function verify(){
-  writeFileSync(path,JSON.stringify(trace)+"\n");
-  const r=spawnSync("formal/.lake/build/bin/rules"+(process.platform==="win32"?".exe":""),["verify",path],{encoding:"utf8"});
+function verify(record=trace,verb="verify"){
+  writeFileSync(path,JSON.stringify(record)+"\n");
+  const r=spawnSync("formal/.lake/build/bin/rules"+(process.platform==="win32"?".exe":""),[verb,path],{encoding:"utf8"});
   if(r.error)throw r.error;
   assert.equal(r.signal,null);
   return r;
@@ -45,6 +54,18 @@ for(const skill of fleetSkills){
   console.log("Rejected",action.name,rejected.stderr.trim());
   action.name=skill.key;
 }
+const prefix=verify(cancelled,"prefix");
+assert.equal(prefix.status,0,prefix.stderr);
+console.log(prefix.stdout.trim());
+const cut=trace.moves.findIndex(m=>m.action.name===fleetSkills[1].key);
+const pick=trace.moves[cut+1].action;
+assert.equal(pick.choice,0);
+pick.choice=1; // A different linked target, leaving the original release in the ledger.
+const wrongTarget=verify();
+assert.equal(wrongTarget.status,1);
+assert.match(wrongTarget.stderr,/invalid fleet selection or settlement/);
+console.log("Rejected substituted target:",wrongTarget.stderr.trim());
+pick.choice=0;
 const valid=verify();
 assert.equal(valid.status,0,valid.stderr);
 console.log(valid.stdout.trim(),[...seen]);
