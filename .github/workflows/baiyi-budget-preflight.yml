@@ -1,0 +1,44 @@
+name: Baiyi exact independent budget proof
+on:
+  push:
+    branches: ['dot/baiyi-budget-preflight']
+    paths: ['.github/workflows/baiyi-budget-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: f6605fe40044a1d944ce98dbd22549b21af17359
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Real match host and non-lord actor
+        run: |
+          node --experimental-strip-types tools/probe-baiyi-nonlord.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --experimental-strip-types tools/probe-baiyi-nonlord.mjs --nonlord-only
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install repository-pinned Lean
+        run: ./tools/ci/install.ps1 -Job proof
+      - name: Compile exact budget module
+        run: |
+          git rev-parse HEAD 'HEAD^{tree}'
+          cd formal
+          lake build OpenSha.BaiyiBudget
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cd ..
+          git diff --exit-code HEAD
