@@ -1,0 +1,162 @@
+{
+  "schema": "opensha-targeted-workflow-config-preflight-receipt/1",
+  "candidate": {
+    "head": "3495840d7d0c110e1874b46f20edbb7c93c0f50f",
+    "tree": "ff2d5c7888b2198226cb45ca56d17d3b6badde75"
+  },
+  "workflow": {
+    "head": "64bbcfb136084c0d240a780d98d465d026a28a68",
+    "tree": "928447487a7bb79bcccc416ef51e6b2ed53d8ec8",
+    "run": 52178539966,
+    "job": 161350225971,
+    "runner": "ubuntu-24.04"
+  },
+  "actual": {
+    "testsTotal": 2,
+    "testsPassed": 2,
+    "historicalCases": [
+      {
+        "ref": "62a1a7ba67dab675987ae8c03f67889292dffb6f",
+        "path": ".github/workflows/baiyi-mandatory-wire-preflight.yml",
+        "blob": "80a407c922c79dda4e525d4ac29184daa05e0a4f",
+        "contract": "baiyi-old",
+        "contractSha": "9bd5936271cf510462250d607ab6596f3756780f1e5f9db90632d9a6047692c2",
+        "actualHistoricalRun": 52175811009,
+        "passed": false,
+        "codes": [
+          "SPARSE_HOST_RECEIPT_REQUIRED",
+          "SPARSE_CODE_REQUIRED"
+        ],
+        "errors": [
+          {
+            "code": "SPARSE_HOST_RECEIPT_REQUIRED",
+            "detail": "docs/tasks/baiyi-nonlord-host-receipt.json"
+          },
+          {
+            "code": "SPARSE_HOST_RECEIPT_REQUIRED",
+            "detail": "docs/tasks/baiyi-nonlord-actor-receipt.json"
+          },
+          {
+            "code": "SPARSE_HOST_RECEIPT_REQUIRED",
+            "detail": "docs/tasks/baiyi-nonlord-host-receipt.json"
+          },
+          {
+            "code": "SPARSE_HOST_RECEIPT_REQUIRED",
+            "detail": "docs/tasks/baiyi-nonlord-actor-receipt.json"
+          },
+          {
+            "code": "SPARSE_CODE_REQUIRED",
+            "detail": "art"
+          },
+          {
+            "code": "SPARSE_CODE_REQUIRED",
+            "detail": "style-review"
+          }
+        ]
+      },
+      {
+        "ref": "84d2a4bf498cffffeaa372579e17b9bdcb5784d5",
+        "path": ".github/workflows/baiyi-mandatory-wire-preflight.yml",
+        "blob": "a7421499b9da0466cdf6a7e58a66f01b4d3ad6f1",
+        "contract": "baiyi-old",
+        "contractSha": "9bd5936271cf510462250d607ab6596f3756780f1e5f9db90632d9a6047692c2",
+        "actualHistoricalRun": 52175963089,
+        "passed": false,
+        "codes": [
+          "SPARSE_CODE_REQUIRED"
+        ],
+        "errors": [
+          {
+            "code": "SPARSE_CODE_REQUIRED",
+            "detail": "art"
+          },
+          {
+            "code": "SPARSE_CODE_REQUIRED",
+            "detail": "style-review"
+          }
+        ]
+      },
+      {
+        "ref": "181b21c9dfeab624473b6f28b73b9e7f4148b23e",
+        "path": ".github/workflows/baiyi-mandatory-wire-preflight.yml",
+        "blob": "e766a058c13ff223f4be81a3177c11b021d6e632",
+        "contract": "baiyi-old",
+        "contractSha": "9bd5936271cf510462250d607ab6596f3756780f1e5f9db90632d9a6047692c2",
+        "actualHistoricalRun": null,
+        "passed": true,
+        "codes": [],
+        "errors": []
+      },
+      {
+        "ref": "f8bc2708aac809db685b6446ce3c0c0d7f963541",
+        "path": ".github/workflows/baiyi-mandatory-wire-preflight.yml",
+        "blob": "cf539cc4e2de0811007c8608fe265145a610b61b",
+        "contract": "baiyi-green",
+        "contractSha": "a810dd5e542a1cc18bb524b214cb7278b4dd84252ec6c16e5f65e01b56e92346",
+        "actualHistoricalRun": 52176845592,
+        "passed": true,
+        "codes": [],
+        "errors": []
+      },
+      {
+        "ref": "2307dfbeae20c94163da9485637664ae41e31b86",
+        "path": ".github/workflows/private-compare-lean-readonly.yml",
+        "blob": "4dd623b8983959faf863479c6e213a88ab0b4889",
+        "contract": "yang",
+        "contractSha": "bdf0ccc96cde7dffd9c7743358df2c5af09a5ed354f632997b3e0a57703d958d",
+        "actualHistoricalRun": 52176832474,
+        "passed": false,
+        "codes": [
+          "NSH_TEST_MULTIPLE_PATHS",
+          "NSH_TEST_PATH",
+          "TEST_SCOPE_MISMATCH"
+        ],
+        "errors": [
+          {
+            "code": "NSH_TEST_MULTIPLE_PATHS",
+            "detail": "NSH accepts at most one positional test file"
+          },
+          {
+            "code": "NSH_TEST_PATH",
+            "detail": "explicit one file needed for targeted scope"
+          },
+          {
+            "code": "TEST_SCOPE_MISMATCH",
+            "detail": "actual targeted tests differ from reviewed plan"
+          }
+        ]
+      },
+      {
+        "ref": "8016c3920e05de9adac7e22c514a9a26ecba233d",
+        "path": ".github/workflows/private-compare-lean-readonly.yml",
+        "blob": "090e0375313faceb702fb9dcc4284227199d7299",
+        "contract": "yang",
+        "contractSha": "bdf0ccc96cde7dffd9c7743358df2c5af09a5ed354f632997b3e0a57703d958d",
+        "actualHistoricalRun": 52177501628,
+        "passed": true,
+        "codes": [],
+        "errors": []
+      }
+    ],
+    "mutationsAndWrongDigestPassed": true,
+    "actualTestDurationsMs": [
+      892.523244,
+      182.09375
+    ]
+  },
+  "contracts": [
+    {
+      "name": "baiyi-old",
+      "sha256": "9bd5936271cf510462250d607ab6596f3756780f1e5f9db90632d9a6047692c2"
+    },
+    {
+      "name": "baiyi-green",
+      "sha256": "a810dd5e542a1cc18bb524b214cb7278b4dd84252ec6c16e5f65e01b56e92346"
+    },
+    {
+      "name": "yang",
+      "sha256": "bdf0ccc96cde7dffd9c7743358df2c5af09a5ed354f632997b3e0a57703d958d"
+    }
+  ],
+  "qualification": "Actual Node read-only replay of pinned Git YAML config/source blobs. Three previously observed configuration failures rejected, two actual successful controls passed, one repaired config with known independent product failure accepted only as configuration shape. Unknown shell/YAML rejected; no workflow execution, game/proof replacement, live acceptance, deployment, or main merge. Runtime of this config test is a sample and not a production speedup claim."
+}
