@@ -22,6 +22,7 @@ for(let seed=1;seed<=64;seed++){
    const i=v.candidates.findIndex(h=>h.versionKey===ver);
    if(g.draft&&i>=0){a=v.actions[i];selected=true;}
    else if(q.kind==="evade"&&q.attack.virtual){
+     if(armorOf(g,q.actor)==="仁王盾")renwang.add(q.attack.huomoToken);
      const d=v.actions.find(x=>x.type==="respond");
      a=d??chooseBotAction(v);
      if(d){
@@ -76,7 +77,6 @@ for(let seed=1;seed<=64;seed++){
      if(prior){
        counts.priorSameName++;samples.priorSameName??={seed,turn:receipt.turn,actor:receipt.actor,ordinary:{seq:prior.seq,id:prior.card,name:prior.as??g.scenario.cards[prior.card].name},virtual:receipt};
      }
-     if(armorOf(g,a.target)==="仁王盾")renwang.add(receipt.token);
      assert.deepEqual(restore(mode,encode(m)).state,m.state);counts.restores++;
    }
    for(const event of m.state.events.filter(e=>e.seq>g.sequence))if(event.type==="virtualImmune"&&event.sourceId===huomoSkill.key){
@@ -88,7 +88,7 @@ for(let seed=1;seed<=64;seed++){
      assert.ok(uses.has(token));
      if(!hits.has(token)&&dodge.has(token)){counts.dodgeNoDamage++;samples.dodgeNoDamage??={...dodge.get(token),receipt:uses.get(token)};}
      if(immune.has(token)){assert.ok(!hits.has(token));counts.immuneNoDamage++;samples.immuneNoDamage??={...immune.get(token),receipt:uses.get(token)};}
-     if(renwang.has(token)&&!immune.has(token)){counts.blackCostVsRenwang++;samples.blackCostVsRenwang??={seed,receipt:uses.get(token),hit:hits.has(token),responded:dodge.has(token)};}
+     if(renwang.has(token)&&!immune.has(token)){counts.blackCostVsRenwang++;samples.blackCostVsRenwang??={seed,receipt:uses.get(token),hit:hits.has(token),responded:dodge.has(token),armorAtActualEvade:"仁王盾"};}
    }
  }
  assert.ok(selected&&m.state.result!==null);assert.deepEqual(restore(mode,encode(m)).state,m.state);
