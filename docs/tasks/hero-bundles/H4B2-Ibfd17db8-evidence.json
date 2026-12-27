@@ -1,0 +1,182 @@
+[
+  {
+    "key": "msgs-17025-classic",
+    "wanted": [
+      "sk-17041/fund",
+      "sk-17041/discard",
+      "sk-17040/charge",
+      "sk-17040/draw"
+    ],
+    "observed": [
+      "sk-17040/charge",
+      "sk-17040/draw",
+      "sk-17041/discard",
+      "sk-17041/fund"
+    ],
+    "missing": [],
+    "games": [
+      {
+        "seed": 0,
+        "steps": 312,
+        "branches": [
+          "sk-17040/charge",
+          "sk-17040/draw",
+          "sk-17041/discard",
+          "sk-17041/fund"
+        ],
+        "restoredAt": 41,
+        "rejected": 22,
+        "routes": {
+          "accepted": 26,
+          "missing": 26,
+          "blockedDerived": 0,
+          "lifecycle": [
+            "intro",
+            "win"
+          ],
+          "clips": 0
+        },
+        "result": "主忠",
+        "traceSHA": "8f04e3f609ea380c181be5a386bd3747a0b7564945e96136e498e2026a3c31f4",
+        "saveSHA": "e1fa9c07bbbef6fc2155a752307d92722578a2461bf87061c580cbf01e47a27b"
+      }
+    ]
+  },
+  {
+    "key": "msgs-3101-classic",
+    "wanted": [
+      "sk-3102/base",
+      "sk-3103/yang",
+      "sk-3103/yin",
+      "sk-3103/retain",
+      "sk-3103/reward"
+    ],
+    "observed": [
+      "sk-3102/base",
+      "sk-3103/retain",
+      "sk-3103/reward",
+      "sk-3103/yang",
+      "sk-3103/yin"
+    ],
+    "missing": [],
+    "games": [
+      {
+        "seed": 0,
+        "steps": 291,
+        "branches": [
+          "sk-3102/base",
+          "sk-3103/yang",
+          "sk-3103/yin"
+        ],
+        "restoredAt": 45,
+        "rejected": 6,
+        "routes": {
+          "accepted": 9,
+          "missing": 9,
+          "blockedDerived": 0,
+          "lifecycle": [
+            "intro",
+            "death",
+            "win"
+          ],
+          "clips": 0
+        },
+        "result": "主忠",
+        "traceSHA": "6c073dcc74a014f004a7fa483d463e5faa991d6b541af97015f1f78aabc7807b",
+        "saveSHA": "2e29ae8bf9f3ab73ce82a5cf25462e88ab6ebd671f5ceedcec03530a4d3e72da"
+      },
+      {
+        "seed": 1,
+        "steps": 226,
+        "branches": [
+          "sk-3102/base",
+          "sk-3103/retain",
+          "sk-3103/yang",
+          "sk-3103/yin"
+        ],
+        "restoredAt": 10,
+        "rejected": 13,
+        "routes": {
+          "accepted": 15,
+          "missing": 15,
+          "blockedDerived": 0,
+          "lifecycle": [
+            "intro",
+            "win"
+          ],
+          "clips": 0
+        },
+        "result": "主忠",
+        "traceSHA": "980635ccc03acc089b3d8834da75ac2f68308ac40ab7331a7c3c14dd3d2dd3e3",
+        "saveSHA": "0c96f35356671c73371a6964927e8decb53b7083aa63c2ca9b11487508236755"
+      },
+      {
+        "seed": 13,
+        "steps": 148,
+        "branches": [
+          "sk-3102/base",
+          "sk-3103/retain",
+          "sk-3103/reward",
+          "sk-3103/yang",
+          "sk-3103/yin"
+        ],
+        "restoredAt": 20,
+        "rejected": 12,
+        "routes": {
+          "accepted": 15,
+          "missing": 15,
+          "blockedDerived": 0,
+          "lifecycle": [
+            "intro",
+            "death",
+            "loss"
+          ],
+          "clips": 0
+        },
+        "result": "主忠",
+        "traceSHA": "53908a9068c19f434b46d4bd37302589198bab1ed7f7009d15e5f72af3777d8a",
+        "saveSHA": "4b509211ec71812339acc74cd24ef6cb02a2cf0e9ae2f2f673b4af9130d2bf60"
+      }
+    ]
+  },
+  {
+    "key": "msgs-3120-classic",
+    "wanted": [
+      "sk-3121/base",
+      "sk-3122/base",
+      "sk-3123/base"
+    ],
+    "observed": [
+      "sk-3121/base",
+      "sk-3122/base",
+      "sk-3123/base"
+    ],
+    "missing": [],
+    "games": [
+      {
+        "seed": 0,
+        "steps": 283,
+        "branches": [
+          "sk-3121/base",
+          "sk-3122/base",
+          "sk-3123/base"
+        ],
+        "restoredAt": 44,
+        "rejected": 9,
+        "routes": {
+          "accepted": 7,
+          "missing": 7,
+          "blockedDerived": 4,
+          "lifecycle": [
+            "intro",
+            "win"
+          ],
+          "clips": 0
+        },
+        "result": "主忠",
+        "traceSHA": "501d12de3666201423d635fd2098b08156f968ccd57310a5fe7ccc37117f8af2",
+        "saveSHA": "0d5e2babfba41de1d5194a39c11d7e14fda555a76d4bbc683d7dc8436bb74386"
+      }
+    ]
+  }
+]

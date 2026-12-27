@@ -1,0 +1,810 @@
+diff --git a/engine/abilities/h4-batch2-pilot.ts b/engine/abilities/h4-batch2-pilot.ts
+new file mode 100644
+index 0000000..fcc7c46
+--- /dev/null
++++ b/engine/abilities/h4-batch2-pilot.ts
+@@ -0,0 +1,203 @@
++import {wang,kuai,guan,qizhi,jinqu,jianxiang,shenshi,zhengrong,hongju,qingce,owns,chargeStart,fund,qizhiTargets,qizhiInspection,jinquUse,receiveCharge,endJinqu,recommendTargets,counselTargets,yinSource,tallyHonor,honorTargets,honorCard,awaken,exchangeHonor,clearHonor} from "./h4-batch2.ts";
++import type {Window,Seat,Family} from "./h4-batch2.ts";
++import type {Game,Player,Option,Use} from "../model.ts";
++import {has,publicName} from "../rules.ts";
++import {def,emit,pick,randomIndex,detach} from "../zones.ts";
++import {drawN,discardOne,label,omit,wounds,owned} from "./jobs.ts";
++import {deposit,swapDeposits,releaseCard} from "./deposits.ts";
++import {spendOnce} from "./filters.ts";
++import {discard,hand,gear,delay,stored,attached,table,trash} from "../movement.ts";
++import {remove} from "../zones.ts";
++import {canGift} from "../ruleset/permissions.ts";
++
++type Skill=typeof qizhi;
++type Stage =
++  {stage:"fund"|"recommend"|"inspect"|"honor"|"yang"|"yin"|"reward"|"rewardDraw";target:number;card?:number}|
++  {stage:"inspectNext"|"honorCount";targets:number[]}|
++  {stage:"charge"|"endDraw"|"close"|"awake"|"offerYin";target?:number}|
++  {stage:"exchange";given:number[];taken:number[];done?:boolean}|
++  {stage:"retain";card:number;receiver:number;turn:number;lost:boolean}|
++  {stage:"clear";card:number;target?:number;discard?:number};
++export type H4B2Step={kind:"h4b2";actor:number}&Stage;
++const job=(actor:number,s:Stage):H4B2Step=>({kind:"h4b2",actor,...s});
++const row=(p:Player):Seat=>({seat:p.seat,alive:p.life==="alive",hand:p.hand,equipment:Object.values(p.equipment),delays:p.delays.map(d=>d.card)});
++const rows=(g:Game)=>g.players.map(row);
++function win(g:Game,p:Player,s:Skill):Window {
++  return {versionKey:p.general?.versionKey??"",skills:has(p,s.key)?[s.key]:[],mode:g.scenario.identity?"identity":"other",
++    owner:p.seat,actor:g.turn.seat,phase:g.turn.phase,revision:g.revision,alive:p.life==="alive"&&g.result===null,revealed:!p.concealed&&!g.draft};
++}
++function pub(g:Game,p:Player,s:Skill,branchId:string){
++  if(!owns(win(g,p,s),s))throw Error("Invalid H4B2 owner");
++  emit(g,{type:"skill",actor:p.seat,name:s.title,origin:{versionKey:s.versionKey,skillId:s.id,sourceId:s===qingce?"sk-3122":"printed",branchId}});
++}
++function family(g:Game,u:Use):Family{
++  switch(def(g,u).family){case "基本":return "basic";case "锦囊":return "ordinary-trick";case "装备":return "equipment";case "延时":return "delayed-trick";default:return "other";}
++}
++const charge=(p:Player)=>p.h4charge??chargeStart();
++const handGift=(g:Game,p:Player)=>owned(p).filter(c=>canGift(g,p.seat,c));
++const clearOptions=(g:Game,p:Player)=>g.players.flatMap(t=>[...Object.values(t.equipment),...t.delays.map(d=>d.card)].flatMap(discard=>
++  (p.fields??[]).filter(card=>clearHonor(win(g,p,qingce),p.fields??[],p.spent?.includes(hongju.key)??false,card,row(t),discard,g.revision))
++    .map(card=>({card,discard,target:t.seat}))));
++export function h4b2Active(g:Game,p:Player){
++  return [...(qizhiTargets(win(g,p,qizhi),charge(p),rows(g)).length?[qizhi.key]:[]),
++    ...(handGift(g,p).length&&counselTargets(win(g,p,shenshi),!!p.yin,g.turn.flags.includes(shenshi.key),rows(g)).length?[shenshi.key]:[]),
++    ...(clearOptions(g,p).length?[qingce.key]:[])];
++}
++export function h4b2Menu(g:Game,actor:number,name:string){
++  const p=g.players[actor],opts:Option[]=[];
++  if(name===qizhi.key)for(const target of qizhiTargets(win(g,p,qizhi),charge(p),rows(g)))
++    opts.push({target,label:publicName(g.players[target]),steps:[job(actor,{stage:"fund",target})]});
++  else if(name===shenshi.key)for(const target of counselTargets(win(g,p,shenshi),!!p.yin,g.turn.flags.includes(shenshi.key),rows(g)))
++    for(const card of handGift(g,p))opts.push({target,card,label:label(g,card)+" → "+publicName(g.players[target]),steps:[job(actor,{stage:"yang",target,card})]});
++  else if(name===qingce.key)for(const {card,target,discard} of clearOptions(g,p))
++    opts.push({card,target,label:label(g,card)+" → "+publicName(g.players[target])+" · "+label(g,discard),steps:[job(actor,{stage:"clear",card,target,discard})]});
++  else return false;
++  if(!opts.length)throw Error("Expired H4B2 action");
++  pick(g,actor,name===qizhi.key?"奇制":name===shenshi.key?"审时 · 阳":"清侧",[...opts,omit]);return true;
++}
++export function h4b2Start(g:Game,p:Player){
++  if(p.general?.versionKey===wang)p.h4charge=chargeStart(charge(p).point);
++  if(g.players.some(t=>t.general?.versionKey===kuai))g.stack.push(job(p.seat,{stage:"close"}));
++}
++export function h4b2Phase(g:Game,p:Player,phase:string){
++  if(phase==="prepare"&&awaken(win(g,p,hongju),p.fields??[],g.players.filter(t=>t.life==="dead").length,p.spent?.includes(hongju.key)??false))
++    g.stack.push(job(p.seat,{stage:"awake"}));
++  if(phase==="end"&&endJinqu(win(g,p,jinqu),charge(p)))g.stack.push(job(p.seat,{stage:"endDraw"}));
++}
++export function h4b2BeforeUse(g:Game,p:Player,u:Use,targets:readonly number[]){
++  const f=family(g,u);
++  if(owns(win(g,p,jinqu),jinqu)){
++    const next=jinquUse(win(g,p,jinqu),charge(p),f);
++    p.h4charge=next.state;
++    if(next.grant)g.stack.push(job(p.seat,{stage:"charge"}));
++    const inspection=qizhiInspection(win(g,p,qizhi),charge(p),f,rows(g),targets);
++    if(inspection.length)g.stack.push(job(p.seat,{stage:"inspectNext",targets:inspection}));
++  }
++}
++export function h4b2AfterUse(g:Game,p:Player,targets:readonly number[]){
++  if(owns(win(g,p,zhengrong),zhengrong)&&targets.some(t=>t!==p.seat)&&g.turn.phase==="play"&&g.turn.seat===p.seat)
++    g.stack.push(job(p.seat,{stage:"honorCount",targets:[...targets]}));
++}
++export function h4b2Target(g:Game,u:Use,t:Player){
++  if(u.advised)return false;
++  const list=recommendTargets(win(g,t,jianxiang),u.actor,t.seat,rows(g));
++  if(!list.length)return false;
++  g.stack.push({kind:"target",use:{...u,advised:true}});
++  pick(g,t.seat,"荐降",[...list.map(target=>({target,label:publicName(g.players[target]),steps:[job(t.seat,{stage:"recommend",target})]})),omit]);return true;
++}
++export function h4b2Damage(g:Game,p:Player,source:number|null,actual:number){
++  if(source!==null&&handGift(g,p).length&&yinSource(win(g,p,shenshi),!!p.yin,source,actual,rows(g)))
++    g.stack.push(job(p.seat,{stage:"offerYin",target:source}));
++}
++export function h4b2Move(g:Game,id:number,src:number,dst:number){
++  for(const p of g.players){
++    if(!p.h4gift)continue;
++    p.h4gift=p.h4gift.map(r=>{
++      if(r.card!==id||r.lost)return r;
++      const own=[hand(r.receiver),gear(r.receiver),delay(r.receiver),stored(r.receiver),attached(r.receiver)];
++      return (own.includes(src)||src===table)&&dst!==table&&!own.includes(dst)?{...r,lost:true}:r;
++    });
++  }
++}
++export function h4b2Step(g:Game,e:H4B2Step){
++  const p=g.players[e.actor],actor=e.actor;
++  if(e.stage==="close"){
++    for(const t of g.players){
++      const receipts=t.h4gift?.filter(r=>r.turn===g.turn.number)??[];
++      if(!receipts.length)continue;
++      delete t.h4gift;
++      for(const r of [...receipts].reverse())g.stack.push(job(t.seat,{stage:"retain",...r}));
++    }return;
++  }
++  if(p.life!=="alive"||g.result!==null)return;
++  switch(e.stage){
++    case "fund":{
++      const c=fund(win(g,p,qizhi),charge(p),rows(g),e.target,g.revision);if(!c)throw Error("Stale funding");
++      p.h4charge=c;pub(g,p,qizhi,"fund");g.stack.push(drawN(e.target,2));break;
++    }
++    case "charge":{
++      const c=receiveCharge(charge(p),2);if(c&&owns(win(g,p,jinqu),jinqu)){p.h4charge=c;pub(g,p,jinqu,"charge");}
++      break;
++    }
++    case "endDraw":{
++      const n=endJinqu(win(g,p,jinqu),charge(p));if(n){pub(g,p,jinqu,"draw");g.stack.push(drawN(actor,n));}break;
++    }
++    case "inspectNext":{
++      if(!owns(win(g,p,qizhi),qizhi))break;
++      const [target,...rest]=e.targets;if(target===undefined)break;
++      if(rest.length)g.stack.push(job(actor,{stage:"inspectNext",targets:rest}));
++      const t=g.players[target];if(t.life==="alive"&&t.hand.length)pick(g,actor,"奇制 · 查看手牌",t.hand.map(card=>({card,label:label(g,card),steps:[job(actor,{stage:"inspect",target,card})]})));break;
++    }
++    case "inspect":{
++      if(e.card===undefined||!g.players[e.target].hand.includes(e.card))throw Error("Expired card");
++      pub(g,p,qizhi,"discard");g.stack.push(discardOne(e.target,e.card));break;
++    }
++    case "recommend":{
++      if(!owns(win(g,p,jianxiang),jianxiang))break;
++      pub(g,p,jianxiang,"base");g.stack.push(drawN(e.target,1));break;
++    }
++    case "retain":{
++      if(!e.lost&&e.turn===g.turn.number&&owns(win(g,p,shenshi),shenshi)&&g.players[e.receiver].life==="alive"&&owned(g.players[e.receiver]).includes(e.card)&&p.hand.length<4){
++        pub(g,p,shenshi,"retain");g.stack.push(drawN(actor,4-p.hand.length));
++      }break;
++    }
++    case "yang":{
++      if(e.card===undefined||!handGift(g,p).includes(e.card)||!counselTargets(win(g,p,shenshi),!!p.yin,g.turn.flags.includes(shenshi.key),rows(g)).includes(e.target))throw Error("Expired yang");
++      p.yin=true;g.turn.flags.push(shenshi.key);pub(g,p,shenshi,"yang");
++      g.stack.push({...wounds(actor,e.target),counsel:true},{kind:"gift",actor,target:e.target,cards:[e.card]});break;
++    }
++    case "rewardDraw":{
++      const n=4-g.players[e.target].hand.length;if(n>0){pub(g,p,shenshi,"reward");g.stack.push(drawN(e.target,n));}break;
++    }
++    case "reward":{
++      if(g.players[e.target].life!=="dead")break;
++      const opts=g.players.filter(t=>t.life==="alive"&&t.hand.length<4).map(t=>({target:t.seat,label:publicName(t),steps:[job(actor,{stage:"rewardDraw",target:t.seat})]}));
++      if(opts.length)pick(g,actor,"审时 · 赏功",[...opts,omit]);break;
++    }
++    case "offerYin":{
++      const target=e.target!;if(!yinSource(win(g,p,shenshi),!!p.yin,target,1,rows(g)))break;
++      const t=g.players[target],opts=handGift(g,p).map(card=>({card,label:label(g,card),steps:[job(actor,{stage:"yin",target,card})]}));
++      if(opts.length)pick(g,actor,"审时 · 阴 · 对方手牌 "+t.hand.map(c=>label(g,c)).join("、"),[...opts,omit]);break;
++    }
++    case "yin":{
++      if(e.card===undefined||!handGift(g,p).includes(e.card)||!p.yin)throw Error("Expired yin");
++      p.yin=false;pub(g,p,shenshi,"yin");p.h4gift=[...p.h4gift??[],{card:e.card,receiver:e.target,turn:g.turn.number,lost:false}];
++      g.stack.push({kind:"gift",actor,target:e.target,cards:[e.card]});break;
++    }
++    case "honorCount":{
++      const next=tallyHonor(win(g,p,zhengrong),p.h4honor??0,e.targets);
++      p.h4honor=next.count;if(!next.grant)break;
++      const list=honorTargets(win(g,p,zhengrong),rows(g));
++      if(list.length)pick(g,actor,"征荣",list.map(target=>({target,label:publicName(g.players[target]),steps:[job(actor,{stage:"honor",target})]})));break;
++    }
++    case "honor":{
++      const t=g.players[e.target],n=owned(t).length;if(!n)throw Error("Missing honor card");
++      const card=honorCard(win(g,p,zhengrong),row(t),randomIndex(g,n));if(card===null)throw Error("Invalid honor");
++      pub(g,p,zhengrong,"base");deposit(g,t,p,card);break;
++    }
++    case "awake":{
++      const n=awaken(win(g,p,hongju),p.fields??[],g.players.filter(t=>t.life==="dead").length,p.spent?.includes(hongju.key)??false);
++      if(n){pub(g,p,hongju,"base");g.stack.push(job(actor,{stage:"exchange",given:[],taken:[]}),drawN(actor,n));}break;
++    }
++    case "exchange":{
++      if(e.done){
++        if(!exchangeHonor(p.fields??[],p.hand,e.given,e.taken))throw Error("Invalid honor exchange");
++        swapDeposits(g,p,e.given,e.taken);spendOnce(p,hongju.key);
++        g.stack.push({kind:"loseMaxHp",target:actor,amount:1});break;
++      }
++      const opts:Option[]=[];
++      if(e.given.length>e.taken.length){
++        for(const card of p.fields??[])if(!e.taken.includes(card))opts.push({card,label:label(g,card),steps:[{...e,taken:[...e.taken,card]}]});
++      }else{
++        if(e.taken.length<(p.fields?.length??0))for(const card of p.hand)if(!e.given.includes(card))opts.push({card,label:label(g,card),steps:[{...e,given:[...e.given,card]}]});
++        opts.push({label:"完成",steps:[{...e,done:true}]});
++      }
++      pick(g,actor,"鸿举 · 等量替换",opts);break;
++    }
++    case "clear":{
++      if(e.target===undefined||e.discard===undefined||!clearOptions(g,p).some(x=>x.card===e.card&&x.target===e.target&&x.discard===e.discard))throw Error("Expired clear");
++      pub(g,p,qingce,"base");releaseCard(g,p,e.card);remove(g.resolving,e.card);discard(g,e.card,table);
++      g.stack.push({kind:"take",actor,target:e.target,card:e.discard,obtain:false});break;
++    }
++  }
++}
+diff --git a/engine/abilities/h4-batch2.ts b/engine/abilities/h4-batch2.ts
+new file mode 100644
+index 0000000..7cfe0d2
+--- /dev/null
++++ b/engine/abilities/h4-batch2.ts
+@@ -0,0 +1,85 @@
++export const wang="msgs-17025-classic",kuai="msgs-3101-classic",guan="msgs-3120-classic";
++const skill=(versionKey:string,id:string,title:string)=>({versionKey,id,title,key:versionKey+"/"+id});
++export const qizhi=skill(wang,"sk-17041","奇制"),jinqu=skill(wang,"sk-17040","进趋");
++export const jianxiang=skill(kuai,"sk-3102","荐降"),shenshi=skill(kuai,"sk-3103","审时");
++export const zhengrong=skill(guan,"sk-3121","征荣"),hongju=skill(guan,"sk-3122","鸿举"),qingce=skill(guan,"sk-3123","清侧");
++export const batch2=[
++  {versionKey:wang,name:"界王基",hp:3,revision:40396,skills:[qizhi,jinqu]},
++  {versionKey:kuai,name:"蒯越蒯良",hp:3,revision:35827,skills:[jianxiang,shenshi]},
++  {versionKey:guan,name:"毌丘俭",hp:4,revision:26745,skills:[zhengrong,hongju]},
++] as const;
++type Skill=typeof qizhi;
++export type Window={versionKey:string;skills:readonly string[];mode:string;owner:number;actor:number;phase:string;alive:boolean;revealed:boolean;revision:number};
++export type Seat={seat:number;alive:boolean;hand:readonly number[];equipment:readonly number[];delays?:readonly number[]};
++export const owns=(w:Window,s:Skill)=>w.versionKey===s.versionKey&&w.skills.includes(s.key)&&w.alive&&w.revealed&&w.mode==="identity";
++export const ownPlay=(w:Window,s:Skill)=>owns(w,s)&&w.owner===w.actor&&w.phase==="play";
++const legal=(n:number)=>Number.isSafeInteger(n)&&n>=0;
++const unique=(ids:readonly number[])=>ids.length===new Set(ids).size;
++export type Charge={point:number;peak:number;uses:number;funded:readonly number[]};
++export const chargeStart=(point=1):Charge=>{if(!legal(point)||point>2)throw Error("Invalid charge");return {point,peak:point,uses:0,funded:[]};};
++function validCharge(c:Charge){return legal(c.point)&&c.point<=2&&legal(c.peak)&&c.peak>=c.point&&c.peak<=2&&legal(c.uses)&&unique(c.funded)}
++export function qizhiTargets(w:Window,c:Charge,people:readonly Seat[]){
++  return ownPlay(w,qizhi)&&validCharge(c)&&c.point>0?people.filter(p=>p.alive&&!c.funded.includes(p.seat)).map(p=>p.seat):[];
++}
++export function fund(w:Window,c:Charge,people:readonly Seat[],target:number,revision:number):Charge|null{
++  return revision===w.revision&&qizhiTargets(w,c,people).includes(target)?{...c,point:c.point-1,funded:[...c.funded,target]}:null;
++}
++export type Family="basic"|"ordinary-trick"|"delayed-trick"|"equipment"|"other";
++const qualifying=(f:Family)=>f==="basic"||f==="ordinary-trick";
++export function qizhiInspection(w:Window,c:Charge,f:Family,people:readonly Seat[],targets:readonly number[]){
++  return ownPlay(w,qizhi)&&validCharge(c)&&qualifying(f)&&targets.length?c.funded.filter(s=>people.some(p=>p.seat===s&&p.alive&&p.hand.length)):[];
++}
++export function jinquUse(w:Window,c:Charge,f:Family){
++  if(!owns(w,jinqu)||w.actor!==w.owner||!validCharge(c)||!qualifying(f))return {state:c,grant:false};
++  const state={...c,uses:c.uses+1};return {state,grant:state.uses%2===0};
++}
++export function receiveCharge(c:Charge,max:number):Charge|null{
++  if(!validCharge(c)||max!==2||c.point>=max)return null;
++  return {...c,point:c.point+1,peak:Math.max(c.peak,c.point+1)};
++}
++export function endJinqu(w:Window,c:Charge){
++  return owns(w,jinqu)&&w.actor===w.owner&&w.phase==="end"&&validCharge(c)?c.peak:0;
++}
++function extreme(people:readonly Seat[],largest:boolean){
++  const active=people.filter(p=>p.alive),n=(largest?Math.max:Math.min)(...active.map(p=>p.hand.length));
++  return active.filter(p=>p.hand.length===n).map(p=>p.seat);
++}
++export function recommendTargets(w:Window,source:number,target:number,people:readonly Seat[]){
++  return owns(w,jianxiang)&&source!==w.owner&&target===w.owner?extreme(people,false):[];
++}
++export function counselTargets(w:Window,yin:boolean,spent:boolean,people:readonly Seat[]){
++  return ownPlay(w,shenshi)&&!yin&&!spent?extreme(people,true).filter(s=>s!==w.owner):[];
++}
++export function yinSource(w:Window,yin:boolean,source:number,actual:number,people:readonly Seat[]){
++  return owns(w,shenshi)&&yin&&source!==w.owner&&legal(actual)&&actual>0&&people.some(p=>p.alive&&p.seat===source);
++}
++export type GiftReceipt={id:number;receiver:number;turn:number;transfer:number};
++export type Transfer={card:number;fromSeat:number|null;toSeat:number|null};
++export function keptGift(w:Window,receipt:GiftReceipt,turn:number,receiver:Seat,transfers:readonly Transfer[],currentHand:number){
++  return owns(w,shenshi)&&receipt.turn===turn&&receipt.receiver===receiver.seat&&receiver.alive&&
++    [...receiver.hand,...receiver.equipment].includes(receipt.id)&&legal(receipt.transfer)&&receipt.transfer<=transfers.length&&
++    !transfers.slice(receipt.transfer).some(t=>t.card===receipt.id&&t.fromSeat===receiver.seat&&t.toSeat!==receiver.seat)
++    ?Math.max(0,4-currentHand):0;
++}
++export function tallyHonor(w:Window,count:number,targets:readonly number[]){
++  if(!ownPlay(w,zhengrong)||!legal(count)||!targets.some(t=>t!==w.owner))return {count,grant:false};
++  const next=count+1;return {count:next,grant:next%2===0};
++}
++export function honorTargets(w:Window,people:readonly Seat[]){
++  return owns(w,zhengrong)?people.filter(p=>p.alive&&p.seat!==w.owner&&p.hand.length+p.equipment.length>0).map(p=>p.seat):[];
++}
++export function honorCard(w:Window,target:Seat,index:number){
++  const ids=[...target.hand,...target.equipment];
++  return owns(w,zhengrong)&&target.alive&&target.seat!==w.owner&&legal(index)&&index<ids.length&&unique(ids)?ids[index]:null;
++}
++export function awaken(w:Window,fields:readonly number[],dead:number,spent:boolean){
++  return owns(w,hongju)&&w.phase==="prepare"&&w.actor===w.owner&&!spent&&legal(dead)&&dead>0&&fields.length>=3&&unique(fields)?fields.length:0;
++}
++export function exchangeHonor(fields:readonly number[],hand:readonly number[],given:readonly number[],taken:readonly number[]){
++  if(given.length!==taken.length||!unique([...given,...taken])||given.some(x=>!hand.includes(x))||taken.some(x=>!fields.includes(x)))return null;
++  return {hand:[...hand.filter(x=>!given.includes(x)),...taken],fields:[...fields.filter(x=>!taken.includes(x)),...given]};
++}
++export function clearHonor(w:Window,fields:readonly number[],spent:boolean,card:number,target:Seat,discard:number,revision:number){
++  return ownPlay(w,qingce)&&spent&&revision===w.revision&&fields.includes(card)&&target.alive&&
++    [...target.equipment,...target.delays??[]].includes(discard)&&card!==discard;
++}
+diff --git a/engine/abilities/loadout.ts b/engine/abilities/loadout.ts
+index b1eef21..9d603b3 100644
+--- a/engine/abilities/loadout.ts
++++ b/engine/abilities/loadout.ts
+@@ -5,6 +5,7 @@ import type { Game,Player } from "../model.ts";
+ type Bearer = Pick<Player,"general"|"concealed"|"spent"|"silenced"|"benefit"|"resent"|"hp"|"seized"|"withheld"|"breaches"|
+   "pressure"|"mountedSilence"|"finalBlow">;
+ const grants = [
++  ["msgs-3120-classic/sk-3122","msgs-3120-classic/sk-3123"],
+   ["msgs-3004-classic/sk-3642","msgs-3004-classic/sk-3007"],
+   ["msgs-263-classic/sk-265","msgs-263-classic/sk-273"],
+   ["拜印","极略"],["志继","观星"],["魂姿","英姿"],["魂姿","英魂"],["若愚","激将"],["凿险","急袭"],["鸿举","清侧"],["破势","怀柔"],
+@@ -13,6 +14,7 @@ const none:readonly string[]=Object.freeze([]);
+
+ // During the empowered rescue window, bystanders keep compulsory abilities.
+ const locked = new Set([
++  "msgs-17025-classic/sk-17040","msgs-3120-classic/sk-3121","msgs-3120-classic/sk-3122",
+   "咆哮","空城","马术","奇才","救援","谦逊","无双","狂斧","耀武","义从","妄尊","八阵","截辎","血裔","完杀","帷幕",
+   "肉林","崩坏","红颜","祸首","巨象","志继","魂姿","享乐","若愚","凿险","断肠","兵略","怀橘","父荫","庸肆","掣政",
+   "存目","鸿举","谦节","破势","缠怨","武神","武魂","绝境","飞影","龙怒","结营","军略","狂暴","无谋","止啼","忍戒","拜印",
+diff --git a/engine/abilities/pilot-contract.ts b/engine/abilities/pilot-contract.ts
+index 2e8bfe3..b2f29d1 100644
+--- a/engine/abilities/pilot-contract.ts
++++ b/engine/abilities/pilot-contract.ts
+@@ -1,3 +1,4 @@
++import {batch2,qingce} from "./h4-batch2.ts";
+ import {jinKey} from "./h109-binding.ts";
+ import {third,expel} from "./h3-third.ts";
+ import {caoSkills} from "./cao-binding.ts";
+@@ -19,7 +20,7 @@ export const musterSkill=printed(commandHero,"sk-3676","戎备");
+ export const loyalty=printed("msgs-2973-classic","sk-4835","忠勇");
+ export const raid=printed("msgs-12409-classic","sk-12410","奔袭");
+ export const commandSkills=[ming,musterSkill];
+-export const nativeSkills=[
++export const nativeSkills=[...batch2.flatMap(h=>[...h.skills]),qingce,
+   printed("msgs-2828-classic","sk-2829","秉清"),
+   printed("msgs-2762-classic","sk-2772","资援"),printed("msgs-2762-classic","sk-2773","巨贾"),
+   printed("msgs-3986-classic","sk-3987","抚蛮"),
+diff --git a/engine/cards.ts b/engine/cards.ts
+index 2583482..8e85a2b 100644
+--- a/engine/cards.ts
++++ b/engine/cards.ts
+@@ -1,3 +1,4 @@
++import {batch2} from "./abilities/h4-batch2.ts";
+ import {wuBan,jinRules} from "./abilities/h109-binding.ts";
+ import {ma,maRule,huang} from "./abilities/h207-binding.ts";
+ import {pang,riding} from "./abilities/msgs-2200.ts";
+@@ -109,6 +110,8 @@ export function checkScenario(s: Scenario) {
+   }
+   for(const h of s.identity?.generals??[]){
+     const pilot=pilotRoster.find(row=>row.name===(h.versionKey??h.name));
++    const b2=batch2.find(row=>row.versionKey===h.versionKey);
++    if(b2 && (s.seats.length!==5||s.rulePack!==undefined||h.name!==b2.name||!("revision" in h)||h.revision!==b2.revision||s.id!=="identity-pilot-1-5-"+b2.versionKey))throw Error("Invalid H4 batch 2 pilot");
+     if(!pilot && h.versionKey===undefined)continue;
+     if(h.versionKey==="msgs-3986-classic" && (s.seats.length!==5 || s.rulePack!==undefined ||
+         s.id!=="identity-pilot-1-5-"+h.versionKey || !("revision" in h) || h.revision!==8133 || h.name!=="马忠"))
+diff --git a/engine/damage.ts b/engine/damage.ts
+index 96794a9..c39d2ba 100644
+--- a/engine/damage.ts
++++ b/engine/damage.ts
+@@ -130,6 +130,8 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
+       if (target !== p.seat) g.stack.push({ ...e, target, damage: amount, spread: false, propagated: true, ignoreArmor: false });
+     }
+   }
++  if(e.counsel && e.source!=null && p.hp<=0 && g.players[e.source].general?.versionKey==="msgs-3101-classic")
++    g.stack.push({kind:"h4b2",actor:e.source,stage:"reward",target:p.seat});
+   if(g.scenario.training && e.counsel && e.source!=null && p.hp<=0)
+     g.stack.push({kind:"counsel",actor:e.source,name:"赏功",target:p.seat});
+   dzAfter(g,e,amount);
+diff --git a/engine/effects.ts b/engine/effects.ts
+index 444ba7e..9627bf1 100644
+--- a/engine/effects.ts
++++ b/engine/effects.ts
+@@ -1,3 +1,4 @@
++import {h4b2Step} from "./abilities/h4-batch2-pilot.ts";
+ import {offerMao} from "./abilities/msgs-2828.ts";
+ import {sunAnswer} from "./abilities/h108a.ts";
+ import {dengStep} from "./abilities/deng.ts";
+@@ -99,6 +100,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
+     case "strings": strings(g,e);break;
+     case "slots": handleSlot(g,e);break;
+     case "insight": insight(g,e.actor);break;
++    case "h4b2": h4b2Step(g,e);break;
+     case "counsel": counsel(g,e);break;
+     case "writ": writ(g,e);break;
+     case "honor": honor(g,e);break;
+diff --git a/engine/game.ts b/engine/game.ts
+index 6a7b4f0..36219fd 100644
+--- a/engine/game.ts
++++ b/engine/game.ts
+@@ -1,3 +1,4 @@
++import {h4b2Start,h4b2Phase} from "./abilities/h4-batch2-pilot.ts";
+ import {miDeal} from "./abilities/mi-gift.ts";
+ import {fumanUse,fumanEnd} from "./abilities/ma-gift.ts";
+ import {startYizan,awaken,recordYizan} from "./abilities/h108c.ts";
+@@ -84,6 +85,7 @@ function begin(g: Game, seat: Seat, extra = false) {
+   if(g.scenario.training)enterCamp(g,p);
+   if(g.contest) beginContestTurn(g,p);
+   if (!extra) g.stack.push({ kind: "next", after: seat });
++  h4b2Start(g,p);
+   if(g.scenario.training)planPursuit(g);
+   if(g.masks?.owner===seat)g.stack.push({kind:"mask",actor:seat,name:"回合结束"});
+   if(g.camp?.holder===seat && g.camp.owner!==seat)g.stack.push({kind:"camp",actor:seat,collect:true});
+@@ -180,6 +182,7 @@ function enter(g: Game, phase: Phase, checked = false) {
+   }
+   if(phase==="draw" && g.scenario.training && has(p,"七星"))g.stack.push(matchCards(actor,"七星"));
+   g.stack.push({ kind: "phaseBody", phase });
++  h4b2Phase(g,p,phase);
+   dengPhase(g,phase);
+   dzPhase(g,phase);
+   if(phase==="prepare" && g.turn.number===1)xyOpen(g);
+diff --git a/engine/intent.ts b/engine/intent.ts
+index 143a526..6a86f46 100644
+--- a/engine/intent.ts
++++ b/engine/intent.ts
+@@ -134,6 +134,9 @@ function activate(s: Frame, p: Person, name: string) {
+   if (s.prompt === 5) return lord && (name === "护驾" && s.demand === 1 || name === "激将" && s.demand === 2);
+   if (name === "激将") return lord;
+   if (s.flags.includes(name)) return false;
++  if(name==="msgs-17025-classic/sk-17041")return p.general==="msgs-17025-classic" && s.actor===s.owner && s.phase===3;
++  if(name==="msgs-3101-classic/sk-3103")return p.general==="msgs-3101-classic" && s.actor===s.owner && s.phase===3;
++  if(name==="msgs-3120-classic/sk-3123")return p.general==="msgs-3120-classic" && s.actor===s.owner && s.phase===3 && p.awakened && p.fields.length>0;
+   if(name==="msgs-2762-classic/sk-2772"){
+     const sums=[...p.hand,...p.equipment].reduce((mask,i)=>mask|(mask<<catalog[i][3]),1);
+     return p.general==="msgs-2762-classic" && s.actor===s.owner && !!(sums & 8192) &&
+diff --git a/engine/invariants.ts b/engine/invariants.ts
+index bb62e8c..ea63b77 100644
+--- a/engine/invariants.ts
++++ b/engine/invariants.ts
+@@ -35,7 +35,7 @@ export function checkState(g: Game) {
+     ids.push(...owned);
+     check(!p.fields?.length || !!g.scenario.training ||
+       (g.duReward?.holder===p.seat && g.players[g.duReward.owner]?.general?.versionKey==="msgs-3776-classic" &&
+-        p.fields.every(id=>g.duReward!.cards.includes(id))) || ["msgs-263-classic","msgs-3990-classic","msgs-3998-classic"].includes(p.general?.versionKey??""), "unexpected attachment");
++        p.fields.every(id=>g.duReward!.cards.includes(id))) || ["msgs-263-classic","msgs-3990-classic","msgs-3998-classic","msgs-3120-classic"].includes(p.general?.versionKey??""), "unexpected attachment");
+     check(!p.storage.length || p.equipment.treasure != null, "missing treasure");
+     check(Number.isInteger(p.hp) && Number.isInteger(p.maxHp) && p.maxHp >= 0 &&
+       p.hp <= p.maxHp && ((p.hp > 0) === (p.life === "alive") || p.life==="alive" && supported(g,p)), "life and hp");
+diff --git a/engine/kernel.ts b/engine/kernel.ts
+index de4ecb1..4261fcc 100644
+--- a/engine/kernel.ts
++++ b/engine/kernel.ts
+@@ -46,7 +46,7 @@ export function project(g: Game) {
+       role:roleCode[p.role], hp:p.hp, cap:p.maxHp, life:lifeCode[p.life],
+       returned:p.spent?.includes("msgs-3004-classic/sk-3642")??false,
+       patients:g.h108a?.owner===i?g.h108a.patients:[],aiding:g.h108a?.owner===i && g.h108a.offer==="aid",
+-      fields:[...p.fields??[]], awakened:p.spent?.includes('msgs-263-classic/sk-265')??false,
++      fields:[...p.fields??[]], awakened:p.spent?.some(k=>k==='msgs-263-classic/sk-265'||k==='msgs-3120-classic/sk-3122')??false,
+       hand:p.hand, equipment:Object.values(p.equipment), storage:p.storage,
+       delays:p.delays.map(d=>d.card),
+       delayKinds:p.delays.map(d=>["乐不思蜀","兵粮寸断","闪电"].indexOf(d.as ?? g.scenario.cards[d.card].name)),
+@@ -269,7 +269,7 @@ function locations(s: Frame) {
+ const category = (z: number) => z < 3 ? z : z>=43 ? 7 : 3 + (z-3)%4;
+ function permitsPile(s:Frame,z:number,id:number) {
+   const p=s.people[z-43];
+-  return p && (["msgs-263-classic","msgs-3990-classic","msgs-3998-classic"].includes(p.general) ||
++  return p && (["msgs-263-classic","msgs-3990-classic","msgs-3998-classic","msgs-3120-classic"].includes(p.general) ||
+     p.general!=="msgs-3776-classic" && catalog[id][2]===1 && s.people.some(t=>t.general==="msgs-3776-classic"));
+ }
+ function checkTransfers(before: Frame, next: Frame, c: Command) {
+@@ -543,9 +543,9 @@ export function certify(before: Frame, next: Frame, c: Command) {
+   const dealing = before.prompt === 1 && next.prompt !== 1;
+   for (let i=0;i<before.people.length;i++) {
+     const p = before.people[i], q = next.people[i];
+-    requireRule(p.awakened ? q.awakened && q.general==="msgs-263-classic" :
+-      !q.awakened || (q.general==="msgs-263-classic" && p.general===q.general &&
+-        p.fields.length>=3 && q.changes.some(d=>d.kind===3 && d.amount===1)),"awakening");
++    requireRule(p.awakened ? q.awakened && p.general===q.general && ["msgs-263-classic","msgs-3120-classic"].includes(q.general) :
++      !q.awakened || (["msgs-263-classic","msgs-3120-classic"].includes(q.general) && p.general===q.general &&
++        p.fields.length>=3 && (q.general!=="msgs-3120-classic" || before.people.some(t=>t.life===2)) && q.changes.some(d=>d.kind===3 && d.amount===1)),"awakening");
+     let current: Vitals = p;
+     if (dealing) {
+       requireRule(p.life === 0 && (q.base === 3 || q.base === 4),"draft health");
+diff --git a/engine/model.ts b/engine/model.ts
+index 8e6ea8f..4c22c6e 100644
+--- a/engine/model.ts
++++ b/engine/model.ts
+@@ -1,3 +1,5 @@
++import type {Charge} from "./abilities/h4-batch2.ts";
++import type {H4B2Step} from "./abilities/h4-batch2-pilot.ts";
+ import type { Loan,Exchange,Clash,Seizure } from "./abilities/seizure.ts";
+ import type { Endurance,EnduranceDecision } from "./abilities/endurance.ts";
+ import type { Hit } from "./abilities/injury.ts";
+@@ -54,6 +56,9 @@ export const phaseName: Record<Phase, string> = {
+ export type Result = Team | "draw" | "主忠" | "反贼" | "内奸";
+
+ export interface Player {
++  h4charge?:Charge;
++  h4honor?:number;
++  h4gift?:readonly {card:number;receiver:number;turn:number;lost:boolean}[];
+   seat: Seat;
+   team: Team;
+   role?: Role;
+@@ -199,7 +204,7 @@ export type Effect =
+   | {kind:"blackPair";actor:Seat}
+   | Strategy
+   | LinkedEffect | CampJob | Tribute | Four | Forecast | Matching | Sentence | Inspection | Mask | Bluff | Defiance | {kind:"distress";target:Seat;source:Seat|null}
+-  | Strings | SlotEffect | {kind:"insight";actor:Seat} | Counsel | Honor | Writ | Study | Authority | Vow | Legacy | Maneuver | Provision | Inquiry | {kind:"closeOrders";actor:Seat}
++  | H4B2Step | Strings | SlotEffect | {kind:"insight";actor:Seat} | Counsel | Honor | Writ | Study | Authority | Vow | Legacy | Maneuver | Provision | Inquiry | {kind:"closeOrders";actor:Seat}
+   | Control
+   | TalentJob
+   | ContestEffect
+@@ -296,7 +301,7 @@ export type EventData =
+   | { type: "turn" | "dying" | "penalty"; actor: Seat }
+   | { type: "death" | "selected"; actor: Seat; voiceOrigins?:readonly import("./voice-origin.ts").LifecycleVoiceOrigin[] }
+   | { type: "skill"; actor: Seat; name: string;
+-      origin?:{versionKey:string;skillId:string;sourceId:"printed"|"sk-265";branchId:string} |
++      origin?:{versionKey:string;skillId:string;sourceId:"printed"|"sk-265"|"sk-3122";branchId:string} |
+         {versionKey:"msgs-3004-classic";skillId:"sk-3007";sourceId:"derived";branchId:"base"} }
+   | { type: "take"; actor: Seat; target: Seat; card: CardId | null; obtain: boolean }
+   | { type: "judge"; actor: Seat; name: string; card: CardId }
+diff --git a/engine/movement.ts b/engine/movement.ts
+index fa34740..18d4338 100644
+--- a/engine/movement.ts
++++ b/engine/movement.ts
+@@ -1,3 +1,4 @@
++import {h4b2Move} from "./abilities/h4-batch2-pilot.ts";
+ import { has } from "./abilities/loadout.ts";
+ import { dispatch } from "./triggers.ts";
+ import type { Game, Player } from "./model.ts";
+@@ -24,6 +25,7 @@ export function move(g: Game, id: number, src: number, dst: number, bottom = fal
+   if(state?.shown?.card===id && (src===gear(state.actor) ||
+     src===hand(state.actor) && !(dst===table && g.scenario.cards[id].family==="装备")))delete state.shown;
+   if(src===table && g.veil?.card===id)delete g.veil;
++  h4b2Move(g,id,src,dst);
+   g.transfers.push({id,src,dst,bottom});
+   if(g.scenario.training && g.turn.number && g.result===null && outside(src)!==outside(dst)){
+     const out=outside(dst);
+diff --git a/engine/rules.ts b/engine/rules.ts
+index 9afa704..b96b6ba 100644
+--- a/engine/rules.ts
++++ b/engine/rules.ts
+@@ -1,3 +1,4 @@
++import {h4b2Active} from "./abilities/h4-batch2-pilot.ts";
+ import {canAid,aidKey} from "./abilities/mi-gift.ts";
+ import {canGive,fumanKey} from "./abilities/ma-gift.ts";
+ import {yizanForms} from "./abilities/h108c.ts";
+@@ -394,7 +395,7 @@ function activeSkills(g: Game, p: Player) {
+   if(p.general?.versionKey===cao && feintTargets(g,p).length)out.push(feint.key);
+   if(rongReady(g,p))out.push(rongKey);
+   if(grantReady(g,p))out.push(grantKey);
+-  if (p.general?.versionKey)out.push(...fleetActions(g,p));
++  if (p.general?.versionKey)out.push(...fleetActions(g,p),...h4b2Active(g,p));
+   if (ready("苦肉")) out.push("苦肉");
+   if (g.scenario.training && ready("机捷") && g.drawPile.length+g.discardPile.length)out.push("机捷");
+   if(g.scenario.training)activeTalents(g,p,out);
+diff --git a/engine/skills.ts b/engine/skills.ts
+index f2b7da4..3b5fa6b 100644
+--- a/engine/skills.ts
++++ b/engine/skills.ts
+@@ -1,3 +1,4 @@
++import {h4b2Menu,h4b2Damage} from "./abilities/h4-batch2-pilot.ts";
+ import {aidMenu,aidKey} from "./abilities/mi-gift.ts";
+ import {giftMenu,fumanKey} from "./abilities/ma-gift.ts";
+ import {guoMenu} from "./abilities/guo-pilot.ts";
+@@ -122,6 +123,7 @@ export function afterDamage(g: Game, e: Extract<Effect, { kind: "afterDamage" }>
+   const { actor, source, card, amount } = e;
+   const p = g.players[actor];
+   if(!e.reaction) {
++    h4b2Damage(g,p,source,amount);
+     if(g.scenario.training){
+       const hit={source,target:actor,amount};
+       (g.settledHits??=[]).push(hit);
+@@ -215,6 +217,7 @@ export function guess(g: Game, e: Extract<Effect, { kind: "guess" }>) {
+ export function selectSkill(g: Game, e: Extract<Effect, { kind: "selectSkill" }>) {
+   const { actor, name, cards, targets } = e;
+   const p = g.players[actor];
++  if(h4b2Menu(g,actor,name))return;
+   if(name===aidKey)return aidMenu(g,e);
+   if(name===fumanKey)return giftMenu(g,e);
+   if(name===musterSkill.key)return musterMenu(g,actor);
+diff --git a/engine/use.ts b/engine/use.ts
+index 1ae1d65..557335a 100644
+--- a/engine/use.ts
++++ b/engine/use.ts
+@@ -1,3 +1,4 @@
++import {h4b2Target,h4b2BeforeUse,h4b2AfterUse} from "./abilities/h4-batch2-pilot.ts";
+ import {markMao} from "./abilities/msgs-2828.ts";
+ import {fumanUse} from "./abilities/ma-gift.ts";
+ import {jinTao,wuBan} from "./abilities/h109-binding.ts";
+@@ -135,6 +136,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor,
+       g.stack.push({ kind: "settle", card: id });
+     }
+   }
++  h4b2AfterUse(g,p,list);
+   if(ask)g.stack.push({kind:"raidAim",use:u,open:true});
+   else schedule(g,list.reverse().map(target=>({...u,target})));
+   if(g.scenario.training){
+@@ -145,6 +147,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor,
+     fervor(g,p,u,list);
+     if(e.kind==="attack" && e.aim==="other")seekAid(g,owner);
+   }
++  h4b2BeforeUse(g,p,u,list);
+   if (silver) g.stack.push({ kind: "silver", actor: payer });
+   for (const point of useTimings.slice(0, 2).reverse()) g.stack.push({ kind: "time", point, use: u });
+   if(g.contest)adapt(g,owner,physical);
+@@ -186,6 +189,7 @@ export function beginTarget(g: Game, use: Use) {
+   if (!t || t.life === "dead") return;
+   const { effect: e } = def(g, use);
+   const slash = e.kind === "attack" && e.aim === "other";
++  if(h4b2Target(g,use,t))return;
+   if(g.scenario.training && recommend(g,use,t))return;
+   if(g.scenario.training && e.kind==="equipment" && beforeEquip(g,use))return;
+   if(g.scenario.training && ward(g,g.players[actor],t,use))return;
+diff --git a/formal/OpenSha/Intent.lean b/formal/OpenSha/Intent.lean
+index 37efafa..7625a15 100644
+--- a/formal/OpenSha/Intent.lean
++++ b/formal/OpenSha/Intent.lean
+@@ -382,6 +382,9 @@ def activate (s : Frame) (p : Person) (name : String) :=
+        (name == "msgs-3986-classic/sk-3987" && p.general == "msgs-3986-classic" &&
+        s.actor == s.owner && p.hand.any (fun i => tag (Deck.face i) == 1) &&
+        s.people.zipIdx.any (fun (q,t) => t != s.actor && q.life == 0 && !s.flags.contains ("抚蛮/" ++ toString t))) ||
++       (name == "msgs-17025-classic/sk-17041" && p.general == "msgs-17025-classic" && s.actor == s.owner && s.phase == 3) ||
++       (name == "msgs-3101-classic/sk-3103" && p.general == "msgs-3101-classic" && s.actor == s.owner && s.phase == 3) ||
++       (name == "msgs-3120-classic/sk-3123" && p.general == "msgs-3120-classic" && s.actor == s.owner && s.phase == 3 && p.awakened && !p.fields.isEmpty) ||
+        (name == "msgs-3670-classic/sk-3676" && p.general == "msgs-3670-classic" &&
+        s.actor == s.owner && !s.pilot.spent && s.people.any (fun t => t.life == 0 && t.equipment.length < 5)) ||
+        (name == "msgs-17464-classic/sk-17496" && p.general == "msgs-17464-classic" &&
+diff --git a/formal/OpenSha/Inventory.lean b/formal/OpenSha/Inventory.lean
+index 2ead791..0ed3879 100644
+--- a/formal/OpenSha/Inventory.lean
++++ b/formal/OpenSha/Inventory.lean
+@@ -68,7 +68,7 @@ def permitsPile (s : Frame) (seat id : Nat) : Bool :=
+   match s.people[seat]? with
+   | none => false
+   | some p =>
+-    ["msgs-263-classic","msgs-3990-classic","msgs-3998-classic"].contains p.general ||
++    ["msgs-263-classic","msgs-3990-classic","msgs-3998-classic","msgs-3120-classic"].contains p.general ||
+     (p.general != "msgs-3776-classic" && s.generals.contains "msgs-3776-classic" && (Deck.card id).suit == 1)
+
+ def pileScoped (s : Frame) (m : Move) : Bool :=
+diff --git a/formal/OpenSha/Kernel.lean b/formal/OpenSha/Kernel.lean
+index 1cd8d06..2103154 100644
+--- a/formal/OpenSha/Kernel.lean
++++ b/formal/OpenSha/Kernel.lean
+@@ -92,8 +92,8 @@ def startingVitals (deal : Bool) (size : Nat) (p q : Person) : Health.Vitals :=
+   else p.vitals
+
+ def awakenedOK (p q : Person) :=
+-  if p.awakened then q.awakened && q.general == "msgs-263-classic"
+-  else !q.awakened || (q.general == "msgs-263-classic" && p.general == q.general &&
++  if p.awakened then q.awakened && p.general == q.general && ["msgs-263-classic","msgs-3120-classic"].contains q.general
++  else !q.awakened || (["msgs-263-classic","msgs-3120-classic"].contains q.general && p.general == q.general &&
+     decide (3 ≤ p.fields.length) && q.changes.any (fun d => d.kind == 3 && d.amount == 1))
+
+ def grantSun (p q : Person) : Bool :=
+diff --git a/formal/OpenSha/Roster.lean b/formal/OpenSha/Roster.lean
+index d81cd14..7b247a2 100644
+--- a/formal/OpenSha/Roster.lean
++++ b/formal/OpenSha/Roster.lean
+@@ -42,6 +42,9 @@ def names := roster.map Hero.name
+ -- Kernel identifiers for opt-in identity pilots are version keys.
+ -- The historical roster and contest pool remain unchanged.
+ def pilot : List Hero := [
++  ⟨"msgs-17025-classic","魏","男",3,["msgs-17025-classic/sk-17041","msgs-17025-classic/sk-17040"]⟩,
++  ⟨"msgs-3101-classic","魏","男",3,["msgs-3101-classic/sk-3102","msgs-3101-classic/sk-3103"]⟩,
++  ⟨"msgs-3120-classic","魏","男",4,["msgs-3120-classic/sk-3121","msgs-3120-classic/sk-3122"]⟩,
+   ⟨"msgs-3986-classic","蜀","男",4,["msgs-3986-classic/sk-3987"]⟩,
+   ⟨"msgs-2762-classic","蜀","男",3,["msgs-2762-classic/sk-2772","msgs-2762-classic/sk-2773"]⟩,
+   ⟨"msgs-2828-classic","魏","男",3,["msgs-2828-classic/sk-2829"]⟩,
+diff --git a/standard/hero-pilot.ts b/standard/hero-pilot.ts
+index 85f62b2..e7ac403 100644
+--- a/standard/hero-pilot.ts
++++ b/standard/hero-pilot.ts
+@@ -1,3 +1,4 @@
++import {batch2} from "../engine/abilities/h4-batch2.ts";
+ import {trialGeneral,versions} from "../engine/abilities/h108.ts";
+ import {wuBan,jinKey} from "../engine/abilities/h109-binding.ts";
+ import {wuPack} from "../engine/cards.ts";
+@@ -28,6 +29,7 @@ const h108=versions.filter(h=>["msgs-2468-classic","msgs-2797-classic","msgs-300
+
+ // A catalog entry alone does not make a version playable. No legacy aliases.
+ export const pilotRegistry=heroRegistry([
++  ...batch2.map(h=>({versionKey:h.versionKey,name:h.name,version:"经典"})),
+   ...h109.map(({versionKey,name})=>({versionKey,name,version:"经典"})),
+   ...h108.map(({versionKey,name})=>({versionKey,name,version:"经典"})),
+   ...third.map(({versionKey,name})=>({versionKey,name,version:"经典"})),
+@@ -47,6 +49,7 @@ export const pilotRegistry=heroRegistry([
+ ]);
+
+ const active=new Map<string,readonly string[]>([
++  ...batch2.map(h=>[h.versionKey,h.skills.map(s=>s.key)] as const),
+   ...h109.map(h=>[h.versionKey,h.skills] as const),
+   ...h108.map(h=>[h.versionKey,trialGeneral(h.versionKey).skills] as const),
+   [wuBan,[jinKey]],
+@@ -74,7 +77,7 @@ function pilotGeneral(versionKey:string):General {
+   const spec=pilotRoster.find(h=>h.name===versionKey);
+   if(!row || !spec || row.legacyName || !keys || spec.skills.length!==keys.length ||
+      spec.skills.some((key,i)=>key!==keys[i]))throw new Error("Unbound identity pilot");
+-  const profile=h109.find(h=>h.versionKey===versionKey)??h108.find(h=>h.versionKey===versionKey);
++  const profile=h109.find(h=>h.versionKey===versionKey)??h108.find(h=>h.versionKey===versionKey)??batch2.find(h=>h.versionKey===versionKey);
+   return {...spec,versionKey,name:row.name,...(profile?{revision:profile.revision}:{})};
+ }
+
+@@ -90,7 +93,7 @@ export function pilotIdentity(count=5,versionKey:string=wangJun.versionKey,ruleP
+     if(versionKey===ma)rulePack=maPack();
+   }
+   if(versionKey===guo && (count!==5 || rulePack!==undefined))throw Error("Only standard five-seat pilot supported");
+-  if((h3Identity(versionKey) || h109.some(h=>h.versionKey===versionKey) || h108.some(h=>h.versionKey===versionKey)) && (count!==5 || rulePack!==undefined))throw Error("Only standard five-seat pilot supported");
++  if((batch2.some(h=>h.versionKey===versionKey) || h3Identity(versionKey) || h109.some(h=>h.versionKey===versionKey) || h108.some(h=>h.versionKey===versionKey)) && (count!==5 || rulePack!==undefined))throw Error("Only standard five-seat pilot supported");
+   if(versionKey===pang){
+     if(count!==5 || rulePack!==undefined)throw Error("Only standard five-seat pilot supported");
+     rulePack=pangPack();
+diff --git a/tests/hero-pilot.test.ts b/tests/hero-pilot.test.ts
+index 6444e7c..0a4933a 100644
+--- a/tests/hero-pilot.test.ts
++++ b/tests/hero-pilot.test.ts
+@@ -64,8 +64,8 @@ test("[sk-4745] 王濬 · 断索 clears only the selected link before fire on a
+
+ test("pilot identity rejects forged or unbound loadouts and unsigned saves",()=>{
+   expect(()=>pilotIdentity(5,"王濬")).toThrow();
+-  expect(pilotRegistry.size).toBe(26);
+-  for(const key of ["msgs-3602-classic","msgs-3807-classic","msgs-3833-classic","msgs-17464-classic","msgs-3521-classic","msgs-3525-classic","msgs-3670-classic","msgs-12409-classic","msgs-2973-classic"]){
++  expect(pilotRegistry.size).toBe(29);
++  for(const key of ["msgs-17025-classic","msgs-3101-classic","msgs-3120-classic","msgs-3602-classic","msgs-3807-classic","msgs-3833-classic","msgs-17464-classic","msgs-3521-classic","msgs-3525-classic","msgs-3670-classic","msgs-12409-classic","msgs-2973-classic"]){
+     expect(pilotRegistry.get(key)?.versionKey).toBe(key);
+     expect(()=>pilotIdentity(5,key+"-alt")).toThrow();
+     expect(()=>pilotIdentity(5,key,"{}")).toThrow();
+diff --git a/tools/verify-h4-batch2.mjs b/tools/verify-h4-batch2.mjs
+new file mode 100644
+index 0000000..250384b
+--- /dev/null
++++ b/tools/verify-h4-batch2.mjs
+@@ -0,0 +1,86 @@
++import assert from "node:assert/strict";
++import {spawnSync} from "node:child_process";
++import {mkdirSync,writeFileSync} from "node:fs";
++import {createHash} from "node:crypto";
++import {newMatch,encode,restore,submit,trySubmit,legalActions,perspective,chooseBotAction,checkState} from "../engine/index.ts";
++import {command,project} from "../engine/kernel.ts";
++import {pilotIdentity} from "../standard/hero-pilot.ts";
++import {pilotSpeech} from "../ui/hero-voice.ts";
++import {batch2} from "../engine/abilities/h4-batch2.ts";
++const h=x=>createHash("sha256").update(x).digest("hex");
++const wanted={
++  "msgs-17025-classic":["sk-17041/fund","sk-17041/discard","sk-17040/charge","sk-17040/draw"],
++  "msgs-3101-classic":["sk-3102/base","sk-3103/yang","sk-3103/yin","sk-3103/retain","sk-3103/reward"],
++  "msgs-3120-classic":["sk-3121/base","sk-3122/base","sk-3123/base"]
++};
++function decide(g,key,seed){
++ const a=legalActions(g),q=g.prompt,v=perspective(g,q.actor);
++ if(q.kind==="draft"){const i=v.candidates.findIndex(c=>c.versionKey===key);if(i>=0)return a[i];}
++ const act=a.find(c=>c.type==="activate"&&c.name.startsWith(key+"/"));if(act)return act;
++ if(q.kind==="pick"){
++   if(q.title.startsWith("鸿举")){
++     const finish=q.options.findIndex(o=>o.label==="完成");if(finish>=0&&q.options[finish].steps[0].given.length>0)return a[finish];
++     if(finish>=0&&q.options.length===1)return a[finish];
++     return a[0];
++   }
++   if(/奇制|荐降|审时|征荣|清侧/.test(q.title)){
++     if(q.title==="奇制"){const self=q.options.findIndex(o=>o.target===q.actor);if(self>=0)return a[self];}
++     if(q.title.startsWith("审时 · 阴")&&seed%2===1){const gear=q.options.findIndex(o=>o.card!=null&&g.scenario.cards[o.card].family==="装备");if(gear>=0)return a[gear];}
++     return a[0];
++   }
++ }
++ return chooseBotAction(v);
++}
++mkdirSync(".nsh/verify",{recursive:true});
++const output=[],negatives=[];
++for(const hero of batch2){
++ const key=hero.versionKey,mode=pilotIdentity(5,key),seen=new Set(),evidence=[],missing=wanted[key];
++ for(let seed=0;seed<42&&!missing.every(b=>seen.has(b));seed++){
++   let m=newMatch(mode,seed),step=0,rejected=0,restoredAt=null,chosen=false;const speech=pilotSpeech(),routes={accepted:0,missing:0,blockedDerived:0,lifecycle:[],clips:0},branches=new Set(),trace={initial:project(m.state),moves:[]};
++   speech.reset(mode.id,0);
++   while(m.state.prompt&&step<5000){
++     const g=m.state,q=g.prompt,act=decide(g,key,seed),seq=g.sequence;
++     chosen ||= g.players.some(p=>p.general?.versionKey===key);
++     if(q.kind==="pick"&&/奇制|荐降|审时|征荣|鸿举|清侧/.test(q.title)){
++        const other=(q.actor+1)%g.players.length;assert.equal(perspective(g,other).actions.length,0);
++     }
++     m=submit(m,act);checkState(m.state);step++;trace.moves.push({action:command(act),next:project(m.state)});
++     const events=m.state.events.filter(e=>e.seq>seq&&e.type==="skill"&&e.origin?.versionKey===key);
++     if(!m.state.draft){
++       const owner=m.state.players.find(p=>p.general?.versionKey===key);
++       if(!owner)break;
++       const view=perspective(m.state,owner.seat),spoken=speech.observe(view,seq);
++       for(const event of spoken){
++         assert.equal(event.available,false);routes.accepted++;routes.missing++;
++         if(event.address.kind!=="skill")routes.lifecycle.push(event.address.kind);
++       }
++       routes.blockedDerived+=events.filter(e=>e.origin.sourceId==="sk-3122").length;
++       assert.equal(spoken.filter(x=>x.address.kind==="skill").length,events.filter(e=>e.origin.sourceId==="printed").length);
++       assert.deepEqual(speech.observe(view,seq),[]);assert.equal(speech.take(),undefined);
++     }
++     if(events.length){
++       const stale=trySubmit(m,act);assert.equal(stale.accepted,false);assert.equal(stale.match,m);rejected++;
++       for(const e of events)branches.add(e.origin.skillId+"/"+e.origin.branchId);
++       if(restoredAt===null){const r=restore(mode,encode(m));assert.deepEqual(r.state,m.state);m=r;restoredAt=step;}
++     }
++   }
++   if(!chosen||!branches.size||!m.state.result||![...branches].some(b=>!seen.has(b)))continue;
++   assert.equal(encode(restore(mode,encode(m))),encode(m));const t=JSON.stringify(trace)+"\n",path=".nsh/verify/h4b2-"+key+"-"+seed+".ndjson";
++   writeFileSync(path,t);const res=spawnSync("formal/.lake/build/bin/rules",["verify",path],{encoding:"utf8"});
++   if(res.status!==0)throw Error(key+" "+seed+" "+res.stderr);
++   const move=trace.moves.find(x=>x.action.kind===1&&x.action.name.startsWith(key+"/"));
++   if(move&&!negatives.some(n=>n.key===key)){
++     const name=move.action.name;move.action.name=key==="msgs-17025-classic"?"msgs-3101-classic/sk-3103":"msgs-17025-classic/sk-17041";
++     const badPath=path.replace(".ndjson","-wrong.ndjson");writeFileSync(badPath,JSON.stringify(trace)+"\n");
++     const bad=spawnSync("formal/.lake/build/bin/rules",["verify",badPath],{encoding:"utf8"});assert.equal(bad.status,1);negatives.push({key,actual:name,wrong:move.action.name,revision:move.action.stamp});move.action.name=name;
++   }
++   for(const b of branches)seen.add(b);
++   evidence.push({seed,steps:step,branches:[...branches].sort(),restoredAt,rejected,routes,result:m.state.result,traceSHA:h(t),saveSHA:h(encode(m))});
++   console.log(key,seed,step,[...branches],res.stdout.trim());
++ }
++ assert.ok(evidence.length,"No actual terminal pilot for "+key);
++ output.push({key,wanted:missing,observed:[...seen].sort(),missing:missing.filter(b=>!seen.has(b)),games:evidence});
++ writeFileSync(".nsh/verify/h4b2-summary.json",JSON.stringify(output,null,2)+"\n");
++}
++writeFileSync(".nsh/verify/h4b2-negatives.json",JSON.stringify(negatives,null,2)+"\n");
++if(output.some(x=>x.missing.length))console.log("Unobserved branches (not full acceptance)");

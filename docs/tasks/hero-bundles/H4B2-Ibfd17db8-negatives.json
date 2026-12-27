@@ -1,0 +1,20 @@
+[
+  {
+    "key": "msgs-17025-classic",
+    "actual": "msgs-17025-classic/sk-17041",
+    "wrong": "msgs-3101-classic/sk-3103",
+    "revision": 39
+  },
+  {
+    "key": "msgs-3101-classic",
+    "actual": "msgs-3101-classic/sk-3103",
+    "wrong": "msgs-17025-classic/sk-17041",
+    "revision": 43
+  },
+  {
+    "key": "msgs-3120-classic",
+    "actual": "msgs-3120-classic/sk-3123",
+    "wrong": "msgs-17025-classic/sk-17041",
+    "revision": 257
+  }
+]

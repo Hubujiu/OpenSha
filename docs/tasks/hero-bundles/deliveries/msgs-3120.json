@@ -1,0 +1,204 @@
+{
+  "unit_key": "msgs-3120",
+  "owner": "H4",
+  "batch": "C26",
+  "claim": "983518ac1af5a3c29754823c965fb36542e94ec9",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "versionKey": "msgs-3120-classic",
+  "name": "毌丘俭",
+  "version": "经典",
+  "sex": "男",
+  "faction": "魏",
+  "hp": 4,
+  "maxHp": 4,
+  "source": "https://wiki.biligame.com/msgs/index.php?title=毌丘俭&oldid=26745",
+  "revision": 26745,
+  "sourceEvidence": "公开缓存正文有精确同修订脚注",
+  "modesOnPage": [
+    "身份",
+    "国战",
+    "欢乐"
+  ],
+  "ranked": {
+    "historicalEligible": false,
+    "season": "2026 S12（2026-11-30公告）",
+    "source": "https://www.sanguosha.cn/index.php/pc/news-detail-2438.html",
+    "verifiedFrom": "实际查看完整260人名单及体验图，界王基精确出现，其他两名未出现",
+    "currentEligibility": null,
+    "implemented": false
+  },
+  "history": "毌丘俭字仲恭，河东闻喜人。魏明帝时期从政，后长期领兵于东北边防；任镇东将军期间与司马氏不合，于正元二年与文钦举兵，失败后遇害。",
+  "historySource": "三国志·魏书·毌丘俭传（卷二十八）；https://www.sanguosha.cn/hero-detail-339.html",
+  "skills": [
+    {
+      "skillId": "sk-3121",
+      "title": "征荣",
+      "source": "https://wiki.biligame.com/msgs/征荣",
+      "revision": null,
+      "rule": "锁定：自身出牌阶段，对其他角色累计（跨回合）每两张牌结算完毕，选择一名有牌的其他角色随机取一张作荣；一次多目标只计一张。"
+    },
+    {
+      "skillId": "sk-3122",
+      "title": "鸿举",
+      "source": "https://wiki.biligame.com/msgs/鸿举",
+      "revision": null,
+      "rule": "准备阶段未觉醒，至少3荣且有人死亡，摸等量牌、可等量替换荣，减1上限并获得清侧。"
+    },
+    {
+      "skillId": "sk-3123",
+      "title": "清侧",
+      "source": "https://wiki.biligame.com/msgs/清侧",
+      "revision": null,
+      "rule": "觉醒衍生，出牌阶段移去一荣并弃场上一张装备或延时牌。"
+    }
+  ],
+  "module": "engine/abilities/h4-batch2.ts",
+  "test": "tests/h4-batch2.test.ts",
+  "lean": "formal/OpenSha/H4Batch2.lean",
+  "rules": "独立版本契约，候选整合另交接；未签收正式运行",
+  "integration": false,
+  "approved": false,
+  "source_verified": "待独立复核",
+  "portrait_accepted": "待核",
+  "voice_accepted": "待核",
+  "skills_accepted": "待独立复核",
+  "art": {
+    "reference": "毌丘俭经典原画",
+    "artist": "凝聚永恒",
+    "source": "https://wiki.biligame.com/msgs/index.php?title=毌丘俭&oldid=26745",
+    "referenceSha256": null,
+    "status": "未取图、转绘或发布；改编与分发权待确认"
+  },
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-3120-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-3120-classic-intro-base",
+      "subtitle": "谨守所托，不忘旧恩。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "公开选将结束后首次入场"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3120-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-3120-classic-death-base",
+      "subtitle": "未竟之事，志未尝移。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "公开死亡，不含濒死"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3120-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-3120-classic-win-base",
+      "subtitle": "军中将士，同著此功。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "终局胜"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3120-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-3120-classic-loss-base",
+      "subtitle": "兵势已尽，尚有此志。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "终局败"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3120-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-3120-classic-draw-base",
+      "subtitle": "边局未平，仍须筹备。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "终局和"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3120-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-3121"
+      },
+      "workOrder": "msgs-3120-classic-sk-3121-base",
+      "subtitle": "记此功次，再整军行。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "偶数结算后实际随机置荣"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3120-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-3122"
+      },
+      "workOrder": "msgs-3120-classic-sk-3122-base",
+      "subtitle": "旌节既集，重整军资！",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "觉醒进入等量摸牌和替换"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3120-classic",
+        "kind": "skill",
+        "sourceId": "sk-3122",
+        "branchId": "base",
+        "skillId": "sk-3123"
+      },
+      "workOrder": "msgs-3120-classic-sk-3123-base",
+      "subtitle": "弃此军资，除彼障碍。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "实际消耗荣并弃场上牌"
+    }
+  ],
+  "blockers": [
+    "新原画及真声授权待核，未获取、生成或播放",
+    "正式接入I/I2、原生UI/实际声库、排位和独立签收待完成",
+    "技能页修订需独立核验",
+    "清侧衍生来源 sk-3122 需 I2 精确路由复核，不可按印刷技冒充"
+  ]
+}
