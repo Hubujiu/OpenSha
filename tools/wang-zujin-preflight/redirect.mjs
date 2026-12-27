@@ -13,7 +13,7 @@ const cues=(a,b)=>b.events.filter(e=>e.seq>a.sequence&&e.type==="skill"&&e.origi
 function cold(m){assert.deepEqual(restore(scenario,encode(m)).state,m.state);restores++;}
 function reject(m,a){const saved=encode(m);assert.equal(trySubmit(m,a).accepted,false);assert.equal(encode(m),saved);negatives++;}
 function lastTarget(g,u){return g.trace.filter(t=>t.point==="使用结算开始时"&&t.card===u.card&&t.actor===u.actor).at(-1)?.target}
-for(let seed=0;seed<36&&observed<4;seed++){
+for(let seed=0;seed<60&&(observed<4||!seenNames.has("决斗")||!seenNames.has("杀"));seed++){
  let m=newMatch(scenario,seed),owner;
  while(m.state.prompt?.kind==="draft"){
   const g=m.state,v=perspective(g,g.prompt.actor),i=v.candidates.findIndex(h=>h.versionKey===wangHero.versionKey);
@@ -25,6 +25,7 @@ for(let seed=0;seed<36&&observed<4;seed++){
   if(step?.kind==="wangRedirect"){
    assert.equal(q.actor,owner);
    const u=step.use,original=u.target,name=u.as??g.scenario.cards[u.card].name;
+   if(observed>=4&&seenNames.has(name)){m=submit(m,choose(m,1));continue;}
    assert.deepEqual(u.wangTargets,[original]);assert.ok(original!==owner&&u.actor!==owner);
    assert.ok(g.wangGift.marks.some(x=>x.target===original));assert.equal(q.options.length,2);
    for(let s=0;s<g.players.length;s++)if(s!==owner)assert.deepEqual(perspective(g,s).prompt.options,[]);
@@ -57,12 +58,13 @@ for(let seed=0;seed<36&&observed<4;seed++){
     a=choose(m,q.options.indexOf(wanted));
    }else{const idx=q.options.findIndex(o=>o.label==="确认交给");a=choose(m,idx>=0?idx:0);}
   }else if(q.kind==="play"&&q.actor!==owner){
-   a=legalActions(g).find(x=>x.type==="play"&&x.target!==null&&!x.extra?.length&&
+   const candidates=legalActions(g).filter(x=>x.type==="play"&&x.target!==null&&!x.extra?.length&&
     g.wangGift?.marks.some(z=>z.target===x.target)&&["杀","决斗"].includes(x.as??g.scenario.cards[x.card].name));
+   a=candidates.find(x=>(x.as??g.scenario.cards[x.card].name)==="决斗")??candidates[0];
   }
   if(step?.kind==="wangGift")giftActions++;if(a?.type==="play"&&g.wangGift?.marks.some(z=>z.target===a.target))markedAttacks++;
   m=submit(m,a??chooseBotAction(v));
  }
 }
 console.log(JSON.stringify({observed,negatives,restores,controlled,names:[...seenNames],giftActions,markedAttacks}));
-assert.equal(observed,4);
+assert.ok(observed>=4&&seenNames.has("决斗")&&seenNames.has("杀"));
