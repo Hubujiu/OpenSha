@@ -1,6 +1,6 @@
 {
   "schema": "opensha-ci-checkout-tree-attestations/1",
-  "checkedAt": "2026-12-27T18:55:50.874Z",
+  "checkedAt": "2026-12-27T19:02:49.234Z",
   "method": "Actual GitHub Actions checkout logs read by job ID, each exact tested synthetic merge commit and PR head fetched using Git data commit GET, compare tree SHA; no actual main merge. The result pertains to the tested exact source tree and stated job only; no whole-hero approvals, media rights or live dispatch.",
   "receipts": [
     {
@@ -266,6 +266,18 @@
       "job": 161273267309,
       "conclusion": "success",
       "scope": "860/860 code73.9s proof359.2s; 46 identity program candidate with corrected explicit projection fields; independent Cao Xiu and Lou Gui real match replay; no formal whole-hero approval"
+    },
+    {
+      "pr": "98",
+      "head": "0656639edc8e44047f426a023f87705c5ef279c0",
+      "checkout": "62b8ef47a9ca1e03a6885a6473fc1947abe5cfc1",
+      "headTree": "4407773176eb83247eeadabb1e495a4424bdd9c1",
+      "checkoutTree": "4407773176eb83247eeadabb1e495a4424bdd9c1",
+      "equal": true,
+      "run": 52155807559,
+      "job": 161277079681,
+      "conclusion": "failure",
+      "scope": "816/817 headless before proof; no production or test source changed from prior validated v6; actual first failed assertion pending read-only JUnit inspection; no Lion mixed full approval"
     }
   ]
 }
