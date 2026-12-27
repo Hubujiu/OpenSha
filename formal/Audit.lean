@@ -360,3 +360,11 @@ run_cmd do
 #print axioms OpenSha.Msgs2731.not_red
 #print axioms OpenSha.Msgs2731.not_used
 #print axioms OpenSha.Msgs2731.miss_only
+
+#print axioms OpenSha.Msgs1532.single
+#print axioms OpenSha.Msgs1532.repeated
+#print axioms OpenSha.Msgs1532.two
+#print axioms OpenSha.Msgs1532.no_hand
+#print axioms OpenSha.Msgs1532.no_repeat
+#print axioms OpenSha.Msgs1532.spade
+#print axioms OpenSha.Msgs1532.nonspade

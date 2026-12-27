@@ -193,6 +193,9 @@ structure HanSupply where
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
 structure Pilot where
+  sunLiuScraps : List Nat := []
+  sunLiuTargets : List Nat := []
+  sunLiuCards : List Nat := []
   supplyCard : Nat := 0
   supplyTargets : List Nat := []
   hanSupplies : List HanSupply := []

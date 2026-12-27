@@ -24,3 +24,5 @@ import OpenSha.Msgs3170
 import OpenSha.Msgs14393
 
 import OpenSha.Msgs2731
+
+import OpenSha.Msgs1532
