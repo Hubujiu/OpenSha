@@ -398,6 +398,8 @@ def activate (s : Frame) (p : Person) (name : String) :=
   else !s.flags.contains name &&
     (if name = "木牛流马" then p.treasure && !p.hand.isEmpty
      else (name == "msgs-3101-classic/sk-3103" && p.general == "msgs-3101-classic" && s.actor == s.owner && s.phase == 3) ||
+       (name == "msgs-14393-classic/sk-14394" && p.general == "msgs-14393-classic" && s.actor == s.owner && s.phase == 3 && decide (0 < p.hand.length + p.equipment.length) && decide (p.hand.length + p.equipment.length ≤ (s.draw.filter (fun id => (Deck.card id).family == 0)).length)) ||
+       (name == "msgs-14393-classic/sk-14395" && p.general == "msgs-14393-classic" && s.actor == s.owner && s.phase == 3 && !p.hand.isEmpty) ||
        (name == "msgs-2475-classic/sk-2476" && p.general == "msgs-2475-classic" && s.actor == s.owner && s.phase == 3) ||
        (name == "msgs-2762-classic/sk-2772" && p.general == "msgs-2762-classic" &&
        s.actor == s.owner && (s.people.filter (·.life == 0)).length > 1 && aidSum (p.hand ++ p.equipment)) ||

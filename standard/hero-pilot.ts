@@ -1,3 +1,4 @@
+import {louHero,sandSkill,jiyuSkill} from "../engine/abilities/lou-binding.ts";
 import {cohort,maDai} from "../engine/abilities/h110-cohort-binding.ts";
 import {cohortMaPack} from "../engine/cards.ts";
 import {xiaHero} from "../engine/abilities/xia-closing-pilot.ts";
@@ -39,7 +40,7 @@ import {haoHero,haoSkill} from "../engine/abilities/h4b-hao-binding.ts";
 import {xiaHero as mouXiaHero,shensu,zhengzi} from "../engine/abilities/h4b-xia-binding.ts";
 const h4Heroes=[...first,...batch2];
 import {renHero,renSkill} from "../engine/abilities/h4b-ren.ts";
-const appended=[{...mouCao,skills:mouCaoSkills},{...renHero,skills:[renSkill]},{...zhenHero,skills:[luoSkill,qingguoSkill]},{...chunHero,skills:[chunSkill]},{...haoHero,skills:[haoSkill]},{...mouXiaHero,skills:[shensu,zhengzi]}] as const;
+const appended=[{...mouCao,skills:mouCaoSkills},{...renHero,skills:[renSkill]},{...zhenHero,skills:[luoSkill,qingguoSkill]},{...chunHero,skills:[chunSkill]},{...haoHero,skills:[haoSkill]},{...mouXiaHero,skills:[shensu,zhengzi]},{...louHero,skills:[sandSkill,jiyuSkill]}] as const;
 const h4Pilots=[...h4Heroes,...appended];
 export const pilotRegistry=heroRegistry([
   ...h109.map(({versionKey,name})=>({versionKey,name,version:"经典"})),

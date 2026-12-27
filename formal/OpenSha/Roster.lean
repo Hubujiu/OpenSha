@@ -87,7 +87,8 @@ def pilot : List Hero := [
   ⟨"msgs-12405-classic","魏","女",3,["msgs-12405-classic/sk-12406","msgs-12405-classic/sk-12407"]⟩,
   ⟨"msgs-2475-classic","魏","男",4,["msgs-2475-classic/sk-2476"]⟩,
   ⟨"msgs-2611-classic","魏","男",4,["msgs-2611-classic/sk-2649"]⟩,
-  ⟨"msgs-14396-classic","魏","男",4,["msgs-14396-classic/sk-14402","msgs-14396-classic/sk-14401"]⟩]
+  ⟨"msgs-14396-classic","魏","男",4,["msgs-14396-classic/sk-14402","msgs-14396-classic/sk-14401"]⟩,
+  ⟨"msgs-14393-classic","魏","男",3,["msgs-14393-classic/sk-14394","msgs-14393-classic/sk-14395"]⟩]
 
 def identityNames := names ++ pilot.map Hero.name
 theorem identity_unique : identityNames.Nodup := by decide

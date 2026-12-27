@@ -1,0 +1,45 @@
+import assert from "node:assert/strict";
+import {createHash} from "node:crypto";
+import {mkdirSync,writeFileSync} from "node:fs";
+import {spawnSync} from "node:child_process";
+import {chooseBotAction,newMatch,perspective,submit,restore,encode,checkState} from "../engine/index.ts";
+import {trySubmit} from "../engine/match.ts";
+import {project,command} from "../engine/kernel.ts";
+import {pilotIdentity} from "../standard/hero-pilot.ts";
+const version="msgs-14393-classic",mode=pilotIdentity(5,version),hash=x=>createHash("sha256").update(x).digest("hex");
+let m=newMatch(mode,1),seen=new Set(),events=[];
+const trace={initial:project(m.state),moves:[]};
+function decide(g){
+ const v=perspective(g,g.prompt.actor),i=v.candidates.findIndex(h=>h.versionKey===version);
+ if(g.draft&&i>=0)return v.actions[i];
+ if(v.prompt?.kind==="pick"&&/^(灌沙|急御)/.test(v.prompt.title))return v.actions[0];
+ return v.actions.find(a=>a.type==="activate"&&a.name.startsWith(version+"/"))??chooseBotAction(v);
+}
+while(m.state.prompt&&m.state.revision<5000){
+ const before=m,seq=m.state.sequence,a=decide(m.state);
+ if(m.state.prompt.kind==="pick"){
+  const q=perspective(m.state,(m.state.prompt.actor+1)%5);
+  assert.equal(q.prompt.options.length,0);assert.equal(q.actions.length,0);
+ }
+ m=submit(m,a);checkState(m.state);trace.moves.push({action:command(a),next:project(m.state)});
+ for(const e of perspective(m.state,0).events.filter(e=>e.seq>seq&&e.type==="skill"&&e.origin?.versionKey===version)){
+  assert.equal(e.origin.sourceId,"printed");assert.equal(m.state.players[e.actor].general?.versionKey,version);
+  assert.ok(m.state.players[e.actor].general.skills.includes(version+"/"+e.origin.skillId));
+  assert.equal(e.name,e.origin.skillId==="sk-14394"?"灌沙":"急御");
+  const key=e.origin.skillId+"/"+e.origin.branchId;seen.add(key);events.push({key,actor:e.actor,seq:e.seq});
+  const reject=trySubmit(before,{...a,at:a.at+1});assert.equal(reject.accepted,false);assert.equal(encode(reject.match),encode(before));
+ }
+}
+assert.ok(m.state.result);assert.deepEqual([...seen].sort(),["sk-14394/replace","sk-14395/first","sk-14395/repeat"]);
+assert.deepEqual(restore(mode,encode(m)).state,m.state);assert.equal(encode(restore(mode,encode(m))),encode(m));
+const bad=structuredClone(trace),pick=bad.moves.find(x=>x.action.kind===0&&x.action.stamp>6)??bad.moves.find(x=>x.action.kind===0);
+assert.ok(pick);pick.action.choice=9999;
+mkdirSync(".nsh/verify",{recursive:true});
+function run(t,name,reject){
+ const path=".nsh/verify/lou-"+name+".trace.ndjson",bytes=JSON.stringify(t)+"\n";
+ writeFileSync(path,bytes);
+ const r=spawnSync("formal/.lake/build/bin/rules"+(process.platform==="win32"?".exe":""),["verify",path],{encoding:"utf8"});
+ if(r.error)throw r.error;assert.equal(r.status,reject?1:0,r.stderr);return hash(bytes);
+}
+const negative=run(bad,"forged-pick",true),accepted=run(trace,"identity",false);
+console.log(JSON.stringify({version,seed:1,moves:m.state.revision,result:m.state.result,branches:[...seen],events,traceSha256:accepted,negativeSha256:negative,restoreSha256:hash(encode(m)),qualification:"no audio or formal hero signoff"}));
