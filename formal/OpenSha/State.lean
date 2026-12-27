@@ -179,6 +179,8 @@ structure Pilot where
   mouTarget : Nat := 0
   mouHit : Option MouHit := none
   mouMenus : List Nat := []
+  zhenExempt : List Nat := []
+  zhenRemaining : List Nat := []
   yizan : Nat := 0
   longyuan : Bool := false
   tag : String := ""
@@ -308,6 +310,7 @@ def handGate (s : Frame) (point : String) (id : Nat) (initial : Bool) :=
   else initial
 
 def exempt (s : Frame) (id : Nat) :=
+  (s.actor == s.owner && s.generals[s.actor]? == some "msgs-12405-classic" && s.pilot.zhenExempt.contains id) ||
   (s.flags.contains ("andong/" ++ toString s.actor) && (Deck.card id).suit == 1) ||
   s.handGate "@ignoredHand" id false
 

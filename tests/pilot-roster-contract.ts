@@ -2,8 +2,7 @@ import {expect} from "nsh/test";
 import {pilotRoster} from "../engine/generated.ts";
 import {pilotKeys,pilotRegistry} from "../standard/hero-pilot.ts";
 
-// Fixed 35-row verified I3 prefix bf10c65, plus the two explicitly proposed
-// producer versions. Intentionally independent of the runtime registry.
+// Fixed 35-row verified I3 prefix bf10c65, plus the two verified cumulative and one proposed producer versions. Intentionally independent of the runtime registry.
 export const expectedPilotRoster = [
   {"skills":["msgs-3986-classic/sk-3987"],"name":"msgs-3986-classic","hp":4,"gender":"男","faction":"蜀"},
   {"skills":["msgs-2762-classic/sk-2772","msgs-2762-classic/sk-2773"],"name":"msgs-2762-classic","hp":3,"gender":"男","faction":"蜀"},
@@ -42,6 +41,7 @@ export const expectedPilotRoster = [
   {"skills":["msgs-13676-classic/sk-13702","msgs-13676-classic/sk-13704"],"name":"msgs-13676-classic","hp":4,"gender":"男","faction":"魏"},
   {"skills":["msgs-4647-classic/sk-4644","msgs-4647-classic/sk-4645","msgs-4647-classic/sk-4646"],"name":"msgs-4647-classic","hp":4,"gender":"男","faction":"魏"},
   {"skills":["msgs-1990-classic/sk-1991"],"name":"msgs-1990-classic","hp":4,"gender":"男","faction":"魏"},
+  {"skills":["msgs-12405-classic/sk-12406","msgs-12405-classic/sk-12407"],"name":"msgs-12405-classic","hp":3,"gender":"女","faction":"魏"},
 ] as const;
 const expectedActive = [
   "msgs-2828-classic",
@@ -81,6 +81,7 @@ const expectedActive = [
   "msgs-13676-classic",
   "msgs-4647-classic",
   "msgs-1990-classic",
+  "msgs-12405-classic",
 ] as const;
 
 export function assertPilotRosterContract(){

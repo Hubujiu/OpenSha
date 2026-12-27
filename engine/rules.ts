@@ -1,5 +1,6 @@
 import {h4b2Active} from "./abilities/kuai.ts";
 import {benxiCount,benxiClose} from "./abilities/h110-cohort.ts";
+import {zhenExempt,zhenDodge} from "./abilities/h4b-zhen.ts";
 import {canAid,aidKey} from "./abilities/mi-gift.ts";
 import {canGive,fumanKey} from "./abilities/ma-gift.ts";
 import {h4Actives} from "./abilities/h4-pilot.ts";
@@ -52,6 +53,8 @@ export function turnLimit(g:Game,p:Player) {
  * remains the public base alone, even when the hand contains exceptions. */
 export function discardOptions(g:Game,p:Player){
   const book=g.rules.rules,base=turnLimit(g,p);
+  const exempt=zhenExempt(g,p);
+  if(exempt.length)return {choices:p.hand.filter(id=>!exempt.includes(id)),allowance:base+exempt.length};
   if(g.turn.flags.some(f=>f.startsWith("andong/") || f.startsWith("msgs-4084-classic/sk-4086/"))){
     const andong=g.turn.flags.includes("andong/"+p.seat);
     const hearts=andong?p.hand.filter(i=>g.scenario.cards[i].suit==="♥"):[];
@@ -309,6 +312,7 @@ function conversions(g: Game, p: Player, id: number, q: Prompt, shape?:Card): st
     if (card.name === "闪") names.push("杀");
     if (card.effect.kind === "attack" && card.effect.aim === "other") names.push("闪");
   }
+  if(zhenDodge(g,p,id))names.push("闪");
   if (has(p, "倾国") && isBlack(card) && (p.hand.includes(id) || p.storage.includes(id))) names.push("闪");
   if (has(p, "奇袭") && isBlack(card)) names.push("过河拆桥");
   if (has(p, "国色") && card.suit === "♦") names.push("乐不思蜀");

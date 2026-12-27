@@ -1,6 +1,7 @@
 import {wuYi,benxiFlag} from "./abilities/h110-cohort-binding.ts";
 import {qingView} from "./abilities/qing-closing.ts";
 import {mouCaoMatches} from "./abilities/h4b-mou-cao-check.ts";
+import {zhenMatches} from "./abilities/h4b-zhen-check.ts";
 import {encodeAim} from "./abilities/raid-window.ts";
 import {receiptCards} from "./abilities/loyalty-window.ts";
 import { beginUse, carried, legalDelay, recognized } from "./conversions.ts";
@@ -85,10 +86,13 @@ export function project(g: Game) {
         switch(e.stage){case "init":return [e.marks];case "recover":return [e.draw];case "qingPay":return [e.mask];
         case "qingLook":return [e.target];case "qingSuit":return [e.suit];case "guard":return [e.target===null?0:e.target+1];default:return [];}
       }):[],
+      zhenExempt:g.players.find(p=>p.general?.versionKey==="msgs-12405-classic")?.zhenExempt??[],
+      zhenRemaining:first?.kind==="zhen"&&first.stage==="show"?first.remaining:[],
       yizan:g.h108c?.uses??0,longyuan:g.h108c?.awake??false,
       returns:g.guo?.use?[g.guo.use.card]:returns,
       pangCost:death?.target==null?0:death.cost+1,
       tag:first?.kind==="mouCao"?"mou-"+first.stage:
+        first?.kind==="zhen"?(first.stage==="choose"?"zhenChoose":"zhenShow"):
         first?.kind==="deng" && first.stage==="reveal"?"dengOffer":
         first?.kind==="deng" && first.stage==="give"?"dengGive":mounted?mounted:death?(death.paid?"pangReply":death.target==null?"pangPay":"pangAim"):
         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="raidPay"?"raidPay":
@@ -151,6 +155,7 @@ const kejiOwners = new Set<string>(roster.filter(h=>h.skills.some(name=>name ===
 const canSkip = (s:Frame) => kejiOwners.has(s.people[s.actor]?.general) && !s.flags.includes("usedAttack");
 export function checkOpening(s: Frame) {
   requireRule(!s.pilot.mouReady&&!s.pilot.mouMarks&&!s.pilot.mouTickets.length,"initial Mou Cao ledger");
+  requireRule(!s.pilot.zhenExempt.length&&!s.pilot.zhenRemaining.length,"initial Zhen Ji ledger");
   checkFrame(s);
   requireRule(s.revision === 0 && s.prompt === 1 && s.actor === s.first && s.depth === 0 &&
     s.draw.length === 162 && s.draw.every((id,i)=>id===i) && s.phase === 0 && s.turn === 0 && s.result === 0 &&
@@ -165,11 +170,15 @@ function allowance(s:Frame) {
   const p=s.people[s.actor];
   const hp=Math.max(0,p?.hp??0)+(p?.general==="msgs-263-classic"?p.fields.length:p?.general==="msgs-2762-classic"?p.cap:0);
   const limit=listens(s.book,"@handLimit") ? statQuery(s.book,rulesView(s),"@handLimit",s.actor,hp) : hp;
-  return hasHandRules(s.book) || s.flags.some(f=>f.startsWith("andong/") || f.startsWith("msgs-4084-classic/sk-4086/"))?paymentSet(s,limit).allowance:limit;
+  return (p?.general==="msgs-12405-classic"&&s.actor===s.owner) || hasHandRules(s.book) || s.flags.some(f=>f.startsWith("andong/") || f.startsWith("msgs-4084-classic/sk-4086/"))?paymentSet(s,limit).allowance:limit;
 }
 function paymentSet(s:Frame,limit:number){
   const family=["基本","锦囊","延时","装备"] as const;
   const hand=s.people[s.actor]?.hand??[];
+  if(s.people[s.actor]?.general==="msgs-12405-classic"&&s.actor===s.owner){
+    const exempt=hand.filter(id=>s.pilot.zhenExempt.includes(id));
+    return {choices:hand.filter(id=>!exempt.includes(id)),allowance:limit+exempt.length};
+  }
   if(s.flags.some(f=>f.startsWith("andong/") || f.startsWith("msgs-4084-classic/sk-4086/"))){
     const andong=s.flags.includes("andong/"+s.actor);
     const count=andong?hand.filter(i=>catalog[i][2]===1).length:0;
@@ -646,6 +655,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
     next.owner===next.actor&&next.count===2&&next.people[next.owner]?.general==="msgs-1990-classic"&&
     next.people[next.owner]?.life===0,"classic Jushou offer");
   requireRule(mouCaoMatches(before,next,c),"Mou Cao Cao marks, payment and damage tickets");
+  requireRule(zhenMatches(before,next,c),"Mou Zhen Ji reveal/exempt ledger");
   requireRule(scheduled(before,next),"phase or turn ledger");
   checkTransfers(before,next,c);
 }

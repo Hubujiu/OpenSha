@@ -4,6 +4,7 @@ import {xiaStep} from "./abilities/xia-closing-pilot.ts";
 import {h4b2Step} from "./abilities/kuai.ts";
 import {offerAmbush,resolveAmbush} from "./abilities/h110-cohort.ts";
 import {mouCaoStep,mouCaoBefore} from "./abilities/h4b-mou-cao.ts";
+import {zhenStep} from "./abilities/h4b-zhen.ts";
 import {offerMao} from "./abilities/msgs-2828.ts";
 import {h4Step} from "./abilities/h4-pilot.ts";
 import {sunAnswer} from "./abilities/h108a.ts";
@@ -122,6 +123,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "invasionEnd": closeRaid(g,e);break;
     case "economy": economy(g,e);break;
     case "mouCao":mouCaoStep(g,e);break;
+    case "zhen":zhenStep(g,e);break;
     case "payment": payment(g,e);break;
     case "ability": runTalent(g,e);break;
     case "trait":resolveTrait(g,e);break;
