@@ -1,0 +1,180 @@
+{
+  "unit_key": "msgs-16945",
+  "versionKey": "msgs-16945-classic",
+  "name": "界严颜",
+  "owner": "H1",
+  "batch": "C14 / 07",
+  "version": "经典",
+  "claim": "de0487d020679e1aa6cb2b84a5164f3cdd828000",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "source": "https://wiki.biligame.com/msgs/界严颜",
+  "revision": 40985,
+  "sex": "男",
+  "faction": "群、蜀",
+  "hp": 4,
+  "maxHp": 4,
+  "mode": "双势力试验",
+  "stage": 0,
+  "availability": "群或蜀独立试验，乘势冻结",
+  "history": "张飞沿江入蜀，攻下江州，俘获巴郡太守严颜。面对责问，严颜反过来追问入境者的道理。刀斧临身，他依旧镇定，倒叫张飞改了主意，解开绳索，待他如宾。",
+  "historyKind": "史料改写",
+  "skills": [
+    {
+      "skillId": "sk-16950",
+      "title": "拒战",
+      "source": "https://wiki.biligame.com/msgs/拒战/界严颜",
+      "revision": 43103,
+      "role": "printed"
+    }
+  ],
+  "module": "engine/abilities/msgs-16945.ts",
+  "test": "tests/msgs-16945.test.ts",
+  "proof": "formal/H1JieYan.lean",
+  "evidenceCommit": "7e4352d2bb244f7dffd48fb3b7d5922b5a368b14",
+  "evidence": "../H1-07.md",
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:界严颜-经典形象.jpg",
+    "handoffSha256": "c6151fa29fb0cefb04a1eec80a90a89b6d8c6c40aa5dd9164d9848618677116a",
+    "status": "仅登记交接记录。未取得可改编素材与分发授权，不转绘或公开，未制作分层和卡位。"
+  },
+  "source_verified": "通过",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待制作",
+  "skills_tested": "待复核",
+  "integrated": "待制作",
+  "independent_review": "待复核",
+  "approved": false,
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-16945-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16945-classic-intro",
+      "take": 1,
+      "subtitle": "老夫守过巴郡，识得这等阵势。",
+      "trigger": "选将和初始势力确认后首次明置",
+      "delivery": "从容",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16945-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "yang",
+        "skillId": "sk-16950"
+      },
+      "workOrder": "msgs-16945-classic-sk-16950",
+      "take": 1,
+      "subtitle": "各退一步，让老夫看看你的胆量。",
+      "trigger": "阳面拒战正式发动，双方摸牌",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16945-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "yin",
+        "skillId": "sk-16950"
+      },
+      "workOrder": "msgs-16945-classic-sk-16950",
+      "take": 1,
+      "subtitle": "这件东西，先押在我军中。",
+      "trigger": "阴面拒战正式发动并取牌，不报暗牌",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16945-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "momentum",
+        "skillId": "sk-16950"
+      },
+      "workOrder": "msgs-16945-classic-sk-16950",
+      "take": 1,
+      "subtitle": "趁他阵脚未稳，再进一程！",
+      "trigger": "仅预留，乘势时机与回收规则未核，冻结不播",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16945-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16945-classic-death",
+      "take": 1,
+      "subtitle": "城头的旗，还在么……",
+      "trigger": "确认阵亡",
+      "delivery": "气弱",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16945-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16945-classic-win",
+      "take": 1,
+      "subtitle": "开仓犒军，先让守城的弟兄吃饱。",
+      "trigger": "终局胜利",
+      "delivery": "释然",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16945-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16945-classic-loss",
+      "take": 1,
+      "subtitle": "城可失，老夫这身骨头还硬。",
+      "trigger": "终局失败",
+      "delivery": "克制",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16945-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16945-classic-draw",
+      "take": 1,
+      "subtitle": "各收兵马，莫再扰了郡中百姓。",
+      "trigger": "终局平局",
+      "delivery": "平静",
+      "approved": false
+    }
+  ],
+  "recording": "本批无声线保存授权，无音频或试听验收。",
+  "historyUrl": "https://zh.wikisource.org/zh/三國志/卷36",
+  "initialFactions": [
+    "群",
+    "蜀"
+  ],
+  "momentumRevision": 41393,
+  "momentumStatus": "冻结",
+  "targetModes": {
+    "identity": "listed",
+    "ranked": "unknown",
+    "enabled": []
+  }
+}
