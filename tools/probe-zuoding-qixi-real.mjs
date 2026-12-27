@@ -43,7 +43,7 @@ for(const branch of ["decline","accept"]){
    else a=chooseBotAction(plain);
   }else a=chooseBotAction(plain);
   const before=project(g),action=command(a);
-  try{m=submit(m,a);checkState(m.state);}catch(e){console.error("QIXI_REAL_ERROR "+JSON.stringify({branch,rev:g.revision,prompt:q.kind,action,error:String(e)}));throw e;}
+  try{m=submit(m,a);checkState(m.state);}catch(e){console.error("QIXI_REAL_ERROR "+JSON.stringify({branch,rev:g.revision,prompt:q.kind,action,error:String(e),actor:p.general?.versionKey??p.general?.name,raw:a.type==="play"?g.scenario.cards[a.card]:null,effective:a.type==="play"?printed(g,p,a.card).suit:null,inHand:a.type==="play"&&p.hand.includes(a.card),inStorage:a.type==="play"&&p.storage.includes(a.card),gear:p.equipment,zhong:{seat:hero?.seat,life:hero?.life,hurt:g.zhongHurt},phase:g.turn.phase,turn:g.turn.number}));throw e;}
   steps++;const next=project(m.state),pair={branch,before,entry:{action,next}};trace.moves.push({action,next});cases.push(pair);
   assert.ok(zuodingLedger(before,next,action));
   if(kind==="qixi-spade"){
@@ -51,17 +51,17 @@ for(const branch of ["decline","accept"]){
    const source=next.pilot.zhongQueued[0],checked=next.pilot.zhongChecked[0];assert.ok(source&&checked&&checked.offered);assert.equal(source.form,"qixi");assert.equal(source.suit,0);assert.equal(source.face,"过河拆桥");assert.deepEqual(source.targets,[0]);
    assert.ok(next.transfers.some(m=>m.id===2&&m.src===7&&m.dst===2&&!m.bottom));
    const e=m.state.events.find(e=>e.seq>g.sequence&&e.type==="play"&&e.actor===1&&e.card===2&&e.as==="过河拆桥");assert.ok(e);assert.equal(checked.sourceSeq,e.seq);
-   zSeen=true;realSource=pair;sourceSample??=pair;samples[branch+"Source"]={command:action,source,checked,event:e};
+   zSeen=true;realSource=pair;sourceSample??=pair;samples[branch+"Source"]={command:action,source,checked,event:e};console.log("QIXI_PREFIX_SOURCE "+JSON.stringify(samples[branch+"Source"]));
   }else if(kind==="qixi-choice"){
    const j=next.pilot.zhongJournal[0];assert.ok(j&&j.form==="qixi"&&j.card===2&&j.token===16);
    assert.equal(j.target,branch==="accept"?0:null);assert.equal(j.draw,branch==="accept"?1:0);
    if(branch==="accept")assert.ok(next.transfers.slice(j.start,j.end).some(m=>m.src===0&&m.dst===3));
    else assert.equal(j.start,j.end);
-   realChoice=pair;choiceSample??=pair;samples[branch+"Choice"]=j;
+   realChoice=pair;choiceSample??=pair;samples[branch+"Choice"]=j;console.log("QIXI_PREFIX_CHOICE "+JSON.stringify({branch,j}));
   }else if(kind==="qixi-club"){
-   assert.equal(printed(g,p,a.card).suit,"♣");assert.ok(!next.pilot.zhongQueued.some(z=>z.token===a.at));clubSeen=true;clubSample??=pair;samples[branch+"Club"]={stamp:a.at,card:a.card,face:a.as};
+   assert.equal(printed(g,p,a.card).suit,"♣");assert.ok(!next.pilot.zhongQueued.some(z=>z.token===a.at));clubSeen=true;clubSample??=pair;samples[branch+"Club"]={stamp:a.at,card:a.card,face:a.as};console.log("QIXI_PREFIX_CLUB "+JSON.stringify(samples[branch+"Club"]));
   }else if(kind==="ordinary-spade"){
-   const z=next.pilot.zhongQueued.find(z=>z.token===a.at);assert.ok(z&&z.form==="printed"&&z.suit===0);plainSeen=true;printedSample??=pair;samples[branch+"Printed"]=z;
+   const z=next.pilot.zhongQueued.find(z=>z.token===a.at);assert.ok(z&&z.form==="printed"&&z.suit===0);plainSeen=true;printedSample??=pair;samples[branch+"Printed"]=z;console.log("QIXI_PREFIX_PRINTED "+JSON.stringify(z));
   }
  }
  assert.ok(selected&&realSource&&realChoice&&m.state.result!==null);assert.deepEqual(restore(mode,encode(m)).state,m.state);
