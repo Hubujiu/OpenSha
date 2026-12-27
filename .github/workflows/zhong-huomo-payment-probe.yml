@@ -1,0 +1,34 @@
+name: Zhong Yao Huomo controlled payment probe
+on:
+  push:
+    branches: ['dot/zhong-huomo-payment-probe']
+    paths: ['.github/workflows/zhong-huomo-payment-probe.yml']
+permissions:
+  contents: read
+jobs:
+  controlled-host:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 658996bbfc47b3df4280f1a9b43d0a4736b7384d
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Controlled real engine payment primitive tests, not full gameplay
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD HEAD^{tree}
+          node --experimental-strip-types tools/probe-zhong-huomo-payment.mjs
+          git diff --exit-code HEAD
