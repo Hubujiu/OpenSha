@@ -1,0 +1,774 @@
+{
+  "candidate": "9f5b8ff89cf1b25d30ab211fe6c87e48752714db",
+  "tree": "9283bf1cef8448bc5d38772bb1481b3e7d08d748",
+  "push": "a8fa9b91b1bdab0636827169e82e32cd8c857896",
+  "run": 52182433667,
+  "job": 161362825373,
+  "actual": {
+    "seed": 30,
+    "stamp": 247,
+    "prompt": {
+      "kind": "duel",
+      "actor": 0,
+      "source": 3,
+      "card": 98,
+      "invasion": false,
+      "needed": 1
+    },
+    "command": {
+      "name": "",
+      "stamp": 247,
+      "actor": 0,
+      "kind": 6,
+      "choice": 0,
+      "costs": [
+        22
+      ],
+      "targets": []
+    },
+    "prior": {
+      "phase": 3,
+      "turn": 27,
+      "owner": 3,
+      "actor": 0,
+      "people": [
+        {
+          "general": "曹操",
+          "life": 0,
+          "hp": 3,
+          "cap": 5
+        },
+        {
+          "general": "周瑜",
+          "life": 0,
+          "hp": 3,
+          "cap": 3
+        },
+        {
+          "general": "马超",
+          "life": 2,
+          "hp": 0,
+          "cap": 4
+        },
+        {
+          "general": "诸葛亮",
+          "life": 0,
+          "hp": 1,
+          "cap": 3
+        },
+        {
+          "general": "msgs-2593-classic",
+          "life": 2,
+          "hp": 0,
+          "cap": 3
+        }
+      ],
+      "hurt": [
+        0
+      ],
+      "resolving": [
+        98
+      ],
+      "journal": [],
+      "stack": [
+        {
+          "kind": "next"
+        },
+        {
+          "kind": "phase",
+          "phase": "end"
+        },
+        {
+          "kind": "phase",
+          "phase": "discard"
+        },
+        {
+          "kind": "resume"
+        },
+        {
+          "kind": "settle"
+        },
+        {
+          "kind": "time"
+        },
+        {
+          "kind": "time"
+        },
+        {
+          "kind": "time"
+        }
+      ]
+    },
+    "after": {
+      "phase": 3,
+      "turn": 28,
+      "owner": 0,
+      "actor": 0,
+      "prompt": {
+        "kind": "play",
+        "actor": 0
+      },
+      "people": [
+        {
+          "general": "曹操",
+          "life": 0,
+          "hp": 3,
+          "cap": 5,
+          "changes": []
+        },
+        {
+          "general": "周瑜",
+          "life": 0,
+          "hp": 3,
+          "cap": 3,
+          "changes": []
+        },
+        {
+          "general": "马超",
+          "life": 2,
+          "hp": 0,
+          "cap": 4,
+          "changes": []
+        },
+        {
+          "general": "诸葛亮",
+          "life": 2,
+          "hp": 0,
+          "cap": 3,
+          "changes": [
+            {
+              "kind": 0,
+              "amount": 1
+            },
+            {
+              "kind": 4,
+              "amount": 0
+            }
+          ]
+        },
+        {
+          "general": "msgs-2593-classic",
+          "life": 2,
+          "hp": 0,
+          "cap": 3,
+          "changes": []
+        }
+      ],
+      "hurt": [],
+      "damage": [
+        {
+          "target": 3,
+          "index": 0,
+          "amount": 1,
+          "turn": 27,
+          "phase": 3,
+          "at": 0
+        }
+      ],
+      "checked": [],
+      "queued": [],
+      "ticks": [
+        {
+          "kind": 4,
+          "value": 3
+        },
+        {
+          "kind": 2,
+          "value": 4
+        },
+        {
+          "kind": 2,
+          "value": 5
+        },
+        {
+          "kind": 0,
+          "value": 0
+        },
+        {
+          "kind": 2,
+          "value": 0
+        },
+        {
+          "kind": 2,
+          "value": 1
+        },
+        {
+          "kind": 2,
+          "value": 2
+        },
+        {
+          "kind": 2,
+          "value": 3
+        }
+      ],
+      "transfers": [
+        {
+          "id": 22,
+          "src": 3,
+          "dst": 2,
+          "bottom": false
+        },
+        {
+          "id": 22,
+          "src": 2,
+          "dst": 1,
+          "bottom": false
+        },
+        {
+          "id": 28,
+          "src": 0,
+          "dst": 3,
+          "bottom": false
+        },
+        {
+          "id": 15,
+          "src": 0,
+          "dst": 3,
+          "bottom": false
+        },
+        {
+          "id": 101,
+          "src": 0,
+          "dst": 3,
+          "bottom": false
+        },
+        {
+          "id": 111,
+          "src": 15,
+          "dst": 1,
+          "bottom": false
+        },
+        {
+          "id": 98,
+          "src": 2,
+          "dst": 1,
+          "bottom": false
+        },
+        {
+          "id": 66,
+          "src": 0,
+          "dst": 3,
+          "bottom": false
+        },
+        {
+          "id": 11,
+          "src": 0,
+          "dst": 3,
+          "bottom": false
+        }
+      ],
+      "journal": [
+        {
+          "begin": {
+            "initial": {
+              "people": [
+                {
+                  "alive": true,
+                  "hp": 3,
+                  "cap": 5,
+                  "hand": 0,
+                  "general": "曹操",
+                  "equipment": [],
+                  "skills": [
+                    "奸雄",
+                    "护驾"
+                  ],
+                  "silenced": false,
+                  "linked": false,
+                  "faceDown": false,
+                  "partner": ""
+                },
+                {
+                  "alive": true,
+                  "hp": 3,
+                  "cap": 3,
+                  "hand": 0,
+                  "general": "周瑜",
+                  "equipment": [
+                    "木牛流马",
+                    "藤甲",
+                    "丈八蛇矛",
+                    "爪黄飞电",
+                    "大宛"
+                  ],
+                  "skills": [
+                    "英姿",
+                    "反间"
+                  ],
+                  "silenced": false,
+                  "linked": false,
+                  "faceDown": false,
+                  "partner": ""
+                },
+                {
+                  "alive": false,
+                  "hp": 0,
+                  "cap": 4,
+                  "hand": 0,
+                  "general": "马超",
+                  "equipment": [],
+                  "skills": [
+                    "马术",
+                    "铁骑"
+                  ],
+                  "silenced": false,
+                  "linked": false,
+                  "faceDown": false,
+                  "partner": ""
+                },
+                {
+                  "alive": true,
+                  "hp": 1,
+                  "cap": 3,
+                  "hand": 1,
+                  "general": "诸葛亮",
+                  "equipment": [],
+                  "skills": [
+                    "观星",
+                    "空城"
+                  ],
+                  "silenced": false,
+                  "linked": false,
+                  "faceDown": false,
+                  "partner": ""
+                },
+                {
+                  "alive": false,
+                  "hp": 0,
+                  "cap": 3,
+                  "hand": 0,
+                  "general": "msgs-2593-classic",
+                  "equipment": [],
+                  "skills": [
+                    "msgs-2593-classic/sk-2658",
+                    "msgs-2593-classic/sk-2659"
+                  ],
+                  "silenced": false,
+                  "linked": false,
+                  "faceDown": false,
+                  "partner": ""
+                }
+              ],
+              "anchor": 3,
+              "turn": 27,
+              "extra": false,
+              "marks": [],
+              "stopped": false,
+              "stock": 152,
+              "processing": [
+                98,
+                22
+              ],
+              "extras": []
+            },
+            "event": {
+              "point": "失去最后手牌后",
+              "actor": 0,
+              "target": null,
+              "name": "",
+              "family": "",
+              "amount": 0,
+              "card": null
+            }
+          }
+        },
+        {
+          "step": {
+            "label": {
+              "automatic": {
+                "note": {
+                  "opened": {
+                    "event": {
+                      "point": "失去最后手牌后",
+                      "actor": 0,
+                      "target": null,
+                      "name": "",
+                      "family": "",
+                      "amount": 0,
+                      "card": null
+                    },
+                    "anchor": 3,
+                    "keys": []
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "step": {
+            "label": {
+              "automatic": {
+                "note": {
+                  "closed": {
+                    "event": {
+                      "point": "失去最后手牌后",
+                      "actor": 0,
+                      "target": null,
+                      "name": "",
+                      "family": "",
+                      "amount": 0,
+                      "card": null
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "finish",
+        {
+          "begin": {
+            "initial": {
+              "people": [
+                {
+                  "alive": true,
+                  "hp": 3,
+                  "cap": 5,
+                  "hand": 3,
+                  "general": "曹操",
+                  "equipment": [],
+                  "skills": [
+                    "奸雄",
+                    "护驾"
+                  ],
+                  "silenced": false,
+                  "linked": false,
+                  "faceDown": false,
+                  "partner": ""
+                },
+                {
+                  "alive": true,
+                  "hp": 3,
+                  "cap": 3,
+                  "hand": 0,
+                  "general": "周瑜",
+                  "equipment": [
+                    "木牛流马",
+                    "藤甲",
+                    "丈八蛇矛",
+                    "爪黄飞电",
+                    "大宛"
+                  ],
+                  "skills": [
+                    "英姿",
+                    "反间"
+                  ],
+                  "silenced": false,
+                  "linked": false,
+                  "faceDown": false,
+                  "partner": ""
+                },
+                {
+                  "alive": false,
+                  "hp": 0,
+                  "cap": 4,
+                  "hand": 0,
+                  "general": "马超",
+                  "equipment": [],
+                  "skills": [
+                    "马术",
+                    "铁骑"
+                  ],
+                  "silenced": false,
+                  "linked": false,
+                  "faceDown": false,
+                  "partner": ""
+                },
+                {
+                  "alive": false,
+                  "hp": 0,
+                  "cap": 3,
+                  "hand": 0,
+                  "general": "诸葛亮",
+                  "equipment": [],
+                  "skills": [
+                    "观星",
+                    "空城"
+                  ],
+                  "silenced": false,
+                  "linked": false,
+                  "faceDown": false,
+                  "partner": ""
+                },
+                {
+                  "alive": false,
+                  "hp": 0,
+                  "cap": 3,
+                  "hand": 0,
+                  "general": "msgs-2593-classic",
+                  "equipment": [],
+                  "skills": [
+                    "msgs-2593-classic/sk-2658",
+                    "msgs-2593-classic/sk-2659"
+                  ],
+                  "silenced": false,
+                  "linked": false,
+                  "faceDown": false,
+                  "partner": ""
+                }
+              ],
+              "anchor": 0,
+              "turn": 28,
+              "extra": false,
+              "marks": [],
+              "stopped": false,
+              "stock": 152,
+              "processing": [],
+              "extras": []
+            },
+            "event": {
+              "point": "draw",
+              "actor": 0,
+              "target": null,
+              "name": "",
+              "family": "",
+              "amount": 0,
+              "card": null
+            }
+          }
+        },
+        {
+          "step": {
+            "label": {
+              "automatic": {
+                "note": {
+                  "opened": {
+                    "event": {
+                      "point": "draw",
+                      "actor": 0,
+                      "target": null,
+                      "name": "",
+                      "family": "",
+                      "amount": 0,
+                      "card": null
+                    },
+                    "anchor": 0,
+                    "keys": []
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "step": {
+            "label": {
+              "automatic": {
+                "note": {
+                  "closed": {
+                    "event": {
+                      "point": "draw",
+                      "actor": 0,
+                      "target": null,
+                      "name": "",
+                      "family": "",
+                      "amount": 0,
+                      "card": null
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "finish",
+        {
+          "query": {
+            "view": {
+              "people": [
+                {
+                  "alive": true,
+                  "hp": 3,
+                  "cap": 5,
+                  "hand": 3,
+                  "general": "曹操",
+                  "equipment": [],
+                  "skills": [
+                    "奸雄",
+                    "护驾"
+                  ],
+                  "silenced": false,
+                  "linked": false,
+                  "faceDown": false,
+                  "partner": ""
+                },
+                {
+                  "alive": true,
+                  "hp": 3,
+                  "cap": 3,
+                  "hand": 0,
+                  "general": "周瑜",
+                  "equipment": [
+                    "木牛流马",
+                    "藤甲",
+                    "丈八蛇矛",
+                    "爪黄飞电",
+                    "大宛"
+                  ],
+                  "skills": [
+                    "英姿",
+                    "反间"
+                  ],
+                  "silenced": false,
+                  "linked": false,
+                  "faceDown": false,
+                  "partner": ""
+                },
+                {
+                  "alive": false,
+                  "hp": 0,
+                  "cap": 4,
+                  "hand": 0,
+                  "general": "马超",
+                  "equipment": [],
+                  "skills": [
+                    "马术",
+                    "铁骑"
+                  ],
+                  "silenced": false,
+                  "linked": false,
+                  "faceDown": false,
+                  "partner": ""
+                },
+                {
+                  "alive": false,
+                  "hp": 0,
+                  "cap": 3,
+                  "hand": 0,
+                  "general": "诸葛亮",
+                  "equipment": [],
+                  "skills": [
+                    "观星",
+                    "空城"
+                  ],
+                  "silenced": false,
+                  "linked": false,
+                  "faceDown": false,
+                  "partner": ""
+                },
+                {
+                  "alive": false,
+                  "hp": 0,
+                  "cap": 3,
+                  "hand": 0,
+                  "general": "msgs-2593-classic",
+                  "equipment": [],
+                  "skills": [
+                    "msgs-2593-classic/sk-2658",
+                    "msgs-2593-classic/sk-2659"
+                  ],
+                  "silenced": false,
+                  "linked": false,
+                  "faceDown": false,
+                  "partner": ""
+                }
+              ],
+              "anchor": 0,
+              "turn": 28,
+              "extra": false,
+              "marks": [],
+              "stopped": false,
+              "stock": 152,
+              "processing": [],
+              "extras": []
+            },
+            "event": {
+              "point": "@drawCount",
+              "actor": 0,
+              "target": null,
+              "name": "",
+              "family": "",
+              "amount": 2,
+              "card": null
+            },
+            "lo": 0,
+            "hi": 162,
+            "result": 2
+          }
+        }
+      ]
+    },
+    "eventOrder": [
+      {
+        "type": "respond",
+        "actor": 0,
+        "card": 22,
+        "seq": 445,
+        "turn": 27
+      },
+      {
+        "type": "damage",
+        "actor": 3,
+        "source": 0,
+        "amount": 1,
+        "nature": "normal",
+        "seq": 446,
+        "turn": 27
+      },
+      {
+        "type": "dying",
+        "actor": 3,
+        "seq": 447,
+        "turn": 27
+      },
+      {
+        "type": "death",
+        "actor": 3,
+        "seq": 448,
+        "turn": 27
+      },
+      {
+        "type": "draw",
+        "actor": 0,
+        "amount": 3,
+        "seq": 449,
+        "turn": 27
+      },
+      {
+        "type": "turn",
+        "actor": 0,
+        "seq": 450,
+        "turn": 28
+      },
+      {
+        "type": "phase",
+        "actor": 0,
+        "phase": "prepare",
+        "seq": 451,
+        "turn": 28
+      },
+      {
+        "type": "phase",
+        "actor": 0,
+        "phase": "judge",
+        "seq": 452,
+        "turn": 28
+      },
+      {
+        "type": "phase",
+        "actor": 0,
+        "phase": "draw",
+        "seq": 453,
+        "turn": 28
+      },
+      {
+        "type": "draw",
+        "actor": 0,
+        "amount": 2,
+        "seq": 454,
+        "turn": 28
+      },
+      {
+        "type": "phase",
+        "actor": 0,
+        "phase": "play",
+        "seq": 455,
+        "turn": 28
+      }
+    ],
+    "playRules": []
+  },
+  "scope": "Actual pre-hook game event order and permanent dead Zhong no observable skill opportunity; accepted scope requires separate integrated proof",
+  "wholeHero": false
+}
