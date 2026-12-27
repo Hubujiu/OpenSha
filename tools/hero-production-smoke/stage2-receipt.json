@@ -1,0 +1,766 @@
+{
+  "schema": "opensha-production-smoke-stage2-receipt/1",
+  "outputSha256": "607e5716f43c77706e32d3225129106fa9e8b8691b9a0b4c2e8fc591033c1070",
+  "sourceRefs": {
+    "coord": "09523af7da093e94d98c7906faf096faf236aa09",
+    "handoff": "4d5a7f8818a6e0cbc9510f2f4c5373bc1a039a8f",
+    "gate": "cf89f7466c3b8e28fa99640d2edabdfc5f427911",
+    "dispatcher": "a75f45a15aa17ef1f2d25caf551b1ffe9936a247",
+    "rework": "db19e60af40047411d97326def23c0fc7cbc59af",
+    "stageOne": "fd76e013090642c164e1f168ccae94430c60368f",
+    "handoffAdapter": "e52a80e8efdd6b08863b797d9cb1f53a7e0da6cb",
+    "executor": "3cd994ee6aa68b71f190896e4f2c79fef9715b99"
+  },
+  "stageOne": {
+    "sha256": "e086bd0251cf99e954da18f7d707a74dd39cfad4d644f703548f0f82b96e3384",
+    "productionObservations": 49,
+    "formalComplete": 0,
+    "actualSends": 0
+  },
+  "executor": {
+    "mode": "offline-simulation-only",
+    "initialPlanSha256": "e92bbfc61123bde4a1ba81ae21ebbe4fca4444fba336af0803de087c6bf23b8d",
+    "initialScopes": 9,
+    "scopeVersions": 15,
+    "mockCsvPatches": 18,
+    "mockSends": 9,
+    "actualWrites": 0,
+    "actualSends": 0,
+    "stalePlanRejections": [
+      {
+        "unitKey": "msgs-2890",
+        "staleClaimRejected": true,
+        "externalEffects": 0
+      },
+      {
+        "unitKey": "msgs-2584",
+        "staleClaimRejected": true,
+        "externalEffects": 0
+      },
+      {
+        "unitKey": "msgs-236",
+        "staleClaimRejected": true,
+        "externalEffects": 0
+      },
+      {
+        "unitKey": "msgs-1753",
+        "staleClaimRejected": true,
+        "externalEffects": 0
+      },
+      {
+        "unitKey": "msgs-1462",
+        "staleClaimRejected": true,
+        "externalEffects": 0
+      },
+      {
+        "unitKey": "msgs-2224",
+        "staleClaimRejected": true,
+        "externalEffects": 0
+      },
+      {
+        "unitKey": "msgs-1983",
+        "staleClaimRejected": true,
+        "externalEffects": 0
+      },
+      {
+        "unitKey": "msgs-2217",
+        "staleClaimRejected": true,
+        "externalEffects": 0
+      }
+    ],
+    "negativeCases": [
+      {
+        "name": "false-release",
+        "result": "rejected-before-first-write",
+        "externalEffects": 0
+      },
+      {
+        "name": "no-capability",
+        "result": "rejected-before-first-write",
+        "externalEffects": 0
+      },
+      {
+        "name": "no-exact-source",
+        "result": "rejected-before-first-write",
+        "externalEffects": 0
+      },
+      {
+        "name": "unavailable-admission",
+        "result": "rejected-before-first-write",
+        "externalEffects": 0
+      },
+      {
+        "name": "stale-observation",
+        "result": "rejected-before-first-write",
+        "externalEffects": 0
+      },
+      {
+        "name": "expired-authorization",
+        "result": "rejected-before-first-write",
+        "externalEffects": 0
+      },
+      {
+        "name": "recorded-plan-cannot-enter-real-mode",
+        "result": "rejected",
+        "externalEffects": 0
+      },
+      {
+        "name": "second-cas-failed",
+        "result": "reconcile-no-send",
+        "mockCsvPatches": 1,
+        "mockSends": 0,
+        "externalEffects": 0
+      },
+      {
+        "name": "second-cas-unknown",
+        "result": "reconcile-no-send",
+        "mockCsvPatches": 1,
+        "mockSends": 0,
+        "externalEffects": 0
+      },
+      {
+        "name": "pending-send-interrupted-unknown",
+        "result": "inspect-then-reconcile-no-retry",
+        "mockCsvPatches": 2,
+        "mockSends": 0,
+        "externalEffects": 0
+      },
+      {
+        "name": "global-unresolved-journal-blocks-unrelated-group",
+        "result": "blocked-before-replan-and-before-next-cas",
+        "mockCsvPatches": 0,
+        "mockSends": 0,
+        "externalEffects": 0
+      }
+    ],
+    "results": [
+      {
+        "taskId": "787b9dfb38dfb349ee0dbc1f79403b9f0d5259c35e3f2143215a1c06bec9ab17",
+        "claimId": "a1314c7c293c339fb8f0818b",
+        "unitKey": "msgs-3397",
+        "scope": [
+          {
+            "versionKey": "msgs-3397-classic",
+            "revision": "40921",
+            "mode": "identity"
+          }
+        ],
+        "before": {
+          "roster": "a4ed38cce30468e971990109c4ba77edb560b1a2",
+          "handoff": "efee95baf2c6762cab574b629df7f722dd55c620"
+        },
+        "after": {
+          "roster": "5021dec0007aa73c88cdb9d9fd3e92a16eabcf1f",
+          "handoff": "6064e98e6b6c886e72b11b59c0e096c425c8b2e3"
+        },
+        "phases": [
+          {
+            "phase": "prepared",
+            "action": "prepared",
+            "stateSha256": "3bd5d182c6211cd04c7fbd93f01f29b6ba932adc1a384aa873460462350a13a4"
+          },
+          {
+            "phase": "roster-cas-pending",
+            "action": "cas-roster",
+            "stateSha256": "b81ada423da23efc3ce19f43a70585abfbf6822822eb4ab1690a763f3d4a4044"
+          },
+          {
+            "phase": "roster-confirmed",
+            "action": "roster-confirmed",
+            "stateSha256": "6b8a1bdf432e143f963b8c2775c9c768222414ee0d538152c5b6eceef178973d"
+          },
+          {
+            "phase": "handoff-cas-pending",
+            "action": "cas-handoff",
+            "stateSha256": "4f24936a38e411a55a10552ca1d0961350344bc6e108c25b00ddae3630b1fd58"
+          },
+          {
+            "phase": "claims-confirmed",
+            "action": "claims-confirmed",
+            "stateSha256": "fc9b4cd166cd4372da2004a5056a1e1e896e1367698fe50f689405b50d3edac0"
+          },
+          {
+            "phase": "send-pending",
+            "action": "send",
+            "stateSha256": "24f9229b9c2adc57a7335a42deb46635a99686ef233c4ecdbe7c79113ff97fd3"
+          },
+          {
+            "phase": "done",
+            "action": "done",
+            "stateSha256": "0e91b5bdc3db9f1925d0e0bd6fcd421cf4125a572ce58fd1b43d8f8b38c9290f"
+          }
+        ],
+        "mockCsvPatches": 2,
+        "mockSends": 1,
+        "externalEffects": 0,
+        "terminalReplay": "done-no-effect"
+      },
+      {
+        "taskId": "59c27eed7c0bb1068956b9fff2d36320a9d00ea7257a558830f87d99ee23c646",
+        "claimId": "47331a1733bffbe5c201ec3c",
+        "unitKey": "msgs-2890",
+        "scope": [
+          {
+            "versionKey": "msgs-2890-classic",
+            "revision": "41756",
+            "mode": "identity"
+          }
+        ],
+        "before": {
+          "roster": "5021dec0007aa73c88cdb9d9fd3e92a16eabcf1f",
+          "handoff": "6064e98e6b6c886e72b11b59c0e096c425c8b2e3"
+        },
+        "after": {
+          "roster": "8fe6fbed059b14e0d36d98ca5cbcafb379f1068d",
+          "handoff": "bdb837c5721068fce56c5f2454c6c3dd89484a92"
+        },
+        "phases": [
+          {
+            "phase": "prepared",
+            "action": "prepared",
+            "stateSha256": "bb88c9342670a5e3d94583dc584a8e03c21ccd20f550161b48480c3c693efc54"
+          },
+          {
+            "phase": "roster-cas-pending",
+            "action": "cas-roster",
+            "stateSha256": "25ea9c35fc92421ce10add1d70d27ea9adda1c3d2030629e959fce8d0045b7a3"
+          },
+          {
+            "phase": "roster-confirmed",
+            "action": "roster-confirmed",
+            "stateSha256": "9a23c75056829dc66ebdfb2f9c5e113701edb2900a8ab11d73b12a0cdb7a8d2f"
+          },
+          {
+            "phase": "handoff-cas-pending",
+            "action": "cas-handoff",
+            "stateSha256": "5d20741c4bf51882b1810ca0db55328eb1324b658fa26c957030fa69757d5b1a"
+          },
+          {
+            "phase": "claims-confirmed",
+            "action": "claims-confirmed",
+            "stateSha256": "222baf67deebe7c85a434e261b36d6fe02dab2eb85b072a6a9adfd90968c6f8e"
+          },
+          {
+            "phase": "send-pending",
+            "action": "send",
+            "stateSha256": "220074d2253fcdf6ce1b0b285e7258f3254cfd13e04ce446125ec45a914f3c1a"
+          },
+          {
+            "phase": "done",
+            "action": "done",
+            "stateSha256": "8f10253a7b03356471c6d4ea064dc7ce1feb739848dcecd412c001d27267c38c"
+          }
+        ],
+        "mockCsvPatches": 2,
+        "mockSends": 1,
+        "externalEffects": 0,
+        "terminalReplay": "done-no-effect"
+      },
+      {
+        "taskId": "a680072a985517449e85a00c5388d2a9143db5bd929979b219e01b2d44df6b28",
+        "claimId": "21d0573738e565afaa95dec5",
+        "unitKey": "msgs-2584",
+        "scope": [
+          {
+            "versionKey": "msgs-2584-classic",
+            "revision": "36611",
+            "mode": "identity"
+          }
+        ],
+        "before": {
+          "roster": "8fe6fbed059b14e0d36d98ca5cbcafb379f1068d",
+          "handoff": "bdb837c5721068fce56c5f2454c6c3dd89484a92"
+        },
+        "after": {
+          "roster": "ebb5810d49b67c1bedbdd85417aaa55cfe47bb2a",
+          "handoff": "ebe0182f22bc27e76356a6b5cef9b71da21e5121"
+        },
+        "phases": [
+          {
+            "phase": "prepared",
+            "action": "prepared",
+            "stateSha256": "59945546ada83e31ca1cbb60047a1dd7c8fae8c68ba35920199e75dfe3a2393c"
+          },
+          {
+            "phase": "roster-cas-pending",
+            "action": "cas-roster",
+            "stateSha256": "f7ec55c01047748347a8d39df870246ae82fc2282507817ca0a4dfb05245e4c3"
+          },
+          {
+            "phase": "roster-confirmed",
+            "action": "roster-confirmed",
+            "stateSha256": "0b326506b3136a61059c58a97548458a92af37d00976cb0480fe03732d266092"
+          },
+          {
+            "phase": "handoff-cas-pending",
+            "action": "cas-handoff",
+            "stateSha256": "3cecf658ccf5ea5badc221b55cd5fbf47fc63c932998a9726a531ed784994a1f"
+          },
+          {
+            "phase": "claims-confirmed",
+            "action": "claims-confirmed",
+            "stateSha256": "4316af60e8485ebf7442ed7f645c0ffe885bd6c14193e95cb2943b6574cc0ab2"
+          },
+          {
+            "phase": "send-pending",
+            "action": "send",
+            "stateSha256": "9ff3534d097a0b8d8cbebc6890a789f441982ce4140c9650d1013cf2a2e305cd"
+          },
+          {
+            "phase": "done",
+            "action": "done",
+            "stateSha256": "664c50436aaa18f4fd809f18f3dc1b9b5f602690829611d92cfc6a920b8e5b03"
+          }
+        ],
+        "mockCsvPatches": 2,
+        "mockSends": 1,
+        "externalEffects": 0,
+        "terminalReplay": "done-no-effect"
+      },
+      {
+        "taskId": "8c92b68e3c20dcee82df1ee5e304084c733eed2c34b642eeee133d20ff48eddf",
+        "claimId": "0455b168ae985e92e98552dd",
+        "unitKey": "msgs-236",
+        "scope": [
+          {
+            "versionKey": "msgs-236-classic",
+            "revision": "36817",
+            "mode": "identity"
+          },
+          {
+            "versionKey": "msgs-236-guozhan",
+            "revision": "36817",
+            "mode": "deferred"
+          }
+        ],
+        "before": {
+          "roster": "ebb5810d49b67c1bedbdd85417aaa55cfe47bb2a",
+          "handoff": "ebe0182f22bc27e76356a6b5cef9b71da21e5121"
+        },
+        "after": {
+          "roster": "cca1d0869de5b5a60c6b344f4f8ca355e5d59a50",
+          "handoff": "a24f8f909fda76c4bc6594e1033864fdf103b9de"
+        },
+        "phases": [
+          {
+            "phase": "prepared",
+            "action": "prepared",
+            "stateSha256": "81ccfa84bf552a45e7622c53c235198eb746e4a2682fabbf69dfe1bcdb1dd960"
+          },
+          {
+            "phase": "roster-cas-pending",
+            "action": "cas-roster",
+            "stateSha256": "53cad131419149137f75de39110ca86aedd3f651995a61848dcd2eaa08b16386"
+          },
+          {
+            "phase": "roster-confirmed",
+            "action": "roster-confirmed",
+            "stateSha256": "969302dfe7fedcb855786111cc7bbd0e0005006f2728ad24cbad151bce4d35f9"
+          },
+          {
+            "phase": "handoff-cas-pending",
+            "action": "cas-handoff",
+            "stateSha256": "abebf7ef0a22e3355d3efafee3bea64f2187f4e45f231363edea05da65d8b80b"
+          },
+          {
+            "phase": "claims-confirmed",
+            "action": "claims-confirmed",
+            "stateSha256": "ab6a2cc77e50b2a697217409c91746e602e81c1999c555da9c5686074293a7af"
+          },
+          {
+            "phase": "send-pending",
+            "action": "send",
+            "stateSha256": "4987c32528bb20d1cb6847b5fc1ec31a96082d1da47752bf549f53f3778381bf"
+          },
+          {
+            "phase": "done",
+            "action": "done",
+            "stateSha256": "b9fb4a2358c4d6dcc8bab6549e06db9b27950771be25cb437a770776d069d494"
+          }
+        ],
+        "mockCsvPatches": 2,
+        "mockSends": 1,
+        "externalEffects": 0,
+        "terminalReplay": "done-no-effect"
+      },
+      {
+        "taskId": "4c60206d8293e172398dd779f2cf1d6f78566314a8932b5029bd712f503e1685",
+        "claimId": "ddc1e4e3c3562faefb97d891",
+        "unitKey": "msgs-1753",
+        "scope": [
+          {
+            "versionKey": "msgs-1753-classic",
+            "revision": "41723",
+            "mode": "identity"
+          },
+          {
+            "versionKey": "msgs-1753-guozhan",
+            "revision": "41723",
+            "mode": "deferred"
+          }
+        ],
+        "before": {
+          "roster": "cca1d0869de5b5a60c6b344f4f8ca355e5d59a50",
+          "handoff": "a24f8f909fda76c4bc6594e1033864fdf103b9de"
+        },
+        "after": {
+          "roster": "4975c873d19b0f6341de78a54cadf7278b008db4",
+          "handoff": "cefcea060ff0af10de3b5e275479df01133faac0"
+        },
+        "phases": [
+          {
+            "phase": "prepared",
+            "action": "prepared",
+            "stateSha256": "260f93cfe7791cb928ff7617111da88c9d9546e771df13811f915953645af9c2"
+          },
+          {
+            "phase": "roster-cas-pending",
+            "action": "cas-roster",
+            "stateSha256": "7f5defd3b005093ff902a354aced25f1ed5e832fab5da9295a4a16faa9494c43"
+          },
+          {
+            "phase": "roster-confirmed",
+            "action": "roster-confirmed",
+            "stateSha256": "6ce7cfb78f823ae39f89b6d4d3be98410f4d1ba26c4e9a6d27054969ce29b329"
+          },
+          {
+            "phase": "handoff-cas-pending",
+            "action": "cas-handoff",
+            "stateSha256": "5b21603a122ed9419b5e56b4944f214be0961ddab2934566097712d62d02ff3d"
+          },
+          {
+            "phase": "claims-confirmed",
+            "action": "claims-confirmed",
+            "stateSha256": "70862eaf42b2a1b04786154a46abb546e0b5ad2fb4bf798b14564dac7739fd4f"
+          },
+          {
+            "phase": "send-pending",
+            "action": "send",
+            "stateSha256": "e681753b1dbc8a74b230d99e53ba15b155b346da447d12ff0a68814ce1b02047"
+          },
+          {
+            "phase": "done",
+            "action": "done",
+            "stateSha256": "a48dcf0f6782c03c8f72d575c50d94a1a4bc626090149cbeb0a4666ed00b330b"
+          }
+        ],
+        "mockCsvPatches": 2,
+        "mockSends": 1,
+        "externalEffects": 0,
+        "terminalReplay": "done-no-effect"
+      },
+      {
+        "taskId": "1afe5941eb23053587c5136bff739b123e3259d817555a7c1336a15ce4e6b214",
+        "claimId": "c02607f266f6b4d8bc932dc7",
+        "unitKey": "msgs-1462",
+        "scope": [
+          {
+            "versionKey": "msgs-1462-classic",
+            "revision": "41796",
+            "mode": "identity"
+          },
+          {
+            "versionKey": "msgs-1462-guozhan",
+            "revision": "41796",
+            "mode": "deferred"
+          }
+        ],
+        "before": {
+          "roster": "4975c873d19b0f6341de78a54cadf7278b008db4",
+          "handoff": "cefcea060ff0af10de3b5e275479df01133faac0"
+        },
+        "after": {
+          "roster": "fdf79368c446dea0d290b5fc3c9f4e88d50128a3",
+          "handoff": "526512260c6a2e8958923addb889e50d41310f2c"
+        },
+        "phases": [
+          {
+            "phase": "prepared",
+            "action": "prepared",
+            "stateSha256": "55f7eeea5e36fb057478fbb3618935b1e139d938f03b84e279b46eabce3f95fe"
+          },
+          {
+            "phase": "roster-cas-pending",
+            "action": "cas-roster",
+            "stateSha256": "45d1fa42d870067498d9dd298931b9177805eedefb118c97b4e7b1c2ec70e5a5"
+          },
+          {
+            "phase": "roster-confirmed",
+            "action": "roster-confirmed",
+            "stateSha256": "7dc633cd760805af73dd04de9feda5a78a348f7f959ae5a97a49356b95d0e872"
+          },
+          {
+            "phase": "handoff-cas-pending",
+            "action": "cas-handoff",
+            "stateSha256": "fdb7df77e8ffacfa9733f473c2177fa70d79dbd3589f088397dd5bdc6b9c9959"
+          },
+          {
+            "phase": "claims-confirmed",
+            "action": "claims-confirmed",
+            "stateSha256": "cbc2bb918ff8e5c81054beacb5832c4066b23e175d47e1a1c5a587c04ecaa088"
+          },
+          {
+            "phase": "send-pending",
+            "action": "send",
+            "stateSha256": "e16833913717c8bbe9bb568721c70c449527bfcbdf302702f201059b0dcac16b"
+          },
+          {
+            "phase": "done",
+            "action": "done",
+            "stateSha256": "d8c1180d45be888f00ee3fc52681f6683c9b77cfa6a6e8da9e2dc7318a9d58c4"
+          }
+        ],
+        "mockCsvPatches": 2,
+        "mockSends": 1,
+        "externalEffects": 0,
+        "terminalReplay": "done-no-effect"
+      },
+      {
+        "taskId": "d5a3b5cc837e2f782b04634d8c413754172f9515f44b23c6ade699cdddb731f6",
+        "claimId": "0b6d8f07183d479ac0a652f8",
+        "unitKey": "msgs-2224",
+        "scope": [
+          {
+            "versionKey": "msgs-2224-classic",
+            "revision": "41444",
+            "mode": "identity"
+          },
+          {
+            "versionKey": "msgs-2224-guozhan",
+            "revision": "41444",
+            "mode": "deferred"
+          }
+        ],
+        "before": {
+          "roster": "fdf79368c446dea0d290b5fc3c9f4e88d50128a3",
+          "handoff": "526512260c6a2e8958923addb889e50d41310f2c"
+        },
+        "after": {
+          "roster": "7263682671db0d9540e500644b382a5e4b7ff84c",
+          "handoff": "6757b23bfd0845eab5fbef25523cd71bb6e07a30"
+        },
+        "phases": [
+          {
+            "phase": "prepared",
+            "action": "prepared",
+            "stateSha256": "fc9a912a9db39d008fffacdd2c07ccebcb26770480866369be61bb8c27c53a99"
+          },
+          {
+            "phase": "roster-cas-pending",
+            "action": "cas-roster",
+            "stateSha256": "af1f576d16e17a0475a5617081b1e1c2cdc8b271b2e4c5aacf96b9ec72a8a885"
+          },
+          {
+            "phase": "roster-confirmed",
+            "action": "roster-confirmed",
+            "stateSha256": "a35cb205ce413f4177204f6ebf86d03d82730b58b01dc4bf8b8f05efbc40b4dc"
+          },
+          {
+            "phase": "handoff-cas-pending",
+            "action": "cas-handoff",
+            "stateSha256": "06f735db271daf7b801f80d23403913a48638e0cf64d0bc7490551e006a71f66"
+          },
+          {
+            "phase": "claims-confirmed",
+            "action": "claims-confirmed",
+            "stateSha256": "23d068ac02948dde7fed37465d8b70fdef0dc7788c836f40df1bb9b1ad8ea28a"
+          },
+          {
+            "phase": "send-pending",
+            "action": "send",
+            "stateSha256": "ae9c89d5677ef866d2d80b05d999839ceae59ba6e69753a7d02aa166d9409304"
+          },
+          {
+            "phase": "done",
+            "action": "done",
+            "stateSha256": "29bf0cfcc2626c67fc62e67571528201c162fef65d3a82dd1d5b15ad4cca7d62"
+          }
+        ],
+        "mockCsvPatches": 2,
+        "mockSends": 1,
+        "externalEffects": 0,
+        "terminalReplay": "done-no-effect"
+      },
+      {
+        "taskId": "8bc239ec965883e3b5dbe87d226f42400de5f94d13cd60e0345552219fc35ff5",
+        "claimId": "5c70b11e336c4744baffe5bd",
+        "unitKey": "msgs-1983",
+        "scope": [
+          {
+            "versionKey": "msgs-1983-classic",
+            "revision": "35802",
+            "mode": "identity"
+          },
+          {
+            "versionKey": "msgs-1983-guozhan",
+            "revision": "35802",
+            "mode": "deferred"
+          }
+        ],
+        "before": {
+          "roster": "7263682671db0d9540e500644b382a5e4b7ff84c",
+          "handoff": "6757b23bfd0845eab5fbef25523cd71bb6e07a30"
+        },
+        "after": {
+          "roster": "feb6762fe6189e945b2fa5311f4667732bb1b742",
+          "handoff": "dae5c7cb6ebf54cafbd9d5f0bdede4838fb244ae"
+        },
+        "phases": [
+          {
+            "phase": "prepared",
+            "action": "prepared",
+            "stateSha256": "3adea33a721a6d8405f1527bcaa9d045ec25a92e4edf362a275335bda7e97215"
+          },
+          {
+            "phase": "roster-cas-pending",
+            "action": "cas-roster",
+            "stateSha256": "3c45720f219a96db416c4a48e976250a9b4e0520d820acf78517d9a7d7713584"
+          },
+          {
+            "phase": "roster-confirmed",
+            "action": "roster-confirmed",
+            "stateSha256": "6b8c473353515afddedf0bc972a8a513396f1d8264dda8139e5dcfe6d1ab8d21"
+          },
+          {
+            "phase": "handoff-cas-pending",
+            "action": "cas-handoff",
+            "stateSha256": "c30068011674156bbee70eed8f07865c2006086ea1ee8f9b9e0e8111ff9fce48"
+          },
+          {
+            "phase": "claims-confirmed",
+            "action": "claims-confirmed",
+            "stateSha256": "cddf96d1d3fc9d73f68769a304f514772c22e36d1e4db6ac39180816de5d8fc4"
+          },
+          {
+            "phase": "send-pending",
+            "action": "send",
+            "stateSha256": "d570c59760008beaa865a4c887872b8f13b4754d226cfdfb31b6afb8e8a4e260"
+          },
+          {
+            "phase": "done",
+            "action": "done",
+            "stateSha256": "0339f5f54a232bdac581903174f20a1281c5e5e3e8e6b570dcd4efd10bb570a9"
+          }
+        ],
+        "mockCsvPatches": 2,
+        "mockSends": 1,
+        "externalEffects": 0,
+        "terminalReplay": "done-no-effect"
+      },
+      {
+        "taskId": "d6ac61dce8efb54f1d690020d01cf2716de123d9a2e86e8e1764efb75187d7d6",
+        "claimId": "96551706e4f6ff7c06d4d6ff",
+        "unitKey": "msgs-2217",
+        "scope": [
+          {
+            "versionKey": "msgs-2217-classic",
+            "revision": "38079",
+            "mode": "identity"
+          },
+          {
+            "versionKey": "msgs-2217-guozhan",
+            "revision": "38079",
+            "mode": "deferred"
+          }
+        ],
+        "before": {
+          "roster": "feb6762fe6189e945b2fa5311f4667732bb1b742",
+          "handoff": "dae5c7cb6ebf54cafbd9d5f0bdede4838fb244ae"
+        },
+        "after": {
+          "roster": "a114ac5e2435c059a9e92d030aef1e2a84fa3395",
+          "handoff": "76ea39490323eabef61171b8a044968d93fd1c0f"
+        },
+        "phases": [
+          {
+            "phase": "prepared",
+            "action": "prepared",
+            "stateSha256": "6e273da36f1f551885d2cd066155690349b355d9529a9216763b170fb8eab45f"
+          },
+          {
+            "phase": "roster-cas-pending",
+            "action": "cas-roster",
+            "stateSha256": "5a80f462ff9775db734e39c9999ae34d9ca9c0a5c004bf920aab39eab8d5c9ff"
+          },
+          {
+            "phase": "roster-confirmed",
+            "action": "roster-confirmed",
+            "stateSha256": "96630ce60ec2fd441fe0d3377f923a89b578fc26bddc04dbf6a967b90389794f"
+          },
+          {
+            "phase": "handoff-cas-pending",
+            "action": "cas-handoff",
+            "stateSha256": "efc17a7333be70f8b92ae76b0f7ced7cbd168f529a739fd25aa1d54d2fdd4a65"
+          },
+          {
+            "phase": "claims-confirmed",
+            "action": "claims-confirmed",
+            "stateSha256": "5a0d50e13a11c22e93cef6817094d3e91d57fb8922af5ac3b30eaaaa5e3d62b2"
+          },
+          {
+            "phase": "send-pending",
+            "action": "send",
+            "stateSha256": "20d2a99da0e43a216134da882fef07e991488b13fcc5ed1f1ce3a085f7e30cc8"
+          },
+          {
+            "phase": "done",
+            "action": "done",
+            "stateSha256": "c4fba13a990704ff7dc135f6665b7b0aad46904d493b0fdf96d3dacdfed76120"
+          }
+        ],
+        "mockCsvPatches": 2,
+        "mockSends": 1,
+        "externalEffects": 0,
+        "terminalReplay": "done-no-effect"
+      }
+    ]
+  },
+  "handoff": {
+    "sha256": "c0a5b8b207eb2314e80494e9fbdf025bfa6e05d0cca53b6e14bfaaf6bdfe82c7",
+    "sourceCommit": "256b495a24452823b34425c40dd9498a6971a438",
+    "schema": "opensha-hero-production-handoff/1",
+    "formalComplete": 0,
+    "rows": [
+      {
+        "versionKey": "msgs-12405-classic",
+        "evidenceKind": "producer-report-only",
+        "matches": null,
+        "moves": null,
+        "accepted": false,
+        "followup": true
+      },
+      {
+        "versionKey": "msgs-14396-classic",
+        "evidenceKind": "producer-reported-real-replay-summary",
+        "matches": 4,
+        "moves": 1102,
+        "accepted": false,
+        "followup": false
+      },
+      {
+        "versionKey": "msgs-4647-classic",
+        "evidenceKind": "producer-reported-real-replay-summary",
+        "matches": 4,
+        "moves": 873,
+        "accepted": false,
+        "followup": false
+      }
+    ],
+    "producerHandoffCannotAuthorizeGate": true
+  },
+  "service": {
+    "queried": false,
+    "actualAdmission": "not-called",
+    "actualWrites": 0,
+    "actualSends": 0,
+    "materialFetched": 0,
+    "formalComplete": 0
+  },
+  "tests": {
+    "sourceExecutor": 22,
+    "sourceHandoff": 5,
+    "stage2": 2,
+    "passed": 29,
+    "failed": 0
+  }
+}
