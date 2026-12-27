@@ -1,0 +1,27 @@
+name: Jinglue exact Kernel Lean compatibility compile
+on:
+  push:
+    branches: ['dot/jinglue-lean-compat']
+    paths: ['.github/workflows/jinglue-lean-compat.yml']
+permissions:
+  contents: read
+jobs:
+  kernel-only:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 72d02b76257c89b8777a7f68269b760ec6ed1541
+          persist-credentials: false
+          sparse-checkout: |
+            formal
+            tools/ci
+      - name: Install repository-pinned verified Lean
+        run: ./tools/ci/install.ps1 -Job proof
+      - name: Exact Kernel compile, no full proof
+        run: |
+          git rev-parse HEAD 'HEAD^{tree}'
+          lean --version
+          cd formal
+          lake build OpenSha.Kernel
