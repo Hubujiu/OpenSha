@@ -1,0 +1,36 @@
+name: Actual Qian dying rescue and discard diagnostic
+on:
+  push:
+    branches: ['dot/h2-qian-dying-diagnostic-check']
+    paths: ['.github/workflows/qian-dying-loss-diagnostic-readonly.yml']
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 7319bfedb60b07e18ecee1bc061b84137a41a06a
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+            tests
+            art
+            style-review
+            docs
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.22.3
+          package-manager-cache: false
+      - name: Actual legal dying recovery and discard strategy search
+        run: node tools/compare-preflight/qian-dying-loss-diagnostic.mjs
+      - name: Source unchanged
+        run: git diff --exit-code HEAD
