@@ -1,0 +1,1955 @@
+{
+  "versionKey": "msgs-16130-classic",
+  "name": "势邓艾",
+  "version": "经典",
+  "faction": "魏",
+  "hp": 4,
+  "sex": "男",
+  "revision": 43281,
+  "source": "https://wiki.biligame.com/msgs/势邓艾",
+  "candidateCommit": "4633a5584f2ec4d497855d1836500c9c8561cb51",
+  "moduleCommit": "26e53a5ae0623e15e18945b54334dc4ffc05e740",
+  "delivery": "../deliveries/msgs-16130.json",
+  "deliverySha256": "68dad6f7abe44eddf80115b01373ca11e6c413cf8160fb20b0537f020e4aa685",
+  "status": "pending",
+  "review": "review:missing",
+  "portrait": {
+    "referenceSha256": "8632cf488b4a87acdb4a3f3d6a35e62abbbe4ff16d1616da195914723acb59c1",
+    "sourceMatch": true,
+    "rights": "pending",
+    "master": "pending",
+    "foreground": "pending",
+    "paper": "pending",
+    "render": "pending",
+    "cardPreview": "pending",
+    "visualReview": "pending"
+  },
+  "voice": {
+    "lines": 12,
+    "script": "交付文件 voice 中的 address、subtitle 和 trigger。逐条未经授权。",
+    "rights": "pending",
+    "files": [],
+    "listening": "pending",
+    "clarity": "pending",
+    "actualPlayback": "pending",
+    "cancelSilent": "pending",
+    "hiddenSilent": "pending",
+    "restoreSilent": "pending",
+    "wrongSourceSilent": "pending",
+    "preflight": "../H3-05-audio.json"
+  },
+  "evidence": {
+    "test": "tests/msgs-16130.test.ts",
+    "lean": "formal/OpenSha/Msgs16130.lean",
+    "application": "H3Fifth.test.tsx",
+    "behavior": "tests/h3-fifth.test.ts",
+    "replay": "tools/verify-h3-fifth.mjs",
+    "schedule": "tools/h3-fifth-games.json"
+  },
+  "skills": [
+    {
+      "skillId": "sk-16132",
+      "title": "屯田",
+      "source": "https://wiki.biligame.com/msgs/屯田/势邓艾",
+      "revision": 40125,
+      "role": "printed",
+      "directedCases": [
+        "[sk-16132] 屯田初始零满蓄，损失非伤害牌才加蓄力，满值不溢出",
+        "[sk-16132] 屯田取消、超额、错座位、过期及重复目标无变化，红桃私得",
+        "[sk-16132] 牌堆无红桃才回收弃牌堆红桃"
+      ],
+      "publicBranches": [
+        "grow",
+        "charge",
+        "spend"
+      ]
+    },
+    {
+      "skillId": "sk-16134",
+      "title": "凿险",
+      "source": "https://wiki.biligame.com/msgs/凿险/势邓艾",
+      "revision": 43271,
+      "role": "printed",
+      "directedCases": [
+        "[sk-16134] 凿险三档累积，少一不触发，存档恢复保持相同牌序与蓄力"
+      ],
+      "publicBranches": [
+        "draw",
+        "counter",
+        "harvest"
+      ]
+    },
+    {
+      "skillId": "sk-16133",
+      "title": "急袭",
+      "source": "https://wiki.biligame.com/msgs/急袭/势邓艾",
+      "revision": 37237,
+      "role": "printed",
+      "directedCases": [
+        "[sk-16133] 急袭限本回合目标，手牌成本不公开，虚拟顺手牵羊覆盖所选目标"
+      ],
+      "publicBranches": [
+        "raid"
+      ]
+    }
+  ],
+  "modes": {
+    "identity": {
+      "applicable": true,
+      "scenario": "identity-pilot-1-5-msgs-16130-classic",
+      "appDraft": {
+        "clock": 1,
+        "option": 3,
+        "displayName": "势邓艾",
+        "selectedVersionKey": "msgs-16130-classic"
+      },
+      "appSkills": [
+        "[sk-16132] msgs-16130-classic 身份 · spend",
+        "[sk-16133] msgs-16130-classic 身份 · raid",
+        "[sk-16134] msgs-16130-classic 身份 · draw"
+      ],
+      "missing": [],
+      "branchCoverage": "observed",
+      "matches": [
+        {
+          "seed": 64,
+          "variant": 0,
+          "restoreBefore": "8ed6426c8c486ec6f40339f4d69d0ebd8610614e97e081e0e17f55506bfd07cf",
+          "restoreAfter": "8ed6426c8c486ec6f40339f4d69d0ebd8610614e97e081e0e17f55506bfd07cf",
+          "traceSha256": "afb87bc6b3e4dc42297a03d5ca4a0919f19010b3f954f62392007a60a3905f0a",
+          "leanAccepted": true,
+          "negativeRejected": true,
+          "moves": 460,
+          "result": "内奸",
+          "winners": [
+            0
+          ],
+          "events": [
+            {
+              "source": "printed",
+              "staleBefore": "93d5fdc87a519506aa205d8f4748944916a27c65a0ffbe33723121a8fd4b1f5a",
+              "staleAfter": "93d5fdc87a519506aa205d8f4748944916a27c65a0ffbe33723121a8fd4b1f5a",
+              "revision": 5,
+              "seq": 12,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "grow"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "249b07e3d66cc69309790f7d268d7f0cb26228695dd6366f0d17c924dc166acc",
+              "staleAfter": "249b07e3d66cc69309790f7d268d7f0cb26228695dd6366f0d17c924dc166acc",
+              "revision": 21,
+              "seq": 52,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "0c1d9ae4956f502146302c6ea70b21971800d6cb86b0f53512d1644fd06c2e76",
+              "staleAfter": "0c1d9ae4956f502146302c6ea70b21971800d6cb86b0f53512d1644fd06c2e76",
+              "revision": 24,
+              "seq": 55,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "spend"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "7b1d5a004859c43847c79a6070b8d892c27128eb2e5211e8a75aabc074f06efd",
+              "staleAfter": "7b1d5a004859c43847c79a6070b8d892c27128eb2e5211e8a75aabc074f06efd",
+              "revision": 25,
+              "seq": 56,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "208fe35eca63a3a33d4f82e3e36e6ce8e47ba63da6fa12f6a9cecc79815f1aa9",
+              "staleAfter": "208fe35eca63a3a33d4f82e3e36e6ce8e47ba63da6fa12f6a9cecc79815f1aa9",
+              "revision": 41,
+              "seq": 70,
+              "actor": 0,
+              "skillId": "sk-16133",
+              "branch": "raid"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "839434f0beb5e9b1069ffcb267eb9cad9d6b0c1f6623a1a45c4e67de0ad20b11",
+              "staleAfter": "839434f0beb5e9b1069ffcb267eb9cad9d6b0c1f6623a1a45c4e67de0ad20b11",
+              "revision": 45,
+              "seq": 78,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "grow"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "4682f3700fd581e4008e4752c934e2c870fb107198f127ca936a6f50b6a3b2c1",
+              "staleAfter": "4682f3700fd581e4008e4752c934e2c870fb107198f127ca936a6f50b6a3b2c1",
+              "revision": 59,
+              "seq": 101,
+              "actor": 0,
+              "skillId": "sk-16133",
+              "branch": "raid"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "9750a1e67fde30b3af406571e1545473823f08049d015b6f7d2dd79f5c1fde6b",
+              "staleAfter": "9750a1e67fde30b3af406571e1545473823f08049d015b6f7d2dd79f5c1fde6b",
+              "revision": 66,
+              "seq": 126,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "fb8c045d99c55c789c6edd8484c1fbc0eee3238d84d094e4d8295a171e688ea9",
+              "staleAfter": "fb8c045d99c55c789c6edd8484c1fbc0eee3238d84d094e4d8295a171e688ea9",
+              "revision": 68,
+              "seq": 133,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "grow"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "181d4b22a7684cbd5569691f77bacf648d87f0f27e05d03c7c791de13137bc5c",
+              "staleAfter": "181d4b22a7684cbd5569691f77bacf648d87f0f27e05d03c7c791de13137bc5c",
+              "revision": 72,
+              "seq": 144,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "e4a1ac73d2071eabda0d397bbe15fa7ffa7908c6c143638c8bb24d8799faddb2",
+              "staleAfter": "e4a1ac73d2071eabda0d397bbe15fa7ffa7908c6c143638c8bb24d8799faddb2",
+              "revision": 78,
+              "seq": 151,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "grow"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "bef6ab065d31c26923e183058d9dad90f2e70c1b023e6a4630dbc74a49d345bd",
+              "staleAfter": "bef6ab065d31c26923e183058d9dad90f2e70c1b023e6a4630dbc74a49d345bd",
+              "revision": 83,
+              "seq": 159,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "spend"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "bef6ab065d31c26923e183058d9dad90f2e70c1b023e6a4630dbc74a49d345bd",
+              "staleAfter": "bef6ab065d31c26923e183058d9dad90f2e70c1b023e6a4630dbc74a49d345bd",
+              "revision": 83,
+              "seq": 160,
+              "actor": 0,
+              "skillId": "sk-16134",
+              "branch": "draw"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "696ceb1ac85d3741967081beaecf19a19490b40e1096afad39e48e97935e753a",
+              "staleAfter": "696ceb1ac85d3741967081beaecf19a19490b40e1096afad39e48e97935e753a",
+              "revision": 84,
+              "seq": 161,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "6d7b120ce87dda64adc40c630685b63853d0f4b7223ecb3018284397815c7e6c",
+              "staleAfter": "6d7b120ce87dda64adc40c630685b63853d0f4b7223ecb3018284397815c7e6c",
+              "revision": 85,
+              "seq": 164,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "f7e34a49503461ed433211e7b969e15a5312a0e82b955cde358d0710703f8836",
+              "staleAfter": "f7e34a49503461ed433211e7b969e15a5312a0e82b955cde358d0710703f8836",
+              "revision": 86,
+              "seq": 167,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "1f67baf30e280ccc9c951d8afeb7551d0f0b693c79f87b98e188c1d50c1bc5c2",
+              "staleAfter": "1f67baf30e280ccc9c951d8afeb7551d0f0b693c79f87b98e188c1d50c1bc5c2",
+              "revision": 87,
+              "seq": 170,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "4d9293fdb8c4099342491d2ba51f3d41cb4e1c34c3bdcf1076d26d1c6a26211c",
+              "staleAfter": "4d9293fdb8c4099342491d2ba51f3d41cb4e1c34c3bdcf1076d26d1c6a26211c",
+              "revision": 108,
+              "seq": 196,
+              "actor": 0,
+              "skillId": "sk-16133",
+              "branch": "raid"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "65ca33209b4f515e4bfb06d70333689ccf6059871553abe923e85bdc358d6da3",
+              "staleAfter": "65ca33209b4f515e4bfb06d70333689ccf6059871553abe923e85bdc358d6da3",
+              "revision": 111,
+              "seq": 203,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "grow"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "61ffd5dbea6f1869c1cfeffc9280505e1ac2affb91fc443199d7d08e8922f6d5",
+              "staleAfter": "61ffd5dbea6f1869c1cfeffc9280505e1ac2affb91fc443199d7d08e8922f6d5",
+              "revision": 121,
+              "seq": 240,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "40db9e2d5035ae9020fafdbeb517aea2c895a6189ad2a1d139a901ee9af04455",
+              "staleAfter": "40db9e2d5035ae9020fafdbeb517aea2c895a6189ad2a1d139a901ee9af04455",
+              "revision": 122,
+              "seq": 247,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "grow"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "2ecf551cb1a68f3b179ff2b57054efb9d69caef72e9ae15f4facb2edeaab3c63",
+              "staleAfter": "2ecf551cb1a68f3b179ff2b57054efb9d69caef72e9ae15f4facb2edeaab3c63",
+              "revision": 124,
+              "seq": 256,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "e7b46277cc0d5d6d081f4def1297ec34183930b17ceef600a7c53c2790f02528",
+              "staleAfter": "e7b46277cc0d5d6d081f4def1297ec34183930b17ceef600a7c53c2790f02528",
+              "revision": 128,
+              "seq": 264,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "grow"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "77a5eddb0bdcc656f14fdca60207e2b5b064c41cd4b400ccd444aef61620cee7",
+              "staleAfter": "77a5eddb0bdcc656f14fdca60207e2b5b064c41cd4b400ccd444aef61620cee7",
+              "revision": 140,
+              "seq": 305,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "0ab14b4e344718c3f1ba10e5016da35b198a39cd7d9b161739ee7d4b570a29c6",
+              "staleAfter": "0ab14b4e344718c3f1ba10e5016da35b198a39cd7d9b161739ee7d4b570a29c6",
+              "revision": 141,
+              "seq": 312,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "grow"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "15062dfa0b4b5ddae7a045d2b97efb5b3608f1e5fa867bad3feb884f96f5dc02",
+              "staleAfter": "15062dfa0b4b5ddae7a045d2b97efb5b3608f1e5fa867bad3feb884f96f5dc02",
+              "revision": 143,
+              "seq": 322,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "108858ab705138246ef4f07c4ef5c9363d687f208b4065394f0b54ada4322db6",
+              "staleAfter": "108858ab705138246ef4f07c4ef5c9363d687f208b4065394f0b54ada4322db6",
+              "revision": 144,
+              "seq": 327,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "grow"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "41baf7e1f34a3eb99897782cc25f8bfb02776b32961755c67bcc88e92b91a32d",
+              "staleAfter": "41baf7e1f34a3eb99897782cc25f8bfb02776b32961755c67bcc88e92b91a32d",
+              "revision": 152,
+              "seq": 364,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "eea88f1a357c188818e2c306ffaba69f6e0cddefa00d6ea716b89d0075448cd4",
+              "staleAfter": "eea88f1a357c188818e2c306ffaba69f6e0cddefa00d6ea716b89d0075448cd4",
+              "revision": 154,
+              "seq": 372,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "grow"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "072426447eb10550d4ecfb34bfe23a5eb7e10bb12ab9a1cb3ac9701513a7805f",
+              "staleAfter": "072426447eb10550d4ecfb34bfe23a5eb7e10bb12ab9a1cb3ac9701513a7805f",
+              "revision": 174,
+              "seq": 439,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "072426447eb10550d4ecfb34bfe23a5eb7e10bb12ab9a1cb3ac9701513a7805f",
+              "staleAfter": "072426447eb10550d4ecfb34bfe23a5eb7e10bb12ab9a1cb3ac9701513a7805f",
+              "revision": 174,
+              "seq": 443,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "grow"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "4e6e511feb2e16ab11ebaaa5ebb619d284717e73c501628df055abd2a6dbe34d",
+              "staleAfter": "4e6e511feb2e16ab11ebaaa5ebb619d284717e73c501628df055abd2a6dbe34d",
+              "revision": 187,
+              "seq": 484,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "8b3445230ebb1e62a27a2730ac1c8b48eceb9fbd824346b160004fae4c7a587d",
+              "staleAfter": "8b3445230ebb1e62a27a2730ac1c8b48eceb9fbd824346b160004fae4c7a587d",
+              "revision": 190,
+              "seq": 494,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "grow"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "51fde35ee9bea63adc0792fbf72fdd44085133af2a7e7e2bddfb9baf20a0442b",
+              "staleAfter": "51fde35ee9bea63adc0792fbf72fdd44085133af2a7e7e2bddfb9baf20a0442b",
+              "revision": 197,
+              "seq": 501,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "spend"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "51fde35ee9bea63adc0792fbf72fdd44085133af2a7e7e2bddfb9baf20a0442b",
+              "staleAfter": "51fde35ee9bea63adc0792fbf72fdd44085133af2a7e7e2bddfb9baf20a0442b",
+              "revision": 197,
+              "seq": 502,
+              "actor": 0,
+              "skillId": "sk-16134",
+              "branch": "draw"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "51fde35ee9bea63adc0792fbf72fdd44085133af2a7e7e2bddfb9baf20a0442b",
+              "staleAfter": "51fde35ee9bea63adc0792fbf72fdd44085133af2a7e7e2bddfb9baf20a0442b",
+              "revision": 197,
+              "seq": 503,
+              "actor": 0,
+              "skillId": "sk-16134",
+              "branch": "counter"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "51fde35ee9bea63adc0792fbf72fdd44085133af2a7e7e2bddfb9baf20a0442b",
+              "staleAfter": "51fde35ee9bea63adc0792fbf72fdd44085133af2a7e7e2bddfb9baf20a0442b",
+              "revision": 197,
+              "seq": 504,
+              "actor": 0,
+              "skillId": "sk-16134",
+              "branch": "harvest"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "fc7e4524fa00409406bd092e8d4e60737599d743163aa91e5b0d1f28ac29dc5e",
+              "staleAfter": "fc7e4524fa00409406bd092e8d4e60737599d743163aa91e5b0d1f28ac29dc5e",
+              "revision": 198,
+              "seq": 505,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "ab6c97c812781d761b715cdfd5fe6a73ad9adaec004c1c04d80e5be50daac97d",
+              "staleAfter": "ab6c97c812781d761b715cdfd5fe6a73ad9adaec004c1c04d80e5be50daac97d",
+              "revision": 201,
+              "seq": 508,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "b6f98ea243ce330a67665bf021ade8e4322018d4f003b76f87f954e8f03a5f88",
+              "staleAfter": "b6f98ea243ce330a67665bf021ade8e4322018d4f003b76f87f954e8f03a5f88",
+              "revision": 204,
+              "seq": 514,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "a0fc50eef1e4f031a1b29416a59db174480bf7d9f0ecc3e18863a253c2b7870e",
+              "staleAfter": "a0fc50eef1e4f031a1b29416a59db174480bf7d9f0ecc3e18863a253c2b7870e",
+              "revision": 208,
+              "seq": 519,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "76cf322878984f6b413cdba3785c79be431ca95b2fba72919f2d1e1bbfd1f7f3",
+              "staleAfter": "76cf322878984f6b413cdba3785c79be431ca95b2fba72919f2d1e1bbfd1f7f3",
+              "revision": 209,
+              "seq": 522,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "e6c19471c7977772f38b0e330e5f585cafbc2b53b81818780d8b9ada3dd73965",
+              "staleAfter": "e6c19471c7977772f38b0e330e5f585cafbc2b53b81818780d8b9ada3dd73965",
+              "revision": 210,
+              "seq": 525,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "5a0326223d0878442beeaccc65c8687991e520967b85a21f3fdd07d5452f6c60",
+              "staleAfter": "5a0326223d0878442beeaccc65c8687991e520967b85a21f3fdd07d5452f6c60",
+              "revision": 213,
+              "seq": 528,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "60d36a5fae759c4fcff5e360ac0108e3773704bfe6129a650848a3969de947bc",
+              "staleAfter": "60d36a5fae759c4fcff5e360ac0108e3773704bfe6129a650848a3969de947bc",
+              "revision": 214,
+              "seq": 531,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "66605e4951e11f25487b3f12b6ce4ae7e6fa30cfbc3d6e03779d282c5a1ba9ca",
+              "staleAfter": "66605e4951e11f25487b3f12b6ce4ae7e6fa30cfbc3d6e03779d282c5a1ba9ca",
+              "revision": 219,
+              "seq": 538,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "a775c77128f46d0ee09ee9d9ed41ca5d5e4030982ebc9a921ab52daff9107498",
+              "staleAfter": "a775c77128f46d0ee09ee9d9ed41ca5d5e4030982ebc9a921ab52daff9107498",
+              "revision": 225,
+              "seq": 542,
+              "actor": 0,
+              "skillId": "sk-16133",
+              "branch": "raid"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "a775c77128f46d0ee09ee9d9ed41ca5d5e4030982ebc9a921ab52daff9107498",
+              "staleAfter": "a775c77128f46d0ee09ee9d9ed41ca5d5e4030982ebc9a921ab52daff9107498",
+              "revision": 225,
+              "seq": 543,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "e9d99e19cdc5608a2d656df7f61b783bdc70599b704b8c766e9ea42a8f46de27",
+              "staleAfter": "e9d99e19cdc5608a2d656df7f61b783bdc70599b704b8c766e9ea42a8f46de27",
+              "revision": 251,
+              "seq": 605,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "ff7333111c5087fc3a1bb03256eb8f010411694690d1471be3f798ad64369d5c",
+              "staleAfter": "ff7333111c5087fc3a1bb03256eb8f010411694690d1471be3f798ad64369d5c",
+              "revision": 261,
+              "seq": 620,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "spend"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "ff7333111c5087fc3a1bb03256eb8f010411694690d1471be3f798ad64369d5c",
+              "staleAfter": "ff7333111c5087fc3a1bb03256eb8f010411694690d1471be3f798ad64369d5c",
+              "revision": 261,
+              "seq": 621,
+              "actor": 0,
+              "skillId": "sk-16134",
+              "branch": "draw"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "ff7333111c5087fc3a1bb03256eb8f010411694690d1471be3f798ad64369d5c",
+              "staleAfter": "ff7333111c5087fc3a1bb03256eb8f010411694690d1471be3f798ad64369d5c",
+              "revision": 261,
+              "seq": 622,
+              "actor": 0,
+              "skillId": "sk-16134",
+              "branch": "counter"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "ff7333111c5087fc3a1bb03256eb8f010411694690d1471be3f798ad64369d5c",
+              "staleAfter": "ff7333111c5087fc3a1bb03256eb8f010411694690d1471be3f798ad64369d5c",
+              "revision": 261,
+              "seq": 623,
+              "actor": 0,
+              "skillId": "sk-16134",
+              "branch": "harvest"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "544bacb12239f9a825f00cef1e9b4381d592c43973236a281fcbf43b4bb840ed",
+              "staleAfter": "544bacb12239f9a825f00cef1e9b4381d592c43973236a281fcbf43b4bb840ed",
+              "revision": 262,
+              "seq": 624,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "51e1a541037c9f67ec866835b87deac071f7aa8f7823a970a7c4ca747f61b7ea",
+              "staleAfter": "51e1a541037c9f67ec866835b87deac071f7aa8f7823a970a7c4ca747f61b7ea",
+              "revision": 267,
+              "seq": 632,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "b9c34b21f88992090e8d320a10db58ac31b5336a4302123aaec6479d774df978",
+              "staleAfter": "b9c34b21f88992090e8d320a10db58ac31b5336a4302123aaec6479d774df978",
+              "revision": 273,
+              "seq": 637,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "dc92b5e75eb706d6f00ab4448300a1c53ec4625fb85b92ddfd59b5690c3cc04a",
+              "staleAfter": "dc92b5e75eb706d6f00ab4448300a1c53ec4625fb85b92ddfd59b5690c3cc04a",
+              "revision": 275,
+              "seq": 641,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "711a2003ebcd3df8b701daa9efaa5526abf941f019dd3bd09873735141047786",
+              "staleAfter": "711a2003ebcd3df8b701daa9efaa5526abf941f019dd3bd09873735141047786",
+              "revision": 281,
+              "seq": 648,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "652ae7eb007dbf1fd0ad4910b71fe071e8d5f67a70230f0c3bc29807f7096030",
+              "staleAfter": "652ae7eb007dbf1fd0ad4910b71fe071e8d5f67a70230f0c3bc29807f7096030",
+              "revision": 282,
+              "seq": 650,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "faf876e8c68f94b59fe113f6f7c1f8443d508c253890f497b822b62f0af43755",
+              "staleAfter": "faf876e8c68f94b59fe113f6f7c1f8443d508c253890f497b822b62f0af43755",
+              "revision": 284,
+              "seq": 653,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "36d496c975b62ee4c0a10191e9349383fac632ac178b29d99df98a71cbada8cb",
+              "staleAfter": "36d496c975b62ee4c0a10191e9349383fac632ac178b29d99df98a71cbada8cb",
+              "revision": 286,
+              "seq": 656,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "248ff5a97c4d03a9663d2f9732e2f98dc0e02df6b35911d6220688806e4a8d9c",
+              "staleAfter": "248ff5a97c4d03a9663d2f9732e2f98dc0e02df6b35911d6220688806e4a8d9c",
+              "revision": 291,
+              "seq": 660,
+              "actor": 0,
+              "skillId": "sk-16133",
+              "branch": "raid"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "248ff5a97c4d03a9663d2f9732e2f98dc0e02df6b35911d6220688806e4a8d9c",
+              "staleAfter": "248ff5a97c4d03a9663d2f9732e2f98dc0e02df6b35911d6220688806e4a8d9c",
+              "revision": 291,
+              "seq": 661,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "9cd82f67616013ec0e1295d46be4fa70c8453e51a4c88d257b554637a9bf0765",
+              "staleAfter": "9cd82f67616013ec0e1295d46be4fa70c8453e51a4c88d257b554637a9bf0765",
+              "revision": 310,
+              "seq": 714,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "ba55eaeb41c8742a03522aa6506ac41c96e3a4dd7cfa37caf3c5ac06732012a8",
+              "staleAfter": "ba55eaeb41c8742a03522aa6506ac41c96e3a4dd7cfa37caf3c5ac06732012a8",
+              "revision": 311,
+              "seq": 716,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "5407356c3ee4f0edd31935d068de4991943379690fd07ac99f9703c225d16b33",
+              "staleAfter": "5407356c3ee4f0edd31935d068de4991943379690fd07ac99f9703c225d16b33",
+              "revision": 318,
+              "seq": 746,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "4d67b58773e6fcfeff00d6c483ba00bf1d334b8d237252e876031d5851e1eaea",
+              "staleAfter": "4d67b58773e6fcfeff00d6c483ba00bf1d334b8d237252e876031d5851e1eaea",
+              "revision": 321,
+              "seq": 756,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "grow"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "8e741d82d2bcb64b4544baf5800b1d21ae538661051261c51e5a9380b027f853",
+              "staleAfter": "8e741d82d2bcb64b4544baf5800b1d21ae538661051261c51e5a9380b027f853",
+              "revision": 324,
+              "seq": 767,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "8e741d82d2bcb64b4544baf5800b1d21ae538661051261c51e5a9380b027f853",
+              "staleAfter": "8e741d82d2bcb64b4544baf5800b1d21ae538661051261c51e5a9380b027f853",
+              "revision": 324,
+              "seq": 771,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "grow"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "2079fdb2c83ad26d792b80a7546576103e4f099f647959863c77302285b37cee",
+              "staleAfter": "2079fdb2c83ad26d792b80a7546576103e4f099f647959863c77302285b37cee",
+              "revision": 327,
+              "seq": 782,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "4ace480713561983a5c33530138ac83c260c933309b42a86a9341cdf3a25e6c2",
+              "staleAfter": "4ace480713561983a5c33530138ac83c260c933309b42a86a9341cdf3a25e6c2",
+              "revision": 331,
+              "seq": 788,
+              "actor": 0,
+              "skillId": "sk-16133",
+              "branch": "raid"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "d3c9b8cb36282735b9f92fe575e22e8212bfed448b33e7afbac261afddbcee0d",
+              "staleAfter": "d3c9b8cb36282735b9f92fe575e22e8212bfed448b33e7afbac261afddbcee0d",
+              "revision": 333,
+              "seq": 795,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "grow"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "b12421aef4e78b8112f2043e2a47f9bfb135329e8b5b784a0f17b1da922308bd",
+              "staleAfter": "b12421aef4e78b8112f2043e2a47f9bfb135329e8b5b784a0f17b1da922308bd",
+              "revision": 351,
+              "seq": 830,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "spend"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "b12421aef4e78b8112f2043e2a47f9bfb135329e8b5b784a0f17b1da922308bd",
+              "staleAfter": "b12421aef4e78b8112f2043e2a47f9bfb135329e8b5b784a0f17b1da922308bd",
+              "revision": 351,
+              "seq": 831,
+              "actor": 0,
+              "skillId": "sk-16134",
+              "branch": "draw"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "962eb8dbe0639d82f33c4567a2ab06de9256a9ca34771312fa645d12245b5f83",
+              "staleAfter": "962eb8dbe0639d82f33c4567a2ab06de9256a9ca34771312fa645d12245b5f83",
+              "revision": 352,
+              "seq": 832,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "4d41f3080793ccd476b069dab32c424f39a951e6a192b6678ac040eec4303da4",
+              "staleAfter": "4d41f3080793ccd476b069dab32c424f39a951e6a192b6678ac040eec4303da4",
+              "revision": 353,
+              "seq": 835,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "40cc966a27c7fba258f568e858dd5ce213f8cadbd18c8684889db9f2c44a66ac",
+              "staleAfter": "40cc966a27c7fba258f568e858dd5ce213f8cadbd18c8684889db9f2c44a66ac",
+              "revision": 356,
+              "seq": 843,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "3b2b18f533f1144cbee54db39ad99b2d6d65accaa38946aab32c998f54314cb0",
+              "staleAfter": "3b2b18f533f1144cbee54db39ad99b2d6d65accaa38946aab32c998f54314cb0",
+              "revision": 358,
+              "seq": 846,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "4d18d654de3636f55d0a5c38afbf700be6df4419db10ea6071cc62a44ef458c9",
+              "staleAfter": "4d18d654de3636f55d0a5c38afbf700be6df4419db10ea6071cc62a44ef458c9",
+              "revision": 360,
+              "seq": 849,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "33dcc8137b32ddd193bd6c5da38255efa6927f41603ee7a5886964918ac5bde3",
+              "staleAfter": "33dcc8137b32ddd193bd6c5da38255efa6927f41603ee7a5886964918ac5bde3",
+              "revision": 363,
+              "seq": 853,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "7ea935e5a78cf833c6a86b3b44c217befd039886d0640219793665cb89dbc8bd",
+              "staleAfter": "7ea935e5a78cf833c6a86b3b44c217befd039886d0640219793665cb89dbc8bd",
+              "revision": 366,
+              "seq": 857,
+              "actor": 0,
+              "skillId": "sk-16133",
+              "branch": "raid"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "7ea935e5a78cf833c6a86b3b44c217befd039886d0640219793665cb89dbc8bd",
+              "staleAfter": "7ea935e5a78cf833c6a86b3b44c217befd039886d0640219793665cb89dbc8bd",
+              "revision": 366,
+              "seq": 858,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "07f1b2449947e34fc698904c328673adcf35e9d879d833a8d674900b4c0efc69",
+              "staleAfter": "07f1b2449947e34fc698904c328673adcf35e9d879d833a8d674900b4c0efc69",
+              "revision": 382,
+              "seq": 896,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "spend"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "07f1b2449947e34fc698904c328673adcf35e9d879d833a8d674900b4c0efc69",
+              "staleAfter": "07f1b2449947e34fc698904c328673adcf35e9d879d833a8d674900b4c0efc69",
+              "revision": 382,
+              "seq": 897,
+              "actor": 0,
+              "skillId": "sk-16134",
+              "branch": "draw"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "40e0d098a13158bdf10712323443c0823f0540c3b4d6705c4ba4264cb2d9076f",
+              "staleAfter": "40e0d098a13158bdf10712323443c0823f0540c3b4d6705c4ba4264cb2d9076f",
+              "revision": 383,
+              "seq": 898,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "6e9e4d717730d71026874966c6a3f9f28c4776e8a835a785f5965b1515d4eaf1",
+              "staleAfter": "6e9e4d717730d71026874966c6a3f9f28c4776e8a835a785f5965b1515d4eaf1",
+              "revision": 384,
+              "seq": 900,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "5371ab230b1a9d3ca40133ef1b914d85884876bcafad901d044fcf3a3168a22e",
+              "staleAfter": "5371ab230b1a9d3ca40133ef1b914d85884876bcafad901d044fcf3a3168a22e",
+              "revision": 385,
+              "seq": 903,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "730dd6b7e92d18fb41af84d13f562b7257a0b5a775ebd14f362d8e990050d6ee",
+              "staleAfter": "730dd6b7e92d18fb41af84d13f562b7257a0b5a775ebd14f362d8e990050d6ee",
+              "revision": 391,
+              "seq": 913,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "4d60c903e3925cafdcd2d785d45fffe50e80ac237f7a259ed4b39644f34a3eb1",
+              "staleAfter": "4d60c903e3925cafdcd2d785d45fffe50e80ac237f7a259ed4b39644f34a3eb1",
+              "revision": 395,
+              "seq": 916,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "48308e02332fa4b5864d870cf5f002ece64853256fc1ea2753f3054d0b65555e",
+              "staleAfter": "48308e02332fa4b5864d870cf5f002ece64853256fc1ea2753f3054d0b65555e",
+              "revision": 399,
+              "seq": 919,
+              "actor": 0,
+              "skillId": "sk-16133",
+              "branch": "raid"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "48308e02332fa4b5864d870cf5f002ece64853256fc1ea2753f3054d0b65555e",
+              "staleAfter": "48308e02332fa4b5864d870cf5f002ece64853256fc1ea2753f3054d0b65555e",
+              "revision": 399,
+              "seq": 920,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "c334587a23f604d32e2fbf7d8cd099753df5ec5a2f7fa3ebf3e510ea0911150b",
+              "staleAfter": "c334587a23f604d32e2fbf7d8cd099753df5ec5a2f7fa3ebf3e510ea0911150b",
+              "revision": 415,
+              "seq": 955,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "spend"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "c334587a23f604d32e2fbf7d8cd099753df5ec5a2f7fa3ebf3e510ea0911150b",
+              "staleAfter": "c334587a23f604d32e2fbf7d8cd099753df5ec5a2f7fa3ebf3e510ea0911150b",
+              "revision": 415,
+              "seq": 956,
+              "actor": 0,
+              "skillId": "sk-16134",
+              "branch": "draw"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "c334587a23f604d32e2fbf7d8cd099753df5ec5a2f7fa3ebf3e510ea0911150b",
+              "staleAfter": "c334587a23f604d32e2fbf7d8cd099753df5ec5a2f7fa3ebf3e510ea0911150b",
+              "revision": 415,
+              "seq": 957,
+              "actor": 0,
+              "skillId": "sk-16134",
+              "branch": "counter"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "495f0b530b3b12e22807f2d9c3d981d6471d6cadaa3140fe44c6d96a67228072",
+              "staleAfter": "495f0b530b3b12e22807f2d9c3d981d6471d6cadaa3140fe44c6d96a67228072",
+              "revision": 416,
+              "seq": 958,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "ce227d191c8c0fcb53d2d2790ccbf7c003a96d934f5c32a5e03804e00d1914c8",
+              "staleAfter": "ce227d191c8c0fcb53d2d2790ccbf7c003a96d934f5c32a5e03804e00d1914c8",
+              "revision": 420,
+              "seq": 965,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "5e1c89aa19246228f2d0e2c7fd01d7dd446cb2df27b8e5871892ba01fe03ce64",
+              "staleAfter": "5e1c89aa19246228f2d0e2c7fd01d7dd446cb2df27b8e5871892ba01fe03ce64",
+              "revision": 424,
+              "seq": 968,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "316b7f2e1bca7669b4c5534f9ff4b31b11c8e64eeaab808597e4314e081044c1",
+              "staleAfter": "316b7f2e1bca7669b4c5534f9ff4b31b11c8e64eeaab808597e4314e081044c1",
+              "revision": 426,
+              "seq": 970,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "19a955ef51445d1bd82c2090b83532be02ed2f63d9f7d495732d2977e390b273",
+              "staleAfter": "19a955ef51445d1bd82c2090b83532be02ed2f63d9f7d495732d2977e390b273",
+              "revision": 427,
+              "seq": 972,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "223c1abf558d454e9bf085dcc35ec3a3b2d792306a97ab9bff76333c530a3f1f",
+              "staleAfter": "223c1abf558d454e9bf085dcc35ec3a3b2d792306a97ab9bff76333c530a3f1f",
+              "revision": 429,
+              "seq": 975,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "443226b974d24625685369af7511918aa89e08b1bcd15921a73f73f03df7f82a",
+              "staleAfter": "443226b974d24625685369af7511918aa89e08b1bcd15921a73f73f03df7f82a",
+              "revision": 431,
+              "seq": 978,
+              "actor": 0,
+              "skillId": "sk-16133",
+              "branch": "raid"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "443226b974d24625685369af7511918aa89e08b1bcd15921a73f73f03df7f82a",
+              "staleAfter": "443226b974d24625685369af7511918aa89e08b1bcd15921a73f73f03df7f82a",
+              "revision": 431,
+              "seq": 979,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "db9fba9fd64f9929841b17d4759ce9297165ce86d2da5b2ac82017fa24862b24",
+              "staleAfter": "db9fba9fd64f9929841b17d4759ce9297165ce86d2da5b2ac82017fa24862b24",
+              "revision": 446,
+              "seq": 1025,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "spend"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "db9fba9fd64f9929841b17d4759ce9297165ce86d2da5b2ac82017fa24862b24",
+              "staleAfter": "db9fba9fd64f9929841b17d4759ce9297165ce86d2da5b2ac82017fa24862b24",
+              "revision": 446,
+              "seq": 1026,
+              "actor": 0,
+              "skillId": "sk-16134",
+              "branch": "draw"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "db9fba9fd64f9929841b17d4759ce9297165ce86d2da5b2ac82017fa24862b24",
+              "staleAfter": "db9fba9fd64f9929841b17d4759ce9297165ce86d2da5b2ac82017fa24862b24",
+              "revision": 446,
+              "seq": 1027,
+              "actor": 0,
+              "skillId": "sk-16134",
+              "branch": "counter"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "db9fba9fd64f9929841b17d4759ce9297165ce86d2da5b2ac82017fa24862b24",
+              "staleAfter": "db9fba9fd64f9929841b17d4759ce9297165ce86d2da5b2ac82017fa24862b24",
+              "revision": 446,
+              "seq": 1028,
+              "actor": 0,
+              "skillId": "sk-16134",
+              "branch": "harvest"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "a0e61c30352d8cf1a53fb0d04c58c69ea11425d7f692c01d4c2aee3e364f659a",
+              "staleAfter": "a0e61c30352d8cf1a53fb0d04c58c69ea11425d7f692c01d4c2aee3e364f659a",
+              "revision": 447,
+              "seq": 1029,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "af513c8f04e1312935eeccbf339e9c652ee95cc3be4af999f764f48bcd55b461",
+              "staleAfter": "af513c8f04e1312935eeccbf339e9c652ee95cc3be4af999f764f48bcd55b461",
+              "revision": 448,
+              "seq": 1031,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "e1c91d4f824c867c9d748475860ba0cc9ef38989a3235a36e53e9bf642c790b3",
+              "staleAfter": "e1c91d4f824c867c9d748475860ba0cc9ef38989a3235a36e53e9bf642c790b3",
+              "revision": 453,
+              "seq": 1041,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "099b617a1cb10d738c80f02980635bb3f348e3eb19cd4d7131dd853c10c81dd2",
+              "staleAfter": "099b617a1cb10d738c80f02980635bb3f348e3eb19cd4d7131dd853c10c81dd2",
+              "revision": 456,
+              "seq": 1044,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            }
+          ]
+        }
+      ],
+      "playback": "pending",
+      "traceInterpretation": "仅公开技能事件、存档和轨迹摘要。stale 为发动前提交过期指令的存档摘要。拒绝语义反例另见逐技能测试。"
+    },
+    "ranked": {
+      "applicable": true,
+      "scenario": "contest-pairs-2026-s12-h3-msgs-16130-classic",
+      "appDraft": {
+        "clock": 4,
+        "option": 3,
+        "displayName": "势邓艾",
+        "selectedVersionKey": "msgs-16130-classic"
+      },
+      "appSkills": [
+        "[sk-16132] msgs-16130-classic 排位 · spend",
+        "[sk-16133] msgs-16130-classic 排位 · raid",
+        "[sk-16134] msgs-16130-classic 排位 · draw"
+      ],
+      "missing": [],
+      "branchCoverage": "observed",
+      "matches": [
+        {
+          "seed": 4,
+          "variant": 0,
+          "restoreBefore": "305e348a3e0ff8c8a0cced79fe05c9e87c2362605469779c0db7a1c2d07f29b9",
+          "restoreAfter": "305e348a3e0ff8c8a0cced79fe05c9e87c2362605469779c0db7a1c2d07f29b9",
+          "traceSha256": "ead7d6e6101c73a186f2e325a6e9541ee7874cd97f895f08161cfb7053eefcab",
+          "leanAccepted": true,
+          "negativeRejected": true,
+          "moves": 260,
+          "result": 0,
+          "winners": [
+            0,
+            3
+          ],
+          "events": [
+            {
+              "source": "printed",
+              "staleBefore": "1e1996916825e594f852eb31cdb1b243bed10d0293b36e149e3bcd8a8e27a261",
+              "staleAfter": "1e1996916825e594f852eb31cdb1b243bed10d0293b36e149e3bcd8a8e27a261",
+              "revision": 4,
+              "seq": 10,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "grow"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "bbc8d31df7b205c7bad2f873895266218b27f94cad0e618b3448ceb7f9e0f106",
+              "staleAfter": "bbc8d31df7b205c7bad2f873895266218b27f94cad0e618b3448ceb7f9e0f106",
+              "revision": 5,
+              "seq": 17,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "2c392eb14b929f80903ab2c82961f7cd88f0f4dc10b8d84d8da20dac779f2e3e",
+              "staleAfter": "2c392eb14b929f80903ab2c82961f7cd88f0f4dc10b8d84d8da20dac779f2e3e",
+              "revision": 8,
+              "seq": 19,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "spend"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "49a6225e32bde19e97384d30a8e2840ba9b3e0bec4bf37a6f0e509e5ff3e23f5",
+              "staleAfter": "49a6225e32bde19e97384d30a8e2840ba9b3e0bec4bf37a6f0e509e5ff3e23f5",
+              "revision": 9,
+              "seq": 20,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "a190208677c22ade8a6aaff6b694da629637ad0e2df0c93da5d7f3dabdd55e6d",
+              "staleAfter": "a190208677c22ade8a6aaff6b694da629637ad0e2df0c93da5d7f3dabdd55e6d",
+              "revision": 22,
+              "seq": 33,
+              "actor": 0,
+              "skillId": "sk-16133",
+              "branch": "raid"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "4e0575de7424bd36c7e92601e85b95880d37364966c6951b5ce366603840d0cc",
+              "staleAfter": "4e0575de7424bd36c7e92601e85b95880d37364966c6951b5ce366603840d0cc",
+              "revision": 25,
+              "seq": 40,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "grow"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "25b7b74e68dc21856f597d5777b00d134d3c62774e1a3114342f13aac3970a1a",
+              "staleAfter": "25b7b74e68dc21856f597d5777b00d134d3c62774e1a3114342f13aac3970a1a",
+              "revision": 30,
+              "seq": 51,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "db5bbc99192da1e613999db362fa1772ce90f712912db4c1a5e91b573870dd63",
+              "staleAfter": "db5bbc99192da1e613999db362fa1772ce90f712912db4c1a5e91b573870dd63",
+              "revision": 35,
+              "seq": 59,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "grow"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "46672d2d63fa2b396a54837b86ec3e02ad4b1de91e002971898078a10e1c96c9",
+              "staleAfter": "46672d2d63fa2b396a54837b86ec3e02ad4b1de91e002971898078a10e1c96c9",
+              "revision": 61,
+              "seq": 107,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "spend"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "c20891713a4d324a83224531dc05465c2510dd6197fcb76e3430a30677851f3e",
+              "staleAfter": "c20891713a4d324a83224531dc05465c2510dd6197fcb76e3430a30677851f3e",
+              "revision": 62,
+              "seq": 108,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "9a404519a2bf3f4bc4bf25f1411f39d39fb96a44d947f4620fd037b23bbc8cff",
+              "staleAfter": "9a404519a2bf3f4bc4bf25f1411f39d39fb96a44d947f4620fd037b23bbc8cff",
+              "revision": 63,
+              "seq": 110,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "e9c3965235a1c6245bfc466d342f5028b299109ca948d61a4b5b87dd5b6ab7fe",
+              "staleAfter": "e9c3965235a1c6245bfc466d342f5028b299109ca948d61a4b5b87dd5b6ab7fe",
+              "revision": 66,
+              "seq": 115,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "4d823c4eba770c05e6d76b987f69585d5c49929b70582d3786c663cf43ff32af",
+              "staleAfter": "4d823c4eba770c05e6d76b987f69585d5c49929b70582d3786c663cf43ff32af",
+              "revision": 77,
+              "seq": 128,
+              "actor": 0,
+              "skillId": "sk-16133",
+              "branch": "raid"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "82df7d2ee492eacc1b4a39ee62b3265f8adf17977e430e9f456beb2d41a7c90a",
+              "staleAfter": "82df7d2ee492eacc1b4a39ee62b3265f8adf17977e430e9f456beb2d41a7c90a",
+              "revision": 78,
+              "seq": 133,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "grow"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "766fb8682774b2a34e42ff4bb2badb80b374c00a7677c08e6b1b1554146bc449",
+              "staleAfter": "766fb8682774b2a34e42ff4bb2badb80b374c00a7677c08e6b1b1554146bc449",
+              "revision": 83,
+              "seq": 146,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "a6f747333633d83dbcf4590427adf6bf996aa45590089df7247f38bb2510f3ad",
+              "staleAfter": "a6f747333633d83dbcf4590427adf6bf996aa45590089df7247f38bb2510f3ad",
+              "revision": 84,
+              "seq": 151,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "grow"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "d574d02509b227efd641d6153eed4b58fd09ed23ed5d67b4d4cd120a0e63808e",
+              "staleAfter": "d574d02509b227efd641d6153eed4b58fd09ed23ed5d67b4d4cd120a0e63808e",
+              "revision": 101,
+              "seq": 184,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "spend"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "d574d02509b227efd641d6153eed4b58fd09ed23ed5d67b4d4cd120a0e63808e",
+              "staleAfter": "d574d02509b227efd641d6153eed4b58fd09ed23ed5d67b4d4cd120a0e63808e",
+              "revision": 101,
+              "seq": 185,
+              "actor": 0,
+              "skillId": "sk-16134",
+              "branch": "draw"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "6266bb2dd2b7c731a871e12c8d300d229a010e971bfce82790d592a1934b6b97",
+              "staleAfter": "6266bb2dd2b7c731a871e12c8d300d229a010e971bfce82790d592a1934b6b97",
+              "revision": 102,
+              "seq": 186,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "b8ac67aafe1905e920d1aaf7c47b53d6693d9870591511194fc1425ea33e42be",
+              "staleAfter": "b8ac67aafe1905e920d1aaf7c47b53d6693d9870591511194fc1425ea33e42be",
+              "revision": 103,
+              "seq": 189,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "d48f257f0892d26889c5ffa741faeea169f3b9b57a4672022b54b0262e755e2a",
+              "staleAfter": "d48f257f0892d26889c5ffa741faeea169f3b9b57a4672022b54b0262e755e2a",
+              "revision": 104,
+              "seq": 192,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "16789dadbb8a36ffd7be007efcbfbf83ac42cb43d324accefc477f939679eacd",
+              "staleAfter": "16789dadbb8a36ffd7be007efcbfbf83ac42cb43d324accefc477f939679eacd",
+              "revision": 106,
+              "seq": 196,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "cb6b9b6a466ef5674d5a0556e8b0b14c1c12c9afebb5a2059ebf34082ebf5e26",
+              "staleAfter": "cb6b9b6a466ef5674d5a0556e8b0b14c1c12c9afebb5a2059ebf34082ebf5e26",
+              "revision": 107,
+              "seq": 198,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "817a3aefa48f2d0e50fec87d52c63a92a13e961de3f66179edc09b99535ebfc8",
+              "staleAfter": "817a3aefa48f2d0e50fec87d52c63a92a13e961de3f66179edc09b99535ebfc8",
+              "revision": 110,
+              "seq": 202,
+              "actor": 0,
+              "skillId": "sk-16133",
+              "branch": "raid"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "fb24d660a42a448cfe4ff3c47d84ad36d98a519f185f003c7dd728fdd2d37ce2",
+              "staleAfter": "fb24d660a42a448cfe4ff3c47d84ad36d98a519f185f003c7dd728fdd2d37ce2",
+              "revision": 111,
+              "seq": 207,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "grow"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "5c2b8b3c33a2011e97f19fd114eca8252acc4e384610e918f01e93cfbe3509de",
+              "staleAfter": "5c2b8b3c33a2011e97f19fd114eca8252acc4e384610e918f01e93cfbe3509de",
+              "revision": 124,
+              "seq": 244,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "spend"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "5c2b8b3c33a2011e97f19fd114eca8252acc4e384610e918f01e93cfbe3509de",
+              "staleAfter": "5c2b8b3c33a2011e97f19fd114eca8252acc4e384610e918f01e93cfbe3509de",
+              "revision": 124,
+              "seq": 245,
+              "actor": 0,
+              "skillId": "sk-16134",
+              "branch": "draw"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "5c2b8b3c33a2011e97f19fd114eca8252acc4e384610e918f01e93cfbe3509de",
+              "staleAfter": "5c2b8b3c33a2011e97f19fd114eca8252acc4e384610e918f01e93cfbe3509de",
+              "revision": 124,
+              "seq": 246,
+              "actor": 0,
+              "skillId": "sk-16134",
+              "branch": "counter"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "50706b49e8733e5f801d58a2245b486015ab8aef68548e3c0ee42ba1bdfefc9f",
+              "staleAfter": "50706b49e8733e5f801d58a2245b486015ab8aef68548e3c0ee42ba1bdfefc9f",
+              "revision": 125,
+              "seq": 247,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "2d1002639f91e335202d7afdcafb9458cf11041d6fc14425a49f6cda026c15ce",
+              "staleAfter": "2d1002639f91e335202d7afdcafb9458cf11041d6fc14425a49f6cda026c15ce",
+              "revision": 127,
+              "seq": 250,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "1d3406e6598d78fca67ee1d47f61a0ae2c632d59086f5e9de3186ce122e7f33e",
+              "staleAfter": "1d3406e6598d78fca67ee1d47f61a0ae2c632d59086f5e9de3186ce122e7f33e",
+              "revision": 132,
+              "seq": 258,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "8bb9c1ae7f59153259fc8d562bab1655e3e56f17779fbc4cde267a64e8c92aae",
+              "staleAfter": "8bb9c1ae7f59153259fc8d562bab1655e3e56f17779fbc4cde267a64e8c92aae",
+              "revision": 138,
+              "seq": 263,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "29125d73e3dea59976099edd13c747e5d590c6214a31f87adfc97a5fa166c732",
+              "staleAfter": "29125d73e3dea59976099edd13c747e5d590c6214a31f87adfc97a5fa166c732",
+              "revision": 142,
+              "seq": 268,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "377758ffbd361c2862f6d41531e3a42d3bdfa97e1434a9b101f1c56a744cb4c9",
+              "staleAfter": "377758ffbd361c2862f6d41531e3a42d3bdfa97e1434a9b101f1c56a744cb4c9",
+              "revision": 143,
+              "seq": 271,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "d3fd989e11d12483e7b07c4a61c42d74b25614bee9c8d8a95a5ac2b866623821",
+              "staleAfter": "d3fd989e11d12483e7b07c4a61c42d74b25614bee9c8d8a95a5ac2b866623821",
+              "revision": 150,
+              "seq": 279,
+              "actor": 0,
+              "skillId": "sk-16133",
+              "branch": "raid"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "c717e58d200021586e6dc2cebc9e80839cd22f6e3fae85ffcfc65afb4b6e2f65",
+              "staleAfter": "c717e58d200021586e6dc2cebc9e80839cd22f6e3fae85ffcfc65afb4b6e2f65",
+              "revision": 154,
+              "seq": 285,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "grow"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "6f91a0d2c99641cc8bf0d743f7121948ab76a02802551d6ad2e1ba0cde6662ae",
+              "staleAfter": "6f91a0d2c99641cc8bf0d743f7121948ab76a02802551d6ad2e1ba0cde6662ae",
+              "revision": 182,
+              "seq": 333,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "f9f6d9108c3852a78f8dcbd3558565f3fff72581a770b283852edea2a7a2fea1",
+              "staleAfter": "f9f6d9108c3852a78f8dcbd3558565f3fff72581a770b283852edea2a7a2fea1",
+              "revision": 186,
+              "seq": 342,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "grow"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "f16dd92028c961fe181a541e10e35ce1e7877a2667514ce62595636fceeb2308",
+              "staleAfter": "f16dd92028c961fe181a541e10e35ce1e7877a2667514ce62595636fceeb2308",
+              "revision": 191,
+              "seq": 349,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "spend"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "f16dd92028c961fe181a541e10e35ce1e7877a2667514ce62595636fceeb2308",
+              "staleAfter": "f16dd92028c961fe181a541e10e35ce1e7877a2667514ce62595636fceeb2308",
+              "revision": 191,
+              "seq": 350,
+              "actor": 0,
+              "skillId": "sk-16134",
+              "branch": "draw"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "f16dd92028c961fe181a541e10e35ce1e7877a2667514ce62595636fceeb2308",
+              "staleAfter": "f16dd92028c961fe181a541e10e35ce1e7877a2667514ce62595636fceeb2308",
+              "revision": 191,
+              "seq": 351,
+              "actor": 0,
+              "skillId": "sk-16134",
+              "branch": "counter"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "f16dd92028c961fe181a541e10e35ce1e7877a2667514ce62595636fceeb2308",
+              "staleAfter": "f16dd92028c961fe181a541e10e35ce1e7877a2667514ce62595636fceeb2308",
+              "revision": 191,
+              "seq": 352,
+              "actor": 0,
+              "skillId": "sk-16134",
+              "branch": "harvest"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "7fa86c3b522689293632afbdc75d53e3851a6e168300a5a02cac1aba3547f045",
+              "staleAfter": "7fa86c3b522689293632afbdc75d53e3851a6e168300a5a02cac1aba3547f045",
+              "revision": 192,
+              "seq": 353,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "1fb586b7bce775e1f1ff01f299438d39de4d534f5db2bf4604bad01fea617584",
+              "staleAfter": "1fb586b7bce775e1f1ff01f299438d39de4d534f5db2bf4604bad01fea617584",
+              "revision": 196,
+              "seq": 358,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "947fb5949f20713e68eb611822b896ba2d6c4bb64bcbfec167c0ce4fef0b9d55",
+              "staleAfter": "947fb5949f20713e68eb611822b896ba2d6c4bb64bcbfec167c0ce4fef0b9d55",
+              "revision": 201,
+              "seq": 365,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "59454782bd98e73d7f782a8e13f29c96acca0d228a8e2b517dec19fed5ec834c",
+              "staleAfter": "59454782bd98e73d7f782a8e13f29c96acca0d228a8e2b517dec19fed5ec834c",
+              "revision": 204,
+              "seq": 368,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "dcc9da17c92978e8ffd532aac279e0fe46fda5d1135db4561d6a93dc079a1457",
+              "staleAfter": "dcc9da17c92978e8ffd532aac279e0fe46fda5d1135db4561d6a93dc079a1457",
+              "revision": 206,
+              "seq": 372,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "42988440aff339ec8d8fa321dd9889846654c780473790b3455db9e182044be8",
+              "staleAfter": "42988440aff339ec8d8fa321dd9889846654c780473790b3455db9e182044be8",
+              "revision": 213,
+              "seq": 380,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "314f6fa9c6d3460ace2e2d14aecfe66196821bdef893ba2a155a6cbb132d927e",
+              "staleAfter": "314f6fa9c6d3460ace2e2d14aecfe66196821bdef893ba2a155a6cbb132d927e",
+              "revision": 214,
+              "seq": 382,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "ca36a3e1c1798d58109e21023404d34175df70a0a1ef635a34958ff0e6cbe6a3",
+              "staleAfter": "ca36a3e1c1798d58109e21023404d34175df70a0a1ef635a34958ff0e6cbe6a3",
+              "revision": 215,
+              "seq": 384,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "84f2ef4c9f0bd6f886df95fa7c8f9c17ec7b67c5a42556295b94796ff10d0c53",
+              "staleAfter": "84f2ef4c9f0bd6f886df95fa7c8f9c17ec7b67c5a42556295b94796ff10d0c53",
+              "revision": 218,
+              "seq": 387,
+              "actor": 0,
+              "skillId": "sk-16133",
+              "branch": "raid"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "f52f2b374508b2f77dbc5ba62156161a6a1fb471ee1900f594fa80e367dace2e",
+              "staleAfter": "f52f2b374508b2f77dbc5ba62156161a6a1fb471ee1900f594fa80e367dace2e",
+              "revision": 220,
+              "seq": 393,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "grow"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "f5673ef24bff694e4813ed39765081b82ea9949e4a385aca415dddde6d8ab02d",
+              "staleAfter": "f5673ef24bff694e4813ed39765081b82ea9949e4a385aca415dddde6d8ab02d",
+              "revision": 233,
+              "seq": 422,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "spend"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "f5673ef24bff694e4813ed39765081b82ea9949e4a385aca415dddde6d8ab02d",
+              "staleAfter": "f5673ef24bff694e4813ed39765081b82ea9949e4a385aca415dddde6d8ab02d",
+              "revision": 233,
+              "seq": 423,
+              "actor": 0,
+              "skillId": "sk-16134",
+              "branch": "draw"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "f5673ef24bff694e4813ed39765081b82ea9949e4a385aca415dddde6d8ab02d",
+              "staleAfter": "f5673ef24bff694e4813ed39765081b82ea9949e4a385aca415dddde6d8ab02d",
+              "revision": 233,
+              "seq": 424,
+              "actor": 0,
+              "skillId": "sk-16134",
+              "branch": "counter"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "f5673ef24bff694e4813ed39765081b82ea9949e4a385aca415dddde6d8ab02d",
+              "staleAfter": "f5673ef24bff694e4813ed39765081b82ea9949e4a385aca415dddde6d8ab02d",
+              "revision": 233,
+              "seq": 425,
+              "actor": 0,
+              "skillId": "sk-16134",
+              "branch": "harvest"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "fd01a18f99974e509a0ee8143d3771026813d71471a23eb8af59f823798256a1",
+              "staleAfter": "fd01a18f99974e509a0ee8143d3771026813d71471a23eb8af59f823798256a1",
+              "revision": 234,
+              "seq": 426,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "369cddad679550a0ffdd0b284b61f155d82406091ad1f1786ce8bfeb2738678f",
+              "staleAfter": "369cddad679550a0ffdd0b284b61f155d82406091ad1f1786ce8bfeb2738678f",
+              "revision": 237,
+              "seq": 429,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "afb2147be3ec9154a52102e5cc350ed8ba6294d1cb138748e70fc82c1fe88619",
+              "staleAfter": "afb2147be3ec9154a52102e5cc350ed8ba6294d1cb138748e70fc82c1fe88619",
+              "revision": 238,
+              "seq": 433,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "0419b1fe7c226d7108e175d644b39e4563a8eaefe7e7b295fab9780eca69cea3",
+              "staleAfter": "0419b1fe7c226d7108e175d644b39e4563a8eaefe7e7b295fab9780eca69cea3",
+              "revision": 244,
+              "seq": 441,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "3c9fb7ecaf1a8932b4e7d64e2beeef64a9d6192c440d218034fd79770b6d88e5",
+              "staleAfter": "3c9fb7ecaf1a8932b4e7d64e2beeef64a9d6192c440d218034fd79770b6d88e5",
+              "revision": 249,
+              "seq": 447,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "6772b324ae13f8adedc18119fc89d265b196f1ed3082b23fba7d74da748077d8",
+              "staleAfter": "6772b324ae13f8adedc18119fc89d265b196f1ed3082b23fba7d74da748077d8",
+              "revision": 250,
+              "seq": 449,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "f900b59759ffbb57ab67f208e58cf55ed69fb4db784d39bc81f50502876ce0d1",
+              "staleAfter": "f900b59759ffbb57ab67f208e58cf55ed69fb4db784d39bc81f50502876ce0d1",
+              "revision": 251,
+              "seq": 451,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "19e0a2c382a76f06f51c62f8e543903a4bfd82ef740530707d496f6719bcc5c4",
+              "staleAfter": "19e0a2c382a76f06f51c62f8e543903a4bfd82ef740530707d496f6719bcc5c4",
+              "revision": 252,
+              "seq": 453,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "1042353cc993fa8c38b6030737997319c784c761c84a94e2a381ac207a214cf2",
+              "staleAfter": "1042353cc993fa8c38b6030737997319c784c761c84a94e2a381ac207a214cf2",
+              "revision": 255,
+              "seq": 456,
+              "actor": 0,
+              "skillId": "sk-16133",
+              "branch": "raid"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "1042353cc993fa8c38b6030737997319c784c761c84a94e2a381ac207a214cf2",
+              "staleAfter": "1042353cc993fa8c38b6030737997319c784c761c84a94e2a381ac207a214cf2",
+              "revision": 255,
+              "seq": 457,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "charge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "2a9bcf3564128c7645a4b768c3c2ad4bd8e0b321c8c62ef2e85c398203253e5d",
+              "staleAfter": "2a9bcf3564128c7645a4b768c3c2ad4bd8e0b321c8c62ef2e85c398203253e5d",
+              "revision": 257,
+              "seq": 463,
+              "actor": 0,
+              "skillId": "sk-16132",
+              "branch": "grow"
+            }
+          ]
+        }
+      ],
+      "playback": "pending",
+      "traceInterpretation": "仅公开技能事件、存档和轨迹摘要。stale 为发动前提交过期指令的存档摘要。拒绝语义反例另见逐技能测试。"
+    }
+  },
+  "limitations": [
+    "红桃按先牌堆后弃牌堆、凿险只回收现存牌处理。急袭在提交前暂存选择，尚待复核先弃牌再选目标、判定区成本、目标失去最后一张牌和连锁反应。特殊失牌时机及多目标虚拟牌组合待核。",
+    "未正式接入，立绘与语音授权、成稿、播放、独立复核待办。非目标模式暂缓。"
+  ],
+  "rankedEvidence": {
+    "season": "2026 S12",
+    "notice": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+    "roster": "https://www.sanguosha.cn/storage/uploads/images/aofdzET6sdBLNR4y2bC3sMQ3ful9w2Ij87qpe4sR.png",
+    "position": "移动版2v2排位赛正式将池，兵势篇第三行第一列。其他赛季另核。",
+    "sha256": "93741a9fa8a2f182812efa087ca81a3bbd1437bd57ead9e90abda36e70c4967a",
+    "liveEligibility": "pending · 只验证 2026 S12 名单，未确认当前线上资格。"
+  }
+}

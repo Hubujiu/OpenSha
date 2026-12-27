@@ -1,0 +1,203 @@
+{
+  "versionKey": "msgs-14304-classic",
+  "name": "势董昭",
+  "version": "经典",
+  "faction": "魏",
+  "hp": 3,
+  "sex": "男",
+  "revision": 42534,
+  "source": "https://wiki.biligame.com/msgs/势董昭",
+  "candidateCommit": "4633a5584f2ec4d497855d1836500c9c8561cb51",
+  "moduleCommit": "0b3390eacb7c9ba3a4e21d263d634be9fd1633d4",
+  "delivery": "../deliveries/msgs-14304.json",
+  "deliverySha256": "d03d14ce037b3d9c55ba82d62ecef57aa671c997b530e73a1120a7bc8633d281",
+  "status": "pending",
+  "review": "review:missing",
+  "portrait": {
+    "referenceSha256": "422b2b4be228e6045052b83db0811e701f55ed9cba9b3a282c15e671f0551ee1",
+    "sourceMatch": true,
+    "rights": "pending",
+    "master": "pending",
+    "foreground": "pending",
+    "paper": "pending",
+    "render": "pending",
+    "cardPreview": "pending",
+    "visualReview": "pending"
+  },
+  "voice": {
+    "lines": 12,
+    "script": "交付文件 voice 中的 address、subtitle 和 trigger。逐条未经授权。",
+    "rights": "pending",
+    "files": [],
+    "listening": "pending",
+    "clarity": "pending",
+    "actualPlayback": "pending",
+    "cancelSilent": "pending",
+    "hiddenSilent": "pending",
+    "restoreSilent": "pending",
+    "wrongSourceSilent": "pending",
+    "preflight": "../H3-05-audio.json"
+  },
+  "evidence": {
+    "test": "tests/msgs-14304.test.ts",
+    "lean": "formal/OpenSha/Msgs14304.lean",
+    "application": "H3Fifth.test.tsx",
+    "behavior": "tests/h3-fifth.test.ts",
+    "replay": "tools/verify-h3-fifth.mjs",
+    "schedule": "tools/h3-fifth-games.json"
+  },
+  "skills": [
+    {
+      "skillId": "sk-14287",
+      "title": "妙略",
+      "source": "https://wiki.biligame.com/msgs/妙略",
+      "revision": 33521,
+      "directedCases": [
+        "[sk-14287] no minting on standard deck; expanded fixture grants both named cards, hidden ordered exchange",
+        "[sk-14287] once per damage event; named searches preserve pile order without revealing skipped IDs"
+      ],
+      "publicBranches": [
+        "opening",
+        "draw",
+        "deck",
+        "discard",
+        "empty"
+      ]
+    },
+    {
+      "skillId": "sk-14290",
+      "title": "迎驾",
+      "source": "https://wiki.biligame.com/msgs/迎驾",
+      "revision": 29402,
+      "directedCases": [
+        "[sk-14290] same name required, stale and foreign cost refused, next extra turn draws exactly two"
+      ],
+      "publicBranches": [
+        "extra",
+        "draw"
+      ]
+    }
+  ],
+  "modes": {
+    "identity": {
+      "applicable": true,
+      "scenario": "identity-pilot-1-5-msgs-14304-classic",
+      "appDraft": {
+        "clock": 1,
+        "option": 3,
+        "displayName": "势董昭",
+        "selectedVersionKey": "msgs-14304-classic"
+      },
+      "appSkills": [
+        "[sk-14287] msgs-14304-classic 身份 · draw",
+        "[sk-14290] msgs-14304-classic 身份 · extra"
+      ],
+      "missing": [
+        "sk-14287/opening"
+      ],
+      "branchCoverage": "pending",
+      "matches": [
+        {
+          "seed": 8,
+          "variant": 77,
+          "restoreBefore": "dafb621ce2ea0509d08d621603830b96fa41153152ff3bcb73736b919d4cba2d",
+          "restoreAfter": "dafb621ce2ea0509d08d621603830b96fa41153152ff3bcb73736b919d4cba2d",
+          "traceSha256": "12fdf88aae3467c6eddb4b48f4eddc04e8570d2ffc1341bdcf845d20b4757a9d",
+          "leanAccepted": true,
+          "negativeRejected": true,
+          "moves": 122,
+          "result": "反贼",
+          "winners": [
+            1,
+            2
+          ],
+          "events": [
+            {
+              "source": "printed",
+              "staleBefore": "1bf17fd0d55462e3d6d38029ce2b9b0c6f624f2aa1dfef671fd9a21c5e1d0a4c",
+              "staleAfter": "1bf17fd0d55462e3d6d38029ce2b9b0c6f624f2aa1dfef671fd9a21c5e1d0a4c",
+              "revision": 25,
+              "seq": 47,
+              "actor": 1,
+              "skillId": "sk-14287",
+              "branch": "draw"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "fdca4e3893cda13c472de5c0842279b28e6f1ddb7bddc723f5e451177fb1b48d",
+              "staleAfter": "fdca4e3893cda13c472de5c0842279b28e6f1ddb7bddc723f5e451177fb1b48d",
+              "revision": 71,
+              "seq": 173,
+              "actor": 1,
+              "skillId": "sk-14287",
+              "branch": "deck"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "29676004d9efb4c698e0ca9b0b3384639c68740b871747488acb6dcf9c34e34a",
+              "staleAfter": "29676004d9efb4c698e0ca9b0b3384639c68740b871747488acb6dcf9c34e34a",
+              "revision": 79,
+              "seq": 178,
+              "actor": 1,
+              "skillId": "sk-14287",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "302fef14ec9efc258417f49cd200a58fa471aa435fffbdb86166044ad291dd18",
+              "staleAfter": "302fef14ec9efc258417f49cd200a58fa471aa435fffbdb86166044ad291dd18",
+              "revision": 85,
+              "seq": 194,
+              "actor": 1,
+              "skillId": "sk-14287",
+              "branch": "empty"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "9f13a833f8b46af551c645398dd1436a31ee94ac0bfe9211fba5974786140f1d",
+              "staleAfter": "9f13a833f8b46af551c645398dd1436a31ee94ac0bfe9211fba5974786140f1d",
+              "revision": 103,
+              "seq": 222,
+              "actor": 1,
+              "skillId": "sk-14290",
+              "branch": "extra"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "9f13a833f8b46af551c645398dd1436a31ee94ac0bfe9211fba5974786140f1d",
+              "staleAfter": "9f13a833f8b46af551c645398dd1436a31ee94ac0bfe9211fba5974786140f1d",
+              "revision": 103,
+              "seq": 225,
+              "actor": 1,
+              "skillId": "sk-14290",
+              "branch": "draw"
+            }
+          ]
+        }
+      ],
+      "playback": "pending",
+      "traceInterpretation": "仅公开技能事件、存档和轨迹摘要。stale 为发动前提交过期指令的存档摘要。拒绝语义反例另见逐技能测试。"
+    },
+    "ranked": {
+      "applicable": false,
+      "season": "2026 S12",
+      "liveEligibility": "pending",
+      "reason": "2026 S12 名单未列该版，不开放。",
+      "source": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+      "independentReview": "pending"
+    }
+  },
+  "limitations": [
+    "标准 162 张身份牌堆无瞒天过海。两张派生牌仅在独立扩展牌堆样例验证开局获得、上限豁免查询、依次取牌再交还和私密恢复，未接共享选牌、无懈、实体账本与 Lean 整局。不得以摸二替代开局。",
+    "尚未正式迁入 I。立绘改编分发、声线许可、实机播放及独立签收待办。"
+  ],
+  "rankedEvidence": {
+    "season": "2026 S12",
+    "notice": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+    "roster": "https://www.sanguosha.cn/storage/uploads/images/aofdzET6sdBLNR4y2bC3sMQ3ful9w2Ij87qpe4sR.png",
+    "position": "2026 S12 名单未列该版，不开放。",
+    "sha256": "93741a9fa8a2f182812efa087ca81a3bbd1437bd57ead9e90abda36e70c4967a",
+    "liveEligibility": "pending · 只验证 2026 S12 名单，未确认当前线上资格。"
+  },
+  "gap": "sk-14287/opening 身份标准牌堆缺两张派生牌，实际整局未触发，独立扩展样例不得代替。"
+}

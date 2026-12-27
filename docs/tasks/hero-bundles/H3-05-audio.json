@@ -1,0 +1,17 @@
+{
+  "schema": "opensha-hero-audio-preflight/1",
+  "candidateCommit": "4633a5584f2ec4d497855d1836500c9c8561cb51",
+  "queueSha256": "345c33e433b3d9a400f0fd245d22dd696a292b0de639e37fd893c7e87969d295",
+  "queueBlob": "11d505eab6635147ee170a05f5845e3137c2d002",
+  "mediaSha256": "5b9068a01f7fdcd78d995a6faabc079d89be6d8260dd66e166e3a46ebce12778",
+  "mediaBlob": "adf25ee31e2e4bdfc52454820d19a304713212d9",
+  "productionCatalogCount": null,
+  "gaps": [
+    "host-start-receipt-not-found",
+    "pilot-subtitle-sync-not-found"
+  ],
+  "approvedAssets": [],
+  "actualHostPlayback": false,
+  "actualDevicePlaybackConfirmed": false,
+  "formalAcceptance": false
+}

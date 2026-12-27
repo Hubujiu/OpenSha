@@ -1,0 +1,229 @@
+{
+  "versionKey": "msgs-14393-classic",
+  "name": "势娄圭",
+  "version": "经典",
+  "faction": "魏",
+  "hp": 3,
+  "sex": "男",
+  "revision": 41699,
+  "source": "https://wiki.biligame.com/msgs/势娄圭",
+  "candidateCommit": "4633a5584f2ec4d497855d1836500c9c8561cb51",
+  "moduleCommit": "26e53a5ae0623e15e18945b54334dc4ffc05e740",
+  "delivery": "../deliveries/msgs-14393.json",
+  "deliverySha256": "c2867eb70c60ed16ddff5d124096bb8fa7682f89924faaaf14ee018580ffc13a",
+  "status": "pending",
+  "review": "review:missing",
+  "portrait": {
+    "referenceSha256": "2a2c9a390bd57eca407d7fee3bdcf643f9856d21eedd69c8a8d5b536ac49367d",
+    "sourceMatch": true,
+    "rights": "pending",
+    "master": "pending",
+    "foreground": "pending",
+    "paper": "pending",
+    "render": "pending",
+    "cardPreview": "pending",
+    "visualReview": "pending"
+  },
+  "voice": {
+    "lines": 8,
+    "script": "交付文件 voice 中的 address、subtitle 和 trigger。逐条未经授权。",
+    "rights": "pending",
+    "files": [],
+    "listening": "pending",
+    "clarity": "pending",
+    "actualPlayback": "pending",
+    "cancelSilent": "pending",
+    "hiddenSilent": "pending",
+    "restoreSilent": "pending",
+    "wrongSourceSilent": "pending",
+    "preflight": "../H3-05-audio.json"
+  },
+  "evidence": {
+    "test": "tests/msgs-14393.test.ts",
+    "lean": "formal/OpenSha/Msgs14393.lean",
+    "application": "H3Fifth.test.tsx",
+    "behavior": "tests/h3-fifth.test.ts",
+    "replay": "tools/verify-h3-fifth.mjs",
+    "schedule": "tools/h3-fifth-games.json"
+  },
+  "skills": [
+    {
+      "skillId": "sk-14394",
+      "title": "灌沙",
+      "source": "https://wiki.biligame.com/msgs/灌沙",
+      "revision": 31900,
+      "role": "printed",
+      "directedCases": [
+        "[sk-14394] 灌沙取消、错误时机、过期、基本牌不足皆不修改牌序",
+        "[sk-14394] 灌沙等量替换手牌和装备，牌名计数，未取走牌保序，限定技"
+      ],
+      "publicBranches": [
+        "replace"
+      ]
+    },
+    {
+      "skillId": "sk-14395",
+      "title": "急御",
+      "source": "https://wiki.biligame.com/msgs/急御",
+      "revision": 37740,
+      "role": "printed",
+      "directedCases": [
+        "[sk-14395] 急御不能弃装备或伪造成本，不因失去而重置，使用全部后只追加一次"
+      ],
+      "publicBranches": [
+        "first",
+        "repeat"
+      ]
+    }
+  ],
+  "modes": {
+    "identity": {
+      "applicable": true,
+      "scenario": "identity-pilot-1-5-msgs-14393-classic",
+      "appDraft": {
+        "clock": 1,
+        "option": 3,
+        "displayName": "势娄圭",
+        "selectedVersionKey": "msgs-14393-classic"
+      },
+      "appSkills": [
+        "[sk-14395] msgs-14393-classic 身份 · first",
+        "[sk-14394] msgs-14393-classic 身份 · replace"
+      ],
+      "missing": [],
+      "branchCoverage": "observed",
+      "matches": [
+        {
+          "seed": 1,
+          "variant": 0,
+          "restoreBefore": "474339e2a1040a4db850e3a902189c3224288cfcb64990d2cad38f0e0f441bd4",
+          "restoreAfter": "474339e2a1040a4db850e3a902189c3224288cfcb64990d2cad38f0e0f441bd4",
+          "traceSha256": "b956fdb0d479ca7d5c0577677d31795435ce1501e36d2e93765318c19ea033b3",
+          "leanAccepted": true,
+          "negativeRejected": true,
+          "moves": 180,
+          "result": "主忠",
+          "winners": [
+            0,
+            4
+          ],
+          "events": [
+            {
+              "source": "printed",
+              "staleBefore": "5824eb53f92c8b9a3951ed7d7cb592a0567bf288e1d7c5aef289289683e9a581",
+              "staleAfter": "5824eb53f92c8b9a3951ed7d7cb592a0567bf288e1d7c5aef289289683e9a581",
+              "revision": 7,
+              "seq": 17,
+              "actor": 0,
+              "skillId": "sk-14395",
+              "branch": "first"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "7fb52dcd9e8bf5ce10351dfb26b9d1f582a6b649c1a3f089b4d1b5082b84648c",
+              "staleAfter": "7fb52dcd9e8bf5ce10351dfb26b9d1f582a6b649c1a3f089b4d1b5082b84648c",
+              "revision": 8,
+              "seq": 19,
+              "actor": 0,
+              "skillId": "sk-14394",
+              "branch": "replace"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "6333e5868f0b95aefe4451cf20df6b2e972acac396f5495001974064f1c378e5",
+              "staleAfter": "6333e5868f0b95aefe4451cf20df6b2e972acac396f5495001974064f1c378e5",
+              "revision": 37,
+              "seq": 91,
+              "actor": 0,
+              "skillId": "sk-14395",
+              "branch": "first"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "bac94eb2c009d211bb62136810cedbdae553bcdc588bdfd7505e083f1d83b170",
+              "staleAfter": "bac94eb2c009d211bb62136810cedbdae553bcdc588bdfd7505e083f1d83b170",
+              "revision": 44,
+              "seq": 97,
+              "actor": 0,
+              "skillId": "sk-14395",
+              "branch": "repeat"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "bd7b2faa7c730c45e6c73597b2b77bc6374e7d036cfb43e5f7024e9d8f749320",
+              "staleAfter": "bd7b2faa7c730c45e6c73597b2b77bc6374e7d036cfb43e5f7024e9d8f749320",
+              "revision": 74,
+              "seq": 164,
+              "actor": 0,
+              "skillId": "sk-14395",
+              "branch": "first"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "ad03c326ad1b6ac94e7c1a142ed3ec1b1a9802868028dbe82021db8463b1a26c",
+              "staleAfter": "ad03c326ad1b6ac94e7c1a142ed3ec1b1a9802868028dbe82021db8463b1a26c",
+              "revision": 104,
+              "seq": 223,
+              "actor": 0,
+              "skillId": "sk-14395",
+              "branch": "first"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "6585349b2095cda8cb8684957958b1ba1e5bad1029d4436d848ca6207c69fa97",
+              "staleAfter": "6585349b2095cda8cb8684957958b1ba1e5bad1029d4436d848ca6207c69fa97",
+              "revision": 122,
+              "seq": 264,
+              "actor": 0,
+              "skillId": "sk-14395",
+              "branch": "first"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "33ebf6d9f26b1ce039cc863e794706de27eb5b3b61f90cae7e66d38320f22add",
+              "staleAfter": "33ebf6d9f26b1ce039cc863e794706de27eb5b3b61f90cae7e66d38320f22add",
+              "revision": 146,
+              "seq": 308,
+              "actor": 0,
+              "skillId": "sk-14395",
+              "branch": "first"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "bcf3aaed507ea8252710b193a6d4ec6de05fcfe0d9c53f942664c451ce263d1f",
+              "staleAfter": "bcf3aaed507ea8252710b193a6d4ec6de05fcfe0d9c53f942664c451ce263d1f",
+              "revision": 177,
+              "seq": 369,
+              "actor": 0,
+              "skillId": "sk-14395",
+              "branch": "first"
+            }
+          ]
+        }
+      ],
+      "playback": "pending",
+      "traceInterpretation": "仅公开技能事件、存档和轨迹摘要。stale 为发动前提交过期指令的存档摘要。拒绝语义反例另见逐技能测试。"
+    },
+    "ranked": {
+      "applicable": false,
+      "season": "2026 S12",
+      "liveEligibility": "pending",
+      "reason": "移动版2v2排位赛正式将池，未列本版，不开放。其他赛季另核。",
+      "source": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+      "independentReview": "pending"
+    }
+  },
+  "limitations": [
+    "灌沙暂按旧手牌与装备入弃牌堆、基本牌不足等量时不发动处理。急御牌堆缺类别、响应视为使用与额外出牌阶段等组合待复核。",
+    "未正式接入，立绘与语音授权、成稿、播放、独立复核待办。非目标模式暂缓。"
+  ],
+  "rankedEvidence": {
+    "season": "2026 S12",
+    "notice": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+    "roster": "https://www.sanguosha.cn/storage/uploads/images/aofdzET6sdBLNR4y2bC3sMQ3ful9w2Ij87qpe4sR.png",
+    "position": "移动版2v2排位赛正式将池，未列本版，不开放。其他赛季另核。",
+    "sha256": "93741a9fa8a2f182812efa087ca81a3bbd1437bd57ead9e90abda36e70c4967a",
+    "liveEligibility": "pending · 只验证 2026 S12 名单，未确认当前线上资格。"
+  },
+  "timing": "选择灌沙立即发动并结束出牌。普通结束表示放弃。"
+}

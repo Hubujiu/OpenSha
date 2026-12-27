@@ -1,0 +1,420 @@
+{
+  "versionKey": "msgs-2752-classic",
+  "name": "辛宪英",
+  "version": "经典",
+  "faction": "魏",
+  "hp": 3,
+  "sex": "女",
+  "revision": 40924,
+  "source": "https://wiki.biligame.com/msgs/辛宪英",
+  "candidateCommit": "4633a5584f2ec4d497855d1836500c9c8561cb51",
+  "moduleCommit": "0b3390eacb7c9ba3a4e21d263d634be9fd1633d4",
+  "delivery": "../deliveries/msgs-2752.json",
+  "deliverySha256": "d7c4fa9386341ab7b046fc1f9a51e571fb3434a3d8e2e20c87ca3357d16a2338",
+  "status": "pending",
+  "review": "review:missing",
+  "portrait": {
+    "referenceSha256": "39d03fc8d2b7f4e115b3f334b2c05873d559adf33424582e3f20fceebd5322db",
+    "sourceMatch": true,
+    "rights": "pending",
+    "master": "pending",
+    "foreground": "pending",
+    "paper": "pending",
+    "render": "pending",
+    "cardPreview": "pending",
+    "visualReview": "pending"
+  },
+  "voice": {
+    "lines": 11,
+    "script": "交付文件 voice 中的 address、subtitle 和 trigger。逐条未经授权。",
+    "rights": "pending",
+    "files": [],
+    "listening": "pending",
+    "clarity": "pending",
+    "actualPlayback": "pending",
+    "cancelSilent": "pending",
+    "hiddenSilent": "pending",
+    "restoreSilent": "pending",
+    "wrongSourceSilent": "pending",
+    "preflight": "../H3-05-audio.json"
+  },
+  "evidence": {
+    "test": "tests/msgs-2752.test.ts",
+    "lean": "formal/OpenSha/Msgs2752.lean",
+    "application": "H3Fifth.test.tsx",
+    "behavior": "tests/h3-fifth.test.ts",
+    "replay": "tools/verify-h3-fifth.mjs",
+    "schedule": "tools/h3-fifth-games.json"
+  },
+  "skills": [
+    {
+      "skillId": "sk-2761",
+      "title": "忠鉴",
+      "source": "https://wiki.biligame.com/msgs/忠鉴",
+      "revision": 43343,
+      "directedCases": [
+        "[sk-2761] same rank and colour stack, only two activations, expose exactly the excess and resume",
+        "[sk-2761] insufficient hand, hidden actor and stale payment reject; miss lowers persistent allowance"
+      ],
+      "publicBranches": [
+        "rank",
+        "miss",
+        "draw",
+        "discard"
+      ]
+    },
+    {
+      "skillId": "sk-2765",
+      "title": "才识",
+      "source": "https://wiki.biligame.com/msgs/才识",
+      "revision": 43094,
+      "directedCases": [
+        "[sk-2765] private choice, decline and skip, opposing target restrictions expire but limit persists"
+      ],
+      "publicBranches": [
+        "limit",
+        "heal"
+      ]
+    }
+  ],
+  "modes": {
+    "identity": {
+      "applicable": true,
+      "scenario": "identity-pilot-1-5-msgs-2752-classic",
+      "appDraft": {
+        "clock": 1,
+        "option": 3,
+        "displayName": "辛宪英",
+        "selectedVersionKey": "msgs-2752-classic"
+      },
+      "appSkills": [
+        "[sk-2765] msgs-2752-classic 身份 · limit",
+        "[sk-2761] msgs-2752-classic 身份 · draw"
+      ],
+      "missing": [],
+      "branchCoverage": "observed",
+      "matches": [
+        {
+          "seed": 60,
+          "variant": 1,
+          "restoreBefore": "e4a3b4112b758322be6ca430de90102e945697bb5411eed140dc7e0de4c93c07",
+          "restoreAfter": "e4a3b4112b758322be6ca430de90102e945697bb5411eed140dc7e0de4c93c07",
+          "traceSha256": "ccb5d4a52717de178adc101a32a7094b52629b06d1d0ea41629a6efa69c8e508",
+          "leanAccepted": true,
+          "negativeRejected": true,
+          "moves": 417,
+          "result": "反贼",
+          "winners": [
+            1,
+            2
+          ],
+          "events": [
+            {
+              "source": "printed",
+              "staleBefore": "0c6eae0b9f3f3a432c5c216c1b0fd57fd89c07d99f8a4080ed197b8ef85c00ff",
+              "staleAfter": "0c6eae0b9f3f3a432c5c216c1b0fd57fd89c07d99f8a4080ed197b8ef85c00ff",
+              "revision": 40,
+              "seq": 72,
+              "actor": 3,
+              "skillId": "sk-2765",
+              "branch": "limit"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "0a91a9e6abcaeabe38dcdebc9d44f9c79af170a59e1e0b9ef8918b074d1f0e9f",
+              "staleAfter": "0a91a9e6abcaeabe38dcdebc9d44f9c79af170a59e1e0b9ef8918b074d1f0e9f",
+              "revision": 64,
+              "seq": 128,
+              "actor": 3,
+              "skillId": "sk-2765",
+              "branch": "heal"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "92ac13019ffff2a785822756f41fd1cff7f1ae20afdee08682c9ec9f8fd19911",
+              "staleAfter": "92ac13019ffff2a785822756f41fd1cff7f1ae20afdee08682c9ec9f8fd19911",
+              "revision": 68,
+              "seq": 134,
+              "actor": 3,
+              "skillId": "sk-2761",
+              "branch": "draw"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "fec06b98d9b9c3bb7ee29f1f16ba5b9733e9745bdd823cc6b46bcaee45886b88",
+              "staleAfter": "fec06b98d9b9c3bb7ee29f1f16ba5b9733e9745bdd823cc6b46bcaee45886b88",
+              "revision": 86,
+              "seq": 182,
+              "actor": 3,
+              "skillId": "sk-2765",
+              "branch": "heal"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "cf80dac27a3b04d07bef3c2eff6adf3f0797ebdedceaf579e58b5d4c5c538404",
+              "staleAfter": "cf80dac27a3b04d07bef3c2eff6adf3f0797ebdedceaf579e58b5d4c5c538404",
+              "revision": 109,
+              "seq": 232,
+              "actor": 3,
+              "skillId": "sk-2765",
+              "branch": "limit"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "b4ef048828be4c75b223db22590f00f1a3d9a31d13aebe48aff2ac2fb7742558",
+              "staleAfter": "b4ef048828be4c75b223db22590f00f1a3d9a31d13aebe48aff2ac2fb7742558",
+              "revision": 113,
+              "seq": 236,
+              "actor": 3,
+              "skillId": "sk-2761",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "888b0cc2a3349e893488e60ff6dd0815b1aae077838cf5b7c5cbd91feda22bfb",
+              "staleAfter": "888b0cc2a3349e893488e60ff6dd0815b1aae077838cf5b7c5cbd91feda22bfb",
+              "revision": 141,
+              "seq": 295,
+              "actor": 3,
+              "skillId": "sk-2765",
+              "branch": "limit"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "0368c641242122ece1c51002efde4402ba3f286f8def9af20a8a48786bd5f0b5",
+              "staleAfter": "0368c641242122ece1c51002efde4402ba3f286f8def9af20a8a48786bd5f0b5",
+              "revision": 172,
+              "seq": 358,
+              "actor": 3,
+              "skillId": "sk-2765",
+              "branch": "heal"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "d0008ad14c4204a0a57cd15b09c6b110658ec09dd802e77842e6a8fc290cbd39",
+              "staleAfter": "d0008ad14c4204a0a57cd15b09c6b110658ec09dd802e77842e6a8fc290cbd39",
+              "revision": 202,
+              "seq": 420,
+              "actor": 3,
+              "skillId": "sk-2765",
+              "branch": "limit"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "af08231916dcbd1b305b86802a34ca2a8139e6c12582c4cd2b68bec475d159e8",
+              "staleAfter": "af08231916dcbd1b305b86802a34ca2a8139e6c12582c4cd2b68bec475d159e8",
+              "revision": 223,
+              "seq": 471,
+              "actor": 3,
+              "skillId": "sk-2765",
+              "branch": "limit"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "b1d0ab33f6cd932bd231b1e6a9c0502b5c3440615e80865165c3ebaddcb9ea14",
+              "staleAfter": "b1d0ab33f6cd932bd231b1e6a9c0502b5c3440615e80865165c3ebaddcb9ea14",
+              "revision": 227,
+              "seq": 475,
+              "actor": 3,
+              "skillId": "sk-2761",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "1c48a08ac68f6772f6643b82254c6d569d7b61919f14eb550fa2695e0e33d40b",
+              "staleAfter": "1c48a08ac68f6772f6643b82254c6d569d7b61919f14eb550fa2695e0e33d40b",
+              "revision": 249,
+              "seq": 526,
+              "actor": 3,
+              "skillId": "sk-2765",
+              "branch": "limit"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "0015ec6ea0a57aec14ab0ccdf6fa6ee5325cfa1a18aebb8503b22942a125cff2",
+              "staleAfter": "0015ec6ea0a57aec14ab0ccdf6fa6ee5325cfa1a18aebb8503b22942a125cff2",
+              "revision": 269,
+              "seq": 579,
+              "actor": 3,
+              "skillId": "sk-2765",
+              "branch": "limit"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "893dd36df387609e5f8788abb12a92ec896399d87ad3bc29c85f6672a662b3c2",
+              "staleAfter": "893dd36df387609e5f8788abb12a92ec896399d87ad3bc29c85f6672a662b3c2",
+              "revision": 272,
+              "seq": 583,
+              "actor": 3,
+              "skillId": "sk-2761",
+              "branch": "miss"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "b89093d4cec0df10a9ca381d68dfea4dec440ba3026d5ceabccb2aa7b1d866b0",
+              "staleAfter": "b89093d4cec0df10a9ca381d68dfea4dec440ba3026d5ceabccb2aa7b1d866b0",
+              "revision": 297,
+              "seq": 639,
+              "actor": 3,
+              "skillId": "sk-2765",
+              "branch": "limit"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "f4f0068cf11a6e9f21168137bc78dfaa72ad5588f3e2172052899226b2a831eb",
+              "staleAfter": "f4f0068cf11a6e9f21168137bc78dfaa72ad5588f3e2172052899226b2a831eb",
+              "revision": 309,
+              "seq": 679,
+              "actor": 3,
+              "skillId": "sk-2765",
+              "branch": "limit"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "ecca8a3ad4d554da09a8f9534869255da49bdb1f5097d99061c868109de2f575",
+              "staleAfter": "ecca8a3ad4d554da09a8f9534869255da49bdb1f5097d99061c868109de2f575",
+              "revision": 319,
+              "seq": 711,
+              "actor": 3,
+              "skillId": "sk-2765",
+              "branch": "limit"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "44953180cdeb7ba701832bf5a6636595bfe566a1571ed4ea770b5b5f494b1dda",
+              "staleAfter": "44953180cdeb7ba701832bf5a6636595bfe566a1571ed4ea770b5b5f494b1dda",
+              "revision": 328,
+              "seq": 741,
+              "actor": 3,
+              "skillId": "sk-2765",
+              "branch": "limit"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "374cc136416be6919b877a60821b239f6520eccb59488897cfd49bff9f528754",
+              "staleAfter": "374cc136416be6919b877a60821b239f6520eccb59488897cfd49bff9f528754",
+              "revision": 337,
+              "seq": 771,
+              "actor": 3,
+              "skillId": "sk-2765",
+              "branch": "limit"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "397a459a9ec936faf122b878b13cd2fa27ff1104d82da37f6cb22a7248ac9019",
+              "staleAfter": "397a459a9ec936faf122b878b13cd2fa27ff1104d82da37f6cb22a7248ac9019",
+              "revision": 347,
+              "seq": 805,
+              "actor": 3,
+              "skillId": "sk-2765",
+              "branch": "limit"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "f1af7ed707af27b93ae9b2b3ee3fa98165064a7f10c6d309167141fb388c398a",
+              "staleAfter": "f1af7ed707af27b93ae9b2b3ee3fa98165064a7f10c6d309167141fb388c398a",
+              "revision": 350,
+              "seq": 809,
+              "actor": 3,
+              "skillId": "sk-2761",
+              "branch": "miss"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "6763c3ca6c4a357e936d84c248def90a585a6c24db7e2952513a1a822a6c95e0",
+              "staleAfter": "6763c3ca6c4a357e936d84c248def90a585a6c24db7e2952513a1a822a6c95e0",
+              "revision": 361,
+              "seq": 843,
+              "actor": 3,
+              "skillId": "sk-2765",
+              "branch": "limit"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "4d25bdc4753fda9529984d4d46673e9267bbd79d823500deb823746008fb4d78",
+              "staleAfter": "4d25bdc4753fda9529984d4d46673e9267bbd79d823500deb823746008fb4d78",
+              "revision": 364,
+              "seq": 847,
+              "actor": 3,
+              "skillId": "sk-2761",
+              "branch": "rank"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "1d3ab9d64e31e6e1ba20cdee13e49d662b6e8a90cec29baf463c36409503644f",
+              "staleAfter": "1d3ab9d64e31e6e1ba20cdee13e49d662b6e8a90cec29baf463c36409503644f",
+              "revision": 367,
+              "seq": 850,
+              "actor": 3,
+              "skillId": "sk-2761",
+              "branch": "rank"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "ee0396b0c8de3e040faca3a1e996ab0b1f9f5a2f6d46682b88d5ad5a01a2b62d",
+              "staleAfter": "ee0396b0c8de3e040faca3a1e996ab0b1f9f5a2f6d46682b88d5ad5a01a2b62d",
+              "revision": 377,
+              "seq": 885,
+              "actor": 3,
+              "skillId": "sk-2765",
+              "branch": "limit"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "890398bba1a1064b274999c9de64366958159bdb7d19acdee490a08aa2fe7ea0",
+              "staleAfter": "890398bba1a1064b274999c9de64366958159bdb7d19acdee490a08aa2fe7ea0",
+              "revision": 380,
+              "seq": 889,
+              "actor": 3,
+              "skillId": "sk-2761",
+              "branch": "miss"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "04905570f2f5b1b157f6f6ecfa28b40336c946798f561dc615857999c483ffc5",
+              "staleAfter": "04905570f2f5b1b157f6f6ecfa28b40336c946798f561dc615857999c483ffc5",
+              "revision": 398,
+              "seq": 935,
+              "actor": 3,
+              "skillId": "sk-2765",
+              "branch": "limit"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "2db84b0c6d67fbeb121e33bafb731fb7f0ea1527dd15fc9946a81f016d9a7e2a",
+              "staleAfter": "2db84b0c6d67fbeb121e33bafb731fb7f0ea1527dd15fc9946a81f016d9a7e2a",
+              "revision": 401,
+              "seq": 940,
+              "actor": 3,
+              "skillId": "sk-2761",
+              "branch": "miss"
+            }
+          ]
+        }
+      ],
+      "playback": "pending",
+      "traceInterpretation": "仅公开技能事件、存档和轨迹摘要。stale 为发动前提交过期指令的存档摘要。拒绝语义反例另见逐技能测试。"
+    },
+    "ranked": {
+      "applicable": false,
+      "season": "2026 S12",
+      "liveEligibility": "pending",
+      "reason": "当季名单列势辛宪英，非本页经典辛宪英，不开放。",
+      "source": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+      "independentReview": "pending"
+    }
+  },
+  "limitations": [
+    "随机展示和正差额按本版技能描述解释。额外阶段、转换用牌、群体锦囊及特殊响应禁令组合仍需复核。",
+    "尚未正式迁入 I。立绘改编分发、声线许可、实机播放及独立签收待办。"
+  ],
+  "rankedEvidence": {
+    "season": "2026 S12",
+    "notice": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+    "roster": "https://www.sanguosha.cn/storage/uploads/images/aofdzET6sdBLNR4y2bC3sMQ3ful9w2Ij87qpe4sR.png",
+    "position": "当季名单列势辛宪英，非本页经典辛宪英，不开放。",
+    "sha256": "93741a9fa8a2f182812efa087ca81a3bbd1437bd57ead9e90abda36e70c4967a",
+    "liveEligibility": "pending · 只验证 2026 S12 名单，未确认当前线上资格。"
+  },
+  "gap": "标准内核活人手牌上限最少一张，忠鉴累计减至零的边界另待复核。"
+}
