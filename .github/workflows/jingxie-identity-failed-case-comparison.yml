@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 0656639edc8e44047f426a023f87705c5ef279c0
+          ref: f65c19743d59d145dcb8905dd910acbafffdb816
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
@@ -26,7 +26,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $candidate = (Get-Location).Path
           $baseline = Join-Path $env:RUNNER_TEMP 'opensha-identity-baseline'
-          git worktree add --detach $baseline 2e95fe9ace46e109806faeb6c2585df03dc5f50c
+          git worktree add --detach $baseline ec4b228fd373d55cc092e12b1c5c48b1a683d5bf
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           function Test-Exact($root, $mode) {
             Push-Location $root
