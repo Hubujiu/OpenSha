@@ -221,10 +221,10 @@ function paymentSet(s:Frame,limit:number){
   return discardPlan(s.book,rulesView(s),s.actor,hand,limit,
     id=>({name:catalog[id][0],family:family[catalog[id][1]]}));
 }
-const emptyJinglue={mark:[] as number[],visited:[] as number[],stage:"",target:0,menu:[] as number[]};
+const emptyJinglue={selfTrial:false,mark:[] as number[],visited:[] as number[],stage:"",target:0,menu:[] as number[]};
 const jinglueName="msgs-2211-classic",jinglueSkill=jinglueName+"/sk-2245";
 const jinglueView=(s:Frame)=>s.pilot.jinglue??emptyJinglue;
-function jinglueTargets(s:Frame){return s.people.flatMap((p,i)=>i!==s.actor&&p.life===0&&p.hand.length?[i]:[]);}
+function jinglueTargets(s:Frame){return s.people.flatMap((p,i)=>(i!==s.actor||jinglueView(s).selfTrial===true)&&p.life===0&&p.hand.length?[i]:[]);}
 function jinglueLive(s:Frame,i:number){return s.people[i]?.general===jinglueName&&s.people[i].life===0;}
 function jinglueFields(s:Frame){
  const j=jinglueView(s);
@@ -234,7 +234,7 @@ function jinglueFields(s:Frame){
  if(o<0&&(j.visited.length||j.mark.length||j.stage))return false;
  if(j.mark.length){
   const [a,b,id,at]=j.mark,p=s.people[b];
-  if(j.mark.length!==4||!j.mark.every(natural)||a===b||!jinglueLive(s,a)||!p||p.life===2||at>s.revision||
+  if(j.mark.length!==4||!j.mark.every(natural)||a===b&&j.selfTrial!==true||!jinglueLive(s,a)||!p||p.life===2||at>s.revision||
      !j.visited.includes(b)||![...p.hand,...p.equipment,...p.delays,...s.resolving].includes(id))return false;
  }
  if(j.stage==="")return !j.target&&!j.menu.length;
@@ -245,14 +245,15 @@ function jinglueFields(s:Frame){
 }
 function jinglueClaim(s:Frame,t:Frame){const [o,b,id]=jinglueView(s).mark;
  const xs=t.transfers.filter(m=>m.src===trash&&category(m.dst)===3);
- return jinglueView(s).mark.length===4&&jinglueLive(s,o)&&o!==b&&xs.length===1&&xs[0].id===id&&xs[0].dst===hand(o)&&!xs[0].bottom&&
+ return jinglueView(s).mark.length===4&&jinglueLive(s,o)&&(o!==b||jinglueView(s).selfTrial===true)&&xs.length===1&&xs[0].id===id&&xs[0].dst===hand(o)&&!xs[0].bottom&&
  !jinglueView(t).mark.length&&t.transfers.some(m=>m.id===id&&m.dst===trash);
 }
 function jinglueMatches(s:Frame,t:Frame,c:Command){
  const a=jinglueView(s),b=jinglueView(t);
  if(!jinglueFields(s)||!jinglueFields(t))return false;
  if(!s.pilot.jinglue&&!t.pilot.jinglue)return true;
- if(!s.pilot.jinglue||!t.pilot.jinglue)return false;
+ if(!s.pilot.jinglue||!t.pilot.jinglue||!!a.selfTrial!==!!b.selfTrial)return false;
+ if(s.turn===t.turn&&s.flags.includes(jinglueSkill)&&!t.flags.includes(jinglueSkill))return false;
  const open=c.kind===1&&c.name===jinglueSkill;
  if(open)return !a.stage&&!a.mark.length&&b.stage==="target"&&sameList(a.visited,b.visited)&&!t.transfers.length;
  if(a.stage==="target"&&c.kind===0&&c.choice<a.menu.length)return b.stage==="card"&&b.target===a.menu[c.choice]+1&&sameList(a.visited,b.visited)&&!t.transfers.length;
@@ -267,7 +268,7 @@ function jinglueMatches(s:Frame,t:Frame,c:Command){
  const trueDirectUse=c.actor===holder&&c.costs.includes(id)&&(c.kind===2||c.kind===6&&(s.demand===3||s.demand===4||s.borrowUse));
  if(b.mark.length)return sameList(a.mark,b.mark)&&!disposed&&!trueDirectUse;
  if(t.result||!jinglueLive(t,owner))return true;
- if(!moves.length)return false;
+ if(!moves.length)return a.selfTrial===true&&owner===holder&&s.owner===holder&&t.turn>s.turn&&s.people[owner].hand.includes(id)&&t.people[owner].hand.includes(id);
  if(trueDirectUse&&jinglueClaim(s,t))return false;
  return true;
 }
@@ -613,11 +614,22 @@ function qClose(s:Frame,t:Frame,c:Command){
     requireRule(q.eligible===r.eligible,"Qingjian unchanged entitlement");
   return false;
 }
+function jinglueSelfDiscard(s:Frame,t:Frame,c:Command){
+ const j=jinglueView(s),[o,h,id]=j.mark;
+ if(j.selfTrial!==true||j.mark.length!==4||o!==h||o!==s.actor||s.prompt!==4||c.kind!==5||c.costs[0]!==id)return false;
+ const p=s.people[o],q=t.people[o],moves=t.transfers;
+ requireRule(s.owner===o&&s.phase===4&&jinglueLive(s,o)&&!s.qing.eligible&&
+ t.turn===s.turn&&t.owner===o&&t.actor===o&&t.phase===4&&t.prompt===4&&t.count===s.count&&p.hp===q.hp&&allowance(s)===allowance(t)&&
+ !jinglueView(t).mark.length&&moves.length===2&&sameData(moves,[{id,src:hand(o),dst:trash,bottom:false},{id,src:trash,dst:hand(o),bottom:false}])&&
+ sameList(q.hand,[...p.hand.filter(i=>i!==id),id]),"Jinglue self-return spends single physical marked card, then ordinary countdown");
+ return true;
+}
 function closePhase(s: Frame,t: Frame,c: Command) {
   if (s.turn === t.turn && (s.flags.includes("usedAttack") || (c.kind === 2 && cardTag(c) === 1))) {
     requireRule(t.flags.includes("usedAttack"),"forgotten attack before 克己");
   }
   if(qClose(s,t,c))return;
+  if(jinglueSelfDiscard(s,t,c))return;
   const owner=s.people[s.owner];
   if(s.pilot.tag==="dengOffer" || s.pilot.tag==="dengGive" ||
      c.kind===4 && owner.general==="msgs-2797-classic" && owner.hand.length>=2 &&

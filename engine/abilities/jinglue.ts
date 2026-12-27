@@ -8,6 +8,8 @@ import {roster} from "../generated.ts";
 
 export const jinglueVersion="msgs-2211-classic",jinglueKey=jinglueVersion+"/sk-2245";
 export const jinglueIdentity="identity-pilot-1-5-"+jinglueVersion;
+export const jinglueSelfIdentity=jinglueIdentity+"-self-v2";
+export const isJinglueTrial=(id:string)=>id===jinglueIdentity||id===jinglueSelfIdentity;
 export const jinglueRevision=41555;
 const skills=[jinglueKey,jinglueVersion+"/sk-2246",jinglueVersion+"/sk-2247"];
 export type JinglueMark=Readonly<{owner:number;holder:number;card:number;at:number}>;
@@ -20,7 +22,7 @@ function exact(p:Player){
 }
 function inTrial(g:Game){
  const list=g.scenario.identity?.generals;
- return g.scenario.id===jinglueIdentity&&!g.scenario.training&&!g.scenario.contest&&g.scenario.rulePack===undefined&&g.players.length===5&&
+ return isJinglueTrial(g.scenario.id)&&!g.scenario.training&&!g.scenario.contest&&g.scenario.rulePack===undefined&&g.players.length===5&&
    !!list&&list.length===roster.length+1&&list.at(-1)?.versionKey===jinglueVersion&&JSON.stringify(list.slice(0,-1))===JSON.stringify(roster);
 }
 function liveOwner(g:Game,p:Player|undefined){
@@ -30,7 +32,7 @@ function choices(g:Game,p:Player){
  // Other-role-only pilot: self marking during mandatory discard requires
  // a separate proved refill budget, and is not silently enabled here.
  return liveOwner(g,p)&&g.turn.seat===p.seat&&g.turn.phase==="play"&&!g.jinglueMark&&!g.turn.flags.includes(jinglueKey)?
-   g.players.filter(t=>t!==p&&t.life==="alive"&&t.hand.length).map(t=>t.seat):[];
+   g.players.filter(t=>(t!==p||g.scenario.id===jinglueSelfIdentity)&&t.life==="alive"&&t.hand.length).map(t=>t.seat):[];
 }
 export function jinglueAvailable(g:Game,p:Player){return choices(g,p).length>0;}
 export function openJinglue(g:Game,actor:number,name:string){
@@ -88,15 +90,16 @@ function turnEnd(g:Game,actor:number){
  delete g.jinglueMark;
  const p=g.players[m.owner],t=g.players[actor];
  if(!liveOwner(g,p)||!t||!t.hand.includes(m.card)&&!Object.values(t.equipment).includes(m.card)&&!t.delays.some(d=>d.card===m.card))return;
- announce(g,m,"end");emit(g,{type:"reveal",actor:m.owner,card:m.card});receive(g,p,m.card,detach(g,t,m.card));
+ announce(g,m,"end");emit(g,{type:"reveal",actor:m.owner,card:m.card});
+ if(m.owner!==m.holder||!p.hand.includes(m.card))receive(g,p,m.card,detach(g,t,m.card));
 }
 /** Private kernel projection only in exact isolated scenario. Old frame
  * bytes are unchanged by omitting the entire field. */
 export function jinglueProjection(g:Game){
- if(g.scenario.id!==jinglueIdentity){if(g.jinglueMark||g.jinglueVisited?.length)throw Error("Unexpected Jinglue state");return {};}
+ if(!isJinglueTrial(g.scenario.id)){if(g.jinglueMark||g.jinglueVisited?.length)throw Error("Unexpected Jinglue state");return {};}
  const q=g.prompt,m=g.jinglueMark;
  const step=q?.kind==="pick"?q.options[0]?.steps[0]:undefined;
  const menu=step?.kind==="jinglue"&&step.stage!=="end"&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>step.stage==="target"?o.target!:o.card!):[];
- return {jinglue:{mark:m?[m.owner,m.holder,m.card,m.at]:[],visited:[...(g.jinglueVisited??[])],
+ return {jinglue:{...(g.scenario.id===jinglueSelfIdentity?{selfTrial:true as const}:{}),mark:m?[m.owner,m.holder,m.card,m.at]:[],visited:[...(g.jinglueVisited??[])],
    stage:step?.kind==="jinglue"&&step.stage!=="end"?step.stage:"",target:step?.kind==="jinglue"&&step.stage==="card"?step.target+1:0,menu}};
 }

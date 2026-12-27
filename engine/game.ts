@@ -4,7 +4,7 @@ import {windowA} from "./abilities/h4a.ts";
 import {guansha} from "./abilities/msgs-14393.ts";
 import {activateLou} from "./abilities/lou-runtime.ts";
 import {qingStart,qingDiscarded,qingAnswer} from "./abilities/qing-closing.ts";
-import {openJinglue,jinglueIdentity} from "./abilities/jinglue.ts";
+import {openJinglue,isJinglueTrial} from "./abilities/jinglue.ts";
 import {h4b2Start} from "./abilities/kuai.ts";
 import {miDeal} from "./abilities/mi-gift.ts";
 import {fumanUse,fumanEnd} from "./abilities/ma-gift.ts";
@@ -99,7 +99,7 @@ function begin(g: Game, seat: Seat, extra = false) {
   if(g.scenario.training)enterCamp(g,p);
   if(g.contest) beginContestTurn(g,p);
   if (!extra) g.stack.push({ kind: "next", after: seat });
-  if(g.scenario.id===jinglueIdentity)g.stack.push({kind:"jinglue",stage:"end",actor:seat});
+  if(isJinglueTrial(g.scenario.id))g.stack.push({kind:"jinglue",stage:"end",actor:seat});
   h4b2Start(g,p);
   if(g.scenario.training)planPursuit(g);
   if(g.masks?.owner===seat)g.stack.push({kind:"mask",actor:seat,name:"回合结束"});
