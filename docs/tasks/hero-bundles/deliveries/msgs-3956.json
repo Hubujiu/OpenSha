@@ -1,0 +1,253 @@
+{
+  "owner": "H3",
+  "batch": "C22",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "version": "经典",
+  "sex": "男",
+  "faction": "魏",
+  "excluded": [
+    "国战"
+  ],
+  "ranked": {
+    "season": "2026 S12",
+    "notice": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+    "roster": "https://www.sanguosha.cn/storage/uploads/images/aofdzET6sdBLNR4y2bC3sMQ3ful9w2Ij87qpe4sR.png",
+    "position": "当季名单未列该版，不开放。",
+    "sha256": "93741a9fa8a2f182812efa087ca81a3bbd1437bd57ead9e90abda36e70c4967a"
+  },
+  "approved": false,
+  "source_verified": "待复核",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待核",
+  "skills_tested": "待复核",
+  "independent_review": "待复核",
+  "author": "OpenSha H3 / Codex 原创简介及台本，逐字字幕同台本。",
+  "recording": "无声线许可，未录音。只对已确认的公开事件按序号触发，隐将、取消、拒绝和恢复旧序号静默。无独立状态分支。",
+  "claim": "eb309141a50a01ea8580c4a0711ef3f5aa8a6307",
+  "unit_key": "msgs-3956",
+  "versionKey": "msgs-3956-classic",
+  "name": "戏志才",
+  "hp": 3,
+  "maxHp": 3,
+  "source": "https://wiki.biligame.com/msgs/戏志才",
+  "revision": 22338,
+  "modesOnPage": [
+    "身份",
+    "欢乐"
+  ],
+  "history": "戏志才是颍川人，荀彧将他荐给曹操，参与谋划军政。他英年早逝，史书少有记下他的具体计策。倒是曹操为此写给荀彧的一封信，让后人知道他有多倚重这位议事的伙伴。",
+  "historySource": "三国志·魏书卷十四·郭嘉传",
+  "historyUrl": "https://zh.wikisource.org/zh-hant/三國志/卷14",
+  "skills": [
+    {
+      "skillId": "sk-3962",
+      "title": "天妒",
+      "source": "https://wiki.biligame.com/msgs/天妒/戏志才",
+      "revision": 20147
+    },
+    {
+      "skillId": "sk-3963",
+      "title": "先辅",
+      "source": "https://wiki.biligame.com/msgs/先辅",
+      "revision": 26231
+    },
+    {
+      "skillId": "sk-3964",
+      "title": "筹策",
+      "source": "https://wiki.biligame.com/msgs/筹策",
+      "revision": 20908
+    }
+  ],
+  "art": {
+    "author": "眉毛子",
+    "source": "https://wiki.biligame.com/msgs/文件:戏志才-经典形象.jpg",
+    "revision": 8018,
+    "sha256": "0aeb8294ae3d1c0016d9934e1f295ff4ea913969016bd25874a78bd4eed3b927",
+    "status": "流式哈希与交接一致。缺可改编素材及分发许可，未制作。"
+  },
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-3956-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "给我一席灯火，容我读完这卷军报。",
+      "take": 1,
+      "approved": false,
+      "trigger": "选将结束后首次公开入场"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3956-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-3962"
+      },
+      "subtitle": "此纸留给我，背面还有空。",
+      "take": 1,
+      "approved": false,
+      "trigger": "本人最终判定生效且确认收牌"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3956-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "choose",
+        "skillId": "sk-3963"
+      },
+      "subtitle": "从今往后，你我同坐一条船。",
+      "take": 1,
+      "approved": false,
+      "trigger": "首次锁定另一角色，字幕不点名"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3956-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "damage",
+        "skillId": "sk-3963"
+      },
+      "subtitle": "伤在彼身，我也痛得真切。",
+      "take": 1,
+      "approved": false,
+      "trigger": "先辅对象实际受伤，触发等量伤害"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3956-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "heal",
+        "skillId": "sk-3963"
+      },
+      "subtitle": "你气色一好，我也松快了。",
+      "take": 1,
+      "approved": false,
+      "trigger": "先辅对象实际回复，触发等量回复"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3956-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "judge",
+        "skillId": "sk-3964"
+      },
+      "subtitle": "这一着，得换个算法。",
+      "take": 1,
+      "approved": false,
+      "trigger": "每点伤害后确认判定"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3956-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "red",
+        "skillId": "sk-3964"
+      },
+      "subtitle": "备一封急信，送去营前。",
+      "take": 1,
+      "approved": false,
+      "trigger": "红判确认普通摸牌者"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3956-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "double",
+        "skillId": "sk-3964"
+      },
+      "subtitle": "给同舟之人，再添一封。",
+      "take": 1,
+      "approved": false,
+      "trigger": "红判确认先辅对象摸两张"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3956-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "black",
+        "skillId": "sk-3964"
+      },
+      "subtitle": "抽去这一根，桥就搭不成了。",
+      "take": 1,
+      "approved": false,
+      "trigger": "黑判确认合法弃置，不报暗牌"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3956-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "灯油还多……我却读不动了。",
+      "take": 1,
+      "approved": false,
+      "trigger": "确认阵亡"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3956-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "今日这局，记下每个人的功劳。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开胜方"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3956-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "漏算了人心，合上卷吧。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开负方"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3956-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "各收半卷，留待来日。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开平局"
+    }
+  ],
+  "rules": "开局先辅锁定另一人，按实际伤害与实际回复分别入栈，体力流失不跟随。本人每点伤害后可分别发动筹策，沿用改判链。天妒只收最终生效判定牌，红判选一人摸一或先辅对象摸二，黑判弃区域牌，他人暗手牌仅可随机。",
+  "module": "engine/abilities/msgs-3956.ts",
+  "test": "tests/msgs-3956.test.ts",
+  "lean": "formal/OpenSha/Msgs3956.lean",
+  "integrated": "制作中",
+  "integration": false,
+  "evidence": [
+    "nsh test tests/msgs-3956.test.ts 5/5",
+    "lean formal/OpenSha/Msgs3956.lean 7 条局部命题"
+  ],
+  "blockers": [
+    "立绘改编分发、声线许可、实机播放及独立签收待办。",
+    "正式集成、独立复核、立绘和声音授权及真实播放未通过。非目标模式暂缓。"
+  ],
+  "evidenceCommit": "804a3169148e61507602933e12c6a28e209546ac",
+  "acceptance_record": "../acceptance/msgs-3956-classic.json"
+}

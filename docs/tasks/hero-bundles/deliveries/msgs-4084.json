@@ -1,0 +1,195 @@
+{
+  "owner": "H3",
+  "batch": "C22",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "version": "经典",
+  "sex": "男",
+  "faction": "魏",
+  "excluded": [
+    "国战"
+  ],
+  "ranked": {
+    "season": "2026 S12",
+    "notice": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+    "roster": "https://www.sanguosha.cn/storage/uploads/images/aofdzET6sdBLNR4y2bC3sMQ3ful9w2Ij87qpe4sR.png",
+    "position": "当季名单未列该版，不开放。",
+    "sha256": "93741a9fa8a2f182812efa087ca81a3bbd1437bd57ead9e90abda36e70c4967a"
+  },
+  "approved": false,
+  "source_verified": "待复核",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待核",
+  "skills_tested": "待复核",
+  "independent_review": "待复核",
+  "author": "OpenSha H3 / Codex 原创简介及台本，逐字字幕同台本。",
+  "recording": "无声线许可，未录音。只对已确认的公开事件按序号触发，隐将、取消、拒绝和恢复旧序号静默。无独立状态分支。",
+  "claim": "eb309141a50a01ea8580c4a0711ef3f5aa8a6307",
+  "unit_key": "msgs-4084",
+  "versionKey": "msgs-4084-classic",
+  "name": "杨修",
+  "hp": 3,
+  "maxHp": 3,
+  "source": "https://wiki.biligame.com/msgs/杨修",
+  "revision": 26857,
+  "modesOnPage": [
+    "身份",
+    "欢乐"
+  ],
+  "history": "杨修字德祖，曾在曹操丞相府任主簿。汉中进退未定，曹操传下一道简短的口令，军中众人还在揣测，杨修已让身边人收拾行装。他从一句不舍又无益的暗示里，读出了撤军的打算。",
+  "historySource": "后汉书·卷五十四·杨震列传",
+  "historyUrl": "https://zh.wikisource.org/zh-hant/後漢書/卷54",
+  "skills": [
+    {
+      "skillId": "sk-4085",
+      "title": "啖酪",
+      "source": "https://wiki.biligame.com/msgs/啖酪",
+      "revision": 8331
+    },
+    {
+      "skillId": "sk-4086",
+      "title": "鸡肋",
+      "source": "https://wiki.biligame.com/msgs/鸡肋",
+      "revision": 8332
+    }
+  ],
+  "art": {
+    "author": "张可",
+    "source": "https://wiki.biligame.com/msgs/文件:杨修-经典形象.jpg",
+    "revision": 8329,
+    "sha256": "aa180793b5a9679db684e4c6a0a835dd7f686ddf6c91f018573ea7ac3f54e95f",
+    "status": "流式哈希与交接一致。缺可改编素材及分发许可，未制作。"
+  },
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-4084-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "丞相的笔才搁下，我的卷已交了。",
+      "take": 1,
+      "approved": false,
+      "trigger": "选将结束后首次公开入场"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4084-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-4085"
+      },
+      "subtitle": "诸位慢用，我只取这一勺。",
+      "take": 1,
+      "approved": false,
+      "trigger": "多目标普通锦囊确认对本人无效并摸一"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4084-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "basic",
+        "skillId": "sk-4086"
+      },
+      "subtitle": "军中常用之物，今日封存。",
+      "take": 1,
+      "approved": false,
+      "trigger": "确认声明基本牌"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4084-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "trick",
+        "skillId": "sk-4086"
+      },
+      "subtitle": "妙计写在绢上，也得压在案下。",
+      "take": 1,
+      "approved": false,
+      "trigger": "确认声明锦囊牌"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4084-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "equipment",
+        "skillId": "sk-4086"
+      },
+      "subtitle": "兵甲先留库中，借条也不收。",
+      "take": 1,
+      "approved": false,
+      "trigger": "确认声明装备牌"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4084-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "早知该晚答一句……",
+      "take": 1,
+      "approved": false,
+      "trigger": "确认阵亡"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4084-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "你瞧，连收兵的时辰都对上了。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开胜方"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4084-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "我猜中了开头，却错在末笔。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开负方"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4084-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "两篇答卷，各有可取。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开平局"
+    }
+  ],
+  "rules": "成为多目标普通锦囊的目标后，啖酪可摸一并只取消本席结算。鸡肋按伤害事件而非点数声明一次，限制伤害来源本回合使用、打出、弃置该类手牌。延时归锦囊，装备区不在禁令内，转换逐实体材料检查。",
+  "module": "engine/abilities/msgs-4084.ts",
+  "test": "tests/msgs-4084.test.ts",
+  "lean": "formal/OpenSha/Msgs4084.lean",
+  "integrated": "制作中",
+  "integration": false,
+  "evidence": [
+    "nsh test tests/msgs-4084.test.ts 4/4",
+    "lean formal/OpenSha/Msgs4084.lean 7 条局部命题"
+  ],
+  "blockers": [
+    "立绘改编分发、声线许可、实机播放及独立签收待办。",
+    "正式集成、独立复核、立绘和声音授权及真实播放未通过。非目标模式暂缓。"
+  ],
+  "evidenceCommit": "804a3169148e61507602933e12c6a28e209546ac",
+  "acceptance_record": "../acceptance/msgs-4084-classic.json"
+}

@@ -1,0 +1,176 @@
+{
+  "unit_key": "msgs-3990",
+  "owner": "H3",
+  "batch": "C22",
+  "claim": "eb309141a50a01ea8580c4a0711ef3f5aa8a6307",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "versionKey": "msgs-3990-classic",
+  "name": "李通",
+  "version": "经典",
+  "sex": "男",
+  "faction": "魏",
+  "hp": 4,
+  "maxHp": 4,
+  "source": "https://wiki.biligame.com/msgs/李通",
+  "revision": 8111,
+  "modesOnPage": [
+    "身份"
+  ],
+  "excludedModes": [
+    "国战"
+  ],
+  "scope": [
+    "经典身份"
+  ],
+  "ranked": {
+    "season": "2026 S12",
+    "notice": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+    "roster": "https://www.sanguosha.cn/storage/uploads/images/aofdzET6sdBLNR4y2bC3sMQ3ful9w2Ij87qpe4sR.png",
+    "position": "移动版2v2排位赛正式将池260名未列李通，其他赛季另核。",
+    "sha256": "93741a9fa8a2f182812efa087ca81a3bbd1437bd57ead9e90abda36e70c4967a"
+  },
+  "history": "李通字文达，江夏平春人。早年他在朗陵同陈恭一道聚兵。偏逢饥荒，他拿出家财赈济乡里，自己也和部下分吃粗粮。后来在江、汝之间，愿意跟他走的人愈来愈多。",
+  "historySource": "三国志·魏书·李通传",
+  "historyUrl": "https://zh.wikisource.org/zh/三國志/卷18",
+  "skills": [
+    {
+      "skillId": "sk-3991",
+      "title": "推锋",
+      "source": "https://wiki.biligame.com/msgs/推锋",
+      "revision": 38875
+    }
+  ],
+  "art": {
+    "reference": "李通-经典形象.jpg",
+    "filePage": "https://wiki.biligame.com/msgs/文件:李通-经典形象.jpg",
+    "fileRevision": 8102,
+    "artist": "瞎子Ghe",
+    "source": "https://patchwiki.biligame.com/images/msgs/2/23/f3o8vq71e7urt6hvq4iztt3pe492jw4.jpg",
+    "referenceSha256": "5541cd6115b0f17875c6fdb9fce8bad51418aac86cbaf891918ff32b94b19c65",
+    "status": "原始文件 SHA-256 同 #19。缺可改编素材和分发许可，未转绘或发布。"
+  },
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-3990-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-3990-classic-intro",
+      "subtitle": "分粮时算上我，冲阵时也一样。",
+      "take": 1,
+      "approved": false,
+      "trigger": "首次公开亮将"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3990-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-3990-classic-death",
+      "subtitle": "回乡的路，我还认得……",
+      "take": 1,
+      "approved": false,
+      "trigger": "确认阵亡"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3990-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-3990-classic-win",
+      "subtitle": "先清点人马，再来报功。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开胜利"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3990-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-3990-classic-loss",
+      "subtitle": "收拢散卒，别落下伤兵！",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开战败"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3990-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-3990-classic-draw",
+      "subtitle": "两营各退一里，留条路给百姓。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开平局"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3990-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "store",
+        "skillId": "sk-3991"
+      },
+      "workOrder": "msgs-3990-classic-sk-3991",
+      "subtitle": "这道伤，算我替后队挡下的。",
+      "take": 1,
+      "approved": false,
+      "trigger": "受伤后确认至少置一张锋"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3990-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "release",
+        "skillId": "sk-3991"
+      },
+      "workOrder": "msgs-3990-classic-sk-3991",
+      "subtitle": "撤下木栅，随我往前！",
+      "take": 1,
+      "approved": false,
+      "trigger": "准备阶段实际移去锋"
+    }
+  ],
+  "author": "OpenSha H3 / Codex 原创简介和台本，字幕即逐字台本。",
+  "recording": "声线及录音许可未核，未录制。无独立状态技。仅对已公开提交的新事件按序号去重。隐将、取消、拒绝、恢复旧事件静默。",
+  "module": "engine/abilities/msgs-3990.ts",
+  "test": "tests/msgs-3990.test.ts",
+  "lean": "formal/OpenSha/Msgs3990.lean",
+  "rules": "推锋按本次伤害点数合并私选，至多每点置一张手牌或装备。准备阶段移去全部锋，摸两倍牌，标记本回合出牌阶段额外杀次数。对局集成需接入 attackBudget 及附件账本。",
+  "evidence": [
+    "nsh test tests/msgs-3990.test.ts",
+    "lean formal/OpenSha/Msgs3990.lean 6 个局部命题",
+    "tsc --noEmit"
+  ],
+  "blockers": [
+    "独立复核、授权立绘与分层、声线许可和实际录音播放待办。",
+    "多点伤害的置牌按一次选择提交，逐点触发交互待复核。",
+    "正式集成、独立复核、立绘和声音授权及真实播放未通过。非目标模式暂缓。"
+  ],
+  "source_verified": "通过",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待核",
+  "skills_tested": "待复核",
+  "integrated": "制作中",
+  "independent_review": "待复核",
+  "integration": false,
+  "approved": false,
+  "evidenceCommit": "804a3169148e61507602933e12c6a28e209546ac",
+  "acceptance_record": "../acceptance/msgs-3990-classic.json"
+}

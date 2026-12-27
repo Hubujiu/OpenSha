@@ -1,0 +1,211 @@
+{
+  "unit_key": "msgs-3998",
+  "owner": "H3",
+  "batch": "C22",
+  "claim": "eb309141a50a01ea8580c4a0711ef3f5aa8a6307",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "versionKey": "msgs-3998-classic",
+  "name": "程昱",
+  "version": "经典",
+  "sex": "男",
+  "faction": "魏",
+  "hp": 3,
+  "maxHp": 3,
+  "source": "https://wiki.biligame.com/msgs/程昱",
+  "revision": 31044,
+  "modesOnPage": [
+    "身份"
+  ],
+  "excludedModes": [
+    "国战"
+  ],
+  "scope": [
+    "经典身份",
+    "双人排位"
+  ],
+  "ranked": {
+    "season": "2026 S12",
+    "notice": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+    "roster": "https://www.sanguosha.cn/storage/uploads/images/aofdzET6sdBLNR4y2bC3sMQ3ful9w2Ij87qpe4sR.png",
+    "position": "移动版2v2排位赛正式将池 SP 栏第二行第三列，仅按本赛季核对。",
+    "sha256": "93741a9fa8a2f182812efa087ca81a3bbd1437bd57ead9e90abda36e70c4967a"
+  },
+  "history": "程昱字仲德，东郡东阿人。王度作乱时，百姓逃往山中。程昱探得叛军退出空城，便让骑手在东山举旗，借人群避兵的势头引众回城。他找回县令，和乡人一道守住了东阿。",
+  "historySource": "三国志·魏书·程昱传",
+  "historyUrl": "https://zh.wikisource.org/zh/三國志/卷14",
+  "skills": [
+    {
+      "skillId": "sk-3999",
+      "title": "设伏",
+      "source": "https://wiki.biligame.com/msgs/设伏",
+      "revision": 43416
+    },
+    {
+      "skillId": "sk-4000",
+      "title": "贲育",
+      "source": "https://wiki.biligame.com/msgs/贲育",
+      "revision": 43437
+    }
+  ],
+  "art": {
+    "reference": "程昱-经典形象.jpg",
+    "filePage": "https://wiki.biligame.com/msgs/文件:程昱-经典形象.jpg",
+    "fileRevision": 8125,
+    "artist": "GH",
+    "source": "https://patchwiki.biligame.com/images/msgs/b/b7/o9jsonztik9b9xhpmgs5wwe2vkr2nqz.jpg",
+    "referenceSha256": "e300385ab493b09ab2b7fed93aee9c751a99f4960bdbf1433d12933c98ae8f71",
+    "status": "原始文件 SHA-256 同 #19。缺可改编素材和分发许可，未转绘或发布。"
+  },
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-3998-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-3998-classic-intro",
+      "subtitle": "城墙还在，就有守城的办法。",
+      "take": 1,
+      "approved": false,
+      "trigger": "首次公开亮将"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3998-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-3998-classic-death",
+      "subtitle": "东山的旗……是谁放下的？",
+      "take": 1,
+      "approved": false,
+      "trigger": "确认阵亡"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3998-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-3998-classic-win",
+      "subtitle": "遣人报信，让乡亲们回城。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开胜利"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3998-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-3998-classic-loss",
+      "subtitle": "叫各营把地形重新画一遍。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开战败"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3998-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-3998-classic-draw",
+      "subtitle": "今晚照旧巡城，不可懈怠。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开平局"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3998-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "set",
+        "skillId": "sk-3999"
+      },
+      "workOrder": "msgs-3998-classic-sk-3999",
+      "subtitle": "把旌旗藏好，且等我的号令。",
+      "take": 1,
+      "approved": false,
+      "trigger": "结束阶段扣置并记名，牌名和实体保密"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3998-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "cancel",
+        "skillId": "sk-3999"
+      },
+      "workOrder": "msgs-3998-classic-sk-3999",
+      "subtitle": "关上隘口，截断来路！",
+      "take": 1,
+      "approved": false,
+      "trigger": "回合外确认移去匹配的伏兵并取消用牌"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3998-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "draw",
+        "skillId": "sk-4000"
+      },
+      "workOrder": "msgs-3998-classic-sk-4000",
+      "subtitle": "城中尚有余粮，开仓！",
+      "take": 1,
+      "approved": false,
+      "trigger": "受伤后按伤害来源手牌数补牌"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3998-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "retaliate",
+        "skillId": "sk-4000"
+      },
+      "workOrder": "msgs-3998-classic-sk-4000",
+      "subtitle": "趁他立足未稳，开门迎击！",
+      "take": 1,
+      "approved": false,
+      "trigger": "受伤后确认足额弃牌并反击"
+    }
+  ],
+  "author": "OpenSha H3 / Codex 原创简介和台本，字幕即逐字台本。",
+  "recording": "声线及录音许可未核，未录制。无独立状态技。仅对已公开提交的新事件按序号去重。隐将、取消、拒绝、恢复旧事件静默。",
+  "module": "engine/abilities/msgs-3998.ts",
+  "test": "tests/msgs-3998.test.ts",
+  "lean": "formal/OpenSha/Msgs3998.lean",
+  "rules": "采用当前经典技能单页。设伏可取手牌或装备，记录未占用的非装备名，回合外响应其他人实际用牌，移伏撤去全部目标并摸一张。贲育手牌较少时摸至来源手牌数且最多至五，较多时可弃至少来源张数加一张手牌反击一点，等量不发动。未采用历史补伏或等量封技。",
+  "evidence": [
+    "nsh test tests/msgs-3998.test.ts",
+    "lean formal/OpenSha/Msgs3998.lean 6 个局部命题",
+    "tsc --noEmit"
+  ],
+  "blockers": [
+    "独立复核、授权立绘与分层、声线许可和实际录音播放待办。",
+    "仅覆盖经过 commit 的用牌，特殊响应、元素杀同名裁定及嵌套扣置待核。正式接入须屏蔽他人的伏兵实体和私有映射。",
+    "正式集成、独立复核、立绘和声音授权及真实播放未通过。非目标模式暂缓。"
+  ],
+  "source_verified": "通过",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待核",
+  "skills_tested": "待复核",
+  "integrated": "制作中",
+  "independent_review": "待复核",
+  "integration": false,
+  "approved": false,
+  "evidenceCommit": "804a3169148e61507602933e12c6a28e209546ac",
+  "acceptance_record": "../acceptance/msgs-3998-classic.json"
+}
