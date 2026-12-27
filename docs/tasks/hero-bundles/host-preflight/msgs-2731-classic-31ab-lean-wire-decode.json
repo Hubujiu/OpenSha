@@ -1,0 +1,76 @@
+{
+  "schema": "opensha-lean-wire-decode/1",
+  "kind": "actual-lean-frame-fromjson",
+  "candidateCommit": "31ab24bdf821793fc44c4b56759669fdca729547",
+  "candidateTree": "9662d3e4e3e191dbc2f5943a569731d48b363ca4",
+  "workflowCommit": "43f24fd45e6e84b0e9ca0abba0abffd0781c3dd9",
+  "fixtureAndDecoderCommit": "94fff57a1ce5ba5e8c82b60ace6e635a6ac6f2a2",
+  "runId": 52156580521,
+  "jobId": 161279543149,
+  "status": "success",
+  "leanBuild": "lake build OpenSha.State (26/26)",
+  "leanDecoder": "lake env lean --run HanWireDecode.lean",
+  "positiveSamples": [
+    {
+      "name": "actual-non-han-draft-defaults",
+      "card": 0,
+      "targets": [],
+      "pending": []
+    },
+    {
+      "name": "real-supply-material-and-target-menu",
+      "card": 14,
+      "targets": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "pending": []
+    },
+    {
+      "name": "actual-conversion-completed-and-cleared",
+      "card": 0,
+      "targets": [],
+      "pending": []
+    }
+  ],
+  "accepted": [
+    "actual-non-han-draft-defaults",
+    "real-supply-material-and-target-menu",
+    "actual-conversion-completed-and-cleared"
+  ],
+  "rejected": [
+    "actual-non-han-draft-defaults-missing-supplyCard",
+    "actual-non-han-draft-defaults-missing-supplyTargets",
+    "actual-non-han-draft-defaults-missing-hanSupplies",
+    "actual-non-han-draft-defaults-missing-louSpent",
+    "actual-non-han-draft-defaults-missing-louPending",
+    "actual-non-han-draft-defaults-missing-louMenu",
+    "actual-non-han-draft-defaults-missing-louResponse",
+    "real-supply-material-and-target-menu-missing-supplyCard",
+    "real-supply-material-and-target-menu-missing-supplyTargets",
+    "real-supply-material-and-target-menu-missing-hanSupplies",
+    "real-supply-material-and-target-menu-missing-louSpent",
+    "real-supply-material-and-target-menu-missing-louPending",
+    "real-supply-material-and-target-menu-missing-louMenu",
+    "real-supply-material-and-target-menu-missing-louResponse",
+    "actual-conversion-completed-and-cleared-missing-supplyCard",
+    "actual-conversion-completed-and-cleared-missing-supplyTargets",
+    "actual-conversion-completed-and-cleared-missing-hanSupplies",
+    "actual-conversion-completed-and-cleared-missing-louSpent",
+    "actual-conversion-completed-and-cleared-missing-louPending",
+    "actual-conversion-completed-and-cleared-missing-louMenu",
+    "actual-conversion-completed-and-cleared-missing-louResponse"
+  ],
+  "priorFixtureFailure": {
+    "runId": 52156112769,
+    "jobId": 161278078392,
+    "reason": "Fixture passed an entire next-frame object to supplyUse instead of required transfers list; correction modified only independent fixture argument, no assertion or candidate changes."
+  },
+  "limits": [
+    "Actual Lean FromJson Frame acceptance/rejection only, not the full Kernel acceptance theorem or full proof suite.",
+    "No actual nonempty suspended Han pending record occurred in these samples.",
+    "Raw game traces and host evidence separately pinned; no formal hero acceptance or media rights/playback inferred."
+  ]
+}
