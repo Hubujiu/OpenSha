@@ -33,12 +33,13 @@ const h108=versions.filter(h=>["msgs-2468-classic","msgs-2797-classic","msgs-300
 import {h4Heroes as first} from "../engine/abilities/h4-c26.ts";
 import {batch2} from "../engine/abilities/kuai-binding.ts";
 import {mouCao,mouCaoSkills} from "../engine/abilities/h4b-mou-cao-binding.ts";
-const h4Heroes=[...first,...batch2,{...mouCao,skills:mouCaoSkills}];
+const h4Heroes=[...first,...batch2];
 import {renHero,renSkill} from "../engine/abilities/h4b-ren.ts";
-const h4Pilots=[...h4Heroes,{...renHero,skills:[renSkill]}];
+const appended=[{...mouCao,skills:mouCaoSkills},{...renHero,skills:[renSkill]}] as const;
+const h4Pilots=[...h4Heroes,...appended];
 export const pilotRegistry=heroRegistry([
   ...h109.map(({versionKey,name})=>({versionKey,name,version:"经典"})),
-  ...h4Pilots.map(h=>({versionKey:h.versionKey,name:h.name,version:"经典"})),
+  ...h4Heroes.map(h=>({versionKey:h.versionKey,name:h.name,version:"经典"})),
   ...h108.map(({versionKey,name})=>({versionKey,name,version:"经典"})),
   ...third.map(({versionKey,name})=>({versionKey,name,version:"经典"})),
   {versionKey:wuBan,name:"吴班",version:"经典"},
@@ -56,11 +57,12 @@ export const pilotRegistry=heroRegistry([
   {versionKey:"msgs-13237-classic",name:"界张嶷",version:"经典"},
   ...cohort.map(({versionKey,name,version})=>({versionKey,name,version})),
   {versionKey:xiaHero.versionKey,name:xiaHero.name,version:"经典"},
+  ...appended.map(h=>({versionKey:h.versionKey,name:h.name,version:"经典"})),
 ]);
 
 const active=new Map<string,readonly string[]>([
   ...h109.map(h=>[h.versionKey,h.skills] as const),
-  ...h4Pilots.map(h=>[h.versionKey,h.skills.map(s=>s.key)] as const),
+  ...h4Heroes.map(h=>[h.versionKey,h.skills.map(s=>s.key)] as const),
   ...h108.map(h=>[h.versionKey,trialGeneral(h.versionKey).skills] as const),
   [wuBan,[jinKey]],
   [raid.versionKey,[raid.key]],
@@ -78,6 +80,7 @@ const active=new Map<string,readonly string[]>([
   [wangJun.versionKey,fleetSkills.map(s=>s.key)],
   ...cohort.map(h=>[h.versionKey,h.skills] as const),
   [xiaHero.versionKey,xiaHero.skills],
+  ...appended.map(h=>[h.versionKey,h.skills.map(s=>s.key)] as const),
 ]);
 
 export const pilotKeys=[...active.keys()];

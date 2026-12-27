@@ -1,6 +1,7 @@
 import {expect,test} from "nsh/test";
+import {assertPilotRosterContract} from "./pilot-roster-contract.ts";
 import {newMatch,submit,encode,restore,act,legalActions,checkState} from "../engine/index.ts";
-import {pilotIdentity,pilotRegistry,pilotKeys} from "../standard/hero-pilot.ts";
+import {pilotIdentity} from "../standard/hero-pilot.ts";
 import {pilotRoster} from "../engine/generated.ts";
 import {caoAng} from "../engine/abilities/caoang-binding.ts";
 import {canKangKai} from "../engine/abilities/caoang.ts";
@@ -9,7 +10,7 @@ import {take,equip} from "./position.ts";
 function position(){let m=newMatch(pilotIdentity(5,caoAng),1);while(m.state.draft)m=submit(m,angDecision(m.state,"accept"));return m.state;}
 
 test("Cao Ang exact version and all prior 32 registrations stay available",async()=>{
-  expect(pilotRegistry.size).toBe(35);expect(pilotKeys.length).toBe(35);
+  assertPilotRosterContract();
   for(const [i,row] of pilotRoster.slice(0,32).entries()){const cfg=pilotIdentity(5,row.name),m=newMatch(cfg,0);expect(cfg.identity!.generals.at(-1)?.versionKey).toBe(row.name);expect(encode(restore(cfg,encode(m)))).toBe(encode(m));if(i%8===7)await new Promise<void>(resolve=>setTimeout(resolve,0));}
   for(const id of ["曹昂",caoAng+"-alt"]){expect(()=>pilotIdentity(5,id)).toThrow();}
   expect(()=>pilotIdentity(4,caoAng)).toThrow();expect(()=>pilotIdentity(5,caoAng,"{}")).toThrow();
