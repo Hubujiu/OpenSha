@@ -1,0 +1,23 @@
+{
+  "versionKey": "msgs-13875-classic",
+  "source": "../deliveries/msgs-13875.json",
+  "skills": [
+    "sk-13880",
+    "sk-13881"
+  ],
+  "identityPlayable": false,
+  "enabledByDefault": false,
+  "activityPlayable": false,
+  "verification": {
+    "stage": "isolated version and replay checks",
+    "command": "nsh test tests/msgs-13875.test.ts"
+  },
+  "pending": [
+    "identity wiring",
+    "full replay",
+    "independent review",
+    "portrait rights",
+    "voice review"
+  ],
+  "accepted": false
+}

@@ -1,0 +1,465 @@
+{
+  "unit_key": "msgs-12848",
+  "version_key": "msgs-12848-classic",
+  "owner": "H2",
+  "batch": "C21",
+  "claim": "claimed-batch-09",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "392e82529a3f878f7dc98eda25c39a9640a18998",
+  "hero": "牵招",
+  "version": "经典",
+  "faction": "魏",
+  "gender": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "modes": [
+    "身份"
+  ],
+  "mode_icons": {
+    "身份": "check",
+    "国战": "times",
+    "王者之战": "check"
+  },
+  "legacy_probe": "团战和斗地主胜后保护己方。身份只保护牵招本人。",
+  "difference": "胜后至对方下个回合结束防止该人对自己的伤害。平局与落败均随机弃剩余一张牌。镇抚检查本回合自己是否因弃置失牌，可给另一角色一点护甲。",
+  "page": "https://wiki.biligame.com/msgs/牵招",
+  "revision": 31846,
+  "profile": "牵招少年随师入京，遇乱护送老师的灵柩还乡。同行人被劫匪冲散，他却守在柩旁不肯走。后来转战北境，帐下将士也见识了他在危急关头的胆色。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志_(維基文庫點校本)/卷26",
+  "skills": [
+    {
+      "skillId": "sk-12853",
+      "name": "势吓",
+      "binding": "msgs-12848-classic/sk-12853",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/势吓",
+      "revision": 27886
+    },
+    {
+      "skillId": "sk-12854",
+      "name": "镇抚",
+      "binding": "msgs-12848-classic/sk-12854",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/镇抚",
+      "revision": 24438
+    }
+  ],
+  "implementation": "fda32bd78b97102ef1174588b089c43e82b64f05",
+  "module": "engine/abilities/msgs-12848.ts",
+  "tests": "tests/msgs-12848.test.ts",
+  "lean": "formal/H212848.lean",
+  "portrait": {
+    "artist": "错落宇宙",
+    "file": "https://wiki.biligame.com/msgs/文件:牵招-经典形象.png",
+    "file_page_id": 12849,
+    "file_revision": 27196,
+    "reference_sha256": "8a869a5f5f9a329ea61e15a690dbaede2a6bcd8afeaccfb31ce6a8299646a09c",
+    "rights": "仅核来源，未获改编及分发授权。未绘制或接入。",
+    "reference_check": "蓝翎橙披肩武将俯身逼近卧者，帷帐内旁有人影。",
+    "candidate_sha256": null,
+    "layers": null,
+    "slot_112x160": null,
+    "visual_accepted": false
+  },
+  "lines": [
+    {
+      "work_item": "msgs-12848-classic-intro",
+      "address": {
+        "versionKey": "msgs-12848-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "牵招",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "帐外有客，撤去刀斧，听他怎么说。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-12848/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-12848-classic-sk-12853",
+      "address": {
+        "versionKey": "msgs-12848-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "compare",
+        "skillId": "sk-12853"
+      },
+      "speaker": "牵招",
+      "trigger": "出牌阶段确定势吓拼点对象",
+      "subtitle": "两军列阵，敢与我较量胆气么？",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-12848/classic/skill__sk-12853-compare__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-12848-classic-sk-12853",
+      "address": {
+        "versionKey": "msgs-12848-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "prevent",
+        "skillId": "sk-12853"
+      },
+      "speaker": "牵招",
+      "trigger": "拼点胜后防止败者对自己造成伤害",
+      "subtitle": "你已失了锐气，退下吧！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-12848/classic/skill__sk-12853-prevent__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-12848-classic-sk-12854",
+      "address": {
+        "versionKey": "msgs-12848-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "shield",
+        "skillId": "sk-12854"
+      },
+      "speaker": "牵招",
+      "trigger": "结束阶段镇抚给另一名角色护甲",
+      "subtitle": "边地风寒，这副甲胄交给你。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-12848/classic/skill__sk-12854-shield__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-12848-classic-death",
+      "address": {
+        "versionKey": "msgs-12848-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "牵招",
+      "trigger": "确认阵亡",
+      "subtitle": "边尘未定，我却要先走了……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-12848/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-12848-classic-win",
+      "address": {
+        "versionKey": "msgs-12848-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "牵招",
+      "trigger": "公开终局胜者",
+      "subtitle": "移书各部，今夜尽可安歇。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-12848/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "无本批声线及录音分发许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救、平局均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待制作",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "未获图像改编分发和录音许可",
+    "待授权、独立复核、共享注册、事件适配及整局回放",
+    "正式接入。验证副本只在本人主动弃牌同一步进入结束阶段时选择授盾，其他机会放弃。独立规则另支持被迫弃牌及势吓失牌。正式身份护甲凭据、玩家拼点决策与额外回合接入待验。",
+    "排位池未核，不启用。欢乐暂缓。"
+  ],
+  "evidence": "../H2-09.md",
+  "latest_handoff": "5dae990f19e399d7806310475101802cc45332f5",
+  "profile_revision": 14160204,
+  "initial_shield": 0,
+  "adapter": "tools/h209/12848.mjs",
+  "acceptance": {
+    "version": "msgs-12848-classic",
+    "scope": "四人身份隔离验证，未进正式版本。",
+    "identity": {
+      "eligible": true,
+      "draft": "isolated",
+      "display": null,
+      "match": {
+        "versionKey": "msgs-12848-classic",
+        "seed": 7,
+        "owner": 3,
+        "steps": 245,
+        "result": "内奸",
+        "events": [
+          {
+            "at": 4,
+            "seq": 15,
+            "versionKey": "msgs-12848-classic",
+            "sourceId": "printed",
+            "skillId": "sk-12853",
+            "branchId": "compare"
+          },
+          {
+            "at": 35,
+            "seq": 84,
+            "versionKey": "msgs-12848-classic",
+            "sourceId": "printed",
+            "skillId": "sk-12853",
+            "branchId": "compare"
+          },
+          {
+            "at": 49,
+            "seq": 134,
+            "versionKey": "msgs-12848-classic",
+            "sourceId": "printed",
+            "skillId": "sk-12853",
+            "branchId": "compare"
+          },
+          {
+            "at": 57,
+            "seq": 177,
+            "versionKey": "msgs-12848-classic",
+            "sourceId": "printed",
+            "skillId": "sk-12853",
+            "branchId": "compare"
+          },
+          {
+            "at": 72,
+            "seq": 224,
+            "versionKey": "msgs-12848-classic",
+            "sourceId": "printed",
+            "skillId": "sk-12853",
+            "branchId": "compare"
+          },
+          {
+            "at": 104,
+            "seq": 323,
+            "versionKey": "msgs-12848-classic",
+            "sourceId": "printed",
+            "skillId": "sk-12853",
+            "branchId": "compare"
+          },
+          {
+            "at": 110,
+            "seq": 342,
+            "versionKey": "msgs-12848-classic",
+            "sourceId": "printed",
+            "skillId": "sk-12853",
+            "branchId": "prevent"
+          },
+          {
+            "at": 117,
+            "seq": 375,
+            "versionKey": "msgs-12848-classic",
+            "sourceId": "printed",
+            "skillId": "sk-12853",
+            "branchId": "compare"
+          },
+          {
+            "at": 127,
+            "seq": 406,
+            "versionKey": "msgs-12848-classic",
+            "sourceId": "printed",
+            "skillId": "sk-12853",
+            "branchId": "compare"
+          },
+          {
+            "at": 138,
+            "seq": 439,
+            "versionKey": "msgs-12848-classic",
+            "sourceId": "printed",
+            "skillId": "sk-12853",
+            "branchId": "compare"
+          },
+          {
+            "at": 148,
+            "seq": 470,
+            "versionKey": "msgs-12848-classic",
+            "sourceId": "printed",
+            "skillId": "sk-12853",
+            "branchId": "compare"
+          },
+          {
+            "at": 163,
+            "seq": 515,
+            "versionKey": "msgs-12848-classic",
+            "sourceId": "printed",
+            "skillId": "sk-12853",
+            "branchId": "compare"
+          },
+          {
+            "at": 188,
+            "seq": 595,
+            "versionKey": "msgs-12848-classic",
+            "sourceId": "printed",
+            "skillId": "sk-12853",
+            "branchId": "compare"
+          },
+          {
+            "at": 192,
+            "seq": 619,
+            "versionKey": "msgs-12848-classic",
+            "sourceId": "printed",
+            "skillId": "sk-12853",
+            "branchId": "compare"
+          },
+          {
+            "at": 196,
+            "seq": 642,
+            "versionKey": "msgs-12848-classic",
+            "sourceId": "printed",
+            "skillId": "sk-12853",
+            "branchId": "compare"
+          },
+          {
+            "at": 202,
+            "seq": 668,
+            "versionKey": "msgs-12848-classic",
+            "sourceId": "printed",
+            "skillId": "sk-12853",
+            "branchId": "compare"
+          },
+          {
+            "at": 206,
+            "seq": 682,
+            "versionKey": "msgs-12848-classic",
+            "sourceId": "printed",
+            "skillId": "sk-12853",
+            "branchId": "prevent"
+          },
+          {
+            "at": 207,
+            "seq": 691,
+            "versionKey": "msgs-12848-classic",
+            "sourceId": "printed",
+            "skillId": "sk-12853",
+            "branchId": "compare"
+          },
+          {
+            "at": 209,
+            "seq": 704,
+            "versionKey": "msgs-12848-classic",
+            "sourceId": "printed",
+            "skillId": "sk-12853",
+            "branchId": "prevent"
+          },
+          {
+            "at": 215,
+            "seq": 734,
+            "versionKey": "msgs-12848-classic",
+            "sourceId": "printed",
+            "skillId": "sk-12853",
+            "branchId": "compare"
+          },
+          {
+            "at": 218,
+            "seq": 756,
+            "versionKey": "msgs-12848-classic",
+            "sourceId": "printed",
+            "skillId": "sk-12853",
+            "branchId": "compare"
+          },
+          {
+            "at": 221,
+            "seq": 763,
+            "versionKey": "msgs-12848-classic",
+            "sourceId": "printed",
+            "skillId": "sk-12854",
+            "branchId": "shield"
+          },
+          {
+            "at": 223,
+            "seq": 773,
+            "versionKey": "msgs-12848-classic",
+            "sourceId": "printed",
+            "skillId": "sk-12853",
+            "branchId": "prevent"
+          },
+          {
+            "at": 228,
+            "seq": 788,
+            "versionKey": "msgs-12848-classic",
+            "sourceId": "printed",
+            "skillId": "sk-12854",
+            "branchId": "shield"
+          },
+          {
+            "at": 235,
+            "seq": 812,
+            "versionKey": "msgs-12848-classic",
+            "sourceId": "printed",
+            "skillId": "sk-12853",
+            "branchId": "compare"
+          },
+          {
+            "at": 240,
+            "seq": 835,
+            "versionKey": "msgs-12848-classic",
+            "sourceId": "printed",
+            "skillId": "sk-12853",
+            "branchId": "compare"
+          },
+          {
+            "at": 242,
+            "seq": 855,
+            "versionKey": "msgs-12848-classic",
+            "sourceId": "printed",
+            "skillId": "sk-12853",
+            "branchId": "compare"
+          }
+        ],
+        "saveSha256": "8276aecf21f986e209369cade493db5c936ad72e15544a131f9bb7824b70f63e",
+        "traceSha256": "9dac976355b2fbd3f6edd39e342b7280cc8ca4ac5171e2ad7adad3edd3b8a02f"
+      },
+      "restore": "isolated",
+      "leanReplay": "isolated",
+      "driver": "node tools/h209/run.mjs 12848"
+    },
+    "ranked": {
+      "enabled": false,
+      "reason": "图鉴未给本版排位池资格，仓库 pairs 赛制说明不足以授权入池。"
+    },
+    "skills": [
+      {
+        "skillId": "sk-12853",
+        "cases": "tests/msgs-12848.test.ts",
+        "branches": [
+          "compare",
+          "prevent"
+        ],
+        "isolated": [
+          "compare",
+          "prevent"
+        ],
+        "live": null
+      },
+      {
+        "skillId": "sk-12854",
+        "cases": "tests/msgs-12848.test.ts",
+        "branches": [
+          "shield"
+        ],
+        "isolated": [
+          "shield"
+        ],
+        "live": null
+      }
+    ],
+    "recording": null,
+    "clarity": null,
+    "livePlayback": null,
+    "subtitleSync": null,
+    "silenceOnWrongSourceCancelPrivate": null,
+    "noRepeatOnRestore": null,
+    "review": null,
+    "accepted": false
+  }
+}

@@ -1,0 +1,245 @@
+{
+  "unit_key": "msgs-3664",
+  "version_key": "msgs-3664-classic",
+  "owner": "H2",
+  "batch": "C21",
+  "claim": "claimed-batch-09",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "392e82529a3f878f7dc98eda25c39a9640a18998",
+  "hero": "杨阜",
+  "version": "经典",
+  "faction": "魏",
+  "gender": "男",
+  "hp": 3,
+  "maxHp": 3,
+  "modes": [
+    "身份"
+  ],
+  "mode_icons": {
+    "身份": "check",
+    "国战": "times"
+  },
+  "legacy_probe": "共用拼点的点数修正与处理区结算，借兵另有伤害来源排除和展示后使用装备。",
+  "difference": "扞难每出牌阶段一次，双方封存选择后同时公开，胜者向败者造成一点伤害，平局不伤。借兵按伤害事件随机取其他非来源角色的一张手牌或装备并公开，合法装备立即使用。",
+  "page": "https://wiki.biligame.com/msgs/杨阜",
+  "revision": 38216,
+  "profile": "杨阜从许都回凉州，关西将领问他袁曹谁能取胜。他谈的却是两军主帅如何拿主意、如何用人。多年以后，马超兵临冀城，他也须在危局中做出自己的决断。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志_(維基文庫點校本)/卷25",
+  "skills": [
+    {
+      "skillId": "sk-3667",
+      "name": "借兵",
+      "binding": "msgs-3664-classic/sk-3667",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/借兵",
+      "revision": 31298
+    },
+    {
+      "skillId": "sk-3668",
+      "name": "扞难",
+      "binding": "msgs-3664-classic/sk-3668",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/扞难",
+      "revision": 31302
+    }
+  ],
+  "implementation": "372c7d77e0178c7d608d7d91c85a6ae6264d4a5e",
+  "module": "engine/abilities/msgs-3664.ts",
+  "tests": "tests/msgs-3664.test.ts",
+  "lean": "formal/H23664.lean",
+  "portrait": {
+    "artist": "铁杵文化",
+    "file": "https://wiki.biligame.com/msgs/文件:杨阜-经典形象.jpg",
+    "file_page_id": 3665,
+    "file_revision": 21809,
+    "reference_sha256": "e636408800ef19a5847b0b4fed1d70068fe4da2c3ff0f231e8e13b954d0bac1b",
+    "rights": "仅核来源，未获改编及分发授权。未绘制或接入。",
+    "reference_check": "骑白马执蓝旗，迎面长枪，甲胄与披风随行进展开。",
+    "candidate_sha256": null,
+    "layers": null,
+    "slot_112x160": null,
+    "visual_accepted": false
+  },
+  "lines": [
+    {
+      "work_item": "msgs-3664-classic-intro",
+      "address": {
+        "versionKey": "msgs-3664-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "杨阜",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "陇右军情，容我当面禀明。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3664/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3664-classic-sk-3667",
+      "address": {
+        "versionKey": "msgs-3664-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "take",
+        "skillId": "sk-3667"
+      },
+      "speaker": "杨阜",
+      "trigger": "受到伤害后借兵取得并展示牌",
+      "subtitle": "军情紧急，且借贵营兵器一用！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3664/classic/skill__sk-3667-take__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3664-classic-sk-3668",
+      "address": {
+        "versionKey": "msgs-3664-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "challenge",
+        "skillId": "sk-3668"
+      },
+      "speaker": "杨阜",
+      "trigger": "确认扞难拼点对象",
+      "subtitle": "守城之责，我杨阜一肩担之！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3664/classic/skill__sk-3668-challenge__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3664-classic-death",
+      "address": {
+        "versionKey": "msgs-3664-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "杨阜",
+      "trigger": "确认阵亡",
+      "subtitle": "城上那面旗，还在么……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3664/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3664-classic-win",
+      "address": {
+        "versionKey": "msgs-3664-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "杨阜",
+      "trigger": "公开终局胜者",
+      "subtitle": "把捷报送到天水去！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3664/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "无本批声线及录音分发许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救、平局均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待制作",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "未获图像改编分发和录音许可",
+    "待授权、独立复核、共享注册、事件适配及整局回放",
+    "正式接入。宿主适配采用各席位独立首项策略。待接玩家选择窗口、额外阶段序号和跨版本拼点干预。",
+    "排位池未核，不启用。欢乐暂缓。"
+  ],
+  "evidence": "../H2-09.md",
+  "latest_handoff": "5dae990f19e399d7806310475101802cc45332f5",
+  "profile_revision": 14160202,
+  "initial_shield": 0,
+  "adapter": "tools/h209/3664.mjs",
+  "acceptance": {
+    "version": "msgs-3664-classic",
+    "scope": "四人身份隔离验证，未进正式版本。",
+    "identity": {
+      "eligible": true,
+      "draft": "isolated",
+      "display": null,
+      "match": {
+        "versionKey": "msgs-3664-classic",
+        "seed": 0,
+        "owner": 2,
+        "steps": 84,
+        "result": "主忠",
+        "events": [
+          {
+            "at": 19,
+            "seq": 42,
+            "versionKey": "msgs-3664-classic",
+            "sourceId": "printed",
+            "skillId": "sk-3667",
+            "branchId": "take"
+          },
+          {
+            "at": 27,
+            "seq": 62,
+            "versionKey": "msgs-3664-classic",
+            "sourceId": "printed",
+            "skillId": "sk-3668",
+            "branchId": "challenge"
+          }
+        ],
+        "saveSha256": "7a50c834a1ec98fea5468dde27a46d8a97f44882da3fcbabc9aa58f00338770a",
+        "traceSha256": "bb206b8a75ee21f57b88ed82ccba09ff5c34bf2f0f43da6fa0be279850afc833"
+      },
+      "restore": "isolated",
+      "leanReplay": "isolated",
+      "driver": "node tools/h209/run.mjs 3664"
+    },
+    "ranked": {
+      "enabled": false,
+      "reason": "图鉴未给本版排位池资格，仓库 pairs 赛制说明不足以授权入池。"
+    },
+    "skills": [
+      {
+        "skillId": "sk-3667",
+        "cases": "tests/msgs-3664.test.ts",
+        "branches": [
+          "take"
+        ],
+        "isolated": [
+          "take"
+        ],
+        "live": null
+      },
+      {
+        "skillId": "sk-3668",
+        "cases": "tests/msgs-3664.test.ts",
+        "branches": [
+          "challenge"
+        ],
+        "isolated": [
+          "challenge"
+        ],
+        "live": null
+      }
+    ],
+    "recording": null,
+    "clarity": null,
+    "livePlayback": null,
+    "subtitleSync": null,
+    "silenceOnWrongSourceCancelPrivate": null,
+    "noRepeatOnRestore": null,
+    "review": null,
+    "accepted": false
+  }
+}

@@ -1,0 +1,498 @@
+{
+  "unit_key": "msgs-13875",
+  "version_key": "msgs-13875-classic",
+  "owner": "H2",
+  "batch": "C21",
+  "claim": "claimed-batch-09",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "392e82529a3f878f7dc98eda25c39a9640a18998",
+  "hero": "王经",
+  "version": "经典",
+  "faction": "魏",
+  "gender": "男",
+  "hp": 3,
+  "maxHp": 3,
+  "modes": [
+    "身份"
+  ],
+  "mode_icons": {
+    "身份": "check",
+    "国战": "times",
+    "欢乐": "check"
+  },
+  "legacy_probe": "主线未注册此版本，复用原生基本牌转换合法性、赠牌、摸牌与目标结算。",
+  "difference": "阻进每回合按结果牌名分别限一次，受伤且非最低时两类同时可用，并列最低视作最低。节谏只送手牌，逐人记体力，非本人非装备单目标每回合可转一次，受赠者回合结束清标并比较。",
+  "page": "https://wiki.biligame.com/msgs/王经",
+  "revision": 36868,
+  "profile": "王经出身田家，任郡守时母亲便劝他知足。他后来官至尚书，在曹髦与司马氏决裂之际仍守着臣子的本分。直到晋朝建立，朝廷又下诏褒扬他的志节。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志_(維基文庫點校本)/卷09",
+  "skills": [
+    {
+      "skillId": "sk-13880",
+      "name": "阻进",
+      "binding": "msgs-13875-classic/sk-13880",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/阻进",
+      "revision": 29316
+    },
+    {
+      "skillId": "sk-13881",
+      "name": "节谏",
+      "binding": "msgs-13875-classic/sk-13881",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/节谏",
+      "revision": 37404
+    }
+  ],
+  "implementation": "b651b6ca5caaf2a5bec00aa328fbc253d300a1ba",
+  "module": "engine/abilities/msgs-13875.ts",
+  "tests": "tests/msgs-13875.test.ts",
+  "lean": "formal/H213875.lean",
+  "portrait": {
+    "artist": "凝聚永恒",
+    "file": "https://wiki.biligame.com/msgs/文件:王经-经典形象.png",
+    "file_page_id": 13883,
+    "file_revision": 27575,
+    "reference_sha256": "3e50d179219e4a19e5abd131b16faad6eb81d056fa667f53cabbc5a8977a6501",
+    "rights": "仅核来源，未获改编及分发授权。未绘制或接入。",
+    "reference_check": "蓝白宽袍男子正面立于殿内，双手握卷，后方两侧人影逆光。",
+    "candidate_sha256": null,
+    "layers": null,
+    "slot_112x160": null,
+    "visual_accepted": false
+  },
+  "lines": [
+    {
+      "work_item": "msgs-13875-classic-intro",
+      "address": {
+        "versionKey": "msgs-13875-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "王经",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "臣还有几句逆耳之言。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-13875/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-13875-classic-sk-13880",
+      "address": {
+        "versionKey": "msgs-13875-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "slash",
+        "skillId": "sk-13880"
+      },
+      "speaker": "王经",
+      "trigger": "阻进杀确认使用或打出",
+      "subtitle": "我守此地，谁敢越前？",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-13875/classic/skill__sk-13880-slash__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-13875-classic-sk-13880",
+      "address": {
+        "versionKey": "msgs-13875-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "dodge",
+        "skillId": "sk-13880"
+      },
+      "speaker": "王经",
+      "trigger": "阻进闪确认使用或打出",
+      "subtitle": "暂避其锋，莫乱阵脚。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-13875/classic/skill__sk-13880-dodge__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-13875-classic-sk-13880",
+      "address": {
+        "versionKey": "msgs-13875-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "counter",
+        "skillId": "sk-13880"
+      },
+      "speaker": "王经",
+      "trigger": "阻进无懈可击确认使用",
+      "subtitle": "计虽周密，终有一隙。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-13875/classic/skill__sk-13880-counter__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-13875-classic-sk-13881",
+      "address": {
+        "versionKey": "msgs-13875-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "give",
+        "skillId": "sk-13881"
+      },
+      "speaker": "王经",
+      "trigger": "节谏交牌置标后",
+      "subtitle": "此言逆耳，愿君留心。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-13875/classic/skill__sk-13881-give__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-13875-classic-sk-13881",
+      "address": {
+        "versionKey": "msgs-13875-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "redirect",
+        "skillId": "sk-13881"
+      },
+      "speaker": "王经",
+      "trigger": "转移给王经并摸牌后",
+      "subtitle": "此番责难，由我领受。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-13875/classic/skill__sk-13881-redirect__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-13875-classic-sk-13881",
+      "address": {
+        "versionKey": "msgs-13875-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "reward",
+        "skillId": "sk-13881"
+      },
+      "speaker": "王经",
+      "trigger": "清标并补两牌后",
+      "subtitle": "见君无恙，我心稍安。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-13875/classic/skill__sk-13881-reward__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-13875-classic-death",
+      "address": {
+        "versionKey": "msgs-13875-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "王经",
+      "trigger": "确认阵亡",
+      "subtitle": "母亲当年的叮咛，我都记得……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-13875/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-13875-classic-win",
+      "address": {
+        "versionKey": "msgs-13875-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "王经",
+      "trigger": "公开终局胜者",
+      "subtitle": "幸得直言上达，免这一场祸事。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-13875/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "无本批声线及录音分发许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救、平局均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待制作",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "未获图像改编分发和录音许可",
+    "待授权、独立复核、共享注册、事件适配及整局回放",
+    "正式接入。节谏任意张按至少一张，重复标记按更新记录，特殊转移目标与额外回合边界待核。正式身份注册、选择与转换授权待接。",
+    "排位池未核，不启用。欢乐暂缓。"
+  ],
+  "evidence": "../H2-09.md",
+  "latest_handoff": "5dae990f19e399d7806310475101802cc45332f5",
+  "profile_revision": 14188554,
+  "initial_shield": 0,
+  "adapter": "tools/h209/13875.mjs",
+  "acceptance": {
+    "version": "msgs-13875-classic",
+    "scope": "四人身份隔离验证，未进正式版本。",
+    "identity": {
+      "eligible": true,
+      "draft": "isolated",
+      "display": null,
+      "match": {
+        "versionKey": "msgs-13875-classic",
+        "seed": 4,
+        "owner": 1,
+        "steps": 144,
+        "result": "主忠",
+        "events": [
+          {
+            "at": 24,
+            "seq": 45,
+            "versionKey": "msgs-13875-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13880",
+            "branchId": "slash"
+          },
+          {
+            "at": 25,
+            "seq": 53,
+            "versionKey": "msgs-13875-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13881",
+            "branchId": "give"
+          },
+          {
+            "at": 26,
+            "seq": 58,
+            "versionKey": "msgs-13875-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13880",
+            "branchId": "slash"
+          },
+          {
+            "at": 35,
+            "seq": 79,
+            "versionKey": "msgs-13875-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13881",
+            "branchId": "redirect"
+          },
+          {
+            "at": 39,
+            "seq": 82,
+            "versionKey": "msgs-13875-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13880",
+            "branchId": "counter"
+          },
+          {
+            "at": 46,
+            "seq": 99,
+            "versionKey": "msgs-13875-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13880",
+            "branchId": "counter"
+          },
+          {
+            "at": 52,
+            "seq": 117,
+            "versionKey": "msgs-13875-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13881",
+            "branchId": "reward"
+          },
+          {
+            "at": 52,
+            "seq": 120,
+            "versionKey": "msgs-13875-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13881",
+            "branchId": "give"
+          },
+          {
+            "at": 54,
+            "seq": 127,
+            "versionKey": "msgs-13875-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13880",
+            "branchId": "slash"
+          },
+          {
+            "at": 59,
+            "seq": 144,
+            "versionKey": "msgs-13875-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13881",
+            "branchId": "redirect"
+          },
+          {
+            "at": 65,
+            "seq": 160,
+            "versionKey": "msgs-13875-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13881",
+            "branchId": "redirect"
+          },
+          {
+            "at": 66,
+            "seq": 161,
+            "versionKey": "msgs-13875-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13880",
+            "branchId": "dodge"
+          },
+          {
+            "at": 69,
+            "seq": 177,
+            "versionKey": "msgs-13875-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13881",
+            "branchId": "give"
+          },
+          {
+            "at": 71,
+            "seq": 183,
+            "versionKey": "msgs-13875-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13880",
+            "branchId": "counter"
+          },
+          {
+            "at": 83,
+            "seq": 216,
+            "versionKey": "msgs-13875-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13881",
+            "branchId": "redirect"
+          },
+          {
+            "at": 84,
+            "seq": 217,
+            "versionKey": "msgs-13875-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13880",
+            "branchId": "counter"
+          },
+          {
+            "at": 85,
+            "seq": 232,
+            "versionKey": "msgs-13875-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13881",
+            "branchId": "reward"
+          },
+          {
+            "at": 85,
+            "seq": 235,
+            "versionKey": "msgs-13875-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13881",
+            "branchId": "give"
+          },
+          {
+            "at": 91,
+            "seq": 255,
+            "versionKey": "msgs-13875-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13881",
+            "branchId": "redirect"
+          },
+          {
+            "at": 92,
+            "seq": 256,
+            "versionKey": "msgs-13875-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13880",
+            "branchId": "dodge"
+          },
+          {
+            "at": 99,
+            "seq": 283,
+            "versionKey": "msgs-13875-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13881",
+            "branchId": "reward"
+          },
+          {
+            "at": 99,
+            "seq": 286,
+            "versionKey": "msgs-13875-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13881",
+            "branchId": "give"
+          },
+          {
+            "at": 105,
+            "seq": 307,
+            "versionKey": "msgs-13875-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13881",
+            "branchId": "redirect"
+          },
+          {
+            "at": 110,
+            "seq": 322,
+            "versionKey": "msgs-13875-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13881",
+            "branchId": "redirect"
+          }
+        ],
+        "saveSha256": "1c3816a033ae0fb804944f071200e13c1d9650d5630f1a761bd808ff8afb87ac",
+        "traceSha256": "4d81391ada48ff23b0dc0aa4ed3c743d54c7eefe5ff63c1fa14de6cc4ce6a5be"
+      },
+      "restore": "isolated",
+      "leanReplay": "isolated",
+      "driver": "node tools/h209/run.mjs 13875"
+    },
+    "ranked": {
+      "enabled": false,
+      "reason": "图鉴未给本版排位池资格，仓库 pairs 赛制说明不足以授权入池。"
+    },
+    "skills": [
+      {
+        "skillId": "sk-13880",
+        "cases": "tests/msgs-13875.test.ts",
+        "branches": [
+          "slash",
+          "dodge",
+          "counter"
+        ],
+        "isolated": [
+          "counter",
+          "dodge",
+          "slash"
+        ],
+        "live": null
+      },
+      {
+        "skillId": "sk-13881",
+        "cases": "tests/msgs-13875.test.ts",
+        "branches": [
+          "give",
+          "redirect",
+          "reward"
+        ],
+        "isolated": [
+          "give",
+          "redirect",
+          "reward"
+        ],
+        "live": null
+      }
+    ],
+    "recording": null,
+    "clarity": null,
+    "livePlayback": null,
+    "subtitleSync": null,
+    "silenceOnWrongSourceCancelPrivate": null,
+    "noRepeatOnRestore": null,
+    "review": null,
+    "accepted": false
+  }
+}

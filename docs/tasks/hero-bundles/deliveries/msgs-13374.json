@@ -1,0 +1,396 @@
+{
+  "unit_key": "msgs-13374",
+  "version_key": "msgs-13374-classic",
+  "owner": "H2",
+  "batch": "C21",
+  "claim": "claimed-batch-09",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "392e82529a3f878f7dc98eda25c39a9640a18998",
+  "hero": "蒋济",
+  "version": "经典",
+  "faction": "魏",
+  "gender": "男",
+  "hp": 3,
+  "maxHp": 3,
+  "modes": [
+    "身份"
+  ],
+  "mode_icons": {
+    "身份": "check",
+    "国战": "times",
+    "欢乐": "check"
+  },
+  "legacy_probe": "主线未注册该版。复用声明目标、虚拟锦囊结算、交牌、摸牌。无实体牌参与虚拟用牌。",
+  "difference": "急筹每回合一次且永久记普通锦囊名，禁止同名实体使用与响应已记录牌，每出牌阶段一次可交付同名牌。机论按记录数取一至三，逐受伤事件可摸牌或模拟使用，模拟牌名各限一次，记录锦囊受目标数限制。",
+  "page": "https://wiki.biligame.com/msgs/蒋济",
+  "revision": 38315,
+  "profile": "合肥被围，援军又遭疾疫。蒋济设计送出几封信，故意让其中一部分落入吴军手里。孙权从信上读到大队援军已近，遂撤兵而去。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志_(維基文庫點校本)/卷14",
+  "skills": [
+    {
+      "skillId": "sk-13383",
+      "name": "急筹",
+      "binding": "msgs-13374-classic/sk-13383",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/急筹",
+      "revision": 30016
+    },
+    {
+      "skillId": "sk-13384",
+      "name": "机论",
+      "binding": "msgs-13374-classic/sk-13384",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/机论",
+      "revision": 34490
+    }
+  ],
+  "implementation": "5eed7ec0a7465621875a3fa019b2f464006fb277",
+  "module": "engine/abilities/msgs-13374.ts",
+  "tests": "tests/msgs-13374.test.ts",
+  "lean": "formal/H213374.lean",
+  "portrait": {
+    "artist": "铁杵文化",
+    "file": "https://wiki.biligame.com/msgs/文件:蒋济-经典形象.jpg",
+    "file_page_id": 13375,
+    "file_revision": 24920,
+    "reference_sha256": "a63366b548abc2dd56d7562798df2d237302f053f599c46774ca7ea07b4c54c6",
+    "rights": "仅核来源，未获改编及分发授权。未绘制或接入。",
+    "reference_check": "昏暗室内冠服男子抱臂俯视案上简册，左侧烛光。",
+    "candidate_sha256": null,
+    "layers": null,
+    "slot_112x160": null,
+    "visual_accepted": false
+  },
+  "lines": [
+    {
+      "work_item": "msgs-13374-classic-intro",
+      "address": {
+        "versionKey": "msgs-13374-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "蒋济",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "军报留一份在案上，余下的送出去。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-13374/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-13374-classic-sk-13383",
+      "address": {
+        "versionKey": "msgs-13374-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "record",
+        "skillId": "sk-13383"
+      },
+      "speaker": "蒋济",
+      "trigger": "急筹确认视为使用并记录牌名后",
+      "subtitle": "军情既急，取案上这一策。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-13374/classic/skill__sk-13383-record__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-13374-classic-sk-13383",
+      "address": {
+        "versionKey": "msgs-13374-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "give",
+        "skillId": "sk-13383"
+      },
+      "speaker": "蒋济",
+      "trigger": "交付已记牌名的实体牌后",
+      "subtitle": "旧策换人执掌，或有新功。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-13374/classic/skill__sk-13383-give__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-13374-classic-sk-13384",
+      "address": {
+        "versionKey": "msgs-13374-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "draw",
+        "skillId": "sk-13384"
+      },
+      "speaker": "蒋济",
+      "trigger": "机论选择摸牌并结算后",
+      "subtitle": "事出有因，容我细察。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-13374/classic/skill__sk-13384-draw__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-13374-classic-sk-13384",
+      "address": {
+        "versionKey": "msgs-13374-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "imitate",
+        "skillId": "sk-13384"
+      },
+      "speaker": "蒋济",
+      "trigger": "机论模拟使用正式宣告后",
+      "subtitle": "前事可鉴，今日正堪一用。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-13374/classic/skill__sk-13384-imitate__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-13374-classic-death",
+      "address": {
+        "versionKey": "msgs-13374-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "蒋济",
+      "trigger": "确认阵亡",
+      "subtitle": "竟漏算了这一着……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-13374/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-13374-classic-win",
+      "address": {
+        "versionKey": "msgs-13374-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "蒋济",
+      "trigger": "公开终局胜者",
+      "subtitle": "听，城下拔营了。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-13374/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "无本批声线及录音分发许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救、平局均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待制作",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "未获图像改编分发和录音许可",
+    "待授权、独立复核、共享注册、事件适配及整局回放",
+    "正式接入。身份试验策略仅自动选择部分普通锦囊，未接零实体无懈可击响应授权。借刀按单个直接目标，群体锦囊按结算前有效人数估计。定制牌包零实体权限与正式注册待接。",
+    "排位池未核，不启用。欢乐暂缓。"
+  ],
+  "evidence": "../H2-09.md",
+  "latest_handoff": "5dae990f19e399d7806310475101802cc45332f5",
+  "profile_revision": 14160180,
+  "initial_shield": 0,
+  "adapter": "tools/h209/13374.mjs",
+  "acceptance": {
+    "version": "msgs-13374-classic",
+    "scope": "四人身份隔离验证，未进正式版本。",
+    "identity": {
+      "eligible": true,
+      "draft": "isolated",
+      "display": null,
+      "match": {
+        "versionKey": "msgs-13374-classic",
+        "seed": 10,
+        "owner": 3,
+        "steps": 163,
+        "result": "主忠",
+        "events": [
+          {
+            "at": 4,
+            "seq": 16,
+            "versionKey": "msgs-13374-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13383",
+            "branchId": "record"
+          },
+          {
+            "at": 32,
+            "seq": 81,
+            "versionKey": "msgs-13374-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13383",
+            "branchId": "record"
+          },
+          {
+            "at": 45,
+            "seq": 126,
+            "versionKey": "msgs-13374-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13383",
+            "branchId": "record"
+          },
+          {
+            "at": 57,
+            "seq": 158,
+            "versionKey": "msgs-13374-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13384",
+            "branchId": "imitate"
+          },
+          {
+            "at": 64,
+            "seq": 176,
+            "versionKey": "msgs-13374-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13383",
+            "branchId": "record"
+          },
+          {
+            "at": 73,
+            "seq": 197,
+            "versionKey": "msgs-13374-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13384",
+            "branchId": "imitate"
+          },
+          {
+            "at": 79,
+            "seq": 223,
+            "versionKey": "msgs-13374-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13383",
+            "branchId": "record"
+          },
+          {
+            "at": 88,
+            "seq": 248,
+            "versionKey": "msgs-13374-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13384",
+            "branchId": "imitate"
+          },
+          {
+            "at": 94,
+            "seq": 263,
+            "versionKey": "msgs-13374-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13383",
+            "branchId": "give"
+          },
+          {
+            "at": 94,
+            "seq": 265,
+            "versionKey": "msgs-13374-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13383",
+            "branchId": "record"
+          },
+          {
+            "at": 103,
+            "seq": 302,
+            "versionKey": "msgs-13374-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13384",
+            "branchId": "imitate"
+          },
+          {
+            "at": 117,
+            "seq": 337,
+            "versionKey": "msgs-13374-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13383",
+            "branchId": "give"
+          },
+          {
+            "at": 134,
+            "seq": 393,
+            "versionKey": "msgs-13374-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13384",
+            "branchId": "imitate"
+          },
+          {
+            "at": 138,
+            "seq": 403,
+            "versionKey": "msgs-13374-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13384",
+            "branchId": "draw"
+          },
+          {
+            "at": 140,
+            "seq": 413,
+            "versionKey": "msgs-13374-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13383",
+            "branchId": "give"
+          },
+          {
+            "at": 149,
+            "seq": 432,
+            "versionKey": "msgs-13374-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13384",
+            "branchId": "draw"
+          }
+        ],
+        "saveSha256": "4f6dfed7ea4139685ae0d5f7464c159622256e73523025c94b76160833defdd6",
+        "traceSha256": "5d80da9136af29bee7dfb5a0992bfbf5de7ef96d04d5b2b488d0437d46bc915e"
+      },
+      "restore": "isolated",
+      "leanReplay": "isolated",
+      "driver": "node tools/h209/run.mjs 13374"
+    },
+    "ranked": {
+      "enabled": false,
+      "reason": "图鉴未给本版排位池资格，仓库 pairs 赛制说明不足以授权入池。"
+    },
+    "skills": [
+      {
+        "skillId": "sk-13383",
+        "cases": "tests/msgs-13374.test.ts",
+        "branches": [
+          "record",
+          "give"
+        ],
+        "isolated": [
+          "give",
+          "record"
+        ],
+        "live": null
+      },
+      {
+        "skillId": "sk-13384",
+        "cases": "tests/msgs-13374.test.ts",
+        "branches": [
+          "draw",
+          "imitate"
+        ],
+        "isolated": [
+          "draw",
+          "imitate"
+        ],
+        "live": null
+      }
+    ],
+    "recording": null,
+    "clarity": null,
+    "livePlayback": null,
+    "subtitleSync": null,
+    "silenceOnWrongSourceCancelPrivate": null,
+    "noRepeatOnRestore": null,
+    "review": null,
+    "accepted": false
+  }
+}

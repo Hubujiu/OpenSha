@@ -1,0 +1,315 @@
+{
+  "unit_key": "msgs-13511",
+  "version_key": "msgs-13511-classic",
+  "owner": "H2",
+  "batch": "C21",
+  "claim": "claimed-batch-09",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "392e82529a3f878f7dc98eda25c39a9640a18998",
+  "hero": "胡班",
+  "version": "经典",
+  "faction": "魏",
+  "gender": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "modes": [
+    "身份"
+  ],
+  "mode_icons": {
+    "身份": "check",
+    "国战": "times",
+    "欢乐": "check"
+  },
+  "legacy_probe": "测试服原版在烈不大于一时仍可防伤，结算时按烈的数量摸牌。",
+  "difference": "身份可用。现行经典只在无烈时防止整次伤害，获得等量标记。自己的结束阶段固定摸一张，失去等同标记数的体力并清空。被保护者对别人造成伤害后胡班回复一点。",
+  "page": "https://wiki.biligame.com/msgs/胡班",
+  "revision": 30878,
+  "profile": "《三国演义》写关羽夜宿荥阳，王植安排胡班放火。胡班认出父亲胡华的书信，赶在举火之前向关羽报信，又替他打开城门。一封家书，就这样改了几个人的去路。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國演義/第027回",
+  "skills": [
+    {
+      "skillId": "sk-13552",
+      "name": "义烈",
+      "binding": "msgs-13511-classic/sk-13552",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/义烈",
+      "revision": 41807
+    }
+  ],
+  "implementation": "33e05b31ce6a499225a7ffb6f72041c780a5fef5",
+  "module": "engine/abilities/msgs-13511.ts",
+  "tests": "tests/msgs-13511.test.ts",
+  "lean": "formal/H213511.lean",
+  "portrait": {
+    "artist": "铁杵文化",
+    "file": "https://wiki.biligame.com/msgs/文件:胡班-经典形象.png",
+    "file_page_id": 13516,
+    "file_revision": 30403,
+    "reference_sha256": "b8734fd4a8adf69e22c8655b9af26fe420d94ab75daeca0519dc39169fa05f1f",
+    "rights": "仅核来源，未获改编及分发授权。未绘制或接入。",
+    "reference_check": "夜色庭院中披甲立于前景，左侧火把照面，后方屋舍透光。",
+    "candidate_sha256": null,
+    "layers": null,
+    "slot_112x160": null,
+    "visual_accepted": false
+  },
+  "lines": [
+    {
+      "work_item": "msgs-13511-classic-intro",
+      "address": {
+        "versionKey": "msgs-13511-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "胡班",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "今夜巡城，我去东门。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-13511/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-13511-classic-sk-13552",
+      "address": {
+        "versionKey": "msgs-13511-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "guard",
+        "skillId": "sk-13552"
+      },
+      "speaker": "胡班",
+      "trigger": "开局锁定保护对象",
+      "subtitle": "今夜东门由我值守，你只管前行。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-13511/classic/skill__sk-13552-guard__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-13511-classic-sk-13552",
+      "address": {
+        "versionKey": "msgs-13511-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "prevent",
+        "skillId": "sk-13552"
+      },
+      "speaker": "胡班",
+      "trigger": "无烈，防止受护者本次伤害",
+      "subtitle": "火把给我，你快走！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-13511/classic/skill__sk-13552-prevent__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-13511-classic-sk-13552",
+      "address": {
+        "versionKey": "msgs-13511-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "recover",
+        "skillId": "sk-13552"
+      },
+      "speaker": "胡班",
+      "trigger": "受护者伤及他人，胡班实际回复",
+      "subtitle": "听那阵前喊声，想是已冲出重围。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-13511/classic/skill__sk-13552-recover__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-13511-classic-sk-13552",
+      "address": {
+        "versionKey": "msgs-13511-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "pay",
+        "skillId": "sk-13552"
+      },
+      "speaker": "胡班",
+      "trigger": "结束阶段结算烈标记",
+      "subtitle": "既已放行，问罪时自有我担承。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-13511/classic/skill__sk-13552-pay__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-13511-classic-death",
+      "address": {
+        "versionKey": "msgs-13511-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "胡班",
+      "trigger": "确认阵亡",
+      "subtitle": "火光一起，就别回头……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-13511/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-13511-classic-win",
+      "address": {
+        "versionKey": "msgs-13511-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "胡班",
+      "trigger": "公开终局胜者",
+      "subtitle": "人已出城，这炬火可以熄了。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-13511/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "无本批声线及录音分发许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救、平局均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待制作",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "未获图像改编分发和录音许可",
+    "待授权、独立复核、共享注册、事件适配及整局回放",
+    "正式接入。隔离宿主在初始发牌后以固定座次选择受护者，正式局仍需强制选人交互、减免后防伤与存档接线。",
+    "排位池未核，不启用。欢乐暂缓。"
+  ],
+  "evidence": "../H2-09.md",
+  "latest_handoff": "5dae990f19e399d7806310475101802cc45332f5",
+  "profile_revision": 8186000,
+  "initial_shield": 0,
+  "adapter": "tools/h209/13511.mjs",
+  "acceptance": {
+    "version": "msgs-13511-classic",
+    "scope": "四人身份隔离验证，未进正式版本。",
+    "identity": {
+      "eligible": true,
+      "draft": "isolated",
+      "display": null,
+      "match": {
+        "versionKey": "msgs-13511-classic",
+        "seed": 0,
+        "owner": 2,
+        "steps": 267,
+        "result": "主忠",
+        "events": [
+          {
+            "at": 4,
+            "seq": 9,
+            "versionKey": "msgs-13511-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13552",
+            "branchId": "guard"
+          },
+          {
+            "at": 36,
+            "seq": 77,
+            "versionKey": "msgs-13511-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13552",
+            "branchId": "prevent"
+          },
+          {
+            "at": 54,
+            "seq": 121,
+            "versionKey": "msgs-13511-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13552",
+            "branchId": "pay"
+          },
+          {
+            "at": 63,
+            "seq": 146,
+            "versionKey": "msgs-13511-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13552",
+            "branchId": "recover"
+          },
+          {
+            "at": 64,
+            "seq": 149,
+            "versionKey": "msgs-13511-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13552",
+            "branchId": "prevent"
+          },
+          {
+            "at": 77,
+            "seq": 182,
+            "versionKey": "msgs-13511-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13552",
+            "branchId": "pay"
+          },
+          {
+            "at": 86,
+            "seq": 212,
+            "versionKey": "msgs-13511-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13552",
+            "branchId": "recover"
+          },
+          {
+            "at": 119,
+            "seq": 289,
+            "versionKey": "msgs-13511-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13552",
+            "branchId": "prevent"
+          }
+        ],
+        "saveSha256": "15f3f3e41d24de51d6c2f8528ed7a9b4f8ce5b08bba145b0fe7b2664c21e89e8",
+        "traceSha256": "dd154cec8162c2f9e6e8717ce3ad7a03396b5c7626d43d185a9e549ffec07c36"
+      },
+      "restore": "isolated",
+      "leanReplay": "isolated",
+      "driver": "node tools/h209/run.mjs 13511"
+    },
+    "ranked": {
+      "enabled": false,
+      "reason": "图鉴未给本版排位池资格，仓库 pairs 赛制说明不足以授权入池。"
+    },
+    "skills": [
+      {
+        "skillId": "sk-13552",
+        "cases": "tests/msgs-13511.test.ts",
+        "branches": [
+          "guard",
+          "prevent",
+          "recover",
+          "pay"
+        ],
+        "isolated": [
+          "guard",
+          "pay",
+          "prevent",
+          "recover"
+        ],
+        "live": null
+      }
+    ],
+    "recording": null,
+    "clarity": null,
+    "livePlayback": null,
+    "subtitleSync": null,
+    "silenceOnWrongSourceCancelPrivate": null,
+    "noRepeatOnRestore": null,
+    "review": null,
+    "accepted": false
+  }
+}

@@ -1,0 +1,395 @@
+{
+  "unit_key": "msgs-13224",
+  "version_key": "msgs-13224-classic",
+  "owner": "H2",
+  "batch": "C21",
+  "claim": "claimed-batch-09",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "392e82529a3f878f7dc98eda25c39a9640a18998",
+  "hero": "郭女王",
+  "version": "经典",
+  "faction": "魏",
+  "gender": "女",
+  "hp": 3,
+  "maxHp": 3,
+  "modes": [
+    "身份"
+  ],
+  "mode_icons": {
+    "身份": "check",
+    "国战": "times"
+  },
+  "legacy_probe": "精英测试版曾取全部同花色手牌，诬诽反击旧门槛也曾与自身血量比较。",
+  "difference": "身份可用。易宠取得指定花色的全部装备和一张同花色手牌，再截获下一张同花色所得。雀标记持续至自己下回合开始。诬诽在伤害即将造成时按指定目标数与是否为杀判断来源，自己受伤后仅对体力值大于三的雀标记者可追加一点无来源伤害。",
+  "page": "https://wiki.biligame.com/msgs/郭女王",
+  "revision": 37545,
+  "profile": "郭氏幼时就得到父亲的赞许，取字女王。她在乱世中失去双亲，流离辗转，直到进入东宫，才渐有机会让曹丕听见自己的见解。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志_(維基文庫點校本)/卷05",
+  "skills": [
+    {
+      "skillId": "sk-13226",
+      "name": "易宠",
+      "binding": "msgs-13224-classic/sk-13226",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/易宠",
+      "revision": 25070
+    },
+    {
+      "skillId": "sk-13228",
+      "name": "诬诽",
+      "binding": "msgs-13224-classic/sk-13228",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/诬诽",
+      "revision": 25072
+    }
+  ],
+  "implementation": "db277aafa41b308bcad58b8a7af2a9e680d90100",
+  "module": "engine/abilities/msgs-13224.ts",
+  "tests": "tests/msgs-13224.test.ts",
+  "lean": "formal/H213224.lean",
+  "portrait": {
+    "artist": "凡果",
+    "file": "https://wiki.biligame.com/msgs/文件:郭女王-经典形象.png",
+    "file_page_id": 13225,
+    "file_revision": 34435,
+    "reference_sha256": "a83820c86e7119b8c2e49e26e2677d5ad1884774d9921779d6470754d31d18ec",
+    "rights": "仅核来源，未获改编及分发授权。未绘制或接入。",
+    "reference_check": "庭中蓝衣女子举扇，左有侍女，近处垂花，后景天光。",
+    "candidate_sha256": null,
+    "layers": null,
+    "slot_112x160": null,
+    "visual_accepted": false
+  },
+  "lines": [
+    {
+      "work_item": "msgs-13224-classic-intro",
+      "address": {
+        "versionKey": "msgs-13224-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "郭女王",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "花下人多，话要拣着说。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-13224/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-13224-classic-sk-13226",
+      "address": {
+        "versionKey": "msgs-13224-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "mark",
+        "skillId": "sk-13226"
+      },
+      "speaker": "郭女王",
+      "trigger": "准备阶段确认对象和花色",
+      "subtitle": "这身装束倒合我意，送来宫中吧。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-13224/classic/skill__sk-13226-mark__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-13224-classic-sk-13226",
+      "address": {
+        "versionKey": "msgs-13224-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "redirect",
+        "skillId": "sk-13226"
+      },
+      "speaker": "郭女王",
+      "trigger": "雀标记者首次将获得指定花色，转由郭女王获得",
+      "subtitle": "这份赏赐，且由我收下。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-13224/classic/skill__sk-13226-redirect__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-13224-classic-sk-13228",
+      "address": {
+        "versionKey": "msgs-13224-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "blame",
+        "skillId": "sk-13228"
+      },
+      "speaker": "郭女王",
+      "trigger": "即将造成伤害，来源改归雀标记者",
+      "subtitle": "传话的人就在此处，何不问她？",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-13224/classic/skill__sk-13228-blame__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-13224-classic-sk-13228",
+      "address": {
+        "versionKey": "msgs-13224-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "punish",
+        "skillId": "sk-13228"
+      },
+      "speaker": "郭女王",
+      "trigger": "受伤后确认对雀标记者追加无来源伤害",
+      "subtitle": "宫中流言，总得有人领罚。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-13224/classic/skill__sk-13228-punish__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-13224-classic-death",
+      "address": {
+        "versionKey": "msgs-13224-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "郭女王",
+      "trigger": "确认阵亡",
+      "subtitle": "灯都撤了，留下这把扇子吧……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-13224/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-13224-classic-win",
+      "address": {
+        "versionKey": "msgs-13224-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "郭女王",
+      "trigger": "公开终局胜者",
+      "subtitle": "宫门一闭，谁还敢妄言？",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-13224/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "无本批声线及录音分发许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救、平局均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待制作",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "未获图像改编分发和录音许可",
+    "待授权、独立复核、共享注册、事件适配及整局回放",
+    "正式接入。隔离宿主采用公开座次和装备决定易宠，匹配手牌随机抽取，诬诽反击默认接受。正式接口仍需目标与花色选择、伤害来源链、获得牌替换和存档验证。",
+    "排位池未核，不启用。欢乐暂缓。"
+  ],
+  "evidence": "../H2-09.md",
+  "latest_handoff": "5dae990f19e399d7806310475101802cc45332f5",
+  "profile_revision": 14160160,
+  "initial_shield": 0,
+  "adapter": "tools/h209/13224.mjs",
+  "acceptance": {
+    "version": "msgs-13224-classic",
+    "scope": "四人身份隔离验证，未进正式版本。",
+    "identity": {
+      "eligible": true,
+      "draft": "isolated",
+      "display": null,
+      "match": {
+        "versionKey": "msgs-13224-classic",
+        "seed": 15,
+        "owner": 1,
+        "steps": 134,
+        "result": "反贼",
+        "events": [
+          {
+            "at": 18,
+            "seq": 42,
+            "versionKey": "msgs-13224-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13226",
+            "branchId": "mark"
+          },
+          {
+            "at": 39,
+            "seq": 87,
+            "versionKey": "msgs-13224-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13226",
+            "branchId": "mark"
+          },
+          {
+            "at": 41,
+            "seq": 101,
+            "versionKey": "msgs-13224-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13226",
+            "branchId": "redirect"
+          },
+          {
+            "at": 45,
+            "seq": 117,
+            "versionKey": "msgs-13224-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13228",
+            "branchId": "punish"
+          },
+          {
+            "at": 51,
+            "seq": 131,
+            "versionKey": "msgs-13224-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13226",
+            "branchId": "mark"
+          },
+          {
+            "at": 54,
+            "seq": 140,
+            "versionKey": "msgs-13224-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13228",
+            "branchId": "blame"
+          },
+          {
+            "at": 63,
+            "seq": 171,
+            "versionKey": "msgs-13224-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13226",
+            "branchId": "mark"
+          },
+          {
+            "at": 74,
+            "seq": 198,
+            "versionKey": "msgs-13224-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13226",
+            "branchId": "redirect"
+          },
+          {
+            "at": 79,
+            "seq": 207,
+            "versionKey": "msgs-13224-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13226",
+            "branchId": "mark"
+          },
+          {
+            "at": 81,
+            "seq": 220,
+            "versionKey": "msgs-13224-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13226",
+            "branchId": "redirect"
+          },
+          {
+            "at": 94,
+            "seq": 250,
+            "versionKey": "msgs-13224-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13226",
+            "branchId": "mark"
+          },
+          {
+            "at": 95,
+            "seq": 256,
+            "versionKey": "msgs-13224-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13228",
+            "branchId": "blame"
+          },
+          {
+            "at": 102,
+            "seq": 268,
+            "versionKey": "msgs-13224-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13226",
+            "branchId": "redirect"
+          },
+          {
+            "at": 107,
+            "seq": 289,
+            "versionKey": "msgs-13224-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13226",
+            "branchId": "mark"
+          },
+          {
+            "at": 122,
+            "seq": 327,
+            "versionKey": "msgs-13224-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13226",
+            "branchId": "mark"
+          },
+          {
+            "at": 132,
+            "seq": 353,
+            "versionKey": "msgs-13224-classic",
+            "sourceId": "printed",
+            "skillId": "sk-13226",
+            "branchId": "mark"
+          }
+        ],
+        "saveSha256": "df10ff8b43ef0e63a6d156bbc62286305f2e99b31c1ced2216166d279dd230e2",
+        "traceSha256": "8a2d3a9c6aef27c744c205acae89e492f8013072f34f57e607d2768f86eb42ae"
+      },
+      "restore": "isolated",
+      "leanReplay": "isolated",
+      "driver": "node tools/h209/run.mjs 13224"
+    },
+    "ranked": {
+      "enabled": false,
+      "reason": "图鉴未给本版排位池资格，仓库 pairs 赛制说明不足以授权入池。"
+    },
+    "skills": [
+      {
+        "skillId": "sk-13226",
+        "cases": "tests/msgs-13224.test.ts",
+        "branches": [
+          "mark",
+          "redirect"
+        ],
+        "isolated": [
+          "mark",
+          "redirect"
+        ],
+        "live": null
+      },
+      {
+        "skillId": "sk-13228",
+        "cases": "tests/msgs-13224.test.ts",
+        "branches": [
+          "blame",
+          "punish"
+        ],
+        "isolated": [
+          "blame",
+          "punish"
+        ],
+        "live": null
+      }
+    ],
+    "recording": null,
+    "clarity": null,
+    "livePlayback": null,
+    "subtitleSync": null,
+    "silenceOnWrongSourceCancelPrivate": null,
+    "noRepeatOnRestore": null,
+    "review": null,
+    "accepted": false
+  }
+}

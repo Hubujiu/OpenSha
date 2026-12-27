@@ -1,0 +1,327 @@
+{
+  "unit_key": "msgs-4363",
+  "version_key": "msgs-4363-classic",
+  "owner": "H2",
+  "batch": "C21",
+  "claim": "claimed-batch-09",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "392e82529a3f878f7dc98eda25c39a9640a18998",
+  "hero": "蒋干",
+  "version": "经典",
+  "faction": "魏",
+  "gender": "男",
+  "hp": 3,
+  "maxHp": 3,
+  "modes": [
+    "身份"
+  ],
+  "mode_icons": {
+    "身份": "check",
+    "国战": "times",
+    "排位": "check",
+    "王者之战": "check"
+  },
+  "legacy_probe": "历史版本有每轮猜基本牌或三张手牌门槛的盗书，旧戴罪只防非虚拟牌伤害。",
+  "difference": "4363@38100 标示身份、排位和王者之战可用，国战不可用，未据此推断当季排位池。现行身份盗书选至少两张手牌的他人，仅蒋干猜测。戴罪限一次，致命伤害可防止，只有实体牌才形成释并在回合结束归还来源。",
+  "page": "https://wiki.biligame.com/msgs/蒋干",
+  "revision": 38100,
+  "profile": "蒋干以口才闻名江淮。到江东拜访周瑜时，他只穿布衣、戴葛巾。周瑜领他巡视营垒，又设宴相待。回去以后，蒋干向曹操直陈此人难以言辞打动。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志_(維基文庫點校本)/卷54",
+  "skills": [
+    {
+      "skillId": "sk-4364",
+      "name": "盗书",
+      "binding": "msgs-4363-classic/sk-4364",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/盗书/蒋干",
+      "revision": 43098
+    },
+    {
+      "skillId": "sk-4365",
+      "name": "戴罪",
+      "binding": "msgs-4363-classic/sk-4365",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/戴罪",
+      "revision": 26148
+    }
+  ],
+  "implementation": "e7af33e918793ed47c615792c957fdcdf48f54ca",
+  "module": "engine/abilities/msgs-4363.ts",
+  "tests": "tests/msgs-4363.test.ts",
+  "lean": "formal/H24363.lean",
+  "portrait": {
+    "artist": "鬼画府",
+    "file": "https://wiki.biligame.com/msgs/文件:蒋干-经典形象.jpg",
+    "file_page_id": 4361,
+    "file_revision": 9195,
+    "reference_sha256": "7607e6cfa85ddb85a9dc369af785222d6cba850057b3aeb27b7275f2b7fc96c6",
+    "rights": "仅核来源，未获改编及分发授权。未绘制或接入。",
+    "reference_check": "夜间冠服男子持烛读信，前景案上另有文书。",
+    "candidate_sha256": null,
+    "layers": null,
+    "slot_112x160": null,
+    "visual_accepted": false
+  },
+  "lines": [
+    {
+      "work_item": "msgs-4363-classic-intro",
+      "address": {
+        "versionKey": "msgs-4363-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "蒋干",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "一身布衣，正好拜访故人。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-4363/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-4363-classic-sk-4364",
+      "address": {
+        "versionKey": "msgs-4363-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "inspect",
+        "skillId": "sk-4364"
+      },
+      "speaker": "蒋干",
+      "trigger": "确认盗书对象，尚未公开猜测结果",
+      "subtitle": "诸君且饮，我去案边寻一卷旧文。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-4363/classic/skill__sk-4364-inspect__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-4363-classic-sk-4364",
+      "address": {
+        "versionKey": "msgs-4363-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "correct",
+        "skillId": "sk-4364"
+      },
+      "speaker": "蒋干",
+      "trigger": "猜中伪装牌，确认伤害",
+      "subtitle": "落款虽真，这笔锋却瞒不过我。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-4363/classic/skill__sk-4364-correct__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-4363-classic-sk-4364",
+      "address": {
+        "versionKey": "msgs-4363-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "wrong",
+        "skillId": "sk-4364"
+      },
+      "speaker": "蒋干",
+      "trigger": "猜测错误，承担弃牌或体力代价",
+      "subtitle": "竟将草稿当作了密函！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-4363/classic/skill__sk-4364-wrong__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-4363-classic-sk-4365",
+      "address": {
+        "versionKey": "msgs-4363-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "spare",
+        "skillId": "sk-4365"
+      },
+      "speaker": "蒋干",
+      "trigger": "防止致命伤害，无实体牌挂载",
+      "subtitle": "且留我性命，容我回营自辩！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-4363/classic/skill__sk-4365-spare__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-4363-classic-sk-4365",
+      "address": {
+        "versionKey": "msgs-4363-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "attach",
+        "skillId": "sk-4365"
+      },
+      "speaker": "蒋干",
+      "trigger": "防止致命伤害，实体释置于伤害来源处",
+      "subtitle": "此物暂存君处，待我把来龙去脉说清。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-4363/classic/skill__sk-4365-attach__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-4363-classic-death",
+      "address": {
+        "versionKey": "msgs-4363-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "蒋干",
+      "trigger": "确认阵亡",
+      "subtitle": "怎么连退路也算进去了……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-4363/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-4363-classic-win",
+      "address": {
+        "versionKey": "msgs-4363-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "蒋干",
+      "trigger": "公开终局胜者",
+      "subtitle": "这趟江东，倒也没有白去。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-4363/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "无本批声线及录音分发许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救、平局均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待制作",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "未获图像改编分发和录音许可",
+    "待授权、独立复核、共享注册、事件适配及整局回放",
+    "正式接入。盗书由牌堆定义中的不同牌名等概率抽三种，拒绝伪装时结束，身份不含队友猜测。隔离宿主按私有菜单固定选牌与猜测。实体释在独立训练局验证挂载与返还，身份内核未支持附牌区，隔离身份局对该分支选择放弃，仅允许不需挂载的戴罪。",
+    "排位池未核，不启用。欢乐暂缓。"
+  ],
+  "evidence": "../H2-09.md",
+  "latest_handoff": "5dae990f19e399d7806310475101802cc45332f5",
+  "profile_revision": 14160272,
+  "initial_shield": 0,
+  "adapter": "tools/h209/4363.mjs",
+  "acceptance": {
+    "version": "msgs-4363-classic",
+    "scope": "四人身份隔离验证，未进正式版本。",
+    "identity": {
+      "eligible": true,
+      "draft": "isolated",
+      "display": null,
+      "match": {
+        "versionKey": "msgs-4363-classic",
+        "seed": 15,
+        "owner": 1,
+        "steps": 59,
+        "result": "主忠",
+        "events": [
+          {
+            "at": 18,
+            "seq": 45,
+            "versionKey": "msgs-4363-classic",
+            "sourceId": "printed",
+            "skillId": "sk-4364",
+            "branchId": "inspect"
+          },
+          {
+            "at": 18,
+            "seq": 48,
+            "versionKey": "msgs-4363-classic",
+            "sourceId": "printed",
+            "skillId": "sk-4364",
+            "branchId": "wrong"
+          },
+          {
+            "at": 46,
+            "seq": 125,
+            "versionKey": "msgs-4363-classic",
+            "sourceId": "printed",
+            "skillId": "sk-4364",
+            "branchId": "inspect"
+          },
+          {
+            "at": 46,
+            "seq": 126,
+            "versionKey": "msgs-4363-classic",
+            "sourceId": "printed",
+            "skillId": "sk-4364",
+            "branchId": "correct"
+          },
+          {
+            "at": 57,
+            "seq": 153,
+            "versionKey": "msgs-4363-classic",
+            "sourceId": "printed",
+            "skillId": "sk-4365",
+            "branchId": "spare"
+          }
+        ],
+        "saveSha256": "5d2040b63f9967c14a4db7be83d7058d3f673e5f528e03264c5addd2afd56611",
+        "traceSha256": "6ddc909889ed6a2c9c7a429b9b90f794547ff4a6ac83148c4c19344435540953"
+      },
+      "restore": "isolated",
+      "leanReplay": "isolated",
+      "driver": "node tools/h209/run.mjs 4363"
+    },
+    "ranked": {
+      "enabled": false,
+      "reason": "页面排位勾选，缺当期排位赛季将池凭据。"
+    },
+    "skills": [
+      {
+        "skillId": "sk-4364",
+        "cases": "tests/msgs-4363.test.ts",
+        "branches": [
+          "inspect",
+          "correct",
+          "wrong"
+        ],
+        "isolated": [
+          "correct",
+          "inspect",
+          "wrong"
+        ],
+        "live": null
+      },
+      {
+        "skillId": "sk-4365",
+        "cases": "tests/msgs-4363.test.ts",
+        "branches": [
+          "spare",
+          "attach"
+        ],
+        "isolated": [
+          "spare"
+        ],
+        "live": null
+      }
+    ],
+    "recording": null,
+    "clarity": null,
+    "livePlayback": null,
+    "subtitleSync": null,
+    "silenceOnWrongSourceCancelPrivate": null,
+    "noRepeatOnRestore": null,
+    "review": null,
+    "accepted": false
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "versionKey": "msgs-13511-classic",
+  "source": "../deliveries/msgs-13511.json",
+  "skills": [
+    "sk-13552"
+  ],
+  "identityPlayable": false,
+  "enabledByDefault": false,
+  "activityPlayable": false,
+  "verification": {
+    "stage": "isolated version and replay checks",
+    "command": "nsh test tests/msgs-13511.test.ts"
+  },
+  "pending": [
+    "identity wiring",
+    "full replay",
+    "independent review",
+    "portrait rights",
+    "voice review"
+  ],
+  "accepted": false
+}

@@ -1,0 +1,23 @@
+{
+  "versionKey": "msgs-4363-classic",
+  "source": "../deliveries/msgs-4363.json",
+  "skills": [
+    "sk-4364",
+    "sk-4365"
+  ],
+  "identityPlayable": false,
+  "enabledByDefault": false,
+  "activityPlayable": false,
+  "verification": {
+    "stage": "isolated version and replay checks",
+    "command": "nsh test tests/msgs-4363.test.ts"
+  },
+  "pending": [
+    "identity wiring",
+    "full replay",
+    "independent review",
+    "portrait rights",
+    "voice review"
+  ],
+  "accepted": false
+}

@@ -1,0 +1,296 @@
+{
+  "unit_key": "msgs-5366",
+  "version_key": "msgs-5366-classic",
+  "owner": "H2",
+  "batch": "C21",
+  "claim": "claimed-batch-09",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "392e82529a3f878f7dc98eda25c39a9640a18998",
+  "hero": "曹嵩",
+  "version": "经典",
+  "faction": "魏",
+  "gender": "男",
+  "hp": 3,
+  "maxHp": 3,
+  "modes": [
+    "身份"
+  ],
+  "mode_icons": {
+    "身份": "check",
+    "国战": "times",
+    "欢乐": "check"
+  },
+  "legacy_probe": "历史版本曾为五金，惯纵旧文为视作造成过伤害。",
+  "difference": "现行经典六金，补充核对金 5368@21495。膴仕多摸四张并增加一次杀，厚任回合末回复三点，通神免非雷，金迷跳出牌和弃牌，贾凶失体力并减手牌上限，拥蔽准备阶段触发跳摸牌。惯纵触发伤害后窗口，不扣体力。",
+  "page": "https://wiki.biligame.com/msgs/曹嵩",
+  "revision": 37596,
+  "profile": "曹嵩承继曹腾家业，历任大司农、大鸿胪，终至太尉。后人翻检曹家的旧账，常把家财和官位写在一处。至于他本出何家，史家却留下了不同的说法。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志_(維基文庫點校本)/卷01",
+  "skills": [
+    {
+      "skillId": "sk-5369",
+      "name": "亿金",
+      "binding": "msgs-5366-classic/sk-5369",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/亿金",
+      "revision": 37595
+    },
+    {
+      "skillId": "sk-5370",
+      "name": "惯纵",
+      "binding": "msgs-5366-classic/sk-5370",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/惯纵",
+      "revision": 34557
+    }
+  ],
+  "implementation": "ed89035215cc42872fc534542495161df6b8a568",
+  "module": "engine/abilities/msgs-5366.ts",
+  "tests": "tests/msgs-5366.test.ts",
+  "lean": "formal/H25366.lean",
+  "portrait": {
+    "artist": "黯荧岛工作室",
+    "file": "https://wiki.biligame.com/msgs/文件:曹嵩-经典形象.jpg",
+    "file_page_id": 5365,
+    "file_revision": 12232,
+    "reference_sha256": "e70bdf5daf35c8155e19b0aa18c0b9a535bb49de556b2721afaeb52677c33ab9",
+    "rights": "仅核来源，未获改编及分发授权。未绘制或接入。",
+    "reference_check": "室内白须长者双臂分张，紫袍金饰，案上金锭，左前方伸手。",
+    "candidate_sha256": null,
+    "layers": null,
+    "slot_112x160": null,
+    "visual_accepted": false
+  },
+  "lines": [
+    {
+      "work_item": "msgs-5366-classic-intro",
+      "address": {
+        "versionKey": "msgs-5366-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "曹嵩",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "匣盖都打开，让诸位看个清楚。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-5366/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-5366-classic-sk-5369",
+      "address": {
+        "versionKey": "msgs-5366-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "treasury",
+        "skillId": "sk-5369"
+      },
+      "speaker": "曹嵩",
+      "trigger": "开局获得六种金",
+      "subtitle": "六匣金铤，今日齐备。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-5366/classic/skill__sk-5369-treasury__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-5366-classic-sk-5369",
+      "address": {
+        "versionKey": "msgs-5366-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "grant",
+        "skillId": "sk-5369"
+      },
+      "speaker": "曹嵩",
+      "trigger": "出牌阶段开始交出一种金",
+      "subtitle": "收下此金，往后便好说话。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-5366/classic/skill__sk-5369-grant__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-5366-classic-sk-5369",
+      "address": {
+        "versionKey": "msgs-5366-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "ruin",
+        "skillId": "sk-5369"
+      },
+      "speaker": "曹嵩",
+      "trigger": "回合开始空金确认死亡",
+      "subtitle": "家财散尽，竟无归路……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-5366/classic/skill__sk-5369-ruin__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-5366-classic-sk-5370",
+      "address": {
+        "versionKey": "msgs-5366-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "provoke",
+        "skillId": "sk-5370"
+      },
+      "speaker": "曹嵩",
+      "trigger": "选择两名其他角色并确认虚拟伤害",
+      "subtitle": "只消挑拨两句，他们自会生隙。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-5366/classic/skill__sk-5370-provoke__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-5366-classic-death",
+      "address": {
+        "versionKey": "msgs-5366-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "曹嵩",
+      "trigger": "确认阵亡",
+      "subtitle": "千金散了，门前倒清静了……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-5366/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-5366-classic-win",
+      "address": {
+        "versionKey": "msgs-5366-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "曹嵩",
+      "trigger": "公开终局胜者",
+      "subtitle": "今日这笔花销，值！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-5366/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "无本批声线及录音分发许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救、平局均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待制作",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "未获图像改编分发和录音许可",
+    "待授权、独立复核、共享注册、事件适配及整局回放",
+    "正式接入。独立规则给出膴仕用杀次数和空金直接死亡决定，身份验证副本缺相应次数及死亡凭据；空金时明确停止。惯纵采用伤害后窗口，其他来源技能联动待验。验证策略按固定顺序交金，待接玩家选择。",
+    "排位池未核，不启用。欢乐暂缓。"
+  ],
+  "evidence": "../H2-09.md",
+  "latest_handoff": "5dae990f19e399d7806310475101802cc45332f5",
+  "profile_revision": 14160150,
+  "initial_shield": 0,
+  "adapter": "tools/h209/5366.mjs",
+  "supplement": {
+    "url": "https://wiki.biligame.com/msgs/金",
+    "id": 5368,
+    "revision": 21495
+  },
+  "acceptance": {
+    "version": "msgs-5366-classic",
+    "scope": "四人身份隔离验证，未进正式版本。",
+    "identity": {
+      "eligible": true,
+      "draft": "isolated",
+      "display": null,
+      "match": {
+        "versionKey": "msgs-5366-classic",
+        "seed": 0,
+        "owner": 2,
+        "steps": 92,
+        "result": "主忠",
+        "events": [
+          {
+            "at": 4,
+            "seq": 9,
+            "versionKey": "msgs-5366-classic",
+            "sourceId": "printed",
+            "skillId": "sk-5369",
+            "branchId": "treasury"
+          },
+          {
+            "at": 27,
+            "seq": 61,
+            "versionKey": "msgs-5366-classic",
+            "sourceId": "printed",
+            "skillId": "sk-5369",
+            "branchId": "grant"
+          },
+          {
+            "at": 27,
+            "seq": 62,
+            "versionKey": "msgs-5366-classic",
+            "sourceId": "printed",
+            "skillId": "sk-5370",
+            "branchId": "provoke"
+          }
+        ],
+        "saveSha256": "cefc8ef1164aa9a8d2a85f53ea4940527b14ea1fed1f8f6afed376a4067574e4",
+        "traceSha256": "e080aaff4d7b4613b89ff3bebe44bc1d59e868d4119b2ba9d05ae7cb3d8a9415"
+      },
+      "restore": "isolated",
+      "leanReplay": "isolated",
+      "driver": "node tools/h209/run.mjs 5366"
+    },
+    "ranked": {
+      "enabled": false,
+      "reason": "图鉴未给本版排位池资格，仓库 pairs 赛制说明不足以授权入池。"
+    },
+    "skills": [
+      {
+        "skillId": "sk-5369",
+        "cases": "tests/msgs-5366.test.ts",
+        "branches": [
+          "treasury",
+          "grant",
+          "ruin"
+        ],
+        "isolated": [
+          "grant",
+          "treasury"
+        ],
+        "live": null
+      },
+      {
+        "skillId": "sk-5370",
+        "cases": "tests/msgs-5366.test.ts",
+        "branches": [
+          "provoke"
+        ],
+        "isolated": [
+          "provoke"
+        ],
+        "live": null
+      }
+    ],
+    "recording": null,
+    "clarity": null,
+    "livePlayback": null,
+    "subtitleSync": null,
+    "silenceOnWrongSourceCancelPrivate": null,
+    "noRepeatOnRestore": null,
+    "review": null,
+    "accepted": false
+  }
+}

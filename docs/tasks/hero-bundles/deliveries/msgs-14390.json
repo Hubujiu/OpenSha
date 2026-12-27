@@ -1,0 +1,452 @@
+{
+  "unit_key": "msgs-14390",
+  "version_key": "msgs-14390-classic",
+  "owner": "H2",
+  "batch": "C21",
+  "claim": "claimed-batch-09",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "392e82529a3f878f7dc98eda25c39a9640a18998",
+  "hero": "清河公主",
+  "version": "经典",
+  "faction": "魏",
+  "gender": "女",
+  "hp": 3,
+  "maxHp": 3,
+  "modes": [
+    "身份"
+  ],
+  "mode_icons": {
+    "身份": "check",
+    "国战": "times",
+    "欢乐": "check"
+  },
+  "legacy_probe": "主线未注册该版。复用声明、原生牌堆移动、扣费、失去体力和摸牌。",
+  "difference": "每出牌阶段一次私看，再选两次无次数基本牌或依次替换共有牌名。各自结束阶段豁免到期。每回合逐人追踪第一张使用牌，结算完同名才扣体力。诽离两种代价均防止整次伤害。",
+  "page": "https://wiki.biligame.com/msgs/清河公主",
+  "revision": 38259,
+  "profile": "清河公主与夏侯楙夫妻失和，一封告发夏侯楙的表章又把家事推到了朝堂。段默请魏明帝追查表章由谁代笔，案情才有了转折。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志_(維基文庫點校本)/卷09",
+  "skills": [
+    {
+      "skillId": "sk-14391",
+      "name": "谮构",
+      "binding": "msgs-14390-classic/sk-14391",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/谮构",
+      "revision": 43434
+    },
+    {
+      "skillId": "sk-14392",
+      "name": "诽离",
+      "binding": "msgs-14390-classic/sk-14392",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/诽离",
+      "revision": 43423
+    }
+  ],
+  "implementation": "9c4ddbb425fc4813590b74438f80bc7614e3d7f8",
+  "module": "engine/abilities/msgs-14390.ts",
+  "tests": "tests/msgs-14390.test.ts",
+  "lean": "formal/H214390.lean",
+  "portrait": {
+    "artist": "凝聚永恒",
+    "file": "https://wiki.biligame.com/msgs/文件:清河公主-经典形象.png",
+    "file_page_id": 14397,
+    "file_revision": 30348,
+    "reference_sha256": "3effd2de55275b8b4d47da7ad670d4dfa24c8e7a043571578aa6b60193486205",
+    "rights": "仅核来源，未获改编及分发授权。未绘制或接入。",
+    "reference_check": "窗边冠饰女子斜倚，蓝色裙摆，两侧白犬，日光穿窗。",
+    "candidate_sha256": null,
+    "layers": null,
+    "slot_112x160": null,
+    "visual_accepted": false
+  },
+  "lines": [
+    {
+      "work_item": "msgs-14390-classic-intro",
+      "address": {
+        "versionKey": "msgs-14390-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "清河公主",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "先把门掩上，有些话只说一遍。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-14390/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-14390-classic-sk-14391",
+      "address": {
+        "versionKey": "msgs-14390-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "inspect",
+        "skillId": "sk-14391"
+      },
+      "speaker": "清河公主",
+      "trigger": "确认发动私看后，不播牌名",
+      "subtitle": "容我瞧一眼，便知端倪。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-14390/classic/skill__sk-14391-inspect__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-14390-classic-sk-14391",
+      "address": {
+        "versionKey": "msgs-14390-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "imitate",
+        "skillId": "sk-14391"
+      },
+      "speaker": "清河公主",
+      "trigger": "视为使用基本牌已宣告",
+      "subtitle": "你未曾说的，我替你说。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-14390/classic/skill__sk-14391-imitate__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-14390-classic-sk-14391",
+      "address": {
+        "versionKey": "msgs-14390-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "replace",
+        "skillId": "sk-14391"
+      },
+      "speaker": "清河公主",
+      "trigger": "共有牌名替换分支结算后",
+      "subtitle": "口径如此相同，倒叫人生疑。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-14390/classic/skill__sk-14391-replace__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-14390-classic-sk-14391",
+      "address": {
+        "versionKey": "msgs-14390-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "mark",
+        "skillId": "sk-14391"
+      },
+      "speaker": "清河公主",
+      "trigger": "诬标记公开指定后",
+      "subtitle": "此言何人所出，诸位可记清了。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-14390/classic/skill__sk-14391-mark__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-14390-classic-sk-14391",
+      "address": {
+        "versionKey": "msgs-14390-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "loss",
+        "skillId": "sk-14391"
+      },
+      "speaker": "清河公主",
+      "trigger": "首张使用牌结算后命中诬标记",
+      "subtitle": "果然应了先前那句话。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-14390/classic/skill__sk-14391-loss__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-14390-classic-sk-14392",
+      "address": {
+        "versionKey": "msgs-14390-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "discard",
+        "skillId": "sk-14392"
+      },
+      "speaker": "清河公主",
+      "trigger": "已弃两张并防止伤害",
+      "subtitle": "两封旧信，足以还我清白。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-14390/classic/skill__sk-14392-discard__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-14390-classic-sk-14392",
+      "address": {
+        "versionKey": "msgs-14390-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "clear",
+        "skillId": "sk-14392"
+      },
+      "speaker": "清河公主",
+      "trigger": "已清除来源标记并摸牌",
+      "subtitle": "今日两清，往后各走各路。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-14390/classic/skill__sk-14392-clear__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-14390-classic-death",
+      "address": {
+        "versionKey": "msgs-14390-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "清河公主",
+      "trigger": "确认阵亡",
+      "subtitle": "这封表章，是谁递出去的……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-14390/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-14390-classic-win",
+      "address": {
+        "versionKey": "msgs-14390-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "清河公主",
+      "trigger": "公开终局胜者",
+      "subtitle": "如今总该有人听我说了。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-14390/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "无本批声线及录音分发许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救、平局均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待制作",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "未获图像改编分发和录音许可",
+    "待授权、独立复核、共享注册、事件适配及整局回放",
+    "正式接入。实局策略仅选替换，手牌豁免按规则层验证，免次数用酒仅独立试算。基本杀按同名处理，替换按原牌回填原牌堆槽位、牌堆不足不结算，诽离移除来源全部诬，重复同名标记合一，均待实机核对。身份正式接入及无可用第二张牌的处理待补。",
+    "排位池未核，不启用。欢乐暂缓。"
+  ],
+  "evidence": "../H2-09.md",
+  "latest_handoff": "5dae990f19e399d7806310475101802cc45332f5",
+  "profile_revision": 14188554,
+  "initial_shield": 0,
+  "adapter": "tools/h209/14390.mjs",
+  "acceptance": {
+    "version": "msgs-14390-classic",
+    "scope": "四人身份隔离验证，未进正式版本。",
+    "identity": {
+      "eligible": true,
+      "draft": "isolated",
+      "display": null,
+      "match": {
+        "versionKey": "msgs-14390-classic",
+        "seed": 4,
+        "owner": 1,
+        "steps": 148,
+        "result": "主忠",
+        "events": [
+          {
+            "at": 25,
+            "seq": 56,
+            "versionKey": "msgs-14390-classic",
+            "sourceId": "printed",
+            "skillId": "sk-14391",
+            "branchId": "inspect"
+          },
+          {
+            "at": 25,
+            "seq": 57,
+            "versionKey": "msgs-14390-classic",
+            "sourceId": "printed",
+            "skillId": "sk-14391",
+            "branchId": "replace"
+          },
+          {
+            "at": 25,
+            "seq": 58,
+            "versionKey": "msgs-14390-classic",
+            "sourceId": "printed",
+            "skillId": "sk-14391",
+            "branchId": "mark"
+          },
+          {
+            "at": 50,
+            "seq": 107,
+            "versionKey": "msgs-14390-classic",
+            "sourceId": "printed",
+            "skillId": "sk-14391",
+            "branchId": "loss"
+          },
+          {
+            "at": 52,
+            "seq": 118,
+            "versionKey": "msgs-14390-classic",
+            "sourceId": "printed",
+            "skillId": "sk-14391",
+            "branchId": "inspect"
+          },
+          {
+            "at": 52,
+            "seq": 119,
+            "versionKey": "msgs-14390-classic",
+            "sourceId": "printed",
+            "skillId": "sk-14391",
+            "branchId": "replace"
+          },
+          {
+            "at": 52,
+            "seq": 120,
+            "versionKey": "msgs-14390-classic",
+            "sourceId": "printed",
+            "skillId": "sk-14391",
+            "branchId": "mark"
+          },
+          {
+            "at": 64,
+            "seq": 157,
+            "versionKey": "msgs-14390-classic",
+            "sourceId": "printed",
+            "skillId": "sk-14392",
+            "branchId": "discard"
+          },
+          {
+            "at": 65,
+            "seq": 166,
+            "versionKey": "msgs-14390-classic",
+            "sourceId": "printed",
+            "skillId": "sk-14391",
+            "branchId": "inspect"
+          },
+          {
+            "at": 65,
+            "seq": 167,
+            "versionKey": "msgs-14390-classic",
+            "sourceId": "printed",
+            "skillId": "sk-14391",
+            "branchId": "replace"
+          },
+          {
+            "at": 65,
+            "seq": 168,
+            "versionKey": "msgs-14390-classic",
+            "sourceId": "printed",
+            "skillId": "sk-14391",
+            "branchId": "mark"
+          },
+          {
+            "at": 72,
+            "seq": 183,
+            "versionKey": "msgs-14390-classic",
+            "sourceId": "printed",
+            "skillId": "sk-14392",
+            "branchId": "clear"
+          },
+          {
+            "at": 85,
+            "seq": 218,
+            "versionKey": "msgs-14390-classic",
+            "sourceId": "printed",
+            "skillId": "sk-14391",
+            "branchId": "inspect"
+          },
+          {
+            "at": 85,
+            "seq": 219,
+            "versionKey": "msgs-14390-classic",
+            "sourceId": "printed",
+            "skillId": "sk-14391",
+            "branchId": "replace"
+          },
+          {
+            "at": 85,
+            "seq": 220,
+            "versionKey": "msgs-14390-classic",
+            "sourceId": "printed",
+            "skillId": "sk-14391",
+            "branchId": "mark"
+          },
+          {
+            "at": 97,
+            "seq": 254,
+            "versionKey": "msgs-14390-classic",
+            "sourceId": "printed",
+            "skillId": "sk-14392",
+            "branchId": "clear"
+          }
+        ],
+        "saveSha256": "13dae6047f7ae104bbd358364667a49c864276ea4f7a23aafffa3b5131d2df87",
+        "traceSha256": "1dedea6cd0e5d31ae8c6179f91871a30efd3410b1200f89ed8a2c815f382f226"
+      },
+      "restore": "isolated",
+      "leanReplay": "isolated",
+      "driver": "node tools/h209/run.mjs 14390"
+    },
+    "ranked": {
+      "enabled": false,
+      "reason": "图鉴未给本版排位池资格，仓库 pairs 赛制说明不足以授权入池。"
+    },
+    "skills": [
+      {
+        "skillId": "sk-14391",
+        "cases": "tests/msgs-14390.test.ts",
+        "branches": [
+          "inspect",
+          "imitate",
+          "replace",
+          "mark",
+          "loss"
+        ],
+        "isolated": [
+          "inspect",
+          "loss",
+          "mark",
+          "replace"
+        ],
+        "live": null
+      },
+      {
+        "skillId": "sk-14392",
+        "cases": "tests/msgs-14390.test.ts",
+        "branches": [
+          "discard",
+          "clear"
+        ],
+        "isolated": [
+          "clear",
+          "discard"
+        ],
+        "live": null
+      }
+    ],
+    "recording": null,
+    "clarity": null,
+    "livePlayback": null,
+    "subtitleSync": null,
+    "silenceOnWrongSourceCancelPrivate": null,
+    "noRepeatOnRestore": null,
+    "review": null,
+    "accepted": false
+  }
+}

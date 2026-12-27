@@ -1,0 +1,23 @@
+{
+  "versionKey": "msgs-5366-classic",
+  "source": "../deliveries/msgs-5366.json",
+  "skills": [
+    "sk-5369",
+    "sk-5370"
+  ],
+  "identityPlayable": false,
+  "enabledByDefault": false,
+  "activityPlayable": false,
+  "verification": {
+    "stage": "isolated version and replay checks",
+    "command": "nsh test tests/msgs-5366.test.ts"
+  },
+  "pending": [
+    "identity wiring",
+    "full replay",
+    "independent review",
+    "portrait rights",
+    "voice review"
+  ],
+  "accepted": false
+}
