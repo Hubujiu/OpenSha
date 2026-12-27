@@ -1,6 +1,6 @@
 {
   "schema": "opensha-ci-checkout-tree-attestations/1",
-  "checkedAt": "2026-12-28T05:59:00+08:00",
+  "checkedAt": "2026-12-28T06:14:00+08:00",
   "method": "Actual GitHub Actions checkout logs read by job ID, each exact tested synthetic merge commit and PR head fetched using Git data commit GET, compare tree SHA; no actual main merge. The result pertains to the tested exact source tree and stated job only; no whole-hero approvals, media rights or live dispatch.",
   "receipts": [
     {
@@ -506,6 +506,18 @@
       "job": 161343924698,
       "conclusion": "success",
       "scope": "838/838 code54.1s proof432.2s; historical ranked27 program candidate, exact classic Cao Xiu 2018 S8 inclusion and 2018-09-28 removal; not current eligibility or whole-hero approval"
+    },
+    {
+      "pr": "125",
+      "head": "9036d5f9b49aedbbe8fcab89698e363c4c5bcaef",
+      "checkout": "574d5f9d8d582f89d087899249263286964c8fe8",
+      "headTree": "b9cca9b62333951a6423264b1a32a226e6ffa32d",
+      "checkoutTree": "b9cca9b62333951a6423264b1a32a226e6ffa32d",
+      "equal": true,
+      "run": 52178133628,
+      "job": 161348954505,
+      "conclusion": "success",
+      "scope": "866/866 code67.0s proof349.6s art1.4s; isolated non-lord-target Baiyi 4 actual complete matches 1511 moves, 17 typed negatives, 4 scope and 4 decoder controls, includes real repeated ordinary turn and live skipped ordinary turn, moving lord and Shanli held; no complete hero approval"
     }
   ]
 }
