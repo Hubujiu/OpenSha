@@ -4,6 +4,8 @@ import { basePack,roster,trials } from "../engine/generated.ts";
 import type { General,Scenario } from "../engine/cards.ts";
 import { pack } from "./pack.ts";
 import { sealScenario, definePack, actOn, sequence, askOwner } from "../engine/ruleset/pack.ts";
+import { copySubscriptions } from "../engine/ruleset/copy.ts";
+import type { Rule } from "../engine/ruleset/language.ts";
 import type { Definition } from "../engine/ruleset/pack.ts";
 import { probes } from "./probes.ts";
 
@@ -24,6 +26,15 @@ const additions=JSON.parse(definePack(extra));
 const rulePack=JSON.stringify({version:1,rules:[...basePack.rules,...additions.rules],
   labels:[...basePack.labels,...additions.labels]});
 
+// Existing data-driven skills also need the selected ability, never
+// a second identity or every power of the borrowed character.
+const transferable:Record<number,string>={1:"闭月",2:"集智",3:"连营",4:"枭姬",6:"英姿",7:"英姿",8:"马术",
+  101:"义从",102:"义从",103:"急援"};
+const original:Rule[]=[...basePack.rules,...additions.rules];
+const copies=copySubscriptions(original,200,{general:{name:"左慈"}},transferable);
+const maskedPack=JSON.stringify({version:1,rules:[...original,...copies],labels:[
+  ...basePack.labels,...additions.labels,...copies.map(r=>({id:r.id,title:transferable[r.id-200],description:""}))]});
+
 export function laboratory(list:readonly string[],options:{teams?:readonly number[];captain?:number}={}):Scenario {
   if(list.length<2 || list.length>10 || new Set(list).size!==list.length ||
       (options.teams && options.teams.length!==list.length) ||
@@ -34,5 +45,5 @@ export function laboratory(list:readonly string[],options:{teams?:readonly numbe
     return {team:options.teams?.[i]??i,general,maxHp:general.hp};
   });
   return sealScenario({id:"skill-bench-1",seats,training:{captain:options.captain??null},
-    cards:pack,initialHand:4,drawCount:2,attackLimit:1,baseRange:1,rulePack});
+    cards:pack,initialHand:4,drawCount:2,attackLimit:1,baseRange:1,rulePack:list.includes("左慈")?maskedPack:rulePack});
 }

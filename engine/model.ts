@@ -1,3 +1,4 @@
+import type { Mask,MaskBook } from "./abilities/masks.ts";
 import type { Bluff,Oath } from "./abilities/bluff.ts";
 import type { Defiance } from "./abilities/defiance.ts";
 import type { Strings } from "./abilities/strings.ts";
@@ -47,6 +48,7 @@ export interface Player {
   concealed?: boolean;
   silenced?: boolean;
   resent?:boolean;
+  mask?:{name:string;skill:string};
   yin?:boolean;
   disabled?:readonly Slot[];
   benefit?:Slot;
@@ -162,7 +164,7 @@ export type Reply = Extract<Action, { type: "respond" }>;
 
 export type Effect =
   | Economy | Payment | Invasion
-  | Bluff | Defiance | {kind:"distress";target:Seat;source:Seat|null}
+  | Mask | Bluff | Defiance | {kind:"distress";target:Seat;source:Seat|null}
   | Strings | SlotEffect | {kind:"insight";actor:Seat} | Counsel | Honor | Writ | Study | Authority | Vow | Legacy | Maneuver | Provision | Inquiry | {kind:"closeOrders";actor:Seat}
   | Control
   | TalentJob
@@ -262,6 +264,7 @@ export interface Game {
   contest?:ContestState;
   readonly rules: Pack;
   ruleMarks: Key[];
+  masks?:MaskBook;
   oath?:Oath;
   veil?:{card:number;face:number};
   attempts?:{actor:Seat;current?:string;declined:readonly string[]};

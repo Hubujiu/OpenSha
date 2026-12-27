@@ -48,6 +48,7 @@ function begin(g: Game, seat: Seat, extra = false) {
   emit(g, { type: "turn", actor: seat });
   if(g.contest) beginContestTurn(g,p);
   if (!extra) g.stack.push({ kind: "next", after: seat });
+  if(g.masks?.owner===seat)g.stack.push({kind:"mask",actor:seat,name:"回合结束"});
   if(g.scenario.training)g.stack.push({kind:"closeOrders",actor:seat});
   if(g.scenario.training && has(p,"放权"))g.stack.push({kind:"legacy",actor:seat,name:"放权"});
   dispatch(g,{point:"回合结束时",actor:seat});
@@ -71,6 +72,7 @@ function begin(g: Game, seat: Seat, extra = false) {
     dispatch(g,{point:"轮次开始时",actor:seat,amount:g.turn.round});
   }
   if(g.turn.number===1)for(const actor of seatOrder(g,seat).reverse())dispatch(g,{point:"登场",actor});
+  if(g.masks?.owner===seat)g.stack.push({kind:"mask",actor:seat,name:"回合开始"});
 }
 
 function resume(g: Game) {

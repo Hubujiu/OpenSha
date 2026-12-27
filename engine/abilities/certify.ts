@@ -1,3 +1,4 @@
+import { maskSnapshot,masksLegal } from "./masks.ts";
 import { has,seatOrder } from "../rules.ts";
 import { distinctScars,supported } from "./defiance.ts";
 import { pendingFruit,validTokens } from "./tokens.ts";
@@ -45,6 +46,7 @@ function oathChange(g:Game,t:Game) {
 export function certifyTrial(g:Game,t:Game,a:Action){
   demand(g.scenario===t.scenario && g.rules===t.rules && g.players.length===t.players.length &&
     rule("contestStep",code(g),g.revision,t.revision,g.prompt!.actor,a.actor,a.at),"command");
+  if(g.masks || t.masks)demand(masksLegal(g,t),"invalid mask change");
   demand(t.deaths.length<=1,"skill loss count");
   const curse=t.deaths[0],judge=oathChange(g,t);
   if(curse) {
@@ -128,7 +130,7 @@ export function certifyTrial(g:Game,t:Game,a:Action){
 /** No prompts, captions, judgments in progress or private hand order
  * cross this verification boundary. Keep all traces out of the bundle. */
 export function trialFrame(g:Game){
-  return {oath:g.oath??null,turn:g.turn.number,active:g.turn.seat,tokens:g.tokens??[],pending:pendingFruit(g),curse:g.deaths[0]?.credit??null,revision:g.revision,actor:g.prompt?.actor??g.players.length,result:code(g),
+  return {masks:maskSnapshot(g),oath:g.oath??null,turn:g.turn.number,active:g.turn.seat,tokens:g.tokens??[],pending:pendingFruit(g),curse:g.deaths[0]?.credit??null,revision:g.revision,actor:g.prompt?.actor??g.players.length,result:code(g),
     winners:g.winners,stock:g.drawPile,waste:g.discardPile,locations:Array.from(locations(g)),seats:g.players.map(p=>({
       team:p.team,name:p.general!.name,resent:!!p.resent,hp:p.hp,cap:p.maxHp,life:lifeCode[p.life],
       areas:{closed:p.disabled??[],noJudge:!!p.noJudge,benefit:p.benefit??null},

@@ -1,3 +1,4 @@
+import { openingMasks } from "./abilities/masks.ts";
 import { openingWrits } from "./abilities/writ.ts";
 import { silence } from "./abilities/maneuvers.ts";
 import { inherit } from "./abilities/economy.ts";
@@ -54,7 +55,7 @@ function deal(g: Game) {
     draw(g, p, g.scenario.initialHand);
   }
   g.stack.push({ kind: "start", seat: g.first });
-  if(g.scenario.training)openingWrits(g);
+  if(g.scenario.training){openingWrits(g);openingMasks(g)}
 }
 
 export function finish(g: Game, result: Result, winners: Seat[]) {
