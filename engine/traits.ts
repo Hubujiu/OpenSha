@@ -1,5 +1,6 @@
 // Jobs outside the public rule language deal with hidden cards or costs.
 // The public interface is still a stamped choice, never an executable hook.
+import { cost } from "./abilities/payment.ts";
 import { printed } from "./abilities/filters.ts";
 import type { Seat } from "./cards.ts";
 import { isBlack,pip } from "./cards.ts";
@@ -95,7 +96,7 @@ export function resolveTrait(g:Game,e:TraitJob){
       if(!n)return;
       const recover=rule("sacrifice",n,owner.hp);
       offer("弃置所有手牌",[
-        ...owner.hand.map(card=>drop(actor,card)),...(recover?[heal(actor)]:[])
+        cost(actor,name,owner.hand),...(recover?[heal(actor)]:[])
       ],recover && owner.hp<owner.maxHp?1:-1);
       return;
     }

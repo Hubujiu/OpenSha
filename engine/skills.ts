@@ -1,3 +1,4 @@
+import { cost } from "./abilities/payment.ts";
 import { canGift } from "./ruleset/permissions.ts";
 import { printed } from "./abilities/filters.ts";
 import { learned } from "./abilities/loadout.ts";
@@ -12,7 +13,6 @@ import { zoneOptions } from "./use.ts";
 import { detach, emit, pick, randomIndex, remove, takeTop, trace } from "./zones.ts";
 
 const decline: Option = { label: "放弃", steps: [] };
-const discard = (actor: Seat, card: CardId): Effect => ({ kind: "discard", actor, card });
 const log = (actor: Seat, name: string): Effect => ({ kind: "logSkill", actor, name });
 const face = (g: Game, id: number) => pip(g.scenario.cards[id]) + " " + g.scenario.cards[id].name;
 const who = (g: Game, seat: Seat) => publicName(g.players[seat]);
@@ -154,7 +154,7 @@ export function retaliate(g: Game, actor: Seat, target: Seat) {
   const options: Option[] = [];
   for (let i = 0; i < t.hand.length; i++) for (const b of t.hand.slice(i + 1)) {
     const a = t.hand[i];
-    options.push({ label: face(g, a) + "＋" + face(g, b), priority: 1, steps: [discard(target, a), discard(target, b)] });
+    options.push({ label: face(g, a) + "＋" + face(g, b), priority: 1, steps: [cost(target,"刚烈",[a,b])] });
   }
   const damage: Effect = { kind: "damage", source: actor, target, damage: 1, nature: "normal", spread: false };
   if (options.length) pick(g, target, "刚烈 · 弃两张手牌", [...options, { label: "受到伤害", steps: [damage] }]);
@@ -228,7 +228,7 @@ export function selectSkill(g: Game, e: Extract<Effect, { kind: "selectSkill" }>
         steps.push({kind:"flag",name:"仁德·二"},{ kind: "heal", actor, amount: 1 });
       else if(!sent)steps.push({kind:"flag",name:"仁德·一"});
     } else {
-      steps.push(...cards.map(c => discard(actor, c)));
+      steps.push(cost(actor,name,cards));
       if (name === "制衡") steps.push({ kind: "draw", actor, count: cards.length });
       if (name === "结姻") steps.push({ kind: "heal", actor, amount: 1 });
       if (name === "青囊" || name === "结姻") steps.push({ kind: "heal", actor: target, amount: 1 });

@@ -1,3 +1,4 @@
+import type { Strings } from "./abilities/strings.ts";
 import type { SlotEffect } from "./abilities/slots.ts";
 import type { Counsel } from "./abilities/counsel.ts";
 import type { Writ } from "./abilities/writ.ts";
@@ -158,7 +159,7 @@ export type Reply = Extract<Action, { type: "respond" }>;
 
 export type Effect =
   | Economy | Payment | Invasion
-  | SlotEffect | {kind:"insight";actor:Seat} | Counsel | Honor | Writ | Study | Authority | Vow | Legacy | Maneuver | Provision | Inquiry | {kind:"closeOrders";actor:Seat}
+  | Strings | SlotEffect | {kind:"insight";actor:Seat} | Counsel | Honor | Writ | Study | Authority | Vow | Legacy | Maneuver | Provision | Inquiry | {kind:"closeOrders";actor:Seat}
   | Control
   | TalentJob
   | ContestEffect

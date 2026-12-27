@@ -1,3 +1,4 @@
+import { cost } from "../abilities/payment.ts";
 import { nourished } from "../abilities/provisions.ts";
 import { canGift } from "../ruleset/permissions.ts";
 import { queryEvent,resolveQuery } from "../ruleset/core.ts";
@@ -283,7 +284,7 @@ export function contestEffect(g:Game,e:ContestEffect) {
       } else {
         const options:Option[]=p.delays.map(({card,as})=>({
           label:as??g.scenario.cards[card].name,card,priority:1,
-          steps:[{kind:"logSkill",actor,name:"飞扬"},...[...costs,card].map((id):Effect=>({kind:"discard",actor,card:id}))]}));
+          steps:[{kind:"logSkill",actor,name:"飞扬"},cost(actor,"飞扬",costs),{kind:"discard",actor,card}]}));
         pick(g,actor,"飞扬 · 弃置判定牌",[...options,skip]);
       }
       break;

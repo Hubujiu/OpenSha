@@ -1,4 +1,5 @@
 import type { Attack, Effect, Game, Option } from "./model.ts";
+import { cost } from "./abilities/payment.ts";
 import { ask } from "./responses.ts";
 import { assistants, distance, has, item, attackRange, responses, publicName } from "./rules.ts";
 import { zoneOptions } from "./use.ts";
@@ -105,7 +106,7 @@ export function miss(g: Game, a: Attack) {
     for (let i = 0; i < ids.length; i++) for (const j of ids.slice(i + 1)) {
       const x = ids[i];
       options.push({ label: g.scenario.cards[x].name + "＋" + g.scenario.cards[j].name, priority: a.damage - 1,
-        steps: [{ kind: "discard", actor: source, card: x }, { kind: "discard", actor: source, card: j },
+        steps: [cost(source, weapon, [x, j]),
           { kind: "hit", attack: a }] });
     }
   }

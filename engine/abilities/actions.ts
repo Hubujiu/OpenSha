@@ -1,3 +1,4 @@
+import { cost,payment } from "./payment.ts";
 import { slotOptions } from "./slots.ts";
 import { canAdvise } from "./counsel.ts";
 import { canClear } from "./honor.ts";
@@ -87,7 +88,10 @@ function compareCards(g:Game,e:Faceoff) {
   if(skill==="驱虎")g.stack.push(won?{kind:"ability",name:"引虎",actor,target}:wounds(target,actor));
   if(skill==="制霸" && !won)g.stack.push({kind:"legacy",name:"纳牌",actor:target,cards:[card,other]});
   if(skill==="烈刃" && won)g.stack.push({kind:"ability",name:"夺牌",actor,target});
-  g.stack.push(discardOne(target,other),discardOne(actor,card));
+  // Both players have committed. Resolve both moves before dispatching
+  // any reaction originating from the revealed cards.
+  payment(g,cost(actor,skill,[card]));
+  payment(g,cost(target,skill,[other]));
 }
 
 function forceSlash(g:Game,actor:Seat) {
