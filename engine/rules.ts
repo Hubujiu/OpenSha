@@ -1,6 +1,7 @@
 import {lostB} from "./abilities/msgs-3170.ts";
 import {canJun} from "./abilities/h4a.ts";
 import {canJingce} from "./abilities/msgs-2846.ts";
+import {louActive} from "./abilities/lou-runtime.ts";
 import {h4b2Active} from "./abilities/kuai.ts";
 import {benxiCount,benxiClose} from "./abilities/h110-cohort.ts";
 import {zhenExempt,zhenDodge} from "./abilities/h4b-zhen.ts";
@@ -50,7 +51,8 @@ import type { Action, Game, Player, Prompt, Request } from "./model.ts";
 export const handLimit = (p: Pick<Player, "hp">) => rule("handLimit", p.hp);
 export function turnLimit(g:Game,p:Player) {
   const base=g.scenario.training ? extendedLimit(g,p) : handLimit(p) +
-    (p.general?.versionKey==="msgs-263-classic" ? p.fields?.length??0 : p.general?.versionKey==="msgs-2762-classic"?p.maxHp:0);
+    (p.general?.versionKey==="msgs-263-classic" ? p.fields?.length??0 : p.general?.versionKey==="msgs-2762-classic"?p.maxHp:0) +
+    (p.general?.versionKey==="msgs-14393-classic"&&p.seat===g.turn.seat?g.turn.flags.filter(f=>f==="guansha/14393").length:0);
   const book=g.rules.rules;
   return listens(book,"@handLimit") ? statQuery(book,snapshot(g),"@handLimit",p.seat,base) : base;
 }
@@ -407,6 +409,7 @@ function activeSkills(g: Game, p: Player) {
   if(canGive(g,p))out.push(fumanKey);
   if(p.general?.versionKey)out.push(...h4Actives(g,p));
   if(canChun(g,p))out.push(chunSkill.key);
+  out.push(...louActive(g,p));
   if(canMuster(g,p))out.push(musterSkill.key);
   if(p.general?.versionKey===pang && pangOptions(g,p).length)out.push(deathKey);
   if(g.scenario.identity && p.general?.versionKey===guo && ready(bique) && others.length)out.push(bique);

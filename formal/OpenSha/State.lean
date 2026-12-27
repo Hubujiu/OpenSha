@@ -211,6 +211,10 @@ structure Pilot where
   haoReceipts : List HaoReceipt := []
   haoCost : Nat := 0
   haoPicked : List Nat := []
+  louSpent : Bool := false
+  louPending : List Nat := []
+  louMenu : List Nat := []
+  louResponse : Bool := false
   xiaMask : Nat := 0
   xiaNext : Nat := 0
   xiaPrev : Nat := 0
@@ -327,7 +331,7 @@ def rulesView (s : Frame) : Ruleset.View :=
 the last-hand reaction out of the countdown. No cap is applied to damage. -/
 def pileBonus (s : Frame) : Nat :=
   match s.people[s.actor]? with
-    | some p => if p.general == "msgs-263-classic" then p.fields.length else if p.general == "msgs-2762-classic" then p.cap else 0
+    | some p => if p.general == "msgs-263-classic" then p.fields.length else if p.general == "msgs-2762-classic" then p.cap else if p.general == "msgs-14393-classic" && s.actor == s.owner then (s.flags.filter (· == "guansha/14393")).length else 0
     | none => 0
 
 def baseAllowance (s : Frame) : Int :=

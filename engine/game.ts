@@ -1,5 +1,7 @@
 import {jingce} from "./abilities/msgs-2846.ts";
 import {windowA} from "./abilities/h4a.ts";
+import {guansha} from "./abilities/msgs-14393.ts";
+import {activateLou} from "./abilities/lou-runtime.ts";
 import {qingStart,qingDiscarded,qingAnswer} from "./abilities/qing-closing.ts";
 import {h4b2Start} from "./abilities/kuai.ts";
 import {miDeal} from "./abilities/mi-gift.ts";
@@ -83,6 +85,7 @@ function begin(g: Game, seat: Seat, extra = false) {
   delete g.loyalty;
   delete g.raid;
   delete g.xia;
+  delete g.lou14393;
   for(const t of g.players)if(t.zhenExempt)delete t.zhenExempt;
   g.turn = turn(seat, g.turn.number + 1, g.turn.round || 1);
   delete g.qingBatch;
@@ -427,8 +430,14 @@ export function transition(previous: Game, input: Action) {
           dispatch(g,{point:"出牌阶段结束时",actor});
           break;
         }
+        if(action.name==="msgs-14393-classic/sk-14394"){
+          dispatch(g,{point:"出牌阶段结束时",actor});
+          if(!guansha(g,actor,g.sequence,true))throw Error("Invalid Guansha");
+          break;
+        }
         const r = activeRules(g,actor).find(r=>activeName(r.id) === action.name);
         g.stack.push({kind:"resume"});
+        if(activateLou(g,g.players[actor],action.name))break;
         if(g.contest && contestActivation(g,actor,action.name)) break;
         if(g.scenario.training && startTalent(g,actor,action.name))break;
         if(g.scenario.training && action.name==="机捷"){

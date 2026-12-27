@@ -155,6 +155,8 @@ function activate(s: Frame, p: Person, name: string) {
   if (s.flags.includes(name)) return false;
   if(name==="msgs-3300-classic/sk-3301")return has(p,name) && s.actor===s.owner && s.phase===3 && p.hand.length>0 && s.people.some((t,i)=>i!==s.actor && t.life===0);
   if(name==="msgs-2846-classic/sk-2847")return has(p,name) && s.actor===s.owner && s.phase===3 && s.flags.filter(f=>f.startsWith(name+"/")).length>=p.hp;
+  if(name==="msgs-14393-classic/sk-14394")return p.general==="msgs-14393-classic" && s.actor===s.owner && s.phase===3 && p.hand.length+p.equipment.length>0 && s.draw.filter(i=>catalog[i][1]===0).length>=p.hand.length+p.equipment.length;
+  if(name==="msgs-14393-classic/sk-14395")return p.general==="msgs-14393-classic" && s.actor===s.owner && s.phase===3 && p.hand.length>0;
   if(name==="msgs-2475-classic/sk-2476")return p.general==="msgs-2475-classic" && s.actor===s.owner && s.phase===3;
   if(name==="msgs-2762-classic/sk-2772"){
     const sums=[...p.hand,...p.equipment].reduce((mask,i)=>mask|(mask<<catalog[i][3]),1);

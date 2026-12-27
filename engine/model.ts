@@ -1,3 +1,4 @@
+import type {LouStep} from "./abilities/lou-runtime.ts";
 import type { Loan,Exchange,Clash,Seizure } from "./abilities/seizure.ts";
 import type { Endurance,EnduranceDecision } from "./abilities/endurance.ts";
 import type { Hit } from "./abilities/injury.ts";
@@ -213,6 +214,7 @@ export type Effect =
   | import("./abilities/caoang.ts").CaoAngStep
   | import("./abilities/xia-closing-pilot.ts").XiaStep
   | XiaStep
+  | LouStep
   | MouCaoStep
   | ZhenStep
   | import("./abilities/kuai.ts").H4B2Step
@@ -351,6 +353,7 @@ export interface Game {
   qingBatch?:import("./abilities/discard-budget.ts").ClosingBatch;
   qingLedger?:import("./abilities/discard-budget.ts").RoundLedger;
   xia?:XiaState;
+  lou14393?:readonly number[];
   xiaHits?:XiaHit[];
   mao?:import("./abilities/msgs-2828.ts").MaoState;
   h109c?:import("./abilities/ma-gift.ts").Mark;
