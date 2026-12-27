@@ -216,5 +216,7 @@
   "blockers": [
     "随机展示和正差额按本版技能描述解释。额外阶段、转换用牌、群体锦囊及特殊响应禁令组合仍需复核。",
     "尚未正式迁入 I。立绘改编分发、声线许可、实机播放及独立签收待办。"
-  ]
+  ],
+  "evidenceCommit": "0b3390eacb7c9ba3a4e21d263d634be9fd1633d4",
+  "acceptance_record": "../acceptance/msgs-2752-classic.json"
 }

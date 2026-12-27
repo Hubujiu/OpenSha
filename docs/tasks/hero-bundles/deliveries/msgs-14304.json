@@ -237,5 +237,7 @@
     "source": "https://wiki.biligame.com/msgs/瞒天过海",
     "status": "仅扩展牌堆独立样例"
   },
-  "wisdomSource": "https://wiki.biligame.com/msgs/智囊"
+  "wisdomSource": "https://wiki.biligame.com/msgs/智囊",
+  "evidenceCommit": "0b3390eacb7c9ba3a4e21d263d634be9fd1633d4",
+  "acceptance_record": "../acceptance/msgs-14304-classic.json"
 }

@@ -181,5 +181,6 @@
     "灌沙暂按旧手牌与装备入弃牌堆、基本牌不足等量时不发动处理。急御牌堆缺类别、响应视为使用与额外出牌阶段等组合待复核。",
     "未正式接入，立绘与语音授权、成稿、播放、独立复核待办。非目标模式暂缓。"
   ],
-  "evidenceCommit": "26e53a5ae0623e15e18945b54334dc4ffc05e740"
+  "evidenceCommit": "26e53a5ae0623e15e18945b54334dc4ffc05e740",
+  "acceptance_record": "../acceptance/msgs-14393-classic.json"
 }
