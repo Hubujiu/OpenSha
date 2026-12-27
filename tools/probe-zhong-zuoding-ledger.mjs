@@ -4,12 +4,12 @@ import {writeFileSync} from "node:fs";
 import {newMatch,chooseBotAction,submit,trySubmit,perspective,restore,encode,checkState} from "../engine/index.ts";
 import {project,command} from "../engine/kernel.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
-import {zuodingLedger} from "../engine/abilities/h4c-zhong-zuoding-check.ts";
+import {zuodingLedger,zuodingHold} from "../engine/abilities/h4c-zhong-zuoding-check.ts";
 import {zuodingSkill,huomoSkill} from "../engine/abilities/h4c-zhong-binding.ts";
 const ver="msgs-2593-classic",mode=pilotIdentity(5,ver),prefix=zuodingSkill.key+"/seen/";
 const counts={games:0,steps:0,queued:0,checked:0,offered:0,blocked:0,accepted:0,declined:0,draw1:0,draw0:0,restores:0,hostReject:0,damage:0,crossPhaseDamage:0,playDamage:0,otherDamage:0,multiTarget:0,bothSafe:0,ownerSafeTargetHurt:0,ownerHurtTargetSafe:0,bothHurt:0,distinctBothHurt:0,checkedBeforeDamage:0,checkedBeforeHealth:0,playEntryDamage:0,delayedCheck:0};
 const cases=[],negative=[],seen=new Set(),samples={},rows=[],unavailable=[];
-const reject=(label,pair,mutate)=>{if(seen.has(label))return;const bad=structuredClone(pair);mutate(bad);assert.equal(zuodingLedger(bad.before,bad.entry.next,bad.entry.action),false,label);seen.add(label);negative.push({label,pair:bad});};
+const reject=(label,pair,mutate)=>{if(seen.has(label))return;const bad=structuredClone(pair);mutate(bad);assert.equal(zuodingLedger(bad.before,bad.entry.next,bad.entry.action),false,label);seen.add(label);negative.push({label,pair:bad,hold:null});};
 for(const seed of [1,2,6,8,...Array.from({length:28},(_,i)=>i+9)]){
  let m=newMatch(mode,seed),selected=false,steps=0,used=0;
  if(!m.state.draft.pool.flat().some(h=>h.versionKey===ver)){unavailable.push(seed);continue;}
@@ -36,6 +36,7 @@ for(const seed of [1,2,6,8,...Array.from({length:28},(_,i)=>i+9)]){
   const before=project(g),action=command(a);
   try{m=submit(m,a);checkState(m.state);}catch(e){console.error("ZUODING_GATE_RUNTIME "+JSON.stringify({seed,revision:g.revision,prompt:q.kind,action,error:String(e)}));throw e;}
   steps++;const next=project(m.state),p={seed,before,entry:{action,next}};
+  assert.equal(zuodingHold(before,next,action),0,"actual supported trial hit a previously unproved interaction");
   if(!zuodingLedger(before,next,action)){console.error("ZUODING_GATE_REJECT_REAL "+JSON.stringify({seed,revision:g.revision,prompt:q.kind,action,prev:before.pilot,next:next.pilot,oldPhase:before.phase,newPhase:next.phase,oldTurn:before.turn,newTurn:next.turn,ticks:next.ticks,changes:next.people.map(x=>x.changes),moves:next.transfers}));throw Error("actual ledger rejected");}
   const z=next.pilot;cases.push(p);
   if(z.zhongDamage.length){
@@ -85,6 +86,21 @@ for(const seed of [1,2,6,8,...Array.from({length:28},(_,i)=>i+9)]){
  console.log("ZUODING_LEDGER_GAME "+JSON.stringify({seed,steps,used,counts}));
  if(seed>=8&&counts.accepted&&counts.declined&&counts.blocked&&counts.damage&&counts.crossPhaseDamage&&counts.multiTarget&&counts.distinctBothHurt)break;
 }
+const realCross=cases.find(x=>x.before.phase!==x.entry.next.phase&&x.entry.next.pilot.zhongDamage.length);
+const realCheck=cases.find(x=>x.entry.next.pilot.zhongChecked.length);
+const realHealth=cases.find(x=>x.entry.next.pilot.zhongChecked.length&&x.entry.next.pilot.zhongDamage.length);
+const realQueue=cases.find(x=>x.entry.next.pilot.zhongQueued.length);
+assert.ok(realCross&&realCheck&&realHealth&&realQueue);
+const scopeNeg=(label,pair,hold,mutate)=>{
+ const bad=structuredClone(pair);mutate(bad);assert.equal(zuodingHold(bad.before,bad.entry.next,bad.entry.action),hold,label);
+ assert.equal(zuodingLedger(bad.before,bad.entry.next,bad.entry.action),false,label);
+ seen.add(label);negative.push({label,pair:bad,hold});
+};
+scopeNeg("hold-play-entry-damage",realCross,1,p=>{p.entry.next.phase=3;p.entry.next.ticks.push({kind:2,value:3});});
+scopeNeg("hold-delayed-check",realCheck,2,p=>{p.entry.next.pilot.zhongChecked[0].token++;});
+scopeNeg("hold-precheck-health",realHealth,3,p=>{const w=p.entry.next.pilot.zhongChecked[0],d=p.entry.next.pilot.zhongDamage[0];w.damageCount=1;w.vitals[d.target]=d.index+1;});
+scopeNeg("hold-noncanonical-source",realQueue,4,p=>{p.entry.action.kind=0;});
+scopeNeg("hold-retired-unchecked",realCheck,5,p=>{p.entry.next.pilot.zhongChecked=[];});
 const wire=[cases[0].before,
  cases.find(x=>x.entry.next.pilot.zhongDamage.length)?.entry.next,
  cases.find(x=>x.entry.next.pilot.zhongChecked.some(w=>w.offered))?.entry.next,
@@ -97,6 +113,6 @@ for(const [i,frame] of wire.entries())for(const field of fields){const bad=struc
 writeFileSync(process.argv[2]??"zuoding-ledger.json",JSON.stringify({cases,negative,wire,missing}));
 console.log("ZUODING_WIRE_DATA "+JSON.stringify({actual:cases.length,negative:negative.length,wire:wire.length,missing:missing.length}));
 
-console.log("ZUODING_LEDGER_ACTUAL "+JSON.stringify({counts,rows,samples,unavailable,negative:[...seen],actualPairs:cases.length,missing:["accepted","declined","blocked","crossPhaseDamage","distinctBothHurt","draw0"].filter(k=>!counts[k]),lean:"not-run",scope:"actual TS narrow source/phase/damage/choice observer gate; not formal registration"}));
+console.log("ZUODING_LEDGER_ACTUAL "+JSON.stringify({counts,rows,samples,unavailable,negative:[...seen],scopeHoldNegatives:negative.filter(n=>n.hold!==null).map(n=>({label:n.label,hold:n.hold})),actualPairs:cases.length,missing:["accepted","declined","blocked","crossPhaseDamage","distinctBothHurt","draw0"].filter(k=>!counts[k]),lean:"not-run",scope:"actual TS narrow source/phase/damage/choice observer gate; not formal registration"}));
 
 assert.ok(counts.accepted&&counts.declined&&counts.blocked&&counts.damage&&counts.crossPhaseDamage&&counts.multiTarget&&counts.distinctBothHurt,"required true coverage missing; see exact report above");

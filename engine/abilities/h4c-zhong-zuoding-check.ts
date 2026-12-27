@@ -70,8 +70,20 @@ function stockAt(s:Frame,t:Frame,at:number){
  for(const m of t.transfers.slice(0,at))n+=Number(m.dst<=1)-Number(m.src<=1);
  return n;
 }
+export type ZuodingScopeHold=0|1|2|3|4|5;
+// 0 is supported by the current immediate-source proof. Other codes are
+// unresolved legal-interaction classes, not declarations that a game rule is invalid.
+export function zuodingHold(s:Frame,t:Frame,c:Command):ZuodingScopeHold{
+ const p=t.pilot;if(!hasZhong(t))return 0;
+ if(t.phase===3&&(s.phase!==3||s.turn!==t.turn)&&p.zhongDamage.length)return 1;
+ if(p.zhongChecked.some(w=>w.token!==c.stamp))return 2;
+ if(p.zhongChecked.some(w=>w.damageCount>0||w.vitals.some(n=>n>0)))return 3;
+ if(p.zhongQueued.length&&(c.kind!==2||c.choice!==0||c.name!==""))return 4;
+ if(p.zhongConsumed.length>p.zhongChecked.length)return 5;
+ return 0;
+}
 export function zuodingLedger(s:Frame,t:Frame,c:Command):boolean{
- if(!damageOK(s,t))return false;
+ if(zuodingHold(s,t,c)!==0||!damageOK(s,t))return false;
  const before=s.pilot,after=t.pilot;
  if(after.zhongQueued.length!==Number(queueRequired(s,c))||after.zhongConsumed.length>1||after.zhongChecked.length!==after.zhongConsumed.length||
    before.zhongOffer.length>1||after.zhongOffer.length>1||after.zhongJournal.length>1)return false;

@@ -11,6 +11,7 @@ structure ZuodingPair where
 structure ZuodingNegative where
   label : String
   pair : ZuodingPair
+  hold : Option Nat
   deriving FromJson
 
 structure ZuodingMissing where
@@ -28,7 +29,7 @@ def main (args : List String) : IO Unit := do
   let negatives : Array ZuodingNegative ← IO.ofExcept (fromJson? (← IO.ofExcept (json.getObjVal? "negative")))
   let wire : Array OpenSha.Frame ← IO.ofExcept (fromJson? (← IO.ofExcept (json.getObjVal? "wire")))
   let missing : Array ZuodingMissing ← IO.ofExcept (fromJson? (← IO.ofExcept (json.getObjVal? "missing")))
-  unless cases.size > 0 && negatives.size == 19 && wire.size == 6 && missing.size == 48 do
+  unless cases.size > 0 && negatives.size == 24 && wire.size == 6 && missing.size == 48 do
     throw (IO.userError "incomplete real witness set")
   for p in cases do
     unless zuodingAudit p do throw (IO.userError ("actual Zuoding witness failed seed=" ++ toString p.seed ++
@@ -36,6 +37,8 @@ def main (args : List String) : IO Unit := do
       " damage=" ++ toString (Zuoding.damageOK p.before p.entry.next) ++
       " ledger=" ++ toString (Zuoding.ledgerMatches p.before p.entry.next p.entry.action)))
   for n in negatives do
+    if n.hold.isSome && n.hold != some (Zuoding.holdCode n.pair.before n.pair.entry.next n.pair.entry.action) then
+      throw (IO.userError ("wrong hold classification " ++ n.label))
     if Zuoding.ledgerMatches n.pair.before n.pair.entry.next n.pair.entry.action then throw (IO.userError ("Zuoding negative accepted " ++ n.label))
     IO.println ("ZUODING_LEAN_REJECT " ++ n.label)
   for m in missing do

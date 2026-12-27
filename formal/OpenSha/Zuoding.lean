@@ -132,8 +132,20 @@ def menuFinal (s t : Frame) (c : Command) (menu : Option ZhongOffer) : Bool :=
   | [j], [old], some w => old == w && checkChoice s t c w j && t.pilot.zhongOffer.isEmpty && markers s t (some (flag j.sourceSeq))
   | _, _, _ => false
 
+-- These codes identify unproved legal interaction classes. The gate does
+-- not infer the order of damage and phase markers when the order matters.
+def holdCode (s t : Frame) (c : Command) : Nat :=
+  let p := t.pilot
+  if !t.generals.contains version then 0
+  else if t.phase == 3 && (s.phase != 3 || s.turn != t.turn) && !p.zhongDamage.isEmpty then 1
+  else if p.zhongChecked.any (fun w => w.token != c.stamp) then 2
+  else if p.zhongChecked.any (fun w => w.damageCount > 0 || w.vitals.any (· > 0)) then 3
+  else if !p.zhongQueued.isEmpty && (c.kind != 2 || c.choice != 0 || c.name != "") then 4
+  else if p.zhongConsumed.length > p.zhongChecked.length then 5
+  else 0
+
 def ledgerMatches (s t : Frame) (c : Command) : Bool :=
-  damageOK s t && s.pilot.zhongOffer.length <= 1 &&
+  holdCode s t c == 0 && damageOK s t && s.pilot.zhongOffer.length <= 1 &&
   t.pilot.zhongQueued.length == (queueRequired s c).toNat && t.pilot.zhongQueued.all (queueOK s t c) &&
   (let pending := s.pilot.zhongSources ++ t.pilot.zhongQueued
    decide (pending.map sourceKey).Nodup && t.pilot.zhongSources.all (fun z => t.resolving.contains z.card) &&
