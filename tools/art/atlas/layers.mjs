@@ -4,6 +4,7 @@ import {existsSync, readFileSync} from "node:fs";
 import {join} from "node:path";
 import sharp from "sharp";
 import {verifySplit} from "./split.mjs";
+import {stackOrder,verifyForeground} from "./foreground.mjs";
 import {measurePng} from "../margins/index.mjs";
 
 const read = file => JSON.parse(readFileSync(file, "utf8"));
@@ -35,6 +36,12 @@ export async function layerReview(folder, r, selected, original, seen, style) {
   const record = join(folder, dir, "review.json");
   const split = dir + "split/";
   const precise = join(folder, split, "review.json");
+  const split3 = dir + "split3/";
+  const foreground = join(folder,split3,"review.json");
+  if (existsSync(foreground)) {
+    assert.ok(!existsSync(precise),r.id + " 有两份原位分层记录，请移存旧记录");
+    return foregroundReview(folder,split3,read(foreground),r,selected,seen,style);
+  }
   if (!existsSync(record)) {
     if (!existsSync(precise)) return;
     return splitReview(folder, split, read(precise), r, selected, undefined, seen, style);
@@ -125,5 +132,40 @@ async function splitReview(folder, dir, note, r, selected, trial, seen, style) {
   assert.equal(digest(master), selected.sha, r.id + " 分层时选稿已变化");
   out.exact = await verifySplit(master, bytes.mask, bytes.figure, bytes.paper);
   out.coverage = {common:out.exact.front + out.exact.back, missing:0, extra:0, ratio:1};
+  return out;
+}
+
+async function foregroundReview(folder,dir,note,r,selected,seen,style) {
+  const bindings={id:r.id,name:r.name,method:"rgba-partition-v2",source_sha256:r.source.digest,
+    selection_sha256:selected.sha,basis:"selection-only",order:[...stackOrder]};
+  for(const [k,v] of Object.entries(bindings)) assert.deepEqual(note[k],v,r.id+" 三层分层依据不符 "+k);
+  assert.ok(["需修改","待复核"].includes(note.status)&&
+    [note.review,...stackOrder.map(k=>note[k])].every(hasText),r.id+" 三层记录不完整");
+  const out={review:note.review,status:note.status}, bytes={};
+  for(const k of ["mask",...stackOrder]) {
+    const file=dir+k+".png", b=readFileSync(join(folder,file)),sha=digest(b);
+    assert.equal(sha,note[k+"_sha256"],file+" 文件摘要不符");
+    bytes[k]=b;out[k]={file,sha,note:note[k]};
+    if(k==="mask")continue;
+    assert.ok(!seen.has(sha)&&sha!==style&&sha!==r.source.digest,file+" 重复使用图像");
+    seen.add(sha);
+    const m=await measurePng(b);
+    assert.ok(m.margins&&m.width===selected.width&&m.height===selected.height,file+" 三层尺寸不符");
+    Object.assign(out[k],{status:m.status,margins:order.map(k=>m.margins[k].pixels)});
+    // No independent master-margin requirement for complementary cutouts.
+  }
+  const master=readFileSync(join(folder,selected.file));
+  assert.equal(digest(master),selected.sha,r.id+" 选稿已变化");
+  const {evidence:e}=await verifyForeground(master,bytes.mask,Object.fromEntries(stackOrder.map(k=>[k,bytes[k]])),note.order);
+  assert.deepEqual(read(join(folder,dir,"evidence.json")),e,r.id+" 分层验算记录不同");
+  out.card={...e.card};
+  for(const k of ["master","composite","diff"]) {
+    const file=dir+"card-"+k+".png";
+    assert.equal(digest(readFileSync(join(folder,file))),e.card.sha256[k],file+" 卡位证据已变化");
+    out.card[k]=file;
+  }
+  out.exact={pixels:e.pixels,mismatches:e.mismatches,overlap:e.overlap,order:e.order};
+  out.coverage={common:e.geometry.master.count,missing:0,extra:0,ratio:1};
+  out.geometry=e.geometry;
   return out;
 }
