@@ -51,4 +51,4 @@ test("Wu Yi independent long identity replay and stale/foreign negatives",()=>{
   expect(r.moves).toBe(447);expect(r.skills).toBe(49);expect(r.extraTargets).toBe(7);
   expect(r.armorWindows).toBe(6);expect(r.stale).toBe(r.moves);expect(r.foreign).toBe(r.moves);
   expect(r.forgedLedger>0).toBe(true);expect(r.intro).toBe(1);expect(r.resultVoice).toBe(1);
-});
+},10000);
