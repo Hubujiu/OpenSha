@@ -1,6 +1,6 @@
 {
   "schema": "opensha-ci-checkout-tree-attestations/1",
-  "checkedAt": "2026-12-27T20:11:13.460Z",
+  "checkedAt": "2026-12-27T20:15:00.312Z",
   "method": "Actual GitHub Actions checkout logs read by job ID, each exact tested synthetic merge commit and PR head fetched using Git data commit GET, compare tree SHA; no actual main merge. The result pertains to the tested exact source tree and stated job only; no whole-hero approvals, media rights or live dispatch.",
   "receipts": [
     {
@@ -398,6 +398,18 @@
       "job": 161304351928,
       "conclusion": "failure",
       "scope": "NSH typecheck failed before headless: chen-judge-check.ts18 TS2367 ghost skill string comparison union no overlap. Host/Kernel/Frame decoder evidence separate; no cumulative49 approval"
+    },
+    {
+      "pr": "112",
+      "head": "bf2841c10c1d9e04f214d17ca5235708ce59ec94",
+      "checkout": "42362bb493b7d7bf3a4cd5de2a9323d6fb02d8f7",
+      "headTree": "3ed58fe96293edd72fe55f0644c09db70ee9d1c2",
+      "checkoutTree": "3ed58fe96293edd72fe55f0644c09db70ee9d1c2",
+      "equal": true,
+      "run": 52163766869,
+      "job": 161302522055,
+      "conclusion": "success",
+      "scope": "834/834 code71.2s proof390.4s; historical ranked23 program candidate Du Ji with cross-seat bounty; historical 2020 S3 inclusion/S5 removal, no current eligibility or whole-hero approval"
     }
   ]
 }
