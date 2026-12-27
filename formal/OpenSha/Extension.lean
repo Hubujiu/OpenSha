@@ -88,10 +88,9 @@ theorem active_once {s u : Frame} {f g : Entry} {es : List Entry}
   have ok := next.action.intent
   have a : f.action.name ≠ "激将" := by intro eq; rw [eq] at custom; exact Bool.noConfusion custom
   have b : f.action.name ≠ "护驾" := by intro eq; rw [eq] at custom; exact Bool.noConfusion custom
-  have c : f.action.name ≠ "msgs-1532-classic/sk-1550" := by intro eq; rw [eq] at custom; exact Bool.noConfusion custom
   cases get : u.people[u.actor]? <;>
     simp [Intent.check,repeatAction,get,Intent.cardOrSkill,Intent.activate,Intent.canAsk,
-      sameName,used,a,b,c] at ok
+      sameName,used,a,b,custom] at ok
 
 /-- Does the publicly visible suspension match the kernel's real prompt? -/
 def aligned (p : State) (s : Frame) : Bool :=
