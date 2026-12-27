@@ -1,0 +1,39 @@
+name: OpenSha fixed failed report diagnostic
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/fixed-failed-report-diagnostic.yml'
+permissions:
+  actions: read
+  contents: read
+jobs:
+  inspect-existing-report:
+    if: github.event.pull_request.head.ref == 'dot/mou-zhen-privacy-verification' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Read historical CI run report (no test changes)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$(mktemp -d)"
+          gh run download 52138547480 --repo Hubujiu/OpenSha --name opensha-review --dir "$report"
+          REPORT_DIR="$report" python3 - <<'PY'
+          import os, pathlib, xml.etree.ElementTree as ET
+          paths = list(pathlib.Path(os.environ["REPORT_DIR"]).rglob("headless.xml"))
+          assert len(paths) == 1, f"Expected exactly one headless.xml, got {len(paths)}"
+          root = ET.parse(paths[0]).getroot()
+          failures = []
+          for case in root.iter("testcase"):
+              for result in list(case):
+                  if result.tag in ("failure", "error"):
+                      failures.append(case)
+                      print("FIXED_RUN=52138547480")
+                      print("FAILED CASE:", case.get("classname", ""), case.get("name", ""))
+                      print("FAILURE:", result.get("message", "")[:2000])
+                      print((result.text or "")[:2500])
+          assert len(failures) == 1, f"Expected the one observed failure, got {len(failures)}"
+          PY
