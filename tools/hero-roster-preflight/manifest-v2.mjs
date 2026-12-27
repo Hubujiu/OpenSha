@@ -78,6 +78,18 @@ function checkAnchor(root,ref){
  const actual=fileBlob(root,ref.commit,ref.path);assert.equal(actual,ref.blob,"exact source anchor "+ref.path);
  return gitRead(root,ref.commit,ref.path);
 }
+export function checkPrintedWitness(acceptanceSkills,deliverySkills,module){
+ assert.equal(acceptanceSkills.length,deliverySkills.length,"skill metadata arity");
+ return acceptanceSkills.map((k,i)=>{
+   const d=deliverySkills[i],ap=Object.hasOwn(k,"role"),dp=Object.hasOwn(d,"role");
+   assert.equal(ap,dp,"legacy role must be absent in both metadata anchors");
+   assert.equal(k.skillId,d.skillId);assert.equal(k.title,d.title);assert.equal(k.revision,d.revision);
+   if(ap){assert.equal(k.role,"printed","nonprinted acceptance role");assert.equal(d.role,"printed","nonprinted delivery role");return {id:k.skillId,roleAbsent:false,declaredRole:"printed"};}
+   const origin='sourceId:"printed" as const',call="publish(g,actor,"+JSON.stringify(k.skillId)+",";
+   assert.ok(module.includes(origin)&&module.includes(call),"legacy role absent requires exact printed module publication for each skill");
+   return {id:k.skillId,roleAbsent:true,declaredRole:null,originWitness:{literal:origin,call}};
+ });
+}
 function sourceCheck(root,m,a){
  const out=[];
  for(let i=0;i<m.append.length;i++){
@@ -102,12 +114,13 @@ function sourceCheck(root,m,a){
    const fields=v=>({versionKey:v.versionKey,name:v.name,hp:v.hp,gender:v.sex,faction:v.faction,revision:v.revision,skills:v.skills.map(k=>({id:k.skillId,title:k.title,revision:k.revision,role:k.role}))});
    const av=fields(accept),dv=fields(delivery);assert.deepEqual(av,dv,"acceptance/delivery exact identity and skills");
    const {skills,...attrs}=av;assert.deepEqual(attrs,{versionKey:x.row.name,name:x.displayName,hp:x.row.hp,gender:x.row.gender,faction:x.row.faction,revision:x.revision});
-   assert.deepEqual(skills.map(k=>x.row.name+"/"+k.id),x.row.skills);assert.ok(skills.every(k=>k.role==="printed"&&Number.isSafeInteger(k.revision)&&k.revision>0&&typeof k.title==="string"&&k.title.length>0));
+   assert.deepEqual(skills.map(k=>x.row.name+"/"+k.id),x.row.skills);assert.ok(skills.every(k=>Number.isSafeInteger(k.revision)&&k.revision>0&&typeof k.title==="string"&&k.title.length>0));
+   const roles=checkPrintedWitness(accept.skills,delivery.skills,module);
    const bindings=gitRead(root,s.commit,p.path);assert.equal(fileBlob(root,s.commit,p.path),p.blob);
    assert.equal(gitRead(root,m.candidate.commit,p.path),bindings,"candidate uses exact independent binding bytes");
    const declaration=skills.map((k,j)=>"export const "+p.skills.symbols[j]+"={versionKey:"+p.hero+".versionKey,id:"+JSON.stringify(k.id)+",key:"+JSON.stringify(x.row.name+"/"+k.id)+",title:"+JSON.stringify(k.title)+"} as const;");
    for(const d of declaration)assert.equal(bindings.split(d).length,2,"exact approved printed title");
-   out.push({versionKey:x.row.name,source:s.commit,sourceTree:s.tree,parent:s.parent,parentTree:s.parentTree,bindingBlob:p.blob,metadata:{acceptance:s.acceptance,delivery:s.delivery,module:s.module,skillRevisions:skills.map(k=>[k.id,k.revision])},lineage:{kind:moduleAncestor?"ancestral-and-equal-blob":"acceptance-and-delivery-anchored-equal-blob-copy",actualModuleAncestor:moduleAncestor,originalModuleBlob:s.module.blob,producerModuleBlob:fileBlob(root,s.parent,s.module.path)},qualification:"identity metadata binding only; independent source review and rights not inferred"});
+   out.push({versionKey:x.row.name,source:s.commit,sourceTree:s.tree,parent:s.parent,parentTree:s.parentTree,bindingBlob:p.blob,metadata:{acceptance:s.acceptance,delivery:s.delivery,module:s.module,skillRevisions:skills.map(k=>[k.id,k.revision]),roles},lineage:{kind:moduleAncestor?"ancestral-and-equal-blob":"acceptance-and-delivery-anchored-equal-blob-copy",actualModuleAncestor:moduleAncestor,originalModuleBlob:s.module.blob,producerModuleBlob:fileBlob(root,s.parent,s.module.path)},qualification:"identity metadata binding only; independent source review and rights not inferred"});
  }
  return out;
 }

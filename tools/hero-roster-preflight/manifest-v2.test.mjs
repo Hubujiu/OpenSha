@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 import {createHash} from "node:crypto";
-import {parseApproved,runApproved,checkRetainedSources} from "./manifest-v2.mjs";
+import {parseApproved,runApproved,checkRetainedSources,checkPrintedWitness} from "./manifest-v2.mjs";
 import {checkParsedManifest} from "./manifest.mjs";
 import {gitRead,roster} from "./index.mjs";
 const root=fileURLToPath(new URL("../../",import.meta.url));
@@ -78,4 +78,17 @@ test("v2 deterministic old status, mandatory driver, directed test, CI and audit
  assert.throws(()=>checkRetainedSources(root,manifest,approval,base,priorRemoved),/only append declared mandatory drivers/);
  const audit=k=>k==="formal/Audit.lean"?candidate(k).replace("#print axioms OpenSha.Msgs3300.exact_draw",""):candidate(k);
  assert.throws(()=>checkRetainedSources(root,manifest,approval,base,audit),/preserve old audit/);
+});
+
+test("legacy role is not invented: both omit plus exact original printed module per-skill; explicit nonprinted, one omitted or wrong module reject",()=>{
+ const x=p().approval.sources[0];
+ const a=JSON.parse(gitRead(root,x.acceptance.commit,x.acceptance.path)).skills,d=JSON.parse(gitRead(root,x.delivery.commit,x.delivery.path)).skills;
+ const module=gitRead(root,x.module.commit,x.module.path),observed=checkPrintedWitness(a,d,module);
+ assert.ok(observed.every(k=>k.roleAbsent===true&&k.declaredRole===null&&k.originWitness));
+ const only=structuredClone(a);only[0].role="printed";assert.throws(()=>checkPrintedWitness(only,d,module),/absent in both/);
+ const non=structuredClone(a),non2=structuredClone(d);non[0].role="derived";non2[0].role="derived";assert.throws(()=>checkPrintedWitness(non,non2,module),/nonprinted/);
+ assert.throws(()=>checkPrintedWitness(a,d,module.replace('sourceId:"printed"','sourceId:"derived"')),/printed module publication/);
+ assert.throws(()=>checkPrintedWitness(a,d,module.replace('publish(g,actor,"sk-3173",','notThePublication(g,actor,"sk-3173",')),/printed module publication/);
+ const l=p().approval.sources[1],la=JSON.parse(gitRead(root,l.acceptance.commit,l.acceptance.path)).skills,ld=JSON.parse(gitRead(root,l.delivery.commit,l.delivery.path)).skills;
+ assert.ok(checkPrintedWitness(la,ld,gitRead(root,l.module.commit,l.module.path)).every(k=>!k.roleAbsent&&k.declaredRole==="printed"));
 });
