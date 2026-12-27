@@ -49,7 +49,7 @@ def waiting (r : Nat) : Person :=
   ⟨r,4,4,0,[],[],[],[],[],false,Status.cleared,false,false,0,[],"",[],[]⟩
 def fresh (roles : List Nat) : Frame :=
   ⟨0,0,0,0,0,0,1,0,3,0,roles.map waiting,List.range 162,[],[],[],Usage.fresh,[],0,
-    (List.range roles.length).map (fun i => (Roster.names.drop (i*3)).take 3),0,0,[],false,0,[],[],[],[],0,0,false,[],[],false,[],[],[],[]⟩
+    (List.range roles.length).map (fun i => (Roster.names.drop (i*3)).take 3),0,0,[],false,0,[],[],[],[],0,0,false,[],[],[],false,[],[],[],[]⟩
 def modes := [[0,1,3,2],[0,1,3,2,2],[0,1,3,2,2,2],[0,1,3,1,2,2,2],
   [0,1,3,1,2,2,2,2],[0,1,3,1,3,2,2,2]]
 
@@ -62,7 +62,7 @@ theorem openings_exist : ∀ rs ∈ modes, opening (fresh rs) = true := by
   have drafts : modes.all (fun rs => (fresh rs).validDraft) = true := by decide
   have facts : modes.all (fun rs =>
     let s := fresh rs
-    s.validRoles && s.validResult && s.validBoundary && s.people.all (·.check s.result) && s.windowsOK) = true := by decide
+    s.validRoles && s.validResult && s.validBoundary && s.people.all (·.check s.result s.receipts) && s.windowsOK) = true := by decide
   intro rs hr
   have h := List.all_eq_true.mp facts rs hr
   simp only [Bool.and_eq_true] at h

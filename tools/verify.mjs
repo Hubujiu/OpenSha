@@ -340,6 +340,8 @@ reject("penalty attributed to another seat",penalized,e=>{death(e).credit=null;}
 console.log("Both checkers rejected "+rejections+" modified traces. Checked "+steps+" decisions, "+
   offers+" offered commands and "+movements+" physical transfers.");
 
+const {verifyConversions}=await import("./verify-conversions.mjs");
+verifyConversions(work,runner);
 const { verifyContent } = await import("./verify-content.mjs");
 verifyContent(root,runner,work);
 const {verifyCoreHooks}=await import("./probe-hooks.mjs");

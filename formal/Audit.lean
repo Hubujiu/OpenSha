@@ -24,6 +24,12 @@ run_cmd do
 #print axioms OpenSha.Ruleset.Replay.one_delivery
 #print axioms OpenSha.Ruleset.Subscription.recipients
 #print axioms OpenSha.Ruleset.Subscription.alive_and_open
+#print axioms OpenSha.Conversions.recognized
+#print axioms OpenSha.Conversions.single_cost
+#print axioms OpenSha.Conversions.delay_source
+#print axioms OpenSha.Conversions.counter_source
+#print axioms OpenSha.Conversions.expires
+#print axioms OpenSha.Kernel.receipt_origin
 #print axioms OpenSha.Ruleset.skill_binding
 #print axioms OpenSha.Ruleset.skill_guard
 #print axioms OpenSha.Ruleset.silence_general

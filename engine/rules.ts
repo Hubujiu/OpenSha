@@ -167,7 +167,7 @@ function targets(g: Game, p: Player, card: Card, cost?: number,measure=distances
     if (t.life !== "alive") return false;
     if(g.scenario.training && cost!==undefined && forbidden(g,p,t,card,[cost]))return false;
     if (e.kind === "fireAttack") return t.hand.length > Number(t === p && cost != null && p.hand.includes(cost));
-    if (e.kind === "delay" && e.lightning) return t === p && !p.delays.some(d => g.scenario.cards[d.card].name === card.name);
+    if (e.kind === "delay" && e.lightning) return t === p && !p.delays.some(d => def(g,d).name === card.name);
     if (t.seat === p.seat && !((e.kind === "status" || e.kind === "program") && e.aim === "any")) return false;
     if (e.kind === "remove" && !t.hand.length && !t.delays.length && !Object.keys(t.equipment).length) return false;
     if (e.kind === "borrow" && t.equipment.weapon == null) return false;

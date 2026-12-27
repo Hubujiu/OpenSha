@@ -132,20 +132,23 @@ def scheduled (s t : Frame) : Bool :=
 def activeCards (s t : Frame) :=
   s.resolving ++ (t.transfers.filter (fun m => m.dst == 2)).map Routing.Move.id
 
-def statusMatches (cards : List Nat) (p q : Person) :=
-  (Status.run cards p.status q.edits).map (Status.final q.life) == some q.status
+def inUse (s : Frame) (c : Command) :=
+  s.receipts ++ Conversions.issue c.kind c.name c.costs
 
-theorem status_stable {cards : List Nat} {p q : Person} (ok : statusMatches cards p q)
+def statusMatches (rs : List Conversions.Receipt) (cards : List Nat) (p q : Person) :=
+  (Status.run rs cards p.status q.edits).map (Status.final q.life) == some q.status
+
+theorem status_stable {rs : List Conversions.Receipt} {cards : List Nat} {p q : Person} (ok : statusMatches rs cards p q)
     (quiet : q.edits = []) (alive : q.life ≠ 2) : q.status = p.status := by
   simpa [statusMatches,quiet,Status.run,Status.final,alive] using Eq.symm (beq_iff_eq.mp ok)
 
 def deckOrder (s t : Frame) :=
   Piles.check (dealing s t) t.initialOrder s.draw s.discard t.draw t.discard t.transfers
 
-def advances (s t : Frame) : Bool :=
+def advances (s t : Frame) (c : Command) : Bool :=
   decide (advance.code.eval [s.revision,t.revision,s.turn,t.turn,s.phase,t.phase,s.owner,t.owner] = 1) &&
   (s.roles == t.roles) && (s.first == t.first) && usageMatches s t && scheduled s t && deckOrder s t &&
-  (s.people.zip t.people).all (fun pair => statusMatches (activeCards s t) pair.1 pair.2) &&
+  (s.people.zip t.people).all (fun pair => statusMatches (inUse s c) (activeCards s t) pair.1 pair.2) &&
   (s.people.zip t.people).all (fun pair => balanced (dealing s t) s.people.length pair.1 pair.2)
 
 /-- Content remains immutable across commits. A once-per-turn active
@@ -168,9 +171,10 @@ instance (s : Frame) (e : Entry) : Decidable (Issued s e) := by unfold Issued; i
 
 def accepts (s : Frame) (e : Entry) : Bool :=
   authorizes s e.action && Selection.check s e.next e.action.choice &&
-  Intent.debitOK s e.next e.action && Inventory.paid s e.next e.action && advances s e.next &&
+  Intent.debitOK s e.next e.action && Inventory.paid s e.next e.action && advances s e.next e.action &&
   decide (Closing.Required s e.next e.action) && decide (Closing.Remembers s e.next e.action) &&
-  Verdict.check s e.next && e.next.check && decide (Extends s e) && decide (Issued s e)
+  Verdict.check s e.next && e.next.check && decide (Extends s e) && decide (Issued s e) &&
+  decide (e.next.receipts = Conversions.advance s.receipts e.action.kind e.action.name e.action.costs e.next.transfers)
 
 def commit (s : Frame) (e : Entry) : Frame := if accepts s e then e.next else s
 
@@ -187,7 +191,7 @@ structure Transition (s : Frame) (e : Entry) : Prop where
   piles : Piles.Valid (dealing s e.next) e.next.initialOrder s.draw s.discard
     e.next.draw e.next.discard e.next.transfers
   status : ∀ pair ∈ s.people.zip e.next.people,
-    statusMatches (activeCards s e.next) pair.1 pair.2 = true
+    statusMatches (inUse s e.action) (activeCards s e.next) pair.1 pair.2 = true
   ledger : ∀ pair ∈ s.people.zip e.next.people,
     balanced (dealing s e.next) s.people.length pair.1 pair.2 = true
   closing : Closing.Required s e.next e.action
@@ -197,13 +201,14 @@ structure Transition (s : Frame) (e : Entry) : Prop where
   valid : e.next.Safe
   extensions : Extends s e
   issued : Issued s e
+  converts : e.next.receipts = Conversions.advance s.receipts e.action.kind e.action.name e.action.costs e.next.transfers
 
 theorem accepts_iff (s : Frame) (e : Entry) : accepts s e = true ↔ Transition s e := by
   simp only [accepts, advances, Bool.and_eq_true, authorizes_iff, Selection.check_iff, Inventory.paid_iff,deckOrder,Piles.check_iff, decide_eq_true_eq, advance_iff,
     beq_iff_eq, Verdict.check_iff, Frame.check_iff, List.all_eq_true, and_assoc]
   constructor
-  · rintro ⟨a,p,q,f,b,c,d,u,w,l,x,i,m,n,j,k,h,r,y⟩; exact ⟨a,p,q,f,b,c,d,u,w,l,x,i,m,n,j,k,h,r,y⟩
-  · rintro ⟨a,p,q,f,b,c,d,u,w,l,x,i,m,n,j,k,h,r,y⟩; exact ⟨a,p,q,f,b,c,d,u,w,l,x,i,m,n,j,k,h,r,y⟩
+  · rintro ⟨a,p,q,f,b,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩; exact ⟨a,p,q,f,b,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩
+  · rintro ⟨a,p,q,f,b,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩; exact ⟨a,p,q,f,b,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩
 
 theorem no_phase_holes {s : Frame} {e : Entry} (ok : accepts s e)
     (same : s.turn = e.next.turn) :

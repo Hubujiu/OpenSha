@@ -1,3 +1,4 @@
+import type { Receipt } from "./conversions.ts";
 import type { Legacy } from "./abilities/awakening.ts";
 import type { Control } from "./abilities/control.ts";
 import type { Invasion } from "./abilities/invasion.ts";
@@ -245,6 +246,7 @@ export interface Game {
   drawPile: CardId[];
   discardPile: CardId[];
   resolving: CardId[];
+  receipts?:readonly Receipt[];
   market: CardId[];
   trace: Trace[];
   stack: Effect[];

@@ -1,3 +1,4 @@
+import { beginUse, carried, legalDelay, recognized } from "./conversions.ts";
 import { discardPlan,hasHandRules } from "./ruleset/permissions.ts";
 import { statQuery, listens, activeEvent, activeName, canInvoke } from "./ruleset/core.ts";
 import { statusMatches } from "./status.ts";
@@ -57,7 +58,7 @@ export function project(g: Game) {
     demand, patient:q?.kind === "rescue" ? q.target : 0, flags:g.turn.flags, callAllowed, slashReply, followUps,
     pool:g.draft?.pool.map(row=>row.map(h=>h.name)) ?? [],
     keji:q?.kind === "pick" && q.keji === true,
-    windows:windows(g), transfers:g.transfers, deaths:g.deaths, initialOrder:g.initialOrder, ticks:g.ticks, round:g.turn.round, anchor:g.turn.anchor,
+    receipts:g.receipts??[],windows:windows(g), transfers:g.transfers, deaths:g.deaths, initialOrder:g.initialOrder, ticks:g.ticks, round:g.turn.round, anchor:g.turn.anchor,
     extra:g.turn.extra, extras:[...g.extraTurns].reverse(),
     usage:{attacks:g.turn.attacks,drank:g.turn.drank,wine:g.turn.wine,pending:g.turn.pending}, modes:g.modes, bonuses:g.bonuses,
     depth:g.stack.length, people, draw:g.drawPile, discard:g.discardPile, resolving:g.resolving, market:g.market,
@@ -81,11 +82,6 @@ export class KernelViolation extends Error {
 }
 function requireRule(ok: unknown, reason: string): asserts ok {
   if (!ok) throw new KernelViolation(reason);
-}
-function properDelay(i: number, kind: number) {
-  const [name,,suit] = catalog[i];
-  return kind === 0 && (name === "乐不思蜀" || suit === 3) || kind === 1 && name === "兵粮寸断" ||
-    kind === 2 && name === "闪电";
 }
 const heroes = new Map<string,number>(roster.map(h=>[h.name,h.hp]));
 heroes.set("",0);
@@ -113,6 +109,9 @@ function paymentSet(s:Frame,limit:number){
     id=>({name:catalog[id][0],family:family[catalog[id][1]]}));
 }
 export function checkFrame(s: Frame) {
+  if(s.receipts.length)requireRule(s.revision>0 && unique(s.receipts.map(r=>r.id)) &&
+    s.receipts.every(r=>natural(r.id) && natural(r.kind) && r.kind<=6 && (s.resolving.includes(r.id) ||
+      s.people.some(p=>p.delays.some((id,i)=>id===r.id && p.delayKinds[i]===r.kind)))),"inactive conversion");
   requireRule(s.ruleMarks.every(k=>natural(k.owner) && k.owner < s.people.length && natural(k.id)) &&
     new Set(s.ruleMarks.map(k=>k.owner+"#"+k.id)).size === s.ruleMarks.length,"rule markers");
   requireRule([s.revision,s.turn,s.phase,s.owner,s.first,s.result,s.prompt,s.actor,s.count,s.depth,s.usage.attacks,s.bonuses].every(natural) &&
@@ -125,7 +124,7 @@ export function checkFrame(s: Frame) {
     s.round > 0 && s.anchor < s.people.length && (s.extra || s.owner === s.anchor)) &&
     s.extras.every(i=>natural(i) && i < s.people.length) && (!s.result || !s.extras.length),"turn context");
   requireRule((!s.usage.pending || (s.prompt === 2 || s.prompt === 5) && !s.usage.wine &&
-      s.resolving.some(i=>catalog[i]?.[0] === "酒")) &&
+      s.resolving.some(i=>recognized(s.receipts,i,catalog[i]?.[0],"酒"))) &&
     (!(s.usage.pending || s.usage.wine) || s.usage.drank) &&
     (!s.slashReply || (s.slashReply === 1 || s.slashReply === 2) && s.demand === 2) &&
     s.followUps.every(i=>natural(i) && i < s.count && s.prompt === 2),"usage context");
@@ -163,7 +162,7 @@ export function checkFrame(s: Frame) {
     requireRule(p.delays.length === p.delayKinds.length && p.delayKinds.every(natural) && unique(p.delayKinds),"delays");
     requireRule(p.slots.length === p.equipment.length && unique(p.slots) && p.slots.every((slot,i) =>
       slot && slot === catalog[p.equipment[i]][4]) && p.treasure === p.slots.includes("treasure"),"equipment slots");
-    requireRule(p.delays.every((id,i)=>properDelay(id,p.delayKinds[i])),"delay type");
+    requireRule(p.delays.every((id,i)=>legalDelay(s.receipts,id,p.delayKinds[i],catalog[id][0],catalog[id][2]===3)),"delay type");
     requireRule(heroes.get(p.general) === p.base,"unknown general or base HP");
     const owned = p.hand.length + p.equipment.length + p.storage.length + p.delays.length;
     requireRule(rule("person",p.hp,p.cap,p.life,owned,+(p.status.linked || p.status.faceDown || p.status.shield !== 0),+p.pending,s.result,p.role,p.storage.length,+p.treasure),"player");
@@ -409,7 +408,9 @@ export function certify(before: Frame, next: Frame, c: Command) {
     requireRule(current.hp === q.hp && current.cap === q.cap && current.life === q.life,"health ledger");
   }
   checkFrame(next);
-  requireRule(statusMatches(before,next),"status ledger");
+  const inUse=beginUse(before.receipts,c);
+  if(inUse.length || next.receipts.length)requireRule(sameData(carried(inUse,next.transfers),next.receipts),"conversion receipt");
+  requireRule(statusMatches(before,next,inUse),"status ledger");
   requireRule(scheduled(before,next),"phase or turn ledger");
   checkTransfers(before,next,c);
 }

@@ -1,3 +1,4 @@
+import { beginUse,carried } from "./conversions.ts";
 import { skipPlay } from "./abilities/awakening.ts";
 import { afterDiscard as reclaim } from "./abilities/control.ts";
 import { activeName, activeRules, drawCount } from "./ruleset/core.ts";
@@ -307,7 +308,12 @@ export function transition(previous: Game, input: Action) {
       break;
   }
   advance(g);
-  if (before) certify(before,project(g),command(action));
+  if (before) {
+    const c=command(action);
+    const active=beginUse(before.receipts,c);
+    if(active.length)g.receipts=carried(active,g.transfers);
+    certify(before,project(g),c);
+  }
   if (g.contest) certifyContest(previous,g,action);
   if (g.scenario.training)certifyTrial(previous,g,action);
   return {state:g, action};
