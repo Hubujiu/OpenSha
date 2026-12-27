@@ -1,0 +1,167 @@
+{
+  "owner": "H4B",
+  "batch": "C27",
+  "version": "经典",
+  "claim": "fc2861eb080dd484d3524f4d1a74b8fd0da487de",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "voiceIndex": "edf693c9cc7ee519720523c818842034c5b2596a",
+  "voiceIndexBlob": "7395e0706b4e9933091c84a3260b7447707dd6ee",
+  "source_verified": "通过（固定公开正文脚注与逐技能正文）",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待制作",
+  "skills_tested": "独立候选模块7项定向与Lean算术；非实际身份验收",
+  "integrated": "待I接入",
+  "independent_review": "待复核",
+  "approved": false,
+  "targetModes": {
+    "identity": "unknown-version-eligibility",
+    "ranked": "unknown-current-eligibility",
+    "enabled": []
+  },
+  "recording": "录音与分发许可未获核定，未制作或复制声音，未实际播放。",
+  "unit_key": "msgs-12405",
+  "versionKey": "msgs-12405-classic",
+  "name": "谋甄姬",
+  "sex": "女",
+  "faction": "魏",
+  "hp": 3,
+  "maxHp": 3,
+  "revision": 35521,
+  "source": "https://wiki.biligame.com/msgs/谋甄姬",
+  "history": "甄氏生活于汉末曹魏之交，经历战乱后的家族与宫廷变迁。原创游戏人物以冷静观察、细腻判断与自持为中心，避免混用界、普通与SP版设定。",
+  "historyKind": "史实概述与原创游戏人物文字",
+  "historySource": "https://zh.wikisource.org/wiki/三國志/卷05",
+  "module": "engine/abilities/h4-batch3b/zhen.ts",
+  "test": "tests/h4-batch3b.test.ts",
+  "proof": "formal/H4Batch3b.lean",
+  "evidence": "../H4-03B.md",
+  "art": {
+    "artist": "匠人绘",
+    "filePage": "https://wiki.biligame.com/msgs/文件:谋甄姬-经典形象.jpg",
+    "sourceSHA256FromHandoff": "c5bac68bee9f5a64f34d7c9da0cdb3f83a1cd5af32a41c7eba04e44388712f83",
+    "status": "交接索引文件已核，未重新打开母图，未制作或分发；作者/图源不等于授权；母稿、人物/纸层、卡位、改编与分发许可全部待核"
+  },
+  "skills": [
+    {
+      "skillId": "sk-12406",
+      "title": "洛神",
+      "source": "https://wiki.biligame.com/msgs/洛神/谋甄姬",
+      "revision": 20478,
+      "role": "printed"
+    },
+    {
+      "skillId": "sk-12407",
+      "title": "倾国",
+      "source": "https://wiki.biligame.com/msgs/倾国/谋甄姬",
+      "revision": 20436,
+      "role": "printed"
+    }
+  ],
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-12405-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-12406"
+      },
+      "workOrder": "msgs-12405-classic-sk-12406",
+      "take": 1,
+      "subtitle": "灯下观色，先从此处。",
+      "trigger": "确认公开发动与精确分支后；取消、私有信息及未提交候选不触发",
+      "delivery": "原创候选，非实录、非已批准音库，分支地址需I真实事件核对",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-12405-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "black",
+        "skillId": "sk-12406"
+      },
+      "workOrder": "msgs-12405-classic-sk-12406",
+      "take": 1,
+      "subtitle": "此物暂收，待回合再计。",
+      "trigger": "确认公开发动与精确分支后；取消、私有信息及未提交候选不触发",
+      "delivery": "原创候选，非实录、非已批准音库，分支地址需I真实事件核对",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-12405-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "red",
+        "skillId": "sk-12406"
+      },
+      "workOrder": "msgs-12405-classic-sk-12406",
+      "take": 1,
+      "subtitle": "此物不留，请归原处。",
+      "trigger": "确认公开发动与精确分支后；取消、私有信息及未提交候选不触发",
+      "delivery": "原创候选，非实录、非已批准音库，分支地址需I真实事件核对",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-12405-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-12407"
+      },
+      "workOrder": "msgs-12405-classic-sk-12407",
+      "take": 1,
+      "subtitle": "轻移一步，避开来势。",
+      "trigger": "确认公开发动与精确分支后；取消、私有信息及未提交候选不触发",
+      "delivery": "原创候选，非实录、非已批准音库，分支地址需I真实事件核对",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-12405-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-12405-classic-intro",
+      "take": 1,
+      "subtitle": "静候片刻，再辨来者。",
+      "trigger": "首次公开身份武将且选将完成",
+      "delivery": "原创候选，非实录、非批准音库",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-12405-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-12405-classic-death",
+      "take": 1,
+      "subtitle": "帘影渐淡，莫再相送。",
+      "trigger": "仅已确认阵亡，非濒死",
+      "delivery": "原创候选，非实录、非批准音库",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-12405-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-12405-classic-win",
+      "take": 1,
+      "subtitle": "风波已息，庭中仍静。",
+      "trigger": "公开终局获胜名单，平局不触发",
+      "delivery": "原创候选，非实录、非批准音库",
+      "approved": false
+    }
+  ]
+}
