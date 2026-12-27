@@ -23,10 +23,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git fetch --no-tags origin 74a0fba4be964afbe181debf74b638b25dfe1966 8f9769b3275884f57270683ada5cabf34223e867
+          git fetch --no-tags origin 74a0fba4be964afbe181debf74b638b25dfe1966 94fff57a1ce5ba5e8c82b60ace6e635a6ac6f2a2
           git show 74a0fba4be964afbe181debf74b638b25dfe1966:tools/h4b-han-host-only.mjs > tools/h4b-han-host-only.mjs
-          git show 8f9769b3275884f57270683ada5cabf34223e867:tools/h4b-han-wire-fixtures.mjs > tools/h4b-han-wire-fixtures.mjs
-          git show 8f9769b3275884f57270683ada5cabf34223e867:formal/HanWireDecode.lean > formal/HanWireDecode.lean
+          git show 94fff57a1ce5ba5e8c82b60ace6e635a6ac6f2a2:tools/h4b-han-wire-fixtures.mjs > tools/h4b-han-wire-fixtures.mjs
+          git show 94fff57a1ce5ba5e8c82b60ace6e635a6ac6f2a2:formal/HanWireDecode.lean > formal/HanWireDecode.lean
           git rev-parse HEAD HEAD^{tree}
           node --experimental-strip-types tools/h4b-han-host-only.mjs
           node --experimental-strip-types tools/h4b-han-wire-fixtures.mjs
