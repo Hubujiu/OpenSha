@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 6e8aa4498cf7a366a8113a308fb7e7e738877180
+          ref: d5a58501c06f67db318df8ccde88c8802bfea957
           fetch-depth: 1
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
@@ -28,7 +28,7 @@ jobs:
       - name: Actual typecheck, Lean compile, audit and exact generated roster
         run: |
           $ErrorActionPreference = 'Stop'
-          if ((git rev-parse HEAD) -ne '6e8aa4498cf7a366a8113a308fb7e7e738877180') { throw 'Unexpected source' }
+          if ((git rev-parse HEAD) -ne 'd5a58501c06f67db318df8ccde88c8802bfea957') { throw 'Unexpected source' }
           nsh.exe check
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Push-Location formal

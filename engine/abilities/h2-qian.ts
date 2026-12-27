@@ -52,8 +52,12 @@ export function qianClose(g:Game){
  if(expired.length){g.qianWards=g.qianWards.filter(w=>!expired.includes(w));g.qianExpired=[...g.qianExpired??[],...expired.map(w=>({...w,closed:g.turn.number}))];}
 }
 export function qianLossEvent(g:Game,e:GameEvent){
- if(e.turn!==g.turn.number||e.type!=="discard"&&!(e.type==="take"&&!e.obtain))return;
- const owner=e.type==="discard"?e.actor:e.target,p=g.players[owner];
+ if(e.turn!==g.turn.number)return;
+ let owner:number,kind:"discard"|"take";
+ if(e.type==="discard"){owner=e.actor;kind="discard";}
+ else if(e.type==="take"&&!e.obtain){owner=e.target;kind="take";}
+ else return;
+ const p=g.players[owner];
  if(owner!==g.turn.seat||!exact(g,p)||p.life!=="alive"||e.card===null)return;
  let index=g.transfers.length-1;
  for(;index>=0;index--){
@@ -62,5 +66,5 @@ export function qianLossEvent(g:Game,e:GameEvent){
  }
  if(index<0)return;
  if(g.qianLoss?.some(x=>x.revision===g.revision&&x.index===index))return;
- g.qianLoss=[...g.qianLoss??[],{owner,turn:e.turn,seq:e.seq,card:e.card,kind:e.type,revision:g.revision,index}];
+ g.qianLoss=[...g.qianLoss??[],{owner,turn:e.turn,seq:e.seq,card:e.card,kind,revision:g.revision,index}];
 }
