@@ -1,3 +1,4 @@
+import {wuYi,benxiFlag} from "./abilities/h110-cohort-binding.ts";
 import {encodeAim} from "./abilities/raid-window.ts";
 import {receiptCards} from "./abilities/loyalty-window.ts";
 import { beginUse, carried, legalDelay, recognized } from "./conversions.ts";
@@ -475,7 +476,15 @@ function sameData(a:unknown,b:unknown):boolean {
     sameData((a as Record<string,unknown>)[k],(b as Record<string,unknown>)[k]));
 }
 
+function benxiLedger(before:Frame,next:Frame,c:Command){
+  const old=before.flags.filter(f=>f===benxiFlag).length,now=next.flags.filter(f=>f===benxiFlag).length;
+  if(before.turn!==next.turn || next.people[next.owner]?.general!==wuYi)return now===0;
+  const used=c.actor===before.owner && (c.kind===2 || c.kind===6 && (before.demand===4||before.borrowUse) ||
+    c.kind===0 && before.followUps.includes(c.choice));
+  return now===old+Number(used);
+}
 export function certify(before: Frame, next: Frame, c: Command) {
+  requireRule(benxiLedger(before,next,c),"H110 Benxi use ledger");
   requireRule(sameData(before.book,next.book),"changed rule pack");
   const paid=(c.kind===2 || c.kind===6) && c.choice===2469;
   const uses=before.pilot.yizan+Number(paid);
