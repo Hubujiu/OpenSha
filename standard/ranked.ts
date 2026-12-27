@@ -1,3 +1,4 @@
+import {guo2846} from "../engine/abilities/msgs-2846.ts";
 import type {Scenario} from "../engine/cards.ts";
 import {issueRanked,rankedId as id} from "../engine/contest/pilot.ts";
 import {contest} from "./contest.ts";
@@ -14,7 +15,7 @@ export function rankedPairs(key:string):Scenario {
   if(!row)throw Error("No ranked eligibility for this version");
   const cached=scenarios.get(key);
   if(cached)return cached;
-  const ranked=pilotGeneral(key);
+  const ranked=key===guo2846.versionKey?guo2846:pilotGeneral(key);
   const scenario=issueRanked(contest("pairs"),ranked);
   scenarios.set(key,scenario);
   return scenario;

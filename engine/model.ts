@@ -196,6 +196,7 @@ import type {H4Step} from "./abilities/h4-pilot.ts";
 
 export type Effect =
   | H4Step
+  | import("./abilities/msgs-2846.ts").JingceStep
   | Endurance
   | Rage
   | Economy | Payment | Invasion | Seizure

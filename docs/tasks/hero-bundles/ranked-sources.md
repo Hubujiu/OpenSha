@@ -209,3 +209,9 @@ seed5 第60步实际菜单的盲弃、自己明确手牌、放弃3种独立前�
 
 ## 戏志才 · 2020 S1 历史试点
 [2020 S1](https://www.sanguosha.cn/pc/news-detail-736.html)列为换上武将，[2021 S3](https://www.sanguosha.cn/pc/news-detail-967.html)明确移除。经典22338、天妒20147、先辅26231、筹策20908，[H3固定交付](https://github.com/Hubujiu/OpenSha/blob/06619b3713692cf74240b2b2594794b7b22cd968/docs/tasks/hero-bundles/deliveries/msgs-3956.json)原blob50b66517125cef8d025eac04919dd445937a8832、SHA256 ad74c4a707cd3415a65758dcba38d19e9d3b99f4d17c2a4db00e537182adf417。另[官方英雄技能说明](https://www.sanguosha.cn/pc/hero-detail-215.html)明确先辅受伤的目标必须存活，本历史试点于续窗重查存活，旧身份实现保持待单独复核。仅默认关闭独立本地25+1历史试点，非当季完整将池或当前资格。原画权利、声音实播与独立验收仍待。
+
+## 郭淮经典独立历史试点
+- 2019 第18赛季 [611](https://www.sanguosha.cn/pc/news-detail-611.html) 换上郭淮、2019 第21赛季 [665](https://www.sanguosha.cn/pc/news-detail-665.html) 移除。仅证经典历史资格；不宣称当前2026 S12资格或复刻整个2019规则。
+- H3 C22 delivery `bc3a2d1938bd60732e8d14a5e502a50cd9ffb1a5:docs/tasks/hero-bundles/deliveries/msgs-2846.json` blob `5c47edbded2a466bd3962a47b1981bf0005e0d59`；SHA256 `d415450d219ccea51060ab8c6f1aa45a83042446dab06ef77d17b53e285a1dbb`。经典33756、精策21358；官方[经典124](https://www.sanguosha.cn/hero-detail-124.html)区别于[界392](https://www.sanguosha.cn/hero-detail-392.html)及[谋607](https://www.sanguosha.cn/hero-detail-607.html)。
+- 独立历史排位沿用已接身份合同的出牌阶段实际用牌：重铸、决斗打出的杀及其他人响应不计；实际桃、无懈及闪使用可计。每个公开事件序号一次，出牌阶段结束达到当前体力才可私下选择摸二；撤销、旧命令及越席不发动。身份候选独立，当前分支不新增默认身份入口/其他武将。
+- 仅代码及证明试点，素材授权/实卡显示/录音和实际播放/完整武将验收待办。

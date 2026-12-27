@@ -1,0 +1,10 @@
+{
+  "versionKey": "msgs-2846-classic",
+  "source": "https://github.com/Hubujiu/OpenSha/blob/bc3a2d1938bd60732e8d14a5e502a50cd9ffb1a5/docs/tasks/hero-bundles/deliveries/msgs-2846.json",
+  "deliverySha256": "d415450d219ccea51060ab8c6f1aa45a83042446dab06ef77d17b53e285a1dbb",
+  "mode": "Identity independently staged in 329da9288d3f150d1ba6f36c2c6b5c01da677dc0; not enabled in this rank-only branch",
+  "identityCandidate": "https://github.com/Hubujiu/OpenSha/pull/99",
+  "enabledByDefault": false,
+  "accepted": false,
+  "pending": ["independent review", "portrait rights", "licensed clips", "live playback", "native platform"]
+}

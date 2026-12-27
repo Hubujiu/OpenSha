@@ -1,3 +1,4 @@
+import {offerJingce} from "./abilities/msgs-2846.ts";
 import {miDeal} from "./abilities/mi-gift.ts";
 import {fumanUse,fumanEnd} from "./abilities/ma-gift.ts";
 import {startYizan,awaken,recordYizan} from "./abilities/h108c.ts";
@@ -436,6 +437,7 @@ export function transition(previous: Game, input: Action) {
     case "end":
       if(g.turn.fury)delete g.turn.fury;
       dispatch(g,{point:"出牌阶段结束时",actor});
+      offerJingce(g,actor);
       if(g.scenario.training)afterPlay(g,g.players[actor]);
       break;
     case "discard":

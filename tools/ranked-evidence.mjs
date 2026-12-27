@@ -10,6 +10,7 @@ const bundles="docs/tasks/hero-bundles/";
 const read=path=>JSON.parse(readFileSync(new URL(path,root),"utf8"));
 const resultLines=read(bundles+"ranked-result-lines.json");
 const history={
+  "msgs-2846-classic":[["2019 第18赛季",611,"换上郭淮"],["2019 第21赛季",665,"移除郭淮"]],
   "msgs-3956-classic":[["2020 S1",736,"换上戏志才"],["2021 S3",967,"移除戏志才"]],
   "msgs-3776-classic":[["2020 S3",770,"换上杜畿"],["2020 S5",807,"移除杜畿"]],
   "msgs-263-classic":[["2026 S5 调整",2304,"常规2v2移除钟会；仅证明调整前曾入池"]],
@@ -149,7 +150,7 @@ export function evidence(hero,run){
   const referenceSha256=art.referenceSha256??art.reference_sha256??(["msgs-263-classic","msgs-3776-classic","msgs-3956-classic"].includes(versionKey)?art.sha256:null);
   const candidateSha256=art.localCandidateSHA256??art.layout_sha256??art.candidate_sha256??null;
   if(["msgs-2797-classic","msgs-2468-classic"].includes(versionKey))assert.ok(digest.test(art.handoffSha256)&&referenceSha256==null);
-  const missing=["msgs-3956-classic","msgs-3776-classic","msgs-263-classic","msgs-2468-classic","msgs-2797-classic","msgs-2828-classic","msgs-13406-classic","msgs-2762-classic","msgs-3990-classic","msgs-2153-classic","msgs-1065-classic","msgs-2048-classic","msgs-3521-classic","msgs-3525-classic","msgs-3998-classic","msgs-3833-classic","msgs-3807-classic","msgs-17464-classic"].includes(versionKey);
+  const missing=["msgs-2846-classic","msgs-3956-classic","msgs-3776-classic","msgs-263-classic","msgs-2468-classic","msgs-2797-classic","msgs-2828-classic","msgs-13406-classic","msgs-2762-classic","msgs-3990-classic","msgs-2153-classic","msgs-1065-classic","msgs-2048-classic","msgs-3521-classic","msgs-3525-classic","msgs-3998-classic","msgs-3833-classic","msgs-3807-classic","msgs-17464-classic"].includes(versionKey);
   assert.ok((["msgs-2468-classic","msgs-2797-classic","msgs-2048-classic","msgs-1065-classic","msgs-2153-classic"].includes(versionKey)?referenceSha256==null:digest.test(referenceSha256))&&(missing?candidateSha256===null:digest.test(candidateSha256)));
   return {
     versionKey,mode:scenario.id,status:"开发中",accepted:false,enabledByDefault:false,

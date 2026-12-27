@@ -17,6 +17,7 @@ import {decide07} from "../tests/h207.ts";
 import {decideThird} from "../tests/h3-third.ts";
 import {giftDecision} from "../tests/gifts.ts";
 import {maoKey,decideMao,maoPrefixRuns,checkMao} from "./ranked-mao.mjs";
+import {guohuaiKey,guohuaiSeeds,decideGuohuai,checkGuohuai,verifyGuohuaiHost,guohuaiPrefixRuns} from "./ranked-guohuai.mjs";
 import {xiKey,decideXi,xiPrefixRuns,checkXi,verifyXiHost} from "./ranked-xi.mjs";
 import {duKey,decideDu,duPrefixRuns,checkDu,verifyDuHost} from "./ranked-du.mjs";
 import {zhongKey,decideZhong,zhongPrefixRuns,checkZhong,verifyZhongHost} from "./ranked-zhong.mjs";
@@ -39,6 +40,7 @@ const sha=bytes=>createHash("sha256").update(bytes).digest("hex");
 const stateHash=g=>sha(JSON.stringify(g));
 
 const s12Runs=new Map([
+  [guohuaiKey,{seed:guohuaiSeeds[0],extraSeeds:guohuaiSeeds.slice(1),decide:decideGuohuai}],
   [xiKey,{seed:91,extraSeeds:[58],decide:decideXi}],
   [duKey,{seed:31,extraSeeds:[38,27],decide:decideDu}],
   [zhongKey,{seed:1,extraSeeds:[4],decide:decideZhong}],
@@ -314,6 +316,7 @@ function trace(scenario,seed,inputs,run){
     if(versionKey===brothersKey)checkBrothers(g,t,action);
     if(versionKey===zhongKey)checkZhong(g,t,action);
     if(versionKey===duKey)checkDu(g,t,action);
+    if(versionKey===guohuaiKey)checkGuohuai(g,t,action);
     if(versionKey===xiKey)checkXi(g,t,action);
     if(run && t.lcTraps?.length){
       for(const p of t.players)if(p.general!==scenario.ranked){
@@ -452,13 +455,14 @@ export function verifyRanked(runner,work){
     if(versionKey===brothersKey)verifyBrothersHost(scenario);
     if(versionKey===zhongKey)verifyZhongHost(scenario);
     if(versionKey===duKey)verifyDuHost(scenario);
+    if(versionKey===guohuaiKey)verifyGuohuaiHost(scenario);
     if(versionKey===xiKey)verifyXiHost(scenario);
     if(versionKey===liKey)s12Runs.set(liKey,discoverLi(scenario));
     if(versionKey===miKey)s12Runs.set(miKey,discoverMi(scenario));
     if(versionKey===wuVersion)s12Runs.set(wuVersion,discoverWu(scenario));
     const run={seed:s12Runs.get(versionKey)?.seed??(versionKey==="msgs-4743-classic"?1:5),events:[],negatives:[],prefixes:[]};
     runs.push(run);
-    for(const {seed,inputs} of [...branchRuns(scenario),...([liKey,miKey].includes(versionKey)?[s12Runs.get(versionKey).decline]:[]),...(versionKey===wuVersion?s12Runs.get(wuVersion).prefixes:[]),...(versionKey===maoKey?maoPrefixRuns(scenario):[]),...(versionKey===dengKey?dengPrefixRuns(scenario):[]),...(versionKey===brothersKey?brothersPrefixRuns(scenario):[]),...(versionKey===zhongKey?zhongPrefixRuns(scenario):[]),...(versionKey===duKey?duPrefixRuns(scenario):[]),...(versionKey===xiKey?xiPrefixRuns(scenario):[])]){
+    for(const {seed,inputs} of [...branchRuns(scenario),...([liKey,miKey].includes(versionKey)?[s12Runs.get(versionKey).decline]:[]),...(versionKey===wuVersion?s12Runs.get(wuVersion).prefixes:[]),...(versionKey===maoKey?maoPrefixRuns(scenario):[]),...(versionKey===dengKey?dengPrefixRuns(scenario):[]),...(versionKey===brothersKey?brothersPrefixRuns(scenario):[]),...(versionKey===zhongKey?zhongPrefixRuns(scenario):[]),...(versionKey===duKey?duPrefixRuns(scenario):[]),...(versionKey===xiKey?xiPrefixRuns(scenario):[]),...(versionKey===guohuaiKey?guohuaiPrefixRuns(scenario):[])]){
       const prefix={seed,events:[]};
       prefixes.push(trace(scenario,seed,inputs,prefix));
       run.prefixes.push(prefix);
@@ -608,6 +612,25 @@ export function verifyRanked(runner,work){
       reject(i,"Mao Jie wrong discard receipt",r=>r.moves[j].action.choice=0);
       reject(i,"Mao Jie forged suit count",r=>r.moves[j-1].next.pilot.maoSuits=[0,1]);
       reject(i,"Mao Jie cancelled damage still hits",r=>r.moves[k].action.choice=r.moves[k-1].next.count-1);
+    }
+    if(key===guohuaiKey){
+      const skill=guohuaiKey+"/sk-2847", prefix=skill+"/";
+      const used=r.moves.findIndex((e,j)=>j>=4&&e.next.flags.some(f=>f.startsWith(prefix))&&!r.moves[j-1].next.flags.some(f=>f.startsWith(prefix)));
+      const offer=r.moves.findIndex(e=>e.next.pilot.tag==="jingce2846");
+      const opt=r.moves.findIndex((e,j)=>j>offer&&r.moves[j-1].next.pilot.tag==="jingce2846"&&e.action.choice===0);
+      const decline=additional.find(x=>x.game.ranked.versionKey===guohuaiKey&&x.game.ranked.seed===4);
+      assert.ok(used>=4&&offer>used&&opt>offer&&decline);
+      reject(i,"Guo Huai missing actual use",x=>x.moves[used].next.flags=x.moves[used].next.flags.filter(f=>!f.startsWith(prefix)));
+      reject(i,"Guo Huai fabricated additional use",x=>x.moves[used].next.flags.push(prefix+"999999"));
+      reject(i,"Guo Huai duplicated use sequence",x=>x.moves[used].next.flags.push(x.moves[used].next.flags.find(f=>f.startsWith(prefix))));
+      reject(i,"Guo Huai lost eligible offer",x=>x.moves[offer].next.pilot.tag="");
+      reject(i,"Guo Huai wrong offer owner",x=>x.moves[offer].next.actor=(x.moves[offer].next.actor+1)%4);
+      reject(i,"Guo Huai accept falsified as decline",x=>x.moves[opt].action.choice=1);
+      reject(i,"Guo Huai consumed before choice",x=>x.moves[offer].next.flags.push(skill));
+      const draw=decline.moves.findIndex((e,j)=>j>=4&&decline.moves[j-1].next.pilot.tag==="jingce2846"&&e.action.choice===1);
+      assert.ok(draw>=4);
+      const badDecline=structuredClone(decline);badDecline.moves[draw].action.choice=0;
+      runs[i].negatives.push("Guo Huai decline falsified as accepted");bad.add("Guo Huai decline falsified as accepted",badDecline);
     }
     if(key===xiKey){
       const choose=r.moves.findIndex((_,j)=>j>=4&&r.moves[j-1].next.pilot.tag==="xiChoose");
@@ -794,7 +817,7 @@ export function verifyRanked(runner,work){
     if(import.meta.main && process.argv.includes("--write-evidence")){
       mkdirSync(dir,{recursive:true});
       writeFileSync(resolve(dir,name),body);
-    }else if([liKey,miKey,wuVersion,maoKey,dengKey,brothersKey,zhongKey,duKey,xiKey].includes(versionKey) && !existsSync(resolve(dir,name))){
+    }else if([liKey,miKey,wuVersion,maoKey,dengKey,brothersKey,zhongKey,duKey,xiKey,guohuaiKey].includes(versionKey) && !existsSync(resolve(dir,name))){
       // Candidate still needs its first independently inspected stable receipt.
       // Actual complete/prefix/negative Lean checks above are mandatory.
       console.log(versionKey,"new draft receipt generated under CI reports; no committed acceptance receipt yet");

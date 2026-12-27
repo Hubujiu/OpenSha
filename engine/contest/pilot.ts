@@ -25,6 +25,7 @@ export function issueRanked(base:Scenario,ranked:General){
   const spec=pilotRoster.find(h=>h.name===ranked.versionKey);
   if(!row || !spec || base.contest!=="pairs" || base.id!=="contest-1-pairs" ||
      base.rulePack!==undefined || base.identity || base.training || ranked.portable ||
+     ranked.versionKey==="msgs-2846-classic" && (ranked.name!=="郭淮" || !("revision" in ranked) || ranked.revision!==33756) ||
      ranked.hp!==spec.hp || ranked.faction!==spec.faction || ranked.gender!==spec.gender ||
      ranked.skills.length!==spec.skills.length || ranked.skills.some((k,i)=>k!==spec.skills[i]))
     throw Error("Invalid ranked binding");

@@ -1,0 +1,163 @@
+{
+  "unit_key": "msgs-2846",
+  "owner": "H3",
+  "batch": "C22",
+  "claim": "722938e2604a70388ca944922e1402b580916df8",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "versionKey": "msgs-2846-classic",
+  "name": "郭淮",
+  "version": "经典",
+  "sex": "男",
+  "faction": "魏",
+  "hp": 4,
+  "maxHp": 4,
+  "source": "https://wiki.biligame.com/msgs/郭淮",
+  "revision": 33756,
+  "modesOnPage": [
+    "身份",
+    "欢乐"
+  ],
+  "excludedModes": [
+    "国战"
+  ],
+  "scope": [
+    "经典身份"
+  ],
+  "ranked": {
+    "season": "2026 S12",
+    "notice": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+    "roster": "https://www.sanguosha.cn/storage/uploads/images/aofdzET6sdBLNR4y2bC3sMQ3ful9w2Ij87qpe4sR.png",
+    "position": "移动版2v2排位赛正式将池260名未列郭淮经典版，当前适用性待核。",
+    "sha256": "93741a9fa8a2f182812efa087ca81a3bbd1437bd57ead9e90abda36e70c4967a",
+    "liveEligibility": "pending · 只验证 2026 S12 名单，未确认当前线上资格。"
+  },
+  "history": "郭淮字伯济，太原阳曲人。他在汉中任夏侯渊的司马，主将战死时自己正病着。营中一片慌乱，郭淮收拢散兵，推举张郃统领全军，各营才重新有了号令。",
+  "historySource": "三国志·魏书·郭淮传",
+  "historyUrl": "https://zh.wikisource.org/zh/三國志/卷26",
+  "skills": [
+    {
+      "skillId": "sk-2847",
+      "title": "精策",
+      "source": "https://wiki.biligame.com/msgs/精策/郭淮",
+      "revision": 21358
+    }
+  ],
+  "art": {
+    "reference": "郭淮-经典形象.jpg",
+    "filePage": "https://wiki.biligame.com/msgs/文件:郭淮-经典形象.jpg",
+    "fileRevision": 5227,
+    "artist": "DH",
+    "source": "https://patchwiki.biligame.com/images/msgs/8/8b/99vbg02rox3fzum7zmbc3e0d2lwa4tg.jpg",
+    "referenceSha256": "b43518132a7d3313977c9b4a11147a5a87af401dcaf6ec151a2b141b9a895894",
+    "status": "原始文件 SHA-256 同 #19。缺可改编素材和分发许可，未转绘或发布。"
+  },
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-2846-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2846-classic-intro",
+      "subtitle": "各营人数、守地，逐一报来。",
+      "take": 1,
+      "approved": false,
+      "trigger": "首次公开亮将"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2846-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2846-classic-death",
+      "subtitle": "汉水那头……谁在接防？",
+      "take": 1,
+      "approved": false,
+      "trigger": "确认阵亡"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2846-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2846-classic-win",
+      "subtitle": "诸营齐整，明日便可拔寨。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开胜利"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2846-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2846-classic-loss",
+      "subtitle": "照旧册点名，一个都别漏。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开战败"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2846-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2846-classic-draw",
+      "subtitle": "隔水相守，今夜轮值如常。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开平局"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2846-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "draw",
+        "skillId": "sk-2847"
+      },
+      "workOrder": "msgs-2846-classic-sk-2847",
+      "subtitle": "再发两道手令，把缺口补上。",
+      "take": 1,
+      "approved": false,
+      "trigger": "本人出牌阶段结束，使用数达当前体力，确认摸两张"
+    }
+  ],
+  "author": "OpenSha H3 / Codex 原创简介和台本，字幕即逐字台本。",
+  "recording": "声线及录音许可未核，未录制。无独立状态技。仅对已公开提交的新事件按序号去重。隐将、取消、拒绝、恢复旧事件静默。",
+  "module": "engine/abilities/msgs-2846.ts",
+  "test": "tests/msgs-2846.test.ts",
+  "lean": "formal/OpenSha/Msgs2846.lean",
+  "rules": "记录本人本出牌阶段的实际用牌，以公开事件序号去重，不把重铸、打出的杀或其他人的响应计入。出牌阶段结束时达到当前体力才可选择摸二。各出牌阶段重新计数。",
+  "evidence": [
+    "nsh test tests/msgs-2846.test.ts",
+    "lean formal/OpenSha/Msgs2846.lean 4 个局部命题",
+    "tsc --noEmit"
+  ],
+  "blockers": [
+    "供隔离副本接线，未迁入 I，正式存档、原生平台和当前排位资格待核。",
+    "独立复核、授权立绘与分层、声线许可和实际录音播放待办。"
+  ],
+  "source_verified": "通过",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待核",
+  "skills_tested": "待复核",
+  "integrated": "制作中",
+  "independent_review": "待复核",
+  "integration": false,
+  "approved": false,
+  "evidenceCommit": "5ac8bd6562359e970b61b714e36644534b9bc889",
+  "acceptance_record": "../acceptance/msgs-2846-classic.json"
+}

@@ -899,12 +899,50 @@ def xiCheck (s : Frame) (e : Entry) : Bool :=
     | none => t.pilot.xiPending.isEmpty && t.pilot.xiMirrored.isEmpty
     | some j => xiMirrors s t a j
 
+-- Classic Guo Huai uses the exact play-phase receipt, never a raw hand
+-- size or a count of cards discarded by unrelated responders.
+def jingceHero := "msgs-2846-classic"
+def jingceKey := jingceHero ++ "/sk-2847"
+def jingceMarks (s : Frame) := s.flags.filter (·.startsWith (jingceKey ++ "/"))
+def jingceEligible (s : Frame) (a : Nat) :=
+  s.owner == a && s.phase == 3 && !s.flags.contains jingceKey &&
+    (s.people[a]?).any (fun p => p.life == 0 && p.hp > 0 && decide (p.hp ≤ Int.ofNat (jingceMarks s).length))
+def jingceUse (s : Frame) (c : Command) (a : Nat) :=
+  s.owner == a && s.phase == 3 && c.actor == a &&
+    (c.kind == 2 || (c.kind == 6 && (s.demand == 4 || s.borrowUse ||
+      ["闪","无懈可击"].contains (Intent.effective c))))
+def jingceCheck (s : Frame) (e : Entry) : Bool :=
+  let t := e.next
+  let c := e.action
+  if !s.generals.contains jingceHero then
+    jingceMarks t == [] && !t.flags.contains jingceKey && t.pilot.tag != "jingce2846"
+  else
+    let a := s.generals.idxOf jingceHero
+    let before := jingceMarks s
+    let after := jingceMarks t
+    let spend := s.pilot.tag == "jingce2846"
+    let offer := c.kind == 4 && c.actor == a && s.prompt == 3 && jingceEligible s a
+    decide (s.book = Ruleset.standard.rules ∧ t.book = Ruleset.standard.rules) &&
+    decide after.Nodup &&
+    (if s.turn != t.turn then after.isEmpty && !t.flags.contains jingceKey else
+      after.take before.length == before &&
+      after.length == before.length + (if jingceUse s c a then 1 else 0) &&
+      t.flags.contains jingceKey == (s.flags.contains jingceKey || spend)) &&
+    (t.pilot.tag == "jingce2846") == offer &&
+    (if offer then t.phase == 3 && t.turn == s.turn && t.owner == a &&
+      t.prompt == 2 && t.actor == a && t.count == 2 && t.transfers.isEmpty
+    else true) &&
+    (if spend then jingceEligible s a && c.kind == 0 && c.actor == a && c.choice < 2 &&
+      let n := if c.choice == 0 then min 2 (s.draw.length + s.discard.length) else 0
+      (t.transfers.filter (fun (m : Routing.Move) => m.src == 0 && m.dst == 3+4*a)).length == n
+    else true)
+
 def aligned (s : Frame) : List Entry → List Contest.Replay.Step → Bool
   | [], [] => true
   | e :: es, t :: ts =>
     e.action.actor == t.actor && e.action.stamp == t.stamp &&
     (if s.prompt == 1 then t.pick == some e.action.choice else t.pick.isNone) &&
-    Kernel.authorizes s e.action && e.next.transfers == t.moves && slashDisposition s e && guojiaCheck s e && dianCheck s e && xunCheck s e && fengDepositCheck s e && miOpeningCheck s e && wuCheck s e && maoCheck s e && dengCheck s e && brothersCheck s e && zhongCheck s e && duCheck s e && xiCheck s e &&
+    Kernel.authorizes s e.action && e.next.transfers == t.moves && slashDisposition s e && guojiaCheck s e && dianCheck s e && xunCheck s e && fengDepositCheck s e && miOpeningCheck s e && wuCheck s e && maoCheck s e && dengCheck s e && brothersCheck s e && zhongCheck s e && duCheck s e && xiCheck s e && jingceCheck s e &&
     t.moves.all (fun m => !(m.src == 1 && Routing.kind m.dst == 3) ||
       -- PilotReplay.selection separately binds every dodge to the preceding
       -- physical response ticket, ballot index and eligible recipient.

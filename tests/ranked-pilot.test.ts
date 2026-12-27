@@ -1,6 +1,6 @@
 import {rankedVoices} from "../ui/ranked-voice.ts";
 import {expect,test} from "nsh/test";
-import {newMatch,submit,trySubmit,encode,perspective,legalActions,restore} from "../engine/index.ts";
+import {newMatch,submit,trySubmit,encode,perspective,legalActions,restore,chooseBotAction} from "../engine/index.ts";
 import type {Match} from "../engine/match.ts";
 import {s12Keys,s12Standard} from "../engine/contest/ranked-versions.ts";
 import {contest} from "../standard/contest.ts";
@@ -681,4 +681,30 @@ test("pairs · historical Xi Zhicai restores a two-point aid mirror, one plan pe
   expect(m.state.turn.flags.filter(f=>f.startsWith(key+"/sk-3964/"))).toHaveLength(1);
   const next=submit(load(encode(m)),decideThird(m.state,key,0)).state;
   expect(next.turn.flags.filter(f=>f.startsWith(key+"/sk-3964/"))).toHaveLength(2);
+});
+
+test("pairs · historical classic Guo Huai uses one current-phase count and can restore or decline",()=>{
+  const key="msgs-2846-classic",skill=key+"/sk-2847",table=rankedPairs(key);
+  expect(table.id).toBe("contest-pairs-pilot-1-msgs-2846-classic-33756");
+  expect(s12Keys.includes(key)).toBe(false);
+  let m=newMatch(table,5);
+  while(m.state.prompt && !(m.state.prompt.kind==="pick"&&m.state.prompt.title.startsWith("精策")) && m.state.revision<1000){
+    const g=m.state,v=perspective(g,g.prompt!.actor),i=v.candidates.findIndex(h=>h.versionKey===key);
+    m=submit(m,g.draft&&i>=0?v.actions[i]:chooseBotAction(v));
+  }
+  const g=m.state,owner=g.prompt!.actor;
+  expect(g.prompt).toMatchObject({kind:"pick",title:"精策 · 摸两张牌",actor:owner});
+  expect(g.turn.flags.filter(f=>f.startsWith(skill+"/"))).toHaveLength(g.players[owner].hp);
+  const a=legalActions(g)[0],saved=encode(m),loaded=load(saved);
+  expect(loaded.state).toEqual(g);
+  expect(perspective(g,(owner+1)%4).actions).toEqual([]);
+  expect(trySubmit(loaded,{...a,at:a.at-1}).accepted).toBe(false);
+  expect(trySubmit(loaded,{...a,actor:(owner+1)%4}).accepted).toBe(false);
+  expect(encode(loaded)).toBe(saved);
+  const declined=choose(loaded,1).state;
+  expect(declined.transfers.filter(t=>t.src===0&&t.dst===3+4*owner)).toHaveLength(0);
+  expect(rankedVoices(perspective(declined,owner),g.sequence)).toEqual([]);
+  const accepted=choose(loaded,0).state;
+  expect(accepted.transfers.filter(t=>t.src===0&&t.dst===3+4*owner)).toHaveLength(2);
+  expect(rankedVoices(perspective(accepted,owner),g.sequence)).toMatchObject([{origin:{versionKey:key,skillId:"sk-2847",sourceId:"printed",branchId:"draw"},available:false}]);
 });
