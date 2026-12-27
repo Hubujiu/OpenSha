@@ -86,3 +86,16 @@ E1、E2、E3 可在各自的工作树并行建立不冲突的模块与测试。E
 ## 8. 原会话交接核验
 
 [PR #19](https://github.com/Hubujiu/OpenSha/pull/19) 固定提交 `841fb458191023460e47ecfea16c640baaaeba5b` 提供 [656 项交接表](https://github.com/Hubujiu/OpenSha/blob/841fb458191023460e47ecfea16c640baaaeba5b/docs/tasks/hero-portraits/handoff/pending-656.csv) 与 [75 项保留表](https://github.com/Hubujiu/OpenSha/blob/841fb458191023460e47ecfea16c640baaaeba5b/docs/tasks/hero-portraits/handoff/retained-75.csv)。逐键程序复核两表，无重复、无遗漏、状态与协调账本一致；6 项已认领、650 项仍锁定，完整原会话退出这 656 项的开画工作。交接范围的参考状态为 495 文件已核、82 版本待核、45 缺图或占位、34 范围待核。P0 快照 66 项逐图对照、3 项在制、6 项暂停，全都不是正式交付。后续等待 H1/H2 小试点实际完成及独立验收再扩大认领。
+
+## 9. 持续调度与第二批认领（12 月 27 日 18:56 之后）
+
+用户认可六位试点双图修订后的整体视觉方向：后续保持原画人物形象、动作、构图、场景与道具信息，只改变渲染风格；避免因非实质局部细节反复重画。该反馈不等同正式素材许可、分层验收、规则接入或主线合并。
+
+H1 [#22](https://github.com/Hubujiu/OpenSha/pull/22) 与 H2 [#21](https://github.com/Hubujiu/OpenSha/pull/21) 通过 GitHub CI，10 个独立技能模块、34 条试音均未完成正式游戏接入。两组第一批真实保存，不要求重复绘制。共享 E1/E2/E3 [#17](https://github.com/Hubujiu/OpenSha/pull/17)、[#20](https://github.com/Hubujiu/OpenSha/pull/20)、[#18](https://github.com/Hubujiu/OpenSha/pull/18) 已通过 CI，仍未合 main。另开集成线，保持独占模块和 UI 分工。
+
+根据 #19 固定交接表与当前账本逐键验证，以下 10 个独立页面组均 `transfer-pending`、原画文件已核、未开画、无原会话遗留稿，协调方释放到原生产线第二批：
+
+- H1：起刘宏 `msgs-14010-classic`、起孙坚 `msgs-13955-classic`、起曹操 `msgs-13959-classic`、起王允 `msgs-14011-classic`、缘吕布 `msgs-16493-classic`。
+- H2：工神月英 `msgs-16203-classic`、界关兴张苞 `msgs-3264-classic`、界简雍 `msgs-1505-classic`、界刘禅 `msgs-1796-classic`、界姜维 `msgs-1791-classic`。
+
+新增 `claimed-batch-02` 10 键；第一批 6 键保持 `claimed-pilot`，原 354 键保持保护；640 锁定待后续逐键释放。后续滚动领 3–5 个完整页面组（同页多版必须同组），先核版本和原画可用性，完成可保存的工作就提交，不等待全部授权缺口；授权/实际音频/接线等阻塞单列、可继续其他键。暂停时保存清单、PR SHA、测试及私有评审包，严禁用空文件、未获授权资源或虚构验收抵扣。共享接线统一由集成任务负责，用户独立打磨 UI/UX，避免争改布局/动效。仅在主线合并得到用户明确批准后再合并；无自动部署。
