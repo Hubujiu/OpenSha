@@ -18,7 +18,7 @@ assert.deepEqual(plan(["style-review/masters/portraits/new.png",".agents/skills/
 assert.deepEqual(plan(["style-review/assets/paper/portrait.webp"]),["art"]);
 assert.deepEqual(plan(["style-review/assets/paper/life.webp"]),[]);
 assert.deepEqual(plan(["README.md"]),[]);
-const cliTests=["replay-summary","voice-sheet","device-report"].map(name=>"tools/"+name+"/index.test.mjs");
+const cliTests=["replay-summary","voice-sheet","device-report","hero-acceptance"].map(name=>"tools/"+name+"/index.test.mjs");
 const artTests=["tools/art/margins/index.test.mjs","tools/art/atlas/index.test.mjs"];
 for(const file of cliTests)assert.deepEqual(plan([file]),["code"]);
 for(const file of artTests)assert.deepEqual(plan([file]),["art"]);
