@@ -27,3 +27,28 @@ jobs:
       - run: node tools/wang-zujin-preflight/redirect.mjs
 
       - run: node tools/wang-zujin-preflight/reward.mjs
+
+  lean-local-frame:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            formal
+            tools/ci
+            tools/wang-zujin-preflight
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - run: ./tools/ci/install.ps1 -Job proof
+      - name: Export actual candidate replay frame subset
+        run: node tools/wang-zujin-preflight/frame-export.mjs "$env:RUNNER_TEMP/wang-frame.json"
+      - name: Independently compile and check local frame rows in Lean
+        run: |
+          lean --version
+          lean --run formal/WangJingWitness.lean "$env:RUNNER_TEMP/wang-frame.json"
