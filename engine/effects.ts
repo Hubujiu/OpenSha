@@ -1,12 +1,48 @@
+import { seizure } from "./abilities/seizure.ts";
+import { endurance } from "./abilities/endurance.ts";
+import { chain } from "./abilities/chain.ts";
+import { rage,trickFee } from "./abilities/rage.ts";
+import { camp } from "./abilities/camp.ts";
+import { tribute } from "./abilities/tribute.ts";
+import { strategy } from "./abilities/strategy.ts";
+import { four } from "./abilities/four.ts";
+import { forecast } from "./abilities/weather.ts";
+import { matching } from "./abilities/deposits.ts";
+import { inspection } from "./abilities/inspection.ts";
+import { blackPair } from "./abilities/soul.ts";
+import { mask } from "./abilities/masks.ts";
+import { bluff } from "./abilities/bluff.ts";
+import { defiance } from "./abilities/defiance.ts";
+import { strings } from "./abilities/strings.ts";
+import { handleSlot,insight } from "./abilities/slots.ts";
+import { counsel } from "./abilities/counsel.ts";
+import { writ } from "./abilities/writ.ts";
+import { honor } from "./abilities/honor.ts";
+import { study } from "./abilities/study.ts";
+import { authority,preventedByRange } from "./abilities/authority.ts";
+import { changeStance } from "./abilities/vows.ts";
+import { inquiry } from "./abilities/inquiry.ts";
+import { finishOrders,provision } from "./abilities/provisions.ts";
+import { maneuver } from "./abilities/maneuvers.ts";
+import { legacy } from "./abilities/awakening.ts";
+import { control } from "./abilities/control.ts";
 import { spend } from "./usage.ts";
+import { blockHit,contestEffect } from "./contest/events.ts";
+import { runTalent } from "./abilities/actions.ts";
+import { transferWound } from "./abilities/reactions.ts";
+import { closeRaid } from "./abilities/invasion.ts";
+import { payment } from "./abilities/payment.ts";
+import { economy } from "./abilities/economy.ts";
+import { printed } from "./abilities/filters.ts";
+import { beforeDamageTraits,giftTraits,resolveTrait } from "./traits.ts";
 import { table, stored, gear, receive, move, discard } from "./movement.ts";
-import { damage, heal, lose } from "./damage.ts";
+import { damage, heal, lose, distress } from "./damage.ts";
 import { fall } from "./identity.ts";
 import { delayed, judgeResult, replaceJudge, startJudge, swapJudge, transfer } from "./judge.ts";
 import type { Effect, Game, Option } from "./model.ts";
 import { useTimings } from "./model.ts";
 import { ask, assist, followCounter, helped, requestHelp, resolveReply } from "./responses.ts";
-import { distance, has, reach } from "./rules.ts";
+import { distance, has, attackRange } from "./rules.ts";
 import { afterDamage, bequeath, guess, retaliate, selectSkill, skill, stars } from "./skills.ts";
 import { applyCard, beginTarget, commit, perform, validateTarget } from "./use.ts";
 import { runFrame, recordTarget } from "./triggers.ts";
@@ -16,6 +52,55 @@ import { detach, draw, emit, pick, randomIndex, remove, settle, trace } from "./
 type CardEffect = Exclude<Effect, { kind: "start" | "phase" | "skip" | "phaseBody" | "resume" | "next" | "extraTurn" }>;
 export function resolveEffect(g: Game, e: CardEffect) {
   switch (e.kind) {
+    case "seizure":seizure(g,e);break;
+    case "endurance":endurance(g,e);break;
+    case "chain": chain(g,e);break;
+    case "rage": rage(g,e);break;
+    case "camp": camp(g,e);break;
+    case "tribute": tribute(g,e);break;
+    case "strategy": strategy(g,e);break;
+    case "four": four(g,e);break;
+    case "forecast": forecast(g,e);break;
+    case "matching": matching(g,e);break;
+    case "sentence":
+      g.fate={owner:e.actor,target:e.target,stage:"chosen",card:null};
+      g.stack.push({kind:"judgeStart",judge:{actor:e.target,reason:"武魂"}});
+      fall(g,g.players[e.actor],e.source);
+      break;
+    case "execution":
+      if(g.fate?.stage!=="doomed" || g.fate.target!==e.actor)throw Error("Missing judgement");
+      fall(g,g.players[e.actor],null);
+      break;
+    case "blackPair": blackPair(g,e.actor);break;
+    case "inspection": inspection(g,e);break;
+    case "mask": mask(g,e);break;
+    case "bluff": bluff(g,e);break;
+    case "defiance": defiance(g,e);break;
+    case "distress": distress(g,g.players[e.target],e.source);break;
+    case "strings": strings(g,e);break;
+    case "slots": handleSlot(g,e);break;
+    case "insight": insight(g,e.actor);break;
+    case "counsel": counsel(g,e);break;
+    case "writ": writ(g,e);break;
+    case "honor": honor(g,e);break;
+    case "study": study(g,e);break;
+    case "authority": authority(g,e);break;
+    case "stance": changeStance(g,e);break;
+    case "insist": commit(g,e.use,e.active,e.payer,e.counted);break;
+    case "inquiry": inquiry(g,e);break;
+    case "provision": provision(g,e);break;
+    case "closeOrders": finishOrders(g,e.actor);break;
+    case "maneuver": maneuver(g,e);break;
+    case "legacy":legacy(g,e);break;
+    case "control": control(g,e);break;
+    case "invasionEnd": closeRaid(g,e);break;
+    case "economy": economy(g,e);break;
+    case "payment": payment(g,e);break;
+    case "ability": runTalent(g,e);break;
+    case "trait":resolveTrait(g,e);break;
+    case "support":case "redraw":case "clearDelay":case "talent":case "mission":
+    case "recon":case "unveil":case "charge":case "march":case "supply":case "trade":case "ward":
+      contestEffect(g,e);break;
     case "resolveReply": resolveReply(g,e.prompt,e.reply); break;
     case "assist": assist(g, e); break;
     case "helped": helped(g, e.request); break;
@@ -29,6 +114,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
       if (e.point === useTimings[3] && g.stack.some(x=>x.kind === "target" && x.use === e.use))
         g.stack.push({kind:"targetCheck",use:e.use});
       trace(g, { point: e.point, actor: e.use.actor, target: e.use.target, card: e.use.card, as: e.use.as });
+      if(g.scenario.training && e.point===useTimings[1])trickFee(g,e.use);
       break;
     case "cancel":
       emit(g, { type: "cancel", actor: e.use.actor, card: e.use.card, as: e.use.as });
@@ -43,6 +129,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "target": beginTarget(g, e.use); break;
     case "validate": validateTarget(g, e.use); break;
     case "launch": commit(g, e.use, false); break;
+    case "commitPlay": commit(g, e.use); break;
     case "perform": perform(g, e.use); break;
     case "apply": applyCard(g, e.use); break;
     case "settle":
@@ -50,10 +137,16 @@ export function resolveEffect(g: Game, e: CardEffect) {
       if (g.market.includes(e.card)) remove(g.market, e.card);
       break;
     case "damage":
+      if(g.scenario.training && preventedByRange(g,e))break;
       g.stack.push({ kind: "applyDamage", hit: e });
       trace(g, { point: "伤害前", actor: e.target, target: e.source, card: e.card, amount: e.damage, nature: e.nature });
+      if(g.scenario.training)beforeDamageTraits(g,e);
       break;
-    case "applyDamage": damage(g, e.hit); break;
+    case "applyDamage":
+      if(!e.accepted && ((g.contest && blockHit(g,e.hit)) ||
+        (g.scenario.training && transferWound(g,e.hit))))break;
+      damage(g,e.hit);
+      break;
     case "loseHp":
     case "loseMaxHp": lose(g, e); break;
     case "skill": skill(g, e.actor, e.name); break;
@@ -66,8 +159,9 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "guess": guess(g, e); break;
     case "gift":
       for (const card of e.cards) {
-        receive(g,g.players[e.target],card,detach(g,g.players[e.actor],card));
+        receive(g,g.players[e.target],card,detach(g,g.players[e.actor],card,card===e.cards[0]));
       }
+      if(g.scenario.training)giftTraits(g,e.actor,e.target);
       break;
     case "store": {
       const p = g.players[e.actor], t = g.players[e.target];
@@ -96,7 +190,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
       break;
     case "borrow": {
       const p = g.players[e.actor], t = g.players[e.target];
-      if (p.life !== "dead" && t.life !== "dead" && distance(g, p.seat, t.seat) <= reach(g.scenario, p)
+      if (p.life !== "dead" && t.life !== "dead" && distance(g, p.seat, t.seat) <= attackRange(g,p)
         && !(has(t, "空城") && !t.hand.length)) ask(g, e);
       break;
     }
@@ -137,8 +231,8 @@ export function resolveEffect(g: Game, e: CardEffect) {
     }
     case "show": {
       emit(g, { type: "reveal", actor: e.actor, card: e.card });
-      const suit = g.scenario.cards[e.card].suit;
-      const options: Option[] = g.players[e.source].hand.filter(id => g.scenario.cards[id].suit === suit)
+      const suit = printed(g,g.players[e.actor],e.card).suit;
+      const options: Option[] = g.players[e.source].hand.filter(id => printed(g,g.players[e.source],id).suit === suit)
         .map(card => ({ label: g.scenario.cards[card].name, card, priority: 1,
           steps: [{ kind: "discard", actor: e.source, card },
             { kind: "damage", source: e.source, target: e.actor, damage: 1, nature: "fire", spread: true, card: e.cause }] }));

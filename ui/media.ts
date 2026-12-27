@@ -1,107 +1,99 @@
-import { AnimatedValue, Easing, Sound, Storage, batch, cleanup, effect, lifecycle, platform, signal } from "nsh";
+import { AnimatedValue, AudioPlayer, Easing, Sound, Storage, batch, cleanup, effect, lifecycle, signal } from "nsh";
+import { channel } from "./audio-bank.ts";
+import type { Load } from "./audio-bank.ts";
 import { clips } from "../art/clips.ts";
-import type { Clip } from "../art/clips.ts";
-import type { Cue } from "./feedback.ts";
+import { foley, voices } from "../art/score.ts";
+import river from "../art/music/river.mp3";
+import march from "../art/music/march.mp3";
+import type { Clip, Cue } from "./feedback.ts";
 
 export const MEDIA_KEY = "opensha.presentation.v1";
 export type Media = ReturnType<typeof media>;
+const samples = {...clips,...foley};
 
-// One local player for the app. Only load a clip when requested, and never
-// replay an old promise after mute, backgrounding, fast-forward, or exit.
-export function media() {
-  const sound = signal(true), motion = signal(true);
-  const pulse = new AnimatedValue(1), lift = new AnimatedValue(1);
-  const cue = signal<Cue | undefined>(undefined);
-  const preferencesReady = signal(false);
-  const bank = new Map<Clip, Sound>();
-  const pending = new Map<Clip, Promise<Sound | null>>();
-  let revision = 0, request = 0, disposed = false, failed = false;
-  let writes = Promise.resolve();
+export function media(load:Load=src=>Sound.load(src)) {
+  const sound=signal(true), motion=signal(true), music=signal(true), voice=signal(true);
+  const pulse=new AnimatedValue(1), lift=new AnimatedValue(1);
+  const cue=signal<Cue | undefined>(undefined);
+  const ready=signal(false), battle=signal(false);
+  const fx=channel(10,load), speech=channel(4,load);
+  let revision=0, disposed=false;
+  let writes=Promise.resolve();
   void Storage.getItem(MEDIA_KEY).then(value=>{
-    if(value && !revision && !disposed && /^[01]{2}$/.test(value)){
-      batch(()=>{ sound.set(value[0]==="1"); motion.set(value[1]==="1"); });
+    if(value && !revision && !disposed && /^[01]{2}([01]{2})?$/.test(value)){
+      batch(()=>{
+        sound.set(value[0]==="1");motion.set(value[1]==="1");
+        music.set(value[2]!=="0");voice.set(value[3]!=="0");
+      });
     }
-  }).catch(()=>{}).finally(()=>{ if(!disposed)preferencesReady.set(true) });
+  }).catch(()=>{}).finally(()=>{ if(!disposed)ready.set(true) });
   function persist(){
     revision++;
-    const value=(sound()?"1":"0")+(motion()?"1":"0");
+    const value=[sound(),motion(),music(),voice()].map(n=>n?"1":"0").join("");
     writes=writes.then(()=>Storage.setItem(MEDIA_KEY,value)).catch(()=>{});
   }
-  function stopAudio() {
-    request++;
-    for(const clip of bank.values()) clip.stop();
+  function still() { pulse.set(1);lift.set(1);cue.set(undefined) }
+  function quiet(){fx.stop();speech.stop();still()}
+  function audible(){return ready() && sound() && lifecycle()==="active" && !disposed}
+  let player:AudioPlayer | undefined, source="";
+  function close(){
+    const old=player;player=undefined;source="";
+    old?.dispose();
   }
-  function still() {
-    pulse.set(1); lift.set(1); cue.set(undefined);
+  // The web may decline autoplay until the first gesture. Retry from
+  // launch in that case, without using a timer or opening a second stream.
+  function score(){
+    if(!audible() || !music()){close();return}
+    const track=battle()?march:river;
+    if(player && source===track)return;
+    close();
+    try {
+      const stream=new AudioPlayer(track,{loop:true,volume:battle()?.23:.34});
+      player=stream;source=track;
+      void stream.play().catch(()=>{if(player===stream)close()});
+    } catch {close()}
   }
-  function quiet(){stopAudio();still()}
-  function stopAll(){
-    quiet();
-    for(const clip of bank.values())clip.dispose();
-    bank.clear();
-  }
-  let primed=false;
   effect(()=>{
-    const life=lifecycle();
-    if(life==="background") { stopAll(); primed=false; return; }
-    // NSH on Windows opens XAudio2 in the first play. Prime it silently
-    // on the static title, after saved settings AND an active window.
-    if(platform.name==="windows" && life==="active" && preferencesReady() && sound() && !primed){
-      primed=true;
-      listen("flick",1,0);
-    }
+    if(!audible()){fx.release();speech.release()}
+    else if(!voice())speech.release();
+    score();
   });
-  cleanup(()=>{ disposed=true;stopAll(); });
-  function listen(id: Clip, speed=1, volume=.56){
-    if (!sound() || lifecycle()==="background" || disposed) return;
-    const token=++request;
-    function play(clip:Sound|null) {
-      if(!clip || token!==request || disposed) return;
-      clip.stop();
-      clip.play({volume,rate:speed});
-    }
-    const ready=bank.get(id);
-    if(ready){play(ready);return}
-    let loading=pending.get(id);
-    if(!loading) {
-      loading=Sound.load(clips[id]).then(clip=>{
-        if (disposed || lifecycle()==="background" || !sound()) {clip.dispose();return null}
-        bank.set(id,clip);
-        return clip;
-      }).catch(()=>{
-        if(!failed){console.warn("OpenSha: 本机暂不能播放短音效");failed=true}
-        return null;
-      }).finally(()=>{pending.delete(id)});
-      pending.set(id,loading);
-    }
-    void loading.then(play);
+  effect(()=>{if(lifecycle()!=="active")still()});
+  cleanup(()=>{disposed=true;fx.release();speech.release();close()});
+  function listen(id:Clip, speed=1, volume=.56){
+    if(audible())fx.play(samples[id],speed,volume);
   }
-  function select(raise: boolean){
+  function select(raise:boolean){
     listen("flick",raise?1.13:.86,.30);
-    if(!motion() || !raise) return;
+    if(!motion() || !raise)return;
     lift.set(0);
     void lift.timing(1,{duration:155,easing:Easing.out(Easing.cubic)});
   }
   function show(next:Cue | undefined, length=760) {
-    if(!next || lifecycle()==="background" || disposed)return;
-    listen(next.sound,next.speed,next.sound==="flick"?.26:.57);
+    if(!next || lifecycle()!=="active" || disposed)return;
+    const call=next.call && Object.hasOwn(voices,next.call)?voices[next.call]:undefined;
+    listen(next.sound,next.speed,next.sound==="flick"?.26:call && voice()?.37:.57);
+    if(next.call && audible() && voice()){
+      speech.stop();
+      if(call)speech.play(call,1,.78);
+    }
     if(!motion())return;
-    cue.set(next);
-    pulse.set(0);
+    cue.set(next);pulse.set(0);
     void pulse.timing(1,{duration:length,frameRate:60,easing:Easing.linear});
   }
   return {
-    sound,motion,pulse,lift,cue,show,select,listen,quiet,
+    sound,motion,music,voice,pulse,lift,cue,show,select,listen,quiet,score,battle:battle.set,
     toggleSound(){
       sound.set(!sound());
-      if(sound()) listen("jade",1.03,.46);
-      else stopAudio();
+      if(sound())listen("jade",1.03,.46);
       persist();
     },
     toggleMotion(){
       motion.set(!motion());
       if(!motion())still();
       persist();
-    }
+    },
+    toggleVoice(){voice.set(!voice());persist()},
+    toggleMusic(){music.set(!music());persist()}
   };
 }

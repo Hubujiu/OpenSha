@@ -1,6 +1,7 @@
+import { has,suppressedArmor } from "./abilities/loadout.ts";
 import type { CardId, Slot } from "./cards.ts";
 import type { EventData, Game, Option, Player, Trace, Use } from "./model.ts";
-import { deck, trash, table, gear, delay, hand, stored, move, receive, discard } from "./movement.ts";
+import { attached, deck, trash, table, gear, delay, hand, stored, move, receive, discard } from "./movement.ts";
 import { dispatch } from "./triggers.ts";
 
 export function trace(g: Game, data: Trace) {
@@ -10,7 +11,9 @@ export function trace(g: Game, data: Trace) {
 }
 
 export function pick(g: Game, actor: number, title: string, options: Option[]) {
-  if (options.length && g.players[actor].life !== "dead") g.prompt = { kind: "pick", actor, title, options };
+  if (!options.length || g.players[actor].life === "dead") return;
+  if (g.prompt) throw new Error("Unanswered choice before "+title);
+  g.prompt = { kind: "pick", actor, title, options };
 }
 
 export function def(g: Pick<Game,"scenario">, u: Pick<Use, "card" | "as">) {
@@ -26,8 +29,14 @@ export function randomIndex(g: Game, length: number) {
 }
 
 export function emit(g: Game, data: EventData) {
+  if(g.scenario.training && data.type==="discard" && data.actor===g.turn.seat)g.turn.threw=true;
+  // A trusted face-down payment is not identified by the public log.
+  if(g.veil && "card" in data && data.card===g.veil.card)data={...data,card:g.veil.face};
   g.events.push({ ...data, seq: ++g.sequence, turn: g.turn.number });
   if (g.events.length > 160) g.events.shift();
+  if(data.type==="flip"||data.type==="link"){
+    dispatch(g,{point:data.type==="flip"?"翻面后":"横置变化后",actor:data.actor,amount:+data.active});
+  }
 }
 
 // The whole PRNG state travels with the game, including across reshuffles.
@@ -38,25 +47,35 @@ export function shuffle<T>(g: Game, pile: T[]) {
   }
 }
 
-export function takeTop(g: Game): CardId | null {
+function refill(g: Game) {
   if (!g.drawPile.length && g.discardPile.length) {
     g.drawPile = g.discardPile;
     g.discardPile = [];
+    if(g.turn.scraps?.length)g.turn.scraps=[];
     shuffle(g, g.drawPile);
     for (const id of g.drawPile) move(g,id,trash,deck);
     emit(g, { type: "shuffle" });
   }
+}
+export function takeTop(g: Game): CardId | null {
+  refill(g);
   return g.drawPile.pop() ?? null;
+}
+export function takeBottom(g: Game): CardId | null {
+  refill(g);
+  return g.drawPile.shift() ?? null;
 }
 
 export function draw(g: Game, p: Player, count: number) {
   let amount = 0;
+  const bottom=!!g.scenario.training && g.turn.number>0 && has(p,"存目");
   for (; amount < count; amount++) {
-    const id = takeTop(g);
+    const id = bottom?takeBottom(g):takeTop(g);
     if (id === null) break;
-    receive(g,p,id,deck);
+    receive(g,p,id,deck,false,bottom);
   }
   emit(g, { type: "draw", actor: p.seat, amount });
+  if(amount && g.turn.number)dispatch(g,{point:"获得牌后",actor:p.seat,amount});
 }
 
 export function remove(zone: CardId[], card: CardId) {
@@ -66,6 +85,7 @@ export function remove(zone: CardId[], card: CardId) {
 }
 
 export function equip(g: Game, p: Player, slot: Slot, card: CardId) {
+  if(p.disabled?.includes(slot))throw Error("Disabled equipment area");
   const old = p.equipment[slot];
   if (old != null) {
     discard(g,old,detach(g,p,old));
@@ -73,10 +93,34 @@ export function equip(g: Game, p: Player, slot: Slot, card: CardId) {
   remove(g.resolving, card);
   move(g,card,table,gear(p.seat));
   p.equipment[slot] = card;
+  dispatch(g,{point:"装备后",actor:p.seat,card});
+}
+
+/** Only the first loss of a simultaneous payment opens this window. */
+export function offTurnLoss(g:Game,p:Player) {
+  if(g.scenario.training && p.seat!==g.turn.seat && p.life==="alive" && has(p,"屯田"))
+    g.stack.push({kind:"legacy",actor:p.seat,name:"屯田"});
 }
 
 /** Detach one physical card without moving it to a destination. */
-export function detach(g: Game, p: Player, card: CardId): number {
+export function detach(g: Game, p: Player, card: CardId, first=true,reason?:"discard"): number {
+  if(p.fields?.includes(card)) {
+    p.fields=p.fields.filter(c=>c!==card);
+    return attached(p.seat);
+  }
+  if(first && g.scenario.training && (p.hand.includes(card) || Object.values(p.equipment).includes(card)))
+    offTurnLoss(g,p);
+  if(g.contest?.bonus===3 && p.seat!==g.turn.seat && p.life==="alive" &&
+    !p.storage.includes(card) && !p.delays.some(d=>d.card===card)){
+    const name="回流-"+p.seat;
+    if(g.turn.flags.filter(f=>f===name).length<2){
+      g.turn.flags.push(name);
+      g.stack.push({kind:"draw",actor:p.seat,count:1});
+    }
+  }
+  if(reason==="discard" && g.turn.phase==="discard" && g.turn.seat===p.seat && p.hand.includes(card)){
+    g.turn.compulsory=(g.turn.compulsory??0)+1;
+  }else dispatch(g,{point:"失去牌后",actor:p.seat,amount:1});
   if (p.hand.includes(card)) {
     remove(p.hand, card);
     if (!p.hand.length) dispatch(g,{point:"失去最后手牌后",actor:p.seat});
@@ -93,7 +137,7 @@ export function detach(g: Game, p: Player, card: CardId): number {
     p.storage = [];
   }
   dispatch(g,{point:"离开装备区后",actor:p.seat,card});
-  if (g.scenario.cards[card].name === "白银狮子" && p.hp < p.maxHp) {
+  if (g.scenario.cards[card].name === "白银狮子" && p.hp < p.maxHp && !suppressedArmor(g,p)) {
     g.stack.push({ kind: "heal", actor: p.seat, amount: 1 });
   }
   return gear(p.seat);
@@ -107,6 +151,10 @@ export function settle(g: Game, card: CardId) {
 }
 
 export function clearZones(g: Game, p: Player) {
+  if(p.fields?.length){
+    for(const id of p.fields)discard(g,id,attached(p.seat));
+    p.fields=[];
+  }
   for (const id of p.hand) discard(g,id,hand(p.seat));
   for (const id of p.storage) discard(g,id,stored(p.seat));
   for (const id of Object.values(p.equipment)) discard(g,id,gear(p.seat));

@@ -1,0 +1,122 @@
+import {expect,test} from "nsh/test";
+import {createGame} from "../engine/game.ts";
+import {laboratory} from "../standard/lab.ts";
+import {has,legalActions} from "../engine/rules.ts";
+import {checkState} from "../engine/invariants.ts";
+import {locations} from "../engine/ledger.ts";
+import {attached,hand} from "../engine/movement.ts";
+import {perspective} from "../engine/view.ts";
+import {activate,bench,pickCard,pickSeat} from "./lab.ts";
+import {choose,end,equip,play,respond,run,take} from "./position.ts";
+import {swapDeposits} from "../engine/abilities/deposits.ts";
+
+test("[nzry_mingren] 明任 completes a private opening selection before the first turn and swaps at end",()=>{
+  const start=createGame(laboratory(["张飞","卢植","吕布"]),123);
+  expect(start.turn.number).toBe(0);
+  expect(start.prompt).toMatchObject({title:"明任 · 选择任",actor:1});
+  expect(start.players[1].hand).toHaveLength(6);
+  expect(perspective(start,0).prompt).toMatchObject({options:[]});
+  const [a,b]=start.players[1].hand;
+  const g=pickCard(start,a);
+  expect(g.turn.number).toBe(1);
+  expect(locations(g)[a]).toBe(attached(1));
+  expect(g.players[1].hand).toHaveLength(5);
+  let q=end(g);
+  while(q.prompt?.kind==="discard")q=run(q,a=>a.type==="discard","first discard");
+  let offer=end(q);
+  while(offer.prompt?.kind==="discard")offer=run(offer,a=>a.type==="discard" && a.card!==b,"second discard");
+  expect(offer.prompt).toMatchObject({title:"明任 · 替换"});
+  const r=pickCard(offer,b);
+  expect(r.players[1].fields).toEqual([b]);
+  expect(locations(r)[a]).toBe(hand(1));
+  expect(locations(r)[b]).toBe(attached(1));
+});
+
+test("[nzry_zhenliang] 贞良 matches the writ color, cannot overreach and converts back on another turn",()=>{
+  const start=createGame(laboratory(["卢植","张飞","吕布","关羽"]),41);
+  const g=choose(start);
+  for(const p of g.players){g.drawPile.push(...p.hand,...p.fields??[]);p.hand=[];p.fields=[]}
+  const ref=take(g,"桃"),cost=take(g,"桃"),black=take(g,"杀"),dodge=take(g,"闪");
+  g.players[0].fields=[ref];
+  g.players[0].hand=[black,cost,dodge];
+  g.players[1].hand=[take(g,"杀")];
+  checkState(g);
+  const q=activate(g,"贞良");
+  if(q.prompt?.kind!=="pick")throw Error("cost");
+  expect(q.prompt.options.some(o=>o.card===black || o.target===2)).toBe(false);
+  const t=pickCard(q,cost);
+  expect(t.players[1].hp).toBe(3);
+  expect(t.players[0].yin).toBe(true);
+  expect(legalActions(t).some(a=>a.type==="activate" && a.name==="贞良")).toBe(false);
+  const u=choose(end(t),2);
+  const r=respond(play(u,"杀",0),"闪");
+  expect(r.prompt).toMatchObject({title:"贞良 · 阴",actor:0});
+  const final=pickSeat(r,2);
+  expect(final.players[2].hand).toHaveLength(1);
+  expect(final.players[0].yin).toBe(false);
+  expect(final.players[0].fields).toEqual([ref]);
+});
+
+test("[zhengrong] 征荣 evaluates hand count after paying, hides the face until selected and fires once for the group",()=>{
+  const g=bench(["毌丘俭","张飞","吕布"],[["南蛮入侵","闪"],["闪"],[]]);
+  const id=g.players[1].hand[0];
+  const q=play(g,"南蛮入侵");
+  expect(q.prompt).toMatchObject({title:"征荣",actor:0});
+  if(q.prompt?.kind!=="pick")throw Error("target");
+  expect(q.prompt.options.some(o=>o.target===2 || o.card===id)).toBe(false);
+  const t=pickSeat(q,1);
+  expect(t.players[0].fields).toEqual([id]);
+  expect(t.players[1].hand).toHaveLength(0);
+  expect(locations(t)[id]).toBe(attached(0));
+  expect(t.players[1].hp).toBe(3);
+  expect(t.players[2].hp).toBe(3);
+  expect(t.events.filter(e=>e.type==="skill" && e.name==="征荣")).toHaveLength(1);
+});
+
+test("[qingce] 清侧 cannot remove a board card after 良姻 consumes the only available price",()=>{
+  const g=bench(["毌丘俭","周妃","吕布"],[[],["闪"]]);
+  g.players[0].spent=["鸿举"];
+  const field=take(g,"桃");
+  g.players[0].fields=[field];
+  equip(g,2,"青釭剑");
+  const takeBack=pickCard(activate(g,"清侧"),field);
+  const next=pickSeat(takeBack,0);
+  const done=choose(choose(next));
+  expect(done.players[0].hand).toEqual([]);
+  expect(done.discardPile).toContain(field);
+  expect(done.players[2].equipment).toEqual(g.players[2].equipment);
+  expect(done.prompt).toMatchObject({kind:"play",actor:0});
+});
+
+test("[hongju] 鸿举 exchanges equal sets at three attachments, licenses [qingce] 清侧 and loses one cap",()=>{
+  const g=bench(["张飞","毌丘俭","吕布"],[[],["闪","桃"]]);
+  const p=g.players[1],before=p.hand.slice();
+  const a=take(g,"杀"),b=take(g,"杀"),c=take(g,"杀");
+  p.fields=[a,b,c];
+  equip(g,2,"青釭剑");
+  const old=g.players[2].equipment.weapon!;
+  const q=end(g);
+  expect(q.prompt).toMatchObject({title:"鸿举 · 选手牌"});
+  const first=pickCard(pickCard(q,before[0]),a);
+  expect(first.players[1].fields).toEqual([a,b,c]);
+  if(first.prompt?.kind!=="pick")throw Error("pending pair");
+  expect(first.prompt.options.some(o=>o.card===a || o.card===before[0])).toBe(false);
+  const r=pickCard(pickCard(first,before[1]),b);
+  expect(r.players[1]).toMatchObject({hp:3,maxHp:3,spent:["鸿举"]});
+  expect(has(r.players[1],"清侧")).toBe(true);
+  expect(r.players[1].fields).toEqual([c,...before]);
+  expect(r.players[1].hand.slice(0,2)).toEqual([a,b]);
+  expect(r.thresholds?.[1]).toBe(8);
+  expect(()=>swapDeposits(r,r.players[1],[a,a],[c,before[0]])).toThrow();
+  expect(()=>swapDeposits(r,r.players[1],[a],[c,before[0]])).toThrow();
+  const choice=pickCard(activate(r,"清侧"),c);
+  expect(choice.players[1].hand).toContain(c);
+  const t=pickCard(pickCard(choice,a),old);
+  expect(t.discardPile).toEqual([a,old]);
+  expect(t.players[1].fields).toEqual(before);
+  expect(t.players[1].hand).toContain(c);
+  expect(legalActions(t).some(a=>a.type==="activate" && a.name==="清侧")).toBe(false);
+  const no=bench(["张飞","毌丘俭"]);
+  no.players[1].fields=[take(no,"闪"),take(no,"桃")];
+  expect(has(end(no).players[1],"清侧")).toBe(false);
+});
