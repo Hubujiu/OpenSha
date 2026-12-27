@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 4dcbe3afff894ecc7471943cc434c9ac910c710c
+          ref: 8dea1add5d03fb075868b97db9f389f72d29a56e
           persist-credentials: false
           sparse-checkout: |
             engine
@@ -28,7 +28,7 @@ jobs:
         shell: pwsh
         run: |
           git rev-parse HEAD 'HEAD^{tree}'
-          if ((git rev-parse HEAD) -ne '4dcbe3afff894ecc7471943cc434c9ac910c710c') { throw 'wrong checkout' }
+          if ((git rev-parse HEAD) -ne '8dea1add5d03fb075868b97db9f389f72d29a56e') { throw 'wrong checkout' }
           node --experimental-strip-types tools/verify-jianshu-native.mjs --host
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node --experimental-strip-types tools/verify-yongdi-hujia.mjs --host
