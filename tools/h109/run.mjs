@@ -3,7 +3,9 @@ import {writeFileSync} from "node:fs";
 import {createHash} from "node:crypto";
 import {execFileSync} from "node:child_process";
 import {versions,trialGeneral} from "../../engine/abilities/h109.ts";
+const growth=process.argv.includes("--laishou");
 const recovery=process.argv.includes("--jieyu");
+assert.ok(!(growth && recovery));
 const root=recovery?".nsh/h109-jieyu/":".nsh/h109/";
 const load=file=>import("../../"+root+file);
 const {identity}=await load("standard/identity.ts");
@@ -12,6 +14,33 @@ const {chooseBotAction,perspective,checkState,legalActions}=await load("engine/i
 const {project,command}=await load("engine/kernel.ts");
 const {sealScenario,definePack}=await load("engine/ruleset/pack.ts");
 const hash=s=>createHash("sha256").update(s).digest("hex");
+
+const {nextVitals}=await load("engine/health.ts");
+function blocked(m,scenario,action,err,trace,owner,v,seed){
+  const cause=err.cause;
+  assert.equal(owner,2);
+  assert.equal(trace.moves.length,42);
+  assert.deepEqual(cause,{seat:owner,hp:1,cap:3,incoming:3,afterHp:1,afterCap:6,life:"alive",
+    changes:Array(3).fill({kind:5,amount:1}),origin:{versionKey:v.versionKey,skillId:"sk-13391",sourceId:"printed",branchId:"base"}});
+  assert.throws(()=>nextVitals({life:0,hp:cause.hp,cap:cause.cap},cause.changes[0]),/Illegal health transition/);
+  const raw=encode(m),restored=restore(scenario,raw);
+  assert.deepEqual(restored.state,m.state);
+  for(const match of [m,restored]){
+    const before=JSON.stringify(match.state);
+    const refused=trySubmit(match,action);
+    assert.equal(refused.accepted,false);
+    assert.equal(refused.reason,err.message);
+    assert.equal(refused.match,match);
+    assert.equal(JSON.stringify(match.state),before);
+    assert.equal(encode(match),raw);
+  }
+  const file=root+"laishou.prefix.ndjson",data=JSON.stringify(trace)+"\n";
+  writeFileSync(file,data);
+  execFileSync(root+"formal/.lake/build/bin/rules",["prefix",file],{stdio:"inherit"});
+  const record={seed,steps:trace.moves.length,uncommitted:cause,saveSha256:hash(raw),prefixSha256:hash(data)};
+  writeFileSync(root+"laishou.json",JSON.stringify(record,null,2)+"\n");
+  return true;
+}
 
 function play(v,seed){
   const base=identity(4),hero=trialGeneral(v.versionKey);
@@ -33,7 +62,11 @@ function play(v,seed){
     const before=JSON.stringify(s);
     assert.equal(trySubmit(m,{...action,at:-1}).accepted,false);
     assert.equal(JSON.stringify(s),before);
-    m=submit(m,action);
+    try{m=submit(m,action)}catch(err){
+      if(!growth || err.message!=="来寿 requires an audited maximum-HP increase")throw err;
+      assert.equal(JSON.stringify(s),before);
+      return blocked(m,scenario,action,err,trace,owner,v,seed);
+    }
     const next=m.state;
     checkState(next);
     assert.equal(JSON.stringify(s),before);
@@ -49,6 +82,7 @@ function play(v,seed){
       events.push({at:next.revision,seq:e.seq,...e.origin});
     }
   }
+  if(growth)throw Error("Missing mandatory prevention");
   if(recovery){
     assert.ok(events.some(e=>e.skillId==="sk-13618"));
     assert.ok(trace.moves.some(m=>m.next.transfers.some(t=>t.src===1 && t.dst===3+4*owner)));
@@ -67,8 +101,8 @@ function play(v,seed){
   return true;
 }
 for(const v of versions){
-  if(recovery?v.versionKey!=="msgs-13582-classic":process.argv[2] && !v.versionKey.includes(process.argv[2]))continue;
-  const seed=({"来敏":7,"SP徐庶":5,"张星彩":4,"孙乾":2})[v.name]??0;
+  if(growth?v.versionKey!=="msgs-13385-classic":recovery?v.versionKey!=="msgs-13582-classic":process.argv[2] && !v.versionKey.includes(process.argv[2]))continue;
+  const seed=({"来敏":growth?0:7,"SP徐庶":5,"张星彩":4,"孙乾":2})[v.name]??0;
   try{assert.equal(play(v,seed),true,v.name+" no observed trigger")}
   catch(e){console.error(v.name,seed,e.stack.slice(0,800));process.exitCode=1}
 }

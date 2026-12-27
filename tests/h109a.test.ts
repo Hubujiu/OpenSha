@@ -2,6 +2,7 @@ import {expect,test} from "nsh/test";
 import {laboratory} from "../standard/lab.ts";
 import {createGame} from "../engine/game.ts";
 import {sealScenario} from "../engine/ruleset/pack.ts";
+import {nextVitals} from "../engine/health.ts";
 import {commit} from "../engine/use.ts";
 import {perspective} from "../engine/view.ts";
 import {emit} from "../engine/zones.ts";
@@ -101,6 +102,27 @@ test("[msgs-13385-classic-sk-13391] 来寿 only fatal damage below nine, direct 
   emit(g,{type:"phase",actor:0,phase:"prepare"});
   expect(laishouDeath(g,g.sequence-1)).toBe(undefined);
   expect(laishouDeath(g,g.sequence)?.kind).toBe("direct-death-required");
+});
+
+test("[msgs-13385-classic-sk-13391] 来寿 reaches nine without entering dying, no forged death",()=>{
+  const g=setup(lai),p=g.players[0];
+  g.prompt=null;
+  for(const cap of [6,9]){
+    g.stack.push({kind:"applyDamage",hit:{kind:"damage",target:0,source:1,nature:"normal",damage:3,spread:false}});
+    expect(laishou(g)).toBe(true);
+    expect(p.maxHp).toBe(cap);
+    expect(p.hp).toBe(3);
+    expect(p.life).toBe("alive");
+    expect(laishouDeath(g,g.sequence)).toBe(undefined);
+    g.turn.phase="prepare";
+    emit(g,{type:"phase",actor:0,phase:"prepare"});
+    const before=JSON.stringify(g);
+    const request=laishouDeath(g,g.sequence);
+    if(cap===6)expect(request).toBe(undefined);
+    else expect(request).toEqual({kind:"direct-death-required",actor:0,source:null,skillId:"sk-13391"});
+    expect(JSON.stringify(g)).toBe(before);
+  }
+  expect(()=>nextVitals({hp:p.hp,cap:p.maxHp,life:0},{kind:4,amount:0})).toThrow();
 });
 
 test("[msgs-13385-classic-sk-13392] 乱群 sealed submissions, simultaneous reveal, gain and restrictions",()=>{

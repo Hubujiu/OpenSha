@@ -69,8 +69,21 @@ export function beforeEffect(g){
   const e=g.stack.at(-1),r=b.bindingB(g);
   // Growth is an unsupported ledger operation. Stop this fork, never let
   // lethal damage through by silently skipping a compulsory prevention.
-  if(g.h109a && e?.kind==="applyDamage" && a.laishou(g))
-    throw Error("来寿 requires an audited maximum-HP increase");
+  if(g.h109a && e?.kind==="applyDamage" && e.hit.target===g.h109a.owner){
+    const seat=e.hit.target,p=g.players[seat],ledger=g.changes[seat];
+    const hp=p.hp,cap=p.maxHp,start=ledger.length,depth=g.stack.length;
+    if(a.laishou(g)){
+      const event=g.events.at(-1);
+      assert.equal(g.stack.length,depth-1);
+      assert.equal(event.type,"skill");
+      assert.equal(event.actor,seat);
+      // Only public vitals and provenance, never the action, cards or fork.
+      throw Error("来寿 requires an audited maximum-HP increase",{cause:{
+        seat,hp,cap,incoming:e.hit.damage,afterHp:p.hp,afterCap:p.maxHp,life:p.life,
+        changes:ledger.slice(start),origin:event.origin
+      }});
+    }
+  }
   if(g.h109a && e?.kind==="attack")a.sidaiCost(g,e.target,null);
   if(g.h109a && e?.kind==="afterDamage")a.sidaiAfter(g);
   if(r && e?.kind==="afterDamage"){

@@ -238,5 +238,44 @@
   "pending": "来寿增上限超出内核授权，种子0至6在该点冻结。种子7只验乱群。直接死亡未接。",
   "integrated": "隔离试验，未注册",
   "independent_review": "待复核",
-  "approved": false
+  "approved": false,
+  "laishouBlockedPrefix": {
+    "seed": 0,
+    "steps": 42,
+    "uncommitted": {
+      "seat": 2,
+      "hp": 1,
+      "cap": 3,
+      "incoming": 3,
+      "afterHp": 1,
+      "afterCap": 6,
+      "life": "alive",
+      "changes": [
+        {
+          "kind": 5,
+          "amount": 1
+        },
+        {
+          "kind": 5,
+          "amount": 1
+        },
+        {
+          "kind": 5,
+          "amount": 1
+        }
+      ],
+      "origin": {
+        "versionKey": "msgs-13385-classic",
+        "skillId": "sk-13391",
+        "sourceId": "printed",
+        "branchId": "base"
+      }
+    },
+    "saveSha256": "6f2fe80f41bf1cec586cd144222c1a2786afc00a836ffbec4d9a7c219830b7d1",
+    "prefixSha256": "a140e356f7327c30ffb29a3d290d813001eebe3c71b0eac94e708ec03344c8a8",
+    "skillRevision": 28222,
+    "skillHtmlSha256": "a2246f2b3eed334df4502a4a40189c0d36c2de2693ff605ba70f36d85bef0eb5",
+    "command": "node tools/h109/run.mjs --laishou",
+    "directDeath": "定向验证准备阶段上限九发出无来源请求，身份内核不支持直接死亡。"
+  }
 }
