@@ -130,6 +130,8 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
       if (target !== p.seat) g.stack.push({ ...e, target, damage: amount, spread: false, propagated: true, ignoreArmor: false });
     }
   }
+  if(e.counsel && e.source!=null && p.hp<=0 && g.players[e.source].general?.versionKey==="msgs-3101-classic")
+    g.stack.push({kind:"h4b2",actor:e.source,stage:"reward",target:p.seat});
   if(g.scenario.training && e.counsel && e.source!=null && p.hp<=0)
     g.stack.push({kind:"counsel",actor:e.source,name:"赏功",target:p.seat});
   dzAfter(g,e,amount);

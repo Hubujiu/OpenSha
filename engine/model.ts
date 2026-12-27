@@ -63,6 +63,7 @@ export interface Player {
   silenced?: boolean;
   resent?:boolean;
   mask?:{name:string;skill:string};
+  h4gift?:readonly {card:number;receiver:number;turn:number;lost:boolean}[];
   yin?:boolean;
   disabled?:readonly Slot[];
   seized?:Loan;
@@ -195,6 +196,7 @@ export type Reply = Extract<Action, { type: "respond" }>;
 import type {H4Step} from "./abilities/h4-pilot.ts";
 
 export type Effect =
+  | import("./abilities/kuai.ts").H4B2Step
   | H4Step
   | Endurance
   | Rage

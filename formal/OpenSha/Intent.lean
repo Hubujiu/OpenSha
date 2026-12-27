@@ -377,7 +377,8 @@ def activate (s : Frame) (p : Person) (name : String) :=
   else if name = "激将" then p.role == 0 && has p name && s.callAllowed
   else !s.flags.contains name &&
     (if name = "木牛流马" then p.treasure && !p.hand.isEmpty
-     else (name == "msgs-2762-classic/sk-2772" && p.general == "msgs-2762-classic" &&
+     else (name == "msgs-3101-classic/sk-3103" && p.general == "msgs-3101-classic" && s.actor == s.owner && s.phase == 3) ||
+       (name == "msgs-2762-classic/sk-2772" && p.general == "msgs-2762-classic" &&
        s.actor == s.owner && (s.people.filter (·.life == 0)).length > 1 && aidSum (p.hand ++ p.equipment)) ||
        (name == "msgs-3986-classic/sk-3987" && p.general == "msgs-3986-classic" &&
        s.actor == s.owner && p.hand.any (fun i => tag (Deck.face i) == 1) &&

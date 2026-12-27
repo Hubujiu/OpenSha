@@ -1,3 +1,4 @@
+import {h4b2Target} from "./abilities/kuai.ts";
 import {markMao} from "./abilities/msgs-2828.ts";
 import {fumanUse} from "./abilities/ma-gift.ts";
 import {jinTao,wuBan} from "./abilities/h109-binding.ts";
@@ -186,6 +187,7 @@ export function beginTarget(g: Game, use: Use) {
   if (!t || t.life === "dead") return;
   const { effect: e } = def(g, use);
   const slash = e.kind === "attack" && e.aim === "other";
+  if(h4b2Target(g,use,t))return;
   if(g.scenario.training && recommend(g,use,t))return;
   if(g.scenario.training && e.kind==="equipment" && beforeEquip(g,use))return;
   if(g.scenario.training && ward(g,g.players[actor],t,use))return;

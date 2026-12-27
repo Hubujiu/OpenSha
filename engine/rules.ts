@@ -1,3 +1,4 @@
+import {h4b2Active} from "./abilities/kuai.ts";
 import {canAid,aidKey} from "./abilities/mi-gift.ts";
 import {canGive,fumanKey} from "./abilities/ma-gift.ts";
 import {h4Actives} from "./abilities/h4-pilot.ts";
@@ -386,6 +387,7 @@ function activeSkills(g: Game, p: Player) {
   const own = p.hand.length + Object.keys(p.equipment).length;
   const ready = (name: string) => has(p, name) && !g.turn.flags.includes(name);
   if(dzCan(g,p))out.push(expel);
+  if(p.general?.versionKey)out.push(...h4b2Active(g,p));
   if(canAid(g,p))out.push(aidKey);
   if(canGive(g,p))out.push(fumanKey);
   if(p.general?.versionKey)out.push(...h4Actives(g,p));

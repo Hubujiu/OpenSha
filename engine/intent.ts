@@ -141,6 +141,7 @@ function activate(s: Frame, p: Person, name: string) {
   }
   if(name==="msgs-3986-classic/sk-3987")return p.general==="msgs-3986-classic" && s.actor===s.owner &&
     p.hand.some(i=>catalog[i][6]===1) && s.people.some((t,i)=>t.life===0 && i!==s.actor && !s.flags.includes("抚蛮/"+i));
+  if(name==="msgs-3101-classic/sk-3103")return p.general==="msgs-3101-classic" && s.actor===s.owner && s.phase===3;
   if(name==="msgs-1065-classic/sk-4656")return p.general==="msgs-1065-classic" && s.actor===s.owner && s.phase===3;
   if(name==="msgs-2153-classic/sk-4658")return p.general==="msgs-2153-classic" && s.actor===s.owner && s.phase===3 && p.hand.length>0 && s.people.some(t=>t!==p && t.life===0 && t.hp>p.hp && t.hand.length>0);
   if(name===musterSkill.key)return p.general===commandHero && !s.pilot.spent && s.actor===s.owner &&

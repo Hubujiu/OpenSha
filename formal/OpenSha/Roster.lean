@@ -45,6 +45,7 @@ def pilot : List Hero := [
   ⟨"msgs-3986-classic","蜀","男",4,["msgs-3986-classic/sk-3987"]⟩,
   ⟨"msgs-2762-classic","蜀","男",3,["msgs-2762-classic/sk-2772","msgs-2762-classic/sk-2773"]⟩,
   ⟨"msgs-2828-classic","魏","男",3,["msgs-2828-classic/sk-2829"]⟩,
+  ⟨"msgs-3101-classic","魏","男",3,["msgs-3101-classic/sk-3102","msgs-3101-classic/sk-3103"]⟩,
   ⟨"msgs-2048-classic","魏","男",3,["msgs-2048-classic/sk-3570","msgs-2048-classic/sk-3572"]⟩,
   ⟨"msgs-1065-classic","魏","男",4,["msgs-1065-classic/sk-4656"]⟩,
   ⟨"msgs-2153-classic","魏","男",3,["msgs-2153-classic/sk-4658","msgs-2153-classic/sk-4660"]⟩,

@@ -1,3 +1,4 @@
+import {h4b2Move} from "./abilities/kuai.ts";
 import { has } from "./abilities/loadout.ts";
 import { dispatch } from "./triggers.ts";
 import type { Game, Player } from "./model.ts";
@@ -24,6 +25,7 @@ export function move(g: Game, id: number, src: number, dst: number, bottom = fal
   if(state?.shown?.card===id && (src===gear(state.actor) ||
     src===hand(state.actor) && !(dst===table && g.scenario.cards[id].family==="装备")))delete state.shown;
   if(src===table && g.veil?.card===id)delete g.veil;
+  h4b2Move(g,id,src,dst);
   g.transfers.push({id,src,dst,bottom});
   if(g.scenario.training && g.turn.number && g.result===null && outside(src)!==outside(dst)){
     const out=outside(dst);
