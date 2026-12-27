@@ -245,7 +245,7 @@ function checkTransfers(before: Frame, next: Frame, c: Command) {
     before.pilot.tag==="loyalty" && before.people[before.actor].general==="msgs-2973-classic" &&
     before.actor===before.owner && before.phase===3 && before.prompt===2 && c.kind===0 &&
     sameList(claims.map(m=>m.id),before.pilot.dodges) &&
-    next.transfers.every(m=>m.src!==deck && m.dst!==deck),"unverified response recovery");
+    next.transfers.every(m=>m.src!==deck && m.dst!==deck),"move "+claims[0].id+" from "+claims[0].src+" to "+claims[0].dst+" (unverified response recovery)");
   }
   for (const m of next.transfers) {
     const recovery=m.src===trash && category(m.dst)===3;
