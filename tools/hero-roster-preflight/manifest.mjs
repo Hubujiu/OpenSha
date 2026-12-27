@@ -248,6 +248,10 @@ export function checkManifest(raw,sha,readBaseline,readCandidate){
      const v=readBaseline("tools/verify.mjs"),line=v.match(/^for\(const driver of (\[.*\])\)$/m);assert.ok(line);assert.equal(readCandidate("tools/verify.mjs"),v.replace(line[0],"for(const driver of "+JSON.stringify([...JSON.parse(line[1]),"h2-yang"])+")"),"mandatory prior drivers exactly preserved");
      const driver=readCandidate("tools/verify-h2-yang.mjs");
      for(const needle of ['run("tools/compare-preflight/probe.mjs");','run("tools/compare-preflight/real-action.mjs");','run("tools/compare-preflight/real-borrow.mjs");','run("tools/compare-preflight/real-borrow.mjs","--seed2");','run("tools/compare-preflight/real-borrow.mjs","--seed12");','run("tools/compare-preflight/real-borrow.mjs","--seed-lightning");','run("tools/compare-preflight/legacy49-wire.mjs");'])assert.ok(driver.includes(needle),needle);
+     if(m.candidate.commit==="39ff1cff2ecb3cb184932a857896755369216a5d"){
+       const legacy=readCandidate("tools/compare-preflight/legacy49-wire.mjs");
+       for(const needle of ['spawnSync(process.execPath,["tools/verify-h4b-chen.mjs","--host-only"]','assert.deepEqual(rows.map(x=>x.seed),[1,2,6]','assert.equal(sha(raw),row.raw','assert.equal(trace.moves.length,row.steps)'])assert.ok(legacy.includes(needle),needle);
+     }
      const main=readCandidate("formal/Main.lean");
      for(const needle of ['unless counts.all (· == 0) do throw "mixed or partial Yang wire fields"','legacy Yang wire cannot contain Yang prompt','legacy Yang wire cannot contain Yang','let frames := #[initial] ++ later','let counts ← frames.mapM wireCount'])assert.ok(main.includes(needle),needle);
      const ts=readCandidate("engine/abilities/yang-borrow-check.ts");
