@@ -1,0 +1,207 @@
+{
+  "schema": "opensha-cumulative-host-preflight/1",
+  "candidate": {
+    "commit": "994fb02d913a9f14b6fe6f8130e1e48f2869d825",
+    "tree": "f58998bec2377517c3cd277e4d8800bcd7d166c8"
+  },
+  "workflow": {
+    "commit": "2d7c3698845261224b86bbf31a0c31657fd98ffc",
+    "run": 52153139131,
+    "job": 161268518852,
+    "status": "success",
+    "previousInvalidWrapper": {
+      "run": 52152958259,
+      "job": 161267927316,
+      "reason": "strict wrapper held old de60 HEAD pin; exited before game; corrected wrapper exact new pin, program tree unchanged"
+    }
+  },
+  "xiu": {
+    "games": [
+      {
+        "version": "msgs-3170-classic",
+        "revision": 27145,
+        "seed": 0,
+        "decline": false,
+        "steps": 210,
+        "result": "主忠",
+        "branches": {
+          "sk-3173/base": 3,
+          "sk-3174/discard": 1,
+          "sk-3174/boost": 2
+        },
+        "midRestores": 13,
+        "offers": 3,
+        "refusals": 0,
+        "payments": 1,
+        "boosts": 2,
+        "saveSHA": "9706063891b49f44c5920a236807172a26449d6f42880ac1ea70a30c056747f4",
+        "traceSHA": "817ece34f7f90dfc374d3764613afae1e7e80307b0bbbcaba2d6d5ca2ee59de0"
+      },
+      {
+        "version": "msgs-3170-classic",
+        "revision": 27145,
+        "seed": 0,
+        "decline": true,
+        "steps": 278,
+        "result": "主忠",
+        "branches": {
+          "sk-3173/base": 2
+        },
+        "midRestores": 5,
+        "offers": 3,
+        "refusals": 3,
+        "payments": 0,
+        "boosts": 0,
+        "saveSHA": "249b94738122f3221d41f798161f79ef2a97c8a30686e9e3a290891ee0c0239e",
+        "traceSHA": "6eab777a7540deaa354c04208828853564644bd7dd1dcbe92d6f521952a24d35"
+      }
+    ],
+    "previousCandidate": "de60d4117991b2e42c372804862fd2826cbba928",
+    "saveAndTraceHashesMatch": true,
+    "timing": {
+      "candidate": "994fb02d913a9f14b6fe6f8130e1e48f2869d825",
+      "hostMilliseconds": 1549,
+      "lean": "not-run",
+      "status": "host-only"
+    }
+  },
+  "lou": {
+    "gameSummary": {
+      "version": "msgs-14393-classic",
+      "seed": 1,
+      "moves": 180,
+      "result": "主忠",
+      "branches": [
+        "sk-14395/first",
+        "sk-14394/replace",
+        "sk-14395/repeat"
+      ],
+      "events": [
+        {
+          "key": "sk-14395/first",
+          "actor": 0,
+          "seq": 17
+        },
+        {
+          "key": "sk-14394/replace",
+          "actor": 0,
+          "seq": 19
+        },
+        {
+          "key": "sk-14395/first",
+          "actor": 0,
+          "seq": 91
+        },
+        {
+          "key": "sk-14395/repeat",
+          "actor": 0,
+          "seq": 97
+        },
+        {
+          "key": "sk-14395/first",
+          "actor": 0,
+          "seq": 164
+        },
+        {
+          "key": "sk-14395/first",
+          "actor": 0,
+          "seq": 223
+        },
+        {
+          "key": "sk-14395/first",
+          "actor": 0,
+          "seq": 264
+        },
+        {
+          "key": "sk-14395/first",
+          "actor": 0,
+          "seq": 308
+        },
+        {
+          "key": "sk-14395/first",
+          "actor": 0,
+          "seq": 369
+        }
+      ],
+      "traceSha256": null,
+      "negativeSha256": null,
+      "negatives": [
+        {
+          "name": "forged-pick",
+          "sha256": null
+        },
+        {
+          "name": "forged-limited-spend",
+          "sha256": null
+        },
+        {
+          "name": "forged-bonus",
+          "sha256": null
+        },
+        {
+          "name": "wrong-private-cost-menu",
+          "sha256": null
+        },
+        {
+          "name": "lost-gained-obligation",
+          "sha256": null
+        },
+        {
+          "name": "third-repeat-forged",
+          "sha256": null
+        }
+      ],
+      "bonusGame": {
+        "seed": 6,
+        "moves": 536,
+        "result": "主忠",
+        "limit": 4,
+        "tested": [
+          {
+            "seed": 2,
+            "taken": true,
+            "accepted": false,
+            "moves": 8
+          },
+          {
+            "seed": 3,
+            "taken": false,
+            "accepted": false,
+            "moves": 199
+          },
+          {
+            "seed": 4,
+            "taken": false,
+            "accepted": false,
+            "moves": 90
+          },
+          {
+            "seed": 5,
+            "taken": false,
+            "accepted": false,
+            "moves": 258
+          },
+          {
+            "seed": 6,
+            "taken": true,
+            "accepted": true,
+            "moves": 536
+          }
+        ],
+        "restoreSha256": "5d1fc484437acf3e517c50fc44163bcc726cdd4d675b38474d09acc1529aa331",
+        "traceSha256": null
+      },
+      "restoreSha256": "74acdf1135d83929c37ba5444b8cd3c08f6a1066ce3fae9f34d417251d5ee854",
+      "hostOnly": true,
+      "leanAccepted": false,
+      "leanNegativeRejected": false,
+      "qualification": "host only; no Lean or hero signoff"
+    },
+    "previousCandidate": "7901d0b07b087a41f24d5d599ad4cb1cc3fea1ed",
+    "entireHostReportMatches": true,
+    "previousReceipt": "16c531692d8310c40da51b6c42099476f4a9742f"
+  },
+  "totalFullTerminalGames": 4,
+  "totalFullTerminalMoves": 1204,
+  "qualification": "Actual host-only; both independent driver assertions retained, no Lean or final hero signoff. Source limits and media approvals remain separate. No deployment or merge."
+}
