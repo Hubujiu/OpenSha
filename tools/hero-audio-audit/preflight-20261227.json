@@ -1,0 +1,55 @@
+{
+  "schema": "opensha-hero-audio-preflight-snapshot/1",
+  "source": "Exact CI-green candidate source blobs loaded in Dot Node24, no audio files read; runtime gaps structural.",
+  "cases": [
+    {
+      "candidate": "2999ca9f18a977707c65e01860bc86d200e77bfd",
+      "pr": 24,
+      "ci": 52110154122,
+      "queueSha256": "f9c98563409a3a359a083fdf25ce5afb67580f2e1c7b0c2b721fae45e9897e43",
+      "mediaSha256": "04a084e211fff92aaeabaf3618ce3e02dfc861a2b783e175729e2fd0ea502109",
+      "appSha256": "837579e0377c67b6f09990d8c57ab2bba76fd17f5d13a34597b210ceb0bda343",
+      "productionCatalogCount": 0,
+      "gaps": [
+        "production-catalog-empty",
+        "derived-granted-source-filter",
+        "non-skill-lifecycle-not-routed",
+        "host-start-receipt-not-found",
+        "pilot-subtitle-sync-not-found"
+      ],
+      "actualHostPlayback": false,
+      "actualDevicePlaybackConfirmed": false,
+      "formalAcceptance": false
+    },
+    {
+      "candidate": "5655410f4e4eae34c961180eecba2e8d5cb45113",
+      "pr": 39,
+      "ci": 52109408877,
+      "queueSha256": "f9c98563409a3a359a083fdf25ce5afb67580f2e1c7b0c2b721fae45e9897e43",
+      "mediaSha256": "3859f6892442be738a11b197e635b875c8aa63a95e151ee8ca5a889d68b4a1bc",
+      "appSha256": "837579e0377c67b6f09990d8c57ab2bba76fd17f5d13a34597b210ceb0bda343",
+      "productionCatalogCount": 0,
+      "gaps": [
+        "production-catalog-empty",
+        "derived-granted-source-filter",
+        "non-skill-lifecycle-not-routed",
+        "host-start-receipt-not-found",
+        "pilot-subtitle-sync-not-found"
+      ],
+      "actualHostPlayback": false,
+      "actualDevicePlaybackConfirmed": false,
+      "formalAcceptance": false
+    }
+  ],
+  "fixtureQueueBlob": "3e95a7e811bdb04e50a61e79937671776f7e69fd",
+  "fixtureTests": {
+    "passed": 14,
+    "kind": "non-musical PCM byte pulse and fake hosts; not actual app/physical playback"
+  },
+  "chromium": {
+    "attempted": true,
+    "result": "not-run",
+    "reason": "Wrapper points to absent /usr/lib/chromium/chromium; Playwright bundled binary absent"
+  },
+  "formalAcceptance": false
+}
