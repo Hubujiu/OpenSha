@@ -5,17 +5,32 @@ import type { Match, Submission } from "../engine/match.ts";
 import type { Action } from "../engine/model.ts";
 import { perspective } from "../engine/view.ts";
 import { identity } from "../standard/identity.ts";
+import { contest,contestById,forms } from "../standard/contest.ts";
+import type { Scenario } from "../engine/cards.ts";
+import { sealScenario } from "../engine/ruleset/pack.ts";
+import type { Contest } from "../engine/contest/types.ts";
 
 export const SAVE_KEY = "opensha.identity.v1";
+export const groups=["身份","对决","军阵","合战","奇局","演阵"];
+export const lineup:Contest[]=[
+  "duel","relay","tandem","surge","pairs","reserves",
+  "squads","command","banner","crossing","fort","race",
+  "landlord","allies","siege","warlord","factions","court",
+  "stratagem","triad","chess","melee","streak","pact",
+  "auction","openFactions","mixedFactions","adaptive","chessLeader","chessWing",
+];
 export const layouts = [4, 5, 6, 7, 8].map(n => identity(n)).concat(identity(8, true))
-  .map(s=>localRulePack === undefined ? s : {...s,rulePack:localRulePack});
-export const layoutName = (index: number) => index === 5 ? "8 人双内" : (4 + index) + " 人";
+  .map(s=>localRulePack === undefined ? s : sealScenario({...s,rulePack:localRulePack}))
+  .concat(lineup.map(key=>contest(key,localRulePack)));
+export const layoutName = (index: number) => index>=6 ? forms[lineup[index-6]][0] :
+  index === 5 ? "8 人双内" : (4 + index) + " 人";
 export const serialize = encode;
+export const layoutIndex=(s:Scenario)=>layouts.findIndex(l=>s.contest ? s.contest===l.contest : s.id===l.id);
 
 export function load(text: string) {
   if (text.length > 12_000_000) throw new Error("Save too large");
   const { scenario } = JSON.parse(text);
-  const layout = layouts.find(l => l.id === scenario);
+  const layout = layouts.find(l => l.id === scenario)??contestById(scenario,localRulePack);
   if (!layout) throw new Error("Unknown save format");
   return restore(layout, text);
 }
@@ -72,6 +87,8 @@ export function draftBots(m: Match) {
   return m;
 }
 
-export function startTable(index: number, seed: number) {
-  return draftBots(newMatch(layouts[index], seed));
+export function startTable(index: number, seed: number,opener=0) {
+  const game=layouts[index];
+  if(opener && game.contest!=="auction")throw new Error("Unexpected bid");
+  return draftBots(newMatch(opener?contest("auction",localRulePack,opener):game, seed));
 }

@@ -47,48 +47,48 @@ def owned (p : Person) := p.privateCards ++ p.delays
 def alive (p : Person) := p.life != 2
 def vitals (p : Person) : Health.Vitals := ⟨p.hp,p.cap,p.life⟩
 
-def loadout (p : Person) : Bool :=
+def loadout (p : Person) (rs : List Conversions.Receipt) : Bool :=
   (p.slots == p.equipment.map Deck.gear) && decide p.slots.Nodup &&
   decide ("" ∉ p.slots) && (p.treasure == p.slots.contains "treasure") &&
-  (p.delays.zip p.delayKinds).all (fun d => Deck.properDelay d.1 d.2) &&
+  (p.delays.zip p.delayKinds).all (fun d => Conversions.delay rs d.1 d.2) &&
   (p.general == "" || Roster.names.contains p.general) && (p.base == Roster.base p.general)
 
-structure Loadout (p : Person) : Prop where
+structure Loadout (p : Person) (rs : List Conversions.Receipt) : Prop where
   correspondence : p.slots = p.equipment.map Deck.gear
   unique : p.slots.Nodup
   equipped : "" ∉ p.slots
   treasure : p.treasure = p.slots.contains "treasure"
-  delay : ∀ pair ∈ p.delays.zip p.delayKinds, Deck.properDelay pair.1 pair.2 = true
+  delay : ∀ pair ∈ p.delays.zip p.delayKinds, Conversions.delay rs pair.1 pair.2 = true
   known : p.general = "" ∨ p.general ∈ Roster.names
   base : p.base = Roster.base p.general
 
-theorem loadout_iff (p : Person) : p.loadout = true ↔ p.Loadout := by
+theorem loadout_iff (p : Person) (rs : List Conversions.Receipt) : p.loadout rs = true ↔ p.Loadout rs := by
   simp only [loadout, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, Bool.or_eq_true,
     List.contains_iff, decide_eq_true_eq, and_assoc]
   constructor
   · rintro ⟨a,b,c,d,e,f,g⟩; exact ⟨a,b,c,d,e,f,g⟩
   · rintro ⟨a,b,c,d,e,f,g⟩; exact ⟨a,b,c,d,e,f,g⟩
 
-def check (p : Person) (res : Nat) : Bool :=
+def check (p : Person) (res : Nat) (rs : List Conversions.Receipt) : Bool :=
   decide (person.code.eval [p.hp,p.cap,p.life,p.owned.length,bit p.flags,bit p.pending,
     res,p.role,p.storage.length,bit p.treasure] = 1) &&
   (p.won == decide (winner.code.eval [res,p.role,p.life] = 1)) &&
-  (p.delays.length == p.delayKinds.length) && decide p.delayKinds.Nodup && p.loadout
+  (p.delays.length == p.delayKinds.length) && decide p.delayKinds.Nodup && p.loadout rs
 
-def Safe (p : Person) (res : Nat) : Prop :=
+def Safe (p : Person) (res : Nat) (rs : List Conversions.Receipt) : Prop :=
   PersonOK p.hp p.cap p.life p.owned.length (bit p.flags) (bit p.pending) res p.role
     p.storage.length (bit p.treasure) ∧
   (p.won = true ↔ Won res p.role p.life) ∧
-  p.delays.length = p.delayKinds.length ∧ p.delayKinds.Nodup ∧ p.Loadout
+  p.delays.length = p.delayKinds.length ∧ p.delayKinds.Nodup ∧ p.Loadout rs
 
-theorem check_iff (p : Person) (res : Nat) : p.check res = true ↔ p.Safe res := by
+theorem check_iff (p : Person) (res : Nat) (rs : List Conversions.Receipt) : p.check res rs = true ↔ p.Safe res rs := by
   simp only [check, Safe, Bool.and_eq_true, decide_eq_true_eq, person_iff, beq_iff_eq, loadout_iff,
     and_assoc]
   have b := Bool.eq_iff_iff (a := p.won) (b := decide (winner.code.eval [res,p.role,p.life] = 1))
   simp only [decide_eq_true_eq, winner_iff] at b
   rw [b]
 
-theorem equipment_only {p : Person} {res id : Nat} (ok : p.Safe res)
+theorem equipment_only {p : Person} {res id : Nat} {rs : List Conversions.Receipt} (ok : p.Safe res rs)
     (h : id ∈ p.equipment) : Deck.gear id ≠ "" := by
   have l := ok.2.2.2.2
   intro eq
@@ -96,7 +96,7 @@ theorem equipment_only {p : Person} {res id : Nat} (ok : p.Safe res)
   rw [l.correspondence]
   exact List.mem_map.mpr ⟨id,h,eq⟩
 
-theorem storage_backed {p : Person} {res : Nat} (ok : p.Safe res)
+theorem storage_backed {p : Person} {res : Nat} {rs : List Conversions.Receipt} (ok : p.Safe res rs)
     (h : p.storage ≠ []) : ∃ id ∈ p.equipment, Deck.gear id = "treasure" := by
   have l := ok.2.2.2.2
   have stored := ok.1.2.1
@@ -107,7 +107,7 @@ theorem storage_backed {p : Person} {res : Nat} (ok : p.Safe res)
   rw [l.treasure,l.correspondence,List.contains_iff,List.mem_map] at has
   exact has
 
-theorem dead_has_no_cards {p : Person} {res : Nat} (ok : p.Safe res) (dead : p.life = 2) :
+theorem dead_has_no_cards {p : Person} {res : Nat} {rs : List Conversions.Receipt} (ok : p.Safe res rs) (dead : p.life = 2) :
     p.hand = [] ∧ p.equipment = [] ∧ p.storage = [] ∧ p.delays = [] ∧ p.flags = false := by
   have h := dead_empty ok.1 (by omega)
   simp only [owned, privateCards, List.length_append, bit] at h
@@ -115,13 +115,13 @@ theorem dead_has_no_cards {p : Person} {res : Nat} (ok : p.Safe res) (dead : p.l
   have f : p.flags = false := by cases hb : p.flags <;> simp_all
   exact ⟨by omega, by omega, by omega, by omega, f⟩
 
-theorem living_hp {p : Person} {res : Nat} (ok : p.Safe res) (alive : p.life = 0) :
+theorem living_hp {p : Person} {res : Nat} {rs : List Conversions.Receipt} (ok : p.Safe res rs) (alive : p.life = 0) :
     1 ≤ p.hp ∧ p.hp ≤ p.cap := by
   have h := ok.1
   unfold PersonOK at h
   omega
 
-theorem dying_is_suspended {p : Person} (ok : p.Safe 0) (dying : p.life = 1) :
+theorem dying_is_suspended {p : Person} {rs : List Conversions.Receipt} (ok : p.Safe 0 rs) (dying : p.life = 1) :
     p.hp ≤ 0 ∧ 0 < p.cap ∧ p.pending = true := by
   have h := dying_has_rescue ok.1 (by omega) rfl
   simpa [bit] using h
@@ -162,6 +162,7 @@ structure Frame where
   flags : List String
   callAllowed : Bool
   slashReply : Nat
+  aidedTarget : Nat
   followUps : List Nat
   transfers : List Routing.Move
   initialOrder : List Nat
@@ -170,6 +171,7 @@ structure Frame where
   anchor : Nat
   extra : Bool
   extras : List Nat
+  receipts : List Conversions.Receipt
   windows : List Windows.Window
   keji : Bool
   deaths : List Death
@@ -195,6 +197,49 @@ def activeLife (s : Frame) := (s.people[s.actor]?.map Person.life).getD 3
 def activeHand (s : Frame) := (s.people[s.actor]?.map Person.hand).getD []
 def activeHP (s : Frame) := (s.people[s.actor]?.map Person.hp).getD 0
 
+def rulesView (s : Frame) : Ruleset.View :=
+  let players := s.people.map fun p =>
+    Ruleset.PublicSeat.mk p.alive p.hp p.cap p.hand.length p.general
+      (p.equipment.map Deck.face) p.status.linked p.status.faceDown ""
+      (((Roster.lookup p.general).map (·.skills)).getD []) false
+  ⟨players,s.owner,s.turn,s.extra,s.ruleMarks,s.result != 0,
+    s.draw.length + s.discard.length,s.resolving,s.extras⟩
+
+/-- At least one card for the mandatory identity discard. This keeps
+the last-hand reaction out of the countdown. No cap is applied to damage. -/
+def baseAllowance (s : Frame) : Int :=
+  let base := s.activeHP.toNat
+  if s.book.any (·.point == "@handLimit") then
+    let e := Ruleset.Signal.mk "@handLimit" s.actor none "" "" base none
+    Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length) s.rulesView e ⟨1,65535⟩ base
+  else base
+
+def handGate (s : Frame) (point : String) (id : Nat) (initial : Bool) :=
+  if s.book.any (·.point == point) then
+    let c := Deck.card id
+    let family := ["基本","锦囊","延时","装备"][c.family]?.getD ""
+    let e := Ruleset.Signal.mk point s.actor none c.name family initial.toNat none
+    decide (Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length) s.rulesView e
+      ⟨0,1⟩ initial.toNat = 1)
+  else initial
+
+def exempt (s : Frame) (id : Nat) := s.handGate "@ignoredHand" id false
+def removable (s : Frame) (id : Nat) := !s.exempt id && s.handGate "@discardable" id true
+def choices (s : Frame) := s.activeHand.filter s.removable
+
+/-- Exempt cards do not count towards excess. Protected cards count,
+but can never create a debt larger than the available payment set. -/
+def allowance (s : Frame) : Int :=
+  max (s.baseAllowance + (s.activeHand.filter s.exempt).length)
+    ((s.activeHand.length : Int) - s.choices.length)
+
+theorem allowance_positive (s : Frame) (live : 0 < s.activeHP) : 1 ≤ s.allowance := by
+  suffices h : 1 ≤ s.baseAllowance by unfold allowance; omega
+  unfold baseAllowance
+  split
+  · exact Ruleset.Modifiers.distance_positive _ _ _ _ _ (by decide) _
+  · dsimp; omega
+
 def validRoles (s : Frame) : Bool :=
   decide (layout.code.eval [s.people.length,s.roles.count 0,s.roles.count 1,
     s.roles.count 2,s.roles.count 3,s.firstRole] = 1)
@@ -202,7 +247,7 @@ def validResult (s : Frame) : Bool :=
   decide (outcome.eval [s.lordAlive,s.live.length,s.livingRole 2,s.livingRole 3] = s.result)
 def validBoundary (s : Frame) : Bool :=
   decide (boundary.code.eval [s.phase,s.owner,s.turn,s.people.length,s.prompt,s.actor,
-    s.activeLife,s.count,s.activeHand.length,s.activeHP,s.depth,s.resolving.length,s.result] = 1)
+    s.activeLife,s.count,s.activeHand.length,s.allowance,s.depth,s.resolving.length,s.result] = 1)
 
 /-- During the simultaneous hidden draft, inputs are serialized in seat
 order. Each seat has three disjoint candidates, and no cards are dealt yet. -/
@@ -247,7 +292,7 @@ theorem validDemand_iff (s : Frame) : s.validDemand = true ↔ s.DemandOK := by
   by_cases reply : s.prompt = 5 <;> by_cases rescue : s.demand = 4 <;>
     simp [validDemand,DemandOK,reply,rescue]
 
-def owed (s : Frame) := (Rules.overflow.eval [s.activeHand.length,s.activeHP]).toNat
+def owed (s : Frame) := (Rules.overflow.eval [s.activeHand.length,s.allowance]).toNat
 def canSkip (s : Frame) : Bool :=
   (s.people[s.actor]?.map (fun p => Roster.has p.general "克己")).getD false &&
     !s.flags.contains "usedAttack"
@@ -257,34 +302,32 @@ def contextOK (s : Frame) : Prop :=
    else 0 < s.round ∧ s.anchor < s.people.length ∧ (s.extra = true ∨ s.owner = s.anchor)) ∧
   (∀ i ∈ s.extras, i < s.people.length) ∧ (s.result ≠ 0 → s.extras = []) ∧
   (s.usage.pending = true → (s.prompt = 2 ∨ s.prompt = 5) ∧ s.usage.wine = false ∧
-    ∃ i ∈ s.resolving, Deck.face i = "酒") ∧
+    ∃ i ∈ s.resolving, Conversions.recognizes s.receipts i "酒" = true) ∧
   (s.usage.pending = true ∨ s.usage.wine = true → s.usage.drank = true) ∧
   (s.slashReply = 0 ∨ ((s.slashReply = 1 ∨ s.slashReply = 2) ∧ s.demand = 2)) ∧
+  (if s.slashReply = 1 then s.aidedTarget < s.people.length ∧ s.aidedTarget ≠ s.owner
+    else s.aidedTarget = 0) ∧
   (∀ i ∈ s.followUps, i < s.count ∧ s.prompt = 2) ∧
   (s.keji = true → s.prompt = 2 ∧ s.actor = s.owner ∧ s.phase = 3 ∧ s.count = 2 ∧
     s.canSkip = true ∧ 0 < s.owed ∧ s.followUps = [] ∧ s.activeLife = 0 ∧ s.resolving = [])
 
 instance (s : Frame) : Decidable s.contextOK := by unfold contextOK; infer_instance
 
-def windowsOK (s : Frame) := Windows.validate s.windows s.owner s.demand s.actor s.patient
+def windowsOK (s : Frame) := Windows.validate s.receipts s.windows s.owner s.demand s.actor s.patient
   s.result s.resolving (s.people.map Person.pending)
-
-def rulesView (s : Frame) : Ruleset.View :=
-  let players := s.people.map fun p =>
-    Ruleset.PublicSeat.mk p.alive p.hp p.cap p.hand.length p.general
-      (p.equipment.map Deck.face) p.status.linked p.status.faceDown
-  ⟨players,s.owner,s.turn,s.extra,s.ruleMarks,s.result != 0,
-    s.draw.length + s.discard.length,s.resolving,s.extras⟩
 
 def Registered (s : Frame) :=
   Ruleset.approved s.book = true ∧ s.ruleMarks.Nodup ∧
-  ∀ m ∈ s.ruleMarks, m.owner < s.people.length
+  (∀ m ∈ s.ruleMarks, m.owner < s.people.length) ∧
+  (s.revision = 0 → s.receipts = []) ∧ (s.receipts.map (·.id)).Nodup ∧
+  ∀ r ∈ s.receipts, r.kind ≤ 6 ∧ (r.id ∈ s.resolving ∨
+    ∃ p ∈ s.people, (r.id,r.kind) ∈ p.delays.zip p.delayKinds)
 
 instance (s : Frame) : Decidable s.Registered := by unfold Registered; infer_instance
 
 def check (s : Frame) : Bool :=
   Cards.check 162 s.cards && s.validRoles && s.validResult && s.validBoundary &&
-  s.people.all (·.check s.result) && decide s.market.Nodup &&
+  s.people.all (·.check s.result s.receipts) && decide s.market.Nodup &&
   s.market.all (fun i => s.resolving.contains i) && s.validDraft && s.validDemand && decide s.contextOK && s.windowsOK && decide s.Registered
 
 def RolesOK (s : Frame) := LayoutSpec s.people.length (s.roles.count 0) (s.roles.count 1)
@@ -292,7 +335,7 @@ def RolesOK (s : Frame) := LayoutSpec s.people.length (s.roles.count 0) (s.roles
 def ResultOK (s : Frame) :=
     Identity.result s.lordAlive s.live.length (s.livingRole 2) (s.livingRole 3) = s.result
 def PromptOK (s : Frame) := BoundaryOK s.phase s.owner s.turn s.people.length s.prompt s.actor
-    s.activeLife s.count s.activeHand.length s.activeHP s.depth s.resolving.length s.result
+    s.activeLife s.count s.activeHand.length s.allowance s.depth s.resolving.length s.result
 
 /-- This specification uses lists/permutations and propositions. It does
 not define safety by reference to the return value of the checker. -/
@@ -301,13 +344,13 @@ structure Safe (s : Frame) : Prop where
   roles : s.RolesOK
   outcome : s.ResultOK
   prompt : s.PromptOK
-  seats : ∀ p ∈ s.people, p.Safe s.result
+  seats : ∀ p ∈ s.people, p.Safe s.result s.receipts
   marketUnique : s.market.Nodup
   marketInside : ∀ i ∈ s.market, i ∈ s.resolving
   draft : s.DraftOK
   reply : s.DemandOK
   context : s.contextOK
-  windows : Windows.Safe s.windows s.owner s.demand s.actor s.patient s.result s.resolving
+  windows : Windows.Safe s.receipts s.windows s.owner s.demand s.actor s.patient s.result s.resolving
     (s.people.map Person.pending)
   registry : s.Registered
 

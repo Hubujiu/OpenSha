@@ -1,12 +1,33 @@
+import { freeThunder,heartStrike } from "./abilities/filters.ts";
+import { dragon } from "./abilities/soul.ts";
+import { adviseTogether,wisdom } from "./abilities/slots.ts";
+import { recommend } from "./abilities/counsel.ts";
+import { afterPledge } from "./abilities/writ.ts";
+import { onThreat } from "./abilities/honor.ts";
+import { afterUse,beforeEquip,recordFamily } from "./abilities/study.ts";
+import { afterStrike } from "./abilities/authority.ts";
+import { answer } from "./responses.ts";
+import { insist,offerStance,rememberUse,barred } from "./abilities/vows.ts";
+import { ward } from "./abilities/inquiry.ts";
+import { canTake,counterable as allowsCounter } from "./ruleset/permissions.ts";
+import { fervor,indulge,seekAid } from "./abilities/awakening.ts";
+import { uponAttack,uponSelection } from "./abilities/control.ts";
 import { statusChange } from "./status.ts";
 import { isBlack } from "./cards.ts";
 import type { Seat } from "./cards.ts";
 import { deck, table, delay, move, processCard } from "./movement.ts";
 import { spend } from "./usage.ts";
+import { adapt,isLord } from "./contest/events.ts";
+import { guardTarget } from "./traits.ts";
+import { doubleDodge,eligible,printed } from "./abilities/filters.ts";
+import { bow } from "./abilities/reactions.ts";
 import { heal } from "./damage.ts";
 import { useTimings } from "./model.ts";
 import type { Effect, Game, Option, Use } from "./model.ts";
-import { canDuel, seatOrder, distance, has, item, reach } from "./rules.ts";
+import { canDuel, extraSlash, slashBudget, seatOrder, distance, has, item, attackRange, publicName } from "./rules.ts";
+import { blocksRaid,openRaid } from "./abilities/invasion.ts";
+import { dispatch } from "./triggers.ts";
+import { listens,resolveQuery } from "./ruleset/core.ts";
 import { def, detach, draw, emit, equip, pick, remove, takeTop, trace } from "./zones.ts";
 
 function targets(g: Game, u: Use) {
@@ -21,30 +42,69 @@ function targets(g: Game, u: Use) {
 }
 
 /** Schedule one use, with a single cost even when several targets react. */
-export function commit(g: Game, input: Use, active = true, payer = input.actor, counted = active) {
+export function commit(g: Game, input: Use, active = true, payer = input.actor, counted = active, prepaid=false) {
+  if(prepaid && (!g.scenario.training || g.oath?.actor!==payer || g.oath.card!==input.card ||
+      input.materials || !g.resolving.includes(input.card)))throw Error("Missing declaration cost");
+  if(g.scenario.training && insist(g,input,active,payer,counted))return;
   const { actor, card } = input;
   const p = g.players[actor], owner = g.players[payer];
   const { effect: e } = def(g, input);
   const u = { ...input };
-  if (e.kind === "wine" && !u.rescuing) spend(g,"drink");
+  if(g.scenario.training && dragon(g,owner,u))u.bonus=(u.bonus??0)+1;
+  if(e.kind==="attack" && e.aim==="other" && listens(g.rules.rules,"@nature")){
+    const choices=["normal","fire","thunder"] as const,c=def(g,u);
+    u.element=choices[resolveQuery(g,{point:"@nature",actor,target:null,name:c.name,family:c.family??"",
+      amount:choices.indexOf(e.nature),card:null},0,2)];
+  }
+  if (e.kind === "wine" && !u.rescuing) spend(g,"drink",card);
   const physical = input.materials ?? [card];
+  if(g.scenario.training && actor===payer && e.kind==="attack" && e.aim==="other" &&
+      !input.materials && heartStrike(g,p,card)){
+    u.unanswerable=true;
+    counted=false;
+    emit(g,{type:"skill",actor,name:"武神"});
+  }
   if (e.kind === "attack" && e.limited && g.turn.seat === actor) {
-    const unlimited = has(p,"咆哮") ||
-      (!physical.includes(p.equipment.weapon!) && item(g,p,"weapon") === "诸葛连弩");
-    const bonus = spend(g,!counted ? "forced" : unlimited ? "unlimited" : "attack");
-    if (bonus) u.bonus = bonus;
+    const price=physical.length>1?physical:physical[0];
+    if(g.scenario.training && e.nature==="thunder" && freeThunder(g,p,price))counted=false;
+    const budget=slashBudget(g,p,price);
+    const over=counted && !budget.unlimited && g.turn.attacks>=budget.limit;
+    if(over && (input.target==null || ![input.target,...input.extra??[]].every(t=>
+        extraSlash(g,p,def(g,input),t,price))))throw Error("Attack quota exhausted");
+    const bonus = spend(g,!counted ? "forced" : over || budget.extended ? "unlimited" : "attack");
+    if (bonus) u.bonus = (u.bonus??0)+bonus;
+    if(g.scenario.contest==="siege" && g.turn.round>=3 && g.turn.attacks===1 && counted)
+      u.bonus=(u.bonus??0)+1;
+    if(g.scenario.contest==="stratagem" && g.turn.flags.includes("蓄锐") && !g.turn.flags.includes("已蓄锐")) {
+      u.empowered=true;
+      g.turn.flags.push("已蓄锐");
+    }
     if (g.turn.phase === "play") g.turn.flags.push("usedAttack");
   }
   if (active) g.stack.push({ kind: "resume" });
   const silver = payer !== g.turn.seat && item(g,owner,"weapon") === "银月枪" && physical.length > 0 &&
-    physical.every(id => owner.hand.includes(id) && isBlack(g.scenario.cards[id]));
+    physical.every(id => (prepaid || owner.hand.includes(id)) && isBlack(printed(g,owner,id)));
   for (const id of physical) {
     g.stack.push({ kind: "settle", card: id });
-    g.resolving.push(id);
+    if(!prepaid)g.resolving.push(id);
+  }
+  if(g.scenario.training){
+    afterPledge(g,p,physical);
+    if(recordFamily(g,p,u)){
+      u.study=true;
+      if(e.kind!=="equipment")afterUse(g,u);
+    }
+    if(e.kind==="invasion")openRaid(g,u);
+    afterStrike(g,p,u);
   }
   g.stack.push({ kind: "time", point: useTimings[11], use: u });
   if (e.kind === "wine" && !u.rescuing) g.stack.push({kind:"closeDrink"});
-  const list = targets(g, u);
+  const selected=targets(g,u);
+  const list=g.scenario.training ? selected.filter(t=>eligible(g,u,def(g,u),t)) : selected;
+  if(g.scenario.training){
+    if(list.length>1)u.chosen=list.slice();
+    rememberUse(g,u,list);
+  }
   if (e.kind === "harvest") {
     for (const _ of list) {
       const id = takeTop(g);
@@ -61,9 +121,20 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   for (const point of useTimings.slice(2, 6).reverse()) {
     for (const use of reversed) g.stack.push({ kind: "time", point, use });
   }
+  if(g.scenario.training){
+    uponSelection(g,p,u,list);
+    onThreat(g,p,u,list);
+    adviseTogether(g,u,list);
+    wisdom(g,p,u);
+    fervor(g,p,u,list);
+    if(e.kind==="attack" && e.aim==="other")seekAid(g,owner);
+  }
   if (silver) g.stack.push({ kind: "silver", actor: payer });
   for (const point of useTimings.slice(0, 2).reverse()) g.stack.push({ kind: "time", point, use: u });
-  for (const id of physical) move(g,id,detach(g,owner,id),table);
+  if(g.contest)adapt(g,owner,physical);
+  if(g.scenario.training && has(owner,"急袭") && u.as==="顺手牵羊" && owner.fields?.includes(card))
+    emit(g,{type:"skill",actor,name:"急袭"});
+  if(!prepaid)for (const id of physical) move(g,id,detach(g,owner,id,id===physical[0]),table);
   emit(g, { type: "play", actor, card, target: u.target, as: u.as, extra: u.extra });
 }
 
@@ -73,16 +144,25 @@ export function beginTarget(g: Game, use: Use) {
   if (!t || t.life === "dead") return;
   const { effect: e } = def(g, use);
   const slash = e.kind === "attack" && e.aim === "other";
+  if(g.scenario.training && recommend(g,use,t))return;
+  if(g.scenario.training && e.kind==="equipment" && beforeEquip(g,use))return;
+  if(g.scenario.training && ward(g,g.players[actor],t,use))return;
+  if(slash && g.scenario.training && offerStance(g,g.players[actor],t,use))return;
+  if(slash && g.scenario.training && uponAttack(g,g.players[actor],use,t))return;
+  if(slash && g.scenario.training && bow(g,use,t))return;
+  if(slash && g.scenario.training && guardTarget(g,use,t))return;
   if (slash && !use.checkedRedirect && has(t, "流离")) {
     const options: Option[] = [];
     const next = { ...use, checkedRedirect: true };
     for (const cost of [...t.hand,...Object.values(t.equipment)]) {
-      const range = t.equipment.weapon === cost ? g.scenario.baseRange : reach(g.scenario,t);
+      const range = attackRange(g,t,cost);
       for (const other of g.players) {
         if (other.seat === actor || other === t || !canDuel(other) || use.extra?.includes(other.seat)) continue;
+        if(g.scenario.training && use.chosen?.includes(other.seat))continue;
+        if(g.scenario.training && barred(g,actor,other.seat) && !use.insist)continue;
         const dist = distance(g,t.seat,other.seat,cost);
         if (dist > range) continue;
-        options.push({ label: g.scenario.cards[cost].name + " → " + other.general?.name, card: cost, target: other.seat, priority: 1,
+        options.push({ label: g.scenario.cards[cost].name + " → " + publicName(other), card: cost, target: other.seat, priority: 1,
           steps: [{ kind: "logSkill", actor: t.seat, name: "流离" }, { kind: "discard", actor: t.seat, card: cost },
             { kind: "target", use: { ...next, target: other.seat } }] });
       }
@@ -92,7 +172,8 @@ export function beginTarget(g: Game, use: Use) {
       return;
     }
   }
-  if (slash && !use.checkedWeapon && item(g,g.players[actor],"weapon") === "雌雄双股剑" &&
+  if(slash && g.scenario.training && indulge(g,use,t))return;
+  if (slash && !use.checkedWeapon && !t.concealed && !g.players[actor].concealed && item(g,g.players[actor],"weapon") === "雌雄双股剑" &&
     t.general?.gender !== g.players[actor].general?.gender && g.players[actor].life === "alive") {
     g.stack.push({ kind: "target", use: { ...use, checkedRedirect: true, checkedWeapon: true } });
     pick(g, actor, "雌雄双股剑", [{ label: "发动", priority: 1, steps: [{ kind: "twin", source: actor, target: t.seat }] },
@@ -111,13 +192,14 @@ export function validateTarget(g: Game, use: Use) {
   const slash = e.kind === "attack" && e.aim === "other";
   const armor = slash && item(g, g.players[actor], "weapon") === "青釭剑" ? null : item(g, t, "armor");
   const material = use.materials ?? [card];
-  if ((armor === "仁王盾" && slash && material.length > 0 && material.every(id => isBlack(g.scenario.cards[id]))) ||
-      (armor === "藤甲" && (e.kind === "invasion" || (e.kind === "attack" && e.nature === "normal")))) {
+  if ((g.scenario.training && e.kind==="invasion" && blocksRaid(t)) ||
+      (armor === "仁王盾" && slash && material.length > 0 && material.every(id => isBlack(printed(g,g.players[actor],id)))) ||
+      (armor === "藤甲" && (e.kind === "invasion" || (e.kind === "attack" && (use.element??e.nature) === "normal")))) {
     emit(g, { type: "immune", actor: t.seat, card, as: use.as });
     return;
   }
-  if (counterable || use.judging) {
-    const seats = seatOrder(g, g.turn.seat).filter(s => g.scenario.identity || s !== actor);
+  if (!use.insist && (counterable || use.judging) && allowsCounter(g,actor,target,def(g,use),use.judging)) {
+    const seats = seatOrder(g, g.turn.seat).filter(s => g.scenario.identity || g.contest || s !== actor);
     g.stack.push({ kind: "counter", use, cancelled: false, seats });
   } else g.stack.push({ kind: "perform", use });
   g.stack.push({ kind: "time", point: useTimings[7], use });
@@ -131,9 +213,10 @@ export function zoneOptions(g: Game, actor: Seat, target: Seat, obtain: boolean,
   const options: Option[] = [];
   // Obtaining a card puts it in the receiver's hand. Its current hand
   // cannot also be the source, even after self-inflicted damage.
-  if (t.hand.length && (!obtain || actor !== target)) options.push(option(null, "随机手牌", 3));
-  for (const id of Object.values(t.equipment)) options.push(option(id, g.scenario.cards[id].name, 4));
-  if (includeDelays) for (const d of t.delays) options.push(option(d.card, "判定 · " + def(g, d).name, 1));
+  const eligible=(id:number|null)=>canTake(g,actor,target,obtain,id);
+  if (t.hand.length && (!obtain || actor !== target) && eligible(null)) options.push(option(null, "随机手牌", 3));
+  for (const id of Object.values(t.equipment)) if(eligible(id)) options.push(option(id, g.scenario.cards[id].name, 4));
+  if (includeDelays) for (const d of t.delays) if(eligible(d.card)) options.push(option(d.card, "判定 · " + def(g, d).name, 1));
   return options;
 }
 
@@ -150,8 +233,8 @@ export function applyCard(g: Game, u: Use) {
   const e = def(g, u).effect;
   if (t.life === "dead") return;
   if (u.rescuing) {
-    const bonus = t.role === "主公" && has(t,"救援") && t !== p && p.general?.faction === "吴";
-    if (t.life === "dying") heal(g,t,(e.kind === "recover" ? e.amount : 1) + Number(bonus));
+    const bonus = isLord(g,t) && has(t,"救援") && t !== p && !p.concealed && p.general?.faction === "吴";
+    if (t.life === "dying") heal(g,t,(e.kind === "recover" ? e.amount + (u.bonus??0) : 1) + Number(bonus));
     return;
   }
   if (u.judging) {
@@ -165,9 +248,11 @@ export function applyCard(g: Game, u: Use) {
       const bonus = (u.bonus ?? 0) + Number(slash && weapon === "古锭刀" && !t.hand.length)
         + Number(slash && g.turn.seat === actor && g.turn.flags.includes("裸衣"));
       const strike: Effect = { kind: "attack", source: actor, target: t.seat, card, damage: e.amount + bonus,
-        nature: e.nature, ignoreArmor: slash && weapon === "青釭剑", needed: slash && has(p, "无双") ? 2 : 1,
+        nature: u.element??e.nature, ignoreArmor: slash && weapon === "青釭剑",
+        needed: (slash && (has(p,"无双") || (g.scenario.training && doubleDodge(p,t))) ? 2 : 1)+Number(!!u.empowered),
         as: u.as, materials: u.materials };
-      if (slash && has(p, "铁骑")) {
+      if(u.insist || slash && u.unanswerable)g.stack.push({kind:"hit",attack:strike});
+      else if (slash && has(p, "铁骑")) {
         pick(g, actor, "铁骑", [
           { label: "判定", priority: 2, steps: [{ kind: "judgeStart", judge: { actor, reason: "铁骑", attack: strike } }] },
           { label: "放弃", steps: [strike] },
@@ -175,13 +260,14 @@ export function applyCard(g: Game, u: Use) {
       } else g.stack.push(strike);
       break;
     }
-    case "recover": heal(g, p, e.amount); break;
+    case "recover": heal(g, p, e.amount+(u.bonus??0)); break;
     case "wine": spend(g,"resolve"); break;
     case "program": trace(g,{point:"卡牌效果",actor,card,target,as:u.as}); break;
     case "draw": draw(g, p, e.amount); break;
     case "invasion":
     case "challenge":
-      g.stack.push({ kind: "duel", source: actor, target: t.seat, card, invasion: e.kind === "invasion",
+      if(u.insist)answer(g,{kind:"duel",actor:t.seat,source:actor,card,invasion:e.kind==="invasion"},null);
+      else g.stack.push({ kind: "duel", source: actor, target: t.seat, card, invasion: e.kind === "invasion",
         needed: e.kind === "challenge" && has(p, "无双") ? 2 : 1 });
       break;
     case "massHeal": heal(g, t, 1); break;
@@ -196,8 +282,19 @@ export function applyCard(g: Game, u: Use) {
       pick(g, t.seat, "火攻 · 展示手牌", t.hand.map(id => ({ label: g.scenario.cards[id].name, card: id,
         steps: [{ kind: "show", actor: t.seat, source: actor, card: id, cause: card }] })));
       break;
-    case "borrow": g.stack.push({ kind: "borrow", actor: t.seat, source: actor, target: u.extra![0] }); break;
+    case "borrow": {
+      const request={kind:"borrow" as const,actor:t.seat,source:actor,target:u.extra![0]};
+      if(u.insist)answer(g,request,null);
+      else g.stack.push(request);
+      break;
+    }
     case "status":
+      if(g.scenario.training && e.flag==="linked" && t.linked && has(t,"结营")){
+        emit(g,{type:"skill",actor:t.seat,name:"结营"});break;
+      }
+      if(g.scenario.training && e.flag==="linked" && !t.linked && has(t,"谦节")){
+        emit(g,{type:"skill",actor:t.seat,name:"谦节"});break;
+      }
       if (e.flag === "linked") statusChange(g,t,"chain",card);
       else t.faceDown = !t.faceDown;
       emit(g, { type: e.flag === "linked" ? "link" : "flip", actor: t.seat, active: t[e.flag] });
@@ -206,6 +303,7 @@ export function applyCard(g: Game, u: Use) {
       remove(g.resolving, card);
       move(g,card,table,delay(t.seat));
       t.delays.push({ card, source: actor, as: u.as });
+      dispatch(g,{point:"置入判定区后",actor:t.seat,target:actor,card,as:u.as});
       break;
     case "equipment": equip(g, p, e.slot, card); break;
     case "counter":

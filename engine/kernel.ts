@@ -1,11 +1,13 @@
-import { activeEvent, activeName, canInvoke } from "./ruleset/core.ts";
+import { beginUse, carried, legalDelay, recognized } from "./conversions.ts";
+import { discardPlan,hasHandRules } from "./ruleset/permissions.ts";
+import { statQuery, listens, activeEvent, activeName, canInvoke } from "./ruleset/core.ts";
 import { statusMatches } from "./status.ts";
 import { actionCode, lifeCode, promptCode, results, roleCode } from "./codes.ts";
 import { catalog, phases, roster } from "./generated.ts";
 import type { Action, Game } from "./model.ts";
 import { rule } from "./vm.ts";
 import { hand, stored, delay, gear, trash, table, deck } from "./movement.ts";
-import { validIntent, cardTag, unlimited, rulesView } from "./intent.ts";
+import { validIntent, cardTag, extended, rulesView } from "./intent.ts";
 import { assistants } from "./rules.ts";
 import { windows, validWindows } from "./windows.ts";
 import { scheduled } from "./schedule.ts";
@@ -53,10 +55,11 @@ export function project(g: Game) {
     book:g.rules.rules, ruleMarks:g.ruleMarks, journal:g.journal,
     revision:g.revision, turn:g.turn.number, phase:phases.indexOf(g.turn.phase), owner:g.turn.seat,
     first:g.first, result, prompt:q ? promptCode[q.kind] : 0, actor:q?.actor ?? 0, count,
+    aidedTarget:q?.kind==="assist" && q.request.kind==="lordAttack"?q.request.target:0,
     demand, patient:q?.kind === "rescue" ? q.target : 0, flags:g.turn.flags, callAllowed, slashReply, followUps,
     pool:g.draft?.pool.map(row=>row.map(h=>h.name)) ?? [],
     keji:q?.kind === "pick" && q.keji === true,
-    windows:windows(g), transfers:g.transfers, deaths:g.deaths, initialOrder:g.initialOrder, ticks:g.ticks, round:g.turn.round, anchor:g.turn.anchor,
+    receipts:g.receipts??[],windows:windows(g), transfers:g.transfers, deaths:g.deaths, initialOrder:g.initialOrder, ticks:g.ticks, round:g.turn.round, anchor:g.turn.anchor,
     extra:g.turn.extra, extras:[...g.extraTurns].reverse(),
     usage:{attacks:g.turn.attacks,drank:g.turn.drank,wine:g.turn.wine,pending:g.turn.pending}, modes:g.modes, bonuses:g.bonuses,
     depth:g.stack.length, people, draw:g.drawPile, discard:g.discardPile, resolving:g.resolving, market:g.market,
@@ -81,11 +84,6 @@ export class KernelViolation extends Error {
 function requireRule(ok: unknown, reason: string): asserts ok {
   if (!ok) throw new KernelViolation(reason);
 }
-function properDelay(i: number, kind: number) {
-  const [name,,suit] = catalog[i];
-  return kind === 0 && (name === "乐不思蜀" || suit === 3) || kind === 1 && name === "兵粮寸断" ||
-    kind === 2 && name === "闪电";
-}
 const heroes = new Map<string,number>(roster.map(h=>[h.name,h.hp]));
 heroes.set("",0);
 const kejiOwners = new Set<string>(roster.filter(h=>h.skills.some(name=>name === "克己")).map(h=>h.name));
@@ -101,7 +99,20 @@ const unique = (ids: number[] | string[]) => new Set<string | number>(ids).size 
 
 // Mirrors Cards.histogram, with an early rejection on duplicate ids.
 // The public harvest row aliases resolving cards; it never owns them.
+function allowance(s:Frame) {
+  const hp=Math.max(0,s.people[s.actor]?.hp??0);
+  const limit=listens(s.book,"@handLimit") ? statQuery(s.book,rulesView(s),"@handLimit",s.actor,hp) : hp;
+  return hasHandRules(s.book)?paymentSet(s,limit).allowance:limit;
+}
+function paymentSet(s:Frame,limit:number){
+  const family=["基本","锦囊","延时","装备"] as const;
+  return discardPlan(s.book,rulesView(s),s.actor,s.people[s.actor]?.hand??[],limit,
+    id=>({name:catalog[id][0],family:family[catalog[id][1]]}));
+}
 export function checkFrame(s: Frame) {
+  if(s.receipts.length)requireRule(s.revision>0 && unique(s.receipts.map(r=>r.id)) &&
+    s.receipts.every(r=>natural(r.id) && natural(r.kind) && r.kind<=6 && (s.resolving.includes(r.id) ||
+      s.people.some(p=>p.delays.some((id,i)=>id===r.id && p.delayKinds[i]===r.kind)))),"inactive conversion");
   requireRule(s.ruleMarks.every(k=>natural(k.owner) && k.owner < s.people.length && natural(k.id)) &&
     new Set(s.ruleMarks.map(k=>k.owner+"#"+k.id)).size === s.ruleMarks.length,"rule markers");
   requireRule([s.revision,s.turn,s.phase,s.owner,s.first,s.result,s.prompt,s.actor,s.count,s.depth,s.usage.attacks,s.bonuses].every(natural) &&
@@ -114,14 +125,15 @@ export function checkFrame(s: Frame) {
     s.round > 0 && s.anchor < s.people.length && (s.extra || s.owner === s.anchor)) &&
     s.extras.every(i=>natural(i) && i < s.people.length) && (!s.result || !s.extras.length),"turn context");
   requireRule((!s.usage.pending || (s.prompt === 2 || s.prompt === 5) && !s.usage.wine &&
-      s.resolving.some(i=>catalog[i]?.[0] === "酒")) &&
+      s.resolving.some(i=>recognized(s.receipts,i,catalog[i]?.[0],"酒"))) &&
     (!(s.usage.pending || s.usage.wine) || s.usage.drank) &&
     (!s.slashReply || (s.slashReply === 1 || s.slashReply === 2) && s.demand === 2) &&
+    (s.slashReply===1 ? natural(s.aidedTarget) && s.aidedTarget<s.people.length && s.aidedTarget!==s.owner : s.aidedTarget===0) &&
     s.followUps.every(i=>natural(i) && i < s.count && s.prompt === 2),"usage context");
   if (s.keji) {
     const owner = s.people[s.owner];
     requireRule(s.prompt === 2 && s.phase === 3 && s.actor === s.owner && s.count === 2 && canSkip(s) &&
-      !s.followUps.length && !s.resolving.length && owner.life === 0 && rule("overflow",owner.hand.length,owner.hp) > 0,
+      !s.followUps.length && !s.resolving.length && owner.life === 0 && rule("overflow",owner.hand.length,allowance(s)) > 0,
       "克己 choice");
   }
   if (s.prompt === 1) {
@@ -152,7 +164,7 @@ export function checkFrame(s: Frame) {
     requireRule(p.delays.length === p.delayKinds.length && p.delayKinds.every(natural) && unique(p.delayKinds),"delays");
     requireRule(p.slots.length === p.equipment.length && unique(p.slots) && p.slots.every((slot,i) =>
       slot && slot === catalog[p.equipment[i]][4]) && p.treasure === p.slots.includes("treasure"),"equipment slots");
-    requireRule(p.delays.every((id,i)=>properDelay(id,p.delayKinds[i])),"delay type");
+    requireRule(p.delays.every((id,i)=>legalDelay(s.receipts,id,p.delayKinds[i],catalog[id][0],catalog[id][2]===3)),"delay type");
     requireRule(heroes.get(p.general) === p.base,"unknown general or base HP");
     const owned = p.hand.length + p.equipment.length + p.storage.length + p.delays.length;
     requireRule(rule("person",p.hp,p.cap,p.life,owned,+(p.status.linked || p.status.faceDown || p.status.shield !== 0),+p.pending,s.result,p.role,p.storage.length,+p.treasure),"player");
@@ -166,7 +178,7 @@ export function checkFrame(s: Frame) {
   requireRule(rule("layout",s.people.length,...counts,lord?.role ?? 4),"layout");
   requireRule(rule("outcome",Number(lord.life !== 2),living,alive[2],alive[3]) === s.result,"result");
   requireRule(rule("boundary",s.phase,s.owner,s.turn,s.people.length,s.prompt,s.actor,actor?.life ?? 3,
-    s.count,actor?.hand.length ?? 0,actor?.hp ?? 0,s.depth,s.resolving.length,s.result),"decision boundary");
+    s.count,actor?.hand.length ?? 0,allowance(s),s.depth,s.resolving.length,s.result),"decision boundary");
 }
 
 // Every UI, bot, save and replay action enters through this check in act().
@@ -179,6 +191,8 @@ export function authorize(s:Frame,c:Command) {
     (c.kind === 2 || c.kind === 6) ? c.costs.length > 0 : !c.costs.length,"payment size");
   requireRule(unique(c.costs) && c.costs.every(i => p.hand.includes(i) ||
     (c.kind !== 5 && (p.storage.includes(i) || p.equipment.includes(i)))),"payment ownership");
+  if(c.kind===5 && hasHandRules(s.book))
+    requireRule(paymentSet(s,0).choices.includes(c.costs[0]),"protected hand");
   requireRule((c.kind === 2 || c.targets.length === 0) && unique(c.targets) &&
     c.targets.every(i => s.people[i]?.life === 0),"targets");
   requireRule(validIntent(s,c),"card or skill");
@@ -299,9 +313,9 @@ function closePhase(s: Frame,t: Frame,c: Command) {
   if (c.kind !== 4 && !s.keji && s.prompt !== 4) return;
   const p = s.people[s.actor], q = t.people[t.actor];
   const past = t.turn > s.turn || (t.turn === s.turn && t.phase > 4);
-  const same = s.turn === t.turn && t.actor === s.actor && q?.hp === p.hp;
+  const same = s.turn === t.turn && t.actor === s.actor && q?.hp === p.hp && allowance(t) === allowance(s);
   if (c.kind === 4) {
-    const route = rule("closePlay",p.hand.length,p.hp,+canSkip(s));
+    const route = rule("closePlay",p.hand.length,allowance(s),+canSkip(s));
     if (route === 1) return requireRule(past,"end play");
     if (route === 2) return requireRule(same && t.keji && sameList(q.hand,p.hand),"offer 克己");
   } else if (s.keji) {
@@ -312,19 +326,31 @@ function closePhase(s: Frame,t: Frame,c: Command) {
     return requireRule(same && t.prompt === 4 && t.count === s.count-1 &&
       sameList(q.hand,remaining),"discard countdown");
   }
-  requireRule(same && t.prompt === 4 && t.count === rule("overflow",p.hand.length,p.hp) &&
+  requireRule(same && t.prompt === 4 && t.count === rule("overflow",p.hand.length,allowance(s)) &&
     sameList(q.hand,p.hand),"mandatory discard");
 }
 
+// The wire format is JSON data. Object insertion order carries no rule
+// meaning. Array order (including keys and skill names) does.
+function sameData(a:unknown,b:unknown):boolean {
+  if(a===b)return true;
+  if(!a || !b || typeof a!=="object" || typeof b!=="object")return false;
+  if(Array.isArray(a))return Array.isArray(b) && a.length===b.length && a.every((v,i)=>sameData(v,b[i]));
+  if(Array.isArray(b))return false;
+  const keys=Object.keys(a);
+  return keys.length===Object.keys(b).length && keys.every(k=>Object.hasOwn(b,k) &&
+    sameData((a as Record<string,unknown>)[k],(b as Record<string,unknown>)[k]));
+}
+
 export function certify(before: Frame, next: Frame, c: Command) {
-  requireRule(before.book === next.book || JSON.stringify(before.book) === JSON.stringify(next.book),"changed rule pack");
+  requireRule(sameData(before.book,next.book),"changed rule pack");
   if (c.kind === 1 && c.name.startsWith("rule#")) {
     const v = rulesView(before);
     const r = before.book.find(r=>activeName(r.id) === c.name && canInvoke(r,before.actor,v,before.flags));
     const record = next.journal[0];
     requireRule(r && record && typeof record === "object" && "begin" in record &&
-      JSON.stringify(record.begin.initial) === JSON.stringify(v) &&
-      JSON.stringify(record.begin.event) === JSON.stringify(activeEvent(before.actor,r.id)),"missing rule invocation");
+      sameData(record.begin.initial,v) &&
+      sameData(record.begin.event,activeEvent(before.actor,r.id)),"missing rule invocation");
   }
   if (before.turn === next.turn) {
     requireRule(before.ruleMarks.every(m=>next.ruleMarks.some(n=>m.id===n.id && m.owner===n.owner)) &&
@@ -336,7 +362,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
   let debits:number[] = [];
   if (c.kind === 2 && k === 3) debits = [0];
   else if (c.kind === 2 && k === 1 || c.kind === 6 && before.slashReply === 1)
-    debits = [unlimited(before.people[before.owner],c.costs) ? 2 : 1];
+    debits = [extended(before,c) ? 2 : 1];
   else if (c.kind === 0 && before.followUps.includes(c.choice) || c.kind === 6 && before.slashReply === 2)
     debits = [3];
   requireRule(sameList(next.modes,debits) ||
@@ -384,7 +410,9 @@ export function certify(before: Frame, next: Frame, c: Command) {
     requireRule(current.hp === q.hp && current.cap === q.cap && current.life === q.life,"health ledger");
   }
   checkFrame(next);
-  requireRule(statusMatches(before,next),"status ledger");
+  const inUse=beginUse(before.receipts,c);
+  if(inUse.length || next.receipts.length)requireRule(sameData(carried(inUse,next.transfers),next.receipts),"conversion receipt");
+  requireRule(statusMatches(before,next,inUse),"status ledger");
   requireRule(scheduled(before,next),"phase or turn ledger");
   checkTransfers(before,next,c);
 }

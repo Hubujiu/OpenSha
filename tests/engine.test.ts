@@ -342,7 +342,7 @@ test("invalid initial state is rejected before play", () => {
 test("automated sessions maintain all zone invariants through victory and replay", () => {
   for (const scenario of [table, fixture]) {
     let m = newMatch(scenario, 17);
-    while (m.state.prompt && m.moves.length < 1000) {
+    while (m.state.prompt && m.state.revision < 1000) {
       checkState(m.state);
       m = submit(m, chooseBotAction(perspective(m.state, m.state.prompt.actor)));
     }

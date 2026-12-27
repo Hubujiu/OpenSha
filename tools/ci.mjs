@@ -20,6 +20,7 @@ assert.deepEqual(plan(["style-review/assets/paper/life.webp"]),[]);
 assert.deepEqual(plan(["README.md"]),[]);
 assert.ok(plan(["engine/game.ts"]).includes("proof"));
 assert.deepEqual(plan(["ui/board.tsx"]),["code"]);
+assert.deepEqual(plan(["art/voice/voice1.wav"]),["code"]);
 
 function run(exe,args,log){
   console.log("> "+[exe===node?"node":exe,...args].join(" "));
@@ -38,16 +39,67 @@ for(const suite of suites){
     assert.match(run(nsh,["--version"],"compiler"),/nsh 0\.9\.0 \(24aaed6\)/);
     run(nsh,["check"],"typecheck");
     const report=join(out,"headless.xml");
-    run(nsh,["test","--junit",report],"headless");
+    // NSH has a wall-clock limit per synchronous JS call. Avoid starving
+    // a single full-length replay on machines reporting many logical CPUs.
+    run(nsh,["test","--jobs","4","--junit",report],"headless");
     const xml=readFileSync(report,"utf8");
     assert.ok(xml.includes("<testcase")&&!/<(failure|error|skipped)\b/.test(xml),"Empty or incomplete tests");
+    const {cases}=await import("./skill-audit.mjs");
+    cases(xml);
+    run(node,["tools/ci/audio.mjs"],"audio");
   }
   if(suite==="proof"){
     const result=run(node,["tools/verify.mjs"],"lean");
     assert.match(result,/Audited [1-9][0-9]* theorem declarations/);
-    for(const t of ["Kernel.safe_run","Kernel.game_safety","Kernel.complete_contract","Ruleset.Replay.check_sound"])
+    for(const t of ["Kernel.safe_run","Kernel.game_safety","Kernel.complete_contract","Ruleset.Replay.check_sound",
+      "Ruleset.Replay.callback_exact","Ruleset.Replay.one_delivery",
+      "Ruleset.Subscription.recipients","Ruleset.Subscription.alive_and_open",
+      "Conversions.recognized","Conversions.single_cost","Conversions.delay_source",
+      "Conversions.counter_source","Conversions.expires","Kernel.receipt_origin",
+      "Ruleset.skill_binding","Ruleset.skill_guard","Ruleset.silence_general",
+      "Ruleset.once_in_turn","Ruleset.counterpart","Frame.allowance_positive","Intent.reach_positive",
+      "Contest.Replay.step_sound","Contest.Replay.reserve_history","Contest.Replay.no_unlogged_change",
+      "Contest.Replay.no_revival","Contest.Replay.victory_sound",
+      "Contest.Replay.walk_safe","Contest.Replay.no_grid_collision","Contest.higher_bid_costs_more",
+      "Contest.fatigue_safe","Traits.rescue_window","Traits.pair_iff","Traits.refill_once",
+      "Kernel.discard_not_protected","Kernel.can_finish_discard",
+      "Intent.no_alias_equipment","Intent.ordinary_quota","Intent.extra_all_targets","Kernel.slash_bounds","Intent.standard_reach","Kernel.paid_material_allowed","Attachments.disjoint","Attachments.extra_exact","Attachments.consumes","Attachments.no_shortcut",
+      "Endowment.ordinary","Endowment.required","Endowment.preserved","Endowment.no_revival",
+      "Traits.after_cost","Traits.equalize_exact","Traits.equalize_stable","Traits.bounded_keep","Traits.first_ward",
+      "Traits.unlock_exact","Traits.unlock_spent","Traits.survey_exact","Traits.growth_exact",
+      "Laboratory.no_mint","Laboratory.not_new_again","Laboratory.resources_checked",
+      "Seizure.printed","Seizure.before_grant","Seizure.no_resuspend","Seizure.strict_win","Seizure.sourced","Seizure.payment","Seizure.waived",
+      "Seizure.one_slot","Seizure.expires","Seizure.exclusive","Laboratory.seizure_checked",
+      "Rage.targeted","Rage.once","Rage.life_cost","Rage.exact","Rage.expires","Rage.charged","Laboratory.rage_checked",
+      "Injury.paid","Injury.conserved","Laboratory.injury_checked",
+      "Endurance.no_mint","Endurance.exact_balance","Endurance.threshold","Endurance.paid","Endurance.expires",
+      "Endurance.credited","Endurance.extra_credit","Endurance.extra_turn","Laboratory.endurance_checked",
+      "Sentence.stable","Sentence.immediate","Sentence.creditor","Sentence.exact_card","Sentence.spared","Sentence.no_redirection","Laboratory.ability_steps","Laboratory.sentence_checked","Laboratory.mark_bound","Laboratory.rightful_owner","Laboratory.single_execution",
+      "Traits.weather_exact","Traits.fog_bound","Traits.thunder","Weather.unique_targets","Weather.expires","Weather.not_free","Weather.fixed","Weather.no_refill","Laboratory.sky_checked",
+      "Patterns.four_suits","Patterns.private_share","Patterns.spread_limit","Patterns.concentrated","Camp.no_equipment","Camp.conserved","Camp.owner_only","Camp.claim","Camp.no_double_claim","Laboratory.camp_checked","Laboratory.heavy_cost",
+      "Strategy.both_roles","Strategy.full_price","Strategy.no_mint","Strategy.parity","Strategy.threshold",
+      "Strategy.linked_subset","Strategy.only_selected","Strategy.whole_zone","Laboratory.strategy_checked",
+      "Fury.names","Fury.ordinary","Fury.alternating","Fury.idle","Laboratory.cannot_unlink","Laboratory.rotation_checked",
+      "Patterns.conversion","Patterns.same_suit","Patterns.heart","Patterns.one_per_suit","Patterns.no_duplicate","Laboratory.costs_checked",
+      "Masks.paid","Masks.no_free_draw","Masks.only_owner","Masks.ordinary","Laboratory.borrowed_checked",
+      "Oath.sealed_identity","Oath.answer_bound","Oath.first_challenge","Oath.refusal","Oath.from_hand","Oath.once",
+      "Laboratory.oath_checked","Laboratory.penalty_authorized",
+      "Defiance.evidence","Defiance.payment","Defiance.no_revival","Laboratory.living_witness",
+      "TargetSum.signed_sum","TargetSum.exact_sum","TargetSum.viable","TargetSum.no_reuse","TargetSum.marker_correct",
+      "TrialDeck.bottom","TrialDeck.ends","TrialDeck.recover","TrialDeck.together","Laboratory.exact_draw","Laboratory.threshold_paid",
+      "Areas.vacancy","Areas.no_delays","Areas.cargo","Areas.no_reopen","Areas.recovered","Areas.first_benefit","Laboratory.area_steps",
+      "Tokens.paid","Tokens.redeem_once","Tokens.transfer","Tokens.restock",
+      "Laboratory.no_restoration","Laboratory.loss_on_death","Laboratory.limited_once","Laboratory.completed","Laboratory.keeps_unmoved","Laboratory.winner_sound"])
       assert.ok(result.includes("'OpenSha."+t+"'"),"Missing public guarantee: "+t);
+    assert.match(result,/Checked 21 card face edits across [1-9][0-9]* moves/);
+    assert.match(result,/Checked [1-9][0-9]* skill binding cases/);
+    assert.match(result,/Checked [1-9][0-9]* hook selections\. Rejected [1-9][0-9]* modified subscription records/);
     assert.match(result,/Both checkers rejected [1-9][0-9]* modified traces/);
+    assert.match(result,/Lean accepted [1-9][0-9]* contest records, [1-9][0-9]* submitted moves/);
+    assert.match(result,/Lean rejected [1-9][0-9]* modified contest records/);
+    assert.match(result,/Lean accepted [1-9][0-9]* selection records, [1-9][0-9]* submitted moves/);
+    assert.match(result,/Lean accepted [1-9][0-9]* laboratory records, [1-9][0-9]* submitted moves/);
+    assert.match(result,/Lean rejected [1-9][0-9]* modified laboratory records/);
   }
   if(suite==="art")run(node,["tools/art/review.mjs",...(pr?[".nsh/ci/changes.json"]:[])],"art");
   console.log("PASS "+suite+" "+((Date.now()-start)/1000).toFixed(1)+"s");

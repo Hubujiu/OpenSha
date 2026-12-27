@@ -1,5 +1,14 @@
+import { sealRescue } from "./abilities/endurance.ts";
+import { releaseChain,linkUp } from "./abilities/chain.ts";
+import { weatherDamage } from "./abilities/weather.ts";
+import { brink } from "./abilities/soul.ts";
+import { tryDefiance } from "./abilities/defiance.ts";
+import { has,suppressedArmor } from "./abilities/loadout.ts";
+import { protect } from "./abilities/provisions.ts";
 import { queryEvent, resolveQuery, signal } from "./ruleset/core.ts";
+import { dispatch } from "./triggers.ts";
 import { statusChange } from "./status.ts";
+import { revealDying, contestDamage } from "./contest/events.ts";
 import { discard, gear } from "./movement.ts";
 import type { Effect, Game, Player } from "./model.ts";
 import { seatOrder } from "./rules.ts";
@@ -7,6 +16,8 @@ import { emit, trace } from "./zones.ts";
 import { fall } from "./identity.ts";
 import { rule } from "./vm.ts";
 import { updateVitals } from "./health.ts";
+import { healedTraits,damageTraits } from "./traits.ts";
+import { allowRevival,wounded } from "./abilities/reactions.ts";
 
 export function heal(g: Game, p: Player, value: number) {
   if (p.life === "dead" || p.hp >= p.maxHp) return;
@@ -16,13 +27,35 @@ export function heal(g: Game, p: Player, value: number) {
   updateVitals(g,p,"heal",amount);
   if (rescue && p.hp > 0) g.stack = g.stack.filter(e=>e.kind !== "rescue" || e.target !== p.seat);
   emit(g, { type: "heal", actor: p.seat, amount });
+  if(g.scenario.training){
+    if(!p.linked && has(p,"结营"))linkUp(g,p);
+    healedTraits(g,p,amount);
+    if(rescue && p.hp>0)brink(g,p);
+  }
+  dispatch(g,{point:"回复体力后",actor:p.seat,amount});
+  if(g.scenario.training && has(p,"不屈") && p.fields?.length){
+    if(!rescue && p.hp<=0)g.stack.push({kind:"distress",target:p.seat,source:null});
+    g.stack.push({kind:"defiance",actor:p.seat,name:"移创"});
+  }
 }
 
 function dying(g: Game, p: Player, source: number | null) {
   if (p.life !== "dying" || rule("life",p.hp,p.maxHp) !== 1) return;
+  if(g.scenario.training && tryDefiance(g,p,source))return;
+  distress(g,p,source);
+}
+
+export function distress(g:Game,p:Player,source:number|null) {
+  if(p.life!=="dying")return;
   emit(g, { type: "dying", actor: p.seat });
+  if(g.contest) {
+    revealDying(g,p);
+    if(p.hp>0) return;
+  }
+  if(g.scenario.training)sealRescue(g,p);
   g.stack.push({ kind: "rescue", source, target: p.seat, seats: seatOrder(g, g.turn.seat) });
-  trace(g, { point: "濒死", actor: p.seat });
+  trace(g, { point: "濒死", actor: p.seat, target:source });
+  if(g.scenario.training){allowRevival(g,p);brink(g,p)}
 }
 
 export function lose(g: Game, e: Extract<Effect, { kind: "loseHp" | "loseMaxHp" }>) {
@@ -33,19 +66,28 @@ export function lose(g: Game, e: Extract<Effect, { kind: "loseHp" | "loseMaxHp" 
   updateVitals(g,p,e.kind,e.amount);
   if (e.kind === "loseMaxHp") {
     if (rule("life",p.hp,p.maxHp) === 2) fall(g, p, null);
-  } else if (live) dying(g,p,null);
+  } else {
+    dispatch(g,{point:"体力流失后",actor:p.seat,amount:e.amount});
+    if(live)dying(g,p,null);
+  }
 }
 
 export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
   const p = g.players[e.target];
   if (p.life !== "alive") return;
   if (e.propagated && p.linked) {
-    statusChange(g,p,"release",e.nature === "fire" ? 1 : e.nature === "thunder" ? 2 : 0);
-    emit(g, { type: "link", actor: p.seat, active: false });
+    releaseChain(g,p,e.nature);
   }
   const input = queryEvent("@damage",e.source ?? e.target,e.target,e.damage);
   const event = e.card == null ? input : {...signal(g,{point:"伤害前",actor:input.actor,target:e.target,card:e.card,amount:e.damage}),point:input.point};
   let amount = resolveQuery(g,event,0,255);
+  const charged="破阵-"+e.source;
+  if(g.contest?.bonus===2 && amount && e.slash && !e.propagated && !g.turn.flags.includes(charged)){
+    g.turn.flags.push(charged);
+    amount++;
+  }
+  if(g.sky)amount=weatherDamage(g,p.seat,amount,e.nature);
+  if(g.scenario.training && amount>0 && protect(g,p))return;
   const absorbed = Math.min(amount, p.shield);
   if (absorbed > 0) {
     statusChange(g,p,"absorb",absorbed);
@@ -53,7 +95,7 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
     emit(g, { type: "shield", actor: p.seat, amount: -absorbed });
   }
   const armor = p.equipment.armor;
-  if (amount && armor != null && !e.ignoreArmor) {
+  if (amount && armor != null && !e.ignoreArmor && !suppressedArmor(g,p)) {
     const { name, effect: guard, family } = g.scenario.cards[armor];
     if (guard.kind !== "equipment") throw new Error("Invalid armor");
     const old = amount;
@@ -69,18 +111,23 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
   }
   if (!amount) return;
   updateVitals(g,p,"damage",amount);
+  if(g.scenario.training)(g.hits??=[]).push({source:e.source,target:p.seat,amount});
+  if(g.scenario.training && e.source===g.turn.seat)g.turn.harm=(g.turn.harm??0)+amount;
   emit(g, { type: "damage", actor: p.seat, source: e.source, amount, nature: e.nature });
   // The first seat resets immediately. Each remaining seat resets when its
   // own hit resolves, not while somebody else's dying window is open.
   if (e.spread && rule("spreads",Number(e.nature !== "normal"),Number(p.linked),Number(!!e.propagated),amount)) {
     const group = seatOrder(g, g.turn.seat).filter(s => g.players[s].linked);
-    statusChange(g,p,"release",e.nature === "fire" ? 1 : e.nature === "thunder" ? 2 : 0);
-    emit(g, { type: "link", actor: p.seat, active: false });
+    releaseChain(g,p,e.nature);
     for (const target of group.reverse()) {
       if (target !== p.seat) g.stack.push({ ...e, target, damage: amount, spread: false, propagated: true, ignoreArmor: false });
     }
   }
+  if(g.scenario.training && e.counsel && e.source!=null && p.hp<=0)
+    g.stack.push({kind:"counsel",actor:e.source,name:"赏功",target:p.seat});
   g.stack.push({ kind: "afterDamage", actor: p.seat, source: e.source, amount, card: e.card, materials: e.materials });
+  if(g.contest) contestDamage(g,p,e.source,amount);
+  if(g.scenario.training){damageTraits(g,e,amount);wounded(g,e,amount)}
   trace(g, { point: "扣减体力后", actor: p.seat, target: e.source, card: e.card, amount, nature: e.nature });
   dying(g, p, e.source);
 }
