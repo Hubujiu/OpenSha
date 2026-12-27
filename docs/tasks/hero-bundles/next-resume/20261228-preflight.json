@@ -1,0 +1,430 @@
+{
+  "schema": "opensha-resume-queue/1",
+  "kind": "preflight-only-no-claims",
+  "capturedAt": "2026-12-27T22:52:00+08:00",
+  "rosterRef": "fc2861eb080dd484d3524f4d1a74b8fd0da487de",
+  "handOffRef": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "note": "Only prospective complete page groups, never claim without a fresh latest ledger/handoff and exact mode eligibility verification. Unknown is not passed. Non-target same-page keys stay with the same owner and are deferred, not completed. User requires per-version real acceptance. No cloud admission until actual normal quota; no main merge/deploy.",
+  "lanes": {
+    "H1": [
+      [
+        {
+          "versionKey": "msgs-3397-classic",
+          "unitKey": "msgs-3397",
+          "name": "秦宓",
+          "version": "经典",
+          "wikiRevision": "40921",
+          "source": "https://wiki.biligame.com/msgs/秦宓",
+          "originalBatch": "C17",
+          "claimState": "transfer-pending",
+          "targetModeStatus": "verification-required"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-2890-classic",
+          "unitKey": "msgs-2890",
+          "name": "向宠",
+          "version": "经典",
+          "wikiRevision": "41756",
+          "source": "https://wiki.biligame.com/msgs/向宠",
+          "originalBatch": "C17",
+          "claimState": "transfer-pending",
+          "targetModeStatus": "verification-required"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-2584-classic",
+          "unitKey": "msgs-2584",
+          "name": "许靖",
+          "version": "经典",
+          "wikiRevision": "36611",
+          "source": "https://wiki.biligame.com/msgs/许靖",
+          "originalBatch": "C17",
+          "claimState": "transfer-pending",
+          "targetModeStatus": "verification-required"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-570-classic",
+          "unitKey": "msgs-570",
+          "name": "王甫赵累",
+          "version": "经典",
+          "wikiRevision": "35257",
+          "source": "https://wiki.biligame.com/msgs/王甫赵累",
+          "originalBatch": "C17",
+          "claimState": "transfer-pending",
+          "targetModeStatus": "verification-required"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-3683-classic",
+          "unitKey": "msgs-3683",
+          "name": "宗预",
+          "version": "经典",
+          "wikiRevision": "41803",
+          "source": "https://wiki.biligame.com/msgs/宗预",
+          "originalBatch": "C18",
+          "claimState": "transfer-pending",
+          "targetModeStatus": "verification-required"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-1124-classic",
+          "unitKey": "msgs-1124",
+          "name": "花鬘",
+          "version": "经典",
+          "wikiRevision": "35761",
+          "source": "https://wiki.biligame.com/msgs/花鬘",
+          "originalBatch": "C18",
+          "claimState": "transfer-pending",
+          "targetModeStatus": "verification-required"
+        }
+      ]
+    ],
+    "H2": [
+      [
+        {
+          "versionKey": "msgs-236-classic",
+          "unitKey": "msgs-236",
+          "name": "界刘备",
+          "version": "经典",
+          "wikiRevision": "36817",
+          "source": "https://wiki.biligame.com/msgs/界刘备",
+          "originalBatch": "C19",
+          "claimState": "transfer-pending",
+          "targetModeStatus": "verification-required"
+        },
+        {
+          "versionKey": "msgs-236-guozhan",
+          "unitKey": "msgs-236",
+          "name": "界刘备",
+          "version": "国战",
+          "wikiRevision": "36817",
+          "source": "https://wiki.biligame.com/msgs/界刘备",
+          "originalBatch": "G04",
+          "claimState": "transfer-pending",
+          "targetModeStatus": "defer-current-mode-if-group-claimed"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-1753-classic",
+          "unitKey": "msgs-1753",
+          "name": "刘禅",
+          "version": "经典",
+          "wikiRevision": "41723",
+          "source": "https://wiki.biligame.com/msgs/刘禅",
+          "originalBatch": "C19",
+          "claimState": "transfer-pending",
+          "targetModeStatus": "verification-required"
+        },
+        {
+          "versionKey": "msgs-1753-guozhan",
+          "unitKey": "msgs-1753",
+          "name": "刘禅",
+          "version": "国战",
+          "wikiRevision": "41723",
+          "source": "https://wiki.biligame.com/msgs/刘禅",
+          "originalBatch": "G04",
+          "claimState": "transfer-pending",
+          "targetModeStatus": "defer-current-mode-if-group-claimed"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-1462-classic",
+          "unitKey": "msgs-1462",
+          "name": "孟获",
+          "version": "经典",
+          "wikiRevision": "41796",
+          "source": "https://wiki.biligame.com/msgs/孟获",
+          "originalBatch": "C19",
+          "claimState": "transfer-pending",
+          "targetModeStatus": "verification-required"
+        },
+        {
+          "versionKey": "msgs-1462-guozhan",
+          "unitKey": "msgs-1462",
+          "name": "孟获",
+          "version": "国战",
+          "wikiRevision": "41796",
+          "source": "https://wiki.biligame.com/msgs/孟获",
+          "originalBatch": "G04",
+          "claimState": "transfer-pending",
+          "targetModeStatus": "defer-current-mode-if-group-claimed"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-1108-classic",
+          "unitKey": "msgs-1108",
+          "name": "祝融",
+          "version": "经典",
+          "wikiRevision": "39023",
+          "source": "https://wiki.biligame.com/msgs/祝融",
+          "originalBatch": "C19",
+          "claimState": "transfer-pending",
+          "targetModeStatus": "verification-required"
+        },
+        {
+          "versionKey": "msgs-1108-guozhan",
+          "unitKey": "msgs-1108",
+          "name": "祝融",
+          "version": "国战",
+          "wikiRevision": "39023",
+          "source": "https://wiki.biligame.com/msgs/祝融",
+          "originalBatch": "G05",
+          "claimState": "transfer-pending",
+          "targetModeStatus": "defer-current-mode-if-group-claimed"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-1097-classic",
+          "unitKey": "msgs-1097",
+          "name": "卧龙诸葛",
+          "version": "经典",
+          "wikiRevision": "41784",
+          "source": "https://wiki.biligame.com/msgs/卧龙诸葛",
+          "originalBatch": "C19",
+          "claimState": "transfer-pending",
+          "targetModeStatus": "verification-required"
+        },
+        {
+          "versionKey": "msgs-1097-guozhan",
+          "unitKey": "msgs-1097",
+          "name": "卧龙诸葛",
+          "version": "国战",
+          "wikiRevision": "41784",
+          "source": "https://wiki.biligame.com/msgs/卧龙诸葛",
+          "originalBatch": "G04",
+          "claimState": "transfer-pending",
+          "targetModeStatus": "defer-current-mode-if-group-claimed"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-1752-classic",
+          "unitKey": "msgs-1752",
+          "name": "庞统",
+          "version": "经典",
+          "wikiRevision": "41798",
+          "source": "https://wiki.biligame.com/msgs/庞统",
+          "originalBatch": "C19",
+          "claimState": "transfer-pending",
+          "targetModeStatus": "verification-required"
+        },
+        {
+          "versionKey": "msgs-1752-guozhan",
+          "unitKey": "msgs-1752",
+          "name": "庞统",
+          "version": "国战",
+          "wikiRevision": "41798",
+          "source": "https://wiki.biligame.com/msgs/庞统",
+          "originalBatch": "G04",
+          "claimState": "transfer-pending",
+          "targetModeStatus": "defer-current-mode-if-group-claimed"
+        }
+      ]
+    ],
+    "H3": [
+      [
+        {
+          "versionKey": "msgs-2224-classic",
+          "unitKey": "msgs-2224",
+          "name": "乐进",
+          "version": "经典",
+          "wikiRevision": "41444",
+          "source": "https://wiki.biligame.com/msgs/乐进",
+          "originalBatch": "C21",
+          "claimState": "transfer-pending",
+          "targetModeStatus": "verification-required"
+        },
+        {
+          "versionKey": "msgs-2224-guozhan",
+          "unitKey": "msgs-2224",
+          "name": "乐进",
+          "version": "国战",
+          "wikiRevision": "41444",
+          "source": "https://wiki.biligame.com/msgs/乐进",
+          "originalBatch": "G06",
+          "claimState": "transfer-pending",
+          "targetModeStatus": "defer-current-mode-if-group-claimed"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-1983-classic",
+          "unitKey": "msgs-1983",
+          "name": "曹洪",
+          "version": "经典",
+          "wikiRevision": "35802",
+          "source": "https://wiki.biligame.com/msgs/曹洪",
+          "originalBatch": "C22",
+          "claimState": "transfer-pending",
+          "targetModeStatus": "verification-required"
+        },
+        {
+          "versionKey": "msgs-1983-guozhan",
+          "unitKey": "msgs-1983",
+          "name": "曹洪",
+          "version": "国战",
+          "wikiRevision": "35802",
+          "source": "https://wiki.biligame.com/msgs/曹洪",
+          "originalBatch": "G06",
+          "claimState": "transfer-pending",
+          "targetModeStatus": "defer-current-mode-if-group-claimed"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-2217-classic",
+          "unitKey": "msgs-2217",
+          "name": "李典",
+          "version": "经典",
+          "wikiRevision": "38079",
+          "source": "https://wiki.biligame.com/msgs/李典",
+          "originalBatch": "C22",
+          "claimState": "transfer-pending",
+          "targetModeStatus": "verification-required"
+        },
+        {
+          "versionKey": "msgs-2217-guozhan",
+          "unitKey": "msgs-2217",
+          "name": "李典",
+          "version": "国战",
+          "wikiRevision": "38079",
+          "source": "https://wiki.biligame.com/msgs/李典",
+          "originalBatch": "G05",
+          "claimState": "transfer-pending",
+          "targetModeStatus": "defer-current-mode-if-group-claimed"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-4091-classic",
+          "unitKey": "msgs-4091",
+          "name": "曹婴",
+          "version": "经典",
+          "wikiRevision": "35712",
+          "source": "https://wiki.biligame.com/msgs/曹婴",
+          "originalBatch": "C22",
+          "claimState": "transfer-pending",
+          "targetModeStatus": "verification-required"
+        },
+        {
+          "versionKey": "msgs-4091-guozhan",
+          "unitKey": "msgs-4091",
+          "name": "曹婴",
+          "version": "国战",
+          "wikiRevision": "35712",
+          "source": "https://wiki.biligame.com/msgs/曹婴",
+          "originalBatch": "G07",
+          "claimState": "transfer-pending",
+          "targetModeStatus": "defer-current-mode-if-group-claimed"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-2161-classic",
+          "unitKey": "msgs-2161",
+          "name": "荀攸",
+          "version": "经典",
+          "wikiRevision": "24564",
+          "source": "https://wiki.biligame.com/msgs/荀攸",
+          "originalBatch": "C22",
+          "claimState": "transfer-pending",
+          "targetModeStatus": "verification-required"
+        },
+        {
+          "versionKey": "msgs-2161-guozhan",
+          "unitKey": "msgs-2161",
+          "name": "荀攸",
+          "version": "国战",
+          "wikiRevision": "24564",
+          "source": "https://wiki.biligame.com/msgs/荀攸",
+          "originalBatch": "G06",
+          "claimState": "transfer-pending",
+          "targetModeStatus": "defer-current-mode-if-group-claimed"
+        }
+      ],
+      [
+        {
+          "versionKey": "msgs-3295-classic",
+          "unitKey": "msgs-3295",
+          "name": "曹冲",
+          "version": "经典",
+          "wikiRevision": "35950",
+          "source": "https://wiki.biligame.com/msgs/曹冲",
+          "originalBatch": "C22",
+          "claimState": "transfer-pending",
+          "targetModeStatus": "verification-required"
+        },
+        {
+          "versionKey": "msgs-3295-guozhan",
+          "unitKey": "msgs-3295",
+          "name": "曹冲",
+          "version": "国战",
+          "wikiRevision": "35950",
+          "source": "https://wiki.biligame.com/msgs/曹冲",
+          "originalBatch": "G07",
+          "claimState": "transfer-pending",
+          "targetModeStatus": "defer-current-mode-if-group-claimed"
+        }
+      ]
+    ]
+  },
+  "resumeRefs": {
+    "H1": {
+      "current": "https://github.com/Hubujiu/OpenSha/pull/48",
+      "commit": "48b4150c59f477413d03c3cdfea2c1c3977abf35",
+      "also": [
+        "#55 1c0da036",
+        "#45 902e299"
+      ]
+    },
+    "H2": {
+      "current": "https://github.com/Hubujiu/OpenSha/pull/51",
+      "commit": "8fb0c9500aab98c6ec3e7099a9875e8d7acf2e3b",
+      "isolated": "7d742f89167cb85f9ba88c3a2acdf66d9a2bf535"
+    },
+    "H3": {
+      "current": "https://github.com/Hubujiu/OpenSha/pull/49",
+      "commit": "bc3a2d1938bd60732e8d14a5e502a50cd9ffb1a5",
+      "isolated": "752033ec0f7d898714686f06a19ed4f554c04624"
+    },
+    "I": {
+      "current": "https://github.com/Hubujiu/OpenSha/pull/24",
+      "commit": "a869c8c4a4686a2a5f13f607f5e65cc2cb94a317",
+      "handoff": "docs/tasks/hero-bundles/I-resume.md",
+      "priority": [
+        "I3 validated 32/33-version detached candidate, merge only exact compatible delta",
+        "H4B separate patches #61 do not blindly combine",
+        "H4 #60 毌丘俭 unless exact source and proof pending; 界王基 original revision pending",
+        "I3 #62 subsequent stage evidence"
+      ]
+    },
+    "I2": {
+      "current": "https://github.com/Hubujiu/OpenSha/pull/39",
+      "commit": "b6e8239a7e761c10a44788d2f343102110ecd2e1",
+      "codeGated": "01f2da2c0ec3266a756d052bfbcea8dac5f24aa5",
+      "priority": [
+        "I4 #64 and #66 tested detached cumulative history, #69 pending own complete proof; check exact latest before moving",
+        "History eligibility only, no assumption of current season"
+      ]
+    }
+  },
+  "acceptanceTools": {
+    "matrix": "https://github.com/Hubujiu/OpenSha/pull/41",
+    "audioAudit": "https://github.com/Hubujiu/OpenSha/pull/50",
+    "visual": "https://github.com/Hubujiu/OpenSha/pull/58",
+    "voiceRoute": "https://github.com/Hubujiu/OpenSha/pull/54",
+    "discardBudget": "https://github.com/Hubujiu/OpenSha/pull/65",
+    "qingjianCandidate": "https://github.com/Hubujiu/OpenSha/pull/68"
+  }
+}
