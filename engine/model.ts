@@ -163,7 +163,7 @@ export type Timing = typeof ruleTimings[number];
 export type Trace = { point: Timing; actor: Seat; target?: Seat | null; card?: CardId; as?: string;
   amount?: number; nature?: Nature };
 export type Option = { label: string; card?: CardId; target?: Seat; cell?:number; priority?: number; steps: Effect[] };
-export type Judge = { actor: Seat; reason: "潜袭" | "筹策" | "delay" | "武魂" | "悲歌" | "双雄" | "屯田" | "八卦阵" | "洛神" | "铁骑" | "刚烈" | "暴虐" | "雷击";
+export type Judge = { actor: Seat; reason: "定品" | "潜袭" | "筹策" | "delay" | "武魂" | "悲歌" | "双雄" | "屯田" | "八卦阵" | "洛神" | "铁骑" | "刚烈" | "暴虐" | "雷击";
   use?: Use; attack?: Attack; source?: Seat; assist?: Assist; ambushHit?:DamageEffect };
 export type Attack = { kind: "attack"; source: Seat; target: Seat; card: CardId; damage: number; nature: Nature;
   h207Id?:number;
@@ -225,6 +225,7 @@ export type Effect =
   | import("./abilities/h4b-cao-xiu.ts").CaoXiuStep
   | import("./abilities/h4b-han.ts").HanStep
   | import("./abilities/h4c-sun-liu.ts").SunLiuStep
+  | import("./abilities/h4b-chen.ts").ChenStep
   | Endurance
   | Rage
   | Economy | Payment | Invasion | Seizure
@@ -265,7 +266,7 @@ export type Effect =
   | { kind: "show"; actor: Seat; card: CardId; source: Seat; cause: CardId }
   | { kind: "take"; actor: Seat; target: Seat; card: CardId | null; obtain: boolean }
   | { kind: "discard"; actor: Seat; card: CardId }
-  | { kind: "draw"; actor: Seat; count: number }
+  | { kind: "draw"; actor: Seat; count: number; chenReward?:boolean }
   | { kind: "heal"; actor: Seat; amount: number }
   | { kind: "market"; actor: Seat; card: CardId }
   | { kind: "skill"; actor: Seat; name: string }
@@ -348,6 +349,9 @@ export type GameEvent = EventData & { seq: number; turn: number };
 
 import type {XiaState,XiaHit} from "./abilities/h4b-xia-binding.ts";
 export interface Game {
+  chenDing?:import("./abilities/chen-judge-ledger.ts").ChenDingState;
+  chenReward?:import("./abilities/chen-judge-ledger.ts").ChenReward;
+  chenJournal?:import("./abilities/chen-judge-ledger.ts").ChenDingEntry[];
   hanSupplies?:{card:number;target:number}[];
   mouTickets?:readonly MouTicket[];
   mouCreated?:MouTicket[];

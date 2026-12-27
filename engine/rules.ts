@@ -1,3 +1,4 @@
+import {canChen} from "./abilities/h4b-chen.ts";
 import {activeSunLiu} from "./abilities/h4c-sun-liu.ts";
 import {blocked1532} from "./abilities/msgs-1532.ts";
 import {lostB} from "./abilities/msgs-3170.ts";
@@ -407,6 +408,7 @@ function activeSkills(g: Game, p: Player) {
   if(canJingce(g,p.seat))out.push("msgs-2846-classic/sk-2847");
   if(canJun(g,p.seat))out.push("msgs-3300-classic/sk-3301");
   if(activeSunLiu(g,p))out.push("msgs-1532-classic/sk-1550");
+  if(canChen(g,p))out.push("msgs-3338-classic/sk-3339");
   if(dzCan(g,p))out.push(expel);
   if(p.general?.versionKey)out.push(...h4b2Active(g,p));
   if(canAid(g,p))out.push(aidKey);

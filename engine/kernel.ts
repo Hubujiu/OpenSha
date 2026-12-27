@@ -74,6 +74,9 @@ export function project(g: Game) {
   const count = q?.kind === "draft" ? g.draft!.pool[q.actor].length :
     q?.kind === "pick" ? q.options.length : q?.kind === "discard" ? q.count : 0;
   const first=q?.kind==="pick"?q.options[0]?.steps[0]:undefined;
+  const chenPay=first?.kind==="chen"&&first.stage==="pay";
+  const chenTarget=first?.kind==="chen"&&first.stage==="ding";
+  const chenRetrial=first?.kind==="swapJudge"&&g.chenDing?.card===first.old+1;
   const supply=first?.kind==="han"&&first.stage==="supply"?first.card:undefined;
   const sunLiuTarget=first?.kind==="sunLiu"&&first.stage==="discard"&&first.id===undefined;
   const sunLiuPay=first?.kind==="sunLiu"&&first.stage==="discard"&&first.id!==undefined;
@@ -121,7 +124,12 @@ export function project(g: Game) {
       sunLiuScraps:g.players[g.turn.seat]?.general?.versionKey==="msgs-1532-classic"?g.turn.scraps??[]:[],
       sunLiuTargets:sunLiuTarget&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.target!):[],
       sunLiuCards:sunLiuPay&&q?.kind==="pick"?q.options.map(o=>o.card!):[],
-      tag:sunLiuTarget?"sunLiuTarget":sunLiuPay?"sunLiuPay":sunLiuGui?"sunLiuGui":supply!==undefined?"shenduan":first?.kind==="h4a" && first.stage==="reply" && g.manDecision?.skill==="msgs-3300-classic/sk-3301"?"manJunReply":
+      chenCards:chenPay&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.card!):[],
+      chenTargets:chenTarget&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.target!):[],
+      chenPaid:chenTarget?first.card+1:0,
+      chenRetrials:chenRetrial&&q?.kind==="pick"?q.options.map(o=>{const e=o.steps[0];return e?.kind==="swapJudge"?e.card+1:0;}):[],
+      chenPending:g.chenDing?[g.chenDing]:[],chenRewards:g.chenReward?[g.chenReward]:[],chenJournal:g.chenJournal??[],
+      tag:chenPay?"chenPay":chenTarget?"chenTarget":chenRetrial?"chenRetrial":sunLiuTarget?"sunLiuTarget":sunLiuPay?"sunLiuPay":sunLiuGui?"sunLiuGui":supply!==undefined?"shenduan":first?.kind==="h4a" && first.stage==="reply" && g.manDecision?.skill==="msgs-3300-classic/sk-3301"?"manJunReply":
         first?.kind==="xia"?(first.stage==="plan"?"xiaPlan":first.stage==="slash"?"xiaSlash":"xiaRecover"):
         first?.kind==="mouCao"?"mou-"+first.stage:
         first?.kind==="zhen"?(first.stage==="choose"?"zhenChoose":"zhenShow"):

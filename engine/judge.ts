@@ -1,3 +1,4 @@
+import {chenJudgeStart,chenJudgeSwap} from "./abilities/chen-judge-ledger.ts";
 import {dodgeA} from "./abilities/h4a.ts";
 import {h4Judge} from "./abilities/h4-pilot.ts";
 import {finishAmbush} from "./abilities/h110-cohort.ts";
@@ -45,6 +46,7 @@ export function transfer(g: Game, use: Use) {
 
 export function startJudge(g: Game, judge: Judge) {
   const revealed = takeTop(g);
+  chenJudgeStart(g,judge,revealed);
   if (revealed === null) {
     const ambush=finishAmbush(g,judge,null);if(ambush)g.stack.push(ambush);
     if (judge.reason==="武魂")resolveFate(g,judge.actor,null);
@@ -90,6 +92,7 @@ export function swapJudge(g: Game, e: Extract<Effect, { kind: "swapJudge" }>) {
   if (e.name === "鬼道") receive(g,p,e.old,table);
   else discard(g,e.old,table);
   processCard(g,e.card,source);
+  chenJudgeSwap(g,e.old,e.card,e.actor);
   if(g.fate?.stage==="chosen" && g.fate.card===e.old)g.fate={...g.fate,card:e.card};
   emit(g, { type: "skill", actor: e.actor, name: e.name });
 }

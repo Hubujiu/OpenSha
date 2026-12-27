@@ -1,3 +1,4 @@
+import {activateChen} from "./abilities/h4b-chen.ts";
 import {activateSunLiu} from "./abilities/h4c-sun-liu.ts";
 import {startJun} from "./abilities/h4a.ts";
 import {xiaDamage} from "./abilities/xia-closing-pilot.ts";
@@ -227,6 +228,7 @@ export function guess(g: Game, e: Extract<Effect, { kind: "guess" }>) {
 export function selectSkill(g: Game, e: Extract<Effect, { kind: "selectSkill" }>) {
   const { actor, name, cards, targets } = e;
   if(activateSunLiu(g,g.players[actor],name))return;
+  if(name==="msgs-3338-classic/sk-3339"){activateChen(g,g.players[actor]);return;}
   if(name==="msgs-3300-classic/sk-3301"){startJun(g,actor);return;}
   if(h4b2Menu(g,actor,name))return;
   if(h4Menu(g,actor,name))return;
