@@ -66,6 +66,22 @@ for(const seed of [1,2,6]){
       b.card=b.card===162?1:b.card+1;
       assert.equal(chenMatches(before,bad,cmd),false);
       assert.throws(()=>certify(before,bad,cmd));totals.hostRejected++;otherRejects++;witness('card-'+j.kind,trace,bad,trace.moves.length-1);
+      function rejectLedger(name,mutate){
+        const altered=structuredClone(next);mutate(altered);
+        assert.equal(chenMatches(before,altered,cmd),false);
+        assert.throws(()=>certify(before,altered,cmd));totals.hostRejected++;otherRejects++;
+        witness(name,trace,altered,trace.moves.length-1);
+      }
+      if(j.kind===0&&next.pilot.chenPending.length&&next.pilot.chenJournal.length===1){
+        rejectLedger("omit-original-pending-zero",f=>{f.pilot.chenJournal=[];f.pilot.chenPending[0].card=0;});
+      }
+      if(j.kind===1){
+        rejectLedger("swap-wrong-owner",f=>{f.pilot.chenJournal.find(x=>x.kind===1).actor=(j.actor+1)%f.people.length;});
+        rejectLedger("swap-wrong-old-route",f=>{const m=f.transfers[j.start];m.dst=m.dst===1?3+4*j.actor:1;});
+        rejectLedger("swap-omitted",f=>{f.pilot.chenJournal=f.pilot.chenJournal.filter(x=>x.kind!==1);});
+      }
+      if(j.kind===2)rejectLedger("final-owner",f=>{f.pilot.chenJournal.find(x=>x.kind===2).owner=(j.owner+1)%f.people.length;});
+      if(j.kind===3)rejectLedger("reward-amount",f=>{f.pilot.chenJournal.find(x=>x.kind===3).draw=j.draw+1;});
       if(j.kind===2&&j.draw===0){
         const p=next.people[j.owner],edit=p.edits.find(e=>e.kind===8);
         if(edit){
@@ -97,5 +113,6 @@ for(const name of frameNames){
  assert.ok(wire[name],name);
  for(const key of keys){const frame=structuredClone(wire[name]);assert.ok(Object.hasOwn(frame.pilot,key));delete frame.pilot[key];missing.push({label:name+"/"+key,frame});}
 }
+for(const k of ["omit-original-pending-zero","swap-wrong-owner","swap-wrong-old-route","swap-omitted","final-owner","reward-amount"])assert.ok(verified.has(k),k);
 writeFileSync(dir+"/wire.json",JSON.stringify({...wire,missing}));
 console.log("CHEN_EXACT "+JSON.stringify({...totals,reached:[...reached],categories,lean:hostOnly?"not-run":"verified",swapEvidence,rewardEvidence}));

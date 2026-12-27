@@ -90,7 +90,8 @@ export function chenMatches(s:Frame,t:Frame,c:Command){
     }else if(j.kind===1){
       if(swapped||active.card===0||j.old!==active.card||wantedSwap!==j.card||j.actor!==s.actor||j.draw!==0)return false;
       const oldAt=j.start,newAt=oldAt+1,old=t.transfers[oldAt],replacement=t.transfers[newAt];
-      if(j.end!==newAt+1||!old||!replacement||old.id!==j.old-1||old.src!==table||!(old.dst===trash||old.dst===hand(s.actor))||old.bottom||replacement.id!==j.card-1||!(replacement.src===hand(s.actor)||replacement.src===gear(s.actor))||replacement.dst!==table||replacement.bottom)return false;
+      const guiCai=ghost(s).some(k=>k==="鬼才");
+      if(j.end!==newAt+1||!old||!replacement||j.card===j.old||old.id!==j.old-1||old.src!==table||old.dst!==(guiCai?trash:hand(s.actor))||old.bottom||replacement.id!==j.card-1||!(replacement.src===hand(s.actor)||!guiCai&&replacement.src===gear(s.actor))||replacement.dst!==table||replacement.bottom)return false;
       if(oldAt<0||newAt<0)return false;
       cursor=newAt;active={...active,card:j.card};swapped=true;
     }else if(j.kind===2){

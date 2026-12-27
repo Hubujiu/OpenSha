@@ -368,3 +368,8 @@ run_cmd do
 #print axioms OpenSha.Msgs1532.no_repeat
 #print axioms OpenSha.Msgs1532.spade
 #print axioms OpenSha.Msgs1532.nonspade
+
+#print axioms OpenSha.Msgs3338.no_reuse
+#print axioms OpenSha.Msgs3338.black_lock
+#print axioms OpenSha.Msgs3338.wounded
+#print axioms OpenSha.Msgs3338.no_unlink

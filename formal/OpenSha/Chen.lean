@@ -10,11 +10,14 @@ def costs (s : Frame) := (s.people[s.owner]?.map Person.hand).getD [] |>.filter 
 def targets (s : Frame) := s.people.zipIdx.filterMap fun (p,i) =>
   if p.life == 0 && p.hp < (p.cap : Int) && !s.flags.contains (key ++ "/done/" ++ toString i) then some i else none
 
+def retrialSkill (s : Frame) : List String :=
+  ((s.people[s.actor]?.bind (fun p => Roster.lookup p.general)).map (·.skills)).getD []
+
 def retrials (s : Frame) : List Nat :=
   match s.people[s.actor]? with
   | none => []
   | some p =>
-    let skills := ((Roster.lookup p.general).map (·.skills)).getD []
+    let skills := retrialSkill s
     if p.life != 0 then [] else
     if skills.contains "鬼才" then p.hand.map (·+1)
     else if skills.contains "鬼道" then (p.hand++p.equipment).filter (fun id => (Deck.card id).suit % 2 == 0) |>.map (·+1)
@@ -54,9 +57,10 @@ def advance (s t : Frame) (swap : Nat) (a : Cursor) (j : ChenDingEntry) : Option
     else if j.kind == 1 then
       let old ← slice[0]?
       let replacement ← slice[1]?
-      if !a.swapped && p.card > 0 && j.old == p.card && j.card == swap && j.actor == s.actor && j.draw == 0 &&
-        slice.length == 2 && old.id == j.old-1 && old.src == 2 && (old.dst == 1 || old.dst == 3+4*s.actor) && !old.bottom &&
-        replacement.id == j.card-1 && (replacement.src == 3+4*s.actor || replacement.src == 4+4*s.actor) && replacement.dst == 2 && !replacement.bottom then
+      let guiCai := (retrialSkill s).contains "鬼才"
+      if !a.swapped && p.card > 0 && j.old == p.card && j.card == swap && j.card != j.old && j.actor == s.actor && j.draw == 0 &&
+        slice.length == 2 && old.id == j.old-1 && old.src == 2 && old.dst == (if guiCai then 1 else 3+4*s.actor) && !old.bottom &&
+        replacement.id == j.card-1 && (replacement.src == 3+4*s.actor || (!guiCai && replacement.src == 4+4*s.actor)) && replacement.dst == 2 && !replacement.bottom then
         some {a with pending := some {p with card := j.card}, pos := j.«end», swapped := true} else none
     else if j.kind == 2 then
       let target ← s.people[j.target]?
@@ -121,7 +125,7 @@ def ledgerMatches (s t : Frame) (c : Command) : Bool :=
     (s.pilot.tag != "chenRetrial" || (c.kind == 0 && s.pilot.chenPending.any (fun p => p.card > 0) &&
       s.pilot.chenRetrials == retrials s ++ [0] && s.pilot.chenRetrials.length == s.count)) &&
     (initial s t c >>= fun a => t.pilot.chenJournal.foldlM (advance s t card) a).any (fun a =>
-      (card == 0 || a.swapped) && t.pilot.chenPending == a.pending.toList && t.pilot.chenRewards == a.reward.toList &&
+      (card == 0 || a.swapped) && !(a.pending.any (fun p => p.card == 0) && (t.transfers.drop a.pos).any (fun m => m.src == 0 && m.dst == 2)) && t.pilot.chenPending == a.pending.toList && t.pilot.chenRewards == a.reward.toList &&
       (t.pilot.tag != "chenRetrial" || (a.pending.any (fun p => p.card > 0) && t.prompt == 2 &&
         t.pilot.chenRetrials == retrials t ++ [0] && t.count == t.pilot.chenRetrials.length)) &&
       (t.pilot.tag == "chenRetrial" || t.pilot.chenRetrials.isEmpty)))
