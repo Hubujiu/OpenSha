@@ -19,7 +19,7 @@ function equipment(s:Frame,t:Frame){
  for(const x of entries){
    const exit=t.transfers.find(m=>m.id===x.card&&m.src===table);
    if(exit){
-     if(exit.dst!==gear(x.actor)&&!(exit.dst===trash&&t.people[x.actor].life===2))return false;
+     if(exit.dst!==gear(x.actor)&&!(exit.dst===trash&&(t.people[x.actor].life===2||t.result!==0)))return false;
    }else{
      if(!t.resolving.includes(x.card))return false;
      left.push(x);

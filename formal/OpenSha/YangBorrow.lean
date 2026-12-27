@@ -59,7 +59,7 @@ def equipment (s t : Frame) : Bool :=
   entries.all (fun x => Deck.gear x.card != "" &&
     (t.people[x.actor]?).any (fun p => p.general == version &&
       match exitMove t x with
-      | some m => m.dst == 4+4*x.actor || (m.dst == 1 && p.life == 2)
+      | some m => m.dst == 4+4*x.actor || (m.dst == 1 && (p.life == 2 || t.result != 0))
       | none => t.resolving.contains x.card)) &&
   (let left := entries.filter (fun x => (exitMove t x).isNone)
    (t.result == 0 || left.isEmpty) && t.pilot.yangEquipment == left)
