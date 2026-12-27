@@ -1,0 +1,435 @@
+{
+  "schema": "opensha.hero-qualification-manifest/1",
+  "roster": {
+    "ref": "f892608fbd59a0ab295f2b8a733cca19867a91e8",
+    "path": "docs/tasks/hero-bundles/roster.csv",
+    "blob": "c3eaa8c8421753114c95bc98e2a6c67814a485d1"
+  },
+  "handoff": {
+    "ref": "9ece0028561b409a1efd7110caa306753ba32143",
+    "path": "docs/tasks/hero-portraits/handoff/pending-656.csv",
+    "blob": "0786fd53d23b514b632fefd9b3bbcea65375edff"
+  },
+  "ranked": [
+    {
+      "ref": "56fe0bc0517e23108fb2c3562d65e08799b4b35b",
+      "path": "docs/tasks/hero-bundles/ranked/msgs-3807-classic.json",
+      "blob": "6b790ea88b0150364eb735d334936a19f73c3119"
+    },
+    {
+      "ref": "56fe0bc0517e23108fb2c3562d65e08799b4b35b",
+      "path": "docs/tasks/hero-bundles/ranked/msgs-12409-classic.json",
+      "blob": "eca48b8f0eb00026a1c4fd529c7794f0b88bd5e0"
+    },
+    {
+      "ref": "56fe0bc0517e23108fb2c3562d65e08799b4b35b",
+      "path": "docs/tasks/hero-bundles/ranked/msgs-17464-classic.json",
+      "blob": "0e39d9c778162056a1d284254a5a30e4cf9b281d"
+    },
+    {
+      "ref": "56fe0bc0517e23108fb2c3562d65e08799b4b35b",
+      "path": "docs/tasks/hero-bundles/ranked/msgs-3998-classic.json",
+      "blob": "157f8537890d34d52fce14e0f48e734b47563d82"
+    },
+    {
+      "ref": "56fe0bc0517e23108fb2c3562d65e08799b4b35b",
+      "path": "docs/tasks/hero-bundles/ranked/msgs-3833-classic.json",
+      "blob": "9f7b67c1f4b832c5c22fbde7b1402249d23c9c1b"
+    },
+    {
+      "ref": "56fe0bc0517e23108fb2c3562d65e08799b4b35b",
+      "path": "docs/tasks/hero-bundles/ranked/msgs-4743-classic.json",
+      "blob": "e3e156a97dc6ca0eb8d00c265301635ff39bf927"
+    },
+    {
+      "ref": "56fe0bc0517e23108fb2c3562d65e08799b4b35b",
+      "path": "docs/tasks/hero-bundles/ranked/msgs-4367-classic.json",
+      "blob": "e2175da80ae092ccc3500abf62b1238c59b6a571"
+    },
+    {
+      "ref": "56fe0bc0517e23108fb2c3562d65e08799b4b35b",
+      "path": "docs/tasks/hero-bundles/ranked/msgs-13237-classic.json",
+      "blob": "6699efdea1e0f9055c81a07fad8c685cb925f325"
+    },
+    {
+      "ref": "56fe0bc0517e23108fb2c3562d65e08799b4b35b",
+      "path": "docs/tasks/hero-bundles/ranked/msgs-3670-classic.json",
+      "blob": "7f0405440f68ab892f6085923129ef191f1562a3"
+    }
+  ],
+  "official": {
+    "path": "official-s12-cells.json",
+    "sha256": "30699be49b4602cb95618978bbe81dd57e739205b877634b66fc85d31b3f5da2"
+  },
+  "wiki": {
+    "path": "wiki-observations.json",
+    "sha256": "0c81934def7e71a46e14c95655363309e8df8a0cd9f8f3c17f2c920f51961756"
+  },
+  "productionPaths": [
+    {
+      "pr": 21,
+      "head": "d499d2b3b947f74f5b10d27b0aa5f228f888cbce",
+      "after": "d499d2b3b947f74f5b10d27b0aa5f228f888cbce",
+      "stable": true,
+      "files": [
+        "docs/tasks/hero-bundles/deliveries/msgs-12409.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-13237.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-2973.json"
+      ]
+    },
+    {
+      "pr": 22,
+      "head": "1e0637dd43d88f329f368b3306595fe83c055318",
+      "after": "1e0637dd43d88f329f368b3306595fe83c055318",
+      "stable": true,
+      "files": [
+        "docs/tasks/hero-bundles/deliveries/msgs-3670.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-4367.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-4743.json"
+      ]
+    },
+    {
+      "pr": 25,
+      "head": "6380af2e1aaca3d89473e356df026f8c4307fb77",
+      "after": "6380af2e1aaca3d89473e356df026f8c4307fb77",
+      "stable": true,
+      "files": [
+        "docs/tasks/hero-bundles/deliveries/msgs-13955.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-13959.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-14010.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-14011.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-16493.json"
+      ]
+    },
+    {
+      "pr": 26,
+      "head": "796b72809fdaecff1f12bea1af8e78d3c1aef40a",
+      "after": "796b72809fdaecff1f12bea1af8e78d3c1aef40a",
+      "stable": true,
+      "files": [
+        "docs/tasks/hero-bundles/deliveries/msgs-1505.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-16203.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-1791.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-1796.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-3264.json"
+      ]
+    },
+    {
+      "pr": 27,
+      "head": "a5bf4c04be5fe1e7fb0e926d50dbd54a9d6fb6ef",
+      "after": "a5bf4c04be5fe1e7fb0e926d50dbd54a9d6fb6ef",
+      "stable": true,
+      "files": [
+        "docs/tasks/hero-bundles/deliveries/msgs-14380.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-14386.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-16520.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-16607.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-16749.json"
+      ]
+    },
+    {
+      "pr": 28,
+      "head": "cf27e72cb778028217f6db4c86c15286afac6d9d",
+      "after": "cf27e72cb778028217f6db4c86c15286afac6d9d",
+      "stable": true,
+      "files": [
+        "docs/tasks/hero-bundles/deliveries/msgs-1107.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-17491.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-1786.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-2569.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-440.json"
+      ]
+    },
+    {
+      "pr": 29,
+      "head": "755cc4de8ab98e3cd943f3c15b0af39bd681fef8",
+      "after": "755cc4de8ab98e3cd943f3c15b0af39bd681fef8",
+      "stable": true,
+      "files": [
+        "docs/tasks/hero-bundles/deliveries/msgs-16315.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-16342.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-16746.json"
+      ]
+    },
+    {
+      "pr": 30,
+      "head": "21467c7f63c2ff3f196d0d9ba4231ee84a2681bf",
+      "after": "21467c7f63c2ff3f196d0d9ba4231ee84a2681bf",
+      "stable": true,
+      "files": [
+        "docs/tasks/hero-bundles/deliveries/msgs-16322.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-16328.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-16351.json"
+      ]
+    },
+    {
+      "pr": 31,
+      "head": "4bc3e8edfd0c631a1c74b498fb0a77a642a20546",
+      "after": "4bc3e8edfd0c631a1c74b498fb0a77a642a20546",
+      "stable": true,
+      "files": [
+        "docs/tasks/hero-bundles/deliveries/msgs-1893.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-2872.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-3051.json"
+      ]
+    },
+    {
+      "pr": 33,
+      "head": "adad37db60913b5346fc26fb655be478e8365845",
+      "after": "adad37db60913b5346fc26fb655be478e8365845",
+      "stable": true,
+      "files": [
+        "docs/tasks/hero-bundles/deliveries/msgs-16303.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-16307.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-16311.json"
+      ]
+    },
+    {
+      "pr": 34,
+      "head": "3c812128e3a6da04fef90173154931fc99cc9aee",
+      "after": "3c812128e3a6da04fef90173154931fc99cc9aee",
+      "stable": true,
+      "files": [
+        "docs/tasks/hero-bundles/deliveries/msgs-1190.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-2200.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-2768.json"
+      ]
+    },
+    {
+      "pr": 35,
+      "head": "5fafc7ff4ceba943a8f31b3b57abfb00559796b4",
+      "after": "5fafc7ff4ceba943a8f31b3b57abfb00559796b4",
+      "stable": true,
+      "files": [
+        "docs/tasks/hero-bundles/deliveries/msgs-16556.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-3627.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-5356.json"
+      ]
+    },
+    {
+      "pr": 36,
+      "head": "911bde4068864382dd7060c17b2a655bc264d0cb",
+      "after": "911bde4068864382dd7060c17b2a655bc264d0cb",
+      "stable": true,
+      "files": [
+        "docs/tasks/hero-bundles/deliveries/msgs-16298.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-16332.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-16945.json"
+      ]
+    },
+    {
+      "pr": 37,
+      "head": "c962f6d39e308c6dacb9a1e711a7cf9bf022eaec",
+      "after": "c962f6d39e308c6dacb9a1e711a7cf9bf022eaec",
+      "stable": true,
+      "files": [
+        "docs/tasks/hero-bundles/deliveries/msgs-3602.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-3807.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-3833.json"
+      ]
+    },
+    {
+      "pr": 38,
+      "head": "5d476da1b0bc895c717b1c429d7a0ebdea9c3875",
+      "after": "5d476da1b0bc895c717b1c429d7a0ebdea9c3875",
+      "stable": true,
+      "files": [
+        "docs/tasks/hero-bundles/deliveries/msgs-12856.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-17464.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-3635.json"
+      ]
+    },
+    {
+      "pr": 40,
+      "head": "b7ac5047c9f04f80c84da2309c3824680e59c969",
+      "after": "b7ac5047c9f04f80c84da2309c3824680e59c969",
+      "stable": true,
+      "files": [
+        "docs/tasks/hero-bundles/deliveries/msgs-2213.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-2468.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-2481.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-2797.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-3004.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-3486.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-3562.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-3899.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-3931.json"
+      ]
+    },
+    {
+      "pr": 42,
+      "head": "e52910d2c9d97b9949ca24610c671cbd10d57b5a",
+      "after": "e52910d2c9d97b9949ca24610c671cbd10d57b5a",
+      "stable": true,
+      "files": [
+        "docs/tasks/hero-bundles/deliveries/msgs-12529.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-12576.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-12997.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-13478.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-13510.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-3521.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-3525.json"
+      ]
+    },
+    {
+      "pr": 44,
+      "head": "06619b3713692cf74240b2b2594794b7b22cd968",
+      "after": "06619b3713692cf74240b2b2594794b7b22cd968",
+      "stable": true,
+      "files": [
+        "docs/tasks/hero-bundles/deliveries/msgs-263.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-3776.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-3956.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-3990.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-3998.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-4084.json"
+      ]
+    },
+    {
+      "pr": 45,
+      "head": "e029a521e98baf30fbf89b5d1f3b2aa5c7028e69",
+      "after": "e029a521e98baf30fbf89b5d1f3b2aa5c7028e69",
+      "stable": true,
+      "files": [
+        "docs/tasks/hero-bundles/deliveries/msgs-1270.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-13385.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-13406.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-13582.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-2762.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-3208.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-3728.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-3799.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-3986.json"
+      ]
+    },
+    {
+      "pr": 47,
+      "head": "196384e1c0861a3f55653dcc8fce0f68de568247",
+      "after": "196384e1c0861a3f55653dcc8fce0f68de568247",
+      "stable": true,
+      "files": [
+        "docs/tasks/hero-bundles/deliveries/msgs-1189.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-1637.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-2828.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-3024.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-328.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-3432.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-3439.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-344.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-4408.json"
+      ]
+    },
+    {
+      "pr": 48,
+      "head": "da3b046c93cbdc9184cf29f2a3b518b047e21cf1",
+      "after": "da3b046c93cbdc9184cf29f2a3b518b047e21cf1",
+      "stable": true,
+      "files": [
+        "docs/tasks/hero-bundles/deliveries/msgs-1493.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-1541.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-1641.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-2741.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-2938.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-3256.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-3307.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-3345.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-3369.json"
+      ]
+    },
+    {
+      "pr": 49,
+      "head": "ca47b102604f3be77ea2f1fbee9acf829cf44c53",
+      "after": "ca47b102604f3be77ea2f1fbee9acf829cf44c53",
+      "stable": true,
+      "files": [
+        "docs/tasks/hero-bundles/deliveries/msgs-1532.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-1642.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-2325.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-2593.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-2731.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-2846.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-3170.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-3300.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-3338.json"
+      ]
+    },
+    {
+      "pr": 51,
+      "head": "4e2f893bc94d54755c1020b52e6777be115e91a7",
+      "after": "4e2f893bc94d54755c1020b52e6777be115e91a7",
+      "stable": true,
+      "files": [
+        "docs/tasks/hero-bundles/deliveries/msgs-12848.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-13224.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-13374.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-13511.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-13875.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-14390.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-3664.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-4363.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-5366.json"
+      ]
+    },
+    {
+      "pr": 52,
+      "head": "b46a7c9cf659d0c80caa94a77332889d49839af2",
+      "after": "b46a7c9cf659d0c80caa94a77332889d49839af2",
+      "stable": true,
+      "files": [
+        "docs/tasks/hero-bundles/deliveries/msgs-2590.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-2602.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-3068.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-4067.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-4073.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-4116.json"
+      ]
+    },
+    {
+      "pr": 53,
+      "head": "d8adc11ea5c01ce5ecad780adc828f87e7361f95",
+      "after": "d8adc11ea5c01ce5ecad780adc828f87e7361f95",
+      "stable": true,
+      "files": [
+        "docs/tasks/hero-bundles/deliveries/msgs-14304.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-14393.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-16130.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-2494.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-2752.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-2889.json"
+      ]
+    },
+    {
+      "pr": 55,
+      "head": "7ca3b85824d474e30f408ea966fd052965fc1367",
+      "after": "7ca3b85824d474e30f408ea966fd052965fc1367",
+      "stable": true,
+      "files": [
+        "docs/tasks/hero-bundles/deliveries/msgs-2977.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-3403.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-3412.json"
+      ]
+    },
+    {
+      "pr": 56,
+      "head": "e16393d45ddf29121ae63fbcc13c920b281d3f27",
+      "after": "e16393d45ddf29121ae63fbcc13c920b281d3f27",
+      "stable": true,
+      "files": [
+        "docs/tasks/hero-bundles/deliveries/msgs-1556.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-1659.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-2759.json"
+      ]
+    },
+    {
+      "pr": 57,
+      "head": "6d14fec44d0359e42f0d26a6db747c6db7de1bcc",
+      "after": "6d14fec44d0359e42f0d26a6db747c6db7de1bcc",
+      "stable": true,
+      "files": [
+        "docs/tasks/hero-bundles/deliveries/msgs-1065.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-2048.json",
+        "docs/tasks/hero-bundles/deliveries/msgs-2153.json"
+      ]
+    }
+  ]
+}
