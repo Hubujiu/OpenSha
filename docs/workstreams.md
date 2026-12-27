@@ -23,7 +23,7 @@
 | B01 · 四名神将 | [四个版本的构图和辨识](https://github.com/Hubujiu/OpenSha/blob/collab/hero-portraits/docs/tasks/hero-portraits/batches/B01.csv) | [19 项技能及衍生技和 12 项情境](https://github.com/Hubujiu/OpenSha/blob/collab/hero-voices/docs/tasks/hero-voices/batches/B01.csv) |
 | 其余 43 批 | [逐版索引](https://github.com/Hubujiu/OpenSha/blob/collab/hero-portraits/docs/tasks/hero-portraits/roster.csv) | [技能和事件索引](https://github.com/Hubujiu/OpenSha/blob/collab/hero-voices/docs/tasks/hero-voices/roster.csv) |
 
-语音表共 2,135 个技能关联，另有每版的出场、阵亡和胜利，合计 5,165 项待核或待做。一个技能可以有多个分支和录次。其余状态、终局语音按适用性补登。未确认的音频来源、说话人或公开事件均不能用于播放。
+语音表共 2,137 个技能关联，含两项页面列出但版本字段不一致的待核项，另有每版的出场、阵亡和胜利，合计 5,167 项待核或待做。一个技能可以有多个分支和录次。其余状态、终局语音按适用性补登。未确认的音频来源、说话人或公开事件均不能用于播放。
 
 ### 如何认领
 
