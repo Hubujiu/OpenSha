@@ -15,6 +15,8 @@ Hubujiu / Codex 从 [C11 何进](hero-portraits/batches/C11.csv) 起认领后续
 3. 按 [Studio 流程](https://github.com/Hubujiu/OpenSha/blob/main/.agents/skills/opensha-art/references/studio.md)做静态评审。图一为该版本原画，图二为孙尚香疾跑定稿，仅参考平滑度、体积光影和破框层次。记录实际输入顺序、提示词和修订，逐图对照原画。评审记录保留出处链接和署名，图鉴原图不入库。
 4. 评审图与正式游戏资源分开。需核对许可、构图、分层、人物辨识及留白，未经确认不能改为已交付、接入游戏或发布。
 
+[C11 逐图评审记录](hero-portraits/deliveries/C11-codex.csv)包括 20 份选稿、5 条缺图依据和 37 稿的选用情况。见[读表说明](hero-portraits/deliveries/README.md)。目前未通过分层、许可和最终验收。
+
 [C11 待核](hero-portraits/batches/C11.csv)中，武安国与韩玄的经典形象文件均为相同的月下花枝剪影，劫煞星、天煞星和灾煞星只有头像或上传占位。找到对应版本的完整原画前暂停这五项。
 
 先看 [A01 现有 25 将](hero-portraits/batches/A01.csv) 或 [B01 四位神将](hero-portraits/batches/B01.csv)。两批的文字建议只供辨识。所有批次都要核对对应版本原画。
