@@ -81,6 +81,13 @@ for(const [seed,variant,decline] of [[2,2,false],[2,3,false],[2,3,true]]){
           if(!hostRejects){
             const other=before.people.findIndex((p,i)=>i!==owner&&p.life===0);assert.ok(other>=0);
             const mutations=[
+              ["wrong-code-0",t=>{t.people[owner].edits.find(x=>x.kind===9).kind=0}],
+              ["wrong-code-1",t=>{t.people[owner].edits.find(x=>x.kind===9).kind=1}],
+              ["wrong-code-2",t=>{t.people[owner].edits.find(x=>x.kind===9).kind=2}],
+              ["wrong-code-3",t=>{t.people[owner].edits.find(x=>x.kind===9).kind=3}],
+              ["wrong-code-4",t=>{t.people[owner].edits.find(x=>x.kind===9).kind=4}],
+              ["wrong-code-5",t=>{t.people[owner].edits.find(x=>x.kind===9).kind=5}],
+              ["wrong-code-8",t=>{t.people[owner].edits.find(x=>x.kind===9).kind=8}],
               ["wrong-code-6",t=>{t.people[owner].edits.find(x=>x.kind===9).kind=6}],
               ["wrong-code-7",t=>{t.people[owner].edits.find(x=>x.kind===9).kind=7}],
               ["wrong-owner",t=>{const [edit]=t.people[owner].edits.filter(x=>x.kind===9);t.people[owner].edits=t.people[owner].edits.filter(x=>x.kind!==9);t.people[other].edits.push(edit)}],
@@ -113,4 +120,4 @@ for(const [seed,variant,decline] of [[2,2,false],[2,3,false],[2,3,true]]){
   writeFileSync(path+".json",JSON.stringify(report,null,2)+"\n");console.log(JSON.stringify(report));
 }
 assert.deepEqual([...totals.keys()].sort(),["sk-1549/draw","sk-1549/heal","sk-1550/lock","sk-1550/spade"]);
-assert.equal(hostRejects,6);console.log(JSON.stringify({branches:Object.fromEntries(totals),hostRejects}));
+assert.equal(hostRejects,13);console.log(JSON.stringify({branches:Object.fromEntries(totals),hostRejects}));
