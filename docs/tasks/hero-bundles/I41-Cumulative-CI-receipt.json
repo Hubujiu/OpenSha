@@ -1,0 +1,278 @@
+{
+  "schema": "opensha-cumulative-ci-receipt/1",
+  "candidate": {
+    "head": "a21ac40060d658e16c573fac8dbe2fbb87ddd7c7",
+    "tree": "5fd9672b3d32337c96bb2f4bb729160243bafde4",
+    "checkout": "9c959317d006ded25c934a30a174339451a1b655",
+    "checkoutTree": null,
+    "checkoutTreeAttestation": "Coordinator must verify raw Git tree; log records exact merge of candidate to main."
+  },
+  "standard": {
+    "run": 52148553831,
+    "job": 161253856868,
+    "status": "success",
+    "code": {
+      "tests": 846,
+      "passed": 846,
+      "failed": 0,
+      "nshSeconds": 55.6,
+      "elapsedSeconds": 61.6
+    },
+    "proof": {
+      "elapsedSeconds": 298.6,
+      "status": "success",
+      "individualTraceHash": null,
+      "individualMoveCount": null,
+      "mandatoryXiaDriver": {
+        "path": "tools/verify-h4b-xia.mjs",
+        "blob": "e938e1b66f02f80893a2d67e07ded79ea9c4b140",
+        "requiredTerminalGames": 4,
+        "requiredNegatives": 5,
+        "qualification": "mandatory driver asserted all; full CI log does not expose per-seed final trace hashes"
+      }
+    },
+    "previousFailure": {
+      "head": "66483afd53f14998693e4fb0d88c675da39413c7",
+      "run": 52148158574,
+      "job": 161252596616,
+      "stage": "typecheck",
+      "failure": "structuredClone absent in NSH declarations and implicit any; fixed immutable typed copy retains same old4 rejection"
+    }
+  },
+  "structure": {
+    "toolHead": "b3d367a18d5e21dcbf880b92e7fc534c720896d4",
+    "run": 52148597870,
+    "job": 161253997150,
+    "tests": 21,
+    "pass": 21,
+    "fail": 0,
+    "repaired": {
+      "case": "manifest-41-typecheck-fix-real",
+      "report": {
+        "schema": "opensha-pilot-roster-preflight/1",
+        "scope": "i40-mou-xia",
+        "passed": true,
+        "errors": [],
+        "qualification": "structure-only, not code/proof or hero signoff",
+        "baselineRows": 40,
+        "candidateRows": 41,
+        "expectedRows": 41,
+        "statusExtension": {
+          "prior": [
+            {
+              "operation": "chain",
+              "code": 0
+            },
+            {
+              "operation": "release",
+              "code": 1
+            },
+            {
+              "operation": "faceUp",
+              "code": 2
+            },
+            {
+              "operation": "absorb",
+              "code": 3
+            },
+            {
+              "operation": "jushou",
+              "code": 4
+            }
+          ],
+          "added": [
+            {
+              "operation": "xiaFlip",
+              "code": 5
+            },
+            {
+              "operation": "xiaRestore",
+              "code": 6
+            }
+          ],
+          "evidence": [
+            {
+              "path": "engine/status.ts",
+              "blob": "7d96a6627ff1164b546dc96e165597eb433cff02"
+            },
+            {
+              "path": "formal/OpenSha/Status.lean",
+              "blob": "c11c120fbab169df5601d45216174526a6bfb41f"
+            },
+            {
+              "path": "formal/OpenSha/Kernel.lean",
+              "blob": "09ccad6cec668cfec94bc8892198e7b366e08518"
+            },
+            {
+              "path": "engine/abilities/h4b-xia-check.ts",
+              "blob": "53e715a1b1c1474e423bca7e8efeb430fe3a9952"
+            },
+            {
+              "path": "tests/h4b-xia.test.ts",
+              "blob": "bd7448435443cf87d41fd3af66e6cfb06bec84f6"
+            },
+            {
+              "path": "tools/verify-h4b-xia.mjs",
+              "blob": "e938e1b66f02f80893a2d67e07ded79ea9c4b140"
+            }
+          ]
+        },
+        "manifestSha256": "e59a7b870a4ae0a9cf25b474044630f3c6b3ef041acea89d9090d04dc143e65f",
+        "git": {
+          "baseline": "ed33f9a02985b8fd9f8f367cba17908419ca9a66",
+          "baselineTree": "76dc45fd6fb8cf72dee2ce5f2ec5486128ee7086",
+          "head": "a21ac40060d658e16c573fac8dbe2fbb87ddd7c7",
+          "headTree": "5fd9672b3d32337c96bb2f4bb729160243bafde4",
+          "checkout": {
+            "commit": "a21ac40060d658e16c573fac8dbe2fbb87ddd7c7",
+            "tree": "5fd9672b3d32337c96bb2f4bb729160243bafde4",
+            "headAncestor": true,
+            "treeEqualsHead": true
+          }
+        },
+        "producerBindings": [
+          {
+            "commit": "256b495a24452823b34425c40dd9498a6971a438",
+            "path": "engine/abilities/h4b-xia-binding.ts",
+            "expectedBlob": "f006ebe91df8ed79a7a1845b9970ccef545dc712",
+            "observedBlob": "f006ebe91df8ed79a7a1845b9970ccef545dc712",
+            "sourcePatch": {
+              "path": "docs/tasks/hero-bundles/patches/H4B-mou-xiahou-a869c8c.patch",
+              "sha256": "fd16f46c1cf67f92deb17e188c591d0b426dd06b1c303ccab936bdf12d00824c"
+            }
+          }
+        ],
+        "elapsedMs": 123.463
+      }
+    },
+    "negative81": {
+      "case": "actual-81-failure",
+      "report": {
+        "schema": "opensha-pilot-roster-preflight/1",
+        "scope": "mou",
+        "passed": false,
+        "errors": [
+          {
+            "code": "old-h4-insertion",
+            "path": "standard/hero-pilot.ts",
+            "detail": "new versions must not be inserted into the old H4 cohort"
+          },
+          {
+            "code": "registry-order-changed",
+            "path": "standard/hero-pilot.ts",
+            "detail": "preserve old mapping block byte-for-byte; append after old35"
+          },
+          {
+            "code": "active-order-changed",
+            "path": "standard/hero-pilot.ts",
+            "detail": "preserve old mapping block byte-for-byte; append after old35"
+          },
+          {
+            "code": "scope-registration-structure",
+            "path": "standard/hero-pilot.ts",
+            "detail": "explicit appended scope and old profile list required"
+          },
+          {
+            "code": "scope-profile-not-bound",
+            "path": "standard/hero-pilot.ts",
+            "detail": "identity profile and five-seat eligibility must use the explicit appended set"
+          },
+          {
+            "code": "other-registry-behavior-changed",
+            "path": "standard/hero-pilot.ts",
+            "detail": "this narrow preflight cannot approve unrelated behavior changes"
+          },
+          {
+            "code": "unrecognized-registry-source",
+            "path": "standard/hero-pilot.ts",
+            "detail": "this preflight recognizes only the exact append-only edit; any other source change needs review"
+          },
+          {
+            "code": "stale-total-35",
+            "path": "tests/caoang-pilot.test.ts",
+            "detail": "historical scalar total is invalid after append"
+          },
+          {
+            "code": "missing-strict-roster-fixture",
+            "path": "tests/caoang-pilot.test.ts",
+            "detail": "keep exact full-roster contract in historical test"
+          },
+          {
+            "code": "stale-total-35",
+            "path": "tests/h110-cohort.test.ts",
+            "detail": "historical scalar total is invalid after append"
+          },
+          {
+            "code": "missing-strict-roster-fixture",
+            "path": "tests/h110-cohort.test.ts",
+            "detail": "keep exact full-roster contract in historical test"
+          },
+          {
+            "code": "stale-total-35",
+            "path": "tests/qingjian-migration.test.ts",
+            "detail": "historical scalar total is invalid after append"
+          },
+          {
+            "code": "stale-qingjian-tail",
+            "path": "tests/qingjian-migration.test.ts",
+            "detail": "Qingjian is frozen index34, not last after append"
+          },
+          {
+            "code": "missing-strict-roster-fixture",
+            "path": "tests/qingjian-migration.test.ts",
+            "detail": "keep exact full-roster contract in historical test"
+          },
+          {
+            "code": "stale-total-35",
+            "path": "tests/zhou-classic-pilot.test.ts",
+            "detail": "historical scalar total is invalid after append"
+          },
+          {
+            "code": "missing-strict-roster-fixture",
+            "path": "tests/zhou-classic-pilot.test.ts",
+            "detail": "keep exact full-roster contract in historical test"
+          },
+          {
+            "code": "stale-total-35",
+            "path": "tests/hero-pilot.test.ts",
+            "detail": "historical scalar total is invalid after append"
+          },
+          {
+            "code": "missing-strict-roster-fixture",
+            "path": "tests/hero-pilot.test.ts",
+            "detail": "keep exact full-roster contract in historical test"
+          },
+          {
+            "code": "fixture-missing",
+            "path": "tests/pilot-roster-contract.ts",
+            "detail": "Command failed: git -C /home/runner/work/OpenSha/OpenSha/ show f299dfdbe0c83a69130da26a17a61fcd911f805d:tests/pilot-roster-contract.ts\nfatal: path 'tests/pilot-roster-contract.ts' exists on disk, but not in 'f299dfdbe0c83a69130da26a17a61fcd911f805d'\n"
+          }
+        ],
+        "qualification": "structure-only, not code/proof or hero signoff",
+        "baselineRows": 35,
+        "candidateRows": 36,
+        "expectedRows": 36,
+        "git": {
+          "baseline": "803e829eca6afa61c1c884edd52223120c4918b4",
+          "baselineTree": "197b322d7f6cab266f3baede977f21242606d941",
+          "head": "f299dfdbe0c83a69130da26a17a61fcd911f805d",
+          "headTree": "0716629d0ede9dc926107d2cb7125ae71cfd02ed",
+          "checkout": {
+            "commit": "da12554669dce4f44ea4fdb02e1fa0578bb57523",
+            "tree": "0716629d0ede9dc926107d2cb7125ae71cfd02ed",
+            "headAncestor": true,
+            "treeEqualsHead": true
+          }
+        },
+        "elapsedMs": 35.547
+      }
+    },
+    "cliElapsedMilliseconds": 117.844
+  },
+  "historicalHostOnly": {
+    "receipt": "2c366307babc8d60202e074ebdb04983c65561a7",
+    "candidate": "66483afd53f14998693e4fb0d88c675da39413c7",
+    "qualification": "independently actual old-tree host-only, not current Lean trace or media proof"
+  },
+  "qualification": "cumulative identity 41 exact program code/proof success; no media/rights/ranked or independent hero signoff; no merge/deploy"
+}
