@@ -228,6 +228,7 @@ export type Effect =
   | import("./abilities/h4b-chen.ts").ChenStep
   | import("./abilities/h2-yang-compare.ts").CompareStep
   | import("./abilities/h2-qian.ts").QianStep
+  | import("./abilities/h2-qian.ts").QianShieldStep
   | Endurance
   | Rage
   | Economy | Payment | Invasion | Seizure
@@ -356,6 +357,9 @@ export interface Game {
   yangDamage?:import('./abilities/h2-yang-borrow.ts').YangDamage[];
   yangReceipt?:import('./abilities/h2-yang-borrow.ts').YangReceipt;
   yangEquipment?:import('./abilities/h2-yang-borrow.ts').YangEquipTicket[];
+  qianAskedTurn?:number;
+  qianDoneTurn?:number;
+  qianShieldReceipt?:import("./abilities/h2-qian.ts").QianShieldReceipt;
   qianCompare?:import("./abilities/private-compare.ts").ComparePending;
   qianOutcome?:import("./abilities/private-compare.ts").CompareOutcome;
   qianWards?:import("./abilities/h2-qian.ts").QianWard[];

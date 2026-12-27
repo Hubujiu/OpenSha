@@ -1,4 +1,4 @@
-import {qianClose} from "./abilities/h2-qian.ts";
+import {qianClose,offerQianShield} from "./abilities/h2-qian.ts";
 import {phaseSunLiu,endDiscardSunLiu} from "./abilities/h4c-sun-liu.ts";
 import {endHan,phaseHan} from "./abilities/h4b-han.ts";
 import {jingce} from "./abilities/msgs-2846.ts";
@@ -251,6 +251,7 @@ function phaseBody(g: Game, phase: Phase) {
       guoEnd(g);
       if(p.general?.versionKey==="msgs-14396-classic")xiaRecover(g,p);
       if(p.general?.versionKey)pilotPhase(g,p,"end");
+      if(!g.prompt)offerQianShield(g,p);
       if(!g.prompt)offerJun(g);
       if(!g.prompt && g.cai?.actor===actor)caiStep(g,{kind:"cai",stage:"recall"});
       break;
@@ -348,6 +349,7 @@ function fork(g: Game): Game {
     ...(g.haoReceipts?{haoReceipts:[]}:{}),
     ...(g.chenJournal?{chenJournal:[]}:{}),
     ...(g.compareOutcome?{compareOutcome:undefined}:{}),
+    ...(g.qianShieldReceipt?{qianShieldReceipt:undefined}:{}),
     ...(g.qianOutcome?{qianOutcome:undefined}:{}),...(g.qianDiscard?{qianDiscard:undefined}:{}),
     ...(g.qianPrevented?{qianPrevented:[]}:{}),...(g.qianExpired?{qianExpired:[]}:{}),
     ...(g.yangReceipt?{yangReceipt:undefined}:{}),

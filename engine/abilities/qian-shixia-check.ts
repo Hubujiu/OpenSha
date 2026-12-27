@@ -9,7 +9,7 @@ const isQian=(s:Frame)=>s.people[s.owner]?.general===version&&s.people[s.owner].
 const quiet=(s:Frame,t:Frame)=>!t.transfers.length&&s.people.every((p,i)=>same(p.hand,t.people[i].hand)&&p.hp===t.people[i].hp);
 const empty=(s:Frame)=>!s.pilot.qianTargets.length&&!s.pilot.qianCards.length&&!s.pilot.qianPending.length&&!s.pilot.qianResults.length;
 const noCompare=(s:Frame)=>!tags.includes(s.pilot.tag)&&empty(s)&&s.pilot.qianRng===0;
-const scope=(s:Frame)=>s.revision!==0&&s.people.some(p=>p.general===version)||noCompare(s)&&!s.pilot.qianWards.length&&!s.pilot.qianPrevented.length&&!s.pilot.qianExpired.length&&!s.pilot.qianLoss.length&&!s.pilot.qianDiscard.length;
+const scope=(s:Frame)=>s.revision!==0&&s.people.some(p=>p.general===version)||noCompare(s)&&!s.pilot.qianWards.length&&!s.pilot.qianPrevented.length&&!s.pilot.qianExpired.length&&!s.pilot.qianLoss.length&&!s.pilot.qianDiscard.length&&!s.pilot.qianShieldTargets.length&&!s.pilot.qianShieldReceipt.length&&!s.pilot.qianAskedTurn&&!s.pilot.qianDoneTurn&&s.pilot.tag!=="qianShield";
 function wards(s:Frame,t:Frame,added:QianWard|null){
  let live=s.people.map(p=>p.life!==2),owner=s.owner,turn=s.turn,active=added?[...s.pilot.qianWards.filter(w=>w.owner!==added.owner||w.source!==added.source),added]:s.pilot.qianWards.slice(),history=active.slice(),expired:(QianWard&{closed:number})[]=[];
  for(const tick of t.ticks){
@@ -38,9 +38,29 @@ function losses(s:Frame,t:Frame){
     (r.kind==="discard"||r.kind==="take")&&m?.id===r.card&&m.dst===trash&&[hand(r.owner),gear(r.owner),delay(r.owner)].includes(m.src);
  });
 }
+const shieldTargets=(s:Frame)=>s.people.flatMap((p,i)=>i!==s.owner&&p.life===0?[i+1]:[]);
+function shieldMenu(s:Frame){
+ const p=s.pilot;if(p.tag!=="qianShield")return !p.qianShieldTargets.length;
+ return s.phase===5&&s.actor===s.owner&&s.prompt===2&&s.people[s.owner]?.general===version&&s.people[s.owner].life===0&&
+   p.qianAskedTurn===s.turn&&p.qianDoneTurn!==s.turn&&p.qianLoss.some(x=>x.owner===s.owner&&x.turn===s.turn)&&
+   shieldTargets(s).length>0&&same(p.qianShieldTargets,[...shieldTargets(s),0])&&s.count===p.qianShieldTargets.length;
+}
+function shieldMatches(s:Frame,t:Frame,c:Command){
+ const p=s.pilot,q=t.pilot;
+ if(!shieldMenu(s)||!shieldMenu(t))return false;
+ if(p.tag==="qianShield"){
+  const target=p.qianShieldTargets[c.choice];if(c.kind!==0||target===undefined||q.qianDoneTurn!==s.turn||
+   !same(q.qianShieldReceipt,[{owner:s.owner,turn:s.turn,target}]))return false;
+ }else if(q.qianDoneTurn!==p.qianDoneTurn||q.qianShieldReceipt.length)return false;
+ if(q.tag==="qianShield")return q.qianAskedTurn===t.turn&&p.qianAskedTurn!==t.turn&&(p.tag!=="qianShield"||t.turn>s.turn);
+ return q.qianAskedTurn===p.qianAskedTurn;
+}
+export function qianGrant(s:Frame,t:Frame,c:Command,seat:number){
+ return s.pilot.tag==="qianShield"&&shieldMatches(s,t,c)&&s.pilot.qianShieldTargets[c.choice]===seat+1;
+}
 export function qianMatches(s:Frame,t:Frame,c:Command){
  const p=s.pilot,q=t.pilot,tag=p.tag,next=q.tag,sameTurn=s.turn===t.turn&&s.owner===t.owner&&t.phase===3;
- if(!scope(s)||!scope(t)||!losses(s,t))return false;
+ if(!scope(s)||!scope(t)||!losses(s,t)||!shieldMatches(s,t,c))return false;
  const stable=()=>wards(s,t,null)&&q.qianDiscard.length===0;
  if(c.kind===1&&c.name===key)return stable()&&isQian(s)&&s.actor===s.owner&&!s.flags.includes(key)&&targets(s).length>0&&
     p.qianPending.length===0&&quiet(s,t)&&sameTurn&&next==="qianTarget"&&t.actor===s.owner&&t.prompt===2&&

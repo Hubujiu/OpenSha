@@ -289,7 +289,16 @@ structure QianDiscard where
   rngBefore : Nat
   rngAfter : Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+structure QianShieldReceipt where
+  owner : Nat
+  turn : Nat
+  target : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 structure Pilot where
+  qianShieldTargets : List Nat := []
+  qianAskedTurn : Nat := 0
+  qianDoneTurn : Nat := 0
+  qianShieldReceipt : List QianShieldReceipt := []
   qianTargets : List Nat := []
   qianCards : List Nat := []
   qianPending : List ComparePending := []

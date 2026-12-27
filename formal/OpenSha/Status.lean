@@ -73,4 +73,33 @@ theorem shield_nonincreasing {rs : List Conversions.Receipt} {s t : Flags} {card
         repeat' first | contradiction | split at h | (injection h; subst u; simp)
       exact Nat.le_trans sub one
 
+/-- Separate scope for an independently authorized one-point Qian receipt.
+The original step/run and nonincreasing theorem are unchanged. -/
+def stepQian (rs : List Conversions.Receipt) (active : List Nat) (s : Flags) (m : Change) : Option Flags :=
+  if m.kind = 10 then
+    if m.value = 1 then some {s with shield := s.shield+1} else none
+  else step rs active s m
+
+def runQian (rs : List Conversions.Receipt) (active : List Nat) : Flags → List Change → Option Flags
+  | s, [] => some s
+  | s, m::ms => (stepQian rs active s m).bind (fun t => runQian rs active t ms)
+
+theorem qian_credit_exact (rs : List Conversions.Receipt) (cards : List Nat) (s : Flags) :
+    stepQian rs cards s ⟨10,1⟩ = some {s with shield := s.shield+1} := by simp [stepQian]
+
+theorem qian_credit_wrong_amount (rs : List Conversions.Receipt) (cards : List Nat) (s : Flags) (n : Nat)
+    (h : n ≠ 1) : stepQian rs cards s ⟨10,n⟩ = none := by simp [stepQian,h]
+
+theorem qian_no_credit_uses_old {rs : List Conversions.Receipt} {cards : List Nat} {s : Flags} {ms : List Change}
+    (no : ∀ m ∈ ms, m.kind ≠ 10) : runQian rs cards s ms = run rs cards s ms := by
+  induction ms generalizing s with
+  | nil => rfl
+  | cons m ms ih =>
+    have hm := no m (by simp)
+    have hs : ∀ x ∈ ms, x.kind ≠ 10 := fun x hx => no x (by simp [hx])
+    simp only [runQian,run,stepQian,hm,if_false]
+    cases h : step rs cards s m with
+    | none => rfl
+    | some t => simpa [h] using ih (s:=t) hs
+
 end OpenSha.Status

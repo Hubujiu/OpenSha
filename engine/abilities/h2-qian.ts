@@ -5,8 +5,11 @@ import {beginCompare,compareMenu,compareTargets,seal} from "./private-compare.ts
 import {emit,pick,randomIndex} from "../zones.ts";
 import {decide} from "../ruleset/permissions.ts";
 import {listens,snapshot} from "../ruleset/core.ts";
-import {qianHero,shixiaSkill} from "./h2-qian-binding.ts";
+import {qianHero,shixiaSkill,zhenfuSkill} from "./h2-qian-binding.ts";
+import {statusChange} from "../status.ts";
 export type QianStep={kind:"qianCompare";actor:number}&({stage:"target";target:number}|{stage:"owner"|"peer";card:number});
+export type QianShieldStep={kind:"qianShield";actor:number;turn:number;target:number|null};
+export type QianShieldReceipt={owner:number;turn:number;target:number};
 export type QianWard={owner:number;source:number;opened:number};
 export type QianPrevention={owner:number;source:number;turn:number;amount:number};
 export type QianLoss={owner:number;turn:number;seq:number;card:number;kind:"discard"|"take";revision:number;index:number};
@@ -67,4 +70,26 @@ export function qianLossEvent(g:Game,e:GameEvent){
  if(index<0)return;
  if(g.qianLoss?.some(x=>x.revision===g.revision&&x.index===index))return;
  g.qianLoss=[...g.qianLoss??[],{owner,turn:e.turn,seq:e.seq,card:e.card,kind,revision:g.revision,index}];
+}
+function shieldReady(g:Game,p:Player){
+ return exact(g,p)&&p.life==="alive"&&has(p,zhenfuSkill.key)&&p.withheld!=="镇抚"&&g.result===null&&
+  g.turn.seat===p.seat&&g.turn.phase==="end"&&!g.turn.skipped.includes("end")&&!!g.qianLoss?.some(x=>x.owner===p.seat&&x.turn===g.turn.number);
+}
+function shieldTargets(g:Game,owner:number){return g.players.filter(p=>p.life==="alive"&&p.seat!==owner).map(p=>p.seat);}
+export function offerQianShield(g:Game,p:Player){
+ if(!shieldReady(g,p)||g.qianAskedTurn===g.turn.number||g.qianDoneTurn===g.turn.number)return;
+ const targets=shieldTargets(g,p.seat);if(!targets.length)return;
+ const step=(target:number|null):QianShieldStep=>({kind:"qianShield",actor:p.seat,turn:g.turn.number,target});
+ g.qianAskedTurn=g.turn.number;
+ pick(g,p.seat,"镇抚 · 选择获得护甲角色",[...targets.map(i=>targetOption(g.players[i],[step(i)])),{label:"放弃",steps:[step(null)]}]);
+}
+export function qianShield(g:Game,e:QianShieldStep){
+ const owner=g.players[e.actor];
+ if(!shieldReady(g,owner)||e.turn!==g.turn.number||g.qianAskedTurn!==e.turn||g.qianDoneTurn===e.turn||
+    e.target!==null&&!shieldTargets(g,e.actor).includes(e.target))throw Error("Invalid 镇抚 continuation");
+ g.qianDoneTurn=e.turn;g.qianShieldReceipt={owner:e.actor,turn:e.turn,target:(e.target??-1)+1};
+ if(e.target===null)return;
+ const p=g.players[e.target];statusChange(g,p,"qianGrant",1);
+ emit(g,{type:"skill",actor:e.actor,name:zhenfuSkill.title,origin:{versionKey:qianHero.versionKey,skillId:zhenfuSkill.id,sourceId:"printed",branchId:"shield"}});
+ emit(g,{type:"shield",actor:e.target,amount:1});
 }

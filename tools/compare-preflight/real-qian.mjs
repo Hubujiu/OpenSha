@@ -26,14 +26,26 @@ function pair(g,desired,foreignProbe=false){
   }
  return null;
 }
-function run(seed,desired,foreignProbe=false){
- let m=newMatch(mode,seed),trace={initial:project(m.state),moves:[]},planned=null,cancelled=false,done=false,privateSteps=0,restores=0,outcome=null,discard=null,compareAt=-1,prevented=[],expired=[],foreignDamage=[],postExpiryDamage=[],cues=0,neg=[];
+function run(seed,desired,foreignProbe=false,shieldPolicy="decline"){
+ let m=newMatch(mode,seed),trace={initial:project(m.state),moves:[]},planned=null,cancelled=false,done=false,privateSteps=0,restores=0,outcome=null,discard=null,compareAt=-1,prevented=[],expired=[],foreignDamage=[],postExpiryDamage=[],cues=0,neg=[],shields=[],shieldRestores=0,absorbs=[],noLossTurn=false,compareTurn=0;
  for(let i=0;i<1800&&m.state.prompt;i++){
   const g=m.state,q=g.prompt,v=perspective(g,q.actor),before=project(g);
-  assert.ok(!v.actions.some(a=>a.type==="activate"&&a.name===zhenfu),"unimplemented shield not manually offered");
+  assert.ok(!v.actions.some(a=>a.type==="activate"&&a.name===zhenfu),"reactive shield must never be manually offered");
   let a;const draft=v.candidates.findIndex(h=>h.versionKey===version);
   const tag=q.title==="势吓 · 选择拼点角色"?"target":q.title==="势吓 · 选择拼点手牌"?(g.qianCompare?.first===undefined?"owner":"peer"):"";
+  const shieldMenu=q.title==="镇抚 · 选择获得护甲角色";let shieldTarget=null;
   if(g.draft&&draft>=0)a=v.actions[draft];
+  else if(shieldMenu){
+    assert.equal(g.turn.phase,"end");assert.equal(g.turn.seat,q.actor);
+    assert.ok(g.qianLoss.some(x=>x.owner===q.actor&&x.turn===g.turn.number));
+    const targets=g.players.filter(p=>p.life==="alive"&&p.seat!==q.actor).map(p=>p.seat);
+    assert.deepEqual(q.options.slice(0,-1).map(o=>o.target),targets);
+    for(const other of g.players.filter(p=>p.seat!==q.actor)){const view=perspective(g,other.seat);assert.equal(view.prompt.options.length,0);assert.equal(view.actions.length,0);}
+    if(shieldPolicy==="grant"){const at=targets.findIndex(i=>g.players[i].hp>0);assert.ok(at>=0);shieldTarget=targets[at];a=v.actions[at];}
+    else a=v.actions.at(-1);
+    reject(m,{...a,actor:(q.actor+1)%g.players.length});reject(m,{...a,at:a.at-1});reject(m,{...a,index:9999});
+    const restored=restore(mode,encode(m));assert.deepEqual(restored.state,g);assert.deepEqual(submit(restored,a).state,submit(m,a).state);shieldRestores++;
+  }
   else if(tag==="target"){
    if(!cancelled){a=v.actions.at(-1);cancelled=true;}
    else{const at=v.prompt.options.findIndex(o=>o.target===planned?.target);assert.ok(at>=0);a=v.actions[at];}
@@ -58,9 +70,28 @@ function run(seed,desired,foreignProbe=false){
   a??=chooseBotAction({...v,actions:v.actions.filter(x=>!(x.type==="activate"&&x.name===key))});
   try{m=submit(m,a);checkState(m.state);}catch(e){console.error("QIAN_ACTION "+JSON.stringify({seed,desired,i,actor:a.actor,kind:a.type,tag,error:String(e.message)}));throw e;}
   const next=project(m.state),events=m.state.events.filter(e=>e.seq>g.sequence);trace.moves.push({action:command(a),next});
-  function witness(name,mutate){
+  function witness(name,mutate,direct=true){
     if(neg.some(n=>n.name===name))return;
-    const x=structuredClone(next);mutate(x);assert.equal(qianMatches(before,x,command(a)),false,name);assert.throws(()=>certify(before,x,command(a)));neg.push({name,at:i,revision:before.revision,next:x});
+    const x=structuredClone(next);mutate(x);if(direct)assert.equal(qianMatches(before,x,command(a)),false,name);assert.throws(()=>certify(before,x,command(a)));neg.push({name,at:i,revision:before.revision,next:x});
+  }
+  if(shieldMenu){
+   const receipt=m.state.qianShieldReceipt,grants=next.people.flatMap((p,i)=>p.edits.filter(x=>x.kind===10).map(x=>({seat:i,value:x.value})));
+   const cue=events.filter(e=>e.type==="skill"&&e.origin?.versionKey===version&&e.origin.skillId==="sk-12854"&&e.origin.branchId==="shield");
+   assert.deepEqual(receipt,{owner:q.actor,turn:g.turn.number,target:(shieldTarget??-1)+1});
+   assert.equal(m.state.qianDoneTurn,g.turn.number);
+   if(shieldTarget===null){assert.deepEqual(grants,[]);assert.equal(cue.length,0);}
+   else{
+    assert.deepEqual(grants,[{seat:shieldTarget,value:1}]);assert.equal(cue.length,1);
+    assert.ok(events.some(e=>e.type==="shield"&&e.actor===shieldTarget&&e.amount===1));
+    for(const kind of [0,1,2,3,4,5,6,7,8,9])witness("forged-old-status-"+kind,x=>{x.people[shieldTarget].edits.find(e=>e.kind===10).kind=kind;},false);
+    witness("wrong-shield-value",x=>{x.people[shieldTarget].edits.find(e=>e.kind===10).value=2;},false);
+    witness("missing-shield-edit",x=>{x.people[shieldTarget].edits=x.people[shieldTarget].edits.filter(e=>e.kind!==10);},false);
+    witness("wrong-shield-seat",x=>{x.people[shieldTarget].edits=x.people[shieldTarget].edits.filter(e=>e.kind!==10);x.people[q.actor].edits.push({kind:10,value:1});x.people[q.actor].status.shield++;},false);
+   }
+   witness("wrong-shield-receipt-target",x=>{x.pilot.qianShieldReceipt[0].target=receipt.target===0?1:0;});
+   witness("missing-shield-receipt",x=>{x.pilot.qianShieldReceipt=[];});
+   witness("shield-choice-not-closed",x=>{x.pilot.qianDoneTurn=0;});
+   shields.push({at:i,turn:g.turn.number,owner:q.actor,target:shieldTarget,cues:cue.length,lossKinds:g.qianLoss.filter(x=>x.turn===g.turn.number&&x.owner===q.actor).map(x=>x.kind)});
   }
   if(i===0)witness("foreign-draft-ward",x=>x.pilot.qianWards=[{owner:0,source:1,opened:0}]);
   if(tag==="target"&&a.index===q.options.length-1){
@@ -97,13 +128,14 @@ function run(seed,desired,foreignProbe=false){
    if(desired==="win"){
     witness("wrong-ward-source",x=>x.pilot.qianWards[0].source=(planned.target+1)%g.players.length);
     witness("omit-ward",x=>x.pilot.qianWards=[]);
+    witness("grant-on-compare",x=>{x.people[planned.target].edits.push({kind:10,value:1});x.people[planned.target].status.shield++;},false);
    }else{
     witness("wrong-random-card",x=>x.pilot.qianDiscard[0].card=planned.a);
     witness("wrong-random-seed",x=>x.pilot.qianDiscard[0].rngAfter=(x.pilot.qianDiscard[0].rngAfter+1)>>>0);
     witness("comparison-fake-discard",x=>{const r=x.pilot.qianLoss.at(-1);r.card=planned.a;r.index=0;});
     witness("missing-real-discard",x=>x.pilot.qianLoss=x.pilot.qianLoss.slice(0,-1));
    }
-   compareAt=i;done=true;
+   compareAt=i;compareTurn=g.turn.number;done=true;
   }
   for(const hit of m.state.qianPrevented??[]){
    assert.ok((g.qianWards??[]).some(w=>w.owner===hit.owner&&w.source===hit.source)||(m.state.qianWards??[]).some(w=>w.owner===hit.owner&&w.source===hit.source));
@@ -124,17 +156,39 @@ function run(seed,desired,foreignProbe=false){
     if(e.source!==planned.target&&g.qianWards?.some(w=>w.owner===planned.owner&&w.source===planned.target))foreignDamage.push({at:i,source:e.source,amount:e.amount});
     if(e.source===planned.target&&expired.length)postExpiryDamage.push({at:i,source:e.source,amount:e.amount});
   }
+  if(done&&desired==="win"&&g.turn.number===compareTurn&&m.state.turn.number>compareTurn&&
+      !(m.state.qianLoss??[]).some(x=>x.owner===planned.owner&&x.turn===compareTurn)){
+    assert.notEqual(m.state.qianAskedTurn,compareTurn,"pure comparison must not authorize shield");noLossTurn=true;
+  }
+  for(const grant of shields.filter(x=>x.target!==null&&x.at<i)){
+   for(const e of next.people[grant.target].edits.filter(x=>x.kind===3)){
+    if(!absorbs.some(a=>a.at===i&&a.target===grant.target))absorbs.push({at:i,target:grant.target,amount:e.value});
+   }
+  }
   cues+=events.filter(e=>e.origin?.versionKey===version&&e.origin.branchId==="compare").length;
  }
  if(!done||m.state.result===null)return null;
  assert.ok(cancelled&&privateSteps===2&&restores===2&&cues===1);
  assert.deepEqual(restore(mode,encode(m)).state,m.state);
- return {trace,neg,summary:{seed,desired,foreignProbe,steps:trace.moves.length,compareAt,outcome,discard,prevented,expired,foreignDamage,postExpiryDamage,privateSteps,restores:restores+1,negative:neg.map(n=>n.name),save:sha(encode(m)),trace:sha(JSON.stringify(trace)+"\n"),result:m.state.result}};
+ return {trace,neg,summary:{seed,desired,foreignProbe,shieldPolicy,shields,shieldRestores,absorbs,noLossTurn,steps:trace.moves.length,compareAt,outcome,discard,prevented,expired,foreignDamage,postExpiryDamage,privateSteps,restores:restores+1,negative:neg.map(n=>n.name),save:sha(encode(m)),trace:sha(JSON.stringify(trace)+"\n"),result:m.state.result}};
 }
 function emitResult(name,r){
  lean(name,r.trace);
  for(const n of r.neg){const x=structuredClone(r.trace);x.moves[n.at].next=n.next;lean(name+"-"+n.name,x,n.revision);}
  console.log("QIAN_REAL "+JSON.stringify(r.summary));
+}
+if(process.argv.includes("--shield-probe")){
+ let foundGrant=null,foundCancel=null,foundNoLoss=null,foundAbsorb=null,attempted=0,completed=0;
+ for(let seed=0;seed<35&&(!foundGrant||!foundCancel||!foundNoLoss||!foundAbsorb);seed++){
+  for(const [desired,policy] of [["lose","grant"],["tie","decline"],["win","decline"]]){
+   const r=run(seed,desired,false,policy);attempted++;if(!r)continue;completed++;
+   if(!foundGrant&&r.summary.shields.some(x=>x.target!==null)){foundGrant=r;emitResult("shield-grant",r);}
+   if(!foundCancel&&r.summary.shields.some(x=>x.target===null)){foundCancel=r;emitResult("shield-cancel",r);}
+   if(!foundNoLoss&&r.summary.noLossTurn){foundNoLoss=r;emitResult("shield-no-loss",r);}
+   if(!foundAbsorb&&r.summary.absorbs.length){foundAbsorb=r;emitResult("shield-absorb",r);}
+  }
+ }
+ console.log("QIAN_SHIELD_PROBE "+JSON.stringify({attempted,completed,grant:foundGrant?.summary??null,cancel:foundCancel?.summary??null,noLoss:foundNoLoss?.summary??null,absorb:foundAbsorb?.summary??null,lean:hostOnly?"not-run":"verified-found-only"}));process.exit(0);
 }
 if(process.argv.includes("--foreign-fixed")){
  const found=run(1,"win",true);assert.ok(found&&found.summary.prevented.length&&found.summary.foreignDamage.length&&found.summary.expired.length,"fixed other-source damage inside exact ward window");
@@ -155,4 +209,4 @@ for(const desired of ["win","lose","tie"]){
  assert.ok(found&&(desired!=="win"||found.summary.prevented.length>0&&found.summary.expired.length>0&&found.summary.postExpiryDamage.length>0),"no actual complete fixed case for "+desired);
  emitResult(desired,found);summaries.push(found.summary);
 }
-console.log("QIAN_PROOF "+JSON.stringify({games:summaries.length,steps:summaries.reduce((n,s)=>n+s.steps,0),negative:summaries.reduce((n,s)=>n+s.negative.length,0),lean:hostOnly?"not-run":"verified",scope:"Shixia exact private comparison, ward ledger and physical discard; Zhenfu not implemented, no shared registration"}));
+console.log("QIAN_PROOF "+JSON.stringify({games:summaries.length,steps:summaries.reduce((n,s)=>n+s.steps,0),negative:summaries.reduce((n,s)=>n+s.negative.length,0),lean:hostOnly?"not-run":"verified",scope:"Shixia exact private comparison, ward ledger, real discard and reactive Zhenfu; no shared registration"}));
