@@ -367,3 +367,6 @@ run_cmd do
 
 #print axioms OpenSha.Kernel.Yongdi.recorded_immutable
 #print axioms OpenSha.Intent.no_ungranted_hujia
+
+#print axioms OpenSha.Kernel.Jianshu.equal_rank_no_winner
+#print axioms OpenSha.Kernel.Jianshu.first_is_private

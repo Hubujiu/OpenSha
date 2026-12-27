@@ -230,5 +230,13 @@
       "saveSHA": "6eaee55bef45bc28adee32ee9ec858921ba603ff1ce20c8394970398189969b6"
     }
   ],
-  "notes": "seed0 winner has no paid winner discard receipt; actual zero-available cards must be inspected on the captured trace before claiming the insufficient-cards branch. Other 3 have separate complete physical left-win, right-win, tie."
+  "notes": "seed0 winner has no paid winner discard receipt; actual zero-available cards must be inspected on the captured trace before claiming the insufficient-cards branch. Other 3 have separate complete physical left-win, right-win, tie.",
+  "firstActualLean": {
+    "head": "cea491d4b1502581b593e6a3b82dd982dcb6dbe8",
+    "tree": "050038bf233aa78c023259f7e990a91e9b695631",
+    "run": 52184221451,
+    "job": 161368594646,
+    "result": "success",
+    "scope": "actual four whole complete 189/195/85/217, prior Yongdi 664/13/5/4 true3837ms; new wire negatives pending"
+  }
 }

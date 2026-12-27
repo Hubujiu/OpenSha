@@ -639,6 +639,17 @@ def lifecycle (s t : Frame) (c : Command) : Bool :=
     | _,_ => false
   | _,_ => false
 
+theorem equal_rank_no_winner (r : JianshuReceipt)
+    (equal : (Deck.card (r.first-1)).rank = (Deck.card (r.second-1)).rank) :
+    winnerOf r = 0 := by simp [winnerOf,equal]
+
+theorem first_is_private {s t : Frame} {a b : JianshuView} {r n : JianshuReceipt} {c : Command}
+    (empty : r.first = 0) (chosen : n.first > 0) (ok : firstChoice s t a b r n c = true) :
+    t.transfers = [] := by
+  simp [firstChoice,empty,chosen,and_assoc] at ok
+  rcases ok with ⟨_,_,_,_,movement,_⟩
+  exact movement
+
 end Jianshu
 
 def accepts (s : Frame) (e : Entry) : Bool :=
