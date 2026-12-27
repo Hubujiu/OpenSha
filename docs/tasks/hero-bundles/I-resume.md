@@ -1,6 +1,6 @@
 # I 经典身份接线交接 · PR #24
 
-分支 `codex/hero-pilot-integration`。历史基线 `b8b304aadd404377115524daa8e9f8ced72086d1` 的 64 局加上 `5bc660ef937d2b8b074a4d3e69bc3bfeeceef4bd` 界荀彧 209 步新局，合计 29 版、65 局、14545 步、637 次技能缺音。正式整将 0/29。试点默认关闭，原 25/93 保留。当前 SHA 以 PR 最新 CI 为准，旧版报告不能替代新提交。
+分支 `codex/hero-pilot-integration`。历史基线 `b8b304aadd404377115524daa8e9f8ced72086d1` 的 64 局加上 `5bc660ef937d2b8b074a4d3e69bc3bfeeceef4bd` 界荀彧 209 步新局，合计 29 版、65 局、14545 步、637 次技能缺音。在 2b154b0 上加入蒯越蒯良 3 局后共 30 版、68 局、15215 步、668 次技能缺音。正式整将 0/30。试点默认关闭，原 25/93 保留。当前 SHA 以 PR 最新 CI 为准，旧版报告不能替代新提交。
 
 ## 从仓库复验
 
@@ -15,6 +15,7 @@
 
 |经典版|局 / 步|缺音|驱动|未触发公开分支|
 |---|---:|---:|---|---|
+|[蒯越蒯良 msgs-3101-classic](integration/msgs-3101-classic.json)|3 / 670|31|kuai|无登记缺口|
 |[界典韦 msgs-1065-classic](integration/msgs-1065-classic.json)|1 / 231|5|h4|无登记缺口|
 |[界吴懿 msgs-12409-classic](integration/msgs-12409-classic.json)|4 / 1161|56|windows|无登记缺口|
 |[界张嶷 msgs-13237-classic](integration/msgs-13237-classic.json)|6 / 1054|38|rong|无登记缺口|
@@ -48,5 +49,5 @@
 ## 待消费候选
 
 - I3 独立处理马岱 msgs-1541-classic、吴懿 msgs-3345-classic。尚未拿到 I3 固定交付 SHA。不要重复开发或将界吴懿的回执复用给吴懿。
-- #60 H4 第二批 `b27aeb58a7d4739ea328c6764383255095bfa1f3` 的 `docs/tasks/hero-bundles/H4B2-Ibfd17db8.patch` 供界王基 17025、蒯越蒯良 3101、毌丘俭 3120。基于 bfd17db8，迁入前逐项比对现有 H4、赠牌及毛玠验证，不覆盖后续提交，逐版重验。
+- #60 H4 第二批 `b27aeb58a7d4739ea328c6764383255095bfa1f3` 的 `docs/tasks/hero-bundles/H4B2-Ibfd17db8.patch` 供界王基 17025、蒯越蒯良 3101、毌丘俭 3120。3101@35827 已单独迁入，审时阴先确认再查看，查看后必须赠牌，勿覆盖此隐私修正。17025 修订待核，3120 待迁入。原补丁基于 bfd17db8，迁入前逐项比对现有 H4、赠牌及毛玠验证，不覆盖后续提交，逐版重验。
 - #61 H4B `eebc7f7e20f7b24827495af3dd8b3c5beb8f7788` 的 `engine/abilities/h4-batch2b/` 仅独立候选。郝昭 2611 先核增减牌上限差异，曹仁 1990 核据守版本与翻面，曹纯 2475 补实际装备离区、支付和距离。三者均无 I 实局资格回执。I2 独立处理排位。
