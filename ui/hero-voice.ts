@@ -177,8 +177,10 @@ export function pilotSpeech(assets:readonly VoiceAsset[]=approvedRecordings()){
   function observe(v:Pick<import("../engine/view.ts").Perspective,"events"|"players"|"viewer"|"result"|"winners"|"prompt">,after:number){
     const accepted:VoiceEvent[]=[];
     if(!match)return [];
-    const delta=v.events.filter(e=>e.seq>Math.max(after,cursor));
-    for(const event of delta){
+    // Re-evaluate the live watermark for every row: duplicate or stale rows
+    // in one batch must not emit multiple diagnostic receipts for one ticket.
+    for(const event of v.events){
+      if(!Number.isSafeInteger(event.seq) || event.seq<=Math.max(after,cursor))continue;
       cursor=event.seq;
       const address=committedAddress(v,event);
       if(address)accepted.push({matchId:match,seq:event.seq,committed:true,visibility:"public",address});
