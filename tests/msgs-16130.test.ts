@@ -1,5 +1,5 @@
 import {expect,test} from "nsh/test";
-import {dengAi,lost16130,grow16130,canSpend,spend16130,track16130,raidCosts,jixi16130} from "../engine/abilities/msgs-16130.ts";
+import {dengAi,lost16130,grow16130,canSpend,spend16130,track16130,raidCosts,payRaid,resolveRaid,paidTargets} from "../engine/abilities/msgs-16130.ts";
 import {locations} from "../engine/ledger.ts";
 import {perspective} from "../engine/view.ts";
 import type {Game} from "../engine/model.ts";
@@ -64,15 +64,39 @@ test("[sk-16133] 急袭限本回合目标，手牌成本不公开，虚拟顺手
   expect(raidCosts(g,p)).toEqual([]);
   track16130(g,{actor:0,target:1,card:p.hand[0]},[1,2]);
   const before=JSON.stringify(g);
-  for(const ts of [[],[0],[1,1],[3]])expect(jixi16130(g,0,g.sequence,p.hand[1],ts)).toBe(false);
-  expect(jixi16130(g,0,g.sequence,999,[1])).toBe(false);
+  for(const ts of [[],[0],[1,1],[3]])expect(resolveRaid(g,0,p.hand[1],ts)).toBe(false);
+  expect(payRaid(g,0,g.sequence,999)).toBe(undefined);
+  expect(payRaid(g,0,g.sequence-1,p.hand[1])).toBe(undefined);
   expect(JSON.stringify(g)).toBe(before);
   const id=p.hand[1];
-  expect(jixi16130(g,0,g.sequence,id,[1,2])).toBe(true);
+  expect(payRaid(g,0,g.sequence,id)).toBe(id);
+  const paid=JSON.stringify(g);
+  for(const ts of [[],[0],[1,1],[3]])expect(resolveRaid(g,0,id,ts)).toBe(false);
+  expect(JSON.stringify(g)).toBe(paid);
+  expect(resolveRaid(g,0,id,[1,2])).toBe(true);
+  expect(resolveRaid(g,0,id,[1,2])).toBe(false);
   expect(g.stack.at(-1)).toMatchObject({kind:"launch",use:{actor:0,as:"顺手牵羊",materials:[],target:1,extra:[2]}});
   expect(g.discardPile).toContain(id);
   expect(raidCosts(g,p)).toEqual([]);
   const other=board();other.turn.phase="end";other.turn.seat=1;
   track16130(other,{actor:0,target:2,card:0},[2]);
   expect(raidCosts(other,other.players[0])).toEqual([null]);
+});
+
+test("[sk-16133] 弃掉当前角色最后手牌后重新检查，恢复时不重复支付",()=>{
+  const g=board();g.turn.phase="end";g.turn.seat=1;
+  track16130(g,{actor:0,target:1,card:0},[1]);
+  const id=payRaid(g,0,g.sequence,null)!;
+  expect(g.discardPile).toContain(id);
+  expect(g.players[1].hand).toEqual([]);
+  const restored:Game=JSON.parse(JSON.stringify(g));
+  for(const t of [g,restored]){
+    expect(payRaid(t,0,t.sequence,null)).toBe(undefined);
+    expect(paidTargets(t,t.players[0],id)).toEqual([]);
+    expect(resolveRaid(t,0,id,[1])).toBe(false);
+    expect(resolveRaid(t,0,id,[])).toBe(true);
+    expect(t.stack.some(e=>e.kind==="launch")).toBe(false);
+    locations(t);
+  }
+  expect(restored).toEqual(g);
 });
