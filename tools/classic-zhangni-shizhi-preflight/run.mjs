@@ -87,7 +87,9 @@ for(let seed=0;seed<100&&(!required.every(x=>found.has(x))||!found.has("invasion
    publish(m,next,a,owner,kind);bad(next,a);observed=true;
    if(kind==="play"&&a.target!==null&&!found.has("damage-no-heal"))pending={target:a.target,owner,seq:g.sequence};
   }else{
-   assert.ok(!next.state.events.some(e=>e.seq>g.sequence&&e.type==="skill"&&e.origin?.versionKey===key&&e.origin.skillId===skill),"false single-card skill cue");
+   const extra=next.state.events.filter(e=>e.seq>g.sequence&&e.type==="skill"&&e.origin?.versionKey===key&&e.origin.skillId===skill);
+   if(extra.length)console.log(JSON.stringify({unexpected:true,seed,rev:g.revision,owner,actor:q.actor,prompt:q.kind,title:q.kind==="pick"?q.title:null,actionType:a.type,choice:a.index??null,kindOfChosen:q.kind==="pick"?q.options[a.index]?.steps.map(x=>x.kind):null,publicEvents:next.state.events.filter(e=>e.seq>g.sequence&&["skill","play","respond","damage"].includes(e.type)),moves:next.state.transfers}));
+   assert.ok(!extra.length,"false single-card skill cue");
    if(multi&&!found.has("spear")){assert.ok(a.materials.every(id=>!next.state.players[owner].hand.includes(id)));found.add("spear");restored(next);observed=true;console.log(JSON.stringify({seed,kind:"spear",step:next.state.revision,owner,cost:a.materials,prefixSha:hash(encode(m)),resultSha:hash(encode(next))}));}
    if(normal&&!found.has("above-one-evade")){assert.ok(!next.state.players[owner].hand.includes(a.card));found.add("above-one-evade");restored(next);observed=true;console.log(JSON.stringify({seed,kind:"above-one-evade",step:next.state.revision,owner,card:a.card,hp:p.hp,prefixSha:hash(encode(m)),resultSha:hash(encode(next))}));}
   }
