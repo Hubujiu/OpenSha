@@ -116,3 +116,17 @@ test("[msgs-2977-classic-sk-2999] 腹鳞 distinguishes prior cards, updates acro
   }
   expect(JSON.stringify(g)).toBe(JSON.stringify(copy));
 });
+
+test("[msgs-2977-classic-sk-2998] 督粮 records top removal before a mid-look shuffle",()=>{
+  const g=setup(),top=take(g,"决斗"),basic=take(g,"桃");
+  g.drawPile=[top];
+  g.discardPile=[basic];
+  const start=g.transfers.length;
+  expect(duliang(g,0,g.sequence,1,"look")).toBe(true);
+  expect(g.transfers.slice(start+1, start+4).map(m=>[m.id,m.src,m.dst]))
+    .toEqual([[top,0,2],[basic,1,0],[basic,0,2]]);
+  expect(g.drawPile).toEqual([top]);
+  expect(g.players[1].hand).toEqual([basic]);
+  expect(duliangView(g,1)).toEqual([top,basic]);
+  expect(duliangView(g,0)).toBe(undefined);
+});

@@ -115,8 +115,13 @@ export function finishDuliang(g:Board,actor:number,seq:number,mode:Mode){
     return true;
   }
   if(mode!=="look" || g.drawPile.length+g.discardPile.length<2)return false;
-  const ids=[takeTop(g)!,takeTop(g)!];
-  for(const id of ids)processCard(g,id,deck);
+  const ids:number[]=[];
+  // Record the first removal before the second draw can refill the pile.
+  for(let i=0;i<2;i++){
+    const id=takeTop(g)!;
+    processCard(g,id,deck);
+    ids.push(id);
+  }
   for(const id of ids)if(g.scenario.cards[id].family==="基本"){
     remove(g.resolving,id);
     receive(g,g.players[q.target],id,table);
