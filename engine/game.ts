@@ -1,3 +1,4 @@
+import {beginUse} from "./conversions.ts";
 import {jingce} from "./abilities/msgs-2846.ts";
 import {beginC,phaseC,endDiscardC,paidC} from "./abilities/h4c.ts";
 import {phaseB,endB} from "./abilities/h4b.ts";
@@ -441,7 +442,7 @@ export function transition(previous: Game, input: Action) {
   if (before) {
     const c=command(action);
     const active=activeB(before,c,g.transfers);
-    if(active.length || before.receipts.length)g.receipts=active;
+    if(active.length || beginUse(before.receipts,c).length)g.receipts=active;
     certify(before,project(g),c);
   }
   if (g.contest) certifyContest(previous,g,action);
