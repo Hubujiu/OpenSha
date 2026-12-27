@@ -1,0 +1,34 @@
+name: Jinglue self-mark exact real host and EndPlay compile
+on:
+  push:
+    branches: ['dot/jinglue-self-endplay-preflight']
+    paths: ['.github/workflows/jinglue-self-endplay-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 0525e57cb9c6863909ff5492ada74da76e8c1f93
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Real self-mark games and host negatives
+        run: node --experimental-strip-types tools/verify-jinglue-self.mjs --host
+      - name: Install repository-pinned Lean
+        run: ./tools/ci/install.ps1 -Job proof
+      - name: Exact EndPlay termination compile
+        run: |
+          git rev-parse HEAD 'HEAD^{tree}'
+          lean --version
+          cd formal
+          lake build OpenSha.EndPlay
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cd ..
+          git diff --exit-code HEAD
