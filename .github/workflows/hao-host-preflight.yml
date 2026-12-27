@@ -1,0 +1,31 @@
+name: OpenSha Hao Zhao exact host-only preflight
+on:
+  push:
+    branches: ['dot/hao-host-preflight']
+    paths: ['tools/verify-h4b-hao-host-only.mjs', '.github/workflows/hao-host-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  actual-host-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ed33f9a02985b8fd9f8f367cba17908419ca9a66
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Execute exact real host drivers without invoking Lean
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin fe3710968ce44a5815f3c299c8ede12bd0f01e2c
+          git show fe3710968ce44a5815f3c299c8ede12bd0f01e2c:tools/verify-h4b-hao-host-only.mjs > tools/verify-h4b-hao-host-only.mjs
+          git rev-parse HEAD HEAD^{tree}
+          node tools/verify-h4b-hao-host-only.mjs
+          rm tools/verify-h4b-hao-host-only.mjs
+          git diff --exit-code HEAD
