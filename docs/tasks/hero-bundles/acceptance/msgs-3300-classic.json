@@ -7,7 +7,7 @@
   "sex": "男",
   "revision": 21351,
   "source": "https://wiki.biligame.com/msgs/满宠",
-  "candidateCommit": "5a8f11a3d20aa09fda90d11b2a0118c4cdc64975",
+  "candidateCommit": "a21bfb1b0fb9dcf69e43bc0285b8c89ab22bdcab",
   "moduleCommit": "5ac8bd6562359e970b61b714e36644534b9bc889",
   "delivery": "../deliveries/msgs-3300.json",
   "deliverySha256": "05a0320a77d1887c83edb622114282296279e0376a471a7d3d7b853723743aef",
