@@ -1,5 +1,6 @@
 import {wuYi,benxiFlag} from "./abilities/h110-cohort-binding.ts";
 import {qingView} from "./abilities/qing-closing.ts";
+import {mouCaoMatches} from "./abilities/h4b-mou-cao-check.ts";
 import {encodeAim} from "./abilities/raid-window.ts";
 import {receiptCards} from "./abilities/loyalty-window.ts";
 import { beginUse, carried, legalDelay, recognized } from "./conversions.ts";
@@ -71,10 +72,24 @@ export function project(g: Game) {
   return {
     qing:qingView(g),
     pilot:{
+      mouReady:g.players.some(p=>p.general?.versionKey==="msgs-4647-classic"&&p.mouMarks!==undefined),
+      mouMarks:g.players.find(p=>p.general?.versionKey==="msgs-4647-classic")?.mouMarks??0,
+      mouGuardRound:g.players.find(p=>p.general?.versionKey==="msgs-4647-classic")?.mouGuardRound??0,
+      mouTickets:g.mouTickets??[],mouCreated:g.mouCreated??[],mouConsumed:g.mouConsumed??[],mouDamage:g.mouDamage??[],
+      mouCards:first?.kind==="mouCao"&&first.stage==="recover"?first.cards:[],
+      mouTicket:first?.kind==="mouCao"&&first.stage==="recover"?first.ticket+1:0,
+      mouPaid:first?.kind==="mouCao"&&(first.stage==="qingLook"||first.stage==="qingSuit")?first.paid:[],
+      mouTarget:first?.kind==="mouCao"&&first.stage==="qingSuit"?first.target+1:0,
+      mouHit:first?.kind==="mouCao"&&first.stage==="guard"?{source:first.hit.source,target:first.hit.target,amount:first.hit.damage}:null,
+      mouMenus:first?.kind==="mouCao"&&q?.kind==="pick"?q.options.flatMap(o=>{const e=o.steps[0];if(e?.kind!=="mouCao")return [];
+        switch(e.stage){case "init":return [e.marks];case "recover":return [e.draw];case "qingPay":return [e.mask];
+        case "qingLook":return [e.target];case "qingSuit":return [e.suit];case "guard":return [e.target===null?0:e.target+1];default:return [];}
+      }):[],
       yizan:g.h108c?.uses??0,longyuan:g.h108c?.awake??false,
       returns:g.guo?.use?[g.guo.use.card]:returns,
       pangCost:death?.target==null?0:death.cost+1,
-      tag:first?.kind==="deng" && first.stage==="reveal"?"dengOffer":
+      tag:first?.kind==="mouCao"?"mou-"+first.stage:
+        first?.kind==="deng" && first.stage==="reveal"?"dengOffer":
         first?.kind==="deng" && first.stage==="give"?"dengGive":mounted?mounted:death?(death.paid?"pangReply":death.target==null?"pangPay":"pangAim"):
         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="raidPay"?"raidPay":
         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="raidAim"?"raidAim":
@@ -135,6 +150,7 @@ heroes.set("",0);
 const kejiOwners = new Set<string>(roster.filter(h=>h.skills.some(name=>name === "克己")).map(h=>h.name));
 const canSkip = (s:Frame) => kejiOwners.has(s.people[s.actor]?.general) && !s.flags.includes("usedAttack");
 export function checkOpening(s: Frame) {
+  requireRule(!s.pilot.mouReady&&!s.pilot.mouMarks&&!s.pilot.mouTickets.length,"initial Mou Cao ledger");
   checkFrame(s);
   requireRule(s.revision === 0 && s.prompt === 1 && s.actor === s.first && s.depth === 0 &&
     s.draw.length === 162 && s.draw.every((id,i)=>id===i) && s.phase === 0 && s.turn === 0 && s.result === 0 &&
@@ -618,6 +634,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
   const inUse=beginUse(before.receipts,c);
   if(inUse.length || next.receipts.length)requireRule(sameData(carried(inUse,next.transfers),next.receipts),"conversion receipt");
   requireRule(statusMatches(before,next,inUse),"status ledger");
+  requireRule(mouCaoMatches(before,next,c),"Mou Cao Cao marks, payment and damage tickets");
   requireRule(scheduled(before,next),"phase or turn ledger");
   checkTransfers(before,next,c);
 }

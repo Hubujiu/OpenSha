@@ -142,7 +142,43 @@ structure Death where
   stop : Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
+structure MouTicket where
+  id : Nat
+  amount : Nat
+  source : Option Nat
+  index : Nat
+  cards : List Nat
+  deriving Lean.FromJson,Lean.ToJson,Repr,DecidableEq
+structure MouConsume where
+  id : Nat
+  reason : String
+  deriving Lean.FromJson,Lean.ToJson,Repr,DecidableEq
+structure MouDamage where
+  target : Nat
+  source : Option Nat
+  amount : Nat
+  turn : Nat
+  index : Nat
+  deriving Lean.FromJson,Lean.ToJson,Repr,DecidableEq
+structure MouHit where
+  source : Option Nat
+  target : Nat
+  amount : Nat
+  deriving Lean.FromJson,Lean.ToJson,Repr,DecidableEq
 structure Pilot where
+  mouReady : Bool := false
+  mouMarks : Nat := 0
+  mouGuardRound : Nat := 0
+  mouTickets : List MouTicket := []
+  mouCreated : List MouTicket := []
+  mouConsumed : List MouConsume := []
+  mouDamage : List MouDamage := []
+  mouCards : List Nat := []
+  mouTicket : Nat := 0
+  mouPaid : List Nat := []
+  mouTarget : Nat := 0
+  mouHit : Option MouHit := none
+  mouMenus : List Nat := []
   yizan : Nat := 0
   longyuan : Bool := false
   tag : String := ""

@@ -79,6 +79,8 @@ export interface Player {
   finalBlow?:true;
   pressure?:number;
   mountedSilence?:boolean;
+  mouMarks?:number;
+  mouGuardRound?:number;
   raided?: readonly Seat[];
   orders?: readonly {target:Seat;turn:number}[];
   spent?: readonly string[];
@@ -195,10 +197,13 @@ export type Reply = Extract<Action, { type: "respond" }>;
 
 import type {H4Step} from "./abilities/h4-pilot.ts";
 
+import type {MouTicket,MouConsume,MouDamage} from "./abilities/h4b-mou-cao-binding.ts";
+import type {MouCaoStep} from "./abilities/h4b-mou-cao.ts";
 export type Effect =
   | import("./abilities/zhou-classic.ts").ZhouClassicStep
   | import("./abilities/caoang.ts").CaoAngStep
   | import("./abilities/xia-closing-pilot.ts").XiaStep
+  | MouCaoStep
   | import("./abilities/kuai.ts").H4B2Step
   | H4Step
   | Endurance
@@ -248,7 +253,7 @@ export type Effect =
   | { kind: "logSkill"; actor: Seat; name: string }
   | { kind: "flag"; name: string }
   | { kind: "afterDamage"; actor: Seat; source: Seat | null; amount: number; card?: CardId; materials?: CardId[];
-      reaction?: "奸雄" | "遗计" | "反馈" | "刚烈" }
+      mouTicket?:number; reaction?: "奸雄" | "遗计" | "反馈" | "刚烈" }
   | { kind: "stars"; actor: Seat; remaining: CardId[]; top: CardId[]; bottom: CardId[];
       look?: number; keep?: number; title?: string; repeat?:boolean }
   | { kind: "bequeath"; actor: Seat; left: number; ids?: CardId[] }
@@ -323,6 +328,10 @@ export type EventData =
 export type GameEvent = EventData & { seq: number; turn: number };
 
 export interface Game {
+  mouTickets?:readonly MouTicket[];
+  mouCreated?:MouTicket[];
+  mouConsumed?:MouConsume[];
+  mouDamage?:MouDamage[];
   qingBatch?:import("./abilities/discard-budget.ts").ClosingBatch;
   qingLedger?:import("./abilities/discard-budget.ts").RoundLedger;
   mao?:import("./abilities/msgs-2828.ts").MaoState;

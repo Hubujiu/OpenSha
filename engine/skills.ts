@@ -6,6 +6,7 @@ import {h4Damage,h4Menu} from "./abilities/h4-pilot.ts";
 import {guoMenu} from "./abilities/guo-pilot.ts";
 import {bique} from "./abilities/guo-binding.ts";
 import {musterSkill} from "./abilities/pilot-contract.ts";
+import {mouCaoAfter} from "./abilities/h4b-mou-cao.ts";
 import {musterMenu} from "./abilities/pilot-windows.ts";
 import {dzActivate} from "./abilities/du-zhong.ts";
 import {expel} from "./abilities/h3-third.ts";
@@ -140,6 +141,7 @@ export function afterDamage(g: Game, e: Extract<Effect, { kind: "afterDamage" }>
     h4b2Damage(g,p,source,amount);
     xiaDamage(g,p,source,amount);
     h4Damage(g,actor,amount);
+    mouCaoAfter(g,p,e.mouTicket);
     // Each prompt suspends the resolver. Re-evaluate the next reaction
     // only after the previous choice (and all its consequences) settles.
     for(const reaction of ["刚烈","反馈","遗计","奸雄"] as const)

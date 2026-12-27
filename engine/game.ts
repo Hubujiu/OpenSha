@@ -13,6 +13,7 @@ import {dzPhase} from "./abilities/du-zhong.ts";
 import {caoWindow} from "./abilities/cao-pilot.ts";
 import {askCai,caiStep} from "./abilities/cai-pilot.ts";
 import {offerJun} from "./abilities/sima-pilot.ts";
+import {mouCaoOpening,mouCaoPlay} from "./abilities/h4b-mou-cao.ts";
 import {pilotPhase} from "./abilities/pilot-windows.ts";
 import {skipDraw} from "./abilities/h2/wurong.ts";
 import { returnSkill } from "./abilities/seizure.ts";
@@ -178,6 +179,7 @@ function enter(g: Game, phase: Phase, checked = false) {
     g.turn.flags=g.turn.flags.filter(f=>!f.startsWith(prefix));
   }
   emit(g, { type: "phase", actor, phase });
+  if(phase==="prepare"&&g.turn.number===1)mouCaoOpening(g);
   if(phase==="prepare" && g.h108c?.owner===actor)awaken(g,actor);
   if(phase==="prepare" && g.scenario.identity && g.h108a)fanxiang(g,g.sequence);
   if(phase==="prepare"||phase==="judge"||phase==="draw"){
@@ -221,6 +223,7 @@ function phaseBody(g: Game, phase: Phase) {
       break;
     }
     case "play":
+      if(mouCaoPlay(g,p))break;
       if(p.general?.versionKey)pilotPhase(g,p,"play");
       if(!g.prompt)resume(g);
       break;
@@ -320,6 +323,7 @@ export function createGame(scenario: Scenario, seed: number): Game {
 function fork(g: Game): Game {
   return {
     ...g, ruleMarks:[...g.ruleMarks], journal:[], revision: g.revision + 1, prompt: null, changes:g.players.map(()=>[]), edits:g.players.map(()=>[]), modes:[], bonuses:0, transfers:[], ticks:[], deaths:[], initialOrder:[],
+    ...(g.mouCreated?{mouCreated:[]}:{}),...(g.mouConsumed?{mouConsumed:[]}:{}),...(g.mouDamage?{mouDamage:[]}:{}),
     ...(g.enduranceUse?{enduranceUse:undefined}:{}),
     ...(g.rotated!=null?{rotated:undefined}:{}),
     ...(g.camps?{camps:[]}:{}),

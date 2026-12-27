@@ -293,9 +293,113 @@ def yizanStep (s : Frame) (e : Entry) :=
     t.generals[t.owner]? == some "msgs-2468-classic"
   t.pilot.yizan == uses && t.pilot.longyuan == (s.pilot.longyuan || ready)
 
+def mouHero := "msgs-4647-classic"
+def mouTag (s : Frame) (x : String) := s.pilot.tag == "mou-" ++ x
+def mouLive (s : Frame) (h : Nat) := (available s (fun _ => true)).filter (· != h)
+def mouHands (s : Frame) (h : Nat) := (available s (fun p => !p.hand.isEmpty)).filter (· != h)
+def mouWei (s : Frame) (h : Nat) :=
+  (available s (fun p => (Roster.lookup p.general).any (·.faction == "魏"))).filter (· != h)
+def mouGroups (s : Frame) (i : Nat) :=
+  [0,1,2,3].filter (fun suit => (s.people[i]?.any fun p => p.hand.any (fun id => (Deck.card id).suit == suit)))
+def mouBits (n : Nat) := [0,1,2,3].filter (fun i => (n/(2^i))%2 == 1)
+def mouMasks (s : Frame) (h : Nat) :=
+  (List.range' 1 15).filter (fun n => (mouBits n).length == 3-s.pilot.mouMarks &&
+    (mouBits n).all (mouGroups s h).contains)
+def mouDraws (n : Nat) := if n == 0 then [0] else List.range' 1 n
+def mouWindow (s : Frame) (h : Nat) :=
+  let x := s.pilot
+  x.mouMarks <= 2 && (x.mouReady || x.mouMarks == 0) && x.mouGuardRound <= s.round &&
+  if h >= s.people.length then !x.tag.startsWith "mou-" && !x.mouReady && x.mouMarks == 0 && x.mouGuardRound == 0 &&
+    x.mouTickets.isEmpty && x.mouCreated.isEmpty && x.mouConsumed.isEmpty && x.mouDamage.isEmpty
+  else if !s.pilot.tag.startsWith "mou-" then x.mouMenus.isEmpty && x.mouCards.isEmpty &&
+    x.mouTicket == 0 && x.mouPaid.isEmpty && x.mouTarget == 0 && x.mouHit.isNone
+  else s.actor == h && s.prompt == 2 && (s.people[h]?.any (·.life == 0)) &&
+    if mouTag s "init" then s.turn == 1 && s.phase == 0 && !x.mouReady && x.mouMenus == [0,1,2] && s.count == 3
+    else x.mouReady &&
+      if mouTag s "recover" then (x.mouTickets.find? (fun t => t.id+1 == x.mouTicket)).any (fun t =>
+        x.mouCards == t.cards.filter s.resolving.contains && x.mouMenus == mouDraws x.mouMarks &&
+          s.count == x.mouMenus.length+1 && (!x.mouCards.isEmpty || x.mouMarks > 0))
+      else if mouTag s "reduce" then s.count == 2 && x.mouMarks > 0 && x.mouMenus.isEmpty
+      else if mouTag s "guard" then (s.people[h]?.any (·.role == 0)) && x.mouGuardRound != s.round &&
+        (x.mouHit.any (fun r => r.target == h && r.amount > 0)) &&
+        x.mouMenus == (mouWei s h).map (·+1) ++ [0] && s.count == x.mouMenus.length
+      else s.owner == h && s.phase == 3 &&
+        if mouTag s "qingPay" then !(mouHands s h).isEmpty && x.mouMenus == mouMasks s h && s.count == x.mouMenus.length+1
+        else if mouTag s "qingLook" then !x.mouPaid.isEmpty && x.mouMenus == mouHands s h && s.count == x.mouMenus.length
+        else if mouTag s "qingSuit" then !x.mouPaid.isEmpty && (mouHands s h).contains (x.mouTarget-1) &&
+          x.mouMenus == mouGroups s (x.mouTarget-1) && s.count == x.mouMenus.length
+        else mouTag s "qingGain" && s.count == 2 && x.mouMarks < 2 && x.mouMenus.isEmpty
+def mouDamageOK (s t : Frame) :=
+  let ds := t.pilot.mouDamage
+  decide (ds.map (fun d => (d.target,d.index))).Nodup &&
+    ds.all (fun r => (r.source.isNone || r.source.any (· < t.people.length)) &&
+      s.turn <= r.turn && r.turn <= t.turn && r.amount > 0 &&
+      (t.people[r.target]?.any (fun p => p.changes[r.index]? == some ⟨0,r.amount⟩))) &&
+    t.people.zipIdx.all (fun (p,i) => p.changes.zipIdx.all (fun (d,j) => d.kind != 0 ||
+      ds.any (fun r => r.target == i && r.index == j)))
+def mouCreatedOK (s t : Frame) (h : Nat) :=
+  let taken := t.pilot.mouDamage.filter (·.target == h)
+  let possible := s.resolving ++ (t.transfers.filter (·.dst == 2)).map (·.id)
+  t.pilot.mouCreated.length == taken.length &&
+    t.pilot.mouCreated.all (fun r => r.id == t.revision*1024+r.index &&
+      taken.any (fun d => d.index == r.index && d.amount == r.amount && d.source == r.source) &&
+      decide r.cards.Nodup && r.cards.all possible.contains)
+def mouConsume (s t : Frame) (h : Nat) (accept recovered : Bool) (tickets : List MouTicket) :
+    List MouConsume → Option (List MouTicket)
+  | [] => some tickets
+  | r::rs => do
+      let ticket ← tickets.find? (·.id == r.id)
+      let good := if r.reason == "accept" || r.reason == "decline" then
+          recovered && r.id+1 == s.pilot.mouTicket && (r.reason == "accept") == accept
+        else if r.reason == "dead" then (t.people[h]?.any (·.life != 0))
+        else r.reason == "empty" && s.pilot.mouMarks == 0 && !ticket.cards.any t.resolving.contains
+      if !good then none else mouConsume s t h accept recovered (tickets.filter (·.id != r.id)) rs
+def mouPrefix (t : Frame) (ids : List Nat) (src dst : Nat) :=
+  let ms := t.transfers.take ids.length
+  ms.map (·.id) == ids && ms.all (fun m => m.src == src && m.dst == dst)
+def mouStep (s : Frame) (e : Entry) :=
+  let t := e.next
+  let c := e.action
+  let h := t.generals.idxOf mouHero
+  let old := s.generals.idxOf mouHero
+  let b := s.pilot
+  let a := t.pilot
+  let chosen := b.mouMenus[c.choice]?
+  let started := mouTag s "init"
+  let reduced := mouTag s "reduce" && c.choice == 0
+  let gained := mouTag s "qingGain" && c.choice == 0
+  let guard := mouTag s "guard" && chosen != some 0
+  let recovered := mouTag s "recover"
+  let accept := recovered && chosen.isSome
+  let tickets := b.mouTickets ++ a.mouCreated
+  mouWindow s old && mouWindow t h &&
+    if h >= t.people.length then true else
+    (!b.tag.startsWith "mou-" || c.kind == 0) &&
+    a.mouReady == (b.mouReady || started) &&
+    a.mouMarks == (if started then chosen.getD 0 else b.mouMarks+gained.toNat-reduced.toNat) &&
+    a.mouGuardRound == (if guard then s.round else b.mouGuardRound) &&
+    mouDamageOK s t && mouCreatedOK s t h && decide (tickets.map (·.id)).Nodup &&
+    mouConsume s t h accept recovered tickets a.mouConsumed == some a.mouTickets &&
+    (!recovered || a.mouConsumed.any (fun r => r.id+1 == b.mouTicket)) &&
+    (!accept || mouPrefix t b.mouCards 2 (hand h) &&
+      (chosen.getD 0 == 0 ||
+        (t.transfers.filter (fun m => m.src == 0 && m.dst == hand h)).length == min (chosen.getD 0) (s.draw.length+s.discard.length))) &&
+    (if mouTag s "qingPay" && chosen.isSome then
+      let paid := (s.people[h]?.map (fun p => p.hand.filter (fun id => (mouBits (chosen.getD 0)).contains (Deck.card id).suit))).getD []
+      mouPrefix t paid (hand h) 1 && mouTag t "qingLook" && a.mouPaid == paid
+     else if mouTag s "qingLook" then chosen.isSome && mouTag t "qingSuit" && a.mouTarget == chosen.getD 0+1 &&
+       a.mouPaid == b.mouPaid && t.transfers.isEmpty
+     else if mouTag s "qingSuit" then chosen.isSome &&
+       let i := b.mouTarget-1
+       let paid := (s.people[i]?.map (fun p => p.hand.filter (fun id => (Deck.card id).suit == chosen.getD 4))).getD []
+       mouPrefix t paid (hand i) 1 && (a.mouDamage.any (fun d => d.source == some h && d.target == i)) == decide (paid.length < b.mouPaid.length)
+     else true) &&
+    (!mouTag s "guard" || (b.mouHit.any (fun hit => chosen.isSome &&
+      a.mouDamage.head?.any (fun d => d.target == (if chosen == some 0 then h else chosen.getD 0-1) && d.source == hit.source))))
+
 def walk (s : Frame) (tickets : Tickets) : List Entry → Bool
   | [] => true
-  | e :: es => yizanStep s e && mountedStep s e && commandStep s e && pangStep s e && raidStep s e && loyaltyStep s e tickets && walk e.next (issue s e tickets) es
+  | e :: es => mouStep s e && yizanStep s e && mountedStep s e && commandStep s e && pangStep s e && raidStep s e && loyaltyStep s e tickets && walk e.next (issue s e tickets) es
 
 def biqueName (i : Nat) :=
   let name := Deck.face i

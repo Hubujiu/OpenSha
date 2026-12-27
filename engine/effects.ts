@@ -3,6 +3,7 @@ import {caoAngStep,offerKangKai} from "./abilities/caoang.ts";
 import {xiaStep} from "./abilities/xia-closing-pilot.ts";
 import {h4b2Step} from "./abilities/kuai.ts";
 import {offerAmbush,resolveAmbush} from "./abilities/h110-cohort.ts";
+import {mouCaoStep,mouCaoBefore} from "./abilities/h4b-mou-cao.ts";
 import {offerMao} from "./abilities/msgs-2828.ts";
 import {h4Step} from "./abilities/h4-pilot.ts";
 import {sunAnswer} from "./abilities/h108a.ts";
@@ -120,6 +121,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "control": control(g,e);break;
     case "invasionEnd": closeRaid(g,e);break;
     case "economy": economy(g,e);break;
+    case "mouCao":mouCaoStep(g,e);break;
     case "payment": payment(g,e);break;
     case "ability": runTalent(g,e);break;
     case "trait":resolveTrait(g,e);break;
@@ -182,6 +184,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "applyDamage":
       if(!e.accepted && ((g.contest && blockHit(g,e.hit)) ||
         (g.scenario.training && transferWound(g,e.hit))))break;
+      if(!e.accepted && mouCaoBefore(g,e.hit))break;
       if(!e.accepted && dzBefore(g,e.hit))break;
       if(!e.ambushChecked && offerAmbush(g,e.hit))break;
       damage(g,e.hit);
