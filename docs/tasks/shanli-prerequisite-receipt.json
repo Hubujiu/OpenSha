@@ -1,0 +1,607 @@
+{
+  "source": "496a4e72724d916bd63462286d044eb1fcf77b0d",
+  "tree": "5a7a30ce2a8bd17c282d6474ac5d6bfa1c448043",
+  "workflow": "8f259ec31cc905bbfbf9d9c29f2fe3077a3dd111",
+  "run": 52178305122,
+  "job": 161349497943,
+  "result": "success",
+  "elapsedMs": 2114,
+  "rows": [
+    {
+      "seed": 0,
+      "steps": 310,
+      "winner": "主忠",
+      "marks": [
+        {
+          "revision": 41,
+          "actor": 4,
+          "target": 0,
+          "card": 19,
+          "visited": [
+            0
+          ]
+        },
+        {
+          "revision": 85,
+          "actor": 4,
+          "target": 2,
+          "card": 61,
+          "visited": [
+            0,
+            2
+          ]
+        },
+        {
+          "revision": 120,
+          "actor": 4,
+          "target": 3,
+          "card": 156,
+          "visited": [
+            0,
+            2,
+            3
+          ]
+        },
+        {
+          "revision": 153,
+          "actor": 4,
+          "target": 2,
+          "card": 150,
+          "visited": [
+            0,
+            2,
+            3
+          ]
+        },
+        {
+          "revision": 169,
+          "actor": 4,
+          "target": 2,
+          "card": 138,
+          "visited": [
+            0,
+            2,
+            3
+          ]
+        },
+        {
+          "revision": 189,
+          "actor": 4,
+          "target": 0,
+          "card": 81,
+          "visited": [
+            0,
+            2,
+            3
+          ]
+        },
+        {
+          "revision": 213,
+          "actor": 4,
+          "target": 2,
+          "card": 68,
+          "visited": [
+            0,
+            2,
+            3
+          ]
+        },
+        {
+          "revision": 231,
+          "actor": 4,
+          "target": 2,
+          "card": 72,
+          "visited": [
+            0,
+            2,
+            3
+          ]
+        },
+        {
+          "revision": 247,
+          "actor": 4,
+          "target": 4,
+          "card": 69,
+          "visited": [
+            0,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "revision": 269,
+          "actor": 4,
+          "target": 4,
+          "card": 68,
+          "visited": [
+            0,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "revision": 290,
+          "actor": 4,
+          "target": 0,
+          "card": 129,
+          "visited": [
+            0,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "revision": 305,
+          "actor": 4,
+          "target": 0,
+          "card": 44,
+          "visited": [
+            0,
+            2,
+            3,
+            4
+          ]
+        }
+      ],
+      "prepares": [
+        {
+          "revision": 38,
+          "owner": 4,
+          "round": 1,
+          "visited": [],
+          "spent": false,
+          "eligible": false
+        },
+        {
+          "revision": 82,
+          "owner": 4,
+          "round": 2,
+          "visited": [
+            0
+          ],
+          "spent": false,
+          "eligible": false
+        },
+        {
+          "revision": 117,
+          "owner": 4,
+          "round": 3,
+          "visited": [
+            0,
+            2
+          ],
+          "spent": false,
+          "eligible": false
+        },
+        {
+          "revision": 150,
+          "owner": 4,
+          "round": 4,
+          "visited": [
+            0,
+            2,
+            3
+          ],
+          "spent": false,
+          "eligible": false
+        },
+        {
+          "revision": 166,
+          "owner": 4,
+          "round": 5,
+          "visited": [
+            0,
+            2,
+            3
+          ],
+          "spent": false,
+          "eligible": false
+        },
+        {
+          "revision": 186,
+          "owner": 4,
+          "round": 6,
+          "visited": [
+            0,
+            2,
+            3
+          ],
+          "spent": false,
+          "eligible": false
+        },
+        {
+          "revision": 210,
+          "owner": 4,
+          "round": 7,
+          "visited": [
+            0,
+            2,
+            3
+          ],
+          "spent": false,
+          "eligible": false
+        },
+        {
+          "revision": 228,
+          "owner": 4,
+          "round": 8,
+          "visited": [
+            0,
+            2,
+            3
+          ],
+          "spent": false,
+          "eligible": false
+        },
+        {
+          "revision": 244,
+          "owner": 4,
+          "round": 9,
+          "visited": [
+            0,
+            2,
+            3
+          ],
+          "spent": false,
+          "eligible": false
+        },
+        {
+          "revision": 266,
+          "owner": 4,
+          "round": 10,
+          "visited": [
+            0,
+            2,
+            3,
+            4
+          ],
+          "spent": false,
+          "eligible": false
+        },
+        {
+          "revision": 287,
+          "owner": 4,
+          "round": 11,
+          "visited": [
+            0,
+            2,
+            3,
+            4
+          ],
+          "spent": false,
+          "eligible": false
+        },
+        {
+          "revision": 302,
+          "owner": 4,
+          "round": 12,
+          "visited": [
+            0,
+            2,
+            3,
+            4
+          ],
+          "spent": false,
+          "eligible": false
+        }
+      ],
+      "swap": null,
+      "restores": 12,
+      "invalid": 12,
+      "stale": 12,
+      "traceSHA": "c738358ea50bbea41cc8b2ef75f489cc055fd8d5faeacef77c1e778d61ce5f23",
+      "saveSHA": "810765e8686a0a84f7ca22e2faf5fe65c159289fefe3fdd302bd01fd3bc34a66"
+    },
+    {
+      "seed": 1,
+      "steps": 344,
+      "winner": "主忠",
+      "marks": [
+        {
+          "revision": 7,
+          "actor": 0,
+          "target": 1,
+          "card": 155,
+          "visited": [
+            1
+          ]
+        },
+        {
+          "revision": 50,
+          "actor": 0,
+          "target": 2,
+          "card": 106,
+          "visited": [
+            1,
+            2
+          ]
+        },
+        {
+          "revision": 72,
+          "actor": 0,
+          "target": 3,
+          "card": 47,
+          "visited": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "revision": 102,
+          "actor": 0,
+          "target": 1,
+          "card": 34,
+          "visited": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "revision": 127,
+          "actor": 0,
+          "target": 1,
+          "card": 143,
+          "visited": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "revision": 175,
+          "actor": 0,
+          "target": 4,
+          "card": 26,
+          "visited": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "revision": 214,
+          "actor": 0,
+          "target": 1,
+          "card": 67,
+          "visited": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "revision": 239,
+          "actor": 0,
+          "target": 1,
+          "card": 44,
+          "visited": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "revision": 261,
+          "actor": 0,
+          "target": 1,
+          "card": 4,
+          "visited": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "revision": 284,
+          "actor": 0,
+          "target": 1,
+          "card": 137,
+          "visited": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "revision": 338,
+          "actor": 0,
+          "target": 3,
+          "card": 83,
+          "visited": [
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      ],
+      "prepares": [
+        {
+          "revision": 4,
+          "owner": 0,
+          "round": 1,
+          "visited": [],
+          "spent": false,
+          "eligible": false
+        },
+        {
+          "revision": 47,
+          "owner": 0,
+          "round": 2,
+          "visited": [
+            1
+          ],
+          "spent": false,
+          "eligible": false
+        },
+        {
+          "revision": 69,
+          "owner": 0,
+          "round": 3,
+          "visited": [
+            1,
+            2
+          ],
+          "spent": false,
+          "eligible": false
+        },
+        {
+          "revision": 99,
+          "owner": 0,
+          "round": 4,
+          "visited": [
+            1,
+            2,
+            3
+          ],
+          "spent": false,
+          "eligible": false
+        },
+        {
+          "revision": 124,
+          "owner": 0,
+          "round": 5,
+          "visited": [
+            1,
+            2,
+            3
+          ],
+          "spent": false,
+          "eligible": false
+        },
+        {
+          "revision": 169,
+          "owner": 0,
+          "round": 6,
+          "visited": [
+            1,
+            2,
+            3
+          ],
+          "spent": false,
+          "eligible": false
+        },
+        {
+          "revision": 211,
+          "owner": 0,
+          "round": 7,
+          "visited": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "spent": true,
+          "eligible": true
+        },
+        {
+          "revision": 236,
+          "owner": 0,
+          "round": 8,
+          "visited": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "spent": true,
+          "eligible": true
+        },
+        {
+          "revision": 258,
+          "owner": 0,
+          "round": 9,
+          "visited": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "spent": true,
+          "eligible": true
+        },
+        {
+          "revision": 281,
+          "owner": 0,
+          "round": 10,
+          "visited": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "spent": true,
+          "eligible": true
+        },
+        {
+          "revision": 308,
+          "owner": 0,
+          "round": 11,
+          "visited": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "spent": true,
+          "eligible": true
+        },
+        {
+          "revision": 335,
+          "owner": 0,
+          "round": 12,
+          "visited": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "spent": true,
+          "eligible": true
+        }
+      ],
+      "swap": {
+        "revision": 172,
+        "actor": 0,
+        "round": 6
+      },
+      "restores": 11,
+      "invalid": 11,
+      "stale": 11,
+      "traceSHA": "3de01e4a58e59cc7bd81f35f2dd642007de1f3c5e66822b2ad30d0f2522d5f1a",
+      "saveSHA": "6bbc3364670c39978f0685612935721e407195937fb2622f28272bc4b5d969be"
+    }
+  ],
+  "ruleEvidence": {
+    "official": "https://www.sanguosha.cn/hero-detail-387.html",
+    "officialLocator": "skill description L84: prepare, two distinct Jinglue recipients, already used Baiyi, one maximum-HP reduction, select a role and one of three lord skills, interactive emote",
+    "wikiSkill": "https://wiki.biligame.com/msgs/%E6%93%85%E7%AB%8B",
+    "wikiRevision": 35575,
+    "wikiHeroFrozen": "41555 historical URL could not be re-opened by search; earlier page evidence retained",
+    "secondary": "https://www.taptap.cn/moment/156711570003462221",
+    "secondaryScope": "Community explains randomly presented lord skills and examples Hujia/Ruoyu; not authoritative complete versioned pool or sampling mechanism."
+  },
+  "blockers": [
+    "Exact mobile version candidate roster, weights/order/replacement, duplicate and existing-skill filtering, grant recipient eligibility and interaction effect not independently specified.",
+    "Host rules.ts gates lord actions by isLord and skill possession; must separate identity role from a proven grant authorization, not change role IDs.",
+    "Shanli remains disabled; no HP reduction, grant, UI interaction, or Lean Shanli verification claimed. Positive/negative prerequisite observations only.",
+    "Moving-lord Baiyi remains distinct hold."
+  ],
+  "priorBaiyi": {
+    "head": "9036d5f9b49aedbbe8fcab89698e363c4c5bcaef",
+    "tree": "b9cca9b62333951a6423264b1a32a226e6ffa32d",
+    "run": 52177574002,
+    "job": 161347167921,
+    "status": "targeted success not standard; 4 genuine complete 1511 moves/17 typed rejects/4 scope+4 decode, 7953ms"
+  }
+}
