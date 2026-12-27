@@ -18,6 +18,11 @@ structure Delta where
   deriving FromJson
 structure Row where
   kind : String
+  seed : Nat
+  originRev : Nat
+  originSeq : Nat
+  actionChoice : Nat
+  actionCard : Nat
   ownerKey : String
   owner : Nat
   actor : Nat
@@ -64,6 +69,13 @@ structure Batch where
   positive : List Row
   negative : List Row
   knownSelfConsistent : List Row
+  anchorNegative : List Row
+  deriving FromJson
+structure CanonicalSave where
+  version : Nat
+  seed : Nat
+  scenario : String
+  moves : List (List Json)
   deriving FromJson
 
 def hand (seat : Nat) := 3 + 4*seat
@@ -118,18 +130,67 @@ def valid (r : Row) := actorOK r &&
   else if r.kind == "redirect" then redirectOK r
   else if r.kind == "reward" || r.kind == "noReward" then rewardOK r
   else false
+/-- This verifier consumes the genuine compact action stream separately
+from local witness rows. No source field supplied by the row can replace
+the actual prior paid play command. -/
+def natAt (xs : List Json) (i : Nat) : Option Nat :=
+  match xs[i]? with
+  | none => none
+  | some j => match (fromJson? j : Except String Nat) with
+    | .ok n => some n
+    | .error _ => none
+def tagOK (name : String) (tag : Nat) :=
+  if name == "choose" then tag == 0
+  else if name == "activate" then tag == 1
+  else if name == "play" then tag == 2 || tag == 8
+  else if name == "recast" then tag == 3
+  else if name == "end" then tag == 4
+  else if name == "discard" then tag == 5
+  else if name == "respond" then tag == 6 || tag == 9
+  else if name == "pass" then tag == 7
+  else false
+def latestPlay : List (List Json) → Nat → Nat → Option (Nat × List Json) → Option (Nat × List Json)
+  | [], _, _, last => last
+  | x::xs, card, rev, last =>
+    latestPlay xs card (rev+1)
+      (if (natAt x 2 == some 2 || natAt x 2 == some 8) && natAt x 3 == some card then some (rev,x) else last)
+def anchored (saves : List CanonicalSave) (r : Row) : Bool :=
+  match saves.find? (fun s => s.seed == r.seed) with
+  | none => false
+  | some s =>
+    s.version == 3 && s.scenario == "identity-wangjing-jiejian-reward-preflight-5" &&
+    (match s.moves[r.rev]? with
+    | none => false
+    | some a => natAt a 0 == some r.stamp && natAt a 1 == some r.actor &&
+      tagOK r.action ((natAt a 2).getD 99) &&
+      (r.action != "choose" || natAt a 3 == some r.actionChoice) &&
+      ((r.action != "play" && r.action != "respond") || natAt a 3 == some r.actionCard)) &&
+    (if r.kind != "redirect" then true else
+      match latestPlay (s.moves.take r.rev) r.card 1 none with
+      | none => false
+      | some (rev,a) =>
+        rev == r.originRev && natAt a 0 == some (rev-1) &&
+        natAt a 1 == some r.source && natAt a 1 == some r.originActor &&
+        natAt a 3 == some r.originCard && natAt a 4 == some r.originTarget &&
+        natAt a 4 == some r.target)
 end WangJingWitness
 
 def main (args : List String) : IO Unit := do
   let some file := args[0]? | throw (IO.userError "usage: WangJingWitness trace.json")
+  let some anchorFile := args[1]? | throw (IO.userError "missing genuine action archive")
   let s ← IO.FS.readFile (System.FilePath.mk file)
+  let a ← IO.FS.readFile (System.FilePath.mk anchorFile)
+  let decoded : Except String (List WangJingWitness.CanonicalSave) := (Json.parse a).bind (fun j => fromJson? j)
+  let saves ← match decoded with
+    | .ok x => pure x
+    | .error e => throw (IO.userError e)
   let parsed : Except String WangJingWitness.Batch := (Json.parse s).bind (fun j => fromJson? j)
   let batch ←
     match parsed with
     | .ok x => pure x
     | .error e => throw (IO.userError e)
   for r in batch.positive do
-    unless WangJingWitness.valid r do
+    unless WangJingWitness.valid r && WangJingWitness.anchored saves r do
       throw (IO.userError s!"positive rejected: {r.kind} rev={r.rev}")
   for r in batch.negative do
     if WangJingWitness.valid r then
@@ -137,4 +198,9 @@ def main (args : List String) : IO Unit := do
   for r in batch.knownSelfConsistent do
     unless WangJingWitness.valid r do
       throw (IO.userError "expected local consistency counterexample changed")
+    if WangJingWitness.anchored saves r then throw (IO.userError "source forgery passed canonical anchor")
+  for r in batch.anchorNegative do
+    unless WangJingWitness.valid r do throw (IO.userError "expected local origin-index counterexample changed")
+    if WangJingWitness.anchored saves r then throw (IO.userError "false origin index passed canonical anchor")
+  IO.println s!"Independent action anchor: {batch.positive.length} positive, {batch.knownSelfConsistent.length + batch.anchorNegative.length} self-consistent anchor forgeries rejected"
   IO.println s!"Wang Jing independent local frame checks: {batch.positive.length} positive, {batch.negative.length} negative rejected; {batch.knownSelfConsistent.length} known self-consistent source forgery accepted (NOT acceptance)"

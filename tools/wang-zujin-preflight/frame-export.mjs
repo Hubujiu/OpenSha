@@ -9,12 +9,12 @@ import {newMatch,submit,restore,encode} from "../../engine/match.ts";
 import {chooseBotAction,perspective,legalActions,checkState} from "../../engine/index.ts";
 const base=identity(5),scenario=sealScenario({...base,id:wangRewardHostId,identity:{roles:base.identity.roles,generals:[
  ...base.identity.generals.slice(0,14),{...wangHero,skills:[...wangRow.skills]}]}});
-const positive=[],negative=[],knownSelfConsistent=[],coverage=new Set(),games=[];let canonicalMoves=0,canonicalRejected=0;
+const positive=[],negative=[],knownSelfConsistent=[],anchorNegative=[],saves=[],coverage=new Set(),games=[];let canonicalMoves=0,canonicalRejected=0;
 const hash=x=>createHash("sha256").update(x).digest("hex");
 const choose=(m,i)=>legalActions(m.state).find(a=>a.type==="choose"&&a.index===i);
 function row(b,g,a,owner,kind){
  const p=b.players[owner],events=g.events.filter(e=>e.seq>b.sequence);
- return {kind,ownerKey:p.general?.versionKey??"",owner,actor:a.actor,promptActor:b.prompt.actor,stamp:a.at,rev:b.revision,nextRev:g.revision,
+ return {kind,seed:b.seed,originRev:0,originSeq:0,actionChoice:a.type==="choose"?a.index:0,actionCard:a.type==="play"||a.type==="respond"?a.card:0,ownerKey:p.general?.versionKey??"",owner,actor:a.actor,promptActor:b.prompt.actor,stamp:a.at,rev:b.revision,nextRev:g.revision,
   turn:b.turn.number,nextTurn:g.turn.number,phase:b.turn.phase,action:a.type,name:"",raw:"",family:"",hp:p.hp,cap:p.maxHp,
   livingHp:b.players.filter(x=>x.life!=="dead").map(x=>x.hp),target:0,source:0,card:0,costs:[],beforeHand:p.hand,
   beforeFlags:b.turn.flags,afterFlags:g.turn.flags,transfers:g.transfers,beforeMarks:b.wangGift?.marks??[],afterMarks:g.wangGift?.marks??[],
@@ -39,7 +39,7 @@ function collect(b,g,a,owner,out=positive,seen=coverage){
     const finalTarget=g.trace.filter(t=>t.point==="使用结算开始时"&&t.card===u.card&&t.actor===u.actor).at(-1)?.target;
     if(finalTarget!==owner)continue;
     Object.assign(r,{name:u.as??b.scenario.cards[u.card].name,target:u.target,source:u.actor,card:u.card,chosen:u.wangTargets,
-      finalTarget,originActor:play.actor,originCard:play.card,originTarget:play.target,
+      finalTarget,originActor:play.actor,originCard:play.card,originTarget:play.target,originSeq:play.seq,
       drawCount:events.filter(x=>x.type==="draw"&&x.actor===owner&&x.seq<e.seq).reduce((n,x)=>n+x.amount,0)});
   }else continue;
   out.push(structuredClone(r));seen.add(k);
@@ -54,14 +54,21 @@ function collect(b,g,a,owner,out=positive,seen=coverage){
   out.push(structuredClone(r));seen.add(k);
  }
 }
+function bindOrigins(rows,history){
+ for(const r of rows.filter(x=>x.kind==="redirect")){
+  const prior=history.find(x=>x.events.some(e=>e.seq===r.originSeq&&e.type==="play"&&e.card===r.card&&e.actor===r.source));
+  assert.ok(prior,"redirect prior actual play transition");r.originRev=prior.rev;
+ }
+}
 function projection(b,g,a,claims){return structuredClone({rev:g.revision,action:a,beforePrompt:b.prompt,afterPrompt:g.prompt,beforeStack:b.stack,afterStack:g.stack,marksBefore:b.wangGift??null,marksAfter:g.wangGift??null,reward:g.wangRewards??[],flags:g.turn.flags,transfers:g.transfers,health:g.changes,events:g.events.filter(e=>e.seq>b.sequence),resolving:g.resolving,claims});}
 function verifyCanonical(save,alleged,owner){
- const decoded=restore(scenario,save);let m=newMatch(scenario,decoded.state.seed);
+ const decoded=restore(scenario,save);let m=newMatch(scenario,decoded.state.seed);const computed=[];
  assert.equal(alleged.length,decoded.moves.length);
  for(const [i,action]of decoded.moves.entries()){
   const b=m.state;m=submit(m,action);const rows=[];
   if(!b.draft)collect(b,m.state,m.moves.at(-1),owner,rows,new Set());
-  assert.deepEqual(alleged[i],projection(b,m.state,m.moves.at(-1),rows),"canonical origin at "+(i+1));
+  bindOrigins(rows,computed);const frame=projection(b,m.state,m.moves.at(-1),rows);
+  assert.deepEqual(alleged[i],frame,"canonical origin at "+(i+1));computed.push(frame);
  }
  assert.deepEqual(m.state,decoded.state);assert.equal(encode(m),save);return m;
 }
@@ -85,10 +92,10 @@ for(let seed=0;seed<16&&(games.length<2||!need.every(k=>coverage.has(k)));seed++
    const options=legalActions(b).filter(x=>x.type==="play"&&x.target!==null&&!x.extra?.length&&marks.some(z=>z.target===x.target)&&["杀","决斗"].includes(x.as??b.scenario.cards[x.card].name));
    a=options.find(x=>(x.as??b.scenario.cards[x.card].name)==="决斗")??options[0];
   }else if(seed%2===1&&["evade","duel"].includes(q.kind)&&marks.some(x=>x.target===q.actor)&&b.players[q.actor].hp>1)a=legalActions(b).find(x=>x.type==="pass");
-  m=submit(m,a??chooseBotAction(v));checkState(m.state);const start=positive.length;collect(b,m.state,m.moves.at(-1),owner);trace.push(projection(b,m.state,m.moves.at(-1),positive.slice(start)));
+  m=submit(m,a??chooseBotAction(v));checkState(m.state);const start=positive.length;collect(b,m.state,m.moves.at(-1),owner);const rows=positive.slice(start);bindOrigins(rows,trace);trace.push(projection(b,m.state,m.moves.at(-1),rows));
  }
  assert.ok(m.state.result,"complete game seed "+seed);
- const save=encode(m);
+ const save=encode(m);saves.push(JSON.parse(save));
  assert.deepEqual(verifyCanonical(save,trace,owner).state,m.state);canonicalMoves+=trace.length;
  const i=trace.findIndex(x=>x.claims.some(r=>r.kind==="redirect"));
  if(i>=0){
@@ -97,6 +104,7 @@ for(let seed=0;seed<16&&(games.length<2||!need.every(k=>coverage.has(k)));seed++
   const current=r.source;r.source=alt;r.originActor=alt;
   // A self-consistent local source assertion passes Lean's intentionally local predicate.
   knownSelfConsistent.push(structuredClone(r));
+  const staleOrigin=structuredClone(trace[i].claims.find(x=>x.kind==="redirect"));staleOrigin.originRev--;anchorNegative.push(staleOrigin);
   const opts=forged[i].beforePrompt.options;
   for(const o of opts)for(const step of o.steps)if(step.kind==="wangRedirect"&&step.use.actor===current)step.use.actor=alt;
   // Alter the proposed continuation, without altering the genuine canonical save.
@@ -121,5 +129,6 @@ for(const k of need){
  else {bad.afterMarks=bad.beforeMarks;negative.push(bad);const count=structuredClone(r);count.drawCount=k==="reward"?1:2;negative.push(count);}
 }
 assert.ok(knownSelfConsistent.length>0&&canonicalRejected>=2);
-writeFileSync(process.argv[2],JSON.stringify({positive,negative,knownSelfConsistent}));
-console.log(JSON.stringify({games,moves:games.reduce((s,g)=>s+g.moves,0),coverage:[...coverage],positive:positive.length,negative:negative.length,knownSelfConsistent:knownSelfConsistent.length,canonicalMoves,canonicalRejected}));
+writeFileSync(process.argv[2],JSON.stringify({positive,negative,knownSelfConsistent,anchorNegative}));
+writeFileSync(process.argv[3],JSON.stringify(saves));
+console.log(JSON.stringify({games,moves:games.reduce((s,g)=>s+g.moves,0),coverage:[...coverage],positive:positive.length,negative:negative.length,knownSelfConsistent:knownSelfConsistent.length,anchorNegative:anchorNegative.length,canonicalMoves,canonicalRejected}));
