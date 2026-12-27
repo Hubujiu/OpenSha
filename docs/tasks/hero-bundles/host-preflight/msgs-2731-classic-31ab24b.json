@@ -1,0 +1,108 @@
+{
+  "schema": "opensha-host-preflight/1",
+  "kind": "host-only-wire-diagnostic",
+  "candidateCommit": "31ab24bdf821793fc44c4b56759669fdca729547",
+  "candidateTree": "9662d3e4e3e191dbc2f5943a569731d48b363ca4",
+  "baseline": "0181c96fb4f4b11a1cd6178640eee6fcfc5020d0",
+  "previousCandidate": "a47d07b2b97ea3b183126c92516ca3a1271437e7",
+  "previousReceipt": "c1ebe3cc8bb6cb76c10df38c254b3b24d4e6d995",
+  "workflowCommit": "f9adf5e835da3528234269497c5bcf668e2137e9",
+  "wrapperCommit": "74a0fba4be964afbe181debf74b638b25dfe1966",
+  "runId": 52155928695,
+  "jobId": 161277476242,
+  "status": "success",
+  "hostMilliseconds": 1629,
+  "lean": "not-run",
+  "driverBlob": "f2067228ca7489d47a6db644134929db46ff9a8a",
+  "sourceBindingCommit": "adb259cad0152a38bf77e97a70cbc09d2fedfb6d",
+  "sourceBindingBlob": "3ac74d5e37cbf19334977386cc2c2e9a874c453c",
+  "matches": [
+    {
+      "version": "msgs-2731-classic",
+      "revision": 5013,
+      "seed": 0,
+      "decline": false,
+      "steps": 166,
+      "result": "反贼",
+      "branches": {
+        "sk-2747/slash": 2,
+        "sk-2747/miss": 1,
+        "sk-2746/base": 1
+      },
+      "midRestores": 7,
+      "offers": 3,
+      "refusals": 0,
+      "supplies": 1,
+      "hostRejects": 4,
+      "saveSHA": "46651536d83433391c63f427893993fd641c8b41716d3567b0ae2705c426a443",
+      "traceSHA": "94b53f215ebbd3fb6ce58dbe1a0d1204b1fd3c13e7595650ad1f291aa5a86196"
+    },
+    {
+      "version": "msgs-2731-classic",
+      "revision": 5013,
+      "seed": 0,
+      "decline": true,
+      "steps": 351,
+      "result": "主忠",
+      "branches": {},
+      "midRestores": 2,
+      "offers": 2,
+      "refusals": 2,
+      "supplies": 0,
+      "hostRejects": 0,
+      "saveSHA": "d3766a04ce6c75360ab4f6182a7830712950496eac9e1df573f8ef3a80770dd5",
+      "traceSHA": "603345a8e6dc793f78d04d8ca1d927a412b4678dbc1f4cc1e780a42dc8eae773"
+    }
+  ],
+  "normalizedMatches": [
+    {
+      "candidate": "31ab24bdf821793fc44c4b56759669fdca729547",
+      "name": "accept",
+      "frames": 167,
+      "supplyFrames": 1,
+      "pendingFrames": 0,
+      "rawSHA": "94b53f215ebbd3fb6ce58dbe1a0d1204b1fd3c13e7595650ad1f291aa5a86196",
+      "normalizedSHA": "b88df6667652f5e8a429ea1f1321541e766dc9c1ea9e9220a56817b25eac92d0",
+      "historicalTraceSHA": "b88df6667652f5e8a429ea1f1321541e766dc9c1ea9e9220a56817b25eac92d0",
+      "saveSHA": "46651536d83433391c63f427893993fd641c8b41716d3567b0ae2705c426a443",
+      "normalizedIdentical": true,
+      "wireDiagnostic": "host-only",
+      "lean": "not-run"
+    },
+    {
+      "candidate": "31ab24bdf821793fc44c4b56759669fdca729547",
+      "name": "decline",
+      "frames": 352,
+      "supplyFrames": 1,
+      "pendingFrames": 0,
+      "rawSHA": "603345a8e6dc793f78d04d8ca1d927a412b4678dbc1f4cc1e780a42dc8eae773",
+      "normalizedSHA": "568030375dec1735fb72f3a14a21a414b08a6ebd73bf8977cd54f0f6d091de7a",
+      "historicalTraceSHA": "568030375dec1735fb72f3a14a21a414b08a6ebd73bf8977cd54f0f6d091de7a",
+      "saveSHA": "d3766a04ce6c75360ab4f6182a7830712950496eac9e1df573f8ef3a80770dd5",
+      "normalizedIdentical": true,
+      "wireDiagnostic": "host-only",
+      "lean": "not-run"
+    }
+  ],
+  "totalSteps": 517,
+  "totalFrames": 519,
+  "midRestores": 9,
+  "hostMutationRejects": [
+    "cancel-choice",
+    "foreign-intermediate",
+    "removed-provenance",
+    "wrong-target"
+  ],
+  "missingWireFieldHostRejects": 14,
+  "saveHashesUnchanged": true,
+  "normalizedTraceHashesMatchPrior": true,
+  "rawTraceHashesChanged": true,
+  "actualSuspendedSupplyFrames": 0,
+  "accepted": false,
+  "limits": [
+    "Host-only; Lean/full NSH/typecheck not claimed by this job.",
+    "Actual supply menus and completed conversion exercised; no nonempty suspended pending supply list occurred in these two matches.",
+    "Normalization strictly diagnostic, never used as current formal input.",
+    "Portrait/voice rights and real playback, independent acceptance and ranked eligibility pending."
+  ]
+}
