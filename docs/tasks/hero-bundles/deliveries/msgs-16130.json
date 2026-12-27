@@ -1,0 +1,245 @@
+{
+  "owner": "H3",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "version": "经典",
+  "sex": "男",
+  "faction": "魏",
+  "approved": false,
+  "source_verified": "待复核",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待核",
+  "skills_tested": "待复核",
+  "independent_review": "待复核",
+  "unit_key": "msgs-16130",
+  "versionKey": "msgs-16130-classic",
+  "batch": "C23",
+  "claim": "4352b50290b2a6496f630c3505e5dd7a94d5e7ca",
+  "name": "势邓艾",
+  "hp": 4,
+  "maxHp": 4,
+  "source": "https://wiki.biligame.com/msgs/势邓艾",
+  "revision": 43281,
+  "modesOnPage": [
+    "身份",
+    "国战",
+    "欢乐"
+  ],
+  "scope": [
+    "经典身份",
+    "双人排位"
+  ],
+  "ranked": {
+    "season": "2026 S12",
+    "notice": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+    "roster": "https://www.sanguosha.cn/storage/uploads/images/aofdzET6sdBLNR4y2bC3sMQ3ful9w2Ij87qpe4sR.png",
+    "position": "移动版2v2排位赛正式将池，兵势篇第三行第一列。其他赛季另核。",
+    "sha256": "93741a9fa8a2f182812efa087ca81a3bbd1437bd57ead9e90abda36e70c4967a",
+    "liveEligibility": "pending · 只验证 2026 S12 名单，未确认当前线上资格。"
+  },
+  "history": "邓艾字士载。魏廷打算在淮南积粮，派他从陈、项一带勘察到寿春。他看出良田缺水，主张开渠引灌，让运粮的船也能通行。多年以后，这位熟悉地形的将领又率兵越过阴平险道，直入蜀地。",
+  "historySource": "三国志·魏书·邓艾传",
+  "historyUrl": "https://zh.wikisource.org/zh/三國志/卷28",
+  "skills": [
+    {
+      "skillId": "sk-16132",
+      "title": "屯田",
+      "source": "https://wiki.biligame.com/msgs/屯田/势邓艾",
+      "revision": 40125,
+      "role": "printed"
+    },
+    {
+      "skillId": "sk-16134",
+      "title": "凿险",
+      "source": "https://wiki.biligame.com/msgs/凿险/势邓艾",
+      "revision": 43271,
+      "role": "printed"
+    },
+    {
+      "skillId": "sk-16133",
+      "title": "急袭",
+      "source": "https://wiki.biligame.com/msgs/急袭/势邓艾",
+      "revision": 37237,
+      "role": "printed"
+    }
+  ],
+  "art": {
+    "author": "游卡",
+    "source": "https://wiki.biligame.com/msgs/文件:势邓艾-经典形象.jpg",
+    "revision": 36127,
+    "sha256": "8632cf488b4a87acdb4a3f3d6a35e62abbbe4ff16d1616da195914723acb59c1",
+    "status": "原画流式哈希与交接一致。缺可改编素材与明确的改编分发授权，未制作。"
+  },
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-16130-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "把舆图和屯田簿摊在一处。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开登场"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16130-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "grow",
+        "skillId": "sk-16132"
+      },
+      "subtitle": "仓里满了，往东再开一片田。",
+      "take": 1,
+      "approved": false,
+      "trigger": "回合开始满蓄力并增长上限"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16130-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "charge",
+        "skillId": "sk-16132"
+      },
+      "subtitle": "腾出一双手，正好去疏渠。",
+      "take": 1,
+      "approved": false,
+      "trigger": "失去非伤害牌并实际增加蓄力"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16130-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "spend",
+        "skillId": "sk-16132"
+      },
+      "subtitle": "按各营人数，开仓分粮。",
+      "take": 1,
+      "approved": false,
+      "trigger": "提交蓄力消耗及目标"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16130-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "draw",
+        "skillId": "sk-16134"
+      },
+      "subtitle": "旧道旁还有一座粮仓。",
+      "take": 1,
+      "approved": false,
+      "trigger": "达到三点并取得无中生有"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16130-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "counter",
+        "skillId": "sk-16134"
+      },
+      "subtitle": "要道已有伏兵，绕过这里。",
+      "take": 1,
+      "approved": false,
+      "trigger": "达到五点并取得无懈可击"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16130-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "harvest",
+        "skillId": "sk-16134"
+      },
+      "subtitle": "前队架桥，后队把辎重都送过去。",
+      "take": 1,
+      "approved": false,
+      "trigger": "达到七点并取得五谷丰登"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16130-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "raid",
+        "skillId": "sk-16133"
+      },
+      "subtitle": "循着他们的车辙，摸到营后。",
+      "take": 1,
+      "approved": false,
+      "trigger": "急袭支付成本并确认目标"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16130-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "山外的援兵，怎么还没到……",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开阵亡"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16130-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "收起兵刃，沿途的田莫要踩坏。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开胜利"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16130-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "先撤出谷口，再清点粮草。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开失败"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16130-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "守好水口，各等各的收成。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开平局"
+    }
+  ],
+  "author": "OpenSha H3 / Codex 原创简介及台本，字幕逐字同台本。",
+  "recording": "未获声线许可，未录制。只对已确认的公开事件按序号触发，取消、拒绝、隐藏及恢复旧事件不应发声。真实播放待核。无独立状态语音。",
+  "rules": "屯田初始零点零上限。每回合开始若已满则摸一张并提升一点上限。失去非伤害牌时积蓄一点，不超过上限。每出牌阶段一次消耗任意正整数点，选至多等量的角色各取红桃。凿险按单次消费三、五、七点累积，依次寻取无中生有、无懈可击、五谷丰登。急袭在回合结束时弃当前角色一张牌，对本回合被自己用牌指定过的其他角色使用无距离限制的多目标顺手牵羊。",
+  "module": "engine/abilities/msgs-16130.ts",
+  "test": "tests/msgs-16130.test.ts",
+  "lean": "formal/OpenSha/Msgs16130.lean",
+  "integrated": "制作中",
+  "integration": false,
+  "evidence": [
+    "nsh test tests/msgs-16130.test.ts 5/5",
+    "lean formal/OpenSha/Msgs16130.lean 7 条局部命题"
+  ],
+  "blockers": [
+    "红桃按先牌堆后弃牌堆、凿险只回收现存牌处理。急袭在提交前暂存选择，尚待复核先弃牌再选目标、判定区成本、目标失去最后一张牌和连锁反应。特殊失牌时机及多目标虚拟牌组合待核。",
+    "未正式接入，立绘与语音授权、成稿、播放、独立复核待办。非目标模式暂缓。"
+  ],
+  "evidenceCommit": "26e53a5ae0623e15e18945b54334dc4ffc05e740"
+}

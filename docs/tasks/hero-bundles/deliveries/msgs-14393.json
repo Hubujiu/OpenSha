@@ -1,0 +1,185 @@
+{
+  "owner": "H3",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "version": "经典",
+  "sex": "男",
+  "faction": "魏",
+  "approved": false,
+  "source_verified": "待复核",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待核",
+  "skills_tested": "待复核",
+  "independent_review": "待复核",
+  "unit_key": "msgs-14393",
+  "versionKey": "msgs-14393-classic",
+  "batch": "C23",
+  "claim": "4352b50290b2a6496f630c3505e5dd7a94d5e7ca",
+  "name": "势娄圭",
+  "hp": 3,
+  "maxHp": 3,
+  "source": "https://wiki.biligame.com/msgs/势娄圭",
+  "revision": 41699,
+  "modesOnPage": [
+    "身份",
+    "国战",
+    "欢乐"
+  ],
+  "scope": [
+    "经典身份"
+  ],
+  "ranked": {
+    "season": "2026 S12",
+    "notice": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+    "roster": "https://www.sanguosha.cn/storage/uploads/images/aofdzET6sdBLNR4y2bC3sMQ3ful9w2Ij87qpe4sR.png",
+    "position": "移动版2v2排位赛正式将池，未列本版，不开放。其他赛季另核。",
+    "sha256": "93741a9fa8a2f182812efa087ca81a3bbd1437bd57ead9e90abda36e70c4967a",
+    "liveEligibility": "pending · 只验证 2026 S12 名单，未确认当前线上资格。"
+  },
+  "history": "娄圭字子伯，曾随曹操转战冀州、荆州，又在关中与马超交锋。后世演义把他写成临河献策的隐士。沙土松散，难以筑垒，他让军士趁夜泼水，借严寒把沙墙冻结起来。",
+  "historySource": "三国杀移动版官网·娄圭人物资料",
+  "historyUrl": "https://www.sanguosha.cn/hero-detail-609.html",
+  "skills": [
+    {
+      "skillId": "sk-14394",
+      "title": "灌沙",
+      "source": "https://wiki.biligame.com/msgs/灌沙",
+      "revision": 31900,
+      "role": "printed"
+    },
+    {
+      "skillId": "sk-14395",
+      "title": "急御",
+      "source": "https://wiki.biligame.com/msgs/急御",
+      "revision": 37740,
+      "role": "printed"
+    }
+  ],
+  "art": {
+    "author": "铁杵文化",
+    "source": "https://wiki.biligame.com/msgs/文件:势娄圭-经典形象.jpg",
+    "revision": 31918,
+    "sha256": "2a2c9a390bd57eca407d7fee3bdcf643f9856d21eedd69c8a8d5b536ac49367d",
+    "status": "原画流式哈希与交接一致。缺可改编素材与明确的改编分发授权，未制作。"
+  },
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-14393-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "先看今夜风向，再议明日进兵。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开登场"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14393-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "replace",
+        "skillId": "sk-14394"
+      },
+      "subtitle": "沙垒淋透，待天明再试它的硬度。",
+      "take": 1,
+      "approved": false,
+      "trigger": "结束出牌并确认灌沙"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14393-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "first",
+        "skillId": "sk-14395"
+      },
+      "subtitle": "卸下一车，换两样趁手的来。",
+      "take": 1,
+      "approved": false,
+      "trigger": "本阶段首次急御"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14393-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "repeat",
+        "skillId": "sk-14395"
+      },
+      "subtitle": "头一批都派上了用场，再调一批。",
+      "take": 1,
+      "approved": false,
+      "trigger": "用完此前所得后第二次急御"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14393-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "这场寒气，竟透进骨头里了。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开阵亡"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14393-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "垒外马蹄声远了，添火煮饭吧。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开胜利"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14393-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "冰已消融，沿河另寻高地。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开失败"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14393-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "风还没停，两军各守一岸吧。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开平局"
+    }
+  ],
+  "author": "OpenSha H3 / Codex 原创简介及台本，字幕逐字同台本。",
+  "recording": "未获声线许可，未录制。只对已确认的公开事件按序号触发，取消、拒绝、隐藏及恢复旧事件不应发声。真实播放待核。无独立状态语音。",
+  "rules": "灌沙为限定技，在结束出牌阶段时可将手牌及装备换为等量随机基本牌。本回合手牌上限增加实际所得牌名数。急御弃一张手牌，随机获得另外两类各一张，延时锦囊归锦囊。仅在本阶段用完全部所得牌后追加一次，单纯丢失不计入使用。",
+  "module": "engine/abilities/msgs-14393.ts",
+  "test": "tests/msgs-14393.test.ts",
+  "lean": "formal/OpenSha/Msgs14393.lean",
+  "integrated": "制作中",
+  "integration": false,
+  "evidence": [
+    "nsh test tests/msgs-14393.test.ts 3/3",
+    "lean formal/OpenSha/Msgs14393.lean 6 条局部命题"
+  ],
+  "blockers": [
+    "灌沙暂按旧手牌与装备入弃牌堆、基本牌不足等量时不发动处理。急御牌堆缺类别、响应视为使用与额外出牌阶段等组合待复核。",
+    "未正式接入，立绘与语音授权、成稿、播放、独立复核待办。非目标模式暂缓。"
+  ],
+  "evidenceCommit": "26e53a5ae0623e15e18945b54334dc4ffc05e740"
+}
