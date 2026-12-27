@@ -35,8 +35,7 @@ function run(seed,policy){
     const cards=pool(g,q.actor,x.target),copy=structuredClone(g),card=cards[randomIndex(copy,cards.length)];
     return {...x,card,gear:g.scenario.cards[card].effect.kind==="equipment",src:g.players[x.target].hand.includes(card)?3+4*x.target:4+4*x.target};
    });
-   expected=policy==="cancel"?null:options.find(x=>x.gear)===(undefined)?options[0]:policy==="gear"?options.find(x=>x.gear):options.find(x=>!x.gear)??options[0];
-   if(policy==="hand")expected=options.find(x=>!x.gear)??options[0];
+   expected=policy==="cancel"?null:policy==="gear"?(options.find(x=>x.gear)??options[0]):(options.find(x=>!x.gear)??options[0]);
    step=expected??all.at(-1);a=v.actions[step.index];
    rejected(m,{...a,actor:(q.actor+1)%g.players.length});rejected(m,{...a,at:a.at-1});rejected(m,{...a,index:9999});
    const rec=restore(mode,encode(m));assert.deepEqual(rec.state,g);assert.deepEqual(submit(rec,a).state,submit(m,a).state);
