@@ -422,7 +422,7 @@ test("late-round attrition has a grace period, increases to three and resets on 
 });
 
 for(const [key,seed] of [["surge",297],["surge",692],["surge",1133],["streak",158]] as const) {
-  test(key+" seed "+seed+" terminates through play without a forced draw",()=>{
+  test(key+" seed "+seed+" terminates through play without a forced draw",async()=>{
     let g=createGame(contest(key),seed), rng=seed;
     while(g.prompt && g.revision<1800) {
       const v=perspective(g,g.prompt.actor);
@@ -430,6 +430,8 @@ for(const [key,seed] of [["surge",297],["surge",692],["surge",1133],["streak",15
       const random=seed===1133 && (rng>>>30)===0;
       if(random)rng=(Math.imul(22695477,rng)+1)>>>0;
       g=act(g,random?v.actions[Math.floor(rng/2**32*v.actions.length)]:chooseBotAction(v));
+      // NSH applies its two-second budget to each synchronous JS call.
+      if(g.revision%128===0)await new Promise<void>(resolve=>setTimeout(resolve,0));
     }
     expect(typeof g.result).toBe("number");
     checkState(g);

@@ -1,6 +1,6 @@
 # 实机性能采样与报告
 
-**已认领，工具已实现** · Hubujiu / Codex · `collab/device-report` · [采样步骤与工具](../../tools/device-report/README.md)
+**已合入** · [#12](https://github.com/Hubujiu/OpenSha/pull/12) · Hubujiu / Codex · `collab/device-report` · [采样步骤与工具](../../tools/device-report/README.md)
 
 为实机测试者提供一页采样步骤、结构化输入样例和一个离线汇总命令。能分别比较构建版本、设备和运行环境，帮助定位慢帧与内存峰值。
 

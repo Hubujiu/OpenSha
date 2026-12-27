@@ -6,7 +6,9 @@
 | --- | --- |
 | 新增或替换人物原画、导出图 | `art` 只初筛变更的立绘，自动生成对照图 |
 | 只改人物记录 | `art` 核对档案，不重新分析全套立绘 |
-| 一般代码与 NSH 界面 | `code` 检查类型并跑无界面测试 |
+| 一般代码与 NSH 界面 | `code` 检查类型、无界面测试、音频和命令行工具 |
+| 回放摘要、配音清单、实机报告 | `code` 包含三套离线工具测试 |
+| 透明立绘留白工具 | `art` 包含留白测试 |
 | 引擎、规则、牌表、扩展包、形式化源码 | `code` 与 `proof` |
 | 仅说明文档 | 只分析改动范围 |
 | 画风检查器 | `art` 检查全部已登记立绘 |
@@ -28,7 +30,16 @@ node tools/ci.mjs
 
 最后一行执行全部检查。规则任务运行 [verify.mjs](../tools/verify.mjs)，构建 Lean、审计定理依赖、重新导出并比对生成文件、检验宿主执行和故意篡改的回放。证明的结论和假设见 [formal/README.md](../formal/README.md)。自动检查不会证明所有未来内容都无缺陷。
 
+命令行工具的测试日志在 `.nsh/ci/reports/cli-tests.log`，图像工具的测试日志在 `.nsh/ci/reports/art-tests.log`。也可单独运行以下命令。
+
+```sh
+node --test tools/replay-summary/index.test.mjs tools/voice-sheet/index.test.mjs tools/device-report/index.test.mjs
+node --test tools/art/margins/index.test.mjs
+```
+
 ## 新立绘
+
+先按 [Studio 流程](../.agents/skills/opensha-art/references/studio.md#图鉴逐版核对)核对图鉴版别与画面，再将允许接入的立绘送检。CI 不联网查找图鉴原画，不能判定版本、署名或授权。
 
 1. 把无字 2∶3 母稿放在 `style-review/masters/portraits/<id>.png`。在[人物记录](../.agents/skills/opensha-art/references/characters.json)中补充可辨认的脸部、身形、动作与差异。若同时替换游戏内 `art/heroes/` 的导出图，记录对应的 `render` 路径。
 2. 运行 `node tools/ci.mjs art`。打开 `.nsh/ci/reports/art/` 查看结果。CI 在 `opensha-review` 中提供 Studio 孙尚香疾跑定稿与候选图的并排对照。初筛无需外部图像服务。
