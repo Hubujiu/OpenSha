@@ -1,0 +1,36 @@
+name: Yang borrow actual failure diagnostic
+on:
+  push:
+    branches: ['dot/h2-yang-borrow-diagnostic-check']
+    paths: ['.github/workflows/yang-borrow-diagnostic-readonly.yml']
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 196330b80b43e124b3dad404889433da3ac5b23e
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+            tests
+            art
+            style-review
+            docs
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.22.3
+          package-manager-cache: false
+      - name: Bounded source-free and multi-point search
+        run: node tools/compare-preflight/real-borrow.mjs --host-only --probe-extra
+      - name: Exact source unchanged
+        run: git diff --exit-code HEAD
