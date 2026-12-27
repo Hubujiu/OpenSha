@@ -30,9 +30,19 @@ function App() {
   const panel = signal<Panel>(null);
   const fast = signal(false);
   const practice = signal(false);
+  // An unreadable slot still needs overwrite consent. Only saved() can be resumed.
+  const unreadable = signal("");
   const notice = signal("");
   const fault = signal("");
-  const save = saveQueue(text => text == null ? Storage.removeItem(SAVE_KEY) : Storage.setItem(SAVE_KEY, text), notice.set);
+  const save = saveQueue(async text => {
+    if (text === null) {
+      // If every write failed, ending the new match must not erase the old one.
+      if (!unreadable()) await Storage.removeItem(SAVE_KEY);
+    } else {
+      await Storage.setItem(SAVE_KEY, text);
+      unreadable.set("");
+    }
+  }, notice.set);
   let loaded = false;
   const view = computed(() => {
     const m = match();
@@ -43,9 +53,10 @@ function App() {
     if (pressed()) return;
     if (loaded) { screen.set("lobby"); return; }
     pressed.set(true);
+    let text: string | null = null;
     try {
-      const text = await Storage.getItem(SAVE_KEY);
-      if (text) {
+      text = await Storage.getItem(SAVE_KEY);
+      if (text !== null) {
         const current = load(text);
         if (current.state.result === null && !current.state.draft) {
           saved.set(current);
@@ -53,9 +64,9 @@ function App() {
         }
       }
     } catch (error) {
-      notice.set(error instanceof LegacyCourtPenalty
+      unreadable.set(text === null ? "无法确认本机存档状态。" : error instanceof LegacyCourtPenalty
         ? "旧版明忠存档包含已取消的误伤惩罚，无法原样恢复。"
-        : "无法读取上局，仍可开始新局。");
+        : "无法读取上局存档。");
     } finally {
       loaded = true;
       pressed.set(false);
@@ -165,8 +176,8 @@ function App() {
     if (screen() === "bid")return callBid(w,deal,()=>screen.set("lobby"));
     if (screen() === "replace") return replacement(w, saveLabel, begin, () => screen.set("lobby"));
     if (screen() === "lobby" || !v) return lobby(w, h, mode(), mode.set,
-      () => previous ? screen.set("replace") : begin(), () => screen.set("title"), saveLabel,
-      () => { if (previous) change(previous); }, notice(),
+      () => previous || unreadable() ? screen.set("replace") : begin(), () => screen.set("title"), saveLabel,
+      () => { if (previous) change(previous); }, notice() || unreadable(),
       () => batch(()=>{screen.set("gallery");book.open()}), trial);
     if (v.prompt?.kind === "draft") return draft(v,w,h,i => send(v.actions[i]),exit,fault());
     return board(v,w,h,selection(),panel(),{
@@ -175,7 +186,7 @@ function App() {
         else if(s.targets.length!==selection().targets.length)fx.listen("place",1.25,.24);
         selection.set(s);
       }, open: panel.set, exit,
-      notice:[fault(),notice()].filter(Boolean).join(" "), fast: fast(),
+      notice:[fault(),practice() ? "" : notice()].filter(Boolean).join(" "), fast: fast(),
       auto: () => batch(() => { fx.quiet(); fast.set(!fast()); selection.set(empty); panel.set(null); }),
     });
   }

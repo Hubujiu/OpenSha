@@ -9,6 +9,7 @@ import { legacyCourtIdentity } from "../engine/ruleset/pack.ts";
 import { perspective } from "../engine/view.ts";
 import { contest } from "../standard/contest.ts";
 import { identity } from "../standard/identity.ts";
+import { MEDIA_KEY } from "../ui/media.ts";
 import { load, SAVE_KEY, serialize } from "../ui/session.ts";
 import { choose, dead, equip, play, respond, take } from "./position.ts";
 
@@ -202,4 +203,131 @@ test("两军暗战 local opening gives four to all and offers a redraw only to t
   }
   expect(g.events.filter(e => e.type === "skill" && e.name === "换牌")).toHaveLength(1);
   expect(g.turn.seat).toBe(g.first);
+});
+
+async function launch(text?: string) {
+  const storage: Record<string, string> = { [MEDIA_KEY]: "0000" };
+  if (text != null) storage[SAVE_KEY] = text;
+  const app = await open("../App.tsx", { clock: { time: 1 }, storage });
+  await app.press("启动游戏");
+  await app.waitFor("id:new");
+  return app;
+}
+
+test("an unreadable 明忠 save survives cancellation, practice and leaving the draft", async () => {
+  const text = JSON.stringify(oldCourt()), app = await launch(text);
+  await app.press("id:new");
+  expect(app.shows("id:keep")).toBe(true);
+  expect(app.texts().some(t => t.includes("覆盖"))).toBe(true);
+  await app.press("id:keep");
+  expect(app.shows("id:resume")).toBe(false);
+  expect(app.storage()[SAVE_KEY]).toBe(text);
+
+  await app.press("id:trial");
+  await app.press("id:menu");
+  expect(app.texts().some(t => t.includes("旧版明忠"))).toBe(false);
+  await app.press("id:exit");
+  expect(app.texts().some(t => t.includes("旧版明忠"))).toBe(true);
+  await app.press("id:new");
+  await app.press("id:replace");
+  await app.press("id:draft-back");
+  expect(app.shows("id:resume")).toBe(false);
+  expect(app.storage()[SAVE_KEY]).toBe(text);
+
+  await app.press("id:new");
+  await app.press("id:replace");
+  expect(app.storage()[SAVE_KEY]).toBe(text);
+  await app.press("id:general-0");
+  await app.waitUntil(() => app.storage()[SAVE_KEY] !== text);
+  const next = load(app.storage()[SAVE_KEY]);
+  expect(next.state.draft).toBe(null);
+  expect(next.state.scenario.id).toBe(identity(5).id);
+  await app.press(app.shows("id:prompt-menu") ? "id:prompt-menu" : "id:menu");
+  await app.press("id:exit");
+  expect(app.shows("id:resume")).toBe(true);
+  expect(app.texts().some(t => t.includes("旧版明忠"))).toBe(false);
+});
+
+test("a mismatched 剑阁 dictionary guards the slot without advertising a resumable game", async () => {
+  const text = JSON.stringify({ version: 3, scenario: contest("fort").id, seed: 41, moves: [], rules: "obsolete" });
+  expect(() => load(text)).toThrow("Different rule pack");
+  const app = await launch(text);
+  expect(app.shows("id:resume")).toBe(false);
+  expect(app.texts().some(t => t.includes("旧版明忠"))).toBe(false);
+  await app.press("id:new");
+  expect(app.texts().some(t => t.includes("覆盖"))).toBe(true);
+  await app.press("id:keep");
+  expect(app.storage()[SAVE_KEY]).toBe(text);
+});
+
+test("a compatible old 明忠 save still resumes and upgrades only when continued", async () => {
+  const old = oldCourt();
+  old.moves.pop();
+  const text = JSON.stringify(old), app = await launch(text);
+  expect(app.shows("id:resume")).toBe(true);
+  await app.press("id:new");
+  await app.press("id:keep");
+  expect(app.storage()[SAVE_KEY]).toBe(text);
+  await app.press("id:resume");
+  await app.waitUntil(() => app.storage()[SAVE_KEY] !== text);
+  expect(load(app.storage()[SAVE_KEY]).state).toEqual(load(text).state);
+});
+
+test("an empty slot opens the draft without an overwrite prompt", async () => {
+  const app = await launch();
+  expect(app.shows("id:resume")).toBe(false);
+  await app.press("id:new");
+  expect(app.shows("id:draft-back")).toBe(true);
+});
+
+test("a storage read error makes no promise about an existing game and still checks before replacing", async () => {
+  const app = await open("../App.tsx", {
+    clock: { time: 1 },
+    modules: { nsh: { "Storage.getItem": (key: string) => {
+      if (key === SAVE_KEY) throw new Error("unavailable");
+      return key === MEDIA_KEY ? "0000" : null;
+    } } },
+  });
+  await app.press("启动游戏");
+  await app.waitFor("id:new");
+  expect(app.texts().some(t => t.includes("无法确认本机存档状态"))).toBe(true);
+  expect(app.shows("id:resume")).toBe(false);
+  await app.press("id:new");
+  expect(app.shows("id:keep")).toBe(true);
+});
+
+test("a failed replacement write keeps the previous data and reports the in-memory match", async () => {
+  const text = JSON.stringify(oldCourt());
+  const app = await open("../App.tsx", {
+    clock: { time: 61 },
+    storage: { [SAVE_KEY]: text, [MEDIA_KEY]: "0000" },
+    modules: { nsh: { "Storage.setItem": () => { throw new Error("unavailable"); } } },
+  });
+  await app.press("启动游戏");
+  await app.press("id:group-1"); // Single duel, with a short deterministic bot game.
+  await app.press("id:new");
+  await app.press("id:replace");
+  await app.press("id:general-0");
+  await app.press(app.shows("id:prompt-menu") ? "id:prompt-menu" : "id:menu");
+  await app.waitUntil(() => app.texts().some(t => t.includes("本机存档失败")));
+  await app.press("id:exit");
+  expect(app.shows("id:resume")).toBe(true);
+  expect(app.texts().some(t => t.includes("本机存档失败"))).toBe(true);
+  expect(app.storage()[SAVE_KEY]).toBe(text);
+
+  await app.press("id:trial");
+  await app.press("id:menu");
+  expect(app.texts().some(t => t.includes("本机存档失败"))).toBe(false);
+  await app.press("id:exit");
+  expect(app.texts().some(t => t.includes("本机存档失败"))).toBe(true);
+  await app.press("id:resume");
+  await app.press("id:menu");
+  await app.press("id:toggle-auto");
+  await app.waitFor("id:finish");
+  await app.press("id:finish");
+  expect(app.storage()[SAVE_KEY]).toBe(text);
+  expect(app.shows("id:resume")).toBe(false);
+  expect(app.texts().some(t => t.includes("旧版明忠"))).toBe(true);
+  await app.press("id:new");
+  expect(app.shows("id:keep")).toBe(true);
 });

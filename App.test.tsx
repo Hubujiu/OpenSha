@@ -116,7 +116,7 @@ test("changing layout and backing out of a draft leaves the saved game intact", 
   expect(app.shows("id:card-42")).toBe(true);
 });
 
-test("a corrupt save can be replaced with a valid local eight-player game", async () => {
+test("a corrupt save stays intact until a confirmed eight-player replacement is dealt", async () => {
   const app = await open("./App.tsx", {width:1080,height:680,clock:{time:1},storage:{[SAVE_KEY]:"{"}});
   await app.press("启动游戏");
   await app.waitFor("id:new");
@@ -124,12 +124,21 @@ test("a corrupt save can be replaced with a valid local eight-player game", asyn
   expect(app.texts().some(s => s.includes("无法读取上局"))).toBe(true);
   await app.press("id:mode-5");
   await app.press("id:new");
+  expect(app.shows("id:keep")).toBe(true);
+  expect(app.storage()[SAVE_KEY]).toBe("{");
+  await app.press("id:replace");
+  expect(app.storage()[SAVE_KEY]).toBe("{");
   await app.press("id:general-0");
   await app.waitUntil(() => (app.storage()[SAVE_KEY]?.length ?? 0) > 10);
   const m = load(app.storage()[SAVE_KEY]);
   expect(m.state.players.filter(p => p.role === "内奸")).toHaveLength(2);
   expect(app.shows("id:seat-7")).toBe(true);
   expect(app.texts().some(s => s.includes("无法读取上局"))).toBe(false);
+  const reopened = await open("./App.tsx", {width:1080,height:680,clock:{time:1},storage:app.storage()});
+  await reopened.press("启动游戏");
+  await reopened.waitFor("id:resume");
+  await reopened.press("id:resume");
+  expect(reopened.shows("id:seat-7")).toBe(true);
 });
 
 test("an open menu freezes the final bot turn, then victory clears the save", async () => {
