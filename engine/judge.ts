@@ -61,7 +61,7 @@ export function replaceJudge(g: Game, judge: Judge, revealed: CardId, seats: Sea
   const p = g.players[actor];
   const name = has(p, "鬼才") ? "鬼才" : has(p, "鬼道") ? "鬼道" : "";
   const ids = name === "鬼才" ? p.hand : name === "鬼道"
-    ? [...p.hand, ...Object.values(p.equipment)].filter(id => isBlack(g.scenario.cards[id])) : [];
+    ? [...p.hand, ...Object.values(p.equipment)].filter(id => isBlack(printed(g,p,id))) : [];
   const next: Effect = { kind: "replaceJudge", judge, revealed, seats: rest };
   if (!ids.length) { g.stack.push(next); return; }
   const choices: Option[] = ids.map(card => ({
@@ -84,7 +84,7 @@ export function swapJudge(g: Game, e: Extract<Effect, { kind: "swapJudge" }>) {
 
 export function judgeResult(g: Game, judge: Judge, revealed: CardId) {
   const { actor, reason, use, attack } = judge;
-  const card = g.scenario.training ? printed(g,g.players[actor],revealed) : g.scenario.cards[revealed];
+  const card = printed(g,g.players[actor],revealed);
   const red = !isBlack(card);
   const after: Effect[] = [];
   if (use) {

@@ -5,7 +5,7 @@ import { catalog, phases, roster } from "./generated.ts";
 import type { Action, Game } from "./model.ts";
 import { rule } from "./vm.ts";
 import { hand, stored, delay, gear, trash, table, deck } from "./movement.ts";
-import { validIntent, cardTag, unlimited, rulesView } from "./intent.ts";
+import { validIntent, cardTag, extended, rulesView } from "./intent.ts";
 import { assistants } from "./rules.ts";
 import { windows, validWindows } from "./windows.ts";
 import { scheduled } from "./schedule.ts";
@@ -340,7 +340,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
   let debits:number[] = [];
   if (c.kind === 2 && k === 3) debits = [0];
   else if (c.kind === 2 && k === 1 || c.kind === 6 && before.slashReply === 1)
-    debits = [unlimited(before.people[before.owner],c.costs) ? 2 : 1];
+    debits = [extended(before,c.costs) ? 2 : 1];
   else if (c.kind === 0 && before.followUps.includes(c.choice) || c.kind === 6 && before.slashReply === 2)
     debits = [3];
   requireRule(sameList(next.modes,debits) ||

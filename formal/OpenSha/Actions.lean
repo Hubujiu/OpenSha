@@ -14,7 +14,21 @@ theorem play_legal {s : Frame} {e : Entry} (ok : accepts s e)
   | none => simp [Intent.check,play,row] at h
   | some p =>
     simp [-Test.correct,Intent.check,play,row,cardOrSkill] at h
-    exact ⟨p,rfl,h.1.1,h.1.2,h.2⟩
+    exact ⟨p,rfl,h.1.1.2,h.1.2,h.2⟩
+
+theorem paid_material_allowed {s : Frame} {e : Entry} (ok : accepts s e)
+    (card : e.action.kind = 2 ∨ e.action.kind = 3 ∨ e.action.kind = 6) :
+    ∀ id ∈ e.action.costs, gate s "@canPay" (Deck.face id) := by
+  apply payment_policy
+  have h := ((accepts_iff _ _).mp ok).action.intent
+  cases row : s.people[s.actor]? with
+  | none =>
+    rcases card with play|play|play <;> simp [Intent.check,play,row] at h
+  | some p =>
+    rcases card with play|play|play <;> simp [-Test.correct,Intent.check,play,row,cardOrSkill] at h
+    · exact h.1.1.1.1
+    · exact h.1.1.1
+    · exact h.1.1.1
 
 theorem no_proactive_reply {s : Frame} {e : Entry} (ok : accepts s e)
     (play : e.action.kind = 2) :
@@ -46,8 +60,8 @@ theorem legal_slash {s : Frame} {e : Entry} (ok : accepts s e)
     (play : e.action.kind = 2) (slash : tag (effective e.action) = 1) :
     ∃ p, s.people[s.actor]? = some p ∧
       1 ≤ e.action.targets.length ∧ e.action.targets.length ≤ 3 ∧
-      (e.action.targets.length ≠ 1 → halberd p e.action = true) ∧
-      (0 < s.usage.attacks → unlimited p e.action.costs = true) := by
+      (e.action.targets.length ≠ 1 → (halberd p e.action || s.book.any (·.point == "@selectTarget")) = true) ∧
+      (0 < s.usage.attacks → extended s p e.action.costs = true) := by
   obtain ⟨p,row,_,sh,_⟩ := play_legal ok play
   unfold shapeArgs at sh
   rw [slash] at sh
@@ -65,12 +79,25 @@ theorem legal_slash {s : Frame} {e : Entry} (ok : accepts s e)
     rw [if_neg no] at facts
     omega
 
+theorem slash_bounds {s : Frame} {e : Entry} (ok : accepts s e)
+    (play : e.action.kind = 2) (slash : tag (effective e.action) = 1) :
+    ∃ p, s.people[s.actor]? = some p ∧ admitted s e.action = true ∧
+      (e.action.targets.length : Int) ≤ targetLimit s p e.action := by
+  have h := ((accepts_iff _ _).mp ok).action.intent
+  cases row : s.people[s.actor]? with
+  | none => simp [Intent.check,play,row] at h
+  | some p =>
+    simp [-Test.correct,Intent.check,play,row,cardOrSkill] at h
+    have b := h.1.1.1.2
+    simp [bounds,play,slash] at b
+    exact ⟨p,rfl,b⟩
+
 theorem slash_in_range {s : Frame} {e : Entry} {t : Nat} (ok : accepts s e)
     (play : e.action.kind = 2) (slash : tag (effective e.action) = 1)
     (chosen : t ∈ e.action.targets) :
     ∃ p q, s.people[s.actor]? = some p ∧ s.people[t]? = some q ∧ q.life = 0 ∧
       s.actor ≠ t ∧ ¬ (has q "空城" = true ∧ remaining s t q e.action = 0) ∧
-      distance s s.actor t p q e.action.costs ≤ reach s s.actor p e.action.costs := by
+      distance s s.actor t p q e.action.costs ≤ attackReach s e.action s.actor t p q e.action.costs := by
   obtain ⟨p,row,_,_,legal⟩ := play_legal ok play
   have life := ((accepts_iff _ _).mp ok).action.living t chosen
   simp only [targets,slash,show (1:Nat) ≠ 8 by decide,if_false,List.all_eq_true] at legal
@@ -79,6 +106,7 @@ theorem slash_in_range {s : Frame} {e : Entry} {t : Nat} (ok : accepts s e)
   | none => simp [targetRow] at life
   | some q =>
     simp only [allows,row,targetRow,decide_eq_true_eq,targetArgs,if_pos rfl] at one
+    change Targeting.target.code.eval [1,_,_,_,_,_,_,_,distance s s.actor t p q e.action.costs,_,_] = 1 at one
     have h := (slash_target_iff _ _ _ _ _ _ _ _ _ _).mp one
     simp [bit] at h
     refine ⟨p,q,row,rfl,by simpa [targetRow] using life,?_,?_,?_⟩
@@ -102,7 +130,7 @@ theorem paid_slash {s : Frame} {e : Entry} (safe : s.Safe) (ok : accepts s e)
   rw [own] at row
   have paid := slash_charged step.debited play slash row
   have run := step.usage
-  let m := if unlimited p e.action.costs then 2 else 1
+  let m := if extended s p e.action.costs then 2 else 1
   change e.next.modes = [m] at paid
   have strike : m = 1 ∨ m = 2 := by unfold m; split <;> simp
   by_cases allowed : Usage.permit.code.eval (Usage.args s.usage m 1) = 1

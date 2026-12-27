@@ -13,7 +13,10 @@ def timings : List String := Flow.phases ++ Flow.timings ++
    "摸牌阶段结束时","出牌阶段结束时","弃牌阶段结束时","获得牌后","失去牌后","装备后",
    "置入判定区后","打出时","打出后","回复体力后","翻面后","横置变化后","体力流失后"]
 
-def queries : List String := ["@distance","@damage","@target","@drawCount","@handLimit","@reach"]
+def gates : List String := ["@target","@canUse","@canPay","@canRespond","@canSave","@canRecast",
+  "@canCounter","@inRange","@targetInRange","@canGain","@canDiscard"]
+def queries : List String := gates ++ ["@distance","@damage","@drawCount","@handLimit","@reach",
+  "@cardUsable","@selectTarget","@suit","@rank"]
 
 def validName (s : String) := 0 < s.length && s.length ≤ 80
 
@@ -72,8 +75,8 @@ def Program.nodes : Program → Nat
   | .seq x y | .branch _ x y | .ask x y => 1 + x.nodes + y.nodes
 
 def Edit.ok (point : String) : Edit → Bool
-  | .set n | .fix n => if point == "@target" then n == 0 || n == 1 else -65535 ≤ n && n ≤ 65535
-  | .add n | .floor n | .ceiling n => point != "@target" && -65535 ≤ n && n ≤ 65535
+  | .set n | .fix n => if gates.contains point then n == 0 || n == 1 else -65535 ≤ n && n ≤ 65535
+  | .add n | .floor n | .ceiling n => !gates.contains point && -65535 ≤ n && n ≤ 65535
 
 /-- The mandatory discard countdown cannot feed its own hand changes
 or new discard-window marks back into the limit. -/

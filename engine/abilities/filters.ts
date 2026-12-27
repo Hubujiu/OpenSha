@@ -1,5 +1,7 @@
 /** Optional lab modifiers. Card identity is always physical. A suit or
  * name substitution is scoped to an owner and never changes the deck. */
+import { decide } from "../ruleset/permissions.ts";
+import { listens,snapshot } from "../ruleset/core.ts";
 import type { Card,Seat } from "../cards.ts";
 import { isBlack } from "../cards.ts";
 import type { Game,Player,Use } from "../model.ts";
@@ -8,7 +10,14 @@ import { rule } from "../vm.ts";
 
 export function printed(g:Game,owner:Player,id:number):Card {
   const c=g.scenario.cards[id];
-  return c.suit==="♠" && has(owner,"红颜") ? {...c,suit:"♥"} : c;
+  const book=g.rules.rules;
+  const plain=c.suit==="♠" && g.scenario.training && has(owner,"红颜")?"♥":c.suit;
+  const tint=listens(book,"@suit"),power=listens(book,"@rank");
+  if(!tint && !power)return plain===c.suit?c:{...c,suit:plain};
+  const view=snapshot(g),suits=["♠","♥","♣","♦"] as const;
+  const suit=tint?suits[decide(book,view,"@suit",owner.seat,null,c,suits.indexOf(plain),0,3)]:plain;
+  const rank=power?decide(book,view,"@rank",owner.seat,null,c,c.rank,1,13):c.rank;
+  return {...c,suit,rank};
 }
 export function variation(g:Game,p:Player,id:number,out:string[]) {
   const c=printed(g,p,id);
@@ -57,7 +66,7 @@ export function extendedAttack(g:Game) {
 export function longShot(g:Game,p:Player,t:Player,card:Card,cost:number|undefined,gap:number) {
   if(card.name==="兵粮寸断")return has(p,"断粮") && t.hand.length>=p.hand.length;
   return card.effect.kind==="attack" && (g.turn.flags.includes("天义胜") ||
-    (has(p,"烈弓") && cost!==undefined && gap<=g.scenario.cards[cost].rank));
+    (has(p,"烈弓") && cost!==undefined && gap<=printed(g,p,cost).rank));
 }
 export function rescueAllowed(g:Game,rescuer:Seat,patient:Seat){
   const current=g.players[g.turn.seat];

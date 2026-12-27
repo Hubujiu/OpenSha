@@ -24,6 +24,46 @@ def weapon (p : Person) (paid : List Nat := []) :=
 def effective (c : Command) : String :=
   if c.name = "" then Deck.face (c.costs.headD 162) else c.name
 
+/-- Gates may refuse an otherwise legal action. Approval never supplies
+missing materials, a living target, or a response window. Card identities
+are resolved on the host. The query sees a face and never a private id. -/
+def family (name : String) : String :=
+  match (Deck.rows.find? (·.name == name)).map Deck.Row.family with
+  | some 0 => "基本"
+  | some 1 => "锦囊"
+  | some 2 => "延时"
+  | some 3 => "装备"
+  | _ => ""
+
+def gate (s : Frame) (point name : String) :=
+  if s.book.any (·.point == point) then
+    let e := Ruleset.Signal.mk point s.actor none name (family name) 1 none
+    decide (Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length)
+      s.rulesView e ⟨0,1⟩ 1 = 1)
+  else true
+
+def policy (s : Frame) (c : Command) : Bool :=
+  let name := effective c
+  c.costs.all (fun id => gate s "@canPay" (Deck.face id)) &&
+    if c.kind == 2 then gate s "@canUse" name
+    else if c.kind == 3 then gate s "@canRecast" name
+    else gate s "@canRespond" name && (s.demand != 4 || gate s "@canSave" name) &&
+      (name != "无懈可击" || gate s "@canCounter" name)
+
+theorem payment_policy {s : Frame} {c : Command} (h : policy s c) :
+    ∀ id ∈ c.costs, gate s "@canPay" (Deck.face id) := by
+  exact List.all_eq_true.mp ((Bool.and_eq_true _ _).mp h).1
+
+def suit (s : Frame) (id : Nat) : Int :=
+  let c := Deck.card id
+  if s.book.any (·.point == "@suit") then
+    let e := Ruleset.Signal.mk "@suit" s.actor none c.name (family c.name) c.suit none
+    Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length)
+      s.rulesView e ⟨0,3⟩ c.suit
+  else c.suit
+
+def red (s : Frame) (id : Nat) := suit s id == 1 || suit s id == 3
+
 /-- Conversion has to be witnessed by the physical cards and an actual
 skill or weapon. Ownership and disjointness are checked by the outer gate. -/
 def material (s : Frame) (p : Person) (c : Command) : Bool :=
@@ -32,12 +72,12 @@ def material (s : Frame) (p : Person) (c : Command) : Bool :=
     let face := Deck.face i
     if c.name = "" then held p i
     else c.name != face && (
-      (c.name == "杀" && ((has p "武圣" && Deck.red i) || (has p "龙胆" && face == "闪"))) ||
+      (c.name == "杀" && ((has p "武圣" && red s i) || (has p "龙胆" && face == "闪"))) ||
       (c.name == "闪" && ((has p "龙胆" && tag face == 1) ||
-       (has p "倾国" && !Deck.red i && held p i))) ||
-      (c.name == "过河拆桥" && has p "奇袭" && !Deck.red i) ||
-      (c.name == "乐不思蜀" && has p "国色" && Deck.diamond i) ||
-      (c.name == "桃" && has p "急救" && s.owner != s.actor && Deck.red i && s.demand == 4) ||
+       (has p "倾国" && !red s i && held p i))) ||
+      (c.name == "过河拆桥" && has p "奇袭" && !red s i) ||
+      (c.name == "乐不思蜀" && has p "国色" && suit s i == 3) ||
+      (c.name == "桃" && has p "急救" && s.owner != s.actor && red s i && s.demand == 4) ||
       (c.name == "火杀" && weapon p == "朱雀羽扇" && face == "杀"))
   | [i,j] => weapon p == "丈八蛇矛" && c.name == "杀" && held p i && held p j
   | _ => false
@@ -60,10 +100,6 @@ def unlimited (p : Person) (paid : List Nat) := has p "咆哮" || weapon p paid 
 def halberd (p : Person) (c : Command) :=
   weapon p == "方天画戟" && p.hand.length == 1 && p.hand.contains (c.costs.headD 162)
 
-def shapeArgs (s : Frame) (p : Person) (c : Command) : List Int :=
-  [tag (effective c),c.targets.length,p.hp,p.cap,bit s.usage.drank,s.usage.attacks,
-    bit (unlimited p c.costs),bit (halberd p c)]
-
 def living (s : Frame) : List Nat :=
   (List.range s.people.length).filter (fun i => (s.people[i]?.map Person.alive).getD false)
 /-- A consumed item loses both its printed value and all passive
@@ -74,6 +110,46 @@ def afterPayment (s : Frame) (a : Nat) (p : Person) (paid : List Nat) : Ruleset.
   match v.people[a]? with
   | none => v
   | some seat => {v with people := v.people.set a {seat with equipment := remaining}}
+
+/-- A slash of any nature uses the same counter. The accepted amount
+is recomputed by both referees before the physical payment. -/
+def quota (s : Frame) (p : Person) (paid : List Nat) : Int :=
+  let base : Nat := if unlimited p paid then 65535 else 1
+  if s.book.any (·.point == "@cardUsable") then
+    let e := Ruleset.Signal.mk "@cardUsable" s.owner none "杀" "基本" base none
+    Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length)
+      (afterPayment s s.owner p paid) e ⟨0,65535⟩ base
+  else base
+
+def extended (s : Frame) (p : Person) (paid : List Nat) :=
+  unlimited p paid || (s.book.any (·.point == "@cardUsable") && decide (1 < quota s p paid))
+
+def targetLimit (s : Frame) (p : Person) (c : Command) : Int :=
+  let base : Nat := if halberd p c then 3 else 1
+  if s.book.any (·.point == "@selectTarget") then
+    let e := Ruleset.Signal.mk "@selectTarget" s.actor none (effective c) "基本" base none
+    Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length)
+      (afterPayment s s.actor p c.costs) e ⟨1,3⟩ base
+  else base
+
+def admitted (s : Frame) (c : Command) :=
+  if s.book.any (·.point == "@cardUsable") then
+    (s.people[s.owner]?.map (fun p => decide ((s.usage.attacks : Int) < quota s p c.costs))).getD false
+  else true
+
+def bounds (s : Frame) (p : Person) (c : Command) :=
+  if c.kind == 2 && tag (effective c) == 1 then
+    admitted s c && decide ((c.targets.length : Int) ≤ targetLimit s p c)
+  else if c.kind == 6 && s.slashReply == 1 then admitted s c
+  else true
+
+def shapeArgs (s : Frame) (p : Person) (c : Command) : List Int :=
+  [tag (effective c),c.targets.length,p.hp,p.cap,bit s.usage.drank,s.usage.attacks,
+    bit (extended s p c.costs),bit (halberd p c || s.book.any (·.point == "@selectTarget"))]
+
+theorem ordinary_quota (s : Frame) (p : Person) (paid : List Nat)
+    (h : s.book.any (·.point == "@cardUsable") = false) :
+    extended s p paid = unlimited p paid := by simp [extended,h]
 
 def reach (s : Frame) (a : Nat) (p : Person) (paid : List Nat) : Int :=
   let base : Int := max 1 (Deck.weapon (weapon p paid))
@@ -102,12 +178,40 @@ def duplicate (q : Person) (k : Nat) :=
   (k == 11 && q.delayKinds.contains 2) || (k == 12 && q.delayKinds.contains 0) ||
     (k == 13 && q.delayKinds.contains 1)
 
+/-- An attack tests generic reach first, then its particular face. Both
+queries see the same view with the consumed equipment removed. -/
+def rangeGate (s : Frame) (v : Ruleset.View) (a t : Nat) (point name : String) (base : Bool) :=
+  if s.book.any (·.point == point) then
+    let e := Ruleset.Signal.mk point a (some t) name (family name) base.toNat none
+    decide (Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length)
+       v e ⟨0,1⟩ base.toNat = 1)
+  else base
+
+def attackReach (s : Frame) (c : Command) (a t : Nat) (p q : Person) (paid : List Nat) : Int :=
+  let r := reach s a p paid
+  if s.book.any (fun k => k.point == "@inRange" || k.point == "@targetInRange") then
+    let d := distance s a t p q paid
+    let v := afterPayment s a p paid
+    let attack := rangeGate s v a t "@inRange" "" (decide (d ≤ r))
+    let name := if a = s.actor then effective c else "杀"
+    if rangeGate s v a t "@targetInRange" name attack then max r d else 0
+  else r
+
+theorem standard_reach (s : Frame) (c : Command) (a t : Nat) (p q : Person) (paid : List Nat)
+    (h : s.book.any (fun k => k.point == "@inRange" || k.point == "@targetInRange") = false) :
+    attackReach s c a t p q paid = reach s a p paid := by
+  simp [attackReach,h]
+
 def targetArgs (s : Frame) (c : Command) (k a t : Nat) (p q : Person) : List Int :=
   let paid := if a = s.actor then c.costs else []
   let hand := remaining s t q c
+  let d := distance s a t p q paid
+  let limited := k == 6 || k == 13
+  let allowed := rangeGate s (afterPayment s a p paid) a t "@targetInRange"
+    (effective c) (has p "奇才" || decide (d ≤ 1))
   [k,bit (a == t),hand,q.hand.length + q.equipment.length + q.delays.length,
    bit (q.slots.contains "weapon"),bit (has q "空城" && hand == 0),bit (has q "谦逊"),
-   bit (has p "奇才"),distance s a t p q paid,reach s a p paid,bit (duplicate q k)]
+   bit allowed,(if limited then 2 else d),attackReach s c a t p q paid,bit (duplicate q k)]
 
 def allows (s : Frame) (c : Command) (k a t : Nat) : Bool :=
   match s.people[a]?, s.people[t]? with
@@ -143,9 +247,9 @@ def activate (s : Frame) (p : Person) (name : String) :=
 def cardOrSkill (s : Frame) (p : Person) (c : Command) : Bool :=
   match c.kind with
   | 1 => activate s p c.name
-  | 2 => material s p c && decide (shape.code.eval (shapeArgs s p c) = 1) && targets s c
-  | 3 => c.name == "" && material s p c && effective c == "铁索连环"
-  | 6 => material s p c &&
+  | 2 => (policy s c && bounds s p c) && material s p c && decide (shape.code.eval (shapeArgs s p c) = 1) && targets s c
+  | 3 => policy s c && c.name == "" && material s p c && effective c == "铁索连环"
+  | 6 => (policy s c && bounds s p c) && material s p c &&
     decide (reply.code.eval [s.demand,tag (effective c),s.actor,s.patient] = 1)
   | _ => false
 
@@ -160,7 +264,7 @@ def debits (s : Frame) (c : Command) : List Nat :=
   let k := tag (effective c)
   if c.kind = 2 ∧ k = 3 then [0]
   else if (c.kind = 2 ∧ k = 1) ∨ (c.kind = 6 ∧ s.slashReply = 1) then
-    let unlim := (s.people[s.owner]?.map (fun p => unlimited p c.costs)).getD false
+    let unlim := (s.people[s.owner]?.map (fun p => extended s p c.costs)).getD false
     [if unlim then 2 else 1]
   else if (c.kind = 0 ∧ c.choice ∈ s.followUps) ∨ (c.kind = 6 ∧ s.slashReply = 2) then [3]
   else []
@@ -175,10 +279,10 @@ def debitOK (s t : Frame) (c : Command) : Bool :=
 theorem slash_charged {s t : Frame} {c : Command} {p : Person}
     (ok : debitOK s t c) (play : c.kind = 2) (slash : tag (effective c) = 1)
     (actor : s.people[s.owner]? = some p) :
-    t.modes = [if unlimited p c.costs then 2 else 1] := by
-  have h : debits s c = [if unlimited p c.costs then 2 else 1] := by
+    t.modes = [if extended s p c.costs then 2 else 1] := by
+  have h : debits s c = [if extended s p c.costs then 2 else 1] := by
     simp [debits,play,slash,actor]
-  cases flag : unlimited p c.costs <;> simp [debitOK,h,flag] at ok ⊢ <;> exact ok
+  cases flag : extended s p c.costs <;> simp [debitOK,h,flag] at ok ⊢ <;> exact ok
 
 theorem drink_charged {s t : Frame} {c : Command}
     (ok : debitOK s t c) (play : c.kind = 2) (drink : tag (effective c) = 3) :

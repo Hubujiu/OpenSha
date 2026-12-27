@@ -1,3 +1,4 @@
+import { permissions,inRange,rangeModified,decide } from "./ruleset/permissions.ts";
 import { learned } from "./abilities/awakening.ts";
 import { afterPayment, statQuery, activeName, activeRules, distanceQuery, listens, snapshot } from "./ruleset/core.ts";
 import type { Card, Scenario, Seat, Slot } from "./cards.ts";
@@ -7,7 +8,7 @@ import { rule } from "./vm.ts";
 import { attackBudget, contestActions, exhausted,gridDistance, isLord } from "./contest/events.ts";
 import { draftOptions } from "./contest/opening.ts";
 import { activeTalents } from "./abilities/actions.ts";
-import { bonusRange,extendedLimit,forbidden,longShot,rescueAllowed,sameSuit,variation } from "./abilities/filters.ts";
+import { printed,bonusRange,extendedLimit,forbidden,longShot,rescueAllowed,sameSuit,variation } from "./abilities/filters.ts";
 import { planFor } from "./contest/types.ts";
 import type { Action, Game, Player, Prompt, Request } from "./model.ts";
 
@@ -103,9 +104,36 @@ export function distance(g: Game, from: Seat, to: Seat, cost?: number) {
   return distances(g)(from,to,cost);
 }
 
+/** Shared by menu creation and debit. An equipment source cannot pay for
+ * the very use it authorizes. Normal/elemental slashes share one pool. */
+export function slashBudget(g:Game,p:Player,cost?:number) {
+  const waived=has(p,"咆哮") || (p.equipment.weapon!==cost && item(g,p,"weapon")==="诸葛连弩");
+  const book=g.rules.rules, base=attackBudget(g);
+  if(!listens(book,"@cardUsable"))return {limit:base,extended:waived,unlimited:waived};
+  const v=snapshot(g);
+  const limit=decide(book,cost==null?v:afterPayment(v,p.seat,payment(g,p,cost)),
+    "@cardUsable",p.seat,null,{name:"杀",family:"基本"},waived?65535:base,0,65535);
+  return {limit,extended:waived || limit>base,unlimited:false};
+}
+function targetLimit(g:Game,p:Player,c:Card,id:number) {
+  const e=c.effect;
+  if(e.kind!=="attack" || e.aim!=="other")return e.kind==="status" && e.recast?2:1;
+  const halberd=p.hand.length===1 && p.hand[0]===id && item(g,p,"weapon")==="方天画戟";
+  const n=halberd?3:(g.scenario.training && g.turn.flags.includes("天义胜")?2:1);
+  if(!listens(g.rules.rules,"@selectTarget"))return n;
+  return decide(g.rules.rules,afterPayment(snapshot(g),p.seat,payment(g,p,id)),
+    "@selectTarget",p.seat,null,c,n,1,3);
+}
+function allowedRange(g:Game,p:Player,t:Player,card:Card,cost:number|undefined,base:boolean) {
+  const book=g.rules.rules;
+  if(!rangeModified(book))return base;
+  const v=snapshot(g);
+  return inRange(book,cost==null?v:afterPayment(v,p.seat,payment(g,p,cost)),p.seat,t.seat,card,
+    card.effect.kind==="attack",base);
+}
+
 function targets(g: Game, p: Player, card: Card, cost?: number,measure=distances(g)): (Seat | null)[] {
   const e = card.effect;
-  const spendsWeapon = cost != null && p.equipment.weapon === cost;
   switch (e.kind) {
     case "counter":
     case "evade": return [];
@@ -121,8 +149,10 @@ function targets(g: Game, p: Player, card: Card, cost?: number,measure=distances
     case "equipment": return [null];
     case "attack":
       if(g.scenario.training && e.aim==="other" && g.turn.flags.includes("天义败"))return [];
-      if (e.limited && !rule("canAttack", g.turn.attacks, attackBudget(g),
-          Number(has(p, "咆哮") || (!spendsWeapon && item(g,p,"weapon") === "诸葛连弩")))) return [];
+      if(e.limited) {
+        const budget=slashBudget(g,p,cost);
+        if(!rule("canAttack",g.turn.attacks,budget.limit,+budget.unlimited))return [];
+      }
       if (e.aim === "allOthers") return [null];
       break;
   }
@@ -136,12 +166,14 @@ function targets(g: Game, p: Player, card: Card, cost?: number,measure=distances
     if (e.kind === "borrow" && t.equipment.weapon == null) return false;
     if ((e.kind === "attack" || e.kind === "challenge") && has(t, "空城") && !t.hand.length) return false;
     if ((card.name === "顺手牵羊" || card.name === "乐不思蜀") && has(t, "谦逊")) return false;
-    if ((e.kind === "delay" || e.kind === "remove") && e.distance && !has(p, "奇才") &&
-      measure(p.seat, t.seat,cost) > e.distance &&
-      !(g.scenario.training && longShot(g,p,t,card,cost,measure(p.seat,t.seat,cost)))) return false;
-    if (e.kind === "attack" && e.ranged && measure(p.seat, t.seat,cost) >
-      attackRange(g,p,cost) &&
-      !(g.scenario.training && longShot(g,p,t,card,cost,measure(p.seat,t.seat,cost)))) return false;
+    const limit=e.kind==="attack" && e.ranged?attackRange(g,p,cost):
+      e.kind==="delay" || e.kind==="remove"?e.distance:null;
+    if(limit){
+      const gap=measure(p.seat,t.seat,cost);
+      const normal=gap<=limit || (e.kind!=="attack" && has(p,"奇才")) ||
+        (!!g.scenario.training && longShot(g,p,t,card,cost,gap));
+      if(!allowedRange(g,p,t,card,cost,normal))return false;
+    }
     if (e.kind === "delay" && t.delays.some(d => def(g, d).name === card.name)) return false;
     return true;
   }).map(t => t.seat);
@@ -174,7 +206,7 @@ export function lordTargets(g: Game, p: Player): Seat[] {
 }
 
 function conversions(g: Game, p: Player, id: number, q: Prompt): string[] {
-  const card = g.scenario.cards[id];
+  const card = printed(g,p,id);
   const names: string[] = [];
   if(card.name==="桃" && exhausted(g)) names.push("杀","闪");
   if(g.scenario.training)variation(g,p,id,names);
@@ -214,7 +246,11 @@ function materials(g: Game, p: Player, q: Prompt) {
 
 export function responses(g: Game, q: Prompt): Action[] {
   if(g.scenario.training && q.kind==="rescue" && !rescueAllowed(g,q.actor,q.target))return [];
-  return materials(g, g.players[q.actor], q).filter(m => canRespond(q, def(g, m)))
+  const permit=permissions(g,q.actor);
+  return materials(g, g.players[q.actor], q).filter(m => {
+    const card=def(g,m);
+    return canRespond(q,card) && (!permit || permit(q.kind==="rescue"?"save":"respond",card,m));
+  })
     .map(m => ({ actor: q.actor, at: g.revision, type: "respond", ...m }));
 }
 
@@ -265,34 +301,36 @@ export function legalActions(g: Game): Action[] {
   } else if (q.kind === "pick") {
     q.options.forEach((_, index) => list.push({ ...stamp, type: "choose", index }));
   } else if (q.kind === "play") {
-    const measure=distances(g);
+    const measure=distances(g),permit=permissions(g,p.seat);
     for (const material of materials(g, p, q)) {
       const { card } = material;
       const definition = def(g, material);
       const e = definition.effect;
-      const valid = targets(g, p, definition, card, measure);
       const play = { ...stamp, type: "play" as const, ...material };
-      if (e.kind === "status" && e.recast) list.push({ ...stamp, type: "recast", card });
-      const halberd = e.kind === "attack" && e.aim === "other" && p.hand.length === 1 &&
-        p.hand.includes(card) && item(g, p, "weapon") === "方天画戟";
+      if (e.kind === "status" && e.recast && (!permit || permit("recast",definition,material)))
+        list.push({ ...stamp, type: "recast", card });
+      if(permit && !permit("use",definition,material))continue;
+      const valid = targets(g, p, definition, card, measure);
+      const count=targetLimit(g,p,definition,card);
       for (const target of valid) {
         if (e.kind === "borrow" && target !== null) {
           for (const other of g.players) {
             if (other.seat === target || !canDuel(other) ||
               (other === p && has(p,"空城") && p.hand.length === 1 && p.hand.includes(card))) continue;
-            if (measure(target, other.seat) <= attackRange(g,g.players[target])) {
+            const strike=g.scenario.cards.find(c=>c.name==="杀");
+            if (strike && allowedRange(g,g.players[target],other,strike,undefined,
+                measure(target, other.seat) <= attackRange(g,g.players[target]))) {
               list.push({ ...play, target, extra: [other.seat] });
             }
           }
           continue;
         }
         list.push({ ...play, target });
-        const extraSlash=g.scenario.training && e.kind==="attack" && e.aim==="other" && g.turn.flags.includes("天义胜");
-        if (target !== null && (halberd || extraSlash || (e.kind === "status" && e.recast))) {
+        if(target!==null && count>=2) {
           for (const b of valid) {
             if (b === null || b <= target) continue;
             list.push({ ...play, target, extra: [b] });
-            if (halberd) for (const c of valid) {
+            if (count>=3) for (const c of valid) {
               if (c !== null && c > b) list.push({ ...play, target, extra: [b, c] });
             }
           }

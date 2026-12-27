@@ -1,3 +1,4 @@
+import { printed } from "./abilities/filters.ts";
 import { learned } from "./abilities/awakening.ts";
 import { drawCount } from "./ruleset/core.ts";
 import { rule } from "./vm.ts";
@@ -170,7 +171,7 @@ export function guess(g: Game, e: Extract<Effect, { kind: "guess" }>) {
   const card = p.hand[randomIndex(g, p.hand.length)];
   receive(g,g.players[target],card,detach(g,p,card));
   emit(g, { type: "reveal", actor: target, card });
-  if (g.scenario.cards[card].suit !== suit) {
+  if (printed(g,g.players[target],card).suit !== suit) {
     g.stack.push({ kind: "damage", source: actor, target, damage: 1, nature: "normal", spread: false });
   }
 }

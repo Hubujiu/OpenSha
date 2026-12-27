@@ -73,6 +73,10 @@ run_cmd do
 #print axioms OpenSha.Traits.unlock_spent
 #print axioms OpenSha.Traits.survey_exact
 #print axioms OpenSha.Traits.growth_exact
+#print axioms OpenSha.Intent.ordinary_quota
+#print axioms OpenSha.Kernel.slash_bounds
+#print axioms OpenSha.Intent.standard_reach
+#print axioms OpenSha.Kernel.paid_material_allowed
 #print axioms OpenSha.Attachments.disjoint
 #print axioms OpenSha.Attachments.extra_exact
 #print axioms OpenSha.Attachments.consumes

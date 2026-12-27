@@ -1,5 +1,5 @@
 import type { Card, Scenario, Suit } from "../cards.ts";
-import { basePack, roster, ruleQueries, ruleTimings } from "../generated.ts";
+import { basePack, roster, ruleGates, ruleQueries, ruleTimings } from "../generated.ts";
 import { planFor } from "../contest/types.ts";
 import type { Binding, Caption, Edit, Guard, Operation, Pack, Program, Rule } from "./language.ts";
 
@@ -104,7 +104,7 @@ function checkRule(x:unknown): number {
     const [op,data] = tag(r.replace);
     const n = integer(fields(data,"n").n,-65535,65535);
     if (!["set","add","fix","floor","ceiling"].includes(op) ||
-        point === "@target" && (!["set","fix"].includes(op) || (n !== 0 && n !== 1))) fail("modifier");
+        ruleGates.some(g=>g===point) && (!["set","fix"].includes(op) || (n !== 0 && n !== 1))) fail("modifier");
   } else {
     if (point.startsWith("signal/")) text(point.slice(7));
     else if (!ruleTimings.some(t=>t === point)) fail("timing " + point);

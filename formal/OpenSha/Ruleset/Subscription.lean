@@ -31,7 +31,11 @@ def answer (b : Batch) (p : Probe) : Option Int :=
   let point := p.event.point
   if queries.contains point then
     let bounds : Modifiers.Interval :=
-      if point == "@target" then ⟨0,1⟩
+      if gates.contains point then ⟨0,1⟩
+      else if point == "@suit" then ⟨0,3⟩
+      else if point == "@rank" then ⟨1,13⟩
+      else if point == "@cardUsable" then ⟨0,65535⟩
+      else if point == "@selectTarget" then ⟨1,3⟩
       else if point == "@damage" then ⟨0,255⟩
       else if point == "@drawCount" then ⟨0,b.initial.stock⟩
       else ⟨1,65535⟩

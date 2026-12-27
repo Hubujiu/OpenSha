@@ -1,5 +1,6 @@
 // Jobs outside the public rule language deal with hidden cards or costs.
 // The public interface is still a stamped choice, never an executable hook.
+import { printed } from "./abilities/filters.ts";
 import type { Seat } from "./cards.ts";
 import { isBlack,pip } from "./cards.ts";
 import type { Game,Player,Effect,Option,Use,DamageEffect,Phase } from "./model.ts";
@@ -57,7 +58,7 @@ export function beforeDamageTraits(g:Game,e:DamageEffect){
   const {source,target}=e;
   if(!e.slash || source===null || g.players[target].life!=="alive" || !has(g.players[target],"耀武"))return;
   const costs=e.materials??(e.card==null?[]:[e.card]);
-  if(costs.length && costs.every(id=>!isBlack(g.scenario.cards[id])))g.stack.push(pair(target,source,"耀武"));
+  if(costs.length && costs.every(id=>!isBlack(printed(g,g.players[source],id))))g.stack.push(pair(target,source,"耀武"));
 }
 
 export function giftTraits(g:Game,actor:Seat,target:Seat){

@@ -114,7 +114,11 @@ def askQuery (b : Library) (v : View) (e : Signal) (lo hi : Int) : Int :=
 def domain (cards : Nat) (point : String) (lo hi : Int) :=
   ((point == "@distance" || point == "@reach" || point == "@handLimit") && lo == 1 && hi == 65535) ||
   (point == "@damage" && lo == 0 && hi == 255) ||
-  (point == "@target" && lo == 0 && hi == 1) ||
+  (gates.contains point && lo == 0 && hi == 1) ||
+  (point == "@suit" && lo == 0 && hi == 3) ||
+  (point == "@rank" && lo == 1 && hi == 13) ||
+  (point == "@cardUsable" && lo == 0 && hi == 65535) ||
+  (point == "@selectTarget" && lo == 1 && hi == 3) ||
   (point == "@drawCount" && lo == 0 && hi == cards)
 
 def resumeCall (s : State) (v : View) : Option State :=

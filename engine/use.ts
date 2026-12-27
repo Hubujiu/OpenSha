@@ -1,3 +1,4 @@
+import { canTake } from "./ruleset/permissions.ts";
 import { fervor,indulge,seekAid } from "./abilities/awakening.ts";
 import { uponAttack,uponSelection } from "./abilities/control.ts";
 import { statusChange } from "./status.ts";
@@ -7,12 +8,12 @@ import { deck, table, delay, move, processCard } from "./movement.ts";
 import { spend } from "./usage.ts";
 import { adapt,isLord } from "./contest/events.ts";
 import { guardTarget } from "./traits.ts";
-import { doubleDodge,eligible } from "./abilities/filters.ts";
+import { doubleDodge,eligible,printed } from "./abilities/filters.ts";
 import { bow } from "./abilities/reactions.ts";
 import { heal } from "./damage.ts";
 import { useTimings } from "./model.ts";
 import type { Effect, Game, Option, Use } from "./model.ts";
-import { canDuel, seatOrder, distance, has, item, attackRange, publicName } from "./rules.ts";
+import { canDuel, slashBudget, seatOrder, distance, has, item, attackRange, publicName } from "./rules.ts";
 import { blocksRaid,openRaid } from "./abilities/invasion.ts";
 import { dispatch } from "./triggers.ts";
 import { def, detach, draw, emit, equip, pick, remove, takeTop, trace } from "./zones.ts";
@@ -37,9 +38,9 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   if (e.kind === "wine" && !u.rescuing) spend(g,"drink");
   const physical = input.materials ?? [card];
   if (e.kind === "attack" && e.limited && g.turn.seat === actor) {
-    const unlimited = has(p,"咆哮") ||
-      (!physical.includes(p.equipment.weapon!) && item(g,p,"weapon") === "诸葛连弩");
-    const bonus = spend(g,!counted ? "forced" : unlimited ? "unlimited" : "attack");
+    const budget=slashBudget(g,p,physical[0]);
+    if(counted && !budget.unlimited && g.turn.attacks>=budget.limit)throw Error("Attack quota exhausted");
+    const bonus = spend(g,!counted ? "forced" : budget.extended ? "unlimited" : "attack");
     if (bonus) u.bonus = (u.bonus??0)+bonus;
     if(g.scenario.contest==="siege" && g.turn.round>=3 && g.turn.attacks===1 && counted)
       u.bonus=(u.bonus??0)+1;
@@ -51,7 +52,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   }
   if (active) g.stack.push({ kind: "resume" });
   const silver = payer !== g.turn.seat && item(g,owner,"weapon") === "银月枪" && physical.length > 0 &&
-    physical.every(id => owner.hand.includes(id) && isBlack(g.scenario.cards[id]));
+    physical.every(id => owner.hand.includes(id) && isBlack(printed(g,owner,id)));
   for (const id of physical) {
     g.stack.push({ kind: "settle", card: id });
     g.resolving.push(id);
@@ -140,7 +141,7 @@ export function validateTarget(g: Game, use: Use) {
   const armor = slash && item(g, g.players[actor], "weapon") === "青釭剑" ? null : item(g, t, "armor");
   const material = use.materials ?? [card];
   if ((g.scenario.training && e.kind==="invasion" && blocksRaid(t)) ||
-      (armor === "仁王盾" && slash && material.length > 0 && material.every(id => isBlack(g.scenario.cards[id]))) ||
+      (armor === "仁王盾" && slash && material.length > 0 && material.every(id => isBlack(printed(g,g.players[actor],id)))) ||
       (armor === "藤甲" && (e.kind === "invasion" || (e.kind === "attack" && e.nature === "normal")))) {
     emit(g, { type: "immune", actor: t.seat, card, as: use.as });
     return;
@@ -160,9 +161,10 @@ export function zoneOptions(g: Game, actor: Seat, target: Seat, obtain: boolean,
   const options: Option[] = [];
   // Obtaining a card puts it in the receiver's hand. Its current hand
   // cannot also be the source, even after self-inflicted damage.
-  if (t.hand.length && (!obtain || actor !== target)) options.push(option(null, "随机手牌", 3));
-  for (const id of Object.values(t.equipment)) options.push(option(id, g.scenario.cards[id].name, 4));
-  if (includeDelays) for (const d of t.delays) options.push(option(d.card, "判定 · " + def(g, d).name, 1));
+  const eligible=(id:number|null)=>canTake(g,actor,target,obtain,id);
+  if (t.hand.length && (!obtain || actor !== target) && eligible(null)) options.push(option(null, "随机手牌", 3));
+  for (const id of Object.values(t.equipment)) if(eligible(id)) options.push(option(id, g.scenario.cards[id].name, 4));
+  if (includeDelays) for (const d of t.delays) if(eligible(d.card)) options.push(option(d.card, "判定 · " + def(g, d).name, 1));
   return options;
 }
 

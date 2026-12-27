@@ -1,3 +1,4 @@
+import { printed } from "./abilities/filters.ts";
 import { seekAid } from "./abilities/awakening.ts";
 import { dealer } from "./abilities/invasion.ts";
 import { dispatch } from "./triggers.ts";
@@ -82,7 +83,7 @@ export function answer(g: Game, q: Response, reply: Reply | null) {
   const costs = reply.materials ?? [reply.card];
   if(g.scenario.training && def(g,reply).effect.kind==="attack")seekAid(g,p);
   const silver = actor !== g.turn.seat && item(g,p,"weapon") === "银月枪" && costs.length > 0 &&
-    costs.every(id => p.hand.includes(id) && isBlack(g.scenario.cards[id]));
+    costs.every(id => p.hand.includes(id) && isBlack(printed(g,p,id)));
   dispatch(g,{point:"打出后",actor,card:reply.card,as:reply.as});
   g.stack.push({kind:"resolveReply",prompt:q,reply});
   if (silver) g.stack.push({ kind:"silver",actor });

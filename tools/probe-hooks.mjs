@@ -9,6 +9,10 @@ import {spawnSync} from "node:child_process";
 import {agenda,canInvoke,modify,activeName} from "../engine/ruleset/core.ts";
 import {definePack,readPack,actOn,sequence} from "../engine/ruleset/pack.ts";
 import {source} from "./skill-interfaces.mjs";
+import {ruleGates} from "../engine/generated.ts";
+const gates=new Set(ruleGates);
+const limits=point=>gates.has(point)?[0,1]:point==="@suit"?[0,3]:point==="@rank"?[1,13]:
+  point==="@selectTarget"?[1,3]:point==="@cardUsable"?[0,65535]:[1,65535];
 
 const timing=new Map(Object.entries({
   phaseZhunbeiBegin:"prepare",phaseJudgeBegin:"judge",phaseDrawBegin:"draw",phaseUseBegin:"play",
@@ -27,6 +31,12 @@ const queries=new Map(Object.entries({
   attackRangeBase:["@reach","actor"],attackRange:["@reach","actor"],attackRangeFinal:["@reach","actor"],
   maxHandcardBase:["@handLimit","actor"],maxHandcard:["@handLimit","actor"],
   targetEnabled:["@target","target"],playerEnabled:["@target","actor"],
+  inRange:["@inRange","actor"],inRangeOf:["@inRange","target"],targetInRange:["@targetInRange","actor"],
+  cardUsable:["@cardUsable","actor"],selectTarget:["@selectTarget","actor"],
+  cardEnabled:["@canUse","actor"],cardEnabled2:["@canPay","actor"],cardRespondable:["@canRespond","actor"],
+  cardSavable:["@canSave","actor"],cardRecastable:["@canRecast","actor"],wuxieRespondable:["@canCounter","actor"],
+  canBeGained:["@canGain","target"],canBeDiscarded:["@canDiscard","target"],
+  suit:["@suit","actor"],cardnumber:["@rank","actor"],
 }));
 function surfaces(part){
   const results=[];
@@ -64,7 +74,7 @@ function subscription(id,part,granted,s,index){
   const priority=Number.isInteger(part.priority)&&Math.abs(part.priority)<=65535?part.priority:0;
   const def={id:index,title:id,bindTo:granted?"every":{general:{name:id}},point,priority,
     later:s.kind!=="query"&&part.lastDo===true,requireAll};
-  if(s.kind==="query")def.replace=point==="@target"?{fix:{n:0}}:{add:{n:1}};
+  if(s.kind==="query")def.replace=gates.has(point)?{fix:{n:0}}:{add:{n:1}};
   else def.body=once?sequence(actOn({mark:{n:index}}),actOn("announce")):actOn("announce");
   return def;
 }
@@ -96,11 +106,12 @@ export function probe(name,part,granted,s,index) {
       if(once&&used.some(k=>k.owner===owner&&k.id===index))continue;
       expected.push({owner,id:index});
     }
-    const value=query?(s.point==="@target"?expected.length?0:1:1+expected.length):null;
+    const [lo,hi]=limits(s.point);
+    const value=query?(gates.has(s.point)?expected.length?0:1:Math.min(hi,1+expected.length)):null;
     const context=name+" "+s.label+" "+JSON.stringify(event);
     assert.deepEqual(agenda(book,v,event,blocked,query),expected,context);
     assert.deepEqual(agenda(book,v,event,blocked,!query),[],context);
-    if(query)assert.equal(modify(book,v,event,s.point==="@target"?0:1,s.point==="@target"?1:65535).result,value,context);
+    if(query)assert.equal(modify(book,v,event,lo,hi).result,value,context);
     cases.push({event,stopped,used,blocked,expected,value});
   };
   row();
@@ -184,7 +195,7 @@ export function verifyCoreHooks(work,runner) {
     global:{trigger:[{event:"phaseZhunbeiBegin",who:"global"}]},
     other:{trigger:[{event:"coinsTaken",who:"target"}]},
     invoke:{enable:["phaseUse","chooseToRespond"]},
-    alter:{mod:["maxHandcard","attackRange","globalFrom","globalTo","targetEnabled"]}
+    alter:{mod:[...queries.keys()]}
   }))v.set(id,{id,found:new Map([[id,part]]),missing:[],globals:new Set(["global"]),dynamic:[]});
   verifyHooks(work,runner,v);
 }

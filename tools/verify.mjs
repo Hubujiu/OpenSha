@@ -106,6 +106,16 @@ const variable=definePack([
     {takesPart:{who:"owner"}},{unmarked:{n:612}}],body:actOn({mark:{n:612}})}
 ]);
 scenarios.push({mode:{...modes[3],rulePack:variable},seed:3});
+// The caller cannot expand its own card quota, reach or selection count.
+const fixed=(id,point,n,name)=>({id,point,title:"试规",bindTo:"actor",replace:{fix:{n}},
+  requireAll:name?[{isCard:{name}}]:[]});
+const cardPolicy=definePack([
+  fixed(801,"@cardUsable",2),fixed(802,"@selectTarget",2),fixed(803,"@inRange",1),
+  fixed(804,"@canPay",0,"铁索连环"),fixed(805,"@canUse",0,"酒"),
+  fixed(806,"@canRespond",0,"闪"),fixed(807,"@canSave",0,"酒"),fixed(808,"@canCounter",0),
+  fixed(809,"@targetInRange",1,"顺手牵羊"),fixed(810,"@suit",1,"过河拆桥"),fixed(811,"@rank",8,"闪电"),
+]);
+for(const seed of [17,29])scenarios.push({mode:{...modes[3],rulePack:cardPolicy},seed});
 for (const {mode,seed,mixed} of scenarios) {
   let rng = seed;
   let state = createGame(mode,seed);
@@ -130,6 +140,11 @@ for (const {mode,seed,mixed} of scenarios) {
   appendFileSync(traces,JSON.stringify(trace)+"\n");
   steps += trace.moves.length;
   if (mixed) assert.ok(trace.moves.some(e=>e.next.usage.pending),"missing interrupted wine regression");
+  if(mode.rulePack===cardPolicy){
+    assert.ok(trace.moves.some(e=>e.next.usage.attacks===2),"Unexercised raised quota");
+    assert.ok(trace.moves.some(e=>e.action.kind===2 && e.action.targets.length===2 && e.next.modes[0]===2),
+      "Unexercised multi-target attack");
+  }
   if(mode.rulePack===variable){
     assert.ok(trace.moves.some(e=>e.next.ruleMarks.some(k=>k.id===612)));
     assert.ok(trace.moves.some(e=>e.next.prompt===4 && e.next.count>0));
@@ -196,6 +211,17 @@ const tag = (s,k) => hand(s).find(i=>catalog[i][6]===k);
 const play = (s,id,targets) => ({actor:s.actor,stamp:s.revision,kind:2,choice:0,costs:[id],targets,name:""});
 const inPlay = (_,s)=>s.prompt===3;
 const charging = (e,s)=>inPlay(e,s) && e.next.modes[0]===1;
+const policyPlay=(e,s)=>inPlay(e,s) && s.book.some(r=>r.id===801);
+reject("blocked physical recast",(e,s)=>policyPlay(e,s) && tag(s,9)!=null,
+  (e,s)=>{e.action={...play(s,tag(s,9),[]),kind:3};},"action");
+reject("forbidden active face",(e,s)=>policyPlay(e,s) && !s.usage.drank && tag(s,3)!=null,
+  (e,s)=>{e.action=play(s,tag(s,3),[]);},"action");
+reject("third active attack",(e,s)=>policyPlay(e,s) && s.usage.attacks===2 && tag(s,1)!=null &&
+    s.people.some((p,i)=>i!==s.actor && !p.life && p.hand.length),
+  (e,s)=>{e.action=play(s,tag(s,1),[s.people.findIndex((p,i)=>i!==s.actor && !p.life && p.hand.length)]);},"action");
+reject("third selected target",(e,s)=>policyPlay(e,s) && s.usage.attacks<2 && tag(s,1)!=null &&
+    s.people.filter((p,i)=>i!==s.actor && !p.life && p.hand.length).length>=3,
+  (e,s)=>{e.action=play(s,tag(s,1),s.people.flatMap((p,i)=>i!==s.actor && !p.life && p.hand.length?[i]:[]).slice(0,3));},"action");
 const deal = (e,s)=>s.prompt===1 && e.next.prompt!==1;
 reject("skipped prepare",deal,e=>{e.next.ticks.splice(1,1);},"transition");
 reject("duplicated phase",deal,e=>{e.next.ticks.splice(1,0,{kind:2,value:0});},"transition");

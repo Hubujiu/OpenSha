@@ -2,7 +2,7 @@ import { challengeLord } from "./awakening.ts";
 import { controls } from "./control.ts";
 import type { Game,Player,Option,Effect,Use } from "../model.ts";
 import type { Seat } from "../cards.ts";
-import { isCaptain,spent } from "./filters.ts";
+import { isCaptain,spent,printed } from "./filters.ts";
 import { canDuel,distance,has,publicName,attackRange,responses,seatOrder } from "../rules.ts";
 import { emit,pick } from "../zones.ts";
 import { rule } from "../vm.ts";
@@ -55,7 +55,7 @@ function compareCards(g:Game,e:Faceoff) {
   if(p.life!=="alive" || t.life!=="alive" || !p.hand.length || !t.hand.length)return;
   if(card===undefined || other===undefined) {
     const who=card===undefined?p:t;
-    const options:Option[]=who.hand.map(id=>({label:label(g,id),card:id,priority:g.scenario.cards[id].rank,
+    const options:Option[]=who.hand.map(id=>({label:label(g,id),card:id,priority:printed(g,who,id).rank,
       steps:[card===undefined?{...e,card:id}:{...e,other:id}]}));
     // The first choice is sealed in the private continuation. No event,
     // discard or hand size change reveals it before the second answer.
@@ -65,7 +65,7 @@ function compareCards(g:Game,e:Faceoff) {
   if(!p.hand.includes(card) || !t.hand.includes(other))throw Error("Missing comparison card");
   emit(g,{type:"reveal",actor,card});
   emit(g,{type:"reveal",actor:target,card:other});
-  const won=rule("rankWin",g.scenario.cards[card].rank,g.scenario.cards[other].rank);
+  const won=rule("rankWin",printed(g,p,card).rank,printed(g,t,other).rank);
   if(skill==="天义")g.stack.push(flag(won?"天义胜":"天义败"));
   if(skill==="驱虎")g.stack.push(won?{kind:"ability",name:"引虎",actor,target}:wounds(target,actor));
   if(skill==="制霸" && !won)g.stack.push({kind:"legacy",name:"纳牌",actor:target,cards:[card,other]});
