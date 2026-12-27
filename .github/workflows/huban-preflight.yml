@@ -23,6 +23,7 @@ jobs:
       - run: node --test tools/huban-preflight/huban.test.mjs
       - run: node tools/huban-preflight/live.mjs
       - run: node tools/huban-preflight/controlled-damage.mjs
+      - run: node tools/huban-preflight/replay-origin.mjs
   lean-local:
     runs-on: windows-2025
     timeout-minutes: 8
