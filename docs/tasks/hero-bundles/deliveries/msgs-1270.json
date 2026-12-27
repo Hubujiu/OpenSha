@@ -1,0 +1,251 @@
+{
+  "unit_key": "msgs-1270",
+  "versionKey": "msgs-1270-classic",
+  "name": "SP徐庶",
+  "owner": "H1",
+  "batch": "C16 / 09",
+  "version": "经典",
+  "faction": "蜀",
+  "sex": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "claim": "652d260c9bfb6eba0025252cb92d8f1200549317",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "source": "https://wiki.biligame.com/msgs/SP徐庶",
+  "revision": 41717,
+  "sourceUrl": "https://wiki.biligame.com/msgs/?curid=1270",
+  "sourceHtmlSha256": "612a2232f30e8f7f6e25d49d9fbd4aca2aff89e8c31cb2cfabf2ba43a9ea8450",
+  "targetModes": {
+    "identity": "身份 fa-check，四人隔离试点",
+    "ranked": "未列排位，无赛季资格证据，关闭",
+    "enabled": []
+  },
+  "history": "徐庶在荆州结识刘备，向他举荐诸葛亮。曹军南下时，徐母落入军中，他只得辞别刘备。此处取他尚在新野、为故人谋划进退的时刻。",
+  "historyKind": "史事取材，原创叙述",
+  "skills": [
+    {
+      "skillId": "sk-1273",
+      "title": "诛害",
+      "source": "https://wiki.biligame.com/msgs/诛害/SP徐庶",
+      "revision": 20983,
+      "role": "printed",
+      "cases": [
+        "[msgs-1270-classic-sk-1273] 诛害 other actor dealt damage, private slash or decline"
+      ],
+      "identityEvent": true,
+      "playback": "缺音频，未验证"
+    },
+    {
+      "skillId": "sk-1274",
+      "title": "潜心",
+      "source": "https://wiki.biligame.com/msgs/潜心",
+      "revision": 20984,
+      "role": "printed",
+      "cases": [
+        "[msgs-1270-classic-sk-1274] 潜心 wounded source only, native max HP loss once"
+      ],
+      "identityEvent": true,
+      "playback": "缺音频，未验证"
+    },
+    {
+      "skillId": "sk-1275",
+      "title": "荐言",
+      "source": "https://wiki.biligame.com/msgs/荐言",
+      "revision": 20985,
+      "role": "derived",
+      "cases": [
+        "[msgs-1270-classic-sk-1275] 荐言 derived only, public misses and private recipient"
+      ],
+      "identityEvent": true,
+      "playback": "缺音频，未验证"
+    }
+  ],
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-1270-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "选将后首次公开",
+      "workOrder": "msgs-1270-classic-intro",
+      "subtitle": "地图铺开，先看百姓从哪里走。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1270-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "阵亡确认",
+      "workOrder": "msgs-1270-classic-death",
+      "subtitle": "归路遥遥，母亲可安好？",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1270-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "获胜名单确认",
+      "workOrder": "msgs-1270-classic-win",
+      "subtitle": "强敌既退，可以复耕了。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1270-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "落败名单确认",
+      "workOrder": "msgs-1270-classic-loss",
+      "subtitle": "少算了一条退路。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1270-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "终局平局",
+      "workOrder": "msgs-1270-classic-draw",
+      "subtitle": "今日歇兵，也好安置流民。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1270-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-1273"
+      },
+      "trigger": "诛害公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-1270-classic-sk-1273",
+      "subtitle": "伤了人便想脱身？",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1270-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-1274"
+      },
+      "trigger": "潜心公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-1270-classic-sk-1274",
+      "subtitle": "此番教训，容我细细思量。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1270-classic",
+        "kind": "skill",
+        "sourceId": "derived",
+        "branchId": "base",
+        "skillId": "sk-1275"
+      },
+      "trigger": "荐言公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-1270-classic-sk-1275",
+      "subtitle": "依我看，这一策正合君用。",
+      "approved": false,
+      "take": 1
+    }
+  ],
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:SP徐庶-经典形象.jpg",
+    "handoffSha256": "cf403ef0c5c191cae1d006702cf42038d5985a927e2dc26fe86f5e7a7de035d7",
+    "referenceSha256": "cf403ef0c5c191cae1d006702cf42038d5985a927e2dc26fe86f5e7a7de035d7",
+    "referenceBasis": "仅据 #19 文件交接摘要，未重取原图或核验改编权",
+    "license": "未取得改编分发权",
+    "portrait": null,
+    "layers": null,
+    "slot112x160": null,
+    "comparison": "未执行"
+  },
+  "recording": {
+    "authorized": false,
+    "files": [],
+    "clarity": "未试听",
+    "eventPlayback": "缺真实配音。来源、取消、隐私及读档不重播未作音频实测。"
+  },
+  "module": "engine/abilities/h109b.ts",
+  "test": "tests/h109b.test.ts",
+  "proof": "formal/H109B.lean",
+  "evidence": "../H1-09.md",
+  "evidenceCommit": "97c68651f5cce9104a2cf68338cc9642fa1eba40",
+  "trial": {
+    "versionKey": "msgs-1270-classic",
+    "seed": 5,
+    "owner": 0,
+    "steps": 145,
+    "result": "反贼",
+    "events": [
+      {
+        "at": 13,
+        "seq": 34,
+        "versionKey": "msgs-1270-classic",
+        "skillId": "sk-1274",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 36,
+        "seq": 93,
+        "versionKey": "msgs-1270-classic",
+        "skillId": "sk-1275",
+        "sourceId": "derived",
+        "branchId": "base"
+      },
+      {
+        "at": 50,
+        "seq": 143,
+        "versionKey": "msgs-1270-classic",
+        "skillId": "sk-1275",
+        "sourceId": "derived",
+        "branchId": "base"
+      },
+      {
+        "at": 62,
+        "seq": 188,
+        "versionKey": "msgs-1270-classic",
+        "skillId": "sk-1273",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 62,
+        "seq": 197,
+        "versionKey": "msgs-1270-classic",
+        "skillId": "sk-1275",
+        "sourceId": "derived",
+        "branchId": "base"
+      }
+    ],
+    "saveSha256": "b23077c054089ac7e489b35f82beae695e27f9a18d6cd559ca4b1df0c851321b",
+    "traceSha256": "09ab700a78958b45d8f9abc41b86959cf9cb728171b73e437674bb2b52d3b3c9"
+  },
+  "restore": "首次技能事件所在指令后与终局分别 encode / restore，完整状态相等，错场景拒绝",
+  "lean": "rules verify 四人经典身份局通过，仅核公开规则及内核账，不证明全部技能语义",
+  "pending": "整局先觉醒后荐言并触发诛害，过滤采用红色，其他条件、重叠时点需复核。",
+  "integrated": "隔离试验，未注册",
+  "independent_review": "待复核",
+  "approved": false
+}

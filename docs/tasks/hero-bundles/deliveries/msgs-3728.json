@@ -1,0 +1,217 @@
+{
+  "unit_key": "msgs-3728",
+  "versionKey": "msgs-3728-classic",
+  "name": "张星彩",
+  "owner": "H1",
+  "batch": "C16 / 09",
+  "version": "经典",
+  "faction": "蜀",
+  "sex": "女",
+  "hp": 3,
+  "maxHp": 3,
+  "claim": "652d260c9bfb6eba0025252cb92d8f1200549317",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "source": "https://wiki.biligame.com/msgs/张星彩",
+  "revision": 41653,
+  "sourceUrl": "https://wiki.biligame.com/msgs/?curid=3728",
+  "sourceHtmlSha256": "a3e417155d3657a242fce4ecd6e53b2c11488cf573ed6bcbd59052baf2b7b678",
+  "targetModes": {
+    "identity": "身份 fa-check，四人隔离试点",
+    "ranked": "未列排位，无赛季资格证据，关闭",
+    "enabled": []
+  },
+  "history": "张飞长女入宫为刘禅皇后，身后谥敬哀。张星彩之名与习枪故事来自后世创作。此处写她在宫中整理家书，循着旧日记忆重练父亲教过的枪法。",
+  "historyKind": "演义或传说取材，原创场景",
+  "skills": [
+    {
+      "skillId": "sk-3740",
+      "title": "甚贤",
+      "source": "https://wiki.biligame.com/msgs/甚贤",
+      "revision": 41097,
+      "role": "printed",
+      "cases": [
+        "[msgs-3728-classic-sk-3740] 甚贤 once per off-turn discard, no false events or decline replay"
+      ],
+      "identityEvent": true,
+      "playback": "缺音频，未验证"
+    },
+    {
+      "skillId": "sk-3743",
+      "title": "枪舞",
+      "source": "https://wiki.biligame.com/msgs/枪舞",
+      "revision": 43138,
+      "role": "printed",
+      "cases": [
+        "[msgs-3728-classic-sk-3743] 枪舞 strict inequalities, once per phase and real attack budget"
+      ],
+      "identityEvent": true,
+      "playback": "缺音频，未验证"
+    }
+  ],
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-3728-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "选将后首次公开",
+      "workOrder": "msgs-3728-classic-intro",
+      "subtitle": "把灯挑亮些，我再练一趟枪。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3728-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "阵亡确认",
+      "workOrder": "msgs-3728-classic-death",
+      "subtitle": "父亲，我听见马蹄声了……",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3728-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "获胜名单确认",
+      "workOrder": "msgs-3728-classic-win",
+      "subtitle": "宫门内外，今夜都能安睡了。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3728-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "落败名单确认",
+      "workOrder": "msgs-3728-classic-loss",
+      "subtitle": "这一枪，终究迟了。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3728-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "终局平局",
+      "workOrder": "msgs-3728-classic-draw",
+      "subtitle": "且把兵器收起，听听城外动静。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3728-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-3740"
+      },
+      "trigger": "甚贤公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-3728-classic-sk-3740",
+      "subtitle": "旁人弃下的，也有可取之处。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3728-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-3743"
+      },
+      "trigger": "枪舞公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-3728-classic-sk-3743",
+      "subtitle": "看准落点，枪随身走！",
+      "approved": false,
+      "take": 1
+    }
+  ],
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:张星彩-经典形象.jpg",
+    "handoffSha256": "a7834e431d740fbed125344c1e216aef6963fe47f272a4fcebe8f752005d000b",
+    "referenceSha256": "a7834e431d740fbed125344c1e216aef6963fe47f272a4fcebe8f752005d000b",
+    "referenceBasis": "仅据 #19 文件交接摘要，未重取原图或核验改编权",
+    "license": "未取得改编分发权",
+    "portrait": null,
+    "layers": null,
+    "slot112x160": null,
+    "comparison": "未执行"
+  },
+  "recording": {
+    "authorized": false,
+    "files": [],
+    "clarity": "未试听",
+    "eventPlayback": "缺真实配音。来源、取消、隐私及读档不重播未作音频实测。"
+  },
+  "module": "engine/abilities/h109c.ts",
+  "test": "tests/h109c.test.ts",
+  "proof": "formal/H109C.lean",
+  "evidence": "../H1-09.md",
+  "evidenceCommit": "97c68651f5cce9104a2cf68338cc9642fa1eba40",
+  "trial": {
+    "versionKey": "msgs-3728-classic",
+    "seed": 4,
+    "owner": 1,
+    "steps": 74,
+    "result": "反贼",
+    "events": [
+      {
+        "at": 16,
+        "seq": 31,
+        "versionKey": "msgs-3728-classic",
+        "skillId": "sk-3740",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 26,
+        "seq": 59,
+        "versionKey": "msgs-3728-classic",
+        "skillId": "sk-3743",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 49,
+        "seq": 118,
+        "versionKey": "msgs-3728-classic",
+        "skillId": "sk-3743",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 66,
+        "seq": 169,
+        "versionKey": "msgs-3728-classic",
+        "skillId": "sk-3743",
+        "sourceId": "printed",
+        "branchId": "base"
+      }
+    ],
+    "saveSha256": "e85a11b2014e6703cde827c85b59c5587a6dfc5048c7e6d7ecf811044cfdd7a8",
+    "traceSha256": "fdb90a5a2eb4773dbf6f8b2f4940fd879672b158ebfe6f33cf342b16413f4fb0"
+  },
+  "restore": "首次技能事件所在指令后与终局分别 encode / restore，完整状态相等，错场景拒绝",
+  "lean": "rules verify 四人经典身份局通过，仅核公开规则及内核账，不证明全部技能语义",
+  "pending": "整局接枪舞判定与高点数单目标杀入口、甚贤。低点数距离、改判与批量弃牌待接。",
+  "integrated": "隔离试验，未注册",
+  "independent_review": "待复核",
+  "approved": false
+}

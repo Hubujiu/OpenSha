@@ -1,0 +1,236 @@
+{
+  "unit_key": "msgs-3799",
+  "versionKey": "msgs-3799-classic",
+  "name": "关银屏",
+  "owner": "H1",
+  "batch": "C16 / 09",
+  "version": "经典",
+  "faction": "蜀",
+  "sex": "女",
+  "hp": 3,
+  "maxHp": 4,
+  "claim": "652d260c9bfb6eba0025252cb92d8f1200549317",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "source": "https://wiki.biligame.com/msgs/关银屏",
+  "revision": 41684,
+  "sourceUrl": "https://wiki.biligame.com/msgs/index.php?curid=3799",
+  "sourceHtmlSha256": "361b5ba5331fd50887b0b38d8e1a4e8eda0f5500652a249e9d77e614cd36f479",
+  "targetModes": {
+    "identity": "身份 fa-check，四人隔离试点",
+    "ranked": "未列排位，无赛季资格证据，关闭",
+    "enabled": []
+  },
+  "history": "民间传说给关羽的女儿取名银屏。这里写她在演武场上接过一柄长刀，从握不稳刀杆，到敢在众军面前独自领操。",
+  "historyKind": "演义或传说取材，原创场景",
+  "skills": [
+    {
+      "skillId": "sk-3800",
+      "title": "雪恨",
+      "source": "https://wiki.biligame.com/msgs/雪恨",
+      "revision": 43097,
+      "role": "printed",
+      "cases": [
+        "[msgs-3799-classic-sk-3800] 雪恨 first damage only, no normal use, forced slash, silent decline",
+        "[msgs-3799-classic-sk-3800] 雪恨 receiving damage and releasing unused marks only after a hit"
+      ],
+      "identityEvent": true,
+      "playback": "缺音频，未验证"
+    },
+    {
+      "skillId": "sk-3801",
+      "title": "虎啸",
+      "source": "https://wiki.biligame.com/msgs/虎啸",
+      "revision": 33838,
+      "role": "printed",
+      "cases": [
+        "[msgs-3799-classic-sk-3801] 虎啸 cost, health floor, fire and range"
+      ],
+      "identityEvent": true,
+      "playback": "缺音频，未验证"
+    },
+    {
+      "skillId": "sk-3802",
+      "title": "武继",
+      "source": "https://wiki.biligame.com/msgs/武继",
+      "revision": 33839,
+      "role": "printed",
+      "cases": [
+        "[msgs-3799-classic-sk-3802] 武继 two real draws retain modification, one expires"
+      ],
+      "identityEvent": true,
+      "playback": "缺音频，未验证"
+    }
+  ],
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-3799-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "选将后首次公开",
+      "workOrder": "msgs-3799-classic-intro",
+      "subtitle": "刀沉些才好，省得我收不住势。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3799-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "阵亡确认",
+      "workOrder": "msgs-3799-classic-death",
+      "subtitle": "还有最后一式……",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3799-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "获胜名单确认",
+      "workOrder": "msgs-3799-classic-win",
+      "subtitle": "这一场，凭的是我自己的刀！",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3799-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "落败名单确认",
+      "workOrder": "msgs-3799-classic-loss",
+      "subtitle": "脚下慢了半步。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3799-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "终局平局",
+      "workOrder": "msgs-3799-classic-draw",
+      "subtitle": "收刀吧，改日再比。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3799-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-3800"
+      },
+      "trigger": "雪恨公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-3799-classic-sk-3800",
+      "subtitle": "这一刀，我记下了。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3799-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-3801"
+      },
+      "trigger": "虎啸公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-3799-classic-sk-3801",
+      "subtitle": "听我一声，诸军开路！",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3799-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-3802"
+      },
+      "trigger": "武继公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-3799-classic-sk-3802",
+      "subtitle": "旧招走尽，换我自创一式！",
+      "approved": false,
+      "take": 1
+    }
+  ],
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:关银屏-经典形象.jpg",
+    "handoffSha256": "7ed4ea550b6e0dd6130459f0e735c5d6fc63e36d9115af30944d2ab6036912bf",
+    "referenceSha256": "7ed4ea550b6e0dd6130459f0e735c5d6fc63e36d9115af30944d2ab6036912bf",
+    "referenceBasis": "仅据 #19 文件交接摘要，未重取原图或核验改编权",
+    "license": "未取得改编分发权",
+    "portrait": null,
+    "layers": null,
+    "slot112x160": null,
+    "comparison": "未执行"
+  },
+  "recording": {
+    "authorized": false,
+    "files": [],
+    "clarity": "未试听",
+    "eventPlayback": "缺真实配音。来源、取消、隐私及读档不重播未作音频实测。"
+  },
+  "module": "engine/abilities/h109b.ts",
+  "test": "tests/h109b.test.ts",
+  "proof": "formal/H109B.lean",
+  "evidence": "../H1-09.md",
+  "evidenceCommit": "97c68651f5cce9104a2cf68338cc9642fa1eba40",
+  "trial": {
+    "versionKey": "msgs-3799-classic",
+    "seed": 0,
+    "owner": 2,
+    "steps": 115,
+    "result": "主忠",
+    "events": [
+      {
+        "at": 27,
+        "seq": 60,
+        "versionKey": "msgs-3799-classic",
+        "skillId": "sk-3801",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 27,
+        "seq": 62,
+        "versionKey": "msgs-3799-classic",
+        "skillId": "sk-3800",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 27,
+        "seq": 64,
+        "versionKey": "msgs-3799-classic",
+        "skillId": "sk-3802",
+        "sourceId": "printed",
+        "branchId": "base"
+      }
+    ],
+    "saveSha256": "3429f54afa05969c4e47f01ec5b9b97fd880227a0c151defe35a5856c9c90025",
+    "traceSha256": "c6d7070752da5fc997a103f85228065f7adb4214de6afe1de948fe5868f862e6"
+  },
+  "restore": "首次技能事件所在指令后与终局分别 encode / restore，完整状态相等，错场景拒绝",
+  "lean": "rules verify 四人经典身份局通过，仅核公开规则及内核账，不证明全部技能语义",
+  "pending": "3/4 开局。虎啸火伤与雪恨、武继试验，背水、距离与额外阶段仍待实局逐项验证。",
+  "integrated": "隔离试验，未注册",
+  "independent_review": "待复核",
+  "approved": false
+}

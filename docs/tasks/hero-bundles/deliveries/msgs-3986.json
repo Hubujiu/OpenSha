@@ -1,0 +1,192 @@
+{
+  "unit_key": "msgs-3986",
+  "versionKey": "msgs-3986-classic",
+  "name": "马忠",
+  "owner": "H1",
+  "batch": "C16 / 09",
+  "version": "经典",
+  "faction": "蜀",
+  "sex": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "claim": "652d260c9bfb6eba0025252cb92d8f1200549317",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "source": "https://wiki.biligame.com/msgs/马忠",
+  "revision": 8133,
+  "sourceUrl": "https://wiki.biligame.com/msgs/?curid=3986",
+  "sourceHtmlSha256": "cc9f6a44b108205c1097e085064fad275b56ba34fcc5f0c21c5efc2baa9bbf31",
+  "targetModes": {
+    "identity": "身份 fa-check，四人隔离试点",
+    "ranked": "未列排位，无赛季资格证据，关闭",
+    "enabled": []
+  },
+  "history": "蜀将马忠字德信，早年曾随外家姓狐。任庲降都督后，他长期经营南中，既领兵平乱，也安抚地方。这里写他与各部相约，沿山道重开往来。",
+  "historyKind": "史事取材，原创叙述",
+  "skills": [
+    {
+      "skillId": "sk-3987",
+      "title": "抚蛮",
+      "source": "https://wiki.biligame.com/msgs/抚蛮",
+      "revision": 38865,
+      "role": "printed",
+      "cases": [
+        "[msgs-3986-classic-sk-3987] 抚蛮 one per other recipient, printed slash use rewards once",
+        "[msgs-3986-classic-sk-3987] 抚蛮 expires at recipient next end and rejects stale identity"
+      ],
+      "identityEvent": true,
+      "playback": "缺音频，未验证"
+    }
+  ],
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-3986-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "选将后首次公开",
+      "workOrder": "msgs-3986-classic-intro",
+      "subtitle": "路远山高，坐下来慢慢谈。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3986-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "阵亡确认",
+      "workOrder": "msgs-3986-classic-death",
+      "subtitle": "南中的山路，往后靠你们了。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3986-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "获胜名单确认",
+      "workOrder": "msgs-3986-classic-win",
+      "subtitle": "山道重开，商旅可以回来了。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3986-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "落败名单确认",
+      "workOrder": "msgs-3986-classic-loss",
+      "subtitle": "人心未安，兵马先疲。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3986-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "终局平局",
+      "workOrder": "msgs-3986-classic-draw",
+      "subtitle": "各守旧约，暂息干戈。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3986-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-3987"
+      },
+      "trigger": "抚蛮公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-3986-classic-sk-3987",
+      "subtitle": "借你一柄利刃，护好同行的人。",
+      "approved": false,
+      "take": 1
+    }
+  ],
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:马忠-经典形象.jpg",
+    "handoffSha256": "c38163ba0979d042bf3b38801a52e5552338d912843ae1d2e00090ae8a69bf99",
+    "referenceSha256": "c38163ba0979d042bf3b38801a52e5552338d912843ae1d2e00090ae8a69bf99",
+    "referenceBasis": "仅据 #19 文件交接摘要，未重取原图或核验改编权",
+    "license": "未取得改编分发权",
+    "portrait": null,
+    "layers": null,
+    "slot112x160": null,
+    "comparison": "未执行"
+  },
+  "recording": {
+    "authorized": false,
+    "files": [],
+    "clarity": "未试听",
+    "eventPlayback": "缺真实配音。来源、取消、隐私及读档不重播未作音频实测。"
+  },
+  "module": "engine/abilities/h109c.ts",
+  "test": "tests/h109c.test.ts",
+  "proof": "formal/H109C.lean",
+  "evidence": "../H1-09.md",
+  "evidenceCommit": "97c68651f5cce9104a2cf68338cc9642fa1eba40",
+  "trial": {
+    "versionKey": "msgs-3986-classic",
+    "seed": 0,
+    "owner": 2,
+    "steps": 179,
+    "result": "主忠",
+    "events": [
+      {
+        "at": 28,
+        "seq": 60,
+        "versionKey": "msgs-3986-classic",
+        "skillId": "sk-3987",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 49,
+        "seq": 117,
+        "versionKey": "msgs-3986-classic",
+        "skillId": "sk-3987",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 63,
+        "seq": 159,
+        "versionKey": "msgs-3986-classic",
+        "skillId": "sk-3987",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 75,
+        "seq": 196,
+        "versionKey": "msgs-3986-classic",
+        "skillId": "sk-3987",
+        "sourceId": "printed",
+        "branchId": "base"
+      }
+    ],
+    "saveSha256": "949642f549f4b8b23d76d54ead3962cf624e0089be6e7c1483f92913877b944e",
+    "traceSha256": "0e78bc01098f52a7d2fcfcd248d8eab92c004d8e4b46cc5de879a736cbb3ad52"
+  },
+  "restore": "首次技能事件所在指令后与终局分别 encode / restore，完整状态相等，错场景拒绝",
+  "lean": "rules verify 四人经典身份局通过，仅核公开规则及内核账，不证明全部技能语义",
+  "pending": "抚蛮已试验交牌和实体离手追踪，额外出牌阶段及特殊离手再取得待核。",
+  "integrated": "隔离试验，未注册",
+  "independent_review": "待复核",
+  "approved": false
+}

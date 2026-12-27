@@ -1,0 +1,242 @@
+{
+  "unit_key": "msgs-13385",
+  "versionKey": "msgs-13385-classic",
+  "name": "来敏",
+  "owner": "H1",
+  "batch": "C16 / 09",
+  "version": "经典",
+  "faction": "蜀",
+  "sex": "男",
+  "hp": 3,
+  "maxHp": 3,
+  "claim": "652d260c9bfb6eba0025252cb92d8f1200549317",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "source": "https://wiki.biligame.com/msgs/来敏",
+  "revision": 32844,
+  "sourceUrl": "https://wiki.biligame.com/msgs/index.php?curid=13385",
+  "sourceHtmlSha256": "b31e3cfc14e12b1d5d4bb3eee27e4b02f5985e7bf8897deaa06f960ecb160840",
+  "targetModes": {
+    "identity": "身份 fa-check，四人隔离试点",
+    "ranked": "未列排位，无赛季资格证据，关闭",
+    "enabled": []
+  },
+  "history": "来敏字敬达，少时随家人辗转入蜀。他精于文字训诂，也喜欢直陈己见，屡遭免职又屡次起用。等到满头白发，朝中许多人已经是他的后辈。",
+  "historyKind": "史事取材，原创叙述",
+  "skills": [
+    {
+      "skillId": "sk-13391",
+      "title": "来寿",
+      "source": "https://wiki.biligame.com/msgs/来寿",
+      "revision": 28222,
+      "role": "printed",
+      "cases": [
+        "[msgs-13385-classic-sk-13391] 来寿 only fatal damage below nine, direct death handoff"
+      ],
+      "identityEvent": false,
+      "playback": "缺音频，未验证"
+    },
+    {
+      "skillId": "sk-13392",
+      "title": "乱群",
+      "source": "https://wiki.biligame.com/msgs/乱群",
+      "revision": 43104,
+      "role": "printed",
+      "cases": [
+        "[msgs-13385-classic-sk-13392] 乱群 sealed submissions, simultaneous reveal, gain and restrictions",
+        "[msgs-13385-classic-sk-13392] 乱群 may take none after reveal"
+      ],
+      "identityEvent": true,
+      "playback": "缺音频，未验证"
+    }
+  ],
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-13385-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "选将后首次公开",
+      "workOrder": "msgs-13385-classic-intro",
+      "subtitle": "这几行旧字，让老夫辨一辨。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-13385-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "阵亡确认",
+      "workOrder": "msgs-13385-classic-death",
+      "subtitle": "案上的残卷，交给后生吧。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-13385-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "获胜名单确认",
+      "workOrder": "msgs-13385-classic-win",
+      "subtitle": "瞧，老夫这回可没说错。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-13385-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "落败名单确认",
+      "workOrder": "msgs-13385-classic-loss",
+      "subtitle": "一番直言，又惹了祸。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-13385-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "终局平局",
+      "workOrder": "msgs-13385-classic-draw",
+      "subtitle": "各有一说，留待来日再议。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-13385-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-13391"
+      },
+      "trigger": "来寿公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-13385-classic-sk-13391",
+      "subtitle": "老夫还要多读几年书呢！",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-13385-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-13392"
+      },
+      "trigger": "乱群公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-13385-classic-sk-13392",
+      "subtitle": "各亮一手，看看谁与我同心。",
+      "approved": false,
+      "take": 1
+    }
+  ],
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:来敏-经典形象.png",
+    "handoffSha256": "cf85156cfaed96a8d01de68512b72f415efe8eda72e6c5c04a3ae77eeb1c09f0",
+    "referenceSha256": "cf85156cfaed96a8d01de68512b72f415efe8eda72e6c5c04a3ae77eeb1c09f0",
+    "referenceBasis": "仅据 #19 文件交接摘要，未重取原图或核验改编权",
+    "license": "未取得改编分发权",
+    "portrait": null,
+    "layers": null,
+    "slot112x160": null,
+    "comparison": "未执行"
+  },
+  "recording": {
+    "authorized": false,
+    "files": [],
+    "clarity": "未试听",
+    "eventPlayback": "缺真实配音。来源、取消、隐私及读档不重播未作音频实测。"
+  },
+  "module": "engine/abilities/h109a.ts",
+  "test": "tests/h109a.test.ts",
+  "proof": "formal/H109A.lean",
+  "evidence": "../H1-09.md",
+  "evidenceCommit": "97c68651f5cce9104a2cf68338cc9642fa1eba40",
+  "trial": {
+    "versionKey": "msgs-13385-classic",
+    "seed": 7,
+    "owner": 3,
+    "steps": 113,
+    "result": "主忠",
+    "events": [
+      {
+        "at": 4,
+        "seq": 15,
+        "versionKey": "msgs-13385-classic",
+        "skillId": "sk-13392",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 35,
+        "seq": 84,
+        "versionKey": "msgs-13385-classic",
+        "skillId": "sk-13392",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 49,
+        "seq": 137,
+        "versionKey": "msgs-13385-classic",
+        "skillId": "sk-13392",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 64,
+        "seq": 189,
+        "versionKey": "msgs-13385-classic",
+        "skillId": "sk-13392",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 78,
+        "seq": 230,
+        "versionKey": "msgs-13385-classic",
+        "skillId": "sk-13392",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 97,
+        "seq": 279,
+        "versionKey": "msgs-13385-classic",
+        "skillId": "sk-13392",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 111,
+        "seq": 317,
+        "versionKey": "msgs-13385-classic",
+        "skillId": "sk-13392",
+        "sourceId": "printed",
+        "branchId": "base"
+      }
+    ],
+    "saveSha256": "f9993245134ba2023653e99ebbfd448cbeca4d2a591015f283df936e2efa7f85",
+    "traceSha256": "209cdce412caff932c46a42252dcf601f4fe7baf7f1059023c5687614487940e"
+  },
+  "restore": "首次技能事件所在指令后与终局分别 encode / restore，完整状态相等，错场景拒绝",
+  "lean": "rules verify 四人经典身份局通过，仅核公开规则及内核账，不证明全部技能语义",
+  "pending": "来寿增上限超出内核授权，种子0至6在该点冻结。种子7只验乱群。直接死亡未接。",
+  "integrated": "隔离试验，未注册",
+  "independent_review": "待复核",
+  "approved": false
+}

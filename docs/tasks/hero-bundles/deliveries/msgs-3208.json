@@ -1,0 +1,258 @@
+{
+  "unit_key": "msgs-3208",
+  "versionKey": "msgs-3208-classic",
+  "name": "孙乾",
+  "owner": "H1",
+  "batch": "C16 / 09",
+  "version": "经典",
+  "faction": "蜀",
+  "sex": "男",
+  "hp": 3,
+  "maxHp": 3,
+  "claim": "652d260c9bfb6eba0025252cb92d8f1200549317",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "source": "https://wiki.biligame.com/msgs/孙乾",
+  "revision": 41608,
+  "sourceUrl": "https://wiki.biligame.com/msgs/?curid=3208",
+  "sourceHtmlSha256": "d58e4f52ed63028111907f42fa1910702224f6644a03ade566f89f4470ad9936",
+  "targetModes": {
+    "identity": "身份 fa-check，四人隔离试点",
+    "ranked": "未列排位，无赛季资格证据，关闭",
+    "enabled": []
+  },
+  "history": "孙乾字公祐，早年由郑玄举荐，后来跟随刘备。每逢兵败转徙，他常先一步走入诸侯府中，替尚在路上的队伍争取容身之处。",
+  "historyKind": "史事取材，原创叙述",
+  "skills": [
+    {
+      "skillId": "sk-3209",
+      "title": "谦雅",
+      "source": "https://wiki.biligame.com/msgs/谦雅",
+      "revision": 6098,
+      "role": "printed",
+      "cases": [
+        "[msgs-3208-classic-sk-3209] 谦雅 verifies actual target and hand, identical private replay",
+        "[msgs-3208-classic-sk-3209] 谦雅 no window before targeting, decline is private and final"
+      ],
+      "identityEvent": true,
+      "playback": "缺音频，未验证"
+    },
+    {
+      "skillId": "sk-3210",
+      "title": "说盟",
+      "source": "https://wiki.biligame.com/msgs/说盟",
+      "revision": 6099,
+      "role": "printed",
+      "cases": [
+        "[msgs-3208-classic-sk-3210] 说盟 sealed pair, win draws virtual trick, tie and loss reverse user"
+      ],
+      "identityEvent": true,
+      "playback": "缺音频，未验证"
+    }
+  ],
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-3208-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "选将后首次公开",
+      "workOrder": "msgs-3208-classic-intro",
+      "subtitle": "劳烦通报，北海孙乾来访。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3208-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "阵亡确认",
+      "workOrder": "msgs-3208-classic-death",
+      "subtitle": "此行未能复命……",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3208-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "获胜名单确认",
+      "workOrder": "msgs-3208-classic-win",
+      "subtitle": "盟书已定，诸位可以安心了。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3208-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "落败名单确认",
+      "workOrder": "msgs-3208-classic-loss",
+      "subtitle": "席间一言，竟失了分寸。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3208-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "终局平局",
+      "workOrder": "msgs-3208-classic-draw",
+      "subtitle": "暂且搁笔，容双方再议。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3208-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-3209"
+      },
+      "trigger": "谦雅公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-3208-classic-sk-3209",
+      "subtitle": "这份薄礼，请代我转交。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3208-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-3210"
+      },
+      "trigger": "说盟公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-3208-classic-sk-3210",
+      "subtitle": "空谈难信，各举一证如何？",
+      "approved": false,
+      "take": 1
+    }
+  ],
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:孙乾-经典形象.jpg",
+    "handoffSha256": "78a3d32cde963887cd6d8455bfaf0e6cfbf6d3848349df579e2a48d02fae5530",
+    "referenceSha256": "78a3d32cde963887cd6d8455bfaf0e6cfbf6d3848349df579e2a48d02fae5530",
+    "referenceBasis": "仅据 #19 文件交接摘要，未重取原图或核验改编权",
+    "license": "未取得改编分发权",
+    "portrait": null,
+    "layers": null,
+    "slot112x160": null,
+    "comparison": "未执行"
+  },
+  "recording": {
+    "authorized": false,
+    "files": [],
+    "clarity": "未试听",
+    "eventPlayback": "缺真实配音。来源、取消、隐私及读档不重播未作音频实测。"
+  },
+  "module": "engine/abilities/h109c.ts",
+  "test": "tests/h109c.test.ts",
+  "proof": "formal/H109C.lean",
+  "evidence": "../H1-09.md",
+  "evidenceCommit": "97c68651f5cce9104a2cf68338cc9642fa1eba40",
+  "trial": {
+    "versionKey": "msgs-3208-classic",
+    "seed": 2,
+    "owner": 0,
+    "steps": 109,
+    "result": "主忠",
+    "events": [
+      {
+        "at": 13,
+        "seq": 27,
+        "versionKey": "msgs-3208-classic",
+        "skillId": "sk-3210",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 13,
+        "seq": 33,
+        "versionKey": "msgs-3208-classic",
+        "skillId": "sk-3209",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 37,
+        "seq": 75,
+        "versionKey": "msgs-3208-classic",
+        "skillId": "sk-3209",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 52,
+        "seq": 104,
+        "versionKey": "msgs-3208-classic",
+        "skillId": "sk-3210",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 52,
+        "seq": 110,
+        "versionKey": "msgs-3208-classic",
+        "skillId": "sk-3209",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 70,
+        "seq": 156,
+        "versionKey": "msgs-3208-classic",
+        "skillId": "sk-3210",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 70,
+        "seq": 162,
+        "versionKey": "msgs-3208-classic",
+        "skillId": "sk-3209",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 95,
+        "seq": 219,
+        "versionKey": "msgs-3208-classic",
+        "skillId": "sk-3210",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 95,
+        "seq": 225,
+        "versionKey": "msgs-3208-classic",
+        "skillId": "sk-3209",
+        "sourceId": "printed",
+        "branchId": "base"
+      }
+    ],
+    "saveSha256": "604f4b5948258b96d353613d2255cfb19af8e1716f28c9c480f9c8ea4763ed3a",
+    "traceSha256": "d02e23d62de71461c2850029bac4856ee5dba5ef192c304757dd37a10e334779"
+  },
+  "restore": "首次技能事件所在指令后与终局分别 encode / restore，完整状态相等，错场景拒绝",
+  "lean": "rules verify 四人经典身份局通过，仅核公开规则及内核账，不证明全部技能语义",
+  "pending": "初轮未触发。种子2加入说盟结束出牌选项，双方默认各出第一张手牌，正式私密选择待接。",
+  "integrated": "隔离试验，未注册",
+  "independent_review": "待复核",
+  "approved": false
+}

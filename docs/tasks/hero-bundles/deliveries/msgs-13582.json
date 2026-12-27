@@ -1,0 +1,194 @@
+{
+  "unit_key": "msgs-13582",
+  "versionKey": "msgs-13582-classic",
+  "name": "霍峻",
+  "owner": "H1",
+  "batch": "C16 / 09",
+  "version": "经典",
+  "faction": "蜀",
+  "sex": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "claim": "652d260c9bfb6eba0025252cb92d8f1200549317",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "source": "https://wiki.biligame.com/msgs/霍峻",
+  "revision": 37579,
+  "sourceUrl": "https://wiki.biligame.com/msgs/index.php?curid=13582",
+  "sourceHtmlSha256": "d446a3ef890a47d56f5e871bb0c6287134e21b9132a3b4c9d2b31e21fab66428",
+  "targetModes": {
+    "identity": "身份 fa-check，四人隔离试点",
+    "ranked": "未列排位，无赛季资格证据，关闭",
+    "enabled": []
+  },
+  "history": "霍峻随刘备入蜀，留守葭萌。围城的兵马远多于守军，他带着数百人守了将近一年，等到敌军懈怠才率精锐出击，击破围军。",
+  "historyKind": "史事取材，原创叙述",
+  "skills": [
+    {
+      "skillId": "sk-13617",
+      "title": "伺怠",
+      "source": "https://wiki.biligame.com/msgs/伺怠",
+      "revision": 43236,
+      "role": "printed",
+      "cases": [
+        "[msgs-13582-classic-sk-13617] 伺怠 all basics, range, waived quota, dodge declined and peach",
+        "[msgs-13582-classic-sk-13617] 伺怠 additional basic payment exactly once"
+      ],
+      "identityEvent": true,
+      "playback": "缺音频，未验证"
+    },
+    {
+      "skillId": "sk-13618",
+      "title": "竭御",
+      "source": "https://wiki.biligame.com/msgs/竭御",
+      "revision": 43381,
+      "role": "printed",
+      "cases": [
+        "[msgs-13582-classic-sk-13618] 竭御 target count persists through pass, unique names and restore"
+      ],
+      "identityEvent": false,
+      "playback": "缺音频，未验证"
+    }
+  ],
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-13582-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "选将后首次公开",
+      "workOrder": "msgs-13582-classic-intro",
+      "subtitle": "放下吊桥，接最后一队人进城。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-13582-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "阵亡确认",
+      "workOrder": "msgs-13582-classic-death",
+      "subtitle": "城上值夜的兄弟，辛苦了……",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-13582-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "获胜名单确认",
+      "workOrder": "msgs-13582-classic-win",
+      "subtitle": "打开城门，迎接援军！",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-13582-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "落败名单确认",
+      "workOrder": "msgs-13582-classic-loss",
+      "subtitle": "城中粮尽，援旗未见。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-13582-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "终局平局",
+      "workOrder": "msgs-13582-classic-draw",
+      "subtitle": "轮番守夜，莫松弓弦。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-13582-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-13617"
+      },
+      "trigger": "伺怠公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-13582-classic-sk-13617",
+      "subtitle": "敌营炊烟已散，随我突围！",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-13582-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-13618"
+      },
+      "trigger": "竭御公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-13582-classic-sk-13618",
+      "subtitle": "翻一翻旧库，尚有可用之物。",
+      "approved": false,
+      "take": 1
+    }
+  ],
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:霍峻-经典形象.png",
+    "handoffSha256": "88f5c82ca03bcc27f3c912d397cfd19a9bfe26def990daf0b65bd65e22d82b84",
+    "referenceSha256": "88f5c82ca03bcc27f3c912d397cfd19a9bfe26def990daf0b65bd65e22d82b84",
+    "referenceBasis": "仅据 #19 文件交接摘要，未重取原图或核验改编权",
+    "license": "未取得改编分发权",
+    "portrait": null,
+    "layers": null,
+    "slot112x160": null,
+    "comparison": "未执行"
+  },
+  "recording": {
+    "authorized": false,
+    "files": [],
+    "clarity": "未试听",
+    "eventPlayback": "缺真实配音。来源、取消、隐私及读档不重播未作音频实测。"
+  },
+  "module": "engine/abilities/h109a.ts",
+  "test": "tests/h109a.test.ts",
+  "proof": "formal/H109A.lean",
+  "evidence": "../H1-09.md",
+  "evidenceCommit": "97c68651f5cce9104a2cf68338cc9642fa1eba40",
+  "trial": {
+    "versionKey": "msgs-13582-classic",
+    "seed": 0,
+    "owner": 2,
+    "steps": 81,
+    "result": "主忠",
+    "events": [
+      {
+        "at": 29,
+        "seq": 60,
+        "versionKey": "msgs-13582-classic",
+        "skillId": "sk-13617",
+        "sourceId": "printed",
+        "branchId": "base"
+      }
+    ],
+    "saveSha256": "6fa20a6ea0f78bbb3e73f978b3c70639492a08ee098a57ff3edd1a0799d6e568",
+    "traceSha256": "3542b943e445d6dad810057fe2753710a879837a2e24f0d932275045cbd9e3fe"
+  },
+  "restore": "首次技能事件所在指令后与终局分别 encode / restore，完整状态相等，错场景拒绝",
+  "lean": "rules verify 四人经典身份局通过，仅核公开规则及内核账，不证明全部技能语义",
+  "pending": "伺怠单目标，额外弃牌试点选拒绝。竭御仅定向，身份未支持弃牌堆到手牌。",
+  "integrated": "隔离试验，未注册",
+  "independent_review": "待复核",
+  "approved": false
+}
