@@ -66,8 +66,8 @@ function begin(g: Game, seat: Seat, extra = false) {
   const anchor = g.turn.anchor;
   if(g.players[g.turn.seat].finalBlow)delete g.players[g.turn.seat].finalBlow;
   startH207(g);
+  if(g.turn.number===0 && (g.scenario.identity || g.scenario.contest==="pairs" && g.scenario.ranked?.versionKey==="msgs-2762-classic"))miDeal(g);
   if(g.turn.number===0 && g.scenario.identity){
-    miDeal(g);
     const sun=g.players.find(t=>t.general?.versionKey==="msgs-3004-classic");
     if(sun && !bindA(g,sun.seat,"msgs-3004-classic",g.scenario.id))throw Error("Sun binding");
   }

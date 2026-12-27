@@ -14,6 +14,7 @@ import {distance} from "../engine/rules.ts";
 import {decide as decideH4} from "../tests/h4.ts";
 import {decide07} from "../tests/h207.ts";
 import {decideThird} from "../tests/h3-third.ts";
+import {giftDecision} from "../tests/gifts.ts";
 import {caoDecision} from "../tests/cao-pilot.ts";
 import {caiDecision} from "../tests/cai-pilot.ts";
 import {guoDecision} from "../tests/guo-pilot.ts";
@@ -92,6 +93,70 @@ function checkFeng(g,t,e){
     assert.ok(t.transfers.filter(m=>m.src===0&&m.dst===hand).length>=Math.min(2*removed.length,g.drawPile.length));
     if(t.turn.seat===a&&t.players[a].life==="alive")assert.equal(t.turn.flags.filter(f=>f==="feng/3990").length,removed.length);
   }else throw Error("Unknown Li Tong branch");
+}
+
+const miKey="msgs-2762-classic",miAid=miKey+"/sk-2772";
+function miDecision(g){return giftDecision(g,miKey,g.seed%2);}
+function checkMi(g,t,e,action){
+  const a=e.actor,p=t.players[a],hand=3+4*a,gear=4+4*a;
+  if(e.origin.skillId==="sk-2773"){
+    assert.ok(g.draft&&!t.draft);
+    assert.equal(p.maxHp,3);
+    assert.equal(p.role,undefined);
+    const extra=t.transfers.slice(17,17+p.maxHp);
+    assert.deepEqual(extra.map(m=>[m.src,m.dst]),Array.from({length:p.maxHp},()=>[0,hand]));
+    return ["opening"];
+  }
+  assert.equal(e.origin.skillId,"sk-2772");assert.equal(g.prompt?.kind,"pick");
+  assert.equal(g.prompt.actor,a);assert.equal(g.prompt.title,"资援 · 交给");assert.equal(action.type,"choose");
+  const target=g.prompt.options[action.index].target;assert.ok(Number.isInteger(target)&&target!==a);
+  const q=g.players[target],paid=t.transfers.filter(m=>m.dst===3+4*target&&(m.src===hand||m.src===gear));
+  assert.ok(paid.length>0&&new Set(paid.map(m=>m.id)).size===paid.length);
+  assert.equal(paid.reduce((n,m)=>n+g.scenario.cards[m.id].rank,0),13);
+  assert.equal(t.players[target].hp,Math.min(q.hp+1,q.maxHp));
+  assert.ok(!g.turn.flags.includes(miAid));assert.equal(t.turn.flags.filter(f=>f===miAid).length,1);
+  return [q.hp<q.maxHp?"heal":"capped",...(paid.some(m=>m.src===gear)?["gear"]:[])];
+}
+// Actual bounded candidate search; no borrowed identity seed or fabricated receipt.
+function discoverMi(scenario){
+  const required=["win","loss","heal","capped","gear"],covered=new Set(),found=[];let decline,tried=0;
+  for(const seed of [5,...Array.from({length:192},(_,i)=>i).filter(i=>i!==5)]){
+    let m=newMatch(scenario,seed);
+    if(!m.state.draft.pool.flat().some(h=>h.versionKey===miKey))continue;
+    tried++;
+    const observed=new Set(),skills=new Set();let openings=0;
+    while(m.state.prompt && m.state.revision<1000){
+      const g=m.state,v=perspective(g,g.prompt.actor);
+      if(!decline && openings===1 && v.prompt?.kind==="pick" && v.prompt.title.startsWith("资援")){
+        const i=v.prompt.options.findIndex(o=>o.label==="放弃");
+        if(i>=0){
+          const back=submit(m,v.actions[i]);
+          assert.equal(back.state.sequence,g.sequence);
+          assert.deepEqual(back.state.transfers,[]);assert.deepEqual(back.state.turn.flags,g.turn.flags);
+          decline={seed,inputs:back.moves};
+        }
+      }
+      const action=miDecision(g);m=submit(m,action);
+      for(const e of m.state.events)if(e.seq>g.sequence&&e.origin?.versionKey===miKey){
+        skills.add(e.origin.skillId);if(e.origin.skillId==="sk-2773")openings++;
+        for(const branch of checkMi(g,m.state,e,action))observed.add(branch);
+      }
+    }
+    const seat=m.state.players.findIndex(p=>p.general?.versionKey===miKey);
+    if(seat<0||m.state.result===null||skills.size!==2)continue;
+    assert.equal(openings,1);
+    const result=m.state.result==="draw"?"draw":m.state.winners.includes(seat)?"win":"loss";
+    observed.add(result);
+    if(required.some(x=>observed.has(x)&&!covered.has(x))){
+      found.push({seed,result});for(const x of observed)covered.add(x);
+    }
+    if(required.every(x=>covered.has(x))&&decline)break;
+  }
+  assert.ok(required.every(x=>covered.has(x)),"Mi Zhu requires actual win/loss, wounded/full receipt, and equipment payment");
+  assert.ok(decline,"Mi Zhu requires actual silent cancellation");
+  const first=found.find(r=>r.result==="win");
+  console.log(miKey,"deterministic discovery",tried,"selected seeds",found.map(r=>r.seed),"decline",decline.seed);
+  return {seed:first.seed,extraSeeds:found.filter(r=>r!==first).map(r=>r.seed),decline,decide:miDecision};
 }
 
 // #54 migration, checked against actual transitions independently of the skill stream.
@@ -245,6 +310,7 @@ function trace(scenario,seed,inputs,run){
       if(versionKey==="msgs-3521-classic")assert.equal(e.origin.skillId,"sk-3523");
       seen.add(versionKey+"/"+e.origin.skillId);
       if(versionKey===liKey)checkFeng(g,t,e);
+      if(versionKey===miKey)checkMi(g,t,e,action);
     }
   }
   if(run){
@@ -290,9 +356,10 @@ export function verifyRanked(runner,work){
   const records=rankedEntries.map(({versionKey})=>{
     const scenario=rankedPairs(versionKey);
     if(versionKey===liKey)s12Runs.set(liKey,discoverLi(scenario));
+    if(versionKey===miKey)s12Runs.set(miKey,discoverMi(scenario));
     const run={seed:s12Runs.get(versionKey)?.seed??(versionKey==="msgs-4743-classic"?1:5),events:[],negatives:[],prefixes:[]};
     runs.push(run);
-    for(const {seed,inputs} of [...branchRuns(scenario),...(versionKey===liKey?[s12Runs.get(liKey).decline]:[])]){
+    for(const {seed,inputs} of [...branchRuns(scenario),...([liKey,miKey].includes(versionKey)?[s12Runs.get(versionKey).decline]:[])]){
       const prefix={seed,events:[]};
       prefixes.push(trace(scenario,seed,inputs,prefix));
       run.prefixes.push(prefix);
@@ -407,6 +474,19 @@ export function verifyRanked(runner,work){
         r.moves[j].next.people[a].fields=[];
       });
     }
+    if(key===miKey){
+      const j=r.moves.findIndex((e,k)=>k>=4&&e.next.flags.includes(miAid)&&!r.moves[k-1].next.flags.includes(miAid));
+      assert.ok(j>=4);
+      reject(i,"Mi Zhu wrong recipient or decline",r=>r.moves[j].action.choice++);
+      reject(i,"Mi Zhu missing committed gift limit",r=>r.moves[j].next.flags=r.moves[j].next.flags.filter(f=>f!==miAid));
+      reject(i,"Mi Zhu wrong opening draw recipient",r=>{
+        const at=3;
+        for(const moves of [r.moves[at].next.transfers,r.game.steps[at].moves]){
+          const m=moves[17];assert.equal(m.src,0);
+          m.dst=3+4*((Math.floor((m.dst-3)/4)+1)%4);
+        }
+      });
+    }
     if(s12Runs.has(key)){
       reject(i,"wrong season pool",r=>r.game.ranked.pool[0][0]="msgs-3833-classic");
       reject(i,"wrong season version",r=>r.game.ranked.scenario+="-old");
@@ -471,10 +551,10 @@ export function verifyRanked(runner,work){
     if(import.meta.main && process.argv.includes("--write-evidence")){
       mkdirSync(dir,{recursive:true});
       writeFileSync(resolve(dir,name),body);
-    }else if(versionKey===liKey && !existsSync(resolve(dir,name))){
+    }else if([liKey,miKey].includes(versionKey) && !existsSync(resolve(dir,name))){
       // Candidate still needs its first independently inspected stable receipt.
       // Actual complete/prefix/negative Lean checks above are mandatory.
-      console.log(liKey,"new draft receipt generated under CI reports; no committed acceptance receipt yet");
+      console.log(versionKey,"new draft receipt generated under CI reports; no committed acceptance receipt yet");
     }else assert.equal(readFileSync(resolve(dir,name),"utf8"),body,versionKey+" ranked evidence drift");
   }
 }

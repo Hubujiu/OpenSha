@@ -10,6 +10,7 @@ const bundles="docs/tasks/hero-bundles/";
 const read=path=>JSON.parse(readFileSync(new URL(path,root),"utf8"));
 const resultLines=read(bundles+"ranked-result-lines.json");
 const history={
+  "msgs-2762-classic":[["2021 S1",939,"换上糜竺"]],
   "msgs-3990-classic":[["2018 第5赛季",406,"换上李通"],["2020 S1",736,"移除李通"]],
   "msgs-2153-classic":[["2019 第21赛季",665,"换上界荀彧"]],
   "msgs-1065-classic":[["2019 第21赛季",665,"换上界典韦"],["2019 第24赛季",717,"移除界典韦"]],
@@ -138,7 +139,7 @@ export function evidence(hero,run){
     .map(l=>l.address.skillId+"/"+l.address.branchId);
   const referenceSha256=art.referenceSha256??art.reference_sha256??null;
   const candidateSha256=art.localCandidateSHA256??art.layout_sha256??art.candidate_sha256??null;
-  const missing=["msgs-3990-classic","msgs-2153-classic","msgs-1065-classic","msgs-2048-classic","msgs-3521-classic","msgs-3525-classic","msgs-3998-classic","msgs-3833-classic","msgs-3807-classic","msgs-17464-classic"].includes(versionKey);
+  const missing=["msgs-2762-classic","msgs-3990-classic","msgs-2153-classic","msgs-1065-classic","msgs-2048-classic","msgs-3521-classic","msgs-3525-classic","msgs-3998-classic","msgs-3833-classic","msgs-3807-classic","msgs-17464-classic"].includes(versionKey);
   assert.ok((["msgs-2048-classic","msgs-1065-classic","msgs-2153-classic"].includes(versionKey)?referenceSha256==null:digest.test(referenceSha256))&&(missing?candidateSha256===null:digest.test(candidateSha256)));
   return {
     versionKey,mode:scenario.id,status:"开发中",accepted:false,enabledByDefault:false,

@@ -43,7 +43,13 @@ test("pairs · every enabled revision uses ABBA, private disjoint offers and the
     const g=m.state;
     expect(g.players[0].general?.versionKey).toBe(versionKey);
     expect(g.players.map(p=>p.team)).toEqual([0,1,1,0]);
-    expect(g.players.map(p=>p.hand.length)).toEqual([5,4,4,5]);
+    expect(g.players.map(p=>p.hand.length)).toEqual(versionKey==="msgs-2762-classic"?[8,4,4,5]:[5,4,4,5]);
+    if(versionKey==="msgs-2762-classic"){
+      expect(s12Keys.includes(versionKey)).toBe(false);
+      expect(g.players[0].maxHp).toBe(3);
+      expect(g.events.filter(e=>e.type==="skill" && e.origin?.versionKey===versionKey && e.origin.skillId==="sk-2773")).toHaveLength(1);
+      expect(g.players.every(p=>p.role===undefined)).toBe(true);
+    }
     expect(g.players.every(p=>!p.role && !p.partner)).toBe(true);
     expect(load(encode(m)).state).toEqual(g);
     expect(()=>restore(contest("pairs"),encode(m))).toThrow();

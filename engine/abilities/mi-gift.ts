@@ -7,6 +7,7 @@ import {heal} from "../damage.ts";
 import {owned,label,targetOption,omit} from "./jobs.ts";
 import {has} from "./loadout.ts";
 import {canGift} from "../ruleset/permissions.ts";
+import {pilotMode} from "../contest/pilot.ts";
 
 const mi="msgs-2762-classic";
 export const aidKey=mi+"/sk-2772";
@@ -16,7 +17,7 @@ function announce(g:Game,p:Player,opening:boolean){
 }
 export function miDeal(g:Game){
   const p=g.players.find(t=>t.general?.versionKey===mi);
-  if(p && has(p,mi+"/sk-2773")){
+  if(p && pilotMode(g,mi) && has(p,mi+"/sk-2773")){
     announce(g,p,true);
     draw(g,p,p.maxHp);
   }
@@ -31,7 +32,7 @@ function materials(g:Game,p:Player){
   return owned(p).filter(id=>canGift(g,p.seat,id));
 }
 export function canAid(g:Game,p:Player){
-  return p.general?.versionKey===mi && g.scenario.identity && has(p,aidKey) &&
+  return p.general?.versionKey===mi && pilotMode(g,mi) && has(p,aidKey) &&
     g.turn.seat===p.seat && g.turn.phase==="play" && !g.turn.flags.includes(aidKey) &&
     g.players.some(t=>t!==p && t.life==="alive") && possible(g,materials(g,p),13);
 }

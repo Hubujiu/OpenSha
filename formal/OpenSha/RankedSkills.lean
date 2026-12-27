@@ -307,12 +307,22 @@ def fengDepositCheck (s : Frame) (e : Entry) :=
       (ms.take i).any (fun k => k.id == m.id && k.dst == 2 &&
          (k.src == 3+4*a || k.src == 4+4*a)))
 
+-- 17 ordinary ABBA starting draws precede Mi Zhu's dynamic cap bonus.
+-- The observation follows the existing initial-deal schedule, not identity lord status.
+def miOpeningCheck (s : Frame) (e : Entry) :=
+  let t := e.next
+  let a := t.generals.idxOf "msgs-2762-classic"
+  if s.prompt != 1 || t.prompt == 1 || a >= t.people.length then true else
+  match t.people[a]? with
+  | none => false
+  | some p => ((t.transfers.drop 17).take p.cap).map (fun m => (m.src,m.dst)) == List.replicate p.cap (0,3+4*a)
+
 def aligned (s : Frame) : List Entry → List Contest.Replay.Step → Bool
   | [], [] => true
   | e :: es, t :: ts =>
     e.action.actor == t.actor && e.action.stamp == t.stamp &&
     (if s.prompt == 1 then t.pick == some e.action.choice else t.pick.isNone) &&
-    Kernel.authorizes s e.action && e.next.transfers == t.moves && slashDisposition s e && guojiaCheck s e && dianCheck s e && xunCheck s e && fengDepositCheck s e &&
+    Kernel.authorizes s e.action && e.next.transfers == t.moves && slashDisposition s e && guojiaCheck s e && dianCheck s e && xunCheck s e && fengDepositCheck s e && miOpeningCheck s e &&
     t.moves.all (fun m => !(m.src == 1 && Routing.kind m.dst == 3) ||
       -- PilotReplay.selection separately binds every dodge to the preceding
       -- physical response ticket, ballot index and eligible recipient.

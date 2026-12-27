@@ -1,0 +1,201 @@
+{
+  "unit_key": "msgs-2762",
+  "versionKey": "msgs-2762-classic",
+  "name": "糜竺",
+  "owner": "H1",
+  "batch": "C16 / 09",
+  "version": "经典",
+  "faction": "蜀",
+  "sex": "男",
+  "hp": 3,
+  "maxHp": 3,
+  "claim": "652d260c9bfb6eba0025252cb92d8f1200549317",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "source": "https://wiki.biligame.com/msgs/糜竺",
+  "revision": 26947,
+  "sourceUrl": "https://wiki.biligame.com/msgs/?curid=2762",
+  "sourceHtmlSha256": "92ca791ae90484b42c6a339b39e4deb66f66e41315720cdaf558dd43c2119359",
+  "targetModes": {
+    "identity": "身份 fa-check，四人隔离试点",
+    "ranked": "未列排位，无赛季资格证据，关闭",
+    "enabled": []
+  },
+  "history": "糜竺出身东海富户。刘备失去下邳，军中困乏，他拿出家财并调派人手相助。此后糜竺跟随刘备辗转各地，入蜀后官至安汉将军。",
+  "historyKind": "史事取材，原创叙述",
+  "skills": [
+    {
+      "skillId": "sk-2772",
+      "title": "资援",
+      "source": "https://wiki.biligame.com/msgs/资援",
+      "revision": 21577,
+      "role": "printed",
+      "cases": [
+        "[msgs-2762-classic-sk-2772] 资援 physical rank sum exactly thirteen, heal, cancel and replay"
+      ],
+      "identityEvent": true,
+      "playback": "缺音频，未验证"
+    },
+    {
+      "skillId": "sk-2773",
+      "title": "巨贾",
+      "source": "https://wiki.biligame.com/msgs/巨贾",
+      "revision": 19287,
+      "role": "printed",
+      "cases": [
+        "[msgs-2762-classic-sk-2773] 巨贾 opening once, dynamic cap, exact seat and mode"
+      ],
+      "identityEvent": true,
+      "playback": "缺音频，未验证"
+    }
+  ],
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-2762-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "选将后首次公开",
+      "workOrder": "msgs-2762-classic-intro",
+      "subtitle": "车马已到，何处最缺粮草？",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2762-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "阵亡确认",
+      "workOrder": "msgs-2762-classic-death",
+      "subtitle": "账册封好，莫欠了伙计的工钱。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2762-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "获胜名单确认",
+      "workOrder": "msgs-2762-classic-win",
+      "subtitle": "今日开仓，犒赏三军。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2762-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "落败名单确认",
+      "workOrder": "msgs-2762-classic-loss",
+      "subtitle": "家财散尽，还差一步。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2762-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "终局平局",
+      "workOrder": "msgs-2762-classic-draw",
+      "subtitle": "先核清往来，再定后事。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2762-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-2772"
+      },
+      "trigger": "资援公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-2762-classic-sk-2772",
+      "subtitle": "这笔钱正好，拿去疗伤。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2762-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-2773"
+      },
+      "trigger": "巨贾公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-2762-classic-sk-2773",
+      "subtitle": "仓中有余，行军才稳当。",
+      "approved": false,
+      "take": 1
+    }
+  ],
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:糜竺-经典形象.jpg",
+    "handoffSha256": "c77546325c1ba025872fc658d962e25da007dc159648181cb97317d0164784a1",
+    "referenceSha256": "c77546325c1ba025872fc658d962e25da007dc159648181cb97317d0164784a1",
+    "referenceBasis": "仅据 #19 文件交接摘要，未重取原图或核验改编权",
+    "license": "未取得改编分发权",
+    "portrait": null,
+    "layers": null,
+    "slot112x160": null,
+    "comparison": "未执行"
+  },
+  "recording": {
+    "authorized": false,
+    "files": [],
+    "clarity": "未试听",
+    "eventPlayback": "缺真实配音。来源、取消、隐私及读档不重播未作音频实测。"
+  },
+  "module": "engine/abilities/h109b.ts",
+  "test": "tests/h109b.test.ts",
+  "proof": "formal/H109B.lean",
+  "evidence": "../H1-09.md",
+  "evidenceCommit": "97c68651f5cce9104a2cf68338cc9642fa1eba40",
+  "trial": {
+    "versionKey": "msgs-2762-classic",
+    "seed": 0,
+    "owner": 2,
+    "steps": 78,
+    "result": "主忠",
+    "events": [
+      {
+        "at": 4,
+        "seq": 9,
+        "versionKey": "msgs-2762-classic",
+        "skillId": "sk-2773",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 25,
+        "seq": 60,
+        "versionKey": "msgs-2762-classic",
+        "skillId": "sk-2772",
+        "sourceId": "printed",
+        "branchId": "base"
+      }
+    ],
+    "saveSha256": "57c3f5bf8f01fd409a55dfcebf186751e68fb86b0a9c6d9cc8f7c936356828bc",
+    "traceSha256": "cc9739baa94a2a1f450a4c79bbda8cd4d5642a50152b58e4ed09c7e0bc0a1551"
+  },
+  "restore": "首次技能事件所在指令后与终局分别 encode / restore，完整状态相等，错场景拒绝",
+  "lean": "rules verify 四人经典身份局通过，仅核公开规则及内核账，不证明全部技能语义",
+  "pending": "巨贾开局与手牌上限、资援点数十三试验。额外阶段及动态上限组合待核。",
+  "integrated": "隔离试验，未注册",
+  "independent_review": "待复核",
+  "approved": false
+}
