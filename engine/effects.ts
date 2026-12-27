@@ -1,3 +1,4 @@
+import {resolveHuomoEvade} from "./responses.ts";
 import {finishChenReward} from "./abilities/chen-judge-ledger.ts";
 import {closeHuomoSlash} from "./abilities/h4c-zhong-huomo-active.ts";
 import {stepZhong} from "./abilities/h4c-zhong-zuoding.ts";
@@ -226,6 +227,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "chen": chenStep(g,e); break;
     case "zhong": stepZhong(g,e); break;
     case "huomoClose":closeHuomoSlash(g,e.token);break;
+    case "huomoEvade":resolveHuomoEvade(g,e.prompt,e.use);break;
     case "h4": h4Step(g,e); break;
     case "raidPay": case "raidAim": case "raidFinish":raidStep(g,e,scheduleRaid);break;
     case "loyalty": case "collectSlash":resolveLoyalty(g,e);break;

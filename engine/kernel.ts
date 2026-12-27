@@ -87,6 +87,9 @@ export function project(g: Game) {
   return {
     qing:qingView(g),
     pilot:{
+      huomoDemand:q&&g.players[q.actor]?.general?.versionKey==="msgs-2593-classic"?(q.kind==="play"?1:q.kind==="evade"?2:q.kind==="rescue"?4:0):0,
+      huomoTarget:q&&g.players[q.actor]?.general?.versionKey==="msgs-2593-classic"?(q.kind==="evade"?q.actor+1:q.kind==="rescue"?q.target+1:0):0,
+      huomoNeed:q?.kind==="evade"&&g.players[q.actor]?.general?.versionKey==="msgs-2593-classic"?(q.attack.needed??1):0,
       huomoActive:g.huomoActive?[g.huomoActive]:[],huomoIssued:g.huomoIssued??[],huomoClosed:g.huomoClosed??[],huomoHits:g.huomoHits??[],huomoEffects:g.huomoEffects??[],huomoResolved:g.huomoResolved===undefined?[]:[g.huomoResolved],
       mouReady:g.players.some(p=>p.general?.versionKey==="msgs-4647-classic"&&p.mouMarks!==undefined),
       mouMarks:g.players.find(p=>p.general?.versionKey==="msgs-4647-classic")?.mouMarks??0,
@@ -199,7 +202,7 @@ heroes.set("",0);
 const kejiOwners = new Set<string>(roster.filter(h=>h.skills.some(name=>name === "克己")).map(h=>h.name));
 const canSkip = (s:Frame) => kejiOwners.has(s.people[s.actor]?.general) && !s.flags.includes("usedAttack");
 export function checkOpening(s: Frame) {
-  requireRule(!s.pilot.huomoActive.length&&!s.pilot.huomoIssued.length&&!s.pilot.huomoClosed.length&&!s.pilot.huomoHits.length&&!s.pilot.huomoEffects.length&&!s.pilot.huomoResolved.length,"initial Huomo empty");
+  requireRule(!s.pilot.huomoActive.length&&!s.pilot.huomoIssued.length&&!s.pilot.huomoClosed.length&&!s.pilot.huomoHits.length&&!s.pilot.huomoEffects.length&&!s.pilot.huomoResolved.length&&!s.pilot.huomoDemand&&!s.pilot.huomoTarget&&!s.pilot.huomoNeed,"initial Huomo empty");
   requireRule(!s.pilot.mouReady&&!s.pilot.mouMarks&&!s.pilot.mouTickets.length,"initial Mou Cao ledger");
   requireRule(!s.pilot.xiaMask&&!s.pilot.xiaHarm&&!s.pilot.xiaHits.length,"initial Xia ledger");
   requireRule(!s.pilot.zhenExempt.length&&!s.pilot.zhenRemaining.length,"initial Zhen Ji ledger");

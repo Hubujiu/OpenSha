@@ -12,9 +12,9 @@ export type HuomoActiveName="杀"|"火杀"|"雷杀"|"桃"|"酒";
 export const isHuomoActive=(name:string|undefined):name is HuomoActiveName=>isHuomoSlash(name)||name==="桃"||name==="酒";
 export type HuomoPlan={actor:number;cost:number;revision:number;turn:number;prompt:Prompt["kind"];name:HuomoName;virtual:HuomoVirtual};
 export const huomoBudget=(actor:number,name:HuomoName)=>"huomo/"+actor+"/"+(name.endsWith("杀")?"杀":name);
-function ready(g:Game,p:Player){
+function ready(g:Game,p:Player,q:Prompt|null=g.prompt){
   return !!g.scenario.identity && !g.scenario.contest && !g.scenario.training && !g.draft && g.result===null &&
-    (p?.life==="alive" || (p?.life==="dying"&&g.prompt?.kind==="rescue"&&g.prompt.actor===p.seat&&g.prompt.target===p.seat)) && p.general?.versionKey===zhongHero.versionKey && has(p,huomoSkill.key);
+    (p?.life==="alive" || (p?.life==="dying"&&q?.kind==="rescue"&&q.actor===p.seat&&q.target===p.seat)) && p.general?.versionKey===zhongHero.versionKey && has(p,huomoSkill.key);
 }
 function demand(q:Prompt,actor:number):HuomoName[]{
   if(q.actor!==actor)return [];
@@ -36,7 +36,7 @@ function paySource(g:Game,p:Player,cost:number){
 // card legality (targets, attack budget, healing, etc.); no Action is registered.
 export function huomoForms(g:Game,actor:number,cost:number):HuomoName[]{
   const p=g.players[actor],q=g.prompt;
-  if(!q||!ready(g,p)||paySource(g,p,cost)===undefined)return [];
+  if(!q||g.huomoActive||!ready(g,p,q)||paySource(g,p,cost)===undefined)return [];
   return demand(q,actor).filter(name=>!g.turn.flags.includes(huomoBudget(actor,name)));
 }
 export function prepareHuomo(g:Game,actor:number,cost:number,name:HuomoName,revision:number):HuomoPlan|undefined{
@@ -65,9 +65,9 @@ function executePrice(g:Game,plan:HuomoPlan){
 
 export function moveHuomoCostOnFork(g:Game,plan:HuomoPlan,q:Prompt){
   const p=g.players[plan.actor];
-  if(g.revision!==plan.revision+1||g.prompt!==null||q.kind!=="play"||q.actor!==plan.actor||
-    plan.prompt!=="play"||plan.turn!==g.turn.number||g.turn.seat!==plan.actor||!isHuomoActive(plan.name)||
-    !ready(g,p)||paySource(g,p,plan.cost)===undefined||!demand(q,p.seat).includes(plan.name)||
+  if(g.revision!==plan.revision+1||g.prompt!==null||!["play","evade","rescue"].includes(q.kind)||q.actor!==plan.actor||
+    plan.prompt!==q.kind||plan.turn!==g.turn.number||q.kind==="play"&&(g.turn.seat!==plan.actor||!isHuomoActive(plan.name))||
+    g.huomoActive||!ready(g,p,q)||paySource(g,p,plan.cost)===undefined||!demand(q,p.seat).includes(plan.name)||
     g.turn.flags.includes(huomoBudget(p.seat,plan.name))||
     JSON.stringify(plan.virtual)!==JSON.stringify({kind:"huomo-virtual",actor:plan.actor,name:plan.name,family:"基本",suit:null,rank:null,materials:[],source:huomoSkill.key}))return;
   return executePrice(g,plan);

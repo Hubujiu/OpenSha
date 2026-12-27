@@ -291,7 +291,9 @@ export function applyCard(g: Game, u: Use) {
   if (t.life === "dead") return;
   if (u.rescuing) {
     const bonus = isLord(g,t) && has(t,"救援") && t !== p && !p.concealed && p.general?.faction === "吴";
+    const hp=t.hp,index=g.changes[t.seat].length;
     if (t.life === "dying") heal(g,t,(e.kind === "recover" ? e.amount + (u.bonus??0) : 1) + Number(bonus));
+    if(u.virtual)recordHuomoEffect(g,u,t.seat,"heal",Math.max(0,t.hp-hp),index);
     return;
   }
   if (u.judging) {

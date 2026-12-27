@@ -197,7 +197,7 @@ export type Action = { actor: Seat; at: number } & (
   | { type: "recast"; card: CardId }
   | { type: "end" }
   | { type: "discard"; card: CardId }
-  | { type: "respond"; card: CardId; as?: string; materials?: CardId[]; via?: "msgs-2468-classic/sk-2469" }
+  | { type: "respond"; card: CardId; as?: string; materials?: CardId[]; via?: "msgs-2468-classic/sk-2469" | "msgs-2593-classic/sk-2658" }
   | { type: "pass" }
 );
 
@@ -254,6 +254,7 @@ export type Effect =
   | { kind: "judge"; card: CardId }
   | { kind: "settle"; card: CardId }
   | { kind:"huomoClose";token:number }
+  | { kind:"huomoEvade";prompt:Extract<Prompt,{kind:"evade"}>;use:Use }
   | { kind: "target"; use: Use }
   | { kind: "validate"; use: Use }
   | { kind: "apply"; use: Use }
@@ -342,7 +343,7 @@ export type EventData =
   | { type: "phase" | "skip"; actor: Seat; phase: Phase }
   | { type: "draw" | "heal" | "shield" | "loseHp" | "gainMaxHp" | "loseMaxHp"; actor: Seat; amount: number }
   | { type: "play"; actor: Seat; card: CardId; target: Seat | null; as?: string; extra?: Seat[] }
-  | { type:"virtualPlay"|"virtualImmune"; actor:Seat; name:string; target:Seat|null; sourceId:string }
+  | { type:"virtualPlay"|"virtualImmune"|"virtualRespond"; actor:Seat; name:string; target:Seat|null; sourceId:string }
   | { type: "discard" | "broken" | "cancel" | "respond" | "recast" | "reveal" | "immune"; actor: Seat; card: CardId; as?: string }
   | { type: "judgement"; actor: Seat; card: CardId; revealed: CardId | null; hit: boolean }
   | { type: "link" | "flip"; actor: Seat; active: boolean }

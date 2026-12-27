@@ -1,4 +1,4 @@
-import {openHuomoActive,closeHuomoSlash} from "./abilities/h4c-zhong-huomo-active.ts";
+import {openHuomoUse,closeHuomoSlash} from "./abilities/h4c-zhong-huomo-active.ts";
 import {phaseZhong} from "./abilities/h4c-zhong-zuoding.ts";
 import {phaseSunLiu,endDiscardSunLiu} from "./abilities/h4c-sun-liu.ts";
 import {endHan,phaseHan} from "./abilities/h4b-han.ts";
@@ -47,7 +47,7 @@ import { askSupport,beginContestTurn, contestPhase, contestActivation } from "./
 import { checkScenario } from "./cards.ts";
 import type { Scenario, Seat } from "./cards.ts";
 import { resolveEffect } from "./effects.ts";
-import { answer } from "./responses.ts";
+import { beginHuomoEvade,answer } from "./responses.ts";
 import { commit } from "./use.ts";
 import { phases } from "./model.ts";
 import type { Action, Effect, Game, Phase, Player, Turn } from "./model.ts";
@@ -469,7 +469,7 @@ export function transition(previous: Game, input: Action) {
       else if (q.kind === "pick" && !qingAnswer(g,actor,action.index)) g.stack.push(...[...q.options[action.index].steps].reverse());
       break;
     case "play": {
-      const use=action.via==="msgs-2593-classic/sk-2658"?openHuomoActive(previous,g,action,q):{actor,card:action.card,target:action.target,extra:action.extra,as:action.as,materials:action.materials};
+      const use=action.via==="msgs-2593-classic/sk-2658"?openHuomoUse(previous,g,action,q):{actor,card:action.card,target:action.target,extra:action.extra,as:action.as,materials:action.materials};
       if(g.scenario.contest!=="pact" || !askSupport(g,use))commit(g,use);
       break;
     }
@@ -496,7 +496,14 @@ export function transition(previous: Game, input: Action) {
     case "respond":
     case "pass":
       if (q.kind === "play" || q.kind === "discard" || q.kind === "draft" || q.kind === "pick") throw new Error("Unexpected response");
-      answer(g, q, action.type === "pass" ? null : action);
+      if(action.type==="respond"&&action.via==="msgs-2593-classic/sk-2658"){
+        const use=openHuomoUse(previous,g,action,q);
+        if(q.kind==="evade")beginHuomoEvade(g,q,use);
+        else if(q.kind==="rescue"){
+          g.stack.push({kind:"rescue",source:q.source,target:q.target,seats:[actor,...q.rest]});
+          commit(g,use,false,actor,false);
+        }else throw Error("Unsupported Huomo response");
+      }else answer(g, q, action.type === "pass" ? null : action);
       break;
   }
   advance(g);

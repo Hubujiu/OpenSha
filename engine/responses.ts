@@ -1,3 +1,4 @@
+import {recordHuomoEffect,closeHuomoSlash} from "./abilities/h4c-zhong-huomo-active.ts";
 import {replyA} from "./abilities/h4a.ts";
 import {used14393} from "./abilities/msgs-14393.ts";
 import {offerZhouClassic} from "./abilities/zhou-classic.ts";
@@ -63,6 +64,20 @@ function defended(g: Game, q: Defense) {
       g.stack.push({ kind: "duel", source: q.actor, target: q.source, needed: has(g.players[q.actor], "无双") ? 2 : 1, card: q.card });
     }
   }
+}
+
+export function beginHuomoEvade(g:Game,q:Extract<Response,{kind:"evade"}>,use:Use){
+  if(!use.virtual||use.virtual.name!=="闪"||use.huomoToken===undefined||use.materials?.length!==0)throw Error("Invalid virtual evade");
+  emit(g,{type:"virtualRespond",actor:q.actor,name:"闪",target:q.actor,sourceId:use.virtual.source});
+  g.stack.push({kind:"huomoEvade",prompt:q,use});
+  dispatch(g,{point:"使用时",actor:q.actor,target:q.actor,as:"闪"});
+}
+export function resolveHuomoEvade(g:Game,q:Extract<Response,{kind:"evade"}>,use:Use){
+  if(use.huomoToken===undefined)throw Error("Missing virtual evade token");
+  recordHuomoEffect(g,use,q.actor,"evade",1,q.attack.needed??1);
+  closeHuomoSlash(g,use.huomoToken);
+  defended(g,q);
+  dispatch(g,{point:"使用结算结束后",actor:q.actor,target:q.actor,as:"闪"});
 }
 
 export function helped(g: Game, q: Request) {

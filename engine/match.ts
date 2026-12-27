@@ -78,7 +78,7 @@ function row(a:Action) {
     case "recast": return [a.at,a.actor,3,a.card];
     case "end": return [a.at,a.actor,4];
     case "discard": return [a.at,a.actor,5,a.card];
-    case "respond": return [a.at,a.actor,a.via?9:6,a.card,a.as??null,a.materials??null];
+    case "respond": return [a.at,a.actor,a.via==="msgs-2593-classic/sk-2658"?11:a.via?9:6,a.card,a.as??null,a.materials??null];
     case "pass": return [a.at,a.actor,7];
   }
 }
@@ -94,8 +94,9 @@ function unpack(v:unknown):Action {
     case 3:return {at,actor,type:"recast",card};
     case 4:return {at,actor,type:"end"};
     case 5:return {at,actor,type:"discard",card};
+    case 11:
     case 9:
-    case 6:return {at,actor,type:"respond",...(tag===9?{via:"msgs-2468-classic/sk-2469" as const}:{}),card,as:target??undefined,materials:as??undefined};
+    case 6:return {at,actor,type:"respond",...(tag===11?{via:"msgs-2593-classic/sk-2658" as const}:tag===9?{via:"msgs-2468-classic/sk-2469" as const}:{}),card,as:target??undefined,materials:as??undefined};
     case 7:return {at,actor,type:"pass"};
     default: throw new Error("Invalid command kind");
   }

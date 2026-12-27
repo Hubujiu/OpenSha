@@ -2,15 +2,21 @@ import type {Frame,Command} from "../kernel.ts";
 import {catalog} from "../generated.ts";
 import {deck,hand,gear} from "../movement.ts";
 import type {HuomoReceipt} from "./h4c-zhong-huomo-active.ts";
-const same=(a:HuomoReceipt,b:HuomoReceipt)=>a.actor===b.actor&&a.target===b.target&&a.cost===b.cost&&a.name===b.name&&a.turn===b.turn&&a.token===b.token&&a.src===b.src;
+const same=(a:HuomoReceipt,b:HuomoReceipt)=>a.actor===b.actor&&a.target===b.target&&a.cost===b.cost&&a.name===b.name&&a.mode===b.mode&&a.need===b.need&&a.turn===b.turn&&a.token===b.token&&a.src===b.src;
 const slash=(name:string)=>["杀","火杀","雷杀"].includes(name);
 const budget=(actor:number,name:string)=>"huomo/"+actor+"/"+(slash(name)?"杀":name);
 const natural=(x:number)=>Number.isSafeInteger(x)&&x>=0;
 export function huomoSource(s:Frame,c:Command){
-  const p=s.people[s.actor],id=c.costs[0],raw=catalog[id];
-  return c.choice===2658&&c.kind===2&&s.prompt===3&&s.phase===3&&s.actor===s.owner&&c.actor===s.actor&&
-    p?.general==="msgs-2593-classic"&&p.life===0&&c.costs.length===1&&!!raw&&raw[1]!==0&&raw[2]%2===0&&
-    (p.hand.includes(id)||p.equipment.includes(id))&&["杀","火杀","雷杀","桃","酒"].includes(c.name)&&(slash(c.name)?c.targets.length===1&&c.targets[0]!==s.actor&&s.people[c.targets[0]]?.life===0:c.targets.length===0)&&!s.flags.includes(budget(s.actor,c.name))&&!s.pilot.huomoActive.length;
+  const p=s.people[s.actor],id=c.costs[0],raw=catalog[id],d=s.pilot.huomoDemand,target=s.pilot.huomoTarget-1;
+  if(c.choice!==2658||c.actor!==s.actor||p?.general!=="msgs-2593-classic"||c.costs.length!==1||!raw||raw[1]===0||raw[2]%2!==0||
+    !(p.hand.includes(id)||p.equipment.includes(id))||s.flags.includes(budget(s.actor,c.name))||s.pilot.huomoActive.length)return false;
+  if(c.kind===2)return d===1&&p.life===0&&s.prompt===3&&s.phase===3&&s.actor===s.owner&&
+    ["杀","火杀","雷杀","桃","酒"].includes(c.name)&&(slash(c.name)?c.targets.length===1&&c.targets[0]!==s.actor&&s.people[c.targets[0]]?.life===0:c.targets.length===0);
+  if(c.kind!==6||s.prompt!==5||c.targets.length)return false;
+  if(d===2)return s.demand===1&&p.life===0&&target===s.actor&&s.pilot.huomoNeed>0&&c.name==="闪";
+  if(d===4)return s.demand===4&&target===s.patient&&s.people[target]?.life===1&&
+    (p.life===0||p.life===1&&target===s.actor)&&(c.name==="桃"||c.name==="酒"&&target===s.actor);
+  return false;
 }
 export function huomoPrice(s:Frame,c:Command,m:Frame["transfers"][number]){
   if(!huomoSource(s,c))return false;
@@ -26,7 +32,8 @@ export function huomoLedger(s:Frame,t:Frame,c:Command){
     const id=c.costs[0],price=t.transfers.filter(m=>huomoPrice(s,c,m));
     if(price.length!==1)return false;
     const r=t.pilot.huomoIssued[0];
-    if(r.actor!==c.actor||r.target!==(c.targets[0]??c.actor)||r.cost!==id||r.name!==c.name||r.turn!==s.turn||r.token!==c.stamp||
+    const mode=c.kind===2?"active":s.pilot.huomoDemand===2?"evade":"rescue",target=c.kind===2?(c.targets[0]??c.actor):s.pilot.huomoTarget-1;
+    if(r.actor!==c.actor||r.target!==target||r.cost!==id||r.name!==c.name||r.mode!==mode||r.need!==(mode==="evade"?s.pilot.huomoNeed:0)||r.turn!==s.turn||r.token!==c.stamp||
       r.src!==price[0].src||t.turn===s.turn&&!t.flags.includes(budget(c.actor,c.name))||t.receipts.some(x=>x.id===id))return false;
     active=r;
   }else if(t.pilot.huomoIssued.length)return false;
@@ -43,8 +50,9 @@ export function huomoLedger(s:Frame,t:Frame,c:Command){
     if(!active||e.token!==active.token||e.actor!==active.actor||e.target!==active.target||effectKeys.has(key)||!natural(e.index)||!natural(e.amount)||resolved!==undefined)return false;
     if(e.kind==="heal"){
       const p=t.people[e.target],d=p?.changes[e.index];
-      if(active.name!=="桃"||!p||e.amount>0&&(!d||d.kind!==2||d.amount!==e.amount)||e.amount===0&&(p.hp!==p.cap||d?.kind===2))return false;
-    }else if(e.kind==="wine"){if(active.name!=="酒"||e.amount!==1||t.modes[e.index]!==5)return false;}
+      if(!(active.name==="桃"||active.name==="酒"&&active.mode==="rescue")||!p||e.amount>0&&(!d||d.kind!==2||d.amount!==e.amount)||e.amount===0&&(p.hp!==p.cap||d?.kind===2))return false;
+    }else if(e.kind==="wine"){if(active.name!=="酒"||active.mode!=="active"||e.amount!==1||t.modes[e.index]!==5)return false;}
+    else if(e.kind==="evade"){if(active.name!=="闪"||active.mode!=="evade"||e.amount!==1||e.index!==active.need||!e.index)return false;}
     else return false;
     effectKeys.add(key);resolved=e.token;
   }

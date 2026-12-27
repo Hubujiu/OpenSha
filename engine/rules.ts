@@ -560,6 +560,7 @@ export function legalActions(g: Game): Action[] {
     for(const card of discardOptions(g,p).choices) list.push({ ...stamp, type: "discard", card });
   } else {
     list.push(...responses(g, q));
+    if(q.kind==="evade"||q.kind==="rescue")for(const cost of [...p.hand,...Object.values(p.equipment)])for(const as of huomoForms(g,p.seat,cost))if(canRespond(q,def(g,{card:cost,as})))list.push({...stamp,type:"respond",card:cost,as,via:huomoSkill.key});
     if(canDeclare(g,q))list.push({...stamp,type:"activate",name:"蛊惑"});
     if ((q.kind === "duel" || q.kind === "evade" || q.kind === "borrow") && assistants(g, q).length) {
       list.push({ ...stamp, type: "activate", name: q.kind === "evade" ? "护驾" : "激将" });
