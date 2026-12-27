@@ -4,7 +4,7 @@
 
 ## 已确认的方向
 
-以[孙尚香疾跑稿](../../.agents/skills/opensha-art/references/studio-sun.png)校对低噪点、人物立体感和跟拍虚化。以[白发女将](../../.agents/skills/opensha-art/references/breakout-preview.png)观察头饰、手臂和弯刀如何跨越纸边。原角色的脸、视角、动作、兵器尺度、前后遮挡和背景事件均以各自原图为准。
+新武将、转绘和修稿都以[孙尚香疾跑定稿](../../.agents/skills/opensha-art/references/studio-sun.png)校对低噪点、人物立体感和跟拍虚化。有原画时，先输入角色原画，再输入孙尚香定稿。保留原角色的脸、视角、动作、兵器尺度、前后遮挡和背景事件。[白发女将](../../.agents/skills/opensha-art/references/layout/breakout-preview.png)只帮助目检越框位置，纸牌截图只供检查界面。
 
 - 皮肤、布料和甲片用连续明暗表现体积，眼睫、握点、发束与锋刃保留清晰边缘。先看脸，再看环境。
 - 内框和画布外沿分开验收。前景可以越过纸边，背景和倒影止于纸边。框线遇到人物就中断。端点应落在画布内，原来就在画外的长杆按语义处理。
