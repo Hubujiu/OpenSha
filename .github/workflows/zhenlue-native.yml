@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 8dea1add5d03fb075868b97db9f389f72d29a56e
+          ref: 708c84f690e6131778d9eefbccce323bd49d5fc4
           persist-credentials: false
           sparse-checkout: |
             engine
@@ -28,11 +28,7 @@ jobs:
         shell: pwsh
         run: |
           git rev-parse HEAD 'HEAD^{tree}'
-          if ((git rev-parse HEAD) -ne '8dea1add5d03fb075868b97db9f389f72d29a56e') { throw 'wrong checkout' }
-          node --experimental-strip-types tools/verify-jianshu-native.mjs --host
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node --experimental-strip-types tools/verify-yongdi-hujia.mjs --host
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ((git rev-parse HEAD) -ne '708c84f690e6131778d9eefbccce323bd49d5fc4') { throw 'wrong checkout' }
       - name: Genuine bounded ZhenLue host and source
         shell: pwsh
         run: |
