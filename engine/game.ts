@@ -44,6 +44,7 @@ function begin(g: Game, seat: Seat, extra = false) {
   tick(g,extra ? "extra" : "normal",seat);
   if (p.life === "dead") return;
   if(g.sky)clearSky(g,p);
+  delete g.players[g.turn.seat].breaches;
   const anchor = g.turn.anchor;
   g.turn = turn(seat, g.turn.number + 1, g.turn.round || 1);
   g.turn.extra = extra;
@@ -238,6 +239,7 @@ export function createGame(scenario: Scenario, seed: number): Game {
   };
   if(scenario.training)for(const p of players){
     if(has(p,"怀橘"))p.oranges=3;
+    if(has(p,"狂暴"))p.rage=2;
     if(has(p,"结营"))p.linked=true;
   }
   prepareDraft(g);
@@ -257,6 +259,7 @@ function fork(g: Game): Game {
     ...(g.hits?{hits:[]}:{}),
     ...(g.settledHits?{settledHits:[]}:{}),
     ...(g.tokens?{tokens:[]}:{}),
+    ...(g.ragePaid?{ragePaid:undefined}:{}),
     ...(g.patterns?{patterns:[]}:{}),
     ...(g.verdictAt!=null?{verdictAt:undefined}:{}),
     ...(g.thresholds?{thresholds:{}}:{}),

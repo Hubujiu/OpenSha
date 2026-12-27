@@ -1,4 +1,5 @@
 import OpenSha.Injury
+import OpenSha.Rage
 import OpenSha.Contest
 import OpenSha.Endowment
 import OpenSha.Defiance
@@ -122,6 +123,7 @@ theorem no_revival {c : Defiance.Evidence} {a b : Body} (h : follows c a b) (dea
   · exact Endowment.no_revival (by simp [Body.vitals,dead]) eq
 
 structure Snapshot where
+  rage : Option Rage.Book
   hits : List Injury.Hit
   waitingHits : List Injury.Hit
   settledHits : List Injury.Hit
@@ -309,9 +311,29 @@ def rotation (before : Option Snapshot) (t : Snapshot) :=
     p.name != "刘备·神" ||
       Fury.transition ((old.map Body.yin).getD false) p.yin (t.rotated == some i) p.changes
 
+def rageOwner (s : Snapshot) := s.seats.zipIdx.find? (fun (p,_) => p.name == "吕布·神")
+
+def rageOpening (s : Snapshot) :=
+  match rageOwner s, s.rage with
+  | none,none => true
+  | some (_,i),some b => Rage.initial i b
+  | _,_ => false
+
+def ragePaid (s : Snapshot) (e : Step) :=
+  let t := e.next
+  match rageOwner s, s.rage, t.rage with
+  | none,none,none => true
+  | some (p,i),some a,some b => t.seats[i]?.any fun (q : Body) =>
+    let revoked := q.silenced || q.life == 2
+    let c : Rage.Context := ⟨i,s.actor,s.active,s.turn == t.turn,t.result != 0,revoked,
+      p.resent || q.resent,s.seats.map (fun (x : Body) => x.life == 0),s.locations,e.moves,q.changes,t.settledHits⟩
+    Rage.menu b t.actor t.active t.locations (!revoked && !(q.resent && q.hp == 1)) &&
+      Rage.transition c a b
+  | _,_,_ => false
+
 def opening (r : Record) :=
   let s := r.initial
-  s.hits.isEmpty && s.waitingHits.isEmpty && s.settledHits.isEmpty &&
+  rageOpening s && s.hits.isEmpty && s.waitingHits.isEmpty && s.settledHits.isEmpty &&
   rotation none s && camping s s r.initialMoves none && s.sky.isNone && (s.seats.zipIdx.all fun (p,i) =>
     p.name != "诸葛亮·神" || s.locations.count (Attachments.slot i) == 7) &&
     s.fate.isNone && s.verdictAt.isNone && s.queued == 0 && s.seats.all (·.nightmares == 0) &&
@@ -413,7 +435,8 @@ def injuries (s t : Snapshot) :=
     Injury.balance (s.waitingHits ++ t.hits) t.waitingHits t.settledHits (t.result != 0)
 
 def constraints (s : Snapshot) (e : Step) :=
-  sky s e && sacrifice s e && camping s e.next e.moves s.camp && rotation (some s) e.next && injuries s e.next
+  sky s e && sacrifice s e && camping s e.next e.moves s.camp && rotation (some s) e.next &&
+    injuries s e.next && ragePaid s e
 
 def abilities (s : Snapshot) (e : Step) :=
   loss s e.next && declarations s e && borrowed s e.next && patternsPaid s e && sentence s e
@@ -476,7 +499,8 @@ theorem ability_steps {s : Snapshot} {e : Step} (h : accepts s e) :
     ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp h).2).1
 
 theorem constraint_steps {s : Snapshot} {e : Step} (h : accepts s e) :
-    sky s e ∧ sacrifice s e ∧ camping s e.next e.moves s.camp ∧ rotation (some s) e.next ∧ injuries s e.next := by
+    sky s e ∧ sacrifice s e ∧ camping s e.next e.moves s.camp ∧ rotation (some s) e.next ∧
+      injuries s e.next ∧ ragePaid s e := by
   simpa only [constraints,Bool.and_eq_true,and_assoc] using
     ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp h).2).2
 
@@ -490,7 +514,10 @@ theorem rotation_checked {s : Snapshot} {e : Step} (h : accepts s e) :
     rotation (some s) e.next := (constraint_steps h).2.2.2.1
 
 theorem injury_checked {s : Snapshot} {e : Step} (h : accepts s e) :
-    injuries s e.next := (constraint_steps h).2.2.2.2
+    injuries s e.next := (constraint_steps h).2.2.2.2.1
+
+theorem rage_checked {s : Snapshot} {e : Step} (h : accepts s e) :
+    ragePaid s e := (constraint_steps h).2.2.2.2.2
 
 theorem heavy_cost {s : Snapshot} {e : Step} {i : Nat} {a b : Body} {p : Patterns.Cost}
     (ok : accepts s e) (member : ((a,b),i) ∈ (s.seats.zip e.next.seats).zipIdx)

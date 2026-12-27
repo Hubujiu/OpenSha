@@ -1,4 +1,4 @@
-import { has } from "./abilities/loadout.ts";
+import { has,suppressedArmor } from "./abilities/loadout.ts";
 import type { CardId, Slot } from "./cards.ts";
 import type { EventData, Game, Option, Player, Trace, Use } from "./model.ts";
 import { attached, deck, trash, table, gear, delay, hand, stored, move, receive, discard } from "./movement.ts";
@@ -137,7 +137,7 @@ export function detach(g: Game, p: Player, card: CardId, first=true,reason?:"dis
     p.storage = [];
   }
   dispatch(g,{point:"离开装备区后",actor:p.seat,card});
-  if (g.scenario.cards[card].name === "白银狮子" && p.hp < p.maxHp) {
+  if (g.scenario.cards[card].name === "白银狮子" && p.hp < p.maxHp && !suppressedArmor(g,p)) {
     g.stack.push({ kind: "heal", actor: p.seat, amount: 1 });
   }
   return gear(p.seat);

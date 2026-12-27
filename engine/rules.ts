@@ -2,7 +2,7 @@ import { dragonForms } from "./abilities/soul.ts";
 import { aliases } from "./generated.ts";
 import { barred } from "./abilities/vows.ts";
 import { allowed,canGift,discardPlan,hasHandRules,aliasOf,permissions,inRange,rangeModified,decide } from "./ruleset/permissions.ts";
-import { learned,has } from "./abilities/loadout.ts";
+import { learned,has,suppressedArmor } from "./abilities/loadout.ts";
 import { afterPayment, statQuery, activeName, activeRules, distanceQuery, listens, snapshot } from "./ruleset/core.ts";
 import type { Card, Scenario, Seat, Slot } from "./cards.ts";
 import { isBlack } from "./cards.ts";
@@ -44,6 +44,7 @@ export function canInstigate(g: Game, owner: Seat, attacker: Seat, target: Seat)
 }
 export function item(g: Game, p: Player, slot: Slot) {
   const id = p.equipment[slot];
+  if(slot==="armor" && suppressedArmor(g,p))return;
   if(slot==="armor" && id==null && g.scenario.training && has(p,"八阵"))return "八卦阵";
   return id == null ? undefined : g.scenario.cards[id].name;
 }
