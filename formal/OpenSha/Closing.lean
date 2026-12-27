@@ -181,6 +181,8 @@ def jStable (s t : Frame) (c : Command) : Prop :=
 def jCoexist (s t : Frame) : Prop :=
   (qStage s ∨ qStage t) → jToken s = 0 ∧ jToken t = 0
 
+instance (s : Frame) (c : Command) : Decidable (jRetry s c) := by unfold jRetry; infer_instance
+
 def Required (s t : Frame) (c : Command) : Prop :=
   qFields s = true ∧ qFields t = true ∧ qLedger s t c ∧ qInitial s t ∧
   jCoexist s t ∧
@@ -203,7 +205,6 @@ instance (s t : Frame) (c : Command) : Decidable (qAnswer s t c) := by unfold qA
 instance (s t : Frame) (c : Command) : Decidable (qLedger s t c) := by unfold qLedger; infer_instance
 instance (s t : Frame) : Decidable (qInitial s t) := by unfold qInitial; infer_instance
 instance (s t : Frame) (c : Command) : Decidable (qStable s t c) := by unfold qStable Past; infer_instance
-instance (s : Frame) (c : Command) : Decidable (jRetry s c) := by unfold jRetry; infer_instance
 instance (s t : Frame) (c : Command) : Decidable (jAnswer s t c) := by unfold jAnswer Force; infer_instance
 instance (s t : Frame) (c : Command) : Decidable (jStable s t c) := by unfold jStable Past; infer_instance
 instance (s t : Frame) : Decidable (jCoexist s t) := by unfold jCoexist; infer_instance
