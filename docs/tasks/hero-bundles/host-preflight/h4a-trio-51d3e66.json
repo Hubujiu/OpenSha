@@ -1,0 +1,114 @@
+{
+  "schema": "opensha-host-preflight/1",
+  "kind": "host-only",
+  "candidateCommit": "51d3e6624b331b6d195935b35f23657c9b4cf69e",
+  "candidateTree": "9d2c98c03977730a5dda12c862d29e5a66cdbd8c",
+  "baseline": "a21ac40060d658e16c573fac8dbe2fbb87ddd7c7",
+  "previousCandidates": [
+    "329da9288d3f150d1ba6f36c2c6b5c01da677dc0",
+    "903908be52a617ef15fe0532cf1d97cce89e268c"
+  ],
+  "priorReceipts": [
+    "fa9ac2f5593b1dc944a58749d6a0d2993f475a69",
+    "81f5eb7284174d28c132fe6c11380b0d6aa65c57"
+  ],
+  "workflowCommit": "db3626c61f1b03189052c2bb8c68faf45b1e8c4c",
+  "wrapperCommit": "2fb0547006846b771b5b43554c658e3e1034fd27",
+  "runId": 52150399837,
+  "jobId": 161259740468,
+  "status": "success",
+  "hostMilliseconds": 4342,
+  "driverMilliseconds": {
+    "pair": 2055,
+    "man": 2286
+  },
+  "lean": "not-run",
+  "sourceBindingCommit": "6e3cedd64b03d1ba3bad9a8e7b3745129b1af497",
+  "sourceBindingBlobs": {
+    "engine/abilities/h4a-guo-binding.ts": "449a478bf2c73df90420e9a9b81dd6f4e2d3c883",
+    "engine/abilities/h4a-cao-binding.ts": "5ee1d1828ddaa4d657f24592f8cbb32ce6cfac7c",
+    "engine/abilities/h4a-man-binding.ts": "79a6fddcd437ac0dcc66c6cf8efc42d343ed1a78"
+  },
+  "matches": [
+    {
+      "version": "msgs-2846-classic",
+      "revision": 33756,
+      "seed": 1,
+      "steps": 249,
+      "result": "内奸",
+      "branches": {
+        "draw": 4
+      },
+      "midRestores": 4,
+      "saveSHA": "976607ea3a97be42a9372e0a1876244cb20b9e0a2438ab0e9ca9e5d8dfe78bc8",
+      "traceSHA": "5eecb4987ce5533ab328112869dd79a4ec3d58be019c6e45d8d87a3822b37a10"
+    },
+    {
+      "version": "msgs-1642-classic",
+      "revision": 26191,
+      "seed": 0,
+      "steps": 245,
+      "result": "主忠",
+      "branches": {
+        "store": 9,
+        "reduce": 9
+      },
+      "midRestores": 36,
+      "saveSHA": "3e262ad1022795239d692d517eac1306f3bc2bca1413a4a042a9cb4c6a20c953",
+      "traceSHA": "d3f0a422801d0d3b2b18dd10614e674baa615e8a3b9d33673547e533d33bb8ad"
+    },
+    {
+      "version": "msgs-3300-classic",
+      "revision": 21351,
+      "seed": 1,
+      "variant": 1,
+      "steps": 218,
+      "result": "主忠",
+      "origins": 13,
+      "midRestores": 47,
+      "saveSHA": "3d34d405a04e853fad18809650665b236d79694afea238d7f53846b3863c1ba4",
+      "traceSHA": "8559790769b4626c7625f94a9c62ca6fda6f819b38909ef824928e774c1deb48"
+    },
+    {
+      "version": "msgs-3300-classic",
+      "revision": 21351,
+      "seed": 2,
+      "variant": 0,
+      "steps": 198,
+      "result": "主忠",
+      "origins": 10,
+      "midRestores": 38,
+      "saveSHA": "ec84fd98a4a2863da8b3ba69fe5e785e431878284b8f878a9785bd56ed325a72",
+      "traceSHA": "0a43209ca68eb3b634984cb6ee0e5d14b345d9ed1a01a6e817f22b8f58ed8ba6"
+    }
+  ],
+  "identicalPriorRows": true,
+  "totalSteps": 910,
+  "midRestores": 125,
+  "manBranches": {
+    "sk-3301/flip": 10,
+    "sk-3302/heal": 6,
+    "sk-3301/discard": 6,
+    "sk-3302/discard": 1
+  },
+  "hostMutationRejects": [
+    "wrong-code-4",
+    "wrong-code-5",
+    "wrong-code-6",
+    "wrong-source",
+    "missing-flip"
+  ],
+  "accepted": false,
+  "checks": [
+    "new exact source binding blob matches independent source-only commit",
+    "all 4 actual replay evidence records, including full save and trace hashes, exactly equal previous independent host runs",
+    "actual classic identity draft, public skill branches, private prompts, stale action and restores",
+    "five actual Man Chong host certify rejects",
+    "temporary wrapper removed and candidate source unchanged"
+  ],
+  "limitations": [
+    "Host-only; Lean proof, directed NSH tests and typecheck excluded from this job.",
+    "All expected Lean negative traces written but no Lean verdict asserted.",
+    "Artwork rights, voice rights, actual playback, independent acceptance and current ranked eligibility remain pending."
+  ]
+}
