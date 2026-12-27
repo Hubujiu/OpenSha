@@ -1,3 +1,5 @@
+import {huang} from "./abilities/h207-binding.ts";
+import {guo,bique} from "./abilities/guo-binding.ts";
 import {commandHero,musterSkill,loyalty} from "./abilities/pilot-contract.ts";
 import {deathKey,pang} from "./abilities/msgs-2200.ts";
 import {rongKey,zhangNi} from "./abilities/rong-binding.ts";
@@ -30,7 +32,8 @@ function material(s: Frame, p: Person, c: Command): boolean {
   if (c.costs.length !== 1) return false;
   const i = c.costs[0];
   const [raw,group,ink] = catalog[i];
-  const name=p.general===zhangNi && p.hp===1 && raw==="闪"?"杀":held(p,i) && s.book.some(r=>r.point==="@cardName")?
+  const name=p.general===huang && !equipped(p) && (raw==="火杀" || raw==="雷杀")?"杀":
+    p.general===zhangNi && p.hp===1 && raw==="闪"?"杀":held(p,i) && s.book.some(r=>r.point==="@cardName")?
     aliasOf(s.book,rulesView(s),s.actor,{name:raw,family:families[group]}):raw;
   if(c.kind===3)return !c.name && held(p,i) && name==="铁索连环";
   const suit=s.book.some(r=>r.point==="@suit")?
@@ -135,6 +138,7 @@ function activate(s: Frame, p: Person, name: string) {
       return distanceQuery(s.book,v,s.actor,t,base)<=(catalog[weapon(p)??-1]?.[5]??1);
     });
   }
+  if(name===bique)return has(p,name) && p.general===guo && s.actor===s.owner && s.people.some(t=>t!==p && t.life===0);
   if(name===rongKey)return p.general===zhangNi && s.actor===s.owner && s.people.some(t=>t!==p && t.life===0);
   if(name===grantKey){
     if(p.general!==peiXiu.versionKey || s.actor!==s.owner)return false;

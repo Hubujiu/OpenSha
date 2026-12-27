@@ -1,3 +1,4 @@
+import {recordGuoDiscard} from "./abilities/msgs-17464.ts";
 import { has,suppressedArmor } from "./abilities/loadout.ts";
 import type { CardId, Slot } from "./cards.ts";
 import type { EventData, Game, Option, Player, Trace, Use } from "./model.ts";
@@ -29,6 +30,7 @@ export function randomIndex(g: Game, length: number) {
 }
 
 export function emit(g: Game, data: EventData) {
+  if(g.guo && data.type==="discard")recordGuoDiscard(g,g.guo,data.actor,data.card);
   if(g.scenario.training && data.type==="discard" && data.actor===g.turn.seat)g.turn.threw=true;
   // A trusted face-down payment is not identified by the public log.
   if(g.veil && "card" in data && data.card===g.veil.card)data={...data,card:g.veil.face};

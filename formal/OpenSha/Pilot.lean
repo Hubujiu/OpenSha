@@ -263,9 +263,95 @@ def pangStep (s : Frame) (e : Entry) :=
           t.transfers.take paid.length == paid
     else next == 0 && !["pangPay","pangAim","pangReply"].contains t.pilot.tag
 
+-- Private plan choices do not move a card or change a public hand. They
+-- cannot be skipped, reordered, answered by the rider or silently forged.
+def mountedStep (s : Frame) (e : Entry) :=
+  let t := e.next
+  let tag := s.pilot.tag
+  let next := t.pilot.tag
+  let ma := "msgs-3521-classic"
+  let bow := "msgs-3525-classic"
+  let rider := s.generals[s.actor]? == some ma
+  let choice := s.prompt == 2 && e.action.kind == 0 && s.count == 2
+  let after := !["tiePlan","tieDefend"].contains next
+  if tag == "tieOffer" then rider && choice &&
+    (if e.action.choice == 0 then next == "tiePlan" && t.actor == s.actor && privateStep s t else after)
+  else if tag == "tiePlan" then rider && choice && next == "tieDefend" &&
+    t.actor != s.actor && privateStep s t
+  else if tag == "tieDefend" then !rider && choice && after && s.generals.contains ma
+  else if tag == "bowOffer" then
+    s.generals[s.actor]? == some bow && choice && after &&
+      (if e.action.choice == 0 then (t.transfers.filter fun m => m.src == 0 && m.dst == 2).length <= 3
+       else t.transfers.all (fun m => m.src != 0 || m.dst != 2))
+  else after
+
 def walk (s : Frame) (tickets : Tickets) : List Entry → Bool
   | [] => true
-  | e :: es => commandStep s e && pangStep s e && raidStep s e && loyaltyStep s e tickets && walk e.next (issue s e tickets) es
+  | e :: es => mountedStep s e && commandStep s e && pangStep s e && raidStep s e && loyaltyStep s e tickets && walk e.next (issue s e tickets) es
 
-def check (s : Frame) (es : List Entry) := walk s [] es
+def biqueName (i : Nat) :=
+  let name := Deck.face i
+  if name == "火杀" || name == "雷杀" then "杀" else name
+
+-- Carry the target and ordered private selections through the trace. The
+-- receiver's hand is sampled before the batch, never between its cards.
+def biqueWalk (s : Frame) (target : Nat) (ids : List Nat) : List Entry → Bool
+  | [] => true
+  | e :: es =>
+    let t := e.next
+    let key := "msgs-17464-classic/sk-17496"
+    let tag := s.pilot.tag
+    let n := e.action.choice
+    let own := s.actor == s.owner && s.generals[s.actor]? == some "msgs-17464-classic"
+    let keep := privateStep s t
+    let handAt := fun i : Nat => (s.people[i]?.map (·.hand)).getD []
+    let held := (handAt target).map biqueName
+    let opts := (handAt s.owner).filter fun i => !ids.contains i && !held.contains (biqueName i)
+    let seats := (available s (fun _ => true)).filter (· != s.owner)
+    let selected := tag == "guoGift" && n < opts.length
+    let valid :=
+      if e.action.kind == 1 && e.action.name == key then own && keep && t.pilot.tag == "guoView"
+      else if tag == "guoView" then
+        own && keep && s.count == seats.length + 1 &&
+          if n == seats.length then !t.flags.contains key && t.pilot.tag == ""
+          else t.flags.contains key && t.pilot.tag == "guoGift"
+      else if tag == "guoGift" then
+        own && s.flags.contains key && s.count == opts.length + (if ids.isEmpty then 1 else 2) &&
+          if selected then keep && t.pilot.tag == "guoGift"
+          else if n == opts.length && !ids.isEmpty then
+            t.pilot.tag == "guoRefill" && t.transfers.map (·.id) == ids &&
+              t.transfers.all (fun m => m.src == hand s.owner && m.dst == hand target)
+          else keep && t.pilot.tag == ""
+      else if tag == "guoRefill" then
+        let count := (ids.map biqueName).eraseDups.length - (handAt s.owner).length
+        own && s.count == 2 && t.pilot.tag == "" &&
+          (t.transfers.filter (fun m => m.src == 0 && m.dst == hand s.owner)).length ==
+            (if n == 0 then min count (s.draw.length + s.discard.length) else 0)
+      else !["guoView","guoGift","guoRefill"].contains t.pilot.tag
+    valid && biqueWalk t (if tag == "guoView" then seats[n]?.getD 0 else target)
+      (if tag == "guoView" then [] else if selected then ids ++ [opts[n]?.getD 0] else ids) es
+
+def guoWalk (s : Frame) (cards : List Nat) : List Entry → Bool
+  | [] => true
+  | e :: es =>
+    let t := e.next
+    let fresh := t.transfers.filter fun m => e.action.kind != 3 && m.dst == 1 && (m.src == hand s.owner || m.src == hand s.owner + 1)
+    let valid := if s.pilot.tag == "guoReturn" then
+      s.generals[s.actor]? == some "msgs-17464-classic" && s.phase == 5 && s.prompt == 2 &&
+      e.action.kind == 0 && s.count == s.pilot.returns.length + 1 &&
+      s.pilot.returns.all (fun id => cards.contains id && s.discard.contains id) &&
+      match s.pilot.returns[e.action.choice]? with
+      | none => t.transfers.all (fun m => m.src != 1 || m.dst != hand s.owner)
+      | some id => t.pilot.tag == "guoUse" && t.pilot.returns == [id] && t.transfers.length == 1 && t.transfers.all (fun m =>
+        m.id == id && m.src == 1 && m.dst == hand s.owner && !m.bottom)
+    else if s.pilot.tag == "guoUse" then
+      s.actor == s.owner && s.phase == 5 && s.prompt == 2 && e.action.kind == 0 &&
+      match s.pilot.returns with
+      | [id] => e.action.choice + 1 == s.count || t.transfers.any (fun m =>
+        m.id == id && m.src == hand s.owner && m.dst == 2)
+      | _ => false
+    else t.pilot.tag != "guoUse"
+    valid && guoWalk t (if t.turn == s.turn then cards ++ fresh.map (·.id) else []) es
+
+def check (s : Frame) (es : List Entry) := walk s [] es && guoWalk s [] es && biqueWalk s 0 [] es
 end OpenSha.PilotReplay

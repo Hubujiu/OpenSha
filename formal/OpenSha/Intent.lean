@@ -79,6 +79,7 @@ create equipment or alter the ownership ledger of the original card. -/
 def aliasOf (s : Frame) (p : Person) (id : Nat) :=
   let raw := Deck.face id
   if p.general == "msgs-13237-classic" && p.hp == 1 && raw == "闪" then "杀"
+  else if p.general == "msgs-3525-classic" && weapon p == "" && (raw == "火杀" || raw == "雷杀") then "杀"
   else if held p id && s.book.any (·.point == "@cardName") then
     let e := Ruleset.Signal.mk "@cardName" s.actor none raw (family raw) 0 none
     let code := Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length)
@@ -345,6 +346,8 @@ def activate (s : Frame) (p : Person) (name : String) :=
     (if name = "木牛流马" then p.treasure && !p.hand.isEmpty
      else (name == "msgs-3670-classic/sk-3676" && p.general == "msgs-3670-classic" &&
        s.actor == s.owner && !s.pilot.spent && s.people.any (fun t => t.life == 0 && t.equipment.length < 5)) ||
+       (name == "msgs-17464-classic/sk-17496" && p.general == "msgs-17464-classic" &&
+        has p name && s.actor == s.owner && (s.people.filter (·.life == 0)).length > 1) ||
        (name == "msgs-13237-classic/sk-13244" && p.general == "msgs-13237-classic" &&
        s.actor == s.owner && (s.people.filter (·.life == 0)).length > 1) ||
        (name == "msgs-2200-classic/sk-2202" && p.general == "msgs-2200-classic" &&
@@ -381,6 +384,8 @@ def debits (s : Frame) (c : Command) : List Nat :=
   else if (c.kind = 2 ∧ k = 1) ∨ (c.kind = 6 ∧ s.slashReply = 1) then
     let unlim := (s.people[s.owner]?.map (fun p => extended s p c)).getD false
     [if unlim then 2 else 1]
+  else if c.kind = 0 ∧ s.pilot.tag = "guoUse" ∧ c.choice+1 < s.count ∧
+      s.pilot.returns.any (fun i => tag (Deck.face i) == 3) then [0]
   else if (c.kind = 0 ∧ c.choice ∈ s.followUps) ∨ (c.kind = 6 ∧ s.slashReply = 2) then [3]
   else []
 

@@ -1,5 +1,7 @@
+import {onTiming,resolveH207} from "./abilities/h207.ts";
 import {raidStep} from "./abilities/raid-window.ts";
 import {scheduleRaid} from "./use.ts";
+import {resolveGuo} from "./abilities/guo-pilot.ts";
 import {resolveLoyalty} from "./abilities/loyalty-window.ts";
 import {pilotStep} from "./abilities/pilot-windows.ts";
 import {resolvePang} from "./abilities/pang-pilot.ts";
@@ -118,7 +120,9 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "bus": runFrame(g,e.frame); break;
     case "closeDrink": if (g.turn.pending) spend(g,"fizzle"); break;
     case "targetCheck": recordTarget(g,e.use); break;
+    case "h207":resolveH207(g,e);break;
     case "time":
+      if(g.h207)onTiming(g,e.use,e.point);
       if (e.point === useTimings[3] && g.stack.some(x=>x.kind === "target" && x.use === e.use))
         g.stack.push({kind:"targetCheck",use:e.use});
       trace(g, { point: e.point, actor: e.use.actor, target: e.use.target, card: e.use.card, as: e.use.as });
@@ -163,6 +167,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "loyalty": case "collectSlash":resolveLoyalty(g,e);break;
     case "pilot": pilotStep(g,e); break;
     case "deathChoice": resolvePang(g,e); break;
+    case "guo": resolveGuo(g,e); break;
     case "rong": resolveRong(g,e); break;
     case "grantCommit": commitGrant(g,e.actor,e.cards); break;
     case "fleetCommit": commitFleet(g,e); break;
