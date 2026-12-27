@@ -1,4 +1,4 @@
-import {openHuomoSlash,closeHuomoSlash} from "./abilities/h4c-zhong-huomo-active.ts";
+import {openHuomoActive,closeHuomoSlash} from "./abilities/h4c-zhong-huomo-active.ts";
 import {phaseZhong} from "./abilities/h4c-zhong-zuoding.ts";
 import {phaseSunLiu,endDiscardSunLiu} from "./abilities/h4c-sun-liu.ts";
 import {endHan,phaseHan} from "./abilities/h4b-han.ts";
@@ -349,7 +349,7 @@ function fork(g: Game): Game {
     ...(g.haoReceipts?{haoReceipts:[]}:{}),
     ...(g.chenJournal?{chenJournal:[]}:{}),
     ...(g.zhongJournal?{zhongJournal:[]}:{}),
-    ...(g.huomoIssued?{huomoIssued:[]}:{}),...(g.huomoClosed?{huomoClosed:[]}:{}),...(g.huomoHits?{huomoHits:[]}:{}),
+    ...(g.huomoIssued?{huomoIssued:[]}:{}),...(g.huomoClosed?{huomoClosed:[]}:{}),...(g.huomoHits?{huomoHits:[]}:{}),...(g.huomoEffects?{huomoEffects:[]}:{}),
     ...(g.zhongChecked?{zhongChecked:[]}:{}),
     ...(g.xiaHits?{xiaHits:[]}:{}),
     ...(g.enduranceUse?{enduranceUse:undefined}:{}),
@@ -469,7 +469,7 @@ export function transition(previous: Game, input: Action) {
       else if (q.kind === "pick" && !qingAnswer(g,actor,action.index)) g.stack.push(...[...q.options[action.index].steps].reverse());
       break;
     case "play": {
-      const use=action.via==="msgs-2593-classic/sk-2658"?openHuomoSlash(previous,g,action,q):{actor,card:action.card,target:action.target,extra:action.extra,as:action.as,materials:action.materials};
+      const use=action.via==="msgs-2593-classic/sk-2658"?openHuomoActive(previous,g,action,q):{actor,card:action.card,target:action.target,extra:action.extra,as:action.as,materials:action.materials};
       if(g.scenario.contest!=="pact" || !askSupport(g,use))commit(g,use);
       break;
     }

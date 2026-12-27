@@ -87,7 +87,7 @@ export function project(g: Game) {
   return {
     qing:qingView(g),
     pilot:{
-      huomoActive:g.huomoActive?[g.huomoActive]:[],huomoIssued:g.huomoIssued??[],huomoClosed:g.huomoClosed??[],huomoHits:g.huomoHits??[],
+      huomoActive:g.huomoActive?[g.huomoActive]:[],huomoIssued:g.huomoIssued??[],huomoClosed:g.huomoClosed??[],huomoHits:g.huomoHits??[],huomoEffects:g.huomoEffects??[],huomoResolved:g.huomoResolved===undefined?[]:[g.huomoResolved],
       mouReady:g.players.some(p=>p.general?.versionKey==="msgs-4647-classic"&&p.mouMarks!==undefined),
       mouMarks:g.players.find(p=>p.general?.versionKey==="msgs-4647-classic")?.mouMarks??0,
       mouGuardRound:g.players.find(p=>p.general?.versionKey==="msgs-4647-classic")?.mouGuardRound??0,
@@ -199,7 +199,7 @@ heroes.set("",0);
 const kejiOwners = new Set<string>(roster.filter(h=>h.skills.some(name=>name === "克己")).map(h=>h.name));
 const canSkip = (s:Frame) => kejiOwners.has(s.people[s.actor]?.general) && !s.flags.includes("usedAttack");
 export function checkOpening(s: Frame) {
-  requireRule(!s.pilot.huomoActive.length&&!s.pilot.huomoIssued.length&&!s.pilot.huomoClosed.length&&!s.pilot.huomoHits.length,"initial Huomo empty");
+  requireRule(!s.pilot.huomoActive.length&&!s.pilot.huomoIssued.length&&!s.pilot.huomoClosed.length&&!s.pilot.huomoHits.length&&!s.pilot.huomoEffects.length&&!s.pilot.huomoResolved.length,"initial Huomo empty");
   requireRule(!s.pilot.mouReady&&!s.pilot.mouMarks&&!s.pilot.mouTickets.length,"initial Mou Cao ledger");
   requireRule(!s.pilot.xiaMask&&!s.pilot.xiaHarm&&!s.pilot.xiaHits.length,"initial Xia ledger");
   requireRule(!s.pilot.zhenExempt.length&&!s.pilot.zhenRemaining.length,"initial Zhen Ji ledger");
@@ -254,7 +254,7 @@ export function checkFrame(s: Frame) {
     s.round > 0 && s.anchor < s.people.length && (s.extra || s.owner === s.anchor)) &&
     s.extras.every(i=>natural(i) && i < s.people.length) && (!s.result || !s.extras.length),"turn context");
   requireRule((!s.usage.pending || (s.prompt === 2 || s.prompt === 5) && !s.usage.wine &&
-      s.resolving.some(i=>recognized(s.receipts,i,catalog[i]?.[0],"酒"))) &&
+      (s.resolving.some(i=>recognized(s.receipts,i,catalog[i]?.[0],"酒"))||s.pilot.huomoActive.some(h=>h.name==="酒"&&h.actor===s.owner&&h.turn===s.turn))) &&
     (!(s.usage.pending || s.usage.wine) || s.usage.drank) &&
     (!s.slashReply || (s.slashReply === 1 || s.slashReply === 2) && s.demand === 2) &&
     (s.slashReply===1 ? natural(s.aidedTarget) && s.aidedTarget<s.people.length && s.aidedTarget!==s.owner : s.aidedTarget===0) &&

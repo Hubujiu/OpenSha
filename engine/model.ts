@@ -359,6 +359,8 @@ export interface Game {
   huomoIssued?:import("./abilities/h4c-zhong-huomo-active.ts").HuomoReceipt[];
   huomoClosed?:number[];
   huomoHits?:import("./abilities/h4c-zhong-huomo-active.ts").HuomoHit[];
+  huomoEffects?:import("./abilities/h4c-zhong-huomo-active.ts").HuomoEffect[];
+  huomoResolved?:number;
   zhongHurt?:readonly number[];
   zhongChecked?:import("./abilities/h4c-zhong-zuoding.ts").ZhongChecked[];
   zhongJournal?:import("./abilities/h4c-zhong-zuoding.ts").ZhongJournal[];

@@ -8,6 +8,8 @@ import {zhongHero,huomoSkill} from "./h4c-zhong-binding.ts";
 export type HuomoName="杀"|"火杀"|"雷杀"|"闪"|"桃"|"酒";
 export type HuomoVirtual={kind:"huomo-virtual";actor:number;name:HuomoName;family:"基本";suit:null;rank:null;materials:readonly [];source:typeof huomoSkill.key};
 export const isHuomoSlash=(name:string|undefined):name is "杀"|"火杀"|"雷杀"=>name==="杀"||name==="火杀"||name==="雷杀";
+export type HuomoActiveName="杀"|"火杀"|"雷杀"|"桃"|"酒";
+export const isHuomoActive=(name:string|undefined):name is HuomoActiveName=>isHuomoSlash(name)||name==="桃"||name==="酒";
 export type HuomoPlan={actor:number;cost:number;revision:number;turn:number;prompt:Prompt["kind"];name:HuomoName;virtual:HuomoVirtual};
 export const huomoBudget=(actor:number,name:HuomoName)=>"huomo/"+actor+"/"+(name.endsWith("杀")?"杀":name);
 function ready(g:Game,p:Player){
@@ -64,7 +66,7 @@ function executePrice(g:Game,plan:HuomoPlan){
 export function moveHuomoCostOnFork(g:Game,plan:HuomoPlan,q:Prompt){
   const p=g.players[plan.actor];
   if(g.revision!==plan.revision+1||g.prompt!==null||q.kind!=="play"||q.actor!==plan.actor||
-    plan.prompt!=="play"||plan.turn!==g.turn.number||g.turn.seat!==plan.actor||!isHuomoSlash(plan.name)||
+    plan.prompt!=="play"||plan.turn!==g.turn.number||g.turn.seat!==plan.actor||!isHuomoActive(plan.name)||
     !ready(g,p)||paySource(g,p,plan.cost)===undefined||!demand(q,p.seat).includes(plan.name)||
     g.turn.flags.includes(huomoBudget(p.seat,plan.name))||
     JSON.stringify(plan.virtual)!==JSON.stringify({kind:"huomo-virtual",actor:plan.actor,name:plan.name,family:"基本",suit:null,rank:null,materials:[],source:huomoSkill.key}))return;

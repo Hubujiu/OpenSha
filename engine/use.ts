@@ -1,3 +1,4 @@
+import {recordHuomoEffect} from "./abilities/h4c-zhong-huomo-active.ts";
 import {queueZhong} from "./abilities/h4c-zhong-zuoding.ts";
 import {usedA} from "./abilities/h4a.ts";
 import {used14393} from "./abilities/msgs-14393.ts";
@@ -74,8 +75,8 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   if(u.virtual){if(u.huomoToken===undefined||u.materials?.length!==0)throw Error("Invalid Huomo virtual materials");g.stack.push({kind:"huomoClose",token:u.huomoToken});}
   const ask=g.raid && captureRaid(g,u);
   if (e.kind === "wine" && !u.rescuing) {
-    if(g.turn.drank && atlasFree(g,p,card))u.atlasDrink=true;
-    else spend(g,"drink",card);
+    if(!u.virtual && g.turn.drank && atlasFree(g,p,card))u.atlasDrink=true;
+    else spend(g,"drink",u.virtual?undefined:card);
   }
   const physical = input.materials ?? [card];
   if(g.scenario.training && actor===payer && e.kind==="attack" && e.aim==="other" &&
@@ -157,7 +158,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   if(g.scenario.training && has(owner,"急袭") && u.as==="顺手牵羊" && owner.fields?.includes(card))
     emit(g,{type:"skill",actor,name:"急袭"});
   if(!prepaid)for (const id of physical) move(g,id,detach(g,owner,id,id===physical[0]),table);
-  if(u.virtual)emit(g,{type:"virtualPlay",actor,name:u.virtual.name,target:u.target,sourceId:u.virtual.source});
+  if(u.virtual)emit(g,{type:"virtualPlay",actor,name:u.virtual.name,target:u.target??u.actor,sourceId:u.virtual.source});
   else emit(g, { type: "play", actor, card, target: u.target, as: u.as, extra: u.extra });
   usedA(g);
   used14393(g,u);
@@ -317,10 +318,15 @@ export function applyCard(g: Game, u: Use) {
       } else g.stack.push(strike);
       break;
     }
-    case "recover": heal(g, t, e.amount+(u.bonus??0)); break;
+    case "recover": {
+      const hp=t.hp,index=g.changes[t.seat].length;
+      heal(g,t,e.amount+(u.bonus??0));
+      if(u.virtual)recordHuomoEffect(g,u,t.seat,"heal",Math.max(0,t.hp-hp),index);
+      break;
+    }
     case "wine":
       if(u.atlasDrink)g.turn.atlasWine=(g.turn.atlasWine??0)+1;
-      else spend(g,"resolve");
+      else {const index=g.modes.length;spend(g,"resolve");if(u.virtual)recordHuomoEffect(g,u,t.seat,"wine",1,index);}
       break;
     case "program": trace(g,{point:"卡牌效果",actor,card,target,as:u.as}); break;
     case "draw": draw(g, t, e.amount); break;
