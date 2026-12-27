@@ -14,7 +14,7 @@ def validate (t : Transcript) (complete : Bool) : Except String Frame := do
     unless Fleet.check t.initial none t.moves do throw "invalid fleet selection or settlement"
     unless Atlas.check t.initial t.moves do throw "invalid atlas history or payment"
     unless Rong.walk t.initial .idle t.moves do throw "invalid sealed order or reply"
-    unless t.initial.pilot == {jinglue := {selfTrial := t.initial.pilot.jinglue.selfTrial}, baiyi := t.initial.pilot.baiyi.map (fun _ => ({} : BaiyiView)), yongdi := t.initial.pilot.yongdi.map (fun _ => ({} : YongdiView))} do throw "invalid pilot initial projection"
+    unless t.initial.pilot == {jinglue := {selfTrial := t.initial.pilot.jinglue.selfTrial}, baiyi := t.initial.pilot.baiyi.map (fun _ => ({} : BaiyiView)), yongdi := t.initial.pilot.yongdi.map (fun _ => ({} : YongdiView)), jianshu := t.initial.pilot.jianshu.map (fun _ => ({} : JianshuView))} do throw "invalid pilot initial projection"
     unless !t.initial.pilot.jinglue.selfTrial ||
       (t.initial.people.length == 5 && t.initial.book == Ruleset.standard.rules) do
       throw "invalid Jinglue self-trial ruleset scope"
@@ -30,6 +30,13 @@ def validate (t : Transcript) (complete : Bool) : Except String Frame := do
          t.initial.book == Ruleset.standard.rules &&
          t.initial.pool.flatten.all (fun n => n == "msgs-1190-classic" || Roster.names.contains n))) do
       throw "invalid isolated Yongdi opening"
+    unless Kernel.Jianshu.fields t.initial &&
+      (t.initial.pilot.jianshu.isNone ||
+        (t.initial.people.length == 5 && t.initial.seatRing.isEmpty &&
+         t.initial.pilot.yongdi.isNone && t.initial.pilot.baiyi.isNone && t.initial.pilot.jinglue == ({} : JinglueView) &&
+         t.initial.book == Ruleset.standard.rules &&
+         t.initial.pool.flatten.all (fun n => n == "msgs-1190-classic" || Roster.names.contains n))) do
+      throw "invalid isolated Jianshu opening"
     unless SeatRing.natural t.initial.people.length t.initial.seatRing ||
       (t.initial.people.length == 5 && t.initial.seatRing == SeatRing.trial &&
        t.initial.pool.flatten.all Roster.names.contains && t.initial.book == Ruleset.standard.rules &&

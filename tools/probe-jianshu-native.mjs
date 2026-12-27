@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
+import {mkdirSync,writeFileSync} from "node:fs";
+import {resolve} from "node:path";
+import {fileURLToPath} from "node:url";
 import {newMatch,submit,restore,encode,perspective,chooseBotAction,checkState,legalActions,trySubmit} from "../engine/index.ts";
 import {project,command,certify} from "../engine/kernel.ts";
 import {jianshuTrial} from "../standard/jianshu-pilot.ts";
@@ -51,9 +54,13 @@ function game(seed,strategy){
   trace.moves.push({action:command(choice),next:t});
  }
  const save=encode(m);if(m.state.result)assert.equal(encode(restore(mode,save)),save);
+ if(process.argv.includes("--capture")){const root=fileURLToPath(new URL("../",import.meta.url)),work=resolve(root,".nsh/verify");mkdirSync(work,{recursive:true});writeFileSync(resolve(work,"jianshu-"+seed+"-"+strategy+".trace.ndjson"),JSON.stringify(trace)+"\n");writeFileSync(resolve(work,"jianshu-"+seed+"-"+strategy+".save.json"),save);}
  const receipt=project(m.state).pilot.jianshu.receipt;
  return {seed,strategy,steps:trace.moves.length,winner:m.state.result,cancel,restores,invalid,stale,privacy,compared,receipt,traceSHA:hash(JSON.stringify(trace)+"\n"),saveSHA:hash(save)};
 }
+if(process.argv.includes("--fixed")){
+ for(const [seed,strategy] of [[1,"left"],[1,"right"],[1,"tie"],[0,"left"]])console.log("jianshu-fixed "+JSON.stringify(game(seed,strategy)));
+}else{
 let covered=new Set(),results=[];
 for(let seed=0;seed<100&&results.length<42;seed++){
  if(!newMatch(mode,seed).state.draft?.pool.some(row=>row.some(x=>x.versionKey===yongdiVersion)))continue;
@@ -69,3 +76,5 @@ for(let seed=0;seed<100&&results.length<42;seed++){
 }
 console.log("jianshu-summary "+JSON.stringify({elapsedMs:Date.now()-start,tries:results.length,covered:[...covered]}));
 assert.equal(covered.size,3,"Bounded true complete games did not cover all three comparison outcomes");
+
+}

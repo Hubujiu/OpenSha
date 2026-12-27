@@ -398,12 +398,33 @@ def grantReady (s : Frame) (p : Person) (name : String) :=
 def aidSum (ids : List Nat) :=
   (ids.foldl (fun sums id => (sums ++ sums.map (· + (Deck.card id).rank)).filter (· <= 13) |>.eraseDups) [0]).contains 13
 
+def jianBlack (p : Person) := p.hand.filter (fun id => (Deck.card id).suit % 2 == 0)
+
+def jianReach (s : Frame) (a b : Nat) : Bool :=
+  match s.people[a]?,s.people[b]? with
+  | some p,some q =>
+    a != b && p.life == 0 && q.life == 0 &&
+    rangeGate s (afterPayment s a p []) a b "@inRange" "" (decide (distance s a b p q [] ≤ reach s a p []))
+  | _,_ => false
+
+def jianRight (s : Frame) (a l : Nat) :=
+  (s.people.zipIdx.filter (fun (p,i) => i != a && i != l && p.life == 0 && !p.hand.isEmpty && jianReach s i l)).map Prod.snd
+
+def jianLeft (s : Frame) (a : Nat) :=
+  (s.people.zipIdx.filter (fun (p,i) => i != a && p.life == 0 && !(jianRight s a i).isEmpty)).map Prod.snd
+
+def jianAvailable (s : Frame) (p : Person) :=
+  s.pilot.jianshu.any (fun j => j.receipt.isNone && j.stage == "") &&
+  p.general == "msgs-1190-classic" && p.life == 0 && s.actor == s.owner && s.phase == 3 &&
+  !(jianBlack p).isEmpty && !(jianLeft s s.actor).isEmpty
+
 def activate (s : Frame) (p : Person) (name : String) :=
   if s.prompt = 5 then canAsk s p name
   else if name = "激将" then p.role == 0 && has p name && s.callAllowed
   else !s.flags.contains name &&
     (if name = "木牛流马" then p.treasure && !p.hand.isEmpty
-     else (name == "msgs-3300-classic/sk-3301" && has p name && s.actor == s.owner && s.phase == 3 &&
+     else (name == "间书" && jianAvailable s p) ||
+       (name == "msgs-3300-classic/sk-3301" && has p name && s.actor == s.owner && s.phase == 3 &&
        !p.hand.isEmpty && s.people.zipIdx.any (fun (t,i) => i != s.actor && t.life == 0)) ||
        (name == "msgs-2846-classic/sk-2847" && has p name && s.actor == s.owner && s.phase == 3 &&
        (s.flags.filter (fun f => f.startsWith (name ++ "/"))).length >= p.hp.toNat) ||

@@ -469,7 +469,7 @@ def version := "msgs-1190-classic"
 
 def fields (s : Frame) : Bool :=
   match s.pilot.yongdi with
-  | none => !(s.people.any (fun p => p.general == version) || s.pool.flatten.contains version)
+  | none => !(s.people.any (fun p => p.general == version) || s.pool.flatten.contains version) || s.pilot.jianshu.isSome
   | some y =>
     s.people.length == 5 && s.seatRing.isEmpty && s.pilot.baiyi.isNone && s.pilot.jinglue == ({} : JinglueView) &&
     (match y.grant with
@@ -510,11 +510,142 @@ theorem recorded_immutable {s t : Frame} {c : Command} {a b : YongdiView}
 
 end Yongdi
 
+namespace Jianshu
+
+def version := "msgs-1190-classic"
+def hand (i : Nat) := 3+4*i
+def gear (i : Nat) := 4+4*i
+def physical (t : Frame) (card src dst : Nat) :=
+  t.transfers.any (fun m => m.id == card && m.src == src && m.dst == dst)
+def winnerOf (r : JianshuReceipt) :=
+  let a := (Deck.card (r.first-1)).rank
+  let b := (Deck.card (r.second-1)).rank
+  if a == b then 0 else (if a > b then r.left else r.right)+1
+def losers (r : JianshuReceipt) :=
+  if r.winner == 0 then [r.left,r.right]
+  else [if r.winner == r.left+1 then r.right else r.left]
+
+def receiptFields (s : Frame) (r : JianshuReceipt) : Bool :=
+  ["picking","settling","done"].contains r.phase &&
+  [r.actor,r.left,r.right].all (fun i => i < s.people.length) &&
+  decide ([r.actor,r.left,r.right].Nodup) &&
+  (s.people[r.actor]?).any (fun p => p.general == version) &&
+  r.gift < 162 && (Deck.card r.gift).suit % 2 == 0 &&
+  r.stamp > 0 && r.stamp ≤ s.revision && r.first ≤ 162 && r.second ≤ 162 &&
+  r.discarded.all (fun i => i < 162) && decide r.discarded.Nodup &&
+  r.discarded.length ≤ 2 && decide r.losses.Nodup &&
+  (if r.second > 0 then
+    r.first > 0 && r.first != r.second && r.phase != "picking" &&
+    r.winner == winnerOf r && r.losses.all ((losers r).contains) &&
+    (r.winner != 0 || r.discarded.isEmpty)
+   else r.winner == 0 && r.discarded.isEmpty && r.losses.isEmpty && r.phase == "picking")
+
+def beforeGift (s : Frame) (j : JianshuView) : Bool :=
+  if j.stage == "" then j.menu.isEmpty && j.card == 0 && j.left == 0
+  else
+    s.prompt == 2 && s.actor == s.owner && s.phase == 3 && s.count == j.menu.length+1 &&
+    (s.people[s.actor]?).any (fun p => p.general == version && p.life == 0 &&
+      (if j.stage == "card" then j.card == 0 && j.left == 0 && j.menu == Intent.jianBlack p
+       else if j.stage == "left" then j.card > 0 && j.left == 0 &&
+         (Intent.jianBlack p).contains (j.card-1) && j.menu == Intent.jianLeft s s.actor
+       else j.stage == "right" && j.card > 0 && j.left > 0 &&
+         (Intent.jianBlack p).contains (j.card-1) && (Intent.jianLeft s s.actor).contains (j.left-1) &&
+         j.menu == Intent.jianRight s s.actor (j.left-1)))
+
+def afterGift (s : Frame) (j : JianshuView) (r : JianshuReceipt) : Bool :=
+  j.card == 0 && j.left == 0 && receiptFields s r &&
+  (if j.stage == "" then j.menu.isEmpty
+   else s.prompt == 2 && s.count == j.menu.length &&
+    (if j.stage == "first" then r.phase == "picking" && r.first == 0 && s.actor == r.left &&
+      (s.people[r.left]?).any (fun p => j.menu == p.hand)
+     else if j.stage == "second" then r.phase == "picking" && r.first > 0 && r.second == 0 && s.actor == r.right &&
+       (s.people[r.left]?).any (fun p => p.hand.contains (r.first-1)) &&
+       (s.people[r.right]?).any (fun p => j.menu == p.hand)
+     else j.stage == "penalty" && r.phase == "settling" && r.winner > 0 &&
+       r.discarded.length < 2 && s.actor == r.winner-1 &&
+       (s.people[s.actor]?).any (fun p => j.menu == p.hand ++ p.equipment)))
+
+def fields (s : Frame) : Bool :=
+  match s.pilot.jianshu with
+  | none => true
+  | some j =>
+    s.people.length == 5 && s.seatRing.isEmpty && s.pilot.yongdi.isNone &&
+    s.pilot.baiyi.isNone && s.pilot.jinglue == ({} : JinglueView) &&
+    match j.receipt with
+    | none => beforeGift s j
+    | some r => afterGift s j r
+
+def commitGift (s t : Frame) (a : JianshuView) (n : JianshuReceipt) (c : Command) :=
+  a.stage == "right" && c.kind == 0 && n.actor == s.actor && n.left == a.left-1 &&
+  a.menu[c.choice]? == some n.right && n.gift == a.card-1 && n.stamp == t.revision &&
+  n.first == 0 && n.second == 0 && n.phase == "picking" &&
+  physical t n.gift (hand n.actor) (hand n.left)
+
+def chooseBefore (a b : JianshuView) (c : Command) :=
+  if c.kind == 1 && c.name == "间书" then b.stage == "card"
+  else if a.stage != "" && c.kind == 0 then
+    if c.choice == a.menu.length then b.stage == ""
+    else if a.stage == "card" then b.stage == "left" && b.card > 0 && a.menu[c.choice]? == some (b.card-1)
+    else if a.stage == "left" then b.stage == "right" && b.card == a.card && b.left > 0 && a.menu[c.choice]? == some (b.left-1)
+    else false
+  else b.stage == ""
+
+def immutable (r n : JianshuReceipt) :=
+  r.actor == n.actor && r.left == n.left && r.right == n.right && r.gift == n.gift &&
+  r.stamp == n.stamp && (r.first == 0 || r.first == n.first) &&
+  (r.second == 0 || (r.second == n.second && r.winner == n.winner)) &&
+  (r.phase != "done" || n.phase == "done") && (r.phase != "settling" || n.phase != "picking")
+
+def firstChoice (s t : Frame) (a b : JianshuView) (r n : JianshuReceipt) (c : Command) :=
+  if r.first == 0 && n.first > 0 then
+    a.stage == "first" && c.kind == 0 && a.menu[c.choice]? == some (n.first-1) &&
+    b.stage == "second" && t.transfers.isEmpty && t.people == s.people.map (fun p => {p with changes := [],edits := []})
+  else !(a.stage == "first" && c.kind == 0 && n.first == 0)
+
+def secondChoice (t : Frame) (a : JianshuView) (r n : JianshuReceipt) (c : Command) :=
+  if r.second == 0 && n.second > 0 then
+    a.stage == "second" && c.kind == 0 && a.menu[c.choice]? == some (n.second-1) &&
+    physical t (n.first-1) (hand r.left) 1 && physical t (n.second-1) (hand r.right) 1
+  else !(a.stage == "second" && c.kind == 0 && n.second == 0)
+
+def penalties (s t : Frame) (a : JianshuView) (r n : JianshuReceipt) (c : Command) :=
+  let added := n.discarded.drop r.discarded.length
+  n.discarded.take r.discarded.length == r.discarded &&
+  (match added with
+   | [] => !(a.stage == "penalty" && c.kind == 0)
+   | [id] => a.stage == "penalty" && c.kind == 0 && a.menu[c.choice]? == some id &&
+     (physical t id (hand s.actor) 1 || physical t id (gear s.actor) 1)
+   | _ => false) &&
+  n.losses.take r.losses.length == r.losses &&
+  (n.losses.drop r.losses.length).all (fun i => (t.people[i]?).any (fun p => p.changes.any (fun d => d.kind == 1 && d.amount == 1)))
+
+def finish (s t : Frame) (r n : JianshuReceipt) :=
+  if r.phase != "done" && n.phase == "done" then
+    n.second > 0 && (losers n).all (fun i => n.losses.contains i || (t.people[i]?).any (fun p => p.life == 2)) &&
+    (n.winner == 0 || n.discarded.length == 2 || s.turn != t.turn ||
+      (t.people[n.winner-1]?).any (fun p => p.life != 0 || (p.hand.isEmpty && p.equipment.isEmpty)))
+  else true
+
+def lifecycle (s t : Frame) (c : Command) : Bool :=
+  fields s && fields t &&
+  match s.pilot.jianshu,t.pilot.jianshu with
+  | none,none => true
+  | some a,some b =>
+    match a.receipt,b.receipt with
+    | none,none => chooseBefore a b c
+    | none,some n => commitGift s t a n c
+    | some r,some n => immutable r n && firstChoice s t a b r n c &&
+      secondChoice t a r n c && penalties s t a r n c && finish s t r n
+    | _,_ => false
+  | _,_ => false
+
+end Jianshu
+
 def accepts (s : Frame) (e : Entry) : Bool :=
   authorizes s e.action && Selection.check s e.next e.action.choice &&
   Intent.debitOK s e.next e.action && Inventory.paid s e.next e.action && advances s e.next e.action &&
   decide (Closing.Required s e.next e.action) && decide (Closing.Remembers s e.next e.action) &&
-  Verdict.check s e.next && e.next.check && decide (Extends s e) && decide (Issued s e) && Yongdi.lifecycle s e.next e.action &&
+  Verdict.check s e.next && e.next.check && decide (Extends s e) && decide (Issued s e) && Yongdi.lifecycle s e.next e.action && Jianshu.lifecycle s e.next e.action &&
   decide (e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true ∧ Jinglue.lifecycle s e.next e.action = true ∧ Baiyi.lifecycle s e.next e.action = true)
 
 def commit (s : Frame) (e : Entry) : Frame := if accepts s e then e.next else s
@@ -544,14 +675,15 @@ structure Transition (s : Frame) (e : Entry) : Prop where
   extensions : Extends s e
   issued : Issued s e
   yongdi : Yongdi.lifecycle s e.next e.action = true
+  jianshu : Jianshu.lifecycle s e.next e.action = true
   converts : e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true ∧ Jinglue.lifecycle s e.next e.action = true ∧ Baiyi.lifecycle s e.next e.action = true
 
 theorem accepts_iff (s : Frame) (e : Entry) : accepts s e = true ↔ Transition s e := by
   simp only [accepts, advances, Bool.and_eq_true, authorizes_iff, Selection.check_iff, Inventory.paid_iff,deckOrder_iff, decide_eq_true_eq, advance_iff,
     beq_iff_eq, Verdict.check_iff, Frame.check_iff, List.all_eq_true, and_assoc]
   constructor
-  · rintro ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,yd,z⟩; exact ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,yd,z⟩
-  · rintro ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,yd,z⟩; exact ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,yd,z⟩
+  · rintro ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,yd,js,z⟩; exact ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,yd,js,z⟩
+  · rintro ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,yd,js,z⟩; exact ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,yd,js,z⟩
 
 theorem no_phase_holes {s : Frame} {e : Entry} (ok : accepts s e)
     (same : s.turn = e.next.turn) :

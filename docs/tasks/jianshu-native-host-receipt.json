@@ -1,0 +1,234 @@
+{
+  "source": "a9fd8745aad05c3004542af598cd4770b389fc90",
+  "tree": "1137e59bceffac165c079fb3673c9d8fc5190167",
+  "run": 52183524401,
+  "job": 161366336088,
+  "status": "actual host result only, no Lean or standard",
+  "elapsedMs": 1070,
+  "rows": [
+    {
+      "seed": 1,
+      "strategy": "left",
+      "steps": 189,
+      "winner": "反贼",
+      "cancel": 1,
+      "restores": 8,
+      "invalid": 8,
+      "stale": 8,
+      "privacy": 2,
+      "compared": {
+        "revision": 12,
+        "left": 1,
+        "right": 2,
+        "first": 155,
+        "second": 153,
+        "ranks": [
+          13,
+          1
+        ],
+        "winner": 2,
+        "physical": [
+          {
+            "id": 155,
+            "src": 7,
+            "dst": 1,
+            "bottom": false
+          },
+          {
+            "id": 153,
+            "src": 11,
+            "dst": 1,
+            "bottom": false
+          }
+        ]
+      },
+      "receipt": {
+        "actor": 0,
+        "left": 1,
+        "right": 2,
+        "gift": 149,
+        "at": 11,
+        "first": 156,
+        "second": 154,
+        "winner": 2,
+        "discarded": [
+          61,
+          85
+        ],
+        "losses": [
+          2
+        ],
+        "phase": "done"
+      },
+      "traceSHA": "61487854e1cf723f2a97940a42da95b597bb88e70c78a5597086414e83d2e824",
+      "saveSHA": "f179af9b14c721d3f2bc3f7939ffb3828b9e50f07ab493e4005495c0438938a4"
+    },
+    {
+      "seed": 1,
+      "strategy": "right",
+      "steps": 195,
+      "winner": "主忠",
+      "cancel": 1,
+      "restores": 8,
+      "invalid": 8,
+      "stale": 8,
+      "privacy": 2,
+      "compared": {
+        "revision": 12,
+        "left": 1,
+        "right": 2,
+        "first": 149,
+        "second": 108,
+        "ranks": [
+          2,
+          13
+        ],
+        "winner": 3,
+        "physical": [
+          {
+            "id": 149,
+            "src": 7,
+            "dst": 1,
+            "bottom": false
+          },
+          {
+            "id": 108,
+            "src": 11,
+            "dst": 1,
+            "bottom": false
+          }
+        ]
+      },
+      "receipt": {
+        "actor": 0,
+        "left": 1,
+        "right": 2,
+        "gift": 149,
+        "at": 11,
+        "first": 150,
+        "second": 109,
+        "winner": 3,
+        "discarded": [
+          153,
+          133
+        ],
+        "losses": [
+          1
+        ],
+        "phase": "done"
+      },
+      "traceSHA": "fda7792d2e8f89aa1341e09a9931c208e12c5e6aad427ab99e7708918bf99088",
+      "saveSHA": "11b00d299139a5fd4ed794c4be339a129629c08871c3c096668590886c9a18b8"
+    },
+    {
+      "seed": 1,
+      "strategy": "tie",
+      "steps": 85,
+      "winner": "主忠",
+      "cancel": 1,
+      "restores": 6,
+      "invalid": 6,
+      "stale": 6,
+      "privacy": 2,
+      "compared": {
+        "revision": 12,
+        "left": 1,
+        "right": 2,
+        "first": 155,
+        "second": 108,
+        "ranks": [
+          13,
+          13
+        ],
+        "winner": 0,
+        "physical": [
+          {
+            "id": 155,
+            "src": 7,
+            "dst": 1,
+            "bottom": false
+          },
+          {
+            "id": 108,
+            "src": 11,
+            "dst": 1,
+            "bottom": false
+          }
+        ]
+      },
+      "receipt": {
+        "actor": 0,
+        "left": 1,
+        "right": 2,
+        "gift": 149,
+        "at": 11,
+        "first": 156,
+        "second": 109,
+        "winner": 0,
+        "discarded": [],
+        "losses": [
+          1,
+          2
+        ],
+        "phase": "done"
+      },
+      "traceSHA": "6d7f59c69e0a24ea4ae436ea0705ed27233fb9f61cbe77011665ae4582b31ca2",
+      "saveSHA": "f24071f4ef42cd72a49ec601664e9665923e4d480aa90f66e643dbef85d721b2"
+    },
+    {
+      "seed": 0,
+      "strategy": "left",
+      "steps": 217,
+      "winner": "主忠",
+      "cancel": 1,
+      "restores": 6,
+      "invalid": 6,
+      "stale": 6,
+      "privacy": 2,
+      "compared": {
+        "revision": 46,
+        "left": 1,
+        "right": 0,
+        "first": 13,
+        "second": 19,
+        "ranks": [
+          5,
+          9
+        ],
+        "winner": 1,
+        "physical": [
+          {
+            "id": 13,
+            "src": 7,
+            "dst": 1,
+            "bottom": false
+          },
+          {
+            "id": 19,
+            "src": 3,
+            "dst": 1,
+            "bottom": false
+          }
+        ]
+      },
+      "receipt": {
+        "actor": 4,
+        "left": 1,
+        "right": 0,
+        "gift": 13,
+        "at": 45,
+        "first": 14,
+        "second": 20,
+        "winner": 1,
+        "discarded": [],
+        "losses": [
+          1
+        ],
+        "phase": "done"
+      },
+      "traceSHA": "8e864fb608ba862e9413f0fac6ec2dbd379fde7c8676724c2584324d64599be9",
+      "saveSHA": "6eaee55bef45bc28adee32ee9ec858921ba603ff1ce20c8394970398189969b6"
+    }
+  ],
+  "notes": "seed0 winner has no paid winner discard receipt; actual zero-available cards must be inspected on the captured trace before claiming the insufficient-cards branch. Other 3 have separate complete physical left-win, right-win, tie."
+}

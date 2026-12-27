@@ -286,10 +286,64 @@ structure YongdiView where
   menu : List Nat := []
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
+structure JianshuReceipt where
+  actor : Nat
+  left : Nat
+  right : Nat
+  gift : Nat
+  stamp : Nat
+  first : Nat
+  second : Nat
+  winner : Nat
+  discarded : List Nat
+  losses : List Nat
+  phase : String
+  deriving Repr, DecidableEq
+
+instance : Lean.ToJson JianshuReceipt where
+  toJson r := Lean.Json.mkObj [
+    ("actor",Lean.toJson r.actor),("left",Lean.toJson r.left),("right",Lean.toJson r.right),
+    ("gift",Lean.toJson r.gift),("at",Lean.toJson r.stamp),("first",Lean.toJson r.first),
+    ("second",Lean.toJson r.second),("winner",Lean.toJson r.winner),("discarded",Lean.toJson r.discarded),
+    ("losses",Lean.toJson r.losses),("phase",Lean.toJson r.phase)]
+
+instance : Lean.FromJson JianshuReceipt where
+  fromJson? j := do
+    let actor ← Lean.fromJson? (α := Nat) (← j.getObjVal? "actor")
+    let left ← Lean.fromJson? (α := Nat) (← j.getObjVal? "left")
+    let right ← Lean.fromJson? (α := Nat) (← j.getObjVal? "right")
+    let gift ← Lean.fromJson? (α := Nat) (← j.getObjVal? "gift")
+    let stamp ← Lean.fromJson? (α := Nat) (← j.getObjVal? "at")
+    let first ← Lean.fromJson? (α := Nat) (← j.getObjVal? "first")
+    let second ← Lean.fromJson? (α := Nat) (← j.getObjVal? "second")
+    let winner ← Lean.fromJson? (α := Nat) (← j.getObjVal? "winner")
+    let discarded ← Lean.fromJson? (α := (List Nat)) (← j.getObjVal? "discarded")
+    let losses ← Lean.fromJson? (α := (List Nat)) (← j.getObjVal? "losses")
+    let phase ← Lean.fromJson? (α := String) (← j.getObjVal? "phase")
+    pure {actor,left,right,gift,stamp,first,second,winner,discarded,losses,phase}
+
+structure JianshuFields where
+  stage : String := ""
+  card : Nat := 0
+  left : Nat := 0
+  menu : List Nat := []
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure JianshuView extends JianshuFields where
+  receipt : Option JianshuReceipt := none
+  deriving Lean.ToJson, Repr, DecidableEq
+
+instance : Lean.FromJson JianshuView where
+  fromJson? j := do
+    let fields ← Lean.fromJson? (α := JianshuFields) j
+    let receipt ← Lean.fromJson? (α := (Option JianshuReceipt)) (← j.getObjVal? "receipt")
+    pure {toJianshuFields := fields,receipt}
+
 structure Pilot extends PilotLegacy where
   jinglue : JinglueView := {}
   baiyi : Option BaiyiView := none
   yongdi : Option YongdiView := none
+  jianshu : Option JianshuView := none
   deriving Lean.ToJson, Repr, DecidableEq
 
 /-- Legacy frames omitted the independent trial projection. Only the
@@ -306,7 +360,10 @@ instance : Lean.FromJson Pilot where
     let yongdi ← match j.getObjVal? "yongdi" with
       | .error _ => pure (none : Option YongdiView)
       | .ok v => some <$> Lean.fromJson? (α := YongdiView) v
-    pure {toPilotLegacy := legacy, jinglue := extra, baiyi := baiyi, yongdi := yongdi}
+    let jianshu ← match j.getObjVal? "jianshu" with
+      | .error _ => pure (none : Option JianshuView)
+      | .ok v => some <$> Lean.fromJson? (α := JianshuView) v
+    pure {toPilotLegacy := legacy, jinglue := extra, baiyi := baiyi, yongdi := yongdi, jianshu := jianshu}
 
 structure Qing where
   used : List Nat := []
