@@ -1,0 +1,239 @@
+{
+  "candidate": "5dbb4b2e55e95c38941c731bd7c5dbfe17c95bcb",
+  "tree": "4929e61b79a0a94b8e8c066a29924a476f8130d1",
+  "run": 52177517743,
+  "job": 161346980936,
+  "push": "72536064312bf0e7deb4d12f0cebf722d8360723",
+  "traces": [
+    {
+      "seed": 1,
+      "path": "huomo-replay/response-1.ndjson",
+      "steps": 141,
+      "used": 4,
+      "raw": "b46b4a6c2facbf55aab02f61c83b0b8d8521a99a3ce7e9babecb8c64792036d6",
+      "save": "268ee7e414d56943733bc18243b8884561572699e21e10d6a96694b30c8c6bdf"
+    },
+    {
+      "seed": 2,
+      "path": "huomo-replay/response-2.ndjson",
+      "steps": 206,
+      "used": 3,
+      "raw": "80df54f4e42ea14fc89e508af8903eb105c6d8147006a85a6827627f28aa70b3",
+      "save": "490bddf96850db7a0ca74a5ade0de216bed907305717e1976d8caadab3cc28ab"
+    },
+    {
+      "seed": 6,
+      "path": "huomo-replay/response-6.ndjson",
+      "steps": 245,
+      "used": 1,
+      "raw": "7a637aad8f55aa9c9ecc3be8d9ba1ff27f0532386021412aedf44e51b01acf77",
+      "save": "5c0eee0839ad9c36e227636b877644451bd2837946b824e1244506564c80b515"
+    },
+    {
+      "seed": 8,
+      "path": "huomo-replay/response-8.ndjson",
+      "steps": 92,
+      "used": 2,
+      "raw": "c30eece75c91df6331612a766f5175f61bd0ba54d1c40988d1e2d88e6f047de5",
+      "save": "ab3179ea5f6963d5c19233ef0fe56c4f889df9a0e6c545e23f9e69fb935b2ab0"
+    },
+    {
+      "seed": 9,
+      "path": "huomo-replay/response-9.ndjson",
+      "steps": 358,
+      "used": 3,
+      "raw": "65f55dab39ff66dc416dec12dbeda811843c9523640ce40dcc665805c60447ab",
+      "save": "d606cbb53b7b90364bc0710d02e93fd9b1e8a8d07a421bfb0430ee2d2a8cc5be"
+    },
+    {
+      "seed": 10,
+      "path": "huomo-replay/response-10.ndjson",
+      "steps": 132,
+      "used": 3,
+      "raw": "b46648214dc8d6005d72193c749d9f960a3c0e533e545c36af1b5203ee7bab7f",
+      "save": "dd02924313c57001e326f99f5df633276bd15fb5031bc4f565ea57380fccca02"
+    },
+    {
+      "seed": 11,
+      "path": "huomo-replay/response-11.ndjson",
+      "steps": 213,
+      "used": 4,
+      "raw": "83179d37e65492d52a8c5ff59ce1325014bccc76735e894f920c701a7b071b9d",
+      "save": "c5301eee51c5ce6fa02e90c0facc9de56748c491042c24eeb59207115c0ae409"
+    },
+    {
+      "seed": 12,
+      "path": "huomo-replay/response-12.ndjson",
+      "steps": 221,
+      "used": 1,
+      "raw": "fd0543a60cd0f427407fe06d0797593853c11fa3ea954cd87fe4d2d790dc2b7e",
+      "save": "9039c6094e187db0e9712a1b202a3651345aecb780fcf4bb4fd2af1954d12fa5"
+    },
+    {
+      "seed": 13,
+      "path": "huomo-replay/response-13.ndjson",
+      "steps": 292,
+      "used": 5,
+      "raw": "4d462c8871f76355f6ecbcaaef6eb7a1f181a07ccb773c0229a7300ee2325c3a",
+      "save": "f6691aba99cf43ce9a3d2d5b84f4cfc0ea4024c1c6501eadce5605e3f94bc180"
+    },
+    {
+      "seed": 14,
+      "path": "huomo-replay/response-14.ndjson",
+      "steps": 380,
+      "used": 3,
+      "raw": "0032293b95e934b9fc96cce169a2595f7ef1cbe72a0a1ef7e9c7c9d73f886c47",
+      "save": "29db4e154a0b895dbffd9b86d91fd31b1b0c7b2d1344c2ec6b81a655a8182ddc"
+    },
+    {
+      "seed": 17,
+      "path": "huomo-replay/response-17.ndjson",
+      "steps": 123,
+      "used": 0,
+      "raw": "8023823d824be918a0d1a3fe40f11de38d7b6c7e5c63882f0c591b5f2fa07aa1",
+      "save": "032fb9ac3afdcac511f1a5992a1fead045e389160ab088efa3c43c282c544765"
+    },
+    {
+      "seed": 18,
+      "path": "huomo-replay/response-18.ndjson",
+      "steps": 205,
+      "used": 3,
+      "raw": "c00f554517cc872bef99dd447b8c1099276b9b978ff91e815b69c943f0881cdf",
+      "save": "0d627c57788376db0c266f412939a1948ad4fdaa9a607242689ff97b4a68ee00"
+    },
+    {
+      "seed": 20,
+      "path": "huomo-replay/response-20.ndjson",
+      "steps": 162,
+      "used": 2,
+      "raw": "bdf16d8cdee02db93dc0a9eb2b6540fc9fe6e3d87b68d5c7ae9f6501be694e0f",
+      "save": "512e14d2b21256e8b2d01ef7dd549cb5f4cf70a3fadb79be6e3f5661b1f402d1"
+    },
+    {
+      "seed": 24,
+      "path": "huomo-replay/response-24.ndjson",
+      "steps": 254,
+      "used": 3,
+      "raw": "21a8b14a8bb50306ba6c7e83e078ca69c8f25c736d4187b99e077ca2ccc8a0b0",
+      "save": "11fd50ab74c4d9711869e34638b3095cff89919acf040cc0e1e7cc9824248723"
+    },
+    {
+      "seed": 25,
+      "path": "huomo-replay/response-25.ndjson",
+      "steps": 168,
+      "used": 2,
+      "raw": "85cb8fd909fb39b5643c75a1ca4cc50d2ad70f5bc83e7b64a3b34182cc0cbfb4",
+      "save": "3c37eec90c498f31903d6fdadf057f59d5f9aa644a2542263488fac1155da87c"
+    },
+    {
+      "seed": 28,
+      "path": "huomo-replay/response-28.ndjson",
+      "steps": 110,
+      "used": 0,
+      "raw": "14b54bac7b393de4513e3bb5aa5e20a0545d812fe9a234dbc548cf9de704d5bb",
+      "save": "df8d3bee199c3738529af3bf40706378736ebd5c0fc1102594eed83159915a71"
+    },
+    {
+      "seed": 29,
+      "path": "huomo-replay/response-29.ndjson",
+      "steps": 385,
+      "used": 5,
+      "raw": "9c1ff8aac8ae6680eb6ed7bfaab7bf318b97b8c15b180dfb3cc8a693fe0e8e5a",
+      "save": "4fe1ced3cb670e9f4ec4068707c1a0526b4ef7f3853defe21814a6f907685c87"
+    },
+    {
+      "seed": 30,
+      "path": "huomo-replay/response-30.ndjson",
+      "steps": 294,
+      "used": 3,
+      "raw": "dc24495bdf35c7d5f609d421cbfc7055727f6bebeea63eecde57a3e5f554fd15",
+      "save": "cdc8753863619cb952eeeddbb7522eeb129bce8e1463a6007f66f2fccda2a18b"
+    }
+  ],
+  "verified": [
+    {
+      "name": "response-1.ndjson",
+      "steps": 141
+    },
+    {
+      "name": "response-10.ndjson",
+      "steps": 132
+    },
+    {
+      "name": "response-11.ndjson",
+      "steps": 213
+    },
+    {
+      "name": "response-12.ndjson",
+      "steps": 221
+    },
+    {
+      "name": "response-13.ndjson",
+      "steps": 292
+    },
+    {
+      "name": "response-14.ndjson",
+      "steps": 380
+    },
+    {
+      "name": "response-17.ndjson",
+      "steps": 123
+    },
+    {
+      "name": "response-18.ndjson",
+      "steps": 205
+    },
+    {
+      "name": "response-2.ndjson",
+      "steps": 206
+    },
+    {
+      "name": "response-20.ndjson",
+      "steps": 162
+    },
+    {
+      "name": "response-24.ndjson",
+      "steps": 254
+    },
+    {
+      "name": "response-25.ndjson",
+      "steps": 168
+    },
+    {
+      "name": "response-28.ndjson",
+      "steps": 110
+    },
+    {
+      "name": "response-29.ndjson",
+      "steps": 385
+    },
+    {
+      "name": "response-30.ndjson",
+      "steps": 294
+    },
+    {
+      "name": "response-6.ndjson",
+      "steps": 245
+    },
+    {
+      "name": "response-8.ndjson",
+      "steps": 92
+    },
+    {
+      "name": "response-9.ndjson",
+      "steps": 358
+    }
+  ],
+  "result": [
+    "Build completed successfully.",
+    "HUOMO_LEAN_RESPONSE actual=51 negatives=20 wire=6 missingRejected=54"
+  ],
+  "totals": {
+    "games": 18,
+    "steps": 3981,
+    "response": 47,
+    "zeroSkillGames": 2
+  },
+  "scope": "18 full actual terminal games accepted by standard executable, 16 with actual Huomo response; not nested, not full hero registration",
+  "wholeHero": false
+}
