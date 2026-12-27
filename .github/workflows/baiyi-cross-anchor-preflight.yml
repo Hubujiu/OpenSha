@@ -1,0 +1,34 @@
+name: Baiyi actual cross-anchor bounded search
+on:
+  push:
+    branches: ['dot/baiyi-cross-anchor-preflight']
+    paths: ['.github/workflows/baiyi-cross-anchor-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: d96fd9b9d532b1535136e3765034446e44cbe658
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Actual cross-anchor search
+        run: node --experimental-strip-types tools/probe-baiyi-nonlord.mjs --cross-anchor
+      - name: Verify checkout
+        run: |
+          git rev-parse HEAD 'HEAD^{tree}'
+          git diff --exit-code HEAD
