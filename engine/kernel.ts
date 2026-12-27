@@ -479,7 +479,7 @@ function sameData(a:unknown,b:unknown):boolean {
 function benxiLedger(before:Frame,next:Frame,c:Command){
   const old=before.flags.filter(f=>f===benxiFlag).length,now=next.flags.filter(f=>f===benxiFlag).length;
   if(before.turn!==next.turn || next.people[next.owner]?.general!==wuYi)return now===0;
-  const used=c.actor===before.owner && (c.kind===2 || c.kind===6 && (before.demand===4||before.borrowUse) ||
+  const used=c.actor===before.owner && (c.kind===2 || c.kind===6 && (before.demand===4||before.demand===3||before.borrowUse) ||
     c.kind===0 && before.followUps.includes(c.choice));
   return now===old+Number(used);
 }

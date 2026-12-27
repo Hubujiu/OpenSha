@@ -1,3 +1,4 @@
+import {benxiArmor} from "./abilities/h110-cohort.ts";
 import {aidWindow} from "./abilities/h108a.ts";
 import {xyHit} from "./abilities/xi-yang.ts";
 import {dzAfter} from "./abilities/du-zhong.ts";
@@ -100,7 +101,8 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
     emit(g, { type: "shield", actor: p.seat, amount: -absorbed });
   }
   const armor = p.equipment.armor;
-  if (amount && armor != null && !e.ignoreArmor && !suppressedArmor(g,p)) {
+  if (amount && armor != null && !e.ignoreArmor && !suppressedArmor(g,p) &&
+    !(e.source!==null && benxiArmor(g,e.source,p.seat))) {
     const { name, effect: guard, family } = g.scenario.cards[armor];
     if (guard.kind !== "equipment") throw new Error("Invalid armor");
     const old = amount;

@@ -30,6 +30,18 @@ for(const [key,seed,decline] of [[maDai,2,false],[maDai,2,true],[wuYi,0,false],[
     const erased=structuredClone(trace);
     erased.moves[index].next.flags=erased.moves[index].next.flags.filter(x=>x!==benxiFlag);
     verify(erased,name+"-erased-count",1);
+    if(summary.counterUses>0){
+      const prior=i=>i?trace.moves[i-1].next:trace.initial;
+      const counter=trace.moves.findIndex((m,i)=>m.action.kind===6 && prior(i).demand===3 && m.action.actor===prior(i).owner &&
+        m.next.flags.filter(x=>x===benxiFlag).length>prior(i).flags.filter(x=>x===benxiFlag).length);
+      assert.ok(counter>=0,"missing real owner counter transition");
+      const noCounter=structuredClone(trace);const flags=noCounter.moves[counter].next.flags;
+      flags.splice(flags.lastIndexOf(benxiFlag),1);
+      verify(noCounter,name+"-erased-counter-count",1);
+      const extraCounter=structuredClone(trace);extraCounter.moves[counter].next.flags.push(benxiFlag);
+      verify(extraCounter,name+"-forged-counter-count",1);
+    }
+
     const targets=structuredClone(trace),aim=targets.moves.find(m=>m.action.targets.length>1&&m.action.kind===2&&
       m.next.people[m.action.actor]?.general===wuYi);
     assert.ok(aim);aim.action.targets[1]=aim.action.targets[0];

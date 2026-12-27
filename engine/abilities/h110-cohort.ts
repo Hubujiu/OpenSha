@@ -1,10 +1,10 @@
 // Native opt-in H110 cohort. No automatic choice of an opponent's hidden cards.
 import type {CardId,Seat} from "../cards.ts";
-import type {DamageEffect,Game,Effect,Judge} from "../model.ts";
+import type {DamageEffect,Game,Effect,Judge,Response,Reply} from "../model.ts";
 import {cohort,maDai,wuYi,benxiFlag} from "./h110-cohort-binding.ts";
 import {muted,has} from "./loadout.ts";
 import {distance} from "../rules.ts";
-import {emit,pick} from "../zones.ts";
+import {def,emit,pick} from "../zones.ts";
 import {printed} from "./filters.ts";
 function eligible(g:Game,seat:Seat,key:string,skill:string){
   const p=g.players[seat],h=p?.general,profile=cohort.find(x=>x.versionKey===key);
@@ -51,9 +51,23 @@ export function benxiClose(g:Game,actor:Seat,cost?:CardId|readonly CardId[]){
   return g.turn.seat===actor && eligible(g,actor,wuYi,benxiSkill) &&
     g.players.every(p=>p.seat===actor || p.life==="dead" || distance(g,actor,p.seat,cost)===1);
 }
-export function recordBenxi(g:Game,actor:Seat){
-  const e=g.events.at(-1);
-  if(g.turn.seat!==actor || !eligible(g,actor,wuYi,benxiSkill) || e?.type!=="play" || e.actor!==actor || e.seq!==g.sequence)return;
+export function benxiArmor(g:Game,actor:Seat,target:Seat){
+  return actor!==target && g.players[target]?.life!=="dead" && benxiClose(g,actor);
+}
+function countUse(g:Game,actor:Seat){
+  if(g.turn.seat!==actor || !eligible(g,actor,wuYi,benxiSkill))return;
   g.turn.flags.push(benxiFlag);
   announce(g,actor,wuYi,"sk-3346","奔袭");
+}
+export function recordBenxi(g:Game,actor:Seat){
+  const e=g.events.at(-1);
+  if(e?.type==="play" && e.actor===actor && e.seq===g.sequence)countUse(g,actor);
+}
+// Counterspell is an actual use, though the engine's generic event is "respond".
+// Ordinary dodge/slash responses never qualify; this hook consumes the real counter prompt.
+export function recordBenxiCounter(g:Game,q:Response,reply:Reply){
+  const e=g.events.at(-1);
+  if(q.kind==="counter" && q.actor===reply.actor && def(g,reply).effect.kind==="counter" &&
+    e?.type==="respond" && e.actor===reply.actor && e.card===reply.card && e.as===reply.as && e.seq===g.sequence)
+    countUse(g,reply.actor);
 }

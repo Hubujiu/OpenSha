@@ -215,7 +215,7 @@ def benxiLedger (s t : Frame) (c : Command) : Bool :=
   let next := (t.flags.filter (· == tag)).length
   if s.turn != t.turn || (t.people[t.owner]?.map Person.general) != some "msgs-3345-classic" then next == 0
   else
-    let used := c.actor == s.owner && (c.kind == 2 || (c.kind == 6 && (s.demand == 4 || s.borrowUse)) ||
+    let used := c.actor == s.owner && (c.kind == 2 || (c.kind == 6 && (s.demand == 4 || s.demand == 3 || s.borrowUse)) ||
       (c.kind == 0 && s.followUps.contains c.choice))
     next == old + used.toNat
 

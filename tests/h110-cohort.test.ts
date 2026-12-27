@@ -1,9 +1,11 @@
 import {expect,test} from "nsh/test";
 import {pilotIdentity,pilotRegistry,pilotKeys} from "../standard/hero-pilot.ts";
-import {newMatch,encode,restore} from "../engine/index.ts";
+import {newMatch,encode,restore,submit} from "../engine/index.ts";
 import {pilotRoster} from "../engine/generated.ts";
-import {maDai,wuYi} from "../engine/abilities/h110-cohort-binding.ts";
-import {runCohortHeadless} from "./h110-cohort.ts";
+import {maDai,wuYi,benxiFlag} from "../engine/abilities/h110-cohort-binding.ts";
+import {runCohortHeadless,cohortDecision} from "./h110-cohort.ts";
+import {damage} from "../engine/damage.ts";
+import {benxiClose} from "../engine/abilities/h110-cohort.ts";
 
 test("H110 cohort is opt-in, exact revision, not old names or other modes",()=>{
   expect(pilotRegistry.size).toBe(32);expect(pilotKeys.length).toBe(32);
@@ -48,7 +50,32 @@ test("Wu Yi exact real replay, cumulative distance, extra targets, armor, receip
 });
 test("Wu Yi independent long identity replay and stale/foreign negatives",async()=>{
   const r=(await runCohortHeadless(wuYi,1)).summary;
-  expect(r.moves).toBe(447);expect(r.skills).toBe(49);expect(r.extraTargets).toBe(7);
+  expect(r.moves).toBe(449);expect(r.skills).toBe(52);expect(r.extraTargets).toBe(7);
+  expect(r.counterUses).toBe(2);expect(r.ordinaryResponses).toBe(3);expect(r.offTurnCounters).toBe(1);
   expect(r.armorWindows).toBe(6);expect(r.stale).toBe(r.moves);expect(r.foreign).toBe(r.moves);
   expect(r.forgedLedger>0).toBe(true);expect(r.intro).toBe(1);expect(r.resultVoice).toBe(1);
+});
+
+test("Wu Yi own-turn non-Slash damage ignores other armor only when all distances are one",()=>{
+  let m=newMatch(pilotIdentity(5,wuYi),1);
+  while(m.state.draft)m=submit(m,cohortDecision(m.state,wuYi));
+  const owner=m.state.players.find(p=>p.general?.versionKey===wuYi)!.seat;
+  expect(owner).toBe(m.state.turn.seat);
+  const target=m.state.players.find(p=>p.seat!==owner && p.hp>2)!.seat;
+  const clone=<T>(x:T):T=>JSON.parse(JSON.stringify(x));
+  const g=clone(m.state),armor=g.scenario.cards.findIndex(c=>c.name==="白银狮子");
+  const piles=[g.drawPile,g.discardPile,...g.players.map(p=>p.hand)];
+  const pile=piles.find(p=>p.includes(armor))!;
+  expect(armor>=0 && !!pile).toBe(true);
+  pile.splice(pile.indexOf(armor),1);g.players[target].equipment.armor=armor;
+  g.turn.flags=g.turn.flags.filter(f=>f!==benxiFlag);
+  const far=clone(g),near=clone(g),off=clone(g);
+  near.turn.flags.push(...Array(8).fill(benxiFlag));off.turn.flags.push(...Array(8).fill(benxiFlag));off.turn.seat=target;
+  expect(benxiClose(far,owner)).toBe(false);expect(benxiClose(near,owner)).toBe(true);expect(benxiClose(off,owner)).toBe(false);
+  for(const [state,amount] of [[far,1],[near,2],[off,1]] as const){
+    const hp=state.players[target].hp,seq=state.sequence;
+    damage(state,{kind:"damage",source:owner,target,damage:2,nature:"normal",spread:false});
+    expect(hp-state.players[target].hp).toBe(amount);
+    expect(state.events.filter(e=>e.seq>seq && e.type==="skill").length).toBe(0);
+  }
 });

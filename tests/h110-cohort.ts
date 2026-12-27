@@ -24,7 +24,7 @@ function* cohortSteps(key:string,seed:number,decline=false,capture=false){
   const scenario=pilotIdentity(5,key);
   let m=newMatch(scenario,seed),owner=0,pending:DamageEffect|undefined;
   const trace={initial:project(m.state),moves:[] as {action:ReturnType<typeof command>;next:ReturnType<typeof project>}[]};
-  const counts={selected:0,skills:0,extraTargets:0,armorWindows:0,ambush:0,heart:0,heartDamage:0,nonHeart:0,maxHpReplacement:0,
+  const counts={selected:0,skills:0,extraTargets:0,armorWindows:0,counterUses:0,ordinaryResponses:0,offTurnCounters:0,ambush:0,heart:0,heartDamage:0,nonHeart:0,maxHpReplacement:0,
     decline:0,privateChoices:0,riding:0,stale:0,foreign:0,duplicateTargets:0,forgedLedger:0,voice:0,intro:0,resultVoice:0,deathVoice:0,restoreAtSkill:0};
   const stream=pilotSpeech();stream.reset(key+":"+seed,0);
   while(m.state.prompt && m.state.revision<1200){
@@ -67,6 +67,18 @@ function* cohortSteps(key:string,seed:number,decline=false,capture=false){
       }
     }
     const events=next.state.events.filter(e=>e.seq>before);
+    if(key===wuYi && a.type==="respond" && g.players[a.actor]?.general?.versionKey===key){
+      const printed=events.filter(e=>e.type==="skill" && e.actor===a.actor && e.origin?.versionKey===key && e.origin.skillId==="sk-3346");
+      if(g.prompt?.kind==="counter"){
+        if(g.turn.seat===a.actor){
+          check(printed.length===1,"own-turn counter did not count exactly once");
+          counts.counterUses++;
+        }else{check(!printed.length,"off-turn counter counted");counts.offTurnCounters++;}
+      }else if(g.prompt?.kind==="evade" || g.prompt?.kind==="duel"){
+        check(!printed.length,"ordinary response counted as a use");counts.ordinaryResponses++;
+      }
+    }
+
     const routed=stream.observe(perspective(next.state,owner),before);
     for(const r of routed){
       if(r.address.kind==="intro")counts.intro++;

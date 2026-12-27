@@ -1,3 +1,4 @@
+import {recordBenxiCounter} from "./abilities/h110-cohort.ts";
 import {recordDefense} from "./abilities/loyalty-window.ts";
 import {recordShizhi} from "./abilities/rong.ts";
 import { wonClash } from "./abilities/seizure.ts";
@@ -105,6 +106,7 @@ export function answer(g: Game, q: Response, reply: Reply | null,prepaid=false) 
     processCard(g,card,detach(g,p,card,card===costs[0]));
   }
   emit(g, { type: "respond", actor, card: reply.card, as: reply.as });
+  recordBenxiCounter(g,q,reply);
   dispatch(g,{point:"打出时",actor,card:reply.card,as:reply.as});
   if(q.kind==="counter")recordAtlas(g,p,costs);
   if(g.scenario.training && def(g,reply).effect.kind==="evade")lightning(g,p);
