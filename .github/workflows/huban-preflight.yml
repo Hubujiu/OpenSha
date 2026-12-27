@@ -23,3 +23,19 @@ jobs:
       - run: node --test tools/huban-preflight/huban.test.mjs
       - run: node tools/huban-preflight/live.mjs
       - run: node tools/huban-preflight/controlled-damage.mjs
+  lean-local:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            formal
+            tools/ci
+      - name: Install repository-pinned verified Lean
+        run: ./tools/ci/install.ps1 -Job proof
+      - name: Compile standalone local witness, not repository proof
+        run: |
+          lean --version
+          lean formal/HuBanWitness.lean
