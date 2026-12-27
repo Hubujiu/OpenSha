@@ -349,6 +349,12 @@ def allows (s : Frame) (c : Command) (k a t : Nat) : Bool :=
     decide (target.code.eval (targetArgs s c k a t p q) = 1)
   | _, _ => false
 
+theorem zhenlue_delayed_target_denied (s : Frame) (c : Command) (k a t : Nat) (p q : Person)
+    (ha : s.people[a]? = some p) (ht : s.people[t]? = some q)
+    (scope : s.pilot.zhenlue.isSome = true) (gen : q.general = "msgs-1190-classic")
+    (delay : family (effective c) = "延时") :
+    allows s c k a t = false := by simp [allows,ha,ht,scope,gen,delay]
+
 def targets (s : Frame) (c : Command) : Bool :=
   let k := tag (effective c)
   if k = 8 then

@@ -370,3 +370,7 @@ run_cmd do
 
 #print axioms OpenSha.Kernel.Jianshu.equal_rank_no_winner
 #print axioms OpenSha.Kernel.Jianshu.first_is_private
+
+#print axioms OpenSha.Kernel.Zhenlue.locked_latest_no_response
+#print axioms OpenSha.Kernel.Zhenlue.locked_original_no_chain
+#print axioms OpenSha.Intent.zhenlue_delayed_target_denied

@@ -33,6 +33,15 @@ function game(seed){
     const alternatives=acts.filter(x=>x.type==="play"&&x.card===a.card&&x.target===owner.seat);
     if(alternatives.length)console.log("zhenlue-delay-alternatives "+JSON.stringify({seed,revision:g.revision,desired:{card:a.card,face:face(g,a),target:owner.seat},actual:alternatives.map(x=>({card:x.card,face:face(g,x),family:family(g,x),target:x.target}))}));
     assert.ok(!alternatives.some(x=>family(g,x)===2),"Actual delayed trick target remained legal");
+    if(alternatives.length){
+     const alt=alternatives.find(x=>family(g,x)!==2);assert.ok(alt);
+     const oldFrame=project(m.state);authorize(oldFrame,command(alt));const sibling=submit(m,alt),newFrame=project(sibling.state);
+     assert.deepEqual(project(m.state),oldFrame);assert.deepEqual(project(restore(mode,encode(sibling)).state),newFrame);
+     const prefix={initial:trace.initial,moves:[...trace.moves,{action:command(alt),next:newFrame}]};
+     const raw=JSON.stringify(prefix)+"\n",name="zhenlue-alternative-"+seed+"-"+g.revision;
+     if(process.argv.includes("--capture")){const root=fileURLToPath(new URL("../",import.meta.url)),work=resolve(root,".nsh/verify");mkdirSync(work,{recursive:true});writeFileSync(resolve(work,name+".trace.ndjson"),raw);}
+     console.log("zhenlue-alternative-accepted "+JSON.stringify({seed,revision:g.revision,card:alt.card,face:face(g,alt),family:family(g,alt),target:owner.seat,path:name+".trace.ndjson",prefixSHA:hash(raw),moves:prefix.moves.length}));
+    }
     assert.throws(()=>authorize(s,cmd));assert.equal(trySubmit(m,fake).accepted,false);
     testedDelay={revision:g.revision,actor:q.actor,target:owner.seat,card:a.card,face:face(g,a),permittedTarget:a.target};delayBlocked.push(testedDelay);negatives++;
     if(p!==owner)choice=a;
