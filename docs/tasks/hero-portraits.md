@@ -8,6 +8,22 @@ Hubujiu / Codex 原从 [C11 何进](hero-portraits/batches/C11.csv) 起认领 33
 
 [本地立绘对照册](../../tools/art/atlas/README.md)支持按版本键并排查看原画、选稿与各轮修订。它会验证原画出处记录、双图输入及透明留白。没有实际传入原画的试稿不能补写记录冒充合格稿。
 
+## C11 至 C13 复查进度
+
+每批 25 个经典版。点「逐版记录」可查看对应图鉴修订、原画文件、署名、选稿差异及分层结果。表中仅统计本会话保留的 75 项。[#16](https://github.com/Hubujiu/OpenSha/pull/16) 中的 37 稿为 C11 首次核对时的历史记录。
+
+| 批次 | 评审 PR | 固定版本 | 试稿 | 选稿 | 需修改 | 待复核 | 缺原画 | 署名待核 |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [C11](hero-portraits/batches/C11.csv) | [#43](https://github.com/Hubujiu/OpenSha/pull/43) | [逐版记录](https://github.com/Hubujiu/OpenSha/blob/5008a9699a74f364e0dce1fc32c0149e5790c2a9/docs/tasks/hero-portraits/deliveries/C11-codex.csv) | 74 | 20 | 7 | 13 | 5 | 2 |
+| [C12](hero-portraits/batches/C12.csv) | [#46](https://github.com/Hubujiu/OpenSha/pull/46) | [逐版记录](https://github.com/Hubujiu/OpenSha/blob/b03e907a34c0eddb64f26fe3480135e05a6e3abe/docs/tasks/hero-portraits/deliveries/C12-codex.csv) | 69 | 25 | 16 | 9 | 0 | 4 |
+| [C13](hero-portraits/batches/C13.csv) | [#59](https://github.com/Hubujiu/OpenSha/pull/59) | [逐版记录](https://github.com/Hubujiu/OpenSha/blob/001cb522bd174dbcfddaf062e5c0cee718b65727/docs/tasks/hero-portraits/deliveries/C13-codex.csv) | 50 | 24 | 21 | 3 | 1 | 1 |
+| 合计 | 3 批 | 75 个经典版 | 193 | 69 | 44 | 25 | 6 | 7 |
+
+- **需修改和待复核只统计选稿**。按各自的图鉴原画核对动作、器物、镜头与遮挡。人物层和互补纸底均从选稿原位拆出，按人物层透明度非零取人物，其余位置取纸底。69 份选稿合计 108,527,616 个位置，逐通道差异与两层重叠均为零。这个结果只证明可还原选稿，轮廓归属与原画一致性仍须逐张审核。
+- **透明边**按 alpha ≥ 128 检查，全部选稿四边均有至少 3% 余量。每批有 4 份选稿的一个角点仍为 1/255。为保留原始像素，未清除这些值。它们随互补纸底保存，人物层的最外一圈完全透明。
+- **缺原画的 6 项已暂停**。武安国、韩玄、谋张鲁的经典形象均为同一张月下花枝占位图。劫煞星、天煞星、灾煞星只有头像或上传占位。暂不以其他版本或文字补画。
+- **署名待核的 7 项包含在选稿内**。何进、邴原、少年张辽、缘梅成、缘蹋顿、缘陈兰、集蜜袁术。图鉴署名和来源记录不代表获得许可。按 [#15](https://github.com/Hubujiu/OpenSha/pull/15) 保留现有评审工作，素材许可与独立签收待核，正式交付为 0。公开记录仅含文字、链接与摘要。
+
 ## 原画对照优先
 
 1. 从图鉴进入该武将和版本，打开真正的立绘大图。核实页名、修订号、文件页、画师及图像。头像、集合页、上传占位图和其他模式的立绘不能自动代替。对应版本未展示完整原画时标记待核，写清缺图或版本冲突，暂停该行。
