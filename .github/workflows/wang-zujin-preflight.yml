@@ -47,8 +47,8 @@ jobs:
           package-manager-cache: false
       - run: ./tools/ci/install.ps1 -Job proof
       - name: Export actual candidate replay frame subset
-        run: node tools/wang-zujin-preflight/frame-export.mjs "$env:RUNNER_TEMP/wang-frame.json" "$env:RUNNER_TEMP/wang-canonical.json" "$env:RUNNER_TEMP/wang-replaced.json"
+        run: node tools/wang-zujin-preflight/frame-export.mjs "$env:RUNNER_TEMP/wang-frame.json" "$env:RUNNER_TEMP/wang-canonical.json" "$env:RUNNER_TEMP/wang-replaced.json" "$env:RUNNER_TEMP/wang-prefix.json" "$env:RUNNER_TEMP/wang-false-prefix.json"
       - name: Independently compile and check local frame rows in Lean
         run: |
           lean --version
-          lean --run formal/WangJingWitness.lean "$env:RUNNER_TEMP/wang-frame.json" "$env:RUNNER_TEMP/wang-canonical.json" "$env:RUNNER_TEMP/wang-replaced.json"
+          lean --run formal/WangJingWitness.lean "$env:RUNNER_TEMP/wang-frame.json" "$env:RUNNER_TEMP/wang-canonical.json" "$env:RUNNER_TEMP/wang-replaced.json" "$env:RUNNER_TEMP/wang-prefix.json" "$env:RUNNER_TEMP/wang-false-prefix.json"

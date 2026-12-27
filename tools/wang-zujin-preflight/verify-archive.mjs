@@ -13,7 +13,9 @@ export function verifiedArchive(path){
  for(let i=0;i<rows.length;i++){
   if(rows[i].seed!==pinned[i].seed||hash(JSON.stringify(rows[i]))!==pinned[i].sha)throw Error("Pinned canonical save digest mismatch at index "+i);
  }
- return {raw,sha:hash(bytes)};
+ const sha=hash(bytes);
+ if(sha!=="2056b7fac05ae21308ba4e48da5ff1bc641476fd850c3e7b70216150c349fc78")throw Error("Pinned entire canonical archive digest mismatch");
+ return {raw,sha};
 }
 try{
  const r=verifiedArchive(process.argv[2]);

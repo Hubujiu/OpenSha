@@ -173,12 +173,57 @@ def anchored (saves : List CanonicalSave) (r : Row) : Bool :=
         natAt a 1 == some r.source && natAt a 1 == some r.originActor &&
         natAt a 3 == some r.originCard && natAt a 4 == some r.originTarget &&
         natAt a 4 == some r.target)
+structure EffectArchive where
+  seed : Nat
+  trace : List Json
+  deriving FromJson
+def field (j : Json) (k : String) : Option Json :=
+  match j.getObjVal? k with
+  | .ok x => some x
+  | .error _ => none
+def decodeField (α : Type) [FromJson α] (j : Json) (k : String) : Option α :=
+  match field j k with
+  | none => none
+  | some x => match (fromJson? x : Except String α) with
+    | .ok v => some v
+    | .error _ => none
+def nf := decodeField Nat
+def sf := decodeField String
+def jf (j : Json) (k : String) := (decodeField (List Json) j k).getD []
+def paidPrefix (archives : List EffectArchive) (r : Row) : Bool :=
+  if r.kind != "redirect" then true else
+  match archives.find? (fun a => a.seed == r.seed) with
+  | none => false
+  | some a =>
+    match a.trace[r.originRev-1]?, a.trace[r.rev]? with
+    | some origin, some current =>
+      let act := (field origin "action").getD Json.null
+      let moves := (decodeField (List Move) origin "transfers").getD []
+      let events := jf origin "events"
+      let beforePrompt := (field current "beforePrompt").getD Json.null
+      let opt := ((jf beforePrompt "options").head?).getD Json.null
+      let step := ((jf opt "steps").head?).getD Json.null
+      let u := (field step "use").getD Json.null
+      nf origin "rev" == some r.originRev &&
+      sf act "type" == some "play" && nf act "at" == some (r.originRev-1) &&
+      nf act "actor" == some r.source && nf act "card" == some r.card && nf act "target" == some r.target &&
+      (moves.filter fun x => x.id == r.card && x.src == hand r.source && x.dst == 2).length == 1 &&
+      events.any (fun e => sf e "type" == some "play" && nf e "seq" == some r.originSeq &&
+        nf e "actor" == some r.source && nf e "card" == some r.card && nf e "target" == some r.target) &&
+      ((decodeField (List Nat) origin "resolving").getD []).contains r.card &&
+      sf beforePrompt "kind" == some "pick" && nf beforePrompt "actor" == some r.owner &&
+      sf step "kind" == some "wangRedirect" && nf step "actor" == some r.owner &&
+      nf u "actor" == some r.source && nf u "card" == some r.card && nf u "target" == some r.target &&
+      decodeField (List Nat) u "wangTargets" == some [r.target]
+    | _, _ => false
 end WangJingWitness
 
 def main (args : List String) : IO Unit := do
   let some file := args[0]? | throw (IO.userError "usage: WangJingWitness trace.json")
   let some anchorFile := args[1]? | throw (IO.userError "missing genuine action archive")
   let some replacementFile := args[2]? | throw (IO.userError "missing replacement archive negative control")
+  let some prefixFile := args[3]? | throw (IO.userError "missing trusted effect trace")
+  let some falsePrefixFile := args[4]? | throw (IO.userError "missing substituted effect trace control")
   let s ← IO.FS.readFile (System.FilePath.mk file)
   let verified ← IO.Process.output {cmd := "node", args := #["tools/wang-zujin-preflight/verify-archive.mjs", anchorFile]}
   unless verified.exitCode == 0 do throw (IO.userError verified.stderr)
@@ -188,13 +233,20 @@ def main (args : List String) : IO Unit := do
   let saves ← match decoded with
     | .ok x => pure x
     | .error e => throw (IO.userError e)
+  let vp ← IO.Process.output {cmd := "node", args := #["tools/wang-zujin-preflight/verify-prefix.mjs", prefixFile]}
+  unless vp.exitCode == 0 do throw (IO.userError vp.stderr)
+  IO.println vp.stderr
+  let pp : Except String (List WangJingWitness.EffectArchive) := (Json.parse vp.stdout).bind (fun j => fromJson? j)
+  let prefixes ← match pp with
+    | .ok x => pure x
+    | .error e => throw (IO.userError e)
   let parsed : Except String WangJingWitness.Batch := (Json.parse s).bind (fun j => fromJson? j)
   let batch ←
     match parsed with
     | .ok x => pure x
     | .error e => throw (IO.userError e)
   for r in batch.positive do
-    unless WangJingWitness.valid r && WangJingWitness.anchored saves r do
+    unless WangJingWitness.valid r && WangJingWitness.anchored saves r && WangJingWitness.paidPrefix prefixes r do
       throw (IO.userError s!"positive rejected: {r.kind} rev={r.rev}")
   for r in batch.negative do
     if WangJingWitness.valid r then
@@ -203,6 +255,7 @@ def main (args : List String) : IO Unit := do
     unless WangJingWitness.valid r do
       throw (IO.userError "expected local consistency counterexample changed")
     if WangJingWitness.anchored saves r then throw (IO.userError "source forgery passed canonical anchor")
+    if WangJingWitness.paidPrefix prefixes r then throw (IO.userError "source forgery passed trusted paid prefix")
   for r in batch.anchorNegative do
     unless WangJingWitness.valid r do throw (IO.userError "expected local origin-index counterexample changed")
     if WangJingWitness.anchored saves r then throw (IO.userError "false origin index passed canonical anchor")
@@ -217,5 +270,9 @@ def main (args : List String) : IO Unit := do
   if rejected.exitCode == 0 || !rejected.stderr.startsWith "Pinned canonical save digest mismatch" then
     throw (IO.userError "whole-archive substitution passed pinned digest")
   IO.println "Whole-archive substitution: old action anchor accepted; pinned canonical digest rejected"
+  let falseVP ← IO.Process.output {cmd := "node", args := #["tools/wang-zujin-preflight/verify-prefix.mjs", falsePrefixFile]}
+  if falseVP.exitCode == 0 || !falseVP.stderr.startsWith "Pinned effect trace digest mismatch" then
+    throw (IO.userError "substituted effect prefix passed pinned digest")
+  IO.println s!"Trusted paid prefix: {(batch.positive.filter fun r => r.kind == "redirect").length} actual redirect origin checked, {batch.knownSelfConsistent.length} forged source rejected, replaced trace archive rejected"
   IO.println s!"Independent action anchor: {batch.positive.length} positive, {batch.knownSelfConsistent.length + batch.anchorNegative.length} self-consistent anchor forgeries rejected"
   IO.println s!"Wang Jing independent local frame checks: {batch.positive.length} positive, {batch.negative.length} negative rejected; {batch.knownSelfConsistent.length} known self-consistent source forgery accepted (NOT acceptance)"

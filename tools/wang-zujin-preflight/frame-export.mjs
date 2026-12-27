@@ -9,7 +9,7 @@ import {newMatch,submit,restore,encode} from "../../engine/match.ts";
 import {chooseBotAction,perspective,legalActions,checkState} from "../../engine/index.ts";
 const base=identity(5),scenario=sealScenario({...base,id:wangRewardHostId,identity:{roles:base.identity.roles,generals:[
  ...base.identity.generals.slice(0,14),{...wangHero,skills:[...wangRow.skills]}]}});
-const positive=[],negative=[],knownSelfConsistent=[],anchorNegative=[],saves=[],coverage=new Set(),games=[];let canonicalMoves=0,canonicalRejected=0;
+const positive=[],negative=[],knownSelfConsistent=[],anchorNegative=[],saves=[],prefixArchives=[],coverage=new Set(),games=[];let canonicalMoves=0,canonicalRejected=0;
 const hash=x=>createHash("sha256").update(x).digest("hex");
 const choose=(m,i)=>legalActions(m.state).find(a=>a.type==="choose"&&a.index===i);
 function row(b,g,a,owner,kind){
@@ -116,6 +116,7 @@ for(let seed=0;seed<16&&(games.length<2||!need.every(k=>coverage.has(k)));seed++
   assert.throws(()=>verifyCanonical(save,stackOnly,owner),/canonical origin/);canonicalRejected++;
   console.log(JSON.stringify({seed,step:trace[i].rev,genuineSource:current,forgedSource:alt,canonicalRejected:2,localCounterexample:1}));
  }
+ prefixArchives.push({seed,trace});
  games.push({seed,moves:m.state.revision,result:m.state.result,saveSha256:hash(save),traceSha256:hash(JSON.stringify(trace))});
 }
 assert.ok(need.every(k=>coverage.has(k)),JSON.stringify([...coverage]));
@@ -134,4 +135,9 @@ writeFileSync(process.argv[3],JSON.stringify(saves));
 const replaced=structuredClone(saves),forgedSource=knownSelfConsistent[0],badSave=replaced.find(s=>s.seed===forgedSource.seed);
 assert.ok(badSave);badSave.moves[forgedSource.originRev-1][1]=forgedSource.source;
 writeFileSync(process.argv[4],JSON.stringify(replaced));
+writeFileSync(process.argv[5],JSON.stringify(prefixArchives));
+const falsePrefix=structuredClone(prefixArchives),archive=falsePrefix.find(s=>s.seed===forgedSource.seed),origin=archive.trace[forgedSource.originRev-1];
+origin.action.actor=forgedSource.source;const play=origin.events.find(e=>e.type==="play"&&e.seq===forgedSource.originSeq);assert.ok(play);play.actor=forgedSource.source;
+const current=archive.trace[forgedSource.rev];for(const option of current.beforePrompt.options)for(const step of option.steps)if(step.kind==="wangRedirect")step.use.actor=forgedSource.source;
+writeFileSync(process.argv[6],JSON.stringify(falsePrefix));
 console.log(JSON.stringify({games,moves:games.reduce((s,g)=>s+g.moves,0),coverage:[...coverage],positive:positive.length,negative:negative.length,knownSelfConsistent:knownSelfConsistent.length,anchorNegative:anchorNegative.length,canonicalMoves,canonicalRejected}));
