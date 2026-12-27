@@ -14,8 +14,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - run: '52160188092'
-            expected: '1'
+          - run: '52163619290'
+            expected: '5'
     steps:
       - name: Inspect the exact historical JUnit result
         env:
