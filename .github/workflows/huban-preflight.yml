@@ -12,9 +12,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools/huban-preflight
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: '24.22.3'
           package-manager-cache: false
       - run: node --test tools/huban-preflight/huban.test.mjs
       - run: node tools/huban-preflight/live.mjs
+      - run: node tools/huban-preflight/controlled-damage.mjs
