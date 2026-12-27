@@ -372,8 +372,100 @@
   },
   "restore": "首次技能事件所在指令后与终局分别 encode / restore，完整状态相等，错场景拒绝",
   "lean": "rules verify 四人经典身份局通过，仅核公开规则及内核账，不证明全部技能语义",
-  "pending": "父魂接入摸牌替代。武圣与咆哮仅定向，未接临时转化和次数授权。",
+  "pending": "隔离身份候选已验异色父魂后武圣出杀和咆哮超额使用。武圣打出、同色与放弃仅定向验证。正式接线、独立复核及音画待补。",
   "integrated": "隔离试验，未注册",
   "independent_review": "待复核",
-  "approved": false
+  "approved": false,
+  "fuhun": {
+    "versionKey": "msgs-3256-classic",
+    "seed": 0,
+    "owner": 2,
+    "steps": 242,
+    "result": "主忠",
+    "events": [
+      {
+        "at": 28,
+        "seq": 58,
+        "versionKey": "msgs-3256-classic",
+        "skillId": "sk-3257",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 31,
+        "seq": 64,
+        "versionKey": "msgs-3256-classic",
+        "skillId": "sk-3259",
+        "sourceId": "derived",
+        "branchId": "base"
+      },
+      {
+        "at": 33,
+        "seq": 67,
+        "versionKey": "msgs-3256-classic",
+        "skillId": "sk-3259",
+        "sourceId": "derived",
+        "branchId": "base"
+      },
+      {
+        "at": 35,
+        "seq": 70,
+        "versionKey": "msgs-3256-classic",
+        "skillId": "sk-3258",
+        "sourceId": "derived",
+        "branchId": "base"
+      },
+      {
+        "at": 35,
+        "seq": 71,
+        "versionKey": "msgs-3256-classic",
+        "skillId": "sk-3259",
+        "sourceId": "derived",
+        "branchId": "base"
+      },
+      {
+        "at": 36,
+        "seq": 74,
+        "versionKey": "msgs-3256-classic",
+        "skillId": "sk-3258",
+        "sourceId": "derived",
+        "branchId": "base"
+      },
+      {
+        "at": 36,
+        "seq": 75,
+        "versionKey": "msgs-3256-classic",
+        "skillId": "sk-3259",
+        "sourceId": "derived",
+        "branchId": "base"
+      }
+    ],
+    "saveSha256": "220e61824e28d1f8fb3515bbe1f5e66f3c28e4b3e9272ff246989eee8289f9e2",
+    "traceSha256": "9b3b2b09529ce0211689455c11980917b79787138fe079f89b1f516576f6a51d",
+    "base": "aa3f49693fa9fdbc669994a388fb79532209f380",
+    "resumeAt": [
+      28,
+      35,
+      40
+    ],
+    "negativePrefixes": 4,
+    "command": "node tools/h110/run.mjs --fuhun",
+    "skillSources": [
+      {
+        "id": 3257,
+        "revision": 32914,
+        "sha256": "09dd6e813f45aa22dcedb35d0fac89c184f83fb44e81fe06a1637e45f993388d"
+      },
+      {
+        "id": 3258,
+        "revision": 38939,
+        "sha256": "9063f555794542d61227ac530c9b8f42a713b6c05a5b334feed83ffe9be6b98b"
+      },
+      {
+        "id": 3259,
+        "revision": 38800,
+        "sha256": "b89eb7788165ac3c5d17f44fcd6f7f76c43d72c1394c47a0fbe96c3432dc299d"
+      }
+    ]
+  }
 }

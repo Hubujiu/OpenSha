@@ -10,11 +10,13 @@ import {project,command,authorize} from "../../.nsh/h110/engine/kernel.ts";
 import {sealScenario,definePack} from "../../.nsh/h110/engine/ruleset/pack.ts";
 const hash=s=>createHash("sha256").update(s).digest("hex");
 const root=".nsh/h110/";
+const fuhun=process.argv[2]==="--fuhun";
+const verifyFuhun=fuhun?(await import("./check-fuhun.mjs")).checkFuhun:null;
 const fuli=process.argv[2]==="--fuli";
 const verifyFuli=fuli?(await import("./fuli.mjs")).checkFuli:null;
 const shizhi=process.argv[2]==="--shizhi";
 function play(v,seed){
-  const key=v.versionKey+(fuli?"-fuli":"")+(shizhi?"-shizhi-"+seed:"");
+  const key=v.versionKey+(fuhun?"-fuhun":"")+(fuli?"-fuli":"")+(shizhi?"-shizhi-"+seed:"");
   const base=identity(4),hero=trialGeneral(v.versionKey);
   const own={bindTo:{general:{name:v.versionKey}},requireAll:[{isActor:{who:"owner"}}]};
   const modifier=v.versionKey==="msgs-1541-classic"?{rulePack:definePack([
@@ -67,6 +69,10 @@ function play(v,seed){
     }
     const next=m.state;
     checkState(next);
+    if(fuhun && [28,35,40].includes(next.revision)){
+      m=restore(scenario,encode(m));
+      assert.deepEqual(m.state,next);
+    }
     if(fuli && next.revision===297){
       const emitted=next.events.filter(e=>e.seq>s.sequence && e.actor===owner).map(e=>e.type);
       assert.ok(emitted.join(",").includes("dying,skill,heal,flip"),emitted.join(","));
@@ -114,6 +120,7 @@ function play(v,seed){
     assert.notEqual(rejected.status,0);
     assert.ok((rejected.stdout+rejected.stderr).includes("rejected after revision "+index+","));
   }
+  if(fuhun)verifyFuhun(trace,events,root);
   if(fuli)verifyFuli(trace,events,root);
   const record={versionKey:v.versionKey,seed,owner,steps:m.state.revision,result:m.state.result,events,
     saveSha256:hash(raw),traceSha256:hash(data)};
@@ -122,6 +129,10 @@ function play(v,seed){
   return true;
 }
 for(const v of versions){
+  if(fuhun){
+    if(v.versionKey==="msgs-3256-classic")assert.ok(play(v,0));
+    continue;
+  }
   if(fuli){
     if(v.versionKey==="msgs-2741-classic")assert.ok(play(v,0));
     continue;
