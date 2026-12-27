@@ -32,7 +32,7 @@ def main (args : List String) : IO Unit := do
   unless cases.size == 232 && negatives.size == 20 && wire.size == 5 && missing.size == 42 do
     throw (IO.userError "incomplete real witness set")
   unless (cases.any fun p => p.branch == "decline" && p.entry.action.stamp == 64 && p.entry.next.pilot.zhongQueued.any (fun z => z.form == "qixi" && z.card == 140 && z.source == 1 && z.targets == [2])) &&
-      (cases.any fun p => p.entry.next.pilot.zhongJournal.any (fun z => z.form == "qixi" && z.card == 140 && z.source == 1 && z.target == some 2 && z.draw == 1)) then
+      (cases.any fun p => p.entry.next.pilot.zhongJournal.any (fun z => z.form == "qixi" && z.card == 140 && z.source == 1 && z.target == some 2 && z.draw == 1)) do
     throw (IO.userError "missing real equipped source or reward")
   for p in cases do
     unless qixiAudit p do throw (IO.userError ("actual Zuoding witness failed seed=" ++ p.branch ++
