@@ -1,0 +1,97 @@
+import type {Game,Player,Use,GameEvent} from "../model.ts";
+import {def,detach,emit,remove} from "../zones.ts";
+import {has} from "./loadout.ts";
+import {drawN} from "./jobs.ts";
+import {deck,move,table,receive,trash,discard} from "../movement.ts";
+import {canTake} from "../ruleset/permissions.ts";
+
+export const dong="msgs-14304-classic",scheme=dong+"/sk-14287",escort=dong+"/sk-14290";
+export const wisdomNames=["过河拆桥","无懈可击","无中生有"] as const;
+export function ownsDong(g:Game,p:Player,key:string){
+  return !!g.scenario.identity && !g.draft && g.result===null && p?.life==="alive" &&
+    !!p.general && "versionKey" in p.general && p.general.versionKey===dong && has(p,key);
+}
+function publish(g:Game,actor:number,key:string,branchId:string){
+  const origin={versionKey:dong,skillId:key===scheme?"sk-14287":"sk-14290",sourceId:"printed" as const,branchId};
+  emit(g,{type:"skill",actor,name:key===scheme?"妙略":"迎驾",...{origin}});
+}
+// Requires a host-authorized expanded deck. No substitute card and no
+// synthetic IDs in the 162-card identity scenario.
+export function grantVeils(g:Game,actor:number){
+  const p=g.players[actor];
+  if(!ownsDong(g,p,scheme) || g.turn.number!==1 || g.turn.phase!=="prepare" || p.spent?.includes(scheme))return false;
+  const ids=["♥","♦"].map(s=>g.drawPile.find(i=>{
+    const c=g.scenario.cards[i];
+    return c.name==="瞒天过海" && c.family==="锦囊" && c.rank===5 && c.suit===s;
+  }));
+  if(ids[0]==null || ids[1]==null)return false;
+  p.spent=[...p.spent??[],scheme];
+  publish(g,actor,scheme,"opening");
+  for(const id of ids)gain(g,p,id!);
+  return true;
+}
+function gain(g:Game,p:Player,id:number){
+  const above=g.drawPile.splice(g.drawPile.indexOf(id)+1);
+  for(let i=above.length-1;i>=0;i--)move(g,above[i],deck,table);
+  remove(g.drawPile,id);
+  move(g,id,deck,table);
+  for(const other of above){move(g,other,table,deck);g.drawPile.push(other)}
+  receive(g,p,id,table);
+}
+export function strategy(g:Game,actor:number,event:GameEvent,choice:number){
+  const p=g.players[actor],key=scheme+"/"+event.seq;
+  if(!ownsDong(g,p,scheme) || event.type!=="damage" || event.actor!==actor || event.turn!==g.turn.number ||
+    g.turn.flags.includes(key) || !Number.isInteger(choice) || choice<0 || choice>7 ||
+    !g.events.some(e=>e.type==="damage" && e.actor===actor && e.seq===event.seq && e.amount===event.amount))return false;
+  g.turn.flags.push(key);
+  if(choice===7)return true;
+  if(choice===0){
+    publish(g,actor,scheme,"draw");
+    g.stack.push(drawN(actor,2));
+    return true;
+  }
+  const fromWaste=choice>3,name=wisdomNames[(choice-1)%3];
+  const id=(fromWaste?g.discardPile:g.drawPile).findLast(i=>g.scenario.cards[i].name===name);
+  if(id==null){publish(g,actor,scheme,"empty");return true}
+  publish(g,actor,scheme,fromWaste?"discard":"deck");
+  if(fromWaste){remove(g.discardPile,id);receive(g,p,id,trash)}
+  else gain(g,p,id);
+  return true;
+}
+export function noteTrick(g:Game,u:Use){
+  const p=g.players[u.actor];
+  if(!ownsDong(g,p,escort) || p.spent?.includes(escort) || u.judging)return;
+  const c=def(g,u);
+  if(c.family!=="锦囊" && c.family!=="延时")return;
+  const mark=escort+"/name/"+c.name;
+  if(g.turn.flags.includes(mark))g.turn.flags.push(escort+"/ready");
+  g.turn.flags.push(mark);
+}
+export function canEscort(g:Game,p:Player){
+  return ownsDong(g,p,escort) && !p.spent?.includes(escort) && !!p.hand.length &&
+    g.turn.flags.includes(escort+"/ready") && !g.turn.flags.includes(escort+"/asked");
+}
+const waiting=escort+"/extra";
+export function invite(g:Game,actor:number,seq:number,card:number|null,target:number){
+  const p=g.players[actor],t=g.players[target];
+  if(seq!==g.sequence || !canEscort(g,p) || g.stack.at(-1)?.kind!=="next" ||
+    card!==null && (!p.hand.includes(card) || t?.life!=="alive" || !canTake(g,actor,actor,false,card)))return false;
+  g.turn.flags.push(escort+"/asked");
+  if(card===null)return true;
+  p.spent=[...p.spent??[],escort];
+  t.spent=[...t.spent??[],waiting];
+  publish(g,actor,escort,"extra");
+  g.stack.push({kind:"extraTurn",target});
+  discard(g,card,detach(g,p,card));
+  emit(g,{type:"discard",actor,card});
+  return true;
+}
+export function escortStart(g:Game){
+  const p=g.players[g.turn.seat];
+  if(!g.turn.extra || !p.spent?.includes(waiting) || p.life!=="alive")return false;
+  p.spent=p.spent.filter(m=>m!==waiting);
+  const source=g.players.find(t=>t.spent?.includes(escort));
+  if(source)publish(g,source.seat,escort,"draw");
+  g.stack.push(drawN(p.seat,2));
+  return true;
+}
