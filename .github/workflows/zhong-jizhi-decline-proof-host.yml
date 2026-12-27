@@ -1,0 +1,33 @@
+name: Zhong Yao exact integrated Jizhi decline host
+on:
+  push:
+    branches: ['dot/zhong-jizhi-decline-proof-host']
+    paths: ['.github/workflows/zhong-jizhi-decline-proof-host.yml']
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 76d4111cacc14e7ae823068911e32b15062ec3e5
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Actual integrated legitimate alternative choice and directed negatives
+        run: |
+          git rev-parse HEAD 'HEAD^{tree}'
+          node --experimental-strip-types tools/probe-zhong-jizhi-decline-proof.mjs zuoding-decline-wire.json zuoding-decline
+          git diff --exit-code HEAD
