@@ -114,3 +114,13 @@ test("命令行支持帮助，输入不完整时非零退出且不发布部分�
     assert.doesNotMatch(result.stderr, /do-not-print/);
   }
 });
+
+test("模拟标记和测量值都不可重复，字符串内的冒号与引号保留", () => {
+  const row = {...sample, runtime: 'web:"A:B"', frameMs: [1, 2]};
+  const text = JSON.stringify([row]);
+  assert.deepEqual(parseSamples(text, ".json"), [row]);
+  for (const bad of [
+    text.replace('"simulated":true', '"simulated":true,"\\u0073imulated":false'),
+    text.replace('"frameMs":', '"frameMs":[99],"frameMs":'),
+  ]) assert.throws(() => parseSamples(bad, ".json"), /重复字段/);
+});

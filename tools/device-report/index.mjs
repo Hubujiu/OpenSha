@@ -89,6 +89,13 @@ export function parseSamples(text, format) {
   }
   requireInput(Array.isArray(data) && data.length, "需要至少一条采样记录");
   data.forEach(validate);
+  if (format === ".json") {
+    // Only flat row objects remain. A second key with the same name would silently
+    // discard a measurement or relabel a simulation as a real run.
+    let count = data.reduce((sum, row) => sum + Object.keys(row).length, 0);
+    for (const [token] of source.matchAll(/"(?:[^"\\]|\\.)*"|:/g)) if (token === ":") count--;
+    requireInput(count === 0, "JSON 含重复字段，请核对采样标记和数值");
+  }
   return data;
 }
 
