@@ -38,3 +38,22 @@ test("direct slice wrong parent and forged replay count are held",()=>{
  const badParent=discoverSlice(root,ref68,report68,{read:alter(report68,s=>s.replace("a869c8c4a4686a2a5f13f607f5e65cc2cb94a317","f54ab7f22095e202186cf877ebbf372ea124af37"))});assert.equal(badParent.rows.length,0);assert.match(badParent.pending[0].reason,/parent/);
  const badReplay=discoverSlice(root,ref68,report68,{read:alter(report68.replace(/\.md$/,"-evidence.json"),s=>{const j=JSON.parse(s);j.results[0].steps++;return JSON.stringify(j);})});assert.equal(badReplay.rows.length,0);assert.match(badReplay.pending[0].reason,/invalid replay evidence/);
 });
+
+const sourceHead="40e795ffd71e973c2789ccac28014fbb19cf13d8";
+test("actual source recheck follows exact prior candidate and adds CI binding, not a formal receipt",()=>{
+ const r=discoverPatches(root,sourceHead,report61);
+ const x=r.rows.find(x=>x.versionKey==="msgs-2611-classic");
+ assert.equal(r.pending.length,0);assert.equal(x.sourceStatus,"通过");assert.equal(x.accepted,false);
+ assert.equal(x.sourceRecheck.originalCandidateCommit,"2b6a7240f57812953f683867260e6123d4a35296");
+ assert.equal(x.sourceRecheck.candidateCommit,"0051be7c7342ab0c98e7828a51e6d1b7b0715f54");
+ assert.equal(x.sourceRecheck.candidateTree,"1cfa634dd6d1fba785b4157715e9af9a426391a7");
+ assert.equal(x.sourceRecheck.ci.runId,52139567345);assert.equal(x.replay.kind,"producer-report-only");
+});
+test("wrong source followup tree or CI identity holds source recheck",()=>{
+ const path="docs/tasks/hero-bundles/deliveries/msgs-2611.json";
+ for(const change of [x=>x.candidateTree="0".repeat(40),x=>x.ci.runId++]){
+  const r=discoverPatches(root,sourceHead,report61,{read:alter(path,s=>{const j=JSON.parse(s);change(j.sourceRecheck.candidateMetadataFollowup);return JSON.stringify(j);})});
+  assert.equal(r.rows.length,2);assert.equal(r.pending[0].versionKey,"msgs-2611-classic");
+  assert.match(r.pending[0].reason,/source candidate tree mismatch|source followup CI receipt/);
+ }
+});
