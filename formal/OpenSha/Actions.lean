@@ -28,7 +28,7 @@ theorem paid_material_allowed {s : Frame} {e : Entry} (ok : accepts s e)
     rcases card with play|play|play <;> simp [-Test.correct,Intent.check,play,row,cardOrSkill] at h
     · exact h.1.1.1.2.1
     · exact h.1
-    · exact h.1.1.2.1
+    · exact h.1.1.1.2.1
 
 theorem no_proactive_reply {s : Frame} {e : Entry} (ok : accepts s e)
     (play : e.action.kind = 2) :
@@ -48,7 +48,7 @@ theorem can_only_save_self_with_wine {s : Frame} {e : Entry} (safe : s.Safe) (ok
   | none => simp [Intent.check,respond,row] at h
   | some p =>
     simp [-Test.correct,Intent.check,respond,row,cardOrSkill,wine] at h
-    have answer := wine_self_only s.demand s.actor s.patient h.2
+    have answer := wine_self_only s.demand s.actor s.patient h.1.2
     have d : s.demand = 4 := by omega
     have a : s.actor = s.patient := by omega
     have health := safe.reply.2
