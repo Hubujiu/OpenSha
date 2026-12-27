@@ -109,7 +109,7 @@ export function checkScenario(s: Scenario) {
       throw new Error("Invalid contest setup");
   }
   for(const h of s.identity?.generals??[]){
-    if(h.versionKey==="msgs-2457-classic" && (s.seats.length!==5 || s.rulePack!==undefined || h.name!=="马钧" || !("revision" in h) || h.revision!==38463 || (s.id!=="identity-pilot-1-5-"+h.versionKey && s.id!=="identity-pilot-2-5-"+h.versionKey && s.id!=="identity-pilot-3-5-"+h.versionKey && s.id!=="identity-pilot-4-5-"+h.versionKey && s.id!=="identity-pilot-5-5-"+h.versionKey) || s.identity?.generals.some(t=>t.versionKey && t.versionKey!==h.versionKey)))throw Error("Invalid Jingxie-only identity trial");
+    if(h.versionKey==="msgs-2457-classic" && (s.seats.length!==5 || s.rulePack!==undefined || h.name!=="马钧" || !("revision" in h) || h.revision!==38463 || (s.id!=="identity-pilot-1-5-"+h.versionKey && s.id!=="identity-pilot-2-5-"+h.versionKey && s.id!=="identity-pilot-3-5-"+h.versionKey && s.id!=="identity-pilot-4-5-"+h.versionKey && s.id!=="identity-pilot-5-5-"+h.versionKey && s.id!=="identity-pilot-6-5-"+h.versionKey) || s.identity?.generals.some(t=>t.versionKey && t.versionKey!==h.versionKey)))throw Error("Invalid Jingxie-only identity trial");
     const pilot=pilotRoster.find(row=>row.name===(h.versionKey??h.name));
     if(h.versionKey==="msgs-3101-classic" && (s.seats.length!==5 || s.rulePack!==undefined || h.name!=="蒯越蒯良" || !("revision" in h) || h.revision!==35827 || s.id!=="identity-pilot-1-5-"+h.versionKey))throw Error("Invalid Kuai identity");
     const h4=h4Heroes.find(row=>row.versionKey===h.versionKey);

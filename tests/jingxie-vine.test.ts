@@ -16,6 +16,6 @@ test("Vine v5 sealed trial preserves older save identities and scope",()=>{
   const before=newMatch(old,0);expect(project(before.state).jingxie.vineEnabled).toBeUndefined();
   expect(()=>restore(mode,encode(before))).toThrow();expect(()=>restore(old,encode(live))).toThrow();
  }
- expect(()=>checkScenario({...mode,id:"identity-pilot-6-5-"+maJunVersion})).toThrow();
+ expect(()=>checkScenario({...mode,id:"identity-pilot-7-5-"+maJunVersion})).toThrow();
  expect(pilotRegistry.get(maJunVersion)).toBeUndefined();
 });

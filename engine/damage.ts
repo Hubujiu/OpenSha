@@ -1,3 +1,4 @@
+import {offerJingxieDying} from "./abilities/jingxie-dying.ts";
 import {aidWindow} from "./abilities/h108a.ts";
 import {xyHit} from "./abilities/xi-yang.ts";
 import {dzAfter} from "./abilities/du-zhong.ts";
@@ -60,6 +61,7 @@ export function distress(g:Game,p:Player,source:number|null) {
   if(g.scenario.training)sealRescue(g,p);
   g.stack.push({ kind: "rescue", source, target: p.seat, seats: seatOrder(g, g.turn.seat) });
   trace(g, { point: "濒死", actor: p.seat, target:source });
+  offerJingxieDying(g,p);
   if(g.scenario.training){allowRevival(g,p);brink(g,p)}
 }
 

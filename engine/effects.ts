@@ -70,6 +70,8 @@ import { runFrame, recordTarget } from "./triggers.ts";
 import { defend, hit, ice, miss, silver, twin } from "./weapons.ts";
 import { detach, draw, emit, pick, randomIndex, remove, settle, trace } from "./zones.ts";
 
+import {resolveJingxieDying,finishJingxieDying} from "./abilities/jingxie-dying.ts";
+
 type CardEffect = Exclude<Effect, { kind: "start" | "phase" | "skip" | "phaseBody" | "resume" | "next" | "extraTurn" }>;
 export function resolveEffect(g: Game, e: CardEffect) {
   switch (e.kind) {
@@ -98,6 +100,8 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "bluff": bluff(g,e);break;
     case "defiance": defiance(g,e);break;
     case "distress": distress(g,g.players[e.target],e.source);break;
+    case "jingxieDying":resolveJingxieDying(g,e);break;
+    case "jingxieDyingFinish":finishJingxieDying(g,e);break;
     case "strings": strings(g,e);break;
     case "slots": handleSlot(g,e);break;
     case "insight": insight(g,e.actor);break;

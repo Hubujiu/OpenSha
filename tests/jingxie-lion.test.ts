@@ -19,7 +19,7 @@ test("Lion v4 is an explicit sealed trial; older saves and scope flags unchanged
   const s=newMatch(old,0);expect(project(s.state).jingxie.lionEnabled).toBeUndefined();
   expect(()=>restore(m,encode(s))).toThrow();expect(()=>restore(old,encode(live))).toThrow();
  }
- expect(()=>checkScenario({...m,id:"identity-pilot-6-5-"+maJunVersion})).toThrow();
+ expect(()=>checkScenario({...m,id:"identity-pilot-7-5-"+maJunVersion})).toThrow();
  expect(()=>checkScenario({...m,id:"identity-5"})).toThrow();
  expect(pilotRegistry.get(maJunVersion)).toBeUndefined();
 });

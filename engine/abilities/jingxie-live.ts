@@ -1,9 +1,9 @@
 import type {Game,Player,Action} from "../model.ts";
 import {emptyOverlay,effective,validOverlay} from "./physical-overlay.ts";
-import {jingxieChoices,planJingxie,resolveJingxie,jingxieRegistry,jingxieKey,maJunVersion,jingxieTraits,maJunShieldIdentity,maJunBaguaIdentity,maJunLionIdentity,maJunVineIdentity} from "./jingxie-overlay.ts";
+import {jingxieChoices,planJingxie,resolveJingxie,jingxieRegistry,jingxieKey,maJunVersion,jingxieTraits,maJunShieldIdentity,maJunBaguaIdentity,maJunLionIdentity,maJunVineIdentity,maJunRescueIdentity} from "./jingxie-overlay.ts";
 import {emit,pick} from "../zones.ts";
 import type {Card} from "../cards.ts";
-const scope=(g:Pick<Game,"scenario">)=>g.scenario.id===maJunVineIdentity?"crossbow-shield-bagua-lion-vine" as const:g.scenario.id===maJunLionIdentity?"crossbow-shield-bagua-lion" as const:g.scenario.id===maJunBaguaIdentity?"crossbow-shield-bagua" as const:g.scenario.id===maJunShieldIdentity?"crossbow-shield" as const:"crossbow" as const;
+const scope=(g:Pick<Game,"scenario">)=>g.scenario.id===maJunVineIdentity||g.scenario.id===maJunRescueIdentity?"crossbow-shield-bagua-lion-vine" as const:g.scenario.id===maJunLionIdentity?"crossbow-shield-bagua-lion" as const:g.scenario.id===maJunBaguaIdentity?"crossbow-shield-bagua" as const:g.scenario.id===maJunShieldIdentity?"crossbow-shield" as const:"crossbow" as const;
 export const upgradedCrossbow=(g:Pick<Game,"jingxie">,id:number|undefined)=>id!==undefined&&(id===135||id===136)&&!!g.jingxie?.entries.some(e=>e.card===id);
 export function jingxieAvailable(g:Game,p:Player){return g.prompt?.actor===p.seat&&jingxieChoices(g,g.jingxie??emptyOverlay(),scope(g)).length>0;}
 /** Use only after the ordinary legal-menu and kernel authorization have accepted activation. */

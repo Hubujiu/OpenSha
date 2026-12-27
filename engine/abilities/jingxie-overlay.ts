@@ -19,6 +19,7 @@ export const maJunShieldIdentity="identity-pilot-2-5-"+maJunVersion;
 export const maJunBaguaIdentity="identity-pilot-3-5-"+maJunVersion;
 export const maJunLionIdentity="identity-pilot-4-5-"+maJunVersion;
 export const maJunVineIdentity="identity-pilot-5-5-"+maJunVersion;
+export const maJunRescueIdentity="identity-pilot-6-5-"+maJunVersion;
 const rule=(name:string)=>jingxieKey+"/"+name;
 const variants={
  crossbow:{label:"元戎精械弩",key:rule("crossbow"),value:3,traits:{kind:"crossbow",range:3,unlimitedAttack:true}},
@@ -62,6 +63,7 @@ const exact=(a:readonly number[],b:readonly number[])=>a.length===b.length&&a.ev
 type Versioned=General&{versionKey?:string;revision?:number};
 const ma=(g:Versioned|undefined)=>!!g&&g.versionKey===maJunVersion&&g.name==="马钧"&&g.hp===3&&g.faction==="魏"&&g.gender==="男"&&
  g.revision===jingxieRevision&&g.skills.length===2&&g.skills[0]===jingxieKey&&g.skills[1]===qiaosiKey;
+export const exactMaJun=ma;
 /** All locations come from the actual host's private Game, never a claimed
  * client seat/zone. The ordinary identity market aliases resolving. */
 function board(g:Game){
@@ -75,7 +77,7 @@ function board(g:Game){
  if(zones.some(z=>z<0))return null;return zones;
 }
 function authority(g:Game,s:Overlay,actor:number){
- if(!nat(actor)||!nat(g.revision)||g.players.length!==5||g.scenario.seats.length!==5||(g.scenario.id!==maJunIdentity&&g.scenario.id!==maJunShieldIdentity&&g.scenario.id!==maJunBaguaIdentity&&g.scenario.id!==maJunLionIdentity&&g.scenario.id!==maJunVineIdentity)||
+ if(!nat(actor)||!nat(g.revision)||g.players.length!==5||g.scenario.seats.length!==5||(g.scenario.id!==maJunIdentity&&g.scenario.id!==maJunShieldIdentity&&g.scenario.id!==maJunBaguaIdentity&&g.scenario.id!==maJunLionIdentity&&g.scenario.id!==maJunVineIdentity&&g.scenario.id!==maJunRescueIdentity)||
   !g.scenario.identity||JSON.stringify(g.scenario.identity.roles)!==JSON.stringify(["主公","忠臣","内奸","反贼","反贼"])||
   g.scenario.baseRange!==1||g.scenario.initialHand!==4||g.scenario.drawCount!==2||g.scenario.attackLimit!==1||
   !g.scenario.seats.every((seat,i)=>seat.team===i&&seat.maxHp===4&&!seat.general)||g.scenario.training||g.scenario.contest||g.scenario.rulePack!==undefined||g.result!==null||g.draft||
