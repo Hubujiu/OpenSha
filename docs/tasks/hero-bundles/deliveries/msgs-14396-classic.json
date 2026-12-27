@@ -12,7 +12,7 @@
   "profile_accepted": "待复核",
   "lines_accepted": "待复核",
   "voice_accepted": "待制作",
-  "skills_tested": "独立候选模块7项定向与Lean算术；非实际身份验收",
+  "skills_tested": "独立31版真局4/1102步、定向2/2、完整793/793、proof244.1s；未进入共享I或正式验收",
   "integrated": "待I接入",
   "independent_review": "待复核",
   "approved": false,
@@ -178,5 +178,12 @@
       "delivery": "原创候选，非实录、非批准音库",
       "approved": false
     }
-  ]
+  ],
+  "integration_candidate": {
+    "baseline": "a869c8c4a4686a2a5f13f607f5e65cc2cb94a317",
+    "patch": "../patches/H4B-mou-xiahou-a869c8c.patch",
+    "tree": "69a796a0150680f9baa7c3f19703b708f3cc3604",
+    "status": "独立31版真局4/1102步、定向2/2、完整793/793、proof244.1s",
+    "replay": "../patches/H4B-mou-xiahou-real-replay.json"
+  }
 }
