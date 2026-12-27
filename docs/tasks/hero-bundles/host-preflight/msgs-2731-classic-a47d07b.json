@@ -1,0 +1,108 @@
+{
+  "schema": "opensha-host-preflight/1",
+  "kind": "host-only",
+  "candidateCommit": "a47d07b2b97ea3b183126c92516ca3a1271437e7",
+  "candidateTree": "16cfb59d676c02f01a34baf7d1272ca1d5287e76",
+  "baseline": "994fb02d913a9f14b6fe6f8130e1e48f2869d825",
+  "workflowCommit": "f4eb339365cc894352c22957a307c6a8c8279047",
+  "wrapperCommit": "b5a8056590ca0e3545fdda2708cdd87d8e19ff19",
+  "runId": 52154001403,
+  "jobId": 161271307440,
+  "status": "success",
+  "hostMilliseconds": 1490,
+  "lean": "not-run",
+  "sourceCandidate": "a21bfb1b0fb9dcf69e43bc0285b8c89ab22bdcab",
+  "sourceModuleCommit": "eba1c5a3b9ae28d727d21f79f9ca9624c139527e",
+  "sourceReceiptCommit": "ca47b102604f3be77ea2f1fbee9acf829cf44c53",
+  "sourceReceipt": "docs/tasks/hero-bundles/acceptance/msgs-2731-classic.json",
+  "sourceBindingCommit": "adb259cad0152a38bf77e97a70cbc09d2fedfb6d",
+  "sourceBindingBlob": "3ac74d5e37cbf19334977386cc2c2e9a874c453c",
+  "versionKey": "msgs-2731-classic",
+  "revision": 5013,
+  "sourceURL": "https://wiki.biligame.com/msgs/韩浩史涣",
+  "skills": [
+    {
+      "skillId": "sk-2746",
+      "source": "https://wiki.biligame.com/msgs/慎断",
+      "revision": 28368,
+      "publicBranches": [
+        "base"
+      ]
+    },
+    {
+      "skillId": "sk-2747",
+      "source": "https://wiki.biligame.com/msgs/勇略",
+      "revision": 38779,
+      "publicBranches": [
+        "slash",
+        "miss"
+      ]
+    }
+  ],
+  "matches": [
+    {
+      "version": "msgs-2731-classic",
+      "revision": 5013,
+      "seed": 0,
+      "decline": false,
+      "steps": 166,
+      "result": "反贼",
+      "branches": {
+        "sk-2747/slash": 2,
+        "sk-2747/miss": 1,
+        "sk-2746/base": 1
+      },
+      "midRestores": 7,
+      "offers": 3,
+      "refusals": 0,
+      "supplies": 1,
+      "hostRejects": 4,
+      "saveSHA": "46651536d83433391c63f427893993fd641c8b41716d3567b0ae2705c426a443",
+      "traceSHA": "b88df6667652f5e8a429ea1f1321541e766dc9c1ea9e9220a56817b25eac92d0"
+    },
+    {
+      "version": "msgs-2731-classic",
+      "revision": 5013,
+      "seed": 0,
+      "decline": true,
+      "steps": 351,
+      "result": "主忠",
+      "branches": {},
+      "midRestores": 2,
+      "offers": 2,
+      "refusals": 2,
+      "supplies": 0,
+      "hostRejects": 0,
+      "saveSHA": "d3766a04ce6c75360ab4f6182a7830712950496eac9e1df573f8ef3a80770dd5",
+      "traceSHA": "568030375dec1735fb72f3a14a21a414b08a6ebd73bf8977cd54f0f6d091de7a"
+    }
+  ],
+  "totalSteps": 517,
+  "midRestores": 9,
+  "hostMutationRejects": [
+    "cancel-choice",
+    "foreign-intermediate",
+    "removed-provenance",
+    "wrong-target"
+  ],
+  "checks": [
+    "real identity selection exact version and revision",
+    "every actual legal action and state invariant",
+    "private prompts redacted from other viewer",
+    "stale and out-of-range actions rejected",
+    "exact black basic synchronous payment hop and selected target verified",
+    "four actual host certify mutation rejects",
+    "real Yonglue slash and miss, Shenduan conversion and silent declines",
+    "public source printed origin",
+    "approved audio queue empty",
+    "mid and terminal restore exact",
+    "temporary wrapper removed and candidate source unchanged"
+  ],
+  "accepted": false,
+  "limitations": [
+    "Host-only; no Lean/full NSH test/typecheck result asserted.",
+    "This candidate omits default supply projection fields on unrelated frames and starts on older 46 compilation baseline. New exact schema defaults and corrected 46 parent must be revalidated; trace bytes may change.",
+    "Original source proof is separate; delayed compulsory-discard timing and complex combinations still independently review pending.",
+    "Artwork rights, voice rights, actual playback, independent acceptance and ranked eligibility pending."
+  ]
+}
