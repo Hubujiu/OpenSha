@@ -12,11 +12,14 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 72d02b76257c89b8777a7f68269b760ec6ed1541
+          ref: 89acf90be60d6227d429994d2702b7678ab95192
           persist-credentials: false
-          sparse-checkout: |
-            formal
-            tools/ci
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Real game host check without Lean
+        run: node --experimental-strip-types tools/probe-jinglue.mjs
       - name: Install repository-pinned verified Lean
         run: ./tools/ci/install.ps1 -Job proof
       - name: Exact Kernel compile, no full proof
