@@ -243,7 +243,8 @@ def distance (s : Frame) (a t : Nat) (p q : Person) (paid : List Nat) : Int :=
   let base := Rules.distance.eval [gap,seats.length - gap,bit (q.slots.contains "defensive"),
     bit horse]
   let e := Ruleset.Signal.mk "@distance" a (some t) "" "" base.toNat none
-  Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length) (afterPayment s a p paid) e ⟨1,65535⟩ base
+  let d := Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length) (afterPayment s a p paid) e ⟨1,65535⟩ base
+  if a == s.owner && s.phase == 3 then max 1 (d - s.pilot.range) else d
 
 def remaining (s : Frame) (t : Nat) (q : Person) (c : Command) :=
   (q.hand.filter (fun id => s.actor != t || !c.costs.contains id)).length

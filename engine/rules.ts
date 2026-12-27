@@ -116,6 +116,7 @@ export function distances(g:Game) {
       const n=has(g.players[from],"屯田") ? (g.players[from].fields?.length??0)-Number(field) : 0;
       d=Math.max(1,d-bonusRange(g,from)-n);
     }
+    if(g.raid?.actor===from && g.turn.phase==="play")d=Math.max(1,d-(g.raid.reduction??0));
     if(!changed && !field)cache[index]=d;
     return d;
   };
@@ -391,7 +392,7 @@ export function fallback(g: Game): Action | null {
 
 type Material={card:number;as?:string;materials?:number[]};
 
-function playChoices(g:Game,p:Player,inputs:readonly Material[],list:Action[],recast:boolean) {
+export function playChoices(g:Game,p:Player,inputs:readonly Material[],list:Action[],recast:boolean) {
   const stamp={actor:p.seat,at:g.revision},measure=distances(g),permit=permissions(g,p.seat);
   for (const material of inputs) {
     const { card } = material;

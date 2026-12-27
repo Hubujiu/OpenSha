@@ -1,3 +1,5 @@
+import {raidStep} from "./abilities/raid-window.ts";
+import {scheduleRaid} from "./use.ts";
 import {resolveLoyalty} from "./abilities/loyalty-window.ts";
 import {pilotStep} from "./abilities/pilot-windows.ts";
 import {resolveRong} from "./abilities/rong.ts";
@@ -156,6 +158,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "loseMaxHp": lose(g, e); break;
     case "skill": skill(g, e.actor, e.name); break;
     case "afterDamage": afterDamage(g, e); break;
+    case "raidPay": case "raidAim": case "raidFinish":raidStep(g,e,scheduleRaid);break;
     case "loyalty": case "collectSlash":resolveLoyalty(g,e);break;
     case "pilot": pilotStep(g,e); break;
     case "rong": resolveRong(g,e); break;

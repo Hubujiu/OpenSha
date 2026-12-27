@@ -1,18 +1,39 @@
 {
   "versionKey": "msgs-12409-classic",
   "source": "../deliveries/msgs-12409.json",
+  "mode": "identity-pilot-1-5-msgs-12409-classic",
+  "enabledByDefault": false,
   "skills": [
     "sk-12410"
   ],
-  "identityPlayable": false,
   "verification": {
-    "stage": "isolated extra target guard",
-    "command": "nsh test tests/h2.test.ts"
+    "behavior": "nsh test tests/window-pilot.test.ts",
+    "identity": "node tools/verify-windows.mjs",
+    "seedsAndPolicy": [
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        10,
+        3
+      ]
+    ],
+    "moves": 1161,
+    "application": "nsh test HeroPilot.test.tsx --target web"
   },
   "pending": [
-    "identity wiring",
-    "full replay",
-    "independent review",
+    "no speculative wine target or implicit global target additions",
+    "independent rules review",
+    "Windows native",
     "portrait rights",
     "voice review"
   ],

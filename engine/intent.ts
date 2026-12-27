@@ -100,7 +100,8 @@ function allows(s: Frame, c: Command, tag: number, a: number, t: number) {
   const base = rule("distance", gap, seats.length-gap, +q.slots.includes("defensive"), +mount);
   const modifiers=s.book.some(r=>r.point==="@distance" || r.point==="@reach" || r.point==="@attackDistance") || rangeModified(s.book);
   const v=modifiers ? afterPayment(rulesView(s),a,p.equipment.filter(i=>!paid.includes(i)).map(i=>catalog[i][0])) : null;
-  const d=v?distanceQuery(s.book,v,a,t,base):base;
+  const gapValue=v?distanceQuery(s.book,v,a,t,base):base;
+  const d=a===s.owner && s.phase===3?Math.max(1,gapValue-s.pilot.range):gapValue;
   const hand = q.hand.filter(i=>s.actor !== t || !c.costs.includes(i)).length;
   const dup = tag === 11 && q.delayKinds.includes(2) || tag === 12 && q.delayKinds.includes(0) ||
     tag === 13 && q.delayKinds.includes(1);

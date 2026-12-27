@@ -1,3 +1,4 @@
+import {encodeAim} from "./abilities/raid-window.ts";
 import {receiptCards} from "./abilities/loyalty-window.ts";
 import { beginUse, carried, legalDelay, recognized } from "./conversions.ts";
 import { discardPlan,hasHandRules } from "./ruleset/permissions.ts";
@@ -54,12 +55,17 @@ export function project(g: Game) {
     q?.kind === "pick" ? q.options.length : q?.kind === "discard" ? q.count : 0;
   return {
     pilot:{
-      tag:q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="loyalty"?"loyalty":
+      tag:q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="raidPay"?"raidPay":
+        q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="raidAim"?"raidAim":
+        q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="loyalty"?"loyalty":
         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="pilot"?q.options[0].steps[0].stage:"",
       shown:(g.commandHero?.shown?.card??-1)+1,
       spent:g.players.some(p=>p.general?.versionKey==="msgs-3670-classic" && p.spent?.includes("msgs-3670-classic/sk-3676")),
       blocked:g.commandHero?.restricted===g.turn.number,
-      range:0,extra:g.loyalty?.window.quota??0,boost:g.loyalty?.window.boost??false,
+      range:g.raid?.reduction??0,cost:g.raid?.cost??[],raidCard:(g.raid?.card??-1)+1,
+      hit:g.raid?.hit??0,settled:g.raid?.settled??false,
+      added:g.raid?.added.map(encodeAim)??[],candidates:g.raid?.choices.map(encodeAim)??[],
+      extra:g.loyalty?.window.quota??0,boost:g.loyalty?.window.boost??false,
       banned:g.loyalty?.ban.cards??[],...receiptCards(g),
     },
     rongBranch:g.rongResult?.branch??"",rongTarget:g.rongResult?.target??0,
@@ -245,7 +251,7 @@ function checkTransfers(before: Frame, next: Frame, c: Command) {
     before.pilot.tag==="loyalty" && before.people[before.actor].general==="msgs-2973-classic" &&
     before.actor===before.owner && before.phase===3 && before.prompt===2 && c.kind===0 &&
     sameList(claims.map(m=>m.id),before.pilot.dodges) &&
-    next.transfers.every(m=>m.src!==deck && m.dst!==deck),"unverified response recovery");
+    next.transfers.every(m=>m.src!==deck && m.dst!==deck),"move "+claims[0].id+" from "+claims[0].src+" to "+claims[0].dst+" (unverified response recovery)");
   }
   for (const m of next.transfers) {
     const recovery=m.src===trash && category(m.dst)===3;

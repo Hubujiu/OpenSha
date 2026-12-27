@@ -1,9 +1,10 @@
+import {distance} from "../engine/rules.ts";
 import {expect,test} from "nsh/test";
 import {submit,trySubmit,legalActions,encode,perspective} from "../engine/index.ts";
 import {load} from "../ui/session.ts";
 import {authorize,command,project,certify} from "../engine/kernel.ts";
 import {musterSkill,ming} from "../engine/abilities/pilot-contract.ts";
-import {windowAt,windowDecision,loyaltyMode} from "./window-pilot.ts";
+import {windowAt,windowDecision,loyaltyMode,raidMode} from "./window-pilot.ts";
 
 test("[sk-3676] 戎备 · single-use target, five installations, cancellation and reload",()=>{
   const m=windowAt(1,6),g=m.state;
@@ -100,4 +101,50 @@ test("[sk-4835] 忠勇 · successful virtual dodge cannot award either slash or 
   expect(t.discardPile).toContain(51);
   expect(t.loyalty?.pending).toEqual([]);
   expect(t.prompt?.kind).toBe("play");
+});
+
+test("[sk-12410] 奔袭 · sealed payment, abort, distance and expiry",()=>{
+  const m=windowAt(1,6,0,raidMode),g=m.state;
+  expect(g.players[0].hand).toContain(121);
+  expect(perspective(g,1).prompt).toEqual({kind:"pick",actor:0,title:"选择中",options:[]});
+  expect(distance(g,0,2)).toBe(2);
+  const cancel=submit(m,legalActions(g).at(-1)!).state;
+  expect(cancel.events).toEqual(g.events);
+  expect(cancel.raid).toBe(undefined);
+  const t=submit(load(encode(m)),windowDecision(g)).state;
+  expect(distance(t,0,2)).toBe(1);
+  expect(distance(t,2,0)).toBe(2);
+  expect(t.discardPile).toContain(121);
+  const event=t.events.at(-1);
+  expect(event?.type==="skill" && event.origin?.skillId).toBe("sk-12410");
+  const stale=trySubmit(m,{type:"choose",actor:0,at:5,index:0});
+  expect(stale.accepted).toBe(false);
+  expect(m.state).toBe(g);
+  const expired=submit(submit(m,windowDecision(g)),{type:"end",actor:0,at:7}).state;
+  expect(expired.raid).toBe(undefined);
+});
+
+test("[sk-12410] 奔袭 · one use, two additions, one payment, reward only after the last response",()=>{
+  const m=windowAt(1,12,1,raidMode),g=m.state;
+  expect(g.raid?.added.map(a=>a.seat)).toEqual([2,3]);
+  expect(g.raid?.hit).toBe(1);
+  expect(g.raid?.settled).toBe(undefined);
+  const t=submit(load(encode(m)),windowDecision(g,1)).state;
+  expect(t.raid?.settled).toBe(true);
+  expect(t.players[0].hand.length).toBe(g.players[0].hand.length+5);
+  const later=windowAt(1,15,1,raidMode).state;
+  expect(later.raid?.hit).toBe(1);
+  expect(later.events.filter(e=>e.type==="draw" && e.amount===5)).toHaveLength(1);
+  const noHit=windowAt(0,47,2,raidMode).state;
+  expect(noHit.raid?.hit).toBe(0);
+  expect(noHit.raid?.settled).toBe(true);
+  expect(noHit.events.filter(e=>e.type==="draw" && e.amount===5)).toHaveLength(0);
+});
+
+test("[sk-12410] 奔袭 · borrow keeps its own legal victim per armed target",()=>{
+  const m=windowAt(10,58,3,raidMode),g=m.state;
+  expect(g.raid?.choices).toEqual([1,2,4].map(victim=>({seat:3,victim})));
+  const t=submit(load(encode(m)),windowDecision(g,3)).state;
+  expect(t.raid?.added).toEqual([{seat:3,victim:1}]);
+  expect(t.raid?.choices).toEqual([]);
 });

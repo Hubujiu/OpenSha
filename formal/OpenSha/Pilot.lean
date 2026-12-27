@@ -132,9 +132,91 @@ def loyaltyStep (s : Frame) (e : Entry) (tickets : Tickets) :=
     t.pilot.extra == s.pilot.extra && t.pilot.banned == s.pilot.banned &&
       t.pilot.boost == (s.pilot.boost && !used)
 
+def raider (s : Frame) := s.generals[s.owner]? == some "msgs-12409-classic"
+
+def payRaid (s t : Frame) (n : Nat) (p : Person) :=
+  let cost := s.pilot.cost
+  let pool := p.hand ++ p.equipment
+  let left := pool.filter (!cost.contains ·)
+  let moves : List Routing.Move := cost.map fun i =>
+    ⟨i,hand s.owner + (!p.hand.contains i).toNat,1,false⟩
+  cost.all pool.contains && cost.Nodup && s.pilot.range == 0 &&
+  s.count == left.length + 1 + (!cost.isEmpty).toNat &&
+  match left[n]? with
+  | some i => privateStep s t && t.pilot.tag == "raidPay" &&
+      t.pilot.cost == cost ++ [i] && t.pilot.range == 0
+  | none => t.prompt == 3 && t.pilot.tag == "" &&
+    if n+1 == s.count then privateStep s t && t.pilot.cost.isEmpty && t.pilot.range == 0
+    else t.pilot.cost == cost && t.pilot.range == cost.length &&
+      t.transfers.take cost.length == moves
+
+-- A borrow carries exactly one subordinate. Only the armed primary consumes
+-- a slot and its distance is measured from the user, never from the victim.
+def allowedAim (s : Frame) (c : Command) (x : Nat) :=
+  let i := x%16
+  let j := x/16
+  let name := Intent.effective c
+  let k := Targeting.tag name
+  let borrower := k == 8
+  match s.people[s.actor]?, s.people[i]? with
+  | some p, some q =>
+    q.life == 0 && i != s.actor &&
+    !(if borrower then c.targets.take 1 else c.targets).contains i &&
+    Intent.distance s s.actor i p q c.costs == 1 &&
+    if borrower then j > 0 && (s.people[j-1]?.map (fun (v : Person) => v.life == 0)).getD false &&
+      Intent.targets s {c with targets := [i,j-1]}
+    else j == 0 && (name == "无中生有" || (name == "桃" && decide (q.hp < q.cap)) ||
+      ([1,5,6,7,9,10].contains k && Intent.allows s c k s.actor i))
+  | _, _ => false
+
+def raidAim (s t : Frame) (n : Nat) :=
+  let list := s.pilot.candidates
+  let pick := list[n]?
+  let more := s.pilot.added ++ pick.toList
+  let rest := list.filter fun i => pick.any fun x => x%16 != i%16
+  let ask := more.length < s.pilot.range && !rest.isEmpty
+  s.prompt == 2 && s.owner == s.actor && !list.isEmpty && s.count == list.length+1 &&
+    s.pilot.raidCard > 0 && !s.pilot.settled &&
+    t.pilot.added == more && more.length ≤ s.pilot.range &&
+    t.pilot.candidates == (if ask then rest else []) &&
+    (t.pilot.tag == "raidAim") == ask && (!ask || privateStep s t)
+
+def raidStep (s : Frame) (e : Entry) :=
+  let t := e.next
+  let a := e.action
+  let r := s.pilot
+  let u := t.pilot
+  let clear := u.range == 0 && u.cost.isEmpty && u.raidCard == 0 && !u.settled &&
+    u.hit == 0 && u.added.isEmpty && u.candidates.isEmpty
+  let still := t.turn == s.turn && t.phase == 3
+  let family := Intent.family (Intent.effective a)
+  let first := r.range > 0 && r.raidCard == 0 && a.actor == s.owner &&
+    (a.kind == 2 || (a.kind == 6 && (s.borrowUse || s.demand == 4))) &&
+    (family == "基本" || family == "锦囊")
+  let actual := (t.people.flatMap fun p => p.changes.filterMap fun d =>
+    if d.kind == 0 then some d.amount else none).sum
+  let draw := t.transfers.filter fun m => m.src == 0 && m.dst == hand s.owner
+  let ready := u.raidCard > 0 && !r.settled
+  if !raider s || !still then clear
+  else if r.tag == "raidPay" then
+    a.kind == 0 && s.owner == s.actor && s.phase == 3 && u.raidCard == 0 &&
+    u.hit == 0 && !u.settled && u.added.isEmpty && u.candidates.isEmpty &&
+    (s.people[s.actor]?.map (payRaid s t a.choice)).getD false
+  else
+    u.range == r.range && u.cost == r.cost &&
+    u.raidCard == (if first then a.costs.headD 162 + 1 else r.raidCard) &&
+    u.hit >= r.hit && u.hit <= r.hit + (if ready then actual else 0) &&
+    (!r.settled || u.settled) && (!u.settled || u.raidCard > 0) &&
+    (!ready || !u.settled || u.hit == 0 || draw.length >= 5) &&
+    (!ready || t.prompt != 3 || u.settled) &&
+    if r.tag == "raidAim" then a.kind == 0 && raidAim s t a.choice
+    else u.added == r.added && (if u.tag == "raidAim" then
+      first && u.candidates.all (allowedAim s a) && u.candidates.Nodup && !u.settled
+      else u.candidates.isEmpty)
+
 def walk (s : Frame) (tickets : Tickets) : List Entry → Bool
   | [] => true
-  | e :: es => commandStep s e && loyaltyStep s e tickets && walk e.next (issue s e tickets) es
+  | e :: es => commandStep s e && raidStep s e && loyaltyStep s e tickets && walk e.next (issue s e tickets) es
 
 def check (s : Frame) (es : List Entry) := walk s [] es
 end OpenSha.PilotReplay

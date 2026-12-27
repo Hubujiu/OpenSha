@@ -1,4 +1,4 @@
-import {windowAt,loyaltyMode} from "./tests/window-pilot.ts";
+import {windowAt,loyaltyMode,raidMode} from "./tests/window-pilot.ts";
 import {rongAt} from "./tests/rong-pilot.ts";
 import {atlasAt} from "./tests/atlas-pilot.ts";
 import {open,expect,test} from "nsh/test";
@@ -90,4 +90,18 @@ test("[sk-4835] 界周仓 · recover the physical dodge and give the slash to a 
   const g=load(app.storage()[SAVE_KEY]).state;
   expect(g.players[2].hand).toContain(28);
   expect(g.loyalty?.ban.cards).toEqual([61]);
+});
+
+test("[sk-12410] 界吴懿 · resume at optional targets and preserve the added seat",async()=>{
+  const m=windowAt(1,9,1,raidMode);
+  const app=await open("./App.tsx",{width:1280,height:720,clock:{time:1},storage:{[SAVE_KEY]:encode(m)}});
+  await app.press("启动游戏");
+  await app.waitFor("id:resume");
+  await app.press("id:resume");
+  await app.waitFor("id:board");
+  await app.press("id:choice-0");
+  await app.waitUntil(()=>JSON.parse(app.storage()[SAVE_KEY]).moves.length===10);
+  const g=load(app.storage()[SAVE_KEY]).state;
+  expect(g.raid?.added).toEqual([{seat:2}]);
+  expect(g.raid?.choices.some(a=>a.seat===2)).toBe(false);
 });

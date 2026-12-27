@@ -27,6 +27,7 @@ export function benxi(g:Game,w:Window,cards:number[]){
 }
 export function gap(g:Game,w:Window,to:number){
   const base=distance(g,w.actor,to);
+  if(g.raid===w)return base;
   return w.actor!==to && active(g,w,key)?Math.max(1,base-(w.reduction??0)):base;
 }
 // Invoke for EVERY committed use. legal contains the host's eligible seats

@@ -67,7 +67,8 @@ test("pilot identity rejects forged or unbound loadouts and unsigned saves",()=>
   expect(pilotRegistry.size).toBe(6);
   for(const key of ["msgs-12409-classic"]){
     expect(pilotRegistry.get(key)?.versionKey).toBe(key);
-    expect(()=>pilotIdentity(5,key)).toThrow();
+    expect(()=>pilotIdentity(5,key+"-alt")).toThrow();
+    expect(()=>pilotIdentity(5,key,"{}")).toThrow();
   }
   const config=mode.identity!,h=config.generals.at(-1)!;
   for(const forged of [{...h,skills:[cut.key]},{...h,versionKey:"msgs-4743-alt"},{...h,portable:["筑舰"]}])
