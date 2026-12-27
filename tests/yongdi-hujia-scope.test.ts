@@ -24,6 +24,7 @@ test("Only the explicit, incomplete Yongdi-Hujia source trial may contain the fr
  expect(encode(restore(mode,save))).toBe(save);
  expect(()=>restore(legacy,save)).toThrow();expect(()=>restore(mode,old)).toThrow();
  expect(()=>newMatch({...mode,id:"identity-1-5"},2)).toThrow();
- expect(()=>newMatch({...mode,identity:{...cfg,generals:[...cfg.generals.slice(0,-1),{...yongdiHero,revision:0}]}},2)).toThrow();
+ const forgedRevision={...yongdiHero,revision:0};
+ expect(()=>newMatch({...mode,identity:{...cfg,generals:[...cfg.generals.slice(0,-1),forgedRevision]}},2)).toThrow();
  expect(()=>newMatch({...mode,identity:{...cfg,generals:[...cfg.generals.slice(1)]}},2)).toThrow();
 });
