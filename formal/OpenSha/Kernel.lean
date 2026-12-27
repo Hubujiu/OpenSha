@@ -270,9 +270,20 @@ theorem accepts_iff (s : Frame) (e : Entry) : accepts s e = true ↔ Transition 
   · rintro ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z,jx⟩; exact ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z,jx⟩
   · rintro ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z,jx⟩; exact ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z,jx⟩
 
+/-- Exact equality of the previous frame contract is preserved on every
+pre-rescue mode. A v6 rescue window legitimately adds or consumes its own
+private offer and must not be treated as an unchanged full frame. -/
 theorem jingxie_ordinary {s : Frame} {e : Entry} (ok : accepts s e)
-    (other : Jingxie.activation e.action = false) (empty : s.jingxie.offer = []) : e.next.jingxie = s.jingxie :=
-  Jingxie.ordinary ((accepts_iff _ _).mp ok).jingxie other empty
+    (other : Jingxie.activation e.action = false) (empty : s.jingxie.offer = [])
+    (legacy : s.jingxie.rescueEnabled = false) : e.next.jingxie = s.jingxie :=
+  Jingxie.ordinary ((accepts_iff _ _).mp ok).jingxie other empty legacy
+
+/-- Equipment issue ledger and mode flags remain exact on all versions,
+including v6 when the independent rescue offer changes. -/
+theorem jingxie_equipment_ordinary {s : Frame} {e : Entry} (ok : accepts s e)
+    (other : Jingxie.activation e.action = false) (empty : s.jingxie.offer = []) :
+    Jingxie.equipmentLedger e.next.jingxie = Jingxie.equipmentLedger s.jingxie :=
+  Jingxie.ordinary_gear ((accepts_iff _ _).mp ok).jingxie other empty
 
 theorem jingxie_receipt {s : Frame} {e : Entry} {id : Nat} (ok : accepts s e)
     (other : Jingxie.activation e.action = false) (pending : s.jingxie.offer.isEmpty = false)
