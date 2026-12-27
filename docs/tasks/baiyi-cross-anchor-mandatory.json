@@ -1,0 +1,243 @@
+{
+  "source": "36c7c406ee36a41d6dff5f2a84c6e30c01f02699",
+  "hostRun": 52176328915,
+  "hostJob": 161343108222,
+  "status": "true host-only actual cross-anchor sample; mandatory Lean acceptance is checked by new verifier",
+  "row": {
+    "seed": 14,
+    "steps": 169,
+    "winner": "主忠",
+    "selected": true,
+    "first": 1,
+    "fullDenied": 8,
+    "cancel1": 1,
+    "cancel2": 1,
+    "restores": 6,
+    "invalid": 5,
+    "stale": 5,
+    "limited": 8,
+    "swap": {
+      "revision": 71,
+      "actor": 4,
+      "hp": 3,
+      "cap": 4,
+      "x": 2,
+      "y": 0,
+      "before": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "after": [
+        2,
+        1,
+        0,
+        3,
+        4
+      ],
+      "round": 2,
+      "changes": [
+        {
+          "from": 0,
+          "to": 3,
+          "prior": 3,
+          "after": 2
+        },
+        {
+          "from": 0,
+          "to": 4,
+          "prior": 1,
+          "after": 2
+        },
+        {
+          "from": 2,
+          "to": 3,
+          "prior": 1,
+          "after": 2
+        },
+        {
+          "from": 3,
+          "to": 0,
+          "prior": 2,
+          "after": 1
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "prior": 1,
+          "after": 2
+        },
+        {
+          "from": 4,
+          "to": 0,
+          "prior": 1,
+          "after": 2
+        },
+        {
+          "from": 4,
+          "to": 2,
+          "prior": 2,
+          "after": 1
+        }
+      ]
+    },
+    "post": {
+      "revision": 76,
+      "anchor": 4,
+      "seat": 2,
+      "round": 2
+    },
+    "negatives": 2,
+    "traceSHA": "fd02f1fb0b17d4ff0108a53159a025b9e15507162dda501158127ec792a1b2c8",
+    "saveSHA": "c86dc2c8784dd2d7875a1ce9999275171e19d9482ba023f62c5e64cafd6f5833"
+  },
+  "clock": {
+    "swap": {
+      "revision": 71,
+      "kind": 5,
+      "value": 32,
+      "round": 2,
+      "anchor": 4,
+      "turn": 9,
+      "owner": 4,
+      "extra": false,
+      "alive": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "ring": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "afterRound": 2,
+      "afterAnchor": 4,
+      "afterOwner": 4,
+      "afterTurn": 9,
+      "afterExtra": false,
+      "afterAlive": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "afterRing": [
+        2,
+        1,
+        0,
+        3,
+        4
+      ]
+    },
+    "wrap": {
+      "revision": 79,
+      "kind": 0,
+      "value": 1,
+      "round": 2,
+      "anchor": 2,
+      "turn": 10,
+      "owner": 2,
+      "extra": false,
+      "alive": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "ring": [
+        2,
+        1,
+        0,
+        3,
+        4
+      ],
+      "afterRound": 3,
+      "afterAnchor": 1,
+      "afterOwner": 1,
+      "afterTurn": 11,
+      "afterExtra": false,
+      "afterAlive": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "afterRing": [
+        2,
+        1,
+        0,
+        3,
+        4
+      ]
+    },
+    "targets": [
+      {
+        "seat": 2,
+        "oldRank": 1,
+        "newRank": 4,
+        "before": [
+          46
+        ],
+        "later": [
+          76
+        ],
+        "extraStarts": [],
+        "death": 144,
+        "aliveAtWrap": true,
+        "repeatsOrdinary": true,
+        "skipsOrdinaryAtLiveWrap": false
+      },
+      {
+        "seat": 0,
+        "oldRank": 4,
+        "newRank": 1,
+        "before": [],
+        "later": [],
+        "extraStarts": [],
+        "death": 82,
+        "aliveAtWrap": true,
+        "repeatsOrdinary": false,
+        "skipsOrdinaryAtLiveWrap": true
+      }
+    ],
+    "roundOrdinary": [
+      [
+        43,
+        1
+      ],
+      [
+        46,
+        2
+      ],
+      [
+        46,
+        3
+      ],
+      [
+        56,
+        4
+      ],
+      [
+        76,
+        2
+      ]
+    ]
+  },
+  "priorThree": {
+    "head": "7eacb7c0c1618ddde4bacc8014a99eb7d36c01d8",
+    "tree": "3b96c2d822f43395db2288c6cbf2f09569daf1fc",
+    "run": 52176845592,
+    "job": 161344785732,
+    "status": "targeted true NSH check/scope, lake build, axiom audit, actual 3 games 1342 moves 17 typed negatives 4 scope 4 decoder, 8331ms; not full standard"
+  }
+}

@@ -6,11 +6,13 @@ import {fileURLToPath} from "node:url";
 import {certify,authorize} from "../engine/kernel.ts";
 import {baiyiKey} from "../engine/abilities/baiyi.ts";
 import {negativeReplays} from "./negative-replays.mjs";
+import {baiyiTurnLedger} from "./baiyi-turn-ledger.mjs";
 const root=fileURLToPath(new URL("../",import.meta.url)),work=resolve(root,".nsh/verify"),proof=!process.argv.includes("--host"),start=Date.now();
 const runner=resolve(root,"formal/.lake/build/bin",process.platform==="win32"?"rules.exe":"rules");
 mkdirSync(work,{recursive:true});
 const original=JSON.parse(readFileSync(resolve(root,"docs/tasks/baiyi-nonlord-host-receipt.json"),"utf8"));
 const independent=JSON.parse(readFileSync(resolve(root,"docs/tasks/baiyi-nonlord-actor-receipt.json"),"utf8"));
+const cross=JSON.parse(readFileSync(resolve(root,"docs/tasks/baiyi-cross-anchor-mandatory.json"),"utf8"));
 function actualSearch(flags,expected){
  const raw=execFileSync(process.execPath,["--experimental-strip-types","tools/probe-baiyi-nonlord.mjs","--capture",...flags],{cwd:root,encoding:"utf8",timeout:120000});
  const summary=JSON.parse(raw.split("\n").find(l=>l.startsWith("baiyi-summary ")).slice("baiyi-summary ".length));
@@ -18,11 +20,18 @@ function actualSearch(flags,expected){
  console.log(raw.trim());return summary.results;
 }
 assert.deepEqual(original.results,independent.ordinary.results);
-const rows=[...new Map([...actualSearch([],original.results),...actualSearch(["--nonlord-only"],independent.nonLord.results)].map(r=>[r.seed,r])).values()];
-assert.deepEqual(rows.map(r=>r.seed),[0,1,6]);
+const rows=[...new Map([...actualSearch([],original.results),...actualSearch(["--nonlord-only"],independent.nonLord.results),...actualSearch(["--cross-seed-14"],[cross.row])].map(r=>[r.seed,r])).values()];
+assert.deepEqual(rows.map(r=>r.seed),[0,1,6,14]);
 const traces=[],batch=proof?negativeReplays(runner,"identity"):null,labels=[];
 for(const r of rows){
  const path=resolve(work,"baiyi-"+r.seed+".trace.ndjson"),t=JSON.parse(readFileSync(path,"utf8"));traces.push(t);
+ if(r.seed===14){
+  const l=baiyiTurnLedger(t,r);assert.ok(l);
+  assert.deepEqual({swap:l.swap,wrap:l.wrap,targets:l.targets,roundOrdinary:l.roundOrdinary},cross.clock);
+  assert.ok(l.targets.some(q=>q.repeatsOrdinary&&q.extraStarts.length===0));
+  assert.ok(l.targets.some(q=>q.skipsOrdinaryAtLiveWrap&&q.extraStarts.length===0));
+  console.log("baiyi-cross-anchor "+JSON.stringify({seed:r.seed,ordinary:l.roundOrdinary,targets:l.targets,wrap:l.wrap}));
+ }
  if(proof)execFileSync(runner,["verify",path],{stdio:"inherit",timeout:120000});
 }
 function reject(label,predicate,mutate,actionOnly=false){
