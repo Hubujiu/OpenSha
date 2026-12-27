@@ -1,0 +1,544 @@
+{
+  "versionKey": "msgs-3338-classic",
+  "name": "陈群",
+  "version": "经典",
+  "faction": "魏",
+  "hp": 3,
+  "sex": "男",
+  "revision": 33890,
+  "source": "https://wiki.biligame.com/msgs/陈群",
+  "candidateCommit": "5a8f11a3d20aa09fda90d11b2a0118c4cdc64975",
+  "moduleCommit": "eba1c5a3b9ae28d727d21f79f9ca9624c139527e",
+  "delivery": "../deliveries/msgs-3338.json",
+  "deliverySha256": "11ad5bb71432c727bccd77b7c82543b3ebda8b3ca854a40d1b62bfcbef4de39a",
+  "status": "pending",
+  "review": "review:missing",
+  "portrait": {
+    "referenceSha256": "84fbaf796eeadaf4e2b01f665b74801a1e5089ac49722f9494c45d0c997d8354",
+    "sourceMatch": true,
+    "rights": "pending",
+    "master": "pending",
+    "foreground": "pending",
+    "paper": "pending",
+    "render": "pending",
+    "cardPreview": "pending",
+    "visualReview": "pending"
+  },
+  "voice": {
+    "lines": 10,
+    "script": "交付文件 voice 中的 address、subtitle 和 trigger。逐条未经授权。",
+    "rights": "pending",
+    "files": [],
+    "listening": "pending",
+    "clarity": "pending",
+    "actualPlayback": "pending",
+    "cancelSilent": "pending",
+    "hiddenSilent": "pending",
+    "restoreSilent": "pending",
+    "wrongSourceSilent": "pending"
+  },
+  "evidence": {
+    "test": "tests/msgs-3338.test.ts",
+    "lean": "formal/OpenSha/Msgs3338.lean",
+    "application": "H3Fourth.test.tsx",
+    "behavior": "tests/h3-fourth.test.ts",
+    "replay": "tools/verify-h3-fourth.mjs",
+    "schedule": "tools/h3-fourth-games.json"
+  },
+  "skills": [
+    {
+      "skillId": "sk-3339",
+      "title": "定品",
+      "source": "https://wiki.biligame.com/msgs/定品/陈群",
+      "revision": 10892,
+      "directedCases": [
+        "[sk-3339] used categories include delays, stale or full target rejects before discard",
+        "[sk-3339] final black pays wounds once, red flips, private hand and JSON continuation"
+      ],
+      "publicBranches": [
+        "judge",
+        "black",
+        "red"
+      ]
+    },
+    {
+      "skillId": "sk-3340",
+      "title": "法恩",
+      "source": "https://wiki.biligame.com/msgs/法恩/陈群",
+      "revision": 10890,
+      "directedCases": [
+        "[sk-3340] flip in either direction and linking only, decline consumes a single window"
+      ],
+      "publicBranches": [
+        "flip",
+        "link"
+      ]
+    }
+  ],
+  "modes": {
+    "identity": {
+      "applicable": true,
+      "scenario": "identity-pilot-1-5-msgs-3338-classic",
+      "appDraft": {
+        "clock": 1,
+        "option": 3,
+        "displayName": "陈群",
+        "selectedVersionKey": "msgs-3338-classic"
+      },
+      "appSkills": [
+        "[sk-3339] msgs-3338-classic 身份 · judge",
+        "[sk-3340] msgs-3338-classic 身份 · flip"
+      ],
+      "matches": [
+        {
+          "seed": 1,
+          "variant": 7,
+          "restoreBefore": "a736af136a33d37409f68d08f77b31fb77720271f9a53f71b34c1a0a260c99a1",
+          "restoreAfter": "a736af136a33d37409f68d08f77b31fb77720271f9a53f71b34c1a0a260c99a1",
+          "traceSha256": "710db01ab4a92e85c3cf6d576d5b9aa59a332dca605d73a61158dd2c1ae31a54",
+          "leanAccepted": true,
+          "negativeRejected": true,
+          "moves": 288,
+          "result": "内奸",
+          "winners": [
+            1
+          ],
+          "events": [
+            {
+              "source": "printed",
+              "staleBefore": "8e6a5d7e71c3a8686030f3004ba2b38eac7733e1f3f07ff0e2b9359be30e2016",
+              "staleAfter": "8e6a5d7e71c3a8686030f3004ba2b38eac7733e1f3f07ff0e2b9359be30e2016",
+              "revision": 22,
+              "seq": 47,
+              "actor": 0,
+              "skillId": "sk-3340",
+              "branch": "link"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "ce7824b62032922719ef6cff66695c9a6c6e0f027f98d67a505ab552d112f338",
+              "staleAfter": "ce7824b62032922719ef6cff66695c9a6c6e0f027f98d67a505ab552d112f338",
+              "revision": 47,
+              "seq": 104,
+              "actor": 0,
+              "skillId": "sk-3339",
+              "branch": "judge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "ce7824b62032922719ef6cff66695c9a6c6e0f027f98d67a505ab552d112f338",
+              "staleAfter": "ce7824b62032922719ef6cff66695c9a6c6e0f027f98d67a505ab552d112f338",
+              "revision": 47,
+              "seq": 106,
+              "actor": 0,
+              "skillId": "sk-3339",
+              "branch": "black"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "b8121198802cab05a76ccc8f25ecd6e090f990c3524c089b7cbe3f5d7f66fdd7",
+              "staleAfter": "b8121198802cab05a76ccc8f25ecd6e090f990c3524c089b7cbe3f5d7f66fdd7",
+              "revision": 77,
+              "seq": 175,
+              "actor": 0,
+              "skillId": "sk-3339",
+              "branch": "judge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "b8121198802cab05a76ccc8f25ecd6e090f990c3524c089b7cbe3f5d7f66fdd7",
+              "staleAfter": "b8121198802cab05a76ccc8f25ecd6e090f990c3524c089b7cbe3f5d7f66fdd7",
+              "revision": 77,
+              "seq": 177,
+              "actor": 0,
+              "skillId": "sk-3339",
+              "branch": "red"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "f984c24945081b2d70cb452ae2ae5346f84397d18bd0a0193117ffcbdf749af7",
+              "staleAfter": "f984c24945081b2d70cb452ae2ae5346f84397d18bd0a0193117ffcbdf749af7",
+              "revision": 78,
+              "seq": 180,
+              "actor": 0,
+              "skillId": "sk-3340",
+              "branch": "flip"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "ed314a4a0a5fcf25097b12ae7d7bfc6ed162a5d71c23219da4eca62156c3b6da",
+              "staleAfter": "ed314a4a0a5fcf25097b12ae7d7bfc6ed162a5d71c23219da4eca62156c3b6da",
+              "revision": 81,
+              "seq": 182,
+              "actor": 0,
+              "skillId": "sk-3339",
+              "branch": "judge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "ed314a4a0a5fcf25097b12ae7d7bfc6ed162a5d71c23219da4eca62156c3b6da",
+              "staleAfter": "ed314a4a0a5fcf25097b12ae7d7bfc6ed162a5d71c23219da4eca62156c3b6da",
+              "revision": 81,
+              "seq": 184,
+              "actor": 0,
+              "skillId": "sk-3339",
+              "branch": "red"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "32d612cabac5a86f1e20df92dbdfcff27ffa39b14e44e91d67a8e353791881fc",
+              "staleAfter": "32d612cabac5a86f1e20df92dbdfcff27ffa39b14e44e91d67a8e353791881fc",
+              "revision": 82,
+              "seq": 187,
+              "actor": 0,
+              "skillId": "sk-3340",
+              "branch": "flip"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "de62c631d6560853928c364b075f22b006fbc8f5aa33dc828143a0b5e62c85b9",
+              "staleAfter": "de62c631d6560853928c364b075f22b006fbc8f5aa33dc828143a0b5e62c85b9",
+              "revision": 85,
+              "seq": 189,
+              "actor": 0,
+              "skillId": "sk-3339",
+              "branch": "judge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "de62c631d6560853928c364b075f22b006fbc8f5aa33dc828143a0b5e62c85b9",
+              "staleAfter": "de62c631d6560853928c364b075f22b006fbc8f5aa33dc828143a0b5e62c85b9",
+              "revision": 85,
+              "seq": 191,
+              "actor": 0,
+              "skillId": "sk-3339",
+              "branch": "red"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "18a39dd343bfdd81ca90075110aea5c1598522a5eb761699030e28ce3d8ff72a",
+              "staleAfter": "18a39dd343bfdd81ca90075110aea5c1598522a5eb761699030e28ce3d8ff72a",
+              "revision": 86,
+              "seq": 194,
+              "actor": 0,
+              "skillId": "sk-3340",
+              "branch": "flip"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "3314f0c5703cf9d74710a1ea1e0fe2e2067257822951fde8584ee1b1b9a484e3",
+              "staleAfter": "3314f0c5703cf9d74710a1ea1e0fe2e2067257822951fde8584ee1b1b9a484e3",
+              "revision": 126,
+              "seq": 272,
+              "actor": 0,
+              "skillId": "sk-3340",
+              "branch": "flip"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "f77601568477f171dc6242bc09b1608c24e26d6628fde53b14e606a97c95cc1f",
+              "staleAfter": "f77601568477f171dc6242bc09b1608c24e26d6628fde53b14e606a97c95cc1f",
+              "revision": 168,
+              "seq": 361,
+              "actor": 0,
+              "skillId": "sk-3340",
+              "branch": "link"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "b09c43a939084540dfd30610e2c1f904554b7cbfac149b0fdf478249f77cf5b8",
+              "staleAfter": "b09c43a939084540dfd30610e2c1f904554b7cbfac149b0fdf478249f77cf5b8",
+              "revision": 188,
+              "seq": 395,
+              "actor": 0,
+              "skillId": "sk-3339",
+              "branch": "judge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "b09c43a939084540dfd30610e2c1f904554b7cbfac149b0fdf478249f77cf5b8",
+              "staleAfter": "b09c43a939084540dfd30610e2c1f904554b7cbfac149b0fdf478249f77cf5b8",
+              "revision": 188,
+              "seq": 397,
+              "actor": 0,
+              "skillId": "sk-3339",
+              "branch": "black"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "ce48d06ca61a5557fcc9ecd13c7fab30c1e8f7a800654b0d80f96368fcda0358",
+              "staleAfter": "ce48d06ca61a5557fcc9ecd13c7fab30c1e8f7a800654b0d80f96368fcda0358",
+              "revision": 191,
+              "seq": 400,
+              "actor": 0,
+              "skillId": "sk-3339",
+              "branch": "judge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "ce48d06ca61a5557fcc9ecd13c7fab30c1e8f7a800654b0d80f96368fcda0358",
+              "staleAfter": "ce48d06ca61a5557fcc9ecd13c7fab30c1e8f7a800654b0d80f96368fcda0358",
+              "revision": 191,
+              "seq": 402,
+              "actor": 0,
+              "skillId": "sk-3339",
+              "branch": "red"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "645446a688014e1b34938052277a2fb0a72d329bb742f06b4687d897da7fb27e",
+              "staleAfter": "645446a688014e1b34938052277a2fb0a72d329bb742f06b4687d897da7fb27e",
+              "revision": 192,
+              "seq": 405,
+              "actor": 0,
+              "skillId": "sk-3340",
+              "branch": "flip"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "4e6f5b3704b46bacac4079587b6f7bcd11158d66eb2e60c71e02c7cbf1f5bd81",
+              "staleAfter": "4e6f5b3704b46bacac4079587b6f7bcd11158d66eb2e60c71e02c7cbf1f5bd81",
+              "revision": 195,
+              "seq": 407,
+              "actor": 0,
+              "skillId": "sk-3339",
+              "branch": "judge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "4e6f5b3704b46bacac4079587b6f7bcd11158d66eb2e60c71e02c7cbf1f5bd81",
+              "staleAfter": "4e6f5b3704b46bacac4079587b6f7bcd11158d66eb2e60c71e02c7cbf1f5bd81",
+              "revision": 195,
+              "seq": 409,
+              "actor": 0,
+              "skillId": "sk-3339",
+              "branch": "red"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "25a92f4a232993bf9078856f56e9080a2b2d5c7e38c8f34be7ee6e12851caf66",
+              "staleAfter": "25a92f4a232993bf9078856f56e9080a2b2d5c7e38c8f34be7ee6e12851caf66",
+              "revision": 196,
+              "seq": 412,
+              "actor": 0,
+              "skillId": "sk-3340",
+              "branch": "flip"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "ee03c6f11a983477ea9b8c7cd2c0ebf67bcba98121cf6a8d5155387f12d5cef0",
+              "staleAfter": "ee03c6f11a983477ea9b8c7cd2c0ebf67bcba98121cf6a8d5155387f12d5cef0",
+              "revision": 212,
+              "seq": 446,
+              "actor": 0,
+              "skillId": "sk-3339",
+              "branch": "judge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "ee03c6f11a983477ea9b8c7cd2c0ebf67bcba98121cf6a8d5155387f12d5cef0",
+              "staleAfter": "ee03c6f11a983477ea9b8c7cd2c0ebf67bcba98121cf6a8d5155387f12d5cef0",
+              "revision": 212,
+              "seq": 448,
+              "actor": 0,
+              "skillId": "sk-3339",
+              "branch": "red"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "c4b261c58fcd2e1916b07ebc656ac420b1f9be2ed5992d0f264a9ea12118f1f8",
+              "staleAfter": "c4b261c58fcd2e1916b07ebc656ac420b1f9be2ed5992d0f264a9ea12118f1f8",
+              "revision": 213,
+              "seq": 451,
+              "actor": 0,
+              "skillId": "sk-3340",
+              "branch": "flip"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "24ccede13bc28d66778560e08cea971c9447bbbddf1397d05fc149f7e504d946",
+              "staleAfter": "24ccede13bc28d66778560e08cea971c9447bbbddf1397d05fc149f7e504d946",
+              "revision": 228,
+              "seq": 487,
+              "actor": 0,
+              "skillId": "sk-3340",
+              "branch": "flip"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "e427233c3930f2178ed0412d89b1231192f9bcf0935cf3e882f8c1b8bc986ef7",
+              "staleAfter": "e427233c3930f2178ed0412d89b1231192f9bcf0935cf3e882f8c1b8bc986ef7",
+              "revision": 240,
+              "seq": 515,
+              "actor": 0,
+              "skillId": "sk-3339",
+              "branch": "judge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "e427233c3930f2178ed0412d89b1231192f9bcf0935cf3e882f8c1b8bc986ef7",
+              "staleAfter": "e427233c3930f2178ed0412d89b1231192f9bcf0935cf3e882f8c1b8bc986ef7",
+              "revision": 240,
+              "seq": 517,
+              "actor": 0,
+              "skillId": "sk-3339",
+              "branch": "red"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "76a42954b72c20a49eba8c8fa3e1846a757ecc4257700b3aea5bb1b9d381b05b",
+              "staleAfter": "76a42954b72c20a49eba8c8fa3e1846a757ecc4257700b3aea5bb1b9d381b05b",
+              "revision": 241,
+              "seq": 520,
+              "actor": 0,
+              "skillId": "sk-3340",
+              "branch": "flip"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "0f735ea6032b6c4c24981da7ec2e0a639d3a98b9a49def109fb0506fa1fca922",
+              "staleAfter": "0f735ea6032b6c4c24981da7ec2e0a639d3a98b9a49def109fb0506fa1fca922",
+              "revision": 243,
+              "seq": 524,
+              "actor": 0,
+              "skillId": "sk-3340",
+              "branch": "link"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "175de2c76890ecda8fa925288303c2f94cfd2321b57b778a95842543b79559a9",
+              "staleAfter": "175de2c76890ecda8fa925288303c2f94cfd2321b57b778a95842543b79559a9",
+              "revision": 258,
+              "seq": 554,
+              "actor": 0,
+              "skillId": "sk-3340",
+              "branch": "flip"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "d4829aa64e4b1cb4e062b2f9164b31a556832e6ef173aaa8ba720dbe2591e875",
+              "staleAfter": "d4829aa64e4b1cb4e062b2f9164b31a556832e6ef173aaa8ba720dbe2591e875",
+              "revision": 263,
+              "seq": 572,
+              "actor": 0,
+              "skillId": "sk-3339",
+              "branch": "judge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "d4829aa64e4b1cb4e062b2f9164b31a556832e6ef173aaa8ba720dbe2591e875",
+              "staleAfter": "d4829aa64e4b1cb4e062b2f9164b31a556832e6ef173aaa8ba720dbe2591e875",
+              "revision": 263,
+              "seq": 574,
+              "actor": 0,
+              "skillId": "sk-3339",
+              "branch": "red"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "7152bd2ac2205e6e3d2cc3cd4817b982c60422c4c8e08c14fa47a6ed8c4632ae",
+              "staleAfter": "7152bd2ac2205e6e3d2cc3cd4817b982c60422c4c8e08c14fa47a6ed8c4632ae",
+              "revision": 264,
+              "seq": 577,
+              "actor": 0,
+              "skillId": "sk-3340",
+              "branch": "flip"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "de561646f7ce98fe0e74c7997a79c7a4813bcc83053351c7fc0fe1215d50762d",
+              "staleAfter": "de561646f7ce98fe0e74c7997a79c7a4813bcc83053351c7fc0fe1215d50762d",
+              "revision": 267,
+              "seq": 579,
+              "actor": 0,
+              "skillId": "sk-3339",
+              "branch": "judge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "de561646f7ce98fe0e74c7997a79c7a4813bcc83053351c7fc0fe1215d50762d",
+              "staleAfter": "de561646f7ce98fe0e74c7997a79c7a4813bcc83053351c7fc0fe1215d50762d",
+              "revision": 267,
+              "seq": 581,
+              "actor": 0,
+              "skillId": "sk-3339",
+              "branch": "red"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "8bc16bd21e371516b7919e3e2ada56ed6df301d4d9f79b9d729b29e232c931d7",
+              "staleAfter": "8bc16bd21e371516b7919e3e2ada56ed6df301d4d9f79b9d729b29e232c931d7",
+              "revision": 268,
+              "seq": 584,
+              "actor": 0,
+              "skillId": "sk-3340",
+              "branch": "flip"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "769cdd3aafc7b36cf13900b18f3c7d44a53a7a8171d914b277bf02e39e21b89d",
+              "staleAfter": "769cdd3aafc7b36cf13900b18f3c7d44a53a7a8171d914b277bf02e39e21b89d",
+              "revision": 271,
+              "seq": 586,
+              "actor": 0,
+              "skillId": "sk-3339",
+              "branch": "judge"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "769cdd3aafc7b36cf13900b18f3c7d44a53a7a8171d914b277bf02e39e21b89d",
+              "staleAfter": "769cdd3aafc7b36cf13900b18f3c7d44a53a7a8171d914b277bf02e39e21b89d",
+              "revision": 271,
+              "seq": 589,
+              "actor": 0,
+              "skillId": "sk-3339",
+              "branch": "red"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "11d7f67fbac4c0df44ec42c48bf499585dc8b6c92055c1674c91206891945b58",
+              "staleAfter": "11d7f67fbac4c0df44ec42c48bf499585dc8b6c92055c1674c91206891945b58",
+              "revision": 272,
+              "seq": 592,
+              "actor": 0,
+              "skillId": "sk-3340",
+              "branch": "flip"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "8ff80a85aa52d584e377eae13ddc0e1f57fdb9e753b27d9d3aa3d72cde214538",
+              "staleAfter": "8ff80a85aa52d584e377eae13ddc0e1f57fdb9e753b27d9d3aa3d72cde214538",
+              "revision": 286,
+              "seq": 621,
+              "actor": 0,
+              "skillId": "sk-3340",
+              "branch": "flip"
+            }
+          ]
+        }
+      ],
+      "playback": "pending",
+      "traceInterpretation": "仅公开技能事件、存档和轨迹摘要。stale 为发动前提交过期指令的存档摘要。拒绝语义反例另见逐技能测试。"
+    },
+    "ranked": {
+      "applicable": false,
+      "season": "2026 S12",
+      "liveEligibility": "pending",
+      "reason": "2026 S12 名单未列该版，不开放。",
+      "source": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+      "independentReview": "pending"
+    }
+  },
+  "limitations": [
+    "扩展牌转换、额外出牌阶段及多次改判组合待独立复核。",
+    "尚未正式迁入 I。立绘改编分发、声线许可、实机播放及独立签收待办。"
+  ],
+  "rankedEvidence": {
+    "season": "2026 S12",
+    "notice": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+    "roster": "https://www.sanguosha.cn/storage/uploads/images/aofdzET6sdBLNR4y2bC3sMQ3ful9w2Ij87qpe4sR.png",
+    "position": "2026 S12 名单未列该版，不开放。",
+    "sha256": "93741a9fa8a2f182812efa087ca81a3bbd1437bd57ead9e90abda36e70c4967a",
+    "liveEligibility": "pending · 只验证 2026 S12 名单，未确认当前线上资格。"
+  }
+}

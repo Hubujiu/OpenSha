@@ -1,0 +1,313 @@
+{
+  "versionKey": "msgs-1532-classic",
+  "name": "孙资刘放",
+  "version": "经典",
+  "faction": "魏",
+  "hp": 3,
+  "sex": "男",
+  "revision": 41621,
+  "source": "https://wiki.biligame.com/msgs/孙资刘放",
+  "candidateCommit": "5a8f11a3d20aa09fda90d11b2a0118c4cdc64975",
+  "moduleCommit": "8c5283a5a18d841da9b4cab35b2d327abb6e791b",
+  "delivery": "../deliveries/msgs-1532.json",
+  "deliverySha256": "682328db48aa69868ff40a5898c63c5d852f9db76e9d12671473f98542fdad5d",
+  "status": "pending",
+  "review": "review:missing",
+  "portrait": {
+    "referenceSha256": "1545e9ba4366c6016ff20bdc206f8afaa607ee5998ea6514775996c7b092f6e7",
+    "sourceMatch": true,
+    "rights": "pending",
+    "master": "pending",
+    "foreground": "pending",
+    "paper": "pending",
+    "render": "pending",
+    "cardPreview": "pending",
+    "visualReview": "pending"
+  },
+  "voice": {
+    "lines": 9,
+    "script": "交付文件 voice 中的 address、subtitle 和 trigger。逐条未经授权。",
+    "rights": "pending",
+    "files": [],
+    "listening": "pending",
+    "clarity": "pending",
+    "actualPlayback": "pending",
+    "cancelSilent": "pending",
+    "hiddenSilent": "pending",
+    "restoreSilent": "pending",
+    "wrongSourceSilent": "pending"
+  },
+  "evidence": {
+    "test": "tests/msgs-1532.test.ts",
+    "lean": "formal/OpenSha/Msgs1532.lean",
+    "application": "H3Fourth.test.tsx",
+    "behavior": "tests/h3-fourth.test.ts",
+    "replay": "tools/verify-h3-fourth.mjs",
+    "schedule": "tools/h3-fourth-games.json"
+  },
+  "skills": [
+    {
+      "skillId": "sk-1549",
+      "title": "瑰藻",
+      "source": "https://wiki.biligame.com/msgs/瑰藻",
+      "revision": 11576,
+      "role": "printed",
+      "directedCases": [
+        "[sk-1549] 瑰藻仅本弃牌阶段至少两张、所有花色不同、一次"
+      ],
+      "publicBranches": [
+        "draw",
+        "heal"
+      ]
+    },
+    {
+      "skillId": "sk-1550",
+      "title": "讥谀",
+      "source": "https://wiki.biligame.com/msgs/讥谀",
+      "revision": 11578,
+      "role": "printed",
+      "directedCases": [
+        "[sk-1550] 讥谀由目标弃手牌，失败无变化，追加不能重复选目标",
+        "[sk-1550] 讥谀黑桃翻面和体力流失，剩余不可用手牌时停止，恢复一致"
+      ],
+      "publicBranches": [
+        "lock",
+        "spade"
+      ]
+    }
+  ],
+  "modes": {
+    "identity": {
+      "applicable": true,
+      "scenario": "identity-pilot-1-5-msgs-1532-classic",
+      "appDraft": {
+        "clock": 1,
+        "option": 3,
+        "displayName": "孙资刘放",
+        "selectedVersionKey": "msgs-1532-classic"
+      },
+      "appSkills": [
+        "[sk-1550] msgs-1532-classic 身份 · lock",
+        "[sk-1549] msgs-1532-classic 身份 · draw"
+      ],
+      "matches": [
+        {
+          "seed": 2,
+          "variant": 2,
+          "restoreBefore": "26fef7db7be6d76a5160023ae25049c7440afe6d1a5c9cac9ce634eb138c53a1",
+          "restoreAfter": "26fef7db7be6d76a5160023ae25049c7440afe6d1a5c9cac9ce634eb138c53a1",
+          "traceSha256": "213e8868c706ab7b10f0474a6b022836f7ba8a6ef36e2184c4735b352dcaa0d8",
+          "leanAccepted": true,
+          "negativeRejected": true,
+          "moves": 145,
+          "result": "反贼",
+          "winners": [
+            1,
+            3
+          ],
+          "events": [
+            {
+              "source": "printed",
+              "staleBefore": "b03b73f2b8a91e3cf8191b761617e675b648ee990db3a442c050ce6dfcfdf092",
+              "staleAfter": "b03b73f2b8a91e3cf8191b761617e675b648ee990db3a442c050ce6dfcfdf092",
+              "revision": 8,
+              "seq": 18,
+              "actor": 2,
+              "skillId": "sk-1550",
+              "branch": "lock"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "75ea1746111754c2fe4a0abd0f4e3826f9cb3ca332541d887f6fbfd7f5a4656d",
+              "staleAfter": "75ea1746111754c2fe4a0abd0f4e3826f9cb3ca332541d887f6fbfd7f5a4656d",
+              "revision": 11,
+              "seq": 20,
+              "actor": 2,
+              "skillId": "sk-1550",
+              "branch": "lock"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "968143eba7c4cb4869567793c0583371d9cbff0e1a4e3f13d38084fe96004628",
+              "staleAfter": "968143eba7c4cb4869567793c0583371d9cbff0e1a4e3f13d38084fe96004628",
+              "revision": 15,
+              "seq": 25,
+              "actor": 2,
+              "skillId": "sk-1549",
+              "branch": "draw"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "8b86516c940698396c1b689edbde406e67081360b1420b76da265ada924705ae",
+              "staleAfter": "8b86516c940698396c1b689edbde406e67081360b1420b76da265ada924705ae",
+              "revision": 52,
+              "seq": 103,
+              "actor": 2,
+              "skillId": "sk-1550",
+              "branch": "spade"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "225c87b7021b5c529c3d65bf84cfa256cc1574dc6eb1db3544181cfeed4b8b72",
+              "staleAfter": "225c87b7021b5c529c3d65bf84cfa256cc1574dc6eb1db3544181cfeed4b8b72",
+              "revision": 55,
+              "seq": 107,
+              "actor": 2,
+              "skillId": "sk-1550",
+              "branch": "spade"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "85826f6300aa01a1357a37ccc140c1e73f33526115a4c0f27c12ebe55cf971d9",
+              "staleAfter": "85826f6300aa01a1357a37ccc140c1e73f33526115a4c0f27c12ebe55cf971d9",
+              "revision": 58,
+              "seq": 111,
+              "actor": 2,
+              "skillId": "sk-1550",
+              "branch": "lock"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "053ca0e4ea00422a940eeafc8bbc0c364799422e45a64003b4f70b311212876f",
+              "staleAfter": "053ca0e4ea00422a940eeafc8bbc0c364799422e45a64003b4f70b311212876f",
+              "revision": 61,
+              "seq": 113,
+              "actor": 2,
+              "skillId": "sk-1550",
+              "branch": "lock"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "6799d952c88012adca564917771bae4d59bbc7a3ea8c3ce0fc2466a168a52001",
+              "staleAfter": "6799d952c88012adca564917771bae4d59bbc7a3ea8c3ce0fc2466a168a52001",
+              "revision": 64,
+              "seq": 115,
+              "actor": 2,
+              "skillId": "sk-1550",
+              "branch": "spade"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "2f9f7707840f5f7d569e75073155e30f17e622d080043c1f30e8ea167e741874",
+              "staleAfter": "2f9f7707840f5f7d569e75073155e30f17e622d080043c1f30e8ea167e741874",
+              "revision": 124,
+              "seq": 260,
+              "actor": 2,
+              "skillId": "sk-1550",
+              "branch": "lock"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "2cb1c530c40294b0163dceefb3572d30136ede389bc1e815e7aed9fff5bad485",
+              "staleAfter": "2cb1c530c40294b0163dceefb3572d30136ede389bc1e815e7aed9fff5bad485",
+              "revision": 127,
+              "seq": 262,
+              "actor": 2,
+              "skillId": "sk-1550",
+              "branch": "lock"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "dae86d8ce6ed19371efcc5d4cf3efea172faae3b401e1cccdf8e21fea954085a",
+              "staleAfter": "dae86d8ce6ed19371efcc5d4cf3efea172faae3b401e1cccdf8e21fea954085a",
+              "revision": 130,
+              "seq": 264,
+              "actor": 2,
+              "skillId": "sk-1550",
+              "branch": "lock"
+            }
+          ]
+        },
+        {
+          "seed": 2,
+          "variant": 3,
+          "restoreBefore": "929c92c1e26927720c8c597e376e03e86e66b70a6b44134b46f24bc5cef85494",
+          "restoreAfter": "929c92c1e26927720c8c597e376e03e86e66b70a6b44134b46f24bc5cef85494",
+          "traceSha256": "1e017f1c7f4e80247de35b3b264349361d037aa421f3d9608b73e668140b4623",
+          "leanAccepted": true,
+          "negativeRejected": true,
+          "moves": 153,
+          "result": "主忠",
+          "winners": [
+            2,
+            4
+          ],
+          "events": [
+            {
+              "source": "printed",
+              "staleBefore": "721dbac3e88eedc8988f19a8ff02c1301296cc8079f1226e5b3c6e1844989306",
+              "staleAfter": "721dbac3e88eedc8988f19a8ff02c1301296cc8079f1226e5b3c6e1844989306",
+              "revision": 11,
+              "seq": 22,
+              "actor": 2,
+              "skillId": "sk-1550",
+              "branch": "lock"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "b05be67d23a6cc6cc07739e85b99aa188d1b56ce37d956635f983e63b5d8b548",
+              "staleAfter": "b05be67d23a6cc6cc07739e85b99aa188d1b56ce37d956635f983e63b5d8b548",
+              "revision": 58,
+              "seq": 118,
+              "actor": 2,
+              "skillId": "sk-1550",
+              "branch": "spade"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "715c2dc25dc4c79242acb04e067309831fed7253ca6cf83bae60f1ee0e85469b",
+              "staleAfter": "715c2dc25dc4c79242acb04e067309831fed7253ca6cf83bae60f1ee0e85469b",
+              "revision": 117,
+              "seq": 269,
+              "actor": 2,
+              "skillId": "sk-1550",
+              "branch": "spade"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "b3ce97659d779bd5404e8abdca6deabd14e11331dd5cb8337b9e20933060ecfb",
+              "staleAfter": "b3ce97659d779bd5404e8abdca6deabd14e11331dd5cb8337b9e20933060ecfb",
+              "revision": 122,
+              "seq": 277,
+              "actor": 2,
+              "skillId": "sk-1549",
+              "branch": "heal"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "781a3879d9ad74843604a553539ad36be2ec8110a80d3d1e4a3c8cd062768a4d",
+              "staleAfter": "781a3879d9ad74843604a553539ad36be2ec8110a80d3d1e4a3c8cd062768a4d",
+              "revision": 150,
+              "seq": 354,
+              "actor": 2,
+              "skillId": "sk-1550",
+              "branch": "lock"
+            }
+          ]
+        }
+      ],
+      "playback": "pending",
+      "traceInterpretation": "仅公开技能事件、存档和轨迹摘要。stale 为发动前提交过期指令的存档摘要。拒绝语义反例另见逐技能测试。"
+    },
+    "ranked": {
+      "applicable": false,
+      "season": "2026 S12",
+      "liveEligibility": "pending",
+      "reason": "移动版2v2排位赛正式将池，名单中未列该版，当前不开放。其他赛季另核。",
+      "source": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+      "independentReview": "pending"
+    }
+  },
+  "limitations": [
+    "特殊弃置事件、其他扩展赋予的额外出牌阶段以及目标濒死后再检查可用手牌的时序待复核。",
+    "未正式接入，立绘与语音授权、成稿、播放、独立复核待办。非目标模式暂缓。"
+  ],
+  "rankedEvidence": {
+    "season": "2026 S12",
+    "notice": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+    "roster": "https://www.sanguosha.cn/storage/uploads/images/aofdzET6sdBLNR4y2bC3sMQ3ful9w2Ij87qpe4sR.png",
+    "position": "移动版2v2排位赛正式将池，名单中未列该版，当前不开放。其他赛季另核。",
+    "sha256": "93741a9fa8a2f182812efa087ca81a3bbd1437bd57ead9e90abda36e70c4967a",
+    "liveEligibility": "pending · 只验证 2026 S12 名单，未确认当前线上资格。"
+  }
+}

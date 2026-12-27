@@ -1,0 +1,159 @@
+{
+  "versionKey": "msgs-2846-classic",
+  "name": "郭淮",
+  "version": "经典",
+  "faction": "魏",
+  "hp": 4,
+  "sex": "男",
+  "revision": 33756,
+  "source": "https://wiki.biligame.com/msgs/郭淮",
+  "candidateCommit": "5a8f11a3d20aa09fda90d11b2a0118c4cdc64975",
+  "moduleCommit": "5ac8bd6562359e970b61b714e36644534b9bc889",
+  "delivery": "../deliveries/msgs-2846.json",
+  "deliverySha256": "d415450d219ccea51060ab8c6f1aa45a83042446dab06ef77d17b53e285a1dbb",
+  "status": "pending",
+  "review": "review:missing",
+  "portrait": {
+    "referenceSha256": "b43518132a7d3313977c9b4a11147a5a87af401dcaf6ec151a2b141b9a895894",
+    "sourceMatch": true,
+    "rights": "pending",
+    "master": "pending",
+    "foreground": "pending",
+    "paper": "pending",
+    "render": "pending",
+    "cardPreview": "pending",
+    "visualReview": "pending"
+  },
+  "voice": {
+    "lines": 6,
+    "script": "交付文件 voice 中的 address、subtitle 和 trigger。逐条未经授权。",
+    "rights": "pending",
+    "files": [],
+    "listening": "pending",
+    "clarity": "pending",
+    "actualPlayback": "pending",
+    "cancelSilent": "pending",
+    "hiddenSilent": "pending",
+    "restoreSilent": "pending",
+    "wrongSourceSilent": "pending"
+  },
+  "evidence": {
+    "test": "tests/msgs-2846.test.ts",
+    "lean": "formal/OpenSha/Msgs2846.lean",
+    "application": "H3Fourth.test.tsx",
+    "behavior": "tests/h3-fourth.test.ts",
+    "replay": "tools/verify-h3-fourth.mjs",
+    "schedule": "tools/h3-fourth-games.json"
+  },
+  "skills": [
+    {
+      "skillId": "sk-2847",
+      "title": "精策",
+      "source": "https://wiki.biligame.com/msgs/精策/郭淮",
+      "revision": 21358,
+      "directedCases": [
+        "[sk-2847] 精策 two real uses, one count per use and two private draws after replay",
+        "[sk-2847] 精策 excludes others, responses with Slash, recasts and out-of-phase uses; decline closes"
+      ],
+      "publicBranches": [
+        "draw"
+      ]
+    }
+  ],
+  "modes": {
+    "identity": {
+      "applicable": true,
+      "scenario": "identity-pilot-1-5-msgs-2846-classic",
+      "appDraft": {
+        "clock": 1,
+        "option": 3,
+        "displayName": "郭淮",
+        "selectedVersionKey": "msgs-2846-classic"
+      },
+      "appSkills": [
+        "[sk-2847] msgs-2846-classic 身份 · draw"
+      ],
+      "matches": [
+        {
+          "seed": 1,
+          "variant": 0,
+          "restoreBefore": "7486f78da42f6f441f962ccefd6e70b0e1cf118963db70a896ce01a6f2d7fd20",
+          "restoreAfter": "7486f78da42f6f441f962ccefd6e70b0e1cf118963db70a896ce01a6f2d7fd20",
+          "traceSha256": "ecd6f12b42312bc5b804f86d9c866dfbf340084816521b3d57aa177d09387a3c",
+          "leanAccepted": true,
+          "negativeRejected": true,
+          "moves": 249,
+          "result": "内奸",
+          "winners": [
+            1
+          ],
+          "events": [
+            {
+              "source": "printed",
+              "staleBefore": "4e75429a156620c723fff098868318a077be6b224d77a6d900dbe4da45468156",
+              "staleAfter": "4e75429a156620c723fff098868318a077be6b224d77a6d900dbe4da45468156",
+              "revision": 185,
+              "seq": 429,
+              "actor": 0,
+              "skillId": "sk-2847",
+              "branch": "draw"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "247bbcfa2442753eac92cb773aa835d6b6113bc7bfef7a74a030374fc6e89cf7",
+              "staleAfter": "247bbcfa2442753eac92cb773aa835d6b6113bc7bfef7a74a030374fc6e89cf7",
+              "revision": 202,
+              "seq": 481,
+              "actor": 0,
+              "skillId": "sk-2847",
+              "branch": "draw"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "41aa8de56a8192f8c22db4521dda83478c7a66ccb99b1f1e00a0167c565195e3",
+              "staleAfter": "41aa8de56a8192f8c22db4521dda83478c7a66ccb99b1f1e00a0167c565195e3",
+              "revision": 236,
+              "seq": 577,
+              "actor": 0,
+              "skillId": "sk-2847",
+              "branch": "draw"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "1cb6f8f6394eadf58562e3c392d0d160710e31f8d302666ca0c0e72c69943cc3",
+              "staleAfter": "1cb6f8f6394eadf58562e3c392d0d160710e31f8d302666ca0c0e72c69943cc3",
+              "revision": 245,
+              "seq": 607,
+              "actor": 0,
+              "skillId": "sk-2847",
+              "branch": "draw"
+            }
+          ]
+        }
+      ],
+      "playback": "pending",
+      "traceInterpretation": "仅公开技能事件、存档和轨迹摘要。stale 为发动前提交过期指令的存档摘要。拒绝语义反例另见逐技能测试。"
+    },
+    "ranked": {
+      "applicable": false,
+      "season": "2026 S12",
+      "liveEligibility": "pending",
+      "reason": "移动版2v2排位赛正式将池260名未列郭淮经典版，当前适用性待核。",
+      "source": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+      "independentReview": "pending"
+    }
+  },
+  "limitations": [
+    "供隔离副本接线，未迁入 I，正式存档、原生平台和当前排位资格待核。",
+    "独立复核、授权立绘与分层、声线许可和实际录音播放待办。"
+  ],
+  "rankedEvidence": {
+    "season": "2026 S12",
+    "notice": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+    "roster": "https://www.sanguosha.cn/storage/uploads/images/aofdzET6sdBLNR4y2bC3sMQ3ful9w2Ij87qpe4sR.png",
+    "position": "移动版2v2排位赛正式将池260名未列郭淮经典版，当前适用性待核。",
+    "sha256": "93741a9fa8a2f182812efa087ca81a3bbd1437bd57ead9e90abda36e70c4967a",
+    "liveEligibility": "pending · 只验证 2026 S12 名单，未确认当前线上资格。"
+  },
+  "timing": "精策指令发动并结束出牌，普通结束表示放弃。"
+}

@@ -1,0 +1,193 @@
+{
+  "versionKey": "msgs-3170-classic",
+  "name": "曹休",
+  "version": "经典",
+  "faction": "魏",
+  "hp": 4,
+  "sex": "男",
+  "revision": 27145,
+  "source": "https://wiki.biligame.com/msgs/曹休",
+  "candidateCommit": "5a8f11a3d20aa09fda90d11b2a0118c4cdc64975",
+  "moduleCommit": "eba1c5a3b9ae28d727d21f79f9ca9624c139527e",
+  "delivery": "../deliveries/msgs-3170.json",
+  "deliverySha256": "3ab24b54bb5167f051ad9f4ba2eb4e38c89af0d7f0ef60771e6309f42be7725f",
+  "status": "pending",
+  "review": "review:missing",
+  "portrait": {
+    "referenceSha256": "3336eeac5d6f80c66196020e323c160869eeccdc855cc0c3f9a7297c13a041a5",
+    "sourceMatch": true,
+    "rights": "pending",
+    "master": "pending",
+    "foreground": "pending",
+    "paper": "pending",
+    "render": "pending",
+    "cardPreview": "pending",
+    "visualReview": "pending"
+  },
+  "voice": {
+    "lines": 8,
+    "script": "交付文件 voice 中的 address、subtitle 和 trigger。逐条未经授权。",
+    "rights": "pending",
+    "files": [],
+    "listening": "pending",
+    "clarity": "pending",
+    "actualPlayback": "pending",
+    "cancelSilent": "pending",
+    "hiddenSilent": "pending",
+    "restoreSilent": "pending",
+    "wrongSourceSilent": "pending"
+  },
+  "evidence": {
+    "test": "tests/msgs-3170.test.ts",
+    "lean": "formal/OpenSha/Msgs3170.lean",
+    "application": "H3Fourth.test.tsx",
+    "behavior": "tests/h3-fourth.test.ts",
+    "replay": "tools/verify-h3-fourth.mjs",
+    "schedule": "tools/h3-fourth-games.json"
+  },
+  "skills": [
+    {
+      "skillId": "sk-3173",
+      "title": "千驹",
+      "source": "https://wiki.biligame.com/msgs/千驹/曹休",
+      "revision": 9838,
+      "directedCases": [
+        "[sk-3173] only owner wounds reduce outward distance; queries never publish"
+      ],
+      "publicBranches": [
+        "base"
+      ]
+    },
+    {
+      "skillId": "sk-3174",
+      "title": "倾袭",
+      "source": "https://wiki.biligame.com/msgs/倾袭/曹休",
+      "revision": 38752,
+      "directedCases": [
+        "[sk-3174] exact weapon reach cost, no stale, duplicate or foreign payments; restore determinism",
+        "[sk-3174] increased slash only, no propagation and no weaponless trigger"
+      ],
+      "publicBranches": [
+        "discard",
+        "boost"
+      ]
+    }
+  ],
+  "modes": {
+    "identity": {
+      "applicable": true,
+      "scenario": "identity-pilot-1-5-msgs-3170-classic",
+      "appDraft": {
+        "clock": 1,
+        "option": 3,
+        "displayName": "曹休",
+        "selectedVersionKey": "msgs-3170-classic"
+      },
+      "appSkills": [
+        "[sk-3173] msgs-3170-classic 身份 · base",
+        "[sk-3174] msgs-3170-classic 身份 · boost"
+      ],
+      "matches": [
+        {
+          "seed": 0,
+          "variant": 0,
+          "restoreBefore": "0c5938311b846115a6ecdc5e210b7b7056e07a04f77a4cf861d38e2786ccc6da",
+          "restoreAfter": "0c5938311b846115a6ecdc5e210b7b7056e07a04f77a4cf861d38e2786ccc6da",
+          "traceSha256": "2253e782b36b21bac38a235bd116d1dca5ed38285253c4d0e586b5a2fff708fd",
+          "leanAccepted": true,
+          "negativeRejected": true,
+          "moves": 210,
+          "result": "主忠",
+          "winners": [
+            0,
+            4
+          ],
+          "events": [
+            {
+              "source": "printed",
+              "staleBefore": "f113edda93762bcc851b49da77923dcda9d2afcbcfbea1281074f84c3570e4b0",
+              "staleAfter": "f113edda93762bcc851b49da77923dcda9d2afcbcfbea1281074f84c3570e4b0",
+              "revision": 75,
+              "seq": 126,
+              "actor": 4,
+              "skillId": "sk-3173",
+              "branch": "base"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "1d2a7e32ed903b73065c4676af4a27aea6c231082debad7ae179661abbe33e22",
+              "staleAfter": "1d2a7e32ed903b73065c4676af4a27aea6c231082debad7ae179661abbe33e22",
+              "revision": 84,
+              "seq": 140,
+              "actor": 4,
+              "skillId": "sk-3174",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "19a705e64abf9bb08d31d16c6799f6507c436ee59af835d81d736134350a8f5b",
+              "staleAfter": "19a705e64abf9bb08d31d16c6799f6507c436ee59af835d81d736134350a8f5b",
+              "revision": 168,
+              "seq": 308,
+              "actor": 4,
+              "skillId": "sk-3173",
+              "branch": "base"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "f7e690437c38ebee534cc9379770fb95788ff1bd9bac630e83431ca69726b671",
+              "staleAfter": "f7e690437c38ebee534cc9379770fb95788ff1bd9bac630e83431ca69726b671",
+              "revision": 183,
+              "seq": 349,
+              "actor": 4,
+              "skillId": "sk-3173",
+              "branch": "base"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "e3504c8c090251b24e9cd0c0cc5755c6b497bf4c87c541d3df5c6b809bb323d7",
+              "staleAfter": "e3504c8c090251b24e9cd0c0cc5755c6b497bf4c87c541d3df5c6b809bb323d7",
+              "revision": 191,
+              "seq": 360,
+              "actor": 4,
+              "skillId": "sk-3174",
+              "branch": "boost"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "622140bbf75cc11fe177fc411698ed781619171308bc13be2213db21bb008236",
+              "staleAfter": "622140bbf75cc11fe177fc411698ed781619171308bc13be2213db21bb008236",
+              "revision": 210,
+              "seq": 405,
+              "actor": 4,
+              "skillId": "sk-3174",
+              "branch": "boost"
+            }
+          ]
+        }
+      ],
+      "playback": "pending",
+      "traceInterpretation": "仅公开技能事件、存档和轨迹摘要。stale 为发动前提交过期指令的存档摘要。拒绝语义反例另见逐技能测试。"
+    },
+    "ranked": {
+      "applicable": false,
+      "season": "2026 S12",
+      "liveEligibility": "pending",
+      "reason": "2026 S12 名单未列该版，不开放。",
+      "source": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+      "independentReview": "pending"
+    }
+  },
+  "limitations": [
+    "距离查询不产生事件。伤害或流失体力后的千驹提示是试点播报约定，待复核。",
+    "尚未正式迁入 I。立绘改编分发、声线许可、实机播放及独立签收待办。"
+  ],
+  "rankedEvidence": {
+    "season": "2026 S12",
+    "notice": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+    "roster": "https://www.sanguosha.cn/storage/uploads/images/aofdzET6sdBLNR4y2bC3sMQ3ful9w2Ij87qpe4sR.png",
+    "position": "2026 S12 名单未列该版，不开放。",
+    "sha256": "93741a9fa8a2f182812efa087ca81a3bbd1437bd57ead9e90abda36e70c4967a",
+    "liveEligibility": "pending · 只验证 2026 S12 名单，未确认当前线上资格。"
+  }
+}

@@ -1,0 +1,174 @@
+{
+  "versionKey": "msgs-2731-classic",
+  "name": "韩浩史涣",
+  "version": "经典",
+  "faction": "魏",
+  "hp": 4,
+  "sex": "男",
+  "revision": 5013,
+  "source": "https://wiki.biligame.com/msgs/韩浩史涣",
+  "candidateCommit": "5a8f11a3d20aa09fda90d11b2a0118c4cdc64975",
+  "moduleCommit": "eba1c5a3b9ae28d727d21f79f9ca9624c139527e",
+  "delivery": "../deliveries/msgs-2731.json",
+  "deliverySha256": "09bedc011a87e0bbb8a426674c12dabb9bffedcde4ffb92fdd55769cf539ac8f",
+  "status": "pending",
+  "review": "review:missing",
+  "portrait": {
+    "referenceSha256": "e247187ad1a3cfa548a553eb6efffa387ede9ad93f836412b0606cd95337cf63",
+    "sourceMatch": true,
+    "rights": "pending",
+    "master": "pending",
+    "foreground": "pending",
+    "paper": "pending",
+    "render": "pending",
+    "cardPreview": "pending",
+    "visualReview": "pending"
+  },
+  "voice": {
+    "lines": 8,
+    "script": "交付文件 voice 中的 address、subtitle 和 trigger。逐条未经授权。",
+    "rights": "pending",
+    "files": [],
+    "listening": "pending",
+    "clarity": "pending",
+    "actualPlayback": "pending",
+    "cancelSilent": "pending",
+    "hiddenSilent": "pending",
+    "restoreSilent": "pending",
+    "wrongSourceSilent": "pending"
+  },
+  "evidence": {
+    "test": "tests/msgs-2731.test.ts",
+    "lean": "formal/OpenSha/Msgs2731.lean",
+    "application": "H3Fourth.test.tsx",
+    "behavior": "tests/h3-fourth.test.ts",
+    "replay": "tools/verify-h3-fourth.mjs",
+    "schedule": "tools/h3-fourth-games.json"
+  },
+  "skills": [
+    {
+      "skillId": "sk-2746",
+      "title": "慎断",
+      "source": "https://wiki.biligame.com/msgs/慎断",
+      "revision": 28368,
+      "directedCases": [
+        "[sk-2746] real discard provenance, no range, duplicate delay rejected, replay and no free hand gain",
+        "[sk-2746] reject red basic, black trick and a foreign hand's discard"
+      ],
+      "publicBranches": [
+        "base"
+      ]
+    },
+    {
+      "skillId": "sk-2747",
+      "title": "勇略",
+      "source": "https://wiki.biligame.com/msgs/勇略",
+      "revision": 38779,
+      "directedCases": [
+        "[sk-2747] only another seat in range at judgement, one free slash, draw only on miss"
+      ],
+      "publicBranches": [
+        "slash",
+        "miss"
+      ]
+    }
+  ],
+  "modes": {
+    "identity": {
+      "applicable": true,
+      "scenario": "identity-pilot-1-5-msgs-2731-classic",
+      "appDraft": {
+        "clock": 1,
+        "option": 3,
+        "displayName": "韩浩史涣",
+        "selectedVersionKey": "msgs-2731-classic"
+      },
+      "appSkills": [
+        "[sk-2747] msgs-2731-classic 身份 · slash",
+        "[sk-2746] msgs-2731-classic 身份 · base"
+      ],
+      "matches": [
+        {
+          "seed": 0,
+          "variant": 0,
+          "restoreBefore": "994632235da8965148118e9a3b0bd715e70238eeff05a5bd5272a6dc6fa89478",
+          "restoreAfter": "994632235da8965148118e9a3b0bd715e70238eeff05a5bd5272a6dc6fa89478",
+          "traceSha256": "8fda5c38e9c90fec1a05242e8fa06107bea2bd93ebbbefad02c9de423ae0d2c5",
+          "leanAccepted": true,
+          "negativeRejected": true,
+          "moves": 166,
+          "result": "反贼",
+          "winners": [
+            1,
+            3
+          ],
+          "events": [
+            {
+              "source": "printed",
+              "staleBefore": "a12cdbee783bae01b8d3c0a7ea222c04c0ebe854816725cb818c74d559c65013",
+              "staleAfter": "a12cdbee783bae01b8d3c0a7ea222c04c0ebe854816725cb818c74d559c65013",
+              "revision": 71,
+              "seq": 120,
+              "actor": 4,
+              "skillId": "sk-2747",
+              "branch": "slash"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "a12cdbee783bae01b8d3c0a7ea222c04c0ebe854816725cb818c74d559c65013",
+              "staleAfter": "a12cdbee783bae01b8d3c0a7ea222c04c0ebe854816725cb818c74d559c65013",
+              "revision": 71,
+              "seq": 124,
+              "actor": 4,
+              "skillId": "sk-2747",
+              "branch": "miss"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "3abe9b5c311520172e348f0953eaa023a5730b4fb765e57658bc9b7a29273a28",
+              "staleAfter": "3abe9b5c311520172e348f0953eaa023a5730b4fb765e57658bc9b7a29273a28",
+              "revision": 114,
+              "seq": 214,
+              "actor": 4,
+              "skillId": "sk-2746",
+              "branch": "base"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "2fb5a36f23eafc1da92374b0a253ff3a5644696baf60087eaf7f6d758ebe9ba0",
+              "staleAfter": "2fb5a36f23eafc1da92374b0a253ff3a5644696baf60087eaf7f6d758ebe9ba0",
+              "revision": 115,
+              "seq": 219,
+              "actor": 4,
+              "skillId": "sk-2747",
+              "branch": "slash"
+            }
+          ]
+        }
+      ],
+      "playback": "pending",
+      "traceInterpretation": "仅公开技能事件、存档和轨迹摘要。stale 为发动前提交过期指令的存档摘要。拒绝语义反例另见逐技能测试。"
+    },
+    "ranked": {
+      "applicable": false,
+      "season": "2026 S12",
+      "liveEligibility": "pending",
+      "reason": "2026 S12 名单未列该版，不开放。",
+      "source": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+      "independentReview": "pending"
+    }
+  },
+  "limitations": [
+    "为维持身份场强制弃牌倒计时，强制弃牌的慎断窗口延至结束阶段入口、其他结束技能之前。与逐张即时发动的差异、多人同时弃牌及复杂改判交互待复核。",
+    "尚未正式迁入 I。立绘改编分发、声线许可、实机播放及独立签收待办。"
+  ],
+  "rankedEvidence": {
+    "season": "2026 S12",
+    "notice": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+    "roster": "https://www.sanguosha.cn/storage/uploads/images/aofdzET6sdBLNR4y2bC3sMQ3ful9w2Ij87qpe4sR.png",
+    "position": "2026 S12 名单未列该版，不开放。",
+    "sha256": "93741a9fa8a2f182812efa087ca81a3bbd1437bd57ead9e90abda36e70c4967a",
+    "liveEligibility": "pending · 只验证 2026 S12 名单，未确认当前线上资格。"
+  },
+  "timing": "慎断在强制弃牌全部完成后询问，逐张即时处理待复核。"
+}
