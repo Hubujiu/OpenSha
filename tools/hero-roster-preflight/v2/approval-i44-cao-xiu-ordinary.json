@@ -1,0 +1,72 @@
+{
+  "schema": "opensha-append-approval/1",
+  "manifestSha256": "1b8fa30a7abd1f4696bbf31dd097c5b8921713ad9a2cd8d912b8cb92703b232f",
+  "baseline": {
+    "commit": "51d3e6624b331b6d195935b35f23657c9b4cf69e",
+    "tree": "9d2c98c03977730a5dda12c862d29e5a66cdbd8c",
+    "attestation": {
+      "commit": "e6928d31d575ebdcb11faa4f0b8ce30fd0a2c2d5",
+      "path": "docs/tasks/hero-bundles/ci-checkout-attestations-20261228.json",
+      "blob": "64baba7c7ecd7eb4a1968401c463c86fa3317eb7",
+      "checkout": "90b6e9acc18db08060107b0d9c1a0e2f5811fcbf",
+      "run": 52151271774,
+      "job": 161262524327,
+      "pr": "99"
+    }
+  },
+  "candidate": {
+    "commit": "de60d4117991b2e42c372804862fd2826cbba928",
+    "tree": "d7ee353e8811cecd8a04700266cdff4e60172527"
+  },
+  "placement": "file-start",
+  "sources": [
+    {
+      "versionKey": "msgs-3170-classic",
+      "commit": "7d7ce5ec70cdca6965483884561af4c497315644",
+      "tree": "be3b2df9767b8fe6da7f4d35efd85255ab28ce6d",
+      "parent": "a21bfb1b0fb9dcf69e43bc0285b8c89ab22bdcab",
+      "parentTree": "e739ce4f24811d052b9eef782f6a66be81097646",
+      "addedFiles": [
+        {
+          "path": "engine/abilities/h4b-cao-xiu-binding.ts",
+          "blob": "f85eef54958dbbc1dee8e71ed1e66240b1b6abbb"
+        }
+      ],
+      "module": {
+        "commit": "eba1c5a3b9ae28d727d21f79f9ca9624c139527e",
+        "path": "engine/abilities/msgs-3170.ts",
+        "blob": "c6cbbf395f809bbacaeb2cf613372ad273510396"
+      },
+      "acceptance": {
+        "commit": "ca47b102604f3be77ea2f1fbee9acf829cf44c53",
+        "path": "docs/tasks/hero-bundles/acceptance/msgs-3170-classic.json",
+        "blob": "5460edf943bc4a39c4d215f475aec610a4775b10"
+      },
+      "delivery": {
+        "commit": "ca47b102604f3be77ea2f1fbee9acf829cf44c53",
+        "path": "docs/tasks/hero-bundles/deliveries/msgs-3170.json",
+        "blob": "19328606c011419749915521562f63a0991660c4"
+      }
+    }
+  ],
+  "validation": [
+    {
+      "versionKey": "msgs-3170-classic",
+      "driver": "h4b-cao-xiu",
+      "driverBlob": "291dd5a5a1aaa6bf816236bd27e67858a15eb486",
+      "tests": [
+        {
+          "path": "tests/msgs-3170.test.ts",
+          "blob": "44a55f1922a8d654a2be733dca101406286d9de6"
+        }
+      ],
+      "auditAxioms": [
+        "OpenSha.Msgs3170.floor_one",
+        "OpenSha.Msgs3170.monotone",
+        "OpenSha.Msgs3170.exact_price",
+        "OpenSha.Msgs3170.no_duplicate"
+      ]
+    }
+  ],
+  "invariantPolicy": "strict-existing-tests-drivers-status-v1"
+}
