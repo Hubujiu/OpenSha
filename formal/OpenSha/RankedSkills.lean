@@ -242,12 +242,63 @@ def dianCheck (s : Frame) (e : Entry) :=
       | none => t.people[s.actor]?.any (fun (q : Person) => q.changes.any (fun d => d.kind == 1 && d.amount == 1))
       | some id => t.transfers.any (fun m => m.id == id && m.dst == 1 && (m.src == 3+4*s.actor || m.src == 4+4*s.actor)))
 
+-- These checks bind real menu and card-payment transitions, not a theorem that
+-- an adversarial host cannot omit the complete skill window.
+def xunCheck (s : Frame) (e : Entry) := Id.run do
+  let tag := s.pilot.tag
+  if !["h4XunTarget","h4XunFirst","h4XunSecond","h4XunVictim","h4XunDraw"].contains tag then return true
+  let t := e.next
+  let c := e.action
+  let hero := "msgs-2153-classic"
+  let k := hero++"/sk-4658"
+  let a := s.generals.idxOf hero
+  let some p := s.people[a]? | return false
+  if p.general != hero || p.life != 0 || s.prompt != 2 || c.kind != 0 || c.actor != s.actor then return false
+  let alive := (List.range s.people.length).filter fun i => s.people[i]?.any (·.life == 0)
+  let hit := fun i => t.people[i]?.any (fun (q : Person) => q.changes.any (fun d => d.kind == 0 && d.amount == 1))
+  if tag == "h4XunDraw" then
+    if s.actor != a || s.count != alive.length+1 then return false
+    match alive[c.choice]? with
+    | none => return !(t.transfers.any (fun m => m.src == 0 && Routing.kind m.dst == 3))
+    | some i =>
+      let some q := s.people[i]? | return false
+      let drawn := t.transfers.filter fun m => m.src == 0 && Routing.kind m.dst == 3
+      let n := min 2 (s.draw.length+s.discard.length)
+      let bonus := if q.hand.length+n < q.cap && s.draw.length+s.discard.length > n then 1 else 0
+      return drawn.map (·.dst) == List.replicate n (3+4*i) ++ List.replicate bonus (3+4*a)
+  if s.owner != a || s.phase != 3 then return false
+  if tag == "h4XunTarget" then
+    let eligible := alive.filter fun i => i != a && s.people[i]?.any (fun q => q.hp > p.hp && !q.hand.isEmpty && !Intent.has q "谦节")
+    if s.actor != a || s.flags.contains k || p.hand.isEmpty || s.count != eligible.length+1 then return false
+    match eligible[c.choice]? with
+    | none => return !t.flags.contains k && t.pilot.tag != "h4XunFirst" && t.transfers.isEmpty
+    | some i => return t.pilot.tag == "h4XunFirst" && t.pilot.xunTarget == some [i] && t.actor == a && t.transfers.isEmpty
+  let [i] := s.pilot.xunTarget.getD [] | return false
+  let some q := s.people[i]? | return false
+  if i == a || q.life != 0 then return false
+  if tag == "h4XunFirst" then
+    let some card := p.hand[c.choice]? | return false
+    return s.actor == a && q.hp > p.hp && !s.flags.contains k && s.count == p.hand.length &&
+      t.pilot.tag == "h4XunSecond" && t.actor == i && t.pilot.xunTarget == some [i] && t.pilot.xunCard == some [card] && t.transfers.isEmpty
+  let victims := alive.filter fun j => j != i && s.people[j]?.any (fun r => decide (Intent.distance s i j q r [] ≤ Intent.reach s i q []))
+  if tag == "h4XunVictim" then
+    let some j := victims[c.choice]? | return false
+    return s.actor == a && s.flags.contains k && s.count == victims.length && hit j
+  let [card] := s.pilot.xunCard.getD [] | return false
+  let some other := q.hand[c.choice]? | return false
+  if s.actor != i || q.hp <= p.hp || s.flags.contains k || !p.hand.contains card || s.count != q.hand.length then return false
+  let paid := t.transfers.filter fun m => m.dst == 1 && (m.id == card || m.id == other)
+  let win := (Deck.card card).rank > (Deck.card other).rank
+  return paid.map (fun m => (m.id,m.src)) == [(card,3+4*a),(other,3+4*i)] && t.flags.contains k &&
+    (if win then (if victims.isEmpty then t.pilot.tag != "h4XunVictim" else t.pilot.tag == "h4XunVictim" && t.pilot.xunTarget == some [i])
+     else hit a && t.pilot.tag != "h4XunVictim")
+
 def aligned (s : Frame) : List Entry → List Contest.Replay.Step → Bool
   | [], [] => true
   | e :: es, t :: ts =>
     e.action.actor == t.actor && e.action.stamp == t.stamp &&
     (if s.prompt == 1 then t.pick == some e.action.choice else t.pick.isNone) &&
-    Kernel.authorizes s e.action && e.next.transfers == t.moves && slashDisposition s e && guojiaCheck s e && dianCheck s e &&
+    Kernel.authorizes s e.action && e.next.transfers == t.moves && slashDisposition s e && guojiaCheck s e && dianCheck s e && xunCheck s e &&
     t.moves.all (fun m => !(m.src == 1 && Routing.kind m.dst == 3) ||
       -- PilotReplay.selection separately binds every dodge to the preceding
       -- physical response ticket, ballot index and eligible recipient.
