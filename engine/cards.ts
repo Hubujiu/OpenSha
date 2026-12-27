@@ -100,7 +100,8 @@ export function checkScenario(s: Scenario) {
       throw new Error("Invalid contest setup");
   }
   for(const h of s.identity?.generals??[]){
-    if(h.versionKey===pang || h.versionKey==="msgs-3602-classic"){
+    if(h.versionKey===pang || h.versionKey==="msgs-3602-classic" ||
+       h.versionKey==="msgs-3807-classic" || h.versionKey==="msgs-3833-classic"){
       const expected=h.versionKey===pang?definePack([{...riding,requireAll:[...riding.requireAll]}]):undefined;
       if(s.seats.length!==5 || s.rulePack!==expected || s.id!=="identity-pilot-1-5-"+h.versionKey)
         throw Error("Invalid H3 identity rules");

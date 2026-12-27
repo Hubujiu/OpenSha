@@ -27,7 +27,7 @@ export const layouts = [4, 5, 6, 7, 8].map(n => identity(n)).concat(identity(8, 
   .map(s=>localRulePack === undefined ? s : sealScenario({...s,rulePack:localRulePack}))
   .concat(lineup.map(key=>contest(key,localRulePack)));
 const pilotKey=(id:string)=>pilotKeys.find(key=>id==="identity-pilot-1-5-"+key);
-export const layoutName = (index: number) => enableHeroPilot && String(pilotVersion)!==cai3807.versionKey && index===1 ? "5 人试点" : index>=6 ? forms[lineup[index-6]][0] :
+export const layoutName = (index: number) => enableHeroPilot && index===1 ? "5 人试点" : index>=6 ? forms[lineup[index-6]][0] :
   index === 5 ? "8 人双内" : (4 + index) + " 人";
 export const serialize = encode;
 export const layoutIndex=(s:Scenario)=>pilotKey(s.id)?1:layouts.findIndex(l=>s.contest ? s.contest===l.contest : s.id===l.id);
@@ -97,7 +97,7 @@ export function startTable(index: number, seed: number,opener=0) {
   const ranked=enableHeroPilot && String(pilotVersion)===cai3807.versionKey;
   if(ranked && layouts[index]?.contest==="pairs" && localRulePack!==undefined)throw Error("S12 requires standard rules");
   const game=ranked && layouts[index]?.contest==="pairs" ? rankedPilot() :
-    enableHeroPilot && !ranked && index===1 ? pilotIdentity(5,pilotVersion,localRulePack) : layouts[index];
+    enableHeroPilot && index===1 ? pilotIdentity(5,pilotVersion,localRulePack) : layouts[index];
   if(opener && game.contest!=="auction")throw new Error("Unexpected bid");
   return draftBots(newMatch(opener?contest("auction",localRulePack,opener):game, seed));
 }

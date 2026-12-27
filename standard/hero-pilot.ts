@@ -1,3 +1,5 @@
+import {cai3807,caiSkills} from "../engine/abilities/cai-binding.ts";
+import {cao,caoSkills} from "../engine/abilities/cao-binding.ts";
 import {pang,pangSkills,riding} from "../engine/abilities/msgs-2200.ts";
 import {sima,simaSkills} from "../engine/abilities/msgs-3602.ts";
 import {commandHero,commandSkills,loyalty} from "../engine/abilities/pilot-contract.ts";
@@ -12,6 +14,8 @@ import {identity} from "./identity.ts";
 
 // A catalog entry alone does not make a version playable. No legacy aliases.
 const h3=[
+  {versionKey:cao,name:"SP曹仁",skills:caoSkills,pack:undefined},
+  {versionKey:cai3807.versionKey,name:cai3807.name,skills:caiSkills,pack:undefined},
   {versionKey:sima,name:"司马朗",skills:simaSkills,pack:undefined},
   {versionKey:pang,name:"SP庞德",skills:pangSkills,pack:definePack([{...riding,requireAll:[...riding.requireAll]}])},
 ];

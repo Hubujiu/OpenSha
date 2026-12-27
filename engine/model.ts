@@ -246,6 +246,7 @@ export type Effect =
   | import("./abilities/sima-pilot.ts").SimaChoice
   | import("./abilities/pang-pilot.ts").DeathChoice
   | import("./abilities/cai-pilot.ts").CaiStep
+  | import("./abilities/cao-pilot.ts").CaoStep
   | import("./abilities/rong.ts").RongChoice
   | { kind:"grantCommit"; actor:Seat; cards:number[] }
   | { kind: "fleetCommit"; actor:Seat; name:string; targets:Seat[] }
@@ -302,6 +303,7 @@ export interface Game {
   loyalty?:import("./abilities/loyalty-window.ts").LoyaltyState;
   commandHero?:import("./abilities/msgs-3670.ts").Command;
   cai?:import("./abilities/msgs-3807.ts").Cai3807;
+  feint3833?:{actor:number;target:number;turn:number;depth:number};
   rongResult?:{target:number;branch:string};
   rongSkips?:number[];
   atlasRank?: number;

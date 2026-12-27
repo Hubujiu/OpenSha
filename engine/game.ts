@@ -1,3 +1,4 @@
+import {caoWindow} from "./abilities/cao-pilot.ts";
 import {askCai,caiStep} from "./abilities/cai-pilot.ts";
 import {offerJun} from "./abilities/sima-pilot.ts";
 import {pilotPhase} from "./abilities/pilot-windows.ts";
@@ -217,6 +218,7 @@ function advance(g: Game) {
   while (!g.prompt && g.result === null) {
     if (++depth > 10000) throw new Error("Runaway effect loop");
     if(g.stack.at(-1)?.kind==="rescue")askCai(g);
+    if(!g.prompt && (g.feint3833 || g.stack.at(-1)?.kind==="phaseBody"))caoWindow(g);
     if(g.prompt)break;
     const e = g.stack.pop();
     if (!e) throw new Error("Missing continuation");

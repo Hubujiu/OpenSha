@@ -1,3 +1,4 @@
+import {caoStep} from "./abilities/cao-pilot.ts";
 import {caiStep} from "./abilities/cai-pilot.ts";
 import {resolvePang} from "./abilities/pang-pilot.ts";
 import {simaStep} from "./abilities/sima-pilot.ts";
@@ -164,6 +165,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "sima": simaStep(g,e); break;
     case "deathChoice": resolvePang(g,e); break;
     case "cai": caiStep(g,e); break;
+    case "cao": caoStep(g,e); break;
     case "rong": resolveRong(g,e); break;
     case "grantCommit": commitGrant(g,e.actor,e.cards); break;
     case "fleetCommit": commitFleet(g,e); break;

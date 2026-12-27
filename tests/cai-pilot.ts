@@ -1,3 +1,4 @@
+import {pilotIdentity} from "../standard/hero-pilot.ts";
 import {chooseBotAction,newMatch,perspective,submit} from "../engine/index.ts";
 import {cai3807} from "../engine/abilities/cai-binding.ts";
 import type {Game} from "../engine/model.ts";
@@ -14,3 +15,4 @@ export function caiAt(seed:number,n:number,scenario=ranked){
   while(m.state.revision<n)m=submit(m,caiDecision(m.state));
   return m;
 }
+export const caiMode=pilotIdentity(5,cai3807.versionKey);
