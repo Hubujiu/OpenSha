@@ -23,8 +23,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git fetch --no-tags origin 4b76ba4dd03b80ec5d5496662f035416630821be
-          git show 4b76ba4dd03b80ec5d5496662f035416630821be:tools/h4b-cao-xiu-host-only.mjs > tools/h4b-cao-xiu-host-only.mjs
+          git fetch --no-tags origin cd6aa1be4d9d55eece947c920f6b63f80987c6f0
+          git show cd6aa1be4d9d55eece947c920f6b63f80987c6f0:tools/h4b-cao-xiu-host-only.mjs > tools/h4b-cao-xiu-host-only.mjs
           git rev-parse HEAD HEAD^{tree}
           node --experimental-strip-types tools/h4b-cao-xiu-host-only.mjs
           rm tools/h4b-cao-xiu-host-only.mjs
