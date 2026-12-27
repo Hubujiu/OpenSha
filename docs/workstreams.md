@@ -1,17 +1,17 @@
 # 并行分工
 
-## 可直接交给同事的六个任务
+## 两项逐版制作与四项已合入的工具
 
-六条分支都从 [main 的 bd7d310](https://github.com/Hubujiu/OpenSha/commit/bd7d3105ff3ea439def2ccb6c0c443714a705758) 分出。每条都有自己的任务书。前两条另附逐项制作清单。各自可以直接开发、验证和向 `main` 提交 PR，无需等待竞技或美术分支。
+立绘从 [C11 何进](https://github.com/Hubujiu/OpenSha/blob/collab/hero-portraits/docs/tasks/hero-portraits/batches/C11.csv) 起由 Hubujiu / Codex 认领后续 33 批的制作或核对工作。武将语音按独立清单推进。四项工具已通过 CI 合入 `main`。后续修改从最新 `main` 建分支。
 
-| 预留分支与任务书 | 交付目标 | 独立目录 |
+| 任务书与合入记录 | 交付目标 | 独立目录 |
 | --- | --- | --- |
-| [collab/hero-portraits](https://github.com/Hubujiu/OpenSha/blob/collab/hero-portraits/docs/tasks/hero-portraits.md) | 按[武将图鉴](https://wiki.biligame.com/msgs/武将图鉴)逐将逐版交付无字人物立绘、分层稿、卡位预览和来源记录 | `style-review/masters/portraits/` |
+| [collab/hero-portraits](https://github.com/Hubujiu/OpenSha/blob/collab/hero-portraits/docs/tasks/hero-portraits.md) | 打开[武将图鉴](https://wiki.biligame.com/msgs/武将图鉴)对应版本的原画，按 Studio 流程逐图核对，交付无字人物立绘、分层稿、卡位预览和来源记录 | `style-review/masters/portraits/` |
 | [collab/hero-voices](https://github.com/Hubujiu/OpenSha/blob/collab/hero-voices/docs/tasks/hero-voices.md) | 按图鉴逐将逐版交付技能与衍生技、出场、阵亡及胜负等语音，含原创台本、录音、字幕、触发和权利记录 | `art/voice/hero/` |
-| [collab/replay-summary](https://github.com/Hubujiu/OpenSha/blob/collab/replay-summary/docs/tasks/replay-summary.md) | 本地验算身份局存档，导出不含手牌、牌序和身份的进度摘要 | `tools/replay-summary/` |
-| [collab/portrait-margins](https://github.com/Hubujiu/OpenSha/blob/collab/portrait-margins/docs/tasks/portrait-margins.md) | 批量检查透明 PNG 四边留白，区分轮廓触边和不足 3% | `tools/art/margins/` |
-| [collab/voice-sheet](https://github.com/Hubujiu/OpenSha/blob/collab/voice-sheet/docs/tasks/voice-sheet.md) | 生成并校验非装备牌的台词、读音和授权进度清单 | `tools/voice-sheet/` |
-| [collab/device-report](https://github.com/Hubujiu/OpenSha/blob/collab/device-report/docs/tasks/device-report.md) | 统一设备采样口径，离线汇总帧耗时、内存和安装体积 | `tools/device-report/` |
+| [replay-summary](tasks/replay-summary.md) · [#9](https://github.com/Hubujiu/OpenSha/pull/9) | 本地验算身份局存档，导出不含手牌、牌序和身份的进度摘要 | `tools/replay-summary/` |
+| [portrait-margins](tasks/portrait-margins.md) · [#10](https://github.com/Hubujiu/OpenSha/pull/10) | 批量检查透明 PNG 四边留白，区分轮廓触边和不足 3% | `tools/art/margins/` |
+| [voice-sheet](tasks/voice-sheet.md) · [#11](https://github.com/Hubujiu/OpenSha/pull/11) | 生成并校验非装备牌的台词、读音和授权进度清单 | `tools/voice-sheet/` |
+| [device-report](tasks/device-report.md) · [#12](https://github.com/Hubujiu/OpenSha/pull/12) | 统一设备采样口径，离线汇总帧耗时、内存和安装体积 | `tools/device-report/` |
 
 ### 武将立绘和技能语音的范围
 
@@ -27,9 +27,9 @@
 
 ### 如何认领
 
-立绘和武将语音用相同的页面编号与版本键，各自在自己的清单里登记负责人，按批次提交。先选同一批可并行验收的武将，例如神张辽的立绘与「夺锐」「止啼」的技能语音。画师无需等待音频，配音也不依赖立绘或规则接入。图鉴用来核对收录范围，作品限原创或有明确分发授权。集合页、版本冲突和皮肤另列，不能以一张通用图或一段无来源音频抵扣。
+立绘和武将语音用相同的页面编号与版本键，各自在自己的清单里登记负责人，按批次提交。先选同一批可并行验收的武将，例如神张辽的立绘与「夺锐」「止啼」的技能语音。画师无需等待音频，配音也不依赖立绘或规则接入。逐版打开图鉴原画，制图时将其放在第一张，孙尚香定稿放在第二张。无原画时记为待核。正式作品须为原创或具备明确的使用与分发授权。集合页、版本冲突和皮肤另列，不能以一张通用图或一段无来源音频抵扣。
 
-`portrait-margins` 只开发验图工具，`voice-sheet` 只处理牌面配音。接手实际武将绘制或录音请选表格第一或第二条。六条任务分支均不随本次汇总 PR 合入。
+`portrait-margins` 只开发验图工具，`voice-sheet` 只处理牌面配音。接手实际武将绘制或录音请选表格第一或第二条。四项工具的专项测试已接入[常规 CI](ci.md)。
 
 从其他克隆接手时，把下例中的分支和文件名换成自己认领的任务。若本地已有同名分支，直接切换并快进同步，避免覆盖未提交的改动。
 
@@ -41,9 +41,9 @@ git show HEAD:docs/tasks/hero-portraits.md
 
 用各自的任务书核对交付物与边界。需要接入大厅、共享脚本或正式素材时，单独协调入口，避免多个分支争改同一文件。提交流程见 [AGENTS.md](../AGENTS.md) 和 [CI 说明](ci.md)。
 
-## 五条已开发的分支
+## 已随 [#6](https://github.com/Hubujiu/OpenSha/pull/6) 合入的五条开发分支
 
-下列分支共同使用 [#4 的 01ae6de](https://github.com/Hubujiu/OpenSha/commit/01ae6de636fe96a7bd26266fdabdec24c816a038)。它们各自带齐这个版本所需的文件，可以单独检出，不需要先合入其他开发分支。`codex/arena-review` 统一跑完整验证。六个预留任务没有合入该汇总分支。
+下表保留各分支相对 [#4 的 01ae6de](https://github.com/Hubujiu/OpenSha/commit/01ae6de636fe96a7bd26266fdabdec24c816a038) 的开发范围与独立复核方式。
 
 | 分支与增量 | 范围 | 本地复核 |
 | --- | --- | --- |

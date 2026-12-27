@@ -1,6 +1,6 @@
 # OpenSha · 江山弈交接记录
 
-2026-12-27 · `codex/arena-review` · 接续 [#4 交接基线](https://github.com/Hubujiu/OpenSha/blob/01ae6de636fe96a7bd26266fdabdec24c816a038/HANDOFF.md) · [并行分工与独立验收](docs/workstreams.md)
+2026-12-27 · [竞技分支已合入](https://github.com/Hubujiu/OpenSha/pull/6) · 接续 [#4 交接基线](https://github.com/Hubujiu/OpenSha/blob/01ae6de636fe96a7bd26266fdabdec24c816a038/HANDOFF.md) · [并行分工与独立验收](docs/workstreams.md)
 
 **接手时先跑 `node tools/ci.mjs code proof art`。** [四名神将的十二个初始技能](docs/extra-skills.md)已接入无界面实验。固定版本的 `extra` 包已有 29/29 个初始技能 ID 通过定向测试。当前可以本地开局、存档、回放和运行技能实验。仍需逐项对照外部模式与技能、补齐逐将逐版的立绘、技能与阵亡等语音，以及基本牌和锦囊的配音。没有新增角色卡，也没有实现联网匹配。
 
@@ -133,4 +133,4 @@ node tools/probe-hooks.mjs $ref
 1. **从已复现的差异选下一个规则改动。** 例如谋攻的脱身和两军暗战的奖惩。先标清适用版本与预期结果。改变已保存对局的行为时核对旧档，避免静默改写。
 2. **逐一验证新映射。** 更新[角色实验](standard/lab.ts)及[技能绑定](standard/probes.ts)，在 [tests](tests/) 用 `[精确ID] 技能名` 标题覆盖生效、无效、取消、重放与隐私。要扩展夺锐的可借用清单，先明确新技能的私有记录、订阅与清理时机。
 3. **保持 Lean 源码与导出同步。** 执行 `node tools/verify.mjs --generate`，核对 [engine/generated.ts](engine/generated.ts) 差异，再跑完整检查和组合测试。
-4. **做好授权和实机复核。** [六项独立协作任务](docs/workstreams.md)中，立绘和武将语音两组按 [BWIKI 武将图鉴](https://wiki.biligame.com/msgs/武将图鉴) 的武将与版本分批交付，每个技能及衍生技分别核对触发条件、台本、字幕与录音。另四组负责回放摘要、立绘留白检查、牌面配音清单和设备报告。原创或获授权作品经复核后方可接入。保持现有独立静音开关和非语音回退。
+4. **做好授权和实机复核。** [六项独立协作任务](docs/workstreams.md)中，立绘和武将语音两组按 [BWIKI 武将图鉴](https://wiki.biligame.com/msgs/武将图鉴) 的武将与版本分批交付，每个技能及衍生技分别核对触发条件、台本、字幕与录音。回放摘要、立绘留白检查、牌面配音清单和设备报告四项工具均已合入。图鉴立绘按指定版本原画与孙尚香定稿双图评审，缺图先待核。原创或获授权作品经复核后方可接入。保持现有独立静音开关和非语音回退。
