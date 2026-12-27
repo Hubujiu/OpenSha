@@ -1,0 +1,19 @@
+{
+  "schema": "opensha-qian-source-guard-diagnostic/1",
+  "candidate": "7319bfedb60b07e18ecee1bc061b84137a41a06a",
+  "run": 52190817405,
+  "job": 161389853062,
+  "conclusion": "success",
+  "workflow": "8a02d8e5974943f9aee2d9b397044d6f7ea62877",
+  "observed": {
+    "attempted": 150,
+    "complete": 150,
+    "dyingCount": 2,
+    "recoveredCount": 1,
+    "actualNonalive": null,
+    "actualAfterRecovery": null,
+    "scope": "actual legal prefix/game search; diagnostic preserves original alive guard; no fabricated dying state"
+  },
+  "sourceRule": "Frozen exact sk-12854@24438 has own-turn discarded-card condition, no life-at-loss filtering; old module fda32bd78b97102ef1174588b089c43e82b64f05 likewise; alive retained at end.",
+  "limitation": "No actual nonalive-loss or rescued-then-loss sample. No positive rare-path canonical coverage. Separate minimal source guard correction and explicitly constructed fixture pending."
+}
