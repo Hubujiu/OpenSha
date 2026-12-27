@@ -1,0 +1,196 @@
+{
+  "candidate": "4bee7641d9a0fd67065dd6f8bd1f9aae7d4e83fd",
+  "tree": "a8cd1851ba57cfa8c345e60d55e9dd699a4b6ff4",
+  "push": "d593d109a06e3df2927ba1f619bf2b2655adab01",
+  "run": 52178531377,
+  "job": 161350199107,
+  "actual": {
+    "counts": {
+      "games": 16,
+      "steps": 3502,
+      "queued": 140,
+      "checked": 140,
+      "offered": 134,
+      "blocked": 6,
+      "accepted": 102,
+      "declined": 32,
+      "draw1": 102,
+      "draw0": 0,
+      "restores": 134,
+      "hostReject": 268,
+      "damage": 307,
+      "crossPhaseDamage": 1,
+      "playDamage": 306,
+      "otherDamage": 1,
+      "multiTarget": 9,
+      "bothSafe": 129,
+      "ownerSafeTargetHurt": 6,
+      "ownerHurtTargetSafe": 23,
+      "bothHurt": 9,
+      "distinctBothHurt": 2
+    },
+    "rows": [
+      {
+        "seed": 1,
+        "steps": 204,
+        "used": 13
+      },
+      {
+        "seed": 2,
+        "steps": 230,
+        "used": 23
+      },
+      {
+        "seed": 6,
+        "steps": 330,
+        "used": 7
+      },
+      {
+        "seed": 8,
+        "steps": 129,
+        "used": 7
+      },
+      {
+        "seed": 9,
+        "steps": 205,
+        "used": 4
+      },
+      {
+        "seed": 10,
+        "steps": 196,
+        "used": 7
+      },
+      {
+        "seed": 11,
+        "steps": 152,
+        "used": 7
+      },
+      {
+        "seed": 12,
+        "steps": 251,
+        "used": 6
+      },
+      {
+        "seed": 13,
+        "steps": 309,
+        "used": 9
+      },
+      {
+        "seed": 14,
+        "steps": 220,
+        "used": 11
+      },
+      {
+        "seed": 17,
+        "steps": 215,
+        "used": 4
+      },
+      {
+        "seed": 18,
+        "steps": 186,
+        "used": 13
+      },
+      {
+        "seed": 20,
+        "steps": 142,
+        "used": 2
+      },
+      {
+        "seed": 24,
+        "steps": 282,
+        "used": 2
+      },
+      {
+        "seed": 25,
+        "steps": 209,
+        "used": 14
+      },
+      {
+        "seed": 28,
+        "steps": 242,
+        "used": 5
+      }
+    ],
+    "samples": {
+      "distinctBothHurt": {
+        "seed": 8,
+        "sourceSeq": 98,
+        "owner": 1,
+        "target": 0,
+        "hurt": [
+          1,
+          0
+        ],
+        "eligible": []
+      },
+      "crossPhase": {
+        "seed": 28,
+        "revision": 40,
+        "oldPhase": 1,
+        "newPhase": 2,
+        "oldTurn": 7,
+        "newTurn": 7,
+        "damage": [
+          {
+            "target": 1,
+            "index": 0,
+            "amount": 3,
+            "turn": 7,
+            "phase": 1,
+            "at": 0
+          }
+        ],
+        "ticks": [
+          {
+            "kind": 2,
+            "value": 2
+          }
+        ]
+      }
+    },
+    "unavailable": [
+      15,
+      16,
+      19,
+      21,
+      22,
+      23,
+      26,
+      27
+    ],
+    "negative": [
+      "forged-marker",
+      "missing-damage",
+      "forged-damage-amount",
+      "forged-damage-tick",
+      "forged-hurt",
+      "wrong-source-card",
+      "wrong-source-token",
+      "wrong-source-owner",
+      "missing-source",
+      "checked-hurt",
+      "checked-vitals",
+      "checked-eligible",
+      "missing-choice",
+      "wrong-draw-target",
+      "wrong-draw-amount",
+      "missing-source-marker",
+      "wrong-journal-token",
+      "multi-target-omission"
+    ],
+    "actualPairs": 3502,
+    "missing": [
+      "draw0"
+    ],
+    "lean": "not-run",
+    "scope": "actual TS narrow source/phase/damage/choice observer gate; not formal registration"
+  },
+  "previousFailure": {
+    "candidate": "0dd045e4b4ee12cd480b14b107721506578ff606",
+    "run": 52178306935,
+    "job": 161349503673,
+    "reason": "final true coverage condition had zero; four original seeds did not establish all demanded categories; no claimed coverage"
+  },
+  "scope": "actual independent TS ledger; formal mirror and full integrated gate pending; empty stock not seen; not whole hero",
+  "wholeHero": false
+}
