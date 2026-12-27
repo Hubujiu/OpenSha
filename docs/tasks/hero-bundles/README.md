@@ -131,3 +131,7 @@ H2 第四批 [#31](https://github.com/Hubujiu/OpenSha/pull/31) CI 605/605，3项
 ## 15. H1 第七批（12 月 27 日约20:02）
 
 H1 第六批 [#33](https://github.com/Hubujiu/OpenSha/pull/33) CI通过，9项活动技能、20定向用例、22条选择路径；正式关卡与裁定、音画许可未完成。经 #19 与账本核对释放3个完整页面组：魑 `msgs-16298-classic`、黑无常 `msgs-16332-classic`、界严颜 `msgs-16945-classic`，分支 `codex/hero-bundle-h1-batch-07`。累计47新认领，609待释放，354保留。活动将精准关卡、独立行为与事件地址，界严颜核对双势力和版本差异；与H2严颜经典版非同一页面组，复用而非覆盖。I2逐步消化活动规则分支，不开放正式身份局。版权/声音许可及独立验收缺口单列，不自动合 main 或部署。
+
+## 16. H3 第二批（12 月 27 日约20:05）
+
+H3 首批 [#34](https://github.com/Hubujiu/OpenSha/pull/34) CI通过，三版15定向测试及原创资料。SP庞德独立试点副本 4950e9e807f51ca8f22406bd6aea1c8dfcb4ca97 可选、两局708步 Lean、Web及无界面各2/2；尚未合入I，不计正式整将。第二批经 #19 及账本复核释放3页：SP曹仁 `msgs-3833-classic`、SP蔡文姬 `msgs-3807-classic`、司马朗 `msgs-3602-classic`，分支 `codex/hero-bundle-h3-batch-02`，累计50新认领、606待释放、354保留。优先独立可玩接入试点，保留首批副本，最小可迁移接线向I交接；未授权媒体不生成或发布，未合main不部署。
