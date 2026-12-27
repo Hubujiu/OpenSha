@@ -1,0 +1,225 @@
+{
+  "kind": "actual-active-huomo-peach-wine-slash-host-only",
+  "versionKey": "msgs-2593-classic",
+  "skillId": "sk-2658",
+  "candidate": "e15aa7b42f6f0d229fb5f670dc7483e9c8363825",
+  "tree": "6b1479faf876e0260f9f09de739d38c5a22dfb47",
+  "run": 52172420199,
+  "job": 161330406024,
+  "push": "49df8f485e084255092ea1aad979ab61169507f4",
+  "conclusion": "success",
+  "actual": {
+    "counts": {
+      "games": 1,
+      "steps": 225,
+      "used": 6,
+      "peach": 2,
+      "wine": 2,
+      "slash": 2,
+      "healEffects": 2,
+      "wineEffects": 2,
+      "healAmount": 2,
+      "wineBoost": 2,
+      "allThreeTurn": 1,
+      "twoNamesTurn": 2,
+      "repeatPeachReject": 1,
+      "wineQuota": 2,
+      "topExit": 6,
+      "restores": 6,
+      "negative": 19,
+      "closed": 6
+    },
+    "samples": {
+      "酒": {
+        "seed": 1,
+        "receipt": {
+          "actor": 0,
+          "target": 0,
+          "cost": 149,
+          "name": "酒",
+          "turn": 1,
+          "token": 5,
+          "src": 3
+        },
+        "payment": {
+          "id": 149,
+          "src": 3,
+          "dst": 0,
+          "bottom": false
+        },
+        "virtual": {
+          "type": "virtualPlay",
+          "actor": 0,
+          "name": "酒",
+          "target": 0,
+          "sourceId": "msgs-2593-classic/sk-2658",
+          "seq": 18,
+          "turn": 1
+        }
+      },
+      "wineEffect": {
+        "seed": 1,
+        "receipt": {
+          "actor": 0,
+          "target": 0,
+          "cost": 149,
+          "name": "酒",
+          "turn": 1,
+          "token": 5,
+          "src": 3
+        },
+        "effect": {
+          "token": 5,
+          "actor": 0,
+          "target": 0,
+          "kind": "wine",
+          "amount": 1,
+          "index": 1
+        },
+        "modes": [
+          0,
+          5
+        ]
+      },
+      "twoNames": {
+        "seed": 1,
+        "turn": 1,
+        "actor": 0,
+        "names": [
+          "酒",
+          "杀"
+        ]
+      },
+      "wineBoost": {
+        "seed": 1,
+        "turn": 1,
+        "slash": {
+          "actor": 0,
+          "target": 1,
+          "cost": 123,
+          "name": "杀",
+          "turn": 1,
+          "token": 6,
+          "src": 3
+        },
+        "bonus": 1
+      },
+      "杀": {
+        "seed": 1,
+        "receipt": {
+          "actor": 0,
+          "target": 1,
+          "cost": 123,
+          "name": "杀",
+          "turn": 1,
+          "token": 6,
+          "src": 3
+        },
+        "payment": {
+          "id": 123,
+          "src": 3,
+          "dst": 0,
+          "bottom": false
+        },
+        "virtual": {
+          "type": "virtualPlay",
+          "actor": 0,
+          "name": "杀",
+          "target": 1,
+          "sourceId": "msgs-2593-classic/sk-2658",
+          "seq": 20,
+          "turn": 1
+        }
+      },
+      "topExit": {
+        "seed": 1,
+        "token": 6,
+        "move": {
+          "id": 123,
+          "src": 0,
+          "dst": 2,
+          "bottom": false
+        }
+      },
+      "桃": {
+        "seed": 1,
+        "receipt": {
+          "actor": 0,
+          "target": 0,
+          "cost": 135,
+          "name": "桃",
+          "turn": 6,
+          "token": 59,
+          "src": 3
+        },
+        "payment": {
+          "id": 135,
+          "src": 3,
+          "dst": 0,
+          "bottom": false
+        },
+        "virtual": {
+          "type": "virtualPlay",
+          "actor": 0,
+          "name": "桃",
+          "target": 0,
+          "sourceId": "msgs-2593-classic/sk-2658",
+          "seq": 131,
+          "turn": 6
+        }
+      },
+      "heal": {
+        "seed": 1,
+        "receipt": {
+          "actor": 0,
+          "target": 0,
+          "cost": 135,
+          "name": "桃",
+          "turn": 6,
+          "token": 59,
+          "src": 3
+        },
+        "effect": {
+          "token": 59,
+          "actor": 0,
+          "target": 0,
+          "kind": "heal",
+          "amount": 1,
+          "index": 0
+        }
+      },
+      "repeatPeach": {
+        "seed": 1,
+        "turn": 6,
+        "actor": 0
+      },
+      "allThree": {
+        "seed": 1,
+        "turn": 6,
+        "actor": 0,
+        "names": [
+          "桃",
+          "酒",
+          "杀"
+        ]
+      }
+    },
+    "rows": [
+      {
+        "seed": 1,
+        "steps": 225,
+        "used": 6
+      }
+    ],
+    "unavailable": [],
+    "missing": [],
+    "scope": "actual active Huomo only; no response use or formal wire/whole hero acceptance",
+    "lean": "not-run"
+  },
+  "priorSlashReceipt": "1b56c36ffae14b256c58c29ede1865d2216eca54",
+  "priorBudgetReceipt": "bad56bdbc965c51bb70d21c8478022082629ed8d",
+  "limitations": [
+    "Actual one selected terminal 225 steps, six active uses and exact effects. Same-turn three separate name budgets; ordinary wine quota remains. Controlled clone only identifies otherwise-legal repeated peach; actual unchanged Game rejects.",
+    "No Huomo response/borrow/rescue actual effect, Lean/Wire/full hero acceptance; no artwork/voice approval. Price exit from deck not all hand draws."
+  ]
+}
