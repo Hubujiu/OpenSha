@@ -1,3 +1,4 @@
+import {baiyiAvailable,baiyiKey} from "./abilities/baiyi.ts";
 import {seatAt,seating} from "./seat-ring.ts";
 import {jinglueAvailable,jinglueKey} from "./abilities/jinglue.ts";
 import {lostB} from "./abilities/msgs-3170.ts";
@@ -434,6 +435,7 @@ function activeSkills(g: Game, p: Player) {
   if (isLord(g,p) && has(p, "激将") && lordTargets(g,p).length &&
     assistants(g,{ kind: "lordAttack", actor: p.seat, target: p.seat }).length) out.push("激将");
   if(jinglueAvailable(g,p))out.push(jinglueKey);
+  if(baiyiAvailable(g,p))out.push(baiyiKey);
   return out;
 }
 

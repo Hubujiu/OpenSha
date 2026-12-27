@@ -16,7 +16,7 @@ import {wuBan,jinRules} from "./abilities/h109-binding.ts";
 import {ma,maRule,huang} from "./abilities/h207-binding.ts";
 import {pang,riding} from "./abilities/msgs-2200.ts";
 import { pilotRoster, trialRoster, roster } from "./generated.ts";
-import {staticSeatRingId,staticSeatRing,sameSeatRing,validSeatRing} from "./seat-ring.ts";
+import {staticSeatRingId,staticSeatRing,sameSeatRing,validSeatRing,baiyiSeatRingId,seating} from "./seat-ring.ts";
 import {third} from "./abilities/h3-third.ts";
 import { definePack,loadPack } from "./ruleset/pack.ts";
 import { planFor } from "./contest/types.ts";
@@ -112,7 +112,9 @@ export const pangPack=()=>definePack([{...riding,requireAll:[...riding.requireAl
 export function checkScenario(s: Scenario) {
   const count = (n: number, min = 0) => Number.isSafeInteger(n) && n >= min;
   if ("triggers" in s) throw new Error("Executable triggers are unsupported. Supply a local JSON rulePack.");
-  if(s.seatRing!==undefined || s.id===staticSeatRingId){
+  if(s.id===baiyiSeatRingId){
+    if(!s.identity||s.seats.length!==5||s.training||s.contest||s.rulePack!==undefined||!s.seatRing||!Array.isArray(s.seatRing)||!sameSeatRing(s.seatRing,seating(5))||s.identity.generals.at(-1)?.versionKey!=="msgs-2211-classic")throw Error("Invalid isolated Baiyi opening");
+  }else if(s.seatRing!==undefined || s.id===staticSeatRingId){
     if(s.id!==staticSeatRingId||s.seats.length!==5||!s.identity||s.training||s.contest||s.rulePack!==undefined||
        !s.seatRing||!Array.isArray(s.seatRing)||!validSeatRing(5,s.seatRing)||!sameSeatRing(s.seatRing,staticSeatRing)||
        JSON.stringify(s.identity.generals)!==JSON.stringify(roster))throw Error("Invalid independent static seat-ring trial");
@@ -132,7 +134,7 @@ export function checkScenario(s: Scenario) {
   for(const h of s.identity?.generals??[]){
     if(h.versionKey==="msgs-13676-classic" && (s.seats.length!==5 || s.rulePack!==undefined || h.name!=="谋夏侯惇" || !("revision" in h) || h.revision!==39231 || s.id!=="identity-pilot-1-5-"+h.versionKey || s.identity?.generals.some(t=>t.versionKey && t.versionKey!==h.versionKey)))throw Error("Invalid Qingjian-only identity pilot");
     if((h.name==="司马师"||h.name==="msgs-2211-classic")&&h.versionKey!=="msgs-2211-classic")throw Error("Unversioned Jinglue trial");
-    if(h.versionKey==="msgs-2211-classic" && (s.seats.length!==5 || s.rulePack!==undefined || h.name!=="司马师" || !("revision" in h) || h.revision!==41555 || !["identity-pilot-1-5-msgs-2211-classic","identity-pilot-1-5-msgs-2211-classic-self-v2"].includes(s.id) || s.identity?.generals.length!==roster.length+1||s.identity.generals.at(-1)!==h||JSON.stringify(s.identity.generals.slice(0,-1))!==JSON.stringify(roster)))throw Error("Invalid Jinglue-only identity trial");
+    if(h.versionKey==="msgs-2211-classic" && (s.seats.length!==5 || s.rulePack!==undefined || h.name!=="司马师" || !("revision" in h) || h.revision!==41555 || !["identity-pilot-1-5-msgs-2211-classic","identity-pilot-1-5-msgs-2211-classic-self-v2",baiyiSeatRingId].includes(s.id) || s.identity?.generals.length!==roster.length+1||s.identity.generals.at(-1)!==h||JSON.stringify(s.identity.generals.slice(0,-1))!==JSON.stringify(roster)))throw Error("Invalid Jinglue-only identity trial");
     const pilot=(h.versionKey==="msgs-2211-classic"?trialRoster:pilotRoster).find(row=>row.name===(h.versionKey??h.name));
     if(h.versionKey==="msgs-3101-classic" && (s.seats.length!==5 || s.rulePack!==undefined || h.name!=="蒯越蒯良" || !("revision" in h) || h.revision!==35827 || s.id!=="identity-pilot-1-5-"+h.versionKey))throw Error("Invalid Kuai identity");
     const h4=[...h4Heroes,mouCao,renHero,zhenHero,chunHero,haoHero,xiaHero,guoH4a,caoH4a,manH4a,caoXiuHero,louHero,hanHero].find(row=>row.versionKey===h.versionKey);

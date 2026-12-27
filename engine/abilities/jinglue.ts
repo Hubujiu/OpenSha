@@ -1,3 +1,4 @@
+import {baiyiSeatRingId} from "../seat-ring.ts";
 import type {Game,Player,Option} from "../model.ts";
 import {has} from "./loadout.ts";
 import {label,omit} from "./jobs.ts";
@@ -9,7 +10,8 @@ import {roster} from "../generated.ts";
 export const jinglueVersion="msgs-2211-classic",jinglueKey=jinglueVersion+"/sk-2245";
 export const jinglueIdentity="identity-pilot-1-5-"+jinglueVersion;
 export const jinglueSelfIdentity=jinglueIdentity+"-self-v2";
-export const isJinglueTrial=(id:string)=>id===jinglueIdentity||id===jinglueSelfIdentity;
+export const isJinglueTrial=(id:string)=>id===jinglueIdentity||id===jinglueSelfIdentity||id===baiyiSeatRingId;
+const selfScope=(id:string)=>id===jinglueSelfIdentity||id===baiyiSeatRingId;
 export const jinglueRevision=41555;
 const skills=[jinglueKey,jinglueVersion+"/sk-2246",jinglueVersion+"/sk-2247"];
 export type JinglueMark=Readonly<{owner:number;holder:number;card:number;at:number}>;
@@ -32,7 +34,7 @@ function choices(g:Game,p:Player){
  // Other-role-only pilot: self marking during mandatory discard requires
  // a separate proved refill budget, and is not silently enabled here.
  return liveOwner(g,p)&&g.turn.seat===p.seat&&g.turn.phase==="play"&&!g.jinglueMark&&!g.turn.flags.includes(jinglueKey)?
-   g.players.filter(t=>(t!==p||g.scenario.id===jinglueSelfIdentity)&&t.life==="alive"&&t.hand.length).map(t=>t.seat):[];
+   g.players.filter(t=>(t!==p||selfScope(g.scenario.id))&&t.life==="alive"&&t.hand.length).map(t=>t.seat):[];
 }
 export function jinglueAvailable(g:Game,p:Player){return choices(g,p).length>0;}
 export function openJinglue(g:Game,actor:number,name:string){
@@ -100,6 +102,6 @@ export function jinglueProjection(g:Game){
  const q=g.prompt,m=g.jinglueMark;
  const step=q?.kind==="pick"?q.options[0]?.steps[0]:undefined;
  const menu=step?.kind==="jinglue"&&step.stage!=="end"&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>step.stage==="target"?o.target!:o.card!):[];
- return {jinglue:{...(g.scenario.id===jinglueSelfIdentity?{selfTrial:true as const}:{}),mark:m?[m.owner,m.holder,m.card,m.at]:[],visited:[...(g.jinglueVisited??[])],
+ return {jinglue:{...(selfScope(g.scenario.id)?{selfTrial:true as const}:{}),mark:m?[m.owner,m.holder,m.card,m.at]:[],visited:[...(g.jinglueVisited??[])],
    stage:step?.kind==="jinglue"&&step.stage!=="end"?step.stage:"",target:step?.kind==="jinglue"&&step.stage==="card"?step.target+1:0,menu}};
 }

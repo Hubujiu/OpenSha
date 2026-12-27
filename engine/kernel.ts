@@ -1,4 +1,5 @@
-import {seatAt,seating,validSeatRing,sameSeatRing,staticSeatRing} from "./seat-ring.ts";
+import {baiyiProjection,baiyiKey} from "./abilities/baiyi.ts";
+import {seatAt,seating,validSeatRing,sameSeatRing,staticSeatRing,swapRing} from "./seat-ring.ts";
 import {jinglueProjection} from "./abilities/jinglue.ts";
 import {wuYi,benxiFlag} from "./abilities/h110-cohort-binding.ts";
 import {qingView} from "./abilities/qing-closing.ts";
@@ -82,6 +83,7 @@ export function project(g: Game) {
     qing:qingView(g),
     pilot:{
       ...jinglueProjection(g),
+      ...baiyiProjection(g),
       mouReady:g.players.some(p=>p.general?.versionKey==="msgs-4647-classic"&&p.mouMarks!==undefined),
       mouMarks:g.players.find(p=>p.general?.versionKey==="msgs-4647-classic")?.mouMarks??0,
       mouGuardRound:g.players.find(p=>p.general?.versionKey==="msgs-4647-classic")?.mouGuardRound??0,
@@ -185,6 +187,7 @@ heroes.set("",0);
 const kejiOwners = new Set<string>(roster.filter(h=>h.skills.some(name=>name === "克己")).map(h=>h.name));
 const canSkip = (s:Frame) => kejiOwners.has(s.people[s.actor]?.general) && !s.flags.includes("usedAttack");
 export function checkOpening(s: Frame) {
+  if(s.pilot.baiyi)requireRule(s.people.length===5&&!!s.seatRing&&sameSeatRing(s.seatRing,seating(5))&&s.pilot.jinglue?.selfTrial===true&&s.pool.flat().every(n=>n==="msgs-2211-classic"||roster.some(h=>h.name===n))&&sameData(s.book,basePack.rules),"invalid isolated Baiyi opening");
   if(s.seatRing&&!sameSeatRing(s.seatRing,seating(s.people.length)))requireRule(s.people.length===5&&sameSeatRing(s.seatRing,staticSeatRing)&&s.pool.flat().every(n=>roster.some(h=>h.name===n))&&sameData(s.book,basePack.rules)&&!s.pilot.jinglue?.selfTrial,"invalid static seat-ring trial scope");
   requireRule(!s.pilot.mouReady&&!s.pilot.mouMarks&&!s.pilot.mouTickets.length,"initial Mou Cao ledger");
   requireRule(!s.pilot.xiaMask&&!s.pilot.xiaHarm&&!s.pilot.xiaHits.length,"initial Xia ledger");
@@ -276,8 +279,41 @@ function jinglueMatches(s:Frame,t:Frame,c:Command){
  return true;
 }
 
+function baiyiTargets(s:Frame,first?:number){return s.people.flatMap((p,i)=>p.life===0&&i!==s.actor&&i!==s.first&&i!==first?[i]:[]);}
+function baiyiFields(s:Frame){
+ const b=s.pilot.baiyi,ring=s.seatRing;
+ if(!b)return ring===undefined||Array.isArray(ring)&&validSeatRing(s.people.length,ring)&&(sameSeatRing(ring,staticSeatRing)||sameSeatRing(ring,seating(s.people.length)));
+ if(!ring||!Array.isArray(ring)||s.people.length!==5||!validSeatRing(5,ring)||ring[s.first]!==s.first||s.pilot.jinglue?.selfTrial!==true)return false;
+ if(typeof b.spent!=="boolean"||!Array.isArray(b.menu))return false;
+ if(ring.filter((i,j)=>i!==j).length!==(b.spent?2:0))return false;
+ if(b.spent&&!s.people.some(p=>p.general===jinglueName))return false;
+ if(b.stage==="")return b.first===0&&!b.menu.length;
+ const p=s.people[s.actor];
+ if(b.spent||s.prompt!==2||s.phase!==3||s.actor!==s.owner||!jinglueLive(s,s.actor)||!(p.hp<p.cap)||s.count!==b.menu.length+1)return false;
+ if(b.stage==="first")return b.first===0&&b.menu.length>=2&&sameList(b.menu,baiyiTargets(s));
+ if(b.stage==="second")return b.first>0&&baiyiTargets(s).includes(b.first-1)&&b.menu.length>0&&sameList(b.menu,baiyiTargets(s,b.first-1));
+ return false;
+}
+function baiyiMatches(s:Frame,t:Frame,c:Command){
+ const a=s.pilot.baiyi,b=t.pilot.baiyi;
+ const stable=s.seatRing===undefined?t.seatRing===undefined:t.seatRing!==undefined&&sameSeatRing(s.seatRing,t.seatRing);
+ if(!a&&!b)return stable&&!t.ticks.some(x=>x.kind===5);
+ if(!a||!b||!baiyiFields(s)||!baiyiFields(t))return false;
+ const quiet=t.turn===s.turn&&t.owner===s.owner&&t.actor===s.actor&&t.phase===s.phase&&t.round===s.round&&t.anchor===s.anchor&&
+    !t.transfers.length&&sameData(t.people,s.people.map(p=>({...p,changes:[],edits:[]})));
+ const menu=quiet&&!t.ticks.length&&stable&&a.spent===b.spent;
+ if(c.kind===1&&c.name===baiyiKey)return menu&&!a.spent&&!a.stage&&b.stage==="first";
+ if(a.stage==="first"&&c.kind===0)return menu&&(c.choice===a.menu.length?!b.stage&&t.prompt===3:b.stage==="second"&&b.first===a.menu[c.choice]+1);
+ if(a.stage==="second"&&c.kind===0){
+  if(c.choice===a.menu.length)return menu&&!b.stage&&t.prompt===3;
+  return quiet&&!a.spent&&b.spent&&!b.stage&&t.prompt===3&&!!s.seatRing&&!!t.seatRing&&
+    sameSeatRing(t.seatRing,swapRing(s.seatRing,a.first-1,a.menu[c.choice]))&&
+    sameData(t.ticks,[{kind:5,value:(a.first-1)*16+a.menu[c.choice]}]);
+ }
+ return stable&&!t.ticks.some(x=>x.kind===5)&&!b.stage&&a.spent===b.spent;
+}
 export function checkFrame(s: Frame) {
-  requireRule(s.seatRing===undefined||Array.isArray(s.seatRing)&&validSeatRing(s.people.length,s.seatRing)&&(sameSeatRing(s.seatRing,staticSeatRing)||sameSeatRing(s.seatRing,seating(s.people.length))),"isolated physical seat ring");
+  requireRule(baiyiFields(s),"isolated physical seat ring and Baiyi scope");
   requireRule(jinglueFields(s),"Jinglue private projection shape and ownership");
   if(s.receipts.length)requireRule(s.revision>0 && unique(s.receipts.map(r=>r.id)) &&
     s.receipts.every(r=>natural(r.id) && natural(r.kind) && r.kind<=6 && (s.resolving.includes(r.id) ||
@@ -688,7 +724,7 @@ function benxiLedger(before:Frame,next:Frame,c:Command){
   return now===old+Number(used);
 }
 export function certify(before: Frame, next: Frame, c: Command) {
-  requireRule(before.seatRing===undefined?next.seatRing===undefined:next.seatRing!==undefined&&sameSeatRing(before.seatRing,next.seatRing),"static seat ring changed without authorization");
+  requireRule(baiyiMatches(before,next,c),"Baiyi exact menu, one permitted physical swap or unchanged seat ring");
   requireRule(jinglueMatches(before,next,c),"Jinglue exact menu and physical marker lifecycle");
   requireRule(benxiLedger(before,next,c),"H110 Benxi use ledger");
   requireRule(sameData(before.book,next.book),"changed rule pack");

@@ -3,6 +3,7 @@ import type { Seat } from "./cards.ts";
 /** Stable participant IDs are never rewritten. A ring lists them counterclockwise
  * by physical position; dead roles retain positions but are skipped in play. */
 export const staticSeatRingId="identity-seat-ring-pilot-1-5";
+export const baiyiSeatRingId="identity-pilot-1-5-msgs-2211-classic-baiyi-no-lord-v3";
 export const staticSeatRing=Object.freeze([0,2,1,4,3] as const);
 export function validSeatRing(n:number,ring:readonly Seat[]){
  return Number.isSafeInteger(n)&&n>0&&ring.length===n&&new Set(ring).size===n&&ring.every(i=>Number.isSafeInteger(i)&&i>=0&&i<n);

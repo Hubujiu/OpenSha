@@ -1,3 +1,4 @@
+import {openBaiyi} from "./abilities/baiyi.ts";
 import {seatAfter,seatRank} from "./seat-ring.ts";
 import {endHan,phaseHan} from "./abilities/h4b-han.ts";
 import {jingce} from "./abilities/msgs-2846.ts";
@@ -444,7 +445,7 @@ export function transition(previous: Game, input: Action) {
         }
         const r = activeRules(g,actor).find(r=>activeName(r.id) === action.name);
         g.stack.push({kind:"resume"});
-        if(openJinglue(g,actor,action.name))break;
+        if(openBaiyi(g,actor,action.name)||openJinglue(g,actor,action.name))break;
         if(activateLou(g,g.players[actor],action.name))break;
         if(g.contest && contestActivation(g,actor,action.name)) break;
         if(g.scenario.training && startTalent(g,actor,action.name))break;

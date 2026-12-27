@@ -211,6 +211,7 @@ import type {ChunStep} from "./abilities/h4b-chun.ts";
 import type {HaoStep} from "./abilities/h4b-hao.ts";
 export type Effect =
   | import("./abilities/jinglue.ts").JinglueEffect
+  | import("./abilities/baiyi.ts").BaiyiEffect
   | import("./abilities/zhou-classic.ts").ZhouClassicStep
   | import("./abilities/caoang.ts").CaoAngStep
   | import("./abilities/xia-closing-pilot.ts").XiaStep

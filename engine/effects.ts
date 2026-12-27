@@ -1,3 +1,4 @@
+import {resolveBaiyi} from "./abilities/baiyi.ts";
 import {hanStep} from "./abilities/h4b-han.ts";
 import {beforeCaoXiu,caoXiuStep} from "./abilities/h4b-cao-xiu.ts";
 import {stepA} from "./abilities/h4a.ts";
@@ -89,6 +90,7 @@ type CardEffect = Exclude<Effect, { kind: "start" | "phase" | "skip" | "phaseBod
 export function resolveEffect(g: Game, e: CardEffect) {
   switch (e.kind) {
     case "jinglue":resolveJinglue(g,e);break;
+    case "baiyi":resolveBaiyi(g,e);break;
     case "seizure":seizure(g,e);break;
     case "endurance":endurance(g,e);break;
     case "chain": chain(g,e);break;
