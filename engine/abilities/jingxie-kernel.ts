@@ -24,10 +24,29 @@ export function validJingxieFrame(s:Frame){
 function quiet(s:Frame,t:Frame){return t.jingxie.shieldEnabled===s.jingxie.shieldEnabled&&t.jingxie.baguaEnabled===s.jingxie.baguaEnabled&&t.jingxie.lionEnabled===s.jingxie.lionEnabled&&t.jingxie.vineEnabled===s.jingxie.vineEnabled&&t.turn===s.turn&&t.phase===3&&t.owner===s.owner&&t.actor===s.actor&&t.result===s.result&&
  !t.transfers.length&&!t.ticks.length&&same(s.usage,t.usage)&&same(s.flags,t.flags)&&same(s.draw,t.draw)&&same(s.discard,t.discard)&&
  same(t.people,s.people.map(p=>({...p,changes:[],edits:[]})));}
+/** Independently check link receipts when an issued exact Vine remains
+ * installed throughout the decision. In the sealed non-training trial,
+ * an unchanged physical holder cannot enter linked state. The full live
+ * status reducer additionally handles changes within a movement decision. */
+export function checkVineEntry(s:Frame,t:Frame){
+ if(!s.jingxie.vineEnabled)return true;
+ return s.people.every((p,i)=>{
+  const q=t.people[i];if(!q)return false;
+  const stable=s.jingxie.issued.some(e=>(e.card===151||e.card===152)&&p.equipment.includes(e.card)&&q.equipment.includes(e.card)&&!t.transfers.some(m=>m.id===e.card));
+  if(!stable)return true;
+  let linked=p.status.linked;
+  for(const e of q.edits){
+   if(e.kind===0){if(!linked)return false;linked=false;}
+   else if(e.kind===1)linked=false;
+  }
+  return true;
+ });
+}
+
 /** Real frame verification: every old command keeps the exact ledger;
  * only a verified selection after a sealed physical choice may append. */
 export function checkJingxie(s:Frame,t:Frame,c:Command){
- if(!validJingxieFrame(s)||!validJingxieFrame(t))return false;
+ if(!validJingxieFrame(s)||!validJingxieFrame(t)||!checkVineEntry(s,t))return false;
  if(c.kind===1&&c.name===skillKey){
   const chosen=frameJingxieChoices(s);
   return s.prompt===3&&!s.jingxie.offer.length&&chosen.length>0&&quiet(s,t)&&t.prompt===2&&t.count===chosen.length+1&&

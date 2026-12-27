@@ -1,0 +1,735 @@
+{
+  "formal": false,
+  "source": {
+    "baseRun": 52144360692,
+    "baseJob": 161240382897,
+    "edgeRun": 52145699120,
+    "edgeJob": 161244682920
+  },
+  "base": [
+    {
+      "seed": 29,
+      "steps": 682,
+      "winner": "内奸",
+      "traceSHA": "cd52ec4902f2c3edb28dd9a4531773df7ad115c5eb56b0add744bd02a360b7db",
+      "saveSHA": "5f95cc3e9eff4a1f65ee6d3c38e06dd29ad31e3546388ae6f3b3223983bbfa17",
+      "selected": true,
+      "upgrades": 1,
+      "stale": 1,
+      "restores": 1,
+      "transfer": 8,
+      "prevented": [
+        {
+          "at": 16,
+          "actor": 1,
+          "armor": 152,
+          "issuer": 1,
+          "card": 1,
+          "name": "杀",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        },
+        {
+          "at": 22,
+          "actor": 1,
+          "armor": 152,
+          "issuer": 1,
+          "card": 123,
+          "name": "南蛮入侵",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        },
+        {
+          "at": 26,
+          "actor": 1,
+          "armor": 152,
+          "issuer": 1,
+          "card": 114,
+          "name": "铁索连环",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        },
+        {
+          "at": 30,
+          "actor": 1,
+          "armor": 152,
+          "issuer": 1,
+          "card": 122,
+          "name": "南蛮入侵",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        },
+        {
+          "at": 43,
+          "actor": 1,
+          "armor": 152,
+          "issuer": 1,
+          "card": 6,
+          "name": "杀",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        },
+        {
+          "at": 46,
+          "actor": 1,
+          "armor": 152,
+          "issuer": 1,
+          "card": 17,
+          "name": "杀",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        },
+        {
+          "at": 48,
+          "actor": 1,
+          "armor": 152,
+          "issuer": 1,
+          "card": 112,
+          "name": "铁索连环",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        },
+        {
+          "at": 66,
+          "actor": 1,
+          "armor": 152,
+          "issuer": 1,
+          "card": 18,
+          "name": "杀",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        },
+        {
+          "at": 70,
+          "actor": 1,
+          "armor": 152,
+          "issuer": 1,
+          "card": 10,
+          "name": "杀",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        },
+        {
+          "at": 121,
+          "actor": 2,
+          "armor": 152,
+          "issuer": 1,
+          "card": 115,
+          "name": "铁索连环",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        },
+        {
+          "at": 145,
+          "actor": 2,
+          "armor": 152,
+          "issuer": 1,
+          "card": 7,
+          "name": "杀",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        },
+        {
+          "at": 146,
+          "actor": 2,
+          "armor": 152,
+          "issuer": 1,
+          "card": 11,
+          "name": "杀",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        },
+        {
+          "at": 174,
+          "actor": 2,
+          "armor": 152,
+          "issuer": 1,
+          "card": 117,
+          "name": "铁索连环",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        },
+        {
+          "at": 176,
+          "actor": 2,
+          "armor": 152,
+          "issuer": 1,
+          "card": 26,
+          "name": "杀",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        },
+        {
+          "at": 186,
+          "actor": 2,
+          "armor": 152,
+          "issuer": 1,
+          "card": 2,
+          "name": "杀",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        },
+        {
+          "at": 188,
+          "actor": 2,
+          "armor": 152,
+          "issuer": 1,
+          "card": 22,
+          "name": "杀",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        },
+        {
+          "at": 202,
+          "actor": 2,
+          "armor": 152,
+          "issuer": 1,
+          "card": 29,
+          "name": "杀",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        },
+        {
+          "at": 211,
+          "actor": 2,
+          "armor": 152,
+          "issuer": 1,
+          "card": 113,
+          "name": "铁索连环",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        },
+        {
+          "at": 212,
+          "actor": 2,
+          "armor": 152,
+          "issuer": 1,
+          "card": 8,
+          "name": "杀",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        },
+        {
+          "at": 215,
+          "actor": 2,
+          "armor": 152,
+          "issuer": 1,
+          "card": 116,
+          "name": "铁索连环",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        },
+        {
+          "at": 229,
+          "actor": 2,
+          "armor": 152,
+          "issuer": 1,
+          "card": 21,
+          "name": "杀",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        },
+        {
+          "at": 251,
+          "actor": 4,
+          "armor": 152,
+          "issuer": 1,
+          "card": 12,
+          "name": "杀",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        },
+        {
+          "at": 260,
+          "actor": 4,
+          "armor": 152,
+          "issuer": 1,
+          "card": 18,
+          "name": "杀",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        },
+        {
+          "at": 267,
+          "actor": 4,
+          "armor": 152,
+          "issuer": 1,
+          "card": 16,
+          "name": "杀",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        },
+        {
+          "at": 269,
+          "actor": 4,
+          "armor": 152,
+          "issuer": 1,
+          "card": 124,
+          "name": "南蛮入侵",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        },
+        {
+          "at": 290,
+          "actor": 4,
+          "armor": 152,
+          "issuer": 1,
+          "card": 115,
+          "name": "铁索连环",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        },
+        {
+          "at": 293,
+          "actor": 4,
+          "armor": 152,
+          "issuer": 1,
+          "card": 122,
+          "name": "南蛮入侵",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        },
+        {
+          "at": 296,
+          "actor": 4,
+          "armor": 152,
+          "issuer": 1,
+          "card": 123,
+          "name": "南蛮入侵",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        },
+        {
+          "at": 302,
+          "actor": 4,
+          "armor": 152,
+          "issuer": 1,
+          "card": 23,
+          "name": "杀",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        },
+        {
+          "at": 316,
+          "actor": 2,
+          "armor": 152,
+          "issuer": 1,
+          "card": 9,
+          "name": "杀",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        },
+        {
+          "at": 327,
+          "actor": 2,
+          "armor": 152,
+          "issuer": 1,
+          "card": 6,
+          "name": "杀",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        },
+        {
+          "at": 333,
+          "actor": 2,
+          "armor": 152,
+          "issuer": 1,
+          "card": 17,
+          "name": "杀",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        },
+        {
+          "at": 370,
+          "actor": 2,
+          "armor": 152,
+          "issuer": 1,
+          "card": 117,
+          "name": "铁索连环",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        },
+        {
+          "at": 408,
+          "actor": 2,
+          "armor": 152,
+          "issuer": 1,
+          "card": 14,
+          "name": "杀",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        },
+        {
+          "at": 416,
+          "actor": 2,
+          "armor": 152,
+          "issuer": 1,
+          "card": 12,
+          "name": "杀",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        },
+        {
+          "at": 426,
+          "actor": 2,
+          "armor": 152,
+          "issuer": 1,
+          "card": 0,
+          "name": "杀",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        },
+        {
+          "at": 476,
+          "actor": 2,
+          "armor": 152,
+          "issuer": 1,
+          "card": 116,
+          "name": "铁索连环",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        },
+        {
+          "at": 486,
+          "actor": 2,
+          "armor": 152,
+          "issuer": 1,
+          "card": 113,
+          "name": "铁索连环",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        },
+        {
+          "at": 527,
+          "actor": 2,
+          "armor": 152,
+          "issuer": 1,
+          "card": 114,
+          "name": "铁索连环",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        }
+      ]
+    },
+    {
+      "seed": 76,
+      "steps": 161,
+      "winner": "主忠",
+      "traceSHA": "880af50684d4bef13d96f16ac70271b747f3ca8968a0b65ae19e6e510f4b2af3",
+      "saveSHA": "c13a6844c22b6639eaf88f622245dfbcee481c3b91051c973e5f816b3efb29c4",
+      "selected": true,
+      "upgrades": 1,
+      "stale": 1,
+      "restores": 1,
+      "transfer": 2,
+      "prevented": [
+        {
+          "at": 19,
+          "actor": 3,
+          "armor": 151,
+          "issuer": 3,
+          "card": 117,
+          "name": "铁索连环",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        },
+        {
+          "at": 33,
+          "actor": 3,
+          "armor": 151,
+          "issuer": 3,
+          "card": 18,
+          "name": "杀",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        },
+        {
+          "at": 36,
+          "actor": 3,
+          "armor": 151,
+          "issuer": 3,
+          "card": 14,
+          "name": "杀",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        },
+        {
+          "at": 56,
+          "actor": 3,
+          "armor": 151,
+          "issuer": 3,
+          "card": 1,
+          "name": "杀",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        },
+        {
+          "at": 58,
+          "actor": 3,
+          "armor": 151,
+          "issuer": 3,
+          "card": 2,
+          "name": "杀",
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "edits": 0
+        }
+      ]
+    }
+  ],
+  "edge": [
+    {
+      "seed": 76,
+      "steps": 217,
+      "winner": "主忠",
+      "w": {
+        "carryLinked": 0,
+        "unlink": 0,
+        "blocked": 1,
+        "reentry": 1,
+        "fire": 2,
+        "archery": 0,
+        "departed": [
+          3
+        ]
+      },
+      "records": [
+        {
+          "kind": "fire-plus-one",
+          "at": 20,
+          "actor": 3,
+          "armor": 151,
+          "base": 1,
+          "amount": 2
+        },
+        {
+          "kind": "blocked",
+          "at": 21,
+          "actor": 3,
+          "armor": 151,
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "chainEdits": 0
+        },
+        {
+          "kind": "fire-plus-one",
+          "at": 38,
+          "actor": 3,
+          "armor": 151,
+          "base": 1,
+          "amount": 2
+        },
+        {
+          "kind": "left-armor",
+          "at": 121,
+          "actor": 3,
+          "armor": 151
+        },
+        {
+          "kind": "after-departure-links",
+          "at": 182,
+          "actor": 3,
+          "armor": null,
+          "chainEdits": 1
+        }
+      ],
+      "upgrades": 1,
+      "restores": 1,
+      "stale": 1,
+      "traceSHA": "735d47c5550168df5bc686949959f2d98712a44536ba53426181f45ab4dd40d9",
+      "saveSHA": "2cc719d25fedecc69b73c84ae817033a04555179735e3106a1aa69175b086a8b"
+    },
+    {
+      "seed": 81,
+      "steps": 462,
+      "winner": "主忠",
+      "w": {
+        "carryLinked": 1,
+        "unlink": 1,
+        "blocked": 4,
+        "reentry": 3,
+        "fire": 0,
+        "archery": 0,
+        "departed": [
+          2,
+          3
+        ]
+      },
+      "records": [
+        {
+          "kind": "blocked",
+          "at": 14,
+          "actor": 2,
+          "armor": 151,
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "chainEdits": 0
+        },
+        {
+          "kind": "blocked",
+          "at": 21,
+          "actor": 2,
+          "armor": 151,
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "chainEdits": 0
+        },
+        {
+          "kind": "left-armor",
+          "at": 55,
+          "actor": 2,
+          "armor": 151
+        },
+        {
+          "kind": "after-departure-links",
+          "at": 78,
+          "actor": 2,
+          "armor": null,
+          "chainEdits": 1
+        },
+        {
+          "kind": "wear-already-linked",
+          "at": 186,
+          "actor": 2,
+          "armor": 152,
+          "linkedBefore": true,
+          "linkedAfter": true
+        },
+        {
+          "kind": "linked-owner-unlinks",
+          "at": 190,
+          "actor": 2,
+          "armor": 152,
+          "chainEdits": 1
+        },
+        {
+          "kind": "left-armor",
+          "at": 215,
+          "actor": 2,
+          "armor": 152
+        },
+        {
+          "kind": "after-departure-links",
+          "at": 231,
+          "actor": 2,
+          "armor": 150,
+          "chainEdits": 1
+        },
+        {
+          "kind": "after-departure-links",
+          "at": 327,
+          "actor": 2,
+          "armor": 149,
+          "chainEdits": 1
+        },
+        {
+          "kind": "blocked",
+          "at": 415,
+          "actor": 3,
+          "armor": 151,
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "chainEdits": 0
+        },
+        {
+          "kind": "blocked",
+          "at": 432,
+          "actor": 3,
+          "armor": 151,
+          "linkedBefore": false,
+          "linkedAfter": false,
+          "chainEdits": 0
+        },
+        {
+          "kind": "left-armor",
+          "at": 442,
+          "actor": 3,
+          "armor": 151
+        }
+      ],
+      "upgrades": 2,
+      "restores": 1,
+      "stale": 2,
+      "traceSHA": "e05a9f9b1c3b35c0316510c714550c51becdce6a925c6ed4a14cc1d6a33c8775",
+      "saveSHA": "f75f145bb63df33eb81d1becb85f6ef339c90e7b891a1cf2bf4fcd0662c30f5f"
+    },
+    {
+      "seed": 97,
+      "steps": 73,
+      "winner": "主忠",
+      "w": {
+        "carryLinked": 0,
+        "unlink": 0,
+        "blocked": 0,
+        "reentry": 0,
+        "fire": 1,
+        "archery": 1,
+        "departed": []
+      },
+      "records": [
+        {
+          "kind": "archery-immune",
+          "at": 48,
+          "actor": 1,
+          "armor": 151
+        },
+        {
+          "kind": "fire-plus-one",
+          "at": 66,
+          "actor": 1,
+          "armor": 151,
+          "base": 1,
+          "amount": 2
+        }
+      ],
+      "upgrades": 1,
+      "restores": 1,
+      "stale": 1,
+      "traceSHA": "86e3668e273e114a2341e4e3a0a06d0f17246a9db47f21454b572603f34d3cd8",
+      "saveSHA": "3153d55e243babea94c28401c7b60825b2a40b319bdaf06ed7157bc6d428b040"
+    }
+  ]
+}

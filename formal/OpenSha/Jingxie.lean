@@ -24,22 +24,68 @@ def answered (s t : Frame) (c : Command) := c.kind == 0 && c.choice <= s.jingxie
     | some id => t.jingxie.issued == addIssue s.jingxie.issued ⟨id,s.actor,t.revision⟩
     | none => false
 
-def check (s t : Frame) (c : Command) := s.jingxieValid && t.jingxieValid &&
+private def ledgerCheck (s t : Frame) (c : Command) := s.jingxieValid && t.jingxieValid &&
   if activation c then opened s t
   else if !s.jingxie.offer.isEmpty then answered s t c else s.jingxie == t.jingxie
 
+/-- Entry prohibition is checked independently of the generic Iron Chain
+receipt parser. Same-action armor movement is intentionally not inferred
+from unordered edits; the live reducer owns that boundary. -/
+def stableVine (s t : Frame) (p q : Person) : Bool :=
+  s.jingxie.vineEnabled && (s.jingxie.issued.any fun e =>
+    (e.card == 151 || e.card == 152) && p.equipment.contains e.card &&
+    q.equipment.contains e.card && !(t.transfers.any fun m => m.id == e.card))
+
+def vineSafeEdits : Bool → List Status.Change → Bool
+  | _, [] => true
+  | linked, m :: ms =>
+    if m.kind == 0 then linked && vineSafeEdits false ms
+    else if m.kind == 1 then vineSafeEdits false ms else vineSafeEdits linked ms
+
+def vineEntryCheck (s t : Frame) : Bool :=
+  (s.people.zip t.people).all fun pair =>
+    !(stableVine s t pair.1 pair.2) || vineSafeEdits pair.1.status.linked pair.2.edits
+
+def check (s t : Frame) (c : Command) : Bool :=
+  ledgerCheck s t c && vineEntryCheck s t
+
+theorem vine_no_new_link (id : Nat) (rest : List Status.Change) :
+    vineSafeEdits false (⟨0,id⟩ :: rest) = false := by simp [vineSafeEdits]
+
+theorem vine_existing_unlink (id : Nat) (rest : List Status.Change) :
+    vineSafeEdits true (⟨0,id⟩ :: rest) = vineSafeEdits false rest := by simp [vineSafeEdits]
+
+theorem stable_vine_receipts {s t : Frame} {c : Command} {p q : Person}
+    (ok : check s t c = true) (member : (p,q) ∈ s.people.zip t.people)
+    (wear : stableVine s t p q = true) :
+    vineSafeEdits p.status.linked q.edits = true := by
+  have all : vineEntryCheck s t = true := by
+    simp only [check, Bool.and_eq_true] at ok
+    exact ok.2
+  change (s.people.zip t.people).all (fun pair =>
+    !(stableVine s t pair.1 pair.2) || vineSafeEdits pair.1.status.linked pair.2.edits) = true at all
+  have each := List.all_eq_true.mp all (p,q) member
+  change (!(stableVine s t p q) || vineSafeEdits p.status.linked q.edits) = true at each
+  simpa [wear] using each
+
 theorem ordinary {s t : Frame} {c : Command} (ok : check s t c = true) (other : activation c = false)
     (empty : s.jingxie.offer = []) : t.jingxie = s.jingxie := by
-  simp [check,other,empty,Bool.and_eq_true,beq_iff_eq,and_assoc] at ok
-  exact ok.2.2.symm
+  have ledger : ledgerCheck s t c = true := by
+    simp only [check, Bool.and_eq_true] at ok
+    exact ok.1
+  simp [ledgerCheck,other,empty,Bool.and_eq_true,beq_iff_eq,and_assoc] at ledger
+  exact ledger.2.2.symm
 
 theorem issued_exact {s t : Frame} {c : Command} {id : Nat} (ok : check s t c = true)
     (other : activation c = false) (pending : s.jingxie.offer.isEmpty = false)
     (selected : s.jingxie.offer[c.choice]? = some id) (notCancel : c.choice ≠ s.jingxie.offer.length) :
     t.jingxie.offer = [] ∧ t.jingxie.issued = addIssue s.jingxie.issued ⟨id,s.actor,t.revision⟩ := by
   have answer : answered s t c = true := by
-    simp [check,other,pending,Bool.and_eq_true,and_assoc] at ok
-    exact ok.2.2
+    have ledger : ledgerCheck s t c = true := by
+      simp only [check, Bool.and_eq_true] at ok
+      exact ok.1
+    simp [ledgerCheck,other,pending,Bool.and_eq_true,and_assoc] at ledger
+    exact ledger.2.2
   simp [answered,notCancel,selected,Bool.and_eq_true,beq_iff_eq,List.isEmpty_iff,and_assoc] at answer
   exact ⟨answer.2.2.2.2.1,answer.2.2.2.2.2⟩
 
