@@ -5,10 +5,14 @@ import {pilotIdentity} from "../standard/hero-pilot.ts";
 import {zuodingSkill} from "../engine/abilities/h4c-zhong-binding.ts";
 const ver="msgs-2593-classic",mode=pilotIdentity(5,ver);
 const counts={games:0,steps:0,windows:0,offered:0,blocked:0,accepted:0,declined:0,draw1:0,draw0:0,restores:0,stale:0,invalid:0,bothSafe:0,ownerSafeTargetHurt:0,ownerHurtTargetSafe:0,bothHurt:0,multiTarget:0};
-const samples={},rows=[];
+const samples={},rows=[],unavailableSeeds=[];
 for(let seed=1;seed<=24;seed++){
   const decline=seed%3===0;
   let m=newMatch(mode,seed),steps=0,heroSelected=false,offered=0,accepted=0,declined=0;
+  assert.ok(m.state.draft);
+  if(!m.state.draft.pool.flat().some(h=>h.versionKey===ver)){
+    unavailableSeeds.push(seed);console.log("ZHONG_DRAFT_UNAVAILABLE "+seed);continue;
+  }
   const checked=new Map(),menus=new Set();
   while(m.state.prompt&&steps<5000){
     const g=m.state,q=g.prompt,v=perspective(g,q.actor);
@@ -80,9 +84,9 @@ for(let seed=1;seed<=24;seed++){
       }
     }
   }
-  assert.ok(m.state.result!==null);assert.ok(heroSelected);assert.deepEqual(restore(mode,encode(m)).state,m.state);
+  assert.ok(m.state.result!==null);assert.ok(heroSelected,"available trial hero not selected at seed "+seed);assert.deepEqual(restore(mode,encode(m)).state,m.state);
   for(const [id,w] of checked)assert.equal(menus.has(id),w.offered);
   counts.games++;counts.steps+=steps;rows.push({seed,steps,offered,accepted,declined,windows:checked.size});
   if(counts.accepted&&counts.declined&&counts.bothSafe&&counts.ownerSafeTargetHurt&&counts.ownerHurtTargetSafe&&counts.bothHurt&&counts.multiTarget)break;
 }
-console.log("ZHONG_ZUODING_HOST "+JSON.stringify({counts,rows,samples,missing:["accepted","declined","bothSafe","ownerSafeTargetHurt","ownerHurtTargetSafe","bothHurt","multiTarget"].filter(k=>!counts[k]),lean:"not-run",huomo:"not-implemented",roster:"isolated Zuoding-only trial"}));
+console.log("ZHONG_ZUODING_HOST "+JSON.stringify({counts,rows,samples,unavailableSeeds,missing:["accepted","declined","bothSafe","ownerSafeTargetHurt","ownerHurtTargetSafe","bothHurt","multiTarget"].filter(k=>!counts[k]),lean:"not-run",huomo:"not-implemented",roster:"isolated Zuoding-only trial"}));
