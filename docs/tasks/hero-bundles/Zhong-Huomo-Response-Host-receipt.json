@@ -1,0 +1,364 @@
+{
+  "candidate": "caf503157570cf9f8e75f0a4a00252b0b5c993f3",
+  "tree": "f7bd41da5fc561c184395bb79e3f5d578af70ee7",
+  "run": 52173008003,
+  "job": 161332301139,
+  "push": "35d363c962898518d7a2daaa140a349720f8c7b7",
+  "status": "actual-host-passed",
+  "counts": {
+    "games": 24,
+    "steps": 5389,
+    "response": 21,
+    "evade": 15,
+    "rescue": 6,
+    "selfPeach": 1,
+    "selfWine": 1,
+    "otherPeach": 4,
+    "evadeEffects": 15,
+    "healEffects": 6,
+    "saved": 6,
+    "evadeNoImmediateDamage": 15,
+    "duelBlocked": 2,
+    "invasionBlocked": 4,
+    "borrowObserved": 0,
+    "topExit": 21,
+    "restores": 21,
+    "negative": 111,
+    "closed": 21
+  },
+  "samples": {
+    "evade": {
+      "seed": 1,
+      "receipt": {
+        "actor": 0,
+        "target": 0,
+        "cost": 149,
+        "name": "闪",
+        "mode": "evade",
+        "need": 1,
+        "turn": 2,
+        "token": 23,
+        "src": 4
+      },
+      "payment": {
+        "id": 149,
+        "src": 4,
+        "dst": 0,
+        "bottom": false
+      },
+      "virtual": {
+        "type": "virtualRespond",
+        "actor": 0,
+        "name": "闪",
+        "target": 0,
+        "sourceId": "msgs-2593-classic/sk-2658",
+        "seq": 50,
+        "turn": 2
+      }
+    },
+    "evadeNoImmediateDamage": {
+      "seed": 1,
+      "receipt": {
+        "actor": 0,
+        "target": 0,
+        "cost": 149,
+        "name": "闪",
+        "mode": "evade",
+        "need": 1,
+        "turn": 2,
+        "token": 23,
+        "src": 4
+      },
+      "effect": {
+        "token": 23,
+        "actor": 0,
+        "target": 0,
+        "kind": "evade",
+        "amount": 1,
+        "index": 1
+      }
+    },
+    "topExit": {
+      "seed": 1,
+      "token": 23,
+      "move": {
+        "id": 149,
+        "src": 0,
+        "dst": 7,
+        "bottom": false
+      }
+    },
+    "invasionBlocked": {
+      "seed": 2,
+      "actor": 2,
+      "turn": 39,
+      "cost": 139
+    },
+    "otherPeach": {
+      "seed": 2,
+      "receipt": {
+        "actor": 2,
+        "target": 4,
+        "cost": 139,
+        "name": "桃",
+        "mode": "rescue",
+        "need": 0,
+        "turn": 40,
+        "token": 266,
+        "src": 11
+      },
+      "payment": {
+        "id": 139,
+        "src": 11,
+        "dst": 0,
+        "bottom": false
+      },
+      "virtual": {
+        "type": "virtualPlay",
+        "actor": 2,
+        "name": "桃",
+        "target": 4,
+        "sourceId": "msgs-2593-classic/sk-2658",
+        "seq": 616,
+        "turn": 40
+      }
+    },
+    "saved": {
+      "seed": 2,
+      "receipt": {
+        "actor": 2,
+        "target": 4,
+        "cost": 139,
+        "name": "桃",
+        "mode": "rescue",
+        "need": 0,
+        "turn": 40,
+        "token": 266,
+        "src": 11
+      },
+      "effect": {
+        "token": 266,
+        "actor": 2,
+        "target": 4,
+        "kind": "heal",
+        "amount": 1,
+        "index": 0
+      },
+      "hp": 1
+    },
+    "selfWine": {
+      "seed": 18,
+      "receipt": {
+        "actor": 3,
+        "target": 3,
+        "cost": 139,
+        "name": "酒",
+        "mode": "rescue",
+        "need": 0,
+        "turn": 11,
+        "token": 95,
+        "src": 15
+      },
+      "payment": {
+        "id": 139,
+        "src": 15,
+        "dst": 0,
+        "bottom": false
+      },
+      "virtual": {
+        "type": "virtualPlay",
+        "actor": 3,
+        "name": "酒",
+        "target": 3,
+        "sourceId": "msgs-2593-classic/sk-2658",
+        "seq": 202,
+        "turn": 11
+      }
+    },
+    "duelBlocked": {
+      "seed": 24,
+      "actor": 1,
+      "turn": 4,
+      "cost": 117
+    },
+    "selfPeach": {
+      "seed": 44,
+      "receipt": {
+        "actor": 3,
+        "target": 3,
+        "cost": 138,
+        "name": "桃",
+        "mode": "rescue",
+        "need": 0,
+        "turn": 6,
+        "token": 62,
+        "src": 16
+      },
+      "payment": {
+        "id": 138,
+        "src": 16,
+        "dst": 0,
+        "bottom": false
+      },
+      "virtual": {
+        "type": "virtualPlay",
+        "actor": 3,
+        "name": "桃",
+        "target": 3,
+        "sourceId": "msgs-2593-classic/sk-2658",
+        "seq": 117,
+        "turn": 6
+      }
+    }
+  },
+  "rows": [
+    {
+      "seed": 1,
+      "steps": 135,
+      "used": 1
+    },
+    {
+      "seed": 2,
+      "steps": 439,
+      "used": 5
+    },
+    {
+      "seed": 6,
+      "steps": 245,
+      "used": 1
+    },
+    {
+      "seed": 8,
+      "steps": 400,
+      "used": 0
+    },
+    {
+      "seed": 9,
+      "steps": 292,
+      "used": 0
+    },
+    {
+      "seed": 10,
+      "steps": 374,
+      "used": 0
+    },
+    {
+      "seed": 11,
+      "steps": 176,
+      "used": 1
+    },
+    {
+      "seed": 12,
+      "steps": 122,
+      "used": 0
+    },
+    {
+      "seed": 13,
+      "steps": 226,
+      "used": 0
+    },
+    {
+      "seed": 14,
+      "steps": 256,
+      "used": 2
+    },
+    {
+      "seed": 17,
+      "steps": 123,
+      "used": 0
+    },
+    {
+      "seed": 18,
+      "steps": 144,
+      "used": 3
+    },
+    {
+      "seed": 20,
+      "steps": 141,
+      "used": 0
+    },
+    {
+      "seed": 24,
+      "steps": 185,
+      "used": 1
+    },
+    {
+      "seed": 25,
+      "steps": 211,
+      "used": 0
+    },
+    {
+      "seed": 28,
+      "steps": 110,
+      "used": 0
+    },
+    {
+      "seed": 29,
+      "steps": 348,
+      "used": 4
+    },
+    {
+      "seed": 30,
+      "steps": 273,
+      "used": 0
+    },
+    {
+      "seed": 32,
+      "steps": 356,
+      "used": 1
+    },
+    {
+      "seed": 33,
+      "steps": 157,
+      "used": 0
+    },
+    {
+      "seed": 35,
+      "steps": 196,
+      "used": 0
+    },
+    {
+      "seed": 36,
+      "steps": 166,
+      "used": 1
+    },
+    {
+      "seed": 40,
+      "steps": 76,
+      "used": 0
+    },
+    {
+      "seed": 44,
+      "steps": 238,
+      "used": 1
+    }
+  ],
+  "unavailable": [
+    3,
+    4,
+    5,
+    7,
+    15,
+    16,
+    19,
+    21,
+    22,
+    23,
+    26,
+    27,
+    31,
+    34,
+    37,
+    38,
+    39,
+    41,
+    42,
+    43
+  ],
+  "missing": [
+    "borrowObserved"
+  ],
+  "scope": "actual virtual evade and rescue use; pure duel/invasion rejected, borrow still not implemented even if observed; no formal wire or whole hero acceptance",
+  "lean": "not-run",
+  "notFormalHeroAcceptance": true
+}
