@@ -1,3 +1,5 @@
+import {pangOptions} from "./abilities/pang-pilot.ts";
+import {deathKey,pang} from "./abilities/msgs-2200.ts";
 import {rongKey,zhangNi} from "./abilities/rong-binding.ts";
 import {rongReady} from "./abilities/rong.ts";
 import {shizhi} from "./abilities/h2/wurong.ts";
@@ -351,6 +353,7 @@ function activeSkills(g: Game, p: Player) {
   const males = others.filter(t => shownGeneral(t)?.gender === "男");
   const own = p.hand.length + Object.keys(p.equipment).length;
   const ready = (name: string) => has(p, name) && !g.turn.flags.includes(name);
+  if(p.general?.versionKey===pang && pangOptions(g,p).length)out.push(deathKey);
   if(rongReady(g,p))out.push(rongKey);
   if(grantReady(g,p))out.push(grantKey);
   if (p.general?.versionKey)out.push(...fleetActions(g,p));

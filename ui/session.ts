@@ -24,7 +24,7 @@ export const lineup:Contest[]=[
 export const layouts = [4, 5, 6, 7, 8].map(n => identity(n)).concat(identity(8, true))
   .map(s=>localRulePack === undefined ? s : sealScenario({...s,rulePack:localRulePack}))
   .concat(lineup.map(key=>contest(key,localRulePack)));
-const pilotKey=(id:string)=>["msgs-4743-classic","msgs-4367-classic","msgs-13237-classic"].find(key=>id==="identity-pilot-1-5-"+key);
+const pilotKey=(id:string)=>["msgs-2200-classic","msgs-4743-classic","msgs-4367-classic","msgs-13237-classic"].find(key=>id==="identity-pilot-1-5-"+key);
 export const layoutName = (index: number) => enableHeroPilot && index===1 ? "5 人试点" : index>=6 ? forms[lineup[index-6]][0] :
   index === 5 ? "8 人双内" : (4 + index) + " 人";
 export const serialize = encode;

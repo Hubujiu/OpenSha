@@ -1,3 +1,5 @@
+import {pangMenu} from "./abilities/pang-pilot.ts";
+import {deathKey,pang} from "./abilities/msgs-2200.ts";
 import {rongKey} from "./abilities/rong-binding.ts";
 import {rongMenu} from "./abilities/rong.ts";
 import {grantKey} from "./abilities/atlas-binding.ts";
@@ -201,6 +203,7 @@ export function guess(g: Game, e: Extract<Effect, { kind: "guess" }>) {
 export function selectSkill(g: Game, e: Extract<Effect, { kind: "selectSkill" }>) {
   const { actor, name, cards, targets } = e;
   const p = g.players[actor];
+  if(name===deathKey && p.general?.versionKey===pang)return pangMenu(g,actor);
   if(name===rongKey)return rongMenu(g,actor);
   if(name===grantKey)return grantMenu(g,e);
   if(p.general?.versionKey && fleetMenu(g,e))return;
