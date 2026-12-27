@@ -40,6 +40,8 @@ export function activeTalents(g:Game,p:Player,out:string[]) {
   if(ready("强袭") && g.turn.flags.filter(f=>f.startsWith("强袭-")).length<2 && others(g,p).some(t=>!charged(g,t)))out.push("强袭");
   if(canExchange(g,p))out.push("缔盟");
   if(ready("攻心") && others(g,p).some(t=>t.hand.length))out.push("攻心");
+  if(ready("业炎"))out.push("业炎");
+  if(ready("魄袭") && others(g,p).some(t=>t.hand.length))out.push("魄袭");
   if(ready("成略"))out.push("成略");
   if(ready("奇谋") && p.hp>0)out.push("奇谋");
   if(ready("乱武") && others(g,p).length)out.push("乱武");
@@ -48,6 +50,7 @@ export function activeTalents(g:Game,p:Player,out:string[]) {
 export function startTalent(g:Game,actor:number,name:string) {
   switch(name){
     case "雄乱":case "决堰":case "踞襄":g.stack.push({kind:"slots",name,actor});return true;
+    case "业炎":case "魄袭":g.stack.push({kind:"four",actor,name});return true;
     case "审时":g.stack.push({kind:"counsel",actor,name});return true;
     case "贞良":g.stack.push({kind:"writ",actor,name});return true;
     case "清侧":g.stack.push({kind:"honor",actor,name});return true;

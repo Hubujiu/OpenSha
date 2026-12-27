@@ -66,9 +66,37 @@ def replayFile {α : Type} [FromJson α] (path : System.FilePath) (label : Strin
 def contestFile (path : System.FilePath) (complete : Bool) :=
   replayFile path "contest" (fun r => Contest.Replay.verify r complete) (·.steps.length)
 
+structure Counterexample (α : Type) where
+  label : String
+  record : α
+  revision : Option Nat
+  deriving FromJson
+
+/-- A malformed record or a mismatched failing step is an error, never
+    evidence that the rule being tested rejected a well-typed input. -/
+def negative {α : Type} [FromJson α] (rejects : α → Option Nat → Bool) : IO Unit := do
+  let h ← IO.getStdin
+  let mut n := 0
+  repeat
+    let line ← h.getLine
+    if line.isEmpty then break
+    let r : Counterexample α ← IO.ofExcept (fromJson? (← IO.ofExcept (Json.parse line)))
+    unless rejects r.record r.revision do throw (IO.userError s!"invalid counterexample {n+1}: {r.label}")
+    n := n + 1
+  if n == 0 then throw (IO.userError "empty negative set")
+  IO.println s!"rejected {n}"
+
+def failsAt (r : Transcript) (i : Option Nat) : Bool :=
+  match validate r true, i with
+  | .error msg, some k => msg.startsWith s!"rejected after revision {k},"
+  | _, _ => false
+
 def main (args : List String) : IO UInt32 := do
   try
     match args with
+    | ["negative","identity"] => negative failsAt
+    | ["negative","contest"] => negative (fun r i => i.isNone && !Contest.Replay.verify r true)
+    | ["negative","laboratory"] => negative (fun r i => i.isNone && !Laboratory.verify r)
     | ["generate",path] => IO.FS.writeFile path exported
     | ["samples",path] => IO.FS.writeFile path (toJson samples).compress
     | ["verify",path] => validateFile path true

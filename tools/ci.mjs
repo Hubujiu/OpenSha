@@ -39,7 +39,9 @@ for(const suite of suites){
     assert.match(run(nsh,["--version"],"compiler"),/nsh 0\.9\.0 \(24aaed6\)/);
     run(nsh,["check"],"typecheck");
     const report=join(out,"headless.xml");
-    run(nsh,["test","--junit",report],"headless");
+    // NSH has a wall-clock limit per synchronous JS call. Avoid starving
+    // a single full-length replay on machines reporting many logical CPUs.
+    run(nsh,["test","--jobs","4","--junit",report],"headless");
     const xml=readFileSync(report,"utf8");
     assert.ok(xml.includes("<testcase")&&!/<(failure|error|skipped)\b/.test(xml),"Empty or incomplete tests");
     const {cases}=await import("./skill-audit.mjs");
@@ -68,6 +70,7 @@ for(const suite of suites){
       "Laboratory.no_mint","Laboratory.not_new_again","Laboratory.resources_checked",
       "Sentence.stable","Sentence.immediate","Sentence.creditor","Sentence.exact_card","Sentence.spared","Sentence.no_redirection","Laboratory.ability_steps","Laboratory.sentence_checked","Laboratory.mark_bound","Laboratory.rightful_owner","Laboratory.single_execution",
       "Traits.weather_exact","Traits.fog_bound","Traits.thunder","Weather.unique_targets","Weather.expires","Weather.not_free","Weather.fixed","Weather.no_refill","Laboratory.sky_checked",
+      "Patterns.four_suits","Patterns.private_share","Patterns.spread_limit","Patterns.concentrated","Camp.no_equipment","Camp.conserved","Camp.owner_only","Camp.claim","Camp.no_double_claim","Laboratory.camp_checked","Laboratory.heavy_cost",
       "Patterns.conversion","Patterns.same_suit","Patterns.heart","Patterns.one_per_suit","Patterns.no_duplicate","Laboratory.costs_checked",
       "Masks.paid","Masks.no_free_draw","Masks.only_owner","Masks.ordinary","Laboratory.borrowed_checked",
       "Oath.sealed_identity","Oath.answer_bound","Oath.first_challenge","Oath.refusal","Oath.from_hand","Oath.once",

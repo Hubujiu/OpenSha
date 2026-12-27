@@ -1,3 +1,6 @@
+import { camp } from "./abilities/camp.ts";
+import { tribute } from "./abilities/tribute.ts";
+import { four } from "./abilities/four.ts";
 import { forecast } from "./abilities/weather.ts";
 import { matching } from "./abilities/deposits.ts";
 import { inspection } from "./abilities/inspection.ts";
@@ -44,6 +47,9 @@ import { detach, draw, emit, pick, randomIndex, remove, settle, trace } from "./
 type CardEffect = Exclude<Effect, { kind: "start" | "phase" | "skip" | "phaseBody" | "resume" | "next" | "extraTurn" }>;
 export function resolveEffect(g: Game, e: CardEffect) {
   switch (e.kind) {
+    case "camp": camp(g,e);break;
+    case "tribute": tribute(g,e);break;
+    case "four": four(g,e);break;
     case "forecast": forecast(g,e);break;
     case "matching": matching(g,e);break;
     case "sentence":

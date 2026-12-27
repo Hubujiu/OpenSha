@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { actors,laboratory } from "../standard/lab.ts";
 import { act,checkState,createGame,perspective,chooseBotAction,restore,encode } from "../engine/index.ts";
 
-export function playRoster(names,seed,policy="mixed",record,limit=3500) {
+export function playRoster(names,seed,policy="mixed",record,limit=3500,prefer) {
   const captain=names.findIndex(n=>["袁绍","张角","董卓","曹丕","刘禅","孙策","袁术·雷","孙亮","张绣"].includes(n));
   const scenario=laboratory(names,{captain:Math.max(0,captain)});
   let g=createGame(scenario,seed);
@@ -19,7 +19,7 @@ export function playRoster(names,seed,policy="mixed",record,limit=3500) {
   try{
     while(g.result===null && moves.length<limit){
       const v=perspective(g,g.prompt.actor);
-      const a=policy==="random" || (policy==="mixed" && !dice(4))?v.actions[dice(v.actions.length)]:chooseBotAction(v);
+      const a=prefer?.(v)??(policy==="random" || (policy==="mixed" && !dice(4))?v.actions[dice(v.actions.length)]:chooseBotAction(v));
       moves.push(a);
       const before=g;
       g=act(g,a);

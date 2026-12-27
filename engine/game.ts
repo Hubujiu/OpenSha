@@ -1,3 +1,4 @@
+import { enterCamp } from "./abilities/camp.ts";
 import { clearSky } from "./abilities/weather.ts";
 import { matchCards } from "./abilities/deposits.ts";
 import { beginBluff } from "./abilities/bluff.ts";
@@ -49,9 +50,11 @@ function begin(g: Game, seat: Seat, extra = false) {
   g.ruleMarks = [];
   if (extra) g.turn.anchor = anchor;
   emit(g, { type: "turn", actor: seat });
+  if(g.scenario.training)enterCamp(g,p);
   if(g.contest) beginContestTurn(g,p);
   if (!extra) g.stack.push({ kind: "next", after: seat });
   if(g.masks?.owner===seat)g.stack.push({kind:"mask",actor:seat,name:"回合结束"});
+  if(g.camp?.holder===seat && g.camp.owner!==seat)g.stack.push({kind:"camp",actor:seat,collect:true});
   if(g.scenario.training)g.stack.push({kind:"closeOrders",actor:seat});
   if(g.scenario.training && has(p,"放权"))g.stack.push({kind:"legacy",actor:seat,name:"放权"});
   dispatch(g,{point:"回合结束时",actor:seat});
@@ -82,7 +85,12 @@ function resume(g: Game) {
   const { seat, phase } = g.turn;
   const p = g.players[seat];
   if (p.life !== "alive") return;
-  if (phase === "play") g.prompt = { kind: "play", actor: seat };
+  if (phase === "play") {
+    if(g.scenario.training && g.turn.flags.includes("魄袭停牌")){
+      dispatch(g,{point:"出牌阶段结束时",actor:seat});
+      afterPlay(g,p);
+    }else g.prompt = { kind: "play", actor: seat };
+  }
   if (phase === "discard") {
     const count = rule("overflow",p.hand.length,discardOptions(g,p).allowance);
     if (count > 0) g.prompt = { kind: "discard", actor: seat, count };
@@ -241,6 +249,7 @@ export function createGame(scenario: Scenario, seed: number): Game {
 function fork(g: Game): Game {
   return {
     ...g, ruleMarks:[...g.ruleMarks], journal:[], revision: g.revision + 1, prompt: null, changes:g.players.map(()=>[]), edits:g.players.map(()=>[]), modes:[], bonuses:0, transfers:[], ticks:[], deaths:[], initialOrder:[],
+    ...(g.camps?{camps:[]}:{}),
     ...(g.tokens?{tokens:[]}:{}),
     ...(g.patterns?{patterns:[]}:{}),
     ...(g.verdictAt!=null?{verdictAt:undefined}:{}),

@@ -45,7 +45,8 @@ for (const {name,args,value} of vectors) assert.equal(rule(name,...args),value,n
 console.log("Matched "+vectors.length+" Lean / host VM outputs.");
 
 const traces = resolve(work,"matches.trace.ndjson");
-const forged = resolve(work,"rejected.trace.ndjson");
+const {negativeReplays}=await import("./negative-replays.mjs");
+const batch=negativeReplays(runner,"identity");
 const matches = [];
 let steps = 0, offers = 0, movements = 0;
 const modes=[4,5,6,7,8].map(n=>identity(n)).concat(identity(8,true));
@@ -202,7 +203,6 @@ const attacks = {
   "closed while running": e => { e.next.prompt=0; },
   "dead with cards": e => { e.next.people[0].life=2; },
 };
-let rejections=0;
 function reject(name, matchesCase, mutate, check = "any") {
   for (const trace of matches) {
     const i = trace.moves.findIndex((e,j) => matchesCase(e,j ? trace.moves[j-1].next : trace.initial));
@@ -216,12 +216,7 @@ function reject(name, matchesCase, mutate, check = "any") {
     if (check === "transition") assert.doesNotThrow(action, name+" invalid test action");
     assert.throws(check === "action" ? action : () => {action();transition();},
       undefined, name+" accepted in host");
-    writeFileSync(forged,JSON.stringify(copy)+"\n");
-    const outcome=spawnSync(runner,["verify",forged],{cwd:formal,encoding:"utf8"});
-    assert.notEqual(outcome.status,0,name+" accepted in Lean");
-    assert.ok((outcome.stderr+outcome.stdout).includes("rejected after revision "+i+","),
-      name+" failed for a different reason at "+i+": "+outcome.stderr);
-    rejections++;
+    batch.add(name,copy,i);
     return;
   }
   throw new Error("No fixture for " + name);
@@ -349,6 +344,7 @@ reject("victim claimed own reward",rewarded,e=>{death(e).credit=death(e).victim;
 reject("two of three reward cards",rewarded,e=>{death(e).stop--;},"transition");
 reject("incomplete lord penalty",penalized,e=>{death(e).stop--;},"transition");
 reject("penalty attributed to another seat",penalized,e=>{death(e).credit=null;},"transition");
+const rejections=batch.finish();
 console.log("Both checkers rejected "+rejections+" modified traces. Checked "+steps+" decisions, "+
   offers+" offered commands and "+movements+" physical transfers.");
 
