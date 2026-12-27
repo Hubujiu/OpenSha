@@ -1,0 +1,38 @@
+name: Baiyi exact non-lord dynamic seat swap host trial
+on:
+  push:
+    branches: ['dot/baiyi-nonlord-host-probe']
+    paths: ['.github/workflows/baiyi-nonlord-host-probe.yml']
+permissions:
+  contents: read
+jobs:
+  actual-host-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 2a0fe1e3c07caf4aed023a92e1808309030a94e5
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            docs
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Actual non-lord dynamic seat swap and prior host regressions
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD HEAD^{tree}
+          node --experimental-strip-types tools/probe-baiyi-nonlord.mjs
+          node --experimental-strip-types tools/verify-seat-ring.mjs --host
+          node --experimental-strip-types tools/verify-jinglue.mjs --host
+          node --experimental-strip-types tools/verify-jinglue-self.mjs --host
+          git diff --exit-code HEAD
