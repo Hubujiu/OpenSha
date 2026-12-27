@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import {writeFileSync} from "node:fs";
+import {createHash} from "node:crypto";
 import {identity} from "../../standard/identity.ts";
 import {sealScenario} from "../../engine/ruleset/pack.ts";
 import {wangHero,wangRow,wangElementHostId} from "../../engine/abilities/wangjing-binding.ts";
@@ -9,6 +11,7 @@ const base=identity(5),scenario=sealScenario({...base,id:wangElementHostId,ident
  ...base.identity.generals.slice(0,14),{...wangHero,skills:[...wangRow.skills]}]}});
 const wanted=["火杀/plain","火杀/linked","雷杀/plain","雷杀/linked"],seen=new Set();
 let tested=0,missed=0,negative=0,restores=0;
+const positive=[],mutated=[],missing=[];const hash=s=>createHash("sha256").update(s).digest("hex");
 const choose=(m,i)=>legalActions(m.state).find(a=>a.type==="choose"&&a.index===i);
 const cold=m=>{assert.deepEqual(restore(scenario,encode(m)).state,m.state);restores++;};
 function paid(m,u,play){
@@ -18,7 +21,7 @@ function paid(m,u,play){
    assert.equal(a.type,"play");assert.equal(a.actor,u.actor);assert.equal(a.card,u.card);assert.equal(a.target,u.target);
    const p=b.players[u.actor],owned=[...p.hand,...Object.values(p.equipment),...p.storage];assert.ok(owned.includes(u.card));
    const moves=x.state.transfers.filter(e=>e.id===u.card&&[hand(u.actor),gear(u.actor),stored(u.actor)].includes(e.src)&&e.dst===table);
-   assert.equal(moves.length,1);payment=moves[0];
+   assert.equal(moves.length,1);payment={originRev:x.state.revision,originActor:a.actor,originStamp:a.at,originCard:a.card,originTarget:a.target,originOwned:[...p.hand.map(id=>({id,zone:hand(u.actor)})),...Object.values(p.equipment).map(id=>({id,zone:gear(u.actor)})),...p.storage.map(id=>({id,zone:stored(u.actor)}))],originPaid:moves};
   }
  }
  assert.ok(payment);assert.deepEqual(x.state,m.state);return payment;
@@ -41,7 +44,7 @@ function settle(m,g,u,target,nature){
  const linked=g.players[target].linked,others=g.players.filter(p=>p.seat!==target&&p.life==="alive"&&p.linked).map(p=>p.seat);
  const propagated=hits.slice(1).filter(e=>others.includes(e.actor)).map(e=>e.actor);
  if(linked&&others.length&&!propagated.length)return {ok:false};
- cold(m);return {ok:true,primary:hits[0].actor,nature,linked,propagated,events:all.filter(e=>e.type==="skill"&&e.origin?.versionKey===wangHero.versionKey&&e.origin.branchId==="redirect").length};
+ cold(m);return {ok:true,primary:hits[0].actor,nature,linked,propagated,damages:hits.map(e=>({actor:e.actor,source:e.source,amount:e.amount,nature:e.nature,seq:e.seq})),continuation:moves,resultSha:hash(encode(m)),events:all.filter(e=>e.type==="skill"&&e.origin?.versionKey===wangHero.versionKey&&e.origin.branchId==="redirect").length};
 }
 for(let seed=0;seed<120&&wanted.some(n=>!seen.has(n));seed++){
  let m=newMatch(scenario,seed),owner;
@@ -69,6 +72,18 @@ for(let seed=0;seed<120&&wanted.some(n=>!seen.has(n));seed++){
    assert.equal(r1.events,1);assert.equal(r2.events,0);
    assert.ok(yes.state.events.some(e=>e.seq>g.sequence&&e.type==="draw"&&e.actor===owner&&e.amount===1));
    assert.ok(!no.state.events.some(e=>e.seq>g.sequence&&e.type==="skill"&&e.origin?.branchId==="redirect"&&e.origin.versionKey===wangHero.versionKey));
+   for(const [accepted,choice,branch,settled,target] of [[true,a,yes,r1,owner],[false,d,no,r2,u.target]]){
+    const row={seed,offerRev:g.revision,name,ownerKey:g.players[owner].general.versionKey,owner,source:u.actor,original:u.target,card:u.card,selected:u.wangTargets,resolving:g.resolving,marked:g.wangGift.marks.map(x=>x.target),normalRange:distance(g,u.actor,owner)<=attackRange(g,source),...cost,choiceActor:choice.actor,choiceStamp:choice.at,choiceIndex:choice.index,accepted,expectedTarget:target,nature,linkedBefore:g.players.filter(p=>p.life==="alive"&&p.linked).map(p=>p.seat),damages:settled.damages,propagated:settled.propagated,continuation:settled.continuation,redirectCues:settled.events,drawCount:branch.state.events.filter(e=>e.seq>g.sequence&&e.type==="draw"&&e.actor===owner).reduce((n,e)=>n+e.amount,0),prefixSha:hash(encode(m)),resultSha:settled.resultSha};
+    positive.push(row);
+    const badNature=structuredClone(row);badNature.damages[0].nature="normal";mutated.push(badNature);
+    const badPrimary=structuredClone(row);badPrimary.damages[0].actor=accepted?u.target:owner;mutated.push(badPrimary);
+    const badSelection=structuredClone(row);badSelection.selected.push(owner);mutated.push(badSelection);
+    const badCost=structuredClone(row);badCost.originPaid[0].src=hand(owner);mutated.push(badCost);
+    const badCue=structuredClone(row);badCue.redirectCues++;mutated.push(badCue);
+    if(row.propagated.length){const badChain=structuredClone(row);badChain.linkedBefore=[];mutated.push(badChain);}
+    const absent=structuredClone(row);delete absent.damages;missing.push(absent);const absentCost=structuredClone(row);delete absentCost.originPaid;missing.push(absentCost);
+    console.log(JSON.stringify({elementWitness:seed,step:g.revision,name,accepted,cost:row.originPaid[0],damages:row.damages,linkedBefore:row.linkedBefore,prefixSha:row.prefixSha,resultSha:row.resultSha}));
+   }
    seen.add(kind);tested++;
    console.log(JSON.stringify({seed,step:g.revision,name,kind,original:u.target,owner,source:u.actor,cost,accepted:r1,declined:r2,scope:"local real elemental path"}));
    break;
@@ -93,3 +108,5 @@ for(let seed=0;seed<120&&wanted.some(n=>!seen.has(n));seed++){
 }
 console.log(JSON.stringify({seen:[...seen],tested,missed,negative,restores,missing:wanted.filter(x=>!seen.has(x))}));
 assert.ok(wanted.every(x=>seen.has(x)),"unverified elemental nature/chain combination remains held");
+assert.equal(positive.length,8);if(process.argv[2])writeFileSync(process.argv[2],JSON.stringify({positive,negative:mutated,missing}));
+console.log(JSON.stringify({typedPositive:positive.length,typedNegative:mutated.length,typedMissing:missing.length}));
