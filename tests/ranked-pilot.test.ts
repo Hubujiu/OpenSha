@@ -50,7 +50,7 @@ test("pairs · every enabled revision uses ABBA, private disjoint offers and the
 });
 
 test("pairs · no aliases, activity entries, foreign tables or forged subscriptions",()=>{
-  for(const key of ["裴秀","msgs-4367","msgs-16322-classic","msgs-16746-classic","msgs-3833-classic","msgs-3602-classic","msgs-2200-classic"])
+  for(const key of ["裴秀","msgs-4367","msgs-16322-classic","msgs-16746-classic","msgs-3998-classic","msgs-3602-classic","msgs-2200-classic"])
     expect(()=>rankedPairs(key)).toThrow();
   const s=rankedPairs("msgs-4367-classic");
   for(const change of [{contest:"reserves" as const},{id:"contest-1-pairs"},{ranked:undefined},
@@ -189,4 +189,36 @@ test("S12 · 忠纯 binds discard, end phase, recipient and the one private retu
   expect(()=>checkTransfers({...g,guo:{...g.guo!,discards:{turn:g.turn.number,cards:[]}}},t,a)).toThrow();
   const use=t.guo.use;
   expect(()=>checkTransfers(g,{...t,guo:{...t.guo!,use:{...use,actor:a.actor}}},a)).toThrow();
+});
+
+import {caoDecision} from "./cao-pilot.ts";
+
+test("historical SP Cao Ren · 伪溃 cancellation, private hand, virtual attack and forced discard",()=>{
+  const at=(n:number)=>seasonAt("msgs-3833-classic",5,n,caoDecision);
+  const prompt=at(5),skip=choose(prompt,3);
+  expect(skip.state.players).toEqual(prompt.state.players);
+  expect(skip.state.events).toEqual(prompt.state.events);
+  const paid=choose(prompt,0);
+  expect(paid.state.players[0].hp).toBe(prompt.state.players[0].hp-1);
+  expect(perspective(paid.state,3).prompt).toEqual({kind:"pick",actor:0,title:"选择中",options:[]});
+  const fail=trySubmit(paid,{type:"choose",actor:0,at:6,index:1});
+  expect(fail.accepted).toBe(false);
+  expect(fail.match===paid).toBe(true);
+  const attack=choose(load(encode(paid)),0).state;
+  expect(attack.events.slice(-2)[0]).toMatchObject({type:"skill",origin:{branchId:"slash"}});
+  expect(attack.events.at(-1)).toMatchObject({type:"play",as:"杀",target:1});
+  expect(attack.players[0].hand).toEqual(paid.state.players[0].hand);
+  expect(attack.turn.flags.includes("feint/0/1/1")).toBe(true);
+  const discard=choose(at(74),0).state;
+  expect(discard.events.slice(-2)[0]).toMatchObject({type:"skill",origin:{branchId:"discard"}});
+  expect(discard.events.at(-1)).toMatchObject({type:"discard",actor:2,card:81});
+});
+
+test("historical SP Cao Ren · 励战 grants only a selected wounded seat a card and supports declining",()=>{
+  const m=seasonAt("msgs-3833-classic",5,16,caoDecision);
+  const drawn=choose(m,0).state,pass=choose(m,1).state;
+  expect(m.state.players[2].hp<m.state.players[2].maxHp).toBe(true);
+  expect(drawn.players[2].hand.length).toBe(m.state.players[2].hand.length+1);
+  expect(pass.players[2].hand).toEqual(m.state.players[2].hand);
+  expect(pass.events.some(e=>e.seq>m.state.sequence && e.type==="skill" && e.origin?.skillId==="sk-3848")).toBe(false);
 });

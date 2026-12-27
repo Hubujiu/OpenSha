@@ -241,3 +241,25 @@ test("[sk-12410] 双人排位 · 界吴懿 pays for 奔袭 then adds 关羽 to �
   expect(g.raid?.added).toEqual([{seat:2}]);
   expect(g.raid?.choices.some(a=>a.seat===2)).toBe(false);
 });
+
+test("[sk-3845] 双人排位 · SP曹仁 pays one HP and selects a private discard with 伪溃",async()=>{
+  const key="msgs-3833-classic",button="id:skill-"+key+"/sk-3845";
+  const {app,deal}=await board(key,5,0);
+  await app.press(button);
+  await app.press("id:choice-1");
+  await app.waitUntil(()=>JSON.parse(app.storage()[SAVE_KEY]).moves.length===6);
+  const pending=load(app.storage()[SAVE_KEY]).state;
+  expect(pending.players[0].hp).toBe(deal.state.players[0].hp-1);
+  expect(pending.players[2].hand).toEqual(deal.state.players[2].hand);
+  expect(perspective(pending,1).prompt).toEqual({kind:"pick",actor:0,title:"选择中",options:[]});
+  expect(app.texts().includes("伪溃 · 弃置一张手牌")).toBe(true);
+  await app.press("id:choice-0");
+  await app.waitUntil(()=>JSON.parse(app.storage()[SAVE_KEY]).moves.length===7);
+  const g=load(app.storage()[SAVE_KEY]).state;
+  const events=g.events.filter(e=>e.seq>pending.sequence);
+  expect(events[0]).toMatchObject({type:"skill",actor:0,
+    origin:{versionKey:key,skillId:"sk-3845",sourceId:"printed",branchId:"discard"}});
+  expect(events[1]).toMatchObject({type:"discard",actor:2,card:deal.state.players[2].hand[0]});
+  expect(g.players[2].hand).toEqual(deal.state.players[2].hand.slice(1));
+  expect(app.shows(button)).toBe(false);
+});

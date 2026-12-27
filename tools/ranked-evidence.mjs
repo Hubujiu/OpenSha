@@ -9,6 +9,7 @@ const root=new URL("../",import.meta.url);
 const bundles="docs/tasks/hero-bundles/";
 const read=path=>JSON.parse(readFileSync(new URL(path,root),"utf8"));
 const history={
+  "msgs-3833-classic":[["第十三赛季",526,"换上 SP曹仁"],["2020 S8",851,"移除 SP曹仁"]],
   "msgs-3807-classic":[["2026 S12",2438,"正式将池 SP蔡文姬"]],
   "msgs-12409-classic":[["2023 S5",1511,"换上"],["2026 S12",2438,"正式将池 界吴懿"]],
   "msgs-17464-classic":[["2026 S10",2394,"新增"],["2026 S12",2438,"正式将池 谋·郭攸之"]],
@@ -106,7 +107,7 @@ export function evidence(hero,run){
     .map(l=>l.address.skillId+"/"+l.address.branchId);
   const referenceSha256=art.referenceSha256??art.reference_sha256;
   const candidateSha256=art.localCandidateSHA256??art.layout_sha256??null;
-  const missing=["msgs-3807-classic","msgs-17464-classic"].includes(versionKey);
+  const missing=["msgs-3833-classic","msgs-3807-classic","msgs-17464-classic"].includes(versionKey);
   assert.ok(digest.test(referenceSha256)&&(missing?candidateSha256===null:digest.test(candidateSha256)));
   return {
     versionKey,mode:scenario.id,status:"开发中",accepted:false,enabledByDefault:false,

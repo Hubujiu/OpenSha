@@ -1,3 +1,4 @@
+import {pilotMode} from "../contest/pilot.ts";
 import type {Game,Option,Player} from "../model.ts";
 import {pick} from "../zones.ts";
 import {has} from "./loadout.ts";
@@ -12,7 +13,7 @@ function request(g:Game,actor:number,skillId:string){
   return {actor,skillId,seq:g.sequence,revision:g.revision};
 }
 export function feintTargets(g:Game,p:Player){
-  if(!g.scenario.identity || p.general?.versionKey!==cao || !has(p,feint.key) || p.life!=="alive" ||
+  if(!pilotMode(g,cao) || p.general?.versionKey!==cao || !has(p,feint.key) || p.life!=="alive" ||
     g.turn.phase!=="play" || g.turn.seat!==p.seat || g.turn.flags.includes(feint.key))return [];
   return g.players.filter(t=>t!==p && t.life==="alive" && t.hand.length);
 }

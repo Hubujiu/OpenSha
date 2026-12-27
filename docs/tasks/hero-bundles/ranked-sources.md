@@ -1,6 +1,10 @@
 # 双人排位 · 历史入池与经典版技能
 
-## 当前批次与重放
+## SP曹仁历史排位试点
+
+[独立记录](ranked/msgs-3833-classic.json)采用 [#37 交付](https://github.com/Hubujiu/OpenSha/blob/c962f6d39e308c6dacb9a1e711a7cf9bf022eaec/docs/tasks/hero-bundles/deliveries/msgs-3833.json) 的 msgs-3833-classic 修订 41427。依据[第十三赛季换上](https://www.sanguosha.cn/pc/news-detail-526.html)与 [2020 S8 移除](https://www.sanguosha.cn/pc/news-detail-851.html)，只用原 25+1 历史试点。2026 S12 不包含该版。种子 5 选将、129 步终局，伪溃失去体力后按有闪与无闪分别出杀、弃牌，励战为选中的伤者摸牌。另测取消、越权、隐私和读档。使用 sk-3845 过滤应用用例。6 次公开触发均缺审批录音，立绘与独立听审待核。
+
+## 初始七版与重放
 
 固定 [#24 的 2999ca9](https://github.com/Hubujiu/OpenSha/actions/runs/52110154122)。在 `engine/rules.ts` 同时保留界张嶷矢志和谋黄忠无武器转化判断。原四版 25+1 试点沿用各自场景、候选、种子和记录。新三版分别按 [2026 S12 公告](https://www.sanguosha.cn/pc/news-detail-2438.html) 的[正式双人排位名单](https://www.sanguosha.cn/storage/uploads/images/aofdzET6sdBLNR4y2bC3sMQ3ful9w2Ij87qpe4sR.png)核名，沿用 [H3 的 18 名标准将交集](https://github.com/Hubujiu/OpenSha/blob/ccbddd3ef07d641a6e3ae31799365557ababcb29/engine/contest/s12.ts)，每次仅追加一位。名单不证明当前赛季资格或当时的完整技能修订，试点只运行本地经典版，未实现联机、排名或积分。
 

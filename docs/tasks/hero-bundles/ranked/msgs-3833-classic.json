@@ -1,0 +1,392 @@
+{
+  "versionKey": "msgs-3833-classic",
+  "mode": "contest-pairs-pilot-1-msgs-3833-classic-41427",
+  "status": "开发中",
+  "accepted": false,
+  "enabledByDefault": false,
+  "source": "docs/tasks/hero-bundles/deliveries/msgs-3833.json",
+  "name": "SP曹仁",
+  "version": "经典",
+  "faction": "魏",
+  "sourceFaction": "魏",
+  "gender": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "page": "https://wiki.biligame.com/msgs/SP曹仁",
+  "revision": 41427,
+  "nameReview": "已与交付记录核对，待独立复核",
+  "profile": {
+    "text": "曹仁字子孝。江陵城外，牛金带去的三百人陷入重围。曹仁在城头看见，急命牵马，带着几十骑冲出去救人。第一趟接出了牛金，他又折回阵中，把落在后面的士兵也带了出来。",
+    "source": "三国志·魏书卷九·曹仁传",
+    "review": "待复核"
+  },
+  "eligibility": {
+    "source": "docs/tasks/hero-bundles/ranked-sources.md",
+    "scope": "本地双人排位试点，仅证历届入池",
+    "changes": [
+      {
+        "season": "第十三赛季",
+        "change": "换上 SP曹仁",
+        "url": "https://www.sanguosha.cn/pc/news-detail-526.html"
+      },
+      {
+        "season": "2020 S8",
+        "change": "移除 SP曹仁",
+        "url": "https://www.sanguosha.cn/pc/news-detail-851.html"
+      }
+    ]
+  },
+  "identity": {
+    "source": "docs/tasks/hero-bundles/integration/msgs-3833-classic.json",
+    "mode": "identity-pilot-1-5-msgs-3833-classic",
+    "review": "身份场另查，排位不代验"
+  },
+  "skills": [
+    {
+      "skillId": "sk-3845",
+      "name": "伪溃",
+      "source": "https://wiki.biligame.com/msgs/伪溃",
+      "revision": 38749,
+      "review": "待独立裁定",
+      "branches": [
+        {
+          "branchId": "slash",
+          "triggers": 2
+        },
+        {
+          "branchId": "discard",
+          "triggers": 1
+        }
+      ]
+    },
+    {
+      "skillId": "sk-3848",
+      "name": "励战",
+      "source": "https://wiki.biligame.com/msgs/励战/SP曹仁",
+      "revision": 36458,
+      "review": "待独立裁定",
+      "branches": [
+        {
+          "branchId": "base",
+          "triggers": 3
+        }
+      ]
+    }
+  ],
+  "run": {
+    "seed": 5,
+    "seat": 0,
+    "moves": 129,
+    "events": [
+      {
+        "seq": 16,
+        "revision": 7,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-3833-classic",
+          "skillId": "sk-3845",
+          "sourceId": "printed",
+          "branchId": "slash"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 29,
+        "revision": 17,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-3833-classic",
+          "skillId": "sk-3848",
+          "sourceId": "printed",
+          "branchId": "base"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 88,
+        "revision": 43,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-3833-classic",
+          "skillId": "sk-3845",
+          "sourceId": "printed",
+          "branchId": "slash"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 95,
+        "revision": 51,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-3833-classic",
+          "skillId": "sk-3848",
+          "sourceId": "printed",
+          "branchId": "base"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 150,
+        "revision": 75,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-3833-classic",
+          "skillId": "sk-3845",
+          "sourceId": "printed",
+          "branchId": "discard"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 155,
+        "revision": 82,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-3833-classic",
+          "skillId": "sk-3848",
+          "sourceId": "printed",
+          "branchId": "base"
+        },
+        "audio": "missing"
+      }
+    ],
+    "winner": 1,
+    "prefixes": [],
+    "negatives": [
+      "unowned activation",
+      "invalid menu index"
+    ],
+    "verification": "tools/verify-ranked.mjs · 本局终局、存档恢复及 Lean 回放与反例",
+    "restoreAfter": 7,
+    "perTrigger": [
+      "过期与越席拒绝且状态不变",
+      "其他座位可见该公开事件",
+      "隐将与错误版本、来源、技能不进入语音队列"
+    ],
+    "playback": "未验收，审批目录无音频"
+  },
+  "portrait": {
+    "artist": "张帅",
+    "filePage": "https://wiki.biligame.com/msgs/文件:SP曹仁-经典形象.jpg",
+    "fileRevision": 7755,
+    "referenceSha256": "ebbbbc561066e41de250b20cd566ee0634ab9b7c504823dd98418604f7db1310",
+    "candidateSha256": null,
+    "previewSha256": null,
+    "comparison": "流式核对，与交接 SHA-256 一致。未提供可改编素材和分发许可，未转绘或收录。",
+    "card": "无成稿，卡位待核",
+    "layers": "人物与纸底待分层",
+    "rights": "改编分发授权待核",
+    "accepted": false
+  },
+  "voice": {
+    "recording": "H3 原创台本即逐字字幕。无声线许可，未录音。私下看牌、取消、拒绝、隐藏及恢复旧序号不播。",
+    "lines": [
+      {
+        "workOrder": "msgs-3833-classic-intro",
+        "address": {
+          "versionKey": "msgs-3833-classic",
+          "kind": "intro",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "选将结束，首次公开亮相",
+        "subtitle": "把城门留着，还有人没回来。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-3833-classic-sk-3845",
+        "address": {
+          "versionKey": "msgs-3833-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "slash",
+          "skillId": "sk-3845"
+        },
+        "trigger": "仅公开确认虚拟杀后，与使用动作同批呈现",
+        "subtitle": "回马！直取追兵的前队！",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "complete",
+            "seq": 16
+          },
+          {
+            "trace": "complete",
+            "seq": 88
+          }
+        ]
+      },
+      {
+        "workOrder": "msgs-3833-classic-sk-3845",
+        "address": {
+          "versionKey": "msgs-3833-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "discard",
+          "skillId": "sk-3845"
+        },
+        "trigger": "仅确认公开弃牌后，同批呈现",
+        "subtitle": "趁他追得急，截下辎重！",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "complete",
+            "seq": 150
+          }
+        ]
+      },
+      {
+        "workOrder": "msgs-3833-classic-sk-3848",
+        "address": {
+          "versionKey": "msgs-3833-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "base",
+          "skillId": "sk-3848"
+        },
+        "trigger": "结束阶段结束，确认至少一名受伤目标",
+        "subtitle": "负伤的弟兄，先来领粮！",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "complete",
+            "seq": 29
+          },
+          {
+            "trace": "complete",
+            "seq": 95
+          },
+          {
+            "trace": "complete",
+            "seq": 155
+          }
+        ]
+      },
+      {
+        "workOrder": "msgs-3833-classic-death",
+        "address": {
+          "versionKey": "msgs-3833-classic",
+          "kind": "death",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "确认阵亡，排除濒死获救",
+        "subtitle": "余下的路……你们自己走。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-3833-classic-win",
+        "address": {
+          "versionKey": "msgs-3833-classic",
+          "kind": "win",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "公开胜方",
+        "subtitle": "点齐人马，一个也没丢！",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-3833-classic-loss",
+        "address": {
+          "versionKey": "msgs-3833-classic",
+          "kind": "loss",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "公开负方",
+        "subtitle": "沿河收拢散兵，我来断后。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-3833-classic-draw",
+        "address": {
+          "versionKey": "msgs-3833-classic",
+          "kind": "draw",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "公开平局",
+        "subtitle": "暂且休兵，先把伤者抬回去。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      }
+    ],
+    "missingLines": [],
+    "unseenSkillBranches": [],
+    "rights": "逐条授权及审批待核",
+    "accepted": false
+  },
+  "pending": [
+    "姓名、势力及小传独立复核",
+    "技能逐分支复核",
+    "身份场独立验收",
+    "立绘授权、分层与卡位验收",
+    "逐句台词、录音授权及听审",
+    "缺录音及文件地址",
+    "技能确认后实际发声、字幕同步与恢复不重播",
+    "Windows 原生实机",
+    "独立终审"
+  ]
+}

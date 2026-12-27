@@ -10,6 +10,7 @@ import {newMatch,encode,restore,submit,checkState,perspective,trySubmit} from ".
 import {rankedFrame,command} from "../engine/kernel.ts";
 import {contestFrame} from "../engine/contest/check.ts";
 import {rankedEntries,rankedPairs} from "../standard/ranked.ts";
+import {caoDecision} from "../tests/cao-pilot.ts";
 import {caiDecision} from "../tests/cai-pilot.ts";
 import {guoDecision} from "../tests/guo-pilot.ts";
 import {windowDecision} from "../tests/window-pilot.ts";
@@ -38,7 +39,7 @@ function trace(scenario,seed,inputs,run){
   const game={mode:"pairs",ranked:{seed,versionKey,scenario:scenario.id,pool},initial:contestFrame(m.state),steps:[]};
   const record={game,initial:rankedFrame(m.state),moves:[]};
   if(versionKey==="msgs-3807-classic")record.cai=[];
-  const decide=s12Runs.get(versionKey)?.decide??rankedDecision;
+  const decide=versionKey==="msgs-3833-classic"?caoDecision:s12Runs.get(versionKey)?.decide??rankedDecision;
   const seen=new Set();
   const stream=pilotSpeech();
   stream.reset(scenario.id,0);

@@ -91,7 +91,7 @@ local instance : Coe Scope Plan := ⟨Scope.toPlan⟩
 def Ranked.versions : List (String × Nat) := [
   ("msgs-4743-classic",35663), ("msgs-4367-classic",33910),
   ("msgs-13237-classic",38562), ("msgs-3670-classic",38095),
-  ("msgs-3807-classic",41430), ("msgs-12409-classic",35968), ("msgs-17464-classic",40681)]
+  ("msgs-3807-classic",41430), ("msgs-12409-classic",35968), ("msgs-17464-classic",40681), ("msgs-3833-classic",41427)]
 
 -- Fixed intersection from H3 ccbddd3. Never repool existing ranked saves.
 def Ranked.s12Keys := ["msgs-3807-classic","msgs-12409-classic","msgs-17464-classic"]

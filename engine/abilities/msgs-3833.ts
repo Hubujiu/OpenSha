@@ -1,3 +1,4 @@
+import {pilotMode} from "../contest/pilot.ts";
 import {closeTo,caoSkills} from "./cao-binding.ts";
 import type {Game} from "../model.ts";
 import {lose} from "../damage.ts";
@@ -19,7 +20,7 @@ const used="msgs-3833-classic/sk-3845",rallied="msgs-3833-classic/sk-3848";
 
 function current(g:Game,d:Request,index:0|1){
   const p=g.players[d.actor];
-  return !!g.scenario.identity && !g.contest && g.result===null && !g.draft &&
+  return pilotMode(g,spCaoRen.versionKey) && g.result===null && !g.draft &&
     g.turn.seat===d.actor && d.seq===g.sequence && d.revision===g.revision &&
     d.skillId===spCaoRen.skillIds[index] && p?.life==="alive" && !!p.general &&
     "versionKey" in p.general && p.general.versionKey===spCaoRen.versionKey && has(p,caoSkills[index].key);
