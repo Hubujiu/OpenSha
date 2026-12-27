@@ -1,0 +1,33 @@
+name: Zhong Yao real Jizhi alternate decline
+on:
+  push:
+    branches: ['dot/zhong-jizhi-decline-real-ci']
+    paths: ['.github/workflows/zhong-jizhi-decline-real.yml']
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 86a59a53fb77b8f9be4a23348cc6d92353aabde2
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Actual legitimate alternative choice in original game
+        run: |
+          git rev-parse HEAD 'HEAD^{tree}'
+          node --experimental-strip-types tools/probe-zhong-jizhi-decline-real.mjs zuoding-decline-wire.json
+          git diff --exit-code HEAD
