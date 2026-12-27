@@ -1,3 +1,4 @@
+import {guo,bique} from "./abilities/guo-binding.ts";
 import {canMuster} from "./abilities/pilot-windows.ts";
 import {musterSkill} from "./abilities/pilot-contract.ts";
 import {pangOptions} from "./abilities/pang-pilot.ts";
@@ -361,6 +362,7 @@ function activeSkills(g: Game, p: Player) {
   const ready = (name: string) => has(p, name) && !g.turn.flags.includes(name);
   if(canMuster(g,p))out.push(musterSkill.key);
   if(p.general?.versionKey===pang && pangOptions(g,p).length)out.push(deathKey);
+  if(g.scenario.identity && p.general?.versionKey===guo && ready(bique) && others.length)out.push(bique);
   if(rongReady(g,p))out.push(rongKey);
   if(grantReady(g,p))out.push(grantKey);
   if (p.general?.versionKey)out.push(...fleetActions(g,p));

@@ -1,3 +1,4 @@
+import {guoEnd,startGuo} from "./abilities/guo-pilot.ts";
 import {pilotPhase} from "./abilities/pilot-windows.ts";
 import {skipDraw} from "./abilities/h2/wurong.ts";
 import { returnSkill } from "./abilities/seizure.ts";
@@ -52,6 +53,7 @@ function begin(g: Game, seat: Seat, extra = false) {
   delete g.players[g.turn.seat].breaches;
   const anchor = g.turn.anchor;
   if(g.players[g.turn.seat].finalBlow)delete g.players[g.turn.seat].finalBlow;
+  startGuo(g);
   delete g.loyalty;
   delete g.raid;
   g.turn = turn(seat, g.turn.number + 1, g.turn.round || 1);
@@ -196,6 +198,7 @@ function phaseBody(g: Game, phase: Phase) {
     case "discard": delete g.raid; resume(g); break;
     case "end":
       if (g.turn.wine) spend(g,"expire");
+      guoEnd(g);
       if(p.general?.versionKey)pilotPhase(g,p,"end");
       break;
   }
@@ -285,6 +288,7 @@ function fork(g: Game): Game {
     ...(g.stratagem?{stratagem:undefined}:{}),
     ...(g.disarms?{disarms:[]}:{}),
     ...(g.raid?{raid:{...g.raid}}:{}),
+    ...(g.guo?{guo:JSON.parse(JSON.stringify(g.guo))}:{}),
     ...(g.loyalty?{loyalty:{window:{...g.loyalty.window},ban:{...g.loyalty.ban,cards:g.loyalty.ban.cards.slice()},
       pending:g.loyalty.pending.map(r=>({...r,targets:r.targets.slice(),responses:r.responses.slice(),invalid:r.invalid.slice()}))}}:{}),
     ...(g.commandHero?{commandHero:{...g.commandHero,...(g.commandHero.shown?{shown:{...g.commandHero.shown}}:{})}}:{}),

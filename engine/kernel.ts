@@ -32,7 +32,8 @@ export function project(g: Game) {
     (q?.kind === "assist" && q.request.kind === "borrow" && q.request.actor === g.turn.seat ||
      q?.kind === "borrow" && q.actor === g.turn.seat) ? 2 : 0;
   const followUps = q?.kind === "pick" ? q.options.flatMap((opt,i) =>
-    opt.steps.some(e=>e.kind === "launch" && e.use.actor === g.turn.seat) ? [i] : []) : [];
+    opt.steps.some(e=>e.kind==="guo" && e.stage==="use" && e.action?.type==="play" &&
+      cardTag(command(e.action))===1 || e.kind === "launch" && e.use.actor === g.turn.seat) ? [i] : []) : [];
   const people = g.players.map((p,i) => {
     requireRule(p.seat === i && p.role != null, "seat index or identity");
     const pending = (q?.kind === "rescue" && q.target === i) ||
@@ -54,12 +55,18 @@ export function project(g: Game) {
   const result = results.findIndex(name => name === g.result);
   const count = q?.kind === "draft" ? g.draft!.pool[q.actor].length :
     q?.kind === "pick" ? q.options.length : q?.kind === "discard" ? q.count : 0;
+  const first=q?.kind==="pick"?q.options[0]?.steps[0]:undefined;
+  const returns=first?.kind==="guo" && first.stage==="return" && q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.card!):[];
   return {
     pilot:{
+      returns:g.guo?.use?[g.guo.use.card]:returns,
       pangCost:death?.target==null?0:death.cost+1,
       tag:death?(death.paid?"pangReply":death.target==null?"pangPay":"pangAim"):
         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="raidPay"?"raidPay":
         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="raidAim"?"raidAim":
+        first?.kind==="guo" && first.stage==="view"?"guoView":
+        g.guo?.bique?(g.guo.bique.names===undefined?"guoGift":"guoRefill"):
+        g.guo?.use?"guoUse":returns.length?"guoReturn":
         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="loyalty"?"loyalty":
         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="pilot"?q.options[0].steps[0].stage:"",
       shown:(g.commandHero?.shown?.card??-1)+1,
@@ -246,7 +253,12 @@ function checkTransfers(before: Frame, next: Frame, c: Command) {
   let sweeping = false;
   const board = locations(before);
   const claims=next.transfers.filter(m=>m.src===trash && category(m.dst)===3);
-  if(claims.length){
+  if(claims.length && before.pilot.tag==="guoReturn"){
+    requireRule(before.people[before.actor].general==="msgs-17464-classic" && before.phase===5 &&
+      before.prompt===2 && c.kind===0 && before.count===before.pilot.returns.length+1 &&
+      next.transfers.length===1 && claims[0].id===before.pilot.returns[c.choice] &&
+      claims[0].dst===hand(before.owner),"invalid Zhongchun receipt");
+  }else if(claims.length){
     const others=before.people.map((_,i)=>i).filter(i=>i!==before.owner &&
       before.people[i].life===0 && !before.pilot.aims.includes(i));
     const recipient=c.choice && c.choice%2===0?others[c.choice/2-1]:before.owner;
@@ -398,8 +410,13 @@ export function certify(before: Frame, next: Frame, c: Command) {
   }
   closePhase(before,next,c);
   const k = cardTag(c);
+  const usingReturn=before.pilot.tag==="guoUse" && c.kind===0 && c.choice+1<before.count;
+  const returned=before.pilot.returns[0];
+  if(usingReturn)requireRule(before.phase===5 && before.owner===before.actor &&
+    next.transfers.some(m=>m.id===returned && m.src===hand(before.owner) && m.dst===2),"return payment");
   let debits:number[] = [];
-  if (c.kind === 2 && k === 3 && !(before.usage.drank && atlasMultiple(before,before.people[c.actor],c.costs))) debits = [0];
+  if(usingReturn && catalog[returned][6]===3)debits=[0];
+  else if (c.kind === 2 && k === 3 && !(before.usage.drank && atlasMultiple(before,before.people[c.actor],c.costs))) debits = [0];
   else if (c.kind === 2 && k === 1 || c.kind === 6 && before.slashReply === 1)
     debits = [extended(before,c) ? 2 : 1];
   else if (c.kind === 0 && before.followUps.includes(c.choice) || c.kind === 6 && before.slashReply === 2)

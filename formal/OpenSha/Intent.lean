@@ -345,6 +345,8 @@ def activate (s : Frame) (p : Person) (name : String) :=
     (if name = "木牛流马" then p.treasure && !p.hand.isEmpty
      else (name == "msgs-3670-classic/sk-3676" && p.general == "msgs-3670-classic" &&
        s.actor == s.owner && !s.pilot.spent && s.people.any (fun t => t.life == 0 && t.equipment.length < 5)) ||
+       (name == "msgs-17464-classic/sk-17496" && p.general == "msgs-17464-classic" &&
+        has p name && s.actor == s.owner && (s.people.filter (·.life == 0)).length > 1) ||
        (name == "msgs-13237-classic/sk-13244" && p.general == "msgs-13237-classic" &&
        s.actor == s.owner && (s.people.filter (·.life == 0)).length > 1) ||
        (name == "msgs-2200-classic/sk-2202" && p.general == "msgs-2200-classic" &&
@@ -381,6 +383,8 @@ def debits (s : Frame) (c : Command) : List Nat :=
   else if (c.kind = 2 ∧ k = 1) ∨ (c.kind = 6 ∧ s.slashReply = 1) then
     let unlim := (s.people[s.owner]?.map (fun p => extended s p c)).getD false
     [if unlim then 2 else 1]
+  else if c.kind = 0 ∧ s.pilot.tag = "guoUse" ∧ c.choice+1 < s.count ∧
+      s.pilot.returns.any (fun i => tag (Deck.face i) == 3) then [0]
   else if (c.kind = 0 ∧ c.choice ∈ s.followUps) ∨ (c.kind = 6 ∧ s.slashReply = 2) then [3]
   else []
 

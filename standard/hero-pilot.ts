@@ -1,5 +1,6 @@
 import {commandHero,commandSkills,loyalty,raid} from "../engine/abilities/pilot-contract.ts";
 import {pang,pangSkills} from "../engine/abilities/msgs-2200.ts";
+import {guo,guoSkills} from "../engine/abilities/guo-binding.ts";
 import {rongSkills,zhangNi} from "../engine/abilities/rong-binding.ts";
 import type {General,Scenario} from "../engine/cards.ts";
 import {pilotRoster} from "../engine/generated.ts";
@@ -13,6 +14,7 @@ import {identity} from "./identity.ts";
 // A catalog entry alone does not make a version playable. No legacy aliases.
 export const pilotRegistry=heroRegistry([
   {versionKey:pang,name:"SP庞德",version:"经典"},
+  {versionKey:guo,name:"谋郭攸之",version:"经典"},
   {versionKey:"msgs-4743-classic",name:"王濬",version:"经典"},
   {versionKey:"msgs-4367-classic",name:"裴秀",version:"经典"},
   {versionKey:"msgs-3670-classic",name:"羊祜",version:"经典"},
@@ -23,6 +25,7 @@ export const pilotRegistry=heroRegistry([
 
 const active=new Map<string,readonly string[]>([
   [raid.versionKey,[raid.key]],
+  [guo,guoSkills.map(s=>s.key)],
   [loyalty.versionKey,[loyalty.key]],
   [commandHero,commandSkills.map(s=>s.key)],
   [pang,pangSkills.map(s=>s.key)],
@@ -46,6 +49,7 @@ function pilotGeneral(versionKey:string):General {
 export function pilotIdentity(count=5,versionKey:string=wangJun.versionKey,rulePack?:string):Scenario {
   const base=identity(count),config=base.identity!;
   if(standardPilot(versionKey) && rulePack!==undefined)throw Error("Command pilot requires standard rules");
+  if(versionKey===guo && (count!==5 || rulePack!==undefined))throw Error("Only standard five-seat pilot supported");
   if(versionKey===pang){
     if(count!==5 || rulePack!==undefined)throw Error("Only standard five-seat pilot supported");
     rulePack=pangPack();

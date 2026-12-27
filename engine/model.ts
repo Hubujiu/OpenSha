@@ -245,6 +245,7 @@ export type Effect =
   | import("./abilities/loyalty-window.ts").LoyaltyEffect
   | import("./abilities/pilot-windows.ts").PilotEffect
   | import("./abilities/pang-pilot.ts").DeathChoice
+  | import("./abilities/guo-pilot.ts").GuoStep
   | import("./abilities/rong.ts").RongChoice
   | { kind:"grantCommit"; actor:Seat; cards:number[] }
   | { kind: "fleetCommit"; actor:Seat; name:string; targets:Seat[] }
@@ -299,6 +300,7 @@ export type GameEvent = EventData & { seq: number; turn: number };
 
 export interface Game {
   raid?:import("./abilities/raid-window.ts").RaidState;
+  guo?:import("./abilities/msgs-17464.ts").GuoState;
   loyalty?:import("./abilities/loyalty-window.ts").LoyaltyState;
   commandHero?:import("./abilities/msgs-3670.ts").Command;
   rongResult?:{target:number;branch:string};

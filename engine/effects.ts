@@ -1,5 +1,6 @@
 import {raidStep} from "./abilities/raid-window.ts";
 import {scheduleRaid} from "./use.ts";
+import {resolveGuo} from "./abilities/guo-pilot.ts";
 import {resolveLoyalty} from "./abilities/loyalty-window.ts";
 import {pilotStep} from "./abilities/pilot-windows.ts";
 import {resolvePang} from "./abilities/pang-pilot.ts";
@@ -163,6 +164,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "loyalty": case "collectSlash":resolveLoyalty(g,e);break;
     case "pilot": pilotStep(g,e); break;
     case "deathChoice": resolvePang(g,e); break;
+    case "guo": resolveGuo(g,e); break;
     case "rong": resolveRong(g,e); break;
     case "grantCommit": commitGrant(g,e.actor,e.cards); break;
     case "fleetCommit": commitFleet(g,e); break;

@@ -154,6 +154,7 @@ structure Pilot where
   boost : Bool := false
   banned : List Nat := []
   slash : List Nat := []
+  returns : List Nat := []
   dodges : List Nat := []
   aims : List Nat := []
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq

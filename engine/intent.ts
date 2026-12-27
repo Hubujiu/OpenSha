@@ -1,3 +1,4 @@
+import {guo,bique} from "./abilities/guo-binding.ts";
 import {commandHero,musterSkill,loyalty} from "./abilities/pilot-contract.ts";
 import {deathKey,pang} from "./abilities/msgs-2200.ts";
 import {rongKey,zhangNi} from "./abilities/rong-binding.ts";
@@ -135,6 +136,7 @@ function activate(s: Frame, p: Person, name: string) {
       return distanceQuery(s.book,v,s.actor,t,base)<=(catalog[weapon(p)??-1]?.[5]??1);
     });
   }
+  if(name===bique)return has(p,name) && p.general===guo && s.actor===s.owner && s.people.some(t=>t!==p && t.life===0);
   if(name===rongKey)return p.general===zhangNi && s.actor===s.owner && s.people.some(t=>t!==p && t.life===0);
   if(name===grantKey){
     if(p.general!==peiXiu.versionKey || s.actor!==s.owner)return false;

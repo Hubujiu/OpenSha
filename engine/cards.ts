@@ -105,6 +105,8 @@ export function checkScenario(s: Scenario) {
     if(!pilot && h.versionKey===undefined)continue;
     if(standardPilot(h.versionKey) && s.rulePack!==undefined)
       throw new Error("Command pilot requires standard rules");
+    if(h.versionKey==="msgs-17464-classic" && (s.seats.length!==5 || s.rulePack!==undefined))
+      throw new Error("Guo requires standard five-seat identity");
     if(h.versionKey===pang && (s.seats.length!==5 || s.rulePack!==pangPack()))
       throw new Error("SP Pang De requires the exact riding rule");
     if(h.versionKey==="msgs-13237-classic" && book.rules.some(r=>
