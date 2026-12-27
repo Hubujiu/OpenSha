@@ -47,15 +47,21 @@ def attachment (n : Nat) (m : Move) : Prop :=
 
 instance (n : Nat) (m : Move) : Decidable (attachment n m) := by unfold attachment; infer_instance
 
+-- The transition's inventory gate must authorize the one named physical
+-- price. This is only a structural route, not independently legal payment.
+def topPayment (m : Move) : Prop := m.dst = 0 ∧ (kind m.src = 3 ∨ kind m.src = 4) ∧ m.bottom = false
+
+instance (m : Move) : Decidable (topPayment m) := by unfold topPayment; infer_instance
+
 def valid (n : Nat) (b : Array Nat) (m : Move) : Bool :=
   b[m.id]? == some m.src && m.src != m.dst &&
   (decide (m.src < 3+4*n ∧ m.dst < 3+4*n) &&
-   decide (path.code.eval [kind m.src, kind m.dst] = 1 ∨ (m.src = 1 ∧ kind m.dst = 3 ∧ m.bottom = false)) ||
+   decide (path.code.eval [kind m.src, kind m.dst] = 1 ∨ (m.src = 1 ∧ kind m.dst = 3 ∧ m.bottom = false) ∨ topPayment m) ||
    decide (attachment n m))
 
 def Legal (n : Nat) (b : Array Nat) (m : Move) : Prop :=
   b[m.id]? = some m.src ∧ m.src ≠ m.dst ∧ ((m.src < 3+4*n ∧ m.dst < 3+4*n ∧
-    (Path (kind m.src) (kind m.dst) ∨ recovery m)) ∨ attachment n m)
+    (Path (kind m.src) (kind m.dst) ∨ recovery m ∨ topPayment m)) ∨ attachment n m)
 
 theorem valid_iff (n : Nat) (b : Array Nat) (m : Move) :
     valid n b m = true ↔ Legal n b m := by

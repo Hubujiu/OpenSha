@@ -153,9 +153,16 @@ theorem physical_or_spear {s : Frame} {p : Person} {c : Command}
     simp [h,ok.1.1.1,ok.1.1.2,ok.1.2,ok.2]
   · contradiction
 
+def huomoMaterial (s : Frame) (p : Person) (c : Command) : Bool :=
+  c.choice == 2658 && c.actor == s.actor && p.general == "msgs-2593-classic" &&
+    (match c.costs with
+      | [id] => id < Deck.table.size && (Deck.card id).family != 0 && (Deck.card id).suit % 2 == 0 &&
+        (p.hand.contains id || p.equipment.contains id)
+      | _ => false)
+
 def material (s : Frame) (p : Person) (c : Command) :=
   ordinaryMaterial s p c || (p.general == "msgs-2468-classic" &&
-    Yizan.paid s.actor s.pilot.longyuan (p.hand ++ p.equipment) c)
+    Yizan.paid s.actor s.pilot.longyuan (p.hand ++ p.equipment) c) || huomoMaterial s p c
 
 def atlasRank : List Nat → Nat
   | [i] => (Deck.card i).rank
@@ -461,7 +468,8 @@ def cardOrSkill (s : Frame) (p : Person) (c : Command) : Bool :=
       (policy s c && bounds s p c) && material s p c && decide (shape.code.eval (shapeArgs s p c) = 1) && targets s c
   | 3 => policy s c && recast s p c
   | 6 => sunLiuUnblocked s c && unblockedHand s p c && (policy s c && (bounds s p c && (!(s.borrowUse || s.demand == 3 || s.demand == 4) || permitted s p c))) && material s p c &&
-    decide (reply.code.eval [s.demand,tag (effective c),s.actor,s.patient] = 1)
+    decide (reply.code.eval [s.demand,tag (effective c),s.actor,s.patient] = 1) &&
+    (c.choice != 2658 || !s.borrowUse || (s.pilot.huomoDemand == 3 && s.pilot.huomoTarget > 0 && allows s c 1 s.actor (s.pilot.huomoTarget-1)))
   | _ => false
 
 def check (s : Frame) (c : Command) : Bool :=

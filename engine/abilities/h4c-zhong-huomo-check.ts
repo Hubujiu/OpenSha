@@ -25,6 +25,9 @@ export function huomoPrice(s:Frame,c:Command,m:Frame["transfers"][number]){
   return m.id===id&&m.src===(p.hand.includes(id)?hand(c.actor):gear(c.actor))&&m.dst===deck&&!m.bottom;
 }
 export function huomoLedger(s:Frame,t:Frame,c:Command){
+  const old=s.flags.filter(f=>f.startsWith("huomo/")),now=t.flags.filter(f=>f.startsWith("huomo/"));
+  const expected=t.turn!==s.turn?[]:c.choice===2658?[...old,budget(c.actor,c.name)]:old;
+  if(new Set(old).size!==old.length||now.length!==expected.length||now.some((f,i)=>f!==expected[i]))return false;
   if(s.pilot.huomoActive.length>1||t.pilot.huomoActive.length>1||t.pilot.huomoIssued.length>1||t.pilot.huomoClosed.length>1||s.pilot.huomoResolved.length>1||t.pilot.huomoResolved.length>1)return false;
   let active:HuomoReceipt|undefined=s.pilot.huomoActive[0],resolved=s.pilot.huomoResolved[0];
   if(resolved!==undefined&&(!active||slash(active.name)||resolved!==active.token))return false;

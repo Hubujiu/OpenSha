@@ -1,4 +1,4 @@
-import OpenSha.Intent
+import OpenSha.Huomo
 
 namespace OpenSha.Inventory
 open Routing
@@ -58,7 +58,7 @@ theorem correct {s : Frame} (safe : s.Safe) {i z : Nat} (h : (i,z) ∈ zones s) 
 
 def payment (c : Command) (ms : List Move) (id : Nat) :=
   ((ms.find? (fun m => m.id == id)).map Move.dst) ==
-    some (if c.kind = 2 ∨ c.kind = 6 then 2 else 1)
+    some (if c.choice = 2658 then 0 else if c.kind = 2 ∨ c.kind = 6 then 2 else 1)
 
 def dealOrder (s : Frame) :=
   (List.range s.people.length).flatMap fun i =>
@@ -75,8 +75,11 @@ def pileScoped (s : Frame) (m : Move) : Bool :=
   (decide (m.src < 43) || permitsPile s (m.src-43) m.id) &&
   (decide (m.dst < 43) || permitsPile s (m.dst-43) m.id)
 
+def moveScoped (s : Frame) (c : Command) (m : Move) : Bool :=
+  pileScoped s m && (!decide (topPayment m) || Huomo.price s c m)
+
 def paid (s t : Frame) (c : Command) : Bool :=
-  c.costs.all (payment c t.transfers) && t.transfers.all (pileScoped s) &&
+  c.costs.all (payment c t.transfers) && t.transfers.all (moveScoped s c) &&
   (run s.people.length (board s) t.transfers == some (board t)) &&
   (if s.prompt = 1 then
     if t.prompt = 1 then t.transfers.isEmpty
@@ -85,7 +88,7 @@ def paid (s t : Frame) (c : Command) : Bool :=
 
 structure Paid (s t : Frame) (c : Command) : Prop where
   bills : ∀ i ∈ c.costs, payment c t.transfers i = true
-  scopes : ∀ m ∈ t.transfers, pileScoped s m = true
+  scopes : ∀ m ∈ t.transfers, moveScoped s c m = true
   moves : Transfers s.people.length (board s) t.transfers (board t)
   deal : s.prompt = 1 →
     if t.prompt = 1 then t.transfers = []
@@ -106,7 +109,7 @@ theorem paid_iff (s t : Frame) (c : Command) : paid s t c = true ↔ Paid s t c 
 
 theorem payment_found {s t : Frame} {c : Command} {id : Nat}
     (paid : Paid s t c) (cost : id ∈ c.costs) :
-    ∃ m ∈ t.transfers, m.id = id ∧ m.dst = if c.kind = 2 ∨ c.kind = 6 then 2 else 1 := by
+    ∃ m ∈ t.transfers, m.id = id ∧ m.dst = if c.choice = 2658 then 0 else if c.kind = 2 ∨ c.kind = 6 then 2 else 1 := by
   have ok := paid.bills _ cost
   unfold payment at ok
   cases h : t.transfers.find? (fun m => m.id == id) with

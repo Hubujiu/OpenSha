@@ -90,8 +90,14 @@ def finalLedger (s t : Frame) (active : Option HuomoReceipt) : Bool :=
        (slash h.name || t.result != 0 || now == some h.token) &&
        t.pilot.huomoActive.isEmpty && t.pilot.huomoResolved.isEmpty)
 
+def budgetMatches (s t : Frame) (c : Command) : Bool :=
+  let old := s.flags.filter (·.startsWith "huomo/")
+  let now := t.flags.filter (·.startsWith "huomo/")
+  let expected := if t.turn != s.turn then [] else if c.choice == 2658 then old ++ [budget c.actor c.name] else old
+  decide old.Nodup && now == expected
+
 def ledgerMatches (s t : Frame) (c : Command) : Bool :=
-  s.pilot.huomoActive.length <= 1 && s.pilot.huomoResolved.length <= 1 &&
+  budgetMatches s t c && s.pilot.huomoActive.length <= 1 && s.pilot.huomoResolved.length <= 1 &&
     (if c.choice == 2658 then
       source s c && s.pilot.huomoResolved.isEmpty &&
       (match t.transfers.filter (price s c), t.pilot.huomoIssued with
@@ -113,6 +119,18 @@ def deckRun (paid : Routing.Move) : Piles.Piles → List Routing.Move → Option
 def deckMatches (s t : Frame) (c : Command) : Bool :=
   match t.transfers.filter (price s c) with
   | [m] => t.initialOrder.isEmpty &&
+    deckRun m ⟨s.draw.reverse,s.discard.reverse,false⟩ t.transfers ==
+      some ⟨t.draw.reverse,t.discard.reverse,false⟩
+  | _ => false
+
+-- Candidate route witness only. Inventory checks the source and ledgerMatches
+-- binds the same receipt to the exact command before Kernel accepts.
+def deckFromIssued (s t : Frame) : Bool :=
+  match t.pilot.huomoIssued with
+  | [h] =>
+    let m : Routing.Move := ⟨h.cost,h.src,0,false⟩
+    (t.transfers.filter (· == m)) == [m] &&
+    t.initialOrder.isEmpty &&
     deckRun m ⟨s.draw.reverse,s.discard.reverse,false⟩ t.transfers ==
       some ⟨t.draw.reverse,t.discard.reverse,false⟩
   | _ => false

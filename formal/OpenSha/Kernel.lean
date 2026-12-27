@@ -154,7 +154,7 @@ def extraReceipts (c : Command) : List Conversions.Receipt :=
     then Yizan.receipts c else []
 
 def inUse (s : Frame) (c : Command) :=
-  (s.receipts ++ extraReceipts c) ++ Conversions.issue c.kind c.name c.costs
+  if c.choice == 2658 then s.receipts else (s.receipts ++ extraReceipts c) ++ Conversions.issue c.kind c.name c.costs
 
 def renFlip (s : Frame) (c : Command) (p : Person) :=
   s.pilot.tag == "jushou" && s.prompt == 2 && s.phase == 5 && s.count == 2 &&
@@ -321,9 +321,11 @@ def supplyTargetsMatch (s : Frame) (e : Entry) : Bool :=
 def receiptsB (s : Frame) (e : Entry) :=
   if supplyUse s e then
     Conversions.advance s.receipts 2 "兵粮寸断" [s.pilot.supplyCard-1] (e.next.transfers.drop 1)
+  else if e.action.choice == 2658 then Conversions.advance s.receipts 0 "" [] e.next.transfers
   else Conversions.advance (s.receipts ++ extraReceipts e.action) e.action.kind e.action.name e.action.costs e.next.transfers
 
 def reclaim (s t : Frame) : Bool :=
+  if Huomo.deckFromIssued s t then true else
   if supplyRoute s t then true else
   let xs := t.transfers.filter (fun m => m.src == 1)
   let guo := s.pilot.tag == "guoReturn" && s.generals[s.actor]? == some "msgs-17464-classic" &&
@@ -403,7 +405,7 @@ def accepts (s : Frame) (e : Entry) : Bool :=
   Intent.debitOK s e.next e.action && Inventory.paid s e.next e.action && advances s e.next e.action &&
   decide (Closing.Required s e.next e.action) && decide (Closing.Remembers s e.next e.action) &&
   Verdict.check s e.next && e.next.check && decide (Extends s e) && decide (Issued s e) &&
-  decide (e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true ∧ sunLiuMatches s e.next e.action = true ∧ Chen.ledgerMatches s e.next e.action = true)
+  decide (e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true ∧ sunLiuMatches s e.next e.action = true ∧ Chen.ledgerMatches s e.next e.action = true ∧ Huomo.ledgerMatches s e.next e.action = true)
 
 def commit (s : Frame) (e : Entry) : Frame := if accepts s e then e.next else s
 
@@ -431,7 +433,7 @@ structure Transition (s : Frame) (e : Entry) : Prop where
   valid : e.next.Safe
   extensions : Extends s e
   issued : Issued s e
-  converts : e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true ∧ sunLiuMatches s e.next e.action = true ∧ Chen.ledgerMatches s e.next e.action = true
+  converts : e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true ∧ sunLiuMatches s e.next e.action = true ∧ Chen.ledgerMatches s e.next e.action = true ∧ Huomo.ledgerMatches s e.next e.action = true
 
 theorem accepts_iff (s : Frame) (e : Entry) : accepts s e = true ↔ Transition s e := by
   simp only [accepts, advances, Bool.and_eq_true, authorizes_iff, Selection.check_iff, Inventory.paid_iff,deckOrder_iff, decide_eq_true_eq, advance_iff,
@@ -476,7 +478,7 @@ theorem no_teleport {s : Frame} {e : Entry} {i a b : Nat} (safe : s.Safe)
 theorem charged_cards_move {s : Frame} {e : Entry} {i : Nat}
     (ok : accepts s e) (cost : i ∈ e.action.costs) :
     ∃ m ∈ e.next.transfers, m.id = i ∧
-      m.dst = if e.action.kind = 2 ∨ e.action.kind = 6 then 2 else 1 :=
+      m.dst = if e.action.choice = 2658 then 0 else if e.action.kind = 2 ∨ e.action.kind = 6 then 2 else 1 :=
   Inventory.payment_found ((accepts_iff _ _).mp ok).transfers cost
 
 theorem reject_preserves (s : Frame) (e : Entry) (invalid : ¬Transition s e) :

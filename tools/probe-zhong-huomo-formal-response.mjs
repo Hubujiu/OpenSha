@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import {writeFileSync} from "node:fs";
 const witness=[];
+let carry;
 import {newMatch,chooseBotAction,submit,trySubmit,perspective,restore,encode,checkState} from "../engine/index.ts";
 import {project,command,certify} from "../engine/kernel.ts";
 import {responses} from "../engine/rules.ts";
@@ -64,6 +65,7 @@ for(let seed=1;seed<=128;seed++){
    steps++;
    const next=project(m.state),cmd=command(a);
    if(witness.length===0||before.pilot.huomoActive.length||next.pilot.huomoIssued.length||next.pilot.huomoClosed.length)witness.push({seed,before,action:cmd,next});
+   if(!carry&&cmd.choice!==2658&&before.turn===next.turn&&before.flags.some(f=>f.startsWith("huomo/"))){carry={seed,before,action:cmd,next};witness.push(carry);}
    if(samples.onlyPass?.seed===seed&&samples.onlyPass.revision===g.revision){assert.equal(a.type,"pass");assert.deepEqual(next.pilot.huomoIssued,[]);assert.deepEqual(next.pilot.huomoEffects,[]);assert.ok(!m.state.events.filter(e=>e.seq>g.sequence).some(e=>e.sourceId===via));}
    if(h){
      const r=next.pilot.huomoIssued[0];assert.ok(r);assert.equal(r.actor,a.actor);assert.equal(r.name,a.as);assert.equal(r.mode,q.kind);assert.equal(r.target,q.kind==="evade"?q.actor:q.target);
@@ -129,6 +131,11 @@ for(const [label,change] of [
  ["borrow-target-zero",x=>x.before.pilot.huomoTarget=0],
  ["borrow-issue-target",x=>x.next.pilot.huomoIssued[0].target=(x.next.pilot.huomoIssued[0].target+1)%x.next.people.length]
 ]){const a=structuredClone(borrow);change(a);negative.push({label,pair:a});}
+assert.ok(carry);
+for(const [label,change] of [
+ ["budget-remove",x=>x.next.flags=x.next.flags.filter(f=>!f.startsWith("huomo/"))],
+ ["budget-forge",x=>x.next.flags.push("huomo/99/杀")]
+]){const a=structuredClone(carry);change(a);assert.throws(()=>certify(a.before,a.next,a.action));negative.push({label,pair:a});}
 const fields=["huomoDemand","huomoTarget","huomoNeed","huomoActive","huomoIssued","huomoClosed","huomoHits","huomoEffects","huomoResolved"];
 const wire=[ordinary.before,ordinary.next,sample.before,sample.next,borrow.before,borrow.next];
 const missing=[];

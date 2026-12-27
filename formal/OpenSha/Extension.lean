@@ -40,16 +40,20 @@ theorem receipt_origin {s t : Frame} {es : List Entry} {r : Conversions.Receipt}
           · exact .inl prev
           · have id := List.cons.inj issued.2
             exact .inr ⟨e,List.mem_cons_self,s,step,.inr (.inr ⟨yes,id.1.symm,(Conversions.single_cost issued.1).2.2.2⟩)⟩
-        · rcases Conversions.origin first with prev|issued
-          · rcases List.mem_append.mp prev with old|pair
-            · exact .inl old
-            · unfold extraReceipts at pair
-              split at pair
-              · rename_i h
-                simp only [Bool.and_eq_true, beq_iff_eq] at h
-                exact .inr ⟨e,List.mem_cons_self,s,step,.inr (.inl ⟨h.1.2,h.2,pair⟩)⟩
-              · contradiction
-          · exact .inr ⟨e,List.mem_cons_self,s,step,.inl (Conversions.single_cost issued.1)⟩
+        · split at first
+          · rcases Conversions.origin first with prev|issued
+            · exact .inl prev
+            · cases issued.2
+          · rcases Conversions.origin first with prev|issued
+            · rcases List.mem_append.mp prev with old|pair
+              · exact .inl old
+              · unfold extraReceipts at pair
+                split at pair
+                · rename_i h
+                  simp only [Bool.and_eq_true, beq_iff_eq] at h
+                  exact .inr ⟨e,List.mem_cons_self,s,step,.inr (.inl ⟨h.1.2,h.2,pair⟩)⟩
+                · contradiction
+            · exact .inr ⟨e,List.mem_cons_self,s,step,.inl (Conversions.single_cost issued.1)⟩
       · exact .inr ⟨entry,List.mem_cons_of_mem _ h,w⟩
     · cases ok
 
