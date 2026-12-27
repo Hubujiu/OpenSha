@@ -1,0 +1,241 @@
+{
+  "unit_key": "msgs-4073",
+  "versionKey": "msgs-4073-classic",
+  "name": "杨仪",
+  "owner": "H1",
+  "batch": "C16 / 11",
+  "version": "经典",
+  "faction": "蜀",
+  "sex": "男",
+  "hp": 3,
+  "maxHp": 3,
+  "claim": "5c5c0f422e636fbde7b6ea9505e1759597a38881",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "source": "https://wiki.biligame.com/msgs/杨仪",
+  "revision": 27293,
+  "sourceUrl": "https://wiki.biligame.com/msgs/?curid=4073",
+  "sourceHtmlSha256": "7ced94d14c26b9060af978304324f52fd9edd3935f4cb12aa9d7ba9ad8013b59",
+  "targetModes": {
+    "identity": "身份 fa-check，四人隔离试点",
+    "ranked": "未列排位，无赛季资格证据，关闭",
+    "enabled": []
+  },
+  "history": "北伐军行进时，杨仪负责分派部伍和筹划粮秣。诸葛亮病逝后，他主持撤军，与魏延的矛盾却在归途中激化。",
+  "historyKind": "史事取材，原创叙述",
+  "skills": [
+    {
+      "skillId": "sk-4074",
+      "title": "度断",
+      "source": "https://wiki.biligame.com/msgs/度断",
+      "revision": 38842,
+      "role": "printed",
+      "cases": [
+        "[msgs-4073-classic-sk-4074] 度断 recast, draw and immunity or compulsory discard and no dodge"
+      ],
+      "identityEvent": true,
+      "playback": "缺音频，未验证"
+    },
+    {
+      "skillId": "sk-4075",
+      "title": "共损",
+      "source": "https://wiki.biligame.com/msgs/共损",
+      "revision": 8320,
+      "role": "printed",
+      "cases": [
+        "[msgs-4073-classic-sk-4075] 共损 exact payment, declaration, bilateral hand lock, expiry and death"
+      ],
+      "identityEvent": false,
+      "playback": "缺音频，未验证"
+    }
+  ],
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-4073-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "选将后首次公开",
+      "workOrder": "msgs-4073-classic-intro",
+      "subtitle": "今日脚程，都记在这张图上。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4073-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "阵亡确认",
+      "workOrder": "msgs-4073-classic-death",
+      "subtitle": "一生筹算，竟无自己的归路……",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4073-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "获胜名单确认",
+      "workOrder": "msgs-4073-classic-win",
+      "subtitle": "点过诸营，人马尽在。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4073-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "落败名单确认",
+      "workOrder": "msgs-4073-classic-loss",
+      "subtitle": "这口气，我到底咽不下。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4073-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "终局平局",
+      "workOrder": "msgs-4073-classic-draw",
+      "subtitle": "两军各退一舍，省些粮草。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4073-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-4074"
+      },
+      "trigger": "度断公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-4073-classic-sk-4074",
+      "subtitle": "改一道军令，便换一种收场。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4073-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-4075"
+      },
+      "trigger": "共损公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-4073-classic-sk-4075",
+      "subtitle": "我先立约，你也得守。",
+      "approved": false,
+      "take": 1
+    }
+  ],
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:杨仪-经典形象.jpg",
+    "handoffSha256": "6c024973730ae67430e163138e1ea1e3241979d6e8149f52f06884912212bb96",
+    "referenceSha256": "6c024973730ae67430e163138e1ea1e3241979d6e8149f52f06884912212bb96",
+    "referenceBasis": "仅据 #19 文件交接摘要，未重取原图或核验改编权",
+    "license": "未取得改编分发权",
+    "portrait": null,
+    "layers": null,
+    "slot112x160": null,
+    "comparison": "未执行"
+  },
+  "recording": {
+    "authorized": false,
+    "files": [],
+    "clarity": "未试听",
+    "eventPlayback": "缺真实配音。来源、取消、隐私及读档不重播未作音频实测。"
+  },
+  "module": "engine/abilities/h111b.ts",
+  "test": "tests/h111b.test.ts",
+  "proof": "formal/H111B.lean",
+  "evidence": "../H1-11.md",
+  "evidenceCommit": "cca123ce8eeb1d4036553c1f2c0ef4c6b8cd0b5a",
+  "trial": {
+    "versionKey": "msgs-4073-classic",
+    "seed": 0,
+    "owner": 2,
+    "steps": 174,
+    "result": "反贼",
+    "events": [
+      {
+        "at": 7,
+        "seq": 19,
+        "versionKey": "msgs-4073-classic",
+        "skillId": "sk-4074",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 21,
+        "seq": 53,
+        "versionKey": "msgs-4073-classic",
+        "skillId": "sk-4074",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 36,
+        "seq": 87,
+        "versionKey": "msgs-4073-classic",
+        "skillId": "sk-4074",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 46,
+        "seq": 119,
+        "versionKey": "msgs-4073-classic",
+        "skillId": "sk-4074",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 119,
+        "seq": 293,
+        "versionKey": "msgs-4073-classic",
+        "skillId": "sk-4074",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 131,
+        "seq": 328,
+        "versionKey": "msgs-4073-classic",
+        "skillId": "sk-4074",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 139,
+        "seq": 350,
+        "versionKey": "msgs-4073-classic",
+        "skillId": "sk-4074",
+        "sourceId": "printed",
+        "branchId": "base"
+      }
+    ],
+    "saveSha256": "dc723399b35a6a1faeb8e83551f0931c7ccca7101f4edb691fbe6ddeff36783d",
+    "traceSha256": "cd507fdd174eeae1992099e16d8342ad79bd3f2e436397188fae69243b23341e"
+  },
+  "restore": "首次技能事件所在指令后与终局分别 encode / restore，完整状态相等，错场景拒绝",
+  "lean": "rules verify 四人经典身份局通过，仅核公开规则及内核账，不证明全部技能语义",
+  "pending": "度断重铸后选对方摸两张，此杀无效。弃牌分支和共损全入口限制及强制弃牌审计待接。",
+  "integrated": "隔离试验，未注册",
+  "independent_review": "待复核",
+  "approved": false
+}

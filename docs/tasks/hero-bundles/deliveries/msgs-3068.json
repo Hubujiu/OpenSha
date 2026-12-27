@@ -1,0 +1,313 @@
+{
+  "unit_key": "msgs-3068",
+  "versionKey": "msgs-3068-classic",
+  "name": "鲍三娘",
+  "owner": "H1",
+  "batch": "C16 / 11",
+  "version": "经典",
+  "faction": "蜀",
+  "sex": "女",
+  "hp": 3,
+  "maxHp": 3,
+  "claim": "5c5c0f422e636fbde7b6ea9505e1759597a38881",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "source": "https://wiki.biligame.com/msgs/鲍三娘",
+  "revision": 37603,
+  "sourceUrl": "https://wiki.biligame.com/msgs/鲍三娘?action=view",
+  "sourceHtmlSha256": "5a12146537f92c817c62520387f45907c0b22911b8a89edca30e2d8904b8bd38",
+  "targetModes": {
+    "identity": "身份 fa-check，四人隔离试点",
+    "ranked": "未列排位，无赛季资格证据，关闭",
+    "enabled": []
+  },
+  "history": "民间故事把鲍三娘写作武艺出众的女子，与关索在比武中相识。这里写她随军巡城，听见街头有人评说当日胜负，便把马缰递给随从，又走回校场。",
+  "historyKind": "演义或传说取材，原创场景",
+  "skills": [
+    {
+      "skillId": "sk-3069",
+      "title": "姝勇",
+      "source": "https://wiki.biligame.com/msgs/姝勇",
+      "revision": 38825,
+      "role": "printed",
+      "cases": [
+        "[msgs-3068-classic-sk-3069] 姝勇 actual uses and responses, round reset and hidden hand"
+      ],
+      "identityEvent": true,
+      "playback": "缺音频，未验证"
+    },
+    {
+      "skillId": "sk-3070",
+      "title": "许身",
+      "source": "https://wiki.biligame.com/msgs/许身",
+      "revision": 36529,
+      "role": "printed",
+      "cases": [
+        "[msgs-3068-classic-sk-3070] 许身 limited cost and healer-only grant, duplicate skill draws three"
+      ],
+      "identityEvent": true,
+      "playback": "缺音频，未验证"
+    },
+    {
+      "skillId": "sk-3071",
+      "title": "镇南",
+      "source": "https://wiki.biligame.com/msgs/镇南",
+      "revision": 36530,
+      "role": "printed",
+      "cases": [
+        "[msgs-3068-classic-sk-3071] 镇南 strict target count at first target, cost and decline"
+      ],
+      "identityEvent": false,
+      "playback": "缺音频，未验证"
+    },
+    {
+      "skillId": "sk-16263",
+      "title": "武圣",
+      "source": "https://wiki.biligame.com/msgs/武圣/鲍三娘",
+      "revision": 38947,
+      "role": "derived",
+      "cases": [
+        "[msgs-3068-classic-sk-16263] 武圣 only granted seat may turn a red card into slash"
+      ],
+      "identityEvent": false,
+      "playback": "缺音频，未验证"
+    },
+    {
+      "skillId": "sk-16264",
+      "title": "当先",
+      "source": "https://wiki.biligame.com/msgs/当先/鲍三娘",
+      "revision": 36308,
+      "role": "derived",
+      "cases": [
+        "[msgs-3068-classic-sk-16264] 当先 inserts play before prepare only once"
+      ],
+      "identityEvent": false,
+      "playback": "缺音频，未验证"
+    },
+    {
+      "skillId": "sk-16265",
+      "title": "制蛮",
+      "source": "https://wiki.biligame.com/msgs/制蛮/鲍三娘",
+      "revision": 36309,
+      "role": "derived",
+      "cases": [
+        "[msgs-3068-classic-sk-16265] 制蛮 optional prevention obtains only a field card"
+      ],
+      "identityEvent": false,
+      "playback": "缺音频，未验证"
+    }
+  ],
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-3068-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "选将后首次公开",
+      "workOrder": "msgs-3068-classic-intro",
+      "subtitle": "比过一场，再来问我姓名。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3068-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "阵亡确认",
+      "workOrder": "msgs-3068-classic-death",
+      "subtitle": "手里的刀，怎么沉了……",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3068-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "获胜名单确认",
+      "workOrder": "msgs-3068-classic-win",
+      "subtitle": "这回看清是谁先收招了吧？",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3068-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "落败名单确认",
+      "workOrder": "msgs-3068-classic-loss",
+      "subtitle": "今日输的，来日我亲自讨回。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3068-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "终局平局",
+      "workOrder": "msgs-3068-classic-draw",
+      "subtitle": "旗鼓相当，倒也痛快。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3068-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-3069"
+      },
+      "trigger": "姝勇公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-3068-classic-sk-3069",
+      "subtitle": "借你一样东西，回头再算。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3068-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-3070"
+      },
+      "trigger": "许身公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-3068-classic-sk-3070",
+      "subtitle": "这一阵，我拿性命作赌！",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3068-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-3071"
+      },
+      "trigger": "镇南公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-3068-classic-sk-3071",
+      "subtitle": "以众欺寡，先过我这一关！",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3068-classic",
+        "kind": "skill",
+        "sourceId": "derived",
+        "branchId": "base",
+        "skillId": "sk-16263"
+      },
+      "trigger": "武圣公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-3068-classic-sk-16263",
+      "subtitle": "红缨一转，看准刀路。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3068-classic",
+        "kind": "skill",
+        "sourceId": "derived",
+        "branchId": "base",
+        "skillId": "sk-16264"
+      },
+      "trigger": "当先公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-3068-classic-sk-16264",
+      "subtitle": "头一阵交给我开道。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3068-classic",
+        "kind": "skill",
+        "sourceId": "derived",
+        "branchId": "base",
+        "skillId": "sk-16265"
+      },
+      "trigger": "制蛮公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-3068-classic-sk-16265",
+      "subtitle": "留他一命，卸了兵刃。",
+      "approved": false,
+      "take": 1
+    }
+  ],
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:鲍三娘-经典形象.jpg",
+    "handoffSha256": "843d2a7671a57070805e6d142e2e8a7ba6119d8256f78d4d3c13d3854174eec2",
+    "referenceSha256": "843d2a7671a57070805e6d142e2e8a7ba6119d8256f78d4d3c13d3854174eec2",
+    "referenceBasis": "仅据 #19 文件交接摘要，未重取原图或核验改编权",
+    "license": "未取得改编分发权",
+    "portrait": null,
+    "layers": null,
+    "slot112x160": null,
+    "comparison": "未执行"
+  },
+  "recording": {
+    "authorized": false,
+    "files": [],
+    "clarity": "未试听",
+    "eventPlayback": "缺真实配音。来源、取消、隐私及读档不重播未作音频实测。"
+  },
+  "module": "engine/abilities/h111c.ts",
+  "test": "tests/h111c.test.ts",
+  "proof": "formal/H111C.lean",
+  "evidence": "../H1-11.md",
+  "evidenceCommit": "cca123ce8eeb1d4036553c1f2c0ef4c6b8cd0b5a",
+  "trial": {
+    "versionKey": "msgs-3068-classic",
+    "seed": 2,
+    "owner": 0,
+    "steps": 179,
+    "result": "反贼",
+    "events": [
+      {
+        "at": 12,
+        "seq": 27,
+        "versionKey": "msgs-3068-classic",
+        "skillId": "sk-3070",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 18,
+        "seq": 36,
+        "versionKey": "msgs-3068-classic",
+        "skillId": "sk-3069",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 66,
+        "seq": 132,
+        "versionKey": "msgs-3068-classic",
+        "skillId": "sk-3069",
+        "sourceId": "printed",
+        "branchId": "base"
+      }
+    ],
+    "saveSha256": "97510652ea757fc90bceb55dd9a928b10a79d98982658abd06d85f6b19121d26",
+    "traceSha256": "1a502f6432b633901777f31cac12d2a412e1af11ea00b744cbd69de45dcc6759"
+  },
+  "restore": "首次技能事件所在指令后与终局分别 encode / restore，完整状态相等，错场景拒绝",
+  "lean": "rules verify 四人经典身份局通过，仅核公开规则及内核账，不证明全部技能语义",
+  "pending": "姝勇盲取，许身摸一失一。镇南与濒死授技、三项衍生仅定向。",
+  "integrated": "隔离试验，未注册",
+  "independent_review": "待复核",
+  "approved": false
+}

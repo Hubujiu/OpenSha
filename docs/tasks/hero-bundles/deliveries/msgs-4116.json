@@ -1,0 +1,211 @@
+{
+  "unit_key": "msgs-4116",
+  "versionKey": "msgs-4116-classic",
+  "name": "赵襄",
+  "owner": "H1",
+  "batch": "C16 / 11",
+  "version": "经典",
+  "faction": "蜀",
+  "sex": "女",
+  "hp": 4,
+  "maxHp": 4,
+  "claim": "5c5c0f422e636fbde7b6ea9505e1759597a38881",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "source": "https://wiki.biligame.com/msgs/赵襄",
+  "revision": 35619,
+  "sourceUrl": "https://wiki.biligame.com/msgs/index.php?curid=4116",
+  "sourceHtmlSha256": "281c13f0d4a5d045196178bfb998535cb7f3cc515ee691988745d15bc1b09117",
+  "targetModes": {
+    "identity": "身份 fa-check，四人隔离试点",
+    "ranked": "未列排位，无赛季资格证据，关闭",
+    "enabled": []
+  },
+  "history": "传说里的赵襄是赵云之女。这里写她在营中拾起旧枪套，发现内衬缝着一枝梅花。从此每逢出征，她都在枪缨上结一小段白绳，记下父亲教过的枪法。",
+  "historyKind": "演义或传说取材，原创场景",
+  "skills": [
+    {
+      "skillId": "sk-17527",
+      "title": "芳魂",
+      "source": "https://wiki.biligame.com/msgs/芳魂",
+      "revision": 43192,
+      "role": "printed",
+      "cases": [
+        "[msgs-4116-classic-sk-17527] 芳魂 no free conversion, earned mark spent on Slash, draw after settlement",
+        "[msgs-4116-classic-sk-17527] 芳魂 elemental Slash responds as dodge"
+      ],
+      "identityEvent": true,
+      "playback": "缺音频，未验证"
+    },
+    {
+      "skillId": "sk-4117",
+      "title": "扶汉",
+      "source": "https://wiki.biligame.com/msgs/扶汉",
+      "revision": 43101,
+      "role": "printed",
+      "cases": [
+        "[msgs-4116-classic-sk-4117] 扶汉 private five, cap, minimum HP, once and replay",
+        "[msgs-4116-classic-sk-4117] 扶汉 no prior mark, decline before randomization"
+      ],
+      "identityEvent": false,
+      "playback": "缺音频，未验证"
+    }
+  ],
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-4116-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "选将后首次公开",
+      "workOrder": "msgs-4116-classic-intro",
+      "subtitle": "这杆枪，我从营门前练到山口。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4116-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "阵亡确认",
+      "workOrder": "msgs-4116-classic-death",
+      "subtitle": "那枝梅，怕等不到开了。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4116-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "获胜名单确认",
+      "workOrder": "msgs-4116-classic-win",
+      "subtitle": "替我把捷报放在父亲案头。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4116-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "落败名单确认",
+      "workOrder": "msgs-4116-classic-loss",
+      "subtitle": "回去再练一遍。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4116-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "终局平局",
+      "workOrder": "msgs-4116-classic-draw",
+      "subtitle": "霜重路滑，先让人马歇脚。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4116-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-17527"
+      },
+      "trigger": "芳魂公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-4116-classic-sk-17527",
+      "subtitle": "记住这一枪落下的地方。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4116-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-4117"
+      },
+      "trigger": "扶汉公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-4116-classic-sk-4117",
+      "subtitle": "我来接过这面汉旗。",
+      "approved": false,
+      "take": 1
+    }
+  ],
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:赵襄-经典形象.jpg",
+    "handoffSha256": "6ff5f2ab78a832af26603d21605b8982b24a982836327dac4f18c811013fcecb",
+    "referenceSha256": "6ff5f2ab78a832af26603d21605b8982b24a982836327dac4f18c811013fcecb",
+    "referenceBasis": "仅据 #19 文件交接摘要，未重取原图或核验改编权",
+    "license": "未取得改编分发权",
+    "portrait": null,
+    "layers": null,
+    "slot112x160": null,
+    "comparison": "未执行"
+  },
+  "recording": {
+    "authorized": false,
+    "files": [],
+    "clarity": "未试听",
+    "eventPlayback": "缺真实配音。来源、取消、隐私及读档不重播未作音频实测。"
+  },
+  "module": "engine/abilities/h111a.ts",
+  "test": "tests/h111a.test.ts",
+  "proof": "formal/H111A.lean",
+  "evidence": "../H1-11.md",
+  "evidenceCommit": "cca123ce8eeb1d4036553c1f2c0ef4c6b8cd0b5a",
+  "trial": {
+    "versionKey": "msgs-4116-classic",
+    "seed": 1,
+    "owner": 0,
+    "steps": 85,
+    "result": "主忠",
+    "events": [
+      {
+        "at": 13,
+        "seq": 33,
+        "versionKey": "msgs-4116-classic",
+        "skillId": "sk-17527",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 14,
+        "seq": 36,
+        "versionKey": "msgs-4116-classic",
+        "skillId": "sk-17527",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 15,
+        "seq": 39,
+        "versionKey": "msgs-4116-classic",
+        "skillId": "sk-17527",
+        "sourceId": "printed",
+        "branchId": "base"
+      }
+    ],
+    "saveSha256": "43db311247513420b77068a1ccfb5e879e44148b0e83f04e9c9f31e769cdfab5",
+    "traceSha256": "fc498296ef253c63ed9e0947ba952cd9f4c7c052ebcae746bef33225029b4433"
+  },
+  "restore": "首次技能事件所在指令后与终局分别 encode / restore，完整状态相等，错场景拒绝",
+  "lean": "rules verify 四人经典身份局通过，仅核公开规则及内核账，不证明全部技能语义",
+  "pending": "种子 0 未触发。种子 1 验杀伤害获梅影，龙胆互换及补牌需实局。扶汉实替换仅训练桌。",
+  "integrated": "隔离试验，未注册",
+  "independent_review": "待复核",
+  "approved": false
+}
