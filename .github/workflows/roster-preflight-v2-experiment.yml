@@ -27,7 +27,12 @@ jobs:
             git cat-file -e "$pin^{commit}"
           done
           node --test tools/hero-roster-preflight/index.test.mjs tools/hero-roster-preflight/manifest.test.mjs tools/hero-roster-preflight/manifest-v2.test.mjs
+          node tools/hero-roster-preflight/manifest-v2.mjs --manifest tools/hero-roster-preflight/v2/manifest-i44-cao-xiu-lou.json --approval tools/hero-roster-preflight/v2/approval-i44-cao-xiu-lou.json --approval-sha 41989a6dada3639dae69bb758b9421b5b226e3ead246aeac1665283d76e633e8 --head 0181c96fb4f4b11a1cd6178640eee6fcfc5020d0 --checkout 0181c96fb4f4b11a1cd6178640eee6fcfc5020d0 --mode structure-experiment
+          set +e
           node tools/hero-roster-preflight/manifest-v2.mjs --manifest tools/hero-roster-preflight/v2/manifest-i44-cao-xiu-lou.json --approval tools/hero-roster-preflight/v2/approval-i44-cao-xiu-lou.json --approval-sha 41989a6dada3639dae69bb758b9421b5b226e3ead246aeac1665283d76e633e8 --head 0181c96fb4f4b11a1cd6178640eee6fcfc5020d0 --checkout 0181c96fb4f4b11a1cd6178640eee6fcfc5020d0
+          ordinary_code=$?
+          set -e
+          test "$ordinary_code" = 2
           set +e
           node tools/hero-roster-preflight/manifest-v2.mjs --manifest tools/hero-roster-preflight/v2/manifest-i44-cao-xiu-lou.json --approval tools/hero-roster-preflight/v2/approval-i44-cao-xiu-lou.json --head 0181c96fb4f4b11a1cd6178640eee6fcfc5020d0 --checkout 0181c96fb4f4b11a1cd6178640eee6fcfc5020d0
           code=$?

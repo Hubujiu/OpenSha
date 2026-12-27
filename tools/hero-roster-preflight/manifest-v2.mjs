@@ -173,6 +173,36 @@ export function checkRetainedSources(root,m,a,overrideBase,overrideCandidate){
  }
  return {oldTests:oldTests.length,oldDrivers:oldDrivers.length,mandatoryPriorDrivers:oldNames.length,oldWorkflows:workflows.length,unchangedStatusAndCi:4,retainedFileCount:unchanged.length,auditAppend:newAudit,newDrivers:newNames,newDirectedTests:a.validation.flatMap(v=>v.tests.map(t=>t.path)),exactAppendOnlyExceptions:[...exceptions]};
 }
+// Fixed specialist boundary. Data approvals cannot remove paths from this
+// list. Exact roster/driver/audit additions are checked separately above.
+const specialistPaths=[
+ ["engine/model.ts","engine effect/save schema"],
+ ["engine/kernel.ts","live kernel/projection"],
+ ["engine/status.ts","status operation ledger"],
+ ["engine/conversions.ts","physical conversion ledger"],
+ ["engine/codes.ts","wire codes"],
+ ["engine/match.ts","save/restore"],
+ ["engine/game.ts","shared command/receipt/scheduler boundary"],
+ ["engine/intent.ts","live authorization predicate"],
+ ["formal/OpenSha/State.lean","Lean wire/frame schema"],
+ ["formal/OpenSha/Kernel.lean","formal identity transition kernel"],
+ ["formal/OpenSha/Status.lean","formal status"],
+ ["formal/OpenSha/Conversions.lean","formal conversion ledger"],
+ ["formal/OpenSha/Extension.lean","formal receipt/extension proofs"],
+ ["formal/OpenSha/Pilot.lean","formal shared hero replay proof"],
+ ["formal/OpenSha/Intent.lean","formal authorization predicate"],
+ ["formal/Main.lean","formal verification entry"]
+];
+export function classifyCriticalChanges(root,m){
+ const changed=[];
+ for(const [path,category] of specialistPaths){
+   // Missing path is not approval: git errors fail the entire check.
+   const before=fileBlob(root,m.baseline.commit,path),after=fileBlob(root,m.candidate.commit,path);
+   if(before!==after)changed.push({path,category,before,after});
+ }
+ return {ordinaryEligible:changed.length===0,requiresSpecialist:changed.length>0,changed,checkedPaths:specialistPaths.map(([path])=>path),qualification:"structure is never full code/proof; any critical path drift blocks default ordinary admission"};
+}
+export function requireOrdinary(report){assert.ok(report.classification.ordinaryEligible,"specialist required: "+report.classification.changed.map(x=>x.path).join(", "));return report;}
 export function runApproved(root,raw,approval,approvalPin,head,checkout){
  const start=performance.now(),p=parseApproved(raw,approval,approvalPin),m=p.manifest;
  assert.equal(head,m.candidate.commit,"approved immutable head");sha(checkout,"actual checkout SHA");
@@ -181,8 +211,16 @@ export function runApproved(root,raw,approval,approvalPin,head,checkout){
  const baseline=baselineCheck(root,m,p.approval);
  const report=checkParsedManifest(m,path=>gitRead(root,m.baseline.commit,path),path=>gitRead(root,head,path));
  assert.equal(report.passed,true,JSON.stringify(report.errors));
- const sources=sourceCheck(root,m,p.approval),retained=checkRetainedSources(root,m,p.approval);
- return {schema:"opensha-approved-append-preflight/2",scope:m.scope,passed:true,manifestSha256:p.manifestSha256,approvalSha256:p.approvalSha256,baseline,head,tree:m.candidate.tree,checkout,structure:report,sources,retained,elapsedMs:Number((performance.now()-start).toFixed(3)),qualification:"External approval pin supplied by trusted coordinator, not candidate; structure and provenance only; still requires individual real games and full code/proof, rights/media not certified"};
+ const sources=sourceCheck(root,m,p.approval),retained=checkRetainedSources(root,m,p.approval),classification=classifyCriticalChanges(root,m);
+ return {schema:"opensha-approved-append-preflight/2",scope:m.scope,passed:true,manifestSha256:p.manifestSha256,approvalSha256:p.approvalSha256,baseline,head,tree:m.candidate.tree,checkout,structure:report,sources,retained,classification,elapsedMs:Number((performance.now()-start).toFixed(3)),qualification:"External approval pin supplied by trusted coordinator, not candidate; structure and provenance only; still requires individual real games and full code/proof, rights/media not certified"};
 }
-function main(args){const o={};for(let i=0;i<args.length;i+=2){assert.ok(["--root","--manifest","--approval","--approval-sha","--head","--checkout"].includes(args[i])&&args[i+1]&&!Object.hasOwn(o,args[i]),"invalid options");o[args[i]]=args[i+1];}assert.ok(o["--approval"]&&o["--approval-sha"],"separate coordinator approval and external pin required");console.log(JSON.stringify(runApproved(resolve(o["--root"]??"."),readFileSync(o["--manifest"]),readFileSync(o["--approval"]),o["--approval-sha"],o["--head"],o["--checkout"]),null,2));}
+function main(args){
+ const o={};for(let i=0;i<args.length;i+=2){assert.ok(["--root","--manifest","--approval","--approval-sha","--head","--checkout","--mode"].includes(args[i])&&args[i+1]&&!Object.hasOwn(o,args[i]),"invalid options");o[args[i]]=args[i+1];}
+ assert.ok(o["--approval"]&&o["--approval-sha"],"separate coordinator approval and external pin required");
+ const mode=o["--mode"]??"ordinary";assert.ok(["ordinary","structure-experiment"].includes(mode),"ordinary or explicit structure-experiment mode");
+ const report=runApproved(resolve(o["--root"]??"."),readFileSync(o["--manifest"]),readFileSync(o["--approval"]),o["--approval-sha"],o["--head"],o["--checkout"]);
+ report.mode=mode;report.admission=mode==="structure-experiment"?"not-requested":report.classification.ordinaryEligible?"ordinary-structure-eligible":"specialist-required";
+ console.log(JSON.stringify(report,null,2));
+ if(mode==="ordinary")requireOrdinary(report);
+}
 if(import.meta.main){try{main(process.argv.slice(2));}catch(e){console.error(e.message);process.exitCode=2;}}

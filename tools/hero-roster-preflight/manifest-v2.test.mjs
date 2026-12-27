@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 import {createHash} from "node:crypto";
-import {parseApproved,runApproved,checkRetainedSources,checkPrintedWitness} from "./manifest-v2.mjs";
+import {parseApproved,runApproved,checkRetainedSources,checkPrintedWitness,classifyCriticalChanges,requireOrdinary} from "./manifest-v2.mjs";
 import {checkParsedManifest} from "./manifest.mjs";
 import {gitRead,roster} from "./index.mjs";
 const root=fileURLToPath(new URL("../../",import.meta.url));
@@ -31,6 +31,8 @@ test("v2 real exact verified44 to wire-fixed46 with separately supplied root app
  assert.equal(r.baseline.record.pr,"99");assert.equal(r.baseline.record.conclusion,"success");
  assert.deepEqual(r.sources.map(s=>s.versionKey),["msgs-3170-classic","msgs-14393-classic"]);
  assert.ok(r.retained.oldTests>0&&r.retained.mandatoryPriorDrivers>=25);
+ assert.equal(r.classification.ordinaryEligible,false);
+ assert.throws(()=>requireOrdinary(r),/specialist required/);
  console.log(JSON.stringify({case:"approved-v2-46-real",report:r}));
 });
 test("v2 requires genuinely separate external pin, rejects missing and tampered input",()=>{
@@ -91,4 +93,12 @@ test("legacy role is not invented: both omit plus exact original printed module 
  assert.throws(()=>checkPrintedWitness(a,d,module.replace('publish(g,actor,"sk-3173",','notThePublication(g,actor,"sk-3173",')),/printed module publication/);
  const l=p().approval.sources[1],la=JSON.parse(gitRead(root,l.acceptance.commit,l.acceptance.path)).skills,ld=JSON.parse(gitRead(root,l.delivery.commit,l.delivery.path)).skills;
  assert.ok(checkPrintedWitness(la,ld,gitRead(root,l.module.commit,l.module.path)).every(k=>!k.roleAbsent&&k.declaredRole==="printed"));
+});
+
+test("real approved 46 structural case is not ordinary: exact critical path classification",()=>{
+ const {manifest}=p(),c=classifyCriticalChanges(root,manifest);
+ assert.equal(c.ordinaryEligible,false);assert.equal(c.requiresSpecialist,true);
+ for(const path of ["engine/model.ts","engine/kernel.ts","formal/OpenSha/State.lean","formal/OpenSha/Pilot.lean"])assert.ok(c.changed.some(x=>x.path===path&&x.before!==x.after),path);
+ assert.ok(!c.changed.some(x=>x.path==="engine/status.ts"));
+ assert.throws(()=>requireOrdinary({classification:c}),/specialist required/);
 });
