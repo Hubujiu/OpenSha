@@ -1,0 +1,31 @@
+name: OpenSha Man Chong exact actual host preflight
+on:
+  push:
+    branches: ['dot/h4a-man-host-preflight']
+    paths: ['tools/h4a-man-host-only.mjs', '.github/workflows/h4a-man-host-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  actual-host-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 903908be52a617ef15fe0532cf1d97cce89e268c
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Actual Man Chong Game and status host checks without Lean
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin 680227065bfdaca1e734ecbbc82ce6729fe332d6
+          git show 680227065bfdaca1e734ecbbc82ce6729fe332d6:tools/h4a-man-host-only.mjs > tools/h4a-man-host-only.mjs
+          git rev-parse HEAD HEAD^{tree}
+          node --experimental-strip-types tools/h4a-man-host-only.mjs
+          rm tools/h4a-man-host-only.mjs
+          git diff --exit-code HEAD
