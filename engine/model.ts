@@ -241,7 +241,10 @@ export type Effect =
   | { kind: "stars"; actor: Seat; remaining: CardId[]; top: CardId[]; bottom: CardId[];
       look?: number; keep?: number; title?: string; repeat?:boolean }
   | { kind: "bequeath"; actor: Seat; left: number; ids?: CardId[] }
+  | import("./abilities/raid-window.ts").RaidEffect
+  | import("./abilities/loyalty-window.ts").LoyaltyEffect
   | import("./abilities/pilot-windows.ts").PilotEffect
+  | import("./abilities/pang-pilot.ts").DeathChoice
   | import("./abilities/rong.ts").RongChoice
   | { kind:"grantCommit"; actor:Seat; cards:number[] }
   | { kind: "fleetCommit"; actor:Seat; name:string; targets:Seat[] }
@@ -295,6 +298,8 @@ export type EventData =
 export type GameEvent = EventData & { seq: number; turn: number };
 
 export interface Game {
+  raid?:import("./abilities/raid-window.ts").RaidState;
+  loyalty?:import("./abilities/loyalty-window.ts").LoyaltyState;
   commandHero?:import("./abilities/msgs-3670.ts").Command;
   rongResult?:{target:number;branch:string};
   rongSkips?:number[];

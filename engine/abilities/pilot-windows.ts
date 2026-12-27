@@ -1,9 +1,11 @@
+import {startRaid} from "./raid-window.ts";
+import {startLoyalty} from "./loyalty-window.ts";
 import type {Game,Player,Option} from "../model.ts";
 import type {Slot} from "../cards.ts";
 import {owned,label,targetOption} from "./jobs.ts";
 import {spent} from "./filters.ts";
 import {arm,compare,declare,beginMuster,ownerPhase,reward} from "./msgs-3670.ts";
-import {ballot,commandHero,ming,musterSkill,owner} from "./pilot-contract.ts";
+import {ballot,commandHero,loyalty,raid,ming,musterSkill,owner} from "./pilot-contract.ts";
 
 type Stage={stage:"decline"}|{stage:"show";card:number}|{stage:"duel"|"muster";target:number}|
   {stage:"answer";target:number;card:number}|{stage:"arm";target:number;pending:Slot[];turn:number}|
@@ -12,6 +14,8 @@ export type PilotEffect={kind:"pilot";actor:number}&Stage;
 const job=(actor:number,e:Stage):PilotEffect=>({kind:"pilot",actor,...e});
 
 export function pilotPhase(g:Game,p:Player,phase:"start"|"play"|"end"){
+  if(phase==="play" && owner(g,p,raid))return startRaid(g,p.seat);
+  if(phase==="play" && owner(g,p,loyalty))return startLoyalty(g,p.seat);
   if(!owner(g,p,ming))return;
   const actor=p.seat;
   const s=g.commandHero??={versionKey:commandHero,actor};

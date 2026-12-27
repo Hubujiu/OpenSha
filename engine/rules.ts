@@ -1,6 +1,8 @@
 import {canMuster} from "./abilities/pilot-windows.ts";
 import {pilotMode} from "./contest/pilot.ts";
 import {musterSkill} from "./abilities/pilot-contract.ts";
+import {pangOptions} from "./abilities/pang-pilot.ts";
+import {deathKey,pang} from "./abilities/msgs-2200.ts";
 import {rongKey,zhangNi} from "./abilities/rong-binding.ts";
 import {rongReady} from "./abilities/rong.ts";
 import {shizhi} from "./abilities/h2/wurong.ts";
@@ -117,6 +119,7 @@ export function distances(g:Game) {
       const n=has(g.players[from],"屯田") ? (g.players[from].fields?.length??0)-Number(field) : 0;
       d=Math.max(1,d-bonusRange(g,from)-n);
     }
+    if(g.raid?.actor===from && g.turn.phase==="play")d=Math.max(1,d-(g.raid.reduction??0));
     if(!changed && !field)cache[index]=d;
     return d;
   };
@@ -130,12 +133,13 @@ export function distance(g: Game, from: Seat, to: Seat, cost?:Price) {
  * the very use it authorizes. Normal/elemental slashes share one pool. */
 export function slashBudget(g:Game,p:Player,cost?:Price) {
   const waived=atlasFree(g,p,cost) || has(p,"咆哮") || (!!g.scenario.training && (freeSuit(g,p,cost) || heartStrike(g,p,cost) || freeThunder(g,p,cost))) || (!includes(cost,p.equipment.weapon) && item(g,p,"weapon")==="诸葛连弩");
-  const book=g.rules.rules, base=attackBudget(g);
-  if(!listens(book,"@cardUsable"))return {limit:base,extended:waived,unlimited:waived};
+  const bonus=g.loyalty?.window.actor===p.seat?g.loyalty.window.quota??0:0;
+  const book=g.rules.rules, base=attackBudget(g)+bonus;
+  if(!listens(book,"@cardUsable"))return {limit:base,extended:waived || bonus>0,unlimited:waived};
   const v=snapshot(g);
   const limit=decide(book,cost==null?v:afterPayment(v,p.seat,payment(g,p,cost)),
     "@cardUsable",p.seat,null,{name:"杀",family:"基本"},waived?65535:base,0,65535);
-  return {limit,extended:waived || limit>base,unlimited:false};
+  return {limit,extended:waived || bonus>0 || limit>base,unlimited:false};
 }
 export function extraSlash(g:Game,p:Player,face:Card,target:Seat,cost?:Price) {
   const book=g.rules.rules;
@@ -334,6 +338,8 @@ export function responses(g: Game, q: Prompt,inputs?:readonly Material[]): Actio
   if(g.scenario.training && q.kind==="borrow" && barred(g,q.actor,q.target))return [];
   const permit=permissions(g,q.actor);
   return (inputs??materials(g, g.players[q.actor], q)).filter(m => {
+    if(g.loyalty?.ban.actor===q.actor && (q.kind==="borrow" || q.kind==="counter" || q.kind==="rescue") &&
+      (m.materials??[m.card]).some(id=>g.loyalty!.ban.cards.includes(id)))return false;
     if(g.scenario.training && q.actor===g.turn.lockedHand &&
       (m.materials??[m.card]).some(id=>g.players[q.actor].hand.includes(id)))return false;
     const card=def(g,m);
@@ -355,6 +361,7 @@ function activeSkills(g: Game, p: Player) {
   const own = p.hand.length + Object.keys(p.equipment).length;
   const ready = (name: string) => has(p, name) && !g.turn.flags.includes(name);
   if(canMuster(g,p))out.push(musterSkill.key);
+  if(p.general?.versionKey===pang && pangOptions(g,p).length)out.push(deathKey);
   if(rongReady(g,p))out.push(rongKey);
   if(grantReady(g,p))out.push(grantKey);
   if (p.general?.versionKey)out.push(...fleetActions(g,p));
@@ -389,7 +396,7 @@ export function fallback(g: Game): Action | null {
 
 type Material={card:number;as?:string;materials?:number[]};
 
-function playChoices(g:Game,p:Player,inputs:readonly Material[],list:Action[],recast:boolean) {
+export function playChoices(g:Game,p:Player,inputs:readonly Material[],list:Action[],recast:boolean) {
   const stamp={actor:p.seat,at:g.revision},measure=distances(g),permit=permissions(g,p.seat);
   for (const material of inputs) {
     const { card } = material;
@@ -398,6 +405,7 @@ function playChoices(g:Game,p:Player,inputs:readonly Material[],list:Action[],re
     const play = { ...stamp, type: "play" as const, ...material };
     if (recast && e.kind === "status" && e.recast && (!permit || permit("recast",definition,material)))
       list.push({ ...stamp, type: "recast", card });
+    if(g.loyalty?.ban.actor===p.seat && (material.materials??[card]).some(id=>g.loyalty!.ban.cards.includes(id)))continue;
     if(permit && !permit("use",definition,material))continue;
     const price=material.materials??card;
     const valid = targets(g, p, definition, price, measure);

@@ -235,7 +235,14 @@
       "invalid menu index",
       "fabricated order result"
     ],
-    "verification": "tools/verify-ranked.mjs · 本局终局、存档恢复及 Lean 回放与反例"
+    "verification": "tools/verify-ranked.mjs · 本局终局、存档恢复及 Lean 回放与反例",
+    "restoreAfter": 8,
+    "perTrigger": [
+      "过期与越席拒绝且状态不变",
+      "其他座位可见该公开事件",
+      "隐将与错误版本、来源、技能不进入语音队列"
+    ],
+    "playback": "未验收，审批目录无音频"
   },
   "portrait": {
     "artist": "成都琥羽",

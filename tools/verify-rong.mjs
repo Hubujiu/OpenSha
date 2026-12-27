@@ -1,3 +1,4 @@
+import {trackPilot,reportPilot} from "./hero-evidence.mjs";
 // Both ballots are private until the answer. Replay their actor switches,
 // branch and blind exchange through the independent transcript checker.
 import {spawnSync} from "node:child_process";
@@ -14,9 +15,11 @@ const seen=new Set();
 function match(seed,order){
   let m=newMatch(rongMode,seed);
   const trace={initial:project(m.state),moves:[]};
+  const record=trackPilot(trace,rongMode,seed,order);
   while(m.state.prompt && trace.moves.length<5000){
     const a=rongDecision(m.state,order),seq=m.state.sequence;
     m=submit(m,a);
+    record(m,seq);
     checkState(m.state);
     for(const e of m.state.events){
       if(e.seq<=seq || e.type!=="skill" || !e.origin)continue;
@@ -53,3 +56,4 @@ for(const [index,alter] of [
   run([copy],true);
 }
 run(traces);
+reportPilot(rongMode,traces);

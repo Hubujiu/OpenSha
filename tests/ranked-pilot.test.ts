@@ -123,7 +123,7 @@ test("pairs · only a fresh, visible, correctly owned skill reaches the empty ap
   if(event?.type!=="skill" || !event.origin)throw Error("missing public skill");
   const calls=rankedVoices(v,last);
   expect(calls).toHaveLength(1);
-  expect(calls[0].clip).toBeUndefined();
+  expect(calls[0].available).toBe(false);
   expect(rankedVoices(perspective(load(encode(paid)).state,1),paid.state.sequence)).toEqual([]);
   expect(rankedVoices({...v,players:v.players.map(p=>({...p,general:undefined}))},last)).toEqual([]);
   for(const change of [{actor:2},{origin:{...event.origin,skillId:"sk-4745"}},

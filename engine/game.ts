@@ -52,6 +52,8 @@ function begin(g: Game, seat: Seat, extra = false) {
   delete g.players[g.turn.seat].breaches;
   const anchor = g.turn.anchor;
   if(g.players[g.turn.seat].finalBlow)delete g.players[g.turn.seat].finalBlow;
+  delete g.loyalty;
+  delete g.raid;
   g.turn = turn(seat, g.turn.number + 1, g.turn.round || 1);
   g.turn.extra = extra;
   g.ruleMarks = [];
@@ -191,7 +193,7 @@ function phaseBody(g: Game, phase: Phase) {
       if(p.general?.versionKey)pilotPhase(g,p,"play");
       if(!g.prompt)resume(g);
       break;
-    case "discard": resume(g); break;
+    case "discard": delete g.raid; resume(g); break;
     case "end":
       if (g.turn.wine) spend(g,"expire");
       if(p.general?.versionKey)pilotPhase(g,p,"end");
@@ -282,6 +284,9 @@ function fork(g: Game): Game {
     ...(g.clashes?{clashes:[]}:{}),
     ...(g.stratagem?{stratagem:undefined}:{}),
     ...(g.disarms?{disarms:[]}:{}),
+    ...(g.raid?{raid:{...g.raid}}:{}),
+    ...(g.loyalty?{loyalty:{window:{...g.loyalty.window},ban:{...g.loyalty.ban,cards:g.loyalty.ban.cards.slice()},
+      pending:g.loyalty.pending.map(r=>({...r,targets:r.targets.slice(),responses:r.responses.slice(),invalid:r.invalid.slice()}))}}:{}),
     ...(g.commandHero?{commandHero:{...g.commandHero,...(g.commandHero.shown?{shown:{...g.commandHero.shown}}:{})}}:{}),
     ...(g.rongResult?{rongResult:undefined}:{}),
     ...(g.hits?{hits:[]}:{}),

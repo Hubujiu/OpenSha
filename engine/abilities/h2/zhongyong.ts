@@ -9,9 +9,9 @@ export type Loyalty = Window & {last?:number; quota?:number; boost?:boolean};
 export type Ban = {turn:number;actor:number;cards:number[]};
 // Engine-owned receipt. Keep the target response even for a virtual dodge
 // with no remaining materials. Never accept an arbitrary list from a client.
-type Receipt = {revision:number;seq:number;slash:Use;targets:number[];
+export type Receipt = {revision:number;seq:number;slash:Use;targets:number[];
   responses:{actor:number;dodge:Use}[]};
-type Choice = {kind:"keep"} | {kind:"take";giveTo?:number} | {kind:"pass";to:number};
+export type Choice = {kind:"keep"} | {kind:"take";giveTo?:number} | {kind:"pass";to:number};
 export function zhongyong(g:Game,w:Loyalty,ban:Ban,r:Receipt,choice?:Choice){
   const {slash,targets,seq}=r;
   if(!active(g,w,key)||ban.turn!==w.turn||ban.actor!==w.actor||r.revision!==g.revision||

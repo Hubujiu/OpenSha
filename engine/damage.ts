@@ -111,6 +111,7 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
   }
   if (!amount) return;
   updateVitals(g,p,"damage",amount);
+  if(g.raid && e.card!=null && g.raid.card===e.card && !g.raid.settled)g.raid.hit+=amount;
   if(g.scenario.training)(g.hits??=[]).push({source:e.source,target:p.seat,amount});
   if(g.scenario.training && e.source===g.turn.seat)g.turn.harm=(g.turn.harm??0)+amount;
   emit(g, { type: "damage", actor: p.seat, source: e.source, amount, nature: e.nature });

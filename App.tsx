@@ -12,7 +12,6 @@ import { endgame } from "./ui/endgame.ts";
 import { media } from "./ui/media.ts";
 import { button } from "./ui/pieces.tsx";
 import { gallery } from "./ui/gallery.tsx";
-import { rankedVoices } from "./ui/ranked-voice.ts";
 import { heroCue, moveCue } from "./ui/feedback.ts";
 import table from "./art/ui/table.webp";
 import banquet from "./art/ui/banquet.webp";
@@ -75,6 +74,7 @@ function App() {
     }
   }
   function change(next: Match) {
+    if(!match())fx.stopPilot();
     batch(() => {
       fx.battle(!next.state.draft);
       selection.set(empty);
@@ -123,10 +123,10 @@ function App() {
         change(next);
         const shown = display && view();
         if (shown) {
+          fx.heroEvents(shown,m.state.sequence);
           const hero = shown.players[0].general;
           if(m.state.draft && hero) fx.show({ ...heroCue(hero), seat:0 },1050);
           else fx.show(moveCue(shown,m.state.sequence));
-          for(const event of rankedVoices(shown,m.state.sequence))if(event.clip)fx.speak(event.clip);
         }
       });
       return;

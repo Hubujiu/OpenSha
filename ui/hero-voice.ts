@@ -119,3 +119,35 @@ export function publicVoiceEvents(matchId:string,events:readonly import("../engi
     ...(event.type==="skill" && event.origin ? {address:{kind:"skill" as const,...event.origin}}:{}),
   }));
 }
+
+// The build contains no reviewed pilot recordings. Do not register audition
+// paths, generic card calls, or captions as proof of a playable recording.
+export const approvedPilotVoices:readonly VoiceAsset[]=Object.freeze([]);
+
+export function pilotSpeech(){
+  const queue=heroVoiceQueue(approvedPilotVoices);
+  const catalog=voiceCatalog(approvedPilotVoices);
+  let match="",cursor=0;
+  function reset(id:string,after:number){
+    match=id;cursor=after;
+    queue.reset(id,after);
+  }
+  function observe(v:Pick<import("../engine/view.ts").Perspective,"events"|"players">,after:number){
+    const accepted:VoiceEvent[]=[];
+    if(!match)return [];
+    const delta=v.events.filter(e=>e.seq>Math.max(after,cursor));
+    for(const event of delta){
+      cursor=event.seq;
+      if(event.type!=="skill" || !event.origin)continue;
+      const {versionKey,skillId,sourceId}=event.origin;
+      const p=v.players[event.actor];
+      if(!p || p.concealed || p.general?.versionKey!==versionKey || sourceId!=="printed" ||
+        !p.general.skills.includes(versionKey+"/"+skillId))continue;
+      accepted.push(...publicVoiceEvents(match,[event]));
+    }
+    queue.observe(accepted);
+    return accepted.map(e=>({seq:e.seq,address:e.address!,available:!!catalog(e)}));
+  }
+  function stop(){queue.exit();match="";cursor=0}
+  return {reset,observe,stop,take:queue.take,finish:queue.finish,isCurrent:queue.isCurrent};
+}

@@ -1,5 +1,6 @@
 // Private double projection: the team ledger and the shared skill validators
 // must accept the same sequence of real commands. Never ship these traces.
+import {createHash} from "node:crypto";
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
 import {writeFileSync,mkdirSync,readFileSync} from "node:fs";
@@ -12,9 +13,13 @@ import {rankedEntries,rankedPairs} from "../standard/ranked.ts";
 import {rankedDecision} from "../tests/ranked-pilot.ts";
 import {negativeReplays} from "./negative-replays.mjs";
 
+import {pilotSpeech} from "../ui/hero-voice.ts";
 import {rankedVoices} from "../ui/ranked-voice.ts";
 import {evidence} from "./ranked-evidence.mjs";
 import {branchRuns} from "./ranked-branches.mjs";
+
+const sha=bytes=>createHash("sha256").update(bytes).digest("hex");
+const stateHash=g=>sha(JSON.stringify(g));
 
 function trace(scenario,seed,inputs,run){
   let m=newMatch(scenario,seed);
@@ -23,6 +28,8 @@ function trace(scenario,seed,inputs,run){
   const game={mode:"pairs",ranked:{seed,versionKey,scenario:scenario.id,pool},initial:contestFrame(m.state),steps:[]};
   const record={game,initial:rankedFrame(m.state),moves:[]};
   const seen=new Set();
+  const stream=pilotSpeech();
+  stream.reset(scenario.id,0);
   while(inputs?m.state.revision<inputs.length:m.state.prompt && m.state.revision<1000){
     const g=m.state;
     const action=inputs?inputs[g.revision]:rankedDecision(g);
@@ -35,6 +42,7 @@ function trace(scenario,seed,inputs,run){
         assert.equal(JSON.stringify(g),before);
       }
     }
+    const previous=m;
     m=submit(m,action);
     checkState(m.state);
     const t=m.state;
@@ -42,16 +50,48 @@ function trace(scenario,seed,inputs,run){
       moves:t.transfers,next:contestFrame(t)});
     record.moves.push({action:command(action),next:rankedFrame(t)});
     if(run && t.sequence>g.sequence){
-      const calls=rankedVoices(perspective(t,0),g.sequence);
+      const viewer=perspective(t,0);
+      const calls=rankedVoices(viewer,g.sequence);
+      const observed=stream.observe(viewer,g.sequence);
+      assert.deepEqual(observed,calls.map(({seq,origin,available})=>({seq,address:{kind:"skill",...origin},available})));
+      assert.deepEqual(stream.observe(viewer,g.sequence),[]);
+      assert.equal(stream.take(),undefined);
       assert.deepEqual(calls.map(c=>c.seq),t.events.filter(e=>e.seq>g.sequence && e.origin).map(e=>e.seq));
-      for(const {seq,actor,origin,clip} of calls){
-        assert.equal(clip,undefined,"Approved audio requires new playback review");
+      const failures=[];
+      if(calls.length){
+        const before=JSON.stringify(g);
+        for(const change of [{at:g.revision-1},{actor:(action.actor+1)%4}]){
+          const rejected=trySubmit(previous,{...action,...change});
+          assert.equal(rejected.accepted,false);
+          assert.equal(rejected.match,previous);
+          assert.equal(JSON.stringify(g),before);
+          failures.push({reason:"at" in change?"stale":"foreign actor",
+            beforeSha256:sha(before),afterSha256:stateHash(rejected.match.state)});
+        }
+      }
+      for(const {seq,actor,origin,available} of calls){
+        const view=perspective(t,(actor+1)%4);
+        const event=view.events.find(e=>e.seq===seq);
+        assert.equal(event.origin.versionKey,versionKey);
+        assert.deepEqual(rankedVoices({...view,events:[event]},g.sequence),[{seq,actor,origin,available}]);
+        const hidden=view.players.map(p=>p.seat===actor?{...p,concealed:true}:p);
+        assert.deepEqual(rankedVoices({...view,players:hidden,events:[event]},g.sequence),[]);
+        for(const change of [{versionKey:"msgs-16322-classic"},{sourceId:"borrowed"},{skillId:"sk-16327"}]){
+          const fake={...event,origin:{...origin,...change}};
+          assert.deepEqual(rankedVoices({...view,events:[fake]},g.sequence),[]);
+        }
+        assert.equal(available,false,"Approved audio requires new playback review");
         run.events.push({seq,revision:t.revision,actor,origin,audio:"missing"});
+        (run.rejections??=[]).push({seq,skillId:origin.skillId,branchId:origin.branchId,failures});
       }
       if(calls.length && run.events.length===calls.length){
         const resumed=restore(scenario,encode(m));
         assert.deepEqual(resumed.state,t);
-        assert.deepEqual(rankedVoices(perspective(resumed.state,0),t.sequence),[]);
+        stream.reset(scenario.id,t.sequence);
+        assert.deepEqual(stream.observe(perspective(resumed.state,0),0),[]);
+        assert.equal(stream.take(),undefined);
+        run.restore={revision:t.revision,beforeSha256:stateHash(t),afterSha256:stateHash(resumed.state)};
+        assert.equal(run.restore.beforeSha256,run.restore.afterSha256);
         m=resumed;
       }
     }
@@ -144,7 +184,21 @@ export function verifyRanked(runner,work){
     const report=evidence(rankedPairs(versionKey).ranked,runs[i]);
     const body=JSON.stringify(report,null,2)+"\n";
     const name=versionKey+".json";
-    writeFileSync(resolve(reports,name),body);
+    const candidateCommit=execFileSync("git",["rev-parse","HEAD"],{encoding:"utf8"}).trim();
+    const deliverySha256=sha(readFileSync(fileURLToPath(new URL("../"+report.source,import.meta.url))));
+    // Never publish the replay, private hands, or sealed orders in CI reports.
+    const traceBytes=JSON.stringify(records[i])+"\n";
+    const privatePath=versionKey+".ndjson";
+    writeFileSync(resolve(work,privatePath),traceBytes);
+    const run=runs[i];
+    const ci={...report,candidateCommit,deliverySha256,acceptance:"pending",
+      ranked:{kind:"actual-game",versionKey,candidateCommit,mode:"ranked",selectedVersionKey:versionKey,
+        displayedName:report.name,terminal:true,result:run.winner,moves:run.moves,
+        trace:{path:privatePath,sha256:sha(traceBytes)},restore:run.restore,
+        lean:{moves:run.moves,command:"rules ranked",accepted:true},rejections:run.rejections,
+        prefixes:run.prefixes.map(p=>({moves:p.moves,restore:p.restore,rejections:p.rejections})),
+        applicationEvidence:"pending",playback:"pending",independentReview:"pending"}};
+    writeFileSync(resolve(reports,name),JSON.stringify(ci,null,2)+"\n");
     if(import.meta.main && process.argv.includes("--write-evidence")){
       mkdirSync(dir,{recursive:true});
       writeFileSync(resolve(dir,name),body);

@@ -1,20 +1,136 @@
 {
   "versionKey": "msgs-2973-classic",
   "source": "../deliveries/msgs-2973.json",
+  "mode": "identity-pilot-1-5-msgs-2973-classic",
+  "enabledByDefault": false,
   "skills": [
     "sk-4835"
   ],
-  "identityPlayable": false,
   "verification": {
-    "stage": "isolated direct response proof",
-    "command": "node tools/verify-loyalty.mjs"
+    "behavior": "nsh test tests/window-pilot.test.ts",
+    "identity": "node tools/verify-windows.mjs",
+    "seedsAndPolicy": [
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        6,
+        1
+      ],
+      [
+        2,
+        0
+      ]
+    ],
+    "moves": 986,
+    "application": "nsh test HeroPilot.test.tsx --target web"
   },
   "pending": [
-    "identity wiring",
-    "full replay",
-    "independent review",
+    "virtual dodge without a physical material confers no gift bonus pending review",
+    "independent rules review",
+    "Windows native",
     "portrait rights",
     "voice review"
   ],
-  "accepted": false
+  "accepted": false,
+  "acceptance": {
+    "status": "开发中",
+    "displayName": "界周仓",
+    "version": "经典",
+    "sourceFaction": "蜀",
+    "identityFaction": "蜀",
+    "sourceModes": [
+      "身份",
+      "欢乐"
+    ],
+    "identity": "经典五人试点",
+    "ranked": "资料未列排位，未核准，不开放",
+    "report": ".nsh/ci/reports/hero-pilots/msgs-2973-classic.json",
+    "portrait": {
+      "permission": "未获授权",
+      "assetSha256": null,
+      "layers": null,
+      "cardPlacement": null,
+      "visualComparison": null
+    },
+    "skills": {
+      "sk-4835": {
+        "name": "忠勇",
+        "positive": "收杀、收闪或赠牌、增次增伤",
+        "negative": "八卦阵不取牌，取消和错误去向拒绝",
+        "branches": [
+          "gift",
+          "keep",
+          "pass",
+          "take"
+        ],
+        "unobserved": []
+      }
+    },
+    "derivedSkills": "本次未登记派生技能，待独立复核",
+    "subtitles": [
+      {
+        "pointer": "/lines/0/subtitle",
+        "address": "hero/intro/-/base",
+        "take": 1,
+        "textSha256": "e00d2cdbdf2dcf4259eda3b02046328b2de81539db7c1cb5667011d2c397da5d",
+        "review": "待审"
+      },
+      {
+        "pointer": "/lines/1/subtitle",
+        "address": "printed/skill/sk-4835/keep",
+        "take": 1,
+        "textSha256": "3c3835062a4084d23a61bffa84f8a9c632de44f9e4dbbdd44d5620970ae937ed",
+        "review": "待审"
+      },
+      {
+        "pointer": "/lines/2/subtitle",
+        "address": "printed/skill/sk-4835/take",
+        "take": 1,
+        "textSha256": "96cb1e90fabc87e60f8485e393f06dc675de1a84c63ec5d751aa8c3adda44f40",
+        "review": "待审"
+      },
+      {
+        "pointer": "/lines/3/subtitle",
+        "address": "printed/skill/sk-4835/gift",
+        "take": 1,
+        "textSha256": "970fc5adf68c849deeec73c788ffaeb9b90873682e9c274812cfb9ccda15cd3b",
+        "review": "待审"
+      },
+      {
+        "pointer": "/lines/4/subtitle",
+        "address": "printed/skill/sk-4835/pass",
+        "take": 1,
+        "textSha256": "817390d1a17ea24292c1ac1e7170c75a9c6d113f44601c4567cb0a1f35c2f0c5",
+        "review": "待审"
+      },
+      {
+        "pointer": "/lines/5/subtitle",
+        "address": "hero/death/-/base",
+        "take": 1,
+        "textSha256": "6b372e6cebbc4239dbe0c3944793079f8614e8d463eeaaa4d408a5a027f06914",
+        "review": "待审"
+      },
+      {
+        "pointer": "/lines/6/subtitle",
+        "address": "hero/win/-/base",
+        "take": 1,
+        "textSha256": "8c2b59057c5c3c6f93e5596f8e4fd23d146dc0b454a82afc5fb8067adae765d5",
+        "review": "待审"
+      }
+    ],
+    "audio": {
+      "approvedRecording": null,
+      "clarity": null,
+      "gamePlayback": null,
+      "deviceRestoreNoReplay": null,
+      "reason": "无获批录音，公开事件及队列检查不能代替真实听审、字幕同步或设备播放。"
+    },
+    "independentReview": null
+  }
 }

@@ -3,14 +3,173 @@
   "source": "../deliveries/msgs-3670.json",
   "mode": "identity-pilot-1-5-msgs-3670-classic",
   "enabledByDefault": false,
-  "skills": ["sk-3674","sk-3676"],
+  "skills": [
+    "sk-3674",
+    "sk-3676"
+  ],
   "verification": {
     "behavior": "nsh test tests/window-pilot.test.ts",
     "identity": "node tools/verify-windows.mjs",
-    "seedsAndPolicy": [[1,0],[1,1],[0,0],[6,1]],
+    "seedsAndPolicy": [
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        6,
+        1
+      ]
+    ],
     "moves": 1100,
     "application": "nsh test HeroPilot.test.tsx --target web"
   },
-  "pending": ["non-stock equipment sources", "independent rules review", "Windows native", "portrait rights", "voice review"],
-  "accepted": false
+  "pending": [
+    "non-stock equipment sources",
+    "independent rules review",
+    "Windows native",
+    "portrait rights",
+    "voice review"
+  ],
+  "accepted": false,
+  "acceptance": {
+    "status": "开发中",
+    "displayName": "羊祜",
+    "version": "经典",
+    "sourceFaction": "群（晋）",
+    "identityFaction": "群",
+    "sourceModes": [
+      "身份",
+      "国战"
+    ],
+    "identity": "经典五人试点",
+    "ranked": "资料未列排位，未核准，不开放",
+    "report": ".nsh/ci/reports/hero-pilots/msgs-3670-classic.json",
+    "portrait": {
+      "permission": "未获授权",
+      "assetSha256": null,
+      "layers": null,
+      "cardPlacement": null,
+      "visualComparison": null
+    },
+    "skills": {
+      "sk-3674": {
+        "name": "明伐",
+        "positive": "展示、拼点、胜后按原点数取牌",
+        "negative": "未胜封锁，错误回答与取消",
+        "branches": [
+          "blocked",
+          "boost",
+          "duel",
+          "show",
+          "won"
+        ],
+        "unobserved": []
+      },
+      "sk-3676": {
+        "name": "戎备",
+        "positive": "逐槽安装并标记耗用",
+        "negative": "取消不耗用，重复发动拒绝",
+        "branches": [
+          "base"
+        ],
+        "unobserved": []
+      }
+    },
+    "derivedSkills": "本次未登记派生技能，待独立复核",
+    "subtitles": [
+      {
+        "pointer": "/voice/0/subtitle",
+        "address": "hero/intro/-/base",
+        "take": 1,
+        "textSha256": "70d3ff116e736a845ca4c62a2049c2b99792637666c729ed0b74dcf30fe0f693",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/1/subtitle",
+        "address": "printed/skill/sk-3674/show",
+        "take": 1,
+        "textSha256": "b7ab2d32abe162f4854f5ea3cad299353820f0040ba6bcc1647733b34e4d2a60",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/2/subtitle",
+        "address": "printed/skill/sk-3674/duel",
+        "take": 1,
+        "textSha256": "7f865ffa8b5c7c5e7e4500d22020e6384200d3370c476d2d8b3aa3d41b949366",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/3/subtitle",
+        "address": "printed/skill/sk-3674/boost",
+        "take": 1,
+        "textSha256": "9a1d5e4867cb9e3ca3780c8894db4e7ae09af2065a840daff34f0500e1ff1b2c",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/4/subtitle",
+        "address": "printed/skill/sk-3674/won",
+        "take": 1,
+        "textSha256": "7a6763f007f5812599f7ba408f7eb87d451dc114ac4e536c4bd49e69f1dce58e",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/5/subtitle",
+        "address": "printed/skill/sk-3674/blocked",
+        "take": 1,
+        "textSha256": "19e25c863ae7e4e77e4aade4e1c7b895f88dab633f007ee852a829a4952934c6",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/6/subtitle",
+        "address": "printed/skill/sk-3676/base",
+        "take": 1,
+        "textSha256": "7a8f84c3f72dc0a166160f2a04a1d31516f2a10ea80bdab3e7f5e9d93ae2707e",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/7/subtitle",
+        "address": "hero/death/-/base",
+        "take": 1,
+        "textSha256": "1a49adebc7533216366d02effc8c59463032ba4ffd93f255944fb4a0b855f09c",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/8/subtitle",
+        "address": "hero/win/-/base",
+        "take": 1,
+        "textSha256": "8fe39560de51556f9385bc4fe9f1818fd39cdc882b5a0a4a3f4c8a62980aa6cf",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/9/subtitle",
+        "address": "hero/loss/-/base",
+        "take": 1,
+        "textSha256": "ad81fe6ceb67850a6620743bb01181b660723bfe2ae8c12801143decabe671fb",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/10/subtitle",
+        "address": "hero/draw/-/base",
+        "take": 1,
+        "textSha256": "8fc990d9dc0679470aabd6a53cfb3bed6f09c8d4ffe691bf097d911211bca473",
+        "review": "待审"
+      }
+    ],
+    "audio": {
+      "approvedRecording": null,
+      "clarity": null,
+      "gamePlayback": null,
+      "deviceRestoreNoReplay": null,
+      "reason": "无获批录音，公开事件及队列检查不能代替真实听审、字幕同步或设备播放。"
+    },
+    "independentReview": null
+  }
 }

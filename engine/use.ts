@@ -1,3 +1,5 @@
+import {captureRaid} from "./abilities/raid-window.ts";
+import {openSlash,recordTarget} from "./abilities/loyalty-window.ts";
 import {recordShizhi} from "./abilities/rong.ts";
 import {atlasFree,recordAtlas} from "./abilities/msgs-4367.ts";
 import { freeThunder,heartStrike } from "./abilities/filters.ts";
@@ -58,6 +60,8 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
     u.element=choices[resolveQuery(g,{point:"@nature",actor,target:null,name:c.name,family:c.family??"",
       amount:choices.indexOf(e.nature),card:null},0,2)];
   }
+  if (active) g.stack.push({ kind: "resume" });
+  const ask=g.raid && captureRaid(g,u);
   if (e.kind === "wine" && !u.rescuing) {
     if(g.turn.drank && atlasFree(g,p,card))u.atlasDrink=true;
     else spend(g,"drink",card);
@@ -90,7 +94,6 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
     }
     if (g.turn.phase === "play") g.turn.flags.push("usedAttack");
   }
-  if (active) g.stack.push({ kind: "resume" });
   const silver = payer !== g.turn.seat && item(g,owner,"weapon") === "银月枪" && physical.length > 0 &&
     physical.every(id => (prepaid || owner.hand.includes(id)) && isBlack(printed(g,owner,id)));
   for (const id of physical) {
@@ -106,6 +109,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
     if(e.kind==="invasion")openRaid(g,u);
     afterStrike(g,p,u);
   }
+  if(g.loyalty && e.kind==="attack" && e.aim==="other")openSlash(g,u);
   g.stack.push({ kind: "time", point: useTimings[11], use: u });
   if (e.kind === "wine" && !u.rescuing && !u.atlasDrink) g.stack.push({kind:"closeDrink"});
   const selected=targets(g,u);
@@ -123,13 +127,8 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
       g.stack.push({ kind: "settle", card: id });
     }
   }
-  const reversed = list.reverse().map(target => ({ ...u, target }));
-  for (const use of reversed) g.stack.push({ kind: "target", use });
-  // Each chosen player gets a distinct target lifecycle. A trigger can
-  // remove one player without losing the other targets or paying again.
-  for (const point of useTimings.slice(2, 6).reverse()) {
-    for (const use of reversed) g.stack.push({ kind: "time", point, use });
-  }
+  if(ask)g.stack.push({kind:"raidAim",use:u,open:true});
+  else schedule(g,list.reverse().map(target=>({...u,target})));
   if(g.scenario.training){
     uponSelection(g,p,u,list);
     onThreat(g,p,u,list);
@@ -147,6 +146,25 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   emit(g, { type: "play", actor, card, target: u.target, as: u.as, extra: u.extra });
   if(actor===payer)recordShizhi(g,p,card,u.as,input.materials);
   recordAtlas(g,p,physical);
+}
+
+function schedule(g:Game,reversed:Use[]){
+  for (const use of reversed) g.stack.push({ kind: "target", use });
+  // Each chosen player gets a distinct target lifecycle. A trigger can
+  // remove one player without losing the other targets or paying again.
+  for (const point of useTimings.slice(2, 6).reverse()) {
+    for (const use of reversed) g.stack.push({ kind: "time", point, use });
+  }
+}
+
+export function scheduleRaid(g:Game,u:Use,added:{seat:number;victim?:number}[]){
+  const list=targets(g,u);
+  const uses:Use[]=[];
+  for(const target of seatOrder(g,g.turn.seat)){
+    const aim=added.find(a=>a.seat===target);
+    if(aim || list.includes(target))uses.push({...u,target,...(aim?.victim==null?{}:{extra:[aim.victim]})});
+  }
+  schedule(g,uses.reverse());
 }
 
 export function beginTarget(g: Game, use: Use) {
@@ -201,6 +219,7 @@ export function validateTarget(g: Game, use: Use) {
   if (t.life === "dead") return;
   const { effect: e, counterable } = def(g, use);
   const slash = e.kind === "attack" && e.aim === "other";
+  if(g.loyalty && slash)recordTarget(g,use);
   const armor = slash && item(g, g.players[actor], "weapon") === "青釭剑" ? null : item(g, t, "armor");
   const material = use.materials ?? [card];
   if ((g.scenario.training && e.kind==="invasion" && blocksRaid(t)) ||
@@ -271,13 +290,13 @@ export function applyCard(g: Game, u: Use) {
       } else g.stack.push(strike);
       break;
     }
-    case "recover": heal(g, p, e.amount+(u.bonus??0)); break;
+    case "recover": heal(g, t, e.amount+(u.bonus??0)); break;
     case "wine":
       if(u.atlasDrink)g.turn.atlasWine=(g.turn.atlasWine??0)+1;
       else spend(g,"resolve");
       break;
     case "program": trace(g,{point:"卡牌效果",actor,card,target,as:u.as}); break;
-    case "draw": draw(g, p, e.amount); break;
+    case "draw": draw(g, t, e.amount); break;
     case "invasion":
     case "challenge":
       if(u.insist)answer(g,{kind:"duel",actor:t.seat,source:actor,card,invasion:e.kind==="invasion"},null);

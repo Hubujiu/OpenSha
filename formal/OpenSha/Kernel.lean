@@ -1,3 +1,4 @@
+import OpenSha.TrialDeck
 import OpenSha.Verdict
 import OpenSha.Closing
 import OpenSha.Selection
@@ -142,8 +143,22 @@ theorem status_stable {rs : List Conversions.Receipt} {cards : List Nat} {p q : 
     (quiet : q.edits = []) (alive : q.life ≠ 2) : q.status = p.status := by
   simpa [statusMatches,quiet,Status.run,Status.final,alive] using Eq.symm (beq_iff_eq.mp ok)
 
+def reclaim (s t : Frame) : Bool :=
+  let xs := t.transfers.filter (fun m => m.src == 1)
+  s.pilot.tag == "loyalty" && s.generals[s.actor]? == some "msgs-2973-classic" &&
+    s.prompt == 2 && s.actor == s.owner && s.phase == 3 && !xs.isEmpty &&
+    xs.map Routing.Move.id == s.pilot.dodges &&
+    xs.all (fun m => Routing.kind m.dst == 3 && !m.bottom) &&
+    t.transfers.all (fun m => m.src != 0 && m.dst != 0) &&
+    TrialDeck.run ⟨s.draw.reverse,s.discard.reverse,false⟩ t.transfers ==
+      some ⟨t.draw.reverse,t.discard.reverse,false⟩
+
 def deckOrder (s t : Frame) :=
-  Piles.check (dealing s t) t.initialOrder s.draw s.discard t.draw t.discard t.transfers
+  Piles.check (dealing s t) t.initialOrder s.draw s.discard t.draw t.discard t.transfers || reclaim s t
+
+theorem deckOrder_iff (s t : Frame) :
+    deckOrder s t = true ↔ Piles.Valid (dealing s t) t.initialOrder s.draw s.discard t.draw t.discard t.transfers ∨
+      reclaim s t = true := by simp only [deckOrder,Bool.or_eq_true,Piles.check_iff]
 
 def advances (s t : Frame) (c : Command) : Bool :=
   decide (advance.code.eval [s.revision,t.revision,s.turn,t.turn,s.phase,t.phase,s.owner,t.owner] = 1) &&
@@ -189,7 +204,7 @@ structure Transition (s : Frame) (e : Entry) : Prop where
   usage : usageMatches s e.next = true
   scheduler : scheduled s e.next = true
   piles : Piles.Valid (dealing s e.next) e.next.initialOrder s.draw s.discard
-    e.next.draw e.next.discard e.next.transfers
+    e.next.draw e.next.discard e.next.transfers ∨ reclaim s e.next = true
   status : ∀ pair ∈ s.people.zip e.next.people,
     statusMatches (inUse s e.action) (activeCards s e.next) pair.1 pair.2 = true
   ledger : ∀ pair ∈ s.people.zip e.next.people,
@@ -204,7 +219,7 @@ structure Transition (s : Frame) (e : Entry) : Prop where
   converts : e.next.receipts = Conversions.advance s.receipts e.action.kind e.action.name e.action.costs e.next.transfers
 
 theorem accepts_iff (s : Frame) (e : Entry) : accepts s e = true ↔ Transition s e := by
-  simp only [accepts, advances, Bool.and_eq_true, authorizes_iff, Selection.check_iff, Inventory.paid_iff,deckOrder,Piles.check_iff, decide_eq_true_eq, advance_iff,
+  simp only [accepts, advances, Bool.and_eq_true, authorizes_iff, Selection.check_iff, Inventory.paid_iff,deckOrder_iff, decide_eq_true_eq, advance_iff,
     beq_iff_eq, Verdict.check_iff, Frame.check_iff, List.all_eq_true, and_assoc]
   constructor
   · rintro ⟨a,p,q,f,b,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩; exact ⟨a,p,q,f,b,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩

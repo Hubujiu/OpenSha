@@ -1,3 +1,5 @@
+import {encodeAim} from "./abilities/raid-window.ts";
+import {receiptCards} from "./abilities/loyalty-window.ts";
 import { beginUse, carried, legalDelay, recognized } from "./conversions.ts";
 import { discardPlan,hasHandRules } from "./ruleset/permissions.ts";
 import { statQuery, listens, activeEvent, activeName, canInvoke } from "./ruleset/core.ts";
@@ -58,16 +60,26 @@ function privateFrame(g:Game,ranked:boolean){
   });
   requireRule(g.scenario.cards.length === 162, "identity deck");
   requireRule(g.winners.length === people.filter(p=>p.won).length, "winner seats");
+  const death=q?.kind==="pick"?q.options[0]?.steps.find(e=>e.kind==="deathChoice"):undefined;
   const result = results.findIndex(name => name === g.result);
   const count = q?.kind === "draft" ? g.draft!.pool[q.actor].length :
     q?.kind === "pick" ? q.options.length : q?.kind === "discard" ? q.count : 0;
   return {
     pilot:{
-      tag:q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="pilot"?q.options[0].steps[0].stage:"",
+      pangCost:death?.target==null?0:death.cost+1,
+      tag:death?(death.paid?"pangReply":death.target==null?"pangPay":"pangAim"):
+        q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="raidPay"?"raidPay":
+        q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="raidAim"?"raidAim":
+        q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="loyalty"?"loyalty":
+        q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="pilot"?q.options[0].steps[0].stage:"",
       shown:(g.commandHero?.shown?.card??-1)+1,
       spent:g.players.some(p=>p.general?.versionKey==="msgs-3670-classic" && p.spent?.includes("msgs-3670-classic/sk-3676")),
       blocked:g.commandHero?.restricted===g.turn.number,
-      range:0,extra:0,boost:false,banned:[] as number[],
+      range:g.raid?.reduction??0,cost:g.raid?.cost??[],raidCard:(g.raid?.card??-1)+1,
+      hit:g.raid?.hit??0,settled:g.raid?.settled??false,
+      added:g.raid?.added.map(encodeAim)??[],candidates:g.raid?.choices.map(encodeAim)??[],
+      extra:g.loyalty?.window.quota??0,boost:g.loyalty?.window.boost??false,
+      banned:g.loyalty?.ban.cards??[],...receiptCards(g),
     },
     rongBranch:g.rongResult?.branch??"",rongTarget:g.rongResult?.target??0,
     atlasRank:g.atlasRank??0,atlasWine:g.turn.atlasWine??0,borrowUse:q?.kind==="borrow",
@@ -243,13 +255,31 @@ function checkTransfers(before: Frame, next: Frame, c: Command) {
   const stock = [...(deal ? initial : before.draw)], waste = [...before.discard];
   let sweeping = false;
   const board = locations(before);
+  const claims=next.transfers.filter(m=>m.src===trash && category(m.dst)===3);
+  if(claims.length){
+    const others=before.people.map((_,i)=>i).filter(i=>i!==before.owner &&
+      before.people[i].life===0 && !before.pilot.aims.includes(i));
+    const recipient=c.choice && c.choice%2===0?others[c.choice/2-1]:before.owner;
+    requireRule(recipient!=null && c.choice+1<before.count && claims.every(m=>m.dst===hand(recipient)) &&
+    before.pilot.tag==="loyalty" && before.people[before.actor].general==="msgs-2973-classic" &&
+    before.actor===before.owner && before.phase===3 && before.prompt===2 && c.kind===0 &&
+    sameList(claims.map(m=>m.id),before.pilot.dodges) &&
+    next.transfers.every(m=>m.src!==deck && m.dst!==deck),"move "+claims[0].id+" from "+claims[0].src+" to "+claims[0].dst+" (unverified response recovery)");
+  }
   for (const m of next.transfers) {
+    const recovery=m.src===trash && category(m.dst)===3;
     requireRule(natural(m.id) && natural(m.dst) && board[m.id] === m.src &&
-      m.src !== m.dst && m.dst < 3+4*n && rule("path",category(m.src),category(m.dst)),
+      m.src !== m.dst && m.dst < 3+4*n && (recovery || rule("path",category(m.src),category(m.dst))),
       "move " + m.id + " from " + m.src + " to " + m.dst);
     requireRule(!m.bottom || m.src === table && m.dst === deck,"return to deck bottom");
     if (m.src === trash) {
       const index = waste.indexOf(m.id);
+      if(recovery){
+        requireRule(!sweeping && index>=0,"response unavailable");
+        waste.splice(index,1);
+        board[m.id]=m.dst;
+        continue;
+      }
       requireRule(m.dst === deck && (sweeping || !stock.length) && index >= 0,"invalid shuffle");
       waste.splice(index,1);
       stock.push(m.id);

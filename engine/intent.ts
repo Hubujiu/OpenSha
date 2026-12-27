@@ -1,4 +1,5 @@
-import {commandHero,musterSkill} from "./abilities/pilot-contract.ts";
+import {commandHero,musterSkill,loyalty} from "./abilities/pilot-contract.ts";
+import {deathKey,pang} from "./abilities/msgs-2200.ts";
 import {rongKey,zhangNi} from "./abilities/rong-binding.ts";
 import { aliasOf,permission,hasPolicy,decide,inRange,rangeModified } from "./ruleset/permissions.ts";
 import { afterPayment, statQuery, activeName, canInvoke, distanceQuery } from "./ruleset/core.ts";
@@ -64,7 +65,11 @@ function quota(s:Frame,costs:number[]){
   const v=afterPayment(rulesView(s),s.owner,p.equipment.filter(i=>!costs.includes(i)).map(i=>catalog[i][0]));
   return decide(s.book,v,"@cardUsable",s.owner,null,{name:"杀",family:"基本"},base,0,65535);
 }
+function loyal(s:Frame){
+  return s.people[s.owner].general===loyalty.versionKey && s.pilot.extra>0 && s.usage.attacks<1+s.pilot.extra;
+}
 function ordinary(s:Frame,c:Command) {
+  if(loyal(s))return true;
   if(s.book.some(r=>r.point==="@cardUsable"))return s.usage.attacks<quota(s,c.costs);
   return s.usage.attacks===0 || atlasMultiple(s,s.people[s.owner],c.costs) || unlimited(s.people[s.owner],c.costs);
 }
@@ -77,6 +82,7 @@ function extraPermission(s:Frame,c:Command) {
   return targets.every(t=>decide(s.book,v,"@cardUsableTarget",s.owner,t,{name:effective(c),family:"基本"},0,0,1));
 }
 export function extended(s:Frame,c:Command){
+  if(loyal(s))return true;
   return atlasMultiple(s,s.people[s.owner],c.costs) || unlimited(s.people[s.owner],c.costs) || s.book.some(r=>r.point==="@cardUsable") && quota(s,c.costs)>1 ||
     !ordinary(s,c) && extraPermission(s,c);
 }
@@ -95,7 +101,8 @@ function allows(s: Frame, c: Command, tag: number, a: number, t: number) {
   const base = rule("distance", gap, seats.length-gap, +q.slots.includes("defensive"), +mount);
   const modifiers=s.book.some(r=>r.point==="@distance" || r.point==="@reach" || r.point==="@attackDistance") || rangeModified(s.book);
   const v=modifiers ? afterPayment(rulesView(s),a,p.equipment.filter(i=>!paid.includes(i)).map(i=>catalog[i][0])) : null;
-  const d=v?distanceQuery(s.book,v,a,t,base):base;
+  const gapValue=v?distanceQuery(s.book,v,a,t,base):base;
+  const d=a===s.owner && s.phase===3?Math.max(1,gapValue-s.pilot.range):gapValue;
   const hand = q.hand.filter(i=>s.actor !== t || !c.costs.includes(i)).length;
   const dup = tag === 11 && q.delayKinds.includes(2) || tag === 12 && q.delayKinds.includes(0) ||
     tag === 13 && q.delayKinds.includes(1);
@@ -118,6 +125,16 @@ function activate(s: Frame, p: Person, name: string) {
   if (s.flags.includes(name)) return false;
   if(name===musterSkill.key)return p.general===commandHero && !s.pilot.spent && s.actor===s.owner &&
     s.people.some(t=>t.life===0 && t.equipment.length<5);
+  if(name===deathKey){
+    if(p.general!==pang || s.actor!==s.owner || !p.hand.some(i=>catalog[i][6]===1))return false;
+    const seats=s.people.map((_,i)=>i).filter(i=>s.people[i].life!==2),v=rulesView(s);
+    return s.people.some((q,t)=>{
+      if(t===s.actor || q.life!==0 || !(q.hand.length+q.equipment.length))return false;
+      const gap=Math.abs(seats.indexOf(t)-seats.indexOf(s.actor));
+      const base=rule("distance",gap,seats.length-gap,+q.slots.includes("defensive"),+p.slots.includes("offensive"));
+      return distanceQuery(s.book,v,s.actor,t,base)<=(catalog[weapon(p)??-1]?.[5]??1);
+    });
+  }
   if(name===rongKey)return p.general===zhangNi && s.actor===s.owner && s.people.some(t=>t!==p && t.life===0);
   if(name===grantKey){
     if(p.general!==peiXiu.versionKey || s.actor!==s.owner)return false;
@@ -142,6 +159,8 @@ export function validIntent(s: Frame, c: Command) {
   if (!p) return false;
   if (c.kind === 1) return activate(s,p,c.name);
   if (!material(s,p,c)) return false;
+  if(s.actor===s.owner && p.general===loyalty.versionKey && (c.kind===2 || c.kind===6 &&
+    (s.borrowUse || s.demand===3 || s.demand===4)) && c.costs.some(id=>s.pilot.banned.includes(id)))return false;
   if(c.kind===2 && s.pilot.blocked && (c.targets.some(i=>i!==c.actor) ||
     ["万箭齐发","南蛮入侵","桃园结义","五谷丰登"].includes(effective(c))))return false;
   if(hasPolicy(s.book)){

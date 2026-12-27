@@ -143,9 +143,19 @@ structure Pilot where
   spent : Bool := false
   blocked : Bool := false
   range : Nat := 0
+  cost : List Nat := []
+  pangCost : Nat := 0
+  raidCard : Nat := 0
+  hit : Nat := 0
+  settled : Bool := false
+  added : List Nat := []
+  candidates : List Nat := []
   extra : Nat := 0
   boost : Bool := false
   banned : List Nat := []
+  slash : List Nat := []
+  dodges : List Nat := []
+  aims : List Nat := []
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
 structure Frame where

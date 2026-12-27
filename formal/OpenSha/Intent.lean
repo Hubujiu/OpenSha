@@ -169,9 +169,12 @@ def quota (s : Frame) (p : Person) (paid : List Nat) : Int :=
       (afterPayment s s.owner p paid) e ⟨0,65535⟩ base
   else base
 
+def loyalty (s : Frame) (p : Person) :=
+  p.general == "msgs-2973-classic" && s.pilot.extra > 0 && s.usage.attacks < 1+s.pilot.extra
+
 def ordinary (s : Frame) (p : Person) (paid : List Nat) :=
   if s.book.any (·.point == "@cardUsable") then decide ((s.usage.attacks : Int) < quota s p paid)
-  else s.usage.attacks == 0 || multiple s p paid || unlimited p paid
+  else s.usage.attacks == 0 || loyalty s p || multiple s p paid || unlimited p paid
 
 def chargedTargets (s : Frame) (c : Command) :=
   if c.kind == 6 && s.slashReply == 1 then [s.aidedTarget] else c.targets
@@ -186,7 +189,7 @@ def extra (s : Frame) (p : Person) (c : Command) :=
     (chargedTargets s c).all (extraAgainst s p c)
 
 def extended (s : Frame) (p : Person) (c : Command) :=
-  multiple s p c.costs || unlimited p c.costs || (s.book.any (·.point == "@cardUsable") && decide (1 < quota s p c.costs)) ||
+  loyalty s p || multiple s p c.costs || unlimited p c.costs || (s.book.any (·.point == "@cardUsable") && decide (1 < quota s p c.costs)) ||
     (!ordinary s p c.costs && extra s p c)
 
 def targetLimit (s : Frame) (p : Person) (c : Command) : Int :=
@@ -220,7 +223,7 @@ def shapeArgs (s : Frame) (p : Person) (c : Command) : List Int :=
 theorem ordinary_quota (s : Frame) (p : Person) (c : Command)
     (h : s.book.any (·.point == "@cardUsable") = false)
     (t : s.book.any (·.point == "@cardUsableTarget") = false) :
-    extended s p c = (multiple s p c.costs || unlimited p c.costs) := by simp [extended,h,extra,t]
+    extended s p c = (loyalty s p || multiple s p c.costs || unlimited p c.costs) := by simp [extended,h,extra,t]
 
 def reach (s : Frame) (a : Nat) (p : Person) (paid : List Nat) : Int :=
   let base : Int := max 1 (Deck.weapon (weapon p paid))
@@ -240,7 +243,8 @@ def distance (s : Frame) (a t : Nat) (p q : Person) (paid : List Nat) : Int :=
   let base := Rules.distance.eval [gap,seats.length - gap,bit (q.slots.contains "defensive"),
     bit horse]
   let e := Ruleset.Signal.mk "@distance" a (some t) "" "" base.toNat none
-  Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length) (afterPayment s a p paid) e ⟨1,65535⟩ base
+  let d := Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length) (afterPayment s a p paid) e ⟨1,65535⟩ base
+  if a == s.owner && s.phase == 3 then max 1 (d - s.pilot.range) else d
 
 def remaining (s : Frame) (t : Nat) (q : Person) (c : Command) :=
   (q.hand.filter (fun id => s.actor != t || !c.costs.contains id)).length
@@ -343,17 +347,24 @@ def activate (s : Frame) (p : Person) (name : String) :=
        s.actor == s.owner && !s.pilot.spent && s.people.any (fun t => t.life == 0 && t.equipment.length < 5)) ||
        (name == "msgs-13237-classic/sk-13244" && p.general == "msgs-13237-classic" &&
        s.actor == s.owner && (s.people.filter (·.life == 0)).length > 1) ||
+       (name == "msgs-2200-classic/sk-2202" && p.general == "msgs-2200-classic" &&
+         s.actor == s.owner && p.hand.any (fun i => tag (Deck.face i) == 1) &&
+         s.people.zipIdx.any (fun (q,t) => t != s.actor && q.life == 0 &&
+           (!q.hand.isEmpty || !q.equipment.isEmpty) && distance s s.actor t p q [] <= reach s s.actor p [])) ||
        grantReady s p name || fleetReady s p name || (has p name && ["苦肉","制衡","仁德","反间","青囊","结姻","离间"].contains name) ||
        s.book.any fun r => name == activatedName r.id && canInvoke s r.id)
+
+def permitted (s : Frame) (p : Person) (c : Command) :=
+  p.general != "msgs-2973-classic" || s.owner != s.actor || !c.costs.any s.pilot.banned.contains
 
 def cardOrSkill (s : Frame) (p : Person) (c : Command) : Bool :=
   match c.kind with
   | 1 => activate s p c.name
-  | 2 => (!s.pilot.blocked || (c.targets.all (· == s.actor) &&
-      !["万箭齐发","南蛮入侵","桃园结义","五谷丰登"].contains (effective c))) &&
+  | 2 => (permitted s p c && (!s.pilot.blocked || (c.targets.all (· == s.actor) &&
+      !["万箭齐发","南蛮入侵","桃园结义","五谷丰登"].contains (effective c)))) &&
       (policy s c && bounds s p c) && material s p c && decide (shape.code.eval (shapeArgs s p c) = 1) && targets s c
   | 3 => policy s c && recast s p c
-  | 6 => (policy s c && bounds s p c) && material s p c &&
+  | 6 => (policy s c && (bounds s p c && (!(s.borrowUse || s.demand == 3 || s.demand == 4) || permitted s p c))) && material s p c &&
     decide (reply.code.eval [s.demand,tag (effective c),s.actor,s.patient] = 1)
   | _ => false
 

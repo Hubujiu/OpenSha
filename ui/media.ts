@@ -1,3 +1,5 @@
+import {pilotSpeech} from "./hero-voice.ts";
+import type {Perspective} from "../engine/view.ts";
 import { AnimatedValue, AudioPlayer, Easing, Sound, Storage, batch, cleanup, effect, lifecycle, signal } from "nsh";
 import { channel } from "./audio-bank.ts";
 import type { Load } from "./audio-bank.ts";
@@ -6,7 +8,6 @@ import { foley, voices } from "../art/score.ts";
 import river from "../art/music/river.mp3";
 import march from "../art/music/march.mp3";
 import type { Clip, Cue } from "./feedback.ts";
-import type { VoiceClip } from "./hero-voice.ts";
 
 export const MEDIA_KEY = "opensha.presentation.v1";
 export type Media = ReturnType<typeof media>;
@@ -34,7 +35,42 @@ export function media(load:Load=src=>Sound.load(src)) {
     writes=writes.then(()=>Storage.setItem(MEDIA_KEY,value)).catch(()=>{});
   }
   function still() { pulse.set(1);lift.set(1);cue.set(undefined) }
-  function quiet(){fx.stop();speech.stop();still()}
+  let activePilot=false;
+  const pilot=pilotSpeech();
+  let speaking:AudioPlayer|undefined;
+  function stopPilot(){
+    pilot.stop();activePilot=false;
+    const old=speaking;speaking=undefined;
+    old?.dispose();
+  }
+  function pump(){
+    if(speaking || !audible() || !voice())return;
+    const ticket=pilot.take();
+    if(!ticket)return;
+    const close=()=>{
+      if(!pilot.isCurrent(ticket))return;
+      pilot.finish(ticket);
+      const old=speaking;speaking=undefined;
+      old?.dispose();
+      pump();
+    };
+    try{
+      const clip=new AudioPlayer(ticket.clip.audio,{volume:.78});
+      speaking=clip;
+      clip.on("end",close);
+      clip.on("error",close);
+      void clip.play().catch(close);
+    }catch{close()}
+  }
+  function heroEvents(v:Perspective,after:number){
+    if(!audible() || !voice()){stopPilot();return}
+    if(!v.scenario.id.startsWith("identity-pilot-") &&
+       !(v.scenario.contest==="pairs" && v.scenario.ranked))return;
+    if(!activePilot){pilot.reset(v.scenario.id,after);activePilot=true}
+    pilot.observe(v,after);
+    pump();
+  }
+  function quiet(){fx.stop();speech.stop();stopPilot();still()}
   function audible(){return ready() && sound() && lifecycle()==="active" && !disposed}
   let player:AudioPlayer | undefined, source="";
   function close(){
@@ -55,12 +91,13 @@ export function media(load:Load=src=>Sound.load(src)) {
     } catch {close()}
   }
   effect(()=>{
+    if(!audible() || !voice())stopPilot();
     if(!audible()){fx.release();speech.release()}
     else if(!voice())speech.release();
     score();
   });
   effect(()=>{if(lifecycle()!=="active")still()});
-  cleanup(()=>{disposed=true;fx.release();speech.release();close()});
+  cleanup(()=>{disposed=true;stopPilot();fx.release();speech.release();close()});
   function listen(id:Clip, speed=1, volume=.56){
     if(audible())fx.play(samples[id],speed,volume);
   }
@@ -83,11 +120,7 @@ export function media(load:Load=src=>Sound.load(src)) {
     void pulse.timing(1,{duration:length,frameRate:60,easing:Easing.linear});
   }
   return {
-    sound,motion,music,voice,pulse,lift,cue,show,select,listen,quiet,score,battle:battle.set,
-    speak(clip:VoiceClip){
-      if(!audible() || !voice())return;
-      speech.stop();speech.play(clip.audio,1,.78);
-    },
+    heroEvents,stopPilot,sound,motion,music,voice,pulse,lift,cue,show,select,listen,quiet,score,battle:battle.set,
     toggleSound(){
       sound.set(!sound());
       if(sound())listen("jade",1.03,.46);
