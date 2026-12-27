@@ -1,0 +1,116 @@
+{
+  "kind": "isolated-host-experiment",
+  "versionKey": "msgs-3338-classic",
+  "candidate": "2f86ff45e6bcde659c25e628628f29f88bba3014",
+  "tree": "209a8d27fc4a78fce3a07423953acaa50f165c9d",
+  "sourceCommit": "a21bfb1b0fb9dcf69e43bc0285b8c89ab22bdcab",
+  "sourceRevision": 33890,
+  "bindingSource": "01229a0421d90ab6577651320ec096327f5566b9",
+  "run": 52162866867,
+  "job": 161299657895,
+  "conclusion": "success",
+  "host": {
+    "steps": 1042,
+    "games": 6,
+    "restores": 70,
+    "hostRejected": 179,
+    "reached": [
+      "sk-3340/link",
+      "sk-3339/judge",
+      "sk-3339/black",
+      "journal/0",
+      "journal/2",
+      "journal/3",
+      "sk-3339/red",
+      "red-status8",
+      "sk-3340/flip",
+      "journal/1"
+    ],
+    "lean": "not-run"
+  },
+  "rows": [
+    {
+      "seed": 1,
+      "steps": 288,
+      "entries": 26,
+      "hostRejected": 116,
+      "tags": {
+        "link": 3,
+        "judge": 12,
+        "black": 2,
+        "red": 10,
+        "flip": 14
+      },
+      "raw": "3f46e30e2d0dab5d7e08d71c278f768eedd7a6eecddabfb268de32d594d9ceee",
+      "save": "a5eb494ac98e38dacf7bc904298e7e6a8bf62aa482dc13280976f79c5e49e380"
+    },
+    {
+      "seed": 2,
+      "steps": 221,
+      "entries": 23,
+      "hostRejected": 59,
+      "tags": {
+        "judge": 9,
+        "red": 4,
+        "flip": 5,
+        "black": 5,
+        "link": 2
+      },
+      "raw": "591c238faf19b68ff80a42adf9d10bc36a4f32627436db0e023777d4a320504d",
+      "save": "ba61e22be4e770e3bd3d4752dce61a01d0331452cc0919ac4462d4ba7c72cb6e"
+    },
+    {
+      "seed": 3,
+      "steps": 171,
+      "entries": 0,
+      "hostRejected": 0,
+      "tags": {},
+      "raw": "01e62a78a9bc6a574abb879877c2d5aea3e49f063a9e3d7e8b697cd35dd9dab4",
+      "save": "aafaf5a51abf0f366d05a2402f0d31303c0aa7b1ea955b2e2bab6076d73c7617"
+    },
+    {
+      "seed": 4,
+      "steps": 81,
+      "entries": 0,
+      "hostRejected": 0,
+      "tags": {},
+      "raw": "58557774590b8ff5eb8174e7a0f5ae9dc1b617408164db17560b8105e65d84fe",
+      "save": "89858becae3791e20e1b654340dc0e518a8f6988660366a4f0747ce2be5755cc"
+    },
+    {
+      "seed": 5,
+      "steps": 143,
+      "entries": 0,
+      "hostRejected": 0,
+      "tags": {},
+      "raw": "dad7839d2f595d35d07e89d99ae216a82475b17f54bebe9be0a79ca1bac6c9ee",
+      "save": "24daf55f43a9bd5b55db16ecf79fd2e1fd5ecaa4f5163215a5b37de6240526df"
+    },
+    {
+      "seed": 6,
+      "steps": 138,
+      "entries": 4,
+      "hostRejected": 4,
+      "tags": {
+        "link": 1,
+        "judge": 1,
+        "black": 1
+      },
+      "raw": "747ed3ad172bb181a8ddfd308900d423cedc53284b7a7f1e59834b9db547e731",
+      "save": "f16e229d6db129a0793398847e8ca89cbcc981c647b6956302fde2f656e23c23"
+    }
+  ],
+  "scope": "Three actual hero-skill games; three no-skill games are not coverage. Registry limited to this isolated experiment. Actual Lean accepted transitions, source presentation and authorized media independently pending.",
+  "previousLeanModuleCompile": {
+    "candidate": "eb696628554d196563ce8e438ee12f902669791e",
+    "run": 52162366668,
+    "job": 161298049494,
+    "parts": "29/29",
+    "not": "Kernel or game acceptance"
+  },
+  "pending": [
+    "actual exact cumulative Kernel/Lean game proof",
+    "separate independent visual/voice permission and playback",
+    "exact per-skill acceptance and test review"
+  ]
+}
