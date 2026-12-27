@@ -53,18 +53,18 @@ for(const seed of [2]){
 
 assert.ok(storageSample&&rewardSample);
 const negatives=[],eachSource=(p,f)=>{for(const k of ["zhongQueued","zhongConsumed","zhongChecked","zhongOffer"])for(const z of p.entry.next.pilot[k])f(z);};
-function reject(label,pair,change,hold=null){
+function rejectStored(label,pair,change,hold=null){
  const bad=structuredClone(pair);change(bad);assert.equal(zuodingLedger(bad.before,bad.entry.next,bad.entry.action),false,label);if(hold!==null)assert.equal(zuodingHold(bad.before,bad.entry.next,bad.entry.action),hold,label);assert.throws(()=>certify(bad.before,bad.entry.next,bad.entry.action));negatives.push({label,pair:bad,hold});
 }
-reject("stored-wrong-owner",storageSample,p=>eachSource(p,z=>z.source=3));
-reject("stored-no-storage",storageSample,p=>p.before.people[4].storage=p.before.people[4].storage.filter(id=>id!==143));
-reject("stored-no-treasure",storageSample,p=>p.before.people[4].equipment=p.before.people[4].equipment.filter(id=>id!==161));
-reject("stored-wrong-card",storageSample,p=>eachSource(p,z=>z.card=146));
-reject("stored-wrong-zone",storageSample,p=>p.entry.next.transfers.find(m=>m.id===143).src=19);
-reject("stored-wrong-effective-suit",storageSample,p=>p.before.book.push({id:999999,point:"@suit",bindTo:"every",order:{layer:3,priority:65535,later:false},requireAll:[],replace:{set:{n:2}},body:"skip"}),6);
-reject("stored-unsupported-conversion",storageSample,p=>p.entry.action.name="过河拆桥",7);
-reject("stored-source-omission",storageSample,p=>{for(const k of ["zhongQueued","zhongConsumed","zhongChecked","zhongOffer"])p.entry.next.pilot[k]=[];});
-reject("stored-reward-wrong-target",rewardSample,p=>p.entry.next.pilot.zhongJournal[0].target=3);
+rejectStored("stored-wrong-owner",storageSample,p=>eachSource(p,z=>z.source=3));
+rejectStored("stored-no-storage",storageSample,p=>p.before.people[4].storage=p.before.people[4].storage.filter(id=>id!==143));
+rejectStored("stored-no-treasure",storageSample,p=>p.before.people[4].equipment=p.before.people[4].equipment.filter(id=>id!==161));
+rejectStored("stored-wrong-card",storageSample,p=>eachSource(p,z=>z.card=146));
+rejectStored("stored-wrong-zone",storageSample,p=>p.entry.next.transfers.find(m=>m.id===143).src=19);
+rejectStored("stored-wrong-effective-suit",storageSample,p=>p.before.book.push({id:999999,point:"@suit",bindTo:"every",order:{layer:3,priority:65535,later:false},requireAll:[],replace:{set:{n:2}},body:"skip"}),6);
+rejectStored("stored-unsupported-conversion",storageSample,p=>p.entry.action.name="过河拆桥",7);
+rejectStored("stored-source-omission",storageSample,p=>{for(const k of ["zhongQueued","zhongConsumed","zhongChecked","zhongOffer"])p.entry.next.pilot[k]=[];});
+rejectStored("stored-reward-wrong-target",rewardSample,p=>p.entry.next.pilot.zhongJournal[0].target=3);
 const wire=[storageSample.entry.next,rewardSample.entry.next],missing=[];
 for(const [i,frame] of wire.entries())for(const field of ["zhongQueued","zhongConsumed","zhongChecked","zhongOffer","zhongJournal"])if(frame.pilot[field].length)for(const name of ["face","form","suit"]){const bad=structuredClone(frame);delete bad.pilot[field][0][name];missing.push({label:i+"/"+field+"/"+name,frame:bad});}
 assert.equal(proofPairs.length,217);const output={cases:proofPairs,negative:negatives,wire,missing};
