@@ -5,6 +5,7 @@ import type {Match} from "../engine/match.ts";
 import {s12Keys,s12Standard} from "../engine/contest/ranked-versions.ts";
 import {contest} from "../standard/contest.ts";
 import {rankedEntries,rankedPairs} from "../standard/ranked.ts";
+import {decide as decideH4} from "./h4.ts";
 import {rankedDecision} from "./ranked-pilot.ts";
 import {load} from "../ui/session.ts";
 
@@ -402,4 +403,45 @@ test("historical 谋马超 · 铁骑 hides plans, decline preserves dodges, bloc
   const taken=choose(load(encode(loot)),0).state;
   expect(taken.players[1].hand.length).toBe(plan.state.players[1].hand.length-1);
   expect(taken.players[0].hand.length).toBe(plan.state.players[0].hand.length+1);
+});
+
+test("pairs · Jie Guo Jia historic S12 only, exact final judgement and private two-card gift",()=>{
+  const key="msgs-2048-classic", scenario=rankedPairs(key);
+  const atH4=(step:number)=>{
+    let m=newMatch(scenario,0);
+    while(m.state.revision<step)m=submit(m,decideH4(m.state,key,0));
+    return m;
+  };
+  expect(s12Keys.includes(key)).toBe(true);
+  expect(scenario.id).toBe("contest-pairs-pilot-1-msgs-2048-classic-34830");
+  const ordinary=newMatch(contest("pairs"),0);
+  expect(ordinary.state.draft!.pool.flat().some(h=>h.versionKey===key)).toBe(false);
+  expect(()=>rankedPairs("msgs-1065-classic")).toThrow();
+  expect(()=>rankedPairs("msgs-2153-classic")).toThrow();
+  for(const step of [23,24,25,75]){
+    const m=atH4(step),g=m.state, saved=encode(m);
+    expect(g.prompt).toMatchObject({kind:"pick",actor:0});
+    expect(perspective(g,1).actions).toEqual([]);
+    expect(perspective(g,1).prompt).toEqual({kind:"pick",actor:0,title:"选择中",options:[]});
+    const actions=legalActions(g),first=actions[0];
+    for(const change of [{at:step-1},{actor:1},{index:actions.length}]){
+      const result=trySubmit(m,{...first,...change});
+      expect(result.accepted).toBe(false);
+      expect(result.match===m).toBe(true);
+      expect(encode(m)).toBe(saved);
+    }
+    const declined=submit(restore(scenario,saved),actions.at(-1)!);
+    expect(declined.state.events.some(e=>e.seq>g.sequence&&e.type==="skill"&&e.origin?.versionKey===key)).toBe(false);
+    const committed=submit(restore(scenario,saved),first).state;
+    const skill=committed.events.find(e=>e.seq>g.sequence&&e.type==="skill"&&e.origin?.versionKey===key);
+    expect(skill?.type==="skill"?skill.origin:null).toEqual({versionKey:key,skillId:step===75?"sk-3570":"sk-3572",sourceId:"printed",
+      branchId:step===75?"base":step===23?"draw":"gift"});
+    if(step===75)expect(committed.transfers[0]).toMatchObject({id:140,src:2,dst:3});
+    if(step===23)expect(committed.transfers.map(m=>[m.src,m.dst,m.id])).toEqual([[0,3,11],[0,3,82]]);
+    if(step===24)expect(committed.transfers[0]).toMatchObject({id:11,src:3,dst:7});
+    if(step===25){
+      expect(committed.transfers[0]).toMatchObject({id:82,src:3,dst:7});
+      expect(committed.prompt?.kind==="pick" && committed.prompt.title.startsWith("遗计 · 可再分配")).toBe(false);
+    }
+  }
 });
