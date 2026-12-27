@@ -51,7 +51,8 @@ export const expectedPilotRoster = [
   {"skills":["msgs-3170-classic/sk-3173","msgs-3170-classic/sk-3174"],"name":"msgs-3170-classic","hp":4,"gender":"男","faction":"魏"},
   {"skills":["msgs-14393-classic/sk-14394","msgs-14393-classic/sk-14395"],"name":"msgs-14393-classic","hp":3,"gender":"男","faction":"魏"},
   {"skills":["msgs-2731-classic/sk-2746","msgs-2731-classic/sk-2747"],"name":"msgs-2731-classic","hp":4,"gender":"男","faction":"魏"},
-] as const; = [
+] as const;
+const expectedActive = [
   "msgs-2828-classic",
   "msgs-2762-classic",
   "msgs-3986-classic",
