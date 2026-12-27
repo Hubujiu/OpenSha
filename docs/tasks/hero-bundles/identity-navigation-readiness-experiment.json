@@ -1,0 +1,153 @@
+{
+  "schema": "opensha-navigation-readiness-experiment/1",
+  "workflow": {
+    "commit": "d48f27af9886f2a5f7fd57cc54e3da008ba41faf",
+    "run": 52161921342,
+    "job": 161296605291,
+    "runner": "windows-2025",
+    "nsh": "0.9.0 (24aaed6)",
+    "workers": 4
+  },
+  "baseline": {
+    "commit": "f65c19743d59d145dcb8905dd910acbafffdb816",
+    "tree": "44076ffb41120154d01c94a5bc6a22b452469ab8",
+    "testBlob": "5c4787fd48bbaf78e9d80964bacae15f68ed3b91"
+  },
+  "candidate": {
+    "commit": "858789546d70adca47e9cdf94b30afcf20affd86",
+    "tree": "c25fd595956897e93d6c917fa007abfe32c7eaa9",
+    "testBlob": "e776cf0b4e46a6c1587ce2ac1359a537e3e4a982"
+  },
+  "diff": {
+    "path": "tests/identity-modes.test.ts",
+    "additions": [
+      "  await app.waitFor(\"id:new\");",
+      "  expect(app.shows(\"id:finish\")).toBe(false);"
+    ],
+    "deleted": [],
+    "originalAssertionsAllRemain": true
+  },
+  "observed": [
+    {
+      "side": "old",
+      "mode": "file",
+      "round": 1,
+      "head": "f65c19743d59d145dcb8905dd910acbafffdb816",
+      "tree": "44076ffb41120154d01c94a5bc6a22b452469ab8",
+      "cases": 16,
+      "exit": 0,
+      "failed": [],
+      "targetPassed": true,
+      "elapsedMs": 1724
+    },
+    {
+      "side": "new",
+      "mode": "file",
+      "round": 1,
+      "head": "858789546d70adca47e9cdf94b30afcf20affd86",
+      "tree": "c25fd595956897e93d6c917fa007abfe32c7eaa9",
+      "cases": 16,
+      "exit": 0,
+      "failed": [],
+      "targetPassed": true,
+      "elapsedMs": 1364
+    },
+    {
+      "side": "new",
+      "mode": "file",
+      "round": 2,
+      "head": "858789546d70adca47e9cdf94b30afcf20affd86",
+      "tree": "c25fd595956897e93d6c917fa007abfe32c7eaa9",
+      "cases": 16,
+      "exit": 0,
+      "failed": [],
+      "targetPassed": true,
+      "elapsedMs": 1299
+    },
+    {
+      "side": "old",
+      "mode": "file",
+      "round": 2,
+      "head": "f65c19743d59d145dcb8905dd910acbafffdb816",
+      "tree": "44076ffb41120154d01c94a5bc6a22b452469ab8",
+      "cases": 16,
+      "exit": 0,
+      "failed": [],
+      "targetPassed": true,
+      "elapsedMs": 1282
+    },
+    {
+      "side": "old",
+      "mode": "file",
+      "round": 3,
+      "head": "f65c19743d59d145dcb8905dd910acbafffdb816",
+      "tree": "44076ffb41120154d01c94a5bc6a22b452469ab8",
+      "cases": 16,
+      "exit": 0,
+      "failed": [],
+      "targetPassed": true,
+      "elapsedMs": 1248
+    },
+    {
+      "side": "new",
+      "mode": "file",
+      "round": 3,
+      "head": "858789546d70adca47e9cdf94b30afcf20affd86",
+      "tree": "c25fd595956897e93d6c917fa007abfe32c7eaa9",
+      "cases": 16,
+      "exit": 0,
+      "failed": [],
+      "targetPassed": true,
+      "elapsedMs": 1256
+    },
+    {
+      "side": "old",
+      "mode": "full",
+      "round": 1,
+      "head": "f65c19743d59d145dcb8905dd910acbafffdb816",
+      "tree": "44076ffb41120154d01c94a5bc6a22b452469ab8",
+      "cases": 833,
+      "exit": 0,
+      "failed": [],
+      "targetPassed": true,
+      "elapsedMs": 39424
+    },
+    {
+      "side": "new",
+      "mode": "full",
+      "round": 1,
+      "head": "858789546d70adca47e9cdf94b30afcf20affd86",
+      "tree": "c25fd595956897e93d6c917fa007abfe32c7eaa9",
+      "cases": 833,
+      "exit": 0,
+      "failed": [],
+      "targetPassed": true,
+      "elapsedMs": 39845
+    },
+    {
+      "side": "new",
+      "mode": "full",
+      "round": 2,
+      "head": "858789546d70adca47e9cdf94b30afcf20affd86",
+      "tree": "c25fd595956897e93d6c917fa007abfe32c7eaa9",
+      "cases": 833,
+      "exit": 0,
+      "failed": [],
+      "targetPassed": true,
+      "elapsedMs": 39811
+    },
+    {
+      "side": "old",
+      "mode": "full",
+      "round": 2,
+      "head": "f65c19743d59d145dcb8905dd910acbafffdb816",
+      "tree": "44076ffb41120154d01c94a5bc6a22b452469ab8",
+      "cases": 833,
+      "exit": 0,
+      "failed": [],
+      "targetPassed": true,
+      "elapsedMs": 41980
+    }
+  ],
+  "qualification": "Original sporadic failure did not reproduce in any five old or five new runs. Both sides passed 3×16 + 2×833=1714 test executions. This does not establish cause, stability improvement, or proven repair. New test adds semantic post-press readiness (one button dispatch only), no timeout change, no repeat press, no production UI change. New candidate only, no #107 change."
+}
