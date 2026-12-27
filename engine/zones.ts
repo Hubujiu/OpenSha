@@ -32,6 +32,10 @@ export function randomIndex(g: Game, length: number) {
 export function emit(g: Game, data: EventData) {
   if(g.guo && data.type==="discard")recordGuoDiscard(g,g.guo,data.actor,data.card);
   if(g.scenario.training && data.type==="discard" && data.actor===g.turn.seat)g.turn.threw=true;
+  // A concealed skill cannot become a public voice address later on reveal.
+  if(data.type==="skill" && data.origin && g.players[data.actor]?.concealed){
+    const {origin:_,...visible}=data;data=visible;
+  }
   // A trusted face-down payment is not identified by the public log.
   if(g.veil && "card" in data && data.card===g.veil.card)data={...data,card:g.veil.face};
   g.events.push({ ...data, seq: ++g.sequence, turn: g.turn.number });
