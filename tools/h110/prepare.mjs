@@ -76,22 +76,17 @@ patch("engine/abilities/h110b.ts",[
 patch("engine/abilities/h110c.ts",[
   ["function reduction(","export function reduction("],
   ["distance(g,owner,to)-reduction(g,owner)","distance(g,owner,to)"],
-  ["distance,legalActions,responses","distance,baseActions,responses"],
-  ["legalActions(","baseActions("],
   ["function announce(","export function announce("]]);
 patch("engine/rules.ts",[
-  ["export function legalActions(g: Game): Action[] {",`import {reduction,shizhiActions} from "./abilities/h110c.ts";
-export function legalActions(g){
-  return g.h110c && g.prompt?.actor===g.h110c.owner ? shizhiActions(g,g.prompt.actor) : baseActions(g);
-}
-export function baseActions(g: Game): Action[] {`],
+  ["function materials(g:",'import {reduction,forcedShizhi} from "./abilities/h110c.ts";\nfunction materials(g:'],
+  ["    const strike=forced?",'    if(forcedShizhi(g,p.seat,card)){list.push({card,as:"杀"});continue}\n$&'],
   ["    if(!changed && !field)cache[index]=d;","    if(g.h110c)d=Math.max(1,d-reduction(g,from));\n$&"]]);
 patch("engine/game.ts",[
-  ["export function transition(", 'import {announce} from "./abilities/h110c.ts";\nexport function transition('],
+  ["export function transition(", 'import {announce,forcedShizhi} from "./abilities/h110c.ts";\nexport function transition('],
   ["  const actor = action.actor;",`$&
   if(g.h110c?.versionKey==="msgs-3369-classic" && g.h110c.owner===actor &&
      (action.type==="play" || action.type==="respond") && action.as==="杀" &&
-     g.scenario.cards[action.card].effect.kind==="evade")announce(g,"矢志");`]]);
+     !action.materials && forcedShizhi(g,actor,action.card))announce(g,"矢志");`]]);
 patch("engine/use.ts",[
   ["import {benxi}",'import {targetsB} from "./abilities/h110b.ts";\nimport {benxi,benxiArmor}'],
   ["ignoreArmor: slash && weapon === \"青釭剑\"",'ignoreArmor: slash && weapon === "青釭剑" || !!g.h110c && benxiArmor(g,actor,t.seat)'],
@@ -99,3 +94,13 @@ patch("engine/use.ts",[
 patch("engine/effects.ts",[
   ["export function resolveEffect(", 'import {benxiValidate} from "./abilities/h110c.ts";\nexport function resolveEffect('],
   ['case "validate": validateTarget(g, e.use);','case "validate": if(!g.h110c || !benxiValidate(g,e.use))validateTarget(g, e.use);']]);
+
+// Classic Shizhi only changes use/response material. Keep revealed faces
+// (including Wurong), recasts and discards physical. h110key pins revision.
+patch("engine/intent.ts",[
+  ['const name=held(p,i) && s.book.some(r=>r.point==="@cardName")?',
+   `const name=(c.kind===2 || c.kind===6) && p.general==="msgs-3369-classic" &&
+    p.hp===1 && raw==="闪" ? "杀" : held(p,i) && s.book.some(r=>r.point==="@cardName")?`]]);
+patch("formal/OpenSha/Intent.lean",[
+  ["let face := aliasOf s p i",`let face := if (c.kind == 2 || c.kind == 6) && p.general == "msgs-3369-classic" &&
+      p.hp == 1 && Deck.face i == "闪" then "杀" else aliasOf s p i`]]);

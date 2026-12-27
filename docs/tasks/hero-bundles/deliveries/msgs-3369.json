@@ -195,8 +195,70 @@
   },
   "restore": "首次技能事件所在指令后与终局分别 encode / restore，完整状态相等，错场景拒绝",
   "lean": "rules verify 四人经典身份局通过，仅核公开规则及内核账，不证明全部技能语义",
-  "pending": "怃戎双方各出第一张手牌。矢志转杀在种子 0 被身份内核拒绝，种子 1 仅验怃戎。",
+  "pending": "怃戎双方各出第一张手牌。矢志隔离补丁已验使用及打出，正式接线、音画及独立复核待补。",
   "integrated": "隔离试验，未注册",
   "independent_review": "待复核",
-  "approved": false
+  "approved": false,
+  "shizhi": {
+    "base": "da3b046c93cbdc9184cf29f2a3b518b047e21cf1",
+    "skillRevision": 39016,
+    "skillHtmlSha256": "5a89474ce9212e147aabf33dac4e93e46c3375684305062f1a795bd49b62d8a4",
+    "command": "node tools/h110/run.mjs --shizhi",
+    "runs": [
+      {
+        "versionKey": "msgs-3369-classic",
+        "seed": 0,
+        "owner": 2,
+        "steps": 238,
+        "result": "主忠",
+        "events": [
+          {
+            "at": 232,
+            "seq": 638,
+            "versionKey": "msgs-3369-classic",
+            "skillId": "sk-3371",
+            "sourceId": "printed",
+            "branchId": "base"
+          }
+        ],
+        "saveSha256": "ff25117dd830c9ab328f5b4f0c412a281cb7fdf54cdb693becf53d6419893665",
+        "traceSha256": "0a2ccbaa82ecd0c39a4fda7e647eef57556fdbb6e07fa7aaf83d6bd6e85031c3",
+        "checkedAt": 232,
+        "case": "出牌使用"
+      },
+      {
+        "versionKey": "msgs-3369-classic",
+        "seed": 186,
+        "owner": 3,
+        "steps": 122,
+        "result": "内奸",
+        "events": [
+          {
+            "at": 65,
+            "seq": 190,
+            "versionKey": "msgs-3369-classic",
+            "skillId": "sk-3371",
+            "sourceId": "printed",
+            "branchId": "base"
+          }
+        ],
+        "saveSha256": "45db37c3deabc08c178da91ba2051f8fbc9983ac74523e67717e3698c252992c",
+        "traceSha256": "4217f832d21c79eba1dd09afbed78b1eecb2166850c0eff3529a1253faac13b0",
+        "checkedAt": 65,
+        "case": "决斗打出"
+      },
+      {
+        "versionKey": "msgs-3369-classic",
+        "seed": 92,
+        "owner": 0,
+        "steps": 73,
+        "result": "主忠",
+        "events": [],
+        "saveSha256": "046a7a146af848aac0f5269c2970e9b6825d024d53c3bedad710329d8dddae4e",
+        "traceSha256": "6a493b8ae7f6e1d541e6ef3308769339455913b2906a2ebafee7ba2e68895fdd",
+        "checkedAt": 31,
+        "case": "丈八蛇矛双牌不触发"
+      }
+    ]
+  }
 }

@@ -190,13 +190,16 @@ export function wurong(g:Trial,owner:number,target:number|null,id:number,otherId
   return "take";
 }
 
+export function forcedShizhi(g:Trial,owner:number,id:number){
+  return !!gate(g,owner,"矢志") && g.players[owner].hp===1 && g.scenario.cards[id].name==="闪";
+}
 export function shizhiActions(g:Trial,owner:number):Action[]{
   const q=g.prompt;
   if(!q || q.actor!==owner || g.result)return [];
   const list=legalActions(g),p=g.players[owner];
   if(!gate(g,owner,"矢志") || p.hp!==1 || q.kind==="discard" || q.kind==="pick" || q.kind==="draft")return list;
   const ids=[...p.hand,...p.storage].filter(id=>g.scenario.cards[id].effect.kind==="evade");
-  const out=list.filter(a=>(a.type!=="play" && a.type!=="respond") || !ids.includes(a.card));
+  const out=list.filter(a=>(a.type!=="play" && a.type!=="respond") || !!a.materials || !ids.includes(a.card));
   for(const id of ids)for(const a of declarations(g,q,id)){
     if((a.type==="play" || a.type==="respond") && a.as==="杀")out.push(a);
   }
@@ -207,7 +210,7 @@ export function shizhi(g:Trial,owner:number,raw:string,a:Action|null){
   if(!a || !q || !gate(g,owner,"矢志") || !restoreC(g,raw) || g.players[owner].hp!==1 ||
     q.kind==="pick" || q.kind==="discard" || q.kind==="draft")return false;
   const c=shizhiActions(g,owner).find(x=>sameAction(x,a));
-  if(!c || (c.type!=="play" && c.type!=="respond") || c.as!=="杀" ||
+  if(!c || (c.type!=="play" && c.type!=="respond") || c.as!=="杀" || c.materials ||
     g.scenario.cards[c.card].effect.kind!=="evade")return false;
   g.prompt=null;
   announce(g,"矢志");

@@ -173,6 +173,13 @@ test("[msgs-3369-classic-sk-3371] 矢志 forced slash at exactly one HP for play
   const a=shizhiActions(g,0).find(x=>x.type==="play" && x.card===card && x.as==="杀");
   if(!a)throw Error("missing forced use");
   const copy=restore(g);
+  const saved=saveC(copy)!;
+  copy.players[0].hp=2;
+  const expired=JSON.stringify(copy);
+  expect(shizhi(copy,0,saved,a)).toBe(false);
+  expect(shizhi(copy,0,saveC(copy)!,a)).toBe(false);
+  expect(JSON.stringify(copy)).toBe(expired);
+  copy.players[0].hp=1;
   expect(shizhi(copy,0,saveC(copy)!,null)).toBe(false);
   expect(shizhi(copy,0,saveC(copy)!,a)).toBe(true);
   expect(copy.resolving.includes(card)).toBe(true);
