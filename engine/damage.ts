@@ -1,3 +1,4 @@
+import {huHostId} from "./abilities/huban-binding.ts";
 import {huPrevent,huRecover} from "./abilities/huban.ts";
 import {benxiArmor} from "./abilities/h110-cohort.ts";
 import {aidWindow} from "./abilities/h108a.ts";
@@ -95,6 +96,8 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
   }
   if(g.sky)amount=weatherDamage(g,p.seat,amount,e.nature);
   if(g.scenario.training && amount>0 && protect(g,p))return;
+  const huStart=g.sequence,huResolved=amount,huShield=p.shield,huIndex=g.changes[p.seat].length;
+  let huArmorUsed=false;
   const absorbed = Math.min(amount, p.shield);
   if (absorbed > 0) {
     statusChange(g,p,"absorb",absorbed);
@@ -104,6 +107,7 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
   const armor = p.equipment.armor;
   if (amount && armor != null && !e.ignoreArmor && !suppressedArmor(g,p) &&
     !(e.source!==null && benxiArmor(g,e.source,p.seat))) {
+    huArmorUsed=true;
     const { name, effect: guard, family } = g.scenario.cards[armor];
     if (guard.kind !== "equipment") throw new Error("Invalid armor");
     const old = amount;
@@ -117,7 +121,9 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
       emit(g, { type: "broken", actor: p.seat, card: armor });
     }
   }
-  if (!amount || huPrevent(g,p.seat,amount)) return;
+  const stopped=amount>0&&huPrevent(g,p.seat,amount);
+  const witness=()=>{if(g.scenario.id===huHostId)(g.huHits??=[]).push({start:huStart,seq:g.sequence,target:p.seat,source:e.source,raw:e.damage,resolved:huResolved,shieldBefore:huShield,absorbed,armor:armor??null,armorUsed:huArmorUsed,fire:e.nature==="fire",final:amount,prevented:stopped,hpIndex:huIndex});};
+  if(!amount||stopped){witness();return;}
   updateVitals(g,p,"damage",amount);
   let mouTicket:number|undefined;
   if(g.scenario.identity&&g.players.some(t=>t.general?.versionKey==="msgs-4647-classic")){
@@ -133,6 +139,7 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
   if(g.scenario.training)(g.hits??=[]).push({source:e.source,target:p.seat,amount});
   if(g.scenario.training && e.source===g.turn.seat)g.turn.harm=(g.turn.harm??0)+amount;
   emit(g, { type: "damage", actor: p.seat, source: e.source, amount, nature: e.nature });
+  witness();
   xyHit(g,g.events.at(-1)!);
   // The first seat resets immediately. Each remaining seat resets when its
   // own hit resolves, not while somebody else's dying window is open.

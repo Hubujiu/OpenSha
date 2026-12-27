@@ -340,6 +340,7 @@ export type GameEvent = EventData & { seq: number; turn: number };
 
 export interface Game {
   huban?:import("./abilities/huban.ts").HuState;
+  huHits?:import("./abilities/huban-check.ts").HuHit[];
   mouTickets?:readonly MouTicket[];
   mouCreated?:MouTicket[];
   mouConsumed?:MouConsume[];

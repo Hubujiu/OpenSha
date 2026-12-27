@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {checkHu} from "../../engine/abilities/huban-check.ts";
 import {identity} from "../../standard/identity.ts";
 import {sealScenario} from "../../engine/ruleset/pack.ts";
 import {huHero,huSkill,huHostId} from "../../engine/abilities/huban-binding.ts";
@@ -7,7 +8,7 @@ import {chooseBotAction,perspective,legalActions,checkState} from "../../engine/
 const base=identity(5);
 const scenario=sealScenario({...base,id:huHostId,identity:{roles:base.identity.roles,generals:[
   ...base.identity.generals.slice(0,14),{...huHero,skills:[huSkill.key]}]}});
-const progress=[];let verified=0;
+const progress=[];let verified=0,negativeWitness=0;
 for(let seed=0;seed<12;seed++){
  let m=newMatch(scenario,seed),owner;
  while(m.state.prompt?.kind==="draft"){
@@ -31,6 +32,10 @@ for(let seed=0;seed<12;seed++){
  }
  assert.deepEqual(restore(scenario,raw).state,g);
  m=submit(m,choose);
+ const wrongWard=structuredClone(m.state);wrongWard.huban.ward=owner;
+ assert.throws(()=>checkHu(g,wrongWard,choose),/Hu Ban witness/);negativeWitness++;
+ const missingGuard=structuredClone(m.state);missingGuard.events=missingGuard.events.filter(x=>x.origin?.branchId!=="guard"||x.origin.versionKey!==huHero.versionKey);
+ assert.throws(()=>checkHu(g,missingGuard,choose),/Hu Ban witness/);negativeWitness++;
  assert.equal(m.state.huban.ward,q.options.at(-1).target);
  assert.equal(m.state.events.filter(e=>e.origin?.versionKey===huHero.versionKey&&e.origin.branchId==="guard").length,1);
  assert.equal(trySubmit(m,choose).accepted,false);
@@ -38,7 +43,14 @@ for(let seed=0;seed<12;seed++){
  verified++;
  console.log(JSON.stringify({opening:seed,owner,ward:m.state.huban.ward,moves:m.state.revision,negative:4,restore:true}));
  for(let n=0;n<450&&!m.state.result;n++){
-   const b=m.state;const v=perspective(b,b.prompt.actor);m=submit(m,chooseBotAction(v));checkState(m.state);
+   const b=m.state;const v=perspective(b,b.prompt.actor),action=chooseBotAction(v);m=submit(m,action);checkState(m.state);
+   const h=m.state.huHits?.find(x=>x.prevented);
+   if(h){
+     const forged=structuredClone(m.state);forged.huHits.find(x=>x.seq===h.seq).final++;
+     assert.throws(()=>checkHu(b,forged,action),/Hu Ban witness/);negativeWitness++;
+     const dropped=structuredClone(m.state);dropped.huHits=dropped.huHits.filter(x=>x.seq!==h.seq);
+     assert.throws(()=>checkHu(b,dropped,action),/Hu Ban witness/);negativeWitness++;
+   }
    const events=m.state.events.filter(e=>e.seq>b.sequence);
    for(const e of events.filter(e=>e.origin?.versionKey===huHero.versionKey)){
     const context=events.filter(x=>["shield","absorb","damage","draw","loseHp","heal"].includes(x.type));
@@ -47,5 +59,5 @@ for(let seed=0;seed<12;seed++){
  }
  console.log(JSON.stringify({seed,terminal:m.state.result,moves:m.state.revision,branches:progress.filter(p=>p.seed===seed).map(p=>p.branch)}));
 }
-console.log(JSON.stringify({verifiedOpening:verified,events:progress}));
+console.log(JSON.stringify({verifiedOpening:verified,negativeWitness,events:progress}));
 assert.equal(verified,12);
