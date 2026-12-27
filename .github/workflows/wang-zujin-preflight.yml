@@ -53,3 +53,8 @@ jobs:
         run: |
           lean --version
           lean --run formal/WangJingWitness.lean "$env:RUNNER_TEMP/wang-frame.json" "$env:RUNNER_TEMP/wang-canonical.json" "$env:RUNNER_TEMP/wang-replaced.json" "$env:RUNNER_TEMP/wang-prefix.json" "$env:RUNNER_TEMP/wang-false-prefix.json"
+
+      - name: Export actual ordinary trick accepted and declined branches
+        run: node tools/wang-zujin-preflight/trick.mjs "$env:RUNNER_TEMP/wang-trick.json"
+      - name: Compile independent ordinary trick typed witness
+        run: lean --run formal/WangJingTrickWitness.lean "$env:RUNNER_TEMP/wang-trick.json"
