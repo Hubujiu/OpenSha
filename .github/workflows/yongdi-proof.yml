@@ -1,0 +1,45 @@
+name: Focused actual Yongdi host and Lean
+on:
+  push:
+    branches: [coord/yongdi-proof-ci]
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 67da69f0dc5d3d25b7ddda9f308d623492b8d5ed
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+            docs/tasks
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.22.3
+      - name: Verify exact checkout and genuine fixed host
+        shell: pwsh
+        run: |
+          git rev-parse HEAD 'HEAD^{tree}'
+          if ((git rev-parse HEAD) -ne '67da69f0dc5d3d25b7ddda9f308d623492b8d5ed') { throw 'wrong checkout' }
+          node --experimental-strip-types tools/probe-yongdi-controls.mjs --fixed --capture
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install existing pinned Lean
+        run: ./tools/ci/install.ps1 -Job proof
+      - name: Compile Lean
+        working-directory: formal
+        run: lake build
+      - name: Verify actual three complete traces
+        shell: pwsh
+        run: |
+          foreach ($name in @('grant-2','deny-2','normal-11')) {
+            & formal/.lake/build/bin/rules.exe verify ".nsh/verify/yongdi-$name.trace.ndjson"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
