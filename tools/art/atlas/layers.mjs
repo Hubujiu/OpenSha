@@ -3,6 +3,7 @@ import {createHash} from "node:crypto";
 import {existsSync, readFileSync} from "node:fs";
 import {join} from "node:path";
 import sharp from "sharp";
+import {verifySplit} from "./split.mjs";
 import {measurePng} from "../margins/index.mjs";
 
 const read = file => JSON.parse(readFileSync(file, "utf8"));
@@ -32,7 +33,12 @@ export function overlap(master, paper, figure) {
 export async function layerReview(folder, r, selected, original, seen, style) {
   const dir = "layers/" + r.id + "/";
   const record = join(folder, dir, "review.json");
-  if (!existsSync(record)) return;
+  const split = dir + "split/";
+  const precise = join(folder, split, "review.json");
+  if (!existsSync(record)) {
+    if (!existsSync(precise)) return;
+    return splitReview(folder, split, read(precise), r, selected, undefined, seen, style);
+  }
   const note = read(record);
   assert.ok(note.id === r.id && note.name === r.name, r.id + " 分层人物不符");
   assert.equal(note.source_sha256, r.source.digest, r.id + " 分层参考不符");
@@ -71,9 +77,53 @@ export async function layerReview(folder, r, selected, original, seen, style) {
     out[part] = {file, sha, args, note:note[part], status:m.status, margins:order.map(k => m.margins[k].pixels)};
     if (m.status !== "pass") out.status = "需修改";
   }
+  if (existsSync(precise)) {
+    return splitReview(folder, split, read(precise), r, selected, out, seen, style);
+  }
   const inputs = [selected, out.paper, out.figure];
   const planes = await Promise.all(inputs.map(img =>
     sharp(join(folder,img.file)).extractChannel("alpha").raw().toBuffer()));
   out.coverage = overlap(...planes);
+  return out;
+}
+
+// The trial figure informs the mask. Its background is a separate full
+// plate for inspection only. Neither is part of the exact composite.
+async function splitReview(folder, dir, note, r, selected, trial, seen, style) {
+  const bindings = {id:r.id, name:r.name, method:"rgba-partition-v1", source_sha256:r.source.digest,
+    selection_sha256:selected.sha, seed_figure_sha256:trial?.figure.sha, underpaint_sha256:trial?.paper.sha};
+  if (!trial) assert.equal(note.basis, "selection-only", r.id + " 缺精确分层对应的试稿记录");
+  else assert.notEqual(note.basis, "selection-only", r.id + " 精确分层依据与试稿记录冲突");
+  for (const [k,value] of Object.entries(bindings)) {
+    assert.equal(note[k], value, r.id + " 精确分层依据不符 " + k);
+  }
+  assert.ok(["待复核","需修改"].includes(note.status) &&
+    [note.review,note.figure,note.paper].every(hasText), r.id + " 缺精确分层记录");
+  const out = {review:note.review, status:note.status};
+  if (trial) {
+    out.underpaint = trial.paper;
+    out.trial = {figure:trial.figure, review:trial.review, status:trial.status};
+    if (trial.paper.status !== "pass") out.status = "需修改";
+  }
+  const bytes = {};
+  for (const part of ["mask","figure","paper"]) {
+    const file = dir + part + ".png";
+    bytes[part] = readFileSync(join(folder,file));
+    const sha = digest(bytes[part]);
+    assert.equal(sha, note[part + "_sha256"], file + " 精确分层文件已变更");
+    out[part] = {file,sha};
+    if (part === "mask") continue;
+    assert.ok(!seen.has(sha) && sha !== style && sha !== r.source.digest, file + " 重复使用图像");
+    seen.add(sha);
+    const m = await measurePng(bytes[part]);
+    assert.ok(m.margins && m.width === selected.width && m.height === selected.height,
+      file + " 精确分层需与选稿同尺寸");
+    Object.assign(out[part], {note:note[part], status:m.status, margins:order.map(k => m.margins[k].pixels)});
+    if (m.status !== "pass") out.status = "需修改";
+  }
+  const master = readFileSync(join(folder,selected.file));
+  assert.equal(digest(master), selected.sha, r.id + " 分层时选稿已变化");
+  out.exact = await verifySplit(master, bytes.mask, bytes.figure, bytes.paper);
+  out.coverage = {common:out.exact.front + out.exact.back, missing:0, extra:0, ratio:1};
   return out;
 }

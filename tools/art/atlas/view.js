@@ -35,6 +35,26 @@ dialog.onclose = () => $("#zoom").replaceChildren();
 const layersButton = $('#view [data-v="layers"]');
 layersButton.hidden = !rows.some(r=>r.layers);
 if (!layersButton.hidden) total.append("　·　分层试稿 ",element("strong",rows.filter(r=>r.layers).length));
+// Resizing complementary layers separately would leave a dark seam.
+// Combine at native resolution, then scale the single resulting canvas.
+function stackImages(holder) {
+  const images = Array.from(holder.querySelectorAll("img"));
+  if (images.length !== 2) return;
+  for (const img of images) img.style.visibility = "hidden";
+  Promise.all(images.map(img=>img.decode())).then(()=>{
+    if (!images.every(img=>img.parentElement === holder) || !holder.isConnected) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = images[0].naturalWidth;
+    canvas.height = images[0].naturalHeight;
+    canvas.setAttribute("aria-hidden","true");
+    const context = canvas.getContext("2d");
+    for (const img of images) context.drawImage(img,0,0);
+    holder.append(canvas);
+  }).catch(()=>{
+    if (!images.every(img=>img.parentElement === holder)) return;
+    holder.textContent = "图层无法显示，请检查两张 PNG 是否齐全。";
+  });
+}
 function panel(label, desc, src, css, note) {
   const figure = element("figure"), head = element("figcaption");
   head.append(element("b",label),element("small",desc));
@@ -43,7 +63,8 @@ function panel(label, desc, src, css, note) {
     const alt = active.name + " · " + label;
     holder.setAttribute("aria-label","放大" + alt);
     holder.onclick = () => {
-      $("#zoom").replaceChildren(...Array.from(holder.children, im=>im.cloneNode()));
+      $("#zoom").replaceChildren(...Array.from(holder.querySelectorAll("img"), im=>im.cloneNode()));
+      stackImages($("#zoom"));
       dialog.showModal();
     };
     for (const path of [src].flat()) {
@@ -54,6 +75,7 @@ function panel(label, desc, src, css, note) {
       im.src = path;
       holder.append(im);
     }
+    stackImages(holder);
   } else holder.textContent = desc;
   figure.append(head,holder,element("p",note,"note"));
   return figure;
@@ -80,7 +102,10 @@ function paint() {
   $("#layer-note").hidden = !layerMode;
   if (layerMode) {
     const layers = r.layers;
+    if (part === "underpaint" && !layers?.underpaint) part = "both";
     for (const button of $("#stack").children) {
+      button.hidden = button.dataset.part === "underpaint" && !layers?.underpaint;
+      if (button.dataset.part === "paper") button.textContent = layers?.exact ? "原位纸底" : "纸底";
       button.disabled = !layers;
       button.setAttribute("aria-pressed",String(button.dataset.part === part));
     }
@@ -89,14 +114,20 @@ function paint() {
     if (layers) {
       const d = r.drafts[r.chosen], {paper,figure,coverage} = layers;
       const separate = layers[part];
-      const label = {figure:"透明人物",paper:"纸底",both:"纸底与人物叠放"}[part];
+      const label = {figure:"透明人物",paper:layers.exact ? "原位纸底" : "纸底",
+        underpaint:"补全背景",both:"纸底与人物叠放"}[part];
       const images = separate ? separate.file : [paper.file,figure.file];
-      $("#coverage").textContent = "轮廓交并比 " + (coverage.ratio*100).toFixed(2) + "%　·　α ≥ 128";
-      $("#layer-note").replaceChildren(element("strong",layers.status+"　",layers.status==="需修改"?"warn":"good"),layers.review);
+      const verdict = layers.exact ? layers.exact.pixels.toLocaleString("zh-CN") + " 个像素逐通道一致" : "";
+      $("#coverage").textContent = verdict || "轮廓交并比 " + (coverage.ratio*100).toFixed(2) + "%　·　α ≥ 128";
+      const needsWork = layers.status === "需修改" || r.inspection?.layerStatus === "需修改";
+      $("#layer-note").replaceChildren(element("strong",needsWork ? "需修改　" : "待复核　",needsWork ? "warn":"good"),
+        r.inspection?.layerReview || layers.review);
       area.replaceChildren(
         panel("当前选稿","第 "+(r.chosen+1)+" 稿",d.file,"generated "+background,r.note),
         panel(label, separate ? names[separate.status] : "原坐标",images,"generated "+background,
-          separate ? separate.note : "与选稿相比，叠放后轮廓少 "+coverage.missing+" 像素，多 "+coverage.extra+" 像素。另需目检面容、器物、边框和光影。")
+          separate ? separate.note : layers.exact ? "按原尺寸合成人物与原位纸底，保留选稿的颜色和透明度。" +
+            (layers.underpaint ? "补全背景仅供单独查看。" : "人物遮住的区域在纸底上透明。") :
+            "与选稿相比，叠放后轮廓少 "+coverage.missing+" 像素，多 "+coverage.extra+" 像素。另需目检面容、器物、边框和光影。")
       );
     }
   }
@@ -113,9 +144,20 @@ function paint() {
       element("p","PNG SHA-256　"+d.sha));
   });
   if (r.layers) {
-    for (const [k,label] of [["figure","透明人物"],["paper","纸底"]]) {
+    const parts = [["figure","透明人物"],["paper",r.layers.exact ? "原位纸底" : "纸底"]];
+    if (r.layers.exact) {
+      const {mask,trial} = r.layers;
+      trace.append(link(mask.file,"二值蒙版"),element("p","PNG SHA-256　"+mask.sha));
+      if (trial) {
+        trace.append(link(trial.figure.file,"分层前的人物试稿"),link(trial.figure.args,"　试稿输入与提示词"),
+          element("p","初次分层记录　"+trial.review));
+        parts.push(["underpaint","补全背景"]);
+      }
+    }
+    for (const [k,label] of parts) {
       const d=r.layers[k], detail=element("p");
-      detail.append(link(d.file,label),"　",link(d.args,"分层输入与提示词"),"　",names[d.status]);
+      detail.append(link(d.file,label),"　",names[d.status]);
+      if (d.args) detail.append("　",link(d.args,"分层输入与提示词"));
       trace.append(detail,element("p","左上右下余量 "+d.margins.join(" / ")+" px"),
         element("p","PNG SHA-256　"+d.sha));
     }
