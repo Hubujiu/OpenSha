@@ -163,7 +163,7 @@ export function evidence(hero,run){
       restoreAfter:complete.events[0].revision,
       perTrigger:["过期与越席拒绝且状态不变","其他座位可见该公开事件","隐将与错误版本、来源、技能不进入语音队列"],
       playback:"未验收，审批目录无音频"},
-    portrait:{artist:art.artist??(versionKey==="msgs-263-classic"?art.author:undefined),filePage:art.filePage??art.file??(versionKey==="msgs-263-classic"?art.source:undefined),fileRevision:art.fileRevision??art.file_revision??(versionKey==="msgs-263-classic"?art.revision:undefined),
+    portrait:{artist:versionKey==="msgs-263-classic"?art.author:art.artist,filePage:versionKey==="msgs-263-classic"?art.source:art.filePage??art.file,fileRevision:versionKey==="msgs-263-classic"?art.revision:art.fileRevision??art.file_revision,
       referenceSha256,candidateSha256,previewSha256:art.preview_sha256??null,
       ...(["msgs-2797-classic","msgs-2468-classic"].includes(versionKey)?{handoffSha256:art.handoffSha256,referenceVerification:"仅H1交接摘要，未取得/核验原始图像"}:{}),
       marginsLTRB:art.marginsLTRB??art.alpha_margins_ltrb,comparison:art.comparison??art.review??art.status??art.rights,
