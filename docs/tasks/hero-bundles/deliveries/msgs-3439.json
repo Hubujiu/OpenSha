@@ -1,0 +1,353 @@
+{
+  "unit_key": "msgs-3439",
+  "version_key": "msgs-3439-classic",
+  "owner": "H2",
+  "batch": "C21",
+  "claim": "claimed-batch-08",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "622f20d77e2418f5c6d9e354728c1a2bda6a9a12",
+  "hero": "曹昂",
+  "version": "经典",
+  "faction": "魏",
+  "gender": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "modes": [
+    "身份"
+  ],
+  "mode_icons": {
+    "身份": "check",
+    "国战": "times",
+    "欢乐": "check"
+  },
+  "legacy_probe": "主线已有摸牌、交牌、展示和使用装备原语。曹昂图鉴问答特别规定自己成为目标时只能摸牌。",
+  "difference": "每个杀目标确认后检查曹昂至该角色距离。选择发动先摸一张，再从手牌或装备中交出一张并公开，若为装备由收牌方决定是否使用。自己距离为零，只摸牌。",
+  "page": "https://wiki.biligame.com/msgs/曹昂",
+  "revision": 38931,
+  "profile": "宛城生变，曹昂将坐骑让给父亲曹操。军中有人记得那匹马冲出了乱阵，马上却少了原来的主人。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志_(維基文庫點校本)/卷20",
+  "skills": [
+    {
+      "skillId": "sk-3440",
+      "name": "慷忾",
+      "binding": "msgs-3439-classic/sk-3440",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/慷忾",
+      "revision": 38859
+    }
+  ],
+  "implementation": "c8820a74026775bb3a3d0567313c9818cf12dea6",
+  "module": "engine/abilities/msgs-3439.ts",
+  "tests": "tests/msgs-3439.test.ts",
+  "lean": "formal/H23439.lean",
+  "portrait": {
+    "artist": "Zero",
+    "file": "https://wiki.biligame.com/msgs/文件:曹昂-经典形象.jpg",
+    "file_page_id": 3425,
+    "file_revision": 6515,
+    "reference_sha256": "44e2038050015a65ae0b41ac37f495ee9225a0f8fece066c613f199f6d3dd05e",
+    "rights": "仅核来源，未获改编及分发授权。未绘制或接入。",
+    "reference_check": "蓝披风，跃向前景伸手，后景列矛。",
+    "candidate_sha256": null,
+    "layers": null,
+    "slot_112x160": null,
+    "visual_accepted": false
+  },
+  "lines": [
+    {
+      "work_item": "msgs-3439-classic-intro",
+      "address": {
+        "versionKey": "msgs-3439-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "曹昂",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "将缰绳递给我，诸位跟紧！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3439/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3439-classic-sk-3440",
+      "address": {
+        "versionKey": "msgs-3439-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "assist",
+        "skillId": "sk-3440"
+      },
+      "speaker": "曹昂",
+      "trigger": "杀目标确认后曹昂决定发动并摸牌",
+      "subtitle": "借我半步，替你挡下这一刀！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3439/classic/skill__sk-3440-assist__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3439-classic-death",
+      "address": {
+        "versionKey": "msgs-3439-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "曹昂",
+      "trigger": "确认阵亡",
+      "subtitle": "父亲走远了么……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3439/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3439-classic-win",
+      "address": {
+        "versionKey": "msgs-3439-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "曹昂",
+      "trigger": "公开终局胜者",
+      "subtitle": "回头数数，弟兄们都在。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3439/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "无本批声线及录音分发许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救、平局均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待制作",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "未获图像改编分发和录音许可",
+    "待授权、独立复核、共享注册、事件适配及整局回放",
+    "正式接入。待接身份局逐目标窗口、交牌后展示及收牌方装备使用，私有续接与整局回放待验。",
+    "排位池未核，不启用。欢乐暂缓。"
+  ],
+  "evidence": "../H2-08.md",
+  "latest_handoff": "90b7165bec4cf973cfe38f386614b48e7875f9fa",
+  "profile_revision": 14160192,
+  "initial_shield": 0,
+  "acceptance": {
+    "version": "msgs-3439-classic",
+    "scope": "四人身份隔离验证，未进正式版本。",
+    "identity": {
+      "eligible": true,
+      "draft": "isolated",
+      "display": null,
+      "match": {
+        "versionKey": "msgs-3439-classic",
+        "seed": 0,
+        "owner": 2,
+        "steps": 254,
+        "result": "反贼",
+        "events": [
+          {
+            "at": 19,
+            "seq": 41,
+            "versionKey": "msgs-3439-classic",
+            "sourceId": "printed",
+            "skillId": "sk-3440",
+            "branchId": "assist"
+          },
+          {
+            "at": 31,
+            "seq": 68,
+            "versionKey": "msgs-3439-classic",
+            "sourceId": "printed",
+            "skillId": "sk-3440",
+            "branchId": "assist"
+          },
+          {
+            "at": 51,
+            "seq": 109,
+            "versionKey": "msgs-3439-classic",
+            "sourceId": "printed",
+            "skillId": "sk-3440",
+            "branchId": "assist"
+          },
+          {
+            "at": 56,
+            "seq": 130,
+            "versionKey": "msgs-3439-classic",
+            "sourceId": "printed",
+            "skillId": "sk-3440",
+            "branchId": "assist"
+          },
+          {
+            "at": 66,
+            "seq": 162,
+            "versionKey": "msgs-3439-classic",
+            "sourceId": "printed",
+            "skillId": "sk-3440",
+            "branchId": "assist"
+          },
+          {
+            "at": 76,
+            "seq": 187,
+            "versionKey": "msgs-3439-classic",
+            "sourceId": "printed",
+            "skillId": "sk-3440",
+            "branchId": "assist"
+          },
+          {
+            "at": 83,
+            "seq": 200,
+            "versionKey": "msgs-3439-classic",
+            "sourceId": "printed",
+            "skillId": "sk-3440",
+            "branchId": "assist"
+          },
+          {
+            "at": 107,
+            "seq": 246,
+            "versionKey": "msgs-3439-classic",
+            "sourceId": "printed",
+            "skillId": "sk-3440",
+            "branchId": "assist"
+          },
+          {
+            "at": 112,
+            "seq": 265,
+            "versionKey": "msgs-3439-classic",
+            "sourceId": "printed",
+            "skillId": "sk-3440",
+            "branchId": "assist"
+          },
+          {
+            "at": 120,
+            "seq": 283,
+            "versionKey": "msgs-3439-classic",
+            "sourceId": "printed",
+            "skillId": "sk-3440",
+            "branchId": "assist"
+          },
+          {
+            "at": 124,
+            "seq": 297,
+            "versionKey": "msgs-3439-classic",
+            "sourceId": "printed",
+            "skillId": "sk-3440",
+            "branchId": "assist"
+          },
+          {
+            "at": 132,
+            "seq": 320,
+            "versionKey": "msgs-3439-classic",
+            "sourceId": "printed",
+            "skillId": "sk-3440",
+            "branchId": "assist"
+          },
+          {
+            "at": 138,
+            "seq": 349,
+            "versionKey": "msgs-3439-classic",
+            "sourceId": "printed",
+            "skillId": "sk-3440",
+            "branchId": "assist"
+          },
+          {
+            "at": 155,
+            "seq": 402,
+            "versionKey": "msgs-3439-classic",
+            "sourceId": "printed",
+            "skillId": "sk-3440",
+            "branchId": "assist"
+          },
+          {
+            "at": 161,
+            "seq": 417,
+            "versionKey": "msgs-3439-classic",
+            "sourceId": "printed",
+            "skillId": "sk-3440",
+            "branchId": "assist"
+          },
+          {
+            "at": 174,
+            "seq": 447,
+            "versionKey": "msgs-3439-classic",
+            "sourceId": "printed",
+            "skillId": "sk-3440",
+            "branchId": "assist"
+          },
+          {
+            "at": 199,
+            "seq": 497,
+            "versionKey": "msgs-3439-classic",
+            "sourceId": "printed",
+            "skillId": "sk-3440",
+            "branchId": "assist"
+          },
+          {
+            "at": 219,
+            "seq": 555,
+            "versionKey": "msgs-3439-classic",
+            "sourceId": "printed",
+            "skillId": "sk-3440",
+            "branchId": "assist"
+          },
+          {
+            "at": 228,
+            "seq": 584,
+            "versionKey": "msgs-3439-classic",
+            "sourceId": "printed",
+            "skillId": "sk-3440",
+            "branchId": "assist"
+          },
+          {
+            "at": 247,
+            "seq": 639,
+            "versionKey": "msgs-3439-classic",
+            "sourceId": "printed",
+            "skillId": "sk-3440",
+            "branchId": "assist"
+          }
+        ],
+        "saveSha256": "12fea0ad48cf2fabdee55e3d0d3862e19603d31d990b3127f136ffb52f39b5c4",
+        "traceSha256": "670dd4349ff50304053c0bd7e8354bf507c1ea503e292f8bf56c24754eb235e3"
+      },
+      "restore": "isolated",
+      "leanReplay": "isolated",
+      "driver": "node tools/h208/run.mjs 3439"
+    },
+    "ranked": {
+      "enabled": false,
+      "reason": "图鉴未给本版排位池资格，仓库 pairs 赛制说明不足以授权入池。"
+    },
+    "skills": [
+      {
+        "skillId": "sk-3440",
+        "cases": "tests/msgs-3439.test.ts",
+        "branches": [
+          "assist"
+        ],
+        "isolated": [
+          "assist"
+        ],
+        "live": null
+      }
+    ],
+    "recording": null,
+    "clarity": null,
+    "livePlayback": null,
+    "subtitleSync": null,
+    "silenceOnWrongSourceCancelPrivate": null,
+    "noRepeatOnRestore": null,
+    "review": null,
+    "accepted": false
+  }
+}

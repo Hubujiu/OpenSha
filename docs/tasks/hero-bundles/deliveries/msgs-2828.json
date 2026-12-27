@@ -1,0 +1,327 @@
+{
+  "unit_key": "msgs-2828",
+  "version_key": "msgs-2828-classic",
+  "owner": "H2",
+  "batch": "C21",
+  "claim": "claimed-batch-08",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "622f20d77e2418f5c6d9e354728c1a2bda6a9a12",
+  "hero": "毛玠",
+  "version": "经典",
+  "faction": "魏",
+  "gender": "男",
+  "hp": 3,
+  "maxHp": 3,
+  "modes": [
+    "身份"
+  ],
+  "mode_icons": {
+    "身份": "check",
+    "国战": "times",
+    "欢乐": "check"
+  },
+  "legacy_probe": "2828@38309 的历史栏与 2830@10946 均把迎奉列在测试服版本。旧秉清按已结算的牌统计花色。",
+  "difference": "身份可用。现行经典仅秉清 2829@43375，使用时记新花色，对应牌结算后按当时已记花色数询问。两种摸牌、三种弃区域牌均可选自己，四种伤害仅可选他人。",
+  "page": "https://wiki.biligame.com/msgs/毛玠",
+  "revision": 38309,
+  "profile": "毛玠早年向曹操论天下，先谈耕植与军粮。后来掌选举，他重清俭，士人入仕之前，竟先收起了家中的华服车马。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志_(維基文庫點校本)/卷12",
+  "skills": [
+    {
+      "skillId": "sk-2829",
+      "name": "秉清",
+      "binding": "msgs-2828-classic/sk-2829",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/秉清",
+      "revision": 43375
+    }
+  ],
+  "implementation": "c2c5b58f8e6f40732a644555e0b2c8b2986062af",
+  "module": "engine/abilities/msgs-2828.ts",
+  "tests": "tests/msgs-2828.test.ts",
+  "lean": "formal/H22828.lean",
+  "portrait": {
+    "artist": "君桓文化",
+    "file": "https://wiki.biligame.com/msgs/文件:毛玠-经典形象.jpg",
+    "file_page_id": 2827,
+    "file_revision": 5179,
+    "reference_sha256": "01c2574cd7d0ca7076f5e537d63adf1916078f43ee750bced1c017b385068f57",
+    "rights": "仅核来源，未获改编及分发授权。未绘制或接入。",
+    "reference_check": "舟上蓝袍持笏，左侧另有人物。",
+    "candidate_sha256": null,
+    "layers": null,
+    "slot_112x160": null,
+    "visual_accepted": false
+  },
+  "lines": [
+    {
+      "work_item": "msgs-2828-classic-intro",
+      "address": {
+        "versionKey": "msgs-2828-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "毛玠",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "今日选人，先把门第那栏遮了。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-2828/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-2828-classic-sk-2829",
+      "address": {
+        "versionKey": "msgs-2828-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "draw",
+        "skillId": "sk-2829"
+      },
+      "speaker": "毛玠",
+      "trigger": "两种花色，确认摸牌目标",
+      "subtitle": "公帑有余，正可接济军需。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-2828/classic/skill__sk-2829-draw__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-2828-classic-sk-2829",
+      "address": {
+        "versionKey": "msgs-2828-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "discard",
+        "skillId": "sk-2829"
+      },
+      "speaker": "毛玠",
+      "trigger": "三种花色，确认弃置对象",
+      "subtitle": "查清虚报的数目，逐笔勾销。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-2828/classic/skill__sk-2829-discard__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-2828-classic-sk-2829",
+      "address": {
+        "versionKey": "msgs-2828-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "damage",
+        "skillId": "sk-2829"
+      },
+      "speaker": "毛玠",
+      "trigger": "四种花色，确认其他伤害目标",
+      "subtitle": "四方具证，岂容再行狡辩！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-2828/classic/skill__sk-2829-damage__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-2828-classic-death",
+      "address": {
+        "versionKey": "msgs-2828-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "毛玠",
+      "trigger": "确认阵亡",
+      "subtitle": "清议至此，也难保全……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-2828/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-2828-classic-win",
+      "address": {
+        "versionKey": "msgs-2828-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "毛玠",
+      "trigger": "公开终局胜者",
+      "subtitle": "仓廪足，士风正，方可言胜。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-2828/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "无本批声线及录音分发许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救、平局均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待制作",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "未获图像改编分发和录音许可",
+    "待授权、独立复核、共享注册、事件适配及整局回放",
+    "正式接入。迎奉已核为测试服历史，不挂现行技能或语音。正式局需绑定使用序号、出牌阶段编号、结算后询问与存档续接。多实体虚拟牌按无花色处理。",
+    "排位池未核，不启用。欢乐暂缓。"
+  ],
+  "evidence": "../H2-08.md",
+  "latest_handoff": "90b7165bec4cf973cfe38f386614b48e7875f9fa",
+  "profile_revision": 14160174,
+  "excluded_jobs": [
+    {
+      "work_item": "msgs-2828-classic-sk-2830",
+      "name": "迎奉",
+      "revision": 10946,
+      "reason": "测试服历史，非现行技能"
+    }
+  ],
+  "initial_shield": 0,
+  "acceptance": {
+    "version": "msgs-2828-classic",
+    "scope": "四人身份隔离验证，未进正式版本。",
+    "identity": {
+      "eligible": true,
+      "draft": "isolated",
+      "display": null,
+      "match": {
+        "versionKey": "msgs-2828-classic",
+        "seed": 2,
+        "owner": 0,
+        "steps": 175,
+        "result": "内奸",
+        "events": [
+          {
+            "at": 14,
+            "seq": 30,
+            "versionKey": "msgs-2828-classic",
+            "sourceId": "printed",
+            "skillId": "sk-2829",
+            "branchId": "draw"
+          },
+          {
+            "at": 17,
+            "seq": 36,
+            "versionKey": "msgs-2828-classic",
+            "sourceId": "printed",
+            "skillId": "sk-2829",
+            "branchId": "discard"
+          },
+          {
+            "at": 99,
+            "seq": 220,
+            "versionKey": "msgs-2828-classic",
+            "sourceId": "printed",
+            "skillId": "sk-2829",
+            "branchId": "draw"
+          },
+          {
+            "at": 100,
+            "seq": 223,
+            "versionKey": "msgs-2828-classic",
+            "sourceId": "printed",
+            "skillId": "sk-2829",
+            "branchId": "discard"
+          },
+          {
+            "at": 125,
+            "seq": 298,
+            "versionKey": "msgs-2828-classic",
+            "sourceId": "printed",
+            "skillId": "sk-2829",
+            "branchId": "draw"
+          },
+          {
+            "at": 126,
+            "seq": 301,
+            "versionKey": "msgs-2828-classic",
+            "sourceId": "printed",
+            "skillId": "sk-2829",
+            "branchId": "draw"
+          },
+          {
+            "at": 127,
+            "seq": 304,
+            "versionKey": "msgs-2828-classic",
+            "sourceId": "printed",
+            "skillId": "sk-2829",
+            "branchId": "discard"
+          },
+          {
+            "at": 134,
+            "seq": 314,
+            "versionKey": "msgs-2828-classic",
+            "sourceId": "printed",
+            "skillId": "sk-2829",
+            "branchId": "damage"
+          },
+          {
+            "at": 148,
+            "seq": 347,
+            "versionKey": "msgs-2828-classic",
+            "sourceId": "printed",
+            "skillId": "sk-2829",
+            "branchId": "draw"
+          },
+          {
+            "at": 172,
+            "seq": 418,
+            "versionKey": "msgs-2828-classic",
+            "sourceId": "printed",
+            "skillId": "sk-2829",
+            "branchId": "draw"
+          },
+          {
+            "at": 173,
+            "seq": 421,
+            "versionKey": "msgs-2828-classic",
+            "sourceId": "printed",
+            "skillId": "sk-2829",
+            "branchId": "discard"
+          }
+        ],
+        "saveSha256": "7ba112b47488ebfdb379ad5172b21f0fc5d9c4d02264d785b8f82c35a3824281",
+        "traceSha256": "ddb49cbedf7eda6f4db9cf95536ea100bddf0c46aaf292e294dfbf3301064cea"
+      },
+      "restore": "isolated",
+      "leanReplay": "isolated",
+      "driver": "node tools/h208/run.mjs 2828"
+    },
+    "ranked": {
+      "enabled": false,
+      "reason": "图鉴未给本版排位池资格，仓库 pairs 赛制说明不足以授权入池。"
+    },
+    "skills": [
+      {
+        "skillId": "sk-2829",
+        "cases": "tests/msgs-2828.test.ts",
+        "branches": [
+          "draw",
+          "discard",
+          "damage"
+        ],
+        "isolated": [
+          "damage",
+          "discard",
+          "draw"
+        ],
+        "live": null
+      }
+    ],
+    "recording": null,
+    "clarity": null,
+    "livePlayback": null,
+    "subtitleSync": null,
+    "silenceOnWrongSourceCancelPrivate": null,
+    "noRepeatOnRestore": null,
+    "review": null,
+    "accepted": false
+  }
+}

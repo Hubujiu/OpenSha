@@ -1,0 +1,363 @@
+{
+  "unit_key": "msgs-344",
+  "version_key": "msgs-344-classic",
+  "owner": "H2",
+  "batch": "C21",
+  "claim": "claimed-batch-08",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "622f20d77e2418f5c6d9e354728c1a2bda6a9a12",
+  "hero": "羊徽瑜",
+  "version": "经典",
+  "faction": "魏",
+  "gender": "女",
+  "hp": 3,
+  "maxHp": 3,
+  "modes": [
+    "身份"
+  ],
+  "mode_icons": {
+    "身份": "check",
+    "国战": "times",
+    "欢乐": "check"
+  },
+  "legacy_probe": "主线无此版本。排除旧版按死亡人数弃牌与仅取一技。",
+  "difference": "弘仪无需弃牌，至下个本人回合开始，每次造成伤害由来源判定。劝封两分支共享一次，死亡后失弘仪并追思，按技能页排除主公技，加上限一并回复一。本人濒死则加上限二并回复四。",
+  "page": "https://wiki.biligame.com/msgs/羊徽瑜",
+  "revision": 37605,
+  "profile": "羊徽瑜出身泰山羊氏，是司马师的妻子。晋朝建立后，她居弘训宫，曾为司马师的前妻夏侯徽请追尊。两家旧事，终于在礼册中有了交代。",
+  "profile_source": "https://zh.wikisource.org/wiki/晉書_(維基文庫點校本)/卷031",
+  "skills": [
+    {
+      "skillId": "sk-345",
+      "name": "弘仪",
+      "binding": "msgs-344-classic/sk-345",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/弘仪",
+      "revision": 25851
+    },
+    {
+      "skillId": "sk-348",
+      "name": "劝封",
+      "binding": "msgs-344-classic/sk-348",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/劝封",
+      "revision": 25852
+    }
+  ],
+  "implementation": "b984553bec53f818071d9d38716a35bed7a64e8e",
+  "module": "engine/abilities/msgs-344.ts",
+  "tests": "tests/msgs-344.test.ts",
+  "lean": "formal/H2344.lean",
+  "portrait": {
+    "artist": "石蝉",
+    "file": "https://wiki.biligame.com/msgs/文件:羊徽瑜-经典形象.jpg",
+    "file_page_id": 346,
+    "file_revision": 728,
+    "reference_sha256": "c0f0424f5c7996f71926ceff5b01f49ac280c5900ab4ea4f45c79e21b6538c0c",
+    "rights": "仅核来源，未获改编及分发授权。未绘制或接入。",
+    "reference_check": "暖色室内坐姿吹笛，飘带环身。",
+    "candidate_sha256": null,
+    "layers": null,
+    "slot_112x160": null,
+    "visual_accepted": false
+  },
+  "lines": [
+    {
+      "work_item": "msgs-344-classic-intro",
+      "address": {
+        "versionKey": "msgs-344-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "羊徽瑜",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "曲有前声，人有故旧。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-344/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-344-classic-sk-345",
+      "address": {
+        "versionKey": "msgs-344-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "mark",
+        "skillId": "sk-345"
+      },
+      "speaker": "羊徽瑜",
+      "trigger": "弘仪公开指定后",
+      "subtitle": "言行有度，方能服众。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-344/classic/skill__sk-345-mark__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-344-classic-sk-345",
+      "address": {
+        "versionKey": "msgs-344-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "red",
+        "skillId": "sk-345"
+      },
+      "speaker": "羊徽瑜",
+      "trigger": "判红并为受伤者摸牌后",
+      "subtitle": "受屈之人，当有所偿。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-344/classic/skill__sk-345-red__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-344-classic-sk-345",
+      "address": {
+        "versionKey": "msgs-344-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "black",
+        "skillId": "sk-345"
+      },
+      "speaker": "羊徽瑜",
+      "trigger": "判黑减伤后",
+      "subtitle": "此事到此为止，莫再相逼。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-344/classic/skill__sk-345-black__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-344-classic-sk-348",
+      "address": {
+        "versionKey": "msgs-344-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "inherit",
+        "skillId": "sk-348"
+      },
+      "speaker": "羊徽瑜",
+      "trigger": "追思与增益结算后",
+      "subtitle": "故人遗志，我自当续之。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-344/classic/skill__sk-348-inherit__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-344-classic-sk-348",
+      "address": {
+        "versionKey": "msgs-344-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "rescue",
+        "skillId": "sk-348"
+      },
+      "speaker": "羊徽瑜",
+      "trigger": "濒死分支确认结算后",
+      "subtitle": "尚有家事未了，我怎可先去？",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-344/classic/skill__sk-348-rescue__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-344-classic-death",
+      "address": {
+        "versionKey": "msgs-344-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "羊徽瑜",
+      "trigger": "确认阵亡",
+      "subtitle": "余音散了，莫再寻我……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-344/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-344-classic-win",
+      "address": {
+        "versionKey": "msgs-344-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "羊徽瑜",
+      "trigger": "公开终局胜者",
+      "subtitle": "旧事有了交代，此曲可以收了。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-344/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "无本批声线及录音分发许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救、平局均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待制作",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "未获图像改编分发和录音许可",
+    "待授权、独立复核、共享注册、事件适配及整局回放",
+    "正式接入。待接判定改判和判定后窗口、储存与身份内核。劝封仅独立试算，现有内核未授权该增上限指令。追思要求权威注册提供死者完整武将牌技能和主公技分类，仅记录非主公技绑定，动态执行待接。",
+    "排位池未核，不启用。欢乐暂缓。"
+  ],
+  "evidence": "../H2-08.md",
+  "latest_handoff": "90b7165bec4cf973cfe38f386614b48e7875f9fa",
+  "profile_revision": 14158625,
+  "initial_shield": 0,
+  "acceptance": {
+    "version": "msgs-344-classic",
+    "scope": "四人身份隔离验证，未进正式版本。",
+    "identity": {
+      "eligible": true,
+      "draft": "isolated",
+      "display": null,
+      "match": {
+        "versionKey": "msgs-344-classic",
+        "seed": 2,
+        "owner": 0,
+        "steps": 138,
+        "result": "主忠",
+        "events": [
+          {
+            "at": 12,
+            "seq": 27,
+            "versionKey": "msgs-344-classic",
+            "sourceId": "printed",
+            "skillId": "sk-345",
+            "branchId": "mark"
+          },
+          {
+            "at": 19,
+            "seq": 45,
+            "versionKey": "msgs-344-classic",
+            "sourceId": "printed",
+            "skillId": "sk-345",
+            "branchId": "black"
+          },
+          {
+            "at": 53,
+            "seq": 100,
+            "versionKey": "msgs-344-classic",
+            "sourceId": "printed",
+            "skillId": "sk-345",
+            "branchId": "mark"
+          },
+          {
+            "at": 64,
+            "seq": 134,
+            "versionKey": "msgs-344-classic",
+            "sourceId": "printed",
+            "skillId": "sk-345",
+            "branchId": "mark"
+          },
+          {
+            "at": 73,
+            "seq": 155,
+            "versionKey": "msgs-344-classic",
+            "sourceId": "printed",
+            "skillId": "sk-345",
+            "branchId": "red"
+          },
+          {
+            "at": 78,
+            "seq": 161,
+            "versionKey": "msgs-344-classic",
+            "sourceId": "printed",
+            "skillId": "sk-345",
+            "branchId": "black"
+          },
+          {
+            "at": 79,
+            "seq": 163,
+            "versionKey": "msgs-344-classic",
+            "sourceId": "printed",
+            "skillId": "sk-345",
+            "branchId": "black"
+          },
+          {
+            "at": 86,
+            "seq": 187,
+            "versionKey": "msgs-344-classic",
+            "sourceId": "printed",
+            "skillId": "sk-345",
+            "branchId": "mark"
+          },
+          {
+            "at": 101,
+            "seq": 224,
+            "versionKey": "msgs-344-classic",
+            "sourceId": "printed",
+            "skillId": "sk-345",
+            "branchId": "mark"
+          },
+          {
+            "at": 114,
+            "seq": 257,
+            "versionKey": "msgs-344-classic",
+            "sourceId": "printed",
+            "skillId": "sk-345",
+            "branchId": "mark"
+          }
+        ],
+        "saveSha256": "ef07a54b7a5e552dda9ea5c3bf222d4cc5b851490884bc49afc4ddb271358489",
+        "traceSha256": "72cb66fa4faaa9222eb21309b64006bdfbdaf7fa3ac2dc2c4908a85b3f98f659"
+      },
+      "restore": "isolated",
+      "leanReplay": "isolated",
+      "driver": "node tools/h208/run.mjs 344"
+    },
+    "ranked": {
+      "enabled": false,
+      "reason": "图鉴未给本版排位池资格，仓库 pairs 赛制说明不足以授权入池。"
+    },
+    "skills": [
+      {
+        "skillId": "sk-345",
+        "cases": "tests/msgs-344.test.ts",
+        "branches": [
+          "mark",
+          "red",
+          "black"
+        ],
+        "isolated": [
+          "black",
+          "mark",
+          "red"
+        ],
+        "live": null
+      },
+      {
+        "skillId": "sk-348",
+        "cases": "tests/msgs-344.test.ts",
+        "branches": [
+          "inherit",
+          "rescue"
+        ],
+        "isolated": [],
+        "live": null
+      }
+    ],
+    "recording": null,
+    "clarity": null,
+    "livePlayback": null,
+    "subtitleSync": null,
+    "silenceOnWrongSourceCancelPrivate": null,
+    "noRepeatOnRestore": null,
+    "review": null,
+    "accepted": false
+  }
+}

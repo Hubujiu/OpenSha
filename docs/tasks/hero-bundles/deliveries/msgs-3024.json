@@ -1,0 +1,354 @@
+{
+  "unit_key": "msgs-3024",
+  "version_key": "msgs-3024-classic",
+  "owner": "H2",
+  "batch": "C21",
+  "claim": "claimed-batch-08",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "622f20d77e2418f5c6d9e354728c1a2bda6a9a12",
+  "hero": "刘晔",
+  "version": "经典",
+  "faction": "魏",
+  "gender": "男",
+  "hp": 3,
+  "maxHp": 3,
+  "modes": [
+    "身份"
+  ],
+  "mode_icons": {
+    "身份": "check",
+    "国战": "times",
+    "欢乐": "check"
+  },
+  "legacy_probe": "主线未注册。排除原版只摸牌以及标注为测试服的二选一、车上置牌、指定他人强交和任选伤害牌。",
+  "difference": "3024@41482 现行经典正文和摘要一致。无车逐伤摸一并从剩余牌堆随机获得武器并使用。筹略由他人自愿交牌，随后视为用上一张非延时致伤牌。3027@41413 和 3028@41415 对应页面列出的测试服，待核同步。",
+  "page": "https://wiki.biligame.com/msgs/刘晔",
+  "revision": 41482,
+  "profile": "刘晔在曹操帐下参谋军机。汉中初定，他看出益州人心尚未安稳，主张乘势进兵。等到再问蜀地能否攻下时，他的答案已随局势改变。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志_(維基文庫點校本)/卷14",
+  "skills": [
+    {
+      "skillId": "sk-3027",
+      "name": "破橹",
+      "binding": "msgs-3024-classic/sk-3027",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/破橹",
+      "revision": 41413
+    },
+    {
+      "skillId": "sk-3028",
+      "name": "筹略",
+      "binding": "msgs-3024-classic/sk-3028",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/筹略",
+      "revision": 41415
+    }
+  ],
+  "implementation": "8e1be39611e0c70127ab2ceac0f8c0d5fe15fb70",
+  "module": "engine/abilities/msgs-3024.ts",
+  "tests": "tests/msgs-3024.test.ts",
+  "lean": "formal/H23024.lean",
+  "portrait": {
+    "artist": "Thinking",
+    "file": "https://wiki.biligame.com/msgs/文件:刘晔-经典形象.jpg",
+    "file_page_id": 3026,
+    "file_revision": 5781,
+    "reference_sha256": "fb113bd7bf531fd43456be344e0090f8331feb6440b4ec4740e781b740c0ddc0",
+    "rights": "仅核来源，未获改编及分发授权。未绘制或接入。",
+    "reference_check": "木构高处人物腰间佩剑，空中燃烧弹石。",
+    "candidate_sha256": null,
+    "layers": null,
+    "slot_112x160": null,
+    "visual_accepted": false
+  },
+  "lines": [
+    {
+      "work_item": "msgs-3024-classic-intro",
+      "address": {
+        "versionKey": "msgs-3024-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "刘晔",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "把前日的军报也取来，两相对看。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3024/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3024-classic-sk-3027",
+      "address": {
+        "versionKey": "msgs-3024-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "cart",
+        "skillId": "sk-3027"
+      },
+      "speaker": "刘晔",
+      "trigger": "外部霹雳车实际取得并使用后，当前未接",
+      "subtitle": "车轴既正，发石便准。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3024/classic/skill__sk-3027-cart__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3024-classic-sk-3027",
+      "address": {
+        "versionKey": "msgs-3024-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "arm",
+        "skillId": "sk-3027"
+      },
+      "speaker": "刘晔",
+      "trigger": "逐点受伤且无车，确认破橹补牌后",
+      "subtitle": "旧械虽损，尚有利器可取。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3024/classic/skill__sk-3027-arm__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3024-classic-sk-3028",
+      "address": {
+        "versionKey": "msgs-3024-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "gift",
+        "skillId": "sk-3028"
+      },
+      "speaker": "刘晔",
+      "trigger": "受邀者自愿交牌后",
+      "subtitle": "承君相助，且容我试上一计。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3024/classic/skill__sk-3028-gift__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3024-classic-sk-3028",
+      "address": {
+        "versionKey": "msgs-3024-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "copy",
+        "skillId": "sk-3028"
+      },
+      "speaker": "刘晔",
+      "trigger": "筹略视为使用的牌正式宣告后",
+      "subtitle": "此招我领教过，今日奉还。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3024/classic/skill__sk-3028-copy__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3024-classic-death",
+      "address": {
+        "versionKey": "msgs-3024-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "刘晔",
+      "trigger": "确认阵亡",
+      "subtitle": "时机一过，良策亦空……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3024/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3024-classic-win",
+      "address": {
+        "versionKey": "msgs-3024-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "刘晔",
+      "trigger": "公开终局胜者",
+      "subtitle": "算准这一刻，能抵十万兵。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3024/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "无本批声线及录音分发许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救、平局均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待制作",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "未获图像改编分发和录音许可",
+    "待授权、独立复核、共享注册、事件适配及整局回放",
+    "正式接入。霹雳车缺权威牌面与外部区，只返回回合开始请求，不造牌不播。待接实际伤害牌因、武器嵌套使用与零实体虚拟用牌权限、身份私有状态。筹略暂按已有可追溯牌名才发起。",
+    "排位池未核，不启用。欢乐暂缓。"
+  ],
+  "evidence": "../H2-08.md",
+  "latest_handoff": "90b7165bec4cf973cfe38f386614b48e7875f9fa",
+  "profile_revision": 14160180,
+  "initial_shield": 0,
+  "acceptance": {
+    "version": "msgs-3024-classic",
+    "scope": "四人身份隔离验证，未进正式版本。",
+    "identity": {
+      "eligible": true,
+      "draft": "isolated",
+      "display": null,
+      "match": {
+        "versionKey": "msgs-3024-classic",
+        "seed": 2,
+        "owner": 0,
+        "steps": 114,
+        "result": "内奸",
+        "events": [
+          {
+            "at": 39,
+            "seq": 76,
+            "versionKey": "msgs-3024-classic",
+            "sourceId": "printed",
+            "skillId": "sk-3027",
+            "branchId": "arm"
+          },
+          {
+            "at": 45,
+            "seq": 87,
+            "versionKey": "msgs-3024-classic",
+            "sourceId": "printed",
+            "skillId": "sk-3028",
+            "branchId": "gift"
+          },
+          {
+            "at": 45,
+            "seq": 89,
+            "versionKey": "msgs-3024-classic",
+            "sourceId": "printed",
+            "skillId": "sk-3028",
+            "branchId": "copy"
+          },
+          {
+            "at": 64,
+            "seq": 132,
+            "versionKey": "msgs-3024-classic",
+            "sourceId": "printed",
+            "skillId": "sk-3028",
+            "branchId": "gift"
+          },
+          {
+            "at": 64,
+            "seq": 134,
+            "versionKey": "msgs-3024-classic",
+            "sourceId": "printed",
+            "skillId": "sk-3028",
+            "branchId": "copy"
+          },
+          {
+            "at": 81,
+            "seq": 168,
+            "versionKey": "msgs-3024-classic",
+            "sourceId": "printed",
+            "skillId": "sk-3028",
+            "branchId": "gift"
+          },
+          {
+            "at": 81,
+            "seq": 170,
+            "versionKey": "msgs-3024-classic",
+            "sourceId": "printed",
+            "skillId": "sk-3028",
+            "branchId": "copy"
+          },
+          {
+            "at": 104,
+            "seq": 221,
+            "versionKey": "msgs-3024-classic",
+            "sourceId": "printed",
+            "skillId": "sk-3028",
+            "branchId": "gift"
+          },
+          {
+            "at": 104,
+            "seq": 223,
+            "versionKey": "msgs-3024-classic",
+            "sourceId": "printed",
+            "skillId": "sk-3028",
+            "branchId": "copy"
+          },
+          {
+            "at": 114,
+            "seq": 251,
+            "versionKey": "msgs-3024-classic",
+            "sourceId": "printed",
+            "skillId": "sk-3028",
+            "branchId": "gift"
+          },
+          {
+            "at": 114,
+            "seq": 253,
+            "versionKey": "msgs-3024-classic",
+            "sourceId": "printed",
+            "skillId": "sk-3028",
+            "branchId": "copy"
+          }
+        ],
+        "saveSha256": "bae9c37bffde8416b171b0d519b1daa4b925e36c55ae462ec637d6f8a2596615",
+        "traceSha256": "7a4b9b4bac2bbc99f37c783a3085871c262447d581b67f5a40bacaf106fd2353"
+      },
+      "restore": "isolated",
+      "leanReplay": "isolated",
+      "driver": "node tools/h208/run.mjs 3024"
+    },
+    "ranked": {
+      "enabled": false,
+      "reason": "图鉴未给本版排位池资格，仓库 pairs 赛制说明不足以授权入池。"
+    },
+    "skills": [
+      {
+        "skillId": "sk-3027",
+        "cases": "tests/msgs-3024.test.ts",
+        "branches": [
+          "cart",
+          "arm"
+        ],
+        "isolated": [
+          "arm"
+        ],
+        "live": null
+      },
+      {
+        "skillId": "sk-3028",
+        "cases": "tests/msgs-3024.test.ts",
+        "branches": [
+          "gift",
+          "copy"
+        ],
+        "isolated": [
+          "copy",
+          "gift"
+        ],
+        "live": null
+      }
+    ],
+    "recording": null,
+    "clarity": null,
+    "livePlayback": null,
+    "subtitleSync": null,
+    "silenceOnWrongSourceCancelPrivate": null,
+    "noRepeatOnRestore": null,
+    "review": null,
+    "accepted": false
+  }
+}

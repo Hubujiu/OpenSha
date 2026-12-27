@@ -1,0 +1,25 @@
+{
+  "versionKey": "msgs-3432-classic",
+  "source": "../deliveries/msgs-3432.json",
+  "skills": [
+    "sk-3433",
+    "sk-3434",
+    "sk-3435",
+    "sk-3436"
+  ],
+  "identityPlayable": false,
+  "enabledByDefault": false,
+  "activityPlayable": false,
+  "verification": {
+    "stage": "isolated version and replay checks",
+    "command": "nsh test tests/msgs-3432.test.ts"
+  },
+  "pending": [
+    "identity wiring",
+    "full replay",
+    "independent review",
+    "portrait rights",
+    "voice review"
+  ],
+  "accepted": false
+}

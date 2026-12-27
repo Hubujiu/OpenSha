@@ -1,0 +1,235 @@
+{
+  "unit_key": "msgs-4408",
+  "version_key": "msgs-4408-classic",
+  "owner": "H2",
+  "batch": "C21",
+  "claim": "claimed-batch-08",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "622f20d77e2418f5c6d9e354728c1a2bda6a9a12",
+  "hero": "阮慧",
+  "version": "经典",
+  "faction": "魏",
+  "gender": "女",
+  "hp": 3,
+  "maxHp": 3,
+  "modes": [
+    "身份"
+  ],
+  "mode_icons": {
+    "身份": "check",
+    "国战": "times",
+    "欢乐": "check"
+  },
+  "legacy_probe": "原版明察亮两张、至多六点，敬重原版与现行文字一致。",
+  "difference": "身份可用。明察改为亮三张并可取全部八点及以下的牌代替正常摸牌，获得后随机取其他角色一张牌。敬重在本弃牌阶段弃过两张及以上黑牌后可指定他人，限其下一回合，每个出牌阶段最多获牌三次。",
+  "page": "https://wiki.biligame.com/msgs/阮慧",
+  "revision": 35841,
+  "profile": "人物小传（虚构）。两个孩子为一纸家书争执，阮慧却叫他们先看纸边的水痕。一封绕过洪水送来的信，末行已洇开半寸，哪里就能断言父亲失约？",
+  "profile_source": "https://wiki.biligame.com/msgs/阮慧",
+  "skills": [
+    {
+      "skillId": "sk-4409",
+      "name": "明察",
+      "binding": "msgs-4408-classic/sk-4409",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/明察",
+      "revision": 20216
+    },
+    {
+      "skillId": "sk-4410",
+      "name": "敬重",
+      "binding": "msgs-4408-classic/sk-4410",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/敬重",
+      "revision": 20217
+    }
+  ],
+  "implementation": "b984553bec53f818071d9d38716a35bed7a64e8e",
+  "module": "engine/abilities/msgs-4408.ts",
+  "tests": "tests/msgs-4408.test.ts",
+  "lean": "formal/H24408.lean",
+  "portrait": {
+    "artist": "匠人绘",
+    "file": "https://wiki.biligame.com/msgs/文件:阮慧-经典形象.jpg",
+    "file_page_id": 4406,
+    "file_revision": 9380,
+    "reference_sha256": "ea189a4116d469a2e52374ac56a58e8c8c430482233d688e95fa4879bc447f5e",
+    "rights": "仅核来源，未获改编及分发授权。未绘制或接入。",
+    "reference_check": "窗前蓝衣女子，室内两名男孩。",
+    "candidate_sha256": null,
+    "layers": null,
+    "slot_112x160": null,
+    "visual_accepted": false
+  },
+  "lines": [
+    {
+      "work_item": "msgs-4408-classic-intro",
+      "address": {
+        "versionKey": "msgs-4408-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "阮慧",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "慢些念，家书里还有一行。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-4408/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-4408-classic-sk-4409",
+      "address": {
+        "versionKey": "msgs-4408-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "reveal",
+        "skillId": "sk-4409"
+      },
+      "speaker": "阮慧",
+      "trigger": "摸牌阶段开始，确认公开亮牌",
+      "subtitle": "是福是祸，且把来由看个分明。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-4408/classic/skill__sk-4409-reveal__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-4408-classic-sk-4410",
+      "address": {
+        "versionKey": "msgs-4408-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "mark",
+        "skillId": "sk-4410"
+      },
+      "speaker": "阮慧",
+      "trigger": "弃牌阶段结束，确认指定他人",
+      "subtitle": "君能持正，妾愿为君拾遗。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-4408/classic/skill__sk-4410-mark__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-4408-classic-death",
+      "address": {
+        "versionKey": "msgs-4408-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "阮慧",
+      "trigger": "确认阵亡",
+      "subtitle": "往后，兄弟要互相照看……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-4408/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-4408-classic-win",
+      "address": {
+        "versionKey": "msgs-4408-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "阮慧",
+      "trigger": "公开终局胜者",
+      "subtitle": "疑处都解开了，安心回家吧。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-4408/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "无本批声线及录音分发许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救、平局均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待制作",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "未获图像改编分发和录音许可",
+    "待授权、独立复核、共享注册、事件适配及整局回放",
+    "正式接入。需接入摸牌替代、弃置原因、回合开始与结算后指令及正式存档。未获亮牌按亮牌清理入弃牌堆，随机池按手牌和装备，虚拟牌全部实体在弃牌堆时按一次获得处理。",
+    "排位池未核，不启用。欢乐暂缓。"
+  ],
+  "evidence": "../H2-08.md",
+  "latest_handoff": "90b7165bec4cf973cfe38f386614b48e7875f9fa",
+  "profile_revision": 35841,
+  "initial_shield": 0,
+  "acceptance": {
+    "version": "msgs-4408-classic",
+    "scope": "四人身份隔离验证，未进正式版本。",
+    "identity": {
+      "eligible": true,
+      "draft": "isolated",
+      "display": null,
+      "match": {
+        "versionKey": "msgs-4408-classic",
+        "seed": 0,
+        "owner": 2,
+        "steps": 108,
+        "result": "主忠",
+        "events": [
+          {
+            "at": 27,
+            "seq": 58,
+            "versionKey": "msgs-4408-classic",
+            "sourceId": "printed",
+            "skillId": "sk-4409",
+            "branchId": "reveal"
+          }
+        ],
+        "saveSha256": "1b7e34c1148b680d3353bd4e47e1ca16459e5aac2a74950fd7e751131f0a4bad",
+        "traceSha256": "3dfab88dfe2fb3c1d64a49f1d9962ae08de8a57321dcf68e5cd9ae8773fd6226"
+      },
+      "restore": "isolated",
+      "leanReplay": "isolated",
+      "driver": "node tools/h208/run.mjs 4408"
+    },
+    "ranked": {
+      "enabled": false,
+      "reason": "图鉴未给本版排位池资格，仓库 pairs 赛制说明不足以授权入池。"
+    },
+    "skills": [
+      {
+        "skillId": "sk-4409",
+        "cases": "tests/msgs-4408.test.ts",
+        "branches": [
+          "reveal"
+        ],
+        "isolated": [
+          "reveal"
+        ],
+        "live": null
+      },
+      {
+        "skillId": "sk-4410",
+        "cases": "tests/msgs-4408.test.ts",
+        "branches": [
+          "mark"
+        ],
+        "isolated": [],
+        "live": null
+      }
+    ],
+    "recording": null,
+    "clarity": null,
+    "livePlayback": null,
+    "subtitleSync": null,
+    "silenceOnWrongSourceCancelPrivate": null,
+    "noRepeatOnRestore": null,
+    "review": null,
+    "accepted": false
+  }
+}

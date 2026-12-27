@@ -1,0 +1,389 @@
+{
+  "unit_key": "msgs-3432",
+  "version_key": "msgs-3432-classic",
+  "owner": "H2",
+  "batch": "C21",
+  "claim": "claimed-batch-08",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "622f20d77e2418f5c6d9e354728c1a2bda6a9a12",
+  "hero": "诸葛诞",
+  "version": "经典",
+  "faction": "魏",
+  "gender": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "modes": [
+    "身份"
+  ],
+  "mode_icons": {
+    "身份": "check",
+    "国战": "times",
+    "欢乐": "check"
+  },
+  "legacy_probe": "基础崩坏有强制二选一，现有增长账本只授权训练场若愚，不能直接借给功獒。",
+  "difference": "每名其他角色确认死亡后先增上限再回复。举义检查已受伤且上限严格大于在场人数，补牌后才获得崩坏与威重。并列最低不崩坏，上限每次变更只摸一张。",
+  "page": "https://wiki.biligame.com/msgs/诸葛诞",
+  "revision": 6526,
+  "profile": "诸葛诞久镇淮南，收养敢死之士。征召入朝的诏书到了寿春，他却闭城起兵，向东吴求援。往日积下的人望，经不起围城日久、粮秣日少。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志_(維基文庫點校本)/卷28",
+  "skills": [
+    {
+      "skillId": "sk-3433",
+      "name": "功獒",
+      "binding": "msgs-3432-classic/sk-3433",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/功獒",
+      "revision": 6527
+    },
+    {
+      "skillId": "sk-3434",
+      "name": "举义",
+      "binding": "msgs-3432-classic/sk-3434",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/举义",
+      "revision": 21804
+    },
+    {
+      "skillId": "sk-3435",
+      "name": "崩坏",
+      "binding": "msgs-3432-classic/sk-3435",
+      "derived": true,
+      "source": "https://wiki.biligame.com/msgs/崩坏/诸葛诞",
+      "revision": 6532
+    },
+    {
+      "skillId": "sk-3436",
+      "name": "威重",
+      "binding": "msgs-3432-classic/sk-3436",
+      "derived": true,
+      "source": "https://wiki.biligame.com/msgs/威重",
+      "revision": 6531
+    }
+  ],
+  "implementation": "809256a3d44732f2e337ca0a024d3dad850f477c",
+  "module": "engine/abilities/msgs-3432.ts",
+  "tests": "tests/msgs-3432.test.ts",
+  "lean": "formal/H23432.lean",
+  "portrait": {
+    "artist": "雪君S",
+    "file": "https://wiki.biligame.com/msgs/文件:诸葛诞-经典形象.jpg",
+    "file_page_id": 3423,
+    "file_revision": 6508,
+    "reference_sha256": "885053540f7a277042a4efa71669887c3fff3bb7648e5cf66b7419e7f7d90e82",
+    "rights": "仅核来源，未获改编及分发授权。未绘制或接入。",
+    "reference_check": "束发深甲，城垣处红索环绕。",
+    "candidate_sha256": null,
+    "layers": null,
+    "slot_112x160": null,
+    "visual_accepted": false
+  },
+  "lines": [
+    {
+      "work_item": "msgs-3432-classic-intro",
+      "address": {
+        "versionKey": "msgs-3432-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "诸葛诞",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "淮南的城防图，铺开来。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3432/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3432-classic-sk-3433",
+      "address": {
+        "versionKey": "msgs-3432-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "grow",
+        "skillId": "sk-3433"
+      },
+      "speaker": "诸葛诞",
+      "trigger": "其他角色死亡后功獒增上限",
+      "subtitle": "阵前又折一将，诸军听我号令！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3432/classic/skill__sk-3433-grow__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3432-classic-sk-3434",
+      "address": {
+        "versionKey": "msgs-3432-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "awaken",
+        "skillId": "sk-3434"
+      },
+      "speaker": "诸葛诞",
+      "trigger": "准备阶段举义觉醒",
+      "subtitle": "寿春城头，今日重举魏旗！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3432/classic/skill__sk-3434-awaken__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3432-classic-sk-3435",
+      "address": {
+        "versionKey": "msgs-3432-classic",
+        "kind": "skill",
+        "sourceId": "derived",
+        "branchId": "decline",
+        "skillId": "sk-3435"
+      },
+      "speaker": "诸葛诞",
+      "trigger": "结束阶段崩坏强制选择",
+      "subtitle": "城中粮尽，军心难支。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3432/classic/skill__sk-3435-decline__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3432-classic-sk-3436",
+      "address": {
+        "versionKey": "msgs-3432-classic",
+        "kind": "skill",
+        "sourceId": "derived",
+        "branchId": "draw",
+        "skillId": "sk-3436"
+      },
+      "speaker": "诸葛诞",
+      "trigger": "上限实际变化后威重摸牌",
+      "subtitle": "威令既出，诸营肃然。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3432/classic/skill__sk-3436-draw__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3432-classic-death",
+      "address": {
+        "versionKey": "msgs-3432-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "诸葛诞",
+      "trigger": "确认阵亡",
+      "subtitle": "城门一破，再无退路……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3432/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3432-classic-win",
+      "address": {
+        "versionKey": "msgs-3432-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "诸葛诞",
+      "trigger": "公开终局胜者",
+      "subtitle": "守住这道门，淮南便有明日。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3432/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "无本批声线及录音分发许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救、平局均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待制作",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "未获图像改编分发和录音许可",
+    "待授权、独立复核、共享注册、事件适配及整局回放",
+    "正式接入。独立增长规则已验证。待接身份局合法增上限账本、死亡后事件、摸牌后授技、上限变更及私有选择回放。在场人数按未死亡席位。",
+    "排位池未核，不启用。欢乐暂缓。"
+  ],
+  "evidence": "../H2-08.md",
+  "latest_handoff": "90b7165bec4cf973cfe38f386614b48e7875f9fa",
+  "profile_revision": 14160210,
+  "initial_shield": 0,
+  "acceptance": {
+    "version": "msgs-3432-classic",
+    "scope": "四人身份隔离验证，未进正式版本。",
+    "identity": {
+      "eligible": true,
+      "draft": "isolated",
+      "display": null,
+      "match": {
+        "versionKey": "msgs-3432-classic",
+        "seed": 0,
+        "owner": 2,
+        "steps": 317,
+        "result": "主忠",
+        "events": [
+          {
+            "at": 74,
+            "seq": 169,
+            "versionKey": "msgs-3432-classic",
+            "sourceId": "printed",
+            "skillId": "sk-3433",
+            "branchId": "grow"
+          },
+          {
+            "at": 78,
+            "seq": 179,
+            "versionKey": "msgs-3432-classic",
+            "sourceId": "printed",
+            "skillId": "sk-3433",
+            "branchId": "grow"
+          },
+          {
+            "at": 135,
+            "seq": 325,
+            "versionKey": "msgs-3432-classic",
+            "sourceId": "printed",
+            "skillId": "sk-3434",
+            "branchId": "awaken"
+          },
+          {
+            "at": 143,
+            "seq": 342,
+            "versionKey": "msgs-3432-classic",
+            "sourceId": "derived",
+            "skillId": "sk-3435",
+            "branchId": "decline"
+          },
+          {
+            "at": 143,
+            "seq": 344,
+            "versionKey": "msgs-3432-classic",
+            "sourceId": "derived",
+            "skillId": "sk-3436",
+            "branchId": "draw"
+          },
+          {
+            "at": 151,
+            "seq": 371,
+            "versionKey": "msgs-3432-classic",
+            "sourceId": "derived",
+            "skillId": "sk-3435",
+            "branchId": "decline"
+          },
+          {
+            "at": 151,
+            "seq": 373,
+            "versionKey": "msgs-3432-classic",
+            "sourceId": "derived",
+            "skillId": "sk-3436",
+            "branchId": "draw"
+          },
+          {
+            "at": 163,
+            "seq": 403,
+            "versionKey": "msgs-3432-classic",
+            "sourceId": "derived",
+            "skillId": "sk-3435",
+            "branchId": "decline"
+          },
+          {
+            "at": 163,
+            "seq": 405,
+            "versionKey": "msgs-3432-classic",
+            "sourceId": "derived",
+            "skillId": "sk-3436",
+            "branchId": "draw"
+          },
+          {
+            "at": 192,
+            "seq": 489,
+            "versionKey": "msgs-3432-classic",
+            "sourceId": "derived",
+            "skillId": "sk-3435",
+            "branchId": "decline"
+          },
+          {
+            "at": 192,
+            "seq": 491,
+            "versionKey": "msgs-3432-classic",
+            "sourceId": "derived",
+            "skillId": "sk-3436",
+            "branchId": "draw"
+          }
+        ],
+        "saveSha256": "2d9ebdb9c141adfad9d8c135246cc1e0306e4bc1b161c29b46fecf2514eb3031",
+        "traceSha256": "e1752b2bef038479f891c5604811060b947b895b6f8b54722650c6242536435d"
+      },
+      "restore": "isolated",
+      "leanReplay": "isolated",
+      "driver": "node tools/h208/run.mjs 3432"
+    },
+    "ranked": {
+      "enabled": false,
+      "reason": "图鉴未给本版排位池资格，仓库 pairs 赛制说明不足以授权入池。"
+    },
+    "skills": [
+      {
+        "skillId": "sk-3433",
+        "cases": "tests/msgs-3432.test.ts",
+        "branches": [
+          "grow"
+        ],
+        "isolated": [
+          "grow"
+        ],
+        "live": null
+      },
+      {
+        "skillId": "sk-3434",
+        "cases": "tests/msgs-3432.test.ts",
+        "branches": [
+          "awaken"
+        ],
+        "isolated": [
+          "awaken"
+        ],
+        "live": null
+      },
+      {
+        "skillId": "sk-3435",
+        "cases": "tests/msgs-3432.test.ts",
+        "branches": [
+          "decline"
+        ],
+        "isolated": [
+          "decline"
+        ],
+        "live": null
+      },
+      {
+        "skillId": "sk-3436",
+        "cases": "tests/msgs-3432.test.ts",
+        "branches": [
+          "draw"
+        ],
+        "isolated": [
+          "draw"
+        ],
+        "live": null
+      }
+    ],
+    "recording": null,
+    "clarity": null,
+    "livePlayback": null,
+    "subtitleSync": null,
+    "silenceOnWrongSourceCancelPrivate": null,
+    "noRepeatOnRestore": null,
+    "review": null,
+    "accepted": false
+  }
+}

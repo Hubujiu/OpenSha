@@ -1,0 +1,667 @@
+{
+  "unit_key": "msgs-328",
+  "version_key": "msgs-328-classic",
+  "owner": "H2",
+  "batch": "C21",
+  "claim": "claimed-batch-08",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "622f20d77e2418f5c6d9e354728c1a2bda6a9a12",
+  "hero": "王元姬",
+  "version": "经典",
+  "faction": "魏",
+  "gender": "女",
+  "hp": 3,
+  "maxHp": 3,
+  "modes": [
+    "身份"
+  ],
+  "mode_icons": {
+    "身份": "check",
+    "国战": "times",
+    "欢乐": "check"
+  },
+  "legacy_probe": "复用原生牌色与帷幕黑锦囊判据，不以同名技能授予权限。",
+  "difference": "装备非空且同色时动态获得衍生技。空或混色须在出牌阶段开始选类型，该阶段免距离和次数限制。尚俭逐回合排除因使用装备造成的失牌。明哲逐张可放弃。",
+  "page": "https://wiki.biligame.com/msgs/王元姬",
+  "revision": 34642,
+  "profile": "王元姬少时便能理家，后来身居太后之位，仍亲手纺绩。宫中用物有了破损，能缝补的便继续用，旧衣留下的针脚也成了家教。",
+  "profile_source": "https://zh.wikisource.org/wiki/晉書_(維基文庫點校本)/卷031",
+  "skills": [
+    {
+      "skillId": "sk-332",
+      "name": "谦冲",
+      "binding": "msgs-328-classic/sk-332",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/谦冲",
+      "revision": 32226
+    },
+    {
+      "skillId": "sk-335",
+      "name": "尚俭",
+      "binding": "msgs-328-classic/sk-335",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/尚俭",
+      "revision": 19281
+    },
+    {
+      "skillId": "sk-327",
+      "name": "帷幕",
+      "binding": "msgs-328-classic/sk-327",
+      "derived": true,
+      "source": "https://wiki.biligame.com/msgs/帷幕/王元姬",
+      "revision": 29202
+    },
+    {
+      "skillId": "sk-334",
+      "name": "明哲",
+      "binding": "msgs-328-classic/sk-334",
+      "derived": true,
+      "source": "https://wiki.biligame.com/msgs/明哲/王元姬",
+      "revision": 29241
+    }
+  ],
+  "implementation": "c2c5b58f8e6f40732a644555e0b2c8b2986062af",
+  "module": "engine/abilities/msgs-328.ts",
+  "tests": "tests/msgs-328.test.ts",
+  "lean": "formal/H2328.lean",
+  "portrait": {
+    "artist": "凝聚永恒",
+    "file": "https://wiki.biligame.com/msgs/文件:王元姬-经典形象.jpg",
+    "file_page_id": 330,
+    "file_revision": 692,
+    "reference_sha256": "192398cc59ddd3f110d56e28f968f2fb15bf68e82bd52605ed1b8038fccadfaf",
+    "rights": "仅核来源，未获改编及分发授权。未绘制或接入。",
+    "reference_check": "紫衣女子怀抱婴儿，前景另有幼童与花。",
+    "candidate_sha256": null,
+    "layers": null,
+    "slot_112x160": null,
+    "visual_accepted": false
+  },
+  "lines": [
+    {
+      "work_item": "msgs-328-classic-intro",
+      "address": {
+        "versionKey": "msgs-328-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "王元姬",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "这匹绢先收好，旧衣尚可穿。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-328/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-328-classic-sk-332",
+      "address": {
+        "versionKey": "msgs-328-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "choose",
+        "skillId": "sk-332"
+      },
+      "speaker": "王元姬",
+      "trigger": "确认选择牌类后",
+      "subtitle": "审清轻重，再定先后。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-328/classic/skill__sk-332-choose__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-328-classic-sk-335",
+      "address": {
+        "versionKey": "msgs-328-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "end",
+        "skillId": "sk-335"
+      },
+      "speaker": "王元姬",
+      "trigger": "结束阶段尚俭确认补牌",
+      "subtitle": "今日省下一分，明日便多一分用度。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-328/classic/skill__sk-335-end__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-328-classic-sk-327",
+      "address": {
+        "versionKey": "msgs-328-classic",
+        "kind": "skill",
+        "sourceId": "derived",
+        "branchId": "block",
+        "skillId": "sk-327"
+      },
+      "speaker": "王元姬",
+      "trigger": "公开排除黑色锦囊目标后",
+      "subtitle": "帘外的话，听过也就罢了。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-328/classic/skill__sk-327-block__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-328-classic-sk-334",
+      "address": {
+        "versionKey": "msgs-328-classic",
+        "kind": "skill",
+        "sourceId": "derived",
+        "branchId": "draw",
+        "skillId": "sk-334"
+      },
+      "speaker": "王元姬",
+      "trigger": "回合外明哲确认摸牌后",
+      "subtitle": "这一退，倒看清了来路。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-328/classic/skill__sk-334-draw__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-328-classic-death",
+      "address": {
+        "versionKey": "msgs-328-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "王元姬",
+      "trigger": "确认阵亡",
+      "subtitle": "那件冬衣，还差一袖……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-328/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-328-classic-win",
+      "address": {
+        "versionKey": "msgs-328-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "王元姬",
+      "trigger": "公开终局胜者",
+      "subtitle": "有余粮过冬，才是安稳日子。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-328/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "无本批声线及录音分发许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救、平局均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待制作",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "未获图像改编分发和录音许可",
+    "待授权、独立复核、共享注册、事件适配及整局回放",
+    "正式接入。待接身份私有状态、强制选择、移动原因分批、距离和次数查询、目标过滤。明哲按同时失牌前装备色判定，末件红装弃置时点待核。目标预览静默。",
+    "排位池未核，不启用。欢乐暂缓。"
+  ],
+  "evidence": "../H2-08.md",
+  "latest_handoff": "90b7165bec4cf973cfe38f386614b48e7875f9fa",
+  "profile_revision": 14158625,
+  "initial_shield": 0,
+  "acceptance": {
+    "version": "msgs-328-classic",
+    "scope": "四人身份隔离验证，未进正式版本。",
+    "identity": {
+      "eligible": true,
+      "draft": "isolated",
+      "display": null,
+      "match": {
+        "versionKey": "msgs-328-classic",
+        "seed": 2,
+        "owner": 0,
+        "steps": 365,
+        "result": "内奸",
+        "events": [
+          {
+            "at": 12,
+            "seq": 22,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-335",
+            "branchId": "end"
+          },
+          {
+            "at": 12,
+            "seq": 29,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-332",
+            "branchId": "choose"
+          },
+          {
+            "at": 19,
+            "seq": 40,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-335",
+            "branchId": "end"
+          },
+          {
+            "at": 27,
+            "seq": 58,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "derived",
+            "skillId": "sk-334",
+            "branchId": "draw"
+          },
+          {
+            "at": 29,
+            "seq": 65,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-335",
+            "branchId": "end"
+          },
+          {
+            "at": 38,
+            "seq": 82,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-335",
+            "branchId": "end"
+          },
+          {
+            "at": 64,
+            "seq": 139,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-332",
+            "branchId": "choose"
+          },
+          {
+            "at": 75,
+            "seq": 173,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-332",
+            "branchId": "choose"
+          },
+          {
+            "at": 103,
+            "seq": 231,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-335",
+            "branchId": "end"
+          },
+          {
+            "at": 108,
+            "seq": 257,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-332",
+            "branchId": "choose"
+          },
+          {
+            "at": 126,
+            "seq": 296,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-332",
+            "branchId": "choose"
+          },
+          {
+            "at": 130,
+            "seq": 304,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-335",
+            "branchId": "end"
+          },
+          {
+            "at": 137,
+            "seq": 319,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-335",
+            "branchId": "end"
+          },
+          {
+            "at": 156,
+            "seq": 355,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-335",
+            "branchId": "end"
+          },
+          {
+            "at": 159,
+            "seq": 367,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-335",
+            "branchId": "end"
+          },
+          {
+            "at": 177,
+            "seq": 415,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-335",
+            "branchId": "end"
+          },
+          {
+            "at": 197,
+            "seq": 471,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-332",
+            "branchId": "choose"
+          },
+          {
+            "at": 208,
+            "seq": 496,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-335",
+            "branchId": "end"
+          },
+          {
+            "at": 208,
+            "seq": 503,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-332",
+            "branchId": "choose"
+          },
+          {
+            "at": 211,
+            "seq": 510,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-335",
+            "branchId": "end"
+          },
+          {
+            "at": 214,
+            "seq": 522,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-335",
+            "branchId": "end"
+          },
+          {
+            "at": 214,
+            "seq": 529,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-332",
+            "branchId": "choose"
+          },
+          {
+            "at": 218,
+            "seq": 536,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-335",
+            "branchId": "end"
+          },
+          {
+            "at": 222,
+            "seq": 549,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-335",
+            "branchId": "end"
+          },
+          {
+            "at": 231,
+            "seq": 580,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-332",
+            "branchId": "choose"
+          },
+          {
+            "at": 234,
+            "seq": 587,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-335",
+            "branchId": "end"
+          },
+          {
+            "at": 238,
+            "seq": 600,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-335",
+            "branchId": "end"
+          },
+          {
+            "at": 238,
+            "seq": 607,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-332",
+            "branchId": "choose"
+          },
+          {
+            "at": 253,
+            "seq": 639,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-335",
+            "branchId": "end"
+          },
+          {
+            "at": 267,
+            "seq": 685,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-332",
+            "branchId": "choose"
+          },
+          {
+            "at": 270,
+            "seq": 692,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-335",
+            "branchId": "end"
+          },
+          {
+            "at": 277,
+            "seq": 708,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-335",
+            "branchId": "end"
+          },
+          {
+            "at": 277,
+            "seq": 715,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-332",
+            "branchId": "choose"
+          },
+          {
+            "at": 285,
+            "seq": 723,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-335",
+            "branchId": "end"
+          },
+          {
+            "at": 287,
+            "seq": 733,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "derived",
+            "skillId": "sk-334",
+            "branchId": "draw"
+          },
+          {
+            "at": 289,
+            "seq": 738,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-335",
+            "branchId": "end"
+          },
+          {
+            "at": 305,
+            "seq": 768,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-335",
+            "branchId": "end"
+          },
+          {
+            "at": 305,
+            "seq": 775,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-332",
+            "branchId": "choose"
+          },
+          {
+            "at": 311,
+            "seq": 781,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-335",
+            "branchId": "end"
+          },
+          {
+            "at": 315,
+            "seq": 794,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-335",
+            "branchId": "end"
+          },
+          {
+            "at": 315,
+            "seq": 801,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-332",
+            "branchId": "choose"
+          },
+          {
+            "at": 323,
+            "seq": 810,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-335",
+            "branchId": "end"
+          },
+          {
+            "at": 326,
+            "seq": 827,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-332",
+            "branchId": "choose"
+          },
+          {
+            "at": 345,
+            "seq": 862,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-332",
+            "branchId": "choose"
+          },
+          {
+            "at": 358,
+            "seq": 883,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-335",
+            "branchId": "end"
+          },
+          {
+            "at": 358,
+            "seq": 890,
+            "versionKey": "msgs-328-classic",
+            "sourceId": "printed",
+            "skillId": "sk-332",
+            "branchId": "choose"
+          }
+        ],
+        "saveSha256": "d9f75770298f11cb9c2adbd1e93c6eb3167db1d947d85cd2980e456393615f29",
+        "traceSha256": "5fd2b60deef859ea5c430def421c1adf74505c1ca14269bcbedbd3b19a481b99"
+      },
+      "restore": "isolated",
+      "leanReplay": "isolated",
+      "driver": "node tools/h208/run.mjs 328"
+    },
+    "ranked": {
+      "enabled": false,
+      "reason": "图鉴未给本版排位池资格，仓库 pairs 赛制说明不足以授权入池。"
+    },
+    "skills": [
+      {
+        "skillId": "sk-332",
+        "cases": "tests/msgs-328.test.ts",
+        "branches": [
+          "choose"
+        ],
+        "isolated": [
+          "choose"
+        ],
+        "live": null
+      },
+      {
+        "skillId": "sk-335",
+        "cases": "tests/msgs-328.test.ts",
+        "branches": [
+          "end"
+        ],
+        "isolated": [
+          "end"
+        ],
+        "live": null
+      },
+      {
+        "skillId": "sk-327",
+        "cases": "tests/msgs-328.test.ts",
+        "branches": [
+          "block"
+        ],
+        "isolated": [],
+        "live": null
+      },
+      {
+        "skillId": "sk-334",
+        "cases": "tests/msgs-328.test.ts",
+        "branches": [
+          "draw"
+        ],
+        "isolated": [
+          "draw"
+        ],
+        "live": null
+      }
+    ],
+    "recording": null,
+    "clarity": null,
+    "livePlayback": null,
+    "subtitleSync": null,
+    "silenceOnWrongSourceCancelPrivate": null,
+    "noRepeatOnRestore": null,
+    "review": null,
+    "accepted": false
+  }
+}

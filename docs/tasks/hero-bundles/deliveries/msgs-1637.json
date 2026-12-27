@@ -1,0 +1,376 @@
+{
+  "unit_key": "msgs-1637",
+  "version_key": "msgs-1637-classic",
+  "owner": "H2",
+  "batch": "C21",
+  "claim": "claimed-batch-08",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "622f20d77e2418f5c6d9e354728c1a2bda6a9a12",
+  "hero": "王朗",
+  "version": "经典",
+  "faction": "魏",
+  "gender": "男",
+  "hp": 3,
+  "maxHp": 3,
+  "modes": [
+    "身份"
+  ],
+  "mode_icons": {
+    "身份": "check",
+    "国战": "times",
+    "欢乐": "check"
+  },
+  "legacy_probe": "引擎现有天义、驱虎等双方拼点可复用点数比较，但不能把王朗的一张手牌拆作多次支付。",
+  "difference": "身份可用。鼓舌一次封存至多三名对手的选择，共同亮牌后逐一比点。平局双方都没赢，王朗先得饶舌再选择。激词以亮牌时的标记判定，可选加点或自动增加本阶段次数上限。第七枚标记直接死亡。",
+  "page": "https://wiki.biligame.com/msgs/王朗",
+  "revision": 37640,
+  "profile": "王朗在会稽为太守，兵败之后几经辗转，才应召北上。后来位列三公，他仍爱在奏疏里细算力役，提醒朝廷兴建宫室要花去百姓多少农时。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志_(維基文庫點校本)/卷13",
+  "skills": [
+    {
+      "skillId": "sk-1635",
+      "name": "鼓舌",
+      "binding": "msgs-1637-classic/sk-1635",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/鼓舌",
+      "revision": 29206
+    },
+    {
+      "skillId": "sk-1636",
+      "name": "激词",
+      "binding": "msgs-1637-classic/sk-1636",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/激词",
+      "revision": 29204
+    }
+  ],
+  "implementation": "ac11b08e6f603560f5ffa9004170a6ddacfba89a",
+  "module": "engine/abilities/msgs-1637.ts",
+  "tests": "tests/msgs-1637.test.ts",
+  "lean": "formal/H21637.lean",
+  "portrait": {
+    "artist": "銘zmy",
+    "file": "https://wiki.biligame.com/msgs/文件:王朗-经典形象.png",
+    "file_page_id": 1644,
+    "file_revision": 2955,
+    "reference_sha256": "381738196c483656d7b91cacf919cb8b69515a60ee598faa6c35b427d607bb93",
+    "rights": "仅核来源，未获改编及分发授权。未绘制或接入。",
+    "reference_check": "白髯老者骑马，手指右方，后方旗帜。",
+    "candidate_sha256": null,
+    "layers": null,
+    "slot_112x160": null,
+    "visual_accepted": false
+  },
+  "lines": [
+    {
+      "work_item": "msgs-1637-classic-intro",
+      "address": {
+        "versionKey": "msgs-1637-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "王朗",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "容老夫把这笔账算给诸公听。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1637/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1637-classic-sk-1635",
+      "address": {
+        "versionKey": "msgs-1637-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "compare",
+        "skillId": "sk-1635"
+      },
+      "speaker": "王朗",
+      "trigger": "确认鼓舌并锁定参辩者，未公开手牌",
+      "subtitle": "诸君各陈一策，老夫一并答之。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1637/classic/skill__sk-1635-compare__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1637-classic-sk-1636",
+      "address": {
+        "versionKey": "msgs-1637-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "boost",
+        "skillId": "sk-1636"
+      },
+      "speaker": "王朗",
+      "trigger": "亮牌后点数较小，确认增加点数",
+      "subtitle": "方才诸般诘难，今日正好为证！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1637/classic/skill__sk-1636-boost__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1637-classic-sk-1636",
+      "address": {
+        "versionKey": "msgs-1637-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "extra",
+        "skillId": "sk-1636"
+      },
+      "speaker": "王朗",
+      "trigger": "亮牌点数等于饶舌数，本阶段增加一次上限",
+      "subtitle": "既然数目相合，且容我再问一事。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1637/classic/skill__sk-1636-extra__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1637-classic-death",
+      "address": {
+        "versionKey": "msgs-1637-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "王朗",
+      "trigger": "确认阵亡",
+      "subtitle": "还有一疏，未及上呈……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1637/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1637-classic-win",
+      "address": {
+        "versionKey": "msgs-1637-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "王朗",
+      "trigger": "公开终局胜者",
+      "subtitle": "议已定，便让百姓归耕吧。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1637/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "无本批声线及录音分发许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救、平局均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待制作",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "未获图像改编分发和录音许可",
+    "待授权、独立复核、共享注册、事件适配及整局回放",
+    "正式接入。需接入多人私选、结算顺序和正式存档。第七枚在独立局以内核体力记账归零并直接调用死亡结算，无伤害、失去体力事件或求救。身份内核仍须提供专用直接死亡证明，不能作为完整认证路径。",
+    "排位池未核，不启用。欢乐暂缓。"
+  ],
+  "evidence": "../H2-08.md",
+  "latest_handoff": "90b7165bec4cf973cfe38f386614b48e7875f9fa",
+  "profile_revision": 14160177,
+  "initial_shield": 0,
+  "acceptance": {
+    "version": "msgs-1637-classic",
+    "scope": "四人身份隔离验证，未进正式版本。",
+    "identity": {
+      "eligible": true,
+      "draft": "isolated",
+      "display": null,
+      "match": {
+        "versionKey": "msgs-1637-classic",
+        "seed": 2,
+        "owner": 0,
+        "steps": 264,
+        "result": "主忠",
+        "events": [
+          {
+            "at": 12,
+            "seq": 27,
+            "versionKey": "msgs-1637-classic",
+            "sourceId": "printed",
+            "skillId": "sk-1635",
+            "branchId": "compare"
+          },
+          {
+            "at": 40,
+            "seq": 84,
+            "versionKey": "msgs-1637-classic",
+            "sourceId": "printed",
+            "skillId": "sk-1635",
+            "branchId": "compare"
+          },
+          {
+            "at": 51,
+            "seq": 121,
+            "versionKey": "msgs-1637-classic",
+            "sourceId": "printed",
+            "skillId": "sk-1635",
+            "branchId": "compare"
+          },
+          {
+            "at": 71,
+            "seq": 172,
+            "versionKey": "msgs-1637-classic",
+            "sourceId": "printed",
+            "skillId": "sk-1635",
+            "branchId": "compare"
+          },
+          {
+            "at": 87,
+            "seq": 215,
+            "versionKey": "msgs-1637-classic",
+            "sourceId": "printed",
+            "skillId": "sk-1635",
+            "branchId": "compare"
+          },
+          {
+            "at": 96,
+            "seq": 246,
+            "versionKey": "msgs-1637-classic",
+            "sourceId": "printed",
+            "skillId": "sk-1635",
+            "branchId": "compare"
+          },
+          {
+            "at": 110,
+            "seq": 290,
+            "versionKey": "msgs-1637-classic",
+            "sourceId": "printed",
+            "skillId": "sk-1635",
+            "branchId": "compare"
+          },
+          {
+            "at": 122,
+            "seq": 327,
+            "versionKey": "msgs-1637-classic",
+            "sourceId": "printed",
+            "skillId": "sk-1635",
+            "branchId": "compare"
+          },
+          {
+            "at": 181,
+            "seq": 467,
+            "versionKey": "msgs-1637-classic",
+            "sourceId": "printed",
+            "skillId": "sk-1635",
+            "branchId": "compare"
+          },
+          {
+            "at": 181,
+            "seq": 470,
+            "versionKey": "msgs-1637-classic",
+            "sourceId": "printed",
+            "skillId": "sk-1636",
+            "branchId": "extra"
+          },
+          {
+            "at": 187,
+            "seq": 493,
+            "versionKey": "msgs-1637-classic",
+            "sourceId": "printed",
+            "skillId": "sk-1635",
+            "branchId": "compare"
+          },
+          {
+            "at": 187,
+            "seq": 496,
+            "versionKey": "msgs-1637-classic",
+            "sourceId": "printed",
+            "skillId": "sk-1636",
+            "branchId": "boost"
+          },
+          {
+            "at": 200,
+            "seq": 529,
+            "versionKey": "msgs-1637-classic",
+            "sourceId": "printed",
+            "skillId": "sk-1635",
+            "branchId": "compare"
+          },
+          {
+            "at": 200,
+            "seq": 532,
+            "versionKey": "msgs-1637-classic",
+            "sourceId": "printed",
+            "skillId": "sk-1636",
+            "branchId": "extra"
+          },
+          {
+            "at": 204,
+            "seq": 553,
+            "versionKey": "msgs-1637-classic",
+            "sourceId": "printed",
+            "skillId": "sk-1635",
+            "branchId": "compare"
+          },
+          {
+            "at": 211,
+            "seq": 575,
+            "versionKey": "msgs-1637-classic",
+            "sourceId": "printed",
+            "skillId": "sk-1635",
+            "branchId": "compare"
+          }
+        ],
+        "saveSha256": "c949dda0acdb6e2a40874fb42be85a5651f91514d7d8571c26e90dec78d000e3",
+        "traceSha256": "dd01f111ef21b6d6af511d26d88433e842e8ce2c629794588909ac10254ca569"
+      },
+      "restore": "isolated",
+      "leanReplay": "isolated",
+      "driver": "node tools/h208/run.mjs 1637"
+    },
+    "ranked": {
+      "enabled": false,
+      "reason": "图鉴未给本版排位池资格，仓库 pairs 赛制说明不足以授权入池。"
+    },
+    "skills": [
+      {
+        "skillId": "sk-1635",
+        "cases": "tests/msgs-1637.test.ts",
+        "branches": [
+          "compare"
+        ],
+        "isolated": [
+          "compare"
+        ],
+        "live": null
+      },
+      {
+        "skillId": "sk-1636",
+        "cases": "tests/msgs-1637.test.ts",
+        "branches": [
+          "boost",
+          "extra"
+        ],
+        "isolated": [
+          "boost",
+          "extra"
+        ],
+        "live": null
+      }
+    ],
+    "recording": null,
+    "clarity": null,
+    "livePlayback": null,
+    "subtitleSync": null,
+    "silenceOnWrongSourceCancelPrivate": null,
+    "noRepeatOnRestore": null,
+    "review": null,
+    "accepted": false
+  }
+}

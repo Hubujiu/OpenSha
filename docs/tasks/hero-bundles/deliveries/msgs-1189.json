@@ -1,0 +1,367 @@
+{
+  "unit_key": "msgs-1189",
+  "version_key": "msgs-1189-classic",
+  "owner": "H2",
+  "batch": "C21",
+  "claim": "claimed-batch-08",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "622f20d77e2418f5c6d9e354728c1a2bda6a9a12",
+  "hero": "SP关羽",
+  "version": "经典",
+  "faction": "魏",
+  "gender": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "modes": [
+    "身份"
+  ],
+  "mode_icons": {
+    "身份": "check",
+    "国战": "times",
+    "欢乐": "check"
+  },
+  "legacy_probe": "标准武圣支持红牌转杀，界版的方片杀无距离不适用于此版。",
+  "difference": "身份主公非刘备且准备阶段手牌多于体力时减一点上限，一次性取得马术与怒斩。锦囊转化杀不计次数，装备转化杀伤害加一，纯打出不触发。",
+  "page": "https://wiki.biligame.com/msgs/SP关羽",
+  "revision": 41418,
+  "profile": "白马解围，关羽在万军中取了颜良。曹操的封赏随后送到营中，他却一一封存，又留下一封辞书。报答知遇与追随旧主，在他心中各有归处。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志_(維基文庫點校本)/卷36",
+  "skills": [
+    {
+      "skillId": "sk-1237",
+      "name": "武圣",
+      "binding": "msgs-1189-classic/sk-1237",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/武圣/SP关羽",
+      "revision": 38938
+    },
+    {
+      "skillId": "sk-1239",
+      "name": "单骑",
+      "binding": "msgs-1189-classic/sk-1239",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/单骑",
+      "revision": 19742
+    },
+    {
+      "skillId": "sk-1240",
+      "name": "马术",
+      "binding": "msgs-1189-classic/sk-1240",
+      "derived": true,
+      "source": "https://wiki.biligame.com/msgs/马术/SP关羽",
+      "revision": 2000
+    },
+    {
+      "skillId": "sk-1243",
+      "name": "怒斩",
+      "binding": "msgs-1189-classic/sk-1243",
+      "derived": true,
+      "source": "https://wiki.biligame.com/msgs/怒斩/SP关羽",
+      "revision": 43079
+    }
+  ],
+  "implementation": "61bfd475436b0558c08ab35cd908527a695146f0",
+  "module": "engine/abilities/msgs-1189.ts",
+  "tests": "tests/msgs-1189.test.ts",
+  "lean": "formal/H21189.lean",
+  "portrait": {
+    "artist": "Zero",
+    "file": "https://wiki.biligame.com/msgs/文件:SP关羽-经典形象.jpg",
+    "file_page_id": 1233,
+    "file_revision": 1982,
+    "reference_sha256": "d974e8ea0364ed60ad5eec229724876b7344a1590de36567244129b060a6fe32",
+    "rights": "仅核来源，未获改编及分发授权。未绘制或接入。",
+    "reference_check": "蓝甲骑将，低视角，长兵伸向左下。",
+    "candidate_sha256": null,
+    "layers": null,
+    "slot_112x160": null,
+    "visual_accepted": false
+  },
+  "lines": [
+    {
+      "work_item": "msgs-1189-classic-intro",
+      "address": {
+        "versionKey": "msgs-1189-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "SP关羽",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "借路一程，关某自有归期。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1189/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1189-classic-sk-1237",
+      "address": {
+        "versionKey": "msgs-1189-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "convert",
+        "skillId": "sk-1237"
+      },
+      "speaker": "SP关羽",
+      "trigger": "确认红牌转杀并支付",
+      "subtitle": "这一刀，便是关某的答复！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1189/classic/skill__sk-1237-convert__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1189-classic-sk-1239",
+      "address": {
+        "versionKey": "msgs-1189-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "awaken",
+        "skillId": "sk-1239"
+      },
+      "speaker": "SP关羽",
+      "trigger": "单骑觉醒并付出体力上限",
+      "subtitle": "故主尚在，岂能久留此地！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1189/classic/skill__sk-1239-awaken__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1189-classic-sk-1240",
+      "address": {
+        "versionKey": "msgs-1189-classic",
+        "kind": "skill",
+        "sourceId": "derived",
+        "branchId": "ride",
+        "skillId": "sk-1240"
+      },
+      "speaker": "SP关羽",
+      "trigger": "觉醒完成并公开获得马术",
+      "subtitle": "赤兔啊，随我赶路！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1189/classic/skill__sk-1240-ride__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1189-classic-sk-1243",
+      "address": {
+        "versionKey": "msgs-1189-classic",
+        "kind": "skill",
+        "sourceId": "derived",
+        "branchId": "free",
+        "skillId": "sk-1243"
+      },
+      "speaker": "SP关羽",
+      "trigger": "锦囊转化杀确认不计次数",
+      "subtitle": "看穿此计，再接一刀！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1189/classic/skill__sk-1243-free__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1189-classic-sk-1243",
+      "address": {
+        "versionKey": "msgs-1189-classic",
+        "kind": "skill",
+        "sourceId": "derived",
+        "branchId": "boost",
+        "skillId": "sk-1243"
+      },
+      "speaker": "SP关羽",
+      "trigger": "装备转化杀确认增加伤害",
+      "subtitle": "破甲摧锋，一刀足矣！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1189/classic/skill__sk-1243-boost__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1189-classic-death",
+      "address": {
+        "versionKey": "msgs-1189-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "SP关羽",
+      "trigger": "确认阵亡",
+      "subtitle": "这封辞书，劳你送去……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1189/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1189-classic-win",
+      "address": {
+        "versionKey": "msgs-1189-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "SP关羽",
+      "trigger": "公开终局胜者",
+      "subtitle": "白马之围已解，恩义两清。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1189/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "无本批声线及录音分发许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救、平局均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待制作",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "未获图像改编分发和录音许可",
+    "待授权、独立复核、共享注册、事件适配及整局回放",
+    "正式接入。待核刘备异名版本归类。需接主公绑定、扣上限后衍生授权、支付后距离与目标扩展、次数和伤害修正、身份回放。马术仅在公开获授时播报。",
+    "排位池未核，不启用。欢乐暂缓。"
+  ],
+  "evidence": "../H2-08.md",
+  "latest_handoff": "90b7165bec4cf973cfe38f386614b48e7875f9fa",
+  "profile_revision": 14160227,
+  "initial_shield": 0,
+  "acceptance": {
+    "version": "msgs-1189-classic",
+    "scope": "四人身份隔离验证，未进正式版本。",
+    "identity": {
+      "eligible": true,
+      "draft": "isolated",
+      "display": null,
+      "match": {
+        "versionKey": "msgs-1189-classic",
+        "seed": 0,
+        "owner": 2,
+        "steps": 82,
+        "result": "主忠",
+        "events": [
+          {
+            "at": 29,
+            "seq": 61,
+            "versionKey": "msgs-1189-classic",
+            "sourceId": "printed",
+            "skillId": "sk-1237",
+            "branchId": "convert"
+          },
+          {
+            "at": 46,
+            "seq": 112,
+            "versionKey": "msgs-1189-classic",
+            "sourceId": "printed",
+            "skillId": "sk-1237",
+            "branchId": "convert"
+          },
+          {
+            "at": 64,
+            "seq": 160,
+            "versionKey": "msgs-1189-classic",
+            "sourceId": "printed",
+            "skillId": "sk-1239",
+            "branchId": "awaken"
+          },
+          {
+            "at": 64,
+            "seq": 161,
+            "versionKey": "msgs-1189-classic",
+            "sourceId": "derived",
+            "skillId": "sk-1240",
+            "branchId": "ride"
+          },
+          {
+            "at": 65,
+            "seq": 166,
+            "versionKey": "msgs-1189-classic",
+            "sourceId": "derived",
+            "skillId": "sk-1243",
+            "branchId": "boost"
+          },
+          {
+            "at": 65,
+            "seq": 168,
+            "versionKey": "msgs-1189-classic",
+            "sourceId": "printed",
+            "skillId": "sk-1237",
+            "branchId": "convert"
+          }
+        ],
+        "saveSha256": "daef14a55c1ccec0277e97bb293490476c29d9762f9fc40a66964d62bdf41554",
+        "traceSha256": "0e4bd42f701e95a5f1cf304ed61678582e96079586fb3864eea29c9e4a2cd61c"
+      },
+      "restore": "isolated",
+      "leanReplay": "isolated",
+      "driver": "node tools/h208/run.mjs 1189"
+    },
+    "ranked": {
+      "enabled": false,
+      "reason": "图鉴未给本版排位池资格，仓库 pairs 赛制说明不足以授权入池。"
+    },
+    "skills": [
+      {
+        "skillId": "sk-1237",
+        "cases": "tests/msgs-1189.test.ts",
+        "branches": [
+          "convert"
+        ],
+        "isolated": [
+          "convert"
+        ],
+        "live": null
+      },
+      {
+        "skillId": "sk-1239",
+        "cases": "tests/msgs-1189.test.ts",
+        "branches": [
+          "awaken"
+        ],
+        "isolated": [
+          "awaken"
+        ],
+        "live": null
+      },
+      {
+        "skillId": "sk-1240",
+        "cases": "tests/msgs-1189.test.ts",
+        "branches": [
+          "ride"
+        ],
+        "isolated": [
+          "ride"
+        ],
+        "live": null
+      },
+      {
+        "skillId": "sk-1243",
+        "cases": "tests/msgs-1189.test.ts",
+        "branches": [
+          "free",
+          "boost"
+        ],
+        "isolated": [
+          "boost"
+        ],
+        "live": null
+      }
+    ],
+    "recording": null,
+    "clarity": null,
+    "livePlayback": null,
+    "subtitleSync": null,
+    "silenceOnWrongSourceCancelPrivate": null,
+    "noRepeatOnRestore": null,
+    "review": null,
+    "accepted": false
+  }
+}
