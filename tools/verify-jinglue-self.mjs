@@ -44,8 +44,21 @@ reject("reopen play instead of spending sole budget",selfReturn,e=>{e.next.promp
 reject("free second self return after marker consumed",(e,s)=>s.prompt===4&&s.count>1&&e.action.kind===5&&!s.pilot.jinglue.mark.length&&s.flags.includes("msgs-2211-classic/sk-2245")&&e.next.prompt===4,(e,s)=>{e.next.count=s.count;});
 reject("clear mark before holding turn ends",(e,s)=>s.pilot.jinglue.mark.length===4&&e.next.pilot.jinglue.mark.length===4&&s.owner===s.pilot.jinglue.mark[0]&&e.next.turn===s.turn&&!e.next.transfers.some(m=>m.id===s.pilot.jinglue.mark[2]),e=>{e.next.pilot.jinglue.mark=[];});
 if(batch)assert.equal(batch.finish(),labels.length);
-let decodeRejects=0;
+let decodeRejects=0,scopeControls=0;
 if(proof){
+ // Real zero-action opening from the exact self trace, not a manufactured
+ // game. Two typed book mutations must pass the earlier opening checks
+ // but fail precisely the isolated scenario's complete standard-book seal.
+ const prefix={initial:traces[0].initial,moves:[]};
+ assert.equal(prefix.initial.book.length,8);
+ for(const [name,mutate] of [["standard",()=>{}],["missing-rule",t=>{t.initial.book.pop();}],["changed-rule",t=>{t.initial.book[0].order.priority++;}]]){
+  const t=structuredClone(prefix);mutate(t);
+  const file=resolve(work,"jinglue-self-scope-"+name+".ndjson");writeFileSync(file,JSON.stringify(t)+"\n");
+  const result=spawnSync(runner,["prefix",file],{encoding:"utf8",timeout:30000,windowsHide:true});
+  if(name==="standard"){assert.equal(result.status,0,result.stderr||result.signal);assert.match(result.stdout,/Lean accepted 1 game prefix, 0 submitted moves/);}
+  else {assert.equal(result.status,1,result.stderr||result.signal);assert.match(result.stderr,/invalid Jinglue self-trial ruleset scope/);}
+  console.log("self-scope-control "+JSON.stringify({name,status:result.status,stdout:result.stdout.trim(),stderr:result.stderr.trim()}));scopeControls++;
+ }
  for(const value of ["true",null,1]){
   const trace=structuredClone(traces[0]);trace.initial.pilot.jinglue.selfTrial=value;
   const file=resolve(work,"jinglue-self-decode-"+decodeRejects+".ndjson");writeFileSync(file,JSON.stringify(trace)+"\n");
@@ -53,4 +66,4 @@ if(proof){
   assert.equal(r.status,1,r.stderr||r.signal);assert.ok(r.stderr&&!r.stderr.includes("rejected after revision")&&!r.stderr.includes("invalid initial frame"),r.stderr);decodeRejects++;
  }
 }
-console.log(JSON.stringify({jinglueSelfVerification:proof,elapsedMs:Date.now()-started,games:traces.length,steps:traces.reduce((n,t)=>n+t.moves.length,0),negatives:labels,decodeRejects}));
+console.log(JSON.stringify({jinglueSelfVerification:proof,elapsedMs:Date.now()-started,games:traces.length,steps:traces.reduce((n,t)=>n+t.moves.length,0),negatives:labels,decodeRejects,scopeControls}));
