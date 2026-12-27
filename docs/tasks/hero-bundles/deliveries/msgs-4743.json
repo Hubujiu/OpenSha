@@ -1,0 +1,211 @@
+{
+  "unit_key": "msgs-4743",
+  "owner": "H1",
+  "batch": "C14",
+  "claim": "e97e6fc35533ae04e4aabc7a1f9f04fe98a006bf",
+  "versionKey": "msgs-4743-classic",
+  "name": "王濬",
+  "version": "经典",
+  "sex": "男",
+  "faction": "群（晋）",
+  "hp": 4,
+  "maxHp": 4,
+  "source": "https://wiki.biligame.com/msgs/王濬",
+  "revision": 35663,
+  "modesOnPage": [
+    "身份",
+    "国战",
+    "欢乐"
+  ],
+  "history": "字士治。蜀中造大船，削下的木片顺江而去，竟先于水军到了吴境。王濬把多年筹备押在一次东下，借江势冲过封锁，直抵建业。",
+  "historySource": "晋书·王濬传",
+  "skills": [
+    {
+      "skillId": "sk-4744",
+      "title": "筑舰",
+      "source": "https://wiki.biligame.com/msgs/筑舰",
+      "revision": 10569
+    },
+    {
+      "skillId": "sk-4745",
+      "title": "断索",
+      "source": "https://wiki.biligame.com/msgs/断索",
+      "evidence": "技能单页未取回，按王濬页 35663 经典技能正文和语音工单交叉核对。"
+    }
+  ],
+  "module": "engine/abilities/msgs-4743.ts",
+  "test": "tests/msgs-4743.test.ts",
+  "rules": "原生能力独立测试，未接 E2、身份局、存档或 UI",
+  "integration": false,
+  "approved": false,
+  "art": {
+    "reference": "王濬-经典形象.jpg",
+    "filePage": "https://wiki.biligame.com/msgs/文件:王濬-经典形象.jpg",
+    "fileRevision": 10572,
+    "artist": "凝聚永恒",
+    "source": "https://patchwiki.biligame.com/images/msgs/e/e3/6jv80pa7nmprxgaqz765ef11smgyxw1.jpg",
+    "referenceSha256": "03247b4d0231346e9ab4a29e92bc5391273c36e0d5e6f4e7710d65855db28b6a",
+    "tool": "ImageGen",
+    "inputs": [
+      "王濬-经典形象.jpg",
+      ".agents/skills/opensha-art/references/studio-sun.png"
+    ],
+    "initial": "需修，偏离原画，弃用",
+    "revisionPrompt": "只对图一进行画风转换，严格临照图一的内容，不重新设计。图二仅参考平滑低噪点半写实国风、近3D立体设色和细金圆角内框破框方式，绝不移入图二的人物配色服装动作兵器和场景。务必保持图一的脸型五官、表情、体型、原衣甲纹样配色、武器握点方向、裁切景别、镜头倾角、位置、遮挡、背景和光向。图一王濬，仰视荷兰角，头在右上，白胡老人紫缨盔紫甲披风，俯身向右，画面左手前伸紧握斜卷轴，右手握住斜向右下的带金兽首木栏，身后船帆缆绳雷暴闪电，前景铁索浪花。无字。竖版1024x1536等比放入原画，顶部完整冠缨和侧方完整衣袖自然越过细金圆角内框，裁断处藏在框内，背景止于内框，外侧纯透明，四边留白6%。",
+    "localCandidateSHA256": "d82d003635c146c8cb728cf981385252acdeb3cc3129f78f2cb4fed730147a0b",
+    "review": "白髯、紫缨盔、右倾俯身与斜栏遮挡保留，卷轴和扶栏手对应，雷帆与前景断链在位。披风外缘收拢，冠缨上扬幅度偏大，腰链与甲纹待核。",
+    "marginsLTRB": [
+      48,
+      132,
+      87,
+      130
+    ],
+    "status": "双图修订，透明外框与112×160仅本地对照。改编分发权待核，人物与纸底独立层待补，未接入。",
+    "initialPrompt": "原创王濬，图一仅辨识白髯老水师将领的身份，不沿用造型构图服饰或姿势。图二仅示范Studio平滑细腻低噪点半写实国风近3D光影材质。生成独立透明人物图层，1024x1536竖版，透明背景，无框无景无字，四边完整留白6%。威严高颧骨、白色短方胡、深眼窝的西晋老将，深蓝青鱼鳞铠，象牙白宽大披风向画面右侧风卷，赤铜小冠束银发，不戴头盔。全身从略俯视角向画面左迈步，抬头凝视左上方。双手在腰前横托一艘清晰木质楼船模型，有船楼桅杆，露出托底指尖。靴子完整，左上金色晨光，衣褶大面平滑，脸清晰有力，清楚轮廓，无粒子。"
+  },
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-4743-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-4743-classic-intro",
+      "subtitle": "江水正涨，传令起航！",
+      "take": 1,
+      "approved": false,
+      "audio": "art/voice/hero/msgs-4743/classic/intro__base__01.wav",
+      "sha256": "3d7063e9d6d1081b66383b5ffe88fdb47c76d6d1672e06a75ce5a3c6193c6ce3",
+      "peak": 23104,
+      "rmsDbfs": -22.47,
+      "delivery": "沉着",
+      "trigger": "首次公开入场"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4743-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-4744"
+      },
+      "workOrder": "msgs-4743-classic-sk-4744",
+      "subtitle": "一船下水，百工有功！",
+      "take": 1,
+      "approved": false,
+      "audio": "art/voice/hero/msgs-4743/classic/skill__sk-4744__01.wav",
+      "sha256": "e29c6367be3794d7cc7846ffe2141e613f0bdc86a2dbc12c5bf90e8c3b0840cd",
+      "peak": 17903,
+      "rmsDbfs": -21.91,
+      "delivery": "果断",
+      "trigger": "确认发动"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4743-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-4745"
+      },
+      "workOrder": "msgs-4743-classic-sk-4745",
+      "subtitle": "火筏在前，全军跟上！",
+      "take": 1,
+      "approved": false,
+      "audio": "art/voice/hero/msgs-4743/classic/skill__sk-4745__01.wav",
+      "sha256": "de06647958e66a19f05674577ded1a2e919781f35c5538252e95e3801c6e6848",
+      "peak": 25223,
+      "rmsDbfs": -21.87,
+      "delivery": "果断",
+      "trigger": "确认发动"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4743-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-4743-classic-death",
+      "subtitle": "扶我，再看一眼江面。",
+      "take": 1,
+      "approved": false,
+      "audio": "art/voice/hero/msgs-4743/classic/death__base__01.wav",
+      "sha256": "fd9539817aebe65e6afa12526a04f9f0b0fc676c6a0781d9d2988c27e7f5d352",
+      "peak": 23676,
+      "rmsDbfs": -21.47,
+      "delivery": "渐弱",
+      "trigger": "确认死亡"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4743-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-4743-classic-win",
+      "subtitle": "城门开了，收起兵刃！",
+      "take": 1,
+      "approved": false,
+      "audio": "art/voice/hero/msgs-4743/classic/win__base__01.wav",
+      "sha256": "ac45305334a499d84f559f32b3200638f57ec39af0d43e359e8cfe12fa9a08b2",
+      "peak": 22130,
+      "rmsDbfs": -21.77,
+      "delivery": "释然",
+      "trigger": "公开终局胜者"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4743-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-4743-classic-loss",
+      "subtitle": "退到上游，再造楼船。",
+      "take": 1,
+      "approved": false,
+      "audio": "art/voice/hero/msgs-4743/classic/loss__base__01.wav",
+      "sha256": "e995b0ea15c80eec4b1e5cd13bd5d6fce50b48c4d03bb3953f22fc43e1b830df",
+      "peak": 17966,
+      "rmsDbfs": -21.88,
+      "delivery": "克制",
+      "trigger": "非平局未胜者"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4743-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-4743-classic-draw",
+      "subtitle": "两岸收兵，且听潮声。",
+      "take": 1,
+      "approved": false,
+      "audio": "art/voice/hero/msgs-4743/classic/draw__base__01.wav",
+      "sha256": "c51cdd08424b961c14925f0927283f2a8da61f27cd4d511bfdf2ac2e04f82e9a",
+      "peak": 25168,
+      "rmsDbfs": -21.86,
+      "delivery": "平静",
+      "trigger": "公开平局"
+    }
+  ],
+  "recording": "Sound 原创虚构普通话声线。经用户许可保存声线。原创新录，署名与许可见 H1.md。待逐字听审及实机验收。",
+  "masterSHA256": "2bd25b11cd49e6f6ed47f5202e143f67d4c612166e765d21f4e2c9e0f49d6de9",
+  "source_verified": "通过",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待复核",
+  "skills_tested": "制作中",
+  "integrated": "待制作",
+  "independent_review": "待复核",
+  "evidenceCommit": "a51970f92d093a7b1c6cfb6a59c1897b47844dc1",
+  "evidence": "../H1.md",
+  "historyUrl": "https://zh.wikisource.org/zh/晉書/卷042",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "coordReview": "a0573b7e52b5981dfb6a335501daa52065ff1c9b"
+}
