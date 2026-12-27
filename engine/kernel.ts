@@ -5,6 +5,7 @@ import {zhenMatches} from "./abilities/h4b-zhen-check.ts";
 import {chunMatches} from "./abilities/h4b-chun-check.ts";
 import {haoMatches} from "./abilities/h4b-hao-check.ts";
 import {xiaMatches} from "./abilities/h4b-xia-check.ts";
+import {louMatches} from "./abilities/lou-check.ts";
 import {encodeAim} from "./abilities/raid-window.ts";
 import {receiptCards} from "./abilities/loyalty-window.ts";
 import { beginUse, carried, legalDelay, recognized } from "./conversions.ts";
@@ -99,6 +100,11 @@ export function project(g: Game) {
       haoReceipts:g.haoReceipts??[],
       haoCost:first?.kind==="hao"&&first.stage==="pay"?first.count:0,
       haoPicked:first?.kind==="hao"&&first.stage==="pay"?first.selected.slice(0,-1):[],
+      ...(g.players.some(p=>p.general?.versionKey==="msgs-14393-classic")?{
+        louSpent:g.players.some(p=>p.general?.versionKey==="msgs-14393-classic"&&p.spent?.includes("msgs-14393-classic/sk-14394")),
+        louPending:g.lou14393??[],louMenu:first?.kind==="lou"&&q?.kind==="pick"?q.options.flatMap(o=>{const e=o.steps[0];return e?.kind==="lou"?[e.id]:[]}):[],
+        louResponse:q?.kind==="evade"||q?.kind==="counter"||q?.kind==="borrow"||q?.kind==="rescue",
+      }:{}),
       xiaMask:g.xia?.mask??0,xiaNext:g.xia?.next??0,xiaPrev:(g.xia?.previous??-1)+1,
       xiaHarm:g.turn.xiaHarm??0,xiaHits:g.xiaHits??[],
       xiaSkips:g.xia?g.turn.skipped.map(p=>phases.indexOf(p)):[],
@@ -680,6 +686,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
   requireRule(chunMatches(before,next,c),"classic Cao Chun ledger");
   requireRule(haoMatches(before,next,c),"classic Hao Zhao order ledger");
   requireRule(xiaMatches(before,next,c),"Mou Xiahou Yuan phase/damage ledger");
+  requireRule(louMatches(before,next,c),"Lou Gui replacement, physical costs and one repeat ledger");
   requireRule(scheduled(before,next),"phase or turn ledger");
   checkTransfers(before,next,c);
 }

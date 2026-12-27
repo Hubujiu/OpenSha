@@ -677,9 +677,79 @@ def haoStep (s : Frame) (e : Entry) :=
         (t.result != 0 || !remaining.any fun o => bounds.any fun (n,i) =>
           n < t.turn && (if !o.ownDone then n == o.turn && i == h else n > o.turn && i == o.target))
 
+def louHero := "msgs-14393-classic"
+def sandKey := louHero ++ "/sk-14394"
+def jiyuKey := louHero ++ "/sk-14395"
+def secondKey := jiyuKey ++ "/second"
+def sandBonus (s : Frame) := (s.flags.filter (· == "guansha/14393")).length
+def louGroup (id : Nat) := if (Deck.card id).family == 2 then 1 else (Deck.card id).family
+def louActive (s : Frame) (h : Nat) :=
+  h < s.people.length && s.owner == h && s.actor == h && s.phase == 3 && (s.people[h]?.map Person.life).getD 2 == 0
+def louIDs (ids : List Nat) := decide ids.Nodup && ids.all (fun id => id < 162)
+def louFrame (s : Frame) :=
+  let h := s.generals.idxOf louHero
+  let ids := s.pilot.louPending
+  let m := s.pilot.louMenu
+  louIDs ids && louIDs m && (!s.pilot.louResponse || s.prompt == 5 && ([1,3,4].contains s.demand || s.borrowUse)) &&
+    if h >= s.people.length then !s.pilot.louSpent && ids.isEmpty && m.isEmpty && sandBonus s == 0 && !s.pilot.louResponse
+    else (ids.isEmpty || s.owner == h && s.flags.contains jiyuKey) &&
+      (m.isEmpty || louActive s h && s.prompt == 2 && s.count == m.length+1 && m == (s.people[h]?.map Person.hand).getD []) &&
+      (sandBonus s == 0 || s.owner == h && s.pilot.louSpent)
+
+def louStep (s : Frame) (e : Entry) :=
+  let t := e.next
+  let c := e.action
+  let h := s.generals.idxOf louHero
+  let stay := s.turn == t.turn
+  let old := s.pilot.louPending
+  let now := t.pilot.louPending
+  let opts := s.pilot.louMenu
+  let next := t.pilot.louMenu
+  let replacing := c.kind == 1 && c.name == sandKey
+  let invoke := c.kind == 1 && c.name == jiyuKey
+  louFrame s && louFrame t && t.pilot.louSpent == (s.pilot.louSpent || replacing) &&
+    (stay || now.isEmpty) && (!stay || replacing || sandBonus t == sandBonus s) &&
+    if h >= s.people.length then !replacing && !invoke && opts.isEmpty && next.isEmpty && now.isEmpty
+    else
+      match s.people[h]? with
+      | none => false
+      | some p =>
+        let own := hand h
+        let gifts := (t.transfers.filter fun m => m.src == 2 && m.dst == own).map (·.id)
+        let hit := fun id src => t.transfers.any (fun m => m.id == id && m.src == src && m.dst == 1)
+        let fromDeck := louIDs gifts && gifts.all s.draw.contains
+        if replacing then
+          louActive s h && s.prompt == 3 && !s.pilot.louSpent && opts.isEmpty && next.isEmpty &&
+            p.hand.length+p.equipment.length > 0 && p.hand.all (fun id => hit id own) &&
+            p.equipment.all (fun id => hit id (own+1)) && gifts.length == p.hand.length+p.equipment.length &&
+            fromDeck && gifts.all (fun id => louGroup id == 0) &&
+            (!stay || sandBonus t == (gifts.map Deck.face).eraseDups.length && now == old)
+        else if invoke then
+          louActive s h && s.prompt == 3 && stay && !s.flags.contains jiyuKey && opts.isEmpty && !p.hand.isEmpty &&
+            next == p.hand && t.prompt == 2 && t.transfers.isEmpty && now == old
+        else if !opts.isEmpty then
+          louActive s h && c.kind == 0 && stay && next.isEmpty &&
+            if c.choice == opts.length then t.transfers.isEmpty && now == old && !t.flags.contains jiyuKey
+            else match opts[c.choice]? with
+              | none => false
+              | some id =>
+                let expected := [0,1,3].filter (fun f => f != louGroup id && s.draw.any (fun i => louGroup i == f))
+                let again := s.flags.contains secondKey
+                hit id own && fromDeck && t.flags.contains jiyuKey && gifts.map louGroup == expected &&
+                  t.flags.contains secondKey == again && now == (if again then [] else gifts)
+        else next.isEmpty &&
+          if !stay then now.isEmpty else
+            let usingCard := louActive s h && s.flags.contains jiyuKey && !old.isEmpty &&
+              (c.kind == 2 || c.kind == 6 && s.pilot.louResponse)
+            let left := if usingCard then old.filter (fun id => !c.costs.contains id) else old
+            let unlocked := usingCard && left.isEmpty
+            now == left && (!unlocked || !t.flags.contains jiyuKey && t.flags.contains secondKey) &&
+              t.flags.contains secondKey == (s.flags.contains secondKey || unlocked) &&
+              (unlocked || t.flags.contains jiyuKey == s.flags.contains jiyuKey)
+
 def walk (s : Frame) (tickets : Tickets) : List Entry → Bool
   | [] => true
-  | e :: es => xiaStep s e && renStep s e && mouStep s e && zhenStep s e && chunStep s e && haoStep s e && yizanStep s e && mountedStep s e && commandStep s e && pangStep s e && raidStep s e && loyaltyStep s e tickets && walk e.next (issue s e tickets) es
+  | e :: es => louStep s e && xiaStep s e && renStep s e && mouStep s e && zhenStep s e && chunStep s e && haoStep s e && yizanStep s e && mountedStep s e && commandStep s e && pangStep s e && raidStep s e && loyaltyStep s e tickets && walk e.next (issue s e tickets) es
 
 def biqueName (i : Nat) :=
   let name := Deck.face i

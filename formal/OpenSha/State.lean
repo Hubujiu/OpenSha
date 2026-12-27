@@ -211,6 +211,10 @@ structure Pilot where
   haoReceipts : List HaoReceipt := []
   haoCost : Nat := 0
   haoPicked : List Nat := []
+  louSpent : Bool := false
+  louPending : List Nat := []
+  louMenu : List Nat := []
+  louResponse : Bool := false
   xiaMask : Nat := 0
   xiaNext : Nat := 0
   xiaPrev : Nat := 0

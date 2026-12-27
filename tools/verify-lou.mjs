@@ -4,7 +4,7 @@ import {mkdirSync,writeFileSync} from "node:fs";
 import {spawnSync} from "node:child_process";
 import {chooseBotAction,newMatch,perspective,submit,restore,encode,checkState} from "../engine/index.ts";
 import {trySubmit} from "../engine/match.ts";
-import {project,command,authorize} from "../engine/kernel.ts";
+import {project,command,authorize,certify} from "../engine/kernel.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
 const version="msgs-14393-classic",mode=pilotIdentity(5,version),hash=x=>createHash("sha256").update(x).digest("hex");
 let m=newMatch(mode,1),seen=new Set(),events=[];
@@ -35,7 +35,19 @@ assert.deepEqual(restore(mode,encode(m)).state,m.state);assert.equal(encode(rest
 const bad=structuredClone(trace),pick=bad.moves.find(x=>x.action.kind===0&&x.action.stamp>6)??bad.moves.find(x=>x.action.kind===0);
 assert.ok(pick);pick.action.choice=9999;
 const badIndex=bad.moves.indexOf(pick);assert.throws(()=>authorize(badIndex===0?bad.initial:bad.moves[badIndex-1].next,pick.action));
-const hostOnly=process.argv.includes("--host-only");
+const hostOnly=process.argv.includes("--host-only"),mutants=[];
+function mutant(name,predicate,change){
+ const i=trace.moves.findIndex((m,i)=>predicate(i===0?trace.initial:trace.moves[i-1].next,m));
+ assert.ok(i>=0,"required actual step: "+name);
+ const b=structuredClone(trace),step=b.moves[i],prior=i===0?b.initial:b.moves[i-1].next;
+ change(step.next);assert.throws(()=>certify(prior,step.next,step.action),undefined,name);mutants.push({name,trace:b});
+}
+mutant("forged-limited-spend",(_s,m)=>m.action.kind===1&&m.action.name===version+"/sk-14394",t=>t.pilot.louSpent=false);
+mutant("forged-bonus",(s,m)=>m.action.kind===1&&m.action.name===version+"/sk-14394"&&m.next.turn===s.turn,t=>t.flags.push("guansha/14393"));
+mutant("wrong-private-cost-menu",(_s,m)=>m.action.kind===1&&m.action.name===version+"/sk-14395",t=>t.pilot.louMenu[0]=999);
+mutant("lost-gained-obligation",(s,m)=>s.pilot.louMenu?.length>0&&m.action.choice<s.pilot.louMenu.length&&m.next.pilot.louPending?.length>0,t=>t.pilot.louPending.pop());
+mutant("third-repeat-forged",(s,m)=>s.pilot.louMenu?.length>0&&s.flags.includes(version+"/sk-14395/second")&&m.action.choice<s.pilot.louMenu.length,t=>t.pilot.louPending=[t.people[t.owner].hand[0]]);
+
 mkdirSync(".nsh/verify",{recursive:true});
 function run(t,name,reject){
  const path=".nsh/verify/lou-"+name+".trace.ndjson",bytes=JSON.stringify(t)+"\n";
@@ -44,4 +56,5 @@ function run(t,name,reject){
  if(r.error)throw r.error;assert.equal(r.status,reject?1:0,r.stderr);return hash(bytes);
 }
 const negative=hostOnly?null:run(bad,"forged-pick",true),accepted=hostOnly?null:run(trace,"identity",false);
-console.log(JSON.stringify({version,seed:1,moves:m.state.revision,result:m.state.result,branches:[...seen],events,traceSha256:accepted,negativeSha256:negative,restoreSha256:hash(encode(m)),hostOnly,leanAccepted:!hostOnly,leanNegativeRejected:!hostOnly,qualification:hostOnly?"host only; no Lean or hero signoff":"Lean replay and host; no audio or formal hero signoff"}));
+const negatives=[{name:"forged-pick",sha256:negative},...mutants.map(m=>({name:m.name,sha256:hostOnly?null:run(m.trace,m.name,true)}))];
+console.log(JSON.stringify({version,seed:1,moves:m.state.revision,result:m.state.result,branches:[...seen],events,traceSha256:accepted,negativeSha256:negative,negatives,restoreSha256:hash(encode(m)),hostOnly,leanAccepted:!hostOnly,leanNegativeRejected:!hostOnly,qualification:hostOnly?"host only; no Lean or hero signoff":"Lean replay and host; no audio or formal hero signoff"}));
