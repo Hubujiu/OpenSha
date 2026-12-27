@@ -1,0 +1,99 @@
+{
+  "source": "c013a7e84dc28d27b58b607710def58a7caf4083",
+  "candidateTree": "3368fbf609e27202cb0646708b8f75e05d7f2a81",
+  "actualCheckout": "0ccb11fa19281c248996cc11c1b2cdc5c85cf2ea",
+  "run": 52146401451,
+  "job": 161246946623,
+  "conclusion": "success",
+  "nativeTests": 816,
+  "nativeFailed": 0,
+  "headlessReported": "1m 0s",
+  "codeSeconds": 67.1,
+  "proofSeconds": 304.1,
+  "actual": {
+    "vineVerification": true,
+    "elapsedMs": 9861,
+    "accepted": [
+      {
+        "strategy": "base",
+        "seed": 29,
+        "steps": 682,
+        "traceSHA": "cd52ec4902f2c3edb28dd9a4531773df7ad115c5eb56b0add744bd02a360b7db",
+        "saveSHA": "5f95cc3e9eff4a1f65ee6d3c38e06dd29ad31e3546388ae6f3b3223983bbfa17"
+      },
+      {
+        "strategy": "base",
+        "seed": 76,
+        "steps": 161,
+        "traceSHA": "880af50684d4bef13d96f16ac70271b747f3ca8968a0b65ae19e6e510f4b2af3",
+        "saveSHA": "c13a6844c22b6639eaf88f622245dfbcee481c3b91051c973e5f816b3efb29c4"
+      },
+      {
+        "strategy": "edge",
+        "seed": 76,
+        "steps": 217,
+        "traceSHA": "735d47c5550168df5bc686949959f2d98712a44536ba53426181f45ab4dd40d9",
+        "saveSHA": "2cc719d25fedecc69b73c84ae817033a04555179735e3106a1aa69175b086a8b"
+      },
+      {
+        "strategy": "edge",
+        "seed": 81,
+        "steps": 462,
+        "traceSHA": "e05a9f9b1c3b35c0316510c714550c51becdce6a925c6ed4a14cc1d6a33c8775",
+        "saveSHA": "f75f145bb63df33eb81d1becb85f6ef339c90e7b891a1cf2bf4fcd0662c30f5f"
+      },
+      {
+        "strategy": "edge",
+        "seed": 97,
+        "steps": 73,
+        "traceSHA": "86e3668e273e114a2341e4e3a0a06d0f17246a9db47f21454b572603f34d3cd8",
+        "saveSHA": "3153d55e243babea94c28401c7b60825b2a40b319bdaf06ed7157bc6d428b040"
+      }
+    ],
+    "rejected": 8,
+    "baseBlock": 12,
+    "edges": [
+      {
+        "seed": 76,
+        "w": {
+          "carryLinked": 0,
+          "unlink": 0,
+          "blocked": 1,
+          "reentry": 1,
+          "fire": 2,
+          "archery": 0,
+          "departed": [
+            3
+          ]
+        }
+      },
+      {
+        "seed": 81,
+        "w": {
+          "carryLinked": 1,
+          "unlink": 1,
+          "blocked": 4,
+          "reentry": 3,
+          "fire": 0,
+          "archery": 0,
+          "departed": [
+            2,
+            3
+          ]
+        }
+      },
+      {
+        "seed": 97,
+        "w": {
+          "carryLinked": 0,
+          "unlink": 0,
+          "blocked": 0,
+          "reentry": 0,
+          "fire": 1,
+          "archery": 1,
+          "departed": []
+        }
+      }
+    ]
+  }
+}
