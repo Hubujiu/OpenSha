@@ -81,7 +81,8 @@ function privateFrame(g:Game,ranked:boolean){
       yizan:g.h108c?.uses??0,longyuan:g.h108c?.awake??false,
       returns:g.guo?.use?[g.guo.use.card]:returns,
       pangCost:death?.target==null?0:death.cost+1,
-      tag:ranked && g.scenario.ranked?.versionKey==="msgs-2048-classic" && first?.kind==="h4"?
+      tag:ranked && g.scenario.ranked?.versionKey==="msgs-1065-classic" && first?.kind==="h4" && first.stage==="assault"?"h4Assault":
+        ranked && g.scenario.ranked?.versionKey==="msgs-2048-classic" && first?.kind==="h4"?
         first.stage==="envy"?"h4Envy":first.stage==="giftMenu"&&first.given===-1?"h4Draw":first.stage==="gift"?"h4Gift"+first.given:"":
         first?.kind==="deng" && first.stage==="reveal"?"dengOffer":
         first?.kind==="deng" && first.stage==="give"?"dengGive":mounted?mounted:death?(death.paid?"pangReply":death.target==null?"pangPay":"pangAim"):
