@@ -719,8 +719,7 @@ def issued (s t : Frame) (c : Command) : Option (List ZhenlueOrigin) :=
       let f := familyOf name
       if f == 1 || f == 2 then
         if c.costs == [id] && physical s t c.actor id then
-          some [{card := id, actor := c.actor, name := name, family := f, stamp := t.revision,
-            locked := f == 1 && (s.people[c.actor]?).any (fun p => p.general == version)}]
+          some [⟨id,c.actor,name,f,t.revision,f == 1 && (s.people[c.actor]?).any (fun p => p.general == version)⟩]
         else none
       else some []
     | [] => some []
