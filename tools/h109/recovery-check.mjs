@@ -46,3 +46,13 @@ for(const [label,tamper] of Object.entries(cases)){
   if(tamper)assert.ok((r.stdout+r.stderr).includes("rejected after revision "+prior.revision),r.stderr);
   console.log(label,tamper?"TS + Lean rejected":"TS + Lean accepted");
 }
+const delivery=JSON.parse(readFileSync("docs/tasks/hero-bundles/deliveries/msgs-13582.json","utf8"));
+assert.deepEqual(delivery.supplementalTrial,record);
+for(const skill of delivery.skills){
+  assert.ok(skill.supplementalIdentityEvent);
+  const fired=record.events.filter(e=>e.skillId===skill.skillId);
+  assert.ok(fired.length);
+  for(const {versionKey,skillId,sourceId,branchId} of fired)
+    assert.deepEqual(delivery.voice.find(v=>v.address.skillId===skillId).address,
+      {versionKey,skillId,sourceId,branchId,kind:"skill"});
+}

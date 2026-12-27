@@ -34,7 +34,8 @@
         "[msgs-13582-classic-sk-13617] 伺怠 additional basic payment exactly once"
       ],
       "identityEvent": true,
-      "playback": "缺音频，未验证"
+      "playback": "缺音频，未验证",
+      "supplementalIdentityEvent": true
     },
     {
       "skillId": "sk-13618",
@@ -46,7 +47,8 @@
         "[msgs-13582-classic-sk-13618] 竭御 target count persists through pass, unique names and restore"
       ],
       "identityEvent": false,
-      "playback": "缺音频，未验证"
+      "playback": "缺音频，未验证",
+      "supplementalIdentityEvent": true
     }
   ],
   "voice": [
@@ -187,8 +189,68 @@
   },
   "restore": "首次技能事件所在指令后与终局分别 encode / restore，完整状态相等，错场景拒绝",
   "lean": "rules verify 四人经典身份局通过，仅核公开规则及内核账，不证明全部技能语义",
-  "pending": "伺怠单目标，额外弃牌试点选拒绝。竭御仅定向，身份未支持弃牌堆到手牌。",
+  "pending": "基线选择放弃竭御。独立补充局回收成功。伺怠额外弃牌、随机分布、威胁计数独立证明与正式集成待核。",
   "integrated": "隔离试验，未注册",
   "independent_review": "待复核",
-  "approved": false
+  "approved": false,
+  "supplementalTrial": {
+    "versionKey": "msgs-13582-classic",
+    "seed": 0,
+    "owner": 2,
+    "steps": 128,
+    "result": "反贼",
+    "events": [
+      {
+        "at": 29,
+        "seq": 60,
+        "versionKey": "msgs-13582-classic",
+        "skillId": "sk-13617",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 32,
+        "seq": 69,
+        "versionKey": "msgs-13582-classic",
+        "skillId": "sk-13618",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 50,
+        "seq": 118,
+        "versionKey": "msgs-13582-classic",
+        "skillId": "sk-13618",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 72,
+        "seq": 172,
+        "versionKey": "msgs-13582-classic",
+        "skillId": "sk-13618",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 97,
+        "seq": 234,
+        "versionKey": "msgs-13582-classic",
+        "skillId": "sk-13618",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 115,
+        "seq": 277,
+        "versionKey": "msgs-13582-classic",
+        "skillId": "sk-13618",
+        "sourceId": "printed",
+        "branchId": "base"
+      }
+    ],
+    "saveSha256": "7b309188b7bc081591c8a5b44b1dd3ce1a6b5bbac3d433fb80080f41241429e1",
+    "traceSha256": "04ab128ef204cba6e7ab3e95390b44fd6d57d42affbd074d57d48c0794e3af00"
+  },
+  "supplementalCommit": "58f310b7ace1ecc967f989a94b50aafa6a6a622d"
 }
