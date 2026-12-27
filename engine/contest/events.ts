@@ -340,7 +340,9 @@ export function contestEffect(g:Game,e:ContestEffect) {
       }
       const enemies=g.players.filter(q=>q.team!==p.team && q.life==="alive");
       const options:Option[]=reachable(g,actor).map(cell=>({
-        cell,label:coordinate(cell),priority:10-Math.min(...enemies.map(q=>gridDistance(cell,c.cells[q.seat]))),
+        cell,label:coordinate(cell),
+        // All enemies can be waiting to deploy. Keep passing preferable and the score JSON-safe.
+        priority:enemies.length ? 10-Math.min(...enemies.map(q=>gridDistance(cell,c.cells[q.seat]))) : -1,
         steps:[{...e,cell}]}));
       pick(g,actor,"行军 · 选择目的地",[...options,skip]);
       break;
