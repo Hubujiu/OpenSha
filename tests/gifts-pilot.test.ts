@@ -31,3 +31,21 @@ test("3986 抚蛮 · private Slash then distinct recipient, silent cancellation"
   expect(v.state.turn.flags.includes("抚蛮/1")).toBe(true);
   expect(u.state.h109c).toBe(undefined);
 });
+
+test("2762 巨贾 · lord cap 4, 资援 private sum 13 and heal only injured recipient",()=>{
+  const key="msgs-2762-classic";
+  let m=offer(key,5);
+  expect(m.state.players[0].hand.length).toBe(10);
+  const original=m.state.players[0].hand;
+  for(let n=0;n<3;n++)m=submit(m,giftDecision(m.state,key));
+  const full=submit(m,giftDecision(m.state,key));
+  expect(full.state.players[1].hp).toBe(m.state.players[1].maxHp);
+  const donated=original.filter(id=>!full.state.players[0].hand.includes(id));
+  expect(donated.reduce((n,i)=>n+m.state.scenario.cards[i].rank,0)).toBe(13);
+  expect(donated.every(i=>full.state.players[1].hand.includes(i))).toBe(true);
+  expect(legalActions(full.state).some(a=>a.type==="activate" && a.name.startsWith(key))).toBe(false);
+  const p=m.state.players[1];
+  p.hp--;
+  const healed=submit(m,giftDecision(m.state,key));
+  expect(healed.state.players[1].hp).toBe(p.maxHp);
+});

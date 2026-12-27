@@ -134,6 +134,11 @@ function activate(s: Frame, p: Person, name: string) {
   if (s.prompt === 5) return lord && (name === "护驾" && s.demand === 1 || name === "激将" && s.demand === 2);
   if (name === "激将") return lord;
   if (s.flags.includes(name)) return false;
+  if(name==="msgs-2762-classic/sk-2772"){
+    const sums=[...p.hand,...p.equipment].reduce((mask,i)=>mask|(mask<<catalog[i][3]),1);
+    return p.general==="msgs-2762-classic" && s.actor===s.owner && !!(sums & 8192) &&
+      s.people.some((t,i)=>i!==s.actor && t.life===0);
+  }
   if(name==="msgs-3986-classic/sk-3987")return p.general==="msgs-3986-classic" && s.actor===s.owner &&
     p.hand.some(i=>catalog[i][6]===1) && s.people.some((t,i)=>t.life===0 && i!==s.actor && !s.flags.includes("抚蛮/"+i));
   if(name===musterSkill.key)return p.general===commandHero && !s.pilot.spent && s.actor===s.owner &&

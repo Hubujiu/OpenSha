@@ -1,3 +1,4 @@
+import {canAid,aidKey} from "./abilities/mi-gift.ts";
 import {canGive,fumanKey} from "./abilities/ma-gift.ts";
 import {yizanForms} from "./abilities/h108c.ts";
 import {liegongBlocked} from "./abilities/msgs-3525.ts";
@@ -40,7 +41,7 @@ import type { Action, Game, Player, Prompt, Request } from "./model.ts";
 export const handLimit = (p: Pick<Player, "hp">) => rule("handLimit", p.hp);
 export function turnLimit(g:Game,p:Player) {
   const base=g.scenario.training ? extendedLimit(g,p) : handLimit(p) +
-    (p.general?.versionKey==="msgs-263-classic" ? p.fields?.length??0 : 0);
+    (p.general?.versionKey==="msgs-263-classic" ? p.fields?.length??0 : p.general?.versionKey==="msgs-2762-classic"?p.maxHp:0);
   const book=g.rules.rules;
   return listens(book,"@handLimit") ? statQuery(book,snapshot(g),"@handLimit",p.seat,base) : base;
 }
@@ -384,6 +385,7 @@ function activeSkills(g: Game, p: Player) {
   const own = p.hand.length + Object.keys(p.equipment).length;
   const ready = (name: string) => has(p, name) && !g.turn.flags.includes(name);
   if(dzCan(g,p))out.push(expel);
+  if(canAid(g,p))out.push(aidKey);
   if(canGive(g,p))out.push(fumanKey);
   if(canMuster(g,p))out.push(musterSkill.key);
   if(p.general?.versionKey===pang && pangOptions(g,p).length)out.push(deathKey);

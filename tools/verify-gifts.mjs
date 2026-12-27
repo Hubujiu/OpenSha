@@ -55,3 +55,4 @@ function play(id,seed){
   return trace;
 }
 reportPilot(pilotIdentity(5,"msgs-3986-classic"),[play(3986,1)]);
+reportPilot(pilotIdentity(5,"msgs-2762-classic"),[play(2762,1)]);

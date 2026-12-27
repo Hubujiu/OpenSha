@@ -1,3 +1,4 @@
+import {miDeal} from "./abilities/mi-gift.ts";
 import {fumanUse,fumanEnd} from "./abilities/ma-gift.ts";
 import {startYizan,awaken,recordYizan} from "./abilities/h108c.ts";
 import {bindA,fanxiang,sunWindow} from "./abilities/h108a.ts";
@@ -66,6 +67,7 @@ function begin(g: Game, seat: Seat, extra = false) {
   if(g.players[g.turn.seat].finalBlow)delete g.players[g.turn.seat].finalBlow;
   startH207(g);
   if(g.turn.number===0 && g.scenario.identity){
+    miDeal(g);
     const sun=g.players.find(t=>t.general?.versionKey==="msgs-3004-classic");
     if(sun && !bindA(g,sun.seat,"msgs-3004-classic",g.scenario.id))throw Error("Sun binding");
   }
