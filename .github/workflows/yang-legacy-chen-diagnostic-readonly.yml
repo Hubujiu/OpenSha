@@ -1,0 +1,30 @@
+name: Compare exact generic Chen failure on old49 and cumulative candidate
+on:
+  push:
+    branches: ['dot/yang-legacy-chen-diagnostic-check']
+    paths: ['.github/workflows/yang-legacy-chen-diagnostic-readonly.yml']
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 5027a0298422ca0d2ec1cc5255341cb2180c7fe8
+          path: candidate
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: a566da41e10ad60bc79214d95f7bac5d953d363f
+          path: legacy49
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Compare actual identical generic strategy outcomes
+        run: node candidate/tools/compare-preflight/diagnose-legacy-chen.mjs legacy49 candidate
