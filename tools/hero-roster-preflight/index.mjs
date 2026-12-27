@@ -1,0 +1,136 @@
+import {execFileSync} from "node:child_process";
+import {createHash} from "node:crypto";
+import {isDeepStrictEqual} from "node:util";
+import {resolve} from "node:path";
+import {performance} from "node:perf_hooks";
+
+export const refs={"base":"803e829eca6afa61c1c884edd52223120c4918b4","failed":"f299dfdbe0c83a69130da26a17a61fcd911f805d","positive":"340148bf43dbdfbfe8a0a1863ba40377d64c230f"};
+const oldActive=["msgs-2828-classic","msgs-2762-classic","msgs-3986-classic","msgs-2048-classic","msgs-1065-classic","msgs-2153-classic","msgs-3101-classic","msgs-3004-classic","msgs-2797-classic","msgs-2468-classic","msgs-13406-classic","msgs-12409-classic","msgs-17464-classic","msgs-2973-classic","msgs-3670-classic","msgs-3990-classic","msgs-3998-classic","msgs-3956-classic","msgs-4084-classic","msgs-3776-classic","msgs-263-classic","msgs-3521-classic","msgs-3525-classic","msgs-3602-classic","msgs-3833-classic","msgs-3807-classic","msgs-2200-classic","msgs-13237-classic","msgs-4367-classic","msgs-4743-classic","msgs-1541-classic","msgs-3345-classic","msgs-3439-classic","msgs-2938-classic","msgs-13676-classic"];
+const additions=[
+ {skills:["msgs-4647-classic/sk-4644","msgs-4647-classic/sk-4645","msgs-4647-classic/sk-4646"],name:"msgs-4647-classic",hp:4,gender:"男",faction:"魏"},
+ {skills:["msgs-1990-classic/sk-1991"],name:"msgs-1990-classic",hp:4,gender:"男",faction:"魏"},
+];
+const bindingPaths=[
+ ["engine/abilities/h4b-mou-cao-binding.ts","81dec23321ead24c7503fac09e47c1434efcd3bc"],
+ ["engine/abilities/h4b-ren.ts","b84396b5c17ad67463e1c837876dd1171c13a244"],
+];
+const count={baseline:0,mou:1,"mou-ren":2};
+const generated="engine/generated.ts", registry="standard/hero-pilot.ts", fixture="tests/pilot-roster-contract.ts";
+const guardedTests=["tests/caoang-pilot.test.ts","tests/h110-cohort.test.ts","tests/qingjian-migration.test.ts","tests/zhou-classic-pilot.test.ts","tests/hero-pilot.test.ts"];
+const full=/^[a-f0-9]{40}$/;
+const same=isDeepStrictEqual;
+export const gitRead=(root,ref,path)=>execFileSync("git",["-C",root,"show",ref+":"+path],{encoding:"utf8",maxBuffer:32*1024*1024});
+const git=(root,...args)=>execFileSync("git",["-C",root,...args],{encoding:"utf8",maxBuffer:32*1024*1024}).trim();
+const blob=text=>{const b=Buffer.from(text,"utf8");return createHash("sha1").update("blob "+b.length+"\0").update(b).digest("hex");};
+const uniq=arr=>new Set(arr).size===arr.length;
+function one(text,re,label){
+ const matches=[...text.matchAll(re)];if(matches.length!==1)throw Error(label+" expected exactly one literal");return matches[0][1];
+}
+export function roster(source){return JSON.parse(one(source,/^export const pilotRoster = (\[.*\]) as const;$/gm,"generated pilotRoster"));}
+function literalArray(source,name){
+ const pattern=new RegExp("^"+name+" = \\[\\n([\\s\\S]*?)^\\] as const;$","gm");
+ const body=one(source,pattern,name);
+ return JSON.parse("["+body.trim().replace(/,\s*$/,"")+"]");
+}
+function block(source,marker){
+ const start=source.indexOf(marker),end=source.indexOf("\n]);",start);
+ if(start<0||end<0||source.indexOf(marker,start+1)>=0)throw Error("unsupported unique block "+marker);
+ return source.slice(start,end+4);
+}
+function appendBlock(source,line){if(!source.endsWith("\n]);"))throw Error("invalid baseline block");return source.slice(0,-4)+"\n"+line+"\n]);";}
+const registryMarker="export const pilotRegistry=heroRegistry([",activeMarker="const active=new Map<string,readonly string[]>([";
+const oldH4="const h4Heroes=[...first,...batch2];";
+const appendedLine=n=>'const appended=['+['{...mouCao,skills:mouCaoSkills}','{...renHero,skills:[renSkill]}'].slice(0,n).join(",")+'] as const;';
+const activeAppend="  ...appended.map(h=>[h.versionKey,h.skills.map(s=>s.key)] as const),";
+const registryAppend='  ...appended.map(h=>({versionKey:h.versionKey,name:h.name,version:"经典"})),';
+const oldCount=/\bexpect\((?:pilotRegistry\.size|pilotKeys\.length)\)\.toBe\(\d+\)/;
+const oldTail=/pilotRoster\.at\(-1\)\?\.name\)\.toBe\(xia\)/;
+const fixedCall=/^  assertPilotRosterContract\(\);$/m;
+const fixedFixturePath='import {assertPilotRosterContract} from "./pilot-roster-contract.ts";';
+const requireFixtureBody=[
+ "expect(pilotRoster).toEqual(expectedPilotRoster);",
+ "expect(pilotKeys).toEqual(expectedActive);",
+ "expect(pilotRegistry.size).toBe(expectedPilotRoster.length);",
+ "expect(new Set(pilotKeys).size).toBe(expectedPilotRoster.length);",
+ "expect(new Set(pilotRoster.map(h=>h.name)).size).toBe(expectedPilotRoster.length);",
+ 'expect(pilotRegistry.get(row.name)).toMatchObject({versionKey:row.name,version:"经典"});',
+ 'expect(pilotRegistry.get(row.name+"-alt")).toBe(undefined);',
+ "expect(pilotRegistry.get(row.name)?.legacyName).toBe(undefined);",
+];
+function result(label,errors,extra={}){
+ return {schema:"opensha-pilot-roster-preflight/1",scope:label,passed:errors.length===0,errors,qualification:"structure-only, not code/proof or hero signoff",...extra};
+}
+// readBaseline and readCandidate are narrow text readers; never eval TS.
+export function check(readBaseline,readCandidate,scope){
+ if(!Object.hasOwn(count,scope))throw Error("unknown exact scope");
+ const n=count[scope],errs=[],bad=(code,path,detail)=>errs.push({code,path,detail}),req=(ok,code,path,detail)=>{if(!ok)bad(code,path,detail);};
+ const inspect=(fn,code,path)=>{try{return fn()}catch(e){bad(code,path,String(e.message));return null;}};
+ const old=inspect(()=>roster(readBaseline(generated)),"baseline-roster-invalid",generated);
+ if(!old)return result(scope,errs);
+ req(old.length===35&&uniq(old.map(r=>r.name))&&same(old.map(r=>r.name).sort(),[...oldActive].sort()),"baseline-not-exact-35",generated,"fixed baseline must contain exactly the pinned old key set");
+ const expected=[...old,...additions.slice(0,n)],expActive=[...oldActive,...additions.slice(0,n).map(a=>a.name)];
+ const actual=inspect(()=>roster(readCandidate(generated)),"generated-invalid",generated);
+ if(actual){
+   req(Array.isArray(actual)&&uniq(actual.map(r=>r.name)),"duplicate-generated-key",generated,"all version keys must be unique");
+   req(same(actual.slice(0,35),old),"old-roster-prefix-changed",generated,"old exact 35 rows, skills, attributes and order must be retained");
+   req(same(actual.slice(35),additions.slice(0,n)),"wrong-append-scope",generated,"append only exact declared rows and order, no extra or missing");
+ }
+ const orig=inspect(()=>readBaseline(registry),"baseline-registry-missing",registry),cur=inspect(()=>readCandidate(registry),"registry-missing",registry);
+ if(orig&&cur){
+   req(orig.includes(oldH4)&&cur.includes(oldH4),"old-h4-insertion",registry,"new versions must not be inserted into the old H4 cohort");
+   for(const [mark,line,code] of [[registryMarker,registryAppend,"registry-order-changed"],[activeMarker,activeAppend,"active-order-changed"]]){
+     inspect(()=>{const before=block(orig,mark),after=block(cur,mark);req(after===(n?appendBlock(before,line):before),code,registry,"preserve old mapping block byte-for-byte; append after old35");},code,registry);
+   }
+   if(n){
+     req(cur.includes(appendedLine(n))&&cur.includes("const h4Pilots=[...h4Heroes,...appended];"),"scope-registration-structure",registry,"explicit appended scope and old profile list required");
+     req(cur.includes("??h4Pilots.find(h=>h.versionKey===versionKey)")&&cur.includes("h4Pilots.some(h=>h.versionKey===versionKey)"),"scope-profile-not-bound",registry,"identity profile and five-seat eligibility must use the explicit appended set");
+     // The only permitted downstream changes are the exact profile/eligibility references.
+     const tail=s=>s.slice(s.indexOf("export const pilotKeys="));
+     const expectedTail=tail(orig).replace("??h4Heroes.find(h=>h.versionKey===versionKey)","??h4Pilots.find(h=>h.versionKey===versionKey)").replace("h4Heroes.some(h=>h.versionKey===versionKey)","h4Pilots.some(h=>h.versionKey===versionKey)");
+     req(tail(cur)===expectedTail,"other-registry-behavior-changed",registry,"this narrow preflight cannot approve unrelated behavior changes");
+     let expectedSource=orig.replace(oldH4,'import {mouCao,mouCaoSkills} from "../engine/abilities/h4b-mou-cao-binding.ts";\n'+oldH4+(n===2?'\nimport {renHero,renSkill} from "../engine/abilities/h4b-ren.ts";':'')+'\n'+appendedLine(n)+'\nconst h4Pilots=[...h4Heroes,...appended];');
+     for(const [mark,line] of [[registryMarker,registryAppend],[activeMarker,activeAppend]]){
+       const before=block(expectedSource,mark);expectedSource=expectedSource.replace(before,appendBlock(before,line));
+     }
+     expectedSource=expectedSource.slice(0,expectedSource.indexOf("export const pilotKeys="))+expectedTail;
+     req(cur===expectedSource,"unrecognized-registry-source",registry,"this preflight recognizes only the exact append-only edit; any other source change needs review");
+   }else req(cur===orig,"baseline-registry-changed",registry,"baseline control must preserve exact registry source");
+ }
+ for(const [path,expectedSha] of bindingPaths.slice(0,n))inspect(()=>req(blob(readCandidate(path))===expectedSha,"binding-bytes-changed",path,"exact producer binding expected"),"binding-missing",path);
+ for(const path of guardedTests){
+   const text=inspect(()=>readCandidate(path),"test-missing",path);if(text===null)continue;
+   if(!n){req(text===readBaseline(path),"baseline-test-changed",path,"baseline control exact test source");continue;}
+   req(!oldCount.test(text),"stale-total-35",path,"historical scalar total is invalid after append");
+   req(!oldTail.test(text),"stale-qingjian-tail",path,"Qingjian is frozen index34, not last after append");
+   req(text.includes(fixedFixturePath)&&fixedCall.test(text),"missing-strict-roster-fixture",path,"keep exact full-roster contract in historical test");
+ }
+ if(n){
+   const f=inspect(()=>readCandidate(fixture),"fixture-missing",fixture);
+   if(f){
+     inspect(()=>req(same(literalArray(f,"export const expectedPilotRoster"),expected),"fixture-roster-mismatch",fixture,"independent exact expected rows required"),"fixture-invalid",fixture);
+     inspect(()=>req(same(literalArray(f,"const expectedActive"),expActive),"fixture-active-mismatch",fixture,"fixed old active order and declared new IDs required"),"fixture-invalid",fixture);
+     req(requireFixtureBody.every(line=>f.includes("  "+line)||f.includes("    "+line)),"fixture-assertions-missing",fixture,"keep exact arrays, uniqueness, and full lookup checks");
+   }
+ }
+ return result(scope,errs,{baselineRows:old.length,candidateRows:actual?.length??null,expectedRows:expected.length});
+}
+export function run(root,candidate,scope,checkout){
+ if(!full.test(candidate)||!full.test(refs.base)||checkout!==undefined&&!full.test(checkout))throw Error("full immutable commit SHA required");
+ const started=performance.now(),baseRead=path=>gitRead(root,refs.base,path),read=path=>gitRead(root,candidate,path);
+ const report=check(baseRead,read,scope);
+ const headTree=git(root,"rev-parse",candidate+"^{tree}"),baseTree=git(root,"rev-parse",refs.base+"^{tree}");
+ report.git={baseline:refs.base,baselineTree:baseTree,head:candidate,headTree,checkout:null};
+ if(checkout){
+   const tree=git(root,"rev-parse",checkout+"^{tree}");
+   let ancestor=true;try{git(root,"merge-base","--is-ancestor",candidate,checkout);}catch{ancestor=false;}
+   report.git.checkout={commit:checkout,tree,headAncestor:ancestor,treeEqualsHead:tree===headTree};
+   if(!ancestor||tree!==headTree){report.errors.push({code:"checkout-head-tree-mismatch",path:"git",detail:"CI checkout is not the identical candidate tree; refuse to relay structure proof"});report.passed=false;}
+ }
+ report.elapsedMs=Number((performance.now()-started).toFixed(3));
+ return report;
+}
+function main(args){
+ const opt={};for(let i=0;i<args.length;i+=2){if(!["--root","--head","--scope","--checkout"].includes(args[i])||!args[i+1]||opt[args[i]])throw Error("invalid arguments");opt[args[i]]=args[i+1];}
+ const out=run(resolve(opt["--root"]??"."),opt["--head"],opt["--scope"],opt["--checkout"]);console.log(JSON.stringify(out,null,2));process.exitCode=out.passed?0:2;
+}
+if(import.meta.main)try{main(process.argv.slice(2))}catch(e){console.error(String(e.message));process.exitCode=2;}
