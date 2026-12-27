@@ -132,13 +132,46 @@ def menuFinal (s t : Frame) (c : Command) (menu : Option ZhongOffer) : Bool :=
   | [j], [old], some w => old == w && checkChoice s t c w j && t.pilot.zhongOffer.isEmpty && markers s t (some (flag j.sourceSeq))
   | _, _, _ => false
 
+def jizhiRule : Ruleset.Rule :=
+  ⟨2,"使用时",.general "黄月英",⟨0,0,false⟩,[.isActor .owner,.family "锦囊"],none,
+    .ask (.seq (.act .announce) (.act (.draw .owner 1))) .skip⟩
+
+def delayedJournalOK (s t : Frame) (z : ZhongSource) : Bool :=
+  let key : Ruleset.Key := ⟨z.source,2⟩
+  let event : Ruleset.Signal := ⟨"使用时",z.source,none,Deck.face z.card,"锦囊",0,some z.card⟩
+  s.book.contains jizhiRule &&
+  (match s.journal with
+  | [.begin _ e, .step (.automatic (.opened e' a keys)), .step (.automatic (.entered k))] =>
+    e == event && e' == event && a == z.source && keys == [key] && k == key
+  | _ => false) &&
+  (match t.journal with
+  | [.step (.answer k yes), .step (.automatic (.execute k1 .announce)), .output _,
+    .step (.automatic (.execute k2 (.draw .owner 1))), .output _,
+    .step (.automatic (.returned k3)), .step (.automatic (.closed e)), .finish] =>
+    yes && k == key && k1 == key && k2 == key && k3 == key && e == event
+  | _ => false)
+
+def delayedOK (s t : Frame) (c : Command) (w : ZhongChecked) : Bool :=
+  let z := sourceOf w
+  z.token+1 == c.stamp && s.prompt == 2 && s.count == 2 && c.kind == 0 && c.choice == 0 &&
+  c.actor == z.source && s.actor == z.source && s.owner == z.source &&
+  (s.people[z.source]?.map Person.general) == some "黄月英" && z.card < Deck.size &&
+  (Deck.card z.card).family == 1 && (Deck.card z.card).suit == 0 &&
+  z.turn == s.turn && t.turn == s.turn && s.phase == 3 && t.phase == 3 && t.owner == z.source && t.ticks.isEmpty &&
+  s.resolving.contains z.card && t.resolving.contains z.card && s.pilot.zhongSources == [z] &&
+  t.pilot.zhongConsumed == [z] && t.pilot.zhongQueued.isEmpty && t.pilot.zhongChecked.length == 1 &&
+  w.offered && t.people.all (fun p => p.changes.isEmpty) && t.pilot.zhongDamage.isEmpty &&
+  w.«at» == 0 && w.damageCount == 0 && w.vitals.all (· == 0) && w.moveCount == 1 &&
+  (s.draw.reverse.head?).any (fun id => t.transfers == [⟨id,0,3+4*z.source,false⟩]) &&
+  delayedJournalOK s t z
+
 -- These codes identify unproved legal interaction classes. The gate does
 -- not infer the order of damage and phase markers when the order matters.
 def holdCode (s t : Frame) (c : Command) : Nat :=
   let p := t.pilot
   if !t.generals.contains version then 0
   else if t.phase == 3 && (s.phase != 3 || s.turn != t.turn) && !p.zhongDamage.isEmpty then 1
-  else if p.zhongChecked.any (fun w => w.token != c.stamp) then 2
+  else if p.zhongChecked.any (fun w => w.token != c.stamp && !delayedOK s t c w) then 2
   else if p.zhongChecked.any (fun w => w.damageCount > 0 || w.vitals.any (· > 0)) then 3
   else if !p.zhongQueued.isEmpty && (c.kind != 2 || c.choice != 0 || c.name != "") then 4
   else if p.zhongConsumed.length > p.zhongChecked.length then 5

@@ -9,6 +9,8 @@ let carry;
 import {newMatch,chooseBotAction,submit,trySubmit,perspective,restore,encode,checkState} from "../engine/index.ts";
 import {project,command,certify} from "../engine/kernel.ts";
 import {responses} from "../engine/rules.ts";
+import {zuodingHold,zuodingLedger,delayedZuodingOK} from "../engine/abilities/h4c-zhong-zuoding-check.ts";
+let delayedSource,delayedChecked,delayedChoice;
 import {pilotIdentity} from "../standard/hero-pilot.ts";
 import {huomoSkill,zuodingSkill,zhongHero} from "../engine/abilities/h4c-zhong-binding.ts";
 import {huomoForms,huomoBudget} from "../engine/abilities/h4c-zhong-huomo-model.ts";
@@ -68,6 +70,9 @@ for(let seed=1;seed<=128;seed++){
    try{m=submit(m,a);checkState(m.state);}catch(e){console.error("HUOMO_RESPONSE_ERROR "+JSON.stringify({seed,revision:g.revision,action:command(a),prompt:q.kind,error:String(e)}));throw e;}
    steps++;
    const next=project(m.state),cmd=command(a);
+   if(seed===29&&g.revision===17){assert.equal(cmd.kind,2);assert.deepEqual(cmd.costs,[123]);assert.ok(next.pilot.zhongQueued.some(z=>z.token===17&&z.card===123));delayedSource={seed,before,action:cmd,next};witness.push(delayedSource);}
+   if(seed===29&&g.revision===18){const w=next.pilot.zhongChecked[0];assert.ok(w&&w.token===17&&w.card===123&&w.offered);assert.equal(q.title,"集智");assert.ok(delayedZuodingOK(before,next,cmd,w));assert.equal(zuodingHold(before,next,cmd),0);assert.ok(zuodingLedger(before,next,cmd));assert.deepEqual(restore(mode,encode(m)).state,m.state);delayedChecked={seed,before,action:cmd,next};witness.push(delayedChecked);}
+   if(seed===29&&g.revision===19){assert.equal(q.title,"佐定 · 选择摸牌者");assert.ok(next.pilot.zhongJournal.some(j=>j.token===17&&j.card===123));delayedChoice={seed,before,action:cmd,next};witness.push(delayedChoice);console.log("ZUODING_DELAYED_SUPPORTED "+JSON.stringify({seed,source:delayedSource.next.pilot.zhongQueued[0],sourceCommand:delayedSource.action,blocker:delayedChecked.action,check:delayedChecked.next.pilot.zhongChecked[0],choice:cmd,journal:next.pilot.zhongJournal[0]}));}
    if(replayDir)trace.moves.push({action:cmd,next});
    if(witness.length===0||before.pilot.huomoActive.length||next.pilot.huomoIssued.length||next.pilot.huomoClosed.length)witness.push({seed,before,action:cmd,next});
    if(!carry&&cmd.choice!==2658&&before.turn===next.turn&&before.flags.some(f=>f.startsWith("huomo/"))){carry={seed,before,action:cmd,next};witness.push(carry);}
@@ -142,6 +147,19 @@ for(const [label,change] of [
  ["budget-remove",x=>x.next.flags=x.next.flags.filter(f=>!f.startsWith("huomo/"))],
  ["budget-forge",x=>x.next.flags.push("huomo/99/杀")]
 ]){const a=structuredClone(carry);change(a);assert.throws(()=>certify(a.before,a.next,a.action));negative.push({label,pair:a});}
+assert.ok(delayedSource&&delayedChecked&&delayedChoice,"fixed observed delayed source did not complete");
+for(const [label,change] of [
+ ["duplicate-consumption",x=>x.next.pilot.zhongConsumed.push(structuredClone(x.next.pilot.zhongConsumed[0]))],
+ ["wrong-actor",x=>x.action.actor=(x.action.actor+1)%x.before.people.length],
+ ["replaced-physical-source",x=>x.before.pilot.zhongSources[0].card=(x.before.pilot.zhongSources[0].card+1)%162],
+ ["cross-phase",x=>x.next.phase=4],
+ ["forged-health",x=>x.next.people[x.action.actor].changes.push({kind:0,amount:1})],
+ ["wrong-rule",x=>x.before.book.find(r=>r.id===2).id=999999],
+ ["wrong-source-event",x=>x.before.journal[0].begin.event.card=(x.before.journal[0].begin.event.card+1)%162],
+ ["wrong-answer",x=>x.next.journal[0].step.label.answer.yes=false],
+ ["wrong-draw-top",x=>x.next.transfers[0].id=(x.next.transfers[0].id+1)%162],
+ ["wrong-source-token",x=>x.before.pilot.zhongSources[0].token++]
+]){const a=structuredClone(delayedChecked);change(a);assert.notEqual(zuodingHold(a.before,a.next,a.action),0,label);assert.throws(()=>certify(a.before,a.next,a.action));negative.push({label:"zuoding-delay-"+label,pair:a});}
 const fields=["huomoDemand","huomoTarget","huomoNeed","huomoActive","huomoIssued","huomoClosed","huomoHits","huomoEffects","huomoResolved"];
 const wire=[ordinary.before,ordinary.next,sample.before,sample.next,borrow.before,borrow.next];
 const missing=[];

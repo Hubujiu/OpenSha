@@ -70,13 +70,43 @@ function stockAt(s:Frame,t:Frame,at:number){
  for(const m of t.transfers.slice(0,at))n+=Number(m.dst<=1)-Number(m.src<=1);
  return n;
 }
+// The only proved intervening prompt is printed Huang Yueying's rule 2:
+// exact ordinary trick source, use-time ask, announce one draw, no other effects.
+const stable=(v:unknown):unknown=>Array.isArray(v)?v.map(stable):v&&typeof v==="object"?
+ Object.fromEntries(Object.entries(v).sort(([a],[b])=>a.localeCompare(b)).map(([k,x])=>[k,stable(x)])):v;
+const struct=(a:unknown,b:unknown)=>eq(stable(a),stable(b));
+const jizhiRule={id:2,point:"使用时",bindTo:{general:{name:"黄月英"}},order:{priority:0,layer:0,later:false},
+ requireAll:[{isActor:{who:"owner"}},{family:{name:"锦囊"}}],replace:null,
+ body:{ask:{yes:{seq:{first:{act:{effect:"announce"}},rest:{act:{effect:{draw:{who:"owner",n:1}}}}}},no:"skip"}}};
+export function delayedZuodingOK(s:Frame,t:Frame,c:Command,w:Frame["pilot"]["zhongChecked"][number]):boolean{
+ const z=src(w),key={owner:z.source,id:2},event={point:"使用时",actor:z.source,target:null,name:catalog[z.card]?.[0],family:"锦囊",amount:0,card:z.card};
+ if(z.token+1!==c.stamp||s.prompt!==2||s.count!==2||c.kind!==0||c.choice!==0||c.actor!==z.source||s.actor!==z.source||s.owner!==z.source||
+    s.people[z.source]?.general!=="黄月英"||catalog[z.card]?.[1]!==1||catalog[z.card]?.[2]!==0||
+    z.turn!==s.turn||t.turn!==s.turn||s.phase!==3||t.phase!==3||t.owner!==z.source||t.ticks.length||
+    !s.resolving.includes(z.card)||!t.resolving.includes(z.card)||!eq(s.pilot.zhongSources,[z])||
+    !eq(t.pilot.zhongConsumed,[z])||t.pilot.zhongQueued.length||t.pilot.zhongChecked.length!==1||!w.offered||
+    t.people.some(p=>p.changes.length)||t.pilot.zhongDamage.length||w.at!==0||w.damageCount!==0||w.vitals.some(n=>n!==0)||
+    w.moveCount!==1||s.draw.length===0||t.transfers.length!==1||
+    !eq(t.transfers[0],{id:s.draw.at(-1),src:0,dst:3+4*z.source,bottom:false})||
+    !s.book.some(r=>r.id===2&&struct(r,jizhiRule)))return false;
+ const before=s.journal,after=t.journal,begin=before[0];
+ if(before.length!==3||typeof begin!=="object"||!begin||!("begin" in begin)||!struct(begin.begin.event,event)||
+    !struct(before.slice(1),[{step:{label:{automatic:{note:{opened:{event,anchor:z.source,keys:[key]}}}}}},
+      {step:{label:{automatic:{note:{entered:{key}}}}}}]))return false;
+ const note=(n:unknown)=>({step:{label:{automatic:{note:n}}}});
+ const isOutput=(x:unknown)=>!!x&&typeof x==="object"&&"output" in x;
+ return after.length===8&&struct(after[0],{step:{label:{answer:{key,yes:true}}}})&&
+   struct(after[1],note({execute:{key,effect:"announce"}}))&&isOutput(after[2])&&
+   struct(after[3],note({execute:{key,effect:{draw:{who:"owner",n:1}}}}))&&isOutput(after[4])&&
+   struct(after[5],note({returned:{key}}))&&struct(after[6],note({closed:{event}}))&&after[7]==="finish";
+}
 export type ZuodingScopeHold=0|1|2|3|4|5;
 // 0 is supported by the current immediate-source proof. Other codes are
 // unresolved legal-interaction classes, not declarations that a game rule is invalid.
 export function zuodingHold(s:Frame,t:Frame,c:Command):ZuodingScopeHold{
  const p=t.pilot;if(!hasZhong(t))return 0;
  if(t.phase===3&&(s.phase!==3||s.turn!==t.turn)&&p.zhongDamage.length)return 1;
- if(p.zhongChecked.some(w=>w.token!==c.stamp))return 2;
+ if(p.zhongChecked.some(w=>w.token!==c.stamp&&!delayedZuodingOK(s,t,c,w)))return 2;
  if(p.zhongChecked.some(w=>w.damageCount>0||w.vitals.some(n=>n>0)))return 3;
  if(p.zhongQueued.length&&(c.kind!==2||c.choice!==0||c.name!==""))return 4;
  if(p.zhongConsumed.length>p.zhongChecked.length)return 5;
