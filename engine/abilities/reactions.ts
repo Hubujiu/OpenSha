@@ -17,6 +17,7 @@ import type { TalentJob } from "./jobs.ts";
 
 export function specialPhase(g:Game,p:Player,phase:Phase){
   legacyPhase(g,p,phase);
+  if(phase==="play" && has(p,"龙怒"))g.stack.push({kind:"chain",actor:p.seat,name:"龙怒"});
   if(phase==="prepare" && has(p,"破势"))g.stack.push({kind:"slots",actor:p.seat,name:"破势"});
   if(phase==="prepare" && has(p,"鸿举"))g.stack.push({kind:"honor",actor:p.seat,name:"鸿举"});
   if(phase==="end" && has(p,"明任"))g.stack.push({kind:"writ",actor:p.seat,name:"易任"});
@@ -26,6 +27,7 @@ export function specialPhase(g:Game,p:Player,phase:Phase){
   if(phase==="end" && has(p,"罪论"))g.stack.push({kind:"inquiry",actor:p.seat,name:"罪论"});
   if(phase==="end"){
     endWeather(g,p);
+    if(has(p,"结营"))g.stack.push({kind:"chain",actor:p.seat,name:"结营"});
     if(has(p,"劫营"))g.stack.push({kind:"camp",actor:p.seat});
     if(has(p,"崩坏"))g.stack.push(job(p.seat,"崩坏"));
     if(has(p,"据守"))g.stack.push(job(p.seat,"据守"));

@@ -7,6 +7,7 @@ import OpenSha.Patterns
 import OpenSha.Sentence
 import OpenSha.Weather
 import OpenSha.Camp
+import OpenSha.Fury
 import OpenSha.Attachments
 import OpenSha.Tokens
 import OpenSha.TrialDeck
@@ -29,6 +30,8 @@ structure Body where
   resent : Bool
   areas : Areas.State
   checkpoint : Option Nat
+  linked : Bool
+  yin : Bool
   nightmares : Nat
   oranges : Nat
   raided : List Nat
@@ -118,6 +121,7 @@ theorem no_revival {c : Defiance.Evidence} {a b : Body} (h : follows c a b) (dea
   · exact Endowment.no_revival (by simp [Body.vitals,dead]) eq
 
 structure Snapshot where
+  rotated : Option Nat
   camp : Option Camp.Token
   camps : List Camp.Receipt
   sky : Option Weather.Sky
@@ -185,9 +189,16 @@ def borrowed (s t : Snapshot) :=
     Masks.follows a b s.actor p.silenced p.changes
   | _,_ => false
 
+def linked (p : Body) := p.name != "刘备·神" || p.silenced || p.life == 2 ||
+  (p.resent && p.hp == 1) || p.linked
+
+theorem cannot_unlink {p : Body} (ok : linked p) (hero : p.name = "刘备·神")
+    (live : p.life ≠ 2) (grant : p.silenced = false) (on : ¬(p.resent ∧ p.hp = 1)) :
+    p.linked = true := by simpa [linked,hero,grant,live,on] using ok
+
 def manifest (s : Snapshot) :=
   let n := s.seats.length
-  2 ≤ n && n ≤ 10 && s.active < n && registered s && (s.seats.filter Body.captain).length ≤ 1 && s.seats.all Body.ok && decide (s.seats.map Body.name).Nodup &&
+  s.seats.all linked && 2 ≤ n && n ≤ 10 && s.active < n && registered s && (s.seats.filter Body.captain).length ≤ 1 && s.seats.all Body.ok && decide (s.seats.map Body.name).Nodup &&
     s.seats.zipIdx.all (fun (p,i) => Areas.legal s.locations i p.areas && survival s i p) &&
     s.locations.size == 162 && s.locations.all (fun z =>
       Attachments.present n z && (z < 3 || (s.seats[Attachments.owner z]?.map Body.life) != some 2)) &&
@@ -287,9 +298,16 @@ def camping (s t : Snapshot) (ms : List Routing.Move) (previous : Option Camp.To
     decide (Camp.run c previous 0 t.camps = some t.camp) &&
       t.camp.all (fun (b : Camp.Token) => !lost.contains b.owner && !lost.contains b.holder)
 
+def rotation (before : Option Snapshot) (t : Snapshot) :=
+  t.rotated.all (fun i => (t.seats[i]?.map Body.name) == some "刘备·神") &&
+  t.seats.zipIdx.all fun (p,i) =>
+    let old := before.bind (fun s => s.seats[i]?)
+    p.name != "刘备·神" ||
+      Fury.transition ((old.map Body.yin).getD false) p.yin (t.rotated == some i) p.changes
+
 def opening (r : Record) :=
   let s := r.initial
-  camping s s r.initialMoves none && s.sky.isNone && (s.seats.zipIdx.all fun (p,i) =>
+  rotation none s && camping s s r.initialMoves none && s.sky.isNone && (s.seats.zipIdx.all fun (p,i) =>
     p.name != "诸葛亮·神" || s.locations.count (Attachments.slot i) == 7) &&
     s.fate.isNone && s.verdictAt.isNone && s.queued == 0 && s.seats.all (·.nightmares == 0) &&
     s.patterns.isEmpty && s.masks.all Masks.initial && s.oath.isNone && s.seats.all (fun p => !p.resent) && s.revision == 0 && s.result == 0 && manifest s && s.curse.isNone &&
@@ -386,7 +404,7 @@ def sacrifice (s : Snapshot) (e : Step) :=
       paid.all (fun c => c.bonus == 0 || b.changes.any (fun d => d.kind == 1 && d.amount == 3))
 
 def constraints (s : Snapshot) (e : Step) :=
-  sky s e && sacrifice s e && camping s e.next e.moves s.camp
+  sky s e && sacrifice s e && camping s e.next e.moves s.camp && rotation (some s) e.next
 
 def abilities (s : Snapshot) (e : Step) :=
   loss s e.next && declarations s e && borrowed s e.next && patternsPaid s e && sentence s e
@@ -449,7 +467,7 @@ theorem ability_steps {s : Snapshot} {e : Step} (h : accepts s e) :
     ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp h).2).1
 
 theorem constraint_steps {s : Snapshot} {e : Step} (h : accepts s e) :
-    sky s e ∧ sacrifice s e ∧ camping s e.next e.moves s.camp := by
+    sky s e ∧ sacrifice s e ∧ camping s e.next e.moves s.camp ∧ rotation (some s) e.next := by
   simpa only [constraints,Bool.and_eq_true,and_assoc] using
     ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp h).2).2
 
@@ -457,7 +475,10 @@ theorem sky_checked {s : Snapshot} {e : Step} (h : accepts s e) : sky s e :=
   (constraint_steps h).1
 
 theorem camp_checked {s : Snapshot} {e : Step} (h : accepts s e) :
-    camping s e.next e.moves s.camp := (constraint_steps h).2.2
+    camping s e.next e.moves s.camp := (constraint_steps h).2.2.1
+
+theorem rotation_checked {s : Snapshot} {e : Step} (h : accepts s e) :
+    rotation (some s) e.next := (constraint_steps h).2.2.2
 
 theorem heavy_cost {s : Snapshot} {e : Step} {i : Nat} {a b : Body} {p : Patterns.Cost}
     (ok : accepts s e) (member : ((a,b),i) ∈ (s.seats.zip e.next.seats).zipIdx)

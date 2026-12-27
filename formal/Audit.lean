@@ -98,6 +98,12 @@ run_cmd do
 #print axioms OpenSha.Camp.no_double_claim
 #print axioms OpenSha.Laboratory.camp_checked
 #print axioms OpenSha.Laboratory.heavy_cost
+#print axioms OpenSha.Fury.names
+#print axioms OpenSha.Fury.ordinary
+#print axioms OpenSha.Fury.alternating
+#print axioms OpenSha.Fury.idle
+#print axioms OpenSha.Laboratory.cannot_unlink
+#print axioms OpenSha.Laboratory.rotation_checked
 #print axioms OpenSha.Patterns.conversion
 #print axioms OpenSha.Patterns.same_suit
 #print axioms OpenSha.Patterns.heart

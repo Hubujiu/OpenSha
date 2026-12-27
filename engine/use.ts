@@ -1,4 +1,4 @@
-import { heartStrike } from "./abilities/filters.ts";
+import { freeThunder,heartStrike } from "./abilities/filters.ts";
 import { dragon } from "./abilities/soul.ts";
 import { adviseTogether,wisdom } from "./abilities/slots.ts";
 import { recommend } from "./abilities/counsel.ts";
@@ -66,6 +66,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   }
   if (e.kind === "attack" && e.limited && g.turn.seat === actor) {
     const price=physical.length>1?physical:physical[0];
+    if(g.scenario.training && e.nature==="thunder" && freeThunder(g,p,price))counted=false;
     const budget=slashBudget(g,p,price);
     const over=counted && !budget.unlimited && g.turn.attacks>=budget.limit;
     if(over && (input.target==null || ![input.target,...input.extra??[]].every(t=>
@@ -288,6 +289,9 @@ export function applyCard(g: Game, u: Use) {
       break;
     }
     case "status":
+      if(g.scenario.training && e.flag==="linked" && t.linked && has(t,"结营")){
+        emit(g,{type:"skill",actor:t.seat,name:"结营"});break;
+      }
       if(g.scenario.training && e.flag==="linked" && !t.linked && has(t,"谦节")){
         emit(g,{type:"skill",actor:t.seat,name:"谦节"});break;
       }
