@@ -1,3 +1,4 @@
+import {benxiCount,benxiClose} from "./abilities/h110-cohort.ts";
 import {canAid,aidKey} from "./abilities/mi-gift.ts";
 import {canGive,fumanKey} from "./abilities/ma-gift.ts";
 import {h4Actives} from "./abilities/h4-pilot.ts";
@@ -140,6 +141,7 @@ export function distances(g:Game) {
       d=Math.max(1,d-bonusRange(g,from)-n);
     }
     if(g.raid?.actor===from && g.turn.phase==="play")d=Math.max(1,d-(g.raid.reduction??0));
+    const benxi=benxiCount(g,from);if(benxi)d=Math.max(1,d-benxi);
     if(!changed && !field)cache[index]=d;
     return d;
   };
@@ -195,7 +197,8 @@ function targetLimit(g:Game,p:Player,c:Card,id:Price) {
   const e=c.effect;
   if(e.kind!=="attack" || e.aim!=="other")return e.kind==="status" && e.recast?2:1;
   const halberd=p.hand.length===1 && p.hand[0]===id && item(g,p,"weapon")==="方天画戟";
-  const n=halberd?3:(g.scenario.training && g.turn.flags.includes("天义胜")?2:1);
+  const base=halberd?3:(g.scenario.training && g.turn.flags.includes("天义胜")?2:1);
+  const n=benxiClose(g,p.seat,id)?Math.min(3,base+1):base;
   if(!listens(g.rules.rules,"@selectTarget"))return n;
   return decide(g.rules.rules,afterPayment(snapshot(g),p.seat,payment(g,p,id)),
     "@selectTarget",p.seat,null,c,n,1,3);
