@@ -276,6 +276,7 @@ structure QianPrevention where
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 structure QianLoss where
   owner : Nat
+  actor : Nat
   turn : Nat
   seq : Nat
   card : Nat

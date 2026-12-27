@@ -35,7 +35,7 @@ function losses(s:Frame,t:Frame){
  return added.every((r,i)=>{
   const m=t.transfers[r.index];
   return r.seq>(i?added[i-1].seq:p.at(-1)?.seq??0)&&r.revision===t.revision&&r.turn>=s.turn&&r.turn<=t.turn&&ownerAt(s,t,r.turn)===r.owner&&t.people[r.owner]?.general===version&&
-    (r.kind==="discard"||r.kind==="take")&&m?.id===r.card&&m.dst===trash&&[hand(r.owner),gear(r.owner),delay(r.owner)].includes(m.src);
+    Number.isSafeInteger(r.actor)&&r.actor>=0&&r.actor<t.people.length&&(r.kind==="discard"&&r.actor===r.owner||r.kind==="take")&&m?.id===r.card&&m.dst===trash&&[hand(r.owner),gear(r.owner),delay(r.owner)].includes(m.src);
  });
 }
 const shieldTargets=(s:Frame)=>s.people.flatMap((p,i)=>i!==s.owner&&p.life===0?[i+1]:[]);

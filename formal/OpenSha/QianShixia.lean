@@ -66,7 +66,8 @@ def losses (s t : Frame) : Bool :=
   lossOrder added ((p.getLast?).map (·.seq) |>.getD 0) &&
   added.all (fun r => r.revision == t.revision && r.turn >= s.turn && r.turn <= t.turn &&
     ownerAt r.turn s.turn s.owner (s.people.map (fun p => p.life != 2)) t.ticks == some r.owner &&
-    (t.people[r.owner]?).any (fun p => p.general == version) && ["discard","take"].contains r.kind &&
+    (t.people[r.owner]?).any (fun p => p.general == version) && r.actor < t.people.length &&
+    ((r.kind == "discard" && r.actor == r.owner) || r.kind == "take") &&
     (t.transfers[r.index]?).any (fun m => m.id == r.card && m.dst == 1 && [3+4*r.owner,4+4*r.owner,5+4*r.owner].contains m.src))
 def result (a : ComparePending) (card : Nat) : CompareResult :=
   let first := a.first-1

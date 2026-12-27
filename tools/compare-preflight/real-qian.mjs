@@ -112,6 +112,16 @@ function run(seed,desired,foreignProbe=false,shieldPolicy="decline",takeProbe=fa
    witness("shield-choice-not-closed",x=>{x.pilot.qianDoneTurn=0;});
    shields.push({at:i,turn:g.turn.number,owner:q.actor,target:shieldTarget,cues:cue.length,lossKinds:g.qianLoss.filter(x=>x.turn===g.turn.number&&x.owner===q.actor).map(x=>x.kind)});
   }
+  for(const loss of (m.state.qianLoss??[]).slice(g.qianLoss?.length??0)){
+   const actual=events.find(e=>e.seq===loss.seq);assert.ok(actual&&actual.type===loss.kind&&actual.actor===loss.actor&&actual.card===loss.card);
+   if(loss.kind==="take"){assert.equal(actual.target,loss.owner);assert.equal(actual.obtain,false);
+    if(loss.actor!==loss.owner){
+     witness("take-fabricated-own-discard",x=>{x.pilot.qianLoss.find(r=>r.seq===loss.seq).kind="discard";});
+     witness("take-wrong-discarder",x=>{x.pilot.qianLoss.find(r=>r.seq===loss.seq).actor=x.people.length;});
+     witness("take-wrong-owner-turn",x=>{x.pilot.qianLoss.find(r=>r.seq===loss.seq).turn=x.turn+1;});
+    }
+   }else assert.equal(loss.actor,loss.owner);
+  }
   if(i===0)witness("foreign-draft-ward",x=>x.pilot.qianWards=[{owner:0,source:1,opened:0}]);
   if(tag==="target"&&a.index===q.options.length-1){
    assert.equal(m.state.qianCompare,undefined);assert.ok(!m.state.turn.flags.includes(key));assert.equal(next.transfers.length,0);
@@ -202,6 +212,14 @@ if(process.argv.includes("--shield-fixed")){
  assert.ok(noLoss&&noLoss.summary.noLossTurn,"fixed comparison-only turn cannot give shield");
  emitResult("shield-grant",grant);emitResult("shield-no-loss",noLoss);
  console.log("QIAN_SHIELD_FIXED "+JSON.stringify({grant:grant.summary,noLoss:noLoss.summary,lean:hostOnly?"not-run":"verified"}));process.exit(0);
+}
+if(process.argv.includes("--take-fixed")){
+ const found=run(100,"lose",false,"grant",true);
+ assert.ok(found,"fixed real other-actor discard game");
+ const losses=found.summary.takeLoss.filter(x=>x.actor!==x.owner);
+ assert.ok(losses.length>=2&&found.summary.shields.some(x=>x.target!==null&&x.lossKinds.length===2&&x.lossKinds.every(k=>k==="take")&&losses.some(l=>l.turn===x.turn)),"actual other-actor discard only, then real shield");
+ assert.ok(found.summary.absorbs.length>0&&found.summary.negative.includes("take-fabricated-own-discard"));
+ emitResult("shield-take-loss",found);console.log("QIAN_TAKE_FIXED "+JSON.stringify({...found.summary,lean:hostOnly?"not-run":"verified"}));process.exit(0);
 }
 if(process.argv.includes("--probe-take-loss")){
  let found=null,attempted=0,completed=0;

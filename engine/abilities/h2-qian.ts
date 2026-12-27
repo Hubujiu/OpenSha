@@ -12,7 +12,7 @@ export type QianShieldStep={kind:"qianShield";actor:number;turn:number;target:nu
 export type QianShieldReceipt={owner:number;turn:number;target:number};
 export type QianWard={owner:number;source:number;opened:number};
 export type QianPrevention={owner:number;source:number;turn:number;amount:number};
-export type QianLoss={owner:number;turn:number;seq:number;card:number;kind:"discard"|"take";revision:number;index:number};
+export type QianLoss={owner:number;actor:number;turn:number;seq:number;card:number;kind:"discard"|"take";revision:number;index:number};
 const exact=(g:Game,p:Player)=>g.scenario.id==="identity-pilot-1-5-"+qianHero.versionKey&&!!g.scenario.identity&&g.scenario.rulePack===undefined&&p?.general?.versionKey===qianHero.versionKey;
 const bound=(g:Game,p:Player)=>exact(g,p)&&p.life==="alive"&&has(p,shixiaSkill.key)&&p.withheld!=="势吓";
 export function canShixia(g:Game,p:Player){return bound(g,p)&&!g.qianCompare&&!g.turn.flags.includes(shixiaSkill.key)&&compareTargets(g,p.seat).length>0}
@@ -69,7 +69,7 @@ export function qianLossEvent(g:Game,e:GameEvent){
  }
  if(index<0)return;
  if(g.qianLoss?.some(x=>x.revision===g.revision&&x.index===index))return;
- g.qianLoss=[...g.qianLoss??[],{owner,turn:e.turn,seq:e.seq,card:e.card,kind,revision:g.revision,index}];
+ g.qianLoss=[...g.qianLoss??[],{owner,actor:e.actor,turn:e.turn,seq:e.seq,card:e.card,kind,revision:g.revision,index}];
 }
 function shieldReady(g:Game,p:Player){
  return exact(g,p)&&p.life==="alive"&&has(p,zhenfuSkill.key)&&p.withheld!=="镇抚"&&g.result===null&&
