@@ -2,7 +2,7 @@
 
 要录武将技能、衍生技、出场或阵亡等语音，请接手 [逐将技能与情境语音制作任务](https://github.com/Hubujiu/OpenSha/blob/collab/hero-voices/docs/tasks/hero-voices.md)。该组按图鉴逐将、逐版制作台本、字幕与录音。这里负责非装备牌的配音清单，可以使用模拟记录独立验证。
 
-**Hubujiu / Codex 已认领并实现** · 任务分支 `collab/voice-sheet` 源自 [main 的 bd7d310](https://github.com/Hubujiu/OpenSha/commit/bd7d3105ff3ea439def2ccb6c0c443714a705758)。
+**已合入** · [#11](https://github.com/Hubujiu/OpenSha/pull/11) · 任务分支 `collab/voice-sheet` 源自 [main 的 bd7d310](https://github.com/Hubujiu/OpenSha/commit/bd7d3105ff3ea439def2ccb6c0c443714a705758)。
 
 [工具用法](../../tools/voice-sheet/README.md) · [虚构录入示例](../../tools/voice-sheet/example.json) · [自动测试](../../tools/voice-sheet/index.test.mjs)
 

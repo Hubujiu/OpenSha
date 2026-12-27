@@ -1,6 +1,6 @@
 # 身份局回放摘要
 
-**已实现，待合入验收** · Hubujiu / Codex 认领 `collab/replay-summary`。见[使用示例与复验命令](../../tools/replay-summary/README.md)和[自动化测试](../../tools/replay-summary/index.test.mjs)。
+**已合入** · [#9](https://github.com/Hubujiu/OpenSha/pull/9) · Hubujiu / Codex 认领 `collab/replay-summary`。见[使用示例与复验命令](../../tools/replay-summary/README.md)和[自动化测试](../../tools/replay-summary/index.test.mjs)。
 
 做一个只读的本地命令行工具。玩家给它一份身份局存档，它输出适合分享的进度摘要。存档内容只能在本地处理。
 
