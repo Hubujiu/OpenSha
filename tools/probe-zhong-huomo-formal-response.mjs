@@ -1,6 +1,9 @@
 // Actual independent Huomo pre-publish availability and borrow-use trial.
 import assert from "node:assert/strict";
-import {writeFileSync} from "node:fs";
+import {writeFileSync,mkdirSync} from "node:fs";
+import {createHash} from "node:crypto";
+const replayDir=process.argv[3];if(replayDir)mkdirSync(replayDir,{recursive:true});
+const digest=s=>createHash("sha256").update(s).digest("hex");
 const witness=[];
 let carry;
 import {newMatch,chooseBotAction,submit,trySubmit,perspective,restore,encode,checkState} from "../engine/index.ts";
@@ -16,6 +19,7 @@ const isHuomo=a=>(a.type==="play"||a.type==="respond")&&a.via===via;
 for(let seed=1;seed<=128;seed++){
  let m=newMatch(mode,seed),selected=false,steps=0,used=0;
  if(!m.state.draft?.pool.flat().some(h=>h.versionKey===ver)){unavailable.push(seed);continue;}
+ const trace={initial:project(m.state),moves:[]};
  const receipts=new Map(),top=new Map(),closed=new Set();
  while(m.state.prompt&&steps<5000){
    const g=m.state,q=g.prompt,v=perspective(g,q.actor),hero=g.players.find(p=>p.general?.versionKey===ver);
@@ -64,6 +68,7 @@ for(let seed=1;seed<=128;seed++){
    try{m=submit(m,a);checkState(m.state);}catch(e){console.error("HUOMO_RESPONSE_ERROR "+JSON.stringify({seed,revision:g.revision,action:command(a),prompt:q.kind,error:String(e)}));throw e;}
    steps++;
    const next=project(m.state),cmd=command(a);
+   if(replayDir)trace.moves.push({action:cmd,next});
    if(witness.length===0||before.pilot.huomoActive.length||next.pilot.huomoIssued.length||next.pilot.huomoClosed.length)witness.push({seed,before,action:cmd,next});
    if(!carry&&cmd.choice!==2658&&before.turn===next.turn&&before.flags.some(f=>f.startsWith("huomo/"))){carry={seed,before,action:cmd,next};witness.push(carry);}
    if(samples.onlyPass?.seed===seed&&samples.onlyPass.revision===g.revision){assert.equal(a.type,"pass");assert.deepEqual(next.pilot.huomoIssued,[]);assert.deepEqual(next.pilot.huomoEffects,[]);assert.ok(!m.state.events.filter(e=>e.seq>g.sequence).some(e=>e.sourceId===via));}
@@ -101,6 +106,7 @@ for(let seed=1;seed<=128;seed++){
    for(const x of next.transfers)if(x.src===0&&top.has(x.id)){const token=top.get(x.id);top.delete(x.id);counts.topExit++;samples.topExit??={seed,token,move:x};}
  }
  assert.ok(selected&&m.state.result!==null);assert.equal(receipts.size,closed.size);assert.deepEqual(restore(mode,encode(m)).state,m.state);
+ if(replayDir){assert.equal(trace.moves.length,steps);const bytes=JSON.stringify(trace)+"\n";const path=replayDir+"/response-"+seed+".ndjson";writeFileSync(path,bytes);console.log("HUOMO_FULL_TRACE "+JSON.stringify({seed,path,steps,used,raw:digest(bytes),save:digest(encode(m))}));}
  counts.games++;counts.steps+=steps;rows.push({seed,steps,used});
  if(counts.onlyEvade&&counts.onlyRescue&&counts.onlyPass&&counts.onlyAccept&&counts.borrowUsed&&counts.borrowHit&&counts.duelBlocked&&counts.invasionBlocked)break;
 }

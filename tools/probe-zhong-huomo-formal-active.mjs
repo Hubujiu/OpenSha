@@ -1,6 +1,9 @@
 // Real isolated active Huomo peach/wine/slash independent-name trial.
 import assert from "node:assert/strict";
-import {writeFileSync} from "node:fs";
+import {writeFileSync,mkdirSync} from "node:fs";
+import {createHash} from "node:crypto";
+const replayDir=process.argv[3];if(replayDir)mkdirSync(replayDir,{recursive:true});
+const digest=s=>createHash("sha256").update(s).digest("hex");
 const witness=[];const nested=[];
 import {newMatch,chooseBotAction,submit,trySubmit,perspective,restore,encode,checkState} from "../engine/index.ts";
 import {legalActions} from "../engine/rules.ts";
@@ -16,6 +19,7 @@ const category=name=>name.endsWith("杀")?"杀":name;
 for(let seed=1;seed<=96;seed++){
  let m=newMatch(mode,seed),selected=false,steps=0,used=0;
  if(!m.state.draft?.pool.flat().some(h=>h.versionKey===ver)){unavailable.push(seed);continue;}
+ const trace={initial:project(m.state),moves:[]};
  const receipts=new Map(),turns=new Map(),wineTurn=new Set(),top=new Map(),checkedPeach=new Set(),checkedWine=new Set(),closed=new Set();
  while(m.state.prompt&&steps<5000){
    const g=m.state,q=g.prompt,v=perspective(g,q.actor),hero=g.players.find(p=>p.general?.versionKey===ver);
@@ -55,6 +59,7 @@ for(let seed=1;seed<=96;seed++){
    try{m=submit(m,a);checkState(m.state);}catch(e){console.error("HUOMO_ACTIVE_BASIC_ERROR "+JSON.stringify({seed,revision:g.revision,action:command(a),prompt:q.kind,error:String(e)}));throw e;}
    steps++;
    const next=project(m.state),c=command(a);
+   if(replayDir)trace.moves.push({action:c,next});
    if(witness.length===0||before.pilot.huomoActive.length||next.pilot.huomoIssued.length||next.pilot.huomoClosed.length)witness.push({seed,before,action:c,next});
    if(h){
      const r=next.pilot.huomoIssued[0];assert.ok(r);assert.equal(r.name,a.as);assert.equal(r.target,a.target??a.actor);
@@ -96,6 +101,7 @@ for(let seed=1;seed<=96;seed++){
    }
  }
  assert.ok(selected&&m.state.result!==null);assert.equal(closed.size,receipts.size);assert.deepEqual(restore(mode,encode(m)).state,m.state);
+ if(replayDir){assert.equal(trace.moves.length,steps);const bytes=JSON.stringify(trace)+"\n";const path=replayDir+"/active-"+seed+".ndjson";writeFileSync(path,bytes);console.log("HUOMO_FULL_TRACE "+JSON.stringify({seed,path,steps,used,raw:digest(bytes),save:digest(encode(m))}));}
  counts.games++;counts.steps+=steps;rows.push({seed,steps,used});
  if(counts.peach&&counts.wine&&counts.slash&&counts.healEffects&&counts.wineEffects&&counts.wineBoost&&counts.allThreeTurn&&counts.repeatPeachReject&&counts.wineQuota&&counts.topExit&&counts.normal&&counts.fire&&counts.thunder&&counts.damage)break;
 }
