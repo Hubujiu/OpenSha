@@ -1,3 +1,4 @@
+import { ward } from "./abilities/inquiry.ts";
 import { canTake,counterable as allowsCounter } from "./ruleset/permissions.ts";
 import { fervor,indulge,seekAid } from "./abilities/awakening.ts";
 import { uponAttack,uponSelection } from "./abilities/control.ts";
@@ -106,6 +107,7 @@ export function beginTarget(g: Game, use: Use) {
   if (!t || t.life === "dead") return;
   const { effect: e } = def(g, use);
   const slash = e.kind === "attack" && e.aim === "other";
+  if(g.scenario.training && ward(g,g.players[actor],t,use))return;
   if(slash && g.scenario.training && uponAttack(g,g.players[actor],use,t))return;
   if(slash && g.scenario.training && bow(g,use,t))return;
   if(slash && g.scenario.training && guardTarget(g,use,t))return;

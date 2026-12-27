@@ -68,6 +68,13 @@ run_cmd do
 #print axioms OpenSha.Laboratory.step_sound
 #print axioms OpenSha.Laboratory.no_reset
 #print axioms OpenSha.Laboratory.no_restoration
+#print axioms OpenSha.Tokens.paid
+#print axioms OpenSha.Tokens.redeem_once
+#print axioms OpenSha.Tokens.transfer
+#print axioms OpenSha.Tokens.restock
+#print axioms OpenSha.Laboratory.no_mint
+#print axioms OpenSha.Laboratory.not_new_again
+#print axioms OpenSha.Laboratory.resources_checked
 #print axioms OpenSha.Laboratory.loss_checked
 #print axioms OpenSha.Laboratory.loss_on_death
 #print axioms OpenSha.Laboratory.limited_once
@@ -81,6 +88,11 @@ run_cmd do
 #print axioms OpenSha.Traits.exchange_free
 #print axioms OpenSha.Traits.half_exact
 #print axioms OpenSha.Traits.levy_threshold
+#print axioms OpenSha.Traits.after_cost
+#print axioms OpenSha.Traits.equalize_exact
+#print axioms OpenSha.Traits.equalize_stable
+#print axioms OpenSha.Traits.bounded_keep
+#print axioms OpenSha.Traits.first_ward
 #print axioms OpenSha.Traits.unlock_exact
 #print axioms OpenSha.Traits.unlock_spent
 #print axioms OpenSha.Traits.survey_exact

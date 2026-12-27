@@ -24,6 +24,8 @@ structure Program where
 def programs : List Program := [
   ⟨"exchangeCost", Traits.exchangeCost⟩, ⟨"halfShare", Traits.halfShare.code⟩,
   ⟨"attachmentPath",Attachments.extra.code⟩,
+  ⟨"firstWard",Traits.firstWard.code⟩, ⟨"outnumbered",Traits.outnumbered.code⟩,
+  ⟨"equalize",Traits.equalize⟩, ⟨"investigate",Traits.investigate⟩,
   ⟨"unlock",Traits.unlock.code⟩, ⟨"survey",Traits.survey⟩, ⟨"growth",Traits.growth.code⟩,
   ⟨"levy", Traits.levy.code⟩,
   ⟨"cross", Traits.cross.code⟩, ⟨"room", Traits.room.code⟩,

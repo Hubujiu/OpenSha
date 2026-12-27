@@ -1,3 +1,5 @@
+import { inquiry } from "./abilities/inquiry.ts";
+import { finishOrders,provision } from "./abilities/provisions.ts";
 import { maneuver } from "./abilities/maneuvers.ts";
 import { legacy } from "./abilities/awakening.ts";
 import { control } from "./abilities/control.ts";
@@ -27,6 +29,9 @@ import { detach, draw, emit, pick, randomIndex, remove, settle, trace } from "./
 type CardEffect = Exclude<Effect, { kind: "start" | "phase" | "skip" | "phaseBody" | "resume" | "next" | "extraTurn" }>;
 export function resolveEffect(g: Game, e: CardEffect) {
   switch (e.kind) {
+    case "inquiry": inquiry(g,e);break;
+    case "provision": provision(g,e);break;
+    case "closeOrders": finishOrders(g,e.actor);break;
     case "maneuver": maneuver(g,e);break;
     case "legacy":legacy(g,e);break;
     case "control": control(g,e);break;

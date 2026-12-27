@@ -183,4 +183,37 @@ theorem growth_exact (life amount authorized : Int) :
     growth.code.eval [life,amount,authorized] = 1 ↔ life = 0 ∧ amount = 1 ∧ authorized = 1 := by
   rw [Test.correct]; rfl
 
+/-- Compare the sizes after paying a single cost. The cost only counts
+    if it was in the zone used by the comparison. -/
+def outnumbered : Test := .lt (arg 0 - arg 1) (arg 2)
+theorem after_cost (own paid other : Int) :
+    outnumbered.code.eval [own,paid,other] = 1 ↔ own - paid < other := by
+  rw [Test.correct]; rfl
+
+/-- Signed difference gives exactly one of draw, discard or no change. -/
+def equalize := lo (arg 0) (arg 1) - arg 2
+theorem equalize_exact (cap owner other : Int) :
+    other + equalize.eval [cap,owner,other] = min cap owner := by
+  change other + (min cap owner - other) = _
+  omega
+theorem equalize_stable (cap owner other : Int) :
+    equalize.eval [cap,owner,other + equalize.eval [cap,owner,other]] = 0 := by
+  rw [equalize_exact]
+  change min cap owner - min cap owner = 0
+  omega
+
+def investigate := lo (arg 0) (arg 1 + arg 2 + arg 3)
+theorem bounded_keep (n a b c : Int) (supply : 0 ≤ n)
+    (x : 0 ≤ a ∧ a ≤ 1) (y : 0 ≤ b ∧ b ≤ 1) (z : 0 ≤ c ∧ c ≤ 1) :
+    let k := investigate.eval [n,a,b,c]
+    0 ≤ k ∧ k ≤ n ∧ k ≤ 3 ∧ (k = 0 ↔ n = 0 ∨ a = 0 ∧ b = 0 ∧ c = 0) := by
+  change 0 ≤ min n (a+b+c) ∧ min n (a+b+c) ≤ n ∧ min n (a+b+c) ≤ 3 ∧
+    (min n (a+b+c) = 0 ↔ n = 0 ∨ a = 0 ∧ b = 0 ∧ c = 0)
+  omega
+
+def firstWard : Test := .eq (arg 0) 0 ⋏ .le (arg 1) (arg 2)
+theorem first_ward (seen own other : Int) :
+    firstWard.code.eval [seen,own,other] = 1 ↔ seen = 0 ∧ own ≤ other := by
+  rw [Test.correct]; rfl
+
 end OpenSha.Traits

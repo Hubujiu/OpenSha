@@ -8,6 +8,7 @@ import { canDuel,has,publicName } from "../rules.ts";
 import { allowed,canTake } from "../ruleset/permissions.ts";
 import { def,detach,emit,pick,remove } from "../zones.ts";
 import { dispatch } from "../triggers.ts";
+import { skipForFruit } from "./provisions.ts";
 import { forbidden } from "./filters.ts";
 import { announce,discardOne,job,label,omit,others,owned,show,targetOption } from "./jobs.ts";
 
@@ -48,6 +49,7 @@ function swift(g:Game,p:Player,phase:Phase){
 
 export function beforePhase(g:Game,p:Player,phase:Phase) {
   if(phase==="prepare" || phase==="end" || g.turn.skipped.includes(phase))return false;
+  if(phase==="draw" && skipForFruit(g,p))return true;
   if(has(p,"神速"))return swift(g,p,phase);
   if(!has(p,"巧变") || !p.hand.length)return false;
   const actor=p.seat;

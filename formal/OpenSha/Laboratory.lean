@@ -1,6 +1,7 @@
 import OpenSha.Contest
 import OpenSha.Endowment
 import OpenSha.Attachments
+import OpenSha.Tokens
 
 /-! This projection deliberately does not import a skill database. It
 checks the effects of an arbitrary loadout. The same ledger, vitals and
@@ -16,6 +17,8 @@ structure Body where
   life : Nat
   captain : Bool
   silenced : Bool
+  oranges : Nat
+  raided : List Nat
   spent : List String
   changes : List Health.Delta
   deriving FromJson
@@ -49,7 +52,7 @@ theorem follows_sound {a b : Body} (h : follows a b) :
 theorem no_reset {a b : Body} (h : follows a b) :
     ∀ k ∈ a.spent, k ∈ b.spent := fun _ already => (follows_sound h).2.2.1.subset already
 
-theorem count_unique {k : String} {xs : List String} (seen : k ∈ xs) (uniq : xs.Nodup) :
+theorem count_unique {α : Type} [BEq α] [LawfulBEq α] {k : α} {xs : List α} (seen : k ∈ xs) (uniq : xs.Nodup) :
     xs.count k = 1 := by
   induction xs with
   | nil => contradiction
@@ -81,6 +84,8 @@ theorem no_revival {a b : Body} (h : follows a b) (dead : a.life = 2) :
   exact Endowment.no_revival (by simp [Body.vitals,dead]) (follows_sound h).2.2.2.2
 
 structure Snapshot where
+  pending : Option Nat
+  tokens : List Tokens.Change
   curse : Option Nat
   revision : Nat
   actor : Nat
@@ -154,10 +159,36 @@ theorem loss_on_death {s t : Snapshot} {i : Nat}
   simp [charged,List.any_eq_true,and_assoc] at witness
   simpa [and_assoc] using witness.2
 
+def raids (n i : Nat) (b c : Body) :=
+  b.raided.isPrefixOf c.raided && decide c.raided.Nodup &&
+    (c.raided.isEmpty || b.name == "王平") && c.raided.all fun j => j < n && j != i
+
+theorem not_new_again {n i j : Nat} {b c : Body} (ok : raids n i b c) (seen : j ∈ b.raided) :
+    c.raided.count j = 1 ∧ j < n ∧ j ≠ i := by
+  simp only [raids,Bool.and_eq_true,decide_eq_true_eq,List.all_eq_true,bne_iff_ne] at ok
+  have included : b.raided <+: c.raided := by simpa using ok.1.1.1
+  exact ⟨count_unique (included.subset seen) ok.1.1.2,ok.2 j (included.subset seen)⟩
+
+def resources (s t : Snapshot) :=
+  let issuer := s.seats.zipIdx.find? fun (p,_) => p.name == "陆绩"
+  let authority : Tokens.Authority := ⟨issuer.map Prod.snd, issuer.any fun (p,_) => !p.silenced && p.life != 2,
+    s.seats.map (·.life != 2), t.seats.map (·.life == 2)⟩
+  let budget := (t.seats.filter (·.name == "陆绩")).foldl
+    (fun n p => n + p.changes.countP (fun d => d.kind == 1 && d.amount == 1)) 0
+  let before : Tokens.Book := ⟨s.seats.map Body.oranges,s.pending,budget⟩
+  let after := Tokens.run authority before t.tokens
+  (after.any (fun b => b.counts == t.seats.map Body.oranges && b.pending == t.pending)) &&
+    (s.seats.zip t.seats).zipIdx.all fun ((a,b),i) => raids s.seats.length i a b
+
+theorem no_mint {s t : Snapshot} (ok : resources s t) (zero : t.tokens = []) :
+    s.seats.map Body.oranges = t.seats.map Body.oranges ∧ s.pending = t.pending := by
+  simpa [resources,zero,Tokens.run] using ((Bool.and_eq_true _ _).mp ok).1
+
 def opening (r : Record) :=
   let s := r.initial
   s.revision == 0 && s.result == 0 && manifest s && s.curse.isNone &&
-    s.seats.all (fun p => !p.silenced) &&
+    s.pending.isNone && s.tokens.isEmpty &&
+    s.seats.all (fun p => !p.silenced && p.raided.isEmpty && p.oranges == (if p.name == "陆绩" then 3 else 0)) &&
     r.initialCaps.length == s.seats.length &&
     (r.initialCaps.zip s.seats).all (fun (cap,p) =>
       cap > 0 && p.spent.all (· == "若愚") &&
@@ -167,7 +198,7 @@ def opening (r : Record) :=
 def accepts (s : Snapshot) (e : Step) :=
   decide (Contest.admits.code.eval [s.result,s.revision,e.next.revision,s.actor,e.actor,e.stamp] = 1) &&
     s.seats.length == e.next.seats.length && (s.seats.zip e.next.seats).all (fun (p,q) => follows p q) &&
-    ledger s.seats.length s.locations e.moves == some e.next.locations && manifest e.next && loss s e.next
+    ledger s.seats.length s.locations e.moves == some e.next.locations && manifest e.next && resources s e.next && loss s e.next
 
 def run : Snapshot → List Step → Option Snapshot
   | s,[] => some s
@@ -178,9 +209,12 @@ theorem step_sound {s : Snapshot} {e : Step} (h : accepts s e) :
     (∀ pair ∈ s.seats.zip e.next.seats, follows pair.1 pair.2) ∧
     ledger s.seats.length s.locations e.moves = some e.next.locations ∧ manifest e.next := by
   simp only [accepts,Bool.and_eq_true,decide_eq_true_eq,beq_iff_eq,List.all_eq_true] at h
-  obtain ⟨⟨⟨⟨⟨clock,_⟩,players⟩,cards⟩,ok⟩,_⟩ := h
+  obtain ⟨⟨⟨⟨⟨⟨clock,_⟩,players⟩,cards⟩,ok⟩,_⟩,_⟩ := h
   rw [Contest.admits_iff] at clock
   exact ⟨by omega,by omega,by omega,by omega,players,cards,ok⟩
+
+theorem resources_checked {s : Snapshot} {e : Step} (h : accepts s e) : resources s e.next = true :=
+  ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp h).1).2
 
 theorem loss_checked {s : Snapshot} {e : Step} (h : accepts s e) : loss s e.next = true :=
   ((Bool.and_eq_true _ _).mp h).2

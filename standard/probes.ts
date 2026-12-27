@@ -3,6 +3,8 @@
 import type { General } from "../engine/cards.ts";
 
 export const bindings={
+  nzry_feijun:"飞军",nzry_binglve:"兵略",nzry_huaiju:"怀橘",nzry_yili:"遗礼",nzry_zhenglun:"整论",
+  drlt_zhengu:"镇骨",xinfu_zuilun:"罪论",xinfu_fuyin:"父荫",
   xinshensu:"神速",shuangxiong:"双雄",qiaobian:"巧变",beige:"悲歌",duanchang:"断肠",
   tuntian:"屯田",zaoxian:"凿险",
   zhiji:"志继",jiang:"激昂",hunzi:"魂姿",zhiba:"制霸",xiangle:"享乐",fangquan:"放权",ruoyu:"若愚",
@@ -54,4 +56,8 @@ export const probes:readonly General[]=[
   profile("颜良文丑","群","男",4,"shuangxiong"),
   profile("张郃","魏","男",4,"qiaobian"),
   profile("蔡文姬","群","女",3,"beige","duanchang"),
+  profile("王平","蜀","男",4,"nzry_feijun","nzry_binglve"),
+  profile("陆绩","吴","男",3,"nzry_huaiju","nzry_yili","nzry_zhenglun"),
+  profile("郝昭","魏","男",4,"drlt_zhengu"),
+  profile("诸葛瞻","蜀","男",3,"xinfu_zuilun","xinfu_fuyin"),
 ];

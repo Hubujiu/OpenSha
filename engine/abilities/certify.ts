@@ -1,3 +1,4 @@
+import { pendingFruit,validTokens } from "./tokens.ts";
 import type { Action,Game } from "../model.ts";
 import { checkTransfers,locations } from "../ledger.ts";
 import { lifeCode } from "../codes.ts";
@@ -17,11 +18,16 @@ export function certifyTrial(g:Game,t:Game,a:Action){
     const p=g.players[curse.victim];
     demand(p && p.life!=="dead" && p.general?.name==="蔡文姬" && !p.silenced &&
       t.players[p.seat].life==="dead" && curse.credit!=null && curse.credit!==p.seat &&
-      g.players[curse.credit]?.life!=="dead" && !g.players[curse.credit]?.silenced,"skill loss source");
+      g.players[curse.credit] && g.players[curse.credit].life!=="dead" && !g.players[curse.credit]?.silenced,"skill loss source");
   }
   for(const [i,p] of g.players.entries()) {
     const q=t.players[i];
     demand(p.seat===i && q.seat===i && p.team===q.team && p.general?.name===q.general?.name,"seating");
+    if(q.raided || p.raided){
+      const history=q.raided??[];
+      demand(p.general?.name==="王平" && (p.raided??[]).every((target,j)=>target===history[j]) &&
+        history.every(target=>target!==i && g.players[target]) && new Set(history).size===history.length,"raid history");
+    }
     const old=p.spent??[], used=q.spent??[];
     demand(old.every((skill,i)=>used[i]===skill) && used.length===new Set(used).size,"limited ability reused");
     demand(!!q.silenced===(!!p.silenced || curse?.credit===i) &&
@@ -33,6 +39,8 @@ export function certifyTrial(g:Game,t:Game,a:Action){
     const v=t.changes[i].reduce((v,d)=>trialVitals(v,d,promoted),{hp:p.hp,cap:p.maxHp,life:lifeCode[p.life]});
     demand(q.hp===v.hp && q.maxHp===v.cap && lifeCode[q.life]===v.life,"unexplained health change");
   }
+  if(g.tokens || t.tokens || g.players.some(p=>p.oranges) || t.players.some(p=>p.oranges))
+    demand(validTokens(g,t),"fruit ledger");
   checkTransfers(g,t);
   if(t.result!==null) {
     const sides=[...new Set(t.players.filter(p=>p.life!=="dead").map(p=>p.team))];
@@ -43,9 +51,9 @@ export function certifyTrial(g:Game,t:Game,a:Action){
 /** No prompts, captions, judgments in progress or private hand order
  * cross this verification boundary. Keep all traces out of the bundle. */
 export function trialFrame(g:Game){
-  return {curse:g.deaths[0]?.credit??null,revision:g.revision,actor:g.prompt?.actor??g.players.length,result:code(g),
+  return {tokens:g.tokens??[],pending:pendingFruit(g),curse:g.deaths[0]?.credit??null,revision:g.revision,actor:g.prompt?.actor??g.players.length,result:code(g),
     winners:g.winners,locations:Array.from(locations(g)),seats:g.players.map(p=>({
       team:p.team,name:p.general!.name,hp:p.hp,cap:p.maxHp,life:lifeCode[p.life],
-      silenced:!!p.silenced,captain:g.scenario.training?.captain===p.seat,spent:p.spent??[],changes:g.changes[p.seat],
+      oranges:p.oranges??0,raided:p.raided??[],silenced:!!p.silenced,captain:g.scenario.training?.captain===p.seat,spent:p.spent??[],changes:g.changes[p.seat],
     }))};
 }

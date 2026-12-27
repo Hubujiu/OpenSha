@@ -46,6 +46,7 @@ function begin(g: Game, seat: Seat, extra = false) {
   emit(g, { type: "turn", actor: seat });
   if(g.contest) beginContestTurn(g,p);
   if (!extra) g.stack.push({ kind: "next", after: seat });
+  if(g.scenario.training)g.stack.push({kind:"closeOrders",actor:seat});
   if(g.scenario.training && has(p,"放权"))g.stack.push({kind:"legacy",actor:seat,name:"放权"});
   dispatch(g,{point:"回合结束时",actor:seat});
   if (p.faceDown) {
@@ -215,6 +216,7 @@ export function createGame(scenario: Scenario, seed: number): Game {
     first: 0, draft: null, winners: [], extraTurns: [],
     stack: [], result: null, prompt: null, events: [], sequence: 0,
   };
+  if(scenario.training)for(const p of players)if(has(p,"怀橘"))p.oranges=3;
   prepareDraft(g);
   advance(g);
   if (scenario.identity) checkOpening(project(g));
@@ -227,6 +229,7 @@ export function createGame(scenario: Scenario, seed: number): Game {
 function fork(g: Game): Game {
   return {
     ...g, ruleMarks:[...g.ruleMarks], journal:[], revision: g.revision + 1, prompt: null, changes:g.players.map(()=>[]), edits:g.players.map(()=>[]), modes:[], bonuses:0, transfers:[], ticks:[], deaths:[], initialOrder:[],
+    ...(g.tokens?{tokens:[]}:{}),
     ...(g.contest ? {contest:branchContest(g.contest)} : {}),
     draft: g.draft ? { ...g.draft, order: [...g.draft.order], ...(g.draft.shared?{shared:g.draft.shared.slice()}:{}),
       pool:g.contest ? g.draft.pool.map(p=>p.slice()) : g.draft.pool } : null,

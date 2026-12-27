@@ -1,3 +1,4 @@
+import { protect } from "./abilities/provisions.ts";
 import { queryEvent, resolveQuery, signal } from "./ruleset/core.ts";
 import { dispatch } from "./triggers.ts";
 import { statusChange } from "./status.ts";
@@ -65,6 +66,7 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
     g.turn.flags.push(charged);
     amount++;
   }
+  if(g.scenario.training && amount>0 && protect(g,p))return;
   const absorbed = Math.min(amount, p.shield);
   if (absorbed > 0) {
     statusChange(g,p,"absorb",absorbed);
@@ -88,6 +90,7 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
   }
   if (!amount) return;
   updateVitals(g,p,"damage",amount);
+  if(g.scenario.training && e.source===g.turn.seat)g.turn.harm=(g.turn.harm??0)+amount;
   emit(g, { type: "damage", actor: p.seat, source: e.source, amount, nature: e.nature });
   // The first seat resets immediately. Each remaining seat resets when its
   // own hit resolves, not while somebody else's dying window is open.

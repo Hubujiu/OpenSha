@@ -1,3 +1,4 @@
+import { provisionPhase } from "./provisions.ts";
 import { legacyPhase } from "./awakening.ts";
 import { controlPhase } from "./control.ts";
 import type { DamageEffect,Game,Option,Effect,Player,Use,Phase } from "../model.ts";
@@ -14,6 +15,8 @@ import type { TalentJob } from "./jobs.ts";
 export function specialPhase(g:Game,p:Player,phase:Phase){
   legacyPhase(g,p,phase);
   controlPhase(g,p,phase);
+  provisionPhase(g,p,phase);
+  if(phase==="end" && has(p,"罪论"))g.stack.push({kind:"inquiry",actor:p.seat,name:"罪论"});
   if(phase==="end"){
     if(has(p,"崩坏"))g.stack.push(job(p.seat,"崩坏"));
     if(has(p,"据守"))g.stack.push(job(p.seat,"据守"));

@@ -1,3 +1,6 @@
+import type { FruitChange } from "./abilities/tokens.ts";
+import type { Inquiry } from "./abilities/inquiry.ts";
+import type { Provision } from "./abilities/provisions.ts";
 import type { Maneuver } from "./abilities/maneuvers.ts";
 import type { Receipt } from "./conversions.ts";
 import type { Legacy } from "./abilities/awakening.ts";
@@ -33,6 +36,9 @@ export interface Player {
   partner?: General;
   concealed?: boolean;
   silenced?: boolean;
+  oranges?: number;
+  raided?: readonly Seat[];
+  orders?: readonly {target:Seat;turn:number}[];
   spent?: readonly string[];
   fields?: readonly CardId[];
   hp: number;
@@ -55,6 +61,8 @@ export interface Turn {
   phase: Phase;
   skipped: Phase[];
   compulsory?: number;
+  harm?: number;
+  threw?: boolean;
   scraps?: readonly CardId[];
   attacks: number;
   wine: boolean;
@@ -129,7 +137,7 @@ export type Reply = Extract<Action, { type: "respond" }>;
 
 export type Effect =
   | Economy | Payment | Invasion
-  | Legacy | Maneuver
+  | Legacy | Maneuver | Provision | Inquiry | {kind:"closeOrders";actor:Seat}
   | Control
   | TalentJob
   | ContestEffect
@@ -234,6 +242,7 @@ export interface Game {
   players: Player[];
   edits: Edit[][];
   changes: Delta[][];
+  tokens?: FruitChange[];
   modes: number[];
   bonuses: number;
   transfers: Transfer[];

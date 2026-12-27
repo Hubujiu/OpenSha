@@ -1,3 +1,4 @@
+import { nourished } from "../abilities/provisions.ts";
 import { canGift } from "../ruleset/permissions.ts";
 import { queryEvent,resolveQuery } from "../ruleset/core.ts";
 import type { DamageEffect, Game, Option, Player, Effect, Use } from "../model.ts";
@@ -43,7 +44,10 @@ export function attackBudget(g:Game) {
 }
 export function openingDraw(g:Game) {
   const k=g.scenario.contest;
-  if(g.scenario.training && !g.players[g.turn.seat].silenced && g.players[g.turn.seat].spent?.includes("魂姿"))return g.scenario.drawCount+1;
+  if(g.scenario.training){
+    const p=g.players[g.turn.seat];
+    return g.scenario.drawCount+Number(nourished(g,p))+Number(!p.silenced && !!p.spent?.includes("魂姿"));
+  }
   return g.scenario.drawCount-Number(g.turn.number===1 && k!==undefined && planFor(k).slowStart);
 }
 

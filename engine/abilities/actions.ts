@@ -1,3 +1,4 @@
+import { canRaid } from "./provisions.ts";
 import { challengeLord } from "./awakening.ts";
 import { controls } from "./control.ts";
 import type { Game,Player,Option,Effect,Use } from "../model.ts";
@@ -23,6 +24,7 @@ function recipient(g:Game,p:Player){
 
 export function activeTalents(g:Game,p:Player,out:string[]) {
   controls(g,p,out);
+  if(canRaid(g,p))out.push("飞军");
   if(challengeLord(g,p))out.push("制霸");
   const ready=(name:string)=>has(p,name) && !spent(p,name) && !g.turn.flags.includes(name);
   for(const name of ["驱虎","天义"] as const)if(ready(name) && others(g,p).some(t=>legalDuel(p,t,name)))out.push(name);
@@ -34,6 +36,7 @@ export function activeTalents(g:Game,p:Player,out:string[]) {
 }
 export function startTalent(g:Game,actor:number,name:string) {
   switch(name){
+    case "飞军":g.stack.push({kind:"provision",actor,name});return true;
     case "制霸":{
       const t=challengeLord(g,g.players[actor]);
       if(!t)throw Error("Missing captain");
