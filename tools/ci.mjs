@@ -1,9 +1,10 @@
 import {spawnSync} from "node:child_process";
-import {mkdirSync,readFileSync,writeFileSync} from "node:fs";
+import {mkdirSync,readFileSync,writeFileSync,rmSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 import {join} from "node:path";
 import assert from "node:assert/strict";
 import {plan} from "./ci/plan.mjs";
+import {reportJUnitFailures} from "./ci/junit-failures.mjs";
 
 process.chdir(fileURLToPath(new URL("../",import.meta.url)));
 const node=process.execPath,nsh=process.platform==="win32"?"nsh.exe":"nsh";
@@ -31,6 +32,7 @@ function run(exe,args,log){
   const r=spawnSync(exe,args,{windowsHide:true,encoding:"utf8",timeout:20*60_000,maxBuffer:48*1024*1024});
   const output=(r.stdout??"")+(r.stderr??"");
   writeFileSync(join(out,log+".log"),output);
+  if(log==="headless"&&(r.error||r.status!==0))reportJUnitFailures(join(out,"headless.xml"));
   if(r.error)throw r.error;
   if(r.status!==0){console.error(output.slice(-7000));throw Error(log+" failed ("+(r.status??r.signal)+")");}
   console.log(output.trim().split(/\r?\n/).slice(log==="lean"?-6:-2).join("\n"));
@@ -45,13 +47,14 @@ for(const suite of suites){
     const report=join(out,"headless.xml");
     // NSH has a wall-clock limit per synchronous JS call. Avoid starving
     // a single full-length replay on machines reporting many logical CPUs.
+    rmSync(report,{force:true}); // Do not summarize a stale report on a failed invocation.
     run(nsh,["test","--jobs","4","--junit",report],"headless");
     const xml=readFileSync(report,"utf8");
     assert.ok(xml.includes("<testcase")&&!/<(failure|error|skipped)\b/.test(xml),"Empty or incomplete tests");
     const {cases}=await import("./skill-audit.mjs");
     cases(xml);
     run(node,["tools/ci/audio.mjs"],"audio");
-    run(node,["--test",...cliTests],"cli-tests");
+    run(node,["--test",...cliTests,"tools/ci/junit-failures.test.mjs"],"cli-tests");
   }
   if(suite==="proof"){
     const result=run(node,["tools/verify.mjs"],"lean");
