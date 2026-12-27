@@ -1,4 +1,5 @@
 import {h4b2Target} from "./abilities/kuai.ts";
+import {recordBenxi,benxiClose} from "./abilities/h110-cohort.ts";
 import {markMao} from "./abilities/msgs-2828.ts";
 import {fumanUse} from "./abilities/ma-gift.ts";
 import {jinTao,wuBan} from "./abilities/h109-binding.ts";
@@ -153,6 +154,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
     emit(g,{type:"skill",actor,name:"急袭"});
   if(!prepaid)for (const id of physical) move(g,id,detach(g,owner,id,id===physical[0]),table);
   emit(g, { type: "play", actor, card, target: u.target, as: u.as, extra: u.extra });
+  recordBenxi(g,actor);
   if(g.h109c)fumanUse(g);
   ambushLC(g);
   if(jin)emit(g,{type:"skill",actor,name:"进讨",origin:{
@@ -235,7 +237,7 @@ export function validateTarget(g: Game, use: Use) {
   const { effect: e, counterable } = def(g, use);
   const slash = e.kind === "attack" && e.aim === "other";
   if(g.loyalty && slash)recordTarget(g,use);
-  const armor = slash && item(g, g.players[actor], "weapon") === "青釭剑" ? null : item(g, t, "armor");
+  const armor = (slash && item(g, g.players[actor], "weapon") === "青釭剑") || benxiClose(g,actor) ? null : item(g, t, "armor");
   const material = use.materials ?? [card];
   if ((g.scenario.training && e.kind==="invasion" && blocksRaid(t)) ||
       (armor === "仁王盾" && slash && material.length > 0 && material.every(id => isBlack(printed(g,g.players[actor],id)))) ||
@@ -294,7 +296,7 @@ export function applyCard(g: Game, u: Use) {
         + Number(slash && g.turn.seat === actor && g.turn.flags.includes("裸衣"));
       const strike: Effect = { kind: "attack", source: actor, target: t.seat, card, damage: e.amount + bonus,
         ...(u.h207Id?{h207Id:u.h207Id}:{}),
-        nature: u.element??e.nature, ignoreArmor: slash && weapon === "青釭剑",
+        nature: u.element??e.nature, ignoreArmor: (slash && weapon === "青釭剑") || benxiClose(g,actor),
         needed: (slash && (has(p,"无双") || (g.scenario.training && doubleDodge(p,t))) ? 2 : 1)+Number(!!u.empowered),
         as: u.as, materials: u.materials };
       if(u.insist || slash && u.unanswerable)g.stack.push({kind:"hit",attack:strike});

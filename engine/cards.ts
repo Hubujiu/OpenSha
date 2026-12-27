@@ -1,4 +1,5 @@
 import {h4Heroes} from "./abilities/h4-c26.ts";
+import {cohort,maDai,cohortRiding} from "./abilities/h110-cohort-binding.ts";
 import {wuBan,jinRules} from "./abilities/h109-binding.ts";
 import {ma,maRule,huang} from "./abilities/h207-binding.ts";
 import {pang,riding} from "./abilities/msgs-2200.ts";
@@ -92,6 +93,7 @@ export const standardPilot=(key:string|undefined)=>key==="msgs-3670-classic" ||
   key==="msgs-2973-classic" || key==="msgs-12409-classic";
 export const wuPack=()=>definePack(jinRules);
 export const maPack=()=>definePack([maRule]);
+export const cohortMaPack=()=>definePack([cohortRiding]);
 export const pangPack=()=>definePack([{...riding,requireAll:[...riding.requireAll]}]);
 export function checkScenario(s: Scenario) {
   const count = (n: number, min = 0) => Number.isSafeInteger(n) && n >= min;
@@ -114,6 +116,11 @@ export function checkScenario(s: Scenario) {
     const h4=h4Heroes.find(row=>row.versionKey===h.versionKey);
     if(h4 && (s.seats.length!==5 || s.rulePack!==undefined || h.name!==h4.name || !("revision" in h) || h.revision!==h4.revision || s.id!=="identity-pilot-1-5-"+h4.versionKey))throw Error("Invalid H4 identity pilot");
     if(!pilot && h.versionKey===undefined)continue;
+    const member=cohort.find(x=>x.versionKey===h.versionKey);
+    if(member && (s.seats.length!==5 || s.id!=="identity-pilot-1-5-"+member.versionKey ||
+      h.name!==member.name || !("revision" in h) || h.revision!==member.revision ||
+      s.rulePack!==(member.versionKey===maDai?cohortMaPack():undefined)))
+      throw Error("Invalid H110 cohort identity table");
     if(h.versionKey==="msgs-3986-classic" && (s.seats.length!==5 || s.rulePack!==undefined ||
         s.id!=="identity-pilot-1-5-"+h.versionKey || !("revision" in h) || h.revision!==8133 || h.name!=="马忠"))
       throw Error("Invalid 3986 identity table");

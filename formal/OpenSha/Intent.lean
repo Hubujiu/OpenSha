@@ -221,8 +221,26 @@ def extended (s : Frame) (p : Person) (c : Command) :=
   loyalty s p || multiple s p c.costs || unlimited p c.costs || (s.book.any (·.point == "@cardUsable") && decide (1 < quota s p c.costs)) ||
     (!ordinary s p c.costs && extra s p c)
 
+def benxiCount (s : Frame) (a : Nat) : Nat :=
+  if s.owner == a && (s.people[a]?.map Person.general) == some "msgs-3345-classic" then
+    (s.flags.filter (· == "msgs-3345-classic/sk-3346/use")).length else 0
+
+def benxiNear (s : Frame) (p : Person) (c : Command) : Bool :=
+  p.general == "msgs-3345-classic" && s.actor == s.owner &&
+  (living s).all (fun t => if t == s.actor then true else
+    match s.people[t]? with
+    | none => false
+    | some q =>
+      let seats := living s
+      let i := seats.idxOf s.actor
+      let j := seats.idxOf t
+      let gap := max i j - min i j
+      let horse := p.equipment.any (fun id => Deck.gear id == "offensive" && !c.costs.contains id)
+      let d := Rules.distance.eval [gap,seats.length-gap,bit (q.slots.contains "defensive"),bit horse]
+      max 1 (d - benxiCount s s.actor) == 1)
+
 def targetLimit (s : Frame) (p : Person) (c : Command) : Int :=
-  let base : Nat := if halberd p c then 3 else 1
+  let base : Nat := if halberd p c then 3 else if benxiNear s p c then 2 else 1
   if s.book.any (·.point == "@selectTarget") then
     let e := Ruleset.Signal.mk "@selectTarget" s.actor none (effective c) "基本" base none
     Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length)
@@ -247,7 +265,7 @@ def bounds (s : Frame) (p : Person) (c : Command) :=
 
 def shapeArgs (s : Frame) (p : Person) (c : Command) : List Int :=
   [tag (effective c),c.targets.length,p.hp,p.cap,bit (s.usage.drank && !multiple s p c.costs),s.usage.attacks,
-    bit (extended s p c),bit (halberd p c || s.book.any (·.point == "@selectTarget"))]
+    bit (extended s p c),bit (halberd p c || s.book.any (·.point == "@selectTarget") || benxiNear s p c)]
 
 theorem ordinary_quota (s : Frame) (p : Person) (c : Command)
     (h : s.book.any (·.point == "@cardUsable") = false)
@@ -275,7 +293,8 @@ def distance (s : Frame) (a t : Nat) (p q : Person) (paid : List Nat) : Int :=
     bit horse]
   let e := Ruleset.Signal.mk "@distance" a (some t) "" "" base.toNat none
   let d := Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length) (afterPayment s a p paid) e ⟨1,65535⟩ base
-  if a == s.owner && s.phase == 3 then max 1 (d - s.pilot.range) else d
+  let actual := if a == s.owner && s.phase == 3 then max 1 (d - s.pilot.range) else d
+  if benxiCount s a = 0 then actual else max 1 (actual - benxiCount s a)
 
 def remaining (s : Frame) (t : Nat) (q : Person) (c : Command) :=
   (q.hand.filter (fun id => s.actor != t || !c.costs.contains id)).length

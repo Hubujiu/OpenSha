@@ -1,0 +1,114 @@
+{
+  "versionKey": "msgs-1541-classic",
+  "source": "https://github.com/Hubujiu/OpenSha/blob/da3b046c93cbdc9184cf29f2a3b518b047e21cf1/docs/tasks/hero-bundles/deliveries/msgs-1541.json",
+  "deliverySha256": "9b06a568b23fac477c5361c2e95411943582992fa84244795c461cd0a6ae2325",
+  "sourceRevision": 35819,
+  "mode": "identity-pilot-1-5-msgs-1541-classic",
+  "skills": [
+    "sk-1539",
+    "sk-1540"
+  ],
+  "enabledByDefault": false,
+  "verification": {
+    "identity": "Previous candidate passed native NSH; latest migration pending exact-candidate rerun",
+    "moves": 117,
+    "seeds": [
+      2,
+      2
+    ],
+    "behavior": "Earlier candidate run recorded below; latest migration pending",
+    "runs": [
+      {
+        "key": "msgs-1541-classic",
+        "seed": 2,
+        "decline": 0,
+        "moves": 117,
+        "owner": 2,
+        "result": "反贼",
+        "selected": 1,
+        "skills": 3,
+        "extraTargets": 0,
+        "armorWindows": 0,
+        "ambush": 3,
+        "heart": 2,
+        "heartDamage": 2,
+        "nonHeart": 1,
+        "maxHpReplacement": 1,
+        "privateChoices": 3,
+        "riding": 2,
+        "stale": 117,
+        "foreign": 117,
+        "duplicateTargets": 0,
+        "forgedLedger": 0,
+        "voice": 3,
+        "intro": 1,
+        "resultVoice": 1,
+        "deathVoice": 1,
+        "restoreAtSkill": 1,
+        "declinePolicy": false
+      },
+      {
+        "key": "msgs-1541-classic",
+        "seed": 2,
+        "decline": 6,
+        "moves": 160,
+        "owner": 2,
+        "result": "主忠",
+        "selected": 1,
+        "skills": 0,
+        "extraTargets": 0,
+        "armorWindows": 0,
+        "ambush": 0,
+        "heart": 0,
+        "heartDamage": 0,
+        "nonHeart": 0,
+        "maxHpReplacement": 0,
+        "privateChoices": 6,
+        "riding": 2,
+        "stale": 160,
+        "foreign": 160,
+        "duplicateTargets": 0,
+        "forgedLedger": 0,
+        "voice": 0,
+        "intro": 1,
+        "resultVoice": 1,
+        "deathVoice": 0,
+        "restoreAtSkill": 0,
+        "declinePolicy": true
+      }
+    ],
+    "localTests": "5 contract tests / exact runtime assertions; original I registrations preserved",
+    "lean": "Previous candidate passed full Lean; latest migration pending exact-candidate rerun",
+    "migrationBaseline": "a869c8c4a4686a2a5f13f607f5e65cc2cb94a317",
+    "previousVerifiedCandidate": "404c4f1001a25375e60a0933c086942b2c7a8041",
+    "previousNativeReceipt": "https://github.com/Hubujiu/OpenSha/blob/dc4e0bcc257a4071f100c30670a2db667dbe6e35/docs/tasks/hero-bundles/I3-404c4f1-native-receipt.md"
+  },
+  "accepted": false,
+  "pending": [
+    "native judgment retrial additional seeds / full semantic Lean witness",
+    "Windows NSH/hosted CI",
+    "independent skill and source review",
+    "portrait rights, visual layers/placement",
+    "licensed recordings, native playback and subtitle synchronization",
+    "ranked qualification not documented"
+  ],
+  "acceptance": {
+    "status": "开发中",
+    "displayName": "马岱",
+    "version": "经典",
+    "sourceModes": [
+      "身份"
+    ],
+    "identity": "上一固定候选本地NSH与Lean通过；最新兼容候选待复验，未集成共享I",
+    "ranked": "资料未列排位，关闭",
+    "voice": {
+      "approvedRecording": null,
+      "playback": "未验"
+    },
+    "portrait": {
+      "permission": "未获授权",
+      "assetSha256": null
+    },
+    "independentReview": null
+  }
+}

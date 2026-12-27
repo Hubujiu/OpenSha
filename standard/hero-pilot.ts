@@ -1,3 +1,5 @@
+import {cohort,maDai} from "../engine/abilities/h110-cohort-binding.ts";
+import {cohortMaPack} from "../engine/cards.ts";
 import {trialGeneral,versions} from "../engine/abilities/h108.ts";
 import {wuBan,jinKey} from "../engine/abilities/h109-binding.ts";
 import {wuPack} from "../engine/cards.ts";
@@ -48,6 +50,7 @@ export const pilotRegistry=heroRegistry([
   {versionKey:"msgs-12409-classic",name:"界吴懿",version:"经典"},
   {versionKey:"msgs-2973-classic",name:"界周仓",version:"经典"},
   {versionKey:"msgs-13237-classic",name:"界张嶷",version:"经典"},
+  ...cohort.map(({versionKey,name,version})=>({versionKey,name,version})),
 ]);
 
 const active=new Map<string,readonly string[]>([
@@ -68,6 +71,7 @@ const active=new Map<string,readonly string[]>([
   [zhangNi,rongSkills.map(s=>s.key)],
   [peiXiu.versionKey,atlasSkills.map(s=>s.key)],
   [wangJun.versionKey,fleetSkills.map(s=>s.key)],
+  ...cohort.map(h=>[h.versionKey,h.skills] as const),
 ]);
 
 export const pilotKeys=[...active.keys()];
@@ -79,12 +83,16 @@ function pilotGeneral(versionKey:string):General {
   const spec=pilotRoster.find(h=>h.name===versionKey);
   if(!row || !spec || row.legacyName || !keys || spec.skills.length!==keys.length ||
      spec.skills.some((key,i)=>key!==keys[i]))throw new Error("Unbound identity pilot");
-  const profile=h4Heroes.find(h=>h.versionKey===versionKey)??h109.find(h=>h.versionKey===versionKey)??h108.find(h=>h.versionKey===versionKey);
+  const profile=cohort.find(h=>h.versionKey===versionKey)??h4Heroes.find(h=>h.versionKey===versionKey)??h109.find(h=>h.versionKey===versionKey)??h108.find(h=>h.versionKey===versionKey);
   return {...spec,versionKey,name:row.name,...(profile?{revision:profile.revision}:{})};
 }
 
 export function pilotIdentity(count=5,versionKey:string=wangJun.versionKey,rulePack?:string):Scenario {
   const base=identity(count),config=base.identity!;
+  if(cohort.some(h=>h.versionKey===versionKey)){
+    if(count!==5 || rulePack!==undefined)throw Error("Only standard five-seat H110 cohort");
+    if(versionKey===maDai)rulePack=cohortMaPack();
+  }
   if(standardPilot(versionKey) && rulePack!==undefined)throw Error("Command pilot requires standard rules");
   if(versionKey===wuBan){
     if(count!==5 || rulePack!==undefined)throw Error("Only standard five-seat pilot supported");

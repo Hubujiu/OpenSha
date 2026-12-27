@@ -60,7 +60,7 @@ theorem used_stays_used {s t : Frame} {es : List Entry} (safe : s.Safe)
       have clock := step.clock
       unfold Checks.AdvanceOK at clock
       have same : s.turn = e.next.turn := by omega
-      exact ih step.valid ok (same.symm.trans turn) ((step.extensions.2 same).1 name used active)
+      exact ih step.valid ok (same.symm.trans turn) ((step.extensions.2.1 same).1 name used active)
     · cases ok
 
 theorem active_once {s u : Frame} {f g : Entry} {es : List Entry}
@@ -73,7 +73,7 @@ theorem active_once {s u : Frame} {f g : Entry} {es : List Entry}
   have clock := step.clock
   unfold Checks.AdvanceOK at clock
   have same : s.turn = f.next.turn := by omega
-  have spent := (step.extensions.2 same).2.1 kind custom
+  have spent := (step.extensions.2.1 same).2.1 kind custom
   have used := used_stays_used step.valid path (same.symm.trans turn) custom spent
   apply reject_preserves
   intro next

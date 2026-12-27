@@ -209,11 +209,21 @@ def advances (s t : Frame) (c : Command) : Bool :=
 
 /-- Content remains immutable across commits. A once-per-turn active
 ability cannot be re-enabled by a nested event or a new prompt. -/
+def benxiLedger (s t : Frame) (c : Command) : Bool :=
+  let tag := "msgs-3345-classic/sk-3346/use"
+  let old := (s.flags.filter (· == tag)).length
+  let next := (t.flags.filter (· == tag)).length
+  if s.turn != t.turn || (t.people[t.owner]?.map Person.general) != some "msgs-3345-classic" then next == 0
+  else
+    let used := c.actor == s.owner && (c.kind == 2 || (c.kind == 6 && (s.demand == 4 || s.borrowUse)) ||
+      (c.kind == 0 && s.followUps.contains c.choice))
+    next == old + used.toNat
+
 def Extends (s : Frame) (e : Entry) :=
   e.next.book = s.book ∧ (s.turn = e.next.turn →
     (∀ f ∈ s.flags, f.startsWith "rule#" = true → f ∈ e.next.flags) ∧
     (e.action.kind = 1 → e.action.name.startsWith "rule#" = true → e.action.name ∈ e.next.flags) ∧
-    ∀ m ∈ s.ruleMarks, m ∈ e.next.ruleMarks)
+    ∀ m ∈ s.ruleMarks, m ∈ e.next.ruleMarks) ∧ benxiLedger s e.next e.action = true
 
 instance (s : Frame) (e : Entry) : Decidable (Extends s e) := by
   unfold Extends; infer_instance
