@@ -29,7 +29,8 @@ export function huomoLedger(s:Frame,t:Frame,c:Command){
   const expected=t.turn!==s.turn?[]:c.choice===2658?[...old,budget(c.actor,c.name)]:old;
   if(new Set(old).size!==old.length||now.length!==expected.length||now.some((f,i)=>f!==expected[i]))return false;
   if(s.pilot.huomoActive.length>1||t.pilot.huomoActive.length>1||t.pilot.huomoIssued.length>1||t.pilot.huomoClosed.length>1||s.pilot.huomoResolved.length>1||t.pilot.huomoResolved.length>1)return false;
-  let active:HuomoReceipt|undefined=s.pilot.huomoActive[0],resolved=s.pilot.huomoResolved[0];
+  let active:HuomoReceipt|undefined=s.pilot.huomoActive[0];
+  let resolved:number|undefined=s.pilot.huomoResolved[0];
   if(resolved!==undefined&&(!active||slash(active.name)||resolved!==active.token))return false;
   if(c.choice===2658){
     if(!huomoSource(s,c)||active||t.pilot.huomoIssued.length!==1)return false;
