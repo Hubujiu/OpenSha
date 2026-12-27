@@ -1,4 +1,5 @@
 import {h4Judge} from "./abilities/h4-pilot.ts";
+import {finishAmbush} from "./abilities/h110-cohort.ts";
 import {xyEnvy} from "./abilities/xi-yang.ts";
 import {recordDefense} from "./abilities/loyalty-window.ts";
 import { offerRetrial } from "./abilities/endurance.ts";
@@ -44,6 +45,7 @@ export function transfer(g: Game, use: Use) {
 export function startJudge(g: Game, judge: Judge) {
   const revealed = takeTop(g);
   if (revealed === null) {
+    const ambush=finishAmbush(g,judge,null);if(ambush)g.stack.push(ambush);
     if (judge.reason==="武魂")resolveFate(g,judge.actor,null);
     if (judge.use) {
       emit(g, { type: "judgement", actor: judge.actor, card: judge.use.card, revealed: null, hit: false });
@@ -109,6 +111,7 @@ export function judgeResult(g: Game, judge: Judge, revealed: CardId) {
       target: actor, damage: e.then.amount, nature: e.then.nature, spread: true, card: use.card });
   } else {
     emit(g, { type: "judge", actor, card: revealed, name: reason });
+    const ambush=finishAmbush(g,judge,revealed);if(ambush)after.push(ambush);
     if (reason === "八卦阵" && attack) {
       if(red && g.loyalty)recordDefense(g,attack);
       if (!red) after.push({ kind: "evade", attack });
