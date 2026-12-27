@@ -3,6 +3,7 @@ import {createHash,randomBytes} from 'node:crypto';
 import {readFileSync,mkdirSync,openSync,writeFileSync,fsyncSync,closeSync,renameSync,unlinkSync,rmdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {parseArgs} from 'node:util';
+import {acquireGlobalGuard,sealJournal} from './guard.mjs';
 const sha=x=>createHash('sha256').update(x).digest('hex');
 const full=x=>typeof x==='string'&&/^[a-f0-9]{40}$/.test(x),hash=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
 const text=x=>typeof x==='string'&&x.length>0;
@@ -149,7 +150,7 @@ export function advance(job,state,o,{now=Date.now()}={}){
       s.confirmed={roster:{...point(o.roster),evidenceSha256:r.evidenceSha256},handoff:{...point(o.handoff),evidenceSha256:r.evidenceSha256}};s.pending=null;s.phase='claims-confirmed';s.renewedAt=iso(now);record(s,'coordinator-confirmed-repair',now);return {state:s,action:noEffect('claims-confirmed',{taskId:s.taskId})};
     }
     if(r.kind==='verified-aborted'){
-      check(equal(rowsSorted(o.roster.rows),job.expected.roster)&&equal(rowsSorted(o.handoff.rows),job.expected.handoff),'cannot abort while any claim remains');s.phase='aborted';s.pending=null;record(s,'coordinator-confirmed-abort',now);return {state:s,action:noEffect('aborted',{taskId:s.taskId})};
+      check(equal(rowsSorted(o.roster.rows),job.expected.roster)&&equal(rowsSorted(o.handoff.rows),job.expected.handoff),'cannot abort while any claim remains');s.phase='aborted';s.pending=null;s.abortReceipt={coordinatorConfirmed:true,evidenceSha256:r.evidenceSha256,observedAt:r.observedAt};record(s,'coordinator-confirmed-abort',now);return {state:s,action:noEffect('aborted',{taskId:s.taskId})};
     }
     throw Error('unsupported reconciliation');
   }
@@ -176,7 +177,8 @@ export function journalStep({job,observation,mode,now=Date.now(),journalDir,expe
   check(['simulation','coordination'].includes(mode)&&text(journalDir)&&(expectedStateSha256==='absent'||hash(expectedStateSha256)),'invalid journal parameters');
   const dir=resolve(journalDir),name=job.taskId+'.'+mode+'.dispatch-journal.json',file=resolve(dir,name),lock=file+'.lock';
   check(/^[a-f0-9]{64}\.(simulation|coordination)\.dispatch-journal\.json$/.test(name),'invalid journal file name');
-  mkdirSync(dir,{recursive:true,mode:0o700});
+  const guard=acquireGlobalGuard(dir,name,expectedStateSha256);
+  try{
   try{mkdirSync(lock,{mode:0o700})}catch(e){if(e.code==='EEXIST')throw Error('journal locked; reconcile owner, do not break automatically');throw e;}
   let tmp;
   try{
@@ -191,8 +193,10 @@ export function journalStep({job,observation,mode,now=Date.now(),journalDir,expe
       // no action is returned if the persistence boundary is not reached.
       const dfd=openSync(dir,'r');try{fsyncSync(dfd)}finally{closeSync(dfd)}
     }
+    sealJournal(dir,name,result.state,stateSha256);
     return {schema:'opensha.dispatch-next/1',taskId:job.taskId,journalFile:name,stateSha256,priorStateSha256:priorSha,mode,action:{...result.action,simulationOnly:mode==='simulation',externalExecutionAllowed:false},state:result.state};
   }finally{if(tmp)try{unlinkSync(tmp)}catch{}rmdirSync(lock);}
+  }finally{guard.release();}
 }
 function main(args){
   const {values:v}=parseArgs({args,options:{plan:{type:'string'},'plan-sha256':{type:'string'},claim:{type:'string'},observation:{type:'string'},'journal-dir':{type:'string'},'expected-state-sha256':{type:'string'},mode:{type:'string'},now:{type:'string'}}});
@@ -202,4 +206,4 @@ function main(args){
   const now=v.now?Date.parse(v.now):Date.now();check(Number.isFinite(now),'invalid clock');
   console.log(JSON.stringify(journalStep({job,observation,mode:v.mode,now,journalDir:v['journal-dir'],expectedStateSha256:v['expected-state-sha256']}),null,2));
 }
-if(import.meta.main)try{main(process.argv.slice(2))}catch(e){console.error(e.message);process.exitCode=2;}
+if(import.meta.main)try{main(process.argv.slice(2))}catch(e){if(e.guard)console.log(JSON.stringify(e.guard,null,2));console.error(e.message);process.exitCode=2;}

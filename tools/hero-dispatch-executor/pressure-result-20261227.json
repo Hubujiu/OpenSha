@@ -1,0 +1,1185 @@
+{
+  "schema": "opensha.dispatch-pressure/1",
+  "kind": "offline-simulation-only",
+  "sourceRefs": {
+    "roster": "09523af7da093e94d98c7906faf096faf236aa09",
+    "handoff": "4d5a7f8818a6e0cbc9510f2f4c5373bc1a039a8f",
+    "gate": "cf89f7466c3b8e28fa99640d2edabdfc5f427911",
+    "planner": "a75f45a15aa17ef1f2d25caf551b1ffe9936a247",
+    "executor": "3cd994ee6aa68b71f190896e4f2c79fef9715b99"
+  },
+  "sourceSha256": {
+    "roster": "72b0ab28e76fb8ad24bb718767bd3db46a7f888972cef52b1886d47938ee8357",
+    "handoff": "069d3dc7c8619793ed1530f6879e4057bbfb91f315ad220be2a6cfaa9ad5dbed"
+  },
+  "baseline": {
+    "H1": {
+      "groups": 18,
+      "versions": 29
+    },
+    "H2": {
+      "groups": 10,
+      "versions": 20
+    },
+    "H3": {
+      "groups": 16,
+      "versions": 24
+    },
+    "H4": {
+      "groups": 3,
+      "versions": 4
+    }
+  },
+  "initialLaneProfiles": {
+    "6": {
+      "H1": {
+        "owner": "H1",
+        "claimState": "claimed-batch-13",
+        "maxGroups": 6,
+        "maxVersions": 12
+      },
+      "H2": {
+        "owner": "H2",
+        "claimState": "claimed-batch-11",
+        "maxGroups": 6,
+        "maxVersions": 12
+      },
+      "H3": {
+        "owner": "H3",
+        "claimState": "claimed-batch-06",
+        "maxGroups": 6,
+        "maxVersions": 12
+      }
+    },
+    "9": {
+      "H1": {
+        "owner": "H1",
+        "claimState": "claimed-batch-13",
+        "maxGroups": 9,
+        "maxVersions": 18
+      },
+      "H2": {
+        "owner": "H2",
+        "claimState": "claimed-batch-11",
+        "maxGroups": 9,
+        "maxVersions": 18
+      },
+      "H3": {
+        "owner": "H3",
+        "claimState": "claimed-batch-06",
+        "maxGroups": 9,
+        "maxVersions": 18
+      }
+    }
+  },
+  "actualAdmission": "blocked",
+  "actualWrites": 0,
+  "actualSends": 0,
+  "formalAcceptance": 0,
+  "scenarioNote": "Mock send receipts immediately complete control-path simulation, not development. Real running lane blocks new groups; one coordinator must stop the serial claim loop at any unresolved journal. Timings exclude actual cloud admission, external writes, Agent work and media.",
+  "scenarios": [
+    {
+      "capacity": 6,
+      "first": {
+        "requestedGroupsPerLane": 6,
+        "lanes": {
+          "H1": {
+            "requestedGroups": 6,
+            "selectedGroups": 6,
+            "versions": 6,
+            "deferredVersions": 0,
+            "unfilledGroups": 0
+          },
+          "H2": {
+            "requestedGroups": 6,
+            "selectedGroups": 6,
+            "versions": 12,
+            "deferredVersions": 6,
+            "unfilledGroups": 0
+          },
+          "H3": {
+            "requestedGroups": 6,
+            "selectedGroups": 6,
+            "versions": 12,
+            "deferredVersions": 6,
+            "unfilledGroups": 0
+          }
+        },
+        "groups": 18,
+        "versions": 30,
+        "deferredVersions": 12,
+        "freshPlans": 19,
+        "staleNeighborProposalRejected": true,
+        "mockCAS": 36,
+        "mockSendReceipts": 18,
+        "selection": [
+          {
+            "unitKey": "msgs-3397",
+            "lane": "H1",
+            "taskId": "787b9dfb38dfb349ee0dbc1f79403b9f0d5259c35e3f2143215a1c06bec9ab17",
+            "versionKeys": [
+              "msgs-3397-classic"
+            ],
+            "deferredVersionKeys": []
+          },
+          {
+            "unitKey": "msgs-2890",
+            "lane": "H1",
+            "taskId": "59c27eed7c0bb1068956b9fff2d36320a9d00ea7257a558830f87d99ee23c646",
+            "versionKeys": [
+              "msgs-2890-classic"
+            ],
+            "deferredVersionKeys": []
+          },
+          {
+            "unitKey": "msgs-2584",
+            "lane": "H1",
+            "taskId": "a680072a985517449e85a00c5388d2a9143db5bd929979b219e01b2d44df6b28",
+            "versionKeys": [
+              "msgs-2584-classic"
+            ],
+            "deferredVersionKeys": []
+          },
+          {
+            "unitKey": "msgs-570",
+            "lane": "H1",
+            "taskId": "3c942e4ba9bd608755ced56eff63e5c3daca21bf005d5edb5d46493905eae2ea",
+            "versionKeys": [
+              "msgs-570-classic"
+            ],
+            "deferredVersionKeys": []
+          },
+          {
+            "unitKey": "msgs-3683",
+            "lane": "H1",
+            "taskId": "7f1567a338567892d9a817a5a38c3b22036d22ff7e9dc2784c2f0fcf67b132d5",
+            "versionKeys": [
+              "msgs-3683-classic"
+            ],
+            "deferredVersionKeys": []
+          },
+          {
+            "unitKey": "msgs-1124",
+            "lane": "H1",
+            "taskId": "aa7c700bc765aa1db1151d86aa608eaab071323387734a64dd76883d3db4268e",
+            "versionKeys": [
+              "msgs-1124-classic"
+            ],
+            "deferredVersionKeys": []
+          },
+          {
+            "unitKey": "msgs-236",
+            "lane": "H2",
+            "taskId": "8c92b68e3c20dcee82df1ee5e304084c733eed2c34b642eeee133d20ff48eddf",
+            "versionKeys": [
+              "msgs-236-classic",
+              "msgs-236-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-236-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-1753",
+            "lane": "H2",
+            "taskId": "4c60206d8293e172398dd779f2cf1d6f78566314a8932b5029bd712f503e1685",
+            "versionKeys": [
+              "msgs-1753-classic",
+              "msgs-1753-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-1753-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-1462",
+            "lane": "H2",
+            "taskId": "1afe5941eb23053587c5136bff739b123e3259d817555a7c1336a15ce4e6b214",
+            "versionKeys": [
+              "msgs-1462-classic",
+              "msgs-1462-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-1462-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-1108",
+            "lane": "H2",
+            "taskId": "22f637bbf5287222cd7224f9584ad000d2391707d4b0f1ca562c50ec8fc7c144",
+            "versionKeys": [
+              "msgs-1108-classic",
+              "msgs-1108-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-1108-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-1097",
+            "lane": "H2",
+            "taskId": "a3aaddd235be0ec85ebba2c45f91706a6bbbde7cb71d61a48825c132da8f4373",
+            "versionKeys": [
+              "msgs-1097-classic",
+              "msgs-1097-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-1097-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-1752",
+            "lane": "H2",
+            "taskId": "e38dd0bb39f0c991f3969c4d8eb5a205445e166e5dc59d78c66c5f5133bc0d0f",
+            "versionKeys": [
+              "msgs-1752-classic",
+              "msgs-1752-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-1752-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-2224",
+            "lane": "H3",
+            "taskId": "d5a3b5cc837e2f782b04634d8c413754172f9515f44b23c6ade699cdddb731f6",
+            "versionKeys": [
+              "msgs-2224-classic",
+              "msgs-2224-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-2224-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-1983",
+            "lane": "H3",
+            "taskId": "8bc239ec965883e3b5dbe87d226f42400de5f94d13cd60e0345552219fc35ff5",
+            "versionKeys": [
+              "msgs-1983-classic",
+              "msgs-1983-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-1983-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-2217",
+            "lane": "H3",
+            "taskId": "d6ac61dce8efb54f1d690020d01cf2716de123d9a2e86e8e1764efb75187d7d6",
+            "versionKeys": [
+              "msgs-2217-classic",
+              "msgs-2217-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-2217-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-2161",
+            "lane": "H3",
+            "taskId": "0baa477723fafea64a22221cde680ea1218028900c5410e92a34e6276f03fd7d",
+            "versionKeys": [
+              "msgs-2161-classic",
+              "msgs-2161-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-2161-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-3295",
+            "lane": "H3",
+            "taskId": "83e48f25c702bbb8127e8bb7edfb860d7a97ff8d6556a555d0cf76d705dc3d87",
+            "versionKeys": [
+              "msgs-3295-classic",
+              "msgs-3295-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-3295-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-2800",
+            "lane": "H3",
+            "taskId": "c75a2d2d9edcfc189c13a28eef92e20f20a040900e181052690b592e30dd1aa0",
+            "versionKeys": [
+              "msgs-2800-classic",
+              "msgs-2800-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-2800-guozhan"
+            ]
+          }
+        ],
+        "elapsedMs": 4037
+      },
+      "second": {
+        "requestedGroupsPerLane": 6,
+        "lanes": {
+          "H1": {
+            "requestedGroups": 6,
+            "selectedGroups": 6,
+            "versions": 12,
+            "deferredVersions": 6,
+            "unfilledGroups": 0
+          },
+          "H2": {
+            "requestedGroups": 6,
+            "selectedGroups": 4,
+            "versions": 8,
+            "deferredVersions": 4,
+            "unfilledGroups": 2
+          },
+          "H3": {
+            "requestedGroups": 6,
+            "selectedGroups": 6,
+            "versions": 6,
+            "deferredVersions": 0,
+            "unfilledGroups": 0
+          }
+        },
+        "groups": 16,
+        "versions": 26,
+        "deferredVersions": 10,
+        "freshPlans": 17,
+        "staleNeighborProposalRejected": true,
+        "mockCAS": 32,
+        "mockSendReceipts": 16,
+        "selection": [
+          {
+            "unitKey": "msgs-2488",
+            "lane": "H1",
+            "taskId": "f863cc67bae5a937e7287978ce5435f607c8ac7ca528f7121f9056b2db515922",
+            "versionKeys": [
+              "msgs-2488-classic",
+              "msgs-2488-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-2488-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-501",
+            "lane": "H1",
+            "taskId": "07e7e02fec1f108c7cf8a000202627ef4dba28fbef776bc36b683189f6557058",
+            "versionKeys": [
+              "msgs-501-classic",
+              "msgs-501-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-501-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-3221",
+            "lane": "H1",
+            "taskId": "e1c2c8af00b079105b172458b6b47ca8858c2af09e3d8a94e598375118025cf1",
+            "versionKeys": [
+              "msgs-3221-classic",
+              "msgs-3221-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-3221-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-2410",
+            "lane": "H1",
+            "taskId": "55dcb79b3fef5f9b1098ff352e3e3e49a06072fa307e6e91cdb253fc733c5816",
+            "versionKeys": [
+              "msgs-2410-classic",
+              "msgs-2410-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-2410-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-2391",
+            "lane": "H1",
+            "taskId": "2880752b7a9cbe07e662e0759b768b9bb3592be7b00146d5f9e66e1645b10b49",
+            "versionKeys": [
+              "msgs-2391-classic",
+              "msgs-2391-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-2391-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-1896",
+            "lane": "H2",
+            "taskId": "8c693ad81739290d82c166e8dbb80fb272028eb2d0bd6bec60ae39c3c252b18e",
+            "versionKeys": [
+              "msgs-1896-classic",
+              "msgs-1896-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-1896-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-12598",
+            "lane": "H2",
+            "taskId": "7cf80ed74294bc77833b37e773b2d8aeca8976eaee0716f1b2070d662b6d3d70",
+            "versionKeys": [
+              "msgs-12598-classic",
+              "msgs-12598-peak"
+            ],
+            "deferredVersionKeys": [
+              "msgs-12598-peak"
+            ]
+          },
+          {
+            "unitKey": "msgs-1144",
+            "lane": "H2",
+            "taskId": "a263cd4ba4eca5bf98c345960ec790bfa606923c860e7d6643937c969ec601de",
+            "versionKeys": [
+              "msgs-1144-classic",
+              "msgs-1144-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-1144-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-1963",
+            "lane": "H2",
+            "taskId": "6d2762386f2d893a03de84619c00d8db3bb075a6088a0fef18b76ad5bd23afa4",
+            "versionKeys": [
+              "msgs-1963-classic",
+              "msgs-1963-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-1963-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-1869",
+            "lane": "H3",
+            "taskId": "2e0521df85208ec22d7fb960bf7d2bfe2a9986d884dd85d0713fd28e2a6b1bbf",
+            "versionKeys": [
+              "msgs-1869-classic"
+            ],
+            "deferredVersionKeys": []
+          },
+          {
+            "unitKey": "msgs-2869",
+            "lane": "H3",
+            "taskId": "b173dfd7588a83ecd364d9f1b871607f952c525339ce64bf228caf61156dc432",
+            "versionKeys": [
+              "msgs-2869-classic"
+            ],
+            "deferredVersionKeys": []
+          },
+          {
+            "unitKey": "msgs-1096",
+            "lane": "H3",
+            "taskId": "bdc097f59b9a60372a7ba3ae6a44736a57392a01f65f3d6ea1a51c91010c017c",
+            "versionKeys": [
+              "msgs-1096-classic"
+            ],
+            "deferredVersionKeys": []
+          },
+          {
+            "unitKey": "msgs-2614",
+            "lane": "H3",
+            "taskId": "d296a57a28d214d1c8e95f34945c8a477a2546e52f76547b64a4f4bf6323ba07",
+            "versionKeys": [
+              "msgs-2614-classic"
+            ],
+            "deferredVersionKeys": []
+          },
+          {
+            "unitKey": "msgs-3558",
+            "lane": "H3",
+            "taskId": "a159c5919ccd5b5734e06cc9599c3950f9c0267c87f77a2ef82c3bca79cd6c7e",
+            "versionKeys": [
+              "msgs-3558-classic"
+            ],
+            "deferredVersionKeys": []
+          },
+          {
+            "unitKey": "msgs-1041",
+            "lane": "H1",
+            "taskId": "d81bb8090f5db14eb7dda6259c63fe573f34ade4e39e18fab9e380ff4a6d4a39",
+            "versionKeys": [
+              "msgs-1041-classic",
+              "msgs-1041-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-1041-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-3547",
+            "lane": "H3",
+            "taskId": "cc62fc3ee7e1a86e84560b44fdb568d903b2b27308902c9be2afde3b3786b8c3",
+            "versionKeys": [
+              "msgs-3547-classic"
+            ],
+            "deferredVersionKeys": []
+          }
+        ],
+        "elapsedMs": 1732
+      },
+      "totalMockCAS": 68,
+      "totalMockSends": 34,
+      "remainingCandidates": [
+        {
+          "unitKey": "msgs-14060",
+          "lane": "H1"
+        },
+        {
+          "unitKey": "msgs-13417",
+          "lane": "H1"
+        },
+        {
+          "unitKey": "msgs-3971",
+          "lane": "H1"
+        },
+        {
+          "unitKey": "msgs-3349",
+          "lane": "H1"
+        },
+        {
+          "unitKey": "msgs-1103",
+          "lane": "H1"
+        },
+        {
+          "unitKey": "msgs-498",
+          "lane": "H1"
+        },
+        {
+          "unitKey": "msgs-967",
+          "lane": "H3"
+        },
+        {
+          "unitKey": "msgs-1588",
+          "lane": "H3"
+        },
+        {
+          "unitKey": "msgs-16397",
+          "lane": "H3"
+        },
+        {
+          "unitKey": "msgs-3240",
+          "lane": "H3"
+        },
+        {
+          "unitKey": "msgs-2273",
+          "lane": "H4"
+        },
+        {
+          "unitKey": "msgs-16150",
+          "lane": "H4"
+        },
+        {
+          "unitKey": "msgs-13603",
+          "lane": "H4"
+        }
+      ]
+    },
+    {
+      "capacity": 9,
+      "first": {
+        "requestedGroupsPerLane": 9,
+        "lanes": {
+          "H1": {
+            "requestedGroups": 9,
+            "selectedGroups": 9,
+            "versions": 12,
+            "deferredVersions": 3,
+            "unfilledGroups": 0
+          },
+          "H2": {
+            "requestedGroups": 9,
+            "selectedGroups": 9,
+            "versions": 18,
+            "deferredVersions": 9,
+            "unfilledGroups": 0
+          },
+          "H3": {
+            "requestedGroups": 9,
+            "selectedGroups": 9,
+            "versions": 15,
+            "deferredVersions": 6,
+            "unfilledGroups": 0
+          }
+        },
+        "groups": 27,
+        "versions": 45,
+        "deferredVersions": 18,
+        "freshPlans": 28,
+        "staleNeighborProposalRejected": true,
+        "mockCAS": 54,
+        "mockSendReceipts": 27,
+        "selection": [
+          {
+            "unitKey": "msgs-3397",
+            "lane": "H1",
+            "taskId": "787b9dfb38dfb349ee0dbc1f79403b9f0d5259c35e3f2143215a1c06bec9ab17",
+            "versionKeys": [
+              "msgs-3397-classic"
+            ],
+            "deferredVersionKeys": []
+          },
+          {
+            "unitKey": "msgs-2890",
+            "lane": "H1",
+            "taskId": "59c27eed7c0bb1068956b9fff2d36320a9d00ea7257a558830f87d99ee23c646",
+            "versionKeys": [
+              "msgs-2890-classic"
+            ],
+            "deferredVersionKeys": []
+          },
+          {
+            "unitKey": "msgs-2584",
+            "lane": "H1",
+            "taskId": "a680072a985517449e85a00c5388d2a9143db5bd929979b219e01b2d44df6b28",
+            "versionKeys": [
+              "msgs-2584-classic"
+            ],
+            "deferredVersionKeys": []
+          },
+          {
+            "unitKey": "msgs-570",
+            "lane": "H1",
+            "taskId": "3c942e4ba9bd608755ced56eff63e5c3daca21bf005d5edb5d46493905eae2ea",
+            "versionKeys": [
+              "msgs-570-classic"
+            ],
+            "deferredVersionKeys": []
+          },
+          {
+            "unitKey": "msgs-3683",
+            "lane": "H1",
+            "taskId": "7f1567a338567892d9a817a5a38c3b22036d22ff7e9dc2784c2f0fcf67b132d5",
+            "versionKeys": [
+              "msgs-3683-classic"
+            ],
+            "deferredVersionKeys": []
+          },
+          {
+            "unitKey": "msgs-1124",
+            "lane": "H1",
+            "taskId": "aa7c700bc765aa1db1151d86aa608eaab071323387734a64dd76883d3db4268e",
+            "versionKeys": [
+              "msgs-1124-classic"
+            ],
+            "deferredVersionKeys": []
+          },
+          {
+            "unitKey": "msgs-236",
+            "lane": "H2",
+            "taskId": "8c92b68e3c20dcee82df1ee5e304084c733eed2c34b642eeee133d20ff48eddf",
+            "versionKeys": [
+              "msgs-236-classic",
+              "msgs-236-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-236-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-1753",
+            "lane": "H2",
+            "taskId": "4c60206d8293e172398dd779f2cf1d6f78566314a8932b5029bd712f503e1685",
+            "versionKeys": [
+              "msgs-1753-classic",
+              "msgs-1753-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-1753-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-1462",
+            "lane": "H2",
+            "taskId": "1afe5941eb23053587c5136bff739b123e3259d817555a7c1336a15ce4e6b214",
+            "versionKeys": [
+              "msgs-1462-classic",
+              "msgs-1462-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-1462-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-1108",
+            "lane": "H2",
+            "taskId": "22f637bbf5287222cd7224f9584ad000d2391707d4b0f1ca562c50ec8fc7c144",
+            "versionKeys": [
+              "msgs-1108-classic",
+              "msgs-1108-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-1108-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-1097",
+            "lane": "H2",
+            "taskId": "a3aaddd235be0ec85ebba2c45f91706a6bbbde7cb71d61a48825c132da8f4373",
+            "versionKeys": [
+              "msgs-1097-classic",
+              "msgs-1097-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-1097-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-1752",
+            "lane": "H2",
+            "taskId": "e38dd0bb39f0c991f3969c4d8eb5a205445e166e5dc59d78c66c5f5133bc0d0f",
+            "versionKeys": [
+              "msgs-1752-classic",
+              "msgs-1752-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-1752-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-2224",
+            "lane": "H3",
+            "taskId": "d5a3b5cc837e2f782b04634d8c413754172f9515f44b23c6ade699cdddb731f6",
+            "versionKeys": [
+              "msgs-2224-classic",
+              "msgs-2224-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-2224-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-1983",
+            "lane": "H3",
+            "taskId": "8bc239ec965883e3b5dbe87d226f42400de5f94d13cd60e0345552219fc35ff5",
+            "versionKeys": [
+              "msgs-1983-classic",
+              "msgs-1983-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-1983-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-2217",
+            "lane": "H3",
+            "taskId": "d6ac61dce8efb54f1d690020d01cf2716de123d9a2e86e8e1764efb75187d7d6",
+            "versionKeys": [
+              "msgs-2217-classic",
+              "msgs-2217-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-2217-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-2161",
+            "lane": "H3",
+            "taskId": "0baa477723fafea64a22221cde680ea1218028900c5410e92a34e6276f03fd7d",
+            "versionKeys": [
+              "msgs-2161-classic",
+              "msgs-2161-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-2161-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-3295",
+            "lane": "H3",
+            "taskId": "83e48f25c702bbb8127e8bb7edfb860d7a97ff8d6556a555d0cf76d705dc3d87",
+            "versionKeys": [
+              "msgs-3295-classic",
+              "msgs-3295-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-3295-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-2488",
+            "lane": "H1",
+            "taskId": "f863cc67bae5a937e7287978ce5435f607c8ac7ca528f7121f9056b2db515922",
+            "versionKeys": [
+              "msgs-2488-classic",
+              "msgs-2488-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-2488-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-501",
+            "lane": "H1",
+            "taskId": "07e7e02fec1f108c7cf8a000202627ef4dba28fbef776bc36b683189f6557058",
+            "versionKeys": [
+              "msgs-501-classic",
+              "msgs-501-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-501-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-3221",
+            "lane": "H1",
+            "taskId": "e1c2c8af00b079105b172458b6b47ca8858c2af09e3d8a94e598375118025cf1",
+            "versionKeys": [
+              "msgs-3221-classic",
+              "msgs-3221-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-3221-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-1896",
+            "lane": "H2",
+            "taskId": "8c693ad81739290d82c166e8dbb80fb272028eb2d0bd6bec60ae39c3c252b18e",
+            "versionKeys": [
+              "msgs-1896-classic",
+              "msgs-1896-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-1896-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-12598",
+            "lane": "H2",
+            "taskId": "7cf80ed74294bc77833b37e773b2d8aeca8976eaee0716f1b2070d662b6d3d70",
+            "versionKeys": [
+              "msgs-12598-classic",
+              "msgs-12598-peak"
+            ],
+            "deferredVersionKeys": [
+              "msgs-12598-peak"
+            ]
+          },
+          {
+            "unitKey": "msgs-1144",
+            "lane": "H2",
+            "taskId": "a263cd4ba4eca5bf98c345960ec790bfa606923c860e7d6643937c969ec601de",
+            "versionKeys": [
+              "msgs-1144-classic",
+              "msgs-1144-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-1144-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-2800",
+            "lane": "H3",
+            "taskId": "c75a2d2d9edcfc189c13a28eef92e20f20a040900e181052690b592e30dd1aa0",
+            "versionKeys": [
+              "msgs-2800-classic",
+              "msgs-2800-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-2800-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-1869",
+            "lane": "H3",
+            "taskId": "2e0521df85208ec22d7fb960bf7d2bfe2a9986d884dd85d0713fd28e2a6b1bbf",
+            "versionKeys": [
+              "msgs-1869-classic"
+            ],
+            "deferredVersionKeys": []
+          },
+          {
+            "unitKey": "msgs-2869",
+            "lane": "H3",
+            "taskId": "b173dfd7588a83ecd364d9f1b871607f952c525339ce64bf228caf61156dc432",
+            "versionKeys": [
+              "msgs-2869-classic"
+            ],
+            "deferredVersionKeys": []
+          },
+          {
+            "unitKey": "msgs-1096",
+            "lane": "H3",
+            "taskId": "bdc097f59b9a60372a7ba3ae6a44736a57392a01f65f3d6ea1a51c91010c017c",
+            "versionKeys": [
+              "msgs-1096-classic"
+            ],
+            "deferredVersionKeys": []
+          }
+        ],
+        "elapsedMs": 2771
+      },
+      "second": {
+        "requestedGroupsPerLane": 9,
+        "lanes": {
+          "H1": {
+            "requestedGroups": 9,
+            "selectedGroups": 9,
+            "versions": 17,
+            "deferredVersions": 8,
+            "unfilledGroups": 0
+          },
+          "H2": {
+            "requestedGroups": 9,
+            "selectedGroups": 1,
+            "versions": 2,
+            "deferredVersions": 1,
+            "unfilledGroups": 8
+          },
+          "H3": {
+            "requestedGroups": 9,
+            "selectedGroups": 7,
+            "versions": 9,
+            "deferredVersions": 2,
+            "unfilledGroups": 2
+          }
+        },
+        "groups": 17,
+        "versions": 28,
+        "deferredVersions": 11,
+        "freshPlans": 18,
+        "staleNeighborProposalRejected": true,
+        "mockCAS": 34,
+        "mockSendReceipts": 17,
+        "selection": [
+          {
+            "unitKey": "msgs-2410",
+            "lane": "H1",
+            "taskId": "55dcb79b3fef5f9b1098ff352e3e3e49a06072fa307e6e91cdb253fc733c5816",
+            "versionKeys": [
+              "msgs-2410-classic",
+              "msgs-2410-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-2410-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-2391",
+            "lane": "H1",
+            "taskId": "2880752b7a9cbe07e662e0759b768b9bb3592be7b00146d5f9e66e1645b10b49",
+            "versionKeys": [
+              "msgs-2391-classic",
+              "msgs-2391-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-2391-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-1963",
+            "lane": "H2",
+            "taskId": "6d2762386f2d893a03de84619c00d8db3bb075a6088a0fef18b76ad5bd23afa4",
+            "versionKeys": [
+              "msgs-1963-classic",
+              "msgs-1963-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-1963-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-2614",
+            "lane": "H3",
+            "taskId": "d296a57a28d214d1c8e95f34945c8a477a2546e52f76547b64a4f4bf6323ba07",
+            "versionKeys": [
+              "msgs-2614-classic"
+            ],
+            "deferredVersionKeys": []
+          },
+          {
+            "unitKey": "msgs-3558",
+            "lane": "H3",
+            "taskId": "a159c5919ccd5b5734e06cc9599c3950f9c0267c87f77a2ef82c3bca79cd6c7e",
+            "versionKeys": [
+              "msgs-3558-classic"
+            ],
+            "deferredVersionKeys": []
+          },
+          {
+            "unitKey": "msgs-1041",
+            "lane": "H1",
+            "taskId": "d81bb8090f5db14eb7dda6259c63fe573f34ade4e39e18fab9e380ff4a6d4a39",
+            "versionKeys": [
+              "msgs-1041-classic",
+              "msgs-1041-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-1041-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-14060",
+            "lane": "H1",
+            "taskId": "041cc43d40ee58793d60f0c1236315545707c78d30f3b53c65ce064831e02cbd",
+            "versionKeys": [
+              "msgs-14060-classic"
+            ],
+            "deferredVersionKeys": []
+          },
+          {
+            "unitKey": "msgs-13417",
+            "lane": "H1",
+            "taskId": "8a7b4b6285598e81966d3745c29d240ec6e0ab651e77091c6bf37998d180fd7c",
+            "versionKeys": [
+              "msgs-13417-classic",
+              "msgs-13417-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-13417-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-3971",
+            "lane": "H1",
+            "taskId": "e68f410ee540fdc28227e6e2b2938de96a51dca95fd82018d78e1573299cbe2f",
+            "versionKeys": [
+              "msgs-3971-classic",
+              "msgs-3971-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-3971-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-3349",
+            "lane": "H1",
+            "taskId": "1852fb5748032a713ff8625333b7cdf514a63749cf9b9cb4fc91487b8fd4c956",
+            "versionKeys": [
+              "msgs-3349-classic",
+              "msgs-3349-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-3349-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-1103",
+            "lane": "H1",
+            "taskId": "3735313755b3d3e6ba7acebe920afca8aa7c14873bc360c467c5e4213c55d254",
+            "versionKeys": [
+              "msgs-1103-classic",
+              "msgs-1103-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-1103-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-498",
+            "lane": "H1",
+            "taskId": "e72a3b6f2802d61175b27d08973aaa398194a2f1cf98b030fef86a65cc2ddbc1",
+            "versionKeys": [
+              "msgs-498-classic",
+              "msgs-498-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-498-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-3547",
+            "lane": "H3",
+            "taskId": "cc62fc3ee7e1a86e84560b44fdb568d903b2b27308902c9be2afde3b3786b8c3",
+            "versionKeys": [
+              "msgs-3547-classic"
+            ],
+            "deferredVersionKeys": []
+          },
+          {
+            "unitKey": "msgs-967",
+            "lane": "H3",
+            "taskId": "8d5618d4f954a295d51a599005ee64b7723a2e596598120329404a1f7da94d36",
+            "versionKeys": [
+              "msgs-967-classic",
+              "msgs-967-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-967-guozhan"
+            ]
+          },
+          {
+            "unitKey": "msgs-1588",
+            "lane": "H3",
+            "taskId": "3fde43b6d9a7aa507c3a0ceafaabecd67050cdaf63ac4dbcf4b517e60033fb61",
+            "versionKeys": [
+              "msgs-1588-classic"
+            ],
+            "deferredVersionKeys": []
+          },
+          {
+            "unitKey": "msgs-16397",
+            "lane": "H3",
+            "taskId": "1d3ae69b57efd56d6c3b2807cbd5791e4fcdfb0562e0900f84e7a905ebe9376f",
+            "versionKeys": [
+              "msgs-16397-classic"
+            ],
+            "deferredVersionKeys": []
+          },
+          {
+            "unitKey": "msgs-3240",
+            "lane": "H3",
+            "taskId": "3d35c47f3439b35ca2e05137f611499830568db4b1676b38bfa1cacb9d759be3",
+            "versionKeys": [
+              "msgs-3240-classic",
+              "msgs-3240-guozhan"
+            ],
+            "deferredVersionKeys": [
+              "msgs-3240-guozhan"
+            ]
+          }
+        ],
+        "elapsedMs": 1747
+      },
+      "totalMockCAS": 88,
+      "totalMockSends": 44,
+      "remainingCandidates": [
+        {
+          "unitKey": "msgs-2273",
+          "lane": "H4"
+        },
+        {
+          "unitKey": "msgs-16150",
+          "lane": "H4"
+        },
+        {
+          "unitKey": "msgs-13603",
+          "lane": "H4"
+        }
+      ]
+    }
+  ],
+  "faults": {
+    "secondCAS": {
+      "phase": "needs-reconciliation",
+      "reason": "handoff-cas-failed-or-readback-mismatch",
+      "completedMockWrites": 1,
+      "mockSends": 0,
+      "priorUnitExcludedFromReplan": true,
+      "otherGroupsStillProspective": 18,
+      "globalCoordinatorMustStop": true
+    },
+    "sendUnknown": {
+      "phase": "needs-reconciliation",
+      "reason": "send-timeout-unknown",
+      "issuedMockSendProposals": 1,
+      "confirmedSendReceipts": 0,
+      "retryProposals": 0,
+      "priorUnitExcludedFromReplan": true,
+      "actionId": "a611e4a7305d95ecafb5da83053acb3ee1aeebef785bb4963ffc5d335c23eac1",
+      "globalCoordinatorMustStop": true
+    },
+    "activeLaneBarrier": {
+      "lane": "H1",
+      "newProposals": 0,
+      "existingWorkPreserved": true
+    }
+  }
+}
