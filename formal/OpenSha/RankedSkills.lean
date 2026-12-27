@@ -217,12 +217,37 @@ def guojiaCheck (s : Frame) (e : Entry) :=
       (if s.pilot.tag == "h4Gift1" then t.pilot.tag != "h4Gift0" && t.pilot.tag != "h4Gift1"
        else t.pilot.tag != "h4Gift0")
 
+def dianCheck (s : Frame) (e : Entry) :=
+  if s.pilot.tag != "h4Assault" then true else
+  let t := e.next
+  let c := e.action
+  match s.people[s.actor]? with
+  | none => false
+  | some p =>
+    let options : List (Option Nat × Nat) := ([none] ++ ((p.hand ++ p.equipment).filter (fun id => Deck.gear id == "weapon")).map some).flatMap fun (card : Option Nat) =>
+      let paid := card.toList
+      (List.range s.people.length).filterMap fun seat => do
+        let q : Person ← s.people[seat]?
+        guard (seat != s.actor && q.life == 0 && !s.flags.contains ("msgs-1065-classic/sk-4656-" ++ toString seat) &&
+          decide (Intent.distance s s.actor seat p q paid ≤ Intent.reach s s.actor p paid))
+        return (card,seat)
+    p.general == "msgs-1065-classic" && p.life == 0 && s.actor == s.owner && s.phase == 3 && s.prompt == 2 && c.kind == 0 && c.actor == s.actor &&
+    s.count == options.length+1 &&
+    match options[c.choice]? with
+    | none => t.flags == s.flags && t.people[s.actor]?.any (fun (q : Person) => q.changes.isEmpty)
+    | some (card,seat) =>
+      t.flags.contains ("msgs-1065-classic/sk-4656-" ++ toString seat) &&
+      t.people[seat]?.any (fun (q : Person) => q.changes.any (fun d => d.kind == 0 && d.amount == 1)) &&
+      (match card with
+      | none => t.people[s.actor]?.any (fun (q : Person) => q.changes.any (fun d => d.kind == 1 && d.amount == 1))
+      | some id => t.transfers.any (fun m => m.id == id && m.dst == 1 && (m.src == 3+4*s.actor || m.src == 4+4*s.actor)))
+
 def aligned (s : Frame) : List Entry → List Contest.Replay.Step → Bool
   | [], [] => true
   | e :: es, t :: ts =>
     e.action.actor == t.actor && e.action.stamp == t.stamp &&
     (if s.prompt == 1 then t.pick == some e.action.choice else t.pick.isNone) &&
-    Kernel.authorizes s e.action && e.next.transfers == t.moves && slashDisposition s e && guojiaCheck s e &&
+    Kernel.authorizes s e.action && e.next.transfers == t.moves && slashDisposition s e && guojiaCheck s e && dianCheck s e &&
     t.moves.all (fun m => !(m.src == 1 && Routing.kind m.dst == 3) ||
       -- PilotReplay.selection separately binds every dodge to the preceding
       -- physical response ticket, ballot index and eligible recipient.
