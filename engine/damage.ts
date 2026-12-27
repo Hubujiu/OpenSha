@@ -136,6 +136,7 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
   if(g.scenario.training)(g.hits??=[]).push({source:e.source,target:p.seat,amount});
   if(g.scenario.training && e.source===g.turn.seat)g.turn.harm=(g.turn.harm??0)+amount;
   emit(g, { type: "damage", actor: p.seat, source: e.source, amount, nature: e.nature });
+  const yangSeq=g.scenario.id==="identity-pilot-1-5-msgs-3664-classic"&&p.general?.versionKey==="msgs-3664-classic"?g.sequence:undefined;
   xyHit(g,g.events.at(-1)!);
   // The first seat resets immediately. Each remaining seat resets when its
   // own hit resolves, not while somebody else's dying window is open.
@@ -151,7 +152,7 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
   if(g.scenario.training && e.counsel && e.source!=null && p.hp<=0)
     g.stack.push({kind:"counsel",actor:e.source,name:"赏功",target:p.seat});
   dzAfter(g,e,amount);
-  g.stack.push({ kind: "afterDamage", actor: p.seat, source: e.source, amount, card: e.card, materials: e.materials,...(mouTicket===undefined?{}:{mouTicket}) });
+  g.stack.push({ kind: "afterDamage", actor: p.seat, source: e.source, amount, card: e.card, materials: e.materials,...(yangSeq===undefined?{}:{yangSeq}),...(mouTicket===undefined?{}:{mouTicket}) });
   if(g.contest) contestDamage(g,p,e.source,amount);
   if(g.scenario.training){damageTraits(g,e,amount);wounded(g,e,amount)}
   trace(g, { point: "扣减体力后", actor: p.seat, target: e.source, card: e.card, amount, nature: e.nature });

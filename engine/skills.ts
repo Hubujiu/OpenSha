@@ -1,3 +1,4 @@
+import {offerYangBorrow} from "./abilities/h2-yang-borrow.ts";
 import {activateHannan} from "./abilities/h2-yang-compare.ts";
 import {activateChen} from "./abilities/h4b-chen.ts";
 import {activateSunLiu} from "./abilities/h4c-sun-liu.ts";
@@ -152,6 +153,7 @@ export function afterDamage(g: Game, e: Extract<Effect, { kind: "afterDamage" }>
     // only after the previous choice (and all its consequences) settles.
     for(const reaction of ["刚烈","反馈","遗计","奸雄"] as const)
       if(has(p,reaction))g.stack.push({...e,reaction});
+    offerYangBorrow(g,e);
     return;
   }
   if (p.life !== "alive") return;
