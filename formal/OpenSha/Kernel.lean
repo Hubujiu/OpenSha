@@ -139,8 +139,12 @@ def scheduled (s t : Frame) : Bool :=
 def activeCards (s t : Frame) :=
   s.resolving ++ (t.transfers.filter (fun m => m.dst == 2)).map Routing.Move.id
 
+def extraReceipts (c : Command) : List Conversions.Receipt :=
+  if (c.kind == 2 || c.kind == 6) && c.choice == 2469 && c.costs.length == 2
+    then Yizan.receipts c else []
+
 def inUse (s : Frame) (c : Command) :=
-  s.receipts ++ Conversions.issue c.kind c.name c.costs
+  (s.receipts ++ extraReceipts c) ++ Conversions.issue c.kind c.name c.costs
 
 def statusMatches (rs : List Conversions.Receipt) (cards : List Nat) (p q : Person) :=
   (Status.run rs cards p.status q.edits).map (Status.final q.life) == some q.status
@@ -198,7 +202,7 @@ def accepts (s : Frame) (e : Entry) : Bool :=
   Intent.debitOK s e.next e.action && Inventory.paid s e.next e.action && advances s e.next e.action &&
   decide (Closing.Required s e.next e.action) && decide (Closing.Remembers s e.next e.action) &&
   Verdict.check s e.next && e.next.check && decide (Extends s e) && decide (Issued s e) &&
-  decide (e.next.receipts = Conversions.advance s.receipts e.action.kind e.action.name e.action.costs e.next.transfers)
+  decide (e.next.receipts = Conversions.advance (s.receipts ++ extraReceipts e.action) e.action.kind e.action.name e.action.costs e.next.transfers)
 
 def commit (s : Frame) (e : Entry) : Frame := if accepts s e then e.next else s
 
@@ -225,7 +229,7 @@ structure Transition (s : Frame) (e : Entry) : Prop where
   valid : e.next.Safe
   extensions : Extends s e
   issued : Issued s e
-  converts : e.next.receipts = Conversions.advance s.receipts e.action.kind e.action.name e.action.costs e.next.transfers
+  converts : e.next.receipts = Conversions.advance (s.receipts ++ extraReceipts e.action) e.action.kind e.action.name e.action.costs e.next.transfers
 
 theorem accepts_iff (s : Frame) (e : Entry) : accepts s e = true ↔ Transition s e := by
   simp only [accepts, advances, Bool.and_eq_true, authorizes_iff, Selection.check_iff, Inventory.paid_iff,deckOrder_iff, decide_eq_true_eq, advance_iff,

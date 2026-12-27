@@ -310,6 +310,7 @@ export type EventData =
 export type GameEvent = EventData & { seq: number; turn: number };
 
 export interface Game {
+  h108c?:import("./abilities/h108c.ts").State;
   h207?:import("./abilities/h207.ts").Window;
   raid?:import("./abilities/raid-window.ts").RaidState;
   guo?:import("./abilities/msgs-17464.ts").GuoState;

@@ -140,6 +140,8 @@ structure Death where
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
 structure Pilot where
+  yizan : Nat := 0
+  longyuan : Bool := false
   tag : String := ""
   shown : Nat := 0
   spent : Bool := false

@@ -3,7 +3,7 @@ import {exactSeat} from "./h108.ts";
 // checkpoints. Never serialize this extension into a public perspective.
 import type {Action,DamageEffect,Game} from "../model.ts";
 import {isBlack} from "../cards.ts";
-import {declarations,legalActions,responses,sameAction} from "../rules.ts";
+import {playChoices,legalActions,responses,sameAction} from "../rules.ts";
 import {canGift} from "../ruleset/permissions.ts";
 import {deck,gear,hand,move,processCard,receive,table} from "../movement.ts";
 import {detach,draw,emit,remove} from "../zones.ts";
@@ -18,7 +18,7 @@ export const h108c=[
   {versionKey:"msgs-2481-classic",revision:39112,hp:3,maxHp:3,skills:{"祈禳":"sk-2482","羽化":"sk-2483"}},
   {versionKey:"msgs-2468-classic",revision:24282,hp:4,maxHp:4,skills:{"翊赞":"sk-2469","龙渊":"sk-2470"}},
 ] as const;
-type State={owner:number;versionKey:string;matchId:string;uses:number;awake:boolean;prayed?:string;marked:number[]};
+export type State={owner:number;versionKey:string;matchId:string;uses:number;awake:boolean;prayed?:string;marked:number[]};
 type Trial=Game & {h108c?:State};
 export function bindC(g:Trial,owner:number,versionKey:string,matchId:string){
   if(!exactSeat(g,owner,versionKey) || g.h108c || g.result || g.draft || g.scenario.contest || (!g.scenario.identity && !g.scenario.training) ||
@@ -155,31 +155,49 @@ export function preventSlash(g:Trial,hit:DamageEffect){
   return true;
 }
 
+const via="msgs-2468-classic/sk-2469";
+export function startYizan(g:Game){
+  if(!g.scenario.identity || g.h108c)return;
+  const p=g.players.find(p=>p.general?.versionKey==="msgs-2468-classic");
+  if(p && !bindC(g,p.seat,"msgs-2468-classic",g.scenario.id))throw Error("Unbound 翊赞");
+}
+
+export function recordYizan(g:Game,actor:number){
+  const s=gate(g,actor,"翊赞");
+  if(!s)throw Error("Invalid 翊赞 owner");
+  g.h108c={...s,uses:s.uses+1};
+  announce(g,"翊赞");
+}
+
+// Include actual equipment costs in the normal card/response legality pass.
+// Hand pairs use the opposite order from Spear, so even the existing
+// material-based selection menu keeps the two otherwise identical uses apart.
+export function yizanForms(g:Game,actor:number){
+  const s=gate(g,actor,"翊赞"),p=g.players[actor];
+  if(!s || g.turn.lockedHand===actor)return [];
+  const pool=owned(p),basics=[...new Set(g.scenario.cards.filter(c=>c.family==="基本").map(c=>c.name))];
+  const sets=s.awake?pool.map(i=>[i]):pool.flatMap((a,i)=>pool.slice(i+1).map(b=>g.scenario.identity || !p.hand.includes(b)?[b,a]:[a,b]));
+  return sets.filter(ids=>ids.some(id=>g.scenario.cards[id].family==="基本"))
+    .flatMap(materials=>basics.map(as=>({as,card:materials[0],materials,via} as const)));
+}
+
 export function yizanChoices(g:Trial,actor:number,ids:number[]):Action[]{
-  const s=gate(g,actor,"翊赞"),q=g.prompt,p=g.players[actor];
-  if(!s || !q || q.actor!==actor || !Array.isArray(ids) || ids.length!==(s.awake?1:2) ||
-    new Set(ids).size!==ids.length || ids.some(id=>!owned(p).includes(id)) ||
-    !ids.some(id=>g.scenario.cards[id].family==="基本") ||
-    q.kind==="draft" || q.kind==="discard" || q.kind==="pick" || g.turn.lockedHand===actor)return [];
-  // At least one material is basic, so at most one piece of equipment
-  // can affect post-payment reach. Use that piece as the declaration cost.
-  const card=ids.find(id=>!p.hand.includes(id))??ids[0];
-  const materials=card===ids[0]?ids.slice():[card,ids[0]];
-  const basics=g.scenario.cards.filter(c=>c.family==="基本");
-  const via="msgs-2468-classic/sk-2469" as const;
-  if(q.kind!=="play")return responses(g,q,[...new Set(basics.map(c=>c.name))].map(as=>({card,as,materials})))
-    .flatMap(a=>a.type==="respond"?[{...a,via}]:[]);
-  return declarations(g,q,card).flatMap(a=>a.type==="play" && basics.some(c=>c.name===a.as)?[{...a,materials,via}]:[]);
+  const q=g.prompt;
+  if(!q || q.actor!==actor || !Array.isArray(ids) || new Set(ids).size!==ids.length ||
+    q.kind==="draft" || q.kind==="discard" || q.kind==="pick")return [];
+  const inputs=yizanForms(g,actor).filter(m=>m.materials.length===ids.length && ids.every(id=>m.materials.includes(id)));
+  if(q.kind!=="play")return responses(g,q,inputs);
+  const out:Action[]=[];
+  playChoices(g,g.players[actor],inputs,out,false);
+  return out;
 }
 export function yizan(g:Trial,actor:number,raw:string,selection:Action|null){
   if(!selection || !restoreC(g,raw) || (selection.type!=="play" && selection.type!=="respond"))return false;
   const a=yizanChoices(g,actor,selection.materials??[]).find(x=>sameAction(x,selection)),q=g.prompt;
   if(!a || !q || q.kind==="draft" || q.kind==="discard" || q.kind==="pick" ||
     (a.type!=="play" && a.type!=="respond"))return false;
-  const s=g.h108c!;
-  g.h108c={...s,uses:s.uses+1};
   g.prompt=null;
-  announce(g,"翊赞");
+  recordYizan(g,actor);
   if(a.type==="play")commit(g,{actor,card:a.card,target:a.target,extra:a.extra,as:a.as,materials:a.materials});
   else if(q.kind!=="play")answer(g,q,a);
   return true;

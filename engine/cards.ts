@@ -85,7 +85,7 @@ export function matches(card: Card, rule: Condition): boolean {
   return rule.not ? !match : match;
 }
 
-export const h3Identity=(key:string|undefined)=>third.some(h=>h.versionKey===key) || key==="msgs-3602-classic" ||
+export const h3Identity=(key:string|undefined)=>key==="msgs-2468-classic" || third.some(h=>h.versionKey===key) || key==="msgs-3602-classic" ||
   key==="msgs-3807-classic" || key==="msgs-3833-classic";
 export const standardPilot=(key:string|undefined)=>key==="msgs-3670-classic" ||
   key==="msgs-2973-classic" || key==="msgs-12409-classic";

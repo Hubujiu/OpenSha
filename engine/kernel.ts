@@ -66,6 +66,7 @@ export function project(g: Game) {
   const returns=first?.kind==="guo" && first.stage==="return" && q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.card!):[];
   return {
     pilot:{
+      yizan:g.h108c?.uses??0,longyuan:g.h108c?.awake??false,
       returns:g.guo?.use?[g.guo.use.card]:returns,
       pangCost:death?.target==null?0:death.cost+1,
       tag:mounted?mounted:death?(death.paid?"pangReply":death.target==null?"pangPay":"pangAim"):
@@ -422,6 +423,11 @@ function sameData(a:unknown,b:unknown):boolean {
 
 export function certify(before: Frame, next: Frame, c: Command) {
   requireRule(sameData(before.book,next.book),"changed rule pack");
+  const paid=(c.kind===2 || c.kind===6) && c.choice===2469;
+  const uses=before.pilot.yizan+Number(paid);
+  const wake=uses>=3 && next.people[next.owner]?.general==="msgs-2468-classic" &&
+    next.ticks.some(t=>t.kind===2 && t.value===0);
+  requireRule(next.pilot.yizan===uses && next.pilot.longyuan===(before.pilot.longyuan || wake),"翊赞/龙渊 ledger");
   if (c.kind === 1 && c.name.startsWith("rule#")) {
     const v = rulesView(before);
     const r = before.book.find(r=>activeName(r.id) === c.name && canInvoke(r,before.actor,v,before.flags));

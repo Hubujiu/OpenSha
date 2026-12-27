@@ -285,9 +285,17 @@ def mountedStep (s : Frame) (e : Entry) :=
        else t.transfers.all (fun m => m.src != 0 || m.dst != 2))
   else after
 
+def yizanStep (s : Frame) (e : Entry) :=
+  let c := e.action
+  let t := e.next
+  let uses := s.pilot.yizan + (if (c.kind == 2 || c.kind == 6) && c.choice == 2469 then 1 else 0)
+  let ready := uses >= 3 && t.ticks.contains ⟨2,0⟩ &&
+    t.generals[t.owner]? == some "msgs-2468-classic"
+  t.pilot.yizan == uses && t.pilot.longyuan == (s.pilot.longyuan || ready)
+
 def walk (s : Frame) (tickets : Tickets) : List Entry → Bool
   | [] => true
-  | e :: es => mountedStep s e && commandStep s e && pangStep s e && raidStep s e && loyaltyStep s e tickets && walk e.next (issue s e tickets) es
+  | e :: es => yizanStep s e && mountedStep s e && commandStep s e && pangStep s e && raidStep s e && loyaltyStep s e tickets && walk e.next (issue s e tickets) es
 
 def biqueName (i : Nat) :=
   let name := Deck.face i

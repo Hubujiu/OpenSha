@@ -1,3 +1,4 @@
+import {startYizan,awaken,recordYizan} from "./abilities/h108c.ts";
 import {startH207} from "./abilities/h207.ts";
 import {guoEnd,startGuo} from "./abilities/guo-pilot.ts";
 import {xyOpen} from "./abilities/xi-yang.ts";
@@ -62,6 +63,7 @@ function begin(g: Game, seat: Seat, extra = false) {
   if(g.players[g.turn.seat].finalBlow)delete g.players[g.turn.seat].finalBlow;
   startH207(g);
   startGuo(g);
+  startYizan(g);
   delete g.loyalty;
   delete g.raid;
   g.turn = turn(seat, g.turn.number + 1, g.turn.round || 1);
@@ -162,6 +164,7 @@ function enter(g: Game, phase: Phase, checked = false) {
     g.turn.flags=g.turn.flags.filter(f=>!f.startsWith(prefix));
   }
   emit(g, { type: "phase", actor, phase });
+  if(phase==="prepare" && g.h108c?.owner===actor)awaken(g,actor);
   if(phase==="prepare"||phase==="judge"||phase==="draw"){
     dispatch(g,{actor,point:phase==="prepare"?"准备阶段结束时":phase==="judge"?"判定阶段结束时":"摸牌阶段结束时"});
   }
@@ -372,6 +375,7 @@ export function transition(previous: Game, input: Action) {
   }
   const g = fork(previous);
   const actor = action.actor;
+  if((action.type==="play" || action.type==="respond") && action.via)recordYizan(g,actor);
   switch (action.type) {
     case "activate":
       if(g.scenario.training && action.name==="蛊惑"){beginBluff(g,q);break}

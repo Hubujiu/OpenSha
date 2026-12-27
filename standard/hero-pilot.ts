@@ -1,3 +1,4 @@
+import {trialGeneral} from "../engine/abilities/h108.ts";
 import {wuBan,jinKey} from "../engine/abilities/h109-binding.ts";
 import {wuPack} from "../engine/cards.ts";
 import {riders,ma,huang} from "../engine/abilities/h207-binding.ts";
@@ -20,6 +21,7 @@ import {identity} from "./identity.ts";
 
 // A catalog entry alone does not make a version playable. No legacy aliases.
 export const pilotRegistry=heroRegistry([
+  {versionKey:"msgs-2468-classic",name:"赵统赵广",version:"经典"},
   ...third.map(({versionKey,name})=>({versionKey,name,version:"经典"})),
   {versionKey:wuBan,name:"吴班",version:"经典"},
   ...riders.map(({versionKey,name,version})=>({versionKey,name,version})),
@@ -37,6 +39,7 @@ export const pilotRegistry=heroRegistry([
 ]);
 
 const active=new Map<string,readonly string[]>([
+  ["msgs-2468-classic",trialGeneral("msgs-2468-classic").skills],
   [wuBan,[jinKey]],
   [raid.versionKey,[raid.key]],
   [guo,guoSkills.map(s=>s.key)],
@@ -62,7 +65,7 @@ function pilotGeneral(versionKey:string):General {
   const spec=pilotRoster.find(h=>h.name===versionKey);
   if(!row || !spec || row.legacyName || !keys || spec.skills.length!==keys.length ||
      spec.skills.some((key,i)=>key!==keys[i]))throw new Error("Unbound identity pilot");
-  return {...spec,versionKey,name:row.name};
+  return {...spec,versionKey,name:row.name,...(versionKey==="msgs-2468-classic"?{revision:24282}:{})};
 }
 
 export function pilotIdentity(count=5,versionKey:string=wangJun.versionKey,rulePack?:string):Scenario {

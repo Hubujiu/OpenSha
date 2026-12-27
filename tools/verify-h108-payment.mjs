@@ -59,7 +59,7 @@ function check(label,edit){
   const rows=structuredClone(samples),path=".nsh/verify/h108-"+label+".json";
   if(edit)edit(rows[0]);
   writeFileSync(path,JSON.stringify(rows));
-  const r=spawnSync("lean",["--run","formal/H108Payment.lean",path],{encoding:"utf8"});
+  const r=spawnSync(process.platform==="win32"?"lake.exe":"lake",["env","lean","--run","H108Payment.lean","../"+path],{cwd:"formal",encoding:"utf8"});
   if(r.error)throw r.error;
   assert.equal(r.status,edit?1:0,r.stdout+r.stderr);
   if(edit)assert.match(r.stderr+r.stdout,/invalid tagged payment/);

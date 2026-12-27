@@ -7,18 +7,6 @@ import OpenSha.Conversions
 namespace OpenSha.Yizan
 open Conversions
 
-def paid (owner : Nat) (awake : Bool) (owned : List Nat) (c : Command) : Bool :=
-  c.actor == owner && c.choice == 2469 && (c.kind == 2 || c.kind == 6) &&
-  ["杀","火杀","雷杀","闪","桃","酒"].contains c.name &&
-  c.costs.length == (if awake then 1 else 2) && decide c.costs.Nodup &&
-  c.costs.all (fun id => id < Deck.table.size && owned.contains id) &&
-  c.costs.any (fun id => (Deck.card id).family == 0)
-
-def receipts (c : Command) : List Receipt :=
-  match c.costs with
-  | [a,b] => [⟨a,code c.name⟩,⟨b,6⟩]
-  | _ => issue c.kind c.name c.costs
-
 theorem no_spear_credit {owner awake owned} {c : Command} (h : c.choice = 0) :
     paid owner awake owned c = false := by simp [paid, h]
 
