@@ -37,7 +37,7 @@
           }
         }
       ],
-      "lean": null
+      "lean": "Lean accepted 1 complete match, 188 submitted moves."
     },
     {
       "seed": 1,
@@ -65,7 +65,7 @@
           }
         }
       ],
-      "lean": null
+      "lean": "Lean accepted 1 complete match, 201 submitted moves."
     },
     {
       "seed": 2,
@@ -93,7 +93,7 @@
           }
         }
       ],
-      "lean": null
+      "lean": "Lean accepted 1 complete match, 106 submitted moves."
     },
     {
       "seed": 3,
@@ -121,7 +121,7 @@
           }
         }
       ],
-      "lean": null
+      "lean": "Lean accepted 1 complete match, 236 submitted moves."
     },
     {
       "seed": 4,
@@ -149,7 +149,7 @@
           }
         }
       ],
-      "lean": null
+      "lean": "Lean accepted 1 complete match, 221 submitted moves."
     },
     {
       "seed": 5,
@@ -167,7 +167,7 @@
       "decodes": 0,
       "ordinaryHostDenials": 67,
       "receipts": [],
-      "lean": null
+      "lean": "Lean accepted 1 complete match, 147 submitted moves."
     },
     {
       "seed": 6,
@@ -195,7 +195,7 @@
           }
         }
       ],
-      "lean": null
+      "lean": "Lean accepted 1 complete match, 122 submitted moves."
     },
     {
       "seed": 7,
@@ -223,7 +223,7 @@
           }
         }
       ],
-      "lean": null
+      "lean": "Lean accepted 1 complete match, 205 submitted moves."
     }
   ]
 }
