@@ -1,0 +1,203 @@
+{
+  "unit_key": "msgs-2475",
+  "versionKey": "msgs-2475-classic",
+  "name": "曹纯",
+  "owner": "H4B",
+  "batch": "C27",
+  "version": "经典",
+  "claim": "ac846be1b2f2bba26b4561903c2f2069a7f67be7",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "source": "https://wiki.biligame.com/msgs/曹纯",
+  "revision": 38255,
+  "sex": "男",
+  "faction": "魏",
+  "hp": 4,
+  "maxHp": 4,
+  "history": "曹纯为曹仁之弟，史载曾统领精锐虎豹骑，参加南皮与荆州战事。游戏原创形象强调骑兵装备周转与按战况调整配装，而非照搬旧版技能。",
+  "historyKind": "史传事实的原创改写与游戏原创设定",
+  "historySource": "https://wk.100ke.info/zh-hans/三国志/卷09",
+  "skills": [
+    {
+      "skillId": "sk-2476",
+      "title": "缮甲",
+      "source": "https://wiki.biligame.com/msgs/缮甲",
+      "revision": 38321,
+      "role": "printed"
+    }
+  ],
+  "module": "engine/abilities/h4-batch2b/cao-chun.ts",
+  "test": "tests/h4-batch2b.test.ts",
+  "proof": "formal/H4Batch2b.lean",
+  "evidence": "../H4-02B.md",
+  "art": {
+    "status": "未核实原画摘要与批准许可；未制成母稿、人物/纸层、卡位，不计验收"
+  },
+  "source_verified": "通过",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待制作",
+  "skills_tested": "候选模块通过定向；非真实身份验收",
+  "integrated": "待I接入",
+  "independent_review": "待复核",
+  "approved": false,
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-2475-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2475-classic-intro",
+      "take": 1,
+      "subtitle": "选马整鞍，随我出营。",
+      "trigger": "首次身份公开并选将结束",
+      "delivery": "原创候选，不声称真实录音或触发事件",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2475-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-2476"
+      },
+      "workOrder": "msgs-2475-classic-sk-2476",
+      "take": 1,
+      "subtitle": "按册修整，轻重相配。",
+      "trigger": "合法缮甲开始，提交后",
+      "delivery": "原创候选，不声称真实录音或触发事件",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2475-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "both",
+        "skillId": "sk-2476"
+      },
+      "workOrder": "msgs-2475-classic-sk-2476-both",
+      "take": 1,
+      "subtitle": "轻骑突阵，远近皆宜。",
+      "trigger": "实际付款后免费杀与锦囊不限距离均成立",
+      "delivery": "原创候选，不声称真实录音或触发事件",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2475-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "slash",
+        "skillId": "sk-2476"
+      },
+      "workOrder": "msgs-2475-classic-sk-2476-slash",
+      "take": 1,
+      "subtitle": "趁此空隙，策骑直进。",
+      "trigger": "实际付款后仅免费杀成立",
+      "delivery": "原创候选，不声称真实录音或触发事件",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2475-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "range",
+        "skillId": "sk-2476"
+      },
+      "workOrder": "msgs-2475-classic-sk-2476-range",
+      "take": 1,
+      "subtitle": "绕行敌侧，军令随我传远。",
+      "trigger": "实际付款后仅锦囊不限距离成立",
+      "delivery": "原创候选，不声称真实录音或触发事件",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2475-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "none",
+        "skillId": "sk-2476"
+      },
+      "workOrder": "msgs-2475-classic-sk-2476-none",
+      "take": 1,
+      "subtitle": "器械既足，列队待命。",
+      "trigger": "实际付款后两项均不成立",
+      "delivery": "原创候选，不声称真实录音或触发事件",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2475-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2475-classic-death",
+      "take": 1,
+      "subtitle": "鞍下无力，诸骑自行。",
+      "trigger": "确认阵亡",
+      "delivery": "原创候选，不声称真实录音或触发事件",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2475-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2475-classic-win",
+      "take": 1,
+      "subtitle": "骑队已归，清点诸马。",
+      "trigger": "公开终局胜者",
+      "delivery": "原创候选，不声称真实录音或触发事件",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2475-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2475-classic-loss",
+      "take": 1,
+      "subtitle": "收住阵脚，后队接应。",
+      "trigger": "公开终局败者",
+      "delivery": "原创候选，不声称真实录音或触发事件",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2475-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2475-classic-draw",
+      "take": 1,
+      "subtitle": "暂且卸鞍，明日再战。",
+      "trigger": "公开终局平局",
+      "delivery": "原创候选，不声称真实录音或触发事件",
+      "approved": false
+    }
+  ],
+  "recording": "尚无真实录音、许可、文件或实际播放证据。地址均为候选，非批准音库。",
+  "targetModes": {
+    "identity": "unknown-version-eligibility",
+    "ranked": "unknown-current-eligibility",
+    "enabled": []
+  },
+  "eligibilityEvidence": {
+    "identity": "普通图鉴有身份图标，未独立核定版本级资格",
+    "rankS12": "S12稀有专属第2行第3格，仅姓名候选",
+    "currentRank": "unknown-not-evaluated"
+  }
+}
