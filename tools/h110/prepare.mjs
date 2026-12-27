@@ -155,3 +155,8 @@ def advances (s t : Frame)`],
     }
     let {linked,faceDown,shield}`]]);
 }
+
+if(process.argv.includes("--fuhun")){
+  assert.ok(!process.argv.includes("--fuli"));
+  (await import("./fuhun.mjs")).install(patch);
+}
