@@ -1,0 +1,684 @@
+{
+  "schema": "opensha-i50-yang-cumulative-short-receipt/1",
+  "candidate": "39ff1cff2ecb3cb184932a857896755369216a5d",
+  "tree": "62a48aa78086515f7cdb1673eac65270107227b9",
+  "baseline": "a566da41e10ad60bc79214d95f7bac5d953d363f",
+  "workflow": "abe4422196873f1571bfa71ce7a32981f8111232",
+  "run": 52184859529,
+  "job": 161370707072,
+  "conclusion": "success",
+  "actual": {
+    "fixedHeroHostGames": 9,
+    "steps": 2225,
+    "negativeProjection": 80,
+    "nshtype": true,
+    "leanBuild": true,
+    "strictWirePositives": 3,
+    "strictWireNegatives": 14,
+    "oldSourceActualCompare": true
+  },
+  "rows": [
+    {
+      "kind": "REAL_HANNAN",
+      "data": {
+        "seed": 0,
+        "desired": "owner-win",
+        "moves": 130,
+        "result": "反贼",
+        "compareAt": 44,
+        "outcome": {
+          "owner": 4,
+          "target": 0,
+          "cards": [
+            133,
+            19
+          ],
+          "ranks": [
+            10,
+            9
+          ],
+          "winner": 5,
+          "loser": 1
+        },
+        "privateSteps": 2,
+        "restores": 3,
+        "negative": 5,
+        "publicCount": 1,
+        "save": "9b62ad18327833805fbf4f0211c8b4bf4725cb5a74bbd81b185e039b9acb03ab",
+        "trace": "097d2e0b30ef7d56c44ec2a46d961dca9b76f3a76902865d80afffdbceb8eb0a"
+      }
+    },
+    {
+      "kind": "REAL_HANNAN",
+      "data": {
+        "seed": 0,
+        "desired": "peer-win",
+        "moves": 291,
+        "result": "主忠",
+        "compareAt": 44,
+        "outcome": {
+          "owner": 4,
+          "target": 0,
+          "cards": [
+            24,
+            19
+          ],
+          "ranks": [
+            6,
+            9
+          ],
+          "winner": 1,
+          "loser": 5
+        },
+        "privateSteps": 2,
+        "restores": 3,
+        "negative": 5,
+        "publicCount": 1,
+        "save": "fd612ab47cf31883f67a809464ee82bc5275876bcfba9c3f7a6c90f22e82a3e6",
+        "trace": "b2423eebfdf92e83c9419a16fe9e56448e93631ea7e9b2f9dd30b821a99d6cd0"
+      }
+    },
+    {
+      "kind": "REAL_HANNAN",
+      "data": {
+        "seed": 0,
+        "desired": "tie",
+        "moves": 281,
+        "result": "主忠",
+        "compareAt": 44,
+        "outcome": {
+          "owner": 4,
+          "target": 0,
+          "cards": [
+            62,
+            19
+          ],
+          "ranks": [
+            9,
+            9
+          ],
+          "winner": 0,
+          "loser": 0
+        },
+        "privateSteps": 2,
+        "restores": 3,
+        "negative": 5,
+        "publicCount": 1,
+        "save": "f5b8ceb81f3630007ed4a6979adc0633723a8366b099a58560631d6cc8507e6f",
+        "trace": "8cef82d4b8a227b092fcd8f7ed764227805def33f5f9b1108dc8598649d013ae"
+      }
+    },
+    {
+      "kind": "HANNAN_TOTAL",
+      "data": {
+        "games": 3,
+        "moves": 702,
+        "negatives": 15,
+        "privateSteps": 6,
+        "restores": 9,
+        "lean": "not-run",
+        "scope": "exact experimental 扞难 scenarios; reactive 借兵 can coexist; no shared registration"
+      }
+    },
+    {
+      "kind": "REAL_JIEBING",
+      "data": {
+        "seed": 0,
+        "policy": "cancel",
+        "steps": 371,
+        "checks": [
+          {
+            "at": 75,
+            "hit": 125,
+            "source": 3,
+            "amount": 1,
+            "target": null,
+            "card": null,
+            "gear": false,
+            "equipment": false,
+            "src": null,
+            "restored": true,
+            "publicCues": 0
+          },
+          {
+            "at": 244,
+            "hit": 515,
+            "source": 2,
+            "amount": 1,
+            "target": null,
+            "card": null,
+            "gear": false,
+            "equipment": false,
+            "src": null,
+            "restored": true,
+            "publicCues": 0
+          },
+          {
+            "at": 248,
+            "hit": 519,
+            "source": 2,
+            "amount": 1,
+            "target": null,
+            "card": null,
+            "gear": false,
+            "equipment": false,
+            "src": null,
+            "restored": true,
+            "publicCues": 0
+          },
+          {
+            "at": 282,
+            "hit": 599,
+            "source": 2,
+            "amount": 1,
+            "target": null,
+            "card": null,
+            "gear": false,
+            "equipment": false,
+            "src": null,
+            "restored": true,
+            "publicCues": 0
+          },
+          {
+            "at": 284,
+            "hit": 601,
+            "source": 2,
+            "amount": 1,
+            "target": null,
+            "card": null,
+            "gear": false,
+            "equipment": false,
+            "src": null,
+            "restored": true,
+            "publicCues": 0
+          },
+          {
+            "at": 293,
+            "hit": 628,
+            "source": 0,
+            "amount": 1,
+            "target": null,
+            "card": null,
+            "gear": false,
+            "equipment": false,
+            "src": null,
+            "restored": true,
+            "publicCues": 0
+          }
+        ],
+        "negatives": [
+          "foreign-draft-ticket",
+          "missing-receipt",
+          "wrong-seq",
+          "not-closed",
+          "reopen-closed",
+          "wrong-donor",
+          "changed-history"
+        ],
+        "save": "22f659b782eafa967c463e99da2da59f4ab22834d65b1f0f5b310862b3e2f212",
+        "trace": "6ad0f133ebb6d1be9038541727e4b25ef02dd12ff84cfe1ba8917a895ef82006",
+        "result": "主忠"
+      }
+    },
+    {
+      "kind": "REAL_JIEBING",
+      "data": {
+        "seed": 1,
+        "policy": "hand",
+        "steps": 269,
+        "checks": [
+          {
+            "at": 64,
+            "hit": 142,
+            "source": 3,
+            "amount": 1,
+            "target": 1,
+            "card": 79,
+            "gear": false,
+            "equipment": false,
+            "src": 7,
+            "restored": true,
+            "publicCues": 1
+          },
+          {
+            "at": 91,
+            "hit": 214,
+            "source": 3,
+            "amount": 1,
+            "target": 1,
+            "card": 27,
+            "gear": false,
+            "equipment": false,
+            "src": 7,
+            "restored": true,
+            "publicCues": 1
+          },
+          {
+            "at": 144,
+            "hit": 329,
+            "source": 4,
+            "amount": 1,
+            "target": 1,
+            "card": 152,
+            "gear": true,
+            "equipment": true,
+            "src": 8,
+            "restored": true,
+            "publicCues": 1
+          }
+        ],
+        "negatives": [
+          "foreign-draft-ticket",
+          "missing-receipt",
+          "wrong-seq",
+          "not-closed",
+          "reopen-closed",
+          "wrong-donor",
+          "changed-history",
+          "wrong-card",
+          "wrong-rng",
+          "wrong-equip",
+          "wrong-route"
+        ],
+        "save": "91e310e94964cf0e5a888059878c8da86829fd0442a2cdf0cdfd30dd87bf4eee",
+        "trace": "bd4846528e6046bf1f941f34591421d814c83a07393ffc8b0070439b571172c0",
+        "result": "内奸"
+      }
+    },
+    {
+      "kind": "REAL_JIEBING",
+      "data": {
+        "seed": 0,
+        "policy": "gear",
+        "steps": 277,
+        "checks": [
+          {
+            "at": 75,
+            "hit": 125,
+            "source": 3,
+            "amount": 1,
+            "target": 0,
+            "card": 161,
+            "gear": true,
+            "equipment": true,
+            "src": 4,
+            "restored": true,
+            "publicCues": 1
+          },
+          {
+            "at": 269,
+            "hit": 574,
+            "source": 2,
+            "amount": 1,
+            "target": 0,
+            "card": 149,
+            "gear": true,
+            "equipment": true,
+            "src": 4,
+            "restored": true,
+            "publicCues": 1
+          }
+        ],
+        "negatives": [
+          "foreign-draft-ticket",
+          "missing-receipt",
+          "wrong-seq",
+          "not-closed",
+          "reopen-closed",
+          "wrong-donor",
+          "changed-history",
+          "wrong-card",
+          "wrong-rng",
+          "wrong-equip",
+          "wrong-route"
+        ],
+        "save": "3cf2634066d5a9eb346168905d647326e17cb59b451cd56c1ba9732e0e148ff1",
+        "trace": "fc606ee88091f9ae9128f69fd0663b5518a7b5242635185d6b789095ea9a0b9a",
+        "result": "主忠"
+      }
+    },
+    {
+      "kind": "JIEBING_HOST",
+      "data": {
+        "games": 3,
+        "steps": 917,
+        "offers": 11,
+        "lean": "not-run",
+        "negativeClasses": 29,
+        "scope": "exact trial; wound delta and ticket source consistency, random acquisition and transfer; not independent global source or all equipment legality"
+      }
+    },
+    {
+      "kind": "JIEBING_SEED2",
+      "data": {
+        "seed": 2,
+        "policy": "hand",
+        "steps": 202,
+        "checks": [
+          {
+            "at": 19,
+            "hit": 41,
+            "source": 3,
+            "amount": 1,
+            "target": 0,
+            "card": 129,
+            "gear": false,
+            "equipment": false,
+            "src": 3,
+            "restored": true,
+            "publicCues": 1
+          },
+          {
+            "at": 62,
+            "hit": 137,
+            "source": 3,
+            "amount": 1,
+            "target": 0,
+            "card": 116,
+            "gear": false,
+            "equipment": false,
+            "src": 3,
+            "restored": true,
+            "publicCues": 1
+          },
+          {
+            "at": 185,
+            "hit": 436,
+            "source": 3,
+            "amount": 1,
+            "target": 1,
+            "card": 147,
+            "gear": true,
+            "equipment": true,
+            "src": 7,
+            "restored": true,
+            "publicCues": 1
+          },
+          {
+            "at": 200,
+            "hit": 477,
+            "source": 3,
+            "amount": 1,
+            "target": 4,
+            "card": 149,
+            "gear": true,
+            "equipment": false,
+            "src": 20,
+            "restored": true,
+            "publicCues": 1
+          }
+        ],
+        "negatives": [
+          "foreign-draft-ticket",
+          "missing-receipt",
+          "wrong-seq",
+          "not-closed",
+          "reopen-closed",
+          "wrong-donor",
+          "changed-history",
+          "wrong-card",
+          "wrong-rng",
+          "wrong-equip",
+          "wrong-route",
+          "drop-pending-equipment",
+          "wrong-pending-equipment-owner",
+          "nonterminal-equipment-abort"
+        ],
+        "save": "bfe103fb3f0d3b71ebd23e6f2cfbee81e0e275309dc7e9346f4e5909164e65d3",
+        "trace": "a2ccf982ee869ea231a670508274df97060748fb5829c425c78c609df2a06c75",
+        "result": "主忠",
+        "pendingAt": 200,
+        "pending": {
+          "seq": 477,
+          "actor": 2,
+          "card": 149
+        },
+        "settledAt": 201,
+        "exit": {
+          "id": 149,
+          "src": 2,
+          "dst": 1,
+          "bottom": false
+        },
+        "terminalResult": 1,
+        "lean": "not-run"
+      }
+    },
+    {
+      "kind": "JIEBING_SEED12",
+      "data": {
+        "seed": 12,
+        "policy": "hand",
+        "steps": 123,
+        "checks": [
+          {
+            "at": 49,
+            "hit": 99,
+            "source": 2,
+            "amount": 1,
+            "target": 0,
+            "card": 73,
+            "gear": false,
+            "equipment": false,
+            "src": 3,
+            "restored": true,
+            "publicCues": 1
+          },
+          {
+            "at": 56,
+            "hit": 109,
+            "source": 2,
+            "amount": 1,
+            "target": 4,
+            "card": 74,
+            "gear": false,
+            "equipment": false,
+            "src": 19,
+            "restored": true,
+            "publicCues": 1
+          },
+          {
+            "at": 63,
+            "hit": 120,
+            "source": 2,
+            "amount": 1,
+            "target": 3,
+            "card": 137,
+            "gear": true,
+            "equipment": true,
+            "src": 16,
+            "restored": true,
+            "publicCues": 1
+          },
+          {
+            "at": 72,
+            "hit": 150,
+            "source": 4,
+            "amount": 1,
+            "target": 2,
+            "card": 141,
+            "gear": true,
+            "equipment": true,
+            "src": 12,
+            "restored": true,
+            "publicCues": 1
+          },
+          {
+            "at": 92,
+            "hit": 215,
+            "source": 3,
+            "amount": 1,
+            "target": 2,
+            "card": 155,
+            "gear": true,
+            "equipment": true,
+            "src": 12,
+            "restored": true,
+            "publicCues": 1
+          },
+          {
+            "at": 97,
+            "hit": 231,
+            "source": 2,
+            "amount": 2,
+            "target": 3,
+            "card": 149,
+            "gear": true,
+            "equipment": true,
+            "src": 16,
+            "restored": true,
+            "publicCues": 1
+          }
+        ],
+        "negatives": [
+          "foreign-draft-ticket",
+          "missing-receipt",
+          "wrong-seq",
+          "not-closed",
+          "reopen-closed",
+          "wrong-donor",
+          "changed-history",
+          "wrong-card",
+          "wrong-rng",
+          "wrong-equip",
+          "wrong-route"
+        ],
+        "save": "39e2bc756e139b353e553d7d1665c2fc19e26d8370b62f373e0af9216bb9426a",
+        "trace": "4f585fa14b80f054b7717dd687f762577b1125002bf760f70183ee729c71ed9c",
+        "result": "主忠",
+        "lean": "not-run"
+      }
+    },
+    {
+      "kind": "JIEBING_LIGHTNING_FIXED",
+      "data": {
+        "seed": 1,
+        "policy": "lightning",
+        "steps": 281,
+        "checks": [
+          {
+            "at": 64,
+            "hit": 142,
+            "source": 3,
+            "amount": 1,
+            "target": 1,
+            "card": 79,
+            "gear": false,
+            "equipment": false,
+            "src": 7,
+            "restored": true,
+            "publicCues": 1
+          },
+          {
+            "at": 91,
+            "hit": 214,
+            "source": 3,
+            "amount": 1,
+            "target": 1,
+            "card": 27,
+            "gear": false,
+            "equipment": false,
+            "src": 7,
+            "restored": true,
+            "publicCues": 1
+          },
+          {
+            "at": 144,
+            "hit": 329,
+            "source": 4,
+            "amount": 1,
+            "target": 1,
+            "card": 152,
+            "gear": true,
+            "equipment": true,
+            "src": 8,
+            "restored": true,
+            "publicCues": 1
+          },
+          {
+            "at": 198,
+            "hit": 485,
+            "source": null,
+            "amount": 3,
+            "target": 1,
+            "card": 148,
+            "gear": true,
+            "equipment": true,
+            "src": 8,
+            "restored": true,
+            "publicCues": 1
+          }
+        ],
+        "negatives": [
+          "foreign-draft-ticket",
+          "missing-receipt",
+          "wrong-seq",
+          "not-closed",
+          "reopen-closed",
+          "wrong-donor",
+          "changed-history",
+          "wrong-card",
+          "wrong-rng",
+          "wrong-equip",
+          "wrong-route"
+        ],
+        "save": "9132d100ea42a327a0eb12e491bc57d862a9ac9f8cff9324827539b773579d40",
+        "trace": "64d3300573a0e853f725f36e7486f30b5979fe6f045c754adbfda9fa188ebf29",
+        "result": "内奸",
+        "lean": "not-run"
+      }
+    },
+    {
+      "kind": "YANG_LEGACY_WIRE",
+      "data": {
+        "sourceShape": "actual current non-Yang game with explicit removal of only new fields",
+        "oldTrace": "3f46e30e2d0dab5d7e08d71c278f768eedd7a6eecddabfb268de32d594d9ceee",
+        "currentTrace": "2d4bbffb382a2c58f604703a90cc16f72992b8475f5b63d2ef2e6cd08efd6f85",
+        "save": "a5eb494ac98e38dacf7bc904298e7e6a8bf62aa482dc13280976f79c5e49e380",
+        "sourceTrace": "2d4bbffb382a2c58f604703a90cc16f72992b8475f5b63d2ef2e6cd08efd6f85",
+        "steps": 288,
+        "result": 3,
+        "originalDriverSeeds": [
+          1,
+          2,
+          6
+        ],
+        "positives": 2,
+        "negatives": 7,
+        "scope": "whole-transcript legacy shape only, no Yang in seats, draft pool or reserved prompt; strict current wire otherwise"
+      }
+    },
+    {
+      "kind": "YANG_LEGACY_WIRE",
+      "data": {
+        "sourceShape": "actual separately checked out old49",
+        "oldTrace": "3f46e30e2d0dab5d7e08d71c278f768eedd7a6eecddabfb268de32d594d9ceee",
+        "currentTrace": null,
+        "save": "a5eb494ac98e38dacf7bc904298e7e6a8bf62aa482dc13280976f79c5e49e380",
+        "sourceTrace": "3f46e30e2d0dab5d7e08d71c278f768eedd7a6eecddabfb268de32d594d9ceee",
+        "steps": 288,
+        "result": 3,
+        "originalDriverSeeds": [
+          1,
+          2,
+          6
+        ],
+        "positives": 1,
+        "negatives": 7,
+        "scope": "whole-transcript legacy shape only, no Yang in seats, draft pool or reserved prompt; strict current wire otherwise"
+      }
+    }
+  ],
+  "receipts": {
+    "independentTargeted": "11562428639ee403224f151f48948e43cb065b37",
+    "actualOld49HostWire": "49e6e95617050a5f8b449e89f1c3250b54615cae",
+    "oldGenericFailure": "ea0f837adbac3924747781c43e0c61cd589bb18d",
+    "structural": "a41d4a855a9dfc2b75c67f89de665f41709a4b63"
+  },
+  "limits": [
+    "new cumulative short host+wire, not whole standard code/proof",
+    "old generic Chen rev184 recast rejection remains separately reproduced; original validated Chen driver used as exact historical fixture",
+    "source cue observed, no authorized portrait/audio/live playback/independent review",
+    "not shared or formal release; historical ranked not eligible by original source"
+  ]
+}
