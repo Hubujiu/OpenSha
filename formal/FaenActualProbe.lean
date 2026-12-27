@@ -71,7 +71,7 @@ def main (args : List String) : IO Unit := do
   let mut up := 0
   let mut negative := 0
   for sample in cases do
-    unless sample.audit do throw (IO.userError ("actual Faen failed seed=" ++ toString sample.seed ++ " seq=" ++ toString sample.seq ++ " status=" ++ toString sample.statusWitness ++ " offer=" ++ toString sample.offerWitness))
+    unless sample.audit do throw (IO.userError ("actual Faen failed seed=" ++ toString sample.seed ++ " seq=" ++ toString sample.seq ++ " triggerKernel=" ++ toString (OpenSha.Kernel.accepts sample.triggerPair.before sample.triggerPair.entry) ++ " offerKernel=" ++ toString (OpenSha.Kernel.accepts sample.offerPair.before sample.offerPair.entry) ++ " status=" ++ toString sample.statusWitness ++ " offer=" ++ toString sample.offerWitness))
     if sample.decline then declined := declined+1 else accepted := accepted+1
     if sample.triggerType == "link" then linked := linked+1 else if sample.active then down := down+1 else up := up+1
     if negative == 0 then
@@ -80,7 +80,20 @@ def main (args : List String) : IO Unit := do
       demandReject "wrong-branch-choice" {sample with decline := !sample.decline}
       demandReject "inactive-link" {sample with triggerType := "link", active := false}
       demandReject "wrong-trigger-type" {sample with triggerType := "unlink"}
-      negative := 5
+      let pair := sample.offerPair
+      let entry := pair.entry
+      let next := entry.next
+      let some draw := next.transfers.find? (fun m => !(m.src == 1 && m.dst == 0)) |
+        throw (IO.userError "first accepted actual sample missing draw move")
+      unless !sample.decline && draw.src == 0 && draw.dst == 3+4*sample.target do
+        throw (IO.userError "first actual sample not an accepted draw")
+      let altered := {sample with offerPair := {pair with entry := {entry with next := {next with transfers :=
+        next.transfers.map (fun m => if m == draw then {m with dst := 3+4*(sample.target+1)} else m)}}}}
+      unless !altered.offerWitness do throw (IO.userError "wrong recipient accepted by dedicated witness")
+      demandReject "wrong-draw-recipient" altered
+      unless next.turn == pair.before.turn do throw (IO.userError "first trigger unexpectedly left turn")
+      demandReject "forged-trigger-sequence" {sample with seq := sample.seq+1000000}
+      negative := 7
   unless accepted == 25 && declined == 23 && linked == 11 && down == 20 && up == 17 do
     throw (IO.userError "actual offer distribution changed")
   IO.println ("FAEN_LEAN_NARROW actual=48 genericKernel+statusWitness+offerWitness accept=" ++ toString accepted ++ " decline=" ++ toString declined ++ " link=" ++ toString linked ++ " flipDown=" ++ toString down ++ " flipUp=" ++ toString up ++ " negatives=" ++ toString negative)
