@@ -1,0 +1,172 @@
+{
+  "schema": "opensha-qian-shixia-host/1",
+  "candidate": "2a04c39f7ced0ab24c930613c67ac936a448660c",
+  "tree": "bb03f23ced31d4f90d7b3c1db84ae5ec6d931b05",
+  "workflow": "fdc21ce6936c3f1cf544f03af71a487909ba59b7",
+  "run": 52186815320,
+  "job": 161377002841,
+  "source": {
+    "deliveryCommit": "8fb0c9500aab98c6ec3e7099a9875e8d7acf2e3b",
+    "deliveryBlob": "67c92b2ec6914ea4727bda04b6386e01ee18e340",
+    "versionKey": "msgs-12848-classic",
+    "revision": 31846,
+    "skills": [
+      {
+        "id": "sk-12853",
+        "revision": 27886
+      },
+      {
+        "id": "sk-12854",
+        "revision": 24438
+      }
+    ]
+  },
+  "rows": [
+    {
+      "seed": 6,
+      "desired": "win",
+      "steps": 239,
+      "compareAt": 21,
+      "outcome": {
+        "owner": 1,
+        "target": 0,
+        "cards": [
+          2,
+          139
+        ],
+        "ranks": [
+          8,
+          2
+        ],
+        "winner": 1,
+        "loser": 0,
+        "transferStart": 0,
+        "sequenceStart": 34
+      },
+      "discard": null,
+      "prevented": [
+        {
+          "owner": 1,
+          "source": 0,
+          "turn": 6,
+          "amount": 1,
+          "at": 65
+        }
+      ],
+      "expired": [
+        {
+          "owner": 1,
+          "source": 0,
+          "opened": 2,
+          "closed": 6,
+          "at": 67
+        }
+      ],
+      "foreignDamage": [],
+      "postExpiryDamage": [
+        {
+          "at": 107,
+          "source": 0,
+          "amount": 1
+        },
+        {
+          "at": 108,
+          "source": 0,
+          "amount": 1
+        }
+      ],
+      "privateSteps": 2,
+      "restores": 3,
+      "save": "2a1a7778c46de3f4d51924e8cedc7430d6baee86caa3bc95b62b5b9dbca69fd8",
+      "trace": "05a13736c90635deb41768b46d1fdecf908b5a1987a35dc9d7a1eb0bbcc247ea",
+      "result": "内奸"
+    },
+    {
+      "seed": 0,
+      "desired": "lose",
+      "steps": 227,
+      "compareAt": 44,
+      "outcome": {
+        "owner": 4,
+        "target": 0,
+        "cards": [
+          24,
+          19
+        ],
+        "ranks": [
+          6,
+          9
+        ],
+        "winner": 0,
+        "loser": 4,
+        "transferStart": 0,
+        "sequenceStart": 75
+      },
+      "discard": {
+        "owner": 4,
+        "card": 133,
+        "before": 883825600,
+        "after": 4262779935
+      },
+      "prevented": [],
+      "expired": [],
+      "foreignDamage": [],
+      "postExpiryDamage": [],
+      "privateSteps": 2,
+      "restores": 3,
+      "save": "f0360c0672805c26d473ae44f9aabdacc5cf327c034beb1774267fc38292ea3c",
+      "trace": "b653947637cf8516a667f00c36cc3f2ceee3be359e0be84471cdb3f8ab65b52b",
+      "result": "主忠"
+    },
+    {
+      "seed": 0,
+      "desired": "tie",
+      "steps": 227,
+      "compareAt": 44,
+      "outcome": {
+        "owner": 4,
+        "target": 0,
+        "cards": [
+          62,
+          19
+        ],
+        "ranks": [
+          9,
+          9
+        ],
+        "winner": null,
+        "loser": null,
+        "transferStart": 0,
+        "sequenceStart": 75
+      },
+      "discard": {
+        "owner": 4,
+        "card": 133,
+        "before": 883825600,
+        "after": 4262779935
+      },
+      "prevented": [],
+      "expired": [],
+      "foreignDamage": [],
+      "postExpiryDamage": [],
+      "privateSteps": 2,
+      "restores": 3,
+      "save": "5c3bf590c78ee608e52a099aa5a8ebe096b3a87311dd96fa87472c5120a8e37c",
+      "trace": "d2218cb00a6c668f97a6d5bfa50661c02dea7424748348ba5ad584322f6ead59",
+      "result": "主忠"
+    }
+  ],
+  "actual": {
+    "games": 3,
+    "steps": 693,
+    "privateSelections": 6,
+    "coldRestores": 9,
+    "wrongCommands": 18
+  },
+  "limits": [
+    "actual host only, exact independent single-pilot trial",
+    "one exact source ward prevention and expiry plus same source damage after expiry; other-source in same protected window not yet observed",
+    "Zhenfu shield not implemented, only actual discard marker",
+    "no independent Qian Lean yet; no shared registration, ranked, media rights or review"
+  ]
+}
