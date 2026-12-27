@@ -1,0 +1,72 @@
+name: Exact Qian source-consistency guard fixture and unchanged true seven games
+on:
+  push:
+    branches: ['dot/h2-qian-loss-source-check']
+    paths: ['.github/workflows/qian-loss-correction-readonly.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 5831d7a813482987d072603fc76ea75fad30d1b5
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Fast actual fixed all Qian host cases before Lean
+        run: |
+          node tools/compare-preflight/real-qian.mjs --host-only
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/compare-preflight/real-qian.mjs --host-only --foreign-fixed
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/compare-preflight/real-qian.mjs --host-only --shield-fixed
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/compare-preflight/real-qian.mjs --host-only --take-fixed
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install pinned project toolchains
+        run: |
+          ./tools/ci/install.ps1 -Job code
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./tools/ci/install.ps1 -Job proof
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Actual typecheck, Lean compile, audit and exact generated roster
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD) -ne '5831d7a813482987d072603fc76ea75fad30d1b5') { throw 'Unexpected source' }
+          nsh.exe check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Push-Location formal
+          try {
+            lake.exe build
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            lake.exe env lean Audit.lean
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally { Pop-Location }
+          New-Item -ItemType Directory -Force .nsh/verify | Out-Null
+          & formal/.lake/build/bin/rules.exe generate .nsh/verify/private-compare-generated.ts
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node -e "const a=require('node:fs');const t=p=>a.readFileSync(p,'utf8').replaceAll('\r\n','\n');require('node:assert').strictEqual(t('engine/generated.ts'),t('.nsh/verify/private-compare-generated.ts'));console.log('EXACT_GENERATED_OK')"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Old exact roster controls and new complete canonical match proof
+        run: |
+          foreach ($file in @("tests/h2-qian-loss-scope.test.ts","tests/caoang-pilot.test.ts","tests/h110-cohort.test.ts","tests/qingjian-migration.test.ts","tests/zhou-classic-pilot.test.ts","tests/hero-pilot.test.ts")) {
+            nsh.exe test $file --jobs 4
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          node tools/compare-preflight/real-qian.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/compare-preflight/real-qian.mjs --foreign-fixed
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/compare-preflight/real-qian.mjs --shield-fixed
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/compare-preflight/real-qian.mjs --take-fixed
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/verify-h2-yang.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git diff --exit-code HEAD
