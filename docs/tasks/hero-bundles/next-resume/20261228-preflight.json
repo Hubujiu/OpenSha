@@ -17,7 +17,17 @@
           "source": "https://wiki.biligame.com/msgs/秦宓",
           "originalBatch": "C17",
           "claimState": "transfer-pending",
-          "targetModeStatus": "verification-required"
+          "targetModeStatus": "identity-source-verified-recheck-ledger-before-claim",
+          "historicalS12Ranked": "unknown",
+          "identityModeEvidence": "verified-public-page-classic-identity-and-footer-revision",
+          "verifiedWikiRevision": "40921",
+          "skillIds": [
+            "sk-3398",
+            "sk-3399",
+            "sk-3400"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "acceptanceNotes": "谏征、专对、天辩按当前经典版分别测试"
         }
       ],
       [
@@ -30,7 +40,16 @@
           "source": "https://wiki.biligame.com/msgs/向宠",
           "originalBatch": "C17",
           "claimState": "transfer-pending",
-          "targetModeStatus": "verification-required"
+          "targetModeStatus": "identity-source-verified-recheck-ledger-before-claim",
+          "historicalS12Ranked": "unknown",
+          "identityModeEvidence": "verified-public-page-classic-identity-and-footer-revision",
+          "verifiedWikiRevision": "41756",
+          "skillIds": [
+            "sk-2902",
+            "sk-2903"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "acceptanceNotes": "按当前经典版分别测试"
         }
       ],
       [
@@ -43,7 +62,16 @@
           "source": "https://wiki.biligame.com/msgs/许靖",
           "originalBatch": "C17",
           "claimState": "transfer-pending",
-          "targetModeStatus": "verification-required"
+          "targetModeStatus": "identity-source-verified-recheck-ledger-before-claim",
+          "historicalS12Ranked": "unknown",
+          "identityModeEvidence": "verified-public-page-classic-identity-and-footer-revision",
+          "verifiedWikiRevision": "36611",
+          "skillIds": [
+            "sk-2689",
+            "sk-2690"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "acceptanceNotes": "博名、恶荐按当前版本；不要采用旧版"
         }
       ],
       [
@@ -56,7 +84,15 @@
           "source": "https://wiki.biligame.com/msgs/王甫赵累",
           "originalBatch": "C17",
           "claimState": "transfer-pending",
-          "targetModeStatus": "verification-required"
+          "targetModeStatus": "identity-source-verified-recheck-ledger-before-claim",
+          "historicalS12Ranked": "unknown",
+          "identityModeEvidence": "verified-public-page-classic-identity-and-footer-revision",
+          "verifiedWikiRevision": "35257",
+          "skillIds": [
+            "sk-612"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "acceptanceNotes": "义的初始选择、死亡后的再任命、伤害分支"
         }
       ],
       [
@@ -69,7 +105,16 @@
           "source": "https://wiki.biligame.com/msgs/宗预",
           "originalBatch": "C18",
           "claimState": "transfer-pending",
-          "targetModeStatus": "verification-required"
+          "targetModeStatus": "identity-source-verified-recheck-ledger-before-claim",
+          "historicalS12Ranked": "unknown",
+          "identityModeEvidence": "verified-public-page-classic-identity-and-footer-revision",
+          "verifiedWikiRevision": "41803",
+          "skillIds": [
+            "sk-3687",
+            "sk-3688"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "acceptanceNotes": "御严注意高体力及非转化实体杀的约束"
         }
       ],
       [
@@ -82,7 +127,17 @@
           "source": "https://wiki.biligame.com/msgs/花鬘",
           "originalBatch": "C18",
           "claimState": "transfer-pending",
-          "targetModeStatus": "verification-required"
+          "targetModeStatus": "identity-source-verified-recheck-ledger-before-claim",
+          "historicalS12Ranked": "unknown",
+          "identityModeEvidence": "verified-public-page-classic-identity-and-footer-revision",
+          "verifiedWikiRevision": "35761",
+          "skillIds": [
+            "sk-1143",
+            "sk-1145",
+            "sk-1146"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "acceptanceNotes": "三技能各自实际触发与负例"
         }
       ]
     ],
@@ -97,7 +152,16 @@
           "source": "https://wiki.biligame.com/msgs/界刘备",
           "originalBatch": "C19",
           "claimState": "transfer-pending",
-          "targetModeStatus": "verification-required"
+          "targetModeStatus": "identity-source-verified-recheck-ledger-before-claim",
+          "historicalS12Ranked": "unknown",
+          "identityModeEvidence": "verified-public-page-classic-identity-and-footer-revision",
+          "verifiedWikiRevision": "36817",
+          "skillIds": [
+            "sk-3460",
+            "sk-3461"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "acceptanceNotes": "国战与经典分开"
         },
         {
           "versionKey": "msgs-236-guozhan",
@@ -108,7 +172,9 @@
           "source": "https://wiki.biligame.com/msgs/界刘备",
           "originalBatch": "G04",
           "claimState": "transfer-pending",
-          "targetModeStatus": "defer-current-mode-if-group-claimed"
+          "targetModeStatus": "defer-current-mode-if-group-claimed",
+          "historicalS12Ranked": "unknown",
+          "identityModeEvidence": "not-target-deferred"
         }
       ],
       [
@@ -121,7 +187,18 @@
           "source": "https://wiki.biligame.com/msgs/刘禅",
           "originalBatch": "C19",
           "claimState": "transfer-pending",
-          "targetModeStatus": "verification-required"
+          "targetModeStatus": "identity-source-verified-recheck-ledger-before-claim",
+          "historicalS12Ranked": "unknown",
+          "identityModeEvidence": "verified-public-page-classic-identity-and-footer-revision",
+          "verifiedWikiRevision": "41723",
+          "skillIds": [
+            "sk-1767",
+            "sk-1768",
+            "sk-1769",
+            "sk-1770"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "acceptanceNotes": "国战与经典分开"
         },
         {
           "versionKey": "msgs-1753-guozhan",
@@ -132,7 +209,9 @@
           "source": "https://wiki.biligame.com/msgs/刘禅",
           "originalBatch": "G04",
           "claimState": "transfer-pending",
-          "targetModeStatus": "defer-current-mode-if-group-claimed"
+          "targetModeStatus": "defer-current-mode-if-group-claimed",
+          "historicalS12Ranked": "unknown",
+          "identityModeEvidence": "not-target-deferred"
         }
       ],
       [
@@ -145,7 +224,16 @@
           "source": "https://wiki.biligame.com/msgs/孟获",
           "originalBatch": "C19",
           "claimState": "transfer-pending",
-          "targetModeStatus": "verification-required"
+          "targetModeStatus": "identity-source-verified-recheck-ledger-before-claim",
+          "historicalS12Ranked": "unknown",
+          "identityModeEvidence": "verified-public-page-classic-identity-and-footer-revision",
+          "verifiedWikiRevision": "41796",
+          "skillIds": [
+            "sk-1464",
+            "sk-1463"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "acceptanceNotes": "国战与经典分开"
         },
         {
           "versionKey": "msgs-1462-guozhan",
@@ -156,7 +244,9 @@
           "source": "https://wiki.biligame.com/msgs/孟获",
           "originalBatch": "G04",
           "claimState": "transfer-pending",
-          "targetModeStatus": "defer-current-mode-if-group-claimed"
+          "targetModeStatus": "defer-current-mode-if-group-claimed",
+          "historicalS12Ranked": "unknown",
+          "identityModeEvidence": "not-target-deferred"
         }
       ],
       [
@@ -169,7 +259,16 @@
           "source": "https://wiki.biligame.com/msgs/祝融",
           "originalBatch": "C19",
           "claimState": "transfer-pending",
-          "targetModeStatus": "verification-required"
+          "targetModeStatus": "identity-source-verified-recheck-ledger-before-claim",
+          "historicalS12Ranked": "unknown",
+          "identityModeEvidence": "verified-public-page-classic-identity-and-footer-revision",
+          "verifiedWikiRevision": "39023",
+          "skillIds": [
+            "sk-1113",
+            "sk-1112"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "acceptanceNotes": "国战与经典分开"
         },
         {
           "versionKey": "msgs-1108-guozhan",
@@ -180,7 +279,9 @@
           "source": "https://wiki.biligame.com/msgs/祝融",
           "originalBatch": "G05",
           "claimState": "transfer-pending",
-          "targetModeStatus": "defer-current-mode-if-group-claimed"
+          "targetModeStatus": "defer-current-mode-if-group-claimed",
+          "historicalS12Ranked": "unknown",
+          "identityModeEvidence": "not-target-deferred"
         }
       ],
       [
@@ -193,7 +294,17 @@
           "source": "https://wiki.biligame.com/msgs/卧龙诸葛",
           "originalBatch": "C19",
           "claimState": "transfer-pending",
-          "targetModeStatus": "verification-required"
+          "targetModeStatus": "identity-source-verified-recheck-ledger-before-claim",
+          "historicalS12Ranked": "unknown",
+          "identityModeEvidence": "verified-public-page-classic-identity-and-footer-revision",
+          "verifiedWikiRevision": "41784",
+          "skillIds": [
+            "sk-1098",
+            "sk-1101",
+            "sk-1102"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "acceptanceNotes": "国战与经典分开"
         },
         {
           "versionKey": "msgs-1097-guozhan",
@@ -204,7 +315,9 @@
           "source": "https://wiki.biligame.com/msgs/卧龙诸葛",
           "originalBatch": "G04",
           "claimState": "transfer-pending",
-          "targetModeStatus": "defer-current-mode-if-group-claimed"
+          "targetModeStatus": "defer-current-mode-if-group-claimed",
+          "historicalS12Ranked": "unknown",
+          "identityModeEvidence": "not-target-deferred"
         }
       ],
       [
@@ -217,7 +330,16 @@
           "source": "https://wiki.biligame.com/msgs/庞统",
           "originalBatch": "C19",
           "claimState": "transfer-pending",
-          "targetModeStatus": "verification-required"
+          "targetModeStatus": "identity-source-verified-recheck-ledger-before-claim",
+          "historicalS12Ranked": "unknown",
+          "identityModeEvidence": "verified-public-page-classic-identity-and-footer-revision",
+          "verifiedWikiRevision": "41798",
+          "skillIds": [
+            "sk-1756",
+            "sk-1757"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "acceptanceNotes": "国战与经典分开"
         },
         {
           "versionKey": "msgs-1752-guozhan",
@@ -228,7 +350,9 @@
           "source": "https://wiki.biligame.com/msgs/庞统",
           "originalBatch": "G04",
           "claimState": "transfer-pending",
-          "targetModeStatus": "defer-current-mode-if-group-claimed"
+          "targetModeStatus": "defer-current-mode-if-group-claimed",
+          "historicalS12Ranked": "unknown",
+          "identityModeEvidence": "not-target-deferred"
         }
       ]
     ],
@@ -243,7 +367,15 @@
           "source": "https://wiki.biligame.com/msgs/乐进",
           "originalBatch": "C21",
           "claimState": "transfer-pending",
-          "targetModeStatus": "verification-required"
+          "targetModeStatus": "identity-source-verified-recheck-ledger-before-claim",
+          "historicalS12Ranked": "unknown",
+          "identityModeEvidence": "verified-public-page-classic-identity-and-footer-revision",
+          "verifiedWikiRevision": "41444",
+          "skillIds": [
+            "sk-2227"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "acceptanceNotes": "骁果经典与旧国战分开"
         },
         {
           "versionKey": "msgs-2224-guozhan",
@@ -254,7 +386,9 @@
           "source": "https://wiki.biligame.com/msgs/乐进",
           "originalBatch": "G06",
           "claimState": "transfer-pending",
-          "targetModeStatus": "defer-current-mode-if-group-claimed"
+          "targetModeStatus": "defer-current-mode-if-group-claimed",
+          "historicalS12Ranked": "unknown",
+          "identityModeEvidence": "not-target-deferred"
         }
       ],
       [
@@ -267,7 +401,16 @@
           "source": "https://wiki.biligame.com/msgs/曹洪",
           "originalBatch": "C22",
           "claimState": "transfer-pending",
-          "targetModeStatus": "verification-required"
+          "targetModeStatus": "identity-source-verified-recheck-ledger-before-claim",
+          "historicalS12Ranked": "unknown",
+          "identityModeEvidence": "verified-public-page-classic-identity-and-footer-revision",
+          "verifiedWikiRevision": "35802",
+          "skillIds": [
+            "sk-15408",
+            "sk-15409"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "acceptanceNotes": "援护四类装备及条件；决助栏位/飞影，衍生技能ID待核"
         },
         {
           "versionKey": "msgs-1983-guozhan",
@@ -278,7 +421,9 @@
           "source": "https://wiki.biligame.com/msgs/曹洪",
           "originalBatch": "G06",
           "claimState": "transfer-pending",
-          "targetModeStatus": "defer-current-mode-if-group-claimed"
+          "targetModeStatus": "defer-current-mode-if-group-claimed",
+          "historicalS12Ranked": "unknown",
+          "identityModeEvidence": "not-target-deferred"
         }
       ],
       [
@@ -291,7 +436,16 @@
           "source": "https://wiki.biligame.com/msgs/李典",
           "originalBatch": "C22",
           "claimState": "transfer-pending",
-          "targetModeStatus": "verification-required"
+          "targetModeStatus": "identity-source-verified-recheck-ledger-before-claim",
+          "historicalS12Ranked": "unknown",
+          "identityModeEvidence": "verified-public-page-classic-identity-and-footer-revision",
+          "verifiedWikiRevision": "38079",
+          "skillIds": [
+            "sk-2220",
+            "sk-2221"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "acceptanceNotes": "恂恂顶底顺序；忘隙逐点伤害，区别其他服规则"
         },
         {
           "versionKey": "msgs-2217-guozhan",
@@ -302,7 +456,9 @@
           "source": "https://wiki.biligame.com/msgs/李典",
           "originalBatch": "G05",
           "claimState": "transfer-pending",
-          "targetModeStatus": "defer-current-mode-if-group-claimed"
+          "targetModeStatus": "defer-current-mode-if-group-claimed",
+          "historicalS12Ranked": "unknown",
+          "identityModeEvidence": "not-target-deferred"
         }
       ],
       [
@@ -315,7 +471,18 @@
           "source": "https://wiki.biligame.com/msgs/曹婴",
           "originalBatch": "C22",
           "claimState": "transfer-pending",
-          "targetModeStatus": "verification-required"
+          "targetModeStatus": "hold-source-verification",
+          "historicalS12Ranked": "unknown",
+          "identityModeEvidence": "unknown-page-body-unavailable",
+          "verifiedWikiRevision": null,
+          "skillIds": [
+            "sk-4096",
+            "sk-4093",
+            "sk-4092",
+            "sk-4095"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "acceptanceNotes": "正文不可达；仅检索摘要，凌人/伏间及衍生技能须核。暂停派发"
         },
         {
           "versionKey": "msgs-4091-guozhan",
@@ -326,7 +493,9 @@
           "source": "https://wiki.biligame.com/msgs/曹婴",
           "originalBatch": "G07",
           "claimState": "transfer-pending",
-          "targetModeStatus": "defer-current-mode-if-group-claimed"
+          "targetModeStatus": "defer-current-mode-if-group-claimed",
+          "historicalS12Ranked": "unknown",
+          "identityModeEvidence": "not-target-deferred"
         }
       ],
       [
@@ -339,7 +508,16 @@
           "source": "https://wiki.biligame.com/msgs/荀攸",
           "originalBatch": "C22",
           "claimState": "transfer-pending",
-          "targetModeStatus": "verification-required"
+          "targetModeStatus": "identity-source-verified-recheck-ledger-before-claim",
+          "historicalS12Ranked": "unknown",
+          "identityModeEvidence": "verified-public-page-classic-identity-and-footer-revision",
+          "verifiedWikiRevision": "24564",
+          "skillIds": [
+            "sk-2162",
+            "sk-2163"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "acceptanceNotes": "奇策经典全部手牌、一次；勿混国战；智愚同色"
         },
         {
           "versionKey": "msgs-2161-guozhan",
@@ -350,7 +528,9 @@
           "source": "https://wiki.biligame.com/msgs/荀攸",
           "originalBatch": "G06",
           "claimState": "transfer-pending",
-          "targetModeStatus": "defer-current-mode-if-group-claimed"
+          "targetModeStatus": "defer-current-mode-if-group-claimed",
+          "historicalS12Ranked": "unknown",
+          "identityModeEvidence": "not-target-deferred"
         }
       ],
       [
@@ -363,7 +543,16 @@
           "source": "https://wiki.biligame.com/msgs/曹冲",
           "originalBatch": "C22",
           "claimState": "transfer-pending",
-          "targetModeStatus": "verification-required"
+          "targetModeStatus": "identity-source-verified-recheck-ledger-before-claim",
+          "historicalS12Ranked": "unknown",
+          "identityModeEvidence": "verified-public-page-classic-identity-and-footer-revision",
+          "verifiedWikiRevision": "35950",
+          "skillIds": [
+            "sk-3296",
+            "sk-3297"
+          ],
+          "skillIdEvidence": "roster-batch-work-order-not-independent-skill-revision",
+          "acceptanceNotes": "称象≤13；仁心体力1防伤、翻面弃装备，非旧版"
         },
         {
           "versionKey": "msgs-3295-guozhan",
@@ -374,7 +563,9 @@
           "source": "https://wiki.biligame.com/msgs/曹冲",
           "originalBatch": "G07",
           "claimState": "transfer-pending",
-          "targetModeStatus": "defer-current-mode-if-group-claimed"
+          "targetModeStatus": "defer-current-mode-if-group-claimed",
+          "historicalS12Ranked": "unknown",
+          "identityModeEvidence": "not-target-deferred"
         }
       ]
     ]
@@ -403,6 +594,7 @@
       "commit": "a869c8c4a4686a2a5f13f607f5e65cc2cb94a317",
       "handoff": "docs/tasks/hero-bundles/I-resume.md",
       "priority": [
+        "Consume #68 exact Qingjian integration patch 8f5aaa04243b0adf2a0984d76c307d5eb45b95cb (805/805 and full local proof, 4 games 727 steps); do not repeat identical proofs unless input changes.",
         "I3 validated 32/33-version detached candidate, merge only exact compatible delta",
         "H4B separate patches #61 do not blindly combine",
         "H4 #60 毌丘俭 unless exact source and proof pending; 界王基 original revision pending",
@@ -425,6 +617,15 @@
     "visual": "https://github.com/Hubujiu/OpenSha/pull/58",
     "voiceRoute": "https://github.com/Hubujiu/OpenSha/pull/54",
     "discardBudget": "https://github.com/Hubujiu/OpenSha/pull/65",
-    "qingjianCandidate": "https://github.com/Hubujiu/OpenSha/pull/68"
+    "qingjianCandidate": "https://github.com/Hubujiu/OpenSha/pull/68",
+    "physicalOverlayWip": "https://github.com/Hubujiu/OpenSha/tree/coord/physical-card-overlay"
+  },
+  "sourceQualification": {
+    "checkedAt": "2026-12-27T22:55:00+08:00",
+    "classicConfirmed": 17,
+    "classicPending": 1,
+    "classicPendingKey": "msgs-4091-classic",
+    "historicalS12RankedConfirmed": 0,
+    "notes": "Public text source and page-footer revision only. No media acquisitions, no runtime test or acceptance, no claims. Preserve group ownership and recheck fresh ledger before dispatch."
   }
 }
