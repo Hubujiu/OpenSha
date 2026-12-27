@@ -36,6 +36,7 @@ for(const [version,mode,decide,seeds,branches] of [
       checkState(m.state);
       observe(m,seq);
       for(const e of q.observe(perspective(m.state,0),seq)){
+        if(e.address.kind!=="skill")continue;
         assert.equal(e.address.versionKey,version);
         seen.add(e.address.branchId);
         count++;

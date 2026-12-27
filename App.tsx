@@ -91,6 +91,7 @@ function App() {
   function trial() {
     try {
       const m=endgame();
+      fx.stopPilot();
       batch(()=>{
         practice.set(true);
         fast.set(false);
@@ -159,7 +160,7 @@ function App() {
     const w = size.width - inset.left - inset.right, h = size.height - inset.top - inset.bottom;
     const previous = saved();
     const v = view();
-    const deal = (opening=0) => change(startTable(mode(), Date.now() >>> 0,opening));
+    const deal = (opening=0) => {fx.stopPilot();change(startTable(mode(), Date.now() >>> 0,opening))};
     const begin = () => layouts[mode()].contest==="auction" ? screen.set("bid") : deal();
     const saveLabel = previous
       ? layoutName(layoutIndex(previous.state.scenario)) + "局 · 第 " + previous.state.turn.round + " 轮" : "";
@@ -179,7 +180,7 @@ function App() {
     if (screen() === "replace") return replacement(w, saveLabel, begin, () => screen.set("lobby"));
     if (screen() === "lobby" || !v) return lobby(w, h, mode(), mode.set,
       () => previous || unreadable() ? screen.set("replace") : begin(), () => screen.set("title"), saveLabel,
-      () => { if (previous) change(previous); }, notice() || unreadable(),
+      () => { if (previous) {fx.stopPilot();change(previous)} }, notice() || unreadable(),
       () => batch(()=>{screen.set("gallery");book.open()}), trial);
     if (v.prompt?.kind === "draft") return draft(v,w,h,i => send(v.actions[i]),exit,fault());
     return board(v,w,h,selection(),panel(),{
