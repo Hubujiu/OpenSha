@@ -74,7 +74,7 @@ theorem openings_exist : ∀ rs ∈ modes, opening (fresh rs) = true := by
     have context : (fresh rs).contextOK := by simp [Frame.contextOK,fresh,Usage.fresh]
     have demand : (fresh rs).validDemand = true := rfl
     simp only [context,decide_true,demand,draft, Bool.and_true, deck, h.1.1.1.1, h.1.1.1.2, h.1.1.2, h.1.2, h.2, Bool.true_and]
-    simp [fresh,Frame.Registered,Ruleset.approved,Frame.jingxieValid]
+    simp [fresh,Frame.Registered,Ruleset.approved,Frame.jingxieValid,Frame.rescueStateValid]
   exact (opening_iff _).mpr ⟨(Frame.check_iff _).mp check,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩
 
 end OpenSha.Kernel

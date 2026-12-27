@@ -34,10 +34,19 @@ export {jingxieKey};
 
 export function projectCrossbow(g:Game){
  const overlay=g.jingxie,ticket=g.jingxieTicket;
+ const rescueEnabled=g.scenario.id===maJunRescueIdentity,q=g.prompt;const rescueOffer:number[]=[];
+ if(q?.kind==="pick"&&q.options.some(o=>o.steps.some(e=>e.kind==="jingxieDying"))){
+  if(!rescueEnabled||q.options.length<2)throw Error("Invalid Jingxie dying menu");
+  for(const [i,o] of q.options.entries()){
+   const e=o.steps[0],last=i===q.options.length-1;
+   if(o.steps.length!==1||e.kind!=="jingxieDying"||e.actor!==q.actor||e.at!==g.revision||e.card!==(last?null:o.card)||(!last&&o.card===undefined)||last&&o.card!==undefined)throw Error("Invalid sealed dying recast choice");
+   if(!last)rescueOffer.push(o.card!);
+  }
+ }
  const vineEnabled=scope(g)==="crossbow-shield-bagua-lion-vine",lionEnabled=vineEnabled||scope(g)==="crossbow-shield-bagua-lion",baguaEnabled=lionEnabled||scope(g)==="crossbow-shield-bagua",shieldEnabled=scope(g)!=="crossbow";
  if(overlay){const r=jingxieRegistry(g.scenario.cards);if(!validOverlay(r,overlay,g.revision,g.players.length)||overlay.entries.some(e=>e.card!==135&&e.card!==136&&(!shieldEnabled||e.card!==150)&&(!baguaEnabled||e.card!==148&&e.card!==149)&&(!lionEnabled||e.card!==153)&&(!vineEnabled||e.card!==151&&e.card!==152)))throw Error("Invalid live Jingxie ledger");}
  if(ticket&&ticket.scope!==scope(g))throw Error("Invalid live Jingxie ticket");
  // Preserve the v1 projected frame and replay hashes byte-for-byte: the
  // new mode marker is present only on the new explicit trial scenario.
- return {issued:overlay?.entries.map(e=>({card:e.card,issuer:e.issuer,stamp:e.at}))??[],offer:ticket?.ids.slice()??[],...(shieldEnabled?{shieldEnabled:true as const}:{}),...(baguaEnabled?{baguaEnabled:true as const}:{}),...(lionEnabled?{lionEnabled:true as const}:{}),...(vineEnabled?{vineEnabled:true as const}:{})};
+ return {issued:overlay?.entries.map(e=>({card:e.card,issuer:e.issuer,stamp:e.at}))??[],offer:ticket?.ids.slice()??[],...(shieldEnabled?{shieldEnabled:true as const}:{}),...(baguaEnabled?{baguaEnabled:true as const}:{}),...(lionEnabled?{lionEnabled:true as const}:{}),...(vineEnabled?{vineEnabled:true as const}:{}),...(rescueEnabled?{rescueEnabled:true as const,rescueOffer}:{})};
 }

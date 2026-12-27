@@ -15,6 +15,8 @@ structure JingxieState where
   baguaEnabled : Bool := false
   lionEnabled : Bool := false
   vineEnabled : Bool := false
+  rescueEnabled : Bool := false
+  rescueOffer : List Nat := []
   deriving Lean.ToJson, Repr, DecidableEq
 
 /-- Missing rollout flags represent older replay versions. Explicit malformed values do not. -/
@@ -31,7 +33,11 @@ instance : Lean.FromJson JingxieState where
     let baguaEnabled ← rolloutFlag j "baguaEnabled"
     let lionEnabled ← rolloutFlag j "lionEnabled"
     let vineEnabled ← rolloutFlag j "vineEnabled"
-    pure ⟨issued, offer, shieldEnabled, baguaEnabled, lionEnabled, vineEnabled⟩
+    let rescueEnabled ← rolloutFlag j "rescueEnabled"
+    let rescueOffer ← match j.getObjVal? "rescueOffer" with
+      | .ok value => Lean.fromJson? (α := List Nat) value
+      | .error _ => .ok []
+    pure ⟨issued, offer, shieldEnabled, baguaEnabled, lionEnabled, vineEnabled, rescueEnabled, rescueOffer⟩
 
 private def decodedFlags (raw : String) : Option (Bool × Bool) := do
   let j ← (Lean.Json.parse raw).toOption
@@ -75,5 +81,17 @@ private def decodedVine (raw : String) : Option Bool := do
 #guard decodedVine "{\"issued\":[],\"offer\":[],\"vineEnabled\":null}" == none
 #guard decodedVine "{\"issued\":[],\"offer\":[],\"vineEnabled\":1}" == none
 #guard decodedVine "{\"issued\":[],\"offer\":[],\"vineEnabled\":\"true\"}" == none
+
+private def decodedRescue (raw : String) : Option (Bool × List Nat) := do
+  let j ← (Lean.Json.parse raw).toOption
+  let state ← (Lean.fromJson? (α := JingxieState) j).toOption
+  pure (state.rescueEnabled,state.rescueOffer)
+#guard decodedRescue "{\"issued\":[],\"offer\":[]}" == some (false,[])
+#guard decodedRescue "{\"issued\":[],\"offer\":[],\"rescueEnabled\":true,\"rescueOffer\":[148]}" == some (true,[148])
+#guard decodedRescue "{\"issued\":[],\"offer\":[],\"rescueEnabled\":null}" == none
+#guard decodedRescue "{\"issued\":[],\"offer\":[],\"rescueEnabled\":1}" == none
+#guard decodedRescue "{\"issued\":[],\"offer\":[],\"rescueEnabled\":\"true\"}" == none
+#guard decodedRescue "{\"issued\":[],\"offer\":[],\"rescueOffer\":null}" == none
+#guard decodedRescue "{\"issued\":[],\"offer\":[],\"rescueOffer\":[\"148\"]}" == none
 
 end OpenSha

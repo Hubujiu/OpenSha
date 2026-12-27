@@ -1,0 +1,241 @@
+{
+  "formal": false,
+  "source": {
+    "run": 52148456970,
+    "job": 161253546469,
+    "head": "9443392bc0fafc9a01ef42c41d4d9c324725b3a2"
+  },
+  "results": [
+    {
+      "seed": 1,
+      "strategy": "hand",
+      "steps": 58,
+      "winner": "反贼",
+      "windows": 1,
+      "restores": 1,
+      "stale": 1,
+      "invalid": 1,
+      "noArmorDying": 1,
+      "events": [
+        {
+          "at": 49,
+          "owner": 0,
+          "zone": "hand",
+          "card": 149,
+          "upgraded": true,
+          "beforeHP": 0,
+          "afterHP": 1,
+          "afterLife": "alive",
+          "heals": [
+            1
+          ],
+          "draws": [
+            1
+          ],
+          "recast": [
+            149
+          ],
+          "skills": 1,
+          "transfers": [
+            {
+              "id": 149,
+              "src": 3,
+              "dst": 1,
+              "bottom": false
+            },
+            {
+              "id": 79,
+              "src": 0,
+              "dst": 3,
+              "bottom": false
+            }
+          ],
+          "next": "play"
+        }
+      ],
+      "traceSHA": "ab17ddeb2debae5f38a261eb93e3a003843f759da93a385f1a226a576114cf34",
+      "saveSHA": "e70b0f73424c3fa8c3fbf36fe37c09cf925d741acb10076ea8624d8a1cf94e88"
+    },
+    {
+      "seed": 1,
+      "strategy": "gear",
+      "steps": 184,
+      "winner": "反贼",
+      "windows": 1,
+      "restores": 1,
+      "stale": 1,
+      "invalid": 1,
+      "noArmorDying": 1,
+      "events": [
+        {
+          "at": 162,
+          "owner": 0,
+          "zone": "gear",
+          "card": 149,
+          "upgraded": true,
+          "beforeHP": 0,
+          "afterHP": 1,
+          "afterLife": "alive",
+          "heals": [
+            1
+          ],
+          "draws": [
+            1
+          ],
+          "recast": [
+            149
+          ],
+          "skills": 1,
+          "transfers": [
+            {
+              "id": 149,
+              "src": 4,
+              "dst": 1,
+              "bottom": false
+            },
+            {
+              "id": 35,
+              "src": 0,
+              "dst": 3,
+              "bottom": false
+            }
+          ],
+          "next": "play"
+        }
+      ],
+      "traceSHA": "bba0772f29e03481e1751f100d8fcb49fe232b552458564302fdf4b9a45e06ea",
+      "saveSHA": "0baf0d16a3b455d69e3d0376b8ea77254a3c32c77cae6357795b95461c37d005"
+    },
+    {
+      "seed": 1,
+      "strategy": "cancel",
+      "steps": 52,
+      "winner": "反贼",
+      "windows": 1,
+      "restores": 1,
+      "stale": 1,
+      "invalid": 1,
+      "noArmorDying": 0,
+      "events": [
+        {
+          "at": 49,
+          "owner": 0,
+          "zone": "cancel",
+          "card": null,
+          "upgraded": false,
+          "beforeHP": 0,
+          "afterHP": 0,
+          "afterLife": "dying",
+          "heals": [],
+          "draws": [],
+          "recast": [],
+          "skills": 0,
+          "transfers": [],
+          "next": "rescue"
+        }
+      ],
+      "traceSHA": "8f0a37ec53fbcd570fe5db6eb222c615bd359e258def94de1b984e27c68f9251",
+      "saveSHA": "3fa0a5032fed683002a92c0b924ec66290c487a0c0edfedfc561a208ad5691a1"
+    },
+    {
+      "seed": 68,
+      "strategy": "hand",
+      "steps": 263,
+      "winner": "主忠",
+      "windows": 1,
+      "restores": 1,
+      "stale": 1,
+      "invalid": 1,
+      "noArmorDying": 1,
+      "events": [
+        {
+          "at": 20,
+          "owner": 3,
+          "zone": "hand",
+          "card": 153,
+          "upgraded": false,
+          "beforeHP": 0,
+          "afterHP": 1,
+          "afterLife": "alive",
+          "heals": [
+            1
+          ],
+          "draws": [
+            1
+          ],
+          "recast": [
+            153
+          ],
+          "skills": 1,
+          "transfers": [
+            {
+              "id": 153,
+              "src": 15,
+              "dst": 1,
+              "bottom": false
+            },
+            {
+              "id": 108,
+              "src": 0,
+              "dst": 15,
+              "bottom": false
+            }
+          ],
+          "next": "play"
+        }
+      ],
+      "traceSHA": "8750c23a5c0c3e1071c7f11f114333a1fbf28021826c9aa93a3c3674419d27a1",
+      "saveSHA": "7e7f8d1a29fa543cf684e5fb070397f9ddb577d49f02af8888c8f8f102d79473"
+    },
+    {
+      "seed": 97,
+      "strategy": "gear",
+      "steps": 88,
+      "winner": "主忠",
+      "windows": 1,
+      "restores": 1,
+      "stale": 1,
+      "invalid": 1,
+      "noArmorDying": 1,
+      "events": [
+        {
+          "at": 69,
+          "owner": 1,
+          "zone": "gear",
+          "card": 151,
+          "upgraded": true,
+          "beforeHP": -1,
+          "afterHP": 1,
+          "afterLife": "alive",
+          "heals": [
+            2
+          ],
+          "draws": [
+            1
+          ],
+          "recast": [
+            151
+          ],
+          "skills": 1,
+          "transfers": [
+            {
+              "id": 151,
+              "src": 8,
+              "dst": 1,
+              "bottom": false
+            },
+            {
+              "id": 124,
+              "src": 0,
+              "dst": 7,
+              "bottom": false
+            }
+          ],
+          "next": "play"
+        }
+      ],
+      "traceSHA": "34872427680714bd51fd1db1ac70204b22616271838298cccd0ac67674803c07",
+      "saveSHA": "01e88c3a79b5e58075555b441bf51f8015d4efad6c631c711ee5c3ce87668072"
+    }
+  ]
+}

@@ -378,9 +378,25 @@ def jingxieChoices (s : Frame) :=
     | none => []
   else []
 
+def recastArmors : List Nat := [148,149,150,151,152,153]
+def recastChoices (s : Frame) : List Nat :=
+  if s.jingxie.rescueEnabled && jingxieStandard s && s.turn > 0 && s.result == 0 then
+    match s.people[s.actor]? with
+    | some p => if p.general == "msgs-2457-classic" && p.life == 1 && p.hp <= 0 && p.pending then
+        recastArmors.filter (fun id => p.hand.contains id || p.equipment.contains id) else []
+    | none => []
+  else []
+
+def rescueStateValid (s : Frame) : Bool :=
+  if s.jingxie.rescueEnabled then
+    s.jingxie.vineEnabled && (s.jingxie.rescueOffer.isEmpty ||
+      (s.prompt == 2 && !s.keji && s.count == s.jingxie.rescueOffer.length+1 &&
+        s.jingxie.rescueOffer == recastChoices s))
+  else s.jingxie.rescueOffer.isEmpty
+
 def jingxieValid (s : Frame) : Bool :=
   let ids := s.jingxie.issued.map (·.card)
-  if (s.jingxie.vineEnabled && !s.jingxie.lionEnabled) || (s.jingxie.lionEnabled && !s.jingxie.baguaEnabled) || (s.jingxie.baguaEnabled && !s.jingxie.shieldEnabled) then false else
+  if !s.rescueStateValid || (s.jingxie.vineEnabled && !s.jingxie.lionEnabled) || (s.jingxie.lionEnabled && !s.jingxie.baguaEnabled) || (s.jingxie.baguaEnabled && !s.jingxie.shieldEnabled) then false else
   if ids.isEmpty && s.jingxie.offer.isEmpty then true else
     s.revision > 0 && jingxieStandard s && ids.eraseDups == ids &&
     ids == (ids.filter (· == 135) ++ ids.filter (· == 136) ++ (if s.jingxie.baguaEnabled then ids.filter (· == 148) ++ ids.filter (· == 149) else []) ++ (if s.jingxie.shieldEnabled then ids.filter (· == 150) else []) ++ (if s.jingxie.vineEnabled then ids.filter (· == 151) ++ ids.filter (· == 152) else []) ++ (if s.jingxie.lionEnabled then ids.filter (· == 153) else [])) &&
