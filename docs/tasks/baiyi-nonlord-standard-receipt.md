@@ -1,0 +1,5 @@
+# Dynamic Baiyi independent non-lord-target trial
+
+Standard #125 source head 9036d5f9b49aedbbe8fcab89698e363c4c5bcaef tree b9cca9b62333951a6423264b1a32a226e6ffa32d. Actual standard Windows GitHub CI run 52178133628 job 161348954505 passed. Checkout 574d5f9d8d582f89d087899249263286964c8fe8, exact same raw source tree. Code 866/866 / 67.0s; proof 349.6s; art 1.4s. Mandatory verifier 8384ms, four real whole games 398/488/456/169 = 1511 decisions, 17 typed rejections, four source-scope controls, four decoder controls. Retains original exact hashes and isolated Jinglue/static ring proofs. Seed14 checks actual same-round ordinary replay of seat2 and alive skipped seat0 without extras; explicit evidence in mandatory JSON. Coordination attestation c2e8fbed3b6403233f95b5e31958d3900c231e9e.
+
+This is neither a registered complete Sima Shi nor full Baiyi: only two other living non-lord targets in isolated five-player source. Moving the lord and exact ensuing round semantics, Shanli random lord-skill pool and grant, other modes and media licensing remain held. No main merge or deployment.
