@@ -1,0 +1,28 @@
+name: Jinglue exact legitimate self-mark and prior host regression
+on:
+  push:
+    branches: ['dot/jinglue-self-probe']
+    paths: ['.github/workflows/jinglue-self-probe.yml']
+permissions:
+  contents: read
+jobs:
+  real-game-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 92a171a0e6b76e30e724e23d92d5ddd2ce3fab76
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Bounded actual self-mark games and prior host receipts
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD HEAD^{tree}
+          node --experimental-strip-types tools/probe-jinglue-self.mjs
+          node --experimental-strip-types tools/verify-jinglue.mjs --host
+          git diff --exit-code HEAD
