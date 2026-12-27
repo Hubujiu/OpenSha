@@ -1,0 +1,47 @@
+# 立绘对照册
+
+这是逐图检查用的离线页面。图鉴原画放左侧，选用稿放右侧。可以按姓名、版本键、批次、状态筛选，切换全部稿次、深浅底与 112×160 卡位。点击图片放大，按左右键翻页。原始 PNG 的留白按主体 Alpha ≥ 128 测量。卡位展示的缩放不会改变原稿或测量结果。
+
+## 使用
+
+按[逐将任务](../../../docs/tasks/hero-portraits.md)核对图鉴与来源，再按 [Studio 流程](../../../.agents/skills/opensha-art/references/studio.md)准备本地评审目录。在项目根目录运行以下命令，将示例中的 `../review` 换成自己的工作目录。
+
+```sh
+pnpm --dir tools/art install --frozen-lockfile --ignore-scripts
+node tools/art/atlas/index.mjs ../review C11 C12
+node --test tools/art/atlas/index.test.mjs
+```
+
+工作目录在仓库外。需要以下文件，目录名和版本键区分大小写。
+
+| 相对路径 | 内容 |
+| --- | --- |
+| `eval/skill.png` | 从仓库复制的[孙尚香定稿](../../../.agents/skills/opensha-art/references/studio-sun.png)，文件内容须一致 |
+| `reference/C11.json` | 以版本键为属性名的对象，逐条记录下表所列的来源信息。每个批次单独一份 |
+| `reference/originals/<版本键>.jpg` | 实际查看并传入的版本原画，也接受 PNG 或 WebP |
+| `studio-review/<版本键>.png` | 本地无字 2∶3 透明评审图 |
+| `studio-review/<版本键>.json` | 本次实际使用的图像生成参数 |
+| `studio-review/<版本键>.record.json` | 逐图对照结果 |
+
+在 `studio-review/` 中生成 `index.html` 和 `atlas.json`。再次运行会更新两份报告。用浏览器打开页面。图片保留在相对路径下，页面不会自动下载素材，只有点击出处链接才访问图鉴。对照册包含本地评审资料，不能公开发布。请勿上传图鉴原图、无分发许可的试稿或含私人路径的参数文件。
+
+## 来源信息
+
+| 字段 | 核对方法 |
+| --- | --- |
+| `id`、`batch`、`name`、`version`、`article`、`rev` | 分别对应[总索引](../../../docs/tasks/hero-portraits/roster.csv)中的版本键、批次、武将、版本、图鉴页和数字修订号 |
+| `page`、`verified` | 图鉴页面的数字编号及是否核对通过。页面与版本必须相符 |
+| `status`、`reason` | `matched` 表示已找到对应原画。`placeholder` 占位、`missing` 缺图、`scope` 范围未定时写明原因并暂停。其余待核实的记录可用 `review` |
+| `candidate`、`artist`、`url` | 以“文件:”开头的准确图鉴文件名、该版本署名、原画地址。无署名时留空，不能借用其他版画师 |
+| `original`、`digest`、`width`、`height` | 原画在 originals 下的文件名、原始字节的 SHA-256、实际宽高 |
+| `checkedCard`、`cards` | 若异版共图或文件名无法直接表明版本，必须核对具体版面，设为 true 并记录版面数组。每项写明 `version`、`alt`（文件名）、`url`、`story`（页面标出的姓名和版本数组，无该字段时填空数组）。不得从名字相同推断可以复用 |
+
+## 生成与修订
+
+首稿的实际参数包含 `prompt`、`transparent_background`（true）和 `referenced_image_paths`（先该版原画，后风格定稿）。工具对照路径记录与本地内容，不读取参数里任意指定的外部文件。遇到图鉴标注的后缀与真实格式不同，可在核对同一文件的内容摘要后用 `priorFile` 记录原文件名 `name`、摘要 `digest` 与改名说明 `note`。保留生成时的原始参数。
+
+人物记录须有 `face`、`build`、`pose`、`palette`、`contrast`、`scene`、`review` 七项。分别写骨相、身量、动作与握点、主色与光向、近似角色区别、场景和与原画的实际差异。明显错绘加 `needsRevision: true`。
+
+局部修订保留首稿，新增 `<版本键>-r2.png` 和对应的参数文件，后续依次递增。人物记录中的 `selected` 填选用文件名（不含扩展名），`firstReview` 写首稿复核意见，`review` 写选稿意见。也可在 `revisions/<组号>/first/`、`second/` 等子目录中保存原有同名三件套，并在顶层放选用稿。按实际顺序记录每次传入的原画和待修稿。
+
+对照册检查输入记录、文件、尺寸和版本的一致性。自动检查无法判断实际构图、角色辨识或权利归属。待复核和待修都不计入已交付。人物母稿、透明人物层、纸底层、正式许可及人工验收按任务书单独登记。

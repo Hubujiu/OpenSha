@@ -8,7 +8,7 @@
 | 只改人物记录 | `art` 核对档案，不重新分析全套立绘 |
 | 一般代码与 NSH 界面 | `code` 检查类型、无界面测试、音频和命令行工具 |
 | 回放摘要、配音清单、实机报告 | `code` 包含三套离线工具测试 |
-| 透明立绘留白工具 | `art` 包含留白测试 |
+| 透明留白与[立绘对照册](../tools/art/atlas/README.md) | `art` 包含留白、双图输入和版本记录测试 |
 | 引擎、规则、牌表、扩展包、形式化源码 | `code` 与 `proof` |
 | 仅说明文档 | 只分析改动范围 |
 | 画风检查器 | `art` 检查全部已登记立绘 |
@@ -34,7 +34,7 @@ node tools/ci.mjs
 
 ```sh
 node --test tools/replay-summary/index.test.mjs tools/voice-sheet/index.test.mjs tools/device-report/index.test.mjs
-node --test tools/art/margins/index.test.mjs
+node --test tools/art/margins/index.test.mjs tools/art/atlas/index.test.mjs
 ```
 
 ## 新立绘
