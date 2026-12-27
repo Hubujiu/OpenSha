@@ -21,6 +21,7 @@ export const raid=printed("msgs-12409-classic","sk-12410","奔袭");
 export const commandSkills=[ming,musterSkill];
 import {h4Skills} from "./h4-c26.ts";
 import {jianxiang,shenshi} from "./kuai-binding.ts";
+import {luoSkill,qingguoSkill} from "./h4b-zhen-binding.ts";
 export const nativeSkills=[printed("msgs-13676-classic","sk-13702","刚烈"),printed("msgs-13676-classic","sk-13704","清俭"),jianxiang,shenshi,...h4Skills,
   printed("msgs-1541-classic","sk-1539","马术"),printed("msgs-1541-classic","sk-1540","潜袭"),
   printed("msgs-3345-classic","sk-3346","奔袭"),
@@ -32,7 +33,7 @@ export const nativeSkills=[printed("msgs-13676-classic","sk-13702","刚烈"),pri
   printed("msgs-3004-classic","sk-3641","良助"),printed("msgs-3004-classic","sk-3642","返乡"),
   printed("msgs-3004-classic","sk-3007","枭姬"),printed("msgs-2797-classic","sk-2833","急盟"),
   printed("msgs-2797-classic","sk-2834","率言"),
-  printed("msgs-2468-classic","sk-2469","翊赞"),printed("msgs-2468-classic","sk-2470","龙渊"),...commandSkills,loyalty,raid,{key:jinKey,title:"进讨"},...third.flatMap(h=>[...h.skills]),{key:expel,title:"排异"},...caoSkills,...caiSkills,...simaSkills,...guoSkills,...riders.flatMap(h=>h.skills)];
+  printed("msgs-2468-classic","sk-2469","翊赞"),printed("msgs-2468-classic","sk-2470","龙渊"),...commandSkills,loyalty,raid,{key:jinKey,title:"进讨"},...third.flatMap(h=>[...h.skills]),{key:expel,title:"排异"},...caoSkills,...caiSkills,...simaSkills,...guoSkills,...riders.flatMap(h=>h.skills),luoSkill,qingguoSkill];
 type Skill=ReturnType<typeof printed>;
 
 export function owner(g:Game,p:Player,skill:Skill){

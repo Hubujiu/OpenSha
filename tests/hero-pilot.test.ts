@@ -7,6 +7,7 @@ import {identity} from "../standard/identity.ts";
 import {load} from "../ui/session.ts";
 import {heroVoiceQueue,publicVoiceEvents} from "../ui/hero-voice.ts";
 import {pilotDecision} from "./hero-pilot.ts";
+import {assertPilotRosterContract} from "./pilot-roster-contract.ts";
 
 const mode=pilotIdentity(),[build,cut]=fleetSkills;
 function toStep(n:number){
@@ -64,7 +65,7 @@ test("[sk-4745] 王濬 · 断索 clears only the selected link before fire on a 
 
 test("pilot identity rejects forged or unbound loadouts and unsigned saves",()=>{
   expect(()=>pilotIdentity(5,"王濬")).toThrow();
-  expect(pilotRegistry.size).toBe(35);
+  assertPilotRosterContract();
   for(const key of ["msgs-2048-classic","msgs-1065-classic","msgs-2153-classic","msgs-3602-classic","msgs-3807-classic","msgs-3833-classic","msgs-17464-classic","msgs-3521-classic","msgs-3525-classic","msgs-3670-classic","msgs-12409-classic","msgs-2973-classic"]){
     expect(pilotRegistry.get(key)?.versionKey).toBe(key);
     expect(()=>pilotIdentity(5,key+"-alt")).toThrow();

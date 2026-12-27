@@ -124,7 +124,8 @@ def ordinaryMaterial (s : Frame) (p : Person) (c : Command) : Bool :=
     else (
       (c.name == "杀" && ((has p "武圣" && red s i) || (has p "龙胆" && face == "闪"))) ||
       (c.name == "闪" && ((has p "龙胆" && tag face == 1) ||
-       (has p "倾国" && !red s i && held p i))) ||
+       (has p "倾国" && !red s i && held p i) ||
+       (p.general == "msgs-12405-classic" && !red s i && p.hand.contains i))) ||
       (c.name == "过河拆桥" && has p "奇袭" && !red s i) ||
       (c.name == "乐不思蜀" && has p "国色" && suit s i == 3) ||
       (c.name == "桃" && has p "急救" && s.owner != s.actor && red s i && s.demand == 4) ||

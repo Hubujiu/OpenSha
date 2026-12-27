@@ -1,5 +1,6 @@
 import {offerZhouClassic} from "./abilities/zhou-classic.ts";
 import {recordBenxiCounter} from "./abilities/h110-cohort.ts";
+import {zhenRespond} from "./abilities/h4b-zhen.ts";
 import {recordDefense} from "./abilities/loyalty-window.ts";
 import {recordShizhi} from "./abilities/rong.ts";
 import { wonClash } from "./abilities/seizure.ts";
@@ -70,6 +71,7 @@ export function answer(g: Game, q: Response, reply: Reply | null,prepaid=false) 
   const { actor } = q;
   const p = g.players[actor];
   if (!reply) return resolveReply(g,q,null);
+  zhenRespond(g,p,reply);
   if (q.kind === "rescue") {
     // A rescue is a card use, with the same trigger windows as a proactive
     // use. An outstanding rescue continues only if the patient is still dying.

@@ -1,5 +1,6 @@
 import {expect,test} from "nsh/test";
-import {pilotIdentity,pilotRegistry,pilotKeys} from "../standard/hero-pilot.ts";
+import {assertPilotRosterContract} from "./pilot-roster-contract.ts";
+import {pilotIdentity,pilotKeys} from "../standard/hero-pilot.ts";
 import {newMatch,encode,restore,submit} from "../engine/index.ts";
 import {pilotRoster} from "../engine/generated.ts";
 import {maDai,wuYi,benxiFlag} from "../engine/abilities/h110-cohort-binding.ts";
@@ -8,7 +9,7 @@ import {damage} from "../engine/damage.ts";
 import {benxiClose} from "../engine/abilities/h110-cohort.ts";
 
 test("H110 cohort is opt-in, exact revision, not old names or other modes",()=>{
-  expect(pilotRegistry.size).toBe(35);expect(pilotKeys.length).toBe(35);
+  assertPilotRosterContract();
   const originals=pilotRoster.slice(0,30).map(h=>h.name).sort();
   expect(pilotKeys.slice(0,30).sort()).toEqual(originals);
   for(const key of originals){
