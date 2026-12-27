@@ -1,7 +1,7 @@
 import {beginUse} from "./conversions.ts";
 import {jingce} from "./abilities/msgs-2846.ts";
 import {beginC,phaseC,endDiscardC,paidC} from "./abilities/h4c.ts";
-import {phaseB,endB} from "./abilities/h4b.ts";
+import {phaseB} from "./abilities/h4b.ts";
 import {windowA} from "./abilities/h4a.ts";
 import {xyOpen} from "./abilities/xi-yang.ts";
 import {phaseLC,damageLC} from "./abilities/li-cheng.ts";
@@ -180,7 +180,6 @@ function enter(g: Game, phase: Phase, checked = false) {
     if(phase==="discard")beforeDiscard(g,p);
   }
   afterDiscard();
-  if(phase==="end")endB(g);
 }
 
 function phaseBody(g: Game, phase: Phase) {

@@ -32,20 +32,10 @@ export function eventB(g:Game,event:GameEvent){
     const actor=event.type==="take"?event.target:event.actor;
     if(supplyTargets(g,actor,event).length){
       g.turn.flags.push("supply/"+event.seq,"supplyB/"+actor+"/"+event.card);
-      if(g.turn.phase!=="discard" || g.turn.seat!==actor)
-        g.stack.push({kind:"h4b",stage:"supplyAsk",actor,event});
+      g.stack.push({kind:"h4b",stage:"supplyAsk",actor,event});
     }
   }
   if(event.type==="damage" || event.type==="loseHp")horse(g,event.actor);
-}
-// Keep the mandatory discard countdown atomic. At the very next phase
-// boundary, resolve its pending offers in discard order, before end skills.
-export function endB(g:Game){
-  const actor=g.turn.seat;
-  if(g.players[actor].general?.versionKey!=="msgs-2731-classic")return;
-  for(const event of g.events.slice().reverse())if(event.type==="discard" && event.actor===actor &&
-    g.turn.flags.includes("supplyB/"+actor+"/"+event.card) && g.turn.flags.includes("supply/"+event.seq))
-    g.stack.push({kind:"h4b",stage:"supplyAsk",actor,event});
 }
 export function phaseB(g:Game){
   for(const p of g.players){

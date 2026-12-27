@@ -385,10 +385,31 @@ function closePhase(s: Frame,t: Frame,c: Command) {
   if (s.turn === t.turn && (s.flags.includes("usedAttack") || (c.kind === 2 && cardTag(c) === 1))) {
     requireRule(t.flags.includes("usedAttack"),"forgotten attack before 克己");
   }
-  if (c.kind !== 4 && !s.keji && s.prompt !== 4) return;
+  const han=(f:Frame)=>f.people[f.owner]?.general==="msgs-2731-classic";
+  const offer=(f:Frame)=>f.phase===4 && han(f) && f.prompt===2 && f.actor===f.owner && f.pilot.tag==="shenduan";
+  const counter=(f:Frame)=>f.phase===4 && han(f) && f.prompt===5 && f.demand===3 &&
+    f.receipts.some(r=>r.kind===1 && f.resolving.includes(r.id));
+  if (c.kind !== 4 && !s.keji && s.prompt !== 4 && !offer(s) && !counter(s)) return;
   const p = s.people[s.actor], q = t.people[t.actor];
   const past = t.turn > s.turn || (t.turn === s.turn && t.phase > 4);
   const same = s.turn === t.turn && t.actor === s.actor && q?.hp === p.hp && allowance(t) === allowance(s);
+  if(offer(s) || counter(s)){
+    const cancel=offer(s) && c.choice+1===s.count;
+    const owner=s.people[s.owner],next=t.people[s.owner];
+    const due=Math.max(0,owner.hand.length-Math.max(1,owner.hp));
+    if(offer(s))requireRule(cancel || supplyB(s,c,t.transfers),"supply payment");
+    if(past)return requireRule(!due,"unfinished discard");
+    requireRule(t.turn===s.turn && t.owner===s.owner && han(t) && next.hp===owner.hp,"supply owner");
+    if(counter(t)){
+      const a=s.windows[0],b=t.windows[0];
+      requireRule(!cancel && (offer(s) || b.chain.length>a.chain.length ||
+        b.chain.length===a.chain.length && b.seats.length<a.seats.length),"supply counter order");
+      return;
+    }
+    requireRule(t.prompt===4 && t.actor===s.owner && t.count>0 && t.count<=due &&
+      (!cancel || sameList(next.hand,owner.hand)),"supply resume");
+    return;
+  }
   if (c.kind === 4) {
     const route = rule("closePlay",p.hand.length,allowance(s),+canSkip(s));
     if (route === 1) return requireRule(past,"end play");
@@ -396,8 +417,15 @@ function closePhase(s: Frame,t: Frame,c: Command) {
   } else if (s.keji) {
     if (c.choice === 0) return requireRule(past,"skip discard");
   } else {
-    if (s.count === 1) return requireRule(past,"last discard");
     const remaining = p.hand.filter(id=>id !== c.costs[0]);
+    const id=c.costs[0],marked=t.flags.includes("supplyB/"+s.actor+"/"+id);
+    if(offer(t) || marked && t.turn===s.turn && han(s)){
+      requireRule(same && han(s) && offer(t) && marked && t.pilot.range===id+1 && t.count>=2 &&
+        t.discard.includes(id) && catalog[id]?.[1]===0 && catalog[id][2]%2===0 &&
+        sameList(q.hand,remaining),"immediate supply offer");
+      return;
+    }
+    if (s.count === 1) return requireRule(past,"last discard");
     return requireRule(same && t.prompt === 4 && t.count === s.count-1 &&
       sameList(q.hand,remaining),"discard countdown");
   }

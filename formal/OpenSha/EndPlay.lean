@@ -19,29 +19,28 @@ theorem discard_count {s : Frame} (h : s.Safe) (d : s.prompt = 4) :
   rw [Frame.owed,Rules.discard_formula]
   exact ⟨other,by omega,by omega⟩
 
-/-- A pending optional 克己 decision counts as one extra step. -/
-def remaining (s : Frame) := if s.keji then s.owed + 1 else s.count
+abbrev remaining := weight
+
 def ClosingAt (turn : Nat) (s : Frame) :=
-  s.turn = turn ∧ (s.keji = true ∨ s.prompt = 4)
+  s.turn = turn ∧ (s.keji = true ∨ s.prompt = 4 ∨ (pause s = true ∧ 0 < remaining s))
 
 theorem remaining_positive {s : Frame} {turn : Nat} (h : s.Safe) (pending : ClosingAt turn s) :
     0 < remaining s := by
-  unfold remaining
-  split
-  · omega
-  · rename_i notK
-    exact (discard_count h (pending.2.resolve_left notK)).2.1
+  rcases pending.2 with k|d|p
+  · simp [remaining,weight,k]
+  · obtain ⟨k,n,_⟩ := discard_count h d
+    simp [remaining,weight,k,d,cost]
+    split <;> omega
+  · exact p.2
 
 theorem forced {s t : Frame} {n : Nat} {hand : List Nat}
     (ok : t.Safe) (req : Force s t n hand) :
-    ClosingAt s.turn t ∧ remaining t = n := by
-  obtain ⟨same,d,_,_,_,_,amount⟩ := req
-  exact ⟨⟨same,.inr d⟩,by simp [remaining,(discard_count ok d).1,amount]⟩
+    ClosingAt s.turn t ∧ remaining t = cost s n := by
+  obtain ⟨same,d,_,_,_,_,amount,hero⟩ := req
+  exact ⟨⟨same,.inr (.inl d)⟩,by simp [remaining,weight,(discard_count ok d).1,d,amount,cost,hero]⟩
 
-/-- Upper bound on accepted decisions *after* end-play, before the turn
-advances or the end phase is reached. It is zero when there is no excess. -/
 def closingBudget (s : Frame) :=
-  s.owed + (if s.canSkip = true ∧ 0 < s.owed then 1 else 0)
+  cost s s.owed + (if s.canSkip = true ∧ 0 < s.owed then 1 else 0)
 
 theorem end_starts_closing {s : Frame} {e : Entry} (accepted : accepts s e)
     (ended : e.action.kind = 4) :
@@ -54,10 +53,10 @@ theorem end_starts_closing {s : Frame} {e : Entry} (accepted : accepts s e)
   right
   by_cases can : s.canSkip = true
   · have ask : Ask s e.next := by simpa [empty,can] using req
-    obtain ⟨turn,k,hand,hp,_⟩ := ask
+    obtain ⟨turn,k,hand,hp,_,_,hero⟩ := ask
     refine ⟨⟨turn,.inl k⟩,?_⟩
     have count : e.next.owed = s.owed := by simp only [Frame.owed,hand,hp]
-    simp [remaining,k,count,closingBudget,can,Nat.pos_of_ne_zero empty]
+    simp [remaining,weight,cost,hero,k,count,closingBudget,can,Nat.pos_of_ne_zero empty]
   · have force : Force s e.next s.owed s.activeHand := by simpa [empty,can] using req
     simpa [closingBudget,can] using forced step.valid force
 
@@ -75,16 +74,35 @@ theorem closing_decreases {s : Frame} {e : Entry} {turn : Nat}
     split at req
     · exact .inl req
     · obtain ⟨active,amount⟩ := forced step.valid req
-      exact .inr ⟨active,by rw [amount,remaining,if_pos k]; omega⟩
-  · have d := wait.resolve_left k
-    have pos := (discard_count ok d).2.1
-    rw [Required,if_neg (by omega),if_neg k,if_pos d] at req
-    split at req
-    · exact .inl req
-    · obtain ⟨active,amount⟩ := forced step.valid req
-      refine .inr ⟨active,?_⟩
-      rw [amount,remaining,if_neg k]
-      omega
+      exact .inr ⟨active,by rw [amount]; simp [remaining,weight,k]⟩
+  · rcases wait.resolve_left k with d|⟨paused,_⟩
+    · have pos := (discard_count ok d).2.1
+      rw [Required,if_neg (by omega),if_neg k,if_pos d] at req
+      split at req
+      · simp only [opens,marked,Bool.and_eq_true,decide_eq_true_iff,beq_iff_eq] at req
+        obtain ⟨h,pos,dec⟩ := req
+        have on := h.1.1.1.1.1.1.1.1.1.1.2
+        have same := h.1.1.1.1.1.1.1.1.1.1.1.1.2
+        exact .inr ⟨⟨same,.inr (.inr ⟨by simp [pause,on],pos⟩)⟩,dec⟩
+      · split at req
+        · exact .inl req
+        · obtain ⟨active,amount⟩ := forced step.valid req
+          refine .inr ⟨active,?_⟩
+          rw [amount]
+          simp [remaining,weight,k,d,cost]
+          split <;> omega
+    · have prompt : s.prompt = 2 ∨ s.prompt = 5 := by
+        simp only [pause,offer,counter,Bool.or_eq_true,Bool.and_eq_true,beq_iff_eq] at paused
+        rcases paused with h|h <;> omega
+      rw [Required,if_neg (by omega),if_neg k,if_neg (by omega),if_pos paused] at req
+      by_cases past : Past s.turn e.next
+      · exact .inl past
+      simp only [resumes,if_neg past,Bool.and_eq_true,decide_eq_true_iff,beq_iff_eq,
+        Bool.or_eq_true] at req
+      obtain ⟨_,⟨⟨⟨⟨⟨same,_⟩,_⟩,_⟩,pos,dec⟩,next⟩⟩ := req
+      rcases next with ⟨on,_⟩|⟨⟨⟨d,_⟩,_⟩,_⟩
+      · exact .inr ⟨⟨same,.inr (.inr ⟨by simp [pause,on],pos⟩)⟩,dec⟩
+      · exact .inr ⟨⟨same,.inr (.inl d)⟩,dec⟩
 
 theorem past_stays_past {s t : Frame} {turn : Nat} {xs : List Entry}
     (ok : s.Safe) (past : Past turn s) (path : replay s xs = some t) : Past turn t := by
@@ -113,8 +131,8 @@ theorem closing_countdown {s t : Frame} {turn : Nat} {xs : List Entry}
     · contradiction
 
 /-- No strategy assumption. Once an end-play command is accepted, no
-subsequent decision of this turn can be a play prompt. At most the excess
-number of hand cards plus one optional 克己 choice can be required. -/
+subsequent decision of this turn can be a play prompt. The ordinary budget gains one optional 克己 choice. Only Han Hao and
+Shi Huan reserve extra steps per discard for 慎断 and its counter window. -/
 theorem end_play_bound {s t : Frame} {e : Entry} {xs : List Entry}
     (ok : accepts s e) (ended : e.action.kind = 4) (path : replay e.next xs = some t) :
     (t.turn = s.turn → t.prompt ≠ 3) ∧
@@ -136,10 +154,12 @@ theorem end_play_bound {s t : Frame} {e : Entry} {xs : List Entry}
     omega
   · have pos := remaining_positive valid pending
     refine ⟨?_,by omega,fun _ => ⟨pending,bound⟩⟩
-    rcases pending.2 with k|d
+    rcases pending.2 with k|d|⟨paused,_⟩
     · have prompt := (keji_prompt valid k).1
       omega
     · omega
+    · simp only [pause,offer,counter,Bool.or_eq_true,Bool.and_eq_true,beq_iff_eq] at paused
+      rcases paused with h|h <;> omega
 
 theorem attack_persists {s t : Frame} {xs : List Entry} (used : "usedAttack" ∈ s.flags)
     (same : s.turn = t.turn) (path : replay s xs = some t) : "usedAttack" ∈ t.flags := by
