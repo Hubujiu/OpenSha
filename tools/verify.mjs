@@ -33,6 +33,12 @@ if (contents(output) !== contents(destination)) {
   throw new Error("Stale engine/generated.ts. Review the Lean changes then run node tools/verify.mjs --generate.");
 }
 
+const rankedOutput=resolve(work,"ranked-versions.ts");
+const rankedDestination=resolve(root,"engine/contest/ranked-versions.ts");
+run(runner,["ranked-versions",rankedOutput]);
+if(process.argv.includes("--generate"))writeFileSync(rankedDestination,contents(rankedOutput));
+assert.equal(contents(rankedDestination),contents(rankedOutput),"Stale ranked versions. Review Lean then regenerate.");
+
 // Load the actual app's modules only once the generated file has been checked.
 const { inspectContest, verifyContests } = await import("./verify-contests.mjs");
 const { rule } = await import("../engine/vm.ts");

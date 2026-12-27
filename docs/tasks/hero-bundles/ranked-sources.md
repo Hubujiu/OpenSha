@@ -33,3 +33,12 @@
 在 `ca66575`，[双人排位入口](../../../standard/contest.ts) 构造 `contest-1-pairs`，按先手起算的一、四座同队，二、三座同队。[发将](../../../engine/contest/opening.ts) 从通用 `roster` 洗牌，每席三名候选，[校验](../../../engine/contest/check.ts) 也以该表检查名称与重复。上述四个版本在独立的 `pilotRoster`，经 `pilotIdentity` 接入身份试点，基线的普通排位没有自动导入它们。
 
 若在本地双人排位中接入四版，可标明「历届入池武将，采用本地经典版规则」。将池变化需落实到场景、发将、校验与存档恢复，不能靠显示名或图鉴导航开放。历史入池记录不适用于其他竞技模式，也不能据此宣称还原了官方赛季的完整将池、匹配、段位或奖励。
+
+## 本地双人排位验收
+
+基于 #24 已通过 [OpenSha CI](https://github.com/Hubujiu/OpenSha/actions/runs/52104841785) 的 `ca6657584d0e988b6cbda1718da7e74c4657b2f7`。保留默认 25 将、原有的「对决 → 双人排位」与旧档。独立试点使用原版规则包，在 `content/ranked.ts` 将 `enableRankedPilot` 设为 true，`rankedVersion` 选择上表一个精确键，进入同一双人排位入口。每局只向 25 将增加所选一版，先洗将再私发三选一，无法保证本人拿到。自定义规则包与试点同时开启不受支持。关闭试点仍能读回独立场景存档。无联机、积分或额外奖励。
+
+- 使用 `rankedPairs(versionKey)` 创建场景，复用身份线的 pilotGeneral 校验技能列表、性别、势力和体力。王濬、裴秀、羊祜沿用四势力中的群。排位资格在 Lean 的 Ranked.versions 显式维护，`node tools/verify.mjs --generate` 同步 engine/contest/ranked-versions.ts。新增身份版本不会自动进入排位。
+- 同一测试策略只读行动者视图。运行 `cd formal && lake build` 后回到仓库根目录执行 `node tools/verify-ranked.mjs`。王濬种子 1，裴秀、界张嶷、羊祜种子 5，共 4 局 619 步。每局验证两项技能公开来源、完整结算和恢复。批量驱动运行 21 条篡改反例。原始轨迹包含私有手牌与候选，只保存在忽略目录 .nsh/verify 内。可用 `node tools/verify.mjs --save FILE` 复验中途或终局存档。
+- Lean 以种子复算先手、洗将和候选，检查选将下标、队形、生命及实体牌账本、终局和共享技能选择。两份投影逐步对齐席位、体力、牌区与命令，身份字段使用无身份值 4。原身份验证仍要求真实身份。并未证明每个技能的全部触发组合或客户端随机数的完备性。
+- `nsh test tests/ranked-pilot.test.ts` 覆盖过期与越席拒绝、取消无消耗、双方密选、限制出牌、解除连环和队友补牌。应用复验用 `nsh test RankedPilot.test.tsx`，可追加 `--target web`。仅选择必要入口验证，不新增 UI 布局、素材或音频。未验收原生 Windows 客户端。

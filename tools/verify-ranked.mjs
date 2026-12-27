@@ -57,30 +57,32 @@ export function verifyRanked(runner,work){
   writeFileSync(path,records.map(r=>JSON.stringify(r)+"\n").join(""));
   execFileSync(runner,["ranked",path],{stdio:"inherit"});
   const bad=negativeReplays(runner,"ranked");
+  const index=key=>records.findIndex(r=>r.game.ranked.versionKey===key);
+  const atlas=index("msgs-4367-classic");
   const reject=(i,label,change)=>{
     const r=JSON.parse(JSON.stringify(records[i]));
     change(r);
     bad.add(label,r);
   };
-  reject(0,"unknown version",r=>r.game.ranked.versionKey="msgs-16322-classic");
-  reject(0,"wrong revision",r=>r.game.ranked.scenario+="0");
-  reject(0,"wrong mode",r=>r.game.mode="reserves");
-  reject(0,"seed substitution",r=>r.game.ranked.seed++);
-  reject(0,"offer permutation",r=>r.game.ranked.pool[0].reverse());
-  reject(0,"cross-seat draft",r=>r.game.steps[0].actor++);
-  reject(0,"forged choice",r=>{r.game.steps[0].pick=1;r.moves[0].action.choice=1});
-  reject(0,"missing draft witness",r=>delete r.game.ranked);
-  reject(0,"unearned victory",r=>r.game.steps.at(-1).next.winners=[]);
+  reject(atlas,"unknown version",r=>r.game.ranked.versionKey="msgs-16322-classic");
+  reject(atlas,"wrong revision",r=>r.game.ranked.scenario+="0");
+  reject(atlas,"wrong mode",r=>r.game.mode="reserves");
+  reject(atlas,"seed substitution",r=>r.game.ranked.seed++);
+  reject(atlas,"offer permutation",r=>r.game.ranked.pool[0].reverse());
+  reject(atlas,"cross-seat draft",r=>r.game.steps[0].actor++);
+  reject(atlas,"forged choice",r=>{r.game.steps[0].pick=1;r.moves[0].action.choice=1});
+  reject(atlas,"missing draft witness",r=>delete r.game.ranked);
+  reject(atlas,"unearned victory",r=>r.game.steps.at(-1).next.winners=[]);
   for(const [i,r] of records.entries()){
     const k=r.moves.findIndex(e=>e.action.kind===1 && e.action.name.startsWith("msgs-"));
     assert.ok(k>=4);
     reject(i,"unowned activation",r=>r.moves[k].action.name="msgs-16322-classic/sk-16327");
     reject(i,"invalid menu index",r=>r.moves[k+1].action.choice=99);
   }
-  reject(0,"forged rank history",r=>r.moves[4].next.atlasRank=13);
-  reject(1,"fabricated order result",r=>r.moves.find(e=>e.next.rongBranch).next.rongBranch="skip");
-  reject(2,"muster reused",r=>r.moves[5].next.pilot.spent=false);
-  reject(3,"missing fleet use",r=>r.moves.find(e=>e.next.flags.some(f=>f.startsWith("msgs-4743"))).next.flags=[]);
+  reject(atlas,"forged rank history",r=>r.moves[4].next.atlasRank=13);
+  reject(index("msgs-13237-classic"),"fabricated order result",r=>r.moves.find(e=>e.next.rongBranch).next.rongBranch="skip");
+  reject(index("msgs-3670-classic"),"muster reused",r=>r.moves[5].next.pilot.spent=false);
+  reject(index("msgs-4743-classic"),"missing fleet use",r=>r.moves.find(e=>e.next.flags.some(f=>f.startsWith("msgs-4743"))).next.flags=[]);
   console.log("Lean rejected",bad.finish(),"ranked counterexamples.");
 }
 
