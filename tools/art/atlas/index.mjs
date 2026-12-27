@@ -122,7 +122,7 @@ export async function compile(root, rows) {
     const base = {...r, state:"核图中", note:d?.reason || r.task, drafts:[]};
     const list = versions(folder, files, r.id);
     const hasLayers = files.includes("layers/" + r.id + "/review.json") ||
-      files.includes("layers/" + r.id + "/split/review.json");
+      files.includes("layers/" + r.id + "/split/review.json") || files.includes("layers/" + r.id + "/split3/review.json");
     if (hasLayers) assert.ok(list.length > 0, r.id + " 有分层记录但无选稿");
     const check = "inspection/" + r.id + ".json";
     const hasCheck = files.includes(check);
@@ -188,6 +188,8 @@ export async function compile(root, rows) {
         paper_sha256:base.layers.paper.sha};
       if (base.layers.exact) {
         expected.mask_sha256 = base.layers.mask.sha;
+        if (base.layers.foreground) expected.foreground_sha256=base.layers.foreground.sha;
+        else assert.equal(note.foreground_sha256,undefined,r.id+" 独立复核多出前景层");
         if (base.layers.underpaint) expected.underpaint_sha256 = base.layers.underpaint.sha;
         else assert.equal(note.underpaint_sha256, undefined, r.id + " 独立复核多出补全背景");
       }
