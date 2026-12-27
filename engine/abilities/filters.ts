@@ -61,7 +61,7 @@ export function extendedLimit(g:Game,p:Player) {
   const lost=g.turn.seat===p.seat?g.turn.flags.filter(f=>f==="妄尊").length:0;
   const study=g.turn.flags.filter(f=>f==="集智-"+p.seat).length;
   return rule("clanLimit",!muted(p) && spent(p,"魂姿")?p.maxHp:p.hp,group,lost)+
-    (slotBuff(g,p,"armor")?3:0)+study;
+    (slotBuff(g,p,"armor")?3:0)+study+(has(p,"绝境")?2:0);
 }
 export function doubleDodge(p:Player,t:Player) {
   return (has(p,"肉林") && t.general?.gender==="女") || (has(t,"肉林") && p.general?.gender==="女");
@@ -74,15 +74,22 @@ export function extendedAttack(g:Game) {
   const arsenal=muted(p)?0:Number(p.benefit==="weapon")+(g.turn.flags.includes("决堰-weapon")?3:0);
   return arsenal+bonusRange(g,g.turn.seat)+Number(g.turn.flags.includes("天义胜"))+Number(g.turn.flags.includes("增援"));
 }
-export function freeSuit(g:Game,p:Player,cost?:number){
-  return cost!==undefined && g.turn.seat===p.seat && !!g.turn.suits?.includes(printed(g,p,cost).suit);
+export type Price=number | readonly number[];
+export const includes=(cost:Price|undefined,id:number|undefined)=>
+  id!=null && cost!=null && (typeof cost==="number"?id===cost:cost.includes(id));
+export function freeSuit(g:Game,p:Player,cost?:Price){
+  if(cost==null || !g.turn.suits?.length || g.turn.seat!==p.seat)return false;
+  const card=typeof cost==="number"?cost:cost[0];
+  if(card==null)return false;
+  const suit=printed(g,p,card).suit;
+  return g.turn.suits.includes(suit) && (typeof cost==="number" || cost.every(id=>printed(g,p,id).suit===suit));
 }
-export function longShot(g:Game,p:Player,t:Player,card:Card,cost:number|undefined,gap:number) {
+export function longShot(g:Game,p:Player,t:Player,card:Card,cost:Price|undefined,gap:number) {
   if(freeSuit(g,p,cost) || slotBuff(g,p,"offensive") || g.turn.seat===p.seat && t.seat===g.turn.lockedHand)return true;
   if(has(p,"往烈") && g.turn.seat===p.seat && g.turn.phase==="play" && (g.turn.directed??0)<2)return true;
   if(card.name==="兵粮寸断")return has(p,"断粮") && t.hand.length>=p.hand.length;
   return card.effect.kind==="attack" && (g.turn.flags.includes("天义胜") ||
-    (has(p,"烈弓") && cost!==undefined && gap<=printed(g,p,cost).rank));
+    (has(p,"烈弓") && typeof cost==="number" && gap<=printed(g,p,cost).rank));
 }
 export function rescueAllowed(g:Game,rescuer:Seat,patient:Seat){
   const current=g.players[g.turn.seat];

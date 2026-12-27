@@ -3,6 +3,7 @@ import OpenSha.Endowment
 import OpenSha.Defiance
 import OpenSha.Oath
 import OpenSha.Masks
+import OpenSha.Patterns
 import OpenSha.Attachments
 import OpenSha.Tokens
 import OpenSha.TrialDeck
@@ -108,6 +109,7 @@ theorem no_revival {c : Defiance.Evidence} {a b : Body} (h : follows c a b) (dea
   · exact Endowment.no_revival (by simp [Body.vitals,dead]) run
 
 structure Snapshot where
+  patterns : List Patterns.Cost
   masks : Option Masks.Book
   oath : Option Oath.Claim
   turn : Nat
@@ -262,7 +264,7 @@ def thresholds (s : Snapshot) (e : Step) :=
 
 def opening (r : Record) :=
   let s := r.initial
-  s.masks.all Masks.initial && s.oath.isNone && s.seats.all (fun p => !p.resent) && s.revision == 0 && s.result == 0 && manifest s && s.curse.isNone &&
+  s.patterns.isEmpty && s.masks.all Masks.initial && s.oath.isNone && s.seats.all (fun p => !p.resent) && s.revision == 0 && s.result == 0 && manifest s && s.curse.isNone &&
     s.pending.isNone && s.tokens.isEmpty &&
     s.seats.all (fun p => Areas.initial p.areas && !p.silenced && p.checkpoint.isNone && p.raided.isEmpty && p.oranges == (if p.name == "陆绩" then 3 else 0)) &&
     r.initialCaps.length == s.seats.length &&
@@ -313,11 +315,15 @@ def declarations (s : Snapshot) (e : Step) :=
     (s.seats.zip t.seats).zipIdx.all fun ((a,b),i) =>
       b.resent == ((a.resent || blame s t == some i) && t.curse != some i)
 
+def patternsPaid (s : Snapshot) (e : Step) :=
+  decide (e.next.patterns.map Patterns.Cost.start).Nodup &&
+    e.next.patterns.all (Patterns.valid (s.seats.map Body.name) s.locations e.moves)
+
 def accepts (s : Snapshot) (e : Step) :=
   decide (Contest.admits.code.eval [s.result,s.revision,e.next.revision,s.actor,e.actor,e.stamp] = 1) &&
     s.seats.length == e.next.seats.length && (s.seats.zip e.next.seats).zipIdx.all (fun ((p,q),i) => follows (witness s e i p) p q) &&
     ledger s.seats.length s.locations e.moves == some e.next.locations && manifest e.next &&
-      ((equipment s e && thresholds s e) && (resources s e.next && TrialDeck.run (piles s) e.moves == some (piles e.next))) && (loss s e.next && (declarations s e && borrowed s e.next))
+      ((equipment s e && thresholds s e) && (resources s e.next && TrialDeck.run (piles s) e.moves == some (piles e.next))) && (loss s e.next && (declarations s e && (borrowed s e.next && patternsPaid s e)))
 
 def run : Snapshot → List Step → Option Snapshot
   | s,[] => some s
@@ -372,7 +378,14 @@ theorem oath_checked {s : Snapshot} {e : Step} (h : accepts s e) : declarations 
   ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp h).2).2).1
 
 theorem borrowed_checked {s : Snapshot} {e : Step} (h : accepts s e) : borrowed s e.next = true :=
-  ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp h).2).2).2
+  ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp h).2).2).2).1
+
+theorem costs_checked {s : Snapshot} {e : Step} (h : accepts s e) :
+    (e.next.patterns.map Patterns.Cost.start).Nodup ∧
+    ∀ c ∈ e.next.patterns, Patterns.valid (s.seats.map Body.name) s.locations e.moves c := by
+  have paid : patternsPaid s e :=
+    ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp h).2).2).2).2
+  simpa only [patternsPaid,Bool.and_eq_true,decide_eq_true_eq,List.all_eq_true] using paid
 
 theorem penalty_authorized {s : Snapshot} {e : Step} {a b : Body} {i : Nat}
     (ok : accepts s e) (member : ((a,b),i) ∈ (s.seats.zip e.next.seats).zipIdx)

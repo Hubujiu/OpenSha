@@ -39,6 +39,7 @@ export function activeTalents(g:Game,p:Player,out:string[]) {
   for(const name of ["驱虎","天义"] as const)if(ready(name) && others(g,p).some(t=>legalDuel(p,t,name)))out.push(name);
   if(ready("强袭") && g.turn.flags.filter(f=>f.startsWith("强袭-")).length<2 && others(g,p).some(t=>!charged(g,t)))out.push("强袭");
   if(canExchange(g,p))out.push("缔盟");
+  if(ready("攻心") && others(g,p).some(t=>t.hand.length))out.push("攻心");
   if(ready("成略"))out.push("成略");
   if(ready("奇谋") && p.hp>0)out.push("奇谋");
   if(ready("乱武") && others(g,p).length)out.push("乱武");
@@ -50,6 +51,7 @@ export function startTalent(g:Game,actor:number,name:string) {
     case "审时":g.stack.push({kind:"counsel",actor,name});return true;
     case "贞良":g.stack.push({kind:"writ",actor,name});return true;
     case "清侧":g.stack.push({kind:"honor",actor,name});return true;
+    case "攻心":g.stack.push({kind:"inspection",actor,name});return true;
     case "成略":g.stack.push({kind:"study",actor,name});return true;
     case "飞军":g.stack.push({kind:"provision",actor,name});return true;
     case "制霸":{

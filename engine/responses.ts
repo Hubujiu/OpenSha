@@ -1,3 +1,4 @@
+import { dragon } from "./abilities/soul.ts";
 import { wisdom } from "./abilities/slots.ts";
 import { afterPledge } from "./abilities/writ.ts";
 import { afterUse,recordFamily } from "./abilities/study.ts";
@@ -85,6 +86,7 @@ export function answer(g: Game, q: Response, reply: Reply | null,prepaid=false) 
     return;
   }
   const costs = reply.materials ?? [reply.card];
+  if(g.scenario.training)dragon(g,p,reply);
   if(g.scenario.training)afterPledge(g,p,costs);
   if(g.scenario.training && def(g,reply).effect.kind==="attack")seekAid(g,p);
   const silver = actor !== g.turn.seat && item(g,p,"weapon") === "银月枪" && costs.length > 0 &&
@@ -150,6 +152,8 @@ export function resolveReply(g: Game, q: Response, reply: Reply | null) {
       break;
     }
   }
+  if(g.scenario.training && reply?.as==="闪" && costs.length===2 && has(p,"龙魂"))
+    g.stack.push({kind:"blackPair",actor});
   for (const card of costs) settle(g, card);
 }
 
@@ -166,6 +170,8 @@ export function followCounter(g: Game, e: Extract<Effect, { kind: "counter" }>) 
   for (let i = 0; i < chain.length; i++) {
     const use = chain[i];
     for (const card of use.materials ?? [use.card]) g.stack.push({ kind: "settle", card });
+    if(g.scenario.training && use.as==="无懈可击" && use.materials?.length===2 && has(g.players[use.actor],"龙魂"))
+      g.stack.push({kind:"blackPair",actor:use.actor});
     if(g.scenario.training)afterUse(g,use);
     for (const point of useTimings.slice(10).reverse()) g.stack.push({ kind: "time", point, use });
     if ((chain.length - i) % 2 === 0) g.stack.push({ kind: "cancel", use });

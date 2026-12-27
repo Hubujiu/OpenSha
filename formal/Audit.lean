@@ -66,6 +66,13 @@ run_cmd do
 #print axioms OpenSha.Contest.Replay.terminal_absorbing
 #print axioms OpenSha.Contest.Replay.victory_sound
 #print axioms OpenSha.Laboratory.step_sound
+#print axioms OpenSha.Patterns.suit_unique
+#print axioms OpenSha.Patterns.conversion
+#print axioms OpenSha.Patterns.same_suit
+#print axioms OpenSha.Patterns.heart
+#print axioms OpenSha.Patterns.one_per_suit
+#print axioms OpenSha.Patterns.no_duplicate
+#print axioms OpenSha.Laboratory.costs_checked
 #print axioms OpenSha.Masks.paid
 #print axioms OpenSha.Masks.no_free_draw
 #print axioms OpenSha.Masks.only_owner
