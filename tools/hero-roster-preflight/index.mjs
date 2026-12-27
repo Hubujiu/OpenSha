@@ -4,7 +4,7 @@ import {isDeepStrictEqual} from "node:util";
 import {resolve} from "node:path";
 import {performance} from "node:perf_hooks";
 
-export const refs={"base":"803e829eca6afa61c1c884edd52223120c4918b4","failed":"f299dfdbe0c83a69130da26a17a61fcd911f805d","positive":"340148bf43dbdfbfe8a0a1863ba40377d64c230f","zhen":"173d257778f57f9a4d3a4833e645c5c0071be028","zhenSource":"cdd78a395da031a33bc16707a8542b3d50db311e"};
+export const refs={"base":"803e829eca6afa61c1c884edd52223120c4918b4","failed":"f299dfdbe0c83a69130da26a17a61fcd911f805d","positive":"340148bf43dbdfbfe8a0a1863ba40377d64c230f","zhen":"173d257778f57f9a4d3a4833e645c5c0071be028","zhenSource":"cdd78a395da031a33bc16707a8542b3d50db311e","chun":"111ab29c1c29c81fd7dca59c2502c69ce8ae6bb5","chunSource":"65f039742f8de9929302607dd711c85a4a1025d7"};
 const oldActive=["msgs-2828-classic","msgs-2762-classic","msgs-3986-classic","msgs-2048-classic","msgs-1065-classic","msgs-2153-classic","msgs-3101-classic","msgs-3004-classic","msgs-2797-classic","msgs-2468-classic","msgs-13406-classic","msgs-12409-classic","msgs-17464-classic","msgs-2973-classic","msgs-3670-classic","msgs-3990-classic","msgs-3998-classic","msgs-3956-classic","msgs-4084-classic","msgs-3776-classic","msgs-263-classic","msgs-3521-classic","msgs-3525-classic","msgs-3602-classic","msgs-3833-classic","msgs-3807-classic","msgs-2200-classic","msgs-13237-classic","msgs-4367-classic","msgs-4743-classic","msgs-1541-classic","msgs-3345-classic","msgs-3439-classic","msgs-2938-classic","msgs-13676-classic"];
 const additions=[
  {skills:["msgs-4647-classic/sk-4644","msgs-4647-classic/sk-4645","msgs-4647-classic/sk-4646"],name:"msgs-4647-classic",hp:4,gender:"男",faction:"魏"},
@@ -121,7 +121,25 @@ const zhen={row:{skills:["msgs-12405-classic/sk-12406","msgs-12405-classic/sk-12
  binding:["engine/abilities/h4b-zhen-binding.ts","2b3d04f9547528ca61da1f0cd3d4dcc65ce5431d"],source:refs.zhenSource,
  imported:'import {zhenHero,luoSkill,qingguoSkill} from "../engine/abilities/h4b-zhen-binding.ts";',
  profile:"{...zhenHero,skills:[luoSkill,qingguoSkill]}"};
-const extensionScopes=Object.freeze({"i37-zhen":Object.freeze([zhen])});
+const chun={row:{skills:["msgs-2475-classic/sk-2476"],name:"msgs-2475-classic",hp:4,gender:"男",faction:"魏"},
+ binding:["engine/abilities/h4b-chun-binding.ts","abba7b68f5dcdf5d5ada5705cd6a7cd1b39c9590"],source:refs.chunSource,
+ patch:{path:"docs/tasks/hero-bundles/patches/H4B-cao-chun-f54ab7f.patch",sha256:"666343cc9fc97f492fad0c9b7f7e1571d87e2bb187c0f6e985dc22c04e8c50f3"},
+ imported:'import {chunHero,chunSkill} from "../engine/abilities/h4b-chun-binding.ts";',
+ profile:"{...chunHero,skills:[chunSkill]}"};
+const extensionScopes=Object.freeze({"i37-zhen":Object.freeze([zhen]),"i37-zhen-chun":Object.freeze([zhen,chun])});
+function patchFile(source,path){
+ const prefix="diff --git a/"+path+" b/"+path+"\n",matches=source.split(prefix);
+ if(matches.length!==2)throw Error("exact producer patch file required");
+ const section=matches[1].split(/^diff --git /m)[0],lines=section.split("\n");
+ if(!lines.some(x=>x.startsWith("new file mode "))||!lines.includes("--- /dev/null"))throw Error("not an independent added source file");
+ const i=lines.findIndex(x=>/^@@ -0,0 \+1,\d+ @@$/.test(x));
+ if(i<0)throw Error("unsupported added file patch");
+ const n=Number(lines[i].match(/\+1,(\d+)/)[1]),body=lines.slice(i+1);
+ while(body.at(-1)==="")body.pop();
+ if(body.length!==n||body.some(x=>!x.startsWith("+")))throw Error("unexpected added source patch contents");
+ return body.map(x=>x.slice(1)).join("\n")+"\n";
+}
+
 const formalRoster="formal/OpenSha/Roster.lean";
 const prefix37Active=[...oldActive,...additions.map(r=>r.name)];
 const previousFixtureComment="// Fixed 35-row verified I3 prefix bf10c65, plus the two explicitly proposed\n// producer versions. Intentionally independent of the runtime registry.";
@@ -195,8 +213,11 @@ export function run(root,candidate,scope,checkout){
    report.producerBindings=[];
    for(const spec of extensionScopes[scope]){
      const [path,sha]=spec.binding;let observed=null;
-     try{observed=blob(gitRead(root,spec.source,path));}catch{}
-     report.producerBindings.push({commit:spec.source,path,expectedBlob:sha,observedBlob:observed});
+     try{
+       if(spec.patch){const raw=gitRead(root,spec.source,spec.patch.path);if(createHash("sha256").update(raw).digest("hex")!==spec.patch.sha256)throw Error("producer patch SHA mismatch");observed=blob(patchFile(raw,path));}
+       else observed=blob(gitRead(root,spec.source,path));
+     }catch{}
+     report.producerBindings.push({commit:spec.source,path,expectedBlob:sha,observedBlob:observed,...(spec.patch?{sourcePatch:spec.patch}:{})});
      if(observed!==sha){report.errors.push({code:"producer-binding-source-mismatch",path,detail:"fixed independent production binding missing or differs"});report.passed=false;}
    }
  }

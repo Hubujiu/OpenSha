@@ -84,3 +84,24 @@ test("new scope cannot modify prior37 rows/order/Lean/source/fixture/tests",()=>
   const r=check(verified37,mutate38(path,fn),"i37-zhen");assert.equal(r.passed,false);has(r,code);
  }
 });
+
+const chun39=read(refs.chun);
+const mutate39=(path,fn)=>p=>p===path?fn(chun39(p)):chun39(p);
+test("actual 39 cumulative source has exactly two approved ordered additions with independent source pins",()=>{
+ const r=run(root,refs.chun,"i37-zhen-chun",refs.chun);assert.equal(r.passed,true,JSON.stringify(r.errors));
+ assert.equal(r.baselineRows,37);assert.equal(r.candidateRows,39);assert.equal(r.expectedRows,39);
+ assert.equal(r.git.headTree,"572dd5a682b19ed6a0d3914dc5a026bf2f865817");
+ assert.equal(r.producerBindings.length,2);assert.equal(r.producerBindings[0].observedBlob,"2b3d04f9547528ca61da1f0cd3d4dcc65ce5431d");
+ assert.deepEqual(r.producerBindings[1],{commit:refs.chunSource,path:"engine/abilities/h4b-chun-binding.ts",expectedBlob:"abba7b68f5dcdf5d5ada5705cd6a7cd1b39c9590",observedBlob:"abba7b68f5dcdf5d5ada5705cd6a7cd1b39c9590",sourcePatch:{path:"docs/tasks/hero-bundles/patches/H4B-cao-chun-f54ab7f.patch",sha256:"666343cc9fc97f492fad0c9b7f7e1571d87e2bb187c0f6e985dc22c04e8c50f3"}});
+ console.log(JSON.stringify({case:"actual-39-structural-positive",report:r}));
+});
+test("39 requires both declared additions in order and immutable old37",()=>{
+ for(const [p,fn,code] of [
+ [gen,s=>rewriteRows(s,rows=>{const a=structuredClone(rows);a[35].hp=3;return a;}),"old37-roster-prefix-changed"],
+ [gen,s=>rewriteRows(s,rows=>[...rows.slice(0,37),rows[38],rows[37]]),"wrong-append-scope"],
+ [gen,s=>rewriteRows(s,rows=>[...rows.slice(0,38),{...rows[38],skills:["msgs-2475-classic/sk-0000"]}]),"wrong-append-scope"],
+ ["engine/abilities/h4b-chun-binding.ts",s=>replace(s,"revision:38255","revision:0"),"binding-bytes-changed"],
+ ]){const r=check(verified37,mutate39(p,fn),"i37-zhen-chun");assert.equal(r.passed,false);has(r,code);}
+ const wrong=check(verified37,chun39,"i37-zhen");assert.equal(wrong.passed,false);has(wrong,"wrong-append-scope");
+ const incomplete=check(verified37,zhen38,"i37-zhen-chun");assert.equal(incomplete.passed,false);has(incomplete,"wrong-append-scope");
+});

@@ -27,3 +27,12 @@ git fetch origin 173d257778f57f9a4d3a4833e645c5c0071be028 cdd78a395da031a33bc167
 node tools/hero-roster-preflight/index.mjs --head 173d257778f57f9a4d3a4833e645c5c0071be028 --scope i37-zhen --checkout 173d257778f57f9a4d3a4833e645c5c0071be028
 ```
 Self checkout is a source-structure control, not proof of a PR merge checkout or full NSH/Lean success. Wait for actual light CI; do not count 38 as completed from the source check.
+
+## Explicit 39 cumulative scope
+
+i37-zhen-chun permits exactly old37 + already named Zhen Ji + classic Cao Chun msgs-2475-classic revision38255/skill sk-2476. Actual fixed 111ab29c1c29c81fd7dca59c2502c69ce8ae6bb5/tree572dd5a682b19ed6a0d3914dc5a026bf2f865817. Chun binding abba7b68f5dcdf5d5ada5705cd6a7cd1b39c9590 is independently reconstructed from exact #61 65f039742f8de9929302607dd711c85a4a1025d7 producer patch H4B-cao-chun-f54ab7f.patch SHA256 666343cc9fc97f492fad0c9b7f7e1571d87e2bb187c0f6e985dc22c04e8c50f3, not guessed from target. Both exact source paths/blobs checked. Existing 38 scope, #81 negative and #87 positive stay active; wrong second version/order/skills/old37 attributes fail. Scope is strictly declared; this quick extension precedes a separate manifest abstraction, to avoid blocking production.
+
+```sh
+git fetch origin 111ab29c1c29c81fd7dca59c2502c69ce8ae6bb5 65f039742f8de9929302607dd711c85a4a1025d7
+node tools/hero-roster-preflight/index.mjs --head 111ab29c1c29c81fd7dca59c2502c69ce8ae6bb5 --scope i37-zhen-chun --checkout 111ab29c1c29c81fd7dca59c2502c69ce8ae6bb5
+```
