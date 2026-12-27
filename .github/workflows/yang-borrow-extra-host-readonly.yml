@@ -1,0 +1,38 @@
+name: Yang borrow stale-ticket and extra actual host
+on:
+  push:
+    branches: ['dot/h2-yang-borrow-extra-host-check']
+    paths: ['.github/workflows/yang-borrow-extra-host-readonly.yml']
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 267fc6e2e285db142a587b85d0ecfe1e34a24f04
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+            tests
+            art
+            style-review
+            docs
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.22.3
+          package-manager-cache: false
+      - name: Actual mandatory three matches
+        run: node tools/compare-preflight/real-borrow.mjs --host-only
+      - name: Bounded source-free and multi-point search
+        run: node tools/compare-preflight/real-borrow.mjs --host-only --probe-extra
+      - name: Exact source unchanged
+        run: git diff --exit-code HEAD
