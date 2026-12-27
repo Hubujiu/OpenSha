@@ -1,0 +1,61 @@
+{
+  "schema": "opensha-junit-failure-summary-experiment/1",
+  "candidate": {
+    "head": "08b91eb581ba98d91b3221ef20f22bb2be7d1384",
+    "tree": "cb4f82141a85477a33297c4e5c8b239ebac38ee0",
+    "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+    "files": [
+      "tools/ci.mjs",
+      "tools/ci/junit-failures.mjs",
+      "tools/ci/junit-failures.test.mjs"
+    ]
+  },
+  "workflow": {
+    "head": "9eeeba4f59ced41c92f62f27a8ae004069e2b6c1",
+    "tree": "81eb7fb3cb9adc4f150c38ef36dd8ed16fe4e6ad",
+    "run": 52164511965,
+    "job": 161304915830,
+    "runner": "ubuntu-24.04"
+  },
+  "tests": {
+    "pass": 4,
+    "total": 4,
+    "failed": 0
+  },
+  "actualSyntheticSubprocess": [
+    {
+      "mode": "good",
+      "originalStatus": 17,
+      "actualExit": 1,
+      "failedCases": [
+        "synthetic-caoang",
+        "synthetic-h110",
+        "synthetic-hero",
+        "synthetic-qingjian",
+        "synthetic-zhou"
+      ],
+      "bodyArtifactPreserved": true,
+      "bodyPrinted": false
+    },
+    {
+      "mode": "malformed",
+      "originalStatus": 17,
+      "actualExit": 1,
+      "summaryUnavailable": true,
+      "failedCaseLines": 0
+    },
+    {
+      "mode": "missing",
+      "originalStatus": 17,
+      "actualExit": 1,
+      "summaryUnavailable": true,
+      "failedCaseLines": 0
+    }
+  ],
+  "limits": {
+    "fileBytes": 8388608,
+    "caseSummaries": 12,
+    "messageUnicodeCodePoints": 350
+  },
+  "qualification": "Unit data and subprocess fixtures are synthetic (one real observed NSH JUnit attribute shape used to build fixture), not a replay of prior actual failing artifact. Exact original runner exception and failure result retained; no XML body logging; selected summary attributes sanitized/bounded. No gameplay or standard Lean run claimed. No main merge or changes to other active branches."
+}
