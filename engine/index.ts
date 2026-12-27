@@ -14,7 +14,7 @@ export type { Match, Submission } from "./match.ts";
 export type { Contest,Plan } from "./contest/types.ts";
 export type { ContestView } from "./contest/public.ts";
 export type { Perspective, VisiblePlayer } from "./view.ts";
-export { readPack, readTable, definePack, actOn, askOwner, sequence, when } from "./ruleset/pack.ts";
+export { readPack, readTable, definePack, asFace, actOn, askOwner, sequence, when } from "./ruleset/pack.ts";
 export type { Definition } from "./ruleset/pack.ts";
 export { agenda, modify, snapshot } from "./ruleset/core.ts";
 export type { Pack, Rule, Key, View, Signal, Program, Guard, Operation, Edit as Modifier, Observation } from "./ruleset/language.ts";

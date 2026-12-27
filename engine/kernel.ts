@@ -1,3 +1,4 @@
+import { discardPlan,hasHandRules } from "./ruleset/permissions.ts";
 import { statQuery, listens, activeEvent, activeName, canInvoke } from "./ruleset/core.ts";
 import { statusMatches } from "./status.ts";
 import { actionCode, lifeCode, promptCode, results, roleCode } from "./codes.ts";
@@ -103,7 +104,13 @@ const unique = (ids: number[] | string[]) => new Set<string | number>(ids).size 
 // The public harvest row aliases resolving cards; it never owns them.
 function allowance(s:Frame) {
   const hp=Math.max(0,s.people[s.actor]?.hp??0);
-  return listens(s.book,"@handLimit") ? statQuery(s.book,rulesView(s),"@handLimit",s.actor,hp) : hp;
+  const limit=listens(s.book,"@handLimit") ? statQuery(s.book,rulesView(s),"@handLimit",s.actor,hp) : hp;
+  return hasHandRules(s.book)?paymentSet(s,limit).allowance:limit;
+}
+function paymentSet(s:Frame,limit:number){
+  const family=["基本","锦囊","延时","装备"] as const;
+  return discardPlan(s.book,rulesView(s),s.actor,s.people[s.actor]?.hand??[],limit,
+    id=>({name:catalog[id][0],family:family[catalog[id][1]]}));
 }
 export function checkFrame(s: Frame) {
   requireRule(s.ruleMarks.every(k=>natural(k.owner) && k.owner < s.people.length && natural(k.id)) &&
@@ -183,6 +190,8 @@ export function authorize(s:Frame,c:Command) {
     (c.kind === 2 || c.kind === 6) ? c.costs.length > 0 : !c.costs.length,"payment size");
   requireRule(unique(c.costs) && c.costs.every(i => p.hand.includes(i) ||
     (c.kind !== 5 && (p.storage.includes(i) || p.equipment.includes(i)))),"payment ownership");
+  if(c.kind===5 && hasHandRules(s.book))
+    requireRule(paymentSet(s,0).choices.includes(c.costs[0]),"protected hand");
   requireRule((c.kind === 2 || c.targets.length === 0) && unique(c.targets) &&
     c.targets.every(i => s.people[i]?.life === 0),"targets");
   requireRule(validIntent(s,c),"card or skill");

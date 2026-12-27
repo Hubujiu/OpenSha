@@ -20,7 +20,7 @@ structure Entry where
 namespace Kernel
 
 def possessions (s : Frame) (c : Command) : List Nat :=
-  if c.kind = 5 then s.activeHand
+  if c.kind = 5 then s.choices
   else (s.people[s.actor]?.map Person.privateCards).getD []
 
 def charge (c : Command) : Bool :=
@@ -67,7 +67,18 @@ theorem discard_hand_only {s : Frame} {c : Command} (accepted : authorizes s c) 
     c.kind = 5 ∧ c.costs.length = 1 ∧ ∀ i ∈ c.costs, i ∈ s.activeHand := by
   have h := (authorizes_iff s c).mp accepted
   have k : c.kind = 5 := by have := only_discard h.control (by omega); omega
-  exact ⟨k, by simpa [charge,k] using h.quantity, by simpa [possessions,k] using h.owned⟩
+  refine ⟨k, by simpa [charge,k] using h.quantity, ?_⟩
+  intro i paid
+  have selected : i ∈ s.choices := by simpa [possessions,k] using h.owned i paid
+  exact (List.mem_filter.mp selected).1
+
+theorem discard_not_protected {s : Frame} {c : Command} (accepted : authorizes s c) (d : s.prompt = 4) :
+    ∀ i ∈ c.costs, s.exempt i = false ∧ s.handGate "@discardable" i true = true := by
+  intro i paid
+  have k := (discard_hand_only accepted d).1
+  have selected : i ∈ s.choices := by
+    simpa [possessions,k] using ((authorizes_iff s c).mp accepted).owned i paid
+  simpa [Frame.removable] using (List.mem_filter.mp selected).2
 
 def dealing (s t : Frame) := s.prompt == 1 && t.prompt != 1
 

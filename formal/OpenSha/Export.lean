@@ -64,6 +64,7 @@ def exported : String :=
     "  " ++ (toJson p).compress ++ ",") ++ "\n] as const;\n" ++
   "export const useTimings = " ++ (toJson Flow.timings).compress ++ " as const;\n" ++
   "export const ruleTimings = " ++ (toJson Ruleset.timings).compress ++ " as const;\n" ++
+  "export const aliases = " ++ (toJson ((Deck.rows.take 21).map Deck.Row.name)).compress ++ " as const;\n" ++
   "export const ruleGates = " ++ (toJson Ruleset.gates).compress ++ " as const;\n" ++
   "export const ruleQueries = " ++ (toJson Ruleset.queries).compress ++ " as const;\n" ++
   "export const basePack = " ++ (toJson Ruleset.standard).compress ++ " as const;\n" ++

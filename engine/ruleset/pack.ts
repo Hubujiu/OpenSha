@@ -1,5 +1,5 @@
 import type { Card, Scenario, Suit } from "../cards.ts";
-import { basePack, roster, ruleGates, ruleQueries, ruleTimings } from "../generated.ts";
+import { aliases, basePack, roster, ruleGates, ruleQueries, ruleTimings } from "../generated.ts";
 import { planFor } from "../contest/types.ts";
 import type { Binding, Caption, Edit, Guard, Operation, Pack, Program, Rule } from "./language.ts";
 
@@ -95,7 +95,7 @@ function checkRule(x:unknown): number {
   if (typeof p.later !== "boolean") fail("later");
   for (const g of list(r.requireAll,32)) {
     guard(g);
-    if(r.point==="@handLimit" && g!=="plainTurn" &&
+    if(["@handLimit","@ignoredHand","@discardable"].includes(String(r.point)) && g!=="plainTurn" &&
         ["handAtLeast","marked","unmarked"].includes(tag(g)[0]))fail("unstable discard limit");
   }
   const point = text(r.point,1,87);
@@ -104,6 +104,7 @@ function checkRule(x:unknown): number {
     const [op,data] = tag(r.replace);
     const n = integer(fields(data,"n").n,-65535,65535);
     if (!["set","add","fix","floor","ceiling"].includes(op) ||
+        point==="@cardName" && (!["set","fix"].includes(op) || n<0 || n>aliases.length) ||
         ruleGates.some(g=>g===point) && (!["set","fix"].includes(op) || (n !== 0 && n !== 1))) fail("modifier");
   } else {
     if (point.startsWith("signal/")) text(point.slice(7));
@@ -191,6 +192,10 @@ export function sequence(...steps:Program[]): Program {
   return steps.reduceRight<Program>((rest,first)=>rest === "skip" ? first : {seq:{first,rest}},"skip");
 }
 
+/** Card-name edits use checked indices, never executable strings. */
+export function asFace(name:typeof aliases[number]){
+  return {fix:{n:aliases.indexOf(name)+1}};
+}
 export type Definition = {
   id:number; title:string; description?:string; point:Rule["point"]; bindTo:Binding;
   layer?:typeof layers[number]; priority?:number; later?:boolean; requireAll?:Guard[];

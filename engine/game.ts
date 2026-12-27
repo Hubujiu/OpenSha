@@ -14,7 +14,7 @@ import { answer } from "./responses.ts";
 import { commit } from "./use.ts";
 import { phases } from "./model.ts";
 import type { Action, Effect, Game, Phase, Player, Turn } from "./model.ts";
-import { assistants, seatOrder, has, legalActions, sameAction, turnLimit } from "./rules.ts";
+import { assistants, seatOrder, has, legalActions, sameAction, discardOptions } from "./rules.ts";
 import { specialDraw } from "./abilities/economy.ts";
 import { phaseTraits } from "./traits.ts";
 import { detach, draw, emit, trace } from "./zones.ts";
@@ -74,7 +74,7 @@ function resume(g: Game) {
   if (p.life !== "alive") return;
   if (phase === "play") g.prompt = { kind: "play", actor: seat };
   if (phase === "discard") {
-    const count = rule("overflow",p.hand.length,turnLimit(g,p));
+    const count = rule("overflow",p.hand.length,discardOptions(g,p).allowance);
     if (count > 0) g.prompt = { kind: "discard", actor: seat, count };
   }
 }
@@ -89,7 +89,7 @@ function enter(g: Game, phase: Phase, checked = false) {
   }
   if(phase==="play" && !checked && g.scenario.training && skipPlay(g,p))return;
   if (phase === "discard" && !checked && !g.turn.skipped.includes(phase) &&
-      rule("closePlay",p.hand.length,turnLimit(g,p),+(has(p,"克己") && !g.turn.flags.includes("usedAttack"))) === 2) {
+      rule("closePlay",p.hand.length,discardOptions(g,p).allowance,+(has(p,"克己") && !g.turn.flags.includes("usedAttack"))) === 2) {
     g.prompt = { kind:"pick", actor, title:"克己", keji:true, options:[
       { label: "跳过弃牌", priority: 2, steps: [{ kind: "logSkill", actor, name: "克己" }, { kind: "skip", phase }, { kind: "phase", phase, checked:true }] },
       { label: "弃牌", steps: [{ kind: "phase", phase, checked: true }] },

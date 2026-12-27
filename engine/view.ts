@@ -1,3 +1,4 @@
+import { cardAdvice } from "./ruleset/advice.ts";
 import { activeName } from "./ruleset/core.ts";
 import type { CardId, General, Seat } from "./cards.ts";
 import type { Action, Game, GameEvent, Option, Player, Prompt } from "./model.ts";
@@ -20,6 +21,7 @@ export interface Perspective extends Pick<Game, "scenario" | "revision" | "turn"
   market: readonly CardId[];
   events: readonly GameEvent[];
   actions: Action[];
+  advice?: readonly number[];
   abilityTitles: Record<string,string>;
   contest?:ContestView;
 }
@@ -30,7 +32,7 @@ export function perspective(g: Game, viewer: Seat): Perspective {
   if(!Number.isSafeInteger(viewer) || !g.players[viewer]) throw new Error("Unknown seat");
   const q = g.prompt;
   const measure=distances(g);
-  return {
+  const view:Perspective={
     ...(g.contest ? {contest:contestView(g,viewer)} : {}),
     abilityTitles:Object.fromEntries(g.rules.labels.map(l=>[activeName(l.id),l.title])),
     viewer, scenario: g.scenario, revision: g.revision, turn: g.turn, result: g.result, first: g.first, winners: g.winners,
@@ -53,4 +55,7 @@ export function perspective(g: Game, viewer: Seat): Perspective {
     events: g.events,
     actions: g.prompt?.actor === viewer ? legalActions(g) : [],
   };
+  const advice=cardAdvice(view,g.rules.rules);
+  if(advice)view.advice=advice;
+  return view;
 }

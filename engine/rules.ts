@@ -1,4 +1,4 @@
-import { permissions,inRange,rangeModified,decide } from "./ruleset/permissions.ts";
+import { discardPlan,hasHandRules,aliasOf,permissions,inRange,rangeModified,decide } from "./ruleset/permissions.ts";
 import { learned } from "./abilities/awakening.ts";
 import { afterPayment, statQuery, activeName, activeRules, distanceQuery, listens, snapshot } from "./ruleset/core.ts";
 import type { Card, Scenario, Seat, Slot } from "./cards.ts";
@@ -17,6 +17,13 @@ export function turnLimit(g:Game,p:Player) {
   const base=g.scenario.training ? extendedLimit(g,p) : handLimit(p);
   const book=g.rules.rules;
   return listens(book,"@handLimit") ? statQuery(book,snapshot(g),"@handLimit",p.seat,base) : base;
+}
+/** Keep per-card exemptions private. turnLimit in the perspective
+ * remains the public base alone, even when the hand contains exceptions. */
+export function discardOptions(g:Game,p:Player){
+  const book=g.rules.rules,base=turnLimit(g,p);
+  return hasHandRules(book)?discardPlan(book,snapshot(g),p.seat,p.hand,base,id=>g.scenario.cards[id]):
+    {choices:p.hand,allowance:base};
 }
 export const shownGeneral = (p:Player) => p.concealed ? undefined : p.general;
 export const publicName = (p:Player) => shownGeneral(p)?.name ?? (p.seat+1)+" 号";
@@ -205,8 +212,9 @@ export function lordTargets(g: Game, p: Player): Seat[] {
   return slash ? targets(g, p, slash).filter((i): i is number => i !== null) : [];
 }
 
-function conversions(g: Game, p: Player, id: number, q: Prompt): string[] {
-  const card = printed(g,p,id);
+function conversions(g: Game, p: Player, id: number, q: Prompt, shape?:Card): string[] {
+  const raw=printed(g,p,id);
+  const card=shape ? {...raw,name:shape.name,effect:shape.effect,family:shape.family} : raw;
   const names: string[] = [];
   if(card.name==="桃" && exhausted(g)) names.push("杀","闪");
   if(g.scenario.training)variation(g,p,id,names);
@@ -226,9 +234,17 @@ function conversions(g: Game, p: Player, id: number, q: Prompt): string[] {
 function materials(g: Game, p: Player, q: Prompt) {
   const list: { card: number; as?: string; materials?: number[] }[] = [];
   const ids = [...p.hand, ...p.storage];
-  for (const card of ids) if(!exhausted(g) || g.scenario.cards[card].name!=="桃")list.push({ card });
+  const alternate=listens(g.rules.rules,"@cardName")?new Map<number,Card>():null;
+  const v=alternate?snapshot(g):undefined;
+  for (const card of ids) {
+    const raw=g.scenario.cards[card];
+    const name=v?aliasOf(g.rules.rules,v,p.seat,raw):raw.name;
+    const shape=name===raw.name?undefined:g.scenario.cards.find(c=>c.name===name);
+    if(shape)alternate!.set(card,shape);
+    if(!exhausted(g) || (shape??raw).name!=="桃")list.push(shape?{card,as:shape.name}:{card});
+  }
   for (const card of [...ids, ...Object.values(p.equipment)]) {
-    for (const as of conversions(g, p, card, q)) list.push({ card, as });
+    for (const as of conversions(g, p, card, q,alternate?.get(card))) list.push({ card, as });
   }
   if (item(g, p, "weapon") === "丈八蛇矛") {
     for (let i = 0; i < ids.length; i++) {
@@ -284,7 +300,7 @@ export function fallback(g: Game): Action | null {
     case "draft":
     case "pick": return { ...stamp, type:"choose", index:0 };
     case "play": return { ...stamp, type:"end" };
-    case "discard": return { ...stamp, type:"discard", card:g.players[q.actor].hand[0] };
+    case "discard": return { ...stamp, type:"discard", card:discardOptions(g,g.players[q.actor]).choices[0] };
     default: return { ...stamp, type:"pass" };
   }
 }
@@ -342,7 +358,7 @@ export function legalActions(g: Game): Action[] {
     if(g.contest) for(const name of contestActions(g,p)) list.push({...stamp,type:"activate",name});
     list.push({ ...stamp, type: "end" });
   } else if (q.kind === "discard") {
-    for (const card of p.hand) list.push({ ...stamp, type: "discard", card });
+    for(const card of discardOptions(g,p).choices) list.push({ ...stamp, type: "discard", card });
   } else {
     list.push(...responses(g, q));
     if ((q.kind === "duel" || q.kind === "evade" || q.kind === "borrow") && assistants(g, q).length) {

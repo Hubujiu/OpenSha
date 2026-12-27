@@ -71,6 +71,7 @@ export interface Use {
   judging?: boolean;
   rescuing?: boolean;
   materials?: CardId[];
+  element?: Nature;
   checkedRedirect?: boolean;
   guarded?:boolean;
   checkedBow?:boolean;

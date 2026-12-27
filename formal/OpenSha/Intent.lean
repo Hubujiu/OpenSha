@@ -43,7 +43,7 @@ def gate (s : Frame) (point name : String) :=
   else true
 
 def policy (s : Frame) (c : Command) : Bool :=
-  let name := effective c
+  let name := if c.kind = 3 then "铁索连环" else effective c
   c.costs.all (fun id => gate s "@canPay" (Deck.face id)) &&
     if c.kind == 2 then gate s "@canUse" name
     else if c.kind == 3 then gate s "@canRecast" name
@@ -64,14 +64,35 @@ def suit (s : Frame) (id : Nat) : Int :=
 
 def red (s : Frame) (id : Nat) := suit s id == 1 || suit s id == 3
 
+/-- Index zero preserves the physical name. Positive aliases cannot
+create equipment or alter the ownership ledger of the original card. -/
+def aliasOf (s : Frame) (p : Person) (id : Nat) :=
+  let raw := Deck.face id
+  if held p id && s.book.any (·.point == "@cardName") then
+    let e := Ruleset.Signal.mk "@cardName" s.actor none raw (family raw) 0 none
+    let code := Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length)
+      s.rulesView e ⟨0,21⟩ 0
+    if 0 < code then (((Deck.rows.take 21)[code.toNat-1]?).map Deck.Row.name).getD raw else raw
+  else raw
+
+theorem no_alias_equipment : ∀ r ∈ Deck.rows.take 21, r.family ≠ 3 := by
+  have ok : (Deck.rows.take 21).all (·.family != 3) = true := by decide
+  simpa only [List.all_eq_true,bne_iff_ne] using ok
+
+def recast (s : Frame) (p : Person) (c : Command) :=
+  match c.costs with
+  | [i] => c.name == "" && held p i && aliasOf s p i == "铁索连环"
+  | _ => false
+
 /-- Conversion has to be witnessed by the physical cards and an actual
 skill or weapon. Ownership and disjointness are checked by the outer gate. -/
 def material (s : Frame) (p : Person) (c : Command) : Bool :=
   match c.costs with
   | [i] =>
-    let face := Deck.face i
-    if c.name = "" then held p i
-    else c.name != face && (
+    let face := aliasOf s p i
+    if c.name = "" then held p i && face == Deck.face i
+    else if c.name = face then held p i && face != Deck.face i
+    else (
       (c.name == "杀" && ((has p "武圣" && red s i) || (has p "龙胆" && face == "闪"))) ||
       (c.name == "闪" && ((has p "龙胆" && tag face == 1) ||
        (has p "倾国" && !red s i && held p i))) ||
@@ -248,7 +269,7 @@ def cardOrSkill (s : Frame) (p : Person) (c : Command) : Bool :=
   match c.kind with
   | 1 => activate s p c.name
   | 2 => (policy s c && bounds s p c) && material s p c && decide (shape.code.eval (shapeArgs s p c) = 1) && targets s c
-  | 3 => policy s c && c.name == "" && material s p c && effective c == "铁索连环"
+  | 3 => policy s c && recast s p c
   | 6 => (policy s c && bounds s p c) && material s p c &&
     decide (reply.code.eval [s.demand,tag (effective c),s.actor,s.patient] = 1)
   | _ => false

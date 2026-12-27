@@ -96,7 +96,7 @@ assert.ok(unfinished.status !== 0 && unfinished.stderr.includes("incomplete game
 writeFileSync(traces,"");
 const scenarios = modes.flatMap(mode=> [0,1,393].map(seed=>({mode,seed})));
 scenarios.push({mode:modes[0], seed:95, mixed:true}); // last wine interrupted by 连营
-const {definePack,actOn}=await import("../engine/ruleset/pack.ts");
+const {definePack,actOn,asFace}=await import("../engine/ruleset/pack.ts");
 // Exercise modified reach, the mandatory countdown and a single marker
 // per owner in the kernel, including its independent Lean implementation.
 const variable=definePack([
@@ -109,11 +109,15 @@ scenarios.push({mode:{...modes[3],rulePack:variable},seed:3});
 // The caller cannot expand its own card quota, reach or selection count.
 const fixed=(id,point,n,name)=>({id,point,title:"试规",bindTo:"actor",replace:{fix:{n}},
   requireAll:name?[{isCard:{name}}]:[]});
+const discardRules=definePack([fixed(797,"@handLimit",1),fixed(798,"@ignoredHand",1,"闪"),
+  fixed(799,"@discardable",0,"桃")]);
+scenarios.push({mode:{...modes[2],rulePack:discardRules},seed:71});
 const cardPolicy=definePack([
   fixed(801,"@cardUsable",2),fixed(802,"@selectTarget",2),fixed(803,"@inRange",1),
   fixed(804,"@canPay",0,"铁索连环"),fixed(805,"@canUse",0,"酒"),
   fixed(806,"@canRespond",0,"闪"),fixed(807,"@canSave",0,"酒"),fixed(808,"@canCounter",0),
   fixed(809,"@targetInRange",1,"顺手牵羊"),fixed(810,"@suit",1,"过河拆桥"),fixed(811,"@rank",8,"闪电"),
+  {...fixed(812,"@cardName",0,"闪"),replace:asFace("杀")},fixed(813,"@nature",1,"杀"),
 ]);
 for(const seed of [17,29])scenarios.push({mode:{...modes[3],rulePack:cardPolicy},seed});
 for (const {mode,seed,mixed} of scenarios) {
@@ -141,6 +145,7 @@ for (const {mode,seed,mixed} of scenarios) {
   steps += trace.moves.length;
   if (mixed) assert.ok(trace.moves.some(e=>e.next.usage.pending),"missing interrupted wine regression");
   if(mode.rulePack===cardPolicy){
+    assert.ok(trace.moves.some(e=>e.action.name==="杀" && e.action.costs.length===1),"Exercise the named alias");
     assert.ok(trace.moves.some(e=>e.next.usage.attacks===2),"Unexercised raised quota");
     assert.ok(trace.moves.some(e=>e.action.kind===2 && e.action.targets.length===2 && e.next.modes[0]===2),
       "Unexercised multi-target attack");
@@ -212,6 +217,9 @@ const play = (s,id,targets) => ({actor:s.actor,stamp:s.revision,kind:2,choice:0,
 const inPlay = (_,s)=>s.prompt===3;
 const charging = (e,s)=>inPlay(e,s) && e.next.modes[0]===1;
 const policyPlay=(e,s)=>inPlay(e,s) && s.book.some(r=>r.id===801);
+reject("forbidden forced discard",(e,s)=>s.prompt===4 && s.book.some(r=>r.id===797) &&
+    hand(s).some(id=>["闪","桃"].includes(catalog[id][0])),
+  (e,s)=>{e.action.costs=[hand(s).find(id=>["闪","桃"].includes(catalog[id][0]))];},"action");
 reject("blocked physical recast",(e,s)=>policyPlay(e,s) && tag(s,9)!=null,
   (e,s)=>{e.action={...play(s,tag(s,9),[]),kind:3};},"action");
 reject("forbidden active face",(e,s)=>policyPlay(e,s) && !s.usage.drank && tag(s,3)!=null,

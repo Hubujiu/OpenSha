@@ -1,3 +1,4 @@
+import { aliases } from "../generated.ts";
 import type { Game } from "../model.ts";
 import type { Library, Query, View } from "./language.ts";
 import { listens, modify, snapshot } from "./core.ts";
@@ -35,6 +36,24 @@ export function permissions(g:Game,actor:number){
 export function hasPolicy(book:Library) {
   return listens(book,"@canUse") || listens(book,"@canPay") || listens(book,"@canRespond") ||
     listens(book,"@canSave") || listens(book,"@canCounter") || listens(book,"@canRecast");
+}
+
+export function aliasOf(book:Library,v:View,actor:number,card:Face):string {
+  const index=decide(book,v,"@cardName",actor,null,card,0,0,aliases.length);
+  return aliases[index-1]??card.name;
+}
+export function hasHandRules(book:Library){
+  return listens(book,"@ignoredHand") || listens(book,"@discardable");
+}
+export function discardPlan(book:Library,v:View,actor:number,hand:readonly number[],base:number,read:(id:number)=>Face) {
+  const choices:number[]=[];
+  let exempt=0;
+  for(const id of hand){
+    const c=read(id);
+    if(decide(book,v,"@ignoredHand",actor,null,c,0,0,1))exempt++;
+    else if(decide(book,v,"@discardable",actor,null,c,1,0,1))choices.push(id);
+  }
+  return {choices,allowance:Math.max(base+exempt,hand.length-choices.length)};
 }
 
 export function rangeModified(book:Library){

@@ -1,4 +1,4 @@
-import { permission,hasPolicy,decide,inRange,rangeModified } from "./ruleset/permissions.ts";
+import { aliasOf,permission,hasPolicy,decide,inRange,rangeModified } from "./ruleset/permissions.ts";
 import { afterPayment, statQuery, activeName, canInvoke, distanceQuery } from "./ruleset/core.ts";
 import type { View } from "./ruleset/language.ts";
 import { catalog, roster } from "./generated.ts";
@@ -23,15 +23,18 @@ function material(s: Frame, p: Person, c: Command): boolean {
   if (c.costs.length === 2) return equipped(p) === "丈八蛇矛" && c.name === "杀" && c.costs.every(i=>held(p,i));
   if (c.costs.length !== 1) return false;
   const i = c.costs[0];
-  const [name,group,ink,,,,tag] = catalog[i];
+  const [raw,group,ink] = catalog[i];
+  const name=held(p,i) && s.book.some(r=>r.point==="@cardName")?
+    aliasOf(s.book,rulesView(s),s.actor,{name:raw,family:families[group]}):raw;
+  if(c.kind===3)return !c.name && held(p,i) && name==="铁索连环";
   const suit=s.book.some(r=>r.point==="@suit")?
-    decide(s.book,rulesView(s),"@suit",s.actor,null,{name,family:families[group]},ink,0,3):ink;
+    decide(s.book,rulesView(s),"@suit",s.actor,null,{name:raw,family:families[group]},ink,0,3):ink;
   const red = suit === 1 || suit === 3;
-  if (c.name === "") return held(p,i);
-  if (c.name === name) return false;
+  if (c.name === "") return held(p,i) && name===raw;
+  if (c.name === name) return held(p,i) && name!==raw;
   switch (c.name) {
     case "杀": return has(p,"武圣") && red || has(p,"龙胆") && name === "闪";
-    case "闪": return has(p,"龙胆") && tag === 1 || has(p,"倾国") && !red && held(p,i);
+    case "闪": return has(p,"龙胆") && tags.get(name)===1 || has(p,"倾国") && !red && held(p,i);
     case "过河拆桥": return has(p,"奇袭") && !red;
     case "乐不思蜀": return has(p,"国色") && suit === 3;
     case "桃": return has(p,"急救") && s.owner !== s.actor && red && s.demand === 4;
@@ -97,14 +100,14 @@ export function validIntent(s: Frame, c: Command) {
   if (!material(s,p,c)) return false;
   if(hasPolicy(s.book)){
     const permit=permission(s.book,s.actor,()=>rulesView(s),id=>({name:catalog[id][0],family:families[catalog[id][1]]}));
-    const name=effective(c), family=familyByName.get(name);
+    const name=c.kind===3?"铁索连环":effective(c), family=familyByName.get(name);
     if(!family || !permit(c.kind===2?"use":c.kind===3?"recast":s.demand===4?"save":"respond",
       {name,family},{card:c.costs[0],materials:c.costs}))return false;
   }
   const k = cardTag(c);
   if((c.kind===2 && k===1 || c.kind===6 && s.slashReply===1) &&
       s.book.some(r=>r.point==="@cardUsable") && s.usage.attacks>=quota(s,c.costs))return false;
-  if (c.kind === 3) return !c.name && effective(c) === "铁索连环";
+  if (c.kind === 3) return true;
   if (c.kind === 6) return !!rule("reply",s.demand,k,s.actor,s.patient);
   const halberd = equipped(p) === "方天画戟" && p.hand.length === 1 && p.hand.includes(c.costs[0]);
   const more=k===1 && s.book.some(r=>r.point==="@selectTarget");

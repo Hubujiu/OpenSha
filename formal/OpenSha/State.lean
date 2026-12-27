@@ -204,15 +204,35 @@ def rulesView (s : Frame) : Ruleset.View :=
 
 /-- At least one card for the mandatory identity discard. This keeps
 the last-hand reaction out of the countdown. No cap is applied to damage. -/
-def allowance (s : Frame) : Int :=
+def baseAllowance (s : Frame) : Int :=
   let base := s.activeHP.toNat
   if s.book.any (·.point == "@handLimit") then
     let e := Ruleset.Signal.mk "@handLimit" s.actor none "" "" base none
     Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length) s.rulesView e ⟨1,65535⟩ base
   else base
 
+def handGate (s : Frame) (point : String) (id : Nat) (initial : Bool) :=
+  if s.book.any (·.point == point) then
+    let c := Deck.card id
+    let family := ["基本","锦囊","延时","装备"][c.family]?.getD ""
+    let e := Ruleset.Signal.mk point s.actor none c.name family initial.toNat none
+    decide (Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length) s.rulesView e
+      ⟨0,1⟩ initial.toNat = 1)
+  else initial
+
+def exempt (s : Frame) (id : Nat) := s.handGate "@ignoredHand" id false
+def removable (s : Frame) (id : Nat) := !s.exempt id && s.handGate "@discardable" id true
+def choices (s : Frame) := s.activeHand.filter s.removable
+
+/-- Exempt cards do not count towards excess. Protected cards count,
+but can never create a debt larger than the available payment set. -/
+def allowance (s : Frame) : Int :=
+  max (s.baseAllowance + (s.activeHand.filter s.exempt).length)
+    ((s.activeHand.length : Int) - s.choices.length)
+
 theorem allowance_positive (s : Frame) (live : 0 < s.activeHP) : 1 ≤ s.allowance := by
-  unfold allowance
+  suffices h : 1 ≤ s.baseAllowance by unfold allowance; omega
+  unfold baseAllowance
   split
   · exact Ruleset.Modifiers.distance_positive _ _ _ _ _ (by decide) _
   · dsimp; omega

@@ -11,7 +11,8 @@ import {definePack,readPack,actOn,sequence} from "../engine/ruleset/pack.ts";
 import {source} from "./skill-interfaces.mjs";
 import {ruleGates} from "../engine/generated.ts";
 const gates=new Set(ruleGates);
-const limits=point=>gates.has(point)?[0,1]:point==="@suit"?[0,3]:point==="@rank"?[1,13]:
+const limits=point=>point==="@cardName"?[0,21]:point==="@nature"?[0,2]:
+  point?.startsWith("@ai")?[0,255]:gates.has(point)?[0,1]:point==="@suit"?[0,3]:point==="@rank"?[1,13]:
   point==="@selectTarget"?[1,3]:point==="@cardUsable"?[0,65535]:[1,65535];
 
 const timing=new Map(Object.entries({
@@ -35,8 +36,11 @@ const queries=new Map(Object.entries({
   cardUsable:["@cardUsable","actor"],selectTarget:["@selectTarget","actor"],
   cardEnabled:["@canUse","actor"],cardEnabled2:["@canPay","actor"],cardRespondable:["@canRespond","actor"],
   cardSavable:["@canSave","actor"],cardRecastable:["@canRecast","actor"],wuxieRespondable:["@canCounter","actor"],
+  ignoredHandcard:["@ignoredHand","actor"],cardDiscardable:["@discardable","actor"],
   canBeGained:["@canGain","target"],canBeDiscarded:["@canDiscard","target"],
   suit:["@suit","actor"],cardnumber:["@rank","actor"],
+  cardname:["@cardName","actor"],cardnature:["@nature","actor"],
+  aiValue:["@aiValue","actor"],aiOrder:["@aiOrder","actor"],aiUseful:["@aiUseful","actor"],
 }));
 function surfaces(part){
   const results=[];
@@ -74,7 +78,7 @@ function subscription(id,part,granted,s,index){
   const priority=Number.isInteger(part.priority)&&Math.abs(part.priority)<=65535?part.priority:0;
   const def={id:index,title:id,bindTo:granted?"every":{general:{name:id}},point,priority,
     later:s.kind!=="query"&&part.lastDo===true,requireAll};
-  if(s.kind==="query")def.replace=gates.has(point)?{fix:{n:0}}:{add:{n:1}};
+  if(s.kind==="query")def.replace=gates.has(point)?{fix:{n:0}}:point==="@cardName"?{fix:{n:2}}:{add:{n:1}};
   else def.body=once?sequence(actOn({mark:{n:index}}),actOn("announce")):actOn("announce");
   return def;
 }
@@ -107,7 +111,7 @@ export function probe(name,part,granted,s,index) {
       expected.push({owner,id:index});
     }
     const [lo,hi]=limits(s.point);
-    const value=query?(gates.has(s.point)?expected.length?0:1:Math.min(hi,1+expected.length)):null;
+    const value=query?(gates.has(s.point)?expected.length?0:1:s.point==="@cardName"&&expected.length?2:Math.min(hi,1+expected.length)):null;
     const context=name+" "+s.label+" "+JSON.stringify(event);
     assert.deepEqual(agenda(book,v,event,blocked,query),expected,context);
     assert.deepEqual(agenda(book,v,event,blocked,!query),[],context);

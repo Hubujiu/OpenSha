@@ -113,7 +113,10 @@ def askQuery (b : Library) (v : View) (e : Signal) (lo hi : Int) : Int :=
 
 def domain (cards : Nat) (point : String) (lo hi : Int) :=
   ((point == "@distance" || point == "@reach" || point == "@handLimit") && lo == 1 && hi == 65535) ||
-  (point == "@damage" && lo == 0 && hi == 255) ||
+  ((point == "@damage" || point == "@aiOrder" || point == "@aiValue" || point == "@aiUseful") &&
+    lo == 0 && hi == 255) ||
+  (point == "@cardName" && lo == 0 && hi == 21) ||
+  (point == "@nature" && lo == 0 && hi == 2) ||
   (gates.contains point && lo == 0 && hi == 1) ||
   (point == "@suit" && lo == 0 && hi == 3) ||
   (point == "@rank" && lo == 1 && hi == 13) ||

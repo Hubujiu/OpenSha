@@ -121,8 +121,8 @@ export function chooseBotAction(v: Perspective): Action {
   if (!v.actions.length) throw new Error("Not this player's decision");
   let best = v.actions[0];
   let value = -Infinity;
-  for (const a of v.actions) {
-    const n = score(v, a);
+  for(let i=0;i<v.actions.length;i++) {
+    const a=v.actions[i], n=score(v,a)+(v.advice?.[i]??0);
     if (n > value) { best = a; value = n; }
   }
   return best;

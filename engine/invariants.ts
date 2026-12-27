@@ -1,5 +1,5 @@
 import type { Game } from "./model.ts";
-import { fallback, turnLimit, legalActions, sameAction } from "./rules.ts";
+import { fallback, discardOptions, legalActions, sameAction } from "./rules.ts";
 import { authorize, command, project } from "./kernel.ts";
 import { def } from "./zones.ts";
 import { checkContest } from "./contest/check.ts";
@@ -75,7 +75,7 @@ export function checkState(g: Game) {
     check(g.turn.phase === q.kind && g.turn.seat === q.actor && !g.resolving.length, "wrong phase");
     if (q.kind === "discard") {
       const p = g.players[q.actor];
-      check(q.count > 0 && q.count === p.hand.length - turnLimit(g,p), "discard count");
+      check(q.count > 0 && q.count === p.hand.length - discardOptions(g,p).allowance, "discard count");
     }
   } else {
     check(actions.some(a => a.type === "respond" || a.type === "activate") && actions.some(a => a.type === "pass"), "invalid response");

@@ -16,6 +16,7 @@ import type { Effect, Game, Option, Use } from "./model.ts";
 import { canDuel, slashBudget, seatOrder, distance, has, item, attackRange, publicName } from "./rules.ts";
 import { blocksRaid,openRaid } from "./abilities/invasion.ts";
 import { dispatch } from "./triggers.ts";
+import { listens,resolveQuery } from "./ruleset/core.ts";
 import { def, detach, draw, emit, equip, pick, remove, takeTop, trace } from "./zones.ts";
 
 function targets(g: Game, u: Use) {
@@ -35,6 +36,11 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   const p = g.players[actor], owner = g.players[payer];
   const { effect: e } = def(g, input);
   const u = { ...input };
+  if(e.kind==="attack" && e.aim==="other" && listens(g.rules.rules,"@nature")){
+    const choices=["normal","fire","thunder"] as const,c=def(g,u);
+    u.element=choices[resolveQuery(g,{point:"@nature",actor,target:null,name:c.name,family:c.family??"",
+      amount:choices.indexOf(e.nature),card:null},0,2)];
+  }
   if (e.kind === "wine" && !u.rescuing) spend(g,"drink");
   const physical = input.materials ?? [card];
   if (e.kind === "attack" && e.limited && g.turn.seat === actor) {
@@ -142,7 +148,7 @@ export function validateTarget(g: Game, use: Use) {
   const material = use.materials ?? [card];
   if ((g.scenario.training && e.kind==="invasion" && blocksRaid(t)) ||
       (armor === "仁王盾" && slash && material.length > 0 && material.every(id => isBlack(printed(g,g.players[actor],id)))) ||
-      (armor === "藤甲" && (e.kind === "invasion" || (e.kind === "attack" && e.nature === "normal")))) {
+      (armor === "藤甲" && (e.kind === "invasion" || (e.kind === "attack" && (use.element??e.nature) === "normal")))) {
     emit(g, { type: "immune", actor: t.seat, card, as: use.as });
     return;
   }
@@ -196,7 +202,7 @@ export function applyCard(g: Game, u: Use) {
       const bonus = (u.bonus ?? 0) + Number(slash && weapon === "古锭刀" && !t.hand.length)
         + Number(slash && g.turn.seat === actor && g.turn.flags.includes("裸衣"));
       const strike: Effect = { kind: "attack", source: actor, target: t.seat, card, damage: e.amount + bonus,
-        nature: e.nature, ignoreArmor: slash && weapon === "青釭剑",
+        nature: u.element??e.nature, ignoreArmor: slash && weapon === "青釭剑",
         needed: (slash && (has(p,"无双") || (g.scenario.training && doubleDodge(p,t))) ? 2 : 1)+Number(!!u.empowered),
         as: u.as, materials: u.materials };
       if(slash && u.unanswerable)g.stack.push({kind:"hit",attack:strike});

@@ -36,7 +36,9 @@ def answer (b : Batch) (p : Probe) : Option Int :=
       else if point == "@rank" then ⟨1,13⟩
       else if point == "@cardUsable" then ⟨0,65535⟩
       else if point == "@selectTarget" then ⟨1,3⟩
-      else if point == "@damage" then ⟨0,255⟩
+      else if point == "@damage" || point == "@aiOrder" || point == "@aiValue" || point == "@aiUseful" then ⟨0,255⟩
+      else if point == "@cardName" then ⟨0,21⟩
+      else if point == "@nature" then ⟨0,2⟩
       else if point == "@drawCount" then ⟨0,b.initial.stock⟩
       else ⟨1,65535⟩
     some (Modifiers.query b.book (free b p) (view b p) p.event bounds p.event.amount)
