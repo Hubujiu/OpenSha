@@ -1,0 +1,1581 @@
+{
+  "schema": "opensha.official-s12-name-cells/1",
+  "season": "2026 S12",
+  "notice": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+  "noticeDate": "2026-11-30",
+  "image": "https://www.sanguosha.cn/storage/uploads/images/aofdzET6sdBLNR4y2bC3sMQ3ful9w2Ij87qpe4sR.png",
+  "sourceSection": "2v2排位赛将池",
+  "officialTotal": 260,
+  "observedImageSha256": "3459380bbb750bb062bee5903d024a3ff1f11766fe2bc7eae32282f621fceb23",
+  "observedImageSize": [
+    861,
+    1000
+  ],
+  "captured": "2026-12-27",
+  "digestScope": "web-rendered image bytes, not original remote bytes",
+  "transcription": "manual name-only cell hashes; not a version crosswalk; one unresolved cell; absence is never exclusion",
+  "normalization": "remove Unicode whitespace and U+00B7/U+30FB only; no prefix or case removal",
+  "cells": [
+    {
+      "group": "标准",
+      "row": 1,
+      "col": 1,
+      "nameSha256": "daf7b56cd3aea44f7fdfd23d3def543b725668291e54be5dc130dbec27aa3f11"
+    },
+    {
+      "group": "标准",
+      "row": 1,
+      "col": 2,
+      "nameSha256": "4b97cac39000f1c8f17e9e863b20d3a2b8d619ddc6613d6f623dcaac77162ef3"
+    },
+    {
+      "group": "标准",
+      "row": 1,
+      "col": 3,
+      "nameSha256": "95264f699dc478478eef8b90821ccb228b077b03a79830ac16a73b14d791b1ab"
+    },
+    {
+      "group": "标准",
+      "row": 1,
+      "col": 4,
+      "nameSha256": "979781ac090cb71634a278c5fb49a18810717f04886288d65faf407eb8412d3d"
+    },
+    {
+      "group": "标准",
+      "row": 1,
+      "col": 5,
+      "nameSha256": "53081486f9dbff9359d80832866de929c1196e82ffa72f82144a776fa3cdf890"
+    },
+    {
+      "group": "标准",
+      "row": 1,
+      "col": 6,
+      "nameSha256": "32ae32453c0b8b8c5e3ab54e26ea3049922de2d7f4e9a5b1fe98a5ad8bbda02f"
+    },
+    {
+      "group": "标准",
+      "row": 1,
+      "col": 7,
+      "nameSha256": "2a7e68aa7262c5da7f9fcbf1b398eb4548ba89b1eb73b7b1f842a26bef27a364"
+    },
+    {
+      "group": "标准",
+      "row": 1,
+      "col": 8,
+      "nameSha256": "a5b74013147e47af899b97e2c5e64c0b7365e1396a34e1811a5c7fbccfb40c8b"
+    },
+    {
+      "group": "标准",
+      "row": 2,
+      "col": 1,
+      "nameSha256": "525276a9bc4a7162be8f95899b4a8a7afaa62a8711eb166f3905691090c3b4bf"
+    },
+    {
+      "group": "标准",
+      "row": 2,
+      "col": 2,
+      "nameSha256": "63a09249bbb5c22a34ebae5e973ea4c59129b929d31cb2da56f7a4ea8d54f7c1"
+    },
+    {
+      "group": "标准",
+      "row": 2,
+      "col": 3,
+      "nameSha256": "7e6ebaf83b5273507779bc0563c0d78da5b1c8c0de3e67e8a554be4710486d77"
+    },
+    {
+      "group": "标准",
+      "row": 2,
+      "col": 4,
+      "nameSha256": "d09edc72e62e34cdb2dac5a0d5f8ca7efd1cf123742034f62ef41412d24bc7ff"
+    },
+    {
+      "group": "标准",
+      "row": 2,
+      "col": 5,
+      "nameSha256": "af28979bd438c204232cb38f0a9762e3d4e3598cdcb337c0a66151e2dfd6c259"
+    },
+    {
+      "group": "标准",
+      "row": 2,
+      "col": 6,
+      "nameSha256": "f88e20a568d008a29c2de19bbda2e7bb32919079250c81d9534352160eb790a3"
+    },
+    {
+      "group": "标准",
+      "row": 2,
+      "col": 7,
+      "nameSha256": "823d59e4b1f09b921470020197823d23447f1a3ac537aebe098e3d702b4cc766"
+    },
+    {
+      "group": "标准",
+      "row": 2,
+      "col": 8,
+      "nameSha256": "ff0ae9c2a3b32145b872335ecf70915a2ba8bcc0a04294a13a62c9da4f1839c6"
+    },
+    {
+      "group": "标准",
+      "row": 3,
+      "col": 1,
+      "nameSha256": "2665384131699d31ae0de21b2a663c35b694e880b087cc96c2b280e5306434ef"
+    },
+    {
+      "group": "标准",
+      "row": 3,
+      "col": 2,
+      "nameSha256": "2d0b5eef6609451091610e38f19cfdffa94ad53ae8c18fc8c682856c88b807b3"
+    },
+    {
+      "group": "标准",
+      "row": 3,
+      "col": 3,
+      "nameSha256": "990961b2ffc3e6140e0158524085686e2ead72d78b9ad180550ccfc3b1419f7b"
+    },
+    {
+      "group": "标准",
+      "row": 3,
+      "col": 4,
+      "nameSha256": "5d3f27adabcf2be8a310875bdd69a293c4ade665226fc2d6a561d124bf153d45"
+    },
+    {
+      "group": "神话再临",
+      "row": 1,
+      "col": 1,
+      "nameSha256": "5508fa98c2d6421d3e3c62ef54e7e14fbf198e31461d49a7af961ab8fd30e210"
+    },
+    {
+      "group": "神话再临",
+      "row": 1,
+      "col": 2,
+      "nameSha256": "67e210997dbbf243095598a209625ccddc03c2417aa0e9cd4e8d555af547b78b"
+    },
+    {
+      "group": "神话再临",
+      "row": 1,
+      "col": 3,
+      "nameSha256": "c9065395c9a7298a3331e4980ba404f7f7f59b1dd2013320091c37ffe6d5290f"
+    },
+    {
+      "group": "神话再临",
+      "row": 1,
+      "col": 4,
+      "nameSha256": "035be51454baa21b0e7bda5d42fea832c92bda0ca59dac4b808d16b643ee3820"
+    },
+    {
+      "group": "神话再临",
+      "row": 1,
+      "col": 5,
+      "nameSha256": "8dc0bfe19c5d81dc129c85492726769e7fa2affe307be59bca390b2204047c3a"
+    },
+    {
+      "group": "神话再临",
+      "row": 1,
+      "col": 6,
+      "nameSha256": "0278350322db68c0fb7aae4d5582850108a6ab246601b5736456ebc511e0a944"
+    },
+    {
+      "group": "神话再临",
+      "row": 1,
+      "col": 7,
+      "nameSha256": "93037d718c91ac7ac5b52a85d793ed767001bd28ccece0e7485bbf33f921ef89"
+    },
+    {
+      "group": "神话再临",
+      "row": 1,
+      "col": 8,
+      "nameSha256": "4f57385c8b1cd7e417b7121ce47392475dac7243a2b27789860eebeee603a3f8"
+    },
+    {
+      "group": "神话再临",
+      "row": 2,
+      "col": 1,
+      "nameSha256": "121d406fe7d172e7f8ea581513755892fca5147bb8c0aef7c4221db5be13b69d"
+    },
+    {
+      "group": "神话再临",
+      "row": 2,
+      "col": 2,
+      "nameSha256": "2157ac6b1d85220f6eeecd042bbed1b0a298d76c3ee886c3864778bc3bfbe56b"
+    },
+    {
+      "group": "神话再临",
+      "row": 2,
+      "col": 3,
+      "nameSha256": "04b1e911a083e37e47e51e5ad13585370e287a1107b6552ed49c598b4dc9eef3"
+    },
+    {
+      "group": "神话再临",
+      "row": 2,
+      "col": 4,
+      "nameSha256": "727dbb61cc174f1035db9ca093b767c741445ff07ed5e9954d5468f93457beb0"
+    },
+    {
+      "group": "神话再临",
+      "row": 2,
+      "col": 5,
+      "nameSha256": "083b612aff32ed77fda8e06c696c885b35431f478ed76f37e18d407c457eb797"
+    },
+    {
+      "group": "神话再临",
+      "row": 2,
+      "col": 6,
+      "nameSha256": "d04269a972ec14e0c95efdec24346d6c9983060dffdd90ededc9263d13442c25"
+    },
+    {
+      "group": "神话再临",
+      "row": 2,
+      "col": 7,
+      "nameSha256": "58b6c02e43ff0623a55f740b484e9f3e560a5906fd7277067107341579ab5caf"
+    },
+    {
+      "group": "神话再临",
+      "row": 2,
+      "col": 8,
+      "nameSha256": "1fbb0e34373c3146b8514bd496b0fdc5082590f73801c0aa8852ece118cccb21"
+    },
+    {
+      "group": "神话再临",
+      "row": 3,
+      "col": 1,
+      "nameSha256": "b947d4982421259bb5e85a3052b7f50e46e5f8b13af94774155958faae3f5137"
+    },
+    {
+      "group": "神话再临",
+      "row": 3,
+      "col": 2,
+      "nameSha256": "5ba7e78c435dbbbe3d6692fdccc14e7d4dbafd3100fe27153e170e365f50778b"
+    },
+    {
+      "group": "神话再临",
+      "row": 3,
+      "col": 3,
+      "nameSha256": "f81e945890ebb0eb56bfa0c9f8526e090437c9cd0931459ef5be61a0b9911a05"
+    },
+    {
+      "group": "神话再临",
+      "row": 3,
+      "col": 4,
+      "nameSha256": "1c63949bfa729d4f150bf064317be8acad765bdbf0475295eab327c1fa50c567"
+    },
+    {
+      "group": "神话再临",
+      "row": 3,
+      "col": 5,
+      "nameSha256": "1e1cd18b0b90496245788d200f8d8a5a63fbd5478cdb98647260335d9debec22"
+    },
+    {
+      "group": "神话再临",
+      "row": 3,
+      "col": 6,
+      "nameSha256": "ce49b0d3c7eb45af987430bde4abef2c02df822ce064a6e8887382ca124d56ae"
+    },
+    {
+      "group": "神话再临",
+      "row": 3,
+      "col": 7,
+      "nameSha256": "18a48fcabdff0ea5671fea494123dbe20824a8359c90641fc8d364a308aa8927"
+    },
+    {
+      "group": "神话再临",
+      "row": 3,
+      "col": 8,
+      "nameSha256": "3db6ab6fdbba6fddc423a3ad70a08eaf5d208645edb484778dfa955ba8cd663b"
+    },
+    {
+      "group": "神话再临",
+      "row": 4,
+      "col": 1,
+      "nameSha256": "745dc71ccc2c607d55d4103a0e550f4a706617f405a8d20b67105d286190f648"
+    },
+    {
+      "group": "界限突破",
+      "row": 1,
+      "col": 1,
+      "nameSha256": "fa6375325debc133e3d8e022fcbc73c6590ac263780367b558d431b477852826"
+    },
+    {
+      "group": "界限突破",
+      "row": 1,
+      "col": 2,
+      "nameSha256": "2bc17a963e30e7ad8438da9eb95e3c389f9df5107c4e15b88e59879fd8221804"
+    },
+    {
+      "group": "界限突破",
+      "row": 1,
+      "col": 3,
+      "nameSha256": "c55c1aa2650cde24879b8884ee22a38317cec160ca7c07a950bb68ceacf39ea0"
+    },
+    {
+      "group": "界限突破",
+      "row": 1,
+      "col": 4,
+      "nameSha256": "d6d046018294ab26a41c083ea37c3f46dd75b2d35da8bd195973477d5a97eb0c"
+    },
+    {
+      "group": "界限突破",
+      "row": 1,
+      "col": 5,
+      "nameSha256": "c62973949060d0ad4347539906e14b34f2e35ea947ea3f679b9cfadb7c5153dd"
+    },
+    {
+      "group": "界限突破",
+      "row": 1,
+      "col": 6,
+      "nameSha256": "2ebeccbee824936e7278100cacafbc4ae1c552085d7f31035eb3ddd55ea7a773"
+    },
+    {
+      "group": "界限突破",
+      "row": 1,
+      "col": 7,
+      "nameSha256": "49acf59aa75b5ac27e719a65e02e8f29c5b072c0f838ef40d915c6932ee7796d"
+    },
+    {
+      "group": "界限突破",
+      "row": 1,
+      "col": 8,
+      "nameSha256": "88cbd43cfefb9238c4a6bcb00623b700c0c5216d4bdd7afdec56e13be9aa39c2"
+    },
+    {
+      "group": "界限突破",
+      "row": 2,
+      "col": 1,
+      "nameSha256": "e53d47b603d28885403b0c784a8858bb0707a8a497bda42e5a73a3185217a544"
+    },
+    {
+      "group": "界限突破",
+      "row": 2,
+      "col": 2,
+      "nameSha256": "394e4a240f6229a35b82dc1df6bba606178b5bfc5e30680fe4159677126dd7a3"
+    },
+    {
+      "group": "界限突破",
+      "row": 2,
+      "col": 3,
+      "nameSha256": "9052584eb966ee78b1515e1737af5c09e423552ae8726971a3d1788e260bb2ee"
+    },
+    {
+      "group": "界限突破",
+      "row": 2,
+      "col": 4,
+      "nameSha256": "c86fbe340ef2da907ebad77a16dbe397ac66136d98c9dc3d06998a39e141ee79"
+    },
+    {
+      "group": "界限突破",
+      "row": 2,
+      "col": 5,
+      "nameSha256": "726252b2aaff75e026d1b886781198e0dae9840c79174a79d08eb9aff57c043f"
+    },
+    {
+      "group": "界限突破",
+      "row": 2,
+      "col": 6,
+      "nameSha256": "ffc4a483586e8755d3b04bd24d92261f000cdd17c194905d516a292321957d47"
+    },
+    {
+      "group": "界限突破",
+      "row": 2,
+      "col": 7,
+      "nameSha256": "f196b518bcba5d019a14553377bc1f1a977339ccbbadb4b2720a450f8f1510cc"
+    },
+    {
+      "group": "界限突破",
+      "row": 2,
+      "col": 8,
+      "nameSha256": "91b4a6566ae28c153f2e84eb2e7415129985bbfc7b6023c670492be747f40dd1"
+    },
+    {
+      "group": "界限突破",
+      "row": 3,
+      "col": 1,
+      "nameSha256": "533be51ce4e367eaf83380d9dc0bc5f37977513e69e7d88c47cfd1739ff5ddf6"
+    },
+    {
+      "group": "界限突破",
+      "row": 3,
+      "col": 2,
+      "nameSha256": "ef4616ec60b18b20daa3b42a2e6eeb80628a146f36b4538d4961fbef65ff1f73"
+    },
+    {
+      "group": "界限突破",
+      "row": 3,
+      "col": 3,
+      "nameSha256": "bd76bf8df22079935ac3689ee4ad18299794f201271723855ef3c43aadb85a44"
+    },
+    {
+      "group": "界限突破",
+      "row": 3,
+      "col": 4,
+      "nameSha256": "2ce80ebbd9efe53d3dca7e7e829c4a4d45a6898fcf6b39b57e0d9d21a7ed79ac"
+    },
+    {
+      "group": "界限突破",
+      "row": 3,
+      "col": 5,
+      "nameSha256": "3011650eb2e0b8ab6be5a4bb368c2407f939540fb7a0391787c71b96033ae0ce"
+    },
+    {
+      "group": "界限突破",
+      "row": 3,
+      "col": 6,
+      "nameSha256": "9e013a7b24efefb89063251d302676ccc670e428022aaf3ca10937527d0347e2"
+    },
+    {
+      "group": "界限突破",
+      "row": 3,
+      "col": 7,
+      "nameSha256": "46fefc5040a694d29c53b5d884af134f5c1aaef2d2f8a6936104b59847ca386e"
+    },
+    {
+      "group": "界限突破",
+      "row": 3,
+      "col": 8,
+      "nameSha256": "db032966efab0cf1eb31f2a8ab9eb5d98147c20ee527e7ed0fbd9dbbe72e99c5"
+    },
+    {
+      "group": "界限突破",
+      "row": 4,
+      "col": 1,
+      "nameSha256": "ecc6ff61d7adcdde597dd8e93a5e247cbfd19f872cd6bb481048f24c95e77eae"
+    },
+    {
+      "group": "界限突破",
+      "row": 4,
+      "col": 2,
+      "nameSha256": "e536b47f0d0cdc727d4401f4ce32c10ae391cc598050cee45f2d4ff17275b199"
+    },
+    {
+      "group": "一将成名",
+      "row": 1,
+      "col": 1,
+      "nameSha256": "87a4a65f88e7b38b51908e10ca551288bc3250f08ee13ea66da5c0119bfc5a0f"
+    },
+    {
+      "group": "一将成名",
+      "row": 1,
+      "col": 2,
+      "nameSha256": "8b835064249e27767805cea24d52eabd3512e95c8ef07b1273d495154c3a1e17"
+    },
+    {
+      "group": "一将成名",
+      "row": 1,
+      "col": 3,
+      "nameSha256": "22aa2627da5c33f8c48e036fc05709788bc3f9c017a2e86fa8d3491d4b558d7f"
+    },
+    {
+      "group": "一将成名",
+      "row": 1,
+      "col": 4,
+      "nameSha256": "5109ea07440a2473642b3ef26253e4c26823060b2b18f023db08eb0339df65df"
+    },
+    {
+      "group": "一将成名",
+      "row": 1,
+      "col": 5,
+      "nameSha256": "31722c9efed5db3d09810d413946c3eb46b65bc851639bcdfe965dfabd73497c"
+    },
+    {
+      "group": "一将成名",
+      "row": 1,
+      "col": 6,
+      "nameSha256": "c37ea535771b234297c33c82c459d31c7bf874f8d986cb9dd4532b3ee5769e71"
+    },
+    {
+      "group": "一将成名",
+      "row": 1,
+      "col": 7,
+      "nameSha256": "b926a082fdef9c920b2aa899df052533aedf07fe38c8adb37992f6c098d6482b"
+    },
+    {
+      "group": "一将成名",
+      "row": 1,
+      "col": 8,
+      "nameSha256": "66476632eb31ce501972f221abee6f1a54e5a539509fa07d9952c01cf3f1c5aa"
+    },
+    {
+      "group": "一将成名",
+      "row": 2,
+      "col": 1,
+      "nameSha256": "9f7272bc767cfa4ad9cdca1f37dbb954df5a4038da964435c5c6bdc65bfca84a"
+    },
+    {
+      "group": "一将成名",
+      "row": 2,
+      "col": 2,
+      "nameSha256": "c2d2b4c0325c40327fec19d5e45b14c8d361097cbf81fb8e22549e866c0f88e7"
+    },
+    {
+      "group": "一将成名",
+      "row": 2,
+      "col": 3,
+      "nameSha256": "5905fa7d9ae38c58c1d921f8cb70dde2bc1fd1ceab48da9706f87bfc0c8a24ef"
+    },
+    {
+      "group": "一将成名",
+      "row": 2,
+      "col": 4,
+      "nameSha256": "e500b7774c1c0d0c26c8f8f6c844221d9021d24626e4d626aa6aec52370a78b9"
+    },
+    {
+      "group": "界一将成名",
+      "row": 1,
+      "col": 1,
+      "nameSha256": "adb17324d4292bfec28bf50b3787842457a4e101c739213e7e9a7240711cd570"
+    },
+    {
+      "group": "界一将成名",
+      "row": 1,
+      "col": 2,
+      "nameSha256": "d37208fcb2706e2753cdd1e802241719e5a2efdbc06a945a9bdc3321888fb88f"
+    },
+    {
+      "group": "界一将成名",
+      "row": 1,
+      "col": 3,
+      "nameSha256": "a40fc0cc02f9258ca80d169c664e0848616e5d3cefda46873d8da11cf8affb3f"
+    },
+    {
+      "group": "界一将成名",
+      "row": 1,
+      "col": 4,
+      "nameSha256": "872e2c5685010c3545b1fb612c2715cbc898f717ef89f1bd7714d4531312bb32"
+    },
+    {
+      "group": "界一将成名",
+      "row": 1,
+      "col": 5,
+      "nameSha256": "5326cc19ee31804f70c8a0df913d15ad69ef8620922735c0a12d0636375f207c"
+    },
+    {
+      "group": "界一将成名",
+      "row": 1,
+      "col": 6,
+      "nameSha256": "8828cb454b07d72796209afa6a90473c49278a5600ec6297cd7b0d94f6d16305"
+    },
+    {
+      "group": "界一将成名",
+      "row": 1,
+      "col": 7,
+      "nameSha256": "106266f593a2b4ba20de905af097c3e78f15ea4eaad385a8ac134ad6eff899b4"
+    },
+    {
+      "group": "界一将成名",
+      "row": 1,
+      "col": 8,
+      "nameSha256": "c304615263a4824f4616c5b8394a4da17ffb3c0803ec9e95d052692363fa2026"
+    },
+    {
+      "group": "界一将成名",
+      "row": 2,
+      "col": 1,
+      "nameSha256": "8189a4d5dc329659dc1878be90ee53874b7a1f1a0d7b6103c5d76cde50c4e593"
+    },
+    {
+      "group": "界一将成名",
+      "row": 2,
+      "col": 2,
+      "nameSha256": "6687614930b7194c07f270f997167ac416d7e74ca5f9e5eb8f753d1404e156b3"
+    },
+    {
+      "group": "界一将成名",
+      "row": 2,
+      "col": 3,
+      "nameSha256": "151102e9af0ed151f5b537fde4263956e5e66beffba62735130cdbbde1d1f087"
+    },
+    {
+      "group": "界一将成名",
+      "row": 2,
+      "col": 4,
+      "nameSha256": "ab24e599673ec282b9e398618b1a447c43aa17bb11bb371b8c5b2f9bc2568df4"
+    },
+    {
+      "group": "界一将成名",
+      "row": 2,
+      "col": 5,
+      "nameSha256": "b101dad7bef8c1ffb8072e6abc0920e093ade5b58cfd749251891b4dfcb86c63"
+    },
+    {
+      "group": "界一将成名",
+      "row": 2,
+      "col": 6,
+      "nameSha256": "a11803d08ebbdf48a97a405912e1670dd79abde0a822457c4fa492520d657630"
+    },
+    {
+      "group": "界一将成名",
+      "row": 2,
+      "col": 7,
+      "nameSha256": "522bea49b56c5988536c135cdfc098efe2502b378f5867b3c6b94709cc2a4453"
+    },
+    {
+      "group": "兵势篇",
+      "row": 1,
+      "col": 1,
+      "nameSha256": "94929e474256567a30d97e8ba95719ac8061e0f91edeb4c60fbd22a99c73035b"
+    },
+    {
+      "group": "兵势篇",
+      "row": 1,
+      "col": 2,
+      "nameSha256": "c0126b90236b701dd624a24a1eda09cab3acf798ac75bb8662788952cdffea0f"
+    },
+    {
+      "group": "兵势篇",
+      "row": 1,
+      "col": 3,
+      "nameSha256": "136091fc61a175c31e6702eb13b6ea83781d55d3dce74cb9479099322247ae6e"
+    },
+    {
+      "group": "兵势篇",
+      "row": 1,
+      "col": 4,
+      "nameSha256": "797beaac8f5d6d717e0e8ac284be45184e16bb77de035511cae72b5d919bfa9e"
+    },
+    {
+      "group": "兵势篇",
+      "row": 1,
+      "col": 5,
+      "nameSha256": "a46a5469cb19c5a6465c1f2ba53485d91806a4a4a3c4e701f5965ccfd8c0091f"
+    },
+    {
+      "group": "兵势篇",
+      "row": 1,
+      "col": 6,
+      "nameSha256": "1ded38fb05207aa02b59a4e77ec0c81a86eca29c12ab8937845c14e0913d5808"
+    },
+    {
+      "group": "兵势篇",
+      "row": 1,
+      "col": 7,
+      "nameSha256": "f2f2991e181f842eecd556a07fd7fc3ca2ff1bc3d9ed31808be41d0da6b1b767"
+    },
+    {
+      "group": "兵势篇",
+      "row": 1,
+      "col": 8,
+      "nameSha256": "0f5ad67b63b2359581368b3a94560febcecb67e6e66479643d0df66a94d45be0"
+    },
+    {
+      "group": "兵势篇",
+      "row": 2,
+      "col": 1,
+      "nameSha256": "22abb6f83f8afd59476a9094d20b946aa9fc0b2aaa4d0108f00c2ff4b6016b53"
+    },
+    {
+      "group": "兵势篇",
+      "row": 2,
+      "col": 2,
+      "nameSha256": "99a84a86c36c89a556e6f194d1fac32f6cb3dc7fe90883cefc08c4ead5dcb506"
+    },
+    {
+      "group": "兵势篇",
+      "row": 2,
+      "col": 3,
+      "nameSha256": "21653d033b200ac51163f062613d54178ae3a1f60c766bd0c29682c83abc22df"
+    },
+    {
+      "group": "兵势篇",
+      "row": 2,
+      "col": 4,
+      "nameSha256": "41510d0212e4933df63f5fb4a8aabc261fb9c75f32ac8bd363912d1f4d9ea6cf"
+    },
+    {
+      "group": "兵势篇",
+      "row": 2,
+      "col": 5,
+      "nameSha256": "0f65d7ed3832e6726af4ff941404aff5326e480d9fb84300c9fa209d5d980a74"
+    },
+    {
+      "group": "兵势篇",
+      "row": 2,
+      "col": 6,
+      "nameSha256": "65e992aef5269dc75e9b2ff1c15d4f16465064ab89107bba5685d64a3d8fc767"
+    },
+    {
+      "group": "兵势篇",
+      "row": 2,
+      "col": 7,
+      "nameSha256": "d7aa1d9a1a5e5e524aeac287341900cc41f2a59ab797fd005c5d93ae1f12105e"
+    },
+    {
+      "group": "兵势篇",
+      "row": 2,
+      "col": 8,
+      "nameSha256": "fe778ac17b25a1c6faaeadd815f308059c8db902b4898182fcd188bf6b57ecdc"
+    },
+    {
+      "group": "兵势篇",
+      "row": 3,
+      "col": 1,
+      "nameSha256": "4dba1767ca27e4b52b12c6ded9b3430bc2a1f0093d99af635af4ad187347c40a"
+    },
+    {
+      "group": "兵势篇",
+      "row": 3,
+      "col": 2,
+      "nameSha256": "b43bb92b38837d4b5c38ab28c7960fd9373a8ac687658a6327c9b290cbe3bbfa"
+    },
+    {
+      "group": "兵势篇",
+      "row": 3,
+      "col": 3,
+      "nameSha256": "ea39a5f7801746b520b4733fd10c6d61d97efad60f835111faf212a4f80c4131"
+    },
+    {
+      "group": "兵势篇",
+      "row": 3,
+      "col": 4,
+      "nameSha256": "78267cbed2e35eb33732621b0731473b2ba302dba438ed62a50514d3b32b3802"
+    },
+    {
+      "group": "兵势篇",
+      "row": 3,
+      "col": 5,
+      "nameSha256": "b0e3bae0cd8ae9e93fb6b1fe612b38e7275eacb16050eba6fc9fb55478fbfbe2"
+    },
+    {
+      "group": "兵势篇",
+      "row": 3,
+      "col": 6,
+      "nameSha256": "1bcc8fe59cc444404bff002da9c0c3d404ae73809281fdb8819a48ea737f115f"
+    },
+    {
+      "group": "兵势篇",
+      "row": 3,
+      "col": 7,
+      "nameSha256": "50c558b427dd50ed4d4be3039abd6b82bf8c4dc0287e86e1d2a593b89f5eaedf"
+    },
+    {
+      "group": "兵势篇",
+      "row": 3,
+      "col": 8,
+      "nameSha256": "4e71bb1c6b974c64b0773e7332af408a7a3387a129800f76fe939a552689129e"
+    },
+    {
+      "group": "兵势篇",
+      "row": 4,
+      "col": 1,
+      "nameSha256": "2ac202a84b9d37f8c044f2d74ce8b168b7556ab8565543a0ed92a8df42d4f666"
+    },
+    {
+      "group": "兵势篇",
+      "row": 4,
+      "col": 2,
+      "nameSha256": "e3977de3570cbb78d25bfd8a2e93cf706108cdb08011dbd68ce862a8c77a4a0e"
+    },
+    {
+      "group": "谋攻篇",
+      "row": 1,
+      "col": 1,
+      "nameSha256": "e5bf75d2893141f2afc56411799b8d4bb8ad94b80e4961be8b06b05a8700f483"
+    },
+    {
+      "group": "谋攻篇",
+      "row": 1,
+      "col": 2,
+      "nameSha256": "e085d3a5abb8ebd78821c2f90ecf5081da369fde7c49104d32cb4750c0e6c3a2"
+    },
+    {
+      "group": "谋攻篇",
+      "row": 1,
+      "col": 3,
+      "nameSha256": "f7bcb9e91b5d67fafc92c6a6cfefd7fb397e256a8bef8d7df3e06f1a18966491"
+    },
+    {
+      "group": "谋攻篇",
+      "row": 1,
+      "col": 4,
+      "nameSha256": "acfe81be1e17937ac881a5db0fff6a431c4d166d8f1d8cae66063dca4626872f"
+    },
+    {
+      "group": "谋攻篇",
+      "row": 1,
+      "col": 5,
+      "nameSha256": "700a04c7437e59a6bb8c30a9311568a39f9110193563c6153d816040ae379849"
+    },
+    {
+      "group": "谋攻篇",
+      "row": 1,
+      "col": 6,
+      "nameSha256": "2866351e0b13254b74fbe4809b5c7248df5d8a31d40b42c67771d2ba427d562c"
+    },
+    {
+      "group": "谋攻篇",
+      "row": 1,
+      "col": 7,
+      "nameSha256": "b6bd6e065eb864ec45985f5e85dbaa28d4004166c8dde13cd7451271de2f9482"
+    },
+    {
+      "group": "谋攻篇",
+      "row": 1,
+      "col": 8,
+      "nameSha256": "c4e91eddae246622bbce57902615848807e0ad1bae184de9433bcaa8018882e2"
+    },
+    {
+      "group": "谋攻篇",
+      "row": 2,
+      "col": 1,
+      "nameSha256": "5348ed97657fd407d8dc998094cd2f0b690e906ed91a7fa9f251290f152608fd"
+    },
+    {
+      "group": "谋攻篇",
+      "row": 2,
+      "col": 2,
+      "nameSha256": "0b99010d48991335f1a44e972b22f075809d57054679b76d3863f2fa75a4a604"
+    },
+    {
+      "group": "谋攻篇",
+      "row": 2,
+      "col": 3,
+      "nameSha256": "84bd7bc0d1a88c57a69720699ef4f51527633423662a88048062372a63910508"
+    },
+    {
+      "group": "谋攻篇",
+      "row": 2,
+      "col": 4,
+      "nameSha256": "994c06ed3e0166648273d29ef6562d35ee6996deb097694c83aa189c2814ee9a"
+    },
+    {
+      "group": "谋攻篇",
+      "row": 2,
+      "col": 5,
+      "nameSha256": "3f0d026afc8a2efb53e76dfc3db0bbe486c2508dac48b950c85b72ec90fa7c36"
+    },
+    {
+      "group": "谋攻篇",
+      "row": 2,
+      "col": 6,
+      "nameSha256": "8862a4a51a01adf53fbe6e3ab0fca43d41d62c0e061bb581e90df70642dfcdba"
+    },
+    {
+      "group": "谋攻篇",
+      "row": 2,
+      "col": 7,
+      "nameSha256": "bb09b0c370d3fd716505fd338068ae5136cbf25a573bbdd1fe7743031c440946"
+    },
+    {
+      "group": "谋攻篇",
+      "row": 2,
+      "col": 8,
+      "nameSha256": "e1ead24cdae8cb209c0593fc3f6ba4a5e0880137a3802231c8329bc13a0a149c"
+    },
+    {
+      "group": "谋攻篇",
+      "row": 3,
+      "col": 1,
+      "nameSha256": "36aa3ea6665b38ae27bed442681f08be33c9f571765315cdce43d42f6b58a687"
+    },
+    {
+      "group": "谋攻篇",
+      "row": 3,
+      "col": 2,
+      "nameSha256": "51d41972db4ce0d851b2dc017ef315aeabb5bd33b495c8e2f4c73a609f1ae75f"
+    },
+    {
+      "group": "谋攻篇",
+      "row": 3,
+      "col": 3,
+      "nameSha256": "9d49f5b317cca19de52a985bd993a27ecac9382b586c46627289cf78772ffa71"
+    },
+    {
+      "group": "谋攻篇",
+      "row": 3,
+      "col": 4,
+      "nameSha256": "2a9b0c9bc31aa27cb5c4877c6c4e7ce24c248ba499948072769f7aa77250f2f2"
+    },
+    {
+      "group": "谋攻篇",
+      "row": 3,
+      "col": 5,
+      "nameSha256": "9eeb56e4b1d3a464539208dd7eb9f7eb322f001979ac35c5c1a01b682d8df493"
+    },
+    {
+      "group": "谋攻篇",
+      "row": 3,
+      "col": 6,
+      "nameSha256": "f74741eafbd5badc574e7edc25a541ee793e1a048de9a5c6aa3b1d008ea19a1f"
+    },
+    {
+      "group": "谋攻篇",
+      "row": 3,
+      "col": 7,
+      "nameSha256": "9b7c249dfe66c9df3b8d919743b043f27dab2b83b71a08aaf160dd8843c27765"
+    },
+    {
+      "group": "谋攻篇",
+      "row": 3,
+      "col": 8,
+      "nameSha256": "be1e60056721733d9422241faee423b677d02e54d15d1c81feab84d9b9ffc700"
+    },
+    {
+      "group": "谋攻篇",
+      "row": 4,
+      "col": 1,
+      "nameSha256": "6f625a6edc8c2810dbe834894601033ebd8aca32d685fdc4edf74fd1e09ea32a"
+    },
+    {
+      "group": "谋攻篇",
+      "row": 4,
+      "col": 2,
+      "nameSha256": "9c640df75ccb2115b65ebe2e3223aa37424dd71e04e8d417eb52685ec61dde80"
+    },
+    {
+      "group": "谋攻篇",
+      "row": 4,
+      "col": 3,
+      "nameSha256": "90952d151652d65b410c725dded4ea65987d775eb0162e71534519cbcd016b17"
+    },
+    {
+      "group": "谋攻篇",
+      "row": 4,
+      "col": 4,
+      "nameSha256": "db8226223f86577b42d1149c05d3ef32713aa499c7df04475ca9f13eee64da9b"
+    },
+    {
+      "group": "谋攻篇",
+      "row": 4,
+      "col": 5,
+      "nameSha256": "c79289a6cbe3cb642afe7f4206856b822f163f1a49b50e2f34925a6a81e9bfc8"
+    },
+    {
+      "group": "谋攻篇",
+      "row": 4,
+      "col": 6,
+      "nameSha256": "780637327fc89f6ad1c3313ad27121563eb9be4868812379451d883a4476d05e"
+    },
+    {
+      "group": "谋攻篇",
+      "row": 4,
+      "col": 7,
+      "nameSha256": "836d6c479361eef52200c460db07824c494cae73260869578d9f567856cdddea"
+    },
+    {
+      "group": "始计篇",
+      "row": 1,
+      "col": 1,
+      "nameSha256": "aabf32ea330fed73dbf334e5c6e57a7adafc297f4cab1595375ea398da818af4"
+    },
+    {
+      "group": "始计篇",
+      "row": 1,
+      "col": 2,
+      "nameSha256": "8afff8524f23d1cc4f0fe4d7ef5c49ac82aeafb4a2b6971767b7370c89428e70"
+    },
+    {
+      "group": "始计篇",
+      "row": 1,
+      "col": 3,
+      "nameSha256": "c9b3bc9bb0238dcfb0cc2e0618a6ddf50a8e202226355605c793711117f20bb4"
+    },
+    {
+      "group": "始计篇",
+      "row": 1,
+      "col": 4,
+      "nameSha256": "b8dfdc7e78916c5b3dfb7910b3a9a9d78eba5972ceacfa8ff2c007e9644b58c9"
+    },
+    {
+      "group": "始计篇",
+      "row": 1,
+      "col": 5,
+      "nameSha256": "37c04d0369b5886b29757ff7dc043f03381994042d0246571b5d772e546132fc"
+    },
+    {
+      "group": "始计篇",
+      "row": 1,
+      "col": 6,
+      "nameSha256": "54ba24edc57bd250d89de2f9932e6d81875117ab777e7c100d9bda69ee04e6f6"
+    },
+    {
+      "group": "始计篇",
+      "row": 1,
+      "col": 7,
+      "nameSha256": "c812f6eeb7d6aa8c14ab5b27ef9392857f5f76befda66f0766130913b99ee231"
+    },
+    {
+      "group": "始计篇",
+      "row": 1,
+      "col": 8,
+      "nameSha256": "81d21102c3978fa230d5e5ba2fd7839e7c6aa4ab3be16761d95a82c81cb5c202"
+    },
+    {
+      "group": "始计篇",
+      "row": 2,
+      "col": 1,
+      "nameSha256": "72ad5d999d86b0bb77260be7c00ac8720a5b8ba06579563c0fc448daf97030b8"
+    },
+    {
+      "group": "始计篇",
+      "row": 2,
+      "col": 2,
+      "nameSha256": "2628b6e8f841aa9ee2127fb452e8551998683fe2c1e87ced9fc83e062a618be1"
+    },
+    {
+      "group": "始计篇",
+      "row": 2,
+      "col": 3,
+      "nameSha256": "82fcec0f2c02616f3db427b617945f12c67449fad3b8a5ef4e1008816279aa29"
+    },
+    {
+      "group": "始计篇",
+      "row": 2,
+      "col": 4,
+      "nameSha256": "3e8b5e20a6938a260467f30fc5be2627f5b57b71449bca92b6ef9e2de676a7cc"
+    },
+    {
+      "group": "始计篇",
+      "row": 2,
+      "col": 5,
+      "nameSha256": "418f0c1522e9be2b28fe84cac360af1e83e639aba30b5b870ad04f24d64bffe3"
+    },
+    {
+      "group": "始计篇",
+      "row": 2,
+      "col": 6,
+      "nameSha256": "779b07352932c8cebb18c9b2eaf957f49434ff29b602d33f590fd7139ef1e049"
+    },
+    {
+      "group": "始计篇",
+      "row": 2,
+      "col": 7,
+      "nameSha256": "d19aff65e0f74bef963ce028ea180ecad02d1b19c80ecc29672480b7f15308fe"
+    },
+    {
+      "group": "始计篇",
+      "row": 2,
+      "col": 8,
+      "nameSha256": "ad198e8ed5d7daa11fc189061340c7fe4b5713281d95a55e4b23b69585b061cc"
+    },
+    {
+      "group": "始计篇",
+      "row": 3,
+      "col": 1,
+      "nameSha256": "ee4191d622d034484bfc4006455059dbd75f08340763547cd0499a9beb4a1553"
+    },
+    {
+      "group": "始计篇",
+      "row": 3,
+      "col": 2,
+      "nameSha256": "d44cdaef2a72fae33f1314b3eb37d331937e3d1ad69b881873387432b59465cf"
+    },
+    {
+      "group": "始计篇",
+      "row": 3,
+      "col": 3,
+      "nameSha256": "0d5d7dbc46c35598c2ec9bce180ec008f12727d1f59030092d1f2f9302949a78"
+    },
+    {
+      "group": "SP",
+      "row": 1,
+      "col": 1,
+      "nameSha256": "8ed7dc4f66a4464d116df701eb1a8ab8225a8ea703eb10df7df6d88d100721ca"
+    },
+    {
+      "group": "SP",
+      "row": 1,
+      "col": 2,
+      "nameSha256": "9b4844dab680489c605b2cfa311295b4ffc5212cc9f6158edb1fdaae3ec71f5f"
+    },
+    {
+      "group": "SP",
+      "row": 1,
+      "col": 3,
+      "nameSha256": "15cf0e0294dbda8f6cdca663c4797a93e03290845647041153092fe6a0fce55f"
+    },
+    {
+      "group": "SP",
+      "row": 1,
+      "col": 4,
+      "nameSha256": "230b319340cc67b6f4025cce5ce10e331e5b6332f71da4e6f23c5e7296681605"
+    },
+    {
+      "group": "SP",
+      "row": 1,
+      "col": 5,
+      "nameSha256": "c10071bc56e76596c554c2b9fb61c372bef4b229494823462f3dfa923d5983aa"
+    },
+    {
+      "group": "SP",
+      "row": 1,
+      "col": 6,
+      "nameSha256": "dd7a66cf367bdf0e97d08dba1b0306642842c54c0fdb8f24d2c80fb2c9203613"
+    },
+    {
+      "group": "SP",
+      "row": 1,
+      "col": 7,
+      "nameSha256": "5f75dd24714d7f52fd62b16954cfc180afbf9e39bee86e134457c2584effad52"
+    },
+    {
+      "group": "SP",
+      "row": 1,
+      "col": 8,
+      "nameSha256": "b15d6accd516f2a17183e568bbb2263c067ac60ce0548efe80030913ffe07c9b"
+    },
+    {
+      "group": "SP",
+      "row": 2,
+      "col": 1,
+      "nameSha256": "51390b3cd295ced24d9a523cda17da325a8bc22d5ac7be3172013c3bfee31269"
+    },
+    {
+      "group": "SP",
+      "row": 2,
+      "col": 2,
+      "nameSha256": "b72e96db2d5a2472dc2f33b7047a16f6bb5f04d16906d50721d22e16dca50505"
+    },
+    {
+      "group": "SP",
+      "row": 2,
+      "col": 3,
+      "nameSha256": "16e9b12b026f2d40d0fc5400da77cb6e1efb7a3f792b338210c3c3744e2cad97"
+    },
+    {
+      "group": "SP",
+      "row": 2,
+      "col": 4,
+      "nameSha256": "86a4daa43c0b9c27c6bbe2ebd890a9821a5e9b01f91bd3a34de8ebf9ae23d732"
+    },
+    {
+      "group": "SP",
+      "row": 2,
+      "col": 5,
+      "nameSha256": "3a2d17f7f728b599b2789130a2590c8b6bb1b28b8e86b8ca1acc08164db76043"
+    },
+    {
+      "group": "SP",
+      "row": 2,
+      "col": 6,
+      "nameSha256": "822cbf22feb0736b2622316e4fb4dc2925fdcacae6fb63208efac6eac6033800"
+    },
+    {
+      "group": "SP",
+      "row": 2,
+      "col": 7,
+      "nameSha256": "e55ca65cc4f19325e574af62039aa5d8e3f0da6bf2123b26c243e325d5202e8d"
+    },
+    {
+      "group": "SP",
+      "row": 2,
+      "col": 8,
+      "nameSha256": "82afb18baef57bfe4c918554178f34a2b7e689f4cbecc46ecd2bec7aca8c4052"
+    },
+    {
+      "group": "SP",
+      "row": 3,
+      "col": 1,
+      "nameSha256": "b5e5a4bab66b29e43d25d49b8bf08e187439c32aaea791db7aa7a79d3da826f3"
+    },
+    {
+      "group": "SP",
+      "row": 3,
+      "col": 2,
+      "nameSha256": "ef8bc881a6415c1f922be146590aab24c9b8675aac0f06d4d7f33f86d2449eaa"
+    },
+    {
+      "group": "SP",
+      "row": 3,
+      "col": 3,
+      "nameSha256": "09aebe985f206aa0a01df9d2e7d527da6b1da05097816ea8d73364e8269084c5"
+    },
+    {
+      "group": "SP",
+      "row": 3,
+      "col": 4,
+      "nameSha256": "6b0e2bea8552f247f1e1c13e46d4099540e70e90c079e3b87804616ac3cf970b"
+    },
+    {
+      "group": "SP",
+      "row": 3,
+      "col": 5,
+      "nameSha256": "46bb532d0ef522420dc49979e836b490c733b93ed156e013f606393d3e2d5485"
+    },
+    {
+      "group": "SP",
+      "row": 3,
+      "col": 6,
+      "nameSha256": "9c3c52f2da81b3d71e489d288eea2fa4fad44e00d40290a69bca6916b76b64c1"
+    },
+    {
+      "group": "SP",
+      "row": 3,
+      "col": 7,
+      "nameSha256": "c11637c16b052042604f82e26f6d3048efc0a79d3290a968dcbd96f047198dd4"
+    },
+    {
+      "group": "SP",
+      "row": 3,
+      "col": 8,
+      "nameSha256": "9c2dd5aea1e4c4d981259e9918d83d16121a4745c55d927abdb2380675399793"
+    },
+    {
+      "group": "SP",
+      "row": 4,
+      "col": 1,
+      "nameSha256": "00915cba69461f0da918fee2f43067831476609b95822fcf0ba6902d3f6e0026"
+    },
+    {
+      "group": "SP",
+      "row": 4,
+      "col": 2,
+      "nameSha256": null,
+      "reason": "uncertain visual reading; do not match or exclude"
+    },
+    {
+      "group": "SP",
+      "row": 4,
+      "col": 3,
+      "nameSha256": "6570aa164b2eeb376c7929f5c3d4e2f121dce39bc721d10c5190cf7381a7e5df"
+    },
+    {
+      "group": "SP",
+      "row": 4,
+      "col": 4,
+      "nameSha256": "ca2cc493e0092e18cee1dd44d5f398319fc8c382b2e87670e16a8eb4e8e1a27c"
+    },
+    {
+      "group": "SP",
+      "row": 4,
+      "col": 5,
+      "nameSha256": "e617d8a83c73b8a053907c0723cbed7cfe431c00adc3591d4035690b5abc5a62"
+    },
+    {
+      "group": "SP",
+      "row": 4,
+      "col": 6,
+      "nameSha256": "fad500bb5c8aee51f69fb80cf681e56f5f88e01c8de0fe7e52dd70e9bd99b9f2"
+    },
+    {
+      "group": "SP",
+      "row": 4,
+      "col": 7,
+      "nameSha256": "f57620d8e34fae4521ea58a010c5dc10472ab2e044760c5af40037d3d3dc618e"
+    },
+    {
+      "group": "SP",
+      "row": 4,
+      "col": 8,
+      "nameSha256": "b7412ad7c860080f9cd894b584e0a8688b44545513279feb9ec11bd2417fce79"
+    },
+    {
+      "group": "SP",
+      "row": 5,
+      "col": 1,
+      "nameSha256": "412fcd7105842fbfdde4264b5b5bb59c4f50c2947ebfee6f873230a0f1ad77f3"
+    },
+    {
+      "group": "SP",
+      "row": 5,
+      "col": 2,
+      "nameSha256": "85fd3c81396fc8d9711f4b5f95ecb18d711a35d1556932b24223b4ca9ac73688"
+    },
+    {
+      "group": "SP",
+      "row": 5,
+      "col": 3,
+      "nameSha256": "d7e4759b74ea6264aa8744c00a61bda952ba8409afb2eb09b96d35c83f2f2015"
+    },
+    {
+      "group": "SP",
+      "row": 5,
+      "col": 4,
+      "nameSha256": "d7c38c5263443e6403afb055e4faade7ba3aa9f1630988c9376849534bf7717e"
+    },
+    {
+      "group": "SP",
+      "row": 5,
+      "col": 5,
+      "nameSha256": "9723e8a4f08c7d5d4141c57771598cadc49ac595ee610988dcb68bb01c1895a9"
+    },
+    {
+      "group": "SP",
+      "row": 5,
+      "col": 6,
+      "nameSha256": "823a9699fc68b8845d5f2e5916a36d8a4654edaf2468714b5e531c494a2e022a"
+    },
+    {
+      "group": "SP",
+      "row": 5,
+      "col": 7,
+      "nameSha256": "b0389398ede78a2e1a82655b3446a2654deef5a282d26b4e397a6eccb35b791e"
+    },
+    {
+      "group": "SP",
+      "row": 5,
+      "col": 8,
+      "nameSha256": "40893ff7ddcfcb39b22b4b51c9f2a966818f9569196f27be5dfa005b3239587e"
+    },
+    {
+      "group": "SP",
+      "row": 6,
+      "col": 1,
+      "nameSha256": "cc9e10c9b6f25386ae90f5642d020e26fbdfa234acc1b5b8f18911521747329e"
+    },
+    {
+      "group": "SP",
+      "row": 6,
+      "col": 2,
+      "nameSha256": "e6eb7e170b7671c6ca360d0a29a3a0e79fb8f11b3e40ba02d9ee195ae789676f"
+    },
+    {
+      "group": "SP",
+      "row": 6,
+      "col": 3,
+      "nameSha256": "7fbcd70e1b4fdfc8287732e5bbce6a70cb329822da389df12528d8eb91127908"
+    },
+    {
+      "group": "SP",
+      "row": 6,
+      "col": 4,
+      "nameSha256": "dc97ffd9314384992690a2f4054484f62153d848e581f2b4a679727cab747f32"
+    },
+    {
+      "group": "SP",
+      "row": 6,
+      "col": 5,
+      "nameSha256": "45e1c2cbae81a62295f654d0003adc5f20d1e3c0ba28cf520d68640a12a9c0fb"
+    },
+    {
+      "group": "SP",
+      "row": 6,
+      "col": 6,
+      "nameSha256": "667badbf53c6f9503eebfbf1b6cdb6cc26cffa575cbdecfdec92b21254a1848c"
+    },
+    {
+      "group": "SP",
+      "row": 6,
+      "col": 7,
+      "nameSha256": "da3dd7db12c24e023ef128e6c5ee54363194d00954f270f1d6f068d851f83b03"
+    },
+    {
+      "group": "SP",
+      "row": 6,
+      "col": 8,
+      "nameSha256": "ec510ca7d850501aaa010a90d50b38a2e454bf88a4420ac107caf9ab18249a81"
+    },
+    {
+      "group": "SP",
+      "row": 7,
+      "col": 1,
+      "nameSha256": "5eeb463fc63a880ad0d896529473d6e9cd184c4acc7f4df518d1b0483ba210e9"
+    },
+    {
+      "group": "SP",
+      "row": 7,
+      "col": 2,
+      "nameSha256": "1900fb7178b9f34235d763198e4067ddcc402ce6789238ac6c9ae284e8e0650d"
+    },
+    {
+      "group": "SP",
+      "row": 7,
+      "col": 3,
+      "nameSha256": "69035b2ecc082d8872298fc20ce823ccde7141e56ab37cba0769d41bbdc282fa"
+    },
+    {
+      "group": "SP",
+      "row": 7,
+      "col": 4,
+      "nameSha256": "f772269a22dd01a2285eb955db3dc9579976680c814711f2cb51195d0ca45dce"
+    },
+    {
+      "group": "SP",
+      "row": 7,
+      "col": 5,
+      "nameSha256": "05ed1ff9b92f8448b4b6250ee92c25306c48885f2ad8454d5adb92a934c36017"
+    },
+    {
+      "group": "SP",
+      "row": 7,
+      "col": 6,
+      "nameSha256": "8460abc20204db9039a82679699d701444614dac10e61c2c30f8367feca132e4"
+    },
+    {
+      "group": "SP",
+      "row": 7,
+      "col": 7,
+      "nameSha256": "b631747955e3b34b7410a6748e3bac9bea37106d81be80aed6931cbf8f2d0440"
+    },
+    {
+      "group": "SP",
+      "row": 7,
+      "col": 8,
+      "nameSha256": "fda3db2e53ac74c876d8d3d55a6d5f4bb0114865ac4c892c90d14ade50c7c3fa"
+    },
+    {
+      "group": "神将",
+      "row": 1,
+      "col": 1,
+      "nameSha256": "1b03cb7671e715fb2e7ddd3926ea751188d875d52cc875367acd5731d3a339d9"
+    },
+    {
+      "group": "神将",
+      "row": 1,
+      "col": 2,
+      "nameSha256": "2460af0f4d6fdfdc2040522135be10ec7922202a94addffc95acb06665810946"
+    },
+    {
+      "group": "神将",
+      "row": 1,
+      "col": 3,
+      "nameSha256": "2102edb5b93a4546cf82a4641a5e8f64b4c051823b37d3b40af7b66eef1fadc4"
+    },
+    {
+      "group": "神将",
+      "row": 1,
+      "col": 4,
+      "nameSha256": "f5735559cd3bf3129ca5eda60411f9c962d0a1bacf399ed022cc74760dc38b56"
+    },
+    {
+      "group": "神将",
+      "row": 1,
+      "col": 5,
+      "nameSha256": "4d7c65a7183e86d65cf7b4543c384a1402da157d056fa204698c50d2ac857cb7"
+    },
+    {
+      "group": "神将",
+      "row": 1,
+      "col": 6,
+      "nameSha256": "47005d5966adfea6508f903fa24e66043588ebc0c1cd8d56e742e81a0dc9cd5d"
+    },
+    {
+      "group": "神将",
+      "row": 1,
+      "col": 7,
+      "nameSha256": "92bef095918ec80ec676c1d516b2010d98d50e1b1fc579851a4c00fc0e700d88"
+    },
+    {
+      "group": "龙血玄黄",
+      "row": 1,
+      "col": 1,
+      "nameSha256": "4d4ebd6cb14f2ee3cd8a789c10fa0c22c15ea58f008db94ff46a7feec794028d"
+    },
+    {
+      "group": "龙血玄黄",
+      "row": 1,
+      "col": 2,
+      "nameSha256": "988bfe3ebf3ab9d14805523140a5195983013cc60b12b58b44b3de4c26f7cec8"
+    },
+    {
+      "group": "龙血玄黄",
+      "row": 1,
+      "col": 3,
+      "nameSha256": "4655a376bbf874a9f67b70cc60e723a8977807039e0fdd81e037c6f4669a7065"
+    },
+    {
+      "group": "稀有专属",
+      "row": 1,
+      "col": 1,
+      "nameSha256": "23c953776f9447fe593bcba39f5cb357a874ee1cc426ae2e0a95365da34cb9e7"
+    },
+    {
+      "group": "稀有专属",
+      "row": 1,
+      "col": 2,
+      "nameSha256": "0ebd15181ec28713f298998a8afd1bfc4e1b51349a2affc2ef17c34afbe69a5c"
+    },
+    {
+      "group": "稀有专属",
+      "row": 1,
+      "col": 3,
+      "nameSha256": "9ce5f8e0937066e2fe7219e2bc73009e3e689d4339f094b61b78fe8149097459"
+    },
+    {
+      "group": "稀有专属",
+      "row": 1,
+      "col": 4,
+      "nameSha256": "393acb0e67a866acb0a9faf60fe1be13b69c64712adb767e38ef409c7d5a8666"
+    },
+    {
+      "group": "稀有专属",
+      "row": 1,
+      "col": 5,
+      "nameSha256": "cab4cd86d57db2e10e47a869876cac7d45ef04205860061a01a4280b6de1d532"
+    },
+    {
+      "group": "稀有专属",
+      "row": 1,
+      "col": 6,
+      "nameSha256": "7bdec734ca915833cd73401a9f0ec12d74b09c31dbaff917c5baa1eee29a39c2"
+    },
+    {
+      "group": "稀有专属",
+      "row": 1,
+      "col": 7,
+      "nameSha256": "a32feae8d4fbce3fb010c9f1301da5c554f752742b261b663c85055b2d33e186"
+    },
+    {
+      "group": "稀有专属",
+      "row": 1,
+      "col": 8,
+      "nameSha256": "43e4af57da6ff87450350142d1408ea61573603116015914f21ad64fa936b16a"
+    },
+    {
+      "group": "稀有专属",
+      "row": 2,
+      "col": 1,
+      "nameSha256": "c1b13f6353bb7c2baee4933d5ffd2f34983b2d3b92a36328467bdd67cdf4bc09"
+    },
+    {
+      "group": "稀有专属",
+      "row": 2,
+      "col": 2,
+      "nameSha256": "4eedc1643ff4932a7c4284be8bfd4cdada58690760c851dd0cbab3debeadc443"
+    },
+    {
+      "group": "稀有专属",
+      "row": 2,
+      "col": 3,
+      "nameSha256": "d4e07c3461a25a5da3c895fc491fcb442e0575c4b3b4a9418dd377463cd75b43"
+    },
+    {
+      "group": "稀有专属",
+      "row": 2,
+      "col": 4,
+      "nameSha256": "b15fc0780fcbf86dfb6ad4511c9d78b8a8ffbd96dedef7e9f50a24d039f0c694"
+    },
+    {
+      "group": "稀有专属",
+      "row": 2,
+      "col": 5,
+      "nameSha256": "de061c4490960218136889d6baf03b3fcb93a25050bcd1fa09b3625ab00b8bf8"
+    },
+    {
+      "group": "稀有专属",
+      "row": 2,
+      "col": 6,
+      "nameSha256": "de410a23c83ec2bd6efede89f159aa39a96600a8687f3fdd09da8015171c77b1"
+    },
+    {
+      "group": "稀有专属",
+      "row": 2,
+      "col": 7,
+      "nameSha256": "1aaa7817334ffe82c826c13617911de723923086d5c9bf21ee3921865d124401"
+    },
+    {
+      "group": "稀有专属",
+      "row": 2,
+      "col": 8,
+      "nameSha256": "1de18e6eb80af46882bedd601505a3e27a166159d0c0ad91171ad97a0007f6f3"
+    },
+    {
+      "group": "稀有专属",
+      "row": 3,
+      "col": 1,
+      "nameSha256": "743541088946d0c3d8308d1826fc3d2bb6a9e90b0b24a803722630f2f06403db"
+    },
+    {
+      "group": "稀有专属",
+      "row": 3,
+      "col": 2,
+      "nameSha256": "3f84978d4eb53cea48d120f79436887070e7de97d375c65a1c97e28d2503365d"
+    },
+    {
+      "group": "稀有专属",
+      "row": 3,
+      "col": 3,
+      "nameSha256": "f5e735727579a9f08483ee4151a3444de43fc2b6a1c0dadfd0dbb84152e1aea4"
+    },
+    {
+      "group": "稀有专属",
+      "row": 3,
+      "col": 4,
+      "nameSha256": "571f39bc0f14e4c992c5a9b738d2f88f6f05707050cfe7ac6baf36c89e3f3bdc"
+    }
+  ]
+}
