@@ -1,0 +1,49 @@
+name: Zhong exact Qixi actual Lean, wire, and canonical replay
+on:
+  push:
+    branches: ['dot/zhong-qixi-equipped-lean-fix-ci']
+    paths: ['.github/workflows/zhong-qixi-equipped-lean-fix.yml']
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: windows-2025
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ab9c26a1d2ade49296e2fb725acf6f55de307fc3
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Actual host and exact complete replay inputs
+        run: |
+          if ((git rev-parse HEAD) -ne 'ab9c26a1d2ade49296e2fb725acf6f55de307fc3') { throw "wrong candidate" }
+          git rev-parse HEAD 'HEAD^{tree}'
+          node --experimental-strip-types tools/probe-zuoding-qixi-real.mjs qixi-wire.json qixi-replay
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install repository-pinned Lean
+        run: ./tools/ci/install.ps1 -Job proof
+      - name: Actual Lean and full canonical replay
+        run: |
+          cd formal
+          lake build rules
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          lake env lean --run ZuodingQixiProbe.lean ../qixi-wire.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cd ..
+          foreach ($trace in @("qixi-decline","qixi-accept")) {
+            ./formal/.lake/build/bin/rules.exe verify "qixi-replay/$trace.ndjson"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          git diff --exit-code HEAD
