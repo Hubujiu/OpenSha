@@ -1,0 +1,104 @@
+{
+  "kind": "actual-cumulative-standard-ci",
+  "versionKey": "msgs-3338-classic",
+  "revision": 33890,
+  "identityProgramCount": 49,
+  "candidate": "a566da41e10ad60bc79214d95f7bac5d953d363f",
+  "tree": "091d385e8ac519a98a0281a40550738ee3f826d2",
+  "pullRequest": 113,
+  "workflowRun": 52165285975,
+  "job": 161307424840,
+  "actualCheckout": "bc66ea19f7ad560f4cf4d87dc97d4003e8400984",
+  "checkoutTree": "091d385e8ac519a98a0281a40550738ee3f826d2",
+  "conclusion": "success",
+  "code": {
+    "passed": 869,
+    "failed": 0,
+    "seconds": 54.4
+  },
+  "proof": {
+    "conclusion": "success",
+    "seconds": 283.8
+  },
+  "mandatoryDriver": {
+    "path": "tools/verify-h4b-chen.mjs",
+    "cases": [
+      1,
+      2,
+      6
+    ],
+    "requiredPositiveTerminalGames": 3,
+    "requiredNegativeClasses": 19,
+    "observation": "Full standard proof succeeded. CI tail does not expose individual raw trace/hashes or count; these remain from separate short evidence."
+  },
+  "candidateSource": {
+    "binding": "engine/abilities/h4b-chen-binding.ts",
+    "bindingCommit": "01229a0421d90ab6577651320ec096327f5566b9",
+    "bindingBlob": "4f1e1d034fe7ce5b7cd87b31ee5e12d1738ea550",
+    "sourceRef": "ca47b102",
+    "sourceDeliveryBlob": "652cc4d098164effc908447d231cebee2309538b",
+    "sourceAcceptanceBlob": "886779d8541312b36f4ae5060e7b7270d649d1ba",
+    "skills": [
+      {
+        "id": "sk-3339",
+        "revision": 10892,
+        "title": "定品"
+      },
+      {
+        "id": "sk-3340",
+        "revision": 10890,
+        "title": "法恩"
+      }
+    ]
+  },
+  "history": {
+    "originalFullFailure": {
+      "candidate": "11cdad8eb20047ffc0cd37e9e69ffdc3f0834ed0",
+      "run": 52164338512,
+      "job": 161304351928,
+      "conclusion": "failure",
+      "stage": "NSH check",
+      "error": "TS2367 union no overlap 鬼道",
+      "headless": "not-run",
+      "proof": "not-run"
+    },
+    "repair": "Only ghost(s) function return type annotation readonly string[], runtime lookup and behavior unchanged; all formal and driver blobs unchanged.",
+    "targetedRepair": {
+      "candidate": "a566da41e10ad60bc79214d95f7bac5d953d363f",
+      "run": 52165058339,
+      "job": 161306676292,
+      "nsHCheck": "success",
+      "host": {
+        "games": 3,
+        "steps": 647,
+        "restores": 70,
+        "negative": 213,
+        "classes": 19,
+        "rawSaveIdenticalTo11cd": true
+      }
+    },
+    "priorShortWire": {
+      "candidate": "11cdad8eb20047ffc0cd37e9e69ffdc3f0834ed0",
+      "receipt": "72d271c78e3d1ceeebd659f2e968231929b0cce1",
+      "kernelBuild": "39/39",
+      "wirePositive": 8,
+      "wireNegative": 80,
+      "notClaimedAsNewRun": true
+    },
+    "priorHostReceipt": "304add1023864b0cb277119300b5358a24d388f9",
+    "faenIndependentHost": {
+      "candidate": "b053318d658ed74122b6868127e5c76731d6f1de",
+      "receipt": "01da93d071881663feb813dc26a930bcb06c3e2b",
+      "games": 5,
+      "steps": 1150,
+      "accept": 25,
+      "decline": 23,
+      "lean": "not-run"
+    }
+  },
+  "limits": [
+    "Identity program cumulative 49, not full hero delivery acceptance.",
+    "Art reference authorization/actual portrait, original text independent review, audio license/real voice and actual playback pending.",
+    "Faen independent narrow Lean sidecar in progress; not runtime proof gate. Neither main merge nor deployment requested."
+  ]
+}
