@@ -27,12 +27,19 @@ jobs:
         run: |
           git fetch --depth=1 --filter=blob:none --no-tags origin a566da41e10ad60bc79214d95f7bac5d953d363f 86e7c045e9b01782960a91e29bbc5531b8600cb3
           git cat-file blob 86e7c045e9b01782960a91e29bbc5531b8600cb3:tools/VOICE-EXACT-RECEIPT-ad8bb73.md > "$RUNNER_TEMP/voice-route.md"
+          mkdir "$RUNNER_TEMP/no-receipts"
+          set +e
+          node tools/hero-runtime-receipt-index.mjs --candidate a566da41e10ad60bc79214d95f7bac5d953d363f --receipt-dir "$RUNNER_TEMP/no-receipts" --write-manifest "$RUNNER_TEMP/invalid-manifest.json"
+          wrong_tree=$?
+          set -e
+          test "$wrong_tree" = 2
+          test ! -e "$RUNNER_TEMP/invalid-manifest.json"
           set +e
           node tools/hero-runtime-receipt-index.mjs --candidate a566da41e10ad60bc79214d95f7bac5d953d363f --route-only "$RUNNER_TEMP/voice-route.md" --route-sha b3e3404e55afded936f880e79247d4f357ce9613f3bb2b2278943e4f6c66f186 --route-candidate ad8bb7323b4500eaf396479b72e5081de5e25338 --require-runtime-complete > "$RUNNER_TEMP/exact-49-index.json"
           code=$?
           set -e
           test "$code" = 1
-          node --input-type=module -e 'import fs from "node:fs";import assert from "node:assert/strict";const x=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));assert.equal(x.summary.versions,49);assert.equal(x.summary.runtimeMissing,49);assert.equal(x.summary.formalAccepted,0);assert.equal(x.summary.routeOnlyAnchors,6);assert.ok(x.rows.filter(r=>r.routeOnly).every(r=>r.routeOnly.scope==="other-candidate-route-only"&&r.runtime.state==="missing"&&r.routeOnly.anchors.every(a=>a.declaredCue)));console.log(JSON.stringify({candidate:x.candidateCommit,summary:x.summary,actualProofReRun:false,missingMeansNotRetained:true,routeOnly:x.rows.filter(r=>r.routeOnly).map(r=>({versionKey:r.versionKey,anchors:r.routeOnly.anchors.length}))}))' "$RUNNER_TEMP/exact-49-index.json"
+          node --input-type=module -e 'import fs from "node:fs";import assert from "node:assert/strict";const x=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));assert.equal(x.summary.versions,49);assert.equal(x.summary.runtimeMissing,49);assert.equal(x.summary.formalAccepted,0);assert.equal(x.summary.routeOnlyAnchors,6);assert.ok(x.rows.filter(r=>r.routeOnly).every(r=>r.routeOnly.scope==="other-candidate-route-only"&&r.runtime.state==="missing"&&r.routeOnly.anchors.every(a=>a.declaredCue)));console.log(JSON.stringify({candidate:x.candidateCommit,summary:x.summary,actualProofReRun:false,missingMeansNotRetained:true,candidateTree:x.candidateTree,invalidDeclarations:x.rows.filter(r=>r.integration.state==="invalid-declaration").map(r=>({versionKey:r.versionKey,gaps:r.integration.gaps})),missingIntegration:x.rows.filter(r=>r.integration.state==="not-in-candidate").map(r=>r.versionKey),routeOnly:x.rows.filter(r=>r.routeOnly).map(r=>({versionKey:r.versionKey,anchors:r.routeOnly.anchors.length}))}))' "$RUNNER_TEMP/exact-49-index.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: exact-49-public-runtime-coverage-index

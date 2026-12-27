@@ -1,14 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {digest,indexCoverage,parseRouteOnly} from "./hero-runtime-receipt-index.mjs";
-const bytes=x=>Buffer.from(JSON.stringify(x)),commit="a".repeat(40),key="msgs-1-classic",id="sk-2",mode="identity-pilot-1-5-"+key;
+const bytes=x=>Buffer.from(JSON.stringify(x)),commit="a".repeat(40),tree="f".repeat(40),key="msgs-1-classic",id="sk-2",mode="identity-pilot-1-5-"+key;
 const registry=[{versionKey:key,mode,name:"fixture",faction:"魏",revision:1,skills:[id]}];
 const declaration={versionKey:key,mode,skills:[id],verification:{moves:4},acceptance:{skills:{[id]:{source:"printed",branches:["first"],unobserved:["later"]}},subtitles:[{address:"printed/skill/sk-2/first",line:"private-test-caption-do-not-output"},{address:"printed/skill/sk-2/later"},{address:"hero/intro/-/base"}]}};
 const fixture={versionKey:key,displayName:"fixture",faction:"魏",mode,commit,accepted:false,playback:"unverified",lean:"accepted",restore:"equal",branches:[{id,actual:["first"],count:1,silentQuery:false}],games:[{seed:1,policy:0,moves:4,result:"fixture",saveSha256:"b".repeat(64),traceSha256:"c".repeat(64),resumeAt:{revision:3,sequence:2},events:[{skill:id,source:"printed",branch:"first",clip:"missing",seq:2,at:3}]}],missingClips:1,review:declaration.acceptance};
 const delivery=new Map([[key,bytes({versionKey:key,skills:[{skillId:id,revision:7}],voice:[{subtitle:"private-test-caption-do-not-output"}]})]]);
-const opt=()=>({candidate:commit,registry,integration:new Map([[key,bytes(declaration)]]),delivery,receipts:new Map()});
+const opt=()=>({candidate:commit,candidateTree:tree,registry,integration:new Map([[key,bytes(declaration)]]),delivery,receipts:new Map()});
 const pinned=(r=fixture)=>{
- const raw=bytes(r),manifestBytes=bytes({schema:"opensha-runtime-report-manifest/1",candidateCommit:commit,entries:[{versionKey:key,sha256:digest(raw)}]});
+ const raw=bytes(r),manifestBytes=bytes({schema:"opensha-runtime-report-manifest/1",candidateCommit:commit,candidateTree:tree,executionCommit:commit,executionTree:tree,runId:"123",entries:[{versionKey:key,sha256:digest(raw)}]});
  return {...opt(),receipts:new Map([[key,raw]]),manifestBytes,manifestSha256:digest(manifestBytes)};
 };
 test("missing retained artifacts do not imply no work and never pass",()=>{
@@ -34,4 +34,13 @@ test("route-only mock metadata does not promote missing runtime receipt; other-c
  const routeOnly=parseRouteOnly(raw,{expectedSha:digest(raw),candidateCommit:"e".repeat(40)});
  const o=indexCoverage({...opt(),routeOnly});assert.equal(o.rows[0].routeOnly.scope,"other-candidate-route-only");assert.equal(o.rows[0].runtime.state,"missing");assert.equal(o.rows[0].routeOnly.anchors[0].declaredCue,true);assert.equal(o.summary.formalAccepted,0);
  assert.throws(()=>parseRouteOnly(raw,{expectedSha:"0".repeat(64),candidateCommit:commit}),/digest/);
+});
+
+test("execution SHA alias requires same actual tree in separately pinned manifest; structural only",()=>{
+ const alias="d".repeat(40),raw=bytes({...fixture,commit:alias}),manifest={schema:"opensha-runtime-report-manifest/1",candidateCommit:commit,candidateTree:tree,executionCommit:alias,executionTree:tree,runId:"123",entries:[{versionKey:key,sha256:digest(raw)}]};
+ const m=bytes(manifest),base={...opt(),receipts:new Map([[key,raw]]),manifestBytes:m,manifestSha256:digest(m)};
+ const x=indexCoverage(base);assert.equal(x.rows[0].runtime.state,"digest-bound-report");assert.equal(x.execution.commit,alias);assert.equal(x.summary.formalAccepted,0);
+ const wrong=bytes({...manifest,executionTree:"3".repeat(40)});assert.throws(()=>indexCoverage({...base,manifestBytes:wrong,manifestSha256:digest(wrong)}),/scope\/tree/);
+ const r=bytes({...fixture,commit:undefined}),mp=bytes({...manifest,entries:[{versionKey:key,sha256:digest(r)}]});
+ assert.equal(indexCoverage({...base,receipts:new Map([[key,r]]),manifestBytes:mp,manifestSha256:digest(mp)}).rows[0].runtime.state,"invalid");
 });

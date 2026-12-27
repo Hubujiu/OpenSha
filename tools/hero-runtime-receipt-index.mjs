@@ -2,8 +2,9 @@
 // proof engine, media verifier, or independent hero acceptance gate.
 import {createHash} from "node:crypto";
 import {execFileSync} from "node:child_process";
-import {readFileSync,readdirSync,statSync} from "node:fs";
-import {join} from "node:path";
+import {readFileSync,readdirSync,lstatSync,writeFileSync,existsSync} from "node:fs";
+import {join,resolve} from "node:path";
+import {pathToFileURL} from "node:url";
 import {parseArgs} from "node:util";
 const hash=x=>typeof x==="string"&&/^[a-f0-9]{64}$/.test(x);
 const commit=x=>typeof x==="string"&&/^[a-f0-9]{40}$/.test(x);
@@ -45,9 +46,10 @@ function declared(reg,record){
  if(publicCues.some(c=>c.kind==="skill"&&!skillIds.includes(c.skillId)))gaps.push("cue-unknown-skill");
  return {state:gaps.length?"invalid-declaration":"declared-only",publicCues,skills,gaps:distinct(gaps)};
 }
-function validateRuntime(reg,d,record,report,candidate){
+function validateRuntime(reg,d,record,report,executionCommit){
  const gaps=[],bad=(ok,label)=>{if(!ok)gaps.push(label);};
- if(report?.commit!==candidate)return {state:"stale",gaps:["candidate-commit-mismatch"]};
+ if(!commit(report?.commit))return {state:"invalid",gaps:["runtime-report-commit-missing-or-invalid"]};
+ if(report.commit!==executionCommit)return {state:"stale",gaps:["execution-commit-mismatch"]};
  bad(report?.versionKey===reg.versionKey&&report?.mode===reg.mode&&report?.displayName===reg.name&&report?.faction===reg.faction,"runtime-registry-mismatch");
  bad(report?.accepted===false&&report?.playback==="unverified"&&report?.lean==="accepted"&&report?.restore==="equal","runtime-not-reportPilot");
  bad(d.state==="declared-only"&&same(report?.review,record?.acceptance),"runtime-declaration-mismatch");
@@ -85,13 +87,14 @@ function validateRuntime(reg,d,record,report,candidate){
 }
 // A digest-pinned report is provenance-bound data, not proof that the test
 // really ran. The independent coordinator still validates the run/manifest.
-export function indexCoverage({candidate,registry,integration,delivery,receipts,manifestBytes,manifestSha256,routeOnly}){
- need(commit(candidate),"full candidate required");
+export function indexCoverage({candidate,candidateTree,registry,integration,delivery,receipts,manifestBytes,manifestSha256,routeOnly}){
+ need(commit(candidate)&&commit(candidateTree),"full candidate and tree required");
  need(Array.isArray(registry)&&registry.length&&new Set(registry.map(x=>x.versionKey)).size===registry.length&&registry.every(x=>keyOK(x.versionKey)&&list(x.skills).every(token)),"invalid registry");
- const known=new Set(registry.map(r=>r.versionKey)),pins=new Map();
+ const known=new Set(registry.map(r=>r.versionKey)),pins=new Map();let execution=null;
  if(manifestBytes){
   need(hash(manifestSha256)&&digest(manifestBytes)===manifestSha256,"receipt manifest digest mismatch");
-  const m=obj(manifestBytes);need(m.schema==="opensha-runtime-report-manifest/1"&&m.candidateCommit===candidate&&Array.isArray(m.entries),"receipt manifest scope mismatch");
+  const m=obj(manifestBytes);need(m.schema==="opensha-runtime-report-manifest/1"&&m.candidateCommit===candidate&&m.candidateTree===candidateTree&&m.executionTree===candidateTree&&commit(m.executionCommit)&&/^\d+$/.test(String(m.runId))&&Array.isArray(m.entries),"receipt manifest scope/tree mismatch");
+ execution={commit:m.executionCommit,tree:m.executionTree,runId:String(m.runId)};
   for(const e of m.entries){need(known.has(e.versionKey)&&hash(e.sha256)&&!pins.has(e.versionKey),"unknown or duplicate receipt pin");pins.set(e.versionKey,e.sha256);}
  }
  for(const k of receipts.keys())need(known.has(k),"unexpected runtime receipt key");
@@ -103,7 +106,7 @@ export function indexCoverage({candidate,registry,integration,delivery,receipts,
   if(!raw)runtime={state:"missing",gaps:[pins.has(key)?"pinned-runtime-file-missing":"runtime-report-not-provided"]};
   else if(!pins.has(key))runtime={state:"unpinned",gaps:["runtime-report-unpinned"]};
   else if(digest(raw)!==pins.get(key))runtime={state:"invalid",gaps:["runtime-report-digest-mismatch"]};
-  else{try{runtime=validateRuntime(reg,d,record,obj(raw),candidate)}catch{runtime={state:"invalid",gaps:["runtime-report-malformed"]}}}
+  else{try{runtime=validateRuntime(reg,d,record,obj(raw),execution.commit)}catch{runtime={state:"invalid",gaps:["runtime-report-malformed"]}}}
   if(raw)runtime.sha256=digest(raw);
   const routeRows=list(routeOnly?.rows).filter(x=>x.key===key&&x.actualAudio===false&&x.hostTickets===1&&hash(x.prefixSha)&&hash(x.resultSha)&&Number.isSafeInteger(x.seq)&&x.seq>0&&Number.isSafeInteger(x.step)&&x.step>0&&token(x.skill)&&token(x.origin)&&token(x.branch));
   const routeAnchors=routeRows.map(x=>({skillId:x.skill,sourceId:x.origin,branchId:x.branch,seq:x.seq,step:x.step,prefixSha:x.prefixSha,resultSha:x.resultSha,
@@ -115,7 +118,7 @@ export function indexCoverage({candidate,registry,integration,delivery,receipts,
    actualPlayback:"unverified",rights:"unverified",formalAcceptance:false};
  });
  const count=f=>rows.filter(f).length;
- return {schema:"opensha-runtime-coverage-index/1",candidateCommit:candidate,manifestSha256:manifestBytes?manifestSha256:null,
+ return {schema:"opensha-runtime-coverage-index/1",candidateCommit:candidate,candidateTree,execution,manifestSha256:manifestBytes?manifestSha256:null,
    scope:"registered identity candidates; current artifact coverage only",summary:{versions:rows.length,deliveryFiles:count(r=>r.delivery.state==="exact-candidate-file"),integrationFiles:count(r=>r.integration.state!=="not-in-candidate"),
    declaredIntegrationValid:count(r=>r.integration.state==="declared-only"),runtimeDigestBound:count(r=>r.runtime.state==="digest-bound-report"),
    runtimeMissing:count(r=>r.runtime.state==="missing"),runtimeStale:count(r=>r.runtime.state==="stale"),runtimeInvalid:count(r=>r.runtime.state==="invalid"),runtimeUnpinned:count(r=>r.runtime.state==="unpinned"),
@@ -128,13 +131,14 @@ export function parseRouteOnly(bytes,{expectedSha,candidateCommit}){
  return {candidateCommit,sha256:expectedSha,rows:r.rows};
 }
 async function main(args){
- const {values:v}=parseArgs({args,options:{candidate:{type:"string"},"receipt-dir":{type:"string"},manifest:{type:"string"},"manifest-sha":{type:"string"},"route-only":{type:"string"},"route-sha":{type:"string"},"route-candidate":{type:"string"},"require-runtime-complete":{type:"boolean"}},strict:true});
+ const {values:v}=parseArgs({args,options:{candidate:{type:"string"},"receipt-dir":{type:"string"},"write-manifest":{type:"string"},"run-id":{type:"string"},manifest:{type:"string"},"manifest-sha":{type:"string"},"route-only":{type:"string"},"route-sha":{type:"string"},"route-candidate":{type:"string"},"require-runtime-complete":{type:"boolean"}},strict:true});
  need(commit(v.candidate),"--candidate full commit required");
  const git=(...args)=>execFileSync("git",args,{windowsHide:true,maxBuffer:8*1024*1024});
  need(git("rev-parse",v.candidate+"^{commit}").toString().trim()===v.candidate,"candidate object mismatch");
  git("diff","--exit-code",v.candidate,"HEAD","--","engine","standard","formal","docs/tasks/hero-bundles");
  git("diff","--exit-code","HEAD","--","engine","standard","formal","docs/tasks/hero-bundles");
- const {pilotKeys,pilotIdentity}=await import("../standard/hero-pilot.ts");
+ const candidateTree=git("rev-parse",v.candidate+"^{tree}").toString().trim();
+ const {pilotKeys,pilotIdentity}=await import(pathToFileURL(resolve("standard/hero-pilot.ts")).href);
  const registry=pilotKeys.map(versionKey=>{const m=pilotIdentity(5,versionKey),h=m.identity.generals.at(-1);return {versionKey,mode:m.id,name:h.name,faction:h.faction,revision:h.revision,skills:h.skills.map(s=>s.split("/")[1])};});
  const paths=new Set(git("ls-tree","-r","--name-only",v.candidate,"docs/tasks/hero-bundles/integration","docs/tasks/hero-bundles/deliveries").toString().trim().split("\n"));
  const read=p=>paths.has(p)?git("cat-file","blob",v.candidate+":"+p):null;
@@ -144,13 +148,32 @@ async function main(args){
   const path="docs/tasks/hero-bundles/deliveries/",unit=r.versionKey.split("-").slice(0,2).join("-");
   const d=read(path+r.versionKey+".json")??read(path+unit+".json");if(d)delivery.set(r.versionKey,d);
  }
- if(v["receipt-dir"])for(const n of readdirSync(v["receipt-dir"]).filter(n=>n.endsWith(".json")).sort()){
-  const p=join(v["receipt-dir"],n);need(statSync(p).isFile()&&statSync(p).size<=8*1024*1024,"invalid bounded receipt file");
+ if(v["receipt-dir"]&&existsSync(v["receipt-dir"]))for(const n of readdirSync(v["receipt-dir"]).filter(n=>n.endsWith(".json")).sort()){
+  const p=join(v["receipt-dir"],n),st=lstatSync(p);need(keyOK(n.slice(0,-5))&&st.isFile()&&st.size<=8*1024*1024,"invalid bounded receipt file");
   receipts.set(n.slice(0,-5),readFileSync(p));
  }
+ if(v["write-manifest"]){
+  need(v["receipt-dir"]&&!v.manifest&&!v["manifest-sha"]&&!v["route-only"]&&!v["require-runtime-complete"],"manifest write mode needs receipt directory only");
+  const executionCommit=git("rev-parse","HEAD").toString().trim(),executionTree=git("rev-parse","HEAD^{tree}").toString().trim();
+  const runId=v["run-id"]??process.env.GITHUB_RUN_ID;
+  need(commit(executionCommit)&&executionTree===candidateTree&&/^\d+$/.test(String(runId)),"manifest requires exact tested tree and CI run ID");
+  git("diff","--exit-code","HEAD","--",".");
+  const known=new Set(registry.map(r=>r.versionKey));for(const k of receipts.keys())need(known.has(k),"unexpected report key");
+  const manifest={schema:"opensha-runtime-report-manifest/1",candidateCommit:v.candidate,candidateTree,executionCommit,executionTree,runId:String(runId),directoryPresent:existsSync(v["receipt-dir"]),entries:[...receipts].map(([versionKey,b])=>({versionKey,sha256:digest(b)})).sort((a,b)=>a.versionKey.localeCompare(b.versionKey))};
+  const raw=Buffer.from(JSON.stringify(manifest,null,2)+"\n");
+  // Snapshot existing report bytes only; this does not attest proof success.
+  writeFileSync(v["write-manifest"],raw,{flag:"wx"});console.log(JSON.stringify({manifestSha256:digest(raw),candidateCommit:v.candidate,executionCommit,executionTree,reportCount:manifest.entries.length}));return;
+ }
+ need(!v["run-id"],"--run-id is for manifest write only");
  need(Boolean(v.manifest)===Boolean(v["manifest-sha"]),"manifest requires separate digest");
+ const manifestBytes=v.manifest?readFileSync(v.manifest):null;
+ if(manifestBytes){
+  need(hash(v["manifest-sha"])&&digest(manifestBytes)===v["manifest-sha"],"receipt manifest digest mismatch");
+  const p=obj(manifestBytes);
+  need(commit(p.executionCommit)&&p.executionTree===candidateTree&&git("rev-parse",p.executionCommit+"^{tree}").toString().trim()===candidateTree,"manifest actual execution tree not bound");
+ }
  need(Boolean(v["route-only"])===Boolean(v["route-sha"])&&Boolean(v["route-only"])===Boolean(v["route-candidate"]),"route-only requires digest and exact source candidate");
- const out=indexCoverage({candidate:v.candidate,registry,integration,delivery,receipts,manifestBytes:v.manifest?readFileSync(v.manifest):null,manifestSha256:v["manifest-sha"],
+ const out=indexCoverage({candidate:v.candidate,candidateTree,registry,integration,delivery,receipts,manifestBytes,manifestSha256:v["manifest-sha"],
  routeOnly:v["route-only"]?parseRouteOnly(readFileSync(v["route-only"]),{expectedSha:v["route-sha"],candidateCommit:v["route-candidate"]}):null});
  console.log(JSON.stringify(out));
  if(v["require-runtime-complete"]&&out.rows.some(r=>r.runtime.state!=="digest-bound-report"||r.runtime.coverage.some(s=>s.missingDeclaredBranches.length)))process.exitCode=1;
