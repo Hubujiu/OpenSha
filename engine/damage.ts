@@ -1,3 +1,4 @@
+import { weatherDamage } from "./abilities/weather.ts";
 import { brink } from "./abilities/soul.ts";
 import { tryDefiance } from "./abilities/defiance.ts";
 import { has } from "./abilities/loadout.ts";
@@ -82,6 +83,7 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
     g.turn.flags.push(charged);
     amount++;
   }
+  if(g.sky)amount=weatherDamage(g,p.seat,amount,e.nature);
   if(g.scenario.training && amount>0 && protect(g,p))return;
   const absorbed = Math.min(amount, p.shield);
   if (absorbed > 0) {

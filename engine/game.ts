@@ -1,3 +1,5 @@
+import { clearSky } from "./abilities/weather.ts";
+import { matchCards } from "./abilities/deposits.ts";
 import { beginBluff } from "./abilities/bluff.ts";
 import { afterPlay,afterPaymentPhase,beforeDiscard } from "./abilities/authority.ts";
 import { beforePhase } from "./abilities/maneuvers.ts";
@@ -40,6 +42,7 @@ function begin(g: Game, seat: Seat, extra = false) {
   const p = g.players[seat];
   tick(g,extra ? "extra" : "normal",seat);
   if (p.life === "dead") return;
+  if(g.sky)clearSky(g,p);
   const anchor = g.turn.anchor;
   g.turn = turn(seat, g.turn.number + 1, g.turn.round || 1);
   g.turn.extra = extra;
@@ -124,6 +127,7 @@ function enter(g: Game, phase: Phase, checked = false) {
   if(phase==="prepare"||phase==="judge"||phase==="draw"){
     dispatch(g,{actor,point:phase==="prepare"?"准备阶段结束时":phase==="judge"?"判定阶段结束时":"摸牌阶段结束时"});
   }
+  if(phase==="draw" && g.scenario.training && has(p,"七星"))g.stack.push(matchCards(actor,"七星"));
   g.stack.push({ kind: "phaseBody", phase });
   trace(g, { point: phase, actor });
   if(g.contest) contestPhase(g,p);

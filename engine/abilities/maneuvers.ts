@@ -1,5 +1,6 @@
 /** Optional replacements offered before the phase clock advances.
  * Both answers resume exactly one phase. Only the paid branch skips it. */
+import { clearSky } from "./weather.ts";
 import { dropMask } from "./masks.ts";
 import { withdrawScars } from "./defiance.ts";
 import type { Seat } from "../cards.ts";
@@ -155,6 +156,7 @@ export function silence(g:Game,victim:Player,source:Seat|null) {
   announce(g,victim.seat,"断肠");
   dropMask(g,p);
   withdrawScars(g,p);
+  clearSky(g,p);
   delete p.resent;
   p.silenced=true;
   g.deaths.push({victim:victim.seat,credit:source,start:g.transfers.length,stop:g.transfers.length});

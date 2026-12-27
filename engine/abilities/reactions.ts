@@ -1,3 +1,4 @@
+import { endWeather } from "./weather.ts";
 import { invite } from "./masks.ts";
 import { stringsPhase } from "./strings.ts";
 import { provisionPhase } from "./provisions.ts";
@@ -24,6 +25,7 @@ export function specialPhase(g:Game,p:Player,phase:Phase){
   stringsPhase(g,p,phase);
   if(phase==="end" && has(p,"罪论"))g.stack.push({kind:"inquiry",actor:p.seat,name:"罪论"});
   if(phase==="end"){
+    endWeather(g,p);
     if(has(p,"崩坏"))g.stack.push(job(p.seat,"崩坏"));
     if(has(p,"据守"))g.stack.push(job(p.seat,"据守"));
   }else if(phase==="prepare" && has(p,"英魂"))g.stack.push(job(p.seat,"英魂"));

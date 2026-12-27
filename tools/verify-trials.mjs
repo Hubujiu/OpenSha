@@ -173,6 +173,16 @@ export function verifyTrials(runner,work) {
   reject(masks,v=>v.steps[gain].next.masks.cards.reverse(),"reordered mask history");
   reject(masks,v=>v.steps[gain].next.masks.owed++,"spent gain still available");
   reject(masks,v=>v.steps[gain].next.masks=null,"missing collection");
+  const wind=record(["诸葛亮·神","张飞","关羽","马超"],1);
+  const fog=wind.steps.findIndex(e=>e.next.sky?.fog.length && e.next.sky.wind!=null);
+  assert.ok(fog>=0,"Exercise overlapping weather and private stars");
+  appendFileSync(path,JSON.stringify(wind)+"\n");
+  reject(wind,v=>v.steps[fog].next.sky.owner=2,"unknown weather owner");
+  reject(wind,v=>v.steps[fog].next.sky.fog.push(v.steps[fog].next.sky.fog[0]),"duplicate fog");
+  reject(wind,v=>v.steps[fog].next.sky.fog=[],"unattributed star");
+  reject(wind,v=>v.steps[fog].next.sky.fog=[99],"absent sky target");
+  reject(wind,v=>v.steps[fog].next.sky.wind=3,"wind silently redirected");
+  reject(wind,v=>v.steps[fog].next.starts.push(0),"weather after owner return");
   const fate=record(["关羽·神","司马懿","郭嘉","张飞"],1);
   const accuse=fate.steps.findIndex(e=>e.next.fate?.stage==="chosen");
   const execute=fate.steps.findIndex(e=>e.next.fate?.stage==="dead");

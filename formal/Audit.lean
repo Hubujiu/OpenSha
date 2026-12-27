@@ -78,6 +78,15 @@ run_cmd do
 #print axioms OpenSha.Laboratory.mark_bound
 #print axioms OpenSha.Laboratory.rightful_owner
 #print axioms OpenSha.Laboratory.single_execution
+#print axioms OpenSha.Traits.weather_exact
+#print axioms OpenSha.Traits.fog_bound
+#print axioms OpenSha.Traits.thunder
+#print axioms OpenSha.Weather.unique_targets
+#print axioms OpenSha.Weather.expires
+#print axioms OpenSha.Weather.not_free
+#print axioms OpenSha.Weather.fixed
+#print axioms OpenSha.Weather.no_refill
+#print axioms OpenSha.Laboratory.sky_checked
 #print axioms OpenSha.Patterns.conversion
 #print axioms OpenSha.Patterns.same_suit
 #print axioms OpenSha.Patterns.heart

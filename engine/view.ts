@@ -1,3 +1,4 @@
+import { privateFields } from "./abilities/deposits.ts";
 import { privateMasks } from "./abilities/masks.ts";
 import { cardAdvice } from "./ruleset/advice.ts";
 import { activeName } from "./ruleset/core.ts";
@@ -8,8 +9,8 @@ import { contestView, knowsTeam } from "./contest/public.ts";
 import type { ContestView } from "./contest/public.ts";
 import { draftOptions } from "./contest/opening.ts";
 
-export type VisiblePlayer = Omit<Player, "hand" | "storage"> & { range:number; limit:number; handSize: number; distance: number; stored: number };
-export interface Perspective extends Pick<Game, "scenario" | "revision" | "turn" | "result" | "first" | "winners"> {
+export type VisiblePlayer = Omit<Player, "hand" | "storage"> & { fieldCount?:number;range:number; limit:number; handSize: number; distance: number; stored: number };
+export interface Perspective extends Pick<Game, "scenario" | "revision" | "turn" | "result" | "first" | "winners" | "sky"> {
   prompt: Exclude<Prompt, { kind: "pick" }> | { kind: "pick"; actor: Seat; title: string; options: Omit<Option,"steps">[] } | null;
   candidates: General[];
   masks?:ReturnType<typeof privateMasks>;
@@ -55,6 +56,7 @@ export function perspective(g: Game, viewer: Seat): Perspective {
   const measure=distances(g);
   const view:Perspective={
     ...(g.contest ? {contest:contestView(g,viewer)} : {}),
+    ...(g.sky?{sky:{...g.sky,fog:g.sky.fog.slice()}}:{}),
     abilityTitles:Object.fromEntries(g.rules.labels.map(l=>[activeName(l.id),l.title])),
     viewer, scenario: g.scenario, revision: g.revision, turn: g.turn, result: g.result, first: g.first, winners: g.winners,
     prompt: q?.kind === "pick" ? { kind: "pick", actor: q.actor, title: q.actor === viewer ? q.title : "选择中",
@@ -69,7 +71,8 @@ export function perspective(g: Game, viewer: Seat): Perspective {
         p.seat===viewer || p.seat===g.first || p.life==="dead" || g.result!==null;
       const hide=p.seat!==viewer && (g.draft ? (!!g.contest && g.scenario.contest!=="court") || p.seat!==g.first : p.concealed && !known);
       const original=g.players[p.seat];
-      return {...p,range:attackRange(g,original),limit:turnLimit(g,original),stored:storage.length,handSize:hand.length,distance:measure(viewer,p.seat),
+      const hidden=p.seat!==viewer && privateFields(original);
+      return {...p,...(hidden?{fields:undefined,fieldCount:p.fields?.length}:{}),range:attackRange(g,original),limit:turnLimit(g,original),stored:storage.length,handSize:hand.length,distance:measure(viewer,p.seat),
         team:g.contest && !known ? -1 : p.team,role:known?p.role:undefined,
         general:hide?undefined:p.general,partner:hide?undefined:p.partner};
     }),

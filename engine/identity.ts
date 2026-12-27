@@ -1,3 +1,4 @@
+import { clearSky,openingStars } from "./abilities/weather.ts";
 import { chooseFate } from "./abilities/sentence.ts";
 import { openingMasks } from "./abilities/masks.ts";
 import { openingWrits } from "./abilities/writ.ts";
@@ -56,7 +57,7 @@ function deal(g: Game) {
     draw(g, p, g.scenario.initialHand);
   }
   g.stack.push({ kind: "start", seat: g.first });
-  if(g.scenario.training){openingWrits(g);openingMasks(g)}
+  if(g.scenario.training){openingWrits(g);openingMasks(g);openingStars(g)}
 }
 
 export function finish(g: Game, result: Result, winners: Seat[]) {
@@ -92,6 +93,7 @@ export function fall(g: Game, p: Player, source: Seat | null) {
     p.life="dead";
     g.changes[p.seat].push({kind:8,amount:0});
   }else updateVitals(g,p,"death",0);
+  if(g.sky)clearSky(g,p);
   tick(g,"death",p.seat);
   trace(g, { point: "死亡", actor: p.seat, target:source });
   p.faceDown = p.linked = false;

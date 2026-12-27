@@ -5,6 +5,7 @@ import OpenSha.Oath
 import OpenSha.Masks
 import OpenSha.Patterns
 import OpenSha.Sentence
+import OpenSha.Weather
 import OpenSha.Attachments
 import OpenSha.Tokens
 import OpenSha.TrialDeck
@@ -115,6 +116,8 @@ theorem no_revival {c : Defiance.Evidence} {a b : Body} (h : follows c a b) (dea
   · exact Endowment.no_revival (by simp [Body.vitals,dead]) eq
 
 structure Snapshot where
+  sky : Option Weather.Sky
+  starts : List Nat
   fate : Option Sentence.Fate
   queued : Nat
   verdictAt : Option Nat
@@ -273,7 +276,9 @@ def thresholds (s : Snapshot) (e : Step) :=
 
 def opening (r : Record) :=
   let s := r.initial
-  s.fate.isNone && s.verdictAt.isNone && s.queued == 0 && s.seats.all (·.nightmares == 0) &&
+  s.sky.isNone && (s.seats.zipIdx.all fun (p,i) =>
+    p.name != "诸葛亮·神" || s.locations.count (Attachments.slot i) == 7) &&
+    s.fate.isNone && s.verdictAt.isNone && s.queued == 0 && s.seats.all (·.nightmares == 0) &&
     s.patterns.isEmpty && s.masks.all Masks.initial && s.oath.isNone && s.seats.all (fun p => !p.resent) && s.revision == 0 && s.result == 0 && manifest s && s.curse.isNone &&
     s.pending.isNone && s.tokens.isEmpty &&
     s.seats.all (fun p => Areas.initial p.areas && !p.silenced && p.checkpoint.isNone && p.raided.isEmpty && p.oranges == (if p.name == "陆绩" then 3 else 0)) &&
@@ -351,6 +356,15 @@ def sentence (s : Snapshot) (e : Step) :=
     Sentence.authorized s.fate t.fate t.verdictAt (selects s t)
       (fun prior b => Sentence.verdict s.seats.length s.locations e.moves prior b t.verdictAt)
 
+def sky (s : Snapshot) (e : Step) :=
+  let t := e.next
+  match s.seats.zipIdx.find? fun (p,_) => p.name == "诸葛亮·神" with
+  | none => t.sky.isNone
+  | some (_,i) => t.seats[i]?.any fun (p : Body) =>
+    Weather.balanced s.locations t.locations e.moves i &&
+      Weather.update s.seats.length i s.actor s.active (Weather.paid e.moves i)
+        (p.life == 2 || p.silenced || t.starts.contains i) s.sky t.sky
+
 def abilities (s : Snapshot) (e : Step) :=
   loss s e.next && declarations s e && borrowed s e.next && patternsPaid s e && sentence s e
 
@@ -358,7 +372,7 @@ def accepts (s : Snapshot) (e : Step) :=
   decide (Contest.admits.code.eval [s.result,s.revision,e.next.revision,s.actor,e.actor,e.stamp] = 1) &&
     s.seats.length == e.next.seats.length && (s.seats.zip e.next.seats).zipIdx.all (fun ((p,q),i) => follows (witness s e i p) p q) &&
     ledger s.seats.length s.locations e.moves == some e.next.locations && manifest e.next &&
-      ((equipment s e && thresholds s e) && (resources s e.next && TrialDeck.run (piles s) e.moves == some (piles e.next))) && abilities s e
+      ((equipment s e && thresholds s e) && (resources s e.next && TrialDeck.run (piles s) e.moves == some (piles e.next))) && (abilities s e && sky s e)
 
 def run : Snapshot → List Step → Option Snapshot
   | s,[] => some s
@@ -408,7 +422,11 @@ theorem exact_draw {s : Snapshot} {e : Step} (h : accepts s e)
 
 theorem ability_steps {s : Snapshot} {e : Step} (h : accepts s e) :
     loss s e.next ∧ declarations s e ∧ borrowed s e.next ∧ patternsPaid s e ∧ sentence s e := by
-  simpa only [abilities,Bool.and_eq_true,and_assoc] using ((Bool.and_eq_true _ _).mp h).2
+  simpa only [abilities,Bool.and_eq_true,and_assoc] using
+    ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp h).2).1
+
+theorem sky_checked {s : Snapshot} {e : Step} (h : accepts s e) : sky s e :=
+  ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp h).2).2
 
 theorem loss_checked {s : Snapshot} {e : Step} (h : accepts s e) : loss s e.next = true :=
   (ability_steps h).1
