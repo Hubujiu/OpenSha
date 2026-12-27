@@ -192,7 +192,10 @@ export type Action = { actor: Seat; at: number } & (
 export type Response = Exclude<Prompt, { kind: "play" | "discard" | "draft" | "pick" }>;
 export type Reply = Extract<Action, { type: "respond" }>;
 
+import type {H4Step} from "./abilities/h4-pilot.ts";
+
 export type Effect =
+  | H4Step
   | Endurance
   | Rage
   | Economy | Payment | Invasion | Seizure

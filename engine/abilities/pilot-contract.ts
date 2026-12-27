@@ -20,7 +20,8 @@ export const musterSkill=printed(commandHero,"sk-3676","戎备");
 export const loyalty=printed("msgs-2973-classic","sk-4835","忠勇");
 export const raid=printed("msgs-12409-classic","sk-12410","奔袭");
 export const commandSkills=[ming,musterSkill];
-export const nativeSkills=[
+import {h4Skills} from "./h4-c26.ts";
+export const nativeSkills=[...h4Skills,
   printed("msgs-2828-classic","sk-2829","秉清"),
   printed("msgs-2762-classic","sk-2772","资援"),printed("msgs-2762-classic","sk-2773","巨贾"),
   printed("msgs-3986-classic","sk-3987","抚蛮"),

@@ -1,4 +1,5 @@
 import {offerMao} from "./abilities/msgs-2828.ts";
+import {h4Step} from "./abilities/h4-pilot.ts";
 import {sunAnswer} from "./abilities/h108a.ts";
 import {dengStep} from "./abilities/deng.ts";
 import {onTiming,resolveH207} from "./abilities/h207.ts";
@@ -182,6 +183,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "loseMaxHp": lose(g, e); break;
     case "skill": skill(g, e.actor, e.name); break;
     case "afterDamage": afterDamage(g, e); break;
+    case "h4": h4Step(g,e); break;
     case "raidPay": case "raidAim": case "raidFinish":raidStep(g,e,scheduleRaid);break;
     case "loyalty": case "collectSlash":resolveLoyalty(g,e);break;
     case "pilot": pilotStep(g,e); break;

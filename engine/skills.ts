@@ -1,5 +1,6 @@
 import {aidMenu,aidKey} from "./abilities/mi-gift.ts";
 import {giftMenu,fumanKey} from "./abilities/ma-gift.ts";
+import {h4Damage,h4Menu} from "./abilities/h4-pilot.ts";
 import {guoMenu} from "./abilities/guo-pilot.ts";
 import {bique} from "./abilities/guo-binding.ts";
 import {musterSkill} from "./abilities/pilot-contract.ts";
@@ -134,6 +135,7 @@ export function afterDamage(g: Game, e: Extract<Effect, { kind: "afterDamage" }>
       creditWound(g,p,amount);
     }
     trace(g, { point: "伤害后", actor, target: source, amount, card });
+    h4Damage(g,actor,amount);
     // Each prompt suspends the resolver. Re-evaluate the next reaction
     // only after the previous choice (and all its consequences) settles.
     for(const reaction of ["刚烈","反馈","遗计","奸雄"] as const)
@@ -214,6 +216,7 @@ export function guess(g: Game, e: Extract<Effect, { kind: "guess" }>) {
 
 export function selectSkill(g: Game, e: Extract<Effect, { kind: "selectSkill" }>) {
   const { actor, name, cards, targets } = e;
+  if(h4Menu(g,actor,name))return;
   const p = g.players[actor];
   if(name===aidKey)return aidMenu(g,e);
   if(name===fumanKey)return giftMenu(g,e);
