@@ -69,3 +69,8 @@ jobs:
         run: node tools/wang-zujin-preflight/element.mjs "$env:RUNNER_TEMP/wang-element.json"
       - name: Compile independent elemental typed witness
         run: lean --run formal/WangJingElementWitness.lean "$env:RUNNER_TEMP/wang-element.json"
+
+      - name: Export actual single-target chain and actual excluded controls
+        run: node tools/wang-zujin-preflight/chain.mjs "$env:RUNNER_TEMP/wang-chain.json"
+      - name: Compile independent chain typed witness
+        run: lean --run formal/WangJingChainWitness.lean "$env:RUNNER_TEMP/wang-chain.json"
