@@ -155,6 +155,8 @@ function activate(s: Frame, p: Person, name: string) {
   if(name==="msgs-1532-classic/sk-1550")return p.general==="msgs-1532-classic" && s.actor===s.owner && s.phase===3 &&
     !s.flags.includes("jiyu/stop") && s.people.some((t,i)=>t.life===0 && t.hand.length && !s.flags.includes("jiyu/target/"+i));
   if (s.flags.includes(name)) return false;
+  if(name==="msgs-3664-classic/sk-3668")return p.general==="msgs-3664-classic"&&s.actor===s.owner&&s.phase===3&&p.hand.length>0&&
+    s.people.some((t,i)=>i!==s.owner&&t.life===0&&t.hand.length>0&&!skills.get(t.general)?.includes("谦节"));
   if(name==="msgs-3338-classic/sk-3339")return has(p,name) && s.actor===s.owner && s.phase===3 &&
     p.hand.some(i=>!s.flags.includes(name+"/"+["基本","锦囊","锦囊","装备"][catalog[i][1]])) &&
     s.people.some((t,i)=>t.life===0 && t.hp<t.cap && !s.flags.includes(name+"/done/"+i));

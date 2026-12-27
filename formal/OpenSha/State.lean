@@ -220,7 +220,56 @@ structure ChenDingEntry where
   «end» : Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
+structure ComparePending where
+  owner : Nat
+  target : Nat
+  first : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure CompareResult where
+  owner : Nat
+  target : Nat
+  cards : List Nat
+  ranks : List Nat
+  winner : Nat
+  loser : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure YangDamage where
+  seq : Nat
+  actor : Nat
+  source : Nat
+  amount : Nat
+  revision : Nat
+  index : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+structure YangEquipTicket where
+  seq : Nat
+  actor : Nat
+  card : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+structure YangReceipt where
+  seq : Nat
+  actor : Nat
+  target : Nat
+  card : Nat
+  rngBefore : Nat
+  rngAfter : Nat
+  equip : Bool
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 structure Pilot where
+  yangDamage : List YangDamage := []
+  yangClosed : List Nat := []
+  yangReceipt : List YangReceipt := []
+  yangOpen : List Nat := []
+  yangEquipment : List YangEquipTicket := []
+  yangMenuHit : Nat := 0
+  yangTargets : List Nat := []
+  yangRng : Nat := 0
+  compareTargets : List Nat := []
+  compareCards : List Nat := []
+  comparePending : List ComparePending := []
+  compareResults : List CompareResult := []
   chenCards : List Nat := []
   chenTargets : List Nat := []
   chenPaid : Nat := 0

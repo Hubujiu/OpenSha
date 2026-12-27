@@ -226,6 +226,7 @@ export type Effect =
   | import("./abilities/h4b-han.ts").HanStep
   | import("./abilities/h4c-sun-liu.ts").SunLiuStep
   | import("./abilities/h4b-chen.ts").ChenStep
+  | import("./abilities/h2-yang-compare.ts").CompareStep
   | Endurance
   | Rage
   | Economy | Payment | Invasion | Seizure
@@ -273,10 +274,11 @@ export type Effect =
   | { kind: "logSkill"; actor: Seat; name: string }
   | { kind: "flag"; name: string }
   | { kind: "afterDamage"; actor: Seat; source: Seat | null; amount: number; card?: CardId; materials?: CardId[];
-      mouTicket?:number; reaction?: "奸雄" | "遗计" | "反馈" | "刚烈" }
+      mouTicket?:number; yangSeq?:number; reaction?: "奸雄" | "遗计" | "反馈" | "刚烈" }
   | { kind: "stars"; actor: Seat; remaining: CardId[]; top: CardId[]; bottom: CardId[];
       look?: number; keep?: number; title?: string; repeat?:boolean }
   | { kind: "bequeath"; actor: Seat; left: number; ids?: CardId[] }
+  | import("./abilities/h2-yang-borrow.ts").YangBorrowStep
   | import("./abilities/raid-window.ts").RaidEffect
   | import("./abilities/loyalty-window.ts").LoyaltyEffect
   | import("./abilities/pilot-windows.ts").PilotEffect
@@ -349,6 +351,12 @@ export type GameEvent = EventData & { seq: number; turn: number };
 
 import type {XiaState,XiaHit} from "./abilities/h4b-xia-binding.ts";
 export interface Game {
+  yangBorrowClosed?:number[];
+  yangDamage?:import('./abilities/h2-yang-borrow.ts').YangDamage[];
+  yangReceipt?:import('./abilities/h2-yang-borrow.ts').YangReceipt;
+  yangEquipment?:import('./abilities/h2-yang-borrow.ts').YangEquipTicket[];
+  privateCompare?:import("./abilities/private-compare.ts").ComparePending;
+  compareOutcome?:import("./abilities/private-compare.ts").CompareOutcome;
   chenDing?:import("./abilities/chen-judge-ledger.ts").ChenDingState;
   chenReward?:import("./abilities/chen-judge-ledger.ts").ChenReward;
   chenJournal?:import("./abilities/chen-judge-ledger.ts").ChenDingEntry[];

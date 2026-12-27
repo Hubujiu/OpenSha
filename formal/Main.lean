@@ -6,7 +6,59 @@ open OpenSha Lean
 structure Transcript where
   initial : Frame
   moves : List Entry
-  deriving FromJson
+
+/-- The 49-hero historical wire had no Yang fields. Permit that exact legacy
+shape only across an entire transcript where Yang cannot be selected or
+present. Partial omissions and all omissions in Yang traces are errors. -/
+private def yangWireDefaults : List (String × Json) :=
+  (["compareTargets","compareCards","comparePending","compareResults","yangDamage","yangClosed",
+     "yangReceipt","yangOpen","yangEquipment","yangTargets"].map (fun key => (key,Json.arr #[]))) ++
+  [("yangMenuHit",toJson (0 : Nat)),("yangRng",toJson (0 : Nat))]
+
+private def wireCount (frame : Json) : Except String Nat := do
+  let pilot ← frame.getObjVal? "pilot"
+  let _ ← pilot.getObj?
+  return (yangWireDefaults.filter fun (key,_) =>
+    match pilot.getObjVal? key with | .ok _ => true | .error _ => false).length
+
+private def legacyYangFrame (frame : Json) : Except String Json := do
+  let pilot ← frame.getObjVal? "pilot"
+  let tag ← (← pilot.getObjVal? "tag").getStr?
+  if ["compareTarget","compareOwner","comparePeer","yangBorrow"].contains tag then
+    throw "legacy Yang wire cannot contain Yang prompt"
+  let people ← (← frame.getObjVal? "people").getArr?
+  for person in people do
+    if (← (← person.getObjVal? "general").getStr?) == "msgs-3664-classic" then
+      throw "legacy Yang wire cannot contain Yang"
+  let pools ← (← frame.getObjVal? "pool").getArr?
+  for pool in pools do
+    let generals ← pool.getArr?
+    for general in generals do
+      if (← general.getStr?) == "msgs-3664-classic" then
+        throw "legacy Yang wire cannot contain Yang"
+  let normalized := yangWireDefaults.foldl (fun obj (key,value) => obj.setObjVal! key value) pilot
+  return frame.setObjVal! "pilot" normalized
+
+private def normalizeYangWire (json : Json) : Except String Json := do
+  let initial ← json.getObjVal? "initial"
+  let moves ← (← json.getObjVal? "moves").getArr?
+  let later ← moves.mapM (fun entry => entry.getObjVal? "next")
+  let frames := #[initial] ++ later
+  let counts ← frames.mapM wireCount
+  if counts.all (· == yangWireDefaults.length) then return json
+  unless counts.all (· == 0) do throw "mixed or partial Yang wire fields"
+  let init ← legacyYangFrame initial
+  let next ← moves.mapM fun entry => do
+    let frame ← legacyYangFrame (← entry.getObjVal? "next")
+    return entry.setObjVal! "next" frame
+  return (json.setObjVal! "initial" init).setObjVal! "moves" (Json.arr next)
+
+instance : FromJson Transcript where
+  fromJson? json := do
+    let normalized ← normalizeYangWire json
+    let initial : Frame ← fromJson? (← normalized.getObjVal? "initial")
+    let moves : List Entry ← fromJson? (← normalized.getObjVal? "moves")
+    return ⟨initial,moves⟩
 
 def validate (t : Transcript) (complete : Bool) : Except String Frame := do
   let result := Kernel.audited t.initial t.moves complete
