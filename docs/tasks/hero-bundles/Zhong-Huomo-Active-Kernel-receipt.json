@@ -1,0 +1,274 @@
+{
+  "candidate": "8779b502d5de49ecc2ddd5234c3cc92ae03b8eec",
+  "tree": "43db35ad4f3c129a1a26a817b520b0ff15125824",
+  "run": 52176793479,
+  "job": 161344616909,
+  "push": "213da6f2102069362b20bffc9cbf1b85dfd08522",
+  "host": {
+    "counts": {
+      "games": 2,
+      "steps": 386,
+      "used": 12,
+      "peach": 2,
+      "wine": 6,
+      "slash": 4,
+      "healEffects": 2,
+      "wineEffects": 6,
+      "healAmount": 2,
+      "wineBoost": 4,
+      "allThreeTurn": 1,
+      "twoNamesTurn": 4,
+      "repeatPeachReject": 1,
+      "wineQuota": 6,
+      "topExit": 11,
+      "restores": 12,
+      "negative": 37,
+      "closed": 12,
+      "normal": 2,
+      "fire": 1,
+      "thunder": 1,
+      "damage": 4,
+      "potentialNested": 0
+    },
+    "samples": {
+      "酒": {
+        "seed": 1,
+        "receipt": {
+          "actor": 0,
+          "target": 0,
+          "cost": 149,
+          "name": "酒",
+          "mode": "active",
+          "need": 0,
+          "turn": 1,
+          "token": 5,
+          "src": 3
+        },
+        "payment": {
+          "id": 149,
+          "src": 3,
+          "dst": 0,
+          "bottom": false
+        },
+        "virtual": {
+          "type": "virtualPlay",
+          "actor": 0,
+          "name": "酒",
+          "target": 0,
+          "sourceId": "msgs-2593-classic/sk-2658",
+          "seq": 18,
+          "turn": 1
+        }
+      },
+      "wineEffect": {
+        "seed": 1,
+        "receipt": {
+          "actor": 0,
+          "target": 0,
+          "cost": 149,
+          "name": "酒",
+          "mode": "active",
+          "need": 0,
+          "turn": 1,
+          "token": 5,
+          "src": 3
+        },
+        "effect": {
+          "token": 5,
+          "actor": 0,
+          "target": 0,
+          "kind": "wine",
+          "amount": 1,
+          "index": 1
+        },
+        "modes": [
+          0,
+          5
+        ]
+      },
+      "twoNames": {
+        "seed": 1,
+        "turn": 1,
+        "actor": 0,
+        "names": [
+          "酒",
+          "杀"
+        ]
+      },
+      "wineBoost": {
+        "seed": 1,
+        "turn": 1,
+        "slash": {
+          "actor": 0,
+          "target": 1,
+          "cost": 123,
+          "name": "杀",
+          "mode": "active",
+          "need": 0,
+          "turn": 1,
+          "token": 6,
+          "src": 3
+        },
+        "bonus": 1
+      },
+      "杀": {
+        "seed": 1,
+        "receipt": {
+          "actor": 0,
+          "target": 1,
+          "cost": 123,
+          "name": "杀",
+          "mode": "active",
+          "need": 0,
+          "turn": 1,
+          "token": 6,
+          "src": 3
+        },
+        "payment": {
+          "id": 123,
+          "src": 3,
+          "dst": 0,
+          "bottom": false
+        },
+        "virtual": {
+          "type": "virtualPlay",
+          "actor": 0,
+          "name": "杀",
+          "target": 1,
+          "sourceId": "msgs-2593-classic/sk-2658",
+          "seq": 20,
+          "turn": 1
+        }
+      },
+      "damage": {
+        "seed": 1,
+        "receipt": {
+          "actor": 0,
+          "target": 1,
+          "cost": 123,
+          "name": "杀",
+          "mode": "active",
+          "need": 0,
+          "turn": 1,
+          "token": 6,
+          "src": 3
+        },
+        "hit": {
+          "token": 6,
+          "source": 0,
+          "target": 1,
+          "amount": 2,
+          "index": 0
+        }
+      },
+      "topExit": {
+        "seed": 1,
+        "token": 6,
+        "move": {
+          "id": 123,
+          "src": 0,
+          "dst": 2,
+          "bottom": false
+        }
+      },
+      "桃": {
+        "seed": 1,
+        "receipt": {
+          "actor": 0,
+          "target": 0,
+          "cost": 135,
+          "name": "桃",
+          "mode": "active",
+          "need": 0,
+          "turn": 6,
+          "token": 59,
+          "src": 3
+        },
+        "payment": {
+          "id": 135,
+          "src": 3,
+          "dst": 0,
+          "bottom": false
+        },
+        "virtual": {
+          "type": "virtualPlay",
+          "actor": 0,
+          "name": "桃",
+          "target": 0,
+          "sourceId": "msgs-2593-classic/sk-2658",
+          "seq": 131,
+          "turn": 6
+        }
+      },
+      "heal": {
+        "seed": 1,
+        "receipt": {
+          "actor": 0,
+          "target": 0,
+          "cost": 135,
+          "name": "桃",
+          "mode": "active",
+          "need": 0,
+          "turn": 6,
+          "token": 59,
+          "src": 3
+        },
+        "effect": {
+          "token": 59,
+          "actor": 0,
+          "target": 0,
+          "kind": "heal",
+          "amount": 1,
+          "index": 0
+        }
+      },
+      "repeatPeach": {
+        "seed": 1,
+        "turn": 6,
+        "actor": 0
+      },
+      "allThree": {
+        "seed": 1,
+        "turn": 6,
+        "actor": 0,
+        "names": [
+          "桃",
+          "酒",
+          "杀"
+        ]
+      }
+    },
+    "rows": [
+      {
+        "seed": 1,
+        "steps": 225,
+        "used": 6
+      },
+      {
+        "seed": 2,
+        "steps": 161,
+        "used": 6
+      }
+    ],
+    "unavailable": [],
+    "missing": [],
+    "scope": "actual active Huomo only; counterfactual nested discovery never submitted; no whole hero acceptance",
+    "nested": [],
+    "lean": "not-run"
+  },
+  "lean": [
+    "HUOMO_ACTIVE_WIRE_DATA {\"actual\":16,\"negative\":7,\"wire\":6,\"missing\":54,\"nested\":0}",
+    "Build completed successfully.",
+    "HUOMO_LEAN_REJECT physical-receipt",
+    "HUOMO_LEAN_REJECT physical-price-route",
+    "HUOMO_LEAN_REJECT wrong-hit-source",
+    "HUOMO_LEAN_REJECT wrong-hit-amount",
+    "HUOMO_LEAN_REJECT wrong-hit-index",
+    "HUOMO_LEAN_REJECT wrong-wine-effect",
+    "HUOMO_LEAN_REJECT wrong-peach-effect",
+    "HUOMO_LEAN_ACTIVE actual=16 negatives=7 wire=6 missingRejected=54"
+  ],
+  "scope": "Selected actual active Frame pairs through Kernel.accepts; full replay and whole hero gate pending",
+  "nested": "No otherwise-legal nested prompts observed over two real games; unsupported, not verified impossible",
+  "wholeHero": false
+}
