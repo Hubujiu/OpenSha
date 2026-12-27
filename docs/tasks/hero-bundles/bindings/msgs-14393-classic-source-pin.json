@@ -1,0 +1,54 @@
+{
+  "schema": "opensha-extracted-pilot-binding/1",
+  "qualification": "Independent source-base metadata extraction only; no source rights, full rule parity, audio or hero approval",
+  "source": {
+    "commit": "969b4e8099bad424de7ba853b69cc2568413c362",
+    "tree": "cafbe25a0b8e335cc58c37854a89d437a92666e0",
+    "runtime": {
+      "path": "engine/abilities/msgs-14393.ts",
+      "blob": "fd4b1a388673a94b416af3fd98ca28718e7fa442"
+    },
+    "delivery": {
+      "commit": "4296666164281280bd3e1e42be8182cecdde6072",
+      "path": "docs/tasks/hero-bundles/deliveries/msgs-14393.json",
+      "blob": "3897fd4399da8d51ff08b25156b3b539f56748ac"
+    },
+    "acceptance": {
+      "commit": "4296666164281280bd3e1e42be8182cecdde6072",
+      "path": "docs/tasks/hero-bundles/acceptance/msgs-14393-classic.json",
+      "blob": "1a385a54beb2d17b9f5e57b54d3c8ae2f5fec986",
+      "status": "pending"
+    }
+  },
+  "exact": {
+    "versionKey": "msgs-14393-classic",
+    "name": "势娄圭",
+    "hp": 3,
+    "gender": "男",
+    "faction": "魏",
+    "revision": 41699,
+    "skills": [
+      {
+        "skillId": "sk-14394",
+        "title": "灌沙",
+        "sourceRevision": 31900,
+        "role": "printed"
+      },
+      {
+        "skillId": "sk-14395",
+        "title": "急御",
+        "sourceRevision": 37740,
+        "role": "printed"
+      }
+    ]
+  },
+  "binding": {
+    "path": "engine/abilities/lou-binding.ts",
+    "blob": "280a5cf1eb5a6f4c79f36b05f99d0d525244902b"
+  },
+  "sourceRuleSummary": "灌沙为限定技，在结束出牌阶段时可将手牌及装备换为等量随机基本牌。本回合手牌上限增加实际所得牌名数。急御弃一张手牌，随机获得另外两类各一张，延时锦囊归锦囊。仅在本阶段用完全部所得牌后追加一次，单纯丢失不计入使用。",
+  "remaining": [
+    "灌沙暂按旧手牌与装备入弃牌堆、基本牌不足等量时不发动处理。急御牌堆缺类别、响应视为使用与额外出牌阶段等组合待复核。",
+    "未正式接入，立绘与语音授权、成稿、播放、独立复核待办。非目标模式暂缓。"
+  ]
+}
