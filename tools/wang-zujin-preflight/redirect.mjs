@@ -7,7 +7,7 @@ import {newMatch,submit,restore,encode,trySubmit} from "../../engine/match.ts";
 import {chooseBotAction,perspective,legalActions,checkState} from "../../engine/index.ts";
 const base=identity(5),scenario=sealScenario({...base,id:wangRedirectHostId,identity:{roles:base.identity.roles,generals:[
  ...base.identity.generals.slice(0,14),{...wangHero,skills:[...wangRow.skills]}]}});
-let observed=0,negatives=0,restores=0,controlled=0,seenNames=new Set();
+let observed=0,negatives=0,restores=0,controlled=0,seenNames=new Set(),giftActions=0,markedAttacks=0;
 const choose=(m,i)=>legalActions(m.state).find(a=>a.type==="choose"&&a.index===i);
 const cues=(a,b)=>b.events.filter(e=>e.seq>a.sequence&&e.type==="skill"&&e.origin?.versionKey===wangHero.versionKey&&e.origin.skillId==="sk-13881"&&e.origin.branchId==="redirect");
 function cold(m){assert.deepEqual(restore(scenario,encode(m)).state,m.state);restores++;}
@@ -53,15 +53,16 @@ for(let seed=0;seed<36&&observed<4;seed++){
   if(step?.kind==="wangGift"){
    if(step.stage==="target"){
     // Prefer a marked ally adjacent to Wang Jing; no auto-choice in engine.
-    const opts=q.options.filter(o=>o.target!==undefined);const wanted=opts.find(o=>o.target===(owner+1)%5)??opts[0];
+    const opts=q.options.filter(o=>o.target!==undefined);const wanted=opts.find(o=>o.target===(owner+4)%5)??opts.at(-1);
     a=choose(m,q.options.indexOf(wanted));
    }else{const idx=q.options.findIndex(o=>o.label==="确认交给");a=choose(m,idx>=0?idx:0);}
   }else if(q.kind==="play"&&q.actor!==owner){
    a=legalActions(g).find(x=>x.type==="play"&&x.target!==null&&!x.extra?.length&&
     g.wangGift?.marks.some(z=>z.target===x.target)&&["杀","决斗"].includes(x.as??g.scenario.cards[x.card].name));
   }
+  if(step?.kind==="wangGift")giftActions++;if(a?.type==="play"&&g.wangGift?.marks.some(z=>z.target===a.target))markedAttacks++;
   m=submit(m,a??chooseBotAction(v));
  }
 }
+console.log(JSON.stringify({observed,negatives,restores,controlled,names:[...seenNames],giftActions,markedAttacks}));
 assert.equal(observed,4);
-console.log(JSON.stringify({observed,negatives,restores,controlled,names:[...seenNames]}));
