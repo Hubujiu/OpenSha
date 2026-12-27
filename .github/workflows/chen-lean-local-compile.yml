@@ -1,0 +1,27 @@
+name: Chen exact independent local Lean compile
+on:
+  push:
+    branches: ['dot/chen-lean-local-compile']
+    paths: ['.github/workflows/chen-lean-local-compile.yml']
+permissions:
+  contents: read
+jobs:
+  chen-only:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: bf3b3579f371d57d4966fceec903a854c386e414
+          persist-credentials: false
+          sparse-checkout: |
+            formal
+            tools/ci
+      - name: Install repository-pinned verified Lean
+        run: ./tools/ci/install.ps1 -Job proof
+      - name: Exact Chen module compile, no full proof
+        run: |
+          git rev-parse HEAD 'HEAD^{tree}'
+          lean --version
+          cd formal
+          lake build OpenSha.Chen
