@@ -1,4 +1,4 @@
-name: Focused genuine JianShu native comparison
+name: Focused actual Jianshu sealed comparison and Lean
 on:
   push:
     branches: [coord/jianshu-native-ci]
@@ -7,11 +7,11 @@ permissions:
 jobs:
   targeted:
     runs-on: windows-2025
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: a9fd8745aad05c3004542af598cd4770b389fc90
+          ref: cea491d4b1502581b593e6a3b82dd982dcb6dbe8
           persist-credentials: false
           sparse-checkout: |
             engine
@@ -24,12 +24,26 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 24.22.3
-      - name: Verify actual older Yongdi and new bounded real comparison
+      - name: Check fixed host and capture complete histories
         shell: pwsh
         run: |
           git rev-parse HEAD 'HEAD^{tree}'
-          if ((git rev-parse HEAD) -ne 'a9fd8745aad05c3004542af598cd4770b389fc90') { throw 'wrong checkout' }
+          if ((git rev-parse HEAD) -ne 'cea491d4b1502581b593e6a3b82dd982dcb6dbe8') { throw 'wrong checkout' }
           node --experimental-strip-types tools/verify-yongdi-hujia.mjs --host
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node --experimental-strip-types tools/probe-jianshu-native.mjs
+          node --experimental-strip-types tools/probe-jianshu-native.mjs --fixed --capture
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install existing pinned Lean
+        run: ./tools/ci/install.ps1 -Job proof
+      - name: Compile Lean
+        working-directory: formal
+        run: lake build
+      - name: Verify actual fixed Jianshu whole games and old Yongdi
+        shell: pwsh
+        run: |
+          foreach ($name in @('1-left','1-right','1-tie','0-left')) {
+            & formal/.lake/build/bin/rules.exe verify ".nsh/verify/jianshu-$name.trace.ndjson"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          node --experimental-strip-types tools/verify-yongdi-hujia.mjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
