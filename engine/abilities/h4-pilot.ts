@@ -22,7 +22,7 @@ type Stage=
 export type H4Step={kind:"h4";actor:number}&Stage;
 const job=(actor:number,e:Stage):H4Step=>({kind:"h4",actor,...e});
 function window(g:Game,p:Player,skill:H4Skill):Window{
-  return {versionKey:p.general?.versionKey??"",skills:has(p,skill.key)?[skill.key]:[],mode:g.scenario.identity?"identity":"other",
+  return {versionKey:p.general?.versionKey??"",skills:has(p,skill.key)?[skill.key]:[],mode:g.scenario.identity?"identity":g.scenario.contest==="pairs" && g.scenario.ranked?.versionKey===skill.versionKey?"ranked":"other",
     revealed:!g.draft && !p.concealed,alive:p.life==="alive" && g.result===null,owner:p.seat,
     actor:g.turn.seat,revision:g.revision,phase:g.turn.phase};
 }
