@@ -192,7 +192,7 @@ structure HanSupply where
   target : Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
-structure Pilot where
+structure PilotLegacy where
   supplyCard : Nat := 0
   supplyTargets : List Nat := []
   hanSupplies : List HanSupply := []
@@ -252,6 +252,28 @@ structure Pilot where
   dodges : List Nat := []
   aims : List Nat := []
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure JinglueView where
+  mark : List Nat := []
+  visited : List Nat := []
+  stage : String := ""
+  target : Nat := 0
+  menu : List Nat := []
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure Pilot extends PilotLegacy where
+  jinglue : JinglueView := {}
+  deriving Lean.ToJson, Repr, DecidableEq
+
+/-- Legacy frames omitted the independent trial projection. Only the
+absence of the key defaults; explicit malformed values are rejected. -/
+instance : Lean.FromJson Pilot where
+  fromJson? j := do
+    let legacy ← Lean.fromJson? (α := PilotLegacy) j
+    let extra ← match j.getObjVal? "jinglue" with
+      | .error _ => pure ({} : JinglueView)
+      | .ok v => Lean.fromJson? (α := JinglueView) v
+    pure {toPilotLegacy := legacy, jinglue := extra}
 
 structure Qing where
   used : List Nat := []
