@@ -1,3 +1,4 @@
+import {ambushLC} from "./abilities/li-cheng.ts";
 import {recordCai} from "./abilities/cai-pilot.ts";
 import {openSlash,recordTarget} from "./abilities/loyalty-window.ts";
 import {recordShizhi} from "./abilities/rong.ts";
@@ -113,8 +114,8 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   if (e.kind === "wine" && !u.rescuing && !u.atlasDrink) g.stack.push({kind:"closeDrink"});
   const selected=targets(g,u);
   const list=g.scenario.training ? selected.filter(t=>eligible(g,u,def(g,u),t)) : selected;
+  if(list.length>1 && (g.scenario.training || g.players.some(t=>t.general?.versionKey==="msgs-4084-classic")))u.chosen=list.slice();
   if(g.scenario.training){
-    if(list.length>1)u.chosen=list.slice();
     rememberUse(g,u,list);
   }
   if (e.kind === "harvest") {
@@ -148,6 +149,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
     emit(g,{type:"skill",actor,name:"急袭"});
   if(!prepaid)for (const id of physical) move(g,id,detach(g,owner,id,id===physical[0]),table);
   emit(g, { type: "play", actor, card, target: u.target, as: u.as, extra: u.extra });
+  ambushLC(g);
   recordCai(g,actor);
   if(actor===payer)recordShizhi(g,p,card,u.as,input.materials);
   recordAtlas(g,p,physical);

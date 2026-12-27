@@ -1,3 +1,5 @@
+import {xyHit} from "./abilities/xi-yang.ts";
+import {dzAfter} from "./abilities/du-zhong.ts";
 import { sealRescue } from "./abilities/endurance.ts";
 import { releaseChain,linkUp } from "./abilities/chain.ts";
 import { weatherDamage } from "./abilities/weather.ts";
@@ -27,6 +29,7 @@ export function heal(g: Game, p: Player, value: number) {
   updateVitals(g,p,"heal",amount);
   if (rescue && p.hp > 0) g.stack = g.stack.filter(e=>e.kind !== "rescue" || e.target !== p.seat);
   emit(g, { type: "heal", actor: p.seat, amount });
+  xyHit(g,g.events.at(-1)!);
   if(g.scenario.training){
     if(!p.linked && has(p,"结营"))linkUp(g,p);
     healedTraits(g,p,amount);
@@ -114,6 +117,7 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
   if(g.scenario.training)(g.hits??=[]).push({source:e.source,target:p.seat,amount});
   if(g.scenario.training && e.source===g.turn.seat)g.turn.harm=(g.turn.harm??0)+amount;
   emit(g, { type: "damage", actor: p.seat, source: e.source, amount, nature: e.nature });
+  xyHit(g,g.events.at(-1)!);
   // The first seat resets immediately. Each remaining seat resets when its
   // own hit resolves, not while somebody else's dying window is open.
   if (e.spread && rule("spreads",Number(e.nature !== "normal"),Number(p.linked),Number(!!e.propagated),amount)) {
@@ -125,6 +129,7 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
   }
   if(g.scenario.training && e.counsel && e.source!=null && p.hp<=0)
     g.stack.push({kind:"counsel",actor:e.source,name:"赏功",target:p.seat});
+  dzAfter(g,e,amount);
   g.stack.push({ kind: "afterDamage", actor: p.seat, source: e.source, amount, card: e.card, materials: e.materials });
   if(g.contest) contestDamage(g,p,e.source,amount);
   if(g.scenario.training){damageTraits(g,e,amount);wounded(g,e,amount)}

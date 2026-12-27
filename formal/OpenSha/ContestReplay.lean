@@ -157,6 +157,7 @@ def formation (p : Plan) (s : Snapshot) :=
 
 -- Separate S12 pilot transcript. Legacy pairs keep the legacy roster.
 def s12 := "pairs-2026-s12-h3"
+def chengSeason := "pairs-2026-s12-h3-cheng"
 def s12Pool := ["刘备","关羽","张飞","诸葛亮","赵云","司马懿","夏侯惇","张辽",
   "许褚","郭嘉","甄姬","孙权","甘宁","黄盖","周瑜","孙尚香","吕布","貂蝉","msgs-3807-classic"]
 
@@ -168,7 +169,7 @@ def manifest (p : Plan) (s : Snapshot) : Bool :=
     s.first < n && s.seats.length == n && s.seats.all (Fighter.valid p s.draft) &&
     (s.seats.map Fighter.team).mergeSort == p.teams.mergeSort &&
     (s.seats.map Fighter.tokens).sum == (if p.goal == "race" then 5 else 0) &&
-    names.eraseDups.length == names.length && names.all (if p.key == s12 then s12Pool else Roster.names).contains &&
+    names.eraseDups.length == names.length && names.all (if p.key == s12 then s12Pool else if p.key == chengSeason then s12Pool.map (fun n => if n == "msgs-3807-classic" then "msgs-3998-classic" else n) else Roster.names).contains &&
     s.leaders.all (· < n) && s.leaders.eraseDups == s.leaders &&
     s.leaders.length == (if p.key == "stratagem" then 1 else p.leaders.length) &&
     (p.goal != "court" || (s.seats.filter Fighter.lord).length == 1 &&
@@ -176,7 +177,9 @@ def manifest (p : Plan) (s : Snapshot) : Bool :=
     (p.goal != "captain" && p.goal != "triad" ||
       (s.leaders.filterMap fun i => s.seats[i]?.map Fighter.team).mergeSort == [0,1]) &&
     s.locations.size == (if p.key == "tandem" then 157 else 162) &&
-    s.locations.all (fun z => z < 3+4*n &&
+    s.locations.all (fun z => (p.key == chengSeason && z >= 43 && z < 43+n &&
+      (s.seats[z-43]?.map Fighter.general == some "msgs-3998-classic") &&
+      (s.seats[z-43]?.map Fighter.life != some 2)) || z < 3+4*n &&
       (z < 3 || ((s.seats[(z-3)/4]?.map Fighter.life) != some 2))) &&
     (if s.result == 0 then s.actor < n && (s.seats[s.actor]?.map Fighter.life) != some 2
       else s.actor == n && !s.draft && !s.locations.contains 2)
@@ -201,7 +204,7 @@ def onClock (s : Snapshot) (e : Step) := decide (admits.code.eval
     [s.result,s.revision,e.next.revision,s.actor,e.actor,e.stamp] = 1)
 
 def initialVitals (p : Plan) (s : Snapshot) (i : Nat) (f : Fighter) : Health.Vitals :=
-  let main := if p.key == s12 && f.general == "msgs-3807-classic" then 3 else Roster.base f.general
+  let main := if (p.key == s12 && f.general == "msgs-3807-classic") || (p.key == chengSeason && f.general == "msgs-3998-classic") then 3 else Roster.base f.general
   let base := if p.partner then (main + Roster.base f.partner) / 2 else main
   let cap := if p.key == "surge" then 10
     else if p.key == "court" then base + (i == s.first).toNat
@@ -362,7 +365,7 @@ theorem victory_sound {p : Plan} {s : Snapshot} {b : Bool} {team : Nat}
   simp [winningSeats,List.mem_filterMap,win]
 
 def verify (r : Record) (complete : Bool) : Bool := Id.run do
-  let key := if r.mode == s12 then "pairs" else r.mode
+  let key := if r.mode == s12 || r.mode == chengSeason then "pairs" else r.mode
   let some original := plans.find? (·.key == key) | return false
   let p := {original with key := r.mode}
   if !opening p r.initial then return false

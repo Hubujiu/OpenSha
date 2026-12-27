@@ -1,3 +1,4 @@
+import {third,expel} from "../engine/abilities/h3-third.ts";
 import {caoSkills} from "../engine/abilities/cao-binding.ts";
 import {caiSkills} from "../engine/abilities/cai-binding.ts";
 import {pangSkills} from "../engine/abilities/msgs-2200.ts";
@@ -17,7 +18,7 @@ export const objective: Record<Role, string> = {
   主公: "消灭所有反贼和内奸", 忠臣: "保护主公，清除反贼和内奸",
   反贼: "击败主公", 内奸: "活到最后，与主公单挑获胜",
 };
-const pilotSkills=[...caoSkills,...caiSkills,...pangSkills,...simaSkills,...fleetSkills,...atlasSkills,...rongSkills,...nativeSkills];
+const pilotSkills=[...third.flatMap(h=>[...h.skills]),{key:expel,title:"排异"},...caoSkills,...caiSkills,...pangSkills,...simaSkills,...fleetSkills,...atlasSkills,...rongSkills,...nativeSkills];
 export const skillTitle=(key:string)=>pilotSkills.find(s=>s.key===key)?.title??key;
 export const skills: Record<string,string> = {
   "msgs-4367-classic/sk-4369":"本次用牌点数是上次的倍数时不受次数限制，是约数时摸一张。同点两项都生效。",

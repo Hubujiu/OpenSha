@@ -7,7 +7,7 @@ import { actionCode, lifeCode, promptCode, results, roleCode } from "./codes.ts"
 import { catalog, phases, pilotRoster, roster } from "./generated.ts";
 import type { Action, Game } from "./model.ts";
 import { rule } from "./vm.ts";
-import { hand, stored, delay, gear, trash, table, deck } from "./movement.ts";
+import { attached, hand, stored, delay, gear, trash, table, deck } from "./movement.ts";
 import { atlasMultiple,validIntent, cardTag, extended, rulesView } from "./intent.ts";
 import { assistants } from "./rules.ts";
 import { windows, validWindows } from "./windows.ts";
@@ -42,6 +42,7 @@ export function project(g: Game) {
     return {
       general:p.general?.versionKey ?? p.general?.name ?? "", slots:Object.keys(p.equipment),
       role:roleCode[p.role], hp:p.hp, cap:p.maxHp, life:lifeCode[p.life],
+      fields:[...p.fields??[]], awakened:p.spent?.includes('msgs-263-classic/sk-265')??false,
       hand:p.hand, equipment:Object.values(p.equipment), storage:p.storage,
       delays:p.delays.map(d=>d.card),
       delayKinds:p.delays.map(d=>["乐不思蜀","兵粮寸断","闪电"].indexOf(d.as ?? g.scenario.cards[d.card].name)),
@@ -115,13 +116,22 @@ const unique = (ids: number[] | string[]) => new Set<string | number>(ids).size 
 // Mirrors Cards.histogram, with an early rejection on duplicate ids.
 // The public harvest row aliases resolving cards; it never owns them.
 function allowance(s:Frame) {
-  const hp=Math.max(0,s.people[s.actor]?.hp??0);
+  const p=s.people[s.actor];
+  const hp=Math.max(0,p?.hp??0)+(p?.general==="msgs-263-classic"?p.fields.length:0);
   const limit=listens(s.book,"@handLimit") ? statQuery(s.book,rulesView(s),"@handLimit",s.actor,hp) : hp;
-  return hasHandRules(s.book)?paymentSet(s,limit).allowance:limit;
+  return hasHandRules(s.book) || s.flags.some(f=>f.startsWith("andong/") || f.startsWith("msgs-4084-classic/sk-4086/"))?paymentSet(s,limit).allowance:limit;
 }
 function paymentSet(s:Frame,limit:number){
   const family=["基本","锦囊","延时","装备"] as const;
-  return discardPlan(s.book,rulesView(s),s.actor,s.people[s.actor]?.hand??[],limit,
+  const hand=s.people[s.actor]?.hand??[];
+  if(s.flags.some(f=>f.startsWith("andong/") || f.startsWith("msgs-4084-classic/sk-4086/"))){
+    const andong=s.flags.includes("andong/"+s.actor);
+    const count=andong?hand.filter(i=>catalog[i][2]===1).length:0;
+    const choices=hand.filter(i=>!(andong && catalog[i][2]===1) &&
+      !s.flags.includes("msgs-4084-classic/sk-4086/"+s.turn+"/"+s.actor+"/"+["basic","trick","trick","equipment"][catalog[i][1]]));
+    return {choices,allowance:Math.max(limit+count,hand.length-choices.length)};
+  }
+  return discardPlan(s.book,rulesView(s),s.actor,hand,limit,
     id=>({name:catalog[id][0],family:family[catalog[id][1]]}));
 }
 export function checkFrame(s: Frame) {
@@ -175,13 +185,13 @@ export function checkFrame(s: Frame) {
   let living = 0;
   for (const p of s.people) {
     requireRule(natural(p.cap) && natural(p.status.shield) && natural(p.role) && natural(p.life),"player fields");
-    add(p.hand); add(p.equipment); add(p.storage); add(p.delays);
+    add(p.hand); add(p.fields); add(p.equipment); add(p.storage); add(p.delays);
     requireRule(p.delays.length === p.delayKinds.length && p.delayKinds.every(natural) && unique(p.delayKinds),"delays");
     requireRule(p.slots.length === p.equipment.length && unique(p.slots) && p.slots.every((slot,i) =>
       slot && slot === catalog[p.equipment[i]][4]) && p.treasure === p.slots.includes("treasure"),"equipment slots");
     requireRule(p.delays.every((id,i)=>legalDelay(s.receipts,id,p.delayKinds[i],catalog[id][0],catalog[id][2]===3)),"delay type");
     requireRule(heroes.get(p.general) === p.base,"unknown general or base HP");
-    const owned = p.hand.length + p.equipment.length + p.storage.length + p.delays.length;
+    const owned = p.hand.length + p.equipment.length + p.storage.length + p.delays.length + p.fields.length;
     requireRule(rule("person",p.hp,p.cap,p.life,owned,+(p.status.linked || p.status.faceDown || p.status.shield !== 0),+p.pending,s.result,p.role,p.storage.length,+p.treasure),"player");
     requireRule(rule("winner",s.result,p.role,p.life) === +p.won,"winner");
     counts[p.role]++;
@@ -206,7 +216,7 @@ export function authorize(s:Frame,c:Command) {
     (c.kind === 2 || c.kind === 6) ? c.costs.length > 0 : !c.costs.length,"payment size");
   requireRule(unique(c.costs) && c.costs.every(i => p.hand.includes(i) ||
     (c.kind !== 5 && (p.storage.includes(i) || p.equipment.includes(i)))),"payment ownership");
-  if(c.kind===5 && hasHandRules(s.book))
+  if(c.kind===5)
     requireRule(paymentSet(s,0).choices.includes(c.costs[0]),"protected hand");
   requireRule((c.kind === 2 || c.targets.length === 0) && unique(c.targets) &&
     c.targets.every(i => s.people[i]?.life === 0),"targets");
@@ -224,12 +234,17 @@ function locations(s: Frame) {
   mark(s.discard,trash);
   mark(s.resolving,table);
   s.people.forEach((p,i) => {
-    mark(p.hand,hand(i)); mark(p.equipment,gear(i)); mark(p.storage,stored(i)); mark(p.delays,delay(i));
+    mark(p.fields,attached(i)); mark(p.hand,hand(i)); mark(p.equipment,gear(i)); mark(p.storage,stored(i)); mark(p.delays,delay(i));
   });
   return board;
 }
 
-const category = (z: number) => z < 3 ? z : 3 + (z-3)%4;
+const category = (z: number) => z < 3 ? z : z>=43 ? 7 : 3 + (z-3)%4;
+function permitsPile(s:Frame,z:number,id:number) {
+  const p=s.people[z-43];
+  return p && (["msgs-263-classic","msgs-3990-classic","msgs-3998-classic"].includes(p.general) ||
+    p.general!=="msgs-3776-classic" && catalog[id][2]===1 && s.people.some(t=>t.general==="msgs-3776-classic"));
+}
 function checkTransfers(before: Frame, next: Frame, c: Command) {
   const n = before.people.length;
   const deal = before.prompt === 1 && next.prompt !== 1;
@@ -253,7 +268,9 @@ function checkTransfers(before: Frame, next: Frame, c: Command) {
   for (const m of next.transfers) {
     const recovery=m.src===trash && category(m.dst)===3;
     requireRule(natural(m.id) && natural(m.dst) && board[m.id] === m.src &&
-      m.src !== m.dst && m.dst < 3+4*n && (recovery || rule("path",category(m.src),category(m.dst))),
+      m.src !== m.dst && (m.src>=43 ? (m.dst===trash || m.dst===table) && permitsPile(before,m.src,m.id) :
+        m.dst>=43 ? m.src===table && permitsPile(before,m.dst,m.id) :
+        m.dst < 3+4*n && (recovery || rule("path",category(m.src),category(m.dst)))),
       "move " + m.id + " from " + m.src + " to " + m.dst);
     requireRule(!m.bottom || m.src === table && m.dst === deck,"return to deck bottom");
     if (m.src === trash) {
@@ -311,7 +328,7 @@ function checkDeaths(s:Frame,t:Frame) {
       !victims.slice(0,i+1).includes(credit)),"dead source");
     if (result) for (let j=start;j<t.transfers.length;j++) {
       const m = t.transfers[j];
-      requireRule(m.dst===trash && (m.src===table || (hand(victim)<=m.src && m.src<=stored(victim))),"late transfer");
+      requireRule(m.dst===trash && (m.src===table || m.src===attached(victim) || (hand(victim)<=m.src && m.src<=stored(victim))),"late transfer");
     }
     const k = credit ?? s.people.length;
     const award = rule("reward",result,s.people[k]?.role ?? 4,s.people[victim].role);
@@ -433,6 +450,9 @@ export function certify(before: Frame, next: Frame, c: Command) {
   const dealing = before.prompt === 1 && next.prompt !== 1;
   for (let i=0;i<before.people.length;i++) {
     const p = before.people[i], q = next.people[i];
+    requireRule(p.awakened ? q.awakened && q.general==="msgs-263-classic" :
+      !q.awakened || (q.general==="msgs-263-classic" && p.general===q.general &&
+        p.fields.length>=3 && q.changes.some(d=>d.kind===3 && d.amount===1)),"awakening");
     let current: Vitals = p;
     if (dealing) {
       requireRule(p.life === 0 && (q.base === 3 || q.base === 4),"draft health");

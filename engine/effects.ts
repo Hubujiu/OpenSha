@@ -1,3 +1,6 @@
+import {xyStep,xyResult,xyTrick} from "./abilities/xi-yang.ts";
+import {lcStep} from "./abilities/li-cheng.ts";
+import {dzStep,dzBefore} from "./abilities/du-zhong.ts";
 import {caoStep} from "./abilities/cao-pilot.ts";
 import {caiStep} from "./abilities/cai-pilot.ts";
 import {resolvePang} from "./abilities/pang-pilot.ts";
@@ -119,7 +122,11 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "bus": runFrame(g,e.frame); break;
     case "closeDrink": if (g.turn.pending) spend(g,"fizzle"); break;
     case "targetCheck": recordTarget(g,e.use); break;
+    case "xy": xyStep(g,e); break;
+    case "lc": lcStep(g,e); break;
+    case "dz": dzStep(g,e); break;
     case "time":
+      if(e.point===useTimings[5])xyTrick(g,e.use);
       if (e.point === useTimings[3] && g.stack.some(x=>x.kind === "target" && x.use === e.use))
         g.stack.push({kind:"targetCheck",use:e.use});
       trace(g, { point: e.point, actor: e.use.actor, target: e.use.target, card: e.use.card, as: e.use.as });
@@ -133,7 +140,9 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "judgeStart": startJudge(g, e.judge); break;
     case "replaceJudge": replaceJudge(g, e.judge, e.revealed, e.seats); break;
     case "swapJudge": swapJudge(g, e); break;
-    case "judgeResult": judgeResult(g, e.judge, e.revealed); break;
+    case "judgeResult":
+      if(e.judge.reason==="筹策")xyResult(g,e.judge.actor,e.revealed);
+      judgeResult(g, e.judge, e.revealed); break;
     case "transfer": transfer(g, e.use); break;
     case "target": beginTarget(g, e.use); break;
     case "validate": validateTarget(g, e.use); break;
@@ -154,6 +163,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "applyDamage":
       if(!e.accepted && ((g.contest && blockHit(g,e.hit)) ||
         (g.scenario.training && transferWound(g,e.hit))))break;
+      if(!e.accepted && dzBefore(g,e.hit))break;
       damage(g,e.hit);
       break;
     case "loseHp":

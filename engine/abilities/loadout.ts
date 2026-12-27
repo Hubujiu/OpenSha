@@ -5,6 +5,7 @@ import type { Game,Player } from "../model.ts";
 type Bearer = Pick<Player,"general"|"concealed"|"spent"|"silenced"|"benefit"|"resent"|"hp"|"seized"|"withheld"|"breaches"|
   "pressure"|"finalBlow">;
 const grants = [
+  ["msgs-263-classic/sk-265","msgs-263-classic/sk-273"],
   ["拜印","极略"],["志继","观星"],["魂姿","英姿"],["魂姿","英魂"],["若愚","激将"],["凿险","急袭"],["鸿举","清侧"],["破势","怀柔"],
 ] as const;
 const none:readonly string[]=Object.freeze([]);

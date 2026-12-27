@@ -38,12 +38,14 @@ structure Person where
   general : String
   slots : List String
   edits : List Status.Change
+  fields : List Nat := []
+  awakened : Bool := false
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
 namespace Person
 def flags (p : Person) := p.status.linked || p.status.faceDown || p.status.shield != 0
 def privateCards (p : Person) := p.hand ++ p.equipment ++ p.storage
-def owned (p : Person) := p.privateCards ++ p.delays
+def owned (p : Person) := p.privateCards ++ p.delays ++ p.fields
 def alive (p : Person) := p.life != 2
 def vitals (p : Person) : Health.Vitals := ⟨p.hp,p.cap,p.life⟩
 
@@ -227,8 +229,13 @@ def rulesView (s : Frame) : Ruleset.View :=
 
 /-- At least one card for the mandatory identity discard. This keeps
 the last-hand reaction out of the countdown. No cap is applied to damage. -/
+def pileBonus (s : Frame) : Nat :=
+  match s.people[s.actor]? with
+    | some p => if p.general == "msgs-263-classic" then p.fields.length else 0
+    | none => 0
+
 def baseAllowance (s : Frame) : Int :=
-  let base := s.activeHP.toNat
+  let base := s.activeHP.toNat + s.pileBonus
   if s.book.any (·.point == "@handLimit") then
     let e := Ruleset.Signal.mk "@handLimit" s.actor none "" "" base none
     Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length) s.rulesView e ⟨1,65535⟩ base
@@ -243,8 +250,15 @@ def handGate (s : Frame) (point : String) (id : Nat) (initial : Bool) :=
       ⟨0,1⟩ initial.toNat = 1)
   else initial
 
-def exempt (s : Frame) (id : Nat) := s.handGate "@ignoredHand" id false
-def removable (s : Frame) (id : Nat) := !s.exempt id && s.handGate "@discardable" id true
+def exempt (s : Frame) (id : Nat) :=
+  (s.flags.contains ("andong/" ++ toString s.actor) && (Deck.card id).suit == 1) ||
+  s.handGate "@ignoredHand" id false
+
+def jilei (s : Frame) (id : Nat) :=
+  let cat := ["basic","trick","trick","equipment"][(Deck.card id).family]?.getD ""
+  s.flags.contains ("msgs-4084-classic/sk-4086/" ++ toString s.turn ++ "/" ++ toString s.actor ++ "/" ++ cat)
+
+def removable (s : Frame) (id : Nat) := !s.exempt id && s.handGate "@discardable" id true && !s.jilei id
 def choices (s : Frame) := s.activeHand.filter s.removable
 
 /-- Exempt cards do not count towards excess. Protected cards count,

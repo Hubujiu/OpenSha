@@ -152,7 +152,7 @@ export type Timing = typeof ruleTimings[number];
 export type Trace = { point: Timing; actor: Seat; target?: Seat | null; card?: CardId; as?: string;
   amount?: number; nature?: Nature };
 export type Option = { label: string; card?: CardId; target?: Seat; cell?:number; priority?: number; steps: Effect[] };
-export type Judge = { actor: Seat; reason: "delay" | "武魂" | "悲歌" | "双雄" | "屯田" | "八卦阵" | "洛神" | "铁骑" | "刚烈" | "暴虐" | "雷击";
+export type Judge = { actor: Seat; reason: "筹策" | "delay" | "武魂" | "悲歌" | "双雄" | "屯田" | "八卦阵" | "洛神" | "铁骑" | "刚烈" | "暴虐" | "雷击";
   use?: Use; attack?: Attack; source?: Seat; assist?: Assist };
 export type Attack = { kind: "attack"; source: Seat; target: Seat; card: CardId; damage: number; nature: Nature;
   ignoreArmor?: boolean; needed?: number; helpOffered?: boolean; as?: string; materials?: CardId[] };
@@ -243,6 +243,9 @@ export type Effect =
   | { kind: "bequeath"; actor: Seat; left: number; ids?: CardId[] }
   | import("./abilities/loyalty-window.ts").LoyaltyEffect
   | import("./abilities/pilot-windows.ts").PilotEffect
+  | import("./abilities/li-cheng.ts").LCStep
+  | import("./abilities/xi-yang.ts").XYStep
+  | import("./abilities/du-zhong.ts").DZStep
   | import("./abilities/sima-pilot.ts").SimaChoice
   | import("./abilities/pang-pilot.ts").DeathChoice
   | import("./abilities/cai-pilot.ts").CaiStep
@@ -283,7 +286,7 @@ export type DamageEffect = {
 export type EventData =
   | { type: "turn" | "death" | "dying" | "selected" | "penalty"; actor: Seat }
   | { type: "skill"; actor: Seat; name: string;
-      origin?:{versionKey:string;skillId:string;sourceId:"printed";branchId:string} }
+      origin?:{versionKey:string;skillId:string;sourceId:"printed"|"sk-265";branchId:string} }
   | { type: "take"; actor: Seat; target: Seat; card: CardId | null; obtain: boolean }
   | { type: "judge"; actor: Seat; name: string; card: CardId }
   | { type: "phase" | "skip"; actor: Seat; phase: Phase }
@@ -302,6 +305,9 @@ export type GameEvent = EventData & { seq: number; turn: number };
 export interface Game {
   loyalty?:import("./abilities/loyalty-window.ts").LoyaltyState;
   commandHero?:import("./abilities/msgs-3670.ts").Command;
+  duReward?:{owner:number;holder:number;cards:readonly number[]};
+  xi3956?:import("./abilities/msgs-3956.ts").XiState;
+  lcTraps?:readonly {actor:number;card:number;name:string}[];
   cai?:import("./abilities/msgs-3807.ts").Cai3807;
   feint3833?:{actor:number;target:number;turn:number;depth:number};
   rongResult?:{target:number;branch:string};

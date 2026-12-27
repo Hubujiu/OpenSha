@@ -1,3 +1,6 @@
+import {xyOpen} from "./abilities/xi-yang.ts";
+import {phaseLC,damageLC} from "./abilities/li-cheng.ts";
+import {dzPhase} from "./abilities/du-zhong.ts";
 import {caoWindow} from "./abilities/cao-pilot.ts";
 import {askCai,caiStep} from "./abilities/cai-pilot.ts";
 import {offerJun} from "./abilities/sima-pilot.ts";
@@ -159,6 +162,8 @@ function enter(g: Game, phase: Phase, checked = false) {
   }
   if(phase==="draw" && g.scenario.training && has(p,"七星"))g.stack.push(matchCards(actor,"七星"));
   g.stack.push({ kind: "phaseBody", phase });
+  dzPhase(g,phase);
+  if(phase==="prepare" && g.turn.number===1)xyOpen(g);
   trace(g, { point: phase, actor });
   if(g.contest) contestPhase(g,p);
   if(g.scenario.training){
@@ -219,6 +224,8 @@ function advance(g: Game) {
     if (++depth > 10000) throw new Error("Runaway effect loop");
     if(g.stack.at(-1)?.kind==="rescue")askCai(g);
     if(!g.prompt && (g.feint3833 || g.stack.at(-1)?.kind==="phaseBody"))caoWindow(g);
+    if(!g.prompt && g.stack.at(-1)?.kind==="afterDamage")damageLC(g);
+    if(!g.prompt && g.stack.at(-1)?.kind==="phaseBody")phaseLC(g);
     if(g.prompt)break;
     const e = g.stack.pop();
     if (!e) throw new Error("Missing continuation");
@@ -293,6 +300,7 @@ function fork(g: Game): Game {
     ...(g.disarms?{disarms:[]}:{}),
     ...(g.loyalty?{loyalty:{window:{...g.loyalty.window},ban:{...g.loyalty.ban,cards:g.loyalty.ban.cards.slice()},
       pending:g.loyalty.pending.map(r=>({...r,targets:r.targets.slice(),responses:r.responses.slice(),invalid:r.invalid.slice()}))}}:{}),
+    ...(g.xi3956?{xi3956:{...g.xi3956}}:{}),
     ...(g.cai?{cai:{...g.cai,...(g.cai.pending?{pending:{...g.cai.pending}}:{}),
       ...(g.cai.memory?{memory:{...g.cai.memory,names:g.cai.memory.names.slice()}}:{})}}:{}),
     ...(g.commandHero?{commandHero:{...g.commandHero,...(g.commandHero.shown?{shown:{...g.commandHero.shown}}:{})}}:{}),

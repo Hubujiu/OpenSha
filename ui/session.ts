@@ -94,9 +94,10 @@ export function draftBots(m: Match) {
 }
 
 export function startTable(index: number, seed: number,opener=0) {
-  const ranked=enableHeroPilot && String(pilotVersion)===cai3807.versionKey;
+  const forCheng=String(pilotVersion)==="msgs-3998-classic";
+  const ranked=enableHeroPilot && (forCheng || String(pilotVersion)===cai3807.versionKey);
   if(ranked && layouts[index]?.contest==="pairs" && localRulePack!==undefined)throw Error("S12 requires standard rules");
-  const game=ranked && layouts[index]?.contest==="pairs" ? rankedPilot() :
+  const game=ranked && layouts[index]?.contest==="pairs" ? rankedPilot(forCheng) :
     enableHeroPilot && index===1 ? pilotIdentity(5,pilotVersion,localRulePack) : layouts[index];
   if(opener && game.contest!=="auction")throw new Error("Unexpected bid");
   return draftBots(newMatch(opener?contest("auction",localRulePack,opener):game, seed));

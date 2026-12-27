@@ -1,4 +1,4 @@
-import {s12Pool,isS12} from "./s12.ts";
+import {seasonPool,isS12} from "./s12.ts";
 import { rule } from "../vm.ts";
 import type { Game, Action } from "../model.ts";
 import { lifeCode } from "../codes.ts";
@@ -69,7 +69,7 @@ export function checkContest(g:Game) {
     insist(c.benches[s].length<=plan.bench && (!c.entering[s] || p.life==="dead"),"reserves");
     if(!g.draft) insist(p.general && !!p.partner===plan.partner,"formation");
     for(const h of [p.general,p.partner,c.entering[s],...c.benches[s]]) if(h) {
-      const allowed=isS12(g.scenario)?s12Pool.some(row=>row.name===h.name && row.versionKey===h.versionKey &&
+      const allowed=isS12(g.scenario)?seasonPool(g.scenario).some(row=>row.name===h.name && row.versionKey===h.versionKey &&
         row.hp===h.hp && row.faction===h.faction && row.gender===h.gender && row.skills.length===h.skills.length &&
         row.skills.every((key,i)=>key===h.skills[i])):validNames.has(h.name);
       insist(allowed && !names.has(h.name),"unknown or duplicate general");
