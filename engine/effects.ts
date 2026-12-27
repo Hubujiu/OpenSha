@@ -7,6 +7,7 @@ import {mouCaoStep,mouCaoBefore} from "./abilities/h4b-mou-cao.ts";
 import {zhenStep} from "./abilities/h4b-zhen.ts";
 import {chunStep} from "./abilities/h4b-chun.ts";
 import {haoStep} from "./abilities/h4b-hao.ts";
+import {xiaStep as mouXiaStep} from "./abilities/h4b-xia.ts";
 import {offerMao} from "./abilities/msgs-2828.ts";
 import {h4Step} from "./abilities/h4-pilot.ts";
 import {sunAnswer} from "./abilities/h108a.ts";
@@ -128,6 +129,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "zhen":zhenStep(g,e);break;
     case "chun":chunStep(g,e);break;
     case "hao":haoStep(g,e);break;
+    case "xia":mouXiaStep(g,e);break;
     case "payment": payment(g,e);break;
     case "ability": runTalent(g,e);break;
     case "trait":resolveTrait(g,e);break;

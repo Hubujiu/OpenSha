@@ -4,6 +4,7 @@ import {mouCaoMatches} from "./abilities/h4b-mou-cao-check.ts";
 import {zhenMatches} from "./abilities/h4b-zhen-check.ts";
 import {chunMatches} from "./abilities/h4b-chun-check.ts";
 import {haoMatches} from "./abilities/h4b-hao-check.ts";
+import {xiaMatches} from "./abilities/h4b-xia-check.ts";
 import {encodeAim} from "./abilities/raid-window.ts";
 import {receiptCards} from "./abilities/loyalty-window.ts";
 import { beginUse, carried, legalDelay, recognized } from "./conversions.ts";
@@ -39,7 +40,7 @@ export function project(g: Game) {
      q?.kind === "borrow" && q.actor === g.turn.seat) ? 2 : 0;
   const followUps = q?.kind === "pick" ? q.options.flatMap((opt,i) =>
     opt.steps.some(e=>e.kind==="guo" && e.stage==="use" && e.action?.type==="play" &&
-      cardTag(command(e.action))===1 || e.kind === "launch" && e.use.actor === g.turn.seat || e.kind==="chun"&&e.stage==="slash"&&e.actor===g.turn.seat ||
+      cardTag(command(e.action))===1 || e.kind === "launch" && e.use.actor === g.turn.seat || e.kind==="chun"&&e.stage==="slash"&&e.actor===g.turn.seat || e.kind==="xia"&&e.stage==="slash"&&e.actor===g.turn.seat ||
       e.kind==="cao" && e.stage==="slash" && e.actor===g.turn.seat ||
       e.kind==="cai" && e.stage==="commit" && e.action.type==="play" &&
         e.action.actor===g.turn.seat && ["杀","火杀","雷杀"].includes(e.action.as??"")) ? [i] : []) : [];
@@ -98,10 +99,15 @@ export function project(g: Game) {
       haoReceipts:g.haoReceipts??[],
       haoCost:first?.kind==="hao"&&first.stage==="pay"?first.count:0,
       haoPicked:first?.kind==="hao"&&first.stage==="pay"?first.selected.slice(0,-1):[],
+      xiaMask:g.xia?.mask??0,xiaNext:g.xia?.next??0,xiaPrev:(g.xia?.previous??-1)+1,
+      xiaHarm:g.turn.xiaHarm??0,xiaHits:g.xiaHits??[],
+      xiaSkips:g.xia?g.turn.skipped.map(p=>phases.indexOf(p)):[],
+      xiaMenus:first?.kind==="xia"&&q?.kind==="pick"?q.options.flatMap(o=>{const e=o.steps[0];return e?.kind==="xia"&&e.stage==="plan"?[e.mask]:e?.kind==="xia"&&e.stage==="slash"?[e.target*3+e.face]:[]}):[],
       yizan:g.h108c?.uses??0,longyuan:g.h108c?.awake??false,
       returns:g.guo?.use?[g.guo.use.card]:returns,
       pangCost:death?.target==null?0:death.cost+1,
-      tag:first?.kind==="mouCao"?"mou-"+first.stage:
+      tag:first?.kind==="xia"?(first.stage==="plan"?"xiaPlan":first.stage==="slash"?"xiaSlash":"xiaRecover"):
+        first?.kind==="mouCao"?"mou-"+first.stage:
         first?.kind==="zhen"?(first.stage==="choose"?"zhenChoose":"zhenShow"):
         first?.kind==="chun"?(first.stage==="pay"?"chunPay":"chunSlash"):
         first?.kind==="hao"?(first.stage==="choose"?"haoChoose":"haoPay"):
@@ -167,6 +173,7 @@ const kejiOwners = new Set<string>(roster.filter(h=>h.skills.some(name=>name ===
 const canSkip = (s:Frame) => kejiOwners.has(s.people[s.actor]?.general) && !s.flags.includes("usedAttack");
 export function checkOpening(s: Frame) {
   requireRule(!s.pilot.mouReady&&!s.pilot.mouMarks&&!s.pilot.mouTickets.length,"initial Mou Cao ledger");
+  requireRule(!s.pilot.xiaMask&&!s.pilot.xiaHarm&&!s.pilot.xiaHits.length,"initial Xia ledger");
   requireRule(!s.pilot.zhenExempt.length&&!s.pilot.zhenRemaining.length,"initial Zhen Ji ledger");
   requireRule(s.pilot.chunLost===0&&s.pilot.chunCost===0&&!s.pilot.chunPicked.length&&!s.pilot.chunTargets.length,"initial Cao Chun ledger");
   requireRule(!s.pilot.haoOrders.length&&!s.pilot.haoReceipts.length&&!s.pilot.haoPicked.length&&s.pilot.haoCost===0,"initial Hao Zhao ledger");
@@ -672,6 +679,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
   requireRule(zhenMatches(before,next,c),"Mou Zhen Ji reveal/exempt ledger");
   requireRule(chunMatches(before,next,c),"classic Cao Chun ledger");
   requireRule(haoMatches(before,next,c),"classic Hao Zhao order ledger");
+  requireRule(xiaMatches(before,next,c),"Mou Xiahou Yuan phase/damage ledger");
   requireRule(scheduled(before,next),"phase or turn ledger");
   checkTransfers(before,next,c);
 }

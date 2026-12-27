@@ -118,6 +118,10 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
   }
   if (!amount) return;
   updateVitals(g,p,"damage",amount);
+  if(g.scenario.identity&&g.players.some(t=>t.general?.versionKey==="msgs-14396-classic")){
+    (g.xiaHits??=[]).push({source:e.source,target:p.seat,amount,turn:g.turn.number,index:g.changes[p.seat].length-1});
+    if(e.source===g.turn.seat&&g.players[e.source].general?.versionKey==="msgs-14396-classic")g.turn.xiaHarm=(g.turn.xiaHarm??0)+amount;
+  }
   let mouTicket:number|undefined;
   if(g.scenario.identity&&g.players.some(t=>t.general?.versionKey==="msgs-4647-classic")){
     const index=g.changes[p.seat].length-1;

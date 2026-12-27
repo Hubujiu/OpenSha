@@ -102,6 +102,7 @@ export interface Player {
 }
 
 export interface Turn {
+  xiaHarm?:number;
   anchor: Seat;
   number: number;
   round: number;
@@ -201,6 +202,7 @@ export type Reply = Extract<Action, { type: "respond" }>;
 
 import type {H4Step} from "./abilities/h4-pilot.ts";
 
+import type {XiaStep} from "./abilities/h4b-xia.ts";
 import type {MouTicket,MouConsume,MouDamage} from "./abilities/h4b-mou-cao-binding.ts";
 import type {MouCaoStep} from "./abilities/h4b-mou-cao.ts";
 import type {ZhenStep} from "./abilities/h4b-zhen.ts";
@@ -210,6 +212,7 @@ export type Effect =
   | import("./abilities/zhou-classic.ts").ZhouClassicStep
   | import("./abilities/caoang.ts").CaoAngStep
   | import("./abilities/xia-closing-pilot.ts").XiaStep
+  | XiaStep
   | MouCaoStep
   | ZhenStep
   | import("./abilities/kuai.ts").H4B2Step
@@ -337,6 +340,7 @@ export type EventData =
 
 export type GameEvent = EventData & { seq: number; turn: number };
 
+import type {XiaState,XiaHit} from "./abilities/h4b-xia-binding.ts";
 export interface Game {
   mouTickets?:readonly MouTicket[];
   mouCreated?:MouTicket[];
@@ -344,6 +348,8 @@ export interface Game {
   mouDamage?:MouDamage[];
   qingBatch?:import("./abilities/discard-budget.ts").ClosingBatch;
   qingLedger?:import("./abilities/discard-budget.ts").RoundLedger;
+  xia?:XiaState;
+  xiaHits?:XiaHit[];
   mao?:import("./abilities/msgs-2828.ts").MaoState;
   h109c?:import("./abilities/ma-gift.ts").Mark;
   h108c?:import("./abilities/h108c.ts").State;
