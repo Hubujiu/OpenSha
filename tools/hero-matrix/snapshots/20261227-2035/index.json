@@ -1,0 +1,396 @@
+{
+  "summary": {
+    "versions": 1010,
+    "pageGroups": 771,
+    "byClaim": {
+      "claimed-batch-02": 13,
+      "claimed-batch-03": 16,
+      "claimed-batch-04": 6,
+      "claimed-batch-05": 6,
+      "claimed-batch-06": 6,
+      "claimed-batch-07": 10,
+      "claimed-batch-08": 9,
+      "claimed-batch-09": 9,
+      "claimed-pilot": 9,
+      "reserved-existing": 279,
+      "reserved-running": 75,
+      "transfer-pending": 572
+    },
+    "productionRecords": 69,
+    "conflictingRecords": 0,
+    "notInSnapshot": 941,
+    "independentModuleTestCi": 69,
+    "identitySourceListed": 55,
+    "identitySharedPilot": 7,
+    "identityIsolatedPilot": 12,
+    "identityExplicitEventAllSkills": 5,
+    "rankedHistoricalPool": 4,
+    "rankedSeasonListed": 1,
+    "rankedTrial": 5,
+    "rankedExplicitEventAllSkills": 5,
+    "portraitCandidateHash": 21,
+    "voiceScriptVersions": 69,
+    "voiceRecordingRefs": 34,
+    "voiceIndexedRepoFiles": 0,
+    "finalPass": 0,
+    "finalDeferred": 0,
+    "newPageCandidates": 213,
+    "newVersionCandidates": 264,
+    "IConsumptionCandidates": 48,
+    "reuseGroups": 7
+  },
+  "blocked": {
+    "protected-group": 354,
+    "already-claimed-or-mixed": 84,
+    "handoff-not-confirmed": 86,
+    "special-review": 34
+  },
+  "roster": {
+    "ref": "652d260c9bfb6eba0025252cb92d8f1200549317",
+    "sha256": "a8dfb95a3f1cccd03db4fc64c4e94986b92251dee2d4de57e07d972f47f4a741"
+  },
+  "handoff": {
+    "ref": "8952f523a855cb50f525bff40b2f9e2c65ae4ec0",
+    "sha256": "e8cca840089138e0bde016b593f53090d0e2fbcd88bd4d61b1938c3463d17f99"
+  },
+  "sources": [
+    {
+      "pr": 21,
+      "head": "d499d2b3b947f74f5b10d27b0aa5f228f888cbce",
+      "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+      "kind": "production",
+      "ci": [
+        {
+          "id": 52095590684,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "records": 3
+    },
+    {
+      "pr": 22,
+      "head": "1e0637dd43d88f329f368b3306595fe83c055318",
+      "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+      "kind": "production",
+      "ci": [
+        {
+          "id": 52095626693,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "records": 3
+    },
+    {
+      "pr": 24,
+      "head": "b781e819fc28a64cce43bfcbaeff01d0b55595b7",
+      "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+      "kind": "identity",
+      "ci": [
+        {
+          "id": 52108181053,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "records": 13
+    },
+    {
+      "pr": 25,
+      "head": "6380af2e1aaca3d89473e356df026f8c4307fb77",
+      "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+      "kind": "production",
+      "ci": [
+        {
+          "id": 52099606500,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "records": 5
+    },
+    {
+      "pr": 26,
+      "head": "796b72809fdaecff1f12bea1af8e78d3c1aef40a",
+      "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+      "kind": "production",
+      "ci": [
+        {
+          "id": 52099717310,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "records": 5
+    },
+    {
+      "pr": 27,
+      "head": "a5bf4c04be5fe1e7fb0e926d50dbd54a9d6fb6ef",
+      "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+      "kind": "production",
+      "ci": [
+        {
+          "id": 52100998328,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "records": 5
+    },
+    {
+      "pr": 28,
+      "head": "cf27e72cb778028217f6db4c86c15286afac6d9d",
+      "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+      "kind": "production",
+      "ci": [
+        {
+          "id": 52102107312,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "records": 5
+    },
+    {
+      "pr": 29,
+      "head": "755cc4de8ab98e3cd943f3c15b0af39bd681fef8",
+      "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+      "kind": "production",
+      "ci": [
+        {
+          "id": 52102368531,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "records": 3
+    },
+    {
+      "pr": 30,
+      "head": "21467c7f63c2ff3f196d0d9ba4231ee84a2681bf",
+      "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+      "kind": "production",
+      "ci": [
+        {
+          "id": 52103584916,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "records": 3
+    },
+    {
+      "pr": 31,
+      "head": "4bc3e8edfd0c631a1c74b498fb0a77a642a20546",
+      "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+      "kind": "production",
+      "ci": [
+        {
+          "id": 52103768018,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "records": 6
+    },
+    {
+      "pr": 32,
+      "head": "3310f399566ce2fe2d9dbd30a82f58c983066793",
+      "base": "9aaa6ab41e8f95c5957202c3dc7a7df88b37d2e2",
+      "kind": "activity",
+      "ci": [
+        {
+          "id": 52105840267,
+          "status": "completed",
+          "conclusion": "success",
+          "event": "workflow_dispatch"
+        }
+      ],
+      "records": 5
+    },
+    {
+      "pr": 33,
+      "head": "adad37db60913b5346fc26fb655be478e8365845",
+      "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+      "kind": "production",
+      "ci": [
+        {
+          "id": 52104963773,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "records": 3
+    },
+    {
+      "pr": 34,
+      "head": "3c812128e3a6da04fef90173154931fc99cc9aee",
+      "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+      "kind": "production",
+      "ci": [
+        {
+          "id": 52105212451,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "records": 3
+    },
+    {
+      "pr": 35,
+      "head": "5fafc7ff4ceba943a8f31b3b57abfb00559796b4",
+      "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+      "kind": "production",
+      "ci": [
+        {
+          "id": 52105345326,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "records": 6
+    },
+    {
+      "pr": 36,
+      "head": "911bde4068864382dd7060c17b2a655bc264d0cb",
+      "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+      "kind": "production",
+      "ci": [
+        {
+          "id": 52106533425,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "records": 3
+    },
+    {
+      "pr": 37,
+      "head": "c962f6d39e308c6dacb9a1e711a7cf9bf022eaec",
+      "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+      "kind": "production",
+      "ci": [
+        {
+          "id": 52108262422,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "records": 6
+    },
+    {
+      "pr": 38,
+      "head": "5d476da1b0bc895c717b1c429d7a0ebdea9c3875",
+      "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+      "kind": "production",
+      "ci": [
+        {
+          "id": 52106936261,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "records": 6
+    },
+    {
+      "pr": 39,
+      "head": "99757f68af0ad2ab1328373d5f368739e39418b5",
+      "base": "bfa0dfdb88659a2d2582fd0920d692b18dd24944",
+      "kind": "ranked",
+      "ci": [
+        {
+          "id": 52108071634,
+          "status": "completed",
+          "conclusion": "success",
+          "event": "workflow_dispatch"
+        }
+      ],
+      "records": 4
+    },
+    {
+      "pr": 40,
+      "head": "b7ac5047c9f04f80c84da2309c3824680e59c969",
+      "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+      "kind": "production",
+      "ci": [
+        {
+          "id": 52108338189,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "records": 9
+    },
+    {
+      "pr": 42,
+      "head": "e52910d2c9d97b9949ca24610c671cbd10d57b5a",
+      "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+      "kind": "production",
+      "ci": [
+        {
+          "id": 52108786257,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "records": 14
+    }
+  ],
+  "gateState": "not-supplied",
+  "generatedBy": "tools/hero-matrix/index.mjs",
+  "snapshot": "2026-12-27 20:35 Asia/Shanghai; pinned heads, not a live progress figure",
+  "columns": [
+    "versionKey",
+    "unitKey",
+    "name",
+    "lane",
+    "claim",
+    "delivery",
+    "independent",
+    "identityEligibility",
+    "identitySharedPilots",
+    "identityIsolatedPilots",
+    "rankedEligibility",
+    "rankedTrials",
+    "final",
+    "nextIndex"
+  ],
+  "nextDictionary": [
+    "I-consume-version-module;identity-record-each-skill-event;independent-final-receipt;portrait-files-visual-rights;verify-target-ranked-season;voice-files-playback-listen-rights",
+    "I-consume-version-module;independent-final-receipt;portrait-files-visual-rights;verify-target-ranked-season;voice-files-playback-listen-rights",
+    "I-consume-version-module;independent-final-receipt;portrait-files-visual-rights;voice-files-playback-listen-rights",
+    "fill-profile-fields;independent-final-receipt;portrait-files-visual-rights;verify-target-ranked-season;voice-files-playback-listen-rights",
+    "identity-record-each-skill-event;independent-final-receipt;portrait-files-visual-rights;verify-skill-source-revision;verify-target-ranked-season;voice-files-playback-listen-rights",
+    "identity-record-each-skill-event;independent-final-receipt;portrait-files-visual-rights;verify-target-ranked-season;voice-files-playback-listen-rights",
+    "independent-final-receipt;portrait-files-visual-rights;verify-target-ranked-season;voice-files-playback-listen-rights",
+    "independent-final-receipt;portrait-files-visual-rights;voice-files-playback-listen-rights",
+    "lookup-delivery;verify-mode-eligibility;independent-skills;identity/ranked-individual-match;portrait-and-rights;voice-and-rights;independent-receipt"
+  ],
+  "rowFiles": [
+    "tools/hero-matrix/snapshots/20261227-2035/versions-1.json",
+    "tools/hero-matrix/snapshots/20261227-2035/versions-2.json",
+    "tools/hero-matrix/snapshots/20261227-2035/versions-3.json",
+    "tools/hero-matrix/snapshots/20261227-2035/versions-4.json",
+    "tools/hero-matrix/snapshots/20261227-2035/versions-5.json"
+  ],
+  "detailFiles": [
+    "tools/hero-matrix/snapshots/20261227-2035/delivery-details-1.json",
+    "tools/hero-matrix/snapshots/20261227-2035/delivery-details-2.json",
+    "tools/hero-matrix/snapshots/20261227-2035/delivery-details-3.json",
+    "tools/hero-matrix/snapshots/20261227-2035/delivery-details-4.json",
+    "tools/hero-matrix/snapshots/20261227-2035/delivery-details-5.json",
+    "tools/hero-matrix/snapshots/20261227-2035/delivery-details-6.json"
+  ],
+  "qualificationQueue": "tools/hero-matrix/snapshots/20261227-2035/qualification-queue.json",
+  "integrationCandidates": "tools/hero-matrix/snapshots/20261227-2035/integration-candidates.json",
+  "sourceManifest": "tools/hero-matrix/snapshots/20261227-2035/manifest.json",
+  "uniqueReuseVersionSets": 4,
+  "limits": [
+    "Source listing is not login/game eligibility approval.",
+    "Historical ranked trial is not current season eligibility.",
+    "Explicit public event coverage is not per-branch playback or formal acceptance.",
+    "Rows not in snapshot are unknown: protected/claimed/unclaimed are not evidence of unfinished skill implementation.",
+    "Qualification queue requires live recheck of ledger, handoff and complete page groups; never automatically claim."
+  ]
+}
