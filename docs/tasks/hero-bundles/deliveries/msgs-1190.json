@@ -1,0 +1,220 @@
+{
+  "unit_key": "msgs-1190",
+  "owner": "H3",
+  "batch": "C21",
+  "claim": "aed1d85ee7b5bc8393338bc1431672cbcb880210",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "versionKey": "msgs-1190-classic",
+  "name": "SP贾诩",
+  "version": "经典",
+  "sex": "男",
+  "faction": "魏",
+  "hp": 3,
+  "maxHp": 3,
+  "source": "https://wiki.biligame.com/msgs/SP贾诩",
+  "revision": 41674,
+  "modesOnPage": [
+    "身份",
+    "欢乐"
+  ],
+  "excludedModes": [
+    "国战"
+  ],
+  "history": "贾诩字文和，武威姑臧人。曹操问及继嗣，他沉默了好一阵，才提起袁绍和刘表父子的往事。两家的旧事已经把话说尽，贾诩没有再点出一个人名。曹丕即位后，拜他为太尉。",
+  "historySource": "三国志·魏书·贾诩传",
+  "historyUrl": "https://zh.wikisource.org/zh/三國志/卷10",
+  "skills": [
+    {
+      "skillId": "sk-1247",
+      "title": "缜略",
+      "source": "https://wiki.biligame.com/msgs/缜略",
+      "revision": 18915
+    },
+    {
+      "skillId": "sk-1248",
+      "title": "间书",
+      "source": "https://wiki.biligame.com/msgs/间书",
+      "revision": 19747
+    },
+    {
+      "skillId": "sk-1249",
+      "title": "拥嫡",
+      "source": "https://wiki.biligame.com/msgs/拥嫡",
+      "revision": 41821
+    }
+  ],
+  "art": {
+    "reference": "SP贾诩-经典形象.jpg",
+    "filePage": "https://wiki.biligame.com/msgs/文件:SP贾诩-经典形象.jpg",
+    "fileRevision": 2009,
+    "artist": "雪君S",
+    "source": "https://patchwiki.biligame.com/images/msgs/0/09/are8g04v6usyuwews7l2x5suo7h3ugw.jpg",
+    "referenceSha256": "7ebb7e6eba94ff10962b2788f403f5c0160a3a3d5fbc6dafcdb99f48c705e977",
+    "status": "已下载流式复核 SHA-256，与 #19 一致。缺用户提供的可改编素材及改编、分发许可，未转绘或入库。"
+  },
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-1190-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-1190-classic-intro",
+      "subtitle": "且把舆图收起，先说说各营的主事人。",
+      "take": 1,
+      "approved": false,
+      "trigger": "首次公开亮将"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1190-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "counter",
+        "skillId": "sk-1247"
+      },
+      "workOrder": "msgs-1190-classic-sk-1247",
+      "subtitle": "印信齐全，径送中军。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开普通锦囊封锁无懈响应"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1190-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "target",
+        "skillId": "sk-1247"
+      },
+      "workOrder": "msgs-1190-classic-sk-1247",
+      "subtitle": "这封文书，原就递错了门。",
+      "take": 1,
+      "approved": false,
+      "trigger": "已公开的延时锦囊转移被挡，目标预检静默"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1190-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-1248"
+      },
+      "workOrder": "msgs-1190-classic-sk-1248",
+      "subtitle": "只写半句，余下的，留给收信人猜。",
+      "take": 1,
+      "approved": false,
+      "trigger": "黑色手牌已交付，拼点选牌静默"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1190-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-1249"
+      },
+      "workOrder": "msgs-1190-classic-sk-1249",
+      "subtitle": "先替他添一副鞍甲。",
+      "take": 1,
+      "approved": false,
+      "trigger": "受伤后为另一男性增加上限"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1190-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "grant",
+        "skillId": "sk-1249"
+      },
+      "workOrder": "msgs-1190-classic-sk-1249",
+      "subtitle": "既授符节，诸营自当听令。",
+      "take": 1,
+      "approved": false,
+      "trigger": "增加上限且公开授予主公技"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1190-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-1190-classic-death",
+      "subtitle": "书案下那一匣……一并烧了。",
+      "take": 1,
+      "approved": false,
+      "trigger": "确认阵亡"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1190-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-1190-classic-win",
+      "subtitle": "捷报一封足矣，何必写我的名字。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开胜利"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1190-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-1190-classic-loss",
+      "subtitle": "路还在，先保全营中老小。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开战败"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-1190-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-1190-classic-draw",
+      "subtitle": "两家都肯停笔，倒也难得。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开平局"
+    }
+  ],
+  "author": "OpenSha H3 / Codex 原创简介和台本，字幕即逐字台本。",
+  "recording": "声线及录音许可未核，未录制。无独立状态技。仅对已公开提交的事件按序号去重。隐将、取消、拒绝、恢复旧事件静默。",
+  "module": "engine/abilities/msgs-1190.ts",
+  "test": "tests/msgs-1190.test.ts",
+  "lean": "formal/OpenSha/Msgs1190.lean",
+  "rules": "限定技间书按其他两人互异、第二人的攻击范围覆盖受赠者执行。先交牌，拼点双选密封，获胜者依次弃至多两张，平点两人各失去一点体力。拥嫡仅接受 afterDamage 窗口，由可信版本表提供主公技标签。缜略分本人使用普通锦囊及本人被指定延时目标两个过滤器。",
+  "evidence": [
+    "nsh test tests/msgs-1190.test.ts 6/6",
+    "lean formal/OpenSha/Msgs1190.lean 6 个局部命题",
+    "tsc --noEmit"
+  ],
+  "blockers": [
+    "隔离训练局及 JSON 续算已测，正式身份、欢乐选将、旧档兼容及原生平台未验。",
+    "I 需注册版本、缜略锁定属性及公开事件，托管间书密选续步和反应顺序，接入拥嫡上限变更核验及主公技授权查询。",
+    "素材与独立复核待办。"
+  ],
+  "source_verified": "通过",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待核",
+  "skills_tested": "待复核",
+  "integrated": "待制作",
+  "independent_review": "待复核",
+  "integration": false,
+  "approved": false,
+  "evidenceCommit": "30e0b3a83f4c9842b53f7b7ae26f47b6c55a96ea"
+}

@@ -1,0 +1,165 @@
+{
+  "unit_key": "msgs-2768",
+  "owner": "H3",
+  "batch": "C21",
+  "claim": "aed1d85ee7b5bc8393338bc1431672cbcb880210",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "versionKey": "msgs-2768-classic",
+  "name": "文聘",
+  "version": "经典",
+  "sex": "男",
+  "faction": "魏",
+  "hp": 4,
+  "maxHp": 4,
+  "source": "https://wiki.biligame.com/msgs/文聘",
+  "revision": 33803,
+  "modesOnPage": [
+    "身份",
+    "欢乐"
+  ],
+  "excluded": [
+    "国战"
+  ],
+  "history": "文聘字仲业，南阳宛人。刘表曾把荆州北面的防务托给他。刘琮降曹，他却因未能守住故土，迟迟不肯去见曹操。后来他接掌江夏，在水陆交错的边地守了数十年。",
+  "historySource": "三国志·魏书卷十八·文聘传",
+  "historyUrl": "https://zh.wikisource.org/zh-hant/三國志/卷18",
+  "skills": [
+    {
+      "skillId": "sk-2771",
+      "title": "镇卫",
+      "source": "https://wiki.biligame.com/msgs/镇卫/文聘",
+      "revision": 36329,
+      "disambiguation": "同名汇总页 16280 修订 36330 另列机雷白虎，不绑定。",
+      "branches": [
+        "redirect",
+        "hold"
+      ]
+    }
+  ],
+  "module": "engine/abilities/msgs-2768.ts",
+  "test": "tests/msgs-2768.test.ts",
+  "proof": "formal/OpenSha/WenPin2768.lean",
+  "integration": false,
+  "approved": false,
+  "art": {
+    "reference": "文聘-经典形象.jpg",
+    "filePage": "https://wiki.biligame.com/msgs/文件:文聘-经典形象.jpg",
+    "fileRevision": 5078,
+    "artist": "G.G.G.",
+    "source": "https://patchwiki.biligame.com/images/msgs/1/1c/fn937944ia9ec5ewxlsaghh54g3e03z.jpg",
+    "referenceSha256": "dd6190026ab5b08a4492c2397bb3ac1f2f9e64bbadb6cb4cf1a04c11bd0605a8",
+    "status": "流式核对，与交接 SHA-256 一致。未提供可改编素材和分发许可，未转绘或收录。"
+  },
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-2768-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2768-classic-intro",
+      "subtitle": "沿江的烽燧，都试过火了么？",
+      "take": 1,
+      "approved": false,
+      "trigger": "选将结束，首次公开亮相"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2768-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "redirect",
+        "skillId": "sk-2771"
+      },
+      "workOrder": "msgs-2768-classic-sk-2771",
+      "subtitle": "收盾退后，换我来接！",
+      "take": 1,
+      "approved": false,
+      "trigger": "弃牌确认，摸牌并转移目标"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2768-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "hold",
+        "skillId": "sk-2771"
+      },
+      "workOrder": "msgs-2768-classic-sk-2771",
+      "subtitle": "扣下此物，待散鼓再还。",
+      "take": 1,
+      "approved": false,
+      "trigger": "弃牌确认，使牌无效并暂扣"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2768-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2768-classic-death",
+      "subtitle": "把郡印……交给接防的人。",
+      "take": 1,
+      "approved": false,
+      "trigger": "确认阵亡，排除濒死获救"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2768-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2768-classic-win",
+      "subtitle": "放渡船吧，百姓等久了。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开胜方"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2768-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2768-classic-loss",
+      "subtitle": "失了渡口，先护乡民过江。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开负方"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2768-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2768-classic-draw",
+      "subtitle": "各守一岸，今夜免战。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开平局"
+    }
+  ],
+  "recording": "H3 原创台本即逐字字幕。无声线许可，未录音。取消、拒绝、隐藏及恢复旧序号不播。",
+  "rules": "独占模块拦截 commit 后的 targetCheck。手牌装备弃一，严格较低体力且仅一个目标，杀或黑色锦囊含延时。无实体材料及隐匿牌暂不支持。身份用真实出牌栈测试，欢乐仅验证页面标记，叫阵映射待 I 核定。",
+  "evidence": "nsh test tests/msgs-2768.test.ts 6/6，含 JSON 分支重放与死亡清理。lean formal/OpenSha/WenPin2768.lean 局部模型六条命题，非整个引擎证明。",
+  "blockers": [
+    "I 须接选将、授权选择窗口、目标重验，以及在 next 前调用 returnGuarded。暂扣牌须将 zhenwei 回执纳入 attached 账本、牌守恒、终局清理和存档校验。",
+    "未验证多人组合、整局、旧档、原生平台或音画。"
+  ],
+  "source_verified": "待复核",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待核",
+  "skills_tested": "待复核",
+  "integrated": "待制作",
+  "independent_review": "待复核",
+  "evidenceCommit": "30e0b3a83f4c9842b53f7b7ae26f47b6c55a96ea"
+}

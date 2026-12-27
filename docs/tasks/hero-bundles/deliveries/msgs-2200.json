@@ -1,0 +1,203 @@
+{
+  "owner": "H3",
+  "batch": "C21",
+  "claim": "aed1d85ee7b5bc8393338bc1431672cbcb880210",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "version": "经典",
+  "sex": "男",
+  "faction": "魏",
+  "hp": 4,
+  "maxHp": 4,
+  "modesOnPage": [
+    "身份",
+    "欢乐"
+  ],
+  "excluded": [
+    "国战"
+  ],
+  "approved": false,
+  "source_verified": "待复核",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待核",
+  "skills_tested": "待复核",
+  "independent_review": "待复核",
+  "unit_key": "msgs-2200",
+  "versionKey": "msgs-2200-classic",
+  "name": "SP庞德",
+  "source": "https://wiki.biligame.com/msgs/SP庞德",
+  "revision": 41424,
+  "history": "庞德字令明，早年随马腾征战，后来归入曹操麾下。樊城一役，他常骑着一匹白马出阵，关羽军中便以白马将军称他。汉水漫过营垒，庞德退到堤上，箭尽又持刀接战。",
+  "historySource": "三国志·魏书卷十八·庞德传",
+  "historyUrl": "https://zh.wikisource.org/zh-hant/三國志/卷18",
+  "skills": [
+    {
+      "skillId": "sk-2201",
+      "title": "马术",
+      "source": "https://wiki.biligame.com/msgs/马术/SP庞德",
+      "revision": 3805,
+      "disambiguation": "汇总页 364 修订 762"
+    },
+    {
+      "skillId": "sk-2202",
+      "title": "决死",
+      "source": "https://wiki.biligame.com/msgs/决死",
+      "revision": 38767
+    }
+  ],
+  "art": {
+    "author": "天空之城",
+    "source": "https://wiki.biligame.com/msgs/文件:SP庞德-经典形象.jpg",
+    "revision": 3802,
+    "sha256": "51240357bd901f94153884084cec0b1dfc45d2926398d37394ada33b0bb9d80f",
+    "status": "已流式核对。缺可改编素材及分发许可，未制作。"
+  },
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-2200-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "我领前骑，诸位看白马行止。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开登场"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2200-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-2201"
+      },
+      "subtitle": "过了这道浅滩，便到阵前。",
+      "take": 1,
+      "approved": false,
+      "trigger": "马术公开展示预留"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2200-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "slash",
+        "skillId": "sk-2202"
+      },
+      "subtitle": "好刀法，再接一合！",
+      "take": 1,
+      "approved": false,
+      "trigger": "对方弃杀"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2200-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "higher",
+        "skillId": "sk-2202"
+      },
+      "subtitle": "阵脚已乱，收兵整队！",
+      "take": 1,
+      "approved": false,
+      "trigger": "我方体力更高"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2200-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "duel",
+        "skillId": "sk-2202"
+      },
+      "subtitle": "都退开，留条道给我二人！",
+      "take": 1,
+      "approved": false,
+      "trigger": "发动虚拟决斗"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2200-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "blocked",
+        "skillId": "sk-2202"
+      },
+      "subtitle": "且勒马，莫入空营。",
+      "take": 1,
+      "approved": false,
+      "trigger": "决斗目标失效"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2200-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "水漫上来了……把马缰解开。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开阵亡"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2200-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "朝堤上打旗，报个平安。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开胜利"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2200-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "我断后，余部沿堤撤走。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开失败"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2200-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "水势难测，明日再战。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开平局"
+    }
+  ],
+  "author": "OpenSha H3 / Codex 原创简介及台本，逐字字幕同台本。",
+  "recording": "缺声线许可，未录音。马术为被动查询，台本预留，仅供未来明确公开展示时使用。查询、隐将、取消、拒绝、恢复旧序号静默。无独立状态分支。",
+  "rules": "马术按出发方向计算，最低距离一。出牌期每次弃一杀，范围内有手牌或装备的其他存活角色自选弃一。弃后按当前体力和决斗合法性结算，无每阶段上限。",
+  "evidenceCommit": "e7bdc4e9dbde59617daa2d8041566e1fcd84fe21",
+  "module": "engine/abilities/msgs-2200.ts",
+  "test": "tests/msgs-2200.test.ts",
+  "lean": "formal/OpenSha/H32200.lean",
+  "pilot": "4a1d8982bc284651301c874865fc78e1d19eb389",
+  "integrated": "制作中",
+  "evidence": [
+    "nsh test tests/msgs-2200.test.ts 3/3",
+    "lean formal/OpenSha/H32200.lean 5 项局部命题",
+    "隔离副本 nsh test tests/pang-pilot.test.ts 3/3，PangPilot.test.tsx 无头及 Web 各 1/1",
+    "node tools/verify-pang.mjs 两局 708 步，伪造键被拒绝"
+  ],
+  "blockers": [
+    "仅 #24 独立副本五人身份局，欢乐未接，国战排除。仅决死有运行中公开地址。",
+    "正式注册、旧档跨版本、虚拟牌显示与组合裁定、独立复核和 Windows 原生待验。"
+  ]
+}
