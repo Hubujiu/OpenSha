@@ -27,10 +27,19 @@ export function partition(rgba, mask) {
 async function decode(bytes, isMask, size) {
   const image = sharp(bytes, {failOn:"warning", ignoreIcc:true});
   const m = await image.metadata();
-  assert.ok(m.format === "png" && m.depth === "uchar" && (m.pages ?? 1) === 1,
+  // Check the stored IHDR. libvips can present an indexed PNG with tRNS
+  // as four decoded channels, or a low-bit mask as unsigned bytes.
+  assert.ok(m.format === "png" && m.depth === "uchar" && bytes[24] === 8 && (m.pages ?? 1) === 1,
     "精确分层仅支持单帧 8 位 PNG");
-  assert.ok(isMask ? m.channels === 1 && !m.hasAlpha : m.channels === 4 && m.hasAlpha,
+  assert.ok(isMask ? bytes[25] === 0 && m.channels === 1 && !m.hasAlpha
+    : bytes[25] === 6 && m.channels === 4 && m.hasAlpha,
     isMask ? "需要单通道灰度蒙版" : "需要 RGBA 选稿和图层");
+  // APNG animation control precedes the first image data chunk.
+  for (let offset = 8; offset + 12 <= bytes.length; offset += bytes.readUInt32BE(offset) + 12) {
+    const type = bytes.toString("ascii",offset + 4,offset + 8);
+    if (type === "IDAT") break;
+    assert.notEqual(type,"acTL","精确分层仅支持单帧 8 位 PNG");
+  }
   if (size) assert.ok(m.width === size.width && m.height === size.height, "精确分层尺寸不符");
   const data = await image.toColourspace(isMask ? "b-w" : "srgb").raw().toBuffer();
   return {width:m.width, height:m.height, data};
@@ -44,13 +53,28 @@ export async function splitPng(selection, mask) {
 }
 
 export async function verifySplit(selection, mask, figure, paper) {
-  const expected = await splitPng(selection, mask);
-  for (const [name, bytes] of [["figure",figure],["paper",paper]]) {
-    const {data} = await decode(bytes, false, expected);
-    assert.ok(data.equals(expected[name]), name + " 与选稿对应位置的 RGBA 不符");
+  // Independently reassemble the two decoded files. Do not repeat partition()
+  // as a test oracle, or use premultiplied alpha for hidden RGB.
+  const source = await decode(selection, false);
+  const {data:plane} = await decode(mask, true, source);
+  const {data:fg} = await decode(figure, false, source);
+  const {data:bg} = await decode(paper, false, source);
+  let front = 0, back = 0;
+  for (let p = 0, i = 0; p < plane.length; p++, i += 4) {
+    if (plane[p] !== 0 && plane[p] !== 255) throw Error("蒙版像素只能是 0 或 255");
+    const onFigure = fg[i + 3] !== 0, alpha = source.data[i + 3];
+    if ((onFigure ? bg : fg).readUInt32LE(i) !== 0 ||
+        (onFigure ? fg : bg).readUInt32LE(i) !== source.data.readUInt32LE(i) ||
+        onFigure !== (alpha !== 0 && plane[p] === 255)) {
+      throw Error(`图层与选稿或蒙版对应位置的 RGBA 不符 (${p % source.width}, ${Math.floor(p / source.width)})`);
+    }
+    if (alpha >= 128) {
+      if (onFigure) front++;
+      else back++;
+    }
   }
-  const {pixels, front, back} = expected;
-  return {pixels, front, back, mismatches:0, overlap:0};
+  assert.ok(front && back, "人物和纸底都应有可见内容");
+  return {pixels:plane.length, front, back, mismatches:0, overlap:0};
 }
 
 export async function writeSplit(selection, mask, directory) {

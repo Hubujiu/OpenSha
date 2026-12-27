@@ -35,24 +35,49 @@ dialog.onclose = () => $("#zoom").replaceChildren();
 const layersButton = $('#view [data-v="layers"]');
 layersButton.hidden = !rows.some(r=>r.layers);
 if (!layersButton.hidden) total.append("　·　分层试稿 ",element("strong",rows.filter(r=>r.layers).length));
-// Resizing complementary layers separately would leave a dark seam.
-// Combine at native resolution, then scale the single resulting canvas.
-function stackImages(holder) {
+// Composite before scaling so adjacent pixels do not leave a translucent seam.
+// Give both panes the same sampling filter, including on high-DPI screens.
+const fullSize = new WeakMap();
+function fitPreview(canvas) {
+  const full = fullSize.get(canvas);
+  const box = canvas.getBoundingClientRect();
+  if (!box.width || !box.height) return;
+  const scale = Math.min(box.width / full.width, box.height / full.height) * devicePixelRatio;
+  const width = Math.min(full.width, Math.max(2, Math.round(full.width * scale / 2) * 2));
+  if (canvas.width === width) return;
+  canvas.width = width;
+  canvas.height = Math.round(width * full.height / full.width);
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(full,0,0,canvas.width,canvas.height);
+}
+const previewSize = new ResizeObserver(entries=>{
+  for (const {target} of entries) {
+    if (target.isConnected) fitPreview(target);
+    else previewSize.unobserve(target);
+  }
+});
+function stackImages(holder, compare=false) {
   const images = Array.from(holder.querySelectorAll("img"));
-  if (images.length !== 2) return;
+  if (images.length !== 2 && !compare) return;
   for (const img of images) img.style.visibility = "hidden";
   Promise.all(images.map(img=>img.decode())).then(()=>{
     if (!images.every(img=>img.parentElement === holder) || !holder.isConnected) return;
-    const canvas = document.createElement("canvas");
-    canvas.width = images[0].naturalWidth;
-    canvas.height = images[0].naturalHeight;
-    canvas.setAttribute("aria-hidden","true");
-    const context = canvas.getContext("2d");
+    const full = document.createElement("canvas");
+    full.width = images[0].naturalWidth;
+    full.height = images[0].naturalHeight;
+    const context = full.getContext("2d");
     for (const img of images) context.drawImage(img,0,0);
-    holder.append(canvas);
+    const preview = document.createElement("canvas");
+    preview.width = 1;
+    preview.setAttribute("aria-hidden","true");
+    fullSize.set(preview,full);
+    holder.append(preview);
+    fitPreview(preview);
+    previewSize.observe(preview);
   }).catch(()=>{
     if (!images.every(img=>img.parentElement === holder)) return;
-    holder.textContent = "图层无法显示，请检查两张 PNG 是否齐全。";
+    holder.textContent = "图片无法显示，请检查本地 PNG 是否齐全。";
   });
 }
 function panel(label, desc, src, css, note) {
@@ -62,9 +87,10 @@ function panel(label, desc, src, css, note) {
   if (src) {
     const alt = active.name + " · " + label;
     holder.setAttribute("aria-label","放大" + alt);
+    const compare = mode === "layers" && part === "both" && css.includes("generated") && !!active.layers;
     holder.onclick = () => {
       $("#zoom").replaceChildren(...Array.from(holder.querySelectorAll("img"), im=>im.cloneNode()));
-      stackImages($("#zoom"));
+      stackImages($("#zoom"),compare);
       dialog.showModal();
     };
     for (const path of [src].flat()) {
@@ -75,7 +101,7 @@ function panel(label, desc, src, css, note) {
       im.src = path;
       holder.append(im);
     }
-    stackImages(holder);
+    stackImages(holder,compare);
   } else holder.textContent = desc;
   figure.append(head,holder,element("p",note,"note"));
   return figure;

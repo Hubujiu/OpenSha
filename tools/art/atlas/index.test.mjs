@@ -4,6 +4,7 @@ import {createHash} from "node:crypto";
 import {readFileSync, copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
+import {crc32} from "node:zlib";
 import sharp from "sharp";
 import {overlap} from "./layers.mjs";
 import {partition, verifySplit, writeSplit, splitPng} from "./split.mjs";
@@ -252,6 +253,39 @@ test("互补图层按原坐标保留半透明、全透明像素及隐藏 RGB",()
 
 const maskPng = (bytes,width,height)=>sharp(bytes,{raw:{width,height,channels:1}})
   .toColourspace("b-w").png().toBuffer();
+
+test("原位回拼按人物透明度选择原始 RGBA，仍逐点核对蒙版归属和另一层的空值",async()=>{
+  const raw = {width:4,height:1,channels:4};
+  const png = bytes=>sharp(Buffer.from(bytes),{raw}).png().toBuffer();
+  const source = await png([21,47,93,0, 9,8,7,1, 255,250,228,253, 6,4,0,128]);
+  const fg = await png([0,0,0,0, 9,8,7,1, 0,0,0,0, 6,4,0,128]);
+  const bg = await png([21,47,93,0, 0,0,0,0, 255,250,228,253, 0,0,0,0]);
+  const check = async (mask,f=fg,b=bg)=>verifySplit(source,await maskPng(Buffer.from(mask),4,1),f,b);
+  const counts = {pixels:4,front:1,back:1,mismatches:0,overlap:0};
+  assert.deepEqual(await check([255,255,0,255]),counts);
+  assert.deepEqual(await check([0,255,0,255]),counts);
+  await assert.rejects(check([255,0,0,255]),/RGBA 不符 \(1, 0\)/);
+  await assert.rejects(check([1,255,0,255]),/只能是/);
+  const stray = await png([21,47,93,0, 0,1,0,0, 255,250,228,253, 0,0,0,0]);
+  await assert.rejects(check([255,255,0,255],fg,stray),/RGBA 不符 \(1, 0\)/);
+});
+
+test("精确分层拒绝解码后有四通道的索引色和含动画控制块的 PNG",async()=>{
+  const raw = {width:3,height:1,channels:4};
+  const data = Buffer.from([12,23,34,0, 1,2,3,205, 4,5,6,255]);
+  const indexed = await sharp(data,{raw}).png({palette:true}).toBuffer();
+  const mask = await maskPng(Buffer.from([0,255,0]),3,1);
+  assert.equal(indexed[25],3);
+  await assert.rejects(splitPng(indexed,mask),/RGBA/);
+  const png = await sharp(data,{raw}).png().toBuffer();
+  const control = Buffer.alloc(20);
+  control.writeUInt32BE(8);
+  control.write("acTL",4);
+  control.writeUInt32BE(2,8);
+  control.writeUInt32BE(crc32(control.subarray(4,16)),16);
+  const animated = Buffer.concat([png.subarray(0,33),control,png.subarray(33)]);
+  await assert.rejects(splitPng(animated,mask),/单帧/);
+});
 
 test("精确分层拒绝相同轮廓内换色、重叠、漏像素、错尺寸和非灰度蒙版",async()=>{
   const raw = {width:3,height:1,channels:4};
