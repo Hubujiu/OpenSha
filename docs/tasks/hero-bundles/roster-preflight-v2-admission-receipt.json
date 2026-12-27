@@ -1,0 +1,305 @@
+{
+  "schema": "opensha-v2-admission-experiment-receipt/1",
+  "tool": {
+    "head": "72ec5ac8dd5c4f3b1a94d47de44c769ba436847f",
+    "tree": "7f7397fedca2f2c7c9eeef774924ab115f502d62",
+    "approvedInputsCommit": "419bdd609feb1a0e65170eda8050e8174358fe2b",
+    "manifestSha256": "693474f916217cb6df9103e6c3db37d012ccf46644d9b419bac24ee88d10ba77",
+    "externalApprovalSha256": "41989a6dada3639dae69bb758b9421b5b226e3ead246aeac1665283d76e633e8",
+    "priorStructuralReceipt": "d3e90702a5d86a40bfccdb4f3bd7f955d3a13179"
+  },
+  "run": 52157553393,
+  "job": 161282643554,
+  "status": "success",
+  "tests": {
+    "total": 35,
+    "passed": 35,
+    "failed": 0,
+    "unchangedHistoricalV1": 27,
+    "newV2": 8
+  },
+  "actual": {
+    "case": "approved-v2-46-real",
+    "report": {
+      "schema": "opensha-approved-append-preflight/2",
+      "scope": "i44-cao-xiu-lou-v2",
+      "passed": true,
+      "manifestSha256": "693474f916217cb6df9103e6c3db37d012ccf46644d9b419bac24ee88d10ba77",
+      "approvalSha256": "41989a6dada3639dae69bb758b9421b5b226e3ead246aeac1665283d76e633e8",
+      "baseline": {
+        "commit": "51d3e6624b331b6d195935b35f23657c9b4cf69e",
+        "tree": "9d2c98c03977730a5dda12c862d29e5a66cdbd8c",
+        "attestation": {
+          "commit": "e6928d31d575ebdcb11faa4f0b8ce30fd0a2c2d5",
+          "path": "docs/tasks/hero-bundles/ci-checkout-attestations-20261228.json",
+          "blob": "64baba7c7ecd7eb4a1968401c463c86fa3317eb7",
+          "checkout": "90b6e9acc18db08060107b0d9c1a0e2f5811fcbf",
+          "run": 52151271774,
+          "job": 161262524327,
+          "pr": "99"
+        },
+        "record": {
+          "pr": "99",
+          "head": "51d3e6624b331b6d195935b35f23657c9b4cf69e",
+          "checkout": "90b6e9acc18db08060107b0d9c1a0e2f5811fcbf",
+          "headTree": "9d2c98c03977730a5dda12c862d29e5a66cdbd8c",
+          "checkoutTree": "9d2c98c03977730a5dda12c862d29e5a66cdbd8c",
+          "equal": true,
+          "run": 52151271774,
+          "job": 161262524327,
+          "conclusion": "success",
+          "scope": "854/854 code52.0s proof260.5s; 44 identity program candidate, exact three new individual bindings; no media or whole-hero approval"
+        }
+      },
+      "head": "0181c96fb4f4b11a1cd6178640eee6fcfc5020d0",
+      "tree": "38a427df1021df709037d8bdd1b3bcf065699fbe",
+      "checkout": "0181c96fb4f4b11a1cd6178640eee6fcfc5020d0",
+      "structure": {
+        "schema": "opensha-pilot-roster-preflight/1",
+        "scope": "i44-cao-xiu-lou-v2",
+        "passed": true,
+        "errors": [],
+        "qualification": "structure-only, not code/proof or hero signoff",
+        "baselineRows": 44,
+        "candidateRows": 46,
+        "expectedRows": 46
+      },
+      "sources": [
+        {
+          "versionKey": "msgs-3170-classic",
+          "source": "7d7ce5ec70cdca6965483884561af4c497315644",
+          "sourceTree": "be3b2df9767b8fe6da7f4d35efd85255ab28ce6d",
+          "parent": "a21bfb1b0fb9dcf69e43bc0285b8c89ab22bdcab",
+          "parentTree": "e739ce4f24811d052b9eef782f6a66be81097646",
+          "bindingBlob": "f85eef54958dbbc1dee8e71ed1e66240b1b6abbb",
+          "metadata": {
+            "acceptance": {
+              "commit": "ca47b102604f3be77ea2f1fbee9acf829cf44c53",
+              "path": "docs/tasks/hero-bundles/acceptance/msgs-3170-classic.json",
+              "blob": "5460edf943bc4a39c4d215f475aec610a4775b10"
+            },
+            "delivery": {
+              "commit": "ca47b102604f3be77ea2f1fbee9acf829cf44c53",
+              "path": "docs/tasks/hero-bundles/deliveries/msgs-3170.json",
+              "blob": "19328606c011419749915521562f63a0991660c4"
+            },
+            "module": {
+              "commit": "eba1c5a3b9ae28d727d21f79f9ca9624c139527e",
+              "path": "engine/abilities/msgs-3170.ts",
+              "blob": "c6cbbf395f809bbacaeb2cf613372ad273510396"
+            },
+            "skillRevisions": [
+              [
+                "sk-3173",
+                9838
+              ],
+              [
+                "sk-3174",
+                38752
+              ]
+            ],
+            "roles": [
+              {
+                "id": "sk-3173",
+                "roleAbsent": true,
+                "declaredRole": null,
+                "originWitness": {
+                  "literal": "sourceId:\"printed\" as const",
+                  "call": "publish(g,actor,\"sk-3173\","
+                }
+              },
+              {
+                "id": "sk-3174",
+                "roleAbsent": true,
+                "declaredRole": null,
+                "originWitness": {
+                  "literal": "sourceId:\"printed\" as const",
+                  "call": "publish(g,actor,\"sk-3174\","
+                }
+              }
+            ]
+          },
+          "lineage": {
+            "kind": "acceptance-and-delivery-anchored-equal-blob-copy",
+            "actualModuleAncestor": false,
+            "originalModuleBlob": "c6cbbf395f809bbacaeb2cf613372ad273510396",
+            "producerModuleBlob": "c6cbbf395f809bbacaeb2cf613372ad273510396"
+          },
+          "qualification": "identity metadata binding only; independent source review and rights not inferred"
+        },
+        {
+          "versionKey": "msgs-14393-classic",
+          "source": "ad2973ec65599c090bb640106e14902f00954832",
+          "sourceTree": "9b671f3fb38fd26cc43e1d1ba118d0d251dc3de4",
+          "parent": "969b4e8099bad424de7ba853b69cc2568413c362",
+          "parentTree": "cafbe25a0b8e335cc58c37854a89d437a92666e0",
+          "bindingBlob": "280a5cf1eb5a6f4c79f36b05f99d0d525244902b",
+          "metadata": {
+            "acceptance": {
+              "commit": "4296666164281280bd3e1e42be8182cecdde6072",
+              "path": "docs/tasks/hero-bundles/acceptance/msgs-14393-classic.json",
+              "blob": "1a385a54beb2d17b9f5e57b54d3c8ae2f5fec986"
+            },
+            "delivery": {
+              "commit": "4296666164281280bd3e1e42be8182cecdde6072",
+              "path": "docs/tasks/hero-bundles/deliveries/msgs-14393.json",
+              "blob": "3897fd4399da8d51ff08b25156b3b539f56748ac"
+            },
+            "module": {
+              "commit": "26e53a5ae0623e15e18945b54334dc4ffc05e740",
+              "path": "engine/abilities/msgs-14393.ts",
+              "blob": "fd4b1a388673a94b416af3fd98ca28718e7fa442"
+            },
+            "skillRevisions": [
+              [
+                "sk-14394",
+                31900
+              ],
+              [
+                "sk-14395",
+                37740
+              ]
+            ],
+            "roles": [
+              {
+                "id": "sk-14394",
+                "roleAbsent": false,
+                "declaredRole": "printed"
+              },
+              {
+                "id": "sk-14395",
+                "roleAbsent": false,
+                "declaredRole": "printed"
+              }
+            ]
+          },
+          "lineage": {
+            "kind": "acceptance-and-delivery-anchored-equal-blob-copy",
+            "actualModuleAncestor": false,
+            "originalModuleBlob": "fd4b1a388673a94b416af3fd98ca28718e7fa442",
+            "producerModuleBlob": "fd4b1a388673a94b416af3fd98ca28718e7fa442"
+          },
+          "qualification": "identity metadata binding only; independent source review and rights not inferred"
+        }
+      ],
+      "retained": {
+        "oldTests": 131,
+        "oldDrivers": 40,
+        "mandatoryPriorDrivers": 25,
+        "oldWorkflows": 1,
+        "unchangedStatusAndCi": 4,
+        "retainedFileCount": 176,
+        "auditAppend": [
+          "OpenSha.Msgs3170.floor_one",
+          "OpenSha.Msgs3170.monotone",
+          "OpenSha.Msgs3170.exact_price",
+          "OpenSha.Msgs3170.no_duplicate"
+        ],
+        "newDrivers": [
+          "h4b-cao-xiu",
+          "lou"
+        ],
+        "newDirectedTests": [
+          "tests/msgs-3170.test.ts",
+          "tests/msgs-14393.test.ts"
+        ],
+        "exactAppendOnlyExceptions": [
+          "tests/pilot-roster-contract.ts",
+          "tests/qingjian-migration.test.ts"
+        ]
+      },
+      "classification": {
+        "ordinaryEligible": false,
+        "requiresSpecialist": true,
+        "changed": [
+          {
+            "path": "engine/model.ts",
+            "category": "engine effect/save schema",
+            "before": "46ecab15cc412c7d13294092b4b6e5692b4f66c7",
+            "after": "ab3db603de63f15a21701aabad8e8fc2cf54722d"
+          },
+          {
+            "path": "engine/kernel.ts",
+            "category": "live kernel/projection",
+            "before": "f0cc5df6933ca0c240627c6258b8eb3d71b836b2",
+            "after": "99301cc4615945b05145a73da9331b516c8fdca0"
+          },
+          {
+            "path": "engine/game.ts",
+            "category": "shared command/receipt/scheduler boundary",
+            "before": "c07578f075c00607f13b5fdb813841c587730840",
+            "after": "84af6a24a78e2e5ca49f289ddca71afeb1d659d0"
+          },
+          {
+            "path": "engine/intent.ts",
+            "category": "live authorization predicate",
+            "before": "c5a63026e3fb9fb8bc8ba3bad211303e10a17f45",
+            "after": "f299aa7b6399a4b0f93eab9a12ee6fcc6502a352"
+          },
+          {
+            "path": "formal/OpenSha/State.lean",
+            "category": "Lean wire/frame schema",
+            "before": "6b2b4cdaddd97ca908d0b68b4ab306fb0a8f3b26",
+            "after": "696986f46230a20ca2a916a37649e1770eea2d2c"
+          },
+          {
+            "path": "formal/OpenSha/Pilot.lean",
+            "category": "formal shared hero replay proof",
+            "before": "3e54119076b009e0d53ff8fb365b45e0f5e2182e",
+            "after": "df4bda0979612639749d12c59aef59f203231dca"
+          },
+          {
+            "path": "formal/OpenSha/Intent.lean",
+            "category": "formal authorization predicate",
+            "before": "e2b34e1b9be022f46fdb337621fa4ef3883fb0f4",
+            "after": "466711ca7237e1e18b7dd8b5c2d6807c64876b39"
+          }
+        ],
+        "checkedPaths": [
+          "engine/model.ts",
+          "engine/kernel.ts",
+          "engine/status.ts",
+          "engine/conversions.ts",
+          "engine/codes.ts",
+          "engine/match.ts",
+          "engine/game.ts",
+          "engine/intent.ts",
+          "formal/OpenSha/State.lean",
+          "formal/OpenSha/Kernel.lean",
+          "formal/OpenSha/Status.lean",
+          "formal/OpenSha/Conversions.lean",
+          "formal/OpenSha/Extension.lean",
+          "formal/OpenSha/Pilot.lean",
+          "formal/OpenSha/Intent.lean",
+          "formal/Main.lean"
+        ],
+        "qualification": "structure is never full code/proof; any critical path drift blocks default ordinary admission"
+      },
+      "elapsedMs": 530.546,
+      "qualification": "External approval pin supplied by trusted coordinator, not candidate; structure and provenance only; still requires individual real games and full code/proof, rights/media not certified"
+    }
+  },
+  "cli": {
+    "structureExperiment": {
+      "exit": 0,
+      "mode": "structure-experiment",
+      "admission": "not-requested",
+      "elapsedMs": 438.321
+    },
+    "defaultOrdinary": {
+      "exit": 2,
+      "mode": "ordinary",
+      "admission": "specialist-required",
+      "elapsedMs": 454.013,
+      "qualification": "Actual workflow asserts exact exit2 on real historical 46 approved sample"
+    },
+    "missingExternalPin": {
+      "exit": 2
+    }
+  },
+  "ordinaryTruePositive": {
+    "tested": false,
+    "reason": "No actual independently pinned new-version append with every fixed critical path unchanged identified. Real historical Cao Xiu de60 also adds an Effect union entry to engine/model.ts, so not ordinary. No synthetic or unchanged-tree surrogate claimed."
+  },
+  "qualification": "Experimental structural/provenance and default ordinary refusal only. Must never directly dispatch, mutate claim/approval, satisfy per-hero actual gameplay/Lean/rights/portrait/voice or whole-hero signoff. No production merge or deploy."
+}
