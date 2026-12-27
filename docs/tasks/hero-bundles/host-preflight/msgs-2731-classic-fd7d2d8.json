@@ -1,0 +1,161 @@
+{
+  "schema": "opensha-host-and-lean-wire/1",
+  "kind": "actual-host-and-frame-fromjson",
+  "candidateCommit": "fd7d2d8ff81d701c755bd58e03bc3ab259c75bdc",
+  "candidateTree": "0e7c1451593e640a971bdc9fc5ae63cf94f55475",
+  "previousCandidate": "31ab24bdf821793fc44c4b56759669fdca729547",
+  "previousReceipts": [
+    "21d00149301bc0019d7542898d708b99cc9fcdcd",
+    "93d977c77f40d6460babf096cb6ded41f41d4981"
+  ],
+  "baseline": "0181c96fb4f4b11a1cd6178640eee6fcfc5020d0",
+  "workflowCommit": "f9d427f2604aeccf768065f85d72582b3e6e0649",
+  "wrapperCommit": "e6b1d0410715db2b233da57b5de57446235c56c7",
+  "runId": 52157131759,
+  "jobId": 161281294923,
+  "status": "success",
+  "hostMilliseconds": 1484,
+  "driverBlob": "f2067228ca7489d47a6db644134929db46ff9a8a",
+  "matches": [
+    {
+      "version": "msgs-2731-classic",
+      "revision": 5013,
+      "seed": 0,
+      "decline": false,
+      "steps": 166,
+      "result": "反贼",
+      "branches": {
+        "sk-2747/slash": 2,
+        "sk-2747/miss": 1,
+        "sk-2746/base": 1
+      },
+      "midRestores": 7,
+      "offers": 3,
+      "refusals": 0,
+      "supplies": 1,
+      "hostRejects": 4,
+      "saveSHA": "46651536d83433391c63f427893993fd641c8b41716d3567b0ae2705c426a443",
+      "traceSHA": "94b53f215ebbd3fb6ce58dbe1a0d1204b1fd3c13e7595650ad1f291aa5a86196"
+    },
+    {
+      "version": "msgs-2731-classic",
+      "revision": 5013,
+      "seed": 0,
+      "decline": true,
+      "steps": 351,
+      "result": "主忠",
+      "branches": {},
+      "midRestores": 2,
+      "offers": 2,
+      "refusals": 2,
+      "supplies": 0,
+      "hostRejects": 0,
+      "saveSHA": "d3766a04ce6c75360ab4f6182a7830712950496eac9e1df573f8ef3a80770dd5",
+      "traceSHA": "603345a8e6dc793f78d04d8ca1d927a412b4678dbc1f4cc1e780a42dc8eae773"
+    }
+  ],
+  "normalizedMatches": [
+    {
+      "candidate": "fd7d2d8ff81d701c755bd58e03bc3ab259c75bdc",
+      "name": "accept",
+      "frames": 167,
+      "supplyFrames": 1,
+      "pendingFrames": 0,
+      "rawSHA": "94b53f215ebbd3fb6ce58dbe1a0d1204b1fd3c13e7595650ad1f291aa5a86196",
+      "normalizedSHA": "b88df6667652f5e8a429ea1f1321541e766dc9c1ea9e9220a56817b25eac92d0",
+      "historicalTraceSHA": "b88df6667652f5e8a429ea1f1321541e766dc9c1ea9e9220a56817b25eac92d0",
+      "saveSHA": "46651536d83433391c63f427893993fd641c8b41716d3567b0ae2705c426a443",
+      "normalizedIdentical": true,
+      "wireDiagnostic": "host-only",
+      "lean": "not-run"
+    },
+    {
+      "candidate": "fd7d2d8ff81d701c755bd58e03bc3ab259c75bdc",
+      "name": "decline",
+      "frames": 352,
+      "supplyFrames": 1,
+      "pendingFrames": 0,
+      "rawSHA": "603345a8e6dc793f78d04d8ca1d927a412b4678dbc1f4cc1e780a42dc8eae773",
+      "normalizedSHA": "568030375dec1735fb72f3a14a21a414b08a6ebd73bf8977cd54f0f6d091de7a",
+      "historicalTraceSHA": "568030375dec1735fb72f3a14a21a414b08a6ebd73bf8977cd54f0f6d091de7a",
+      "saveSHA": "d3766a04ce6c75360ab4f6182a7830712950496eac9e1df573f8ef3a80770dd5",
+      "normalizedIdentical": true,
+      "wireDiagnostic": "host-only",
+      "lean": "not-run"
+    }
+  ],
+  "totalSteps": 517,
+  "totalFrames": 519,
+  "midRestores": 9,
+  "hostMutationRejects": [
+    "cancel-choice",
+    "foreign-intermediate",
+    "removed-provenance",
+    "wrong-target"
+  ],
+  "missingWireFieldHostRejects": 14,
+  "rawAndSaveHashesEqualPrevious": true,
+  "actualLeanDecode": {
+    "build": "lake build OpenSha.State",
+    "positiveSamples": [
+      {
+        "name": "actual-non-han-draft-defaults",
+        "card": 0,
+        "targets": [],
+        "pending": []
+      },
+      {
+        "name": "real-supply-material-and-target-menu",
+        "card": 14,
+        "targets": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "pending": []
+      },
+      {
+        "name": "actual-conversion-completed-and-cleared",
+        "card": 0,
+        "targets": [],
+        "pending": []
+      }
+    ],
+    "accepted": [
+      "actual-non-han-draft-defaults",
+      "real-supply-material-and-target-menu",
+      "actual-conversion-completed-and-cleared"
+    ],
+    "rejected": [
+      "actual-non-han-draft-defaults-missing-supplyCard",
+      "actual-non-han-draft-defaults-missing-supplyTargets",
+      "actual-non-han-draft-defaults-missing-hanSupplies",
+      "actual-non-han-draft-defaults-missing-louSpent",
+      "actual-non-han-draft-defaults-missing-louPending",
+      "actual-non-han-draft-defaults-missing-louMenu",
+      "actual-non-han-draft-defaults-missing-louResponse",
+      "real-supply-material-and-target-menu-missing-supplyCard",
+      "real-supply-material-and-target-menu-missing-supplyTargets",
+      "real-supply-material-and-target-menu-missing-hanSupplies",
+      "real-supply-material-and-target-menu-missing-louSpent",
+      "real-supply-material-and-target-menu-missing-louPending",
+      "real-supply-material-and-target-menu-missing-louMenu",
+      "real-supply-material-and-target-menu-missing-louResponse",
+      "actual-conversion-completed-and-cleared-missing-supplyCard",
+      "actual-conversion-completed-and-cleared-missing-supplyTargets",
+      "actual-conversion-completed-and-cleared-missing-hanSupplies",
+      "actual-conversion-completed-and-cleared-missing-louSpent",
+      "actual-conversion-completed-and-cleared-missing-louPending",
+      "actual-conversion-completed-and-cleared-missing-louMenu",
+      "actual-conversion-completed-and-cleared-missing-louResponse"
+    ]
+  },
+  "actualSuspendedSupplyFrames": 0,
+  "accepted": false,
+  "limits": [
+    "Actual host, normalization and Lean Frame FromJson only. No full Kernel acceptance proof or full NSH gate claimed.",
+    "No real nonempty suspended Han target record observed.",
+    "Pending media rights, real playback and independent acceptance."
+  ]
+}
