@@ -1,0 +1,27 @@
+name: OpenSha Lou Gui exact actual host preflight
+on:
+  push:
+    branches: ['dot/lou-actual-host-preflight']
+    paths: ['.github/workflows/lou-actual-host-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  actual-host-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: c3a4c2c9d7d054ddea50a5d3d4bae062807a61c8
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Actual Lou Gui Game host checks without Lean
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD HEAD^{tree}
+          node tools/verify-lou.mjs --host-only
+          git diff --exit-code HEAD
