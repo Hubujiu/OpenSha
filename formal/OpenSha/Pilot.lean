@@ -361,5 +361,61 @@ def guoWalk (s : Frame) (cards : List Nat) : List Entry → Bool
     else t.pilot.tag != "guoUse"
     valid && guoWalk t (if t.turn == s.turn then cards ++ fresh.map (·.id) else []) es
 
-def check (s : Frame) (es : List Entry) := walk s [] es && guoWalk s [] es && biqueWalk s 0 [] es
+-- Reconstruct both private menus from the authenticated frame. Commands
+-- carry only indices, so no extra private material enters the save format.
+def aidKey := "msgs-2762-classic/sk-2772"
+def fumanKey := "msgs-3986-classic/sk-3987"
+def giftFlags (s : Frame) := s.flags.filter fun f => f == aidKey || f.startsWith "抚蛮/"
+
+def giftCards (p : Person) (aid : Bool) (ids : List Nat) :=
+  if !aid then p.hand.filter fun i => Targeting.tag (Deck.face i) == 1
+  else
+    let pool := (p.hand ++ p.equipment).filter fun i => !ids.contains i
+    let paid := (ids.map fun i => (Deck.card i).rank).sum
+    pool.filter fun i =>
+      let n := paid + (Deck.card i).rank
+      n <= 13 && ((pool.erase i).foldl (fun sums j =>
+        (sums ++ sums.map (· + (Deck.card j).rank)).filter (· <= 13) |>.eraseDups) [n]).contains 13
+
+def giftPaid (s t : Frame) (aid : Bool) (ids : List Nat) (target : Nat) :=
+  let flag := if aid then aidKey else "抚蛮/" ++ toString target
+  let moves := t.transfers.filter (fun m => m.dst == hand target &&
+    (m.src == hand s.owner || m.src == hand s.owner + 1))
+  !s.flags.contains flag && t.flags == s.flags ++ [flag] &&
+    moves.map (·.id) == ids &&
+    match s.people[target]?, t.people[target]? with
+    | some p, some q => q.hp == (if aid then min (p.hp+1) p.cap else p.hp)
+    | _, _ => false
+
+def giftWalk (s : Frame) (key : String) (ids : List Nat) : List Entry → Bool
+  | [] => key == ""
+  | e :: es =>
+    let t := e.next
+    let a := e.action
+    let stay := t.owner == s.owner && t.actor == s.owner && t.turn == s.turn && t.phase == 3
+    let keep := stay && privateStep s t && t.flags == s.flags
+    if key == "" then
+      if a.kind == 1 && (a.name == aidKey || a.name == fumanKey) then
+        keep && t.prompt == 2 && giftWalk t a.name [] es
+      else (if s.turn == t.turn then giftFlags s == giftFlags t else (giftFlags t).isEmpty) &&
+        giftWalk t "" [] es
+    else
+      match s.people[s.owner]? with
+      | none => false
+      | some p =>
+        let aid := key == aidKey
+        let ready := if aid then (ids.map fun i => (Deck.card i).rank).sum == 13 else ids.length == 1
+        let options := if ready then (available s (fun _ => true)).filter fun i =>
+          i != s.owner && (aid || !s.flags.contains ("抚蛮/" ++ toString i))
+          else giftCards p aid ids
+        a.kind == 0 && s.actor == s.owner && s.prompt == 2 && !options.isEmpty &&
+          s.count == options.length + 1 &&
+          if a.choice == options.length then keep && t.prompt == 3 && giftWalk t "" [] es
+          else match options[a.choice]? with
+          | none => false
+          | some i =>
+            if ready then stay && giftPaid s t aid ids i && giftWalk t "" [] es
+            else keep && t.prompt == 2 && giftWalk t key (ids ++ [i]) es
+
+def check (s : Frame) (es : List Entry) := giftWalk s "" [] es && walk s [] es && guoWalk s [] es && biqueWalk s 0 [] es
 end OpenSha.PilotReplay

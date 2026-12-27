@@ -76,7 +76,7 @@ function trace(scenario,seed,inputs,run){
   const game={mode:"pairs",ranked:{seed,versionKey,scenario:scenario.id,pool},initial:contestFrame(m.state),steps:[]};
   const record={game,initial:rankedFrame(m.state),moves:[]};
   if(versionKey==="msgs-3807-classic")record.cai=[];
-  const decide=versionKey==="msgs-3833-classic"?caoDecision:s12Runs.get(versionKey)?.decide??rankedDecision;
+  const decide=versionKey==="msgs-2973-classic"?g=>windowDecision(g,1):versionKey==="msgs-3833-classic"?caoDecision:s12Runs.get(versionKey)?.decide??rankedDecision;
   const seen=new Set();
   const stream=pilotSpeech(),ownerStream=pilotSpeech();
   ownerStream.reset(scenario.id,0);
@@ -253,6 +253,16 @@ export function verifyRanked(runner,work){
   reject(atlas,"unearned victory",r=>r.game.steps.at(-1).next.winners=[]);
   for(const [i,r] of records.entries()){
     const key=r.game.ranked.versionKey;
+    if(key==="msgs-2973-classic"){
+      const j=r.moves.findIndex(e=>e.next.pilot.tag==="loyalty" && e.next.pilot.dodges.length);
+      assert.ok(j>=4 && r.moves[j+1].next.pilot.boost);
+      reject(i,"unearned dodge",r=>r.moves[j].next.pilot.dodges=[999]);
+      reject(i,"wrong recipient",r=>r.moves[j+1].action.choice=0);
+      reject(i,"missing boost",r=>r.moves[j+1].next.pilot.boost=false);
+      reject(i,"retained boost",r=>r.moves[j+2].next.pilot.boost=true);
+      reject(i,"missing ban",r=>r.moves.find(e=>e.next.pilot.banned.length).next.pilot.banned=[]);
+      continue;
+    }
     if(s12Runs.has(key)){
       reject(i,"wrong season pool",r=>r.game.ranked.pool[0][0]="msgs-3833-classic");
       reject(i,"wrong season version",r=>r.game.ranked.scenario+="-old");

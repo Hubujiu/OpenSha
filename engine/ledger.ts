@@ -1,3 +1,4 @@
+import {receiptCards} from "./abilities/loyalty-window.ts";
 import type { Action,Game } from "./model.ts";
 import { attached,hand,gear,delay,stored,deck,trash,table } from "./movement.ts";
 import { rule } from "./vm.ts";
@@ -81,6 +82,39 @@ function returnedCard(g:Game,t:Game,a?:Action){
      w.actor===g.turn.seat && w.turn===g.turn.number)return id;
 }
 
+// A loyalty claim consumes the entire response receipt in order. The
+// recipient comes from the sealed ballot, never from the proposed moves.
+function loyaltyClaims(g:Game,t:Game,a?:Action){
+  const q=g.prompt,owner=g.turn.seat,w=g.loyalty?.window;
+  if(g.scenario.contest!=="pairs" || g.scenario.ranked?.versionKey!=="msgs-2973-classic" ||
+    g.players[owner].general!==g.scenario.ranked || g.players[owner].life!=="alive" ||
+    w?.actor!==owner || w.turn!==g.turn.number || w.versionKey!==g.scenario.ranked.versionKey ||
+    g.turn.phase!=="play" || q?.kind!=="pick" || q.actor!==owner ||
+    a?.type!=="choose" || a.actor!==owner || a.at!==g.revision)return;
+  const step=q.options[a.index]?.steps[0];
+  if(step?.kind!=="loyalty")return;
+  const {slash,dodges,aims}=receiptCards(g);
+  if(!step.choice || step.choice.kind==="pass" || step.choice.kind==="take" && step.choice.giveTo===undefined)
+    insist(!t.transfers.some(m=>m.src===table && slash.includes(m.id) && zone(m.dst)===3),"unselected loyalty gift");
+  if(!step.choice)return;
+  if(step.choice.kind==="keep"){
+    insist(!dodges.length && slash.length>0 && slash.every((id,i)=>{
+      const m=t.transfers[i];
+      return m?.id===id && !m.bottom && m.src===table && m.dst===hand(owner);
+    }),"loyalty slash");
+    return;
+  }
+  const c=step.choice,to=c.kind==="pass"?c.to:c.giveTo;
+  if(to!==undefined && (to===owner || aims.includes(to) || g.players[to]?.life!=="alive"))return;
+  const ids=c.kind==="take" && to!==undefined?[...dodges,...slash]:dodges;
+  const dst=hand(c.kind==="pass"?c.to:owner);
+  insist(dodges.length>0 && ids.every((id,i)=>{
+    const m=t.transfers[i],gift=i>=dodges.length;
+    return m?.id===id && !m.bottom && m.src===(gift?table:trash) && m.dst===(gift?hand(to!):dst);
+  }),"loyalty payment");
+  return dodges.length;
+}
+
 export function checkTransfers(before:Game,next:Game,action?:Action){
   const from=locations(before), after=locations(next);
   const n=next.players.length;
@@ -89,11 +123,12 @@ export function checkTransfers(before:Game,next:Game,action?:Action){
     before.players[z-43]?.general===before.scenario.ranked && before.players[z-43].life!=="dead";
   const address=(z:number)=>natural(z) && (z<3+4*n || (next.scenario.training && z>=43 && z<attached(n)) || trap(z));
   const returned=returnedCard(before,next,action);
-  for(const m of next.transfers) {
+  const claimed=loyaltyClaims(before,next,action)??0;
+  for(const [i,m] of next.transfers.entries()) {
     const shefu=!m.bottom && (m.src===table && trap(m.dst) || trap(m.src) && m.dst===trash);
     const recovery=m.id===returned && m.src===trash && m.dst===hand(before.turn.seat) && !m.bottom;
     insist(natural(m.id) && from[m.id]===m.src && m.src!==m.dst && address(m.src) && address(m.dst) &&
-      (recovery || rule("path",zone(m.src),zone(m.dst)) || ((next.scenario.training || shefu) && rule("attachmentPath",zone(m.src),zone(m.dst)))),"transfer");
+      (i<claimed || recovery || rule("path",zone(m.src),zone(m.dst)) || ((next.scenario.training || shefu) && rule("attachmentPath",zone(m.src),zone(m.dst)))),"transfer");
     from[m.id]=m.dst;
   }
   insist(from.every((z,id)=>z===after[id]),"unrecorded transfer");

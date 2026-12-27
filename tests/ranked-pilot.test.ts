@@ -264,3 +264,42 @@ test("S12 · 贲育 restores pending costs, declines without payment or draws to
   expect(paid.transfers.filter(m=>m.src===3 && m.dst===1).length).toBe(3);
   expect(paid.events.some(e=>e.seq>pay.state.sequence && e.type==="damage" && e.source===0)).toBe(true);
 });
+
+test("historical 界周仓 · 忠勇 binds the physical dodge, optional gift and recipient to this payment",()=>{
+  const m=seasonAt("msgs-2973-classic",5,49,windowDecision),g=m.state;
+  expect(perspective(g,3).prompt).toEqual({kind:"pick",actor:0,title:"选择中",options:[]});
+  const declined=choose(m,3).state;
+  expect(declined.events).toEqual(g.events);
+  expect(declined.discardPile.slice(-2)).toEqual([0,40]);
+  const a=windowDecision(g,2),gift=submit(m,a).state;
+  expect(gift.players[0].hand).toContain(0);
+  expect(gift.players[3].hand).toContain(40);
+  expect(gift.loyalty?.ban.cards).toEqual([0]);
+  expect(choose(m,0).state.discardPile).toContain(40);
+  checkTransfers(g,gift,a);
+  for(const change of [{index:2},{index:0},{actor:1},{at:48},{index:4}]){
+    expect(()=>checkTransfers(g,gift,{...a,...change})).toThrow();
+  }
+  for(const change of [{actor:1},{at:48},{index:4}]){
+    const rejected=trySubmit(m,{...a,...change});
+    expect(rejected.accepted).toBe(false);
+    expect(rejected.match===m).toBe(true);
+  }
+  expect(g.loyalty?.ban.cards).toEqual([]);
+});
+
+test("historical 界周仓 · passing 闪 adds one attack, consumes bonus once and bans the recovered 杀",()=>{
+  const m=seasonAt("msgs-2973-classic",5,49,windowDecision);
+  const pass=load(encode(choose(m,2)));
+  expect(pass.state.players[3].hand).toContain(0);
+  expect(pass.state.loyalty?.window).toMatchObject({quota:1,boost:true});
+  const hit=submit(pass,windowDecision(pass.state,1));
+  expect(hit.state.turn.attacks).toBe(2);
+  expect(hit.state.loyalty?.window.boost).toBe(false);
+  expect(hit.state.events.some(e=>e.seq>pass.state.sequence && e.type==="damage" && e.amount===2)).toBe(true);
+  const keep=choose(hit,0).state;
+  expect(()=>checkTransfers(hit.state,keep,{type:"choose",actor:0,at:hit.state.revision,index:1})).toThrow();
+  expect(keep.players[0].hand).toContain(32);
+  expect(keep.loyalty?.ban.cards).toEqual([32]);
+  expect(legalActions(keep).some(a=>a.type==="play" && a.card===32)).toBe(false);
+});

@@ -170,13 +170,24 @@ def same (s : Frame) (c : Contest.Replay.Snapshot) : Bool :=
   (s.people.zip c.seats).all fun (a,b) =>
     a.role == 4 && a.general == b.general && a.vitals == b.vitals
 
+-- The shared selection check requires the chosen payment as a prefix.
+-- No other move may quietly give the slash away on take, pass or decline.
+def slashDisposition (s : Frame) (e : Entry) :=
+  let choice := e.action.choice
+  s.pilot.tag != "loyalty" ||
+    (choice+1 < s.count && (s.pilot.dodges.isEmpty || choice%2 == 1)) ||
+    !e.next.transfers.any (fun m => m.src == 2 && Routing.kind m.dst == 3 && s.pilot.slash.contains m.id)
+
 def aligned (s : Frame) : List Entry → List Contest.Replay.Step → Bool
   | [], [] => true
   | e :: es, t :: ts =>
     e.action.actor == t.actor && e.action.stamp == t.stamp &&
     (if s.prompt == 1 then t.pick == some e.action.choice else t.pick.isNone) &&
-    Kernel.authorizes s e.action && e.next.transfers == t.moves &&
+    Kernel.authorizes s e.action && e.next.transfers == t.moves && slashDisposition s e &&
     t.moves.all (fun m => !(m.src == 1 && Routing.kind m.dst == 3) ||
+      -- PilotReplay.selection separately binds every dodge to the preceding
+      -- physical response ticket, ballot index and eligible recipient.
+      (s.pilot.tag == "loyalty" && PilotReplay.loyal s && Kernel.reclaim s e.next) ||
       (s.pilot.tag == "guoReturn" && s.generals[s.actor]? == some "msgs-17464-classic" &&
        s.pilot.returns[e.action.choice]? == some m.id && m.dst == 3+4*s.owner)) &&
     same e.next t.next && aligned e.next es ts

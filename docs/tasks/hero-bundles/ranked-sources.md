@@ -82,3 +82,13 @@ Lean 在双人排位核对伏兵区的归属、转移方向和中间路径。隐
 ## 生命周期与技能事件分别复验
 
 同步 [#24 的 bfd17db](https://github.com/Hubujiu/OpenSha/actions/runs/52114961883)，按 [QA 迁移用例](https://github.com/Hubujiu/OpenSha/blob/59014f4d1117e121f1b4ad2e93a2e13112e90d3d/docs/hero-voice-ranked-migration.patch) 在统一驱动中分别核对首席与实际拥有者。原技能序列在筛选 skill 后仍逐项比对。实际拥有者登场和结算仅按本人视角取址，阵亡另核其他席可见，错误归属、隐藏与恢复不重播单测。运行报告 ranked.lifecycle、additional 和 prefixes 的生命周期条目与技能分开计数。十个终局实测 10 次登场、6 次阵亡、4 胜与 6 负，五个前缀另有 5 次登场。没有和局样本。上述 31 次和 89 次技能均缺已审批录音，不证明设备播放或字幕同步。
+
+## 第十版 · 界周仓历史排位
+
+[界周仓独立记录](ranked/msgs-2973-classic.json)使用经典版 msgs-2973-classic 修订 27963，忠勇 sk-4835 修订 38853。[2025 S2 公告](https://www.sanguosha.cn/pc/news-detail-2000.html)将池新增界周仓，[2025 S7](https://www.sanguosha.cn/pc/news-detail-2087.html)移除。按姓名确认历史入池，沿用 25+1 本地试点，未据此认定当前赛季或还原历史技能修订。同步 [#24 ee6c05f](https://github.com/Hubujiu/OpenSha/actions/runs/52115906403)。
+
+在仓库根目录执行 `(cd formal && lake build) && node tools/verify-ranked.mjs`，再执行 `nsh test tests/ranked-pilot.test.ts`。种子 5 私选第一位，windowDecision 策略 1 的 61 步终局验证收杀、赠闪、追加出杀与一次性增伤。策略 0 和 2 分别取 50 步前缀验证取闪、取闪赠杀。Lean 按实际应闪的实体、杀的材料、领取者、选择序号和禁用状态核对。另测放弃、私选、错误席位和过期拒绝。前九版的 10 局与 5 段前缀逐条对照 73cad86 不变。
+
+在独立构建将 content/ranked.ts 的 enableRankedPilot 设为 true、rankedVersion 设为 msgs-2973-classic 后，执行 `nsh test RankedPilot.test.tsx --filter '[sk-4835]'`，Web 加 `--target web --browser /usr/bin/chromium`。从对决进入双人排位，选将、退出继续、雷杀第一号对手并获得闪。仓库默认开关保持关闭。
+
+界周仓本次 10 次技能触发、3 次登场、1 次胜利均缺审批录音。缺负局、和局台词地址，无阵亡、负局或和局实局样本。播放、同步字幕、听审、立绘授权及独立验收待核。

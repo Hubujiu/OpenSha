@@ -9,6 +9,7 @@ const root=new URL("../",import.meta.url);
 const bundles="docs/tasks/hero-bundles/";
 const read=path=>JSON.parse(readFileSync(new URL(path,root),"utf8"));
 const history={
+  "msgs-2973-classic":[["2025 S2",2000,"新增界周仓"],["2025 S7",2087,"移除界周仓"]],
   "msgs-3998-classic":[["2026 S12",2438,"正式将池 程昱"]],
   "msgs-3833-classic":[["第十三赛季",526,"换上 SP曹仁"],["2020 S8",851,"移除 SP曹仁"]],
   "msgs-3807-classic":[["2026 S12",2438,"正式将池 SP蔡文姬"]],

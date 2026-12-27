@@ -291,3 +291,22 @@ test("[sk-3999] 双人排位 · 程昱 records 杀 and conceals the material for
   expect(event).toMatchObject({name:"设伏",origin:{versionKey:key,skillId:"sk-3999",sourceId:"printed",branchId:"set"}});
   expect(event && "card" in event).toBe(false);
 });
+
+test("[sk-4835] 双人排位 · 界周仓 restores the table and privately chooses 忠勇",async()=>{
+  const key="msgs-2973-classic";
+  const {app}=await board(key);
+  await app.press("id:card-35");
+  await app.press("id:seat-1");
+  await app.press("id:confirm");
+  await app.waitFor("id:choice-0");
+  expect(app.texts().includes("忠勇 · 选择去向")).toBe(true);
+  const pending=load(app.storage()[SAVE_KEY]).state;
+  expect(perspective(pending,1).prompt).toEqual({kind:"pick",actor:0,title:"选择中",options:[]});
+  await app.press("id:choice-0");
+  await app.waitUntil(()=>JSON.parse(app.storage()[SAVE_KEY]).moves.length>pending.revision);
+  const g=load(app.storage()[SAVE_KEY]).state;
+  expect(g.loyalty?.ban.cards.length).toBe(1);
+  expect(g.players[0].hand).toContain(g.loyalty!.ban.cards[0]);
+  expect(g.events.at(-1)).toMatchObject({actor:0,name:"忠勇",
+    origin:{versionKey:key,skillId:"sk-4835",sourceId:"printed",branchId:"take"}});
+});

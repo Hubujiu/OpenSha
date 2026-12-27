@@ -1,3 +1,4 @@
+import {windowDecision} from "../tests/window-pilot.ts";
 // Additional real pairs prefixes. The main ranked replay already reaches
 // 镇压/反抗 and 矢志 during play. Exercise the other ballots and responses.
 import assert from "node:assert/strict";
@@ -9,6 +10,15 @@ import {guoDecision} from "../tests/guo-pilot.ts";
 import {rankedDecision} from "../tests/ranked-pilot.ts";
 
 export function branchRuns(scenario){
+  if(scenario.contest==="pairs" && scenario.ranked?.versionKey==="msgs-2973-classic"){
+    return [0,2].map(policy=>{
+      const seed=5;
+      let m=newMatch(scenario,seed);
+      while(m.state.revision<50)m=submit(m,windowDecision(m.state,policy));
+      assert.equal(m.state.events.at(-1).origin.branchId,policy?"gift":"take");
+      return {seed,inputs:m.moves};
+    });
+  }
   if(scenario.contest==="pairs" && scenario.ranked?.versionKey==="msgs-17464-classic"){
     const seed=17;
     let m=newMatch(scenario,seed);
