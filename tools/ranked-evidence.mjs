@@ -10,6 +10,7 @@ const bundles="docs/tasks/hero-bundles/";
 const read=path=>JSON.parse(readFileSync(new URL(path,root),"utf8"));
 const resultLines=read(bundles+"ranked-result-lines.json");
 const history={
+  "msgs-1065-classic":[["2019 第21赛季",665,"换上界典韦"],["2019 第24赛季",717,"移除界典韦"]],
   "msgs-2048-classic":[["2026 S12",2438,"正式将池 界限突破 · 界郭嘉"]],
   "msgs-3521-classic":[["2023 S7",1552,"换上谋马超"]],
   "msgs-3525-classic":[["2022 S9",1302,"换上谋黄忠"]],
@@ -103,7 +104,7 @@ export function evidence(hero,run){
   const skills=d.skills.map(s=>({
     skillId:s.skillId,name:s.title??s.name,source:s.source??s.url,
     // 断索 was recovered separately, as documented in ranked-sources.md.
-    revision:s.revision??(s.skillId==="sk-4745"?28522:versionKey==="msgs-2048-classic"&&s.skillId==="sk-3570"?20154:null),
+    revision:s.revision??(s.skillId==="sk-4745"?28522:versionKey==="msgs-1065-classic"&&s.skillId==="sk-4656"?20696:versionKey==="msgs-2048-classic"&&s.skillId==="sk-3570"?20154:null),
     review:"待独立裁定",branches:[],
   }));
   assert.deepEqual(skills.map(s=>versionKey+"/"+s.skillId),hero.skills);
@@ -135,8 +136,8 @@ export function evidence(hero,run){
     .map(l=>l.address.skillId+"/"+l.address.branchId);
   const referenceSha256=art.referenceSha256??art.reference_sha256??null;
   const candidateSha256=art.localCandidateSHA256??art.layout_sha256??art.candidate_sha256??null;
-  const missing=["msgs-2048-classic","msgs-3521-classic","msgs-3525-classic","msgs-3998-classic","msgs-3833-classic","msgs-3807-classic","msgs-17464-classic"].includes(versionKey);
-  assert.ok((versionKey==="msgs-2048-classic"?referenceSha256==null:digest.test(referenceSha256))&&(missing?candidateSha256===null:digest.test(candidateSha256)));
+  const missing=["msgs-1065-classic","msgs-2048-classic","msgs-3521-classic","msgs-3525-classic","msgs-3998-classic","msgs-3833-classic","msgs-3807-classic","msgs-17464-classic"].includes(versionKey);
+  assert.ok((["msgs-2048-classic","msgs-1065-classic"].includes(versionKey)?referenceSha256==null:digest.test(referenceSha256))&&(missing?candidateSha256===null:digest.test(candidateSha256)));
   return {
     versionKey,mode:scenario.id,status:"开发中",accepted:false,enabledByDefault:false,
     source,name,version:d.version,faction,sourceFaction:d.faction,gender,hp,maxHp:d.maxHp,
