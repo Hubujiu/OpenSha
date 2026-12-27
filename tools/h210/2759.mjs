@@ -32,7 +32,7 @@ export function before(g,i,s,say,e){
     g.prompt={kind:"play",actor:i};
     const a=legalActions(g).find(a=>a.type==="play" && !a.as && g.scenario.cards[a.card].name==="无中生有");
     g.prompt=null;
-    if(a)commit(g,{actor:i,card:a.card,target:a.target},false);
+    if(a){commit(g,{actor:i,card:a.card,target:a.target},false);s.extraCard=true;}
     return true;
   }
   if(e?.kind==="h210LiaoClose"){

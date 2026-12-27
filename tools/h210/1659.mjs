@@ -8,7 +8,15 @@ export function draw(g,i,s,say){
   if(!open?.replace)return false;
   say(open.address,"眩惑");
   f.designate(g,s,i,g.revision,f.targets(g,s)[0]??null);
-  // Recipient elects to yield cards. Neither selector reads hidden faces.
+  // Each recipient uses only their own response menu. After the first
+  // launch the verifier chooses the other branch on later offers.
+  if(!s.launch && f.slashMenu(g,s,actor).length){
+    const result=f.answer(g,s,actor,g.revision,0);
+    if(!result?.steps.length)throw Error("Missing 眩惑 declaration");
+    s.launch=true;
+    g.stack.push(...result.steps.reverse());
+    return true;
+  }
   const result=f.answer(g,s,actor,g.revision,null);
   if(!result?.batch)throw Error("Unresolved 眩惑");
   const reward=f.thanks(g,s,f.fa.enyuan,result.batch,true);
@@ -23,6 +31,8 @@ function next(g,i,s,say){
   say(cue,"恩怨");
   const payment=f.repay(g,s,source,g.revision,f.giftMenu(g,s,source)[0]??null);
   if(!payment)throw Error("Unresolved 恩怨");
+  if(payment.kind==="gift")s.gift=true;
+  if(payment.kind==="loseHp")s.loss=true;
   if(s.debt)g.stack.push({kind:"h210Enyuan"});
   g.stack.push(payment);
 }
