@@ -244,3 +244,16 @@ test("49 type repair rejects same-file behavior drift, no type widening and unch
  const p="engine/abilities/chen-judge-check.ts",m=JSON.parse(chenTypeRaw);const modified=chenType(p).replace("active?.card===0&&t.transfers.some","active?.card===1&&t.transfers.some");m.statusExtension.evidence.find(x=>x.path===p).blob=chenBlob(modified);let raw=bytes(m),r=checkManifest(raw,hash(raw),verified48,x=>x===p?modified:chenType(x));assert.equal(r.passed,false);has(r,"status-extension-mismatch");
  const changed=chenType(p).replace(":readonly string[]=>",":string[]=>");const n=JSON.parse(chenTypeRaw);n.statusExtension.evidence.find(x=>x.path===p).blob=chenBlob(changed);raw=bytes(n);r=checkManifest(raw,hash(raw),verified48,x=>x===p?changed:chenType(x));assert.equal(r.passed,false);has(r,"status-extension-mismatch");
 });
+
+const yangRaw=readFileSync(new URL("./manifests/i49-yang.json",import.meta.url)),yangSha="aad843d64007acca19f9f914ca6278c91819baadab4457dc4ee7bf535fefe291",yangHead="38994ad9eeb2adb6474df4bfae62e5bcb0f20364",yangCandidate=p=>gitRead(root,yangHead,p),verified49=p=>gitRead(root,chenTypeHead,p);
+test("50 exact Yang scope retains all 49 profiles, statuses and mandatory source",()=>{
+ const r=runManifest(root,yangRaw,yangSha,yangHead,yangHead);assert.equal(r.passed,true,JSON.stringify(r.errors));assert.equal(r.baselineRows,49);assert.equal(r.expectedRows,50);assert.equal(r.git.headTree,"87025b1f300c71a1771ecbdd8f5907073c0ecee7");assert.equal(r.yangEvidence.length,35);console.log(JSON.stringify({case:"manifest-50-yang-structure",report:r}));
+});
+test("50 Yang scope rejects wrong append, prior statuses/drivers, broad legacy compatibility and missing mandatory inputs",()=>{
+ for(const [path,change] of [["engine/status.ts",s=>s.replace("chenFlip:8","chenFlip:9")],["tools/verify-h4b-chen.mjs",s=>s+"\n// drift"],["formal/Main.lean",s=>s.replace('unless counts.all (· == 0) do throw "mixed or partial Yang wire fields"',"pure ()")],["tools/verify-h2-yang.mjs",s=>s.replace('run("tools/compare-preflight/real-borrow.mjs","--seed-lightning");',"")],["formal/OpenSha/Kernel.lean",s=>s.replace("Chen.ledgerMatches s e.next e.action = true","true")]]){
+   const modified=change(yangCandidate(path));assert.notEqual(modified,yangCandidate(path),"negative fixture actually changes");
+   const base=JSON.parse(yangRaw);const pin=base.yangEvidence.find(x=>x.path===path);if(pin)pin.blob=chenBlob(modified);
+   const raw=bytes(base),r=checkManifest(raw,hash(raw),verified49,p=>p===path?modified:yangCandidate(p));assert.equal(r.passed,false);has(r,"yang-specialist-evidence-mismatch");
+ }
+ const bad=JSON.parse(yangRaw);bad.append[0].row.name="msgs-12848-classic";bad.append[0].row.skills=["msgs-12848-classic/sk-12853","msgs-12848-classic/sk-12854"];const raw=bytes(bad);assert.throws(()=>parseManifest(raw,hash(raw)),/reviewed exact Yang/);
+});
