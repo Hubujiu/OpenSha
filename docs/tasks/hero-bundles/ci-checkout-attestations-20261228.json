@@ -1,6 +1,6 @@
 {
   "schema": "opensha-ci-checkout-tree-attestations/1",
-  "checkedAt": "2026-12-28T01:21:00+08:00",
+  "checkedAt": "2026-12-28T01:30:00+08:00",
   "method": "Actual GitHub Actions checkout logs read by job ID, each exact tested synthetic merge commit and PR head fetched using Git data commit GET, compare tree SHA; no actual main merge. The result pertains to the tested exact source tree and stated job only; no whole-hero approvals, media rights or live dispatch.",
   "receipts": [
     {
@@ -110,6 +110,18 @@
       "job": 161237308030,
       "conclusion": "success",
       "scope": "815/815 code46.1s, proof208.8s; four true lion cases 534 moves and six rejected mutations; cumulative Jingxie trial scope only, no whole Ma Jun approval"
+    },
+    {
+      "pr": "92",
+      "head": "111ab29c1c29c81fd7dca59c2502c69ce8ae6bb5",
+      "checkout": "13f90bb0d10fde4684cfeaf00cb0fc3e5e2bd8e1",
+      "headTree": "572dd5a682b19ed6a0d3914dc5a026bf2f865817",
+      "checkoutTree": "572dd5a682b19ed6a0d3914dc5a026bf2f865817",
+      "equal": true,
+      "run": 52144177135,
+      "job": 161239807124,
+      "conclusion": "success",
+      "scope": "840/840, code69.3s and proof318.3s; 37 exact old identity + Zhen and Cao Chun cumulative program candidate; no whole-hero media approval"
     }
   ]
 }
