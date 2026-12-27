@@ -72,4 +72,4 @@ for(let seed=1;seed<=24;seed++){
  assert.ok(selected&&m.state.result!==null);counts.games++;counts.steps+=steps;
  if(samples.play&&samples.evade&&samples.borrow&&samples.rescue&&samples.gear)break;
 }
-console.log("HUOMO_PAYMENT_MODEL "+JSON.stringify({counts,samples,missing:["play","evade","borrow","rescue","gear"].filter(k=>!samples[k]),scope:"cloned actual prompts; controlled extra negative cards; actual engine cost+takeTop only; virtual effect and legal action not implemented; no Lean"});
+console.log("HUOMO_PAYMENT_MODEL "+JSON.stringify({counts,samples,missing:["play","evade","borrow","rescue","gear"].filter(k=>!samples[k]),scope:"cloned actual prompts; controlled extra negative cards; actual engine cost+takeTop only; virtual effect and legal action not implemented; no Lean"}));
