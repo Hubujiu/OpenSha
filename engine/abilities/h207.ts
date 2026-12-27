@@ -1,3 +1,4 @@
+import {pilotMode} from "../contest/pilot.ts";
 import type {Game,Use,Option} from "../model.ts";
 import {useTimings} from "../model.ts";
 import {def,pick} from "../zones.ts";
@@ -12,13 +13,13 @@ export type Choice={kind:"h207"} & (
   {stage:"plan";actor:number;plan:"raid"|"draw"}|
   {stage:"loot";card:number|null});
 export function startH207(g:Game){
-  if(!g.scenario.identity)return;
+  if(!pilotMode(g,huang))return;
   if(g.h207){
     if(g.h207.rider)for(const p of g.players)delete p.mountedSilence;
     return;
   }
   for(const p of g.players){
-    if(p.general?.versionKey===ma)g.h207={serial:0,rider:bindMa(ma,p.seat)};
+    if(g.scenario.identity && p.general?.versionKey===ma)g.h207={serial:0,rider:bindMa(ma,p.seat)};
     if(p.general?.versionKey===huang)g.h207={serial:0,bow:bindHuang(huang,p.seat)};
   }
 }

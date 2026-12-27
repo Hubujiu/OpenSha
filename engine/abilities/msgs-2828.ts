@@ -104,6 +104,13 @@ export function markMao(g:Game,u:Use){
   const id=s.lastId+1;
   if(recordBingqing(g,s,id,u))g.stack.push({kind:"bingqing",id});
 }
+function discardLabel(g:Game,actor:number,target:number,card:number){
+  const p=g.players[target];
+  if(actor===target && p.hand.includes(card))return "手牌 · "+label(g,card);
+  if(Object.values(p.equipment).includes(card))return "装备 · "+label(g,card);
+  if(p.delays.some(d=>d.card===card))return "判定 · "+label(g,card);
+  throw Error("Bingqing cannot expose a private card");
+}
 export function offerMao(g:Game,e:BingEffect){
   const s=g.mao!;
   if(s.pending.at(-1)!==e.id)throw Error("Mismatched Bingqing use");
@@ -116,7 +123,9 @@ export function offerMao(g:Game,e:BingEffect){
   if(!choices.length){finishBingqing(g,s,g.revision,e.id,null);return;}
   const options=choices.map(choice=>{
     const {target,card}=choice,p=g.players[target];
-    const detail=card===undefined?"":card===null?" · 随机手牌":" · "+label(g,card);
+    // Only the owner can choose a physical hand card. Never label another
+    // seat's hand, even if a later host supplies a malformed option.
+    const detail=card===undefined?"":card===null?" · 随机手牌":" · "+discardLabel(g,s.actor,target,card);
     return targetOption(p,[{...e,choice}],1,(p.general?.name??target+1)+detail);
   });
   pick(g,s.actor,"秉清 · "+["","","摸两张牌","弃置一张牌","造成伤害"][s.suits.length],

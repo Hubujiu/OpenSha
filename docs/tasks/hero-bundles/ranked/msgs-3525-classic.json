@@ -1,0 +1,243 @@
+{
+  "versionKey": "msgs-3525-classic",
+  "mode": "contest-pairs-pilot-1-msgs-3525-classic-38004",
+  "status": "开发中",
+  "accepted": false,
+  "enabledByDefault": false,
+  "source": "docs/tasks/hero-bundles/deliveries/msgs-3525.json",
+  "name": "谋黄忠",
+  "version": "经典",
+  "faction": "蜀",
+  "sourceFaction": "蜀",
+  "gender": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "page": "https://wiki.biligame.com/msgs/谋黄忠",
+  "revision": 38004,
+  "nameReview": "已与交付记录核对，待独立复核",
+  "profile": {
+    "text": "黄忠在长沙归附刘备，随后入蜀，随军攻取益州。定军山一战，他率军乘势进击，阵斩夏侯渊。这个出身南阳的老将，终于在汉中的山地间立下最显赫的一功。",
+    "source": "https://zh.wikisource.org/wiki/三國志/卷36",
+    "review": "待复核"
+  },
+  "eligibility": {
+    "source": "docs/tasks/hero-bundles/ranked-sources.md",
+    "scope": "本地双人排位试点，仅证历届入池",
+    "changes": [
+      {
+        "season": "2022 S9",
+        "change": "换上谋黄忠",
+        "url": "https://www.sanguosha.cn/pc/news-detail-1302.html"
+      }
+    ]
+  },
+  "identity": {
+    "source": "docs/tasks/hero-bundles/integration/msgs-3525-classic.json",
+    "mode": "identity-pilot-1-5-msgs-3525-classic",
+    "review": "身份场另查，排位不代验"
+  },
+  "skills": [
+    {
+      "skillId": "sk-3527",
+      "name": "烈弓",
+      "source": "https://wiki.biligame.com/msgs/烈弓/谋黄忠",
+      "revision": 38711,
+      "review": "待独立裁定",
+      "branches": [
+        {
+          "branchId": "reveal",
+          "triggers": 3
+        }
+      ]
+    }
+  ],
+  "run": {
+    "seed": 5,
+    "seat": 0,
+    "moves": 62,
+    "events": [
+      {
+        "seq": 20,
+        "revision": 10,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-3525-classic",
+          "skillId": "sk-3527",
+          "sourceId": "printed",
+          "branchId": "reveal"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 88,
+        "revision": 39,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-3525-classic",
+          "skillId": "sk-3527",
+          "sourceId": "printed",
+          "branchId": "reveal"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 127,
+        "revision": 55,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-3525-classic",
+          "skillId": "sk-3527",
+          "sourceId": "printed",
+          "branchId": "reveal"
+        },
+        "audio": "missing"
+      }
+    ],
+    "winner": 0,
+    "prefixes": [],
+    "negatives": [
+      "declined bow still reveals",
+      "invalid bow choice",
+      "foreign cavalry offer"
+    ],
+    "verification": "tools/verify-ranked.mjs · 本局终局、存档恢复及 Lean 回放与反例",
+    "restoreAfter": 10,
+    "perTrigger": [
+      "过期与越席拒绝且状态不变",
+      "其他座位可见该公开事件",
+      "隐将与错误版本、来源、技能不进入语音队列"
+    ],
+    "playback": "未验收，审批目录无音频"
+  },
+  "portrait": {
+    "artist": "漫想族",
+    "filePage": "https://wiki.biligame.com/msgs/文件:谋黄忠-经典形象.jpg",
+    "fileRevision": 6819,
+    "referenceSha256": "0ed7d13eebb7f41e949abe062c1c513a25e7c623096ffb3074bfe0cff493b426",
+    "candidateSha256": null,
+    "previewSha256": null,
+    "comparison": "仅核来源，未获改编及分发授权。未绘制或接入。",
+    "card": "无成稿，卡位待核",
+    "layers": "人物与纸底待分层",
+    "rights": "改编分发授权待核",
+    "accepted": false
+  },
+  "voice": {
+    "recording": "无本批声线及录音分发许可。仅台本，未录音。",
+    "lines": [
+      {
+        "workOrder": "msgs-3525-classic-intro",
+        "address": {
+          "versionKey": "msgs-3525-classic",
+          "kind": "intro",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "选将结束且公开首次入场",
+        "subtitle": "山头交给我，你们守住坡下。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-3525-classic-sk-3527",
+        "address": {
+          "versionKey": "msgs-3525-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "reveal",
+          "skillId": "sk-3527"
+        },
+        "trigger": "唯一目标确认，接受烈弓发动后公开一次，即使亮牌数为零",
+        "subtitle": "看清了，旗影一偏，便是开弓之时！",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "complete",
+            "seq": 20
+          },
+          {
+            "trace": "complete",
+            "seq": 88
+          },
+          {
+            "trace": "complete",
+            "seq": 127
+          }
+        ]
+      },
+      {
+        "workOrder": "msgs-3525-classic-death",
+        "address": {
+          "versionKey": "msgs-3525-classic",
+          "kind": "death",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "确认阵亡",
+        "subtitle": "弓还张得开……手却……",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-3525-classic-win",
+        "address": {
+          "versionKey": "msgs-3525-classic",
+          "kind": "win",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "公开终局胜者",
+        "subtitle": "这面山坡，再无敌旗了！",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      }
+    ],
+    "missingLines": [
+      "loss",
+      "draw"
+    ],
+    "unseenSkillBranches": [],
+    "rights": "逐条授权及审批待核",
+    "accepted": false
+  },
+  "pending": [
+    "姓名、势力及小传独立复核",
+    "技能逐分支复核",
+    "身份场独立验收",
+    "立绘授权、分层与卡位验收",
+    "逐句台词、录音授权及听审",
+    "缺录音及文件地址",
+    "缺台词地址 loss, draw",
+    "技能确认后实际发声、字幕同步与恢复不重播",
+    "Windows 原生实机",
+    "独立终审"
+  ]
+}

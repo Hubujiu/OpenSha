@@ -10,6 +10,7 @@ import {newMatch,encode,restore,submit,checkState,perspective,trySubmit} from ".
 import {rankedFrame,command} from "../engine/kernel.ts";
 import {contestFrame} from "../engine/contest/check.ts";
 import {rankedEntries,rankedPairs} from "../standard/ranked.ts";
+import {decide07} from "../tests/h207.ts";
 import {decideThird} from "../tests/h3-third.ts";
 import {caoDecision} from "../tests/cao-pilot.ts";
 import {caiDecision} from "../tests/cai-pilot.ts";
@@ -76,7 +77,12 @@ function trace(scenario,seed,inputs,run){
   const game={mode:"pairs",ranked:{seed,versionKey,scenario:scenario.id,pool},initial:contestFrame(m.state),steps:[]};
   const record={game,initial:rankedFrame(m.state),moves:[]};
   if(versionKey==="msgs-3807-classic")record.cai=[];
-  const decide=versionKey==="msgs-2973-classic"?g=>windowDecision(g,1):versionKey==="msgs-3833-classic"?caoDecision:s12Runs.get(versionKey)?.decide??rankedDecision;
+  const historical={
+    "msgs-3525-classic":g=>decide07(g,versionKey),
+    "msgs-2973-classic":g=>windowDecision(g,1),
+    "msgs-3833-classic":caoDecision,
+  };
+  const decide=historical[versionKey]??s12Runs.get(versionKey)?.decide??rankedDecision;
   const seen=new Set();
   const stream=pilotSpeech(),ownerStream=pilotSpeech();
   ownerStream.reset(scenario.id,0);
@@ -253,6 +259,15 @@ export function verifyRanked(runner,work){
   reject(atlas,"unearned victory",r=>r.game.steps.at(-1).next.winners=[]);
   for(const [i,r] of records.entries()){
     const key=r.game.ranked.versionKey;
+    if(key==="msgs-3525-classic"){
+      const j=r.moves.findIndex((e,n)=>e.next.pilot.tag==="bowOffer" &&
+        r.moves[n+1].next.transfers.some(m=>m.src===0 && m.dst===2));
+      assert.ok(j>=4);
+      reject(i,"declined bow still reveals",r=>r.moves[j+1].action.choice=1);
+      reject(i,"invalid bow choice",r=>r.moves[j+1].action.choice=2);
+      reject(i,"foreign cavalry offer",r=>r.moves[j].next.pilot.tag="tieOffer");
+      continue;
+    }
     if(key==="msgs-2973-classic"){
       const j=r.moves.findIndex(e=>e.next.pilot.tag==="loyalty" && e.next.pilot.dodges.length);
       assert.ok(j>=4 && r.moves[j+1].next.pilot.boost);

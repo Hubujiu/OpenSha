@@ -1,0 +1,179 @@
+{
+  "unit_key": "msgs-3525",
+  "version_key": "msgs-3525-classic",
+  "owner": "H2",
+  "batch": "C20",
+  "claim": "claimed-batch-07",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "c710ecd80eab637a6548619ff8188dcbfd305fea",
+  "hero": "谋黄忠",
+  "version": "经典",
+  "faction": "蜀",
+  "gender": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "modes": [
+    "身份"
+  ],
+  "mode_icons": {
+    "身份": "check",
+    "国战": "times"
+  },
+  "legacy_probe": "现有训练烈弓按双方手牌与体力比较决定禁响应和增伤，另有按点数放宽距离的旧逻辑。",
+  "difference": "身份可用。无武器时属性杀按普通杀使用或打出。本人使用牌或成为其他角色所用牌的目标后记花色。杀指定唯一目标后可亮出记录花色数减一张牌，最低为零，匹配数计入伤害；仅该目标对这张杀不能用所记花色的牌响应，发动后待整张杀结算完才清空记录。",
+  "page": "https://wiki.biligame.com/msgs/谋黄忠",
+  "revision": 38004,
+  "profile": "黄忠在长沙归附刘备，随后入蜀，随军攻取益州。定军山一战，他率军乘势进击，阵斩夏侯渊。这个出身南阳的老将，终于在汉中的山地间立下最显赫的一功。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志/卷36",
+  "skills": [
+    {
+      "skillId": "sk-3527",
+      "name": "烈弓",
+      "binding": "msgs-3525-classic/sk-3527",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/烈弓/谋黄忠",
+      "revision": 38711
+    }
+  ],
+  "implementation": "f29600d05d1859efd80cbdb3b72b2bb246566718",
+  "module": "engine/abilities/msgs-3525.ts",
+  "tests": "tests/msgs-3525.test.ts",
+  "lean": "formal/H23525.lean",
+  "portrait": {
+    "artist": "漫想族",
+    "file": "https://wiki.biligame.com/msgs/文件:谋黄忠-经典形象.jpg",
+    "file_page_id": 3518,
+    "file_revision": 6819,
+    "reference_sha256": "0ed7d13eebb7f41e949abe062c1c513a25e7c623096ffb3074bfe0cff493b426",
+    "rights": "仅核来源，未获改编及分发授权。未绘制或接入。",
+    "reference_check": "白须金盔红甲，抬手向前，背负箭囊，近景有敌兵。",
+    "candidate_sha256": null,
+    "layers": null,
+    "slot_112x160": null,
+    "visual_accepted": false
+  },
+  "lines": [
+    {
+      "work_item": "msgs-3525-classic-intro",
+      "address": {
+        "versionKey": "msgs-3525-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "谋黄忠",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "山头交给我，你们守住坡下。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3525/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3525-classic-sk-3527",
+      "address": {
+        "versionKey": "msgs-3525-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "reveal",
+        "skillId": "sk-3527"
+      },
+      "speaker": "谋黄忠",
+      "trigger": "唯一目标确认，接受烈弓发动后公开一次，即使亮牌数为零",
+      "subtitle": "看清了，旗影一偏，便是开弓之时！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3525/classic/skill__sk-3527-reveal__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3525-classic-death",
+      "address": {
+        "versionKey": "msgs-3525-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "谋黄忠",
+      "trigger": "确认阵亡",
+      "subtitle": "弓还张得开……手却……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3525/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3525-classic-win",
+      "address": {
+        "versionKey": "msgs-3525-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "谋黄忠",
+      "trigger": "公开终局胜者",
+      "subtitle": "这面山坡，再无敌旗了！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3525/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "无本批声线及录音分发许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待制作",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "未获图像改编分发和录音许可",
+    "待授权、独立复核、共享注册、事件适配及整局回放",
+    "需独立版本绑定，排除训练旧烈弓；接入用牌和打出前修正、指定唯一目标后询问、响应筛选、结算清理和正式存档。单实体牌沿用有效花色，多实体虚拟牌按无花色处理。",
+    "排位池未核，不启用。欢乐暂缓。"
+  ],
+  "evidence": "../H2-07.md",
+  "profile_revisions": {
+    "36": 14160227
+  },
+  "initial_shield": 0,
+  "acceptance": {
+    "version": "msgs-3525-classic",
+    "scope": "独立规则，未进正式版本。隔离接入如有另列 PR 同版记录。",
+    "identity": {
+      "eligible": true,
+      "draft": null,
+      "display": null,
+      "match": null,
+      "restore": null,
+      "leanReplay": null
+    },
+    "ranked": {
+      "enabled": false,
+      "reason": "图鉴未给本版排位池资格，仓库 pairs 赛制说明不足以授权入池。"
+    },
+    "skills": [
+      {
+        "skillId": "sk-3527",
+        "cases": "tests/msgs-3525.test.ts",
+        "branches": [
+          "reveal"
+        ],
+        "live": null
+      }
+    ],
+    "recording": null,
+    "clarity": null,
+    "livePlayback": null,
+    "subtitleSync": null,
+    "silenceOnWrongSourceCancelPrivate": null,
+    "noRepeatOnRestore": null,
+    "review": null,
+    "accepted": false
+  }
+}

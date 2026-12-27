@@ -79,3 +79,25 @@ for(const [key,step,id] of [["msgs-3986-classic",7,"sk-3987"],["msgs-2762-classi
     if(step===18)expect(g.players[1].hp).toBe(3);
   });
 }
+
+if(!enableHeroPilot || String(pilotVersion)==="msgs-2828-classic"){
+  test("毛玠 · restore a blind discard without revealing the other hand",async()=>{
+    const key="msgs-2828-classic";
+    let m=at07(key,5);
+    while(m.state.revision<14)m=submit(m,giftDecision(m.state,key));
+    const a=giftDecision(m.state,key);
+    if(a.type!=="choose")throw Error("Missing discard prompt");
+    const expected=submit(m,a).state;
+    const app=await open("./App.tsx",{width:1280,height:720,clock:{time:1},storage:{[SAVE_KEY]:encode(m)}});
+    await app.press("启动游戏");
+    await app.waitFor("id:resume");
+    await app.press("id:resume");
+    await app.waitFor("id:choice-"+a.index);
+    await app.press("id:choice-"+a.index);
+    await app.waitUntil(()=>JSON.parse(app.storage()[SAVE_KEY]).moves.length>14);
+    const g=load(app.storage()[SAVE_KEY]).state;
+    expect(g.players[4].hand).toEqual(expected.players[4].hand);
+    expect(g.events.some(e=>e.seq>m.state.sequence && e.type==="skill" &&
+      e.origin?.versionKey===key && e.origin.branchId==="discard")).toBe(true);
+  });
+}

@@ -92,3 +92,13 @@ Lean 在双人排位核对伏兵区的归属、转移方向和中间路径。隐
 在独立构建将 content/ranked.ts 的 enableRankedPilot 设为 true、rankedVersion 设为 msgs-2973-classic 后，执行 `nsh test RankedPilot.test.tsx --filter '[sk-4835]'`，Web 加 `--target web --browser /usr/bin/chromium`。从对决进入双人排位，选将、退出继续、雷杀第一号对手并获得闪。仓库默认开关保持关闭。
 
 界周仓本次 10 次技能触发、3 次登场、1 次胜利均缺审批录音。缺负局、和局台词地址，无阵亡、负局或和局实局样本。播放、同步字幕、听审、立绘授权及独立验收待核。
+
+## 第十一版 · 谋黄忠历史排位
+
+[谋黄忠独立记录](ranked/msgs-3525-classic.json)固定 msgs-3525-classic 修订 38004，蜀，烈弓 sk-3527 修订 38711。沿用 [H2 原始交付](https://github.com/Hubujiu/OpenSha/blob/e52910d2c9d97b9949ca24610c671cbd10d57b5a/docs/tasks/hero-bundles/deliveries/msgs-3525.json)及其 SHA-256。该交付保留当时仅有身份资格的结论，本次另依据[移动版官方 2022 S9 排位赛将池换上谋黄忠](https://www.sanguosha.cn/pc/news-detail-1302.html)，以姓名确认历史入池。在 [#24 b8b304a](https://github.com/Hubujiu/OpenSha/actions/runs/52117570983) 上复用当前经典版技能，采用独立 25+1 本地池，不认定当前赛季资格或复原当年的技能修订。
+
+复跑命令为 `(cd formal && lake build) && node tools/verify-ranked.mjs` 与 `nsh test tests/ranked-pilot.test.ts`。种子 5 首席选第一位，decide07 走完 62 步。第 10、39、55 步分别确认零张、一张、两张亮牌的烈弓。第 38 步存档对比放弃和发动，检验同花色实体闪及转化闪禁用、异花色闪可响应、结算清除记录。第 54 步存档验证两张匹配亮牌增伤。种子 37 第 17 步对照装备武器前后的火杀转化。Lean 验证选将、转移、终局、烈弓选择窗口和亮牌上限，拒绝放弃仍亮牌、非法选择和错置铁骑窗口。花色及具体伤害以引擎实局断言核对。
+
+在独立构建将 content/ranked.ts 的 enableRankedPilot 设为 true、rankedVersion 设为 msgs-3525-classic，执行 `nsh test RankedPilot.test.tsx --filter '[sk-3527]'`，Web 追加 `--target web --browser /usr/bin/chromium`。大厅选将、退出继续、无武器雷杀按普通杀指定第一号对手、确认烈弓。仓库默认开关保持关闭。
+
+三次技能和登场、胜利各一次均缺审批录音，未证实实际播放与字幕同步。无阵亡、负局和和局实局，缺负局、和局台词地址。立绘只有来源哈希，授权、分层、卡位、Windows 原生和独立复核待验。

@@ -50,7 +50,7 @@ test("pairs · every enabled revision uses ABBA, private disjoint offers and the
 });
 
 test("pairs · no aliases, activity entries, foreign tables or forged subscriptions",()=>{
-  for(const key of ["裴秀","msgs-4367","msgs-16322-classic","msgs-16746-classic","msgs-3990-classic","msgs-3602-classic","msgs-2200-classic"])
+  for(const key of ["裴秀","msgs-4367","msgs-16322-classic","msgs-16746-classic","msgs-3990-classic","msgs-3521-classic","msgs-3602-classic","msgs-2200-classic"])
     expect(()=>rankedPairs(key)).toThrow();
   const s=rankedPairs("msgs-4367-classic");
   for(const change of [{contest:"reserves" as const},{id:"contest-1-pairs"},{ranked:undefined},
@@ -302,4 +302,51 @@ test("historical 界周仓 · passing 闪 adds one attack, consumes bonus once a
   expect(keep.players[0].hand).toContain(32);
   expect(keep.loyalty?.ban.cards).toEqual([32]);
   expect(legalActions(keep).some(a=>a.type==="play" && a.card===32)).toBe(false);
+});
+
+import {decide07} from "./h207.ts";
+function bowAt(n:number,seed=5){
+  const key="msgs-3525-classic";
+  return seasonAt(key,seed,n,g=>decide07(g,key));
+}
+
+test("historical 谋黄忠 · weapon controls 火杀 conversion and does not change the printed face",()=>{
+  const m=bowAt(17,37),g=m.state;
+  expect(g.scenario.cards[32].name).toBe("火杀");
+  expect(legalActions(g)).toContainEqual({type:"play",actor:0,at:17,card:32,as:"杀",target:3});
+  const armed=submit(m,{type:"play",actor:0,at:17,card:146,target:null});
+  const attacks=legalActions(armed.state).filter(a=>a.type==="play" && a.card===32);
+  expect(attacks.length>0 && attacks.every(a=>a.type==="play" && !a.as)).toBe(true);
+  expect(trySubmit(armed,{type:"play",actor:0,at:18,card:32,as:"杀",target:3}).accepted).toBe(false);
+});
+
+test("historical 谋黄忠 · decline preserves suits, only recorded natural and converted dodges are blocked",()=>{
+  const m=bowAt(38),g=m.state;
+  expect(g.h207?.bow?.suits).toEqual(["♦","♣"]);
+  expect(perspective(g,1).prompt).toEqual({kind:"pick",actor:0,title:"选择中",options:[]});
+  const decline=choose(m,1).state;
+  expect(decline.h207?.bow?.suits).toEqual(["♦","♣"]);
+  expect(decline.events).toEqual(g.events);
+  const dodges=legalActions(decline).filter(a=>a.type==="respond");
+  expect(dodges.map(a=>a.card)).toEqual([44,63,40]);
+  const active=load(encode(choose(m,0)));
+  expect(active.state.events.at(-1)).toMatchObject({type:"reveal",card:20});
+  expect(legalActions(active.state).filter(a=>a.type==="respond").map(a=>a.card)).toEqual([44]);
+  for(const a of dodges.slice(1)){
+    const result=trySubmit(active,a);
+    expect(result.accepted).toBe(false);
+    expect(result.match===active).toBe(true);
+  }
+  const end=submit(active,dodges[0]).state;
+  expect(end.h207?.bow?.suits).toEqual([]);
+  expect(end.h207?.bow?.active).toEqual([]);
+});
+
+test("historical 谋黄忠 · two matching reveals increase a single hit, then expire",()=>{
+  const m=bowAt(54),t=choose(m,0).state;
+  const events=t.events.filter(e=>e.seq>m.state.sequence);
+  expect(events.flatMap(e=>e.type==="reveal"?[e.card]:[])).toEqual([50,81]);
+  expect(events.at(-1)).toMatchObject({type:"damage",actor:1,source:0,amount:3});
+  expect(t.h207?.bow?.suits).toEqual([]);
+  expect(t.h207?.bow?.active).toEqual([]);
 });

@@ -5,6 +5,10 @@ import {decide07} from "./h207.ts";
 export function giftDecision(g:Game,key:string,policy=0){
   const v=perspective(g,g.prompt!.actor);
   if(key==="msgs-2828-classic" && v.players[v.viewer].general?.versionKey===key){
+    if(policy===2 && v.prompt?.kind==="pick" && v.prompt.title==="秉清 · 弃置一张牌"){
+      if(g.revision===14)return v.actions.at(-1)!;
+      return v.actions[0];
+    }
     if(v.prompt?.kind==="pick" && v.prompt.title==="秉清 · 弃置一张牌")return v.actions.at(-2)!;
     if(v.prompt?.kind==="play"){
       const suits=g.mao?.turn===g.turn.number?g.mao.suits:[];

@@ -310,3 +310,22 @@ test("[sk-4835] 双人排位 · 界周仓 restores the table and privately choos
   expect(g.events.at(-1)).toMatchObject({actor:0,name:"忠勇",
     origin:{versionKey:key,skillId:"sk-4835",sourceId:"printed",branchId:"take"}});
 });
+
+test("[sk-3527] 双人排位 · 谋黄忠 commits 烈弓 on an unarmed 雷杀 after resume",async()=>{
+  const key="msgs-3525-classic";
+  const {app}=await board(key);
+  await app.press("id:card-35");
+  await app.press("id:seat-1");
+  await app.press("id:confirm");
+  await app.waitFor("id:choice-0");
+  expect(app.texts().includes("烈弓")).toBe(true);
+  const pending=load(app.storage()[SAVE_KEY]).state;
+  expect(pending.events.at(-1)).toMatchObject({type:"play",actor:0,card:35,as:"杀"});
+  expect(perspective(pending,1).prompt).toEqual({kind:"pick",actor:0,title:"选择中",options:[]});
+  await app.press("id:choice-0");
+  await app.waitUntil(()=>JSON.parse(app.storage()[SAVE_KEY]).moves.length>pending.revision);
+  const g=load(app.storage()[SAVE_KEY]).state;
+  expect(g.events.find(e=>e.seq>pending.sequence)).toMatchObject({type:"skill",actor:0,name:"烈弓",
+    origin:{versionKey:key,skillId:"sk-3527",sourceId:"printed",branchId:"reveal"}});
+  expect(g.events.some(e=>e.seq>pending.sequence && e.type==="reveal")).toBe(false);
+});
