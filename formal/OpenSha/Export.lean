@@ -1,6 +1,7 @@
 import OpenSha.Progress
 import OpenSha.Contest
 import OpenSha.Traits
+import OpenSha.Fury
 import OpenSha.Attachments
 import OpenSha.Deck
 import OpenSha.Flow
@@ -24,6 +25,7 @@ structure Program where
 def programs : List Program := [
   ⟨"exchangeCost", Traits.exchangeCost⟩, ⟨"halfShare", Traits.halfShare.code⟩,
   ⟨"attachmentPath",Attachments.extra.code⟩,
+  ⟨"forcedFace",Fury.form⟩,
   ⟨"weather",Traits.weather⟩,
   ⟨"firstWard",Traits.firstWard.code⟩, ⟨"outnumbered",Traits.outnumbered.code⟩,
   ⟨"equalize",Traits.equalize⟩, ⟨"investigate",Traits.investigate⟩,

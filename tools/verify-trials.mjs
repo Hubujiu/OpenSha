@@ -172,6 +172,16 @@ export function verifyTrials(runner,work) {
   reject(masks,v=>v.steps[gain].next.masks.cards.reverse(),"reordered mask history");
   reject(masks,v=>v.steps[gain].next.masks.owed++,"spent gain still available");
   reject(masks,v=>v.steps[gain].next.masks=null,"missing collection");
+  const chain=record(["刘备·神","关羽","张飞","马超"],1);
+  const rotate=chain.steps.findIndex(e=>e.next.rotated===0);
+  assert.ok(rotate>0 && chain.initial.seats[0].yin && !chain.steps[rotate].next.seats[0].yin,"Exercise both stances");
+  appendFileSync(path,JSON.stringify(chain)+"\n");
+  reject(chain,v=>v.initial.seats[0].linked=false,"chain omitted at opening");
+  reject(chain,v=>v.steps[0].next.seats[0].linked=false,"forced chain released");
+  reject(chain,v=>v.steps[0].next.seats[0].yin=false,"unpaid change of stance");
+  reject(chain,v=>v.steps[rotate].next.rotated=1,"wrong rotation holder");
+  reject(chain,v=>v.steps[rotate].next.seats[0].yin=true,"same polarity twice");
+  reject(chain,v=>v.steps[rotate].next.seats[0].changes.find(d=>d.kind===3).kind=1,"life loss substituted for cap loss");
   const river=record(["甘宁·神","周瑜·神","曹操·神","张飞"],2);
   const fourSuit=river.steps.findIndex(e=>e.next.patterns.some(p=>p.skill==="魄袭"));
   const issue=river.steps.findIndex(e=>e.next.camps.some(r=>r.kind===1));

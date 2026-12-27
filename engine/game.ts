@@ -236,7 +236,10 @@ export function createGame(scenario: Scenario, seed: number): Game {
     first: 0, draft: null, winners: [], extraTurns: [],
     stack: [], result: null, prompt: null, events: [], sequence: 0,
   };
-  if(scenario.training)for(const p of players)if(has(p,"怀橘"))p.oranges=3;
+  if(scenario.training)for(const p of players){
+    if(has(p,"怀橘"))p.oranges=3;
+    if(has(p,"结营"))p.linked=true;
+  }
   prepareDraft(g);
   advance(g);
   if (scenario.identity) checkOpening(project(g));
@@ -249,6 +252,7 @@ export function createGame(scenario: Scenario, seed: number): Game {
 function fork(g: Game): Game {
   return {
     ...g, ruleMarks:[...g.ruleMarks], journal:[], revision: g.revision + 1, prompt: null, changes:g.players.map(()=>[]), edits:g.players.map(()=>[]), modes:[], bonuses:0, transfers:[], ticks:[], deaths:[], initialOrder:[],
+    ...(g.rotated!=null?{rotated:undefined}:{}),
     ...(g.camps?{camps:[]}:{}),
     ...(g.tokens?{tokens:[]}:{}),
     ...(g.patterns?{patterns:[]}:{}),
@@ -345,6 +349,7 @@ export function transition(previous: Game, input: Action) {
       emit(g, { type: "recast", actor, card: action.card });
       break;
     case "end":
+      if(g.turn.fury)delete g.turn.fury;
       dispatch(g,{point:"出牌阶段结束时",actor});
       if(g.scenario.training)afterPlay(g,g.players[actor]);
       break;

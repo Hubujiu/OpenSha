@@ -1,3 +1,4 @@
+import type { LinkedEffect } from "./abilities/chain.ts";
 import type { Camp,CampEvent,CampJob } from "./abilities/camp.ts";
 import type { Tribute } from "./abilities/tribute.ts";
 import type { Four } from "./abilities/four.ts";
@@ -88,6 +89,7 @@ export interface Turn {
   skipped: Phase[];
   compulsory?: number;
   played?:number;
+  fury?:"fire"|"thunder";
   directed?:number;
   suits?:readonly Suit[];
   reserveWine?:number;
@@ -174,7 +176,7 @@ export type Reply = Extract<Action, { type: "respond" }>;
 export type Effect =
   | Economy | Payment | Invasion
   | {kind:"blackPair";actor:Seat}
-  | CampJob | Tribute | Four | Forecast | Matching | Sentence | Inspection | Mask | Bluff | Defiance | {kind:"distress";target:Seat;source:Seat|null}
+  | LinkedEffect | CampJob | Tribute | Four | Forecast | Matching | Sentence | Inspection | Mask | Bluff | Defiance | {kind:"distress";target:Seat;source:Seat|null}
   | Strings | SlotEffect | {kind:"insight";actor:Seat} | Counsel | Honor | Writ | Study | Authority | Vow | Legacy | Maneuver | Provision | Inquiry | {kind:"closeOrders";actor:Seat}
   | Control
   | TalentJob
@@ -275,6 +277,7 @@ export interface Game {
   readonly rules: Pack;
   ruleMarks: Key[];
   patterns?:Pattern[];
+  rotated?:Seat;
   camp?:Camp;
   camps?:CampEvent[];
   sky?:Weather;

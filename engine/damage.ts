@@ -1,3 +1,4 @@
+import { releaseChain,linkUp } from "./abilities/chain.ts";
 import { weatherDamage } from "./abilities/weather.ts";
 import { brink } from "./abilities/soul.ts";
 import { tryDefiance } from "./abilities/defiance.ts";
@@ -26,6 +27,7 @@ export function heal(g: Game, p: Player, value: number) {
   if (rescue && p.hp > 0) g.stack = g.stack.filter(e=>e.kind !== "rescue" || e.target !== p.seat);
   emit(g, { type: "heal", actor: p.seat, amount });
   if(g.scenario.training){
+    if(!p.linked && has(p,"结营"))linkUp(g,p);
     healedTraits(g,p,amount);
     if(rescue && p.hp>0)brink(g,p);
   }
@@ -72,8 +74,7 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
   const p = g.players[e.target];
   if (p.life !== "alive") return;
   if (e.propagated && p.linked) {
-    statusChange(g,p,"release",e.nature === "fire" ? 1 : e.nature === "thunder" ? 2 : 0);
-    emit(g, { type: "link", actor: p.seat, active: false });
+    releaseChain(g,p,e.nature);
   }
   const input = queryEvent("@damage",e.source ?? e.target,e.target,e.damage);
   const event = e.card == null ? input : {...signal(g,{point:"伤害前",actor:input.actor,target:e.target,card:e.card,amount:e.damage}),point:input.point};
@@ -114,8 +115,7 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
   // own hit resolves, not while somebody else's dying window is open.
   if (e.spread && rule("spreads",Number(e.nature !== "normal"),Number(p.linked),Number(!!e.propagated),amount)) {
     const group = seatOrder(g, g.turn.seat).filter(s => g.players[s].linked);
-    statusChange(g,p,"release",e.nature === "fire" ? 1 : e.nature === "thunder" ? 2 : 0);
-    emit(g, { type: "link", actor: p.seat, active: false });
+    releaseChain(g,p,e.nature);
     for (const target of group.reverse()) {
       if (target !== p.seat) g.stack.push({ ...e, target, damage: amount, spread: false, propagated: true, ignoreArmor: false });
     }

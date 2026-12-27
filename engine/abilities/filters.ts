@@ -60,7 +60,8 @@ export function extendedLimit(g:Game,p:Player) {
     g.players.filter(t=>t!==p && t.life!=="dead" && t.general?.faction==="群").length : 0;
   const lost=g.turn.seat===p.seat?g.turn.flags.filter(f=>f==="妄尊").length:0;
   const study=g.turn.flags.filter(f=>f==="集智-"+p.seat).length;
-  const camp=Number(g.camp?.holder===p.seat);
+  const camp=Number(g.camp?.holder===p.seat)+
+    (p.linked && g.players.some(t=>t.life!=="dead" && has(t,"结营"))?2:0);
   const loss=Number(g.turn.seat===p.seat && g.turn.flags.includes("魄袭停牌"));
   return Math.max(0,camp-loss+rule("clanLimit",!muted(p) && spent(p,"魂姿")?p.maxHp:p.hp,group,lost)+
     (slotBuff(g,p,"armor")?3:0)+study+(has(p,"绝境")?2:0));
@@ -91,7 +92,24 @@ export function freeSuit(g:Game,p:Player,cost?:Price){
 export function heartStrike(g:Game,p:Player,cost?:Price){
   return typeof cost==="number" && has(p,"武神") && printed(g,p,cost).suit==="♥";
 }
+function fury(g:Game,p:Player) {
+  return g.turn.seat===p.seat && g.turn.phase==="play" && has(p,"龙怒")?g.turn.fury:undefined;
+}
+export function forcedStrike(g:Game,p:Player,id:number){
+  const phase=fury(g,p);
+  const mode=has(p,"武神")?1:phase==="fire"?2:phase==="thunder"?3:0;
+  if(!mode)return;
+  const c=printed(g,p,id);
+  const k=rule("forcedFace",mode,+(c.suit==="♥"),+!isBlack(c),+(c.family==="锦囊" || c.family==="延时"));
+  return [undefined,"杀","火杀","雷杀"][k];
+}
+export function freeThunder(g:Game,p:Player,cost?:Price){
+  if(typeof cost!=="number" || fury(g,p)!=="thunder")return false;
+  const c=g.scenario.cards[cost];
+  return c.name==="雷杀" || c.family==="锦囊" || c.family==="延时";
+}
 export function longShot(g:Game,p:Player,t:Player,card:Card,cost:Price|undefined,gap:number) {
+  if(card.name==="火杀" && fury(g,p)==="fire")return true;
   if(card.name==="杀" && heartStrike(g,p,cost))return true;
   if(freeSuit(g,p,cost) || slotBuff(g,p,"offensive") || g.turn.seat===p.seat && t.seat===g.turn.lockedHand)return true;
   if(has(p,"往烈") && g.turn.seat===p.seat && g.turn.phase==="play" && (g.turn.directed??0)<2)return true;
