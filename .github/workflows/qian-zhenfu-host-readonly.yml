@@ -1,0 +1,40 @@
+name: Exact Qian Zhenfu positive shield host trial
+on:
+  push:
+    branches: ['dot/h2-qian-zhenfu-host-check']
+    paths: ['.github/workflows/qian-zhenfu-host-readonly.yml']
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: fe55ed28bd06d9c0cce9675e79f0752c2bb3f0ae
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+            tests
+            art
+            style-review
+            docs
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.22.3
+          package-manager-cache: false
+      - name: Actual Shixia win, loss, tie source and expiry
+        run: node tools/compare-preflight/real-qian.mjs --host-only
+      - name: Fixed actual same-window other-source damage
+        run: node tools/compare-preflight/real-qian.mjs --host-only --foreign-fixed
+      - name: Actual Zhenfu grant, cancel, no loss and shield absorption search
+        run: node tools/compare-preflight/real-qian.mjs --host-only --shield-probe
+      - name: Source unchanged
+        run: git diff --exit-code HEAD
