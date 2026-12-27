@@ -1,3 +1,4 @@
+import { gather } from "./inspection.ts";
 import type { Seat } from "../cards.ts";
 import type { Game,Player,Effect,Option } from "../model.ts";
 import { emit,pick,takeTop,remove } from "../zones.ts";
@@ -28,6 +29,7 @@ export function canExchange(g:Game,p:Player){
 }
 
 export function specialDraw(g:Game,p:Player){
+  if(gather(g,p))return true;
   const actor=p.seat;
   if(has(p,"庸肆")){
     const factions=new Set(g.players.filter(t=>t.life!=="dead").map(t=>t.general?.faction));

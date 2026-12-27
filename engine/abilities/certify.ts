@@ -130,7 +130,7 @@ export function certifyTrial(g:Game,t:Game,a:Action){
 /** No prompts, captions, judgments in progress or private hand order
  * cross this verification boundary. Keep all traces out of the bundle. */
 export function trialFrame(g:Game){
-  return {masks:maskSnapshot(g),oath:g.oath??null,turn:g.turn.number,active:g.turn.seat,tokens:g.tokens??[],pending:pendingFruit(g),curse:g.deaths[0]?.credit??null,revision:g.revision,actor:g.prompt?.actor??g.players.length,result:code(g),
+  return {patterns:g.patterns??[],masks:maskSnapshot(g),oath:g.oath??null,turn:g.turn.number,active:g.turn.seat,tokens:g.tokens??[],pending:pendingFruit(g),curse:g.deaths[0]?.credit??null,revision:g.revision,actor:g.prompt?.actor??g.players.length,result:code(g),
     winners:g.winners,stock:g.drawPile,waste:g.discardPile,locations:Array.from(locations(g)),seats:g.players.map(p=>({
       team:p.team,name:p.general!.name,resent:!!p.resent,hp:p.hp,cap:p.maxHp,life:lifeCode[p.life],
       areas:{closed:p.disabled??[],noJudge:!!p.noJudge,benefit:p.benefit??null},

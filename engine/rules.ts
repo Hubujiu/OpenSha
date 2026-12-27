@@ -1,3 +1,4 @@
+import { dragonForms } from "./abilities/soul.ts";
 import { aliases } from "./generated.ts";
 import { barred } from "./abilities/vows.ts";
 import { allowed,canGift,discardPlan,hasHandRules,aliasOf,permissions,inRange,rangeModified,decide } from "./ruleset/permissions.ts";
@@ -10,7 +11,8 @@ import { rule } from "./vm.ts";
 import { attackBudget, contestActions, exhausted,gridDistance, isLord } from "./contest/events.ts";
 import { draftOptions } from "./contest/opening.ts";
 import { activeTalents } from "./abilities/actions.ts";
-import { printed,bonusRange,extendedLimit,freeSuit,forbidden,longShot,rescueAllowed,sameSuit,variation } from "./abilities/filters.ts";
+import type { Price } from "./abilities/filters.ts";
+import { includes,printed,bonusRange,extendedLimit,freeSuit,forbidden,longShot,rescueAllowed,sameSuit,variation } from "./abilities/filters.ts";
 import { planFor } from "./contest/types.ts";
 import type { Action, Game, Player, Prompt, Request } from "./model.ts";
 
@@ -52,12 +54,12 @@ export function reach(s: Scenario, p: Pick<Player, "equipment">) {
   return effect?.kind === "equipment" ? effect.value : s.baseRange;
 }
 
-function payment(g:Game,p:Player,cost:number){
-  return Object.values(p.equipment).filter(id=>id!==cost).map(id=>g.scenario.cards[id].name);
+function payment(g:Game,p:Player,cost:Price){
+  return Object.values(p.equipment).filter(id=>!includes(cost,id)).map(id=>g.scenario.cards[id].name);
 }
 
-export function attackRange(g:Game,p:Player,cost?:number) {
-  const base=cost!=null && p.equipment.weapon===cost?g.scenario.baseRange:reach(g.scenario,p);
+export function attackRange(g:Game,p:Player,cost?:Price) {
+  const base=includes(cost,p.equipment.weapon)?g.scenario.baseRange:reach(g.scenario,p);
   const book=g.rules.rules;
   if(!listens(book,"@reach"))return base;
   const v=snapshot(g);
@@ -86,15 +88,15 @@ export function distances(g:Game) {
   // A paid armor, weapon or treasure can change a guard independently
   // of the horse bit. Isolate only these uncommon queries from the cache.
   const paid=modified ? g.players.map(p=>Object.values(p.equipment)) : [];
-  return (from:Seat,to:Seat,cost?:number):number=>{
+  return (from:Seat,to:Seat,cost?:Price):number=>{
     const a=indices[from], b=indices[to];
     if(a==null || b==null || a<0 || b<0) return Infinity;
     if(a===b) return 0;
     const mount=g.players[from].equipment.offensive;
-    const bonus=Number(mount!=null && mount!==cost);
+    const bonus=Number(mount!=null && !includes(cost,mount));
     const index=(from*indices.length+to)*2+bonus;
-    const field=cost!=null && !!g.players[from].fields?.includes(cost);
-    const changed=cost!=null && modified && paid[from].includes(cost);
+    const field=cost!=null && !!g.players[from].fields?.some(id=>includes(cost,id));
+    const changed=cost!=null && modified && paid[from].some(id=>includes(cost,id));
     if(!changed && !field && cache[index]!=null) return cache[index];
     const board=g.scenario.contest && planFor(g.scenario.contest).grid ? g.contest!.cells : null;
     const gap=board ? gridDistance(board[from],board[to]) : (b-a+alive)%alive;
@@ -110,14 +112,14 @@ export function distances(g:Game) {
   };
 }
 
-export function distance(g: Game, from: Seat, to: Seat, cost?: number) {
+export function distance(g: Game, from: Seat, to: Seat, cost?:Price) {
   return distances(g)(from,to,cost);
 }
 
 /** Shared by menu creation and debit. An equipment source cannot pay for
  * the very use it authorizes. Normal/elemental slashes share one pool. */
-export function slashBudget(g:Game,p:Player,cost?:number) {
-  const waived=has(p,"咆哮") || (!!g.scenario.training && freeSuit(g,p,cost)) || (p.equipment.weapon!==cost && item(g,p,"weapon")==="诸葛连弩");
+export function slashBudget(g:Game,p:Player,cost?:Price) {
+  const waived=has(p,"咆哮") || (!!g.scenario.training && freeSuit(g,p,cost)) || (!includes(cost,p.equipment.weapon) && item(g,p,"weapon")==="诸葛连弩");
   const book=g.rules.rules, base=attackBudget(g);
   if(!listens(book,"@cardUsable"))return {limit:base,extended:waived,unlimited:waived};
   const v=snapshot(g);
@@ -125,7 +127,7 @@ export function slashBudget(g:Game,p:Player,cost?:number) {
     "@cardUsable",p.seat,null,{name:"杀",family:"基本"},waived?65535:base,0,65535);
   return {limit,extended:waived || limit>base,unlimited:false};
 }
-export function extraSlash(g:Game,p:Player,face:Card,target:Seat,cost?:number) {
+export function extraSlash(g:Game,p:Player,face:Card,target:Seat,cost?:Price) {
   const book=g.rules.rules;
   if(g.scenario.training && g.turn.seat===p.seat && target===g.turn.lockedHand)return true;
   if(!listens(book,"@cardUsableTarget"))return false;
@@ -135,7 +137,7 @@ export function extraSlash(g:Game,p:Player,face:Card,target:Seat,cost?:number) {
 }
 
 /** Attack-only distance changes have no bearing on stealing and delays. */
-export function attackGap(g:Game,p:Player,target:Seat,base:number,cost?:number){
+export function attackGap(g:Game,p:Player,target:Seat,base:number,cost?:Price){
   const book=g.rules.rules;
   if(!listens(book,"@attackDistance"))return base;
   const v=snapshot(g);
@@ -145,7 +147,7 @@ export function attackGap(g:Game,p:Player,target:Seat,base:number,cost?:number){
 
 /** A skill can ask who is in normal attack range, without assuming
  * that the owner is holding or playing a particular card. */
-export function threatens(g:Game,p:Player,to:Seat,cost?:number){
+export function threatens(g:Game,p:Player,to:Seat,cost?:Price){
   if(p.seat===to || p.life==="dead" || g.players[to]?.life==="dead")return false;
   const normal=attackGap(g,p,to,distance(g,p.seat,to,cost),cost)<=attackRange(g,p,cost);
   const book=g.rules.rules;
@@ -155,7 +157,7 @@ export function threatens(g:Game,p:Player,to:Seat,cost?:number){
     "@inRange",p.seat,to,{name:""},+normal,0,1);
 }
 
-function targetLimit(g:Game,p:Player,c:Card,id:number) {
+function targetLimit(g:Game,p:Player,c:Card,id:Price) {
   const e=c.effect;
   if(e.kind!=="attack" || e.aim!=="other")return e.kind==="status" && e.recast?2:1;
   const halberd=p.hand.length===1 && p.hand[0]===id && item(g,p,"weapon")==="方天画戟";
@@ -164,7 +166,7 @@ function targetLimit(g:Game,p:Player,c:Card,id:number) {
   return decide(g.rules.rules,afterPayment(snapshot(g),p.seat,payment(g,p,id)),
     "@selectTarget",p.seat,null,c,n,1,3);
 }
-function allowedRange(g:Game,p:Player,t:Player,card:Card,cost:number|undefined,base:boolean) {
+function allowedRange(g:Game,p:Player,t:Player,card:Card,cost:Price|undefined,base:boolean) {
   const book=g.rules.rules;
   if(!rangeModified(book))return base;
   const v=snapshot(g);
@@ -172,13 +174,14 @@ function allowedRange(g:Game,p:Player,t:Player,card:Card,cost:number|undefined,b
     card.effect.kind==="attack",base);
 }
 
-function targets(g: Game, p: Player, card: Card, cost?: number,measure=distances(g)): (Seat | null)[] {
+function targets(g: Game, p: Player, card: Card, cost?:Price,measure=distances(g)): (Seat | null)[] {
   const e = card.effect;
+  const ids=cost==null?[]:typeof cost==="number"?[cost]:cost;
   let over=false;
   if(g.scenario.training && (e.kind==="invasion" || e.kind==="massHeal" ||
       (e.kind==="attack" || e.kind==="program") && e.aim==="allOthers") &&
       !g.players.some(t=>t.life==="alive" && (e.kind==="massHeal"?t.hp<t.maxHp:t!==p)
-        && !forbidden(g,p,t,card,cost==null?[]:[cost])))return [];
+        && !forbidden(g,p,t,card,ids)))return [];
   switch (e.kind) {
     case "counter":
     case "evade": return [];
@@ -209,8 +212,8 @@ function targets(g: Game, p: Player, card: Card, cost?: number,measure=distances
   return g.players.filter(t => {
     if (t.life !== "alive") return false;
     if(over && !extraSlash(g,p,card,t.seat,cost))return false;
-    if(g.scenario.training && forbidden(g,p,t,card,cost===undefined?[]:[cost]))return false;
-    if (e.kind === "fireAttack") return t.hand.length > Number(t === p && cost != null && p.hand.includes(cost));
+    if(g.scenario.training && forbidden(g,p,t,card,ids))return false;
+    if (e.kind === "fireAttack") return t.hand.length > Number(t === p && ids.some(id=>p.hand.includes(id)));
     if (e.kind === "delay" && e.lightning) return t === p && !p.delays.some(d => def(g,d).name === card.name);
     if (t.seat === p.seat && !((e.kind === "status" || e.kind === "program") && e.aim === "any")) return false;
     if (e.kind === "remove" && !t.hand.length && !t.delays.length && !Object.keys(t.equipment).length) return false;
@@ -288,7 +291,9 @@ function materials(g: Game, p: Player, q: Prompt) {
     if(shape)alternate!.set(card,shape);
     if(!exhausted(g) || (shape??raw).name!=="桃")list.push(shape?{card,as:shape.name}:{card});
   }
-  for (const card of [...ids, ...Object.values(p.equipment)]) {
+  const all=[...ids,...Object.values(p.equipment)];
+  if(g.scenario.training && has(p,"龙魂"))dragonForms(g,p,all,list);
+  for (const card of all) {
     for (const as of conversions(g, p, card, q,alternate?.get(card))) list.push({ card, as });
   }
   if (item(g, p, "weapon") === "丈八蛇矛") {
@@ -371,8 +376,9 @@ function playChoices(g:Game,p:Player,inputs:readonly Material[],list:Action[],re
     if (recast && e.kind === "status" && e.recast && (!permit || permit("recast",definition,material)))
       list.push({ ...stamp, type: "recast", card });
     if(permit && !permit("use",definition,material))continue;
-    const valid = targets(g, p, definition, card, measure);
-    const count=targetLimit(g,p,definition,card);
+    const price=material.materials??card;
+    const valid = targets(g, p, definition, price, measure);
+    const count=targetLimit(g,p,definition,price);
     for (const target of valid) {
       if (e.kind === "borrow" && target !== null) {
         for (const other of g.players) {

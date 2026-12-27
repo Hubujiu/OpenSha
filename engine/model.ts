@@ -1,3 +1,5 @@
+import type { Inspection } from "./abilities/inspection.ts";
+import type { Pattern } from "./abilities/patterns.ts";
 import type { Mask,MaskBook } from "./abilities/masks.ts";
 import type { Bluff,Oath } from "./abilities/bluff.ts";
 import type { Defiance } from "./abilities/defiance.ts";
@@ -164,7 +166,8 @@ export type Reply = Extract<Action, { type: "respond" }>;
 
 export type Effect =
   | Economy | Payment | Invasion
-  | Mask | Bluff | Defiance | {kind:"distress";target:Seat;source:Seat|null}
+  | {kind:"blackPair";actor:Seat}
+  | Inspection | Mask | Bluff | Defiance | {kind:"distress";target:Seat;source:Seat|null}
   | Strings | SlotEffect | {kind:"insight";actor:Seat} | Counsel | Honor | Writ | Study | Authority | Vow | Legacy | Maneuver | Provision | Inquiry | {kind:"closeOrders";actor:Seat}
   | Control
   | TalentJob
@@ -264,6 +267,7 @@ export interface Game {
   contest?:ContestState;
   readonly rules: Pack;
   ruleMarks: Key[];
+  patterns?:Pattern[];
   masks?:MaskBook;
   oath?:Oath;
   veil?:{card:number;face:number};

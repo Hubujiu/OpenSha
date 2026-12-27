@@ -1,3 +1,4 @@
+import { dragon } from "./abilities/soul.ts";
 import { adviseTogether,wisdom } from "./abilities/slots.ts";
 import { recommend } from "./abilities/counsel.ts";
 import { afterPledge } from "./abilities/writ.ts";
@@ -48,6 +49,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   const p = g.players[actor], owner = g.players[payer];
   const { effect: e } = def(g, input);
   const u = { ...input };
+  if(g.scenario.training && dragon(g,owner,u))u.bonus=(u.bonus??0)+1;
   if(e.kind==="attack" && e.aim==="other" && listens(g.rules.rules,"@nature")){
     const choices=["normal","fire","thunder"] as const,c=def(g,u);
     u.element=choices[resolveQuery(g,{point:"@nature",actor,target:null,name:c.name,family:c.family??"",
@@ -56,10 +58,11 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   if (e.kind === "wine" && !u.rescuing) spend(g,"drink",card);
   const physical = input.materials ?? [card];
   if (e.kind === "attack" && e.limited && g.turn.seat === actor) {
-    const budget=slashBudget(g,p,physical[0]);
+    const price=physical.length>1?physical:physical[0];
+    const budget=slashBudget(g,p,price);
     const over=counted && !budget.unlimited && g.turn.attacks>=budget.limit;
     if(over && (input.target==null || ![input.target,...input.extra??[]].every(t=>
-        extraSlash(g,p,def(g,input),t,physical[0]))))throw Error("Attack quota exhausted");
+        extraSlash(g,p,def(g,input),t,price))))throw Error("Attack quota exhausted");
     const bonus = spend(g,!counted ? "forced" : over || budget.extended ? "unlimited" : "attack");
     if (bonus) u.bonus = (u.bonus??0)+bonus;
     if(g.scenario.contest==="siege" && g.turn.round>=3 && g.turn.attacks===1 && counted)
@@ -223,7 +226,7 @@ export function applyCard(g: Game, u: Use) {
   if (t.life === "dead") return;
   if (u.rescuing) {
     const bonus = isLord(g,t) && has(t,"救援") && t !== p && !p.concealed && p.general?.faction === "吴";
-    if (t.life === "dying") heal(g,t,(e.kind === "recover" ? e.amount : 1) + Number(bonus));
+    if (t.life === "dying") heal(g,t,(e.kind === "recover" ? e.amount + (u.bonus??0) : 1) + Number(bonus));
     return;
   }
   if (u.judging) {
@@ -249,7 +252,7 @@ export function applyCard(g: Game, u: Use) {
       } else g.stack.push(strike);
       break;
     }
-    case "recover": heal(g, p, e.amount); break;
+    case "recover": heal(g, p, e.amount+(u.bonus??0)); break;
     case "wine": spend(g,"resolve"); break;
     case "program": trace(g,{point:"卡牌效果",actor,card,target,as:u.as}); break;
     case "draw": draw(g, p, e.amount); break;

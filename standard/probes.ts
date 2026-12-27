@@ -3,6 +3,8 @@
 import type { General } from "../engine/cards.ts";
 
 export const bindings={
+  shelie:"涉猎",gongxin:"攻心",
+  xinjuejing:"绝境",relonghun:"龙魂",
   huashen:"化身",xinsheng:"新生",
   xinfu_guhuo:"蛊惑",gzbuqu:"不屈",
   olliangyin:"良姻",olkongsheng:"箜声",
@@ -84,4 +86,6 @@ export const probes:readonly General[]=[
   profile("周泰","吴","男",4,"gzbuqu"),
   profile("于吉","群","男",3,"xinfu_guhuo"),
   profile("左慈","群","男",3,"huashen","xinsheng"),
+  profile("赵云·神","蜀","男",2,"xinjuejing","relonghun"),
+  profile("吕蒙·神","吴","男",3,"shelie","gongxin"),
 ];

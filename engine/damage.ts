@@ -1,3 +1,4 @@
+import { brink } from "./abilities/soul.ts";
 import { tryDefiance } from "./abilities/defiance.ts";
 import { has } from "./abilities/loadout.ts";
 import { protect } from "./abilities/provisions.ts";
@@ -23,7 +24,10 @@ export function heal(g: Game, p: Player, value: number) {
   updateVitals(g,p,"heal",amount);
   if (rescue && p.hp > 0) g.stack = g.stack.filter(e=>e.kind !== "rescue" || e.target !== p.seat);
   emit(g, { type: "heal", actor: p.seat, amount });
-  if(g.scenario.training)healedTraits(g,p,amount);
+  if(g.scenario.training){
+    healedTraits(g,p,amount);
+    if(rescue && p.hp>0)brink(g,p);
+  }
   dispatch(g,{point:"回复体力后",actor:p.seat,amount});
   if(g.scenario.training && has(p,"不屈") && p.fields?.length){
     if(!rescue && p.hp<=0)g.stack.push({kind:"distress",target:p.seat,source:null});
@@ -46,7 +50,7 @@ export function distress(g:Game,p:Player,source:number|null) {
   }
   g.stack.push({ kind: "rescue", source, target: p.seat, seats: seatOrder(g, g.turn.seat) });
   trace(g, { point: "濒死", actor: p.seat, target:source });
-  if(g.scenario.training)allowRevival(g,p);
+  if(g.scenario.training){allowRevival(g,p);brink(g,p)}
 }
 
 export function lose(g: Game, e: Extract<Effect, { kind: "loseHp" | "loseMaxHp" }>) {

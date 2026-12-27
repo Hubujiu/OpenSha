@@ -1,3 +1,5 @@
+import { inspection } from "./abilities/inspection.ts";
+import { blackPair } from "./abilities/soul.ts";
 import { mask } from "./abilities/masks.ts";
 import { bluff } from "./abilities/bluff.ts";
 import { defiance } from "./abilities/defiance.ts";
@@ -40,6 +42,8 @@ import { detach, draw, emit, pick, randomIndex, remove, settle, trace } from "./
 type CardEffect = Exclude<Effect, { kind: "start" | "phase" | "skip" | "phaseBody" | "resume" | "next" | "extraTurn" }>;
 export function resolveEffect(g: Game, e: CardEffect) {
   switch (e.kind) {
+    case "blackPair": blackPair(g,e.actor);break;
+    case "inspection": inspection(g,e);break;
     case "mask": mask(g,e);break;
     case "bluff": bluff(g,e);break;
     case "defiance": defiance(g,e);break;
