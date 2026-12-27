@@ -1,0 +1,98 @@
+{
+  "scope": "narrow witnessed single physical hand/equipment Ganning Qixi effective raw spade triggers Zhong Zuoding; not complete hero",
+  "candidate": {
+    "head": "ab9c26a1d2ade49296e2fb725acf6f55de307fc3",
+    "tree": "33d2e43c53026af40719ab06dbde57cb036ece97"
+  },
+  "host": {
+    "run": 52187809031,
+    "job": 161380203267,
+    "head": "1af7a83ac5ab18c8f4c33db9d4cbc967aebb9a21",
+    "games": [
+      {
+        "choice": "decline hand; accept equipped",
+        "steps": 77,
+        "raw": "11e976492b275764fbd38f01abfe102f885c5fa5ce6d4b81d9d2094b78a203db",
+        "save": "96c031679708bbece850aa213eb1252768877fd2819694670ce4c89246464a6b"
+      },
+      {
+        "choice": "accept hand",
+        "steps": 155,
+        "raw": "02d9e8a956c39bffdb70cd1b6db6fa9af233cdae492b5034ba2f44850d5e6a5c",
+        "save": "06ef526b159ad1fac230eb9ec0920d189697515bbb75765f58a462381b19be93"
+      }
+    ],
+    "actualPairs": 232,
+    "negative": 20,
+    "wire": 5,
+    "missing": 42
+  },
+  "lean": {
+    "run": 52188705718,
+    "job": 161383065079,
+    "actualPairs": 232,
+    "negative": 20,
+    "wire": 5,
+    "missingRejected": 42,
+    "fullSteps": [
+      77,
+      155
+    ],
+    "verdict": "accepted"
+  },
+  "nsh": {
+    "run": 52188245637,
+    "head": "ba12970b9c08bcd1692014bcf2839f812b5ddfe7",
+    "verdict": "success",
+    "differenceToCandidate": "only diagnostic Lean syntax unless then -> do"
+  },
+  "source": {
+    "rules": "frozen 40363 Zuoding text on wiki https://wiki.biligame.com/msgs/佐定; suit-bearing single conversion inferred from official 2023 guide https://www.sanguosha.cn/index.php/pc/guide-info-153.html. No verified version-specific 2026 conversion FAQ.",
+    "handCard": 2,
+    "handEventSeq": 39,
+    "equipmentCard": 140,
+    "equipmentEventSeq": 141,
+    "originalEquipRun": 52187255861,
+    "originalEquipJob": 161378430056,
+    "originalEquipSteps": 373,
+    "oldEquipmentNoQueue": true,
+    "actualNewEquipReward": {
+      "target": 2,
+      "draw": 1
+    },
+    "clubControl": 132,
+    "ordinarySpadeControl": 85
+  },
+  "priorBaseline": {
+    "head": "76d4111cacc14e7ae823068911e32b15062ec3e5",
+    "fullGames": 37,
+    "fullSteps": 8228,
+    "notNewCandidateEvidence": true
+  },
+  "newRegression": {
+    "run": 52188166321,
+    "job": 161381357293,
+    "passedFirstSeedSteps": 204,
+    "failed": {
+      "seed": 2,
+      "stamp": 169,
+      "actor": 4,
+      "card": 143,
+      "moveSrc": 22,
+      "reason": "printed spade queue certificate lacks actual storage ownership path"
+    },
+    "diagnosticRun": 52188529482,
+    "diagnosticJob": 161382501721
+  },
+  "excluded": [
+    "storage Qixi",
+    "unobserved effective suit rewrite",
+    "other conversions",
+    "multiple material",
+    "nested Huomo",
+    "unobserved cross interaction scope",
+    "art/voice/license/playback"
+  ],
+  "registered": false,
+  "wholeHeroAccepted": false
+}
