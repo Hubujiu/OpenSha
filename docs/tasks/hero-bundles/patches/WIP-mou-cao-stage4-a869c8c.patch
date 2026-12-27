@@ -1,0 +1,724 @@
+diff --git a/engine/abilities/h4b-mou-cao-binding.ts b/engine/abilities/h4b-mou-cao-binding.ts
+new file mode 100644
+index 0000000..81dec23
+--- /dev/null
++++ b/engine/abilities/h4b-mou-cao-binding.ts
+@@ -0,0 +1,9 @@
++export const mouCao={versionKey:"msgs-4647-classic",name:"谋曹操",hp:4,faction:"魏",gender:"男",revision:37645} as const;
++const printed=(id:string,title:string)=>({versionKey:mouCao.versionKey,id,key:mouCao.versionKey+"/"+id,title});
++export const mouJian=printed("sk-4644","奸雄"),mouQing=printed("sk-4645","清正"),mouHu=printed("sk-4646","护驾");
++export const mouCaoSkills=[mouJian,mouQing,mouHu];
++export const suits=["♠","♥","♣","♦"] as const;
++export const suitMask=(n:number)=>suits.filter((_,i)=>n&(1<<i));
++export type MouDamage={target:number;source:number|null;amount:number;turn:number;index:number};
++export type MouTicket={id:number;amount:number;source:number|null;index:number;cards:readonly number[]};
++export type MouConsume={id:number;reason:"accept"|"decline"|"empty"|"dead"};
+diff --git a/engine/abilities/h4b-mou-cao-check.ts b/engine/abilities/h4b-mou-cao-check.ts
+new file mode 100644
+index 0000000..3b73018
+--- /dev/null
++++ b/engine/abilities/h4b-mou-cao-check.ts
+@@ -0,0 +1,100 @@
++import type {Frame,Command} from "../kernel.ts";
++import {catalog,roster,pilotRoster} from "../generated.ts";
++import {mouCao} from "./h4b-mou-cao-binding.ts";
++import {hand,table,trash,deck} from "../movement.ts";
++const same=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b);
++const tag=(s:Frame,x:string)=>s.pilot.tag==="mou-"+x;
++const live=(s:Frame,h:number)=>s.people.flatMap((p,i)=>i!==h&&p.life===0?[i]:[]);
++const hands=(s:Frame,h:number)=>live(s,h).filter(i=>s.people[i].hand.length);
++const wei=(s:Frame,h:number)=>live(s,h).filter(i=>[...roster,...pilotRoster].find(r=>r.name===s.people[i].general)?.faction==="魏");
++const groups=(s:Frame,i:number)=>[0,1,2,3].filter(j=>s.people[i]?.hand.some(id=>catalog[id][2]===j));
++const masks=(s:Frame,h:number)=>Array.from({length:15},(_,i)=>i+1).filter(n=>{
++ const chosen=[0,1,2,3].filter(i=>n&(1<<i));
++ return chosen.length===3-s.pilot.mouMarks&&chosen.every(i=>groups(s,h).includes(i));
++});
++const draws=(n:number)=>n===0?[0]:Array.from({length:n},(_,i)=>i+1);
++function valid(s:Frame,h:number){
++ const x=s.pilot;
++ if(!Number.isSafeInteger(x.mouMarks)||x.mouMarks<0||x.mouMarks>2||!x.mouReady&&x.mouMarks||
++    x.mouGuardRound>s.round||x.mouGuardRound<0)return false;
++ if(h<0)return !x.mouReady&&!x.mouMarks&&!x.mouGuardRound&&!x.mouTickets.length&&!x.mouCreated.length&&!x.mouConsumed.length&&!x.mouDamage.length;
++ if(!s.pilot.tag.startsWith("mou-"))return !x.mouMenus.length&&!x.mouCards.length&&!x.mouTicket&&!x.mouPaid.length&&!x.mouTarget&&!x.mouHit;
++ if(s.actor!==h||s.prompt!==2||s.people[h].life!==0)return false;
++ if(tag(s,"init"))return s.turn===1&&s.phase===0&&!x.mouReady&&same(x.mouMenus,[0,1,2])&&s.count===3;
++ if(!x.mouReady)return false;
++ if(tag(s,"recover")){
++   const ticket=x.mouTickets.find(t=>t.id+1===x.mouTicket);
++   return !!ticket&&same(x.mouCards,ticket.cards.filter(id=>s.resolving.includes(id)))&&
++     same(x.mouMenus,draws(x.mouMarks))&&s.count===x.mouMenus.length+1&&(x.mouCards.length>0||x.mouMarks>0);
++ }
++ if(tag(s,"reduce"))return s.count===2&&x.mouMarks>0&&!x.mouMenus.length;
++ if(tag(s,"guard"))return s.people[h].role===0&&x.mouGuardRound!==s.round&&
++  x.mouHit?.target===h&&x.mouHit.amount>0&&same(x.mouMenus,[...wei(s,h).map(i=>i+1),0])&&s.count===x.mouMenus.length;
++ if(s.owner!==h||s.phase!==3)return false;
++ if(tag(s,"qingPay"))return !!hands(s,h).length&&same(x.mouMenus,masks(s,h))&&s.count===x.mouMenus.length+1;
++ if(tag(s,"qingLook"))return !!x.mouPaid.length&&same(x.mouMenus,hands(s,h))&&s.count===x.mouMenus.length;
++ if(tag(s,"qingSuit"))return !!x.mouPaid.length&&hands(s,h).includes(x.mouTarget-1)&&
++  same(x.mouMenus,groups(s,x.mouTarget-1))&&s.count===x.mouMenus.length;
++ if(tag(s,"qingGain"))return s.count===2&&x.mouMarks<2&&!x.mouMenus.length;
++ return false;
++}
++export function mouCaoMatches(s:Frame,t:Frame,c:Command){
++ const h=t.people.findIndex(p=>p.general===mouCao.versionKey),old=s.people.findIndex(p=>p.general===mouCao.versionKey);
++ if(!valid(s,old)||!valid(t,h))return false;if(h<0)return true;
++ const b=s.pilot,a=t.pilot,n=b.mouMarks,choice=b.mouMenus[c.choice];
++ const started=tag(s,"init"),reduced=tag(s,"reduce")&&c.choice===0,gained=tag(s,"qingGain")&&c.choice===0;
++ if(s.pilot.tag.startsWith("mou-")&&c.kind!==0)return false;
++ if(a.mouReady!==(b.mouReady||started)||a.mouMarks!==(started?choice:n-Number(reduced)+Number(gained)))return false;
++ const guard=tag(s,"guard")&&choice!==0;
++ if(a.mouGuardRound!==(guard?s.round:b.mouGuardRound))return false;
++ const damage=a.mouDamage,ids=new Set<string>();
++ for(const r of damage){
++   const k=r.target+"/"+r.index,d=t.people[r.target]?.changes[r.index];
++   if(ids.has(k)||r.source!==null&&(r.source<0||r.source>=t.people.length)||r.turn<s.turn||r.turn>t.turn||
++      !d||d.kind!==0||d.amount!==r.amount||r.amount<=0)return false;
++   ids.add(k);
++ }
++ if(t.people.some((p,i)=>p.changes.some((d,j)=>d.kind===0&&!ids.has(i+"/"+j))))return false;
++ const taken=damage.filter(r=>r.target===h);
++ if(a.mouCreated.length!==taken.length)return false;
++ const possible=new Set([...s.resolving,...t.transfers.filter(m=>m.dst===table).map(m=>m.id)]);
++ for(const r of a.mouCreated){
++   if(r.id!==t.revision*1024+r.index||!taken.some(d=>d.index===r.index&&d.amount===r.amount&&d.source===r.source)||
++      new Set(r.cards).size!==r.cards.length||!r.cards.every(id=>possible.has(id)))return false;
++ }
++ let tickets=[...b.mouTickets,...a.mouCreated];
++ if(new Set(tickets.map(x=>x.id)).size!==tickets.length)return false;
++ const recovered=tag(s,"recover"),accept=recovered&&choice!==undefined;
++ for(const r of a.mouConsumed){
++   const ticket=tickets.find(t=>t.id===r.id);if(!ticket)return false;
++   if(r.reason==="accept"||r.reason==="decline"){
++     if(!recovered||r.id+1!==b.mouTicket||(r.reason==="accept")!==accept)return false;
++   }else if(r.reason==="dead"){if(t.people[h].life===0)return false;}
++   else if(r.reason==="empty"){if(n!==0||ticket.cards.some(id=>t.resolving.includes(id)))return false;}
++   else return false;
++   tickets=tickets.filter(t=>t.id!==r.id);
++ }
++ if(!same(tickets,a.mouTickets)||recovered&&!a.mouConsumed.some(r=>r.id+1===b.mouTicket))return false;
++ if(accept){
++   const moves=t.transfers.slice(0,b.mouCards.length);
++   if(!same(moves.map(m=>m.id),b.mouCards)||moves.some(m=>m.src!==table||m.dst!==hand(h)))return false;
++   if(choice>0&&t.transfers.filter(m=>m.src===deck&&m.dst===hand(h)).length!==Math.min(choice,s.draw.length+s.discard.length))return false;
++ }
++ if(tag(s,"qingPay")&&choice!==undefined){
++   const paid=s.people[h].hand.filter(id=>choice&(1<<catalog[id][2])),moves=t.transfers.slice(0,paid.length);
++   if(!same(paid,moves.map(m=>m.id))||moves.some(m=>m.src!==hand(h)||m.dst!==trash)||!tag(t,"qingLook")||!same(paid,a.mouPaid))return false;
++ }else if(tag(s,"qingLook")){
++   if(choice===undefined||!tag(t,"qingSuit")||a.mouTarget!==choice+1||!same(a.mouPaid,b.mouPaid)||t.transfers.length)return false;
++ }else if(tag(s,"qingSuit")){
++   if(choice===undefined)return false;
++   const i=b.mouTarget-1,paid=s.people[i].hand.filter(id=>catalog[id][2]===choice),moves=t.transfers.slice(0,paid.length);
++   if(!same(paid,moves.map(m=>m.id))||moves.some(m=>m.src!==hand(i)||m.dst!==trash)||
++      damage.some(d=>d.source===h&&d.target===i)!==(paid.length<b.mouPaid.length))return false;
++ }
++ if(tag(s,"guard")){
++   const i=choice===0?h:(choice??0)-1;
++   if(!b.mouHit||choice===undefined||!damage.some(d=>d.target===i&&d.source===b.mouHit!.source)||
++     guard&&damage.some(d=>d.target===h&&d.source===b.mouHit!.source))return false;
++ }
++ return true;
++}
+diff --git a/engine/abilities/h4b-mou-cao.ts b/engine/abilities/h4b-mou-cao.ts
+new file mode 100644
+index 0000000..42d8351
+--- /dev/null
++++ b/engine/abilities/h4b-mou-cao.ts
+@@ -0,0 +1,148 @@
++import type {Game,Player,DamageEffect,Option} from "../model.ts";
++import {mouCao,mouJian,mouQing,mouHu,suits,suitMask} from "./h4b-mou-cao-binding.ts";
++import {has} from "./loadout.ts";
++import {detach,draw,emit,pick,remove} from "../zones.ts";
++import {discard,receive,table} from "../movement.ts";
++import {label,targetOption} from "./jobs.ts";
++
++export type MouCaoStep={kind:"mouCao";actor:number}&(
++ {stage:"init";marks:number} |
++ {stage:"recoverOffer";ticket:number} |
++ {stage:"recover";ticket:number;cards:readonly number[];draw:number} | {stage:"recoverDecline";ticket:number} |
++ {stage:"reduceOffer"} | {stage:"reduce"} |
++ {stage:"qingPay";mask:number} | {stage:"qingTarget";paid:readonly number[]} |
++ {stage:"qingLook";paid:readonly number[];target:number} |
++ {stage:"qingSuit";paid:readonly number[];target:number;suit:number} |
++ {stage:"qingGainOffer"} | {stage:"qingGain"} |
++ {stage:"guard";hit:DamageEffect;target:number|null});
++const owns=(g:Game,p:Player,s:typeof mouJian)=>!!g.scenario.identity&&!g.draft&&
++ p.general?.versionKey===mouCao.versionKey&&p.life==="alive"&&!p.concealed&&has(p,s.key);
++const marks=(p:Player)=>p.mouMarks??0;
++const emitSkill=(g:Game,p:Player,s:typeof mouJian,branchId:string)=>{
++ if(!owns(g,p,s))throw Error("Invalid mou Cao origin");
++ emit(g,{type:"skill",actor:p.seat,name:s.title,origin:{versionKey:s.versionKey,skillId:s.id,sourceId:"printed",branchId}});
++};
++const omit={label:"放弃",steps:[]};
++const otherHands=(g:Game,p:Player)=>g.players.filter(t=>t!==p&&t.life==="alive"&&t.hand.length);
++const wei=(g:Game,p:Player)=>g.players.filter(t=>t!==p&&t.life==="alive"&&t.general?.faction==="魏");
++const suitsIn=(g:Game,p:Player)=>suits.flatMap((s,i)=>p.hand.some(id=>g.scenario.cards[id].suit===s)?[i]:[]);
++function costs(g:Game,p:Player){
++ const live=suitsIn(g,p);
++ return Array.from({length:15},(_,i)=>i+1).filter(n=>suitMask(n).length===3-marks(p)&&
++  suitMask(n).every(s=>live.includes(suits.indexOf(s))));
++}
++function discardAll(g:Game,p:Player,ids:readonly number[]){
++ if(!ids.length||new Set(ids).size!==ids.length||ids.some(id=>!p.hand.includes(id)))throw Error("Invalid full suit payment");
++ for(const card of ids){discard(g,card,detach(g,p,card,card===ids[0]));emit(g,{type:"discard",actor:p.seat,card});}
++}
++export function mouCaoOpening(g:Game){
++ const p=g.players.find(t=>owns(g,t,mouJian));
++ if(g.turn.number!==1||!p||p.mouMarks!==undefined)return false;
++ g.stack.push({kind:"phaseBody",phase:"prepare"});
++ pick(g,p.seat,"奸雄 · 初始治世", [0,1,2].map(marks=>({label:"获得"+marks+"个治世",priority:marks,
++  steps:[{kind:"mouCao",actor:p.seat,stage:"init",marks}]})));
++ return true;
++}
++export function mouCaoAfter(g:Game,p:Player,ticket:number|undefined){
++ if(ticket!==undefined)g.stack.push({kind:"mouCao",actor:p.seat,stage:"recoverOffer",ticket});
++}
++function consume(g:Game,id:number,reason:"accept"|"decline"|"empty"|"dead"){
++ if(!g.mouTickets?.some(t=>t.id===id))throw Error("Missing damage ticket");
++ g.mouTickets=g.mouTickets.filter(t=>t.id!==id);(g.mouConsumed??=[]).push({id,reason});
++}
++export function mouCaoPlay(g:Game,p:Player){
++ if(!owns(g,p,mouQing)||g.turn.seat!==p.seat||!otherHands(g,p).length)return false;
++ const options=costs(g,p);
++ if(!options.length)return false;
++ g.stack.push({kind:"resume"});
++ pick(g,p.seat,"清正 · 选择完整花色",options.map<Option>(mask=>({label:suitMask(mask).join(" "),priority:1,
++  steps:[{kind:"mouCao" as const,actor:p.seat,stage:"qingPay" as const,mask}]})).concat([omit]));
++ return true;
++}
++export function mouCaoBefore(g:Game,hit:DamageEffect){
++ const p=g.players[hit.target];
++ if(!owns(g,p,mouHu)||p.role!=="主公"||p.mouGuardRound===g.turn.round||!wei(g,p).length)return false;
++ const opts:Option[]=wei(g,p).map(t=>targetOption(t,[{kind:"mouCao",actor:p.seat,stage:"guard",hit,target:t.seat}]));
++ opts.push({label:"放弃",steps:[{kind:"mouCao",actor:p.seat,stage:"guard",hit,target:null}]});
++ pick(g,p.seat,"护驾 · 转移伤害",opts);return true;
++}
++export function mouCaoStep(g:Game,e:MouCaoStep){
++ const p=g.players[e.actor],actor=p.seat;
++ if(e.stage==="init"){
++  if(!owns(g,p,mouJian)||g.turn.number!==1||p.mouMarks!==undefined||![0,1,2].includes(e.marks))throw Error("Invalid initial 治世");
++  p.mouMarks=e.marks;if(e.marks)emitSkill(g,p,mouJian,"initial");return;
++ }
++ if(e.stage==="guard"){
++  if(!owns(g,p,mouHu)||p.role!=="主公"||p.mouGuardRound===g.turn.round||e.hit.target!==actor)
++    throw Error("Expired 护驾");
++  if(e.target!==null){
++   if(!wei(g,p).some(t=>t.seat===e.target))throw Error("Invalid 魏 transfer");
++   p.mouGuardRound=g.turn.round;emitSkill(g,p,mouHu,"base");
++  }
++  g.stack.push({kind:"applyDamage",hit:{...e.hit,target:e.target??actor},accepted:true});return;
++ }
++ if(e.stage==="recoverDecline"){consume(g,e.ticket,"decline");return;}
++ if(e.stage==="recoverOffer"||e.stage==="recover"||e.stage==="reduceOffer"||e.stage==="reduce"){
++  if(!owns(g,p,mouJian)){if(e.stage==="recoverOffer"||e.stage==="recover")consume(g,e.ticket,"dead");return;}
++  const n=marks(p);
++  if(e.stage==="recoverOffer"){
++    const ticket=g.mouTickets?.find(t=>t.id===e.ticket);
++    if(!ticket)throw Error("Missing 奸雄 damage ticket");
++    const ids=ticket.cards.filter(id=>g.resolving.includes(id));
++    if(!n&&!ids.length){consume(g,e.ticket,"empty");return;}
++    const draws=n?Array.from({length:n},(_,i)=>i+1):[0];
++    pick(g,actor,"奸雄 · 收回牌并摸牌",draws.map<Option>(draw=>({label:"获得结算牌并摸"+draw+"张",priority:draw+1,
++     steps:[{kind:"mouCao" as const,actor,stage:"recover" as const,ticket:e.ticket,cards:ids,draw}]})).concat([{label:"放弃",steps:[{kind:"mouCao",actor,stage:"recoverDecline",ticket:e.ticket}]}]));return;
++  }
++  if(e.stage==="recover"){
++    if(n?e.draw<1||e.draw>n:e.draw!==0)throw Error("Invalid 奸雄 draw");
++    if(new Set(e.cards).size!==e.cards.length||e.cards.some(id=>!g.resolving.includes(id)))throw Error("Invalid 奸雄 material");
++    const ticket=g.mouTickets?.find(t=>t.id===e.ticket);
++    if(!ticket||e.cards.some(id=>!ticket.cards.includes(id)))throw Error("Unattributed material");
++    consume(g,e.ticket,"accept");
++    emitSkill(g,p,mouJian,"reclaim");
++    g.stack.push({kind:"mouCao",actor,stage:"reduceOffer"});
++    for(const id of e.cards){remove(g.resolving,id);receive(g,p,id,table);}
++    if(e.draw)draw(g,p,e.draw);return;
++  }
++  if(e.stage==="reduceOffer"){
++   if(n)pick(g,actor,"奸雄 · 移去治世",[{label:"移去1个",priority:1,steps:[{kind:"mouCao",actor,stage:"reduce"}]},omit]);return;
++  }
++  if(!n)throw Error("No 治世 to remove");
++  p.mouMarks=n-1;emitSkill(g,p,mouJian,"remove");return;
++ }
++ if(!owns(g,p,mouQing)||g.turn.seat!==actor||g.turn.phase!=="play")return;
++ if(e.stage==="qingPay"){
++  if(!costs(g,p).includes(e.mask)||!otherHands(g,p).length)throw Error("Invalid 清正 suit cost");
++  const ids=p.hand.filter(id=>suitMask(e.mask).includes(g.scenario.cards[id].suit));
++  emitSkill(g,p,mouQing,"base");
++  g.stack.push({kind:"mouCao",actor,stage:"qingTarget",paid:ids});discardAll(g,p,ids);return;
++ }
++ if(e.stage==="qingTarget"){
++  const ts=otherHands(g,p);
++  if(ts.length)pick(g,actor,"清正 · 选择其他角色",ts.map(t=>targetOption(t,
++    [{kind:"mouCao",actor,stage:"qingLook",paid:e.paid,target:t.seat}])));
++  return;
++ }
++ if(e.stage==="qingLook"){
++  const t=g.players[e.target];
++  if(!otherHands(g,p).includes(t))throw Error("Invalid 清正 target");
++  pick(g,actor,"清正 · 查看手牌并弃置完整花色",suitsIn(g,t).map(suit=>({
++    label:suits[suit]+" "+t.hand.filter(id=>g.scenario.cards[id].suit===suits[suit]).map(id=>label(g,id)).join("、"),
++    priority:1,steps:[{kind:"mouCao",actor,stage:"qingSuit",paid:e.paid,target:e.target,suit}]})));return;
++ }
++ if(e.stage==="qingSuit"){
++  const t=g.players[e.target];
++  if(!otherHands(g,p).includes(t)||!suitsIn(g,t).includes(e.suit))throw Error("Invalid 清正 chosen suit");
++  const ids=t.hand.filter(id=>g.scenario.cards[id].suit===suits[e.suit]);
++  g.stack.push({kind:"mouCao",actor,stage:"qingGainOffer"});
++  discardAll(g,t,ids);
++  if(ids.length<e.paid.length){emitSkill(g,p,mouQing,"damage");g.stack.push({kind:"damage",source:actor,target:t.seat,damage:1,nature:"normal",spread:false});}
++  return;
++ }
++ if(e.stage==="qingGainOffer"){
++  if(marks(p)<2&&owns(g,p,mouJian))pick(g,actor,"清正 · 获得治世",[{label:"获得1个",priority:1,steps:[{kind:"mouCao",actor,stage:"qingGain"}]},omit]);return;
++ }
++ if(marks(p)>=2||!owns(g,p,mouJian))throw Error("Invalid 清正 mark gain");
++ p.mouMarks=marks(p)+1;emitSkill(g,p,mouQing,"mark");
++}
+diff --git a/engine/abilities/pilot-contract.ts b/engine/abilities/pilot-contract.ts
+index 203f399..a77b349 100644
+--- a/engine/abilities/pilot-contract.ts
++++ b/engine/abilities/pilot-contract.ts
+@@ -21,7 +21,8 @@ export const raid=printed("msgs-12409-classic","sk-12410","奔袭");
+ export const commandSkills=[ming,musterSkill];
+ import {h4Skills} from "./h4-c26.ts";
+ import {jianxiang,shenshi} from "./kuai-binding.ts";
+-export const nativeSkills=[jianxiang,shenshi,...h4Skills,
++import {mouCaoSkills} from "./h4b-mou-cao-binding.ts";
++export const nativeSkills=[jianxiang,shenshi,...h4Skills,...mouCaoSkills,
+   printed("msgs-2828-classic","sk-2829","秉清"),
+   printed("msgs-2762-classic","sk-2772","资援"),printed("msgs-2762-classic","sk-2773","巨贾"),
+   printed("msgs-3986-classic","sk-3987","抚蛮"),
+diff --git a/engine/cards.ts b/engine/cards.ts
+index 01deede..e3bd2d0 100644
+--- a/engine/cards.ts
++++ b/engine/cards.ts
+@@ -1,4 +1,5 @@
+ import {h4Heroes} from "./abilities/h4-c26.ts";
++import {mouCao} from "./abilities/h4b-mou-cao-binding.ts";
+ import {wuBan,jinRules} from "./abilities/h109-binding.ts";
+ import {ma,maRule,huang} from "./abilities/h207-binding.ts";
+ import {pang,riding} from "./abilities/msgs-2200.ts";
+@@ -111,7 +112,7 @@ export function checkScenario(s: Scenario) {
+   for(const h of s.identity?.generals??[]){
+     const pilot=pilotRoster.find(row=>row.name===(h.versionKey??h.name));
+     if(h.versionKey==="msgs-3101-classic" && (s.seats.length!==5 || s.rulePack!==undefined || h.name!=="蒯越蒯良" || !("revision" in h) || h.revision!==35827 || s.id!=="identity-pilot-1-5-"+h.versionKey))throw Error("Invalid Kuai identity");
+-    const h4=h4Heroes.find(row=>row.versionKey===h.versionKey);
++    const h4=[...h4Heroes,mouCao].find(row=>row.versionKey===h.versionKey);
+     if(h4 && (s.seats.length!==5 || s.rulePack!==undefined || h.name!==h4.name || !("revision" in h) || h.revision!==h4.revision || s.id!=="identity-pilot-1-5-"+h4.versionKey))throw Error("Invalid H4 identity pilot");
+     if(!pilot && h.versionKey===undefined)continue;
+     if(h.versionKey==="msgs-3986-classic" && (s.seats.length!==5 || s.rulePack!==undefined ||
+diff --git a/engine/damage.ts b/engine/damage.ts
+index c39d2ba..e9039ec 100644
+--- a/engine/damage.ts
++++ b/engine/damage.ts
+@@ -116,6 +116,16 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
+   }
+   if (!amount) return;
+   updateVitals(g,p,"damage",amount);
++  let mouTicket:number|undefined;
++  if(g.scenario.identity&&g.players.some(t=>t.general?.versionKey==="msgs-4647-classic")){
++    const index=g.changes[p.seat].length-1;
++    (g.mouDamage??=[]).push({target:p.seat,source:e.source,amount,turn:g.turn.number,index});
++    if(p.general?.versionKey==="msgs-4647-classic"){
++      mouTicket=g.revision*1024+index;
++      const ticket={id:mouTicket,amount,source:e.source,index,cards:(e.materials??(e.card==null?[]:[e.card])).filter(id=>g.resolving.includes(id))};
++      g.mouTickets=[...g.mouTickets??[],ticket];(g.mouCreated??=[]).push(ticket);
++    }
++  }
+   if(g.raid && e.card!=null && g.raid.card===e.card && !g.raid.settled)g.raid.hit+=amount;
+   if(g.scenario.training)(g.hits??=[]).push({source:e.source,target:p.seat,amount});
+   if(g.scenario.training && e.source===g.turn.seat)g.turn.harm=(g.turn.harm??0)+amount;
+@@ -135,7 +145,7 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
+   if(g.scenario.training && e.counsel && e.source!=null && p.hp<=0)
+     g.stack.push({kind:"counsel",actor:e.source,name:"赏功",target:p.seat});
+   dzAfter(g,e,amount);
+-  g.stack.push({ kind: "afterDamage", actor: p.seat, source: e.source, amount, card: e.card, materials: e.materials });
++  g.stack.push({ kind: "afterDamage", actor: p.seat, source: e.source, amount, card: e.card, materials: e.materials,...(mouTicket===undefined?{}:{mouTicket}) });
+   if(g.contest) contestDamage(g,p,e.source,amount);
+   if(g.scenario.training){damageTraits(g,e,amount);wounded(g,e,amount)}
+   trace(g, { point: "扣减体力后", actor: p.seat, target: e.source, card: e.card, amount, nature: e.nature });
+diff --git a/engine/effects.ts b/engine/effects.ts
+index d030a42..c4a697e 100644
+--- a/engine/effects.ts
++++ b/engine/effects.ts
+@@ -1,4 +1,5 @@
+ import {h4b2Step} from "./abilities/kuai.ts";
++import {mouCaoStep,mouCaoBefore} from "./abilities/h4b-mou-cao.ts";
+ import {offerMao} from "./abilities/msgs-2828.ts";
+ import {h4Step} from "./abilities/h4-pilot.ts";
+ import {sunAnswer} from "./abilities/h108a.ts";
+@@ -116,6 +117,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
+     case "control": control(g,e);break;
+     case "invasionEnd": closeRaid(g,e);break;
+     case "economy": economy(g,e);break;
++    case "mouCao":mouCaoStep(g,e);break;
+     case "payment": payment(g,e);break;
+     case "ability": runTalent(g,e);break;
+     case "trait":resolveTrait(g,e);break;
+@@ -177,6 +179,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
+     case "applyDamage":
+       if(!e.accepted && ((g.contest && blockHit(g,e.hit)) ||
+         (g.scenario.training && transferWound(g,e.hit))))break;
++      if(!e.accepted && mouCaoBefore(g,e.hit))break;
+       if(!e.accepted && dzBefore(g,e.hit))break;
+       damage(g,e.hit);
+       break;
+diff --git a/engine/game.ts b/engine/game.ts
+index e80b9da..62f31eb 100644
+--- a/engine/game.ts
++++ b/engine/game.ts
+@@ -12,6 +12,7 @@ import {dzPhase} from "./abilities/du-zhong.ts";
+ import {caoWindow} from "./abilities/cao-pilot.ts";
+ import {askCai,caiStep} from "./abilities/cai-pilot.ts";
+ import {offerJun} from "./abilities/sima-pilot.ts";
++import {mouCaoOpening,mouCaoPlay} from "./abilities/h4b-mou-cao.ts";
+ import {pilotPhase} from "./abilities/pilot-windows.ts";
+ import {skipDraw} from "./abilities/h2/wurong.ts";
+ import { returnSkill } from "./abilities/seizure.ts";
+@@ -201,6 +202,7 @@ function phaseBody(g: Game, phase: Phase) {
+   if (p.life !== "alive") return;
+   switch (phase) {
+     case "prepare":
++      if(mouCaoOpening(g))break;
+       for (const name of ["洛神", "观星"]) if (has(p, name)) g.stack.push({ kind: "skill", actor, name });
+       break;
+     case "judge":
+@@ -218,6 +220,7 @@ function phaseBody(g: Game, phase: Phase) {
+       break;
+     }
+     case "play":
++      if(mouCaoPlay(g,p))break;
+       if(p.general?.versionKey)pilotPhase(g,p,"play");
+       if(!g.prompt)resume(g);
+       break;
+@@ -317,6 +320,7 @@ export function createGame(scenario: Scenario, seed: number): Game {
+ function fork(g: Game): Game {
+   return {
+     ...g, ruleMarks:[...g.ruleMarks], journal:[], revision: g.revision + 1, prompt: null, changes:g.players.map(()=>[]), edits:g.players.map(()=>[]), modes:[], bonuses:0, transfers:[], ticks:[], deaths:[], initialOrder:[],
++    ...(g.mouCreated?{mouCreated:[]}:{}),...(g.mouConsumed?{mouConsumed:[]}:{}),...(g.mouDamage?{mouDamage:[]}:{}),
+     ...(g.enduranceUse?{enduranceUse:undefined}:{}),
+     ...(g.rotated!=null?{rotated:undefined}:{}),
+     ...(g.camps?{camps:[]}:{}),
+diff --git a/engine/kernel.ts b/engine/kernel.ts
+index de4ecb1..6a976cb 100644
+--- a/engine/kernel.ts
++++ b/engine/kernel.ts
+@@ -1,3 +1,4 @@
++import {mouCaoMatches} from "./abilities/h4b-mou-cao-check.ts";
+ import {encodeAim} from "./abilities/raid-window.ts";
+ import {receiptCards} from "./abilities/loyalty-window.ts";
+ import { beginUse, carried, legalDelay, recognized } from "./conversions.ts";
+@@ -68,10 +69,24 @@ export function project(g: Game) {
+   const returns=first?.kind==="guo" && first.stage==="return" && q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.card!):[];
+   return {
+     pilot:{
++      mouReady:g.players.some(p=>p.general?.versionKey==="msgs-4647-classic"&&p.mouMarks!==undefined),
++      mouMarks:g.players.find(p=>p.general?.versionKey==="msgs-4647-classic")?.mouMarks??0,
++      mouGuardRound:g.players.find(p=>p.general?.versionKey==="msgs-4647-classic")?.mouGuardRound??0,
++      mouTickets:g.mouTickets??[],mouCreated:g.mouCreated??[],mouConsumed:g.mouConsumed??[],mouDamage:g.mouDamage??[],
++      mouCards:first?.kind==="mouCao"&&first.stage==="recover"?first.cards:[],
++      mouTicket:first?.kind==="mouCao"&&first.stage==="recover"?first.ticket+1:0,
++      mouPaid:first?.kind==="mouCao"&&(first.stage==="qingLook"||first.stage==="qingSuit")?first.paid:[],
++      mouTarget:first?.kind==="mouCao"&&first.stage==="qingSuit"?first.target+1:0,
++      mouHit:first?.kind==="mouCao"&&first.stage==="guard"?{source:first.hit.source,target:first.hit.target,amount:first.hit.damage}:null,
++      mouMenus:first?.kind==="mouCao"&&q?.kind==="pick"?q.options.flatMap(o=>{const e=o.steps[0];if(e?.kind!=="mouCao")return [];
++        switch(e.stage){case "init":return [e.marks];case "recover":return [e.draw];case "qingPay":return [e.mask];
++        case "qingLook":return [e.target];case "qingSuit":return [e.suit];case "guard":return [e.target===null?0:e.target+1];default:return [];}
++      }):[],
+       yizan:g.h108c?.uses??0,longyuan:g.h108c?.awake??false,
+       returns:g.guo?.use?[g.guo.use.card]:returns,
+       pangCost:death?.target==null?0:death.cost+1,
+-      tag:first?.kind==="deng" && first.stage==="reveal"?"dengOffer":
++      tag:first?.kind==="mouCao"?"mou-"+first.stage:
++        first?.kind==="deng" && first.stage==="reveal"?"dengOffer":
+         first?.kind==="deng" && first.stage==="give"?"dengGive":mounted?mounted:death?(death.paid?"pangReply":death.target==null?"pangPay":"pangAim"):
+         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="raidPay"?"raidPay":
+         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="raidAim"?"raidAim":
+@@ -132,6 +147,7 @@ heroes.set("",0);
+ const kejiOwners = new Set<string>(roster.filter(h=>h.skills.some(name=>name === "克己")).map(h=>h.name));
+ const canSkip = (s:Frame) => kejiOwners.has(s.people[s.actor]?.general) && !s.flags.includes("usedAttack");
+ export function checkOpening(s: Frame) {
++  requireRule(!s.pilot.mouReady&&!s.pilot.mouMarks&&!s.pilot.mouTickets.length,"initial Mou Cao ledger");
+   checkFrame(s);
+   requireRule(s.revision === 0 && s.prompt === 1 && s.actor === s.first && s.depth === 0 &&
+     s.draw.length === 162 && s.draw.every((id,i)=>id===i) && s.phase === 0 && s.turn === 0 && s.result === 0 &&
+@@ -571,6 +587,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
+   const inUse=beginUse(before.receipts,c);
+   if(inUse.length || next.receipts.length)requireRule(sameData(carried(inUse,next.transfers),next.receipts),"conversion receipt");
+   requireRule(statusMatches(before,next,inUse),"status ledger");
++  requireRule(mouCaoMatches(before,next,c),"Mou Cao Cao marks, payment and damage tickets");
+   requireRule(scheduled(before,next),"phase or turn ledger");
+   checkTransfers(before,next,c);
+ }
+diff --git a/engine/model.ts b/engine/model.ts
+index 3056233..97d3095 100644
+--- a/engine/model.ts
++++ b/engine/model.ts
+@@ -79,6 +79,8 @@ export interface Player {
+   finalBlow?:true;
+   pressure?:number;
+   mountedSilence?:boolean;
++  mouMarks?:number;
++  mouGuardRound?:number;
+   raided?: readonly Seat[];
+   orders?: readonly {target:Seat;turn:number}[];
+   spent?: readonly string[];
+@@ -195,7 +197,10 @@ export type Reply = Extract<Action, { type: "respond" }>;
+ 
+ import type {H4Step} from "./abilities/h4-pilot.ts";
+ 
++import type {MouTicket,MouConsume,MouDamage} from "./abilities/h4b-mou-cao-binding.ts";
++import type {MouCaoStep} from "./abilities/h4b-mou-cao.ts";
+ export type Effect =
++  | MouCaoStep
+   | import("./abilities/kuai.ts").H4B2Step
+   | H4Step
+   | Endurance
+@@ -245,7 +250,7 @@ export type Effect =
+   | { kind: "logSkill"; actor: Seat; name: string }
+   | { kind: "flag"; name: string }
+   | { kind: "afterDamage"; actor: Seat; source: Seat | null; amount: number; card?: CardId; materials?: CardId[];
+-      reaction?: "奸雄" | "遗计" | "反馈" | "刚烈" }
++      mouTicket?:number; reaction?: "奸雄" | "遗计" | "反馈" | "刚烈" }
+   | { kind: "stars"; actor: Seat; remaining: CardId[]; top: CardId[]; bottom: CardId[];
+       look?: number; keep?: number; title?: string; repeat?:boolean }
+   | { kind: "bequeath"; actor: Seat; left: number; ids?: CardId[] }
+@@ -319,6 +324,10 @@ export type EventData =
+ export type GameEvent = EventData & { seq: number; turn: number };
+ 
+ export interface Game {
++  mouTickets?:readonly MouTicket[];
++  mouCreated?:MouTicket[];
++  mouConsumed?:MouConsume[];
++  mouDamage?:MouDamage[];
+   mao?:import("./abilities/msgs-2828.ts").MaoState;
+   h109c?:import("./abilities/ma-gift.ts").Mark;
+   h108c?:import("./abilities/h108c.ts").State;
+diff --git a/engine/skills.ts b/engine/skills.ts
+index 19878d7..accf975 100644
+--- a/engine/skills.ts
++++ b/engine/skills.ts
+@@ -5,6 +5,7 @@ import {h4Damage,h4Menu} from "./abilities/h4-pilot.ts";
+ import {guoMenu} from "./abilities/guo-pilot.ts";
+ import {bique} from "./abilities/guo-binding.ts";
+ import {musterSkill} from "./abilities/pilot-contract.ts";
++import {mouCaoAfter} from "./abilities/h4b-mou-cao.ts";
+ import {musterMenu} from "./abilities/pilot-windows.ts";
+ import {dzActivate} from "./abilities/du-zhong.ts";
+ import {expel} from "./abilities/h3-third.ts";
+@@ -138,6 +139,7 @@ export function afterDamage(g: Game, e: Extract<Effect, { kind: "afterDamage" }>
+     trace(g, { point: "伤害后", actor, target: source, amount, card });
+     h4b2Damage(g,p,source,amount);
+     h4Damage(g,actor,amount);
++    mouCaoAfter(g,p,e.mouTicket);
+     // Each prompt suspends the resolver. Re-evaluate the next reaction
+     // only after the previous choice (and all its consequences) settles.
+     for(const reaction of ["刚烈","反馈","遗计","奸雄"] as const)
+diff --git a/formal/OpenSha/Pilot.lean b/formal/OpenSha/Pilot.lean
+index e399ed4..f146894 100644
+--- a/formal/OpenSha/Pilot.lean
++++ b/formal/OpenSha/Pilot.lean
+@@ -293,9 +293,114 @@ def yizanStep (s : Frame) (e : Entry) :=
+     t.generals[t.owner]? == some "msgs-2468-classic"
+   t.pilot.yizan == uses && t.pilot.longyuan == (s.pilot.longyuan || ready)
+ 
++def mouHero := "msgs-4647-classic"
++def mouTag (s : Frame) (x : String) := s.pilot.tag == "mou-" ++ x
++def mouLive (s : Frame) (h : Nat) := (available s (fun _ => true)).filter (· != h)
++def mouHands (s : Frame) (h : Nat) := (available s (fun p => !p.hand.isEmpty)).filter (· != h)
++def mouWei (s : Frame) (h : Nat) :=
++  (available s (fun p => (Roster.lookup p.general).any (·.faction == "魏"))).filter (· != h)
++def mouGroups (s : Frame) (i : Nat) :=
++  [0,1,2,3].filter (fun suit => (s.people[i]?.any fun p => p.hand.any (fun id => (Deck.card id).suit == suit)))
++def mouBits (n : Nat) := [0,1,2,3].filter (fun i => (n/(2^i))%2 == 1)
++def mouMasks (s : Frame) (h : Nat) :=
++  (List.range' 1 15).filter (fun n => (mouBits n).length == 3-s.pilot.mouMarks &&
++    (mouBits n).all (mouGroups s h).contains)
++def mouDraws (n : Nat) := if n == 0 then [0] else List.range' 1 n
++def mouWindow (s : Frame) (h : Nat) :=
++  let x := s.pilot
++  x.mouMarks <= 2 && (x.mouReady || x.mouMarks == 0) && x.mouGuardRound <= s.round &&
++  if h >= s.people.length then !x.mouReady && x.mouMarks == 0 && x.mouGuardRound == 0 &&
++    x.mouTickets.isEmpty && x.mouCreated.isEmpty && x.mouConsumed.isEmpty && x.mouDamage.isEmpty
++  else if !s.pilot.tag.startsWith "mou-" then x.mouMenus.isEmpty && x.mouCards.isEmpty &&
++    x.mouTicket == 0 && x.mouPaid.isEmpty && x.mouTarget == 0 && x.mouHit.isNone
++  else s.actor == h && s.prompt == 2 && (s.people[h]?.any (·.life == 0)) &&
++    if mouTag s "init" then s.turn == 1 && s.phase == 0 && !x.mouReady && x.mouMenus == [0,1,2] && s.count == 3
++    else x.mouReady &&
++      if mouTag s "recover" then (x.mouTickets.find? (fun t => t.id+1 == x.mouTicket)).any (fun t =>
++        x.mouCards == t.cards.filter s.resolving.contains && x.mouMenus == mouDraws x.mouMarks &&
++          s.count == x.mouMenus.length+1 && (!x.mouCards.isEmpty || x.mouMarks > 0))
++      else if mouTag s "reduce" then s.count == 2 && x.mouMarks > 0 && x.mouMenus.isEmpty
++      else if mouTag s "guard" then (s.people[h]?.any (·.role == 0)) && x.mouGuardRound != s.round &&
++        (x.mouHit.any (fun r => r.target == h && r.amount > 0)) &&
++        x.mouMenus == (mouWei s h).map (·+1) ++ [0] && s.count == x.mouMenus.length
++      else s.owner == h && s.phase == 3 &&
++        if mouTag s "qingPay" then !(mouHands s h).isEmpty && x.mouMenus == mouMasks s h && s.count == x.mouMenus.length+1
++        else if mouTag s "qingLook" then !x.mouPaid.isEmpty && x.mouMenus == mouHands s h && s.count == x.mouMenus.length
++        else if mouTag s "qingSuit" then !x.mouPaid.isEmpty && (mouHands s h).contains (x.mouTarget-1) &&
++          x.mouMenus == mouGroups s (x.mouTarget-1) && s.count == x.mouMenus.length
++        else mouTag s "qingGain" && s.count == 2 && x.mouMarks < 2 && x.mouMenus.isEmpty
++def mouDamageOK (s t : Frame) :=
++  let ds := t.pilot.mouDamage
++  decide (ds.map (fun d => (d.target,d.index))).Nodup &&
++    ds.all (fun r => (r.source.isNone || r.source.any (· < t.people.length)) &&
++      s.turn <= r.turn && r.turn <= t.turn && r.amount > 0 &&
++      (t.people[r.target]?.any (fun p => p.changes[r.index]? == some ⟨0,r.amount⟩))) &&
++    t.people.zipIdx.all (fun (p,i) => p.changes.zipIdx.all (fun (d,j) => d.kind != 0 ||
++      ds.any (fun r => r.target == i && r.index == j)))
++def mouCreatedOK (s t : Frame) (h : Nat) :=
++  let taken := t.pilot.mouDamage.filter (·.target == h)
++  let possible := s.resolving ++ (t.transfers.filter (·.dst == 2)).map (·.id)
++  t.pilot.mouCreated.length == taken.length &&
++    t.pilot.mouCreated.all (fun r => r.id == t.revision*1024+r.index &&
++      taken.any (fun d => d.index == r.index && d.amount == r.amount && d.source == r.source) &&
++      decide r.cards.Nodup && r.cards.all possible.contains)
++def mouConsume (s t : Frame) (h : Nat) (accept recovered : Bool) (tickets : List MouTicket) :
++    List MouConsume → Option (List MouTicket)
++  | [] => some tickets
++  | r::rs => do
++      let ticket ← tickets.find? (·.id == r.id)
++      let good := if r.reason == "accept" || r.reason == "decline" then
++          recovered && r.id+1 == s.pilot.mouTicket && (r.reason == "accept") == accept
++        else if r.reason == "dead" then (t.people[h]?.any (·.life != 0))
++        else r.reason == "empty" && s.pilot.mouMarks == 0 && !ticket.cards.any t.resolving.contains
++      if !good then none else mouConsume s t h accept recovered (tickets.filter (·.id != r.id)) rs
++def mouPrefix (t : Frame) (ids : List Nat) (src dst : Nat) :=
++  let ms := t.transfers.take ids.length
++  ms.map (·.id) == ids && ms.all (fun m => m.src == src && m.dst == dst)
++def mouStep (s : Frame) (e : Entry) :=
++  let t := e.next
++  let c := e.action
++  let h := t.generals.idxOf mouHero
++  let old := s.generals.idxOf mouHero
++  let b := s.pilot
++  let a := t.pilot
++  let chosen := b.mouMenus[c.choice]?
++  let started := mouTag s "init"
++  let reduced := mouTag s "reduce" && c.choice == 0
++  let gained := mouTag s "qingGain" && c.choice == 0
++  let guard := mouTag s "guard" && chosen != some 0
++  let recovered := mouTag s "recover"
++  let accept := recovered && chosen.isSome
++  let tickets := b.mouTickets ++ a.mouCreated
++  mouWindow s old && mouWindow t h &&
++    if h >= t.people.length then true else
++    (!b.tag.startsWith "mou-" || c.kind == 0) &&
++    a.mouReady == (b.mouReady || started) &&
++    a.mouMarks == (if started then chosen.getD 0 else b.mouMarks+gained.toNat-reduced.toNat) &&
++    a.mouGuardRound == (if guard then s.round else b.mouGuardRound) &&
++    mouDamageOK s t && mouCreatedOK s t h && decide (tickets.map (·.id)).Nodup &&
++    mouConsume s t h accept recovered tickets a.mouConsumed == some a.mouTickets &&
++    (!recovered || a.mouConsumed.any (fun r => r.id+1 == b.mouTicket)) &&
++    (!accept || mouPrefix t b.mouCards 2 (hand h) &&
++      (chosen.getD 0 == 0 ||
++        (t.transfers.filter (fun m => m.src == 0 && m.dst == hand h)).length == min (chosen.getD 0) (s.draw.length+s.discard.length))) &&
++    (if mouTag s "qingPay" && chosen.isSome then
++      let paid := (s.people[h]?.map (fun p => p.hand.filter (fun id => (mouBits (chosen.getD 0)).contains (Deck.card id).suit))).getD []
++      mouPrefix t paid (hand h) 1 && mouTag t "qingLook" && a.mouPaid == paid
++     else if mouTag s "qingLook" then chosen.isSome && mouTag t "qingSuit" && a.mouTarget == chosen.getD 0+1 &&
++       a.mouPaid == b.mouPaid && t.transfers.isEmpty
++     else if mouTag s "qingSuit" then chosen.isSome &&
++       let i := b.mouTarget-1
++       let paid := (s.people[i]?.map (fun p => p.hand.filter (fun id => (Deck.card id).suit == chosen.getD 4))).getD []
++       mouPrefix t paid (hand i) 1 && (a.mouDamage.any (fun d => d.source == some h && d.target == i)) == decide (paid.length < b.mouPaid.length)
++     else true) &&
++    (!mouTag s "guard" || (b.mouHit.any (fun hit => chosen.isSome &&
++      a.mouDamage.any (fun d => d.target == (if chosen == some 0 then h else chosen.getD 0-1) && d.source == hit.source) &&
++      (!guard || !a.mouDamage.any (fun d => d.target == h && d.source == hit.source)))))
++
+ def walk (s : Frame) (tickets : Tickets) : List Entry → Bool
+   | [] => true
+-  | e :: es => yizanStep s e && mountedStep s e && commandStep s e && pangStep s e && raidStep s e && loyaltyStep s e tickets && walk e.next (issue s e tickets) es
++  | e :: es => mouStep s e && yizanStep s e && mountedStep s e && commandStep s e && pangStep s e && raidStep s e && loyaltyStep s e tickets && walk e.next (issue s e tickets) es
+ 
+ def biqueName (i : Nat) :=
+   let name := Deck.face i
+diff --git a/formal/OpenSha/Roster.lean b/formal/OpenSha/Roster.lean
+index 7fe9868..3d1cc81 100644
+--- a/formal/OpenSha/Roster.lean
++++ b/formal/OpenSha/Roster.lean
+@@ -76,7 +76,8 @@ def pilot : List Hero := [
+   ⟨"msgs-3521-classic","蜀","男",4,["msgs-3521-classic/sk-3522","msgs-3521-classic/sk-3523"]⟩,
+   ⟨"msgs-3525-classic","蜀","男",4,["msgs-3525-classic/sk-3527"]⟩,
+   ⟨"msgs-13406-classic","蜀","男",4,["msgs-13406-classic/sk-13408"]⟩,
+-  ⟨"msgs-17464-classic","蜀","男",3,["msgs-17464-classic/sk-17496","msgs-17464-classic/sk-17498"]⟩]
++  ⟨"msgs-17464-classic","蜀","男",3,["msgs-17464-classic/sk-17496","msgs-17464-classic/sk-17498"]⟩,
++  ⟨"msgs-4647-classic","魏","男",4,["msgs-4647-classic/sk-4644","msgs-4647-classic/sk-4645","msgs-4647-classic/sk-4646"]⟩]
+ 
+ def identityNames := names ++ pilot.map Hero.name
+ theorem identity_unique : identityNames.Nodup := by decide
+diff --git a/formal/OpenSha/State.lean b/formal/OpenSha/State.lean
+index 505bbc4..5db570e 100644
+--- a/formal/OpenSha/State.lean
++++ b/formal/OpenSha/State.lean
+@@ -142,7 +142,43 @@ structure Death where
+   stop : Nat
+   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+ 
++structure MouTicket where
++  id : Nat
++  amount : Nat
++  source : Option Nat
++  index : Nat
++  cards : List Nat
++  deriving Lean.FromJson,Lean.ToJson,Repr,DecidableEq
++structure MouConsume where
++  id : Nat
++  reason : String
++  deriving Lean.FromJson,Lean.ToJson,Repr,DecidableEq
++structure MouDamage where
++  target : Nat
++  source : Option Nat
++  amount : Nat
++  turn : Nat
++  index : Nat
++  deriving Lean.FromJson,Lean.ToJson,Repr,DecidableEq
++structure MouHit where
++  source : Option Nat
++  target : Nat
++  amount : Nat
++  deriving Lean.FromJson,Lean.ToJson,Repr,DecidableEq
+ structure Pilot where
++  mouReady : Bool := false
++  mouMarks : Nat := 0
++  mouGuardRound : Nat := 0
++  mouTickets : List MouTicket := []
++  mouCreated : List MouTicket := []
++  mouConsumed : List MouConsume := []
++  mouDamage : List MouDamage := []
++  mouCards : List Nat := []
++  mouTicket : Nat := 0
++  mouPaid : List Nat := []
++  mouTarget : Nat := 0
++  mouHit : Option MouHit := none
++  mouMenus : List Nat := []
+   yizan : Nat := 0
+   longyuan : Bool := false
+   tag : String := ""
+diff --git a/standard/hero-pilot.ts b/standard/hero-pilot.ts
+index 2578a4c..e01da6b 100644
+--- a/standard/hero-pilot.ts
++++ b/standard/hero-pilot.ts
+@@ -29,7 +29,8 @@ const h108=versions.filter(h=>["msgs-2468-classic","msgs-2797-classic","msgs-300
+ // A catalog entry alone does not make a version playable. No legacy aliases.
+ import {h4Heroes as first} from "../engine/abilities/h4-c26.ts";
+ import {batch2} from "../engine/abilities/kuai-binding.ts";
+-const h4Heroes=[...first,...batch2];
++import {mouCao,mouCaoSkills} from "../engine/abilities/h4b-mou-cao-binding.ts";
++const h4Heroes=[...first,...batch2,{...mouCao,skills:mouCaoSkills}];
+ export const pilotRegistry=heroRegistry([
+   ...h109.map(({versionKey,name})=>({versionKey,name,version:"经典"})),
+   ...h4Heroes.map(h=>({versionKey:h.versionKey,name:h.name,version:"经典"})),
+diff --git a/tests/hero-pilot.test.ts b/tests/hero-pilot.test.ts
+index 2b8d216..8edafa0 100644
+--- a/tests/hero-pilot.test.ts
++++ b/tests/hero-pilot.test.ts
+@@ -64,7 +64,7 @@ test("[sk-4745] 王濬 · 断索 clears only the selected link before fire on a
+ 
+ test("pilot identity rejects forged or unbound loadouts and unsigned saves",()=>{
+   expect(()=>pilotIdentity(5,"王濬")).toThrow();
+-  expect(pilotRegistry.size).toBe(30);
++  expect(pilotRegistry.size).toBe(31);
+   for(const key of ["msgs-2048-classic","msgs-1065-classic","msgs-2153-classic","msgs-3602-classic","msgs-3807-classic","msgs-3833-classic","msgs-17464-classic","msgs-3521-classic","msgs-3525-classic","msgs-3670-classic","msgs-12409-classic","msgs-2973-classic"]){
+     expect(pilotRegistry.get(key)?.versionKey).toBe(key);
+     expect(()=>pilotIdentity(5,key+"-alt")).toThrow();
