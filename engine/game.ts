@@ -249,6 +249,24 @@ function fork(g: Game): Game {
   };
 }
 
+/** Only remember an explicitly abandoned, cost-free activation. Choosing
+ * it again is legal. The private hint keeps a deterministic bot from
+ * opening the same empty menu over and over after it declines a gift. */
+function rememberDecline(g:Game,t:Game,a:Action) {
+  const old=g.attempts;
+  if(old)delete t.attempts;
+  if(g.sequence!==t.sequence || t.prompt?.actor!==a.actor || g.turn.number!==t.turn.number)return;
+  if(a.type==="activate" && g.prompt?.kind==="play" && t.prompt.kind==="pick"){
+    t.attempts={actor:a.actor,current:a.name,declined:old?.declined??[]};
+    return;
+  }
+  if(!old?.current || old.actor!==a.actor || a.type!=="choose" || g.prompt?.kind!=="pick")return;
+  if(t.prompt.kind==="pick")t.attempts=old;
+  if(t.prompt.kind==="play" && !g.prompt.options[a.index].steps.length){
+    t.attempts={actor:a.actor,declined:old.declined.includes(old.current)?old.declined:[...old.declined,old.current]};
+  }
+}
+
 /** Pure command boundary. Rejects wrong-seat, stale, wrong-phase, forged
  * target and unavailable-card commands before touching the input. */
 export function act(previous: Game, input: Action): Game {
@@ -300,6 +318,8 @@ export function transition(previous: Game, input: Action) {
       break;
     }
     case "recast":
+      if(g.scenario.training && g.scenario.cards[action.card].family==="装备")
+        emit(g,{type:"skill",actor,name:"怀柔"});
       g.stack.push({ kind: "resume" }, { kind: "draw", actor, count: 1 });
       discard(g,action.card,detach(g,g.players[actor],action.card));
       emit(g, { type: "recast", actor, card: action.card });
@@ -321,6 +341,7 @@ export function transition(previous: Game, input: Action) {
       break;
   }
   advance(g);
+  if(previous.attempts || action.type==="activate")rememberDecline(previous,g,action);
   if (before) {
     const c=command(action);
     const active=beginUse(before.receipts,c);

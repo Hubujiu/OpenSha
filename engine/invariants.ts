@@ -26,6 +26,7 @@ export function checkState(g: Game) {
       const e = deck[id].effect;
       check(e.kind === "equipment" && e.slot === slot, "equipment slot");
     }
+    check(!p.disabled?.some(slot=>p.equipment[slot]!=null) && (!p.noJudge || !p.delays.length),"disabled zone");
     const delayed = p.delays.map(d => def(g, d));
     check(delayed.every(c => c.effect.kind === "delay") &&
       new Set(delayed.map(c => c.name)).size === delayed.length, "delay zone");

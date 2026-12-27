@@ -22,7 +22,7 @@ export type Control = {kind:"control";actor:Seat} & (
 
 function canPlace(g:Game,id:number,t:Player) {
   const e=g.scenario.cards[id].effect;
-  return e.kind==="equipment" && t.equipment[e.slot]==null;
+  return e.kind==="equipment" && !t.disabled?.includes(e.slot) && t.equipment[e.slot]==null;
 }
 function challenge(g:Game,p:Player,t:Player) {
   return threatens(g,t,p.seat);

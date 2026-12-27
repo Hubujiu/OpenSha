@@ -68,6 +68,7 @@ for(const suite of suites){
       "Laboratory.no_mint","Laboratory.not_new_again","Laboratory.resources_checked",
       "TargetSum.exact_sum","TargetSum.viable","TargetSum.no_reuse","TargetSum.marker_correct",
       "TrialDeck.bottom","TrialDeck.ends","TrialDeck.recover","TrialDeck.together","Laboratory.exact_draw","Laboratory.threshold_paid",
+      "Areas.vacancy","Areas.no_delays","Areas.cargo","Areas.no_reopen","Areas.recovered","Areas.first_benefit","Laboratory.area_steps",
       "Tokens.paid","Tokens.redeem_once","Tokens.transfer","Tokens.restock",
       "Laboratory.no_restoration","Laboratory.loss_on_death","Laboratory.limited_once","Laboratory.completed","Laboratory.keeps_unmoved","Laboratory.winner_sound"])
       assert.ok(result.includes("'OpenSha."+t+"'"),"Missing public guarantee: "+t);

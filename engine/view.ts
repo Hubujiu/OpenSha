@@ -22,6 +22,7 @@ export interface Perspective extends Pick<Game, "scenario" | "revision" | "turn"
   events: readonly GameEvent[];
   actions: Action[];
   advice?: readonly number[];
+  declined?:readonly string[];
   abilityTitles: Record<string,string>;
   contest?:ContestView;
 }
@@ -55,6 +56,7 @@ export function perspective(g: Game, viewer: Seat): Perspective {
     events: g.events,
     actions: g.prompt?.actor === viewer ? legalActions(g) : [],
   };
+  if(g.attempts?.actor===viewer && g.attempts.declined.length)view.declined=g.attempts.declined.slice();
   const advice=cardAdvice(view,g.rules.rules);
   if(advice)view.advice=advice;
   return view;

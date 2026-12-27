@@ -1,7 +1,7 @@
 import { pendingFruit,validTokens } from "./tokens.ts";
 import type { Action,Game } from "../model.ts";
 import { checkPiles,checkTransfers,locations } from "../ledger.ts";
-import { attached } from "../movement.ts";
+import { attached,gear,hand } from "../movement.ts";
 import { lifeCode } from "../codes.ts";
 import { trialVitals } from "../health.ts";
 import { rule } from "../vm.ts";
@@ -24,6 +24,18 @@ export function certifyTrial(g:Game,t:Game,a:Action){
   for(const [i,p] of g.players.entries()) {
     const q=t.players[i];
     demand(p.seat===i && q.seat===i && p.team===q.team && p.general?.name===q.general?.name,"seating");
+    demand(!q.disabled?.some(k=>q.equipment[k]!=null) && (!q.noJudge || !q.delays.length) &&
+      (!q.storage.length || q.equipment.treasure!=null),"disabled area");
+    if(p.noJudge){
+      demand(q.noJudge,"restored judgment area");
+      for(const k of p.disabled??[])if(!q.disabled?.includes(k))
+        demand(t.transfers.some(m=>{
+          const e=t.scenario.cards[m.id]?.effect;
+          return e?.kind==="equipment" && e.slot===k && m.dst===hand(i) &&
+            g.players.some(from=>from.seat!==i && m.src===gear(from.seat));
+        }),"unpaid slot recovery");
+    }
+    if(p.benefit)demand(q.benefit===p.benefit && p.disabled?.every(k=>q.disabled?.includes(k)),"lost permanent benefit");
     if(q.raided || p.raided){
       const history=q.raided??[];
       demand(p.general?.name==="王平" && (p.raided??[]).every((target,j)=>target===history[j]) &&
@@ -69,6 +81,7 @@ export function trialFrame(g:Game){
   return {tokens:g.tokens??[],pending:pendingFruit(g),curse:g.deaths[0]?.credit??null,revision:g.revision,actor:g.prompt?.actor??g.players.length,result:code(g),
     winners:g.winners,stock:g.drawPile,waste:g.discardPile,locations:Array.from(locations(g)),seats:g.players.map(p=>({
       team:p.team,name:p.general!.name,hp:p.hp,cap:p.maxHp,life:lifeCode[p.life],
+      areas:{closed:p.disabled??[],noJudge:!!p.noJudge,benefit:p.benefit??null},
       checkpoint:g.thresholds?.[p.seat]??null,oranges:p.oranges??0,raided:p.raided??[],silenced:!!p.silenced,captain:g.scenario.training?.captain===p.seat,spent:p.spent??[],changes:g.changes[p.seat],
     }))};
 }

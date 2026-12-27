@@ -1,3 +1,5 @@
+import { slotOptions } from "./slots.ts";
+import { canAdvise } from "./counsel.ts";
 import { canClear } from "./honor.ts";
 import { canPledge } from "./writ.ts";
 import { canRaid } from "./provisions.ts";
@@ -15,7 +17,7 @@ import { reaction } from "./reactions.ts";
 import { discardOne,flag,job,label,loseOne,mark,omit,others,owned,show,targetOption,wounds } from "./jobs.ts";
 import type { RankSkill,TalentJob } from "./jobs.ts";
 
-const legalDuel=(p:Player,t:Player,name:RankSkill)=>p.hand.length && t.hand.length &&
+const legalDuel=(p:Player,t:Player,name:RankSkill)=>p.hand.length && t.hand.length && !has(t,"谦节") &&
   (name!=="驱虎" || p.hp<t.hp);
 const charged=(g:Game,t:Player)=>g.turn.flags.includes("强袭-"+t.seat);
 const offerings=(g:Game,p:Player)=>p.hand.filter(id=>["闪","闪电"].includes(g.scenario.cards[id].name));
@@ -26,6 +28,8 @@ function recipient(g:Game,p:Player){
 
 export function activeTalents(g:Game,p:Player,out:string[]) {
   controls(g,p,out);
+  slotOptions(g,p,out);
+  if(canAdvise(g,p))out.push("审时");
   if(canPledge(g,p))out.push("贞良");
   if(canClear(g,p))out.push("清侧");
   if(canRaid(g,p))out.push("飞军");
@@ -41,6 +45,8 @@ export function activeTalents(g:Game,p:Player,out:string[]) {
 }
 export function startTalent(g:Game,actor:number,name:string) {
   switch(name){
+    case "雄乱":case "决堰":case "踞襄":g.stack.push({kind:"slots",name,actor});return true;
+    case "审时":g.stack.push({kind:"counsel",actor,name});return true;
     case "贞良":g.stack.push({kind:"writ",actor,name});return true;
     case "清侧":g.stack.push({kind:"honor",actor,name});return true;
     case "成略":g.stack.push({kind:"study",actor,name});return true;
@@ -63,7 +69,7 @@ type Faceoff=Extract<TalentJob,{name:"比点"}>;
 function compareCards(g:Game,e:Faceoff) {
   const {actor,target,skill,card,other}=e;
   const p=g.players[actor], t=g.players[target];
-  if(p.life!=="alive" || t.life!=="alive" || !p.hand.length || !t.hand.length)return;
+  if(p.life!=="alive" || t.life!=="alive" || has(t,"谦节") || !p.hand.length || !t.hand.length)return;
   if(card===undefined || other===undefined) {
     const who=card===undefined?p:t;
     const options:Option[]=who.hand.map(id=>({label:label(g,id),card:id,priority:printed(g,who,id).rank,

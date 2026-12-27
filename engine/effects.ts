@@ -1,3 +1,5 @@
+import { handleSlot,insight } from "./abilities/slots.ts";
+import { counsel } from "./abilities/counsel.ts";
 import { writ } from "./abilities/writ.ts";
 import { honor } from "./abilities/honor.ts";
 import { study } from "./abilities/study.ts";
@@ -34,6 +36,9 @@ import { detach, draw, emit, pick, randomIndex, remove, settle, trace } from "./
 type CardEffect = Exclude<Effect, { kind: "start" | "phase" | "skip" | "phaseBody" | "resume" | "next" | "extraTurn" }>;
 export function resolveEffect(g: Game, e: CardEffect) {
   switch (e.kind) {
+    case "slots": handleSlot(g,e);break;
+    case "insight": insight(g,e.actor);break;
+    case "counsel": counsel(g,e);break;
     case "writ": writ(g,e);break;
     case "honor": honor(g,e);break;
     case "study": study(g,e);break;
