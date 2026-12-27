@@ -37,5 +37,75 @@
     "portrait rights",
     "voice review"
   ],
-  "accepted": false
+  "accepted": false,
+  "acceptance": {
+    "status": "开发中",
+    "displayName": "界吴懿",
+    "version": "经典",
+    "sourceFaction": "蜀",
+    "identityFaction": "蜀",
+    "sourceModes": [
+      "身份"
+    ],
+    "identity": "经典五人试点",
+    "ranked": "资料未列排位，未核准，不开放",
+    "report": ".nsh/ci/reports/hero-pilots/msgs-12409-classic.json",
+    "portrait": {
+      "permission": "未获授权",
+      "assetSha256": null,
+      "layers": null,
+      "cardPlacement": null,
+      "visualComparison": null
+    },
+    "skills": {
+      "sk-12410": {
+        "name": "奔袭",
+        "positive": "支付后减距，追加、借刀配对、伤后摸五",
+        "negative": "取消、非法配对、无伤不摸",
+        "branches": [
+          "base"
+        ],
+        "unobserved": []
+      }
+    },
+    "derivedSkills": "本次未登记派生技能，待独立复核",
+    "subtitles": [
+      {
+        "pointer": "/lines/0/subtitle",
+        "address": "hero/intro/-/base",
+        "take": 1,
+        "textSha256": "2f5c55f7fdde228bbeaa22d912fc4a862c4cfb2fda319a62f552b56ccf4cb60f",
+        "review": "待审"
+      },
+      {
+        "pointer": "/lines/1/subtitle",
+        "address": "printed/skill/sk-12410/base",
+        "take": 1,
+        "textSha256": "79b4410891e0d02a8a27c037b15f7439e796a5835317dbc0349d1fc42f7dd3ee",
+        "review": "待审"
+      },
+      {
+        "pointer": "/lines/2/subtitle",
+        "address": "hero/death/-/base",
+        "take": 1,
+        "textSha256": "3d8813510c63ae22d8343f91921312e60169d3820c525e1dba3fa5887131d766",
+        "review": "待审"
+      },
+      {
+        "pointer": "/lines/3/subtitle",
+        "address": "hero/win/-/base",
+        "take": 1,
+        "textSha256": "3bdf6e574b018ac57b730453f38b96e86ae7b189b0ae8c32331d8660914abad8",
+        "review": "待审"
+      }
+    ],
+    "audio": {
+      "approvedRecording": null,
+      "clarity": null,
+      "gamePlayback": null,
+      "deviceRestoreNoReplay": null,
+      "reason": "无获批录音，公开事件及队列检查不能代替真实听审、字幕同步或设备播放。"
+    },
+    "independentReview": null
+  }
 }

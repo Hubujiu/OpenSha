@@ -1,3 +1,4 @@
+import {trackPilot,reportPilot} from "./hero-evidence.mjs";
 // Project only real identity commands. Verify rank, payment and a legal
 // alternative choice that would give a different settlement.
 import {spawnSync} from "node:child_process";
@@ -13,11 +14,13 @@ process.chdir(fileURLToPath(new URL("../",import.meta.url)));
 function match(seed,cancel=false){
   let m=newMatch(atlasMode,seed);
   const trace={initial:project(m.state),moves:[]};
+  const record=trackPilot(trace,atlasMode,seed);
   const seen=new Set();
   while(m.state.prompt && trace.moves.length<5000){
     const stop=cancel && m.state.revision===19;
     const a=stop?legalActions(m.state).at(-1):atlasDecision(m.state),seq=m.state.sequence;
     m=submit(m,a);
+    record(m,seq);
     checkState(m.state);
     for(const e of m.state.events){
       if(e.seq<=seq || e.type!=="skill" || !e.origin)continue;
@@ -57,3 +60,4 @@ for(const alter of [
   run([copy],true);
 }
 run(traces);
+reportPilot(atlasMode,traces);

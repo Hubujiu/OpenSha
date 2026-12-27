@@ -2,18 +2,142 @@
   "versionKey": "msgs-4743-classic",
   "source": "../deliveries/msgs-4743.json",
   "mode": "identity-pilot-1-5-msgs-4743-classic",
-  "skills": ["sk-4744", "sk-4745"],
+  "skills": [
+    "sk-4744",
+    "sk-4745"
+  ],
   "enabledByDefault": false,
   "verification": {
     "identity": "node tools/verify-hero-pilot.mjs",
-    "completeSeeds": [0],
+    "completeSeeds": [
+      0
+    ],
     "moves": 303,
-    "fatalSelfRelease": {"seats": 7, "seed": 4, "revision": 101, "moves": 214},
-    "negative": ["skillId", "target"],
+    "fatalSelfRelease": {
+      "seats": 7,
+      "seed": 4,
+      "revision": 101,
+      "moves": 214
+    },
+    "negative": [
+      "skillId",
+      "target"
+    ],
     "behavior": "nsh test tests/hero-pilot.test.ts",
     "application": "nsh test HeroPilot.test.tsx --target web",
-    "resume": {"seed": 1, "from": 42, "to": 46}
+    "resume": {
+      "seed": 1,
+      "from": 42,
+      "to": 46
+    }
   },
-  "pending": ["Windows native", "independent rules review", "portrait rights", "voice review"],
-  "accepted": false
+  "pending": [
+    "Windows native",
+    "independent rules review",
+    "portrait rights",
+    "voice review"
+  ],
+  "accepted": false,
+  "acceptance": {
+    "status": "开发中",
+    "displayName": "王濬",
+    "version": "经典",
+    "sourceFaction": "群（晋）",
+    "identityFaction": "群",
+    "sourceModes": [
+      "身份",
+      "国战",
+      "欢乐"
+    ],
+    "identity": "经典五人试点",
+    "ranked": "资料未列排位，未核准，不开放",
+    "report": ".nsh/ci/reports/hero-pilots/msgs-4743-classic.json",
+    "portrait": {
+      "permission": "未获授权",
+      "assetSha256": null,
+      "layers": null,
+      "cardPlacement": null,
+      "visualComparison": null
+    },
+    "skills": {
+      "sk-4744": {
+        "name": "筑舰",
+        "positive": "本人和另一装备角色各执行效果",
+        "negative": "撤销、伪造技能键不结算",
+        "branches": [
+          "base"
+        ],
+        "unobserved": []
+      },
+      "sk-4745": {
+        "name": "断索",
+        "positive": "选定角色解除连环后受到火伤",
+        "negative": "替换目标被拒绝",
+        "branches": [
+          "base"
+        ],
+        "unobserved": []
+      }
+    },
+    "derivedSkills": "本次未登记派生技能，待独立复核",
+    "subtitles": [
+      {
+        "pointer": "/voice/0/subtitle",
+        "address": "hero/intro/-/base",
+        "take": 1,
+        "textSha256": "a1dc7916baac3b86b417dc9401ae9a1ed35ece3cf6216b15689fe0133912b0a8",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/1/subtitle",
+        "address": "printed/skill/sk-4744/base",
+        "take": 1,
+        "textSha256": "b29e98429d5525783489c1695bd3e38712e8c17749c3a440d8db60111b83583e",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/2/subtitle",
+        "address": "printed/skill/sk-4745/base",
+        "take": 1,
+        "textSha256": "29b745e00103bbab72ef6bb36000d17cb6336664bfaae78a326f30be33178169",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/3/subtitle",
+        "address": "hero/death/-/base",
+        "take": 1,
+        "textSha256": "ab4481451fb8bb7c896c283aadb03bbbd2a95dc91b7e2ff243a6680fe7414268",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/4/subtitle",
+        "address": "hero/win/-/base",
+        "take": 1,
+        "textSha256": "463f9261a3864e2a21d56d1a7ef4ebe555d32887a4bee92e5e35896d987037a7",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/5/subtitle",
+        "address": "hero/loss/-/base",
+        "take": 1,
+        "textSha256": "e397281f76ff8975efc768aec72ef9933622be366e61c70f8a0b04af833d836f",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/6/subtitle",
+        "address": "hero/draw/-/base",
+        "take": 1,
+        "textSha256": "c5cece5c84f149447956087af1f80b1c54d5edd07f66bff044f5ce53f5063342",
+        "review": "待审"
+      }
+    ],
+    "audio": {
+      "approvedRecording": null,
+      "clarity": null,
+      "gamePlayback": null,
+      "deviceRestoreNoReplay": null,
+      "reason": "无获批录音，公开事件及队列检查不能代替真实听审、字幕同步或设备播放。"
+    },
+    "independentReview": null
+  }
 }

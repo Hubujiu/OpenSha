@@ -1,3 +1,4 @@
+import {trackPilot,reportPilot} from "./hero-evidence.mjs";
 import {spawnSync} from "node:child_process";
 import {writeFileSync} from "node:fs";
 import {fileURLToPath} from "node:url";
@@ -13,10 +14,12 @@ process.chdir(fileURLToPath(new URL("../",import.meta.url)));
 function match(mode,seed,policy){
   let m=newMatch(mode,seed);
   const trace={initial:project(m.state),moves:[]};
+  const record=trackPilot(trace,mode,seed,policy);
   while(m.state.prompt && trace.moves.length<5000){
     const seq=m.state.sequence;
     const a=mode===pangMode?pangDecision(m.state):windowDecision(m.state,policy);
     m=submit(m,a);
+    record(m,seq);
     checkState(m.state);
     for(const e of m.state.events)if(e.seq>seq && e.type==="skill" && e.origin){
       const {skillId,versionKey,branchId}=e.origin;
@@ -50,6 +53,7 @@ function verify(mode,seeds,changes){
     run([copy],true);
   }
   run(traces);
+  reportPilot(mode,traces);
 }
 verify(commandMode,[[1,0],[1,1],[0,0],[6,1]],[
   [0,m=>m[6].action.choice=1],

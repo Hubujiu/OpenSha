@@ -2,17 +2,158 @@
   "versionKey": "msgs-4367-classic",
   "source": "../deliveries/msgs-4367.json",
   "mode": "identity-pilot-1-5-msgs-4367-classic",
-  "skills": ["sk-4369", "sk-4368"],
+  "skills": [
+    "sk-4369",
+    "sk-4368"
+  ],
   "enabledByDefault": false,
   "verification": {
     "identity": "node tools/verify-atlas.mjs",
-    "completeSeeds": [2, 1, 116, 0, 18],
+    "completeSeeds": [
+      2,
+      1,
+      116,
+      0,
+      18
+    ],
     "moves": 980,
-    "negative": ["history", "choice", "skillId", "wine"],
+    "negative": [
+      "history",
+      "choice",
+      "skillId",
+      "wine"
+    ],
     "behavior": "nsh test tests/atlas-pilot.test.ts",
     "application": "nsh test HeroPilot.test.tsx --target web",
-    "resume": {"seed": 1, "from": 17, "to": 21}
+    "resume": {
+      "seed": 1,
+      "from": 17,
+      "to": 21
+    }
   },
-  "pending": ["Windows native", "independent rules review", "portrait rights", "voice review"],
-  "accepted": false
+  "pending": [
+    "Windows native",
+    "independent rules review",
+    "portrait rights",
+    "voice review"
+  ],
+  "accepted": false,
+  "acceptance": {
+    "status": "开发中",
+    "displayName": "裴秀",
+    "version": "经典",
+    "sourceFaction": "群（晋）",
+    "identityFaction": "群",
+    "sourceModes": [
+      "身份",
+      "国战",
+      "王者之战"
+    ],
+    "identity": "经典五人试点",
+    "ranked": "资料未列排位，未核准，不开放",
+    "report": ".nsh/ci/reports/hero-pilots/msgs-4367-classic.json",
+    "portrait": {
+      "permission": "未获授权",
+      "assetSha256": null,
+      "layers": null,
+      "cardPlacement": null,
+      "visualComparison": null
+    },
+    "skills": {
+      "sk-4369": {
+        "name": "行图",
+        "positive": "倍数免次数、约数摸牌、同点两者并用",
+        "negative": "非倍数不得再杀，重铸不改历史",
+        "branches": [
+          "both",
+          "divisor",
+          "multiple"
+        ],
+        "unobserved": []
+      },
+      "sk-4368": {
+        "name": "爵制",
+        "positive": "手牌及装备支付后获得对应点数牌",
+        "negative": "取消、过期、禁止支付",
+        "branches": [
+          "base"
+        ],
+        "unobserved": []
+      }
+    },
+    "derivedSkills": "本次未登记派生技能，待独立复核",
+    "subtitles": [
+      {
+        "pointer": "/voice/0/subtitle",
+        "address": "hero/intro/-/base",
+        "take": 1,
+        "textSha256": "97618ecd6fd7e4e5e7937c52e73bbefeb2e499ab77586e0a13e1567156fd29e1",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/1/subtitle",
+        "address": "printed/skill/sk-4369/divisor",
+        "take": 1,
+        "textSha256": "fb5d21a9c51d981b6e8993c5e1fd5b247d677f70a017fbb7c929532ef9467f6c",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/2/subtitle",
+        "address": "printed/skill/sk-4369/multiple",
+        "take": 1,
+        "textSha256": "f0324f74f45d5ba7a823832fbce03432cbfa0a9b4d0e6216c7432b18a0214d4c",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/3/subtitle",
+        "address": "printed/skill/sk-4369/both",
+        "take": 1,
+        "textSha256": "3e9f31b4f141fa579f7e1755e4ccdb43c3bafa3cadb8f50fcda9243927c68cfa",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/4/subtitle",
+        "address": "printed/skill/sk-4368/base",
+        "take": 1,
+        "textSha256": "045931c47b7e5fbd17e3198305e3735f081843c353209b51556d114e6ccfa9e2",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/5/subtitle",
+        "address": "hero/death/-/base",
+        "take": 1,
+        "textSha256": "9ea6630f2700fad52fabfc35b24c290b175a25d93af4bce8fcabd7f593cc611a",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/6/subtitle",
+        "address": "hero/win/-/base",
+        "take": 1,
+        "textSha256": "5c363c896dd100f71cc0048fdaa3e108634b9ae1e6cce8f692c1f1ead13d2d69",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/7/subtitle",
+        "address": "hero/loss/-/base",
+        "take": 1,
+        "textSha256": "c2f3219e8b3c784bc2b6ae78a433d9f86c0eb613147723ddfe41165ecef35fe6",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/8/subtitle",
+        "address": "hero/draw/-/base",
+        "take": 1,
+        "textSha256": "f53f21fe56985a00ed077bed32f7c26ae1fee7d9bc0c304a2a105d78355032b9",
+        "review": "待审"
+      }
+    ],
+    "audio": {
+      "approvedRecording": null,
+      "clarity": null,
+      "gamePlayback": null,
+      "deviceRestoreNoReplay": null,
+      "reason": "无获批录音，公开事件及队列检查不能代替真实听审、字幕同步或设备播放。"
+    },
+    "independentReview": null
+  }
 }

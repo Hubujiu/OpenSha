@@ -74,6 +74,7 @@ function App() {
     }
   }
   function change(next: Match) {
+    if(!match())fx.stopPilot();
     batch(() => {
       fx.battle(!next.state.draft);
       selection.set(empty);
@@ -122,6 +123,7 @@ function App() {
         change(next);
         const shown = display && view();
         if (shown) {
+          fx.heroEvents(shown,m.state.sequence);
           const hero = shown.players[0].general;
           if(m.state.draft && hero) fx.show({ ...heroCue(hero), seat:0 },1050);
           else fx.show(moveCue(shown,m.state.sequence));

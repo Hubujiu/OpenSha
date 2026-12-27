@@ -1,3 +1,4 @@
+import {trackPilot,reportPilot} from "./hero-evidence.mjs";
 // Run after tools/verify.mjs. Real shuffled draft, full deck, no state edits.
 import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
@@ -14,6 +15,7 @@ const mode=pilotIdentity();
 let m=newMatch(mode,0);
 let cancelled;
 const trace={initial:project(m.state),moves:[]},seen=new Set();
+const record=trackPilot(trace,mode,0);
 while(m.state.prompt && trace.moves.length<5000){
   const before=m.state,a=pilotDecision(before);
   if(!cancelled && a.type==="activate" && a.name===fleetSkills[0].key){
@@ -25,6 +27,7 @@ while(m.state.prompt && trace.moves.length<5000){
       {action:command(a),next:project(open.state)},{action:command(cancel),next:project(back.state)}]};
   }
   m=submit(m,a);
+  record(m,before.sequence);
   checkState(m.state);
   for(const e of m.state.events){
     if(e.seq<=before.sequence || e.type!=="skill" || !e.origin)continue;
@@ -69,6 +72,7 @@ pick.choice=0;
 const valid=verify();
 assert.equal(valid.status,0,valid.stderr);
 console.log(valid.stdout.trim(),[...seen]);
+reportPilot(mode,[trace]);
 
 // Seven seats, seed 4: the owner cuts his own link, dies, and the
 // engine advances before asking for another command. Phase flags expire.
