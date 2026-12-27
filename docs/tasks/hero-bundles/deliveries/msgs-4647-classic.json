@@ -1,0 +1,234 @@
+{
+  "owner": "H4B",
+  "batch": "C27",
+  "version": "经典",
+  "claim": "fc2861eb080dd484d3524f4d1a74b8fd0da487de",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "voiceIndex": "edf693c9cc7ee519720523c818842034c5b2596a",
+  "voiceIndexBlob": "7395e0706b4e9933091c84a3260b7447707dd6ee",
+  "source_verified": "通过（固定公开正文脚注与逐技能正文）",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待制作",
+  "skills_tested": "独立候选模块7项定向与Lean算术；非实际身份验收",
+  "integrated": "待I接入",
+  "independent_review": "待复核",
+  "approved": false,
+  "targetModes": {
+    "identity": "unknown-version-eligibility",
+    "ranked": "unknown-current-eligibility",
+    "enabled": []
+  },
+  "recording": "录音与分发许可未获核定，未制作或复制声音，未实际播放。",
+  "unit_key": "msgs-4647",
+  "versionKey": "msgs-4647-classic",
+  "name": "谋曹操",
+  "sex": "男",
+  "faction": "魏",
+  "hp": 4,
+  "maxHp": 4,
+  "revision": 37645,
+  "source": "https://wiki.biligame.com/msgs/谋曹操",
+  "history": "曹操在汉末聚合军政力量，以长期经营、法令和选用人才巩固北方。原创游戏人物强调治军制度、权宜取舍与国势变化，而非复用同名旧版设定。",
+  "historyKind": "史实概述与原创游戏人物文字",
+  "historySource": "https://zh.wikisource.org/wiki/三國志/卷01",
+  "module": "engine/abilities/h4-batch3b/cao.ts",
+  "test": "tests/h4-batch3b.test.ts",
+  "proof": "formal/H4Batch3b.lean",
+  "evidence": "../H4-03B.md",
+  "art": {
+    "artist": "鬼画府",
+    "filePage": "https://wiki.biligame.com/msgs/文件:谋曹操-经典形象.jpg",
+    "sourceSHA256FromHandoff": "3884cdfc01e1175c2844817db77905728195a3f40b649281db2212fc81f5ad51",
+    "status": "交接索引文件已核，未重新打开母图，未制作或分发；作者/图源不等于授权；母稿、人物/纸层、卡位、改编与分发许可全部待核"
+  },
+  "skills": [
+    {
+      "skillId": "sk-4644",
+      "title": "奸雄",
+      "source": "https://wiki.biligame.com/msgs/奸雄/谋曹操",
+      "revision": 30531,
+      "role": "printed"
+    },
+    {
+      "skillId": "sk-4645",
+      "title": "清正",
+      "source": "https://wiki.biligame.com/msgs/清正/谋曹操",
+      "revision": 30532,
+      "role": "printed"
+    },
+    {
+      "skillId": "sk-4646",
+      "title": "护驾",
+      "source": "https://wiki.biligame.com/msgs/护驾/谋曹操",
+      "revision": 30533,
+      "role": "lord"
+    }
+  ],
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-4647-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-4644"
+      },
+      "workOrder": "msgs-4647-classic-sk-4644",
+      "take": 1,
+      "subtitle": "局势未定，先蓄筹策。",
+      "trigger": "确认公开发动与精确分支后；取消、私有信息及未提交候选不触发",
+      "delivery": "原创候选，非实录、非已批准音库，分支地址需I真实事件核对",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4647-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "initial",
+        "skillId": "sk-4644"
+      },
+      "workOrder": "msgs-4647-classic-sk-4644",
+      "take": 1,
+      "subtitle": "先定军政，再图长远。",
+      "trigger": "确认公开发动与精确分支后；取消、私有信息及未提交候选不触发",
+      "delivery": "原创候选，非实录、非已批准音库，分支地址需I真实事件核对",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4647-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "reclaim",
+        "skillId": "sk-4644"
+      },
+      "workOrder": "msgs-4647-classic-sk-4644",
+      "take": 1,
+      "subtitle": "受其锋芒，正可收其所长。",
+      "trigger": "确认公开发动与精确分支后；取消、私有信息及未提交候选不触发",
+      "delivery": "原创候选，非实录、非已批准音库，分支地址需I真实事件核对",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4647-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "remove",
+        "skillId": "sk-4644"
+      },
+      "workOrder": "msgs-4647-classic-sk-4644",
+      "take": 1,
+      "subtitle": "减去一筹，换取眼前之利。",
+      "trigger": "确认公开发动与精确分支后；取消、私有信息及未提交候选不触发",
+      "delivery": "原创候选，非实录、非已批准音库，分支地址需I真实事件核对",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4647-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-4645"
+      },
+      "workOrder": "msgs-4647-classic-sk-4645",
+      "take": 1,
+      "subtitle": "核清军册，按律行事。",
+      "trigger": "确认公开发动与精确分支后；取消、私有信息及未提交候选不触发",
+      "delivery": "原创候选，非实录、非已批准音库，分支地址需I真实事件核对",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4647-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "damage",
+        "skillId": "sk-4645"
+      },
+      "workOrder": "msgs-4647-classic-sk-4645",
+      "take": 1,
+      "subtitle": "其所藏不足，依令追责。",
+      "trigger": "确认公开发动与精确分支后；取消、私有信息及未提交候选不触发",
+      "delivery": "原创候选，非实录、非已批准音库，分支地址需I真实事件核对",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4647-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "mark",
+        "skillId": "sk-4645"
+      },
+      "workOrder": "msgs-4647-classic-sk-4645",
+      "take": 1,
+      "subtitle": "整顿既毕，再添一筹。",
+      "trigger": "确认公开发动与精确分支后；取消、私有信息及未提交候选不触发",
+      "delivery": "原创候选，非实录、非已批准音库，分支地址需I真实事件核对",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4647-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-4646"
+      },
+      "workOrder": "msgs-4647-classic-sk-4646",
+      "take": 1,
+      "subtitle": "列阵护持，魏军相援。",
+      "trigger": "确认公开发动与精确分支后；取消、私有信息及未提交候选不触发",
+      "delivery": "原创候选，非实录、非已批准音库，分支地址需I真实事件核对",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4647-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-4647-classic-intro",
+      "take": 1,
+      "subtitle": "诸将听令，各守其职。",
+      "trigger": "首次公开身份武将且选将完成",
+      "delivery": "原创候选，非实录、非批准音库",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4647-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-4647-classic-death",
+      "take": 1,
+      "subtitle": "旧部莫乱，守住军府。",
+      "trigger": "仅已确认阵亡，非濒死",
+      "delivery": "原创候选，非实录、非批准音库",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4647-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-4647-classic-win",
+      "take": 1,
+      "subtitle": "军政皆定，诸事可行。",
+      "trigger": "公开终局获胜名单，平局不触发",
+      "delivery": "原创候选，非实录、非批准音库",
+      "approved": false
+    }
+  ]
+}
