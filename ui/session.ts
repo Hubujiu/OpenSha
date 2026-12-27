@@ -1,11 +1,11 @@
-import {enableMaTraining,trainingVersion} from "../content/pve.ts";
-import {trainingTable,trainingById} from "../standard/pve.ts";
 import { enableHeroPilot,pilotVersion } from "../content/hero-pilot.ts";
 import { pilotIdentity } from "../standard/hero-pilot.ts";
 import { localRulePack } from "../content/selected.ts";
 import { chooseBotAction } from "../engine/bot.ts";
 import { encode, newMatch, restore, submit, trySubmit } from "../engine/match.ts";
 import type { Match, Submission } from "../engine/match.ts";
+import {enableMaTraining,trainingVersion} from "../content/pve.ts";
+import {trainingTable,trainingById} from "../standard/pve.ts";
 import type { Action } from "../engine/model.ts";
 import { perspective } from "../engine/view.ts";
 import { identity } from "../standard/identity.ts";

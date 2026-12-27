@@ -1,4 +1,3 @@
-import {trainingSkills} from "./pve-labels.ts";
 import { Scroll, Text, View } from "nsh";
 import { isBlack, pip } from "../engine/cards.ts";
 import type { Action } from "../engine/model.ts";
@@ -6,6 +5,7 @@ import { phases, phaseName } from "../engine/model.ts";
 import type { Perspective, VisiblePlayer } from "../engine/view.ts";
 import { def } from "../engine/zones.ts";
 import { describe, instruction, message, objective, skills, skillTitle, who } from "./labels.ts";
+import {trainingSkills} from "./pve-labels.ts";
 import { brush, button, face, gold, hp, ivory, line, panel, portrait, soft } from "./pieces.tsx";
 import { flourish } from "./fx.tsx";
 import { cardCue, heroCue, shownPlay } from "./feedback.ts";
