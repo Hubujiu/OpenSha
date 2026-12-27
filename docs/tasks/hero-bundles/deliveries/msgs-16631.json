@@ -1,0 +1,89 @@
+{
+  "unit_key": "msgs-16631",
+  "owner": "P0",
+  "batch": "C12",
+  "claim": "06e25e22ff95a638f74839b93786c499ef87c4f8",
+  "versionKey": "msgs-16631-classic",
+  "name": "彻里吉",
+  "version": "经典",
+  "faction": "群",
+  "source": "https://wiki.biligame.com/msgs/彻里吉",
+  "revision": 40237,
+  "scope": "仅登记本版本立绘，其他模式和非立绘分项另行协调。",
+  "approved": false,
+  "integration": false,
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:彻里吉-经典形象.jpg",
+    "artist": "特特肉",
+    "fileTimestamp": "2026-04-16T02:12:48Z",
+    "referenceSha256": "3d761d34c9d02ebdef5ed518803abd75568c757a10bbacf070fd41896d18f745",
+    "referenceState": "matched",
+    "license": "待核",
+    "approved": false,
+    "tool": "ImageGen",
+    "initialInputs": [
+      "彻里吉-经典形象.jpg",
+      ".agents/skills/opensha-art/references/studio-sun.png"
+    ],
+    "localCandidateSHA256": "95f13fddcf0cb465eb4931416fddcc158faf03fe57036b59a202e71a81271363",
+    "localFigureSHA256": "6ed11bef2584ca0fd4ae874d54022477437bb8a737d76e09dd7943e0a9eb1576",
+    "localPaperSHA256": "4aec5841e4a273b225a4d2deeab521a599efdd32bc00304cfc2b285571d6057f",
+    "localPreviewSHA256": "3c07f9f67865f63159e0f3801e1f959e91f524a75efe33966f893a1b4a8e1f88",
+    "candidateReview": "需修改",
+    "layerReview": "待复核",
+    "marginsLTRB": [
+      61,
+      145,
+      105,
+      175
+    ],
+    "localMaskSHA256": "b9ea61690fe1c3a81710f8fbe85712eb8f931eeacac7ede3bb54d458a452cefe",
+    "localUnderpaintSHA256": "c634bbf58834164c487089f093b42f0624bd49c90e94eb99e6636b620c1676ba",
+    "dimensions": [
+      1024,
+      1536
+    ],
+    "cardDimensions": [
+      112,
+      160
+    ],
+    "layerMethod": "rgba-partition-v1",
+    "pixels": {
+      "pixels": 1572864,
+      "front": 642385,
+      "back": 261465,
+      "mismatches": 0,
+      "overlap": 0
+    },
+    "figureMarginsLTRB": [
+      61,
+      145,
+      108,
+      178
+    ],
+    "paperMarginsLTRB": [
+      73,
+      276,
+      105,
+      175
+    ],
+    "reviewedAgainstPortrait": true,
+    "reviewedLayerPlacement": true,
+    "licenseVerified": false,
+    "humanApproved": false,
+    "evidenceScope": "仅静态立绘。未登记授权、正式交付或整将通过。"
+  },
+  "source_verified": "待复核",
+  "portrait_accepted": "制作中",
+  "independent_review": "待复核",
+  "profile_accepted": "待核",
+  "lines_accepted": "待核",
+  "voice_accepted": "待核",
+  "skills_tested": "待核",
+  "integrated": "待制作",
+  "blockers": "选稿需修改、改编及分发许可待核、待人工验收",
+  "evidence": "../../hero-portraits/deliveries/C12-codex.csv",
+  "evidenceCommit": "f1dd06b05d21790be68202e3e5165e41b6753a42",
+  "claimLedger": "622f20d77e2418f5c6d9e354728c1a2bda6a9a12",
+  "reviewPR": "https://github.com/Hubujiu/OpenSha/pull/46"
+}

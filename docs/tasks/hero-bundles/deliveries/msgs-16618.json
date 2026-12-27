@@ -1,0 +1,89 @@
+{
+  "unit_key": "msgs-16618",
+  "owner": "P0",
+  "batch": "C12",
+  "claim": "06e25e22ff95a638f74839b93786c499ef87c4f8",
+  "versionKey": "msgs-16618-classic",
+  "name": "缘陈兰",
+  "version": "经典",
+  "faction": "群",
+  "source": "https://wiki.biligame.com/msgs/缘陈兰",
+  "revision": 37400,
+  "scope": "仅登记本版本立绘，其他模式和非立绘分项另行协调。",
+  "approved": false,
+  "integration": false,
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:缘陈兰-经典形象.jpg",
+    "artist": "待核",
+    "fileTimestamp": "2026-03-08T02:47:55Z",
+    "referenceSha256": "f5cbd8815611685885359771a2d90e77854ce8958c65cc0ed2bb02fc8a6d75e1",
+    "referenceState": "matched",
+    "license": "待核",
+    "approved": false,
+    "tool": "ImageGen",
+    "initialInputs": [
+      "缘陈兰-经典形象.jpg",
+      ".agents/skills/opensha-art/references/studio-sun.png"
+    ],
+    "localCandidateSHA256": "45bb51a88adf8ffc520a2205606c02d2579f5f82bba8acf9eb8fdf9654ed108e",
+    "localFigureSHA256": "7f174282e3071c6233062072cbe1f40d8e01b97547d308b912b843592486e8a1",
+    "localPaperSHA256": "1a1a46aa8945265e08b8ff4f883b1cdd788d020764ec8083daa6555d755aa078",
+    "localPreviewSHA256": "aea74487723103825eabbbdfcb57e66325930547ddd381c0cc49daae81d711b2",
+    "candidateReview": "需修改",
+    "layerReview": "待复核",
+    "marginsLTRB": [
+      68,
+      129,
+      100,
+      165
+    ],
+    "localMaskSHA256": "4bd7dd56a7aa48839ed843ad61a7bb62cb96dccae47764f780a4667dd5a74861",
+    "localUnderpaintSHA256": "19b72c109824644496e7e0cc148ed7205bf9ac725b4d2172d04514b46b6570ba",
+    "dimensions": [
+      1024,
+      1536
+    ],
+    "cardDimensions": [
+      112,
+      160
+    ],
+    "layerMethod": "rgba-partition-v1",
+    "pixels": {
+      "pixels": 1572864,
+      "front": 559068,
+      "back": 314061,
+      "mismatches": 0,
+      "overlap": 0
+    },
+    "figureMarginsLTRB": [
+      68,
+      129,
+      100,
+      171
+    ],
+    "paperMarginsLTRB": [
+      113,
+      290,
+      113,
+      165
+    ],
+    "reviewedAgainstPortrait": true,
+    "reviewedLayerPlacement": true,
+    "licenseVerified": false,
+    "humanApproved": false,
+    "evidenceScope": "仅静态立绘。未登记授权、正式交付或整将通过。"
+  },
+  "source_verified": "待复核",
+  "portrait_accepted": "制作中",
+  "independent_review": "待复核",
+  "profile_accepted": "待核",
+  "lines_accepted": "待核",
+  "voice_accepted": "待核",
+  "skills_tested": "待核",
+  "integrated": "待制作",
+  "blockers": "选稿需修改、原画署名待核、改编及分发许可待核、待人工验收",
+  "evidence": "../../hero-portraits/deliveries/C12-codex.csv",
+  "evidenceCommit": "f1dd06b05d21790be68202e3e5165e41b6753a42",
+  "claimLedger": "622f20d77e2418f5c6d9e354728c1a2bda6a9a12",
+  "reviewPR": "https://github.com/Hubujiu/OpenSha/pull/46"
+}
