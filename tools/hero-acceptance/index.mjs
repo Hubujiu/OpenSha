@@ -119,7 +119,7 @@ function indexed(items,fn){
 export function evaluate(row,delivery,receipt,{candidate,trust,read}){
   const issues=[],check=(ok,where)=>{if(!ok)issues.push(where);return !!ok;};
   const v=row.version_key,d=normalize(delivery?.data),r=receipt?.data;
-  const result=status=>({versionKey:v,name:row.hero,status,issues:[...new Set(issues)].sort()});
+  const result=status=>({versionKey:v,name:row.hero,status,deliverySha256:delivery?.sha256??null,receiptSha256:receipt?.sha256??null,issues:[...new Set(issues)].sort()});
   if(!d){issues.push("delivery:missing");return result("pending");}
   check(![["versionKey","version_key"],["name","hero"],["source","page"],["sex","gender"]].some(([a,b])=>delivery.data[a]!=null&&delivery.data[b]!=null&&delivery.data[a]!==delivery.data[b]),"source:conflicting-alias");
   check(d.versionKey===v&&d.unit_key===row.unit_key&&d.name===row.hero&&d.version===row.version&&d.faction===row.faction&&d.source===row.reference_url&&String(d.revision)===row.wiki_revision,"source:roster-mismatch");
