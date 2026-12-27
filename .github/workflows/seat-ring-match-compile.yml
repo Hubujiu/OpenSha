@@ -1,0 +1,28 @@
+name: Static seat ring exact Match opening proof compile
+on:
+  push:
+    branches: ['dot/seat-ring-match-compile']
+    paths: ['.github/workflows/seat-ring-match-compile.yml']
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 04e6561e37456cd674f00d3d993b738cc8665c8c
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            formal
+            tools/ci
+      - name: Install repository-pinned Lean
+        run: ./tools/ci/install.ps1 -Job proof
+      - name: Exact Match opening proof compile, not whole replay
+        run: |
+          git rev-parse HEAD 'HEAD^{tree}'
+          lean --version
+          cd formal
+          lake build OpenSha.Match
