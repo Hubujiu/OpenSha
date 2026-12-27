@@ -7,7 +7,8 @@
     "classicIdentityVerified": 15,
     "held": 3,
     "historicalRanked": "unknown",
-    "note": "Only public text and roster skill IDs; no runtime/media/approval or claim. H2 four valid, do not fill with special heroes. Recheck current ledger and latest handoff before dispatch. 甘夫人经典模式字段与正文有冲突，保守撤回派单资格。"
+    "note": "Only public text and roster skill IDs; no runtime/media/approval or claim. H2 four valid, do not fill with special heroes. Recheck current ledger and latest handoff before dispatch. 甘夫人经典模式字段与正文有冲突，保守撤回派单资格。",
+    "alternateSourceCheck": "Checked alternative official pages; no hold lifted. Exact frozen version and mode must still be jointly confirmed. Official historical or same-name labels alone do not qualify."
   },
   "lanes": {
     "H1": [
@@ -86,7 +87,13 @@
           "historicalS12Ranked": "unknown",
           "targetModeStatus": "hold-source-verification",
           "claimState": "transfer-pending",
-          "notes": "身份/国战技能不同；另一核查发现出现模式仅国战、正文含身份获取，模式资格需独立复核后派单。"
+          "notes": "身份/国战技能不同；另一核查发现出现模式仅国战、正文含身份获取，模式资格需独立复核后派单。",
+          "alternatePublicSourceCheck": {
+            "url": "https://www.sanguosha.cn/hero-detail-314.html",
+            "status": "official lists different skills; exact identity edition remains conflicted",
+            "qualifiesForDispatch": false,
+            "relatedOfficialSource": "https://www.sanguosha.cn/pc/news-detail-2152.html"
+          }
         },
         {
           "versionKey": "msgs-1070-guozhan",
@@ -317,7 +324,12 @@
           "historicalS12Ranked": "unknown",
           "targetModeStatus": "hold-special",
           "claimState": "transfer-pending",
-          "notes": "明确斗地主限时"
+          "notes": "明确斗地主限时",
+          "alternatePublicSourceCheck": {
+            "url": "https://www.sanguosha.cn/pc/news-detail-2372.html",
+            "status": "official announcement confirms limited landlord experience 2026-08-28 to 09-04, not classic identity",
+            "qualifiesForDispatch": false
+          }
         }
       ],
       [
@@ -337,7 +349,12 @@
           "historicalS12Ranked": "unknown",
           "targetModeStatus": "hold-unknown",
           "claimState": "transfer-pending",
-          "notes": "获取方式及普通身份资格不足"
+          "notes": "获取方式及普通身份资格不足",
+          "alternatePublicSourceCheck": {
+            "url": "https://www.sanguosha.cn/pc/news-detail-1956.html",
+            "status": "official historical trial only Dou Dizhu; current ordinary identity remains unknown",
+            "qualifiesForDispatch": false
+          }
         }
       ]
     ],
