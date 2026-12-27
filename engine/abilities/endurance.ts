@@ -1,9 +1,8 @@
 import type { CardId,Seat } from "../cards.ts";
 import type { Effect,Game,Judge,Option,Player } from "../model.ts";
 import { pick } from "../zones.ts";
-import { permissions } from "../ruleset/permissions.ts";
 import { has } from "./loadout.ts";
-import { spent,spendOnce } from "./filters.ts";
+import { retrialCards,spent,spendOnce } from "./filters.ts";
 import { announce,drawN,job,label,omit,others,owned,targetOption } from "./jobs.ts";
 import { cost } from "./payment.ts";
 
@@ -46,10 +45,7 @@ export function tactics(g:Game,p:Player,out:string[]){
 
 export function offerRetrial(g:Game,p:Player,judge:Judge,revealed:CardId,seats:Seat[]){
   if(!ready(p))return false;
-  const actor=p.seat,permit=permissions(g,actor);
-  const ids=[...owned(p),...p.storage].filter(card=>
-    !(g.turn.lockedHand===actor && p.hand.includes(card)) &&
-    (!permit || permit("respond",g.scenario.cards[card],{card})));
+  const actor=p.seat,ids=retrialCards(g,p,[...owned(p),...p.storage]);
   if(!ids.length)return false;
   const next:Effect={kind:"replaceJudge",judge,revealed,seats};
   const name=playName("鬼才");

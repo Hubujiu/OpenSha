@@ -4,9 +4,9 @@ import { intimidates } from "./seizure.ts";
 import { muted } from "./loadout.ts";
 import { slotBuff } from "./slots.ts";
 import { barred } from "./vows.ts";
-import { decide } from "../ruleset/permissions.ts";
+import { decide,permissions } from "../ruleset/permissions.ts";
 import { listens,snapshot } from "../ruleset/core.ts";
-import type { Card,Seat } from "../cards.ts";
+import type { Card,CardId,Seat } from "../cards.ts";
 import { isBlack } from "../cards.ts";
 import type { Game,Player,Use } from "../model.ts";
 import { has } from "../rules.ts";
@@ -22,6 +22,14 @@ export function printed(g:Game,owner:Player,id:number):Card {
   const suit=tint?suits[decide(book,view,"@suit",owner.seat,null,c,suits.indexOf(plain),0,3)]:plain;
   const rank=power?decide(book,view,"@rank",owner.seat,null,c,c.rank,1,13):c.rank;
   return {...c,suit,rank};
+}
+// A retrial plays a physical card as a response. Apply the same hand
+// lock to innate, borrowed and awakened skills, without locking equipment.
+export function retrialCards(g:Game,p:Player,cards:CardId[]){
+  if(!g.scenario.training || !cards.length)return cards;
+  const actor=p.seat,permit=permissions(g,actor);
+  return cards.filter(card=>!(g.turn.lockedHand===actor && p.hand.includes(card)) &&
+    (!permit || permit("respond",g.scenario.cards[card],{card})));
 }
 export function variation(g:Game,p:Player,id:number,out:string[]) {
   const c=printed(g,p,id);
