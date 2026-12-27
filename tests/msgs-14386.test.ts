@@ -94,3 +94,14 @@ test("[msgs-14386-classic-sk-14405] 论雄 unique high, both sides, declined win
   expect(debate(g,s,hit(0,1),id)).toBe(true);
   expect(s.floor).toBe(10);
 });
+test("[msgs-14386-classic-sk-14388] 钦英 exhausting a real duel clears conversion but not phase cost",()=>{
+  const {g,s}=start(),[id]=g.players[0].hand;
+  s.blocked=["基本","装备","锦囊"];
+  expect(admire(g,s,g.sequence,1,[id])).toBe(true);
+  const hp=g.players[1].hp;
+  run(g,s);
+  expect(g.players[1].hp).toBe(hp-1);
+  expect(finishAdmire(g,s)).toBe(true);
+  g.prompt={kind:"play",actor:0};
+  expect(admire(g,s,g.sequence,1,[g.players[0].hand[0]])).toBe(false);
+});
