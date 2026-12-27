@@ -1,6 +1,6 @@
 {
   "schema": "opensha-ci-checkout-tree-attestations/1",
-  "checkedAt": "2026-12-28T01:30:00+08:00",
+  "checkedAt": "2026-12-28T01:50:00+08:00",
   "method": "Actual GitHub Actions checkout logs read by job ID, each exact tested synthetic merge commit and PR head fetched using Git data commit GET, compare tree SHA; no actual main merge. The result pertains to the tested exact source tree and stated job only; no whole-hero approvals, media rights or live dispatch.",
   "receipts": [
     {
@@ -122,6 +122,42 @@
       "job": 161239807124,
       "conclusion": "success",
       "scope": "840/840, code69.3s and proof318.3s; 37 exact old identity + Zhen and Cao Chun cumulative program candidate; no whole-hero media approval"
+    },
+    {
+      "pr": "94",
+      "head": "ed33f9a02985b8fd9f8f367cba17908419ca9a66",
+      "checkout": "a7dd4183780a2ecd7f6ea4c303192a66e218bfa0",
+      "headTree": "76dc45fd6fb8cf72dee2ce5f2ec5486128ee7086",
+      "checkoutTree": "76dc45fd6fb8cf72dee2ce5f2ec5486128ee7086",
+      "equal": true,
+      "run": 52146626630,
+      "job": 161247671549,
+      "conclusion": "success",
+      "scope": "843/843, code59.3s and proof276.8s; 40-version identity program candidate, no media/whole-hero approval"
+    },
+    {
+      "pr": "93",
+      "head": "c013a7e84dc28d27b58b607710def58a7caf4083",
+      "checkout": "0ccb11fa19281c248996cc11c1b2cdc5c85cf2ea",
+      "headTree": "3368fbf609e27202cb0646708b8f75e05d7f2a81",
+      "checkoutTree": "3368fbf609e27202cb0646708b8f75e05d7f2a81",
+      "equal": true,
+      "run": 52146401451,
+      "job": 161246946623,
+      "conclusion": "success",
+      "scope": "816/816 code67.1s proof304.1s; five Vine games1595 moves and eight rejected mutations; cumulative equipment trial, not whole Ma Jun"
+    },
+    {
+      "pr": "91",
+      "head": "a9136d8356076751ea992904aa5af33dff7c87b7",
+      "checkout": "6c40960b311323f8f50116b31d0570e964d5ada0",
+      "headTree": "7e200c3ae2fafac72256c3a86631a29f0a4cd262",
+      "checkoutTree": "7e200c3ae2fafac72256c3a86631a29f0a4cd262",
+      "equal": true,
+      "run": 52146739749,
+      "job": 161248035922,
+      "conclusion": "success",
+      "scope": "829/829 code68.9s proof294.7s; exact historic 2026 S3 Wu Ban, not current eligibility, no media approval"
     }
   ]
 }
