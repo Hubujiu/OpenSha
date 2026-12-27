@@ -10,7 +10,8 @@ import {newMatch,encode,restore,submit,checkState,perspective,trySubmit} from ".
 import {rankedFrame,command} from "../engine/kernel.ts";
 import {contestFrame} from "../engine/contest/check.ts";
 import {rankedEntries,rankedPairs} from "../standard/ranked.ts";
-import {distance} from "../engine/rules.ts";
+import {distance,threatens} from "../engine/rules.ts";
+import {decide07 as wuBot} from "../tests/h207.ts";
 import {decide as decideH4} from "../tests/h4.ts";
 import {decide07} from "../tests/h207.ts";
 import {decideThird} from "../tests/h3-third.ts";
@@ -157,6 +158,75 @@ function discoverMi(scenario){
   const first=found.find(r=>r.result==="win");
   console.log(miKey,"deterministic discovery",tried,"selected seeds",found.map(r=>r.seed),"decline",decline.seed);
   return {seed:first.seed,extraSeeds:found.filter(r=>r!==first).map(r=>r.seed),decline,decide:miDecision};
+}
+
+const wuVersion="msgs-13406-classic",wuSkill=wuVersion+"/sk-13408";
+const slashFace=name=>["杀","火杀","雷杀"].includes(name);
+function wuDecision(g){
+  const v=perspective(g,g.prompt.actor);
+  if(v.prompt?.kind==="play"&&v.players[v.viewer].general?.versionKey===wuVersion){
+    const choices=v.actions.filter(a=>a.type==="play"&&a.target!=null&&slashFace(a.as??v.scenario.cards[a.card].name)&&
+      v.players[a.target].team!==v.players[v.viewer].team);
+    if(choices.length)return choices.find(a=>!threatens(g,g.players[v.viewer],a.target))??choices[0];
+  }
+  return wuBot(g,wuVersion);
+}
+// Audit only the observed direct Slash window; forced or chained combinations
+// retain a separate review requirement. Seed search never fabricates states.
+function discoverWu(scenario){
+  const found=[],prefixes=[],coverage=new Set();let tried=0;
+  for(const seed of [5,...Array.from({length:192},(_,i)=>i).filter(i=>i!==5)]){
+    let m=newMatch(scenario,seed);
+    if(!m.state.draft.pool.flat().some(h=>h.versionKey===wuVersion))continue;
+    tried++;
+    let emitted=false,directFirst=false;
+    while(m.state.prompt&&m.state.revision<1000){
+      const g=m.state,a=wuDecision(g);m=submit(m,a);
+      const t=m.state,fresh=t.events.filter(e=>e.seq>g.sequence);
+      const cue=fresh.find(e=>e.origin?.versionKey===wuVersion&&e.origin.skillId==="sk-13408");
+      if(!cue)continue;
+      emitted=true;
+      const actor=cue.actor;
+      if(a.type!=="play"||a.actor!==actor||a.target==null||!slashFace(a.as??g.scenario.cards[a.card].name))continue;
+      const target=a.target,count=g.turn.flags.filter(x=>x===wuSkill).length;
+      assert.ok(count<2);
+      if(t.turn.number===g.turn.number){
+        assert.equal(t.turn.flags.filter(x=>x===wuSkill).length,count+1);
+        if(count===0)directFirst=true;
+      }
+      if(!coverage.has("remote")&&!threatens(g,g.players[actor],target)&&t.result===null){
+        prefixes.push({seed,inputs:m.moves});coverage.add("remote");
+      }
+      if(count===0&&!coverage.has("first")&&t.result===null){
+        const dodges=g.players[target].hand.filter(id=>g.scenario.cards[id].name==="闪");
+        if(dodges.length&&fresh.some(e=>e.type==="damage"&&e.actor===target)&&
+           dodges.some(id=>t.players[target].hand.includes(id))&&t.prompt?.kind!=="evade"){
+          prefixes.push({seed,inputs:m.moves});coverage.add("first");
+        }
+      }
+      if(count===1&&!coverage.has("second")&&t.prompt?.kind==="evade"&&t.prompt.actor===target){
+        const v=perspective(t,target),dodge=v.actions.find(a=>a.type==="respond"),pass=v.actions.find(a=>a.type==="pass");
+        if(dodge&&pass){
+          const loaded=restore(scenario,encode(m));assert.deepEqual(loaded.state,t);
+          const guard=submit(loaded,dodge),hit=submit(m,pass);
+          const damage=hit.state.events.some(e=>e.seq>t.sequence&&e.type==="damage"&&e.actor===target&&e.amount===2);
+          if(guard.state.players[target].hp===t.players[target].hp&&damage&&guard.state.result===null&&hit.state.result===null){
+            prefixes.push({seed,inputs:guard.moves},{seed,inputs:hit.moves});coverage.add("second");
+          }
+        }
+      }
+    }
+    const seat=m.state.players.findIndex(p=>p.general?.versionKey===wuVersion);
+    if(seat<0||m.state.result===null||!emitted||!directFirst)continue;
+    const result=m.state.result==="draw"?"draw":m.state.winners.includes(seat)?"win":"loss";
+    if(!found.some(r=>r.result===result))found.push({seed,result});
+    if(found.some(r=>r.result==="win")&&found.some(r=>r.result==="loss")&&coverage.size===3)break;
+  }
+  assert.ok(found.some(r=>r.result==="win")&&found.some(r=>r.result==="loss"),"Wu Ban requires real win and loss games");
+  assert.deepEqual([...coverage].sort(),["first","remote","second"],"Wu Ban requires actual remote Slash, first unanswerable despite Dodge, and second Dodge/pass two damage");
+  const first=found.find(r=>r.result==="win"),second=found.find(r=>r.result==="loss");
+  console.log(wuVersion,"deterministic discovery",tried,"selected seeds",first.seed,second.seed,"prefix seeds",prefixes.map(p=>p.seed));
+  return {seed:first.seed,extraSeeds:[second.seed],prefixes,decide:wuDecision};
 }
 
 // #54 migration, checked against actual transitions independently of the skill stream.
@@ -357,9 +427,10 @@ export function verifyRanked(runner,work){
     const scenario=rankedPairs(versionKey);
     if(versionKey===liKey)s12Runs.set(liKey,discoverLi(scenario));
     if(versionKey===miKey)s12Runs.set(miKey,discoverMi(scenario));
+    if(versionKey===wuVersion)s12Runs.set(wuVersion,discoverWu(scenario));
     const run={seed:s12Runs.get(versionKey)?.seed??(versionKey==="msgs-4743-classic"?1:5),events:[],negatives:[],prefixes:[]};
     runs.push(run);
-    for(const {seed,inputs} of [...branchRuns(scenario),...([liKey,miKey].includes(versionKey)?[s12Runs.get(versionKey).decline]:[])]){
+    for(const {seed,inputs} of [...branchRuns(scenario),...([liKey,miKey].includes(versionKey)?[s12Runs.get(versionKey).decline]:[]),...(versionKey===wuVersion?s12Runs.get(wuVersion).prefixes:[])]){
       const prefix={seed,events:[]};
       prefixes.push(trace(scenario,seed,inputs,prefix));
       run.prefixes.push(prefix);
@@ -487,6 +558,16 @@ export function verifyRanked(runner,work){
         }
       });
     }
+    if(key===wuVersion){
+      reject(i,"Wu Ban substituted rule pack",r=>{
+        const erase=f=>f.book=f.book.filter(rule=>rule.id!==134084);
+        erase(r.initial);for(const e of r.moves)erase(e.next);
+      });
+      const j=r.moves.findIndex((e,k)=>k>=4&&e.action.kind===2&&e.next.flags.includes(wuSkill)&&!r.moves[k-1].next.flags.includes(wuSkill));
+      assert.ok(j>=4);
+      reject(i,"Wu Ban erased first Slash marker",r=>r.moves[j].next.flags=r.moves[j].next.flags.filter(f=>f!==wuSkill));
+      reject(i,"Wu Ban self-target Slash",r=>r.moves[j].action.targets=[r.moves[j].action.actor]);
+    }
     if(s12Runs.has(key)){
       reject(i,"wrong season pool",r=>r.game.ranked.pool[0][0]="msgs-3833-classic");
       reject(i,"wrong season version",r=>r.game.ranked.scenario+="-old");
@@ -551,7 +632,7 @@ export function verifyRanked(runner,work){
     if(import.meta.main && process.argv.includes("--write-evidence")){
       mkdirSync(dir,{recursive:true});
       writeFileSync(resolve(dir,name),body);
-    }else if([liKey,miKey].includes(versionKey) && !existsSync(resolve(dir,name))){
+    }else if([liKey,miKey,wuVersion].includes(versionKey) && !existsSync(resolve(dir,name))){
       // Candidate still needs its first independently inspected stable receipt.
       // Actual complete/prefix/negative Lean checks above are mandatory.
       console.log(versionKey,"new draft receipt generated under CI reports; no committed acceptance receipt yet");

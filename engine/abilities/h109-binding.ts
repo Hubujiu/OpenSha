@@ -2,6 +2,7 @@
 // a plain attack-range query (e.g. Collateral) must not be extended.
 import type {Definition} from "../ruleset/pack.ts";
 import type {Game,Use} from "../model.ts";
+import {pilotMode} from "../contest/pilot.ts";
 export const wuBan="msgs-13406-classic";
 export const jinKey=wuBan+"/sk-13408";
 const owner={skill:{name:jinKey}},actor={isActor:{who:"owner"}} as const;
@@ -17,7 +18,7 @@ export const jinRules:Definition[]=[
 // scheduling, once per use, including forced uses in this play phase.
 export function jinTao(g:Game,u:Use){
   const p=g.players[u.actor];
-  if(!g.scenario.identity || p.general?.versionKey!==wuBan || !p.general.skills.includes(jinKey) ||
+  if(!pilotMode(g,wuBan) || p.general?.versionKey!==wuBan || !p.general.skills.includes(jinKey) ||
       g.turn.seat!==u.actor || g.turn.phase!=="play" || p.life!=="alive" || p.concealed)return false;
   const count=g.turn.flags.filter(x=>x===jinKey).length;
   if(count>=2)return false;

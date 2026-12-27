@@ -1,4 +1,5 @@
-import {maPack} from "../cards.ts";
+import {maPack,wuPack} from "../cards.ts";
+import {wuBan} from "../abilities/h109-binding.ts";
 import {ma} from "../abilities/h207-binding.ts";
 import type {Game} from "../model.ts";
 
@@ -27,7 +28,7 @@ export function issueRanked(base:Scenario,ranked:General){
      ranked.hp!==spec.hp || ranked.faction!==spec.faction || ranked.gender!==spec.gender ||
      ranked.skills.length!==spec.skills.length || ranked.skills.some((k,i)=>k!==spec.skills[i]))
     throw Error("Invalid ranked binding");
-  const scenario=sealScenario({...base,id:rankedId(row),ranked,...(ranked.versionKey===ma?{rulePack:maPack()}:{})});
+  const scenario=sealScenario({...base,id:rankedId(row),ranked,...(ranked.versionKey===ma?{rulePack:maPack()}:ranked.versionKey===wuBan?{rulePack:wuPack()}:{})});
   signed.set(scenario,ranked);
   return scenario;
 }

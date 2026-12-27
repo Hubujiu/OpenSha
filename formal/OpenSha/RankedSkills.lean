@@ -317,12 +317,29 @@ def miOpeningCheck (s : Frame) (e : Entry) :=
   | none => false
   | some p => ((t.transfers.drop 17).take p.cap).map (fun m => (m.src,m.dst)) == List.replicate p.cap (0,3+4*a)
 
+-- Exact DSL binding for Wu Ban; no generic pack promotion or mutable host rule.
+def wuKey := "msgs-13406-classic/sk-13408"
+def wuRules : Ruleset.Library := [
+  ⟨134081,"@targetInRange",.skill wuKey,⟨0,0,false⟩,[.isActor .owner,.isCard "杀"],some (.fix 1),.skip⟩,
+  ⟨134082,"@targetInRange",.skill wuKey,⟨0,0,false⟩,[.isActor .owner,.isCard "火杀"],some (.fix 1),.skip⟩,
+  ⟨134083,"@targetInRange",.skill wuKey,⟨0,0,false⟩,[.isActor .owner,.isCard "雷杀"],some (.fix 1),.skip⟩,
+  ⟨134084,"@cardUsable",.skill wuKey,⟨0,0,false⟩,[.isActor .owner],some (.add 1),.skip⟩]
+def wuCheck (s : Frame) (e : Entry) :=
+  let t := e.next
+  let a := s.generals.idxOf "msgs-13406-classic"
+  if !s.generals.contains "msgs-13406-classic" && !t.generals.contains "msgs-13406-classic" then true else
+  decide (s.book = wuRules ∧ t.book = wuRules) &&
+  (if s.owner == a && s.actor == a && s.phase == 3 && e.action.kind == 2 &&
+      ["杀","火杀","雷杀"].contains (Intent.effective e.action) && t.turn == s.turn then
+    (t.flags.filter (· == wuKey)).length == min 2 ((s.flags.filter (· == wuKey)).length+1)
+   else true)
+
 def aligned (s : Frame) : List Entry → List Contest.Replay.Step → Bool
   | [], [] => true
   | e :: es, t :: ts =>
     e.action.actor == t.actor && e.action.stamp == t.stamp &&
     (if s.prompt == 1 then t.pick == some e.action.choice else t.pick.isNone) &&
-    Kernel.authorizes s e.action && e.next.transfers == t.moves && slashDisposition s e && guojiaCheck s e && dianCheck s e && xunCheck s e && fengDepositCheck s e && miOpeningCheck s e &&
+    Kernel.authorizes s e.action && e.next.transfers == t.moves && slashDisposition s e && guojiaCheck s e && dianCheck s e && xunCheck s e && fengDepositCheck s e && miOpeningCheck s e && wuCheck s e &&
     t.moves.all (fun m => !(m.src == 1 && Routing.kind m.dst == 3) ||
       -- PilotReplay.selection separately binds every dodge to the preceding
       -- physical response ticket, ballot index and eligible recipient.

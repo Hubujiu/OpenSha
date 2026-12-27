@@ -4,6 +4,7 @@ import {newMatch,submit,trySubmit,encode,perspective,legalActions,restore} from 
 import type {Match} from "../engine/match.ts";
 import {s12Keys,s12Standard} from "../engine/contest/ranked-versions.ts";
 import {contest} from "../standard/contest.ts";
+import {wuPack} from "../engine/cards.ts";
 import {rankedEntries,rankedPairs} from "../standard/ranked.ts";
 import {decide as decideH4} from "./h4.ts";
 import {rankedDecision} from "./ranked-pilot.ts";
@@ -21,6 +22,11 @@ function choose(m:Match,index:number){
 test("pairs · every enabled revision uses ABBA, private disjoint offers and the original deal",()=>{
   for(const {versionKey,revision} of rankedEntries){
     const table=rankedPairs(versionKey);
+    if(versionKey==="msgs-13406-classic"){
+      expect(table.rulePack).toBe(wuPack());
+      expect(s12Keys.includes(versionKey)).toBe(false);
+      expect(()=>newMatch({...table,rulePack:undefined},5)).toThrow();
+    }
     expect(table.id.endsWith(versionKey+"-"+revision)).toBe(true);
     const season=s12Keys.includes(versionKey);
     let m=newMatch(table,season?4:5);
