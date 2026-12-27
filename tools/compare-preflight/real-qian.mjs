@@ -26,7 +26,7 @@ function pair(g,desired,foreignProbe=false){
   }
  return null;
 }
-function run(seed,desired,foreignProbe=false,shieldPolicy="decline"){
+function run(seed,desired,foreignProbe=false,shieldPolicy="decline",takeProbe=false){
  let m=newMatch(mode,seed),trace={initial:project(m.state),moves:[]},planned=null,cancelled=false,done=false,privateSteps=0,restores=0,outcome=null,discard=null,compareAt=-1,prevented=[],expired=[],foreignDamage=[],postExpiryDamage=[],cues=0,neg=[],shields=[],shieldRestores=0,absorbs=[],noLossTurn=false,compareTurn=0;
  for(let i=0;i<1800&&m.state.prompt;i++){
   const g=m.state,q=g.prompt,v=perspective(g,q.actor),before=project(g);
@@ -58,6 +58,19 @@ function run(seed,desired,foreignProbe=false,shieldPolicy="decline"){
    const recovered=restore(mode,encode(m));assert.deepEqual(recovered.state,g);assert.deepEqual(submit(recovered,a).state,submit(m,a).state);restores++;privateSteps++;
   }else if(!done&&v.actions.some(a=>a.type==="activate"&&a.name===key)){
     planned=pair(g,desired,foreignProbe);if(planned)a=v.actions.find(a=>a.type==="activate"&&a.name===key);
+  }
+  if(!a&&takeProbe){
+   const qian=g.players.find(p=>p.general?.versionKey===version),owner=qian?.seat;
+   if(owner!==undefined&&g.turn.seat===owner){
+    if(q.kind==="play"&&q.actor===owner)a=v.actions.find(x=>x.type==="play"&&g.scenario.cards[x.card].name==="借刀杀人"&&x.target!==null&&
+      x.extra?.[0]===owner&&g.scenario.cards[g.players[x.target].equipment.weapon]?.name==="寒冰剑");
+    if(!a&&q.kind==="borrow"&&q.target===owner&&g.scenario.cards[g.players[q.actor].equipment.weapon]?.name==="寒冰剑")
+      a=v.actions.find(x=>x.type==="respond");
+    if(!a&&q.kind==="evade"&&q.actor===owner&&g.scenario.cards[g.players[q.source].equipment.weapon]?.name==="寒冰剑")
+      a=v.actions.find(x=>x.type==="pass");
+    if(!a&&(q.title==="寒冰剑"||q.title==="寒冰剑 · 弃牌"))a=v.actions[0];
+   }else if(owner!==undefined&&q.kind==="play"&&q.actor!==owner)
+     a=v.actions.find(x=>x.type==="play"&&g.scenario.cards[x.card].name==="寒冰剑");
   }
   if(!a&&done&&desired==="win"){
    const owner=planned.owner,source=planned.target;
@@ -170,12 +183,28 @@ function run(seed,desired,foreignProbe=false,shieldPolicy="decline"){
  if(!done||m.state.result===null)return null;
  assert.ok(cancelled&&privateSteps===2&&restores===2&&cues===1);
  assert.deepEqual(restore(mode,encode(m)).state,m.state);
- return {trace,neg,summary:{seed,desired,foreignProbe,shieldPolicy,shields,shieldRestores,absorbs,noLossTurn,steps:trace.moves.length,compareAt,outcome,discard,prevented,expired,foreignDamage,postExpiryDamage,privateSteps,restores:restores+1,negative:neg.map(n=>n.name),save:sha(encode(m)),trace:sha(JSON.stringify(trace)+"\n"),result:m.state.result}};
+ return {trace,neg,summary:{seed,desired,foreignProbe,shieldPolicy,takeProbe,takeLoss:(m.state.qianLoss??[]).filter(x=>x.kind==="take"),shields,shieldRestores,absorbs,noLossTurn,steps:trace.moves.length,compareAt,outcome,discard,prevented,expired,foreignDamage,postExpiryDamage,privateSteps,restores:restores+1,negative:neg.map(n=>n.name),save:sha(encode(m)),trace:sha(JSON.stringify(trace)+"\n"),result:m.state.result}};
 }
 function emitResult(name,r){
  lean(name,r.trace);
  for(const n of r.neg){const x=structuredClone(r.trace);x.moves[n.at].next=n.next;lean(name+"-"+n.name,x,n.revision);}
  console.log("QIAN_REAL "+JSON.stringify(r.summary));
+}
+if(process.argv.includes("--shield-fixed")){
+ const grant=run(0,"lose",false,"grant"),noLoss=run(0,"win",false,"decline");
+ assert.ok(grant&&grant.summary.shields.some(x=>x.target!==null)&&grant.summary.absorbs.length,"fixed actual shield grant and later absorption");
+ assert.ok(noLoss&&noLoss.summary.noLossTurn,"fixed comparison-only turn cannot give shield");
+ emitResult("shield-grant",grant);emitResult("shield-no-loss",noLoss);
+ console.log("QIAN_SHIELD_FIXED "+JSON.stringify({grant:grant.summary,noLoss:noLoss.summary,lean:hostOnly?"not-run":"verified"}));process.exit(0);
+}
+if(process.argv.includes("--probe-take-loss")){
+ let found=null,attempted=0,completed=0;
+ for(let seed=0;seed<100&&!found;seed++){
+  const r=run(seed,"lose",false,"grant",true);attempted++;if(!r)continue;completed++;
+  if(r.summary.takeLoss.length&&r.summary.shields.some(x=>x.lossKinds.includes("take")))found=r;
+ }
+ if(found)emitResult("shield-take-loss",found);
+ console.log("QIAN_TAKE_LOSS "+JSON.stringify({attempted,completed,found:found?.summary??null,lean:hostOnly?"not-run":"verified-found-only"}));process.exit(0);
 }
 if(process.argv.includes("--shield-probe")){
  let foundGrant=null,foundCancel=null,foundNoLoss=null,foundAbsorb=null,attempted=0,completed=0;
@@ -206,7 +235,7 @@ if(process.argv.includes("--probe-foreign")){
 const summaries=[];
 for(const desired of ["win","lose","tie"]){
  const found=run(desired==="win"?6:0,desired);
- assert.ok(found&&(desired!=="win"||found.summary.prevented.length>0&&found.summary.expired.length>0&&found.summary.postExpiryDamage.length>0),"no actual complete fixed case for "+desired);
+ assert.ok(found&&(desired!=="win"||found.summary.prevented.length>0&&found.summary.expired.length>0&&found.summary.postExpiryDamage.length>0)&&(desired!=="tie"||found.summary.shields.some(x=>x.target===null&&x.cues===0)),"no actual complete fixed case for "+desired);
  emitResult(desired,found);summaries.push(found.summary);
 }
 console.log("QIAN_PROOF "+JSON.stringify({games:summaries.length,steps:summaries.reduce((n,s)=>n+s.steps,0),negative:summaries.reduce((n,s)=>n+s.negative.length,0),lean:hostOnly?"not-run":"verified",scope:"Shixia exact private comparison, ward ledger, real discard and reactive Zhenfu; no shared registration"}));
