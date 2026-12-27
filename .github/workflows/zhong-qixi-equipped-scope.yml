@@ -1,0 +1,35 @@
+name: Zhong exact Qixi hand equipment scope actual host
+on:
+  push:
+    branches: ['dot/zhong-qixi-equipped-scope-ci']
+    paths: ['.github/workflows/zhong-qixi-equipped-scope.yml']
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 1af7a83ac5ab18c8f4c33db9d4cbc967aebb9a21
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Actual fixed hand and equipped source with budget and proof pairs
+        run: |
+          test "$(git rev-parse HEAD)" = "1af7a83ac5ab18c8f4c33db9d4cbc967aebb9a21"
+          git rev-parse HEAD 'HEAD^{tree}'
+          mkdir -p /tmp/qixi-replay
+          node --experimental-strip-types tools/probe-zuoding-qixi-real.mjs /tmp/qixi-wire.json /tmp/qixi-replay
+          git diff --exit-code HEAD
