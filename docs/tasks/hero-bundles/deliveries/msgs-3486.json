@@ -1,0 +1,217 @@
+{
+  "unit_key": "msgs-3486",
+  "versionKey": "msgs-3486-classic",
+  "name": "傅佥",
+  "owner": "H1",
+  "batch": "C15 / 08",
+  "version": "经典",
+  "faction": "蜀",
+  "sex": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "claim": "e6e75ab6ed923242fdfba5a50b4cd8f3a1ada545",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "source": "https://wiki.biligame.com/msgs/傅佥",
+  "revision": 41682,
+  "sourceUrl": "https://wiki.biligame.com/msgs/?curid=3486",
+  "sourceHtmlSha256": "eb373d3d99882580bebd88680698a32a6e30a79f65752296492417e5a2b04d02",
+  "targetModes": {
+    "identity": "身份 fa-check，四人隔离试点",
+    "ranked": "未列排位，无赛季资格证据，关闭",
+    "enabled": []
+  },
+  "history": "傅佥与蒋舒同守阳安关口。蒋舒引军出城降魏，城防顿失一翼。傅佥留下抵抗，在蜀汉将亡之际战死关前。",
+  "historyKind": "史事取材，原创叙述",
+  "skills": [
+    {
+      "skillId": "sk-3487",
+      "title": "破降",
+      "source": "https://wiki.biligame.com/msgs/破降",
+      "revision": 43371,
+      "role": "printed",
+      "cases": [
+        "[msgs-3486-classic-sk-3487] 破降 once only, clear attachments, exemptions expire",
+        "[msgs-3486-classic-sk-3487] identity play prompt resumes below loss and disabled contest"
+      ],
+      "identityEvent": true,
+      "playback": "缺音频，未验证"
+    },
+    {
+      "skillId": "sk-3488",
+      "title": "绝勇",
+      "source": "https://wiki.biligame.com/msgs/绝勇",
+      "revision": 43392,
+      "role": "printed",
+      "cases": [
+        "[msgs-3486-classic-sk-3488] 绝勇 capture once, replay in order and discard absent user",
+        "[msgs-3486-classic-sk-3488] 绝勇 excludes transformed, virtual, multi-target and full capacity"
+      ],
+      "identityEvent": false,
+      "playback": "缺音频，未验证"
+    }
+  ],
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-3486-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "选将后首次公开",
+      "workOrder": "msgs-3486-classic-intro",
+      "subtitle": "城门归我看守，谁也休想私开。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3486-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "阵亡确认",
+      "workOrder": "msgs-3486-classic-death",
+      "subtitle": "父亲，孩儿守到了最后。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3486-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "获胜名单确认",
+      "workOrder": "msgs-3486-classic-win",
+      "subtitle": "关上仍是汉旗，开门迎军！",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3486-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "落败名单确认",
+      "workOrder": "msgs-3486-classic-loss",
+      "subtitle": "关城竟从里面破了……",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3486-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "终局平局",
+      "workOrder": "msgs-3486-classic-draw",
+      "subtitle": "天亮之前，换防照旧。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3486-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-3487"
+      },
+      "trigger": "破降公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-3486-classic-sk-3487",
+      "subtitle": "接好这份军资，孤城还有一战！",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3486-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-3488"
+      },
+      "trigger": "绝勇公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-3486-classic-sk-3488",
+      "subtitle": "来招先记下，稍后逐一奉还。",
+      "approved": false,
+      "take": 1
+    }
+  ],
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:傅佥-经典形象.jpg",
+    "handoffSha256": "e1d915e2cbce2de6bb9b982ae814c8066dff03889cbca31c0f8e0fc3598befd5",
+    "license": "未取得改编分发权",
+    "portrait": null,
+    "layers": null,
+    "slot112x160": null,
+    "comparison": "未执行"
+  },
+  "recording": {
+    "authorized": false,
+    "files": [],
+    "clarity": "未试听",
+    "eventPlayback": "缺真实配音。来源、取消、隐私及读档不重播未作音频实测。"
+  },
+  "module": "engine/abilities/h108b.ts",
+  "test": "tests/h108b.test.ts",
+  "proof": "formal/H108B.lean",
+  "evidence": "../H1-08.md",
+  "evidenceCommit": "bed98e12791ee580e30d726362349cb7d85f2463",
+  "trial": {
+    "versionKey": "msgs-3486-classic",
+    "seed": 0,
+    "owner": 2,
+    "steps": 143,
+    "result": "反贼",
+    "events": [
+      {
+        "at": 28,
+        "seq": 60,
+        "versionKey": "msgs-3486-classic",
+        "skillId": "sk-3487",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 56,
+        "seq": 129,
+        "versionKey": "msgs-3486-classic",
+        "skillId": "sk-3487",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 78,
+        "seq": 187,
+        "versionKey": "msgs-3486-classic",
+        "skillId": "sk-3487",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 103,
+        "seq": 232,
+        "versionKey": "msgs-3486-classic",
+        "skillId": "sk-3487",
+        "sourceId": "printed",
+        "branchId": "base"
+      }
+    ],
+    "saveSha256": "8ce1a5511645cfd4e5f41c0eac4fb5d7eb03ba15698b088874a6aaa467bce8df",
+    "traceSha256": "e817abf3bc2961099052136d163db356b91bea7b6fdbf0f37f51547741fdea80"
+  },
+  "restore": "首次技能事件所在指令后与终局分别 encode / restore，完整状态相等，错场景拒绝",
+  "lean": "rules verify 四人经典身份局通过，仅核公开规则及内核账，不证明全部技能语义",
+  "pending": "破降所得牌豁免待接弃牌限额。绝勇附着与重放仅训练，身份内核禁止 fields。",
+  "integrated": "隔离试验，未注册",
+  "independent_review": "待复核",
+  "approved": false
+}

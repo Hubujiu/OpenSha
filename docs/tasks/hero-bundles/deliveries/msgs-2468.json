@@ -1,0 +1,215 @@
+{
+  "unit_key": "msgs-2468",
+  "versionKey": "msgs-2468-classic",
+  "name": "赵统赵广",
+  "owner": "H1",
+  "batch": "C15 / 08",
+  "version": "经典",
+  "faction": "蜀",
+  "sex": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "claim": "e6e75ab6ed923242fdfba5a50b4cd8f3a1ada545",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "source": "https://wiki.biligame.com/msgs/赵统赵广",
+  "revision": 24282,
+  "sourceUrl": "https://wiki.biligame.com/msgs/?curid=2468",
+  "sourceHtmlSha256": "4eed9618f7d6f6e076c9ae2e40f28dd4245cf5d6f6f758301b5e0156ce4b8b20",
+  "targetModes": {
+    "identity": "身份 fa-check，四人隔离试点",
+    "ranked": "未列排位，无赛季资格证据，关闭",
+    "enabled": []
+  },
+  "history": "赵云去世后，长子赵统承爵，次子赵广任牙门将，后来随姜维出征，战死沓中。这里把兄弟二人并写在一次出征前的校场上。",
+  "historyKind": "史事取材，原创叙述",
+  "skills": [
+    {
+      "skillId": "sk-2469",
+      "title": "翊赞",
+      "source": "https://wiki.biligame.com/msgs/翊赞",
+      "revision": 11385,
+      "role": "printed",
+      "cases": [
+        "[msgs-2468-classic-sk-2469] 翊赞 requires a basic, exact two unique costs, legal targets and owner"
+      ],
+      "identityEvent": true,
+      "playback": "缺音频，未验证"
+    },
+    {
+      "skillId": "sk-2470",
+      "title": "龙渊",
+      "source": "https://wiki.biligame.com/msgs/龙渊",
+      "revision": 29236,
+      "role": "printed",
+      "cases": [
+        "[msgs-2468-classic-sk-2470] 龙渊 counts actual replies, prepare only, retains one basic cost after awakening"
+      ],
+      "identityEvent": true,
+      "playback": "缺音频，未验证"
+    }
+  ],
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-2468-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "选将后首次公开",
+      "workOrder": "msgs-2468-classic-intro",
+      "subtitle": "兄长看左翼，右边交给我！",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2468-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "阵亡确认",
+      "workOrder": "msgs-2468-classic-death",
+      "subtitle": "这一回，没能并骑回营……",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2468-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "获胜名单确认",
+      "workOrder": "msgs-2468-classic-win",
+      "subtitle": "两骑先归，替大军报捷！",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2468-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "落败名单确认",
+      "workOrder": "msgs-2468-classic-loss",
+      "subtitle": "马还在，阵却散了。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2468-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "终局平局",
+      "workOrder": "msgs-2468-classic-draw",
+      "subtitle": "各引一队，缓缓归营。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2468-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-2469"
+      },
+      "trigger": "翊赞公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-2468-classic-sk-2469",
+      "subtitle": "两骑合势，补上这处空当！",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2468-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-2470"
+      },
+      "trigger": "龙渊公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-2468-classic-sk-2470",
+      "subtitle": "父亲教的这一式，总算练成了！",
+      "approved": false,
+      "take": 1
+    }
+  ],
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:赵统赵广-经典形象.jpg",
+    "handoffSha256": "25a41d129cf7968761ced75257c14d88a5db7ac192b7b54702456264a689a1b9",
+    "license": "未取得改编分发权",
+    "portrait": null,
+    "layers": null,
+    "slot112x160": null,
+    "comparison": "未执行"
+  },
+  "recording": {
+    "authorized": false,
+    "files": [],
+    "clarity": "未试听",
+    "eventPlayback": "缺真实配音。来源、取消、隐私及读档不重播未作音频实测。"
+  },
+  "module": "engine/abilities/h108c.ts",
+  "test": "tests/h108c.test.ts",
+  "proof": "formal/H108C.lean",
+  "evidence": "../H1-08.md",
+  "evidenceCommit": "bed98e12791ee580e30d726362349cb7d85f2463",
+  "trial": {
+    "versionKey": "msgs-2468-classic",
+    "seed": 0,
+    "owner": 2,
+    "steps": 318,
+    "result": "主忠",
+    "events": [
+      {
+        "at": 135,
+        "seq": 323,
+        "versionKey": "msgs-2468-classic",
+        "skillId": "sk-2469",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 165,
+        "seq": 407,
+        "versionKey": "msgs-2468-classic",
+        "skillId": "sk-2469",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 220,
+        "seq": 560,
+        "versionKey": "msgs-2468-classic",
+        "skillId": "sk-2469",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 227,
+        "seq": 583,
+        "versionKey": "msgs-2468-classic",
+        "skillId": "sk-2470",
+        "sourceId": "printed",
+        "branchId": "base"
+      }
+    ],
+    "saveSha256": "c2af02b2b25e5d831f5cd66b3d130572d08bdeff01a0d4f6a4349b159bf2e48c",
+    "traceSha256": "3599ae0455637a063e0902b4a54a37ab9dd88b278f355bb2789eba91b837221b"
+  },
+  "restore": "首次技能事件所在指令后与终局分别 encode / restore，完整状态相等，错场景拒绝",
+  "lean": "rules verify 四人经典身份局通过，仅核公开规则及内核账，不证明全部技能语义",
+  "pending": "整局受伤时翊赞转桃并觉醒，其他基本牌、响应和觉醒后各种材料仍待身份逐项复验。",
+  "integrated": "隔离试验，未注册",
+  "independent_review": "待复核",
+  "approved": false
+}

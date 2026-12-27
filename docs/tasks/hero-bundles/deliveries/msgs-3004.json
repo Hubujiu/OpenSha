@@ -1,0 +1,217 @@
+{
+  "unit_key": "msgs-3004",
+  "versionKey": "msgs-3004-classic",
+  "name": "SP孙尚香",
+  "owner": "H1",
+  "batch": "C15 / 08",
+  "version": "经典",
+  "faction": "蜀",
+  "sex": "女",
+  "hp": 3,
+  "maxHp": 3,
+  "claim": "e6e75ab6ed923242fdfba5a50b4cd8f3a1ada545",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "source": "https://wiki.biligame.com/msgs/SP孙尚香",
+  "revision": 41422,
+  "sourceUrl": "https://wiki.biligame.com/msgs/?curid=3004",
+  "sourceHtmlSha256": "9d6a1a52096f653772246cec3377877c42bb4516ff0a4a441094884197a377cb",
+  "targetModes": {
+    "identity": "身份 fa-check，四人隔离试点",
+    "ranked": "未列排位，无赛季资格证据，关闭",
+    "enabled": []
+  },
+  "history": "孙夫人自江东入蜀，身边女侍惯执兵刃。两家结盟时，船来船往送的是聘礼，及至局势生变，同一条水路又成了归途。",
+  "historyKind": "史事取材，原创叙述",
+  "skills": [
+    {
+      "skillId": "sk-3641",
+      "title": "良助",
+      "source": "https://wiki.biligame.com/msgs/良助/SP孙尚香",
+      "revision": 20063,
+      "role": "printed",
+      "cases": [
+        "[msgs-3004-classic-sk-3641] 良助 own play recovery, stale, private pass and draw one"
+      ],
+      "identityEvent": true,
+      "playback": "缺音频，未验证"
+    },
+    {
+      "skillId": "sk-3642",
+      "title": "返乡",
+      "source": "https://wiki.biligame.com/msgs/返乡",
+      "revision": 35882,
+      "role": "printed",
+      "cases": [
+        "[msgs-3004-classic-sk-3642] 返乡 injured prior beneficiary, growth once and private restore"
+      ],
+      "identityEvent": false,
+      "playback": "缺音频，未验证"
+    },
+    {
+      "skillId": "sk-3007",
+      "title": "枭姬",
+      "source": "https://wiki.biligame.com/msgs/枭姬/SP孙尚香",
+      "revision": 20060,
+      "role": "derived",
+      "cases": [
+        "[msgs-3004-classic-sk-3007] 枭姬 only post-awakening real equipment transfers, decline consumes one"
+      ],
+      "identityEvent": false,
+      "playback": "缺音频，未验证"
+    }
+  ],
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-3004-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "选将后首次公开",
+      "workOrder": "msgs-3004-classic-intro",
+      "subtitle": "江岸虽远，旧日弓弦还认得我。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3004-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "阵亡确认",
+      "workOrder": "msgs-3004-classic-death",
+      "subtitle": "替我把这封家书送过江去。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3004-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "获胜名单确认",
+      "workOrder": "msgs-3004-classic-win",
+      "subtitle": "归舟不急，先让伤卒上船。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3004-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "落败名单确认",
+      "workOrder": "msgs-3004-classic-loss",
+      "subtitle": "再守一夜，江上就起东风了。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3004-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "终局平局",
+      "workOrder": "msgs-3004-classic-draw",
+      "subtitle": "两岸各收兵，便是好事。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3004-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-3641"
+      },
+      "trigger": "良助公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-3004-classic-sk-3641",
+      "subtitle": "这几日安心养伤，粮草我来张罗。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3004-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-3642"
+      },
+      "trigger": "返乡公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-3004-classic-sk-3642",
+      "subtitle": "潮水涨了，解缆回吴！",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3004-classic",
+        "kind": "skill",
+        "sourceId": "derived",
+        "branchId": "base",
+        "skillId": "sk-3007"
+      },
+      "trigger": "枭姬公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-3004-classic-sk-3007",
+      "subtitle": "卸下铁甲，正好开弓！",
+      "approved": false,
+      "take": 1
+    }
+  ],
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:SP孙尚香-经典形象.jpg",
+    "handoffSha256": "2debb9fff903edd187bd47e8e0fa07aae571d23eeaa19edbf9b8b28f98c0f8d8",
+    "license": "未取得改编分发权",
+    "portrait": null,
+    "layers": null,
+    "slot112x160": null,
+    "comparison": "未执行"
+  },
+  "recording": {
+    "authorized": false,
+    "files": [],
+    "clarity": "未试听",
+    "eventPlayback": "缺真实配音。来源、取消、隐私及读档不重播未作音频实测。"
+  },
+  "module": "engine/abilities/h108a.ts",
+  "test": "tests/h108a.test.ts",
+  "proof": "formal/H108A.lean",
+  "evidence": "../H1-08.md",
+  "evidenceCommit": "bed98e12791ee580e30d726362349cb7d85f2463",
+  "trial": {
+    "versionKey": "msgs-3004-classic",
+    "seed": 2,
+    "owner": 0,
+    "steps": 196,
+    "result": "主忠",
+    "events": [
+      {
+        "at": 71,
+        "seq": 140,
+        "versionKey": "msgs-3004-classic",
+        "skillId": "sk-3641",
+        "sourceId": "printed",
+        "branchId": "base"
+      }
+    ],
+    "saveSha256": "6358fd0f9ff0dad89f2587fb441beaa7a56c37a9cb93e15ca915ee7b40deef88",
+    "traceSha256": "b2d4b73388a50d603b68fad94d8e537d9f30e3a11b9cb54ac7722e498bbdf0d2"
+  },
+  "restore": "首次技能事件所在指令后与终局分别 encode / restore，完整状态相等，错场景拒绝",
+  "lean": "rules verify 四人经典身份局通过，仅核公开规则及内核账，不证明全部技能语义",
+  "pending": "整局选本人摸一。返乡待身份增上限审计，枭姬待派生监听。",
+  "integrated": "隔离试验，未注册",
+  "independent_review": "待复核",
+  "approved": false
+}

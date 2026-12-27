@@ -1,0 +1,193 @@
+{
+  "unit_key": "msgs-2481",
+  "versionKey": "msgs-2481-classic",
+  "name": "诸葛果",
+  "owner": "H1",
+  "batch": "C15 / 08",
+  "version": "经典",
+  "faction": "蜀",
+  "sex": "女",
+  "hp": 3,
+  "maxHp": 3,
+  "claim": "e6e75ab6ed923242fdfba5a50b4cd8f3a1ada545",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "source": "https://wiki.biligame.com/msgs/诸葛果",
+  "revision": 39112,
+  "sourceUrl": "https://wiki.biligame.com/msgs/?curid=2481",
+  "sourceHtmlSha256": "afa1e67e97e2325860a7ddd7a069889402d4040c4bbc0d7de923da51e4e414c3",
+  "targetModes": {
+    "identity": "身份 fa-check，四人隔离试点",
+    "ranked": "未列排位，无赛季资格证据，关闭",
+    "enabled": []
+  },
+  "history": "后世传说将诸葛果与成都道观相连。故事里的她熟读父辈留下的书卷，也爱登高看云，出门只带一只装着纸符的小匣。",
+  "historyKind": "演义或传说取材，原创场景",
+  "skills": [
+    {
+      "skillId": "sk-2482",
+      "title": "祈禳",
+      "source": "https://wiki.biligame.com/msgs/祈禳",
+      "revision": 39111,
+      "role": "printed",
+      "cases": [
+        "[msgs-2481-classic-sk-2482] 祈禳 private selection preserves skipped order, removes range and draws once on use",
+        "[msgs-2481-classic-sk-2482] 祈禳 requires entry, decline closes privately",
+        "[msgs-2481-classic-sk-2482] 祈禳 acquired trick loses the mark when discarded without use"
+      ],
+      "identityEvent": true,
+      "playback": "缺音频，未验证"
+    },
+    {
+      "skillId": "sk-2483",
+      "title": "羽化",
+      "source": "https://wiki.biligame.com/msgs/羽化",
+      "revision": 39113,
+      "role": "printed",
+      "cases": [
+        "[msgs-2481-classic-sk-2483] 羽化 counts three families including delayed tricks and privately reorders top and bottom"
+      ],
+      "identityEvent": false,
+      "playback": "缺音频，未验证"
+    }
+  ],
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-2481-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "选将后首次公开",
+      "workOrder": "msgs-2481-classic-intro",
+      "subtitle": "山门初启，借一缕晨光下山。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2481-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "阵亡确认",
+      "workOrder": "msgs-2481-classic-death",
+      "subtitle": "云深处，可有归路？",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2481-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "获胜名单确认",
+      "workOrder": "msgs-2481-classic-win",
+      "subtitle": "收起符纸，山下已报平安。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2481-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "落败名单确认",
+      "workOrder": "msgs-2481-classic-loss",
+      "subtitle": "风向忽转，这一局算迟了。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2481-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "终局平局",
+      "workOrder": "msgs-2481-classic-draw",
+      "subtitle": "棋子留在石上，改日再续。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2481-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-2482"
+      },
+      "trigger": "祈禳公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-2481-classic-sk-2482",
+      "subtitle": "新器入匣，且寻一道护身之策。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2481-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-2483"
+      },
+      "trigger": "羽化公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-2481-classic-sk-2483",
+      "subtitle": "轻重各归其位，便可乘风。",
+      "approved": false,
+      "take": 1
+    }
+  ],
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:诸葛果-经典形象.jpg",
+    "handoffSha256": "6cb1ae3efb18c00bfc6e2193e2b1885215919aef8bf07954b07d03237afb086a",
+    "license": "未取得改编分发权",
+    "portrait": null,
+    "layers": null,
+    "slot112x160": null,
+    "comparison": "未执行"
+  },
+  "recording": {
+    "authorized": false,
+    "files": [],
+    "clarity": "未试听",
+    "eventPlayback": "缺真实配音。来源、取消、隐私及读档不重播未作音频实测。"
+  },
+  "module": "engine/abilities/h108c.ts",
+  "test": "tests/h108c.test.ts",
+  "proof": "formal/H108C.lean",
+  "evidence": "../H1-08.md",
+  "evidenceCommit": "bed98e12791ee580e30d726362349cb7d85f2463",
+  "trial": {
+    "versionKey": "msgs-2481-classic",
+    "seed": 0,
+    "owner": 2,
+    "steps": 99,
+    "result": "主忠",
+    "events": [
+      {
+        "at": 30,
+        "seq": 63,
+        "versionKey": "msgs-2481-classic",
+        "skillId": "sk-2482",
+        "sourceId": "printed",
+        "branchId": "base"
+      }
+    ],
+    "saveSha256": "65214fddd9f5a903a7826c78de0cc4768ae38fa84e73e23dfcbf5d3c166c72f4",
+    "traceSha256": "2bab965fcb17139588f72694878d163c53bdebff7ad25609e10e90955d866ba1"
+  },
+  "restore": "首次技能事件所在指令后与终局分别 encode / restore，完整状态相等，错场景拒绝",
+  "lean": "rules verify 四人经典身份局通过，仅核公开规则及内核账，不证明全部技能语义",
+  "pending": "整局祈禳入装取牌，离手追踪接线试验。距离菜单、羽化上限及排序待接。",
+  "integrated": "隔离试验，未注册",
+  "independent_review": "待复核",
+  "approved": false
+}

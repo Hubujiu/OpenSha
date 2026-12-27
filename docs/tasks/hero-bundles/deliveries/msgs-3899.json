@@ -1,0 +1,167 @@
+{
+  "unit_key": "msgs-3899",
+  "versionKey": "msgs-3899-classic",
+  "name": "周群",
+  "owner": "H1",
+  "batch": "C15 / 08",
+  "version": "经典",
+  "faction": "蜀",
+  "sex": "男",
+  "hp": 3,
+  "maxHp": 3,
+  "claim": "e6e75ab6ed923242fdfba5a50b4cd8f3a1ada545",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "source": "https://wiki.biligame.com/msgs/周群",
+  "revision": 41762,
+  "sourceUrl": "https://wiki.biligame.com/msgs/?curid=3899",
+  "sourceHtmlSha256": "ac90b3ea1b9f4c25529f709618cc706d5b71d898509b8755ba95242f633a6603",
+  "targetModes": {
+    "identity": "身份 fa-check，四人隔离试点",
+    "ranked": "未列排位，无赛季资格证据，关闭",
+    "enabled": []
+  },
+  "history": "巴西周群承父学，在庭中起楼观天。家人昼夜轮值，有异便报。他向刘备陈说汉中进退时，心中挂念的还有出征将士能否平安归来。",
+  "historyKind": "史事取材，原创叙述",
+  "skills": [
+    {
+      "skillId": "sk-3902",
+      "title": "天算",
+      "source": "https://wiki.biligame.com/msgs/天算",
+      "revision": 43304,
+      "role": "printed",
+      "cases": [
+        "[msgs-3899-classic-sk-3902] 天算 no reroll, private extra, explicit pool, replay and expiry",
+        "[msgs-3899-classic-sk-3902] 天算 上上签 private choice, 上签 blind gain, forbid retake",
+        "[msgs-3899-classic-sk-3902] 命运签 five damage outcomes and declared 桃 酒 prohibition"
+      ],
+      "identityEvent": true,
+      "playback": "缺音频，未验证"
+    }
+  ],
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-3899-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "选将后首次公开",
+      "workOrder": "msgs-3899-classic-intro",
+      "subtitle": "昨夜云行甚急，且看今日。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3899-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "阵亡确认",
+      "workOrder": "msgs-3899-classic-death",
+      "subtitle": "楼上那盏灯，劳你替我熄了。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3899-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "获胜名单确认",
+      "workOrder": "msgs-3899-classic-win",
+      "subtitle": "今日的天象，值得另记一笔。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3899-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "落败名单确认",
+      "workOrder": "msgs-3899-classic-loss",
+      "subtitle": "我看清了星辰，却误了军期。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3899-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "终局平局",
+      "workOrder": "msgs-3899-classic-draw",
+      "subtitle": "两军未动，尚可再观一宿。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3899-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-3902"
+      },
+      "trigger": "天算公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-3899-classic-sk-3902",
+      "subtitle": "签已出筒，谁来应此一兆？",
+      "approved": false,
+      "take": 1
+    }
+  ],
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:周群-经典形象.jpg",
+    "handoffSha256": "eacd6ba1c4af528349d9d1ee41a705eb83e72c20d808036d45e709577e779f5e",
+    "license": "未取得改编分发权",
+    "portrait": null,
+    "layers": null,
+    "slot112x160": null,
+    "comparison": "未执行"
+  },
+  "recording": {
+    "authorized": false,
+    "files": [],
+    "clarity": "未试听",
+    "eventPlayback": "缺真实配音。来源、取消、隐私及读档不重播未作音频实测。"
+  },
+  "module": "engine/abilities/h108a.ts",
+  "test": "tests/h108a.test.ts",
+  "proof": "formal/H108A.lean",
+  "evidence": "../H1-08.md",
+  "evidenceCommit": "bed98e12791ee580e30d726362349cb7d85f2463",
+  "trial": {
+    "versionKey": "msgs-3899-classic",
+    "seed": 0,
+    "owner": 2,
+    "steps": 290,
+    "result": "主忠",
+    "events": [
+      {
+        "at": 27,
+        "seq": 60,
+        "versionKey": "msgs-3899-classic",
+        "skillId": "sk-3902",
+        "sourceId": "printed",
+        "branchId": "base"
+      }
+    ],
+    "saveSha256": "2cd189681d2ecdaa7b033ebfcf9282713fead3d67b6bc973cf5a77eda601cbcb",
+    "traceSha256": "837b0b86be44f88ba21c3e6e1f24aa60e24db9cd19d571eb0ba5a283f83f5124"
+  },
+  "restore": "首次技能事件所在指令后与终局分别 encode / restore，完整状态相等，错场景拒绝",
+  "lean": "rules verify 四人经典身份局通过，仅核公开规则及内核账，不证明全部技能语义",
+  "pending": "等额五签试验池，原始权重待核。下下签禁用桃酒仍待接合法菜单。",
+  "integrated": "隔离试验，未注册",
+  "independent_review": "待复核",
+  "approved": false
+}

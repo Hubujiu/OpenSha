@@ -1,0 +1,191 @@
+{
+  "unit_key": "msgs-2797",
+  "versionKey": "msgs-2797-classic",
+  "name": "邓芝",
+  "owner": "H1",
+  "batch": "C15 / 08",
+  "version": "经典",
+  "faction": "蜀",
+  "sex": "男",
+  "hp": 3,
+  "maxHp": 3,
+  "claim": "e6e75ab6ed923242fdfba5a50b4cd8f3a1ada545",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "source": "https://wiki.biligame.com/msgs/邓芝",
+  "revision": 37907,
+  "sourceUrl": "https://wiki.biligame.com/msgs/?curid=2797",
+  "sourceHtmlSha256": "e44f732ea7406e6f1e004285e7a0b5ae89b454309ec4c142bedee0b2c4b21415",
+  "targetModes": {
+    "identity": "身份 fa-check，四人隔离试点",
+    "ranked": "未列排位，无赛季资格证据，关闭",
+    "enabled": []
+  },
+  "history": "邓芝出使东吴时，蜀汉新丧先主，旧盟尚有裂痕。他没有回避两国的疑虑，把各自的利害一一摆明，终于让使节重新走上江路。",
+  "historyKind": "史事取材，原创叙述",
+  "skills": [
+    {
+      "skillId": "sk-2833",
+      "title": "急盟",
+      "source": "https://wiki.biligame.com/msgs/急盟",
+      "revision": 29215,
+      "role": "printed",
+      "cases": [
+        "[msgs-2797-classic-sk-2833] 急盟 blind take then mandatory HP return"
+      ],
+      "identityEvent": true,
+      "playback": "缺音频，未验证"
+    },
+    {
+      "skillId": "sk-2834",
+      "title": "率言",
+      "source": "https://wiki.biligame.com/msgs/率言",
+      "revision": 21026,
+      "role": "printed",
+      "cases": [
+        "[msgs-2797-classic-sk-2834] 率言 all cards public, giver decides privately"
+      ],
+      "identityEvent": false,
+      "playback": "缺音频，未验证"
+    }
+  ],
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-2797-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "选将后首次公开",
+      "workOrder": "msgs-2797-classic-intro",
+      "subtitle": "带我入殿，国书当面奉上。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2797-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "阵亡确认",
+      "workOrder": "msgs-2797-classic-death",
+      "subtitle": "江上还有一封信……",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2797-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "获胜名单确认",
+      "workOrder": "msgs-2797-classic-win",
+      "subtitle": "今日舟楫相通，明日便可通商。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2797-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "落败名单确认",
+      "workOrder": "msgs-2797-classic-loss",
+      "subtitle": "话未讲尽，殿门已闭。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2797-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "终局平局",
+      "workOrder": "msgs-2797-classic-draw",
+      "subtitle": "先撤江防，来日再议。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2797-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-2833"
+      },
+      "trigger": "急盟公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-2797-classic-sk-2833",
+      "subtitle": "贵国所需，我也备了一份。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2797-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-2834"
+      },
+      "trigger": "率言公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-2797-classic-sk-2834",
+      "subtitle": "行囊尽在此处，请君也表诚意。",
+      "approved": false,
+      "take": 1
+    }
+  ],
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:邓芝-经典形象.jpg",
+    "handoffSha256": "d770052aaf1bb09f34fbc3acb68c5787a0248d34ee5f563ae562d7ddfe48c672",
+    "license": "未取得改编分发权",
+    "portrait": null,
+    "layers": null,
+    "slot112x160": null,
+    "comparison": "未执行"
+  },
+  "recording": {
+    "authorized": false,
+    "files": [],
+    "clarity": "未试听",
+    "eventPlayback": "缺真实配音。来源、取消、隐私及读档不重播未作音频实测。"
+  },
+  "module": "engine/abilities/h108b.ts",
+  "test": "tests/h108b.test.ts",
+  "proof": "formal/H108B.lean",
+  "evidence": "../H1-08.md",
+  "evidenceCommit": "bed98e12791ee580e30d726362349cb7d85f2463",
+  "trial": {
+    "versionKey": "msgs-2797-classic",
+    "seed": 0,
+    "owner": 2,
+    "steps": 230,
+    "result": "主忠",
+    "events": [
+      {
+        "at": 27,
+        "seq": 60,
+        "versionKey": "msgs-2797-classic",
+        "skillId": "sk-2833",
+        "sourceId": "printed",
+        "branchId": "base"
+      }
+    ],
+    "saveSha256": "90d98f5c7a5b4517455ea5747df4521da8ae96bba73cd9bdc4de1e7e43c7cdbc",
+    "traceSha256": "a7e3797cc427a637c914856d12ed40b79cf1fc4edb2a565d93cfb6bd4bac4dc2"
+  },
+  "restore": "首次技能事件所在指令后与终局分别 encode / restore，完整状态相等，错场景拒绝",
+  "lean": "rules verify 四人经典身份局通过，仅核公开规则及内核账，不证明全部技能语义",
+  "pending": "率言发动后改变弃牌入口手牌数，被内核 mandatory discard 拒绝。整局选择放弃率言，未放宽检查。",
+  "integrated": "隔离试验，未注册",
+  "independent_review": "待复核",
+  "approved": false
+}

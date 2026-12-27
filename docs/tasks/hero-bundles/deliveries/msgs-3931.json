@@ -1,0 +1,208 @@
+{
+  "unit_key": "msgs-3931",
+  "versionKey": "msgs-3931-classic",
+  "name": "傅肜",
+  "owner": "H1",
+  "batch": "C15 / 08",
+  "version": "经典",
+  "faction": "蜀",
+  "sex": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "claim": "e6e75ab6ed923242fdfba5a50b4cd8f3a1ada545",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "source": "https://wiki.biligame.com/msgs/傅肜",
+  "revision": 41681,
+  "sourceUrl": "https://wiki.biligame.com/msgs/index.php?curid=3931",
+  "sourceHtmlSha256": "1b4d79e4c990ec36635ef64344b0eb7b0be7ef1c0a02e39fcc33c857eda08dc0",
+  "targetModes": {
+    "identity": "身份 fa-check，四人隔离试点",
+    "ranked": "未列排位，无赛季资格证据，关闭",
+    "enabled": []
+  },
+  "history": "夷陵兵败，傅肜领兵断后。追兵越逼越近，身旁的同袍却越来越少。他把最后的力气留在退路上，为前军多争片刻。",
+  "historyKind": "史事取材，原创叙述",
+  "skills": [
+    {
+      "skillId": "sk-3935",
+      "title": "血卫",
+      "source": "https://wiki.biligame.com/msgs/血卫",
+      "revision": 21272,
+      "role": "printed",
+      "cases": [
+        "[msgs-3931-classic-sk-3935] 血卫 private mark, first damage and same-nature retaliation",
+        "[msgs-3931-classic-sk-3935] 血卫 pass and next turn expiry"
+      ],
+      "identityEvent": true,
+      "playback": "缺音频，未验证"
+    },
+    {
+      "skillId": "sk-3939",
+      "title": "烈斥",
+      "source": "https://wiki.biligame.com/msgs/烈斥",
+      "revision": 7959,
+      "role": "printed",
+      "cases": [
+        "[msgs-3931-classic-sk-3939] 烈斥 only credited source chooses one owned card on dying"
+      ],
+      "identityEvent": false,
+      "playback": "缺音频，未验证"
+    }
+  ],
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-3931-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "选将后首次公开",
+      "workOrder": "msgs-3931-classic-intro",
+      "subtitle": "末队听令，随我守住谷口。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3931-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "阵亡确认",
+      "workOrder": "msgs-3931-classic-death",
+      "subtitle": "前队……可都过桥了？",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3931-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "获胜名单确认",
+      "workOrder": "msgs-3931-classic-win",
+      "subtitle": "清点人马，一人也别落下。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3931-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "落败名单确认",
+      "workOrder": "msgs-3931-classic-loss",
+      "subtitle": "这道山口，终究没能守住。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3931-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "终局平局",
+      "workOrder": "msgs-3931-classic-draw",
+      "subtitle": "鼓声歇了，接应各营归队。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3931-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-3935"
+      },
+      "trigger": "血卫公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-3931-classic-sk-3935",
+      "subtitle": "你往前走，这一阵我来挡！",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3931-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-3939"
+      },
+      "trigger": "烈斥公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-3931-classic-sk-3939",
+      "subtitle": "趁人之危，也得留下点代价！",
+      "approved": false,
+      "take": 1
+    }
+  ],
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:傅肜-经典形象.jpg",
+    "handoffSha256": "d240949098dcacef543c7d5c7828a5eaeabacd0bec8d663421bb198b74cade7d",
+    "license": "未取得改编分发权",
+    "portrait": null,
+    "layers": null,
+    "slot112x160": null,
+    "comparison": "未执行"
+  },
+  "recording": {
+    "authorized": false,
+    "files": [],
+    "clarity": "未试听",
+    "eventPlayback": "缺真实配音。来源、取消、隐私及读档不重播未作音频实测。"
+  },
+  "module": "engine/abilities/h108a.ts",
+  "test": "tests/h108a.test.ts",
+  "proof": "formal/H108A.lean",
+  "evidence": "../H1-08.md",
+  "evidenceCommit": "bed98e12791ee580e30d726362349cb7d85f2463",
+  "trial": {
+    "versionKey": "msgs-3931-classic",
+    "seed": 0,
+    "owner": 2,
+    "steps": 120,
+    "result": "主忠",
+    "events": [
+      {
+        "at": 28,
+        "seq": 56,
+        "versionKey": "msgs-3931-classic",
+        "skillId": "sk-3935",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 48,
+        "seq": 106,
+        "versionKey": "msgs-3931-classic",
+        "skillId": "sk-3935",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 60,
+        "seq": 150,
+        "versionKey": "msgs-3931-classic",
+        "skillId": "sk-3935",
+        "sourceId": "printed",
+        "branchId": "base"
+      }
+    ],
+    "saveSha256": "90519a0533deb575cc264191c7c65489a82c914219e37327220534d9fe167570",
+    "traceSha256": "5bd13487af8da57c71747603a886daa9889a819223dffcc700b597e05b146e74"
+  },
+  "restore": "首次技能事件所在指令后与终局分别 encode / restore，完整状态相等，错场景拒绝",
+  "lean": "rules verify 四人经典身份局通过，仅核公开规则及内核账，不证明全部技能语义",
+  "pending": "整局标记及转伤可运行，替代伤害来源与属性待裁定，烈斥选牌待接。",
+  "integrated": "隔离试验，未注册",
+  "independent_review": "待复核",
+  "approved": false
+}

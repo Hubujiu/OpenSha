@@ -1,0 +1,409 @@
+{
+  "unit_key": "msgs-2213",
+  "versionKey": "msgs-2213-classic",
+  "name": "胡金定",
+  "owner": "H1",
+  "batch": "C15 / 08",
+  "version": "经典",
+  "faction": "蜀",
+  "sex": "女",
+  "hp": 2,
+  "maxHp": 6,
+  "claim": "e6e75ab6ed923242fdfba5a50b4cd8f3a1ada545",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "source": "https://wiki.biligame.com/msgs/胡金定",
+  "revision": 35799,
+  "sourceUrl": "https://wiki.biligame.com/msgs/?curid=2213",
+  "sourceHtmlSha256": "997c511d5d58243aee3650096261ceeba150601abaeb81ebb1af2796af92a83b",
+  "targetModes": {
+    "identity": "身份 fa-check，四人隔离试点",
+    "ranked": "未列排位，无赛季资格证据，关闭",
+    "enabled": []
+  },
+  "history": "民间关氏故事里，胡金定常与离家远行的亲人相隔千里。这里取家书为引，写她照料乡邻、送别征人的日子。",
+  "historyKind": "演义或传说取材，原创场景",
+  "skills": [
+    {
+      "skillId": "sk-2240",
+      "title": "仁释",
+      "source": "https://wiki.biligame.com/msgs/仁释",
+      "revision": 38736,
+      "role": "printed",
+      "cases": [
+        "[msgs-2213-classic-sk-2240] 仁释 prevents wounded slash and takes materials before max HP loss"
+      ],
+      "identityEvent": false,
+      "playback": "缺音频，未验证"
+    },
+    {
+      "skillId": "sk-2241",
+      "title": "武缘",
+      "source": "https://wiki.biligame.com/msgs/武缘",
+      "revision": 43153,
+      "role": "printed",
+      "cases": [
+        "[msgs-2213-classic-sk-2241] 武缘 stacks red and elemental bonuses, once only, no cancelled transfer"
+      ],
+      "identityEvent": true,
+      "playback": "缺音频，未验证"
+    },
+    {
+      "skillId": "sk-2242",
+      "title": "怀子",
+      "source": "https://wiki.biligame.com/msgs/怀子",
+      "revision": 20491,
+      "role": "printed",
+      "cases": [
+        "[msgs-2213-classic-sk-2242] 怀子 replaces limit only for owner"
+      ],
+      "identityEvent": false,
+      "playback": "缺音频，未验证"
+    }
+  ],
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-2213-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "选将后首次公开",
+      "workOrder": "msgs-2213-classic-intro",
+      "subtitle": "路上风大，披件厚衣再走。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2213-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "阵亡确认",
+      "workOrder": "msgs-2213-classic-death",
+      "subtitle": "门前的灯，别忘了添油……",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2213-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "获胜名单确认",
+      "workOrder": "msgs-2213-classic-win",
+      "subtitle": "平安信到了，快叫大伙来看。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2213-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "落败名单确认",
+      "workOrder": "msgs-2213-classic-loss",
+      "subtitle": "又是一年，还是没等到归人。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2213-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "终局平局",
+      "workOrder": "msgs-2213-classic-draw",
+      "subtitle": "长亭相送，各自珍重。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2213-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-2240"
+      },
+      "trigger": "仁释公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-2213-classic-sk-2240",
+      "subtitle": "刀先放下，有话慢慢说。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2213-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-2241"
+      },
+      "trigger": "武缘公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-2213-classic-sk-2241",
+      "subtitle": "这口刀随你去，也带上我的祝愿。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2213-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-2242"
+      },
+      "trigger": "怀子公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-2213-classic-sk-2242",
+      "subtitle": "再多几份行装，我也收得下。",
+      "approved": false,
+      "take": 1
+    }
+  ],
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:胡金定-经典形象.jpg",
+    "handoffSha256": "93833f456a2c208a3cc6038faed4d3010fa179f01c996dcfe79fc8088002247c",
+    "license": "未取得改编分发权",
+    "portrait": null,
+    "layers": null,
+    "slot112x160": null,
+    "comparison": "未执行"
+  },
+  "recording": {
+    "authorized": false,
+    "files": [],
+    "clarity": "未试听",
+    "eventPlayback": "缺真实配音。来源、取消、隐私及读档不重播未作音频实测。"
+  },
+  "module": "engine/abilities/h108c.ts",
+  "test": "tests/h108c.test.ts",
+  "proof": "formal/H108C.lean",
+  "evidence": "../H1-08.md",
+  "evidenceCommit": "bed98e12791ee580e30d726362349cb7d85f2463",
+  "trial": {
+    "versionKey": "msgs-2213-classic",
+    "seed": 2,
+    "owner": 0,
+    "steps": 705,
+    "result": "主忠",
+    "events": [
+      {
+        "at": 12,
+        "seq": 27,
+        "versionKey": "msgs-2213-classic",
+        "skillId": "sk-2241",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 68,
+        "seq": 143,
+        "versionKey": "msgs-2213-classic",
+        "skillId": "sk-2241",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 155,
+        "seq": 313,
+        "versionKey": "msgs-2213-classic",
+        "skillId": "sk-2241",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 184,
+        "seq": 372,
+        "versionKey": "msgs-2213-classic",
+        "skillId": "sk-2241",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 206,
+        "seq": 423,
+        "versionKey": "msgs-2213-classic",
+        "skillId": "sk-2241",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 226,
+        "seq": 472,
+        "versionKey": "msgs-2213-classic",
+        "skillId": "sk-2241",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 251,
+        "seq": 530,
+        "versionKey": "msgs-2213-classic",
+        "skillId": "sk-2241",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 270,
+        "seq": 576,
+        "versionKey": "msgs-2213-classic",
+        "skillId": "sk-2241",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 379,
+        "seq": 814,
+        "versionKey": "msgs-2213-classic",
+        "skillId": "sk-2241",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 471,
+        "seq": 1021,
+        "versionKey": "msgs-2213-classic",
+        "skillId": "sk-2241",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 509,
+        "seq": 1105,
+        "versionKey": "msgs-2213-classic",
+        "skillId": "sk-2241",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 523,
+        "seq": 1138,
+        "versionKey": "msgs-2213-classic",
+        "skillId": "sk-2241",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 532,
+        "seq": 1164,
+        "versionKey": "msgs-2213-classic",
+        "skillId": "sk-2241",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 555,
+        "seq": 1238,
+        "versionKey": "msgs-2213-classic",
+        "skillId": "sk-2241",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 570,
+        "seq": 1291,
+        "versionKey": "msgs-2213-classic",
+        "skillId": "sk-2241",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 579,
+        "seq": 1319,
+        "versionKey": "msgs-2213-classic",
+        "skillId": "sk-2241",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 585,
+        "seq": 1344,
+        "versionKey": "msgs-2213-classic",
+        "skillId": "sk-2241",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 592,
+        "seq": 1370,
+        "versionKey": "msgs-2213-classic",
+        "skillId": "sk-2241",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 612,
+        "seq": 1441,
+        "versionKey": "msgs-2213-classic",
+        "skillId": "sk-2241",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 621,
+        "seq": 1469,
+        "versionKey": "msgs-2213-classic",
+        "skillId": "sk-2241",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 630,
+        "seq": 1497,
+        "versionKey": "msgs-2213-classic",
+        "skillId": "sk-2241",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 663,
+        "seq": 1606,
+        "versionKey": "msgs-2213-classic",
+        "skillId": "sk-2241",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 671,
+        "seq": 1635,
+        "versionKey": "msgs-2213-classic",
+        "skillId": "sk-2241",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 682,
+        "seq": 1665,
+        "versionKey": "msgs-2213-classic",
+        "skillId": "sk-2241",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 697,
+        "seq": 1715,
+        "versionKey": "msgs-2213-classic",
+        "skillId": "sk-2241",
+        "sourceId": "printed",
+        "branchId": "base"
+      }
+    ],
+    "saveSha256": "01d6885d039d01fd2ccdb4c45a1a5fa25ca58a5ac232ac1b4bd08f877309f79a",
+    "traceSha256": "7a1ed1489e33e0ac6206621d97a6060d40b23ba41744634e017a0b8a86158351"
+  },
+  "restore": "首次技能事件所在指令后与终局分别 encode / restore，完整状态相等，错场景拒绝",
+  "lean": "rules verify 四人经典身份局通过，仅核公开规则及内核账，不证明全部技能语义",
+  "pending": "整局初始2/6，武缘已触发。仁释、怀子未接整局，手牌上限未替换。",
+  "integrated": "隔离试验，未注册",
+  "independent_review": "待复核",
+  "approved": false
+}
