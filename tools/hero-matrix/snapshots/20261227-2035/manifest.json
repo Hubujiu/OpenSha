@@ -1,0 +1,274 @@
+{
+  "roster": {
+    "ref": "652d260c9bfb6eba0025252cb92d8f1200549317",
+    "path": "docs/tasks/hero-bundles/roster.csv"
+  },
+  "handoff": {
+    "ref": "8952f523a855cb50f525bff40b2f9e2c65ae4ec0",
+    "path": "docs/tasks/hero-portraits/handoff/pending-656.csv"
+  },
+  "sources": [
+    {
+      "pr": 21,
+      "head": "d499d2b3b947f74f5b10d27b0aa5f228f888cbce",
+      "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+      "kind": "production",
+      "ci": [
+        {
+          "id": 52095590684,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "pr": 22,
+      "head": "1e0637dd43d88f329f368b3306595fe83c055318",
+      "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+      "kind": "production",
+      "ci": [
+        {
+          "id": 52095626693,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "pr": 24,
+      "head": "b781e819fc28a64cce43bfcbaeff01d0b55595b7",
+      "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+      "kind": "identity",
+      "ci": [
+        {
+          "id": 52108181053,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "pr": 25,
+      "head": "6380af2e1aaca3d89473e356df026f8c4307fb77",
+      "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+      "kind": "production",
+      "ci": [
+        {
+          "id": 52099606500,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "pr": 26,
+      "head": "796b72809fdaecff1f12bea1af8e78d3c1aef40a",
+      "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+      "kind": "production",
+      "ci": [
+        {
+          "id": 52099717310,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "pr": 27,
+      "head": "a5bf4c04be5fe1e7fb0e926d50dbd54a9d6fb6ef",
+      "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+      "kind": "production",
+      "ci": [
+        {
+          "id": 52100998328,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "pr": 28,
+      "head": "cf27e72cb778028217f6db4c86c15286afac6d9d",
+      "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+      "kind": "production",
+      "ci": [
+        {
+          "id": 52102107312,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "pr": 29,
+      "head": "755cc4de8ab98e3cd943f3c15b0af39bd681fef8",
+      "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+      "kind": "production",
+      "ci": [
+        {
+          "id": 52102368531,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "pr": 30,
+      "head": "21467c7f63c2ff3f196d0d9ba4231ee84a2681bf",
+      "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+      "kind": "production",
+      "ci": [
+        {
+          "id": 52103584916,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "pr": 31,
+      "head": "4bc3e8edfd0c631a1c74b498fb0a77a642a20546",
+      "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+      "kind": "production",
+      "ci": [
+        {
+          "id": 52103768018,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "pr": 32,
+      "head": "3310f399566ce2fe2d9dbd30a82f58c983066793",
+      "base": "9aaa6ab41e8f95c5957202c3dc7a7df88b37d2e2",
+      "kind": "activity",
+      "ci": [
+        {
+          "id": 52105840267,
+          "status": "completed",
+          "conclusion": "success",
+          "event": "workflow_dispatch"
+        }
+      ]
+    },
+    {
+      "pr": 33,
+      "head": "adad37db60913b5346fc26fb655be478e8365845",
+      "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+      "kind": "production",
+      "ci": [
+        {
+          "id": 52104963773,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "pr": 34,
+      "head": "3c812128e3a6da04fef90173154931fc99cc9aee",
+      "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+      "kind": "production",
+      "ci": [
+        {
+          "id": 52105212451,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "pr": 35,
+      "head": "5fafc7ff4ceba943a8f31b3b57abfb00559796b4",
+      "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+      "kind": "production",
+      "ci": [
+        {
+          "id": 52105345326,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "pr": 36,
+      "head": "911bde4068864382dd7060c17b2a655bc264d0cb",
+      "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+      "kind": "production",
+      "ci": [
+        {
+          "id": 52106533425,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "pr": 37,
+      "head": "c962f6d39e308c6dacb9a1e711a7cf9bf022eaec",
+      "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+      "kind": "production",
+      "ci": [
+        {
+          "id": 52108262422,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "pr": 38,
+      "head": "5d476da1b0bc895c717b1c429d7a0ebdea9c3875",
+      "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+      "kind": "production",
+      "ci": [
+        {
+          "id": 52106936261,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "pr": 39,
+      "head": "99757f68af0ad2ab1328373d5f368739e39418b5",
+      "base": "bfa0dfdb88659a2d2582fd0920d692b18dd24944",
+      "kind": "ranked",
+      "ci": [
+        {
+          "id": 52108071634,
+          "status": "completed",
+          "conclusion": "success",
+          "event": "workflow_dispatch"
+        }
+      ]
+    },
+    {
+      "pr": 40,
+      "head": "b7ac5047c9f04f80c84da2309c3824680e59c969",
+      "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+      "kind": "production",
+      "ci": [
+        {
+          "id": 52108338189,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "pr": 42,
+      "head": "e52910d2c9d97b9949ca24610c671cbd10d57b5a",
+      "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+      "kind": "production",
+      "ci": [
+        {
+          "id": 52108786257,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ]
+}
