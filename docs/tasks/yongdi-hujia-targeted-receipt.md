@@ -1,0 +1,7 @@
+# Independent Yongdi-Hujia targeted receipt
+
+Source head 7e37290b80c8d35ae86565f723d9bde637392f72, tree a50f161057265874a5760dac60dd8c845c8715a5. Actual hosted Windows focused run 52181867566 job 161361005349 success, exact checkout. NSH 0.9.0 type check and three isolated registry/scope tests each passed 1/1; Lean 4.19.0 lake build and Audit passed; generated roster normalized bytes matched; the two new theorems only [propext, Quot.sound]. The actual verifier accepted 3 complete games, 252/193/219 = 664 actions, 13 real typed negative rejections, 5 scope controls and 4 strict decoder controls (6024ms).
+
+Grant seed2: SP Jia Xu issuer2, nonlord Cao Cao recipient4 role1, rev60 HP4 unchanged cap4→5 after real damage and chosen offer, 10 actual Hujia calls with 5 actual assistant replies, 3 restores, 2 invalid/stale and one cancellation. Deny seed2: two actual cancelled offers, two actual printed nonlord Hujia request opportunities rejected by menu and authorization, 193 moves. Normal seed11 actual lord Hujia four calls, ordinary baseline 219 moves. Exact original trace/save hashes in host receipt, all unchanged. Historic parser/type-fixture failures did not receive proof credit.
+
+Only the exact independent after-damage live nonlord Cao Cao target Hujia grant is supported. Other recipient choices, deferred after dying/rescue, JianShu/ZhenLue, complete SP Jia Xu, Shanli, official media not completed. #130 standard CI-only draft pending at time of this receipt; no main merge/deployment.
