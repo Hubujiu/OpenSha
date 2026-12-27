@@ -1,0 +1,44 @@
+name: Zhong Yao exact Huomo active Kernel gate
+on:
+  push:
+    branches: ['dot/zhong-huomo-kernel-active-preflight']
+    paths: ['.github/workflows/zhong-huomo-kernel-active-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 8779b502d5de49ecc2ddd5234c3cc92ae03b8eec
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Actual active Huomo and bounded wire fixture
+        run: |
+          git rev-parse HEAD 'HEAD^{tree}'
+          node --experimental-strip-types tools/probe-zhong-huomo-formal-active.mjs huomo-active-wire.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install repository-pinned Lean
+        run: ./tools/ci/install.ps1 -Job proof
+      - name: Exact Kernel extension and active actual witness
+        run: |
+          cd formal
+          lake build OpenSha.Extension
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          lake env lean --run HuomoActiveProbe.lean ../huomo-active-wire.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cd ..
+          git diff --exit-code HEAD
