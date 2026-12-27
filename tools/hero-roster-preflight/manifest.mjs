@@ -15,14 +15,21 @@ function exact(value,keys,label){
 const matches=(value,re,label)=>assert.ok(typeof value==="string"&&re.test(value),label);
 const unique=(arr,label)=>assert.equal(new Set(arr).size,arr.length,label+" uniqueness");
 function profile(p,added=false){
- exact(p,Object.hasOwn(p,"alias")?["path","blob","hero","skills","alias"]:["path","blob","hero","skills"],"profile");
+ exact(p,["path","blob","hero","skills",...(Object.hasOwn(p,"alias")?["alias"]:[]),...(Object.hasOwn(p,"skillAliases")?["skillAliases"]:[])],"profile");
  if(Object.hasOwn(p,"alias")){matches(p.alias,identifier,"explicit safe import alias");assert.notEqual(p.alias,p.hero,"alias must actually disambiguate");}matches(p.path,bindingPath,"binding path");matches(p.blob,oid,"binding blob");matches(p.hero,identifier,"hero identifier");
  if(!added&&Object.hasOwn(p.skills,"collection")){exact(p.skills,["collection"],"skills");matches(p.skills.collection,identifier,"collection identifier");}
  else {exact(p.skills,["symbols"],"skills");assert.ok(Array.isArray(p.skills.symbols)&&p.skills.symbols.length>=1&&p.skills.symbols.length<=8);for(const s of p.skills.symbols)matches(s,identifier,"skill identifier");unique(p.skills.symbols,"skill identifiers");}
+ if(Object.hasOwn(p,"skillAliases")){
+   assert.equal(p.path,"engine/abilities/h4c-sun-liu-binding.ts","reviewed skill alias binding only");assert.equal(p.hero,"sunLiuHero");
+   assert.deepEqual(p.skills,{symbols:["guizaoSkill","jiyuSkill"]});
+   assert.deepEqual(p.skillAliases,[{symbol:"jiyuSkill",alias:"sunLiuJiyuSkill"}],"explicit exact Sun Liu skill alias");
+ }
  return p;
 }
-function profileExpr(p){return "{..."+(p.alias??p.hero)+",skills:"+(p.skills.collection??"["+p.skills.symbols.join(",")+"]")+"}";}
-function importExpr(p){return "import {"+[p.alias?p.hero+" as "+p.alias:p.hero,...p.skills.symbols].join(",")+'} from "../'+p.path+'";';}
+function skillAlias(p,s){return p.skillAliases?.find(a=>a.symbol===s)?.alias;}
+function effectiveSkills(p){return p.skills.collection?[p.skills.collection]:p.skills.symbols.map(s=>skillAlias(p,s)??s);}
+function profileExpr(p){return "{..."+(p.alias??p.hero)+",skills:"+(p.skills.collection??"["+effectiveSkills(p).join(",")+"]")+"}";}
+function importExpr(p){return "import {"+[p.alias?p.hero+" as "+p.alias:p.hero,...p.skills.symbols.map(s=>skillAlias(p,s)?s+" as "+skillAlias(p,s):s)].join(",")+'} from "../'+p.path+'";';}
 function comments(text){assert.ok(typeof text==="string"&&text.length<=1000&&text.split("\n").every(s=>s.startsWith("// ")&&!s.includes("\r")),"comment-only fixture change");}
 export function parseManifest(raw,trustedSha){
  matches(trustedSha,digest,"independently trusted manifest SHA256");
@@ -48,7 +55,7 @@ export function parseManifest(raw,trustedSha){
   const source=exact(a.source,Object.hasOwn(a.source,"patch")?["commit","patch"]:["commit"],"producer");matches(source.commit,oid,"producer commit");
   if(source.patch){exact(source.patch,["path","sha256"],"producer patch");matches(source.patch.path,patchPath,"patch path");matches(source.patch.sha256,digest,"patch SHA256");}
  }
- const all=[...b.profiles,...m.append.map(a=>a.profile)];unique(all.map(p=>p.path),"binding paths");unique(all.map(p=>p.alias??p.hero),"effective hero identifiers");unique([...b.active,...m.append.map(a=>a.row.name)],"candidate scope keys");
+ const all=[...b.profiles,...m.append.map(a=>a.profile)];unique(all.map(p=>p.path),"binding paths");unique(all.map(p=>p.alias??p.hero),"effective hero identifiers");unique(all.flatMap(p=>[p.alias??p.hero,...effectiveSkills(p)]),"effective distinct binding import identifiers");unique([...b.active,...m.append.map(a=>a.row.name)],"candidate scope keys");
  exact(m.fixtureComment,["from","to"],"fixture comment");comments(m.fixtureComment.from);comments(m.fixtureComment.to);
  if(Object.hasOwn(m,"registryImportPlacement")){
    assert.equal(m.registryImportPlacement,"file-start","only exact explicit file-start import placement");
@@ -58,11 +65,14 @@ export function parseManifest(raw,trustedSha){
      assert.equal(b.rows,44);assert.deepEqual(m.append.map(a=>a.row.name),["msgs-3170-classic","msgs-14393-classic"],"reviewed exact scope file-start");
    }else if(m.scope==="i46-han"){
      assert.equal(b.rows,46);assert.deepEqual(m.append.map(a=>a.row.name),["msgs-2731-classic"],"reviewed exact scope file-start");
+   }else if(m.scope==="i47-sun-liu"){
+     assert.equal(b.rows,47);assert.deepEqual(m.append.map(a=>a.row.name),["msgs-1532-classic"],"reviewed exact scope file-start");
    }else assert.fail("reviewed scope only");
  }
- const xiaScope=m.append.some(a=>a.row.name==="msgs-14396-classic"),manScope=m.append.some(a=>a.row.name==="msgs-3300-classic");
+ const xiaScope=m.append.some(a=>a.row.name==="msgs-14396-classic"),manScope=m.append.some(a=>a.row.name==="msgs-3300-classic"),sunScope=m.append.some(a=>a.row.name==="msgs-1532-classic");
  const oldStatus=[{operation:"chain",code:0},{operation:"release",code:1},{operation:"faceUp",code:2},{operation:"absorb",code:3},{operation:"jushou",code:4}],xiaStatus=[{operation:"xiaFlip",code:5},{operation:"xiaRestore",code:6}];
- if(xiaScope||manScope)assert.ok(Object.hasOwn(m,"statusExtension")&&m.statusExtension,"explicit status extension required");
+ if(xiaScope||manScope||sunScope)assert.ok(Object.hasOwn(m,"statusExtension")&&m.statusExtension,"explicit status extension required");
+ if(sunScope){assert.equal(m.scope,"i47-sun-liu");assert.equal(b.rows,47);assert.equal(m.registryImportPlacement,"file-start");assert.ok(m.append[0].profile.skillAliases,"exact Sun Liu skill alias required");}
  if(m.scope==="i44-cao-xiu-lou")assert.ok(!Object.hasOwn(m,"statusExtension")&&m.registryImportPlacement==="file-start","reviewed 44 scope retains status codes and exact file-start");
  if(m.scope==="i46-han"){
    assert.ok(!Object.hasOwn(m,"statusExtension")&&m.registryImportPlacement==="file-start"&&Object.hasOwn(m,"conversionEvidence"),"reviewed Han conversion evidence required, no status extension");
@@ -71,13 +81,17 @@ export function parseManifest(raw,trustedSha){
    assert.deepEqual(m.conversionEvidence.map(e=>e.path),["engine/kernel.ts","engine/game.ts","formal/OpenSha/Kernel.lean","formal/OpenSha/Extension.lean","formal/OpenSha/State.lean","engine/abilities/h4b-han.ts","engine/abilities/msgs-2731.ts","formal/OpenSha/Msgs2731.lean","tests/msgs-2731.test.ts","tools/verify-h4b-han.mjs","tools/verify.mjs"],"explicit conversion evidence paths");
  }else assert.ok(!Object.hasOwn(m,"conversionEvidence"),"Han only conversion evidence scope");
  if(Object.hasOwn(m,"statusExtension")){
-  const s=exact(m.statusExtension,["prior","added","evidence"],"status extension");
-  assert.ok(xiaScope!==manScope,"status shape must be exactly one reviewed extension");
+  const s=exact(m.statusExtension,sunScope?["prior","added","evidence","reserved"]:["prior","added","evidence"],"status extension");
+  assert.equal([xiaScope,manScope,sunScope].filter(Boolean).length,1,"status shape must be exactly one reviewed extension");
   if(manScope)assert.ok(m.baseline.active.includes("msgs-14396-classic"),"Man extension requires previous exact Mou Xia baseline");
-  assert.deepEqual(s.prior,manScope?[...oldStatus,...xiaStatus]:oldStatus,"old status codes immutable");
-  assert.deepEqual(s.added,manScope?[{operation:"manFlip",code:7}]:xiaStatus,"new exact status codes");
+  if(sunScope){
+    assert.ok(m.baseline.active.includes("msgs-3300-classic")&&m.baseline.active.includes("msgs-14396-classic"),"Sun Liu requires full previous status baseline");
+    assert.deepEqual(s.reserved,[{code:8,versionKey:"msgs-3338-classic"}],"Chen Qun 8 reserved, not enabled");
+  }
+  assert.deepEqual(s.prior,sunScope?[...oldStatus,...xiaStatus,{operation:"manFlip",code:7}]:manScope?[...oldStatus,...xiaStatus]:oldStatus,"old status codes immutable");
+  assert.deepEqual(s.added,sunScope?[{operation:"sunLiuFlip",code:9}]:manScope?[{operation:"manFlip",code:7}]:xiaStatus,"new exact status codes");
   assert.ok(Array.isArray(s.evidence));for(const e of s.evidence){exact(e,["path","blob"],"status evidence");matches(e.blob,oid,"status evidence blob");}
-  assert.deepEqual(s.evidence.map(e=>e.path),manScope?["engine/status.ts","formal/OpenSha/Status.lean","formal/OpenSha/Kernel.lean","engine/abilities/msgs-3300.ts","tests/msgs-3300.test.ts","tools/verify-h4a-man.mjs"]:["engine/status.ts","formal/OpenSha/Status.lean","formal/OpenSha/Kernel.lean","engine/abilities/h4b-xia-check.ts","tests/h4b-xia.test.ts","tools/verify-h4b-xia.mjs"],"explicit status evidence paths");
+  assert.deepEqual(s.evidence.map(e=>e.path),sunScope?["engine/status.ts","formal/OpenSha/Status.lean","formal/OpenSha/Kernel.lean","formal/OpenSha/State.lean","formal/OpenSha/Extension.lean","engine/kernel.ts","engine/game.ts","engine/abilities/pilot-contract.ts","engine/abilities/h4c-sun-liu-check.ts","engine/abilities/h4c-sun-liu.ts","engine/abilities/msgs-1532.ts","formal/OpenSha/Msgs1532.lean","tests/msgs-1532.test.ts","tools/verify-h4c-sun-liu.mjs","tools/verify.mjs"]:manScope?["engine/status.ts","formal/OpenSha/Status.lean","formal/OpenSha/Kernel.lean","engine/abilities/msgs-3300.ts","tests/msgs-3300.test.ts","tools/verify-h4a-man.mjs"]:["engine/status.ts","formal/OpenSha/Status.lean","formal/OpenSha/Kernel.lean","engine/abilities/h4b-xia-check.ts","tests/h4b-xia.test.ts","tools/verify-h4b-xia.mjs"],"explicit status evidence paths");
  }
  return m;
 }
@@ -111,7 +125,33 @@ export function checkManifest(raw,sha,readBaseline,readCandidate){
   try{assert.deepEqual(codes(readBaseline("engine/status.ts")),s.prior);assert.deepEqual(codes(readCandidate("engine/status.ts")),[...s.prior,...s.added]);}catch(e){fail("engine/status.ts",String(e.message));}
   for(const e of s.evidence){try{assert.equal(blob(readCandidate(e.path)),e.blob);}catch(err){fail(e.path,String(err.message));}}
   try{
-   if(s.added[0].operation==="manFlip"){
+   if(s.added[0].operation==="sunLiuFlip"){
+    const replace=(src,a,b)=>{assert.equal(src.split(a).length,2,"exact old/new anchor: "+a.slice(0,80));return src.replace(a,b);};
+    const kpath="formal/OpenSha/Kernel.lean",k=readCandidate(kpath),old=readBaseline(kpath),start=k.indexOf("def sunLiuOwner (s : Frame)"),end=k.indexOf("def statusMatches (rs : List Conversions.Receipt)");
+    assert.ok(start>=0&&end>start);let restored=k.slice(0,start)+k.slice(end);
+    restored=replace(restored," (man : Option Nat := none) (sun : Option Nat := none) :="," (man : Option Nat := none) :=");
+    restored=replace(restored,"    (q.edits.filter (·.kind == 9)).length == sun.isSome.toNat &&\n    (q.edits.filter (·.kind == 9)).all (fun e => sun == some e.value) &&\n","");
+    restored=replace(restored," (sunLiuFlip s c pair.1)","");restored=replace(restored," (sunLiuFlip s e.action pair.1)","");
+    const extra=" ∧ sunLiuMatches s e.next e.action = true";assert.equal(restored.split(extra).length,3);assert.equal(restored.replaceAll(extra,""),old,"prior entire formal Kernel including Han exact after isolating new Sun block and witnesses");
+    const stat=readCandidate("formal/OpenSha/Status.lean");
+    assert.equal(replace(stat,"  else if m.kind = 9 then some {s with faceDown := !s.faceDown}\n",""),readBaseline("formal/OpenSha/Status.lean"),"old status proof source unchanged, reserved8 never enabled");
+    assert.ok(!stat.includes("m.kind = 8"),"reserved8 absent from formal status operation");
+    const h=readCandidate("engine/status.ts");let rh=h;
+    for(const [a,b] of [['import {sunLiuFlip} from "./abilities/h4c-sun-liu-check.ts";\n',''],[', sunLiuFlip:9',''],['case "manFlip":case "sunLiuFlip":','case "manFlip":'],['    const sun=sunLiuFlip(s,c,i);\n    if(q.edits.filter(e=>e.kind===9).length!==Number(sun!==undefined))return false;\n',''],['      else if (kind === 9 && sun!==undefined && v===sun) faceDown = !faceDown;\n','']])rh=replace(rh,a,b);
+    assert.equal(rh,readBaseline("engine/status.ts"),"all old runtime status operations exact");
+    const ep="formal/OpenSha/Extension.lean";let ext=readCandidate(ep);
+    ext=replace(ext,'  have c : f.action.name ≠ "msgs-1532-classic/sk-1550" := by intro eq; rw [eq] at custom; exact Bool.noConfusion custom\n','');
+    ext=replace(ext,"      sameName,used,a,b,c] at ok","      sameName,used,a,b] at ok");
+    assert.equal(ext,readBaseline(ep),"old Han/Yizan receipt_origin and other Extension proofs exact");
+    const fp="formal/OpenSha/State.lean";assert.equal(replace(readCandidate(fp),"  sunLiuScraps : List Nat := []\n  sunLiuTargets : List Nat := []\n  sunLiuCards : List Nat := []\n",""),readBaseline(fp),"only three new explicit wire fields");
+    const native="engine/abilities/pilot-contract.ts",n=readCandidate(native);
+    assert.equal(replace(replace(n,'import {guizaoSkill,jiyuSkill as sunLiuJiyuSkill} from "./h4c-sun-liu-binding.ts";\n',''),",guizaoSkill,sunLiuJiyuSkill];","];"),readBaseline(native),"old Lou urgent-yu binding remains exact; alias only new Sun skill");
+    const vp="tools/verify.mjs",v=readBaseline(vp),line=v.match(/^for\(const driver of (\[.*\])\)$/m);assert.ok(line);assert.equal(readCandidate(vp),v.replace(line[0],"for(const driver of "+JSON.stringify([...JSON.parse(line[1]),"h4c-sun-liu"])+")"),"existing drivers exact new Sun driver added");
+    for(const path of ["formal/OpenSha/Pilot.lean","engine/abilities/lou-check.ts","tools/verify-lou.mjs","tools/verify-h4b-cao-xiu.mjs","tools/verify-h4b-han.mjs","tests/msgs-2731.test.ts","tools/verify-h4a-man.mjs","tools/verify-h4b-ren.mjs","tools/verify-h4b-xia.mjs","tests/h4b-xia.test.ts","engine/abilities/h4b-xia-check.ts"])assert.equal(readCandidate(path),readBaseline(path),"prior exact proof "+path);
+    const checker=readCandidate("engine/abilities/h4c-sun-liu-check.ts"),p=readCandidate("engine/kernel.ts"),d=readCandidate("tools/verify-h4c-sun-liu.mjs");
+    for(let i=0;i<=8;i++)assert.ok(d.includes('"wrong-code-'+i+'"'),"all legacy and reserved code mutations "+i);
+    for(const [src,needle] of [[checker,"export function sunLiuFlip"],[checker,"i===s.owner&&card!==undefined&&catalog[card][2]===0"],[checker,"same(ids,p.hand)"],[checker,"sunLiuMatches"],[k,"(q.edits.filter (·.kind == 9)).length == sun.isSome.toNat"],[k,"sun == some e.value"],[k,"def sunLiuMatches"],[p,"sunLiuScraps:g.players[g.turn.seat]?.general?.versionKey"],[p,"sunLiuTargets:sunLiuTarget"],[p,"sunLiuCards:sunLiuPay"],[p,"requireRule(sunLiuMatches"],[p,"supplyCard:supply===undefined?0:supply+1"],[p,"louPending:g.lou14393??[]"],[d,'"wrong-owner"'],[d,'"wrong-card"'],[d,'"missing-flip"']])assert.ok(src.includes(needle),needle);
+   }else if(s.added[0].operation==="manFlip"){
     const k=readCandidate("formal/OpenSha/Kernel.lean"),h=readCandidate("engine/status.ts"),t=readCandidate("tests/msgs-3300.test.ts"),d=readCandidate("tools/verify-h4a-man.mjs"),stat=readCandidate("formal/OpenSha/Status.lean"),runtime=readCandidate("engine/abilities/msgs-3300.ts");
     for(const [text,needle] of [[k,"(q.edits.filter (·.kind == 4)).length == ren.toNat"],[k,"(q.edits.filter (·.kind == 5)).length == flip.toNat"],[k,"(q.edits.filter (·.kind == 6)).length == restore.toNat"],[k,"(q.edits.filter (·.kind == 7)).length == man.isSome.toNat"],[k,"man == some e.value"],[k,'s.generals[s.owner]? == some "msgs-3300-classic"'],[h,"q.edits.filter(e=>e.kind===7).length!==Number(man)"],[h,"kind === 7 && man && v === s.owner"],[h,'s.flags.includes("msgs-3300-classic/sk-3301")'],[stat,"m.kind = 7"],[runtime,'statusChange(g,p,"manFlip",w.actor)'],[t,"{kind:7,value:0}"],[d,'[4,5,6].map(kind=>["wrong-code-"+kind'],[d,'"wrong-source"']])assert.ok(text.includes(needle),needle);
     for(const path of ["tools/verify-h4b-ren.mjs","tools/verify-h4b-xia.mjs","tests/h4b-xia.test.ts","engine/abilities/h4b-xia-check.ts"])assert.equal(readCandidate(path),readBaseline(path),"prior exact Ren/Xia evidence unchanged "+path);
@@ -123,7 +163,7 @@ export function checkManifest(raw,sha,readBaseline,readCandidate){
    assert.equal(readCandidate("tools/verify-h4b-ren.mjs"),readBaseline("tools/verify-h4b-ren.mjs"),"old actual Ren driver unchanged");
    }
   }catch(e){fail("status-evidence",String(e.message));}
-  report.statusExtension={prior:s.prior,added:s.added,evidence:s.evidence};
+  report.statusExtension={prior:s.prior,added:s.added,evidence:s.evidence,...(s.reserved?{reserved:s.reserved}:{})};
  }
  if(m.scope==="i44-cao-xiu-lou"){
    const paths=["engine/status.ts","formal/OpenSha/Status.lean","formal/OpenSha/Kernel.lean","tools/verify-h4a-man.mjs","tests/msgs-3300.test.ts","tools/verify-h4b-ren.mjs","tools/verify-h4b-xia.mjs","tests/h4b-xia.test.ts","engine/abilities/h4b-xia-check.ts"];

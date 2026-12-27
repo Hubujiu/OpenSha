@@ -184,3 +184,26 @@ test("Han exact scope requires conversion evidence, rejects old Yizan/Qing/statu
  const gen="engine/generated.ts",wrong=p=>{const s=hanFixed(p);if(p!==gen)return s;const rows=roster(s),a=structuredClone(rows);a[45].hp=4;return s.replace("export const pilotRoster = "+JSON.stringify(rows)+" as const;","export const pilotRoster = "+JSON.stringify(a)+" as const;");};
  const r=checkManifest(hanFixedRaw,hanFixedTrusted,verified46,wrong);assert.equal(r.passed,false);has(r,"old37-roster-prefix-changed");
 });
+
+const sunLiuRaw=readFileSync(new URL("./manifests/i47-sun-liu.json",import.meta.url));
+const sunLiuTrusted="3c8ec4fcca8f195beee133793357934fa80461f07081c73f93accd01c08ddbac",sunLiuHead="1235e4b77ed5e6e00ac79dea56c1b2a819514802",verified47=p=>gitRead(root,hanFixedHead,p),sunLiu=p=>gitRead(root,sunLiuHead,p);
+test("actual verified47 to Sun Liu exact alias and status9 with reserved8, all old Han proof source reconstructible",()=>{
+ const r=runManifest(root,sunLiuRaw,sunLiuTrusted,sunLiuHead,sunLiuHead);
+ assert.equal(r.passed,true,JSON.stringify(r.errors));assert.equal(r.baselineRows,47);assert.equal(r.expectedRows,48);
+ assert.equal(r.producerBindings[0].observedBlob,"0a85041c3af85dfaa32e8c7abd4eed3c84ae3d85");
+ assert.deepEqual(r.statusExtension.reserved,[{code:8,versionKey:"msgs-3338-classic"}]);
+ assert.deepEqual(r.statusExtension.added,[{operation:"sunLiuFlip",code:9}]);assert.equal(r.statusExtension.evidence.length,15);
+ console.log(JSON.stringify({case:"manifest-48-sun-liu-real",report:r}));
+});
+test("Sun Liu explicit alias and status9 cannot use reserved8, old status or alter existing Han/Lou evidence",()=>{
+ let m=JSON.parse(sunLiuRaw);m.statusExtension.added[0].code=8;let b=bytes(m);assert.throws(()=>parseManifest(b,hash(b)),/new exact status codes/);
+ m=JSON.parse(sunLiuRaw);m.statusExtension.reserved[0].code=9;b=bytes(m);assert.throws(()=>parseManifest(b,hash(b)),/8 reserved/);
+ m=JSON.parse(sunLiuRaw);m.statusExtension.prior[6].code=8;b=bytes(m);assert.throws(()=>parseManifest(b,hash(b)),/old status codes immutable/);
+ m=JSON.parse(sunLiuRaw);delete m.append[0].profile.skillAliases;b=bytes(m);assert.throws(()=>parseManifest(b,hash(b)),/distinct binding import identifiers|alias required/);
+ m=JSON.parse(sunLiuRaw);m.append[0].profile.skillAliases[0].alias="jiyuSkill";b=bytes(m);assert.throws(()=>parseManifest(b,hash(b)),/exact Sun Liu skill alias/);
+ for(const [path,change] of [["engine/status.ts",s=>s.replace("sunLiuFlip:9","sunLiuFlip:8")],["formal/OpenSha/Kernel.lean",s=>s.replace("supplyTargetsMatch s e = true","true")],["engine/abilities/pilot-contract.ts",s=>s.replace("jiyuSkill as sunLiuJiyuSkill","jiyuSkill")],["tools/verify-h4b-han.mjs",s=>s+"\n// drift"],["tools/verify-h4c-sun-liu.mjs",s=>s.replace("wrong-code-8","wrong-code-omit")]]){
+   const wrong=p=>p===path?change(sunLiu(p)):sunLiu(p),r=checkManifest(sunLiuRaw,sunLiuTrusted,verified47,wrong);assert.equal(r.passed,false);has(r,"status-extension-mismatch");
+ }
+ const gen="engine/generated.ts",wrongOld=p=>{const s=sunLiu(p);if(p!==gen)return s;const rows=roster(s),a=structuredClone(rows);a[46].hp=3;return s.replace("export const pilotRoster = "+JSON.stringify(rows)+" as const;","export const pilotRoster = "+JSON.stringify(a)+" as const;");};
+ const r=checkManifest(sunLiuRaw,sunLiuTrusted,verified47,wrongOld);assert.equal(r.passed,false);has(r,"old37-roster-prefix-changed");
+});
