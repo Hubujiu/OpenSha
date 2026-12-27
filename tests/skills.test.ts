@@ -11,7 +11,7 @@ const bySeat = (g:Game,s:number) => {
   return choose(g,g.prompt.options.findIndex(o=>o.target===s));
 };
 
-test("护驾 takes priority over 八卦阵 and resumes the armor after an ally passes", () => {
+test("[hujia] 护驾 takes priority over 八卦阵 and resumes the armor after an ally passes", () => {
   let g = setup([["闪"],["杀"],["闪"]]);
   hero(g,0,"曹操"); hero(g,2,"郭嘉"); equip(g,0,"八卦阵");
   g = play(end(g),"杀",0);
@@ -39,7 +39,7 @@ test("an assisting 魏 ally may use their own 八卦阵 without spending a hand 
   expect(g.discardPile).toHaveLength(2);
 });
 
-test("激将 uses an ally's real fire slash for armor, linking, damage source and 奸雄", () => {
+test("[jijiang] 激将 uses an ally's real fire slash for armor, linking, damage source and 奸雄", () => {
   let g=setup([[],[],["火杀"]]);
   hero(g,0,"刘备"); hero(g,1,"曹操"); hero(g,2,"张飞");
   equip(g,1,"藤甲");
@@ -55,7 +55,7 @@ test("激将 uses an ally's real fire slash for armor, linking, damage source an
   expect(g.turn.attacks).toBe(1);
 });
 
-test("突袭 replaces the normal draw and keeps the stolen hand faces private", () => {
+test("[tuxi] 突袭 replaces the normal draw and keeps the stolen hand faces private", () => {
   let g=setup([["桃"],[],["酒"]]);
   hero(g,1,"张辽");
   const ids=[g.players[0].hand[0],g.players[2].hand[0]];
@@ -66,7 +66,7 @@ test("突袭 replaces the normal draw and keeps the stolen hand faces private", 
   expect(perspective(g,0).events.filter(e=>e.type==="take").every(e=>"card" in e && e.card===null)).toBe(true);
 });
 
-test("反馈 cannot take a delay; 刚烈 can discard two or deal one after a non-heart judgement", () => {
+test("[fankui] 反馈 cannot take a delay; [ganglie] 刚烈 can discard two or deal one after a non-heart judgement", () => {
   let g=setup([["杀","酒"]]);
   hero(g,1,"司马懿");
   g.players[0].delays.push({card:take(g,"乐不思蜀"),source:3});
@@ -87,7 +87,7 @@ test("反馈 cannot take a delay; 刚烈 can discard two or deal one after a non
   expect(g.players[0].hp).toBe(5);
 });
 
-test("洛神 stops on red, 观星 privately orders the next draw with no hidden hands exposed", () => {
+test("[luoshen] 洛神 stops on red, [guanxing] 观星 privately orders the next draw with no hidden hands exposed", () => {
   let g=setup([]);
   hero(g,1,"甄姬");
   const red=take(g,"桃"),black=take(g,"杀","♠");
@@ -109,7 +109,7 @@ test("洛神 stops on red, 观星 privately orders the next draw with no hidden 
   expect(g.resolving).toHaveLength(0);
 });
 
-test("反间 transfers a random card, with damage only for a wrong suit", () => {
+test("[fanjian] 反间 transfers a random card, with damage only for a wrong suit", () => {
   let g=setup([["杀"]]);
   hero(g,0,"周瑜");
   g=choose(bySeat(activate(g,"反间"),1));
@@ -121,7 +121,7 @@ test("反间 transfers a random card, with damage only for a wrong suit", () => 
   expect(g.players[0].hand.length).toBe(0);
 });
 
-test("仁德 with two cards transfers both and heals once without publishing their faces", () => {
+test("[rende] 仁德 with two cards transfers both and heals once without publishing their faces", () => {
   let g=setup([["杀","闪"]]);
   hero(g,0,"刘备");
   g.players[0].hp=3;
@@ -133,7 +133,7 @@ test("仁德 with two cards transfers both and heals once without publishing the
   expect(g.events.some(e=>e.type==="reveal" || e.type==="discard")).toBe(false);
 });
 
-test("铁骑 red prevents evasion and a 桃 from another 吴 player triggers 救援", () => {
+test("[tieji] 铁骑 red prevents evasion and a 桃 from another 吴 player triggers [jiuyuan] 救援", () => {
   let g=setup([["杀"],["闪"]]);
   hero(g,0,"马超");
   g.drawPile.push(take(g,"桃"));
@@ -147,7 +147,7 @@ test("铁骑 red prevents evasion and a 桃 from another 吴 player triggers 救
   expect(g.players[0].hp).toBe(2);
 });
 
-test("空城, 谦逊 and 龙胆 enforce targetability and response conversions", () => {
+test("[kongcheng] 空城, [qianxun] 谦逊 and [longdan] 龙胆 enforce targetability and response conversions", () => {
   let g=setup([["杀","决斗","乐不思蜀","顺手牵羊"],[],[],[],["桃"]]);
   hero(g,1,"诸葛亮"); hero(g,4,"陆逊");
   expect(can(g,"杀",1)).toBe(false);
@@ -161,7 +161,7 @@ test("空城, 谦逊 and 龙胆 enforce targetability and response conversions",
   expect(g.discardPile.length).toBe(2);
 });
 
-test("反馈 after self damage can reclaim equipment, never the same hand", () => {
+test("[fankui] 反馈 after self damage can reclaim equipment, never the same hand", () => {
   for (const armed of [false,true]) {
     let g = setup([["火攻","杀","杀"]]);
     hero(g,0,"司马懿");

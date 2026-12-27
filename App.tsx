@@ -1,14 +1,16 @@
 import { Image, View, Storage, batch, computed, effect, mount, safeArea, signal, windowSize } from "nsh";
 import type { Match } from "./engine/match.ts";
+import { LegacyCourtPenalty } from "./engine/contest/types.ts";
 import type { Action } from "./engine/model.ts";
 import { perspective } from "./engine/view.ts";
-import { localDecision, layoutName, layouts, load, SAVE_KEY, saveQueue, serialize, startTable } from "./ui/session.ts";
+import { localDecision, layoutIndex,layoutName, layouts, load, SAVE_KEY, saveQueue, serialize, startTable } from "./ui/session.ts";
 import { board } from "./ui/board.tsx";
 import type { Panel } from "./ui/board.tsx";
 import { empty } from "./ui/selection.ts";
-import { draft, lobby, replacement } from "./ui/setup.tsx";
+import { callBid,draft, lobby, replacement } from "./ui/setup.tsx";
 import { endgame } from "./ui/endgame.ts";
 import { media } from "./ui/media.ts";
+import { button } from "./ui/pieces.tsx";
 import { gallery } from "./ui/gallery.tsx";
 import { heroCue, moveCue } from "./ui/feedback.ts";
 import table from "./art/ui/table.webp";
@@ -20,7 +22,7 @@ function App() {
   const fx = media();
   const book = gallery(fx);
   const pressed = signal(false);
-  const screen = signal<"title" | "lobby" | "replace" | "table" | "gallery">("title");
+  const screen = signal<"title" | "lobby" | "replace" | "bid" | "table" | "gallery">("title");
   const match = signal<Match | null>(null);
   const saved = signal<Match | null>(null);
   const mode = signal(1);
@@ -28,29 +30,43 @@ function App() {
   const panel = signal<Panel>(null);
   const fast = signal(false);
   const practice = signal(false);
+  // An unreadable slot still needs overwrite consent. Only saved() can be resumed.
+  const unreadable = signal("");
   const notice = signal("");
   const fault = signal("");
-  const save = saveQueue(text => text == null ? Storage.removeItem(SAVE_KEY) : Storage.setItem(SAVE_KEY, text), notice.set);
+  const save = saveQueue(async text => {
+    if (text === null) {
+      // If every write failed, ending the new match must not erase the old one.
+      if (!unreadable()) await Storage.removeItem(SAVE_KEY);
+    } else {
+      await Storage.setItem(SAVE_KEY, text);
+      unreadable.set("");
+    }
+  }, notice.set);
   let loaded = false;
   const view = computed(() => {
     const m = match();
     return m ? perspective(m.state, 0) : null;
   });
   async function launch() {
+    fx.score();
     if (pressed()) return;
     if (loaded) { screen.set("lobby"); return; }
     pressed.set(true);
+    let text: string | null = null;
     try {
-      const text = await Storage.getItem(SAVE_KEY);
-      if (text) {
+      text = await Storage.getItem(SAVE_KEY);
+      if (text !== null) {
         const current = load(text);
         if (current.state.result === null && !current.state.draft) {
           saved.set(current);
-          mode.set(layouts.findIndex(l => l.id === current.state.scenario.id));
+          mode.set(layoutIndex(current.state.scenario));
         }
       }
-    } catch {
-      notice.set("无法读取上局，仍可开始新局。");
+    } catch (error) {
+      unreadable.set(text === null ? "无法确认本机存档状态。" : error instanceof LegacyCourtPenalty
+        ? "旧版明忠存档包含已取消的误伤惩罚，无法原样恢复。"
+        : "无法读取上局存档。");
     } finally {
       loaded = true;
       pressed.set(false);
@@ -59,6 +75,7 @@ function App() {
   }
   function change(next: Match) {
     batch(() => {
+      fx.battle(!next.state.draft);
       selection.set(empty);
       panel.set(null);
       fault.set("");
@@ -86,6 +103,7 @@ function App() {
   function exit() {
     fx.quiet();
     batch(() => {
+      fx.battle(false);
       screen.set("lobby");
       practice.set(false);
       fast.set(false);
@@ -139,21 +157,27 @@ function App() {
     const w = size.width - inset.left - inset.right, h = size.height - inset.top - inset.bottom;
     const previous = saved();
     const v = view();
-    const begin = () => change(startTable(mode(), Date.now() >>> 0));
+    const deal = (opening=0) => change(startTable(mode(), Date.now() >>> 0,opening));
+    const begin = () => layouts[mode()].contest==="auction" ? screen.set("bid") : deal();
     const saveLabel = previous
-      ? layoutName(layouts.findIndex(l => l.id === previous.state.scenario.id)) + "局 · 第 " + previous.state.turn.round + " 轮" : "";
+      ? layoutName(layoutIndex(previous.state.scenario)) + "局 · 第 " + previous.state.turn.round + " 轮" : "";
     if (screen() === "title") return <>
       <Image src={title} class="absolute object-contain" style={placement(true)} />
+      <View class="absolute flex-row" style={{right:16,top:14,gap:8}}>
+        {button("title-music",fx.music()?"配乐开":"配乐关",fx.toggleMusic,false,fx.sound(),true)}
+        {button("title-mute",fx.sound()?"声音开":"静音",fx.toggleSound,false,true,true)}
+      </View>
       <View role="button" accessibilityLabel="启动游戏" onPress={launch}
         class="absolute active:opacity-75" style={placement(false)}>
         <Image src={start} class="w-full h-full object-contain" />
       </View>
     </>;
     if (screen() === "gallery") return book.page(w,h,exit);
+    if (screen() === "bid")return callBid(w,deal,()=>screen.set("lobby"));
     if (screen() === "replace") return replacement(w, saveLabel, begin, () => screen.set("lobby"));
     if (screen() === "lobby" || !v) return lobby(w, h, mode(), mode.set,
-      () => previous ? screen.set("replace") : begin(), () => screen.set("title"), saveLabel,
-      () => { if (previous) change(previous); }, notice(),
+      () => previous || unreadable() ? screen.set("replace") : begin(), () => screen.set("title"), saveLabel,
+      () => { if (previous) change(previous); }, notice() || unreadable(),
       () => batch(()=>{screen.set("gallery");book.open()}), trial);
     if (v.prompt?.kind === "draft") return draft(v,w,h,i => send(v.actions[i]),exit,fault());
     return board(v,w,h,selection(),panel(),{
@@ -162,7 +186,7 @@ function App() {
         else if(s.targets.length!==selection().targets.length)fx.listen("place",1.25,.24);
         selection.set(s);
       }, open: panel.set, exit,
-      notice:[fault(),notice()].filter(Boolean).join(" "), fast: fast(),
+      notice:[fault(),practice() ? "" : notice()].filter(Boolean).join(" "), fast: fast(),
       auto: () => batch(() => { fx.quiet(); fast.set(!fast()); selection.set(empty); panel.set(null); }),
     });
   }

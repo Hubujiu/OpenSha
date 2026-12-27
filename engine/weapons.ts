@@ -1,6 +1,7 @@
 import type { Attack, Effect, Game, Option } from "./model.ts";
+import { cost } from "./abilities/payment.ts";
 import { ask } from "./responses.ts";
-import { assistants, distance, has, item, reach, responses } from "./rules.ts";
+import { assistants, distance, has, item, attackRange, responses, publicName } from "./rules.ts";
 import { zoneOptions } from "./use.ts";
 import { def, pick } from "./zones.ts";
 
@@ -9,8 +10,8 @@ export function silver(g: Game, actor: number) {
   if (card == null || item(g, p, "weapon") !== "银月枪") return;
   const options: Option[] = [];
   for (const t of g.players) {
-    if (t === p || t.life !== "alive" || distance(g,actor,t.seat) > reach(g.scenario,p)) continue;
-    options.push({ label: t.general?.name ?? (t.seat + 1) + " 号", target: t.seat, priority: 1, steps: [
+    if (t === p || t.life !== "alive" || distance(g,actor,t.seat) > attackRange(g,p)) continue;
+    options.push({ label: publicName(t), target: t.seat, priority: 1, steps: [
       { kind: "logSkill", actor, name: "银月枪" },
       { kind: "attack", source: actor, target: t.seat, card, damage: 1, nature: "normal" },
     ] });
@@ -56,7 +57,8 @@ export function hit(g: Game, a: Attack) {
   const e = def(g, a).effect;
   const weapon = e.kind === "attack" && e.aim === "other" ? item(g, p, "weapon") : "";
   const harm: Effect = { kind: "damage", source, target, nature: a.nature, damage: a.damage,
-    spread: true, ignoreArmor: a.ignoreArmor, card: a.card, materials: a.materials };
+    spread: true, ignoreArmor: a.ignoreArmor, card: a.card, materials: a.materials,
+    slash:e.kind==="attack" && e.aim==="other" };
   if (weapon === "寒冰剑" && (t.hand.length || Object.keys(t.equipment).length)) {
     pick(g, source, "寒冰剑", [
       { label: "防止伤害，弃对方两张牌", steps: [{ kind: "ice", source, target, left: 2 }] },
@@ -104,7 +106,7 @@ export function miss(g: Game, a: Attack) {
     for (let i = 0; i < ids.length; i++) for (const j of ids.slice(i + 1)) {
       const x = ids[i];
       options.push({ label: g.scenario.cards[x].name + "＋" + g.scenario.cards[j].name, priority: a.damage - 1,
-        steps: [{ kind: "discard", actor: source, card: x }, { kind: "discard", actor: source, card: j },
+        steps: [cost(source, weapon, [x, j]),
           { kind: "hit", attack: a }] });
     }
   }

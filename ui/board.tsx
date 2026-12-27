@@ -2,7 +2,6 @@ import { Scroll, Text, View } from "nsh";
 import { isBlack, pip } from "../engine/cards.ts";
 import type { Action } from "../engine/model.ts";
 import { phases, phaseName } from "../engine/model.ts";
-import { handLimit, reach } from "../engine/rules.ts";
 import type { Perspective, VisiblePlayer } from "../engine/view.ts";
 import { def } from "../engine/zones.ts";
 import { describe, instruction, message, objective, skills, who } from "./labels.ts";
@@ -12,8 +11,11 @@ import { cardCue, heroCue, shownPlay } from "./feedback.ts";
 import type { Media } from "./media.ts";
 import { empty, selection, usesCard } from "./selection.ts";
 import type { Selection } from "./selection.ts";
+import { crest,counter,mission,outcome } from "./contest.ts";
+import { forms } from "../standard/contest.ts";
+import { battlefield } from "./battlefield.tsx";
 
-export type Panel = "log" | "pile" | "menu" | "variant" | number | null;
+export type Panel = "log" | "pile" | "menu" | "variant" | "map" | number | null;
 export interface Controls {
   media: Media;
   practice: boolean;
@@ -29,13 +31,14 @@ export interface Controls {
 
 function status(v: Perspective, p: VisiblePlayer) {
   const list = [];
+  if(v.contest?.entering[p.seat]) return "待接阵";
   if (p.life === "dead") return "阵亡";
   if (p.life === "dying") return "濒死";
   if (p.linked) list.push("横置");
   if (p.faceDown) list.push("翻面");
   if (v.turn.seat === p.seat && v.turn.wine) list.push("酒");
   for (const d of p.delays) list.push(def(v,d).name[0]);
-  if (p.equipment.weapon != null) list.push("武" + reach(v.scenario,p));
+  if (p.equipment.weapon != null) list.push("武" + p.range);
   if (p.equipment.armor != null) list.push(v.scenario.cards[p.equipment.armor].name.slice(0,2));
   if (p.equipment.defensive != null) list.push("+马");
   if (p.equipment.offensive != null) list.push("−马");
@@ -56,6 +59,8 @@ export function board(v: Perspective, width: number, height: number, s: Selectio
   const short = height < 535;
   const compact = narrow || short;
   const self = v.players[0];
+  const c=v.contest;
+  const goal=c?mission(v):self.role+" · "+objective[self.role!];
   const q = v.prompt;
   const human = q?.actor === 0 && !ctl.fast;
   const { variants, actions, confirm, available, toggle } = selection(v, s);
@@ -72,7 +77,7 @@ export function board(v: Perspective, width: number, height: number, s: Selectio
   const cardW = Math.round(cardH*.7);
   const rivals=v.players.slice(1).filter(p=>!ctl.practice || p.life!=="dead");
   const count = Math.max(1,rivals.length);
-  const headsUp=ctl.practice && width>=640;
+  const headsUp=(ctl.practice || v.players.length===2) && width>=640;
   const cols = narrow && count>4 && !short ? Math.ceil(count/2) : count;
   const rows = Math.ceil(count/cols);
   const gap = narrow ? 5 : short ? 10 : Math.min(26,Math.round(width*.016));
@@ -97,7 +102,7 @@ export function board(v: Perspective, width: number, height: number, s: Selectio
     : needsSecond ? "再选择" + who(v,s.targets[0]) + "出杀的目标"
     : (requiresTarget ? (s.targets.length ? s.targets.map(t => who(v,t)).join("、") : "请选择目标") + "  ·  " : "") + variantLabel(v,useAction,s.card);
   const help = effective ? describe(effective)
-    : q?.kind === "play" && human ? "手牌上限 " + handLimit(self) + "   ·   攻击范围 " + reach(v.scenario, self) + "   ·   本阶段已用杀 " + v.turn.attacks
+    : q?.kind === "play" && human ? "手牌上限 " + self.limit + "   ·   攻击范围 " + self.range + "   ·   本阶段已用杀 " + v.turn.attacks
     : human ? "手牌 " + self.handSize + "   ·   体力 " + self.hp + "/" + self.maxHp
     : ctl.fast ? "正在托管，点击接管恢复操作" : self.life === "dead" ? "你已阵亡，正在观战" : "点击武将可查看技能与装备";
 
@@ -106,8 +111,9 @@ export function board(v: Perspective, width: number, height: number, s: Selectio
     const can = human && available(p.seat);
     const size = local ? playerWidth : artW, tall = local ? playerH : artH;
     const slim = size < 86;
-    const sigil = p.role ?? (p.seat+1) + "号";
-    const label = p.general!.name;
+    const sigil = crest(v,p);
+    const label = p.general?.name ?? (p.seat+1)+"号暗将";
+    const extra=counter(v,p);
     const badge = status(v,p);
     const color = chosen ? "#ffdf6f" : active ? "#8bffb2" : can ? "#7deade" : "#c59458";
     const aura = chosen ? "#ffb332bc" : active ? "#43ec80bd" : can ? "#4fd8d494" : "#060000ba";
@@ -124,23 +130,33 @@ export function board(v: Perspective, width: number, height: number, s: Selectio
     return <View testID={"seat-" + p.seat} role="button" accessibilityLabel={label}
       onPress={() => {
         if(can) ctl.select(toggle(p.seat));
-        else { ctl.media.show({...heroCue(p.general!),seat:p.seat},1150); ctl.open(p.seat); }
+        else { if(p.general)ctl.media.show({...heroCue(p.general),seat:p.seat},1150); ctl.open(p.seat); }
       }}
       class="active:opacity-80"
       style={{ width:size, height:tall, borderRadius:6, opacity:p.life==="dead"?.52:1,
         boxShadow: "0 3px "+(active||chosen?17:can?11:7)+"px "+aura,
         transform:hit ? [{ translateX:ctl.media.pulse.interpolate({inputRange:[0,.05,.12,.19,.25,1],outputRange:[0,-5,4,-2,0,0]}) }]:[] }}>
-      {portrait(p.general!,size,tall,true)}
+      {p.general ? portrait(p.general,size,tall,true) :
+        <View class="items-center justify-center" style={{width:size,height:tall,borderRadius:5,
+          backgroundImage:"linear-gradient(145deg,#534738,#191f22)"}}>
+          <Text style={{fontFamily:brush,fontSize:Math.max(18,size*.34),color:"#d0bd96"}}>隐</Text>
+        </View>}
       <View class="absolute inset-0" style={{ borderRadius:6,
         backgroundImage:"linear-gradient(180deg,#10040500 48%,#0e070815 67%,#160a08d9 100%)" }}/>
       {(entry||hit)&&play&&flourish(ctl.media,hit?"fire":play.accent)}
       <View class="absolute" style={{ right:3,top:4,borderRadius:4,paddingHorizontal:slim?2:4,paddingVertical:1,
         borderColor:p.role?"#f4ce8c":"#b79966b0",borderWidth:1,
-        backgroundColor: p.role==="主公"?"#a52b1aec":p.role?"#4e2618ef":"#191212c7" }}>
+        backgroundColor:p.role==="主公"?"#a52b1aec":c && p.team>=0 ?
+          ["#9a381fee","#284964f0","#49643cef","#5a416aef","#524524ee","#59322dee"][p.team] :
+          p.role?"#4e2618ef":"#191212c7" }}>
         <Text style={{color:ivory,fontSize:slim?10:size<121?12:14,fontWeight:600}}>{sigil}</Text>
       </View>
+      {extra!=="" && <View class="absolute" style={{right:3,top:slim?22:29,paddingHorizontal:3,
+        borderRadius:3,backgroundColor:"#170f0ce6"}}>
+        <Text style={{color:"#ffe1a0",fontSize:slim?10:13}}>{extra}</Text>
+      </View>}
       <View class="absolute" style={{bottom:band+1,left:3,padding:1,borderRadius:8,backgroundColor:"#130d0b86"}}>
-        {hp(p.hp,p.maxHp,true,true,gem)}
+        {p.maxHp>6 ? <Text style={{color:ivory,fontSize:slim?11:14}}>{p.hp+"/"+p.maxHp}</Text>:hp(p.hp,p.maxHp,true,true,gem)}
       </View>
       <View class="absolute flex-row items-center" style={{bottom:1,left:2,right:2,height:band,gap:2}}>
         <View class="items-center justify-center" style={{height:band-2,minWidth:band+3,paddingHorizontal:3,
@@ -225,9 +241,9 @@ export function board(v: Perspective, width: number, height: number, s: Selectio
     if (sheet === null && !pick && v.result === null) return null;
     const close = () => ctl.open(null);
     const inspect = typeof sheet === "number" ? v.players[sheet] : null;
-    const heading = sheet === "menu" ? (ctl.practice?"双人残局":"本地身份局") : sheet === "log" ? "对局记录" : sheet === "pile" ? "弃牌堆" : sheet === "variant" ? "选择用法"
-      : inspect ? inspect.general!.name + " · " + (inspect.role ?? "身份未知")
-      : pick ? q.title : (v.winners.includes(0) ? "胜利" : "败北") + "  ·  " + v.result + "获胜";
+    const heading = sheet === "menu" ? (ctl.practice?"双人残局":c?forms[c.key][0]:"本地身份局") : sheet === "log" ? "对局记录" : sheet === "pile" ? "弃牌堆" : sheet === "variant" ? "选择用法"
+      : sheet==="map" ? "战场阵图" : inspect ? (inspect.general?.name??"暗将") + " · " + (c?crest(v,inspect):inspect.role ?? "身份未知")
+      : pick ? q.title : v.result==="draw"?"平局":(v.winners.includes(0) ? "胜利" : "败北") + "  ·  " + outcome(v);
     const log = sheet === "log";
     return <View class="absolute inset-0 items-center justify-center" style={{ backgroundColor: "#050808ba", zIndex: 1010 }}>
       <View style={{ ...panel, padding: compact ? 14 : 24, gap: 12, width: Math.min(width - 24, 520),
@@ -236,12 +252,14 @@ export function board(v: Perspective, width: number, height: number, s: Selectio
           <Text style={{ color: gold, fontFamily: brush, fontSize: compact ? 23 : 30, flexShrink: 1 }}>{heading}</Text>
           {log && button("pile","弃牌 " + v.discarded,() => ctl.open("pile"),false,true,true)}
           {sheet === "pile" && button("history","记录",() => ctl.open("log"),false,true,true)}
+          {pick && sheet===null && button("prompt-menu","菜单",()=>ctl.open("menu"),false,true,true)}
           {sheet !== null && button("close","关闭",close,false,true,true)}
         </View>
         <Scroll testID="dialog-scroll" style={{ flexShrink: 1, maxHeight: height - 126 }}>
           <View style={{ gap: 9, padding: 3 }}>
             {log ? [...v.events].reverse().filter(e => e.turn > 0).map(e =>
               <Text style={{ color: e.type === "turn" ? gold : ivory, fontSize: 15 }}>{"第" + e.turn + "回合  ·  " + message(v,e)}</Text>)
+            : sheet==="map" ? battlefield(v,Math.min(width-72,462),height-138)
             : sheet === "pile" ? <>
               {!v.discarded && <Text style={{color:soft}}>还没有弃牌</Text>}
               {[...v.discardPile].reverse().map((id,i) => {
@@ -254,11 +272,17 @@ export function board(v: Perspective, width: number, height: number, s: Selectio
                 </View>;
               })}
             </> : sheet === "menu" ? <>
-              <Text style={{ color: ivory, fontSize: 16 }}>{self.role + " · " + objective[self.role!]}</Text>
+              <Text style={{ color: ivory, fontSize: 16,lineHeight:23 }}>{goal}</Text>
+              {!!c?.bench.length && <Text style={{color:gold,fontSize:15}}>{"我的后备 · "+c.bench.map(h=>h.name).join("、")}</Text>}
+              {c?.key==="surge" && <Text style={{color:gold,fontSize:15}}>{"累计伤害 "+c.damage+"   已完成 "+c.stage+"/2"}</Text>}
               <Text style={{ color: soft, fontSize: 14 }}>{"牌堆 " + v.remaining + "  ·  弃牌 " + v.discarded + "  ·  第 " + v.turn.round + " 轮"}</Text>
               <View class="flex-row items-center" style={{gap:9}}>
-                <View class="flex-1">{button("mute",ctl.media.sound()?"音效开":"静音",ctl.media.toggleSound,false,true,true)}</View>
+                <View class="flex-1">{button("mute",ctl.media.sound()?"声音开":"静音",ctl.media.toggleSound,false,true,true)}</View>
                 <View class="flex-1">{button("motion",ctl.media.motion()?"动效开":"动效关",ctl.media.toggleMotion,false,true,true)}</View>
+              </View>
+              <View class="flex-row items-center" style={{gap:9}}>
+                <View class="flex-1">{button("music",ctl.media.music()?"配乐开":"配乐关",ctl.media.toggleMusic,false,ctl.media.sound(),true)}</View>
+                <View class="flex-1">{button("voice",ctl.media.voice()?"报牌开":"报牌关",ctl.media.toggleVoice,false,ctl.media.sound(),true)}</View>
               </View>
               {button("log-menu","对局记录",() => ctl.open("log"))}
               {button("toggle-auto",ctl.fast ? "接管对局" : "开启托管",ctl.auto)}
@@ -267,16 +291,18 @@ export function board(v: Perspective, width: number, height: number, s: Selectio
               {button("exit",ctl.practice?"退出残局":ctl.notice?"返回人数选择":"保存并返回",ctl.exit,true)}
               {ctl.notice !== "" && <Text style={{ color: "#ff9271" }}>{ctl.notice}</Text>}
             </> : inspect ? <>
-              <View class="items-center">
+              {inspect.general && <View class="items-center">
                 <View role="button" accessibilityLabel="武将动效" testID="replay-hero"
                   onPress={()=>ctl.media.show({...heroCue(inspect.general!),seat:inspect.seat},1150)}
                   style={{borderWidth:1,borderColor:gold,borderRadius:6,overflow:"hidden"}}>
                   {portrait(inspect.general!,compact?112:164,compact?168:246,true)}
                   {flourish(ctl.media,heroCue(inspect.general!).accent,true)}
                 </View>
-              </View>
-              <Text style={{ color: ivory, fontSize: 15 }}>{"体力 " + inspect.hp + "/" + inspect.maxHp + "   手牌 " + inspect.handSize + "   距离 " + inspect.distance + "   范围 " + reach(v.scenario,inspect)}</Text>
-              {inspect.general!.skills.map(k => <Text style={{ color: soft, fontSize: 15 }}>{k + " · " + skills[k]}</Text>)}
+              </View>}
+              {inspect.partner && <Text style={{color:gold,fontSize:15}}>{"副将 · "+inspect.partner.name}</Text>}
+              {c && <Text style={{color:gold,fontSize:14}}>{[counter(v,inspect),c.intel[inspect.seat]].filter(Boolean).join("  ·  ")}</Text>}
+              <Text style={{ color: ivory, fontSize: 15 }}>{"体力 " + inspect.hp + "/" + inspect.maxHp + "   手牌 " + inspect.handSize + "   距离 " + inspect.distance + "   范围 " + inspect.range}</Text>
+              {inspect.general?.skills.map(k => <Text style={{ color: soft, fontSize: 15 }}>{k + " · " + (skills[k]??"")}</Text>)}
               {Object.values(inspect.equipment).map(id => <View class="flex-row items-center" style={{gap:10}}>
                 {face(v.scenario.cards[id],49,70,false,true)}
                 <Text style={{ color: gold, fontSize: 15,flex:1 }}>{name(id) + " · " + describe(v.scenario.cards[id])}</Text>
@@ -284,6 +310,7 @@ export function board(v: Perspective, width: number, height: number, s: Selectio
               {inspect.delays.map(d => <Text style={{ color: "#f09d6c" }}>{"判定区 · " + def(v,d).name}</Text>)}
             </> : sheet === "variant" ? variants.map((group,i) =>
               button("variant-"+i,variantLabel(v,group[0],s.card),() => { ctl.select({ ...s, variant: i, targets: [] }); close(); },s.variant === i))
+            : pick && q.options.some(o=>o.cell!==undefined) ? battlefield(v,Math.min(width-72,462),height-138,ctl.send)
             : pick ? q.options.map((o,i) => {
               const rank = o.card == null ? "" : pip(v.scenario.cards[o.card]);
               const label = !rank || o.label.startsWith(rank) ? o.label : rank + "  " + o.label;
@@ -297,7 +324,7 @@ export function board(v: Perspective, width: number, height: number, s: Selectio
             })
             : <>
               {v.players.map(p => <Text style={{ fontSize: 16, color: v.winners.includes(p.seat) ? gold : soft }}>
-                {p.general!.name + (p.seat===0 ? "（你）" : "") + "   ·   " + p.role + "   ·   " + (p.life === "dead" ? "阵亡" : "存活")}
+                {(p.general?.name??"暗将") + (p.seat===0 ? "（你）" : "") + "   ·   " + crest(v,p) + "   ·   " + (p.life === "dead" ? "阵亡" : "存活")}
               </Text>)}
               {button("review","查看记录",() => ctl.open("log"))}
               {ctl.practice&&button("retry","再战一次",ctl.restart)}
@@ -325,7 +352,7 @@ export function board(v: Perspective, width: number, height: number, s: Selectio
     const sub = pending ? pip(selected)+"  ·  "+(effective?.family??selected.family)+"牌"
       : ctl.notice || (recent && last && recent.type!=="play" && recent.type!=="respond" ?
          who(v,last.actor)+(last.target==null?"":" 对 "+who(v,last.target))+" · "+last.printed.name
-        : self.role+"  ·  "+objective[self.role!]);
+        : goal);
     const c = ctl.media.cue();
     return <View class="flex-1 items-center justify-center overflow-hidden"
       style={{gap:compact?6:18,flexDirection:"row",marginHorizontal:headsUp?gap:Math.max(4,(width-midW)/2),
@@ -367,12 +394,14 @@ export function board(v: Perspective, width: number, height: number, s: Selectio
         <View class="flex-row items-center" style={{gap:compact?8:16}}>
           {button("menu","菜单",()=>ctl.open("menu"),false,true,true)}
           <Text style={{color:gold,fontSize:compact?13:17,numberOfLines:1}}>
-            {(ctl.practice&&!small?"双人残局  ·  ":"")+"第 "+v.turn.round+" 轮 · "+who(v,v.turn.seat)+(short?" · "+phaseName[v.turn.phase]:"的回合")}
+            {(ctl.practice&&!small?"双人残局  ·  ":c && width>=1180?forms[c.key][0]+" · ":"")+
+              (v.turn.number===0?"准备开局":"第 "+v.turn.round+" 轮 · "+who(v,v.turn.seat)+(short?" · "+phaseName[v.turn.phase]:"的回合"))}
           </Text>
         </View>
         {!compactBar&&steps()}
         <View class="flex-row items-center" style={{gap:compact?6:12}}>
           {!narrow&&<Text style={{color:ivory,fontSize:14}}>{"牌堆 "+v.remaining+"   弃牌 "+v.discarded}</Text>}
+          {!!c?.cells.length && button("map","阵图",()=>ctl.open("map"),false,true,true)}
           {button("log","记录",()=>ctl.open("log"),false,true,true)}
           {(!small||ctl.fast)&&button("auto",ctl.fast?"接管":"托管",ctl.auto,ctl.fast,true,true)}
         </View>

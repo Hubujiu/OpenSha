@@ -4,16 +4,22 @@ namespace OpenSha.Kernel
 open Checks
 
 /-- No game strategy is assumed here. These are the fallback commands:
-first draft/choice, end play, discard the first hand card, or pass. -/
+first draft/choice, end play, discard the first eligible hand card, or pass. -/
 def fallback (s : Frame) : Command :=
   let k := if s.prompt = 3 then 4 else if s.prompt = 4 then 5 else if s.prompt = 5 then 7 else 0
-  ⟨s.revision,s.actor,k,0,if s.prompt = 4 then s.activeHand.take 1 else [],[],""⟩
+  ⟨s.revision,s.actor,k,0,if s.prompt = 4 then s.choices.take 1 else [],[],""⟩
 
 theorem prompt_options {s : Frame} (ok : s.Safe) (playing : s.result = 0) :
     ((s.prompt = 1 ∨ s.prompt = 2) ∧ 0 < s.count) ∨
     s.prompt = 3 ∨ (s.prompt = 4 ∧ 0 < s.activeHand.length) ∨ s.prompt = 5 := by
   have h := ok.prompt
   unfold Frame.PromptOK BoundaryOK at h
+  omega
+
+theorem can_finish_discard {s : Frame} (ok : s.Safe) (d : s.prompt = 4) :
+    0 < s.count ∧ s.count ≤ s.choices.length := by
+  have h := discard_forced ok.prompt (by omega)
+  unfold Frame.allowance at h
   omega
 
 /-- Constructive progress at every valid decision boundary. This says that
@@ -24,8 +30,11 @@ theorem progress {s : Frame} (ok : s.Safe) (playing : s.result = 0) :
   · simp [-Test.correct, authorizes, Intent.check, fallback, a, playing, command_iff, CommandOK, charge, n]
   · simp [-Test.correct, authorizes, Intent.check, fallback, b, playing, command_iff, CommandOK, charge, n]
   · simp [-Test.correct, authorizes, Intent.check, fallback, c, playing, command_iff, CommandOK, charge]
-  · cases h : s.activeHand with
-    | nil => simp [h] at n
+  · cases h : s.choices with
+    | nil =>
+      have amount := can_finish_discard ok d
+      rw [h,List.length_nil] at amount
+      omega
     | cons id rest =>
       simp [-Test.correct, authorizes, Intent.check, fallback, d, playing, command_iff, CommandOK, charge, possessions, h]
   · simp [-Test.correct, authorizes, Intent.check, fallback, e, playing, command_iff, CommandOK, charge]

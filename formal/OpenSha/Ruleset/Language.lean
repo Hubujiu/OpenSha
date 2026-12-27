@@ -15,12 +15,13 @@ inductive Who where
 
 inductive Binding where
   | every | actor | target | current | seat (index : Nat)
-  | general (name : String) | equipment (name : String) | card (name : String)
+  | general (name : String) | skill (name : String) | equipment (name : String) | card (name : String)
   deriving Repr, DecidableEq, FromJson, ToJson
 
 inductive Guard where
   | isActor (who : Who)
   | isTarget (who : Who)
+  | takesPart (who : Who)
   | isTurn (who : Who)
   | living (who : Who)
   | injured (who : Who)
@@ -28,12 +29,14 @@ inductive Guard where
   | faceDown (who : Who)
   | hpAtMost (who : Who) (n : Int)
   | handAtLeast (who : Who) (n : Nat)
+  | hasSkill (who : Who) (name : String)
   | equipped (who : Who) (name : String)
   | isCard (name : String)
   | family (name : String)
   | turnIs (n : Nat)
   | amountAtLeast (n : Nat)
   | marked (n : Nat)
+  | unmarked (n : Nat)
   | plainTurn
   deriving Repr, DecidableEq, FromJson, ToJson
 
@@ -98,7 +101,25 @@ structure PublicSeat where
   equipment : List String
   linked : Bool
   faceDown : Bool
-  deriving Repr, DecidableEq, FromJson, ToJson
+  partner : String := ""
+  skills : List String := []
+  silenced : Bool := false
+  deriving Repr, DecidableEq, ToJson
+
+/-- Older public journals have no explicit grants or silence flag. Only
+    an absent field defaults. Malformed present values must still fail. -/
+def optionalField {α : Type} [FromJson α] (j : Json) (key : String) (fallback : α) : Except String α :=
+  match j.getObjVal? key with
+  | .ok val => fromJson? val
+  | .error _ => pure fallback
+
+instance : FromJson PublicSeat where
+  fromJson? j := do
+    return ⟨← j.getObjValAs? Bool "alive", ← j.getObjValAs? Int "hp", ← j.getObjValAs? Nat "cap",
+      ← j.getObjValAs? Nat "hand", ← j.getObjValAs? String "general",
+      ← j.getObjValAs? (List String) "equipment", ← j.getObjValAs? Bool "linked",
+      ← j.getObjValAs? Bool "faceDown", ← optionalField j "partner" "",
+      ← optionalField j "skills" [], ← optionalField j "silenced" false⟩
 
 structure View where
   people : List PublicSeat
@@ -134,19 +155,26 @@ def View.atSeat (v : View) (seat : Option Nat) (p : PublicSeat → Bool) : Bool 
 
 def eligible (v : View) (k : Key) := !v.stopped && v.atSeat (some k.owner) PublicSeat.alive
 
+def PublicSeat.knows (p : PublicSeat) (name : String) : Bool :=
+  p.alive && !p.silenced && p.skills.contains name
+
 def Binding.holds (v : View) (e : Signal) (k : Key) : Binding → Bool
   | .every => true
   | .actor => k.owner == e.actor
   | .target => some k.owner == e.target
   | .current => k.owner == v.anchor
   | .seat i => k.owner == i
-  | .general name => v.atSeat (some k.owner) (fun p => p.general == name)
+  | .general name => v.atSeat (some k.owner) (fun p => !p.silenced && (p.general == name || (!p.partner.isEmpty && p.partner == name)))
+  | .skill name => v.atSeat (some k.owner) (·.knows name)
   | .equipment name => v.atSeat (some k.owner) (fun p => p.equipment.contains name)
   | .card name => k.owner == e.actor && e.name == name
 
 def Guard.test (v : View) (e : Signal) (k : Key) : Guard → Bool
   | .isActor w => w.resolve v e k == some e.actor
   | .isTarget w => e.target.isSome && w.resolve v e k == e.target
+  | .takesPart w =>
+    let seat := w.resolve v e k
+    seat == some e.actor || (seat.isSome && seat == e.target)
   | .isTurn w => w.resolve v e k == some v.anchor
   | .living w => v.atSeat (w.resolve v e k) PublicSeat.alive
   | .injured w => v.atSeat (w.resolve v e k) (fun p => p.alive && decide (p.hp < p.cap))
@@ -154,13 +182,37 @@ def Guard.test (v : View) (e : Signal) (k : Key) : Guard → Bool
   | .faceDown w => v.atSeat (w.resolve v e k) PublicSeat.faceDown
   | .hpAtMost w n => v.atSeat (w.resolve v e k) (fun p => decide (p.hp ≤ n))
   | .handAtLeast w n => v.atSeat (w.resolve v e k) (fun p => decide (n ≤ p.hand))
+  | .hasSkill w n => v.atSeat (w.resolve v e k) (·.knows n)
   | .equipped w n => v.atSeat (w.resolve v e k) (fun p => p.equipment.contains n)
   | .isCard name => e.name == name
   | .family name => e.family == name
   | .turnIs n => v.turn == n
   | .amountAtLeast n => decide (n ≤ e.amount)
   | .marked n => v.marks.contains ⟨k.owner,n⟩
+  | .unmarked n => !v.marks.contains ⟨k.owner,n⟩
   | .plainTurn => !v.extra
+
+theorem skill_binding (v : View) (e : Signal) (k : Key) (name : String)
+    {p : PublicSeat} (seat : v.people[k.owner]? = some p) :
+    Binding.holds v e k (.skill name) = true ↔
+      p.alive = true ∧ p.silenced = false ∧ name ∈ p.skills := by
+  simp [Binding.holds, View.atSeat, PublicSeat.knows, seat, List.contains_iff, and_assoc]
+
+theorem skill_guard (v : View) (e : Signal) (k : Key) (name : String) :
+    Guard.test v e k (.hasSkill .owner name) = Binding.holds v e k (.skill name) := rfl
+
+theorem silence_general (v : View) (e : Signal) (k : Key) (name : String)
+    {p : PublicSeat} (seat : v.people[k.owner]? = some p) (silenced : p.silenced = true) :
+    Binding.holds v e k (.general name) = false := by
+  simp [Binding.holds, View.atSeat, seat, silenced]
+
+theorem counterpart (v : View) (e : Signal) (k : Key) :
+    Guard.test v e k (.takesPart .owner) = true ↔ k.owner = e.actor ∨ some k.owner = e.target := by
+  simp [Guard.test, Who.resolve]
+
+theorem once_in_turn (v : View) (e : Signal) (k : Key) :
+    Guard.test {v with marks := k :: v.marks} e k (.unmarked k.id) = false := by
+  simp [Guard.test,List.contains_iff]
 
 def lookup (book : Library) (k : Key) : Option Rule := book.find? (·.id == k.id)
 
