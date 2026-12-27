@@ -31,6 +31,7 @@ const sha=bytes=>createHash("sha256").update(bytes).digest("hex");
 const stateHash=g=>sha(JSON.stringify(g));
 
 const s12Runs=new Map([
+  ["msgs-2153-classic",{seed:5,decide:g=>decideH4(g,"msgs-2153-classic",g.seed===17?1:0),extraSeeds:[17]}],
   ["msgs-1065-classic",{seed:37,decide:g=>decideH4(g,"msgs-1065-classic",0),extraSeeds:[22]}],
   ["msgs-2048-classic",{seed:0,decide:g=>decideH4(g,"msgs-2048-classic",0),extraSeeds:[20]}],
   ["msgs-3998-classic",{seed:0,decide:g=>decideThird(g,"msgs-3998-classic",0),extraSeeds:[4]}],
@@ -303,6 +304,19 @@ export function verifyRanked(runner,work){
       reject(i,"retained boost",r=>r.moves[j+2].next.pilot.boost=true);
       reject(i,"missing ban",r=>r.moves.find(e=>e.next.pilot.banned.length).next.pilot.banned=[]);
       continue;
+    }
+    if(key==="msgs-2153-classic"){
+      const first=r.moves.findIndex(e=>e.next.pilot.tag==="h4XunFirst");
+      const second=r.moves.findIndex(e=>e.next.pilot.tag==="h4XunSecond");
+      const victim=r.moves.findIndex(e=>e.next.pilot.tag==="h4XunVictim");
+      const draw=r.moves.findIndex(e=>e.next.pilot.tag==="h4XunDraw");
+      assert.ok(first>=4 && second>=4 && victim>=4 && draw>=4);
+      reject(i,"Xun Yu wrong first private card",r=>r.moves[first+1].action.choice=0);
+      reject(i,"Xun Yu wrong second private card",r=>r.moves[second+1].action.choice=0);
+      reject(i,"Xun Yu premature reveal",r=>r.moves[first+1].next.pilot.tag="h4XunVictim");
+      reject(i,"Xun Yu wrong victim",r=>r.moves[victim+1].action.choice=1);
+      reject(i,"Xun Yu wrong draw recipient",r=>r.moves[draw+1].action.choice=1);
+      reject(i,"Xun Yu decline but draws",r=>r.moves[draw+1].action.choice=4);
     }
     if(key==="msgs-1065-classic"){
       const cost=r.moves.findIndex(e=>e.next.pilot.tag==="h4Assault");
