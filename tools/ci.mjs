@@ -18,6 +18,10 @@ assert.deepEqual(plan(["style-review/masters/portraits/new.png",".agents/skills/
 assert.deepEqual(plan(["style-review/assets/paper/portrait.webp"]),["art"]);
 assert.deepEqual(plan(["style-review/assets/paper/life.webp"]),[]);
 assert.deepEqual(plan(["README.md"]),[]);
+const cliTests=["replay-summary","voice-sheet","device-report"].map(name=>"tools/"+name+"/index.test.mjs");
+const artTests=["tools/art/margins/index.test.mjs"];
+for(const file of cliTests)assert.deepEqual(plan([file]),["code"]);
+for(const file of artTests)assert.deepEqual(plan([file]),["art"]);
 assert.ok(plan(["engine/game.ts"]).includes("proof"));
 assert.deepEqual(plan(["ui/board.tsx"]),["code"]);
 assert.deepEqual(plan(["art/voice/voice1.wav"]),["code"]);
@@ -47,6 +51,7 @@ for(const suite of suites){
     const {cases}=await import("./skill-audit.mjs");
     cases(xml);
     run(node,["tools/ci/audio.mjs"],"audio");
+    run(node,["--test",...cliTests],"cli-tests");
   }
   if(suite==="proof"){
     const result=run(node,["tools/verify.mjs"],"lean");
@@ -101,6 +106,9 @@ for(const suite of suites){
     assert.match(result,/Lean accepted [1-9][0-9]* laboratory records, [1-9][0-9]* submitted moves/);
     assert.match(result,/Lean rejected [1-9][0-9]* modified laboratory records/);
   }
-  if(suite==="art")run(node,["tools/art/review.mjs",...(pr?[".nsh/ci/changes.json"]:[])],"art");
+  if(suite==="art"){
+    run(node,["--test",...artTests],"art-tests");
+    run(node,["tools/art/review.mjs",...(pr?[".nsh/ci/changes.json"]:[])],"art");
+  }
   console.log("PASS "+suite+" "+((Date.now()-start)/1000).toFixed(1)+"s");
 }
