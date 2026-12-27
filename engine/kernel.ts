@@ -1,5 +1,5 @@
 import {zhenlueProjection} from "./abilities/zhenlue-native.ts";
-import {zhenFields,zhenMatches,zhenOpening} from "./abilities/zhenlue-check.ts";
+import {zhenFields,zhenlueMatches,zhenOpening} from "./abilities/zhenlue-check.ts";
 import {jianshuProjection} from "./abilities/jianshu-native.ts";
 import {jianshuFields,jianshuMatches,jianshuOpening} from "./abilities/jianshu-check.ts";
 import {yongdiProjection} from "./abilities/yongdi-native.ts";
@@ -763,7 +763,7 @@ function benxiLedger(before:Frame,next:Frame,c:Command){
   return now===old+Number(used);
 }
 export function certify(before: Frame, next: Frame, c: Command) {
-  requireRule(zhenMatches(before,next,c),"ZhenLue actual played or responded card provenance");
+  requireRule(zhenlueMatches(before,next,c),"ZhenLue actual played or responded card provenance");
   requireRule(jianshuMatches(before,next,c),"Jianshu exact gift, private comparison and physical penalties");
   requireRule(yongdiMatches(before,next,c),"Yongdi actual damaged-source menu and append-only lord-skill grant");
   requireRule(baiyiMatches(before,next,c),"Baiyi exact menu, one permitted physical swap or unchanged seat ring");

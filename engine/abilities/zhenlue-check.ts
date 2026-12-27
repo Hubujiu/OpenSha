@@ -34,7 +34,7 @@ export function zhenFields(s:Frame){
    (!origin.locked||!x.chain.length)&&(!last.locked||!x.seats.length);
  });
 }
-export function zhenMatches(s:Frame,t:Frame,c:Command){
+export function zhenlueMatches(s:Frame,t:Frame,c:Command){
  const a=s.pilot.zhenlue,b=t.pilot.zhenlue;
  if(!a&&!b)return true;
  if(!a||!b||!zhenFields(s)||!zhenFields(t))return false;
