@@ -1,0 +1,325 @@
+{
+  "schema": "opensha-pilot-roster-preflight-actual/1",
+  "toolSource": "860c52a8c0b40bbab90120a3f0c213d5218da979",
+  "runnerHead": "4278fdab369895c91e8f583259e009464272c5f8",
+  "runnerOnlyChange": ".github/workflows/roster-preflight-readonly.yml",
+  "sourceBlobs": [
+    {
+      "path": "tools/hero-roster-preflight/index.mjs",
+      "sha": "e36ec25cf0ca2216ac94a32bc8653749a390ee95",
+      "identical": true
+    },
+    {
+      "path": "tools/hero-roster-preflight/index.test.mjs",
+      "sha": "f82f5acf8953e7be10b99b9c05d0401012155717",
+      "identical": true
+    },
+    {
+      "path": "tools/hero-roster-preflight/README.md",
+      "sha": "60866c1f31a7b8234af7d6ace1ee0db1c2b49cc4",
+      "identical": true
+    }
+  ],
+  "run": 52141869283,
+  "job": 161232470739,
+  "status": "success",
+  "platform": "Ubuntu hosted",
+  "nodeTests": {
+    "tests": 6,
+    "passed": 6,
+    "failed": 0,
+    "durationMs": 430.436609
+  },
+  "freshCliPositiveExit": 0,
+  "freshCliNegativeExit": 2,
+  "actualReadbackCases": [
+    {
+      "case": "baseline",
+      "report": {
+        "schema": "opensha-pilot-roster-preflight/1",
+        "scope": "baseline",
+        "passed": true,
+        "errors": [],
+        "qualification": "structure-only, not code/proof or hero signoff",
+        "baselineRows": 35,
+        "candidateRows": 35,
+        "expectedRows": 35,
+        "git": {
+          "baseline": "803e829eca6afa61c1c884edd52223120c4918b4",
+          "baselineTree": "197b322d7f6cab266f3baede977f21242606d941",
+          "head": "803e829eca6afa61c1c884edd52223120c4918b4",
+          "headTree": "197b322d7f6cab266f3baede977f21242606d941",
+          "checkout": {
+            "commit": "803e829eca6afa61c1c884edd52223120c4918b4",
+            "tree": "197b322d7f6cab266f3baede977f21242606d941",
+            "headAncestor": true,
+            "treeEqualsHead": true
+          }
+        },
+        "elapsedMs": 35.255
+      }
+    },
+    {
+      "case": "actual-81-failure",
+      "report": {
+        "schema": "opensha-pilot-roster-preflight/1",
+        "scope": "mou",
+        "passed": false,
+        "errors": [
+          {
+            "code": "old-h4-insertion",
+            "path": "standard/hero-pilot.ts"
+          },
+          {
+            "code": "registry-order-changed",
+            "path": "standard/hero-pilot.ts"
+          },
+          {
+            "code": "active-order-changed",
+            "path": "standard/hero-pilot.ts"
+          },
+          {
+            "code": "scope-registration-structure",
+            "path": "standard/hero-pilot.ts"
+          },
+          {
+            "code": "scope-profile-not-bound",
+            "path": "standard/hero-pilot.ts"
+          },
+          {
+            "code": "other-registry-behavior-changed",
+            "path": "standard/hero-pilot.ts"
+          },
+          {
+            "code": "unrecognized-registry-source",
+            "path": "standard/hero-pilot.ts"
+          },
+          {
+            "code": "stale-total-35",
+            "path": "tests/caoang-pilot.test.ts"
+          },
+          {
+            "code": "missing-strict-roster-fixture",
+            "path": "tests/caoang-pilot.test.ts"
+          },
+          {
+            "code": "stale-total-35",
+            "path": "tests/h110-cohort.test.ts"
+          },
+          {
+            "code": "missing-strict-roster-fixture",
+            "path": "tests/h110-cohort.test.ts"
+          },
+          {
+            "code": "stale-total-35",
+            "path": "tests/qingjian-migration.test.ts"
+          },
+          {
+            "code": "stale-qingjian-tail",
+            "path": "tests/qingjian-migration.test.ts"
+          },
+          {
+            "code": "missing-strict-roster-fixture",
+            "path": "tests/qingjian-migration.test.ts"
+          },
+          {
+            "code": "stale-total-35",
+            "path": "tests/zhou-classic-pilot.test.ts"
+          },
+          {
+            "code": "missing-strict-roster-fixture",
+            "path": "tests/zhou-classic-pilot.test.ts"
+          },
+          {
+            "code": "stale-total-35",
+            "path": "tests/hero-pilot.test.ts"
+          },
+          {
+            "code": "missing-strict-roster-fixture",
+            "path": "tests/hero-pilot.test.ts"
+          },
+          {
+            "code": "fixture-missing",
+            "path": "tests/pilot-roster-contract.ts"
+          }
+        ],
+        "qualification": "structure-only, not code/proof or hero signoff",
+        "baselineRows": 35,
+        "candidateRows": 36,
+        "expectedRows": 36,
+        "git": {
+          "baseline": "803e829eca6afa61c1c884edd52223120c4918b4",
+          "baselineTree": "197b322d7f6cab266f3baede977f21242606d941",
+          "head": "f299dfdbe0c83a69130da26a17a61fcd911f805d",
+          "headTree": "0716629d0ede9dc926107d2cb7125ae71cfd02ed",
+          "checkout": {
+            "commit": "da12554669dce4f44ea4fdb02e1fa0578bb57523",
+            "tree": "0716629d0ede9dc926107d2cb7125ae71cfd02ed",
+            "headAncestor": true,
+            "treeEqualsHead": true
+          }
+        },
+        "elapsedMs": 26.463
+      }
+    },
+    {
+      "case": "actual-87-structural-positive",
+      "report": {
+        "schema": "opensha-pilot-roster-preflight/1",
+        "scope": "mou-ren",
+        "passed": true,
+        "errors": [],
+        "qualification": "structure-only, not code/proof or hero signoff",
+        "baselineRows": 35,
+        "candidateRows": 37,
+        "expectedRows": 37,
+        "git": {
+          "baseline": "803e829eca6afa61c1c884edd52223120c4918b4",
+          "baselineTree": "197b322d7f6cab266f3baede977f21242606d941",
+          "head": "340148bf43dbdfbfe8a0a1863ba40377d64c230f",
+          "headTree": "b8c5382f6e11f7b07f268e74d8008a19086336df",
+          "checkout": {
+            "commit": "340148bf43dbdfbfe8a0a1863ba40377d64c230f",
+            "tree": "b8c5382f6e11f7b07f268e74d8008a19086336df",
+            "headAncestor": true,
+            "treeEqualsHead": true
+          }
+        },
+        "elapsedMs": 28.816
+      }
+    }
+  ],
+  "actualCliReports": [
+    {
+      "schema": "opensha-pilot-roster-preflight/1",
+      "scope": "mou-ren",
+      "passed": true,
+      "errors": [],
+      "qualification": "structure-only, not code/proof or hero signoff",
+      "baselineRows": 35,
+      "candidateRows": 37,
+      "expectedRows": 37,
+      "git": {
+        "baseline": "803e829eca6afa61c1c884edd52223120c4918b4",
+        "baselineTree": "197b322d7f6cab266f3baede977f21242606d941",
+        "head": "340148bf43dbdfbfe8a0a1863ba40377d64c230f",
+        "headTree": "b8c5382f6e11f7b07f268e74d8008a19086336df",
+        "checkout": {
+          "commit": "e61971b2f9ba575e09d971c6bdd44d76e89e6a6b",
+          "tree": "b8c5382f6e11f7b07f268e74d8008a19086336df",
+          "headAncestor": true,
+          "treeEqualsHead": true
+        }
+      },
+      "elapsedMs": 31.754
+    },
+    {
+      "schema": "opensha-pilot-roster-preflight/1",
+      "scope": "mou",
+      "passed": false,
+      "errors": [
+        {
+          "code": "old-h4-insertion",
+          "path": "standard/hero-pilot.ts"
+        },
+        {
+          "code": "registry-order-changed",
+          "path": "standard/hero-pilot.ts"
+        },
+        {
+          "code": "active-order-changed",
+          "path": "standard/hero-pilot.ts"
+        },
+        {
+          "code": "scope-registration-structure",
+          "path": "standard/hero-pilot.ts"
+        },
+        {
+          "code": "scope-profile-not-bound",
+          "path": "standard/hero-pilot.ts"
+        },
+        {
+          "code": "other-registry-behavior-changed",
+          "path": "standard/hero-pilot.ts"
+        },
+        {
+          "code": "unrecognized-registry-source",
+          "path": "standard/hero-pilot.ts"
+        },
+        {
+          "code": "stale-total-35",
+          "path": "tests/caoang-pilot.test.ts"
+        },
+        {
+          "code": "missing-strict-roster-fixture",
+          "path": "tests/caoang-pilot.test.ts"
+        },
+        {
+          "code": "stale-total-35",
+          "path": "tests/h110-cohort.test.ts"
+        },
+        {
+          "code": "missing-strict-roster-fixture",
+          "path": "tests/h110-cohort.test.ts"
+        },
+        {
+          "code": "stale-total-35",
+          "path": "tests/qingjian-migration.test.ts"
+        },
+        {
+          "code": "stale-qingjian-tail",
+          "path": "tests/qingjian-migration.test.ts"
+        },
+        {
+          "code": "missing-strict-roster-fixture",
+          "path": "tests/qingjian-migration.test.ts"
+        },
+        {
+          "code": "stale-total-35",
+          "path": "tests/zhou-classic-pilot.test.ts"
+        },
+        {
+          "code": "missing-strict-roster-fixture",
+          "path": "tests/zhou-classic-pilot.test.ts"
+        },
+        {
+          "code": "stale-total-35",
+          "path": "tests/hero-pilot.test.ts"
+        },
+        {
+          "code": "missing-strict-roster-fixture",
+          "path": "tests/hero-pilot.test.ts"
+        },
+        {
+          "code": "fixture-missing",
+          "path": "tests/pilot-roster-contract.ts"
+        }
+      ],
+      "qualification": "structure-only, not code/proof or hero signoff",
+      "baselineRows": 35,
+      "candidateRows": 36,
+      "expectedRows": 36,
+      "git": {
+        "baseline": "803e829eca6afa61c1c884edd52223120c4918b4",
+        "baselineTree": "197b322d7f6cab266f3baede977f21242606d941",
+        "head": "f299dfdbe0c83a69130da26a17a61fcd911f805d",
+        "headTree": "0716629d0ede9dc926107d2cb7125ae71cfd02ed",
+        "checkout": {
+          "commit": "da12554669dce4f44ea4fdb02e1fa0578bb57523",
+          "tree": "0716629d0ede9dc926107d2cb7125ae71cfd02ed",
+          "headAncestor": true,
+          "treeEqualsHead": true
+        }
+      },
+      "elapsedMs": 29.892
+    }
+  ],
+  "oldFailureObservedIntervalsSeconds": {
+    "leanInstallStartToVerifyStart": 8.383,
+    "verifyStartToFailure": 70.855
+  },
+  "scope": "structural preflight only",
+  "noNSHOrLeanInstalled": true,
+  "notHeroAcceptance": true,
+  "noExternalTaskOrLedgerEffects": true
+}
