@@ -24,7 +24,7 @@ export function partition(rgba, mask) {
   return {figure, paper, pixels:mask.length, front, back};
 }
 
-async function decode(bytes, isMask, size) {
+export async function decode(bytes, isMask, size) {
   const image = sharp(bytes, {failOn:"warning", ignoreIcc:true});
   const m = await image.metadata();
   // Check the stored IHDR. libvips can present an indexed PNG with tRNS
