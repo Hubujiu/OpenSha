@@ -1,0 +1,52 @@
+name: Actual verified Chen old49 versus current wire bytes
+on:
+  push:
+    branches: ['dot/yang-verified-legacy-host-diagnostic-check']
+    paths: ['.github/workflows/yang-verified-legacy-host-readonly.yml']
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: b4b1d64ee68b774cad9e1c5071b4f02750b709a1
+          path: candidate
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+            tests
+            art
+            style-review
+            docs
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: a566da41e10ad60bc79214d95f7bac5d953d363f
+          path: legacy49
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+            tests
+            art
+            style-review
+            docs
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Original verified producer actual host, raw bytes and exact defaults
+        run: node candidate/tools/compare-preflight/diagnose-verified-legacy49.mjs legacy49 candidate
