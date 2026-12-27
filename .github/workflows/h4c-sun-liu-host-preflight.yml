@@ -1,0 +1,31 @@
+name: Sun Zi Liu Fang exact real host preflight
+on:
+  push:
+    branches: ['dot/h4c-sun-liu-host-preflight']
+    paths: ['.github/workflows/h4c-sun-liu-host-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  actual-host-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 4571038066d839caba348f275261997336895972
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Actual Sun Zi Liu Fang host checks without Lean
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin ecf912046fd4b95412daa0d562f7d0a7623a3590
+          git show ecf912046fd4b95412daa0d562f7d0a7623a3590:tools/h4c-sun-liu-host-only.mjs > tools/h4c-sun-liu-host-only.mjs
+          git rev-parse HEAD HEAD^{tree}
+          node --experimental-strip-types tools/h4c-sun-liu-host-only.mjs
+          rm tools/h4c-sun-liu-host-only.mjs
+          git diff --exit-code HEAD
