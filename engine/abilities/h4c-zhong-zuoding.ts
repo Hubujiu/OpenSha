@@ -7,6 +7,7 @@ import {zhongHero,zuodingSkill} from "./h4c-zhong-binding.ts";
 
 type Source={source:number;card:number;targets:number[]};
 export type ZhongOffer=Source&{owner:number;sourceSeq:number;turn:number;eligible:number[]};
+export type ZhongChecked=ZhongOffer&{hurt:readonly number[];alive:number[];checkedSeq:number;offered:boolean};
 export type ZhongJournal=ZhongOffer&{target:number|null;draw:number;start:number;end:number};
 export type ZhongStep={kind:"zhong";actor:number}&(
   {stage:"offer";source:Source}|{stage:"choose";offer:ZhongOffer;target:number|null});
@@ -49,8 +50,10 @@ export function stepZhong(g:Game,e:ZhongStep){
   const owner=e.actor;
   if(e.stage==="offer"){
     const source=sourceEvent(g,e.source),list=eligible(g,owner,e.source);
-    if(!source||!list.length||g.turn.flags.includes(mark(source.seq)))return;
+    if(!source||!ready(g,owner)||g.turn.phase!=="play"||!g.resolving.includes(e.source.card)||g.turn.flags.includes(mark(source.seq)))return;
     const offer:ZhongOffer={...e.source,owner,sourceSeq:source.seq,turn:g.turn.number,eligible:list};
+    g.zhongChecked=[...g.zhongChecked??[],{...offer,hurt:[...g.zhongHurt??[]],alive:e.source.targets.filter(i=>g.players[i]?.life==="alive"),checkedSeq:g.sequence,offered:list.length>0}];
+    if(!list.length)return;
     const opts:Option[]=list.map(i=>targetOption(g.players[i],[{kind:"zhong",actor:owner,stage:"choose",offer,target:i}]));
     pick(g,owner,"佐定 · 选择摸牌者",[...opts,{...omit,steps:[{kind:"zhong",actor:owner,stage:"choose",offer,target:null}]}]);
     return;
