@@ -1,3 +1,5 @@
+import { legacy } from "./abilities/awakening.ts";
+import { control } from "./abilities/control.ts";
 import { spend } from "./usage.ts";
 import { blockHit,contestEffect } from "./contest/events.ts";
 import { runTalent } from "./abilities/actions.ts";
@@ -24,6 +26,8 @@ import { detach, draw, emit, pick, randomIndex, remove, settle, trace } from "./
 type CardEffect = Exclude<Effect, { kind: "start" | "phase" | "skip" | "phaseBody" | "resume" | "next" | "extraTurn" }>;
 export function resolveEffect(g: Game, e: CardEffect) {
   switch (e.kind) {
+    case "legacy":legacy(g,e);break;
+    case "control": control(g,e);break;
     case "invasionEnd": closeRaid(g,e);break;
     case "economy": economy(g,e);break;
     case "payment": payment(g,e);break;
@@ -88,7 +92,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "guess": guess(g, e); break;
     case "gift":
       for (const card of e.cards) {
-        receive(g,g.players[e.target],card,detach(g,g.players[e.actor],card));
+        receive(g,g.players[e.target],card,detach(g,g.players[e.actor],card,card===e.cards[0]));
       }
       if(g.scenario.training)giftTraits(g,e.actor,e.target);
       break;

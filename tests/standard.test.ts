@@ -5,7 +5,7 @@ import { pack } from "../standard/pack.ts";
 import { can, choose, end, equip, hero, play, respond, setup, take } from "./position.ts";
 import { activate,pickCard,pickSeat } from "./lab.ts";
 
-test("鬼才 replaces the physical judgement and 天妒 receives only its effective card",()=>{
+test("[guicai] 鬼才 replaces the physical judgement and [tiandu] 天妒 receives only its effective card",()=>{
   let g=setup([["乐不思蜀"]]);
   hero(g,1,"郭嘉");hero(g,2,"司马懿");
   const replacement=take(g,"桃","♥"), old=take(g,"杀","♠");
@@ -23,7 +23,7 @@ test("鬼才 replaces the physical judgement and 天妒 receives only its effect
   expect(choose(replaced,1).discardPile.includes(replacement)).toBe(true);
 });
 
-test("遗计 asks again for each point, keeping both allocations and the deck face private",()=>{
+test("[yiji] 遗计 asks again for each point, keeping both allocations and the deck face private",()=>{
   let g=setup([["酒","杀"]]);hero(g,1,"郭嘉");
   const [a,b]=g.drawPile.slice(-2).reverse();
   g=play(play(g,"酒"),"杀",1);
@@ -39,7 +39,7 @@ test("遗计 asks again for each point, keeping both allocations and the deck fa
   expect(g.events.some(e=>e.type==="reveal")).toBe(false);
 });
 
-test("裸衣 reduces draw, boosts the owner's 杀 and 决斗 and expires on the next turn",()=>{
+test("[luoyi] 裸衣 reduces draw, boosts the owner's 杀 and 决斗 and expires on the next turn",()=>{
   const g=setup([[],["杀","决斗"]]);hero(g,1,"许褚");
   const ask=end(g);
   expect(ask.prompt).toMatchObject({title:"裸衣"});
@@ -53,7 +53,7 @@ test("裸衣 reduces draw, boosts the owner's 杀 and 决斗 and expires on the 
   expect(end(n).turn.flags.includes("裸衣")).toBe(false);
 });
 
-test("倾国 permits only a black hand card for 闪, never black equipment",()=>{
+test("[qingguo] 倾国 permits only a black hand card for 闪, never black equipment",()=>{
   const g=setup([["杀"]]);hero(g,1,"甄姬");equip(g,1,"青釭剑");
   const black=take(g,"杀","♠"),red=take(g,"桃");
   g.players[1].hand.push(red,black);
@@ -67,7 +67,7 @@ test("倾国 permits only a black hand card for 闪, never black equipment",()=>
   expect(n.players[1].equipment.weapon).toBe(g.players[1].equipment.weapon);
 });
 
-test("咆哮 permits consecutive attacks without removing the attack range restriction",()=>{
+test("[paoxiao] 咆哮 permits consecutive attacks without removing the attack range restriction",()=>{
   let g=setup([["杀","杀","火杀"]]);hero(g,0,"张飞");
   for(let i=0;i<3;i++){
     expect(can(g,i===2?"火杀":"杀",2)).toBe(false);
@@ -77,7 +77,7 @@ test("咆哮 permits consecutive attacks without removing the attack range restr
   expect(g.players[1].hp).toBe(1);
 });
 
-test("马术 modifies the owner's distance only, 奇才 lifts trick range but leaves slash range intact",()=>{
+test("[mashu] 马术 modifies the owner's distance only, [qicai] 奇才 lifts trick range but leaves slash range intact",()=>{
   const g=setup([["顺手牵羊","兵粮寸断","杀"],[],["酒"]]);
   expect(distance(g,0,2)).toBe(2);
   expect(can(g,"顺手牵羊",2)).toBe(false);
@@ -92,7 +92,7 @@ test("马术 modifies the owner's distance only, 奇才 lifts trick range but le
   expect(n.players[2].delays).toHaveLength(1);
 });
 
-test("制衡 pays both hand and equipped costs exactly once and draws the same count",()=>{
+test("[zhiheng] 制衡 pays both hand and equipped costs exactly once and draws the same count",()=>{
   const g=setup([["桃","闪"]]);hero(g,0,"孙权");equip(g,0,"贯石斧");
   const a=g.players[0].hand[1],b=g.players[0].equipment.weapon!;
   const q=pickCard(pickCard(activate(g,"制衡"),b),a);
@@ -104,7 +104,7 @@ test("制衡 pays both hand and equipped costs exactly once and draws the same c
   expect(legalActions(n).some(a=>a.type==="activate" && a.name==="制衡")).toBe(false);
 });
 
-test("奇袭 converts a black equipped weapon and 国色 attaches the original diamond as a virtual delay",()=>{
+test("[qixi] 奇袭 converts a black equipped weapon and [guose] 国色 attaches the original diamond as a virtual delay",()=>{
   const g=setup([[],["桃"]]);hero(g,0,"甘宁");equip(g,0,"青釭剑");
   const b=g.players[0].equipment.weapon!;
   const q=play(g,"过河拆桥",1);
@@ -118,7 +118,7 @@ test("奇袭 converts a black equipped weapon and 国色 attaches the original d
   expect(can(delay,"乐不思蜀",1)).toBe(false);
 });
 
-test("英姿 changes the draw count and 闭月 can be declined without drawing a card",()=>{
+test("[yingzi] 英姿 changes the draw count and [biyue] 闭月 can be declined without drawing a card",()=>{
   const g=setup([[]]);hero(g,1,"周瑜");hero(g,0,"貂蝉");
   const q=end(g);
   expect(q.prompt).toMatchObject({title:"闭月",actor:0});
@@ -130,7 +130,7 @@ test("英姿 changes the draw count and 闭月 can be declined without drawing a
   expect(choose(q,1).players[0].hand).toHaveLength(0);
 });
 
-test("结姻 requires two hand cards and a wounded male, 枭姬 rewards real equipment loss",()=>{
+test("[jieyin] 结姻 requires two hand cards and a wounded male, [xiaoji] 枭姬 rewards real equipment loss",()=>{
   const g=setup([["闪","杀","诸葛连弩"]]);hero(g,0,"孙尚香");
   hero(g,1,"大乔");hero(g,2,"周瑜");
   g.players[0].hp--;g.players[1].hp--;g.players[2].hp--;
@@ -146,7 +146,7 @@ test("结姻 requires two hand cards and a wounded male, 枭姬 rewards real equ
   expect(choose(q,1).players[0].hand).toHaveLength(0);
 });
 
-test("急救 spends red equipment on another turn, never on the owner's own turn",()=>{
+test("[jijiu] 急救 spends red equipment on another turn, never on the owner's own turn",()=>{
   const g=setup([["杀"]]);hero(g,2,"华佗");equip(g,2,"赤兔");
   expect(pack[g.players[2].equipment.offensive!].suit).toBe("♥");
   g.players[1].hp=1;
@@ -159,7 +159,7 @@ test("急救 spends red equipment on another turn, never on the owner's own turn
   expect(play(own,"杀",1).players[1].life).toBe("dead");
 });
 
-test("离间 spends one card and directs an uncounterable duel between two distinct males",()=>{
+test("[lijian] 离间 spends one card and directs an uncounterable duel between two distinct males",()=>{
   const g=setup([["酒"],["无懈可击"]]);hero(g,0,"貂蝉");hero(g,1,"张飞");hero(g,2,"马超");hero(g,3,"黄月英");
   const paid=choose(activate(g,"离间"));
   expect(paid.prompt?.kind==="pick" && paid.prompt.options.some(o=>o.target===3)).toBe(false);

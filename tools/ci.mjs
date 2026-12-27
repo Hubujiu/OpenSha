@@ -57,6 +57,9 @@ for(const suite of suites){
       "Contest.Replay.no_revival","Contest.Replay.victory_sound",
       "Contest.Replay.walk_safe","Contest.Replay.no_grid_collision","Contest.higher_bid_costs_more",
       "Contest.fatigue_safe","Traits.rescue_window","Traits.pair_iff","Traits.refill_once",
+      "Attachments.disjoint","Attachments.extra_exact","Attachments.consumes","Attachments.no_shortcut",
+      "Endowment.ordinary","Endowment.required","Endowment.preserved","Endowment.no_revival",
+      "Traits.unlock_exact","Traits.unlock_spent","Traits.survey_exact","Traits.growth_exact",
       "Laboratory.limited_once","Laboratory.completed","Laboratory.keeps_unmoved","Laboratory.winner_sound"])
       assert.ok(result.includes("'OpenSha."+t+"'"),"Missing public guarantee: "+t);
     assert.match(result,/Checked [1-9][0-9]* hook selections\. Rejected [1-9][0-9]* modified subscription records/);

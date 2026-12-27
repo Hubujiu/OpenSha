@@ -17,6 +17,7 @@ const nameOf=(g:Game,s:number)=>g.players[s].concealed ? (s+1)+"号位" : g.play
 const log=(g:Game,actor:number,name:string)=>emit(g,{type:"skill",actor,name});
 
 export function isLord(g:Game,p:Player) {
+  if(g.scenario.training)return g.scenario.training.captain===p.seat;
   return p.role==="主公" && (!g.contest || g.contest.visible[p.seat]);
 }
 export function isHost(g:Game,s:Seat) {
@@ -40,6 +41,7 @@ export function attackBudget(g:Game) {
 }
 export function openingDraw(g:Game) {
   const k=g.scenario.contest;
+  if(g.scenario.training && g.players[g.turn.seat].spent?.includes("魂姿"))return g.scenario.drawCount+1;
   return g.scenario.drawCount-Number(g.turn.number===1 && k!==undefined && planFor(k).slowStart);
 }
 

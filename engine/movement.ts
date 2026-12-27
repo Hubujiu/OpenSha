@@ -8,6 +8,8 @@ export const hand = (seat: number) => 3 + 4*seat;
 export const gear = (seat: number) => 4 + 4*seat;
 export const delay = (seat: number) => 5 + 4*seat;
 export const stored = (seat: number) => 6 + 4*seat;
+// Seat 9 ends at slot 42. Keep public attachments separate from storage.
+export const attached = (seat: number) => 43+seat;
 export type Transfer = {id: number; src: number; dst: number; bottom:boolean};
 
 export function move(g: Game, id: number, src: number, dst: number, bottom = false) {

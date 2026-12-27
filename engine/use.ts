@@ -1,3 +1,5 @@
+import { fervor,indulge,seekAid } from "./abilities/awakening.ts";
+import { uponAttack,uponSelection } from "./abilities/control.ts";
 import { statusChange } from "./status.ts";
 import { isBlack } from "./cards.ts";
 import type { Seat } from "./cards.ts";
@@ -76,10 +78,16 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   for (const point of useTimings.slice(2, 6).reverse()) {
     for (const use of reversed) g.stack.push({ kind: "time", point, use });
   }
+  if(g.scenario.training){
+    uponSelection(g,p,u,list);
+    fervor(g,p,u,list);
+    if(e.kind==="attack" && e.aim==="other")seekAid(g,owner);
+  }
   if (silver) g.stack.push({ kind: "silver", actor: payer });
   for (const point of useTimings.slice(0, 2).reverse()) g.stack.push({ kind: "time", point, use: u });
   if(g.contest)adapt(g,owner,physical);
-  for (const id of physical) move(g,id,detach(g,owner,id),table);
+  if(g.scenario.training && owner.fields?.includes(card))emit(g,{type:"skill",actor,name:"急袭"});
+  for (const id of physical) move(g,id,detach(g,owner,id,id===physical[0]),table);
   emit(g, { type: "play", actor, card, target: u.target, as: u.as, extra: u.extra });
 }
 
@@ -89,6 +97,7 @@ export function beginTarget(g: Game, use: Use) {
   if (!t || t.life === "dead") return;
   const { effect: e } = def(g, use);
   const slash = e.kind === "attack" && e.aim === "other";
+  if(slash && g.scenario.training && uponAttack(g,g.players[actor],use,t))return;
   if(slash && g.scenario.training && bow(g,use,t))return;
   if(slash && g.scenario.training && guardTarget(g,use,t))return;
   if (slash && !use.checkedRedirect && has(t, "流离")) {
@@ -110,6 +119,7 @@ export function beginTarget(g: Game, use: Use) {
       return;
     }
   }
+  if(slash && g.scenario.training && indulge(g,use,t))return;
   if (slash && !use.checkedWeapon && !t.concealed && !g.players[actor].concealed && item(g,g.players[actor],"weapon") === "雌雄双股剑" &&
     t.general?.gender !== g.players[actor].general?.gender && g.players[actor].life === "alive") {
     g.stack.push({ kind: "target", use: { ...use, checkedRedirect: true, checkedWeapon: true } });

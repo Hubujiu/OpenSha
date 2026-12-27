@@ -1,3 +1,4 @@
+import { seekAid } from "./abilities/awakening.ts";
 import { dealer } from "./abilities/invasion.ts";
 import { dispatch } from "./triggers.ts";
 import { processCard } from "./movement.ts";
@@ -79,6 +80,7 @@ export function answer(g: Game, q: Response, reply: Reply | null) {
     return;
   }
   const costs = reply.materials ?? [reply.card];
+  if(g.scenario.training && def(g,reply).effect.kind==="attack")seekAid(g,p);
   const silver = actor !== g.turn.seat && item(g,p,"weapon") === "银月枪" && costs.length > 0 &&
     costs.every(id => p.hand.includes(id) && isBlack(g.scenario.cards[id]));
   dispatch(g,{point:"打出后",actor,card:reply.card,as:reply.as});
@@ -86,7 +88,7 @@ export function answer(g: Game, q: Response, reply: Reply | null) {
   if (silver) g.stack.push({ kind:"silver",actor });
   if(g.contest)adapt(g,p,costs);
   for (const card of costs) {
-    processCard(g,card,detach(g,p,card));
+    processCard(g,card,detach(g,p,card,card===costs[0]));
   }
   emit(g, { type: "respond", actor, card: reply.card, as: reply.as });
   dispatch(g,{point:"打出时",actor,card:reply.card,as:reply.as});

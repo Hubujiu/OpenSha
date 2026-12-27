@@ -1,4 +1,4 @@
-import { table, deck, move, delay, processCard, discard, receive } from "./movement.ts";
+import { attached, table, deck, move, delay, processCard, discard, receive } from "./movement.ts";
 import { isBlack, matches, pip } from "./cards.ts";
 import type { CardId, Seat } from "./cards.ts";
 import type { Effect, Game, Judge, Option, Use } from "./model.ts";
@@ -120,6 +120,12 @@ export function judgeResult(g: Game, judge: Judge, revealed: CardId) {
   g.stack.push(...after.reverse(), { kind: "settle", card: revealed });
   if(g.scenario.training && reason==="八卦阵" && red)lightning(g,g.players[actor]);
   if(g.scenario.training && !red)salute(g,actor);
+  if(reason==="屯田" && card.suit!=="♥" && g.resolving.includes(revealed)){
+    const p=g.players[actor];
+    remove(g.resolving,revealed);
+    move(g,revealed,table,attached(actor));
+    p.fields=[...p.fields??[],revealed];
+  }
   if (reason === "洛神" && !red) g.stack.push({ kind: "gain", actor, card: revealed });
   trace(g, { point: "判定牌生效后", actor, card: revealed });
   if (has(g.players[actor], "天妒")) {

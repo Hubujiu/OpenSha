@@ -17,6 +17,20 @@ export function nextVitals(v: Vitals, d: Delta): Vitals {
   return {hp:rule("nextHp",...args),cap:rule("nextCap",...args),life:rule("nextLife",...args)};
 }
 
+/** The promotion instruction is outside the identity / contest kernel. */
+export function trialVitals(v:Vitals,d:Delta,authorized:boolean) {
+  if(d.kind!==5)return nextVitals(v,d);
+  if(!rule("growth",v.life,d.amount,Number(authorized)))throw Error("Unauthorized growth");
+  return {...v,cap:v.cap+1};
+}
+export function grow(g:Game,p:Player) {
+  const d={kind:5,amount:1};
+  const next=trialVitals({hp:p.hp,cap:p.maxHp,life:lifeCode[p.life]},d,
+    g.scenario.training?.captain===p.seat && !!p.spent?.includes("若愚"));
+  p.maxHp=next.cap;
+  g.changes[p.seat].push(d);
+}
+
 export function updateVitals(g: Game, p: Player, op: keyof typeof operations, amount: number) {
   const d = {kind:operations[op],amount};
   const next = nextVitals({hp:p.hp,cap:p.maxHp,life:lifeCode[p.life]}, d);

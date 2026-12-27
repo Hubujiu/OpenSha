@@ -43,7 +43,7 @@ export function extendedLimit(g:Game,p:Player) {
   const group=has(p,"血裔") && isCaptain(g,p) ?
     g.players.filter(t=>t!==p && t.life!=="dead" && t.general?.faction==="群").length : 0;
   const lost=g.turn.seat===p.seat?g.turn.flags.filter(f=>f==="妄尊").length:0;
-  return rule("clanLimit",p.hp,group,lost);
+  return rule("clanLimit",spent(p,"魂姿")?p.maxHp:p.hp,group,lost);
 }
 export function doubleDodge(p:Player,t:Player) {
   return (has(p,"肉林") && t.general?.gender==="女") || (has(t,"肉林") && p.general?.gender==="女");

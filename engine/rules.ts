@@ -1,3 +1,4 @@
+import { learned } from "./abilities/awakening.ts";
 import { afterPayment, statQuery, activeName, activeRules, distanceQuery, listens, snapshot } from "./ruleset/core.ts";
 import type { Card, Scenario, Seat, Slot } from "./cards.ts";
 import { isBlack } from "./cards.ts";
@@ -18,7 +19,7 @@ export function turnLimit(g:Game,p:Player) {
 }
 export const shownGeneral = (p:Player) => p.concealed ? undefined : p.general;
 export const publicName = (p:Player) => shownGeneral(p)?.name ?? (p.seat+1)+" 号";
-export const has = (p: Player, skill: string) => !!shownGeneral(p)?.skills.includes(skill);
+export const has = (p: Player, skill: string) => !!shownGeneral(p)?.skills.includes(skill) || learned(p,skill);
 export function canDuel(p: Player) {
   return p.life === "alive" && (p.hand.length > 0 || !has(p, "空城"));
 }
@@ -81,15 +82,19 @@ export function distances(g:Game) {
     const mount=g.players[from].equipment.offensive;
     const bonus=Number(mount!=null && mount!==cost);
     const index=(from*indices.length+to)*2+bonus;
+    const field=cost!=null && !!g.players[from].fields?.includes(cost);
     const changed=cost!=null && modified && paid[from].includes(cost);
-    if(!changed && cache[index]!=null) return cache[index];
+    if(!changed && !field && cache[index]!=null) return cache[index];
     const board=g.scenario.contest && planFor(g.scenario.contest).grid ? g.contest!.cells : null;
     const gap=board ? gridDistance(board[from],board[to]) : (b-a+alive)%alive;
     const base=rule("distance",gap,board?gap:alive-gap,Number(g.players[to].equipment.defensive!=null),bonus);
     const v=modified ? view??=snapshot(g) : undefined;
     let d=v ? distanceQuery(book,changed?afterPayment(v,from,payment(g,g.players[from],cost)):v,from,to,base) : base;
-    if(g.scenario.training)d=Math.max(1,d-bonusRange(g,from));
-    if(!changed)cache[index]=d;
+    if(g.scenario.training){
+      const n=has(g.players[from],"屯田") ? (g.players[from].fields?.length??0)-Number(field) : 0;
+      d=Math.max(1,d-bonusRange(g,from)-n);
+    }
+    if(!changed && !field)cache[index]=d;
     return d;
   };
 }
@@ -198,6 +203,8 @@ function materials(g: Game, p: Player, q: Prompt) {
       for (const other of ids.slice(i + 1)) list.push({ card: ids[i], as: "杀", materials: [ids[i], other] });
     }
   }
+  if(g.scenario.training && q.kind==="play" && learned(p,"急袭"))
+    for(const card of p.fields??[])list.push({card,as:"顺手牵羊"});
   if(g.scenario.training && q.kind==="play" && has(p,"乱击")) {
     for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++)
       if(sameSuit(g,p,ids[i],ids[j]))list.push({card:ids[i],as:"万箭齐发",materials:[ids[i],ids[j]]});

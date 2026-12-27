@@ -1,5 +1,5 @@
 import type { Game } from "./model.ts";
-import { hand,gear,delay,stored,deck,trash,table } from "./movement.ts";
+import { attached,hand,gear,delay,stored,deck,trash,table } from "./movement.ts";
 import { rule } from "./vm.ts";
 
 function insist(ok:unknown,reason:string):asserts ok{
@@ -19,6 +19,7 @@ export function locations(g:Game) {
   for(const id of g.resolving) put(id,table);
   for(const p of g.players) {
     for(const id of p.hand) put(id,hand(p.seat));
+    for(const id of p.fields??[]) put(id,attached(p.seat));
     for(const id of p.storage) put(id,stored(p.seat));
     for(const {card} of p.delays) put(card,delay(p.seat));
     for(const [slot,id] of Object.entries(p.equipment)) {
@@ -32,15 +33,16 @@ export function locations(g:Game) {
   return slots;
 }
 
-const zone=(z:number)=>z<3?z:3+(z-3)%4;
+const zone=(z:number)=>z<3?z:z>=43?7:3+(z-3)%4;
 
-/** Direct recovery from discard is confined to the trial rules. The
- * checker represents that composite path as trash -> stock -> hand. */
+/** Lab-only transfers are verified separately from the ordinary kernel. */
 export function checkTransfers(before:Game,next:Game){
   const from=locations(before), after=locations(next);
+  const n=next.players.length;
+  const address=(z:number)=>natural(z) && (z<3+4*n || (next.scenario.training && z>=43 && z<attached(n)));
   for(const m of next.transfers) {
-    insist(natural(m.id) && from[m.id]===m.src && m.src!==m.dst && natural(m.dst) && m.dst<3+4*next.players.length &&
-      (rule("path",zone(m.src),zone(m.dst)) || (next.scenario.training && m.src===trash && zone(m.dst)===3)),"transfer");
+    insist(natural(m.id) && from[m.id]===m.src && m.src!==m.dst && address(m.src) && address(m.dst) &&
+      (rule("path",zone(m.src),zone(m.dst)) || (next.scenario.training && rule("attachmentPath",zone(m.src),zone(m.dst)))),"transfer");
     from[m.id]=m.dst;
   }
   insist(from.every((z,id)=>z===after[id]),"unrecorded transfer");

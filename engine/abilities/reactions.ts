@@ -1,3 +1,5 @@
+import { legacyPhase } from "./awakening.ts";
+import { controlPhase } from "./control.ts";
 import type { DamageEffect,Game,Option,Effect,Player,Use,Phase } from "../model.ts";
 import { credit } from "./invasion.ts";
 import { distance,has,publicName } from "../rules.ts";
@@ -10,6 +12,8 @@ import { announce,discardOne,drawN,each,healOne,job,label,loseOne,offer,omit,oth
 import type { TalentJob } from "./jobs.ts";
 
 export function specialPhase(g:Game,p:Player,phase:Phase){
+  legacyPhase(g,p,phase);
+  controlPhase(g,p,phase);
   if(phase==="end"){
     if(has(p,"崩坏"))g.stack.push(job(p.seat,"崩坏"));
     if(has(p,"据守"))g.stack.push(job(p.seat,"据守"));

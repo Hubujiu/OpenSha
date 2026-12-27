@@ -1,3 +1,5 @@
+import { skipPlay } from "./abilities/awakening.ts";
+import { afterDiscard as reclaim } from "./abilities/control.ts";
 import { activeName, activeRules, drawCount } from "./ruleset/core.ts";
 import { dispatch } from "./triggers.ts";
 import { statusChange } from "./status.ts";
@@ -42,6 +44,7 @@ function begin(g: Game, seat: Seat, extra = false) {
   emit(g, { type: "turn", actor: seat });
   if(g.contest) beginContestTurn(g,p);
   if (!extra) g.stack.push({ kind: "next", after: seat });
+  if(g.scenario.training && has(p,"放权"))g.stack.push({kind:"legacy",actor:seat,name:"放权"});
   dispatch(g,{point:"回合结束时",actor:seat});
   if (p.faceDown) {
     statusChange(g,p,"faceUp",0);
@@ -84,6 +87,7 @@ function enter(g: Game, phase: Phase, checked = false) {
     g.turn.phase = phase;
     return;
   }
+  if(phase==="play" && !checked && g.scenario.training && skipPlay(g,p))return;
   if (phase === "discard" && !checked && !g.turn.skipped.includes(phase) &&
       rule("closePlay",p.hand.length,turnLimit(g,p),+(has(p,"克己") && !g.turn.flags.includes("usedAttack"))) === 2) {
     g.prompt = { kind:"pick", actor, title:"克己", keji:true, options:[
@@ -99,6 +103,7 @@ function enter(g: Game, phase: Phase, checked = false) {
   const afterDiscard=()=>{
     if(phase!=="end" || g.turn.skipped.includes("discard"))return;
     const amount=g.turn.compulsory??0;
+    if(g.scenario.training)reclaim(g,p);
     dispatch(g,{point:"弃牌阶段结束时",actor,amount});
     if(amount)dispatch(g,{point:"失去牌后",actor,amount});
   };
@@ -290,6 +295,7 @@ export function transition(previous: Game, input: Action) {
       break;
     case "end": dispatch(g,{point:"出牌阶段结束时",actor}); break;
     case "discard":
+      if(g.scenario.training)g.turn.scraps=[...g.turn.scraps??[],action.card];
       g.stack.push({ kind: "resume" });
       discard(g,action.card,detach(g,g.players[actor],action.card));
       emit(g, { type: "discard", actor, card: action.card });

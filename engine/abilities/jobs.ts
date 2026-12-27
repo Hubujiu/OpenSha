@@ -4,7 +4,7 @@ import { pip } from "../cards.ts";
 import { has,publicName } from "../rules.ts";
 import { emit,pick } from "../zones.ts";
 
-export type RankSkill="驱虎"|"天义"|"烈刃";
+export type RankSkill="驱虎"|"天义"|"烈刃"|"制霸";
 type SimpleName="涅槃"|"据守"|"崩坏"|"英魂"|"雷击"|"复原"|"翻面"|"乱武"|"强袭"|"奇谋"|"黄天"|"息伤";
 export type TalentJob={kind:"ability";actor:Seat} & (
   {name:SimpleName} |

@@ -1,6 +1,6 @@
 import OpenSha.Contest
-import OpenSha.Health
-import OpenSha.Routing
+import OpenSha.Endowment
+import OpenSha.Attachments
 
 /-! This projection deliberately does not import a skill database. It
 checks the effects of an arbitrary loadout. The same ledger, vitals and
@@ -14,23 +14,35 @@ structure Body where
   hp : Int
   cap : Nat
   life : Nat
+  captain : Bool
   spent : List String
   changes : List Health.Delta
   deriving FromJson
 
 def Body.vitals (p : Body) : Health.Vitals := ⟨p.hp,p.cap,p.life⟩
 
+def Body.licensed (p : Body) (skill : String) := match skill with
+  | "涅槃" => p.name == "庞统"
+  | "乱武" => p.name == "贾诩"
+  | "奇谋" => p.name == "魏延"
+  | "魂姿" => p.name == "孙策"
+  | "志继" => p.name == "姜维"
+  | "凿险" => p.name == "邓艾"
+  | "若愚" => p.captain && p.name == "刘禅"
+  | _ => false
+
 def Body.ok (p : Body) :=
   p.life ≤ 2 && p.hp ≤ (p.cap : Int) && (p.life == 0) == decide (0 < p.hp) &&
-    !p.name.isEmpty && decide p.spent.Nodup && p.spent.all (· != "")
+    !p.name.isEmpty && decide p.spent.Nodup && p.spent.all p.licensed
 
+def grant (a b : Body) := !a.spent.contains "若愚" && b.spent.contains "若愚"
 def follows (a b : Body) :=
   a.name == b.name && a.team == b.team && a.spent.isPrefixOf b.spent &&
-    decide (Health.run a.vitals b.changes = some b.vitals)
+    a.captain == b.captain && decide (Endowment.run a.vitals b.changes (grant a b) = some b.vitals)
 
 theorem follows_sound {a b : Body} (h : follows a b) :
     a.name = b.name ∧ a.team = b.team ∧ a.spent <+: b.spent ∧
-    Health.run a.vitals b.changes = some b.vitals := by
+    a.captain = b.captain ∧ Endowment.run a.vitals b.changes (grant a b) = some b.vitals := by
   simpa [follows,and_assoc] using h
 
 theorem no_reset {a b : Body} (h : follows a b) :
@@ -57,11 +69,15 @@ theorem limited_once {a b : Body} (h : follows a b) (ok : b.ok) {k : String} (us
 
 theorem no_unlogged_change {a b : Body} (h : follows a b) (none : b.changes = []) :
     a.vitals = b.vitals := by
-  simpa [none,Health.run] using (follows_sound h).2.2.2
+  have run := (follows_sound h).2.2.2.2
+  rw [none,Endowment.run] at run
+  split at run
+  · contradiction
+  · exact Option.some.inj run
 
 theorem no_revival {a b : Body} (h : follows a b) (dead : a.life = 2) :
     b.vitals = a.vitals := by
-  exact (Health.death_stable (by simp [Body.vitals,dead]) (follows_sound h).2.2.2).2
+  exact Endowment.no_revival (by simp [Body.vitals,dead]) (follows_sound h).2.2.2.2
 
 structure Snapshot where
   revision : Nat
@@ -92,44 +108,27 @@ def winners (s : Snapshot) := s.seats.zipIdx.filterMap fun (p,i) =>
 
 def manifest (s : Snapshot) :=
   let n := s.seats.length
-  2 ≤ n && n ≤ 10 && s.seats.all Body.ok && decide (s.seats.map Body.name).Nodup &&
+  2 ≤ n && n ≤ 10 && (s.seats.filter Body.captain).length ≤ 1 && s.seats.all Body.ok && decide (s.seats.map Body.name).Nodup &&
     s.locations.size == 162 && s.locations.all (fun z =>
-      z < 3 + 4*n && (z < 3 || (s.seats[(z-3)/4]?.map Body.life) != some 2)) &&
+      Attachments.present n z && (z < 3 || (s.seats[Attachments.owner z]?.map Body.life) != some 2)) &&
     if s.result == 0 then s.winners.isEmpty && s.actor < n && (s.seats[s.actor]?.map Body.life) != some 2
     else s.actor == n && !s.locations.contains 2 &&
       s.result == Contest.decideWinner (present s) && s.winners == winners s
 
-/-- Retrieving a discarded card is a composite transfer, recorded without
-an intervening decision. This extension does not change the path table for
-identity matches or tournament replays. -/
-def expand (m : Routing.Move) : List Routing.Move :=
-  if m.src == 1 && Routing.kind m.dst == 3 then [{m with dst := 0},{m with src := 0}]
-  else [m]
-
-def ledger (n : Nat) (xs : Array Nat) (steps : List Routing.Move) :=
-  Routing.run n xs (steps.flatMap expand)
+def ledger := Attachments.run
 
 theorem keeps_unmoved {n id : Nat} {xs ys : Array Nat} {ms : List Routing.Move}
     (h : ledger n xs ms = some ys) (untouched : id ∉ ms.map Routing.Move.id) :
     ys[id]? = xs[id]? := by
-  apply Routing.untouched (Routing.run_iff.mp h)
-  intro hyp
-  obtain ⟨m,part,rfl⟩ := List.mem_map.mp hyp
-  obtain ⟨e,member,sub⟩ := List.mem_flatMap.mp part
-  apply untouched
-  apply List.mem_map.mpr
-  refine ⟨e,member,?_⟩
-  unfold expand at sub
-  split at sub <;> simp at sub
-  · rcases sub with rfl|rfl <;> rfl
-  · subst m; rfl
+  exact Attachments.untouched h untouched
 
 def opening (r : Record) :=
   let s := r.initial
   s.revision == 0 && s.result == 0 && manifest s &&
     r.initialCaps.length == s.seats.length &&
     (r.initialCaps.zip s.seats).all (fun (cap,p) =>
-      cap > 0 && p.spent.isEmpty && decide (Health.run ⟨cap,cap,0⟩ p.changes = some p.vitals)) &&
+      cap > 0 && p.spent.all (· == "若愚") &&
+      decide (Endowment.run ⟨cap,cap,0⟩ p.changes (p.spent.contains "若愚") = some p.vitals)) &&
     ledger s.seats.length (Array.replicate 162 0) r.initialMoves == some s.locations
 
 def accepts (s : Snapshot) (e : Step) :=

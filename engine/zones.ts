@@ -1,6 +1,6 @@
 import type { CardId, Slot } from "./cards.ts";
 import type { EventData, Game, Option, Player, Trace, Use } from "./model.ts";
-import { deck, trash, table, gear, delay, hand, stored, move, receive, discard } from "./movement.ts";
+import { attached, deck, trash, table, gear, delay, hand, stored, move, receive, discard } from "./movement.ts";
 import { dispatch } from "./triggers.ts";
 
 export function trace(g: Game, data: Trace) {
@@ -47,6 +47,7 @@ function refill(g: Game) {
   if (!g.drawPile.length && g.discardPile.length) {
     g.drawPile = g.discardPile;
     g.discardPile = [];
+    if(g.turn.scraps?.length)g.turn.scraps=[];
     shuffle(g, g.drawPile);
     for (const id of g.drawPile) move(g,id,trash,deck);
     emit(g, { type: "shuffle" });
@@ -89,8 +90,20 @@ export function equip(g: Game, p: Player, slot: Slot, card: CardId) {
   dispatch(g,{point:"装备后",actor:p.seat,card});
 }
 
+/** Only the first loss of a simultaneous payment opens this window. */
+export function offTurnLoss(g:Game,p:Player) {
+  if(g.scenario.training && p.seat!==g.turn.seat && p.life==="alive" && p.general?.skills.includes("屯田"))
+    g.stack.push({kind:"legacy",actor:p.seat,name:"屯田"});
+}
+
 /** Detach one physical card without moving it to a destination. */
-export function detach(g: Game, p: Player, card: CardId): number {
+export function detach(g: Game, p: Player, card: CardId, first=true): number {
+  if(p.fields?.includes(card)) {
+    p.fields=p.fields.filter(c=>c!==card);
+    return attached(p.seat);
+  }
+  if(first && g.scenario.training && (p.hand.includes(card) || Object.values(p.equipment).includes(card)))
+    offTurnLoss(g,p);
   if(g.contest?.bonus===3 && p.seat!==g.turn.seat && p.life==="alive" &&
     !p.storage.includes(card) && !p.delays.some(d=>d.card===card)){
     const name="回流-"+p.seat;
@@ -132,6 +145,10 @@ export function settle(g: Game, card: CardId) {
 }
 
 export function clearZones(g: Game, p: Player) {
+  if(p.fields?.length){
+    for(const id of p.fields)discard(g,id,attached(p.seat));
+    p.fields=[];
+  }
   for (const id of p.hand) discard(g,id,hand(p.seat));
   for (const id of p.storage) discard(g,id,stored(p.seat));
   for (const id of Object.values(p.equipment)) discard(g,id,gear(p.seat));

@@ -32,7 +32,7 @@ for(const [idx,h] of actors.slice(25).entries()){
   });
 }
 
-test("仁德 across three separate recipients heals only at the second donation",()=>{
+test("[rende] 仁德 across three separate recipients heals only at the second donation",()=>{
   let g=setup([["杀","闪","桃","酒"]]);
   hero(g,0,"刘备");g.players[0].hp=2;
   for(const seat of [1,2,3]){
@@ -44,7 +44,7 @@ test("仁德 across three separate recipients heals only at the second donation"
   expect(g.events.some(e=>e.type==="reveal")).toBe(false);
 });
 
-test("机捷 privately takes bottom once, 急援 rewards an ally and never the giver",()=>{
+test("[xinfu_jijie] 机捷 privately takes bottom once, [xinfu_jiyuan] 急援 rewards an ally and never the giver",()=>{
   const g=bench(["伊籍","张飞","马超"]);
   const bottom=g.drawPile[0];
   const choosing=activate(g,"机捷");
@@ -63,7 +63,7 @@ test("机捷 privately takes bottom once, 急援 rewards an ally and never the g
   expect(next.events.some(e=>e.type==="reveal")).toBe(false);
 });
 
-test("急援 may draw a life-saving peach before rescue priority is offered",()=>{
+test("[xinfu_jiyuan] 急援 may draw a life-saving peach before rescue priority is offered",()=>{
   const g=bench(["关羽","伊籍","张飞"]);
   g.players[2].hp=1;
   g.drawPile.push(take(g,"桃"));
@@ -75,7 +75,7 @@ test("急援 may draw a life-saving peach before rescue priority is offered",()=
   expect(choose(offered,1).players[2].life).toBe("dead");
 });
 
-test("恂恂 places exactly two on top, two on bottom and preserves the order of both",()=>{
+test("[xunxun] 恂恂 places exactly two on top, two on bottom and preserves the order of both",()=>{
   const g=bench(["关羽","李典"]);
   const [a,b,c,d]=g.drawPile.slice(-4).reverse();
   const question=end(g);
@@ -92,7 +92,7 @@ test("恂恂 places exactly two on top, two on bottom and preserves the order of
   expect(n.resolving).toHaveLength(0);
 });
 
-test("忘隙 gives a separate choice for each point in either direction and ignores self damage",()=>{
+test("[wangxi] 忘隙 gives a separate choice for each point in either direction and ignores self damage",()=>{
   for(const [source,target] of [[0,1],[1,0]]){
     const g=bench(["关羽","李典"]);
     const q=fixture(g,hurt(target,source,2));
@@ -106,7 +106,7 @@ test("忘隙 gives a separate choice for each point in either direction and igno
   }
 });
 
-test("神智 uses pre-payment HP, 淑慎 observes the recipient's current hand after each point",()=>{
+test("[shenzhi] 神智 uses pre-payment HP, [stdshushen] 淑慎 observes the recipient's current hand after each point",()=>{
   const g=bench(["关羽","甘夫人","马超"],[[],["闪","酒"]]);
   g.players[1].hp=2;
   const costs=g.players[1].hand.slice();
@@ -126,7 +126,7 @@ test("神智 uses pre-payment HP, 淑慎 observes the recipient's current hand a
   expect(choose(end(z)).players[1].hp).toBe(2);
 });
 
-test("骁果 requires a basic cost then offers equipment from hand and table or damage",()=>{
+test("[stdxiaoguo] 骁果 requires a basic cost then offers equipment from hand and table or damage",()=>{
   const g=bench(["张飞","乐进"],[["仁王盾"],["杀","决斗"]]);
   equip(g,0,"赤兔");
   const q=end(g);
@@ -140,7 +140,7 @@ test("骁果 requires a basic cost then offers equipment from hand and table or 
   expect(choose(q,1).players[0].hp).toBe(4);
 });
 
-test("狂斧 compares HP after damage and triggers only on the first slash hit",()=>{
+test("[stdkuangfu] 狂斧 compares HP after damage and triggers only on the first slash hit",()=>{
   const g=bench(["潘凤","张飞"],[["杀","杀"]]);
   equip(g,0,"诸葛连弩");
   const n=play(g,"杀",1);
@@ -152,7 +152,7 @@ test("狂斧 compares HP after damage and triggers only on the first slash hit",
   expect(fixture(q,hurt(1,0)).players[0].hp).toBe(4);
 });
 
-test("耀武 checks a red physical cost, lets the attacker choose and precedes lethal damage",()=>{
+test("[yaowu] 耀武 checks a red physical cost, lets the attacker choose and precedes lethal damage",()=>{
   const g=bench(["关羽","华雄"]);
   g.players[0].hp=3;g.players[1].hp=1;
   g.players[0].hand.push(take(g,"杀","♥"));
@@ -166,7 +166,7 @@ test("耀武 checks a red physical cost, lets the attacker choose and precedes l
   expect(play(n,"杀",1).players[0].hand).toHaveLength(0);
 });
 
-test("义从 uses directional distance modifiers and the two-HP threshold",()=>{
+test("[reyicong] 义从 uses directional distance modifiers and the two-HP threshold",()=>{
   const g=bench(["张飞","马超","公孙瓒","华雄"]);
   expect(distance(g,2,0)).toBe(1);
   expect(distance(g,0,2)).toBe(2);
@@ -176,7 +176,7 @@ test("义从 uses directional distance modifiers and the two-HP threshold",()=>{
   expect(distance(g,3,2)).toBe(2);
 });
 
-test("妄尊 requires strictly higher HP and reduces only a visible commander's current limit",()=>{
+test("[rewangzun] 妄尊 requires strictly higher HP and reduces only a visible commander's current limit",()=>{
   const g=bench(["张飞","华雄","袁术"],[],1);
   const n=end(g);
   expect(n.players[2].hand).toHaveLength(2);
@@ -188,7 +188,7 @@ test("妄尊 requires strictly higher HP and reduces only a visible commander's 
   expect(end(q).players[2].hand).toHaveLength(0);
 });
 
-test("同疾 pays a legal discard, cannot target its source, bypass range or redirect twice",()=>{
+test("[retongji] 同疾 pays a legal discard, cannot target its source, bypass range or redirect twice",()=>{
   const g=bench(["张飞","关羽","袁术","马超"],[["杀"],["酒"]]);
   const q=play(g,"杀",1);
   expect(q.prompt).toMatchObject({actor:1,kind:"pick"});

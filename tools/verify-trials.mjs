@@ -56,6 +56,25 @@ export function verifyTrials(runner,work) {
     }
   }
   assert.ok(checkedRights,"Exercise a limited ability");
+  const granted=record(["刘禅","张飞","关羽","赵云"],4109);
+  const captain=v=>v.initial.seats[0];
+  assert.equal(captain(granted).changes.filter(d=>d.kind===5).length,1);
+  appendFileSync(path,JSON.stringify(granted)+"\n");
+  reject(granted,v=>captain(v).captain=false,"unlicensed promotion");
+  reject(granted,v=>captain(v).changes.shift(),"omitted promotion");
+  reject(granted,v=>captain(v).changes.unshift({kind:5,amount:1}),"repeated promotion");
+  reject(granted,v=>captain(v).changes.find(d=>d.kind===5).amount=2,"double growth");
+  reject(granted,v=>v.steps[0].next.seats[1].spent.push("魂姿"),"foreign ability");
+  reject(granted,v=>v.steps[0].next.seats[0].captain=false,"changed leader");
+  const field=record(["张飞","邓艾","关羽","吕布"],60855);
+  const turn=field.steps.findIndex(x=>x.moves.some(m=>m.dst>=43));
+  assert.ok(turn>=0,"Exercise attachment ownership");
+  appendFileSync(path,JSON.stringify(field)+"\n");
+  reject(field,v=>v.steps[turn].moves.find(m=>m.dst>=43).dst=43+4,"out-of-range attachment");
+  reject(field,v=>v.steps[turn].moves.find(m=>m.dst>=43).src=1,"discard as judgement");
+  const use=field.steps.findIndex(x=>x.moves.some(m=>m.src>=43 && m.dst===2));
+  assert.ok(use>turn,"Exercise an actual attachment payment");
+  reject(field,v=>v.steps[use].moves.find(m=>m.src>=43 && m.dst===2).dst=7,"direct field claim");
   execFileSync(runner,["laboratory",path],{stdio:"inherit",windowsHide:true});
   console.log("Lean rejected "+errors+" modified laboratory records.");
 }

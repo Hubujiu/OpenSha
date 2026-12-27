@@ -3,6 +3,9 @@
 import type { General } from "../engine/cards.ts";
 
 export const bindings={
+  tuntian:"屯田",zaoxian:"凿险",
+  zhiji:"志继",jiang:"激昂",hunzi:"魂姿",zhiba:"制霸",xiangle:"享乐",fangquan:"放权",ruoyu:"若愚",
+  qizhi:"奇制",jinqu:"进趋",zhijian:"直谏",guzheng:"固政",jianchu:"鞬出",mashu:"马术",tiaoxin:"挑衅",
   huoshou:"祸首",zaiqixx:"再起",twqiushou:"酋首",juxiang:"巨象",lieren:"烈刃",
   xingshang:"行殇",fangzhu:"放逐",songwei:"颂威",haoshi:"好施",dimeng:"缔盟",
   bazhen:"八阵",huoji:"火计",kanpo:"看破",lianhuan:"连环",oldniepan:"涅槃",
@@ -39,4 +42,11 @@ export const probes:readonly General[]=[
   profile("祝融","蜀","女",4,"juxiang","lieren"),
   profile("曹丕","魏","男",3,"xingshang","fangzhu","songwei"),
   profile("鲁肃","吴","男",3,"haoshi","dimeng"),
+  profile("张昭张纮","吴","男",3,"zhijian","guzheng"),
+  profile("王基","魏","男",3,"qizhi","jinqu"),
+  profile("庞德","群","男",4,"mashu","jianchu"),
+  profile("姜维","蜀","男",4,"tiaoxin","zhiji"),
+  profile("孙策","吴","男",4,"jiang","hunzi","zhiba"),
+  profile("刘禅","蜀","男",3,"xiangle","fangquan","ruoyu"),
+  profile("邓艾","魏","男",4,"tuntian","zaoxian"),
 ];

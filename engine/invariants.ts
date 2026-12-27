@@ -29,8 +29,9 @@ export function checkState(g: Game) {
     const delayed = p.delays.map(d => def(g, d));
     check(delayed.every(c => c.effect.kind === "delay") &&
       new Set(delayed.map(c => c.name)).size === delayed.length, "delay zone");
-    const owned = [...p.hand, ...p.storage, ...Object.values(p.equipment), ...p.delays.map(d => d.card)];
+    const owned = [...p.hand, ...p.storage, ...p.fields??[], ...Object.values(p.equipment), ...p.delays.map(d => d.card)];
     ids.push(...owned);
+    check(!p.fields?.length || !!g.scenario.training, "unexpected attachment");
     check(!p.storage.length || p.equipment.treasure != null, "missing treasure");
     check(Number.isInteger(p.hp) && Number.isInteger(p.maxHp) && p.maxHp >= 0 &&
       p.hp <= p.maxHp && (p.hp > 0) === (p.life === "alive"), "life and hp");

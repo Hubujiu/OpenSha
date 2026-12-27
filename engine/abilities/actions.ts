@@ -1,3 +1,5 @@
+import { challengeLord } from "./awakening.ts";
+import { controls } from "./control.ts";
 import type { Game,Player,Option,Effect,Use } from "../model.ts";
 import type { Seat } from "../cards.ts";
 import { isCaptain,spent } from "./filters.ts";
@@ -20,6 +22,8 @@ function recipient(g:Game,p:Player){
 }
 
 export function activeTalents(g:Game,p:Player,out:string[]) {
+  controls(g,p,out);
+  if(challengeLord(g,p))out.push("制霸");
   const ready=(name:string)=>has(p,name) && !spent(p,name) && !g.turn.flags.includes(name);
   for(const name of ["驱虎","天义"] as const)if(ready(name) && others(g,p).some(t=>legalDuel(p,t,name)))out.push(name);
   if(ready("强袭") && g.turn.flags.filter(f=>f.startsWith("强袭-")).length<2 && others(g,p).some(t=>!charged(g,t)))out.push("强袭");
@@ -30,6 +34,13 @@ export function activeTalents(g:Game,p:Player,out:string[]) {
 }
 export function startTalent(g:Game,actor:number,name:string) {
   switch(name){
+    case "制霸":{
+      const t=challengeLord(g,g.players[actor]);
+      if(!t)throw Error("Missing captain");
+      g.stack.push({kind:"legacy",actor,name,target:t.seat},flag(name),show(actor,name));
+      return true;
+    }
+    case "直谏":case "挑衅":g.stack.push({kind:"control",actor,name});return true;
     case "缔盟":g.stack.push({kind:"economy",actor,name});return true;
     case "强袭":case "黄天":case "奇谋":case "乱武":g.stack.push(job(actor,name));return true;
     case "天义":case "驱虎":g.stack.push({kind:"ability",actor,name});return true;
@@ -57,6 +68,7 @@ function compareCards(g:Game,e:Faceoff) {
   const won=rule("rankWin",g.scenario.cards[card].rank,g.scenario.cards[other].rank);
   if(skill==="天义")g.stack.push(flag(won?"天义胜":"天义败"));
   if(skill==="驱虎")g.stack.push(won?{kind:"ability",name:"引虎",actor,target}:wounds(target,actor));
+  if(skill==="制霸" && !won)g.stack.push({kind:"legacy",name:"纳牌",actor:target,cards:[card,other]});
   if(skill==="烈刃" && won)g.stack.push({kind:"ability",name:"夺牌",actor,target});
   g.stack.push(discardOne(target,other),discardOne(actor,card));
 }

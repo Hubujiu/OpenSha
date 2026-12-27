@@ -1,3 +1,5 @@
+import type { Legacy } from "./abilities/awakening.ts";
+import type { Control } from "./abilities/control.ts";
 import type { Invasion } from "./abilities/invasion.ts";
 import type { Payment } from "./abilities/payment.ts";
 import type { Economy } from "./abilities/economy.ts";
@@ -29,6 +31,7 @@ export interface Player {
   partner?: General;
   concealed?: boolean;
   spent?: readonly string[];
+  fields?: readonly CardId[];
   hp: number;
   maxHp: number;
   life: "alive" | "dying" | "dead";
@@ -49,6 +52,7 @@ export interface Turn {
   phase: Phase;
   skipped: Phase[];
   compulsory?: number;
+  scraps?: readonly CardId[];
   attacks: number;
   wine: boolean;
   drank: boolean;
@@ -70,6 +74,8 @@ export interface Use {
   checkedRedirect?: boolean;
   guarded?:boolean;
   checkedBow?:boolean;
+  disarmed?:boolean;
+  taxed?:boolean;
   unanswerable?:boolean;
   chosen?:Seat[];
   checkedWeapon?: boolean;
@@ -80,7 +86,7 @@ export type Timing = typeof ruleTimings[number];
 export type Trace = { point: Timing; actor: Seat; target?: Seat | null; card?: CardId; as?: string;
   amount?: number; nature?: Nature };
 export type Option = { label: string; card?: CardId; target?: Seat; cell?:number; priority?: number; steps: Effect[] };
-export type Judge = { actor: Seat; reason: "delay" | "八卦阵" | "洛神" | "铁骑" | "刚烈" | "暴虐" | "雷击";
+export type Judge = { actor: Seat; reason: "delay" | "屯田" | "八卦阵" | "洛神" | "铁骑" | "刚烈" | "暴虐" | "雷击";
   use?: Use; attack?: Attack; source?: Seat; assist?: Assist };
 export type Attack = { kind: "attack"; source: Seat; target: Seat; card: CardId; damage: number; nature: Nature;
   ignoreArmor?: boolean; needed?: number; helpOffered?: boolean; as?: string; materials?: CardId[] };
@@ -119,6 +125,8 @@ export type Reply = Extract<Action, { type: "respond" }>;
 
 export type Effect =
   | Economy | Payment | Invasion
+  | Legacy
+  | Control
   | TalentJob
   | ContestEffect
   | TraitJob
@@ -160,7 +168,7 @@ export type Effect =
   | { kind: "afterDamage"; actor: Seat; source: Seat | null; amount: number; card?: CardId; materials?: CardId[];
       reaction?: "奸雄" | "遗计" | "反馈" | "刚烈" }
   | { kind: "stars"; actor: Seat; remaining: CardId[]; top: CardId[]; bottom: CardId[];
-      look?: number; keep?: number; title?: string }
+      look?: number; keep?: number; title?: string; repeat?:boolean }
   | { kind: "bequeath"; actor: Seat; left: number; ids?: CardId[] }
   | { kind: "selectSkill"; name: string; actor: Seat; cards: CardId[]; targets: Seat[] }
   | { kind: "gift"; actor: Seat; target: Seat; cards: CardId[] }
@@ -197,7 +205,7 @@ export type EventData =
   | { type: "take"; actor: Seat; target: Seat; card: CardId | null; obtain: boolean }
   | { type: "judge"; actor: Seat; name: string; card: CardId }
   | { type: "phase" | "skip"; actor: Seat; phase: Phase }
-  | { type: "draw" | "heal" | "shield" | "loseHp" | "loseMaxHp"; actor: Seat; amount: number }
+  | { type: "draw" | "heal" | "shield" | "loseHp" | "gainMaxHp" | "loseMaxHp"; actor: Seat; amount: number }
   | { type: "play"; actor: Seat; card: CardId; target: Seat | null; as?: string; extra?: Seat[] }
   | { type: "discard" | "broken" | "cancel" | "respond" | "recast" | "reveal" | "immune"; actor: Seat; card: CardId; as?: string }
   | { type: "judgement"; actor: Seat; card: CardId; revealed: CardId | null; hit: boolean }

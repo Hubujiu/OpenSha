@@ -1,3 +1,4 @@
+import { learned } from "./abilities/awakening.ts";
 import { drawCount } from "./ruleset/core.ts";
 import { rule } from "./vm.ts";
 import { deck, table, move, processCard, receive } from "./movement.ts";
@@ -42,10 +43,13 @@ export function skill(g: Game, actor: Seat, name: string) {
     case "洛神":
       options.push({ label: "判定", priority: 1, steps: [log(actor, name), { kind: "judgeStart", judge: { actor, reason: "洛神" } }] }, decline);
       break;
-    case "观星":
+    case "观星":{
+      const trained=learned(g.players[actor],name);
       options.push({ label: "观看牌堆顶", priority: 1, steps: [log(actor, name),
-        { kind: "stars", actor, remaining: [], top: [], bottom: [] }] }, decline);
+        { kind: "stars", actor, remaining: [], top: [], bottom: [],
+          ...(trained?{look:rule("survey",seatOrder(g,actor).length),repeat:g.turn.phase==="prepare"}:{}) }] }, decline);
       break;
+    }
   }
   pick(g, actor, name, options);
 }
@@ -63,6 +67,7 @@ export function stars(g: Game, e: Extract<Effect, { kind: "stars" }>) {
     }
   }
   if (!remaining.length) {
+    if(e.repeat && !top.length && bottom.length)g.turn.flags.push("尽置底");
     for (const card of [...top].reverse()) {
       remove(g.resolving,card);
       move(g,card,table,deck);

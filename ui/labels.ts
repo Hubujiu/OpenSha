@@ -72,6 +72,7 @@ export function message(v: Perspective, e: GameEvent): string {
     case "damage": return n + "受到 " + e.amount + " 点" + ({normal:"",fire:"火焰",thunder:"雷电"})[e.nature] + "伤害";
     case "heal": return n + "回复 " + e.amount + " 点体力";
     case "loseHp": return n + "失去 " + e.amount + " 点体力";
+    case "gainMaxHp": return n + "增加 " + e.amount + " 点体力上限";
     case "loseMaxHp": return n + "失去 " + e.amount + " 点体力上限";
     case "dying": return n + "进入濒死状态";
     case "death": return n + "阵亡 · " + crest(v,v.players[e.actor]);

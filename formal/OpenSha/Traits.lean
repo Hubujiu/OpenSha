@@ -153,4 +153,34 @@ theorem levy_threshold (dealt deaths : Nat) :
   change 3 < (dealt:Int) ∨ 0 < (deaths:Int) ↔ _
   omega
 
+/-- A single-use threshold is shared by preparations that count an empty
+hand, one remaining wound point, a pile, or a minimum health tie. -/
+def unlock : Test := .eq (arg 1) 0 ⋏ (
+  (.eq (arg 0) 0 ⋏ .eq (arg 2) 0) ⋎
+  (.eq (arg 0) 1 ⋏ .eq (arg 2) 1) ⋎
+  (.eq (arg 0) 2 ⋏ .le 3 (arg 2)) ⋎
+  (.eq (arg 0) 3 ⋏ .le (arg 2) (arg 3)))
+
+theorem unlock_exact (kind used value bound : Int) :
+    unlock.code.eval [kind,used,value,bound] = 1 ↔ used = 0 ∧
+    ((kind = 0 ∧ value = 0) ∨ (kind = 1 ∧ value = 1) ∨
+     (kind = 2 ∧ 3 ≤ value) ∨ (kind = 3 ∧ value ≤ bound)) := by
+  rw [Test.correct]; rfl
+
+theorem unlock_spent (kind value bound : Int) :
+    unlock.code.eval [kind,1,value,bound] ≠ 1 := by
+  intro h
+  have := ((unlock_exact _ _ _ _).mp h).1
+  omega
+
+def survey := Expr.ite (lt (arg 0) 4) 3 5
+theorem survey_exact (n : Int) : survey.eval [n] = if n < 4 then 3 else 5 := by
+  change (if (if n < 4 then (1:Int) else 0) = 1 then (3:Int) else 5) = _
+  split <;> split <;> omega
+
+def growth : Test := .eq (arg 0) 0 ⋏ .eq (arg 1) 1 ⋏ .eq (arg 2) 1
+theorem growth_exact (life amount authorized : Int) :
+    growth.code.eval [life,amount,authorized] = 1 ↔ life = 0 ∧ amount = 1 ∧ authorized = 1 := by
+  rw [Test.correct]; rfl
+
 end OpenSha.Traits

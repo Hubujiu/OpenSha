@@ -1,7 +1,7 @@
 import type { Action,Game } from "../model.ts";
 import { checkTransfers,locations } from "../ledger.ts";
 import { lifeCode } from "../codes.ts";
-import { nextVitals } from "../health.ts";
+import { trialVitals } from "../health.ts";
 import { rule } from "../vm.ts";
 
 function demand(ok:unknown,why:string):asserts ok {
@@ -16,7 +16,11 @@ export function certifyTrial(g:Game,t:Game,a:Action){
     demand(p.seat===i && q.seat===i && p.team===q.team && p.general?.name===q.general?.name,"seating");
     const old=p.spent??[], used=q.spent??[];
     demand(old.every((skill,i)=>used[i]===skill) && used.length===new Set(used).size,"limited ability reused");
-    const v=t.changes[i].reduce(nextVitals,{hp:p.hp,cap:p.maxHp,life:lifeCode[p.life]});
+    const captain=g.scenario.training?.captain===i;
+    demand(used.every(k=>p.general?.skills.includes(k) && (k!=="若愚" || captain)),"skill owner");
+    const promoted=captain && !old.includes("若愚") && used.includes("若愚");
+    demand(t.changes[i].filter(d=>d.kind===5).length===Number(promoted),"promotion count");
+    const v=t.changes[i].reduce((v,d)=>trialVitals(v,d,promoted),{hp:p.hp,cap:p.maxHp,life:lifeCode[p.life]});
     demand(q.hp===v.hp && q.maxHp===v.cap && lifeCode[q.life]===v.life,"unexplained health change");
   }
   checkTransfers(g,t);
@@ -32,6 +36,6 @@ export function trialFrame(g:Game){
   return {revision:g.revision,actor:g.prompt?.actor??g.players.length,result:code(g),
     winners:g.winners,locations:Array.from(locations(g)),seats:g.players.map(p=>({
       team:p.team,name:p.general!.name,hp:p.hp,cap:p.maxHp,life:lifeCode[p.life],
-      spent:p.spent??[],changes:g.changes[p.seat],
+      captain:g.scenario.training?.captain===p.seat,spent:p.spent??[],changes:g.changes[p.seat],
     }))};
 }

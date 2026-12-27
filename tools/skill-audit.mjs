@@ -16,21 +16,25 @@ const ids = {
   qingnang:"青囊",jijiu:"急救",wushuang:"无双",lijian:"离间",biyue:"闭月",yaowu:"耀武",reyicong:"义从",
   xinfu_jijie:"机捷",xinfu_jiyuan:"急援",rewangzun:"妄尊",retongji:"同疾",
 };
-export const mapped=new Map(Object.entries({...ids,...bindings}));
+// Learned abilities can share a title with an initial ability but have
+// different rules. jixi isn't an initial entry at this reference revision.
+const learned={reguanxing:"观星",reyingzi:"英姿",rejijiang:"激将"};
+const derived={jixi:"急袭"};
+export const mapped=new Map(Object.entries({...ids,...bindings,...learned}));
 const read=file=>readFileSync(file,"utf8");
 export function cases(xml) {
   assert.ok(xml.includes("<testcase")&&!/<(failure|error|skipped)\b/.test(xml),"Expected a passing suite");
   const tests=Array.from(xml.matchAll(/<testcase classname="([^"]+)" name="([^"]+)"/g),m=>[m[1],m[2]]);
-  const skills=new Set(actors.flatMap(h=>h.skills));
+  const skills=new Set([...actors.flatMap(h=>h.skills),...Object.values(derived)]);
   const evidence=new Map();
-  for(const [id,skill] of mapped){
+  for(const [id,skill] of [...mapped,...Object.entries(derived)]){
     assert.ok(skills.has(skill),"No actor for "+id);
-    const hits=tests.filter(([,name])=>name.includes(skill) && (!Object.hasOwn(bindings,id) ||
-      name.includes("["+id+"]"))).map(([file,name])=>file+" / "+name);
-    assert.ok(hits.length,"No directed passing test for "+skill);
+    const hits=tests.filter(([,name])=>name.includes(skill) && name.includes("["+id+"]"))
+      .map(([file,name])=>file+" / "+name);
+    assert.ok(hits.length,"No directed passing test for "+id+" ("+skill+")");
     evidence.set(id,hits);
   }
-  console.log("Checked named test evidence for "+evidence.size+" lab skills.");
+  console.log("Checked exact test IDs for "+mapped.size+" initial skill keys and "+Object.keys(derived).length+" acquired-only keys.");
   return evidence;
 }
 
@@ -88,7 +92,7 @@ export function inventory(root){
   const counts=Object.fromEntries([...packs].map(([key,rows])=>[key,summary(rows)]));
   assert.equal(counts.standard.unmapped,0);
   assert.ok([...mapped.keys()].every(k=>all.has(k)));
-  return {assigned,report:{reference,totals:summary(assigned),packs:counts}};
+  return {assigned,report:{reference,totals:summary(assigned),packs:counts,learned:Object.keys(learned),acquiredOnly:Object.keys(derived)}};
 }
 
 if(import.meta.main){
