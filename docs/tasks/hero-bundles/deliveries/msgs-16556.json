@@ -1,0 +1,198 @@
+{
+  "unit_key": "msgs-16556",
+  "version_key": "msgs-16556-classic",
+  "owner": "H2",
+  "batch": "C20",
+  "claim": "claimed-batch-05",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "aed1d85ee7b5bc8393338bc1431672cbcb880210",
+  "hero": "缘关羽",
+  "version": "经典",
+  "faction": "蜀",
+  "gender": null,
+  "hp": 4,
+  "maxHp": 4,
+  "modes": [
+    "活动关卡"
+  ],
+  "mode_icons": {
+    "身份": "check",
+    "国战": "times",
+    "欢乐": "check"
+  },
+  "legacy_probe": "关羽 / 武圣",
+  "difference": "主线关羽以红牌转杀。缘版不按颜色筛选，按本回合转化张数分别记首次，且有独立义绝窗口。仅活动关卡，不能替换主线关羽。",
+  "page": "https://wiki.biligame.com/msgs/缘关羽",
+  "revision": 37397,
+  "profile": "白马被围时，关羽从曹军阵中望见颜良的麾盖，催马直入，解了城下之围。曹操以厚礼相赠，他却将赏赐封存，留书告辞，去寻先前失散的刘备。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志/卷36",
+  "skills": [
+    {
+      "skillId": "sk-16557",
+      "name": "武圣",
+      "binding": "msgs-16556-classic/sk-16557",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/武圣/缘关羽",
+      "revision": 38944
+    },
+    {
+      "skillId": "sk-16559",
+      "name": "义绝",
+      "binding": "msgs-16556-classic/sk-16559",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/义绝/缘关羽",
+      "revision": 37309
+    }
+  ],
+  "implementation": "5aa249ec9f603cac590aa2e993423c9918db335a",
+  "module": "engine/abilities/msgs-16556.ts",
+  "tests": "tests/msgs-16556.test.ts",
+  "lean": "formal/H216556.lean",
+  "portrait": {
+    "artist": null,
+    "file": "https://wiki.biligame.com/msgs/文件:缘关羽-经典形象.jpg",
+    "file_page_id": 16613,
+    "file_revision": 37098,
+    "reference_sha256": "672a12bf5cddf819a5010b9ed5363959e0923477d99163b352837cc9603da131",
+    "rights": "仅核来源，未获改编及分发授权。未绘制或接入。"
+  },
+  "lines": [
+    {
+      "work_item": "msgs-16556-classic-intro",
+      "address": {
+        "versionKey": "msgs-16556-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "缘关羽",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "关某自远道来，先问一声故人可在？",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-16556/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-16556-classic-sk-16557",
+      "address": {
+        "versionKey": "msgs-16556-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "use",
+        "skillId": "sk-16557"
+      },
+      "speaker": "缘关羽",
+      "trigger": "以武圣转化的杀已公开使用，每次用牌仅一次",
+      "subtitle": "让开山道，关某要过关！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-16556/classic/skill__sk-16557-use__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-16556-classic-sk-16557",
+      "address": {
+        "versionKey": "msgs-16556-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "respond",
+        "skillId": "sk-16557"
+      },
+      "speaker": "缘关羽",
+      "trigger": "武圣转化的杀已公开打出",
+      "subtitle": "来得好，这一招我接下了。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-16556/classic/skill__sk-16557-respond__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-16556-classic-sk-16559",
+      "address": {
+        "versionKey": "msgs-16556-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "forbid",
+        "skillId": "sk-16559"
+      },
+      "speaker": "缘关羽",
+      "trigger": "义绝禁用分支公开确定，不披露交牌和弃牌细节",
+      "subtitle": "今日你我，须在此分个明白。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-16556/classic/skill__sk-16559-forbid__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-16556-classic-sk-16559",
+      "address": {
+        "versionKey": "msgs-16556-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "spare",
+        "skillId": "sk-16559"
+      },
+      "speaker": "缘关羽",
+      "trigger": "义绝防止伤害并建立本轮互相取消目标的约束后",
+      "subtitle": "且各收兵，留条路给后来人。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-16556/classic/skill__sk-16559-spare__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-16556-classic-death",
+      "address": {
+        "versionKey": "msgs-16556-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "缘关羽",
+      "trigger": "确认阵亡",
+      "subtitle": "走过千里路，终是隔了一程……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-16556/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-16556-classic-win",
+      "address": {
+        "versionKey": "msgs-16556-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "缘关羽",
+      "trigger": "公开终局胜者",
+      "subtitle": "把刀收好，随我去见兄长。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-16556/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "待确认本批虚构声线私有保存许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救、失败或平局均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待制作",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "未获图像改编分发和录音许可",
+    "待授权、独立复核、共享注册、事件适配及整局回放",
+    "图鉴未列性别与画师。活动限定优先于通用模式图标，待关卡宿主和授权。"
+  ],
+  "evidence": "../H2-05.md",
+  "profile_revisions": {
+    "36": 14160227
+  }
+}

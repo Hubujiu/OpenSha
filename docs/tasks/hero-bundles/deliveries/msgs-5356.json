@@ -1,0 +1,179 @@
+{
+  "unit_key": "msgs-5356",
+  "version_key": "msgs-5356-classic",
+  "owner": "H2",
+  "batch": "C20",
+  "claim": "claimed-batch-05",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "aed1d85ee7b5bc8393338bc1431672cbcb880210",
+  "hero": "谋夏侯氏",
+  "version": "经典",
+  "faction": "蜀",
+  "gender": "女",
+  "hp": 3,
+  "maxHp": 3,
+  "modes": [
+    "身份"
+  ],
+  "mode_icons": {
+    "身份": "check",
+    "国战": "times"
+  },
+  "legacy_probe": null,
+  "difference": "主线没有同名版本。燕语按当前正文每阶段两次、三倍赠摸，排除测试服不限次或四次的一倍赠摸。樵拾由伤害来源决定。",
+  "page": "https://wiki.biligame.com/msgs/谋夏侯氏",
+  "revision": 37948,
+  "profile": "裴松之引《魏略》，记下了夏侯霸一位堂妹的经历。她年少时出门拾柴，被张飞带走，后来成为他的妻子。夏侯渊战死后，她出面请求安葬族中长辈。她的女儿后来成为蜀汉皇后。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志/卷09",
+  "skills": [
+    {
+      "skillId": "sk-5359",
+      "name": "樵拾",
+      "binding": "msgs-5356-classic/sk-5359",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/樵拾/谋夏侯氏",
+      "revision": 20119
+    },
+    {
+      "skillId": "sk-5360",
+      "name": "燕语",
+      "binding": "msgs-5356-classic/sk-5360",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/燕语/谋夏侯氏",
+      "revision": 38998
+    }
+  ],
+  "implementation": "5aa249ec9f603cac590aa2e993423c9918db335a",
+  "module": "engine/abilities/msgs-5356.ts",
+  "tests": "tests/msgs-5356.test.ts",
+  "lean": "formal/H25356.lean",
+  "portrait": {
+    "artist": "凡果",
+    "file": "https://wiki.biligame.com/msgs/文件:谋夏侯氏-经典形象.jpg",
+    "file_page_id": 5361,
+    "file_revision": 12218,
+    "reference_sha256": "c0f97c0f4c370b2039147a3e8cc7864d75e4078afb1530f9280f3e2da99cfb04",
+    "rights": "仅核来源，未获改编及分发授权。未绘制或接入。"
+  },
+  "lines": [
+    {
+      "work_item": "msgs-5356-classic-intro",
+      "address": {
+        "versionKey": "msgs-5356-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "谋夏侯氏",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "柴火刚添上，进来暖暖手吧。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-5356/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-5356-classic-sk-5359",
+      "address": {
+        "versionKey": "msgs-5356-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-5359"
+      },
+      "speaker": "谋夏侯氏",
+      "trigger": "伤害来源同意樵拾并已公开发动，按伤害事件播一次",
+      "subtitle": "你肯回头扶我，这份情我记下了。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-5356/classic/skill__sk-5359__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-5356-classic-sk-5360",
+      "address": {
+        "versionKey": "msgs-5356-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "cycle",
+        "skillId": "sk-5360"
+      },
+      "speaker": "谋夏侯氏",
+      "trigger": "燕语实际弃杀并摸牌后，每次结算一次",
+      "subtitle": "收起兵刃，听听檐下的燕声。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-5356/classic/skill__sk-5360-cycle__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-5356-classic-sk-5360",
+      "address": {
+        "versionKey": "msgs-5356-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "gift",
+        "skillId": "sk-5360"
+      },
+      "speaker": "谋夏侯氏",
+      "trigger": "燕语阶段结束赠摸已提交，不按摸牌张数重复",
+      "subtitle": "这一程辛苦，捎些东西回去。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-5356/classic/skill__sk-5360-gift__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-5356-classic-death",
+      "address": {
+        "versionKey": "msgs-5356-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "谋夏侯氏",
+      "trigger": "确认阵亡",
+      "subtitle": "今年的燕子，还认得旧巢么……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-5356/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-5356-classic-win",
+      "address": {
+        "versionKey": "msgs-5356-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "谋夏侯氏",
+      "trigger": "公开终局胜者",
+      "subtitle": "门闩可以卸了，等家里人回来。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-5356/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "待确认本批虚构声线私有保存许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救、失败或平局均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待制作",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "未获图像改编分发和录音许可",
+    "待授权、独立复核、共享注册、事件适配及整局回放"
+  ],
+  "evidence": "../H2-05.md",
+  "profile_revisions": {
+    "09": 14188554
+  }
+}

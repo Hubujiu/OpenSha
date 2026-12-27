@@ -1,0 +1,185 @@
+{
+  "unit_key": "msgs-3627",
+  "version_key": "msgs-3627-classic",
+  "owner": "H2",
+  "batch": "C20",
+  "claim": "claimed-batch-05",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "aed1d85ee7b5bc8393338bc1431672cbcb880210",
+  "hero": "谋张飞",
+  "version": "经典",
+  "faction": "蜀",
+  "gender": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "modes": [
+    "身份"
+  ],
+  "mode_icons": {
+    "身份": "check",
+    "国战": "times"
+  },
+  "legacy_probe": "张飞 / 咆哮",
+  "difference": "主线张飞只免杀的次数限制。谋版另有武器距离、后续杀强化与未杀死目标的代价。协击按正式回合结束与旧协力计算，不采用测试服点数和。",
+  "page": "https://wiki.biligame.com/msgs/谋张飞",
+  "revision": 36808,
+  "profile": "刘备一行在当阳长坂遇上追兵，张飞带着二十名骑兵留在后面。他凭水断桥，横矛向对岸挑战。追兵一时无人上前，刘备由此争得了撤离的时间。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志/卷36",
+  "skills": [
+    {
+      "skillId": "sk-3628",
+      "name": "咆哮",
+      "binding": "msgs-3627-classic/sk-3628",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/咆哮/谋张飞",
+      "revision": 41381
+    },
+    {
+      "skillId": "sk-3629",
+      "name": "协击",
+      "binding": "msgs-3627-classic/sk-3629",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/协击",
+      "revision": 41383
+    }
+  ],
+  "implementation": "73c1990ea6b3f8a454123c25d273adfb8829df8d",
+  "module": "engine/abilities/msgs-3627.ts",
+  "tests": "tests/msgs-3627.test.ts",
+  "lean": "formal/H23627.lean",
+  "portrait": {
+    "artist": "凡果",
+    "file": "https://wiki.biligame.com/msgs/文件:谋张飞-经典形象.jpg",
+    "file_page_id": 3626,
+    "file_revision": 7224,
+    "reference_sha256": "34ea2f12854fd32e039b96ff99fa8e5f8f030d21fa72874d9a39bc4d4b87cc40",
+    "rights": "仅核来源，未获改编及分发授权。未绘制或接入。"
+  },
+  "lines": [
+    {
+      "work_item": "msgs-3627-classic-intro",
+      "address": {
+        "versionKey": "msgs-3627-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "谋张飞",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "桥头交给我，你们护着百姓先走！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3627/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3627-classic-sk-3628",
+      "address": {
+        "versionKey": "msgs-3627-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "roar",
+        "skillId": "sk-3628"
+      },
+      "speaker": "谋张飞",
+      "trigger": "出牌阶段后续杀指定目标并确认强化，整张杀仅一次",
+      "subtitle": "头一矛探路，这一矛才见真章！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3627/classic/skill__sk-3628-roar__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3627-classic-sk-3629",
+      "address": {
+        "versionKey": "msgs-3627-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "cooperate",
+        "skillId": "sk-3629"
+      },
+      "speaker": "谋张飞",
+      "trigger": "准备阶段协力搭档与任务已确认公开，不播候选",
+      "subtitle": "咱俩说定了，谁也不许落下！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3627/classic/skill__sk-3629-cooperate__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3627-classic-sk-3629",
+      "address": {
+        "versionKey": "msgs-3627-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "strike",
+        "skillId": "sk-3629"
+      },
+      "speaker": "谋张飞",
+      "trigger": "搭档回合结束协力成功并确认使用虚拟普通杀，按用牌播一次",
+      "subtitle": "听到马蹄声了？随我杀出去！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3627/classic/skill__sk-3629-strike__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3627-classic-death",
+      "address": {
+        "versionKey": "msgs-3627-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "谋张飞",
+      "trigger": "确认阵亡",
+      "subtitle": "替我数数，都过桥了么……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3627/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3627-classic-win",
+      "address": {
+        "versionKey": "msgs-3627-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "谋张飞",
+      "trigger": "公开终局胜者",
+      "subtitle": "二十骑，一个不少，回营喝酒！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3627/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "待确认本批虚构声线私有保存许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救、失败或平局均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待制作",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "未获图像改编分发和录音许可",
+    "待授权、独立复核、共享注册、事件适配及整局回放"
+  ],
+  "evidence": "../H2-05.md",
+  "profile_revisions": {
+    "36": 14160227
+  },
+  "cooperation": {
+    "page": "https://wiki.biligame.com/msgs/技能概念介绍",
+    "id": 3650,
+    "revision": 41393,
+    "variant": "协力（旧）"
+  }
+}

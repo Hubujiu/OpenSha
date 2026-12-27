@@ -1,0 +1,23 @@
+{
+  "versionKey": "msgs-16556-classic",
+  "source": "../deliveries/msgs-16556.json",
+  "skills": [
+    "sk-16557",
+    "sk-16559"
+  ],
+  "identityPlayable": false,
+  "enabledByDefault": false,
+  "activityPlayable": false,
+  "verification": {
+    "stage": "isolated version and replay checks",
+    "command": "nsh test tests/msgs-16556.test.ts"
+  },
+  "pending": [
+    "activity wiring",
+    "full replay",
+    "independent review",
+    "portrait rights",
+    "voice review"
+  ],
+  "accepted": false
+}
