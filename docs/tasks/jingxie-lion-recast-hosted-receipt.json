@@ -1,0 +1,288 @@
+{
+  "source": "0656639edc8e44047f426a023f87705c5ef279c0",
+  "tree": "4407773176eb83247eeadabb1e495a4424bdd9c1",
+  "actualCheckout": "62b8ef47a9ca1e03a6885a6473fc1947abe5cfc1",
+  "run": 52155807559,
+  "job": 161282853877,
+  "conclusion": "success",
+  "nativeTests": 817,
+  "nativeFailed": 0,
+  "codeSeconds": 68.3,
+  "proofSeconds": 325.5,
+  "actual": {
+    "rescueVerification": true,
+    "elapsedMs": 6423,
+    "accepted": [
+      {
+        "seed": 1,
+        "strategy": "hand",
+        "steps": 58,
+        "traceSHA": "d7e4647f720d91260a8f37a0660743dfbaec7f9ca6aab1a56e9b2ac2a4a1dd79",
+        "oldTraceSHA": "ab17ddeb2debae5f38a261eb93e3a003843f759da93a385f1a226a576114cf34",
+        "saveSHA": "e70b0f73424c3fa8c3fbf36fe37c09cf925d741acb10076ea8624d8a1cf94e88",
+        "events": [
+          {
+            "at": 49,
+            "owner": 0,
+            "zone": "hand",
+            "card": 149,
+            "upgraded": true,
+            "beforeHP": 0,
+            "afterHP": 1,
+            "afterLife": "alive",
+            "heals": [
+              1
+            ],
+            "draws": [
+              1
+            ],
+            "recast": [
+              149
+            ],
+            "skills": 1,
+            "transfers": [
+              {
+                "id": 149,
+                "src": 3,
+                "dst": 1,
+                "bottom": false
+              },
+              {
+                "id": 79,
+                "src": 0,
+                "dst": 3,
+                "bottom": false
+              }
+            ],
+            "next": "play"
+          }
+        ],
+        "noArmorDying": 1
+      },
+      {
+        "seed": 1,
+        "strategy": "gear",
+        "steps": 184,
+        "traceSHA": "bad1ab12c012581af3d4ef6ba12fcfcb248d9e96cfaa0e7410f1a699a7dd5d60",
+        "oldTraceSHA": "bba0772f29e03481e1751f100d8fcb49fe232b552458564302fdf4b9a45e06ea",
+        "saveSHA": "0baf0d16a3b455d69e3d0376b8ea77254a3c32c77cae6357795b95461c37d005",
+        "events": [
+          {
+            "at": 162,
+            "owner": 0,
+            "zone": "gear",
+            "card": 149,
+            "upgraded": true,
+            "beforeHP": 0,
+            "afterHP": 1,
+            "afterLife": "alive",
+            "heals": [
+              1
+            ],
+            "draws": [
+              1
+            ],
+            "recast": [
+              149
+            ],
+            "skills": 1,
+            "transfers": [
+              {
+                "id": 149,
+                "src": 4,
+                "dst": 1,
+                "bottom": false
+              },
+              {
+                "id": 35,
+                "src": 0,
+                "dst": 3,
+                "bottom": false
+              }
+            ],
+            "next": "play"
+          }
+        ],
+        "noArmorDying": 1
+      },
+      {
+        "seed": 1,
+        "strategy": "cancel",
+        "steps": 52,
+        "traceSHA": "66285565bebd50fbc438dc291afb7c7eb72625210d0d4b87f6acd6de3e81e73d",
+        "oldTraceSHA": "8f0a37ec53fbcd570fe5db6eb222c615bd359e258def94de1b984e27c68f9251",
+        "saveSHA": "3fa0a5032fed683002a92c0b924ec66290c487a0c0edfedfc561a208ad5691a1",
+        "events": [
+          {
+            "at": 49,
+            "owner": 0,
+            "zone": "cancel",
+            "card": null,
+            "upgraded": false,
+            "beforeHP": 0,
+            "afterHP": 0,
+            "afterLife": "dying",
+            "heals": [],
+            "draws": [],
+            "recast": [],
+            "skills": 0,
+            "transfers": [],
+            "next": "rescue"
+          }
+        ],
+        "noArmorDying": 0
+      },
+      {
+        "seed": 68,
+        "strategy": "hand",
+        "steps": 263,
+        "traceSHA": "19d035d622545c048c8a07328b8b3c48d9bcf6d0af83bb93cac825be5944748e",
+        "oldTraceSHA": "8750c23a5c0c3e1071c7f11f114333a1fbf28021826c9aa93a3c3674419d27a1",
+        "saveSHA": "7e7f8d1a29fa543cf684e5fb070397f9ddb577d49f02af8888c8f8f102d79473",
+        "events": [
+          {
+            "at": 20,
+            "owner": 3,
+            "zone": "hand",
+            "card": 153,
+            "upgraded": false,
+            "beforeHP": 0,
+            "afterHP": 1,
+            "afterLife": "alive",
+            "heals": [
+              1
+            ],
+            "draws": [
+              1
+            ],
+            "recast": [
+              153
+            ],
+            "skills": 1,
+            "transfers": [
+              {
+                "id": 153,
+                "src": 15,
+                "dst": 1,
+                "bottom": false
+              },
+              {
+                "id": 108,
+                "src": 0,
+                "dst": 15,
+                "bottom": false
+              }
+            ],
+            "next": "play"
+          }
+        ],
+        "noArmorDying": 1
+      },
+      {
+        "seed": 97,
+        "strategy": "gear",
+        "steps": 88,
+        "traceSHA": "54be70aacce39c272a1921c33229d368416fd292e138c9d605059e97f7a5facc",
+        "oldTraceSHA": "34872427680714bd51fd1db1ac70204b22616271838298cccd0ac67674803c07",
+        "saveSHA": "01e88c3a79b5e58075555b441bf51f8015d4efad6c631c711ee5c3ce87668072",
+        "events": [
+          {
+            "at": 69,
+            "owner": 1,
+            "zone": "gear",
+            "card": 151,
+            "upgraded": true,
+            "beforeHP": -1,
+            "afterHP": 1,
+            "afterLife": "alive",
+            "heals": [
+              2
+            ],
+            "draws": [
+              1
+            ],
+            "recast": [
+              151
+            ],
+            "skills": 1,
+            "transfers": [
+              {
+                "id": 151,
+                "src": 8,
+                "dst": 1,
+                "bottom": false
+              },
+              {
+                "id": 124,
+                "src": 0,
+                "dst": 7,
+                "bottom": false
+              }
+            ],
+            "next": "play"
+          }
+        ],
+        "noArmorDying": 1
+      },
+      {
+        "seed": 156,
+        "strategy": "gear",
+        "steps": 178,
+        "traceSHA": "1f765c6046f17fe00eea7c7ce4c6e2b9d8d0b02d1cfb27cf8da6e9a37250455f",
+        "saveSHA": "7d91bcc917d8eec155e246d1ebb64d3453554f7a0fa6a6299b41fe4ae52abfcb",
+        "events": [
+          {
+            "at": 46,
+            "owner": 2,
+            "zone": "gear",
+            "card": 153,
+            "upgraded": true,
+            "beforeHP": 0,
+            "afterHP": 1,
+            "afterLife": "alive",
+            "heals": [
+              1
+            ],
+            "draws": [
+              2,
+              1
+            ],
+            "recast": [
+              153
+            ],
+            "skills": 1,
+            "transfers": [
+              {
+                "id": 153,
+                "src": 12,
+                "dst": 1,
+                "bottom": false
+              },
+              {
+                "id": 71,
+                "src": 0,
+                "dst": 11,
+                "bottom": false
+              },
+              {
+                "id": 109,
+                "src": 0,
+                "dst": 11,
+                "bottom": false
+              },
+              {
+                "id": 147,
+                "src": 0,
+                "dst": 11,
+                "bottom": false
+              }
+            ],
+            "next": "counter"
+          }
+        ],
+        "noArmorDying": 1
+      }
+    ],
+    "rejected": 17
+  }
+}
