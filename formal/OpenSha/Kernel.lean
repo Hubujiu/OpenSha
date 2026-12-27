@@ -20,7 +20,7 @@ structure Entry where
 namespace Kernel
 
 def possessions (s : Frame) (c : Command) : List Nat :=
-  if c.kind = 5 then s.activeHand
+  if c.kind = 5 then s.choices
   else (s.people[s.actor]?.map Person.privateCards).getD []
 
 def charge (c : Command) : Bool :=
@@ -67,7 +67,18 @@ theorem discard_hand_only {s : Frame} {c : Command} (accepted : authorizes s c) 
     c.kind = 5 ∧ c.costs.length = 1 ∧ ∀ i ∈ c.costs, i ∈ s.activeHand := by
   have h := (authorizes_iff s c).mp accepted
   have k : c.kind = 5 := by have := only_discard h.control (by omega); omega
-  exact ⟨k, by simpa [charge,k] using h.quantity, by simpa [possessions,k] using h.owned⟩
+  refine ⟨k, by simpa [charge,k] using h.quantity, ?_⟩
+  intro i paid
+  have selected : i ∈ s.choices := by simpa [possessions,k] using h.owned i paid
+  exact (List.mem_filter.mp selected).1
+
+theorem discard_not_protected {s : Frame} {c : Command} (accepted : authorizes s c) (d : s.prompt = 4) :
+    ∀ i ∈ c.costs, s.exempt i = false ∧ s.handGate "@discardable" i true = true := by
+  intro i paid
+  have k := (discard_hand_only accepted d).1
+  have selected : i ∈ s.choices := by
+    simpa [possessions,k] using ((authorizes_iff s c).mp accepted).owned i paid
+  simpa [Frame.removable] using (List.mem_filter.mp selected).2
 
 def dealing (s t : Frame) := s.prompt == 1 && t.prompt != 1
 
@@ -121,20 +132,23 @@ def scheduled (s t : Frame) : Bool :=
 def activeCards (s t : Frame) :=
   s.resolving ++ (t.transfers.filter (fun m => m.dst == 2)).map Routing.Move.id
 
-def statusMatches (cards : List Nat) (p q : Person) :=
-  (Status.run cards p.status q.edits).map (Status.final q.life) == some q.status
+def inUse (s : Frame) (c : Command) :=
+  s.receipts ++ Conversions.issue c.kind c.name c.costs
 
-theorem status_stable {cards : List Nat} {p q : Person} (ok : statusMatches cards p q)
+def statusMatches (rs : List Conversions.Receipt) (cards : List Nat) (p q : Person) :=
+  (Status.run rs cards p.status q.edits).map (Status.final q.life) == some q.status
+
+theorem status_stable {rs : List Conversions.Receipt} {cards : List Nat} {p q : Person} (ok : statusMatches rs cards p q)
     (quiet : q.edits = []) (alive : q.life ≠ 2) : q.status = p.status := by
   simpa [statusMatches,quiet,Status.run,Status.final,alive] using Eq.symm (beq_iff_eq.mp ok)
 
 def deckOrder (s t : Frame) :=
   Piles.check (dealing s t) t.initialOrder s.draw s.discard t.draw t.discard t.transfers
 
-def advances (s t : Frame) : Bool :=
+def advances (s t : Frame) (c : Command) : Bool :=
   decide (advance.code.eval [s.revision,t.revision,s.turn,t.turn,s.phase,t.phase,s.owner,t.owner] = 1) &&
   (s.roles == t.roles) && (s.first == t.first) && usageMatches s t && scheduled s t && deckOrder s t &&
-  (s.people.zip t.people).all (fun pair => statusMatches (activeCards s t) pair.1 pair.2) &&
+  (s.people.zip t.people).all (fun pair => statusMatches (inUse s c) (activeCards s t) pair.1 pair.2) &&
   (s.people.zip t.people).all (fun pair => balanced (dealing s t) s.people.length pair.1 pair.2)
 
 /-- Content remains immutable across commits. A once-per-turn active
@@ -157,9 +171,10 @@ instance (s : Frame) (e : Entry) : Decidable (Issued s e) := by unfold Issued; i
 
 def accepts (s : Frame) (e : Entry) : Bool :=
   authorizes s e.action && Selection.check s e.next e.action.choice &&
-  Intent.debitOK s e.next e.action && Inventory.paid s e.next e.action && advances s e.next &&
+  Intent.debitOK s e.next e.action && Inventory.paid s e.next e.action && advances s e.next e.action &&
   decide (Closing.Required s e.next e.action) && decide (Closing.Remembers s e.next e.action) &&
-  Verdict.check s e.next && e.next.check && decide (Extends s e) && decide (Issued s e)
+  Verdict.check s e.next && e.next.check && decide (Extends s e) && decide (Issued s e) &&
+  decide (e.next.receipts = Conversions.advance s.receipts e.action.kind e.action.name e.action.costs e.next.transfers)
 
 def commit (s : Frame) (e : Entry) : Frame := if accepts s e then e.next else s
 
@@ -176,7 +191,7 @@ structure Transition (s : Frame) (e : Entry) : Prop where
   piles : Piles.Valid (dealing s e.next) e.next.initialOrder s.draw s.discard
     e.next.draw e.next.discard e.next.transfers
   status : ∀ pair ∈ s.people.zip e.next.people,
-    statusMatches (activeCards s e.next) pair.1 pair.2 = true
+    statusMatches (inUse s e.action) (activeCards s e.next) pair.1 pair.2 = true
   ledger : ∀ pair ∈ s.people.zip e.next.people,
     balanced (dealing s e.next) s.people.length pair.1 pair.2 = true
   closing : Closing.Required s e.next e.action
@@ -186,13 +201,14 @@ structure Transition (s : Frame) (e : Entry) : Prop where
   valid : e.next.Safe
   extensions : Extends s e
   issued : Issued s e
+  converts : e.next.receipts = Conversions.advance s.receipts e.action.kind e.action.name e.action.costs e.next.transfers
 
 theorem accepts_iff (s : Frame) (e : Entry) : accepts s e = true ↔ Transition s e := by
   simp only [accepts, advances, Bool.and_eq_true, authorizes_iff, Selection.check_iff, Inventory.paid_iff,deckOrder,Piles.check_iff, decide_eq_true_eq, advance_iff,
     beq_iff_eq, Verdict.check_iff, Frame.check_iff, List.all_eq_true, and_assoc]
   constructor
-  · rintro ⟨a,p,q,f,b,c,d,u,w,l,x,i,m,n,j,k,h,r,y⟩; exact ⟨a,p,q,f,b,c,d,u,w,l,x,i,m,n,j,k,h,r,y⟩
-  · rintro ⟨a,p,q,f,b,c,d,u,w,l,x,i,m,n,j,k,h,r,y⟩; exact ⟨a,p,q,f,b,c,d,u,w,l,x,i,m,n,j,k,h,r,y⟩
+  · rintro ⟨a,p,q,f,b,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩; exact ⟨a,p,q,f,b,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩
+  · rintro ⟨a,p,q,f,b,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩; exact ⟨a,p,q,f,b,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩
 
 theorem no_phase_holes {s : Frame} {e : Entry} (ok : accepts s e)
     (same : s.turn = e.next.turn) :

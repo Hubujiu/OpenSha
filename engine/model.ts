@@ -1,4 +1,42 @@
+import type { Loan,Exchange,Clash,Seizure } from "./abilities/seizure.ts";
+import type { Endurance,EnduranceDecision } from "./abilities/endurance.ts";
+import type { Hit } from "./abilities/injury.ts";
+import type { LinkedEffect } from "./abilities/chain.ts";
+import type { Rage,RageBill } from "./abilities/rage.ts";
+import type { Camp,CampEvent,CampJob } from "./abilities/camp.ts";
+import type { Tribute } from "./abilities/tribute.ts";
+import type { Strategy,Stratagem,Fireline } from "./abilities/strategy.ts";
+import type { Four } from "./abilities/four.ts";
+import type { Forecast,Weather } from "./abilities/weather.ts";
+import type { Matching } from "./abilities/deposits.ts";
+import type { Fate,Sentence } from "./abilities/sentence.ts";
+import type { Inspection } from "./abilities/inspection.ts";
+import type { Pattern } from "./abilities/patterns.ts";
+import type { Mask,MaskBook } from "./abilities/masks.ts";
+import type { Bluff,Oath } from "./abilities/bluff.ts";
+import type { Defiance } from "./abilities/defiance.ts";
+import type { Strings } from "./abilities/strings.ts";
+import type { SlotEffect } from "./abilities/slots.ts";
+import type { Counsel } from "./abilities/counsel.ts";
+import type { Writ } from "./abilities/writ.ts";
+import type { Honor } from "./abilities/honor.ts";
+import type { Study } from "./abilities/study.ts";
+import type { Authority } from "./abilities/authority.ts";
+import type { Vow } from "./abilities/vows.ts";
+import type { FruitChange } from "./abilities/tokens.ts";
+import type { Inquiry } from "./abilities/inquiry.ts";
+import type { Provision } from "./abilities/provisions.ts";
+import type { Maneuver } from "./abilities/maneuvers.ts";
+import type { Receipt } from "./conversions.ts";
+import type { Legacy } from "./abilities/awakening.ts";
+import type { Control } from "./abilities/control.ts";
+import type { Invasion } from "./abilities/invasion.ts";
+import type { Payment } from "./abilities/payment.ts";
+import type { Economy } from "./abilities/economy.ts";
 import type { BusFrame } from "./triggers.ts";
+import type { TraitJob } from "./traits.ts";
+import type { ContestState, ContestEffect } from "./contest/types.ts";
+import type { TalentJob } from "./abilities/jobs.ts";
 import type { Key, Observation, Pack } from "./ruleset/language.ts";
 import type { Edit } from "./status.ts";
 import type { CardId, General, Nature, Role, Scenario, Seat, Slot, Suit, Team } from "./cards.ts";
@@ -7,6 +45,7 @@ import type { Transfer } from "./movement.ts";
 import type { Delta } from "./health.ts";
 
 import { phases, useTimings } from "./generated.ts";
+import type { ruleTimings } from "./generated.ts";
 export { phases, useTimings };
 export type Phase = typeof phases[number];
 export const phaseName: Record<Phase, string> = {
@@ -19,6 +58,29 @@ export interface Player {
   team: Team;
   role?: Role;
   general?: General;
+  partner?: General;
+  concealed?: boolean;
+  silenced?: boolean;
+  resent?:boolean;
+  mask?:{name:string;skill:string};
+  yin?:boolean;
+  disabled?:readonly Slot[];
+  seized?:Loan;
+  withheld?:string;
+  benefit?:Slot;
+  noJudge?:boolean;
+  oranges?: number;
+  strategy?:number;
+  rage?:number;
+  breaches?:readonly Seat[];
+  nightmares?:number;
+  endurance?:number;
+  finalBlow?:true;
+  pressure?:number;
+  raided?: readonly Seat[];
+  orders?: readonly {target:Seat;turn:number}[];
+  spent?: readonly string[];
+  fields?: readonly CardId[];
   hp: number;
   maxHp: number;
   life: "alive" | "dying" | "dead";
@@ -38,6 +100,18 @@ export interface Turn {
   seat: Seat;
   phase: Phase;
   skipped: Phase[];
+  compulsory?: number;
+  slain?:Seat;
+  played?:number;
+  fury?:"fire"|"thunder";
+  directed?:number;
+  suits?:readonly Suit[];
+  reserveWine?:number;
+  lockedHand?:Seat;
+  bans?:readonly {actor:Seat;target:Seat}[];
+  harm?: number;
+  threw?: boolean;
+  scraps?: readonly CardId[];
   attacks: number;
   wine: boolean;
   drank: boolean;
@@ -56,16 +130,27 @@ export interface Use {
   judging?: boolean;
   rescuing?: boolean;
   materials?: CardId[];
+  element?: Nature;
   checkedRedirect?: boolean;
+  guarded?:boolean;
+  checkedBow?:boolean;
+  insist?:boolean;
+  stance?:boolean;
+  study?:boolean;
+  advised?:boolean;
+  disarmed?:boolean;
+  taxed?:boolean;
+  unanswerable?:boolean;
+  chosen?:Seat[];
   checkedWeapon?: boolean;
+  empowered?: boolean;
 }
 
-export type Timing = typeof useTimings[number] | "判定牌生效前" | "判定牌生效后" |
-  "伤害前" | "扣减体力后" | "伤害后" | "濒死" | "死亡" | "离开装备区后" | "失去最后手牌后" | "卡牌效果" | "主动发动" | Phase;
+export type Timing = typeof ruleTimings[number];
 export type Trace = { point: Timing; actor: Seat; target?: Seat | null; card?: CardId; as?: string;
   amount?: number; nature?: Nature };
-export type Option = { label: string; card?: CardId; target?: Seat; priority?: number; steps: Effect[] };
-export type Judge = { actor: Seat; reason: "delay" | "八卦阵" | "洛神" | "铁骑" | "刚烈";
+export type Option = { label: string; card?: CardId; target?: Seat; cell?:number; priority?: number; steps: Effect[] };
+export type Judge = { actor: Seat; reason: "delay" | "武魂" | "悲歌" | "双雄" | "屯田" | "八卦阵" | "洛神" | "铁骑" | "刚烈" | "暴虐" | "雷击";
   use?: Use; attack?: Attack; source?: Seat; assist?: Assist };
 export type Attack = { kind: "attack"; source: Seat; target: Seat; card: CardId; damage: number; nature: Nature;
   ignoreArmor?: boolean; needed?: number; helpOffered?: boolean; as?: string; materials?: CardId[] };
@@ -103,6 +188,17 @@ export type Response = Exclude<Prompt, { kind: "play" | "discard" | "draft" | "p
 export type Reply = Extract<Action, { type: "respond" }>;
 
 export type Effect =
+  | Endurance
+  | Rage
+  | Economy | Payment | Invasion | Seizure
+  | {kind:"blackPair";actor:Seat}
+  | Strategy
+  | LinkedEffect | CampJob | Tribute | Four | Forecast | Matching | Sentence | Inspection | Mask | Bluff | Defiance | {kind:"distress";target:Seat;source:Seat|null}
+  | Strings | SlotEffect | {kind:"insight";actor:Seat} | Counsel | Honor | Writ | Study | Authority | Vow | Legacy | Maneuver | Provision | Inquiry | {kind:"closeOrders";actor:Seat}
+  | Control
+  | TalentJob
+  | ContestEffect
+  | TraitJob
   | { kind: "resolveReply"; prompt: Response; reply: Reply }
   | { kind:"bus"; frame:BusFrame }
   | { kind:"targetCheck"; use:Use }
@@ -122,6 +218,7 @@ export type Effect =
   | { kind: "transfer"; use: Use }
   | { kind: "time"; point: Timing; use: Use }
   | { kind: "launch"; use: Use }
+  | { kind: "commitPlay"; use: Use }
   | { kind: "request"; request: Request; seats: Seat[] }
   | { kind: "helped"; request: Request }
   | Assist
@@ -137,8 +234,10 @@ export type Effect =
   | { kind: "skill"; actor: Seat; name: string }
   | { kind: "logSkill"; actor: Seat; name: string }
   | { kind: "flag"; name: string }
-  | { kind: "afterDamage"; actor: Seat; source: Seat | null; amount: number; card?: CardId; materials?: CardId[] }
-  | { kind: "stars"; actor: Seat; remaining: CardId[]; top: CardId[]; bottom: CardId[] }
+  | { kind: "afterDamage"; actor: Seat; source: Seat | null; amount: number; card?: CardId; materials?: CardId[];
+      reaction?: "奸雄" | "遗计" | "反馈" | "刚烈" }
+  | { kind: "stars"; actor: Seat; remaining: CardId[]; top: CardId[]; bottom: CardId[];
+      look?: number; keep?: number; title?: string; repeat?:boolean }
   | { kind: "bequeath"; actor: Seat; left: number; ids?: CardId[] }
   | { kind: "selectSkill"; name: string; actor: Seat; cards: CardId[]; targets: Seat[] }
   | { kind: "gift"; actor: Seat; target: Seat; cards: CardId[] }
@@ -159,14 +258,15 @@ export type Effect =
   | Attack
   | { kind: "duel"; source: Seat; target: Seat; needed?: number; invasion?: boolean; card?: CardId }
   | DamageEffect
-  | { kind: "applyDamage"; hit: DamageEffect }
+  | { kind: "applyDamage"; hit: DamageEffect; accepted?: boolean }
   | { kind: "loseHp" | "loseMaxHp"; target: Seat; amount: number }
   | { kind: "extraTurn"; target: Seat }
   | { kind: "rescue"; source: Seat | null; target: Seat; seats: Seat[] };
 
 export type DamageEffect = {
   kind: "damage"; source: Seat | null; target: Seat; damage: number; nature: Nature;
-  spread: boolean; propagated?: boolean; ignoreArmor?: boolean; card?: CardId; materials?: CardId[];
+  counsel?:boolean;
+  spread: boolean; propagated?: boolean; ignoreArmor?: boolean; card?: CardId; materials?: CardId[]; slash?: boolean; invasion?: boolean;
 };
 
 export type EventData =
@@ -175,7 +275,7 @@ export type EventData =
   | { type: "take"; actor: Seat; target: Seat; card: CardId | null; obtain: boolean }
   | { type: "judge"; actor: Seat; name: string; card: CardId }
   | { type: "phase" | "skip"; actor: Seat; phase: Phase }
-  | { type: "draw" | "heal" | "shield" | "loseHp" | "loseMaxHp"; actor: Seat; amount: number }
+  | { type: "draw" | "heal" | "shield" | "loseHp" | "gainMaxHp" | "loseMaxHp"; actor: Seat; amount: number }
   | { type: "play"; actor: Seat; card: CardId; target: Seat | null; as?: string; extra?: Seat[] }
   | { type: "discard" | "broken" | "cancel" | "respond" | "recast" | "reveal" | "immune"; actor: Seat; card: CardId; as?: string }
   | { type: "judgement"; actor: Seat; card: CardId; revealed: CardId | null; hit: boolean }
@@ -190,14 +290,38 @@ export type GameEvent = EventData & { seq: number; turn: number };
 export interface Game {
   seed: number;
   scenario: Scenario;
+  contest?:ContestState;
   readonly rules: Pack;
   ruleMarks: Key[];
+  patterns?:Pattern[];
+  rotated?:Seat;
+  stratagem?:Stratagem;
+  fireline?:Fireline;
+  disarms?:number[];
+  camp?:Camp;
+  camps?:CampEvent[];
+  sky?:Weather;
+  fate?:Fate;
+  verdictAt?:number;
+  masks?:MaskBook;
+  oath?:Oath;
+  veil?:{card:number;face:number};
+  attempts?:{actor:Seat;current?:string;declined:readonly string[]};
+  notifiedRound?:number;
   journal: Observation[];
   rng: number;
   revision: number;
   players: Player[];
   edits: Edit[][];
   changes: Delta[][];
+  hits?:Hit[];
+  settledHits?:Hit[];
+  exchange?:Exchange;
+  clashes?:Clash[];
+  enduranceUse?:EnduranceDecision;
+  tokens?: FruitChange[];
+  ragePaid?: RageBill;
+  thresholds?:Partial<Record<Seat,number>>;
   modes: number[];
   bonuses: number;
   transfers: Transfer[];
@@ -205,12 +329,13 @@ export interface Game {
   ticks: Tick[];
   deaths: {victim:Seat; credit:Seat | null; start:number; stop:number}[];
   first: Seat;
-  draft: { pool: General[][]; order: Seat[] } | null;
+  draft: { pool: General[][]; order: Seat[]; shared?: General[] } | null;
   extraTurns: Seat[];
   turn: Turn;
   drawPile: CardId[];
   discardPile: CardId[];
   resolving: CardId[];
+  receipts?:readonly Receipt[];
   market: CardId[];
   trace: Trace[];
   stack: Effect[];

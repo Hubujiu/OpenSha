@@ -47,13 +47,65 @@ def validateFile (path : System.FilePath) (complete : Bool) : IO Unit := do
 def jsonFile (path : System.FilePath) : IO Json := do
   IO.ofExcept (Json.parse (← IO.FS.readFile path))
 
+def replayFile {α : Type} [FromJson α] (path : System.FilePath) (label : String)
+    (check : α → Bool) (count : α → Nat) : IO Unit := do
+  let h ← IO.FS.Handle.mk path .read
+  let mut games := 0
+  let mut steps := 0
+  repeat
+    let line ← h.getLine
+    if line.isEmpty then break
+    let r : α ← IO.ofExcept (fromJson? (← IO.ofExcept (Json.parse line)))
+    unless check r do
+      throw (IO.userError s!"{label} rejected at game {games+1}")
+    games := games+1
+    steps := steps+count r
+  if games == 0 then throw (IO.userError s!"no {label} traces")
+  IO.println s!"Lean accepted {games} {label} records, {steps} submitted moves."
+
+def contestFile (path : System.FilePath) (complete : Bool) :=
+  replayFile path "contest" (fun r => Contest.Replay.verify r complete) (·.steps.length)
+
+structure Counterexample (α : Type) where
+  label : String
+  record : α
+  revision : Option Nat
+  deriving FromJson
+
+/-- A malformed record or a mismatched failing step is an error, never
+    evidence that the rule being tested rejected a well-typed input. -/
+def negative {α : Type} [FromJson α] (rejects : α → Option Nat → Bool) : IO Unit := do
+  let h ← IO.getStdin
+  let mut n := 0
+  repeat
+    let line ← h.getLine
+    if line.isEmpty then break
+    let r : Counterexample α ← IO.ofExcept (fromJson? (← IO.ofExcept (Json.parse line)))
+    unless rejects r.record r.revision do throw (IO.userError s!"invalid counterexample {n+1}: {r.label}")
+    n := n + 1
+  if n == 0 then throw (IO.userError "empty negative set")
+  IO.println s!"rejected {n}"
+
+def failsAt (r : Transcript) (i : Option Nat) : Bool :=
+  match validate r true, i with
+  | .error msg, some k => msg.startsWith s!"rejected after revision {k},"
+  | _, _ => false
+
 def main (args : List String) : IO UInt32 := do
   try
     match args with
+    | ["negative","identity"] => negative failsAt
+    | ["negative","contest"] => negative (fun r i => i.isNone && !Contest.Replay.verify r true)
+    | ["negative","laboratory"] => negative (fun r i => i.isNone && !Laboratory.verify r)
     | ["generate",path] => IO.FS.writeFile path exported
     | ["samples",path] => IO.FS.writeFile path (toJson samples).compress
     | ["verify",path] => validateFile path true
     | ["prefix",path] => validateFile path false
+    | ["contest",path] => contestFile path true
+    | ["contest-prefix",path] => contestFile path false
+    | ["subscriptions",path] => replayFile path "subscription" Ruleset.Subscription.verify (·.cases.length)
+    | ["selections",path] => replayFile path "selection" TargetSum.verify (·.possible.length)
+    | ["laboratory",path] => replayFile path "laboratory" Laboratory.verify (·.steps.length)
     | ["check-pack",path] =>
       let json ← jsonFile path
       let pack : Ruleset.Pack ← IO.ofExcept (fromJson? json)
@@ -67,7 +119,7 @@ def main (args : List String) : IO UInt32 := do
       let r : Ruleset.Request ← IO.ofExcept (fromJson? (← jsonFile path))
       let result ← IO.ofExcept (Ruleset.inspectRequest r)
       IO.println (toJson result).compress
-    | _ => throw (IO.userError "usage: rules (generate|samples|verify|prefix|check-pack|run-pack|audit-pack) FILE")
+    | _ => throw (IO.userError "usage: rules (generate|samples|verify|prefix|contest|contest-prefix|laboratory|selections|subscriptions|check-pack|run-pack|audit-pack) FILE")
     return 0
   catch err =>
     IO.eprintln s!"OpenSha: {err}"

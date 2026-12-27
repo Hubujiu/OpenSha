@@ -1,3 +1,5 @@
+import { has } from "./abilities/loadout.ts";
+import { dispatch } from "./triggers.ts";
 import type { Game, Player } from "./model.ts";
 
 // Stable location codes from OpenSha.Routing. The ledger is private and
@@ -7,10 +9,25 @@ export const hand = (seat: number) => 3 + 4*seat;
 export const gear = (seat: number) => 4 + 4*seat;
 export const delay = (seat: number) => 5 + 4*seat;
 export const stored = (seat: number) => 6 + 4*seat;
+// Seat 9 ends at slot 42. Keep public attachments separate from storage.
+export const attached = (seat: number) => 43+seat;
 export type Transfer = {id: number; src: number; dst: number; bottom:boolean};
 
+// Both attached cards and a treasure's cargo are outside normal play.
+// Moving an intact treasure between seats does not cross this boundary.
+const outside=(zone:number)=>zone>=43 || (zone>=6 && (zone-6)%4===0);
 export function move(g: Game, id: number, src: number, dst: number, bottom = false) {
+  if(src===table && g.veil?.card===id)delete g.veil;
   g.transfers.push({id,src,dst,bottom});
+  if(g.scenario.training && g.turn.number && g.result===null && outside(src)!==outside(dst)){
+    const out=outside(dst);
+    for(const p of g.players)if(p.life==="alive" && has(p,"良姻")){
+      const key="良姻-"+p.seat+(out?"出":"入");
+      if(g.turn.flags.includes(key))continue;
+      g.turn.flags.push(key);
+      g.stack.push({kind:"strings",actor:p.seat,name:"良姻",out});
+    }
+  }
 }
 
 export function discard(g: Game, id: number, src: number) {
@@ -18,12 +35,13 @@ export function discard(g: Game, id: number, src: number) {
   g.discardPile.push(id);
 }
 
-export function receive(g: Game, p: Player, id: number, src: number) {
-  move(g,id,src,hand(p.seat));
+export function receive(g: Game, p: Player, id: number, src: number, notify=true,bottom=false) {
+  move(g,id,src,hand(p.seat),bottom);
   p.hand.push(id);
+  if(notify && g.turn.number)dispatch(g,{point:"获得牌后",actor:p.seat,amount:1});
 }
 
-export function processCard(g: Game, id: number, src: number) {
-  move(g,id,src,table);
+export function processCard(g: Game, id: number, src: number, bottom=false) {
+  move(g,id,src,table,bottom);
   g.resolving.push(id);
 }
