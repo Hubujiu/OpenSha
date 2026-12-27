@@ -1,3 +1,4 @@
+import { privateMasks } from "./abilities/masks.ts";
 import { cardAdvice } from "./ruleset/advice.ts";
 import { activeName } from "./ruleset/core.ts";
 import type { CardId, General, Seat } from "./cards.ts";
@@ -11,6 +12,7 @@ export type VisiblePlayer = Omit<Player, "hand" | "storage"> & { range:number; l
 export interface Perspective extends Pick<Game, "scenario" | "revision" | "turn" | "result" | "first" | "winners"> {
   prompt: Exclude<Prompt, { kind: "pick" }> | { kind: "pick"; actor: Seat; title: string; options: Omit<Option,"steps">[] } | null;
   candidates: General[];
+  masks?:ReturnType<typeof privateMasks>;
   storage: CardId[];
   viewer: Seat;
   hand: CardId[];
@@ -74,6 +76,7 @@ export function perspective(g: Game, viewer: Seat): Perspective {
     events: g.events,
     actions: g.prompt?.actor === viewer ? legalActions(g) : [],
   };
+  if(g.masks?.owner===viewer && !g.players[viewer].silenced)view.masks=privateMasks(g.masks);
   if(g.attempts?.actor===viewer && g.attempts.declined.length)view.declined=g.attempts.declined.slice();
   const advice=cardAdvice(view,g.rules.rules);
   if(advice)view.advice=advice;

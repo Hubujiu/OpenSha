@@ -2,6 +2,7 @@ import OpenSha.Contest
 import OpenSha.Endowment
 import OpenSha.Defiance
 import OpenSha.Oath
+import OpenSha.Masks
 import OpenSha.Attachments
 import OpenSha.Tokens
 import OpenSha.TrialDeck
@@ -107,6 +108,7 @@ theorem no_revival {c : Defiance.Evidence} {a b : Body} (h : follows c a b) (dea
   · exact Endowment.no_revival (by simp [Body.vitals,dead]) run
 
 structure Snapshot where
+  masks : Option Masks.Book
   oath : Option Oath.Claim
   turn : Nat
   active : Nat
@@ -151,9 +153,23 @@ theorem living_witness {s : Snapshot} {i : Nat} {p : Body}
       (Defiance.ranks s.locations i).Nodup := by
   simpa [survival,active,low,Body.exempt,Defiance.support,and_assoc] using ok
 
+def registered (s : Snapshot) :=
+  let names := s.seats.map Body.name
+  match s.masks with
+  | none => !names.contains "左慈"
+  | some b => s.seats[b.owner]?.any fun (p : Body) =>
+    Masks.permitted names s.actor p.silenced b
+
+def borrowed (s t : Snapshot) :=
+  match s.masks,t.masks with
+  | none,none => true
+  | some a,some b => t.seats[b.owner]?.any fun (p : Body) =>
+    Masks.follows a b s.actor p.silenced p.changes
+  | _,_ => false
+
 def manifest (s : Snapshot) :=
   let n := s.seats.length
-  2 ≤ n && n ≤ 10 && s.active < n && (s.seats.filter Body.captain).length ≤ 1 && s.seats.all Body.ok && decide (s.seats.map Body.name).Nodup &&
+  2 ≤ n && n ≤ 10 && s.active < n && registered s && (s.seats.filter Body.captain).length ≤ 1 && s.seats.all Body.ok && decide (s.seats.map Body.name).Nodup &&
     s.seats.zipIdx.all (fun (p,i) => Areas.legal s.locations i p.areas && survival s i p) &&
     s.locations.size == 162 && s.locations.all (fun z =>
       Attachments.present n z && (z < 3 || (s.seats[Attachments.owner z]?.map Body.life) != some 2)) &&
@@ -246,7 +262,7 @@ def thresholds (s : Snapshot) (e : Step) :=
 
 def opening (r : Record) :=
   let s := r.initial
-  s.oath.isNone && s.seats.all (fun p => !p.resent) && s.revision == 0 && s.result == 0 && manifest s && s.curse.isNone &&
+  s.masks.all Masks.initial && s.oath.isNone && s.seats.all (fun p => !p.resent) && s.revision == 0 && s.result == 0 && manifest s && s.curse.isNone &&
     s.pending.isNone && s.tokens.isEmpty &&
     s.seats.all (fun p => Areas.initial p.areas && !p.silenced && p.checkpoint.isNone && p.raided.isEmpty && p.oranges == (if p.name == "陆绩" then 3 else 0)) &&
     r.initialCaps.length == s.seats.length &&
@@ -301,7 +317,7 @@ def accepts (s : Snapshot) (e : Step) :=
   decide (Contest.admits.code.eval [s.result,s.revision,e.next.revision,s.actor,e.actor,e.stamp] = 1) &&
     s.seats.length == e.next.seats.length && (s.seats.zip e.next.seats).zipIdx.all (fun ((p,q),i) => follows (witness s e i p) p q) &&
     ledger s.seats.length s.locations e.moves == some e.next.locations && manifest e.next &&
-      ((equipment s e && thresholds s e) && (resources s e.next && TrialDeck.run (piles s) e.moves == some (piles e.next))) && (loss s e.next && declarations s e)
+      ((equipment s e && thresholds s e) && (resources s e.next && TrialDeck.run (piles s) e.moves == some (piles e.next))) && (loss s e.next && (declarations s e && borrowed s e.next))
 
 def run : Snapshot → List Step → Option Snapshot
   | s,[] => some s
@@ -353,7 +369,10 @@ theorem loss_checked {s : Snapshot} {e : Step} (h : accepts s e) : loss s e.next
   ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp h).2).1
 
 theorem oath_checked {s : Snapshot} {e : Step} (h : accepts s e) : declarations s e = true :=
-  ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp h).2).2
+  ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp h).2).2).1
+
+theorem borrowed_checked {s : Snapshot} {e : Step} (h : accepts s e) : borrowed s e.next = true :=
+  ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp h).2).2).2
 
 theorem penalty_authorized {s : Snapshot} {e : Step} {a b : Body} {i : Nat}
     (ok : accepts s e) (member : ((a,b),i) ∈ (s.seats.zip e.next.seats).zipIdx)
