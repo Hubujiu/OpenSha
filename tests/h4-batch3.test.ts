@@ -1,0 +1,80 @@
+import {test,expect} from "nsh/test";
+import {sima,ma,xia,jinglue,baiyi,shanli,jingxie,qiaosi,ganglie,qingjian,strategyStart,markCard,markTargets,markedUse,markedRecovery,swapSeats,awakeningReady,chooseLord,upgradeCandidates,upgradeCard,upgradedFace,enhancedReach,upgradedDamage,upgradedSlashImmune,upgradedDodge,upgradedNormalImmune,upgradedChainImmune,upgradedLost,recastArmor,puppetPlan,puppetAwards,puppetPayment,retaliation,followRetaliation,qingjianOffer,qingjianCommit} from "../engine/abilities/h4-batch3.ts";
+import type {Person,Window,CardFace,DiscardBatch} from "../engine/abilities/h4-batch3.ts";
+const w=(versionKey:string,skills:string[],phase="play"):Window=>({versionKey,skills,mode:"identity",seat:0,actor:0,phase,life:"alive",visible:true,revision:8});
+const ps:Person[]=[{seat:0,life:"alive",hp:2,maxHp:4,hand:[1,2],equipment:[3]},{seat:1,life:"alive",hp:3,maxHp:3,hand:[4,5],equipment:[]},{seat:2,life:"alive",hp:4,maxHp:4,hand:[6],equipment:[]},{seat:3,life:"dead",hp:0,maxHp:3,hand:[],equipment:[]}];
+const S=w(sima,[jinglue.key,baiyi.key,shanli.key]),M=w(ma,[jingxie.key,qiaosi.key]),X=w(xia,[ganglie.key,qingjian.key]);
+test("司马师 exact physical 死士 use, non-use loss, only one mark, stale choice",()=>{
+ const start=strategyStart(),marked=markCard(S,start,ps,false,1,4,8)!;
+ expect(marked.mark).toEqual({holder:1,card:4});expect(markTargets(S,marked,ps,false)).toEqual([]);
+ expect(markCard(S,start,ps,true,1,4,8)).toBe(null);expect(markCard(S,start,ps,false,1,4,7)).toBe(null);
+ expect(markedUse(S,marked,1,[5]).state).toEqual(marked);expect(markedUse(S,marked,1,[4,5]).nullify).toBe(true);
+ expect(markedUse(S,marked,2,[4]).nullify).toBe(false);
+ expect(markedRecovery(S,marked,4,"use",1,null)).toBe(false);
+ expect(markedRecovery(S,marked,4,"otherDiscard",0,null)).toBe(true);
+ expect(markedRecovery(S,marked,4,"turnEnd",1,1)).toBe(true);expect(markedRecovery(S,marked,4,"turnEnd",1,2)).toBe(false);
+ expect(markCard({...S,versionKey:"司马师"},start,ps,false,1,4,8)).toBe(null);
+});
+test("司马师 seat permutation keeps identities; injured only, once; awakening exact history and offered lord skill",()=>{
+ const s={...strategyStart(),visited:[1,2]};
+ const r=swapSeats(S,s,ps[0],ps,[0,1,2,3],1,2,8)!;
+ expect(r.order).toEqual([0,2,1,3]);expect(ps.map(p=>p.seat)).toEqual([0,1,2,3]);
+ expect(swapSeats(S,r.state,ps[0],ps,r.order,1,2,8)).toBe(null);
+ expect(swapSeats(S,s,{...ps[0],hp:4},ps,[0,1,2,3],1,2,8)).toBe(null);
+ expect(swapSeats(S,s,ps[0],ps,[0,1,2,3],0,2,8)).toBe(null);
+ expect(swapSeats(S,s,ps[0],ps,[0,1,2,3],1,3,8)).toBe(null);
+ const prep={...S,phase:"prepare"};
+ expect(awakeningReady(prep,{...r.state,visited:[1,1]})).toBe(false);
+ expect(awakeningReady(prep,r.state)).toBe(true);
+ expect(chooseLord(prep,r.state,ps,1,["护驾","激将","救援"],"血裔",8)).toBe(null);
+ const grant=chooseLord(prep,r.state,ps,1,["护驾","激将","救援"],"护驾",8)!;
+ expect(grant.loseMaxHp).toBe(1);expect(awakeningReady(prep,grant.state)).toBe(false);
+});
+const face=(id:number,name:string,family:string,slot?:string):CardFace=>({id,name,family,slot,suit:"♥",rank:2});
+const cards=[face(1,"诸葛连弩","装备","weapon"),face(2,"仁王盾","装备","armor"),face(3,"八卦阵","装备","armor"),face(4,"白银狮子","装备","armor"),face(5,"藤甲","装备","armor"),face(6,"桃","基本")];
+test("马钧 five physical upgrades retain id/suit/rank and real enhanced armor predicates",()=>{
+ expect(upgradeCandidates(M,ps[0],cards,[])).toEqual([1,2,3]);expect(upgradeCard(M,ps[0],cards,[],4,8)).toBe(null);
+ const done=upgradeCard(M,ps[0],cards,[],1,8)!;expect(upgradedFace(cards[0],done)).toEqual({...cards[0],name:"元戎精械弩"});
+ expect(upgradeCard(M,ps[0],cards,done,1,8)).toBe(null);expect(enhancedReach("元戎精械弩")).toEqual({range:3,unlimited:true});
+ expect(upgradedDodge("先天八卦阵","♣")).toBe(true);expect(upgradedDodge("先天八卦阵","♠")).toBe(false);
+ expect(upgradedSlashImmune("仁王金刚盾","♥")).toBe(true);expect(upgradedSlashImmune("仁王金刚盾","♦")).toBe(false);
+ expect(upgradedDamage("照月狮子盔",3,"normal")).toBe(1);expect(upgradedDamage("桐油百韧甲",1,"fire")).toBe(2);
+ expect(upgradedNormalImmune("桐油百韧甲","杀","normal")).toBe(true);expect(upgradedNormalImmune("桐油百韧甲","杀","fire")).toBe(false);
+ expect(upgradedChainImmune("桐油百韧甲",true)).toBe(true);expect(upgradedChainImmune("桐油百韧甲",false)).toBe(false);
+ expect(upgradedLost("照月狮子盔","equipment")).toEqual({heal:1,draw:2});expect(upgradedLost("照月狮子盔","hand")).toBe(null);
+});
+test("马钧 armor-only dying recast, not a weapon nor generic recovery",()=>{
+ const p={...ps[0],hp:-2,life:"dying" as const};expect(recastArmor({...M,life:"dying"},p,cards)).toEqual([2,3]);
+ expect(recastArmor(M,ps[0],cards)).toEqual([]);expect(recastArmor({...M,life:"dying",versionKey:"马钧"},p,cards)).toEqual([]);
+});
+test("马钧 candidate puppet receipt category awards no duplicates and exact equivalent payment, no fake completion",()=>{
+ const r={active:["王","士","农"] as const,complete:true,revision:8};
+ expect(puppetPlan(M,false,{...r,active:[...r.active]})).toEqual(["trick","trick","dodgeOrPeach","dodgeOrPeach"]);
+ expect(puppetPlan(M,false,{...r,active:["王","王"]})).toBe(null);
+ expect(puppetPlan(M,true,{...r,active:[...r.active]})).toBe(null);
+ expect(puppetPlan(M,false,{...r,active:[...r.active],complete:false})).toBe(null);
+ const rewards=puppetAwards(["equipment","equipment","dodgeOrPeach","dodgeOrPeach"],cards,()=>0);
+ expect(rewards).toEqual([1,2,6]);expect(puppetPayment(M,ps[0],rewards,[1,2,3],ps[1],8)).toBe(true);
+ expect(puppetPayment(M,ps[0],rewards,[1,2,2],ps[1],8)).toBe(false);
+ expect(puppetPayment(M,ps[0],rewards,[1,2,3],ps[0],8)).toBe(false);
+});
+test("谋夏侯惇 damage choose and at most one crossover, equality after actual damage",()=>{
+ expect(retaliation(X,ps[1],1,ps[0])).toEqual(["discard","damage"]);
+ expect(retaliation(X,ps[1],0,ps[0])).toEqual([]);expect(retaliation(X,null,1,ps[0])).toEqual(["discard"]);
+ expect(followRetaliation("discard",true,ps[1],ps[0])).toBe("damage");
+ expect(followRetaliation("discard",false,ps[1],ps[0])).toBe(null);
+ expect(followRetaliation("damage",false,ps[1],ps[0])).toBe("discard");
+ expect(followRetaliation("damage",false,ps[2],ps[0])).toBe(null);
+ expect(retaliation({...X,versionKey:"夏侯惇"},ps[1],1,ps[0])).toEqual([]);
+});
+test("谋夏侯惇 qingjian exact single discard not use, recast, death or split-batch; per-person per-round",()=>{
+ const batch:DiscardBatch={actor:1,cards:[5],reason:"discard",round:2},state={round:2,actors:[]};
+ expect(qingjianOffer(X,batch,state,[5],ps[1])).toBe(true);
+ expect(qingjianOffer(X,{...batch,cards:[4,5]},state,[4,5],ps[1])).toBe(false);
+ for(const reason of ["use","recast","death"] as const)expect(qingjianOffer(X,{...batch,reason},state,[5],ps[1])).toBe(false);
+ expect(qingjianOffer(X,batch,state,[],ps[1])).toBe(false);
+ const committed=qingjianCommit(X,batch,state,[5],ps[1],8)!;
+ expect(qingjianOffer(X,batch,committed,[5],ps[1])).toBe(false);
+ expect(qingjianOffer(X,{...batch,round:3},committed,[5],ps[1])).toBe(true);
+ expect(qingjianCommit(X,batch,state,[5],ps[1],7)).toBe(null);
+});

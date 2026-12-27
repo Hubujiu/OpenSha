@@ -1,0 +1,229 @@
+{
+  "unit_key": "msgs-2457",
+  "owner": "H4",
+  "batch": "C27",
+  "claim": "10f1173cccf1a02a5618c0530be8117f243de4d2",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "versionKey": "msgs-2457-classic",
+  "name": "马钧",
+  "version": "经典",
+  "sex": "男",
+  "faction": "魏",
+  "hp": 3,
+  "maxHp": 3,
+  "source": "https://wiki.biligame.com/msgs/index.php?title=马钧&oldid=38463",
+  "revision": 38463,
+  "sourceEvidence": "普通图鉴及精械33184、巧思33182页与官网一致，但38463原修订脚注未确认，不能声称已核精确修订。",
+  "modesOnPage": [
+    "身份",
+    "国战",
+    "欢乐"
+  ],
+  "ranked": {
+    "historicalEligible": false,
+    "season": "2026 S12（2026-11-30公告）",
+    "source": "https://www.sanguosha.cn/index.php/pc/news-detail-2438.html",
+    "verifiedFrom": "实际查看完整260人名单及体验图，谋·夏侯惇精确出现，司马师及马钧未出现",
+    "currentEligibility": null,
+    "implemented": false
+  },
+  "history": "马钧字德衡，扶风人，曹魏时期的机械制造者。他研究并改良织机、指南车与提水机械，也擅长将水力用于机关和木偶表演。",
+  "historySource": "三国志·魏书·杜夔传裴松之注引傅玄（卷二十九）；https://www.sanguosha.cn/pc/hero-detail-258.html",
+  "skills": [
+    {
+      "skillId": "sk-2458",
+      "title": "精械",
+      "source": "https://wiki.biligame.com/msgs/精械",
+      "revision": 33184,
+      "rule": "出牌阶段公开升级自己手牌/装备的防具或诸葛连弩，五种具体改造；进入濒死可重铸防具后将体力回复至1。"
+    },
+    {
+      "skillId": "sk-2459",
+      "title": "巧思",
+      "source": "https://wiki.biligame.com/msgs/巧思",
+      "revision": 33182,
+      "rule": "出牌阶段限一次真实水转百戏图，根据实际激活人偶获得对应牌，再弃置等量牌或交给另一角色；时间/进度/概率原版需核。"
+    }
+  ],
+  "module": "engine/abilities/h4-batch3.ts",
+  "test": "tests/h4-batch3.test.ts",
+  "lean": "formal/OpenSha/H4Batch3.lean",
+  "rules": "独立规则契约，实局候选尚不完整，禁止注册为正式可玩武将",
+  "integration": false,
+  "approved": false,
+  "source_verified": "待独立复核",
+  "portrait_accepted": "待核",
+  "voice_accepted": "待核",
+  "skills_accepted": "待独立复核",
+  "art": {
+    "reference": "马钧经典原画",
+    "artist": "聚一_小道恩",
+    "source": "https://wiki.biligame.com/msgs/index.php?title=马钧&oldid=38463",
+    "referenceSha256": null,
+    "status": "未取图、转绘或发布；改编与分发权待确认"
+  },
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-2457-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2457-classic-intro-base",
+      "subtitle": "小小机关，亦有大用。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "公开选将结束后首次入场"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2457-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2457-classic-death-base",
+      "subtitle": "器已成半，力却将尽。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "公开死亡，不含濒死"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2457-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2457-classic-win-base",
+      "subtitle": "机巧有成，愿济于众。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "终局胜"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2457-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2457-classic-loss-base",
+      "subtitle": "此器不成，还须再试。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "终局败"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2457-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2457-classic-draw-base",
+      "subtitle": "机关未歇，尚可再转。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "终局和"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2457-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "recast",
+        "skillId": "sk-2458"
+      },
+      "workOrder": "msgs-2457-classic-sk-2458-recast",
+      "subtitle": "此器虽损，尚可换新。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "实际重铸防具"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2457-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "upgrade",
+        "skillId": "sk-2458"
+      },
+      "workOrder": "msgs-2457-classic-sk-2458-upgrade",
+      "subtitle": "尺寸微调，其功便增。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "实际物理卡升级；候选尚未绑定"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2457-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "receive",
+        "skillId": "sk-2459"
+      },
+      "workOrder": "msgs-2457-classic-sk-2459-receive",
+      "subtitle": "水轮既动，且验其功。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "真实小游戏结算；候选尚未绑定"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2457-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "discard",
+        "skillId": "sk-2459"
+      },
+      "workOrder": "msgs-2457-classic-sk-2459-discard",
+      "subtitle": "取其所需，余者可舍。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "等量弃置；候选尚未绑定"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2457-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "gift",
+        "skillId": "sk-2459"
+      },
+      "workOrder": "msgs-2457-classic-sk-2459-gift",
+      "subtitle": "此物有用，赠予君用。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "等量赠牌；候选尚未绑定"
+    }
+  ],
+  "blockers": [
+    "新原画及真声授权待核，未获取、生成或播放",
+    "正式接入I/I2、原生UI/实际声库、排位和独立签收待完成",
+    "具体技能页修订需独立核验",
+    "固定38463正文未确认；精械五种覆盖 physical ID/牌定义/移动/存档/内核；水转百戏原生交互与时间、进度、奖励池规则未核，不能把选择三人偶模拟当作真实小游戏"
+  ]
+}

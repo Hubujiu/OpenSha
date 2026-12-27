@@ -1,0 +1,229 @@
+{
+  "unit_key": "msgs-13676",
+  "owner": "H4",
+  "batch": "C27",
+  "claim": "10f1173cccf1a02a5618c0530be8117f243de4d2",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "versionKey": "msgs-13676-classic",
+  "name": "谋夏侯惇",
+  "version": "经典",
+  "sex": "男",
+  "faction": "魏",
+  "hp": 4,
+  "maxHp": 4,
+  "source": "https://wiki.biligame.com/msgs/index.php?title=谋夏侯惇&oldid=39231",
+  "revision": 39231,
+  "sourceEvidence": "公开缓存正文有精确同修订脚注",
+  "modesOnPage": [
+    "身份",
+    "国战",
+    "欢乐"
+  ],
+  "ranked": {
+    "historicalEligible": true,
+    "season": "2026 S12（2026-11-30公告）",
+    "source": "https://www.sanguosha.cn/index.php/pc/news-detail-2438.html",
+    "verifiedFrom": "实际查看完整260人名单及体验图，谋·夏侯惇精确出现，司马师及马钧未出现",
+    "currentEligibility": null,
+    "implemented": false
+  },
+  "history": "夏侯惇字元让，沛国谯人。曹操早年起兵时便追随其左右，曾负伤而仍领军。除战事之外，他亦承担屯田和地方事务，以节俭及治学受到记载。",
+  "historySource": "三国志·魏书·诸夏侯曹传（卷九）；https://www.sanguosha.cn/hero-detail-583.html（历史背景，不用旧技能）",
+  "skills": [
+    {
+      "skillId": "sk-13702",
+      "title": "刚烈",
+      "source": "https://wiki.biligame.com/msgs/刚烈/谋夏侯惇",
+      "revision": null,
+      "rule": "受到实际伤害后选一：弃自己或伤害来源一张牌，若黑再伤来源1；或伤来源1，若之后两者手牌数相等再选弃牌。只接一次另一分支。"
+    },
+    {
+      "skillId": "sk-13704",
+      "title": "清俭",
+      "source": "https://wiki.biligame.com/msgs/清俭/谋夏侯惇",
+      "revision": null,
+      "rule": "每轮每角色限一次，确实一次性仅弃置1牌后，可返还此牌再摸1；不把使用、重铸、死者清场或多张逐个动作伪装为单张。"
+    }
+  ],
+  "module": "engine/abilities/h4-batch3.ts",
+  "test": "tests/h4-batch3.test.ts",
+  "lean": "formal/OpenSha/H4Batch3.lean",
+  "rules": "独立规则契约，实局候选尚不完整，禁止注册为正式可玩武将",
+  "integration": false,
+  "approved": false,
+  "source_verified": "待独立复核",
+  "portrait_accepted": "待核",
+  "voice_accepted": "待核",
+  "skills_accepted": "待独立复核",
+  "art": {
+    "reference": "谋夏侯惇经典原画",
+    "artist": "游卡",
+    "source": "https://wiki.biligame.com/msgs/index.php?title=谋夏侯惇&oldid=39231",
+    "referenceSha256": null,
+    "status": "未取图、转绘或发布；改编与分发权待确认"
+  },
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-13676-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-13676-classic-intro-base",
+      "subtitle": "军行有纪，吾自督之。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "公开选将结束后首次入场"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-13676-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-13676-classic-death-base",
+      "subtitle": "身虽至此，心无所惧。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "公开死亡，不含濒死"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-13676-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-13676-classic-win-base",
+      "subtitle": "此阵得胜，军纪勿松。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "终局胜"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-13676-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-13676-classic-loss-base",
+      "subtitle": "败而不退志，仍当自省。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "终局败"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-13676-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-13676-classic-draw-base",
+      "subtitle": "两军未决，且整其伍。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "终局和"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-13676-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "discard",
+        "skillId": "sk-13702"
+      },
+      "workOrder": "msgs-13676-classic-sk-13702-discard",
+      "subtitle": "舍此一物，仍可迎敌。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "实际弃牌"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-13676-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "damage",
+        "skillId": "sk-13702"
+      },
+      "workOrder": "msgs-13676-classic-sk-13702-damage",
+      "subtitle": "既来犯我，便当应战。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "选择伤害来源并造成伤害"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-13676-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "black-damage",
+        "skillId": "sk-13702"
+      },
+      "workOrder": "msgs-13676-classic-sk-13702-black-damage",
+      "subtitle": "此番还击，决不迟疑。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "黑色弃牌后转伤害"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-13676-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "equal-discard",
+        "skillId": "sk-13702"
+      },
+      "workOrder": "msgs-13676-classic-sk-13702-equal-discard",
+      "subtitle": "彼此资同，再减一筹。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "伤害后等手牌数进入弃置"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-13676-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-13704"
+      },
+      "workOrder": "msgs-13676-classic-sk-13704-base",
+      "subtitle": "尚可再用，莫轻弃之。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "确认并实际返还一牌、摸一牌"
+    }
+  ],
+  "blockers": [
+    "新原画及真声授权待核，未获取、生成或播放",
+    "正式接入I/I2、原生UI/实际声库、排位和独立签收待完成",
+    "具体技能页修订需独立核验",
+    "清俭批量移动事件须正确定义弃置者/多张及他人代弃/嵌套支付；候选仅明确的单张弃置场景；官网旧介绍不作为重制39231实现"
+  ]
+}

@@ -1,0 +1,252 @@
+{
+  "unit_key": "msgs-2211",
+  "owner": "H4",
+  "batch": "C27",
+  "claim": "10f1173cccf1a02a5618c0530be8117f243de4d2",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "versionKey": "msgs-2211-classic",
+  "name": "司马师",
+  "version": "经典",
+  "sex": "男",
+  "faction": "魏",
+  "hp": 4,
+  "maxHp": 4,
+  "source": "https://wiki.biligame.com/msgs/index.php?title=司马师&oldid=41555",
+  "revision": 41555,
+  "sourceEvidence": "公开缓存正文有精确同修订脚注",
+  "modesOnPage": [
+    "身份",
+    "国战",
+    "欢乐"
+  ],
+  "ranked": {
+    "historicalEligible": false,
+    "season": "2026 S12（2026-11-30公告）",
+    "source": "https://www.sanguosha.cn/index.php/pc/news-detail-2438.html",
+    "verifiedFrom": "实际查看完整260人名单及体验图，谋·夏侯惇精确出现，司马师及马钧未出现",
+    "currentEligibility": null,
+    "implemented": false
+  },
+  "history": "司马师字子元，司马懿长子。曹魏后期掌握军政事务，曾应对吴军进攻并参与朝廷权力更替；正元二年平定淮南兵变后病逝。",
+  "historySource": "三国志·魏书·三少帝纪；晋书·景帝纪；https://www.sanguosha.cn/hero-detail-387.html",
+  "skills": [
+    {
+      "skillId": "sk-2245",
+      "title": "景略",
+      "source": "https://wiki.biligame.com/msgs/景略",
+      "revision": null,
+      "rule": "出牌阶段限一次，场上无死士牌时，观看一名角色手牌并标记一张；此角色使用该牌则无效，非使用进入弃牌堆或其回合结束仍在其区域，展示并取得。"
+    },
+    {
+      "skillId": "sk-2246",
+      "title": "败移",
+      "source": "https://wiki.biligame.com/msgs/败移",
+      "revision": null,
+      "rule": "限定，出牌阶段自身已受伤，选择两名其他存活角色，互换座次，不换个人身份。"
+    },
+    {
+      "skillId": "sk-2247",
+      "title": "擅立",
+      "source": "https://wiki.biligame.com/msgs/擅立",
+      "revision": null,
+      "rule": "觉醒，准备阶段已对至少2名不同角色发动景略且已败移，扣1点上限，令一名角色从系统三个主公技中择一获得并解锁专属交互表情。"
+    }
+  ],
+  "module": "engine/abilities/h4-batch3.ts",
+  "test": "tests/h4-batch3.test.ts",
+  "lean": "formal/OpenSha/H4Batch3.lean",
+  "rules": "独立规则契约，实局候选尚不完整，禁止注册为正式可玩武将",
+  "integration": false,
+  "approved": false,
+  "source_verified": "待独立复核",
+  "portrait_accepted": "待核",
+  "voice_accepted": "待核",
+  "skills_accepted": "待独立复核",
+  "art": {
+    "reference": "司马师经典原画",
+    "artist": "M云涯",
+    "source": "https://wiki.biligame.com/msgs/index.php?title=司马师&oldid=41555",
+    "referenceSha256": null,
+    "status": "未取图、转绘或发布；改编与分发权待确认"
+  },
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-2211-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2211-classic-intro-base",
+      "subtitle": "进退之间，皆须审慎。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "公开选将结束后首次入场"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2211-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2211-classic-death-base",
+      "subtitle": "所筹未尽，托以后人。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "公开死亡，不含濒死"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2211-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2211-classic-win-base",
+      "subtitle": "谋划得当，诸事可继。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "终局胜"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2211-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2211-classic-loss-base",
+      "subtitle": "此局失算，宜止而省。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "终局败"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2211-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2211-classic-draw-base",
+      "subtitle": "棋势未定，暂待其变。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "终局和"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2211-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "mark",
+        "skillId": "sk-2245"
+      },
+      "workOrder": "msgs-2211-classic-sk-2245-mark",
+      "subtitle": "且留一着，待后局用。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "确认私人选择并标记"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2211-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "nullify",
+        "skillId": "sk-2245"
+      },
+      "workOrder": "msgs-2211-classic-sk-2245-nullify",
+      "subtitle": "此策已在吾预料之中。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "标记者使用物理死士牌且无效"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2211-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "discard",
+        "skillId": "sk-2245"
+      },
+      "workOrder": "msgs-2211-classic-sk-2245-discard",
+      "subtitle": "弃而未失，归我调度。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "非使用入弃牌堆后实际取回"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2211-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "end",
+        "skillId": "sk-2245"
+      },
+      "workOrder": "msgs-2211-classic-sk-2245-end",
+      "subtitle": "时机已至，收回此筹。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "标记者结束回合实际取得"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2211-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-2246"
+      },
+      "workOrder": "msgs-2211-classic-sk-2246-base",
+      "subtitle": "更易阵列，仍可转机。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "真实座次交换后；候选尚未绑定"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2211-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-2247"
+      },
+      "workOrder": "msgs-2211-classic-sk-2247-base",
+      "subtitle": "此后之局，须另择其人。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "觉醒完成；候选尚未绑定"
+    }
+  ],
+  "blockers": [
+    "新原画及真声授权待核，未获取、生成或播放",
+    "正式接入I/I2、原生UI/实际声库、排位和独立签收待完成",
+    "具体技能页修订需独立核验",
+    "稳定座次映射须支持内核身份、距离、轮次与视角重排；真实擅立主公技池与获得/丧失、专属交互表情未绑定；景略跨所有牌区与反应语义待独立复核"
+  ]
+}
