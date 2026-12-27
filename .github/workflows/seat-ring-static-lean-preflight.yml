@@ -1,0 +1,41 @@
+name: Seat ring exact actual host and Kernel compile
+on:
+  push:
+    branches: ['dot/seat-ring-static-lean-preflight']
+    paths: ['.github/workflows/seat-ring-static-lean-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 5d5168beacbedeb839e18ed6e1ac304020c54727
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+            docs
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Actual static ring and compatibility host controls
+        run: node --experimental-strip-types tools/verify-seat-ring.mjs --host
+      - name: Install repository-pinned Lean
+        run: ./tools/ci/install.ps1 -Job proof
+      - name: Exact Kernel compile without standard replay gate
+        run: |
+          git rev-parse HEAD 'HEAD^{tree}'
+          cd formal
+          lake build OpenSha.Kernel
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cd ..
+          git diff --exit-code HEAD
