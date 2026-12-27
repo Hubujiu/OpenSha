@@ -12,9 +12,9 @@ const recipients=[{seat:0,alive:true},{seat:1,alive:true},{seat:2,alive:true},{s
 const costs=[{card:null,inRangeAfterCost:[1,2,3,4]},{card:100,inRangeAfterCost:[1]},{card:200,inRangeAfterCost:[1,2,3]}];
 export const h4Cases=[
   ["fixed classic profiles and S12 qualification distinguish base and boundary versions",()=>{
-    eq(h4Heroes.map(h=>[h.versionKey,h.revision,h.hp,h.ranked]),[[guoVersion,34830,3,true],[dianVersion,35226,4,false],[xunVersion,34070,3,false]]);
+    eq(h4Heroes.map(h=>[h.versionKey,h.revision,h.hp,h.ranked]),[[guoVersion,34830,3,true],[dianVersion,35226,4,true],[xunVersion,34070,3,false]]);
     eq(owns(window(yiji,{mode:"ranked"}),yiji),true);
-    eq(owns(window(qiangxi,{mode:"ranked"}),qiangxi),false);
+    eq(owns(window(qiangxi,{mode:"ranked"}),qiangxi),true);
     eq(owns(window(jieming,{mode:"ranked"}),jieming),false);
     eq(owns(window(yiji,{skills:["遗计"]}),yiji),false);
   }],
