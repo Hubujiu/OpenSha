@@ -1,0 +1,38 @@
+name: Exact Qian Shixia proof host and foreign source search
+on:
+  push:
+    branches: ['dot/h2-qian-shixia-proof-host-check']
+    paths: ['.github/workflows/qian-shixia-proof-host-readonly.yml']
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: fb9323cd30cf03407f15fdacac0cfb21316390d1
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+            tests
+            art
+            style-review
+            docs
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.22.3
+          package-manager-cache: false
+      - name: Actual Shixia win, loss, tie source and expiry
+        run: node tools/compare-preflight/real-qian.mjs --host-only
+      - name: Real other-source damage inside ward window
+        run: node tools/compare-preflight/real-qian.mjs --host-only --probe-foreign
+      - name: Source unchanged
+        run: git diff --exit-code HEAD
