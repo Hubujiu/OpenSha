@@ -1,4 +1,4 @@
-import {wangHero,wangHostId,wangGiftHostId,wangRedirectHostId,wangRewardHostId,wangTrickHostId,wangUnifiedHostId,wangChainHostId,wangElementHostId,wangRow} from "./abilities/wangjing-binding.ts";
+import {wangHero,wangHostId,wangGiftHostId,wangRedirectHostId,wangRewardHostId,wangTrickHostId,wangUnifiedHostId,wangFireHostId,wangChainHostId,wangElementHostId,wangRow} from "./abilities/wangjing-binding.ts";
 import {h4Heroes} from "./abilities/h4-c26.ts";
 import {cohort,maDai,cohortRiding} from "./abilities/h110-cohort-binding.ts";
 import {mouCao} from "./abilities/h4b-mou-cao-binding.ts";
@@ -119,7 +119,7 @@ export function checkScenario(s: Scenario) {
   for(const h of s.identity?.generals??[]){
     if(h.versionKey==="msgs-13676-classic" && (s.seats.length!==5 || s.rulePack!==undefined || h.name!=="谋夏侯惇" || !("revision" in h) || h.revision!==39231 || s.id!=="identity-pilot-1-5-"+h.versionKey || s.identity?.generals.some(t=>t.versionKey && t.versionKey!==h.versionKey)))throw Error("Invalid Qingjian-only identity pilot");
     const wang=h.versionKey===wangHero.versionKey;
-    if(wang&&((s.id!==wangHostId&&s.id!==wangGiftHostId&&s.id!==wangRedirectHostId&&s.id!==wangRewardHostId&&s.id!==wangTrickHostId&&s.id!==wangUnifiedHostId&&s.id!==wangElementHostId&&s.id!==wangChainHostId)||s.seats.length!==5||s.rulePack!==undefined||h.name!==wangHero.name||!("revision" in h)||h.revision!==wangHero.revision||s.identity?.generals.some(t=>t.versionKey&&t.versionKey!==wangHero.versionKey)))throw Error("Invalid Wang Jing Zujin-only table");
+    if(wang&&((s.id!==wangHostId&&s.id!==wangGiftHostId&&s.id!==wangRedirectHostId&&s.id!==wangRewardHostId&&s.id!==wangTrickHostId&&s.id!==wangUnifiedHostId&&s.id!==wangElementHostId&&s.id!==wangChainHostId&&s.id!==wangFireHostId)||s.seats.length!==5||s.rulePack!==undefined||h.name!==wangHero.name||!("revision" in h)||h.revision!==wangHero.revision||s.identity?.generals.some(t=>t.versionKey&&t.versionKey!==wangHero.versionKey)))throw Error("Invalid Wang Jing Zujin-only table");
     const pilot=wang?wangRow:pilotRoster.find(row=>row.name===(h.versionKey??h.name));
     if(h.versionKey==="msgs-3101-classic" && (s.seats.length!==5 || s.rulePack!==undefined || h.name!=="蒯越蒯良" || !("revision" in h) || h.revision!==35827 || s.id!=="identity-pilot-1-5-"+h.versionKey))throw Error("Invalid Kuai identity");
     const h4=[...h4Heroes,mouCao,renHero,zhenHero,chunHero,haoHero].find(row=>row.versionKey===h.versionKey);

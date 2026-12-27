@@ -1,6 +1,7 @@
 export const wangHero={versionKey:"msgs-13875-classic",name:"王经",hp:3,faction:"魏",gender:"男",revision:36868} as const;
 export const zujinSkill={versionKey:wangHero.versionKey,id:"sk-13880",key:"msgs-13875-classic/sk-13880",title:"阻进"} as const;
 export const jiejianKey="msgs-13875-classic/sk-13881";
+export const wangFireHostId="identity-wangjing-jiejian-fire-experiment-5";
 export const wangChainHostId="identity-wangjing-jiejian-chain-preflight-5";
 export const wangElementHostId="identity-wangjing-jiejian-element-preflight-5";
 export const wangUnifiedHostId="identity-wangjing-unified-held-preflight-5";
