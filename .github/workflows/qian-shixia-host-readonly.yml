@@ -1,0 +1,36 @@
+name: Exact Qian Shixia actual host trial
+on:
+  push:
+    branches: ['dot/h2-qian-shixia-host-check']
+    paths: ['.github/workflows/qian-shixia-host-readonly.yml']
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 2a04c39f7ced0ab24c930613c67ac936a448660c
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+            tests
+            art
+            style-review
+            docs
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.22.3
+          package-manager-cache: false
+      - name: Actual Shixia win, loss, tie source and expiry
+        run: node tools/compare-preflight/real-qian.mjs
+      - name: Source unchanged
+        run: git diff --exit-code HEAD
