@@ -51,7 +51,7 @@ test("pairs · every enabled revision uses ABBA, private disjoint offers and the
 });
 
 test("pairs · no aliases, activity entries, foreign tables or forged subscriptions",()=>{
-  for(const key of ["裴秀","msgs-4367","msgs-16322-classic","msgs-16746-classic","msgs-3990-classic","msgs-3522-classic","msgs-3602-classic","msgs-2200-classic"])
+  for(const key of ["裴秀","msgs-4367","msgs-16322-classic","msgs-16746-classic","msgs-4084-classic","msgs-3522-classic","msgs-3602-classic","msgs-2200-classic"])
     expect(()=>rankedPairs(key)).toThrow();
   const s=rankedPairs("msgs-4367-classic");
   for(const change of [{contest:"reserves" as const},{id:"contest-1-pairs"},{ranked:undefined},
@@ -416,7 +416,7 @@ test("pairs · Jie Guo Jia historic S12 only, exact final judgement and private 
   expect(scenario.id).toBe("contest-pairs-pilot-1-msgs-2048-classic-34830");
   const ordinary=newMatch(contest("pairs"),0);
   expect(ordinary.state.draft!.pool.flat().some(h=>h.versionKey===key)).toBe(false);
-  expect(()=>rankedPairs("msgs-3990-classic")).toThrow();
+  expect(()=>rankedPairs("msgs-4084-classic")).toThrow();
   for(const step of [23,24,25,75]){
     const m=atH4(step),g=m.state, saved=encode(m);
     expect(g.prompt).toMatchObject({kind:"pick",actor:0});

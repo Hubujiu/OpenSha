@@ -293,12 +293,26 @@ def xunCheck (s : Frame) (e : Entry) := Id.run do
     (if win then (if victims.isEmpty then t.pilot.tag != "h4XunVictim" else t.pilot.tag == "h4XunVictim" && t.pilot.xunTarget == some [i])
      else hit a && t.pilot.tag != "h4XunVictim")
 
+-- Li Tong deposits only from the authenticated owner's own hand/equipment,
+-- through the table. This checks observed physical deposits, not that an
+-- arbitrary producer can never omit a complete trigger or the release event.
+def fengDepositCheck (s : Frame) (e : Entry) :=
+  let a := s.generals.idxOf "msgs-3990-classic"
+  if a >= s.people.length then true else
+  let zone := 43+a
+  let ms := e.next.transfers
+  (ms.zipIdx).all fun (m,i) =>
+    m.dst != zone || (s.actor == a && s.prompt == 2 && e.action.kind == 0 &&
+      e.action.actor == a && m.src == 2 &&
+      (ms.take i).any (fun k => k.id == m.id && k.dst == 2 &&
+         (k.src == 3+4*a || k.src == 4+4*a)))
+
 def aligned (s : Frame) : List Entry → List Contest.Replay.Step → Bool
   | [], [] => true
   | e :: es, t :: ts =>
     e.action.actor == t.actor && e.action.stamp == t.stamp &&
     (if s.prompt == 1 then t.pick == some e.action.choice else t.pick.isNone) &&
-    Kernel.authorizes s e.action && e.next.transfers == t.moves && slashDisposition s e && guojiaCheck s e && dianCheck s e && xunCheck s e &&
+    Kernel.authorizes s e.action && e.next.transfers == t.moves && slashDisposition s e && guojiaCheck s e && dianCheck s e && xunCheck s e && fengDepositCheck s e &&
     t.moves.all (fun m => !(m.src == 1 && Routing.kind m.dst == 3) ||
       -- PilotReplay.selection separately binds every dodge to the preceding
       -- physical response ticket, ballot index and eligible recipient.

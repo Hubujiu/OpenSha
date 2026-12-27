@@ -2,12 +2,13 @@ import type {Game} from "../model.ts";
 import {attached,discard,move,table} from "../movement.ts";
 import {detach,draw,emit} from "../zones.ts";
 import {has} from "./loadout.ts";
+import {pilotMode} from "../contest/pilot.ts";
 
 const versionKey="msgs-3990-classic",skillId="sk-3991";
 export const li3990={name:"李通",versionKey,hp:4,gender:"男",faction:"魏",skills:[versionKey+"/"+skillId]} as const;
 function ready(g:Game,actor:number){
   const p=g.players[actor],h=p?.general;
-  return !g.prompt && g.result===null && !g.draft && !!g.scenario.identity &&
+  return !g.prompt && g.result===null && !g.draft && pilotMode(g,versionKey) &&
     p?.life==="alive" && h?.name===li3990.name && "versionKey" in h &&
     h.versionKey===versionKey && has(p,li3990.skills[0]);
 }
