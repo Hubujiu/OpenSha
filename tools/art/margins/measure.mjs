@@ -22,10 +22,14 @@ export function measureRgba(data, width, height, {alphaThreshold = DEFAULT_ALPHA
     throw new TypeError("需要与宽高匹配的 RGBA8 像素数据");
   }
 
+  return scan(data, width, height, alphaThreshold, 0);
+}
+
+function scan(data, width, height, alphaThreshold, shift) {
   // Keep faint corner pixels visible to reviewers even when below the threshold.
   const cornerAlpha = {
-    topLeft: data[3], topRight: data[width * 4 - 1],
-    bottomLeft: data[data.length - width * 4 + 3], bottomRight: data.at(-1),
+    topLeft: data[3] >>> shift, topRight: data[width * 4 - 1] >>> shift,
+    bottomLeft: data[data.length - width * 4 + 3] >>> shift, bottomRight: data.at(-1) >>> shift,
   };
   let x0 = width, y0 = height, x1 = -1, y1 = -1;
   let visible = false;
@@ -34,7 +38,7 @@ export function measureRgba(data, width, height, {alphaThreshold = DEFAULT_ALPHA
       const alpha = data[offset];
       if (alpha === 0) continue;
       visible = true;
-      if (alpha < alphaThreshold) continue;
+      if ((alpha >>> shift) < alphaThreshold) continue;
       x0 = Math.min(x0, x);
       x1 = Math.max(x1, x);
       y0 = Math.min(y0, y);
@@ -69,9 +73,15 @@ export async function measurePng(source, {alphaThreshold = DEFAULT_ALPHA} = {}) 
   let data, info;
   try {
     const image = sharp(source, {failOn: "warning"});
-    const {format, width, height, hasAlpha} = await image.metadata();
+    const {format, width, height, hasAlpha, depth} = await image.metadata();
     if (format !== "png") return unmeasured("not-png", width, height);
     // Decode the complete raster even for RGB to catch truncated PNGs.
+    if (depth === "ushort" && hasAlpha) {
+      // Preserve nonzero sub-byte alpha for transparent vs below-threshold.
+      ({data, info} = await image.toColourspace("rgb16").raw({depth: "ushort"}).toBuffer({resolveWithObject: true}));
+      return scan(new Uint16Array(data.buffer, data.byteOffset, data.byteLength / 2),
+        info.width, info.height, alphaThreshold, 8);
+    }
     ({data, info} = await image.toColourspace("srgb").raw().toBuffer({resolveWithObject: true}));
     if (!hasAlpha) return unmeasured("no-alpha", width, height);
   } catch (error) {

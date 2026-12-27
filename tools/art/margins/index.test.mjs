@@ -5,6 +5,7 @@ import {join} from "node:path";
 import {test} from "node:test";
 import {fileURLToPath} from "node:url";
 import sharp from "sharp";
+import {crc32, deflateSync} from "node:zlib";
 import {measurePng, measureRgba} from "./index.mjs";
 
 function raster(width, height, ...points) {
@@ -149,4 +150,28 @@ test("CLI checks every file in input order, accepts -- and preserves PNG bytes",
   assert.equal(alternate.status, 1);
   assert.deepEqual(JSON.parse(alternate.stdout).results[0].touching, ["left", "top"]);
   assert.deepEqual(readFileSync(join(cwd, file)), png);
+});
+
+test("16-bit gray and RGB distinguish faint alpha from transparency before normalization", async () => {
+  const u32 = n => {
+    const bytes = Buffer.alloc(4);
+    bytes.writeUInt32BE(n);
+    return bytes;
+  };
+  function chunk(name, bytes) {
+    const payload = Buffer.concat([Buffer.from(name), bytes]);
+    return Buffer.concat([u32(bytes.length), payload, u32(crc32(payload))]);
+  }
+  for (const type of [4, 6]) {
+    const header = Buffer.concat([u32(1), u32(1), Buffer.from([16, type, 0, 0, 0])]);
+    for (const alpha of [0, 1, 255, 256, 32767, 32768, 65535]) {
+      const row = Buffer.alloc(type === 4 ? 5 : 9);
+      row.writeUInt16BE(alpha, row.length - 2);
+      const png = Buffer.concat([Buffer.from("89504e470d0a1a0a", "hex"),
+        chunk("IHDR", header), chunk("IDAT", deflateSync(row)), chunk("IEND", Buffer.alloc(0))]);
+      const result = await measurePng(png);
+      assert.equal(result.status, !alpha ? "transparent" : alpha < 32768 ? "below-threshold" : "touching");
+      assert.equal(result.cornerAlpha.topLeft, alpha >>> 8);
+    }
+  }
 });

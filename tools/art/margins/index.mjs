@@ -8,7 +8,7 @@ const help = `用法  node tools/art/margins/index.mjs [--json] [--alpha N] [--]
 只读检查透明 PNG。Alpha ≥ N 的像素计入主体。左右按宽度、上下按高度计算。
 四边均达到 ${MIN_PERCENT}% 为 pass，留白不足为 tight，任一侧为零为 touching。
 默认表格列出各边像素数和百分比，Narrowest 按比例列出所有并列最窄边。
-Corners 按左上、右上、左下、右下列出原始 Alpha 值，供目检。
+Corners 按左上、右上、左下、右下列出8 位 Alpha 值，供目检。
 
   --alpha N   1 到 255 的整数，默认 ${DEFAULT_ALPHA}
   --json      输出包含原始比例的 JSON
