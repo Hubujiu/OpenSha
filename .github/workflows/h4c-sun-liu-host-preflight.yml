@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 4571038066d839caba348f275261997336895972
+          ref: f16686462b50340b8c6b106bded2d02b8ab82970
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
@@ -23,8 +23,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git fetch --no-tags origin ecf912046fd4b95412daa0d562f7d0a7623a3590
-          git show ecf912046fd4b95412daa0d562f7d0a7623a3590:tools/h4c-sun-liu-host-only.mjs > tools/h4c-sun-liu-host-only.mjs
+          git fetch --no-tags origin f2c6b33e74c1cc245180bae6331b948e196b6040
+          git show f2c6b33e74c1cc245180bae6331b948e196b6040:tools/h4c-sun-liu-host-only.mjs > tools/h4c-sun-liu-host-only.mjs
           git rev-parse HEAD HEAD^{tree}
           node --experimental-strip-types tools/h4c-sun-liu-host-only.mjs
           rm tools/h4c-sun-liu-host-only.mjs
