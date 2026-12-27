@@ -1,0 +1,27 @@
+name: Jingxie rescue exact Kernel Lean compile
+on:
+  push:
+    branches: ['dot/jingxie-rescue-lean-preflight']
+    paths: ['.github/workflows/jingxie-rescue-lean-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  kernel-only:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 2e95fe9ace46e109806faeb6c2585df03dc5f50c
+          persist-credentials: false
+          sparse-checkout: |
+            formal
+            tools/ci
+      - name: Install repository-pinned verified Lean
+        run: ./tools/ci/install.ps1 -Job proof
+      - name: Exact compile without full replay
+        run: |
+          git rev-parse HEAD HEAD^{tree}
+          lean --version
+          cd formal
+          lake build OpenSha.Kernel
