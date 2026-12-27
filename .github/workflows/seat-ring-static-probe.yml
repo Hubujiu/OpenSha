@@ -1,0 +1,37 @@
+name: Seat ring exact static trial and prior Jinglue host regression
+on:
+  push:
+    branches: ['dot/seat-ring-static-probe']
+    paths: ['.github/workflows/seat-ring-static-probe.yml']
+permissions:
+  contents: read
+jobs:
+  actual-host-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: efd9737f212e2e69308d5577be75048d1412582b
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            docs
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Real static seat order game and historical host checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD HEAD^{tree}
+          node --experimental-strip-types tools/probe-seat-ring.mjs
+          node --experimental-strip-types tools/verify-jinglue.mjs --host
+          node --experimental-strip-types tools/verify-jinglue-self.mjs --host
+          git diff --exit-code HEAD
