@@ -29,6 +29,7 @@ def step (rs : List Conversions.Receipt) (active : List Nat) (s : Flags) (m : Ch
   else if m.kind = 5 ∧ v = 0 then some {s with faceDown := !s.faceDown}
   else if m.kind = 6 ∧ v = 0 then some {s with faceDown := false, linked := false}
   else if m.kind = 7 then some {s with faceDown := !s.faceDown}
+  else if m.kind = 8 then some {s with faceDown := !s.faceDown}
   else if m.kind = 9 then some {s with faceDown := !s.faceDown}
   else none
 

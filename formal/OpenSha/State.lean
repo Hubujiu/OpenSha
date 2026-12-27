@@ -192,7 +192,42 @@ structure HanSupply where
   target : Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
+structure ChenDingState where
+  owner : Nat
+  target : Nat
+  paid : Nat
+  card : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure ChenReward where
+  owner : Nat
+  target : Nat
+  paid : Nat
+  card : Nat
+  wanted : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure ChenDingEntry where
+  owner : Nat
+  target : Nat
+  paid : Nat
+  card : Nat
+  kind : Nat
+  old : Nat
+  actor : Nat
+  draw : Nat
+  start : Nat
+  «end» : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
 structure Pilot where
+  chenCards : List Nat := []
+  chenTargets : List Nat := []
+  chenPaid : Nat := 0
+  chenRetrials : List Nat := []
+  chenPending : List ChenDingState := []
+  chenRewards : List ChenReward := []
+  chenJournal : List ChenDingEntry := []
   sunLiuScraps : List Nat := []
   sunLiuTargets : List Nat := []
   sunLiuCards : List Nat := []
