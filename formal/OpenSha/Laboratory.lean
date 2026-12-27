@@ -452,10 +452,10 @@ def Body.unmuted (p : Body) := !p.silenced && !(p.resent && p.hp == 1)
 
 def intimidated (s : Snapshot) (i j : Nat) (other : Body) :=
   let living := s.seats.zipIdx.filterMap fun (p,k) => if p.life != 2 then some k else none
-  let fast := s.raid.loan.any fun l => l.skill == "马术" || l.skill == "义从"
+  let fast := s.raid.active.any fun l => l.skill == "马术" || l.skill == "义从"
   let guard := other.unmuted &&
-    ((other.name == "曹操·神" && !(s.raid.loan.any fun l => l.target == j && l.skill == "飞影")) ||
-     (other.hp ≤ 2 && ((other.name == "公孙瓒" && !(s.raid.loan.any fun l => l.target == j && l.skill == "义从")) ||
+    ((other.name == "曹操·神" && !(s.raid.active.any fun l => l.target == j && l.skill == "飞影")) ||
+     (other.hp ≤ 2 && ((other.name == "公孙瓒" && !(s.raid.active.any fun l => l.target == j && l.skill == "义从")) ||
        s.masks.any fun m => m.owner == j && m.skill == "义从")))
   other.hp < (other.cap : Int) && Seizure.inRange s.locations living i j fast guard
 
@@ -477,6 +477,7 @@ def seizure (s : Snapshot) (e : Step) :=
       t.seats[j]?.any (fun (p : Body) => p.life == 2) ||
       (j == s.active && t.turn > s.turn) || t.starts.dropLast.contains j
     t.raid.clashes.all (fun c => c.owner == i && c.target < t.seats.length && Seizure.clash e.moves c) &&
+      Seizure.suspension s.locations i s.raid t.raid &&
       Seizure.queued s.raid.waiting t.settledHits t.raid &&
       t.raid.waiting.all (fun w => w.owner == i && w.target != i && w.target < t.seats.length) &&
       t.raid.offer.all (opportunity t) &&

@@ -165,6 +165,6 @@ export function silence(g:Game,victim:Player,source:Seat|null) {
   dropRage(p);
   delete p.resent;
   p.silenced=true;
-  if(p.seized)returnSkill(g,p.seat);
+  if(p.general?.skills.includes("夺锐"))returnSkill(g,p.seat);
   g.deaths.push({victim:victim.seat,credit:source,start:g.transfers.length,stop:g.transfers.length});
 }

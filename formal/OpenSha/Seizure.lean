@@ -55,6 +55,7 @@ structure Clash where
 
 structure Book where
   loan : Option Loan
+  pending : Bool
   waiting : List Window
   offer : Option Window
   exchange : Option Exchange
@@ -62,7 +63,14 @@ structure Book where
   playing : Bool
   deriving Lean.FromJson
 
-def initial (b : Book) := b.loan.isNone && b.offer.isNone && b.waiting.isEmpty &&
+/-- The paid loan is reserved across intervening choices. Its borrowed
+and withheld skills take effect only when the payment stack unwinds. -/
+def Book.active (b : Book) := if b.pending then none else b.loan
+
+theorem before_grant {b : Book} (h : b.pending) : b.active = none := by
+  simp [Book.active,h]
+
+def initial (b : Book) := !b.pending && b.loan.isNone && b.offer.isNone && b.waiting.isEmpty &&
   b.exchange.isNone && b.clashes.isEmpty
 
 def discarded (ms : List Routing.Move) (src id : Nat) :=
@@ -103,6 +111,18 @@ theorem sourced {prior : List Window} {hits : List Injury.Hit} {t : Book} {w : W
 
 def gearAt (loc : Array Nat) (i : Nat) :=
   loc.toList.zipIdx.filterMap fun (z,id) => if z == 4+4*i then some id else none
+
+/-- A fresh suspension requires a real item in the closed slot.
+An active loan can never suspend itself again. -/
+def suspension (loc : Array Nat) (i : Nat) (s t : Book) :=
+  !t.pending || (t.loan.isSome && (s.pending ||
+    ((s.offer.any fun w => w.cause == "夺锐") &&
+     (t.exchange.any fun x => x.slot.any fun k => (gearAt loc i).any fun id => Deck.gear id == k))))
+
+theorem no_resuspend {loc : Array Nat} {i : Nat} {s t : Book}
+    (ok : suspension loc i s t) (live : s.pending = false) (noOffer : s.offer = none) :
+    t.pending = false := by
+  simpa [suspension,live,noOffer] using ok
 
 /-- Use live seats and physical equipment at the decision. Distance is
 first clamped after mounts and then adjusted by the effective skills. -/

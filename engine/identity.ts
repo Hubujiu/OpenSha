@@ -106,7 +106,7 @@ export function fall(g: Game, p: Player, source: Seat | null) {
     p.life="dead";
     g.changes[p.seat].push({kind:8,amount:0});
   }else updateVitals(g,p,"death",0);
-  if(p.seized || p.withheld)returnSkill(g,p.seat);
+  if(g.scenario.training)returnSkill(g,p.seat);
   if(g.camp)releaseCamp(g,p);
   if(p.strategy!=null)delete p.strategy;
   if(p.rage!=null)dropRage(p);

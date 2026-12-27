@@ -308,6 +308,8 @@ export function verifyTrials(runner,work) {
     assert.ok(take>0 && release>take+1 && duel>0 && wound>0,"Exercise loan, release, duel and injury");
     appendFileSync(path,JSON.stringify(raid)+"\n");
     reject(raid,v=>v.initial.raid.loan=v.steps[take].next.raid.loan,"opening seizure");
+    reject(raid,v=>v.initial.raid.pending=true,"unpaid opening reservation");
+    reject(raid,v=>v.steps[take+1].next.raid.pending=true,"resuspended active loan");
     reject(raid,v=>v.steps[take-1].next.raid.playing=false,"seizure outside play");
     reject(raid,v=>v.steps[take-1].next.raid.offer=null,"unoffered seizure");
     reject(raid,v=>{
@@ -325,6 +327,21 @@ export function verifyTrials(runner,work) {
     reject(raid,v=>v.steps[release].next.raid.loan=v.steps[release-1].next.raid.loan,"late return");
     reject(raid,v=>v.steps[duel+1].next.seats[0].areas.closed=[],"restoring two slots");
     reject(raid,v=>v.steps[wound+1].next.raid.exchange=null,"missing compulsory restoration");
+    const cargo=record(["张辽·神","孙尚香","周妃","关羽"],56,v=>{
+      if(v.turn.number!==1)return;
+      if(v.prompt?.kind==="pick"){
+        const label=v.prompt.title==="夺锐"?"枭姬 · 废除宝物":v.prompt.title==="良姻 · 各摸一张"?"放弃":null;
+        return label?v.actions.find(a=>v.prompt.options[a.index]?.label===label):v.actions[0];
+      }
+      const card=name=>v.actions.find(a=>a.type==="play" && v.scenario.cards[a.card].name===name);
+      return card("木牛流马")??v.actions.find(a=>a.type==="activate" && a.name==="木牛流马")??card("杀");
+    });
+    const held=cargo.steps.findIndex(e=>e.next.raid.pending);
+    assert.ok(held>0 && cargo.steps[held+2].next.raid.pending && !cargo.steps[held+3].next.raid.pending &&
+      cargo.steps[held+3].next.raid.loan?.skill==="枭姬","Exercise payment across a third-party cargo reaction");
+    appendFileSync(path,JSON.stringify(cargo)+"\n");
+    reject(cargo,v=>v.steps[held+1].next.raid.loan=null,"dropped reserved loan");
+    reject(cargo,v=>v.steps[held+1].next.raid.loan.skill="结姻","substituted reserved loan");
     const contestWin=record(["张辽·神","张飞","吕布","太史慈"],27);
     const compare=contestWin.steps.findIndex(e=>e.next.raid.offer?.cause==="拼点" && e.next.raid.clashes.length);
     assert.ok(compare>0,"Exercise a paid comparison win");

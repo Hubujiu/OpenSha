@@ -4,9 +4,11 @@ import {can,choose,end,equip,play,run,take} from "./position.ts";
 import {act,chooseBotAction,createGame,perspective,legalActions,turnLimit} from "../engine/index.ts";
 import {distance,has} from "../engine/rules.ts";
 import {publicSkills} from "../engine/abilities/loadout.ts";
+import {newMatch,submit,encode,restore} from "../engine/match.ts";
+import {raidFrame} from "../engine/abilities/seizure.ts";
 import {certifyTrial} from "../engine/abilities/certify.ts";
 import {slots} from "../engine/abilities/slots.ts";
-import type {Game} from "../engine/model.ts";
+import type {Action,Game} from "../engine/model.ts";
 import {seizable} from "../engine/generated.ts";
 import {actors,laboratory} from "../standard/lab.ts";
 
@@ -70,6 +72,75 @@ test("[drlt_duorui] 夺锐 removes the chosen gear and its cargo, closes just on
   expect(released.players[0].disabled).toEqual(["treasure"]);
 });
 
+test("[drlt_duorui] 夺锐 grants 枭姬 and 淑慎 only after the actual loss and armor recovery",()=>{
+  const g=bench([commander,"孙尚香","关羽"],[["杀"]]);
+  equip(g,0,"青釭剑");
+  equip(g,0,"藤甲");
+  equip(g,1,"八卦阵");
+  const q=option(play(g,"杀",1),"枭姬 · 废除武器");
+  expect(q.prompt?.kind).toBe("play");
+  expect(q.players[0].hand).toEqual([]);
+  expect(q.discardPile).toContain(g.players[0].equipment.weapon);
+  const lost=fixture(q,{kind:"discard",actor:1,card:g.players[1].equipment.armor!});
+  expect(lost.prompt?.kind).toBe("play");
+  const trigger=fixture(lost,{kind:"discard",actor:0,card:g.players[0].equipment.armor!});
+  expect(trigger.prompt).toMatchObject({title:"枭姬",actor:0});
+  expect(choose(trigger).players[0].hand).toHaveLength(2);
+
+  const h=bench([commander,"甘夫人","关羽"],[["杀","桃"]]);
+  h.players[0].hp=2;
+  equip(h,0,"白银狮子");
+  const healed=option(play(h,"杀",1),"淑慎 · 废除防具");
+  expect(healed.players[0].hp).toBe(3);
+  expect(healed.prompt?.kind).toBe("play");
+  expect(play(healed,"桃").prompt).toMatchObject({title:"淑慎",actor:0});
+});
+
+test("[drlt_duorui] 夺锐 waits for 良姻 on lost cargo, then replays the exact loan",()=>{
+  const cfg=laboratory([commander,"孙尚香","周妃","关羽"]);
+  let m=newMatch(cfg,56);
+  function next(f:(a:Action)=>boolean){
+    const a=legalActions(m.state).find(f);
+    if(!a)throw Error("Missing replay action");
+    m=submit(m,a);
+  }
+  function select(label?:string){
+    const q=m.state.prompt;
+    next(a=>a.type==="choose" && q?.kind==="pick" && (!label || q.options[a.index].label===label));
+  }
+  next(a=>a.type==="play" && cfg.cards[a.card].name==="木牛流马");
+  next(a=>a.type==="activate" && a.name==="木牛流马");
+  select();
+  select("自己");
+  select();
+  select("放弃");
+  next(a=>a.type==="play" && cfg.cards[a.card].name==="杀" && a.target===1);
+  const menu=m.state;
+  select("枭姬 · 废除宝物");
+  const waiting=m.state,loan={owner:0,target:1,skill:"枭姬"};
+  expect(waiting.prompt).toMatchObject({actor:2,title:"良姻 · 各弃一张"});
+  expect(waiting.players[0]).toMatchObject({disabled:["treasure"],storage:[]});
+  expect(perspective(waiting,1).prompt).toMatchObject({title:"选择中",options:[]});
+  const unreserved={...waiting,stack:waiting.stack.filter(e=>e.kind!=="seizure")};
+  expect(()=>certifyTrial(menu,unreserved,m.moves.at(-1)!)).toThrow();
+  for(const actor of [2,2,0]){
+    expect(m.state.prompt?.actor).toBe(actor);
+    expect(raidFrame(m.state)).toMatchObject({pending:true,loan});
+    expect(has(m.state.players[0],"枭姬")).toBe(false);
+    expect(has(m.state.players[1],"枭姬")).toBe(true);
+    expect(restore(cfg,encode(m)).state).toEqual(m.state);
+    select();
+  }
+  expect(m.state.prompt?.kind).toBe("play");
+  expect(raidFrame(m.state)).toMatchObject({pending:false,loan});
+  expect(has(m.state.players[0],"枭姬")).toBe(true);
+  expect(has(m.state.players[1],"枭姬")).toBe(false);
+  expect(restore(cfg,encode(m)).state).toEqual(m.state);
+  const forged=JSON.parse(encode(m));
+  forged.moves.at(-1)[1]=2;
+  expect(()=>restore(cfg,JSON.stringify(forged))).toThrow();
+});
+
 test("[drlt_duorui] 夺锐 has no second price when all slots are closed and expires after the target's extra turn",()=>{
   const g=bench([commander,"关羽","吕布"]);
   g.players[0].disabled=slots;
@@ -93,6 +164,9 @@ test("[drlt_duorui] 夺锐 transfers subscriptions in both directions and clears
   expect(distance(q,1,3)).toBe(2);
   expect(distance(g,1,3)).toBe(1);
   expect(has(q.players[1],"铁骑")).toBe(true);
+  const giver=fixture(q,hurt(2,1,3));
+  expect(giver.players[1].silenced).toBe(true);
+  expect(has(giver.players[0],"马术")).toBe(true);
   const curse=fixture(q,hurt(2,0,3));
   expect(curse.players[0].silenced).toBe(true);
   expect(curse.players[0].seized).toBe(undefined);

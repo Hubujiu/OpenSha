@@ -75,6 +75,8 @@ run_cmd do
 #print axioms OpenSha.Laboratory.rage_checked
 #print axioms OpenSha.Patterns.suit_unique
 #print axioms OpenSha.Seizure.printed
+#print axioms OpenSha.Seizure.before_grant
+#print axioms OpenSha.Seizure.no_resuspend
 #print axioms OpenSha.Seizure.strict_win
 #print axioms OpenSha.Seizure.sourced
 #print axioms OpenSha.Seizure.payment

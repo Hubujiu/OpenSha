@@ -13,7 +13,16 @@ type Cause="夺锐"|"受伤"|"拼点"|"决斗";
 type Window={owner:Seat;target:Seat;cause:Cause};
 export type Clash={owner:Seat;target:Seat;cards:readonly number[]};
 export type Exchange={slot:Slot|null;skill:string};
-export type Seizure={kind:"seizure";window:Window;choice?:Exchange};
+export type Seizure=
+  | {kind:"seizure";window:Window;choice?:Exchange}
+  | {kind:"seizure";grant:Loan};
+
+// A receipt commits the loan at payment. A third party may still be
+// answering an equipment loss, so neither skill list changes until the
+// corresponding continuation runs.
+function deferred(g:Game) {
+  return g.stack.flatMap(e=>e.kind==="seizure" && "grant" in e?[e.grant]:[]);
+}
 
 const portable=new Map<string,readonly string[]>(seizable);
 const captions:Record<Slot,string>={weapon:"武器",armor:"防具",offensive:"进攻坐骑",defensive:"防御坐骑",treasure:"宝物"};
@@ -35,7 +44,7 @@ function eligible(g:Game,w:Window) {
   const p=g.players[w.owner],t=g.players[w.target];
   if(!p || !t || p===t || p.general?.name!==commander || p.life!=="alive" || t.life!=="alive")return false;
   if(w.cause!=="夺锐")return !!p.disabled?.length && intimidates(g,p,t);
-  return !p.seized && g.turn.seat===p.seat && g.turn.phase==="play" &&
+  return !p.seized && !deferred(g).length && g.turn.seat===p.seat && g.turn.phase==="play" &&
     has(p,"夺锐") && !!skills(g,t).length;
 }
 
@@ -43,7 +52,7 @@ export function afterInjury(g:Game,hit:Hit) {
   const {source,target}=hit;
   if(source==null || source===target)return;
   const p=g.players[source],t=g.players[target];
-  if(has(p,"夺锐") && !p.seized && source===g.turn.seat && g.turn.phase==="play")
+  if(has(p,"夺锐") && !p.seized && !deferred(g).length && source===g.turn.seat && g.turn.phase==="play")
     g.stack.push({kind:"seizure",window:{owner:source,target,cause:"夺锐"}});
   if(has(t,"止啼") && t.disabled?.length)
     g.stack.push({kind:"seizure",window:{owner:target,target:source,cause:"受伤"}});
@@ -76,6 +85,12 @@ function choices(g:Game,w:Window):Option[] {
 }
 
 export function seizure(g:Game,e:Seizure) {
+  if("grant" in e){
+    const {owner,target,skill}=e.grant;
+    g.players[owner].seized=e.grant;
+    g.players[target].withheld=skill;
+    return;
+  }
   const {window:w,choice}=e,p=g.players[w.owner],t=g.players[w.target];
   const taking=w.cause==="夺锐";
   if(!choice){
@@ -89,9 +104,10 @@ export function seizure(g:Game,e:Seizure) {
   if(taking){
     if(!skills(g,t).includes(skill) || (slot===null ? p.disabled?.length!==slots.length :
         !slots.includes(slot) || p.disabled?.includes(slot)))throw Error("Invalid seizure cost");
+    // Stack order matters. An acquired 枭姬 or 淑慎 cannot react
+    // retroactively to this price or its 白银狮子 recovery.
+    g.stack.push({kind:"seizure",grant:{owner:p.seat,target:t.seat,skill}});
     if(slot!==null)closeSlots(g,p,[slot]);
-    p.seized={owner:p.seat,target:t.seat,skill};
-    t.withheld=skill;
   }else{
     if(!slot || !p.disabled?.includes(slot) || skill)throw Error("Expected closed slot");
     p.disabled=p.disabled.filter(s=>s!==slot);
@@ -101,22 +117,24 @@ export function seizure(g:Game,e:Seizure) {
 /** Closing a skipped turn counts. Death of either party, permanent
  * loss by the borrower, and the end of the match release both sides. */
 export function returnSkill(g:Game,seat?:Seat) {
-  const p=g.players.find(x=>x.seized);
-  if(!p?.seized)return;
-  const {target}=p.seized;
+  const pending=deferred(g)[0],loan=pending??g.players.find(x=>x.seized)?.seized;
+  if(!loan)return;
+  const {target,owner}=loan,p=g.players[owner];
   if(seat!==undefined && seat!==target && !(seat===p.seat && (p.life==="dead" || p.silenced)))return;
+  if(pending)g.stack=g.stack.filter(e=>!(e.kind==="seizure" && "grant" in e));
   delete g.players[target].withheld;
   delete p.seized;
 }
 
 function offer(g:Game) {
   const e=g.prompt?.kind==="pick"?g.prompt.options[0]?.steps[0]:null;
-  return e?.kind==="seizure" && e.choice ? e.window : null;
+  return e?.kind==="seizure" && "choice" in e && e.choice ? e.window : null;
 }
 export function raidFrame(g:Game) {
   const waiting:Window[]=[];
-  for(const e of g.stack)if(e.kind==="seizure" && !e.choice)waiting.push(e.window);
-  return {waiting,offer:offer(g),loan:g.players.find(p=>p.seized)?.seized??null,
+  for(const e of g.stack)if(e.kind==="seizure" && "window" in e && !e.choice)waiting.push(e.window);
+  const pending=deferred(g)[0];
+  return {waiting,offer:offer(g),pending:!!pending,loan:pending??g.players.find(p=>p.seized)?.seized??null,
     exchange:g.exchange??null,clashes:g.clashes??[],playing:g.turn.phase==="play"};
 }
 
@@ -143,12 +161,14 @@ function justified(g:Game,t:Game) {
 
 export function validSeizure(g:Game,t:Game,a:Action) {
   const p=g.players.find(x=>x.general?.name===commander);
-  if(!p)return !t.players.some(x=>x.seized || x.withheld) && !t.exchange && !t.clashes?.length;
+  const waiting=deferred(t);
+  if(!p)return !waiting.length && !t.players.some(x=>x.seized || x.withheld) && !t.exchange && !t.clashes?.length;
   const q=t.players[p.seat],w=offer(g);
   const step=g.prompt?.kind==="pick" && a.type==="choose"?g.prompt.options[a.index]?.steps[0]:undefined;
-  const cost=step?.kind==="seizure"?step.choice:undefined;
+  const cost=step?.kind==="seizure" && "choice" in step?step.choice:undefined;
   if(cost?.slot!==t.exchange?.slot || cost?.skill!==t.exchange?.skill || !justified(g,t))return false;
-  let expected=p.seized;
+  const prior=deferred(g)[0];
+  let expected:Loan|undefined=prior??p.seized;
   let closed=p.disabled??[];
   if(cost){
     if(!w || w.owner!==p.seat || a.actor!==p.seat || !eligible(g,w))return false;
@@ -174,6 +194,12 @@ export function validSeizure(g:Game,t:Game,a:Action) {
     const target=expected.target,starts=t.ticks.filter(x=>x.kind<=1).map(x=>x.value);
     if(q.silenced || q.life==="dead" || t.players[target].life==="dead" || t.result!==null ||
       (g.turn.seat===target && t.turn.number>g.turn.number) || starts.slice(0,-1).includes(target))expected=undefined;
+  }
+  if(waiting.length){
+    const [loan]=waiting;
+    if(waiting.length!==1 || !expected || expected.owner!==loan.owner || expected.target!==loan.target ||
+        expected.skill!==loan.skill || !prior && !(cost?.slot && cost.skill && p.equipment[cost.slot]!=null))return false;
+    expected=undefined;
   }
   return t.players.every(x=>x.withheld===(x.seat===expected?.target?expected.skill:undefined) &&
     (x.seat!==p.seat?!x.seized:x.seized?.owner===expected?.owner && x.seized?.target===expected?.target && x.seized?.skill===expected?.skill));
