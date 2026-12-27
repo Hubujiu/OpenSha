@@ -579,3 +579,24 @@ test("pairs · exact historical Deng Zhi restores a three-card mandatory private
   expect(t.state.transfers.filter(x=>x.dst===7&&x.src===15)).toHaveLength(3);
   expect(t.state.h108b?.pending).toBeUndefined();
 });
+
+test("pairs · historical Zhao brothers exact two-card payment preserves private state on rejected source",()=>{
+  const key="msgs-2468-classic",table=rankedPairs(key);
+  expect(table.id).toBe("contest-pairs-pilot-1-msgs-2468-classic-24282");
+  expect(s12Keys.includes(key)).toBe(false);
+  const m=at(key,4,5),g=m.state,owner=g.prompt!.actor;
+  expect(g.players[owner].general?.versionKey).toBe(key);
+  const a=legalActions(g).find(a=>a.type==="play"&&a.via&&a.as==="杀");
+  if(!a||a.type!=="play"||!a.materials)throw Error("Missing exact conversion");
+  const saved=encode(m),loaded=load(saved);
+  expect(loaded.state).toEqual(g);
+  expect(perspective(g,(owner+1)%4).actions).toEqual([]);
+  for(const change of [{via:undefined},{at:a.at-1},{actor:(owner+1)%4},{materials:[a.materials[0],a.materials[0]]}]){
+    expect(trySubmit(loaded,{...a,...change}).accepted).toBe(false);
+    expect(encode(loaded)).toBe(saved);
+  }
+  const t=submit(loaded,a).state;
+  expect(t.h108c?.uses).toBe(1);expect(t.h108c?.awake).toBe(false);
+  expect(t.transfers.filter(x=>x.src===3+4*owner&&x.dst===2).map(x=>x.id)).toEqual(a.materials);
+  expect(rankedVoices(perspective(t,(owner+1)%4),g.sequence)).toMatchObject([{origin:{versionKey:key,skillId:"sk-2469",sourceId:"printed",branchId:"base"},available:false}]);
+});

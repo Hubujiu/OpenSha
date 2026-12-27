@@ -476,12 +476,33 @@ def dengCheck (s : Frame) (e : Entry) :=
   (if Closing.stage s || t.pilot.tag == "dengOffer" || (e.action.kind == 4 && Closing.ready s)
    then decide (Closing.Required s t e.action) else true)
 
+-- The historic brothers pilot shares the existing conversion ledger, but the
+-- ranked projection also binds each material to its actual physical payment.
+def brothersCheck (s : Frame) (e : Entry) : Bool :=
+  let t := e.next
+  let hero := "msgs-2468-classic"
+  if !(s.generals.contains hero || t.generals.contains hero) then true else
+  decide (s.book = Ruleset.standard.rules ∧ t.book = Ruleset.standard.rules) &&
+  PilotReplay.yizanStep s e &&
+  if (e.action.kind == 2 || e.action.kind == 6) && e.action.choice == 2469 then
+    let a := e.action.actor
+    match s.people[a]? with
+    | none => false
+    | some p =>
+      let paid : List Routing.Move := t.transfers.filter (fun (m : Routing.Move) =>
+        m.dst == 2 && (m.src == 3+4*a || m.src == 4+4*a))
+      p.general == hero && Yizan.paid a s.pilot.longyuan (p.hand ++ p.equipment) e.action &&
+      paid.map (fun (m : Routing.Move) => m.id) == e.action.costs &&
+      paid.all (fun (m : Routing.Move) => (m.src == 3+4*a && p.hand.contains m.id) ||
+        (m.src == 4+4*a && p.equipment.contains m.id))
+  else true
+
 def aligned (s : Frame) : List Entry → List Contest.Replay.Step → Bool
   | [], [] => true
   | e :: es, t :: ts =>
     e.action.actor == t.actor && e.action.stamp == t.stamp &&
     (if s.prompt == 1 then t.pick == some e.action.choice else t.pick.isNone) &&
-    Kernel.authorizes s e.action && e.next.transfers == t.moves && slashDisposition s e && guojiaCheck s e && dianCheck s e && xunCheck s e && fengDepositCheck s e && miOpeningCheck s e && wuCheck s e && maoCheck s e && dengCheck s e &&
+    Kernel.authorizes s e.action && e.next.transfers == t.moves && slashDisposition s e && guojiaCheck s e && dianCheck s e && xunCheck s e && fengDepositCheck s e && miOpeningCheck s e && wuCheck s e && maoCheck s e && dengCheck s e && brothersCheck s e &&
     t.moves.all (fun m => !(m.src == 1 && Routing.kind m.dst == 3) ||
       -- PilotReplay.selection separately binds every dodge to the preceding
       -- physical response ticket, ballot index and eligible recipient.

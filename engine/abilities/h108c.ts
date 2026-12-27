@@ -20,8 +20,9 @@ export const h108c=[
 ] as const;
 export type State={owner:number;versionKey:string;matchId:string;uses:number;awake:boolean;prayed?:string;marked:number[]};
 type Trial=Game & {h108c?:State};
+function modeC(g:Game,key:string){return !g.scenario.contest ? !!(g.scenario.identity || g.scenario.training) : g.scenario.contest==="pairs" && key==="msgs-2468-classic" && g.scenario.ranked?.versionKey===key;}
 export function bindC(g:Trial,owner:number,versionKey:string,matchId:string){
-  if(!exactSeat(g,owner,versionKey) || g.h108c || g.result || g.draft || g.scenario.contest || (!g.scenario.identity && !g.scenario.training) ||
+  if(!exactSeat(g,owner,versionKey) || g.h108c || g.result!==null || g.draft || !modeC(g,versionKey) ||
     !Number.isSafeInteger(owner) || g.players[owner]?.seat!==owner || !h108c.some(r=>r.versionKey===versionKey) ||
     typeof matchId!=="string" || !matchId.trim())return false;
   g.h108c={owner,versionKey,matchId,uses:0,awake:false,marked:[]};
@@ -30,7 +31,7 @@ export function bindC(g:Trial,owner:number,versionKey:string,matchId:string){
 function gate(g:Trial,actor:number,name:string){
   const s=g.h108c,p=g.players[actor];
   if(!s || !exactSeat(g,actor,s.versionKey) || s.owner!==actor || !p || p.life==="dead" || p.concealed || muted(p) || p.withheld===name ||
-    g.result || g.draft || g.scenario.contest)return;
+    g.result!==null || g.draft || !modeC(g,s.versionKey))return;
   const row=h108c.find(r=>r.versionKey===s.versionKey);
   if(row && Object.hasOwn(row.skills,name))return s;
 }
@@ -157,7 +158,7 @@ export function preventSlash(g:Trial,hit:DamageEffect){
 
 const via="msgs-2468-classic/sk-2469";
 export function startYizan(g:Game){
-  if(!g.scenario.identity || g.h108c)return;
+  if(!(g.scenario.identity || (g.scenario.contest==="pairs" && g.scenario.ranked?.versionKey==="msgs-2468-classic")) || g.h108c)return;
   const p=g.players.find(p=>p.general?.versionKey==="msgs-2468-classic");
   if(p && !bindC(g,p.seat,"msgs-2468-classic",g.scenario.id))throw Error("Unbound 翊赞");
 }
@@ -176,7 +177,7 @@ export function yizanForms(g:Game,actor:number){
   const s=gate(g,actor,"翊赞"),p=g.players[actor];
   if(!s || g.turn.lockedHand===actor)return [];
   const pool=owned(p),basics=[...new Set(g.scenario.cards.filter(c=>c.family==="基本").map(c=>c.name))];
-  const sets=s.awake?pool.map(i=>[i]):pool.flatMap((a,i)=>pool.slice(i+1).map(b=>g.scenario.identity || !p.hand.includes(b)?[b,a]:[a,b]));
+  const sets=s.awake?pool.map(i=>[i]):pool.flatMap((a,i)=>pool.slice(i+1).map(b=>g.scenario.identity || g.scenario.ranked?.versionKey==="msgs-2468-classic" || !p.hand.includes(b)?[b,a]:[a,b]));
   return sets.filter(ids=>ids.some(id=>g.scenario.cards[id].family==="基本"))
     .flatMap(materials=>basics.map(as=>({as,card:materials[0],materials,via} as const)));
 }

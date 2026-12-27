@@ -10,6 +10,7 @@ const bundles="docs/tasks/hero-bundles/";
 const read=path=>JSON.parse(readFileSync(new URL(path,root),"utf8"));
 const resultLines=read(bundles+"ranked-result-lines.json");
 const history={
+  "msgs-2468-classic":[["2019 第14赛季",538,"换上赵统赵广"],["2021 S3",967,"移除赵统赵广"]],
   "msgs-2797-classic":[["2020 S12",920,"换上邓芝"],["2021 S2",954,"移除邓芝"]],
   "msgs-2828-classic":[["2024 S1",1722,"新增毛玠"]],
   "msgs-13406-classic":[["2026 S3",2264,"新增吴班"]],
@@ -142,9 +143,9 @@ export function evidence(hero,run){
     .map(l=>l.address.skillId+"/"+l.address.branchId);
   const referenceSha256=art.referenceSha256??art.reference_sha256??null;
   const candidateSha256=art.localCandidateSHA256??art.layout_sha256??art.candidate_sha256??null;
-  if(versionKey==="msgs-2797-classic")assert.ok(digest.test(art.handoffSha256)&&referenceSha256==null);
-  const missing=["msgs-2797-classic","msgs-2828-classic","msgs-13406-classic","msgs-2762-classic","msgs-3990-classic","msgs-2153-classic","msgs-1065-classic","msgs-2048-classic","msgs-3521-classic","msgs-3525-classic","msgs-3998-classic","msgs-3833-classic","msgs-3807-classic","msgs-17464-classic"].includes(versionKey);
-  assert.ok((["msgs-2797-classic","msgs-2048-classic","msgs-1065-classic","msgs-2153-classic"].includes(versionKey)?referenceSha256==null:digest.test(referenceSha256))&&(missing?candidateSha256===null:digest.test(candidateSha256)));
+  if(["msgs-2797-classic","msgs-2468-classic"].includes(versionKey))assert.ok(digest.test(art.handoffSha256)&&referenceSha256==null);
+  const missing=["msgs-2468-classic","msgs-2797-classic","msgs-2828-classic","msgs-13406-classic","msgs-2762-classic","msgs-3990-classic","msgs-2153-classic","msgs-1065-classic","msgs-2048-classic","msgs-3521-classic","msgs-3525-classic","msgs-3998-classic","msgs-3833-classic","msgs-3807-classic","msgs-17464-classic"].includes(versionKey);
+  assert.ok((["msgs-2468-classic","msgs-2797-classic","msgs-2048-classic","msgs-1065-classic","msgs-2153-classic"].includes(versionKey)?referenceSha256==null:digest.test(referenceSha256))&&(missing?candidateSha256===null:digest.test(candidateSha256)));
   return {
     versionKey,mode:scenario.id,status:"开发中",accepted:false,enabledByDefault:false,
     source,name,version:d.version,faction,sourceFaction:d.faction,gender,hp,maxHp:d.maxHp,
@@ -161,7 +162,7 @@ export function evidence(hero,run){
       playback:"未验收，审批目录无音频"},
     portrait:{artist:art.artist,filePage:art.filePage??art.file,fileRevision:art.fileRevision??art.file_revision,
       referenceSha256,candidateSha256,previewSha256:art.preview_sha256??null,
-      ...(versionKey==="msgs-2797-classic"?{handoffSha256:art.handoffSha256,referenceVerification:"仅H1交接摘要，未取得/核验原始图像"}:{}),
+      ...(["msgs-2797-classic","msgs-2468-classic"].includes(versionKey)?{handoffSha256:art.handoffSha256,referenceVerification:"仅H1交接摘要，未取得/核验原始图像"}:{}),
       marginsLTRB:art.marginsLTRB??art.alpha_margins_ltrb,comparison:art.comparison??art.review??art.status??art.rights,
       card:missing?"无成稿，卡位待核":"112×160 仅本地对照，待实机验收",layers:"人物与纸底待分层",
       rights:"改编分发授权待核",accepted:false},

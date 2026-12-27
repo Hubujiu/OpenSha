@@ -353,7 +353,7 @@ function materials(g: Game, p: Player, q: Prompt) {
     for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++)
       if(sameSuit(g,p,ids[i],ids[j]))list.push({card:ids[i],as:"万箭齐发",materials:[ids[i],ids[j]]});
   }
-  if(g.scenario.identity && g.h108c?.owner===p.seat)list.push(...yizanForms(g,p.seat));
+  if((g.scenario.identity || g.scenario.ranked?.versionKey==="msgs-2468-classic") && g.h108c?.owner===p.seat)list.push(...yizanForms(g,p.seat));
   return list;
 }
 

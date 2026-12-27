@@ -197,3 +197,6 @@ seed5 第60步实际菜单的盲弃、自己明确手牌、放弃3种独立前�
 |4/3|负1|112|急盟3、率言1，返3/2/1|11|2f56d6299042a1521c8c78f51c60c2aa2e9bf7ca4def02140dd845b7601e6465|
 
 同一候选 `node --check tools/verify-ranked.mjs`、`git diff --check`、NSH0.9.0（24aaed6）`nsh check`通过（首次新增测试重复已有decide07导入，已修正；NSH只接受单路径，改依次运行）。排位26/26 5.5s（实际恢复3张未完成的返还）、原邓芝身份2/2 446ms、共享B原9/9 922ms（含傅佥/谯周与未授权contest拒绝）。未本地重建Lean，需一次标准完整code/proof；尚欠交互应用、音画授权/实播、独立签收。不入库私人对局。
+
+## 赵统赵广 · 2019 第14赛季历史试点
+[2019 第十四赛季](https://www.sanguosha.cn/pc/news-detail-538.html)列入赵统赵广，[2021 S3](https://www.sanguosha.cn/pc/news-detail-967.html)明确移除。经典 24282、翊赞11385、龙渊29236；[H1 固定交付](https://github.com/Hubujiu/OpenSha/blob/b7ac5047c9f04f80c84da2309c3824680e59c969/docs/tasks/hero-bundles/deliveries/msgs-2468.json)原blob ce8dd07bda5103e8cbac15b7b3473585214bb9e1、SHA256 7a41008d0426c0753c8f8582dcd76b8a3e8de2d9d7c6b608b5e3f4231bd51a11。只开放默认关闭的独立本地25+1历史试点，非该赛季完整将池或当前资格。图像交接摘要不等于原始素材独立核验，无授权图像与录音，无真实实播。
