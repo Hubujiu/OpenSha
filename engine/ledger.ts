@@ -70,11 +70,13 @@ export function checkPiles(g:Game,t:Game){
 export function checkTransfers(before:Game,next:Game){
   const from=locations(before), after=locations(next);
   const n=next.players.length;
+  const cheng=next.scenario.id==="contest-pairs-2026-s12-h3-cheng";
   const address=(z:number)=>natural(z) && (z<3+4*n || (z>=43 && z<attached(n) &&
-    (next.scenario.training || before.duReward?.holder===z-43 || next.duReward?.holder===z-43 || ["msgs-3990-classic","msgs-3998-classic","msgs-3776-classic","msgs-263-classic"].includes(next.players[z-43].general?.versionKey??""))));
+    (next.scenario.training || cheng && next.players[z-43].general?.versionKey==="msgs-3998-classic")));
   for(const m of next.transfers) {
+    const attachment=cheng && (m.src===table && m.dst>=43 || m.src>=43 && (m.dst===trash || m.dst===table));
     insist(natural(m.id) && from[m.id]===m.src && m.src!==m.dst && address(m.src) && address(m.dst) &&
-      (rule("path",zone(m.src),zone(m.dst)) || ((m.src>=43 || m.dst>=43) && rule("attachmentPath",zone(m.src),zone(m.dst)))),"transfer");
+      (rule("path",zone(m.src),zone(m.dst)) || ((next.scenario.training || attachment) && rule("attachmentPath",zone(m.src),zone(m.dst)))),"transfer");
     from[m.id]=m.dst;
   }
   insist(from.every((z,id)=>z===after[id]),"unrecorded transfer");
