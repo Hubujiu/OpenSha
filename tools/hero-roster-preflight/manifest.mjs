@@ -27,7 +27,7 @@ function comments(text){assert.ok(typeof text==="string"&&text.length<=1000&&tex
 export function parseManifest(raw,trustedSha){
  matches(trustedSha,digest,"independently trusted manifest SHA256");
  assert.equal(hash(raw),trustedSha,"manifest bytes do not match trusted SHA256");
- const m=JSON.parse(raw.toString("utf8"));exact(m,["schema","scope","baseline","candidate","append","fixtureComment",...(Object.hasOwn(m,"statusExtension")?["statusExtension"]:[]),...(Object.hasOwn(m,"registryImportPlacement")?["registryImportPlacement"]:[])],"manifest");
+ const m=JSON.parse(raw.toString("utf8"));exact(m,["schema","scope","baseline","candidate","append","fixtureComment",...(Object.hasOwn(m,"statusExtension")?["statusExtension"]:[]),...(Object.hasOwn(m,"registryImportPlacement")?["registryImportPlacement"]:[]),...(Object.hasOwn(m,"conversionEvidence")?["conversionEvidence"]:[])],"manifest");
  assert.equal(m.schema,"opensha-roster-scope/1");matches(m.scope,/^[a-z0-9-]{1,80}$/,"scope");
  const b=exact(m.baseline,["commit","tree","rows","rosterSha256","active","profiles"],"baseline");
  const t=exact(m.candidate,["commit","tree"],"candidate");
@@ -56,12 +56,20 @@ export function parseManifest(raw,trustedSha){
      assert.equal(b.rows,41);assert.deepEqual(m.append.map(a=>a.row.name),["msgs-2846-classic","msgs-1642-classic","msgs-3300-classic"],"reviewed exact scope file-start");
    }else if(m.scope==="i44-cao-xiu-lou"){
      assert.equal(b.rows,44);assert.deepEqual(m.append.map(a=>a.row.name),["msgs-3170-classic","msgs-14393-classic"],"reviewed exact scope file-start");
+   }else if(m.scope==="i46-han"){
+     assert.equal(b.rows,46);assert.deepEqual(m.append.map(a=>a.row.name),["msgs-2731-classic"],"reviewed exact scope file-start");
    }else assert.fail("reviewed scope only");
  }
  const xiaScope=m.append.some(a=>a.row.name==="msgs-14396-classic"),manScope=m.append.some(a=>a.row.name==="msgs-3300-classic");
  const oldStatus=[{operation:"chain",code:0},{operation:"release",code:1},{operation:"faceUp",code:2},{operation:"absorb",code:3},{operation:"jushou",code:4}],xiaStatus=[{operation:"xiaFlip",code:5},{operation:"xiaRestore",code:6}];
  if(xiaScope||manScope)assert.ok(Object.hasOwn(m,"statusExtension")&&m.statusExtension,"explicit status extension required");
  if(m.scope==="i44-cao-xiu-lou")assert.ok(!Object.hasOwn(m,"statusExtension")&&m.registryImportPlacement==="file-start","reviewed 44 scope retains status codes and exact file-start");
+ if(m.scope==="i46-han"){
+   assert.ok(!Object.hasOwn(m,"statusExtension")&&m.registryImportPlacement==="file-start"&&Object.hasOwn(m,"conversionEvidence"),"reviewed Han conversion evidence required, no status extension");
+   assert.ok(Array.isArray(m.conversionEvidence));
+   for(const e of m.conversionEvidence){exact(e,["path","blob"],"conversion evidence");matches(e.blob,oid,"conversion evidence blob");}
+   assert.deepEqual(m.conversionEvidence.map(e=>e.path),["engine/kernel.ts","engine/game.ts","formal/OpenSha/Kernel.lean","formal/OpenSha/Extension.lean","formal/OpenSha/State.lean","engine/abilities/h4b-han.ts","engine/abilities/msgs-2731.ts","formal/OpenSha/Msgs2731.lean","tests/msgs-2731.test.ts","tools/verify-h4b-han.mjs","tools/verify.mjs"],"explicit conversion evidence paths");
+ }else assert.ok(!Object.hasOwn(m,"conversionEvidence"),"Han only conversion evidence scope");
  if(Object.hasOwn(m,"statusExtension")){
   const s=exact(m.statusExtension,["prior","added","evidence"],"status extension");
   assert.ok(xiaScope!==manScope,"status shape must be exactly one reviewed extension");
@@ -123,6 +131,30 @@ export function checkManifest(raw,sha,readBaseline,readCandidate){
    for(const path of paths){try{const b=readBaseline(path),c=readCandidate(path);assert.equal(c,b,"prior exact status source");retained.push({path,blob:blob(b)});}catch(e){report.errors.push({code:"prior-status-evidence-changed",path,detail:String(e.message)});}}
    try{assert.ok(readBaseline("engine/status.ts").includes("const code = {chain:0, release:1, faceUp:2, absorb:3, jushou:4, xiaFlip:5, xiaRestore:6, manFlip:7} as const;"),"exact verified 0..7 source map");}catch(e){report.errors.push({code:"prior-status-evidence-changed",path:"engine/status.ts",detail:String(e.message)});}
    report.retainedStatusEvidence=retained;
+ }
+ if(m.scope==="i46-han"){
+   const fail=(path,detail)=>report.errors.push({code:"han-conversion-evidence-mismatch",path,detail});
+   for(const e of m.conversionEvidence){try{assert.equal(blob(readCandidate(e.path)),e.blob);}catch(x){fail(e.path,String(x.message));}}
+   const unchanged=["engine/status.ts","formal/OpenSha/Status.lean","formal/OpenSha/Pilot.lean","engine/abilities/lou-check.ts","tools/verify-lou.mjs","tools/verify-h4b-cao-xiu.mjs","tools/verify-h4a-man.mjs","tests/msgs-3300.test.ts","tools/verify-h4b-xia.mjs","tools/verify-h4b-ren.mjs"];
+   for(const path of unchanged){try{assert.equal(readCandidate(path),readBaseline(path));}catch(e){fail(path,String(e.message));}}
+   try{
+     const kpath="formal/OpenSha/Kernel.lean",k=readCandidate(kpath),old=readBaseline(kpath),start=k.indexOf("-- A private menu holds the exact discarded physical card"),end=k.indexOf("def reclaim (s t : Frame) : Bool :=");
+     assert.ok(start>=0&&end>start);
+     let restored=k.slice(0,start)+k.slice(end);
+     const guarded="def reclaim (s t : Frame) : Bool :=\n  if supplyRoute s t then true else";
+     assert.equal(restored.split(guarded).length,2);restored=restored.replace(guarded,"def reclaim (s t : Frame) : Bool :=");
+     const before="e.next.receipts = Conversions.advance (s.receipts ++ extraReceipts e.action) e.action.kind e.action.name e.action.costs e.next.transfers";
+     const after="e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true";
+     assert.equal(restored.split(after).length,3);assert.equal(restored.replaceAll(after,before),old,"only specialist supply definitions + reclaim guard + receipt proof conjunction changed");
+     for(const needle of ["def supplyRoute","def supplySources","def supplyUse","def supplyTargetsMatch","s.pilot.supplyTargets.length+1 == s.count","s.pilot.supplyTargets[e.action.choice]?","Conversions.advance s.receipts 2 \"兵粮寸断\" [s.pilot.supplyCard-1] (e.next.transfers.drop 1)","else Conversions.advance (s.receipts ++ extraReceipts e.action)"])assert.ok(k.includes(needle),needle);
+     const ep="formal/OpenSha/Extension.lean",e=readCandidate(ep),eo=readBaseline(ep),begin="theorem receipt_origin",finish="theorem used_stays_used";
+     assert.equal(e.slice(0,e.indexOf(begin))+e.slice(e.indexOf(finish)),eo.slice(0,eo.indexOf(begin))+eo.slice(eo.indexOf(finish)),"only receipt_origin theorem evolved");
+     for(const n of ["e.action.choice = 2469","Yizan.receipts e.action","supplyUse atFrame e = true","r.id = atFrame.pilot.supplyCard-1","unfold extraReceipts at pair","Conversions.single_cost issued.1"])assert.ok(e.includes(n),n);
+     const vp="tools/verify.mjs",v=readBaseline(vp),line=v.match(/^for\(const driver of (\[.*\])\)$/m);assert.ok(line);assert.equal(readCandidate(vp),v.replace(line[0],"for(const driver of "+JSON.stringify([...JSON.parse(line[1]),"h4b-han"])+")"),"all old mandatory drivers retained");
+     const h=readCandidate("engine/kernel.ts");
+     for(const n of ["supplyCard:supply===undefined?0:supply+1","supplyTargets:supply!==undefined","hanSupplies:g.hanSupplies??[]","requireRule(supplyTargetsMatch(before,next,c)","receiptsAfter(before,c,next.transfers)","louPending:g.lou14393??[]","louSpent:g.players.some"])assert.ok(h.includes(n),n);
+   }catch(e){fail("han-specialist-conversion",String(e.message));}
+   report.conversionEvidence=m.conversionEvidence;
  }
  report.passed=report.errors.length===0;
  return report;
