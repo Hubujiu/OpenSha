@@ -5,13 +5,15 @@ import type { Frame,Command } from "./kernel.ts";
 import { catalog } from "./generated.ts";
 
 export type Edit = {kind:number; value:number};
-const code = {chain:0, release:1, faceUp:2, absorb:3, jushou:4} as const;
+const code = {chain:0, release:1, faceUp:2, absorb:3, jushou:4, xiaFlip:5, xiaRestore:6} as const;
 
 export function statusChange(g: Game, p: Player, op: keyof typeof code, value: number) {
   switch (op) {
     case "chain": p.linked = !p.linked; break;
     case "release": p.linked = false; break;
     case "faceUp": p.faceDown = false; break;
+    case "xiaFlip":p.faceDown=!p.faceDown;break;
+    case "xiaRestore":p.faceDown=false;p.linked=false;break;
     case "absorb": p.shield -= value; break;
     case "jushou": p.faceDown = !p.faceDown; break;
   }
@@ -33,6 +35,8 @@ export function statusMatches(s: Frame, t: Frame, inUse:readonly Receipt[],c:Com
       if (kind === 0 && active.has(v) && recognized(inUse,v,catalog[v]?.[0],"铁索连环")) linked = !linked;
       else if (kind === 1 && linked && (v === 1 || v === 2)) linked = false;
       else if (kind === 2 && faceDown && v === 0) faceDown = false;
+      else if(kind===5&&v===0&&p.general==="msgs-14396-classic")faceDown=!faceDown;
+      else if(kind===6&&v===0&&p.general==="msgs-14396-classic"){faceDown=false;linked=false;}
       else if (kind === 3 && v > 0 && v <= shield) shield -= v;
       else if (kind === 4 && allowed && v === 0) faceDown = !faceDown;
       else return false;

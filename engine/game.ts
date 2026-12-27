@@ -14,6 +14,7 @@ import {caoWindow} from "./abilities/cao-pilot.ts";
 import {askCai,caiStep} from "./abilities/cai-pilot.ts";
 import {offerJun} from "./abilities/sima-pilot.ts";
 import {mouCaoOpening,mouCaoPlay} from "./abilities/h4b-mou-cao.ts";
+import {xiaOffer,xiaRecover} from "./abilities/h4b-xia.ts";
 import {zhenOffer} from "./abilities/h4b-zhen.ts";
 import {pilotPhase} from "./abilities/pilot-windows.ts";
 import {skipDraw} from "./abilities/h2/wurong.ts";
@@ -79,6 +80,7 @@ function begin(g: Game, seat: Seat, extra = false) {
   startYizan(g);
   delete g.loyalty;
   delete g.raid;
+  delete g.xia;
   for(const t of g.players)if(t.zhenExempt)delete t.zhenExempt;
   g.turn = turn(seat, g.turn.number + 1, g.turn.round || 1);
   delete g.qingBatch;
@@ -182,6 +184,7 @@ function enter(g: Game, phase: Phase, checked = false) {
   }
   emit(g, { type: "phase", actor, phase });
   if(phase==="prepare"&&g.turn.number===1)mouCaoOpening(g);
+  if(phase==="prepare"&&p.general?.versionKey==="msgs-14396-classic")xiaOffer(g,p);
   if(phase==="prepare" && g.h108c?.owner===actor)awaken(g,actor);
   if(phase==="prepare" && g.scenario.identity && g.h108a)fanxiang(g,g.sequence);
   if(phase==="prepare"||phase==="judge"||phase==="draw"){
@@ -234,6 +237,7 @@ function phaseBody(g: Game, phase: Phase) {
     case "end":
       if (g.turn.wine) spend(g,"expire");
       guoEnd(g);
+      if(p.general?.versionKey==="msgs-14396-classic")xiaRecover(g,p);
       if(p.general?.versionKey)pilotPhase(g,p,"end");
       if(!g.prompt)offerJun(g);
       if(!g.prompt && g.cai?.actor===actor)caiStep(g,{kind:"cai",stage:"recall"});
@@ -327,6 +331,7 @@ function fork(g: Game): Game {
   return {
     ...g, ruleMarks:[...g.ruleMarks], journal:[], revision: g.revision + 1, prompt: null, changes:g.players.map(()=>[]), edits:g.players.map(()=>[]), modes:[], bonuses:0, transfers:[], ticks:[], deaths:[], initialOrder:[],
     ...(g.mouCreated?{mouCreated:[]}:{}),...(g.mouConsumed?{mouConsumed:[]}:{}),...(g.mouDamage?{mouDamage:[]}:{}),
+    ...(g.xiaHits?{xiaHits:[]}:{}),
     ...(g.enduranceUse?{enduranceUse:undefined}:{}),
     ...(g.rotated!=null?{rotated:undefined}:{}),
     ...(g.camps?{camps:[]}:{}),

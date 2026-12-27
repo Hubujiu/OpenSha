@@ -25,7 +25,8 @@ import {mouCaoSkills} from "./h4b-mou-cao-binding.ts";
 import {renSkill} from "./h4b-ren.ts";
 import {luoSkill,qingguoSkill} from "./h4b-zhen-binding.ts";
 import {chunSkill} from "./h4b-chun-binding.ts";
-export const nativeSkills=[printed("msgs-13676-classic","sk-13702","刚烈"),printed("msgs-13676-classic","sk-13704","清俭"),jianxiang,shenshi,...h4Skills,...mouCaoSkills,renSkill,
+import {shensu,zhengzi} from "./h4b-xia-binding.ts";
+export const nativeSkills=[printed("msgs-13676-classic","sk-13702","刚烈"),printed("msgs-13676-classic","sk-13704","清俭"),jianxiang,shenshi,...h4Skills,...mouCaoSkills,renSkill,shensu,zhengzi,
   printed("msgs-1541-classic","sk-1539","马术"),printed("msgs-1541-classic","sk-1540","潜袭"),
   printed("msgs-3345-classic","sk-3346","奔袭"),
   printed("msgs-3439-classic","sk-3440","慷忾"),

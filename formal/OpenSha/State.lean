@@ -142,6 +142,13 @@ structure Death where
   stop : Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
+structure XiaHit where
+  source : Option Nat
+  target : Nat
+  amount : Nat
+  turn : Nat
+  index : Nat
+  deriving Lean.FromJson,Lean.ToJson,Repr,DecidableEq
 structure MouTicket where
   id : Nat
   amount : Nat
@@ -185,6 +192,13 @@ structure Pilot where
   chunCost : Nat := 0
   chunPicked : List Nat := []
   chunTargets : List Nat := []
+  xiaMask : Nat := 0
+  xiaNext : Nat := 0
+  xiaPrev : Nat := 0
+  xiaHarm : Nat := 0
+  xiaHits : List XiaHit := []
+  xiaSkips : List Nat := []
+  xiaMenus : List Nat := []
   yizan : Nat := 0
   longyuan : Bool := false
   tag : String := ""

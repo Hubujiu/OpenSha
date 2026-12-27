@@ -26,6 +26,8 @@ def step (rs : List Conversions.Receipt) (active : List Nat) (s : Flags) (m : Ch
   else if m.kind = 2 ∧ s.faceDown = true ∧ v = 0 then some {s with faceDown := false}
   else if m.kind = 3 ∧ 0 < v ∧ v ≤ s.shield then some {s with shield := s.shield - v}
   else if m.kind = 4 ∧ v = 0 then some {s with faceDown := !s.faceDown}
+  else if m.kind = 5 ∧ v = 0 then some {s with faceDown := !s.faceDown}
+  else if m.kind = 6 ∧ v = 0 then some {s with faceDown := false, linked := false}
   else none
 
 def run (rs : List Conversions.Receipt) (active : List Nat) : Flags → List Change → Option Flags
