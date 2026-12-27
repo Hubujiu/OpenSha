@@ -95,3 +95,49 @@ patch("engine/game.ts",[
   ['const g = fork(previous);','$&\n  g.h112Start=0;\n  for(const k of ["h112a","h112b","h112c"])if(g[k])g[k]=structuredClone(g[k]);']]);
 patch("engine/game.ts",[
   ["stack: [...g.stack], events:", "stack: g.h112b?structuredClone(g.stack):[...g.stack], events:"]]);
+patch("engine/rules.ts",[
+  ["export function legalActions(", 'import {redMenu} from "./host.mjs";\n$&'],
+  ["    playChoices(g,p,materials(g,p,q),list,true);","$&redMenu(g,list);"]]);
+patch("engine/game.ts",[
+  ["import {openHost,", "import {redPlay,openHost,"],
+  ["      const use={actor,card:action.card,", "      if(redPlay(g,q,action))break;\n$&"]]);
+// Permit the extra target only for one naturally red physical Slash on
+// Wu Xian's turn. Preserve the independent material, range and usage checks.
+patch("engine/intent.ts",[
+  ['  const more=k===1',`  const red=k===1 && p.general==="msgs-3412-classic" && s.actor===s.owner &&
+    s.flags.includes("h112.red") && !s.flags.includes("h112.spent") &&
+    !c.name && c.costs.length===1 && [1,3].includes(catalog[c.costs[0]][2]) && c.targets.length===2;
+$&`],
+  ["  if(more){",'  if(more && p.general==="msgs-3412-classic" && !halberd && c.targets.length>1 && !red)return false;\n$&']]);
+patch("formal/OpenSha/Intent.lean",[
+  ["def targetLimit (s",`def h112Red (s : Frame) (p : Person) (c : Command) : Bool :=
+  p.general == "msgs-3412-classic" && s.actor == s.owner &&
+  s.flags.contains "h112.red" && !s.flags.contains "h112.spent" &&
+  c.name == "" && c.costs.length == 1 && red s (c.costs.headD 0) &&
+  tag (effective c) == 1 && c.targets.length == 2
+
+def targetLimit (s`],
+  ["  if s.book.any (·.point == \"@selectTarget\") then",`  if p.general == "msgs-3412-classic" && !halberd p c && !h112Red s p c then 1
+  else if s.book.any (·.point == "@selectTarget") then`]]);
+patch("engine/rules.ts",[
+  ['  if(!listens(g.rules.rules,"@selectTarget"))return n;', '  if(p.general?.versionKey==="msgs-3412-classic")return n;\n$&']]);
+patch("formal/Main.lean",[
+  ["    prior := e.next",`    if prior.turn == e.next.turn then
+      let p := prior.people[prior.actor]?
+      let used := e.action.kind == 2 && p.any (fun x => Intent.h112Red prior x e.action)
+      if (used || prior.flags.contains "h112.spent") && !e.next.flags.contains "h112.spent" then
+        throw "forgotten red payment"
+      if e.next.flags.contains "h112.red" && !prior.flags.contains "h112.red" then
+        throw "late red grant"
+$&`]]);
+patch("engine/kernel.ts",[
+  ["  closePhase(before,next,c);",`  if(sameTurn){
+    const flags=before.flags;
+    requireRule(!next.flags.includes("h112.red")||flags.includes("h112.red"),"late red grant");
+    if(flags.includes("h112.spent") || flags.includes("h112.red") && c.kind===2 &&
+      c.targets.length===2 && cardTag(c)===1 && !c.name && [1,3].includes(catalog[c.costs[0]][2]))
+      requireRule(next.flags.includes("h112.spent"),"forgotten red payment");
+  }
+$&`]]);
+patch("engine/ruleset/core.ts",[
+  ['general:p.concealed?"":p.general?.name ?? ""','general:p.concealed?"":(g.scenario.id.startsWith("h112-alt-")?p.general?.versionKey:undefined) ?? p.general?.name ?? ""']]);
