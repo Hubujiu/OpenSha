@@ -559,10 +559,15 @@ export function verifyRanked(runner,work){
       });
     }
     if(key===wuVersion){
-      reject(i,"Wu Ban substituted rule pack",r=>{
-        const erase=f=>f.book=f.book.filter(rule=>rule.id!==134084);
-        erase(r.initial);for(const e of r.moves)erase(e.next);
-      });
+      const alterBook=(r,change)=>{
+        r.initial.book=change(r.initial.book);
+        for(const e of r.moves)e.next.book=change(e.next.book);
+      };
+      reject(i,"Wu Ban substituted rule pack",r=>alterBook(r,b=>b.filter(rule=>rule.id!==134084)));
+      reject(i,"Wu Ban missing standard rule",r=>alterBook(r,b=>b.filter(rule=>rule.id!==1)));
+      reject(i,"Wu Ban changed standard rule",r=>alterBook(r,b=>b.map(rule=>rule.id===1?{...rule,order:{...rule.order,priority:1}}:rule)));
+      reject(i,"Wu Ban extra unapproved rule",r=>alterBook(r,b=>[...b,{...b.at(-1),id:134085}]));
+      reject(i,"Wu Ban unsorted complete book",r=>alterBook(r,b=>[b[1],b[0],...b.slice(2)]));
       const j=r.moves.findIndex((e,k)=>k>=4&&e.action.kind===2&&e.next.flags.includes(wuSkill)&&!r.moves[k-1].next.flags.includes(wuSkill));
       assert.ok(j>=4);
       reject(i,"Wu Ban erased first Slash marker",r=>r.moves[j].next.flags=r.moves[j].next.flags.filter(f=>f!==wuSkill));

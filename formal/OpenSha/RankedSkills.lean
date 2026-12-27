@@ -324,11 +324,18 @@ def wuRules : Ruleset.Library := [
   ⟨134082,"@targetInRange",.skill wuKey,⟨0,0,false⟩,[.isActor .owner,.isCard "火杀"],some (.fix 1),.skip⟩,
   ⟨134083,"@targetInRange",.skill wuKey,⟨0,0,false⟩,[.isActor .owner,.isCard "雷杀"],some (.fix 1),.skip⟩,
   ⟨134084,"@cardUsable",.skill wuKey,⟨0,0,false⟩,[.isActor .owner],some (.add 1),.skip⟩]
+-- loadPack(true, source) prepends the generated standard library and sorts
+-- by id. The current complete sequence is already strictly ascending; this
+-- theorem fails if either source library changes its ordering or IDs.
+def wuExpectedBook : Ruleset.Library := Ruleset.standard.rules ++ wuRules
+theorem wuBook_order : wuExpectedBook.map (·.id) =
+    [1,2,3,4,5,6,7,8,134081,134082,134083,134084] := by decide
+
 def wuCheck (s : Frame) (e : Entry) :=
   let t := e.next
   let a := s.generals.idxOf "msgs-13406-classic"
   if !s.generals.contains "msgs-13406-classic" && !t.generals.contains "msgs-13406-classic" then true else
-  decide (s.book = wuRules ∧ t.book = wuRules) &&
+  decide (s.book = wuExpectedBook ∧ t.book = wuExpectedBook) &&
   (if s.owner == a && s.actor == a && s.phase == 3 && e.action.kind == 2 &&
       ["杀","火杀","雷杀"].contains (Intent.effective e.action) && t.turn == s.turn then
     (t.flags.filter (· == wuKey)).length == min 2 ((s.flags.filter (· == wuKey)).length+1)

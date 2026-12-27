@@ -5,6 +5,7 @@ import type {Match} from "../engine/match.ts";
 import {s12Keys,s12Standard} from "../engine/contest/ranked-versions.ts";
 import {contest} from "../standard/contest.ts";
 import {wuPack} from "../engine/cards.ts";
+import {basePack} from "../engine/generated.ts";
 import {rankedEntries,rankedPairs} from "../standard/ranked.ts";
 import {decide as decideH4} from "./h4.ts";
 import {rankedDecision} from "./ranked-pilot.ts";
@@ -24,6 +25,10 @@ test("pairs · every enabled revision uses ABBA, private disjoint offers and the
     const table=rankedPairs(versionKey);
     if(versionKey==="msgs-13406-classic"){
       expect(table.rulePack).toBe(wuPack());
+      const hostBook=newMatch(table,5).state.rules.rules;
+      const expected=[...basePack.rules,...JSON.parse(wuPack()).rules].sort((a,b)=>a.id-b.id);
+      expect(hostBook.map(r=>r.id)).toEqual([1,2,3,4,5,6,7,8,134081,134082,134083,134084]);
+      expect(hostBook).toEqual(expected);
       expect(s12Keys.includes(versionKey)).toBe(false);
       expect(()=>newMatch({...table,rulePack:undefined},5)).toThrow();
     }
