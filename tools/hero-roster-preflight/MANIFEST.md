@@ -10,3 +10,13 @@ node tools/hero-roster-preflight/manifest.mjs --manifest tools/hero-roster-prefl
 node --test tools/hero-roster-preflight/index.test.mjs tools/hero-roster-preflight/manifest.test.mjs
 ```
 Future independently approved compatible scope updates the manifest only, including fresh verified baseline, source pins and actual candidate tree; test both expected rejection and positive control. Unknown key/shape, mismatched digest, old row changes, wrong order, incorrect skill/revision, unrelated checkout and modified prior protected source all reject. New scope deployment must execute on actual candidate/PR checkout pair before setup; source self-check is not a PR checkout attestation. Green preflight is only structure; no NSH/Lean, rules replay, voice/portrait quality/rights, actual task, or formal hero signoff asserted. Real execution pending on this tool branch when authored.
+
+## Verified39 → Hao corrected-source manifest
+
+Actual verified39 111ab29c1c29c81fd7dca59c2502c69ce8ae6bb5/tree572dd5a682b19ed6a0d3914dc5a026bf2f865817 is now explicit baseline; only 2611@31304/sk-2649 appended. Candidate ed33f9a02985b8fd9f8f367cba17908419ca9a66/tree76dc45fd6fb8cf72dee2ce5f2ec5486128ee7086. Pin independent source #83 0051be7c7342ab0c98e7828a51e6d1b7b0715f54 binding blob9ecdf87441b28c51473f4f7aff38c035d2c06285 (exact target binding). Narrow source declaration extension: optional explicit `sourceVerified:true` only, generated binding record must contain that literal exactly; false, absent when declaration includes it, arbitrary flag/field, mismatched source blob reject. This does not certify source verification authority itself; external coordinator reviewed #83. Old15 controls unchanged; all old39 row/active/profile/registry/fixture and protected tests retained.
+
+Manifest SHA256 independently fixed ea6a6d19b000484d0b44148ec0f8c7dbc2bb1399e920fbab58848f629613c3a8. Same CLI, no predicate relaxation:
+```sh
+node tools/hero-roster-preflight/manifest.mjs --manifest tools/hero-roster-preflight/manifests/i39-hao.json --manifest-sha ea6a6d19b000484d0b44148ec0f8c7dbc2bb1399e920fbab58848f629613c3a8 --head ed33f9a02985b8fd9f8f367cba17908419ca9a66 --checkout ed33f9a02985b8fd9f8f367cba17908419ca9a66
+```
+Actual source self-check requires passing light CI, not 40 complete code/proof or formal hero approval.

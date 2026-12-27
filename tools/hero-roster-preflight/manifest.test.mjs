@@ -44,3 +44,24 @@ test("manifest predicate retains old rows, exact second append, immutable bindin
  let falseRev=mutate(m=>{m.append[1].revision=0+38254});r=checkManifest(falseRev,hash(falseRev),base,head);assert.equal(r.passed,false);has(r,"binding-profile-data-mismatch");
  const mismatch=runManifest(root,raw,trusted,refs.chun,refs.positive);assert.equal(mismatch.passed,false);has(mismatch,"checkout-head-tree-mismatch");
 });
+
+const haoRaw=readFileSync(new URL("./manifests/i39-hao.json",import.meta.url));
+const haoTrusted="ea6a6d19b000484d0b44148ec0f8c7dbc2bb1399e920fbab58848f629613c3a8",haoHead="ed33f9a02985b8fd9f8f367cba17908419ca9a66";
+const verified39=p=>gitRead(root,refs.chun,p),hao=p=>gitRead(root,haoHead,p);
+test("actual verified39 to 40 manifest, exact corrected-source flag with independent #83 binding",()=>{
+ const r=runManifest(root,haoRaw,haoTrusted,haoHead,haoHead);
+ assert.equal(r.passed,true,JSON.stringify(r.errors));assert.equal(r.baselineRows,39);assert.equal(r.expectedRows,40);
+ assert.equal(r.git.headTree,"76dc45fd6fb8cf72dee2ce5f2ec5486128ee7086");assert.deepEqual(r.producerBindings,[{commit:"0051be7c7342ab0c98e7828a51e6d1b7b0715f54",path:"engine/abilities/h4b-hao-binding.ts",expectedBlob:"9ecdf87441b28c51473f4f7aff38c035d2c06285",observedBlob:"9ecdf87441b28c51473f4f7aff38c035d2c06285"}]);
+ console.log(JSON.stringify({case:"manifest-40-real",report:r}));
+});
+test("source flag cannot be false, hidden, or generalized to arbitrary extra fields",()=>{
+ let m=JSON.parse(haoRaw);m.append[0].sourceVerified=false;let b=bytes(m);assert.throws(()=>parseManifest(b,hash(b)),/verified source literal/);
+ delete m.append[0].sourceVerified;m.append[0].unapprovedFlag=true;b=bytes(m);assert.throws(()=>parseManifest(b,hash(b)),/append fields/);
+ delete m.append[0].unapprovedFlag;b=bytes(m);let r=checkManifest(b,hash(b),verified39,hao);assert.equal(r.passed,false);has(r,"binding-profile-data-mismatch");
+ assert.throws(()=>runManifest(root,raw,trusted,haoHead),/candidate head/);
+});
+test("40 manifest cannot change any old39 row or omit the single authorized append",()=>{
+ const gen="engine/generated.ts",changed=p=>{const s=hao(p);if(p!==gen)return s;const rows=roster(s),a=structuredClone(rows);a[38].hp=3;return s.replace("export const pilotRoster = "+JSON.stringify(rows)+" as const;","export const pilotRoster = "+JSON.stringify(a)+" as const;");};
+ let r=checkManifest(haoRaw,haoTrusted,verified39,changed);assert.equal(r.passed,false);has(r,"old37-roster-prefix-changed");
+ r=checkManifest(haoRaw,haoTrusted,verified39,verified39);assert.equal(r.passed,false);has(r,"wrong-append-scope");
+});

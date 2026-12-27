@@ -36,7 +36,8 @@ export function parseManifest(raw,trustedSha){
  assert.ok(Array.isArray(b.profiles)&&b.profiles.length===b.rows-35,"prior appended profile count");b.profiles.forEach(p=>profile(p));
  assert.ok(Array.isArray(m.append)&&m.append.length>=1&&m.append.length<=32,"explicit new scope, max32");
  for(const a of m.append){
-  exact(a,["row","displayName","revision","profile","source"],"append");
+  exact(a,Object.hasOwn(a,"sourceVerified")?["row","displayName","revision","profile","source","sourceVerified"]:["row","displayName","revision","profile","source"],"append");
+  if(Object.hasOwn(a,"sourceVerified"))assert.equal(a.sourceVerified,true,"only explicit verified source literal supported");
   const r=exact(a.row,["skills","name","hp","gender","faction"],"row");matches(r.name,key,"version key");
   assert.ok(Number.isSafeInteger(r.hp)&&r.hp>0&&r.hp<=99);assert.ok(["男","女"].includes(r.gender));assert.ok(["魏","蜀","吴","群","神","晋","其他"].includes(r.faction));
   assert.ok(typeof a.displayName==="string"&&a.displayName.trim()===a.displayName&&a.displayName.length>0&&a.displayName.length<=40);
@@ -63,7 +64,7 @@ export function checkManifest(raw,sha,readBaseline,readCandidate){
  for(const a of m.append){
    try{
     const s=readCandidate(a.profile.path),p=a.profile,r=a.row;
-    const record="export const "+p.hero+"={versionKey:"+JSON.stringify(r.name)+",name:"+JSON.stringify(a.displayName)+",hp:"+r.hp+",faction:"+JSON.stringify(r.faction)+",gender:"+JSON.stringify(r.gender)+",revision:"+a.revision+"} as const;";
+    const record="export const "+p.hero+"={versionKey:"+JSON.stringify(r.name)+",name:"+JSON.stringify(a.displayName)+",hp:"+r.hp+",faction:"+JSON.stringify(r.faction)+",gender:"+JSON.stringify(r.gender)+",revision:"+a.revision+(a.sourceVerified===true?",sourceVerified:true":"")+"} as const;";
     assert.equal(s.split(record).length,2,"exact profile data declaration");
     for(let i=0;i<r.skills.length;i++){
      const id=r.skills[i].split("/")[1],prefix="export const "+p.skills.symbols[i]+"={versionKey:"+p.hero+".versionKey,id:"+JSON.stringify(id)+",key:"+JSON.stringify(r.skills[i])+",title:";
