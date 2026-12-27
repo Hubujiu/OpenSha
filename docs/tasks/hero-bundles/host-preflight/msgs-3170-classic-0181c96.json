@@ -1,0 +1,101 @@
+{
+  "schema": "opensha-host-preflight/1",
+  "kind": "host-only-wire-diagnostic",
+  "candidateCommit": "0181c96fb4f4b11a1cd6178640eee6fcfc5020d0",
+  "candidateTree": "38a427df1021df709037d8bdd1b3bcf065699fbe",
+  "previousCandidate": "994fb02d913a9f14b6fe6f8130e1e48f2869d825",
+  "previousReceipt": "772e7752e0c129041f97daf13c238a7ed5fd74cc",
+  "workflowCommit": "a9527aab712ff596cc12f33b9157b21cd3125d74",
+  "wrapperCommit": "d44b649931293595789747539813707f3f3a2a93",
+  "diagnosticCommit": "83b945534001ac5e8cc77f8f99fab4bfbd054c15",
+  "runId": 52154421695,
+  "jobId": 161272667679,
+  "status": "success",
+  "hostMilliseconds": 1484,
+  "lean": "not-run",
+  "driverBlob": "291dd5a5a1aaa6bf816236bd27e67858a15eb486",
+  "matches": [
+    {
+      "version": "msgs-3170-classic",
+      "revision": 27145,
+      "seed": 0,
+      "decline": false,
+      "steps": 210,
+      "result": "主忠",
+      "branches": {
+        "sk-3173/base": 3,
+        "sk-3174/discard": 1,
+        "sk-3174/boost": 2
+      },
+      "midRestores": 13,
+      "offers": 3,
+      "refusals": 0,
+      "payments": 1,
+      "boosts": 2,
+      "saveSHA": "9706063891b49f44c5920a236807172a26449d6f42880ac1ea70a30c056747f4",
+      "traceSHA": "0ea6cd3d0f6fc58e0817490a562b11323e0c3cfbfd230e2d70659726da2f6298"
+    },
+    {
+      "version": "msgs-3170-classic",
+      "revision": 27145,
+      "seed": 0,
+      "decline": true,
+      "steps": 278,
+      "result": "主忠",
+      "branches": {
+        "sk-3173/base": 2
+      },
+      "midRestores": 5,
+      "offers": 3,
+      "refusals": 3,
+      "payments": 0,
+      "boosts": 0,
+      "saveSHA": "249b94738122f3221d41f798161f79ef2a97c8a30686e9e3a290891ee0c0239e",
+      "traceSHA": "8a76aa42b75835a111475e392bee034adcadea37715dc8d16c67d354ef7ecb85"
+    }
+  ],
+  "normalizedMatches": [
+    {
+      "name": "accept",
+      "candidate": "0181c96fb4f4b11a1cd6178640eee6fcfc5020d0",
+      "frames": 211,
+      "steps": 210,
+      "rawSHA": "0ea6cd3d0f6fc58e0817490a562b11323e0c3cfbfd230e2d70659726da2f6298",
+      "saveSHA": "9706063891b49f44c5920a236807172a26449d6f42880ac1ea70a30c056747f4",
+      "normalizedSHA": "817ece34f7f90dfc374d3764613afae1e7e80307b0bbbcaba2d6d5ca2ee59de0",
+      "historicalTraceSHA": "817ece34f7f90dfc374d3764613afae1e7e80307b0bbbcaba2d6d5ca2ee59de0",
+      "allLouFieldsDefault": true,
+      "normalizedIdentical": true
+    },
+    {
+      "name": "decline",
+      "candidate": "0181c96fb4f4b11a1cd6178640eee6fcfc5020d0",
+      "frames": 279,
+      "steps": 278,
+      "rawSHA": "8a76aa42b75835a111475e392bee034adcadea37715dc8d16c67d354ef7ecb85",
+      "saveSHA": "249b94738122f3221d41f798161f79ef2a97c8a30686e9e3a290891ee0c0239e",
+      "normalizedSHA": "6eab777a7540deaa354c04208828853564644bd7dd1dcbe92d6f521952a24d35",
+      "historicalTraceSHA": "6eab777a7540deaa354c04208828853564644bd7dd1dcbe92d6f521952a24d35",
+      "allLouFieldsDefault": true,
+      "normalizedIdentical": true
+    }
+  ],
+  "totalSteps": 488,
+  "totalFrames": 490,
+  "midRestores": 18,
+  "wireDeltaOnly": [
+    "louSpent:false",
+    "louPending:[]",
+    "louMenu:[]",
+    "louResponse:false"
+  ],
+  "saveHashesUnchanged": true,
+  "rawTraceHashesChanged": true,
+  "normalizedTraceHashesMatchPrior": true,
+  "accepted": false,
+  "limitations": [
+    "Exact host-only wire compatibility of Cao Xiu portion. Lou separately scoped.",
+    "No Lean/full-code result is asserted by this job.",
+    "Normalization is a diagnostic only; actual new raw traces remain the inputs for formal verification."
+  ]
+}
