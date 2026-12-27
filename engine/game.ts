@@ -1,3 +1,4 @@
+import {pruneCaoXiuProof} from "./abilities/msgs-3170.ts";
 import {phaseSunLiu,endDiscardSunLiu} from "./abilities/h4c-sun-liu.ts";
 import {offerJingce} from "./abilities/msgs-2846.ts";
 import {miDeal} from "./abilities/mi-gift.ts";
@@ -457,6 +458,7 @@ export function transition(previous: Game, input: Action) {
       break;
   }
   advance(g);
+  if(g.scenario.ranked?.versionKey==="msgs-3170-classic")pruneCaoXiuProof(g);
   if(previous.attempts || action.type==="activate")rememberDecline(previous,g,action);
   if (before) {
     const c=command(action);

@@ -198,6 +198,7 @@ export type Effect =
   | H4Step
   | import("./abilities/msgs-2846.ts").JingceStep
   | import("./abilities/h4c-sun-liu.ts").SunLiuStep
+  | import("./abilities/h4b-cao-xiu.ts").CaoXiuStep
   | Endurance
   | Rage
   | Economy | Payment | Invasion | Seizure
@@ -331,6 +332,8 @@ export interface Game {
   duReward?:{owner:number;holder:number;cards:readonly number[]};
   h108a?:import("./abilities/h108a.ts").State;
   xi3956?:import("./abilities/msgs-3956.ts").XiState;
+  caoXiuBorrows?:import("./abilities/msgs-3170.ts").CaoXiuBorrow[];
+  caoXiuPlays?:import("./abilities/msgs-3170.ts").CaoXiuPlay[];
   xiMirrorReceipts?:{source:number;seq:number}[];
   lcTraps?:readonly {actor:number;card:number;name:string}[];
   cai?:import("./abilities/msgs-3807.ts").Cai3807;

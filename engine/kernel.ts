@@ -96,6 +96,11 @@ function privateFrame(g:Game,ranked:boolean){
   const duTag=duStage?.stage==="answer"?"duOffer":duStage?.stage==="inspect"?"duAnswer":
     duStage?.stage==="take"?"duInspect":duStage?.stage==="post"?"duPost":duStage?.stage==="reward"?"duClaim":"";
   const duHit=duStage && "hit" in duStage?duStage.hit:undefined;
+  const caoXiuRanked=ranked && !g.draft && g.scenario.ranked?.versionKey==="msgs-3170-classic";
+  const caoXiuStage=caoXiuRanked && first?.kind==="caoXiu"?first:undefined;
+  const caoXiuTag=caoXiuStage?(q?.kind==="pick"&&q.title==="倾袭 · 令目标选择"?"qingxiOffer":"qingxiPay"):"";
+  const caoXiuHit=caoXiuStage?.hit;
+  const caoXiuWeapon=caoXiuHit?.source==null?undefined:g.players[caoXiuHit.source].equipment.weapon;
   const sunLiuRanked=ranked && !g.draft && g.scenario.ranked?.versionKey==="msgs-1532-classic";
   const sunLiuStage=sunLiuRanked && first?.kind==="sunLiu"?first:undefined;
   const sunLiuTag=sunLiuStage?.stage==="gui"?"sunLiuGui":sunLiuStage?.stage==="discard"?sunLiuStage.id===undefined?"sunLiuTarget":"sunLiuPay":"";
@@ -109,13 +114,24 @@ function privateFrame(g:Game,ranked:boolean){
       yizan:g.h108c?.uses??0,longyuan:g.h108c?.awake??false,
       returns:g.guo?.use?[g.guo.use.card]:returns,
       pangCost:death?.target==null?0:death.cost+1,
+      ...(caoXiuRanked?{caoXiuAudit:{
+        plays:(g.caoXiuPlays??[]).filter(x=>x.materials.some(id=>g.resolving.includes(id))),
+        ...(q?.kind==="borrow"&&g.players[q.actor].general?.versionKey==="msgs-3170-classic"?{borrowTarget:q.target}:{}),
+        borrows:(g.caoXiuBorrows??[]).filter(x=>g.resolving.includes(x.card)),
+        ...(caoXiuHit?.source!=null&&caoXiuWeapon!==undefined&&caoXiuStage?{bill:{
+          source:caoXiuHit.source,target:caoXiuHit.target,card:caoXiuHit.card!,weapon:caoXiuWeapon,
+          materials:[...caoXiuHit.materials??[caoXiuHit.card!]],damage:caoXiuHit.damage,nature:caoXiuHit.nature,ignoreArmor:!!caoXiuHit.ignoreArmor,
+          selected:caoXiuStage.stage==="collect"?caoXiuStage.cards.slice(0,-1):caoXiuStage.cards??[],
+          candidates:caoXiuTag==="qingxiPay"&&q?.kind==="pick"?q.options.slice(0,-1).flatMap(o=>o.card===undefined?[]:[o.card]):[]
+        }}:{})
+      }}:{}),
       ...(sunLiuRanked?{sunLiuAudit:{
         scraps:g.players[g.turn.seat]?.general?.versionKey==="msgs-1532-classic"?g.turn.scraps??[]:[],
         targets:sunLiuTag==="sunLiuTarget"&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.target!):[],
         cards:sunLiuTag==="sunLiuPay"&&q?.kind==="pick"?q.options.map(o=>o.card!):[],
         pending:g.stack.some(e=>e.kind==="sunLiu"&&e.stage==="budget")
       }}:{}),
-      tag:sunLiuTag?sunLiuTag:ranked && g.scenario.ranked?.versionKey==="msgs-2846-classic" && first?.kind==="jingce"?"jingce2846":xiTag?xiTag:duTag?duTag:zhongTag?zhongTag:dengTag?dengTag:maoTag?maoTag:xunTag?xunTag:ranked && g.scenario.ranked?.versionKey==="msgs-1065-classic" && first?.kind==="h4" && first.stage==="assault"?"h4Assault":
+      tag:caoXiuTag?caoXiuTag:sunLiuTag?sunLiuTag:ranked && g.scenario.ranked?.versionKey==="msgs-2846-classic" && first?.kind==="jingce"?"jingce2846":xiTag?xiTag:duTag?duTag:zhongTag?zhongTag:dengTag?dengTag:maoTag?maoTag:xunTag?xunTag:ranked && g.scenario.ranked?.versionKey==="msgs-1065-classic" && first?.kind==="h4" && first.stage==="assault"?"h4Assault":
         ranked && g.scenario.ranked?.versionKey==="msgs-2048-classic" && first?.kind==="h4"?
         first.stage==="envy"?"h4Envy":first.stage==="giftMenu"&&first.given===-1?"h4Draw":first.stage==="gift"?"h4Gift"+first.given:"":
         first?.kind==="deng" && first.stage==="reveal"?"dengOffer":

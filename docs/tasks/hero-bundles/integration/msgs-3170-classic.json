@@ -1,0 +1,10 @@
+{
+  "versionKey": "msgs-3170-classic",
+  "source": "https://github.com/Hubujiu/OpenSha/blob/bc3a2d1938bd60732e8d14a5e502a50cd9ffb1a5/docs/tasks/hero-bundles/deliveries/msgs-3170.json",
+  "deliverySha256": "3ab24b54bb5167f051ad9f4ba2eb4e38c89af0d7f0ef60771e6309f42be7725f",
+  "mode": "Identity independently staged in de60d4117991b2e42c372804862fd2826cbba928; not enabled in this rank-only branch",
+  "identityCandidate": "https://github.com/Hubujiu/OpenSha/pull/102",
+  "enabledByDefault": false,
+  "accepted": false,
+  "pending": ["independent review", "portrait rights", "licensed clips", "live playback", "native platform"]
+}

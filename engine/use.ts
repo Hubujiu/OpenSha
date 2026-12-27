@@ -1,3 +1,4 @@
+import {recordCaoXiuPlay} from "./abilities/msgs-3170.ts";
 import {markMao} from "./abilities/msgs-2828.ts";
 import {fumanUse} from "./abilities/ma-gift.ts";
 import {jinTao,wuBan} from "./abilities/h109-binding.ts";
@@ -152,6 +153,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
     emit(g,{type:"skill",actor,name:"急袭"});
   if(!prepaid)for (const id of physical) move(g,id,detach(g,owner,id,id===physical[0]),table);
   emit(g, { type: "play", actor, card, target: u.target, as: u.as, extra: u.extra });
+  if(g.scenario.ranked?.versionKey==="msgs-3170-classic")recordCaoXiuPlay(g,u);
   if(g.h109c)fumanUse(g);
   ambushLC(g);
   if(jin)emit(g,{type:"skill",actor,name:"进讨",origin:{

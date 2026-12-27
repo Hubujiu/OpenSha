@@ -1,3 +1,4 @@
+import {beforeCaoXiu,caoXiuStep} from "./abilities/h4b-cao-xiu.ts";
 import {sunLiuStep} from "./abilities/h4c-sun-liu.ts";
 import {jingce} from "./abilities/msgs-2846.ts";
 import {offerMao} from "./abilities/msgs-2828.ts";
@@ -178,6 +179,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "applyDamage":
       if(!e.accepted && ((g.contest && blockHit(g,e.hit)) ||
         (g.scenario.training && transferWound(g,e.hit))))break;
+      if(!e.accepted && beforeCaoXiu(g,e.hit))break;
       if(!e.accepted && dzBefore(g,e.hit))break;
       damage(g,e.hit);
       break;
@@ -185,6 +187,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "loseMaxHp": lose(g, e); break;
     case "skill": skill(g, e.actor, e.name); break;
     case "afterDamage": afterDamage(g, e); break;
+    case "caoXiu":caoXiuStep(g,e);break;
     case "sunLiu": sunLiuStep(g,e);break;
     case "jingce": jingce(g,e.actor,e.revision,e.accept); break;
     case "h4": h4Step(g,e); break;

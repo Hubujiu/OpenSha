@@ -1047,12 +1047,109 @@ def sunLiuCheck (s : Frame) (e : Entry) : Bool :=
         else c.choice+1 == s.count && draws == 0 && heals.isEmpty)
       else true) && sunLiuStatus s e a
 
+-- Classic Cao Xiu: a selected Qingxi payment always belongs to a
+-- committed physical slash and to the exact weapon equipped by its source.
+def caoxiuHero := "msgs-3170-classic"
+def caoxiuA (s : Frame) := s.pilot.caoXiuAudit.getD {}
+def caoxiuSlash (face : String) := ["杀","火杀","雷杀"].contains face
+def caoxiuNature (face : String) := if face == "火杀" then "fire" else if face == "雷杀" then "thunder" else "normal"
+def caoxiuLive (s : Frame) (a : Nat) := (s.people[a]?).any (·.life == 0)
+def caoxiuWeapon (s : Frame) (a : Nat) := (s.people[a]?).bind fun p => p.equipment.find? (fun i => Deck.gear i == "weapon")
+def caoxiuPlayNew (s : Frame) (c : Command) (a : Nat) : Option CaoXiuPlay :=
+  if c.actor == a && caoxiuSlash (Intent.effective c) && (c.kind == 2 || c.kind == 6 && s.borrowUse) then
+    let targets := if c.kind == 2 then c.targets else (caoxiuA s).borrowTarget.toList
+    if targets.isEmpty then none else
+      some ⟨c.costs.headD 162,c.costs,targets,Intent.effective c,
+        (if s.owner == a && s.usage.wine then 1 else 0),
+        targets.filter (fun t => (s.people[t]?).any (·.hand.isEmpty))⟩
+  else none
+def caoxiuBorrowNew (c : Command) (a : Nat) : Option CaoXiuBorrow :=
+  if c.kind == 2 && Intent.effective c == "借刀杀人" then
+    match c.targets with
+    | [i,j] => if i == a then some ⟨c.costs.headD 162,c.actor,j⟩ else none
+    | _ => none
+  else none
+def caoxiuSources (s t : Frame) (c : Command) (a : Nat) :=
+  let x := caoxiuA s
+  let y := caoxiuA t
+  let plays := (x.plays ++ (caoxiuPlayNew s c a).toList).filter (fun r => r.materials.any t.resolving.contains)
+  let borrows := (x.borrows ++ (caoxiuBorrowNew c a).toList).filter (fun r => t.resolving.contains r.card)
+  y.plays == plays && y.borrows == borrows &&
+    decide (plays.map CaoXiuPlay.card).Nodup &&
+    (if t.borrowUse && t.actor == a then y.borrowTarget.isSome &&
+      borrows.any (fun r => y.borrowTarget == some r.target) else y.borrowTarget.isNone)
+def caoxiuCore (b : CaoXiuBill) := {b with selected := [], candidates := []}
+def caoxiuBillOK (s : Frame) (b : CaoXiuBill) (a : Nat) :=
+  b.source == a && b.source != b.target && caoxiuLive s a && caoxiuLive s b.target &&
+    caoxiuWeapon s a == some b.weapon && b.materials.all s.resolving.contains &&
+    (caoxiuA s).plays.any (fun r => r.card == b.card && r.materials == b.materials && r.targets.contains b.target &&
+      caoxiuSlash r.face && b.nature == caoxiuNature r.face &&
+      b.ignoreArmor == (Deck.face b.weapon == "青釭剑") &&
+      b.damage == 1+r.bonus+(if Deck.face b.weapon == "古锭刀" && r.empty.contains b.target then 1 else 0))
+def caoxiuCount (b : CaoXiuBill) := Deck.weapon (Deck.face b.weapon)
+def caoxiuMenu (s : Frame) (b : CaoXiuBill) :=
+  match s.people[b.target]? with
+  | some p =>
+    let n := caoxiuCount b
+    decide b.selected.Nodup && b.selected.all p.hand.contains && b.selected.length <= n &&
+    b.candidates == (if b.selected.length < n && p.hand.length >= n then p.hand.filter (fun i => !b.selected.contains i) else []) &&
+    s.prompt == 2 && s.actor == b.target &&
+    s.count == (if b.selected.length == n then 2 else b.candidates.length+1)
+  | none => false
+def caoxiuDamage (s t : Frame) (b : CaoXiuBill) (boost : Bool) :=
+  match s.people[b.target]?,t.people[b.target]? with
+  | some p,some q =>
+    let n := (b.damage + boost.toNat) - p.status.shield
+    let armor := (p.equipment.find? (fun i => Deck.gear i == "armor")).map Deck.face
+    let amount := if b.ignoreArmor || armor.isNone then n else
+      (Rules.armor.eval [n,((armor == some "藤甲" && b.nature == "fire").toNat),((armor == some "白银狮子").toNat)]).toNat
+    (q.changes.filter (fun (h : Health.Delta) => h.kind == 0)).map Health.Delta.amount == (if amount == 0 then [] else [amount])
+  | _,_ => false
+def caoxiuCheck (s : Frame) (e : Entry) : Bool :=
+  let t := e.next
+  let c := e.action
+  let a := s.generals.idxOf caoxiuHero
+  let x := caoxiuA s
+  let y := caoxiuA t
+  let stage := s.pilot.tag
+  let next := t.pilot.tag
+  if s.prompt == 1 then t.pilot.caoXiuAudit.isSome == (t.prompt != 1 && t.generals.contains caoxiuHero) &&
+    y.plays.isEmpty && y.borrows.isEmpty && y.bill.isNone
+  else if !s.generals.contains caoxiuHero then t.pilot.caoXiuAudit.isNone && next != "qingxiOffer" && next != "qingxiPay"
+  else
+    s.pilot.caoXiuAudit.isSome && t.pilot.caoXiuAudit.isSome &&
+    decide (s.book = Ruleset.standard.rules ∧ t.book = Ruleset.standard.rules) &&
+    caoxiuSources s t c a &&
+    (if next == "qingxiOffer" then
+      y.bill.any (fun b => caoxiuBillOK t b a && b.selected.isEmpty && b.candidates.isEmpty &&
+       t.prompt == 2 && t.actor == a && t.count == 2 && stage != "qingxiPay" &&
+       (t.people[b.target]?).any (fun p => (p.changes.filter (·.kind == 0)).isEmpty))
+      else true) &&
+    (if next == "qingxiPay" then y.bill.any (fun b => caoxiuBillOK t b a && caoxiuMenu t b) else true) &&
+    (if stage == "qingxiOffer" then
+      x.bill.any (fun b => caoxiuBillOK s b a && c.actor == a && c.kind == 0 &&
+      if c.choice == 0 then next == "qingxiPay" && y.bill.any (fun n => caoxiuCore n == caoxiuCore b && n.selected.isEmpty) && t.transfers.isEmpty
+      else c.choice == 1 && next != "qingxiPay" && caoxiuDamage s t b false)
+    else if stage == "qingxiPay" then
+      x.bill.any (fun b => caoxiuBillOK s b a && caoxiuMenu s b && c.actor == b.target && c.kind == 0 &&
+        if c.choice+1 == s.count then next != "qingxiPay" && caoxiuDamage s t b true
+        else if b.selected.length == caoxiuCount b then
+          c.choice == 0 && next != "qingxiPay" &&
+          t.transfers.take (b.selected.length+1) == (b.selected.map (fun id => ⟨id,3+4*b.target,1,false⟩)) ++ [⟨b.weapon,4+4*a,1,false⟩] &&
+          caoxiuDamage s t b false
+        else match b.candidates[c.choice]? with
+        | none => false
+        | some id => next == "qingxiPay" && t.transfers.isEmpty &&
+          y.bill.any (fun q => caoxiuCore q == caoxiuCore b && q.selected == b.selected ++ [id]))
+    else next != "qingxiPay") &&
+    (["qingxiPay","qingxiOffer"].contains next || y.bill.isNone)
+
 def aligned (s : Frame) : List Entry → List Contest.Replay.Step → Bool
   | [], [] => true
   | e :: es, t :: ts =>
     e.action.actor == t.actor && e.action.stamp == t.stamp &&
     (if s.prompt == 1 then t.pick == some e.action.choice else t.pick.isNone) &&
-    Kernel.authorizes s e.action && e.next.transfers == t.moves && slashDisposition s e && guojiaCheck s e && dianCheck s e && xunCheck s e && fengDepositCheck s e && miOpeningCheck s e && wuCheck s e && maoCheck s e && dengCheck s e && brothersCheck s e && zhongCheck s e && duCheck s e && xiCheck s e && jingceCheck s e && sunLiuCheck s e &&
+    Kernel.authorizes s e.action && e.next.transfers == t.moves && slashDisposition s e && guojiaCheck s e && dianCheck s e && xunCheck s e && fengDepositCheck s e && miOpeningCheck s e && wuCheck s e && maoCheck s e && dengCheck s e && brothersCheck s e && zhongCheck s e && duCheck s e && xiCheck s e && jingceCheck s e && sunLiuCheck s e && caoxiuCheck s e &&
     t.moves.all (fun m => !(m.src == 1 && Routing.kind m.dst == 3) ||
       -- PilotReplay.selection separately binds every dodge to the preceding
       -- physical response ticket, ballot index and eligible recipient.

@@ -1,3 +1,4 @@
+import {horse,pruneCaoXiuProof} from "./abilities/msgs-3170.ts";
 import {record2846} from "./abilities/msgs-2846.ts";
 import {recordGuoDiscard} from "./abilities/msgs-17464.ts";
 import { has,suppressedArmor } from "./abilities/loadout.ts";
@@ -42,6 +43,7 @@ export function emit(g: Game, data: EventData) {
   g.events.push({ ...data, seq: ++g.sequence, turn: g.turn.number });
   if(g.scenario.ranked?.versionKey==="msgs-2846-classic")record2846(g);
   if (g.events.length > 160) g.events.shift();
+  if(g.scenario.ranked?.versionKey==="msgs-3170-classic" && (data.type==="damage"||data.type==="loseHp"))horse(g,data.actor);
   if(data.type==="flip"||data.type==="link"){
     dispatch(g,{point:data.type==="flip"?"翻面后":"横置变化后",actor:data.actor,amount:+data.active});
   }
@@ -156,6 +158,7 @@ export function settle(g: Game, card: CardId) {
     remove(g.resolving, card);
     discard(g,card,table);
   }
+  if(g.scenario.ranked?.versionKey==="msgs-3170-classic")pruneCaoXiuProof(g);
 }
 
 export function clearZones(g: Game, p: Player) {

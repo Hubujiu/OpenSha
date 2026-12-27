@@ -97,7 +97,7 @@ def Ranked.versions : List (String × Nat) := [
   ("msgs-13237-classic",38562), ("msgs-3670-classic",38095),
   ("msgs-3807-classic",41430), ("msgs-12409-classic",35968), ("msgs-17464-classic",40681), ("msgs-3833-classic",41427),
   ("msgs-3998-classic",31044), ("msgs-2973-classic",27963), ("msgs-3525-classic",38004),
-  ("msgs-3521-classic",38176), ("msgs-2048-classic",34830), ("msgs-1065-classic",35226), ("msgs-2153-classic",34070), ("msgs-3990-classic",8111), ("msgs-2762-classic",26947), ("msgs-13406-classic",41760), ("msgs-2828-classic",38309), ("msgs-2797-classic",37907), ("msgs-2468-classic",24282), ("msgs-263-classic",33703), ("msgs-3776-classic",7577), ("msgs-3956-classic",22338), ("msgs-2846-classic",33756), ("msgs-1532-classic",41621)]
+  ("msgs-3521-classic",38176), ("msgs-2048-classic",34830), ("msgs-1065-classic",35226), ("msgs-2153-classic",34070), ("msgs-3990-classic",8111), ("msgs-2762-classic",26947), ("msgs-13406-classic",41760), ("msgs-2828-classic",38309), ("msgs-2797-classic",37907), ("msgs-2468-classic",24282), ("msgs-263-classic",33703), ("msgs-3776-classic",7577), ("msgs-3956-classic",22338), ("msgs-2846-classic",33756), ("msgs-1532-classic",41621), ("msgs-3170-classic",27145)]
 
 -- Fixed intersection from H3 ccbddd3. Never repool existing ranked saves.
 def Ranked.s12Keys := ["msgs-3807-classic","msgs-12409-classic","msgs-17464-classic","msgs-3998-classic","msgs-2048-classic"]

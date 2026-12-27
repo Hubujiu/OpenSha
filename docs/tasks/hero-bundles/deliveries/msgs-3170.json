@@ -1,0 +1,183 @@
+{
+  "owner": "H3",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "version": "经典",
+  "sex": "男",
+  "faction": "魏",
+  "excluded": [
+    "国战"
+  ],
+  "ranked": {
+    "season": "2026 S12",
+    "notice": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+    "roster": "https://www.sanguosha.cn/storage/uploads/images/aofdzET6sdBLNR4y2bC3sMQ3ful9w2Ij87qpe4sR.png",
+    "position": "2026 S12 名单未列该版，不开放。",
+    "sha256": "93741a9fa8a2f182812efa087ca81a3bbd1437bd57ead9e90abda36e70c4967a",
+    "liveEligibility": "pending · 只验证 2026 S12 名单，未确认当前线上资格。"
+  },
+  "approved": false,
+  "source_verified": "待复核",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待核",
+  "skills_tested": "待复核",
+  "independent_review": "待复核",
+  "author": "OpenSha H3 / Codex 原创简介及台本，逐字字幕同台本。",
+  "recording": "无声线许可，未录音。只对已确认的公开事件按序号触发，隐将、取消、拒绝和恢复旧序号静默。无独立状态分支。",
+  "batch": "C23",
+  "claim": "722938e2604a70388ca944922e1402b580916df8",
+  "unit_key": "msgs-3170",
+  "versionKey": "msgs-3170-classic",
+  "name": "曹休",
+  "hp": 4,
+  "maxHp": 4,
+  "source": "https://wiki.biligame.com/msgs/曹休",
+  "revision": 27145,
+  "modesOnPage": [
+    "身份",
+    "欢乐"
+  ],
+  "history": "曹休字文烈，年少丧父，曾带着母亲渡江避乱。听说曹操起兵，他辗转北上投奔。这个从江南归来的年轻人，后来在曹军的虎豹骑中领兵。",
+  "historySource": "三国志·魏书卷09",
+  "historyUrl": "https://zh.wikisource.org/zh-hant/三國志/卷09",
+  "skills": [
+    {
+      "skillId": "sk-3173",
+      "title": "千驹",
+      "source": "https://wiki.biligame.com/msgs/千驹/曹休",
+      "revision": 9838
+    },
+    {
+      "skillId": "sk-3174",
+      "title": "倾袭",
+      "source": "https://wiki.biligame.com/msgs/倾袭/曹休",
+      "revision": 38752
+    }
+  ],
+  "art": {
+    "author": "eshao111",
+    "source": "https://wiki.biligame.com/msgs/文件:曹休-经典形象.jpg",
+    "revision": 6054,
+    "sha256": "3336eeac5d6f80c66196020e323c160869eeccdc855cc0c3f9a7297c13a041a5",
+    "status": "流式哈希与交接一致。缺可改编素材及分发许可，未制作。"
+  },
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-3170-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "马已饮足，只等前军一声哨。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开登场"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3170-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-3173"
+      },
+      "subtitle": "缰绳放开，还能再快些！",
+      "take": 1,
+      "approved": false,
+      "trigger": "实际受伤或失去体力后确认距离缩短能力，纯查询静默"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3170-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "discard",
+        "skillId": "sk-3174"
+      },
+      "subtitle": "舍了长兵，也要乱你阵脚！",
+      "take": 1,
+      "approved": false,
+      "trigger": "目标交足手牌并弃武器"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3170-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "boost",
+        "skillId": "sk-3174"
+      },
+      "subtitle": "乘隙再进一骑！",
+      "take": 1,
+      "approved": false,
+      "trigger": "目标选择增加伤害"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3170-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "牵我的马……回乡吧。",
+      "take": 1,
+      "approved": false,
+      "trigger": "确认阵亡"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3170-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "捷报先走，我与后队同归。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开胜方"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3170-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "别再追了，山后还有伏兵。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开负方"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3170-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "勒马，听对岸的鼓声。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开平局"
+    }
+  ],
+  "rules": "千驹仅减少本人向其他角色的距离，最低一。杀即将对目标造成伤害且有武器时可发动倾袭，目标私选等同武器攻击范围的手牌弃置并弃该武器，或令伤害增加一点。",
+  "module": "engine/abilities/msgs-3170.ts",
+  "test": "tests/msgs-3170.test.ts",
+  "lean": "formal/OpenSha/Msgs3170.lean",
+  "integrated": "制作中",
+  "integration": false,
+  "evidence": [
+    "nsh test tests/msgs-3170.test.ts 3/3",
+    "lean formal/OpenSha/Msgs3170.lean 4 条局部命题"
+  ],
+  "blockers": [
+    "距离查询不产生事件。伤害或流失体力后的千驹提示是试点播报约定，待复核。",
+    "尚未正式迁入 I。立绘改编分发、声线许可、实机播放及独立签收待办。"
+  ],
+  "evidenceCommit": "eba1c5a3b9ae28d727d21f79f9ca9624c139527e",
+  "acceptance_record": "../acceptance/msgs-3170-classic.json"
+}

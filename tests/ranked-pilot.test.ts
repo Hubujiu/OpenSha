@@ -741,3 +741,32 @@ test("pairs · historical Sun Liu restores private payment and binds status nine
   expect(t.transfers.filter(e=>e.id===id&&e.src===3+4*target&&e.dst===1)).toHaveLength(1);
   expect(rankedVoices(perspective(t,owner),g.sequence)).toMatchObject([{origin:{versionKey:key,skillId:"sk-1550",sourceId:"printed",branchId:"spade"},available:false}]);
 });
+
+test("pairs · historical Cao Xiu restores physical borrowed slash and weapon-count payment",()=>{
+  const key="msgs-3170-classic",table=rankedPairs(key);
+  expect(table.id).toBe("contest-pairs-pilot-1-msgs-3170-classic-27145");
+  expect(s12Keys.includes(key)).toBe(false);
+  let m=newMatch(table,82);
+  while(m.state.revision<41){
+    const g=m.state,q=g.prompt!,v=perspective(g,q.actor),i=v.candidates.findIndex(h=>h.versionKey===key);
+    m=submit(m,g.draft&&i>=0?v.actions[i]:q.kind==="pick"&&q.title.startsWith("倾袭")?v.actions[0]:chooseBotAction(v));
+  }
+  const g=m.state,q=g.prompt;
+  if(q?.kind!=="pick")throw Error("Missing exact Qingxi payment");
+  const step=q.options[0].steps[0];
+  if(step.kind!=="caoXiu"||step.stage!=="bill"||!step.cards)throw Error("Missing physical payment choice");
+  expect(step.hit.source).toBe(2);expect(step.hit.target).toBe(3);expect(step.hit.card).toBe(13);
+  const weapon=g.players[2].equipment.weapon!;
+  expect(weapon).toBe(137);expect(step.cards).toEqual([128,125]);
+  expect(step.hit.ignoreArmor).toBe(true);
+  const saved=encode(m),loaded=load(saved),a=legalActions(g)[0];
+  expect(loaded.state).toEqual(g);
+  expect(perspective(g,2).actions).toEqual([]);
+  expect(trySubmit(loaded,{...a,actor:2}).accepted).toBe(false);
+  expect(trySubmit(loaded,{...a,at:a.at-1}).accepted).toBe(false);
+  expect(encode(loaded)).toBe(saved);
+  const t=submit(loaded,a).state;
+  expect(t.transfers.slice(0,3).map(x=>[x.id,x.src,x.dst])).toEqual([[128,15,1],[125,15,1],[137,12,1]]);
+  expect(t.changes[3].filter(x=>x.kind===0)).toEqual([{kind:0,amount:1}]);
+  expect(rankedVoices(perspective(t,2),g.sequence)).toMatchObject([{origin:{versionKey:key,skillId:"sk-3174",sourceId:"printed",branchId:"discard"},available:false}]);
+});

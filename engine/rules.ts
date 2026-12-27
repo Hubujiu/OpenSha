@@ -1,3 +1,4 @@
+import {lostB} from "./abilities/msgs-3170.ts";
 import {activeSunLiu} from "./abilities/h4c-sun-liu.ts";
 import {blocked1532} from "./abilities/msgs-1532.ts";
 import {canAid,aidKey} from "./abilities/mi-gift.ts";
@@ -142,6 +143,7 @@ export function distances(g:Game) {
       const n=has(g.players[from],"屯田") ? (g.players[from].fields?.length??0)-Number(field) : 0;
       d=Math.max(1,d-bonusRange(g,from)-n);
     }
+    const wounded=lostB(g,from);if(wounded)d=Math.max(1,d-wounded);
     if(g.raid?.actor===from && g.turn.phase==="play")d=Math.max(1,d-(g.raid.reduction??0));
     if(!changed && !field)cache[index]=d;
     return d;

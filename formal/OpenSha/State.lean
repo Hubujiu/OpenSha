@@ -175,6 +175,38 @@ structure XiAudit where
   xiJudgeCard : Option Nat := none
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
+structure CaoXiuPlay where
+  card : Nat
+  materials : List Nat
+  targets : List Nat
+  face : String
+  bonus : Nat
+  empty : List Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+structure CaoXiuBill where
+  source : Nat
+  target : Nat
+  card : Nat
+  weapon : Nat
+  materials : List Nat
+  damage : Nat
+  nature : String
+  ignoreArmor : Bool
+  selected : List Nat
+  candidates : List Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+structure CaoXiuBorrow where
+  card : Nat
+  source : Nat
+  target : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+structure CaoXiuAudit where
+  plays : List CaoXiuPlay := []
+  borrows : List CaoXiuBorrow := []
+  borrowTarget : Option Nat := none
+  bill : Option CaoXiuBill := none
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
 structure SunLiuAudit where
   scraps : List Nat := []
   targets : List Nat := []
@@ -183,6 +215,7 @@ structure SunLiuAudit where
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
 structure Pilot where
+  caoXiuAudit : Option CaoXiuAudit := none
   sunLiuAudit : Option SunLiuAudit := none
   yizan : Nat := 0
   longyuan : Bool := false

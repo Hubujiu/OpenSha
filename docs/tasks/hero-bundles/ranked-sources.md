@@ -221,3 +221,8 @@ seed5 第60步实际菜单的盲弃、自己明确手牌、放弃3种独立前�
 - H3 C23 delivery `bc3a2d1938bd60732e8d14a5e502a50cd9ffb1a5:docs/tasks/hero-bundles/deliveries/msgs-1532.json` blob `dd83deeb49a82f03aeb81f239cf8c1d1dd2eb1e4`；SHA256 `682328db48aa69868ff40a5898c63c5d852f9db76e9d12671473f98542fdad5d`、经典41621、瑰藻11576/讥谀11578。官方[经典222](https://www.sanguosha.cn/hero-detail-222.html)独立身份候选不代验排位。
 - 仅当前标准本地双人排位独立候选：弃牌阶段结束至少两张且花色全异，选择摸一或者回复一；讥谀私下选择目标及实际物理手牌、禁用同色；黑桃绑定真实状态9和失去体力。再次发动预算须在真实损失、救援或同伴阵亡补偿全部解决后按可实际使用的本人手牌复核；对象不能重复。普通0–3与保留4–8均不冒充状态9，不改旧身份候选。
 - 媒体授权、素材成稿、卡位、实际录音/播放和完整独立验收待办。
+
+## 曹休经典独立历史试点
+- 官方[2018第8赛季441](https://www.sanguosha.cn/pc/news-detail-441.html)于2018-08-02列换上曹休，[2018-09-28公告471](https://www.sanguosha.cn/pc/news-detail-471.html)列移除。后者标题第十、内文第九赛季，故只引用公告日期/移除事实，非当前资格，也不声称保存完整历史赛季。
+- H3 C23交付 `bc3a2d1938bd60732e8d14a5e502a50cd9ffb1a5:docs/tasks/hero-bundles/deliveries/msgs-3170.json` blob `19328606c011419749915521562f63a0991660c4` SHA256 `3ab24b54bb5167f051ad9f4ba2eb4e38c89af0d7f0ef60771e6309f42be7725f`；经典27145千驹9838/倾袭38752。官方[经典186](https://www.sanguosha.cn/hero-detail-186.html)与[界560](https://www.sanguosha.cn/hero-detail-560.html)机制不同。
+- 本地历史rank独立候选：伤后仅自身向外距离缩短并限最小1，查询不产生事件；实际失血提示仍依源约定。倾袭以真实已使用的物理杀、实际武器、目标及伤害票据绑定；私选等于武器范围手牌再同时弃该武器，或伤害+1。默认开关未变，独立身份候选未在本分支启用，音画及实机待办。
