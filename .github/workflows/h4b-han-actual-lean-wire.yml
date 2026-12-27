@@ -1,0 +1,44 @@
+name: Han exact actual Frame Lean decode
+on:
+  push:
+    branches: ['dot/h4b-han-actual-lean-wire']
+    paths: ['.github/workflows/h4b-han-actual-lean-wire.yml']
+permissions:
+  contents: read
+jobs:
+  wire-decode:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 31ab24bdf821793fc44c4b56759669fdca729547
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Generate samples from actual pinned Game
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin 74a0fba4be964afbe181debf74b638b25dfe1966 8f9769b3275884f57270683ada5cabf34223e867
+          git show 74a0fba4be964afbe181debf74b638b25dfe1966:tools/h4b-han-host-only.mjs > tools/h4b-han-host-only.mjs
+          git show 8f9769b3275884f57270683ada5cabf34223e867:tools/h4b-han-wire-fixtures.mjs > tools/h4b-han-wire-fixtures.mjs
+          git show 8f9769b3275884f57270683ada5cabf34223e867:formal/HanWireDecode.lean > formal/HanWireDecode.lean
+          git rev-parse HEAD HEAD^{tree}
+          node --experimental-strip-types tools/h4b-han-host-only.mjs
+          node --experimental-strip-types tools/h4b-han-wire-fixtures.mjs
+      - name: Install repository-pinned verified Lean
+        run: ./tools/ci/install.ps1 -Job proof
+      - name: Actual Lean Frame decode positive and negative controls
+        run: |
+          cd formal
+          lake build OpenSha.State
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          lake env lean --run HanWireDecode.lean ../.nsh/verify/h4b-han/wire-samples.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cd ..
+          Remove-Item tools/h4b-han-host-only.mjs,tools/h4b-han-wire-fixtures.mjs,formal/HanWireDecode.lean
+          git diff --exit-code HEAD
