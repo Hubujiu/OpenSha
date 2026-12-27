@@ -1,0 +1,318 @@
+{
+  "versionKey": "msgs-4084-classic",
+  "name": "杨修",
+  "version": "经典",
+  "faction": "魏",
+  "hp": 3,
+  "sex": "男",
+  "revision": 26857,
+  "source": "https://wiki.biligame.com/msgs/杨修",
+  "candidateCommit": "cc87db0dbb1feed311ef20482b5b66c891061aed",
+  "moduleCommit": "804a3169148e61507602933e12c6a28e209546ac",
+  "delivery": "../deliveries/msgs-4084.json",
+  "deliverySha256": "181452d770ae41213c57c308d0955667f274715c2cccd95d4cfcd72cc740a74e",
+  "status": "pending",
+  "review": "review:missing",
+  "portrait": {
+    "referenceSha256": "aa180793b5a9679db684e4c6a0a835dd7f686ddf6c91f018573ea7ac3f54e95f",
+    "sourceMatch": true,
+    "rights": "pending",
+    "master": "pending",
+    "foreground": "pending",
+    "paper": "pending",
+    "render": "pending",
+    "cardPreview": "pending",
+    "visualReview": "pending"
+  },
+  "voice": {
+    "lines": 9,
+    "script": "交付文件 voice 中的 address、subtitle 和 trigger。逐条未经授权。",
+    "rights": "pending",
+    "files": [],
+    "listening": "pending",
+    "clarity": "pending",
+    "actualPlayback": "pending",
+    "cancelSilent": "pending",
+    "hiddenSilent": "pending",
+    "restoreSilent": "pending",
+    "wrongSourceSilent": "pending"
+  },
+  "evidence": {
+    "test": "tests/msgs-4084.test.ts",
+    "lean": "formal/OpenSha/Msgs4084.lean",
+    "application": "H3Third.test.tsx",
+    "behavior": "tests/h3-third.test.ts",
+    "replay": "tools/verify-h3-third.mjs",
+    "schedule": "tools/h3-third-games.json"
+  },
+  "skills": [
+    {
+      "skillId": "sk-4085",
+      "title": "啖酪",
+      "source": "https://wiki.biligame.com/msgs/啖酪",
+      "revision": 8331,
+      "directedCases": [
+        "[sk-4085] only own target is removed from committed trick; cancellation, restore and single draw",
+        "[sk-4085] reject singleton trick, delay, slash, concealed and non-identity seats"
+      ],
+      "publicBranches": [
+        "base"
+      ]
+    },
+    {
+      "skillId": "sk-4086",
+      "title": "鸡肋",
+      "source": "https://wiki.biligame.com/msgs/鸡肋",
+      "revision": 8332,
+      "directedCases": [
+        "[sk-4086] damage counts once, declaration stacks by family, covers delays and later hand cards, expires",
+        "[sk-4086] reject null source, wrong skill, expired and forged events; passing makes no public event"
+      ],
+      "publicBranches": [
+        "basic",
+        "trick",
+        "equipment"
+      ]
+    }
+  ],
+  "modes": {
+    "identity": {
+      "applicable": true,
+      "scenario": "identity-pilot-1-5-msgs-4084-classic",
+      "appDraft": {
+        "clock": 1,
+        "option": 3,
+        "displayName": "杨修",
+        "selectedVersionKey": "msgs-4084-classic"
+      },
+      "appSkills": [
+        "[sk-4086] msgs-4084-classic 身份 · trick",
+        "[sk-4085] msgs-4084-classic 身份 · base"
+      ],
+      "matches": [
+        {
+          "seed": 0,
+          "variant": 0,
+          "restoreBefore": "998f91e73732cb370682a8daeef85d9e136b045f02a45a05d055f2f9dc17a2ec",
+          "restoreAfter": "998f91e73732cb370682a8daeef85d9e136b045f02a45a05d055f2f9dc17a2ec",
+          "traceSha256": "d1463c502a6720bb3a5158cb0421473241ecf815b630f5393a4dfc1a50b66ce5",
+          "leanAccepted": true,
+          "negativeRejected": true,
+          "moves": 634,
+          "result": "内奸",
+          "winners": [
+            2
+          ],
+          "events": [
+            {
+              "source": "printed",
+              "staleBefore": "74085f7ee5fa32bd5c6863b0c138eb3b0e6789fba6ee701f21d1bb63c443f5d7",
+              "staleAfter": "74085f7ee5fa32bd5c6863b0c138eb3b0e6789fba6ee701f21d1bb63c443f5d7",
+              "revision": 76,
+              "seq": 126,
+              "actor": 4,
+              "skillId": "sk-4086",
+              "branch": "basic"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "513680c2f07b0789148223bf02402cd11f5cec8181e7657eae0f18a5e0922017",
+              "staleAfter": "513680c2f07b0789148223bf02402cd11f5cec8181e7657eae0f18a5e0922017",
+              "revision": 85,
+              "seq": 149,
+              "actor": 4,
+              "skillId": "sk-4085",
+              "branch": "base"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "b74ca10d4916b11a545c8e479b1af3f1edc1109711b7e8c6bb1c9f60f961632f",
+              "staleAfter": "b74ca10d4916b11a545c8e479b1af3f1edc1109711b7e8c6bb1c9f60f961632f",
+              "revision": 169,
+              "seq": 316,
+              "actor": 4,
+              "skillId": "sk-4086",
+              "branch": "basic"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "c77f0b6ab52d967088a41d9be0f9238a03d57d0d09cb734f772b339cf3b5345b",
+              "staleAfter": "c77f0b6ab52d967088a41d9be0f9238a03d57d0d09cb734f772b339cf3b5345b",
+              "revision": 184,
+              "seq": 345,
+              "actor": 4,
+              "skillId": "sk-4086",
+              "branch": "basic"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "8f0e77a137ef746d2fce0d506190eff519770b04e6f93154b72607b45b0ef687",
+              "staleAfter": "8f0e77a137ef746d2fce0d506190eff519770b04e6f93154b72607b45b0ef687",
+              "revision": 193,
+              "seq": 370,
+              "actor": 4,
+              "skillId": "sk-4086",
+              "branch": "basic"
+            }
+          ]
+        },
+        {
+          "seed": 1,
+          "variant": 1,
+          "restoreBefore": "c54baac769f1df182e0c969d68f4cab522b6caf18709db92049ac9178b4979fc",
+          "restoreAfter": "c54baac769f1df182e0c969d68f4cab522b6caf18709db92049ac9178b4979fc",
+          "traceSha256": "c3e0c56789edb25200d591619bb99f169d433a054498b8953b0a35f42acc165d",
+          "leanAccepted": true,
+          "negativeRejected": true,
+          "moves": 232,
+          "result": "内奸",
+          "winners": [
+            1
+          ],
+          "events": [
+            {
+              "source": "printed",
+              "staleBefore": "38d472ad389f1dff7f490b749ffc0c4dc02f932fe07533e98049f3424acd4368",
+              "staleAfter": "38d472ad389f1dff7f490b749ffc0c4dc02f932fe07533e98049f3424acd4368",
+              "revision": 65,
+              "seq": 143,
+              "actor": 0,
+              "skillId": "sk-4086",
+              "branch": "trick"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "75ee48dbf3c0fdba50b3e4bd8e370a4aa1d6887d03541850248e1855522ebb9e",
+              "staleAfter": "75ee48dbf3c0fdba50b3e4bd8e370a4aa1d6887d03541850248e1855522ebb9e",
+              "revision": 91,
+              "seq": 212,
+              "actor": 0,
+              "skillId": "sk-4086",
+              "branch": "trick"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "803fa65dc59a2536dd950954015c04c7f7f080890072bd7ea3d8e8668bbd7be2",
+              "staleAfter": "803fa65dc59a2536dd950954015c04c7f7f080890072bd7ea3d8e8668bbd7be2",
+              "revision": 133,
+              "seq": 303,
+              "actor": 0,
+              "skillId": "sk-4085",
+              "branch": "base"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "24bf7ab5ccce4c74e7fc9cada22bb0ca4ffc7b1e3a22fdceed1e2c5a8692af3c",
+              "staleAfter": "24bf7ab5ccce4c74e7fc9cada22bb0ca4ffc7b1e3a22fdceed1e2c5a8692af3c",
+              "revision": 150,
+              "seq": 339,
+              "actor": 0,
+              "skillId": "sk-4085",
+              "branch": "base"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "3642d3a101daee6e628f03963a180ee4201494bc89f89765a6dca2a527906369",
+              "staleAfter": "3642d3a101daee6e628f03963a180ee4201494bc89f89765a6dca2a527906369",
+              "revision": 178,
+              "seq": 419,
+              "actor": 0,
+              "skillId": "sk-4086",
+              "branch": "trick"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "1670febc3bd4bdcaedace8a6da8d04c66303a896531ef79c29c97903c948e5d9",
+              "staleAfter": "1670febc3bd4bdcaedace8a6da8d04c66303a896531ef79c29c97903c948e5d9",
+              "revision": 200,
+              "seq": 475,
+              "actor": 0,
+              "skillId": "sk-4086",
+              "branch": "trick"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "45ecdcfb52ea82f3f53452ed4261f7f1f43033725c4341dbef59e46580e551ff",
+              "staleAfter": "45ecdcfb52ea82f3f53452ed4261f7f1f43033725c4341dbef59e46580e551ff",
+              "revision": 211,
+              "seq": 506,
+              "actor": 0,
+              "skillId": "sk-4086",
+              "branch": "trick"
+            }
+          ]
+        },
+        {
+          "seed": 2,
+          "variant": 2,
+          "restoreBefore": "4b332ea0372c56795809c25e0f2fbb260a837e1f3c77b77c95cc88f23fc8823a",
+          "restoreAfter": "4b332ea0372c56795809c25e0f2fbb260a837e1f3c77b77c95cc88f23fc8823a",
+          "traceSha256": "336e57f02b12f0377793e4afb843d8ce4991beb52a8f947c49bf736e48e960e9",
+          "leanAccepted": true,
+          "negativeRejected": true,
+          "moves": 139,
+          "result": "主忠",
+          "winners": [
+            2,
+            4
+          ],
+          "events": [
+            {
+              "source": "printed",
+              "staleBefore": "3c0bec9a0187acd0352b075eff6b15312985776212461a78234390f72be66214",
+              "staleAfter": "3c0bec9a0187acd0352b075eff6b15312985776212461a78234390f72be66214",
+              "revision": 18,
+              "seq": 38,
+              "actor": 2,
+              "skillId": "sk-4085",
+              "branch": "base"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "98e02c3ad727208c409b6fa895a7dbb1187d673d9ce5ffa92b571a5ee04276ef",
+              "staleAfter": "98e02c3ad727208c409b6fa895a7dbb1187d673d9ce5ffa92b571a5ee04276ef",
+              "revision": 37,
+              "seq": 83,
+              "actor": 2,
+              "skillId": "sk-4085",
+              "branch": "base"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "ffce483873d14688726c5366cf13b2a9b89f83579a9d79019891b031c2eb0ff4",
+              "staleAfter": "ffce483873d14688726c5366cf13b2a9b89f83579a9d79019891b031c2eb0ff4",
+              "revision": 47,
+              "seq": 96,
+              "actor": 2,
+              "skillId": "sk-4085",
+              "branch": "base"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "11a4677066a405e5851c481cd110c2bd326dbef4efce5b9cab2c0f91dd707e0e",
+              "staleAfter": "11a4677066a405e5851c481cd110c2bd326dbef4efce5b9cab2c0f91dd707e0e",
+              "revision": 64,
+              "seq": 132,
+              "actor": 2,
+              "skillId": "sk-4086",
+              "branch": "equipment"
+            }
+          ]
+        }
+      ],
+      "playback": "pending",
+      "traceInterpretation": "仅公开技能事件、存档和轨迹摘要。stale 为发动前提交过期指令的存档摘要。拒绝语义反例另见逐技能测试。"
+    },
+    "ranked": {
+      "applicable": false,
+      "reason": "当季名单未列该版，不开放。",
+      "source": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+      "independentReview": "pending"
+    }
+  },
+  "limitations": [
+    "立绘改编分发、声线许可、实机播放及独立签收待办。",
+    "正式集成、独立复核、立绘和声音授权及真实播放未通过。非目标模式暂缓。"
+  ],
+  "correction": "身份种子 0 第 79 步曾因鸡肋禁止弃置而被 Lean 拒绝。已修复标准包保护判定，原局重跑 634 步到终局。"
+}

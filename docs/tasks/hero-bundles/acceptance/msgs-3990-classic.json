@@ -1,0 +1,182 @@
+{
+  "versionKey": "msgs-3990-classic",
+  "name": "李通",
+  "version": "经典",
+  "faction": "魏",
+  "hp": 4,
+  "sex": "男",
+  "revision": 8111,
+  "source": "https://wiki.biligame.com/msgs/李通",
+  "candidateCommit": "cc87db0dbb1feed311ef20482b5b66c891061aed",
+  "moduleCommit": "804a3169148e61507602933e12c6a28e209546ac",
+  "delivery": "../deliveries/msgs-3990.json",
+  "deliverySha256": "f93cc18de0cf28fb19847b38a4f629b2901aa2b79b7910b06e59e6e330a3aa6c",
+  "status": "pending",
+  "review": "review:missing",
+  "portrait": {
+    "referenceSha256": "5541cd6115b0f17875c6fdb9fce8bad51418aac86cbaf891918ff32b94b19c65",
+    "sourceMatch": true,
+    "rights": "pending",
+    "master": "pending",
+    "foreground": "pending",
+    "paper": "pending",
+    "render": "pending",
+    "cardPreview": "pending",
+    "visualReview": "pending"
+  },
+  "voice": {
+    "lines": 7,
+    "script": "交付文件 voice 中的 address、subtitle 和 trigger。逐条未经授权。",
+    "rights": "pending",
+    "files": [],
+    "listening": "pending",
+    "clarity": "pending",
+    "actualPlayback": "pending",
+    "cancelSilent": "pending",
+    "hiddenSilent": "pending",
+    "restoreSilent": "pending",
+    "wrongSourceSilent": "pending"
+  },
+  "evidence": {
+    "test": "tests/msgs-3990.test.ts",
+    "lean": "formal/OpenSha/Msgs3990.lean",
+    "application": "H3Third.test.tsx",
+    "behavior": "tests/h3-third.test.ts",
+    "replay": "tools/verify-h3-third.mjs",
+    "schedule": "tools/h3-third-games.json"
+  },
+  "skills": [
+    {
+      "skillId": "sk-3991",
+      "title": "推锋",
+      "source": "https://wiki.biligame.com/msgs/推锋",
+      "revision": 38875,
+      "directedCases": [
+        "[sk-3991] 推锋 per point, attached ledger, prepare draw, expiry and private replay",
+        "[sk-3991] 推锋 stale, duplicate, excessive, hidden, wrong version and timing",
+        "[sk-3991] 推锋 pass closes only this injury, death releases remaining attachments"
+      ],
+      "publicBranches": [
+        "store",
+        "release"
+      ]
+    }
+  ],
+  "modes": {
+    "identity": {
+      "applicable": true,
+      "scenario": "identity-pilot-1-5-msgs-3990-classic",
+      "appDraft": {
+        "clock": 1,
+        "option": 3,
+        "displayName": "李通",
+        "selectedVersionKey": "msgs-3990-classic"
+      },
+      "appSkills": [
+        "[sk-3991] msgs-3990-classic 身份 · store"
+      ],
+      "matches": [
+        {
+          "seed": 1,
+          "variant": 0,
+          "restoreBefore": "a9eddc66f546610dd28fa5f649cd803ef0c52c2aaaa0b9f643997294d39e36d1",
+          "restoreAfter": "a9eddc66f546610dd28fa5f649cd803ef0c52c2aaaa0b9f643997294d39e36d1",
+          "traceSha256": "8d0354501804a868af360aaf507717d324578f93f7173d20b2e648864f4b13d2",
+          "leanAccepted": true,
+          "negativeRejected": true,
+          "moves": 249,
+          "result": "主忠",
+          "winners": [
+            0,
+            4
+          ],
+          "events": [
+            {
+              "source": "printed",
+              "staleBefore": "ce76c5df1c07a7fd3220bfa3bab6f56d7be3b58a6bd57130a0a7d134e285ee8d",
+              "staleAfter": "ce76c5df1c07a7fd3220bfa3bab6f56d7be3b58a6bd57130a0a7d134e285ee8d",
+              "revision": 65,
+              "seq": 143,
+              "actor": 0,
+              "skillId": "sk-3991",
+              "branch": "store"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "68f3c3d0e5f29a04e306ec26b8d85d01b051db50f9d4d9c55a1fbeaf553e5153",
+              "staleAfter": "68f3c3d0e5f29a04e306ec26b8d85d01b051db50f9d4d9c55a1fbeaf553e5153",
+              "revision": 72,
+              "seq": 161,
+              "actor": 0,
+              "skillId": "sk-3991",
+              "branch": "store"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "78d7db8dffc7597f932752416dfc53171e57f0b13a0afdc203441b3ba302a64d",
+              "staleAfter": "78d7db8dffc7597f932752416dfc53171e57f0b13a0afdc203441b3ba302a64d",
+              "revision": 76,
+              "seq": 176,
+              "actor": 0,
+              "skillId": "sk-3991",
+              "branch": "release"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "2feb10e86e6813d809c4fd8d4880201a45f6b9bd9c26dee9fbd945a2620f67e9",
+              "staleAfter": "2feb10e86e6813d809c4fd8d4880201a45f6b9bd9c26dee9fbd945a2620f67e9",
+              "revision": 175,
+              "seq": 359,
+              "actor": 0,
+              "skillId": "sk-3991",
+              "branch": "store"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "4cae4fb3ec44ee000d849e91b6a9dbe916ff5da591bf97cb4f1c9e5c513c1181",
+              "staleAfter": "4cae4fb3ec44ee000d849e91b6a9dbe916ff5da591bf97cb4f1c9e5c513c1181",
+              "revision": 176,
+              "seq": 364,
+              "actor": 0,
+              "skillId": "sk-3991",
+              "branch": "release"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "74f84768dae980c25091cf18cd548e3d994ac340a6c6d25b53d317b0f272b720",
+              "staleAfter": "74f84768dae980c25091cf18cd548e3d994ac340a6c6d25b53d317b0f272b720",
+              "revision": 228,
+              "seq": 461,
+              "actor": 0,
+              "skillId": "sk-3991",
+              "branch": "store"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "dbcff487a78ee93b833c91e46ce6ca219187ab4afa1c4c82840345687e0d084a",
+              "staleAfter": "dbcff487a78ee93b833c91e46ce6ca219187ab4afa1c4c82840345687e0d084a",
+              "revision": 234,
+              "seq": 470,
+              "actor": 0,
+              "skillId": "sk-3991",
+              "branch": "release"
+            }
+          ]
+        }
+      ],
+      "playback": "pending",
+      "traceInterpretation": "仅公开技能事件、存档和轨迹摘要。stale 为发动前提交过期指令的存档摘要。拒绝语义反例另见逐技能测试。"
+    },
+    "ranked": {
+      "applicable": false,
+      "reason": "移动版2v2排位赛正式将池260名未列李通，其他赛季另核。",
+      "source": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+      "independentReview": "pending"
+    }
+  },
+  "limitations": [
+    "独立复核、授权立绘与分层、声线许可和实际录音播放待办。",
+    "多点伤害的置牌按一次选择提交，逐点触发交互待复核。",
+    "正式集成、独立复核、立绘和声音授权及真实播放未通过。非目标模式暂缓。"
+  ]
+}

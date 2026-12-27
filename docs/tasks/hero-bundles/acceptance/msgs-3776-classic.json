@@ -1,0 +1,267 @@
+{
+  "versionKey": "msgs-3776-classic",
+  "name": "杜畿",
+  "version": "经典",
+  "faction": "魏",
+  "hp": 3,
+  "sex": "男",
+  "revision": 7577,
+  "source": "https://wiki.biligame.com/msgs/杜畿",
+  "candidateCommit": "cc87db0dbb1feed311ef20482b5b66c891061aed",
+  "moduleCommit": "b8b6e75da9888280e87ca3c8f74d7719bda023da",
+  "delivery": "../deliveries/msgs-3776.json",
+  "deliverySha256": "c689497a3039c0ce53f1c9ea9a752a95b721cbb9c1e5ff10369aea6c75b7993d",
+  "status": "pending",
+  "review": "review:missing",
+  "portrait": {
+    "referenceSha256": "34ef51cf6b4fdb1e88a95aaa41fe1929a38e37753a672161cf9e6e5bce312ddd",
+    "sourceMatch": true,
+    "rights": "pending",
+    "master": "pending",
+    "foreground": "pending",
+    "paper": "pending",
+    "render": "pending",
+    "cardPreview": "pending",
+    "visualReview": "pending"
+  },
+  "voice": {
+    "lines": 10,
+    "script": "交付文件 voice 中的 address、subtitle 和 trigger。逐条未经授权。",
+    "rights": "pending",
+    "files": [],
+    "listening": "pending",
+    "clarity": "pending",
+    "actualPlayback": "pending",
+    "cancelSilent": "pending",
+    "hiddenSilent": "pending",
+    "restoreSilent": "pending",
+    "wrongSourceSilent": "pending"
+  },
+  "evidence": {
+    "test": "tests/msgs-3776.test.ts",
+    "lean": "formal/OpenSha/Msgs3776.lean",
+    "application": "H3Third.test.tsx",
+    "behavior": "tests/h3-third.test.ts",
+    "replay": "tools/verify-h3-third.mjs",
+    "schedule": "tools/h3-third-games.json"
+  },
+  "skills": [
+    {
+      "skillId": "sk-3777",
+      "title": "安东",
+      "source": "https://wiki.biligame.com/msgs/安东",
+      "revision": 10925,
+      "role": "printed",
+      "directedCases": [
+        "[sk-3777] 安东拒绝无来源、自伤、失效与取消，不泄露手牌",
+        "[sk-3777] 安东防止整个伤害，红桃豁免随回合标记消失",
+        "[sk-3777] 安东私看后仅拿红桃，原伤害继续，公开事件无卡号"
+      ],
+      "publicBranches": [
+        "prevent",
+        "inspect"
+      ]
+    },
+    {
+      "skillId": "sk-3778",
+      "title": "应势",
+      "source": "https://wiki.biligame.com/msgs/应势",
+      "revision": 38840,
+      "role": "printed",
+      "directedCases": [
+        "[sk-3778] 应势所有红桃含装备，拒绝己方自身、错误时机与重复",
+        "[sk-3778] 应势仅杀伤可领一张，死亡余酬归主，断点恢复一致"
+      ],
+      "publicBranches": [
+        "post",
+        "claim",
+        "recover"
+      ]
+    }
+  ],
+  "modes": {
+    "identity": {
+      "applicable": true,
+      "scenario": "identity-pilot-1-5-msgs-3776-classic",
+      "appDraft": {
+        "clock": 1,
+        "option": 3,
+        "displayName": "杜畿",
+        "selectedVersionKey": "msgs-3776-classic"
+      },
+      "appSkills": [
+        "[sk-3778] msgs-3776-classic 身份 · post",
+        "[sk-3777] msgs-3776-classic 身份 · inspect"
+      ],
+      "matches": [
+        {
+          "seed": 1,
+          "variant": 0,
+          "restoreBefore": "d1fd69784449905cf7be4425fd98f666571de841b46e2eb7d7739e9403cb3188",
+          "restoreAfter": "d1fd69784449905cf7be4425fd98f666571de841b46e2eb7d7739e9403cb3188",
+          "traceSha256": "593eb654c6fabd94516724a4da836435ed555c13a2aabf7d4e99a8e6fcffcd02",
+          "leanAccepted": true,
+          "negativeRejected": true,
+          "moves": 241,
+          "result": "主忠",
+          "winners": [
+            0,
+            4
+          ],
+          "events": [
+            {
+              "source": "printed",
+              "staleBefore": "f6a06df3c4f5d225693430155140f6dd03086ef0dd26e814a13518e67ca286a5",
+              "staleAfter": "f6a06df3c4f5d225693430155140f6dd03086ef0dd26e814a13518e67ca286a5",
+              "revision": 6,
+              "seq": 17,
+              "actor": 0,
+              "skillId": "sk-3778",
+              "branch": "post"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "92102266d1642f3ae7dce9eb22c175ca0920ecdacc5352db9d97ce4653e433ae",
+              "staleAfter": "92102266d1642f3ae7dce9eb22c175ca0920ecdacc5352db9d97ce4653e433ae",
+              "revision": 51,
+              "seq": 109,
+              "actor": 0,
+              "skillId": "sk-3777",
+              "branch": "inspect"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "fd2d2c4bd8220e39c44ad165061fb9d480d58ed5fd9eb13e97845ba28a34f8f9",
+              "staleAfter": "fd2d2c4bd8220e39c44ad165061fb9d480d58ed5fd9eb13e97845ba28a34f8f9",
+              "revision": 66,
+              "seq": 138,
+              "actor": 0,
+              "skillId": "sk-3777",
+              "branch": "inspect"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "c2a1311d1efa5316f250229c5e34d78674838bf7c4ff67fb19a9ee9386a3f01a",
+              "staleAfter": "c2a1311d1efa5316f250229c5e34d78674838bf7c4ff67fb19a9ee9386a3f01a",
+              "revision": 125,
+              "seq": 277,
+              "actor": 0,
+              "skillId": "sk-3777",
+              "branch": "inspect"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "004217147d46eb4c0bc955dba1745abe0c803503d6d2cbc02c7ec59be4fa5ed5",
+              "staleAfter": "004217147d46eb4c0bc955dba1745abe0c803503d6d2cbc02c7ec59be4fa5ed5",
+              "revision": 166,
+              "seq": 356,
+              "actor": 0,
+              "skillId": "sk-3777",
+              "branch": "inspect"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "a39adfe3c7ae9951b6631fabb8f82ff99f059b1a41bc7459bd8ef778c826bfb3",
+              "staleAfter": "a39adfe3c7ae9951b6631fabb8f82ff99f059b1a41bc7459bd8ef778c826bfb3",
+              "revision": 241,
+              "seq": 529,
+              "actor": 0,
+              "skillId": "sk-3778",
+              "branch": "recover"
+            }
+          ]
+        },
+        {
+          "seed": 1,
+          "variant": 1,
+          "restoreBefore": "e08443fe8911b001c36e1e97bb05727cbec47627f6e67e09d5501695a62c6385",
+          "restoreAfter": "e08443fe8911b001c36e1e97bb05727cbec47627f6e67e09d5501695a62c6385",
+          "traceSha256": "991d6494a7d6701d8d5dbdd57e07923ef116b4de83ec3cc7994546c9f935c7f7",
+          "leanAccepted": true,
+          "negativeRejected": true,
+          "moves": 192,
+          "result": "主忠",
+          "winners": [
+            0,
+            4
+          ],
+          "events": [
+            {
+              "source": "printed",
+              "staleBefore": "f6a06df3c4f5d225693430155140f6dd03086ef0dd26e814a13518e67ca286a5",
+              "staleAfter": "f6a06df3c4f5d225693430155140f6dd03086ef0dd26e814a13518e67ca286a5",
+              "revision": 6,
+              "seq": 17,
+              "actor": 0,
+              "skillId": "sk-3778",
+              "branch": "post"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "a25f5c1bd03c0cd54c4b24e875a2fba1ea0ce17c2f30921b86361e4211d6d6ba",
+              "staleAfter": "a25f5c1bd03c0cd54c4b24e875a2fba1ea0ce17c2f30921b86361e4211d6d6ba",
+              "revision": 50,
+              "seq": 109,
+              "actor": 0,
+              "skillId": "sk-3777",
+              "branch": "prevent"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "6d2f7c68e64d073a65e6c2ccc06470aa96cf24b4b3c13c3410e581a73efb5adf",
+              "staleAfter": "6d2f7c68e64d073a65e6c2ccc06470aa96cf24b4b3c13c3410e581a73efb5adf",
+              "revision": 66,
+              "seq": 139,
+              "actor": 0,
+              "skillId": "sk-3777",
+              "branch": "prevent"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "22243e84d4ed4744e64b6de5b8df6e111a7755435279f80fcd758f1dcdc56c92",
+              "staleAfter": "22243e84d4ed4744e64b6de5b8df6e111a7755435279f80fcd758f1dcdc56c92",
+              "revision": 121,
+              "seq": 277,
+              "actor": 0,
+              "skillId": "sk-3777",
+              "branch": "prevent"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "6ff0674beb143d0e20fb184a9f9d5a418d8e598cd48c7ef61aa480409e543c9b",
+              "staleAfter": "6ff0674beb143d0e20fb184a9f9d5a418d8e598cd48c7ef61aa480409e543c9b",
+              "revision": 190,
+              "seq": 434,
+              "actor": 0,
+              "skillId": "sk-3778",
+              "branch": "claim"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "52455dca3f401c2ef697e8f105ab0aecb250cff6dfa93d4d9ca4f7789e2b3bc7",
+              "staleAfter": "52455dca3f401c2ef697e8f105ab0aecb250cff6dfa93d4d9ca4f7789e2b3bc7",
+              "revision": 192,
+              "seq": 439,
+              "actor": 0,
+              "skillId": "sk-3778",
+              "branch": "recover"
+            }
+          ]
+        }
+      ],
+      "playback": "pending",
+      "traceInterpretation": "仅公开技能事件、存档和轨迹摘要。stale 为发动前提交过期指令的存档摘要。拒绝语义反例另见逐技能测试。"
+    },
+    "ranked": {
+      "applicable": false,
+      "reason": "当季名单未列经典版杜畿。其他赛季另核。",
+      "source": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+      "independentReview": "pending"
+    }
+  },
+  "limitations": [
+    "杜畿先死亡、与其他附牌系统混用和伤害连环的复合裁定待核。私看与公开触发分开，正式游戏尚待接线复核。",
+    "未正式接入，立绘与语音授权、成稿、播放、独立复核待办。非目标模式暂缓。",
+    "正式集成、独立复核、立绘和声音授权及真实播放未通过。非目标模式暂缓。"
+  ]
+}
