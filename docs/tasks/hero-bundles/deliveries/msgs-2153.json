@@ -1,0 +1,210 @@
+{
+  "unit_key": "msgs-2153",
+  "owner": "H4",
+  "batch": "C26",
+  "claim": "d6d3c12476de60946b4595b7412dca379847bacf",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "versionKey": "msgs-2153-classic",
+  "name": "界荀彧",
+  "version": "经典",
+  "sex": "男",
+  "faction": "魏",
+  "hp": 3,
+  "maxHp": 3,
+  "source": "https://wiki.biligame.com/msgs/index.php?title=界荀彧&oldid=34070",
+  "revision": 34070,
+  "modesOnPage": [
+    "身份",
+    "国战",
+    "欢乐"
+  ],
+  "ranked": {
+    "eligible": false,
+    "season": "S12",
+    "source": "https://www.sanguosha.cn/index.php/pc/news-detail-2438.html",
+    "verifiedFrom": "完整260人图和体验名单；基将不作界将资格",
+    "implemented": false
+  },
+  "history": "荀彧字文若，颍川人。东汉末参与曹操军政谋划，举荐人才，并在征战期间承担后方政务。他的声望与对朝政的关切始终相连。",
+  "historySource": "三国志·魏书·荀彧传（卷十）",
+  "skills": [
+    {
+      "skillId": "sk-4658",
+      "title": "驱虎",
+      "source": "https://wiki.biligame.com/msgs/驱虎/界荀彧",
+      "revision": null,
+      "rule": "出牌阶段限一次，与体力值较高且能拼点的另一角色拼点；赢则令其伤害其攻击范围内另一角色；未赢则由其伤害自己。"
+    },
+    {
+      "skillId": "sk-4660",
+      "title": "节命",
+      "source": "https://wiki.biligame.com/msgs/节命/界荀彧",
+      "revision": 20702,
+      "rule": "每实际受到一点伤害，可选一名存活者（可自己）摸两张；其摸牌后手牌量低于体力上限，荀彧再摸一张。"
+    }
+  ],
+  "module": "engine/abilities/h4-c26.ts",
+  "test": "tests/h4-c26.test.ts",
+  "lean": "formal/OpenSha/H4C26.lean",
+  "rules": "独立确定性能力，身份候选在单独交接补丁；正式接入和实机验收未完成",
+  "integration": false,
+  "approved": false,
+  "source_verified": "待独立复核",
+  "portrait_accepted": "待核",
+  "voice_accepted": "待核",
+  "skills_accepted": "待独立复核",
+  "art": {
+    "reference": "界荀彧经典原画",
+    "artist": "青岛磐蒲",
+    "source": "https://wiki.biligame.com/msgs/index.php?title=界荀彧&oldid=34070",
+    "referenceSha256": null,
+    "status": "图鉴标注已记录，未取图、转绘或发布；改编与分发权待确认"
+  },
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-2153-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2153-classic-intro-base",
+      "subtitle": "政理人和，先筹其本。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "首次公开入场"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2153-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2153-classic-death-base",
+      "subtitle": "此身虽尽，愿诸事有继。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "公开死亡"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2153-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2153-classic-win-base",
+      "subtitle": "诸位同心，方有今日。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "终局胜"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2153-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2153-classic-loss-base",
+      "subtitle": "此局失策，当自省之。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "终局败"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2153-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2153-classic-draw-base",
+      "subtitle": "大势未定，宜守其节。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "终局和"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2153-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "win",
+        "skillId": "sk-4658"
+      },
+      "workOrder": "msgs-2153-classic-4658-win",
+      "subtitle": "借彼之势，解我之围。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "拼点获胜（随后进入受伤者选择）"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2153-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "not-win",
+        "skillId": "sk-4658"
+      },
+      "workOrder": "msgs-2153-classic-4658-not-win",
+      "subtitle": "此策未成，由我承担。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "拼点未赢并触发反向伤害"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2153-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "draw",
+        "skillId": "sk-4660"
+      },
+      "workOrder": "msgs-2153-classic-4660-draw",
+      "subtitle": "同心共济，尚有余资。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "选定角色实际摸牌"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2153-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "bonus",
+        "skillId": "sk-4660"
+      },
+      "workOrder": "msgs-2153-classic-4660-bonus",
+      "subtitle": "余力在我，可继前策。",
+      "take": 1,
+      "approved": false,
+      "audio": null,
+      "sha256": null,
+      "trigger": "目标摸牌后未达体力上限，额外摸牌"
+    }
+  ],
+  "blockers": [
+    "图片及语音权利未确认；无实际立绘、配音、播放验收",
+    "正式接入 I/I2，原生 UI、排位、整局验收与独立签收尚未完成",
+    "空技能页修订号需独立核验；武将图鉴版本已固定"
+  ]
+}
