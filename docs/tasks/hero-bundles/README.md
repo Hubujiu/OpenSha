@@ -105,3 +105,5 @@ H1 [#22](https://github.com/Hubujiu/OpenSha/pull/22) 与 H2 [#21](https://github
 H1 第二批 [#25](https://github.com/Hubujiu/OpenSha/pull/25) 已完成独立技能与私人候选阶段，15 项技能、23 项定向测试、5 版候选；音频保存许可、分层精修、改编分发权及正式接入均未完成。I [#24](https://github.com/Hubujiu/OpenSha/pull/24) 王濬经典已打通试点身份局，仍缺正式音画与 Windows 原生验收。集成线继续裴秀及首批余项。
 
 按 #19 固定表与协调账本复核以下 5 个完整单版本页面组，参考文件已核，原会话未开画，现释放到 H1 第三批：缘檀石槐 `msgs-16520-classic`、缘高顺 `msgs-16607-classic`、友崔钧 `msgs-14380-classic`、友石韬 `msgs-14386-classic`、疑刘备 `msgs-16749-classic`。分支 `codex/hero-bundle-h1-batch-03`。累计 21 新认领（6 首批、10 第二批、5 第三批），635 未释放，354 保留。已有成果不重复；声音许可或素材授权不明独立记录，对仍可开发的规则与背景继续工作。未经批准不得合 main 或部署。
+
+H2 第二批 [#26](https://github.com/Hubujiu/OpenSha/pull/26) 完成 15 项独立技能及衍生技、23 项定向测试、5 版私下候选，GitHub CI 616/616 通过；未接入整局，录音许可、素材分层与授权未完成。以下 5 个完整单版本页面组经同一 #19 交接表和最新账本核对释放至 H2 第三批：界伊籍 `msgs-2569-classic`、界诸葛亮 `msgs-440-classic`、界卧龙诸葛 `msgs-1107-classic`、界庞统 `msgs-1786-classic`、界诸葛瞻 `msgs-17491-classic`。分支 `codex/hero-bundle-h2-batch-03`。截至此批，26 新认领（6 首批、10 第二批、10 第三批），630 未释放，354 保留。继续按独立程序、私人美术和正式接入分别记录，禁止抢改 UI、自动合 main 或部署。
