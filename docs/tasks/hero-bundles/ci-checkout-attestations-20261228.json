@@ -1,6 +1,6 @@
 {
   "schema": "opensha-ci-checkout-tree-attestations/1",
-  "checkedAt": "2026-12-28T01:02:00+08:00",
+  "checkedAt": "2026-12-28T01:12:00+08:00",
   "method": "Actual GitHub Actions checkout logs read by job ID, each exact tested synthetic merge commit and PR head fetched using Git data commit GET, compare tree SHA; no actual main merge. The result pertains to the tested exact source tree and stated job only; no whole-hero approvals, media rights or live dispatch.",
   "receipts": [
     {
@@ -86,6 +86,18 @@
       "job": 161228033800,
       "conclusion": "success",
       "scope": "832/832, code77.7s and proof331.5s; two hero cumulative identity candidate; not formal whole-hero acceptance"
+    },
+    {
+      "pr": "89",
+      "head": "29fdc40e3cd7c823f2c05cb726b9da034c3665c8",
+      "checkout": "fbadaf345c1abf7785c6ac807f34feecd1293caf",
+      "headTree": "45a3aed85e5c5e9925291a040ecc12cd2fe14acb",
+      "checkoutTree": "45a3aed85e5c5e9925291a040ecc12cd2fe14acb",
+      "equal": true,
+      "run": 52142231167,
+      "job": 161233624780,
+      "conclusion": "success",
+      "scope": "829/829, code65.9s and proof289.6s; historical 2021 S1 Mi Zhu independent cumulative ranked candidate, not current ranked qualification or whole-hero acceptance"
     }
   ]
 }
