@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: fe55ed28bd06d9c0cce9675e79f0752c2bb3f0ae
+          ref: 2e22d702949ec6160863bf3fb2c8e2f73ffe888e
           persist-credentials: false
           fetch-depth: 1
           sparse-checkout: |
@@ -34,7 +34,9 @@ jobs:
         run: node tools/compare-preflight/real-qian.mjs --host-only
       - name: Fixed actual same-window other-source damage
         run: node tools/compare-preflight/real-qian.mjs --host-only --foreign-fixed
-      - name: Actual Zhenfu grant, cancel, no loss and shield absorption search
-        run: node tools/compare-preflight/real-qian.mjs --host-only --shield-probe
+      - name: Fixed actual Zhenfu grant, cancel, no loss and shield absorption
+        run: node tools/compare-preflight/real-qian.mjs --host-only --shield-fixed
+      - name: Actual other-actor discard within Qian own turn
+        run: node tools/compare-preflight/real-qian.mjs --host-only --probe-take-loss
       - name: Source unchanged
         run: git diff --exit-code HEAD
