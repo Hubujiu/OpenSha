@@ -80,14 +80,15 @@ const jizhiRule={id:2,point:"使用时",bindTo:{general:{name:"黄月英"}},orde
  body:{ask:{yes:{seq:{first:{act:{effect:"announce"}},rest:{act:{effect:{draw:{who:"owner",n:1}}}}}},no:"skip"}}};
 export function delayedZuodingOK(s:Frame,t:Frame,c:Command,w:Frame["pilot"]["zhongChecked"][number]):boolean{
  const z=src(w),key={owner:z.source,id:2},event={point:"使用时",actor:z.source,target:null,name:catalog[z.card]?.[0],family:"锦囊",amount:0,card:z.card};
- if(z.token+1!==c.stamp||s.prompt!==2||s.count!==2||c.kind!==0||c.choice!==0||c.actor!==z.source||s.actor!==z.source||s.owner!==z.source||
+ if(z.token+1!==c.stamp||s.prompt!==2||s.count!==2||c.kind!==0||(c.choice!==0&&c.choice!==1)||c.actor!==z.source||s.actor!==z.source||s.owner!==z.source||
     s.people[z.source]?.general!=="黄月英"||catalog[z.card]?.[1]!==1||catalog[z.card]?.[2]!==0||
     z.turn!==s.turn||t.turn!==s.turn||s.phase!==3||t.phase!==3||t.owner!==z.source||t.ticks.length||
     !s.resolving.includes(z.card)||!t.resolving.includes(z.card)||!eq(s.pilot.zhongSources,[z])||
     !eq(t.pilot.zhongConsumed,[z])||t.pilot.zhongQueued.length||t.pilot.zhongChecked.length!==1||!w.offered||
     t.people.some(p=>p.changes.length)||t.pilot.zhongDamage.length||w.at!==0||w.damageCount!==0||w.vitals.some(n=>n!==0)||
-    w.moveCount!==1||s.draw.length===0||t.transfers.length!==1||
-    !eq(t.transfers[0],{id:s.draw.at(-1),src:0,dst:3+4*z.source,bottom:false})||
+    s.draw.length===0||
+    (c.choice===0?(w.moveCount!==1||t.transfers.length!==1||!eq(t.transfers[0],{id:s.draw.at(-1),src:0,dst:3+4*z.source,bottom:false})):
+      (w.moveCount!==0||t.transfers.length!==0))||
     !s.book.some(r=>r.id===2&&struct(r,jizhiRule)))return false;
  const before=s.journal,after=t.journal,begin=before[0];
  if(before.length!==3||typeof begin!=="object"||!begin||!("begin" in begin)||!struct(begin.begin.event,event)||
@@ -95,6 +96,8 @@ export function delayedZuodingOK(s:Frame,t:Frame,c:Command,w:Frame["pilot"]["zho
       {step:{label:{automatic:{note:{entered:{key}}}}}}]))return false;
  const note=(n:unknown)=>({step:{label:{automatic:{note:n}}}});
  const isOutput=(x:unknown)=>!!x&&typeof x==="object"&&"output" in x;
+ if(c.choice===1)return after.length===4&&struct(after[0],{step:{label:{answer:{key,yes:false}}}})&&
+   struct(after[1],note({returned:{key}}))&&struct(after[2],note({closed:{event}}))&&after[3]==="finish";
  return after.length===8&&struct(after[0],{step:{label:{answer:{key,yes:true}}}})&&
    struct(after[1],note({execute:{key,effect:"announce"}}))&&isOutput(after[2])&&
    struct(after[3],note({execute:{key,effect:{draw:{who:"owner",n:1}}}}))&&isOutput(after[4])&&
