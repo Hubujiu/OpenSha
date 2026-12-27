@@ -1,0 +1,54 @@
+name: OpenSha production coordination smoke (read-only)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tools/hero-*/**'
+      - '.github/workflows/production-coordination-smoke.yml'
+permissions:
+  contents: read
+concurrency:
+  group: production-coordination-smoke-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  guarded-smoke:
+    if: github.event.pull_request.head.ref == 'codex/hero-production-smoke-guarded' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      OPENSHA_DISPATCH_GATE_ROOT: ${{ github.workspace }}
+      PR_HEAD: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Verify exact candidate and fixed public Git inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --exit-code "$PR_HEAD" HEAD
+          for pin in 09523af7da093e94d98c7906faf096faf236aa09 4d5a7f8818a6e0cbc9510f2f4c5373bc1a039a8f cf89f7466c3b8e28fa99640d2edabdfc5f427911 a75f45a15aa17ef1f2d25caf551b1ffe9936a247 db19e60af40047411d97326def23c0fc7cbc59af 5ef88e2beca6aa18fc5aafda52b66f092a15cf87 91ee298c75a7d6769b3ffd4b39b25ae726be7ac0 2cb5ddf92620842e34056e3e144a3e3e1fdb9c07 256b495a24452823b34425c40dd9498a6971a438 e52a80e8efdd6b08863b797d9cb1f53a7e0da6cb 06e747d2a0147687b517e815e3ddcbd3bf3a12af; do
+            if ! git cat-file -e "$pin^{commit}"; then git fetch --no-tags origin "$pin"; fi
+            git cat-file -e "$pin^{commit}"
+          done
+          printf 'Verified candidate head: %s\n' "$PR_HEAD"
+      - name: Run guarded executor and production smoke (offline simulation)
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --test --test-concurrency=1 tools/hero-dispatch-executor/guard.test.mjs tools/hero-dispatch-executor/index.test.mjs tools/hero-dispatch-executor/real.test.mjs tools/hero-production-smoke/stage2.test.mjs
+          node tools/hero-production-smoke/stage2.mjs > "$RUNNER_TEMP/guarded-stage2.json"
+          sha256sum "$RUNNER_TEMP/guarded-stage2.json"
+          git diff --exit-code HEAD
+      - name: Save simulated result only
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: read-only-guarded-stage2
+          path: ${{ runner.temp }}/guarded-stage2.json
+          if-no-files-found: error
+          retention-days: 7
