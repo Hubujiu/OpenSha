@@ -1,4 +1,4 @@
-import OpenSha.Physical
+import OpenSha.Conversions
 import Lean.Data.Json
 
 namespace OpenSha.Status
@@ -16,48 +16,48 @@ structure Change where
 
 def cleared : Flags := ⟨false,false,0⟩
 
-/-- Status effects of the identity pack. Chain requires a real chain card
+/-- Status effects of the identity pack. Chain requires an authorized chain face
 in processing. Propagation consumes a link for fire or thunder. The generic
 fixture's free flip command is not an identity card. -/
-def step (active : List Nat) (s : Flags) (m : Change) : Option Flags :=
+def step (rs : List Conversions.Receipt) (active : List Nat) (s : Flags) (m : Change) : Option Flags :=
   let v := m.value
-  if m.kind = 0 ∧ v ∈ active ∧ Deck.face v = "铁索连环" then some {s with linked := !s.linked}
+  if m.kind = 0 ∧ v ∈ active ∧ Conversions.recognizes rs v "铁索连环" = true then some {s with linked := !s.linked}
   else if m.kind = 1 ∧ s.linked = true ∧ (v = 1 ∨ v = 2) then some {s with linked := false}
   else if m.kind = 2 ∧ s.faceDown = true ∧ v = 0 then some {s with faceDown := false}
   else if m.kind = 3 ∧ 0 < v ∧ v ≤ s.shield then some {s with shield := s.shield - v}
   else none
 
-def run (active : List Nat) : Flags → List Change → Option Flags
+def run (rs : List Conversions.Receipt) (active : List Nat) : Flags → List Change → Option Flags
   | s, [] => some s
-  | s, m :: ms => (step active s m).bind (fun t => run active t ms)
+  | s, m :: ms => (step rs active s m).bind (fun t => run rs active t ms)
 
 def final (life : Nat) (s : Flags) : Flags := if life = 2 then cleared else s
 
-theorem chain_iff (s t : Flags) (cards : List Nat) (id : Nat) :
-    step cards s ⟨0,id⟩ = some t ↔ id ∈ cards ∧ Deck.face id = "铁索连环" ∧
+theorem chain_iff (rs : List Conversions.Receipt) (s t : Flags) (cards : List Nat) (id : Nat) :
+    step rs cards s ⟨0,id⟩ = some t ↔ id ∈ cards ∧ Conversions.recognizes rs id "铁索连环" = true ∧
     t = {s with linked := !s.linked} := by
   simp [step, and_assoc] <;> exact fun _ _ => eq_comm
 
-theorem elemental_iff (s t : Flags) (cards : List Nat) (nature : Nat) :
-    step cards s ⟨1,nature⟩ = some t ↔ s.linked = true ∧ (nature = 1 ∨ nature = 2) ∧
+theorem elemental_iff (rs : List Conversions.Receipt) (s t : Flags) (cards : List Nat) (nature : Nat) :
+    step rs cards s ⟨1,nature⟩ = some t ↔ s.linked = true ∧ (nature = 1 ∨ nature = 2) ∧
     t = {s with linked := false} := by
   simp [step,and_assoc] <;> exact fun _ _ => eq_comm
 
-theorem no_normal_spread (s : Flags) (cards : List Nat) :
-    step cards s ⟨1,0⟩ = none := by simp [step]
+theorem no_normal_spread (rs : List Conversions.Receipt) (s : Flags) (cards : List Nat) :
+    step rs cards s ⟨1,0⟩ = none := by simp [step]
 
-theorem no_second_release {s t : Flags} {cards : List Nat} {a : Nat}
-    (h : step cards s ⟨1,a⟩ = some t) (b : Nat) : step cards t ⟨1,b⟩ = none := by
-  have eq := ((elemental_iff _ _ _ _).mp h).2.2
+theorem no_second_release {rs : List Conversions.Receipt} {s t : Flags} {cards : List Nat} {a : Nat}
+    (h : step rs cards s ⟨1,a⟩ = some t) (b : Nat) : step rs cards t ⟨1,b⟩ = none := by
+  have eq := ((elemental_iff _ _ _ _ _).mp h).2.2
   simp [step,eq]
 
-theorem shield_nonincreasing {s t : Flags} {cards : List Nat} {ms : List Change}
-    (ok : run cards s ms = some t) : t.shield ≤ s.shield := by
+theorem shield_nonincreasing {rs : List Conversions.Receipt} {s t : Flags} {cards : List Nat} {ms : List Change}
+    (ok : run rs cards s ms = some t) : t.shield ≤ s.shield := by
   induction ms generalizing s with
   | nil => simp [run] at ok; subst t; omega
   | cons m ms ih =>
     rw [run] at ok
-    cases h : step cards s m with
+    cases h : step rs cards s m with
     | none => simp [h] at ok
     | some u =>
       have sub := ih (s:=u) (by simpa [h] using ok)

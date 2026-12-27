@@ -75,6 +75,10 @@ $$
 | 嵌套响应 | [Windows](OpenSha/Windows.lean) 检查响应顺序、无重复询问、反制牌在处理区和奇偶性。[Frame.responding_to_inner](OpenSha/State.lean) 要求当前响应与最内层窗口一致。[Flow](OpenSha/Flow.lean) 证明一次无新伤害插入的救援过程有递减量 | [windows](../engine/windows.ts)、[responses](../engine/responses.ts) |
 | 规则生成 | [VM](OpenSha/VM.lean) 的 `compile_correct` 证明表达式编译保持求值结果。[Logic](OpenSha/Logic.lean) 的 `Test.correct`、`wire_correct` 覆盖条件和指令编码。[Export](OpenSha/Export.lean) 输出规则、阶段和牌表 | [generated](../engine/generated.ts)、[vm](../engine/vm.ts) |
 
+### 无界面技能实验
+
+[Laboratory](OpenSha/Laboratory.lean) 额外检查实验阵容的技能记录。[Injury](OpenSha/Injury.lean) 将实际伤害与各座位体力流水对账，区分已支付、等待处理和已结算的伤害。[Strategy](OpenSha/Strategy.lean)、[Rage](OpenSha/Rage.lean)、[Endurance](OpenSha/Endurance.lean) 和 [Seizure](OpenSha/Seizure.lean) 分别检查军略、暴怒、忍与额外回合、借技和装备栏恢复。各项假设和复现命令见[四名神将的技能实验](../docs/extra-skills.md)。
+
 ## 如何复验
 
 从项目根目录执行
@@ -98,7 +102,7 @@ lake env lean Audit.lean
 
 ### 两种输入格式
 
-- 本地 v2 存档包括版本、种子、模式编号、可执行配置标识和操作。使用 `node tools/verify.mjs --save FILE`，自定义包追加 `--pack FILE`。
+- 本地 v3 存档包括版本、种子、模式编号、可执行配置标识和操作。使用 `node tools/verify.mjs --save FILE`，自定义包追加 `--pack FILE`。
 - 原生工具读取扩展回放，每行一个含 `initial` 和 `moves` 的 JSON 对象。每条记录含 `action` 与候选局面 `next`。完整字段由 [Frame](OpenSha/State.lean) 和 [Command](OpenSha/Intent.lean) 定义。回放会暴露整副牌的顺序、隐藏身份和手牌，只供本地调试。
 
 在 `formal` 目录下，Windows 可直接执行

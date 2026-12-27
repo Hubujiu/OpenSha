@@ -15,6 +15,28 @@ theorem library_persistent {s t : Frame} {es : List Entry} (ok : replay s es = s
       exact (ih ok).trans ((accepts_iff _ _).mp step).extensions.1
     · cases ok
 
+/-- A receipt cannot appear spontaneously in an accepted history.
+    There is an actual authorized use or response with a single cost,
+    even if several prompts have intervened since it was submitted. -/
+theorem receipt_origin {s t : Frame} {es : List Entry} {r : Conversions.Receipt}
+    (ok : replay s es = some t) (live : r ∈ t.receipts) :
+    r ∈ s.receipts ∨ ∃ e ∈ es, ∃ atFrame : Frame, accepts atFrame e = true ∧
+      e.action.costs = [r.id] ∧ (e.action.kind = 2 ∨ e.action.kind = 6) ∧
+      e.action.name ≠ "" ∧ r.kind = Conversions.code e.action.name := by
+  induction es generalizing s with
+  | nil => cases ok; exact .inl live
+  | cons e es ih =>
+    rw [replay] at ok
+    split at ok
+    · rename_i step
+      rcases ih ok with first|⟨entry,h,w⟩
+      · rw [((accepts_iff _ _).mp step).converts] at first
+        rcases Conversions.origin first with prev|issued
+        · exact .inl prev
+        · exact .inr ⟨e,List.mem_cons_self,s,step,Conversions.single_cost issued.1⟩
+      · exact .inr ⟨entry,List.mem_cons_of_mem _ h,w⟩
+    · cases ok
+
 theorem used_stays_used {s t : Frame} {es : List Entry} (safe : s.Safe)
     (ok : replay s es = some t) (turn : s.turn = t.turn)
     {name : String} (active : name.startsWith "rule#") (used : name ∈ s.flags) :

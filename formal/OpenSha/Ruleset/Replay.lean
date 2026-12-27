@@ -71,6 +71,7 @@ structure Call where
   outside : Bool
   parent : Stack
   required : Option View
+  notice : Option Signal
 
 structure State where
   calls : List Call := []
@@ -111,23 +112,53 @@ def askQuery (b : Library) (v : View) (e : Signal) (lo hi : Int) : Int :=
   Modifiers.query b (pool b v.people.length) v e ⟨lo,hi⟩ e.amount
 
 def domain (cards : Nat) (point : String) (lo hi : Int) :=
-  (point == "@distance" && lo == 1 && hi == 65535) ||
-  (point == "@damage" && lo == 0 && hi == 255) ||
-  (point == "@target" && lo == 0 && hi == 1) ||
+  ((point == "@attackDistance" || point == "@distance" || point == "@reach" || point == "@handLimit") && lo == 1 && hi == 65535) ||
+  ((point == "@maxCharge" || point == "@damage" || point == "@aiOrder" || point == "@aiValue" || point == "@aiUseful") &&
+    lo == 0 && hi == 255) ||
+  (point == "@cardName" && lo == 0 && hi == 21) ||
+  (point == "@nature" && lo == 0 && hi == 2) ||
+  (gates.contains point && lo == 0 && hi == 1) ||
+  (point == "@suit" && lo == 0 && hi == 3) ||
+  (point == "@rank" && lo == 1 && hi == 13) ||
+  (point == "@cardUsable" && lo == 0 && hi == 65535) ||
+  (point == "@selectTarget" && lo == 1 && hi == 3) ||
   (point == "@drawCount" && lo == 0 && hi == cards)
 
 def resumeCall (s : State) (v : View) : Option State :=
   match s.calls with
-  | c :: cs => if c.outside && c.cursor.work.state.view == v && (c.required.isNone || c.required == some v) then
+  | c :: cs => if c.outside && c.notice.isNone && c.cursor.work.state.view == v && (c.required.isNone || c.required == some v) then
       some {s with calls := {c with outside := false,required := none} :: cs}
     else none
   | [] => none
+
+/-- An exact draw, judgement claim or heal may have one post-effect
+window. Its *input* must already equal the verified primitive result.
+Only that window's final state may be returned to the suspended caller. -/
+def callback (s : State) (v : View) (e : Signal) : Bool :=
+  match s.calls with
+  | c :: _ => c.outside && c.required == some v && c.notice == some e
+  | [] => false
+
+theorem callback_exact {c : Call} {cs : List Call} {st : Stack} {v : View} {e : Signal}
+    (ok : callback ⟨c :: cs,st⟩ v e) :
+    c.outside = true ∧ c.required = some v ∧ c.notice = some e := by
+  simpa [callback,and_assoc] using ok
+
+def deliver (v : View) : List Call → List Call
+  | [] => []
+  | c :: cs => if c.notice.isSome then {c with required := some v, notice := none} :: cs else c :: cs
+
+theorem one_delivery {c : Call} {cs : List Call} {st : Stack} {v t : View} {e : Signal}
+    (ok : callback ⟨c :: cs,st⟩ v e) :
+    deliver t (c :: cs) = {c with required := some t, notice := none} :: cs ∧
+    ∀ x y, callback ⟨deliver t (c :: cs),st⟩ x y = false := by
+  simp [deliver,(callback_exact ok).2.2,callback]
 
 def endCall (s : State) : Option State :=
   match s.calls with
   | c :: cs =>
     match c.cursor.work with
-    | .done _ => if !c.outside && s.stack == c.parent then some {s with calls := cs} else none
+    | .done _ => if !c.outside && s.stack == c.parent then some {s with calls := deliver c.cursor.work.state.view cs} else none
     | _ => none
   | [] => none
 
@@ -135,6 +166,25 @@ def expected (v : View) (st : Stack) (l : Label) : Option View :=
   match st,l with
   | .active _ :: .pending e _ :: _, .automatic (.execute k op) => Transfer.exactResult v e k op
   | _, _ => none
+
+def notice (b : Library) (v : View) (st : Stack) (l : Label) (result : Option View) :
+    Option Signal := do
+  let t ← result
+  let (.active _ :: .pending e _ :: _) := st | none
+  let .automatic (.execute k op) := l | none
+  let (w,point) ← match op with
+    | .draw w _ | .takeJudgement w => some (w,"获得牌后")
+    | .heal w _ => some (w,"回复体力后")
+    | .loseHp w _ => some (w,"体力流失后")
+    | _ => none
+  let i ← w.resolve v e k
+  let old ← v.people[i]?
+  let next ← t.people[i]?
+  let amount := if point = "回复体力后" then (next.hp - old.hp).toNat
+    else if point = "体力流失后" then (old.hp - next.hp).toNat else next.hand - old.hand
+  if 0 < amount && b.any (fun r => r.point == point) then
+    some ⟨point,i,none,"","",amount,none⟩
+  else none
 
 theorem simple_result {v : View} {c : Call} {cs : List Call} {st : Stack} {out : State}
     {observed : View} (expectedResult : c.required = some v)
@@ -146,24 +196,26 @@ theorem no_interruption {v : View} {c : Call} {cs : List Call} {st : Stack}
     (result : c.required = some v) : (State.mk (c :: cs) st).atHost = false := by
   simp [State.atHost,result]
 
-def advance (s : State) (l : Label) : Option (List Call) :=
+def advance (b : Library) (s : State) (l : Label) : Option (List Call) :=
   match s.calls with
   | [] => none
   | c :: cs =>
     if c.outside then none else
-      (acceptLabel c.cursor l).map fun d => ⟨d,startsNative l,c.parent,expected c.cursor.work.state.view s.stack l⟩ :: cs
+      let v := c.cursor.work.state.view
+      let req := expected v s.stack l
+      (acceptLabel c.cursor l).map fun d => ⟨d,startsNative l,c.parent,req,notice b v s.stack l req⟩ :: cs
 
 def change (b : Library) (seats cards : Nat) (s : State)
     (o : Observation) (tail : List Observation) : Option State :=
   match o with
   | .begin v e =>
-    if s.atHost && v.people.length == seats && timings.contains e.point &&
+    if (s.atHost || callback s v e) && v.people.length == seats && timings.contains e.point &&
         b.any (fun r => r.point == e.point) then
       let p := dispatch reader b (available b s.stack seats) e ⟨v,tail⟩
-      some {s with calls := ⟨⟨0,p⟩,false,s.stack,none⟩ :: s.calls}
+      some {s with calls := ⟨⟨0,p⟩,false,s.stack,none,none⟩ :: s.calls}
     else none
   | .step l => do
-    let cs ← advance s l
+    let cs ← advance b s l
     let st ← scanOne b s.stack l
     return ⟨cs,st⟩
   | .output v => if v.people.length == seats then resumeCall s v else none
@@ -204,7 +256,7 @@ theorem change_scan {b : Library} {n m : Nat} {s t : State} {x : Observation}
     scan b s.stack (label x).toList = some t.stack := by
   cases x with
   | step l =>
-    obtain ⟨cs,_,st,h,eq⟩ := (show ∃ cs, advance s l = some cs ∧
+    obtain ⟨cs,_,st,h,eq⟩ := (show ∃ cs, advance b s l = some cs ∧
         ∃ st, scanOne b s.stack l = some st ∧ (⟨cs,st⟩ : State) = t by
       simpa [change,Option.bind_eq_some] using ok)
     subst t

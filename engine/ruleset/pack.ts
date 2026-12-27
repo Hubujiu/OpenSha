@@ -1,5 +1,6 @@
 import type { Card, Scenario, Suit } from "../cards.ts";
-import { basePack, ruleQueries, ruleTimings } from "../generated.ts";
+import { aliases, basePack, roster, ruleGates, ruleQueries, ruleTimings } from "../generated.ts";
+import { planFor } from "../contest/types.ts";
 import type { Binding, Caption, Edit, Guard, Operation, Pack, Program, Rule } from "./language.ts";
 
 type Fields = Record<string, unknown>;
@@ -37,22 +38,22 @@ function who(w:unknown, layer?:number) {
   }
   const [op,d] = tag(w);
   if (op === "seat") { integer(fields(d,"index").index,0,65535); return; }
-  if (layer == null || layer > 2 || op !== layers[layer]) fail("binding layer");
+  if (layer == null || layer > 2 || (op !== layers[layer] && !(layer===0 && op==="skill"))) fail("binding layer");
   text(fields(d,"name").name);
 }
 function guard(x:unknown) {
   if (x === "plainTurn") return;
   const [g,data] = tag(x);
-  if (["living","injured","linked","faceDown","isActor","isTurn","isTarget"].includes(g)) {
+  if (["living","injured","linked","faceDown","takesPart","isActor","isTurn","isTarget"].includes(g)) {
     who(fields(data,"who").who);
   } else if (g === "hpAtMost" || g === "handAtLeast") {
     const d = fields(data,"n who");
     who(d.who); integer(d.n,g === "hpAtMost" ? -65535 : 0,65535);
-  } else if (g === "equipped") {
+  } else if (g === "equipped" || g === "hasSkill") {
     const d = fields(data,"name who");
     who(d.who); text(d.name);
   } else if (g === "isCard" || g === "family") text(fields(data,"name").name);
-  else if (["turnIs","amountAtLeast","marked"].includes(g)) integer(fields(data,"n").n);
+  else if (["turnIs","amountAtLeast","marked","unmarked"].includes(g)) integer(fields(data,"n").n);
   else fail("predicate " + g);
 }
 function operation(x:unknown, point:string, id:number) {
@@ -60,7 +61,7 @@ function operation(x:unknown, point:string, id:number) {
   const [op,data] = tag(x);
   if (op === "mark") { if (integer(fields(data,"n").n) !== id) fail("foreign marker"); return; }
   // The mandatory discard boundary must not yield or change the hand/HP.
-  if (point === "discard") fail("discard effect");
+  if (point === "discard" || point === "出牌阶段结束时") fail("discard effect");
   if (["draw","heal","loseHp","loseMaxHp","damage"].includes(op)) {
     const d = fields(data,op === "damage" ? "element n who" : "n who");
     who(d.who); integer(d.n,1,255);
@@ -79,7 +80,7 @@ function body(x:unknown, point:string, id:number, depth=1): number {
     const d = fields(data,"first rest");
     return 1 + body(d.first,point,id,depth+1) + body(d.rest,point,id,depth+1);
   }
-  if (op === "branch" || op === "ask" && point !== "discard") {
+  if (op === "branch" || op === "ask" && point !== "discard" && point !== "出牌阶段结束时") {
     const d = fields(data,op === "branch" ? "no test yes" : "no yes");
     if (op === "branch") guard(d.test);
     return 1 + body(d.yes,point,id,depth+1) + body(d.no,point,id,depth+1);
@@ -92,14 +93,19 @@ function checkRule(x:unknown): number {
   who(r.bindTo,integer(p.layer,0,3));
   integer(p.priority,-65535,65535);
   if (typeof p.later !== "boolean") fail("later");
-  for (const g of list(r.requireAll,32)) guard(g);
+  for (const g of list(r.requireAll,32)) {
+    guard(g);
+    if(["@handLimit","@ignoredHand","@discardable"].includes(String(r.point)) && g!=="plainTurn" &&
+        ["handAtLeast","marked","unmarked"].includes(tag(g)[0]))fail("unstable discard limit");
+  }
   const point = text(r.point,1,87);
   if (r.replace !== null) {
     if (!ruleQueries.some(q=>q === point) || p.later || r.body !== "skip") fail("modifier context");
     const [op,data] = tag(r.replace);
     const n = integer(fields(data,"n").n,-65535,65535);
     if (!["set","add","fix","floor","ceiling"].includes(op) ||
-        point === "@target" && (!["set","fix"].includes(op) || (n !== 0 && n !== 1))) fail("modifier");
+        point==="@cardName" && (!["set","fix"].includes(op) || n<0 || n>aliases.length) ||
+        ruleGates.some(g=>g===point) && (!["set","fix"].includes(op) || (n !== 0 && n !== 1))) fail("modifier");
   } else {
     if (point.startsWith("signal/")) text(point.slice(7));
     else if (!ruleTimings.some(t=>t === point)) fail("timing " + point);
@@ -115,6 +121,21 @@ function lock(x:unknown) {
 }
 const installed = new WeakSet<object>();
 export const isInstalled = (rules:object) => installed.has(rules);
+const immutable = new WeakSet<Scenario>();
+/** Opt in only for data created here or by a built-in scenario factory.
+ * A shallow Object.freeze on caller-owned options is not enough. */
+export function sealScenario<T extends Scenario>(s:T):T {
+  const visit=(value:unknown)=>{
+    if (!value || typeof value !== "object" || sealed.has(value)) return;
+    for(const child of Object.values(value)) visit(child);
+    Object.freeze(value);
+    sealed.add(value);
+  };
+  visit(s);
+  immutable.add(s);
+  return s;
+}
+const sealed = new WeakSet<object>();
 function validate(x:unknown): Pack {
   const p = fields(x,"labels rules version");
   if (p.version !== 1) fail("schema");
@@ -171,6 +192,10 @@ export function sequence(...steps:Program[]): Program {
   return steps.reduceRight<Program>((rest,first)=>rest === "skip" ? first : {seq:{first,rest}},"skip");
 }
 
+/** Card-name edits use checked indices, never executable strings. */
+export function asFace(name:typeof aliases[number]){
+  return {fix:{n:aliases.indexOf(name)+1}};
+}
 export type Definition = {
   id:number; title:string; description?:string; point:Rule["point"]; bindTo:Binding;
   layer?:typeof layers[number]; priority?:number; later?:boolean; requireAll?:Guard[];
@@ -199,9 +224,12 @@ export function readTable(source:string): Scenario {
   const a = fields(JSON.parse(source),"cards drawCount id initialHand pack seats version");
   if (a.version !== 1) fail("table version");
   const seats = list(a.seats,64).map(v=>{
-    const s = fields(v,"hp name team");
+    const extended=!!v && typeof v==="object" && "skills" in v;
+    const s = fields(v,extended?"hp name skills team":"hp name team");
+    const portable=extended?list(s.skills,128).map(name=>text(name)):[];
+    if(new Set(portable).size!==portable.length)fail("duplicate skill");
     const team = integer(s.team), hp = integer(s.hp,1,255), name = text(s.name);
-    return {team,maxHp:hp,general:{name,hp,gender:"男" as const,faction:"群" as const,skills:[]}};
+    return {team,maxHp:hp,general:{name,hp,gender:"男" as const,faction:"群" as const,skills:[],...(portable.length?{portable}:{})}};
   });
   if (new Set(seats.map(p=>p.team)).size < 2) fail("teams");
   const pack = validate(a.pack);
@@ -226,8 +254,7 @@ export function readTable(source:string): Scenario {
   const initialHand = integer(a.initialHand,0,65535), drawCount = integer(a.drawCount,0,65535);
   if (!cards.length || initialHand * seats.length > cards.length) fail("insufficient deck");
   const table = {id:text(a.id),seats,cards,initialHand,drawCount,rulePack:JSON.stringify(pack),attackLimit:1,baseRange:1};
-  lock(table);
-  return table;
+  return sealScenario(table);
 }
 
 /** Content affecting legal play is part of the save identity. The rule
@@ -235,4 +262,47 @@ export function readTable(source:string): Scenario {
 export function scenarioId(s:Scenario,pack:Pack): string {
   const {rulePack:source,...game} = s;
   return canonical({game,rules:pack.rules});
+}
+
+// A lossless, deterministic dictionary. Strings and compound values have
+// backward references. Numbers are inline. Objects and lists cannot collide.
+// Only compare to an independently reconstructed dictionary on restore.
+const identities = new WeakMap<Scenario,WeakMap<Pack,string>>();
+export function saveIdentity(s:Scenario,pack:Pack):string {
+  const cacheable=immutable.has(s) && isInstalled(pack.rules) && Object.isFrozen(pack);
+  let cache=cacheable ? identities.get(s) : undefined;
+  const cached=cache?.get(pack);
+  if(cached!==undefined) return cached;
+  const identity=saveDictionary(s,pack,s.contest==="court");
+  if(cacheable){
+    if(!cache) identities.set(s,cache=new WeakMap());
+    cache.set(pack,identity);
+  }
+  return identity;
+}
+
+/** Only the original 明忠 table can migrate its old rule dictionary. */
+export function legacyCourtIdentity(s:Scenario,pack:Pack) {
+  if(s.contest==="court" && s.id==="contest-1-court")return saveDictionary(s,pack,false);
+}
+
+function saveDictionary(s:Scenario,pack:Pack,publicLordPenalty:boolean):string {
+  const codes=new Map<string,string>(), entries:string[]=[];
+  function ref(value:unknown):string {
+    if (value===undefined) return "u";
+    if (value===null || typeof value==="boolean" || typeof value==="number") return JSON.stringify(value);
+    const key=typeof value==="string" ? JSON.stringify(value)
+      : Array.isArray(value) ? "["+value.map(ref).join(",")+"]"
+      : "{"+Object.keys(value as object).sort().map(k=>ref(k)+":"+ref((value as Fields)[k])).join(",")+"}";
+    const hit=codes.get(key);
+    if(hit) return hit;
+    const code="$"+entries.length.toString(36);
+    codes.set(key,code);
+    entries.push(key);
+    return code;
+  }
+  const {rulePack:_,...game}=s;
+  const root=ref(s.contest ? [game,pack.rules,planFor(s.contest),roster,
+    ...(publicLordPenalty ? ["publicLordPenalty"] : [])] : [game,pack.rules]);
+  return entries.join("\n")+"\n"+root;
 }

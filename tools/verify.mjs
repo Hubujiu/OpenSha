@@ -34,6 +34,7 @@ if (contents(output) !== contents(destination)) {
 }
 
 // Load the actual app's modules only once the generated file has been checked.
+const { inspectContest, verifyContests } = await import("./verify-contests.mjs");
 const { rule } = await import("../engine/vm.ts");
 const { project, command, certify, authorize } = await import("../engine/kernel.ts");
 const { act, createGame, chooseBotAction, checkState, perspective, legalActions, restore } = await import("../engine/index.ts");
@@ -44,7 +45,8 @@ for (const {name,args,value} of vectors) assert.equal(rule(name,...args),value,n
 console.log("Matched "+vectors.length+" Lean / host VM outputs.");
 
 const traces = resolve(work,"matches.trace.ndjson");
-const forged = resolve(work,"rejected.trace.ndjson");
+const {negativeReplays}=await import("./negative-replays.mjs");
+const batch=negativeReplays(runner,"identity");
 const matches = [];
 let steps = 0, offers = 0, movements = 0;
 const modes=[4,5,6,7,8].map(n=>identity(n)).concat(identity(8,true));
@@ -76,6 +78,13 @@ function inspectSave(file) {
 const index = process.argv.indexOf("--save");
 if (index !== -1) {
   assert.ok(process.argv[index+1],"Expected --save FILE");
+  const file=resolve(process.argv[index+1]);
+  const text=readFileSync(file,"utf8");
+  if(text.length<=12000000 && JSON.parse(text)?.scenario?.startsWith("contest-")) {
+    const p=process.argv.indexOf("--pack");
+    inspectContest(runner,work,file,p<0?undefined:contents(resolve(process.argv[p+1])));
+    process.exit(0);
+  }
   const checked=inspectSave(resolve(process.argv[index+1]));
   console.log("Verified local save. Last revision "+checked.revision+", "+(checked.result??"unfinished")+".");
   process.exit(0);
@@ -88,6 +97,45 @@ assert.ok(unfinished.status !== 0 && unfinished.stderr.includes("incomplete game
 writeFileSync(traces,"");
 const scenarios = modes.flatMap(mode=> [0,1,393].map(seed=>({mode,seed})));
 scenarios.push({mode:modes[0], seed:95, mixed:true}); // last wine interrupted by 连营
+const {definePack,actOn,asFace}=await import("../engine/ruleset/pack.ts");
+// Exercise modified reach, the mandatory countdown and a single marker
+// per owner in the kernel, including its independent Lean implementation.
+const variable=definePack([
+  {id:610,point:"@handLimit",title:"急行",bindTo:"actor",replace:{add:{n:-2}}},
+  {id:611,point:"@reach",title:"远射",bindTo:"actor",replace:{add:{n:1}}},
+  {id:612,point:"成为目标时",title:"轮值",bindTo:"every",requireAll:[
+    {takesPart:{who:"owner"}},{unmarked:{n:612}}],body:actOn({mark:{n:612}})}
+]);
+scenarios.push({mode:{...modes[3],rulePack:variable},seed:3});
+const bonded=definePack([
+  {id:671,point:"prepare",title:"同舟",bindTo:{skill:{name:"仁德"}},
+    requireAll:[{isActor:{who:"owner"}},{hasSkill:{who:"actor",name:"激将"}}],
+    body:actOn({mark:{n:671}})},
+  {id:672,point:"@reach",title:"远交",bindTo:{skill:{name:"仁德"}},
+    requireAll:[{isActor:{who:"owner"}}],replace:{add:{n:1}}},
+]);
+scenarios.push({mode:{...modes[2],rulePack:bonded},seed:7});
+// The caller cannot expand its own card quota, reach or selection count.
+const fixed=(id,point,n,name)=>({id,point,title:"试规",bindTo:"actor",replace:{fix:{n}},
+  requireAll:name?[{isCard:{name}}]:[]});
+const restricted=definePack([
+  fixed(971,"@cardUsable",1),fixed(972,"@attackDistance",1),
+  {...fixed(973,"@cardUsableTarget",1),bindTo:{seat:{index:1}},requireAll:[{isTarget:{who:"owner"}}]},
+  fixed(974,"@canReplace",0),fixed(975,"@counterableJudge",0),fixed(976,"@counterable",0),
+  fixed(977,"@canGift",0),fixed(978,"@selectTarget",2),
+]);
+scenarios.push({mode:{...modes[2],rulePack:restricted},seed:0});
+const discardRules=definePack([fixed(797,"@handLimit",1),fixed(798,"@ignoredHand",1,"闪"),
+  fixed(799,"@discardable",0,"桃")]);
+scenarios.push({mode:{...modes[2],rulePack:discardRules},seed:71});
+const cardPolicy=definePack([
+  fixed(801,"@cardUsable",2),fixed(802,"@selectTarget",2),fixed(803,"@inRange",1),
+  fixed(804,"@canPay",0,"铁索连环"),fixed(805,"@canUse",0,"酒"),
+  fixed(806,"@canRespond",0,"闪"),fixed(807,"@canSave",0,"酒"),fixed(808,"@canCounter",0),
+  fixed(809,"@targetInRange",1,"顺手牵羊"),fixed(810,"@suit",1,"过河拆桥"),fixed(811,"@rank",8,"闪电"),
+  {...fixed(812,"@cardName",0,"闪"),replace:asFace("杀")},fixed(813,"@nature",1,"杀"),
+]);
+for(const seed of [17,29])scenarios.push({mode:{...modes[3],rulePack:cardPolicy},seed});
 for (const {mode,seed,mixed} of scenarios) {
   let rng = seed;
   let state = createGame(mode,seed);
@@ -112,6 +160,18 @@ for (const {mode,seed,mixed} of scenarios) {
   appendFileSync(traces,JSON.stringify(trace)+"\n");
   steps += trace.moves.length;
   if (mixed) assert.ok(trace.moves.some(e=>e.next.usage.pending),"missing interrupted wine regression");
+  if(mode.rulePack===restricted)assert.ok(trace.moves.some(e=>e.next.usage.attacks>=2));
+  if(mode.rulePack===cardPolicy){
+    assert.ok(trace.moves.some(e=>e.action.name==="杀" && e.action.costs.length===1),"Exercise the named alias");
+    assert.ok(trace.moves.some(e=>e.next.usage.attacks===2),"Unexercised raised quota");
+    assert.ok(trace.moves.some(e=>e.action.kind===2 && e.action.targets.length===2 && e.next.modes[0]===2),
+      "Unexercised multi-target attack");
+  }
+  if(mode.rulePack===bonded)assert.ok(trace.moves.some(e=>e.next.ruleMarks.some(k=>k.id===671)));
+  if(mode.rulePack===variable){
+    assert.ok(trace.moves.some(e=>e.next.ruleMarks.some(k=>k.id===612)));
+    assert.ok(trace.moves.some(e=>e.next.prompt===4 && e.next.count>0));
+  }
   matches.push(trace);
 }
 run(runner,["verify",traces]);
@@ -143,7 +203,6 @@ const attacks = {
   "closed while running": e => { e.next.prompt=0; },
   "dead with cards": e => { e.next.people[0].life=2; },
 };
-let rejections=0;
 function reject(name, matchesCase, mutate, check = "any") {
   for (const trace of matches) {
     const i = trace.moves.findIndex((e,j) => matchesCase(e,j ? trace.moves[j-1].next : trace.initial));
@@ -157,12 +216,7 @@ function reject(name, matchesCase, mutate, check = "any") {
     if (check === "transition") assert.doesNotThrow(action, name+" invalid test action");
     assert.throws(check === "action" ? action : () => {action();transition();},
       undefined, name+" accepted in host");
-    writeFileSync(forged,JSON.stringify(copy)+"\n");
-    const outcome=spawnSync(runner,["verify",forged],{cwd:formal,encoding:"utf8"});
-    assert.notEqual(outcome.status,0,name+" accepted in Lean");
-    assert.ok((outcome.stderr+outcome.stdout).includes("rejected after revision "+i+","),
-      name+" failed for a different reason at "+i+": "+outcome.stderr);
-    rejections++;
+    batch.add(name,copy,i);
     return;
   }
   throw new Error("No fixture for " + name);
@@ -174,6 +228,24 @@ const tag = (s,k) => hand(s).find(i=>catalog[i][6]===k);
 const play = (s,id,targets) => ({actor:s.actor,stamp:s.revision,kind:2,choice:0,costs:[id],targets,name:""});
 const inPlay = (_,s)=>s.prompt===3;
 const charging = (e,s)=>inPlay(e,s) && e.next.modes[0]===1;
+const policyPlay=(e,s)=>inPlay(e,s) && s.book.some(r=>r.id===801);
+reject("piggyback target on a granted extra attack",(e,s)=>s.usage.attacks>=1 && s.book.some(r=>r.id===973) &&
+  e.action.kind===2 && e.action.targets.length===1 && e.action.targets[0]===1 &&
+  e.next.modes[0]===2 && s.people.some((p,i)=>i!==1&&i!==s.actor&&p.life===0&&p.hand.length),
+  (e,s)=>e.action.targets.push(s.people.findIndex((p,i)=>i!==1&&i!==s.actor&&p.life===0&&p.hand.length)),"action");
+reject("forbidden forced discard",(e,s)=>s.prompt===4 && s.book.some(r=>r.id===797) &&
+    hand(s).some(id=>["闪","桃"].includes(catalog[id][0])),
+  (e,s)=>{e.action.costs=[hand(s).find(id=>["闪","桃"].includes(catalog[id][0]))];},"action");
+reject("blocked physical recast",(e,s)=>policyPlay(e,s) && tag(s,9)!=null,
+  (e,s)=>{e.action={...play(s,tag(s,9),[]),kind:3};},"action");
+reject("forbidden active face",(e,s)=>policyPlay(e,s) && !s.usage.drank && tag(s,3)!=null,
+  (e,s)=>{e.action=play(s,tag(s,3),[]);},"action");
+reject("third active attack",(e,s)=>policyPlay(e,s) && s.usage.attacks===2 && tag(s,1)!=null &&
+    s.people.some((p,i)=>i!==s.actor && !p.life && p.hand.length),
+  (e,s)=>{e.action=play(s,tag(s,1),[s.people.findIndex((p,i)=>i!==s.actor && !p.life && p.hand.length)]);},"action");
+reject("third selected target",(e,s)=>policyPlay(e,s) && s.usage.attacks<2 && tag(s,1)!=null &&
+    s.people.filter((p,i)=>i!==s.actor && !p.life && p.hand.length).length>=3,
+  (e,s)=>{e.action=play(s,tag(s,1),s.people.flatMap((p,i)=>i!==s.actor && !p.life && p.hand.length?[i]:[]).slice(0,3));},"action");
 const deal = (e,s)=>s.prompt===1 && e.next.prompt!==1;
 reject("skipped prepare",deal,e=>{e.next.ticks.splice(1,1);},"transition");
 reject("duplicated phase",deal,e=>{e.next.ticks.splice(1,0,{kind:2,value:0});},"transition");
@@ -272,8 +344,20 @@ reject("victim claimed own reward",rewarded,e=>{death(e).credit=death(e).victim;
 reject("two of three reward cards",rewarded,e=>{death(e).stop--;},"transition");
 reject("incomplete lord penalty",penalized,e=>{death(e).stop--;},"transition");
 reject("penalty attributed to another seat",penalized,e=>{death(e).credit=null;},"transition");
+const rejections=batch.finish();
 console.log("Both checkers rejected "+rejections+" modified traces. Checked "+steps+" decisions, "+
   offers+" offered commands and "+movements+" physical transfers.");
 
+const {verifyConversions}=await import("./verify-conversions.mjs");
+verifyConversions(work,runner);
 const { verifyContent } = await import("./verify-content.mjs");
 verifyContent(root,runner,work);
+const {verifyCoreHooks}=await import("./probe-hooks.mjs");
+verifyCoreHooks(work,runner);
+const {verifyBindings}=await import("./verify-bindings.mjs");
+verifyBindings(work,runner);
+verifyContests(runner,work);
+const {verifyTrials}=await import("./verify-trials.mjs");
+verifyTrials(runner,work);
+const {verifySelections}=await import("./verify-selections.mjs");
+verifySelections(runner,work);
