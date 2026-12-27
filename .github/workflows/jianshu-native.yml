@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 4a99c984ee477e5b692850b62ec88bbc22a3c611
+          ref: 73dddb230fd3978558c694fdd50ce17708c73d67
           persist-credentials: false
           sparse-checkout: |
             engine
@@ -31,7 +31,7 @@ jobs:
         shell: pwsh
         run: |
           git rev-parse HEAD 'HEAD^{tree}'
-          if ((git rev-parse HEAD) -ne '4a99c984ee477e5b692850b62ec88bbc22a3c611') { throw 'wrong checkout' }
+          if ((git rev-parse HEAD) -ne '73dddb230fd3978558c694fdd50ce17708c73d67') { throw 'wrong checkout' }
           node --experimental-strip-types tools/verify-jianshu-native.mjs --host
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Install existing pinned NSH
