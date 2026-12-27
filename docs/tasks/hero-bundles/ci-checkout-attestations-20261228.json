@@ -1,6 +1,6 @@
 {
   "schema": "opensha-ci-checkout-tree-attestations/1",
-  "checkedAt": "2026-12-28T06:14:00+08:00",
+  "checkedAt": "2026-12-28T06:21:00+08:00",
   "method": "Actual GitHub Actions checkout logs read by job ID, each exact tested synthetic merge commit and PR head fetched using Git data commit GET, compare tree SHA; no actual main merge. The result pertains to the tested exact source tree and stated job only; no whole-hero approvals, media rights or live dispatch.",
   "receipts": [
     {
@@ -518,6 +518,18 @@
       "job": 161348954505,
       "conclusion": "success",
       "scope": "866/866 code67.0s proof349.6s art1.4s; isolated non-lord-target Baiyi 4 actual complete matches 1511 moves, 17 typed negatives, 4 scope and 4 decoder controls, includes real repeated ordinary turn and live skipped ordinary turn, moving lord and Shanli held; no complete hero approval"
+    },
+    {
+      "pr": "127",
+      "head": "1895bc811827fda0312c44afe83d0db9d00da90a",
+      "checkout": "fbed2317fa779b1bf5a2f2de8e16b6921776bdde",
+      "headTree": "c38a2410e7a69dd1734de6b7c4105ebe2255304c",
+      "checkoutTree": "c38a2410e7a69dd1734de6b7c4105ebe2255304c",
+      "equal": true,
+      "run": 52178665387,
+      "job": 161350628377,
+      "conclusion": "success",
+      "scope": "839/839 code70.3s proof749.0s; historical ranked28 program candidate, exact classic Chen Qun 2019 S19/S22; 535 actual full/prefix moves and 13+2 typed/format negatives, not current eligibility or whole-hero approval"
     }
   ]
 }
