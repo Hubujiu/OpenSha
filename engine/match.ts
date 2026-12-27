@@ -1,4 +1,4 @@
-import { saveIdentity, scenarioId } from "./ruleset/pack.ts";
+import { legacyCourtIdentity, saveIdentity, scenarioId } from "./ruleset/pack.ts";
 import type { Scenario } from "./cards.ts";
 import { transition, createGame } from "./game.ts";
 import type { Action, Game } from "./model.ts";
@@ -124,7 +124,12 @@ export function restore(scenario: Scenario, text: string): Match {
   let state = createGame(scenario, data.seed);
   const compact=data.version===VERSION;
   const bind=compact ? saveIdentity : scenarioId;
-  if (!legacy && data.rules !== bind(scenario,state.rules)) throw new Error("Different rule pack");
+  if (!legacy && data.rules !== bind(scenario,state.rules)) {
+    if (!compact || typeof data.rules !== "string" || data.rules !== legacyCourtIdentity(scenario,state.rules))
+      throw new Error("Different rule pack");
+    // A corrected penalty cannot silently rewrite the hands in an old game.
+    state.contest!.checkingLegacyCourt=true;
+  }
   let history:History={rows:[]};
   for (const input of data.moves) {
     const action=compact ? unpack(input) : input;
@@ -134,5 +139,6 @@ export function restore(scenario: Scenario, text: string): Match {
     state=next.state;
     history=append(history,next.action);
   }
+  if (state.contest?.checkingLegacyCourt) delete state.contest.checkingLegacyCourt;
   return replay(state,history);
 }

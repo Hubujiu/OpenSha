@@ -4,7 +4,7 @@ import { hand, discard, receive } from "../movement.ts";
 import { draw, detach, emit, randomIndex } from "../zones.ts";
 import { rule } from "../vm.ts";
 import { finish } from "../identity.ts";
-import { planFor } from "./types.ts";
+import { LegacyCourtPenalty, planFor } from "./types.ts";
 import { startingHp } from "./opening.ts";
 import { reenter } from "./grid.ts";
 
@@ -124,7 +124,13 @@ export function contestDeath(g:Game,p:Player,source:Seat|null) {
   switch(key) {
     case "court":
       if(p.role==="反贼") draw(g,killer,3);
-      if(p.role==="忠臣" && killer.role==="主公") discardAll(g,killer);
+      if(p.role==="忠臣" && killer.role==="主公") {
+        // Killing the open loyalist has already revealed the lord above.
+        // An earlier public penalty would identify a still-hidden lord.
+        if(c.visible[killer.seat]) discardAll(g,killer);
+        else if(c.checkingLegacyCourt)
+          throw new LegacyCourtPenalty("This save applied a loyalist penalty to a hidden lord");
+      }
       break;
     case "crossing":
       if(enemy) {
