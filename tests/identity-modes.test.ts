@@ -325,6 +325,8 @@ test("a failed replacement write keeps the previous data and reports the in-memo
   await app.press("id:toggle-auto");
   await app.waitFor("id:finish");
   await app.press("id:finish");
+  await app.waitFor("id:new");
+  expect(app.shows("id:finish")).toBe(false);
   expect(app.storage()[SAVE_KEY]).toBe(text);
   expect(app.shows("id:resume")).toBe(false);
   expect(app.texts().some(t => t.includes("旧版明忠"))).toBe(true);
