@@ -62,7 +62,7 @@ def sourceForm (s : Frame) (c : Command) : Option (String × String) :=
   | some p,[id] =>
     if c.kind != 2 || c.choice != 0 || id >= Deck.size then none
     else if c.name == "" then some ("printed",Deck.face id)
-    else if c.name == "过河拆桥" && Deck.face id != c.name && p.general == "甘宁" && p.hand.contains id &&
+    else if c.name == "过河拆桥" && Deck.face id != c.name && p.general == "甘宁" && (p.hand.contains id || p.equipment.contains id) &&
       Intent.aliasOf s p id == Deck.face id && Intent.has p "奇袭" then some ("qixi",c.name)
     else none
   | _,_ => none
@@ -84,7 +84,7 @@ def queueOK (s t : Frame) (c : Command) (z : ZhongSource) : Bool :=
   z.turn == s.turn && s.phase == 3 && s.owner == c.actor && z.source == c.actor && z.owner != z.source &&
   (s.people[z.owner]?).any (fun p => p.general == version && p.life == 0) &&
   z.token == c.stamp && c.costs == [z.card] &&
-  t.transfers.any (fun m => m.id == z.card && (m.src == 3+4*z.source || (z.form == "printed" && m.src == 4+4*z.source)) && m.dst == 2 && !m.bottom) &&
+  t.transfers.any (fun m => m.id == z.card && (if z.form == "qixi" then (s.people[z.source]?).any (fun p => if p.hand.contains z.card then m.src == 3+4*z.source else p.equipment.contains z.card && m.src == 4+4*z.source) else m.src == 3+4*z.source || m.src == 4+4*z.source) && m.dst == 2 && !m.bottom) &&
   !z.targets.isEmpty && sameSet z.targets (targets s c z.card)
 
 def lifeAt (s t : Frame) (target n : Nat) : Option Int := do

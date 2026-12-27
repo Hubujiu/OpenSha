@@ -36,7 +36,7 @@ function eligible(g:Game,owner:number,s:ZhongSource){
   const hurt=g.zhongHurt??[];
   return s.targets.filter(i=>g.players[i]?.life==="alive"&&(!hurt.includes(owner)||!hurt.includes(i)));
 }
-// Narrow first scope: real single physical card, no view-as, no virtual material,
+// Narrow scope: printed physical source or single hand/equipped Ganning Qixi, no virtual material,
 // raid target replacement, rescue or judge. These paths remain independently unproved.
 export function queueZhong(g:Game,reversed:readonly Use[]){
   if(!present(g)||!reversed.length||g.raid)return;
@@ -44,7 +44,7 @@ export function queueZhong(g:Game,reversed:readonly Use[]){
   if(!p||g.turn.phase!=="play"||u.actor!==g.turn.seat||p.seat===u.actor||u.virtual||u.materials||u.judging||u.rescuing||
     raw?.suit!=="♠"||printed(g,actor,u.card).suit!=="♠"||
     reversed.some(v=>v.actor!==u.actor||v.card!==u.card||v.as!==u.as||v.materials||v.virtual||v.target==null))return;
-  const qixi=u.as==="过河拆桥"&&raw.name!==u.as&&actor.general?.name==="甘宁"&&has(actor,"奇袭")&&actor.hand.includes(u.card);
+  const qixi=u.as==="过河拆桥"&&raw.name!==u.as&&actor.general?.name==="甘宁"&&has(actor,"奇袭")&&(actor.hand.includes(u.card)||Object.values(actor.equipment).includes(u.card));
   if(u.as&&!qixi)return;
   const targets=[...new Set(reversed.slice().reverse().map(v=>v.target!))];
   if(targets.length){

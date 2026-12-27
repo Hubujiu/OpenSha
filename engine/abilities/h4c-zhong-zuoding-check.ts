@@ -57,7 +57,7 @@ function sourceForm(s:Frame,c:Command):{form:ZhongSource["form"];face:string}|nu
  if(c.kind!==2||c.choice!==0||c.costs.length!==1)return null;
  const id=c.costs[0],raw=catalog[id],p=s.people[c.actor];if(!raw||!p)return null;
  if(c.name==="")return {form:"printed",face:raw[0]};
- if(c.name==="过河拆桥"&&raw[0]!==c.name&&p.general==="甘宁"&&p.hand.includes(id)&&
+ if(c.name==="过河拆桥"&&raw[0]!==c.name&&p.general==="甘宁"&&(p.hand.includes(id)||p.equipment.includes(id))&&
    aliasOf(s.book,rulesView(s),s.actor,{name:raw[0],family:families[raw[1]]})===raw[0])return {form:"qixi",face:c.name};
  return null;
 }
@@ -73,7 +73,7 @@ function queueOK(s:Frame,t:Frame,c:Command,z:ZhongSource){
  return !!form&&queueRequired(s,c)&&z.form===form.form&&z.face===form.face&&z.suit===0&&
   z.turn===s.turn&&s.phase===3&&s.owner===c.actor&&z.source===c.actor&&z.owner!==z.source&&
   s.people[z.owner]?.general===ver&&s.people[z.owner]?.life===0&&z.token===c.stamp&&c.costs[0]===z.card&&
-  t.transfers.some(m=>m.id===z.card&&(m.src===3+4*z.source||z.form==="printed"&&m.src===4+4*z.source)&&m.dst===2&&!m.bottom)&&
+  t.transfers.some(m=>m.id===z.card&&(z.form==="qixi"?(s.people[z.source]?.hand.includes(z.card)?m.src===3+4*z.source:s.people[z.source]?.equipment.includes(z.card)&&m.src===4+4*z.source):(m.src===3+4*z.source||m.src===4+4*z.source))&&m.dst===2&&!m.bottom)&&
   z.targets.length>0&&setEq(z.targets,targets(s,c,z.card));
 }
 function lifeAt(s:Frame,t:Frame,target:number,n:number){
