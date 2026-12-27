@@ -102,3 +102,13 @@ Lean 在双人排位核对伏兵区的归属、转移方向和中间路径。隐
 在独立构建将 content/ranked.ts 的 enableRankedPilot 设为 true、rankedVersion 设为 msgs-3525-classic，执行 `nsh test RankedPilot.test.tsx --filter '[sk-3527]'`，Web 追加 `--target web --browser /usr/bin/chromium`。大厅选将、退出继续、无武器雷杀按普通杀指定第一号对手、确认烈弓。仓库默认开关保持关闭。
 
 三次技能和登场、胜利各一次均缺审批录音，未证实实际播放与字幕同步。无阵亡、负局和和局实局，缺负局、和局台词地址。立绘只有来源哈希，授权、分层、卡位、Windows 原生和独立复核待验。
+
+## 第十二版 · 谋马超历史排位
+
+[谋马超独立记录](ranked/msgs-3521-classic.json)固定 msgs-3521-classic 修订 38176，蜀，马术 sk-3522 修订 23556，铁骑 sk-3523 修订 43453。保留 [H2 原始交付](https://github.com/Hubujiu/OpenSha/blob/e52910d2c9d97b9949ca24610c671cbd10d57b5a/docs/tasks/hero-bundles/deliveries/msgs-3521.json) 并核对身份记录的 SHA-256。[移动版 2023 S7 官方排位公告](https://www.sanguosha.cn/pc/news-detail-1552.html)正式将池换上谋马超。按姓名核定历史试点，使用 [#24 2b154b0](https://github.com/Hubujiu/OpenSha/actions/runs/52118628615) 的经典版规则和独立 25+1 本地池，未认定当前赛季或当时技能修订。
+
+在仓库根目录执行 `(cd formal && lake build) && node tools/verify-ranked.mjs` 和 `nsh test tests/ranked-pilot.test.ts`。种子 5 首席选第一位，decide07 方案 1、防备 0 完成 133 步。方案 0 配防备 0、1 分别走 12、13 步前缀，核对被识破和随机取牌。三份回放第 4 步实测马术使 0 到 2 席距离为 1，反向 2。静默查询记录在 silentQuery，禁止计作播音。Lean 校验选将、双方私选顺序、指令与结算，拒绝放弃后仍进入谋弈、跳过私选及非法防备。引擎另测选择不可见、放弃可闪、识破仍禁闪及龙胆、过回合恢复、摸二和暗取手牌。
+
+独立构建仅在 content/ranked.ts 中开启 enableRankedPilot，设置 rankedVersion 为 msgs-3521-classic。执行 `nsh test RankedPilot.test.tsx --filter '[sk-3523]'`，Web 加 `--target web --browser /usr/bin/chromium`。从对决进入双人排位、选将、退出继续，雷杀对面第二号座位，发动铁骑并选扰阵疲敌。仓库默认关闭。
+
+本版 7 次铁骑触发、3 次登场和 1 次胜利均缺获批录音，马术持续修正不发声。缺负局和和局台词地址、阵亡与负局及和局样本、立绘授权及实机卡位、实际播放和同步字幕、Windows 原生验证、独立复核。

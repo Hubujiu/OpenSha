@@ -1,0 +1,416 @@
+{
+  "versionKey": "msgs-3521-classic",
+  "mode": "contest-pairs-pilot-1-msgs-3521-classic-38176",
+  "status": "开发中",
+  "accepted": false,
+  "enabledByDefault": false,
+  "source": "docs/tasks/hero-bundles/deliveries/msgs-3521.json",
+  "name": "谋马超",
+  "version": "经典",
+  "faction": "蜀",
+  "sourceFaction": "蜀",
+  "gender": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "page": "https://wiki.biligame.com/msgs/谋马超",
+  "revision": 38176,
+  "nameReview": "已与交付记录核对，待独立复核",
+  "profile": {
+    "text": "马超起兵关中，曾与曹军相持于潼关。辗转陇右和汉中之后，他在刘备围成都时率军来投。城下忽然多出一支西州劲旅，守军的信心也随之动摇。",
+    "source": "https://zh.wikisource.org/wiki/三國志/卷36",
+    "review": "待复核"
+  },
+  "eligibility": {
+    "source": "docs/tasks/hero-bundles/ranked-sources.md",
+    "scope": "本地双人排位试点，仅证历届入池",
+    "changes": [
+      {
+        "season": "2023 S7",
+        "change": "换上谋马超",
+        "url": "https://www.sanguosha.cn/pc/news-detail-1552.html"
+      }
+    ]
+  },
+  "identity": {
+    "source": "docs/tasks/hero-bundles/integration/msgs-3521-classic.json",
+    "mode": "identity-pilot-1-5-msgs-3521-classic",
+    "review": "身份场另查，排位不代验"
+  },
+  "skills": [
+    {
+      "skillId": "sk-3522",
+      "name": "马术",
+      "source": "https://wiki.biligame.com/msgs/马术/谋马超",
+      "revision": 23556,
+      "review": "待独立裁定",
+      "branches": [
+        {
+          "branchId": "distance",
+          "triggers": 0
+        }
+      ],
+      "silentQuery": {
+        "skill": "sk-3522",
+        "revision": 4,
+        "from": 0,
+        "to": 2,
+        "out": 1,
+        "back": 2
+      }
+    },
+    {
+      "skillId": "sk-3523",
+      "name": "铁骑",
+      "source": "https://wiki.biligame.com/msgs/铁骑/谋马超",
+      "revision": 43453,
+      "review": "待独立裁定",
+      "branches": [
+        {
+          "branchId": "raid",
+          "triggers": 1
+        },
+        {
+          "branchId": "draw",
+          "triggers": 5
+        },
+        {
+          "branchId": "blocked",
+          "triggers": 1
+        }
+      ]
+    }
+  ],
+  "run": {
+    "seed": 5,
+    "seat": 0,
+    "moves": 133,
+    "events": [
+      {
+        "seq": 20,
+        "revision": 12,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-3521-classic",
+          "skillId": "sk-3523",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 84,
+        "revision": 43,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-3521-classic",
+          "skillId": "sk-3523",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 133,
+        "revision": 61,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-3521-classic",
+          "skillId": "sk-3523",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 185,
+        "revision": 83,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-3521-classic",
+          "skillId": "sk-3523",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 233,
+        "revision": 108,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-3521-classic",
+          "skillId": "sk-3523",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        "audio": "missing"
+      }
+    ],
+    "winner": 0,
+    "prefixes": [
+      {
+        "seed": 5,
+        "seat": 0,
+        "moves": 12,
+        "events": [
+          {
+            "seq": 20,
+            "revision": 12,
+            "actor": 0,
+            "origin": {
+              "versionKey": "msgs-3521-classic",
+              "skillId": "sk-3523",
+              "sourceId": "printed",
+              "branchId": "blocked"
+            },
+            "audio": "missing"
+          }
+        ]
+      },
+      {
+        "seed": 5,
+        "seat": 0,
+        "moves": 13,
+        "events": [
+          {
+            "seq": 20,
+            "revision": 12,
+            "actor": 0,
+            "origin": {
+              "versionKey": "msgs-3521-classic",
+              "skillId": "sk-3523",
+              "sourceId": "printed",
+              "branchId": "raid"
+            },
+            "audio": "missing"
+          }
+        ]
+      }
+    ],
+    "negatives": [
+      "declined cavalry still plans",
+      "skipped private plan",
+      "invalid defense index"
+    ],
+    "verification": "tools/verify-ranked.mjs · 本局终局、存档恢复及 Lean 回放与反例",
+    "restoreAfter": 12,
+    "perTrigger": [
+      "过期与越席拒绝且状态不变",
+      "其他座位可见该公开事件",
+      "隐将与错误版本、来源、技能不进入语音队列"
+    ],
+    "playback": "未验收，审批目录无音频"
+  },
+  "portrait": {
+    "artist": "聚一工作室",
+    "filePage": "https://wiki.biligame.com/msgs/文件:谋马超-经典形象.jpg",
+    "fileRevision": 6815,
+    "referenceSha256": "e07ece845c74ab6dc966622d885b97d2b79edbb1ce9039c6fa94d3c1507528c2",
+    "candidateSha256": null,
+    "previewSha256": null,
+    "comparison": "仅核来源，未获改编及分发授权。未绘制或接入。",
+    "card": "无成稿，卡位待核",
+    "layers": "人物与纸底待分层",
+    "rights": "改编分发授权待核",
+    "accepted": false
+  },
+  "voice": {
+    "recording": "无本批声线及录音分发许可。仅台本，未录音。",
+    "lines": [
+      {
+        "workOrder": "msgs-3521-classic-intro",
+        "address": {
+          "versionKey": "msgs-3521-classic",
+          "kind": "intro",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "选将结束且公开首次入场",
+        "subtitle": "听这风声，正宜纵马！",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-3521-classic-sk-3522",
+        "address": {
+          "versionKey": "msgs-3521-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "distance",
+          "skillId": "sk-3522"
+        },
+        "trigger": "仅脚本，持续距离修正不播报",
+        "subtitle": "我识这道山口，随我抄近路！",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "持续距离修正，静默，不播放",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-3521-classic-sk-3523",
+        "address": {
+          "versionKey": "msgs-3521-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "raid",
+          "skillId": "sk-3523"
+        },
+        "trigger": "双方揭策，直取敌营成功",
+        "subtitle": "绕过鹿角，摘了那面令旗！",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "prefix-1",
+            "seq": 20
+          }
+        ]
+      },
+      {
+        "workOrder": "msgs-3521-classic-sk-3523",
+        "address": {
+          "versionKey": "msgs-3521-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "draw",
+          "skillId": "sk-3523"
+        },
+        "trigger": "双方揭策，扰阵疲敌成功",
+        "subtitle": "分队轮驰，教他左右难顾！",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "complete",
+            "seq": 20
+          },
+          {
+            "trace": "complete",
+            "seq": 84
+          },
+          {
+            "trace": "complete",
+            "seq": 133
+          },
+          {
+            "trace": "complete",
+            "seq": 185
+          },
+          {
+            "trace": "complete",
+            "seq": 233
+          }
+        ]
+      },
+      {
+        "workOrder": "msgs-3521-classic-sk-3523",
+        "address": {
+          "versionKey": "msgs-3521-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "blocked",
+          "skillId": "sk-3523"
+        },
+        "trigger": "双方揭策，对方识破计策",
+        "subtitle": "伏兵已露，收缰换阵！",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "prefix-0",
+            "seq": 20
+          }
+        ]
+      },
+      {
+        "workOrder": "msgs-3521-classic-death",
+        "address": {
+          "versionKey": "msgs-3521-classic",
+          "kind": "death",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "确认阵亡",
+        "subtitle": "西州的雪……又落了……",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-3521-classic-win",
+        "address": {
+          "versionKey": "msgs-3521-classic",
+          "kind": "win",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "公开终局胜者",
+        "subtitle": "收住马队，莫踏坏了田畴。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      }
+    ],
+    "missingLines": [
+      "loss",
+      "draw"
+    ],
+    "unseenSkillBranches": [],
+    "rights": "逐条授权及审批待核",
+    "accepted": false
+  },
+  "pending": [
+    "姓名、势力及小传独立复核",
+    "技能逐分支复核",
+    "身份场独立验收",
+    "立绘授权、分层与卡位验收",
+    "逐句台词、录音授权及听审",
+    "缺录音及文件地址",
+    "缺台词地址 loss, draw",
+    "技能确认后实际发声、字幕同步与恢复不重播",
+    "Windows 原生实机",
+    "独立终审"
+  ]
+}

@@ -50,7 +50,7 @@ test("pairs · every enabled revision uses ABBA, private disjoint offers and the
 });
 
 test("pairs · no aliases, activity entries, foreign tables or forged subscriptions",()=>{
-  for(const key of ["裴秀","msgs-4367","msgs-16322-classic","msgs-16746-classic","msgs-3990-classic","msgs-3521-classic","msgs-3602-classic","msgs-2200-classic"])
+  for(const key of ["裴秀","msgs-4367","msgs-16322-classic","msgs-16746-classic","msgs-3990-classic","msgs-3522-classic","msgs-3602-classic","msgs-2200-classic"])
     expect(()=>rankedPairs(key)).toThrow();
   const s=rankedPairs("msgs-4367-classic");
   for(const change of [{contest:"reserves" as const},{id:"contest-1-pairs"},{ranked:undefined},
@@ -349,4 +349,57 @@ test("historical 谋黄忠 · two matching reveals increase a single hit, then e
   expect(events.at(-1)).toMatchObject({type:"damage",actor:1,source:0,amount:3});
   expect(t.h207?.bow?.suits).toEqual([]);
   expect(t.h207?.bow?.active).toEqual([]);
+});
+
+import {distance} from "../engine/rules.ts";
+import {has} from "../engine/abilities/loadout.ts";
+
+function riderOpening(){
+  const key="msgs-3521-classic";
+  return seasonAt(key,5,4,g=>decide07(g,key));
+}
+
+test("historical 谋马超 · 马术 changes only outgoing reach and remains silent",()=>{
+  const m=riderOpening(),g=m.state,before=encode(m);
+  expect([distance(g,0,2),distance(g,2,0),distance(g,0,1)]).toEqual([1,2,1]);
+  expect(legalActions(g)).toContainEqual({actor:0,at:4,type:"play",card:35,target:2});
+  expect(legalActions(bowAt(4).state).some(a=>a.type==="play" && a.card===35 && a.target===2)).toBe(false);
+  expect(rankedVoices(perspective(g,0),0)).toEqual([]);
+  expect(encode(m)).toBe(before);
+  expect(()=>newMatch({...g.scenario,rulePack:undefined},5)).toThrow();
+});
+
+test("historical 谋马超 · 铁骑 hides plans, decline preserves dodges, blocked still suppresses 龙胆 and dodge",()=>{
+  const offer=submit(riderOpening(),{actor:0,at:4,type:"play",card:35,target:1});
+  const decline=choose(offer,1);
+  expect(legalActions(decline.state).filter(a=>a.type==="respond").map(a=>a.card)).toEqual([44,63,29]);
+  expect(decline.state.events.some(e=>e.type==="skill" && e.origin)).toBe(false);
+  expect(has(decline.state.players[1],"龙胆")).toBe(true);
+  const plan=choose(offer,0),raid=load(encode(choose(plan,0))),draw=choose(plan,1);
+  expect(perspective(raid.state,1)).toEqual(perspective(draw.state,1));
+  expect(perspective(raid.state,0).prompt).toEqual({kind:"pick",actor:1,title:"选择中",options:[]});
+  expect(raid.state.events).toEqual(offer.state.events);
+  const saved=encode(raid);
+  for(const change of [{at:6},{actor:0},{index:2}]){
+    const bad=trySubmit(raid,{type:"choose",actor:1,at:7,index:0,...change});
+    expect(bad.accepted).toBe(false);
+    expect(encode(bad.match)).toBe(saved);
+  }
+  const blocked=choose(raid,0);
+  expect(blocked.state.events.at(-2)).toMatchObject({origin:{skillId:"sk-3523",branchId:"blocked"}});
+  expect(blocked.state.events.at(-1)).toMatchObject({type:"damage",actor:1,amount:1});
+  expect(blocked.state.players[0].hand).toEqual(plan.state.players[0].hand);
+  expect(has(blocked.state.players[1],"龙胆")).toBe(false);
+  expect(blocked.state.h207?.rider?.attacks).toEqual([]);
+  const next=submit(blocked,{type:"end",actor:0,at:8});
+  expect(has(next.state.players[1],"龙胆")).toBe(true);
+  const reward=choose(draw,0).state;
+  expect(reward.players[0].hand.length).toBe(plan.state.players[0].hand.length+2);
+  const loot=choose(raid,1);
+  expect(perspective(loot.state,1).prompt).toEqual({kind:"pick",actor:0,title:"选择中",options:[]});
+  const menu=perspective(loot.state,0).prompt;
+  expect(menu?.kind==="pick" && menu.options.map(o=>o.label)).toEqual(["随机手牌"]);
+  const taken=choose(load(encode(loot)),0).state;
+  expect(taken.players[1].hand.length).toBe(plan.state.players[1].hand.length-1);
+  expect(taken.players[0].hand.length).toBe(plan.state.players[0].hand.length+1);
 });

@@ -9,6 +9,7 @@ const root=new URL("../",import.meta.url);
 const bundles="docs/tasks/hero-bundles/";
 const read=path=>JSON.parse(readFileSync(new URL(path,root),"utf8"));
 const history={
+  "msgs-3521-classic":[["2023 S7",1552,"换上谋马超"]],
   "msgs-3525-classic":[["2022 S9",1302,"换上谋黄忠"]],
   "msgs-2973-classic":[["2025 S2",2000,"新增界周仓"],["2025 S7",2087,"移除界周仓"]],
   "msgs-3998-classic":[["2026 S12",2438,"正式将池 程昱"]],
@@ -105,14 +106,22 @@ export function evidence(hero,run){
     skill.branches=lines.filter(l=>l.address.skillId===skill.skillId).map(l=>({
       branchId:l.address.branchId,triggers:l.triggers.length,
     }));
+    if(versionKey==="msgs-3521-classic" && skill.skillId==="sk-3522"){
+      const query={skill:"sk-3522",revision:4,from:0,to:2,out:1,back:2};
+      for(const sample of [run,...run.prefixes])assert.deepEqual(sample.silentQuery,query);
+      assert.deepEqual(skill.branches,[{branchId:"distance",triggers:0}]);
+      skill.silentQuery=query;
+      lines.find(l=>l.address.skillId===skill.skillId).playback="持续距离修正，静默，不播放";
+      continue;
+    }
     assert.ok(skill.branches.some(b=>b.triggers>0),"No ranked skill event for "+skill.skillId);
   }
   const missingLines=["intro","death","win","loss","draw"].filter(kind=>!lines.some(l=>l.address.kind===kind));
-  const unseen=lines.filter(l=>l.address.kind==="skill"&&!l.triggers.length)
+  const unseen=lines.filter(l=>l.address.kind==="skill"&&!l.triggers.length && !skills.some(s=>s.silentQuery && s.skillId===l.address.skillId))
     .map(l=>l.address.skillId+"/"+l.address.branchId);
   const referenceSha256=art.referenceSha256??art.reference_sha256;
   const candidateSha256=art.localCandidateSHA256??art.layout_sha256??art.candidate_sha256??null;
-  const missing=["msgs-3525-classic","msgs-3998-classic","msgs-3833-classic","msgs-3807-classic","msgs-17464-classic"].includes(versionKey);
+  const missing=["msgs-3521-classic","msgs-3525-classic","msgs-3998-classic","msgs-3833-classic","msgs-3807-classic","msgs-17464-classic"].includes(versionKey);
   assert.ok(digest.test(referenceSha256)&&(missing?candidateSha256===null:digest.test(candidateSha256)));
   return {
     versionKey,mode:scenario.id,status:"开发中",accepted:false,enabledByDefault:false,

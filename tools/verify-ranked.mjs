@@ -10,6 +10,7 @@ import {newMatch,encode,restore,submit,checkState,perspective,trySubmit} from ".
 import {rankedFrame,command} from "../engine/kernel.ts";
 import {contestFrame} from "../engine/contest/check.ts";
 import {rankedEntries,rankedPairs} from "../standard/ranked.ts";
+import {distance} from "../engine/rules.ts";
 import {decide07} from "../tests/h207.ts";
 import {decideThird} from "../tests/h3-third.ts";
 import {caoDecision} from "../tests/cao-pilot.ts";
@@ -78,6 +79,7 @@ function trace(scenario,seed,inputs,run){
   const record={game,initial:rankedFrame(m.state),moves:[]};
   if(versionKey==="msgs-3807-classic")record.cai=[];
   const historical={
+    "msgs-3521-classic":g=>decide07(g,versionKey,1,0),
     "msgs-3525-classic":g=>decide07(g,versionKey),
     "msgs-2973-classic":g=>windowDecision(g,1),
     "msgs-3833-classic":caoDecision,
@@ -112,6 +114,13 @@ function trace(scenario,seed,inputs,run){
           assert.equal(view.players[actor].fieldCount,t.players[actor].fields.length);
         }
       }
+    }
+    if(run && versionKey==="msgs-3521-classic" && g.draft && !t.draft){
+      assert.equal(t.players[0].general.versionKey,versionKey);
+      const before=stateHash(t),out=distance(t,0,2),back=distance(t,2,0);
+      assert.deepEqual([out,back],[1,2]);
+      assert.equal(stateHash(t),before);
+      run.silentQuery={skill:"sk-3522",revision:t.revision,from:0,to:2,out,back};
     }
     record.cai?.push(caiFrame(g,t));
     game.steps.push({actor:action.actor,stamp:action.at,...(g.draft?{pick:action.index}:{}),
@@ -175,6 +184,7 @@ function trace(scenario,seed,inputs,run){
       assert.equal(e.origin.versionKey,versionKey);
       assert.equal(e.origin.sourceId,"printed");
       assert.equal(t.players[e.actor].general.versionKey,versionKey);
+      if(versionKey==="msgs-3521-classic")assert.equal(e.origin.skillId,"sk-3523");
       seen.add(versionKey+"/"+e.origin.skillId);
     }
   }
@@ -196,7 +206,12 @@ function trace(scenario,seed,inputs,run){
   }
   if(!inputs){
     assert.notEqual(m.state.result,null);
-    assert.deepEqual(seen,new Set(scenario.ranked.skills));
+    const covered=new Set(seen);
+    if(versionKey==="msgs-3521-classic"){
+      assert.equal(run.silentQuery.skill,"sk-3522");
+      covered.add(versionKey+"/"+run.silentQuery.skill);
+    }
+    assert.deepEqual(covered,new Set(scenario.ranked.skills));
 
     console.log(versionKey,"seed",seed,"moves",m.state.revision,"winner",m.state.result);
   }
@@ -259,6 +274,14 @@ export function verifyRanked(runner,work){
   reject(atlas,"unearned victory",r=>r.game.steps.at(-1).next.winners=[]);
   for(const [i,r] of records.entries()){
     const key=r.game.ranked.versionKey;
+    if(key==="msgs-3521-classic"){
+      const j=r.moves.findIndex(e=>e.next.pilot.tag==="tieOffer");
+      assert.ok(j>=4 && r.moves[j+2].next.pilot.tag==="tieDefend");
+      reject(i,"declined cavalry still plans",r=>r.moves[j+1].action.choice=1);
+      reject(i,"skipped private plan",r=>r.moves[j+1].next.pilot.tag="tieDefend");
+      reject(i,"invalid defense index",r=>r.moves[j+3].action.choice=2);
+      continue;
+    }
     if(key==="msgs-3525-classic"){
       const j=r.moves.findIndex((e,n)=>e.next.pilot.tag==="bowOffer" &&
         r.moves[n+1].next.transfers.some(m=>m.src===0 && m.dst===2));

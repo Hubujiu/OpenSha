@@ -1,0 +1,255 @@
+{
+  "unit_key": "msgs-3521",
+  "version_key": "msgs-3521-classic",
+  "owner": "H2",
+  "batch": "C20",
+  "claim": "claimed-batch-07",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "c710ecd80eab637a6548619ff8188dcbfd305fea",
+  "hero": "谋马超",
+  "version": "经典",
+  "faction": "蜀",
+  "gender": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "modes": [
+    "身份"
+  ],
+  "mode_icons": {
+    "身份": "check",
+    "国战": "times",
+    "欢乐": "check"
+  },
+  "legacy_probe": "标准马超按红色判定处理铁骑，马术同为向外距离减一。谋马超历史I版铁骑在指定目标时询问。",
+  "difference": "身份可用。现行铁骑在指定目标后逐人询问，禁闪仅针对这一张杀，非锁定技失效持续到回合结束。双方暗选，对策相同则谋弈失败，仍保留两项限制。成功可依所选方案获一张手牌或装备，或摸两张。谋弈术语页 3650@41393 确认失败时无策略效果。",
+  "page": "https://wiki.biligame.com/msgs/谋马超",
+  "revision": 38176,
+  "profile": "马超起兵关中，曾与曹军相持于潼关。辗转陇右和汉中之后，他在刘备围成都时率军来投。城下忽然多出一支西州劲旅，守军的信心也随之动摇。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志/卷36",
+  "skills": [
+    {
+      "skillId": "sk-3522",
+      "name": "马术",
+      "binding": "msgs-3521-classic/sk-3522",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/马术/谋马超",
+      "revision": 23556
+    },
+    {
+      "skillId": "sk-3523",
+      "name": "铁骑",
+      "binding": "msgs-3521-classic/sk-3523",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/铁骑/谋马超",
+      "revision": 43453
+    }
+  ],
+  "implementation": "dc7ae585802220fc13cf5dff1cfd73434a2b829c",
+  "module": "engine/abilities/msgs-3521.ts",
+  "tests": "tests/msgs-3521.test.ts",
+  "lean": "formal/H23521.lean",
+  "portrait": {
+    "artist": "聚一工作室",
+    "file": "https://wiki.biligame.com/msgs/文件:谋马超-经典形象.jpg",
+    "file_page_id": 3514,
+    "file_revision": 6815,
+    "reference_sha256": "e07ece845c74ab6dc966622d885b97d2b79edbb1ce9039c6fa94d3c1507528c2",
+    "rights": "仅核来源，未获改编及分发授权。未绘制或接入。",
+    "reference_check": "红缨金盔骑白马，马头朝左，长枪斜向右下，前景敌兵压低。",
+    "candidate_sha256": null,
+    "layers": null,
+    "slot_112x160": null,
+    "visual_accepted": false
+  },
+  "lines": [
+    {
+      "work_item": "msgs-3521-classic-intro",
+      "address": {
+        "versionKey": "msgs-3521-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "谋马超",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "听这风声，正宜纵马！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3521/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3521-classic-sk-3522",
+      "address": {
+        "versionKey": "msgs-3521-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "distance",
+        "skillId": "sk-3522"
+      },
+      "speaker": "谋马超",
+      "trigger": "仅脚本，持续距离修正不播报",
+      "subtitle": "我识这道山口，随我抄近路！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3521/classic/skill__sk-3522-distance__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3521-classic-sk-3523",
+      "address": {
+        "versionKey": "msgs-3521-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "raid",
+        "skillId": "sk-3523"
+      },
+      "speaker": "谋马超",
+      "trigger": "双方揭策，直取敌营成功",
+      "subtitle": "绕过鹿角，摘了那面令旗！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3521/classic/skill__sk-3523-raid__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3521-classic-sk-3523",
+      "address": {
+        "versionKey": "msgs-3521-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "draw",
+        "skillId": "sk-3523"
+      },
+      "speaker": "谋马超",
+      "trigger": "双方揭策，扰阵疲敌成功",
+      "subtitle": "分队轮驰，教他左右难顾！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3521/classic/skill__sk-3523-draw__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3521-classic-sk-3523",
+      "address": {
+        "versionKey": "msgs-3521-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "blocked",
+        "skillId": "sk-3523"
+      },
+      "speaker": "谋马超",
+      "trigger": "双方揭策，对方识破计策",
+      "subtitle": "伏兵已露，收缰换阵！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3521/classic/skill__sk-3523-blocked__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3521-classic-death",
+      "address": {
+        "versionKey": "msgs-3521-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "谋马超",
+      "trigger": "确认阵亡",
+      "subtitle": "西州的雪……又落了……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3521/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-3521-classic-win",
+      "address": {
+        "versionKey": "msgs-3521-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "谋马超",
+      "trigger": "公开终局胜者",
+      "subtitle": "收住马队，莫踏坏了田畴。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-3521/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "无本批声线及录音分发许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待制作",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "未获图像改编分发和录音许可",
+    "待授权、独立复核、共享注册、事件适配及整局回放",
+    "需版本入口、指定目标后的私选、响应和技能有效性查询、整张杀结束清理及存档接线。马术仅提供脚本，持续距离修正没有独立语音触发点，查询时不播。",
+    "排位池未核，不启用。欢乐暂缓。"
+  ],
+  "evidence": "../H2-07.md",
+  "profile_revisions": {
+    "36": 14160227
+  },
+  "initial_shield": 0,
+  "acceptance": {
+    "version": "msgs-3521-classic",
+    "scope": "独立规则，未进正式版本。隔离接入如有另列 PR 同版记录。",
+    "identity": {
+      "eligible": true,
+      "draft": null,
+      "display": null,
+      "match": null,
+      "restore": null,
+      "leanReplay": null
+    },
+    "ranked": {
+      "enabled": false,
+      "reason": "图鉴未给本版排位池资格，仓库 pairs 赛制说明不足以授权入池。"
+    },
+    "skills": [
+      {
+        "skillId": "sk-3522",
+        "cases": "tests/msgs-3521.test.ts",
+        "branches": [
+          "distance"
+        ],
+        "live": null
+      },
+      {
+        "skillId": "sk-3523",
+        "cases": "tests/msgs-3521.test.ts",
+        "branches": [
+          "raid",
+          "draw",
+          "blocked"
+        ],
+        "live": null
+      }
+    ],
+    "recording": null,
+    "clarity": null,
+    "livePlayback": null,
+    "subtitleSync": null,
+    "silenceOnWrongSourceCancelPrivate": null,
+    "noRepeatOnRestore": null,
+    "review": null,
+    "accepted": false
+  },
+  "concept": {
+    "page": "https://wiki.biligame.com/msgs/技能概念介绍",
+    "id": 3650,
+    "revision": 41393,
+    "variant": "谋弈"
+  }
+}

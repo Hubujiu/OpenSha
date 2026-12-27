@@ -329,3 +329,24 @@ test("[sk-3527] 双人排位 · 谋黄忠 commits 烈弓 on an unarmed 雷杀 af
     origin:{versionKey:key,skillId:"sk-3527",sourceId:"printed",branchId:"reveal"}});
   expect(g.events.some(e=>e.seq>pending.sequence && e.type==="reveal")).toBe(false);
 });
+
+test("[sk-3523] 双人排位 · 谋马超 reaches the opposite seat with 马术 and commits 铁骑 after resume",async()=>{
+  const key="msgs-3521-classic";
+  const {app,deal}=await board(key);
+  expect(perspective(deal.state,0).players[2].distance).toBe(1);
+  await app.press("id:card-35");
+  await app.press("id:seat-2");
+  await app.press("id:confirm");
+  await app.waitFor("id:choice-0");
+  expect(app.texts().includes("铁骑")).toBe(true);
+  await app.press("id:choice-0");
+  await app.waitUntil(()=>JSON.parse(app.storage()[SAVE_KEY]).moves.length===6);
+  const pending=load(app.storage()[SAVE_KEY]).state;
+  expect(perspective(pending,2).prompt).toEqual({kind:"pick",actor:0,title:"选择中",options:[]});
+  expect(pending.events.some(e=>e.type==="skill" && e.origin)).toBe(false);
+  await app.press("id:choice-1");
+  await app.waitUntil(()=>JSON.parse(app.storage()[SAVE_KEY]).moves.length>=8);
+  const g=load(app.storage()[SAVE_KEY]).state;
+  expect(g.events.find(e=>e.seq>pending.sequence && e.type==="skill")).toMatchObject({actor:0,name:"铁骑",
+    origin:{versionKey:key,skillId:"sk-3523",sourceId:"printed",branchId:"draw"}});
+});

@@ -22,6 +22,10 @@ export function decide(g:Game,key:string,policy:number){
     }
     if(q.title.startsWith("驱虎"))return a[0];
     if(q.title.startsWith("节命")){
+      if(policy===3){
+        const exact=q.options.findIndex(o=>o.target!==undefined && v.players[o.target].handSize+2===v.players[o.target].maxHp);
+        if(exact>=0)return a[exact];
+      }
       const best=q.options.findIndex(o=>o.target!==undefined&&v.players[o.target].handSize+2<g.players[o.target].maxHp);
       return a[best<0?0:best];
     }

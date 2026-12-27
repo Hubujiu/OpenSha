@@ -1,3 +1,4 @@
+import {decide07} from "../tests/h207.ts";
 import {windowDecision} from "../tests/window-pilot.ts";
 // Additional real pairs prefixes. The main ranked replay already reaches
 // 镇压/反抗 and 矢志 during play. Exercise the other ballots and responses.
@@ -10,6 +11,15 @@ import {guoDecision} from "../tests/guo-pilot.ts";
 import {rankedDecision} from "../tests/ranked-pilot.ts";
 
 export function branchRuns(scenario){
+  if(scenario.contest==="pairs" && scenario.ranked?.versionKey==="msgs-3521-classic"){
+    return [0,1].map(defense=>{
+      const seed=5;
+      let m=newMatch(scenario,seed);
+      while(m.state.revision<12+defense)m=submit(m,decide07(m.state,scenario.ranked.versionKey,0,defense));
+      assert.equal(m.state.events.find(e=>e.origin).origin.branchId,defense?"raid":"blocked");
+      return {seed,inputs:m.moves};
+    });
+  }
   if(scenario.contest==="pairs" && scenario.ranked?.versionKey==="msgs-2973-classic"){
     return [0,2].map(policy=>{
       const seed=5;
