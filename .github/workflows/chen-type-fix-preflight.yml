@@ -1,0 +1,31 @@
+name: Chen exact type annotation and real game host preflight
+on:
+  push:
+    branches: ['dot/chen-type-fix-preflight']
+    paths: ['.github/workflows/chen-type-fix-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: a566da41e10ad60bc79214d95f7bac5d953d363f
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Install repository-pinned NSH
+        run: ./tools/ci/install.ps1 -Job code
+      - name: Actual exact NSH typecheck and real Game host
+        run: |
+          git rev-parse HEAD 'HEAD^{tree}'
+          nsh.exe check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --experimental-strip-types tools/verify-h4b-chen.mjs --host-only
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git diff --exit-code HEAD
