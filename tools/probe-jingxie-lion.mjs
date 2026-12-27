@@ -5,7 +5,7 @@ import {maJunVersion,jingxieKey} from "../engine/abilities/jingxie-overlay.ts";
 const hash=x=>createHash("sha256").update(x).digest("hex");
 const started=Date.now(),stats={scanned:0,maInDraft:0,initialOwner:0,firstDrawNear:0};
 const candidates=[],completed=[];
-for(let seed=1;seed<=512;seed++){
+for(let seed=1;seed<=2048;seed++){
  stats.scanned++;
  let match=newMatch(mode,seed);
  // Read the real host draft solely to prefilter test cases. Each candidate
@@ -28,7 +28,7 @@ for(let seed=1;seed<=512;seed++){
  const summary={seed,elapsedMs:Date.now()-start,steps:trace.moves.length,winner:result.state.result,selected:details.selected,upgrades:details.upgrades,losses:details.losses,stale:details.stale,restores:details.restores,transfer:details.transfer,traceSHA:hash(JSON.stringify(trace)+"\n"),saveSHA:hash(encode(result))};
  completed.push(summary);
  console.log("candidate "+JSON.stringify({...candidates.at(-1),...summary}));
- if(result.state.result&&details.upgrades&&details.losses.some(x=>x.drawn>=2))break;
- if(completed.length>=12)break;
+ if(result.state.result&&details.upgrades&&details.losses.some(x=>x.wounded&&x.healed===1&&x.drawn===2))break;
+ if(completed.length>=48)break;
 }
-console.log("lion-probe "+JSON.stringify({elapsedMs:Date.now()-started,stats,candidates,completed,qualifying:completed.filter(x=>x.winner&&x.upgrades&&x.losses.some(l=>l.drawn>=2)).map(x=>x.seed)}));
+console.log("lion-probe "+JSON.stringify({elapsedMs:Date.now()-started,stats,candidates,completed,qualifyingFull:completed.filter(x=>x.winner&&x.upgrades&&x.losses.some(l=>!l.wounded&&l.healed===0&&l.drawn===2)).map(x=>x.seed),qualifyingWounded:completed.filter(x=>x.winner&&x.upgrades&&x.losses.some(l=>l.wounded&&l.healed===1&&l.drawn===2)).map(x=>x.seed)}));
