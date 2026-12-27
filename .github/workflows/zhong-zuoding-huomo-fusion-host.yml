@@ -1,0 +1,35 @@
+name: Zhong Yao exact integrated host preflight
+on:
+  push:
+    branches: ['dot/zhong-zuoding-huomo-fusion-host']
+    paths: ['.github/workflows/zhong-zuoding-huomo-fusion-host.yml']
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 37d55f0b4b724842de7cc3ca3f6b45c88c064665
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Actual integrated Zuoding and Huomo complete host games
+        run: |
+          git rev-parse HEAD 'HEAD^{tree}'
+          node --experimental-strip-types tools/probe-zhong-zuoding-ledger.mjs zuoding-ledger.json
+          node --experimental-strip-types tools/probe-zhong-huomo-formal-active.mjs huomo-active-wire.json huomo-active
+          node --experimental-strip-types tools/probe-zhong-huomo-formal-response.mjs huomo-response-wire.json huomo-response
+          git diff --exit-code HEAD
