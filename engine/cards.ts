@@ -112,6 +112,9 @@ export function checkScenario(s: Scenario) {
     if(!pilot && h.versionKey===undefined)continue;
     if(h.versionKey===wuBan && (s.seats.length!==5 || s.id!=="identity-pilot-1-5-"+wuBan || s.rulePack!==wuPack()))
       throw Error("Invalid Wu Ban identity table");
+    if(h.versionKey==="msgs-3004-classic" && (s.seats.length!==5 || s.rulePack!==undefined ||
+        s.id!=="identity-pilot-1-5-"+h.versionKey || !("revision" in h) || h.revision!==41422 || h.name!=="SP孙尚香"))
+      throw Error("Invalid SP Sun identity table");
     if(h3Identity(h.versionKey) && (s.seats.length!==5 || s.rulePack!==undefined || s.id!=="identity-pilot-1-5-"+h.versionKey))
       throw Error("Invalid H3 identity rules");
     if(standardPilot(h.versionKey) && s.rulePack!==undefined)

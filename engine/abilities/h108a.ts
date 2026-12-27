@@ -1,8 +1,9 @@
 import {exactSeat} from "./h108.ts";
-// One trusted trial binding per game. No draft, ladder, UI or legacy save registration.
+// SP Sun also binds at first turn after the five-seat identity draft.
 import type {Game,Effect} from "../model.ts";
 import {trialVitals} from "../health.ts";
 import {heal,damage} from "../damage.ts";
+import {pick} from "../zones.ts";
 import {detach,draw,emit,randomIndex} from "../zones.ts";
 import {gear,receive} from "../movement.ts";
 import {canTake} from "../ruleset/permissions.ts";
@@ -18,7 +19,8 @@ export const profilesA=[
 ] as const;
 export const lots=["上上签","上签","中签","下签","下下签"] as const;
 type Lot=typeof lots[number];
-type State={
+export type State={
+  offer?:"aid"|"loss"; losses?:number;
   owner:number;versionKey:string;matchId:string;cursor:number;
   patients:number[];awake:boolean;lossRevision:number;lossIndex:number;
   guard?:{target:number;turn:number;seq:number};
@@ -84,11 +86,15 @@ export function liangzhu(g:Board,actor:number,seq:number,choice:"self"|"patient"
   const next={...s,cursor:seq};
   g.h108a=next;
   if(choice==="pass")return true;
+  return award(g,next,e.actor,choice);
+}
+function award(g:Board,next:State,patient:number,choice:"self"|"patient"){
+  const s=next;
   announce(g,s,"良助","sk-3641");
-  const recipient=g.players[choice==="self"?actor:e.actor],before=recipient.hand.length;
+  const recipient=g.players[choice==="self"?s.owner:patient],before=recipient.hand.length;
   draw(g,recipient,choice==="self"?1:2);
-  if(choice==="patient" && recipient.hand.length>before && !s.patients.includes(e.actor))
-    next.patients=[...s.patients,e.actor];
+  if(choice==="patient" && recipient.hand.length>before && !s.patients.includes(patient))
+    g.h108a={...next,patients:[...s.patients,patient]};
   return true;
 }
 export function fanxiang(g:Board,seq:number){
@@ -99,6 +105,8 @@ export function fanxiang(g:Board,seq:number){
   const cap=trialVitals({hp:p.hp,cap:p.maxHp,life:0},delta,true).cap;
   announce(g,s,"返乡","sk-3642");
   p.maxHp=cap;
+  p.spent=[...p.spent??[],sp+"/sk-3642"];
+  emit(g,{type:"gainMaxHp",actor:s.owner,amount:1});
   g.changes[p.seat].push(delta);
   heal(g,p,1);
   g.h108a={...s,awake:true,lossRevision:g.revision,lossIndex:g.transfers.length-1};
@@ -112,10 +120,50 @@ export function xiaoji(g:Board,actor:number,index:number,accept:boolean){
     (g.revision===s.lossRevision && index<=s.lossIndex))return false;
   g.h108a={...s,lossRevision:g.revision,lossIndex:index};
   if(accept){
-    announce(g,s,"枭姬","sk-3007");
-    draw(g,g.players[actor],2);
+    rewardLoss(g,s);
   }
   return true;
+}
+
+function rewardLoss(g:Game,s:State){
+  announce(g,s,"枭姬","sk-3007");
+  draw(g,g.players[s.owner],2);
+}
+
+// Reserve the host receipt before crossing a prompt/revision boundary.
+export function aidWindow(g:Game){
+  const s=g.h108a;
+  if(g.scenario.identity && s?.versionKey===sp && !s.offer && liangzhu(g,s.owner,g.sequence,"pass"))
+    g.h108a={...g.h108a!,offer:"aid"};
+}
+export function sunWindow(g:Game){
+  const s=g.h108a;
+  if(!g.scenario.identity || s?.versionKey!==sp || g.prompt)return;
+  if(!s.offer && s.awake){
+    let losses=s.losses??0;
+    const from=s.lossRevision===g.revision?s.lossIndex+1:0;
+    for(let i=from;i<g.transfers.length;i++){
+      if(xiaoji(g,s.owner,i,false))losses++;
+    }
+    if(losses)g.h108a={...g.h108a!,offer:"loss",losses:losses-1};
+  }
+  const offer=g.h108a?.offer;
+  if(!offer)return;
+  const option=(choice:"self"|"patient"|"draw"|"pass",label:string,priority:number)=>
+    ({label,priority,steps:[{kind:"sun" as const,choice}]});
+  pick(g,s.owner,offer==="aid"?"良助":"枭姬",[
+    ...(offer==="aid"?[option("patient","令回复者摸两张牌",3),option("self","自己摸一张牌",2)]:
+      [option("draw","摸两张牌",3)]),option("pass","放弃",0)]);
+}
+export function sunAnswer(g:Game,choice:"self"|"patient"|"draw"|"pass"){
+  const s=g.h108a;
+  if(!s?.offer)throw Error("Missing Sun receipt");
+  const {offer,...next}=s;
+  g.h108a=next;
+  if(choice==="pass")return;
+  if(offer==="loss" && choice==="draw")rewardLoss(g,next);
+  else if(offer==="aid" && choice!=="draw")award(g,next,g.turn.seat,choice);
+  else throw Error("Wrong Sun answer");
 }
 
 function current(g:Board,owner:number,a:{turn:number;seq:number}){

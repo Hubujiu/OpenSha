@@ -1,4 +1,5 @@
 import {startYizan,awaken,recordYizan} from "./abilities/h108c.ts";
+import {bindA,fanxiang,sunWindow} from "./abilities/h108a.ts";
 import {startH207} from "./abilities/h207.ts";
 import {guoEnd,startGuo} from "./abilities/guo-pilot.ts";
 import {xyOpen} from "./abilities/xi-yang.ts";
@@ -62,6 +63,10 @@ function begin(g: Game, seat: Seat, extra = false) {
   const anchor = g.turn.anchor;
   if(g.players[g.turn.seat].finalBlow)delete g.players[g.turn.seat].finalBlow;
   startH207(g);
+  if(g.turn.number===0 && g.scenario.identity){
+    const sun=g.players.find(t=>t.general?.versionKey==="msgs-3004-classic");
+    if(sun && !bindA(g,sun.seat,"msgs-3004-classic",g.scenario.id))throw Error("Sun binding");
+  }
   startGuo(g);
   startYizan(g);
   delete g.loyalty;
@@ -165,6 +170,7 @@ function enter(g: Game, phase: Phase, checked = false) {
   }
   emit(g, { type: "phase", actor, phase });
   if(phase==="prepare" && g.h108c?.owner===actor)awaken(g,actor);
+  if(phase==="prepare" && g.scenario.identity && g.h108a)fanxiang(g,g.sequence);
   if(phase==="prepare"||phase==="judge"||phase==="draw"){
     dispatch(g,{actor,point:phase==="prepare"?"准备阶段结束时":phase==="judge"?"判定阶段结束时":"摸牌阶段结束时"});
   }
@@ -231,6 +237,8 @@ function advance(g: Game) {
   let depth = 0;
   while (!g.prompt && g.result === null) {
     if (++depth > 10000) throw new Error("Runaway effect loop");
+    if(g.h108a && g.stack.at(-1)?.kind!=="sun")sunWindow(g);
+    if(g.prompt)break;
     if(g.stack.at(-1)?.kind==="rescue")askCai(g);
     if(!g.prompt && (g.feint3833 || g.stack.at(-1)?.kind==="phaseBody"))caoWindow(g);
     if(!g.prompt && g.stack.at(-1)?.kind==="afterDamage")damageLC(g);

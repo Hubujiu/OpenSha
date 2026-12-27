@@ -14,7 +14,7 @@ import { assistants } from "./rules.ts";
 import { windows, validWindows } from "./windows.ts";
 import { scheduled } from "./schedule.ts";
 import { nextUsage } from "./usage.ts";
-import { nextVitals } from "./health.ts";
+import { trialVitals } from "./health.ts";
 import type { Vitals } from "./health.ts";
 
 // The projection is shared by the live transaction boundary and the JSON
@@ -44,6 +44,8 @@ export function project(g: Game) {
     return {
       general:p.general?.versionKey ?? p.general?.name ?? "", slots:Object.keys(p.equipment),
       role:roleCode[p.role], hp:p.hp, cap:p.maxHp, life:lifeCode[p.life],
+      returned:p.spent?.includes("msgs-3004-classic/sk-3642")??false,
+      patients:g.h108a?.owner===i?g.h108a.patients:[],aiding:g.h108a?.owner===i && g.h108a.offer==="aid",
       fields:[...p.fields??[]], awakened:p.spent?.includes('msgs-263-classic/sk-265')??false,
       hand:p.hand, equipment:Object.values(p.equipment), storage:p.storage,
       delays:p.delays.map(d=>d.card),
@@ -498,7 +500,19 @@ export function certify(before: Frame, next: Frame, c: Command) {
       const cap = q.base + rule("lordBonus",q.role,before.people.length);
       current = {cap,hp:cap,life:0};
     }
-    for (const d of q.changes) current = nextVitals(current,d);
+    const add=p.aiding && c.kind===0 && c.choice===0 && !p.patients.includes(before.owner) &&
+      next.transfers.some(m=>m.src===deck && m.dst===hand(before.owner));
+    requireRule(sameList(q.patients,add?[...p.patients,before.owner]:p.patients) &&
+      [p,q].every(r=>r.general==="msgs-3004-classic" || (!r.returned && !r.aiding && !r.patients.length)) &&
+      (!p.returned || q.returned),"Sun beneficiaries");
+    if(q.aiding)requireRule(!q.returned && next.prompt===2 && next.actor===i && next.phase===3 &&
+      next.people[next.owner].changes.some(d=>d.kind===2),"Sun recovery");
+    let grant=!p.returned && q.returned;
+    if(grant)requireRule(p.general===q.general && p.life===0 && next.owner===i &&
+      next.ticks.some(t=>t.kind===2 && t.value===0) && q.changes.some(d=>d.kind===2 && d.amount===1) &&
+      p.patients.some(j=>before.people[j].life===0 && before.people[j].hp<before.people[j].cap),"Sun awakening");
+    for (const d of q.changes){current=trialVitals(current,d,grant);if(d.kind===5)grant=false;}
+    requireRule(!grant,"missing growth");
     requireRule(current.hp === q.hp && current.cap === q.cap && current.life === q.life,"health ledger");
   }
   checkFrame(next);

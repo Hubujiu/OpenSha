@@ -40,6 +40,9 @@ structure Person where
   edits : List Status.Change
   fields : List Nat := []
   awakened : Bool := false
+  returned : Bool := false
+  patients : List Nat := []
+  aiding : Bool := false
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
 namespace Person

@@ -1,3 +1,4 @@
+import {aidWindow} from "./abilities/h108a.ts";
 import {xyHit} from "./abilities/xi-yang.ts";
 import {dzAfter} from "./abilities/du-zhong.ts";
 import { sealRescue } from "./abilities/endurance.ts";
@@ -29,6 +30,7 @@ export function heal(g: Game, p: Player, value: number) {
   updateVitals(g,p,"heal",amount);
   if (rescue && p.hp > 0) g.stack = g.stack.filter(e=>e.kind !== "rescue" || e.target !== p.seat);
   emit(g, { type: "heal", actor: p.seat, amount });
+  if(g.h108a)aidWindow(g);
   xyHit(g,g.events.at(-1)!);
   if(g.scenario.training){
     if(!p.linked && has(p,"结营"))linkUp(g,p);

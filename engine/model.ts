@@ -248,6 +248,7 @@ export type Effect =
   | import("./abilities/loyalty-window.ts").LoyaltyEffect
   | import("./abilities/pilot-windows.ts").PilotEffect
   | import("./abilities/h207.ts").Choice
+  | {kind:"sun"; choice:"self"|"patient"|"draw"|"pass"}
   | import("./abilities/li-cheng.ts").LCStep
   | import("./abilities/xi-yang.ts").XYStep
   | import("./abilities/du-zhong.ts").DZStep
@@ -317,6 +318,7 @@ export interface Game {
   loyalty?:import("./abilities/loyalty-window.ts").LoyaltyState;
   commandHero?:import("./abilities/msgs-3670.ts").Command;
   duReward?:{owner:number;holder:number;cards:readonly number[]};
+  h108a?:import("./abilities/h108a.ts").State;
   xi3956?:import("./abilities/msgs-3956.ts").XiState;
   lcTraps?:readonly {actor:number;card:number;name:string}[];
   cai?:import("./abilities/msgs-3807.ts").Cai3807;
