@@ -397,9 +397,22 @@ def mouStep (s : Frame) (e : Entry) :=
     (!mouTag s "guard" || (b.mouHit.any (fun hit => chosen.isSome &&
       a.mouDamage.head?.any (fun d => d.target == (if chosen == some 0 then h else chosen.getD 0-1) && d.source == hit.source))))
 
+def renWindow (s : Frame) := s.pilot.tag == "jushou" && s.prompt == 2 && s.phase == 5 &&
+  s.owner == s.actor && s.count == 2 && s.generals[s.owner]? == some "msgs-1990-classic" &&
+  (s.people[s.owner]?.any (fun p => p.life == 0))
+
+def renStep (s : Frame) (e : Entry) :=
+  let t := e.next
+  let accept := e.action.choice == 0
+  let draws := (t.transfers.filter (fun m => m.src == 0 && m.dst == hand s.owner)).length
+  (t.pilot.tag != "jushou" || renWindow t) &&
+    (s.pilot.tag != "jushou" || (renWindow s && e.action.kind == 0 &&
+      draws == (if accept then min 3 (s.draw.length+s.discard.length) else 0) &&
+      (t.turn > s.turn || t.result != 0)))
+
 def walk (s : Frame) (tickets : Tickets) : List Entry → Bool
   | [] => true
-  | e :: es => mouStep s e && yizanStep s e && mountedStep s e && commandStep s e && pangStep s e && raidStep s e && loyaltyStep s e tickets && walk e.next (issue s e tickets) es
+  | e :: es => renStep s e && mouStep s e && yizanStep s e && mountedStep s e && commandStep s e && pangStep s e && raidStep s e && loyaltyStep s e tickets && walk e.next (issue s e tickets) es
 
 def biqueName (i : Nat) :=
   let name := Deck.face i

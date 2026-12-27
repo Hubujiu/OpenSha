@@ -155,12 +155,19 @@ def extraReceipts (c : Command) : List Conversions.Receipt :=
 def inUse (s : Frame) (c : Command) :=
   (s.receipts ++ extraReceipts c) ++ Conversions.issue c.kind c.name c.costs
 
-def statusMatches (rs : List Conversions.Receipt) (cards : List Nat) (p q : Person) :=
-  (Status.run rs cards p.status q.edits).map (Status.final q.life) == some q.status
+def renFlip (s : Frame) (c : Command) (p : Person) :=
+  s.pilot.tag == "jushou" && s.prompt == 2 && s.phase == 5 && s.count == 2 &&
+    s.owner == s.actor && s.generals[s.actor]? == some "msgs-1990-classic" &&
+    p.general == "msgs-1990-classic" && p.life == 0 && c.kind == 0 && c.choice == 0
+
+def statusMatches (rs : List Conversions.Receipt) (cards : List Nat) (p q : Person) (ren : Bool := false) :=
+  (q.edits.filter (·.kind == 4)).length == ren.toNat &&
+    (Status.run rs cards p.status q.edits).map (Status.final q.life) == some q.status
 
 theorem status_stable {rs : List Conversions.Receipt} {cards : List Nat} {p q : Person} (ok : statusMatches rs cards p q)
     (quiet : q.edits = []) (alive : q.life ≠ 2) : q.status = p.status := by
-  simpa [statusMatches,quiet,Status.run,Status.final,alive] using Eq.symm (beq_iff_eq.mp ok)
+  simp only [statusMatches, Bool.and_eq_true] at ok
+  simpa [quiet,Status.run,Status.final,alive] using Eq.symm (beq_iff_eq.mp ok.2)
 
 def reclaim (s t : Frame) : Bool :=
   let xs := t.transfers.filter (fun m => m.src == 1)
@@ -205,7 +212,7 @@ def sunWitness (s t : Frame) (c : Command) : Bool :=
 def advances (s t : Frame) (c : Command) : Bool :=
   decide (advance.code.eval [s.revision,t.revision,s.turn,t.turn,s.phase,t.phase,s.owner,t.owner] = 1) &&
   sunWitness s t c && (s.roles == t.roles) && (s.first == t.first) && usageMatches s t && scheduled s t && deckOrder s t &&
-  (s.people.zip t.people).all (fun pair => statusMatches (inUse s c) (activeCards s t) pair.1 pair.2) &&
+  (s.people.zip t.people).all (fun pair => statusMatches (inUse s c) (activeCards s t) pair.1 pair.2 (renFlip s c pair.1)) &&
   (s.people.zip t.people).all (fun pair => balanced (dealing s t) s.people.length pair.1 pair.2)
 
 /-- Content remains immutable across commits. A once-per-turn active
@@ -259,7 +266,7 @@ structure Transition (s : Frame) (e : Entry) : Prop where
   piles : Piles.Valid (dealing s e.next) e.next.initialOrder s.draw s.discard
     e.next.draw e.next.discard e.next.transfers ∨ reclaim s e.next = true
   status : ∀ pair ∈ s.people.zip e.next.people,
-    statusMatches (inUse s e.action) (activeCards s e.next) pair.1 pair.2 = true
+    statusMatches (inUse s e.action) (activeCards s e.next) pair.1 pair.2 (renFlip s e.action pair.1) = true
   ledger : ∀ pair ∈ s.people.zip e.next.people,
     balanced (dealing s e.next) s.people.length pair.1 pair.2 = true
   closing : Closing.Required s e.next e.action

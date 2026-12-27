@@ -34,9 +34,11 @@ import {h4Heroes as first} from "../engine/abilities/h4-c26.ts";
 import {batch2} from "../engine/abilities/kuai-binding.ts";
 import {mouCao,mouCaoSkills} from "../engine/abilities/h4b-mou-cao-binding.ts";
 const h4Heroes=[...first,...batch2,{...mouCao,skills:mouCaoSkills}];
+import {renHero,renSkill} from "../engine/abilities/h4b-ren.ts";
+const h4Pilots=[...h4Heroes,{...renHero,skills:[renSkill]}];
 export const pilotRegistry=heroRegistry([
   ...h109.map(({versionKey,name})=>({versionKey,name,version:"经典"})),
-  ...h4Heroes.map(h=>({versionKey:h.versionKey,name:h.name,version:"经典"})),
+  ...h4Pilots.map(h=>({versionKey:h.versionKey,name:h.name,version:"经典"})),
   ...h108.map(({versionKey,name})=>({versionKey,name,version:"经典"})),
   ...third.map(({versionKey,name})=>({versionKey,name,version:"经典"})),
   {versionKey:wuBan,name:"吴班",version:"经典"},
@@ -58,7 +60,7 @@ export const pilotRegistry=heroRegistry([
 
 const active=new Map<string,readonly string[]>([
   ...h109.map(h=>[h.versionKey,h.skills] as const),
-  ...h4Heroes.map(h=>[h.versionKey,h.skills.map(s=>s.key)] as const),
+  ...h4Pilots.map(h=>[h.versionKey,h.skills.map(s=>s.key)] as const),
   ...h108.map(h=>[h.versionKey,trialGeneral(h.versionKey).skills] as const),
   [wuBan,[jinKey]],
   [raid.versionKey,[raid.key]],
@@ -87,7 +89,7 @@ function pilotGeneral(versionKey:string):General {
   const spec=pilotRoster.find(h=>h.name===versionKey);
   if(!row || !spec || row.legacyName || !keys || spec.skills.length!==keys.length ||
      spec.skills.some((key,i)=>key!==keys[i]))throw new Error("Unbound identity pilot");
-  const profile=cohort.find(h=>h.versionKey===versionKey)??h4Heroes.find(h=>h.versionKey===versionKey)??h109.find(h=>h.versionKey===versionKey)??h108.find(h=>h.versionKey===versionKey)??(xiaHero.versionKey===versionKey?xiaHero:undefined);
+  const profile=cohort.find(h=>h.versionKey===versionKey)??h4Pilots.find(h=>h.versionKey===versionKey)??h109.find(h=>h.versionKey===versionKey)??h108.find(h=>h.versionKey===versionKey)??(xiaHero.versionKey===versionKey?xiaHero:undefined);
   return {...spec,versionKey,name:row.name,...(profile?{revision:profile.revision}:{})};
 }
 
@@ -107,7 +109,7 @@ export function pilotIdentity(count=5,versionKey:string=wangJun.versionKey,ruleP
     if(versionKey===ma)rulePack=maPack();
   }
   if(versionKey===guo && (count!==5 || rulePack!==undefined))throw Error("Only standard five-seat pilot supported");
-  if((versionKey===xiaHero.versionKey || h3Identity(versionKey) || h4Heroes.some(h=>h.versionKey===versionKey) || h109.some(h=>h.versionKey===versionKey) || h108.some(h=>h.versionKey===versionKey)) && (count!==5 || rulePack!==undefined))throw Error("Only standard five-seat pilot supported");
+  if((versionKey===xiaHero.versionKey || h3Identity(versionKey) || h4Pilots.some(h=>h.versionKey===versionKey) || h109.some(h=>h.versionKey===versionKey) || h108.some(h=>h.versionKey===versionKey)) && (count!==5 || rulePack!==undefined))throw Error("Only standard five-seat pilot supported");
   if(versionKey===pang){
     if(count!==5 || rulePack!==undefined)throw Error("Only standard five-seat pilot supported");
     rulePack=pangPack();

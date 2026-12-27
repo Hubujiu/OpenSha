@@ -633,7 +633,18 @@ export function certify(before: Frame, next: Frame, c: Command) {
   checkFrame(next);
   const inUse=beginUse(before.receipts,c);
   if(inUse.length || next.receipts.length)requireRule(sameData(carried(inUse,next.transfers),next.receipts),"conversion receipt");
-  requireRule(statusMatches(before,next,inUse),"status ledger");
+  requireRule(statusMatches(before,next,inUse,c),"status ledger");
+  if(before.pilot.tag==="jushou"){
+    const eligible=before.prompt===2&&before.phase===5&&before.owner===before.actor&&
+      before.count===2&&before.people[before.owner]?.general==="msgs-1990-classic"&&
+      before.people[before.owner]?.life===0&&c.kind===0;
+    const draws=next.transfers.filter(t=>t.src===deck&&t.dst===hand(before.owner));
+    requireRule(eligible&&draws.length===(c.choice===0?Math.min(3,before.draw.length+before.discard.length):0)
+      &&(next.turn>before.turn||next.result!==0),"classic Jushou draw or close");
+  }
+  if(next.pilot.tag==="jushou")requireRule(next.prompt===2&&next.phase===5&&
+    next.owner===next.actor&&next.count===2&&next.people[next.owner]?.general==="msgs-1990-classic"&&
+    next.people[next.owner]?.life===0,"classic Jushou offer");
   requireRule(mouCaoMatches(before,next,c),"Mou Cao Cao marks, payment and damage tickets");
   requireRule(scheduled(before,next),"phase or turn ledger");
   checkTransfers(before,next,c);

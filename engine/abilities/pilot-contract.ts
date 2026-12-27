@@ -22,7 +22,8 @@ export const commandSkills=[ming,musterSkill];
 import {h4Skills} from "./h4-c26.ts";
 import {jianxiang,shenshi} from "./kuai-binding.ts";
 import {mouCaoSkills} from "./h4b-mou-cao-binding.ts";
-export const nativeSkills=[printed("msgs-13676-classic","sk-13702","刚烈"),printed("msgs-13676-classic","sk-13704","清俭"),jianxiang,shenshi,...h4Skills,...mouCaoSkills,
+import {renSkill} from "./h4b-ren.ts";
+export const nativeSkills=[printed("msgs-13676-classic","sk-13702","刚烈"),printed("msgs-13676-classic","sk-13704","清俭"),jianxiang,shenshi,...h4Skills,...mouCaoSkills,renSkill,
   printed("msgs-1541-classic","sk-1539","马术"),printed("msgs-1541-classic","sk-1540","潜袭"),
   printed("msgs-3345-classic","sk-3346","奔袭"),
   printed("msgs-3439-classic","sk-3440","慷忾"),
