@@ -1,4 +1,4 @@
-name: Focused genuine ZhenLue provenance and veto
+name: Focused genuine ZhenLue physical provenance and Lean
 on:
   push:
     branches: [coord/zhenlue-native-ci]
@@ -7,11 +7,11 @@ permissions:
 jobs:
   targeted:
     runs-on: windows-2025
-    timeout-minutes: 10
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: e98fa42b39c9a1065eac40b7f4cc2196febd7067
+          ref: 2cc912a5285c4864aa763cabc3c9402172afea02
           persist-credentials: false
           sparse-checkout: |
             engine
@@ -24,13 +24,26 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 24.22.3
-      - name: Check exact checkout and prior host isolation
+      - name: Verify exact checkout and fixed host capture
         shell: pwsh
         run: |
           git rev-parse HEAD 'HEAD^{tree}'
-          if ((git rev-parse HEAD) -ne 'e98fa42b39c9a1065eac40b7f4cc2196febd7067') { throw 'wrong checkout' }
-      - name: Genuine bounded ZhenLue host and source
+          if ((git rev-parse HEAD) -ne '2cc912a5285c4864aa763cabc3c9402172afea02') { throw 'wrong checkout' }
+          node --experimental-strip-types tools/probe-zhenlue-native.mjs --fixed --capture
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install existing pinned Lean
+        run: ./tools/ci/install.ps1 -Job proof
+      - name: Compile Lean
+        working-directory: formal
+        run: lake build
+      - name: Verify actual four ZhenLue complete traces and prior two isolated skills
         shell: pwsh
         run: |
-          node --experimental-strip-types tools/probe-zhenlue-native.mjs
+          foreach ($seed in @(0,1,2,20)) {
+            & formal/.lake/build/bin/rules.exe verify ".nsh/verify/zhenlue-$seed.trace.ndjson"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          node --experimental-strip-types tools/verify-jianshu-native.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --experimental-strip-types tools/verify-yongdi-hujia.mjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
