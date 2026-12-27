@@ -1,3 +1,4 @@
+import {ma,maRule,huang} from "./abilities/h207-binding.ts";
 import {pang,riding} from "./abilities/msgs-2200.ts";
 import { pilotRoster } from "./generated.ts";
 import { definePack,loadPack } from "./ruleset/pack.ts";
@@ -84,8 +85,11 @@ export function matches(card: Card, rule: Condition): boolean {
   return rule.not ? !match : match;
 }
 
+export const h3Identity=(key:string|undefined)=>key==="msgs-3602-classic" ||
+  key==="msgs-3807-classic" || key==="msgs-3833-classic";
 export const standardPilot=(key:string|undefined)=>key==="msgs-3670-classic" ||
   key==="msgs-2973-classic" || key==="msgs-12409-classic";
+export const maPack=()=>definePack([maRule]);
 export const pangPack=()=>definePack([{...riding,requireAll:[...riding.requireAll]}]);
 export function checkScenario(s: Scenario) {
   const count = (n: number, min = 0) => Number.isSafeInteger(n) && n >= min;
@@ -107,8 +111,15 @@ export function checkScenario(s: Scenario) {
   for(const h of s.identity?.generals??[]){
     const pilot=pilotRoster.find(row=>row.name===(h.versionKey??h.name));
     if(!pilot && h.versionKey===undefined)continue;
+    if(h3Identity(h.versionKey) && (s.seats.length!==5 || s.rulePack!==undefined || s.id!=="identity-pilot-1-5-"+h.versionKey))
+      throw Error("Invalid H3 identity rules");
     if(standardPilot(h.versionKey) && s.rulePack!==undefined)
       throw new Error("Command pilot requires standard rules");
+    if((h.versionKey===ma || h.versionKey===huang) &&
+        (s.seats.length!==5 || s.rulePack!==(h.versionKey===ma?maPack():undefined)))
+      throw new Error("Unsupported H2 identity table");
+    if(h.versionKey==="msgs-17464-classic" && (s.seats.length!==5 || s.rulePack!==undefined))
+      throw new Error("Guo requires standard five-seat identity");
     if(h.versionKey===pang && (s.seats.length!==5 || s.rulePack!==pangPack()))
       throw new Error("SP Pang De requires the exact riding rule");
     if(h.versionKey==="msgs-13237-classic" && book.rules.some(r=>

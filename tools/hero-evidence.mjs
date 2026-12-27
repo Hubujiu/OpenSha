@@ -27,10 +27,10 @@ export function trackPilot(trace,mode,seed,policy=0){
       record.draftedAt=g.revision;
       assert.equal(p.general.name,hero.name);
       assert.equal(p.general.faction,hero.faction);
-      if(key==="msgs-2200-classic" && seed===1){
+      if((key==="msgs-2200-classic" || key==="msgs-3521-classic") && seed===1){
         const out=distance(g,p.seat,2),back=distance(g,2,p.seat);
         assert.deepEqual([out,back],[1,2]);
-        record.silentQuery={skill:"sk-2201",to:2,out,back};
+        record.silentQuery={skill:key==="msgs-3521-classic"?"sk-3522":"sk-2201",to:2,out,back};
       }
     }
     const delta=g.events.filter(e=>e.seq>after && e.type==="skill" && e.origin);
@@ -88,7 +88,7 @@ export function reportPilot(mode,traces){
     const r=records.get(t);
     assert.ok(r?.result);
     assert.equal(r.moves,t.moves.length);
-    return r;
+    return {...r,traceSha256:sha(JSON.stringify(t)+"\n")};
   });
   const root="docs/tasks/hero-bundles/integration/";
   const review=JSON.parse(readFileSync(root+versionKey+".json","utf8"));

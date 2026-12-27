@@ -77,6 +77,7 @@ export interface Player {
   endurance?:number;
   finalBlow?:true;
   pressure?:number;
+  mountedSilence?:boolean;
   raided?: readonly Seat[];
   orders?: readonly {target:Seat;turn:number}[];
   spent?: readonly string[];
@@ -133,6 +134,7 @@ export interface Use {
   atlasDrink?: boolean;
   materials?: CardId[];
   element?: Nature;
+  h207Id?:number;
   checkedRedirect?: boolean;
   guarded?:boolean;
   checkedBow?:boolean;
@@ -155,6 +157,7 @@ export type Option = { label: string; card?: CardId; target?: Seat; cell?:number
 export type Judge = { actor: Seat; reason: "delay" | "武魂" | "悲歌" | "双雄" | "屯田" | "八卦阵" | "洛神" | "铁骑" | "刚烈" | "暴虐" | "雷击";
   use?: Use; attack?: Attack; source?: Seat; assist?: Assist };
 export type Attack = { kind: "attack"; source: Seat; target: Seat; card: CardId; damage: number; nature: Nature;
+  h207Id?:number;
   ignoreArmor?: boolean; needed?: number; helpOffered?: boolean; as?: string; materials?: CardId[] };
 
 // Only plain data can be suspended. The head of each response queue has
@@ -244,7 +247,12 @@ export type Effect =
   | import("./abilities/raid-window.ts").RaidEffect
   | import("./abilities/loyalty-window.ts").LoyaltyEffect
   | import("./abilities/pilot-windows.ts").PilotEffect
+  | import("./abilities/h207.ts").Choice
   | import("./abilities/pang-pilot.ts").DeathChoice
+  | import("./abilities/guo-pilot.ts").GuoStep
+  | import("./abilities/sima-pilot.ts").SimaChoice
+  | import("./abilities/cai-pilot.ts").CaiStep
+  | import("./abilities/cao-pilot.ts").CaoStep
   | import("./abilities/rong.ts").RongChoice
   | { kind:"grantCommit"; actor:Seat; cards:number[] }
   | { kind: "fleetCommit"; actor:Seat; name:string; targets:Seat[] }
@@ -298,9 +306,13 @@ export type EventData =
 export type GameEvent = EventData & { seq: number; turn: number };
 
 export interface Game {
+  h207?:import("./abilities/h207.ts").Window;
   raid?:import("./abilities/raid-window.ts").RaidState;
+  guo?:import("./abilities/msgs-17464.ts").GuoState;
   loyalty?:import("./abilities/loyalty-window.ts").LoyaltyState;
   commandHero?:import("./abilities/msgs-3670.ts").Command;
+  cai?:import("./abilities/msgs-3807.ts").Cai3807;
+  feint3833?:{actor:number;target:number;turn:number;depth:number};
   rongResult?:{target:number;branch:string};
   rongSkips?:number[];
   atlasRank?: number;

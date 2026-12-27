@@ -145,11 +145,14 @@ theorem status_stable {rs : List Conversions.Receipt} {cards : List Nat} {p q : 
 
 def reclaim (s t : Frame) : Bool :=
   let xs := t.transfers.filter (fun m => m.src == 1)
-  s.pilot.tag == "loyalty" && s.generals[s.actor]? == some "msgs-2973-classic" &&
+  let guo := s.pilot.tag == "guoReturn" && s.generals[s.actor]? == some "msgs-17464-classic" &&
+    s.prompt == 2 && s.phase == 5 && t.transfers.length == 1 && xs.length == 1 &&
+    xs.all (fun m => m.dst == 3 + 4*s.owner && !m.bottom && s.pilot.returns.contains m.id)
+  (guo || (s.pilot.tag == "loyalty" && s.generals[s.actor]? == some "msgs-2973-classic" &&
     s.prompt == 2 && s.actor == s.owner && s.phase == 3 && !xs.isEmpty &&
     xs.map Routing.Move.id == s.pilot.dodges &&
     xs.all (fun m => Routing.kind m.dst == 3 && !m.bottom) &&
-    t.transfers.all (fun m => m.src != 0 && m.dst != 0) &&
+    t.transfers.all (fun m => m.src != 0 && m.dst != 0))) &&
     TrialDeck.run ⟨s.draw.reverse,s.discard.reverse,false⟩ t.transfers ==
       some ⟨t.draw.reverse,t.discard.reverse,false⟩
 

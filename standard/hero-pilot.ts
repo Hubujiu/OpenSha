@@ -1,18 +1,28 @@
+import {riders,ma,huang} from "../engine/abilities/h207-binding.ts";
 import {commandHero,commandSkills,loyalty,raid} from "../engine/abilities/pilot-contract.ts";
 import {pang,pangSkills} from "../engine/abilities/msgs-2200.ts";
+import {guo,guoSkills} from "../engine/abilities/guo-binding.ts";
 import {rongSkills,zhangNi} from "../engine/abilities/rong-binding.ts";
 import type {General,Scenario} from "../engine/cards.ts";
 import {pilotRoster} from "../engine/generated.ts";
 import {heroRegistry} from "../engine/hero-registry.ts";
 import {atlasSkills,peiXiu} from "../engine/abilities/atlas-binding.ts";
 import {fleetSkills,wangJun} from "../engine/abilities/fleet-binding.ts";
-import {pangPack,standardPilot} from "../engine/cards.ts";
+import {cai3807,caiSkills} from "../engine/abilities/cai-binding.ts";
+import {cao,caoSkills} from "../engine/abilities/cao-binding.ts";
+import {sima,simaSkills} from "../engine/abilities/msgs-3602.ts";
+import {maPack,h3Identity,pangPack,standardPilot} from "../engine/cards.ts";
 import {sealScenario} from "../engine/ruleset/pack.ts";
 import {identity} from "./identity.ts";
 
 // A catalog entry alone does not make a version playable. No legacy aliases.
 export const pilotRegistry=heroRegistry([
+  ...riders.map(({versionKey,name,version})=>({versionKey,name,version})),
+  {versionKey:cao,name:"SP曹仁",version:"经典"},
+  {versionKey:cai3807.versionKey,name:cai3807.name,version:"经典"},
+  {versionKey:sima,name:"司马朗",version:"经典"},
   {versionKey:pang,name:"SP庞德",version:"经典"},
+  {versionKey:guo,name:"谋郭攸之",version:"经典"},
   {versionKey:"msgs-4743-classic",name:"王濬",version:"经典"},
   {versionKey:"msgs-4367-classic",name:"裴秀",version:"经典"},
   {versionKey:"msgs-3670-classic",name:"羊祜",version:"经典"},
@@ -23,8 +33,13 @@ export const pilotRegistry=heroRegistry([
 
 const active=new Map<string,readonly string[]>([
   [raid.versionKey,[raid.key]],
+  [guo,guoSkills.map(s=>s.key)],
   [loyalty.versionKey,[loyalty.key]],
   [commandHero,commandSkills.map(s=>s.key)],
+  ...riders.map(h=>[h.versionKey,h.skills.map(s=>s.key)] as const),
+  [sima,simaSkills.map(s=>s.key)],
+  [cao,caoSkills.map(s=>s.key)],
+  [cai3807.versionKey,caiSkills.map(s=>s.key)],
   [pang,pangSkills.map(s=>s.key)],
   [zhangNi,rongSkills.map(s=>s.key)],
   [peiXiu.versionKey,atlasSkills.map(s=>s.key)],
@@ -46,6 +61,12 @@ export function pilotGeneral(versionKey:string):General {
 export function pilotIdentity(count=5,versionKey:string=wangJun.versionKey,rulePack?:string):Scenario {
   const base=identity(count),config=base.identity!;
   if(standardPilot(versionKey) && rulePack!==undefined)throw Error("Command pilot requires standard rules");
+  if(versionKey===ma || versionKey===huang){
+    if(count!==5 || rulePack!==undefined)throw Error("Only standard five-seat pilot supported");
+    if(versionKey===ma)rulePack=maPack();
+  }
+  if(versionKey===guo && (count!==5 || rulePack!==undefined))throw Error("Only standard five-seat pilot supported");
+  if(h3Identity(versionKey) && (count!==5 || rulePack!==undefined))throw Error("Only standard five-seat pilot supported");
   if(versionKey===pang){
     if(count!==5 || rulePack!==undefined)throw Error("Only standard five-seat pilot supported");
     rulePack=pangPack();

@@ -1,0 +1,137 @@
+{
+  "versionKey": "msgs-3833-classic",
+  "source": "https://github.com/Hubujiu/OpenSha/blob/c962f6d39e308c6dacb9a1e711a7cf9bf022eaec/docs/tasks/hero-bundles/deliveries/msgs-3833.json",
+  "deliverySha256": "5979a21db102430329aa391b741b2835e23fd18dd5d627b69a6a116dd7bbfc2c",
+  "mode": "identity-pilot-1-5-msgs-3833-classic",
+  "skills": [
+    "sk-3845",
+    "sk-3848"
+  ],
+  "enabledByDefault": false,
+  "verification": {
+    "identity": "node tools/verify-h3.mjs",
+    "behavior": "nsh test tests/h3-batch.test.ts",
+    "application": "nsh test H3Pilot.test.tsx",
+    "seeds": [
+      1,
+      2
+    ],
+    "moves": 275,
+    "negative": [
+      "wrong skill ID"
+    ]
+  },
+  "pending": [
+    "independent review",
+    "future ranked eligibility",
+    "portrait rights",
+    "licensed clips",
+    "live playback",
+    "platform"
+  ],
+  "accepted": false,
+  "acceptance": {
+    "status": "开发中",
+    "displayName": "SP曹仁",
+    "version": "经典",
+    "sourceFaction": "魏",
+    "identityFaction": "魏",
+    "sourceModes": [
+      "身份"
+    ],
+    "identity": "经典五人试点",
+    "ranked": "2026 S12 未列入",
+    "report": ".nsh/ci/reports/hero-pilots/msgs-3833-classic.json",
+    "portrait": {
+      "permission": "未获授权",
+      "referenceSha256": "ebbbbc561066e41de250b20cd566ee0634ab9b7c504823dd98418604f7db1310",
+      "assetSha256": null,
+      "layers": null,
+      "cardPlacement": null,
+      "visualComparison": null
+    },
+    "skills": {
+      "sk-3845": {
+        "name": "伪溃",
+        "positive": "实局 discard / slash",
+        "negative": "私看、取消、过期",
+        "branches": [
+          "discard",
+          "slash"
+        ],
+        "unobserved": []
+      },
+      "sk-3848": {
+        "name": "励战",
+        "positive": "实局 base",
+        "negative": "放弃不摸牌",
+        "branches": [
+          "base"
+        ],
+        "unobserved": []
+      }
+    },
+    "derivedSkills": "未登记，待独立复核",
+    "subtitles": [
+      {
+        "pointer": "/voice/0/subtitle",
+        "address": "hero/intro/-/base",
+        "take": 1,
+        "textSha256": "de9ba163163b9ecb120791773206efb5e084217b62dffa8d8a56139a796d1e68",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/1/subtitle",
+        "address": "printed/skill/sk-3845/slash",
+        "take": 1,
+        "textSha256": "5e357cbf339945bbcb3c6d59a7a5a47dcc79540b25d53199018512937a0268c5",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/2/subtitle",
+        "address": "printed/skill/sk-3845/discard",
+        "take": 1,
+        "textSha256": "95b058a5ae4863ae8897bc3dc285f3faa1dd4e574d8cb51b066a4b8dc5168495",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/3/subtitle",
+        "address": "printed/skill/sk-3848/base",
+        "take": 1,
+        "textSha256": "9365ddab67b28d52a6152a719365caf3b944ca6cf6e0e5c7d93175ea7a02911d",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/4/subtitle",
+        "address": "hero/death/-/base",
+        "take": 1,
+        "textSha256": "7531df963c8f93abc23d6e8245afcf358a3e87db63daee02ba646b32feada522",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/5/subtitle",
+        "address": "hero/win/-/base",
+        "take": 1,
+        "textSha256": "d6f49f8045f68bb4b374bcfe81c8ff0139015d9d1a854933a55df5ad3913bc02",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/6/subtitle",
+        "address": "hero/loss/-/base",
+        "take": 1,
+        "textSha256": "24b5f50ff48e1f9b86e2ab7945a7afb311971ee9de130976c8110a75bc8c07e5",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/7/subtitle",
+        "address": "hero/draw/-/base",
+        "take": 1,
+        "textSha256": "ed1e0f837a0b225cda46a9df15445812b599a4120791adf2e296f3c83f5b9235",
+        "review": "待审"
+      }
+    ],
+    "recordings": [],
+    "playback": "pending",
+    "reviewer": null
+  }
+}

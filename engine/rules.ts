@@ -1,8 +1,14 @@
+import {liegongBlocked} from "./abilities/msgs-3525.ts";
+import {huang} from "./abilities/h207-binding.ts";
+import {guo,bique} from "./abilities/guo-binding.ts";
 import {canMuster} from "./abilities/pilot-windows.ts";
 import {pilotMode} from "./contest/pilot.ts";
 import {musterSkill} from "./abilities/pilot-contract.ts";
+import {cao,feint,closeTo} from "./abilities/cao-binding.ts";
+import {feintTargets} from "./abilities/cao-pilot.ts";
 import {pangOptions} from "./abilities/pang-pilot.ts";
 import {deathKey,pang} from "./abilities/msgs-2200.ts";
+import {medicines,qu,sima} from "./abilities/msgs-3602.ts";
 import {rongKey,zhangNi} from "./abilities/rong-binding.ts";
 import {rongReady} from "./abilities/rong.ts";
 import {shizhi} from "./abilities/h2/wurong.ts";
@@ -104,6 +110,7 @@ export function distances(g:Game) {
     const a=indices[from], b=indices[to];
     if(a==null || b==null || a<0 || b<0) return Infinity;
     if(a===b) return 0;
+    if(g.players[from].general?.versionKey===cao && g.turn.flags.includes(closeTo(from,to,g.turn.number)))return 1;
     const mount=g.players[from].equipment.offensive;
     const bonus=Number(mount!=null && !includes(cost,mount));
     const index=(from*indices.length+to)*2+bonus;
@@ -298,7 +305,8 @@ function materials(g: Game, p: Player, q: Prompt) {
   const ids = [...p.hand, ...p.storage];
   const forced=g.scenario.training && (has(p,"武神") || g.turn.fury && has(p,"龙怒"))?new Set<number>():null;
   const rong=pilotMode(g,zhangNi) && p.general?.versionKey===zhangNi;
-  const alternate=rong || listens(g.rules.rules,"@cardName")?new Map<number,Card>():null;
+  const plain=p.general?.versionKey===huang && p.equipment.weapon===undefined;
+  const alternate=plain || rong || listens(g.rules.rules,"@cardName")?new Map<number,Card>():null;
   const v=alternate?snapshot(g):undefined;
   for (const card of ids) {
     const raw=g.scenario.cards[card];
@@ -308,7 +316,8 @@ function materials(g: Game, p: Player, q: Prompt) {
       list.push(raw.name===strike?{card}:{card,as:strike});
       continue;
     }
-    const name=rong?shizhi(zhangNi,p,raw.name):v?aliasOf(g.rules.rules,v,p.seat,raw):raw.name;
+    const name=plain && (raw.name==="火杀" || raw.name==="雷杀")?"杀":
+      rong?shizhi(zhangNi,p,raw.name):v?aliasOf(g.rules.rules,v,p.seat,raw):raw.name;
     const shape=name===raw.name?undefined:g.scenario.cards.find(c=>c.name===name);
     if(shape)alternate!.set(card,shape);
     if(!exhausted(g) || (shape??raw).name!=="桃")list.push(shape?{card,as:shape.name}:{card});
@@ -338,6 +347,7 @@ export function responses(g: Game, q: Prompt,inputs?:readonly Material[]): Actio
   if(g.scenario.training && q.kind==="borrow" && barred(g,q.actor,q.target))return [];
   const permit=permissions(g,q.actor);
   return (inputs??materials(g, g.players[q.actor], q)).filter(m => {
+    if(q.kind==="evade" && g.h207?.bow && liegongBlocked(g,g.h207.bow,q.attack.h207Id??-1,q.actor,m))return false;
     if(g.loyalty?.ban.actor===q.actor && (q.kind==="borrow" || q.kind==="counter" || q.kind==="rescue") &&
       (m.materials??[m.card]).some(id=>g.loyalty!.ban.cards.includes(id)))return false;
     if(g.scenario.training && q.actor===g.turn.lockedHand &&
@@ -362,6 +372,9 @@ function activeSkills(g: Game, p: Player) {
   const ready = (name: string) => has(p, name) && !g.turn.flags.includes(name);
   if(canMuster(g,p))out.push(musterSkill.key);
   if(p.general?.versionKey===pang && pangOptions(g,p).length)out.push(deathKey);
+  if(g.scenario.identity && p.general?.versionKey===guo && ready(bique) && others.length)out.push(bique);
+  if(p.general?.versionKey===sima && medicines(g,p).length)out.push(qu.key);
+  if(p.general?.versionKey===cao && feintTargets(g,p).length)out.push(feint.key);
   if(rongReady(g,p))out.push(rongKey);
   if(grantReady(g,p))out.push(grantKey);
   if (p.general?.versionKey)out.push(...fleetActions(g,p));

@@ -3,7 +3,7 @@
 import type { Game,Player } from "../model.ts";
 
 type Bearer = Pick<Player,"general"|"concealed"|"spent"|"silenced"|"benefit"|"resent"|"hp"|"seized"|"withheld"|"breaches"|
-  "pressure"|"finalBlow">;
+  "pressure"|"mountedSilence"|"finalBlow">;
 const grants = [
   ["拜印","极略"],["志继","观星"],["魂姿","英姿"],["魂姿","英魂"],["若愚","激将"],["凿险","急袭"],["鸿举","清侧"],["破势","怀柔"],
 ] as const;
@@ -15,7 +15,7 @@ const locked = new Set([
   "肉林","崩坏","红颜","祸首","巨象","志继","魂姿","享乐","若愚","凿险","断肠","兵略","怀橘","父荫","庸肆","掣政",
   "存目","鸿举","谦节","破势","缠怨","武神","武魂","绝境","飞影","龙怒","结营","军略","狂暴","无谋","止啼","忍戒","拜印",
 ]);
-const suppressed=(p:Bearer,name:string)=>!!p.pressure && !locked.has(name) &&
+const suppressed=(p:Bearer,name:string)=>!!(p.pressure || p.mountedSilence) && !locked.has(name) &&
   !(name==="英姿" && p.spent?.includes("魂姿"));
 
 export const muted=(p:Bearer)=>!!p.silenced || !!p.resent && p.hp===1;
@@ -40,7 +40,7 @@ export function publicSkills(p:Bearer):readonly string[] {
   if(p.concealed || !p.general)return none;
   if(muted(p))return p.resent?["缠怨"]:none;
   const base=p.general.portable??p.general.skills;
-  if(!p.pressure && !p.finalBlow && !p.seized && !p.withheld && !p.resent && !p.spent?.length &&
+  if(!p.pressure && !p.mountedSilence && !p.finalBlow && !p.seized && !p.withheld && !p.resent && !p.spent?.length &&
       p.benefit!=="treasure" && !p.breaches?.length)return Object.isFrozen(base)?base:[...base];
   const names=new Set(base);
   if(p.breaches?.length)names.add("无双");

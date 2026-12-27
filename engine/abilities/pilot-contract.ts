@@ -1,3 +1,8 @@
+import {caoSkills} from "./cao-binding.ts";
+import {caiSkills} from "./cai-binding.ts";
+import {simaSkills} from "./msgs-3602.ts";
+import {riders} from "./h207-binding.ts";
+import {guoSkills} from "./guo-binding.ts";
 import type {Game,Player,Option} from "../model.ts";
 import {pilotMode} from "../contest/pilot.ts";
 import {skillKey} from "./skill-bundles.ts";
@@ -13,7 +18,7 @@ export const musterSkill=printed(commandHero,"sk-3676","戎备");
 export const loyalty=printed("msgs-2973-classic","sk-4835","忠勇");
 export const raid=printed("msgs-12409-classic","sk-12410","奔袭");
 export const commandSkills=[ming,musterSkill];
-export const nativeSkills=[...commandSkills,loyalty,raid];
+export const nativeSkills=[...commandSkills,loyalty,raid,...caoSkills,...caiSkills,...simaSkills,...guoSkills,...riders.flatMap(h=>h.skills)];
 type Skill=ReturnType<typeof printed>;
 
 export function owner(g:Game,p:Player,skill:Skill){
