@@ -1,0 +1,83 @@
+import {expect,test} from "nsh/test";
+import {bench} from "./lab.ts";
+import {take} from "./position.ts";
+import {deck,discard,hand,receive,trash} from "../engine/movement.ts";
+import {emit} from "../engine/zones.ts";
+import {chainSlash,chainWindow,countedHand,ignoredHand,plunderMoves,plunderPermits,plunderSlash,yuanTanShiHuai} from "../engine/abilities/msgs-16520.ts";
+
+function scene(){
+  const g=bench(["张飞","赵云","吕布","马超"]);
+  g.prompt=null;
+  const s={actor:0,versionKey:yuanTanShiHuai.versionKey,marked:[] as number[]};
+  const ids=g.drawPile.filter(id=>g.scenario.cards[id].name==="杀").sort((a,b)=>g.scenario.cards[a].rank-g.scenario.cards[b].rank);
+  const low=ids[0],high=ids[ids.length-1],use={actor:0,target:2,card:low};
+  g.drawPile.splice(g.drawPile.indexOf(low),1);
+  g.discardPile.push(low);
+  g.players[0].hand.push(g.drawPile.splice(g.drawPile.indexOf(high),1)[0],take(g,"桃"));
+  return {g,s,step:{point:"使用结算结束后",use},low,high};
+}
+test("[msgs-16520-classic-sk-16522] 连斩 rejects multi-target, rankless, early, stale, cancelled and wrong version",()=>{
+  const {g,s,step,high}=scene();
+  expect(chainWindow(g,s,{...step,point:"使用时"})).toBe(undefined);
+  expect(chainWindow(g,s,{...step,use:{...step.use,extra:[1]}})).toBe(undefined);
+  expect(chainWindow(g,s,{...step,use:{...step.use,materials:[]}})).toBe(undefined);
+  expect(chainWindow(g,{...s,versionKey:"msgs-16607-classic"},step)).toBe(undefined);
+  const w=chainWindow(g,s,step)!,before=JSON.stringify(g);
+  expect(chainSlash(g,s,w,g.players[0].hand[1])).toBe(undefined);
+  expect(chainSlash(g,s,w,null)).toBe("decline");
+  expect(chainSlash(g,s,w,high)).toBe(undefined);
+  expect(JSON.stringify(g)).toBe(before);
+  const stale=chainWindow(g,s,step)!;
+  emit(g,{type:"draw",actor:1,amount:1});
+  expect(chainSlash(g,s,stale,high)).toBe(undefined);
+});
+test("[msgs-16520-classic-sk-16522] 连斩 larger Slash ignores quota and distance, draws privately, replays",()=>{
+  const {g,s,step,high}=scene();
+  g.turn.attacks=4;
+  const w=chainWindow(g,s,step)!,seq=g.sequence;
+  expect(chainSlash(g,s,{...w,rank:g.scenario.cards[high].rank},high)).toBe(undefined);
+  const [copy,state,window]=JSON.parse(JSON.stringify([g,s,w]));
+  expect(chainSlash(g,s,w,high)).toBe("slash");
+  expect(chainSlash(copy,state,window,high)).toBe("slash");
+  expect(JSON.stringify([g,s,w])).toBe(JSON.stringify([copy,state,window]));
+  expect(g.resolving.includes(high)).toBe(true);
+  expect(g.stack.some(e=>e.kind==="target" && e.use.target===2 && e.use.card===high)).toBe(true);
+  expect(g.players[0].hand.length).toBe(2);
+  const extra=g.players[0].hand[1];
+  expect(ignoredHand(g,s,extra)).toBe(true);
+  expect(g.events.some(e=>e.seq>seq && "card" in e && e.card===extra)).toBe(false);
+});
+test("[msgs-16520-classic-sk-16524] 寇掠 transfer scope, only Slash use or response, no public hand mark",()=>{
+  const {g,s}=scene(),p=g.players[0],id=take(g,"桃"),seq=g.sequence;
+  g.turn.phase="draw";g.turn.seat=1;
+  const pos=g.transfers.length;
+  receive(g,p,id,deck);
+  plunderMoves(g,s,g.transfers.slice(pos));
+  expect(g.sequence).toBe(seq);
+  expect(countedHand(g,s)).toBe(2);
+  expect(plunderSlash(g,s,id,"respond")?.as).toBe("杀");
+  expect(plunderSlash(g,s,id,"use")?.card).toBe(id);
+  expect(plunderPermits(g,s,"桃",[id])).toBe(false);
+  expect(plunderPermits(g,s,"杀",[id])).toBe(true);
+  expect(plunderPermits(g,s,"杀",[id,p.hand[0]])).toBe(false);
+  expect(plunderPermits(g,s,"桃",[p.hand[1]])).toBe(true);
+  const next=g.transfers.length;
+  p.hand.pop();discard(g,id,hand(0));g.discardPile.pop();
+  g.turn.seat=0;
+  receive(g,p,id,trash);
+  plunderMoves(g,s,g.transfers.slice(next));
+  expect(ignoredHand(g,s,id)).toBe(false);
+  expect(countedHand(g,s)).toBe(3);
+  expect(plunderSlash(g,s,id,"use")).toBe(undefined);
+});
+test("[msgs-16520-classic-sk-16524] 寇掠 converts a marked non-attack into the paid follow-up Slash",()=>{
+  const {g,s,step}=scene(),w=chainWindow(g,s,step)!;
+  const next=g.transfers.length;
+  const index=g.drawPile.findIndex(id=>g.scenario.cards[id].rank>w.rank && g.scenario.cards[id].effect.kind==="recover");
+  const [id]=g.drawPile.splice(index,1);
+  receive(g,g.players[0],id,deck);
+  plunderMoves(g,s,g.transfers.slice(next));
+  expect(chainSlash(g,s,w,id)).toBe("slash");
+  expect(s.marked.includes(id)).toBe(false);
+  expect(g.stack.some(e=>e.kind==="target" && e.use.card===id && e.use.as==="杀")).toBe(true);
+});
