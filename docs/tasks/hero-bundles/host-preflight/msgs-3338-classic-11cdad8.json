@@ -1,0 +1,298 @@
+{
+  "versionKey": "msgs-3338-classic",
+  "revision": 33890,
+  "kind": "actual-host-only",
+  "candidate": "11cdad8eb20047ffc0cd37e9e69ffdc3f0834ed0",
+  "tree": "f7a5f4cc2b3c94b9c81f7bcedf8206b55788aa8a",
+  "workflowPush": "fc4d158aa7cd7f3e72b17e336fce112348afb794",
+  "run": 52163971799,
+  "job": 161303179907,
+  "conclusion": "success",
+  "sourceBinding": {
+    "commit": "01229a0421d90ab6577651320ec096327f5566b9",
+    "blob": "4f1e1d034fe7ce5b7cd87b31ee5e12d1738ea550"
+  },
+  "actual": {
+    "steps": 647,
+    "games": 3,
+    "restores": 70,
+    "hostRejected": 213,
+    "reached": [
+      "sk-3340/link",
+      "sk-3339/judge",
+      "sk-3339/black",
+      "journal/0",
+      "journal/2",
+      "journal/3",
+      "sk-3339/red",
+      "red-status8",
+      "sk-3340/flip",
+      "journal/1"
+    ],
+    "categories": {
+      "card-0": 22,
+      "card-2": 22,
+      "final-owner": 22,
+      "card-3": 8,
+      "reward-amount": 8,
+      "status-0": 14,
+      "status-1": 14,
+      "status-2": 14,
+      "status-3": 14,
+      "status-4": 14,
+      "status-5": 14,
+      "status-6": 14,
+      "status-7": 14,
+      "status-9": 14,
+      "omit-original-pending-zero": 1,
+      "card-1": 1,
+      "swap-wrong-owner": 1,
+      "swap-wrong-old-route": 1,
+      "swap-omitted": 1
+    },
+    "lean": "not-run",
+    "swapEvidence": [
+      {
+        "seed": 6,
+        "revision": 18,
+        "owner": 1,
+        "target": 1,
+        "paid": 2,
+        "old": 109,
+        "card": 140,
+        "actor": 0,
+        "slice": [
+          {
+            "id": 108,
+            "src": 2,
+            "dst": 1,
+            "bottom": false
+          },
+          {
+            "id": 139,
+            "src": 3,
+            "dst": 2,
+            "bottom": false
+          }
+        ]
+      }
+    ],
+    "rewardEvidence": [
+      {
+        "seed": 1,
+        "owner": 0,
+        "target": 2,
+        "card": 123,
+        "draw": 2,
+        "slice": [
+          {
+            "id": 98,
+            "src": 0,
+            "dst": 11,
+            "bottom": false
+          },
+          {
+            "id": 147,
+            "src": 0,
+            "dst": 11,
+            "bottom": false
+          }
+        ]
+      },
+      {
+        "seed": 1,
+        "owner": 0,
+        "target": 0,
+        "card": 117,
+        "draw": 3,
+        "slice": [
+          {
+            "id": 151,
+            "src": 0,
+            "dst": 3,
+            "bottom": false
+          },
+          {
+            "id": 24,
+            "src": 0,
+            "dst": 3,
+            "bottom": false
+          },
+          {
+            "id": 104,
+            "src": 0,
+            "dst": 3,
+            "bottom": false
+          }
+        ]
+      },
+      {
+        "seed": 2,
+        "owner": 2,
+        "target": 1,
+        "card": 150,
+        "draw": 1,
+        "slice": [
+          {
+            "id": 116,
+            "src": 0,
+            "dst": 7,
+            "bottom": false
+          }
+        ]
+      },
+      {
+        "seed": 2,
+        "owner": 2,
+        "target": 1,
+        "card": 39,
+        "draw": 2,
+        "slice": [
+          {
+            "id": 160,
+            "src": 0,
+            "dst": 7,
+            "bottom": false
+          },
+          {
+            "id": 105,
+            "src": 0,
+            "dst": 7,
+            "bottom": false
+          }
+        ]
+      },
+      {
+        "seed": 2,
+        "owner": 2,
+        "target": 2,
+        "card": 4,
+        "draw": 1,
+        "slice": [
+          {
+            "id": 25,
+            "src": 0,
+            "dst": 11,
+            "bottom": false
+          }
+        ]
+      },
+      {
+        "seed": 2,
+        "owner": 2,
+        "target": 1,
+        "card": 83,
+        "draw": 2,
+        "slice": [
+          {
+            "id": 28,
+            "src": 0,
+            "dst": 7,
+            "bottom": false
+          },
+          {
+            "id": 87,
+            "src": 0,
+            "dst": 7,
+            "bottom": false
+          }
+        ]
+      },
+      {
+        "seed": 2,
+        "owner": 2,
+        "target": 0,
+        "card": 113,
+        "draw": 3,
+        "slice": [
+          {
+            "id": 136,
+            "src": 0,
+            "dst": 3,
+            "bottom": false
+          },
+          {
+            "id": 34,
+            "src": 0,
+            "dst": 3,
+            "bottom": false
+          },
+          {
+            "id": 62,
+            "src": 0,
+            "dst": 3,
+            "bottom": false
+          }
+        ]
+      },
+      {
+        "seed": 6,
+        "owner": 1,
+        "target": 1,
+        "card": 140,
+        "draw": 2,
+        "slice": [
+          {
+            "id": 142,
+            "src": 0,
+            "dst": 7,
+            "bottom": false
+          },
+          {
+            "id": 138,
+            "src": 0,
+            "dst": 7,
+            "bottom": false
+          }
+        ]
+      }
+    ]
+  },
+  "rows": [
+    {
+      "seed": 1,
+      "steps": 288,
+      "entries": 26,
+      "hostRejected": 130,
+      "tags": {
+        "link": 3,
+        "judge": 12,
+        "black": 2,
+        "red": 10,
+        "flip": 14
+      },
+      "raw": "3f46e30e2d0dab5d7e08d71c278f768eedd7a6eecddabfb268de32d594d9ceee",
+      "save": "a5eb494ac98e38dacf7bc904298e7e6a8bf62aa482dc13280976f79c5e49e380"
+    },
+    {
+      "seed": 2,
+      "steps": 221,
+      "entries": 23,
+      "hostRejected": 73,
+      "tags": {
+        "judge": 9,
+        "red": 4,
+        "flip": 5,
+        "black": 5,
+        "link": 2
+      },
+      "raw": "591c238faf19b68ff80a42adf9d10bc36a4f32627436db0e023777d4a320504d",
+      "save": "ba61e22be4e770e3bd3d4752dce61a01d0331452cc0919ac4462d4ba7c72cb6e"
+    },
+    {
+      "seed": 6,
+      "steps": 138,
+      "entries": 4,
+      "hostRejected": 10,
+      "tags": {
+        "link": 1,
+        "judge": 1,
+        "black": 1
+      },
+      "raw": "747ed3ad172bb181a8ddfd308900d423cedc53284b7a7f1e59834b9db547e731",
+      "save": "f16e229d6db129a0793398847e8ca89cbcc981c647b6956302fde2f656e23c23"
+    }
+  ],
+  "ancestorExperiment": "2f86ff45e6bcde659c25e628628f29f88bba3014",
+  "ancestorComparison": "All three raw and save SHA256 values equal the actual historical host experiment. Real 213 host rejection cases; no Lean result claimed. Scope is isolated classic identity candidate, not formal accepted hero."
+}
