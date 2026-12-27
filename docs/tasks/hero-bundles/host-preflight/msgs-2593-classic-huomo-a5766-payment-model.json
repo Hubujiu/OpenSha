@@ -1,0 +1,145 @@
+{
+  "kind": "actual-controlled-huomo-payment-model-only",
+  "versionKey": "msgs-2593-classic",
+  "revision": 35601,
+  "skillId": "sk-2658",
+  "skillRevision": 40370,
+  "candidate": "a5766ccfc16404ae8aa958cc1fbb23be411d1710",
+  "tree": "a75929dc46bcbc4c881be31c9ca8bf88472f99a8",
+  "run": 52169864142,
+  "job": 161322199686,
+  "push": "fb87f373c5303da3543ffa8f253c7975e440855d",
+  "conclusion": "success",
+  "priorFailure": {
+    "candidate": "658996bbfc47b3df4280f1a9b43d0a4736b7384d",
+    "run": 52169755341,
+    "job": 161321850362,
+    "stage": "isolated probe parser",
+    "error": "missing ) after argument list",
+    "payment": "not-run"
+  },
+  "actual": {
+    "counts": {
+      "games": 14,
+      "steps": 2785,
+      "active": 1,
+      "evade": 1,
+      "borrow": 0,
+      "rescue": 1,
+      "negative": 20,
+      "top": 4,
+      "gear": 1
+    },
+    "samples": {
+      "play": {
+        "actor": 0,
+        "cost": 149,
+        "origin": 3,
+        "face": "杀",
+        "virtual": {
+          "kind": "huomo-virtual",
+          "actor": 0,
+          "name": "杀",
+          "family": "基本",
+          "suit": null,
+          "rank": null,
+          "materials": [],
+          "source": "msgs-2593-classic/sk-2658"
+        },
+        "physical": [
+          {
+            "id": 149,
+            "src": 3,
+            "dst": 0,
+            "bottom": false
+          }
+        ],
+        "actualTakeTop": 149
+      },
+      "gear": {
+        "actor": 0,
+        "cost": 137,
+        "origin": 4,
+        "face": "杀",
+        "virtual": {
+          "kind": "huomo-virtual",
+          "actor": 0,
+          "name": "杀",
+          "family": "基本",
+          "suit": null,
+          "rank": null,
+          "materials": [],
+          "source": "msgs-2593-classic/sk-2658"
+        },
+        "physical": [
+          {
+            "id": 137,
+            "src": 4,
+            "dst": 0,
+            "bottom": false
+          }
+        ],
+        "actualTakeTop": 137
+      },
+      "evade": {
+        "actor": 1,
+        "cost": 116,
+        "origin": 7,
+        "face": "闪",
+        "virtual": {
+          "kind": "huomo-virtual",
+          "actor": 1,
+          "name": "闪",
+          "family": "基本",
+          "suit": null,
+          "rank": null,
+          "materials": [],
+          "source": "msgs-2593-classic/sk-2658"
+        },
+        "physical": [
+          {
+            "id": 116,
+            "src": 7,
+            "dst": 0,
+            "bottom": false
+          }
+        ],
+        "actualTakeTop": 116
+      },
+      "rescue": {
+        "actor": 4,
+        "cost": 135,
+        "origin": 19,
+        "face": "桃",
+        "virtual": {
+          "kind": "huomo-virtual",
+          "actor": 4,
+          "name": "桃",
+          "family": "基本",
+          "suit": null,
+          "rank": null,
+          "materials": [],
+          "source": "msgs-2593-classic/sk-2658"
+        },
+        "physical": [
+          {
+            "id": 135,
+            "src": 19,
+            "dst": 0,
+            "bottom": false
+          }
+        ],
+        "actualTakeTop": 135
+      }
+    },
+    "missing": [
+      "borrow"
+    ],
+    "scope": "cloned actual prompts; controlled extra negative cards; actual engine cost+takeTop only; virtual effect and legal action not implemented; no Lean"
+  },
+  "limits": [
+    "14 actual original games only locate real prompts; 4 payments in controlled clones with source ability metadata and controlled negative test cards. This is not 14 Huomo games or any full Huomo effect.",
+    "Actual engine detach/move/deck top; no fake physical material, no virtual action authorization, no activation/response effect, no Lean.",
+    "Borrow prompt with legal material not reached; active slash, evade and rescue only model declarations; ordinary target/attack/health effect integration and full proof pending."
+  ]
+}
