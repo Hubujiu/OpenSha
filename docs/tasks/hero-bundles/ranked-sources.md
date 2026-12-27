@@ -181,3 +181,19 @@ I9 首次托管CI run 52143606519（head f7f68961）code829/829，真实host吴�
 
 seed5 第60步实际菜单的盲弃、自己明确手牌、放弃3种独立前缀各61步；选项私有、错席/过期/越界拒绝、恢复状态相等、放弃无新事件/移牌。不会公开私有牌局。H2交付原字节Git blob fb759710d9bd6cdc9b29d5631bdde75faf640139、文件SHA 1e639eda204852f0a81b74166100154ed8d7edea0977cf6651d15792008aea4e，原资料未改。尚欠独立Lean完整验证、实际应用互动、音画授权/实播及独立署名；本地试点不代正式验收。
 同一候选本地NSH 0.9.0（24aaed6）实际 `nsh check` 通过（首次新增测试缺GameEvent类型收窄，修正后重跑），`nsh test tests/ranked-pilot.test.ts --jobs 2` 25/25、5.7s（含新毛玠私有菜单/恢复应用session测试），`nsh test tests/gifts-pilot.test.ts --jobs 2` 3/3、1.4s（保留原糜竺、马忠、毛玠身份回归）；未重建Lean，未实点用户应用。工具二进制只读复用，测试输出在独立工作区。
+
+## I11 邓芝：2020 S12 历史候选
+
+[2020 S12 官方正式将池](https://www.sanguosha.cn/pc/news-detail-920.html)明确换上邓芝；[2021 S2](https://www.sanguosha.cn/pc/news-detail-954.html)明确移除。[H1 C15/08固定交付](https://github.com/Hubujiu/OpenSha/blob/b7ac5047c9f04f80c84da2309c3824680e59c969/docs/tasks/hero-bundles/deliveries/msgs-2797.json) 经典37907、急盟29215、率言21026，原资料Git blob c36e8d076ffbc12ef76667efce300140d8610562、SHA256 0a8539bfc36f6034bf3aaf7a113283cdab3edb07e43944c0c504e91953c6358e 保持精确一致。H1只有交接图像摘要，没有独立原始图像复核，报告明确区分，不复制音画。独立本地25+1历史试点默认关闭，不是当年全池复刻，也非当前赛季资格。
+
+仅精确认证的邓芝pairs允许共享B绑定，训练/原身份及其余B版本不放宽，零值队伍胜也不能在终局重新绑定。原19版不动。现用只对本版排位出现的私有急盟菜单/目标/已选/数量投影，在Lean候选重构实体盲手牌/明确装备与按体力返还各步；率言复用已有Closing.Required约束公开本手牌后供给者私选及强弃重算；不声称完整触发漏报、任意嵌套或附加规则。负例错入手来源、返还目标、自选牌、供给者牌及擦除强弃数量。
+
+自有Dot Node24.24.0 `node tools/ranked-deng.mjs` 实际退出0；实际host规则书8条、返回投影与物理来源、公开手牌事件、私有选项、错席/过期/越界与恢复一致。新增3个真实终局共331步、10技能事件；23个技能窗口恢复，另终局恢复。全部本人阵亡（队友可最终胜）。两个取消前缀 seed1@58 急盟、seed9@19 率言，静默无新技能或转移，率言取消仍进入正确强弃。
+
+|种子/席位|终局|步数|技能|恢复窗口|hostProjection SHA256（非Lean轨迹SHA）|
+|---|---|---:|---|---:|---|
+|9/1|胜1|81|急盟1、率言1，盲取返1|4|08eb39b3dba62e2758341cdd15c0e5315467f2ab80cf603fbb404f07e18b66e8|
+|1/3|负1|138|急盟2、率言2，装备获取与盲取返1|8|a7e02b2d8cf5f8aee179a5fdcaabd50503e27d294f43c64942193d99bf0b1eff|
+|4/3|负1|112|急盟3、率言1，返3/2/1|11|2f56d6299042a1521c8c78f51c60c2aa2e9bf7ca4def02140dd845b7601e6465|
+
+同一候选 `node --check tools/verify-ranked.mjs`、`git diff --check`、NSH0.9.0（24aaed6）`nsh check`通过（首次新增测试重复已有decide07导入，已修正；NSH只接受单路径，改依次运行）。排位26/26 5.5s（实际恢复3张未完成的返还）、原邓芝身份2/2 446ms、共享B原9/9 922ms（含傅佥/谯周与未授权contest拒绝）。未本地重建Lean，需一次标准完整code/proof；尚欠交互应用、音画授权/实播、独立签收。不入库私人对局。

@@ -167,6 +167,9 @@ structure Pilot where
   xunTarget : Option (List Nat) := none
   xunCard : Option (List Nat) := none
   maoSuits : Option (List Nat) := none
+  dengTarget : Option Nat := none
+  dengSelected : Option (List Nat) := none
+  dengCount : Option Nat := none
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
 structure Frame where

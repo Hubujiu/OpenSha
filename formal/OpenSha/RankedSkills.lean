@@ -404,12 +404,84 @@ def maoCheck (s : Frame) (e : Entry) :=
       decide after.Nodup && after.all (· < 4)
    else true)
 
+-- 急盟: exact source and mandatory, physical HP-sized return. No hidden
+-- hand identity is supplied by the choice. 率言 uses the existing Closing
+-- contract, including the recalculated compulsory discard after the gift.
+def dengPactOptions (s : Frame) (a : Nat) : List (Nat × Option Nat) :=
+  (List.range s.people.length).flatMap fun i =>
+    match s.people[i]? with
+    | none => []
+    | some p => if i == a || p.life != 0 then [] else
+      (if p.hand.isEmpty then [] else [(i,none)]) ++ p.equipment.map (fun id => (i,some id))
+
+def dengPactCheck (s : Frame) (e : Entry) (a : Nat) :=
+  let t := e.next
+  let opts := dengPactOptions s a
+  s.prompt == 2 && s.actor == a && s.owner == a && s.phase == 3 &&
+  e.action.kind == 0 && s.count == opts.length+1 &&
+  match opts[e.action.choice]? with
+  | none => e.action.choice == opts.length && t.transfers.isEmpty && t.pilot.tag != "dengReturn"
+  | some (j,card) =>
+    match s.people[j]?, t.people[a]? with
+    | some p, some q =>
+      let paid := t.transfers.filter (fun m => m.dst == 3+4*a &&
+        (m.src == 3+4*j || m.src == 4+4*j))
+      let n := min q.hp.toNat (q.hand.length+q.equipment.length)
+      match paid with
+      | [m] =>
+        (match card with
+         | none => m.src == 3+4*j && p.hand.contains m.id
+         | some id => m.src == 4+4*j && m.id == id && p.equipment.contains id) &&
+        t.pilot.tag == "dengReturn" && t.actor == a && t.turn == s.turn &&
+        t.pilot.dengTarget == some j && t.pilot.dengSelected == some [] &&
+        t.pilot.dengCount == some n && n > 0
+      | _ => false
+    | _, _ => false
+
+def dengReturnCheck (s : Frame) (e : Entry) (a : Nat) :=
+  let t := e.next
+  match s.people[a]?, s.pilot.dengTarget, s.pilot.dengSelected, s.pilot.dengCount with
+  | some p, some j, some ids, some n =>
+    let pool := p.hand ++ p.equipment
+    let left := pool.filter (fun id => !ids.contains id)
+    s.prompt == 2 && s.actor == a && s.owner == a && s.phase == 3 &&
+    e.action.kind == 0 && j != a && s.people[j]?.any (·.life == 0) &&
+    n == min p.hp.toNat pool.length && ids.length < n && decide ids.Nodup &&
+    ids.all pool.contains && s.count == left.length &&
+    match left[e.action.choice]? with
+    | none => false
+    | some card =>
+      let selected := ids ++ [card]
+      if selected.length < n then
+        t.pilot.tag == "dengReturn" && t.turn == s.turn && t.actor == a &&
+        t.pilot.dengTarget == some j && t.pilot.dengCount == some n &&
+        t.pilot.dengSelected == some selected && t.transfers.isEmpty
+      else
+        let pay := t.transfers.filter (fun m => m.dst == 3+4*j &&
+          (m.src == 3+4*a || m.src == 4+4*a))
+        pay.map (·.id) == selected && pay.all (fun m =>
+          (m.src == 3+4*a && p.hand.contains m.id) ||
+          (m.src == 4+4*a && p.equipment.contains m.id)) &&
+        t.pilot.tag != "dengReturn"
+  | _, _, _, _ => false
+
+def dengCheck (s : Frame) (e : Entry) :=
+  let t := e.next
+  let hero := "msgs-2797-classic"
+  let a := s.generals.idxOf hero
+  if !s.generals.contains hero && !t.generals.contains hero then true else
+  decide (s.book = Ruleset.standard.rules ∧ t.book = Ruleset.standard.rules) &&
+  (if s.pilot.tag == "dengPact" then dengPactCheck s e a
+   else if s.pilot.tag == "dengReturn" then dengReturnCheck s e a else true) &&
+  (if Closing.stage s || t.pilot.tag == "dengOffer" || (e.action.kind == 4 && Closing.ready s)
+   then decide (Closing.Required s t e.action) else true)
+
 def aligned (s : Frame) : List Entry → List Contest.Replay.Step → Bool
   | [], [] => true
   | e :: es, t :: ts =>
     e.action.actor == t.actor && e.action.stamp == t.stamp &&
     (if s.prompt == 1 then t.pick == some e.action.choice else t.pick.isNone) &&
-    Kernel.authorizes s e.action && e.next.transfers == t.moves && slashDisposition s e && guojiaCheck s e && dianCheck s e && xunCheck s e && fengDepositCheck s e && miOpeningCheck s e && wuCheck s e && maoCheck s e &&
+    Kernel.authorizes s e.action && e.next.transfers == t.moves && slashDisposition s e && guojiaCheck s e && dianCheck s e && xunCheck s e && fengDepositCheck s e && miOpeningCheck s e && wuCheck s e && maoCheck s e && dengCheck s e &&
     t.moves.all (fun m => !(m.src == 1 && Routing.kind m.dst == 3) ||
       -- PilotReplay.selection separately binds every dodge to the preceding
       -- physical response ticket, ballot index and eligible recipient.

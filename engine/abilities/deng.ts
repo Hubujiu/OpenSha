@@ -3,6 +3,7 @@ import {pick} from "../zones.ts";
 import {label,omit,owned,targetOption} from "./jobs.ts";
 import {answerB,bindB,choicesB,pactB,revealB} from "./h108b.ts";
 import {canTake} from "../ruleset/permissions.ts";
+import {pilotMode} from "../contest/pilot.ts";
 
 export const deng="msgs-2797-classic";
 export type DengEffect={kind:"deng"} & (
@@ -12,7 +13,7 @@ export type DengEffect={kind:"deng"} & (
 );
 export function dengPhase(g:Game,phase:Phase){
   const actor=g.turn.seat,p=g.players[actor];
-  if(!g.scenario.identity || p.general?.versionKey!==deng ||
+  if(!pilotMode(g,deng) || p.general?.versionKey!==deng ||
       phase!=="play" && phase!=="discard" || phase==="discard" && p.hand.length<2)return;
   if(!g.h108b && !bindB(g,actor,deng,g.scenario.id))throw Error("Deng binding");
   const opts:Option[]=[];

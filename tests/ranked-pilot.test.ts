@@ -557,3 +557,25 @@ test("pairs · exact historical Mao Jie private blind/self-hand discard and sile
     }else expect(t.events.some(e=>e.seq>g.sequence&&e.type==="skill"&&e.origin?.versionKey===key&&e.origin.branchId==="discard")).toBe(true);
   }
 });
+
+test("pairs · exact historical Deng Zhi restores a three-card mandatory private return",()=>{
+  const key="msgs-2797-classic",table=rankedPairs(key);
+  expect(table.id).toBe("contest-pairs-pilot-1-msgs-2797-classic-37907");
+  expect(s12Keys.includes(key)).toBe(false);
+  let m=newMatch(table,4);
+  while(m.state.revision<26){
+    const g=m.state,v=perspective(g,g.prompt!.actor);
+    m=submit(m,v.prompt?.kind==="pick"&&/^(急盟|率言)/.test(v.prompt.title)?v.actions[0]:decide07(g,key));
+  }
+  const g=m.state,owner=g.turn.seat;
+  expect(g.h108b?.pending?.count).toBe(3);
+  const other=perspective(g,(owner+1)%4);
+  expect(other.actions).toEqual([]);
+  const saved=encode(m),loaded=load(saved),a=legalActions(loaded.state)[0];
+  expect(loaded.state).toEqual(g);
+  expect(trySubmit(loaded,{...a,actor:(owner+1)%4}).accepted).toBe(false);
+  const step=submit(loaded,a),t=submit(step,legalActions(step.state)[0]);
+  expect(step.state.transfers).toEqual([]);
+  expect(t.state.transfers.filter(x=>x.dst===7&&x.src===15)).toHaveLength(3);
+  expect(t.state.h108b?.pending).toBeUndefined();
+});

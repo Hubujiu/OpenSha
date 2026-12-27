@@ -26,17 +26,24 @@ export type State={
   star?:{target:number;red:number;from:number;turn?:number;drawn?:boolean};
 };
 type Trial=Game & {h108b?:State};
+// Only the exact Deng Zhi pairs pilot may extend the original standalone
+// identity/training binding. Other B profiles stay outside all contests.
+function modeB(g:Game,versionKey:string){
+  return g.scenario.contest ? versionKey==="msgs-2797-classic" &&
+    g.scenario.contest==="pairs" && g.scenario.ranked?.versionKey===versionKey :
+    !!g.scenario.identity || !!g.scenario.training;
+}
 export function bindB(g:Trial,owner:number,versionKey:string,matchId:string):Binding|undefined{
   const row=bHeroes.find(h=>h.versionKey===versionKey);
   if(!row || !exactSeat(g,owner,versionKey) || !Number.isSafeInteger(owner) || g.players[owner]?.seat!==owner || typeof matchId!=="string" || !matchId.trim() ||
-    g.draft || g.result || g.h108b || g.scenario.contest || (!g.scenario.identity && !g.scenario.training))return;
+    g.draft || g.result!==null || g.h108b || !modeB(g,versionKey))return;
   const binding={owner,versionKey,matchId,revision:row.revision};
   g.h108b={binding:{...binding},used:{},pile:[]};
   return binding;
 }
 function state(g:Trial,b:Binding){
   const s=g.h108b;
-  if(!s || !exactSeat(g,b.owner,b.versionKey) || g.result || g.draft || g.scenario.contest || (!g.scenario.identity && !g.scenario.training) ||
+  if(!s || !exactSeat(g,b.owner,b.versionKey) || g.result!==null || g.draft || !modeB(g,b.versionKey) ||
     s.binding.owner!==b.owner || s.binding.versionKey!==b.versionKey || s.binding.matchId!==b.matchId ||
     s.binding.revision!==b.revision || !bHeroes.some(h=>h.versionKey===b.versionKey && h.revision===b.revision))return;
   return s;
