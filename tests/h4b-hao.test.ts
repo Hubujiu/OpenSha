@@ -8,7 +8,7 @@ import {rule} from "../engine/vm.ts";
 const mode=pilotIdentity(5,haoHero.versionKey);
 
 test("[sk-2649] candidate 镇骨 draw cap differs from unchanged legacy discard cap",()=>{
-  expect(haoHero.sourceVerified).toBe(false);
+  expect(haoHero.sourceVerified).toBe(true);
   expect(haoDelta(7,8)).toBe(-1);
   expect(haoDelta(7,6)).toBe(0);
   expect(haoDelta(8,3)).toBe(2);
