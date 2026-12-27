@@ -1,0 +1,31 @@
+name: Han Hao Shi Huan exact real host preflight
+on:
+  push:
+    branches: ['dot/h4b-han-host-preflight']
+    paths: ['.github/workflows/h4b-han-host-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  actual-host-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: a47d07b2b97ea3b183126c92516ca3a1271437e7
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Actual Han Hao Shi Huan host checks without Lean
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin b5a8056590ca0e3545fdda2708cdd87d8e19ff19
+          git show b5a8056590ca0e3545fdda2708cdd87d8e19ff19:tools/h4b-han-host-only.mjs > tools/h4b-han-host-only.mjs
+          git rev-parse HEAD HEAD^{tree}
+          node --experimental-strip-types tools/h4b-han-host-only.mjs
+          rm tools/h4b-han-host-only.mjs
+          git diff --exit-code HEAD
