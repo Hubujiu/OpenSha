@@ -29,6 +29,7 @@ import {pangOptions} from "./abilities/pang-pilot.ts";
 import {deathKey,pang} from "./abilities/msgs-2200.ts";
 import {medicines,qu,sima} from "./abilities/msgs-3602.ts";
 import {rongKey,zhangNi} from "./abilities/rong-binding.ts";
+import {classicShizhiActive} from "./abilities/classic-zhangni-shizhi.ts";
 import {rongReady} from "./abilities/rong.ts";
 import {shizhi} from "./abilities/h2/wurong.ts";
 import { grantKey } from "./abilities/atlas-binding.ts";
@@ -336,14 +337,15 @@ function conversions(g: Game, p: Player, id: number, q: Prompt, shape?:Card): st
 function materials(g: Game, p: Player, q: Prompt) {
   const list: { card: number; as?: string; materials?: number[] }[] = [];
   const ids = [...p.hand, ...p.storage];
-  const forced=g.scenario.training && (has(p,"武神") || g.turn.fury && has(p,"龙怒"))?new Set<number>():null;
+  const classic=classicShizhiActive(g,p);
+  const forced=classic||g.scenario.training && (has(p,"武神") || g.turn.fury && has(p,"龙怒"))?new Set<number>():null;
   const rong=g.scenario.identity && p.general?.versionKey===zhangNi;
   const plain=p.general?.versionKey===huang && p.equipment.weapon===undefined;
   const alternate=plain || rong || listens(g.rules.rules,"@cardName")?new Map<number,Card>():null;
   const v=alternate?snapshot(g):undefined;
   for (const card of ids) {
     const raw=g.scenario.cards[card];
-    const strike=forced?forcedStrike(g,p,card):undefined;
+    const strike=classic&&raw.name==="闪"?"杀":g.scenario.training&&forced?forcedStrike(g,p,card):undefined;
     if(strike){
       forced!.add(card);
       list.push(raw.name===strike?{card}:{card,as:strike});

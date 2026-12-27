@@ -18,6 +18,7 @@ import { statQuery, listens, activeEvent, activeName, canInvoke } from "./rulese
 import { statusMatches } from "./status.ts";
 import { actionCode, lifeCode, promptCode, results, roleCode } from "./codes.ts";
 import { catalog, phases, pilotRoster, roster } from "./generated.ts";
+import {classicShizhiRow} from "./abilities/classic-zhangni-shizhi.ts";
 import type { Action, Game } from "./model.ts";
 import { rule } from "./vm.ts";
 import { attached, hand, stored, delay, gear, trash, table, deck } from "./movement.ts";
@@ -205,7 +206,7 @@ export class KernelViolation extends Error {
 function requireRule(ok: unknown, reason: string): asserts ok {
   if (!ok) throw new KernelViolation(reason);
 }
-const heroes = new Map<string,number>([...roster,...pilotRoster].map(h=>[h.name,h.hp]));
+const heroes = new Map<string,number>([...roster,...pilotRoster,classicShizhiRow].map(h=>[h.name,h.hp]));
 heroes.set("",0);
 const kejiOwners = new Set<string>(roster.filter(h=>h.skills.some(name=>name === "克己")).map(h=>h.name));
 const canSkip = (s:Frame) => kejiOwners.has(s.people[s.actor]?.general) && !s.flags.includes("usedAttack");

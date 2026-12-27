@@ -5,6 +5,7 @@ import {has} from "./loadout.ts";
 import {omit,label} from "./jobs.ts";
 import {rongKey,rongSkills,zhangNi} from "./rong-binding.ts";
 import {wurong} from "./h2/wurong.ts";
+import {recordClassicShizhi} from "./classic-zhangni-shizhi.ts";
 
 export type RongChoice={
   kind:"rong";actor:number;target:number;order?:"镇压"|"安抚";reply?:"反抗"|"归顺";take?:number|"hand";
@@ -16,6 +17,7 @@ function announce(g:Game,actor:number,index:number,branchId:string){
 }
 
 export function recordShizhi(g:Game,p:Player,id:number,as?:string,materials?:readonly number[]){
+  recordClassicShizhi(g,p,id,as,materials);
   if(g.scenario.identity && p.general?.versionKey===zhangNi && p.hp===1 && !materials &&
     g.scenario.cards[id].name==="闪" && (as==="杀" || as==="火杀"))announce(g,p.seat,1,"base");
 }

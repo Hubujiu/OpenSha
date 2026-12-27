@@ -6,6 +6,7 @@ import {cao,feint,closeTo} from "./abilities/cao-binding.ts";
 import {deathKey,pang} from "./abilities/msgs-2200.ts";
 import {qu,sima} from "./abilities/msgs-3602.ts";
 import {rongKey,zhangNi} from "./abilities/rong-binding.ts";
+import {classicZhangHero} from "./abilities/classic-zhangni-shizhi.ts";
 import { aliasOf,permission,hasPolicy,decide,inRange,rangeModified } from "./ruleset/permissions.ts";
 import { afterPayment, statQuery, activeName, canInvoke, distanceQuery } from "./ruleset/core.ts";
 import type { View } from "./ruleset/language.ts";
@@ -41,12 +42,13 @@ function material(s: Frame, p: Person, c: Command): boolean {
   const i = c.costs[0];
   const [raw,group,ink] = catalog[i];
   const name=p.general===huang && !equipped(p) && (raw==="火杀" || raw==="雷杀")?"杀":
-    p.general===zhangNi && p.hp===1 && raw==="闪"?"杀":held(p,i) && s.book.some(r=>r.point==="@cardName")?
+    (p.general===zhangNi||p.general===classicZhangHero.versionKey) && p.hp===1 && raw==="闪"?"杀":held(p,i) && s.book.some(r=>r.point==="@cardName")?
     aliasOf(s.book,rulesView(s),s.actor,{name:raw,family:families[group]}):raw;
   if(c.kind===3)return !c.name && held(p,i) && name==="铁索连环";
   const suit=s.book.some(r=>r.point==="@suit")?
     decide(s.book,rulesView(s),"@suit",s.actor,null,{name:raw,family:families[group]},ink,0,3):ink;
   const red = suit === 1 || suit === 3;
+  if(p.general===classicZhangHero.versionKey&&p.hp===1&&raw==="闪")return held(p,i)&&c.name==="杀";
   if (c.name === "") return held(p,i) && name===raw;
   if (c.name === name) return held(p,i) && name!==raw;
   switch (c.name) {
