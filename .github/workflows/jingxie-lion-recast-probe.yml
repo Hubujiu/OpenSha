@@ -1,0 +1,27 @@
+name: Jingxie upgraded lion dying real game probe
+on:
+  push:
+    branches: ['dot/jingxie-lion-recast-probe']
+    paths: ['.github/workflows/jingxie-lion-recast-probe.yml']
+permissions:
+  contents: read
+jobs:
+  real-game-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 624fb28419e1ed2aa68936ae1d5b23ea39de7158
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Bounded real game probe without Lean
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD HEAD^{tree}
+          node --experimental-strip-types tools/probe-jingxie-lion-recast.mjs
+          git diff --exit-code HEAD
