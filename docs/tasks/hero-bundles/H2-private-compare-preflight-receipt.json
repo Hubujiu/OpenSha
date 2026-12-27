@@ -1,0 +1,185 @@
+{
+  "schema": "opensha-private-compare-preflight-receipt/1",
+  "candidate": {
+    "head": "3796e5042ab8e62ed641dd7ebf3ee3d70a3e4c83",
+    "tree": "a4182d3a1a5b836983663f1aabef6aaa0978c91c",
+    "base": "a566da41e10ad60bc79214d95f7bac5d953d363f"
+  },
+  "workflow": {
+    "head": "2593b94c78b4e246e502092c1c558045527fa9bb",
+    "run": 52174098306,
+    "job": 161335847996,
+    "runner": "ubuntu-24.04"
+  },
+  "source": {
+    "rosterBlob": "a4ed38cce30468e971990109c4ba77edb560b1a2",
+    "owner": "H2 already claimed batch09",
+    "producerDeliveryHead": "8fb0c9500aab98c6ec3e7099a9875e8d7acf2e3b",
+    "oldIsolation": "0d46381b88f6d78d16d187a22734ca1fbceaae88",
+    "yang": {
+      "versionKey": "msgs-3664-classic",
+      "revision": 38216,
+      "skill": "sk-3668",
+      "skillRevision": 31302,
+      "moduleCommit": "372c7d77e0178c7d608d7d91c85a6ae6264d4a5e",
+      "moduleBlob": "6b0cdff3d1a21428cc09d39fe2e94acd74996ce7"
+    },
+    "qian": {
+      "versionKey": "msgs-12848-classic",
+      "revision": 31846,
+      "skill": "sk-12853",
+      "skillRevision": 27886,
+      "moduleCommit": "fda32bd78b97102ef1174588b089c43e82b64f05",
+      "moduleBlob": "59465221ec3ea76a5ebd0399ab2db0354b973a3d"
+    },
+    "externalOldidRecheck": "unavailable; only repository pinned historical sources"
+  },
+  "actual": {
+    "schema": "opensha-compare-private-host-probe/1",
+    "kind": "actual engine legal-prefix then isolated host transaction, no registered action or terminal match claim",
+    "cases": [
+      {
+        "kind": "tie",
+        "seed": 0,
+        "canonicalPrefixRevision": 5,
+        "owner": 0,
+        "target": 1,
+        "firstRank": 7,
+        "secondRank": 7,
+        "winner": null,
+        "loser": null,
+        "cards": [
+          73,
+          58
+        ],
+        "actualTransferSlice": [
+          {
+            "id": 73,
+            "src": 3,
+            "dst": 2,
+            "bottom": false
+          },
+          {
+            "id": 58,
+            "src": 7,
+            "dst": 2,
+            "bottom": false
+          },
+          {
+            "id": 73,
+            "src": 2,
+            "dst": 1,
+            "bottom": false
+          },
+          {
+            "id": 58,
+            "src": 2,
+            "dst": 1,
+            "bottom": false
+          }
+        ],
+        "canonicalPrefixSaveSha256": "b53dd352347cd9882897bdebeb5a4980c9a6217937a7d7084def91a47752f50c",
+        "recoveredComparisonSame": true,
+        "localInvariants": true
+      },
+      {
+        "kind": "owner-win",
+        "seed": 0,
+        "canonicalPrefixRevision": 5,
+        "owner": 0,
+        "target": 1,
+        "firstRank": 7,
+        "secondRank": 5,
+        "winner": 0,
+        "loser": 1,
+        "cards": [
+          73,
+          154
+        ],
+        "actualTransferSlice": [
+          {
+            "id": 73,
+            "src": 3,
+            "dst": 2,
+            "bottom": false
+          },
+          {
+            "id": 154,
+            "src": 7,
+            "dst": 2,
+            "bottom": false
+          },
+          {
+            "id": 73,
+            "src": 2,
+            "dst": 1,
+            "bottom": false
+          },
+          {
+            "id": 154,
+            "src": 2,
+            "dst": 1,
+            "bottom": false
+          }
+        ],
+        "canonicalPrefixSaveSha256": "b53dd352347cd9882897bdebeb5a4980c9a6217937a7d7084def91a47752f50c",
+        "recoveredComparisonSame": true,
+        "localInvariants": true
+      },
+      {
+        "kind": "target-win",
+        "seed": 0,
+        "canonicalPrefixRevision": 5,
+        "owner": 0,
+        "target": 1,
+        "firstRank": 4,
+        "secondRank": 7,
+        "winner": 1,
+        "loser": 0,
+        "cards": [
+          54,
+          58
+        ],
+        "actualTransferSlice": [
+          {
+            "id": 54,
+            "src": 3,
+            "dst": 2,
+            "bottom": false
+          },
+          {
+            "id": 58,
+            "src": 7,
+            "dst": 2,
+            "bottom": false
+          },
+          {
+            "id": 54,
+            "src": 2,
+            "dst": 1,
+            "bottom": false
+          },
+          {
+            "id": 58,
+            "src": 2,
+            "dst": 1,
+            "bottom": false
+          }
+        ],
+        "canonicalPrefixSaveSha256": "b53dd352347cd9882897bdebeb5a4980c9a6217937a7d7084def91a47752f50c",
+        "recoveredComparisonSame": true,
+        "localInvariants": true
+      }
+    ],
+    "rejected": 60,
+    "resumes": 3,
+    "sourceFrozen": {
+      "yang": "msgs-3664-classic@38216 / sk-3668@31302",
+      "qian": "msgs-12848-classic@31846 / sk-12853@27886"
+    },
+    "formalLeanReplay": "not-run; comparison is outside canonical Action registration",
+    "completeSkill": false,
+    "mainChanged": false
+  },
+  "qualification": "Genuine legal canonical engine prefix, then three actual isolated comparison movement branches, same prefix/seed; no complete game, no canonical registered action, no formal Lean proof. Trusted host authenticates viewer and owns session checkpoint; no claim that arbitrary client-supplied snapshot is authentic. No Yang/Qian aftermath, no shared status or registration changes, no source/media/whole-hero signoff, no merge."
+}
