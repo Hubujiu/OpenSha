@@ -1,6 +1,6 @@
 {
   "schema": "opensha-ci-checkout-tree-attestations/1",
-  "checkedAt": "2026-12-27T18:20:45.384Z",
+  "checkedAt": "2026-12-27T18:31:07.831Z",
   "method": "Actual GitHub Actions checkout logs read by job ID, each exact tested synthetic merge commit and PR head fetched using Git data commit GET, compare tree SHA; no actual main merge. The result pertains to the tested exact source tree and stated job only; no whole-hero approvals, media rights or live dispatch.",
   "receipts": [
     {
@@ -194,6 +194,30 @@
       "job": 161258623710,
       "conclusion": "failure",
       "scope": "817/817 code53.5s; Lean Kernel.lean:275 ordinary compatibility premise missing, proof failed during lake build; no v6 approval"
+    },
+    {
+      "pr": "99",
+      "head": "51d3e6624b331b6d195935b35f23657c9b4cf69e",
+      "checkout": "90b6e9acc18db08060107b0d9c1a0e2f5811fcbf",
+      "headTree": "9d2c98c03977730a5dda12c862d29e5a66cdbd8c",
+      "checkoutTree": "9d2c98c03977730a5dda12c862d29e5a66cdbd8c",
+      "equal": true,
+      "run": 52151271774,
+      "job": 161262524327,
+      "conclusion": "success",
+      "scope": "854/854 code52.0s proof260.5s; 44 identity program candidate, exact three new individual bindings; no media or whole-hero approval"
+    },
+    {
+      "pr": "101",
+      "head": "15caec739a0a21459d053ac8ec94477c4068febc",
+      "checkout": "fadc7ca52023600f5e4a869f69944e0a78c5eab3",
+      "headTree": "50b06c0012fa7786fb89d482519e58d92d08445a",
+      "checkoutTree": "50b06c0012fa7786fb89d482519e58d92d08445a",
+      "equal": true,
+      "run": 52151730138,
+      "job": 161263981102,
+      "conclusion": "failure",
+      "scope": "831/831 code56.4s; Lean RankedSkills type inference failed at lines448,460–462; no 20-version approval"
     }
   ]
 }
