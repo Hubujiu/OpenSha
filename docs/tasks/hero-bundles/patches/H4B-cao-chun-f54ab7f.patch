@@ -1,0 +1,727 @@
+diff --git a/engine/abilities/h4b-chun-binding.ts b/engine/abilities/h4b-chun-binding.ts
+new file mode 100644
+index 0000000..abba7b6
+--- /dev/null
++++ b/engine/abilities/h4b-chun-binding.ts
+@@ -0,0 +1,3 @@
++export const chunHero={versionKey:"msgs-2475-classic",name:"曹纯",hp:4,faction:"魏",gender:"男",revision:38255} as const;
++export const chunSkill={versionKey:chunHero.versionKey,id:"sk-2476",key:"msgs-2475-classic/sk-2476",title:"缮甲"} as const;
++export const chunRange=chunSkill.key+"/range";
+diff --git a/engine/abilities/h4b-chun-check.ts b/engine/abilities/h4b-chun-check.ts
+new file mode 100644
+index 0000000..6fab986
+--- /dev/null
++++ b/engine/abilities/h4b-chun-check.ts
+@@ -0,0 +1,69 @@
++import type {Command,Frame} from "../kernel.ts";
++import {catalog,roster,pilotRoster} from "../generated.ts";
++import {chunHero,chunSkill,chunRange} from "./h4b-chun-binding.ts";
++import {deck,gear,hand,trash} from "../movement.ts";
++import {rule} from "../vm.ts";
++const same=(a:readonly number[],b:readonly number[])=>a.length===b.length&&a.every((id,i)=>id===b[i]);
++const active=(f:Frame)=>f.people[f.owner]?.general===chunHero.versionKey&&f.phase===3;
++const pool=(f:Frame)=>[...f.people[f.owner].hand,...f.people[f.owner].equipment];
++const payTag=(f:Frame)=>f.pilot.tag==="chunPay";
++const slashTag=(f:Frame)=>f.pilot.tag==="chunSlash";
++function possibleTargets(f:Frame){
++  if(!active(f))return [];
++  const p=f.people[f.owner],living=f.people.map((_,i)=>i).filter(i=>f.people[i].life!==2);
++  const reach=catalog[p.equipment.find(id=>catalog[id][4]==="weapon")??-1]?.[5]??1;
++  return living.filter(i=>{
++    const q=f.people[i],gap=Math.abs(living.indexOf(i)-living.indexOf(f.owner));
++    const d=rule("distance",gap,living.length-gap,+q.slots.includes("defensive"),+p.slots.includes("offensive"));
++    const empty=q.hand.length===0&&[...roster,...pilotRoster].find(r=>r.name===q.general)?.skills.some(k=>k==="空城");
++    return i!==f.owner&&q.life===0&&!empty&&d<=reach;
++  });
++}
++function validWindow(f:Frame){
++  if(!payTag(f)&&!slashTag(f))return f.pilot.chunCost===0&&f.pilot.chunPicked.length===0&&f.pilot.chunTargets.length===0;
++  if(!active(f)||f.owner!==f.actor||f.prompt!==2||!f.flags.includes(chunSkill.key))return false;
++  if(slashTag(f))return f.count>=2&&same(f.followUps,Array.from({length:f.count-1},(_,i)=>i))&&
++    f.pilot.chunCost===0&&f.pilot.chunPicked.length===0&&same(f.pilot.chunTargets,possibleTargets(f))&&
++    f.count===f.pilot.chunTargets.length+1;
++  const picked=f.pilot.chunPicked;
++  return f.pilot.chunCost>picked.length&&f.pilot.chunCost<=3&&
++    new Set(picked).size===picked.length&&picked.every(id=>pool(f).includes(id))&&
++    f.count===pool(f).length-picked.length&&f.pilot.chunTargets.length===0;
++}
++export function chunMatches(s:Frame,t:Frame,c:Command){
++  const i=t.people.findIndex(p=>p.general===chunHero.versionKey);
++  const losses=i<0?0:t.transfers.filter(m=>m.src===gear(i)&&m.dst!==m.src).length;
++  if(t.pilot.chunLost!==(i<0?0:Math.min(3,s.pilot.chunLost+losses))||
++    !validWindow(s)||!validWindow(t))return false;
++  const activation=c.kind===1&&c.name===chunSkill.key;
++  const used=s.turn===t.turn&&(s.flags.includes(chunSkill.key)||activation);
++  if(t.flags.includes(chunSkill.key)!==used)return false;
++  const priorRange=s.turn===t.turn&&s.flags.includes(chunRange);
++  const chosen=payTag(s)&&c.kind===0?pool(s).filter(id=>!s.pilot.chunPicked.includes(id))[c.choice]:undefined;
++  const ids=chosen===undefined?[]:[...s.pilot.chunPicked,chosen];
++  const final=payTag(s)&&ids.length===s.pilot.chunCost;
++  const count=activation?Math.min(3-s.pilot.chunLost,pool(s).length+Math.min(3,s.draw.length+s.discard.length)):0;
++  const empty=activation&&count===0;
++  const range=empty||final&&ids.every(id=>catalog[id][1]!==1&&catalog[id][1]!==2);
++  const slash=empty||final&&ids.every(id=>catalog[id][1]!==0);
++  if(t.flags.includes(chunRange)!==(priorRange||range)&&t.turn===s.turn)return false;
++  if(t.turn!==s.turn&&t.flags.includes(chunRange))return false;
++  if(activation){
++    if(!active(s)||s.actor!==s.owner||s.flags.includes(chunSkill.key))return false;
++    const draws=t.transfers.filter(m=>m.src===deck&&m.dst===hand(s.owner)).length;
++    if(draws!==Math.min(3,s.draw.length+s.discard.length)&&t.result===0)return false;
++    if(count>0&&(!payTag(t)||t.pilot.chunCost!==count||t.pilot.chunPicked.length!==0))return false;
++  }else if(payTag(s)){
++    if(chosen===undefined)return false;
++    if(!final)return payTag(t)&&t.turn===s.turn&&!t.transfers.length&&
++      t.pilot.chunCost===s.pilot.chunCost&&same(t.pilot.chunPicked,ids);
++    const paid=t.transfers.filter(m=>m.dst===trash&&(m.src===hand(s.owner)||m.src===gear(s.owner))).map(m=>m.id);
++    if(!same(paid,ids)||payTag(t))return false;
++  }else if(payTag(t))return false;
++  if(slashTag(t)!==(slash&&t.turn===s.turn&&t.result===0&&possibleTargets(t).length>0))return false;
++  if(slashTag(s)){
++    if(c.kind!==0||slashTag(t))return false;
++    if(c.choice<s.count-1?!t.modes.includes(3):t.modes.includes(3))return false;
++  }
++  return true;
++}
+diff --git a/engine/abilities/h4b-chun.ts b/engine/abilities/h4b-chun.ts
+new file mode 100644
+index 0000000..9f2e523
+--- /dev/null
++++ b/engine/abilities/h4b-chun.ts
+@@ -0,0 +1,63 @@
++import type {Game,Player} from "../model.ts";
++import {chunHero,chunSkill,chunRange} from "./h4b-chun-binding.ts";
++import {owner,publish,ballot} from "./pilot-contract.ts";
++import {owned,label,drawN,targetOption} from "./jobs.ts";
++import {canDuel,threatens} from "../rules.ts";
++import {detach,emit} from "../zones.ts";
++import {discard} from "../movement.ts";
++
++export type ChunStep={kind:"chun";actor:number}&(
++  {stage:"pay";cost:number;selected:readonly number[]} |
++  {stage:"offer"} | {stage:"slash";target:number});
++
++export const canChun=(g:Game,p:Player)=>owner(g,p,chunSkill) &&
++  g.turn.phase==="play" && !g.turn.flags.includes(chunSkill.key);
++export const freeTrick=(g:Game,p:Player)=>p.general?.versionKey===chunHero.versionKey &&
++  owner(g,p,chunSkill) && g.turn.phase==="play" && g.turn.flags.includes(chunRange);
++
++export function startChun(g:Game,actor:number){
++  const p=g.players[actor];
++  if(!canChun(g,p))throw Error("Expired 缮甲");
++  const cost=3-(p.chunLost??0);
++  g.turn.flags.push(chunSkill.key);
++  publish(g,actor,chunSkill,"base");
++  g.stack.push({kind:"chun",actor,stage:"pay",cost,selected:[]},drawN(actor,3));
++}
++
++export function chunStep(g:Game,e:ChunStep){
++  const p=g.players[e.actor];
++  if(!owner(g,p,chunSkill) || g.turn.phase!=="play" || !g.turn.flags.includes(chunSkill.key))
++    throw Error("Invalid 缮甲 continuation");
++  const {actor}=e;
++  if(e.stage==="pay"){
++    const pool=owned(p), cost=Math.min(e.cost,pool.length);
++    if(e.cost<0||e.cost>3||e.selected.length>cost||
++      new Set(e.selected).size!==e.selected.length||e.selected.some(id=>!pool.includes(id)))
++      throw Error("Invalid 缮甲 payment");
++    if(e.selected.length<cost){
++      ballot(g,chunSkill,actor,"弃置牌 · "+e.selected.length+"/"+cost,
++        pool.filter(id=>!e.selected.includes(id)).map(card=>({card,label:label(g,card),priority:1,
++          steps:[{kind:"chun",actor,stage:"pay",cost,selected:[...e.selected,card]}]})));
++      return;
++    }
++    const families=e.selected.map(id=>g.scenario.cards[id].family);
++    const slash=!families.includes("基本"), range=!families.includes("锦囊")&&!families.includes("延时");
++    if(slash)g.stack.push({kind:"chun",actor,stage:"offer"});
++    for(const card of e.selected){
++      discard(g,card,detach(g,p,card,card===e.selected[0]));
++      emit(g,{type:"discard",actor,card});
++    }
++    if(range)g.turn.flags.push(chunRange);
++    publish(g,actor,chunSkill,slash?(range?"both":"slash"):(range?"range":"none"));
++    return;
++  }
++  const targets=g.players.filter(t=>canDuel(t)&&t!==p&&threatens(g,p,t.seat));
++  if(e.stage==="offer"){
++    if(targets.length)ballot(g,chunSkill,actor,"使用一张杀",targets.map(t=>targetOption(t,
++      [{kind:"chun",actor,stage:"slash",target:t.seat}])),true);
++    return;
++  }
++  if(!targets.some(t=>t.seat===e.target))throw Error("Expired 缮甲 slash");
++  const card=g.scenario.cards.findIndex(c=>c.name==="杀");
++  g.stack.push({kind:"launch",use:{actor,target:e.target,card,as:"杀",materials:[]}});
++}
+diff --git a/engine/abilities/pilot-contract.ts b/engine/abilities/pilot-contract.ts
+index af74dc6..9aca3a6 100644
+--- a/engine/abilities/pilot-contract.ts
++++ b/engine/abilities/pilot-contract.ts
+@@ -20,7 +20,8 @@ export const loyalty=printed("msgs-2973-classic","sk-4835","忠勇");
+ export const raid=printed("msgs-12409-classic","sk-12410","奔袭");
+ export const commandSkills=[ming,musterSkill];
+ import {h4Skills} from "./h4-c26.ts";
+-export const nativeSkills=[...h4Skills,
++import {chunSkill} from "./h4b-chun-binding.ts";
++export const nativeSkills=[...h4Skills,chunSkill,
+   printed("msgs-2828-classic","sk-2829","秉清"),
+   printed("msgs-2762-classic","sk-2772","资援"),printed("msgs-2762-classic","sk-2773","巨贾"),
+   printed("msgs-3986-classic","sk-3987","抚蛮"),
+diff --git a/engine/cards.ts b/engine/cards.ts
+index 58ec1a3..35a4b40 100644
+--- a/engine/cards.ts
++++ b/engine/cards.ts
+@@ -1,4 +1,5 @@
+ import {h4Heroes} from "./abilities/h4-c26.ts";
++import {chunHero} from "./abilities/h4b-chun-binding.ts";
+ import {wuBan,jinRules} from "./abilities/h109-binding.ts";
+ import {ma,maRule,huang} from "./abilities/h207-binding.ts";
+ import {pang,riding} from "./abilities/msgs-2200.ts";
+@@ -110,7 +111,7 @@ export function checkScenario(s: Scenario) {
+   }
+   for(const h of s.identity?.generals??[]){
+     const pilot=pilotRoster.find(row=>row.name===(h.versionKey??h.name));
+-    const h4=h4Heroes.find(row=>row.versionKey===h.versionKey);
++    const h4=[...h4Heroes,chunHero].find(row=>row.versionKey===h.versionKey);
+     if(h4 && (s.seats.length!==5 || s.rulePack!==undefined || h.name!==h4.name || !("revision" in h) || h.revision!==h4.revision || s.id!=="identity-pilot-1-5-"+h4.versionKey))throw Error("Invalid H4 identity pilot");
+     if(!pilot && h.versionKey===undefined)continue;
+     if(h.versionKey==="msgs-3986-classic" && (s.seats.length!==5 || s.rulePack!==undefined ||
+diff --git a/engine/effects.ts b/engine/effects.ts
+index 43bc011..6203561 100644
+--- a/engine/effects.ts
++++ b/engine/effects.ts
+@@ -1,3 +1,4 @@
++import {chunStep} from "./abilities/h4b-chun.ts";
+ import {offerMao} from "./abilities/msgs-2828.ts";
+ import {h4Step} from "./abilities/h4-pilot.ts";
+ import {sunAnswer} from "./abilities/h108a.ts";
+@@ -115,6 +116,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
+     case "control": control(g,e);break;
+     case "invasionEnd": closeRaid(g,e);break;
+     case "economy": economy(g,e);break;
++    case "chun":chunStep(g,e);break;
+     case "payment": payment(g,e);break;
+     case "ability": runTalent(g,e);break;
+     case "trait":resolveTrait(g,e);break;
+diff --git a/engine/generated.ts b/engine/generated.ts
+index 9902f11..887d4e9 100644
+--- a/engine/generated.ts
++++ b/engine/generated.ts
+@@ -49,7 +49,7 @@ export const trials = [
+   {"skills":["机捷","急援"],"name":"伊籍","hp":3,"gender":"男","faction":"蜀"},
+   {"skills":["妄尊","同疾"],"name":"袁术","hp":4,"gender":"男","faction":"群"},
+ ] as const;
+-export const pilotRoster = [{"skills":["msgs-3986-classic/sk-3987"],"name":"msgs-3986-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-2762-classic/sk-2772","msgs-2762-classic/sk-2773"],"name":"msgs-2762-classic","hp":3,"gender":"男","faction":"蜀"},{"skills":["msgs-2828-classic/sk-2829"],"name":"msgs-2828-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-2048-classic/sk-3570","msgs-2048-classic/sk-3572"],"name":"msgs-2048-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-1065-classic/sk-4656"],"name":"msgs-1065-classic","hp":4,"gender":"男","faction":"魏"},{"skills":["msgs-2153-classic/sk-4658","msgs-2153-classic/sk-4660"],"name":"msgs-2153-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-2797-classic/sk-2833","msgs-2797-classic/sk-2834"],"name":"msgs-2797-classic","hp":3,"gender":"男","faction":"蜀"},{"skills":["msgs-2468-classic/sk-2469","msgs-2468-classic/sk-2470"],"name":"msgs-2468-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-3004-classic/sk-3641","msgs-3004-classic/sk-3642"],"name":"msgs-3004-classic","hp":3,"gender":"女","faction":"蜀"},{"skills":["msgs-3990-classic/sk-3991"],"name":"msgs-3990-classic","hp":4,"gender":"男","faction":"魏"},{"skills":["msgs-3998-classic/sk-3999","msgs-3998-classic/sk-4000"],"name":"msgs-3998-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-3956-classic/sk-3962","msgs-3956-classic/sk-3963","msgs-3956-classic/sk-3964"],"name":"msgs-3956-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-4084-classic/sk-4085","msgs-4084-classic/sk-4086"],"name":"msgs-4084-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-3776-classic/sk-3777","msgs-3776-classic/sk-3778"],"name":"msgs-3776-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-263-classic/sk-264","msgs-263-classic/sk-265"],"name":"msgs-263-classic","hp":4,"gender":"男","faction":"魏"},{"skills":["msgs-4743-classic/sk-4744","msgs-4743-classic/sk-4745"],"name":"msgs-4743-classic","hp":4,"gender":"男","faction":"群"},{"skills":["msgs-4367-classic/sk-4369","msgs-4367-classic/sk-4368"],"name":"msgs-4367-classic","hp":3,"gender":"男","faction":"群"},{"skills":["msgs-13237-classic/sk-13244","msgs-13237-classic/sk-13241"],"name":"msgs-13237-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-3670-classic/sk-3674","msgs-3670-classic/sk-3676"],"name":"msgs-3670-classic","hp":4,"gender":"男","faction":"群"},{"skills":["msgs-12409-classic/sk-12410"],"name":"msgs-12409-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-2973-classic/sk-4835"],"name":"msgs-2973-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-3807-classic/sk-3808","msgs-3807-classic/sk-3809"],"name":"msgs-3807-classic","hp":3,"gender":"女","faction":"魏"},{"skills":["msgs-3833-classic/sk-3845","msgs-3833-classic/sk-3848"],"name":"msgs-3833-classic","hp":4,"gender":"男","faction":"魏"},{"skills":["msgs-3602-classic/sk-3609","msgs-3602-classic/sk-3610"],"name":"msgs-3602-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-2200-classic/sk-2201","msgs-2200-classic/sk-2202"],"name":"msgs-2200-classic","hp":4,"gender":"男","faction":"魏"},{"skills":["msgs-3521-classic/sk-3522","msgs-3521-classic/sk-3523"],"name":"msgs-3521-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-3525-classic/sk-3527"],"name":"msgs-3525-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-13406-classic/sk-13408"],"name":"msgs-13406-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-17464-classic/sk-17496","msgs-17464-classic/sk-17498"],"name":"msgs-17464-classic","hp":3,"gender":"男","faction":"蜀"}] as const;
++export const pilotRoster = [{"skills":["msgs-3986-classic/sk-3987"],"name":"msgs-3986-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-2762-classic/sk-2772","msgs-2762-classic/sk-2773"],"name":"msgs-2762-classic","hp":3,"gender":"男","faction":"蜀"},{"skills":["msgs-2828-classic/sk-2829"],"name":"msgs-2828-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-2048-classic/sk-3570","msgs-2048-classic/sk-3572"],"name":"msgs-2048-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-1065-classic/sk-4656"],"name":"msgs-1065-classic","hp":4,"gender":"男","faction":"魏"},{"skills":["msgs-2153-classic/sk-4658","msgs-2153-classic/sk-4660"],"name":"msgs-2153-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-2797-classic/sk-2833","msgs-2797-classic/sk-2834"],"name":"msgs-2797-classic","hp":3,"gender":"男","faction":"蜀"},{"skills":["msgs-2468-classic/sk-2469","msgs-2468-classic/sk-2470"],"name":"msgs-2468-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-3004-classic/sk-3641","msgs-3004-classic/sk-3642"],"name":"msgs-3004-classic","hp":3,"gender":"女","faction":"蜀"},{"skills":["msgs-3990-classic/sk-3991"],"name":"msgs-3990-classic","hp":4,"gender":"男","faction":"魏"},{"skills":["msgs-3998-classic/sk-3999","msgs-3998-classic/sk-4000"],"name":"msgs-3998-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-3956-classic/sk-3962","msgs-3956-classic/sk-3963","msgs-3956-classic/sk-3964"],"name":"msgs-3956-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-4084-classic/sk-4085","msgs-4084-classic/sk-4086"],"name":"msgs-4084-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-3776-classic/sk-3777","msgs-3776-classic/sk-3778"],"name":"msgs-3776-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-263-classic/sk-264","msgs-263-classic/sk-265"],"name":"msgs-263-classic","hp":4,"gender":"男","faction":"魏"},{"skills":["msgs-4743-classic/sk-4744","msgs-4743-classic/sk-4745"],"name":"msgs-4743-classic","hp":4,"gender":"男","faction":"群"},{"skills":["msgs-4367-classic/sk-4369","msgs-4367-classic/sk-4368"],"name":"msgs-4367-classic","hp":3,"gender":"男","faction":"群"},{"skills":["msgs-13237-classic/sk-13244","msgs-13237-classic/sk-13241"],"name":"msgs-13237-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-3670-classic/sk-3674","msgs-3670-classic/sk-3676"],"name":"msgs-3670-classic","hp":4,"gender":"男","faction":"群"},{"skills":["msgs-12409-classic/sk-12410"],"name":"msgs-12409-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-2973-classic/sk-4835"],"name":"msgs-2973-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-3807-classic/sk-3808","msgs-3807-classic/sk-3809"],"name":"msgs-3807-classic","hp":3,"gender":"女","faction":"魏"},{"skills":["msgs-3833-classic/sk-3845","msgs-3833-classic/sk-3848"],"name":"msgs-3833-classic","hp":4,"gender":"男","faction":"魏"},{"skills":["msgs-3602-classic/sk-3609","msgs-3602-classic/sk-3610"],"name":"msgs-3602-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-2200-classic/sk-2201","msgs-2200-classic/sk-2202"],"name":"msgs-2200-classic","hp":4,"gender":"男","faction":"魏"},{"skills":["msgs-3521-classic/sk-3522","msgs-3521-classic/sk-3523"],"name":"msgs-3521-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-3525-classic/sk-3527"],"name":"msgs-3525-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-13406-classic/sk-13408"],"name":"msgs-13406-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-17464-classic/sk-17496","msgs-17464-classic/sk-17498"],"name":"msgs-17464-classic","hp":3,"gender":"男","faction":"蜀"},{"skills":["msgs-2475-classic/sk-2476"],"name":"msgs-2475-classic","hp":4,"gender":"男","faction":"魏"}] as const;
+ export const roster = [
+   {"skills":["奸雄","护驾"],"name":"曹操","hp":4,"gender":"男","faction":"魏"},
+   {"skills":["反馈","鬼才"],"name":"司马懿","hp":3,"gender":"男","faction":"魏"},
+diff --git a/engine/intent.ts b/engine/intent.ts
+index 79d9614..a469c25 100644
+--- a/engine/intent.ts
++++ b/engine/intent.ts
+@@ -59,6 +59,7 @@ function material(s: Frame, p: Person, c: Command): boolean {
+   }
+ }
+ 
++const chunRange="msgs-2475-classic/sk-2476/range";
+ export function rulesView(s:Frame): View {
+   const people = s.people.map(p=>({alive:p.life!==2,hp:p.hp,cap:p.cap,hand:p.hand.length,
+     general:p.general,skills:skills.get(p.general)??[],silenced:false,equipment:p.equipment.map(id=>catalog[id][0]),linked:p.status.linked,faceDown:p.status.faceDown,partner:""}));
+@@ -119,7 +120,7 @@ function allows(s: Frame, c: Command, tag: number, a: number, t: number) {
+     tag === 13 && q.delayKinds.includes(1);
+   const weaponRange = catalog[weapon(p,paid) ?? -1]?.[5] ?? 1;
+   const range=v?statQuery(s.book,v,"@reach",a,weaponRange):weaponRange;
+-  const limited=tag===6 || tag===13, genius=has(p,"奇才");
++  const limited=tag===6 || tag===13, genius=has(p,"奇才") || p.general==="msgs-2475-classic" && a===s.owner && s.phase===3 && s.flags.includes(chunRange);
+   const name=a===s.actor?effective(c):"杀";
+   const measured=tag===1 && v && s.book.some(r=>r.point==="@attackDistance")?
+     decide(s.book,v,"@attackDistance",a,t,{name:""},d,1,65535):d;
+@@ -134,6 +135,7 @@ function activate(s: Frame, p: Person, name: string) {
+   if (s.prompt === 5) return lord && (name === "护驾" && s.demand === 1 || name === "激将" && s.demand === 2);
+   if (name === "激将") return lord;
+   if (s.flags.includes(name)) return false;
++  if(name==="msgs-2475-classic/sk-2476")return p.general==="msgs-2475-classic" && s.actor===s.owner && s.phase===3;
+   if(name==="msgs-2762-classic/sk-2772"){
+     const sums=[...p.hand,...p.equipment].reduce((mask,i)=>mask|(mask<<catalog[i][3]),1);
+     return p.general==="msgs-2762-classic" && s.actor===s.owner && !!(sums & 8192) &&
+diff --git a/engine/kernel.ts b/engine/kernel.ts
+index de4ecb1..34e631f 100644
+--- a/engine/kernel.ts
++++ b/engine/kernel.ts
+@@ -1,3 +1,4 @@
++import {chunMatches} from "./abilities/h4b-chun-check.ts";
+ import {encodeAim} from "./abilities/raid-window.ts";
+ import {receiptCards} from "./abilities/loyalty-window.ts";
+ import { beginUse, carried, legalDelay, recognized } from "./conversions.ts";
+@@ -33,7 +34,7 @@ export function project(g: Game) {
+      q?.kind === "borrow" && q.actor === g.turn.seat) ? 2 : 0;
+   const followUps = q?.kind === "pick" ? q.options.flatMap((opt,i) =>
+     opt.steps.some(e=>e.kind==="guo" && e.stage==="use" && e.action?.type==="play" &&
+-      cardTag(command(e.action))===1 || e.kind === "launch" && e.use.actor === g.turn.seat ||
++      cardTag(command(e.action))===1 || e.kind === "launch" && e.use.actor === g.turn.seat || e.kind==="chun"&&e.stage==="slash"&&e.actor===g.turn.seat ||
+       e.kind==="cao" && e.stage==="slash" && e.actor===g.turn.seat ||
+       e.kind==="cai" && e.stage==="commit" && e.action.type==="play" &&
+         e.action.actor===g.turn.seat && ["杀","火杀","雷杀"].includes(e.action.as??"")) ? [i] : []) : [];
+@@ -68,10 +69,15 @@ export function project(g: Game) {
+   const returns=first?.kind==="guo" && first.stage==="return" && q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.card!):[];
+   return {
+     pilot:{
++      chunLost:g.players.find(p=>p.general?.versionKey==="msgs-2475-classic")?.chunLost??0,
++      chunCost:first?.kind==="chun"&&first.stage==="pay"?first.cost:0,
++      chunPicked:first?.kind==="chun"&&first.stage==="pay"?first.selected.slice(0,-1):[],
++      chunTargets:first?.kind==="chun"&&first.stage==="slash"&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.target!):[],
+       yizan:g.h108c?.uses??0,longyuan:g.h108c?.awake??false,
+       returns:g.guo?.use?[g.guo.use.card]:returns,
+       pangCost:death?.target==null?0:death.cost+1,
+-      tag:first?.kind==="deng" && first.stage==="reveal"?"dengOffer":
++      tag:first?.kind==="chun"?(first.stage==="pay"?"chunPay":"chunSlash"):
++        first?.kind==="deng" && first.stage==="reveal"?"dengOffer":
+         first?.kind==="deng" && first.stage==="give"?"dengGive":mounted?mounted:death?(death.paid?"pangReply":death.target==null?"pangPay":"pangAim"):
+         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="raidPay"?"raidPay":
+         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="raidAim"?"raidAim":
+@@ -132,6 +138,7 @@ heroes.set("",0);
+ const kejiOwners = new Set<string>(roster.filter(h=>h.skills.some(name=>name === "克己")).map(h=>h.name));
+ const canSkip = (s:Frame) => kejiOwners.has(s.people[s.actor]?.general) && !s.flags.includes("usedAttack");
+ export function checkOpening(s: Frame) {
++  requireRule(s.pilot.chunLost===0&&s.pilot.chunCost===0&&!s.pilot.chunPicked.length&&!s.pilot.chunTargets.length,"initial Cao Chun ledger");
+   checkFrame(s);
+   requireRule(s.revision === 0 && s.prompt === 1 && s.actor === s.first && s.depth === 0 &&
+     s.draw.length === 162 && s.draw.every((id,i)=>id===i) && s.phase === 0 && s.turn === 0 && s.result === 0 &&
+@@ -571,6 +578,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
+   const inUse=beginUse(before.receipts,c);
+   if(inUse.length || next.receipts.length)requireRule(sameData(carried(inUse,next.transfers),next.receipts),"conversion receipt");
+   requireRule(statusMatches(before,next,inUse),"status ledger");
++  requireRule(chunMatches(before,next,c),"classic Cao Chun ledger");
+   requireRule(scheduled(before,next),"phase or turn ledger");
+   checkTransfers(before,next,c);
+ }
+diff --git a/engine/model.ts b/engine/model.ts
+index 6e5cb86..1ec8dcf 100644
+--- a/engine/model.ts
++++ b/engine/model.ts
+@@ -78,6 +78,7 @@ export interface Player {
+   finalBlow?:true;
+   pressure?:number;
+   mountedSilence?:boolean;
++  chunLost?:number;
+   raided?: readonly Seat[];
+   orders?: readonly {target:Seat;turn:number}[];
+   spent?: readonly string[];
+@@ -194,7 +195,9 @@ export type Reply = Extract<Action, { type: "respond" }>;
+ 
+ import type {H4Step} from "./abilities/h4-pilot.ts";
+ 
++import type {ChunStep} from "./abilities/h4b-chun.ts";
+ export type Effect =
++  | ChunStep
+   | H4Step
+   | Endurance
+   | Rage
+diff --git a/engine/movement.ts b/engine/movement.ts
+index fa34740..76c0fa5 100644
+--- a/engine/movement.ts
++++ b/engine/movement.ts
+@@ -1,3 +1,4 @@
++import {chunHero} from "./abilities/h4b-chun-binding.ts";
+ import { has } from "./abilities/loadout.ts";
+ import { dispatch } from "./triggers.ts";
+ import type { Game, Player } from "./model.ts";
+@@ -25,6 +26,10 @@ export function move(g: Game, id: number, src: number, dst: number, bottom = fal
+     src===hand(state.actor) && !(dst===table && g.scenario.cards[id].family==="装备")))delete state.shown;
+   if(src===table && g.veil?.card===id)delete g.veil;
+   g.transfers.push({id,src,dst,bottom});
++  if(src!==dst&&src>=4&&(src-4)%4===0){
++    const p=g.players[(src-4)/4];
++    if(p?.general?.versionKey===chunHero.versionKey)p.chunLost=Math.min(3,(p.chunLost??0)+1);
++  }
+   if(g.scenario.training && g.turn.number && g.result===null && outside(src)!==outside(dst)){
+     const out=outside(dst);
+     for(const p of g.players)if(p.life==="alive" && has(p,"良姻")){
+diff --git a/engine/rules.ts b/engine/rules.ts
+index cd6c560..7d719ec 100644
+--- a/engine/rules.ts
++++ b/engine/rules.ts
+@@ -1,3 +1,5 @@
++import {canChun,freeTrick} from "./abilities/h4b-chun.ts";
++import {chunSkill} from "./abilities/h4b-chun-binding.ts";
+ import {canAid,aidKey} from "./abilities/mi-gift.ts";
+ import {canGive,fumanKey} from "./abilities/ma-gift.ts";
+ import {h4Actives} from "./abilities/h4-pilot.ts";
+@@ -259,7 +261,7 @@ function targets(g: Game, p: Player, card: Card, cost?:Price,measure=distances(g
+     if(limit){
+       const base=measure(p.seat,t.seat,cost);
+       const gap=e.kind==="attack"?attackGap(g,p,t.seat,base,cost):base;
+-      const normal=gap<=limit || (e.kind!=="attack" && has(p,"奇才")) ||
++      const normal=gap<=limit || (e.kind!=="attack" && (has(p,"奇才") || freeTrick(g,p) && (card.family==="锦囊"||card.family==="延时"))) ||
+         (!!g.scenario.training && longShot(g,p,t,card,cost,gap));
+       if(!allowedRange(g,p,t,card,cost,normal))return false;
+     }
+@@ -389,6 +391,7 @@ function activeSkills(g: Game, p: Player) {
+   if(canAid(g,p))out.push(aidKey);
+   if(canGive(g,p))out.push(fumanKey);
+   if(p.general?.versionKey)out.push(...h4Actives(g,p));
++  if(canChun(g,p))out.push(chunSkill.key);
+   if(canMuster(g,p))out.push(musterSkill.key);
+   if(p.general?.versionKey===pang && pangOptions(g,p).length)out.push(deathKey);
+   if(g.scenario.identity && p.general?.versionKey===guo && ready(bique) && others.length)out.push(bique);
+diff --git a/engine/skills.ts b/engine/skills.ts
+index 7deccd9..05c3854 100644
+--- a/engine/skills.ts
++++ b/engine/skills.ts
+@@ -4,6 +4,8 @@ import {h4Damage,h4Menu} from "./abilities/h4-pilot.ts";
+ import {guoMenu} from "./abilities/guo-pilot.ts";
+ import {bique} from "./abilities/guo-binding.ts";
+ import {musterSkill} from "./abilities/pilot-contract.ts";
++import {startChun} from "./abilities/h4b-chun.ts";
++import {chunSkill} from "./abilities/h4b-chun-binding.ts";
+ import {musterMenu} from "./abilities/pilot-windows.ts";
+ import {dzActivate} from "./abilities/du-zhong.ts";
+ import {expel} from "./abilities/h3-third.ts";
+@@ -220,6 +222,7 @@ export function selectSkill(g: Game, e: Extract<Effect, { kind: "selectSkill" }>
+   const p = g.players[actor];
+   if(name===aidKey)return aidMenu(g,e);
+   if(name===fumanKey)return giftMenu(g,e);
++  if(name===chunSkill.key)return startChun(g,actor);
+   if(name===musterSkill.key)return musterMenu(g,actor);
+   if(name===expel){dzActivate(g,p);return;}
+   if(name===deathKey && p.general?.versionKey===pang)return pangMenu(g,actor);
+diff --git a/formal/OpenSha/Intent.lean b/formal/OpenSha/Intent.lean
+index df012ea..618a394 100644
+--- a/formal/OpenSha/Intent.lean
++++ b/formal/OpenSha/Intent.lean
+@@ -316,7 +316,7 @@ def targetArgs (s : Frame) (c : Command) (k a t : Nat) (p q : Person) : List Int
+   let d := distance s a t p q paid
+   let limited := k == 6 || k == 13
+   let allowed := rangeGate s (afterPayment s a p paid) a t "@targetInRange"
+-    (effective c) (has p "奇才" || decide (d ≤ 1))
++    (effective c) (has p "奇才" || p.general == "msgs-2475-classic" && a == s.owner && s.phase == 3 && s.flags.contains "msgs-2475-classic/sk-2476/range" || decide (d ≤ 1))
+   [k,bit (a == t),hand,q.hand.length + q.equipment.length + q.delays.length,
+    bit (q.slots.contains "weapon"),bit (has q "空城" && hand == 0),bit (has q "谦逊"),
+    bit allowed,(if limited then 2 else d),attackReach s c a t p q paid,bit (duplicate q k)]
+@@ -377,7 +377,8 @@ def activate (s : Frame) (p : Person) (name : String) :=
+   else if name = "激将" then p.role == 0 && has p name && s.callAllowed
+   else !s.flags.contains name &&
+     (if name = "木牛流马" then p.treasure && !p.hand.isEmpty
+-     else (name == "msgs-2762-classic/sk-2772" && p.general == "msgs-2762-classic" &&
++     else (name == "msgs-2475-classic/sk-2476" && p.general == "msgs-2475-classic" && s.actor == s.owner && s.phase == 3) ||
++       (name == "msgs-2762-classic/sk-2772" && p.general == "msgs-2762-classic" &&
+        s.actor == s.owner && (s.people.filter (·.life == 0)).length > 1 && aidSum (p.hand ++ p.equipment)) ||
+        (name == "msgs-3986-classic/sk-3987" && p.general == "msgs-3986-classic" &&
+        s.actor == s.owner && p.hand.any (fun i => tag (Deck.face i) == 1) &&
+diff --git a/formal/OpenSha/Pilot.lean b/formal/OpenSha/Pilot.lean
+index e399ed4..17b16c7 100644
+--- a/formal/OpenSha/Pilot.lean
++++ b/formal/OpenSha/Pilot.lean
+@@ -293,9 +293,66 @@ def yizanStep (s : Frame) (e : Entry) :=
+     t.generals[t.owner]? == some "msgs-2468-classic"
+   t.pilot.yizan == uses && t.pilot.longyuan == (s.pilot.longyuan || ready)
+ 
++def chunHero := "msgs-2475-classic"
++def chunSkill := "msgs-2475-classic/sk-2476"
++def chunRange := chunSkill ++ "/range"
++def chunActive (s : Frame) := s.generals[s.owner]? == some chunHero && s.phase == 3
++def chunPool (s : Frame) := (s.people[s.owner]?.map fun p => p.hand ++ p.equipment).getD []
++def chunPay (s : Frame) := s.pilot.tag == "chunPay"
++def chunSlash (s : Frame) := s.pilot.tag == "chunSlash"
++def chunTargets (s : Frame) :=
++  if !chunActive s then [] else
++  match s.people[s.owner]? with
++  | none => []
++  | some p => (List.range s.people.length).filter (fun i => i != s.owner &&
++      (s.people[i]?.any (fun q => q.life == 0 &&
++        (!q.hand.isEmpty || !Roster.has q.general "空城") &&
++        decide (Intent.distance s s.owner i p q [] <= Intent.reach s s.owner p []))))
++def chunWindow (s : Frame) :=
++  if !chunPay s && !chunSlash s then s.pilot.chunCost == 0 && s.pilot.chunPicked.isEmpty && s.pilot.chunTargets.isEmpty
++  else chunActive s && s.owner == s.actor && s.prompt == 2 && s.flags.contains chunSkill &&
++    if chunSlash s then s.count >= 2 && s.followUps == List.range (s.count-1) &&
++      s.pilot.chunCost == 0 && s.pilot.chunPicked.isEmpty &&
++      s.pilot.chunTargets == chunTargets s && s.count == s.pilot.chunTargets.length+1
++    else s.pilot.chunCost > s.pilot.chunPicked.length && s.pilot.chunCost <= 3 &&
++      decide s.pilot.chunPicked.Nodup && s.pilot.chunPicked.all (chunPool s).contains &&
++      s.count == (chunPool s).length-s.pilot.chunPicked.length && s.pilot.chunTargets.isEmpty
++
++def chunStep (s : Frame) (e : Entry) :=
++  let t := e.next
++  let a := e.action
++  let i := t.generals.idxOf chunHero
++  let losses := (t.transfers.filter (fun m => m.src == 4+4*i && m.dst != m.src)).length
++  let activation := a.kind == 1 && a.name == chunSkill
++  let selected := if chunPay s && a.kind == 0 then
++      ((chunPool s).filter fun id => !s.pilot.chunPicked.contains id)[a.choice]? else none
++  let ids := if selected.isSome then s.pilot.chunPicked ++ selected.toList else []
++  let final := chunPay s && ids.length == s.pilot.chunCost
++  let draws := min 3 (s.draw.length+s.discard.length)
++  let cost := min (3-s.pilot.chunLost) ((chunPool s).length+draws)
++  let empty := activation && cost == 0
++  let range := empty || final && ids.all (fun id => let f := Intent.family (Deck.face id); f != "锦囊" && f != "延时")
++  let slash := empty || final && ids.all (fun id => Intent.family (Deck.face id) != "基本")
++  t.pilot.chunLost == (if i < t.people.length then min 3 (s.pilot.chunLost+losses) else 0) &&
++    chunWindow s && chunWindow t &&
++    (t.flags.contains chunSkill == (s.turn == t.turn && (s.flags.contains chunSkill || activation))) &&
++    (t.flags.contains chunRange == (s.turn == t.turn && (s.flags.contains chunRange || range))) &&
++    (chunSlash t == (slash && t.turn == s.turn && t.result == 0 && !(chunTargets t).isEmpty)) &&
++    (if activation then
++      chunActive s && s.actor == s.owner && !s.flags.contains chunSkill &&
++      ((t.transfers.filter (fun m => m.src == 0 && m.dst == hand s.owner)).length == draws || t.result != 0) &&
++      (cost == 0 || (chunPay t && t.pilot.chunCost == cost && t.pilot.chunPicked.isEmpty))
++    else if chunPay s then selected.isSome &&
++      if final then !chunPay t &&
++        (t.transfers.filter (fun m => m.dst == 1 && (m.src == hand s.owner || m.src == 4+4*s.owner))).map (·.id) == ids
++      else chunPay t && s.turn == t.turn && t.transfers.isEmpty &&
++        t.pilot.chunCost == s.pilot.chunCost && t.pilot.chunPicked == ids
++    else !chunPay t) &&
++    (!chunSlash s || (a.kind == 0 && !chunSlash t && (t.modes.contains 3 == (a.choice < s.count-1))))
++
+ def walk (s : Frame) (tickets : Tickets) : List Entry → Bool
+   | [] => true
+-  | e :: es => yizanStep s e && mountedStep s e && commandStep s e && pangStep s e && raidStep s e && loyaltyStep s e tickets && walk e.next (issue s e tickets) es
++  | e :: es => chunStep s e && yizanStep s e && mountedStep s e && commandStep s e && pangStep s e && raidStep s e && loyaltyStep s e tickets && walk e.next (issue s e tickets) es
+ 
+ def biqueName (i : Nat) :=
+   let name := Deck.face i
+diff --git a/formal/OpenSha/Roster.lean b/formal/OpenSha/Roster.lean
+index 39a8ed4..ac6b0b1 100644
+--- a/formal/OpenSha/Roster.lean
++++ b/formal/OpenSha/Roster.lean
+@@ -75,7 +75,8 @@ def pilot : List Hero := [
+   ⟨"msgs-3521-classic","蜀","男",4,["msgs-3521-classic/sk-3522","msgs-3521-classic/sk-3523"]⟩,
+   ⟨"msgs-3525-classic","蜀","男",4,["msgs-3525-classic/sk-3527"]⟩,
+   ⟨"msgs-13406-classic","蜀","男",4,["msgs-13406-classic/sk-13408"]⟩,
+-  ⟨"msgs-17464-classic","蜀","男",3,["msgs-17464-classic/sk-17496","msgs-17464-classic/sk-17498"]⟩]
++  ⟨"msgs-17464-classic","蜀","男",3,["msgs-17464-classic/sk-17496","msgs-17464-classic/sk-17498"]⟩,
++  ⟨"msgs-2475-classic","魏","男",4,["msgs-2475-classic/sk-2476"]⟩]
+ 
+ def identityNames := names ++ pilot.map Hero.name
+ theorem identity_unique : identityNames.Nodup := by decide
+diff --git a/formal/OpenSha/State.lean b/formal/OpenSha/State.lean
+index 505bbc4..3db40a9 100644
+--- a/formal/OpenSha/State.lean
++++ b/formal/OpenSha/State.lean
+@@ -143,6 +143,10 @@ structure Death where
+   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+ 
+ structure Pilot where
++  chunLost : Nat := 0
++  chunCost : Nat := 0
++  chunPicked : List Nat := []
++  chunTargets : List Nat := []
+   yizan : Nat := 0
+   longyuan : Bool := false
+   tag : String := ""
+diff --git a/standard/hero-pilot.ts b/standard/hero-pilot.ts
+index 2a5c17b..1d4998a 100644
+--- a/standard/hero-pilot.ts
++++ b/standard/hero-pilot.ts
+@@ -27,7 +27,9 @@ const h109=[
+ const h108=versions.filter(h=>["msgs-2468-classic","msgs-2797-classic","msgs-3004-classic"].includes(h.versionKey));
+ 
+ // A catalog entry alone does not make a version playable. No legacy aliases.
+-import {h4Heroes} from "../engine/abilities/h4-c26.ts";
++import {h4Heroes as h4Base} from "../engine/abilities/h4-c26.ts";
++import {chunHero,chunSkill} from "../engine/abilities/h4b-chun-binding.ts";
++const h4Heroes=[...h4Base,{...chunHero,skills:[chunSkill]}];
+ export const pilotRegistry=heroRegistry([
+   ...h109.map(({versionKey,name})=>({versionKey,name,version:"经典"})),
+   ...h4Heroes.map(h=>({versionKey:h.versionKey,name:h.name,version:"经典"})),
+diff --git a/tests/h4b-chun-policy.ts b/tests/h4b-chun-policy.ts
+new file mode 100644
+index 0000000..646f436
+--- /dev/null
++++ b/tests/h4b-chun-policy.ts
+@@ -0,0 +1,34 @@
++import type {Game} from "../engine/model.ts";
++import {chooseBotAction,perspective} from "../engine/index.ts";
++import {distance} from "../engine/rules.ts";
++import {chunHero,chunSkill,chunRange} from "../engine/abilities/h4b-chun-binding.ts";
++export function chunDecision(g:Game,kind:"both"|"slash"|"range"|"none",accept:boolean,enable=true){
++  const q=g.prompt!,v=perspective(g,q.actor),p=g.players[q.actor];
++  const i=v.candidates.findIndex(h=>h.versionKey===chunHero.versionKey);
++  if(g.draft&&i>=0)return v.actions.find(a=>a.type==="choose"&&a.index===i)!;
++  if(q.kind==="pick"&&q.title.startsWith("缮甲 · 弃置牌")){
++    const wanted=kind==="both"?["装备"]:kind==="slash"?["锦囊","延时","装备"]:kind==="range"?["基本","装备"]:["基本","锦囊","延时","装备"];
++    const opts=q.options.map((o,i)=>({o,i,f:g.scenario.cards[o.card!].family??""}));
++    const seen=q.options[0]?.steps[0],chosen=seen?.kind==="chun"&&seen.stage==="pay"?seen.selected.slice(0,-1).map(id=>g.scenario.cards[id].family):[];
++    const must=kind==="slash"&&!chosen.includes("锦囊")&&!chosen.includes("延时")?["锦囊","延时"]:
++      (kind==="range"||kind==="none")&&!chosen.includes("基本")?["基本"]:
++      kind==="none"&&!chosen.includes("锦囊")&&!chosen.includes("延时")?["锦囊","延时"]:[];
++    const best=opts.find(x=>must.includes(x.f))??opts.find(x=>wanted.includes(x.f))??opts[0];
++    return v.actions.find(a=>a.type==="choose"&&a.index===best.i)!;
++  }
++  if(q.kind==="pick"&&q.title==="缮甲 · 使用一张杀")
++    return v.actions.find(a=>a.type==="choose"&&a.index===(accept?0:q.options.length-1))!;
++  if(q.kind==="play"&&p.general?.versionKey===chunHero.versionKey){
++    if(g.turn.flags.includes(chunRange)){
++      const remote=v.actions.find(a=>a.type==="play"&&a.target!==null&&
++        ["顺手牵羊","兵粮寸断"].includes(g.scenario.cards[a.card].name)&&distance(g,p.seat,a.target,a.card)>1);
++      if(remote)return remote;
++    }
++    const equip=v.actions.find(a=>a.type==="play"&&g.scenario.cards[a.card].effect.kind==="equipment");
++    if(equip&&(!g.turn.flags.includes(chunSkill.key)||p.chunLost!==3))return equip;
++    const a=v.actions.find(a=>a.type==="activate"&&a.name===chunSkill.key);
++    if(a&&enable)return a;
++    if(!enable&&a)return chooseBotAction({...v,actions:v.actions.filter(x=>x!==a)});
++  }
++  return chooseBotAction(v);
++}
+diff --git a/tests/h4b-chun.test.ts b/tests/h4b-chun.test.ts
+new file mode 100644
+index 0000000..f6dacb8
+--- /dev/null
++++ b/tests/h4b-chun.test.ts
+@@ -0,0 +1,41 @@
++import {expect,test} from "nsh/test";
++import {newMatch,submit,trySubmit,encode,restore,perspective} from "../engine/index.ts";
++import {project,command,certify} from "../engine/kernel.ts";
++import {pilotIdentity} from "../standard/hero-pilot.ts";
++import {chunHero,chunSkill,chunRange} from "../engine/abilities/h4b-chun-binding.ts";
++import {chunDecision} from "./h4b-chun-policy.ts";
++const mode=pilotIdentity(5,chunHero.versionKey);
++test("[sk-2476] 缮甲 real identity selection, exact discard cost and private restore",()=>{
++  let m=newMatch(mode,0);
++  while(m.state.prompt&&m.state.revision<200){
++    const a=chunDecision(m.state,"both",true);
++    if(a.type==="activate"&&a.name===chunSkill.key)break;
++    m=submit(m,a);
++  }
++  const a=chunDecision(m.state,"both",true),g=m.state;
++  expect(a).toMatchObject({type:"activate",name:chunSkill.key});
++  expect(g.players[a.actor].general?.versionKey).toBe(chunHero.versionKey);
++  expect(trySubmit(m,{actor:a.actor,at:a.at,type:"activate",name:"缮甲"}).accepted).toBe(false);
++  const t=submit(m,a),f=project(t.state),s=project(g);
++  expect(f.pilot.chunCost).toBe(3-s.pilot.chunLost);
++  expect(f.pilot.tag).toBe("chunPay");
++  expect(perspective(t.state,(a.actor+1)%5).actions).toHaveLength(0);
++  expect(restore(mode,encode(t)).state).toEqual(t.state);
++  const one=submit(t,chunDecision(t.state,"both",true));
++  expect(project(one.state).pilot.chunPicked.length).toBe(1);
++  expect(()=>certify(s,{...f,pilot:{...f.pilot,chunLost:1}},command(a))).toThrow();
++  expect(()=>certify(s,{...f,flags:[...f.flags,chunRange]},command(a))).toThrow();
++});
++test("[sk-2476] actual identity play to terminal after all gear losses and a noncounted virtual slash",()=>{
++  let m=newMatch(mode,0),loss=0,slash=0,events=0;
++  while(m.state.prompt&&m.state.revision<1000){
++    const a=chunDecision(m.state,"both",true),g=m.state;
++    m=submit(m,a);loss=Math.max(loss,project(m.state).pilot.chunLost);
++    if(g.prompt?.kind==="pick"&&g.prompt.title==="缮甲 · 使用一张杀"){
++      expect(m.state.modes).toContain(3);expect(m.state.turn.attacks).toBe(g.turn.attacks);slash++;
++    }
++    events+=m.state.events.filter(e=>e.seq>g.sequence&&e.type==="skill"&&e.origin?.versionKey===chunHero.versionKey).length;
++  }
++  expect(m.state.result).not.toBe(null);expect(loss).toBe(3);expect(slash).toBeGreaterThan(0);
++  expect(events).toBeGreaterThan(0);expect(restore(mode,encode(m)).state).toEqual(m.state);
++});
+diff --git a/tests/hero-pilot.test.ts b/tests/hero-pilot.test.ts
+index 4ac4bf8..2b8d216 100644
+--- a/tests/hero-pilot.test.ts
++++ b/tests/hero-pilot.test.ts
+@@ -64,7 +64,7 @@ test("[sk-4745] 王濬 · 断索 clears only the selected link before fire on a
+ 
+ test("pilot identity rejects forged or unbound loadouts and unsigned saves",()=>{
+   expect(()=>pilotIdentity(5,"王濬")).toThrow();
+-  expect(pilotRegistry.size).toBe(29);
++  expect(pilotRegistry.size).toBe(30);
+   for(const key of ["msgs-2048-classic","msgs-1065-classic","msgs-2153-classic","msgs-3602-classic","msgs-3807-classic","msgs-3833-classic","msgs-17464-classic","msgs-3521-classic","msgs-3525-classic","msgs-3670-classic","msgs-12409-classic","msgs-2973-classic"]){
+     expect(pilotRegistry.get(key)?.versionKey).toBe(key);
+     expect(()=>pilotIdentity(5,key+"-alt")).toThrow();
+diff --git a/tools/verify-h4b-chun.mjs b/tools/verify-h4b-chun.mjs
+new file mode 100644
+index 0000000..9710327
+--- /dev/null
++++ b/tools/verify-h4b-chun.mjs
+@@ -0,0 +1,96 @@
++import assert from "node:assert/strict";
++import {spawnSync} from "node:child_process";
++import {createHash} from "node:crypto";
++import {mkdirSync,writeFileSync} from "node:fs";
++import {newMatch,submit,restore,encode,trySubmit,checkState,perspective} from "../engine/index.ts";
++import {project,command,certify} from "../engine/kernel.ts";
++import {pilotIdentity} from "../standard/hero-pilot.ts";
++import {chunHero,chunSkill,chunRange} from "../engine/abilities/h4b-chun-binding.ts";
++import {chunDecision} from "../tests/h4b-chun-policy.ts";
++import {publicVoiceEvents,heroVoiceQueue} from "../ui/hero-voice.ts";
++import {distance} from "../engine/rules.ts";
++const dir=".nsh/verify/chun";
++mkdirSync(dir,{recursive:true});
++const runner="formal/.lake/build/bin/rules"+(process.platform==="win32"?".exe":"");
++const mode=pilotIdentity(5,chunHero.versionKey),stats=[],runs=[];
++const sha=s=>createHash("sha256").update(s).digest("hex");
++const kinds=["both","slash","range","none","disabled"];
++for(const kind of kinds){
++ let found=false;
++ for(let seed=0;seed<30&&!found;seed++){
++  let m=newMatch(mode,seed),trace={initial:project(m.state),moves:[]},branches=[],costs=[],losses=0,used=0,declined=0,remote=0,restores=0;
++  for(let step=0;m.state.prompt&&step<3000;step++){
++   const g=m.state,q=g.prompt,a=chunDecision(g,kind==="disabled"?"both":kind,kind!=="slash",kind!=="disabled"),before=project(g);
++   const p=g.players[q.actor],activating=a.type==="activate"&&a.name===chunSkill.key;
++   const own=p.general?.versionKey===chunHero.versionKey;
++   let far=own&&a.type==="play"&&a.target!==null&&q.kind==="play"&&
++      ["顺手牵羊","兵粮寸断"].includes(g.scenario.cards[a.card].name)&&distance(g,q.actor,a.target,a.card)>1;
++   if(far){
++    assert.ok(g.turn.flags.includes(chunRange));
++    const other={...g,turn:{...g.turn,flags:g.turn.flags.filter(x=>x!==chunRange)}};
++    assert.ok(!perspective(other,q.actor).actions.some(x=>JSON.stringify(x)===JSON.stringify(a)));
++    remote++;
++   }
++   const isPay=before.pilot.tag==="chunPay",isSlash=before.pilot.tag==="chunSlash";
++   if(isPay||isSlash){
++    assert.deepEqual(restore(mode,encode(m)).state,g);
++    assert.equal(perspective(g,(q.actor+1)%g.players.length).actions.length,0);
++    restores++;
++   }
++   if(activating){
++    assert.ok(own&&g.turn.phase==="play");
++    costs.push(3-before.pilot.chunLost);
++   }
++   m=submit(m,a);checkState(m.state);
++   const after=project(m.state);
++   losses+=Math.max(0,after.pilot.chunLost-before.pilot.chunLost);
++   trace.moves.push({action:command(a),next:after});
++   if(isPay||isSlash||activating){
++    assert.equal(trySubmit(m,a).accepted,false);
++    assert.deepEqual(restore(mode,encode(m)).state,m.state);
++    restores++;
++   }
++   if(isSlash){
++    if(a.index===q.options.length-1){assert.ok(!after.modes.includes(3));declined++;}
++    else {assert.ok(after.modes.includes(3));assert.equal(after.usage.attacks,before.usage.attacks);used++;}
++   }
++   const events=m.state.events.filter(e=>e.seq>g.sequence);
++   for(const e of events.filter(e=>e.type==="skill"&&e.origin?.versionKey===chunHero.versionKey)){
++    assert.equal(e.origin.skillId,chunSkill.id);assert.equal(e.origin.sourceId,"printed");
++    branches.push(e.origin.branchId);
++   }
++   const queue=heroVoiceQueue([]);queue.reset("chun",g.sequence);queue.observe(publicVoiceEvents("chun",events));assert.equal(queue.take(),undefined);
++   if(m.state.prompt?.kind==="play"&&m.state.players[m.state.prompt.actor].general?.versionKey===chunHero.versionKey&&m.state.turn.flags.includes(chunSkill.key))
++    assert.equal(perspective(m.state,m.state.prompt.actor).actions.some(x=>x.type==="activate"&&x.name===chunSkill.key),false);
++  }
++  const ok=m.state.result&& (kind==="disabled"?branches.length===0&&costs.length===0:branches.includes(kind));
++  if(!ok)continue;
++  found=true;assert.equal(encode(restore(mode,encode(m))),encode(m));
++  const path=dir+"/"+kind+".ndjson",data=JSON.stringify(trace)+"\n";
++  writeFileSync(path,data);
++  const result=spawnSync(runner,["verify",path],{encoding:"utf8"});
++  assert.equal(result.status,0,result.stderr);
++  const evidence={kind,seed,steps:trace.moves.length,result:m.state.result,branches,costs,losses,used,declined,remote,restores,traceSHA:sha(data),saveSHA:sha(encode(m))};
++  console.log(result.stdout.trim(),JSON.stringify(evidence));stats.push(evidence);runs.push(trace);
++ }
++ assert.ok(found,"no complete branch "+kind);
++}
++assert.ok(stats.some(s=>s.used));assert.ok(stats.some(s=>s.declined));assert.ok(stats.some(s=>s.remote));
++assert.deepEqual([...new Set(stats.flatMap(s=>s.costs))].sort(),[0,1,2,3]);
++const trace=runs[0],pay=trace.moves.findIndex(m=>m.next.pilot.tag==="chunPay"),slash=trace.moves.findIndex(m=>m.next.pilot.tag==="chunSlash");
++for(const [name,i,mutate] of [
++ ["forged-loss",pay,m=>m.next.pilot.chunLost=1],
++ ["forged-payment",pay+1,m=>m.next.pilot.chunPicked=[]],
++ ["forged-range",pay,m=>m.next.flags.push(chunRange)],
++ ["omitted-slash",slash,m=>{m.next.pilot.tag="";m.next.pilot.chunTargets=[]}],
++ ["forged-target",slash,m=>{m.next.pilot.chunTargets[0]=m.next.owner}],
++]){
++ assert.ok(i>=0);
++ const t=structuredClone(trace);mutate(t.moves[i]);
++ const prev=i===0?t.initial:t.moves[i-1].next;
++ assert.throws(()=>certify(prev,t.moves[i].next,t.moves[i].action));
++ const path=dir+"/"+name+".ndjson";writeFileSync(path,JSON.stringify(t)+"\n");
++ const r=spawnSync(runner,["verify",path],{encoding:"utf8"});assert.equal(r.status,1,name);
++ console.log(name,r.stderr.trim());
++}
++writeFileSync(dir+"/summary.json",JSON.stringify(stats,null,2)+"\n");
