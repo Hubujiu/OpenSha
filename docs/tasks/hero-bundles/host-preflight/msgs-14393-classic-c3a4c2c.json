@@ -1,0 +1,92 @@
+{
+  "schema": "opensha-host-preflight/1",
+  "candidate": {
+    "commit": "c3a4c2c9d7d054ddea50a5d3d4bae062807a61c8",
+    "tree": "649b905c25091225eda979834e9bdc92042beba0"
+  },
+  "workflow": {
+    "commit": "9ccbcfb29d27ff645b14185b87cf6ee6546b0f22",
+    "run": 52149980449,
+    "job": 161258400990,
+    "runner": "ubuntu-24.04",
+    "status": "success"
+  },
+  "report": {
+    "version": "msgs-14393-classic",
+    "seed": 1,
+    "moves": 180,
+    "result": "主忠",
+    "branches": [
+      "sk-14395/first",
+      "sk-14394/replace",
+      "sk-14395/repeat"
+    ],
+    "events": [
+      {
+        "key": "sk-14395/first",
+        "actor": 0,
+        "seq": 17
+      },
+      {
+        "key": "sk-14394/replace",
+        "actor": 0,
+        "seq": 19
+      },
+      {
+        "key": "sk-14395/first",
+        "actor": 0,
+        "seq": 91
+      },
+      {
+        "key": "sk-14395/repeat",
+        "actor": 0,
+        "seq": 97
+      },
+      {
+        "key": "sk-14395/first",
+        "actor": 0,
+        "seq": 164
+      },
+      {
+        "key": "sk-14395/first",
+        "actor": 0,
+        "seq": 223
+      },
+      {
+        "key": "sk-14395/first",
+        "actor": 0,
+        "seq": 264
+      },
+      {
+        "key": "sk-14395/first",
+        "actor": 0,
+        "seq": 308
+      },
+      {
+        "key": "sk-14395/first",
+        "actor": 0,
+        "seq": 369
+      }
+    ],
+    "traceSha256": null,
+    "negativeSha256": null,
+    "restoreSha256": "74acdf1135d83929c37ba5444b8cd3c08f6a1066ce3fae9f34d417251d5ee854",
+    "hostOnly": true,
+    "leanAccepted": false,
+    "leanNegativeRejected": false,
+    "qualification": "host only; no Lean or hero signoff"
+  },
+  "requiredHostAssertions": [
+    "actual legal draft and complete game",
+    "exact version skill owner and printed branch",
+    "each nine cue stale attempt rejected without change",
+    "private chooser options and actions hidden from another seat",
+    "host authorize forged choice rejected",
+    "actual encode/restore state and bytes identical"
+  ],
+  "timing": {
+    "fromCommandLogToResultSeconds": 1.0174,
+    "qualification": "wall-clock log interval, not instrumented pure execution duration"
+  },
+  "qualification": "Only actual source c3a4 host. No Lean proof or audio/rights/independent hero approval. Source-only candidate; no main merge/deploy."
+}
