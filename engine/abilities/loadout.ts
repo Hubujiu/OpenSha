@@ -1,8 +1,8 @@
 /** The initial loadout and the append-only awakening history are the
  * authority. Public rule names on custom tables never grant native skills. */
-import type { Player } from "../model.ts";
+import type { Game,Player } from "../model.ts";
 
-type Bearer = Pick<Player,"general"|"concealed"|"spent"|"silenced"|"benefit"|"resent"|"hp"|"seized"|"withheld">;
+type Bearer = Pick<Player,"general"|"concealed"|"spent"|"silenced"|"benefit"|"resent"|"hp"|"seized"|"withheld"|"breaches">;
 const grants = [
   ["志继","观星"],["魂姿","英姿"],["魂姿","英魂"],["若愚","激将"],["凿险","急袭"],["鸿举","清侧"],["破势","怀柔"],
 ] as const;
@@ -12,6 +12,7 @@ export const muted=(p:Bearer)=>!!p.silenced || !!p.resent && p.hp===1;
 
 export function learned(p:Bearer,name:string) {
   if(p.withheld===name || p.concealed || muted(p))return false;
+  if(p.breaches?.length && name==="无双")return true;
   if(p.benefit==="treasure" && name==="集智")return true;
   if(!p.spent?.length)return false;
   return grants.some(([source,key])=>name===key && p.spent!.includes(source));
@@ -27,8 +28,9 @@ export function publicSkills(p:Bearer):readonly string[] {
   if(p.concealed || !p.general)return none;
   if(muted(p))return p.resent?["缠怨"]:none;
   const base=p.general.portable??p.general.skills;
-  if(!p.seized && !p.withheld && !p.resent && !p.spent?.length && p.benefit!=="treasure")return Object.isFrozen(base)?base:[...base];
+  if(!p.seized && !p.withheld && !p.resent && !p.spent?.length && p.benefit!=="treasure" && !p.breaches?.length)return Object.isFrozen(base)?base:[...base];
   const names=new Set(base);
+  if(p.breaches?.length)names.add("无双");
   if(p.resent)names.add("缠怨");
   if(p.spent?.includes("破势"))names.delete("决堰");
   if(p.benefit==="treasure")names.add("集智");
@@ -36,4 +38,14 @@ export function publicSkills(p:Bearer):readonly string[] {
   if(p.seized)names.add(p.seized.skill);
   if(p.withheld)names.delete(p.withheld);
   return [...names];
+}
+
+/** Suppression follows the seat for the turn, even after replacing armor. */
+export function suppressedArmor(g:Game,p:Player) {
+  return g.players[g.turn.seat].breaches?.includes(p.seat)??false;
+}
+
+export function dropRage(p:Player) {
+  delete p.breaches;
+  delete p.rage;
 }

@@ -4,6 +4,7 @@ import type { General } from "../engine/cards.ts";
 
 export const bindings={
   nzry_junlve:"军略",nzry_cuike:"摧克",nzry_dinghuo:"绽火",
+  baonu:"狂暴",wumou:"无谋",ol_wuqian:"无前",ol_shenfen:"神愤",
   drlt_duorui:"夺锐",drlt_zhiti:"止啼",
   nzry_longnu:"龙怒",nzry_jieying:"结营",
   new_guixin:"归心",feiying:"飞影",yeyan:"业炎",qinyin:"琴音",drlt_poxi:"魄袭",drlt_jieying:"劫营",
@@ -101,5 +102,6 @@ export const probes:readonly General[]=[
   profile("甘宁·神","吴","男",6,"drlt_poxi","drlt_jieying"),
   profile("刘备·神","蜀","男",6,"nzry_longnu","nzry_jieying"),
   profile("陆逊·神","吴","男",4,"nzry_junlve","nzry_cuike","nzry_dinghuo"),
+  profile("吕布·神","群","男",5,"baonu","wumou","ol_wuqian","ol_shenfen"),
   profile("张辽·神","魏","男",4,"drlt_duorui","drlt_zhiti"),
 ];

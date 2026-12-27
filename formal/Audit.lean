@@ -66,6 +66,13 @@ run_cmd do
 #print axioms OpenSha.Contest.Replay.terminal_absorbing
 #print axioms OpenSha.Contest.Replay.victory_sound
 #print axioms OpenSha.Laboratory.step_sound
+#print axioms OpenSha.Rage.targeted
+#print axioms OpenSha.Rage.once
+#print axioms OpenSha.Rage.life_cost
+#print axioms OpenSha.Rage.exact
+#print axioms OpenSha.Rage.expires
+#print axioms OpenSha.Rage.charged
+#print axioms OpenSha.Laboratory.rage_checked
 #print axioms OpenSha.Patterns.suit_unique
 #print axioms OpenSha.Seizure.printed
 #print axioms OpenSha.Seizure.strict_win

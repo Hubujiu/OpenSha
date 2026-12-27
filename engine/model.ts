@@ -1,6 +1,7 @@
 import type { Loan,Exchange,Clash,Seizure } from "./abilities/seizure.ts";
 import type { Hit } from "./abilities/injury.ts";
 import type { LinkedEffect } from "./abilities/chain.ts";
+import type { Rage,RageBill } from "./abilities/rage.ts";
 import type { Camp,CampEvent,CampJob } from "./abilities/camp.ts";
 import type { Tribute } from "./abilities/tribute.ts";
 import type { Strategy,Stratagem,Fireline } from "./abilities/strategy.ts";
@@ -69,6 +70,8 @@ export interface Player {
   noJudge?:boolean;
   oranges?: number;
   strategy?:number;
+  rage?:number;
+  breaches?:readonly Seat[];
   nightmares?:number;
   raided?: readonly Seat[];
   orders?: readonly {target:Seat;turn:number}[];
@@ -180,6 +183,7 @@ export type Response = Exclude<Prompt, { kind: "play" | "discard" | "draft" | "p
 export type Reply = Extract<Action, { type: "respond" }>;
 
 export type Effect =
+  | Rage
   | Economy | Payment | Invasion | Seizure
   | {kind:"blackPair";actor:Seat}
   | Strategy
@@ -309,6 +313,7 @@ export interface Game {
   exchange?:Exchange;
   clashes?:Clash[];
   tokens?: FruitChange[];
+  ragePaid?: RageBill;
   thresholds?:Partial<Record<Seat,number>>;
   modes: number[];
   bonuses: number;

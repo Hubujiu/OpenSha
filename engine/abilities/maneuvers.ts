@@ -2,6 +2,7 @@ import { returnSkill } from "./seizure.ts";
 /** Optional replacements offered before the phase clock advances.
  * Both answers resume exactly one phase. Only the paid branch skips it. */
 import { releaseCamp } from "./camp.ts";
+import { dropRage } from "./loadout.ts";
 import { clearSky } from "./weather.ts";
 import { dropMask } from "./masks.ts";
 import { withdrawScars } from "./defiance.ts";
@@ -161,6 +162,7 @@ export function silence(g:Game,victim:Player,source:Seat|null) {
   clearSky(g,p);
   releaseCamp(g,p);
   if(p.strategy!=null)delete p.strategy;
+  dropRage(p);
   delete p.resent;
   p.silenced=true;
   if(p.seized)returnSkill(g,p.seat);

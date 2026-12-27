@@ -1,5 +1,6 @@
 import { returnSkill } from "./abilities/seizure.ts";
 import { releaseCamp } from "./abilities/camp.ts";
+import { dropRage } from "./abilities/loadout.ts";
 import { clearSky,openingStars } from "./abilities/weather.ts";
 import { chooseFate } from "./abilities/sentence.ts";
 import { openingMasks } from "./abilities/masks.ts";
@@ -70,6 +71,7 @@ function deal(g: Game) {
 
 export function finish(g: Game, result: Result, winners: Seat[]) {
   if(g.scenario.training)returnSkill(g);
+  delete g.players[g.turn.seat].breaches;
   g.result = result;
   g.winners = winners;
   g.prompt = null;
@@ -105,6 +107,7 @@ export function fall(g: Game, p: Player, source: Seat | null) {
   if(p.seized || p.withheld)returnSkill(g,p.seat);
   if(g.camp)releaseCamp(g,p);
   if(p.strategy!=null)delete p.strategy;
+  if(p.rage!=null)dropRage(p);
   if(g.sky)clearSky(g,p);
   tick(g,"death",p.seat);
   trace(g, { point: "死亡", actor: p.seat, target:source });

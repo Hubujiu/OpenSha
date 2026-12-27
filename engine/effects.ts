@@ -1,5 +1,6 @@
 import { seizure } from "./abilities/seizure.ts";
 import { chain } from "./abilities/chain.ts";
+import { rage,trickFee } from "./abilities/rage.ts";
 import { camp } from "./abilities/camp.ts";
 import { tribute } from "./abilities/tribute.ts";
 import { strategy } from "./abilities/strategy.ts";
@@ -52,6 +53,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
   switch (e.kind) {
     case "seizure":seizure(g,e);break;
     case "chain": chain(g,e);break;
+    case "rage": rage(g,e);break;
     case "camp": camp(g,e);break;
     case "tribute": tribute(g,e);break;
     case "strategy": strategy(g,e);break;
@@ -110,6 +112,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
       if (e.point === useTimings[3] && g.stack.some(x=>x.kind === "target" && x.use === e.use))
         g.stack.push({kind:"targetCheck",use:e.use});
       trace(g, { point: e.point, actor: e.use.actor, target: e.use.target, card: e.use.card, as: e.use.as });
+      if(g.scenario.training && e.point===useTimings[1])trickFee(g,e.use);
       break;
     case "cancel":
       emit(g, { type: "cancel", actor: e.use.actor, card: e.use.card, as: e.use.as });

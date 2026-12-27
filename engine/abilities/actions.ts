@@ -1,5 +1,6 @@
 import { wonClash } from "./seizure.ts";
 import { cost,payment } from "./payment.ts";
+import { rageOptions,chooseRage } from "./rage.ts";
 import { slotOptions } from "./slots.ts";
 import { canAdvise } from "./counsel.ts";
 import { canClear } from "./honor.ts";
@@ -30,6 +31,7 @@ function recipient(g:Game,p:Player){
 }
 
 export function activeTalents(g:Game,p:Player,out:string[]) {
+  if(p.rage)rageOptions(g,p,out);
   controls(g,p,out);
   slotOptions(g,p,out);
   if(canAdvise(g,p))out.push("审时");
@@ -52,6 +54,7 @@ export function activeTalents(g:Game,p:Player,out:string[]) {
 }
 export function startTalent(g:Game,actor:number,name:string) {
   switch(name){
+    case "无前":case "神愤":chooseRage(g,g.players[actor],name);return true;
     case "雄乱":case "决堰":case "踞襄":g.stack.push({kind:"slots",name,actor});return true;
     case "业炎":case "魄袭":g.stack.push({kind:"four",actor,name});return true;
     case "审时":g.stack.push({kind:"counsel",actor,name});return true;

@@ -1,6 +1,7 @@
 import { afterInjury } from "./abilities/seizure.ts";
 import { earnStrategy } from "./abilities/strategy.ts";
 import { markDream } from "./abilities/sentence.ts";
+import { gainRage } from "./abilities/rage.ts";
 import { cost } from "./abilities/payment.ts";
 import { canGift } from "./ruleset/permissions.ts";
 import { printed } from "./abilities/filters.ts";
@@ -108,6 +109,8 @@ export function afterDamage(g: Game, e: Extract<Effect, { kind: "afterDamage" }>
       markDream(g,p,source,amount);
       earnStrategy(g,actor,amount);
       if(source!=null)earnStrategy(g,source,amount);
+      gainRage(g,p,amount);
+      if(source!=null)gainRage(g,g.players[source],amount);
     }
     trace(g, { point: "伤害后", actor, target: source, amount, card });
     // Each prompt suspends the resolver. Re-evaluate the next reaction
