@@ -87,8 +87,11 @@ def main (args : List String) : IO Unit := do
         throw (IO.userError "first accepted actual sample missing draw move")
       unless !sample.decline && draw.src == 0 && draw.dst == 3+4*sample.target do
         throw (IO.userError "first actual sample not an accepted draw")
-      let altered := {sample with offerPair := {pair with entry := {entry with next := {next with transfers :=
-        next.transfers.map (fun m => if m == draw then {m with dst := 3+4*(sample.target+1)} else m)}}}}
+      let badMoves := next.transfers.map (fun m => if m == draw then {m with dst := 3+4*(sample.target+1)} else m)
+      let badNext : OpenSha.Frame := {next with transfers := badMoves}
+      let badEntry : OpenSha.Entry := {entry with next := badNext}
+      let badPair : FaenPair := {pair with entry := badEntry}
+      let altered : FaenSample := {sample with offerPair := badPair}
       unless !altered.offerWitness do throw (IO.userError "wrong recipient accepted by dedicated witness")
       demandReject "wrong-draw-recipient" altered
       unless next.turn == pair.before.turn do throw (IO.userError "first trigger unexpectedly left turn")
