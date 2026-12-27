@@ -34,6 +34,7 @@ if (contents(output) !== contents(destination)) {
 }
 
 // Load the actual app's modules only once the generated file has been checked.
+const { inspectContest, verifyContests } = await import("./verify-contests.mjs");
 const { rule } = await import("../engine/vm.ts");
 const { project, command, certify, authorize } = await import("../engine/kernel.ts");
 const { act, createGame, chooseBotAction, checkState, perspective, legalActions, restore } = await import("../engine/index.ts");
@@ -76,6 +77,13 @@ function inspectSave(file) {
 const index = process.argv.indexOf("--save");
 if (index !== -1) {
   assert.ok(process.argv[index+1],"Expected --save FILE");
+  const file=resolve(process.argv[index+1]);
+  const text=readFileSync(file,"utf8");
+  if(text.length<=12000000 && JSON.parse(text)?.scenario?.startsWith("contest-")) {
+    const p=process.argv.indexOf("--pack");
+    inspectContest(runner,work,file,p<0?undefined:contents(resolve(process.argv[p+1])));
+    process.exit(0);
+  }
   const checked=inspectSave(resolve(process.argv[index+1]));
   console.log("Verified local save. Last revision "+checked.revision+", "+(checked.result??"unfinished")+".");
   process.exit(0);
@@ -88,6 +96,16 @@ assert.ok(unfinished.status !== 0 && unfinished.stderr.includes("incomplete game
 writeFileSync(traces,"");
 const scenarios = modes.flatMap(mode=> [0,1,393].map(seed=>({mode,seed})));
 scenarios.push({mode:modes[0], seed:95, mixed:true}); // last wine interrupted by 连营
+const {definePack,actOn}=await import("../engine/ruleset/pack.ts");
+// Exercise modified reach, the mandatory countdown and a single marker
+// per owner in the kernel, including its independent Lean implementation.
+const variable=definePack([
+  {id:610,point:"@handLimit",title:"急行",bindTo:"actor",replace:{add:{n:-2}}},
+  {id:611,point:"@reach",title:"远射",bindTo:"actor",replace:{add:{n:1}}},
+  {id:612,point:"成为目标时",title:"轮值",bindTo:"every",requireAll:[
+    {takesPart:{who:"owner"}},{unmarked:{n:612}}],body:actOn({mark:{n:612}})}
+]);
+scenarios.push({mode:{...modes[3],rulePack:variable},seed:3});
 for (const {mode,seed,mixed} of scenarios) {
   let rng = seed;
   let state = createGame(mode,seed);
@@ -112,6 +130,10 @@ for (const {mode,seed,mixed} of scenarios) {
   appendFileSync(traces,JSON.stringify(trace)+"\n");
   steps += trace.moves.length;
   if (mixed) assert.ok(trace.moves.some(e=>e.next.usage.pending),"missing interrupted wine regression");
+  if(mode.rulePack===variable){
+    assert.ok(trace.moves.some(e=>e.next.ruleMarks.some(k=>k.id===612)));
+    assert.ok(trace.moves.some(e=>e.next.prompt===4 && e.next.count>0));
+  }
   matches.push(trace);
 }
 run(runner,["verify",traces]);
@@ -277,3 +299,8 @@ console.log("Both checkers rejected "+rejections+" modified traces. Checked "+st
 
 const { verifyContent } = await import("./verify-content.mjs");
 verifyContent(root,runner,work);
+const {verifyCoreHooks}=await import("./probe-hooks.mjs");
+verifyCoreHooks(work,runner);
+verifyContests(runner,work);
+const {verifyTrials}=await import("./verify-trials.mjs");
+verifyTrials(runner,work);

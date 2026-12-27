@@ -1,4 +1,4 @@
-import { activeEvent, activeName, canInvoke } from "./ruleset/core.ts";
+import { statQuery, listens, activeEvent, activeName, canInvoke } from "./ruleset/core.ts";
 import { statusMatches } from "./status.ts";
 import { actionCode, lifeCode, promptCode, results, roleCode } from "./codes.ts";
 import { catalog, phases, roster } from "./generated.ts";
@@ -101,6 +101,10 @@ const unique = (ids: number[] | string[]) => new Set<string | number>(ids).size 
 
 // Mirrors Cards.histogram, with an early rejection on duplicate ids.
 // The public harvest row aliases resolving cards; it never owns them.
+function allowance(s:Frame) {
+  const hp=Math.max(0,s.people[s.actor]?.hp??0);
+  return listens(s.book,"@handLimit") ? statQuery(s.book,rulesView(s),"@handLimit",s.actor,hp) : hp;
+}
 export function checkFrame(s: Frame) {
   requireRule(s.ruleMarks.every(k=>natural(k.owner) && k.owner < s.people.length && natural(k.id)) &&
     new Set(s.ruleMarks.map(k=>k.owner+"#"+k.id)).size === s.ruleMarks.length,"rule markers");
@@ -121,7 +125,7 @@ export function checkFrame(s: Frame) {
   if (s.keji) {
     const owner = s.people[s.owner];
     requireRule(s.prompt === 2 && s.phase === 3 && s.actor === s.owner && s.count === 2 && canSkip(s) &&
-      !s.followUps.length && !s.resolving.length && owner.life === 0 && rule("overflow",owner.hand.length,owner.hp) > 0,
+      !s.followUps.length && !s.resolving.length && owner.life === 0 && rule("overflow",owner.hand.length,allowance(s)) > 0,
       "克己 choice");
   }
   if (s.prompt === 1) {
@@ -166,7 +170,7 @@ export function checkFrame(s: Frame) {
   requireRule(rule("layout",s.people.length,...counts,lord?.role ?? 4),"layout");
   requireRule(rule("outcome",Number(lord.life !== 2),living,alive[2],alive[3]) === s.result,"result");
   requireRule(rule("boundary",s.phase,s.owner,s.turn,s.people.length,s.prompt,s.actor,actor?.life ?? 3,
-    s.count,actor?.hand.length ?? 0,actor?.hp ?? 0,s.depth,s.resolving.length,s.result),"decision boundary");
+    s.count,actor?.hand.length ?? 0,allowance(s),s.depth,s.resolving.length,s.result),"decision boundary");
 }
 
 // Every UI, bot, save and replay action enters through this check in act().
@@ -299,9 +303,9 @@ function closePhase(s: Frame,t: Frame,c: Command) {
   if (c.kind !== 4 && !s.keji && s.prompt !== 4) return;
   const p = s.people[s.actor], q = t.people[t.actor];
   const past = t.turn > s.turn || (t.turn === s.turn && t.phase > 4);
-  const same = s.turn === t.turn && t.actor === s.actor && q?.hp === p.hp;
+  const same = s.turn === t.turn && t.actor === s.actor && q?.hp === p.hp && allowance(t) === allowance(s);
   if (c.kind === 4) {
-    const route = rule("closePlay",p.hand.length,p.hp,+canSkip(s));
+    const route = rule("closePlay",p.hand.length,allowance(s),+canSkip(s));
     if (route === 1) return requireRule(past,"end play");
     if (route === 2) return requireRule(same && t.keji && sameList(q.hand,p.hand),"offer 克己");
   } else if (s.keji) {
@@ -312,7 +316,7 @@ function closePhase(s: Frame,t: Frame,c: Command) {
     return requireRule(same && t.prompt === 4 && t.count === s.count-1 &&
       sameList(q.hand,remaining),"discard countdown");
   }
-  requireRule(same && t.prompt === 4 && t.count === rule("overflow",p.hand.length,p.hp) &&
+  requireRule(same && t.prompt === 4 && t.count === rule("overflow",p.hand.length,allowance(s)) &&
     sameList(q.hand,p.hand),"mandatory discard");
 }
 

@@ -55,7 +55,7 @@ instance (n m : Nat) (s : Board) : Decidable (Safe n m s) := by
 def Board.view (s : Board) : View :=
   let ps := s.people.zipIdx.map fun (p,i) =>
     PublicSeat.mk (0 < p.cap) p.hp p.cap (s.slots.count (.hand i))
-      p.general p.equipment p.linked p.faceDown
+      p.general p.equipment p.linked p.faceDown ""
   ⟨ps,s.anchor,s.turn,s.extra,s.marks,s.stopped,s.slots.count .pile,
     s.slots.zipIdx.filterMap (fun (p,i) => if p = .judgement then some i else none),s.extras⟩
 

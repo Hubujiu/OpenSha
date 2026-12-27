@@ -1,0 +1,42 @@
+/** Historical names identify headless test fixtures. The keys keep
+ * different rules with the same display name separate in the audit. */
+import type { General } from "../engine/cards.ts";
+
+export const bindings={
+  huoshou:"祸首",zaiqixx:"再起",twqiushou:"酋首",juxiang:"巨象",lieren:"烈刃",
+  xingshang:"行殇",fangzhu:"放逐",songwei:"颂威",haoshi:"好施",dimeng:"缔盟",
+  bazhen:"八阵",huoji:"火计",kanpo:"看破",lianhuan:"连环",oldniepan:"涅槃",
+  duanliang:"断粮",jiezi:"截辎",luanji:"乱击",xueyi:"血裔",
+  wansha:"完杀",weimu:"帷幕",luanwu:"乱武",jushou:"据守",
+  jiuchi:"酒池",roulin:"肉林",benghuai:"崩坏",baonue:"暴虐",
+  gzyinghun:"英魂",quhu:"驱虎",jieming:"节命",xinkuanggu:"狂骨",qimou:"奇谋",
+  hongyan:"红颜",retianxiang:"天香",releiji:"雷击",guidao:"鬼道",huangtian:"黄天",
+  tianyi:"天义",qiangxix:"强袭",xinliegong:"烈弓",
+} as const;
+
+function profile(name:string,faction:General["faction"],gender:General["gender"],hp:number,
+  ...ids:(keyof typeof bindings)[]):General {
+  return {name,faction,gender,hp,skills:ids.map(id=>bindings[id])};
+}
+
+export const probes:readonly General[]=[
+  profile("卧龙诸葛亮","蜀","男",3,"bazhen","huoji","kanpo"),
+  profile("庞统","蜀","男",3,"lianhuan","oldniepan"),
+  profile("徐晃","魏","男",4,"duanliang","jiezi"),
+  profile("袁绍","群","男",4,"luanji","xueyi"),
+  profile("贾诩","群","男",3,"wansha","weimu","luanwu"),
+  profile("曹仁","魏","男",4,"jushou"),
+  profile("董卓","群","男",8,"jiuchi","roulin","benghuai","baonue"),
+  profile("孙坚","吴","男",4,"gzyinghun"),
+  profile("荀彧","魏","男",3,"quhu","jieming"),
+  profile("魏延","蜀","男",4,"xinkuanggu","qimou"),
+  profile("小乔","吴","女",3,"hongyan","retianxiang"),
+  profile("张角","群","男",3,"releiji","guidao","huangtian"),
+  profile("太史慈","吴","男",4,"tianyi"),
+  profile("典韦","魏","男",4,"qiangxix"),
+  profile("黄忠","蜀","男",4,"xinliegong"),
+  profile("孟获","蜀","男",4,"huoshou","zaiqixx","twqiushou"),
+  profile("祝融","蜀","女",4,"juxiang","lieren"),
+  profile("曹丕","魏","男",3,"xingshang","fangzhu","songwei"),
+  profile("鲁肃","吴","男",3,"haoshi","dimeng"),
+];

@@ -1,7 +1,8 @@
 import type { Game } from "./model.ts";
-import { fallback, handLimit, legalActions, sameAction } from "./rules.ts";
+import { fallback, turnLimit, legalActions, sameAction } from "./rules.ts";
 import { authorize, command, project } from "./kernel.ts";
 import { def } from "./zones.ts";
+import { checkContest } from "./contest/check.ts";
 
 /** Development assertions for snapshots at a decision boundary or game over. */
 export function checkState(g: Game) {
@@ -11,6 +12,7 @@ export function checkState(g: Game) {
   const ids = [...g.drawPile, ...g.discardPile, ...g.resolving];
   const q = g.prompt;
   const deck = g.scenario.cards;
+  if(g.scenario.contest) checkContest(g);
   check(Number.isSafeInteger(g.revision) && g.revision >= 0, "revision");
   check(g.players.length === g.scenario.seats.length && g.players.every((p,i) => p.seat === i), "seat identity");
   check(g.events.every((e,i) => e.seq === g.sequence - g.events.length + i + 1 && e.turn <= g.turn.number), "event order");
@@ -43,7 +45,7 @@ export function checkState(g: Game) {
   check(g.turn.attacks >= 0, "attack count");
   if (g.result !== null) {
     check(!q && !g.stack.length && !g.resolving.length && !legalActions(g).length, "terminal state");
-    if (typeof g.result === "number") {
+    if (typeof g.result === "number" && !g.contest) {
       const living = g.players.filter(p => p.life === "alive");
       check(living.length && living.every(p => p.team === g.result), "wrong team won");
     } else if (g.scenario.identity) {
@@ -72,7 +74,7 @@ export function checkState(g: Game) {
     check(g.turn.phase === q.kind && g.turn.seat === q.actor && !g.resolving.length, "wrong phase");
     if (q.kind === "discard") {
       const p = g.players[q.actor];
-      check(q.count > 0 && q.count === p.hand.length - handLimit(p), "discard count");
+      check(q.count > 0 && q.count === p.hand.length - turnLimit(g,p), "discard count");
     }
   } else {
     check(actions.some(a => a.type === "respond" || a.type === "activate") && actions.some(a => a.type === "pass"), "invalid response");

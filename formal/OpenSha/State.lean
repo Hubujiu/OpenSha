@@ -195,6 +195,28 @@ def activeLife (s : Frame) := (s.people[s.actor]?.map Person.life).getD 3
 def activeHand (s : Frame) := (s.people[s.actor]?.map Person.hand).getD []
 def activeHP (s : Frame) := (s.people[s.actor]?.map Person.hp).getD 0
 
+def rulesView (s : Frame) : Ruleset.View :=
+  let players := s.people.map fun p =>
+    Ruleset.PublicSeat.mk p.alive p.hp p.cap p.hand.length p.general
+      (p.equipment.map Deck.face) p.status.linked p.status.faceDown ""
+  ⟨players,s.owner,s.turn,s.extra,s.ruleMarks,s.result != 0,
+    s.draw.length + s.discard.length,s.resolving,s.extras⟩
+
+/-- At least one card for the mandatory identity discard. This keeps
+the last-hand reaction out of the countdown. No cap is applied to damage. -/
+def allowance (s : Frame) : Int :=
+  let base := s.activeHP.toNat
+  if s.book.any (·.point == "@handLimit") then
+    let e := Ruleset.Signal.mk "@handLimit" s.actor none "" "" base none
+    Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length) s.rulesView e ⟨1,65535⟩ base
+  else base
+
+theorem allowance_positive (s : Frame) (live : 0 < s.activeHP) : 1 ≤ s.allowance := by
+  unfold allowance
+  split
+  · exact Ruleset.Modifiers.distance_positive _ _ _ _ _ (by decide) _
+  · dsimp; omega
+
 def validRoles (s : Frame) : Bool :=
   decide (layout.code.eval [s.people.length,s.roles.count 0,s.roles.count 1,
     s.roles.count 2,s.roles.count 3,s.firstRole] = 1)
@@ -202,7 +224,7 @@ def validResult (s : Frame) : Bool :=
   decide (outcome.eval [s.lordAlive,s.live.length,s.livingRole 2,s.livingRole 3] = s.result)
 def validBoundary (s : Frame) : Bool :=
   decide (boundary.code.eval [s.phase,s.owner,s.turn,s.people.length,s.prompt,s.actor,
-    s.activeLife,s.count,s.activeHand.length,s.activeHP,s.depth,s.resolving.length,s.result] = 1)
+    s.activeLife,s.count,s.activeHand.length,s.allowance,s.depth,s.resolving.length,s.result] = 1)
 
 /-- During the simultaneous hidden draft, inputs are serialized in seat
 order. Each seat has three disjoint candidates, and no cards are dealt yet. -/
@@ -247,7 +269,7 @@ theorem validDemand_iff (s : Frame) : s.validDemand = true ↔ s.DemandOK := by
   by_cases reply : s.prompt = 5 <;> by_cases rescue : s.demand = 4 <;>
     simp [validDemand,DemandOK,reply,rescue]
 
-def owed (s : Frame) := (Rules.overflow.eval [s.activeHand.length,s.activeHP]).toNat
+def owed (s : Frame) := (Rules.overflow.eval [s.activeHand.length,s.allowance]).toNat
 def canSkip (s : Frame) : Bool :=
   (s.people[s.actor]?.map (fun p => Roster.has p.general "克己")).getD false &&
     !s.flags.contains "usedAttack"
@@ -269,13 +291,6 @@ instance (s : Frame) : Decidable s.contextOK := by unfold contextOK; infer_insta
 def windowsOK (s : Frame) := Windows.validate s.windows s.owner s.demand s.actor s.patient
   s.result s.resolving (s.people.map Person.pending)
 
-def rulesView (s : Frame) : Ruleset.View :=
-  let players := s.people.map fun p =>
-    Ruleset.PublicSeat.mk p.alive p.hp p.cap p.hand.length p.general
-      (p.equipment.map Deck.face) p.status.linked p.status.faceDown
-  ⟨players,s.owner,s.turn,s.extra,s.ruleMarks,s.result != 0,
-    s.draw.length + s.discard.length,s.resolving,s.extras⟩
-
 def Registered (s : Frame) :=
   Ruleset.approved s.book = true ∧ s.ruleMarks.Nodup ∧
   ∀ m ∈ s.ruleMarks, m.owner < s.people.length
@@ -292,7 +307,7 @@ def RolesOK (s : Frame) := LayoutSpec s.people.length (s.roles.count 0) (s.roles
 def ResultOK (s : Frame) :=
     Identity.result s.lordAlive s.live.length (s.livingRole 2) (s.livingRole 3) = s.result
 def PromptOK (s : Frame) := BoundaryOK s.phase s.owner s.turn s.people.length s.prompt s.actor
-    s.activeLife s.count s.activeHand.length s.activeHP s.depth s.resolving.length s.result
+    s.activeLife s.count s.activeHand.length s.allowance s.depth s.resolving.length s.result
 
 /-- This specification uses lists/permutations and propositions. It does
 not define safety by reference to the return value of the checker. -/

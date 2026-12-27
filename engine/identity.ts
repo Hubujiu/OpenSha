@@ -1,4 +1,7 @@
+import { inherit } from "./abilities/economy.ts";
 import { spend } from "./usage.ts";
+import { openContest,chooseContest } from "./contest/opening.ts";
+import { contestDeath } from "./contest/verdict.ts";
 import { unwind } from "./triggers.ts";
 import type { Seat } from "./cards.ts";
 import { table, discard } from "./movement.ts";
@@ -11,6 +14,7 @@ import { seatOrder } from "./rules.ts";
 import { clearZones, detach, draw, emit, shuffle, trace } from "./zones.ts";
 
 export function prepareDraft(g: Game) {
+  if(g.scenario.contest) return openContest(g);
   const config = g.scenario.identity;
   if (!config) return deal(g);
   const roles = [...config.roles];
@@ -25,6 +29,7 @@ export function prepareDraft(g: Game) {
 }
 
 export function chooseGeneral(g: Game, actor: Seat, index: number) {
+  if(g.contest) return chooseContest(g,actor,index);
   const draft = g.draft!;
   const p = g.players[actor];
   p.general = draft.pool[actor][index];
@@ -77,10 +82,11 @@ export function fall(g: Game, p: Player, source: Seat | null) {
   g.stack = g.stack.filter(e=>e.kind !== "rescue" || e.target !== p.seat);
   updateVitals(g,p,"death",0);
   tick(g,"death",p.seat);
-  trace(g, { point: "死亡", actor: p.seat });
+  trace(g, { point: "死亡", actor: p.seat, target:source });
   p.faceDown = p.linked = false;
   p.shield = 0;
   emit(g, { type: "death", actor: p.seat });
+  if(g.contest) contestDeath(g,p,source);
   if (g.scenario.identity) {
     const start = g.transfers.length;
     const credit = source !== null && g.players[source].life === "alive" ? source : null;
@@ -98,5 +104,6 @@ export function fall(g: Game, p: Player, source: Seat | null) {
     // cleanup is separate from award transfers, which must then be empty.
     g.deaths.push({victim:p.seat,credit,start,stop:g.result === null ? g.transfers.length : start});
   }
+  if(g.scenario.training)inherit(g,p);
   clearZones(g, p);
 }

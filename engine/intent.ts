@@ -1,4 +1,4 @@
-import { activeName, canInvoke, distanceQuery } from "./ruleset/core.ts";
+import { afterPayment, statQuery, activeName, canInvoke, distanceQuery } from "./ruleset/core.ts";
 import type { View } from "./ruleset/language.ts";
 import { catalog, roster } from "./generated.ts";
 import type { Command, Frame } from "./kernel.ts";
@@ -37,7 +37,7 @@ function material(s: Frame, p: Person, c: Command): boolean {
 
 export function rulesView(s:Frame): View {
   const people = s.people.map(p=>({alive:p.life!==2,hp:p.hp,cap:p.cap,hand:p.hand.length,
-    general:p.general,equipment:p.equipment.map(id=>catalog[id][0]),linked:p.status.linked,faceDown:p.status.faceDown}));
+    general:p.general,equipment:p.equipment.map(id=>catalog[id][0]),linked:p.status.linked,faceDown:p.status.faceDown,partner:""}));
   return {people,anchor:s.owner,turn:s.turn,extra:s.extra,marks:s.ruleMarks,stopped:s.result!==0,
     stock:s.draw.length+s.discard.length,processing:s.resolving,extras:s.extras};
 }
@@ -50,11 +50,14 @@ function allows(s: Frame, c: Command, tag: number, a: number, t: number) {
   const paid = a === s.actor ? c.costs : [];
   const mount = p.equipment.some(i=>catalog[i][4] === "offensive" && !paid.includes(i));
   const base = rule("distance", gap, seats.length-gap, +q.slots.includes("defensive"), +mount);
-  const d = s.book.some(r=>r.point==="@distance") ? distanceQuery(s.book,rulesView(s),a,t,base) : base;
+  const modifiers=s.book.some(r=>r.point==="@distance" || r.point==="@reach");
+  const v=modifiers ? afterPayment(rulesView(s),a,p.equipment.filter(i=>!paid.includes(i)).map(i=>catalog[i][0])) : null;
+  const d=v?distanceQuery(s.book,v,a,t,base):base;
   const hand = q.hand.filter(i=>s.actor !== t || !c.costs.includes(i)).length;
   const dup = tag === 11 && q.delayKinds.includes(2) || tag === 12 && q.delayKinds.includes(0) ||
     tag === 13 && q.delayKinds.includes(1);
-  const range = catalog[weapon(p,paid) ?? -1]?.[5] ?? 1;
+  const weaponRange = catalog[weapon(p,paid) ?? -1]?.[5] ?? 1;
+  const range=v?statQuery(s.book,v,"@reach",a,weaponRange):weaponRange;
   return !!rule("target",tag,+(a === t),hand,q.hand.length+q.equipment.length+q.delays.length,+q.slots.includes("weapon"),
     +(has(q,"空城") && !hand),+has(q,"谦逊"),+has(p,"奇才"),d,range,+dup);
 }

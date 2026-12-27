@@ -70,7 +70,7 @@ theorem slash_in_range {s : Frame} {e : Entry} {t : Nat} (ok : accepts s e)
     (chosen : t ∈ e.action.targets) :
     ∃ p q, s.people[s.actor]? = some p ∧ s.people[t]? = some q ∧ q.life = 0 ∧
       s.actor ≠ t ∧ ¬ (has q "空城" = true ∧ remaining s t q e.action = 0) ∧
-      distance s s.actor t p q e.action.costs ≤ (max 1 (Deck.weapon (weapon p e.action.costs)) : Nat) := by
+      distance s s.actor t p q e.action.costs ≤ reach s s.actor p e.action.costs := by
   obtain ⟨p,row,_,_,legal⟩ := play_legal ok play
   have life := ((accepts_iff _ _).mp ok).action.living t chosen
   simp only [targets,slash,show (1:Nat) ≠ 8 by decide,if_false,List.all_eq_true] at legal

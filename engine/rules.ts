@@ -1,23 +1,36 @@
-import { activeName, activeRules, distanceQuery, snapshot } from "./ruleset/core.ts";
+import { afterPayment, statQuery, activeName, activeRules, distanceQuery, listens, snapshot } from "./ruleset/core.ts";
 import type { Card, Scenario, Seat, Slot } from "./cards.ts";
 import { isBlack } from "./cards.ts";
 import { def } from "./zones.ts";
 import { rule } from "./vm.ts";
+import { attackBudget, contestActions, exhausted,gridDistance, isLord } from "./contest/events.ts";
+import { draftOptions } from "./contest/opening.ts";
+import { activeTalents } from "./abilities/actions.ts";
+import { bonusRange,extendedLimit,forbidden,longShot,rescueAllowed,sameSuit,variation } from "./abilities/filters.ts";
+import { planFor } from "./contest/types.ts";
 import type { Action, Game, Player, Prompt, Request } from "./model.ts";
 
 export const handLimit = (p: Pick<Player, "hp">) => rule("handLimit", p.hp);
-export const has = (p: Player, skill: string) => !!p.general?.skills.includes(skill);
+export function turnLimit(g:Game,p:Player) {
+  const base=g.scenario.training ? extendedLimit(g,p) : handLimit(p);
+  const book=g.rules.rules;
+  return listens(book,"@handLimit") ? statQuery(book,snapshot(g),"@handLimit",p.seat,base) : base;
+}
+export const shownGeneral = (p:Player) => p.concealed ? undefined : p.general;
+export const publicName = (p:Player) => shownGeneral(p)?.name ?? (p.seat+1)+" 号";
+export const has = (p: Player, skill: string) => !!shownGeneral(p)?.skills.includes(skill);
 export function canDuel(p: Player) {
   return p.life === "alive" && (p.hand.length > 0 || !has(p, "空城"));
 }
 
 export function canInstigate(g: Game, owner: Seat, attacker: Seat, target: Seat) {
   return owner !== attacker && target !== owner && attacker !== target &&
-    g.players[attacker].life === "alive" && g.players[attacker].general?.gender === "男" &&
-    g.players[target].general?.gender === "男" && canDuel(g.players[target]);
+    g.players[attacker].life === "alive" && shownGeneral(g.players[attacker])?.gender === "男" &&
+    shownGeneral(g.players[target])?.gender === "男" && canDuel(g.players[target]);
 }
 export function item(g: Game, p: Player, slot: Slot) {
   const id = p.equipment[slot];
+  if(slot==="armor" && id==null && g.scenario.training && has(p,"八阵"))return "八卦阵";
   return id == null ? undefined : g.scenario.cards[id].name;
 }
 
@@ -27,26 +40,65 @@ export function reach(s: Scenario, p: Pick<Player, "equipment">) {
   return effect?.kind === "equipment" ? effect.value : s.baseRange;
 }
 
+function payment(g:Game,p:Player,cost:number){
+  return Object.values(p.equipment).filter(id=>id!==cost).map(id=>g.scenario.cards[id].name);
+}
+
+export function attackRange(g:Game,p:Player,cost?:number) {
+  const base=cost!=null && p.equipment.weapon===cost?g.scenario.baseRange:reach(g.scenario,p);
+  const book=g.rules.rules;
+  if(!listens(book,"@reach"))return base;
+  const v=snapshot(g);
+  return statQuery(book,cost==null?v:afterPayment(v,p.seat,payment(g,p,cost)),"@reach",p.seat,base);
+}
+
 // Seat numbers increase counterclockwise. Seat 1 is to the right of 0
 // on the board. Everyone, including a dying player, keeps a seat until death.
 export function seatOrder(g: Game, first: Seat): Seat[] {
-  const start = first % g.players.length;
-  const all = g.players.map(p => p.seat);
-  return all.slice(start).concat(all.slice(0,start)).filter(s => g.players[s].life !== "dead");
+  const seats:Seat[]=[];
+  for(let i=0;i<g.players.length;i++) {
+    const seat=(first+i)%g.players.length;
+    if(g.players[seat].life!=="dead") seats.push(seat);
+  }
+  return seats;
 }
 
-// Flipped seats still participate in distance calculations, dead ones do not.
-export function distance(g: Game, from: Seat, to: Seat, cost?: number): number {
-  const seats = seatOrder(g, from);
-  const i = seats.indexOf(to);
-  if (i < 0 || seats[0] !== from) return Infinity;
-  if (!i) return 0;
-  const base = rule("distance", i, seats.length - i, Number(g.players[to].equipment.defensive != null),
-    Number(g.players[from].equipment.offensive != null && g.players[from].equipment.offensive !== cost));
-  return g.rules.rules.some(r=>r.point === "@distance") ? distanceQuery(g.rules.rules,snapshot(g),from,to,base) : base;
+/** Scoped to ONE read-only enumeration. Never share across a cost, death,
+ * equipment change, mark update or command. Paying the mount changes range. */
+export function distances(g:Game) {
+  const indices:number[]=[], cache:number[]=[];
+  let alive=0;
+  for(const p of g.players) indices.push(p.life==="dead" ? -1 : alive++);
+  const book=g.rules.rules, modified=listens(book,"@distance");
+  let view:ReturnType<typeof snapshot>|undefined;
+  // A paid armor, weapon or treasure can change a guard independently
+  // of the horse bit. Isolate only these uncommon queries from the cache.
+  const paid=modified ? g.players.map(p=>Object.values(p.equipment)) : [];
+  return (from:Seat,to:Seat,cost?:number):number=>{
+    const a=indices[from], b=indices[to];
+    if(a==null || b==null || a<0 || b<0) return Infinity;
+    if(a===b) return 0;
+    const mount=g.players[from].equipment.offensive;
+    const bonus=Number(mount!=null && mount!==cost);
+    const index=(from*indices.length+to)*2+bonus;
+    const changed=cost!=null && modified && paid[from].includes(cost);
+    if(!changed && cache[index]!=null) return cache[index];
+    const board=g.scenario.contest && planFor(g.scenario.contest).grid ? g.contest!.cells : null;
+    const gap=board ? gridDistance(board[from],board[to]) : (b-a+alive)%alive;
+    const base=rule("distance",gap,board?gap:alive-gap,Number(g.players[to].equipment.defensive!=null),bonus);
+    const v=modified ? view??=snapshot(g) : undefined;
+    let d=v ? distanceQuery(book,changed?afterPayment(v,from,payment(g,g.players[from],cost)):v,from,to,base) : base;
+    if(g.scenario.training)d=Math.max(1,d-bonusRange(g,from));
+    if(!changed)cache[index]=d;
+    return d;
+  };
 }
 
-function targets(g: Game, p: Player, card: Card, cost?: number): (Seat | null)[] {
+export function distance(g: Game, from: Seat, to: Seat, cost?: number) {
+  return distances(g)(from,to,cost);
+}
+
+function targets(g: Game, p: Player, card: Card, cost?: number,measure=distances(g)): (Seat | null)[] {
   const e = card.effect;
   const spendsWeapon = cost != null && p.equipment.weapon === cost;
   switch (e.kind) {
@@ -63,13 +115,15 @@ function targets(g: Game, p: Player, card: Card, cost?: number): (Seat | null)[]
     case "draw":
     case "equipment": return [null];
     case "attack":
-      if (e.limited && !rule("canAttack", g.turn.attacks, g.scenario.attackLimit,
+      if(g.scenario.training && e.aim==="other" && g.turn.flags.includes("天义败"))return [];
+      if (e.limited && !rule("canAttack", g.turn.attacks, attackBudget(g),
           Number(has(p, "咆哮") || (!spendsWeapon && item(g,p,"weapon") === "诸葛连弩")))) return [];
       if (e.aim === "allOthers") return [null];
       break;
   }
   return g.players.filter(t => {
     if (t.life !== "alive") return false;
+    if(g.scenario.training && cost!==undefined && forbidden(g,p,t,card,[cost]))return false;
     if (e.kind === "fireAttack") return t.hand.length > Number(t === p && cost != null && p.hand.includes(cost));
     if (e.kind === "delay" && e.lightning) return t === p && !p.delays.some(d => g.scenario.cards[d.card].name === card.name);
     if (t.seat === p.seat && !((e.kind === "status" || e.kind === "program") && e.aim === "any")) return false;
@@ -78,9 +132,11 @@ function targets(g: Game, p: Player, card: Card, cost?: number): (Seat | null)[]
     if ((e.kind === "attack" || e.kind === "challenge") && has(t, "空城") && !t.hand.length) return false;
     if ((card.name === "顺手牵羊" || card.name === "乐不思蜀") && has(t, "谦逊")) return false;
     if ((e.kind === "delay" || e.kind === "remove") && e.distance && !has(p, "奇才") &&
-      distance(g, p.seat, t.seat,cost) > e.distance) return false;
-    if (e.kind === "attack" && e.ranged && distance(g, p.seat, t.seat,cost) >
-      (spendsWeapon ? g.scenario.baseRange : reach(g.scenario, p))) return false;
+      measure(p.seat, t.seat,cost) > e.distance &&
+      !(g.scenario.training && longShot(g,p,t,card,cost,measure(p.seat,t.seat,cost)))) return false;
+    if (e.kind === "attack" && e.ranged && measure(p.seat, t.seat,cost) >
+      attackRange(g,p,cost) &&
+      !(g.scenario.training && longShot(g,p,t,card,cost,measure(p.seat,t.seat,cost)))) return false;
     if (e.kind === "delay" && t.delays.some(d => def(g, d).name === card.name)) return false;
     return true;
   }).map(t => t.seat);
@@ -103,8 +159,8 @@ export function canRespond(q: Prompt, card: Card): boolean {
 export function assistants(g: Game, request: Request) {
   const p = g.players[request.actor];
   const defend = request.kind === "evade";
-  if (p.role !== "主公" || !has(p, defend ? "护驾" : "激将") || ("called" in request && request.called)) return [];
-  return seatOrder(g, g.turn.seat).filter(i => i !== p.seat && g.players[i].general?.faction === (defend ? "魏" : "蜀"));
+  if (!isLord(g,p) || !has(p, defend ? "护驾" : "激将") || ("called" in request && request.called)) return [];
+  return seatOrder(g, g.turn.seat).filter(i => i !== p.seat && shownGeneral(g.players[i])?.faction === (defend ? "魏" : "蜀"));
 }
 
 export function lordTargets(g: Game, p: Player): Seat[] {
@@ -115,6 +171,8 @@ export function lordTargets(g: Game, p: Player): Seat[] {
 function conversions(g: Game, p: Player, id: number, q: Prompt): string[] {
   const card = g.scenario.cards[id];
   const names: string[] = [];
+  if(card.name==="桃" && exhausted(g)) names.push("杀","闪");
+  if(g.scenario.training)variation(g,p,id,names);
   if (has(p, "武圣") && !isBlack(card)) names.push("杀");
   if (has(p, "龙胆")) {
     if (card.name === "闪") names.push("杀");
@@ -125,13 +183,13 @@ function conversions(g: Game, p: Player, id: number, q: Prompt): string[] {
   if (has(p, "国色") && card.suit === "♦") names.push("乐不思蜀");
   if (has(p, "急救") && g.turn.seat !== p.seat && !isBlack(card) && q.kind === "rescue") names.push("桃");
   if (item(g, p, "weapon") === "朱雀羽扇" && card.name === "杀") names.push("火杀");
-  return names.filter(name => name !== card.name);
+  return names.filter((name,i) => name !== card.name && names.indexOf(name)===i);
 }
 
 function materials(g: Game, p: Player, q: Prompt) {
   const list: { card: number; as?: string; materials?: number[] }[] = [];
   const ids = [...p.hand, ...p.storage];
-  for (const card of ids) list.push({ card });
+  for (const card of ids) if(!exhausted(g) || g.scenario.cards[card].name!=="桃")list.push({ card });
   for (const card of [...ids, ...Object.values(p.equipment)]) {
     for (const as of conversions(g, p, card, q)) list.push({ card, as });
   }
@@ -140,10 +198,15 @@ function materials(g: Game, p: Player, q: Prompt) {
       for (const other of ids.slice(i + 1)) list.push({ card: ids[i], as: "杀", materials: [ids[i], other] });
     }
   }
+  if(g.scenario.training && q.kind==="play" && has(p,"乱击")) {
+    for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++)
+      if(sameSuit(g,p,ids[i],ids[j]))list.push({card:ids[i],as:"万箭齐发",materials:[ids[i],ids[j]]});
+  }
   return list;
 }
 
 export function responses(g: Game, q: Prompt): Action[] {
+  if(g.scenario.training && q.kind==="rescue" && !rescueAllowed(g,q.actor,q.target))return [];
   return materials(g, g.players[q.actor], q).filter(m => canRespond(q, def(g, m)))
     .map(m => ({ actor: q.actor, at: g.revision, type: "respond", ...m }));
 }
@@ -151,18 +214,20 @@ export function responses(g: Game, q: Prompt): Action[] {
 function activeSkills(g: Game, p: Player) {
   const out: string[] = [];
   const others = g.players.filter(t => p !== t && t.life === "alive");
-  const males = others.filter(t => t.general?.gender === "男");
+  const males = others.filter(t => shownGeneral(t)?.gender === "男");
   const own = p.hand.length + Object.keys(p.equipment).length;
   const ready = (name: string) => has(p, name) && !g.turn.flags.includes(name);
   if (ready("苦肉")) out.push("苦肉");
+  if (g.scenario.training && ready("机捷") && g.drawPile.length+g.discardPile.length)out.push("机捷");
+  if(g.scenario.training)activeTalents(g,p,out);
   if (own && ready("制衡")) out.push("制衡");
-  if (p.hand.length && ready("仁德")) out.push("仁德");
-  if (p.hand.length && ready("反间")) out.push("反间");
+  if (p.hand.length && others.length && ready("仁德")) out.push("仁德");
+  if (p.hand.length && others.length && ready("反间")) out.push("反间");
   if (p.hand.length && ready("青囊") && g.players.some(t => t.life === "alive" && t.hp < t.maxHp)) out.push("青囊");
   if (p.hand.length >= 2 && ready("结姻") && males.some(t => t.hp < t.maxHp)) out.push("结姻");
   if (own && ready("离间") && males.some(a => males.some(t => canInstigate(g, p.seat, a.seat, t.seat)))) out.push("离间");
   if (p.hand.length && item(g, p, "treasure") === "木牛流马" && !g.turn.flags.includes("木牛流马")) out.push("木牛流马");
-  if (p.role === "主公" && has(p, "激将") && lordTargets(g,p).length &&
+  if (isLord(g,p) && has(p, "激将") && lordTargets(g,p).length &&
     assistants(g,{ kind: "lordAttack", actor: p.seat, target: p.seat }).length) out.push("激将");
   return out;
 }
@@ -189,15 +254,16 @@ export function legalActions(g: Game): Action[] {
   const stamp = { actor: q.actor, at: g.revision };
   const list: Action[] = [];
   if (q.kind === "draft") {
-    g.draft!.pool[q.actor].forEach((_, index) => list.push({ ...stamp, type: "choose", index }));
+    draftOptions(g,q.actor).forEach((_, index) => list.push({ ...stamp, type: "choose", index }));
   } else if (q.kind === "pick") {
     q.options.forEach((_, index) => list.push({ ...stamp, type: "choose", index }));
   } else if (q.kind === "play") {
+    const measure=distances(g);
     for (const material of materials(g, p, q)) {
       const { card } = material;
       const definition = def(g, material);
       const e = definition.effect;
-      const valid = targets(g, p, definition, card);
+      const valid = targets(g, p, definition, card, measure);
       const play = { ...stamp, type: "play" as const, ...material };
       if (e.kind === "status" && e.recast) list.push({ ...stamp, type: "recast", card });
       const halberd = e.kind === "attack" && e.aim === "other" && p.hand.length === 1 &&
@@ -207,14 +273,15 @@ export function legalActions(g: Game): Action[] {
           for (const other of g.players) {
             if (other.seat === target || !canDuel(other) ||
               (other === p && has(p,"空城") && p.hand.length === 1 && p.hand.includes(card))) continue;
-            if (distance(g, target, other.seat) <= reach(g.scenario, g.players[target])) {
+            if (measure(target, other.seat) <= attackRange(g,g.players[target])) {
               list.push({ ...play, target, extra: [other.seat] });
             }
           }
           continue;
         }
         list.push({ ...play, target });
-        if (target !== null && (halberd || (e.kind === "status" && e.recast))) {
+        const extraSlash=g.scenario.training && e.kind==="attack" && e.aim==="other" && g.turn.flags.includes("天义胜");
+        if (target !== null && (halberd || extraSlash || (e.kind === "status" && e.recast))) {
           for (const b of valid) {
             if (b === null || b <= target) continue;
             list.push({ ...play, target, extra: [b] });
@@ -227,6 +294,7 @@ export function legalActions(g: Game): Action[] {
     }
     for (const r of activeRules(g,p.seat)) list.push({...stamp,type:"activate",name:activeName(r.id)});
     for (const name of activeSkills(g, p)) list.push({ ...stamp, type: "activate", name });
+    if(g.contest) for(const name of contestActions(g,p)) list.push({...stamp,type:"activate",name});
     list.push({ ...stamp, type: "end" });
   } else if (q.kind === "discard") {
     for (const card of p.hand) list.push({ ...stamp, type: "discard", card });
@@ -240,13 +308,16 @@ export function legalActions(g: Game): Action[] {
   return list;
 }
 
+function sameIds(a?:number[],b?:number[]) {
+  return a===b || Array.isArray(a) && Array.isArray(b) && a.length===b.length && a.every((n,i)=>n===b[i]);
+}
 export function sameAction(a: Action, b: Action): boolean {
   if (a.at !== b.at || a.actor !== b.actor || a.type !== b.type) return false;
   if (a.type === "choose" && b.type === "choose") return a.index === b.index;
   if (a.type === "activate" && b.type === "activate") return a.name === b.name;
   if ((a.type === "play" || a.type === "respond") && (b.type === "play" || b.type === "respond") &&
-    (a.as !== b.as || JSON.stringify(a.materials) !== JSON.stringify(b.materials))) return false;
-  if (a.type === "play" && b.type === "play" && JSON.stringify(a.extra) !== JSON.stringify(b.extra)) return false;
+    (a.as !== b.as || !sameIds(a.materials,b.materials))) return false;
+  if (a.type === "play" && b.type === "play" && !sameIds(a.extra,b.extra)) return false;
   if (("card" in a) !== ("card" in b) || ("target" in a) !== ("target" in b)) return false;
   return (!("card" in a) || ("card" in b && a.card === b.card)) &&
     (a.type !== "play" || (b.type === "play" && a.target === b.target));

@@ -8,6 +8,20 @@ import { def } from "./zones.ts";
 function threat(v: Perspective, seat: number): number {
   const me = v.players[v.viewer], t = v.players[seat];
   if (seat === v.viewer) return -10;
+  if(v.contest) {
+    if(t.team>=0) return me.team===t.team ? -5 : v.contest.leaders.includes(seat) ? 5 : 2;
+    const info=v.contest.intel[seat];
+    // A scout can be deceived. A hostile act or a prolonged standoff is
+    // stronger evidence than the original guess. Only public events count.
+    const hostile=v.events.some(e=>e.type==="damage" && e.source===seat &&
+      (e.actor===v.viewer || v.players[e.actor].team===me.team));
+    if(hostile) return 4;
+    if(v.turn.round>12 && !v.players.some(p=>p.life==="alive" && p.team>=0 && p.team!==me.team)) return 1;
+    if(info==="同伴") return -4;
+    if(info==="敌方" || info==="反贼") return 4;
+    if(v.contest.key==="triad") return v.contest.home[seat]===me.team ? -1 : 1;
+    return 1;
+  }
   if (!me.role) return me.team === t.team ? -5 : 1;
   if (seat === v.first) {
     if (me.role === "反贼") return 5;
@@ -36,6 +50,12 @@ function score(v: Perspective, a: Action): number {
     return priority;
   }
   if (a.type === "activate") {
+    if(a.name==="强袭" || a.name==="奇谋")return self.hp>1?12:-1;
+    if(a.name==="反间" && !v.players.some(p=>p.life==="alive" && threat(v,p.seat)>0)) return -1;
+    if(a.name==="行军") return 95;
+    if(a.name==="强易") return 83;
+    if(a.name==="蓄锐") return v.actions.some(x=>x.type==="play" && def(v,x).effect.kind==="attack")?85:-1;
+    if(a.name==="协力") return v.hand.length>self.hp ? 4 : -1;
     if (a.name === "激将" && v.prompt?.kind === "play") return -1;
     if (a.name === "苦肉") return self.hp > 2 && v.hand.length <= 1 ? 8 : -1;
     if (a.name === "青囊" || a.name === "结姻") {

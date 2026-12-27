@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { command, project, authorize, certify } from "../engine/kernel.ts";
 import { act, createGame, legalActions, readPack, chooseBotAction, perspective, checkState } from "../engine/index.ts";
+import { definePack,actOn,askOwner,sequence } from "../engine/ruleset/pack.ts";
 import { identity } from "../standard/identity.ts";
 
 export function verifyContent(root,runner,work) {
@@ -39,6 +40,7 @@ export function verifyContent(root,runner,work) {
   assert.deepEqual(no.labels.slice(0,wait.labels.length),wait.labels);
   assert.deepEqual(execute({...example,pack:{...pack,rules:[...pack.rules].reverse(),labels:[]}}),yes);
 
+  verifyPostEffect(lean,save,path,rejected);
   // A real identity game, including the interrupted prefix and the answer.
   const mode={...identity(5),rulePack:data};
   let game=createGame(mode,1);
@@ -100,4 +102,40 @@ export function verifyContent(root,runner,work) {
   query.query.result++;
   rejected("audit-pack",table,"changed modifier result");
   console.log("Verified content, native execution, suspended choice, full identity replay and custom table journal.");
+}
+
+function verifyPostEffect(lean,save,path,rejected){
+  const hit=(point,id)=>({id,title:point,point,bindTo:"actor",body:actOn("announce")});
+  const take=n=>actOn({draw:{who:"owner",n}});
+  const pack=definePack([
+    {...hit("主动发动",730),body:sequence(actOn({mark:{n:730}}),actOn({loseHp:{who:"owner",n:1}}),
+      actOn({heal:{who:"owner",n:2}}),take(2))},
+    {...hit("获得牌后",731),requireAll:[{marked:{n:730}}],body:askOwner(take(1))},
+    hit("回复体力后",732),hit("体力流失后",733),
+  ]);
+  let g=createGame({...identity(5),rulePack:pack},1);
+  const trace={initial:project(g),moves:[]};
+  function step(a){
+    g=act(g,a);checkState(g);
+    trace.moves.push({action:command(a),next:project(g)});
+  }
+  while(g.prompt?.kind==="draft" || g.prompt?.kind==="pick")step(legalActions(g)[0]);
+  step(legalActions(g).find(a=>a.name==="rule#730"));
+  assert.equal(g.prompt.title,"获得牌后");
+  lean("prefix",save(path("nested-wait.ndjson"),trace));
+  step(legalActions(g)[0]);
+  lean("prefix",save(path("nested-resume.ndjson"),trace));
+  const breakTrace=(reason,fn)=>{
+    const bad=JSON.parse(JSON.stringify(trace));
+    const first=bad.moves.at(-2).next.journal,second=bad.moves.at(-1).next.journal;
+    const i=first.findIndex(o=>o.begin?.event.point==="获得牌后");
+    assert.ok(i>0);
+    fn(first[i].begin,second,first,i);
+    rejected("prefix",bad,reason);
+  };
+  breakTrace("extra cards before the reaction",x=>x.initial.people[x.event.actor].hand++);
+  breakTrace("redirect a reaction",x=>{x.event.actor=(x.event.actor+1)%5});
+  breakTrace("false amount",x=>x.event.amount++);
+  breakTrace("resume without the actual child view",(_,xs)=>{xs.filter(o=>o.output).at(-1).output.view.stock++});
+  breakTrace("duplicate post-effect window",(_,xs,ys,i)=>{ys.splice(i,0,ys[i])});
 }

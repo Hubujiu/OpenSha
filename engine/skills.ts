@@ -1,9 +1,10 @@
 import { drawCount } from "./ruleset/core.ts";
+import { rule } from "./vm.ts";
 import { deck, table, move, processCard, receive } from "./movement.ts";
 import { pip } from "./cards.ts";
 import type { CardId, Seat } from "./cards.ts";
 import type { Effect, Game, Option } from "./model.ts";
-import { assistants, canInstigate, seatOrder, has, lordTargets } from "./rules.ts";
+import { assistants, canInstigate, seatOrder, has, lordTargets, publicName, shownGeneral } from "./rules.ts";
 import { zoneOptions } from "./use.ts";
 import { detach, emit, pick, randomIndex, remove, takeTop, trace } from "./zones.ts";
 
@@ -11,7 +12,7 @@ const decline: Option = { label: "放弃", steps: [] };
 const discard = (actor: Seat, card: CardId): Effect => ({ kind: "discard", actor, card });
 const log = (actor: Seat, name: string): Effect => ({ kind: "logSkill", actor, name });
 const face = (g: Game, id: number) => pip(g.scenario.cards[id]) + " " + g.scenario.cards[id].name;
-const who = (g: Game, seat: Seat) => g.players[seat].general?.name ?? (seat + 1) + " 号";
+const who = (g: Game, seat: Seat) => publicName(g.players[seat]);
 
 export function skill(g: Game, actor: Seat, name: string) {
   const p = g.players[actor];
@@ -53,7 +54,7 @@ export function stars(g: Game, e: Extract<Effect, { kind: "stars" }>) {
   const { actor, top, bottom } = e;
   const remaining = [...e.remaining];
   if (!remaining.length && !top.length && !bottom.length) {
-    const n = Math.min(seatOrder(g, actor).length, 5);
+    const n = e.look ?? Math.min(seatOrder(g, actor).length, 5);
     for (let i = 0; i < n; i++) {
       const card = takeTop(g);
       if (card === null) break;
@@ -75,32 +76,41 @@ export function stars(g: Game, e: Extract<Effect, { kind: "stars" }>) {
     return;
   }
   const options: Option[] = [];
+  const total=remaining.length+top.length+bottom.length;
+  const fixed=e.keep==null?null:Math.min(total,e.keep);
   for (const id of remaining) {
     const rest = remaining.filter(x => x !== id);
-    options.push({ label: "顶 · " + face(g, id), priority: g.scenario.cards[id].name === "桃" ? 2 : 1,
+    if(fixed===null || rule("room",top.length,fixed))options.push({ label: "顶 · " + face(g, id), priority: g.scenario.cards[id].name === "桃" ? 2 : 1,
       steps: [{ ...e, remaining: rest, top: [...top, id] }] });
-    options.push({ label: "底 · " + face(g, id), steps: [{ ...e, remaining: rest, bottom: [...bottom, id] }] });
+    if(fixed===null || rule("room",bottom.length,total-fixed))options.push({ label: "底 · " + face(g, id), steps: [{ ...e, remaining: rest, bottom: [...bottom, id] }] });
   }
-  pick(g, actor, "观星 · 依次放置", options);
+  pick(g, actor, (e.title??"观星")+" · 依次放置", options);
 }
 
 export function afterDamage(g: Game, e: Extract<Effect, { kind: "afterDamage" }>) {
   const { actor, source, card, amount } = e;
-  trace(g, { point: "伤害后", actor, target: source, amount, card });
   const p = g.players[actor];
+  if(!e.reaction) {
+    trace(g, { point: "伤害后", actor, target: source, amount, card });
+    // Each prompt suspends the resolver. Re-evaluate the next reaction
+    // only after the previous choice (and all its consequences) settles.
+    for(const reaction of ["刚烈","反馈","遗计","奸雄"] as const)
+      if(has(p,reaction))g.stack.push({...e,reaction});
+    return;
+  }
   if (p.life !== "alive") return;
   const costs = (e.materials ?? (card == null ? [] : [card])).filter(id => g.resolving.includes(id));
-  if (has(p, "奸雄") && costs.length) {
+  if (e.reaction==="奸雄" && costs.length) {
     pick(g, actor, "奸雄", [{ label: "获得" + costs.map(id => face(g,id)).join("、"), priority: 1,
       steps: [log(actor, "奸雄"), ...costs.map((card): Effect => ({ kind: "gain", actor, card }))] }, decline]);
   }
-  if (has(p, "遗计")) g.stack.push({ kind: "bequeath", actor, left: amount });
+  if (e.reaction==="遗计") g.stack.push({ kind: "bequeath", actor, left: amount });
   if (source === null || g.players[source].life === "dead") return;
-  if (has(p, "反馈")) {
+  if (e.reaction==="反馈") {
     const options = zoneOptions(g, actor, source, true, false);
     if (options.length) pick(g, actor, "反馈", [...options, decline]);
   }
-  if (has(p, "刚烈")) {
+  if (e.reaction==="刚烈") {
     pick(g, actor, "刚烈", [{ label: "判定", priority: 1,
       steps: [log(actor, "刚烈"), { kind: "judgeStart", judge: { actor, reason: "刚烈", source } }] }, decline]);
   }
@@ -190,7 +200,7 @@ export function selectSkill(g: Game, e: Extract<Effect, { kind: "selectSkill" }>
       if (t === p && name !== "青囊" && name !== "木牛流马") continue;
       if (name === "木牛流马" && t !== p && t.equipment.treasure != null) continue;
       if ((name === "青囊" || name === "结姻") && t.hp >= t.maxHp) continue;
-      if ((name === "结姻" || name === "离间") && t.general?.gender !== "男") continue;
+      if ((name === "结姻" || name === "离间") && shownGeneral(t)?.gender !== "男") continue;
       if (name === "离间" && !(targets.length ? canInstigate(g, actor, targets[0], t.seat)
         : g.players.some(b => canInstigate(g, actor, t.seat, b.seat)))) continue;
       options.push({ label: t === p ? "自己" : who(g, t.seat), target: t.seat, priority: t === p ? 5 : 2,
@@ -200,13 +210,16 @@ export function selectSkill(g: Game, e: Extract<Effect, { kind: "selectSkill" }>
   if (cards.length >= min && targets.length === seats) {
     const target = targets[0];
     const steps: Effect[] = [log(actor, name)];
-    if (name !== "苦肉") steps.push({ kind: "flag", name });
+    if (name !== "苦肉" && name!=="仁德") steps.push({ kind: "flag", name });
     if (name === "苦肉") steps.push({ kind: "loseHp", target: actor, amount: 1 }, { kind: "draw", actor, count: 2 });
     else if (name === "木牛流马") steps.push({ kind: "store", actor, card: cards[0], target });
     else if (name === "反间") steps.push({ kind: "guess", actor, target });
     else if (name === "仁德") {
       steps.push({ kind: "gift", actor, target, cards });
-      if (cards.length >= 2) steps.push({ kind: "heal", actor, amount: 1 });
+      const sent=g.turn.flags.includes("仁德·二")?2:g.turn.flags.includes("仁德·一")?1:0;
+      if(rule("cross",sent,cards.length,2))
+        steps.push({kind:"flag",name:"仁德·二"},{ kind: "heal", actor, amount: 1 });
+      else if(!sent)steps.push({kind:"flag",name:"仁德·一"});
     } else {
       steps.push(...cards.map(c => discard(actor, c)));
       if (name === "制衡") steps.push({ kind: "draw", actor, count: cards.length });

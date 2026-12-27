@@ -35,7 +35,7 @@ theorem remaining_positive {s : Frame} {turn : Nat} (h : s.Safe) (pending : Clos
 theorem forced {s t : Frame} {n : Nat} {hand : List Nat}
     (ok : t.Safe) (req : Force s t n hand) :
     ClosingAt s.turn t ∧ remaining t = n := by
-  obtain ⟨same,d,_,_,_,amount⟩ := req
+  obtain ⟨same,d,_,_,_,_,amount⟩ := req
   exact ⟨⟨same,.inr d⟩,by simp [remaining,(discard_count ok d).1,amount]⟩
 
 /-- Upper bound on accepted decisions *after* end-play, before the turn

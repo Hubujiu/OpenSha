@@ -66,6 +66,24 @@ def shapeArgs (s : Frame) (p : Person) (c : Command) : List Int :=
 
 def living (s : Frame) : List Nat :=
   (List.range s.people.length).filter (fun i => (s.people[i]?.map Person.alive).getD false)
+/-- A consumed item loses both its printed value and all passive
+bindings for the target query. Hand costs do not remove unrelated items. -/
+def afterPayment (s : Frame) (a : Nat) (p : Person) (paid : List Nat) : Ruleset.View :=
+  let v := s.rulesView
+  let remaining := (p.equipment.filter (fun id => !paid.contains id)).map Deck.face
+  match v.people[a]? with
+  | none => v
+  | some seat => {v with people := v.people.set a {seat with equipment := remaining}}
+
+def reach (s : Frame) (a : Nat) (p : Person) (paid : List Nat) : Int :=
+  let base : Int := max 1 (Deck.weapon (weapon p paid))
+  let e := Ruleset.Signal.mk "@reach" a none "" "" base.toNat none
+  Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length)
+    (afterPayment s a p paid) e ⟨1,65535⟩ base
+
+theorem reach_positive (s : Frame) (a : Nat) (p : Person) (paid : List Nat) :
+    1 ≤ reach s a p paid := Ruleset.Modifiers.distance_positive _ _ _ _ _ (by decide) _
+
 def distance (s : Frame) (a t : Nat) (p q : Person) (paid : List Nat) : Int :=
   let seats := living s
   let i := seats.idxOf a
@@ -75,7 +93,7 @@ def distance (s : Frame) (a t : Nat) (p q : Person) (paid : List Nat) : Int :=
   let base := Rules.distance.eval [gap,seats.length - gap,bit (q.slots.contains "defensive"),
     bit horse]
   let e := Ruleset.Signal.mk "@distance" a (some t) "" "" base.toNat none
-  Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length) s.rulesView e ⟨1,65535⟩ base
+  Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length) (afterPayment s a p paid) e ⟨1,65535⟩ base
 
 def remaining (s : Frame) (t : Nat) (q : Person) (c : Command) :=
   (q.hand.filter (fun id => s.actor != t || !c.costs.contains id)).length
@@ -89,7 +107,7 @@ def targetArgs (s : Frame) (c : Command) (k a t : Nat) (p q : Person) : List Int
   let hand := remaining s t q c
   [k,bit (a == t),hand,q.hand.length + q.equipment.length + q.delays.length,
    bit (q.slots.contains "weapon"),bit (has q "空城" && hand == 0),bit (has q "谦逊"),
-   bit (has p "奇才"),distance s a t p q paid,max 1 (Deck.weapon (weapon p paid)),bit (duplicate q k)]
+   bit (has p "奇才"),distance s a t p q paid,reach s a p paid,bit (duplicate q k)]
 
 def allows (s : Frame) (c : Command) (k a t : Nat) : Bool :=
   match s.people[a]?, s.people[t]? with

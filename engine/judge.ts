@@ -3,8 +3,13 @@ import { isBlack, matches, pip } from "./cards.ts";
 import type { CardId, Seat } from "./cards.ts";
 import type { Effect, Game, Judge, Option, Use } from "./model.ts";
 import { seatOrder, has } from "./rules.ts";
+import { salute } from "./abilities/economy.ts";
+import { dispatch } from "./triggers.ts";
 import { def, detach, emit, pick, remove, takeTop, trace } from "./zones.ts";
 import { rule } from "./vm.ts";
+import { eligible,printed } from "./abilities/filters.ts";
+import { healOne } from "./abilities/jobs.ts";
+import { lightning } from "./abilities/reactions.ts";
 
 /** A delayed trick stays in the judging zone until its owner's judgement
  * phase. The trick and the revealed judgement card are different objects. */
@@ -22,11 +27,13 @@ export function transfer(g: Game, use: Use) {
   const e = def(g, use).effect;
   if (e.kind !== "delay" || !e.lightning) return;
   const next = seatOrder(g, use.target! + 1).find(i => i !== use.target &&
+    (!g.scenario.training || eligible(g,use,def(g,use),i)) &&
     !g.players[i].delays.some(d => def(g, d).name === def(g, use).name));
   if (next === undefined) return;
   remove(g.resolving, use.card);
   move(g,use.card,table,delay(next));
   g.players[next].delays.push({ source: use.actor, card: use.card, as: use.as });
+  dispatch(g,{point:"置入判定区后",actor:next,target:use.actor,card:use.card,as:use.as});
 }
 
 export function startJudge(g: Game, judge: Judge) {
@@ -77,7 +84,7 @@ export function swapJudge(g: Game, e: Extract<Effect, { kind: "swapJudge" }>) {
 
 export function judgeResult(g: Game, judge: Judge, revealed: CardId) {
   const { actor, reason, use, attack } = judge;
-  const card = g.scenario.cards[revealed];
+  const card = g.scenario.training ? printed(g,g.players[actor],revealed) : g.scenario.cards[revealed];
   const red = !isBlack(card);
   const after: Effect[] = [];
   if (use) {
@@ -95,17 +102,24 @@ export function judgeResult(g: Game, judge: Judge, revealed: CardId) {
     emit(g, { type: "judge", actor, card: revealed, name: reason });
     if (reason === "八卦阵" && attack) {
       if (!red) after.push({ kind: "evade", attack });
-      else if ((attack.needed ?? 1) > 1) after.push({ ...attack, needed: 1, helpOffered: false });
+      else if ((attack.needed ?? 1) > 1) after.push({ ...attack, needed: attack.needed!-1, helpOffered: false });
       else after.push({ kind: "miss", attack });
     }
     if (judge.assist) after.push(red ? { kind: "helped", request: judge.assist.request } : judge.assist);
     if (reason === "铁骑" && attack) after.push(red ? { kind: "hit", attack } : attack);
+    if(reason==="暴虐" && judge.source!=null && card.suit==="♠")after.push(healOne(judge.source));
+    if(reason==="雷击" && judge.source!=null && !red){
+      if(card.suit==="♣")after.push(healOne(judge.source));
+      after.push({kind:"damage",source:judge.source,target:actor,damage:card.suit==="♠"?2:1,nature:"thunder",spread:true});
+    }
     if (reason === "洛神" && !red) after.push({ kind: "skill", actor, name: "洛神" });
     if (reason === "刚烈" && card.suit !== "♥" && judge.source != null) {
       after.push({ kind: "retaliate", actor, target: judge.source });
     }
   }
   g.stack.push(...after.reverse(), { kind: "settle", card: revealed });
+  if(g.scenario.training && reason==="八卦阵" && red)lightning(g,g.players[actor]);
+  if(g.scenario.training && !red)salute(g,actor);
   if (reason === "洛神" && !red) g.stack.push({ kind: "gain", actor, card: revealed });
   trace(g, { point: "判定牌生效后", actor, card: revealed });
   if (has(g.players[actor], "天妒")) {

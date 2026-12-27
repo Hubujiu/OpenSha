@@ -1,4 +1,10 @@
+import type { Invasion } from "./abilities/invasion.ts";
+import type { Payment } from "./abilities/payment.ts";
+import type { Economy } from "./abilities/economy.ts";
 import type { BusFrame } from "./triggers.ts";
+import type { TraitJob } from "./traits.ts";
+import type { ContestState, ContestEffect } from "./contest/types.ts";
+import type { TalentJob } from "./abilities/jobs.ts";
 import type { Key, Observation, Pack } from "./ruleset/language.ts";
 import type { Edit } from "./status.ts";
 import type { CardId, General, Nature, Role, Scenario, Seat, Slot, Suit, Team } from "./cards.ts";
@@ -7,6 +13,7 @@ import type { Transfer } from "./movement.ts";
 import type { Delta } from "./health.ts";
 
 import { phases, useTimings } from "./generated.ts";
+import type { ruleTimings } from "./generated.ts";
 export { phases, useTimings };
 export type Phase = typeof phases[number];
 export const phaseName: Record<Phase, string> = {
@@ -19,6 +26,9 @@ export interface Player {
   team: Team;
   role?: Role;
   general?: General;
+  partner?: General;
+  concealed?: boolean;
+  spent?: readonly string[];
   hp: number;
   maxHp: number;
   life: "alive" | "dying" | "dead";
@@ -38,6 +48,7 @@ export interface Turn {
   seat: Seat;
   phase: Phase;
   skipped: Phase[];
+  compulsory?: number;
   attacks: number;
   wine: boolean;
   drank: boolean;
@@ -57,15 +68,19 @@ export interface Use {
   rescuing?: boolean;
   materials?: CardId[];
   checkedRedirect?: boolean;
+  guarded?:boolean;
+  checkedBow?:boolean;
+  unanswerable?:boolean;
+  chosen?:Seat[];
   checkedWeapon?: boolean;
+  empowered?: boolean;
 }
 
-export type Timing = typeof useTimings[number] | "判定牌生效前" | "判定牌生效后" |
-  "伤害前" | "扣减体力后" | "伤害后" | "濒死" | "死亡" | "离开装备区后" | "失去最后手牌后" | "卡牌效果" | "主动发动" | Phase;
+export type Timing = typeof ruleTimings[number];
 export type Trace = { point: Timing; actor: Seat; target?: Seat | null; card?: CardId; as?: string;
   amount?: number; nature?: Nature };
-export type Option = { label: string; card?: CardId; target?: Seat; priority?: number; steps: Effect[] };
-export type Judge = { actor: Seat; reason: "delay" | "八卦阵" | "洛神" | "铁骑" | "刚烈";
+export type Option = { label: string; card?: CardId; target?: Seat; cell?:number; priority?: number; steps: Effect[] };
+export type Judge = { actor: Seat; reason: "delay" | "八卦阵" | "洛神" | "铁骑" | "刚烈" | "暴虐" | "雷击";
   use?: Use; attack?: Attack; source?: Seat; assist?: Assist };
 export type Attack = { kind: "attack"; source: Seat; target: Seat; card: CardId; damage: number; nature: Nature;
   ignoreArmor?: boolean; needed?: number; helpOffered?: boolean; as?: string; materials?: CardId[] };
@@ -103,6 +118,10 @@ export type Response = Exclude<Prompt, { kind: "play" | "discard" | "draft" | "p
 export type Reply = Extract<Action, { type: "respond" }>;
 
 export type Effect =
+  | Economy | Payment | Invasion
+  | TalentJob
+  | ContestEffect
+  | TraitJob
   | { kind: "resolveReply"; prompt: Response; reply: Reply }
   | { kind:"bus"; frame:BusFrame }
   | { kind:"targetCheck"; use:Use }
@@ -122,6 +141,7 @@ export type Effect =
   | { kind: "transfer"; use: Use }
   | { kind: "time"; point: Timing; use: Use }
   | { kind: "launch"; use: Use }
+  | { kind: "commitPlay"; use: Use }
   | { kind: "request"; request: Request; seats: Seat[] }
   | { kind: "helped"; request: Request }
   | Assist
@@ -137,8 +157,10 @@ export type Effect =
   | { kind: "skill"; actor: Seat; name: string }
   | { kind: "logSkill"; actor: Seat; name: string }
   | { kind: "flag"; name: string }
-  | { kind: "afterDamage"; actor: Seat; source: Seat | null; amount: number; card?: CardId; materials?: CardId[] }
-  | { kind: "stars"; actor: Seat; remaining: CardId[]; top: CardId[]; bottom: CardId[] }
+  | { kind: "afterDamage"; actor: Seat; source: Seat | null; amount: number; card?: CardId; materials?: CardId[];
+      reaction?: "奸雄" | "遗计" | "反馈" | "刚烈" }
+  | { kind: "stars"; actor: Seat; remaining: CardId[]; top: CardId[]; bottom: CardId[];
+      look?: number; keep?: number; title?: string }
   | { kind: "bequeath"; actor: Seat; left: number; ids?: CardId[] }
   | { kind: "selectSkill"; name: string; actor: Seat; cards: CardId[]; targets: Seat[] }
   | { kind: "gift"; actor: Seat; target: Seat; cards: CardId[] }
@@ -159,14 +181,14 @@ export type Effect =
   | Attack
   | { kind: "duel"; source: Seat; target: Seat; needed?: number; invasion?: boolean; card?: CardId }
   | DamageEffect
-  | { kind: "applyDamage"; hit: DamageEffect }
+  | { kind: "applyDamage"; hit: DamageEffect; accepted?: boolean }
   | { kind: "loseHp" | "loseMaxHp"; target: Seat; amount: number }
   | { kind: "extraTurn"; target: Seat }
   | { kind: "rescue"; source: Seat | null; target: Seat; seats: Seat[] };
 
 export type DamageEffect = {
   kind: "damage"; source: Seat | null; target: Seat; damage: number; nature: Nature;
-  spread: boolean; propagated?: boolean; ignoreArmor?: boolean; card?: CardId; materials?: CardId[];
+  spread: boolean; propagated?: boolean; ignoreArmor?: boolean; card?: CardId; materials?: CardId[]; slash?: boolean; invasion?: boolean;
 };
 
 export type EventData =
@@ -190,8 +212,10 @@ export type GameEvent = EventData & { seq: number; turn: number };
 export interface Game {
   seed: number;
   scenario: Scenario;
+  contest?:ContestState;
   readonly rules: Pack;
   ruleMarks: Key[];
+  notifiedRound?:number;
   journal: Observation[];
   rng: number;
   revision: number;
@@ -205,7 +229,7 @@ export interface Game {
   ticks: Tick[];
   deaths: {victim:Seat; credit:Seat | null; start:number; stop:number}[];
   first: Seat;
-  draft: { pool: General[][]; order: Seat[] } | null;
+  draft: { pool: General[][]; order: Seat[]; shared?: General[] } | null;
   extraTurns: Seat[];
   turn: Turn;
   drawPile: CardId[];

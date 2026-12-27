@@ -1,0 +1,78 @@
+import { test,expect } from "nsh/test";
+import { newMatch,submit,restore,encode } from "../engine/match.ts";
+import { legalActions,distances } from "../engine/rules.ts";
+import { saveIdentity,scenarioId } from "../engine/ruleset/pack.ts";
+import { identity } from "../standard/identity.ts";
+import { contest } from "../standard/contest.ts";
+import { automatic } from "../ui/session.ts";
+import { equip,hero,setup } from "./position.ts";
+
+test("v3 persists reconstructed commands and reads existing v1/v2 archives",()=>{
+  const cfg=identity(6);
+  const open=newMatch(cfg,93);
+  const action=legalActions(open.state)[0];
+  const m=submit(open,action);
+  const text=encode(m);
+  action.actor=100;
+  expect(encode(m)).toBe(text);
+  expect(restore(cfg,text)).toEqual(m);
+  const old={version:2,seed:93,scenario:cfg.id,rules:scenarioId(cfg,m.state.rules),moves:m.moves};
+  expect(text.length).toBeLessThan(JSON.stringify(old).length*.6);
+  expect(restore(cfg,JSON.stringify(old))).toEqual(m);
+  expect(restore(cfg,JSON.stringify({...old,version:1,rules:null}))).toEqual(m);
+  for(const row of [[0,0,4], [0,0,1], [0,0,99],null,[...JSON.parse(text).moves[0],42]]){
+    expect(()=>restore(cfg,JSON.stringify({...JSON.parse(text),moves:[row]}))).toThrow();
+  }
+});
+
+test("same-id edited cards and shallowly frozen options cannot reuse a cached save key",()=>{
+  const s=identity(5);
+  const seats=s.seats.map(p=>({...p}));
+  const cfg=Object.freeze({...s,seats});
+  const m=newMatch(cfg,7);
+  const save=encode(m);
+  const copy={...cfg,cards:cfg.cards.map(c=>({...c}))};
+  expect(saveIdentity(copy,m.state.rules)).toBe(saveIdentity(s,m.state.rules));
+  copy.cards[0].rank=copy.cards[0].rank===1?2:1;
+  expect(()=>restore(copy,save)).toThrow();
+  seats[0].maxHp++;
+  expect(()=>restore(cfg,save)).toThrow();
+  expect(()=>restore({...s,baseRange:2},save)).toThrow();
+});
+
+test("one distance enumeration distinguishes paid horses, marks and live seats",()=>{
+  const g=setup([[]]);
+  equip(g,0,"赤兔");
+  const measure=distances(g);
+  expect(measure(0,2)).toBe(1);
+  expect(measure(0,2,g.players[0].equipment.offensive)).toBe(2);
+  expect(measure(0,2)).toBe(1);
+  hero(g,0,"马超");
+  expect(distances(g)(0,2,g.players[0].equipment.offensive)).toBe(1);
+  g.players[1].life="dead";
+  expect(distances(g)(0,1)).toBe(Infinity);
+  expect(distances(g)(1,1)).toBe(Infinity);
+});
+
+test("sealed command pages survive forks, page boundaries and a mid-response cold restore",()=>{
+  const s=contest("streak");
+  let m=newMatch(s,158);
+  for(let i=0;i<140;i++){
+    const backup=encode(m);
+    expect(backup).toBe(encode({state:m.state,moves:m.moves}));
+    expect(Object.isFrozen(m.moves)).toBe(true);
+    if(i>0)expect(Object.isFrozen(m.moves[i-1])).toBe(true);
+    if(i===31 || i===32 || i===64 || i===99) {
+      const other=submit(m,legalActions(m.state).at(-1)!);
+      expect(encode(other)).toBe(encode({state:other.state,moves:other.moves}));
+      const next=restore(s,backup);
+      expect(encode(next)).toBe(backup);
+      expect(encode(automatic(next))).toBe(encode(automatic(m)));
+    }
+    const before=m;
+    m=automatic(m);
+    expect(encode(before)).toBe(backup);
+    expect(m.moves.length).toBe(i+1);
+  }
+  expect(restore(s,encode(m))).toEqual(m);
+});

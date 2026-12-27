@@ -1,4 +1,5 @@
 import { isInstalled } from "./pack.ts";
+import { openingDraw } from "../contest/events.ts";
 import { rule } from "../vm.ts";
 import type { Game, Trace } from "../model.ts";
 import type { Binding, Guard, Key, Library, PublicSeat, Query, Rule, Signal, View, Who } from "./language.ts";
@@ -6,9 +7,9 @@ import type { Binding, Guard, Key, Library, PublicSeat, Query, Rule, Signal, Vie
 export const sameKey = (a:Key,b:Key) => a.id === b.id && a.owner === b.owner;
 export function snapshot(g:Game): View {
   const people = g.players.map((p):PublicSeat => ({
-    alive:p.life !== "dead", hp:p.hp, cap:p.maxHp, hand:p.hand.length, general:p.general?.name ?? "",
+    alive:p.life !== "dead", hp:p.hp, cap:p.maxHp, hand:p.hand.length, general:p.concealed?"":p.general?.name ?? "",
     equipment:Object.values(p.equipment).map(id=>g.scenario.cards[id].name),
-    linked:p.linked, faceDown:p.faceDown,
+    linked:p.linked, faceDown:p.faceDown, partner:p.concealed?"":p.partner?.name??"",
   }));
   return {people,anchor:g.turn.seat,turn:g.turn.number,extra:g.turn.extra,marks:[...g.ruleMarks],stopped:g.result !== null,
     stock:g.drawPile.length+g.discardPile.length,processing:[...g.resolving],extras:[...g.extraTurns].reverse()};
@@ -34,7 +35,10 @@ export function eligible(v:View,k:Key) { return !v.stopped && !!v.people[k.owner
 function binding(v:View,e:Signal,k:Key,w:Binding) {
   if (w === "every") return true;
   if (typeof w === "string" || "seat" in w) return k.owner === resolve(v,e,k,w);
-  if ("general" in w) return v.people[k.owner].general === w.general.name;
+  if ("general" in w) {
+    const p=v.people[k.owner];
+    return p.general===w.general.name || !!p.partner && p.partner===w.general.name;
+  }
   if ("equipment" in w) return v.people[k.owner].equipment.includes(w.equipment.name);
   return k.owner === e.actor && e.name === w.card.name;
 }
@@ -45,10 +49,12 @@ export function testGuard(v:View,e:Signal,k:Key,g:Guard):boolean {
   if ("family" in g) return e.family === g.family.name;
   if ("turnIs" in g) return v.turn === g.turnIs.n;
   if ("amountAtLeast" in g) return e.amount >= g.amountAtLeast.n;
+  if ("unmarked" in g) return !v.marks.some(m=>m.owner === k.owner && m.id === g.unmarked.n);
   if ("marked" in g) return v.marks.some(m=>m.owner === k.owner && m.id === g.marked.n);
   const subject:{who:Who} = Object.values(g)[0];
   const s = resolve(v,e,k,subject.who);
   if (s == null) return false;
+  if ("takesPart" in g) return e.actor === s || e.target === s;
   if ("isActor" in g) return e.actor === s;
   if ("isTarget" in g) return e.target === s;
   if ("isTurn" in g) return v.anchor === s;
@@ -160,6 +166,17 @@ export function modify(book:Library,v:View,e:Signal,lo:number,hi:number) {
 export function queryEvent(point:Query,actor:number,target:number|null,amount:number):Signal {
   return {point,actor,target,name:"",family:"",amount,card:null};
 }
+/** Remove consumed equipment before collecting either its binding or
+ * a guard about it. Do not mutate a view shared by other candidates. */
+export function afterPayment(v:View,seat:number,equipment:string[]):View {
+  const people=v.people.slice();
+  people[seat]={...v.people[seat],equipment};
+  return {...v,people};
+}
+
+export function statQuery(book:Library,view:View,point:"@reach"|"@handLimit",seat:number,base:number) {
+  return modify(book,view,queryEvent(point,seat,null,base),1,65535).result;
+}
 export function distanceQuery(book:Library,view:View,from:number,to:number,base:number) {
   return modify(book,view,queryEvent("@distance",from,to,base),1,65535).result;
 }
@@ -174,7 +191,7 @@ export function resolveQuery(g:Game,event:Signal,lo:number,hi:number) {
 }
 
 export function drawCount(g:Game) {
-  return resolveQuery(g,queryEvent("@drawCount",g.turn.seat,null,g.scenario.drawCount),0,g.scenario.cards.length);
+  return resolveQuery(g,queryEvent("@drawCount",g.turn.seat,null,openingDraw(g)),0,g.scenario.cards.length);
 }
 
 

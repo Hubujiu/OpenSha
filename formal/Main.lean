@@ -47,6 +47,25 @@ def validateFile (path : System.FilePath) (complete : Bool) : IO Unit := do
 def jsonFile (path : System.FilePath) : IO Json := do
   IO.ofExcept (Json.parse (← IO.FS.readFile path))
 
+def replayFile {α : Type} [FromJson α] (path : System.FilePath) (label : String)
+    (check : α → Bool) (count : α → Nat) : IO Unit := do
+  let h ← IO.FS.Handle.mk path .read
+  let mut games := 0
+  let mut steps := 0
+  repeat
+    let line ← h.getLine
+    if line.isEmpty then break
+    let r : α ← IO.ofExcept (fromJson? (← IO.ofExcept (Json.parse line)))
+    unless check r do
+      throw (IO.userError s!"{label} rejected at game {games+1}")
+    games := games+1
+    steps := steps+count r
+  if games == 0 then throw (IO.userError s!"no {label} traces")
+  IO.println s!"Lean accepted {games} {label} records, {steps} submitted moves."
+
+def contestFile (path : System.FilePath) (complete : Bool) :=
+  replayFile path "contest" (fun r => Contest.Replay.verify r complete) (·.steps.length)
+
 def main (args : List String) : IO UInt32 := do
   try
     match args with
@@ -54,6 +73,10 @@ def main (args : List String) : IO UInt32 := do
     | ["samples",path] => IO.FS.writeFile path (toJson samples).compress
     | ["verify",path] => validateFile path true
     | ["prefix",path] => validateFile path false
+    | ["contest",path] => contestFile path true
+    | ["contest-prefix",path] => contestFile path false
+    | ["subscriptions",path] => replayFile path "subscription" Ruleset.Subscription.verify (·.cases.length)
+    | ["laboratory",path] => replayFile path "laboratory" Laboratory.verify (·.steps.length)
     | ["check-pack",path] =>
       let json ← jsonFile path
       let pack : Ruleset.Pack ← IO.ofExcept (fromJson? json)
@@ -67,7 +90,7 @@ def main (args : List String) : IO UInt32 := do
       let r : Ruleset.Request ← IO.ofExcept (fromJson? (← jsonFile path))
       let result ← IO.ofExcept (Ruleset.inspectRequest r)
       IO.println (toJson result).compress
-    | _ => throw (IO.userError "usage: rules (generate|samples|verify|prefix|check-pack|run-pack|audit-pack) FILE")
+    | _ => throw (IO.userError "usage: rules (generate|samples|verify|prefix|contest|contest-prefix|laboratory|subscriptions|check-pack|run-pack|audit-pack) FILE")
     return 0
   catch err =>
     IO.eprintln s!"OpenSha: {err}"

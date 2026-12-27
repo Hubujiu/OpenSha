@@ -1,0 +1,156 @@
+import OpenSha.Logic
+import OpenSha.Roster
+
+/-! Integer contracts used by the live skill resolver. The extra names
+are fixture bindings only. They never extend the game's portrait roster. -/
+namespace OpenSha.Traits
+open Expr
+
+def trials : List Roster.Hero := [
+  ⟨"乐进","魏","男",4,["骁果"]⟩,
+  ⟨"李典","魏","男",3,["恂恂","忘隙"]⟩,
+  ⟨"甘夫人","蜀","女",3,["淑慎","神智"]⟩,
+  ⟨"潘凤","群","男",4,["狂斧"]⟩,
+  ⟨"华雄","群","男",6,["耀武"]⟩,
+  ⟨"公孙瓒","群","男",4,["义从"]⟩,
+  ⟨"伊籍","蜀","男",3,["机捷","急援"]⟩,
+  ⟨"袁术","群","男",4,["妄尊","同疾"]⟩]
+
+theorem distinct : ((Roster.roster ++ trials).map Roster.Hero.name).Nodup := by decide
+theorem standard_bindings : ((Roster.roster ++ trials).flatMap Roster.Hero.skills).length = 52 := by decide
+
+/-- A reward is spent as soon as a running sum crosses a threshold, even
+if the owner was healthy or donated to a different player last time. -/
+def cross : Test := .lt (arg 0) (arg 2) ⋏ .le (arg 2) (arg 0 + arg 1)
+theorem cross_iff (before amount threshold : Int) :
+    cross.code.eval [before,amount,threshold] = 1 ↔
+      before < threshold ∧ threshold ≤ before + amount := by
+  rw [Test.correct]
+  rfl
+
+theorem cross_once (before first more second k : Nat)
+    (h : cross.code.eval [before,first,k] = 1) :
+    cross.code.eval [before+first+more,second,k] ≠ 1 := by
+  rw [cross_iff] at h
+  intro twice
+  rw [cross_iff] at twice
+  omega
+
+theorem split_gifts (before x y k : Nat) :
+    cross.code.eval [before,x+y,k] = 1 ↔
+    cross.code.eval [before,x,k] = 1 ∨ cross.code.eval [before+x,y,k] = 1 := by
+  simp only [cross_iff]
+  omega
+
+/-- Two sides of a constrained reorder. The first argument is the number
+already placed on one side, the second is that side's quota. -/
+def room : Test := .lt (arg 0) (arg 1)
+theorem room_iff (placed quota : Nat) :
+    room.code.eval [placed,quota] = 1 ↔ placed + 1 ≤ quota := by
+  rw [Test.correct]
+  change (placed:Int) < quota ↔ _
+  omega
+theorem balanced_order (top bottom : Nat) (complete : top + bottom = 4)
+    (t : top ≤ 2) (b : bottom ≤ 2) : top = 2 ∧ bottom = 2 := by omega
+
+def sacrifice : Test := .lt 0 (arg 0) ⋏ .le (arg 1) (arg 0)
+theorem sacrifice_iff (hand hp : Int) :
+    sacrifice.code.eval [hand,hp] = 1 ↔ hand > 0 ∧ hp ≤ hand := by
+  rw [Test.correct]; rfl
+
+def relief := Expr.ite (eq (arg 0) 0) 2 1
+theorem relief_exact (hand : Nat) :
+    relief.eval [hand] = if hand = 0 then 2 else 1 := by
+  simp [relief, Expr.eq, Expr.eval, Bin.run]
+  split <;> split <;> omega
+
+def tribute := Expr.ite (lt (arg 0) (arg 1)) (Expr.ite (eq (arg 2) 1) 2 1) 0
+theorem tribute_exact (owner active leader : Int) :
+    tribute.eval [owner,active,leader] =
+      if owner < active then if leader = 1 then 2 else 1 else 0 := by
+  simp [tribute,Expr.eq,Expr.lt,Expr.eval,Bin.run]
+  repeat' first | split | rfl | contradiction
+
+def redirect : Test := .neg (.eq (arg 0) (arg 1)) ⋏ .neg (.eq (arg 0) (arg 2)) ⋏
+  .eq (arg 3) 0 ⋏ .le (arg 4) (arg 5)
+theorem redirect_iff (guard source victim targeted distance reach : Int) :
+    redirect.code.eval [guard,source,victim,targeted,distance,reach] = 1 ↔
+      guard ≠ source ∧ guard ≠ victim ∧ targeted = 0 ∧ distance ≤ reach := by
+  rw [Test.correct]; rfl
+
+/-- The same refill covers hand targets and vital caps. Empty supply is
+handled separately by the engine's transfer operation. -/
+def refill := hi 0 (lo (arg 0) (arg 1) - arg 2)
+theorem refill_correct (limit cap count : Int) :
+    count + refill.eval [limit,cap,count] = max count (min limit cap) := by
+  change count + max 0 (min limit cap - count) = _
+  omega
+theorem refill_once (limit cap count : Int) :
+    refill.eval [limit,cap,count + refill.eval [limit,cap,count]] = 0 := by
+  rw [refill_correct]
+  change max 0 (min limit cap - max count (min limit cap)) = 0
+  omega
+
+def canRescue : Test := .eq (arg 0) 0 ⋎ .eq (arg 1) (arg 2) ⋎ .eq (arg 1) (arg 3)
+theorem rescue_window (exclusive rescuer active victim : Int) :
+    canRescue.code.eval [exclusive,rescuer,active,victim] = 1 ↔
+      exclusive = 0 ∨ rescuer = active ∨ rescuer = victim := by
+  rw [Test.correct]
+  rfl
+
+def clanLimit := hi 0 (arg 0 + arg 1 + arg 1 - arg 2)
+theorem clan_limit (hp count penalty : Int) :
+    clanLimit.eval [hp,count,penalty] = max 0 (hp + 2*count - penalty) := by
+  change max 0 (hp + count + count - penalty) = _
+  omega
+
+def maySpend : Test := .lt 0 (arg 1) ⋏ .le (arg 1) (arg 0) ⋏ .eq (arg 2) 0
+theorem spend_iff (stock cost used : Int) :
+    maySpend.code.eval [stock,cost,used] = 1 ↔ 0 < cost ∧ cost ≤ stock ∧ used = 0 := by
+  rw [Test.correct]
+  rfl
+
+def pairs : Test := .neg (.eq (arg 0) (arg 1)) ⋏ .eq (arg 2) (arg 3)
+theorem pair_iff (first second left right : Int) :
+    pairs.code.eval [first,second,left,right] = 1 ↔ first ≠ second ∧ left = right := by
+  rw [Test.correct]
+  rfl
+
+def contestWin : Test := .lt (arg 1) (arg 0)
+theorem rank_exclusive (a b : Int) :
+    contestWin.code.eval [a,b] = 1 → contestWin.code.eval [b,a] ≠ 1 := by
+  rw [Test.correct, ne_eq, Test.correct]
+  change b < a → ¬ a < b
+  omega
+
+/-- The one-sided cost paid before exchanging two hands. -/
+def exchangeCost := hi (arg 0 - arg 1) (arg 1 - arg 0)
+theorem exchange_exact (a b : Int) :
+    exchangeCost.eval [a,b] = max a b - min a b := by
+  change max (a-b) (b-a) = _
+  omega
+
+theorem exchange_free (a b : Int) : exchangeCost.eval [a,b] = 0 ↔ a = b := by
+  rw [exchange_exact]; omega
+
+theorem exchange_conserves {α : Type} (a b : List α) :
+    (b ++ a).Perm (a ++ b) := List.perm_append_comm
+
+/-- Relate a host-supplied quotient to the available cards without
+adding host arithmetic or integer division to the expression VM. -/
+def halfShare : Test := .lt 5 (arg 0) ⋏ .le (arg 1 + arg 1) (arg 0) ⋏
+  .lt (arg 0) (arg 1 + arg 1 + 2)
+theorem half_exact (n share : Nat) :
+    halfShare.code.eval [n,share] = 1 ↔ 5 < n ∧ share = n / 2 := by
+  rw [Test.correct]
+  change 5 < (n:Int) ∧ (share:Int) + share ≤ n ∧ (n:Int) < (share:Int) + share + 2 ↔ _
+  omega
+
+def levy : Test := .lt 3 (arg 0) ⋎ .lt 0 (arg 1)
+theorem levy_threshold (dealt deaths : Nat) :
+    levy.code.eval [dealt,deaths] = 1 ↔ 4 ≤ dealt ∨ deaths ≠ 0 := by
+  rw [Test.correct]
+  change 3 < (dealt:Int) ∨ 0 < (deaths:Int) ↔ _
+  omega
+
+end OpenSha.Traits

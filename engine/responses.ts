@@ -1,3 +1,5 @@
+import { dealer } from "./abilities/invasion.ts";
+import { dispatch } from "./triggers.ts";
 import { processCard } from "./movement.ts";
 import { useTimings } from "./model.ts";
 import type { Assist, Defense, Effect, Game, Reply, Request, Response, Use } from "./model.ts";
@@ -6,6 +8,8 @@ import { isBlack } from "./cards.ts";
 import { commit } from "./use.ts";
 import { def, detach, emit, pick, settle } from "./zones.ts";
 import { rule } from "./vm.ts";
+import { adapt } from "./contest/events.ts";
+import { lightning } from "./abilities/reactions.ts";
 
 export function ask(g: Game, q: Response) {
   const canCall = (q.kind === "evade" || q.kind === "duel" || q.kind === "borrow") && assistants(g,q).length > 0;
@@ -34,7 +38,7 @@ export function assist(g: Game, q: Assist) {
 
 function defended(g: Game, q: Defense) {
   if (q.kind === "evade") {
-    if ((q.attack.needed ?? 1) > 1) g.stack.push({ ...q.attack, needed: 1, helpOffered: false });
+    if ((q.attack.needed ?? 1) > 1) g.stack.push({ ...q.attack, needed: q.attack.needed!-1, helpOffered: false });
     else g.stack.push({ kind: "miss", attack: q.attack });
   } else if (q.kind === "duel") {
     if ((q.needed ?? 1) > 1) {
@@ -69,18 +73,24 @@ export function answer(g: Game, q: Response, reply: Reply | null) {
     // intact, but the lord is the user and the source of any damage.
     const r = q.request;
     emit(g, { type: "respond", actor, card: reply.card, as: reply.as });
+    dispatch(g,{point:"打出后",actor,card:reply.card,as:reply.as});
     commit(g, { actor:r.actor, target:r.target, card:reply.card, as:reply.as, materials:reply.materials }, false, actor, r.kind === "lordAttack");
+    dispatch(g,{point:"打出时",actor,card:reply.card,as:reply.as});
     return;
   }
   const costs = reply.materials ?? [reply.card];
   const silver = actor !== g.turn.seat && item(g,p,"weapon") === "银月枪" && costs.length > 0 &&
     costs.every(id => p.hand.includes(id) && isBlack(g.scenario.cards[id]));
+  dispatch(g,{point:"打出后",actor,card:reply.card,as:reply.as});
   g.stack.push({kind:"resolveReply",prompt:q,reply});
   if (silver) g.stack.push({ kind:"silver",actor });
+  if(g.contest)adapt(g,p,costs);
   for (const card of costs) {
     processCard(g,card,detach(g,p,card));
   }
   emit(g, { type: "respond", actor, card: reply.card, as: reply.as });
+  dispatch(g,{point:"打出时",actor,card:reply.card,as:reply.as});
+  if(g.scenario.training && def(g,reply).effect.kind==="evade")lightning(g,p);
   if (g.turn.seat === actor && g.turn.phase === "play" && def(g, reply).effect.kind === "attack") {
     g.turn.flags.push("usedAttack");
   }
@@ -107,7 +117,8 @@ export function resolveReply(g: Game, q: Response, reply: Reply | null) {
     case "duel":
       if (!reply) {
         const bonus = !q.invasion && q.source === g.turn.seat && g.turn.flags.includes("裸衣") ? 1 : 0;
-        g.stack.push({ kind: "damage", source: q.source, target: actor, damage: 1 + bonus,
+        const source=q.invasion && g.scenario.training ? dealer(g,q.source,q.card) : q.source;
+        g.stack.push({ kind: "damage", source, target: actor, invasion:q.invasion, damage: 1 + bonus,
           nature: "normal", spread: false, card: q.card });
       } else defended(g,q);
       break;

@@ -1,0 +1,151 @@
+import type { Game,Player,Option,Effect,Use } from "../model.ts";
+import type { Seat } from "../cards.ts";
+import { isCaptain,spent } from "./filters.ts";
+import { canDuel,distance,has,publicName,attackRange,responses,seatOrder } from "../rules.ts";
+import { emit,pick } from "../zones.ts";
+import { rule } from "../vm.ts";
+import { zoneOptions } from "../use.ts";
+import { canExchange } from "./economy.ts";
+import { reaction } from "./reactions.ts";
+import { discardOne,flag,job,label,loseOne,mark,omit,others,owned,show,targetOption,wounds } from "./jobs.ts";
+import type { RankSkill,TalentJob } from "./jobs.ts";
+
+const legalDuel=(p:Player,t:Player,name:RankSkill)=>p.hand.length && t.hand.length &&
+  (name!=="驱虎" || p.hp<t.hp);
+const charged=(g:Game,t:Player)=>g.turn.flags.includes("强袭-"+t.seat);
+const offerings=(g:Game,p:Player)=>p.hand.filter(id=>["闪","闪电"].includes(g.scenario.cards[id].name));
+function recipient(g:Game,p:Player){
+  if(p.general?.faction!=="群")return;
+  return others(g,p).find(q=>isCaptain(g,q) && has(q,"黄天"));
+}
+
+export function activeTalents(g:Game,p:Player,out:string[]) {
+  const ready=(name:string)=>has(p,name) && !spent(p,name) && !g.turn.flags.includes(name);
+  for(const name of ["驱虎","天义"] as const)if(ready(name) && others(g,p).some(t=>legalDuel(p,t,name)))out.push(name);
+  if(ready("强袭") && g.turn.flags.filter(f=>f.startsWith("强袭-")).length<2 && others(g,p).some(t=>!charged(g,t)))out.push("强袭");
+  if(canExchange(g,p))out.push("缔盟");
+  if(ready("奇谋") && p.hp>0)out.push("奇谋");
+  if(ready("乱武") && others(g,p).length)out.push("乱武");
+  if(!g.turn.flags.includes("黄天") && recipient(g,p) && offerings(g,p).length)out.push("黄天");
+}
+export function startTalent(g:Game,actor:number,name:string) {
+  switch(name){
+    case "缔盟":g.stack.push({kind:"economy",actor,name});return true;
+    case "强袭":case "黄天":case "奇谋":case "乱武":g.stack.push(job(actor,name));return true;
+    case "天义":case "驱虎":g.stack.push({kind:"ability",actor,name});return true;
+    default:return false;
+  }
+}
+
+type Faceoff=Extract<TalentJob,{name:"比点"}>;
+function compareCards(g:Game,e:Faceoff) {
+  const {actor,target,skill,card,other}=e;
+  const p=g.players[actor], t=g.players[target];
+  if(p.life!=="alive" || t.life!=="alive" || !p.hand.length || !t.hand.length)return;
+  if(card===undefined || other===undefined) {
+    const who=card===undefined?p:t;
+    const options:Option[]=who.hand.map(id=>({label:label(g,id),card:id,priority:g.scenario.cards[id].rank,
+      steps:[card===undefined?{...e,card:id}:{...e,other:id}]}));
+    // The first choice is sealed in the private continuation. No event,
+    // discard or hand size change reveals it before the second answer.
+    pick(g,who.seat,skill+" · 拼点",options);
+    return;
+  }
+  if(!p.hand.includes(card) || !t.hand.includes(other))throw Error("Missing comparison card");
+  emit(g,{type:"reveal",actor,card});
+  emit(g,{type:"reveal",actor:target,card:other});
+  const won=rule("rankWin",g.scenario.cards[card].rank,g.scenario.cards[other].rank);
+  if(skill==="天义")g.stack.push(flag(won?"天义胜":"天义败"));
+  if(skill==="驱虎")g.stack.push(won?{kind:"ability",name:"引虎",actor,target}:wounds(target,actor));
+  if(skill==="烈刃" && won)g.stack.push({kind:"ability",name:"夺牌",actor,target});
+  g.stack.push(discardOne(target,other),discardOne(actor,card));
+}
+
+function forceSlash(g:Game,actor:Seat) {
+  const p=g.players[actor], candidates=others(g,p);
+  const shortest=Math.min(...candidates.map(t=>distance(g,actor,t.seat)));
+  const options:Option[]=[];
+  for(const t of candidates) {
+    if(!canDuel(t) || distance(g,actor,t.seat)!==shortest)continue;
+    const target=t.seat;
+    for(const reply of responses(g,{kind:"borrow",actor,source:actor,target}))if(reply.type==="respond") {
+      const {card,as,materials}=reply;
+      const range=attackRange(g,p,card);
+      if(distance(g,actor,target,card)>range)continue;
+      const use:Use={actor,target,card,as,materials};
+      options.push({label:label(g,card)+" → "+publicName(t),card,target,priority:p.team===t.team?-1:1,steps:[{kind:"launch",use}]});
+    }
+  }
+  if(!options.length)g.stack.push(loseOne(actor));
+  else pick(g,actor,"乱武 · 攻击近邻",[...options,{label:"失去体力",steps:[loseOne(actor)]}]);
+}
+
+export function runTalent(g:Game,e:TalentJob) {
+  const {actor,name}=e,p=g.players[actor];
+  if(p.life==="dead")return;
+  switch(e.name){
+    case "天义":case "驱虎":case "烈刃":{
+      const options:Option[]=[];
+      for(const t of others(g,p))if((e.target===undefined || e.target===t.seat) && legalDuel(p,t,e.name))
+        options.push(targetOption(t,[show(actor,name),...(e.name==="烈刃"?[]:[flag(name)]),
+          {kind:"ability",name:"比点",actor,target:t.seat,skill:e.name}]));
+      if(options.length)pick(g,actor,name,[...options,omit]);
+      break;
+    }
+    case "比点":compareCards(g,e);break;
+    case "夺牌":{
+      const opts=zoneOptions(g,actor,e.target,true,false);
+      if(opts.length)pick(g,actor,"烈刃 · 获得牌",opts);
+      break;
+    }
+    case "引虎":{
+      const t=g.players[e.target];
+      if(t.life!=="alive")break;
+      const options=others(g,t).filter(q=>distance(g,t.seat,q.seat)<=attackRange(g,t))
+        .map(q=>targetOption(q,[wounds(t.seat,q.seat)],q.team===p.team?-1:1));
+      if(options.length)pick(g,actor,"驱虎 · 指定受伤者",options);
+      break;
+    }
+    case "乱武":{
+      const jobs=seatOrder(g,actor+1).filter(s=>s!==actor).map((s):TalentJob=>({kind:"ability",name:"近攻",actor:s,target:actor}));
+      pick(g,actor,name,[{label:"发动",priority:1,steps:[show(actor,name),mark(actor,name),...jobs]},omit]);
+      break;
+    }
+    case "近攻":forceSlash(g,actor);break;
+    case "奇谋":{
+      const options:Option[]=[];
+      for(let points=1;points<=p.hp;points++)if(rule("maySpend",p.hp,points,Number(spent(p,name)))) {
+        options.push({label:"失去"+points+"点体力",priority:points<p.hp?1:-1,steps:[show(actor,name),mark(actor,name),
+          {kind:"loseHp",target:actor,amount:points},{kind:"ability",name:"负伤",actor,points}]});
+      }
+      pick(g,actor,name,[...options,omit]);
+      break;
+    }
+    case "负伤":
+      if(g.turn.seat===actor)for(let i=0;i<e.points;i++)g.turn.flags.push("奇谋");
+      break;
+    case "强袭":{
+      const options:Option[]=[];
+      const weapons=owned(p).filter(id=>{
+        const face=g.scenario.cards[id].effect;
+        return face.kind==="equipment" && face.slot==="weapon";
+      });
+      for(const t of others(g,p))if(!charged(g,t)) {
+        const steps=(cost:Effect)=>[show(actor,name),flag(name+"-"+t.seat),cost,wounds(actor,t.seat)];
+        for(const card of weapons)options.push({card,target:t.seat,label:label(g,card)+" → "+publicName(t),priority:2,
+          steps:steps(discardOne(actor,card))});
+        options.push(targetOption(t,steps(loseOne(actor)),p.hp>1?1:-1,"失去体力 → "+publicName(t)));
+      }
+      if(options.length)pick(g,actor,name,[...options,omit]);
+      break;
+    }
+    case "黄天":{
+      const t=recipient(g,p);
+      if(!t)break;
+      const opts=offerings(g,p).map((card):Option=>({card,label:label(g,card),target:t.seat,priority:1,
+        steps:[show(actor,name),flag(name),{kind:"gift",actor,target:t.seat,cards:[card]}]}));
+      if(opts.length)pick(g,actor,name,[...opts,omit]);break;
+    }
+    default:reaction(g,e);
+  }
+}

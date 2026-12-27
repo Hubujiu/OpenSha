@@ -21,6 +21,7 @@ inductive Binding where
 inductive Guard where
   | isActor (who : Who)
   | isTarget (who : Who)
+  | takesPart (who : Who)
   | isTurn (who : Who)
   | living (who : Who)
   | injured (who : Who)
@@ -34,6 +35,7 @@ inductive Guard where
   | turnIs (n : Nat)
   | amountAtLeast (n : Nat)
   | marked (n : Nat)
+  | unmarked (n : Nat)
   | plainTurn
   deriving Repr, DecidableEq, FromJson, ToJson
 
@@ -98,6 +100,7 @@ structure PublicSeat where
   equipment : List String
   linked : Bool
   faceDown : Bool
+  partner : String := ""
   deriving Repr, DecidableEq, FromJson, ToJson
 
 structure View where
@@ -140,13 +143,16 @@ def Binding.holds (v : View) (e : Signal) (k : Key) : Binding → Bool
   | .target => some k.owner == e.target
   | .current => k.owner == v.anchor
   | .seat i => k.owner == i
-  | .general name => v.atSeat (some k.owner) (fun p => p.general == name)
+  | .general name => v.atSeat (some k.owner) (fun p => p.general == name || (!p.partner.isEmpty && p.partner == name))
   | .equipment name => v.atSeat (some k.owner) (fun p => p.equipment.contains name)
   | .card name => k.owner == e.actor && e.name == name
 
 def Guard.test (v : View) (e : Signal) (k : Key) : Guard → Bool
   | .isActor w => w.resolve v e k == some e.actor
   | .isTarget w => e.target.isSome && w.resolve v e k == e.target
+  | .takesPart w =>
+    let seat := w.resolve v e k
+    seat == some e.actor || (seat.isSome && seat == e.target)
   | .isTurn w => w.resolve v e k == some v.anchor
   | .living w => v.atSeat (w.resolve v e k) PublicSeat.alive
   | .injured w => v.atSeat (w.resolve v e k) (fun p => p.alive && decide (p.hp < p.cap))
@@ -160,7 +166,16 @@ def Guard.test (v : View) (e : Signal) (k : Key) : Guard → Bool
   | .turnIs n => v.turn == n
   | .amountAtLeast n => decide (n ≤ e.amount)
   | .marked n => v.marks.contains ⟨k.owner,n⟩
+  | .unmarked n => !v.marks.contains ⟨k.owner,n⟩
   | .plainTurn => !v.extra
+
+theorem counterpart (v : View) (e : Signal) (k : Key) :
+    Guard.test v e k (.takesPart .owner) = true ↔ k.owner = e.actor ∨ some k.owner = e.target := by
+  simp [Guard.test, Who.resolve]
+
+theorem once_in_turn (v : View) (e : Signal) (k : Key) :
+    Guard.test {v with marks := k :: v.marks} e k (.unmarked k.id) = false := by
+  simp [Guard.test,List.contains_iff]
 
 def lookup (book : Library) (k : Key) : Option Rule := book.find? (·.id == k.id)
 

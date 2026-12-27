@@ -1,5 +1,6 @@
 import type { Game, Turn } from "./model.ts";
 import { rule } from "./vm.ts";
+import { attackBudget } from "./contest/events.ts";
 
 type Budget = Pick<Turn, "attacks" | "drank" | "wine" | "pending">;
 const modes = { drink:0, attack:1, unlimited:2, forced:3, expire:4, resolve:5, fizzle:6 } as const;
@@ -16,7 +17,7 @@ export function nextUsage(v: Budget, mode: number, limit = 1) {
 
 export function spend(g: Game, op: keyof typeof modes) {
   const mode = modes[op];
-  const { budget, bonus } = nextUsage(g.turn,mode,g.scenario.attackLimit);
+  const { budget, bonus } = nextUsage(g.turn,mode,attackBudget(g));
   Object.assign(g.turn,budget);
   g.modes.push(mode);
   g.bonuses += bonus;
