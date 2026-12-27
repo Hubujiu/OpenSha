@@ -64,12 +64,14 @@ test("[sk-4745] 王濬 · 断索 clears only the selected link before fire on a 
 
 test("pilot identity rejects forged or unbound loadouts and unsigned saves",()=>{
   expect(()=>pilotIdentity(5,"王濬")).toThrow();
-  expect(pilotRegistry.size).toBe(26);
-  for(const key of ["msgs-3602-classic","msgs-3807-classic","msgs-3833-classic","msgs-17464-classic","msgs-3521-classic","msgs-3525-classic","msgs-3670-classic","msgs-12409-classic","msgs-2973-classic"]){
+  expect(pilotRegistry.size).toBe(29);
+  for(const key of ["msgs-2048-classic","msgs-1065-classic","msgs-2153-classic","msgs-3602-classic","msgs-3807-classic","msgs-3833-classic","msgs-17464-classic","msgs-3521-classic","msgs-3525-classic","msgs-3670-classic","msgs-12409-classic","msgs-2973-classic"]){
     expect(pilotRegistry.get(key)?.versionKey).toBe(key);
     expect(()=>pilotIdentity(5,key+"-alt")).toThrow();
     expect(()=>pilotIdentity(5,key,"{}")).toThrow();
   }
+  for(const key of ["msgs-2048-classic","msgs-1065-classic","msgs-2153-classic"])
+    expect(()=>pilotIdentity(6,key)).toThrow();
   const config=mode.identity!,h=config.generals.at(-1)!;
   for(const forged of [{...h,skills:[cut.key]},{...h,versionKey:"msgs-4743-alt"},{...h,portable:["筑舰"]}])
     expect(()=>newMatch({...mode,identity:{...config,generals:[...config.generals.slice(0,-1),forged]}},0)).toThrow();

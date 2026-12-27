@@ -382,6 +382,9 @@ def activate (s : Frame) (p : Person) (name : String) :=
        (name == "msgs-3986-classic/sk-3987" && p.general == "msgs-3986-classic" &&
        s.actor == s.owner && p.hand.any (fun i => tag (Deck.face i) == 1) &&
        s.people.zipIdx.any (fun (q,t) => t != s.actor && q.life == 0 && !s.flags.contains ("抚蛮/" ++ toString t))) ||
+       (name == "msgs-1065-classic/sk-4656" && p.general == "msgs-1065-classic" && s.actor == s.owner && s.phase == 3) ||
+       (name == "msgs-2153-classic/sk-4658" && p.general == "msgs-2153-classic" &&
+        s.actor == s.owner && s.phase == 3 && !p.hand.isEmpty && s.people.zipIdx.any (fun (t,i) => i != s.actor && t.life == 0 && t.hp > p.hp && !t.hand.isEmpty)) ||
        (name == "msgs-3670-classic/sk-3676" && p.general == "msgs-3670-classic" &&
        s.actor == s.owner && !s.pilot.spent && s.people.any (fun t => t.life == 0 && t.equipment.length < 5)) ||
        (name == "msgs-17464-classic/sk-17496" && p.general == "msgs-17464-classic" &&

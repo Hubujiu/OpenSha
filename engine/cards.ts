@@ -1,3 +1,4 @@
+import {h4Heroes} from "./abilities/h4-c26.ts";
 import {wuBan,jinRules} from "./abilities/h109-binding.ts";
 import {ma,maRule,huang} from "./abilities/h207-binding.ts";
 import {pang,riding} from "./abilities/msgs-2200.ts";
@@ -109,6 +110,8 @@ export function checkScenario(s: Scenario) {
   }
   for(const h of s.identity?.generals??[]){
     const pilot=pilotRoster.find(row=>row.name===(h.versionKey??h.name));
+    const h4=h4Heroes.find(row=>row.versionKey===h.versionKey);
+    if(h4 && (s.seats.length!==5 || s.rulePack!==undefined || h.name!==h4.name || !("revision" in h) || h.revision!==h4.revision || s.id!=="identity-pilot-1-5-"+h4.versionKey))throw Error("Invalid H4 identity pilot");
     if(!pilot && h.versionKey===undefined)continue;
     if(h.versionKey==="msgs-3986-classic" && (s.seats.length!==5 || s.rulePack!==undefined ||
         s.id!=="identity-pilot-1-5-"+h.versionKey || !("revision" in h) || h.revision!==8133 || h.name!=="马忠"))

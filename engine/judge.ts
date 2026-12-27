@@ -1,3 +1,4 @@
+import {h4Judge} from "./abilities/h4-pilot.ts";
 import {xyEnvy} from "./abilities/xi-yang.ts";
 import {recordDefense} from "./abilities/loyalty-window.ts";
 import { offerRetrial } from "./abilities/endurance.ts";
@@ -148,6 +149,7 @@ export function judgeResult(g: Game, judge: Judge, revealed: CardId) {
   if (reason==="双雄" || reason === "洛神" && !red) g.stack.push({ kind: "gain", actor, card: revealed });
   trace(g, { point: "判定牌生效后", actor, card: revealed });
   if(xyEnvy(g,actor,revealed))return;
+  if(h4Judge(g,actor,revealed))return;
   if (has(g.players[actor], "天妒")) {
     pick(g, actor, "天妒 · " + pip(card), [
       { label: "获得判定牌", priority: 2, steps: [{ kind: "gain", actor, card: revealed }] },
