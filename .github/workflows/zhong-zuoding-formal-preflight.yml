@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 46e56b99b44c3ef460d79377fb4ad0a328006ca4
+          ref: 1d6986a7258ea87598980d905847cd12accbdd1d
           fetch-depth: 1
           persist-credentials: false
           sparse-checkout: |
