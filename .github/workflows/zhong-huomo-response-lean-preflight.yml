@@ -1,0 +1,42 @@
+name: Zhong Yao exact Huomo response independent Lean
+on:
+  push:
+    branches: ['dot/zhong-huomo-response-lean-preflight']
+    paths: ['.github/workflows/zhong-huomo-response-lean-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 696a976abed86eb1d61230c3aff8b3f6762f1d40
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Actual response and bounded wire fixture
+        run: node --experimental-strip-types tools/probe-zhong-huomo-formal-response.mjs huomo-response-wire.json
+      - name: Install repository-pinned Lean
+        run: ./tools/ci/install.ps1 -Job proof
+      - name: Independent exact Huomo module and actual witness verification
+        run: |
+          git rev-parse HEAD 'HEAD^{tree}'
+          cd formal
+          lake build OpenSha.Huomo
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          lake env lean --run HuomoResponseProbe.lean ../huomo-response-wire.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cd ..
+          git diff --exit-code HEAD
