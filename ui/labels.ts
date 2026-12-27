@@ -1,4 +1,5 @@
 import {nativeSkills} from "../engine/abilities/pilot-contract.ts";
+import {pangSkills} from "../engine/abilities/msgs-2200.ts";
 import {rongSkills} from "../engine/abilities/rong-binding.ts";
 import {atlasSkills} from "../engine/abilities/atlas-binding.ts";
 import { fleetSkills } from "../engine/abilities/fleet-binding.ts";
@@ -13,7 +14,7 @@ export const objective: Record<Role, string> = {
   主公: "消灭所有反贼和内奸", 忠臣: "保护主公，清除反贼和内奸",
   反贼: "击败主公", 内奸: "活到最后，与主公单挑获胜",
 };
-const pilotSkills=[...fleetSkills,...atlasSkills,...rongSkills,...nativeSkills];
+const pilotSkills=[...fleetSkills,...atlasSkills,...rongSkills,...nativeSkills,...pangSkills];
 export const skillTitle=(key:string)=>pilotSkills.find(s=>s.key===key)?.title??key;
 export const skills: Record<string,string> = {
   "msgs-4367-classic/sk-4369":"本次用牌点数是上次的倍数时不受次数限制，是约数时摸一张。同点两项都生效。",

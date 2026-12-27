@@ -134,12 +134,17 @@ def loyaltyStep (s : Frame) (e : Entry) (tickets : Tickets) :=
 
 def raider (s : Frame) := s.generals[s.owner]? == some "msgs-12409-classic"
 
+-- Detaching a loaded treasure discards its cargo before the paid item.
+def discardCost (p : Person) (seat id : Nat) :=
+  let cargo := if Deck.gear id == "treasure" && p.equipment.contains id then
+    routes p.storage (hand seat + 3) 1 else []
+  cargo ++ routes [id] (hand seat + (!p.hand.contains id).toNat) 1
+
 def payRaid (s t : Frame) (n : Nat) (p : Person) :=
   let cost := s.pilot.cost
   let pool := p.hand ++ p.equipment
   let left := pool.filter (!cost.contains ·)
-  let moves : List Routing.Move := cost.map fun i =>
-    ⟨i,hand s.owner + (!p.hand.contains i).toNat,1,false⟩
+  let moves := cost.flatMap (discardCost p s.owner)
   cost.all pool.contains && cost.Nodup && s.pilot.range == 0 &&
   s.count == left.length + 1 + (!cost.isEmpty).toNat &&
   match left[n]? with
@@ -148,7 +153,7 @@ def payRaid (s t : Frame) (n : Nat) (p : Person) :=
   | none => t.prompt == 3 && t.pilot.tag == "" &&
     if n+1 == s.count then privateStep s t && t.pilot.cost.isEmpty && t.pilot.range == 0
     else t.pilot.cost == cost && t.pilot.range == cost.length &&
-      t.transfers.take cost.length == moves
+      t.transfers.take moves.length == moves
 
 -- A borrow carries exactly one subordinate. Only the armed primary consumes
 -- a slot and its distance is measured from the user, never from the victim.
@@ -214,9 +219,53 @@ def raidStep (s : Frame) (e : Entry) :=
       first && u.candidates.all (allowedAim s a) && u.candidates.Nodup && !u.settled
       else u.candidates.isEmpty)
 
+def pangTargets (s : Frame) (p : Person) :=
+  (List.range s.people.length).filter fun i =>
+    match s.people[i]? with
+    | none => false
+    | some q => i != s.owner && q.life == 0 && (!q.hand.isEmpty || !q.equipment.isEmpty) &&
+      Intent.distance s s.owner i p q [] <= Intent.reach s s.owner p []
+
+def pangStep (s : Frame) (e : Entry) :=
+  let t := e.next
+  let tag := s.pilot.tag
+  let a := e.action
+  let n := a.choice
+  let id := s.pilot.pangCost
+  let next := t.pilot.pangCost
+  let own := s.generals[s.owner]? == some "msgs-2200-classic" && s.owner == s.actor
+  let cancel := privateStep s t && t.prompt == 3 && next == 0
+  match s.people[s.actor]? with
+  | none => false
+  | some p =>
+    if a.kind == 1 && a.name == "msgs-2200-classic/sk-2202" then
+      own && privateStep s t && t.pilot.tag == "pangPay" && next == 0
+    else if tag == "pangPay" then
+      let costs := p.hand.filter fun i => Targeting.tag (Deck.face i) == 1
+      own && a.kind == 0 && s.count == costs.length+1 &&
+        match costs[n]? with
+        | none => cancel
+        | some i => privateStep s t && t.pilot.tag == "pangAim" && next == i+1
+    else if tag == "pangAim" then
+      let seats := pangTargets s p
+      own && id > 0 && a.kind == 0 && s.count == seats.length+1 &&
+        match seats[n]? with
+        | none => cancel
+        | some i => t.pilot.tag == "pangReply" && t.actor == i && next == id &&
+            t.transfers.take 1 == routes [id-1] (hand s.owner) 1
+    else if tag == "pangReply" then
+      let cards := p.hand ++ p.equipment
+      a.kind == 0 && s.actor != s.owner && s.count == cards.length && next == 0 &&
+        match cards[n]? with
+        | none => false
+        | some i =>
+          let paid := discardCost p s.actor i
+          t.transfers.take paid.length == paid
+    else next == 0 && !["pangPay","pangAim","pangReply"].contains t.pilot.tag
+
 def walk (s : Frame) (tickets : Tickets) : List Entry → Bool
   | [] => true
-  | e :: es => commandStep s e && raidStep s e && loyaltyStep s e tickets && walk e.next (issue s e tickets) es
+  | e :: es => commandStep s e && pangStep s e && raidStep s e && loyaltyStep s e tickets && walk e.next (issue s e tickets) es
 
 def check (s : Frame) (es : List Entry) := walk s [] es
 end OpenSha.PilotReplay

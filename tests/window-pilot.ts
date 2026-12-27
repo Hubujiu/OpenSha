@@ -14,10 +14,12 @@ export function windowDecision(g:Game,policy=0){
   if(use)return use;
   const q=v.prompt;
   if(policy===3 && q?.kind==="play"){
-    const preferred=v.actions.find(a=>a.type==="play" &&
-      (v.scenario.cards[a.card].name==="借刀杀人" && v.players[g.prompt!.actor].general?.versionKey===raid.versionKey ||
-       v.players[g.prompt!.actor].general?.versionKey!==raid.versionKey && "slot" in v.scenario.cards[a.card].effect && v.scenario.cards[a.card].effect.kind==="equipment" &&
-       (v.scenario.cards[a.card].effect as {slot:string}).slot==="weapon"));
+    const borrowing=v.players[v.viewer].general?.versionKey===raid.versionKey;
+    const preferred=v.actions.find(a=>{
+      if(a.type!=="play")return false;
+      const card=v.scenario.cards[a.card];
+      return borrowing?card.name==="借刀杀人":card.effect.kind==="equipment" && card.effect.slot==="weapon";
+    });
     if(preferred)return preferred;
   }
   if(q?.kind==="pick" && q.title.startsWith("奔袭")){

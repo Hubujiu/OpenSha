@@ -244,6 +244,7 @@ export type Effect =
   | import("./abilities/raid-window.ts").RaidEffect
   | import("./abilities/loyalty-window.ts").LoyaltyEffect
   | import("./abilities/pilot-windows.ts").PilotEffect
+  | import("./abilities/pang-pilot.ts").DeathChoice
   | import("./abilities/rong.ts").RongChoice
   | { kind:"grantCommit"; actor:Seat; cards:number[] }
   | { kind: "fleetCommit"; actor:Seat; name:string; targets:Seat[] }

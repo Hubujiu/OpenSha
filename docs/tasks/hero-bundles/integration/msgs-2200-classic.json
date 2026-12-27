@@ -1,0 +1,17 @@
+{
+  "versionKey": "msgs-2200-classic",
+  "source": "https://github.com/Hubujiu/OpenSha/blob/3c812128e3a6da04fef90173154931fc99cc9aee/docs/tasks/hero-bundles/deliveries/msgs-2200.json",
+  "mode": "identity-pilot-1-5-msgs-2200-classic",
+  "skills": ["sk-2201","sk-2202"],
+  "enabledByDefault": false,
+  "verification": {
+    "identity": "node tools/verify-windows.mjs",
+    "seeds": [0,1],
+    "moves": 708,
+    "behavior": "nsh test tests/pang-pilot.test.ts",
+    "application": "nsh test PangPilot.test.tsx --target web",
+    "negative": ["activation key","chosen slash","target","reply"]
+  },
+  "pending": ["zero-card target ruling","virtual duel display anchor interactions","independent review","Windows native","portrait rights","voice review"],
+  "accepted": false
+}

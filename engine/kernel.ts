@@ -50,12 +50,15 @@ export function project(g: Game) {
   });
   requireRule(g.scenario.cards.length === 162, "identity deck");
   requireRule(g.winners.length === people.filter(p=>p.won).length, "winner seats");
+  const death=q?.kind==="pick"?q.options[0]?.steps.find(e=>e.kind==="deathChoice"):undefined;
   const result = results.findIndex(name => name === g.result);
   const count = q?.kind === "draft" ? g.draft!.pool[q.actor].length :
     q?.kind === "pick" ? q.options.length : q?.kind === "discard" ? q.count : 0;
   return {
     pilot:{
-      tag:q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="raidPay"?"raidPay":
+      pangCost:death?.target==null?0:death.cost+1,
+      tag:death?(death.paid?"pangReply":death.target==null?"pangPay":"pangAim"):
+        q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="raidPay"?"raidPay":
         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="raidAim"?"raidAim":
         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="loyalty"?"loyalty":
         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="pilot"?q.options[0].steps[0].stage:"",

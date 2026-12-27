@@ -347,6 +347,10 @@ def activate (s : Frame) (p : Person) (name : String) :=
        s.actor == s.owner && !s.pilot.spent && s.people.any (fun t => t.life == 0 && t.equipment.length < 5)) ||
        (name == "msgs-13237-classic/sk-13244" && p.general == "msgs-13237-classic" &&
        s.actor == s.owner && (s.people.filter (·.life == 0)).length > 1) ||
+       (name == "msgs-2200-classic/sk-2202" && p.general == "msgs-2200-classic" &&
+         s.actor == s.owner && p.hand.any (fun i => tag (Deck.face i) == 1) &&
+         s.people.zipIdx.any (fun (q,t) => t != s.actor && q.life == 0 &&
+           (!q.hand.isEmpty || !q.equipment.isEmpty) && distance s s.actor t p q [] <= reach s s.actor p [])) ||
        grantReady s p name || fleetReady s p name || (has p name && ["苦肉","制衡","仁德","反间","青囊","结姻","离间"].contains name) ||
        s.book.any fun r => name == activatedName r.id && canInvoke s r.id)
 

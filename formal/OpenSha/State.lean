@@ -144,6 +144,7 @@ structure Pilot where
   blocked : Bool := false
   range : Nat := 0
   cost : List Nat := []
+  pangCost : Nat := 0
   raidCard : Nat := 0
   hit : Nat := 0
   settled : Bool := false

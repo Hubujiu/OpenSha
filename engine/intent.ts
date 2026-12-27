@@ -1,4 +1,5 @@
 import {commandHero,musterSkill,loyalty} from "./abilities/pilot-contract.ts";
+import {deathKey,pang} from "./abilities/msgs-2200.ts";
 import {rongKey,zhangNi} from "./abilities/rong-binding.ts";
 import { aliasOf,permission,hasPolicy,decide,inRange,rangeModified } from "./ruleset/permissions.ts";
 import { afterPayment, statQuery, activeName, canInvoke, distanceQuery } from "./ruleset/core.ts";
@@ -124,6 +125,16 @@ function activate(s: Frame, p: Person, name: string) {
   if (s.flags.includes(name)) return false;
   if(name===musterSkill.key)return p.general===commandHero && !s.pilot.spent && s.actor===s.owner &&
     s.people.some(t=>t.life===0 && t.equipment.length<5);
+  if(name===deathKey){
+    if(p.general!==pang || s.actor!==s.owner || !p.hand.some(i=>catalog[i][6]===1))return false;
+    const seats=s.people.map((_,i)=>i).filter(i=>s.people[i].life!==2),v=rulesView(s);
+    return s.people.some((q,t)=>{
+      if(t===s.actor || q.life!==0 || !(q.hand.length+q.equipment.length))return false;
+      const gap=Math.abs(seats.indexOf(t)-seats.indexOf(s.actor));
+      const base=rule("distance",gap,seats.length-gap,+q.slots.includes("defensive"),+p.slots.includes("offensive"));
+      return distanceQuery(s.book,v,s.actor,t,base)<=(catalog[weapon(p)??-1]?.[5]??1);
+    });
+  }
   if(name===rongKey)return p.general===zhangNi && s.actor===s.owner && s.people.some(t=>t!==p && t.life===0);
   if(name===grantKey){
     if(p.general!==peiXiu.versionKey || s.actor!==s.owner)return false;
