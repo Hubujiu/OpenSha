@@ -1,0 +1,169 @@
+{
+  "unit_key": "msgs-16746",
+  "versionKey": "msgs-16746-classic",
+  "name": "疑华佗",
+  "owner": "H1",
+  "batch": "C14 / 04",
+  "version": "经典",
+  "claim": "5084663131c1aa60dab47e1eb8d1c7f6d2e0126a",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "source": "https://wiki.biligame.com/msgs/疑华佗",
+  "revision": 37711,
+  "sex": "男",
+  "faction": "群",
+  "hp": 4,
+  "maxHp": 4,
+  "mode": "preview",
+  "stage": 0,
+  "availability": "仅爆料，刺杀裁定为显式实验选项",
+  "history": "华佗字元化，沛国谯人。陈登曾因胸中烦闷、面色发赤求诊，华佗追问到他爱吃生鱼，给了两升汤药，又告诫他此病还会复发。这场诊治后来写进了《三国志》。",
+  "historyKind": "史料改写",
+  "skills": [
+    {
+      "skillId": "sk-16747",
+      "title": "灭害",
+      "source": "https://wiki.biligame.com/msgs/灭害",
+      "revision": 37713,
+      "role": "printed"
+    }
+  ],
+  "module": "engine/abilities/msgs-16746.ts",
+  "test": "tests/msgs-16746.test.ts",
+  "proof": "formal/H1Hua.lean",
+  "evidenceCommit": "33846c1f6dc6975db35fa9ea4c80793950be891e",
+  "evidence": "../H1-04.md",
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:疑华佗-经典形象.jpg",
+    "handoffSha256": "cf59e0d307f43eb691ca9f42ff4950a61d5f1929aa3fda1f93d2b1b61f58100d",
+    "status": "仅登记交接记录。未取得可改编素材与分发授权，不转绘或公开，未制作分层和卡位。"
+  },
+  "source_verified": "通过",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待制作",
+  "skills_tested": "待复核",
+  "integrated": "待制作",
+  "independent_review": "待复核",
+  "approved": false,
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-16746-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16746-classic-intro",
+      "take": 1,
+      "subtitle": "先别说病名，伸手让我候一候脉。",
+      "trigger": "选将结束后首次明置入场",
+      "delivery": "从容",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16746-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "use",
+        "skillId": "sk-16747"
+      },
+      "workOrder": "msgs-16746-classic-sk-16747",
+      "take": 1,
+      "subtitle": "两针齐下，直取病根。",
+      "trigger": "两张材料支付且刺杀公开使用",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16746-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "heal",
+        "skillId": "sk-16747"
+      },
+      "workOrder": "msgs-16746-classic-sk-16747",
+      "take": 1,
+      "subtitle": "脉象回转，且缓一口气。",
+      "trigger": "灭害造成实际回复，合并同次回复播报",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16746-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "draw",
+        "skillId": "sk-16747"
+      },
+      "workOrder": "msgs-16746-classic-sk-16747",
+      "take": 1,
+      "subtitle": "再留两剂，明早方可启程。",
+      "trigger": "结算后选择确认且确实补牌",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16746-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16746-classic-death",
+      "take": 1,
+      "subtitle": "案上的方子，还缺一味……",
+      "trigger": "确认阵亡",
+      "delivery": "气弱",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16746-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16746-classic-win",
+      "take": 1,
+      "subtitle": "撤下药炉吧，今夜能睡个安稳觉了。",
+      "trigger": "终局胜利",
+      "delivery": "释然",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16746-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16746-classic-loss",
+      "take": 1,
+      "subtitle": "药箱留下，我再往山里寻寻。",
+      "trigger": "终局失败",
+      "delivery": "克制",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16746-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16746-classic-draw",
+      "take": 1,
+      "subtitle": "各归营帐，容我逐一诊看。",
+      "trigger": "终局平局",
+      "delivery": "平静",
+      "approved": false
+    }
+  ],
+  "recording": "本批无声线保存授权，无音频或试听验收。",
+  "historyUrl": "https://zh.wikisource.org/zh/三國志/卷29"
+}
