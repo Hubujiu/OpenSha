@@ -23,6 +23,7 @@ test("Jinglue-only trial never enters all 47 registered identity pilots or defau
  expect(()=>restore(identity(5),encode(m))).toThrow();
  expect(()=>newMatch({...mode,id:"identity-1-5"},0)).toThrow();
  expect(()=>newMatch({...mode,identity:{...cfg,generals:[...cfg.generals.slice(1,-1),h]}},0)).toThrow();
- expect(()=>newMatch({...mode,identity:{...cfg,generals:[...cfg.generals.slice(0,-1),{...h,revision:0}]}},0)).toThrow();
+ const forgedRevision={...h,revision:0};
+ expect(()=>newMatch({...mode,identity:{...cfg,generals:[...cfg.generals.slice(0,-1),forgedRevision]}},0)).toThrow();
  expect(()=>newMatch({...mode,identity:{...cfg,generals:[...cfg.generals.slice(0,-1),{...h,versionKey:undefined}]}},0)).toThrow();
 });
