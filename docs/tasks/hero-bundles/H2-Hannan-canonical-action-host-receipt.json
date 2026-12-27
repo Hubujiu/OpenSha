@@ -1,0 +1,113 @@
+{
+  "schema": "opensha-hannan-canonical-action-host-receipt/1",
+  "candidate": {
+    "head": "4af5c8ce18abab0c4ad6c6c113870df0a566653d",
+    "tree": "c24e3fcf4e5e276296bd3494315a5d06ec7ac72d",
+    "base": "3796e5042ab8e62ed641dd7ebf3ee3d70a3e4c83",
+    "originalIdentity49": "a566da41e10ad60bc79214d95f7bac5d953d363f"
+  },
+  "workflow": {
+    "head": "9c778d2323e379653ed442a50369807a14da8f5a",
+    "tree": "69cbd7ea72c10f74a7541d32c8d342e4ab487412",
+    "run": 52176025349,
+    "job": 161342134282
+  },
+  "versionKey": "msgs-3664-classic",
+  "revision": 38216,
+  "skill": "sk-3668",
+  "skillRevision": 31302,
+  "actual": [
+    {
+      "seed": 0,
+      "desired": "owner-win",
+      "moves": 130,
+      "result": "反贼",
+      "compareAt": 44,
+      "outcome": {
+        "owner": 4,
+        "target": 0,
+        "cards": [
+          133,
+          19
+        ],
+        "ranks": [
+          10,
+          9
+        ],
+        "winner": 5,
+        "loser": 1
+      },
+      "privateSteps": 2,
+      "restores": 3,
+      "negative": 5,
+      "publicCount": 1,
+      "save": "9b62ad18327833805fbf4f0211c8b4bf4725cb5a74bbd81b185e039b9acb03ab",
+      "trace": "9b249e3dfef5edd9eb4d7f7b72656e60971653b3a71f6197075e4b70b4721765"
+    },
+    {
+      "seed": 0,
+      "desired": "peer-win",
+      "moves": 346,
+      "result": "主忠",
+      "compareAt": 44,
+      "outcome": {
+        "owner": 4,
+        "target": 0,
+        "cards": [
+          24,
+          19
+        ],
+        "ranks": [
+          6,
+          9
+        ],
+        "winner": 1,
+        "loser": 5
+      },
+      "privateSteps": 2,
+      "restores": 3,
+      "negative": 5,
+      "publicCount": 1,
+      "save": "912e6e211c8604205c1fae6830a65ed725fc898344ac410f304fd12eed69b71f",
+      "trace": "ec87db7285d5555e248846c5518bedb10343b0cb404f251d8ad7331d05f7bf61"
+    },
+    {
+      "seed": 0,
+      "desired": "tie",
+      "moves": 369,
+      "result": "主忠",
+      "compareAt": 44,
+      "outcome": {
+        "owner": 4,
+        "target": 0,
+        "cards": [
+          62,
+          19
+        ],
+        "ranks": [
+          9,
+          9
+        ],
+        "winner": 0,
+        "loser": 0
+      },
+      "privateSteps": 2,
+      "restores": 3,
+      "negative": 5,
+      "publicCount": 1,
+      "save": "924a60ebe8bdbdb2d74e9b8387a8f98df85ac9698376f0565dcdc49d37927267",
+      "trace": "5ff10ea11f9493e577555517a33a89ee1f591f02dd6566a05e7243b9d2d343be"
+    },
+    {
+      "games": 3,
+      "moves": 845,
+      "negatives": 15,
+      "privateSteps": 6,
+      "restores": 9,
+      "lean": "not-run",
+      "scope": "exact experimental 扞难 only; 借兵 disabled; no shared registration"
+    }
+  ],
+  "previousHostControlsAlsoRan": true,
+  "qualification": "Actual canonical Game submit/trySubmit, three complete isolated five-seat identity games, exact local version, two private choices, live card transfers and winner damage or tie. Prototype core shared, original isolated tests still pass. No borrow behavior, no formal Lean claim yet, no shared registration or completion. No art/audio/review claims."
+}
