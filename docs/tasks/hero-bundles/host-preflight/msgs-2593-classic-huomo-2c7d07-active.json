@@ -1,0 +1,213 @@
+{
+  "kind": "isolated-actual-active-huomo-virtual-slash-host",
+  "versionKey": "msgs-2593-classic",
+  "skillId": "sk-2658",
+  "skillRevision": 40370,
+  "candidate": "2c7d07b05801d0e72dbbfe07b47357f0e88d3f39",
+  "tree": "2d0ba698ab3943a0770d1bb072197c9ca4797f50",
+  "run": 52170874965,
+  "job": 161325447268,
+  "push": "72c7280e4bd17d8e20880f348696bea27fd504cb",
+  "conclusion": "success",
+  "actual": {
+    "counts": {
+      "games": 7,
+      "steps": 1439,
+      "used": 12,
+      "closed": 12,
+      "hit": 11,
+      "evaded": 0,
+      "topDraw": 12,
+      "restores": 21,
+      "negative": 95,
+      "normal": 2,
+      "fire": 3,
+      "thunder": 7,
+      "gear": 1,
+      "hand": 11,
+      "priorOrdinaryBasic": 0
+    },
+    "rows": [
+      {
+        "seed": 1,
+        "steps": 122,
+        "used": 3,
+        "hit": 3
+      },
+      {
+        "seed": 2,
+        "steps": 216,
+        "used": 4,
+        "hit": 4
+      },
+      {
+        "seed": 6,
+        "steps": 330,
+        "used": 1,
+        "hit": 0
+      },
+      {
+        "seed": 8,
+        "steps": 115,
+        "used": 1,
+        "hit": 1
+      },
+      {
+        "seed": 9,
+        "steps": 264,
+        "used": 1,
+        "hit": 1
+      },
+      {
+        "seed": 10,
+        "steps": 272,
+        "used": 0,
+        "hit": 0
+      },
+      {
+        "seed": 11,
+        "steps": 120,
+        "used": 2,
+        "hit": 2
+      }
+    ],
+    "samples": {
+      "火杀": {
+        "seed": 1,
+        "receipt": {
+          "actor": 0,
+          "target": 1,
+          "cost": 149,
+          "name": "火杀",
+          "turn": 1,
+          "token": 5,
+          "src": 3
+        },
+        "payment": {
+          "id": 149,
+          "src": 3,
+          "dst": 0,
+          "bottom": false
+        },
+        "virtual": {
+          "type": "virtualPlay",
+          "actor": 0,
+          "name": "火杀",
+          "target": 1,
+          "sourceId": "msgs-2593-classic/sk-2658",
+          "seq": 18,
+          "turn": 1
+        }
+      },
+      "hit": {
+        "seed": 1,
+        "receipt": {
+          "actor": 0,
+          "target": 1,
+          "cost": 149,
+          "name": "火杀",
+          "turn": 1,
+          "token": 5,
+          "src": 3
+        },
+        "damage": {
+          "token": 5,
+          "source": 0,
+          "target": 1,
+          "amount": 1,
+          "index": 0
+        }
+      },
+      "topDraw": {
+        "seed": 1,
+        "token": 5,
+        "move": {
+          "id": 149,
+          "src": 0,
+          "dst": 2,
+          "bottom": false
+        }
+      },
+      "雷杀": {
+        "seed": 2,
+        "receipt": {
+          "actor": 2,
+          "target": 1,
+          "cost": 143,
+          "name": "雷杀",
+          "turn": 6,
+          "token": 78,
+          "src": 11
+        },
+        "payment": {
+          "id": 143,
+          "src": 11,
+          "dst": 0,
+          "bottom": false
+        },
+        "virtual": {
+          "type": "virtualPlay",
+          "actor": 2,
+          "name": "雷杀",
+          "target": 1,
+          "sourceId": "msgs-2593-classic/sk-2658",
+          "seq": 154,
+          "turn": 6
+        }
+      },
+      "杀": {
+        "seed": 6,
+        "receipt": {
+          "actor": 1,
+          "target": 0,
+          "cost": 116,
+          "name": "杀",
+          "turn": 2,
+          "token": 14,
+          "src": 7
+        },
+        "payment": {
+          "id": 116,
+          "src": 7,
+          "dst": 0,
+          "bottom": false
+        },
+        "virtual": {
+          "type": "virtualPlay",
+          "actor": 1,
+          "name": "杀",
+          "target": 0,
+          "sourceId": "msgs-2593-classic/sk-2658",
+          "seq": 36,
+          "turn": 2
+        }
+      }
+    },
+    "missing": [],
+    "scope": "actual isolated identity trial active virtual slash only; no response, peach/wine, formal wire or full hero acceptance",
+    "lean": "not-run"
+  },
+  "unavailableSeeds": [
+    3,
+    4,
+    5,
+    7
+  ],
+  "denominator": {
+    "games": 7,
+    "usedGames": 6,
+    "noUseGames": 1,
+    "virtualSlashes": 12,
+    "closed": 12,
+    "actualDamageReceipts": 11,
+    "physicalPaymentRetrievedFromDeck": 12,
+    "restores": 21,
+    "rejectedMutations": 95
+  },
+  "priorPaymentModelReceipt": "3142efd4244e94866ef74d0aa4bf1ac215e40a43",
+  "limitations": [
+    "Actual active virtual-slash Game sandbox, not full identity hero acceptance. One zero-use completed game is not coverage.",
+    "12 later deck exits include deck→table judgment/use and deck→hand; no claim all are draws into hand. 11 damage receipts and one no-hit case; no successful dodge observed, no reason inferred.",
+    "No actual ordinary basic use before Huomo with quota available (priorOrdinaryBasic=0); distinct name allowance of peach/wine not implemented; active slash family variants share one marker. Responses/borrow/rescue full effects and formal Lean/Wire not tested. New frame/save schema requires actual verification."
+  ]
+}
