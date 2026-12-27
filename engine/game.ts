@@ -1,3 +1,4 @@
+import {wangExpire,checkWangRedirect} from "./abilities/wangjing-redirect.ts";
 import {wangGiftOffer,checkWangGift} from "./abilities/wangjing-gift.ts";
 import {wangCommit} from "./abilities/wangjing-zujin.ts";
 import {qingStart,qingDiscarded,qingAnswer} from "./abilities/qing-closing.ts";
@@ -280,6 +281,7 @@ function advance(g: Game) {
       case "phaseBody": phaseBody(g, e.phase); break;
       case "resume": resume(g); break;
       case "next": {
+        wangExpire(g,g.turn.seat);
         if(g.h109c)fumanEnd(g,g.turn.seat);
         const extra = g.extraTurns.pop();
         if (extra !== undefined) {
@@ -471,6 +473,7 @@ export function transition(previous: Game, input: Action) {
   }
   advance(g);
   checkWangGift(previous,g,action);
+  checkWangRedirect(previous,g,action);
   if(previous.attempts || action.type==="activate")rememberDecline(previous,g,action);
   if (before) {
     const c=command(action);

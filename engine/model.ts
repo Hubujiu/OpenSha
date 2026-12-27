@@ -130,6 +130,8 @@ export interface Turn {
 }
 
 export interface Use {
+  wangTargets?:readonly number[];
+  wangChecked?:boolean;
   actor: Seat;
   card: CardId;
   target: Seat | null;
@@ -208,6 +210,7 @@ import type {ChunStep} from "./abilities/h4b-chun.ts";
 import type {HaoStep} from "./abilities/h4b-hao.ts";
 export type Effect =
   | import("./abilities/wangjing-gift.ts").WangGiftStep
+  | import("./abilities/wangjing-redirect.ts").WangRedirectStep
   | import("./abilities/zhou-classic.ts").ZhouClassicStep
   | import("./abilities/caoang.ts").CaoAngStep
   | import("./abilities/xia-closing-pilot.ts").XiaStep
