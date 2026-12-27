@@ -370,3 +370,5 @@ for(const driver of ["windows","guo","h207","h3","h3-third","h109","yizan","sun"
 
 execFileSync(process.execPath,["--experimental-strip-types","tools/verify-qingjian-closing.mjs"],{cwd:root,stdio:"inherit"});
 execFileSync(process.execPath,["--experimental-strip-types","tools/verify-discard-budget.mjs"],{cwd:root,stdio:"inherit"});
+
+execFileSync(process.execPath,["--experimental-strip-types","tools/verify-jinglue.mjs"],{cwd:root,stdio:"inherit"});

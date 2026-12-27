@@ -260,7 +260,7 @@ def fields (s : Frame) : Bool :=
   (ownerExists || (j.visited.isEmpty && j.mark.isEmpty && j.stage == "")) &&
   (match j.mark with
    | [] => true
-   | [o,b,id,at] => o != b && live s o && at <= s.revision && j.visited.contains b &&
+   | [o,b,id,stamp] => o != b && live s o && stamp <= s.revision && j.visited.contains b &&
        (s.people[b]?).any (fun p => p.life != 2 && (p.hand ++ p.equipment ++ p.delays ++ s.resolving).contains id)
    | _ => false) &&
   (if j.stage == "" then j.target == 0 && j.menu.isEmpty
@@ -278,7 +278,7 @@ def recovery (s t : Frame) : Bool :=
       t.pilot.jinglue.mark.isEmpty && t.transfers.any (fun x => x.id == id && x.dst == 1)
   | _, _ => false
 
-def matches (s t : Frame) (c : Command) : Bool :=
+def lifecycle (s t : Frame) (c : Command) : Bool :=
   let a := s.pilot.jinglue
   let b := t.pilot.jinglue
   fields s && fields t &&
@@ -388,7 +388,7 @@ def accepts (s : Frame) (e : Entry) : Bool :=
   Intent.debitOK s e.next e.action && Inventory.paid s e.next e.action && advances s e.next e.action &&
   decide (Closing.Required s e.next e.action) && decide (Closing.Remembers s e.next e.action) &&
   Verdict.check s e.next && e.next.check && decide (Extends s e) && decide (Issued s e) &&
-  decide (e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true ∧ Jinglue.matches s e.next e.action = true)
+  decide (e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true ∧ Jinglue.lifecycle s e.next e.action = true)
 
 def commit (s : Frame) (e : Entry) : Frame := if accepts s e then e.next else s
 
@@ -416,7 +416,7 @@ structure Transition (s : Frame) (e : Entry) : Prop where
   valid : e.next.Safe
   extensions : Extends s e
   issued : Issued s e
-  converts : e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true ∧ Jinglue.matches s e.next e.action = true
+  converts : e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true ∧ Jinglue.lifecycle s e.next e.action = true
 
 theorem accepts_iff (s : Frame) (e : Entry) : accepts s e = true ↔ Transition s e := by
   simp only [accepts, advances, Bool.and_eq_true, authorizes_iff, Selection.check_iff, Inventory.paid_iff,deckOrder_iff, decide_eq_true_eq, advance_iff,

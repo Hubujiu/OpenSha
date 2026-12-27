@@ -1,4 +1,6 @@
 import {createHash} from "node:crypto";
+import {resolve} from "node:path";
+import {fileURLToPath} from "node:url";
 import {newMatch,submit,trySubmit,legalActions,perspective,chooseBotAction,encode,restore,checkState} from "../engine/index.ts";
 import {command,project} from "../engine/kernel.ts";
 import {jinglueTrial} from "../standard/jinglue-pilot.ts";
@@ -47,7 +49,7 @@ function select(g,strategy){
  }
  return chooseBotAction(v);
 }
-function run(seed,strategy){
+export function run(seed,strategy,includeTrace=false){
  let m=newMatch(mode,seed),selected=false,restores=0,stale=0,invalid=0,privacy=0,records=[],trace={initial:project(m.state),moves:[]};
  while(m.state.prompt&&trace.moves.length<900){
   const g=m.state,q=g.prompt,a=select(g,strategy),mark=g.jinglueMark,menu=q.kind==="pick"&&q.title==="景略 · 观看手牌";
@@ -76,8 +78,9 @@ function run(seed,strategy){
  }
  const save=encode(m),raw=JSON.stringify(trace)+"\n";
  if(m.state.result)check(encode(restore(mode,save))===save,"terminal save drift");
- return {seed,strategy,steps:trace.moves.length,winner:m.state.result,selected,restores,stale,invalid,privacy,records,traceSHA:hash(raw),saveSHA:hash(save)};
+ return {seed,strategy,steps:trace.moves.length,winner:m.state.result,selected,restores,stale,invalid,privacy,records,traceSHA:hash(raw),saveSHA:hash(save),...(includeTrace?{trace,save}:{})};
 }
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
 const started=Date.now(),results=[],covered=new Set(),strategies=["use","discard","end","response","dodge","transfer","counter"];let tries=0;
 for(let seed=0;seed<40;seed++){
  const initial=newMatch(mode,seed);
@@ -90,3 +93,4 @@ for(let seed=0;seed<40;seed++){
  if(tries>=32||["mark","nullify","discard","end","play-response-recover","slash-dodge-nullify","counter-nullify","transfer-clear"].every(k=>covered.has(k)))break;
 }
 console.log("jinglue-summary "+JSON.stringify({elapsedMs:Date.now()-started,tries,covered:[...covered],results}));
+}
