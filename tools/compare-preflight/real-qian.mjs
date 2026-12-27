@@ -16,13 +16,13 @@ function lean(name,trace,rejectAt=null){
  console.log((r.stdout+r.stderr).trim());
 }
 function reject(m,a){const r=trySubmit(m,a);assert.equal(r.accepted,false);assert.equal(encode(r.match),encode(m));}
-function pair(g,desired,foreignProbe=false){
+function pair(g,desired,foreignProbe=false,takeProbe=false){
  const p=g.players[g.turn.seat];if(p.general?.versionKey!==version)return null;
  const others=foreignProbe?[...g.players].sort((a,b)=>(b.seat+g.players.length-p.seat)%g.players.length-(a.seat+g.players.length-p.seat)%g.players.length):g.players;
  for(const t of others)if(t!==p&&t.life==="alive"&&t.hand.length)
   for(const a of p.hand)for(const b of t.hand){
    const ar=printed(g,p,a).rank,br=printed(g,t,b).rank;
-   if((ar===br?"tie":ar>br?"win":"lose")===desired&&(desired==="win"||p.hand.length+Object.values(p.equipment).length>1))return {owner:p.seat,target:t.seat,a,b};
+   if((!takeProbe||g.scenario.cards[a].name!=="借刀杀人")&&(ar===br?"tie":ar>br?"win":"lose")===desired&&(desired==="win"||p.hand.length+Object.values(p.equipment).length>1))return {owner:p.seat,target:t.seat,a,b};
   }
  return null;
 }
@@ -56,8 +56,10 @@ function run(seed,desired,foreignProbe=false,shieldPolicy="decline",takeProbe=fa
    }
    reject(m,{...a,actor:(q.actor+1)%g.players.length});reject(m,{...a,at:a.at-1});reject(m,{...a,index:9999});
    const recovered=restore(mode,encode(m));assert.deepEqual(recovered.state,g);assert.deepEqual(submit(recovered,a).state,submit(m,a).state);restores++;privateSteps++;
+  }else if(takeProbe&&q.kind==="play"&&g.players[q.actor].general?.versionKey===version&&v.actions.some(x=>x.type==="play"&&g.scenario.cards[x.card].name==="借刀杀人"&&x.target!==null&&x.extra?.[0]===q.actor&&g.scenario.cards[g.players[x.target].equipment.weapon]?.name==="寒冰剑")){
+    a=v.actions.find(x=>x.type==="play"&&g.scenario.cards[x.card].name==="借刀杀人"&&x.target!==null&&x.extra?.[0]===q.actor&&g.scenario.cards[g.players[x.target].equipment.weapon]?.name==="寒冰剑");
   }else if(!done&&v.actions.some(a=>a.type==="activate"&&a.name===key)){
-    planned=pair(g,desired,foreignProbe);if(planned)a=v.actions.find(a=>a.type==="activate"&&a.name===key);
+    planned=pair(g,desired,foreignProbe,takeProbe);if(planned)a=v.actions.find(a=>a.type==="activate"&&a.name===key);
   }
   if(!a&&takeProbe){
    const qian=g.players.find(p=>p.general?.versionKey===version),owner=qian?.seat;
@@ -69,8 +71,12 @@ function run(seed,desired,foreignProbe=false,shieldPolicy="decline",takeProbe=fa
     if(!a&&q.kind==="evade"&&q.actor===owner&&g.scenario.cards[g.players[q.source].equipment.weapon]?.name==="寒冰剑")
       a=v.actions.find(x=>x.type==="pass");
     if(!a&&(q.title==="寒冰剑"||q.title==="寒冰剑 · 弃牌"))a=v.actions[0];
-   }else if(owner!==undefined&&q.kind==="play"&&q.actor!==owner)
+   }else if(owner!==undefined&&q.kind==="play"&&q.actor!==owner){
      a=v.actions.find(x=>x.type==="play"&&g.scenario.cards[x.card].name==="寒冰剑");
+     if(!a&&g.scenario.cards[g.players[q.actor].equipment.weapon]?.name==="寒冰剑"&&
+        qian.hand.some(id=>g.scenario.cards[id].name==="借刀杀人")&&g.players[q.actor].hand.some(id=>["杀","火杀","雷杀"].includes(g.scenario.cards[id].name)))
+       a=v.actions.find(x=>x.type==="end");
+   }
   }
   if(!a&&done&&desired==="win"){
    const owner=planned.owner,source=planned.target;
@@ -80,7 +86,7 @@ function run(seed,desired,foreignProbe=false,shieldPolicy="decline",takeProbe=fa
    if(!a&&q.actor===owner&&["evade","duel"].includes(q.kind)&&(q.source===source||foreignProbe)&&g.qianWards?.some(w=>w.owner===owner&&w.source===source))
     a=v.actions.find(x=>x.type==="pass");
   }
-  a??=chooseBotAction({...v,actions:v.actions.filter(x=>!(x.type==="activate"&&x.name===key))});
+  a??=chooseBotAction({...v,actions:v.actions.filter(x=>!(x.type==="activate"&&x.name===key)&&!(takeProbe&&g.players[q.actor].general?.versionKey===version&&x.type==="play"&&g.scenario.cards[x.card].name==="借刀杀人"))});
   try{m=submit(m,a);checkState(m.state);}catch(e){console.error("QIAN_ACTION "+JSON.stringify({seed,desired,i,actor:a.actor,kind:a.type,tag,error:String(e.message)}));throw e;}
   const next=project(m.state),events=m.state.events.filter(e=>e.seq>g.sequence);trace.moves.push({action:command(a),next});
   function witness(name,mutate,direct=true){
@@ -199,7 +205,7 @@ if(process.argv.includes("--shield-fixed")){
 }
 if(process.argv.includes("--probe-take-loss")){
  let found=null,attempted=0,completed=0;
- for(let seed=0;seed<100&&!found;seed++){
+ for(let seed=0;seed<400&&!found;seed++){
   const r=run(seed,"lose",false,"grant",true);attempted++;if(!r)continue;completed++;
   if(r.summary.takeLoss.length&&r.summary.shields.some(x=>x.lossKinds.includes("take")))found=r;
  }
