@@ -75,13 +75,17 @@ function privateFrame(g:Game,ranked:boolean){
   const count = q?.kind === "draft" ? g.draft!.pool[q.actor].length :
     q?.kind === "pick" ? q.options.length : q?.kind === "discard" ? q.count : 0;
   const first=q?.kind==="pick"?q.options[0]?.steps[0]:undefined;
+  const xun=ranked && g.scenario.ranked?.versionKey==="msgs-2153-classic" && first?.kind==="h4"?first:undefined;
+  const xunTag=xun?.stage==="duel"?(q?.kind==="pick"&&q.title==="驱虎"?"h4XunTarget":xun.other===undefined?"h4XunFirst":"h4XunSecond"):
+    xun?.stage==="victim"?"h4XunVictim":xun?.stage==="jiemingDraw"?"h4XunDraw":"";
+  const xunTarget=xun?.stage==="duel" && xunTag!=="h4XunTarget" || xun?.stage==="victim"?xun.target:undefined;
   const returns=first?.kind==="guo" && first.stage==="return" && q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.card!):[];
   return {
     pilot:{
       yizan:g.h108c?.uses??0,longyuan:g.h108c?.awake??false,
       returns:g.guo?.use?[g.guo.use.card]:returns,
       pangCost:death?.target==null?0:death.cost+1,
-      tag:ranked && g.scenario.ranked?.versionKey==="msgs-1065-classic" && first?.kind==="h4" && first.stage==="assault"?"h4Assault":
+      tag:xunTag?xunTag:ranked && g.scenario.ranked?.versionKey==="msgs-1065-classic" && first?.kind==="h4" && first.stage==="assault"?"h4Assault":
         ranked && g.scenario.ranked?.versionKey==="msgs-2048-classic" && first?.kind==="h4"?
         first.stage==="envy"?"h4Envy":first.stage==="giftMenu"&&first.given===-1?"h4Draw":first.stage==="gift"?"h4Gift"+first.given:"":
         first?.kind==="deng" && first.stage==="reveal"?"dengOffer":
@@ -101,6 +105,8 @@ function privateFrame(g:Game,ranked:boolean){
       added:g.raid?.added.map(encodeAim)??[],candidates:g.raid?.choices.map(encodeAim)??[],
       extra:g.loyalty?.window.quota??0,boost:g.loyalty?.window.boost??false,
       banned:g.loyalty?.ban.cards??[],...receiptCards(g),
+      ...(xunTarget===undefined?{}:{xunTarget:[xunTarget]}),
+      ...(xunTag==="h4XunSecond"&&xun?.stage==="duel"&&xun.card!==undefined?{xunCard:[xun.card]}:{}),
     },
     rongBranch:g.rongResult?.branch??"",rongTarget:g.rongResult?.target??0,
     atlasRank:g.atlasRank??0,atlasWine:g.turn.atlasWine??0,borrowUse:q?.kind==="borrow",
