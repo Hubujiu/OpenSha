@@ -1,4 +1,4 @@
-import OpenSha.State
+import OpenSha.Intent
 
 namespace OpenSha.Chen
 
@@ -98,8 +98,24 @@ def menus (s t : Frame) (c : Command) :=
     t.count == t.pilot.chenTargets.length+1) else t.pilot.tag != "chenTarget") &&
   (t.pilot.tag == "chenTarget" || (t.pilot.chenTargets.isEmpty && t.pilot.chenPaid == 0))
 
+def marks (s : Frame) : List String :=
+  ["基本","锦囊","装备"].filter (fun f => s.flags.contains (key ++ "/" ++ f))
+
+def categoryName (kind : Nat) := (["基本","锦囊","锦囊","装备"][kind]?).getD ""
+
+def categoryMatches (s t : Frame) (c : Command) : Bool :=
+  if s.turn != t.turn || (t.people[t.owner]?.map Person.general) != some version ||
+    (s.people[s.owner]?.map Person.general) != some version then (marks t).isEmpty else
+  let played := if c.kind == 2 && c.actor == s.owner then
+      if c.name == "" then (c.costs.head?).toList.map family
+      else ((Deck.rows.find? (fun r => r.name == c.name)).map (fun r => categoryName r.family)).toList
+    else []
+  let scrapped := (t.transfers.filter (fun m => m.dst == 1 &&
+    [3+4*s.owner,4+4*s.owner,5+4*s.owner,6+4*s.owner].contains m.src)).map (fun m => family m.id)
+  ["基本","锦囊","装备"].all (fun f => ((marks s ++ played ++ scrapped).contains f) == (marks t).contains f)
+
 def ledgerMatches (s t : Frame) (c : Command) : Bool :=
-  menus s t c && t.pilot.chenJournal.length <= 4 &&
+  categoryMatches s t c && menus s t c && t.pilot.chenJournal.length <= 4 &&
   (let swapped := if s.pilot.tag == "chenRetrial" then s.pilot.chenRetrials[c.choice]? else some 0
    swapped.any fun card =>
     (s.pilot.tag != "chenRetrial" || (c.kind == 0 && s.pilot.chenPending.any (fun p => p.card > 0) &&
