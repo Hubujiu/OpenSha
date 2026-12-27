@@ -186,10 +186,14 @@ export function evaluate(row,delivery,receipt,{candidate,trust,read}){
   for(const [k,line] of voices??[]){
     const c=cueRecords?.get(k);
     check(c?.subtitle===line.subtitle&&c?.trigger===line.trigger&&c?.listened?.passed===true&&c?.listened?.audioSha256===c?.audio?.sha256&&c?.listened?.subtitle===line.subtitle&&c?.listened?.clear===true,"voice:listening:"+k);
-    check(c?.rights?.approved===true&&text(c?.rights?.basis)&&c?.rights?.permitsGameUse===true&&c?.rights?.permitsDistribution===true,"voice:rights:"+k);
-    artifact(c?.rights?.evidence,"voice:rights:"+k);
-    artifact(c?.listened?.evidence,"voice:listen:"+k);
-    const b=artifact(c?.audio,"voice:file:"+k,"wav");
+    const rightsOK=check(c?.rights?.approved===true&&text(c?.rights?.basis)&&c?.rights?.permitsGameUse===true&&c?.rights?.permitsDistribution===true,"voice:rights:"+k);
+    // Do not open candidate voice bytes merely to diagnose additional format
+    // issues when independently reviewed rights have not cleared their gate.
+    const rightsProof=rightsOK&&artifact(c?.rights?.evidence,"voice:rights:"+k);
+    if(rightsProof)artifact(c?.listened?.evidence,"voice:listen:"+k);
+    else check(false,"voice:listen:"+k+":rights-not-cleared");
+    const b=rightsProof?artifact(c?.audio,"voice:file:"+k,"wav"):null;
+    if(!rightsProof)check(false,"voice:file:"+k+":rights-not-cleared");
     if(b){check(!playedHashes.has(c.audio.sha256),"voice:duplicate-audio:"+k);playedHashes.add(c.audio.sha256);durations.set(k,wavDuration(b)*1000);}
     check(["public-event","audition-only"].includes(c?.triggerMode),"voice:trigger-mode:"+k);
     if(c?.triggerMode==="audition-only")check(text(c.auditionOnlyReason)&&c.auditionOnlyReviewed===true,"voice:audition-only:"+k);
