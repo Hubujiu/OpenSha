@@ -145,7 +145,14 @@
     "path": "../source-rechecks/msgs-2611-classic.json",
     "producerVerified": true,
     "priorObservation": "固定普通正文脚注此前不可见；旧候选保留sourceVerified:false，旧测试记录不追溯修改",
-    "candidateMetadataFollowup": "需要在迁移候选把sourceVerified标记与定向测试改为经核的新事实；独立新候选须重新复验",
+    "candidateMetadataFollowup": {
+      "baseCandidateTree": "9f9c5c452d6fd7efac56d7afcb2373061b7f3c00",
+      "candidateCommit": "0051be7c7342ab0c98e7828a51e6d1b7b0715f54",
+      "candidateTree": "1cfa634dd6d1fba785b4157715e9af9a426391a7",
+      "verificationDraftPR": 83,
+      "changes": "Only sourceVerified flag, source comment and matching test assertion. Existing skill runtime behavior unchanged.",
+      "status": "standard CI pending; no new whole-game replay assumed"
+    },
     "independentReview": "待复核"
   }
 }
