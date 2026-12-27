@@ -1,5 +1,6 @@
 /** Optional replacements offered before the phase clock advances.
  * Both answers resume exactly one phase. Only the paid branch skips it. */
+import { withdrawScars } from "./defiance.ts";
 import type { Seat } from "../cards.ts";
 import type { Effect,Game,Option,Phase,Player } from "../model.ts";
 import { phaseName } from "../model.ts";
@@ -151,6 +152,7 @@ export function silence(g:Game,victim:Player,source:Seat|null) {
   const p=g.players[source];
   if(p.life==="dead" || p.silenced)return;
   announce(g,victim.seat,"断肠");
+  withdrawScars(g,p);
   p.silenced=true;
   g.deaths.push({victim:victim.seat,credit:source,start:g.transfers.length,stop:g.transfers.length});
 }

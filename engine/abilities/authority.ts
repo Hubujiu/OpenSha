@@ -18,11 +18,20 @@ export type Authority={kind:"authority";actor:Seat} & (
 /** Each weight can be used once. Descending order is essential. Budgets
  * are bounded by the physical deck. An impossible sum costs no prompts. */
 export function canCover(weights:readonly number[],amount:number) {
-  if(!Number.isSafeInteger(amount) || amount<0 || amount>weights.reduce((s,n)=>s+n,0))return false;
+  // Treat each negative seat as selected by default. Paying its absolute
+  // weight then removes that seat. The same bounded DP handles both signs.
+  if(!Number.isSafeInteger(amount) || !weights.every(Number.isSafeInteger))return false;
+  let capacity=0;
+  for(const hp of weights){
+    if(hp<0)amount-=hp;
+    capacity+=Math.abs(hp);
+  }
+  if(amount<0 || amount>capacity)return false;
   const reachable=new Uint8Array(amount+1);
   reachable[0]=1;
-  for(const n of weights)for(let left=amount;left>=n;--left){
-    if(reachable[left-n])reachable[left]=1;
+  for(const hp of weights){
+    const n=Math.abs(hp);
+    for(let left=amount;left>=n;--left)if(reachable[left-n])reachable[left]=1;
   }
   return !!reachable[amount];
 }
@@ -84,18 +93,19 @@ function group(g:Game,p:Player,mode:"draw"|"damage",left:number,chosen:readonly 
   const pool=g.players.filter(t=>t.life==="alive" && !chosen.includes(t.seat));
   const finish=():Effect[]=>[show(actor,"溃诛"),...seatOrder(g,actor).filter(t=>chosen.includes(t))
     .map(t=>mode==="draw"?drawN(t,1):wounds(actor,t))];
-  if(!left || mode==="draw" && !pool.length){
+  if(mode==="draw" && (!left || !pool.length)){
     g.stack.push(...finish().reverse());
     return;
   }
   const opts:Option[]=[];
   for(const t of pool){
     const rest=left-(mode==="draw"?1:t.hp);
-    if(mode==="damage" && !canCover(pool.filter(q=>q!==t).map(q=>q.hp),rest))continue;
+    if(mode==="damage" && (rest<0 || !canCover(pool.filter(q=>q!==t).map(q=>q.hp),rest)))continue;
     opts.push(targetOption(t,[{kind:"authority",actor,name:"点选",mode,left:rest,chosen:[...chosen,t.seat]}],
       (mode==="draw")===(p.team===t.team)?2:-1));
   }
-  if(mode==="draw" && chosen.length)opts.push({label:"确定",steps:finish()});
+  if(!left && !opts.length){g.stack.push(...finish().reverse());return}
+  if((!left || mode==="draw") && chosen.length)opts.push({label:"确定",steps:finish()});
   if(!chosen.length)opts.push(omit);
   if(!opts.length)throw Error("Unpayable selection");
   pick(g,actor,"溃诛 · "+(mode==="draw"?"还可选 ":"剩余体力 ")+left,opts);

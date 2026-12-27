@@ -66,9 +66,14 @@ run_cmd do
 #print axioms OpenSha.Contest.Replay.terminal_absorbing
 #print axioms OpenSha.Contest.Replay.victory_sound
 #print axioms OpenSha.Laboratory.step_sound
+#print axioms OpenSha.Defiance.evidence
+#print axioms OpenSha.Defiance.payment
+#print axioms OpenSha.Defiance.no_revival
+#print axioms OpenSha.Laboratory.living_witness
 #print axioms OpenSha.Laboratory.no_reset
 #print axioms OpenSha.Laboratory.no_restoration
 #print axioms OpenSha.TargetSum.exact_sum
+#print axioms OpenSha.TargetSum.signed_sum
 #print axioms OpenSha.TargetSum.viable
 #print axioms OpenSha.TargetSum.no_reuse
 #print axioms OpenSha.TargetSum.marker_correct

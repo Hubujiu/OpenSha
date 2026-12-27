@@ -133,6 +133,18 @@ export function verifyTrials(runner,work) {
   reject(zones,v=>v.steps[benefit+1].next.seats[0].areas.benefit=null,"first slot bonus erased");
   reject(zones,v=>v.steps[benefit].next.seats[0].areas.closed.push("bogus"),"unknown slot");
   reject(zones,v=>v.initial.seats[2].areas.noJudge=true,"pre-closed judgment zone");
+  const defiance=record(["周泰","蔡文姬","吕布","张飞"],10);
+  const waiver=defiance.steps.findIndex(e=>e.next.seats[0].changes.some(d=>d.kind===6));
+  const revokedScars=defiance.steps.findIndex(e=>e.next.seats[0].changes.some(d=>d.kind===7));
+  assert.ok(waiver>0 && revokedScars>waiver && defiance.steps[revokedScars].next.seats[0].life===1,
+    "Exercise a negative-HP survival and the loss of its supplying skill");
+  appendFileSync(path,JSON.stringify(defiance)+"\n");
+  reject(defiance,v=>v.steps[waiver].next.seats[0].changes.find(d=>d.kind===6).amount--,"missing scar");
+  reject(defiance,v=>v.steps[waiver].next.seats[0].changes.find(d=>d.kind===6).amount+=1000,"future waiver");
+  reject(defiance,v=>v.steps[waiver].next.seats[0].changes.push({kind:6,amount:2}),"waived while already active");
+  reject(defiance,v=>v.steps[waiver].next.seats[1].changes.push({kind:6,amount:2}),"waived by wrong holder");
+  reject(defiance,v=>v.steps[revokedScars].next.seats[0].changes=[],"ignored skill loss");
+  reject(defiance,v=>v.steps[revokedScars].next.seats[0].changes[0].amount=1,"forged injury on skill loss");
   const field=record(["张飞","邓艾","关羽","吕布"],60855);
   const turn=field.steps.findIndex(x=>x.moves.some(m=>m.dst>=43));
   assert.ok(turn>=0,"Exercise attachment ownership");

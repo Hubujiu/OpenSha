@@ -1,3 +1,4 @@
+import { distinctScars,supported } from "./defiance.ts";
 import { pendingFruit,validTokens } from "./tokens.ts";
 import type { Action,Game } from "../model.ts";
 import { checkPiles,checkTransfers,locations } from "../ledger.ts";
@@ -62,7 +63,24 @@ export function certifyTrial(g:Game,t:Game,a:Action){
     }
     const promoted=captain && !old.includes("若愚") && used.includes("若愚");
     demand(t.changes[i].filter(d=>d.kind===5).length===Number(promoted),"promotion count");
-    const v=t.changes[i].reduce((v,d)=>trialVitals(v,d,promoted),{hp:p.hp,cap:p.maxHp,life:lifeCode[p.life]});
+    const v=t.changes[i].reduce((v,d)=>{
+      if(d.kind!==6 && d.kind!==7)return trialVitals(v,d,promoted);
+      demand(p.general?.name==="周泰" && !p.silenced && v.hp<=0 && v.cap>0,"waiver holder");
+      if(d.kind===7){
+        demand(curse?.credit===i && v.life===0 && d.amount===0,"reauthorized dying");
+        return {...v,life:1};
+      }
+      demand(v.life===1 && Number.isSafeInteger(d.amount) && d.amount>=0 && d.amount<=t.transfers.length,"waiver timing");
+      const slot=attached(i),ids=new Set(p.fields);
+      for(let j=0;j<d.amount;j++){
+        const m=t.transfers[j];
+        if(m.src===slot)ids.delete(m.id);
+        if(m.dst===slot)ids.add(m.id);
+      }
+      demand(distinctScars(t,[...ids],v.hp),"waiver cards");
+      return {...v,life:0};
+    },{hp:p.hp,cap:p.maxHp,life:lifeCode[p.life]});
+    if(q.life==="alive" && q.hp<=0)demand(supported(t,q),"unbacked survival");
     demand(q.hp===v.hp && q.maxHp===v.cap && lifeCode[q.life]===v.life,"unexplained health change");
   }
   if(g.tokens || t.tokens || g.players.some(p=>p.oranges) || t.players.some(p=>p.oranges))

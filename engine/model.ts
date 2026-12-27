@@ -1,3 +1,4 @@
+import type { Defiance } from "./abilities/defiance.ts";
 import type { Strings } from "./abilities/strings.ts";
 import type { SlotEffect } from "./abilities/slots.ts";
 import type { Counsel } from "./abilities/counsel.ts";
@@ -159,6 +160,7 @@ export type Reply = Extract<Action, { type: "respond" }>;
 
 export type Effect =
   | Economy | Payment | Invasion
+  | Defiance | {kind:"distress";target:Seat;source:Seat|null}
   | Strings | SlotEffect | {kind:"insight";actor:Seat} | Counsel | Honor | Writ | Study | Authority | Vow | Legacy | Maneuver | Provision | Inquiry | {kind:"closeOrders";actor:Seat}
   | Control
   | TalentJob

@@ -1,3 +1,4 @@
+import { supported } from "./abilities/defiance.ts";
 import type { Game } from "./model.ts";
 import { fallback, discardOptions, legalActions, sameAction } from "./rules.ts";
 import { authorize, command, project } from "./kernel.ts";
@@ -35,11 +36,11 @@ export function checkState(g: Game) {
     check(!p.fields?.length || !!g.scenario.training, "unexpected attachment");
     check(!p.storage.length || p.equipment.treasure != null, "missing treasure");
     check(Number.isInteger(p.hp) && Number.isInteger(p.maxHp) && p.maxHp >= 0 &&
-      p.hp <= p.maxHp && (p.hp > 0) === (p.life === "alive"), "life and hp");
+      p.hp <= p.maxHp && ((p.hp > 0) === (p.life === "alive") || p.life==="alive" && supported(g,p)), "life and hp");
     check(Number.isInteger(p.shield) && p.shield >= 0, "shield");
     if (p.life === "dead") check(!owned.length && !p.shield && !p.linked && !p.faceDown, "dead seat");
     if (p.life === "dying" && g.result === null) check((q?.kind === "rescue" && q.target === p.seat) ||
-      g.stack.some(e => e.kind === "rescue" && e.target === p.seat), "missing rescue");
+      g.stack.some(e => (e.kind === "rescue" || e.kind==="distress") && e.target === p.seat), "missing rescue");
   }
   const seen = new Set(ids);
   check(ids.length === deck.length && deck.every((_, i) => seen.has(i)), "lost or duplicated card");
