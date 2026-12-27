@@ -48,6 +48,8 @@ test("v2 rejects fake candidate self source and actual false producer parent/anc
  assert.throws(()=>runHyp(parent),/producer parent tree/);
  const anchor=hypothetical(null,a=>{a.sources[0].delivery.blob="0".repeat(40);});
  assert.throws(()=>runHyp(anchor),/exact source anchor/);
+ const falseCopy=hypothetical(null,a=>{a.sources[0].module.commit=a.sources[0].parent;});
+ assert.throws(()=>runHyp(falseCopy),/acceptance original module commit/);
 });
 test("v2 refuses failed or foreign actual baseline attestation",()=>{
  const h=hypothetical(null,a=>{const t=a.baseline.attestation;t.pr="81";t.run=52139112072;t.job=161223626827;t.checkout="da12554669dce4f44ea4fdb02e1fa0578bb57523";});

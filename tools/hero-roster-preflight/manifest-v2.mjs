@@ -91,10 +91,12 @@ function sourceCheck(root,m,a){
    for(const f of s.addedFiles)assert.equal(fileBlob(root,s.commit,f.path),f.blob,"source-only added blob");
    const module=checkAnchor(root,s.module);
    assert.equal(gitRead(root,s.parent,s.module.path),module,"producer parent has original module bytes");
-   assert.ok(ancestor(root,s.module.commit,s.parent),"original implementation commit belongs to producer lineage");
+   assert.equal(fileBlob(root,s.parent,s.module.path),s.module.blob,"producer parent carries exact original module blob");
+   const moduleAncestor=ancestor(root,s.module.commit,s.parent);
    const accept=JSON.parse(checkAnchor(root,s.acceptance)),deliveryRaw=checkAnchor(root,s.delivery),delivery=JSON.parse(deliveryRaw);
    assert.equal(accept.moduleCommit,s.module.commit,"acceptance original module commit");
    assert.equal(accept.candidateCommit,s.parent,"acceptance producer candidate commit");
+   assert.equal(delivery.evidenceCommit,s.module.commit,"delivery exact original implementation commit");
    assert.equal(accept.delivery,"../deliveries/"+safeKey(x.row.name)+".json","acceptance exact delivery path");
    assert.equal(accept.deliverySha256,hash(deliveryRaw),"acceptance exact delivery SHA256");
    const fields=v=>({versionKey:v.versionKey,name:v.name,hp:v.hp,gender:v.sex,faction:v.faction,revision:v.revision,skills:v.skills.map(k=>({id:k.skillId,title:k.title,revision:k.revision,role:k.role}))});
@@ -105,7 +107,7 @@ function sourceCheck(root,m,a){
    assert.equal(gitRead(root,m.candidate.commit,p.path),bindings,"candidate uses exact independent binding bytes");
    const declaration=skills.map((k,j)=>"export const "+p.skills.symbols[j]+"={versionKey:"+p.hero+".versionKey,id:"+JSON.stringify(k.id)+",key:"+JSON.stringify(x.row.name+"/"+k.id)+",title:"+JSON.stringify(k.title)+"} as const;");
    for(const d of declaration)assert.equal(bindings.split(d).length,2,"exact approved printed title");
-   out.push({versionKey:x.row.name,source:s.commit,sourceTree:s.tree,parent:s.parent,parentTree:s.parentTree,bindingBlob:p.blob,metadata:{acceptance:s.acceptance,delivery:s.delivery,module:s.module,skillRevisions:skills.map(k=>[k.id,k.revision])},qualification:"identity metadata binding only; independent source review and rights not inferred"});
+   out.push({versionKey:x.row.name,source:s.commit,sourceTree:s.tree,parent:s.parent,parentTree:s.parentTree,bindingBlob:p.blob,metadata:{acceptance:s.acceptance,delivery:s.delivery,module:s.module,skillRevisions:skills.map(k=>[k.id,k.revision])},lineage:{kind:moduleAncestor?"ancestral-and-equal-blob":"acceptance-and-delivery-anchored-equal-blob-copy",actualModuleAncestor:moduleAncestor,originalModuleBlob:s.module.blob,producerModuleBlob:fileBlob(root,s.parent,s.module.path)},qualification:"identity metadata binding only; independent source review and rights not inferred"});
  }
  return out;
 }
