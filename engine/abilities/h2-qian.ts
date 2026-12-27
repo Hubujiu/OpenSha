@@ -61,7 +61,7 @@ export function qianLossEvent(g:Game,e:GameEvent){
  else if(e.type==="take"&&!e.obtain){owner=e.target;kind="take";}
  else return;
  const p=g.players[owner];
- if(owner!==g.turn.seat||!exact(g,p)||p.life!=="alive"||e.card===null)return;
+ if(owner!==g.turn.seat||!exact(g,p)||e.card===null)return;
  let index=g.transfers.length-1;
  for(;index>=0;index--){
   const m=g.transfers[index];
