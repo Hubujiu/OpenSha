@@ -203,7 +203,7 @@ def loyalty (s : Frame) (p : Person) :=
   p.general == "msgs-2973-classic" && s.pilot.extra > 0 && s.usage.attacks < 1+s.pilot.extra
 
 def ordinary (s : Frame) (p : Person) (paid : List Nat) :=
-  if s.book.any (·.point == "@cardUsable") then decide ((s.usage.attacks : Int) < quota s p paid)
+  if s.flags.contains "sidi/1642" then unlimited p paid else if s.book.any (·.point == "@cardUsable") then decide ((s.usage.attacks : Int) < quota s p paid)
   else s.usage.attacks == 0 || loyalty s p || multiple s p paid || unlimited p paid
 
 def chargedTargets (s : Frame) (c : Command) :=
@@ -397,7 +397,9 @@ def activate (s : Frame) (p : Person) (name : String) :=
   else if name = "激将" then p.role == 0 && has p name && s.callAllowed
   else !s.flags.contains name &&
     (if name = "木牛流马" then p.treasure && !p.hand.isEmpty
-     else (name == "msgs-3101-classic/sk-3103" && p.general == "msgs-3101-classic" && s.actor == s.owner && s.phase == 3) ||
+     else (name == "msgs-2846-classic/sk-2847" && has p name && s.actor == s.owner && s.phase == 3 &&
+       (s.flags.filter (fun f => f.startsWith (name ++ "/"))).length >= p.hp.toNat) ||
+       (name == "msgs-3101-classic/sk-3103" && p.general == "msgs-3101-classic" && s.actor == s.owner && s.phase == 3) ||
        (name == "msgs-2475-classic/sk-2476" && p.general == "msgs-2475-classic" && s.actor == s.owner && s.phase == 3) ||
        (name == "msgs-2762-classic/sk-2772" && p.general == "msgs-2762-classic" &&
        s.actor == s.owner && (s.people.filter (·.life == 0)).length > 1 && aidSum (p.hand ++ p.equipment)) ||

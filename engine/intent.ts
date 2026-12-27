@@ -83,6 +83,7 @@ function loyal(s:Frame){
 }
 function ordinary(s:Frame,c:Command) {
   if(loyal(s))return true;
+  if(s.flags.includes("sidi/1642"))return unlimited(s.people[s.owner],c.costs);
   if(s.book.some(r=>r.point==="@cardUsable"))return s.usage.attacks<quota(s,c.costs);
   return s.usage.attacks===0 || atlasMultiple(s,s.people[s.owner],c.costs) || unlimited(s.people[s.owner],c.costs);
 }
@@ -151,6 +152,7 @@ function activate(s: Frame, p: Person, name: string) {
   if (s.prompt === 5) return lord && (name === "护驾" && s.demand === 1 || name === "激将" && s.demand === 2);
   if (name === "激将") return lord;
   if (s.flags.includes(name)) return false;
+  if(name==="msgs-2846-classic/sk-2847")return has(p,name) && s.actor===s.owner && s.phase===3 && s.flags.filter(f=>f.startsWith(name+"/")).length>=p.hp;
   if(name==="msgs-2475-classic/sk-2476")return p.general==="msgs-2475-classic" && s.actor===s.owner && s.phase===3;
   if(name==="msgs-2762-classic/sk-2772"){
     const sums=[...p.hand,...p.equipment].reduce((mask,i)=>mask|(mask<<catalog[i][3]),1);

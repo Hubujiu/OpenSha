@@ -336,3 +336,12 @@ run_cmd do
 #print axioms OpenSha.DiscardBudget.old_exact
 #print axioms OpenSha.DiscardBudget.consume_blocks
 #print axioms OpenSha.DiscardBudget.laterRoundResets
+
+#print axioms OpenSha.Msgs2846.repeated
+#print axioms OpenSha.Msgs2846.equal
+#print axioms OpenSha.Msgs2846.below
+#print axioms OpenSha.Msgs2846.exhausted
+#print axioms OpenSha.Msgs1642.unrelated
+#print axioms OpenSha.Msgs1642.exhausted
+#print axioms OpenSha.Msgs1642.once
+#print axioms OpenSha.Msgs1642.expired

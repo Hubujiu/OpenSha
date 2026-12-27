@@ -47,7 +47,7 @@ export function swapDeposits(g:Game,p:Player,given:readonly number[],taken:reado
 }
 
 export function privateFields(p:Player){
-  return !!p.fields && p.general?.skills.some(k=>k==="七星" || k==="msgs-263-classic/sk-264" || k==="msgs-3998-classic/sk-3999");
+  return !!p.fields && p.general?.skills.some(k=>k==="七星" || k==="msgs-1642-classic/sk-1664" || k==="msgs-263-classic/sk-264" || k==="msgs-3998-classic/sk-3999");
 }
 
 export type Matching={

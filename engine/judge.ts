@@ -1,3 +1,4 @@
+import {dodgeA} from "./abilities/h4a.ts";
 import {h4Judge} from "./abilities/h4-pilot.ts";
 import {finishAmbush} from "./abilities/h110-cohort.ts";
 import {xyEnvy} from "./abilities/xi-yang.ts";
@@ -111,6 +112,7 @@ export function judgeResult(g: Game, judge: Judge, revealed: CardId) {
       target: actor, damage: e.then.amount, nature: e.then.nature, spread: true, card: use.card });
   } else {
     emit(g, { type: "judge", actor, card: revealed, name: reason });
+    if(reason==="八卦阵" && red)dodgeA(g,actor);
     const ambush=finishAmbush(g,judge,revealed);if(ambush)after.push(ambush);
     if (reason === "八卦阵" && attack) {
       if(red && g.loyalty)recordDefense(g,attack);

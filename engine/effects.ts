@@ -1,3 +1,4 @@
+import {stepA} from "./abilities/h4a.ts";
 import {resolveZhouClassic} from "./abilities/zhou-classic.ts";
 import {caoAngStep,offerKangKai} from "./abilities/caoang.ts";
 import {xiaStep} from "./abilities/xia-closing-pilot.ts";
@@ -206,6 +207,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "caoAng":caoAngStep(g,e);break;
     case "xiaClosing": xiaStep(g,e);break;
     case "h4b2": h4b2Step(g,e);break;
+    case "h4a": stepA(g,e); break;
     case "h4": h4Step(g,e); break;
     case "raidPay": case "raidAim": case "raidFinish":raidStep(g,e,scheduleRaid);break;
     case "loyalty": case "collectSlash":resolveLoyalty(g,e);break;

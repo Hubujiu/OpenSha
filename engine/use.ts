@@ -1,3 +1,4 @@
+import {usedA} from "./abilities/h4a.ts";
 import {h4b2Target} from "./abilities/kuai.ts";
 import {recordBenxi,benxiArmor} from "./abilities/h110-cohort.ts";
 import {markMao} from "./abilities/msgs-2828.ts";
@@ -154,6 +155,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
     emit(g,{type:"skill",actor,name:"急袭"});
   if(!prepaid)for (const id of physical) move(g,id,detach(g,owner,id,id===physical[0]),table);
   emit(g, { type: "play", actor, card, target: u.target, as: u.as, extra: u.extra });
+  usedA(g);
   recordBenxi(g,actor);
   if(g.h109c)fumanUse(g);
   ambushLC(g);
