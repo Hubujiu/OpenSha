@@ -1,0 +1,42 @@
+name: Lou exact projection wire compatibility
+on:
+  push:
+    branches: ['dot/lou-wire-preflight']
+    paths: ['.github/workflows/lou-wire-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  wire-decode:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 0181c96fb4f4b11a1cd6178640eee6fcfc5020d0
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Generate actual projection cases
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin 3b75e09d186ac52eea919fc406003b8fc18da453
+          git show 3b75e09d186ac52eea919fc406003b8fc18da453:tools/verify-lou-wire.mjs > tools/verify-lou-wire.mjs
+          git show 3b75e09d186ac52eea919fc406003b8fc18da453:formal/LouWire.lean > formal/LouWire.lean
+          git rev-parse HEAD HEAD^{tree}
+          node tools/verify-lou-wire.mjs
+      - name: Install repository-pinned verified Lean
+        run: ./tools/ci/install.ps1 -Job proof
+      - name: Actual Lean Frame decode positive and negative controls
+        run: |
+          cd formal
+          lake build OpenSha.State
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          lake env lean --run LouWire.lean ../.nsh/verify/lou-wire-fixtures.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cd ..
+          Remove-Item tools/verify-lou-wire.mjs,formal/LouWire.lean
+          git diff --exit-code HEAD
