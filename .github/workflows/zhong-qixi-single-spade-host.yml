@@ -1,0 +1,33 @@
+name: Zhong Yao exact real Qixi single spade host
+on:
+  push:
+    branches: ['dot/zhong-qixi-single-spade-host']
+    paths: ['.github/workflows/zhong-qixi-single-spade-host.yml']
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: e13aa7a3a32ce959026d3f5caa83bbdb2eb5b903
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Actual two original seed1 choices and physical source negatives
+        run: |
+          git rev-parse HEAD 'HEAD^{tree}'
+          node --experimental-strip-types tools/probe-zuoding-qixi-real.mjs qixi-wire.json qixi-replay
+          git diff --exit-code HEAD
