@@ -355,3 +355,8 @@ run_cmd do
 #print axioms OpenSha.Msgs3170.monotone
 #print axioms OpenSha.Msgs3170.exact_price
 #print axioms OpenSha.Msgs3170.no_duplicate
+
+#print axioms OpenSha.Msgs2731.same_owner
+#print axioms OpenSha.Msgs2731.not_red
+#print axioms OpenSha.Msgs2731.not_used
+#print axioms OpenSha.Msgs2731.miss_only

@@ -187,7 +187,15 @@ structure HaoReceipt where
   delta : Int
   expired : Bool
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+structure HanSupply where
+  card : Nat
+  target : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
 structure Pilot where
+  supplyCard : Nat := 0
+  supplyTargets : List Nat := []
+  hanSupplies : List HanSupply := []
   mouReady : Bool := false
   mouMarks : Nat := 0
   mouGuardRound : Nat := 0
