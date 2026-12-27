@@ -1,0 +1,194 @@
+{
+  "unit_key": "msgs-440",
+  "version_key": "msgs-440-classic",
+  "owner": "H2",
+  "batch": "C19",
+  "claim": "claimed-batch-03",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "757777165cd7e29382734491e39a4d4419fef08e",
+  "hero": "界诸葛亮",
+  "version": "经典",
+  "faction": "蜀",
+  "gender": "男",
+  "hp": 3,
+  "maxHp": 3,
+  "modes": [
+    "身份",
+    "国战",
+    "欢乐"
+  ],
+  "page": "https://wiki.biligame.com/msgs/界诸葛亮",
+  "revision": 37320,
+  "profile": "诸葛亮晚年在汉中筹措北伐。粮队穿行山道，运输常常左右进退。他安排军士在渭水沿岸耕种，与当地百姓杂处，准备久驻。建兴十二年，他病逝于五丈原军中。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志/卷35",
+  "skills": [
+    {
+      "skillId": "sk-3472",
+      "name": "观星",
+      "binding": "msgs-440-classic/sk-3472",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/观星/界诸葛亮",
+      "revision": 23355
+    },
+    {
+      "skillId": "sk-3473",
+      "name": "空城",
+      "binding": "msgs-440-classic/sk-3473",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/空城/界诸葛亮",
+      "revision": 19851
+    }
+  ],
+  "implementation": "75670404a8183b803c7f22b59006868d506d1b68",
+  "module": "engine/abilities/msgs-440.ts",
+  "tests": "tests/msgs-440.test.ts",
+  "lean": "formal/H2440.lean",
+  "portrait": {
+    "artist": "黑桃J&Thinking",
+    "file": "https://wiki.biligame.com/msgs/文件:界诸葛亮-经典形象.jpg",
+    "file_page_id": 438,
+    "file_revision": 6644,
+    "input_1": "https://patchwiki.biligame.com/images/msgs/d/d8/g15m0ovb0efigy3yerp28l6xlhic7s6.jpg",
+    "reference_sha256": "25e7f1472482341c8b246e60bcb4cba07ce558f522daac7014f8256db686cd81",
+    "input_2": ".agents/skills/opensha-art/references/studio-sun.png",
+    "studio_sha256": "d5a1b854af4d9bbd56577db5ee3369a78446bddcada677f92742fab72ffdaeb5",
+    "alpha_margins_ltrb": [
+      58,
+      126,
+      55,
+      109
+    ],
+    "comparison": [
+      "紫白冠服和金纹肩饰保留，冠身与胡须略长。",
+      "坐车左望，一手近须、一手持羽扇横膝。人物稍大。",
+      "夕阳、飞鸟、残旗和车轮均在，落日更贴近袖缘。"
+    ],
+    "rights": "仅供私人评审，未获改编分发授权。分层为独立候选，未验收。",
+    "sha256": {
+      "candidate": "c5dd6aa8d76617253e8223a37afbd712af6619e8391f83c885e1c4ba93c73bde",
+      "layout": "0876e90920411c3ffdcf5944b6e468ca747f7f930c4b79093c29557024153c14",
+      "pair": "46b607323bff26c7f2cf45bbf7b1fd23d427c681f93adee4eeaf3a1696090109",
+      "card": "cd9ffad86ffd36b26f124d9b121fd584059be541486ff2bee402cc0597c74806",
+      "figure": "059145ca6510d4988025578ec4119433eaf7b8938fbbf41b9717593a55f10307",
+      "paper": "f3b92737d92db21bcd4d4db97c2dbf263b0550d10fb3f3e77904f6c62aa22cde"
+    }
+  },
+  "lines": [
+    {
+      "work_item": "msgs-440-classic-intro",
+      "address": {
+        "versionKey": "msgs-440-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "界诸葛亮",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "推车慢些，容我再看一眼山势。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-440/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-440-classic-sk-3472",
+      "address": {
+        "versionKey": "msgs-440-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "prepare",
+        "skillId": "sk-3472"
+      },
+      "speaker": "界诸葛亮",
+      "trigger": "准备阶段观星已公开发动",
+      "subtitle": "夜色尚深，先定明日行程。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-440/classic/skill__sk-3472-prepare__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-440-classic-sk-3472",
+      "address": {
+        "versionKey": "msgs-440-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "end",
+        "skillId": "sk-3472"
+      },
+      "speaker": "界诸葛亮",
+      "trigger": "结束阶段再次公开发动观星",
+      "subtitle": "更鼓又起，且看风向变了几分。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-440/classic/skill__sk-3472-end__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-440-classic-sk-3473",
+      "address": {
+        "versionKey": "msgs-440-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "ward",
+        "skillId": "sk-3473"
+      },
+      "speaker": "界诸葛亮",
+      "trigger": "仅限已有公开用牌事件中空城排除目标，私下过滤不播",
+      "subtitle": "门前无人，引路的倒是秋风。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-440/classic/skill__sk-3473-ward__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-440-classic-death",
+      "address": {
+        "versionKey": "msgs-440-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "界诸葛亮",
+      "trigger": "确认阵亡",
+      "subtitle": "这条北去的路，终究没走完……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-440/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-440-classic-win",
+      "address": {
+        "versionKey": "msgs-440-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "界诸葛亮",
+      "trigger": "公开终局胜者",
+      "subtitle": "点过归营人马，再报捷书。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-440/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "待确认本批虚构声线私有保存许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救、失败或平局均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待复核",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "不叠加旧观星。准备阶段尽置底标记须独占，空城私下过滤不播。",
+    "待授权、独立复核、共享注册、事件适配及整局回放"
+  ],
+  "evidence": "../H2-03.md"
+}

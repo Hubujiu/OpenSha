@@ -1,0 +1,211 @@
+{
+  "unit_key": "msgs-2569",
+  "version_key": "msgs-2569-classic",
+  "owner": "H2",
+  "batch": "C19",
+  "claim": "claimed-batch-03",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "757777165cd7e29382734491e39a4d4419fef08e",
+  "hero": "界伊籍",
+  "version": "经典",
+  "faction": "蜀",
+  "gender": "男",
+  "hp": 3,
+  "maxHp": 3,
+  "modes": [
+    "身份",
+    "国战",
+    "欢乐"
+  ],
+  "page": "https://wiki.biligame.com/msgs/界伊籍",
+  "revision": 36226,
+  "profile": "伊籍字机伯，山阳人。早年随刘表到荆州，后来追随刘备入蜀。奉命出使东吴时，他以机敏的答话化解了孙权的试探。回到成都，他又与诸葛亮、法正等人一同制定《蜀科》。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志/卷38",
+  "skills": [
+    {
+      "skillId": "sk-2537",
+      "name": "机捷",
+      "binding": "msgs-2569-classic/sk-2537",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/机捷",
+      "revision": 19881
+    },
+    {
+      "skillId": "sk-2538",
+      "name": "急援",
+      "binding": "msgs-2569-classic/sk-2538",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/急援",
+      "revision": 19882
+    }
+  ],
+  "implementation": "75670404a8183b803c7f22b59006868d506d1b68",
+  "module": "engine/abilities/msgs-2569.ts",
+  "tests": "tests/msgs-2569.test.ts",
+  "lean": "formal/H22569.lean",
+  "portrait": {
+    "artist": "alien",
+    "file": "https://wiki.biligame.com/msgs/文件:界伊籍-经典形象.jpg",
+    "file_page_id": 2534,
+    "file_revision": 6623,
+    "input_1": "https://patchwiki.biligame.com/images/msgs/f/fa/bhqtz0l4rxj13qb9whigrqzaxlzoun8.jpg",
+    "reference_sha256": "f0ee916e218f043fc719aaf5e6ed489cf2df5ab4a8138515fd281a47e3252cde",
+    "input_2": ".agents/skills/opensha-art/references/studio-sun.png",
+    "studio_sha256": "d5a1b854af4d9bbd56577db5ee3369a78446bddcada677f92742fab72ffdaeb5",
+    "alpha_margins_ltrb": [
+      49,
+      74,
+      46,
+      112
+    ],
+    "comparison": [
+      "羽冠、红宝石、短须与毛领均在，面颊更饱满。",
+      "右望笑谈，画左掌外展、另一手收胸。袖缘向外伸。",
+      "右后圆窗剑架及前景烛火保留，窗上云纹简化。"
+    ],
+    "rights": "仅供私人评审，未获改编分发授权。分层为独立候选，未验收。",
+    "sha256": {
+      "candidate": "fd41aafd236b11750d3605bdde3fbb25a4c71623fd9a3d6d7b1b410f79f93b21",
+      "layout": "0d1a810ee4cb2c96653c8d5924adc84ba5553c657f06f5c1e9e587823ea1e9f5",
+      "pair": "947d71a2ce5b57362fd465937e72e4291c04c5bdfcf351b9b055838a1a20eedd",
+      "card": "90bad697012334e0cd2f2b8238a91d5499c1ddd98737c5e769c71acbd77f88fa",
+      "figure": "e4d16f029cb5af8d4698107d6b6acfb05e8d7a6a1a301678b15bccb87e40f279",
+      "paper": "c7184deb81cbe891d3cdc377c9c216f59b8ec91e181d50637da0179ae9e605d0"
+    }
+  },
+  "lines": [
+    {
+      "work_item": "msgs-2569-classic-intro",
+      "address": {
+        "versionKey": "msgs-2569-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "界伊籍",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "在下伊籍，愿替诸位走这一趟。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-2569/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-2569-classic-sk-2537",
+      "address": {
+        "versionKey": "msgs-2569-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "self",
+        "skillId": "sk-2537"
+      },
+      "speaker": "界伊籍",
+      "trigger": "机捷牌移入自己手牌后公开结算",
+      "subtitle": "且留一封，待我亲自呈上。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-2569/classic/skill__sk-2537-self__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-2569-classic-sk-2537",
+      "address": {
+        "versionKey": "msgs-2569-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "gift",
+        "skillId": "sk-2537"
+      },
+      "speaker": "界伊籍",
+      "trigger": "机捷交给他人后公开结算",
+      "subtitle": "此信到手，便可启程。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-2569/classic/skill__sk-2537-gift__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-2569-classic-sk-2538",
+      "address": {
+        "versionKey": "msgs-2569-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "gift",
+        "skillId": "sk-2538"
+      },
+      "speaker": "界伊籍",
+      "trigger": "交给他人牌后急援摸牌完成",
+      "subtitle": "路远，再添一份盘缠。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-2569/classic/skill__sk-2538-gift__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-2569-classic-sk-2538",
+      "address": {
+        "versionKey": "msgs-2569-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "dying",
+        "skillId": "sk-2538"
+      },
+      "speaker": "界伊籍",
+      "trigger": "濒死者因急援摸牌后",
+      "subtitle": "救人要紧，礼数容后再叙。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-2569/classic/skill__sk-2538-dying__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-2569-classic-death",
+      "address": {
+        "versionKey": "msgs-2569-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "界伊籍",
+      "trigger": "确认阵亡",
+      "subtitle": "这回，怕要误了归期……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-2569/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-2569-classic-win",
+      "address": {
+        "versionKey": "msgs-2569-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "界伊籍",
+      "trigger": "公开终局胜者",
+      "subtitle": "城门既开，两家都省了刀兵。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-2569/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "待确认本批虚构声线私有保存许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救、失败或平局均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待复核",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "仅明置训练场接入，交牌钩子与濒死 DSL 不得重复触发。",
+    "待授权、独立复核、共享注册、事件适配及整局回放"
+  ],
+  "evidence": "../H2-03.md"
+}

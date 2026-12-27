@@ -1,0 +1,218 @@
+{
+  "unit_key": "msgs-1107",
+  "version_key": "msgs-1107-classic",
+  "owner": "H2",
+  "batch": "C19",
+  "claim": "claimed-batch-03",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "757777165cd7e29382734491e39a4d4419fef08e",
+  "hero": "界卧龙诸葛",
+  "version": "经典",
+  "faction": "蜀",
+  "gender": "男",
+  "hp": 3,
+  "maxHp": 3,
+  "modes": [
+    "身份",
+    "国战"
+  ],
+  "page": "https://wiki.biligame.com/msgs/界卧龙诸葛",
+  "revision": 33806,
+  "profile": "年轻的诸葛亮在隆中耕读，常与友人谈论天下形势。徐庶向刘备荐举了他。刘备数次登门，终于听到他对荆州、益州和孙刘关系的判断，也请动了这位山中人。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志/卷35",
+  "skills": [
+    {
+      "skillId": "sk-4534",
+      "name": "八阵",
+      "binding": "msgs-1107-classic/sk-4534",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/八阵/界卧龙诸葛",
+      "revision": 34530
+    },
+    {
+      "skillId": "sk-4535",
+      "name": "火计",
+      "binding": "msgs-1107-classic/sk-4535",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/火计/界卧龙诸葛",
+      "revision": 20682
+    },
+    {
+      "skillId": "sk-4536",
+      "name": "看破",
+      "binding": "msgs-1107-classic/sk-4536",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/看破/界卧龙诸葛",
+      "revision": 20683
+    }
+  ],
+  "implementation": "43b72af57e2d3bae474b35343b592f1e599eb91b",
+  "module": "engine/abilities/msgs-1107.ts",
+  "tests": "tests/msgs-1107.test.ts",
+  "lean": "formal/H21107.lean",
+  "portrait": {
+    "artist": "YanBai",
+    "file": "https://wiki.biligame.com/msgs/文件:界卧龙诸葛-经典形象.jpg",
+    "file_page_id": 1105,
+    "file_revision": 9782,
+    "input_1": "https://patchwiki.biligame.com/images/msgs/f/f9/9byw776ab51gou8gn9kj2r3inx6we3s.jpg",
+    "reference_sha256": "f3475418e4be1b8ff6b266a50ddfa9adcde209df146051ecff0ae31dcb8ec2db",
+    "input_2": ".agents/skills/opensha-art/references/studio-sun.png",
+    "studio_sha256": "d5a1b854af4d9bbd56577db5ee3369a78446bddcada677f92742fab72ffdaeb5",
+    "alpha_margins_ltrb": [
+      43,
+      68,
+      50,
+      120
+    ],
+    "comparison": [
+      "青冠、黑袍、红绳与金色内纹保留，衣襟提亮。",
+      "朝左，白扇斜过胸前，另一手托八卦盘，盘面更正。",
+      "赤龙盘于身后，尾部压前景，龙首更靠框外。"
+    ],
+    "rights": "仅供私人评审，未获改编分发授权。分层为独立候选，未验收。",
+    "sha256": {
+      "candidate": "64b93644d2a42113bf0715759db7e743b5a96a917420c2329faa0937fbde49c2",
+      "layout": "d002ccd33a55aa9ee9d18e0077c07b270df02e591723490e91cb189d7b91c192",
+      "pair": "d4c3eeb7dbbdfa43ea1a9a76e92b04c6865a0c08e95ff163396c20748953ce9d",
+      "card": "5dde61b34117c77143a646d0ea34e7b2d0684b6f7522f80c15c4c19efccb4ed4",
+      "figure": "286ce3a3740afaaaa74bc1bc0adb19588f3369fe346ad9d975438c025176c4e1",
+      "paper": "986d16a20723cae520deb036c0ca8373716ede0b472ee68996a6a49b902b904e"
+    }
+  },
+  "lines": [
+    {
+      "work_item": "msgs-1107-classic-intro",
+      "address": {
+        "versionKey": "msgs-1107-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "界卧龙诸葛",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "客从山外来，可曾留心来路？",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1107/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1107-classic-sk-4534",
+      "address": {
+        "versionKey": "msgs-1107-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "red",
+        "skillId": "sk-4534"
+      },
+      "speaker": "界卧龙诸葛",
+      "trigger": "八阵最终红判定作为闪生效",
+      "subtitle": "移开一石，便是另一重天地。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1107/classic/skill__sk-4534-red__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1107-classic-sk-4534",
+      "address": {
+        "versionKey": "msgs-1107-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "black",
+        "skillId": "sk-4534"
+      },
+      "speaker": "界卧龙诸葛",
+      "trigger": "八阵最终黑判定未提供闪",
+      "subtitle": "此处有隙，另作防备。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1107/classic/skill__sk-4534-black__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1107-classic-sk-4535",
+      "address": {
+        "versionKey": "msgs-1107-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "use",
+        "skillId": "sk-4535"
+      },
+      "speaker": "界卧龙诸葛",
+      "trigger": "红牌作火攻使用已提交",
+      "subtitle": "火起之处，自会照见虚实。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1107/classic/skill__sk-4535-use__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1107-classic-sk-4536",
+      "address": {
+        "versionKey": "msgs-1107-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "counter",
+        "skillId": "sk-4536"
+      },
+      "speaker": "界卧龙诸葛",
+      "trigger": "黑牌作无懈可击已打出并公开",
+      "subtitle": "这局棋，少算了我这一手。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1107/classic/skill__sk-4536-counter__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1107-classic-death",
+      "address": {
+        "versionKey": "msgs-1107-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "界卧龙诸葛",
+      "trigger": "确认阵亡",
+      "subtitle": "茅庐的灯，该熄了……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1107/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1107-classic-win",
+      "address": {
+        "versionKey": "msgs-1107-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "界卧龙诸葛",
+      "trigger": "公开终局胜者",
+      "subtitle": "山中所画，今日已在眼前。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1107/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "待确认本批虚构声线私有保存许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救、失败或平局均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待复核",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "虚拟八卦与无懈菜单未接入。仅黑装备时也要开启反制询问。",
+    "待授权、独立复核、共享注册、事件适配及整局回放"
+  ],
+  "evidence": "../H2-03.md"
+}

@@ -1,0 +1,228 @@
+{
+  "unit_key": "msgs-17491",
+  "version_key": "msgs-17491-classic",
+  "owner": "H2",
+  "batch": "C19",
+  "claim": "claimed-batch-03",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "757777165cd7e29382734491e39a4d4419fef08e",
+  "hero": "界诸葛瞻",
+  "version": "经典",
+  "faction": "蜀",
+  "gender": "男",
+  "hp": 3,
+  "maxHp": 3,
+  "modes": [
+    "身份",
+    "国战",
+    "欢乐"
+  ],
+  "page": "https://wiki.biligame.com/msgs/界诸葛瞻",
+  "revision": 43492,
+  "profile": "诸葛瞻七岁时，父亲诸葛亮已在给兄长的信里谈及他的聪慧。成年后他参与蜀汉政务。邓艾越过阴平，诸葛瞻退守绵竹，拒绝了招降，与儿子诸葛尚一同战死。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志/卷35",
+  "skills": [
+    {
+      "skillId": "sk-17626",
+      "name": "罪论",
+      "binding": "msgs-17491-classic/sk-17626",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/罪论/界诸葛瞻",
+      "revision": 43515
+    },
+    {
+      "skillId": "sk-17624",
+      "name": "父荫",
+      "binding": "msgs-17491-classic/sk-17624",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/父荫/界诸葛瞻",
+      "revision": 43517
+    }
+  ],
+  "implementation": "925824eddbe067fec191c4320638cea752e7a21c",
+  "module": "engine/abilities/msgs-17491.ts",
+  "tests": "tests/msgs-17491.test.ts",
+  "lean": "formal/H217491.lean",
+  "portrait": {
+    "artist": "图鉴未署名",
+    "file": "https://wiki.biligame.com/msgs/文件:界诸葛瞻-经典形象.png",
+    "file_page_id": 17627,
+    "file_revision": 43469,
+    "input_1": "https://patchwiki.biligame.com/images/msgs/8/8a/b7yoa3syta3dhvh8o54yubvmdglnbgj.png",
+    "reference_sha256": "5b838935347a0b8266d53984fd98538a79ee53138cd79193e12c7a7385c84c3d",
+    "input_2": ".agents/skills/opensha-art/references/studio-sun.png",
+    "studio_sha256": "d5a1b854af4d9bbd56577db5ee3369a78446bddcada677f92742fab72ffdaeb5",
+    "alpha_margins_ltrb": [
+      48,
+      168,
+      47,
+      180
+    ],
+    "comparison": [
+      "高马尾、金甲红袍、头盔与低垂视线保持，肩甲加亮。",
+      "持剑横向右上，另一臂夹盔，剑尖穿出框线。",
+      "保留竹林、白羽与右后士卒，人物下端裁切提高。"
+    ],
+    "rights": "仅供私人评审，未获改编分发授权。分层为独立候选，未验收。",
+    "sha256": {
+      "candidate": "1296509bbe7d14d3cafdda89f808c97771a675946c04a0fc0c4da3d811a9cf7b",
+      "layout": "de5b0215e90cdba133894c59afd55ba54ceecdbb4991530a8755f0d2a38a3aa0",
+      "pair": "2398aac8608373ff06ec469104fe581110ab993483621b40d59fee280488a754",
+      "card": "c84268f3518ea92c3805f891abeba835b9dfc1b265f8f83c2a4594ab9cb8a78a",
+      "figure": "2b5df23c459f2cdadf27ef471be887f2f1e6069bda6e9d70642fb7f50c105ff3",
+      "paper": "689d5eea26a5b5de603f15e61b1d86d86cc30aa8ae0bf3300bb75d0c17ad3f38"
+    }
+  },
+  "lines": [
+    {
+      "work_item": "msgs-17491-classic-intro",
+      "address": {
+        "versionKey": "msgs-17491-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "界诸葛瞻",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "绵竹城下，今日由我领军。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-17491/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-17491-classic-sk-17626",
+      "address": {
+        "versionKey": "msgs-17491-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "prepare",
+        "skillId": "sk-17626"
+      },
+      "speaker": "界诸葛瞻",
+      "trigger": "准备阶段罪论公开发动后",
+      "subtitle": "今日所取，入夜当逐一核清。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-17491/classic/skill__sk-17626-prepare__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-17491-classic-sk-17626",
+      "address": {
+        "versionKey": "msgs-17491-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "gain",
+        "skillId": "sk-17626"
+      },
+      "speaker": "界诸葛瞻",
+      "trigger": "结束阶段罪论仅结算取牌权限及重排后，须公开结果",
+      "subtitle": "军中自有明账，容不得含糊。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-17491/classic/skill__sk-17626-gain__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-17491-classic-sk-17626",
+      "address": {
+        "versionKey": "msgs-17491-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "penalty",
+        "skillId": "sk-17626"
+      },
+      "speaker": "界诸葛瞻",
+      "trigger": "罪论仅结算双失体力，双方失去体力已公开",
+      "subtitle": "这一过，我与你一同担下。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-17491/classic/skill__sk-17626-penalty__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-17491-classic-sk-17626",
+      "address": {
+        "versionKey": "msgs-17491-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "both",
+        "skillId": "sk-17626"
+      },
+      "speaker": "界诸葛瞻",
+      "trigger": "罪论两项均已公开结算，仅播一次",
+      "subtitle": "功记在册，过也不能免。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-17491/classic/skill__sk-17626-both__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-17491-classic-sk-17624",
+      "address": {
+        "versionKey": "msgs-17491-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "ward",
+        "skillId": "sk-17624"
+      },
+      "speaker": "界诸葛瞻",
+      "trigger": "父荫令本目标无效已公开",
+      "subtitle": "父亲留下的阵图，我还记得。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-17491/classic/skill__sk-17624-ward__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-17491-classic-death",
+      "address": {
+        "versionKey": "msgs-17491-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "界诸葛瞻",
+      "trigger": "确认阵亡",
+      "subtitle": "此身，就留在绵竹吧……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-17491/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-17491-classic-win",
+      "address": {
+        "versionKey": "msgs-17491-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "界诸葛瞻",
+      "trigger": "公开终局胜者",
+      "subtitle": "收起父亲的旗，报上将士们的姓名。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-17491/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "待确认本批虚构声线私有保存许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救、失败或平局均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待复核",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "图鉴为邀请测试。罪论等号两项并行、严格小于原序退回待裁定。可信端保管回合计数和私有预览。",
+    "待授权、独立复核、共享注册、事件适配及整局回放"
+  ],
+  "evidence": "../H2-03.md"
+}

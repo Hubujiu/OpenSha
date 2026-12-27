@@ -1,0 +1,228 @@
+{
+  "unit_key": "msgs-1786",
+  "version_key": "msgs-1786-classic",
+  "owner": "H2",
+  "batch": "C19",
+  "claim": "claimed-batch-03",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "757777165cd7e29382734491e39a4d4419fef08e",
+  "hero": "界庞统",
+  "version": "经典",
+  "faction": "蜀",
+  "gender": "男",
+  "hp": 3,
+  "maxHp": 3,
+  "modes": [
+    "身份",
+    "国战",
+    "欢乐"
+  ],
+  "page": "https://wiki.biligame.com/msgs/界庞统",
+  "revision": 33809,
+  "profile": "庞统字士元，襄阳人。他曾在耒阳任职，经鲁肃、诸葛亮举荐，刘备与他深谈后委以重任。入蜀途中，他为刘备筹划进退，后来率众攻打雒城，中流矢身亡。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志/卷37",
+  "skills": [
+    {
+      "skillId": "sk-4652",
+      "name": "连环",
+      "binding": "msgs-1786-classic/sk-4652",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/连环/界庞统",
+      "revision": 20689
+    },
+    {
+      "skillId": "sk-4654",
+      "name": "涅槃",
+      "binding": "msgs-1786-classic/sk-4654",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/涅槃/界庞统",
+      "revision": 22256
+    }
+  ],
+  "implementation": "43b72af57e2d3bae474b35343b592f1e599eb91b",
+  "module": "engine/abilities/msgs-1786.ts",
+  "tests": "tests/msgs-1786.test.ts",
+  "lean": "formal/H21786.lean",
+  "portrait": {
+    "artist": "青岛磐蒲",
+    "file": "https://wiki.biligame.com/msgs/文件:界庞统-经典形象.jpg",
+    "file_page_id": 1742,
+    "file_revision": 10155,
+    "input_1": "https://patchwiki.biligame.com/images/msgs/d/de/rkxrp0gks9nlqbcdh3knbwa8lsbyk7x.jpg",
+    "reference_sha256": "fb31d1cdf8a697c9dbd2bef83d18fadd95b1d26fa8facf65577c461b46c0f493",
+    "input_2": ".agents/skills/opensha-art/references/studio-sun.png",
+    "studio_sha256": "d5a1b854af4d9bbd56577db5ee3369a78446bddcada677f92742fab72ffdaeb5",
+    "alpha_margins_ltrb": [
+      59,
+      102,
+      73,
+      108
+    ],
+    "comparison": [
+      "发髻、笑容和白袍红领保留，脸型更窄。",
+      "斜坐抬手，赤足踏竹简；肩头、腿间小鸟仍在。",
+      "帘幕、椅子与铁链保留，竹简堆形和地面小鸟位置有变。"
+    ],
+    "rights": "仅供私人评审，未获改编分发授权。分层为独立候选，未验收。",
+    "sha256": {
+      "candidate": "d37aec215bdb4dec454fe5053bb252c83d9216d104063d79b930a5425bcdd1b5",
+      "layout": "bc9a3a2399b571100234dc41c4405c26e08afe09616aa1e42521dc1756d23a42",
+      "pair": "38d68cafbf43c546865051df36e512f32cff4b7a1df8742689cfc683f5c5c6af",
+      "card": "9378046a8333761207f64fd8e03201a4312b1e8be67de48768fd5896db1adbe5",
+      "figure": "9d9760623b9206dc5c45be158149f864e1ae738e894482c7043503051f83b2ac",
+      "paper": "784d76831221fe0b9a61370eaaebe6630351d464261e81fff5a914eaf458ee7f"
+    }
+  },
+  "lines": [
+    {
+      "work_item": "msgs-1786-classic-intro",
+      "address": {
+        "versionKey": "msgs-1786-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "界庞统",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "先别看我的衣冠，且听我说完。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1786/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1786-classic-sk-4652",
+      "address": {
+        "versionKey": "msgs-1786-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "use",
+        "skillId": "sk-4652"
+      },
+      "speaker": "界庞统",
+      "trigger": "梅花手牌作铁索连环使用，未追加目标",
+      "subtitle": "这一扣，正好合上。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1786/classic/skill__sk-4652-use__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1786-classic-sk-4652",
+      "address": {
+        "versionKey": "msgs-1786-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "recast",
+        "skillId": "sk-4652"
+      },
+      "speaker": "界庞统",
+      "trigger": "梅花手牌重铸完成",
+      "subtitle": "旧环不用，换个法子。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1786/classic/skill__sk-4652-recast__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1786-classic-sk-4652",
+      "address": {
+        "versionKey": "msgs-1786-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "extra",
+        "skillId": "sk-4652"
+      },
+      "speaker": "界庞统",
+      "trigger": "铁索连环额外目标锁定，覆盖同次转化语音",
+      "subtitle": "那边还有一人，也请入席！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1786/classic/skill__sk-4652-extra__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1786-classic-sk-4654",
+      "address": {
+        "versionKey": "msgs-1786-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "play",
+        "skillId": "sk-4654"
+      },
+      "speaker": "界庞统",
+      "trigger": "出牌阶段主动涅槃结算完成",
+      "subtitle": "这身行头碍事，索性全换了！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1786/classic/skill__sk-4654-play__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1786-classic-sk-4654",
+      "address": {
+        "versionKey": "msgs-1786-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "dying",
+        "skillId": "sk-4654"
+      },
+      "speaker": "界庞统",
+      "trigger": "濒死时涅槃结算完成",
+      "subtitle": "咳，差点就听不着你们议事了。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1786/classic/skill__sk-4654-dying__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1786-classic-death",
+      "address": {
+        "versionKey": "msgs-1786-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "界庞统",
+      "trigger": "确认阵亡",
+      "subtitle": "雒城墙头，怎的这样远……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1786/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1786-classic-win",
+      "address": {
+        "versionKey": "msgs-1786-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "界庞统",
+      "trigger": "公开终局胜者",
+      "subtitle": "诸公且饮，我去把那几卷书拾回来。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1786/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "待确认本批虚构声线私有保存许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救、失败或平局均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待复核",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "每次决策需可信 PhoenixWindow。濒死时在求桃前插入，铁索扩展仅限已授权的使用。",
+    "待授权、独立复核、共享注册、事件适配及整局回放"
+  ],
+  "evidence": "../H2-03.md"
+}
