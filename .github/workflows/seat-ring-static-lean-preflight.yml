@@ -31,11 +31,13 @@ jobs:
         run: node --experimental-strip-types tools/verify-seat-ring.mjs --host
       - name: Install repository-pinned Lean
         run: ./tools/ci/install.ps1 -Job proof
-      - name: Exact Kernel compile without standard replay gate
+      - name: Exact Lean build and targeted static seat ring replay proof
         run: |
           git rev-parse HEAD 'HEAD^{tree}'
           cd formal
-          lake build OpenSha.Kernel
+          lake build
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cd ..
+          node --experimental-strip-types tools/verify-seat-ring.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           git diff --exit-code HEAD
