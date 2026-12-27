@@ -1,0 +1,32 @@
+name: Exact ordinary equipment source diagnostic preserving rejection
+on:
+  push:
+    branches: ['dot/zhong-qixi-old-diagnostic-ci']
+    paths: ['.github/workflows/zhong-qixi-old-diagnostic.yml']
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: cbd9bb3d6467c5e8286082fcaaff13495097de71
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Actual old policy and exact preserving rejection diagnostic
+        run: |
+          test "$(git rev-parse HEAD)" = "cbd9bb3d6467c5e8286082fcaaff13495097de71"
+          node --experimental-strip-types tools/probe-zhong-zuoding-ledger.mjs /tmp/zuoding-ledger.json /tmp/zuoding-replay
