@@ -52,3 +52,17 @@ test("[sk-12407] 谋倾国 actual accepted black hand dodge, red hand and stale 
  }
  throw Error("No real black-hand response");
 });
+
+test("Mou Zhen Ji exemptions never expose hand IDs in any player's perspective",()=>{
+ let m=newMatch(mode,0);
+ while(m.state.prompt&&m.state.revision<1200){
+   const g=m.state,f=project(g);
+   if(f.pilot.zhenExempt.length){
+     const owner=g.players.find(p=>p.general?.versionKey===zhenHero.versionKey)!;
+     for(const viewer of g.players)expect("zhenExempt" in perspective(g,viewer.seat).players[owner.seat]).toBe(false);
+     return;
+   }
+   m=submit(m,zhenDecision(g,true));
+ }
+ throw Error("No real exempt hand card");
+});
