@@ -1,3 +1,5 @@
+import {markMao} from "./abilities/msgs-2828.ts";
+import {fumanUse} from "./abilities/ma-gift.ts";
 import {jinTao,wuBan} from "./abilities/h109-binding.ts";
 import {captureRaid} from "./abilities/raid-window.ts";
 import {ambushLC} from "./abilities/li-cheng.ts";
@@ -99,6 +101,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   }
   const silver = payer !== g.turn.seat && item(g,owner,"weapon") === "银月枪" && physical.length > 0 &&
     physical.every(id => (prepaid || owner.hand.includes(id)) && isBlack(printed(g,owner,id)));
+  if(p.general?.versionKey==="msgs-2828-classic")markMao(g,u);
   for (const id of physical) {
     g.stack.push({ kind: "settle", card: id });
     if(!prepaid)g.resolving.push(id);
@@ -149,6 +152,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
     emit(g,{type:"skill",actor,name:"急袭"});
   if(!prepaid)for (const id of physical) move(g,id,detach(g,owner,id,id===physical[0]),table);
   emit(g, { type: "play", actor, card, target: u.target, as: u.as, extra: u.extra });
+  if(g.h109c)fumanUse(g);
   ambushLC(g);
   if(jin)emit(g,{type:"skill",actor,name:"进讨",origin:{
     versionKey:wuBan,skillId:"sk-13408",sourceId:"printed",branchId:"base"}});

@@ -1,0 +1,111 @@
+{
+  "versionKey": "msgs-3986-classic",
+  "source": "https://github.com/Hubujiu/OpenSha/blob/e029a521e98baf30fbf89b5d1f3b2aa5c7028e69/docs/tasks/hero-bundles/deliveries/msgs-3986.json",
+  "deliverySha256": "743fe5c0f652cdfcdc5c80bfdee7c2ebad8854c0cbfd20a2a6bb95bbc23cf56b",
+  "mode": "identity-pilot-1-5-msgs-3986-classic",
+  "skills": [
+    "sk-3987"
+  ],
+  "enabledByDefault": false,
+  "verification": {
+    "identity": "node tools/verify-gifts.mjs",
+    "behavior": "nsh test tests/gifts-pilot.test.ts",
+    "application": "nsh test H108.test.tsx",
+    "seeds": [
+      1
+    ],
+    "moves": 306,
+    "negative": [
+      "错席、过期、取消、错误技能键"
+    ]
+  },
+  "pending": [
+    "independent review",
+    "ranked eligibility",
+    "portrait rights",
+    "licensed clips",
+    "live playback",
+    "platform"
+  ],
+  "accepted": false,
+  "acceptance": {
+    "status": "开发中",
+    "displayName": "马忠",
+    "version": "经典",
+    "sourceFaction": "蜀",
+    "identityFaction": "蜀",
+    "sourceModes": [
+      "身份"
+    ],
+    "identity": "经典五人试点",
+    "ranked": "待核，不开放",
+    "report": ".nsh/ci/reports/hero-pilots/msgs-3986-classic.json",
+    "portrait": {
+      "permission": "未获授权",
+      "referenceSha256": "c38163ba0979d042bf3b38801a52e5552338d912843ae1d2e00090ae8a69bf99",
+      "assetSha256": null,
+      "layers": null,
+      "cardPlacement": null,
+      "visualComparison": null
+    },
+    "skills": {
+      "sk-3987": {
+        "name": "抚蛮",
+        "positive": "实体杀赠予，五次用牌后摸牌",
+        "negative": "错席、过期、取消、错误技能键",
+        "branches": [
+          "base"
+        ],
+        "unobserved": []
+      }
+    },
+    "derivedSkills": "未登记，待独立复核",
+    "subtitles": [
+      {
+        "pointer": "/voice/0/subtitle",
+        "address": "hero/intro/-/base",
+        "take": 1,
+        "textSha256": "bdd20fd4b7769b4598e3716c18b04cc47d7f4f4246b550ecacb3db3ab685086b",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/1/subtitle",
+        "address": "hero/death/-/base",
+        "take": 1,
+        "textSha256": "7d093b787be3bcd95d97d762f6abecadbad662f4848da5672c9cfe64b732c119",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/2/subtitle",
+        "address": "hero/win/-/base",
+        "take": 1,
+        "textSha256": "a6febb5b53a6c5b99c30b16f926d57b8aa65c5d33b652bb625e37eebbdbe6890",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/3/subtitle",
+        "address": "hero/loss/-/base",
+        "take": 1,
+        "textSha256": "ebc84cc093a46cd3618892d3cfae06721fd3028af016e745b24e015db37e9059",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/4/subtitle",
+        "address": "hero/draw/-/base",
+        "take": 1,
+        "textSha256": "c000b59111cc20c14f99329ea1af04dd59658984c1bd746e1dc0befcc30b62bf",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/5/subtitle",
+        "address": "printed/skill/sk-3987/base",
+        "take": 1,
+        "textSha256": "bb27b1c473d4a143e4f965e9f5cdc23c9e2bdd677a27751cddc2d3cb1cea94c6",
+        "review": "待审"
+      }
+    ],
+    "recordings": [],
+    "playback": "pending",
+    "reviewer": null
+  }
+}

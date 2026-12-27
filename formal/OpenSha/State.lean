@@ -244,7 +244,7 @@ def rulesView (s : Frame) : Ruleset.View :=
 the last-hand reaction out of the countdown. No cap is applied to damage. -/
 def pileBonus (s : Frame) : Nat :=
   match s.people[s.actor]? with
-    | some p => if p.general == "msgs-263-classic" then p.fields.length else 0
+    | some p => if p.general == "msgs-263-classic" then p.fields.length else if p.general == "msgs-2762-classic" then p.cap else 0
     | none => 0
 
 def baseAllowance (s : Frame) : Int :=

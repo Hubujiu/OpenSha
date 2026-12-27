@@ -1,3 +1,5 @@
+import {aidMenu,aidKey} from "./abilities/mi-gift.ts";
+import {giftMenu,fumanKey} from "./abilities/ma-gift.ts";
 import {guoMenu} from "./abilities/guo-pilot.ts";
 import {bique} from "./abilities/guo-binding.ts";
 import {musterSkill} from "./abilities/pilot-contract.ts";
@@ -213,6 +215,8 @@ export function guess(g: Game, e: Extract<Effect, { kind: "guess" }>) {
 export function selectSkill(g: Game, e: Extract<Effect, { kind: "selectSkill" }>) {
   const { actor, name, cards, targets } = e;
   const p = g.players[actor];
+  if(name===aidKey)return aidMenu(g,e);
+  if(name===fumanKey)return giftMenu(g,e);
   if(name===musterSkill.key)return musterMenu(g,actor);
   if(name===expel){dzActivate(g,p);return;}
   if(name===deathKey && p.general?.versionKey===pang)return pangMenu(g,actor);

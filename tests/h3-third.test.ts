@@ -53,11 +53,11 @@ test("[sk-273] only an awakened printed source can announce Paiyi, never replay 
   if(event?.type!=="skill" || !event.origin)throw Error("Missing Paiyi");
   const stream=pilotSpeech();
   stream.reset(g.scenario.id,seq);
-  expect(stream.observe({events:[event],players:v.players.map(p=>({...p,spent:[]}))},seq)).toEqual([]);
+  expect(stream.observe({...v,events:[event],players:v.players.map(p=>({...p,spent:[]}))},seq)).toEqual([]);
   stream.reset(g.scenario.id,seq);
-  expect(stream.observe({events:[{...event,origin:{...event.origin,sourceId:"printed"}}],players:v.players},seq)).toEqual([]);
+  expect(stream.observe({...v,events:[{...event,origin:{...event.origin,sourceId:"printed"}}],players:v.players},seq)).toEqual([]);
   stream.reset(g.scenario.id,seq);
-  expect(stream.observe({events:[event],players:v.players},seq)).toEqual([
+  expect(stream.observe({...v,events:[event],players:v.players},seq)).toEqual([
     {seq:event.seq,address:{kind:"skill",...event.origin},available:false}]);
   expect(stream.observe(v,seq)).toEqual([]);
   expect(stream.take()).toBe(undefined);

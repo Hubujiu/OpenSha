@@ -1,3 +1,5 @@
+import {miDeal} from "./abilities/mi-gift.ts";
+import {fumanUse,fumanEnd} from "./abilities/ma-gift.ts";
 import {startYizan,awaken,recordYizan} from "./abilities/h108c.ts";
 import {bindA,fanxiang,sunWindow} from "./abilities/h108a.ts";
 import {dengPhase} from "./abilities/deng.ts";
@@ -65,6 +67,7 @@ function begin(g: Game, seat: Seat, extra = false) {
   if(g.players[g.turn.seat].finalBlow)delete g.players[g.turn.seat].finalBlow;
   startH207(g);
   if(g.turn.number===0 && g.scenario.identity){
+    miDeal(g);
     const sun=g.players.find(t=>t.general?.versionKey==="msgs-3004-classic");
     if(sun && !bindA(g,sun.seat,"msgs-3004-classic",g.scenario.id))throw Error("Sun binding");
   }
@@ -239,6 +242,7 @@ function advance(g: Game) {
   let depth = 0;
   while (!g.prompt && g.result === null) {
     if (++depth > 10000) throw new Error("Runaway effect loop");
+    if(g.h109c)fumanUse(g);
     if(g.h108a && g.stack.at(-1)?.kind!=="sun")sunWindow(g);
     if(g.prompt)break;
     if(g.stack.at(-1)?.kind==="rescue")askCai(g);
@@ -261,6 +265,7 @@ function advance(g: Game) {
       case "phaseBody": phaseBody(g, e.phase); break;
       case "resume": resume(g); break;
       case "next": {
+        if(g.h109c)fumanEnd(g,g.turn.seat);
         const extra = g.extraTurns.pop();
         if (extra !== undefined) {
           g.stack.push(e, { kind: "start", seat: extra, extra: true });
@@ -317,6 +322,7 @@ function fork(g: Game): Game {
     ...(g.clashes?{clashes:[]}:{}),
     ...(g.stratagem?{stratagem:undefined}:{}),
     ...(g.disarms?{disarms:[]}:{}),
+    ...(g.mao?{mao:{...g.mao,suits:[...g.mao.suits],pending:[...g.mao.pending]}}:{}),
     ...(g.h108b?{h108b:JSON.parse(JSON.stringify(g.h108b))}:{}),
     ...(g.h207?{h207:JSON.parse(JSON.stringify(g.h207))}:{}),
     ...(g.raid?{raid:{...g.raid}}:{}),

@@ -34,6 +34,41 @@ const s12Runs=new Map([
   ["msgs-17464-classic",{seed:4,decide:guoDecision}],
 ]);
 
+// #54 migration, checked against actual transitions independently of the skill stream.
+// Opening and result calls belong to the local viewer. Death is heard by every seat.
+function checkLifecycle(g,t,view,observed,run){
+  const versionKey=t.scenario.ranked.versionKey;
+  const owner=t.players.find(p=>p.general?.versionKey===versionKey);
+  const expected=[];
+  for(const e of view.events.filter(e=>e.seq>g.sequence)){
+    const kind=e.type==="selected" && g.draft && !t.draft?"intro":
+      e.type==="death" && e.actor===owner?.seat?"death":
+      e.type==="result"?(t.result==="draw"?"draw":t.winners.includes(owner.seat)?"win":"loss"):undefined;
+    if(!kind){
+      assert.equal(e.voiceOrigins,undefined);
+      continue;
+    }
+    const address={kind,versionKey,sourceId:"hero",branchId:"base"};
+    assert.deepEqual(e.voiceOrigins,[{actor:owner.seat,...address}]);
+    const call={seq:e.seq,address,available:false};
+    expected.push(call);
+    const check=(v,event)=>{
+      const probe=pilotSpeech();
+      probe.reset(t.scenario.id,g.sequence);
+      return probe.observe({...v,events:[event]},g.sequence);
+    };
+    const other=perspective(t,(owner.seat+1)%4);
+    assert.deepEqual(check(other,other.events.find(x=>x.seq===e.seq)),kind==="death"?[call]:[]);
+    const hidden=view.players.map(p=>p.seat===owner.seat?{...p,concealed:true}:p);
+    assert.deepEqual(check({...view,players:hidden},e),[]);
+    for(const change of [{versionKey:"msgs-16322-classic"},{sourceId:"printed"},{branchId:"wrong"}])
+      assert.deepEqual(check(view,{...e,voiceOrigins:[{...e.voiceOrigins[0],...change}]}),[]);
+    (run.lifecycle??=[]).push({revision:t.revision,seq:e.seq,actor:owner.seat,address,audio:"missing"});
+  }
+  assert.deepEqual(observed.filter(a=>a.address.kind!=="skill"),expected);
+  if(t.draft)assert.deepEqual(observed,[]);
+}
+
 function trace(scenario,seed,inputs,run){
   let m=newMatch(scenario,seed);
   const versionKey=scenario.ranked.versionKey;
@@ -43,7 +78,8 @@ function trace(scenario,seed,inputs,run){
   if(versionKey==="msgs-3807-classic")record.cai=[];
   const decide=versionKey==="msgs-3833-classic"?caoDecision:s12Runs.get(versionKey)?.decide??rankedDecision;
   const seen=new Set();
-  const stream=pilotSpeech();
+  const stream=pilotSpeech(),ownerStream=pilotSpeech();
+  ownerStream.reset(scenario.id,0);
   stream.reset(scenario.id,0);
   while(inputs?m.state.revision<inputs.length:m.state.prompt && m.state.revision<1000){
     const g=m.state;
@@ -77,9 +113,15 @@ function trace(scenario,seed,inputs,run){
     record.moves.push({action:command(action),next:rankedFrame(t)});
     if(run && t.sequence>g.sequence){
       const viewer=perspective(t,0);
+      const ownerView=perspective(t,t.players.find(p=>p.general?.versionKey===versionKey)?.seat??0);
       const calls=rankedVoices(viewer,g.sequence);
       const observed=stream.observe(viewer,g.sequence);
-      assert.deepEqual(observed,calls.map(({seq,origin,available})=>({seq,address:{kind:"skill",...origin},available})));
+      const ownerCalls=ownerStream.observe(ownerView,g.sequence);
+      checkLifecycle(g,t,ownerView,ownerCalls,run);
+      assert.deepEqual(ownerCalls.filter(a=>a.address.kind==="skill"),observed.filter(a=>a.address.kind==="skill"));
+      assert.deepEqual(ownerStream.observe(ownerView,g.sequence),[]);
+      assert.equal(ownerStream.take(),undefined);
+      assert.deepEqual(observed.filter(a=>a.address.kind==="skill"),calls.map(({seq,origin,available})=>({seq,address:{kind:"skill",...origin},available})));
       assert.deepEqual(stream.observe(viewer,g.sequence),[]);
       assert.equal(stream.take(),undefined);
       assert.deepEqual(calls.map(c=>c.seq),t.events.filter(e=>e.seq>g.sequence && e.origin).map(e=>e.seq));
@@ -114,6 +156,8 @@ function trace(scenario,seed,inputs,run){
         const resumed=restore(scenario,encode(m));
         assert.deepEqual(resumed.state,t);
         stream.reset(scenario.id,t.sequence);
+        ownerStream.reset(scenario.id,t.sequence);
+        assert.deepEqual(ownerStream.observe(perspective(resumed.state,ownerView.viewer),0),[]);
         assert.deepEqual(stream.observe(perspective(resumed.state,0),0),[]);
         assert.equal(stream.take(),undefined);
         run.restore={revision:t.revision,beforeSha256:stateHash(t),afterSha256:stateHash(resumed.state)};
@@ -135,7 +179,14 @@ function trace(scenario,seed,inputs,run){
     assert.ok(run.seat>=0 && run.events.length>0);
     assert.ok(run.events.every(e=>e.actor===run.seat));
     if(!inputs)run.winner=t.result;
-    assert.deepEqual(restore(scenario,encode(m)).state,t);
+    const resumed=restore(scenario,encode(m));
+    assert.deepEqual(resumed.state,t);
+    stream.reset(scenario.id,t.sequence);
+    assert.deepEqual(stream.observe(perspective(resumed.state,run.seat),0),[]);
+    assert.equal(stream.take(),undefined);
+    const result=t.result==="draw"?"draw":t.winners.includes(run.seat)?"win":"loss";
+    assert.deepEqual(run.lifecycle.map(e=>e.address.kind),["intro",
+      ...(t.players[run.seat].life==="dead"?["death"]:[]),...(t.result===null?[]:[result])]);
   }
   if(!inputs){
     assert.notEqual(m.state.result,null);
@@ -258,8 +309,9 @@ export function verifyRanked(runner,work){
         trace:{path:privatePath,sha256:sha(traceBytes)},restore:run.restore,
         lean:{moves:run.moves,command:"rules ranked",accepted:true},rejections:run.rejections,
         ...(run.additional?{additional:run.additional.map(p=>({seed:p.seed,moves:p.moves,result:p.winner,
-          trace:p.trace,restore:p.restore,rejections:p.rejections,lean:{moves:p.moves,command:"rules ranked",accepted:true}}))}:{}),
-        prefixes:run.prefixes.map(p=>({moves:p.moves,restore:p.restore,rejections:p.rejections})),
+          trace:p.trace,lifecycle:p.lifecycle,restore:p.restore,rejections:p.rejections,lean:{moves:p.moves,command:"rules ranked",accepted:true}}))}:{}),
+        lifecycle:run.lifecycle,
+        prefixes:run.prefixes.map(p=>({lifecycle:p.lifecycle,moves:p.moves,restore:p.restore,rejections:p.rejections})),
         applicationEvidence:"pending",playback:"pending",independentReview:"pending"}};
     writeFileSync(resolve(reports,name),JSON.stringify(ci,null,2)+"\n");
     if(import.meta.main && process.argv.includes("--write-evidence")){

@@ -1,4 +1,7 @@
 import {pilotSpeech} from "./hero-voice.ts";
+import {voicePlayback} from "./voice-playback.ts";
+import type {PlaybackReceipt} from "./voice-playback.ts";
+import {voiceMode} from "../engine/voice-origin.ts";
 import type {Perspective} from "../engine/view.ts";
 import { AnimatedValue, AudioPlayer, Easing, Sound, Storage, batch, cleanup, effect, lifecycle, signal } from "nsh";
 import { channel } from "./audio-bank.ts";
@@ -35,40 +38,30 @@ export function media(load:Load=src=>Sound.load(src)) {
     writes=writes.then(()=>Storage.setItem(MEDIA_KEY,value)).catch(()=>{});
   }
   function still() { pulse.set(1);lift.set(1);cue.set(undefined) }
-  let activePilot=false;
+  let activePilot="",pilotGeneration=0;
   const pilot=pilotSpeech();
-  let speaking:AudioPlayer|undefined;
+  const voiceReceipt=signal<PlaybackReceipt|undefined>(undefined);
+  const playback=voicePlayback(pilot,(ticket,callbacks)=>{
+    const clip=new AudioPlayer(ticket.clip.audio,{volume:.78});
+    // NSH exposes end/error and a play request promise here, not a verified
+    // audible-start callback. Do not synthesize "playing" or subtitles.
+    clip.on("end",callbacks.end);
+    clip.on("error",callbacks.error);
+    return {play:()=>clip.play(),dispose:()=>clip.dispose()};
+  },()=>audible()&&voice(),value=>voiceReceipt.set(value));
   function stopPilot(){
-    pilot.stop();activePilot=false;
-    const old=speaking;speaking=undefined;
-    old?.dispose();
-  }
-  function pump(){
-    if(speaking || !audible() || !voice())return;
-    const ticket=pilot.take();
-    if(!ticket)return;
-    const close=()=>{
-      if(!pilot.isCurrent(ticket))return;
-      pilot.finish(ticket);
-      const old=speaking;speaking=undefined;
-      old?.dispose();
-      pump();
-    };
-    try{
-      const clip=new AudioPlayer(ticket.clip.audio,{volume:.78});
-      speaking=clip;
-      clip.on("end",close);
-      clip.on("error",close);
-      void clip.play().catch(close);
-    }catch{close()}
+    playback.stop();activePilot="";voiceReceipt.set(undefined);
   }
   function heroEvents(v:Perspective,after:number){
     if(!audible() || !voice()){stopPilot();return}
-    if(!v.scenario.id.startsWith("identity-pilot-") &&
-       !(v.scenario.contest==="pairs" && v.scenario.ranked))return;
-    if(!activePilot){pilot.reset(v.scenario.id,after);activePilot=true}
+    if(!voiceMode(v.scenario)){stopPilot();return}
+    if(activePilot!==v.scenario.id){
+      stopPilot();
+      pilot.reset(v.scenario.id+":"+(++pilotGeneration),after);
+      activePilot=v.scenario.id;
+    }
     pilot.observe(v,after);
-    pump();
+    playback.pump();
   }
   function quiet(){fx.stop();speech.stop();stopPilot();still()}
   function audible(){return ready() && sound() && lifecycle()==="active" && !disposed}
@@ -120,7 +113,7 @@ export function media(load:Load=src=>Sound.load(src)) {
     void pulse.timing(1,{duration:length,frameRate:60,easing:Easing.linear});
   }
   return {
-    heroEvents,stopPilot,sound,motion,music,voice,pulse,lift,cue,show,select,listen,quiet,score,battle:battle.set,
+    heroEvents,stopPilot,voiceReceipt,sound,motion,music,voice,pulse,lift,cue,show,select,listen,quiet,score,battle:battle.set,
     toggleSound(){
       sound.set(!sound());
       if(sound())listen("jade",1.03,.46);

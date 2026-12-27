@@ -369,12 +369,20 @@ def grantReady (s : Frame) (p : Person) (name : String) :=
   name == "msgs-4367-classic/sk-4368" && p.general == "msgs-4367-classic" &&
     s.actor == s.owner && ((p.hand ++ p.equipment).filter (grantable s)).length >= 2
 
+def aidSum (ids : List Nat) :=
+  (ids.foldl (fun sums id => (sums ++ sums.map (· + (Deck.card id).rank)).filter (· <= 13) |>.eraseDups) [0]).contains 13
+
 def activate (s : Frame) (p : Person) (name : String) :=
   if s.prompt = 5 then canAsk s p name
   else if name = "激将" then p.role == 0 && has p name && s.callAllowed
   else !s.flags.contains name &&
     (if name = "木牛流马" then p.treasure && !p.hand.isEmpty
-     else (name == "msgs-3670-classic/sk-3676" && p.general == "msgs-3670-classic" &&
+     else (name == "msgs-2762-classic/sk-2772" && p.general == "msgs-2762-classic" &&
+       s.actor == s.owner && (s.people.filter (·.life == 0)).length > 1 && aidSum (p.hand ++ p.equipment)) ||
+       (name == "msgs-3986-classic/sk-3987" && p.general == "msgs-3986-classic" &&
+       s.actor == s.owner && p.hand.any (fun i => tag (Deck.face i) == 1) &&
+       s.people.zipIdx.any (fun (q,t) => t != s.actor && q.life == 0 && !s.flags.contains ("抚蛮/" ++ toString t))) ||
+       (name == "msgs-3670-classic/sk-3676" && p.general == "msgs-3670-classic" &&
        s.actor == s.owner && !s.pilot.spent && s.people.any (fun t => t.life == 0 && t.equipment.length < 5)) ||
        (name == "msgs-17464-classic/sk-17496" && p.general == "msgs-17464-classic" &&
         has p name && s.actor == s.owner && (s.people.filter (·.life == 0)).length > 1) ||

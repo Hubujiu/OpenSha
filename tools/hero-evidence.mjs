@@ -42,7 +42,7 @@ export function trackPilot(trace,mode,seed,policy=0){
         const e=delta[0],guard=pilotSpeech();
         const reject=(event,players=view.players)=>{
           guard.reset(mode.id,after);
-          assert.deepEqual(guard.observe({events:[event],players},after),[]);
+          assert.deepEqual(guard.observe({...view,events:[event],players},after),[]);
           assert.equal(guard.take(),undefined);
         };
         reject(e,view.players.map(q=>q.seat===p.seat?{...q,concealed:true}:q));
@@ -50,7 +50,7 @@ export function trackPilot(trace,mode,seed,policy=0){
           reject({...e,origin:{...e.origin,...patch}});
         record.speechGuards=["concealed","source","version","skill","duplicate","restore-watermark"];
       }
-      const observed=stream.observe(view,after);
+      const observed=stream.observe(view,after).filter(x=>x.address.kind==="skill");
       assert.equal(observed.length,delta.length);
       for(const [i,e] of delta.entries()){
         assert.equal(e.actor,p.seat);
