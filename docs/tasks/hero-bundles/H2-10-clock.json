@@ -1,0 +1,52 @@
+{
+  "versionKey": "msgs-2759-classic",
+  "revision": 39005,
+  "matches": [
+    {
+      "seed": 9,
+      "owner": 2,
+      "at": 30,
+      "reply": "pass",
+      "ordinary": [
+        0,
+        1
+      ],
+      "steps": 100,
+      "result": "反贼",
+      "saveSha256": "62bd3e0b9a5673ca913f2ff066bbe49fd299489a9fdeb9158a0286dd81002e0b",
+      "traceSha256": "ffba24cc6c1ec61951484cc49ff8f4b91e814aec8844fc88c3b3613f1c677c6f"
+    },
+    {
+      "seed": 21,
+      "owner": 0,
+      "at": 8,
+      "reply": "respond",
+      "ordinary": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "steps": 340,
+      "result": "主忠",
+      "saveSha256": "15ce384a0885efbf4c64c6d9fad97f5074ba46f029f68d025b6ad596caa0f414",
+      "traceSha256": "4f21235e2b577bfe8d6474609852a02601bea7898b154e6b7af84ffe8bda8852"
+    },
+    {
+      "seed": 26,
+      "owner": 3,
+      "at": 3,
+      "reply": "pass",
+      "ordinary": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "steps": 181,
+      "result": "主忠",
+      "saveSha256": "08e8b6326feb0f97a1982b492879e7e8e248f0ad17648a781bb521d47237d492",
+      "traceSha256": "0d2e2bcf4fec8d775ddf6477705c2b2fab09e37c47cd92fe43a5cdd505dd20d2"
+    }
+  ]
+}
