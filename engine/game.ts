@@ -1,3 +1,4 @@
+import {fumanUse,fumanEnd} from "./abilities/ma-gift.ts";
 import {startYizan,awaken,recordYizan} from "./abilities/h108c.ts";
 import {bindA,fanxiang,sunWindow} from "./abilities/h108a.ts";
 import {dengPhase} from "./abilities/deng.ts";
@@ -239,6 +240,7 @@ function advance(g: Game) {
   let depth = 0;
   while (!g.prompt && g.result === null) {
     if (++depth > 10000) throw new Error("Runaway effect loop");
+    if(g.h109c)fumanUse(g);
     if(g.h108a && g.stack.at(-1)?.kind!=="sun")sunWindow(g);
     if(g.prompt)break;
     if(g.stack.at(-1)?.kind==="rescue")askCai(g);
@@ -261,6 +263,7 @@ function advance(g: Game) {
       case "phaseBody": phaseBody(g, e.phase); break;
       case "resume": resume(g); break;
       case "next": {
+        if(g.h109c)fumanEnd(g,g.turn.seat);
         const extra = g.extraTurns.pop();
         if (extra !== undefined) {
           g.stack.push(e, { kind: "start", seat: extra, extra: true });

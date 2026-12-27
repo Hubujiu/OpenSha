@@ -1,3 +1,4 @@
+import {canGive,fumanKey} from "./abilities/ma-gift.ts";
 import {yizanForms} from "./abilities/h108c.ts";
 import {liegongBlocked} from "./abilities/msgs-3525.ts";
 import {huang} from "./abilities/h207-binding.ts";
@@ -383,6 +384,7 @@ function activeSkills(g: Game, p: Player) {
   const own = p.hand.length + Object.keys(p.equipment).length;
   const ready = (name: string) => has(p, name) && !g.turn.flags.includes(name);
   if(dzCan(g,p))out.push(expel);
+  if(canGive(g,p))out.push(fumanKey);
   if(canMuster(g,p))out.push(musterSkill.key);
   if(p.general?.versionKey===pang && pangOptions(g,p).length)out.push(deathKey);
   if(g.scenario.identity && p.general?.versionKey===guo && ready(bique) && others.length)out.push(bique);

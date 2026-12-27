@@ -1,3 +1,4 @@
+import {fumanUse} from "./abilities/ma-gift.ts";
 import {jinTao,wuBan} from "./abilities/h109-binding.ts";
 import {captureRaid} from "./abilities/raid-window.ts";
 import {ambushLC} from "./abilities/li-cheng.ts";
@@ -149,6 +150,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
     emit(g,{type:"skill",actor,name:"急袭"});
   if(!prepaid)for (const id of physical) move(g,id,detach(g,owner,id,id===physical[0]),table);
   emit(g, { type: "play", actor, card, target: u.target, as: u.as, extra: u.extra });
+  if(g.h109c)fumanUse(g);
   ambushLC(g);
   if(jin)emit(g,{type:"skill",actor,name:"进讨",origin:{
     versionKey:wuBan,skillId:"sk-13408",sourceId:"printed",branchId:"base"}});

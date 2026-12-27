@@ -19,10 +19,14 @@ import {maPack,h3Identity,pangPack,standardPilot} from "../engine/cards.ts";
 import {sealScenario} from "../engine/ruleset/pack.ts";
 import {identity} from "./identity.ts";
 
+const h109=[
+  {versionKey:"msgs-3986-classic",name:"马忠",revision:8133,skills:["msgs-3986-classic/sk-3987"]},
+];
 const h108=versions.filter(h=>["msgs-2468-classic","msgs-2797-classic","msgs-3004-classic"].includes(h.versionKey));
 
 // A catalog entry alone does not make a version playable. No legacy aliases.
 export const pilotRegistry=heroRegistry([
+  ...h109.map(({versionKey,name})=>({versionKey,name,version:"经典"})),
   ...h108.map(({versionKey,name})=>({versionKey,name,version:"经典"})),
   ...third.map(({versionKey,name})=>({versionKey,name,version:"经典"})),
   {versionKey:wuBan,name:"吴班",version:"经典"},
@@ -41,6 +45,7 @@ export const pilotRegistry=heroRegistry([
 ]);
 
 const active=new Map<string,readonly string[]>([
+  ...h109.map(h=>[h.versionKey,h.skills] as const),
   ...h108.map(h=>[h.versionKey,trialGeneral(h.versionKey).skills] as const),
   [wuBan,[jinKey]],
   [raid.versionKey,[raid.key]],
@@ -67,7 +72,7 @@ function pilotGeneral(versionKey:string):General {
   const spec=pilotRoster.find(h=>h.name===versionKey);
   if(!row || !spec || row.legacyName || !keys || spec.skills.length!==keys.length ||
      spec.skills.some((key,i)=>key!==keys[i]))throw new Error("Unbound identity pilot");
-  const profile=h108.find(h=>h.versionKey===versionKey);
+  const profile=h109.find(h=>h.versionKey===versionKey)??h108.find(h=>h.versionKey===versionKey);
   return {...spec,versionKey,name:row.name,...(profile?{revision:profile.revision}:{})};
 }
 
@@ -83,7 +88,7 @@ export function pilotIdentity(count=5,versionKey:string=wangJun.versionKey,ruleP
     if(versionKey===ma)rulePack=maPack();
   }
   if(versionKey===guo && (count!==5 || rulePack!==undefined))throw Error("Only standard five-seat pilot supported");
-  if((h3Identity(versionKey) || h108.some(h=>h.versionKey===versionKey)) && (count!==5 || rulePack!==undefined))throw Error("Only standard five-seat pilot supported");
+  if((h3Identity(versionKey) || h109.some(h=>h.versionKey===versionKey) || h108.some(h=>h.versionKey===versionKey)) && (count!==5 || rulePack!==undefined))throw Error("Only standard five-seat pilot supported");
   if(versionKey===pang){
     if(count!==5 || rulePack!==undefined)throw Error("Only standard five-seat pilot supported");
     rulePack=pangPack();

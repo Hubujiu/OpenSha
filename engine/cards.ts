@@ -110,6 +110,9 @@ export function checkScenario(s: Scenario) {
   for(const h of s.identity?.generals??[]){
     const pilot=pilotRoster.find(row=>row.name===(h.versionKey??h.name));
     if(!pilot && h.versionKey===undefined)continue;
+    if(h.versionKey==="msgs-3986-classic" && (s.seats.length!==5 || s.rulePack!==undefined ||
+        s.id!=="identity-pilot-1-5-"+h.versionKey || !("revision" in h) || h.revision!==8133 || h.name!=="马忠"))
+      throw Error("Invalid 3986 identity table");
     if(h.versionKey==="msgs-2797-classic" && (s.seats.length!==5 || s.rulePack!==undefined ||
       s.id!=="identity-pilot-1-5-"+h.versionKey || !("revision" in h) || h.revision!==37907))
       throw Error("Invalid Deng Zhi pilot");

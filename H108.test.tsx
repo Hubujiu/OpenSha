@@ -8,7 +8,7 @@ import {load,SAVE_KEY} from "./ui/session.ts";
 import {brothersAt,brothersDecision,brothers} from "./tests/yizan-pilot.ts";
 import {encode} from "./engine/match.ts";
 
-for(const [key,name] of [[brothers,"赵统赵广"],[sun,"SP孙尚香"],[deng,"邓芝"]] as const){
+for(const [key,name] of [["msgs-3986-classic","马忠"],[brothers,"赵统赵广"],[sun,"SP孙尚香"],[deng,"邓芝"]] as const){
   if(enableHeroPilot && String(pilotVersion)===key)test(name+" · draft and load",async()=>{
     const app=await open("./App.tsx",{width:1280,height:720,clock:{time:1}});
     await app.press("启动游戏");
