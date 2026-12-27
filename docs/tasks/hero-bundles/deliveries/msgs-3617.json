@@ -1,0 +1,89 @@
+{
+  "unit_key": "msgs-3617",
+  "owner": "P0",
+  "batch": "C13",
+  "claim": "06e25e22ff95a638f74839b93786c499ef87c4f8",
+  "versionKey": "msgs-3617-classic",
+  "name": "谋刘赪",
+  "version": "经典",
+  "faction": "群",
+  "source": "https://wiki.biligame.com/msgs/谋刘赪",
+  "revision": 35778,
+  "scope": "仅登记本版本立绘，其他模式和非立绘分项另行协调。",
+  "approved": false,
+  "integration": false,
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:谋刘赪-经典形象.jpg",
+    "artist": "匠人绘",
+    "fileTimestamp": "2022-05-09T12:49:34Z",
+    "referenceSha256": "fb42ae878265ccc88220e0c2b484beaa29b911b16a83ee9ca01c57d6d73d704a",
+    "referenceState": "matched",
+    "license": "待核",
+    "approved": false,
+    "tool": "ImageGen",
+    "initialInputs": [
+      "谋刘赪-经典形象.jpg",
+      ".agents/skills/opensha-art/references/studio-sun.png"
+    ],
+    "localCandidateSHA256": "eca388fce8b90e7dc06826ee45787de7101405ec1e13f49d7ba1283fe84fca1f",
+    "localFigureSHA256": "a6669197146c97e3d590092a5406a33c8a9e077ba5f89e9b4c5d57be872773c8",
+    "localPaperSHA256": "8abca865ee127b09176a78f3b72e5e2b140ec3da1497607acbb94acd933ebf48",
+    "localPreviewSHA256": "80d22d8b31db9543366c65ba6d9be92630b97d8e9aaa5ce9d62aad6a680fe1eb",
+    "candidateReview": "需修改",
+    "layerReview": "待复核",
+    "marginsLTRB": [
+      45,
+      226,
+      101,
+      181
+    ],
+    "localMaskSHA256": "be00ceb46a85e60ca862e2375b2c264f2121ec28d233d3216bc902e24b962610",
+    "localUnderpaintSHA256": null,
+    "dimensions": [
+      1024,
+      1536
+    ],
+    "cardDimensions": [
+      112,
+      160
+    ],
+    "layerMethod": "rgba-partition-v1",
+    "pixels": {
+      "pixels": 1572864,
+      "front": 439928,
+      "back": 397234,
+      "mismatches": 0,
+      "overlap": 0
+    },
+    "figureMarginsLTRB": [
+      45,
+      306,
+      101,
+      181
+    ],
+    "paperMarginsLTRB": [
+      89,
+      226,
+      102,
+      190
+    ],
+    "reviewedAgainstPortrait": true,
+    "reviewedLayerPlacement": true,
+    "licenseVerified": false,
+    "humanApproved": false,
+    "evidenceScope": "仅静态立绘。未登记授权、正式交付或整将通过。"
+  },
+  "source_verified": "待复核",
+  "portrait_accepted": "制作中",
+  "independent_review": "待复核",
+  "profile_accepted": "待核",
+  "lines_accepted": "待核",
+  "voice_accepted": "待核",
+  "skills_tested": "待核",
+  "integrated": "待制作",
+  "blockers": "选稿需修改、改编及分发许可待核、待人工验收",
+  "evidence": "../../hero-portraits/deliveries/C13-codex.csv",
+  "evidenceCommit": "ade0534da51a119bb48d17fcbf9cba792de13041",
+  "claimLedger": "983518ac1af5a3c29754823c965fb36542e94ec9",
+  "reviewPR": "https://github.com/Hubujiu/OpenSha/pull/59"
+}

@@ -1,0 +1,89 @@
+{
+  "unit_key": "msgs-14012",
+  "owner": "P0",
+  "batch": "C13",
+  "claim": "06e25e22ff95a638f74839b93786c499ef87c4f8",
+  "versionKey": "msgs-14012-classic",
+  "name": "起何进",
+  "version": "经典",
+  "faction": "群",
+  "source": "https://wiki.biligame.com/msgs/起何进",
+  "revision": 36061,
+  "scope": "仅登记本版本立绘，其他模式和非立绘分项另行协调。",
+  "approved": false,
+  "integration": false,
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:起何进-经典形象.png",
+    "artist": "凡果",
+    "fileTimestamp": "2024-08-19T15:45:41Z",
+    "referenceSha256": "72caecb95ccc902ca850040f90ac212c4e4263b9f2f90193235e7525cb3fd7e8",
+    "referenceState": "matched",
+    "license": "待核",
+    "approved": false,
+    "tool": "ImageGen",
+    "initialInputs": [
+      "起何进-经典形象.png",
+      ".agents/skills/opensha-art/references/studio-sun.png"
+    ],
+    "localCandidateSHA256": "bebdff98f3b329d69dc50cf329fd0abb139a21ddcbb717b4b910f353194accb0",
+    "localFigureSHA256": "fd8cb1d37f370dbeef4bda705fa1b2176c38e80d6c4674f2cd30a58abd40f7de",
+    "localPaperSHA256": "ad564660e93ada9f8550b7c19c44bb2afe515099ca0259d44d32e2c78a9c9a22",
+    "localPreviewSHA256": "9f447d21ca00e9d7ee40af59e4d023191a9d60e723caf7354cc75d85da82764a",
+    "candidateReview": "需修改",
+    "layerReview": "待复核",
+    "marginsLTRB": [
+      80,
+      90,
+      82,
+      151
+    ],
+    "localMaskSHA256": "14a8df30835976d65054164739855c6cb15722e87ca37571d5b73c7cd1f36f16",
+    "localUnderpaintSHA256": null,
+    "dimensions": [
+      1024,
+      1536
+    ],
+    "cardDimensions": [
+      112,
+      160
+    ],
+    "layerMethod": "rgba-partition-v1",
+    "pixels": {
+      "pixels": 1572864,
+      "front": 610911,
+      "back": 320530,
+      "mismatches": 0,
+      "overlap": 0
+    },
+    "figureMarginsLTRB": [
+      80,
+      90,
+      82,
+      151
+    ],
+    "paperMarginsLTRB": [
+      98,
+      187,
+      138,
+      151
+    ],
+    "reviewedAgainstPortrait": true,
+    "reviewedLayerPlacement": true,
+    "licenseVerified": false,
+    "humanApproved": false,
+    "evidenceScope": "仅静态立绘。未登记授权、正式交付或整将通过。"
+  },
+  "source_verified": "待复核",
+  "portrait_accepted": "制作中",
+  "independent_review": "待复核",
+  "profile_accepted": "待核",
+  "lines_accepted": "待核",
+  "voice_accepted": "待核",
+  "skills_tested": "待核",
+  "integrated": "待制作",
+  "blockers": "选稿需修改、改编及分发许可待核、待人工验收",
+  "evidence": "../../hero-portraits/deliveries/C13-codex.csv",
+  "evidenceCommit": "ade0534da51a119bb48d17fcbf9cba792de13041",
+  "claimLedger": "983518ac1af5a3c29754823c965fb36542e94ec9",
+  "reviewPR": "https://github.com/Hubujiu/OpenSha/pull/59"
+}
