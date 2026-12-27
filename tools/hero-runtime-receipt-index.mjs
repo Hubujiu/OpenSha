@@ -24,7 +24,7 @@ function safeAddress(key,address){
  return null;
 }
 const addressKey=a=>JSON.stringify([a?.versionKey,a?.sourceId,a?.kind,a?.skillId??"",a?.branchId]);
-function declared(reg,record){
+function declared(reg,record,candidate){
  const gaps=[],a=record?.acceptance,ids=reg.skills;
  if(!record)return {state:"not-in-candidate",publicCues:[],skills:ids.map(id=>({skillId:id,sourceId:null,reportedBranches:[],unobserved:[],cueAddresses:[]})),gaps:["integration-record-not-in-candidate"]};
  if(record.versionKey!==reg.versionKey||record.mode!==reg.mode||!same(record.skills,ids))gaps.push("integration-registry-mismatch");
@@ -44,7 +44,10 @@ function declared(reg,record){
   return {skillId:id,sourceId:token(sourceId)?sourceId:null,reportedBranches:distinct(branches.filter(token)),unobserved:distinct(unobserved.filter(token)),cueAddresses};
  });
  if(publicCues.some(c=>c.kind==="skill"&&!skillIds.includes(c.skillId)))gaps.push("cue-unknown-skill");
- return {state:gaps.length?"invalid-declaration":"declared-only",publicCues,skills,gaps:distinct(gaps)};
+ const sourceExecution=record.verification?.executedCommit??record.verification?.sourceVerifiedCommit;
+ const historical=!!a&&!a.skills&&!Array.isArray(a.subtitles)&&commit(sourceExecution)&&!gaps.includes("integration-registry-mismatch");
+ const historicalSummary=historical?{executionCommit:sourceExecution,sourceRevision:/^\d+$/.test(String(record.sourceRevision))?String(record.sourceRevision):null,reportedRuns:list(record.verification?.runs).length}:null;
+ return {state:historical?(sourceExecution===candidate?"current-summary-only":"historical-summary-only"):gaps.length?"invalid-declaration":"declared-only",publicCues,skills,gaps:distinct(gaps),historicalSummary};
 }
 function validateRuntime(reg,d,record,report,executionCommit){
  const gaps=[],bad=(ok,label)=>{if(!ok)gaps.push(label);};
@@ -99,7 +102,7 @@ export function indexCoverage({candidate,candidateTree,registry,integration,deli
  }
  for(const k of receipts.keys())need(known.has(k),"unexpected runtime receipt key");
  const rows=registry.map(reg=>{
-  const key=reg.versionKey,reviewBytes=integration.get(key),record=reviewBytes?obj(reviewBytes):null,d=declared(reg,record),deliveryBytes=delivery.get(key);
+  const key=reg.versionKey,reviewBytes=integration.get(key),record=reviewBytes?obj(reviewBytes):null,d=declared(reg,record,candidate),deliveryBytes=delivery.get(key);
   const deliveryRecord=deliveryBytes?obj(deliveryBytes):null,exactDelivery=(deliveryRecord?.versionKey??deliveryRecord?.version_key)===key;
   const sourceSkills=exactDelivery?list(deliveryRecord.skills).filter(s=>token(s.skillId)).map(s=>({skillId:s.skillId,revision:/^\d+$/.test(String(s.revision))?String(s.revision):null})):[],raw=receipts.get(key);
   let runtime;
@@ -113,14 +116,14 @@ export function indexCoverage({candidate,candidateTree,registry,integration,deli
    declaredCue:d.publicCues.some(c=>addressKey(c)===addressKey({versionKey:key,kind:"skill",skillId:x.skill,sourceId:x.origin,branchId:x.branch}))}));
   return {versionKey:key,heroRevision:reg.revision??null,registrySkills:reg.skills,
    delivery:{state:exactDelivery?"exact-candidate-file":deliveryBytes?"different-version-file":"not-in-candidate",sha256:deliveryBytes?digest(deliveryBytes):null,skillRevisions:sourceSkills},
-   integration:{state:d.state,sha256:reviewBytes?digest(reviewBytes):null,declaredSkills:d.skills,publicCueAddresses:d.publicCues,gaps:d.gaps},runtime,
+   integration:{state:d.state,sha256:reviewBytes?digest(reviewBytes):null,declaredSkills:d.skills,publicCueAddresses:d.publicCues,gaps:d.gaps,historicalSummary:d.historicalSummary??null},runtime,
    routeOnly:routeAnchors.length?{scope:routeOnly.candidateCommit===candidate?"candidate-route-only":"other-candidate-route-only",candidateCommit:routeOnly.candidateCommit,sha256:routeOnly.sha256,anchors:routeAnchors}:null,
    actualPlayback:"unverified",rights:"unverified",formalAcceptance:false};
  });
  const count=f=>rows.filter(f).length;
  return {schema:"opensha-runtime-coverage-index/1",candidateCommit:candidate,candidateTree,execution,manifestSha256:manifestBytes?manifestSha256:null,
    scope:"registered identity candidates; current artifact coverage only",summary:{versions:rows.length,deliveryFiles:count(r=>r.delivery.state==="exact-candidate-file"),integrationFiles:count(r=>r.integration.state!=="not-in-candidate"),
-   declaredIntegrationValid:count(r=>r.integration.state==="declared-only"),runtimeDigestBound:count(r=>r.runtime.state==="digest-bound-report"),
+   declaredIntegrationValid:count(r=>r.integration.state==="declared-only"),historicalSummaryOnly:count(r=>r.integration.state==="historical-summary-only"),currentSummaryOnly:count(r=>r.integration.state==="current-summary-only"),runtimeDigestBound:count(r=>r.runtime.state==="digest-bound-report"),
    runtimeMissing:count(r=>r.runtime.state==="missing"),runtimeStale:count(r=>r.runtime.state==="stale"),runtimeInvalid:count(r=>r.runtime.state==="invalid"),runtimeUnpinned:count(r=>r.runtime.state==="unpinned"),
    routeOnlyVersions:count(r=>r.routeOnly!==null),routeOnlyAnchors:rows.reduce((n,r)=>n+list(r.routeOnly?.anchors).length,0),formalAccepted:0},rows};
 }

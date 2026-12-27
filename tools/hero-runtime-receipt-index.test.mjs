@@ -44,3 +44,10 @@ test("execution SHA alias requires same actual tree in separately pinned manifes
  const r=bytes({...fixture,commit:undefined}),mp=bytes({...manifest,entries:[{versionKey:key,sha256:digest(r)}]});
  assert.equal(indexCoverage({...base,receipts:new Map([[key,r]]),manifestBytes:mp,manifestSha256:digest(mp)}).rows[0].runtime.state,"invalid");
 });
+
+test("historical integration schema remains exact version summary, not fabricated branch evidence",()=>{
+ const a={...declaration,sourceRevision:7,verification:{executedCommit:"d".repeat(40),runs:[{}]},acceptance:{voice:{playback:"unverified",approvedRecording:null}}};
+ const x=indexCoverage({...opt(),integration:new Map([[key,bytes(a)]])});
+ assert.equal(x.rows[0].integration.state,"historical-summary-only");assert.equal(x.rows[0].integration.historicalSummary.sourceRevision,"7");
+ assert.equal(x.rows[0].runtime.state,"missing");assert.equal(x.rows[0].integration.publicCueAddresses.length,0);assert.equal(x.summary.historicalSummaryOnly,1);
+});
