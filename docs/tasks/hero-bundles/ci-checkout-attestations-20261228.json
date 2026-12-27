@@ -1,6 +1,6 @@
 {
   "schema": "opensha-ci-checkout-tree-attestations/1",
-  "checkedAt": "2026-12-28T06:58:00+08:00",
+  "checkedAt": "2026-12-28T07:21:00+08:00",
   "method": "Actual GitHub Actions checkout logs read by job ID, each exact tested synthetic merge commit and PR head fetched using Git data commit GET, compare tree SHA; no actual main merge. The result pertains to the tested exact source tree and stated job only; no whole-hero approvals, media rights or live dispatch.",
   "receipts": [
     {
@@ -554,6 +554,30 @@
       "job": 161365229051,
       "conclusion": "success",
       "scope": "869/869 code87.2s proof442.7s art1.6s; public skill speech event de-dup mock host, 6 actual event branches, no actual audio playback, rights or roster/whole-hero approval"
+    },
+    {
+      "pr": "138",
+      "head": "39ff1cff2ecb3cb184932a857896755369216a5d",
+      "checkout": "9b8481eb92fb2f782701b45b05a89a23da1ad7d4",
+      "headTree": "62a48aa78086515f7cdb1673eac65270107227b9",
+      "checkoutTree": "62a48aa78086515f7cdb1673eac65270107227b9",
+      "equal": true,
+      "run": 52186053408,
+      "job": 161374533466,
+      "conclusion": "success",
+      "scope": "869/869 code65.1s proof391.7s, mandatory h2-yang driver included; cumulative identity50 program candidate classical Yang Fu, 9 real matches 2225 moves 80 negative controls independently proven, strict legacy decoder verified. No whole-hero, actual audio or media rights approval."
+    },
+    {
+      "pr": "137",
+      "head": "4a99c984ee477e5b692850b62ec88bbc22a3c611",
+      "checkout": "b87062334fc1aaeb464f2295d13b2c2555e7d3ab",
+      "headTree": "348ebd8ec09e3afb3e859d9ddbb62b71d214f8e1",
+      "checkoutTree": "348ebd8ec09e3afb3e859d9ddbb62b71d214f8e1",
+      "equal": true,
+      "run": 52185986787,
+      "job": 161374313945,
+      "conclusion": "success",
+      "scope": "868/868 code68.0 proof383.6 art1.4; 6 Jianshu actual matches 1181, 18/5/5 controls. Historical superseded candidate: real old-state mutation bug reproduced run52186397093; corrected branch not yet standard. NOT a current acceptance."
     }
   ]
 }
