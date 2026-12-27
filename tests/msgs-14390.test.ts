@@ -97,3 +97,48 @@ test("14390 · prevent full hit with exactly two owned cards or source marks, li
   expect(zengou(g,s,0,g.revision,2)).toEqual(cues.inspect);
   checkState(g);
 });
+
+test("14390 · serial peach rechecks live HP, closes each use before the next or mark",()=>{
+  const {g,s,p}=setup();
+  p.hp=p.maxHp-2;
+  zengou(g,s,0,g.revision,1);
+  let state=g;
+  const hand=p.hand.slice();
+  for(let j=0;j<2;j++){
+    const depth=state.stack.length,rev=state.revision;
+    const u=qingChoices(state,s,0).find(a=>a.as==="桃")!;
+    expect(u.materials).toEqual([]);
+    expect(imitate(state,s,0,rev,u)).toEqual(cues.imitate);
+    const snapshot=JSON.stringify({state,s});
+    expect(imitate(state,s,0,rev,u)).toBeUndefined();
+    expect(accuse(state,s,0,rev,"杀")).toBeUndefined();
+    expect(replaceShared(state,s,0,rev)).toBeUndefined();
+    expect(JSON.stringify({state,s})).toBe(snapshot);
+    state=fixture(state,...state.stack.splice(depth).reverse());
+    expect(state.players[0].hp).toBe(p.maxHp-1+j);
+    expect(state.players[0].hand).toEqual(hand);
+    checkState(state);
+  }
+  expect(qingChoices(state,s,0)).toEqual([]);
+  expect(accuse(state,s,0,state.revision,"杀")).toEqual(cues.mark);
+});
+
+test("14390 · held peach and recovered HP each forbid a virtual peach without mutation",()=>{
+  for(const held of [true,false]){
+    const {g,p,s}=setup();
+    p.hp=p.maxHp-1;
+    zengou(g,s,0,g.revision,held?0:1);
+    let state=g;
+    if(!held){
+      const u=qingChoices(g,s,0).find(a=>a.as==="桃")!;
+      const depth=g.stack.length;
+      expect(imitate(g,s,0,g.revision,u)).toEqual(cues.imitate);
+      state=fixture(g,...g.stack.splice(depth).reverse());
+      expect(state.players[0].hp).toBe(p.maxHp);
+    }
+    const snapshot=JSON.stringify({state,s});
+    expect(qingChoices(state,s,0).some(a=>a.as==="桃")).toBe(false);
+    expect(imitate(state,s,0,state.revision,{actor:0,card:0,target:0,as:"桃",materials:[]})).toBeUndefined();
+    expect(JSON.stringify({state,s})).toBe(snapshot);
+  }
+});

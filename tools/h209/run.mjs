@@ -22,9 +22,12 @@ const trials={
   13875:[4,"give slash redirect reward counter dodge"],
   13374:[10,"record give draw imitate"]
 };
+const peach=process.argv[2]==="14390" && process.argv[3]==="--peach";
 function play(v,seed,required){
+  const suffix=peach?"-peach":"";
+  let chain;
   const base=identity(4),hero=trialGeneral(v.versionKey);
-  const scenario=sealScenario({...base,id:"h209-"+v.versionKey+"-"+v.revision,identity:{
+  const scenario=sealScenario({...base,id:"h209-"+v.versionKey+"-"+v.revision+suffix,identity:{
     roles:base.identity.roles,generals:[...base.identity.generals.slice(0,11),hero]}});
   let m=newMatch(scenario,seed),owner;
   const trace={initial:project(m.state),moves:[]},events=[];
@@ -39,6 +42,7 @@ function play(v,seed,required){
     const before=JSON.stringify(s);
     assert.equal(trySubmit(m,{...action,at:-1}).accepted,false);
     assert.equal(JSON.stringify(s),before);
+    const prior=m;
     m=submit(m,action);
     const next=m.state;
     checkState(next);
@@ -51,6 +55,26 @@ function play(v,seed,required){
     assert.ok(!("h209" in spectator));
     assert.ok(spectator.players.every(p=>!("hand" in p) && !("storage" in p)));
     if(q.actor!==owner && !s.result)assert.ok(!("h209" in view));
+    const visible=spectator.events.filter(e=>e.seq>s.sequence);
+    if(peach && visible.some(e=>e.origin?.branchId==="imitate")){
+      assert.equal(chain,undefined);
+      const start=visible.findIndex(e=>e.origin?.branchId==="inspect");
+      assert.ok(start>=0);
+      const rows=visible.slice(start,start+8);
+      assert.deepEqual(rows.map(e=>e.origin?.branchId??(e.type==="play"?e.as:e.type)),
+        ["inspect","桃","imitate","heal","桃","imitate","heal","mark"]);
+      assert.ok(rows.every(e=>e.actor===owner));
+      assert.ok([1,4].every(j=>rows[j].type==="play"));
+      assert.ok([3,6].every(j=>rows[j].amount===1));
+      assert.ok([0,2,5,7].every(j=>rows[j].origin.skillId==="sk-14391" &&
+        rows[j].origin.sourceId==="printed"));
+      assert.equal(s.players[owner].hp,1);
+      assert.equal(next.players[owner].hp,3);
+      assert.equal(next.h209.s.pending,null);
+      assert.deepEqual(restore(scenario,encode(m)).state,next);
+      assert.deepEqual(submit(restore(scenario,encode(prior)),action).state,next);
+      chain={at:next.revision,events:rows.map(e=>[e.seq,e.origin?.branchId??e.as??e.type]),hp:[1,3]};
+    }
     for(const e of spectator.events.filter(e=>e.seq>s.sequence && e.origin?.versionKey)){
       assert.equal(e.actor,owner);
       assert.equal(e.origin.versionKey,v.versionKey);
@@ -71,24 +95,26 @@ function play(v,seed,required){
   const raw=encode(m);
   assert.deepEqual(restore(scenario,raw).state,m.state);
   assert.throws(()=>restore(scenario,JSON.stringify({...JSON.parse(raw),scenario:"old"})));
-  const file=root+v.versionKey+".trace.ndjson",data=JSON.stringify(trace)+"\n";
+  const file=root+v.versionKey+suffix+".trace.ndjson",data=JSON.stringify(trace)+"\n";
   writeFileSync(file,data);
   execFileSync(root+"formal/.lake/build/bin/rules",["verify",file],{stdio:"inherit"});
-  const bad=root+v.versionKey+".invalid.ndjson";
-  trace.moves[0].action.stamp=1;
+  const bad=root+v.versionKey+suffix+".invalid.ndjson";
+  const badIndex=peach?chain.at-1:0;
+  if(peach)trace.moves[badIndex].next.modes.push(3);
+  else trace.moves[0].action.stamp=1;
   writeFileSync(bad,JSON.stringify(trace)+"\n");
   const rejected=spawnSync(root+"formal/.lake/build/bin/rules",["verify",bad],{encoding:"utf8"});
   assert.notEqual(rejected.status,0);
-  assert.match(rejected.stderr+rejected.stdout,/rejected after revision 0,/);
-  const record={versionKey:v.versionKey,seed,owner,steps:m.state.revision,result:m.state.result,events,
+  assert.match(rejected.stderr+rejected.stdout,new RegExp("rejected after revision "+badIndex+","));
+  const record={chain,versionKey:v.versionKey,seed,owner,steps:m.state.revision,result:m.state.result,events,
     saveSha256:hash(raw),traceSha256:hash(data)};
-  writeFileSync(root+v.versionKey+".json",JSON.stringify(record,null,2)+"\n");
+  writeFileSync(root+v.versionKey+suffix+".json",JSON.stringify(record,null,2)+"\n");
   console.log(v.name,seed,owner,record.steps,record.result,[...new Set(events.map(e=>e.skillId))]);
   return true;
 }
 for(const v of versions){
   if(process.argv[2] && !process.argv[2].split(",").includes(v.versionKey.split("-")[1]))continue;
-  const [seed,required]=trials[v.versionKey.split("-")[1]];
+  const [seed,required]=peach?[5,"inspect replace mark loss discard clear imitate"]:trials[v.versionKey.split("-")[1]];
   try{assert.equal(play(v,seed,required),true,v.name+" no observed trigger")}
   catch(e){console.error(v.name,seed,e.stack.slice(0,800));process.exitCode=1}
 }

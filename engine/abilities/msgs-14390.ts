@@ -1,3 +1,4 @@
+import { useTimings } from "../model.ts";
 import type { Game,Use,DamageEffect } from "../model.ts";
 import type { Card } from "../cards.ts";
 import { declarations } from "../rules.ts";
@@ -65,9 +66,13 @@ export function zengou(g:Game,s:Qing,actor:number,revision:number,target:number|
 export function inspected(s:Qing,viewer:number){
   return s.owner===viewer?s.pending?.ids.slice():undefined;
 }
+function resolving(g:Game,actor:number){
+  return g.stack.some(e=>e.kind==="time" && e.point===useTimings[11] &&
+    e.use.actor===actor && e.use.materials?.length===0);
+}
 export function qingChoices(g:Game,s:Qing,actor:number){
   const q=s.pending;
-  if(!q?.left || !current(g,s,actor,g.revision) || g.turn.pending)return [];
+  if(!q?.left || !current(g,s,actor,g.revision) || g.turn.pending || resolving(g,actor))return [];
   const free={...g,turn:{...g.turn,attacks:0,drank:false}};
   return declarations(free,{kind:"play",actor},0).flatMap(a=>{
     if(a.type!=="play" || !a.as || !["杀","桃","酒"].includes(a.as) || q.names.includes(a.as))return [];
@@ -137,7 +142,7 @@ export function qingMoved(g:Game,s:Qing,start:number){
 }
 export function accuse(g:Game,s:Qing,actor:number,revision:number,basic:string){
   const q=s.pending;
-  if(!q || q.left || !current(g,s,actor,revision) || !basics.includes(basic) ||
+  if(!q || q.left || resolving(g,actor) || !current(g,s,actor,revision) || !basics.includes(basic) ||
       g.players[q.target]?.life!=="alive")return;
   const list=s.marks[q.target]??=[];
   if(!list.includes(basic))list.push(basic);
