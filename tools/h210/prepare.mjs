@@ -197,3 +197,7 @@ def clock (s : Frame)`],
   ["if s.turn = 0 then 0 else s.phase+1","if s.turn = 0 ∨ s.prePlay = true then 0 else s.phase+1"]]);
 patch("formal/OpenSha/Kernel.lean",[
   ["  e.next.book = s.book ∧","  s.validPre = true ∧ e.next.validPre = true ∧ e.next.book = s.book ∧"]]);
+// Extends now carries two frame validity proofs ahead of its previous pair.
+patch("formal/OpenSha/Extension.lean",[
+  [".extensions.1",".extensions.2.2.1"],
+  [".extensions.2 same",".extensions.2.2.2 same"]]);
