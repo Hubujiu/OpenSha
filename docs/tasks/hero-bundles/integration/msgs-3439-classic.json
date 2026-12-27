@@ -1,0 +1,50 @@
+{
+  "versionKey": "msgs-3439-classic",
+  "source": "https://github.com/Hubujiu/OpenSha/blob/196384e1c0861a3f55653dcc8fce0f68de568247/docs/tasks/hero-bundles/deliveries/msgs-3439.json",
+  "deliverySha256": "ad8ef1942c33fe30b43564d00091eb8fcbf09b4c3d1a3f142891f22ff75f1762",
+  "sourceRevision": 38931,
+  "mode": "identity-pilot-1-5-msgs-3439-classic",
+  "skills": [
+    "sk-3440"
+  ],
+  "enabledByDefault": false,
+  "verification": {
+    "identity": "Node actual complete three matches at development stage; exact candidate full NSH/Lean gate pending",
+    "behavior": "tests/caoang-pilot.test.ts and tools/verify-caoang.mjs",
+    "seeds": [
+      0,
+      1,
+      0
+    ],
+    "moves": 819,
+    "base": "bd6abc795f2ad655bdb29ff1a1bdbeba51b8e790",
+    "lean": "pending exact candidate proof"
+  },
+  "accepted": false,
+  "pending": [
+    "exact candidate full native code/proof, remote hosted CI / Windows",
+    "independent skill and source review",
+    "portrait rights/visual review",
+    "licensed recording, actual playback and subtitle sync",
+    "ranked qualification and genuine match"
+  ],
+  "acceptance": {
+    "status": "开发中",
+    "displayName": "曹昂",
+    "version": "经典",
+    "sourceModes": [
+      "身份"
+    ],
+    "identity": "本地真实三局，完整候选门禁待验",
+    "ranked": "资料未列排位，关闭",
+    "voice": {
+      "approvedRecording": null,
+      "playback": "未验"
+    },
+    "portrait": {
+      "permission": "未获授权",
+      "assetSha256": null
+    },
+    "independentReview": null
+  }
+}

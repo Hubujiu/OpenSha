@@ -8,7 +8,7 @@ import {damage} from "../engine/damage.ts";
 import {benxiClose} from "../engine/abilities/h110-cohort.ts";
 
 test("H110 cohort is opt-in, exact revision, not old names or other modes",()=>{
-  expect(pilotRegistry.size).toBe(32);expect(pilotKeys.length).toBe(32);
+  expect(pilotRegistry.size).toBe(33);expect(pilotKeys.length).toBe(33);
   const originals=pilotRoster.slice(0,30).map(h=>h.name).sort();
   expect(pilotKeys.slice(0,30).sort()).toEqual(originals);
   for(const key of originals){

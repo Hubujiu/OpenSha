@@ -1,3 +1,4 @@
+import {caoAngStep,offerKangKai} from "./abilities/caoang.ts";
 import {h4b2Step} from "./abilities/kuai.ts";
 import {offerAmbush,resolveAmbush} from "./abilities/h110-cohort.ts";
 import {offerMao} from "./abilities/msgs-2828.ts";
@@ -146,6 +147,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
         g.stack.push({kind:"targetCheck",use:e.use});
       trace(g, { point: e.point, actor: e.use.actor, target: e.use.target, card: e.use.card, as: e.use.as });
       if(g.scenario.training && e.point===useTimings[1])trickFee(g,e.use);
+      if(e.point===useTimings[5])offerKangKai(g,e.use);
       break;
     case "cancel":
       emit(g, { type: "cancel", actor: e.use.actor, card: e.use.card, as: e.use.as });
@@ -187,6 +189,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "loseMaxHp": lose(g, e); break;
     case "skill": skill(g, e.actor, e.name); break;
     case "afterDamage": afterDamage(g, e); break;
+    case "caoAng":caoAngStep(g,e);break;
     case "h4b2": h4b2Step(g,e);break;
     case "h4": h4Step(g,e); break;
     case "raidPay": case "raidAim": case "raidFinish":raidStep(g,e,scheduleRaid);break;
