@@ -8,6 +8,7 @@ import {rankedPairs,rankedEntries} from "../standard/ranked.ts";
 const root=new URL("../",import.meta.url);
 const bundles="docs/tasks/hero-bundles/";
 const read=path=>JSON.parse(readFileSync(new URL(path,root),"utf8"));
+const resultLines=read(bundles+"ranked-result-lines.json");
 const history={
   "msgs-3521-classic":[["2023 S7",1552,"换上谋马超"]],
   "msgs-3525-classic":[["2022 S9",1302,"换上谋黄忠"]],
@@ -28,7 +29,19 @@ const text=s=>typeof s==="string"&&s.trim().length>0;
 
 function voiceLines(d,versionKey,skills){
   // H1 and H2 use different delivery schemas. A missing path stays null.
-  return (d.lines??d.voice).map(line=>{
+  const lines=[...(d.lines??d.voice)];
+  for(const kind of ["loss","draw"]){
+    const address={versionKey,kind,sourceId:"hero",branchId:"base"};
+    const subtitle=resultLines[versionKey]?.[kind];
+    if(subtitle!==undefined)lines.push({
+      workOrder:versionKey+"-ranked-"+kind,address,subtitle,take:1,approved:false,
+      trigger:kind==="loss"?"公开结算，本人所属队伍落败":"公开结算，双方平局",
+    });
+    const matches=lines.filter(l=>l.address.kind===kind);
+    assert.equal(matches.length,1,versionKey+" "+kind+" subtitle count");
+    assert.deepEqual(matches[0].address,address);
+  }
+  return lines.map(line=>{
     const {address,subtitle,take,trigger,approved}=line;
     assert.equal(address.versionKey,versionKey);
     if(address.kind==="skill"){

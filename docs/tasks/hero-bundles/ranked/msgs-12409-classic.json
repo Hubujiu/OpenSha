@@ -246,12 +246,49 @@
         "listening": "未验收",
         "playback": "未验收",
         "triggers": []
+      },
+      {
+        "workOrder": "msgs-12409-classic-ranked-loss",
+        "address": {
+          "versionKey": "msgs-12409-classic",
+          "kind": "loss",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "公开结算，本人所属队伍落败",
+        "subtitle": "前队折返，沿旧道接应伤兵。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-12409-classic-ranked-draw",
+        "address": {
+          "versionKey": "msgs-12409-classic",
+          "kind": "draw",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "公开结算，双方平局",
+        "subtitle": "两军都过不了隘口，先歇马。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
       }
     ],
-    "missingLines": [
-      "loss",
-      "draw"
-    ],
+    "missingLines": [],
     "unseenSkillBranches": [],
     "rights": "逐条授权及审批待核",
     "accepted": false
@@ -263,7 +300,6 @@
     "立绘授权、分层与卡位验收",
     "逐句台词、录音授权及听审",
     "缺录音及文件地址",
-    "缺台词地址 loss, draw",
     "技能确认后实际发声、字幕同步与恢复不重播",
     "Windows 原生实机",
     "独立终审"
