@@ -1,0 +1,220 @@
+{
+  "schema": "opensha-host-and-lean-wire/1",
+  "kind": "actual-host-and-frame-fromjson",
+  "candidateCommit": "1235e4b77ed5e6e00ac79dea56c1b2a819514802",
+  "candidateTree": "663113faf9530380a1ff4061bfbbdf6275a85d06",
+  "baseline": "fd7d2d8ff81d701c755bd58e03bc3ab259c75bdc",
+  "previousCandidate": "f16686462b50340b8c6b106bded2d02b8ab82970",
+  "previousReceipt": "734375692f316961090d0ff1700ba6cb0ab02af6",
+  "workflowCommit": "d010e236f1b18640da77f902ab8e322ab50b8b6e",
+  "wrapperCommit": "d7410250ecffebff6cbdf1827a3403196cca88e1",
+  "runId": 52159511291,
+  "jobId": 161288892420,
+  "status": "success",
+  "hostMilliseconds": 2131,
+  "matches": [
+    {
+      "version": "msgs-1532-classic",
+      "revision": 41621,
+      "seed": 2,
+      "variant": 2,
+      "decline": false,
+      "steps": 145,
+      "result": "反贼",
+      "branches": {
+        "sk-1550/lock": 7,
+        "sk-1549/draw": 1,
+        "sk-1550/spade": 3
+      },
+      "midRestores": 32,
+      "offers": 21,
+      "refusals": 0,
+      "saveSHA": "b4330aa22f1e8e2527144d155d986299548320ccedb7e3a022baf4f41a0e3774",
+      "traceSHA": "68f08880421b1b052457fb02f937edfa0e42ef017bb6e2bdc82c2cb34ee8ef3f"
+    },
+    {
+      "version": "msgs-1532-classic",
+      "revision": 41621,
+      "seed": 2,
+      "variant": 3,
+      "decline": false,
+      "steps": 153,
+      "result": "主忠",
+      "branches": {
+        "sk-1550/lock": 2,
+        "sk-1550/spade": 2,
+        "sk-1549/heal": 1
+      },
+      "midRestores": 14,
+      "offers": 9,
+      "refusals": 0,
+      "saveSHA": "41c159346acb9363e5ee6fe37adede9213ee852a0e9b2903fc8707ec1a385bf3",
+      "traceSHA": "a1fb89650fcc7bb0c962d1aafa1d9bacaf035469a749f632c024b6f3fd1fef35"
+    },
+    {
+      "version": "msgs-1532-classic",
+      "revision": 41621,
+      "seed": 2,
+      "variant": 3,
+      "decline": true,
+      "steps": 174,
+      "result": "主忠",
+      "branches": {},
+      "midRestores": 7,
+      "offers": 7,
+      "refusals": 7,
+      "saveSHA": "1ea68e21992dd68c22e22c8c7c80f05e9f26f65fb619b98c41403ad37b9686d4",
+      "traceSHA": "39cccb988720cdbceca1add1226a70cb5d3e55b2064dc05cd9ad6bd4305492fe"
+    }
+  ],
+  "totalSteps": 472,
+  "midRestores": 53,
+  "branches": {
+    "sk-1550/lock": 9,
+    "sk-1550/spade": 5,
+    "sk-1549/draw": 1,
+    "sk-1549/heal": 1
+  },
+  "hostMutationRejects": [
+    "wrong-code-0",
+    "wrong-code-1",
+    "wrong-code-2",
+    "wrong-code-3",
+    "wrong-code-4",
+    "wrong-code-5",
+    "wrong-code-6",
+    "wrong-code-7",
+    "wrong-code-8",
+    "wrong-owner",
+    "wrong-card",
+    "missing-flip",
+    "missing-loss"
+  ],
+  "rawAndSaveHashesEqualPrevious": true,
+  "actualLeanDecode": {
+    "build": "lake build OpenSha.State 26/26",
+    "positiveSamples": [
+      {
+        "name": "actual-non-sun-draft-defaults",
+        "scraps": [],
+        "targets": [],
+        "cards": [],
+        "flips": []
+      },
+      {
+        "name": "actual-jiyu-target-menu",
+        "scraps": [],
+        "targets": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "cards": [],
+        "flips": []
+      },
+      {
+        "name": "actual-jiyu-private-card-menu",
+        "scraps": [],
+        "targets": [],
+        "cards": [
+          129,
+          106,
+          137,
+          42
+        ],
+        "flips": []
+      },
+      {
+        "name": "actual-guizao-eligible-discard-suits",
+        "scraps": [
+          83,
+          32
+        ],
+        "targets": [],
+        "cards": [],
+        "flips": []
+      },
+      {
+        "name": "actual-spade-status-nine-and-loss",
+        "scraps": [],
+        "targets": [],
+        "cards": [],
+        "flips": [
+          {
+            "seat": 2,
+            "value": 137
+          }
+        ]
+      }
+    ],
+    "accepted": [
+      "actual-non-sun-draft-defaults",
+      "actual-jiyu-target-menu",
+      "actual-jiyu-private-card-menu",
+      "actual-guizao-eligible-discard-suits",
+      "actual-spade-status-nine-and-loss"
+    ],
+    "rejected": [
+      "actual-non-sun-draft-defaults-missing-sunLiuScraps",
+      "actual-non-sun-draft-defaults-missing-sunLiuTargets",
+      "actual-non-sun-draft-defaults-missing-sunLiuCards",
+      "actual-non-sun-draft-defaults-missing-supplyCard",
+      "actual-non-sun-draft-defaults-missing-supplyTargets",
+      "actual-non-sun-draft-defaults-missing-hanSupplies",
+      "actual-non-sun-draft-defaults-missing-louSpent",
+      "actual-non-sun-draft-defaults-missing-louPending",
+      "actual-non-sun-draft-defaults-missing-louMenu",
+      "actual-non-sun-draft-defaults-missing-louResponse",
+      "actual-jiyu-target-menu-missing-sunLiuScraps",
+      "actual-jiyu-target-menu-missing-sunLiuTargets",
+      "actual-jiyu-target-menu-missing-sunLiuCards",
+      "actual-jiyu-target-menu-missing-supplyCard",
+      "actual-jiyu-target-menu-missing-supplyTargets",
+      "actual-jiyu-target-menu-missing-hanSupplies",
+      "actual-jiyu-target-menu-missing-louSpent",
+      "actual-jiyu-target-menu-missing-louPending",
+      "actual-jiyu-target-menu-missing-louMenu",
+      "actual-jiyu-target-menu-missing-louResponse",
+      "actual-jiyu-private-card-menu-missing-sunLiuScraps",
+      "actual-jiyu-private-card-menu-missing-sunLiuTargets",
+      "actual-jiyu-private-card-menu-missing-sunLiuCards",
+      "actual-jiyu-private-card-menu-missing-supplyCard",
+      "actual-jiyu-private-card-menu-missing-supplyTargets",
+      "actual-jiyu-private-card-menu-missing-hanSupplies",
+      "actual-jiyu-private-card-menu-missing-louSpent",
+      "actual-jiyu-private-card-menu-missing-louPending",
+      "actual-jiyu-private-card-menu-missing-louMenu",
+      "actual-jiyu-private-card-menu-missing-louResponse",
+      "actual-guizao-eligible-discard-suits-missing-sunLiuScraps",
+      "actual-guizao-eligible-discard-suits-missing-sunLiuTargets",
+      "actual-guizao-eligible-discard-suits-missing-sunLiuCards",
+      "actual-guizao-eligible-discard-suits-missing-supplyCard",
+      "actual-guizao-eligible-discard-suits-missing-supplyTargets",
+      "actual-guizao-eligible-discard-suits-missing-hanSupplies",
+      "actual-guizao-eligible-discard-suits-missing-louSpent",
+      "actual-guizao-eligible-discard-suits-missing-louPending",
+      "actual-guizao-eligible-discard-suits-missing-louMenu",
+      "actual-guizao-eligible-discard-suits-missing-louResponse",
+      "actual-spade-status-nine-and-loss-missing-sunLiuScraps",
+      "actual-spade-status-nine-and-loss-missing-sunLiuTargets",
+      "actual-spade-status-nine-and-loss-missing-sunLiuCards",
+      "actual-spade-status-nine-and-loss-missing-supplyCard",
+      "actual-spade-status-nine-and-loss-missing-supplyTargets",
+      "actual-spade-status-nine-and-loss-missing-hanSupplies",
+      "actual-spade-status-nine-and-loss-missing-louSpent",
+      "actual-spade-status-nine-and-loss-missing-louPending",
+      "actual-spade-status-nine-and-loss-missing-louMenu",
+      "actual-spade-status-nine-and-loss-missing-louResponse"
+    ]
+  },
+  "sourceBindingCommit": "d402982bb66b9133431ba7695b9c722c5a3695cf",
+  "sourceBindingBlob": "0a85041c3af85dfaa32e8c7abd4eed3c84ae3d85",
+  "accepted": false,
+  "limits": [
+    "Actual host behavior and real Lean Frame decoder only; full NSH and Kernel proof remain separate.",
+    "Thirteen mutation rejections observed on host; corresponding Lean replay must be run by full mandatory driver. Frame decoder negative tests are different, omitted fields.",
+    "Older fixed mobile source revisions retained; exact current live eligibility/media rights/playback and independent acceptance pending."
+  ]
+}
