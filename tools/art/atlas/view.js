@@ -143,13 +143,24 @@ function select(r,scroll=false) {
   $("#notes").replaceChildren(element("span",r.state,"state "+color(r.state)),r.note);
   $("#source").replaceChildren(link(r.article+"?oldid="+r.rev, "图鉴修订 "+r.rev+" ↗"));
   if (r.source) $("#source").append("　",link(r.source.url,"原画文件 ↗"));
-  $("dl").replaceChildren();
-  const fields = {face:"骨相与神情",build:"身量与轮廓",pose:"动作与握点",palette:"主色与光向",scene:"场景与遮挡",contrast:"近似角色辨识"};
-  if (r.record) for (const [k,label] of Object.entries(fields)) {
-    const entry = element("div");
-    entry.append(element("dt",label),element("dd",r.record[k]));
-    $("dl").append(entry);
+  function describe(selector, data, fields) {
+    const list = $(selector);
+    list.replaceChildren();
+    if (!data) return;
+    for (const [k,label] of Object.entries(fields)) {
+      const entry = element("div");
+      entry.append(element("dt",label),element("dd",data[k]));
+      list.append(entry);
+    }
   }
+  describe("#portrait",r.record,{face:"骨相与神情",build:"身量与轮廓",pose:"动作与握点",
+    palette:"主色与光向",scene:"场景与遮挡",contrast:"近似角色辨识"});
+  const audit = r.inspection;
+  $("#inspection").hidden = !audit;
+  $("#inspection summary").textContent = audit ?
+    "独立复核　·　选稿" + audit.imageStatus + "　·　分层" + audit.layerStatus : "";
+  describe("#inspection dl",audit,{face:"相貌与体态",clothes:"冠服",pose:"姿势",props:"器物与握持",
+    camera:"构图与裁切",scene:"背景与光向",review:"选稿意见",layerReview:"分层意见"});
   paint();
   if (location.hash !== "#"+r.id) history.replaceState(null,"","#"+r.id);
 }

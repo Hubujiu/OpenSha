@@ -123,6 +123,9 @@ export async function compile(root, rows) {
     const list = versions(folder, files, r.id);
     const hasLayers = files.includes("layers/" + r.id + "/review.json");
     if (hasLayers) assert.ok(list.length > 0, r.id + " 有分层记录但无选稿");
+    const check = "inspection/" + r.id + ".json";
+    const hasCheck = files.includes(check);
+    if (hasCheck) assert.ok(hasLayers, r.id + " 独立复核缺分层记录");
     if (d?.status !== "matched" || !d.original) {
       assert.equal(list.length, 0, r.id + " 没有已核实的版本原画，禁止补画");
       if (["missing","placeholder","scope"].includes(d?.status) || /^[XZ]/.test(r.batch)) base.state = "待核";
@@ -176,6 +179,22 @@ export async function compile(root, rows) {
       assert.ok(base.record, r.id + " 缺选稿对照记录");
       base.layers = await layerReview(folder, base, base.drafts[base.chosen], d.original, seen, style);
       if (base.layers.status === "需修改") base.state = "待修";
+    }
+    if (hasCheck) {
+      const note = read(join(folder,check));
+      const expected = {id:r.id, name:r.name, source_sha256:base.source.digest,
+        selection_sha256:base.drafts[base.chosen].sha, figure_sha256:base.layers.figure.sha,
+        paper_sha256:base.layers.paper.sha};
+      for (const [key,value] of Object.entries(expected)) {
+        assert.equal(note[key], value, r.id + " 独立复核与当前版本或文件不符 " + key);
+      }
+      const keys = ["face","clothes","pose","props","camera","scene","review","layerReview"];
+      assert.ok(keys.every(k => hasText(note[k])), r.id + " 独立复核缺少逐项意见");
+      for (const s of [note.imageStatus,note.layerStatus]) {
+        assert.ok(["需修改","待复核"].includes(s), r.id + " 独立复核不能代替人工验收");
+        if (s === "需修改") base.state = "待修";
+      }
+      base.inspection = Object.fromEntries([...keys,"imageStatus","layerStatus"].map(k => [k,note[k]]));
     }
     output.push(base);
   }

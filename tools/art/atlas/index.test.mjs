@@ -206,3 +206,32 @@ test("单传原图不能代替选稿，修订层须保留可核对的首稿",asy
   write(path,{...review,status:"需修改"});
   assert.equal((await run()).state,"待修");
 });
+
+test("独立复核绑定原画、选稿与两层，换稿后不能沿用旧意见",async t=>{
+  const {dir,review,run,path}=await layerFixture(t);
+  const sub=join(dir,"../../inspection");
+  mkdirSync(sub);
+  const file=join(sub,row.id+".json");
+  const note={...review,face:"神情",clothes:"肩甲",pose:"托颏",props:"剑",camera:"前景",
+    scene:"旗阵",layerReview:"人物右移",imageStatus:"待复核",layerStatus:"需修改",private:"不应导出"};
+  write(file,note);
+  await assert.rejects(run(),/缺分层记录/);
+  write(path,review);
+  const r=await run();
+  assert.equal(r.state,"待修");
+  assert.equal(r.inspection.props,"剑");
+  assert.equal(r.inspection.private,undefined);
+  assert.equal(r.inspection.imageStatus,"待复核");
+  for (const k of ["source_sha256","selection_sha256","paper_sha256","figure_sha256","name","id"]) {
+    write(file,{...note,[k]:"other"});
+    await assert.rejects(run(),/独立复核与当前版本或文件不符/);
+  }
+  for (const changes of [{camera:" "},{props:null},{layerReview:""},{imageStatus:"通过"},{layerStatus:"已交付"}]) {
+    write(file,{...note,...changes});
+    await assert.rejects(run(),/独立复核/);
+  }
+  write(file,{...note,layerStatus:"待复核"});
+  assert.equal((await run()).state,"待复核");
+  write(path,{...review,status:"需修改"});
+  assert.equal((await run()).state,"待修");
+});
