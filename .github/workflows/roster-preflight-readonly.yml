@@ -1,0 +1,36 @@
+name: OpenSha exact roster fail-first check
+on:
+  push:
+    branches: ['codex/hero-roster-preflight']
+    paths: ['tools/hero-roster-preflight/**', '.github/workflows/roster-preflight-readonly.yml']
+permissions:
+  contents: read
+jobs:
+  structure-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Verify historical failed and corrected registry
+        shell: bash
+        run: |
+          set -euo pipefail
+          for pin in 803e829eca6afa61c1c884edd52223120c4918b4 f299dfdbe0c83a69130da26a17a61fcd911f805d da12554669dce4f44ea4fdb02e1fa0578bb57523 340148bf43dbdfbfe8a0a1863ba40377d64c230f e61971b2f9ba575e09d971c6bdd44d76e89e6a6b; do
+            if ! git cat-file -e "$pin^{commit}"; then git fetch --no-tags origin "$pin"; fi
+            git cat-file -e "$pin^{commit}"
+          done
+          node --test tools/hero-roster-preflight/index.test.mjs
+          node tools/hero-roster-preflight/index.mjs --head 340148bf43dbdfbfe8a0a1863ba40377d64c230f --checkout e61971b2f9ba575e09d971c6bdd44d76e89e6a6b --scope mou-ren
+          set +e
+          node tools/hero-roster-preflight/index.mjs --head f299dfdbe0c83a69130da26a17a61fcd911f805d --checkout da12554669dce4f44ea4fdb02e1fa0578bb57523 --scope mou
+          code=$?
+          set -e
+          test "$code" = 2
+          git diff --exit-code HEAD
