@@ -1,0 +1,29 @@
+name: Isolated actual-engine private comparison probe
+on:
+  push:
+    branches: ['dot/h2-private-compare-preflight']
+    paths: ['.github/workflows/private-compare-readonly.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 3796e5042ab8e62ed641dd7ebf3ee3d70a3e4c83
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Real canonical identity prefixes, isolated comparison effects
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "3796e5042ab8e62ed641dd7ebf3ee3d70a3e4c83"
+          test "$(git rev-parse 'HEAD^{tree}')" = "a4182d3a1a5b836983663f1aabef6aaa0978c91c"
+          node tools/compare-preflight/probe.mjs
+          git diff --exit-code HEAD
