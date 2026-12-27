@@ -46,7 +46,7 @@ function run(seed,policy){
    expected=policy==="cancel"?null:policy==="gear"?(options.find(x=>x.gear)??options[0]):(options.find(x=>!x.gear)??options[0]);
    step=expected??all.at(-1);a=v.actions[step.index];
    rejected(m,{...a,actor:(q.actor+1)%g.players.length});rejected(m,{...a,at:a.at-1});rejected(m,{...a,index:9999});
-   const rec=restore(mode,encode(m));assert.deepEqual(rec.state,g);assert.deepEqual(submit(rec,a).state,submit(m,a).state);
+   diagnosticYang(true);try{const rec=restore(mode,encode(m));assert.deepEqual(rec.state,g);assert.deepEqual(submit(rec,a).state,submit(m,a).state);}catch(e){console.error("YANG_DIAGNOSTIC_ACTION "+JSON.stringify({seed,policy,i,action:a,title:q.title,restore:true}));throw e;}finally{diagnosticYang(false);}
   }
   a??=chooseBotAction({...v,actions:v.actions.filter(a=>!(a.type==="activate"&&a.name===version+"/sk-3668"))});
   diagnosticYang(true);try{m=submit(m,a);}catch(e){console.error("YANG_DIAGNOSTIC_ACTION "+JSON.stringify({seed,policy,i,action:a,title:q.title}));throw e;}finally{diagnosticYang(false);}checkState(m.state);const next=project(m.state);trace.moves.push({action:command(a),next});
