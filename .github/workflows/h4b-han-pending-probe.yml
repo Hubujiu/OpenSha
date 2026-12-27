@@ -1,0 +1,31 @@
+name: Han exact bounded real pending target probe
+on:
+  push:
+    branches: ['dot/h4b-han-pending-probe']
+    paths: ['.github/workflows/h4b-han-pending-probe.yml']
+permissions:
+  contents: read
+jobs:
+  real-game-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 31ab24bdf821793fc44c4b56759669fdca729547
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Bounded true match pending target probe
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin 6be12a675cd5af44149cf08b77968d3e04b51bfe
+          git show 6be12a675cd5af44149cf08b77968d3e04b51bfe:tools/h4b-han-pending-probe.mjs > tools/h4b-han-pending-probe.mjs
+          git rev-parse HEAD HEAD^{tree}
+          node --experimental-strip-types tools/h4b-han-pending-probe.mjs
+          rm tools/h4b-han-pending-probe.mjs
+          git diff --exit-code HEAD
