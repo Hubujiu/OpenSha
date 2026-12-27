@@ -136,6 +136,7 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
   if(g.scenario.training)(g.hits??=[]).push({source:e.source,target:p.seat,amount});
   if(g.scenario.training && e.source===g.turn.seat)g.turn.harm=(g.turn.harm??0)+amount;
   const yangSeq=g.scenario.id==="identity-pilot-1-5-msgs-3664-classic"&&p.general?.versionKey==="msgs-3664-classic"?g.sequence+1:undefined;
+  if(yangSeq!==undefined)g.yangDamage=[...g.yangDamage??[],{seq:yangSeq,actor:p.seat,source:(e.source??-1)+1,amount,revision:g.revision,index:g.changes[p.seat].length-1}];
   emit(g, { type: "damage", actor: p.seat, source: e.source, amount, nature: e.nature });
   xyHit(g,g.events.at(-1)!);
   // The first seat resets immediately. Each remaining seat resets when its

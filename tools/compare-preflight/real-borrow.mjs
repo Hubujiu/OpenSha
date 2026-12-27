@@ -1,19 +1,26 @@
 import assert from "node:assert/strict";
 import {mkdirSync,writeFileSync} from "node:fs";
+import {spawnSync} from "node:child_process";
 import {createHash} from "node:crypto";
 import {pilotIdentity} from "../../standard/hero-pilot.ts";
 import {newMatch,submit,trySubmit,restore,encode,perspective,chooseBotAction,checkState} from "../../engine/index.ts";
-import {project,command} from "../../engine/kernel.ts";
+import {project,command,certify} from "../../engine/kernel.ts";
 import {randomIndex} from "../../engine/zones.ts";
 import {pool} from "../../engine/abilities/h2-yang-borrow.ts";
 const version="msgs-3664-classic",mode=pilotIdentity(5,version);
 const sha=x=>createHash("sha256").update(x).digest("hex");
-const out=".nsh/verify/yang-borrow";mkdirSync(out,{recursive:true});
+const out=".nsh/verify/yang-borrow",hostOnly=process.argv.includes("--host-only"),runner="formal/.lake/build/bin/rules"+(process.platform==="win32"?".exe":"");mkdirSync(out,{recursive:true});
+function lean(name,trace,reject=false){
+ const path=out+"/"+name+".ndjson";writeFileSync(path,JSON.stringify(trace)+"\n");
+ if(hostOnly)return;
+ const r=spawnSync(runner,["verify",path],{encoding:"utf8"});if(r.error)throw r.error;
+ assert.equal(r.status,reject?1:0,r.stderr);console.log((r.stderr+r.stdout).trim());
+}
 function rejected(m,a){const r=trySubmit(m,a);assert.equal(r.accepted,false);assert.equal(encode(r.match),encode(m));}
 function run(seed,policy){
- let m=newMatch(mode,seed),trace={initial:project(m.state),moves:[]};const checks=[];
+ let m=newMatch(mode,seed),trace={initial:project(m.state),moves:[]};const checks=[],neg=[];
  for(let i=0;i<1800&&m.state.prompt;i++){
-  const g=m.state,q=g.prompt,v=perspective(g,q.actor);
+  const g=m.state,q=g.prompt,v=perspective(g,q.actor),before=project(g);
   const draft=v.candidates.findIndex(h=>h.versionKey===version);
   let a;
   if(g.draft&&draft>=0)a=v.actions[draft];
@@ -50,20 +57,37 @@ function run(seed,policy){
     assert.ok(events.some(e=>e.type==="reveal"&&e.actor===q.actor&&e.card===expected.card));
     assert.ok(m.state.transfers.some(x=>x.id===expected.card&&x.src===expected.src&&x.dst===3+4*q.actor));
    }else assert.equal(cue.length,0);
+   const variants=[
+     ["missing-receipt",x=>x.pilot.yangReceipt=[]],
+     ["wrong-seq",x=>x.pilot.yangReceipt[0].seq++],
+     ["not-closed",x=>x.pilot.yangClosed.pop()],
+     ["wrong-donor",x=>x.pilot.yangReceipt[0].target=(step.target??0)+1===1?2:1],
+     ["changed-history",x=>x.pilot.yangDamage.find(h=>h.seq===step.hit.seq).source=(step.hit.source??-1)+2],
+   ];
+   if(expected)variants.push(
+     ["wrong-card",x=>x.pilot.yangReceipt[0].card=x.pilot.yangReceipt[0].card===1?2:1],
+     ["wrong-rng",x=>x.pilot.yangReceipt[0].rngAfter=(x.pilot.yangReceipt[0].rngAfter+1)>>>0],
+     ["wrong-equip",x=>x.pilot.yangReceipt[0].equip=!x.pilot.yangReceipt[0].equip],
+     ["wrong-route",x=>{const z=x.transfers.find(y=>y.id===expected.card&&y.src===expected.src&&y.dst===3+4*q.actor);z.src=0;}]
+   );
+   // Each class once per complete match. The actual accepted trace remains unchanged.
+   for(const [name,mutate] of variants)if(!neg.some(n=>n.name===name)){
+     const x=structuredClone(next);mutate(x);assert.throws(()=>certify(before,x,command(a)));neg.push({name,at:i,next:x});
+   }
    const equipment=expected?Object.values(m.state.players[q.actor].equipment).includes(expected.card):false;
    checks.push({at:i,hit:step.hit.seq,source:step.hit.source,amount:step.hit.amount,target:step.target,card:expected?.card??null,gear:expected?.gear??false,equipment,src:expected?.src??null,restored:true,publicCues:cue.length});
   }
  }
  if(m.state.result===null||!checks.length)return null;
  assert.deepEqual(restore(mode,encode(m)).state,m.state);
- return {trace,summary:{seed,policy,steps:trace.moves.length,checks,save:sha(encode(m)),trace:sha(JSON.stringify(trace)+"\n"),result:m.state.result}};
+ return {trace,neg,summary:{seed,policy,steps:trace.moves.length,checks,negatives:neg.map(n=>n.name),save:sha(encode(m)),trace:sha(JSON.stringify(trace)+"\n"),result:m.state.result}};
 }
 const summaries=[];
 for(const policy of ["cancel","hand","gear"]){
  let found=null;for(let seed=0;seed<20&&!found;seed++){
   const r=run(seed,policy);if(r&&(policy!=="gear"||r.summary.checks.some(x=>x.gear&&x.equipment))&&(policy!=="hand"||r.summary.checks.some(x=>x.card!==null&&!x.gear)))found=r;
  }
- assert.ok(found,"no actual completed "+policy+" game");writeFileSync(out+"/"+policy+".ndjson",JSON.stringify(found.trace)+"\n");
+ assert.ok(found,"no actual completed "+policy+" game");lean(policy,found.trace);for(const n of found.neg){const bad=structuredClone(found.trace);bad.moves[n.at].next=n.next;lean(policy+"-"+n.name,bad,true);}
  console.log("REAL_JIEBING "+JSON.stringify(found.summary));summaries.push(found.summary);
 }
-console.log("JIEBING_HOST "+JSON.stringify({games:summaries.length,steps:summaries.reduce((n,s)=>n+s.steps,0),offers:summaries.reduce((n,s)=>n+s.checks.length,0),scope:"host-only trial; independent borrow proof not added"}));
+console.log("JIEBING_HOST "+JSON.stringify({games:summaries.length,steps:summaries.reduce((n,s)=>n+s.steps,0),offers:summaries.reduce((n,s)=>n+s.checks.length,0),lean:hostOnly?"not-run":"verified",negativeClasses:summaries.flatMap(s=>s.negatives).length,scope:"exact trial; wound delta and ticket source consistency, random acquisition and transfer; not independent global source or all equipment legality"}));

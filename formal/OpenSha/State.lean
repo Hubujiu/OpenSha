@@ -235,7 +235,30 @@ structure CompareResult where
   loser : Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
+structure YangDamage where
+  seq : Nat
+  actor : Nat
+  source : Nat
+  amount : Nat
+  revision : Nat
+  index : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+structure YangReceipt where
+  seq : Nat
+  actor : Nat
+  target : Nat
+  card : Nat
+  rngBefore : Nat
+  rngAfter : Nat
+  equip : Bool
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 structure Pilot where
+  yangDamage : List YangDamage := []
+  yangClosed : List Nat := []
+  yangReceipt : List YangReceipt := []
+  yangMenuHit : Nat := 0
+  yangTargets : List Nat := []
+  yangRng : Nat := 0
   compareTargets : List Nat := []
   compareCards : List Nat := []
   comparePending : List ComparePending := []

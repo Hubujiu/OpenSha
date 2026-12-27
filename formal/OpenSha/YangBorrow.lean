@@ -1,0 +1,65 @@
+import OpenSha.State
+import OpenSha.Intent
+namespace OpenSha.YangBorrow
+def version := "msgs-3664-classic"
+def pool (p : Person) := p.hand ++ p.equipment
+def ticket (s : Frame) := s.pilot.yangDamage.find? (fun h => h.seq == s.pilot.yangMenuHit)
+def targets (s : Frame) (h : YangDamage) : List Nat :=
+  s.people.zipIdx.filterMap fun (p,i) =>
+    if p.life == 0 && i != h.actor && i+1 != h.source && !(pool p).isEmpty then some (i+1) else none
+def menu (s : Frame) : Bool :=
+  let x := s.pilot
+  if x.tag != "yangBorrow" then x.yangMenuHit == 0 && x.yangRng == 0 && x.yangTargets.isEmpty
+  else match ticket s with
+    | none => false
+    | some h =>
+      !(s.book.any fun r => r.point == "@canGain") &&
+      s.actor == h.actor && s.prompt == 2 &&
+      (s.people[h.actor]?).any (fun p => p.general == version && p.life == 0) &&
+      !x.yangClosed.contains h.seq && x.yangRng < 4294967296 &&
+      !(targets s h).isEmpty && x.yangTargets == targets s h ++ [0] && s.count == x.yangTargets.length
+def damageValid (t : Frame) (h : YangDamage) : Bool :=
+  h.revision == t.revision && h.source <= t.people.length && h.amount > 0 &&
+  (t.people[h.actor]?).any (fun p => p.general == version &&
+    (p.changes[h.index]?).any (fun d => d.kind == 0 && d.amount == h.amount))
+def ordered (xs : List YangDamage) (last : Nat) : Bool :=
+  match xs with
+  | [] => true
+  | x::rest => x.seq > last && ordered rest x.seq
+def expected (t : Frame) : List (Nat × Nat) :=
+  t.people.zipIdx.flatMap fun (p,i) =>
+    if p.general == version then p.changes.zipIdx.filterMap (fun (d,j) =>
+      if d.kind == 0 then some (i,j) else none) else []
+def acquire (s t : Frame) (h : YangDamage) (target : Nat) (r : YangReceipt) : Bool :=
+  match s.people[target-1]? with
+  | none => false
+  | some donor =>
+    let rng := (1664525*s.pilot.yangRng + 1013904223) % 4294967296
+    let cards := pool donor
+    match cards[rng * cards.length / 4294967296]? with
+    | none => false
+    | some card =>
+      let src := (if donor.hand.contains card then 3 else 4) + 4*(target-1)
+      let moves := t.transfers.dropWhile (fun m => !(m.id == card && m.src == src && m.dst == 3+4*h.actor && !m.bottom))
+      let later := moves.drop 1
+      !moves.isEmpty && r.card == card+1 && r.rngBefore == s.pilot.yangRng && r.rngAfter == rng &&
+      (r.equip == (later.any (fun m => m.id == card && m.src == 3+4*h.actor && m.dst == 2) &&
+        later.any (fun m => m.id == card && m.src == 2 && m.dst == 4+4*h.actor)))
+def accepts (s t : Frame) (c : Command) : Bool :=
+  let p := s.pilot
+  let q := t.pilot
+  let added := q.yangDamage.drop p.yangDamage.length
+  let keys := added.map (fun h => (h.actor,h.index))
+  let wanted := expected t
+  menu s && menu t && q.yangDamage.take p.yangDamage.length == p.yangDamage &&
+    decide (q.yangDamage.map (·.seq)).Nodup && ordered added ((p.yangDamage.getLast?).map (·.seq) |>.getD 0) &&
+    added.all (damageValid t) && keys.length == wanted.length && decide keys.Nodup &&
+    wanted.all keys.contains &&
+  (if p.tag != "yangBorrow" then q.yangClosed == p.yangClosed && q.yangReceipt.isEmpty
+   else match ticket s,p.yangTargets[c.choice]?,q.yangReceipt with
+    | some h,some target,[r] =>
+      c.kind == 0 && r.seq == h.seq && r.actor == h.actor && r.target == target &&
+      q.yangClosed == p.yangClosed ++ [h.seq] &&
+      (if target == 0 then r.card == 0 && r.rngBefore == 0 && r.rngAfter == 0 && !r.equip else acquire s t h target r)
+    | _,_,_ => false)
+end OpenSha.YangBorrow

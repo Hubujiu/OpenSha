@@ -352,6 +352,8 @@ export type GameEvent = EventData & { seq: number; turn: number };
 import type {XiaState,XiaHit} from "./abilities/h4b-xia-binding.ts";
 export interface Game {
   yangBorrowClosed?:number[];
+  yangDamage?:import('./abilities/h2-yang-borrow.ts').YangDamage[];
+  yangReceipt?:import('./abilities/h2-yang-borrow.ts').YangReceipt;
   privateCompare?:import("./abilities/private-compare.ts").ComparePending;
   compareOutcome?:import("./abilities/private-compare.ts").CompareOutcome;
   chenDing?:import("./abilities/chen-judge-ledger.ts").ChenDingState;
