@@ -1,0 +1,1305 @@
+[
+  {
+    "unitKey": "msgs-4647",
+    "versionKey": "msgs-4647-classic",
+    "name": "谋曹操",
+    "edition": "经典",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/谋曹操",
+      "revision": "37645"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "s12-name-candidate-only",
+      "cell": {
+        "group": "谋攻篇",
+        "row": 1,
+        "col": 3
+      },
+      "record": null,
+      "reason": "official image has no version ID/revision; exact version crosswalk required"
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-12405",
+    "versionKey": "msgs-12405-classic",
+    "name": "谋甄姬",
+    "edition": "经典",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/谋甄姬",
+      "revision": "35521"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "unknown-not-seen",
+      "record": null,
+      "reason": "no name match in manual transcription; never an exclusion"
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-16150",
+    "versionKey": "msgs-16150-classic",
+    "name": "谋田豫",
+    "edition": "经典",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/谋田豫",
+      "revision": "37931"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "s12-name-candidate-only",
+      "cell": {
+        "group": "谋攻篇",
+        "row": 4,
+        "col": 3
+      },
+      "record": null,
+      "reason": "official image has no version ID/revision; exact version crosswalk required"
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-13603",
+    "versionKey": "msgs-13603-classic",
+    "name": "谋荀彧",
+    "edition": "经典",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/谋荀彧",
+      "revision": "35523"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "s12-name-candidate-only",
+      "cell": {
+        "group": "谋攻篇",
+        "row": 1,
+        "col": 4
+      },
+      "record": null,
+      "reason": "official image has no version ID/revision; exact version crosswalk required"
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-14252",
+    "versionKey": "msgs-14252-classic",
+    "name": "谋张辽",
+    "edition": "经典",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/谋张辽",
+      "revision": "33747"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "s12-name-candidate-only",
+      "cell": {
+        "group": "谋攻篇",
+        "row": 2,
+        "col": 2
+      },
+      "record": null,
+      "reason": "official image has no version ID/revision; exact version crosswalk required"
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-3530",
+    "versionKey": "msgs-3530-classic",
+    "name": "谋于禁",
+    "edition": "经典",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/谋于禁",
+      "revision": "35816"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "unknown-not-seen",
+      "record": null,
+      "reason": "no name match in manual transcription; never an exclusion"
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-12413",
+    "versionKey": "msgs-12413-classic",
+    "name": "谋曹仁",
+    "edition": "经典",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/谋曹仁",
+      "revision": "37632"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "unknown-not-seen",
+      "record": null,
+      "reason": "no name match in manual transcription; never an exclusion"
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-14298",
+    "versionKey": "msgs-14298-classic",
+    "name": "谋郭淮",
+    "edition": "经典",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/谋郭淮",
+      "revision": "35086"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "unknown-not-seen",
+      "record": null,
+      "reason": "no name match in manual transcription; never an exclusion"
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-16143",
+    "versionKey": "msgs-16143-classic",
+    "name": "谋张郃",
+    "edition": "经典",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/谋张郃",
+      "revision": "38192"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "s12-name-candidate-only",
+      "cell": {
+        "group": "谋攻篇",
+        "row": 4,
+        "col": 2
+      },
+      "record": null,
+      "reason": "official image has no version ID/revision; exact version crosswalk required"
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-2529",
+    "versionKey": "msgs-2529-classic",
+    "name": "谋徐晃",
+    "edition": "经典",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/谋徐晃",
+      "revision": "34651"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "unknown-not-seen",
+      "record": null,
+      "reason": "no name match in manual transcription; never an exclusion"
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-13576",
+    "versionKey": "msgs-13576-classic",
+    "name": "谋曹丕",
+    "edition": "经典",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/谋曹丕",
+      "revision": "43427"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "unknown-not-seen",
+      "record": null,
+      "reason": "no name match in manual transcription; never an exclusion"
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-14255",
+    "versionKey": "msgs-14255-classic",
+    "name": "谋郭嘉",
+    "edition": "经典",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/谋郭嘉",
+      "revision": "38001"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "s12-name-candidate-only",
+      "cell": {
+        "group": "谋攻篇",
+        "row": 2,
+        "col": 3
+      },
+      "record": null,
+      "reason": "official image has no version ID/revision; exact version crosswalk required"
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-17406",
+    "versionKey": "msgs-17406-classic",
+    "name": "曹冲博学",
+    "edition": "经典",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/曹冲博学",
+      "revision": "40342"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "unknown-not-seen",
+      "record": null,
+      "reason": "no name match in manual transcription; never an exclusion"
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-15993",
+    "versionKey": "msgs-15993-classic",
+    "name": "御曹植",
+    "edition": "经典",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/御曹植",
+      "revision": "36080"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "unknown-not-seen",
+      "record": null,
+      "reason": "no name match in manual transcription; never an exclusion"
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-15934",
+    "versionKey": "msgs-15934-classic",
+    "name": "礼卢毓",
+    "edition": "经典",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/礼卢毓",
+      "revision": "36870"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "unknown-not-seen",
+      "record": null,
+      "reason": "no name match in manual transcription; never an exclusion"
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-14122",
+    "versionKey": "msgs-14122-classic",
+    "name": "兴文鸯",
+    "edition": "经典",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/兴文鸯",
+      "revision": "41685"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "unknown-not-seen",
+      "record": null,
+      "reason": "no name match in manual transcription; never an exclusion"
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-14124",
+    "versionKey": "msgs-14124-classic",
+    "name": "兴诸葛诞",
+    "edition": "经典",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/兴诸葛诞",
+      "revision": "41688"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "unknown-not-seen",
+      "record": null,
+      "reason": "no name match in manual transcription; never an exclusion"
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-13933",
+    "versionKey": "msgs-13933-classic",
+    "name": "司马伷",
+    "edition": "经典",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/司马伷",
+      "revision": "41753"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "unknown-not-seen",
+      "record": null,
+      "reason": "no name match in manual transcription; never an exclusion"
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-1874",
+    "versionKey": "msgs-1874-classic",
+    "name": "司马孚",
+    "edition": "经典",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/司马孚",
+      "revision": "41754"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "unknown-not-seen",
+      "record": null,
+      "reason": "no name match in manual transcription; never an exclusion"
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-13751",
+    "versionKey": "msgs-13751-classic",
+    "name": "成济",
+    "edition": "经典",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/成济",
+      "revision": "34034"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "s12-name-candidate-only",
+      "cell": {
+        "group": "龙血玄黄",
+        "row": 1,
+        "col": 3
+      },
+      "record": null,
+      "reason": "official image has no version ID/revision; exact version crosswalk required"
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-1241",
+    "versionKey": "msgs-1241-classic",
+    "name": "文钦",
+    "edition": "经典",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/文钦",
+      "revision": "32756"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "unknown-not-seen",
+      "record": null,
+      "reason": "no name match in manual transcription; never an exclusion"
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-1241",
+    "versionKey": "msgs-1241-guozhan",
+    "name": "文钦",
+    "edition": "国战",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/文钦",
+      "revision": "32756"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "unknown-other-edition",
+      "cell": null,
+      "record": null
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-13727",
+    "versionKey": "msgs-13727-classic",
+    "name": "曹髦",
+    "edition": "经典",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/曹髦",
+      "revision": "43608"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown-stale-or-mismatched",
+      "source": {
+        "url": "https://wiki.biligame.com/msgs/曹髦",
+        "history": "https://wiki.biligame.com/msgs/index.php?action=history&title=%E6%9B%B9%E9%AB%A6",
+        "revision": "43608",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43608&title=%E6%9B%B9%E9%AB%A6",
+        "revisionBody": "login-required",
+        "currentDate": "2026-09-11",
+        "historyDate": "2026-12-26",
+        "observedAt": "2026-12-27"
+      },
+      "reason": "current render, history and exact roster revision not all aligned"
+    },
+    "rankS12": {
+      "status": "s12-name-candidate-only",
+      "cell": {
+        "group": "龙血玄黄",
+        "row": 1,
+        "col": 1
+      },
+      "record": null,
+      "reason": "official image has no version ID/revision; exact version crosswalk required"
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-13727",
+    "versionKey": "msgs-13727-peak",
+    "name": "曹髦",
+    "edition": "巅峰",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/曹髦",
+      "revision": "43608"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown-stale-or-mismatched",
+      "source": {
+        "url": "https://wiki.biligame.com/msgs/曹髦",
+        "history": "https://wiki.biligame.com/msgs/index.php?action=history&title=%E6%9B%B9%E9%AB%A6",
+        "revision": "43608",
+        "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43608&title=%E6%9B%B9%E9%AB%A6",
+        "revisionBody": "login-required",
+        "currentDate": "2026-09-11",
+        "historyDate": "2026-12-26",
+        "observedAt": "2026-12-27"
+      },
+      "reason": "current render, history and exact roster revision not all aligned"
+    },
+    "rankS12": {
+      "status": "same-name-other-edition-unverified",
+      "cell": {
+        "group": "龙血玄黄",
+        "row": 1,
+        "col": 1
+      },
+      "record": null
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-13740",
+    "versionKey": "msgs-13740-classic",
+    "name": "李昭焦伯",
+    "edition": "经典",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/李昭焦伯",
+      "revision": "35798"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "s12-name-candidate-only",
+      "cell": {
+        "group": "龙血玄黄",
+        "row": 1,
+        "col": 2
+      },
+      "record": null,
+      "reason": "official image has no version ID/revision; exact version crosswalk required"
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-13746",
+    "versionKey": "msgs-13746-classic",
+    "name": "玄毌丘俭",
+    "edition": "经典",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/玄毌丘俭",
+      "revision": "34014"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "unknown-not-seen",
+      "record": null,
+      "reason": "no name match in manual transcription; never an exclusion"
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-2435",
+    "versionKey": "msgs-2435-classic",
+    "name": "文鸯",
+    "edition": "经典",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/文鸯",
+      "revision": "37534"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "s12-name-candidate-only",
+      "cell": {
+        "group": "始计篇",
+        "row": 2,
+        "col": 2
+      },
+      "record": null,
+      "reason": "official image has no version ID/revision; exact version crosswalk required"
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-15701",
+    "versionKey": "msgs-15701-classic",
+    "name": "势钟会",
+    "edition": "经典",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/势钟会",
+      "revision": "42535"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "s12-name-candidate-only",
+      "cell": {
+        "group": "兵势篇",
+        "row": 2,
+        "col": 7
+      },
+      "record": null,
+      "reason": "official image has no version ID/revision; exact version crosswalk required"
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-14126",
+    "versionKey": "msgs-14126-classic",
+    "name": "司马昭",
+    "edition": "经典",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/司马昭",
+      "revision": "43294"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "unknown-not-seen",
+      "record": null,
+      "reason": "no name match in manual transcription; never an exclusion"
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-14126",
+    "versionKey": "msgs-14126-peak",
+    "name": "司马昭",
+    "edition": "巅峰",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/司马昭",
+      "revision": "43294"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "unknown-other-edition",
+      "cell": null,
+      "record": null
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-17581",
+    "versionKey": "msgs-17581-classic",
+    "name": "魔曹植",
+    "edition": "经典",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/魔曹植",
+      "revision": "43494"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "unknown-not-seen",
+      "record": null,
+      "reason": "no name match in manual transcription; never an exclusion"
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-16730",
+    "versionKey": "msgs-16730-classic",
+    "name": "魔曹操",
+    "edition": "经典",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/魔曹操",
+      "revision": "37692"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "unknown-not-seen",
+      "record": null,
+      "reason": "no name match in manual transcription; never an exclusion"
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-17341",
+    "versionKey": "msgs-17341-guozhan",
+    "name": "君孙权",
+    "edition": "国战",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/君孙权",
+      "revision": "40523"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "unknown-other-edition",
+      "cell": null,
+      "record": null
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-17471",
+    "versionKey": "msgs-17471-guozhan",
+    "name": "君孙策",
+    "edition": "国战",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/君孙策",
+      "revision": "40660"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "unknown-other-edition",
+      "cell": null,
+      "record": null
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-15202",
+    "versionKey": "msgs-15202-guozhan",
+    "name": "黄祖",
+    "edition": "国战",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/黄祖",
+      "revision": "31871"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "unknown-other-edition",
+      "cell": null,
+      "record": null
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-2168",
+    "versionKey": "msgs-2168-guozhan",
+    "name": "张任",
+    "edition": "国战",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/张任",
+      "revision": "40565"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "unknown-other-edition",
+      "cell": null,
+      "record": null
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-1705",
+    "versionKey": "msgs-1705-guozhan",
+    "name": "李傕郭汜",
+    "edition": "国战",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/李傕郭汜",
+      "revision": "27134"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "unknown-other-edition",
+      "cell": null,
+      "record": null
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-17473",
+    "versionKey": "msgs-17473-guozhan",
+    "name": "君董卓",
+    "edition": "国战",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/君董卓",
+      "revision": "40640"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "unknown-other-edition",
+      "cell": null,
+      "record": null
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-17350",
+    "versionKey": "msgs-17350-guozhan",
+    "name": "君袁绍",
+    "edition": "国战",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/君袁绍",
+      "revision": "40524"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "unknown-other-edition",
+      "cell": null,
+      "record": null
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-1295",
+    "versionKey": "msgs-1295-guozhan",
+    "name": "田丰",
+    "edition": "国战",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/田丰",
+      "revision": "31912"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "unknown-other-edition",
+      "cell": null,
+      "record": null
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-1298",
+    "versionKey": "msgs-1298-guozhan",
+    "name": "纪灵",
+    "edition": "国战",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/纪灵",
+      "revision": "27027"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "unknown-other-edition",
+      "cell": null,
+      "record": null
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-1299",
+    "versionKey": "msgs-1299-guozhan",
+    "name": "邹氏",
+    "edition": "国战",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/邹氏",
+      "revision": "20870"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "unknown-other-edition",
+      "cell": null,
+      "record": null
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-17337",
+    "versionKey": "msgs-17337-guozhan",
+    "name": "君刘备",
+    "edition": "国战",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/君刘备",
+      "revision": "40522"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "unknown-other-edition",
+      "cell": null,
+      "record": null
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-17469",
+    "versionKey": "msgs-17469-guozhan",
+    "name": "君刘禅",
+    "edition": "国战",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/君刘禅",
+      "revision": "40624"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "unknown-other-edition",
+      "cell": null,
+      "record": null
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-1640",
+    "versionKey": "msgs-1640-guozhan",
+    "name": "蒋琬费祎",
+    "edition": "国战",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/蒋琬费祎",
+      "revision": "27146"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "unknown-other-edition",
+      "cell": null,
+      "record": null
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-1700",
+    "versionKey": "msgs-1700-guozhan",
+    "name": "糜芳傅士仁",
+    "edition": "国战",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/糜芳傅士仁",
+      "revision": "27966"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "unknown-other-edition",
+      "cell": null,
+      "record": null
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-1280",
+    "versionKey": "msgs-1280-guozhan",
+    "name": "孙綝",
+    "edition": "国战",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/孙綝",
+      "revision": "40291"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "unknown-other-edition",
+      "cell": null,
+      "record": null
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-1620",
+    "versionKey": "msgs-1620-guozhan",
+    "name": "董昭",
+    "edition": "国战",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/董昭",
+      "revision": "29399"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "unknown-other-edition",
+      "cell": null,
+      "record": null
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-17467",
+    "versionKey": "msgs-17467-guozhan",
+    "name": "君曹丕",
+    "edition": "国战",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/君曹丕",
+      "revision": "40596"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "unknown-other-edition",
+      "cell": null,
+      "record": null
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-17325",
+    "versionKey": "msgs-17325-guozhan",
+    "name": "君曹操",
+    "edition": "国战",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/君曹操",
+      "revision": "40521"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "unknown-other-edition",
+      "cell": null,
+      "record": null
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  },
+  {
+    "unitKey": "msgs-1712",
+    "versionKey": "msgs-1712-guozhan",
+    "name": "唐咨",
+    "edition": "国战",
+    "lane": "H4",
+    "claimState": "transfer-pending",
+    "source": {
+      "url": "https://wiki.biligame.com/msgs/唐咨",
+      "revision": "27989"
+    },
+    "queue": true,
+    "identity": {
+      "status": "unknown",
+      "reason": "no exact version observation"
+    },
+    "rankS12": {
+      "status": "unknown-other-edition",
+      "cell": null,
+      "record": null
+    },
+    "currentRank": "unknown-not-evaluated",
+    "formalAcceptance": false
+  }
+]
