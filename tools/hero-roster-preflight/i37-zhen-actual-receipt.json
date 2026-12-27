@@ -1,0 +1,365 @@
+{
+  "schema": "opensha-pilot-roster-preflight-actual/2",
+  "source": "fe675696fdf6686a3c1479b17315bbee85203150",
+  "tree": "550a5282bcd35580d2267284cb053ff780598ee8",
+  "run": 52143512635,
+  "job": 161237721338,
+  "runner": "ubuntu-24.04",
+  "tests": {
+    "passed": 9,
+    "total": 9,
+    "failed": 0,
+    "durationMs": 937.92181
+  },
+  "actualCases": [
+    {
+      "case": "baseline",
+      "report": {
+        "schema": "opensha-pilot-roster-preflight/1",
+        "scope": "baseline",
+        "passed": true,
+        "errors": [],
+        "qualification": "structure-only, not code/proof or hero signoff",
+        "baselineRows": 35,
+        "candidateRows": 35,
+        "expectedRows": 35,
+        "git": {
+          "baseline": "803e829eca6afa61c1c884edd52223120c4918b4",
+          "baselineTree": "197b322d7f6cab266f3baede977f21242606d941",
+          "head": "803e829eca6afa61c1c884edd52223120c4918b4",
+          "headTree": "197b322d7f6cab266f3baede977f21242606d941",
+          "checkout": {
+            "commit": "803e829eca6afa61c1c884edd52223120c4918b4",
+            "tree": "197b322d7f6cab266f3baede977f21242606d941",
+            "headAncestor": true,
+            "treeEqualsHead": true
+          }
+        },
+        "elapsedMs": 36.635
+      }
+    },
+    {
+      "case": "actual-81-failure",
+      "report": {
+        "schema": "opensha-pilot-roster-preflight/1",
+        "scope": "mou",
+        "passed": false,
+        "errors": [
+          {
+            "code": "old-h4-insertion",
+            "path": "standard/hero-pilot.ts"
+          },
+          {
+            "code": "registry-order-changed",
+            "path": "standard/hero-pilot.ts"
+          },
+          {
+            "code": "active-order-changed",
+            "path": "standard/hero-pilot.ts"
+          },
+          {
+            "code": "scope-registration-structure",
+            "path": "standard/hero-pilot.ts"
+          },
+          {
+            "code": "scope-profile-not-bound",
+            "path": "standard/hero-pilot.ts"
+          },
+          {
+            "code": "other-registry-behavior-changed",
+            "path": "standard/hero-pilot.ts"
+          },
+          {
+            "code": "unrecognized-registry-source",
+            "path": "standard/hero-pilot.ts"
+          },
+          {
+            "code": "stale-total-35",
+            "path": "tests/caoang-pilot.test.ts"
+          },
+          {
+            "code": "missing-strict-roster-fixture",
+            "path": "tests/caoang-pilot.test.ts"
+          },
+          {
+            "code": "stale-total-35",
+            "path": "tests/h110-cohort.test.ts"
+          },
+          {
+            "code": "missing-strict-roster-fixture",
+            "path": "tests/h110-cohort.test.ts"
+          },
+          {
+            "code": "stale-total-35",
+            "path": "tests/qingjian-migration.test.ts"
+          },
+          {
+            "code": "stale-qingjian-tail",
+            "path": "tests/qingjian-migration.test.ts"
+          },
+          {
+            "code": "missing-strict-roster-fixture",
+            "path": "tests/qingjian-migration.test.ts"
+          },
+          {
+            "code": "stale-total-35",
+            "path": "tests/zhou-classic-pilot.test.ts"
+          },
+          {
+            "code": "missing-strict-roster-fixture",
+            "path": "tests/zhou-classic-pilot.test.ts"
+          },
+          {
+            "code": "stale-total-35",
+            "path": "tests/hero-pilot.test.ts"
+          },
+          {
+            "code": "missing-strict-roster-fixture",
+            "path": "tests/hero-pilot.test.ts"
+          },
+          {
+            "code": "fixture-missing",
+            "path": "tests/pilot-roster-contract.ts"
+          }
+        ],
+        "qualification": "structure-only, not code/proof or hero signoff",
+        "baselineRows": 35,
+        "candidateRows": 36,
+        "expectedRows": 36,
+        "git": {
+          "baseline": "803e829eca6afa61c1c884edd52223120c4918b4",
+          "baselineTree": "197b322d7f6cab266f3baede977f21242606d941",
+          "head": "f299dfdbe0c83a69130da26a17a61fcd911f805d",
+          "headTree": "0716629d0ede9dc926107d2cb7125ae71cfd02ed",
+          "checkout": {
+            "commit": "da12554669dce4f44ea4fdb02e1fa0578bb57523",
+            "tree": "0716629d0ede9dc926107d2cb7125ae71cfd02ed",
+            "headAncestor": true,
+            "treeEqualsHead": true
+          }
+        },
+        "elapsedMs": 28.763
+      }
+    },
+    {
+      "case": "actual-87-structural-positive",
+      "report": {
+        "schema": "opensha-pilot-roster-preflight/1",
+        "scope": "mou-ren",
+        "passed": true,
+        "errors": [],
+        "qualification": "structure-only, not code/proof or hero signoff",
+        "baselineRows": 35,
+        "candidateRows": 37,
+        "expectedRows": 37,
+        "git": {
+          "baseline": "803e829eca6afa61c1c884edd52223120c4918b4",
+          "baselineTree": "197b322d7f6cab266f3baede977f21242606d941",
+          "head": "340148bf43dbdfbfe8a0a1863ba40377d64c230f",
+          "headTree": "b8c5382f6e11f7b07f268e74d8008a19086336df",
+          "checkout": {
+            "commit": "340148bf43dbdfbfe8a0a1863ba40377d64c230f",
+            "tree": "b8c5382f6e11f7b07f268e74d8008a19086336df",
+            "headAncestor": true,
+            "treeEqualsHead": true
+          }
+        },
+        "elapsedMs": 29.725
+      }
+    },
+    {
+      "case": "actual-38-structural-positive",
+      "report": {
+        "schema": "opensha-pilot-roster-preflight/1",
+        "scope": "i37-zhen",
+        "passed": true,
+        "errors": [],
+        "qualification": "structure-only, not code/proof or hero signoff",
+        "baselineRows": 37,
+        "candidateRows": 38,
+        "expectedRows": 38,
+        "git": {
+          "baseline": "340148bf43dbdfbfe8a0a1863ba40377d64c230f",
+          "baselineTree": "b8c5382f6e11f7b07f268e74d8008a19086336df",
+          "head": "173d257778f57f9a4d3a4833e645c5c0071be028",
+          "headTree": "8b4e432feb1acb3a5b9a525905e4cd69e0abe0de",
+          "checkout": {
+            "commit": "173d257778f57f9a4d3a4833e645c5c0071be028",
+            "tree": "8b4e432feb1acb3a5b9a525905e4cd69e0abe0de",
+            "headAncestor": true,
+            "treeEqualsHead": true
+          }
+        },
+        "producerBindings": [
+          {
+            "commit": "cdd78a395da031a33bc16707a8542b3d50db311e",
+            "path": "engine/abilities/h4b-zhen-binding.ts",
+            "expectedBlob": "2b3d04f9547528ca61da1f0cd3d4dcc65ce5431d",
+            "observedBlob": "2b3d04f9547528ca61da1f0cd3d4dcc65ce5431d"
+          }
+        ],
+        "elapsedMs": 52.033
+      }
+    }
+  ],
+  "actualCliReports": [
+    {
+      "schema": "opensha-pilot-roster-preflight/1",
+      "scope": "mou-ren",
+      "passed": true,
+      "errors": [],
+      "qualification": "structure-only, not code/proof or hero signoff",
+      "baselineRows": 35,
+      "candidateRows": 37,
+      "expectedRows": 37,
+      "git": {
+        "baseline": "803e829eca6afa61c1c884edd52223120c4918b4",
+        "baselineTree": "197b322d7f6cab266f3baede977f21242606d941",
+        "head": "340148bf43dbdfbfe8a0a1863ba40377d64c230f",
+        "headTree": "b8c5382f6e11f7b07f268e74d8008a19086336df",
+        "checkout": {
+          "commit": "e61971b2f9ba575e09d971c6bdd44d76e89e6a6b",
+          "tree": "b8c5382f6e11f7b07f268e74d8008a19086336df",
+          "headAncestor": true,
+          "treeEqualsHead": true
+        }
+      },
+      "elapsedMs": 32.509
+    },
+    {
+      "schema": "opensha-pilot-roster-preflight/1",
+      "scope": "i37-zhen",
+      "passed": true,
+      "errors": [],
+      "qualification": "structure-only, not code/proof or hero signoff",
+      "baselineRows": 37,
+      "candidateRows": 38,
+      "expectedRows": 38,
+      "git": {
+        "baseline": "340148bf43dbdfbfe8a0a1863ba40377d64c230f",
+        "baselineTree": "b8c5382f6e11f7b07f268e74d8008a19086336df",
+        "head": "173d257778f57f9a4d3a4833e645c5c0071be028",
+        "headTree": "8b4e432feb1acb3a5b9a525905e4cd69e0abe0de",
+        "checkout": {
+          "commit": "173d257778f57f9a4d3a4833e645c5c0071be028",
+          "tree": "8b4e432feb1acb3a5b9a525905e4cd69e0abe0de",
+          "headAncestor": true,
+          "treeEqualsHead": true
+        }
+      },
+      "producerBindings": [
+        {
+          "commit": "cdd78a395da031a33bc16707a8542b3d50db311e",
+          "path": "engine/abilities/h4b-zhen-binding.ts",
+          "expectedBlob": "2b3d04f9547528ca61da1f0cd3d4dcc65ce5431d",
+          "observedBlob": "2b3d04f9547528ca61da1f0cd3d4dcc65ce5431d"
+        }
+      ],
+      "elapsedMs": 53.965
+    },
+    {
+      "schema": "opensha-pilot-roster-preflight/1",
+      "scope": "mou",
+      "passed": false,
+      "errors": [
+        {
+          "code": "old-h4-insertion",
+          "path": "standard/hero-pilot.ts"
+        },
+        {
+          "code": "registry-order-changed",
+          "path": "standard/hero-pilot.ts"
+        },
+        {
+          "code": "active-order-changed",
+          "path": "standard/hero-pilot.ts"
+        },
+        {
+          "code": "scope-registration-structure",
+          "path": "standard/hero-pilot.ts"
+        },
+        {
+          "code": "scope-profile-not-bound",
+          "path": "standard/hero-pilot.ts"
+        },
+        {
+          "code": "other-registry-behavior-changed",
+          "path": "standard/hero-pilot.ts"
+        },
+        {
+          "code": "unrecognized-registry-source",
+          "path": "standard/hero-pilot.ts"
+        },
+        {
+          "code": "stale-total-35",
+          "path": "tests/caoang-pilot.test.ts"
+        },
+        {
+          "code": "missing-strict-roster-fixture",
+          "path": "tests/caoang-pilot.test.ts"
+        },
+        {
+          "code": "stale-total-35",
+          "path": "tests/h110-cohort.test.ts"
+        },
+        {
+          "code": "missing-strict-roster-fixture",
+          "path": "tests/h110-cohort.test.ts"
+        },
+        {
+          "code": "stale-total-35",
+          "path": "tests/qingjian-migration.test.ts"
+        },
+        {
+          "code": "stale-qingjian-tail",
+          "path": "tests/qingjian-migration.test.ts"
+        },
+        {
+          "code": "missing-strict-roster-fixture",
+          "path": "tests/qingjian-migration.test.ts"
+        },
+        {
+          "code": "stale-total-35",
+          "path": "tests/zhou-classic-pilot.test.ts"
+        },
+        {
+          "code": "missing-strict-roster-fixture",
+          "path": "tests/zhou-classic-pilot.test.ts"
+        },
+        {
+          "code": "stale-total-35",
+          "path": "tests/hero-pilot.test.ts"
+        },
+        {
+          "code": "missing-strict-roster-fixture",
+          "path": "tests/hero-pilot.test.ts"
+        },
+        {
+          "code": "fixture-missing",
+          "path": "tests/pilot-roster-contract.ts"
+        }
+      ],
+      "qualification": "structure-only, not code/proof or hero signoff",
+      "baselineRows": 35,
+      "candidateRows": 36,
+      "expectedRows": 36,
+      "git": {
+        "baseline": "803e829eca6afa61c1c884edd52223120c4918b4",
+        "baselineTree": "197b322d7f6cab266f3baede977f21242606d941",
+        "head": "f299dfdbe0c83a69130da26a17a61fcd911f805d",
+        "headTree": "0716629d0ede9dc926107d2cb7125ae71cfd02ed",
+        "checkout": {
+          "commit": "da12554669dce4f44ea4fdb02e1fa0578bb57523",
+          "tree": "0716629d0ede9dc926107d2cb7125ae71cfd02ed",
+          "headAncestor": true,
+          "treeEqualsHead": true
+        }
+      },
+      "elapsedMs": 30.936
+    }
+  ],
+  "scopeMeaning": "structure only; 38 source self checkout, not gameplay/whole hero",
+  "oldControlsPreserved": true,
+  "approvedCandidateScope": "i37-zhen",
+  "actualExternalEffects": 0
+}
