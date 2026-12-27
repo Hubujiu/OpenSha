@@ -2,6 +2,8 @@ import {renSkill} from "./h4b-ren.ts";
 import {statusChange} from "../status.ts";
 import {emit} from "../zones.ts";
 import {drawN} from "./jobs.ts";
+import {haoOffer} from "./h4b-hao.ts";
+import {haoHero} from "./h4b-hao-binding.ts";
 import {startRaid} from "./raid-window.ts";
 import {startLoyalty} from "./loyalty-window.ts";
 import type {Game,Player,Option} from "../model.ts";
@@ -21,6 +23,7 @@ export function pilotPhase(g:Game,p:Player,phase:"start"|"play"|"end"){
   if(phase==="end" && owner(g,p,renSkill)){
     ballot(g,renSkill,p.seat,"摸三张并翻面",[{label:"发动",priority:1,steps:[job(p.seat,{stage:"jushou"})]}],true);return;
   }
+  if(phase==="end"&&p.general?.versionKey===haoHero.versionKey)return haoOffer(g,p);
   if(phase==="play" && owner(g,p,raid))return startRaid(g,p.seat);
   if(phase==="play" && owner(g,p,loyalty))return startLoyalty(g,p.seat);
   if(!owner(g,p,ming))return;

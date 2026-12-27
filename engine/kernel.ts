@@ -3,6 +3,7 @@ import {qingView} from "./abilities/qing-closing.ts";
 import {mouCaoMatches} from "./abilities/h4b-mou-cao-check.ts";
 import {zhenMatches} from "./abilities/h4b-zhen-check.ts";
 import {chunMatches} from "./abilities/h4b-chun-check.ts";
+import {haoMatches} from "./abilities/h4b-hao-check.ts";
 import {encodeAim} from "./abilities/raid-window.ts";
 import {receiptCards} from "./abilities/loyalty-window.ts";
 import { beginUse, carried, legalDelay, recognized } from "./conversions.ts";
@@ -93,12 +94,17 @@ export function project(g: Game) {
       chunCost:first?.kind==="chun"&&first.stage==="pay"?first.cost:0,
       chunPicked:first?.kind==="chun"&&first.stage==="pay"?first.selected.slice(0,-1):[],
       chunTargets:first?.kind==="chun"&&first.stage==="slash"&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.target!):[],
+      haoOrders:g.players.find(p=>p.general?.versionKey==="msgs-2611-classic")?.haoOrders??[],
+      haoReceipts:g.haoReceipts??[],
+      haoCost:first?.kind==="hao"&&first.stage==="pay"?first.count:0,
+      haoPicked:first?.kind==="hao"&&first.stage==="pay"?first.selected.slice(0,-1):[],
       yizan:g.h108c?.uses??0,longyuan:g.h108c?.awake??false,
       returns:g.guo?.use?[g.guo.use.card]:returns,
       pangCost:death?.target==null?0:death.cost+1,
       tag:first?.kind==="mouCao"?"mou-"+first.stage:
         first?.kind==="zhen"?(first.stage==="choose"?"zhenChoose":"zhenShow"):
         first?.kind==="chun"?(first.stage==="pay"?"chunPay":"chunSlash"):
+        first?.kind==="hao"?(first.stage==="choose"?"haoChoose":"haoPay"):
         first?.kind==="deng" && first.stage==="reveal"?"dengOffer":
         first?.kind==="deng" && first.stage==="give"?"dengGive":mounted?mounted:death?(death.paid?"pangReply":death.target==null?"pangPay":"pangAim"):
         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="raidPay"?"raidPay":
@@ -163,6 +169,7 @@ export function checkOpening(s: Frame) {
   requireRule(!s.pilot.mouReady&&!s.pilot.mouMarks&&!s.pilot.mouTickets.length,"initial Mou Cao ledger");
   requireRule(!s.pilot.zhenExempt.length&&!s.pilot.zhenRemaining.length,"initial Zhen Ji ledger");
   requireRule(s.pilot.chunLost===0&&s.pilot.chunCost===0&&!s.pilot.chunPicked.length&&!s.pilot.chunTargets.length,"initial Cao Chun ledger");
+  requireRule(!s.pilot.haoOrders.length&&!s.pilot.haoReceipts.length&&!s.pilot.haoPicked.length&&s.pilot.haoCost===0,"initial Hao Zhao ledger");
   checkFrame(s);
   requireRule(s.revision === 0 && s.prompt === 1 && s.actor === s.first && s.depth === 0 &&
     s.draw.length === 162 && s.draw.every((id,i)=>id===i) && s.phase === 0 && s.turn === 0 && s.result === 0 &&
@@ -664,6 +671,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
   requireRule(mouCaoMatches(before,next,c),"Mou Cao Cao marks, payment and damage tickets");
   requireRule(zhenMatches(before,next,c),"Mou Zhen Ji reveal/exempt ledger");
   requireRule(chunMatches(before,next,c),"classic Cao Chun ledger");
+  requireRule(haoMatches(before,next,c),"classic Hao Zhao order ledger");
   requireRule(scheduled(before,next),"phase or turn ledger");
   checkTransfers(before,next,c);
 }

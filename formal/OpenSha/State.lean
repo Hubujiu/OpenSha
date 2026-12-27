@@ -165,6 +165,21 @@ structure MouHit where
   target : Nat
   amount : Nat
   deriving Lean.FromJson,Lean.ToJson,Repr,DecidableEq
+structure HaoOrder where
+  target : Nat
+  turn : Nat
+  ownDone : Bool
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+structure HaoReceipt where
+  target : Nat
+  orderTurn : Nat
+  turn : Nat
+  closing : Nat
+  start : Nat
+  stop : Nat
+  delta : Int
+  expired : Bool
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 structure Pilot where
   mouReady : Bool := false
   mouMarks : Nat := 0
@@ -185,6 +200,10 @@ structure Pilot where
   chunCost : Nat := 0
   chunPicked : List Nat := []
   chunTargets : List Nat := []
+  haoOrders : List HaoOrder := []
+  haoReceipts : List HaoReceipt := []
+  haoCost : Nat := 0
+  haoPicked : List Nat := []
   yizan : Nat := 0
   longyuan : Bool := false
   tag : String := ""
