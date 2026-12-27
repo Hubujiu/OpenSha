@@ -1,3 +1,4 @@
+import { legalFate,pendingMarks } from "./sentence.ts";
 import { maskSnapshot,masksLegal } from "./masks.ts";
 import { has,seatOrder } from "../rules.ts";
 import { distinctScars,supported } from "./defiance.ts";
@@ -46,6 +47,7 @@ function oathChange(g:Game,t:Game) {
 export function certifyTrial(g:Game,t:Game,a:Action){
   demand(g.scenario===t.scenario && g.rules===t.rules && g.players.length===t.players.length &&
     rule("contestStep",code(g),g.revision,t.revision,g.prompt!.actor,a.actor,a.at),"command");
+  demand(legalFate(g,t),"invalid nightmare judgement");
   if(g.masks || t.masks)demand(masksLegal(g,t),"invalid mask change");
   demand(t.deaths.length<=1,"skill loss count");
   const curse=t.deaths[0],judge=oathChange(g,t);
@@ -98,6 +100,10 @@ export function certifyTrial(g:Game,t:Game,a:Action){
     const promoted=captain && !old.includes("若愚") && used.includes("若愚");
     demand(t.changes[i].filter(d=>d.kind===5).length===Number(promoted),"promotion count");
     const v=t.changes[i].reduce((v,d)=>{
+      if(d.kind===8){
+        demand(!d.amount && v.life!==2 && d===t.changes[i].at(-1),"invalid elimination");
+        return {...v,hp:Math.min(0,v.hp),life:2};
+      }
       if(d.kind!==6 && d.kind!==7)return trialVitals(v,d,promoted);
       demand(p.general?.name==="周泰" && !p.silenced && v.hp<=0 && v.cap>0,"waiver holder");
       if(d.kind===7){
@@ -130,9 +136,10 @@ export function certifyTrial(g:Game,t:Game,a:Action){
 /** No prompts, captions, judgments in progress or private hand order
  * cross this verification boundary. Keep all traces out of the bundle. */
 export function trialFrame(g:Game){
-  return {patterns:g.patterns??[],masks:maskSnapshot(g),oath:g.oath??null,turn:g.turn.number,active:g.turn.seat,tokens:g.tokens??[],pending:pendingFruit(g),curse:g.deaths[0]?.credit??null,revision:g.revision,actor:g.prompt?.actor??g.players.length,result:code(g),
+  return {fate:g.fate??null,verdictAt:g.verdictAt??null,queued:pendingMarks(g),
+    patterns:g.patterns??[],masks:maskSnapshot(g),oath:g.oath??null,turn:g.turn.number,active:g.turn.seat,tokens:g.tokens??[],pending:pendingFruit(g),curse:g.deaths[0]?.credit??null,revision:g.revision,actor:g.prompt?.actor??g.players.length,result:code(g),
     winners:g.winners,stock:g.drawPile,waste:g.discardPile,locations:Array.from(locations(g)),seats:g.players.map(p=>({
-      team:p.team,name:p.general!.name,resent:!!p.resent,hp:p.hp,cap:p.maxHp,life:lifeCode[p.life],
+      nightmares:p.nightmares??0,team:p.team,name:p.general!.name,resent:!!p.resent,hp:p.hp,cap:p.maxHp,life:lifeCode[p.life],
       areas:{closed:p.disabled??[],noJudge:!!p.noJudge,benefit:p.benefit??null},
       checkpoint:g.thresholds?.[p.seat]??null,oranges:p.oranges??0,raided:p.raided??[],silenced:!!p.silenced,captain:g.scenario.training?.captain===p.seat,spent:p.spent??[],changes:g.changes[p.seat],
     }))};

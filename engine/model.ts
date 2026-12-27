@@ -1,3 +1,4 @@
+import type { Fate,Sentence } from "./abilities/sentence.ts";
 import type { Inspection } from "./abilities/inspection.ts";
 import type { Pattern } from "./abilities/patterns.ts";
 import type { Mask,MaskBook } from "./abilities/masks.ts";
@@ -56,6 +57,7 @@ export interface Player {
   benefit?:Slot;
   noJudge?:boolean;
   oranges?: number;
+  nightmares?:number;
   raided?: readonly Seat[];
   orders?: readonly {target:Seat;turn:number}[];
   spent?: readonly string[];
@@ -127,7 +129,7 @@ export type Timing = typeof ruleTimings[number];
 export type Trace = { point: Timing; actor: Seat; target?: Seat | null; card?: CardId; as?: string;
   amount?: number; nature?: Nature };
 export type Option = { label: string; card?: CardId; target?: Seat; cell?:number; priority?: number; steps: Effect[] };
-export type Judge = { actor: Seat; reason: "delay" | "悲歌" | "双雄" | "屯田" | "八卦阵" | "洛神" | "铁骑" | "刚烈" | "暴虐" | "雷击";
+export type Judge = { actor: Seat; reason: "delay" | "武魂" | "悲歌" | "双雄" | "屯田" | "八卦阵" | "洛神" | "铁骑" | "刚烈" | "暴虐" | "雷击";
   use?: Use; attack?: Attack; source?: Seat; assist?: Assist };
 export type Attack = { kind: "attack"; source: Seat; target: Seat; card: CardId; damage: number; nature: Nature;
   ignoreArmor?: boolean; needed?: number; helpOffered?: boolean; as?: string; materials?: CardId[] };
@@ -167,7 +169,7 @@ export type Reply = Extract<Action, { type: "respond" }>;
 export type Effect =
   | Economy | Payment | Invasion
   | {kind:"blackPair";actor:Seat}
-  | Inspection | Mask | Bluff | Defiance | {kind:"distress";target:Seat;source:Seat|null}
+  | Sentence | Inspection | Mask | Bluff | Defiance | {kind:"distress";target:Seat;source:Seat|null}
   | Strings | SlotEffect | {kind:"insight";actor:Seat} | Counsel | Honor | Writ | Study | Authority | Vow | Legacy | Maneuver | Provision | Inquiry | {kind:"closeOrders";actor:Seat}
   | Control
   | TalentJob
@@ -268,6 +270,8 @@ export interface Game {
   readonly rules: Pack;
   ruleMarks: Key[];
   patterns?:Pattern[];
+  fate?:Fate;
+  verdictAt?:number;
   masks?:MaskBook;
   oath?:Oath;
   veil?:{card:number;face:number};

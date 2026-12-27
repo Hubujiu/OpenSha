@@ -4,6 +4,7 @@ import OpenSha.Defiance
 import OpenSha.Oath
 import OpenSha.Masks
 import OpenSha.Patterns
+import OpenSha.Sentence
 import OpenSha.Attachments
 import OpenSha.Tokens
 import OpenSha.TrialDeck
@@ -26,6 +27,7 @@ structure Body where
   resent : Bool
   areas : Areas.State
   checkpoint : Option Nat
+  nightmares : Nat
   oranges : Nat
   raided : List Nat
   spent : List String
@@ -54,9 +56,11 @@ def Body.ok (p : Body) :=
     !p.name.isEmpty && decide p.spent.Nodup && p.spent.all p.licensed
 
 def grant (a b : Body) := !a.spent.contains "若愚" && b.spent.contains "若愚"
+def applyHealth (c : Defiance.Evidence) (a b : Body) (ds : List Health.Delta) :=
+  if a.name = "周泰" then Defiance.run c a.vitals ds
+  else Endowment.run a.vitals ds (grant a b)
 def execute (c : Defiance.Evidence) (a b : Body) :=
-  if a.name = "周泰" then Defiance.run c a.vitals b.changes
-  else Endowment.run a.vitals b.changes (grant a b)
+  Sentence.terminal (applyHealth c a b) b.changes
 
 def follows (c : Defiance.Evidence) (a b : Body) :=
   a.name == b.name && a.team == b.team && a.spent.isPrefixOf b.spent &&
@@ -92,10 +96,10 @@ theorem limited_once {c : Defiance.Evidence} {a b : Body} (h : follows c a b) (o
 theorem no_unlogged_change {c : Defiance.Evidence} {a b : Body} (h : follows c a b) (none : b.changes = []) :
     a.vitals = b.vitals := by
   have run := (follows_sound h).2.2.2.2
-  unfold execute at run
+  simp only [execute,none,Sentence.terminal,List.reverse_nil,applyHealth] at run
   split at run
-  · simpa [none,Defiance.run] using run
-  · rw [none,Endowment.run] at run
+  · simpa [Defiance.run] using run
+  · rw [Endowment.run] at run
     split at run
     · contradiction
     · exact Option.some.inj run
@@ -103,12 +107,17 @@ theorem no_unlogged_change {c : Defiance.Evidence} {a b : Body} (h : follows c a
 theorem no_revival {c : Defiance.Evidence} {a b : Body} (h : follows c a b) (dead : a.life = 2) :
     b.vitals = a.vitals := by
   have run := (follows_sound h).2.2.2.2
-  unfold execute at run
-  split at run
-  · exact Defiance.no_revival (by simp [Body.vitals,dead]) run
-  · exact Endowment.no_revival (by simp [Body.vitals,dead]) run
+  apply Sentence.stable (by simp [Body.vitals,dead]) _ run
+  intro ds u eq
+  unfold applyHealth at eq
+  split at eq
+  · exact Defiance.no_revival (by simp [Body.vitals,dead]) eq
+  · exact Endowment.no_revival (by simp [Body.vitals,dead]) eq
 
 structure Snapshot where
+  fate : Option Sentence.Fate
+  queued : Nat
+  verdictAt : Option Nat
   patterns : List Patterns.Cost
   masks : Option Masks.Book
   oath : Option Oath.Claim
@@ -264,7 +273,8 @@ def thresholds (s : Snapshot) (e : Step) :=
 
 def opening (r : Record) :=
   let s := r.initial
-  s.patterns.isEmpty && s.masks.all Masks.initial && s.oath.isNone && s.seats.all (fun p => !p.resent) && s.revision == 0 && s.result == 0 && manifest s && s.curse.isNone &&
+  s.fate.isNone && s.verdictAt.isNone && s.queued == 0 && s.seats.all (·.nightmares == 0) &&
+    s.patterns.isEmpty && s.masks.all Masks.initial && s.oath.isNone && s.seats.all (fun p => !p.resent) && s.revision == 0 && s.result == 0 && manifest s && s.curse.isNone &&
     s.pending.isNone && s.tokens.isEmpty &&
     s.seats.all (fun p => Areas.initial p.areas && !p.silenced && p.checkpoint.isNone && p.raided.isEmpty && p.oranges == (if p.name == "陆绩" then 3 else 0)) &&
     r.initialCaps.length == s.seats.length &&
@@ -319,11 +329,36 @@ def patternsPaid (s : Snapshot) (e : Step) :=
   decide (e.next.patterns.map Patterns.Cost.start).Nodup &&
     e.next.patterns.all (Patterns.valid (s.seats.map Body.name) s.locations e.moves)
 
+def creditors (s : Snapshot) : List Sentence.Creditor :=
+  s.seats.zipIdx.map fun (p,i) => ⟨i,p.nightmares,p.life != 2⟩
+
+def selects (s t : Snapshot) (b : Sentence.Fate) :=
+  b.owner == s.actor && s.seats[b.owner]?.any (fun p => p.name == "关羽·神" &&
+    !p.silenced && p.life == 1) && (t.seats[b.owner]?.map Body.life) == some 2 &&
+    Sentence.highest (creditors s) b
+
+def debt (s : Snapshot) := (s.seats.map Body.nightmares).sum + s.queued
+def credits (s : Snapshot) :=
+  (s.seats.filter (·.name == "关羽·神")).foldl (fun n p => n +
+    ((p.changes.filter (·.kind == 0)).map Health.Delta.amount).sum) 0
+
+def sentence (s : Snapshot) (e : Step) :=
+  let t := e.next
+  debt t ≤ debt s + credits t &&
+    ((s.seats.zip t.seats).zipIdx.all fun ((a,b),i) =>
+      a.nightmares ≤ b.nightmares &&
+        b.changes.countP (·.kind == 8) == (if Sentence.condemned s.fate t.fate == some i then 1 else 0)) &&
+    Sentence.authorized s.fate t.fate t.verdictAt (selects s t)
+      (fun prior b => Sentence.verdict s.seats.length s.locations e.moves prior b t.verdictAt)
+
+def abilities (s : Snapshot) (e : Step) :=
+  loss s e.next && declarations s e && borrowed s e.next && patternsPaid s e && sentence s e
+
 def accepts (s : Snapshot) (e : Step) :=
   decide (Contest.admits.code.eval [s.result,s.revision,e.next.revision,s.actor,e.actor,e.stamp] = 1) &&
     s.seats.length == e.next.seats.length && (s.seats.zip e.next.seats).zipIdx.all (fun ((p,q),i) => follows (witness s e i p) p q) &&
     ledger s.seats.length s.locations e.moves == some e.next.locations && manifest e.next &&
-      ((equipment s e && thresholds s e) && (resources s e.next && TrialDeck.run (piles s) e.moves == some (piles e.next))) && (loss s e.next && (declarations s e && (borrowed s e.next && patternsPaid s e)))
+      ((equipment s e && thresholds s e) && (resources s e.next && TrialDeck.run (piles s) e.moves == some (piles e.next))) && abilities s e
 
 def run : Snapshot → List Step → Option Snapshot
   | s,[] => some s
@@ -371,21 +406,51 @@ theorem exact_draw {s : Snapshot} {e : Step} (h : accepts s e)
       before.stock = (if m.bottom then after.stock ++ [m.id] else m.id :: after.stock) :=
   TrialDeck.together (resources_checked h).2 inside draw
 
+theorem ability_steps {s : Snapshot} {e : Step} (h : accepts s e) :
+    loss s e.next ∧ declarations s e ∧ borrowed s e.next ∧ patternsPaid s e ∧ sentence s e := by
+  simpa only [abilities,Bool.and_eq_true,and_assoc] using ((Bool.and_eq_true _ _).mp h).2
+
 theorem loss_checked {s : Snapshot} {e : Step} (h : accepts s e) : loss s e.next = true :=
-  ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp h).2).1
+  (ability_steps h).1
 
 theorem oath_checked {s : Snapshot} {e : Step} (h : accepts s e) : declarations s e = true :=
-  ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp h).2).2).1
+  (ability_steps h).2.1
 
 theorem borrowed_checked {s : Snapshot} {e : Step} (h : accepts s e) : borrowed s e.next = true :=
-  ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp h).2).2).2).1
+  (ability_steps h).2.2.1
 
 theorem costs_checked {s : Snapshot} {e : Step} (h : accepts s e) :
     (e.next.patterns.map Patterns.Cost.start).Nodup ∧
     ∀ c ∈ e.next.patterns, Patterns.valid (s.seats.map Body.name) s.locations e.moves c := by
-  have paid : patternsPaid s e :=
-    ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp h).2).2).2).2
-  simpa only [patternsPaid,Bool.and_eq_true,decide_eq_true_eq,List.all_eq_true] using paid
+  simpa only [patternsPaid,Bool.and_eq_true,decide_eq_true_eq,List.all_eq_true] using
+    (ability_steps h).2.2.2.1
+
+theorem sentence_checked {s : Snapshot} {e : Step} (h : accepts s e) : sentence s e :=
+  (ability_steps h).2.2.2.2
+
+theorem mark_bound {s : Snapshot} {e : Step} (ok : accepts s e) :
+    debt e.next ≤ debt s + credits e.next := by
+  have h := sentence_checked ok
+  simp only [sentence,Bool.and_eq_true,decide_eq_true_eq] at h
+  exact h.1.1
+
+theorem rightful_owner {s : Snapshot} {e : Step} {b : Sentence.Fate}
+    (ok : accepts s e) (old : s.fate = none) (fresh : e.next.fate = some b) :
+    b.owner = s.actor ∧ Sentence.highest (creditors s) b := by
+  have h := ((Bool.and_eq_true _ _).mp (sentence_checked ok)).2
+  simp only [old,fresh,Sentence.authorized,Bool.and_eq_true,selects,beq_iff_eq] at h
+  exact ⟨h.1.1.1.1,h.1.2⟩
+
+theorem single_execution {s : Snapshot} {e : Step} {i : Nat} {a b : Body} (ok : accepts s e)
+    (member : ((a,b),i) ∈ (s.seats.zip e.next.seats).zipIdx) (direct : 0 < b.changes.countP (·.kind == 8)) :
+    Sentence.condemned s.fate e.next.fate = some i ∧ b.changes.countP (·.kind == 8) = 1 := by
+  have h := List.all_eq_true.mp
+    ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp (sentence_checked ok)).1).2 _ member
+  simp only [Bool.and_eq_true,beq_iff_eq] at h
+  split at h
+  · rename_i chose
+    exact ⟨chose,h.2⟩
+  · omega
 
 theorem penalty_authorized {s : Snapshot} {e : Step} {a b : Body} {i : Nat}
     (ok : accepts s e) (member : ((a,b),i) ∈ (s.seats.zip e.next.seats).zipIdx)

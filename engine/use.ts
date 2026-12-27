@@ -1,3 +1,4 @@
+import { heartStrike } from "./abilities/filters.ts";
 import { dragon } from "./abilities/soul.ts";
 import { adviseTogether,wisdom } from "./abilities/slots.ts";
 import { recommend } from "./abilities/counsel.ts";
@@ -57,6 +58,12 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   }
   if (e.kind === "wine" && !u.rescuing) spend(g,"drink",card);
   const physical = input.materials ?? [card];
+  if(g.scenario.training && actor===payer && e.kind==="attack" && e.aim==="other" &&
+      !input.materials && heartStrike(g,p,card)){
+    u.unanswerable=true;
+    counted=false;
+    emit(g,{type:"skill",actor,name:"武神"});
+  }
   if (e.kind === "attack" && e.limited && g.turn.seat === actor) {
     const price=physical.length>1?physical:physical[0];
     const budget=slashBudget(g,p,price);

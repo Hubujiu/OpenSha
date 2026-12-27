@@ -41,6 +41,7 @@ export function checkState(g: Game) {
     if (p.life === "dead") check(!owned.length && !p.shield && !p.linked && !p.faceDown, "dead seat");
     if (p.life === "dying" && g.result === null) check((q?.kind === "rescue" && q.target === p.seat) ||
       (q?.kind==="pick" && q.options.length>0 && q.options.every(o=>o.steps.some(e=>
+        e.kind==="sentence" && e.actor===p.seat ||
         e.kind==="bluff" && e.origin.kind==="rescue" && e.origin.target===p.seat))) ||
       g.stack.some(e => (e.kind === "rescue" || e.kind==="distress") && e.target === p.seat), "missing rescue");
   }

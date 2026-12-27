@@ -84,7 +84,13 @@ export function freeSuit(g:Game,p:Player,cost?:Price){
   const suit=printed(g,p,card).suit;
   return g.turn.suits.includes(suit) && (typeof cost==="number" || cost.every(id=>printed(g,p,id).suit===suit));
 }
+/** Forced names apply to held cards, before optional view-as choices.
+ * Multi-card costs are not assigned a synthetic suit. */
+export function heartStrike(g:Game,p:Player,cost?:Price){
+  return typeof cost==="number" && has(p,"武神") && printed(g,p,cost).suit==="♥";
+}
 export function longShot(g:Game,p:Player,t:Player,card:Card,cost:Price|undefined,gap:number) {
+  if(card.name==="杀" && heartStrike(g,p,cost))return true;
   if(freeSuit(g,p,cost) || slotBuff(g,p,"offensive") || g.turn.seat===p.seat && t.seat===g.turn.lockedHand)return true;
   if(has(p,"往烈") && g.turn.seat===p.seat && g.turn.phase==="play" && (g.turn.directed??0)<2)return true;
   if(card.name==="兵粮寸断")return has(p,"断粮") && t.hand.length>=p.hand.length;

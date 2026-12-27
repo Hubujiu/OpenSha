@@ -42,6 +42,15 @@ import { detach, draw, emit, pick, randomIndex, remove, settle, trace } from "./
 type CardEffect = Exclude<Effect, { kind: "start" | "phase" | "skip" | "phaseBody" | "resume" | "next" | "extraTurn" }>;
 export function resolveEffect(g: Game, e: CardEffect) {
   switch (e.kind) {
+    case "sentence":
+      g.fate={owner:e.actor,target:e.target,stage:"chosen",card:null};
+      g.stack.push({kind:"judgeStart",judge:{actor:e.target,reason:"武魂"}});
+      fall(g,g.players[e.actor],e.source);
+      break;
+    case "execution":
+      if(g.fate?.stage!=="doomed" || g.fate.target!==e.actor)throw Error("Missing judgement");
+      fall(g,g.players[e.actor],null);
+      break;
     case "blackPair": blackPair(g,e.actor);break;
     case "inspection": inspection(g,e);break;
     case "mask": mask(g,e);break;
