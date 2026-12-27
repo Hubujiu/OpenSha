@@ -1,0 +1,76 @@
+name: Bounded JUnit diagnostic synthetic verification
+on:
+  push:
+    branches: ['dot/ci-junit-failure-summary']
+    paths: ['.github/workflows/junit-diagnostic-readonly.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 08b91eb581ba98d91b3221ef20f22bb2be7d1384
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Unit and real failure-path synthetic process check
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "08b91eb581ba98d91b3221ef20f22bb2be7d1384"
+          test "$(git rev-parse 'HEAD^{tree}')" = "cb4f82141a85477a33297c4e5c8b239ebac38ee0"
+          node --test tools/ci/junit-failures.test.mjs
+          mkdir -p "$RUNNER_TEMP/junit-fake-bin"
+          cat > "$RUNNER_TEMP/junit-fake-bin/nsh" <<'FAKE'
+          #!/usr/bin/env node
+          const fs=require("node:fs");
+          if(process.argv[2]==="--version"){console.log("nsh 0.9.0 (24aaed6)");process.exit(0);}
+          if(process.argv[2]==="check")process.exit(0);
+          if(process.argv[2]!=="test")process.exit(99);
+          const at=process.argv.indexOf("--junit"),path=process.argv[at+1];
+          const names=["caoang","h110","hero","qingjian","zhou"];
+          const xml='<testsuites><testsuite>'+names.map((n,i)=>'<testcase classname="tests/'+n+'.test.ts" name="synthetic-'+n+'"><failure message="'+(i===0?"expected false to be true":"synthetic roster "+("中🐉".repeat(500)))+'">SYNTHETIC_PRIVATE_BODY_NOT_FOR_LOGGING</failure></testcase>').join("")+'</testsuite></testsuites>';
+          if(process.env.FAKE_MODE==="good")fs.writeFileSync(path,xml);
+          if(process.env.FAKE_MODE==="malformed")fs.writeFileSync(path,"<testsuite>");
+          console.log("FAKE_HEADLESS_ORIGINAL_OUTPUT");
+          process.exit(17);
+          FAKE
+          chmod +x "$RUNNER_TEMP/junit-fake-bin/nsh"
+          export PATH="$RUNNER_TEMP/junit-fake-bin:$PATH"
+          node --input-type=module <<'NODE'
+          import assert from "node:assert/strict";
+          import {spawnSync} from "node:child_process";
+          import {readFileSync,writeFileSync,existsSync} from "node:fs";
+          const report=".nsh/ci/reports/headless.xml",log=".nsh/ci/reports/headless.log";
+          for(const mode of ["good","malformed","missing"]){
+            if(mode==="missing")writeFileSync(report,'<testsuite><testcase classname="old" name="STALE_REPORT"><failure message="stale"/></testcase></testsuite>');
+            const r=spawnSync(process.execPath,["tools/ci.mjs","code"],{encoding:"utf8",env:{...process.env,FAKE_MODE:mode}});
+            assert.equal(r.status,1);
+            assert.match(r.stderr,/headless failed \(17\)/);
+            assert.equal(readFileSync(log,"utf8").trim(),"FAKE_HEADLESS_ORIGINAL_OUTPUT");
+            const lines=r.stderr.split("\n").filter(s=>s.startsWith("JUnit failure "));
+            if(mode==="good"){
+              assert.equal(lines.length,5);
+              const rows=lines.map(s=>JSON.parse(s.slice("JUnit failure ".length)));
+              assert.equal(rows[0].message,"expected false to be true");
+              assert.equal(Array.from(rows[1].message).length,351);
+              assert.ok(readFileSync(report,"utf8").includes("SYNTHETIC_PRIVATE_BODY_NOT_FOR_LOGGING"));
+              assert.ok(!r.stderr.includes("SYNTHETIC_PRIVATE_BODY_NOT_FOR_LOGGING"));
+              console.log(JSON.stringify({mode,actualExit:r.status,originalStatus:17,failedCases:rows.map(x=>x.name),bodyArtifactPreserved:true,bodyPrinted:false}));
+            }else{
+              assert.equal(lines.length,0);
+              assert.match(r.stderr,/summary unavailable/);
+              assert.ok(!r.stderr.includes("STALE_REPORT"));
+              if(mode==="malformed")assert.equal(readFileSync(report,"utf8"),"<testsuite>");
+              if(mode==="missing")assert.equal(existsSync(report),false);
+              console.log(JSON.stringify({mode,actualExit:r.status,originalStatus:17,summaryUnavailable:true,failedCaseLines:lines.length}));
+            }
+          }
+          NODE
+          git diff --exit-code HEAD
