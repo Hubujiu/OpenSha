@@ -1,3 +1,4 @@
+import {qianClose} from "./abilities/h2-qian.ts";
 import {phaseSunLiu,endDiscardSunLiu} from "./abilities/h4c-sun-liu.ts";
 import {endHan,phaseHan} from "./abilities/h4b-han.ts";
 import {jingce} from "./abilities/msgs-2846.ts";
@@ -292,6 +293,7 @@ function advance(g: Game) {
       case "phaseBody": phaseBody(g, e.phase); break;
       case "resume": resume(g); break;
       case "next": {
+        qianClose(g);
         if(g.h109c)fumanEnd(g,g.turn.seat);
         const extra = g.extraTurns.pop();
         if (extra !== undefined) {
@@ -346,6 +348,8 @@ function fork(g: Game): Game {
     ...(g.haoReceipts?{haoReceipts:[]}:{}),
     ...(g.chenJournal?{chenJournal:[]}:{}),
     ...(g.compareOutcome?{compareOutcome:undefined}:{}),
+    ...(g.qianOutcome?{qianOutcome:undefined}:{}),...(g.qianDiscard?{qianDiscard:undefined}:{}),
+    ...(g.qianPrevented?{qianPrevented:[]}:{}),...(g.qianExpired?{qianExpired:[]}:{}),
     ...(g.yangReceipt?{yangReceipt:undefined}:{}),
     ...(g.xiaHits?{xiaHits:[]}:{}),
     ...(g.enduranceUse?{enduranceUse:undefined}:{}),

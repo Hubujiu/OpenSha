@@ -1,3 +1,4 @@
+import {qianLossEvent} from "./abilities/h2-qian.ts";
 import {eventChen} from "./abilities/h4b-chen.ts";
 import {eventHan} from "./abilities/h4b-han.ts";
 import {horse} from "./abilities/msgs-3170.ts";
@@ -43,6 +44,7 @@ export function emit(g: Game, data: EventData) {
   if(g.veil && "card" in data && data.card===g.veil.card)data={...data,card:g.veil.face};
   g.events.push({ ...data, seq: ++g.sequence, turn: g.turn.number });
   if (g.events.length > 160) g.events.shift();
+  qianLossEvent(g,g.events.at(-1)!);
   eventChen(g,g.events.at(-1)!);
   eventHan(g,g.events.at(-1)!);
   if(data.type==="damage" || data.type==="loseHp")horse(g,data.actor);

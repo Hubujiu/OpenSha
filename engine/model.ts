@@ -227,6 +227,7 @@ export type Effect =
   | import("./abilities/h4c-sun-liu.ts").SunLiuStep
   | import("./abilities/h4b-chen.ts").ChenStep
   | import("./abilities/h2-yang-compare.ts").CompareStep
+  | import("./abilities/h2-qian.ts").QianStep
   | Endurance
   | Rage
   | Economy | Payment | Invasion | Seizure
@@ -355,6 +356,13 @@ export interface Game {
   yangDamage?:import('./abilities/h2-yang-borrow.ts').YangDamage[];
   yangReceipt?:import('./abilities/h2-yang-borrow.ts').YangReceipt;
   yangEquipment?:import('./abilities/h2-yang-borrow.ts').YangEquipTicket[];
+  qianCompare?:import("./abilities/private-compare.ts").ComparePending;
+  qianOutcome?:import("./abilities/private-compare.ts").CompareOutcome;
+  qianWards?:import("./abilities/h2-qian.ts").QianWard[];
+  qianPrevented?:import("./abilities/h2-qian.ts").QianPrevention[];
+  qianExpired?:(import("./abilities/h2-qian.ts").QianWard&{closed:number})[];
+  qianLoss?:import("./abilities/h2-qian.ts").QianLoss[];
+  qianDiscard?:{owner:number;card:number;before:number;after:number};
   privateCompare?:import("./abilities/private-compare.ts").ComparePending;
   compareOutcome?:import("./abilities/private-compare.ts").CompareOutcome;
   chenDing?:import("./abilities/chen-judge-ledger.ts").ChenDingState;
