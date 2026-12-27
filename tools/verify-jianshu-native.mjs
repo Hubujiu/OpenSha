@@ -24,6 +24,28 @@ const traces=rows.map(r=>{
   assert.deepEqual(done.pilot.jianshu.receipt.discarded,[]);assert.deepEqual(done.pilot.jianshu.receipt.losses,[r.receipt.left]);
   console.log("jianshu-empty-winner "+JSON.stringify({revision:won.revision,seat:a.winner-1,hand:p.hand,equipment:p.equipment,doneRevision:done.revision,losses:done.pilot.jianshu.receipt.losses}));
  }
+ if(r.seed===13||r.seed===12){
+  let before=t.initial,cancels=[],paid=[];
+  for(const e of t.moves){
+   const a=before.pilot.jianshu,b=e.next.pilot.jianshu;
+   if(["card","left","right"].includes(a.stage)&&e.action.kind===0&&e.action.choice===a.menu.length){
+    cancels.push(a.stage);assert.equal(b.receipt,null);assert.equal(e.next.transfers.length,0);
+    assert.deepEqual(e.next.people,before.people.map(p=>({...p,changes:[],edits:[]})));
+   }
+   if(a.stage==="penalty"){
+    const card=a.menu[e.action.choice],p=before.people[before.actor],where=p.hand.includes(card)?3+4*before.actor:4+4*before.actor;
+    const observed={revision:before.revision,seat:before.actor,menu:a.menu,hand:p.hand,equipment:p.equipment};
+    assert.deepEqual(observed,r.edgeChoices[paid.length]);
+    assert.ok(e.next.transfers.some(m=>m.id===card&&m.src===where&&m.dst===1));
+    paid.push({card,where});
+   }
+   before=e.next;
+  }
+  assert.deepEqual(cancels,["card","left","right"]);assert.deepEqual(paid.map(p=>p.card),r.receipt.discarded);
+  if(r.seed===13)assert.deepEqual(paid,[{card:132,where:3}]);
+  else assert.deepEqual(paid,[{card:141,where:12},{card:155,where:12}]);
+  console.log("jianshu-edge-physical "+JSON.stringify({seed:r.seed,cancels,choices:r.edgeChoices,paid,losses:r.receipt.losses}));
+ }
  return t;
 });
 const batch=proof?negativeReplays(runner,"identity"):null,labels=[];
@@ -64,6 +86,8 @@ reject("claimed HP loss lacks actual delta",(e,s)=>r(s)&&r(e.next)?.losses.lengt
 reject("missing required completed loser receipt",(e,s)=>r(s)&&r(s).phase!=="done"&&r(e.next)?.phase==="done"&&r(e.next).losses.some(i=>e.next.people[i].life!==2),e=>{let a=r(e.next);a.losses=a.losses.filter(i=>e.next.people[i].life===2);});
 reject("refund limited receipt", (e,s)=>r(s)?.phase==="done"&&r(e.next)?.phase==="done",e=>{j(e.next).receipt=null;});
 reject("remove entire explicit scope after actual gift",committed,e=>{delete e.next.pilot.jianshu;});
+reject("equipment penalty falsely pays from hand",(e,s)=>penalty(e,s)&&s.people[s.actor].equipment.includes(j(s).menu[e.action.choice]),(e,s)=>{const id=j(s).menu[e.action.choice],move=e.next.transfers.find(x=>x.id===id&&x.src===gear(s.actor)&&x.dst===1);move.src=hand(s.actor);});
+reject("only one available winner card cannot create a second discard",(e,s)=>penalty(e,s)&&r(s).gift===132&&r(s).actor===3&&r(s).discarded.length===0&&j(s).menu.length===1,(e,s)=>{r(e.next).discarded.push((j(s).menu[0]+1)%162);});
 if(batch)assert.equal(batch.finish(),labels.length);
 const invoke=(name,t)=>{const path=resolve(work,"jianshu-open-"+name+".ndjson");writeFileSync(path,JSON.stringify(t)+"\n");return spawnSync(runner,["prefix",path],{encoding:"utf8",timeout:30000,windowsHide:true});};
 let scopeControls=0,decoderControls=0;
