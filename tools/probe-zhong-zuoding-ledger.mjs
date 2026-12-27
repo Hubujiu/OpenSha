@@ -10,7 +10,7 @@ const ver="msgs-2593-classic",mode=pilotIdentity(5,ver),prefix=zuodingSkill.key+
 const counts={games:0,steps:0,queued:0,checked:0,offered:0,blocked:0,accepted:0,declined:0,draw1:0,draw0:0,restores:0,hostReject:0,damage:0,crossPhaseDamage:0,playDamage:0,otherDamage:0,multiTarget:0,bothSafe:0,ownerSafeTargetHurt:0,ownerHurtTargetSafe:0,bothHurt:0,distinctBothHurt:0};
 const cases=[],negative=[],seen=new Set(),samples={},rows=[],unavailable=[];
 const reject=(label,pair,mutate)=>{if(seen.has(label))return;const bad=structuredClone(pair);mutate(bad);assert.equal(zuodingLedger(bad.before,bad.entry.next,bad.entry.action),false,label);seen.add(label);negative.push({label,pair:bad});};
-for(const seed of [1,2,6,8]){
+for(const seed of [1,2,6,8,...Array.from({length:28},(_,i)=>i+9)]){
  let m=newMatch(mode,seed),selected=false,steps=0,used=0;
  if(!m.state.draft.pool.flat().some(h=>h.versionKey===ver)){unavailable.push(seed);continue;}
  const opening=project(m.state);assert.ok(!opening.pilot.zhongSources.length&&!opening.pilot.zhongOffer.length&&!opening.pilot.zhongDamage.length&&!opening.pilot.zhongHurt.length);
@@ -78,7 +78,10 @@ for(const seed of [1,2,6,8]){
  }
  assert.ok(selected&&m.state.result!==null);assert.deepEqual(restore(mode,encode(m)).state,m.state);
  counts.games++;counts.steps+=steps;rows.push({seed,steps,used});
+ console.log("ZUODING_LEDGER_GAME "+JSON.stringify({seed,steps,used,counts}));
+ if(seed>=8&&counts.accepted&&counts.declined&&counts.blocked&&counts.damage&&counts.crossPhaseDamage&&counts.multiTarget&&counts.distinctBothHurt)break;
 }
-assert.ok(counts.accepted&&counts.declined&&counts.blocked&&counts.damage&&counts.crossPhaseDamage&&counts.multiTarget);
 writeFileSync(process.argv[2]??"zuoding-ledger.json",JSON.stringify({cases,negative}));
 console.log("ZUODING_LEDGER_ACTUAL "+JSON.stringify({counts,rows,samples,unavailable,negative:[...seen],actualPairs:cases.length,missing:["accepted","declined","blocked","crossPhaseDamage","distinctBothHurt","draw0"].filter(k=>!counts[k]),lean:"not-run",scope:"actual TS narrow source/phase/damage/choice observer gate; not formal registration"}));
+
+assert.ok(counts.accepted&&counts.declined&&counts.blocked&&counts.damage&&counts.crossPhaseDamage&&counts.multiTarget&&counts.distinctBothHurt,"required true coverage missing; see exact report above");
