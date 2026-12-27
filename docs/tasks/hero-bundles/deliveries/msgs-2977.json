@@ -1,0 +1,203 @@
+{
+  "unit_key": "msgs-2977",
+  "versionKey": "msgs-2977-classic",
+  "name": "李严",
+  "owner": "H1",
+  "batch": "C17 / 12",
+  "version": "经典",
+  "faction": "蜀",
+  "sex": "男",
+  "hp": 3,
+  "maxHp": 3,
+  "claim": "f892608fbd59a0ab295f2b8a733cca19867a91e8",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "source": "https://wiki.biligame.com/msgs/李严",
+  "revision": 40916,
+  "sourceUrl": "https://wiki.biligame.com/msgs/?curid=2977",
+  "sourceHtmlSha256": "c68d0c771f0c69c6ef00e13c36ebdc2e0cc563339eee64c4e9786fa1db1031cf",
+  "targetModes": {
+    "identity": "身份 fa-check，四人隔离试点",
+    "ranked": "未列排位，无赛季资格证据，关闭",
+    "enabled": []
+  },
+  "history": "刘备在永安托孤时，李严与诸葛亮一同受命辅佐后主。后来他负责北伐军的粮运，遇雨误期，又在退兵缘由上前后异辞，终被废为庶人。",
+  "historyKind": "史事取材，原创叙述",
+  "skills": [
+    {
+      "skillId": "sk-2998",
+      "title": "督粮",
+      "source": "https://wiki.biligame.com/msgs/督粮",
+      "revision": 5615,
+      "role": "printed",
+      "cases": [
+        "[msgs-2977-classic-sk-2998] 督粮 private blind take and look, restore and reject stale choices",
+        "[msgs-2977-classic-sk-2998] 督粮 preserve two nonbasics in exact order or gain both basics",
+        "[msgs-2977-classic-sk-2998] 督粮 deferred draw survives skip, consumes once before normal draw"
+      ],
+      "identityEvent": true,
+      "playback": "缺音频，未验证"
+    },
+    {
+      "skillId": "sk-2999",
+      "title": "腹鳞",
+      "source": "https://wiki.biligame.com/msgs/腹鳞",
+      "revision": 5616,
+      "role": "printed",
+      "cases": [
+        "[msgs-2977-classic-sk-2999] 腹鳞 distinguishes prior cards, updates across revisions and expires"
+      ],
+      "identityEvent": true,
+      "playback": "缺音频，未验证"
+    }
+  ],
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-2977-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "选将后首次公开",
+      "workOrder": "msgs-2977-classic-intro",
+      "subtitle": "把沿途各仓的簿子拿来，逐处点验。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2977-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "阵亡确认",
+      "workOrder": "msgs-2977-classic-death",
+      "subtitle": "这封催粮的文书，竟成了罪证……",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2977-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "获胜名单确认",
+      "workOrder": "msgs-2977-classic-win",
+      "subtitle": "粮车抵营，前军可以开拔了。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2977-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "落败名单确认",
+      "workOrder": "msgs-2977-classic-loss",
+      "subtitle": "山道冲断，军期却误不得。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2977-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "终局平局",
+      "workOrder": "msgs-2977-classic-draw",
+      "subtitle": "各营就地支粮，明日再议。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2977-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-2998"
+      },
+      "trigger": "督粮公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-2977-classic-sk-2998",
+      "subtitle": "先拨一车，余数下次补齐。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2977-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-2999"
+      },
+      "trigger": "腹鳞公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-2977-classic-sk-2999",
+      "subtitle": "今日入仓的，另起一册。",
+      "approved": false,
+      "take": 1
+    }
+  ],
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:李严-经典形象.jpg",
+    "handoffSha256": "802ec867dfeb5164ccede798443afe87a523367f8304668215814b722f5431ad",
+    "referenceSha256": "802ec867dfeb5164ccede798443afe87a523367f8304668215814b722f5431ad",
+    "referenceBasis": "仅据 #19 文件交接摘要，未重取原图或核验改编权",
+    "license": "未取得改编分发权",
+    "portrait": null,
+    "layers": null,
+    "slot112x160": null,
+    "comparison": "未执行"
+  },
+  "recording": {
+    "authorized": false,
+    "files": [],
+    "clarity": "未试听",
+    "eventPlayback": "缺真实配音。来源、取消、隐私及读档不重播未作音频实测。"
+  },
+  "module": "engine/abilities/h112a.ts",
+  "test": "tests/h112a.test.ts",
+  "proof": "formal/H112A.lean",
+  "evidence": "../H1-12.md",
+  "evidenceCommit": "f9bc5abc37692af9be502494ad9e1783274efe7d",
+  "trial": {
+    "versionKey": "msgs-2977-classic",
+    "seed": 0,
+    "owner": 2,
+    "steps": 110,
+    "result": "主忠",
+    "events": [
+      {
+        "at": 27,
+        "seq": 60,
+        "versionKey": "msgs-2977-classic",
+        "skillId": "sk-2998",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 33,
+        "seq": 68,
+        "versionKey": "msgs-2977-classic",
+        "skillId": "sk-2999",
+        "sourceId": "printed",
+        "branchId": "base"
+      }
+    ],
+    "saveSha256": "87e7ae03615e96c50dcbc58aad12b9e062ddd6732069632a8696e9f3af308c90",
+    "traceSha256": "9754ba598652b9b205a5c9b2398dd913e69f7ea8c0631b151f4d6fcc436a4485"
+  },
+  "restore": "首次技能事件所在指令后与终局分别 encode / restore，完整状态相等，错场景拒绝",
+  "lean": "rules verify 四人经典身份局通过，仅核公开规则及内核账，不证明全部技能语义",
+  "pending": "督粮盲取选下次多摸，腹鳞排除本回合仍在手的获得牌。观顶分支仅定向，替代摸牌优先级待核。",
+  "integrated": "隔离试验，未注册",
+  "independent_review": "待复核",
+  "approved": false
+}

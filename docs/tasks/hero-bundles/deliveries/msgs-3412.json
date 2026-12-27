@@ -1,0 +1,203 @@
+{
+  "unit_key": "msgs-3412",
+  "versionKey": "msgs-3412-classic",
+  "name": "吴苋",
+  "owner": "H1",
+  "batch": "C17 / 12",
+  "version": "经典",
+  "faction": "蜀",
+  "sex": "女",
+  "hp": 3,
+  "maxHp": 3,
+  "claim": "f892608fbd59a0ab295f2b8a733cca19867a91e8",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "source": "https://wiki.biligame.com/msgs/吴苋",
+  "revision": 41577,
+  "sourceUrl": "https://wiki.biligame.com/msgs/?curid=3412",
+  "sourceHtmlSha256": "c59fbf2474309baa6b9da442e279e0fd016f6ac64d8fed540f42c4fc7cea6923",
+  "targetModes": {
+    "identity": "身份 fa-check，四人隔离试点",
+    "ranked": "未列排位，无赛季资格证据，关闭",
+    "enabled": []
+  },
+  "history": "吴苋是吴懿之妹，刘备称汉中王后立她为王后，称帝后又立为皇后。后主继位，她被尊为皇太后，居于长乐宫。这里写她在宫宴散后，亲自核对赐给群臣的礼单。",
+  "historyKind": "史事取材，宫宴为原创场景",
+  "skills": [
+    {
+      "skillId": "sk-3413",
+      "title": "福绵",
+      "source": "https://wiki.biligame.com/msgs/福绵",
+      "revision": 9773,
+      "role": "printed",
+      "cases": [
+        "[msgs-3412-classic-sk-3413] 福绵 draw bonus once, changed choice resets, no stale or skipped phase",
+        "[msgs-3412-classic-sk-3413] 福绵 red card pays once, exact legal extra targets and private decline"
+      ],
+      "identityEvent": true,
+      "playback": "缺音频，未验证"
+    },
+    {
+      "skillId": "sk-3414",
+      "title": "怠宴",
+      "source": "https://wiki.biligame.com/msgs/怠宴",
+      "revision": 6470,
+      "role": "printed",
+      "cases": [
+        "[msgs-3412-classic-sk-3414] 怠宴 hidden search restores exact order, repeated recipient loses HP",
+        "[msgs-3412-classic-sk-3414] 怠宴 cancellation breaks repetition and version mismatch fails closed"
+      ],
+      "identityEvent": true,
+      "playback": "缺音频，未验证"
+    }
+  ],
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-3412-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "选将后首次公开",
+      "workOrder": "msgs-3412-classic-intro",
+      "subtitle": "长乐宫今日设席，客人可到齐了？",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3412-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "阵亡确认",
+      "workOrder": "msgs-3412-classic-death",
+      "subtitle": "宫灯渐暗，扶我回去吧。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3412-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "获胜名单确认",
+      "workOrder": "msgs-3412-classic-win",
+      "subtitle": "捷报既至，添一席庆功酒。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3412-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "落败名单确认",
+      "workOrder": "msgs-3412-classic-loss",
+      "subtitle": "罢了，撤下这些杯盘。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3412-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "终局平局",
+      "workOrder": "msgs-3412-classic-draw",
+      "subtitle": "席间各有难处，改日再叙。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3412-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-3413"
+      },
+      "trigger": "福绵公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-3412-classic-sk-3413",
+      "subtitle": "这份心意，也请一同收下。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3412-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-3414"
+      },
+      "trigger": "怠宴公开发动提交后，取消或私有选择不播",
+      "workOrder": "msgs-3412-classic-sk-3414",
+      "subtitle": "又请卿来，倒让卿受累了。",
+      "approved": false,
+      "take": 1
+    }
+  ],
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:吴苋-经典形象.jpg",
+    "handoffSha256": "24e399267d9dc6a1108eeca273087f1a611dbcddbd741058893ca74f7166df91",
+    "referenceSha256": "24e399267d9dc6a1108eeca273087f1a611dbcddbd741058893ca74f7166df91",
+    "referenceBasis": "仅据 #19 文件交接摘要，未重取原图或核验改编权",
+    "license": "未取得改编分发权",
+    "portrait": null,
+    "layers": null,
+    "slot112x160": null,
+    "comparison": "未执行"
+  },
+  "recording": {
+    "authorized": false,
+    "files": [],
+    "clarity": "未试听",
+    "eventPlayback": "缺真实配音。来源、取消、隐私及读档不重播未作音频实测。"
+  },
+  "module": "engine/abilities/h112c.ts",
+  "test": "tests/h112c.test.ts",
+  "proof": "formal/H112C.lean",
+  "evidence": "../H1-12.md",
+  "evidenceCommit": "f9bc5abc37692af9be502494ad9e1783274efe7d",
+  "trial": {
+    "versionKey": "msgs-3412-classic",
+    "seed": 0,
+    "owner": 2,
+    "steps": 131,
+    "result": "主忠",
+    "events": [
+      {
+        "at": 27,
+        "seq": 56,
+        "versionKey": "msgs-3412-classic",
+        "skillId": "sk-3413",
+        "sourceId": "printed",
+        "branchId": "base"
+      },
+      {
+        "at": 35,
+        "seq": 71,
+        "versionKey": "msgs-3412-classic",
+        "skillId": "sk-3414",
+        "sourceId": "printed",
+        "branchId": "base"
+      }
+    ],
+    "saveSha256": "30bab1fd4d9eef95a2d426f716e83796ef06a627f298092346f431f43ce974bc",
+    "traceSha256": "ae2ac2846e123c72ef50d10b6bcc54ee01d871e04fe9e59f09f97070ca322c8a"
+  },
+  "restore": "首次技能事件所在指令后与终局分别 encode / restore，完整状态相等，错场景拒绝",
+  "lean": "rules verify 四人经典身份局通过，仅核公开规则及内核账，不证明全部技能语义",
+  "pending": "福绵选加摸，怠宴选首位其他存活者。红牌增目标及切换仅定向，特殊目标和空堆待核。",
+  "integrated": "隔离试验，未注册",
+  "independent_review": "待复核",
+  "approved": false
+}
