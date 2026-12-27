@@ -1,0 +1,31 @@
+name: OpenSha Mou Xiahou precise host-only preflight
+on:
+  push:
+    branches: ['dot/xia-host-preflight']
+    paths: ['tools/verify-h4b-xia-host-only.mjs', '.github/workflows/xia-host-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  actual-host-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: d7ceb79c4c2495775541b7b79dfc40db3e87330c
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Verify real Xiahou and old Cao Ren host cases without Lean
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin b6effd458f6a2cc6b3966cb434fddaadcc5df5bb
+          git show b6effd458f6a2cc6b3966cb434fddaadcc5df5bb:tools/verify-h4b-xia-host-only.mjs > tools/verify-h4b-xia-host-only.mjs
+          git rev-parse HEAD HEAD^{tree}
+          node --experimental-strip-types tools/verify-h4b-xia-host-only.mjs
+          rm tools/verify-h4b-xia-host-only.mjs
+          git diff --exit-code HEAD
