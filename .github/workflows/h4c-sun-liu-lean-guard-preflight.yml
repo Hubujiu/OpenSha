@@ -23,10 +23,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git fetch --no-tags origin 526555db0b3657fa9fd4d9570826f0fb5bee5089
-          git show 526555db0b3657fa9fd4d9570826f0fb5bee5089:tools/h4c-sun-liu-host-only.mjs > tools/h4c-sun-liu-host-only.mjs
-          git show 526555db0b3657fa9fd4d9570826f0fb5bee5089:tools/h4c-sun-liu-guard-fixtures.mjs > tools/h4c-sun-liu-guard-fixtures.mjs
-          git show 526555db0b3657fa9fd4d9570826f0fb5bee5089:formal/SunLiuGuardProbe.lean > formal/SunLiuGuardProbe.lean
+          git fetch --no-tags origin cbf2d038cfe832585ee7197e77a46505b1c0cb76
+          git show cbf2d038cfe832585ee7197e77a46505b1c0cb76:tools/h4c-sun-liu-host-only.mjs > tools/h4c-sun-liu-host-only.mjs
+          git show cbf2d038cfe832585ee7197e77a46505b1c0cb76:tools/h4c-sun-liu-guard-fixtures.mjs > tools/h4c-sun-liu-guard-fixtures.mjs
+          git show cbf2d038cfe832585ee7197e77a46505b1c0cb76:formal/SunLiuGuardProbe.lean > formal/SunLiuGuardProbe.lean
           git rev-parse HEAD HEAD^{tree}
           node --experimental-strip-types tools/h4c-sun-liu-host-only.mjs
           node --experimental-strip-types tools/h4c-sun-liu-guard-fixtures.mjs
