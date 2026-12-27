@@ -1,3 +1,4 @@
+import OpenSha.Endowment
 import OpenSha.TrialDeck
 import OpenSha.Verdict
 import OpenSha.Closing
@@ -95,12 +96,15 @@ def awakenedOK (p q : Person) :=
   else !q.awakened || (q.general == "msgs-263-classic" && p.general == q.general &&
     decide (3 ≤ p.fields.length) && q.changes.any (fun d => d.kind == 3 && d.amount == 1))
 
+def grantSun (p q : Person) : Bool :=
+  p.general == "msgs-3004-classic" && q.general == p.general && p.life == 0 && !p.returned && q.returned
+
 def balanced (deal : Bool) (size : Nat) (p q : Person) : Bool :=
   awakenedOK p q && (!deal || (p.life == 0 && (q.base == 3 || q.base == 4))) &&
-  (Health.run (startingVitals deal size p q) q.changes == some q.vitals)
+  (Endowment.run (startingVitals deal size p q) q.changes (grantSun p q) == some q.vitals)
 
 theorem ledger_exact {deal : Bool} {size : Nat} {p q : Person} (ok : balanced deal size p q) :
-    Health.run (startingVitals deal size p q) q.changes = some q.vitals :=
+    Endowment.run (startingVitals deal size p q) q.changes (grantSun p q) = some q.vitals :=
   by
     simp only [balanced, Bool.and_eq_true, beq_iff_eq] at ok
     exact ok.2
@@ -108,15 +112,20 @@ theorem ledger_exact {deal : Bool} {size : Nat} {p q : Person} (ok : balanced de
 theorem unchanged_without_delta {size : Nat} {p q : Person} (ok : balanced false size p q)
     (quiet : q.changes = []) : q.vitals = p.vitals := by
   have h := ledger_exact ok
-  rw [quiet] at h
-  exact (Option.some.inj h).symm
+  rw [quiet, Endowment.run] at h
+  split at h
+  · contradiction
+  · exact (Option.some.inj h).symm
 
 theorem no_revival {deal : Bool} {size : Nat} {p q : Person} (ok : balanced deal size p q)
     (dead : p.life = 2) : q.life = 2 := by
   cases deal with
   | true => simp [balanced,dead] at ok
   | false =>
-    have h : Health.run p.vitals q.changes = some q.vitals := ledger_exact ok
+    have h := ledger_exact ok
+    have deny : grantSun p q = false := by simp [grantSun,dead]
+    rw [deny, Endowment.ordinary] at h
+    change Health.run p.vitals q.changes = some q.vitals at h
     have life := congrArg Health.Vitals.life (Health.death_stable (v := p.vitals)
       (by simp [Person.vitals,dead]) h).2
     unfold Person.vitals at life
@@ -139,8 +148,12 @@ def scheduled (s t : Frame) : Bool :=
 def activeCards (s t : Frame) :=
   s.resolving ++ (t.transfers.filter (fun m => m.dst == 2)).map Routing.Move.id
 
+def extraReceipts (c : Command) : List Conversions.Receipt :=
+  if (c.kind == 2 || c.kind == 6) && c.choice == 2469 && c.costs.length == 2
+    then Yizan.receipts c else []
+
 def inUse (s : Frame) (c : Command) :=
-  s.receipts ++ Conversions.issue c.kind c.name c.costs
+  (s.receipts ++ extraReceipts c) ++ Conversions.issue c.kind c.name c.costs
 
 def statusMatches (rs : List Conversions.Receipt) (cards : List Nat) (p q : Person) :=
   (Status.run rs cards p.status q.edits).map (Status.final q.life) == some q.status
@@ -169,9 +182,28 @@ theorem deckOrder_iff (s t : Frame) :
     deckOrder s t = true ↔ Piles.Valid (dealing s t) t.initialOrder s.draw s.discard t.draw t.discard t.transfers ∨
       reclaim s t = true := by simp only [deckOrder,Bool.or_eq_true,Piles.check_iff]
 
+-- The private beneficiary ledger is append-only. Only answering a recovery
+-- offer for two cards can add a seat, never declining or drawing for self.
+def sunWitness (s t : Frame) (c : Command) : Bool :=
+  (List.range s.people.length).all fun i =>
+    match s.people[i]?, t.people[i]? with
+    | some p, some q =>
+      let add := p.aiding && c.kind == 0 && c.choice == 0 && !p.patients.contains s.owner &&
+        t.transfers.any (fun m => m.src == 0 && m.dst == 3 + 4*s.owner)
+      let xs := if add then p.patients ++ [s.owner] else p.patients
+      (p.general == "msgs-3004-classic" || (!p.returned && !p.aiding && p.patients.isEmpty)) &&
+      (q.general == "msgs-3004-classic" || (!q.returned && !q.aiding && q.patients.isEmpty)) &&
+      q.patients == xs && (!p.returned || q.returned) &&
+      (!q.aiding || (!q.returned && t.prompt == 2 && t.actor == i && t.phase == 3 &&
+        (t.people[t.owner]?).any fun a => a.changes.any (·.kind == 2))) &&
+      (p.returned || !q.returned || (grantSun p q && t.owner == i &&
+        t.ticks.contains ⟨2,0⟩ && q.changes.any (fun d => d.kind == 2 && d.amount == 1) &&
+        p.patients.any fun j => (s.people[j]?).any fun a => a.life == 0 && a.hp < (a.cap : Int)))
+    | _, _ => false
+
 def advances (s t : Frame) (c : Command) : Bool :=
   decide (advance.code.eval [s.revision,t.revision,s.turn,t.turn,s.phase,t.phase,s.owner,t.owner] = 1) &&
-  (s.roles == t.roles) && (s.first == t.first) && usageMatches s t && scheduled s t && deckOrder s t &&
+  sunWitness s t c && (s.roles == t.roles) && (s.first == t.first) && usageMatches s t && scheduled s t && deckOrder s t &&
   (s.people.zip t.people).all (fun pair => statusMatches (inUse s c) (activeCards s t) pair.1 pair.2) &&
   (s.people.zip t.people).all (fun pair => balanced (dealing s t) s.people.length pair.1 pair.2)
 
@@ -198,7 +230,7 @@ def accepts (s : Frame) (e : Entry) : Bool :=
   Intent.debitOK s e.next e.action && Inventory.paid s e.next e.action && advances s e.next e.action &&
   decide (Closing.Required s e.next e.action) && decide (Closing.Remembers s e.next e.action) &&
   Verdict.check s e.next && e.next.check && decide (Extends s e) && decide (Issued s e) &&
-  decide (e.next.receipts = Conversions.advance s.receipts e.action.kind e.action.name e.action.costs e.next.transfers)
+  decide (e.next.receipts = Conversions.advance (s.receipts ++ extraReceipts e.action) e.action.kind e.action.name e.action.costs e.next.transfers)
 
 def commit (s : Frame) (e : Entry) : Frame := if accepts s e then e.next else s
 
@@ -208,6 +240,7 @@ structure Transition (s : Frame) (e : Entry) : Prop where
   debited : Intent.debitOK s e.next e.action = true
   transfers : Inventory.Paid s e.next e.action
   clock : AdvanceOK s.revision e.next.revision s.turn e.next.turn s.phase e.next.phase s.owner e.next.owner
+  sun : sunWitness s e.next e.action = true
   roles : s.roles = e.next.roles
   lord : s.first = e.next.first
   usage : usageMatches s e.next = true
@@ -225,14 +258,14 @@ structure Transition (s : Frame) (e : Entry) : Prop where
   valid : e.next.Safe
   extensions : Extends s e
   issued : Issued s e
-  converts : e.next.receipts = Conversions.advance s.receipts e.action.kind e.action.name e.action.costs e.next.transfers
+  converts : e.next.receipts = Conversions.advance (s.receipts ++ extraReceipts e.action) e.action.kind e.action.name e.action.costs e.next.transfers
 
 theorem accepts_iff (s : Frame) (e : Entry) : accepts s e = true ↔ Transition s e := by
   simp only [accepts, advances, Bool.and_eq_true, authorizes_iff, Selection.check_iff, Inventory.paid_iff,deckOrder_iff, decide_eq_true_eq, advance_iff,
     beq_iff_eq, Verdict.check_iff, Frame.check_iff, List.all_eq_true, and_assoc]
   constructor
-  · rintro ⟨a,p,q,f,b,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩; exact ⟨a,p,q,f,b,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩
-  · rintro ⟨a,p,q,f,b,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩; exact ⟨a,p,q,f,b,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩
+  · rintro ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩; exact ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩
+  · rintro ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩; exact ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩
 
 theorem no_phase_holes {s : Frame} {e : Entry} (ok : accepts s e)
     (same : s.turn = e.next.turn) :

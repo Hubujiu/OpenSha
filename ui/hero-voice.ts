@@ -145,7 +145,9 @@ export function pilotSpeech(){
       const printed=sourceId==="printed" && p.general.skills.includes(versionKey+"/"+skillId);
       const awakened=versionKey==="msgs-263-classic" && skillId==="sk-273" && sourceId==="sk-265" &&
         p.general.skills.includes(versionKey+"/"+sourceId) && p.spent?.includes(versionKey+"/"+sourceId);
-      if(!printed && !awakened)continue;
+      const returned=versionKey==="msgs-3004-classic" && skillId==="sk-3007" && sourceId==="derived" &&
+        p.general.skills.includes(versionKey+"/sk-3642") && p.spent?.includes(versionKey+"/sk-3642");
+      if(!printed && !awakened && !returned)continue;
       accepted.push(...publicVoiceEvents(match,[event]));
     }
     queue.observe(accepted);

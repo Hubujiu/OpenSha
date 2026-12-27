@@ -16,13 +16,14 @@ theorem library_persistent {s t : Frame} {es : List Entry} (ok : replay s es = s
     · cases ok
 
 /-- A receipt cannot appear spontaneously in an accepted history.
-    There is an actual authorized use or response with a single cost,
+    There is an actual authorized use or response with a physical cost,
     even if several prompts have intervened since it was submitted. -/
 theorem receipt_origin {s t : Frame} {es : List Entry} {r : Conversions.Receipt}
     (ok : replay s es = some t) (live : r ∈ t.receipts) :
     r ∈ s.receipts ∨ ∃ e ∈ es, ∃ atFrame : Frame, accepts atFrame e = true ∧
-      e.action.costs = [r.id] ∧ (e.action.kind = 2 ∨ e.action.kind = 6) ∧
-      e.action.name ≠ "" ∧ r.kind = Conversions.code e.action.name := by
+      ((e.action.costs = [r.id] ∧ (e.action.kind = 2 ∨ e.action.kind = 6) ∧
+        e.action.name ≠ "" ∧ r.kind = Conversions.code e.action.name) ∨
+       (e.action.choice = 2469 ∧ e.action.costs.length = 2 ∧ r ∈ Yizan.receipts e.action)) := by
   induction es generalizing s with
   | nil => cases ok; exact .inl live
   | cons e es ih =>
@@ -32,8 +33,15 @@ theorem receipt_origin {s t : Frame} {es : List Entry} {r : Conversions.Receipt}
       rcases ih ok with first|⟨entry,h,w⟩
       · rw [((accepts_iff _ _).mp step).converts] at first
         rcases Conversions.origin first with prev|issued
-        · exact .inl prev
-        · exact .inr ⟨e,List.mem_cons_self,s,step,Conversions.single_cost issued.1⟩
+        · rcases List.mem_append.mp prev with old|pair
+          · exact .inl old
+          · unfold extraReceipts at pair
+            split at pair
+            · rename_i h
+              simp only [Bool.and_eq_true, beq_iff_eq] at h
+              exact .inr ⟨e,List.mem_cons_self,s,step,.inr ⟨h.1.2,h.2,pair⟩⟩
+            · contradiction
+        · exact .inr ⟨e,List.mem_cons_self,s,step,.inl (Conversions.single_cost issued.1)⟩
       · exact .inr ⟨entry,List.mem_cons_of_mem _ h,w⟩
     · cases ok
 

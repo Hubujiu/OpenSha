@@ -74,11 +74,11 @@ function row(a:Action) {
   switch(a.type) {
     case "choose": return [a.at,a.actor,0,a.index];
     case "activate": return [a.at,a.actor,1,a.name];
-    case "play": return [a.at,a.actor,2,a.card,a.target,a.as??null,a.extra??null,a.materials??null];
+    case "play": return [a.at,a.actor,a.via?8:2,a.card,a.target,a.as??null,a.extra??null,a.materials??null];
     case "recast": return [a.at,a.actor,3,a.card];
     case "end": return [a.at,a.actor,4];
     case "discard": return [a.at,a.actor,5,a.card];
-    case "respond": return [a.at,a.actor,6,a.card,a.as??null,a.materials??null];
+    case "respond": return [a.at,a.actor,a.via?9:6,a.card,a.as??null,a.materials??null];
     case "pass": return [a.at,a.actor,7];
   }
 }
@@ -88,11 +88,13 @@ function unpack(v:unknown):Action {
   switch(tag) {
     case 0:return {at,actor,type:"choose",index:card};
     case 1:return {at,actor,type:"activate",name:card};
-    case 2:return {at,actor,type:"play",card,target,as:as??undefined,extra:extra??undefined,materials:materials??undefined};
+    case 8:
+    case 2:return {at,actor,type:"play",...(tag===8?{via:"msgs-2468-classic/sk-2469" as const}:{}),card,target,as:as??undefined,extra:extra??undefined,materials:materials??undefined};
     case 3:return {at,actor,type:"recast",card};
     case 4:return {at,actor,type:"end"};
     case 5:return {at,actor,type:"discard",card};
-    case 6:return {at,actor,type:"respond",card,as:target??undefined,materials:as??undefined};
+    case 9:
+    case 6:return {at,actor,type:"respond",...(tag===9?{via:"msgs-2468-classic/sk-2469" as const}:{}),card,as:target??undefined,materials:as??undefined};
     case 7:return {at,actor,type:"pass"};
     default: throw new Error("Invalid command kind");
   }

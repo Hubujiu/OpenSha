@@ -20,35 +20,53 @@ theorem discard_count {s : Frame} (h : s.Safe) (d : s.prompt = 4) :
   exact ⟨other,by omega,by omega⟩
 
 /-- A pending optional 克己 decision counts as one extra step. -/
-def remaining (s : Frame) := if s.keji then s.owed + 1 else s.count
+def remaining (s : Frame) := if s.keji then s.owed + 1 else if stage s then left s else s.count
 def ClosingAt (turn : Nat) (s : Frame) :=
-  s.turn = turn ∧ (s.keji = true ∨ s.prompt = 4)
+  s.turn = turn ∧ (s.keji = true ∨ s.prompt = 4 ∨ stage s = true)
+
+theorem stage_facts {s : Frame} (h : stage s = true) :
+    s.prompt = 2 ∧ s.keji = false := by
+  simp only [stage,Bool.and_eq_true,beq_iff_eq,Bool.not_eq_true'] at h
+  exact h.1.1
+
+theorem stage_left {s : Frame} (h : stage s = true) : remaining s = left s := by
+  simp [remaining,(stage_facts h).2,h]
+
+theorem discard_left {s : Frame} (ok : s.Safe) (d : s.prompt = 4) : remaining s = s.count := by
+  simp [remaining,(discard_count ok d).1,stage,d]
 
 theorem remaining_positive {s : Frame} {turn : Nat} (h : s.Safe) (pending : ClosingAt turn s) :
     0 < remaining s := by
-  unfold remaining
-  split
-  · omega
-  · rename_i notK
-    exact (discard_count h (pending.2.resolve_left notK)).2.1
+  rcases pending.2 with k|d|w
+  · simp [remaining,k]
+  · rw [discard_left h d]
+    exact (discard_count h d).2.1
+  · rw [stage_left w]
+    unfold left
+    split <;> omega
 
 theorem forced {s t : Frame} {n : Nat} {hand : List Nat}
     (ok : t.Safe) (req : Force s t n hand) :
     ClosingAt s.turn t ∧ remaining t = n := by
   obtain ⟨same,d,_,_,_,_,amount⟩ := req
-  exact ⟨⟨same,.inr d⟩,by simp [remaining,(discard_count ok d).1,amount]⟩
+  exact ⟨⟨same,.inr (.inl d)⟩,by rw [discard_left ok d,amount]⟩
 
 /-- Upper bound on accepted decisions *after* end-play, before the turn
-advances or the end phase is reached. It is zero when there is no excess. -/
+advances or the end phase is reached. 率言 reserves two choices and at most one additional discard. -/
 def closingBudget (s : Frame) :=
-  s.owed + (if s.canSkip = true ∧ 0 < s.owed then 1 else 0)
+  if ready s then s.owed + 3 else s.owed + (if s.canSkip = true ∧ 0 < s.owed then 1 else 0)
 
 theorem end_starts_closing {s : Frame} {e : Entry} (accepted : accepts s e)
     (ended : e.action.kind = 4) :
     Past s.turn e.next ∨ (ClosingAt s.turn e.next ∧ remaining e.next = closingBudget s) := by
   have step := (accepts_iff _ _).mp accepted
   have req := step.closing
-  rw [Required,if_pos ended,route_formula] at req
+  rw [Required,if_pos ended] at req
+  by_cases h : ready s = true
+  · rw [if_pos h] at req
+    obtain ⟨_,w,turn,hleft⟩ := req
+    exact .inr ⟨⟨turn,.inr (.inr w)⟩,by rw [stage_left w,hleft,closingBudget,if_pos h]⟩
+  rw [if_neg h,route_formula] at req
   by_cases empty : s.owed = 0
   · exact .inl (by simpa [empty] using req)
   right
@@ -57,9 +75,9 @@ theorem end_starts_closing {s : Frame} {e : Entry} (accepted : accepts s e)
     obtain ⟨turn,k,hand,hp,_⟩ := ask
     refine ⟨⟨turn,.inl k⟩,?_⟩
     have count : e.next.owed = s.owed := by simp only [Frame.owed,hand,hp]
-    simp [remaining,k,count,closingBudget,can,Nat.pos_of_ne_zero empty]
+    simp [remaining,k,count,closingBudget,h,can,Nat.pos_of_ne_zero empty]
   · have force : Force s e.next s.owed s.activeHand := by simpa [empty,can] using req
-    simpa [closingBudget,can] using forced step.valid force
+    simpa [closingBudget,h,can] using forced step.valid force
 
 theorem closing_decreases {s : Frame} {e : Entry} {turn : Nat}
     (ok : s.Safe) (pending : ClosingAt turn s) (accepted : accepts s e) :
@@ -76,14 +94,22 @@ theorem closing_decreases {s : Frame} {e : Entry} {turn : Nat}
     · exact .inl req
     · obtain ⟨active,amount⟩ := forced step.valid req
       exact .inr ⟨active,by rw [amount,remaining,if_pos k]; omega⟩
-  · have d := wait.resolve_left k
+  · rcases Or.symm (wait.resolve_left k) with w|d
+    ·
+      have q := (stage_facts w).1
+      rw [Required,if_neg (by omega),if_neg k,if_neg (by omega),if_pos w] at req
+      rw [stage_left w]
+      rcases req.2 with past|⟨same,⟨wt,lt⟩|⟨d,lt⟩⟩
+      · exact .inl past
+      · exact .inr ⟨⟨same,.inr (.inr wt)⟩,by rw [stage_left wt]; exact lt⟩
+      · exact .inr ⟨⟨same,.inr (.inl d)⟩,by rw [discard_left step.valid d]; exact lt⟩
     have pos := (discard_count ok d).2.1
     rw [Required,if_neg (by omega),if_neg k,if_pos d] at req
     split at req
     · exact .inl req
     · obtain ⟨active,amount⟩ := forced step.valid req
       refine .inr ⟨active,?_⟩
-      rw [amount,remaining,if_neg k]
+      rw [amount,discard_left ok d]
       omega
 
 theorem past_stays_past {s t : Frame} {turn : Nat} {xs : List Entry}
@@ -114,7 +140,7 @@ theorem closing_countdown {s t : Frame} {turn : Nat} {xs : List Entry}
 
 /-- No strategy assumption. Once an end-play command is accepted, no
 subsequent decision of this turn can be a play prompt. At most the excess
-number of hand cards plus one optional 克己 choice can be required. -/
+number of hand cards plus one optional 克己 choice or the bounded 率言 window can be required. -/
 theorem end_play_bound {s t : Frame} {e : Entry} {xs : List Entry}
     (ok : accepts s e) (ended : e.action.kind = 4) (path : replay e.next xs = some t) :
     (t.turn = s.turn → t.prompt ≠ 3) ∧
@@ -136,10 +162,12 @@ theorem end_play_bound {s t : Frame} {e : Entry} {xs : List Entry}
     omega
   · have pos := remaining_positive valid pending
     refine ⟨?_,by omega,fun _ => ⟨pending,bound⟩⟩
-    rcases pending.2 with k|d
+    rcases pending.2 with k|d|w
     · have prompt := (keji_prompt valid k).1
       omega
     · omega
+    · have q := (stage_facts w).1
+      omega
 
 theorem attack_persists {s t : Frame} {xs : List Entry} (used : "usedAttack" ∈ s.flags)
     (same : s.turn = t.turn) (path : replay s xs = some t) : "usedAttack" ∈ t.flags := by

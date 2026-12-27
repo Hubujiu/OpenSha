@@ -40,6 +40,9 @@ structure Person where
   edits : List Status.Change
   fields : List Nat := []
   awakened : Bool := false
+  returned : Bool := false
+  patients : List Nat := []
+  aiding : Bool := false
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
 namespace Person
@@ -140,6 +143,8 @@ structure Death where
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
 structure Pilot where
+  yizan : Nat := 0
+  longyuan : Bool := false
   tag : String := ""
   shown : Nat := 0
   spent : Bool := false

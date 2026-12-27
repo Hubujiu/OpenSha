@@ -14,7 +14,7 @@ import { assistants } from "./rules.ts";
 import { windows, validWindows } from "./windows.ts";
 import { scheduled } from "./schedule.ts";
 import { nextUsage } from "./usage.ts";
-import { nextVitals } from "./health.ts";
+import { trialVitals } from "./health.ts";
 import type { Vitals } from "./health.ts";
 
 // The projection is shared by the live transaction boundary and the JSON
@@ -54,6 +54,8 @@ function privateFrame(g:Game,ranked:boolean){
     return {
       general:p.general?.versionKey ?? p.general?.name ?? "", slots:Object.keys(p.equipment),
       role:ranked?4:roleCode[p.role!], hp:p.hp, cap:p.maxHp, life:lifeCode[p.life],
+      returned:p.spent?.includes("msgs-3004-classic/sk-3642")??false,
+      patients:g.h108a?.owner===i?g.h108a.patients:[],aiding:g.h108a?.owner===i && g.h108a.offer==="aid",
       fields:[...p.fields??[]], awakened:p.spent?.includes('msgs-263-classic/sk-265')??false,
       hand:p.hand, equipment:Object.values(p.equipment), storage:p.storage,
       delays:p.delays.map(d=>d.card),
@@ -76,9 +78,11 @@ function privateFrame(g:Game,ranked:boolean){
   const returns=first?.kind==="guo" && first.stage==="return" && q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.card!):[];
   return {
     pilot:{
+      yizan:g.h108c?.uses??0,longyuan:g.h108c?.awake??false,
       returns:g.guo?.use?[g.guo.use.card]:returns,
       pangCost:death?.target==null?0:death.cost+1,
-      tag:mounted?mounted:death?(death.paid?"pangReply":death.target==null?"pangPay":"pangAim"):
+      tag:first?.kind==="deng" && first.stage==="reveal"?"dengOffer":
+        first?.kind==="deng" && first.stage==="give"?"dengGive":mounted?mounted:death?(death.paid?"pangReply":death.target==null?"pangPay":"pangAim"):
         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="raidPay"?"raidPay":
         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="raidAim"?"raidAim":
         first?.kind==="guo" && first.stage==="view"?"guoView":
@@ -392,12 +396,63 @@ function checkDeaths(s:Frame,t:Frame) {
   }
 }
 
+// A two-decision discard-entry window. Once it closes the normal
+// countdown is mandatory, including a newly received card.
+function dengClose(s:Frame,t:Frame,c:Command){
+  const p=s.people[s.owner],q=t.people[s.owner];
+  const seats=s.people.flatMap((r,i)=>i!==s.owner && r.life===0 && (r.hand.length || r.equipment.length)?[i]:[]);
+  const eligible=p?.general==="msgs-2797-classic" && p.hand.length>=2 && seats.length>0;
+  const tag=s.pilot.tag,next=t.pilot.tag;
+  const step=t.turn===s.turn && t.owner===s.owner && t.phase===4 && t.prompt===2 && !t.keji &&
+    !t.transfers.length && s.people.every((r,i)=>r.hp===t.people[i].hp && sameList(r.hand,t.people[i].hand) &&
+      sameList(r.equipment,t.people[i].equipment));
+  if(c.kind===4 && eligible && s.prompt===3){
+    requireRule(step && t.actor===s.owner && next==="dengOffer" && t.count===seats.length+1,"Deng offer");
+    return;
+  }
+
+  requireRule(eligible && s.phase===4 && s.prompt===2 && !s.keji && c.kind===0,"Deng phase");
+  const cards=p.hand.slice();
+  if(tag==="dengOffer"){
+    requireRule(s.actor===s.owner && s.count===seats.length+1,"Deng targets");
+    if(c.choice<seats.length){
+      const r=s.people[seats[c.choice]];
+      requireRule(step && next==="dengGive" && t.actor===seats[c.choice] &&
+        t.count===r.hand.length+r.equipment.length,"Deng giver");
+      return;
+    }
+  }else{
+    const r=s.people[s.actor],ids=[...r.hand,...r.equipment],id=ids[c.choice];
+    requireRule(seats.includes(s.actor) && s.count===ids.length && t.transfers.some(m=>m.id===id &&
+      m.src===(r.hand.includes(id)?hand(s.actor):gear(s.actor)) && m.dst===hand(s.owner)),"Deng payment");
+    cards.push(id);
+  }
+  const owed=Math.max(0,cards.length-p.hp);
+  requireRule((next!=="dengOffer" || t.turn>s.turn) && next!=="dengGive" && (owed?
+    t.turn===s.turn && t.actor===s.owner && t.phase===4 && t.prompt===4 && t.count===owed &&
+    q.hp===p.hp && sameList(q.hand,cards):t.turn>s.turn || t.turn===s.turn && t.phase>4),"Deng mandatory discard");
+}
+
 // OpenSha.Closing. No extra play step is allowed once the player ends play.
 // 克己 is a tagged choice so translated menu text never controls this gate.
 function closePhase(s: Frame,t: Frame,c: Command) {
   if (s.turn === t.turn && (s.flags.includes("usedAttack") || (c.kind === 2 && cardTag(c) === 1))) {
     requireRule(t.flags.includes("usedAttack"),"forgotten attack before 克己");
   }
+  const owner=s.people[s.owner];
+  if(s.pilot.tag==="dengOffer" || s.pilot.tag==="dengGive" ||
+     c.kind===4 && owner.general==="msgs-2797-classic" && owner.hand.length>=2 &&
+     s.people.some((p,i)=>i!==s.owner && p.life===0 && (p.hand.length || p.equipment.length))){
+    return dengClose(s,t,c);
+  }
+  // A skipped play phase has no end command. It still enters discard,
+  // without bypassing the preceding seat's own mandatory countdown.
+  if(t.pilot.tag==="dengOffer"){
+    const p=t.people[t.owner];
+    requireRule((s.turn<t.turn || s.phase<3) && t.phase===4 && t.prompt===2 && t.actor===t.owner &&
+      p.general==="msgs-2797-classic" && p.hand.length>=2 && t.count>1,"Deng skipped play");
+  }
+  requireRule(t.pilot.tag!=="dengGive","unsolicited Deng gift");
   if (c.kind !== 4 && !s.keji && s.prompt !== 4) return;
   const p = s.people[s.actor], q = t.people[t.actor];
   const past = t.turn > s.turn || (t.turn === s.turn && t.phase > 4);
@@ -432,6 +487,11 @@ function sameData(a:unknown,b:unknown):boolean {
 
 export function certify(before: Frame, next: Frame, c: Command) {
   requireRule(sameData(before.book,next.book),"changed rule pack");
+  const paid=(c.kind===2 || c.kind===6) && c.choice===2469;
+  const uses=before.pilot.yizan+Number(paid);
+  const wake=uses>=3 && next.people[next.owner]?.general==="msgs-2468-classic" &&
+    next.ticks.some(t=>t.kind===2 && t.value===0);
+  requireRule(next.pilot.yizan===uses && next.pilot.longyuan===(before.pilot.longyuan || wake),"翊赞/龙渊 ledger");
   if (c.kind === 1 && c.name.startsWith("rule#")) {
     const v = rulesView(before);
     const r = before.book.find(r=>activeName(r.id) === c.name && canInvoke(r,before.actor,v,before.flags));
@@ -502,7 +562,19 @@ export function certify(before: Frame, next: Frame, c: Command) {
       const cap = q.base + rule("lordBonus",q.role,before.people.length);
       current = {cap,hp:cap,life:0};
     }
-    for (const d of q.changes) current = nextVitals(current,d);
+    const add=p.aiding && c.kind===0 && c.choice===0 && !p.patients.includes(before.owner) &&
+      next.transfers.some(m=>m.src===deck && m.dst===hand(before.owner));
+    requireRule(sameList(q.patients,add?[...p.patients,before.owner]:p.patients) &&
+      [p,q].every(r=>r.general==="msgs-3004-classic" || (!r.returned && !r.aiding && !r.patients.length)) &&
+      (!p.returned || q.returned),"Sun beneficiaries");
+    if(q.aiding)requireRule(!q.returned && next.prompt===2 && next.actor===i && next.phase===3 &&
+      next.people[next.owner].changes.some(d=>d.kind===2),"Sun recovery");
+    let grant=!p.returned && q.returned;
+    if(grant)requireRule(p.general===q.general && p.life===0 && next.owner===i &&
+      next.ticks.some(t=>t.kind===2 && t.value===0) && q.changes.some(d=>d.kind===2 && d.amount===1) &&
+      p.patients.some(j=>before.people[j].life===0 && before.people[j].hp<before.people[j].cap),"Sun awakening");
+    for (const d of q.changes){current=trialVitals(current,d,grant);if(d.kind===5)grant=false;}
+    requireRule(!grant,"missing growth");
     requireRule(current.hp === q.hp && current.cap === q.cap && current.life === q.life,"health ledger");
   }
   checkFrame(next);

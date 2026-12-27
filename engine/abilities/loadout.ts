@@ -5,6 +5,7 @@ import type { Game,Player } from "../model.ts";
 type Bearer = Pick<Player,"general"|"concealed"|"spent"|"silenced"|"benefit"|"resent"|"hp"|"seized"|"withheld"|"breaches"|
   "pressure"|"mountedSilence"|"finalBlow">;
 const grants = [
+  ["msgs-3004-classic/sk-3642","msgs-3004-classic/sk-3007"],
   ["msgs-263-classic/sk-265","msgs-263-classic/sk-273"],
   ["拜印","极略"],["志继","观星"],["魂姿","英姿"],["魂姿","英魂"],["若愚","激将"],["凿险","急袭"],["鸿举","清侧"],["破势","怀柔"],
 ] as const;
@@ -30,6 +31,7 @@ export function learned(p:Bearer,name:string) {
   return grants.some(([source,key])=>name===key && p.spent!.includes(source));
 }
 export function has(p:Bearer,skill:string) {
+  if(skill==="msgs-3004-classic/sk-3641" && p.spent?.includes("msgs-3004-classic/sk-3642"))return false;
   if(skill==="缠怨")return !!p.resent;
   if(suppressed(p,skill))return false;
   if(skill==="决堰" && p.spent?.includes("破势"))return false;
@@ -44,6 +46,7 @@ export function publicSkills(p:Bearer):readonly string[] {
   if(!p.pressure && !p.mountedSilence && !p.finalBlow && !p.seized && !p.withheld && !p.resent && !p.spent?.length &&
       p.benefit!=="treasure" && !p.breaches?.length)return Object.isFrozen(base)?base:[...base];
   const names=new Set(base);
+  if(p.spent?.includes("msgs-3004-classic/sk-3642"))names.delete("msgs-3004-classic/sk-3641");
   if(p.breaches?.length)names.add("无双");
   if(p.finalBlow)names.add("完杀");
   if(p.resent)names.add("缠怨");

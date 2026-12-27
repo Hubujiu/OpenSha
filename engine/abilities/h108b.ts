@@ -18,7 +18,7 @@ export const bHeroes=[
 type Binding={owner:number;versionKey:string;matchId:string;revision:number};
 type Pending={kind:"return"|"give"|"top"|"star"|"drop";actor:number;target:number;count:number;
   seq:number;turn:number;phase:string;depth:number;red?:number};
-type State={
+export type State={
   binding:Binding;pending?:Pending;used:Record<string,number>;
   pile:{card:number;actor:number}[];free?:number[];
   replay?:{turn:number;depth:number;card?:number};

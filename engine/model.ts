@@ -248,8 +248,10 @@ export type Effect =
   | import("./abilities/loyalty-window.ts").LoyaltyEffect
   | import("./abilities/pilot-windows.ts").PilotEffect
   | import("./abilities/h207.ts").Choice
+  | {kind:"sun"; choice:"self"|"patient"|"draw"|"pass"}
   | import("./abilities/li-cheng.ts").LCStep
   | import("./abilities/xi-yang.ts").XYStep
+  | import("./abilities/deng.ts").DengEffect
   | import("./abilities/du-zhong.ts").DZStep
   | import("./abilities/pang-pilot.ts").DeathChoice
   | import("./abilities/guo-pilot.ts").GuoStep
@@ -310,12 +312,15 @@ export type EventData =
 export type GameEvent = EventData & { seq: number; turn: number };
 
 export interface Game {
+  h108c?:import("./abilities/h108c.ts").State;
+  h108b?:import("./abilities/h108b.ts").State;
   h207?:import("./abilities/h207.ts").Window;
   raid?:import("./abilities/raid-window.ts").RaidState;
   guo?:import("./abilities/msgs-17464.ts").GuoState;
   loyalty?:import("./abilities/loyalty-window.ts").LoyaltyState;
   commandHero?:import("./abilities/msgs-3670.ts").Command;
   duReward?:{owner:number;holder:number;cards:readonly number[]};
+  h108a?:import("./abilities/h108a.ts").State;
   xi3956?:import("./abilities/msgs-3956.ts").XiState;
   lcTraps?:readonly {actor:number;card:number;name:string}[];
   cai?:import("./abilities/msgs-3807.ts").Cai3807;
