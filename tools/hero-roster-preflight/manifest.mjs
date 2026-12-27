@@ -92,7 +92,9 @@ export function checkManifest(raw,sha,readBaseline,readCandidate){
   for(const e of s.evidence){try{assert.equal(blob(readCandidate(e.path)),e.blob);}catch(err){fail(e.path,String(err.message));}}
   try{
    const k=readCandidate("formal/OpenSha/Kernel.lean"),h=readCandidate("engine/abilities/h4b-xia-check.ts"),t=readCandidate("tests/h4b-xia.test.ts"),d=readCandidate("tools/verify-h4b-xia.mjs"),stat=readCandidate("formal/OpenSha/Status.lean");
-   for(const [text,needle] of [[k,"(q.edits.filter (·.kind == 4)).length == ren.toNat"],[k,"(q.edits.filter (·.kind == 5)).length == flip.toNat"],[k,"(q.edits.filter (·.kind == 6)).length == restore.toNat"],[h,"e.kind===5"],[h,"e.kind===6"],[stat,"m.kind = 5"],[stat,"m.kind = 6"],[t,".kind=4;"],[d,'"forged-ren-status-code"']])assert.ok(text.includes(needle),needle);
+   for(const [text,needle] of [[k,"(q.edits.filter (·.kind == 4)).length == ren.toNat"],[k,"(q.edits.filter (·.kind == 5)).length == flip.toNat"],[k,"(q.edits.filter (·.kind == 6)).length == restore.toNat"],[h,"e.kind===5"],[h,"e.kind===6"],[stat,"m.kind = 5"],[stat,"m.kind = 6"],[d,'"forged-ren-status-code"']])assert.ok(text.includes(needle),needle);
+   assert.ok(t.includes(".kind=4;")||t.includes("e.kind===5?{...e,kind:4}:e"),"exact forged old4 test copy shape");
+   assert.ok(t.includes("expect(()=>certify(before,wrong,command(a))).toThrow();"),"old4 forged rejection assertion");
    assert.equal(readCandidate("tools/verify-h4b-ren.mjs"),readBaseline("tools/verify-h4b-ren.mjs"),"old actual Ren driver unchanged");
   }catch(e){fail("status-evidence",String(e.message));}
   report.statusExtension={prior:s.prior,added:s.added,evidence:s.evidence};

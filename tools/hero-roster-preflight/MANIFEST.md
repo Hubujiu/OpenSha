@@ -32,3 +32,7 @@ Manifest raw independently pinned SHA256 b669e5c5215faed03bd2c2d0593516eeba0b2e5
 node tools/hero-roster-preflight/manifest.mjs --manifest tools/hero-roster-preflight/manifests/i40-mou-xia.json --manifest-sha b669e5c5215faed03bd2c2d0593516eeba0b2e52d4770479cad81962279d4cd7 --head 66483afd53f14998693e4fb0d88c675da39413c7 --checkout 66483afd53f14998693e4fb0d88c675da39413c7
 ```
 No prior controls deleted. Source self-check pending actual light CI; no standard CI or 41 completion claim.
+
+## Actual #95 typecheck repair
+
+Original 66483 candidate structural check succeeded but standard run52148158574/job161252596616 failed typecheck due the new directed test's structuredClone undeclared in NSH. The exact old structural report remains historical and is not a code/proof receipt. New candidate a21ac40060d658e16c573fac8dbe2fbb87ddd7c7/tree 5fd9672b3d32337c96bb2f4bb729160243bafde4 changes only immutable typed test copy plus diagnosis doc. New exact test blob bd7448435443cf87d41fd3af66e6cfb06bec84f6. All runtime, proof, bindings, drivers and original old4 mutant rejection unchanged. Strict status preflight permits only the prior exact copy assertion or the exact immutable map copy shape with the same certify-throws assertion; matching independently pinned test source blob remains mandatory. Explicit new manifest SHA e59a7b870a4ae0a9cf25b474044630f3c6b3ef041acea89d9090d04dc143e65f. Actual standard CI still required.

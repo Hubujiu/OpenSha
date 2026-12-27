@@ -1,0 +1,206 @@
+{
+  "schema": "opensha-roster-scope/1",
+  "scope": "i40-mou-xia",
+  "baseline": {
+    "commit": "ed33f9a02985b8fd9f8f367cba17908419ca9a66",
+    "tree": "76dc45fd6fb8cf72dee2ce5f2ec5486128ee7086",
+    "rows": 40,
+    "rosterSha256": "42ab16bdd1c921edc0cc9903a815c30c7eaf4b33e746d729d18b43c431980b14",
+    "active": [
+      "msgs-2828-classic",
+      "msgs-2762-classic",
+      "msgs-3986-classic",
+      "msgs-2048-classic",
+      "msgs-1065-classic",
+      "msgs-2153-classic",
+      "msgs-3101-classic",
+      "msgs-3004-classic",
+      "msgs-2797-classic",
+      "msgs-2468-classic",
+      "msgs-13406-classic",
+      "msgs-12409-classic",
+      "msgs-17464-classic",
+      "msgs-2973-classic",
+      "msgs-3670-classic",
+      "msgs-3990-classic",
+      "msgs-3998-classic",
+      "msgs-3956-classic",
+      "msgs-4084-classic",
+      "msgs-3776-classic",
+      "msgs-263-classic",
+      "msgs-3521-classic",
+      "msgs-3525-classic",
+      "msgs-3602-classic",
+      "msgs-3833-classic",
+      "msgs-3807-classic",
+      "msgs-2200-classic",
+      "msgs-13237-classic",
+      "msgs-4367-classic",
+      "msgs-4743-classic",
+      "msgs-1541-classic",
+      "msgs-3345-classic",
+      "msgs-3439-classic",
+      "msgs-2938-classic",
+      "msgs-13676-classic",
+      "msgs-4647-classic",
+      "msgs-1990-classic",
+      "msgs-12405-classic",
+      "msgs-2475-classic",
+      "msgs-2611-classic"
+    ],
+    "profiles": [
+      {
+        "path": "engine/abilities/h4b-mou-cao-binding.ts",
+        "blob": "81dec23321ead24c7503fac09e47c1434efcd3bc",
+        "hero": "mouCao",
+        "skills": {
+          "collection": "mouCaoSkills"
+        }
+      },
+      {
+        "path": "engine/abilities/h4b-ren.ts",
+        "blob": "b84396b5c17ad67463e1c837876dd1171c13a244",
+        "hero": "renHero",
+        "skills": {
+          "symbols": [
+            "renSkill"
+          ]
+        }
+      },
+      {
+        "path": "engine/abilities/h4b-zhen-binding.ts",
+        "blob": "2b3d04f9547528ca61da1f0cd3d4dcc65ce5431d",
+        "hero": "zhenHero",
+        "skills": {
+          "symbols": [
+            "luoSkill",
+            "qingguoSkill"
+          ]
+        }
+      },
+      {
+        "path": "engine/abilities/h4b-chun-binding.ts",
+        "blob": "abba7b68f5dcdf5d5ada5705cd6a7cd1b39c9590",
+        "hero": "chunHero",
+        "skills": {
+          "symbols": [
+            "chunSkill"
+          ]
+        }
+      },
+      {
+        "path": "engine/abilities/h4b-hao-binding.ts",
+        "blob": "9ecdf87441b28c51473f4f7aff38c035d2c06285",
+        "hero": "haoHero",
+        "skills": {
+          "symbols": [
+            "haoSkill"
+          ]
+        }
+      }
+    ]
+  },
+  "candidate": {
+    "commit": "a21ac40060d658e16c573fac8dbe2fbb87ddd7c7",
+    "tree": "5fd9672b3d32337c96bb2f4bb729160243bafde4"
+  },
+  "append": [
+    {
+      "row": {
+        "skills": [
+          "msgs-14396-classic/sk-14402",
+          "msgs-14396-classic/sk-14401"
+        ],
+        "name": "msgs-14396-classic",
+        "hp": 4,
+        "gender": "男",
+        "faction": "魏"
+      },
+      "displayName": "谋夏侯渊",
+      "revision": 40986,
+      "profile": {
+        "path": "engine/abilities/h4b-xia-binding.ts",
+        "blob": "f006ebe91df8ed79a7a1845b9970ccef545dc712",
+        "hero": "xiaHero",
+        "alias": "mouXiaHero",
+        "skills": {
+          "symbols": [
+            "shensu",
+            "zhengzi"
+          ]
+        }
+      },
+      "source": {
+        "commit": "256b495a24452823b34425c40dd9498a6971a438",
+        "patch": {
+          "path": "docs/tasks/hero-bundles/patches/H4B-mou-xiahou-a869c8c.patch",
+          "sha256": "fd16f46c1cf67f92deb17e188c591d0b426dd06b1c303ccab936bdf12d00824c"
+        }
+      }
+    }
+  ],
+  "fixtureComment": {
+    "from": "// Fixed 35-row verified I3 prefix bf10c65, plus the two verified cumulative and one proposed producer versions. Intentionally independent of the runtime registry.",
+    "to": "// Fixed 35-row verified I3 prefix bf10c65, plus the two verified cumulative and one proposed producer versions. Intentionally independent of the runtime registry."
+  },
+  "statusExtension": {
+    "prior": [
+      {
+        "operation": "chain",
+        "code": 0
+      },
+      {
+        "operation": "release",
+        "code": 1
+      },
+      {
+        "operation": "faceUp",
+        "code": 2
+      },
+      {
+        "operation": "absorb",
+        "code": 3
+      },
+      {
+        "operation": "jushou",
+        "code": 4
+      }
+    ],
+    "added": [
+      {
+        "operation": "xiaFlip",
+        "code": 5
+      },
+      {
+        "operation": "xiaRestore",
+        "code": 6
+      }
+    ],
+    "evidence": [
+      {
+        "path": "engine/status.ts",
+        "blob": "7d96a6627ff1164b546dc96e165597eb433cff02"
+      },
+      {
+        "path": "formal/OpenSha/Status.lean",
+        "blob": "c11c120fbab169df5601d45216174526a6bfb41f"
+      },
+      {
+        "path": "formal/OpenSha/Kernel.lean",
+        "blob": "09ccad6cec668cfec94bc8892198e7b366e08518"
+      },
+      {
+        "path": "engine/abilities/h4b-xia-check.ts",
+        "blob": "53e715a1b1c1474e423bca7e8efeb430fe3a9952"
+      },
+      {
+        "path": "tests/h4b-xia.test.ts",
+        "blob": "bd7448435443cf87d41fd3af66e6cfb06bec84f6"
+      },
+      {
+        "path": "tools/verify-h4b-xia.mjs",
+        "blob": "e938e1b66f02f80893a2d67e07ded79ea9c4b140"
+      }
+    ]
+  }
+}

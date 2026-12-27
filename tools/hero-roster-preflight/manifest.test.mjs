@@ -87,3 +87,12 @@ test("Mou Xia explicit alias and 5/6 contract cannot reuse old Ren4 or add arbit
  const oldRen=p=>p==="tools/verify-h4b-ren.mjs"?xia(p)+"\n// drift":xia(p);
  r=checkManifest(xiaRaw,xiaTrusted,verified40,oldRen);assert.equal(r.passed,false);has(r,"status-extension-mismatch");
 });
+
+const repairedRaw=readFileSync(new URL("./manifests/i40-mou-xia-typecheck-fix.json",import.meta.url));
+const repairedTrusted="e59a7b870a4ae0a9cf25b474044630f3c6b3ef041acea89d9090d04dc143e65f",repairedHead="a21ac40060d658e16c573fac8dbe2fbb87ddd7c7";
+test("actual typecheck-repair tree keeps exact old4 rejection and all status evidence",()=>{
+ const r=runManifest(root,repairedRaw,repairedTrusted,repairedHead,repairedHead);assert.equal(r.passed,true,JSON.stringify(r.errors));
+ assert.equal(r.expectedRows,41);assert.equal(r.git.headTree,"5fd9672b3d32337c96bb2f4bb729160243bafde4");
+ assert.equal(r.statusExtension.evidence.find(e=>e.path==="tests/h4b-xia.test.ts").blob,"bd7448435443cf87d41fd3af66e6cfb06bec84f6");
+ console.log(JSON.stringify({case:"manifest-41-typecheck-fix-real",report:r}));
+});
