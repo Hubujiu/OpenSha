@@ -169,3 +169,7 @@ H2 第七批 [#42](https://github.com/Hubujiu/OpenSha/pull/42) CI 621/621，7版
 ## 23. H1 第十批（12 月 27 日约20:46）
 
 H1 第九批 [#45](https://github.com/Hubujiu/OpenSha/pull/45) CI通过，九版均有独立身份终局与存档Lean证据（1013步），18技能中16项实局触发，另2项内核缺口明列。正式整将0/9，排位资格未核。第十批按 #19 和账本释放9个完整页面组先核目标模式：法正 `msgs-1641-classic`、关兴张苞 `msgs-3256-classic`、廖化 `msgs-2741-classic`、马岱 `msgs-1541-classic`、关平 `msgs-3307-classic`、简雍 `msgs-1493-classic`、吴懿 `msgs-3345-classic`、周仓 `msgs-2938-classic`、张嶷 `msgs-3369-classic`，分支 `codex/hero-bundle-h1-batch-10`，优先与已有界/谋等精确版比对可复用能力（不能凭同名相等）。3子Agent各3页，继续每版独立实局验收，音画、真实发声、授权及审核缺项不通过。累计102新认领、554待释放、354保留。维护共享接线I/I2、用户UI及主线边界。
+
+## 24. H3 第四批（12 月 27 日约20:49）
+
+H3 第三批 [#44](https://github.com/Hubujiu/OpenSha/pull/44) 远端CI通过，6版隔离实局13局2979步，涵盖28技能分支、程昱两局S12试点排位，698回归与逐版22应用操作。正式整将0/6，音画/独立审核缺项。按 #19 与账本复核释放9个完整页面组先核目标模式资格：满宠 `msgs-3300-classic`、郭淮 `msgs-2846-classic`、曹真 `msgs-1642-classic`、陈群 `msgs-3338-classic`、韩浩史涣 `msgs-2731-classic`、曹休 `msgs-3170-classic`、曹叡 `msgs-2325-classic`、钟繇 `msgs-2593-classic`、孙资刘放 `msgs-1532-classic`，分支 `codex/hero-bundle-h3-batch-04`，3子Agent各3页。累计111新认领，545待释放，354保留；继续隔离可迁移接入批量驱动、每版独立真局与技能分支、适用资格、音画与实际播放待验及#41严格门禁。仅目标身份/排位，不合main不部署。
