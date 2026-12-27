@@ -1,3 +1,4 @@
+import {pilotMode} from "../contest/pilot.ts";
 import type {Game} from "../model.ts";
 import {useTimings} from "../model.ts";
 import {attached,discard,move,table} from "../movement.ts";
@@ -13,7 +14,7 @@ type Trap={actor:number;name:string;card:number};
 type Table=Game & {lcTraps?:readonly Trap[];lcPassed?:number};
 function ready(g:Game,actor:number,skillId:string){
   const p=g.players[actor],h=p?.general;
-  return !g.prompt && g.result===null && !g.draft && !!g.scenario.identity &&
+  return !g.prompt && g.result===null && !g.draft && pilotMode(g,versionKey) &&
     p?.life==="alive" && h?.name===cheng3998.name && "versionKey" in h &&
     h.versionKey===versionKey && has(p,versionKey+"/"+skillId);
 }

@@ -91,10 +91,11 @@ local instance : Coe Scope Plan := ⟨Scope.toPlan⟩
 def Ranked.versions : List (String × Nat) := [
   ("msgs-4743-classic",35663), ("msgs-4367-classic",33910),
   ("msgs-13237-classic",38562), ("msgs-3670-classic",38095),
-  ("msgs-3807-classic",41430), ("msgs-12409-classic",35968), ("msgs-17464-classic",40681), ("msgs-3833-classic",41427)]
+  ("msgs-3807-classic",41430), ("msgs-12409-classic",35968), ("msgs-17464-classic",40681), ("msgs-3833-classic",41427),
+  ("msgs-3998-classic",31044)]
 
 -- Fixed intersection from H3 ccbddd3. Never repool existing ranked saves.
-def Ranked.s12Keys := ["msgs-3807-classic","msgs-12409-classic","msgs-17464-classic"]
+def Ranked.s12Keys := ["msgs-3807-classic","msgs-12409-classic","msgs-17464-classic","msgs-3998-classic"]
 def Ranked.s12Standard := ["刘备","关羽","张飞","诸葛亮","赵云","司马懿","夏侯惇","张辽",
   "许褚","郭嘉","甄姬","孙权","甘宁","黄盖","周瑜","孙尚香","吕布","貂蝉"]
 def Ranked.poolNames (key : String) :=
@@ -267,6 +268,16 @@ def formation (p : Plan) (s : Snapshot) :=
       (s.leaders == p.leaders.map turn && p.teams.zipIdx.all (fun (team,i) =>
         (s.seats[turn i]?.map Fighter.team) == some team)))
 
+def trapSeat (p : Scope) (s : Snapshot) (z : Nat) :=
+  z >= 43 && p.key == "pairs" && p.ranked.any (fun r => r.versionKey == "msgs-3998-classic") &&
+  s.seats[z-43]?.any (fun f => f.general == "msgs-3998-classic" && f.life != 2)
+
+-- Validate intermediate moves as well as the final board. A detour via a
+-- different seat's hidden pile must fail even if it leaves no visible change.
+def scopedMove (p : Scope) (s : Snapshot) (m : Routing.Move) :=
+  (m.src < 43 && m.dst < 43) || (!m.bottom &&
+    ((m.src == 2 && trapSeat p s m.dst) || (trapSeat p s m.src && m.dst == 1)))
+
 def manifest (p : Scope) (s : Snapshot) : Bool :=
   let n := p.teams.length
   let names := s.seats.flatMap Fighter.roster
@@ -286,7 +297,7 @@ def manifest (p : Scope) (s : Snapshot) : Bool :=
     (p.goal != "captain" && p.goal != "triad" ||
       (s.leaders.filterMap fun i => s.seats[i]?.map Fighter.team).mergeSort == [0,1]) &&
     s.locations.size == (if p.key == "tandem" then 157 else 162) &&
-    s.locations.all (fun z => z < 3+4*n &&
+    s.locations.all (fun z => trapSeat p s z || z < 3+4*n &&
       (z < 3 || ((s.seats[(z-3)/4]?.map Fighter.life) != some 2))) &&
     (if s.result == 0 then s.actor < n && (s.seats[s.actor]?.map Fighter.life) != some 2
       else s.actor == n && !s.draft && !s.locations.contains 2)
@@ -365,7 +376,7 @@ def stable (p : Plan) (s t : Snapshot) :=
       else settled s t))
 
 def accepts (p : Scope) (s : Snapshot) (e : Step) :=
-  (onClock s e && (match p.ranked with
+  (onClock s e && e.moves.all (scopedMove p s) && (match p.ranked with
     | none => e.pick.isNone
     | some r => r.step s e)) && stable p s e.next &&
     Routing.run s.seats.length s.locations e.moves == some e.next.locations &&
@@ -381,7 +392,7 @@ theorem step_sound {p : Scope} {s : Snapshot} {e : Step} (h : accepts p s e = tr
     Routing.Transfers s.seats.length s.locations e.moves e.next.locations ∧
     valid p e.next (s.round < e.next.round) := by
   simp only [accepts,onClock,Bool.and_eq_true,decide_eq_true_eq,beq_iff_eq] at h
-  obtain ⟨⟨⟨⟨clock,_⟩,teams⟩,moves⟩,ok⟩ := h
+  obtain ⟨⟨⟨⟨⟨clock,_⟩,_⟩,teams⟩,moves⟩,ok⟩ := h
   rw [admits_iff] at clock
   simp only [stable,Bool.and_eq_true,beq_iff_eq] at teams
   exact ⟨by omega,by omega,by omega,by omega,teams.1,Routing.run_iff.mp moves,ok⟩

@@ -1,0 +1,699 @@
+{
+  "versionKey": "msgs-3998-classic",
+  "mode": "contest-pairs-pilot-1-msgs-3998-classic-31044",
+  "status": "开发中",
+  "accepted": false,
+  "enabledByDefault": false,
+  "source": "docs/tasks/hero-bundles/deliveries/msgs-3998.json",
+  "name": "程昱",
+  "version": "经典",
+  "faction": "魏",
+  "sourceFaction": "魏",
+  "gender": "男",
+  "hp": 3,
+  "maxHp": 3,
+  "page": "https://wiki.biligame.com/msgs/程昱",
+  "revision": 31044,
+  "nameReview": "已与交付记录核对，待独立复核",
+  "profile": {
+    "text": "程昱字仲德，东郡东阿人。王度作乱时，百姓逃往山中。程昱探得叛军退出空城，便让骑手在东山举旗，借人群避兵的势头引众回城。他找回县令，和乡人一道守住了东阿。",
+    "source": "三国志·魏书·程昱传",
+    "review": "待复核"
+  },
+  "eligibility": {
+    "source": "docs/tasks/hero-bundles/ranked-sources.md",
+    "scope": "本地双人排位试点，仅证历届入池",
+    "changes": [
+      {
+        "season": "2026 S12",
+        "change": "正式将池 程昱",
+        "url": "https://www.sanguosha.cn/pc/news-detail-2438.html"
+      }
+    ]
+  },
+  "identity": {
+    "source": "docs/tasks/hero-bundles/integration/msgs-3998-classic.json",
+    "mode": "identity-pilot-1-5-msgs-3998-classic",
+    "review": "身份场另查，排位不代验"
+  },
+  "skills": [
+    {
+      "skillId": "sk-3999",
+      "name": "设伏",
+      "source": "https://wiki.biligame.com/msgs/设伏",
+      "revision": 43416,
+      "review": "待独立裁定",
+      "branches": [
+        {
+          "branchId": "set",
+          "triggers": 10
+        },
+        {
+          "branchId": "cancel",
+          "triggers": 10
+        }
+      ]
+    },
+    {
+      "skillId": "sk-4000",
+      "name": "贲育",
+      "source": "https://wiki.biligame.com/msgs/贲育",
+      "revision": 43437,
+      "review": "待独立裁定",
+      "branches": [
+        {
+          "branchId": "draw",
+          "triggers": 2
+        },
+        {
+          "branchId": "retaliate",
+          "triggers": 1
+        }
+      ]
+    }
+  ],
+  "run": {
+    "seed": 0,
+    "seat": 0,
+    "moves": 132,
+    "events": [
+      {
+        "seq": 27,
+        "revision": 16,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-3998-classic",
+          "skillId": "sk-3999",
+          "sourceId": "printed",
+          "branchId": "set"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 37,
+        "revision": 19,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-3998-classic",
+          "skillId": "sk-4000",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 58,
+        "revision": 32,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-3998-classic",
+          "skillId": "sk-3999",
+          "sourceId": "printed",
+          "branchId": "cancel"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 97,
+        "revision": 52,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-3998-classic",
+          "skillId": "sk-3999",
+          "sourceId": "printed",
+          "branchId": "set"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 117,
+        "revision": 59,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-3998-classic",
+          "skillId": "sk-3999",
+          "sourceId": "printed",
+          "branchId": "cancel"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 138,
+        "revision": 71,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-3998-classic",
+          "skillId": "sk-3999",
+          "sourceId": "printed",
+          "branchId": "set"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 146,
+        "revision": 73,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-3998-classic",
+          "skillId": "sk-3999",
+          "sourceId": "printed",
+          "branchId": "cancel"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 174,
+        "revision": 84,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-3998-classic",
+          "skillId": "sk-3999",
+          "sourceId": "printed",
+          "branchId": "set"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 186,
+        "revision": 88,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-3998-classic",
+          "skillId": "sk-4000",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 199,
+        "revision": 93,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-3998-classic",
+          "skillId": "sk-3999",
+          "sourceId": "printed",
+          "branchId": "cancel"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 223,
+        "revision": 104,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-3998-classic",
+          "skillId": "sk-3999",
+          "sourceId": "printed",
+          "branchId": "set"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 242,
+        "revision": 109,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-3998-classic",
+          "skillId": "sk-3999",
+          "sourceId": "printed",
+          "branchId": "cancel"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 263,
+        "revision": 119,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-3998-classic",
+          "skillId": "sk-3999",
+          "sourceId": "printed",
+          "branchId": "set"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 284,
+        "revision": 126,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-3998-classic",
+          "skillId": "sk-3999",
+          "sourceId": "printed",
+          "branchId": "cancel"
+        },
+        "audio": "missing"
+      }
+    ],
+    "winner": 0,
+    "additional": [
+      {
+        "seed": 4,
+        "seat": 0,
+        "moves": 141,
+        "events": [
+          {
+            "seq": 26,
+            "revision": 15,
+            "actor": 0,
+            "origin": {
+              "versionKey": "msgs-3998-classic",
+              "skillId": "sk-3999",
+              "sourceId": "printed",
+              "branchId": "set"
+            },
+            "audio": "missing"
+          },
+          {
+            "seq": 39,
+            "revision": 22,
+            "actor": 0,
+            "origin": {
+              "versionKey": "msgs-3998-classic",
+              "skillId": "sk-3999",
+              "sourceId": "printed",
+              "branchId": "cancel"
+            },
+            "audio": "missing"
+          },
+          {
+            "seq": 47,
+            "revision": 30,
+            "actor": 0,
+            "origin": {
+              "versionKey": "msgs-3998-classic",
+              "skillId": "sk-4000",
+              "sourceId": "printed",
+              "branchId": "retaliate"
+            },
+            "audio": "missing"
+          },
+          {
+            "seq": 147,
+            "revision": 72,
+            "actor": 0,
+            "origin": {
+              "versionKey": "msgs-3998-classic",
+              "skillId": "sk-3999",
+              "sourceId": "printed",
+              "branchId": "set"
+            },
+            "audio": "missing"
+          },
+          {
+            "seq": 205,
+            "revision": 92,
+            "actor": 0,
+            "origin": {
+              "versionKey": "msgs-3998-classic",
+              "skillId": "sk-3999",
+              "sourceId": "printed",
+              "branchId": "cancel"
+            },
+            "audio": "missing"
+          },
+          {
+            "seq": 224,
+            "revision": 101,
+            "actor": 0,
+            "origin": {
+              "versionKey": "msgs-3998-classic",
+              "skillId": "sk-3999",
+              "sourceId": "printed",
+              "branchId": "set"
+            },
+            "audio": "missing"
+          },
+          {
+            "seq": 239,
+            "revision": 108,
+            "actor": 0,
+            "origin": {
+              "versionKey": "msgs-3998-classic",
+              "skillId": "sk-3999",
+              "sourceId": "printed",
+              "branchId": "cancel"
+            },
+            "audio": "missing"
+          },
+          {
+            "seq": 275,
+            "revision": 125,
+            "actor": 0,
+            "origin": {
+              "versionKey": "msgs-3998-classic",
+              "skillId": "sk-3999",
+              "sourceId": "printed",
+              "branchId": "set"
+            },
+            "audio": "missing"
+          },
+          {
+            "seq": 283,
+            "revision": 127,
+            "actor": 0,
+            "origin": {
+              "versionKey": "msgs-3998-classic",
+              "skillId": "sk-3999",
+              "sourceId": "printed",
+              "branchId": "cancel"
+            },
+            "audio": "missing"
+          }
+        ],
+        "winner": 0,
+        "restoreAfter": 15
+      }
+    ],
+    "prefixes": [],
+    "negatives": [
+      "wrong season pool",
+      "wrong season version",
+      "invalid menu index",
+      "missing trap",
+      "cross-seat trap detour"
+    ],
+    "verification": "tools/verify-ranked.mjs · 本局终局、存档恢复及 Lean 回放与反例",
+    "restoreAfter": 16,
+    "perTrigger": [
+      "过期与越席拒绝且状态不变",
+      "其他座位可见该公开事件",
+      "隐将与错误版本、来源、技能不进入语音队列"
+    ],
+    "playback": "未验收，审批目录无音频"
+  },
+  "portrait": {
+    "artist": "GH",
+    "filePage": "https://wiki.biligame.com/msgs/文件:程昱-经典形象.jpg",
+    "fileRevision": 8125,
+    "referenceSha256": "e300385ab493b09ab2b7fed93aee9c751a99f4960bdbf1433d12933c98ae8f71",
+    "candidateSha256": null,
+    "previewSha256": null,
+    "comparison": "原始文件 SHA-256 同 #19。缺可改编素材和分发许可，未转绘或发布。",
+    "card": "无成稿，卡位待核",
+    "layers": "人物与纸底待分层",
+    "rights": "改编分发授权待核",
+    "accepted": false
+  },
+  "voice": {
+    "recording": "声线及录音许可未核，未录制。无独立状态技。仅对已公开提交的新事件按序号去重。隐将、取消、拒绝、恢复旧事件静默。",
+    "lines": [
+      {
+        "workOrder": "msgs-3998-classic-intro",
+        "address": {
+          "versionKey": "msgs-3998-classic",
+          "kind": "intro",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "首次公开亮将",
+        "subtitle": "城墙还在，就有守城的办法。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-3998-classic-death",
+        "address": {
+          "versionKey": "msgs-3998-classic",
+          "kind": "death",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "确认阵亡",
+        "subtitle": "东山的旗……是谁放下的？",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-3998-classic-win",
+        "address": {
+          "versionKey": "msgs-3998-classic",
+          "kind": "win",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "公开胜利",
+        "subtitle": "遣人报信，让乡亲们回城。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-3998-classic-loss",
+        "address": {
+          "versionKey": "msgs-3998-classic",
+          "kind": "loss",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "公开战败",
+        "subtitle": "叫各营把地形重新画一遍。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-3998-classic-draw",
+        "address": {
+          "versionKey": "msgs-3998-classic",
+          "kind": "draw",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "公开平局",
+        "subtitle": "今晚照旧巡城，不可懈怠。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-3998-classic-sk-3999",
+        "address": {
+          "versionKey": "msgs-3998-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "set",
+          "skillId": "sk-3999"
+        },
+        "trigger": "结束阶段扣置并记名，牌名和实体保密",
+        "subtitle": "把旌旗藏好，且等我的号令。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "complete",
+            "seq": 27
+          },
+          {
+            "trace": "complete",
+            "seq": 97
+          },
+          {
+            "trace": "complete",
+            "seq": 138
+          },
+          {
+            "trace": "complete",
+            "seq": 174
+          },
+          {
+            "trace": "complete",
+            "seq": 223
+          },
+          {
+            "trace": "complete",
+            "seq": 263
+          },
+          {
+            "trace": "additional-0",
+            "seq": 26
+          },
+          {
+            "trace": "additional-0",
+            "seq": 147
+          },
+          {
+            "trace": "additional-0",
+            "seq": 224
+          },
+          {
+            "trace": "additional-0",
+            "seq": 275
+          }
+        ]
+      },
+      {
+        "workOrder": "msgs-3998-classic-sk-3999",
+        "address": {
+          "versionKey": "msgs-3998-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "cancel",
+          "skillId": "sk-3999"
+        },
+        "trigger": "回合外确认移去匹配的伏兵并取消用牌",
+        "subtitle": "关上隘口，截断来路！",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "complete",
+            "seq": 58
+          },
+          {
+            "trace": "complete",
+            "seq": 117
+          },
+          {
+            "trace": "complete",
+            "seq": 146
+          },
+          {
+            "trace": "complete",
+            "seq": 199
+          },
+          {
+            "trace": "complete",
+            "seq": 242
+          },
+          {
+            "trace": "complete",
+            "seq": 284
+          },
+          {
+            "trace": "additional-0",
+            "seq": 39
+          },
+          {
+            "trace": "additional-0",
+            "seq": 205
+          },
+          {
+            "trace": "additional-0",
+            "seq": 239
+          },
+          {
+            "trace": "additional-0",
+            "seq": 283
+          }
+        ]
+      },
+      {
+        "workOrder": "msgs-3998-classic-sk-4000",
+        "address": {
+          "versionKey": "msgs-3998-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "draw",
+          "skillId": "sk-4000"
+        },
+        "trigger": "受伤后按伤害来源手牌数补牌",
+        "subtitle": "城中尚有余粮，开仓！",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "complete",
+            "seq": 37
+          },
+          {
+            "trace": "complete",
+            "seq": 186
+          }
+        ]
+      },
+      {
+        "workOrder": "msgs-3998-classic-sk-4000",
+        "address": {
+          "versionKey": "msgs-3998-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "retaliate",
+          "skillId": "sk-4000"
+        },
+        "trigger": "受伤后确认足额弃牌并反击",
+        "subtitle": "趁他立足未稳，开门迎击！",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "additional-0",
+            "seq": 47
+          }
+        ]
+      }
+    ],
+    "missingLines": [],
+    "unseenSkillBranches": [],
+    "rights": "逐条授权及审批待核",
+    "accepted": false
+  },
+  "pending": [
+    "姓名、势力及小传独立复核",
+    "技能逐分支复核",
+    "身份场独立验收",
+    "立绘授权、分层与卡位验收",
+    "逐句台词、录音授权及听审",
+    "缺录音及文件地址",
+    "技能确认后实际发声、字幕同步与恢复不重播",
+    "Windows 原生实机",
+    "独立终审"
+  ]
+}

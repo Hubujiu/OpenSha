@@ -263,3 +263,31 @@ test("[sk-3845] 双人排位 · SP曹仁 pays one HP and selects a private disca
   expect(g.players[2].hand).toEqual(deal.state.players[2].hand.slice(1));
   expect(app.shows(button)).toBe(false);
 });
+
+test("[sk-3999] 双人排位 · 程昱 records 杀 and conceals the material for 设伏",async()=>{
+  const key="msgs-3998-classic";
+  const {app}=await board(key,4,2);
+  await app.press("id:pass");
+  for(const card of [31,46]){
+    await app.press("id:card-"+card);
+    await app.press("id:confirm");
+  }
+  await app.waitFor("id:choice-0");
+  expect(app.texts().includes("设伏 · 记录牌名")).toBe(true);
+  await app.press("id:choice-0");
+  expect(app.texts().includes("设伏 · 扣置一张牌")).toBe(true);
+  await app.waitUntil(()=>JSON.parse(app.storage()[SAVE_KEY]).moves.length===8);
+  const pending=load(app.storage()[SAVE_KEY]).state;
+  expect(perspective(pending,1).prompt).toEqual({kind:"pick",actor:0,title:"选择中",options:[]});
+  await app.press("id:choice-0");
+  await app.waitUntil(()=>JSON.parse(app.storage()[SAVE_KEY]).moves.length>=9);
+  const g=load(app.storage()[SAVE_KEY]).state;
+  expect(g.lcTraps).toEqual([{actor:0,name:"杀",card:126}]);
+  const other=perspective(g,1);
+  expect(other.players[0].fields).toBe(undefined);
+  expect(other.players[0].fieldCount).toBe(1);
+  expect("lcTraps" in other).toBe(false);
+  const event=other.events.find(e=>e.seq>pending.sequence && e.type==="skill" && e.actor===0);
+  expect(event).toMatchObject({name:"设伏",origin:{versionKey:key,skillId:"sk-3999",sourceId:"printed",branchId:"set"}});
+  expect(event && "card" in event).toBe(false);
+});

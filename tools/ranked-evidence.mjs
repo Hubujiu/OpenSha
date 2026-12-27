@@ -9,6 +9,7 @@ const root=new URL("../",import.meta.url);
 const bundles="docs/tasks/hero-bundles/";
 const read=path=>JSON.parse(readFileSync(new URL(path,root),"utf8"));
 const history={
+  "msgs-3998-classic":[["2026 S12",2438,"正式将池 程昱"]],
   "msgs-3833-classic":[["第十三赛季",526,"换上 SP曹仁"],["2020 S8",851,"移除 SP曹仁"]],
   "msgs-3807-classic":[["2026 S12",2438,"正式将池 SP蔡文姬"]],
   "msgs-12409-classic":[["2023 S5",1511,"换上"],["2026 S12",2438,"正式将池 界吴懿"]],
@@ -95,6 +96,8 @@ export function evidence(hero,run){
   assert.ok([0,1,"draw"].includes(winner));
   assert.ok(negatives.length>0&&negatives.every(text));
   const complete=collect(run,versionKey,lines,"complete");
+  const additional=run.additional?.map((p,i)=>({...collect(p,versionKey,lines,"additional-"+i),
+    winner:p.winner,restoreAfter:p.restore.revision}));
   const prefixes=(run.prefixes??[]).map((p,i)=>collect(p,versionKey,lines,"prefix-"+i));
   for(const skill of skills){
     skill.branches=lines.filter(l=>l.address.skillId===skill.skillId).map(l=>({
@@ -107,7 +110,7 @@ export function evidence(hero,run){
     .map(l=>l.address.skillId+"/"+l.address.branchId);
   const referenceSha256=art.referenceSha256??art.reference_sha256;
   const candidateSha256=art.localCandidateSHA256??art.layout_sha256??null;
-  const missing=["msgs-3833-classic","msgs-3807-classic","msgs-17464-classic"].includes(versionKey);
+  const missing=["msgs-3998-classic","msgs-3833-classic","msgs-3807-classic","msgs-17464-classic"].includes(versionKey);
   assert.ok(digest.test(referenceSha256)&&(missing?candidateSha256===null:digest.test(candidateSha256)));
   return {
     versionKey,mode:scenario.id,status:"开发中",accepted:false,enabledByDefault:false,
@@ -118,7 +121,7 @@ export function evidence(hero,run){
       changes:history[versionKey].map(([season,id,change])=>({season,change,
         url:"https://www.sanguosha.cn/pc/news-detail-"+id+".html"}))},
     identity:{source:identityPath,mode:identity.mode,review:"身份场另查，排位不代验"},
-    skills,run:{...complete,winner,prefixes,negatives:[...negatives],
+    skills,run:{...complete,winner,...(additional?{additional}:{}),prefixes,negatives:[...negatives],
       verification:"tools/verify-ranked.mjs · 本局终局、存档恢复及 Lean 回放与反例",
       restoreAfter:complete.events[0].revision,
       perTrigger:["过期与越席拒绝且状态不变","其他座位可见该公开事件","隐将与错误版本、来源、技能不进入语音队列"],

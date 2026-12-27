@@ -84,12 +84,16 @@ function returnedCard(g:Game,t:Game,a?:Action){
 export function checkTransfers(before:Game,next:Game,action?:Action){
   const from=locations(before), after=locations(next);
   const n=next.players.length;
-  const address=(z:number)=>natural(z) && (z<3+4*n || (next.scenario.training && z>=43 && z<attached(n)));
+  const trap=(z:number)=>z>=43 && before.scenario.contest==="pairs" &&
+    before.scenario.ranked?.versionKey==="msgs-3998-classic" &&
+    before.players[z-43]?.general===before.scenario.ranked && before.players[z-43].life!=="dead";
+  const address=(z:number)=>natural(z) && (z<3+4*n || (next.scenario.training && z>=43 && z<attached(n)) || trap(z));
   const returned=returnedCard(before,next,action);
   for(const m of next.transfers) {
+    const shefu=!m.bottom && (m.src===table && trap(m.dst) || trap(m.src) && m.dst===trash);
     const recovery=m.id===returned && m.src===trash && m.dst===hand(before.turn.seat) && !m.bottom;
     insist(natural(m.id) && from[m.id]===m.src && m.src!==m.dst && address(m.src) && address(m.dst) &&
-      (recovery || rule("path",zone(m.src),zone(m.dst)) || (next.scenario.training && rule("attachmentPath",zone(m.src),zone(m.dst)))),"transfer");
+      (recovery || rule("path",zone(m.src),zone(m.dst)) || ((next.scenario.training || shefu) && rule("attachmentPath",zone(m.src),zone(m.dst)))),"transfer");
     from[m.id]=m.dst;
   }
   insist(from.every((z,id)=>z===after[id]),"unrecorded transfer");

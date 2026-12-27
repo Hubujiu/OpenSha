@@ -1,5 +1,11 @@
 # 双人排位 · 历史入池与经典版技能
 
+## 程昱 2026 S12 试点
+
+[程昱独立记录](ranked/msgs-3998-classic.json)固定 msgs-3998-classic 修订 31044。[2026 S12 公告](https://www.sanguosha.cn/pc/news-detail-2438.html)正式池 SP 第 2 行第 3 列列有程昱，沿用下方 18 名标准将交集。复用 [#44 两局的选将和决策](https://github.com/Hubujiu/OpenSha/blob/06619b3713692cf74240b2b2594794b7b22cd968/docs/tasks/hero-bundles/acceptance/msgs-3998-classic.json)，在本分支重新开局。种子 0 的 132 步覆盖设伏、令牌无效和贲育补牌，种子 4 的 141 步覆盖设伏、令牌无效和贲育弃牌反击。两局分别恢复并结算，第二份完整轨迹另存为 .nsh/verify/msgs-3998-classic-4.ndjson。种子 7 另测阵亡清空伏兵。应用筛选 sk-3999，种子 4 从第三个候选进入。
+
+Lean 在双人排位核对伏兵区的归属、转移方向和中间路径。隐藏牌名匹配及可选放弃另由规则测试覆盖。其他席只能见伏兵数量。两局 23 次公开触发均缺审批录音，未验证真实播放、听感、同步字幕或生命周期语音。立绘授权、分层、实机卡位和独立复核仍待验。
+
 ## SP曹仁历史排位试点
 
 [独立记录](ranked/msgs-3833-classic.json)采用 [#37 交付](https://github.com/Hubujiu/OpenSha/blob/c962f6d39e308c6dacb9a1e711a7cf9bf022eaec/docs/tasks/hero-bundles/deliveries/msgs-3833.json) 的 msgs-3833-classic 修订 41427。依据[第十三赛季换上](https://www.sanguosha.cn/pc/news-detail-526.html)与 [2020 S8 移除](https://www.sanguosha.cn/pc/news-detail-851.html)，只用原 25+1 历史试点。2026 S12 不包含该版。种子 5 选将、129 步终局，伪溃失去体力后按有闪与无闪分别出杀、弃牌，励战为选中的伤者摸牌。另测取消、越权、隐私和读档。使用 sk-3845 过滤应用用例。6 次公开触发均缺审批录音，立绘与独立听审待核。

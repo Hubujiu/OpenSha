@@ -98,6 +98,8 @@ export function contestDeath(g:Game,p:Player,source:Seat|null) {
   const living=g.players.filter(q=>q.life!=="dead");
   const friends=living.filter(q=>p.team===q.team);
   const enemy=killer && killer.team!==p.team;
+  if(g.scenario.ranked?.versionKey==="msgs-3998-classic" && p.general===g.scenario.ranked && g.lcTraps)
+    g.lcTraps=g.lcTraps.filter(t=>t.actor!==p.seat);
   c.visible[p.seat]=true;
   if(key==="siege" && killer && killer!==p && !enemy) {
     c.betrayal=[killer.seat,p.seat];

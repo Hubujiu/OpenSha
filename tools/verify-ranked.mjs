@@ -10,6 +10,7 @@ import {newMatch,encode,restore,submit,checkState,perspective,trySubmit} from ".
 import {rankedFrame,command} from "../engine/kernel.ts";
 import {contestFrame} from "../engine/contest/check.ts";
 import {rankedEntries,rankedPairs} from "../standard/ranked.ts";
+import {decideThird} from "../tests/h3-third.ts";
 import {caoDecision} from "../tests/cao-pilot.ts";
 import {caiDecision} from "../tests/cai-pilot.ts";
 import {guoDecision} from "../tests/guo-pilot.ts";
@@ -27,6 +28,7 @@ const sha=bytes=>createHash("sha256").update(bytes).digest("hex");
 const stateHash=g=>sha(JSON.stringify(g));
 
 const s12Runs=new Map([
+  ["msgs-3998-classic",{seed:0,decide:g=>decideThird(g,"msgs-3998-classic",0),extraSeeds:[4]}],
   ["msgs-3807-classic",{seed:17,decide:caiDecision}],
   ["msgs-12409-classic",{seed:4,decide:windowDecision}],
   ["msgs-17464-classic",{seed:4,decide:guoDecision}],
@@ -59,6 +61,16 @@ function trace(scenario,seed,inputs,run){
     m=submit(m,action);
     checkState(m.state);
     const t=m.state;
+    if(run && t.lcTraps?.length){
+      for(const p of t.players)if(p.general!==scenario.ranked){
+        const view=perspective(t,p.seat);
+        assert.equal(view.lcTraps,undefined);
+        for(const {actor} of t.lcTraps){
+          assert.equal(view.players[actor].fields,undefined);
+          assert.equal(view.players[actor].fieldCount,t.players[actor].fields.length);
+        }
+      }
+    }
     record.cai?.push(caiFrame(g,t));
     game.steps.push({actor:action.actor,stamp:action.at,...(g.draft?{pick:action.index}:{}),
       moves:t.transfers,next:contestFrame(t)});
@@ -143,7 +155,7 @@ export function inspectRanked(runner,work,s,save){
 export function verifyRanked(runner,work){
   mkdirSync(work,{recursive:true});
   const path=resolve(work,"ranked.ndjson");
-  const runs=[],prefixes=[];
+  const runs=[],prefixes=[],additional=[];
   const records=rankedEntries.map(({versionKey})=>{
     const scenario=rankedPairs(versionKey);
     const run={seed:s12Runs.get(versionKey)?.seed??(versionKey==="msgs-4743-classic"?1:5),events:[],negatives:[],prefixes:[]};
@@ -153,6 +165,14 @@ export function verifyRanked(runner,work){
       prefixes.push(trace(scenario,seed,inputs,prefix));
       run.prefixes.push(prefix);
     }
+    for(const seed of s12Runs.get(versionKey)?.extraSeeds??[]){
+      const extra={seed,events:[]};
+      const replay=trace(scenario,seed,undefined,extra);
+      additional.push(replay);
+      const path=versionKey+"-"+seed+".ndjson",bytes=JSON.stringify(replay)+"\n";
+      writeFileSync(resolve(work,path),bytes);
+      (run.additional??=[]).push({...extra,trace:{path,sha256:sha(bytes)}});
+    }
     return trace(scenario,run.seed,undefined,run);
   });
   if(prefixes.length){
@@ -160,7 +180,7 @@ export function verifyRanked(runner,work){
     writeFileSync(extra,prefixes.map(r=>JSON.stringify(r)+"\n").join(""));
     execFileSync(runner,["ranked-prefix",extra],{stdio:"inherit"});
   }
-  writeFileSync(path,records.map(r=>JSON.stringify(r)+"\n").join(""));
+  writeFileSync(path,[...records,...additional].map(r=>JSON.stringify(r)+"\n").join(""));
   execFileSync(runner,["ranked",path],{stdio:"inherit"});
   const bad=negativeReplays(runner,"ranked");
   const index=key=>records.findIndex(r=>r.game.ranked.versionKey===key);
@@ -193,6 +213,16 @@ export function verifyRanked(runner,work){
     reject(i,"unowned activation",r=>r.moves[k].action.name="msgs-16322-classic/sk-16327");
     reject(i,"invalid menu index",r=>r.moves[k+1].action.choice=99);
   }
+  const cheng=index("msgs-3998-classic");
+  const trapStep=r=>r.game.steps.findIndex(s=>s.moves.some(m=>m.dst===43));
+  reject(cheng,"missing trap",r=>r.moves[trapStep(r)].next.people[0].fields=[]);
+  reject(cheng,"cross-seat trap detour",r=>{
+    const j=trapStep(r);
+    for(const moves of [r.game.steps[j].moves,r.moves[j].next.transfers]){
+      const i=moves.findIndex(m=>m.dst===43),m=moves[i];
+      moves.splice(i,0,{...m,dst:44},{...m,src:44,dst:2});
+    }
+  });
   const cai=index("msgs-3807-classic");
   reject(cai,"missing SP Cai witness",r=>delete r.cai);
   reject(cai,"wrong first recall",r=>r.cai[35].faces[0]="桃");
@@ -227,6 +257,8 @@ export function verifyRanked(runner,work){
         displayedName:report.name,terminal:true,result:run.winner,moves:run.moves,
         trace:{path:privatePath,sha256:sha(traceBytes)},restore:run.restore,
         lean:{moves:run.moves,command:"rules ranked",accepted:true},rejections:run.rejections,
+        ...(run.additional?{additional:run.additional.map(p=>({seed:p.seed,moves:p.moves,result:p.winner,
+          trace:p.trace,restore:p.restore,rejections:p.rejections,lean:{moves:p.moves,command:"rules ranked",accepted:true}}))}:{}),
         prefixes:run.prefixes.map(p=>({moves:p.moves,restore:p.restore,rejections:p.rejections})),
         applicationEvidence:"pending",playback:"pending",independentReview:"pending"}};
     writeFileSync(resolve(reports,name),JSON.stringify(ci,null,2)+"\n");

@@ -50,7 +50,7 @@ test("pairs · every enabled revision uses ABBA, private disjoint offers and the
 });
 
 test("pairs · no aliases, activity entries, foreign tables or forged subscriptions",()=>{
-  for(const key of ["裴秀","msgs-4367","msgs-16322-classic","msgs-16746-classic","msgs-3998-classic","msgs-3602-classic","msgs-2200-classic"])
+  for(const key of ["裴秀","msgs-4367","msgs-16322-classic","msgs-16746-classic","msgs-3990-classic","msgs-3602-classic","msgs-2200-classic"])
     expect(()=>rankedPairs(key)).toThrow();
   const s=rankedPairs("msgs-4367-classic");
   for(const change of [{contest:"reserves" as const},{id:"contest-1-pairs"},{ranked:undefined},
@@ -221,4 +221,46 @@ test("historical SP Cao Ren · 励战 grants only a selected wounded seat a card
   expect(drawn.players[2].hand.length).toBe(m.state.players[2].hand.length+1);
   expect(pass.players[2].hand).toEqual(m.state.players[2].hand);
   expect(pass.events.some(e=>e.seq>m.state.sequence && e.type==="skill" && e.origin?.skillId==="sk-3848")).toBe(false);
+});
+
+import {decideThird} from "./h3-third.ts";
+
+function chengAt(seed:number,n:number){
+  const key="msgs-3998-classic";
+  return seasonAt(key,seed,n,g=>decideThird(g,key));
+}
+
+test("S12 · 设伏 is private, optional and bound to the living owner's pile",()=>{
+  const payment=chengAt(0,15),g=payment.state;
+  expect(perspective(g,1).prompt).toEqual({kind:"pick",actor:0,title:"选择中",options:[]});
+  const skip=choose(payment,2).state;
+  expect(skip.players[0].hand).toEqual(g.players[0].hand);
+  expect(skip.lcTraps).toBeUndefined();
+  const a=decideThird(g,"msgs-3998-classic"),t=submit(payment,a).state;
+  expect(t.lcTraps).toEqual([{actor:0,name:"杀",card:63}]);
+  expect(perspective(t,2).players[0].fields).toBeUndefined();
+  checkTransfers(g,t,a);
+  const moves=t.transfers.slice(),i=moves.findIndex(m=>m.dst===43);
+  moves.splice(i,0,{...moves[i],dst:44},{...moves[i],src:44,dst:2});
+  expect(()=>checkTransfers(g,{...t,transfers:moves},a)).toThrow();
+  const match=chengAt(0,31);
+  expect(choose(match,1).state.lcTraps).toEqual(t.lcTraps);
+  const spent=choose(match,0).state;
+  expect(spent.lcTraps).toEqual([]);
+  expect(spent.events.some(e=>e.seq>match.state.sequence && e.type==="cancel" && e.card===22)).toBe(true);
+  const dead=chengAt(7,142).state;
+  expect(dead.players[0].life).toBe("dead");
+  expect(dead.lcTraps).toEqual([]);
+  expect(dead.transfers.some(m=>m.src===43 && m.dst===1)).toBe(true);
+});
+
+test("S12 · 贲育 restores pending costs, declines without payment or draws to match",()=>{
+  const draw=chengAt(0,18),before=draw.state.players[0].hand;
+  expect(choose(draw,1).state.players[0].hand).toEqual(before);
+  expect(choose(draw,0).state.players[0].hand.length).toBe(before.length+2);
+  const pay=chengAt(4,29);
+  expect(choose(pay,1).state.players[0].hand).toEqual(pay.state.players[0].hand);
+  const paid=choose(pay,0).state;
+  expect(paid.transfers.filter(m=>m.src===3 && m.dst===1).length).toBe(3);
+  expect(paid.events.some(e=>e.seq>pay.state.sequence && e.type==="damage" && e.source===0)).toBe(true);
 });
