@@ -1,4 +1,6 @@
-# 配音任务清单与授权校验
+# 非装备牌配音清单与授权校验工具
+
+要录武将技能、衍生技、出场或阵亡等语音，请接手 [逐将技能与情境语音制作任务](https://github.com/Hubujiu/OpenSha/blob/collab/hero-voices/docs/tasks/hero-voices.md)。该组按图鉴逐将、逐版制作台本、字幕与录音。这里负责非装备牌的配音清单，可以使用模拟记录独立验证。
 
 **待接手** · `collab/voice-sheet` · 从 [main 的 bd7d310](https://github.com/Hubujiu/OpenSha/commit/bd7d3105ff3ea439def2ccb6c0c443714a705758) 独立分出，可直接开工。该分支起始提交仅包含本任务说明。
 
