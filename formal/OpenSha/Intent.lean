@@ -356,7 +356,7 @@ def targets (s : Frame) (c : Command) : Bool :=
   else c.targets.all (allows s c k s.actor)
 
 def canAsk (s : Frame) (p : Person) (name : String) :=
-  p.role == 0 && has p name && s.callAllowed &&
+  (p.role == 0 || (name == "护驾" && p.general == "曹操" && s.pilot.yongdi.any (fun b => b.grant[1]? == some s.actor))) && has p name && s.callAllowed &&
   ((name == "护驾" && s.demand == 1) || (name == "激将" && s.demand == 2))
 
 def activatedName (id : Nat) := "rule#" ++ toString id

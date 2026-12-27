@@ -281,9 +281,15 @@ structure BaiyiView where
   menu : List Nat := []
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
+structure YongdiView where
+  grant : List Nat := []
+  menu : List Nat := []
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
 structure Pilot extends PilotLegacy where
   jinglue : JinglueView := {}
   baiyi : Option BaiyiView := none
+  yongdi : Option YongdiView := none
   deriving Lean.ToJson, Repr, DecidableEq
 
 /-- Legacy frames omitted the independent trial projection. Only the
@@ -297,7 +303,10 @@ instance : Lean.FromJson Pilot where
     let baiyi ← match j.getObjVal? "baiyi" with
       | .error _ => pure (none : Option BaiyiView)
       | .ok v => some <$> Lean.fromJson? (α := BaiyiView) v
-    pure {toPilotLegacy := legacy, jinglue := extra, baiyi := baiyi}
+    let yongdi ← match j.getObjVal? "yongdi" with
+      | .error _ => pure (none : Option YongdiView)
+      | .ok v => some <$> Lean.fromJson? (α := YongdiView) v
+    pure {toPilotLegacy := legacy, jinglue := extra, baiyi := baiyi, yongdi := yongdi}
 
 structure Qing where
   used : List Nat := []

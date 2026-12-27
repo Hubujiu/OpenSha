@@ -99,17 +99,24 @@ def awakenedOK (p q : Person) :=
 def grantSun (p q : Person) : Bool :=
   p.general == "msgs-3004-classic" && q.general == p.general && p.life == 0 && !p.returned && q.returned
 
-def balanced (deal : Bool) (size : Nat) (p q : Person) : Bool :=
-  awakenedOK p q && (!deal || (p.life == 0 && (q.base == 3 || q.base == 4))) &&
-  (Endowment.run (startingVitals deal size p q) q.changes (grantSun p q) == some q.vitals)
+def yongdiGrowth (s t : Frame) (p q : Person) : Bool :=
+  match s.pilot.yongdi,t.pilot.yongdi with
+  | some a,some b => a.grant.isEmpty && (match b.grant with
+    | [_,recipient,_] => s.people[recipient]? == some p && t.people[recipient]? == some q
+    | _ => false)
+  | _,_ => false
 
-theorem ledger_exact {deal : Bool} {size : Nat} {p q : Person} (ok : balanced deal size p q) :
-    Endowment.run (startingVitals deal size p q) q.changes (grantSun p q) = some q.vitals :=
+def balanced (deal : Bool) (size : Nat) (p q : Person) (extraGrant : Bool := false) : Bool :=
+  awakenedOK p q && (!deal || (p.life == 0 && (q.base == 3 || q.base == 4))) &&
+  (Endowment.run (startingVitals deal size p q) q.changes (grantSun p q || extraGrant) == some q.vitals)
+
+theorem ledger_exact {deal : Bool} {size : Nat} {p q : Person} {extraGrant : Bool} (ok : balanced deal size p q extraGrant) :
+    Endowment.run (startingVitals deal size p q) q.changes (grantSun p q || extraGrant) = some q.vitals :=
   by
     simp only [balanced, Bool.and_eq_true, beq_iff_eq] at ok
     exact ok.2
 
-theorem unchanged_without_delta {size : Nat} {p q : Person} (ok : balanced false size p q)
+theorem unchanged_without_delta {size : Nat} {p q : Person} {extraGrant : Bool} (ok : balanced false size p q extraGrant)
     (quiet : q.changes = []) : q.vitals = p.vitals := by
   have h := ledger_exact ok
   rw [quiet, Endowment.run] at h
@@ -117,17 +124,14 @@ theorem unchanged_without_delta {size : Nat} {p q : Person} (ok : balanced false
   · contradiction
   · exact (Option.some.inj h).symm
 
-theorem no_revival {deal : Bool} {size : Nat} {p q : Person} (ok : balanced deal size p q)
+theorem no_revival {deal : Bool} {size : Nat} {p q : Person} {extraGrant : Bool} (ok : balanced deal size p q extraGrant)
     (dead : p.life = 2) : q.life = 2 := by
   cases deal with
   | true => simp [balanced,dead] at ok
   | false =>
     have h := ledger_exact ok
-    have deny : grantSun p q = false := by simp [grantSun,dead]
-    rw [deny, Endowment.ordinary] at h
-    change Health.run p.vitals q.changes = some q.vitals at h
-    have life := congrArg Health.Vitals.life (Health.death_stable (v := p.vitals)
-      (by simp [Person.vitals,dead]) h).2
+    have stable : q.vitals = p.vitals := Endowment.no_revival (by simp [Person.vitals,dead]) h
+    have life := congrArg Health.Vitals.life stable
     unfold Person.vitals at life
     dsimp only at life
     omega
@@ -429,7 +433,7 @@ def advances (s t : Frame) (c : Command) : Bool :=
   decide (advance.code.eval [s.revision,t.revision,s.turn,t.turn,s.phase,t.phase,s.owner,t.owner] = 1) &&
   sunWitness s t c && (s.roles == t.roles) && (s.first == t.first) && usageMatches s t && scheduled s t && deckOrder s t &&
   (s.people.zip t.people).all (fun pair => statusMatches (inUse s c) (activeCards s t) pair.1 pair.2 (renFlip s c pair.1) (xiaFlip s c pair.1) (xiaRestore s c pair.1) (manFlip s c pair.1)) &&
-  (s.people.zip t.people).all (fun pair => balanced (dealing s t) s.people.length pair.1 pair.2)
+  (s.people.zip t.people).all (fun pair => balanced (dealing s t) s.people.length pair.1 pair.2 (yongdiGrowth s t pair.1 pair.2))
 
 /-- Content remains immutable across commits. A once-per-turn active
 ability cannot be re-enabled by a nested event or a new prompt. -/
@@ -459,11 +463,51 @@ def Issued (s : Frame) (e : Entry) :=
 
 instance (s : Frame) (e : Entry) : Decidable (Issued s e) := by unfold Issued; infer_instance
 
+namespace Yongdi
+
+def version := "msgs-1190-classic"
+
+def fields (s : Frame) : Bool :=
+  match s.pilot.yongdi with
+  | none => !(s.people.any (fun p => p.general == version) || s.pool.flatten.contains version)
+  | some y =>
+    s.people.length == 5 && s.seatRing.isEmpty && s.pilot.baiyi.isNone && s.pilot.jinglue == ({} : JinglueView) &&
+    (match y.grant with
+    | [issuer,recipient,at] =>
+      issuer != recipient && at > 0 && at ≤ s.revision &&
+      (s.people[issuer]?).any (fun p => p.general == version) &&
+      (s.people[recipient]?).any (fun p => p.general == "曹操" && p.role != 0) && y.menu.isEmpty
+    | [] => match y.menu with
+      | [] => true
+      | [recipient] =>
+        s.prompt == 2 && s.count == 2 && recipient != s.actor &&
+        (s.people[s.actor]?).any (fun p => p.general == version && p.life == 0 &&
+          p.changes.any (fun d => d.kind == 0 && d.amount > 0)) &&
+        (s.people[recipient]?).any (fun p => p.general == "曹操" && p.life == 0 && p.role != 0)
+      | _ => false
+    | _ => false)
+
+def lifecycle (s t : Frame) (c : Command) : Bool :=
+  fields s && fields t &&
+  (match s.pilot.yongdi,t.pilot.yongdi with
+  | none,none => true
+  | some a,some b =>
+    if !a.grant.isEmpty then a.grant == b.grant
+    else if b.grant.isEmpty then !(a.menu.length == 1 && c.kind == 0 && c.choice == 0)
+    else match a.menu with
+      | [recipient] =>
+        c.kind == 0 && c.choice == 0 && b.grant == [s.actor,recipient,t.revision] &&
+        (t.people[recipient]?).any (fun p => (p.changes.filter (fun d => d.kind == 5 && d.amount == 1)).length == 1)
+      | _ => false
+  | _,_ => false)
+
+end Yongdi
+
 def accepts (s : Frame) (e : Entry) : Bool :=
   authorizes s e.action && Selection.check s e.next e.action.choice &&
   Intent.debitOK s e.next e.action && Inventory.paid s e.next e.action && advances s e.next e.action &&
   decide (Closing.Required s e.next e.action) && decide (Closing.Remembers s e.next e.action) &&
-  Verdict.check s e.next && e.next.check && decide (Extends s e) && decide (Issued s e) &&
+  Verdict.check s e.next && e.next.check && decide (Extends s e) && decide (Issued s e) && Yongdi.lifecycle s e.next e.action &&
   decide (e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true ∧ Jinglue.lifecycle s e.next e.action = true ∧ Baiyi.lifecycle s e.next e.action = true)
 
 def commit (s : Frame) (e : Entry) : Frame := if accepts s e then e.next else s
@@ -484,7 +528,7 @@ structure Transition (s : Frame) (e : Entry) : Prop where
   status : ∀ pair ∈ s.people.zip e.next.people,
     statusMatches (inUse s e.action) (activeCards s e.next) pair.1 pair.2 (renFlip s e.action pair.1) (xiaFlip s e.action pair.1) (xiaRestore s e.action pair.1) (manFlip s e.action pair.1) = true
   ledger : ∀ pair ∈ s.people.zip e.next.people,
-    balanced (dealing s e.next) s.people.length pair.1 pair.2 = true
+    balanced (dealing s e.next) s.people.length pair.1 pair.2 (yongdiGrowth s e.next pair.1 pair.2) = true
   closing : Closing.Required s e.next e.action
   remembers : Closing.Remembers s e.next e.action
   timely : Verdict.BeforeEnd s.first s.roles s.clock.alive e.next.ticks
@@ -492,14 +536,15 @@ structure Transition (s : Frame) (e : Entry) : Prop where
   valid : e.next.Safe
   extensions : Extends s e
   issued : Issued s e
+  yongdi : Yongdi.lifecycle s e.next e.action = true
   converts : e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true ∧ Jinglue.lifecycle s e.next e.action = true ∧ Baiyi.lifecycle s e.next e.action = true
 
 theorem accepts_iff (s : Frame) (e : Entry) : accepts s e = true ↔ Transition s e := by
   simp only [accepts, advances, Bool.and_eq_true, authorizes_iff, Selection.check_iff, Inventory.paid_iff,deckOrder_iff, decide_eq_true_eq, advance_iff,
     beq_iff_eq, Verdict.check_iff, Frame.check_iff, List.all_eq_true, and_assoc]
   constructor
-  · rintro ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩; exact ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩
-  · rintro ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩; exact ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩
+  · rintro ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,yd,z⟩; exact ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,yd,z⟩
+  · rintro ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,yd,z⟩; exact ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,yd,z⟩
 
 theorem no_phase_holes {s : Frame} {e : Entry} (ok : accepts s e)
     (same : s.turn = e.next.turn) :
