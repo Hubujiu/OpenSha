@@ -34,7 +34,7 @@ export function zhenFields(s:Frame){
    (!origin.locked||!x.chain.length)&&(!last.locked||!x.seats.length);
  });
 }
-export function zhenlueMatches(s:Frame,t:Frame,c:Command){
+function innerZhenlueMatches(s:Frame,t:Frame,c:Command){
  const a=s.pilot.zhenlue,b=t.pilot.zhenlue;
  if(!a&&!b)return true;
  if(!a||!b||!zhenFields(s)||!zhenFields(t))return false;
@@ -51,4 +51,10 @@ export function zhenlueMatches(s:Frame,t:Frame,c:Command){
  if(!same(active,b.active))return false;
  return b.vetoes.every(v=>[...a.active,...expected].some(o=>o.card===v.card&&o.actor===v.actor&&o.locked&&o.family===1&&
    (v.kind==="counter"?o.name==="无懈可击":o.name!=="无懈可击")));
+}
+
+export function zhenlueMatches(s:Frame,t:Frame,c:Command){
+ const ok=innerZhenlueMatches(s,t,c);
+ if(!ok)console.log("zhen-source-diagnostic "+JSON.stringify({s:s.revision,t:t.revision,c,fieldsS:zhenFields(s),fieldsT:zhenFields(t),old:s.pilot.zhenlue,next:t.pilot.zhenlue,oldWindows:s.windows,nextWindows:t.windows,transfers:t.transfers,oldResolving:s.resolving,nextResolving:t.resolving,oldPeople:s.people.map(p=>[p.general,p.delays,p.delayKinds]),nextPeople:t.people.map(p=>[p.general,p.delays,p.delayKinds])}));
+ return ok;
 }
