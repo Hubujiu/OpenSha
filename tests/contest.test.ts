@@ -247,14 +247,15 @@ test("the grid has walls, collision, path blocking and a single move per turn",(
   expect(reachable(g,actor)).toEqual([]);
 });
 
-test("regression seeds for allied-only prompts, concealed spies and relay deaths finish",()=>{
-  for(const [key,seed] of [["squads",77],["stratagem",136],["triad",77],["relay",9]] as const){
+// Each complete match needs its own NSH synchronous execution budget.
+for(const [key,seed] of [["squads",77],["stratagem",136],["triad",77],["relay",9]] as const){
+  test(`regression for allied prompts, concealed spies and relay deaths: ${key} seed ${seed} finishes`,()=>{
     let g=createGame(contest(key),seed);
     while(g.prompt && g.revision<2000)g=auto(g);
     expect(g.result!==null).toBe(true);
     checkState(g);
-  }
-});
+  });
+}
 
 test("all ascending bid histories settle uniquely, never continue after three and persist",()=>{
   function visit(xs:number[]) {
