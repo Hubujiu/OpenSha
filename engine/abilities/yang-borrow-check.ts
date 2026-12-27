@@ -12,20 +12,23 @@ const menu=(s:Frame)=>{
  const targets=s.people.flatMap((p,i)=>p.life===0&&i!==h.actor&&i+1!==h.source&&pool(s,i).length?[i+1]:[]);
  return targets.length>0&&same(x.yangTargets,[...targets,0])&&s.count===x.yangTargets.length;
 };
+let diagnostic=false;
+export function diagnosticYang(enabled:boolean){diagnostic=enabled;}
 function equipment(s:Frame,t:Frame){
+ const fail=(why:string,details:unknown={})=>{if(diagnostic)console.error('YANG_EQUIP_DIAG '+JSON.stringify({why,rev:s.revision,prompt:[s.prompt,t.prompt],actor:[s.actor,t.actor],details}));return false;};
  const p=s.pilot,q=t.pilot,entries=[...p.yangEquipment,...q.yangReceipt.filter(r=>r.equip).map(r=>({seq:r.seq,actor:r.actor,card:r.card-1}))];
- if(!unique(entries.map(x=>x.card))||entries.some(x=>!catalog[x.card]?.[4]||t.people[x.actor]?.general!==version))return false;
+ if(!unique(entries.map(x=>x.card))||entries.some(x=>!catalog[x.card]?.[4]||t.people[x.actor]?.general!==version))return fail('entries',{entries});
  const left=[];
  for(const x of entries){
    const exit=t.transfers.find(m=>m.id===x.card&&m.src===table);
    if(exit){
-     if(exit.dst!==gear(x.actor)&&!(exit.dst===trash&&t.people[x.actor].life===2))return false;
+     if(exit.dst!==gear(x.actor)&&!(exit.dst===trash&&t.people[x.actor].life===2))return fail('exit',{x,exit,life:t.people[x.actor].life});
    }else{
-     if(!t.resolving.includes(x.card))return false;
+     if(!t.resolving.includes(x.card))return fail('lost',{x});
      left.push(x);
    }
  }
- return (t.result===0||left.length===0)&&same(q.yangEquipment,left);
+ return (t.result===0||left.length===0)&&same(q.yangEquipment,left)||fail('pending',{left,next:q.yangEquipment,result:t.result});
 }
 export function yangBorrowMatches(s:Frame,t:Frame,c:Command){
  const p=s.pilot,q=t.pilot;

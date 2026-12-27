@@ -6,6 +6,7 @@ import {pilotIdentity} from "../../standard/hero-pilot.ts";
 import {newMatch,submit,trySubmit,restore,encode,perspective,chooseBotAction,checkState} from "../../engine/index.ts";
 import {project,command,certify} from "../../engine/kernel.ts";
 import {randomIndex} from "../../engine/zones.ts";
+import {diagnosticYang} from "../../engine/abilities/yang-borrow-check.ts";
 import {pool} from "../../engine/abilities/h2-yang-borrow.ts";
 const version="msgs-3664-classic",mode=pilotIdentity(5,version);
 const sha=x=>createHash("sha256").update(x).digest("hex");
@@ -48,7 +49,7 @@ function run(seed,policy){
    const rec=restore(mode,encode(m));assert.deepEqual(rec.state,g);assert.deepEqual(submit(rec,a).state,submit(m,a).state);
   }
   a??=chooseBotAction({...v,actions:v.actions.filter(a=>!(a.type==="activate"&&a.name===version+"/sk-3668"))});
-  m=submit(m,a);checkState(m.state);const next=project(m.state);trace.moves.push({action:command(a),next});
+  diagnosticYang(true);try{m=submit(m,a);}catch(e){console.error("YANG_EQUIP_ACTION "+JSON.stringify({seed,i,action:a,title:q.title}));throw e;}finally{diagnosticYang(false);}checkState(m.state);const next=project(m.state);trace.moves.push({action:command(a),next});
   if(borrow){
    const events=m.state.events.filter(e=>e.seq>g.sequence),cue=events.filter(e=>e.type==="skill"&&e.origin?.versionKey===version&&e.origin.skillId==="sk-3667");
    assert.ok(m.state.yangBorrowClosed.includes(step.hit.seq));
