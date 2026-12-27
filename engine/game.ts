@@ -1,3 +1,4 @@
+import {wangCommit} from "./abilities/wangjing-zujin.ts";
 import {qingStart,qingDiscarded,qingAnswer} from "./abilities/qing-closing.ts";
 import {h4b2Start} from "./abilities/kuai.ts";
 import {miDeal} from "./abilities/mi-gift.ts";
@@ -405,6 +406,7 @@ export function transition(previous: Game, input: Action) {
     authorize(before,command(action));
   }
   const g = fork(previous);
+  wangCommit(previous,g,action);
   const actor = action.actor;
   if((action.type==="play" || action.type==="respond") && action.via)recordYizan(g,actor);
   switch (action.type) {

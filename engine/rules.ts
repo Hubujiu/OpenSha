@@ -1,3 +1,4 @@
+import {wangForms} from "./abilities/wangjing-zujin.ts";
 import {h4b2Active} from "./abilities/kuai.ts";
 import {benxiCount,benxiClose} from "./abilities/h110-cohort.ts";
 import {zhenExempt,zhenDodge} from "./abilities/h4b-zhen.ts";
@@ -306,7 +307,7 @@ export function lordTargets(g: Game, p: Player): Seat[] {
 function conversions(g: Game, p: Player, id: number, q: Prompt, shape?:Card): string[] {
   const raw=printed(g,p,id);
   const card=shape ? {...raw,name:shape.name,effect:shape.effect,family:shape.family} : raw;
-  const names: string[] = [];
+  const names: string[] = [...wangForms(g,p,id)];
   if(card.name==="桃" && exhausted(g)) names.push("杀","闪");
   if(g.scenario.training)variation(g,p,id,names);
   if (has(p, "武圣") && !isBlack(card)) names.push("杀");

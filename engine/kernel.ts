@@ -1,3 +1,4 @@
+import {wangHero,wangNames,wangFlag} from "./abilities/wangjing-binding.ts";
 import {wuYi,benxiFlag} from "./abilities/h110-cohort-binding.ts";
 import {qingView} from "./abilities/qing-closing.ts";
 import {mouCaoMatches} from "./abilities/h4b-mou-cao-check.ts";
@@ -163,6 +164,8 @@ function requireRule(ok: unknown, reason: string): asserts ok {
 }
 const heroes = new Map<string,number>([...roster,...pilotRoster].map(h=>[h.name,h.hp]));
 heroes.set("",0);
+// Dedicated host-only pilot; generated and Lean rosters unchanged.
+heroes.set(wangHero.versionKey,wangHero.hp);
 const kejiOwners = new Set<string>(roster.filter(h=>h.skills.some(name=>name === "克己")).map(h=>h.name));
 const canSkip = (s:Frame) => kejiOwners.has(s.people[s.actor]?.general) && !s.flags.includes("usedAttack");
 export function checkOpening(s: Frame) {
@@ -582,6 +585,10 @@ export function certify(before: Frame, next: Frame, c: Command) {
       (c.kind !== 1 || !c.name.startsWith("rule#") || next.flags.includes(c.name)),"forgotten rule use");
   }
   closePhase(before,next,c);
+  const wangUse=before.people[c.actor]?.general===wangHero.versionKey&&[2,6].includes(c.kind)&&wangNames.some(n=>n===c.name)&&c.costs.length===1&&catalog[c.costs[0]][0]!==c.name;
+  const flags=before.flags.filter(f=>f.startsWith("wangjing/zujin/"));
+  const expected=before.turn===next.turn?(wangUse?[...flags,wangFlag(c.name)]:flags):[];
+  requireRule((!wangUse||!flags.includes(wangFlag(c.name)))&&sameList(next.flags.filter(f=>f.startsWith("wangjing/zujin/")),expected),"Wang Jing result-name budget");
   const k = cardTag(c);
   const usingReturn=before.pilot.tag==="guoUse" && c.kind===0 && c.choice+1<before.count;
   const returned=before.pilot.returns[0];

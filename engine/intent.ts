@@ -1,3 +1,4 @@
+import {wangHero,wangFlag} from "./abilities/wangjing-binding.ts";
 import {wuYi,benxiFlag} from "./abilities/h110-cohort-binding.ts";
 import {huang} from "./abilities/h207-binding.ts";
 import {guo,bique} from "./abilities/guo-binding.ts";
@@ -49,6 +50,9 @@ function material(s: Frame, p: Person, c: Command): boolean {
   const red = suit === 1 || suit === 3;
   if (c.name === "") return held(p,i) && name===raw;
   if (c.name === name) return held(p,i) && name!==raw;
+  if(p.general===wangHero.versionKey && group===0 && p.hand.includes(i) && (c.kind===2||c.kind===6) &&
+    !s.flags.includes(wangFlag(c.name)) && (c.name==="杀" ? p.hp>=p.cap||s.people.some(t=>t.life!==2&&t.hp<p.hp) :
+      (c.name==="闪"||c.name==="无懈可击")&&p.hp<p.cap))return true;
   switch (c.name) {
     case "杀": return has(p,"武圣") && red || has(p,"龙胆") && name === "闪";
     case "闪": return p.general==="msgs-12405-classic" && !red && p.hand.includes(i) || has(p,"龙胆") && tags.get(name)===1 || has(p,"倾国") && !red && held(p,i);
