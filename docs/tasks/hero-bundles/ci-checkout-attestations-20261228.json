@@ -1,6 +1,6 @@
 {
   "schema": "opensha-ci-checkout-tree-attestations/1",
-  "checkedAt": "2026-12-27T20:46:12.076Z",
+  "checkedAt": "2026-12-27T20:58:34.125Z",
   "method": "Actual GitHub Actions checkout logs read by job ID, each exact tested synthetic merge commit and PR head fetched using Git data commit GET, compare tree SHA; no actual main merge. The result pertains to the tested exact source tree and stated job only; no whole-hero approvals, media rights or live dispatch.",
   "receipts": [
     {
@@ -446,6 +446,18 @@
       "job": 161315473849,
       "conclusion": "success",
       "scope": "835/835 code63.3s proof430.1s; cumulative historical ranked24 Xi Zhicai program candidate; historical 2020 S1 inclusion, 2021 S3 removal, no current eligibility or whole-hero approval"
+    },
+    {
+      "pr": "117",
+      "head": "37c750e146f839146f1b0966399bd2c9302488c5",
+      "checkout": "f0f89ac9b629e8bb003e85e9ddf144582fcd4030",
+      "headTree": "619acd68ae87312fd91ba15097f59de98bdab62e",
+      "checkoutTree": "619acd68ae87312fd91ba15097f59de98bdab62e",
+      "equal": true,
+      "run": 52169631216,
+      "job": 161321455768,
+      "conclusion": "success",
+      "scope": "865/865 code68.1s proof333.7s; isolated self Jinglue 3 real games980 steps/8 proof negatives/3 decoder/3 exact ruleset scope controls, previous seven real games retained. Sima Shi incomplete, not ordinary identity increment or whole-hero approval"
     }
   ]
 }
