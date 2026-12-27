@@ -7,12 +7,12 @@ import {detach,emit,pick,remove} from "../zones.ts";
 import {hand,gear,delay,table,trash,receive} from "../movement.ts";
 import {roster} from "../generated.ts";
 
-export const jinglueVersion="msgs-2211-classic",jinglueKey=jinglueVersion+"/sk-2245";
+import {jinglueVersion,jinglueRevision,jinglueKey} from "./sima-shi-identity.ts";
+export {jinglueVersion,jinglueRevision,jinglueKey} from "./sima-shi-identity.ts";
 export const jinglueIdentity="identity-pilot-1-5-"+jinglueVersion;
 export const jinglueSelfIdentity=jinglueIdentity+"-self-v2";
 export const isJinglueTrial=(id:string)=>id===jinglueIdentity||id===jinglueSelfIdentity||id===baiyiSeatRingId;
 const selfScope=(id:string)=>id===jinglueSelfIdentity||id===baiyiSeatRingId;
-export const jinglueRevision=41555;
 const skills=[jinglueKey,jinglueVersion+"/sk-2246",jinglueVersion+"/sk-2247"];
 export type JinglueMark=Readonly<{owner:number;holder:number;card:number;at:number}>;
 export type JinglueEffect={kind:"jinglue";actor:number}&(

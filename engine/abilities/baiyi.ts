@@ -3,10 +3,10 @@ import {has} from "./loadout.ts";
 import {omit} from "./jobs.ts";
 import {publicName} from "../rules.ts";
 import {emit,pick} from "../zones.ts";
-import {jinglueVersion,jinglueRevision} from "./jinglue.ts";
+import {jinglueVersion,jinglueRevision,baiyiKey} from "./sima-shi-identity.ts";
 import {baiyiSeatRingId,swapRing} from "../seat-ring.ts";
 import {tick} from "../schedule.ts";
-export const baiyiKey=jinglueVersion+"/sk-2246";
+export {baiyiKey} from "./sima-shi-identity.ts";
 export type BaiyiEffect={kind:"baiyi";actor:number;at:number;target:number}&({stage:"first"}|{stage:"second";first:number});
 
 function owner(g:Game,p:Player){
