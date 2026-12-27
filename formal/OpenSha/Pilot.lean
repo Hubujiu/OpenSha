@@ -263,9 +263,31 @@ def pangStep (s : Frame) (e : Entry) :=
           t.transfers.take paid.length == paid
     else next == 0 && !["pangPay","pangAim","pangReply"].contains t.pilot.tag
 
+-- Private plan choices do not move a card or change a public hand. They
+-- cannot be skipped, reordered, answered by the rider or silently forged.
+def mountedStep (s : Frame) (e : Entry) :=
+  let t := e.next
+  let tag := s.pilot.tag
+  let next := t.pilot.tag
+  let ma := "msgs-3521-classic"
+  let bow := "msgs-3525-classic"
+  let rider := s.generals[s.actor]? == some ma
+  let choice := s.prompt == 2 && e.action.kind == 0 && s.count == 2
+  let after := !["tiePlan","tieDefend"].contains next
+  if tag == "tieOffer" then rider && choice &&
+    (if e.action.choice == 0 then next == "tiePlan" && t.actor == s.actor && privateStep s t else after)
+  else if tag == "tiePlan" then rider && choice && next == "tieDefend" &&
+    t.actor != s.actor && privateStep s t
+  else if tag == "tieDefend" then !rider && choice && after && s.generals.contains ma
+  else if tag == "bowOffer" then
+    s.generals[s.actor]? == some bow && choice && after &&
+      (if e.action.choice == 0 then (t.transfers.filter fun m => m.src == 0 && m.dst == 2).length <= 3
+       else t.transfers.all (fun m => m.src != 0 || m.dst != 2))
+  else after
+
 def walk (s : Frame) (tickets : Tickets) : List Entry → Bool
   | [] => true
-  | e :: es => commandStep s e && pangStep s e && raidStep s e && loyaltyStep s e tickets && walk e.next (issue s e tickets) es
+  | e :: es => mountedStep s e && commandStep s e && pangStep s e && raidStep s e && loyaltyStep s e tickets && walk e.next (issue s e tickets) es
 
 def check (s : Frame) (es : List Entry) := walk s [] es
 end OpenSha.PilotReplay

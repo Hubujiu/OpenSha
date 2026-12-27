@@ -1,3 +1,4 @@
+import {startH207} from "./abilities/h207.ts";
 import {pilotPhase} from "./abilities/pilot-windows.ts";
 import {skipDraw} from "./abilities/h2/wurong.ts";
 import { returnSkill } from "./abilities/seizure.ts";
@@ -52,6 +53,7 @@ function begin(g: Game, seat: Seat, extra = false) {
   delete g.players[g.turn.seat].breaches;
   const anchor = g.turn.anchor;
   if(g.players[g.turn.seat].finalBlow)delete g.players[g.turn.seat].finalBlow;
+  startH207(g);
   delete g.loyalty;
   delete g.raid;
   g.turn = turn(seat, g.turn.number + 1, g.turn.round || 1);
@@ -284,6 +286,7 @@ function fork(g: Game): Game {
     ...(g.clashes?{clashes:[]}:{}),
     ...(g.stratagem?{stratagem:undefined}:{}),
     ...(g.disarms?{disarms:[]}:{}),
+    ...(g.h207?{h207:JSON.parse(JSON.stringify(g.h207))}:{}),
     ...(g.raid?{raid:{...g.raid}}:{}),
     ...(g.loyalty?{loyalty:{window:{...g.loyalty.window},ban:{...g.loyalty.ban,cards:g.loyalty.ban.cards.slice()},
       pending:g.loyalty.pending.map(r=>({...r,targets:r.targets.slice(),responses:r.responses.slice(),invalid:r.invalid.slice()}))}}:{}),

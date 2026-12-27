@@ -110,10 +110,12 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
     afterStrike(g,p,u);
   }
   if(g.loyalty && e.kind==="attack" && e.aim==="other")openSlash(g,u);
+  if(g.h207)u.h207Id=++g.h207.serial;
   g.stack.push({ kind: "time", point: useTimings[11], use: u });
   if (e.kind === "wine" && !u.rescuing && !u.atlasDrink) g.stack.push({kind:"closeDrink"});
   const selected=targets(g,u);
   const list=g.scenario.training ? selected.filter(t=>eligible(g,u,def(g,u),t)) : selected;
+  if(g.h207 && list.length>1)u.chosen=list.slice();
   if(g.scenario.training){
     if(list.length>1)u.chosen=list.slice();
     rememberUse(g,u,list);
@@ -278,6 +280,7 @@ export function applyCard(g: Game, u: Use) {
       const bonus = (u.bonus ?? 0) + Number(slash && weapon === "古锭刀" && !t.hand.length)
         + Number(slash && g.turn.seat === actor && g.turn.flags.includes("裸衣"));
       const strike: Effect = { kind: "attack", source: actor, target: t.seat, card, damage: e.amount + bonus,
+        ...(u.h207Id?{h207Id:u.h207Id}:{}),
         nature: u.element??e.nature, ignoreArmor: slash && weapon === "青釭剑",
         needed: (slash && (has(p,"无双") || (g.scenario.training && doubleDodge(p,t))) ? 2 : 1)+Number(!!u.empowered),
         as: u.as, materials: u.materials };

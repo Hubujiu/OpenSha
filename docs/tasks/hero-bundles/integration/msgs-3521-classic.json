@@ -1,0 +1,133 @@
+{
+  "versionKey": "msgs-3521-classic",
+  "source": "https://github.com/Hubujiu/OpenSha/blob/e52910d2c9d97b9949ca24610c671cbd10d57b5a/docs/tasks/hero-bundles/deliveries/msgs-3521.json",
+  "deliverySha256": "1522c8ab196138791714c486b3c1882bdf8bb83c539877a3633103aa0e940230",
+  "mode": "identity-pilot-1-5-msgs-3521-classic",
+  "skills": [
+    "sk-3522",
+    "sk-3523"
+  ],
+  "enabledByDefault": false,
+  "verification": {
+    "identity": "node tools/verify-h207.mjs",
+    "behavior": "nsh test tests/h207.test.ts",
+    "application": "nsh test H207.test.tsx",
+    "seeds": [
+      1
+    ],
+    "moves": 462,
+    "negative": [
+      "invalid option",
+      "forged window"
+    ],
+    "traceSha256": "cd60689e36132c6c20ef9a111e991a10a8562ca7899d03a72d2dc5d50e83360b"
+  },
+  "pending": [
+    "independent review",
+    "ranked eligibility",
+    "portrait rights",
+    "licensed clips",
+    "live playback",
+    "platform"
+  ],
+  "accepted": false,
+  "acceptance": {
+    "status": "开发中",
+    "displayName": "谋马超",
+    "version": "经典",
+    "sourceFaction": "蜀",
+    "identityFaction": "蜀",
+    "sourceModes": [
+      "身份",
+      "欢乐"
+    ],
+    "identity": "经典五人试点",
+    "ranked": "待核，不开放",
+    "report": ".nsh/ci/reports/hero-pilots/msgs-3521-classic.json",
+    "portrait": {
+      "permission": "未获授权",
+      "referenceSha256": "e07ece845c74ab6dc966622d885b97d2b79edbb1ce9039c6fa94d3c1507528c2",
+      "assetSha256": null,
+      "layers": null,
+      "cardPlacement": null,
+      "visualComparison": null
+    },
+    "skills": {
+      "sk-3522": {
+        "name": "马术",
+        "positive": "向外跨座距离减一",
+        "negative": "反向距离不变",
+        "branches": [],
+        "unobserved": [
+          "distance"
+        ]
+      },
+      "sk-3523": {
+        "name": "铁骑",
+        "positive": "双边揭策后取牌或摸二，禁闪并抑制非锁定技",
+        "negative": "拒绝不发动，谋弈失败不执行策略，跨回合恢复",
+        "branches": [
+          "blocked",
+          "draw",
+          "raid"
+        ],
+        "unobserved": []
+      }
+    },
+    "derivedSkills": "未登记，待独立复核",
+    "subtitles": [
+      {
+        "pointer": "/lines/0/subtitle",
+        "address": "hero/intro/-/base",
+        "take": 1,
+        "textSha256": "88dc4720c581d87a53feeb831426afbfab2676416152db5e6623643a6377bf06",
+        "review": "待审"
+      },
+      {
+        "pointer": "/lines/1/subtitle",
+        "address": "printed/skill/sk-3522/distance",
+        "take": 1,
+        "textSha256": "3c38a29149a879aa85e5b299ec5356298e3ae3d58648fafe8d8df158606ce060",
+        "review": "待审"
+      },
+      {
+        "pointer": "/lines/2/subtitle",
+        "address": "printed/skill/sk-3523/raid",
+        "take": 1,
+        "textSha256": "9148a9a98b85fc7716de445c7a50ea6fe28dec0b561354422887aa0776ec228e",
+        "review": "待审"
+      },
+      {
+        "pointer": "/lines/3/subtitle",
+        "address": "printed/skill/sk-3523/draw",
+        "take": 1,
+        "textSha256": "ac902011562250ceca6843db10b96f7343809996774be7099429832e3b61c7c0",
+        "review": "待审"
+      },
+      {
+        "pointer": "/lines/4/subtitle",
+        "address": "printed/skill/sk-3523/blocked",
+        "take": 1,
+        "textSha256": "8cbfcfb90aef41add6656135f97ac7d6ab08119c70e93422d2f8678d992e3bd4",
+        "review": "待审"
+      },
+      {
+        "pointer": "/lines/5/subtitle",
+        "address": "hero/death/-/base",
+        "take": 1,
+        "textSha256": "1d184fe3f9ba7d4725133a05e54ea8a7dba4bde948a9052f25328fb10c1d6d80",
+        "review": "待审"
+      },
+      {
+        "pointer": "/lines/6/subtitle",
+        "address": "hero/win/-/base",
+        "take": 1,
+        "textSha256": "6391b34da066b159816de244d45a977e6b049d0cb2a998d82fb882eba0d5e0aa",
+        "review": "待审"
+      }
+    ],
+    "recordings": [],
+    "playback": "pending",
+    "reviewer": null
+  }
+}

@@ -50,6 +50,9 @@ export function project(g: Game) {
   });
   requireRule(g.scenario.cards.length === 162, "identity deck");
   requireRule(g.winners.length === people.filter(p=>p.won).length, "winner seats");
+  const pick=q?.kind==="pick"?q.options[0]?.steps[0]:undefined;
+  const mounted=pick?.kind!=="h207"?"":pick.stage==="offer"?(g.h207?.bow?"bowOffer":"tieOffer"):
+    pick.stage==="plan"?(pick.actor===g.h207?.rider?.actor?"tiePlan":"tieDefend"):"tieLoot";
   const death=q?.kind==="pick"?q.options[0]?.steps.find(e=>e.kind==="deathChoice"):undefined;
   const result = results.findIndex(name => name === g.result);
   const count = q?.kind === "draft" ? g.draft!.pool[q.actor].length :
@@ -57,7 +60,7 @@ export function project(g: Game) {
   return {
     pilot:{
       pangCost:death?.target==null?0:death.cost+1,
-      tag:death?(death.paid?"pangReply":death.target==null?"pangPay":"pangAim"):
+      tag:mounted?mounted:death?(death.paid?"pangReply":death.target==null?"pangPay":"pangAim"):
         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="raidPay"?"raidPay":
         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="raidAim"?"raidAim":
         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="loyalty"?"loyalty":

@@ -79,6 +79,7 @@ create equipment or alter the ownership ledger of the original card. -/
 def aliasOf (s : Frame) (p : Person) (id : Nat) :=
   let raw := Deck.face id
   if p.general == "msgs-13237-classic" && p.hp == 1 && raw == "闪" then "杀"
+  else if p.general == "msgs-3525-classic" && weapon p == "" && (raw == "火杀" || raw == "雷杀") then "杀"
   else if held p id && s.book.any (·.point == "@cardName") then
     let e := Ruleset.Signal.mk "@cardName" s.actor none raw (family raw) 0 none
     let code := Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length)

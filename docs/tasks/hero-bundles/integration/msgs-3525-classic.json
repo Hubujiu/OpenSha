@@ -1,0 +1,99 @@
+{
+  "versionKey": "msgs-3525-classic",
+  "source": "https://github.com/Hubujiu/OpenSha/blob/e52910d2c9d97b9949ca24610c671cbd10d57b5a/docs/tasks/hero-bundles/deliveries/msgs-3525.json",
+  "deliverySha256": "6a5eea42717c0a703330a47296050a7648977d91067d3ee715db70a9f99e9e46",
+  "mode": "identity-pilot-1-5-msgs-3525-classic",
+  "skills": [
+    "sk-3527"
+  ],
+  "enabledByDefault": false,
+  "verification": {
+    "identity": "node tools/verify-h207.mjs",
+    "behavior": "nsh test tests/h207.test.ts",
+    "application": "nsh test H207.test.tsx",
+    "seeds": [
+      1
+    ],
+    "moves": 257,
+    "negative": [
+      "invalid option",
+      "forged window"
+    ],
+    "traceSha256": "c50e40b0fe5d0e4c6795f4ab6080fefb41eeb67c34d00b17a010b92546299849"
+  },
+  "pending": [
+    "independent review",
+    "ranked eligibility",
+    "portrait rights",
+    "licensed clips",
+    "live playback",
+    "platform"
+  ],
+  "accepted": false,
+  "acceptance": {
+    "status": "开发中",
+    "displayName": "谋黄忠",
+    "version": "经典",
+    "sourceFaction": "蜀",
+    "identityFaction": "蜀",
+    "sourceModes": [
+      "身份"
+    ],
+    "identity": "经典五人试点",
+    "ranked": "待核，不开放",
+    "report": ".nsh/ci/reports/hero-pilots/msgs-3525-classic.json",
+    "portrait": {
+      "permission": "未获授权",
+      "referenceSha256": "0ed7d13eebb7f41e949abe062c1c513a25e7c623096ffb3074bfe0cff493b426",
+      "assetSha256": null,
+      "layers": null,
+      "cardPlacement": null,
+      "visualComparison": null
+    },
+    "skills": {
+      "sk-3527": {
+        "name": "烈弓",
+        "positive": "两种花色亮一张，可用未记花色转闪，杀结算后清空",
+        "negative": "取消不清，所记花色闪被拒",
+        "branches": [
+          "reveal"
+        ],
+        "unobserved": []
+      }
+    },
+    "derivedSkills": "未登记，待独立复核",
+    "subtitles": [
+      {
+        "pointer": "/lines/0/subtitle",
+        "address": "hero/intro/-/base",
+        "take": 1,
+        "textSha256": "65ee0ca486a00431c61483ea7cb18099e7995dfea2ba2f79b4d8fab6373918dd",
+        "review": "待审"
+      },
+      {
+        "pointer": "/lines/1/subtitle",
+        "address": "printed/skill/sk-3527/reveal",
+        "take": 1,
+        "textSha256": "4865c60454c369e5e0d2890fcb6e29930d407d82d4eaa9534b9c2d5f588c2b53",
+        "review": "待审"
+      },
+      {
+        "pointer": "/lines/2/subtitle",
+        "address": "hero/death/-/base",
+        "take": 1,
+        "textSha256": "75548c91f2db6c2cd483205306999d71738d9e33cdb38b8d6fe01a7a3b8e6321",
+        "review": "待审"
+      },
+      {
+        "pointer": "/lines/3/subtitle",
+        "address": "hero/win/-/base",
+        "take": 1,
+        "textSha256": "30552336fc6c3b6b46da2f4ddd1f370b2671095e25f303ae65b5e399ea696a6d",
+        "review": "待审"
+      }
+    ],
+    "recordings": [],
+    "playback": "pending",
+    "reviewer": null
+  }
+}
