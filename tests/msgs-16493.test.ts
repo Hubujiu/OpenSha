@@ -1,0 +1,105 @@
+import {test,expect} from "nsh/test";
+import {bench} from "./lab.ts";
+import {equip,take} from "./position.ts";
+import type {DamageEffect,Game} from "../engine/model.ts";
+import {emit} from "../engine/zones.ts";
+import {answerRaid,awe,endRaidTurn,mayUseHand,nextRaid,onRevealed,raidState,startRaid,yuanLuBu} from "../engine/abilities/msgs-16493.ts";
+
+function setup(){
+  const g=bench(["张飞","赵云","吕布"],[[],["桃","桃","闪"],["杀"]]);
+  g.prompt=null;
+  const s=raidState(g,yuanLuBu.versionKey,0);
+  return {g,s};
+}
+const phase=(g:Game)=>emit(g,{type:"phase",actor:0,phase:"play"});
+test("[msgs-16493-classic-sk-16518] 掠阵 timing, cancel and stale replay",()=>{
+  const {g,s}=setup();
+  emit(g,{type:"draw",actor:0,amount:1});
+  expect(startRaid(g,s,g.sequence,true)).toBe(false);
+  phase(g);
+  expect(startRaid(g,{...s,versionKey:"msgs-13955-classic"},g.sequence,true)).toBe(false);
+  const events=JSON.stringify(g.events);
+  expect(startRaid(g,s,g.sequence,false)).toBe(false);
+  expect(startRaid(g,s,g.sequence,true)).toBe(false);
+  expect(JSON.stringify(g.events)).toBe(events);
+  phase(g);
+  expect(startRaid(g,s,g.sequence,true)).toBe(true);
+  const seq=g.sequence,[id]=g.players[1].hand,before=JSON.stringify([g,s]);
+  expect(answerRaid(g,s,seq,2,null)).toBe(undefined);
+  expect(answerRaid(g,s,seq-1,1,[id])).toBe(undefined);
+  expect(answerRaid(g,s,seq,1,[g.players[2].hand[0]])).toBe(undefined);
+  expect(answerRaid(g,s,seq,1,[id,id])).toBe(undefined);
+  expect(JSON.stringify([g,s])).toBe(before);
+  expect(nextRaid(g,s)).toEqual({seat:1,count:1,show:true,slash:true});
+  const [copy,state]=JSON.parse(before);
+  for(const [x,y] of [[g,s],[copy,state]]){
+    expect(answerRaid(x,y,seq,1,[id])).toBe("show");
+    expect(answerRaid(x,y,seq,1,[id])).toBe(undefined);
+    expect(x.players[1].hand.length).toBe(3);
+    expect(nextRaid(x,y)?.seat).toBe(2);
+    x.turn.attacks=3;
+    expect(answerRaid(x,y,x.sequence,2,null)).toBe("slash");
+    expect(x.turn.attacks).toBe(3);
+    expect(x.resolving.length).toBe(0);
+    expect(nextRaid(x,y)).toBe(undefined);
+  }
+  expect(JSON.stringify([g,s])).toBe(JSON.stringify([copy,state]));
+});
+test("[msgs-16493-classic-sk-16518] 掠阵 per-seat escalating exact reveal across turns",()=>{
+  const {g,s}=setup();
+  phase(g);startRaid(g,s,g.sequence,true);
+  const [a,b]=g.players[1].hand;
+  answerRaid(g,s,g.sequence,1,[a]);
+  answerRaid(g,s,g.sequence,2,g.players[2].hand);
+  endRaidTurn(s);
+  g.turn.number++;
+  phase(g);startRaid(g,s,g.sequence,true);
+  expect(nextRaid(g,s)?.count).toBe(2);
+  expect(answerRaid(g,s,g.sequence,1,[a,a])).toBe(undefined);
+  expect(answerRaid(g,s,g.sequence,1,[a])).toBe(undefined);
+  expect(answerRaid(g,s,g.sequence,1,[a,b])).toBe("show");
+  expect(nextRaid(g,s)).toEqual({seat:2,count:2,show:false,slash:true});
+  expect(s.shown).toEqual([0,2,1]);
+  g.turn.phase="end";
+  expect(answerRaid(g,s,g.sequence,2,null)).toBe(undefined);
+  expect(nextRaid(g,s)).toBe(undefined);
+});
+test("[msgs-16493-classic-sk-16519] 横威 gift shows one hand only, decline increases damage",()=>{
+  const {g,s}=setup(),seq=g.sequence;
+  const hit:DamageEffect={kind:"damage",damage:1,source:0,target:1,nature:"normal",spread:false};
+  equip(g,1,"八卦阵");
+  const [id,secret]=g.players[1].hand;
+  const saved=JSON.stringify(g);
+  expect(awe(g,s,seq,hit,1,g.players[1].equipment.armor!)).toBe(undefined);
+  expect(awe(g,s,seq-1,hit,1,id)).toBe(undefined);
+  expect(awe(g,s,seq,{...hit,target:0},0,null)).toBe(undefined);
+  expect(awe(g,s,seq,hit,2,null)).toBe(undefined);
+  expect(JSON.stringify(g)).toBe(saved);
+  expect(awe(g,s,seq,hit,1,id)).toBe("give");
+  expect(hit.damage).toBe(1);
+  expect(g.players[0].hand).toEqual([id]);
+  expect(g.players[1].hand.includes(id)).toBe(false);
+  expect(g.events.filter(e=>e.seq>seq && e.type==="reveal").length).toBe(1);
+  expect(g.events.some(e=>e.seq>seq && "card" in e && e.card===secret)).toBe(false);
+  expect(mayUseHand(g,s,1,[secret])).toBe(false);
+  expect(awe(g,s,g.sequence,hit,1,null)).toBe("damage");
+  expect(hit.damage).toBe(2);
+});
+test("[msgs-16493-classic-sk-16519] 横威 all reveal sources, both colors, hand only, expiry",()=>{
+  const {g,s}=setup(),[a,b]=g.players[1].hand;
+  const black=take(g,"杀","♠");
+  g.players[1].hand.push(black);
+  equip(g,1,"八卦阵");
+  onRevealed(g,s,1,[a]);
+  expect(mayUseHand(g,s,1,[black])).toBe(true);
+  expect(mayUseHand(g,s,1,[b])).toBe(false);
+  onRevealed(g,s,1,[black]);
+  expect(mayUseHand(g,s,1,[black])).toBe(false);
+  expect(mayUseHand(g,s,1,[g.players[1].equipment.armor!])).toBe(true);
+  expect(mayUseHand(g,s,2,g.players[2].hand)).toBe(true);
+  g.turn.number++;
+  expect(mayUseHand(g,s,1,[b])).toBe(true);
+  endRaidTurn(s);g.turn.seat=2;
+  onRevealed(g,s,1,[a]);
+  expect(s.locks).toBe(undefined);
+});
