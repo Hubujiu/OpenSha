@@ -363,6 +363,11 @@ export interface Game {
   huomoEffects?:import("./abilities/h4c-zhong-huomo-active.ts").HuomoEffect[];
   huomoResolved?:number;
   zhongHurt?:readonly number[];
+  zhongDamage?:import("./abilities/h4c-zhong-zuoding.ts").ZhongDamage[];
+  zhongSources?:import("./abilities/h4c-zhong-zuoding.ts").ZhongSource[];
+  zhongQueued?:import("./abilities/h4c-zhong-zuoding.ts").ZhongSource[];
+  zhongConsumed?:import("./abilities/h4c-zhong-zuoding.ts").ZhongSource[];
+  zhongOffer?:import("./abilities/h4c-zhong-zuoding.ts").ZhongOffer;
   zhongChecked?:import("./abilities/h4c-zhong-zuoding.ts").ZhongChecked[];
   zhongJournal?:import("./abilities/h4c-zhong-zuoding.ts").ZhongJournal[];
   chenDing?:import("./abilities/chen-judge-ledger.ts").ChenDingState;

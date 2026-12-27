@@ -87,6 +87,9 @@ export function project(g: Game) {
   return {
     qing:qingView(g),
     pilot:{
+      zhongHurt:g.turn.phase==="play"?g.zhongHurt??[]:[],zhongDamage:g.zhongDamage??[],
+      zhongSources:g.zhongSources??[],zhongQueued:g.zhongQueued??[],zhongConsumed:g.zhongConsumed??[],
+      zhongOffer:g.zhongOffer?[g.zhongOffer]:[],zhongChecked:g.zhongChecked??[],zhongJournal:g.zhongJournal??[],
       huomoDemand:q&&g.players[q.actor]?.general?.versionKey==="msgs-2593-classic"?(q.kind==="play"?1:q.kind==="evade"?2:q.kind==="borrow"?3:q.kind==="rescue"?4:0):0,
       huomoTarget:q&&g.players[q.actor]?.general?.versionKey==="msgs-2593-classic"?(q.kind==="evade"?q.actor+1:q.kind==="rescue"||q.kind==="borrow"?q.target+1:0):0,
       huomoNeed:q?.kind==="evade"&&g.players[q.actor]?.general?.versionKey==="msgs-2593-classic"?(q.attack.needed??1):0,
