@@ -1,0 +1,637 @@
+{
+  "candidate": "37d55f0b4b724842de7cc3ca3f6b45c88c064665",
+  "tree": "986936a8e91f476760f33d95288b870ab3828ba4",
+  "push": "e615021833310b65683f56b8489b5e7f3c7c9688",
+  "run": 52180912580,
+  "job": 161357899813,
+  "conclusion": "failed, legitimate delayed scope held explicitly",
+  "zuodingCompleted": {
+    "counts": {
+      "games": 16,
+      "steps": 3502,
+      "queued": 140,
+      "checked": 140,
+      "offered": 134,
+      "blocked": 6,
+      "accepted": 102,
+      "declined": 32,
+      "draw1": 102,
+      "draw0": 0,
+      "restores": 134,
+      "hostReject": 268,
+      "damage": 307,
+      "crossPhaseDamage": 1,
+      "playDamage": 306,
+      "otherDamage": 1,
+      "multiTarget": 9,
+      "bothSafe": 129,
+      "ownerSafeTargetHurt": 6,
+      "ownerHurtTargetSafe": 23,
+      "bothHurt": 9,
+      "distinctBothHurt": 2,
+      "checkedBeforeDamage": 0,
+      "checkedBeforeHealth": 0,
+      "playEntryDamage": 0,
+      "delayedCheck": 0
+    },
+    "rows": [
+      {
+        "seed": 1,
+        "steps": 204,
+        "used": 13
+      },
+      {
+        "seed": 2,
+        "steps": 230,
+        "used": 23
+      },
+      {
+        "seed": 6,
+        "steps": 330,
+        "used": 7
+      },
+      {
+        "seed": 8,
+        "steps": 129,
+        "used": 7
+      },
+      {
+        "seed": 9,
+        "steps": 205,
+        "used": 4
+      },
+      {
+        "seed": 10,
+        "steps": 196,
+        "used": 7
+      },
+      {
+        "seed": 11,
+        "steps": 152,
+        "used": 7
+      },
+      {
+        "seed": 12,
+        "steps": 251,
+        "used": 6
+      },
+      {
+        "seed": 13,
+        "steps": 309,
+        "used": 9
+      },
+      {
+        "seed": 14,
+        "steps": 220,
+        "used": 11
+      },
+      {
+        "seed": 17,
+        "steps": 215,
+        "used": 4
+      },
+      {
+        "seed": 18,
+        "steps": 186,
+        "used": 13
+      },
+      {
+        "seed": 20,
+        "steps": 142,
+        "used": 2
+      },
+      {
+        "seed": 24,
+        "steps": 282,
+        "used": 2
+      },
+      {
+        "seed": 25,
+        "steps": 209,
+        "used": 14
+      },
+      {
+        "seed": 28,
+        "steps": 242,
+        "used": 5
+      }
+    ],
+    "samples": {
+      "distinctBothHurt": {
+        "seed": 8,
+        "sourceSeq": 98,
+        "owner": 1,
+        "target": 0,
+        "hurt": [
+          1,
+          0
+        ],
+        "eligible": []
+      },
+      "crossPhase": {
+        "seed": 28,
+        "revision": 40,
+        "oldPhase": 1,
+        "newPhase": 2,
+        "oldTurn": 7,
+        "newTurn": 7,
+        "damage": [
+          {
+            "target": 1,
+            "index": 0,
+            "amount": 3,
+            "turn": 7,
+            "phase": 1,
+            "at": 0
+          }
+        ],
+        "ticks": [
+          {
+            "kind": 2,
+            "value": 2
+          }
+        ]
+      }
+    },
+    "unavailable": [
+      15,
+      16,
+      19,
+      21,
+      22,
+      23,
+      26,
+      27
+    ],
+    "negative": [
+      "forged-marker",
+      "missing-damage",
+      "forged-damage-amount",
+      "forged-damage-tick",
+      "forged-hurt",
+      "omit-entire-opportunity",
+      "wrong-source-card",
+      "wrong-source-token",
+      "wrong-source-owner",
+      "missing-source",
+      "checked-hurt",
+      "checked-vitals",
+      "checked-eligible",
+      "missing-choice",
+      "wrong-draw-target",
+      "wrong-draw-amount",
+      "missing-source-marker",
+      "wrong-journal-token",
+      "multi-target-omission",
+      "hold-play-entry-damage",
+      "hold-delayed-check",
+      "hold-precheck-health",
+      "hold-noncanonical-source",
+      "hold-retired-unchecked"
+    ],
+    "scopeHoldNegatives": [
+      {
+        "label": "hold-play-entry-damage",
+        "hold": 1
+      },
+      {
+        "label": "hold-delayed-check",
+        "hold": 2
+      },
+      {
+        "label": "hold-precheck-health",
+        "hold": 3
+      },
+      {
+        "label": "hold-noncanonical-source",
+        "hold": 4
+      },
+      {
+        "label": "hold-retired-unchecked",
+        "hold": 5
+      }
+    ],
+    "actualPairs": 3502,
+    "missing": [
+      "draw0"
+    ],
+    "lean": "not-run",
+    "scope": "actual TS narrow source/phase/damage/choice observer gate; not formal registration"
+  },
+  "activeCompleted": {
+    "counts": {
+      "games": 2,
+      "steps": 386,
+      "used": 12,
+      "peach": 2,
+      "wine": 6,
+      "slash": 4,
+      "healEffects": 2,
+      "wineEffects": 6,
+      "healAmount": 2,
+      "wineBoost": 4,
+      "allThreeTurn": 1,
+      "twoNamesTurn": 4,
+      "repeatPeachReject": 1,
+      "wineQuota": 6,
+      "topExit": 11,
+      "restores": 12,
+      "negative": 37,
+      "closed": 12,
+      "normal": 2,
+      "fire": 1,
+      "thunder": 1,
+      "damage": 4,
+      "potentialNested": 0
+    },
+    "samples": {
+      "酒": {
+        "seed": 1,
+        "receipt": {
+          "actor": 0,
+          "target": 0,
+          "cost": 149,
+          "name": "酒",
+          "mode": "active",
+          "need": 0,
+          "turn": 1,
+          "token": 5,
+          "src": 3
+        },
+        "payment": {
+          "id": 149,
+          "src": 3,
+          "dst": 0,
+          "bottom": false
+        },
+        "virtual": {
+          "type": "virtualPlay",
+          "actor": 0,
+          "name": "酒",
+          "target": 0,
+          "sourceId": "msgs-2593-classic/sk-2658",
+          "seq": 18,
+          "turn": 1
+        }
+      },
+      "wineEffect": {
+        "seed": 1,
+        "receipt": {
+          "actor": 0,
+          "target": 0,
+          "cost": 149,
+          "name": "酒",
+          "mode": "active",
+          "need": 0,
+          "turn": 1,
+          "token": 5,
+          "src": 3
+        },
+        "effect": {
+          "token": 5,
+          "actor": 0,
+          "target": 0,
+          "kind": "wine",
+          "amount": 1,
+          "index": 1
+        },
+        "modes": [
+          0,
+          5
+        ]
+      },
+      "twoNames": {
+        "seed": 1,
+        "turn": 1,
+        "actor": 0,
+        "names": [
+          "酒",
+          "杀"
+        ]
+      },
+      "wineBoost": {
+        "seed": 1,
+        "turn": 1,
+        "slash": {
+          "actor": 0,
+          "target": 1,
+          "cost": 123,
+          "name": "杀",
+          "mode": "active",
+          "need": 0,
+          "turn": 1,
+          "token": 6,
+          "src": 3
+        },
+        "bonus": 1
+      },
+      "杀": {
+        "seed": 1,
+        "receipt": {
+          "actor": 0,
+          "target": 1,
+          "cost": 123,
+          "name": "杀",
+          "mode": "active",
+          "need": 0,
+          "turn": 1,
+          "token": 6,
+          "src": 3
+        },
+        "payment": {
+          "id": 123,
+          "src": 3,
+          "dst": 0,
+          "bottom": false
+        },
+        "virtual": {
+          "type": "virtualPlay",
+          "actor": 0,
+          "name": "杀",
+          "target": 1,
+          "sourceId": "msgs-2593-classic/sk-2658",
+          "seq": 20,
+          "turn": 1
+        }
+      },
+      "damage": {
+        "seed": 1,
+        "receipt": {
+          "actor": 0,
+          "target": 1,
+          "cost": 123,
+          "name": "杀",
+          "mode": "active",
+          "need": 0,
+          "turn": 1,
+          "token": 6,
+          "src": 3
+        },
+        "hit": {
+          "token": 6,
+          "source": 0,
+          "target": 1,
+          "amount": 2,
+          "index": 0
+        }
+      },
+      "topExit": {
+        "seed": 1,
+        "token": 6,
+        "move": {
+          "id": 123,
+          "src": 0,
+          "dst": 2,
+          "bottom": false
+        }
+      },
+      "桃": {
+        "seed": 1,
+        "receipt": {
+          "actor": 0,
+          "target": 0,
+          "cost": 135,
+          "name": "桃",
+          "mode": "active",
+          "need": 0,
+          "turn": 6,
+          "token": 59,
+          "src": 3
+        },
+        "payment": {
+          "id": 135,
+          "src": 3,
+          "dst": 0,
+          "bottom": false
+        },
+        "virtual": {
+          "type": "virtualPlay",
+          "actor": 0,
+          "name": "桃",
+          "target": 0,
+          "sourceId": "msgs-2593-classic/sk-2658",
+          "seq": 131,
+          "turn": 6
+        }
+      },
+      "heal": {
+        "seed": 1,
+        "receipt": {
+          "actor": 0,
+          "target": 0,
+          "cost": 135,
+          "name": "桃",
+          "mode": "active",
+          "need": 0,
+          "turn": 6,
+          "token": 59,
+          "src": 3
+        },
+        "effect": {
+          "token": 59,
+          "actor": 0,
+          "target": 0,
+          "kind": "heal",
+          "amount": 1,
+          "index": 0
+        }
+      },
+      "repeatPeach": {
+        "seed": 1,
+        "turn": 6,
+        "actor": 0
+      },
+      "allThree": {
+        "seed": 1,
+        "turn": 6,
+        "actor": 0,
+        "names": [
+          "桃",
+          "酒",
+          "杀"
+        ]
+      }
+    },
+    "rows": [
+      {
+        "seed": 1,
+        "steps": 225,
+        "used": 6
+      },
+      {
+        "seed": 2,
+        "steps": 161,
+        "used": 6
+      }
+    ],
+    "unavailable": [],
+    "missing": [],
+    "scope": "actual active Huomo only; counterfactual nested discovery never submitted; no whole hero acceptance",
+    "nested": [],
+    "lean": "not-run"
+  },
+  "traces": [
+    {
+      "seed": 1,
+      "path": "huomo-active/active-1.ndjson",
+      "steps": 225,
+      "used": 6,
+      "raw": "484bff4645bbb4fd5c0a1e58d05fce5e6db8f1dd1753c4684c449993f2af7900",
+      "save": "466d9c0411a9fab23fff56a7811cb27fcf98a01e102a643194a29cf4ed3e1686"
+    },
+    {
+      "seed": 2,
+      "path": "huomo-active/active-2.ndjson",
+      "steps": 161,
+      "used": 6,
+      "raw": "005575bed1901a4358c4a0dfc48de1dd644018db423dbe84a8b65f70b3df0d94",
+      "save": "03b1083b285370d3c4f7f84730dd4c2d85b5561db02b3257f6b79ac345bc9a72"
+    },
+    {
+      "seed": 1,
+      "path": "huomo-response/response-1.ndjson",
+      "steps": 141,
+      "used": 4,
+      "raw": "7fc580b656f97051955bd461744cef4302b53b1e70880844d57c177217367436",
+      "save": "268ee7e414d56943733bc18243b8884561572699e21e10d6a96694b30c8c6bdf"
+    },
+    {
+      "seed": 2,
+      "path": "huomo-response/response-2.ndjson",
+      "steps": 206,
+      "used": 3,
+      "raw": "157858995c4bf6139933264a7177ee49ecc4c74c61720883755ddb24cb5f5494",
+      "save": "490bddf96850db7a0ca74a5ade0de216bed907305717e1976d8caadab3cc28ab"
+    },
+    {
+      "seed": 6,
+      "path": "huomo-response/response-6.ndjson",
+      "steps": 245,
+      "used": 1,
+      "raw": "7d23fcb6440a899e2afd3b9e09c3ed831c3963c2285d4bde660d1ffc241b7e1a",
+      "save": "5c0eee0839ad9c36e227636b877644451bd2837946b824e1244506564c80b515"
+    },
+    {
+      "seed": 8,
+      "path": "huomo-response/response-8.ndjson",
+      "steps": 92,
+      "used": 2,
+      "raw": "9f77e88278519d7c84c712a3219c55f80f3cfa318864eee083779b7930bfc231",
+      "save": "ab3179ea5f6963d5c19233ef0fe56c4f889df9a0e6c545e23f9e69fb935b2ab0"
+    },
+    {
+      "seed": 9,
+      "path": "huomo-response/response-9.ndjson",
+      "steps": 358,
+      "used": 3,
+      "raw": "d4f65252eab070da6845ce20b363b1755ff174449f7b645927e0d7b312735e81",
+      "save": "d606cbb53b7b90364bc0710d02e93fd9b1e8a8d07a421bfb0430ee2d2a8cc5be"
+    },
+    {
+      "seed": 10,
+      "path": "huomo-response/response-10.ndjson",
+      "steps": 132,
+      "used": 3,
+      "raw": "79b7549baab7a8048ca34dd6912d68272a792dad7d80e5ad6f957d4829807ba6",
+      "save": "dd02924313c57001e326f99f5df633276bd15fb5031bc4f565ea57380fccca02"
+    },
+    {
+      "seed": 11,
+      "path": "huomo-response/response-11.ndjson",
+      "steps": 213,
+      "used": 4,
+      "raw": "0a9952b0469095408bc7ca5f0dc3c48fbe0287014791bae7f17141352b1cc139",
+      "save": "c5301eee51c5ce6fa02e90c0facc9de56748c491042c24eeb59207115c0ae409"
+    },
+    {
+      "seed": 12,
+      "path": "huomo-response/response-12.ndjson",
+      "steps": 221,
+      "used": 1,
+      "raw": "deb58805b3e71c9bed74a57c59317e62b7389b44726a497fd5a0143f3dbac87d",
+      "save": "9039c6094e187db0e9712a1b202a3651345aecb780fcf4bb4fd2af1954d12fa5"
+    },
+    {
+      "seed": 13,
+      "path": "huomo-response/response-13.ndjson",
+      "steps": 292,
+      "used": 5,
+      "raw": "2a28ecf764493ec886f4c484c71215e27abaa6cf45796a24730976871109aab9",
+      "save": "f6691aba99cf43ce9a3d2d5b84f4cfc0ea4024c1c6501eadce5605e3f94bc180"
+    },
+    {
+      "seed": 14,
+      "path": "huomo-response/response-14.ndjson",
+      "steps": 380,
+      "used": 3,
+      "raw": "3e3b2de6e5761334de68374d96f3c47646b56dee30495c3414e3c677d1749953",
+      "save": "29db4e154a0b895dbffd9b86d91fd31b1b0c7b2d1344c2ec6b81a655a8182ddc"
+    },
+    {
+      "seed": 17,
+      "path": "huomo-response/response-17.ndjson",
+      "steps": 123,
+      "used": 0,
+      "raw": "3ed71ccc73bb368c57c15b7af870d20d1a5f53876e408b7f07b349dc3245308d",
+      "save": "032fb9ac3afdcac511f1a5992a1fead045e389160ab088efa3c43c282c544765"
+    },
+    {
+      "seed": 18,
+      "path": "huomo-response/response-18.ndjson",
+      "steps": 205,
+      "used": 3,
+      "raw": "842154e3d2812dec09671280c43f781373c5d54c48792cad60349c37069b2ad0",
+      "save": "0d627c57788376db0c266f412939a1948ad4fdaa9a607242689ff97b4a68ee00"
+    },
+    {
+      "seed": 20,
+      "path": "huomo-response/response-20.ndjson",
+      "steps": 162,
+      "used": 2,
+      "raw": "03e1a1cdcb738de2b48b442ce18a84aee793450d0742a4f154fa59d7d8834049",
+      "save": "512e14d2b21256e8b2d01ef7dd549cb5f4cf70a3fadb79be6e3f5661b1f402d1"
+    },
+    {
+      "seed": 24,
+      "path": "huomo-response/response-24.ndjson",
+      "steps": 254,
+      "used": 3,
+      "raw": "0056eaf3467f6712158180c28ce839c8534b3ab0558d697cfba6613ec9fdc11f",
+      "save": "11fd50ab74c4d9711869e34638b3095cff89919acf040cc0e1e7cc9824248723"
+    },
+    {
+      "seed": 25,
+      "path": "huomo-response/response-25.ndjson",
+      "steps": 168,
+      "used": 2,
+      "raw": "dafffc9a553202aa58a23be89ff0181e35490a021e00ee803ccc72d681a6743f",
+      "save": "3c37eec90c498f31903d6fdadf057f59d5f9aa644a2542263488fac1155da87c"
+    },
+    {
+      "seed": 28,
+      "path": "huomo-response/response-28.ndjson",
+      "steps": 110,
+      "used": 0,
+      "raw": "5585b12bb3df566d08deaad4a1d96d18cf0e319a39ec8bd0d1265822b5fe8e28",
+      "save": "df8d3bee199c3738529af3bf40706378736ebd5c0fc1102594eed83159915a71"
+    }
+  ],
+  "failedResponse": {
+    "seed": 29,
+    "revision": 18,
+    "action": {
+      "name": "",
+      "stamp": 18,
+      "actor": 2,
+      "kind": 0,
+      "choice": 0,
+      "costs": [],
+      "targets": []
+    },
+    "prompt": "pick",
+    "error": "Error: Identity kernel rejected Zuoding interaction hold 2 (unproved legal-interaction class)"
+  },
+  "lean": "not-run",
+  "scope": "No full integrated acceptance. Previously proved separate trials remain distinct; investigate actual delayed source instead of disabling gate",
+  "wholeHero": false
+}
