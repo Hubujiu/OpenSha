@@ -327,3 +327,13 @@ run_cmd do
 #print axioms OpenSha.Usage.cancelled_drink
 #print axioms OpenSha.Ruleset.Portable.order_wire
 #print axioms OpenSha.Ruleset.Portable.clamp_wire
+#print axioms OpenSha.PhysicalOverlay.grant_source
+#print axioms OpenSha.PhysicalOverlay.grant_exact
+#print axioms OpenSha.PhysicalOverlay.grant_other
+#print axioms OpenSha.PhysicalOverlay.duplicate_blocked
+#print axioms OpenSha.PhysicalOverlay.stale_blocked
+#print axioms OpenSha.PhysicalOverlay.wrong_copy_blocked
+#print axioms OpenSha.PhysicalOverlay.old_exact
+#print axioms OpenSha.PhysicalOverlay.exact_effect
+#print axioms OpenSha.PhysicalOverlay.paid_no_range
+#print axioms OpenSha.PhysicalOverlay.transfer_reach

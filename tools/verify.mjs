@@ -361,3 +361,4 @@ const {verifyTrials}=await import("./verify-trials.mjs");
 verifyTrials(runner,work);
 const {verifySelections}=await import("./verify-selections.mjs");
 verifySelections(runner,work);
+execFileSync(process.execPath,["--experimental-strip-types","tools/verify-physical-overlay.mjs","--lean"],{cwd:root,stdio:"inherit"});
