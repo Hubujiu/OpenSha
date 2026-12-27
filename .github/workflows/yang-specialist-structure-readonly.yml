@@ -1,0 +1,57 @@
+name: OpenSha exact Yang cumulative specialist structure
+on:
+  push:
+    branches: ['dot/hero-i49-yang-specialist-preflight']
+    paths: ['tools/hero-roster-preflight/**', '.github/workflows/yang-specialist-structure-readonly.yml']
+permissions:
+  contents: read
+jobs:
+  structure-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Verify historical failed and corrected registry
+        shell: bash
+        run: |
+          set -euo pipefail
+          for pin in 803e829eca6afa61c1c884edd52223120c4918b4 f299dfdbe0c83a69130da26a17a61fcd911f805d da12554669dce4f44ea4fdb02e1fa0578bb57523 340148bf43dbdfbfe8a0a1863ba40377d64c230f e61971b2f9ba575e09d971c6bdd44d76e89e6a6b 173d257778f57f9a4d3a4833e645c5c0071be028 cdd78a395da031a33bc16707a8542b3d50db311e 111ab29c1c29c81fd7dca59c2502c69ce8ae6bb5 65f039742f8de9929302607dd711c85a4a1025d7 ed33f9a02985b8fd9f8f367cba17908419ca9a66 0051be7c7342ab0c98e7828a51e6d1b7b0715f54 66483afd53f14998693e4fb0d88c675da39413c7 256b495a24452823b34425c40dd9498a6971a438 a21ac40060d658e16c573fac8dbe2fbb87ddd7c7 51d3e6624b331b6d195935b35f23657c9b4cf69e 6e3cedd64b03d1ba3bad9a8e7b3745129b1af497 994fb02d913a9f14b6fe6f8130e1e48f2869d825 7d7ce5ec70cdca6965483884561af4c497315644 ad2973ec65599c090bb640106e14902f00954832 0181c96fb4f4b11a1cd6178640eee6fcfc5020d0 31ab24bdf821793fc44c4b56759669fdca729547 adb259cad0152a38bf77e97a70cbc09d2fedfb6d fd7d2d8ff81d701c755bd58e03bc3ab259c75bdc 1235e4b77ed5e6e00ac79dea56c1b2a819514802 d402982bb66b9133431ba7695b9c722c5a3695cf 5086acffe98bb6edad2fccadf118ae2891bb31e0 98edd6f4d820a1aa813a13090bef0bbd7796607a 01229a0421d90ab6577651320ec096327f5566b9 11cdad8eb20047ffc0cd37e9e69ffdc3f0834ed0 a566da41e10ad60bc79214d95f7bac5d953d363f 38994ad9eeb2adb6474df4bfae62e5bcb0f20364 710dd491d56121a12bd82c2e7236b0eb419fc2e2; do
+            if ! git cat-file -e "$pin^{commit}"; then git fetch --no-tags origin "$pin"; fi
+            git cat-file -e "$pin^{commit}"
+          done
+          node --test tools/hero-roster-preflight/index.test.mjs tools/hero-roster-preflight/manifest.test.mjs
+          node tools/hero-roster-preflight/index.mjs --head 340148bf43dbdfbfe8a0a1863ba40377d64c230f --checkout e61971b2f9ba575e09d971c6bdd44d76e89e6a6b --scope mou-ren
+          node tools/hero-roster-preflight/index.mjs --head 173d257778f57f9a4d3a4833e645c5c0071be028 --checkout 173d257778f57f9a4d3a4833e645c5c0071be028 --scope i37-zhen
+          node tools/hero-roster-preflight/index.mjs --head 111ab29c1c29c81fd7dca59c2502c69ce8ae6bb5 --checkout 111ab29c1c29c81fd7dca59c2502c69ce8ae6bb5 --scope i37-zhen-chun
+          node tools/hero-roster-preflight/manifest.mjs --manifest tools/hero-roster-preflight/manifests/i37-zhen-chun.json --manifest-sha cb736bab8f76962f2f6ff6fad3badf499fe8af6e5215edd35145ca8446bad4bc --head 111ab29c1c29c81fd7dca59c2502c69ce8ae6bb5 --checkout 111ab29c1c29c81fd7dca59c2502c69ce8ae6bb5
+          node tools/hero-roster-preflight/manifest.mjs --manifest tools/hero-roster-preflight/manifests/i39-hao.json --manifest-sha ea6a6d19b000484d0b44148ec0f8c7dbc2bb1399e920fbab58848f629613c3a8 --head ed33f9a02985b8fd9f8f367cba17908419ca9a66 --checkout ed33f9a02985b8fd9f8f367cba17908419ca9a66
+          node tools/hero-roster-preflight/manifest.mjs --manifest tools/hero-roster-preflight/manifests/i40-mou-xia.json --manifest-sha b669e5c5215faed03bd2c2d0593516eeba0b2e52d4770479cad81962279d4cd7 --head 66483afd53f14998693e4fb0d88c675da39413c7 --checkout 66483afd53f14998693e4fb0d88c675da39413c7
+          node tools/hero-roster-preflight/manifest.mjs --manifest tools/hero-roster-preflight/manifests/i40-mou-xia-typecheck-fix.json --manifest-sha e59a7b870a4ae0a9cf25b474044630f3c6b3ef041acea89d9090d04dc143e65f --head a21ac40060d658e16c573fac8dbe2fbb87ddd7c7 --checkout a21ac40060d658e16c573fac8dbe2fbb87ddd7c7
+          node tools/hero-roster-preflight/manifest.mjs --manifest tools/hero-roster-preflight/manifests/i41-guo-cao-man.json --manifest-sha aafbbf02bfa4a4c62f9c25e1be3baf6cc5e256be3156fc2a8f696b142597c354 --head 51d3e6624b331b6d195935b35f23657c9b4cf69e --checkout 51d3e6624b331b6d195935b35f23657c9b4cf69e
+          node tools/hero-roster-preflight/manifest.mjs --manifest tools/hero-roster-preflight/manifests/i44-cao-xiu-lou.json --manifest-sha 797573846dfe31c50dc841ab695a63836c77cd89b527f8a5236b2eb0f8be01dd --head 994fb02d913a9f14b6fe6f8130e1e48f2869d825 --checkout 994fb02d913a9f14b6fe6f8130e1e48f2869d825
+          node tools/hero-roster-preflight/manifest.mjs --manifest tools/hero-roster-preflight/manifests/i44-cao-xiu-lou-wire-fix.json --manifest-sha a4f25549693095f4c4fb7cf619e2304a293a495a9012974976e5b2e31e863373 --head 0181c96fb4f4b11a1cd6178640eee6fcfc5020d0 --checkout 0181c96fb4f4b11a1cd6178640eee6fcfc5020d0
+          node tools/hero-roster-preflight/manifest.mjs --manifest tools/hero-roster-preflight/manifests/i46-han-fixture-fix.json --manifest-sha 3d68003d665d9e9d991bcf0c120c9b1aa28516edd3b5abc41af23dc623dbc339 --head fd7d2d8ff81d701c755bd58e03bc3ab259c75bdc --checkout fd7d2d8ff81d701c755bd58e03bc3ab259c75bdc
+          node tools/hero-roster-preflight/manifest.mjs --manifest tools/hero-roster-preflight/manifests/i47-sun-liu.json --manifest-sha 3c8ec4fcca8f195beee133793357934fa80461f07081c73f93accd01c08ddbac --head 1235e4b77ed5e6e00ac79dea56c1b2a819514802 --checkout 1235e4b77ed5e6e00ac79dea56c1b2a819514802
+          node tools/hero-roster-preflight/manifest.mjs --manifest tools/hero-roster-preflight/manifests/i47-sun-liu-proof-fix.json --manifest-sha 151e87718f5315cfda5ecfb2efb51c5133df06fd6e32af4d250cbe0ed3565d39 --head 5086acffe98bb6edad2fccadf118ae2891bb31e0 --checkout 5086acffe98bb6edad2fccadf118ae2891bb31e0
+          node tools/hero-roster-preflight/manifest.mjs --manifest tools/hero-roster-preflight/manifests/i48-chen.json --manifest-sha e44179fa46db948558d2be2b9eb45a1b38559fc613c673415e79b519dcaab2a7 --head 98edd6f4d820a1aa813a13090bef0bbd7796607a --checkout 98edd6f4d820a1aa813a13090bef0bbd7796607a
+          node tools/hero-roster-preflight/manifest.mjs --manifest tools/hero-roster-preflight/manifests/i48-chen-parity.json --manifest-sha 390c93f7cabad32336ad669bf31de4299d8a80dcfcc43abcb4b18e5e005785eb --head 11cdad8eb20047ffc0cd37e9e69ffdc3f0834ed0 --checkout 11cdad8eb20047ffc0cd37e9e69ffdc3f0834ed0
+          node tools/hero-roster-preflight/manifest.mjs --manifest tools/hero-roster-preflight/manifests/i48-chen-type-fix.json --manifest-sha bd26b70d910e57f044d1ea2c5c459df1bc084db15048aa6c1df91e9b93e67c38 --head a566da41e10ad60bc79214d95f7bac5d953d363f --checkout a566da41e10ad60bc79214d95f7bac5d953d363f
+          set +e
+          node tools/hero-roster-preflight/manifest.mjs --manifest tools/hero-roster-preflight/manifests/i46-han.json --manifest-sha d38b8c686932e92561a1f0b7be983b5b690013124e93fa34fe76ab0e0ccf0354 --head 31ab24bdf821793fc44c4b56759669fdca729547 --checkout 31ab24bdf821793fc44c4b56759669fdca729547
+          han_code=$?
+          set -e
+          test "$han_code" = 2
+          set +e
+          node tools/hero-roster-preflight/index.mjs --head f299dfdbe0c83a69130da26a17a61fcd911f805d --checkout da12554669dce4f44ea4fdb02e1fa0578bb57523 --scope mou
+          code=$?
+          set -e
+          test "$code" = 2
+          node tools/hero-roster-preflight/manifest.mjs --manifest tools/hero-roster-preflight/manifests/i49-yang.json --manifest-sha aad843d64007acca19f9f914ca6278c91819baadab4457dc4ee7bf535fefe291 --head 38994ad9eeb2adb6474df4bfae62e5bcb0f20364 --checkout 38994ad9eeb2adb6474df4bfae62e5bcb0f20364
+          git diff --exit-code HEAD
