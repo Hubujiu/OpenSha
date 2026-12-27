@@ -1,0 +1,212 @@
+{
+  "unit_key": "msgs-16303",
+  "versionKey": "msgs-16303-classic",
+  "name": "魅",
+  "owner": "H1",
+  "batch": "C14 / 06",
+  "version": "经典",
+  "claim": "20eafa652f415b28da20904088a1f74e8e6f13a7",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "source": "https://wiki.biligame.com/msgs/魅",
+  "revision": 36387,
+  "sex": "女",
+  "faction": "群",
+  "hp": 5,
+  "maxHp": 5,
+  "mode": "驱鬼逐邪",
+  "stage": 1,
+  "availability": "驱鬼逐邪第一关专属",
+  "history": "第一关的林中有棵空心树，魅把过路人许下的诺言刻在树心。每还清一笔，枝头就开一朵白花。有人劈开树干想抹去旧账，次年春天，山路两旁却长满了刻着同一行字的新枝。",
+  "historyKind": "原创模式小传（虚构）",
+  "skills": [
+    {
+      "skillId": "sk-16295",
+      "title": "鬼魅",
+      "source": "https://wiki.biligame.com/msgs/鬼魅/魅",
+      "revision": 36352,
+      "role": "printed"
+    },
+    {
+      "skillId": "sk-16304",
+      "title": "恩怨",
+      "source": "https://wiki.biligame.com/msgs/恩怨/魅",
+      "revision": 36364,
+      "role": "printed"
+    },
+    {
+      "skillId": "sk-16306",
+      "title": "悲鸣",
+      "source": "https://wiki.biligame.com/msgs/悲鸣/魅",
+      "revision": 37416,
+      "role": "printed"
+    }
+  ],
+  "module": "engine/abilities/msgs-16303.ts",
+  "test": "tests/msgs-16303.test.ts",
+  "proof": "formal/H1Mei.lean",
+  "evidenceCommit": "887cfcbdbcf40d123f1d95d15da9308b0f2a7214",
+  "evidence": "../H1-06.md",
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:魅-经典形象.png",
+    "handoffSha256": "2c6fd75504083603767bdedc70051940b722adca90edf9851b7f5df3d2f4a177",
+    "status": "仅登记交接记录。未取得可改编素材与分发授权，不转绘或公开，未制作分层和卡位。"
+  },
+  "source_verified": "通过",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待制作",
+  "skills_tested": "待复核",
+  "integrated": "待制作",
+  "independent_review": "待复核",
+  "approved": false,
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-16303-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16303-classic-intro",
+      "take": 1,
+      "subtitle": "进林子之前，先想清楚欠过谁。",
+      "trigger": "第一关首次明置入场",
+      "delivery": "从容",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16303-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-16295"
+      },
+      "workOrder": "msgs-16303-classic-sk-16295",
+      "take": 1,
+      "subtitle": "那张符，留不住我的影子。",
+      "trigger": "仅预留给已公开确认的目标保护事件，查询与非法尝试静默",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16303-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "heal",
+        "skillId": "sk-16304"
+      },
+      "workOrder": "msgs-16303-classic-sk-16304",
+      "take": 1,
+      "subtitle": "一滴甘露，换你一片新叶。",
+      "trigger": "他人使魅实际回复并获得摸牌奖励",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16303-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "give",
+        "skillId": "sk-16304"
+      },
+      "workOrder": "msgs-16303-classic-sk-16304",
+      "take": 1,
+      "subtitle": "这份心意，我收下了。",
+      "trigger": "恩怨交牌结算确认，不播手牌内容",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16303-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "lose",
+        "skillId": "sk-16304"
+      },
+      "workOrder": "msgs-16303-classic-sk-16304",
+      "take": 1,
+      "subtitle": "既不肯还，就让这伤也疼在你身上。",
+      "trigger": "恩怨失去体力分支确认",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16303-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-16306"
+      },
+      "workOrder": "msgs-16303-classic-sk-16306",
+      "take": 1,
+      "subtitle": "两手空空，你才记得我……",
+      "trigger": "死亡后确认悲鸣弃牌",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16303-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16303-classic-death",
+      "take": 1,
+      "subtitle": "林子里，谁还唤我的名字……",
+      "trigger": "确认阵亡",
+      "delivery": "气弱",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16303-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16303-classic-win",
+      "take": 1,
+      "subtitle": "旧账清了，花也该开了。",
+      "trigger": "终局胜利",
+      "delivery": "释然",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16303-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16303-classic-loss",
+      "take": 1,
+      "subtitle": "有一笔人情，我终究没算清。",
+      "trigger": "终局失败",
+      "delivery": "克制",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16303-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16303-classic-draw",
+      "take": 1,
+      "subtitle": "你我两清，出林去吧。",
+      "trigger": "终局平局",
+      "delivery": "平静",
+      "approved": false
+    }
+  ],
+  "recording": "本批无声线保存授权，无音频或试听验收。"
+}

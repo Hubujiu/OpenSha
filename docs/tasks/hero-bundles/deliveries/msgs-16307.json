@@ -1,0 +1,182 @@
+{
+  "unit_key": "msgs-16307",
+  "versionKey": "msgs-16307-classic",
+  "name": "魍",
+  "owner": "H1",
+  "batch": "C14 / 06",
+  "version": "经典",
+  "claim": "20eafa652f415b28da20904088a1f74e8e6f13a7",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "source": "https://wiki.biligame.com/msgs/魍",
+  "revision": 36389,
+  "sex": "男",
+  "faction": "群",
+  "hp": 5,
+  "maxHp": 5,
+  "mode": "驱鬼逐邪",
+  "stage": 1,
+  "availability": "驱鬼逐邪第一关专属",
+  "history": "魍住在第一关的山脊上，每逢落雷便往石壁凿一道短痕。后来一场山洪淹没了旧路，他沿着这些石痕找回了山口，却再也没有等到一同上山的伙伴。",
+  "historyKind": "原创模式小传（虚构）",
+  "skills": [
+    {
+      "skillId": "sk-16296",
+      "title": "鬼魅",
+      "source": "https://wiki.biligame.com/msgs/鬼魅/魍",
+      "revision": 36353,
+      "role": "printed"
+    },
+    {
+      "skillId": "sk-16308",
+      "title": "落雷",
+      "source": "https://wiki.biligame.com/msgs/落雷",
+      "revision": 36369,
+      "role": "printed"
+    },
+    {
+      "skillId": "sk-16310",
+      "title": "挥泪",
+      "source": "https://wiki.biligame.com/msgs/挥泪",
+      "revision": 36371,
+      "role": "printed"
+    }
+  ],
+  "module": "engine/abilities/msgs-16307.ts",
+  "test": "tests/msgs-16307.test.ts",
+  "proof": "formal/H1Wang.lean",
+  "evidenceCommit": "6b83537ee4535c22f4487236c95ee04de1a5c628",
+  "evidence": "../H1-06.md",
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:魍-经典形象.png",
+    "handoffSha256": "f5d15b6c0563e1ee3ffdd0ccb15f72a242e26bfb797d3c00f2ecf8a2bd378f98",
+    "status": "仅登记交接记录。未取得可改编素材与分发授权，不转绘或公开，未制作分层和卡位。"
+  },
+  "source_verified": "通过",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待制作",
+  "skills_tested": "待复核",
+  "integrated": "待制作",
+  "independent_review": "待复核",
+  "approved": false,
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-16307-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16307-classic-intro",
+      "take": 1,
+      "subtitle": "这条山道，只有雷响时才看得清。",
+      "trigger": "第一关首次明置入场",
+      "delivery": "从容",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16307-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-16296"
+      },
+      "workOrder": "msgs-16307-classic-sk-16296",
+      "take": 1,
+      "subtitle": "把咒写在风里，能留几时？",
+      "trigger": "仅预留给已公开确认的目标保护事件，查询与非法尝试静默",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16307-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-16308"
+      },
+      "workOrder": "msgs-16307-classic-sk-16308",
+      "take": 1,
+      "subtitle": "抬头，听山顶这一声！",
+      "trigger": "准备阶段落雷选定合法目标并提交",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16307-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-16310"
+      },
+      "workOrder": "msgs-16307-classic-sk-16310",
+      "take": 1,
+      "subtitle": "让这场雨，把你身上的东西都冲走！",
+      "trigger": "实际死亡后挥泪确认弃牌",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16307-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16307-classic-death",
+      "take": 1,
+      "subtitle": "山那头，再没有回声了……",
+      "trigger": "确认阵亡",
+      "delivery": "气弱",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16307-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16307-classic-win",
+      "take": 1,
+      "subtitle": "云散了，山道又归我守。",
+      "trigger": "终局胜利",
+      "delivery": "释然",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16307-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16307-classic-loss",
+      "take": 1,
+      "subtitle": "那道雷，终究落偏了。",
+      "trigger": "终局失败",
+      "delivery": "克制",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16307-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16307-classic-draw",
+      "take": 1,
+      "subtitle": "等这阵雨过了，再分高下。",
+      "trigger": "终局平局",
+      "delivery": "平静",
+      "approved": false
+    }
+  ],
+  "recording": "本批无声线保存授权，无音频或试听验收。"
+}

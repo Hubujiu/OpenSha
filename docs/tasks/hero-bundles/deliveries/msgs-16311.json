@@ -1,0 +1,182 @@
+{
+  "unit_key": "msgs-16311",
+  "versionKey": "msgs-16311-classic",
+  "name": "魉",
+  "owner": "H1",
+  "batch": "C14 / 06",
+  "version": "经典",
+  "claim": "20eafa652f415b28da20904088a1f74e8e6f13a7",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "source": "https://wiki.biligame.com/msgs/魉",
+  "revision": 36390,
+  "sex": "女",
+  "faction": "群",
+  "hp": 5,
+  "maxHp": 5,
+  "mode": "驱鬼逐邪",
+  "stage": 1,
+  "availability": "驱鬼逐邪第一关专属",
+  "history": "魉守着第一关下游的渡口。她把河底捞起的旧灯一盏盏修好，天黑后放回水面。当地船夫看灯辨路，唯有那些逆流而上的灯，连最熟悉水道的人也不肯追。",
+  "historyKind": "原创模式小传（虚构）",
+  "skills": [
+    {
+      "skillId": "sk-16297",
+      "title": "鬼魅",
+      "source": "https://wiki.biligame.com/msgs/鬼魅/魉",
+      "revision": 36354,
+      "role": "printed"
+    },
+    {
+      "skillId": "sk-16313",
+      "title": "鬼火",
+      "source": "https://wiki.biligame.com/msgs/鬼火",
+      "revision": 43490,
+      "role": "printed"
+    },
+    {
+      "skillId": "sk-16314",
+      "title": "冥爆",
+      "source": "https://wiki.biligame.com/msgs/冥爆/魉",
+      "revision": 43252,
+      "role": "printed"
+    }
+  ],
+  "module": "engine/abilities/msgs-16311.ts",
+  "test": "tests/msgs-16311.test.ts",
+  "proof": "formal/H1Liang.lean",
+  "evidenceCommit": "5314ad71ca2648b77ab2d56e80e0c28afb9e69c8",
+  "evidence": "../H1-06.md",
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:魉-经典形象.png",
+    "handoffSha256": "df0be76a81a323a02d243e86bab235461ba00333f79f0dcc79afdb8e88dccfea",
+    "status": "仅登记交接记录。未取得可改编素材与分发授权，不转绘或公开，未制作分层和卡位。"
+  },
+  "source_verified": "通过",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待制作",
+  "skills_tested": "待复核",
+  "integrated": "待制作",
+  "independent_review": "待复核",
+  "approved": false,
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-16311-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16311-classic-intro",
+      "take": 1,
+      "subtitle": "看见水上的灯了么？跟紧些。",
+      "trigger": "第一关首次明置入场",
+      "delivery": "从容",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16311-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-16297"
+      },
+      "workOrder": "msgs-16311-classic-sk-16297",
+      "take": 1,
+      "subtitle": "你贴中的，不过是水里的倒影。",
+      "trigger": "仅预留给已公开确认的目标保护事件，查询与非法尝试静默",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16311-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-16313"
+      },
+      "workOrder": "msgs-16311-classic-sk-16313",
+      "take": 1,
+      "subtitle": "借你一盏，照照脚下。",
+      "trigger": "结束阶段鬼火选定合法目标并提交",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16311-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-16314"
+      },
+      "workOrder": "msgs-16311-classic-sk-16314",
+      "take": 1,
+      "subtitle": "灯芯烧尽，满河皆明！",
+      "trigger": "实际死亡后冥爆入栈",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16311-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16311-classic-death",
+      "take": 1,
+      "subtitle": "水好冷，别让灯沉下去……",
+      "trigger": "确认阵亡",
+      "delivery": "气弱",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16311-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16311-classic-win",
+      "take": 1,
+      "subtitle": "渡口封了，今夜无人过河。",
+      "trigger": "终局胜利",
+      "delivery": "释然",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16311-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16311-classic-loss",
+      "take": 1,
+      "subtitle": "岸边还有人等我回去。",
+      "trigger": "终局失败",
+      "delivery": "克制",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16311-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16311-classic-draw",
+      "take": 1,
+      "subtitle": "各自提灯，分两岸走吧。",
+      "trigger": "终局平局",
+      "delivery": "平静",
+      "approved": false
+    }
+  ],
+  "recording": "本批无声线保存授权，无音频或试听验收。"
+}
