@@ -196,6 +196,7 @@ export type Reply = Extract<Action, { type: "respond" }>;
 import type {H4Step} from "./abilities/h4-pilot.ts";
 
 export type Effect =
+  | import("./abilities/zhou-classic.ts").ZhouClassicStep
   | import("./abilities/caoang.ts").CaoAngStep
   | import("./abilities/kuai.ts").H4B2Step
   | H4Step

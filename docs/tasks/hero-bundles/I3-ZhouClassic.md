@@ -1,0 +1,16 @@
+# I3 classic Zhou Cang isolated migration
+
+Base `310370bf27ba004cd39df90806fdfde156b76ecf`, code-equivalent to exact native 33-version verified candidate 0dec66c5. Separate candidate adds only `msgs-2938-classic`, not `msgs-2973-classic` (界周仓 uses different sk-4835). H1 source #48 fixed 48b4150c59f477413d03c3cdfea2c1c3977abf35, delivery Git blob e6cf7e33dcaae3ee30e7c795ac64dad2d80b90c2 / SHA-256 d66fd3b0dcb79da039908d75a21af10226f58b02b8d198a1bea8d12ca2894b21. Prior isolated source 139-step identity trial and 2 exact skill events only tested self recovery; here native gift and actual recipient follow-up paid paths.
+
+Exact classic revision 41579 [hero page](https://wiki.biligame.com/msgs/index.php?title=周仓&oldid=41579); skill `sk-2971` source handoff revision 38852, current accessible [skill page](https://wiki.biligame.com/msgs/忠勇/周仓) reports older revision 10877, same rule on hero page. Standalone oldid 38852 could not be opened in this pass; not falsely claimed. Native scope 4 HP Shu male, five-seat classic identity opt-in only.
+
+Actual final **physical** Dodge after own play-phase Slash: exact responder, original Slash receipt, resolving zones and last response, no after-commit fabricated card; private choice gives only the real Dodge to an alive non-defender (may be self), or declines normal settlement. Gift recipient different from owner allows a real hand Slash to that recipient with standard range and use constraints, native existing forced usage mode 3, optional decline. No arbitrary target, no free attack, no reclaim original Slash. No independently confirmed rule about exceptional out-of-range follow-ups or virtual/converted Dodge/assisted response material ownership; conservatively not enabled. Further weapon/skill interleavings, explicit source review and all mode requirements still pending.
+
+Before full gates: actual Node24 four independent complete identity matches:
+- seed0 gift: 319 steps, 3 other gifts, 1 actual paid recipient follow-up.
+- seed0 self: 315 steps, 2 self acquisitions without followup.
+- seed0 decline: 350 steps, 1 genuinely declined offer, zero skill voice.
+- seed0 declineFollow: 372 steps, 1 gift and 1 actual optional follow-up refusal.
+Total 1356 moves, 1356 stale and 1356 wrong actor rejects, 9 invalid private indices, 6 exact committed voice route events only; two deaths, four entry/result routes. Four offer checkpoint and two follow-up checkpoint restores plus all terminals. Native NSH targeted 7/7 and Lean standalone ZhouClassic source theorem passed. Native controlled fixture real Bagua virtual dodge and no-physical-dodge cases blocked; one Halberd Slash two final physical Dodges yields two exact target receipts, each excludes its defender. Existing 33 registrations tested individually. Full code+proof exact candidate pending; scheduling full proof serially because shared Dot resources previously hit disk limit. No recording approved, no actual sound, no media distributed.
+
+`node tools/ci.mjs code proof` includes tools/verify-zhou-classic, real four terminal traces and altered foreign chooser / impossible index / incorrect physical ledger / forced debit / unpaid reply controls. Raw traces remain ignored. Integration accepted false. No shared branch changes, no merge or deploy.

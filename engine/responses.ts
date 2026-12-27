@@ -1,3 +1,4 @@
+import {offerZhouClassic} from "./abilities/zhou-classic.ts";
 import {recordBenxiCounter} from "./abilities/h110-cohort.ts";
 import {recordDefense} from "./abilities/loyalty-window.ts";
 import {recordShizhi} from "./abilities/rong.ts";
@@ -164,6 +165,7 @@ export function resolveReply(g: Game, q: Response, reply: Reply | null) {
   }
   if(g.scenario.training && reply?.as==="闪" && costs.length===2 && has(p,"龙魂"))
     g.stack.push({kind:"blackPair",actor});
+  if(offerZhouClassic(g,q,reply))return;
   for (const card of costs) settle(g, card);
 }
 

@@ -1,0 +1,53 @@
+{
+  "versionKey": "msgs-2938-classic",
+  "source": "https://github.com/Hubujiu/OpenSha/blob/48b4150c59f477413d03c3cdfea2c1c3977abf35/docs/tasks/hero-bundles/deliveries/msgs-2938.json",
+  "deliverySha256": "d66fd3b0dcb79da039908d75a21af10226f58b02b8d198a1bea8d12ca2894b21",
+  "sourceRevision": 41579,
+  "mode": "identity-pilot-1-5-msgs-2938-classic",
+  "skills": [
+    "sk-2971"
+  ],
+  "enabledByDefault": false,
+  "verification": {
+    "identity": "Actual four Node native games; targeted NSH 7/7; full fixed-candidate code/proof pending",
+    "moves": 1356,
+    "seed": 0,
+    "policies": [
+      "gift",
+      "self",
+      "decline",
+      "declineFollow"
+    ],
+    "behavior": "tests/zhou-classic-pilot.test.ts, tools/verify-zhou-classic.mjs",
+    "lean": "Standalone ZhouClassic theorem passed; actual replay gate pending",
+    "base": "310370bf27ba004cd39df90806fdfde156b76ecf"
+  },
+  "accepted": false,
+  "pending": [
+    "full fixed-candidate code/proof, hosted CI/Windows",
+    "exceptional out-of-range follow-up, virtual/converted/assisted response and weapon interleavings semantic source review",
+    "independent skill and reference review",
+    "portrait rights and layered visual quality",
+    "licensed recording, real playback and subtitle sync",
+    "ranked eligibility and complete game"
+  ],
+  "acceptance": {
+    "status": "开发中",
+    "displayName": "周仓",
+    "version": "经典",
+    "sourceModes": [
+      "身份"
+    ],
+    "identity": "本地真实四整局与7项主机定向通过，完整固定候选待验",
+    "ranked": "资料未列排位，关闭",
+    "voice": {
+      "approvedRecording": null,
+      "playback": "未验"
+    },
+    "portrait": {
+      "permission": "未获授权",
+      "assetSha256": null
+    },
+    "independentReview": null
+  }
+}
