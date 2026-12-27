@@ -1,0 +1,327 @@
+diff --git a/engine/abilities/h4b-mou-cao-binding.ts b/engine/abilities/h4b-mou-cao-binding.ts
+new file mode 100644
+index 0000000..309ee42
+--- /dev/null
++++ b/engine/abilities/h4b-mou-cao-binding.ts
+@@ -0,0 +1,6 @@
++export const mouCao={versionKey:"msgs-4647-classic",name:"谋曹操",hp:4,faction:"魏",gender:"男",revision:37645} as const;
++const printed=(id:string,title:string)=>({versionKey:mouCao.versionKey,id,key:mouCao.versionKey+"/"+id,title});
++export const mouJian=printed("sk-4644","奸雄"),mouQing=printed("sk-4645","清正"),mouHu=printed("sk-4646","护驾");
++export const mouCaoSkills=[mouJian,mouQing,mouHu];
++export const suits=["♠","♥","♣","♦"] as const;
++export const suitMask=(n:number)=>suits.filter((_,i)=>n&(1<<i));
+diff --git a/engine/abilities/h4b-mou-cao.ts b/engine/abilities/h4b-mou-cao.ts
+new file mode 100644
+index 0000000..197e38e
+--- /dev/null
++++ b/engine/abilities/h4b-mou-cao.ts
+@@ -0,0 +1,138 @@
++import type {Game,Player,DamageEffect,Option} from "../model.ts";
++import {mouCao,mouJian,mouQing,mouHu,suits,suitMask} from "./h4b-mou-cao-binding.ts";
++import {has} from "./loadout.ts";
++import {detach,draw,emit,pick,remove} from "../zones.ts";
++import {discard,receive,table} from "../movement.ts";
++import {label,targetOption} from "./jobs.ts";
++
++export type MouCaoStep={kind:"mouCao";actor:number}&(
++ {stage:"init";marks:number} |
++ {stage:"recoverOffer";cards:readonly number[]} |
++ {stage:"recover";cards:readonly number[];draw:number} |
++ {stage:"reduceOffer"} | {stage:"reduce"} |
++ {stage:"qingPay";mask:number} | {stage:"qingTarget";paid:readonly number[]} |
++ {stage:"qingLook";paid:readonly number[];target:number} |
++ {stage:"qingSuit";paid:readonly number[];target:number;suit:number} |
++ {stage:"qingGainOffer"} | {stage:"qingGain"} |
++ {stage:"guard";hit:DamageEffect;target:number|null});
++const owns=(g:Game,p:Player,s:typeof mouJian)=>!!g.scenario.identity&&!g.draft&&
++ p.general?.versionKey===mouCao.versionKey&&p.life==="alive"&&!p.concealed&&has(p,s.key);
++const marks=(p:Player)=>p.mouMarks??0;
++const emitSkill=(g:Game,p:Player,s:typeof mouJian,branchId:string)=>{
++ if(!owns(g,p,s))throw Error("Invalid mou Cao origin");
++ emit(g,{type:"skill",actor:p.seat,name:s.title,origin:{versionKey:s.versionKey,skillId:s.id,sourceId:"printed",branchId}});
++};
++const omit={label:"放弃",steps:[]};
++const otherHands=(g:Game,p:Player)=>g.players.filter(t=>t!==p&&t.life==="alive"&&t.hand.length);
++const wei=(g:Game,p:Player)=>g.players.filter(t=>t!==p&&t.life==="alive"&&t.general?.faction==="魏");
++const suitsIn=(g:Game,p:Player)=>suits.flatMap((s,i)=>p.hand.some(id=>g.scenario.cards[id].suit===s)?[i]:[]);
++function costs(g:Game,p:Player){
++ const live=suitsIn(g,p);
++ return Array.from({length:15},(_,i)=>i+1).filter(n=>suitMask(n).length===3-marks(p)&&
++  suitMask(n).every(s=>live.includes(suits.indexOf(s))));
++}
++function discardAll(g:Game,p:Player,ids:readonly number[]){
++ if(!ids.length||new Set(ids).size!==ids.length||ids.some(id=>!p.hand.includes(id)))throw Error("Invalid full suit payment");
++ for(const card of ids){discard(g,card,detach(g,p,card,card===ids[0]));emit(g,{type:"discard",actor:p.seat,card});}
++}
++export function mouCaoOpening(g:Game){
++ const p=g.players.find(t=>owns(g,t,mouJian));
++ if(g.turn.number!==1||!p||p.mouMarks!==undefined)return false;
++ g.stack.push({kind:"phaseBody",phase:"prepare"});
++ pick(g,p.seat,"奸雄 · 初始治世", [0,1,2].map(marks=>({label:"获得"+marks+"个治世",priority:marks,
++  steps:[{kind:"mouCao",actor:p.seat,stage:"init",marks}]})));
++ return true;
++}
++export function mouCaoAfter(g:Game,p:Player,cards:readonly number[]){
++ if(owns(g,p,mouJian))g.stack.push({kind:"mouCao",actor:p.seat,stage:"recoverOffer",cards});
++}
++export function mouCaoPlay(g:Game,p:Player){
++ if(!owns(g,p,mouQing)||g.turn.seat!==p.seat||!otherHands(g,p).length)return false;
++ const options=costs(g,p);
++ if(!options.length)return false;
++ g.stack.push({kind:"resume"});
++ pick(g,p.seat,"清正 · 选择完整花色",options.map<Option>(mask=>({label:suitMask(mask).join(" "),priority:1,
++  steps:[{kind:"mouCao" as const,actor:p.seat,stage:"qingPay" as const,mask}]})).concat([omit]));
++ return true;
++}
++export function mouCaoBefore(g:Game,hit:DamageEffect){
++ const p=g.players[hit.target];
++ if(!owns(g,p,mouHu)||p.role!=="主公"||p.mouGuardRound===g.turn.round||!wei(g,p).length)return false;
++ const opts:Option[]=wei(g,p).map(t=>targetOption(t,[{kind:"mouCao",actor:p.seat,stage:"guard",hit,target:t.seat}]));
++ opts.push({label:"放弃",steps:[{kind:"mouCao",actor:p.seat,stage:"guard",hit,target:null}]});
++ pick(g,p.seat,"护驾 · 转移伤害",opts);return true;
++}
++export function mouCaoStep(g:Game,e:MouCaoStep){
++ const p=g.players[e.actor],actor=p.seat;
++ if(e.stage==="init"){
++  if(!owns(g,p,mouJian)||g.turn.number!==1||p.mouMarks!==undefined||![0,1,2].includes(e.marks))throw Error("Invalid initial 治世");
++  p.mouMarks=e.marks;if(e.marks)emitSkill(g,p,mouJian,"initial");return;
++ }
++ if(e.stage==="guard"){
++  if(!owns(g,p,mouHu)||p.role!=="主公"||p.mouGuardRound===g.turn.round||e.hit.target!==actor)
++    throw Error("Expired 护驾");
++  if(e.target!==null){
++   if(!wei(g,p).some(t=>t.seat===e.target))throw Error("Invalid 魏 transfer");
++   p.mouGuardRound=g.turn.round;emitSkill(g,p,mouHu,"base");
++  }
++  g.stack.push({kind:"applyDamage",hit:{...e.hit,target:e.target??actor},accepted:true});return;
++ }
++ if(e.stage==="recoverOffer"||e.stage==="recover"||e.stage==="reduceOffer"||e.stage==="reduce"){
++  if(!owns(g,p,mouJian))return;
++  const n=marks(p);
++  if(e.stage==="recoverOffer"){
++    const ids=e.cards.filter(id=>g.resolving.includes(id));
++    if(!n&&!ids.length)return;
++    const draws=n?Array.from({length:n},(_,i)=>i+1):[0];
++    pick(g,actor,"奸雄 · 收回牌并摸牌",draws.map<Option>(draw=>({label:"获得结算牌并摸"+draw+"张",priority:draw+1,
++     steps:[{kind:"mouCao" as const,actor,stage:"recover" as const,cards:ids,draw}]})).concat([omit]));return;
++  }
++  if(e.stage==="recover"){
++    if(n?e.draw<1||e.draw>n:e.draw!==0)throw Error("Invalid 奸雄 draw");
++    if(new Set(e.cards).size!==e.cards.length||e.cards.some(id=>!g.resolving.includes(id)))throw Error("Invalid 奸雄 material");
++    emitSkill(g,p,mouJian,"reclaim");
++    g.stack.push({kind:"mouCao",actor,stage:"reduceOffer"});
++    for(const id of e.cards){remove(g.resolving,id);receive(g,p,id,table);}
++    if(e.draw)draw(g,p,e.draw);return;
++  }
++  if(e.stage==="reduceOffer"){
++   if(n)pick(g,actor,"奸雄 · 移去治世",[{label:"移去1个",priority:1,steps:[{kind:"mouCao",actor,stage:"reduce"}]},omit]);return;
++  }
++  if(!n)throw Error("No 治世 to remove");
++  p.mouMarks=n-1;emitSkill(g,p,mouJian,"remove");return;
++ }
++ if(!owns(g,p,mouQing)||g.turn.seat!==actor||g.turn.phase!=="play")return;
++ if(e.stage==="qingPay"){
++  if(!costs(g,p).includes(e.mask)||!otherHands(g,p).length)throw Error("Invalid 清正 suit cost");
++  const ids=p.hand.filter(id=>suitMask(e.mask).includes(g.scenario.cards[id].suit));
++  emitSkill(g,p,mouQing,"base");
++  g.stack.push({kind:"mouCao",actor,stage:"qingTarget",paid:ids});discardAll(g,p,ids);return;
++ }
++ if(e.stage==="qingTarget"){
++  const ts=otherHands(g,p);
++  if(ts.length)pick(g,actor,"清正 · 选择其他角色",ts.map(t=>targetOption(t,
++    [{kind:"mouCao",actor,stage:"qingLook",paid:e.paid,target:t.seat}])));
++  return;
++ }
++ if(e.stage==="qingLook"){
++  const t=g.players[e.target];
++  if(!otherHands(g,p).includes(t))throw Error("Invalid 清正 target");
++  pick(g,actor,"清正 · 查看手牌并弃置完整花色",suitsIn(g,t).map(suit=>({
++    label:suits[suit]+" "+t.hand.filter(id=>g.scenario.cards[id].suit===suits[suit]).map(id=>label(g,id)).join("、"),
++    priority:1,steps:[{kind:"mouCao",actor,stage:"qingSuit",paid:e.paid,target:e.target,suit}]})));return;
++ }
++ if(e.stage==="qingSuit"){
++  const t=g.players[e.target];
++  if(!otherHands(g,p).includes(t)||!suitsIn(g,t).includes(e.suit))throw Error("Invalid 清正 chosen suit");
++  const ids=t.hand.filter(id=>g.scenario.cards[id].suit===suits[e.suit]);
++  g.stack.push({kind:"mouCao",actor,stage:"qingGainOffer"});
++  discardAll(g,t,ids);
++  if(ids.length<e.paid.length){emitSkill(g,p,mouQing,"damage");g.stack.push({kind:"damage",source:actor,target:t.seat,damage:1,nature:"normal",spread:false});}
++  return;
++ }
++ if(e.stage==="qingGainOffer"){
++  if(marks(p)<2&&owns(g,p,mouJian))pick(g,actor,"清正 · 获得治世",[{label:"获得1个",priority:1,steps:[{kind:"mouCao",actor,stage:"qingGain"}]},omit]);return;
++ }
++ if(marks(p)>=2||!owns(g,p,mouJian))throw Error("Invalid 清正 mark gain");
++ p.mouMarks=marks(p)+1;emitSkill(g,p,mouQing,"mark");
++}
+diff --git a/engine/abilities/pilot-contract.ts b/engine/abilities/pilot-contract.ts
+index 203f399..a77b349 100644
+--- a/engine/abilities/pilot-contract.ts
++++ b/engine/abilities/pilot-contract.ts
+@@ -21,7 +21,8 @@ export const raid=printed("msgs-12409-classic","sk-12410","奔袭");
+ export const commandSkills=[ming,musterSkill];
+ import {h4Skills} from "./h4-c26.ts";
+ import {jianxiang,shenshi} from "./kuai-binding.ts";
+-export const nativeSkills=[jianxiang,shenshi,...h4Skills,
++import {mouCaoSkills} from "./h4b-mou-cao-binding.ts";
++export const nativeSkills=[jianxiang,shenshi,...h4Skills,...mouCaoSkills,
+   printed("msgs-2828-classic","sk-2829","秉清"),
+   printed("msgs-2762-classic","sk-2772","资援"),printed("msgs-2762-classic","sk-2773","巨贾"),
+   printed("msgs-3986-classic","sk-3987","抚蛮"),
+diff --git a/engine/cards.ts b/engine/cards.ts
+index 01deede..e3bd2d0 100644
+--- a/engine/cards.ts
++++ b/engine/cards.ts
+@@ -1,4 +1,5 @@
+ import {h4Heroes} from "./abilities/h4-c26.ts";
++import {mouCao} from "./abilities/h4b-mou-cao-binding.ts";
+ import {wuBan,jinRules} from "./abilities/h109-binding.ts";
+ import {ma,maRule,huang} from "./abilities/h207-binding.ts";
+ import {pang,riding} from "./abilities/msgs-2200.ts";
+@@ -111,7 +112,7 @@ export function checkScenario(s: Scenario) {
+   for(const h of s.identity?.generals??[]){
+     const pilot=pilotRoster.find(row=>row.name===(h.versionKey??h.name));
+     if(h.versionKey==="msgs-3101-classic" && (s.seats.length!==5 || s.rulePack!==undefined || h.name!=="蒯越蒯良" || !("revision" in h) || h.revision!==35827 || s.id!=="identity-pilot-1-5-"+h.versionKey))throw Error("Invalid Kuai identity");
+-    const h4=h4Heroes.find(row=>row.versionKey===h.versionKey);
++    const h4=[...h4Heroes,mouCao].find(row=>row.versionKey===h.versionKey);
+     if(h4 && (s.seats.length!==5 || s.rulePack!==undefined || h.name!==h4.name || !("revision" in h) || h.revision!==h4.revision || s.id!=="identity-pilot-1-5-"+h4.versionKey))throw Error("Invalid H4 identity pilot");
+     if(!pilot && h.versionKey===undefined)continue;
+     if(h.versionKey==="msgs-3986-classic" && (s.seats.length!==5 || s.rulePack!==undefined ||
+diff --git a/engine/effects.ts b/engine/effects.ts
+index d030a42..c4a697e 100644
+--- a/engine/effects.ts
++++ b/engine/effects.ts
+@@ -1,4 +1,5 @@
+ import {h4b2Step} from "./abilities/kuai.ts";
++import {mouCaoStep,mouCaoBefore} from "./abilities/h4b-mou-cao.ts";
+ import {offerMao} from "./abilities/msgs-2828.ts";
+ import {h4Step} from "./abilities/h4-pilot.ts";
+ import {sunAnswer} from "./abilities/h108a.ts";
+@@ -116,6 +117,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
+     case "control": control(g,e);break;
+     case "invasionEnd": closeRaid(g,e);break;
+     case "economy": economy(g,e);break;
++    case "mouCao":mouCaoStep(g,e);break;
+     case "payment": payment(g,e);break;
+     case "ability": runTalent(g,e);break;
+     case "trait":resolveTrait(g,e);break;
+@@ -177,6 +179,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
+     case "applyDamage":
+       if(!e.accepted && ((g.contest && blockHit(g,e.hit)) ||
+         (g.scenario.training && transferWound(g,e.hit))))break;
++      if(!e.accepted && mouCaoBefore(g,e.hit))break;
+       if(!e.accepted && dzBefore(g,e.hit))break;
+       damage(g,e.hit);
+       break;
+diff --git a/engine/game.ts b/engine/game.ts
+index e80b9da..b47417f 100644
+--- a/engine/game.ts
++++ b/engine/game.ts
+@@ -12,6 +12,7 @@ import {dzPhase} from "./abilities/du-zhong.ts";
+ import {caoWindow} from "./abilities/cao-pilot.ts";
+ import {askCai,caiStep} from "./abilities/cai-pilot.ts";
+ import {offerJun} from "./abilities/sima-pilot.ts";
++import {mouCaoOpening,mouCaoPlay} from "./abilities/h4b-mou-cao.ts";
+ import {pilotPhase} from "./abilities/pilot-windows.ts";
+ import {skipDraw} from "./abilities/h2/wurong.ts";
+ import { returnSkill } from "./abilities/seizure.ts";
+@@ -201,6 +202,7 @@ function phaseBody(g: Game, phase: Phase) {
+   if (p.life !== "alive") return;
+   switch (phase) {
+     case "prepare":
++      if(mouCaoOpening(g))break;
+       for (const name of ["洛神", "观星"]) if (has(p, name)) g.stack.push({ kind: "skill", actor, name });
+       break;
+     case "judge":
+@@ -218,6 +220,7 @@ function phaseBody(g: Game, phase: Phase) {
+       break;
+     }
+     case "play":
++      if(mouCaoPlay(g,p))break;
+       if(p.general?.versionKey)pilotPhase(g,p,"play");
+       if(!g.prompt)resume(g);
+       break;
+diff --git a/engine/model.ts b/engine/model.ts
+index 3056233..a147c3b 100644
+--- a/engine/model.ts
++++ b/engine/model.ts
+@@ -79,6 +79,8 @@ export interface Player {
+   finalBlow?:true;
+   pressure?:number;
+   mountedSilence?:boolean;
++  mouMarks?:number;
++  mouGuardRound?:number;
+   raided?: readonly Seat[];
+   orders?: readonly {target:Seat;turn:number}[];
+   spent?: readonly string[];
+@@ -195,7 +197,9 @@ export type Reply = Extract<Action, { type: "respond" }>;
+ 
+ import type {H4Step} from "./abilities/h4-pilot.ts";
+ 
++import type {MouCaoStep} from "./abilities/h4b-mou-cao.ts";
+ export type Effect =
++  | MouCaoStep
+   | import("./abilities/kuai.ts").H4B2Step
+   | H4Step
+   | Endurance
+diff --git a/engine/skills.ts b/engine/skills.ts
+index 19878d7..92bcd92 100644
+--- a/engine/skills.ts
++++ b/engine/skills.ts
+@@ -5,6 +5,7 @@ import {h4Damage,h4Menu} from "./abilities/h4-pilot.ts";
+ import {guoMenu} from "./abilities/guo-pilot.ts";
+ import {bique} from "./abilities/guo-binding.ts";
+ import {musterSkill} from "./abilities/pilot-contract.ts";
++import {mouCaoAfter} from "./abilities/h4b-mou-cao.ts";
+ import {musterMenu} from "./abilities/pilot-windows.ts";
+ import {dzActivate} from "./abilities/du-zhong.ts";
+ import {expel} from "./abilities/h3-third.ts";
+@@ -138,6 +139,7 @@ export function afterDamage(g: Game, e: Extract<Effect, { kind: "afterDamage" }>
+     trace(g, { point: "伤害后", actor, target: source, amount, card });
+     h4b2Damage(g,p,source,amount);
+     h4Damage(g,actor,amount);
++    mouCaoAfter(g,p,e.materials??(card==null?[]:[card]));
+     // Each prompt suspends the resolver. Re-evaluate the next reaction
+     // only after the previous choice (and all its consequences) settles.
+     for(const reaction of ["刚烈","反馈","遗计","奸雄"] as const)
+diff --git a/formal/OpenSha/Roster.lean b/formal/OpenSha/Roster.lean
+index 7fe9868..3d1cc81 100644
+--- a/formal/OpenSha/Roster.lean
++++ b/formal/OpenSha/Roster.lean
+@@ -76,7 +76,8 @@ def pilot : List Hero := [
+   ⟨"msgs-3521-classic","蜀","男",4,["msgs-3521-classic/sk-3522","msgs-3521-classic/sk-3523"]⟩,
+   ⟨"msgs-3525-classic","蜀","男",4,["msgs-3525-classic/sk-3527"]⟩,
+   ⟨"msgs-13406-classic","蜀","男",4,["msgs-13406-classic/sk-13408"]⟩,
+-  ⟨"msgs-17464-classic","蜀","男",3,["msgs-17464-classic/sk-17496","msgs-17464-classic/sk-17498"]⟩]
++  ⟨"msgs-17464-classic","蜀","男",3,["msgs-17464-classic/sk-17496","msgs-17464-classic/sk-17498"]⟩,
++  ⟨"msgs-4647-classic","魏","男",4,["msgs-4647-classic/sk-4644","msgs-4647-classic/sk-4645","msgs-4647-classic/sk-4646"]⟩]
+ 
+ def identityNames := names ++ pilot.map Hero.name
+ theorem identity_unique : identityNames.Nodup := by decide
+diff --git a/standard/hero-pilot.ts b/standard/hero-pilot.ts
+index 2578a4c..e01da6b 100644
+--- a/standard/hero-pilot.ts
++++ b/standard/hero-pilot.ts
+@@ -29,7 +29,8 @@ const h108=versions.filter(h=>["msgs-2468-classic","msgs-2797-classic","msgs-300
+ // A catalog entry alone does not make a version playable. No legacy aliases.
+ import {h4Heroes as first} from "../engine/abilities/h4-c26.ts";
+ import {batch2} from "../engine/abilities/kuai-binding.ts";
+-const h4Heroes=[...first,...batch2];
++import {mouCao,mouCaoSkills} from "../engine/abilities/h4b-mou-cao-binding.ts";
++const h4Heroes=[...first,...batch2,{...mouCao,skills:mouCaoSkills}];
+ export const pilotRegistry=heroRegistry([
+   ...h109.map(({versionKey,name})=>({versionKey,name,version:"经典"})),
+   ...h4Heroes.map(h=>({versionKey:h.versionKey,name:h.name,version:"经典"})),
+diff --git a/tests/hero-pilot.test.ts b/tests/hero-pilot.test.ts
+index 2b8d216..8edafa0 100644
+--- a/tests/hero-pilot.test.ts
++++ b/tests/hero-pilot.test.ts
+@@ -64,7 +64,7 @@ test("[sk-4745] 王濬 · 断索 clears only the selected link before fire on a
+ 
+ test("pilot identity rejects forged or unbound loadouts and unsigned saves",()=>{
+   expect(()=>pilotIdentity(5,"王濬")).toThrow();
+-  expect(pilotRegistry.size).toBe(30);
++  expect(pilotRegistry.size).toBe(31);
+   for(const key of ["msgs-2048-classic","msgs-1065-classic","msgs-2153-classic","msgs-3602-classic","msgs-3807-classic","msgs-3833-classic","msgs-17464-classic","msgs-3521-classic","msgs-3525-classic","msgs-3670-classic","msgs-12409-classic","msgs-2973-classic"]){
+     expect(pilotRegistry.get(key)?.versionKey).toBe(key);
+     expect(()=>pilotIdentity(5,key+"-alt")).toThrow();
