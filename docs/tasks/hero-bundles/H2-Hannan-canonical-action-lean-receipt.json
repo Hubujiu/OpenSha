@@ -1,0 +1,140 @@
+{
+  "schema": "opensha-hannan-canonical-action-lean-receipt/1",
+  "candidate": {
+    "head": "3dcedd569ba182ea968100ec49e62ea5542c51b9",
+    "tree": "cb1581f53cca014173cb03e87150b64e5eff731f",
+    "previousHost": "4af5c8ce18abab0c4ad6c6c113870df0a566653d",
+    "previousHostReceipt": "10f1256422a38adcff1be97f5509f52b266bb2c7"
+  },
+  "workflow": {
+    "head": "8016c3920e05de9adac7e22c514a9a26ecba233d",
+    "tree": "7f7512e68b25c5805e63554b925baac580e063ea",
+    "run": 52177501628,
+    "job": 161346929948,
+    "runner": "windows-2025"
+  },
+  "actual": {
+    "nshCheck": true,
+    "leanBuild": true,
+    "auditedTheorems": 2527,
+    "generatedExact": true,
+    "oldTests": [
+      6,
+      6,
+      3,
+      7,
+      5
+    ],
+    "oldTestsTotal": 27,
+    "originalPrivateNegatives": 60,
+    "canonical": [
+      {
+        "seed": 0,
+        "desired": "owner-win",
+        "moves": 130,
+        "result": "反贼",
+        "compareAt": 44,
+        "outcome": {
+          "owner": 4,
+          "target": 0,
+          "cards": [
+            133,
+            19
+          ],
+          "ranks": [
+            10,
+            9
+          ],
+          "winner": 5,
+          "loser": 1
+        },
+        "privateSteps": 2,
+        "restores": 3,
+        "negative": 5,
+        "publicCount": 1,
+        "save": "9b62ad18327833805fbf4f0211c8b4bf4725cb5a74bbd81b185e039b9acb03ab",
+        "trace": "9b249e3dfef5edd9eb4d7f7b72656e60971653b3a71f6197075e4b70b4721765"
+      },
+      {
+        "seed": 0,
+        "desired": "peer-win",
+        "moves": 346,
+        "result": "主忠",
+        "compareAt": 44,
+        "outcome": {
+          "owner": 4,
+          "target": 0,
+          "cards": [
+            24,
+            19
+          ],
+          "ranks": [
+            6,
+            9
+          ],
+          "winner": 1,
+          "loser": 5
+        },
+        "privateSteps": 2,
+        "restores": 3,
+        "negative": 5,
+        "publicCount": 1,
+        "save": "912e6e211c8604205c1fae6830a65ed725fc898344ac410f304fd12eed69b71f",
+        "trace": "ec87db7285d5555e248846c5518bedb10343b0cb404f251d8ad7331d05f7bf61"
+      },
+      {
+        "seed": 0,
+        "desired": "tie",
+        "moves": 369,
+        "result": "主忠",
+        "compareAt": 44,
+        "outcome": {
+          "owner": 4,
+          "target": 0,
+          "cards": [
+            62,
+            19
+          ],
+          "ranks": [
+            9,
+            9
+          ],
+          "winner": 0,
+          "loser": 0
+        },
+        "privateSteps": 2,
+        "restores": 3,
+        "negative": 5,
+        "publicCount": 1,
+        "save": "924a60ebe8bdbdb2d74e9b8387a8f98df85ac9698376f0565dcdc49d37927267",
+        "trace": "5ff10ea11f9493e577555517a33a89ee1f591f02dd6566a05e7243b9d2d343be"
+      },
+      {
+        "games": 3,
+        "moves": 845,
+        "negatives": 15,
+        "privateSteps": 6,
+        "restores": 9,
+        "lean": "verified",
+        "scope": "exact experimental 扞难 only; 借兵 disabled; no shared registration"
+      }
+    ],
+    "wholeThreeReportsEqualPreviousHost": true,
+    "actualLeanNegativeRejects": 15
+  },
+  "historicalFailures": [
+    {
+      "candidate": "4af5c8ce18abab0c4ad6c6c113870df0a566653d",
+      "run": 52176119476,
+      "job": 161342437582,
+      "reason": "NSH check rejected Node-only wrapper module typing; engine runtime independent unchanged."
+    },
+    {
+      "candidate": "3dcedd569ba182ea968100ec49e62ea5542c51b9",
+      "run": 52176832474,
+      "job": 161344742379,
+      "reason": "Node wrapper isolation passed NSH/Lean build/Audit/generated; CLI historical NSH test only accepts one path, so proof command not reached."
+    }
+  ],
+  "qualification": "Actual exact experimental 扞难 canonical action, comparison ledger and three full game replays/negative traces. 借兵 remains unavailable; comparison proof covers exact menus/private witness/card moves/ranks and rank outcome, not arbitrary effect-stack origin or whole-character branch semantics, rights, audio, art or independent signoff. No shared registration, merge, or counted 50th version. This is a targeted old-five+new proof, not entire standard CI."
+}
