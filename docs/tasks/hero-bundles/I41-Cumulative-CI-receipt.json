@@ -4,8 +4,8 @@
     "head": "a21ac40060d658e16c573fac8dbe2fbb87ddd7c7",
     "tree": "5fd9672b3d32337c96bb2f4bb729160243bafde4",
     "checkout": "9c959317d006ded25c934a30a174339451a1b655",
-    "checkoutTree": null,
-    "checkoutTreeAttestation": "Coordinator must verify raw Git tree; log records exact merge of candidate to main."
+    "checkoutTree": "5fd9672b3d32337c96bb2f4bb729160243bafde4",
+    "checkoutTreeAttestation": "Coordinator independently verified raw Git head and actual merge checkout trees equal."
   },
   "standard": {
     "run": 52148553831,
