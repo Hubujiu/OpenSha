@@ -7,7 +7,8 @@
     "classicIdentityVerified": 15,
     "held": 9,
     "historicalRanked": "unknown",
-    "note": "Normal public pages unavailable in nine cases; hold, don't retry excessively. H4 is independent provisional pool, not assignment or a change of ownership. All source IDs checked in roster, no acceptance or media acquisition."
+    "note": "Normal public pages unavailable in nine cases; hold, don't retry excessively. H4 is independent provisional pool, not assignment or a change of ownership. All source IDs checked in roster, no acceptance or media acquisition.",
+    "alternateSourceCheck": "Checked alternative official pages; no hold lifted. Exact frozen version and mode must still be jointly confirmed. Official historical or same-name labels alone do not qualify."
   },
   "lanes": {
     "H1": [
@@ -143,7 +144,12 @@
           "historicalS12Ranked": "unknown",
           "targetModeStatus": "hold-source-verification",
           "claimState": "transfer-pending",
-          "notes": "正文不可访问"
+          "notes": "正文不可访问",
+          "alternatePublicSourceCheck": {
+            "url": "https://www.sanguosha.cn/hero-detail-135.html",
+            "status": "official-identity-tag-major-skills-match-frozen-revision-unverified",
+            "qualifiesForDispatch": false
+          }
         },
         {
           "versionKey": "msgs-1252-guozhan",
@@ -337,7 +343,12 @@
           "historicalS12Ranked": "unknown",
           "targetModeStatus": "hold-source-verification",
           "claimState": "transfer-pending",
-          "notes": "正文不可访问"
+          "notes": "正文不可访问",
+          "alternatePublicSourceCheck": {
+            "url": "https://www.sanguosha.cn/pc/hero-detail-699.html",
+            "status": "official-identity-tag-major-skills-match-frozen-revision-unverified",
+            "qualifiesForDispatch": false
+          }
         }
       ],
       [
@@ -379,7 +390,12 @@
           "historicalS12Ranked": "unknown",
           "targetModeStatus": "hold-source-verification",
           "claimState": "transfer-pending",
-          "notes": "正文不可访问"
+          "notes": "正文不可访问",
+          "alternatePublicSourceCheck": {
+            "url": "https://www.sanguosha.cn/hero-detail-321.html",
+            "status": "official-old-skill-conflicts-with-frozen-classic; public index says identity not opened",
+            "qualifiesForDispatch": false
+          }
         },
         {
           "versionKey": "msgs-2379-guozhan",
@@ -410,7 +426,12 @@
           "historicalS12Ranked": "unknown",
           "targetModeStatus": "hold-source-verification",
           "claimState": "transfer-pending",
-          "notes": "正文不可访问"
+          "notes": "正文不可访问",
+          "alternatePublicSourceCheck": {
+            "url": "https://www.sanguosha.cn/index.php/hero-detail-364.html",
+            "status": "official-identity-tag-major-skills-match-frozen-revision-unverified",
+            "qualifiesForDispatch": false
+          }
         }
       ],
       [
@@ -462,7 +483,12 @@
           "historicalS12Ranked": "unknown",
           "targetModeStatus": "hold-source-verification",
           "claimState": "transfer-pending",
-          "notes": "正文不可访问"
+          "notes": "正文不可访问",
+          "alternatePublicSourceCheck": {
+            "url": "https://www.sanguosha.cn/hero-detail-50.html",
+            "status": "official-identity-tag-major-skills-match-frozen-revision-unverified",
+            "qualifiesForDispatch": false
+          }
         },
         {
           "versionKey": "msgs-2263-guozhan",
@@ -493,7 +519,12 @@
           "historicalS12Ranked": "unknown",
           "targetModeStatus": "hold-source-verification",
           "claimState": "transfer-pending",
-          "notes": "正文不可访问；急袭衍生"
+          "notes": "正文不可访问；急袭衍生",
+          "alternatePublicSourceCheck": {
+            "url": "https://www.sanguosha.cn/index.php/pc/hero-detail-51.html",
+            "status": "official-identity-tag-major-skills-match-frozen-revision-unverified",
+            "qualifiesForDispatch": false
+          }
         },
         {
           "versionKey": "msgs-2300-guozhan",
@@ -522,7 +553,12 @@
           "historicalS12Ranked": "unknown",
           "targetModeStatus": "hold-source-verification",
           "claimState": "transfer-pending",
-          "notes": "正文不可访问"
+          "notes": "正文不可访问",
+          "alternatePublicSourceCheck": {
+            "url": "https://www.sanguosha.cn/hero-detail-42.html",
+            "status": "official-identity-tag-major-skills-match-frozen-revision-unverified",
+            "qualifiesForDispatch": false
+          }
         },
         {
           "versionKey": "msgs-2256-guozhan",
@@ -583,7 +619,12 @@
           "historicalS12Ranked": "unknown",
           "targetModeStatus": "hold-source-verification",
           "claimState": "transfer-pending",
-          "notes": "正文不可访问；旧皮肤评审不适用经典版"
+          "notes": "正文不可访问；旧皮肤评审不适用经典版",
+          "alternatePublicSourceCheck": {
+            "url": "https://www.sanguosha.cn/pc/hero-detail-35.html",
+            "status": "official-identity-tag-major-skills-match-frozen-revision-unverified",
+            "qualifiesForDispatch": false
+          }
         },
         {
           "versionKey": "msgs-2150-guozhan",
@@ -612,7 +653,12 @@
           "historicalS12Ranked": "unknown",
           "targetModeStatus": "hold-source-verification",
           "claimState": "transfer-pending",
-          "notes": "正文不可访问"
+          "notes": "正文不可访问",
+          "alternatePublicSourceCheck": {
+            "url": "https://www.sanguosha.cn/hero-detail-28.html",
+            "status": "official-identity-tag-major-skills-match-frozen-revision-unverified",
+            "qualifiesForDispatch": false
+          }
         },
         {
           "versionKey": "msgs-2009-guozhan",
