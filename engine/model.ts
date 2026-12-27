@@ -290,7 +290,8 @@ export type DamageEffect = {
 };
 
 export type EventData =
-  | { type: "turn" | "death" | "dying" | "selected" | "penalty"; actor: Seat }
+  | { type: "turn" | "dying" | "penalty"; actor: Seat }
+  | { type: "death" | "selected"; actor: Seat; voiceOrigins?:readonly import("./voice-origin.ts").LifecycleVoiceOrigin[] }
   | { type: "skill"; actor: Seat; name: string;
       origin?:{versionKey:string;skillId:string;sourceId:"printed"|"sk-265";branchId:string} |
         {versionKey:"msgs-3004-classic";skillId:"sk-3007";sourceId:"derived";branchId:"base"} }
@@ -305,7 +306,7 @@ export type EventData =
   | { type: "absorb"; actor: Seat; amount: number; card: CardId }
   | { type: "damage"; actor: Seat; source: Seat | null; amount: number; nature: Nature }
   | { type: "shuffle" }
-  | { type: "result"; winner: Result };
+  | { type: "result"; winner: Result; voiceOrigins?:readonly import("./voice-origin.ts").LifecycleVoiceOrigin[] };
 
 export type GameEvent = EventData & { seq: number; turn: number };
 
