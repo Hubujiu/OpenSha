@@ -1,0 +1,1137 @@
+{
+  "candidate": {
+    "sha": "53c0eea2f337befc1fa1ba2242fb9ad0d481f99c",
+    "tree": "9d1b2e34f9ec8cf0f443fc2a4a583c3204095c09"
+  },
+  "priorPositive": {
+    "sha": "3b459f8b7b555a3485fe537503af206668368a91",
+    "tree": "87bb3e1cd42fac304566878b15149bb8b4cd4840",
+    "run": 52190362296,
+    "job": 161388390841
+  },
+  "exact": {
+    "run": 52190831841,
+    "job": 161389903158,
+    "workflow": "9ae667b44bf147d675e948c27243af5554dfe4a9",
+    "standard": false,
+    "host": true,
+    "nshCheck": true,
+    "scopeTests": true,
+    "lakeBuild": true,
+    "audit": true,
+    "verification": {
+      "zhenlueVerification": true,
+      "elapsedMs": 5010,
+      "games": 4,
+      "steps": 596,
+      "negatives": [
+        "false actual trick issuer",
+        "fake same-family effective card name",
+        "erase protected source lock",
+        "grant ordinary source lock to unrelated hero",
+        "created provenance without physical paid move",
+        "actual stored card falsely attributed to other cargo owner",
+        "origin fabricated on non-use",
+        "erase still physical active origin",
+        "rewrite already paid immutable actor",
+        "counter base lies about physical source actor",
+        "counter latest source actor forged",
+        "protected resolving original cannot open new counter seats",
+        "protected Nullification falsely offers another counter",
+        "veto claims unrelated source actor",
+        "effective delayed target illegally chosen",
+        "remove isolated source projection during paid ordinary"
+      ],
+      "scopeControls": 5,
+      "decoderControls": 5,
+      "alternativePrefixes": 1,
+      "retainedFrames": 596
+    }
+  },
+  "rows": [
+    {
+      "seed": 0,
+      "steps": 151,
+      "winner": "反贼",
+      "ordinary": [
+        {
+          "card": 124,
+          "actor": 4,
+          "subject": 0,
+          "kind": "trick",
+          "stamp": 78,
+          "origin": {
+            "card": 124,
+            "actor": 4,
+            "name": "南蛮入侵",
+            "family": 1,
+            "stamp": 78,
+            "locked": true,
+            "beforeCounters": [],
+            "revision": 77,
+            "action": 2,
+            "subject": null
+          },
+          "boundary": 77
+        },
+        {
+          "card": 124,
+          "actor": 4,
+          "subject": 1,
+          "kind": "trick",
+          "stamp": 81,
+          "origin": {
+            "card": 124,
+            "actor": 4,
+            "name": "南蛮入侵",
+            "family": 1,
+            "stamp": 78,
+            "locked": true,
+            "beforeCounters": [],
+            "revision": 77,
+            "action": 2,
+            "subject": null
+          },
+          "boundary": 80
+        },
+        {
+          "card": 124,
+          "actor": 4,
+          "subject": 2,
+          "kind": "trick",
+          "stamp": 81,
+          "origin": {
+            "card": 124,
+            "actor": 4,
+            "name": "南蛮入侵",
+            "family": 1,
+            "stamp": 78,
+            "locked": true,
+            "beforeCounters": [],
+            "revision": 77,
+            "action": 2,
+            "subject": null
+          },
+          "boundary": 80
+        }
+      ],
+      "counter": [],
+      "delayBlocked": [],
+      "delayNormal": [],
+      "normalReplies": [
+        {
+          "revision": 74,
+          "actor": 3,
+          "card": 105,
+          "source": 3,
+          "subject": 1
+        },
+        {
+          "revision": 95,
+          "actor": 0,
+          "card": 109,
+          "source": 1,
+          "subject": 1
+        },
+        {
+          "revision": 112,
+          "actor": 0,
+          "card": 106,
+          "source": 0,
+          "subject": 1
+        }
+      ],
+      "restores": 0,
+      "retained": 151,
+      "negatives": 1,
+      "lightningMoved": [],
+      "traceSHA": "2302df964eacc60a1d31144fea18cefac6faa5426d860c3066848f01061ffab1",
+      "saveSHA": "25bfddf2f7168ed206c4a7094454094a3b7c9a6848608cd17d1abc3cae075a08"
+    },
+    {
+      "seed": 1,
+      "steps": 142,
+      "winner": "内奸",
+      "ordinary": [
+        {
+          "card": 121,
+          "actor": 0,
+          "subject": 1,
+          "kind": "trick",
+          "stamp": 6,
+          "origin": {
+            "card": 121,
+            "actor": 0,
+            "name": "万箭齐发",
+            "family": 1,
+            "stamp": 6,
+            "locked": true,
+            "beforeCounters": [
+              2
+            ],
+            "revision": 5,
+            "action": 2,
+            "subject": null
+          },
+          "boundary": 5
+        },
+        {
+          "card": 121,
+          "actor": 0,
+          "subject": 2,
+          "kind": "trick",
+          "stamp": 7,
+          "origin": {
+            "card": 121,
+            "actor": 0,
+            "name": "万箭齐发",
+            "family": 1,
+            "stamp": 6,
+            "locked": true,
+            "beforeCounters": [
+              2
+            ],
+            "revision": 5,
+            "action": 2,
+            "subject": null
+          },
+          "boundary": 6
+        },
+        {
+          "card": 121,
+          "actor": 0,
+          "subject": 3,
+          "kind": "trick",
+          "stamp": 7,
+          "origin": {
+            "card": 121,
+            "actor": 0,
+            "name": "万箭齐发",
+            "family": 1,
+            "stamp": 6,
+            "locked": true,
+            "beforeCounters": [
+              2
+            ],
+            "revision": 5,
+            "action": 2,
+            "subject": null
+          },
+          "boundary": 6
+        },
+        {
+          "card": 121,
+          "actor": 0,
+          "subject": 4,
+          "kind": "trick",
+          "stamp": 8,
+          "origin": {
+            "card": 121,
+            "actor": 0,
+            "name": "万箭齐发",
+            "family": 1,
+            "stamp": 6,
+            "locked": true,
+            "beforeCounters": [
+              2
+            ],
+            "revision": 5,
+            "action": 2,
+            "subject": null
+          },
+          "boundary": 7
+        },
+        {
+          "card": 123,
+          "actor": 0,
+          "subject": 1,
+          "kind": "trick",
+          "stamp": 9,
+          "origin": {
+            "card": 123,
+            "actor": 0,
+            "name": "南蛮入侵",
+            "family": 1,
+            "stamp": 9,
+            "locked": true,
+            "beforeCounters": [
+              2
+            ],
+            "revision": 8,
+            "action": 2,
+            "subject": null
+          },
+          "boundary": 8
+        },
+        {
+          "card": 123,
+          "actor": 0,
+          "subject": 2,
+          "kind": "trick",
+          "stamp": 9,
+          "origin": {
+            "card": 123,
+            "actor": 0,
+            "name": "南蛮入侵",
+            "family": 1,
+            "stamp": 9,
+            "locked": true,
+            "beforeCounters": [
+              2
+            ],
+            "revision": 8,
+            "action": 2,
+            "subject": null
+          },
+          "boundary": 8
+        },
+        {
+          "card": 123,
+          "actor": 0,
+          "subject": 3,
+          "kind": "trick",
+          "stamp": 9,
+          "origin": {
+            "card": 123,
+            "actor": 0,
+            "name": "南蛮入侵",
+            "family": 1,
+            "stamp": 9,
+            "locked": true,
+            "beforeCounters": [
+              2
+            ],
+            "revision": 8,
+            "action": 2,
+            "subject": null
+          },
+          "boundary": 8
+        },
+        {
+          "card": 123,
+          "actor": 0,
+          "subject": 4,
+          "kind": "trick",
+          "stamp": 10,
+          "origin": {
+            "card": 123,
+            "actor": 0,
+            "name": "南蛮入侵",
+            "family": 1,
+            "stamp": 9,
+            "locked": true,
+            "beforeCounters": [
+              2
+            ],
+            "revision": 8,
+            "action": 2,
+            "subject": null
+          },
+          "boundary": 9
+        },
+        {
+          "card": 117,
+          "actor": 0,
+          "subject": 0,
+          "kind": "trick",
+          "stamp": 39,
+          "origin": {
+            "card": 117,
+            "actor": 0,
+            "name": "铁索连环",
+            "family": 1,
+            "stamp": 39,
+            "locked": true,
+            "beforeCounters": [
+              3
+            ],
+            "revision": 38,
+            "action": 2,
+            "subject": 0
+          },
+          "boundary": 38
+        },
+        {
+          "card": 101,
+          "actor": 0,
+          "subject": 0,
+          "kind": "trick",
+          "stamp": 57,
+          "origin": {
+            "card": 101,
+            "actor": 0,
+            "name": "无中生有",
+            "family": 1,
+            "stamp": 57,
+            "locked": true,
+            "beforeCounters": [],
+            "revision": 56,
+            "action": 2,
+            "subject": null
+          },
+          "boundary": 56
+        },
+        {
+          "card": 92,
+          "actor": 0,
+          "subject": 4,
+          "kind": "trick",
+          "stamp": 72,
+          "origin": {
+            "card": 92,
+            "actor": 0,
+            "name": "顺手牵羊",
+            "family": 1,
+            "stamp": 72,
+            "locked": true,
+            "beforeCounters": [],
+            "revision": 71,
+            "action": 2,
+            "subject": 4
+          },
+          "boundary": 71
+        },
+        {
+          "card": 94,
+          "actor": 0,
+          "subject": 4,
+          "kind": "trick",
+          "stamp": 74,
+          "origin": {
+            "card": 94,
+            "actor": 0,
+            "name": "顺手牵羊",
+            "family": 1,
+            "stamp": 74,
+            "locked": true,
+            "beforeCounters": [],
+            "revision": 73,
+            "action": 2,
+            "subject": 4
+          },
+          "boundary": 73
+        }
+      ],
+      "counter": [],
+      "delayBlocked": [
+        {
+          "revision": 18,
+          "actor": 1,
+          "target": 0,
+          "card": 132,
+          "face": "乐不思蜀",
+          "permittedTarget": 2
+        },
+        {
+          "revision": 86,
+          "actor": 4,
+          "target": 0,
+          "card": 130,
+          "face": "乐不思蜀",
+          "permittedTarget": 1
+        }
+      ],
+      "delayNormal": [
+        {
+          "revision": 18,
+          "actor": 1,
+          "target": 0,
+          "card": 132,
+          "face": "乐不思蜀",
+          "permittedTarget": 2,
+          "chosen": 2
+        },
+        {
+          "revision": 86,
+          "actor": 4,
+          "target": 0,
+          "card": 130,
+          "face": "乐不思蜀",
+          "permittedTarget": 1,
+          "chosen": 1
+        }
+      ],
+      "normalReplies": [
+        {
+          "revision": 49,
+          "actor": 3,
+          "card": 106,
+          "source": 1,
+          "subject": 3
+        },
+        {
+          "revision": 94,
+          "actor": 1,
+          "card": 110,
+          "source": 4,
+          "subject": 1
+        }
+      ],
+      "restores": 0,
+      "retained": 142,
+      "negatives": 8,
+      "lightningMoved": [],
+      "traceSHA": "071ae26d7d8716f3c1e1fff95605340e50331233e0c4cbca471fd605c3ec9eb5",
+      "saveSHA": "e84d39a73eb73575a1c86d3cb6bb2d6e3eaecc3ccc9b0d7a4ab2102414f8b636"
+    },
+    {
+      "seed": 2,
+      "steps": 149,
+      "winner": "主忠",
+      "ordinary": [
+        {
+          "card": 126,
+          "actor": 2,
+          "subject": 2,
+          "kind": "trick",
+          "stamp": 46,
+          "origin": {
+            "card": 126,
+            "actor": 2,
+            "name": "五谷丰登",
+            "family": 1,
+            "stamp": 46,
+            "locked": true,
+            "beforeCounters": [],
+            "revision": 45,
+            "action": 2,
+            "subject": null
+          },
+          "boundary": 45
+        },
+        {
+          "card": 126,
+          "actor": 2,
+          "subject": 3,
+          "kind": "trick",
+          "stamp": 47,
+          "origin": {
+            "card": 126,
+            "actor": 2,
+            "name": "五谷丰登",
+            "family": 1,
+            "stamp": 46,
+            "locked": true,
+            "beforeCounters": [],
+            "revision": 45,
+            "action": 2,
+            "subject": null
+          },
+          "boundary": 46
+        },
+        {
+          "card": 126,
+          "actor": 2,
+          "subject": 4,
+          "kind": "trick",
+          "stamp": 48,
+          "origin": {
+            "card": 126,
+            "actor": 2,
+            "name": "五谷丰登",
+            "family": 1,
+            "stamp": 46,
+            "locked": true,
+            "beforeCounters": [],
+            "revision": 45,
+            "action": 2,
+            "subject": null
+          },
+          "boundary": 47
+        },
+        {
+          "card": 126,
+          "actor": 2,
+          "subject": 0,
+          "kind": "trick",
+          "stamp": 49,
+          "origin": {
+            "card": 126,
+            "actor": 2,
+            "name": "五谷丰登",
+            "family": 1,
+            "stamp": 46,
+            "locked": true,
+            "beforeCounters": [],
+            "revision": 45,
+            "action": 2,
+            "subject": null
+          },
+          "boundary": 48
+        },
+        {
+          "card": 126,
+          "actor": 2,
+          "subject": 1,
+          "kind": "trick",
+          "stamp": 50,
+          "origin": {
+            "card": 126,
+            "actor": 2,
+            "name": "五谷丰登",
+            "family": 1,
+            "stamp": 46,
+            "locked": true,
+            "beforeCounters": [],
+            "revision": 45,
+            "action": 2,
+            "subject": null
+          },
+          "boundary": 49
+        },
+        {
+          "card": 96,
+          "actor": 2,
+          "subject": 3,
+          "kind": "trick",
+          "stamp": 82,
+          "origin": {
+            "card": 96,
+            "actor": 2,
+            "name": "决斗",
+            "family": 1,
+            "stamp": 82,
+            "locked": true,
+            "beforeCounters": [],
+            "revision": 81,
+            "action": 2,
+            "subject": 3
+          },
+          "boundary": 81
+        }
+      ],
+      "counter": [
+        {
+          "card": 108,
+          "actor": 2,
+          "subject": 3,
+          "kind": "counter",
+          "stamp": 55,
+          "origin": {
+            "card": 108,
+            "actor": 2,
+            "name": "无懈可击",
+            "family": 1,
+            "stamp": 55,
+            "locked": true,
+            "beforeCounters": [],
+            "revision": 54,
+            "action": 6,
+            "subject": null
+          },
+          "boundary": 54
+        },
+        {
+          "card": 110,
+          "actor": 2,
+          "subject": 0,
+          "kind": "counter",
+          "stamp": 145,
+          "origin": {
+            "card": 110,
+            "actor": 2,
+            "name": "无懈可击",
+            "family": 1,
+            "stamp": 145,
+            "locked": true,
+            "beforeCounters": [],
+            "revision": 144,
+            "action": 6,
+            "subject": null
+          },
+          "boundary": 144
+        }
+      ],
+      "delayBlocked": [
+        {
+          "revision": 17,
+          "actor": 4,
+          "target": 2,
+          "card": 130,
+          "face": "乐不思蜀",
+          "permittedTarget": 0
+        },
+        {
+          "revision": 29,
+          "actor": 1,
+          "target": 2,
+          "card": 131,
+          "face": "乐不思蜀",
+          "permittedTarget": 0
+        },
+        {
+          "revision": 97,
+          "actor": 0,
+          "target": 2,
+          "card": 132,
+          "face": "乐不思蜀",
+          "permittedTarget": 1
+        }
+      ],
+      "delayNormal": [
+        {
+          "revision": 17,
+          "actor": 4,
+          "target": 2,
+          "card": 130,
+          "face": "乐不思蜀",
+          "permittedTarget": 0,
+          "chosen": 0
+        },
+        {
+          "revision": 29,
+          "actor": 1,
+          "target": 2,
+          "card": 131,
+          "face": "乐不思蜀",
+          "permittedTarget": 0,
+          "chosen": 0
+        },
+        {
+          "revision": 97,
+          "actor": 0,
+          "target": 2,
+          "card": 132,
+          "face": "乐不思蜀",
+          "permittedTarget": 1,
+          "chosen": 1
+        }
+      ],
+      "normalReplies": [
+        {
+          "revision": 11,
+          "actor": 0,
+          "card": 106,
+          "source": 3,
+          "subject": 4
+        },
+        {
+          "revision": 54,
+          "actor": 2,
+          "card": 108,
+          "source": 3,
+          "subject": 0
+        },
+        {
+          "revision": 144,
+          "actor": 2,
+          "card": 110,
+          "source": 0,
+          "subject": 4
+        }
+      ],
+      "restores": 2,
+      "retained": 149,
+      "negatives": 7,
+      "lightningMoved": [],
+      "traceSHA": "772f29a82589ff3c4c4f98b42a6ea169c60f38f42a1b4d6573789a03bfe1d5fe",
+      "saveSHA": "68c1546b6a04f8baa48198f8feb567960dcf0ce6ce5ed44ec88a38d716a69a30"
+    },
+    {
+      "seed": 20,
+      "steps": 154,
+      "winner": "反贼",
+      "ordinary": [
+        {
+          "card": 126,
+          "actor": 4,
+          "subject": 4,
+          "kind": "trick",
+          "stamp": 16,
+          "origin": {
+            "card": 126,
+            "actor": 4,
+            "name": "五谷丰登",
+            "family": 1,
+            "stamp": 16,
+            "locked": true,
+            "beforeCounters": [],
+            "revision": 15,
+            "action": 2,
+            "subject": null
+          },
+          "boundary": 15
+        },
+        {
+          "card": 126,
+          "actor": 4,
+          "subject": 0,
+          "kind": "trick",
+          "stamp": 17,
+          "origin": {
+            "card": 126,
+            "actor": 4,
+            "name": "五谷丰登",
+            "family": 1,
+            "stamp": 16,
+            "locked": true,
+            "beforeCounters": [],
+            "revision": 15,
+            "action": 2,
+            "subject": null
+          },
+          "boundary": 16
+        },
+        {
+          "card": 126,
+          "actor": 4,
+          "subject": 1,
+          "kind": "trick",
+          "stamp": 18,
+          "origin": {
+            "card": 126,
+            "actor": 4,
+            "name": "五谷丰登",
+            "family": 1,
+            "stamp": 16,
+            "locked": true,
+            "beforeCounters": [],
+            "revision": 15,
+            "action": 2,
+            "subject": null
+          },
+          "boundary": 17
+        },
+        {
+          "card": 126,
+          "actor": 4,
+          "subject": 2,
+          "kind": "trick",
+          "stamp": 19,
+          "origin": {
+            "card": 126,
+            "actor": 4,
+            "name": "五谷丰登",
+            "family": 1,
+            "stamp": 16,
+            "locked": true,
+            "beforeCounters": [],
+            "revision": 15,
+            "action": 2,
+            "subject": null
+          },
+          "boundary": 18
+        },
+        {
+          "card": 126,
+          "actor": 4,
+          "subject": 3,
+          "kind": "trick",
+          "stamp": 20,
+          "origin": {
+            "card": 126,
+            "actor": 4,
+            "name": "五谷丰登",
+            "family": 1,
+            "stamp": 16,
+            "locked": true,
+            "beforeCounters": [],
+            "revision": 15,
+            "action": 2,
+            "subject": null
+          },
+          "boundary": 19
+        },
+        {
+          "card": 122,
+          "actor": 4,
+          "subject": 0,
+          "kind": "trick",
+          "stamp": 22,
+          "origin": {
+            "card": 122,
+            "actor": 4,
+            "name": "南蛮入侵",
+            "family": 1,
+            "stamp": 22,
+            "locked": true,
+            "beforeCounters": [],
+            "revision": 21,
+            "action": 2,
+            "subject": null
+          },
+          "boundary": 21
+        },
+        {
+          "card": 122,
+          "actor": 4,
+          "subject": 1,
+          "kind": "trick",
+          "stamp": 23,
+          "origin": {
+            "card": 122,
+            "actor": 4,
+            "name": "南蛮入侵",
+            "family": 1,
+            "stamp": 22,
+            "locked": true,
+            "beforeCounters": [],
+            "revision": 21,
+            "action": 2,
+            "subject": null
+          },
+          "boundary": 22
+        },
+        {
+          "card": 122,
+          "actor": 4,
+          "subject": 2,
+          "kind": "trick",
+          "stamp": 24,
+          "origin": {
+            "card": 122,
+            "actor": 4,
+            "name": "南蛮入侵",
+            "family": 1,
+            "stamp": 22,
+            "locked": true,
+            "beforeCounters": [],
+            "revision": 21,
+            "action": 2,
+            "subject": null
+          },
+          "boundary": 23
+        },
+        {
+          "card": 122,
+          "actor": 4,
+          "subject": 3,
+          "kind": "trick",
+          "stamp": 25,
+          "origin": {
+            "card": 122,
+            "actor": 4,
+            "name": "南蛮入侵",
+            "family": 1,
+            "stamp": 22,
+            "locked": true,
+            "beforeCounters": [],
+            "revision": 21,
+            "action": 2,
+            "subject": null
+          },
+          "boundary": 24
+        },
+        {
+          "card": 100,
+          "actor": 4,
+          "subject": 1,
+          "kind": "trick",
+          "stamp": 107,
+          "origin": {
+            "card": 100,
+            "actor": 4,
+            "name": "借刀杀人",
+            "family": 1,
+            "stamp": 107,
+            "locked": true,
+            "beforeCounters": [],
+            "revision": 106,
+            "action": 2,
+            "subject": 1
+          },
+          "boundary": 106
+        },
+        {
+          "card": 121,
+          "actor": 4,
+          "subject": 0,
+          "kind": "trick",
+          "stamp": 142,
+          "origin": {
+            "card": 121,
+            "actor": 4,
+            "name": "万箭齐发",
+            "family": 1,
+            "stamp": 142,
+            "locked": true,
+            "beforeCounters": [],
+            "revision": 141,
+            "action": 2,
+            "subject": null
+          },
+          "boundary": 141
+        },
+        {
+          "card": 121,
+          "actor": 4,
+          "subject": 2,
+          "kind": "trick",
+          "stamp": 142,
+          "origin": {
+            "card": 121,
+            "actor": 4,
+            "name": "万箭齐发",
+            "family": 1,
+            "stamp": 142,
+            "locked": true,
+            "beforeCounters": [],
+            "revision": 141,
+            "action": 2,
+            "subject": null
+          },
+          "boundary": 141
+        },
+        {
+          "card": 121,
+          "actor": 4,
+          "subject": 3,
+          "kind": "trick",
+          "stamp": 143,
+          "origin": {
+            "card": 121,
+            "actor": 4,
+            "name": "万箭齐发",
+            "family": 1,
+            "stamp": 142,
+            "locked": true,
+            "beforeCounters": [],
+            "revision": 141,
+            "action": 2,
+            "subject": null
+          },
+          "boundary": 142
+        }
+      ],
+      "counter": [
+        {
+          "card": 111,
+          "actor": 4,
+          "subject": 2,
+          "kind": "counter",
+          "stamp": 124,
+          "origin": {
+            "card": 111,
+            "actor": 4,
+            "name": "无懈可击",
+            "family": 1,
+            "stamp": 124,
+            "locked": true,
+            "beforeCounters": [
+              0
+            ],
+            "revision": 123,
+            "action": 6,
+            "subject": null
+          },
+          "boundary": 123
+        }
+      ],
+      "delayBlocked": [
+        {
+          "revision": 41,
+          "actor": 1,
+          "target": 4,
+          "card": 131,
+          "face": "乐不思蜀",
+          "permittedTarget": 0
+        }
+      ],
+      "delayNormal": [
+        {
+          "revision": 41,
+          "actor": 1,
+          "target": 4,
+          "card": 131,
+          "face": "乐不思蜀",
+          "permittedTarget": 0,
+          "chosen": 0
+        }
+      ],
+      "normalReplies": [
+        {
+          "revision": 123,
+          "actor": 4,
+          "card": 111,
+          "source": 2,
+          "subject": 0
+        },
+        {
+          "revision": 128,
+          "actor": 0,
+          "card": 108,
+          "source": 2,
+          "subject": 3
+        }
+      ],
+      "restores": 1,
+      "retained": 154,
+      "negatives": 6,
+      "lightningMoved": [],
+      "traceSHA": "a97e34a0252951fcb1db7bbf001a4733665c7699a80cb99b495d97342ecb35df",
+      "saveSHA": "226e922cd15b756c3ae9511b0e503a0ed373a394dd50e123dcfc575f0aed218c"
+    }
+  ],
+  "alternative": {
+    "seed": 2,
+    "revision": 97,
+    "card": 132,
+    "face": "过河拆桥",
+    "family": 1,
+    "target": 2,
+    "path": "zhenlue-alternative-2-97.trace.ndjson",
+    "prefixSHA": "0f6ffb9caaaefed87e6dfbade722c6d3004a3b91f6c05f03ce2bdbb2d1539052",
+    "moves": 98
+  },
+  "stored": {
+    "revision": 70,
+    "source": 0,
+    "card": 110,
+    "zone": 6,
+    "owned": [
+      110
+    ],
+    "payment": [
+      {
+        "id": 110,
+        "src": 6,
+        "dst": 2,
+        "bottom": false
+      },
+      {
+        "id": 110,
+        "src": 2,
+        "dst": 1,
+        "bottom": false
+      }
+    ]
+  },
+  "recounter": {
+    "revision": 123,
+    "actor": 4,
+    "card": 111,
+    "otherCounter": [
+      108
+    ],
+    "priorWindow": {
+      "base": 116,
+      "actor": 2,
+      "latest": 116,
+      "latestActor": 2,
+      "subject": 0,
+      "judging": false
+    },
+    "after": []
+  },
+  "oldRegression": {
+    "jianshu": {
+      "games": 6,
+      "steps": 1181,
+      "negatives": 18,
+      "retained": 1181,
+      "fork": 5,
+      "stale": 10
+    },
+    "yongdi": {
+      "games": 3,
+      "steps": 664,
+      "negatives": 13
+    }
+  },
+  "holds": [
+    "No standard cumulative CI for this isolated candidate; root elected combined scoped validation.",
+    "No migrated Lightning behavior assumed.",
+    "Other Yongdi recipients/skills and post-rescue timing unsolved.",
+    "No combined hero, registered identity, media, or whole-character completion claimed."
+  ]
+}
