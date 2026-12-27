@@ -80,8 +80,24 @@ function run(seed,policy){
   }
  }
  if(m.state.result===null||!checks.length)return null;
+ assert.equal(new Set(checks.map(c=>c.hit)).size,checks.length,"each real wound offered at most once");
  assert.deepEqual(restore(mode,encode(m)).state,m.state);
  return {trace,neg,summary:{seed,policy,steps:trace.moves.length,checks,negatives:neg.map(n=>n.name),save:sha(encode(m)),trace:sha(JSON.stringify(trace)+"\n"),result:m.state.result}};
+}
+if(process.argv.includes("--probe-extra")){
+ const found={sourceFree:null,multiple:null};let attempted=0,completed=0;
+ for(let seed=0;seed<80&&(!found.sourceFree||!found.multiple);seed++){
+   const r=run(seed,"hand");attempted++;
+   if(!r)continue;completed++;
+   if(!found.sourceFree&&r.summary.checks.some(x=>x.source===null&&x.target!==null)){
+     found.sourceFree=r.summary;lean("source-free",r.trace);for(const n of r.neg){const bad=structuredClone(r.trace);bad.moves[n.at].next=n.next;lean("source-free-"+n.name,bad,true);}
+   }
+   if(!found.multiple&&r.summary.checks.some(x=>x.amount>1&&x.target!==null)){
+     found.multiple=r.summary;lean("multi-point",r.trace);for(const n of r.neg){const bad=structuredClone(r.trace);bad.moves[n.at].next=n.next;lean("multi-point-"+n.name,bad,true);}
+   }
+ }
+ console.log("JIEBING_EXTRA "+JSON.stringify({attempted,completed,found,lean:hostOnly?"not-run":"verified-found-only"}));
+ process.exit(0);
 }
 const summaries=[];
 for(const policy of ["cancel","hand","gear"]){
