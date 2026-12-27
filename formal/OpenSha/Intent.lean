@@ -353,7 +353,7 @@ def grantReady (s : Frame) (p : Person) (name : String) :=
 def activate (s : Frame) (p : Person) (name : String) :=
   if s.prompt = 5 then canAsk s p name
   else if name = "激将" then p.role == 0 && has p name && s.callAllowed
-  else if name == "msgs-2752-classic/sk-2761" then
+  else if !name.startsWith "rule#" && name == "msgs-2752-classic/sk-2761" then
     s.actor == s.owner && has p name && !p.hand.isEmpty && (s.flags.filter (· == name)).length < (if s.flags.contains (name ++ "/twice") then 2 else 1) &&
       s.people.zipIdx.any (fun (t,i) => i != s.actor && t.life == 0 && t.hand.length > t.hp.toNat)
   else if !name.startsWith "rule#" && name == "msgs-1532-classic/sk-1550" then

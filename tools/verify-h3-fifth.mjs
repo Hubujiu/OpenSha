@@ -16,6 +16,7 @@ import {load} from "../ui/session.ts";
 
 mkdirSync(".nsh/verify",{recursive:true});
 let label;
+const gaps=[];
 function run(trace,kind,reject=false){
   const path=".nsh/verify/"+label+"."+kind+(reject?".negative":"")+".trace.ndjson";
   writeFileSync(path,JSON.stringify(trace)+"\n");
@@ -124,5 +125,6 @@ for(const {name,versionKey:version,mode,pairs} of cases){
   const missing=[...expected].filter(k=>!seen.has(k));
   const report={version,name,scenario:mode.id,deliverySha256:hash(bytes),matches,missing};
   writeFileSync(".nsh/verify/"+id+".json",JSON.stringify(report,null,2)+"\n");
-  assert.deepEqual(missing,[],id+" missing "+missing.join(","));
+  for(const key of missing)gaps.push(id+" missing "+key);
 }
+assert.deepEqual(gaps,[],gaps.join(", "));
