@@ -1,0 +1,764 @@
+{
+  "candidate": "807e93f19d6105e6d088c9d748606f204d847c3b",
+  "tree": "9aaa91375b16317e056b2c526ba35ce8a21a26a0",
+  "push": "7c755783503d9812fb7a02d249e130495273f1a6",
+  "run": 52181685109,
+  "job": 161360418627,
+  "actual": {
+    "seed": 29,
+    "stamp": 18,
+    "command": {
+      "name": "",
+      "stamp": 18,
+      "actor": 2,
+      "kind": 0,
+      "choice": 0,
+      "costs": [],
+      "targets": []
+    },
+    "prompt": {
+      "kind": "pick",
+      "title": "集智",
+      "actor": 2
+    },
+    "sourceCommand": {
+      "name": "",
+      "stamp": 17,
+      "actor": 2,
+      "kind": 2,
+      "choice": 0,
+      "costs": [
+        123
+      ],
+      "targets": []
+    },
+    "sourceQueued": [
+      {
+        "owner": 1,
+        "source": 2,
+        "card": 123,
+        "targets": [
+          3,
+          4,
+          0,
+          1
+        ],
+        "token": 17,
+        "turn": 3
+      }
+    ],
+    "sourceMoves": [
+      {
+        "id": 123,
+        "src": 11,
+        "dst": 2,
+        "bottom": false
+      }
+    ],
+    "priorPending": [
+      {
+        "owner": 1,
+        "source": 2,
+        "card": 123,
+        "targets": [
+          3,
+          4,
+          0,
+          1
+        ],
+        "token": 17,
+        "turn": 3
+      }
+    ],
+    "priorHurt": [],
+    "priorPhase": 3,
+    "priorTurn": 3,
+    "priorResolving": [
+      123
+    ],
+    "checked": {
+      "owner": 1,
+      "source": 2,
+      "card": 123,
+      "targets": [
+        3,
+        4,
+        0,
+        1
+      ],
+      "token": 17,
+      "turn": 3,
+      "sourceSeq": 47,
+      "eligible": [
+        3,
+        4,
+        0,
+        1
+      ],
+      "hurt": [],
+      "alive": [
+        3,
+        4,
+        0,
+        1
+      ],
+      "checkedSeq": 49,
+      "offered": true,
+      "at": 0,
+      "damageCount": 0,
+      "moveCount": 1,
+      "vitals": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "offer": [
+      {
+        "owner": 1,
+        "source": 2,
+        "card": 123,
+        "targets": [
+          3,
+          4,
+          0,
+          1
+        ],
+        "token": 17,
+        "turn": 3,
+        "sourceSeq": 47,
+        "eligible": [
+          3,
+          4,
+          0,
+          1
+        ]
+      }
+    ],
+    "consumed": [
+      {
+        "owner": 1,
+        "source": 2,
+        "card": 123,
+        "targets": [
+          3,
+          4,
+          0,
+          1
+        ],
+        "token": 17,
+        "turn": 3
+      }
+    ],
+    "actualDamage": [],
+    "actualHealth": [
+      [],
+      [],
+      [],
+      [],
+      []
+    ],
+    "ticks": [],
+    "moves": [
+      {
+        "id": 55,
+        "src": 0,
+        "dst": 11,
+        "bottom": false
+      }
+    ],
+    "sourceEvent": {
+      "type": "play",
+      "actor": 2,
+      "card": 123,
+      "target": null,
+      "seq": 47,
+      "turn": 3
+    },
+    "nextPrompt": {
+      "kind": "pick",
+      "title": "佐定 · 选择摸牌者",
+      "actor": 1
+    },
+    "sourcePendingPrompt": 2,
+    "blockerOptions": [
+      {
+        "label": "发动",
+        "priority": 1,
+        "steps": [
+          {
+            "kind": "bus",
+            "frame": {
+              "op": "answer",
+              "event": {
+                "point": "使用时",
+                "actor": 2,
+                "target": null,
+                "name": "南蛮入侵",
+                "family": "锦囊",
+                "amount": 0,
+                "card": 123
+              },
+              "key": {
+                "owner": 2,
+                "id": 2
+              },
+              "yes": true,
+              "body": {
+                "seq": {
+                  "rest": {
+                    "act": {
+                      "effect": {
+                        "draw": {
+                          "who": "owner",
+                          "n": 1
+                        }
+                      }
+                    }
+                  },
+                  "first": {
+                    "act": {
+                      "effect": "announce"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "label": "放弃",
+        "priority": 0,
+        "steps": [
+          {
+            "kind": "bus",
+            "frame": {
+              "op": "answer",
+              "event": {
+                "point": "使用时",
+                "actor": 2,
+                "target": null,
+                "name": "南蛮入侵",
+                "family": "锦囊",
+                "amount": 0,
+                "card": 123
+              },
+              "key": {
+                "owner": 2,
+                "id": 2
+              },
+              "yes": false,
+              "body": "skip"
+            }
+          }
+        ]
+      }
+    ],
+    "blockerGeneral": "黄月英",
+    "blockerJournal": [
+      {
+        "begin": {
+          "initial": {
+            "people": [
+              {
+                "alive": true,
+                "hp": 4,
+                "cap": 4,
+                "hand": 3,
+                "general": "华佗",
+                "equipment": [],
+                "skills": [
+                  "急救",
+                  "青囊"
+                ],
+                "silenced": false,
+                "linked": false,
+                "faceDown": false,
+                "partner": ""
+              },
+              {
+                "alive": true,
+                "hp": 3,
+                "cap": 3,
+                "hand": 4,
+                "general": "msgs-2593-classic",
+                "equipment": [
+                  "藤甲"
+                ],
+                "skills": [
+                  "msgs-2593-classic/sk-2658",
+                  "msgs-2593-classic/sk-2659"
+                ],
+                "silenced": false,
+                "linked": false,
+                "faceDown": false,
+                "partner": ""
+              },
+              {
+                "alive": true,
+                "hp": 3,
+                "cap": 3,
+                "hand": 4,
+                "general": "黄月英",
+                "equipment": [],
+                "skills": [
+                  "集智",
+                  "奇才"
+                ],
+                "silenced": false,
+                "linked": false,
+                "faceDown": false,
+                "partner": ""
+              },
+              {
+                "alive": true,
+                "hp": 4,
+                "cap": 4,
+                "hand": 4,
+                "general": "吕布",
+                "equipment": [],
+                "skills": [
+                  "无双"
+                ],
+                "silenced": false,
+                "linked": false,
+                "faceDown": false,
+                "partner": ""
+              },
+              {
+                "alive": true,
+                "hp": 4,
+                "cap": 4,
+                "hand": 4,
+                "general": "张飞",
+                "equipment": [],
+                "skills": [
+                  "咆哮"
+                ],
+                "silenced": false,
+                "linked": false,
+                "faceDown": false,
+                "partner": ""
+              }
+            ],
+            "anchor": 2,
+            "turn": 3,
+            "extra": false,
+            "marks": [],
+            "stopped": false,
+            "stock": 141,
+            "processing": [
+              123
+            ],
+            "extras": []
+          },
+          "event": {
+            "point": "使用时",
+            "actor": 2,
+            "target": null,
+            "name": "南蛮入侵",
+            "family": "锦囊",
+            "amount": 0,
+            "card": 123
+          }
+        }
+      },
+      {
+        "step": {
+          "label": {
+            "automatic": {
+              "note": {
+                "opened": {
+                  "event": {
+                    "point": "使用时",
+                    "actor": 2,
+                    "target": null,
+                    "name": "南蛮入侵",
+                    "family": "锦囊",
+                    "amount": 0,
+                    "card": 123
+                  },
+                  "anchor": 2,
+                  "keys": [
+                    {
+                      "owner": 2,
+                      "id": 2
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "step": {
+          "label": {
+            "automatic": {
+              "note": {
+                "entered": {
+                  "key": {
+                    "owner": 2,
+                    "id": 2
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "afterBlockerJournal": [
+      {
+        "step": {
+          "label": {
+            "answer": {
+              "key": {
+                "owner": 2,
+                "id": 2
+              },
+              "yes": true
+            }
+          }
+        }
+      },
+      {
+        "step": {
+          "label": {
+            "automatic": {
+              "note": {
+                "execute": {
+                  "key": {
+                    "owner": 2,
+                    "id": 2
+                  },
+                  "effect": "announce"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "output": {
+          "view": {
+            "people": [
+              {
+                "alive": true,
+                "hp": 4,
+                "cap": 4,
+                "hand": 3,
+                "general": "华佗",
+                "equipment": [],
+                "skills": [
+                  "急救",
+                  "青囊"
+                ],
+                "silenced": false,
+                "linked": false,
+                "faceDown": false,
+                "partner": ""
+              },
+              {
+                "alive": true,
+                "hp": 3,
+                "cap": 3,
+                "hand": 4,
+                "general": "msgs-2593-classic",
+                "equipment": [
+                  "藤甲"
+                ],
+                "skills": [
+                  "msgs-2593-classic/sk-2658",
+                  "msgs-2593-classic/sk-2659"
+                ],
+                "silenced": false,
+                "linked": false,
+                "faceDown": false,
+                "partner": ""
+              },
+              {
+                "alive": true,
+                "hp": 3,
+                "cap": 3,
+                "hand": 4,
+                "general": "黄月英",
+                "equipment": [],
+                "skills": [
+                  "集智",
+                  "奇才"
+                ],
+                "silenced": false,
+                "linked": false,
+                "faceDown": false,
+                "partner": ""
+              },
+              {
+                "alive": true,
+                "hp": 4,
+                "cap": 4,
+                "hand": 4,
+                "general": "吕布",
+                "equipment": [],
+                "skills": [
+                  "无双"
+                ],
+                "silenced": false,
+                "linked": false,
+                "faceDown": false,
+                "partner": ""
+              },
+              {
+                "alive": true,
+                "hp": 4,
+                "cap": 4,
+                "hand": 4,
+                "general": "张飞",
+                "equipment": [],
+                "skills": [
+                  "咆哮"
+                ],
+                "silenced": false,
+                "linked": false,
+                "faceDown": false,
+                "partner": ""
+              }
+            ],
+            "anchor": 2,
+            "turn": 3,
+            "extra": false,
+            "marks": [],
+            "stopped": false,
+            "stock": 141,
+            "processing": [
+              123
+            ],
+            "extras": []
+          }
+        }
+      },
+      {
+        "step": {
+          "label": {
+            "automatic": {
+              "note": {
+                "execute": {
+                  "key": {
+                    "owner": 2,
+                    "id": 2
+                  },
+                  "effect": {
+                    "draw": {
+                      "who": "owner",
+                      "n": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "output": {
+          "view": {
+            "people": [
+              {
+                "alive": true,
+                "hp": 4,
+                "cap": 4,
+                "hand": 3,
+                "general": "华佗",
+                "equipment": [],
+                "skills": [
+                  "急救",
+                  "青囊"
+                ],
+                "silenced": false,
+                "linked": false,
+                "faceDown": false,
+                "partner": ""
+              },
+              {
+                "alive": true,
+                "hp": 3,
+                "cap": 3,
+                "hand": 4,
+                "general": "msgs-2593-classic",
+                "equipment": [
+                  "藤甲"
+                ],
+                "skills": [
+                  "msgs-2593-classic/sk-2658",
+                  "msgs-2593-classic/sk-2659"
+                ],
+                "silenced": false,
+                "linked": false,
+                "faceDown": false,
+                "partner": ""
+              },
+              {
+                "alive": true,
+                "hp": 3,
+                "cap": 3,
+                "hand": 5,
+                "general": "黄月英",
+                "equipment": [],
+                "skills": [
+                  "集智",
+                  "奇才"
+                ],
+                "silenced": false,
+                "linked": false,
+                "faceDown": false,
+                "partner": ""
+              },
+              {
+                "alive": true,
+                "hp": 4,
+                "cap": 4,
+                "hand": 4,
+                "general": "吕布",
+                "equipment": [],
+                "skills": [
+                  "无双"
+                ],
+                "silenced": false,
+                "linked": false,
+                "faceDown": false,
+                "partner": ""
+              },
+              {
+                "alive": true,
+                "hp": 4,
+                "cap": 4,
+                "hand": 4,
+                "general": "张飞",
+                "equipment": [],
+                "skills": [
+                  "咆哮"
+                ],
+                "silenced": false,
+                "linked": false,
+                "faceDown": false,
+                "partner": ""
+              }
+            ],
+            "anchor": 2,
+            "turn": 3,
+            "extra": false,
+            "marks": [],
+            "stopped": false,
+            "stock": 140,
+            "processing": [
+              123
+            ],
+            "extras": []
+          }
+        }
+      },
+      {
+        "step": {
+          "label": {
+            "automatic": {
+              "note": {
+                "returned": {
+                  "key": {
+                    "owner": 2,
+                    "id": 2
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "step": {
+          "label": {
+            "automatic": {
+              "note": {
+                "closed": {
+                  "event": {
+                    "point": "使用时",
+                    "actor": 2,
+                    "target": null,
+                    "name": "南蛮入侵",
+                    "family": "锦囊",
+                    "amount": 0,
+                    "card": 123
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "finish"
+    ],
+    "blockerRules": [
+      {
+        "requireAll": [
+          {
+            "isActor": {
+              "who": "owner"
+            }
+          },
+          {
+            "family": {
+              "name": "锦囊"
+            }
+          }
+        ],
+        "replace": null,
+        "point": "使用时",
+        "order": {
+          "priority": 0,
+          "layer": 0,
+          "later": false
+        },
+        "id": 2,
+        "body": {
+          "ask": {
+            "yes": {
+              "seq": {
+                "rest": {
+                  "act": {
+                    "effect": {
+                      "draw": {
+                        "who": "owner",
+                        "n": 1
+                      }
+                    }
+                  }
+                },
+                "first": {
+                  "act": {
+                    "effect": "announce"
+                  }
+                }
+              }
+            },
+            "no": "skip"
+          }
+        },
+        "bindTo": {
+          "general": {
+            "name": "黄月英"
+          }
+        }
+      }
+    ]
+  },
+  "previousIntegratedHold": {
+    "candidate": "37d55f0b4b724842de7cc3ca3f6b45c88c064665",
+    "run": 52180912580,
+    "job": 161357899813,
+    "code": 2
+  },
+  "scope": "Actual original pre-hook game, exact source and interrupted rule interpreter context; later support requires own proof",
+  "wholeHero": false
+}
