@@ -299,6 +299,7 @@ function baiyiMatches(s:Frame,t:Frame,c:Command){
  const stable=s.seatRing===undefined?t.seatRing===undefined:t.seatRing!==undefined&&sameSeatRing(s.seatRing,t.seatRing);
  if(!a&&!b)return stable&&!t.ticks.some(x=>x.kind===5);
  if(!a||!b||!baiyiFields(s)||!baiyiFields(t))return false;
+ if(stable?a.spent!==b.spent:a.spent||!b.spent)return false;
  const quiet=t.turn===s.turn&&t.owner===s.owner&&t.actor===s.actor&&t.phase===s.phase&&t.round===s.round&&t.anchor===s.anchor&&
     !t.transfers.length&&sameData(t.people,s.people.map(p=>({...p,changes:[],edits:[]})));
  const menu=quiet&&!t.ticks.length&&stable&&a.spent===b.spent;

@@ -11,6 +11,12 @@ def Valid (n : Nat) (r : List Nat) : Prop :=
 
 instance (n : Nat) (r : List Nat) : Decidable (Valid n r) := by unfold Valid; infer_instance
 
+def swap (r : List Nat) (a b : Nat) := r.map (fun i => if i == a then b else if i == b then a else i)
+
+def singleSwap (n : Nat) (r : List Nat) : Bool :=
+  n == 5 && (List.range n).any (fun a => (List.range n).any (fun b =>
+    a != b && r == swap (List.range n) a b))
+
 def canonical (n : Nat) (r : List Nat) := if r.isEmpty then List.range n else r
 
 def natural (n : Nat) (r : List Nat) :=

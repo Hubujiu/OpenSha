@@ -360,3 +360,7 @@ run_cmd do
 #print axioms OpenSha.Msgs2731.not_red
 #print axioms OpenSha.Msgs2731.not_used
 #print axioms OpenSha.Msgs2731.miss_only
+
+#print axioms OpenSha.Schedule.swap_keeps_clock
+#print axioms OpenSha.Kernel.baiyi_swap_consumes
+#print axioms OpenSha.Kernel.baiyi_spent_ring_stable

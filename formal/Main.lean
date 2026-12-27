@@ -14,10 +14,15 @@ def validate (t : Transcript) (complete : Bool) : Except String Frame := do
     unless Fleet.check t.initial none t.moves do throw "invalid fleet selection or settlement"
     unless Atlas.check t.initial t.moves do throw "invalid atlas history or payment"
     unless Rong.walk t.initial .idle t.moves do throw "invalid sealed order or reply"
-    unless t.initial.pilot == {jinglue := {selfTrial := t.initial.pilot.jinglue.selfTrial}} do throw "invalid pilot initial projection"
+    unless t.initial.pilot == {jinglue := {selfTrial := t.initial.pilot.jinglue.selfTrial}, baiyi := t.initial.pilot.baiyi.map (fun _ => ({} : BaiyiView))} do throw "invalid pilot initial projection"
     unless !t.initial.pilot.jinglue.selfTrial ||
       (t.initial.people.length == 5 && t.initial.book == Ruleset.standard.rules) do
       throw "invalid Jinglue self-trial ruleset scope"
+    unless t.initial.pilot.baiyi.isNone ||
+      (t.initial.people.length == 5 && t.initial.seatRing == List.range 5 &&
+        t.initial.pilot.jinglue.selfTrial && t.initial.book == Ruleset.standard.rules &&
+        t.initial.pool.flatten.all (fun n => n == "msgs-2211-classic" || Roster.names.contains n)) do
+      throw "invalid isolated non-lord Baiyi opening"
     unless SeatRing.natural t.initial.people.length t.initial.seatRing ||
       (t.initial.people.length == 5 && t.initial.seatRing == SeatRing.trial &&
        t.initial.pool.flatten.all Roster.names.contains && t.initial.book == Ruleset.standard.rules &&

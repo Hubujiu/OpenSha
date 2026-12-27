@@ -56,7 +56,7 @@ for(const suite of suites){
   if(suite==="proof"){
     const result=run(node,["tools/verify.mjs"],"lean");
     assert.match(result,/Audited [1-9][0-9]* theorem declarations/);
-    for(const t of ["Kernel.safe_run","Kernel.game_safety","Kernel.complete_contract","Ruleset.Replay.check_sound",
+    for(const t of ["Kernel.safe_run","Kernel.game_safety","Kernel.complete_contract","Kernel.baiyi_swap_consumes","Kernel.baiyi_spent_ring_stable","Schedule.swap_keeps_clock","Ruleset.Replay.check_sound",
       "Ruleset.Replay.callback_exact","Ruleset.Replay.one_delivery",
       "Ruleset.Subscription.recipients","Ruleset.Subscription.alive_and_open",
       "Conversions.recognized","Conversions.single_cost","Conversions.delay_source",

@@ -413,6 +413,9 @@ def activate (s : Frame) (p : Person) (name : String) :=
        s.people.zipIdx.any (fun (q,t) => t != s.actor && q.life == 0 && !s.flags.contains ("抚蛮/" ++ toString t))) ||
        (name == "msgs-2211-classic/sk-2245" && p.general == "msgs-2211-classic" && s.actor == s.owner &&
         s.phase == 3 && s.pilot.jinglue.mark.isEmpty && s.people.zipIdx.any (fun (t,i) => (i != s.actor || s.pilot.jinglue.selfTrial) && t.life == 0 && !t.hand.isEmpty)) ||
+       (name == "msgs-2211-classic/sk-2246" && p.general == "msgs-2211-classic" && s.actor == s.owner &&
+        s.phase == 3 && p.hp < p.cap && (s.pilot.baiyi.any (fun b => !b.spent)) &&
+        (s.people.zipIdx.filter (fun (t,i) => i != s.actor && i != s.first && t.life == 0)).length >= 2) ||
        (name == "msgs-1065-classic/sk-4656" && p.general == "msgs-1065-classic" && s.actor == s.owner && s.phase == 3) ||
        (name == "msgs-2153-classic/sk-4658" && p.general == "msgs-2153-classic" &&
         s.actor == s.owner && s.phase == 3 && !p.hand.isEmpty && s.people.zipIdx.any (fun (t,i) => i != s.actor && t.life == 0 && t.hp > p.hp && !t.hand.isEmpty)) ||

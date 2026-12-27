@@ -311,6 +311,79 @@ def lifecycle (s t : Frame) (c : Command) : Bool :=
 
 end Jinglue
 
+namespace Baiyi
+
+def key := "msgs-2211-classic/sk-2246"
+
+def spent (s : Frame) := (s.pilot.baiyi.map BaiyiView.spent).getD false
+
+def targets (s : Frame) (first : Option Nat := none) :=
+  (s.people.zipIdx.filter (fun (p,i) => p.life == 0 && i != s.actor && i != s.first && first != some i)).map Prod.snd
+
+def fields (s : Frame) : Bool :=
+  let ring := s.seatRing
+  match s.pilot.baiyi with
+  | none => decide (SeatRing.Valid s.people.length ring)
+  | some b =>
+    s.people.length == 5 && ring.length == 5 && ring[s.first]? == some s.first &&
+    s.pilot.jinglue.selfTrial &&
+    (if b.spent then SeatRing.singleSwap 5 ring && s.people.any (fun p => p.general == Jinglue.version)
+     else ring == List.range 5) &&
+    (if b.stage == "" then b.first == 0 && b.menu.isEmpty
+     else !b.spent && s.prompt == 2 && s.phase == 3 && s.actor == s.owner && Jinglue.live s s.actor &&
+       (s.people[s.actor]?).any (fun p => p.hp < p.cap) && s.count == b.menu.length+1 &&
+       (if b.stage == "first" then b.first == 0 && b.menu.length >= 2 && b.menu == targets s
+        else b.stage == "second" && b.first > 0 && (targets s).contains (b.first-1) &&
+          !b.menu.isEmpty && b.menu == targets s (some (b.first-1))))
+
+-- The single spent entitlement cannot be manufactured or reset in an
+-- unrelated transition. A change of real seating consumes it permanently.
+def budget (s t : Frame) :=
+  if s.seatRing == t.seatRing then spent s == spent t else !spent s && spent t
+
+def quiet (s t : Frame) :=
+  t.turn == s.turn && t.owner == s.owner && t.actor == s.actor && t.phase == s.phase &&
+  t.round == s.round && t.anchor == s.anchor && t.transfers.isEmpty &&
+  t.people == s.people.map (fun p => {p with changes := [],edits := []})
+
+def noSwapTick (t : Frame) := !t.ticks.any (fun x => x.kind == 5)
+
+def lifecycle (s t : Frame) (c : Command) : Bool :=
+  budget s t && fields s && fields t &&
+  (match s.pilot.baiyi,t.pilot.baiyi with
+  | none,none => s.seatRing == t.seatRing && noSwapTick t
+  | some a,some b =>
+    let stable := s.seatRing == t.seatRing
+    let menu := quiet s t && t.ticks.isEmpty && stable && a.spent == b.spent
+    if c.kind == 1 && c.name == key then menu && !a.spent && a.stage == "" && b.stage == "first"
+    else if a.stage == "first" && c.kind == 0 then menu &&
+      (if c.choice == a.menu.length then b.stage == "" && t.prompt == 3
+       else b.stage == "second" && b.first == a.menu[c.choice]?.getD 0 + 1)
+    else if a.stage == "second" && c.kind == 0 then
+      if c.choice == a.menu.length then menu && b.stage == "" && t.prompt == 3
+      else quiet s t && !a.spent && b.spent && b.stage == "" && t.prompt == 3 &&
+        t.seatRing == SeatRing.swap s.seatRing (a.first-1) (a.menu[c.choice]?.getD 0) &&
+        t.ticks == [⟨5,(a.first-1)*16+a.menu[c.choice]?.getD 0⟩]
+    else stable && noSwapTick t && b.stage == "" && a.spent == b.spent
+  | _,_ => false)
+
+theorem consumed {s t : Frame} {c : Command} (ok : lifecycle s t c = true)
+    (changed : s.seatRing ≠ t.seatRing) : spent s = false ∧ spent t = true := by
+  have h : budget s t = true := ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp ok).1).1).1
+  simpa [budget,changed,beq_iff_eq] using h
+
+theorem persistent {s t : Frame} {c : Command} (ok : lifecycle s t c = true)
+    (used : spent s = true) : spent t = true ∧ t.seatRing = s.seatRing := by
+  by_cases eq : s.seatRing = t.seatRing
+  · have h : budget s t = true := ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp ok).1).1).1
+    refine ⟨?_,eq.symm⟩
+    simpa [budget,eq,used] using h
+  · have h := (consumed ok eq).1
+    rw [used] at h
+    contradiction
+
+end Baiyi
+
 def reclaim (s t : Frame) : Bool :=
   if supplyRoute s t then true else
   let xs := t.transfers.filter (fun m => m.src == 1)
@@ -391,7 +464,7 @@ def accepts (s : Frame) (e : Entry) : Bool :=
   Intent.debitOK s e.next e.action && Inventory.paid s e.next e.action && advances s e.next e.action &&
   decide (Closing.Required s e.next e.action) && decide (Closing.Remembers s e.next e.action) &&
   Verdict.check s e.next && e.next.check && decide (Extends s e) && decide (Issued s e) &&
-  decide (e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true ∧ Jinglue.lifecycle s e.next e.action = true)
+  decide (e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true ∧ Jinglue.lifecycle s e.next e.action = true ∧ Baiyi.lifecycle s e.next e.action = true)
 
 def commit (s : Frame) (e : Entry) : Frame := if accepts s e then e.next else s
 
@@ -419,7 +492,7 @@ structure Transition (s : Frame) (e : Entry) : Prop where
   valid : e.next.Safe
   extensions : Extends s e
   issued : Issued s e
-  converts : e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true ∧ Jinglue.lifecycle s e.next e.action = true
+  converts : e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true ∧ Jinglue.lifecycle s e.next e.action = true ∧ Baiyi.lifecycle s e.next e.action = true
 
 theorem accepts_iff (s : Frame) (e : Entry) : accepts s e = true ↔ Transition s e := by
   simp only [accepts, advances, Bool.and_eq_true, authorizes_iff, Selection.check_iff, Inventory.paid_iff,deckOrder_iff, decide_eq_true_eq, advance_iff,

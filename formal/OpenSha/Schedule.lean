@@ -53,6 +53,12 @@ def step (first : Nat) (s : Clock) (e : Tick) : Option Clock :=
     if 0 < s.turn ∧ i < s.alive.length then some {s with queue := i :: s.queue} else none
   else if e.kind = 4 then
     if s.alive[i]? = some true then some {s with alive := s.alive.set i false} else none
+  else if e.kind = 5 then
+    let a := i/16
+    let b := i%16
+    if s.cursor = 4 ∧ !s.ring.isEmpty = true ∧ a ≠ b ∧ a ≠ s.owner ∧ b ≠ s.owner ∧
+      a ≠ first ∧ b ≠ first ∧ s.alive[a]? = some true ∧ s.alive[b]? = some true
+    then some {s with ring := SeatRing.swap s.ring a b} else none
   else none
 
 def run (first : Nat) : Clock → List Tick → Option Clock
@@ -90,6 +96,15 @@ theorem no_early_turn {s t : Clock} {f : Nat} {e : Tick}
   unfold step at ok
   dsimp only at ok
   repeat' first | contradiction | split at ok | (injection ok; subst t; simp_all [normal,inserted]; try omega)
+
+/-- A real swap tick is neither an extra turn nor a round/phase/death event. -/
+theorem swap_keeps_clock {s t : Clock} {f i : Nat} (ok : step f s ⟨5,i⟩ = some t) :
+    t.ring = SeatRing.swap s.ring (i/16) (i%16) ∧
+      t.turn = s.turn ∧ t.owner = s.owner ∧ t.cursor = s.cursor ∧ t.round = s.round ∧
+      t.anchor = s.anchor ∧ t.extra = s.extra ∧ t.queue = s.queue ∧ t.alive = s.alive := by
+  unfold step at ok
+  dsimp only at ok
+  repeat' first | contradiction | split at ok | (injection ok; subst t; simp)
 
 def stages (ticks : List Tick) : List Nat :=
   (ticks.filter (fun e => e.kind == 2)).map Tick.value

@@ -274,8 +274,16 @@ instance : Lean.FromJson JinglueView where
       | .ok v => Lean.fromJson? (α := Bool) v
     pure {toJinglueLegacyView := legacy,selfTrial := scope}
 
+structure BaiyiView where
+  spent : Bool := false
+  stage : String := ""
+  first : Nat := 0
+  menu : List Nat := []
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
 structure Pilot extends PilotLegacy where
   jinglue : JinglueView := {}
+  baiyi : Option BaiyiView := none
   deriving Lean.ToJson, Repr, DecidableEq
 
 /-- Legacy frames omitted the independent trial projection. Only the
@@ -286,7 +294,10 @@ instance : Lean.FromJson Pilot where
     let extra ← match j.getObjVal? "jinglue" with
       | .error _ => pure ({} : JinglueView)
       | .ok v => Lean.fromJson? (α := JinglueView) v
-    pure {toPilotLegacy := legacy, jinglue := extra}
+    let baiyi ← match j.getObjVal? "baiyi" with
+      | .error _ => pure (none : Option BaiyiView)
+      | .ok v => some <$> Lean.fromJson? (α := BaiyiView) v
+    pure {toPilotLegacy := legacy, jinglue := extra, baiyi := baiyi}
 
 structure Qing where
   used : List Nat := []
@@ -517,10 +528,16 @@ def Registered (s : Frame) :=
 
 instance (s : Frame) : Decidable s.Registered := by unfold Registered; infer_instance
 
+def RingOK (s : Frame) : Prop :=
+  SeatRing.Valid s.people.length s.seatRing ∨
+    (s.pilot.baiyi.isSome = true ∧ SeatRing.singleSwap s.people.length s.seatRing = true)
+
+instance (s : Frame) : Decidable s.RingOK := by unfold RingOK; infer_instance
+
 def check (s : Frame) : Bool :=
   Cards.check 162 s.cards && s.validRoles && s.validResult && s.validBoundary &&
   s.people.all (·.check s.result s.receipts) && decide s.market.Nodup &&
-  s.market.all (fun i => s.resolving.contains i) && s.validDraft && s.validDemand && decide s.contextOK && s.windowsOK && decide s.Registered && decide (SeatRing.Valid s.people.length s.seatRing)
+  s.market.all (fun i => s.resolving.contains i) && s.validDraft && s.validDemand && decide s.contextOK && s.windowsOK && decide s.Registered && decide s.RingOK
 
 def RolesOK (s : Frame) := LayoutSpec s.people.length (s.roles.count 0) (s.roles.count 1)
     (s.roles.count 2) (s.roles.count 3) s.firstRole
@@ -545,7 +562,7 @@ structure Safe (s : Frame) : Prop where
   windows : Windows.Safe s.receipts s.windows s.owner s.demand s.actor s.patient s.result s.resolving
     (s.people.map Person.pending) s.seatRing
   registry : s.Registered
-  ring : SeatRing.Valid s.people.length s.seatRing
+  ring : s.RingOK
 
 theorem check_iff (s : Frame) : s.check = true ↔ s.Safe := by
   simp only [check, Bool.and_eq_true, Cards.check_iff, validRoles, validResult,
