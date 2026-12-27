@@ -160,3 +160,40 @@ function responseCount(g,q){
 `);
 patch("engine/game.ts",[['if(g.scenario.training && specialDraw(g,p))break;',
   'if(g.turn.seat===g.h210?.i && trial(g,"draw") || g.scenario.training && specialDraw(g,p))break;']]);
+
+// Dangxian starts *before* the first ordinary phase tick. A counter prompt
+// can outlive the command that opened it. Preserve the real "play" phase in
+// Game, but project its outer slot and an explicit pre-prepare marker. No
+// synthetic ticks, cursor skips, or changes to ordinary phase transitions.
+const marker="msgs-2759-classic/sk-4775:before-prepare";
+patch("engine/kernel.ts",[
+  ["export function project(g: Game) {",`$&
+  const pre=g.h210?.key==="msgs-2759-classic" && g.h210.i===g.turn.seat &&
+    g.h210.s.extraActive && g.h210.s.extraTurn===g.turn.number &&
+    g.turn.phase==="play" && g.stack.some(e=>e.kind==="h210LiaoClose");`],
+  ["phase:phases.indexOf(g.turn.phase)","phase:pre?0:phases.indexOf(g.turn.phase)"],
+  ["flags:g.turn.flags, callAllowed",'flags:pre?[...g.turn.flags,"'+marker+'"]:g.turn.flags, callAllowed']]);
+patch("engine/schedule.ts",[
+  ["import { rule }", 'import { catalog } from "./generated.ts";\n$&'],
+  ["export function scheduled(s: Frame, t: Frame) {",`function pre(s:Frame){return s.flags.includes("${marker}");}
+function validPre(s:Frame){
+  return !pre(s) || s.turn>0 && s.phase===0 && s.prompt===5 && s.demand===3 &&
+    s.people[s.owner]?.general==="msgs-2759-classic" &&
+    s.resolving.some(i=>catalog[i]?.[0]==="无中生有");
+}
+export function scheduled(s: Frame, t: Frame) {
+  if(!validPre(s) || !validPre(t))return false;`],
+  ["turn === 0 ? 0 : s.phase+1","turn === 0 || pre(s) ? 0 : s.phase+1"],
+  ["t.turn === 0 ? 0 : t.phase+1","t.turn === 0 || pre(t) ? 0 : t.phase+1"]]);
+patch("formal/OpenSha/State.lean",[
+  ["def clock (s : Frame)",`def prePlay (s : Frame) := s.flags.contains "${marker}"
+
+def validPre (s : Frame) : Bool :=
+  !s.prePlay || (s.turn != 0 && s.phase == 0 && s.prompt == 5 && s.demand == 3 &&
+    (s.people[s.owner]?.map Person.general) == some "msgs-2759-classic" &&
+    s.resolving.any (fun id => Deck.face id == "无中生有"))
+
+def clock (s : Frame)`],
+  ["if s.turn = 0 then 0 else s.phase+1","if s.turn = 0 ∨ s.prePlay = true then 0 else s.phase+1"]]);
+patch("formal/OpenSha/Kernel.lean",[
+  ["  e.next.book = s.book ∧","  s.validPre = true ∧ e.next.validPre = true ∧ e.next.book = s.book ∧"]]);
