@@ -101,22 +101,24 @@ export function reportPilot(mode,traces){
     const [source,kind,id,branch]=entry.address.split("/");
     if(kind!=="skill")continue;
     const skill=review.acceptance.skills[id];
-    assert.equal(source,"printed");
+    assert.equal(source,skill.source??"printed");
     assert.ok([...skill.branches,...skill.unobserved].includes(branch),entry.address);
   }
   assert.deepEqual(review.skills.map(id=>versionKey+"/"+id),hero.skills);
   assert.equal(games.reduce((n,g)=>n+g.moves,0),review.verification.moves);
   assert.ok(games.some(g=>g.resumeAt),versionKey+" lacks an in-game restore");
   const events=games.flatMap(g=>g.events);
-  const branches=review.skills.map(id=>{
+  const branches=[...review.skills,...review.derived??[]].map(id=>{
     const seen=events.filter(e=>e.skill===id);
     const query=games.some(g=>g.silentQuery?.skill===id);
     assert.ok(seen.length||query,versionKey+"/"+id+" missing live trigger");
+    const source=review.acceptance.skills[id].source??"printed";
+    assert.ok(seen.every(e=>e.source===source));
     const actual=[...new Set(seen.map(e=>e.branch))].sort();
     const expected=review.acceptance.skills[id].branches;
     assert.deepEqual(actual,expected);
     for(const branch of actual)assert.ok(review.acceptance.subtitles.some(s=>
-      s.address==="printed/skill/"+id+"/"+branch),"No candidate subtitle for "+versionKey+"/"+id+"/"+branch);
+      s.address===source+"/skill/"+id+"/"+branch),"No candidate subtitle for "+versionKey+"/"+id+"/"+branch);
     return {id,actual,count:seen.length,silentQuery:query};
   });
   const report={versionKey,displayName:hero.name,faction:hero.faction,mode:mode.id,

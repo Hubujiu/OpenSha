@@ -1,0 +1,154 @@
+{
+  "versionKey": "msgs-4084-classic",
+  "source": "https://github.com/Hubujiu/OpenSha/blob/06619b3713692cf74240b2b2594794b7b22cd968/docs/tasks/hero-bundles/deliveries/msgs-4084.json",
+  "deliverySha256": "181452d770ae41213c57c308d0955667f274715c2cccd95d4cfcd72cc740a74e",
+  "mode": "identity-pilot-1-5-msgs-4084-classic",
+  "skills": [
+    "sk-4085",
+    "sk-4086"
+  ],
+  "enabledByDefault": false,
+  "verification": {
+    "identity": "node tools/verify-h3-third.mjs",
+    "behavior": "nsh test tests/h3-third.test.ts",
+    "application": "nsh test H3Third.test.tsx",
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "variants": [
+      0,
+      1,
+      2
+    ],
+    "moves": 1005,
+    "negative": [
+      "invalid option",
+      "stale command",
+      "non-owner prompt"
+    ]
+  },
+  "pending": [
+    "independent review",
+    "future ranked eligibility",
+    "portrait rights",
+    "licensed clips",
+    "live playback",
+    "platform"
+  ],
+  "accepted": false,
+  "acceptance": {
+    "status": "开发中",
+    "displayName": "杨修",
+    "version": "经典",
+    "sourceFaction": "魏",
+    "identityFaction": "魏",
+    "sourceModes": [
+      "身份",
+      "欢乐"
+    ],
+    "identity": "经典五人试点",
+    "ranked": "2026 S12 未列入",
+    "report": ".nsh/ci/reports/hero-pilots/msgs-4084-classic.json",
+    "portrait": {
+      "permission": "未获授权",
+      "referenceSha256": "aa180793b5a9679db684e4c6a0a835dd7f686ddf6c91f018573ea7ac3f54e95f",
+      "assetSha256": null,
+      "layers": null,
+      "cardPlacement": null,
+      "visualComparison": null
+    },
+    "skills": {
+      "sk-4085": {
+        "name": "啖酪",
+        "positive": "实局 base",
+        "negative": "事件提交过期拒绝，存档不变",
+        "branches": [
+          "base"
+        ],
+        "unobserved": []
+      },
+      "sk-4086": {
+        "name": "鸡肋",
+        "positive": "实局 basic / equipment / trick",
+        "negative": "事件提交过期拒绝，存档不变",
+        "branches": [
+          "basic",
+          "equipment",
+          "trick"
+        ],
+        "unobserved": []
+      }
+    },
+    "derivedSkills": "未登记，待独立复核",
+    "subtitles": [
+      {
+        "pointer": "/voice/0/subtitle",
+        "address": "hero/intro/-/base",
+        "take": 1,
+        "textSha256": "939ff467999bc628065b5713e8a74b6f63566b4f617a5111e3fa5aeb087a6aaa",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/1/subtitle",
+        "address": "printed/skill/sk-4085/base",
+        "take": 1,
+        "textSha256": "25407973bdae8515e221aaf6e39db6007c5694cf39791fc3d0067c1d2bfbb223",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/2/subtitle",
+        "address": "printed/skill/sk-4086/basic",
+        "take": 1,
+        "textSha256": "330618b823310ac4c216e7ed714a0f1727033c849894302094312c2e1f2b9c92",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/3/subtitle",
+        "address": "printed/skill/sk-4086/trick",
+        "take": 1,
+        "textSha256": "c48a7101684c49576baab9e3ec8d047345fe294e1953f8c0a6f7c4006e634b38",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/4/subtitle",
+        "address": "printed/skill/sk-4086/equipment",
+        "take": 1,
+        "textSha256": "bf17c400304c017e1c85a126b93a73eb2c948de1c1892244f8ae556427883f76",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/5/subtitle",
+        "address": "hero/death/-/base",
+        "take": 1,
+        "textSha256": "c431c43e01e101f7ecc2e9135131975df2d17a9e04096dadb424df326d149b93",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/6/subtitle",
+        "address": "hero/win/-/base",
+        "take": 1,
+        "textSha256": "a90730499c86cf1cabba2391bc8f3e5d52b1b86e5cbb4ad28ef9b5b5d64ca507",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/7/subtitle",
+        "address": "hero/loss/-/base",
+        "take": 1,
+        "textSha256": "3cafa1df0a0f247a3412ba93dd3218c5ba00dee4c9d75e95292d5a106b86e5dd",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/8/subtitle",
+        "address": "hero/draw/-/base",
+        "take": 1,
+        "textSha256": "5063884feb3b03f350d9b4460a1a9aadefe28192ac90ca8b5109aa386cdde447",
+        "review": "待审"
+      }
+    ],
+    "recordings": [],
+    "playback": "pending",
+    "reviewer": null
+  }
+}
