@@ -1,6 +1,6 @@
 {
   "schema": "opensha-ci-checkout-tree-attestations/1",
-  "checkedAt": "2026-12-27T19:02:49.234Z",
+  "checkedAt": "2026-12-27T19:04:44.621Z",
   "method": "Actual GitHub Actions checkout logs read by job ID, each exact tested synthetic merge commit and PR head fetched using Git data commit GET, compare tree SHA; no actual main merge. The result pertains to the tested exact source tree and stated job only; no whole-hero approvals, media rights or live dispatch.",
   "receipts": [
     {
@@ -278,6 +278,18 @@
       "job": 161277079681,
       "conclusion": "failure",
       "scope": "816/817 headless before proof; no production or test source changed from prior validated v6; actual first failed assertion pending read-only JUnit inspection; no Lion mixed full approval"
+    },
+    {
+      "pr": "104",
+      "head": "c8246ded59dfb4cd2cb2bfe6afc83ef42fed4210",
+      "checkout": "938a517f136103de5e439f1cadd64c3bc3a38fe0",
+      "headTree": "9d9cd9ef75b4f9d9d9f2f250aedc93385db473bd",
+      "checkoutTree": "9d9cd9ef75b4f9d9d9f2f250aedc93385db473bd",
+      "equal": true,
+      "run": 52155748852,
+      "job": 161276895118,
+      "conclusion": "success",
+      "scope": "832/832 code64.8s proof280.7s; exact classic Zhao Tong Zhao Guang cumulative historical ranked 21 program candidate; not current ranked eligibility or whole-hero approval"
     }
   ]
 }
