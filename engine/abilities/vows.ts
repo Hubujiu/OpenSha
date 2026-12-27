@@ -24,8 +24,9 @@ export function insist(g:Game,use:Use,active:boolean,payer:Seat,counted:boolean)
   const apply=(value:boolean):Vow=>({kind:"insist",use:{...use,insist:value},active,payer,counted});
   const effect=def(g,use).effect;
   const aggressive=effect.kind==="attack" || effect.kind==="challenge" || effect.kind==="invasion";
+  const shield=use.target!=null && !!g.players[use.target].oranges;
   pick(g,actor,"往烈",[
-    {label:"不可响应 · 本阶段只可对自己用牌",priority:aggressive?1:-1,steps:[apply(true)]},
+    {label:"不可响应 · 本阶段只可对自己用牌",priority:aggressive && !shield?1:-1,steps:[apply(true)]},
     {label:"正常使用",steps:[apply(false)]},
   ]);
   return true;

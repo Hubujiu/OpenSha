@@ -63,10 +63,10 @@ function score(v: Perspective, a: Action): number {
         (a.name === "青囊" || (p.seat !== self.seat && p.general?.gender === "男")) && threat(v,p.seat) < 0);
       return ally ? 18 : -1;
     }
-    if (a.name === "木牛流马" && v.hand.length <= self.hp && v.storage.length >= 2) return -1;
+    if (a.name === "木牛流马" && (v.storage.length>=4 || v.hand.length <= self.hp && v.storage.length >= 2)) return -1;
     return a.name === "仁德" ? -1 : 18;
   }
-  if (a.type === "recast") return 35;
+  if(a.type==="recast")return recycled(v,a.card)?-1:35;
   const e = def(v, a).effect;
   if (a.type === "discard") {
     const copies = v.hand.filter(i => v.scenario.cards[i].effect.kind === e.kind).length;
@@ -91,7 +91,7 @@ function score(v: Perspective, a: Action): number {
   switch (e.kind) {
     case "recover": return 80;
     case "program":
-    case "draw": return 70;
+    case "draw": return recycled(v,a.card)?-1:70;
     case "equipment": return self.equipment[e.slot] == null ? 60 : -1;
     case "attack": {
       if (e.aim === "allOthers") return 38;
@@ -109,12 +109,24 @@ function score(v: Perspective, a: Action): number {
     case "borrow": return 28 + enemy + threat(v, a.extra![0]);
     case "fireAttack": return 40 + enemy;
     case "invasion": return 39;
-    case "harvest": return 24;
+    case "harvest": return recycled(v,a.card)?-1:24;
     case "massHeal": return self.hp < self.maxHp ? 55 : -1;
     case "status": return t[e.flag] ? -1 : 10;
     case "delay": return 20;
     default: return -1;
   }
+}
+
+/** With a very small draw pile, a recast or draw can return the same
+ * card it just replaced. Never feed this cycle twice in one turn.
+ * This heuristic uses public events only and does not ban a human play. */
+function recycled(v:Perspective,card:number){
+  for(let i=v.events.length-1;i>=0;--i){
+    const e=v.events[i];
+    if(e.turn!==v.turn.number)break;
+    if((e.type==="play" || e.type==="recast") && e.actor===v.viewer && e.card===card)return true;
+  }
+  return false;
 }
 
 export function chooseBotAction(v: Perspective): Action {
