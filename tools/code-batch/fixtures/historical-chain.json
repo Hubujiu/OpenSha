@@ -1,0 +1,62 @@
+{
+  "schema": "opensha-code-batch-input/1",
+  "scope": "ranked-historical",
+  "topology": "chain",
+  "base": "1e3c82e12090c2e6cee10f30ea6f19df8c07333b",
+  "baseTree": "b33de02c6834a19f5bea25214451ee7556a753dd",
+  "registry": {
+    "ref": "d31cdfcb1f517f99c9991d3bf64d738ba53d914d",
+    "path": "docs/tasks/hero-bundles/ci-checkout-attestations-20261228.json",
+    "blob": "60b837f82ddc5b589c465434ceb62831d7fd410a"
+  },
+  "candidates": [
+    {
+      "head": "ebd8eb84ef3c4b2f8d8f0de75445fc82c9e297cb",
+      "parent": "1e3c82e12090c2e6cee10f30ea6f19df8c07333b",
+      "tree": "aa416545376cd2e491328809bfd70564133d90e3",
+      "scope": "ranked-historical",
+      "versionKey": "msgs-1532-classic",
+      "revision": 41621,
+      "drivers": [
+        "tools/ranked-sunliu.mjs"
+      ],
+      "negativeSource": "tools/verify-ranked.mjs",
+      "negativeLabels": [
+        "Sun Liu wrong physical status card",
+        "Sun Liu missing active audit"
+      ]
+    },
+    {
+      "head": "2d289080448ac493b2c6fd9b43ae935ec4f061fe",
+      "parent": "ebd8eb84ef3c4b2f8d8f0de75445fc82c9e297cb",
+      "tree": "c2af9bb4c15240d4bee2a6dc42353834dbc0415d",
+      "scope": "ranked-historical",
+      "versionKey": "msgs-3170-classic",
+      "revision": 27145,
+      "drivers": [
+        "tools/ranked-caoxiu.mjs"
+      ],
+      "negativeSource": "tools/verify-ranked.mjs",
+      "negativeLabels": [
+        "Cao Xiu wrong physical slash",
+        "Cao Xiu missing active audit"
+      ]
+    },
+    {
+      "head": "1895bc811827fda0312c44afe83d0db9d00da90a",
+      "parent": "2d289080448ac493b2c6fd9b43ae935ec4f061fe",
+      "tree": "c38a2410e7a69dd1734de6b7c4105ebe2255304c",
+      "scope": "ranked-historical",
+      "versionKey": "msgs-3338-classic",
+      "revision": 33890,
+      "drivers": [
+        "tools/ranked-chen.mjs"
+      ],
+      "negativeSource": "tools/verify-ranked.mjs",
+      "negativeLabels": [
+        "Chen wrong replacement",
+        "Chen missing active audit"
+      ]
+    }
+  ]
+}

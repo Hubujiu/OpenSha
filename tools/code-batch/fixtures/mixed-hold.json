@@ -1,0 +1,62 @@
+{
+  "schema": "opensha-code-batch-input/1",
+  "scope": "ranked-historical",
+  "topology": "siblings",
+  "base": "a566da41e10ad60bc79214d95f7bac5d953d363f",
+  "baseTree": "091d385e8ac519a98a0281a40550738ee3f826d2",
+  "registry": {
+    "ref": "d31cdfcb1f517f99c9991d3bf64d738ba53d914d",
+    "path": "docs/tasks/hero-bundles/ci-checkout-attestations-20261228.json",
+    "blob": "60b837f82ddc5b589c465434ceb62831d7fd410a"
+  },
+  "candidates": [
+    {
+      "head": "39ff1cff2ecb3cb184932a857896755369216a5d",
+      "parent": "a566da41e10ad60bc79214d95f7bac5d953d363f",
+      "tree": "62a48aa78086515f7cdb1673eac65270107227b9",
+      "scope": "identity",
+      "versionKey": "msgs-3664-classic",
+      "revision": 38216,
+      "drivers": [
+        "tools/verify-h2-yang.mjs",
+        "tools/compare-preflight/real-borrow.mjs"
+      ],
+      "negativeSource": "tools/compare-preflight/real-borrow.mjs",
+      "negativeLabels": [
+        "wrong-donor",
+        "wrong-pending-equipment-owner"
+      ]
+    },
+    {
+      "head": "37c750e146f839146f1b0966399bd2c9302488c5",
+      "parent": "a566da41e10ad60bc79214d95f7bac5d953d363f",
+      "tree": "619acd68ae87312fd91ba15097f59de98bdab62e",
+      "scope": "isolated-partial",
+      "versionKey": "msgs-2211-classic",
+      "revision": 41555,
+      "drivers": [
+        "tools/verify-jinglue-self.mjs"
+      ],
+      "negativeSource": "tools/verify-jinglue-self.mjs",
+      "negativeLabels": [
+        "wrong physical self refund"
+      ]
+    },
+    {
+      "head": "9036d5f9b49aedbbe8fcab89698e363c4c5bcaef",
+      "parent": "a566da41e10ad60bc79214d95f7bac5d953d363f",
+      "tree": "b9cca9b62333951a6423264b1a32a226e6ffa32d",
+      "scope": "isolated-partial",
+      "versionKey": "msgs-2211-classic",
+      "revision": 41555,
+      "drivers": [
+        "tools/verify-baiyi-nonlord.mjs"
+      ],
+      "negativeSource": "tools/verify-baiyi-nonlord.mjs",
+      "negativeLabels": [
+        "full health activation",
+        "swap tick targets moving lord outside trial"
+      ]
+    }
+  ]
+}

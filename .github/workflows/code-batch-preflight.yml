@@ -1,0 +1,59 @@
+name: OpenSha read-only historical code-batch preflight
+on:
+  pull_request:
+    branches: [coord/hero-bundles]
+    paths: ['tools/code-batch/**', '.github/workflows/code-batch-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Materialize only exact public fixture Git objects
+        run: |
+          git fetch --no-tags --depth=1 origin \
+            1895bc811827fda0312c44afe83d0db9d00da90a \
+            1e3c82e12090c2e6cee10f30ea6f19df8c07333b \
+            2d289080448ac493b2c6fd9b43ae935ec4f061fe \
+            37c750e146f839146f1b0966399bd2c9302488c5 \
+            38994ad9eeb2adb6474df4bfae62e5bcb0f20364 \
+            39ff1cff2ecb3cb184932a857896755369216a5d \
+            574d5f9d8d582f89d087899249263286964c8fe8 \
+            9036d5f9b49aedbbe8fcab89698e363c4c5bcaef \
+            9b8481eb92fb2f782701b45b05a89a23da1ad7d4 \
+            a00c08e05e8b0787f1371903453bdc3772926ee6 \
+            a566da41e10ad60bc79214d95f7bac5d953d363f \
+            b4f67435a43133335d7e262a6351df81e92b26e0 \
+            bc66ea19f7ad560f4cf4d87dc97d4003e8400984 \
+            d0aaa8fbb9226007dcfc135f4732619916277ec5 \
+            d31cdfcb1f517f99c9991d3bf64d738ba53d914d \
+            ebd8eb84ef3c4b2f8d8f0de75445fc82c9e297cb \
+            f0f89ac9b629e8bb003e85e9ddf144582fcd4030 \
+            fbed2317fa779b1bf5a2f2de8e16b6921776bdde
+      - name: Verify actual read-only plans and negative controls
+        run: |
+          before="$(git status --porcelain)"
+          node --test tools/code-batch/preflight.test.mjs
+          node tools/code-batch/preflight.mjs tools/code-batch/fixtures/historical-chain.json . > "$RUNNER_TEMP/opensha-batch-positive.json"
+          if node tools/code-batch/preflight.mjs tools/code-batch/fixtures/mixed-hold.json . > "$RUNNER_TEMP/opensha-batch-hold.json"; then
+            echo "hold case was incorrectly admitted"; exit 1
+          else
+            test "$?" -eq 1
+          fi
+          node --input-type=module <<'JS'
+          import {readFileSync} from 'node:fs';
+          const p=JSON.parse(readFileSync(process.env.RUNNER_TEMP+'/opensha-batch-positive.json'));
+          const h=JSON.parse(readFileSync(process.env.RUNNER_TEMP+'/opensha-batch-hold.json'));
+          console.log('CODE_BATCH_REAL '+JSON.stringify({head:process.env.GITHUB_SHA,positive:{ready:p.readyForHumanBatchReview,finalAcceptance:p.finalAcceptance,automaticMerge:p.automaticMerge,receipts:p.rows.map(r=>r.receipt.pr),sharedFiles:p.sharedFileReview.length,staticAffected:p.dependencyUnion.defaultAffected,negativeLabels:p.rows.map(r=>r.requiredNegativeLabels.length),statusCodes:p.rows.map(r=>r.observed.statusCodes.added),preservation:p.preservation},hold:{ready:h.readyForHumanBatchReview,finalAcceptance:h.finalAcceptance,automaticMerge:h.automaticMerge,receipts:h.rows.map(r=>r.receipt?.pr??null),collisions:Object.fromEntries(Object.entries(h.collisions).map(([k,v])=>[k,v.map(x=>x.key)])),manualFiles:h.manualMergePaths.length,holds:h.holds}}));
+          JS
+          git diff --exit-code HEAD
+          test "$(git status --porcelain)" = "$before"
