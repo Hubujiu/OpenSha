@@ -1,0 +1,210 @@
+{
+  "schema": "opensha-i50-specialist-structure-receipt/1",
+  "manifestCommit": "f9adf76bb25f804b82194a2fa27a5d607533e2be",
+  "manifestSha": "7814cabdd7e4186ddc6da06d0ff36d8b326e0b07a4362395c1eb8a8153506c81",
+  "candidate": "39ff1cff2ecb3cb184932a857896755369216a5d",
+  "tree": "62a48aa78086515f7cdb1673eac65270107227b9",
+  "workflow": "f37fc2ff4c78e25c7369c4a5baf5d6b2a914b38d",
+  "run": 52185010434,
+  "job": 161371161579,
+  "tests": 44,
+  "passed": 44,
+  "oldInitialCandidate": {
+    "head": "38994ad9eeb2adb6474df4bfae62e5bcb0f20364",
+    "structureRun": 52184587769,
+    "tests": 42,
+    "shortRun": 52183755919,
+    "shortFailure": "generic Chen policy old/candidate same recast rejection"
+  },
+  "report": {
+    "schema": "opensha-pilot-roster-preflight/1",
+    "scope": "i49-yang",
+    "passed": true,
+    "errors": [],
+    "qualification": "structure-only, not code/proof or hero signoff",
+    "baselineRows": 49,
+    "candidateRows": 50,
+    "expectedRows": 50,
+    "yangEvidence": [
+      {
+        "path": "engine/abilities/h2-yang-binding.ts",
+        "blob": "fed7cc5b2b95af56a3438e186b1e5bda0e0a178f"
+      },
+      {
+        "path": "engine/abilities/h2-yang-borrow.ts",
+        "blob": "e4f0fc018caf94581e4df0312fd9854c1e346091"
+      },
+      {
+        "path": "engine/abilities/h2-yang-compare.ts",
+        "blob": "01d1164c47f071a7bd2597146ec7d7d724d0d191"
+      },
+      {
+        "path": "engine/abilities/pilot-contract.ts",
+        "blob": "02c7e459d09ac8d22e4e6703a18d8d5fec2ee223"
+      },
+      {
+        "path": "engine/abilities/private-compare-check.ts",
+        "blob": "dbb0558840e1da999939da8c2ea2f60091e5bc4d"
+      },
+      {
+        "path": "engine/abilities/private-compare.ts",
+        "blob": "55484d1ec00315081fe85719b3580f0dcbc4d2b4"
+      },
+      {
+        "path": "engine/abilities/yang-borrow-check.ts",
+        "blob": "4f5637d85e562aa2ad9fb46c426b91583fa4e6b2"
+      },
+      {
+        "path": "engine/cards.ts",
+        "blob": "dbfbc779b1861ff0deea3732e83c6a9123ae0190"
+      },
+      {
+        "path": "engine/damage.ts",
+        "blob": "fbc37d9705f35514edf6afd41084131245d502c6"
+      },
+      {
+        "path": "engine/effects.ts",
+        "blob": "a87299d3e6f57e26aaa5596527d499c535b00805"
+      },
+      {
+        "path": "engine/game.ts",
+        "blob": "f491beb0b8d8e06f79c6df76e27efa8580a8fab7"
+      },
+      {
+        "path": "engine/generated.ts",
+        "blob": "e37066ada4d513f342d4f339e6b18cb223a5ea47"
+      },
+      {
+        "path": "engine/intent.ts",
+        "blob": "90c82f459faab381a628293ef8b9bbd2650d71e6"
+      },
+      {
+        "path": "engine/kernel.ts",
+        "blob": "ebb5a01c3c04210f4025d1226cdef111eadaa7d6"
+      },
+      {
+        "path": "engine/model.ts",
+        "blob": "7638575ceea6cfe50a04eddfbdcdd5af8281d24b"
+      },
+      {
+        "path": "engine/movement.ts",
+        "blob": "5e3af75e9525e26f0117e4c90a70fdcea5fe3e10"
+      },
+      {
+        "path": "engine/rules.ts",
+        "blob": "735834b86b4e41ed667bf4ffd2b964195da304e2"
+      },
+      {
+        "path": "engine/skills.ts",
+        "blob": "67cd25da99be594c32314fe9ab6765edc90f5732"
+      },
+      {
+        "path": "formal/Main.lean",
+        "blob": "a32fa09584293285b7e6bf6dacd4bb8a6bb27249"
+      },
+      {
+        "path": "formal/OpenSha/Intent.lean",
+        "blob": "8a5235e92bbacc24719a1d8ebec81f4664f06164"
+      },
+      {
+        "path": "formal/OpenSha/Kernel.lean",
+        "blob": "ef8ede7be20de3419756ce970a21b728f4ca5daf"
+      },
+      {
+        "path": "formal/OpenSha/PrivateCompare.lean",
+        "blob": "6f5e0e644a30c4b1551b6ee1457710496d8944e4"
+      },
+      {
+        "path": "formal/OpenSha/Roster.lean",
+        "blob": "5aee977fff2a7a246359f5eb7e9dc9ecbab9e015"
+      },
+      {
+        "path": "formal/OpenSha/State.lean",
+        "blob": "251bd3366519eceb7dad7cb3663b99d88f458946"
+      },
+      {
+        "path": "formal/OpenSha/YangBorrow.lean",
+        "blob": "e1f0bfda9581bc425bce8cbb0a42043c71ec9fd3"
+      },
+      {
+        "path": "standard/hero-pilot.ts",
+        "blob": "76cddae9ac73ed2a7319db4655cc340130b4fe9a"
+      },
+      {
+        "path": "tests/pilot-roster-contract.ts",
+        "blob": "0e685cc67fcbc8980569ab473e63e1d47900e575"
+      },
+      {
+        "path": "tests/qingjian-migration.test.ts",
+        "blob": "5b86e4973eec64cc44c1df5e2914f0882f558a94"
+      },
+      {
+        "path": "tools/compare-preflight/compare.mjs",
+        "blob": "0d01ee4699c9ba6530d2312d8ae009d1e3a413d3"
+      },
+      {
+        "path": "tools/compare-preflight/legacy49-wire.mjs",
+        "blob": "d21851a4b72af363c279794e1fa8befc425f839f"
+      },
+      {
+        "path": "tools/compare-preflight/probe.mjs",
+        "blob": "4537b9011e08b813a66a54c87064a3df5561886a"
+      },
+      {
+        "path": "tools/compare-preflight/real-action.mjs",
+        "blob": "0bd40b2110f3a0d7b0eb816005ee4cf7a6d3dd01"
+      },
+      {
+        "path": "tools/compare-preflight/real-borrow.mjs",
+        "blob": "5ef44eb4b5287d11cbcec8fbd7060f8ef8499d32"
+      },
+      {
+        "path": "tools/verify-h2-yang.mjs",
+        "blob": "ed509b4631a3d82af5196d5f116990557f4a55d2"
+      },
+      {
+        "path": "tools/verify.mjs",
+        "blob": "83c4f582afd01e17feb5abd1f15aed50bc70a7c1"
+      }
+    ],
+    "retainedYangOldPaths": [
+      "engine/status.ts",
+      "formal/OpenSha/Status.lean",
+      "formal/OpenSha/Extension.lean",
+      "engine/abilities/chen-judge-check.ts",
+      "engine/abilities/chen-judge-ledger.ts",
+      "engine/abilities/h4b-chen.ts",
+      "formal/OpenSha/Chen.lean",
+      "tools/verify-h4b-chen.mjs",
+      "tools/verify-h4c-sun-liu.mjs",
+      "tools/verify-h4b-han.mjs",
+      "tools/verify-lou.mjs",
+      "tools/verify-h4a-man.mjs",
+      "tools/verify-h4b-xia.mjs",
+      "tools/verify-h4b-ren.mjs"
+    ],
+    "manifestSha256": "7814cabdd7e4186ddc6da06d0ff36d8b326e0b07a4362395c1eb8a8153506c81",
+    "git": {
+      "baseline": "a566da41e10ad60bc79214d95f7bac5d953d363f",
+      "baselineTree": "091d385e8ac519a98a0281a40550738ee3f826d2",
+      "head": "39ff1cff2ecb3cb184932a857896755369216a5d",
+      "headTree": "62a48aa78086515f7cdb1673eac65270107227b9",
+      "checkout": {
+        "commit": "39ff1cff2ecb3cb184932a857896755369216a5d",
+        "tree": "62a48aa78086515f7cdb1673eac65270107227b9",
+        "headAncestor": true,
+        "treeEqualsHead": true
+      }
+    },
+    "producerBindings": [
+      {
+        "commit": "710dd491d56121a12bd82c2e7236b0eb419fc2e2",
+        "path": "engine/abilities/h2-yang-binding.ts",
+        "expectedBlob": "fed7cc5b2b95af56a3438e186b1e5bda0e0a178f",
+        "observedBlob": "fed7cc5b2b95af56a3438e186b1e5bda0e0a178f"
+      }
+    ],
+    "elapsedMs": 366.826
+  },
+  "qualification": "structure only; root independently approved exact manifest digest, no code/proof/hero signoff"
+}
