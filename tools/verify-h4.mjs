@@ -17,21 +17,41 @@ for(const hero of h4Heroes){
   const key=hero.versionKey,mode=pilotIdentity(5,key),seen=new Set(),evidence=[],traces=[];
   const wanted=hero.skills.flatMap(s=>s===h4Skills[0]?["sk-3570/base"]:s===h4Skills[1]?["sk-3572/draw","sk-3572/gift"]:
    s===h4Skills[2]?["sk-4656/hp","sk-4656/weapon"]:s===h4Skills[3]?["sk-4658/win","sk-4658/not-win"]:["sk-4660/draw","sk-4660/bonus"]);
-  for(let seed=0;seed<(hero.skills.length===1?1:2);seed++){
+  const runs=key==="msgs-2153-classic"?[[0,0],[1,1],[1,3]]:hero.skills.length===1?[[0,0]]:[[0,0],[1,1]];
+  for(const [seed,policy] of runs){
+    const capped=[];
     let m=newMatch(mode,seed),step=0,rejected=0,restoredAt=null,chosen=false;
     const trace={initial:project(m.state),moves:[]},branches=new Set();
-    const record=trackPilot(trace,mode,seed,seed%2);
+    const record=trackPilot(trace,mode,seed,policy);
     while(m.state.prompt&&step<5000){
-      let g=m.state,q=g.prompt,act=decide(g,key,seed%2),seq=g.sequence;
+      let g=m.state,q=g.prompt,act=decide(g,key,policy),seq=g.sequence;
       chosen ||= g.players.some(p=>p.general?.versionKey===key);
       if(q.kind==="pick" && /天妒|遗计|强袭|驱虎|节命/.test(q.title) && q.title.includes("·")){
         // Public view of another seat cannot expose an owner's private prompt.
         const other=(q.actor+1)%g.players.length;
         assert.equal(perspective(g,other).actions.length,0);
       }
+      const target=policy===3 && q.kind==="pick" && q.title.startsWith("节命") && act.type==="choose"
+        ? q.options[act.index].target : undefined;
+      const exact=target!==undefined && g.players[target].hand.length+2===g.players[target].maxHp;
+      if(exact){
+        const saved=encode(m);
+        assert.equal(trySubmit(m,{...act,actor:(q.actor+1)%5}).accepted,false);
+        assert.equal(encode(m),saved);
+        m=restore(mode,saved);
+        assert.deepEqual(m.state,g);
+      }
       m=submit(m,act);checkState(m.state);record(m,seq);
       trace.moves.push({action:command(act),next:project(m.state)});step++;
       const events=m.state.events.filter(e=>e.seq>seq && e.type==="skill" && e.origin?.versionKey===key);
+      if(exact){
+        const t=m.state;
+        assert.equal(t.players[target].hand.length,g.players[target].maxHp);
+        assert.deepEqual(events.map(e=>[e.origin.skillId,e.origin.branchId]),[["sk-4660","draw"]]);
+        assert.equal(t.transfers.filter(x=>x.src===0 && x.dst===3+4*target).length,2);
+        if(target!==q.actor)assert.equal(t.players[q.actor].hand.length,g.players[q.actor].hand.length);
+        capped.push(g.revision);
+      }
       if(events.length){
         const stale=trySubmit(m,act);assert.equal(stale.accepted,false);assert.equal(stale.match,m);rejected++;
         for(const e of events)branches.add(e.origin.skillId+"/"+e.origin.branchId);
@@ -41,11 +61,12 @@ for(const hero of h4Heroes){
         }
       }
     }
+    if(policy===3)assert.deepEqual(capped,[141,192,200]);
     assert.ok(chosen && branches.size && m.state.result);
 
     assert.equal(encode(restore(mode,encode(m))),encode(m));
     traces.push(trace);
-    const data=JSON.stringify(trace)+"\n",path=".nsh/verify/h4-"+key+"-"+seed+".ndjson";
+    const data=JSON.stringify(trace)+"\n",path=".nsh/verify/h4-"+key+"-"+seed+(policy===3?"-cap":"")+".ndjson";
     writeFileSync(path,data);
     const result=spawnSync(runner,["verify",path],{encoding:"utf8"});
     if(result.status!==0)throw Error("Lean "+key+" seed "+seed+": "+result.stderr);
@@ -58,6 +79,15 @@ for(const hero of h4Heroes){
       const bad=spawnSync(runner,["verify",badPath],{encoding:"utf8"});
       assert.equal(bad.status,1);
       assert.match(bad.stderr,/rejected after revision/);
+    }
+    if(policy===3){
+      const forged=structuredClone(trace);
+      forged.moves[capped[0]].action.actor=1;
+      const badPath=path.replace(".ndjson","-wrong-seat.ndjson");
+      writeFileSync(badPath,JSON.stringify(forged)+"\n");
+      const bad=spawnSync(runner,["verify",badPath],{encoding:"utf8"});
+      assert.equal(bad.status,1);
+      assert.match(bad.stderr,/rejected after revision 141\b/);
     }
     const activate=trace.moves.find(m=>m.action.kind===1&&m.action.name.startsWith(key+"/"));
     if(activate && !negative.some(n=>n.key===key)){
@@ -72,7 +102,7 @@ for(const hero of h4Heroes){
       negative.push({key,wrongKey,at:activate.action.stamp});
     }
     for(const b of branches)seen.add(b);
-    evidence.push({seed,steps:step,branches:[...branches].sort(),restoredAt,rejected,result:m.state.result,traceSHA:hash(data),saveSHA:hash(encode(m))});
+    evidence.push({seed,policy,capped,steps:step,branches:[...branches].sort(),restoredAt,rejected,result:m.state.result,traceSHA:hash(data),saveSHA:hash(encode(m))});
     console.log(key,seed,step,[...branches],result.stdout.trim());
   }
   const missing=wanted.filter(b=>!seen.has(b));
