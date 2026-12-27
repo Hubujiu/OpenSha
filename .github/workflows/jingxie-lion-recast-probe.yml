@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 624fb28419e1ed2aa68936ae1d5b23ea39de7158
+          ref: 0656639edc8e44047f426a023f87705c5ef279c0
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
@@ -23,5 +23,5 @@ jobs:
         run: |
           set -euo pipefail
           git rev-parse HEAD HEAD^{tree}
-          node --experimental-strip-types tools/probe-jingxie-lion-recast.mjs
+          node --experimental-strip-types tools/verify-jingxie-dying.mjs
           git diff --exit-code HEAD
