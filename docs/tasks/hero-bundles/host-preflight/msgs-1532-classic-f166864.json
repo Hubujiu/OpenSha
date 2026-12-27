@@ -1,0 +1,124 @@
+{
+  "schema": "opensha-host-preflight/1",
+  "kind": "host-only",
+  "candidateCommit": "f16686462b50340b8c6b106bded2d02b8ab82970",
+  "candidateTree": "90bc7a2546306ebef6b961227d039904c1bafeea",
+  "baseline": "fd7d2d8ff81d701c755bd58e03bc3ab259c75bdc",
+  "workflowCommit": "67e33f680fe6f27cd09d32cf8215e9e343f00b6d",
+  "wrapperCommit": "f2c6b33e74c1cc245180bae6331b948e196b6040",
+  "runId": 52159124636,
+  "jobId": 161287643341,
+  "status": "success",
+  "hostMilliseconds": 2081,
+  "lean": "not-run",
+  "sourceCandidate": "a21bfb1b0fb9dcf69e43bc0285b8c89ab22bdcab",
+  "sourceModuleCommit": "8c5283a5a18d841da9b4cab35b2d327abb6e791b",
+  "sourceReceiptCommit": "ca47b102604f3be77ea2f1fbee9acf829cf44c53",
+  "sourceReceipt": "docs/tasks/hero-bundles/acceptance/msgs-1532-classic.json",
+  "sourceBindingCommit": "d402982bb66b9133431ba7695b9c722c5a3695cf",
+  "sourceBindingBlob": "0a85041c3af85dfaa32e8c7abd4eed3c84ae3d85",
+  "versionKey": "msgs-1532-classic",
+  "revision": 41621,
+  "skills": [
+    {
+      "skillId": "sk-1549",
+      "source": "https://wiki.biligame.com/msgs/瑰藻",
+      "revision": 11576,
+      "publicBranches": [
+        "draw",
+        "heal"
+      ]
+    },
+    {
+      "skillId": "sk-1550",
+      "source": "https://wiki.biligame.com/msgs/讥谀",
+      "revision": 11578,
+      "publicBranches": [
+        "lock",
+        "spade"
+      ]
+    }
+  ],
+  "matches": [
+    {
+      "version": "msgs-1532-classic",
+      "revision": 41621,
+      "seed": 2,
+      "variant": 2,
+      "decline": false,
+      "steps": 145,
+      "result": "反贼",
+      "branches": {
+        "sk-1550/lock": 7,
+        "sk-1549/draw": 1,
+        "sk-1550/spade": 3
+      },
+      "midRestores": 32,
+      "offers": 21,
+      "refusals": 0,
+      "saveSHA": "b4330aa22f1e8e2527144d155d986299548320ccedb7e3a022baf4f41a0e3774",
+      "traceSHA": "68f08880421b1b052457fb02f937edfa0e42ef017bb6e2bdc82c2cb34ee8ef3f"
+    },
+    {
+      "version": "msgs-1532-classic",
+      "revision": 41621,
+      "seed": 2,
+      "variant": 3,
+      "decline": false,
+      "steps": 153,
+      "result": "主忠",
+      "branches": {
+        "sk-1550/lock": 2,
+        "sk-1550/spade": 2,
+        "sk-1549/heal": 1
+      },
+      "midRestores": 14,
+      "offers": 9,
+      "refusals": 0,
+      "saveSHA": "41c159346acb9363e5ee6fe37adede9213ee852a0e9b2903fc8707ec1a385bf3",
+      "traceSHA": "a1fb89650fcc7bb0c962d1aafa1d9bacaf035469a749f632c024b6f3fd1fef35"
+    },
+    {
+      "version": "msgs-1532-classic",
+      "revision": 41621,
+      "seed": 2,
+      "variant": 3,
+      "decline": true,
+      "steps": 174,
+      "result": "主忠",
+      "branches": {},
+      "midRestores": 7,
+      "offers": 7,
+      "refusals": 7,
+      "saveSHA": "1ea68e21992dd68c22e22c8c7c80f05e9f26f65fb619b98c41403ad37b9686d4",
+      "traceSHA": "39cccb988720cdbceca1add1226a70cb5d3e55b2064dc05cd9ad6bd4305492fe"
+    }
+  ],
+  "totalSteps": 472,
+  "midRestores": 53,
+  "branches": {
+    "sk-1550/lock": 9,
+    "sk-1550/spade": 5,
+    "sk-1549/draw": 1,
+    "sk-1549/heal": 1
+  },
+  "hostMutationRejects": [
+    "wrong-code-6",
+    "wrong-code-7",
+    "wrong-owner",
+    "wrong-card",
+    "missing-flip",
+    "missing-loss"
+  ],
+  "priorFailedImport": {
+    "runId": 52158705925,
+    "jobId": 161286317513,
+    "reason": "Duplicate jiyuSkill imports before Game; two exact new consumer aliases repaired while retaining existing Lou and source binding."
+  },
+  "accepted": false,
+  "limits": [
+    "Host-only; no current Lean/full NSH proof or directed results.",
+    "New candidate with expanded 0–8 status controls requires separate actual execution.",
+    "Artwork rights, voice rights, actual playback, independent acceptance and live ranked eligibility pending."
+  ]
+}
