@@ -1,3 +1,4 @@
+import {wangGiftOffer,checkWangGift} from "./abilities/wangjing-gift.ts";
 import {wangCommit} from "./abilities/wangjing-zujin.ts";
 import {qingStart,qingDiscarded,qingAnswer} from "./abilities/qing-closing.ts";
 import {h4b2Start} from "./abilities/kuai.ts";
@@ -191,6 +192,7 @@ function enter(g: Game, phase: Phase, checked = false) {
   }
   if(phase==="draw" && g.scenario.training && has(p,"七星"))g.stack.push(matchCards(actor,"七星"));
   g.stack.push({ kind: "phaseBody", phase });
+  if(phase==="prepare")wangGiftOffer(g,p);
   dengPhase(g,phase);
   dzPhase(g,phase);
   if(phase==="prepare" && g.turn.number===1)xyOpen(g);
@@ -468,6 +470,7 @@ export function transition(previous: Game, input: Action) {
       break;
   }
   advance(g);
+  checkWangGift(previous,g,action);
   if(previous.attempts || action.type==="activate")rememberDecline(previous,g,action);
   if (before) {
     const c=command(action);

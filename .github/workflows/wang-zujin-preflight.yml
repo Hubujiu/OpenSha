@@ -21,3 +21,5 @@ jobs:
           node-version: '24.22.3'
           package-manager-cache: false
       - run: node tools/wang-zujin-preflight/live.mjs
+
+      - run: node tools/wang-zujin-preflight/gift.mjs

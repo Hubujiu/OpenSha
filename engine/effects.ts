@@ -1,3 +1,4 @@
+import {wangGiftStep} from "./abilities/wangjing-gift.ts";
 import {resolveZhouClassic} from "./abilities/zhou-classic.ts";
 import {caoAngStep,offerKangKai} from "./abilities/caoang.ts";
 import {xiaStep} from "./abilities/xia-closing-pilot.ts";
@@ -128,6 +129,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "zhen":zhenStep(g,e);break;
     case "chun":chunStep(g,e);break;
     case "hao":haoStep(g,e);break;
+    case "wangGift":wangGiftStep(g,e);break;
     case "payment": payment(g,e);break;
     case "ability": runTalent(g,e);break;
     case "trait":resolveTrait(g,e);break;
