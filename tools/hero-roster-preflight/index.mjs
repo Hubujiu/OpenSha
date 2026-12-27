@@ -4,7 +4,7 @@ import {isDeepStrictEqual} from "node:util";
 import {resolve} from "node:path";
 import {performance} from "node:perf_hooks";
 
-export const refs={"base":"803e829eca6afa61c1c884edd52223120c4918b4","failed":"f299dfdbe0c83a69130da26a17a61fcd911f805d","positive":"340148bf43dbdfbfe8a0a1863ba40377d64c230f"};
+export const refs={"base":"803e829eca6afa61c1c884edd52223120c4918b4","failed":"f299dfdbe0c83a69130da26a17a61fcd911f805d","positive":"340148bf43dbdfbfe8a0a1863ba40377d64c230f","zhen":"173d257778f57f9a4d3a4833e645c5c0071be028","zhenSource":"cdd78a395da031a33bc16707a8542b3d50db311e"};
 const oldActive=["msgs-2828-classic","msgs-2762-classic","msgs-3986-classic","msgs-2048-classic","msgs-1065-classic","msgs-2153-classic","msgs-3101-classic","msgs-3004-classic","msgs-2797-classic","msgs-2468-classic","msgs-13406-classic","msgs-12409-classic","msgs-17464-classic","msgs-2973-classic","msgs-3670-classic","msgs-3990-classic","msgs-3998-classic","msgs-3956-classic","msgs-4084-classic","msgs-3776-classic","msgs-263-classic","msgs-3521-classic","msgs-3525-classic","msgs-3602-classic","msgs-3833-classic","msgs-3807-classic","msgs-2200-classic","msgs-13237-classic","msgs-4367-classic","msgs-4743-classic","msgs-1541-classic","msgs-3345-classic","msgs-3439-classic","msgs-2938-classic","msgs-13676-classic"];
 const additions=[
  {skills:["msgs-4647-classic/sk-4644","msgs-4647-classic/sk-4645","msgs-4647-classic/sk-4646"],name:"msgs-4647-classic",hp:4,gender:"男",faction:"魏"},
@@ -61,7 +61,7 @@ function result(label,errors,extra={}){
  return {schema:"opensha-pilot-roster-preflight/1",scope:label,passed:errors.length===0,errors,qualification:"structure-only, not code/proof or hero signoff",...extra};
 }
 // readBaseline and readCandidate are narrow text readers; never eval TS.
-export function check(readBaseline,readCandidate,scope){
+function checkLegacy(readBaseline,readCandidate,scope){
  if(!Object.hasOwn(count,scope))throw Error("unknown exact scope");
  const n=count[scope],errs=[],bad=(code,path,detail)=>errs.push({code,path,detail}),req=(ok,code,path,detail)=>{if(!ok)bad(code,path,detail);};
  const inspect=(fn,code,path)=>{try{return fn()}catch(e){bad(code,path,String(e.message));return null;}};
@@ -114,12 +114,92 @@ export function check(readBaseline,readCandidate,scope){
  }
  return result(scope,errs,{baselineRows:old.length,candidateRows:actual?.length??null,expectedRows:expected.length});
 }
+
+// Explicitly approved append-only scope from the actually verified 37-version
+// baseline. Old paths above are unchanged and remain negative/positive controls.
+const zhen={row:{skills:["msgs-12405-classic/sk-12406","msgs-12405-classic/sk-12407"],name:"msgs-12405-classic",hp:3,gender:"女",faction:"魏"},
+ binding:["engine/abilities/h4b-zhen-binding.ts","2b3d04f9547528ca61da1f0cd3d4dcc65ce5431d"],source:refs.zhenSource,
+ imported:'import {zhenHero,luoSkill,qingguoSkill} from "../engine/abilities/h4b-zhen-binding.ts";',
+ profile:"{...zhenHero,skills:[luoSkill,qingguoSkill]}"};
+const extensionScopes=Object.freeze({"i37-zhen":Object.freeze([zhen])});
+const formalRoster="formal/OpenSha/Roster.lean";
+const prefix37Active=[...oldActive,...additions.map(r=>r.name)];
+const previousFixtureComment="// Fixed 35-row verified I3 prefix bf10c65, plus the two explicitly proposed\n// producer versions. Intentionally independent of the runtime registry.";
+const newFixtureComment="// Fixed 35-row verified I3 prefix bf10c65, plus the two verified cumulative and one proposed producer versions. Intentionally independent of the runtime registry.";
+const oldAppend='const appended=[{...mouCao,skills:mouCaoSkills},{...renHero,skills:[renSkill]}] as const;';
+function uniqueReplace(source,needle,replacement){
+ if(source.split(needle).length!==2)throw Error("expected one pinned span: "+needle.slice(0,100));return source.replace(needle,replacement);
+}
+const genLine=rows=>"export const pilotRoster = "+JSON.stringify(rows)+" as const;";
+const leanRow=r=>"  ⟨"+JSON.stringify(r.name)+","+JSON.stringify(r.faction)+","+JSON.stringify(r.gender)+","+r.hp+","+JSON.stringify(r.skills)+"⟩";
+const tail37=additions.at(-1);
+function check37(readBaseline,readCandidate,scope){
+ const specs=extensionScopes[scope],errs=[],bad=(code,path,detail)=>errs.push({code,path,detail}),req=(ok,code,path,detail)=>{if(!ok)bad(code,path,detail);};
+ const inspect=(fn,code,path)=>{try{return fn()}catch(e){bad(code,path,String(e.message));return null;}};
+ const base=inspect(()=>roster(readBaseline(generated)),"baseline37-invalid",generated);
+ if(!base)return result(scope,errs);
+ req(base.length===37&&uniq(base.map(r=>r.name))&&same(base.slice(35),additions)&&same(base.map(r=>r.name).sort(),[...prefix37Active].sort()),"baseline37-not-exact",generated,"old verified 37 key set and two prior exact rows required");
+ const newRows=specs.map(s=>s.row),final=[...base,...newRows],finalActive=[...prefix37Active,...newRows.map(r=>r.name)];
+ const actual=inspect(()=>roster(readCandidate(generated)),"generated-invalid",generated);
+ if(actual){
+  req(uniq(actual.map(r=>r.name)),"duplicate-generated-key",generated,"unique complete candidate keys required");
+  req(same(actual.slice(0,37),base),"old37-roster-prefix-changed",generated,"all exact 37 old rows and their order are immutable");
+  req(same(actual.slice(37),newRows),"wrong-append-scope",generated,"only declared exact row(s) in order");
+  inspect(()=>req(readCandidate(generated)===uniqueReplace(readBaseline(generated),genLine(base),genLine(final)),"other-generated-source-changed",generated,"only append generated roster row(s)"),"generated-unsupported-structure",generated);
+ }
+ inspect(()=>{
+  const previous=readBaseline(formalRoster),last=leanRow(tail37)+"]";
+  const newTail=leanRow(tail37)+",\n"+newRows.map(leanRow).join(",\n")+"]";
+  req(readCandidate(formalRoster)===uniqueReplace(previous,last,newTail),"lean-roster-not-append-only",formalRoster,"preserve exact Lean 37-row prefix and append same declared rows");
+ },"lean-roster-invalid",formalRoster);
+ inspect(()=>{
+  const old=readBaseline(registry),next=readCandidate(registry);
+  const newAppend=oldAppend.replace("] as const;",","+specs.map(s=>s.profile).join(",")+"] as const;");
+  const withImports=uniqueReplace(old,oldH4,specs.map(s=>s.imported).join("\n")+"\n"+oldH4);
+  req(next===uniqueReplace(withImports,oldAppend,newAppend),"registry37-not-append-only",registry,"preserve all old registry/active order and mode/profile checks, append exact new binding only");
+ },"registry37-invalid",registry);
+ for(const [path,sha] of [...bindingPaths,...specs.map(s=>s.binding)])inspect(()=>req(blob(readCandidate(path))===sha,"binding-bytes-changed",path,"exact producer binding expected"),"binding-missing",path);
+ inspect(()=>{
+  const old=readBaseline(fixture),next=readCandidate(fixture);
+  req(same(literalArray(old,"export const expectedPilotRoster"),base)&&same(literalArray(old,"const expectedActive"),prefix37Active),"baseline37-fixture-invalid",fixture,"old independent fixture must match exact verified baseline");
+  req(same(literalArray(next,"export const expectedPilotRoster"),final)&&same(literalArray(next,"const expectedActive"),finalActive),"fixture37-mismatch",fixture,"keep every old row/active order and append exact declared keys");
+  let expected=uniqueReplace(old,previousFixtureComment,newFixtureComment);
+  expected=uniqueReplace(expected,"  "+JSON.stringify(tail37)+",\n] as const;","  "+JSON.stringify(tail37)+",\n"+newRows.map(r=>"  "+JSON.stringify(r)+",").join("\n")+"\n] as const;");
+  expected=uniqueReplace(expected,"  "+JSON.stringify(tail37.name)+",\n] as const;","  "+JSON.stringify(tail37.name)+",\n"+newRows.map(r=>"  "+JSON.stringify(r.name)+",").join("\n")+"\n] as const;");
+  req(next===expected,"fixture37-nonappend-edit",fixture,"do not weaken any previous fixture assertion");
+ },"fixture37-invalid",fixture);
+ for(const path of guardedTests)inspect(()=>{
+  let expected=readBaseline(path);
+  if(path==="tests/qingjian-migration.test.ts"){
+   const before="  expect(pilotRoster.slice(35).map(x=>x.name)).toEqual("+JSON.stringify(additions.map(r=>r.name))+");";
+   const after="  expect(pilotRoster.slice(35).map(x=>x.name)).toEqual("+JSON.stringify([...additions,...newRows].map(r=>r.name))+");";
+   expected=uniqueReplace(expected,before,after);
+  }
+  const text=readCandidate(path);
+  req(text===expected,"old37-test-changed",path,"all old behavior tests remain exact; only exact cumulative suffix assertion may extend");
+  req(!oldCount.test(text)&&!oldTail.test(text)&&text.includes(fixedFixturePath)&&fixedCall.test(text),"old37-test-contract-missing",path,"strict previous contract must remain");
+ },"old37-test-invalid",path);
+ return result(scope,errs,{baselineRows:base.length,candidateRows:actual?.length??null,expectedRows:final.length});
+}
+export function check(readBaseline,readCandidate,scope){
+ return Object.hasOwn(extensionScopes,scope)?check37(readBaseline,readCandidate,scope):checkLegacy(readBaseline,readCandidate,scope);
+}
+
 export function run(root,candidate,scope,checkout){
  if(!full.test(candidate)||!full.test(refs.base)||checkout!==undefined&&!full.test(checkout))throw Error("full immutable commit SHA required");
- const started=performance.now(),baseRead=path=>gitRead(root,refs.base,path),read=path=>gitRead(root,candidate,path);
+ const started=performance.now(),baselineRef=Object.hasOwn(extensionScopes,scope)?refs.positive:refs.base,baseRead=path=>gitRead(root,baselineRef,path),read=path=>gitRead(root,candidate,path);
  const report=check(baseRead,read,scope);
- const headTree=git(root,"rev-parse",candidate+"^{tree}"),baseTree=git(root,"rev-parse",refs.base+"^{tree}");
- report.git={baseline:refs.base,baselineTree:baseTree,head:candidate,headTree,checkout:null};
+ const headTree=git(root,"rev-parse",candidate+"^{tree}"),baseTree=git(root,"rev-parse",baselineRef+"^{tree}");
+ report.git={baseline:baselineRef,baselineTree:baseTree,head:candidate,headTree,checkout:null};
+ if(Object.hasOwn(extensionScopes,scope)){
+   report.producerBindings=[];
+   for(const spec of extensionScopes[scope]){
+     const [path,sha]=spec.binding;let observed=null;
+     try{observed=blob(gitRead(root,spec.source,path));}catch{}
+     report.producerBindings.push({commit:spec.source,path,expectedBlob:sha,observedBlob:observed});
+     if(observed!==sha){report.errors.push({code:"producer-binding-source-mismatch",path,detail:"fixed independent production binding missing or differs"});report.passed=false;}
+   }
+ }
  if(checkout){
    const tree=git(root,"rev-parse",checkout+"^{tree}");
    let ancestor=true;try{git(root,"merge-base","--is-ancestor",candidate,checkout);}catch{ancestor=false;}

@@ -22,12 +22,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for pin in 803e829eca6afa61c1c884edd52223120c4918b4 f299dfdbe0c83a69130da26a17a61fcd911f805d da12554669dce4f44ea4fdb02e1fa0578bb57523 340148bf43dbdfbfe8a0a1863ba40377d64c230f e61971b2f9ba575e09d971c6bdd44d76e89e6a6b; do
+          for pin in 803e829eca6afa61c1c884edd52223120c4918b4 f299dfdbe0c83a69130da26a17a61fcd911f805d da12554669dce4f44ea4fdb02e1fa0578bb57523 340148bf43dbdfbfe8a0a1863ba40377d64c230f e61971b2f9ba575e09d971c6bdd44d76e89e6a6b 173d257778f57f9a4d3a4833e645c5c0071be028 cdd78a395da031a33bc16707a8542b3d50db311e; do
             if ! git cat-file -e "$pin^{commit}"; then git fetch --no-tags origin "$pin"; fi
             git cat-file -e "$pin^{commit}"
           done
           node --test tools/hero-roster-preflight/index.test.mjs
           node tools/hero-roster-preflight/index.mjs --head 340148bf43dbdfbfe8a0a1863ba40377d64c230f --checkout e61971b2f9ba575e09d971c6bdd44d76e89e6a6b --scope mou-ren
+          node tools/hero-roster-preflight/index.mjs --head 173d257778f57f9a4d3a4833e645c5c0071be028 --checkout 173d257778f57f9a4d3a4833e645c5c0071be028 --scope i37-zhen
           set +e
           node tools/hero-roster-preflight/index.mjs --head f299dfdbe0c83a69130da26a17a61fcd911f805d --checkout da12554669dce4f44ea4fdb02e1fa0578bb57523 --scope mou
           code=$?

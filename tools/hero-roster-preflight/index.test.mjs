@@ -53,3 +53,34 @@ test("old runtime order plus exact declared scope, no alias or independent fixtu
 test("CI checkout differing from exact candidate head is fail closed",()=>{
  const result=run(root,refs.positive,"mou-ren",refs.base);assert.equal(result.passed,false);has(result,"checkout-head-tree-mismatch");assert.equal(result.git.checkout.treeEqualsHead,false);
 });
+
+const verified37=read(refs.positive),zhen38=read(refs.zhen);
+const mutate38=(path,fn)=>p=>p===path?fn(zhen38(p)):zhen38(p);
+test("actual 38-source positive is a single explicit append from verified37, not old35",()=>{
+ const r=run(root,refs.zhen,"i37-zhen",refs.zhen);assert.equal(r.passed,true,JSON.stringify(r.errors));
+ assert.equal(r.baselineRows,37);assert.equal(r.candidateRows,38);assert.equal(r.expectedRows,38);
+ assert.equal(r.git.baseline,refs.positive);assert.equal(r.git.baselineTree,"b8c5382f6e11f7b07f268e74d8008a19086336df");
+ assert.equal(r.git.headTree,"8b4e432feb1acb3a5b9a525905e4cd69e0abe0de");
+ assert.deepEqual(r.producerBindings,[{commit:refs.zhenSource,path:"engine/abilities/h4b-zhen-binding.ts",expectedBlob:"2b3d04f9547528ca61da1f0cd3d4dcc65ce5431d",observedBlob:"2b3d04f9547528ca61da1f0cd3d4dcc65ce5431d"}]);
+ console.log(JSON.stringify({case:"actual-38-structural-positive",report:r}));
+});
+test("explicit scope cannot be widened or confused with prior verified37",()=>{
+ let r=check(baseline,zhen38,"mou-ren");assert.equal(r.passed,false);has(r,"wrong-append-scope");
+ r=check(verified37,verified37,"i37-zhen");assert.equal(r.passed,false);has(r,"wrong-append-scope");
+ assert.throws(()=>check(verified37,zhen38,"i37-any-unapproved"),/unknown exact scope/);
+});
+test("new scope cannot modify prior37 rows/order/Lean/source/fixture/tests",()=>{
+ const ren=roster(verified37(gen)).at(-1);
+ for(const [path,fn,code] of [
+  [gen,s=>rewriteRows(s,rows=>{const v=structuredClone(rows);v[36].skills=[];return v;}),"old37-roster-prefix-changed"],
+  [gen,s=>rewriteRows(s,rows=>[...rows.slice(0,35),rows[36],rows[35],rows[37]]),"old37-roster-prefix-changed"],
+  [gen,s=>rewriteRows(s,rows=>[...rows,rows.at(-1)]),"duplicate-generated-key"],
+  ["formal/OpenSha/Roster.lean",s=>replace(s,'⟨"msgs-1990-classic","魏","男",4,','⟨"msgs-1990-classic","魏","男",3,'),"lean-roster-not-append-only"],
+  [registry,s=>replace(s,"{...renHero,skills:[renSkill]},{...zhenHero,skills:[luoSkill,qingguoSkill]}","{...zhenHero,skills:[luoSkill,qingguoSkill]},{...renHero,skills:[renSkill]}"),"registry37-not-append-only"],
+  [fixture,s=>replace(s,"  "+JSON.stringify(ren)+",","  "+JSON.stringify({...ren,hp:3})+","),"fixture37-mismatch"],
+  ["tests/h110-cohort.test.ts",s=>replace(s,"  expect(pilotKeys.slice(0,30).sort()).toEqual(originals);","  expect(true).toBe(true);"),"old37-test-changed"],
+  ["engine/abilities/h4b-zhen-binding.ts",s=>replace(s,"revision:35521","revision:0"),"binding-bytes-changed"],
+ ]){
+  const r=check(verified37,mutate38(path,fn),"i37-zhen");assert.equal(r.passed,false);has(r,code);
+ }
+});
