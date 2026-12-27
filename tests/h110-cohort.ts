@@ -35,9 +35,9 @@ export function runCohort(key:string,seed:number,decline=false,capture=false){
       const bad=trySubmit(m,{...a,extra:[a.target]});
       check(!bad.accepted && bad.match===m,"duplicate targets accepted");counts.duplicateTargets++;
     }
-    if(g.prompt.kind==="evade" && g.players[g.prompt.attack.source]?.general?.versionKey===key &&
+    if(g.prompt?.kind==="evade" && g.players[g.prompt.attack.source]?.general?.versionKey===key &&
       g.players[g.prompt.attack.target].equipment.armor!==undefined && g.prompt.attack.ignoreArmor)counts.armorWindows++;
-    if(g.prompt.kind==="pick" && g.prompt.title==="潜袭"){
+    if(g.prompt?.kind==="pick" && g.prompt.title==="潜袭"){
       const other=perspective(g,(g.prompt.actor+1)%5);
       check(other.prompt?.kind==="pick" && !other.prompt.options.length && !other.actions.length,"private ambush choice leaked");
       counts.privateChoices++;
