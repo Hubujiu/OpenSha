@@ -1,0 +1,52 @@
+{
+  "source": "0656639edc8e44047f426a023f87705c5ef279c0",
+  "baseline": "2e95fe9ace46e109806faeb6c2585df03dc5f50c",
+  "changedFiles": [
+    "docs/tasks/jingxie-dying-native-evidence.json",
+    "docs/tasks/jingxie-dying-native.md",
+    "tools/verify-jingxie-dying.mjs"
+  ],
+  "shortHost": {
+    "run": 52155364397,
+    "job": 161275680962,
+    "formal": false,
+    "games": 6,
+    "steps": 823,
+    "mutants": 17,
+    "elapsedMs": 1211
+  },
+  "fullFailure": {
+    "run": 52155807559,
+    "job": 161277079681,
+    "nativePassed": 816,
+    "nativeTotal": 817,
+    "proof": "not reached",
+    "case": "a failed replacement write keeps the previous data and reports the in-memory match",
+    "message": "expected false to be true",
+    "diagnosticRun": 52156463997
+  },
+  "controlled": {
+    "run": 52157106644,
+    "job": 161281213869,
+    "baseline": {
+      "targetPassed": 1,
+      "targetMs": 612,
+      "filePassed": 16,
+      "fileMs": 2100,
+      "targetInFileMs": 266,
+      "targetExit": 0,
+      "fileExit": 0
+    },
+    "candidate": {
+      "targetPassed": 1,
+      "targetMs": 661,
+      "filePassed": 16,
+      "fileMs": 2100,
+      "targetInFileMs": 266,
+      "targetExit": 0,
+      "fileExit": 0
+    },
+    "rootCause": "not established"
+  },
+  "retry": "pending"
+}
