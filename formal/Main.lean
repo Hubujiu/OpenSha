@@ -14,8 +14,13 @@ def validate (t : Transcript) (complete : Bool) : Except String Frame := do
     unless Fleet.check t.initial none t.moves do throw "invalid fleet selection or settlement"
     unless Atlas.check t.initial t.moves do throw "invalid atlas history or payment"
     unless Rong.walk t.initial .idle t.moves do throw "invalid sealed order or reply"
-    unless t.initial.pilot == {jinglue := {selfTrial := t.initial.pilot.jinglue.selfTrial}} &&
-      (!t.initial.pilot.jinglue.selfTrial || (t.initial.people.length == 5 && t.initial.book.isEmpty)) && PilotReplay.check t.initial t.moves do throw "invalid pilot continuation"
+    unless t.initial.pilot == {jinglue := {selfTrial := t.initial.pilot.jinglue.selfTrial}} do throw "invalid pilot initial projection"
+    unless !t.initial.pilot.jinglue.selfTrial || (t.initial.people.length == 5 && t.initial.book.isEmpty) do
+      throw s!"invalid pilot scope: people={t.initial.people.length}, bookRules={t.initial.book.length}"
+    unless PilotReplay.giftWalk t.initial "" [] t.moves do throw "invalid pilot giftWalk continuation"
+    unless PilotReplay.walk t.initial [] t.moves do throw "invalid pilot walk continuation"
+    unless PilotReplay.guoWalk t.initial [] t.moves do throw "invalid pilot guoWalk continuation"
+    unless PilotReplay.biqueWalk t.initial 0 [] t.moves do throw "invalid pilot biqueWalk continuation"
     return last
   -- Only the failure path is replayed for a human-readable diagnostic.
   unless Kernel.opening t.initial do
