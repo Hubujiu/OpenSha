@@ -80,8 +80,9 @@ export function options(m){
  priorAppend:"const appended=["+m.baseline.profiles.map(profileExpr).join(",")+"] as const;",
  fixtureCommentFrom:m.fixtureComment.from,fixtureCommentTo:m.fixtureComment.to,registryImportPlacement:m.registryImportPlacement};
 }
-export function checkManifest(raw,sha,readBaseline,readCandidate){
- const m=parseManifest(raw,sha),report=checkConfiguredAppend(readBaseline,readCandidate,m.scope,options(m));
+export function checkManifest(raw,sha,readBaseline,readCandidate){return checkParsedManifest(parseManifest(raw,sha),readBaseline,readCandidate);}
+export function checkParsedManifest(m,readBaseline,readCandidate){
+ const report=checkConfiguredAppend(readBaseline,readCandidate,m.scope,options(m));
  for(const p of m.baseline.profiles){let observed=null;try{observed=blob(readBaseline(p.path));}catch{}if(observed!==p.blob)report.errors.push({code:"prior-binding-baseline-mismatch",path:p.path,detail:"prior declared binding differs from verified baseline"});}
  for(const a of m.append){
    try{

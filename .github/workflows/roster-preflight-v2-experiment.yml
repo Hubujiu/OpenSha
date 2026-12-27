@@ -1,0 +1,36 @@
+name: OpenSha v2 exact append external approval experiment
+on:
+  push:
+    branches: ['codex/hero-roster-preflight-v2-experiment']
+    paths: ['tools/hero-roster-preflight/**', '.github/workflows/roster-preflight-v2-experiment.yml']
+permissions:
+  contents: read
+jobs:
+  experiment:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Replay historical controls and external-pin v2 experiment
+        shell: bash
+        run: |
+          set -euo pipefail
+          for pin in 803e829eca6afa61c1c884edd52223120c4918b4 f299dfdbe0c83a69130da26a17a61fcd911f805d da12554669dce4f44ea4fdb02e1fa0578bb57523 340148bf43dbdfbfe8a0a1863ba40377d64c230f e61971b2f9ba575e09d971c6bdd44d76e89e6a6b 173d257778f57f9a4d3a4833e645c5c0071be028 cdd78a395da031a33bc16707a8542b3d50db311e 111ab29c1c29c81fd7dca59c2502c69ce8ae6bb5 65f039742f8de9929302607dd711c85a4a1025d7 ed33f9a02985b8fd9f8f367cba17908419ca9a66 0051be7c7342ab0c98e7828a51e6d1b7b0715f54 66483afd53f14998693e4fb0d88c675da39413c7 256b495a24452823b34425c40dd9498a6971a438 a21ac40060d658e16c573fac8dbe2fbb87ddd7c7 51d3e6624b331b6d195935b35f23657c9b4cf69e 6e3cedd64b03d1ba3bad9a8e7b3745129b1af497 994fb02d913a9f14b6fe6f8130e1e48f2869d825 7d7ce5ec70cdca6965483884561af4c497315644 ad2973ec65599c090bb640106e14902f00954832 0181c96fb4f4b11a1cd6178640eee6fcfc5020d0 e6928d31d575ebdcb11faa4f0b8ce30fd0a2c2d5 90b6e9acc18db08060107b0d9c1a0e2f5811fcbf a21bfb1b0fb9dcf69e43bc0285b8c89ab22bdcab eba1c5a3b9ae28d727d21f79f9ca9624c139527e ca47b102604f3be77ea2f1fbee9acf829cf44c53 969b4e8099bad424de7ba853b69cc2568413c362 26e53a5ae0623e15e18945b54334dc4ffc05e740 4296666164281280bd3e1e42be8182cecdde6072; do
+            if ! git cat-file -e "$pin^{commit}"; then git fetch --no-tags origin "$pin"; fi
+            git cat-file -e "$pin^{commit}"
+          done
+          node --test tools/hero-roster-preflight/index.test.mjs tools/hero-roster-preflight/manifest.test.mjs tools/hero-roster-preflight/manifest-v2.test.mjs
+          node tools/hero-roster-preflight/manifest-v2.mjs --manifest tools/hero-roster-preflight/v2/manifest-i44-cao-xiu-lou.json --approval tools/hero-roster-preflight/v2/approval-i44-cao-xiu-lou.json --approval-sha 41989a6dada3639dae69bb758b9421b5b226e3ead246aeac1665283d76e633e8 --head 0181c96fb4f4b11a1cd6178640eee6fcfc5020d0 --checkout 0181c96fb4f4b11a1cd6178640eee6fcfc5020d0
+          set +e
+          node tools/hero-roster-preflight/manifest-v2.mjs --manifest tools/hero-roster-preflight/v2/manifest-i44-cao-xiu-lou.json --approval tools/hero-roster-preflight/v2/approval-i44-cao-xiu-lou.json --head 0181c96fb4f4b11a1cd6178640eee6fcfc5020d0 --checkout 0181c96fb4f4b11a1cd6178640eee6fcfc5020d0
+          code=$?
+          set -e
+          test "$code" = 2
+          git diff --exit-code HEAD
