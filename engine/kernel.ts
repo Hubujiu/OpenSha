@@ -81,7 +81,9 @@ function privateFrame(g:Game,ranked:boolean){
       yizan:g.h108c?.uses??0,longyuan:g.h108c?.awake??false,
       returns:g.guo?.use?[g.guo.use.card]:returns,
       pangCost:death?.target==null?0:death.cost+1,
-      tag:first?.kind==="deng" && first.stage==="reveal"?"dengOffer":
+      tag:ranked && g.scenario.ranked?.versionKey==="msgs-2048-classic" && first?.kind==="h4"?
+        first.stage==="envy"?"h4Envy":first.stage==="giftMenu"&&first.given===-1?"h4Draw":first.stage==="gift"?"h4Gift"+first.given:"":
+        first?.kind==="deng" && first.stage==="reveal"?"dengOffer":
         first?.kind==="deng" && first.stage==="give"?"dengGive":mounted?mounted:death?(death.paid?"pangReply":death.target==null?"pangPay":"pangAim"):
         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="raidPay"?"raidPay":
         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="raidAim"?"raidAim":
