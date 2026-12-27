@@ -416,7 +416,7 @@ test("pairs · Jie Guo Jia historic S12 only, exact final judgement and private 
   expect(scenario.id).toBe("contest-pairs-pilot-1-msgs-2048-classic-34830");
   const ordinary=newMatch(contest("pairs"),0);
   expect(ordinary.state.draft!.pool.flat().some(h=>h.versionKey===key)).toBe(false);
-  expect(()=>rankedPairs("msgs-2153-classic")).toThrow();
+  expect(()=>rankedPairs("msgs-3990-classic")).toThrow();
   for(const step of [23,24,25,75]){
     const m=atH4(step),g=m.state, saved=encode(m);
     expect(g.prompt).toMatchObject({kind:"pick",actor:0});
@@ -471,4 +471,43 @@ test("pairs · historical Jie Dian Wei pays weapon or hp, private choice and tar
   }
   const locked=sample(42).state;
   expect(locked.prompt?.kind==="pick"?locked.prompt.options.map(o=>o.target):[]).not.toContain(3);
+});
+
+test("pairs · historical Jie Xun Yu private comparison, strict win and post-draw cap",()=>{
+  const key="msgs-2153-classic",scenario=rankedPairs(key);
+  expect(s12Keys.includes(key)).toBe(false);
+  expect(newMatch(contest("pairs"),0).state.draft!.pool.flat().some(h=>h.versionKey===key)).toBe(false);
+  const sample=(step:number)=>{let m=newMatch(scenario,5);while(m.state.revision<step)m=submit(m,decideH4(m.state,key,0));return m;};
+  const first=sample(6),second=sample(7);
+  expect(first.state.prompt).toMatchObject({kind:"pick",actor:0,title:"驱虎 · 拼点"});
+  expect(second.state.prompt).toMatchObject({kind:"pick",actor:1,title:"驱虎 · 拼点"});
+  expect(perspective(first.state,1).actions).toEqual([]);
+  expect(perspective(second.state,0).actions).toEqual([]);
+  for(const m of [first,second]){
+    const encoded=encode(m),actor=m.state.prompt!.actor,a=legalActions(m.state);
+    for(const change of [{at:m.state.revision-1},{actor:(actor+1)%4},{index:a.length}]){
+      expect(trySubmit(m,{...a[0],...change}).accepted).toBe(false);
+      expect(encode(m)).toBe(encoded);
+    }
+  }
+  const noWin=submit(restore(scenario,encode(second)),decideH4(second.state,key,0)).state;
+  expect(noWin.events.find(e=>e.seq>second.state.sequence&&e.type==="skill")).toMatchObject({origin:{versionKey:key,skillId:"sk-4658",branchId:"not-win"}});
+  expect(noWin.transfers.map(m=>[m.id,m.src,m.dst])).toEqual([[80,3,1],[29,7,1]]);
+  expect(noWin.players[0].hp).toBe(second.state.players[0].hp-1);
+  const won=sample(45).state;
+  expect(won.prompt).toMatchObject({kind:"pick",actor:0,title:"驱虎 · 指定受伤者"});
+  expect(won.events.filter(e=>e.type==="skill"&&e.origin?.skillId==="sk-4658").at(-1)).toMatchObject({origin:{branchId:"win"}});
+  expect(won.prompt?.kind==="pick"?won.prompt.options.map(o=>o.target):[]).not.toContain(3);
+  const bonus=sample(46),g=bonus.state;
+  expect(g.prompt).toMatchObject({kind:"pick",actor:0});
+  for(const [index,branches] of [[1,["draw","bonus"]],[2,["draw"]],[4,[]]] as const){
+    const t=submit(restore(scenario,encode(bonus)),legalActions(g)[index]).state;
+    const result=t.events.filter(e=>e.seq>g.sequence&&e.type==="skill"&&e.origin?.versionKey===key).map(e=>e.type==="skill"?e.origin?.branchId:null);
+    expect(result).toEqual(branches);
+    if(index===2)expect(t.players[2].hand.length).toBe(t.players[2].maxHp);
+    if(index===4)expect(t.players.map(p=>p.hand.length)).toEqual(g.players.map(p=>p.hand.length));
+  }
+  const menu=sample(42),declined=submit(restore(scenario,encode(menu)),legalActions(menu.state).at(-1)!).state;
+  expect(declined.turn.flags).not.toContain(key+"/sk-4658");
+  expect(declined.events.filter(e=>e.seq>menu.state.sequence&&e.type==="skill")).toEqual([]);
 });
