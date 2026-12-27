@@ -1,3 +1,4 @@
+import {qingView} from "./abilities/qing-closing.ts";
 import {encodeAim} from "./abilities/raid-window.ts";
 import {receiptCards} from "./abilities/loyalty-window.ts";
 import { beginUse, carried, legalDelay, recognized } from "./conversions.ts";
@@ -67,6 +68,7 @@ export function project(g: Game) {
   const first=q?.kind==="pick"?q.options[0]?.steps[0]:undefined;
   const returns=first?.kind==="guo" && first.stage==="return" && q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.card!):[];
   return {
+    qing:qingView(g),
     pilot:{
       yizan:g.h108c?.uses??0,longyuan:g.h108c?.awake??false,
       returns:g.guo?.use?[g.guo.use.card]:returns,
@@ -282,7 +284,11 @@ function checkTransfers(before: Frame, next: Frame, c: Command) {
   let sweeping = false;
   const board = locations(before);
   const claims=next.transfers.filter(m=>m.src===trash && category(m.dst)===3);
-  if(claims.length && before.pilot.tag==="guoReturn"){
+  if(claims.length && before.qing.card){
+    requireRule(claims.length===1 && before.qing.eligible && before.people[before.actor]?.general==="msgs-13676-classic" &&
+      before.prompt===2 && before.phase===4 && c.kind===0 && c.choice===0 && claims[0].id===before.qing.card-1 &&
+      claims[0].dst===hand(before.owner),"Qingjian exact return");
+  }else if(claims.length && before.pilot.tag==="guoReturn"){
     requireRule(before.people[before.actor].general==="msgs-17464-classic" && before.phase===5 &&
       before.prompt===2 && c.kind===0 && before.count===before.pilot.returns.length+1 &&
       next.transfers.length===1 && claims[0].id===before.pilot.returns[c.choice] &&
@@ -425,10 +431,42 @@ function dengClose(s:Frame,t:Frame,c:Command){
 
 // OpenSha.Closing. No extra play step is allowed once the player ends play.
 // 克己 is a tagged choice so translated menu text never controls this gate.
+function qFields(s:Frame){
+  const q=s.qing,owner=s.people.findIndex(p=>p.general==="msgs-13676-classic"&&p.life===0);
+  requireRule(q.eligible===(s.turn!==0&&owner!==-1&&!q.used.includes(s.owner))&&natural(q.initial)&&natural(q.card)&&
+    (s.round!==0||!q.used.length)&&s.people.filter(p=>p.general==="msgs-13676-classic").length<=1&&unique(q.used)&&q.used.every(i=>natural(i)&&i<s.people.length)&&
+    (!q.card || natural(q.card)&&s.prompt===2&&s.phase===4&&!s.keji&&s.count===2&&q.initial===1&&q.eligible&&owner===s.actor&&s.discard.includes(q.card-1)),"Qingjian frame");
+}
+function qClose(s:Frame,t:Frame,c:Command){
+  qFields(s);qFields(t);
+  const q=s.qing,r=t.qing,past=t.turn>s.turn||t.turn===s.turn&&t.phase>4;
+  requireRule(sameList(r.used,s.round===t.round?(q.card&&c.choice===0?[...q.used,s.owner]:q.used):[]),"Qingjian round ledger");
+  if(r.eligible&&t.prompt===4)requireRule(r.initial===(s.prompt===4&&s.turn===t.turn?q.initial:t.count),"Qingjian initial batch");
+  if(q.card){
+    requireRule(q.eligible&&s.prompt===2&&s.phase===4&&c.kind===0&&!r.card,"Qingjian response");
+    if(c.choice===1){requireRule(past,"Qingjian decline");return true;}
+    const id=q.card-1,draws=t.transfers.filter(m=>m.src===deck&&m.dst===hand(s.actor)),available=s.draw.length>0||s.discard.some(i=>i!==id),first=t.transfers[0];
+    requireRule(c.choice===0&&t.turn===s.turn&&t.owner===s.owner&&t.actor===s.owner&&t.phase===4&&t.prompt===4&&!r.eligible&&
+      t.count===1+(s.owner===s.actor&&available?1:0)&&first?.id===id&&first.src===trash&&first.dst===hand(s.owner)&&!first.bottom&&
+      draws.length===+available&&t.transfers.slice(1).every(m=>!m.bottom&&(m.src===trash&&m.dst===deck||m.src===deck&&m.dst===hand(s.actor)))&&
+      sameList(t.people[t.actor].hand,[...s.people[s.owner].hand,id,...(s.owner===s.actor?draws.map(m=>m.id):[])]),"Qingjian exact answer");return true;
+  }
+  if(r.card){
+    const id=c.costs[0],m=t.transfers[0];
+    requireRule(s.prompt===4&&c.kind===5&&s.count===1&&q.initial===1&&q.eligible&&t.turn===s.turn&&t.owner===s.owner&&r.eligible&&r.initial===1&&r.card===id+1&&
+      t.prompt===2&&t.phase===4&&t.transfers.length===1&&m.id===id&&m.src===hand(s.owner)&&m.dst===trash&&!m.bottom&&
+      sameList(t.people[s.owner].hand,s.people[s.actor].hand.filter(i=>i!==id)),"Qingjian exact single batch");return true;
+  }
+  requireRule(!(s.prompt===4&&s.count===1&&q.initial===1&&q.eligible),"Missing Qingjian single-batch offer");
+  if((c.kind===4||s.keji||s.prompt===4||s.phase===4&&s.prompt===2&&!s.keji&&["dengOffer","dengGive"].includes(s.pilot.tag))&&!past)
+    requireRule(q.eligible===r.eligible,"Qingjian unchanged entitlement");
+  return false;
+}
 function closePhase(s: Frame,t: Frame,c: Command) {
   if (s.turn === t.turn && (s.flags.includes("usedAttack") || (c.kind === 2 && cardTag(c) === 1))) {
     requireRule(t.flags.includes("usedAttack"),"forgotten attack before 克己");
   }
+  if(qClose(s,t,c))return;
   const owner=s.people[s.owner];
   if(s.pilot.tag==="dengOffer" || s.pilot.tag==="dengGive" ||
      c.kind===4 && owner.general==="msgs-2797-classic" && owner.hand.length>=2 &&

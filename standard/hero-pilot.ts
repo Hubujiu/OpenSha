@@ -1,3 +1,4 @@
+import {xiaHero} from "../engine/abilities/xia-closing-pilot.ts";
 import {trialGeneral,versions} from "../engine/abilities/h108.ts";
 import {wuBan,jinKey} from "../engine/abilities/h109-binding.ts";
 import {wuPack} from "../engine/cards.ts";
@@ -20,6 +21,7 @@ import {sealScenario} from "../engine/ruleset/pack.ts";
 import {identity} from "./identity.ts";
 
 const h109=[
+  xiaHero,
   {versionKey:"msgs-2828-classic",name:"毛玠",revision:38309,skills:["msgs-2828-classic/sk-2829"]},
   {versionKey:"msgs-2762-classic",name:"糜竺",revision:26947,skills:["msgs-2762-classic/sk-2772","msgs-2762-classic/sk-2773"]},
   {versionKey:"msgs-3986-classic",name:"马忠",revision:8133,skills:["msgs-3986-classic/sk-3987"]},
