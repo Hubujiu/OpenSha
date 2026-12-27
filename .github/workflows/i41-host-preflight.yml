@@ -1,0 +1,33 @@
+name: OpenSha exact 41-identity host-only cumulative preflight
+on:
+  push:
+    branches: ['dot/i41-host-preflight']
+    paths: ['tools/verify-h4b-*-host-only.mjs', '.github/workflows/i41-host-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  actual-host-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 66483afd53f14998693e4fb0d88c675da39413c7
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Actual host-only tests for both exact heroes on cumulative candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin dfa07042b017a3c0e650eb8920254f12ecdc72b1
+          git rev-parse HEAD HEAD^{tree}
+          for s in xia hao; do
+            git show dfa07042b017a3c0e650eb8920254f12ecdc72b1:tools/verify-h4b-$s-host-only.mjs > tools/verify-h4b-$s-host-only.mjs
+            node --experimental-strip-types tools/verify-h4b-$s-host-only.mjs
+            rm tools/verify-h4b-$s-host-only.mjs
+          done
+          git diff --exit-code HEAD
