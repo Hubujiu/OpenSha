@@ -1,0 +1,5 @@
+# Static seat ring full standard CI
+
+[PR #120](https://github.com/Hubujiu/OpenSha/pull/120) exact head `04e6561e37456cd674f00d3d993b738cc8665c8c` tree `1a2234f3355395c4c3d30787fa535fbb0707d72c`, actual normal [run52173245692/job161333054528](https://github.com/Hubujiu/OpenSha/actions/runs/52173245692/job/161333054528) full success. Actual PR checkout4486fd8210d4683df162fc51e46ef0ce7e65b6fb raw same-tree verified by root. Tests 865/865 (55.6s); code62.2s; proof324.4s. Mandatory seatRingVerification:true 2461ms, one real static ring game243 submitted moves (10 rounds,8 dead-seat skips), 9 exact typed invalid transitions, 7 compatibility controls; independent natural ring game188 decisions verified both absent old projection and explicit identity. All previously frozen exact source trace/save evidence retained. Prior Match constructor failure and full targeted repair recorded separately.
+
+This is a static nonidentity-ring engineering result only. No live swap command or complete Baiyi/hero, no permission to move the lord, no increased registered-pilot count, no main merge or deployment.
