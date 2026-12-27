@@ -1,0 +1,27 @@
+name: Chen exact bounded legitimate identity experiment
+on:
+  push:
+    branches: ['dot/chen-real-identity-probe']
+    paths: ['.github/workflows/chen-real-identity-probe.yml']
+permissions:
+  contents: read
+jobs:
+  actual-host-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 2f86ff45e6bcde659c25e628628f29f88bba3014
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Exact real Game and Chen lifecycle probe
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD HEAD^{tree}
+          node --experimental-strip-types tools/probe-chen-experiment.mjs
+          git diff --exit-code HEAD
