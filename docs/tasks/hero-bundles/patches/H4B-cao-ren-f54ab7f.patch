@@ -1,0 +1,475 @@
+diff --git a/engine/abilities/h4b-ren.ts b/engine/abilities/h4b-ren.ts
+new file mode 100644
+index 0000000..b84396b
+--- /dev/null
++++ b/engine/abilities/h4b-ren.ts
+@@ -0,0 +1,2 @@
++export const renHero={versionKey:"msgs-1990-classic",name:"曹仁",hp:4,faction:"魏",gender:"男",revision:34822} as const;
++export const renSkill={versionKey:renHero.versionKey,id:"sk-1991",key:"msgs-1990-classic/sk-1991",title:"据守"} as const;
+diff --git a/engine/abilities/pilot-contract.ts b/engine/abilities/pilot-contract.ts
+index af74dc6..59030ca 100644
+--- a/engine/abilities/pilot-contract.ts
++++ b/engine/abilities/pilot-contract.ts
+@@ -20,7 +20,8 @@ export const loyalty=printed("msgs-2973-classic","sk-4835","忠勇");
+ export const raid=printed("msgs-12409-classic","sk-12410","奔袭");
+ export const commandSkills=[ming,musterSkill];
+ import {h4Skills} from "./h4-c26.ts";
+-export const nativeSkills=[...h4Skills,
++import {renSkill} from "./h4b-ren.ts";
++export const nativeSkills=[...h4Skills,renSkill,
+   printed("msgs-2828-classic","sk-2829","秉清"),
+   printed("msgs-2762-classic","sk-2772","资援"),printed("msgs-2762-classic","sk-2773","巨贾"),
+   printed("msgs-3986-classic","sk-3987","抚蛮"),
+diff --git a/engine/abilities/pilot-windows.ts b/engine/abilities/pilot-windows.ts
+index 3790a5c..b1c0e94 100644
+--- a/engine/abilities/pilot-windows.ts
++++ b/engine/abilities/pilot-windows.ts
+@@ -1,3 +1,7 @@
++import {renSkill} from "./h4b-ren.ts";
++import {statusChange} from "../status.ts";
++import {emit} from "../zones.ts";
++import {drawN} from "./jobs.ts";
+ import {startRaid} from "./raid-window.ts";
+ import {startLoyalty} from "./loyalty-window.ts";
+ import type {Game,Player,Option} from "../model.ts";
+@@ -5,15 +9,18 @@ import type {Slot} from "../cards.ts";
+ import {owned,label,targetOption} from "./jobs.ts";
+ import {spent} from "./filters.ts";
+ import {arm,compare,declare,beginMuster,ownerPhase,reward} from "./msgs-3670.ts";
+-import {ballot,commandHero,loyalty,raid,ming,musterSkill,owner} from "./pilot-contract.ts";
++import {ballot,commandHero,loyalty,raid,ming,musterSkill,owner,publish} from "./pilot-contract.ts";
+ 
+-type Stage={stage:"decline"}|{stage:"show";card:number}|{stage:"duel"|"muster";target:number}|
++type Stage={stage:"jushou"|"jushouFlip"}|{stage:"decline"}|{stage:"show";card:number}|{stage:"duel"|"muster";target:number}|
+   {stage:"answer";target:number;card:number}|{stage:"arm";target:number;pending:Slot[];turn:number}|
+   {stage:"reward";reward:number;turn:number};
+ export type PilotEffect={kind:"pilot";actor:number}&Stage;
+ const job=(actor:number,e:Stage):PilotEffect=>({kind:"pilot",actor,...e});
+ 
+ export function pilotPhase(g:Game,p:Player,phase:"start"|"play"|"end"){
++  if(phase==="end" && owner(g,p,renSkill)){
++    ballot(g,renSkill,p.seat,"摸三张并翻面",[{label:"发动",priority:1,steps:[job(p.seat,{stage:"jushou"})]}],true);return;
++  }
+   if(phase==="play" && owner(g,p,raid))return startRaid(g,p.seat);
+   if(phase==="play" && owner(g,p,loyalty))return startLoyalty(g,p.seat);
+   if(!owner(g,p,ming))return;
+@@ -48,6 +55,15 @@ export function musterMenu(g:Game,actor:number){
+ 
+ export function pilotStep(g:Game,e:PilotEffect){
+   const {actor}=e,p=g.players[actor],s=g.commandHero;
++  if(e.stage==="jushou"){
++    if(!owner(g,p,renSkill)||g.turn.phase!=="end")throw Error("Expired 据守");
++    publish(g,actor,renSkill,"base");
++    g.stack.push({kind:"pilot",actor,stage:"jushouFlip"},drawN(actor,3));return;
++  }
++  if(e.stage==="jushouFlip"){
++    if(!owner(g,p,renSkill)||g.turn.phase!=="end")throw Error("Expired 据守 flip");
++    statusChange(g,p,"jushou",0);emit(g,{type:"flip",actor,active:p.faceDown});return;
++  }
+   if(!s || actor!==s.actor || !owner(g,p,ming))throw Error("Missing command owner");
+   switch(e.stage){
+     case "decline":compare(g,s,g.sequence,null);break;
+diff --git a/engine/cards.ts b/engine/cards.ts
+index 58ec1a3..74ad676 100644
+--- a/engine/cards.ts
++++ b/engine/cards.ts
+@@ -1,4 +1,5 @@
+ import {h4Heroes} from "./abilities/h4-c26.ts";
++import {renHero} from "./abilities/h4b-ren.ts";
+ import {wuBan,jinRules} from "./abilities/h109-binding.ts";
+ import {ma,maRule,huang} from "./abilities/h207-binding.ts";
+ import {pang,riding} from "./abilities/msgs-2200.ts";
+@@ -110,7 +111,7 @@ export function checkScenario(s: Scenario) {
+   }
+   for(const h of s.identity?.generals??[]){
+     const pilot=pilotRoster.find(row=>row.name===(h.versionKey??h.name));
+-    const h4=h4Heroes.find(row=>row.versionKey===h.versionKey);
++    const h4=[...h4Heroes,renHero].find(row=>row.versionKey===h.versionKey);
+     if(h4 && (s.seats.length!==5 || s.rulePack!==undefined || h.name!==h4.name || !("revision" in h) || h.revision!==h4.revision || s.id!=="identity-pilot-1-5-"+h4.versionKey))throw Error("Invalid H4 identity pilot");
+     if(!pilot && h.versionKey===undefined)continue;
+     if(h.versionKey==="msgs-3986-classic" && (s.seats.length!==5 || s.rulePack!==undefined ||
+diff --git a/engine/generated.ts b/engine/generated.ts
+index 9902f11..9446dbb 100644
+--- a/engine/generated.ts
++++ b/engine/generated.ts
+@@ -49,7 +49,7 @@ export const trials = [
+   {"skills":["机捷","急援"],"name":"伊籍","hp":3,"gender":"男","faction":"蜀"},
+   {"skills":["妄尊","同疾"],"name":"袁术","hp":4,"gender":"男","faction":"群"},
+ ] as const;
+-export const pilotRoster = [{"skills":["msgs-3986-classic/sk-3987"],"name":"msgs-3986-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-2762-classic/sk-2772","msgs-2762-classic/sk-2773"],"name":"msgs-2762-classic","hp":3,"gender":"男","faction":"蜀"},{"skills":["msgs-2828-classic/sk-2829"],"name":"msgs-2828-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-2048-classic/sk-3570","msgs-2048-classic/sk-3572"],"name":"msgs-2048-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-1065-classic/sk-4656"],"name":"msgs-1065-classic","hp":4,"gender":"男","faction":"魏"},{"skills":["msgs-2153-classic/sk-4658","msgs-2153-classic/sk-4660"],"name":"msgs-2153-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-2797-classic/sk-2833","msgs-2797-classic/sk-2834"],"name":"msgs-2797-classic","hp":3,"gender":"男","faction":"蜀"},{"skills":["msgs-2468-classic/sk-2469","msgs-2468-classic/sk-2470"],"name":"msgs-2468-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-3004-classic/sk-3641","msgs-3004-classic/sk-3642"],"name":"msgs-3004-classic","hp":3,"gender":"女","faction":"蜀"},{"skills":["msgs-3990-classic/sk-3991"],"name":"msgs-3990-classic","hp":4,"gender":"男","faction":"魏"},{"skills":["msgs-3998-classic/sk-3999","msgs-3998-classic/sk-4000"],"name":"msgs-3998-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-3956-classic/sk-3962","msgs-3956-classic/sk-3963","msgs-3956-classic/sk-3964"],"name":"msgs-3956-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-4084-classic/sk-4085","msgs-4084-classic/sk-4086"],"name":"msgs-4084-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-3776-classic/sk-3777","msgs-3776-classic/sk-3778"],"name":"msgs-3776-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-263-classic/sk-264","msgs-263-classic/sk-265"],"name":"msgs-263-classic","hp":4,"gender":"男","faction":"魏"},{"skills":["msgs-4743-classic/sk-4744","msgs-4743-classic/sk-4745"],"name":"msgs-4743-classic","hp":4,"gender":"男","faction":"群"},{"skills":["msgs-4367-classic/sk-4369","msgs-4367-classic/sk-4368"],"name":"msgs-4367-classic","hp":3,"gender":"男","faction":"群"},{"skills":["msgs-13237-classic/sk-13244","msgs-13237-classic/sk-13241"],"name":"msgs-13237-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-3670-classic/sk-3674","msgs-3670-classic/sk-3676"],"name":"msgs-3670-classic","hp":4,"gender":"男","faction":"群"},{"skills":["msgs-12409-classic/sk-12410"],"name":"msgs-12409-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-2973-classic/sk-4835"],"name":"msgs-2973-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-3807-classic/sk-3808","msgs-3807-classic/sk-3809"],"name":"msgs-3807-classic","hp":3,"gender":"女","faction":"魏"},{"skills":["msgs-3833-classic/sk-3845","msgs-3833-classic/sk-3848"],"name":"msgs-3833-classic","hp":4,"gender":"男","faction":"魏"},{"skills":["msgs-3602-classic/sk-3609","msgs-3602-classic/sk-3610"],"name":"msgs-3602-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-2200-classic/sk-2201","msgs-2200-classic/sk-2202"],"name":"msgs-2200-classic","hp":4,"gender":"男","faction":"魏"},{"skills":["msgs-3521-classic/sk-3522","msgs-3521-classic/sk-3523"],"name":"msgs-3521-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-3525-classic/sk-3527"],"name":"msgs-3525-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-13406-classic/sk-13408"],"name":"msgs-13406-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-17464-classic/sk-17496","msgs-17464-classic/sk-17498"],"name":"msgs-17464-classic","hp":3,"gender":"男","faction":"蜀"}] as const;
++export const pilotRoster = [{"skills":["msgs-3986-classic/sk-3987"],"name":"msgs-3986-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-2762-classic/sk-2772","msgs-2762-classic/sk-2773"],"name":"msgs-2762-classic","hp":3,"gender":"男","faction":"蜀"},{"skills":["msgs-2828-classic/sk-2829"],"name":"msgs-2828-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-2048-classic/sk-3570","msgs-2048-classic/sk-3572"],"name":"msgs-2048-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-1065-classic/sk-4656"],"name":"msgs-1065-classic","hp":4,"gender":"男","faction":"魏"},{"skills":["msgs-2153-classic/sk-4658","msgs-2153-classic/sk-4660"],"name":"msgs-2153-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-2797-classic/sk-2833","msgs-2797-classic/sk-2834"],"name":"msgs-2797-classic","hp":3,"gender":"男","faction":"蜀"},{"skills":["msgs-2468-classic/sk-2469","msgs-2468-classic/sk-2470"],"name":"msgs-2468-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-3004-classic/sk-3641","msgs-3004-classic/sk-3642"],"name":"msgs-3004-classic","hp":3,"gender":"女","faction":"蜀"},{"skills":["msgs-3990-classic/sk-3991"],"name":"msgs-3990-classic","hp":4,"gender":"男","faction":"魏"},{"skills":["msgs-3998-classic/sk-3999","msgs-3998-classic/sk-4000"],"name":"msgs-3998-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-3956-classic/sk-3962","msgs-3956-classic/sk-3963","msgs-3956-classic/sk-3964"],"name":"msgs-3956-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-4084-classic/sk-4085","msgs-4084-classic/sk-4086"],"name":"msgs-4084-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-3776-classic/sk-3777","msgs-3776-classic/sk-3778"],"name":"msgs-3776-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-263-classic/sk-264","msgs-263-classic/sk-265"],"name":"msgs-263-classic","hp":4,"gender":"男","faction":"魏"},{"skills":["msgs-4743-classic/sk-4744","msgs-4743-classic/sk-4745"],"name":"msgs-4743-classic","hp":4,"gender":"男","faction":"群"},{"skills":["msgs-4367-classic/sk-4369","msgs-4367-classic/sk-4368"],"name":"msgs-4367-classic","hp":3,"gender":"男","faction":"群"},{"skills":["msgs-13237-classic/sk-13244","msgs-13237-classic/sk-13241"],"name":"msgs-13237-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-3670-classic/sk-3674","msgs-3670-classic/sk-3676"],"name":"msgs-3670-classic","hp":4,"gender":"男","faction":"群"},{"skills":["msgs-12409-classic/sk-12410"],"name":"msgs-12409-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-2973-classic/sk-4835"],"name":"msgs-2973-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-3807-classic/sk-3808","msgs-3807-classic/sk-3809"],"name":"msgs-3807-classic","hp":3,"gender":"女","faction":"魏"},{"skills":["msgs-3833-classic/sk-3845","msgs-3833-classic/sk-3848"],"name":"msgs-3833-classic","hp":4,"gender":"男","faction":"魏"},{"skills":["msgs-3602-classic/sk-3609","msgs-3602-classic/sk-3610"],"name":"msgs-3602-classic","hp":3,"gender":"男","faction":"魏"},{"skills":["msgs-2200-classic/sk-2201","msgs-2200-classic/sk-2202"],"name":"msgs-2200-classic","hp":4,"gender":"男","faction":"魏"},{"skills":["msgs-3521-classic/sk-3522","msgs-3521-classic/sk-3523"],"name":"msgs-3521-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-3525-classic/sk-3527"],"name":"msgs-3525-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-13406-classic/sk-13408"],"name":"msgs-13406-classic","hp":4,"gender":"男","faction":"蜀"},{"skills":["msgs-17464-classic/sk-17496","msgs-17464-classic/sk-17498"],"name":"msgs-17464-classic","hp":3,"gender":"男","faction":"蜀"},{"skills":["msgs-1990-classic/sk-1991"],"name":"msgs-1990-classic","hp":4,"gender":"男","faction":"魏"}] as const;
+ export const roster = [
+   {"skills":["奸雄","护驾"],"name":"曹操","hp":4,"gender":"男","faction":"魏"},
+   {"skills":["反馈","鬼才"],"name":"司马懿","hp":3,"gender":"男","faction":"魏"},
+diff --git a/engine/kernel.ts b/engine/kernel.ts
+index de4ecb1..0b4b593 100644
+--- a/engine/kernel.ts
++++ b/engine/kernel.ts
+@@ -570,7 +570,18 @@ export function certify(before: Frame, next: Frame, c: Command) {
+   checkFrame(next);
+   const inUse=beginUse(before.receipts,c);
+   if(inUse.length || next.receipts.length)requireRule(sameData(carried(inUse,next.transfers),next.receipts),"conversion receipt");
+-  requireRule(statusMatches(before,next,inUse),"status ledger");
++  requireRule(statusMatches(before,next,inUse,c),"status ledger");
++  if(before.pilot.tag==="jushou"){
++    const eligible=before.prompt===2&&before.phase===5&&before.owner===before.actor&&
++      before.count===2&&before.people[before.owner]?.general==="msgs-1990-classic"&&
++      before.people[before.owner]?.life===0&&c.kind===0;
++    const draws=next.transfers.filter(t=>t.src===deck&&t.dst===hand(before.owner));
++    requireRule(eligible&&draws.length===(c.choice===0?Math.min(3,before.draw.length+before.discard.length):0)
++      &&(next.turn>before.turn||next.result!==0),"classic Jushou draw or close");
++  }
++  if(next.pilot.tag==="jushou")requireRule(next.prompt===2&&next.phase===5&&
++    next.owner===next.actor&&next.count===2&&next.people[next.owner]?.general==="msgs-1990-classic"&&
++    next.people[next.owner]?.life===0,"classic Jushou offer");
+   requireRule(scheduled(before,next),"phase or turn ledger");
+   checkTransfers(before,next,c);
+ }
+diff --git a/engine/status.ts b/engine/status.ts
+index cab2348..90b5f89 100644
+--- a/engine/status.ts
++++ b/engine/status.ts
+@@ -1,11 +1,11 @@
+ import { recognized } from "./conversions.ts";
+ import type { Receipt } from "./conversions.ts";
+ import type { Game, Player } from "./model.ts";
+-import type { Frame } from "./kernel.ts";
++import type { Frame,Command } from "./kernel.ts";
+ import { catalog } from "./generated.ts";
+ 
+ export type Edit = {kind:number; value:number};
+-const code = {chain:0, release:1, faceUp:2, absorb:3} as const;
++const code = {chain:0, release:1, faceUp:2, absorb:3, jushou:4} as const;
+ 
+ export function statusChange(g: Game, p: Player, op: keyof typeof code, value: number) {
+   switch (op) {
+@@ -13,15 +13,20 @@ export function statusChange(g: Game, p: Player, op: keyof typeof code, value: n
+     case "release": p.linked = false; break;
+     case "faceUp": p.faceDown = false; break;
+     case "absorb": p.shield -= value; break;
++    case "jushou": p.faceDown = !p.faceDown; break;
+   }
+   g.edits[p.seat].push({kind:code[op],value});
+ }
+ 
+-export function statusMatches(s: Frame, t: Frame, inUse:readonly Receipt[]) {
++export function statusMatches(s: Frame, t: Frame, inUse:readonly Receipt[],c:Command) {
+   const active = new Set(s.resolving);
+   for (const m of t.transfers) if (m.dst === 2) active.add(m.id);
+   return s.people.every((p,i) => {
+     const q = t.people[i];
++    const allowed=s.pilot.tag==="jushou" && s.prompt===2 && s.phase===5 && s.count===2 &&
++      s.owner===s.actor && i===s.actor && p.general==="msgs-1990-classic" && p.life===0 &&
++      c.kind===0 && c.choice===0;
++    if(q.edits.filter(e=>e.kind===4).length!==Number(allowed))return false;
+     let {linked,faceDown,shield} = p.status;
+     for (const {kind,value:v} of q.edits) {
+       if (!Number.isSafeInteger(v)) return false;
+@@ -29,6 +34,7 @@ export function statusMatches(s: Frame, t: Frame, inUse:readonly Receipt[]) {
+       else if (kind === 1 && linked && (v === 1 || v === 2)) linked = false;
+       else if (kind === 2 && faceDown && v === 0) faceDown = false;
+       else if (kind === 3 && v > 0 && v <= shield) shield -= v;
++      else if (kind === 4 && allowed && v === 0) faceDown = !faceDown;
+       else return false;
+     }
+     if (q.life === 2) { linked=faceDown=false; shield=0; }
+diff --git a/formal/OpenSha/Kernel.lean b/formal/OpenSha/Kernel.lean
+index 1cd8d06..c69760a 100644
+--- a/formal/OpenSha/Kernel.lean
++++ b/formal/OpenSha/Kernel.lean
+@@ -155,12 +155,19 @@ def extraReceipts (c : Command) : List Conversions.Receipt :=
+ def inUse (s : Frame) (c : Command) :=
+   (s.receipts ++ extraReceipts c) ++ Conversions.issue c.kind c.name c.costs
+ 
+-def statusMatches (rs : List Conversions.Receipt) (cards : List Nat) (p q : Person) :=
+-  (Status.run rs cards p.status q.edits).map (Status.final q.life) == some q.status
++def renFlip (s : Frame) (c : Command) (p : Person) :=
++  s.pilot.tag == "jushou" && s.prompt == 2 && s.phase == 5 && s.count == 2 &&
++    s.owner == s.actor && s.generals[s.actor]? == some "msgs-1990-classic" &&
++    p.general == "msgs-1990-classic" && p.life == 0 && c.kind == 0 && c.choice == 0
++
++def statusMatches (rs : List Conversions.Receipt) (cards : List Nat) (p q : Person) (ren : Bool := false) :=
++  (q.edits.filter (·.kind == 4)).length == ren.toNat &&
++    (Status.run rs cards p.status q.edits).map (Status.final q.life) == some q.status
+ 
+ theorem status_stable {rs : List Conversions.Receipt} {cards : List Nat} {p q : Person} (ok : statusMatches rs cards p q)
+     (quiet : q.edits = []) (alive : q.life ≠ 2) : q.status = p.status := by
+-  simpa [statusMatches,quiet,Status.run,Status.final,alive] using Eq.symm (beq_iff_eq.mp ok)
++  simp only [statusMatches, Bool.and_eq_true] at ok
++  simpa [quiet,Status.run,Status.final,alive] using Eq.symm (beq_iff_eq.mp ok.2)
+ 
+ def reclaim (s t : Frame) : Bool :=
+   let xs := t.transfers.filter (fun m => m.src == 1)
+@@ -204,7 +211,7 @@ def sunWitness (s t : Frame) (c : Command) : Bool :=
+ def advances (s t : Frame) (c : Command) : Bool :=
+   decide (advance.code.eval [s.revision,t.revision,s.turn,t.turn,s.phase,t.phase,s.owner,t.owner] = 1) &&
+   sunWitness s t c && (s.roles == t.roles) && (s.first == t.first) && usageMatches s t && scheduled s t && deckOrder s t &&
+-  (s.people.zip t.people).all (fun pair => statusMatches (inUse s c) (activeCards s t) pair.1 pair.2) &&
++  (s.people.zip t.people).all (fun pair => statusMatches (inUse s c) (activeCards s t) pair.1 pair.2 (renFlip s c pair.1)) &&
+   (s.people.zip t.people).all (fun pair => balanced (dealing s t) s.people.length pair.1 pair.2)
+ 
+ /-- Content remains immutable across commits. A once-per-turn active
+@@ -248,7 +255,7 @@ structure Transition (s : Frame) (e : Entry) : Prop where
+   piles : Piles.Valid (dealing s e.next) e.next.initialOrder s.draw s.discard
+     e.next.draw e.next.discard e.next.transfers ∨ reclaim s e.next = true
+   status : ∀ pair ∈ s.people.zip e.next.people,
+-    statusMatches (inUse s e.action) (activeCards s e.next) pair.1 pair.2 = true
++    statusMatches (inUse s e.action) (activeCards s e.next) pair.1 pair.2 (renFlip s e.action pair.1) = true
+   ledger : ∀ pair ∈ s.people.zip e.next.people,
+     balanced (dealing s e.next) s.people.length pair.1 pair.2 = true
+   closing : Closing.Required s e.next e.action
+diff --git a/formal/OpenSha/Pilot.lean b/formal/OpenSha/Pilot.lean
+index e399ed4..20967d4 100644
+--- a/formal/OpenSha/Pilot.lean
++++ b/formal/OpenSha/Pilot.lean
+@@ -293,9 +293,22 @@ def yizanStep (s : Frame) (e : Entry) :=
+     t.generals[t.owner]? == some "msgs-2468-classic"
+   t.pilot.yizan == uses && t.pilot.longyuan == (s.pilot.longyuan || ready)
+ 
++def renWindow (s : Frame) := s.pilot.tag == "jushou" && s.prompt == 2 && s.phase == 5 &&
++  s.owner == s.actor && s.count == 2 && s.generals[s.owner]? == some "msgs-1990-classic" &&
++  (s.people[s.owner]?.any (fun p => p.life == 0))
++
++def renStep (s : Frame) (e : Entry) :=
++  let t := e.next
++  let accept := e.action.choice == 0
++  let draws := (t.transfers.filter (fun m => m.src == 0 && m.dst == hand s.owner)).length
++  (t.pilot.tag != "jushou" || renWindow t) &&
++    (s.pilot.tag != "jushou" || (renWindow s && e.action.kind == 0 &&
++      draws == (if accept then min 3 (s.draw.length+s.discard.length) else 0) &&
++      (t.turn > s.turn || t.result != 0)))
++
+ def walk (s : Frame) (tickets : Tickets) : List Entry → Bool
+   | [] => true
+-  | e :: es => yizanStep s e && mountedStep s e && commandStep s e && pangStep s e && raidStep s e && loyaltyStep s e tickets && walk e.next (issue s e tickets) es
++  | e :: es => renStep s e && yizanStep s e && mountedStep s e && commandStep s e && pangStep s e && raidStep s e && loyaltyStep s e tickets && walk e.next (issue s e tickets) es
+ 
+ def biqueName (i : Nat) :=
+   let name := Deck.face i
+diff --git a/formal/OpenSha/Roster.lean b/formal/OpenSha/Roster.lean
+index 39a8ed4..0f2121d 100644
+--- a/formal/OpenSha/Roster.lean
++++ b/formal/OpenSha/Roster.lean
+@@ -75,7 +75,8 @@ def pilot : List Hero := [
+   ⟨"msgs-3521-classic","蜀","男",4,["msgs-3521-classic/sk-3522","msgs-3521-classic/sk-3523"]⟩,
+   ⟨"msgs-3525-classic","蜀","男",4,["msgs-3525-classic/sk-3527"]⟩,
+   ⟨"msgs-13406-classic","蜀","男",4,["msgs-13406-classic/sk-13408"]⟩,
+-  ⟨"msgs-17464-classic","蜀","男",3,["msgs-17464-classic/sk-17496","msgs-17464-classic/sk-17498"]⟩]
++  ⟨"msgs-17464-classic","蜀","男",3,["msgs-17464-classic/sk-17496","msgs-17464-classic/sk-17498"]⟩,
++  ⟨"msgs-1990-classic","魏","男",4,["msgs-1990-classic/sk-1991"]⟩]
+ 
+ def identityNames := names ++ pilot.map Hero.name
+ theorem identity_unique : identityNames.Nodup := by decide
+diff --git a/formal/OpenSha/Status.lean b/formal/OpenSha/Status.lean
+index bf4339a..b3d5e1a 100644
+--- a/formal/OpenSha/Status.lean
++++ b/formal/OpenSha/Status.lean
+@@ -25,6 +25,7 @@ def step (rs : List Conversions.Receipt) (active : List Nat) (s : Flags) (m : Ch
+   else if m.kind = 1 ∧ s.linked = true ∧ (v = 1 ∨ v = 2) then some {s with linked := false}
+   else if m.kind = 2 ∧ s.faceDown = true ∧ v = 0 then some {s with faceDown := false}
+   else if m.kind = 3 ∧ 0 < v ∧ v ≤ s.shield then some {s with shield := s.shield - v}
++  else if m.kind = 4 ∧ v = 0 then some {s with faceDown := !s.faceDown}
+   else none
+ 
+ def run (rs : List Conversions.Receipt) (active : List Nat) : Flags → List Change → Option Flags
+diff --git a/standard/hero-pilot.ts b/standard/hero-pilot.ts
+index 2a5c17b..a25eced 100644
+--- a/standard/hero-pilot.ts
++++ b/standard/hero-pilot.ts
+@@ -28,9 +28,11 @@ const h108=versions.filter(h=>["msgs-2468-classic","msgs-2797-classic","msgs-300
+ 
+ // A catalog entry alone does not make a version playable. No legacy aliases.
+ import {h4Heroes} from "../engine/abilities/h4-c26.ts";
++import {renHero,renSkill} from "../engine/abilities/h4b-ren.ts";
++const h4Pilots=[...h4Heroes,{...renHero,skills:[renSkill]}];
+ export const pilotRegistry=heroRegistry([
+   ...h109.map(({versionKey,name})=>({versionKey,name,version:"经典"})),
+-  ...h4Heroes.map(h=>({versionKey:h.versionKey,name:h.name,version:"经典"})),
++  ...h4Pilots.map(h=>({versionKey:h.versionKey,name:h.name,version:"经典"})),
+   ...h108.map(({versionKey,name})=>({versionKey,name,version:"经典"})),
+   ...third.map(({versionKey,name})=>({versionKey,name,version:"经典"})),
+   {versionKey:wuBan,name:"吴班",version:"经典"},
+@@ -50,7 +52,7 @@ export const pilotRegistry=heroRegistry([
+ 
+ const active=new Map<string,readonly string[]>([
+   ...h109.map(h=>[h.versionKey,h.skills] as const),
+-  ...h4Heroes.map(h=>[h.versionKey,h.skills.map(s=>s.key)] as const),
++  ...h4Pilots.map(h=>[h.versionKey,h.skills.map(s=>s.key)] as const),
+   ...h108.map(h=>[h.versionKey,trialGeneral(h.versionKey).skills] as const),
+   [wuBan,[jinKey]],
+   [raid.versionKey,[raid.key]],
+@@ -77,7 +79,7 @@ function pilotGeneral(versionKey:string):General {
+   const spec=pilotRoster.find(h=>h.name===versionKey);
+   if(!row || !spec || row.legacyName || !keys || spec.skills.length!==keys.length ||
+      spec.skills.some((key,i)=>key!==keys[i]))throw new Error("Unbound identity pilot");
+-  const profile=h4Heroes.find(h=>h.versionKey===versionKey)??h109.find(h=>h.versionKey===versionKey)??h108.find(h=>h.versionKey===versionKey);
++  const profile=h4Pilots.find(h=>h.versionKey===versionKey)??h109.find(h=>h.versionKey===versionKey)??h108.find(h=>h.versionKey===versionKey);
+   return {...spec,versionKey,name:row.name,...(profile?{revision:profile.revision}:{})};
+ }
+ 
+@@ -93,7 +95,7 @@ export function pilotIdentity(count=5,versionKey:string=wangJun.versionKey,ruleP
+     if(versionKey===ma)rulePack=maPack();
+   }
+   if(versionKey===guo && (count!==5 || rulePack!==undefined))throw Error("Only standard five-seat pilot supported");
+-  if((h3Identity(versionKey) || h4Heroes.some(h=>h.versionKey===versionKey) || h109.some(h=>h.versionKey===versionKey) || h108.some(h=>h.versionKey===versionKey)) && (count!==5 || rulePack!==undefined))throw Error("Only standard five-seat pilot supported");
++  if((h3Identity(versionKey) || h4Pilots.some(h=>h.versionKey===versionKey) || h109.some(h=>h.versionKey===versionKey) || h108.some(h=>h.versionKey===versionKey)) && (count!==5 || rulePack!==undefined))throw Error("Only standard five-seat pilot supported");
+   if(versionKey===pang){
+     if(count!==5 || rulePack!==undefined)throw Error("Only standard five-seat pilot supported");
+     rulePack=pangPack();
+diff --git a/tests/h4b-ren-policy.ts b/tests/h4b-ren-policy.ts
+new file mode 100644
+index 0000000..8bb08a3
+--- /dev/null
++++ b/tests/h4b-ren-policy.ts
+@@ -0,0 +1,11 @@
++import {chooseBotAction,perspective} from "../engine/index.ts";
++import type {Game} from "../engine/model.ts";
++import {renHero} from "../engine/abilities/h4b-ren.ts";
++export function renDecision(g:Game,accept=true) {
++  const view=perspective(g,g.prompt!.actor);
++  const index=view.candidates.findIndex(h=>h.versionKey===renHero.versionKey);
++  if(g.draft&&index>=0)return view.actions.find(a=>a.type==="choose"&&a.index===index)!;
++  if(g.prompt?.kind==="pick"&&g.prompt.title==="据守 · 摸三张并翻面")
++    return view.actions.find(a=>a.type==="choose"&&a.index===(accept?0:1))!;
++  return chooseBotAction(view);
++}
+diff --git a/tests/h4b-ren.test.ts b/tests/h4b-ren.test.ts
+new file mode 100644
+index 0000000..9344853
+--- /dev/null
++++ b/tests/h4b-ren.test.ts
+@@ -0,0 +1,47 @@
++import {expect,test} from "nsh/test";
++import {newMatch,submit,trySubmit,encode,restore,legalActions,perspective} from "../engine/index.ts";
++import {renHero,renSkill} from "../engine/abilities/h4b-ren.ts";
++import {pilotIdentity} from "../standard/hero-pilot.ts";
++import {identity} from "../standard/identity.ts";
++import {publicVoiceEvents,heroVoiceQueue} from "../ui/hero-voice.ts";
++import {renDecision} from "./h4b-ren-policy.ts";
++const mode=pilotIdentity(5,renHero.versionKey);
++function offer(){
++  for(let seed=0;seed<30;seed++){
++    let m=newMatch(mode,seed);
++    for(let i=0;i<500&&m.state.prompt;i++){
++      if(m.state.prompt.kind==="pick"&&m.state.prompt.title==="据守 · 摸三张并翻面")return m;
++      m=submit(m,renDecision(m.state));
++    }
++  }
++  throw Error("No exact classic Cao Ren offer");
++}
++test("[sk-1991] actual identity pilot draft, cancellation, exact accepted draw/flip and public origin",()=>{
++  const m=offer(),g=m.state,actor=g.turn.seat;
++  expect(g.players[actor].general?.versionKey).toBe(renHero.versionKey);
++  expect(g.players[actor].general?.name).toBe("曹仁");
++  const other=perspective(g,(actor+1)%g.players.length);
++  expect(other.prompt).toMatchObject({kind:"pick",title:"选择中",options:[]});
++  expect(other.actions).toEqual([]);
++  expect(encode(restore(mode,encode(m)))).toBe(encode(m));
++  const skipped=submit(m,renDecision(g,false));
++  expect(skipped.state.events.filter(e=>e.seq>g.sequence&&e.type==="skill"&&e.origin?.versionKey===renHero.versionKey)).toEqual([]);
++  const a=renDecision(g,true),done=submit(m,a);
++  expect(done.state.players[actor].hand.length-g.players[actor].hand.length).toBe(3);
++  expect(done.state.players[actor].faceDown).toBe(!g.players[actor].faceDown);
++  const address={versionKey:renHero.versionKey,kind:"skill" as const,skillId:renSkill.id,sourceId:"printed",branchId:"base"};
++  const events=publicVoiceEvents("h4b",perspective(done.state,(actor+1)%g.players.length).events.filter(e=>e.seq>g.sequence));
++  expect(events.filter(e=>e.address).map(e=>e.address)).toEqual([address]);
++  const q=heroVoiceQueue([]);
++  q.reset("h4b");q.observe(events);expect(q.take()).toBe(undefined);
++  expect(trySubmit(done,a).accepted).toBe(false);
++  expect(encode(restore(mode,encode(done)))).toBe(encode(done));
++});
++test("Cao Ren identity pilot rejects wrong edition, old generic name, wrong mode and edited skill",()=>{
++  for(const key of ["曹仁","msgs-1993-classic","msgs-1990-guozhan"])
++    expect(()=>pilotIdentity(5,key)).toThrow();
++  expect(()=>pilotIdentity(4,renHero.versionKey)).toThrow();
++  expect(()=>pilotIdentity(5,renHero.versionKey,"{}")).toThrow();
++  expect(()=>newMatch({...mode,identity:{...mode.identity!,generals:[...mode.identity!.generals.slice(0,-1),{...mode.identity!.generals.at(-1)!,skills:["据守"]}]}},0)).toThrow();
++  expect(()=>restore(identity(5),encode(newMatch(mode,0)))).toThrow();
++});
+diff --git a/tests/hero-pilot.test.ts b/tests/hero-pilot.test.ts
+index 4ac4bf8..2b8d216 100644
+--- a/tests/hero-pilot.test.ts
++++ b/tests/hero-pilot.test.ts
+@@ -64,7 +64,7 @@ test("[sk-4745] 王濬 · 断索 clears only the selected link before fire on a
+ 
+ test("pilot identity rejects forged or unbound loadouts and unsigned saves",()=>{
+   expect(()=>pilotIdentity(5,"王濬")).toThrow();
+-  expect(pilotRegistry.size).toBe(29);
++  expect(pilotRegistry.size).toBe(30);
+   for(const key of ["msgs-2048-classic","msgs-1065-classic","msgs-2153-classic","msgs-3602-classic","msgs-3807-classic","msgs-3833-classic","msgs-17464-classic","msgs-3521-classic","msgs-3525-classic","msgs-3670-classic","msgs-12409-classic","msgs-2973-classic"]){
+     expect(pilotRegistry.get(key)?.versionKey).toBe(key);
+     expect(()=>pilotIdentity(5,key+"-alt")).toThrow();
+diff --git a/tools/verify-h4b-ren.mjs b/tools/verify-h4b-ren.mjs
+new file mode 100644
+index 0000000..d46bed2
+--- /dev/null
++++ b/tools/verify-h4b-ren.mjs
+@@ -0,0 +1,68 @@
++import assert from "node:assert/strict";
++import {spawnSync} from "node:child_process";
++import {mkdirSync,writeFileSync} from "node:fs";
++import {createHash} from "node:crypto";
++import {newMatch,submit,restore,encode,trySubmit,checkState,perspective} from "../engine/index.ts";
++import {command,project} from "../engine/kernel.ts";
++import {renDecision} from "../tests/h4b-ren-policy.ts";
++import {pilotIdentity} from "../standard/hero-pilot.ts";
++import {renHero,renSkill} from "../engine/abilities/h4b-ren.ts";
++import {publicVoiceEvents,heroVoiceQueue} from "../ui/hero-voice.ts";
++const dir=".nsh/verify/h4b-ren";
++mkdirSync(dir,{recursive:true});
++const runner="formal/.lake/build/bin/rules"+(process.platform==="win32"?".exe":"");
++const mode=pilotIdentity(5,renHero.versionKey),stats=[];
++const sha=s=>createHash("sha256").update(s).digest("hex");
++const runs=[];
++for(const accept of [true,false]){
++  let found=false;
++  for(let seed=0;seed<30&&!found;seed++){
++    let m=newMatch(mode,seed),trace={initial:project(m.state),moves:[]},offers=[],origins=0,skips=0;
++    while(m.state.prompt&&trace.moves.length<5000){
++      const g=m.state,q=g.prompt,a=renDecision(g,accept);
++      const isOffer=q.kind==="pick"&&q.title==="据守 · 摸三张并翻面";
++      if(isOffer){
++        assert.equal(g.players[q.actor].general.versionKey,renHero.versionKey);
++        assert.equal(perspective(g,(q.actor+1)%g.players.length).actions.length,0);
++        const restored=restore(mode,encode(m));assert.deepEqual(restored.state,m.state);
++      }
++      m=submit(m,a);checkState(m.state);trace.moves.push({action:command(a),next:project(m.state)});
++      const events=m.state.events.filter(e=>e.seq>g.sequence),voice=events.filter(e=>e.type==="skill"&&e.origin?.versionKey===renHero.versionKey);
++      if(isOffer){
++        offers.push(trace.moves.length-1);
++        assert.equal(trySubmit(m,a).accepted,false);
++        assert.deepEqual(restore(mode,encode(m)).state,m.state);
++        assert.equal(voice.length,accept?1:0);
++        if(accept)assert.deepEqual(voice[0].origin,{versionKey:renHero.versionKey,skillId:renSkill.id,sourceId:"printed",branchId:"base"});
++        else assert.equal(events.filter(e=>e.type==="flip"&&e.actor===q.actor).length,0);
++      }
++      origins+=voice.length;
++      skips+=events.filter(e=>e.type==="flip"&&e.active===false&&m.state.players[e.actor]?.general?.versionKey===renHero.versionKey).length;
++      const queue=heroVoiceQueue([]);
++      queue.reset("ren",g.sequence);queue.observe(publicVoiceEvents("ren",events));assert.equal(queue.take(),undefined);
++    }
++    if(!offers.length||!m.state.result||accept&&!skips)continue;
++    found=true;
++    assert.equal(encode(restore(mode,encode(m))),encode(m));
++    const path=dir+"/seed-"+seed+"-"+Number(accept)+".ndjson",data=JSON.stringify(trace)+"\n";
++    writeFileSync(path,data);
++    const result=spawnSync(runner,["verify",path],{encoding:"utf8"});
++    if(result.status!==0)throw Error(result.stderr||String(result.error));
++    console.log(result.stdout.trim());
++    const evidence={seed,accept,offers:offers.length,origins,skips,steps:trace.moves.length,result:m.state.result,traceSHA:sha(data),saveSHA:sha(encode(m))};
++    stats.push(evidence);runs.push({trace,offers,accept});console.log(evidence);
++  }
++  assert.ok(found,"expected terminal policy "+accept);
++}
++const run=runs[0],n=run.offers[0];
++for(const [name,mutate] of [
++  ["changed-choice",t=>{t.moves[n].action.choice=1}],
++  ["wrong-owner-edit",t=>{const f=t.moves[n].next,p=f.people.find(p=>p.edits.some(e=>e.kind===4)),q=f.people.find(x=>x!==p);p.edits=p.edits.filter(e=>e.kind!==4);q.edits.push({kind:4,value:0})}],
++  ["missing-flip",t=>{const f=t.moves[n].next,p=f.people.find(p=>p.edits.some(e=>e.kind===4));p.edits=p.edits.filter(e=>e.kind!==4);p.status.faceDown=!p.status.faceDown}],
++]){
++  const t=structuredClone(run.trace);mutate(t);
++  const path=dir+"/"+name+".ndjson";writeFileSync(path,JSON.stringify(t)+"\n");
++  const result=spawnSync(runner,["verify",path],{encoding:"utf8"});
++  assert.equal(result.status,1,name);assert.match(result.stderr,/rejected after revision|invalid pilot continuation/);console.log(name,result.stderr.trim());
++}
++writeFileSync(dir+"/summary.json",JSON.stringify(stats,null,2)+"\n");
