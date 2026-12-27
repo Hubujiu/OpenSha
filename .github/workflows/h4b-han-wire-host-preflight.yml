@@ -1,0 +1,33 @@
+name: Han Hao Shi Huan exact wire host validation
+on:
+  push:
+    branches: ['dot/h4b-han-wire-host-preflight']
+    paths: ['.github/workflows/h4b-han-wire-host-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  actual-host-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 31ab24bdf821793fc44c4b56759669fdca729547
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Actual Han two real games and wire schema comparison
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin 74a0fba4be964afbe181debf74b638b25dfe1966
+          git show 74a0fba4be964afbe181debf74b638b25dfe1966:tools/h4b-han-host-only.mjs > tools/h4b-han-host-only.mjs
+          git show 74a0fba4be964afbe181debf74b638b25dfe1966:tools/h4b-han-wire-diagnostic.mjs > tools/h4b-han-wire-diagnostic.mjs
+          git rev-parse HEAD HEAD^{tree}
+          node --experimental-strip-types tools/h4b-han-host-only.mjs
+          node tools/h4b-han-wire-diagnostic.mjs
+          rm tools/h4b-han-host-only.mjs tools/h4b-han-wire-diagnostic.mjs
+          git diff --exit-code HEAD
