@@ -7,11 +7,11 @@ permissions:
 jobs:
   targeted:
     runs-on: windows-2025
-    timeout-minutes: 18
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 3b459f8b7b555a3485fe537503af206668368a91
+          ref: 53c0eea2f337befc1fa1ba2242fb9ad0d481f99c
           persist-credentials: false
           sparse-checkout: |
             engine
@@ -20,29 +20,46 @@ jobs:
             ui
             content
             formal
-            docs/tasks
+            docs
+            art
+            style-review
+            tests
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 24.22.3
-      - name: Verify exact checkout and fixed host capture
+      - name: Verify exact checkout and real host controls
         shell: pwsh
         run: |
           git rev-parse HEAD 'HEAD^{tree}'
-          if ((git rev-parse HEAD) -ne '3b459f8b7b555a3485fe537503af206668368a91') { throw 'wrong checkout' }
-          node --experimental-strip-types tools/probe-zhenlue-native.mjs --fixed --capture
+          if ((git rev-parse HEAD) -ne '53c0eea2f337befc1fa1ba2242fb9ad0d481f99c') { throw 'wrong checkout' }
+          node --experimental-strip-types tools/verify-zhenlue-native.mjs --host
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Install existing pinned Lean
-        run: ./tools/ci/install.ps1 -Job proof
-      - name: Compile Lean
-        working-directory: formal
-        run: lake build
-      - name: Verify actual four ZhenLue complete traces and prior two isolated skills
+      - name: Install pinned NSH
+        run: ./tools/ci/install.ps1 -Job code
+      - name: Check and run exact separate scopes
         shell: pwsh
         run: |
-          foreach ($seed in @(0,1,2,20)) {
-            & formal/.lake/build/bin/rules.exe verify ".nsh/verify/zhenlue-$seed.trace.ndjson"
+          nsh check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($file in @("zhenlue-scope","jianshu-scope","yongdi-hujia-scope","jinglue-roster-isolation")) {
+            nsh test --jobs 1 "tests/$file.test.ts"
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
+      - name: Install existing pinned Lean
+        run: ./tools/ci/install.ps1 -Job proof
+      - name: Compile Lean and audit
+        working-directory: formal
+        shell: pwsh
+        run: |
+          lake build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          lake env lean Audit.lean
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify actual complete traces and previous two isolated skills
+        shell: pwsh
+        run: |
+          node --experimental-strip-types tools/verify-zhenlue-native.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node --experimental-strip-types tools/verify-jianshu-native.mjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node --experimental-strip-types tools/verify-yongdi-hujia.mjs
