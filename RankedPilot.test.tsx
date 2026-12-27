@@ -386,3 +386,23 @@ test("[sk-4656] 双人排位 · 界典韦 恢复强袭两种支付",async()=>{
     expect(g.events.find(e=>e.seq>m.state.sequence&&e.type==="skill"&&e.origin?.versionKey===key)).toMatchObject({actor:0,origin:{versionKey:key,sourceId:"printed",skillId:"sk-4656",branchId:branch}});
   }
 });
+
+test("[sk-4658] 双人排位 · 界荀彧 恢复驱虎与节命",async()=>{
+  const key="msgs-2153-classic",scenario=rankedPairs(key);
+  if(enableRankedPilot&&rankedVersion===key)await lobby(5);
+  for(const [step,index] of [[5,0],[6,2],[45,0],[46,1]] as const){
+    let m=newMatch(scenario,5);
+    while(m.state.revision<step)m=submit(m,decideH4(m.state,key,0));
+    const app=await open("./App.tsx",{...screen,storage:{[SAVE_KEY]:encode(m)}});
+    await app.press("启动游戏");await app.waitFor("id:resume");await app.press("id:resume");
+    await app.waitFor("id:choice-"+index);await app.press("id:choice-"+index);
+    await app.waitUntil(()=>JSON.parse(app.storage()[SAVE_KEY]).moves.length>step);
+    const saved=JSON.parse(app.storage()[SAVE_KEY]);
+    expect(saved.moves[step]).toEqual([step,0,0,index]);
+    const g=load(app.storage()[SAVE_KEY]).state;
+    if(step===46)expect(g.events.filter(e=>e.seq>m.state.sequence&&e.type==="skill"&&e.origin?.versionKey===key)).toMatchObject([
+      {actor:0,origin:{versionKey:key,skillId:"sk-4660",branchId:"draw"}},
+      {actor:0,origin:{versionKey:key,skillId:"sk-4660",branchId:"bonus"}},
+    ]);
+  }
+});
