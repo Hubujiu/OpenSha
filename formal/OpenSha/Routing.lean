@@ -34,18 +34,22 @@ def Path (a b : Int) : Prop :=
 theorem path_iff (a b : Int) : path.code.eval [a,b] = 1 ↔ Path a b := by
   rw [Test.correct]; rfl
 
+-- The position ledger checks source and destination only. The ordinary
+-- path VM is unchanged. Kernel.deckOrder requires a scoped discard receipt.
+def recovery (m : Move) := m.src = 1 ∧ kind m.dst = 3 ∧ m.bottom = false
+
 def valid (n : Nat) (b : Array Nat) (m : Move) : Bool :=
   b[m.id]? == some m.src && m.src != m.dst &&
   decide (m.src < 3+4*n ∧ m.dst < 3+4*n) &&
-  decide (path.code.eval [kind m.src, kind m.dst] = 1)
+  decide (path.code.eval [kind m.src, kind m.dst] = 1 ∨ (m.src = 1 ∧ kind m.dst = 3 ∧ m.bottom = false))
 
 def Legal (n : Nat) (b : Array Nat) (m : Move) : Prop :=
   b[m.id]? = some m.src ∧ m.src ≠ m.dst ∧ m.src < 3+4*n ∧ m.dst < 3+4*n ∧
-    Path (kind m.src) (kind m.dst)
+    (Path (kind m.src) (kind m.dst) ∨ recovery m)
 
 theorem valid_iff (n : Nat) (b : Array Nat) (m : Move) :
     valid n b m = true ↔ Legal n b m := by
-  simp only [valid,Legal, Bool.and_eq_true,beq_iff_eq,bne_iff_ne,decide_eq_true_eq,path_iff,and_assoc]
+  simp only [valid,Legal,recovery, Bool.and_eq_true,beq_iff_eq,bne_iff_ne,decide_eq_true_eq,path_iff,and_assoc]
 
 def run (n : Nat) : Array Nat → List Move → Option (Array Nat)
   | b, [] => some b

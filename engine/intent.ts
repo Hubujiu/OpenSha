@@ -1,4 +1,4 @@
-import {commandHero,musterSkill} from "./abilities/pilot-contract.ts";
+import {commandHero,musterSkill,loyalty} from "./abilities/pilot-contract.ts";
 import {rongKey,zhangNi} from "./abilities/rong-binding.ts";
 import { aliasOf,permission,hasPolicy,decide,inRange,rangeModified } from "./ruleset/permissions.ts";
 import { afterPayment, statQuery, activeName, canInvoke, distanceQuery } from "./ruleset/core.ts";
@@ -64,7 +64,11 @@ function quota(s:Frame,costs:number[]){
   const v=afterPayment(rulesView(s),s.owner,p.equipment.filter(i=>!costs.includes(i)).map(i=>catalog[i][0]));
   return decide(s.book,v,"@cardUsable",s.owner,null,{name:"杀",family:"基本"},base,0,65535);
 }
+function loyal(s:Frame){
+  return s.people[s.owner].general===loyalty.versionKey && s.pilot.extra>0 && s.usage.attacks<1+s.pilot.extra;
+}
 function ordinary(s:Frame,c:Command) {
+  if(loyal(s))return true;
   if(s.book.some(r=>r.point==="@cardUsable"))return s.usage.attacks<quota(s,c.costs);
   return s.usage.attacks===0 || atlasMultiple(s,s.people[s.owner],c.costs) || unlimited(s.people[s.owner],c.costs);
 }
@@ -77,6 +81,7 @@ function extraPermission(s:Frame,c:Command) {
   return targets.every(t=>decide(s.book,v,"@cardUsableTarget",s.owner,t,{name:effective(c),family:"基本"},0,0,1));
 }
 export function extended(s:Frame,c:Command){
+  if(loyal(s))return true;
   return atlasMultiple(s,s.people[s.owner],c.costs) || unlimited(s.people[s.owner],c.costs) || s.book.some(r=>r.point==="@cardUsable") && quota(s,c.costs)>1 ||
     !ordinary(s,c) && extraPermission(s,c);
 }
@@ -142,6 +147,8 @@ export function validIntent(s: Frame, c: Command) {
   if (!p) return false;
   if (c.kind === 1) return activate(s,p,c.name);
   if (!material(s,p,c)) return false;
+  if(s.actor===s.owner && p.general===loyalty.versionKey && (c.kind===2 || c.kind===6 &&
+    (s.borrowUse || s.demand===3 || s.demand===4)) && c.costs.some(id=>s.pilot.banned.includes(id)))return false;
   if(c.kind===2 && s.pilot.blocked && (c.targets.some(i=>i!==c.actor) ||
     ["万箭齐发","南蛮入侵","桃园结义","五谷丰登"].includes(effective(c))))return false;
   if(hasPolicy(s.book)){

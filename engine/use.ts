@@ -1,3 +1,4 @@
+import {openSlash,recordTarget} from "./abilities/loyalty-window.ts";
 import {recordShizhi} from "./abilities/rong.ts";
 import {atlasFree,recordAtlas} from "./abilities/msgs-4367.ts";
 import { freeThunder,heartStrike } from "./abilities/filters.ts";
@@ -106,6 +107,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
     if(e.kind==="invasion")openRaid(g,u);
     afterStrike(g,p,u);
   }
+  if(g.loyalty && e.kind==="attack" && e.aim==="other")openSlash(g,u);
   g.stack.push({ kind: "time", point: useTimings[11], use: u });
   if (e.kind === "wine" && !u.rescuing && !u.atlasDrink) g.stack.push({kind:"closeDrink"});
   const selected=targets(g,u);
@@ -201,6 +203,7 @@ export function validateTarget(g: Game, use: Use) {
   if (t.life === "dead") return;
   const { effect: e, counterable } = def(g, use);
   const slash = e.kind === "attack" && e.aim === "other";
+  if(g.loyalty && slash)recordTarget(g,use);
   const armor = slash && item(g, g.players[actor], "weapon") === "青釭剑" ? null : item(g, t, "armor");
   const material = use.materials ?? [card];
   if ((g.scenario.training && e.kind==="invasion" && blocksRaid(t)) ||

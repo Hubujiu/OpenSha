@@ -1,3 +1,4 @@
+import {resolveLoyalty} from "./abilities/loyalty-window.ts";
 import {pilotStep} from "./abilities/pilot-windows.ts";
 import {resolveRong} from "./abilities/rong.ts";
 import {commitGrant} from "./abilities/msgs-4367.ts";
@@ -155,6 +156,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "loseMaxHp": lose(g, e); break;
     case "skill": skill(g, e.actor, e.name); break;
     case "afterDamage": afterDamage(g, e); break;
+    case "loyalty": case "collectSlash":resolveLoyalty(g,e);break;
     case "pilot": pilotStep(g,e); break;
     case "rong": resolveRong(g,e); break;
     case "grantCommit": commitGrant(g,e.actor,e.cards); break;

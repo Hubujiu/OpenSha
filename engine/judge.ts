@@ -1,3 +1,4 @@
+import {recordDefense} from "./abilities/loyalty-window.ts";
 import { offerRetrial } from "./abilities/endurance.ts";
 import { resolveFate } from "./abilities/sentence.ts";
 import { attached, table, deck, move, delay, processCard, discard, receive } from "./movement.ts";
@@ -107,6 +108,7 @@ export function judgeResult(g: Game, judge: Judge, revealed: CardId) {
   } else {
     emit(g, { type: "judge", actor, card: revealed, name: reason });
     if (reason === "八卦阵" && attack) {
+      if(red && g.loyalty)recordDefense(g,attack);
       if (!red) after.push({ kind: "evade", attack });
       else if ((attack.needed ?? 1) > 1) after.push({ ...attack, needed: attack.needed!-1, helpOffered: false });
       else after.push({ kind: "miss", attack });

@@ -4,7 +4,7 @@ import {fileURLToPath} from "node:url";
 import assert from "node:assert/strict";
 import {newMatch,encode,submit,restore,checkState} from "../engine/index.ts";
 import {command,project} from "../engine/kernel.ts";
-import {windowDecision,commandMode} from "../tests/window-pilot.ts";
+import {windowDecision,commandMode,loyaltyMode} from "../tests/window-pilot.ts";
 
 process.chdir(fileURLToPath(new URL("../",import.meta.url)));
 function match(mode,seed,policy){
@@ -45,4 +45,12 @@ verify(commandMode,[[1,0],[1,1],[0,0],[6,1]],[
   [0,m=>m[49].action.choice=1],
   [1,m=>m[50].next.pilot.blocked=false],
   [0,m=>m[6].next.pilot.spent=false],
+]);
+verify(loyaltyMode,[[1,0],[1,2],[6,1],[2,0]],[
+  [0,m=>m[8].action.choice=1],
+  [0,m=>m[7].next.pilot.dodges=[62]],
+  [1,m=>m[8].action.choice=3],
+  [2,m=>m[18].next.pilot.extra=4],
+  [2,m=>m[19].next.pilot.boost=true],
+  [3,m=>m[8].next.pilot.banned=[]],
 ]);

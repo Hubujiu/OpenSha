@@ -146,6 +146,9 @@ structure Pilot where
   extra : Nat := 0
   boost : Bool := false
   banned : List Nat := []
+  slash : List Nat := []
+  dodges : List Nat := []
+  aims : List Nat := []
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
 structure Frame where

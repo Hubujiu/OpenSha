@@ -1,4 +1,4 @@
-import {commandHero,commandSkills} from "../engine/abilities/pilot-contract.ts";
+import {commandHero,commandSkills,loyalty} from "../engine/abilities/pilot-contract.ts";
 import {rongSkills,zhangNi} from "../engine/abilities/rong-binding.ts";
 import type {General,Scenario} from "../engine/cards.ts";
 import {pilotRoster} from "../engine/generated.ts";
@@ -19,6 +19,7 @@ export const pilotRegistry=heroRegistry([
 ]);
 
 const active=new Map<string,readonly string[]>([
+  [loyalty.versionKey,[loyalty.key]],
   [commandHero,commandSkills.map(s=>s.key)],
   [zhangNi,rongSkills.map(s=>s.key)],
   [peiXiu.versionKey,atlasSkills.map(s=>s.key)],

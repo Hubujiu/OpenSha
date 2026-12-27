@@ -17,6 +17,9 @@ export type Transfer = {id: number; src: number; dst: number; bottom:boolean};
 // Moving an intact treasure between seats does not cross this boundary.
 const outside=(zone:number)=>zone>=43 || (zone>=6 && (zone-6)%4===0);
 export function move(g: Game, id: number, src: number, dst: number, bottom = false) {
+  if(src===trash && g.loyalty)for(const r of g.loyalty.pending){
+    if(r.responses.some(d=>(d.dodge.materials??[d.dodge.card]).includes(id)))r.invalid.push(id);
+  }
   const state=g.commandHero;
   if(state?.shown?.card===id && (src===gear(state.actor) ||
     src===hand(state.actor) && !(dst===table && g.scenario.cards[id].family==="装备")))delete state.shown;

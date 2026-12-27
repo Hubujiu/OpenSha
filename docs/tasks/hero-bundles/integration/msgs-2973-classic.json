@@ -1,18 +1,39 @@
 {
   "versionKey": "msgs-2973-classic",
   "source": "../deliveries/msgs-2973.json",
+  "mode": "identity-pilot-1-5-msgs-2973-classic",
+  "enabledByDefault": false,
   "skills": [
     "sk-4835"
   ],
-  "identityPlayable": false,
   "verification": {
-    "stage": "isolated direct response proof",
-    "command": "node tools/verify-loyalty.mjs"
+    "behavior": "nsh test tests/window-pilot.test.ts",
+    "identity": "node tools/verify-windows.mjs",
+    "seedsAndPolicy": [
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        6,
+        1
+      ],
+      [
+        2,
+        0
+      ]
+    ],
+    "moves": 986,
+    "application": "nsh test HeroPilot.test.tsx --target web"
   },
   "pending": [
-    "identity wiring",
-    "full replay",
-    "independent review",
+    "virtual dodge without a physical material confers no gift bonus pending review",
+    "independent rules review",
+    "Windows native",
     "portrait rights",
     "voice review"
   ],

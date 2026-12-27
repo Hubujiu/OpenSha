@@ -1,3 +1,4 @@
+import {recordDefense} from "./abilities/loyalty-window.ts";
 import {recordShizhi} from "./abilities/rong.ts";
 import { wonClash } from "./abilities/seizure.ts";
 import { dragon } from "./abilities/soul.ts";
@@ -90,6 +91,7 @@ export function answer(g: Game, q: Response, reply: Reply | null,prepaid=false) 
     return;
   }
   const costs = reply.materials ?? [reply.card];
+  if(g.loyalty && q.kind==="evade")recordDefense(g,q.attack,{actor,card:reply.card,target:null,as:reply.as,materials:reply.materials});
   if(g.scenario.training)dragon(g,p,reply);
   if(g.scenario.training)afterPledge(g,p,costs);
   if(g.scenario.training && def(g,reply).effect.kind==="attack")seekAid(g,p);
