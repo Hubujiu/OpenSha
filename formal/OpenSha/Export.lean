@@ -78,6 +78,7 @@ def exported : String :=
   "export const trials = [\n" ++ String.intercalate "\n" (Traits.trials.map fun r =>
     "  " ++ (toJson r).compress ++ ",") ++ "\n] as const;\n" ++
   "export const pilotRoster = " ++ (toJson Roster.pilot).compress ++ " as const;\n" ++
+  "export const trialRoster = " ++ (toJson Roster.trials).compress ++ " as const;\n" ++
   "export const roster = [\n" ++ String.intercalate "\n" (Roster.roster.map fun r =>
     "  " ++ (toJson r).compress ++ ",") ++ "\n] as const;\n" ++
   "export const catalog = [\n" ++ String.intercalate "\n" (Deck.physical.map fun r =>

@@ -11,12 +11,12 @@ import { afterPayment, statQuery, activeName, canInvoke, distanceQuery } from ".
 import type { View } from "./ruleset/language.ts";
 import {grantKey,peiXiu} from "./abilities/atlas-binding.ts";
 import { fleetSkills,wangJun } from "./abilities/fleet-binding.ts";
-import { catalog, pilotRoster, roster } from "./generated.ts";
+import { catalog, pilotRoster, trialRoster, roster } from "./generated.ts";
 import type { Command, Frame } from "./kernel.ts";
 import { rule } from "./vm.ts";
 
 type Person = Frame["people"][number];
-const skills = new Map<string,readonly string[]>([...roster,...pilotRoster].map(h=>[h.name,h.skills]));
+const skills = new Map<string,readonly string[]>([...roster,...pilotRoster,...trialRoster].map(h=>[h.name,h.skills]));
 const slots = new Map<string,string>(catalog.map(row=>[row[0],row[4]]));
 const tags = new Map<string,number>(catalog.map(row=>[row[0],row[6]]));
 const families=["基本","锦囊","延时","装备"] as const;
