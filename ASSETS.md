@@ -7,6 +7,7 @@ OpenSha 的程序、构建脚本和 Lean 源码采用 [MIT](LICENSE)。项目原
 - 原创插画、纸纹、图标、纹理、样牌和预览图包括 `art/` 中的图像、`style-review/masters/`、`style-review/assets/`、美术 skill 中的参考图，以及根目录的宴饮图、标题和开始按钮图。
 - `art/sfx/` 存放原创短音效。
 - 图像和声音的创作使用了生成式工具。第五稿的图像母稿用内置 ImageGen 制作，[提示词记录](style-review/prompts.json)与制版脚本分开存放。短音效由 Sound 生成后剪辑、调整响度并导出。游戏运行时无需这些服务。
+- 水墨启动页的三幅临江图、「江山弈」题字和朱砂笔触使用内置 ImageGen 制作。[母稿与提示词](style-review/masters/opening/prompts.json)和[字版导出脚本](tools/art/opening.mjs)均随项目提供。按钮、声音纸印和「三国」印使用下方列出的 Ma Shan Zheng 字形。
 
 可按以下示例注明来源，并根据实际情况说明修改。
 

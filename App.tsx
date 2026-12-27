@@ -13,8 +13,7 @@ import { gallery } from "./ui/gallery.tsx";
 import { heroCue, moveCue } from "./ui/feedback.ts";
 import table from "./art/ui/table.webp";
 import banquet from "./art/ui/banquet.webp";
-import title from "./art/ui/title.webp";
-import start from "./art/ui/start.webp";
+import { opening } from "./ui/opening.tsx";
 
 function App() {
   const fx = media();
@@ -142,13 +141,6 @@ function App() {
     const begin = () => change(startTable(mode(), Date.now() >>> 0));
     const saveLabel = previous
       ? layoutName(layouts.findIndex(l => l.id === previous.state.scenario.id)) + "局 · 第 " + previous.state.turn.round + " 轮" : "";
-    if (screen() === "title") return <>
-      <Image src={title} class="absolute object-contain" style={placement(true)} />
-      <View role="button" accessibilityLabel="启动游戏" onPress={launch}
-        class="absolute active:opacity-75" style={placement(false)}>
-        <Image src={start} class="w-full h-full object-contain" />
-      </View>
-    </>;
     if (screen() === "gallery") return book.page(w,h,exit);
     if (screen() === "replace") return replacement(w, saveLabel, begin, () => screen.set("lobby"));
     if (screen() === "lobby" || !v) return lobby(w, h, mode(), mode.set,
@@ -172,27 +164,17 @@ function App() {
     const offset = width < height ? width / 2 - scaledWidth * .404 : (width - scaledWidth) / 2;
     return { width: scaledWidth, height, left: offset, top: 0 };
   };
-  const placement = (isTitle: boolean) => {
-    const { width, height } = windowSize();
-    const portrait = width < height;
-    const size = Math.min(width * (portrait ? .74 : .315), height * .78);
-    const center = height * (portrait ? .73 : .49);
-    return {
-      width: size, height: size * (isTitle ? .6 : .275),
-      left: width * (portrait ? .5 : .812) - size / 2,
-      top: center + size * (isTitle ? -.51 : .19),
-      opacity: !isTitle && pressed() ? .7 : 1,
-    };
-  };
   return (
-    <View class="flex-1 overflow-hidden bg-[#200b09]">
-      {screen()==="table" || screen()==="gallery"
-        ? <Image src={table} class="absolute inset-0 w-full h-full object-cover" />
-        : <Image src={banquet} class="absolute object-cover" style={backdrop()} />}
-      <View class="flex-1" style={{ paddingTop: safeArea().top, paddingBottom: safeArea().bottom,
-        paddingLeft: safeArea().left, paddingRight: safeArea().right }}>
-        {content()}
-      </View>
+    <View class="flex-1 overflow-hidden">
+      {screen() === "title" ? opening(fx, pressed(), launch) : <View class="flex-1 bg-[#200b09]">
+        {screen()==="table" || screen()==="gallery"
+          ? <Image src={table} class="absolute inset-0 w-full h-full object-cover" />
+          : <Image src={banquet} class="absolute object-cover" style={backdrop()} />}
+        <View class="flex-1" style={{ paddingTop: safeArea().top, paddingBottom: safeArea().bottom,
+          paddingLeft: safeArea().left, paddingRight: safeArea().right }}>
+          {content()}
+        </View>
+      </View>}
     </View>
   );
 }
