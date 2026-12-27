@@ -7,10 +7,10 @@
   "sex": "男",
   "revision": 42534,
   "source": "https://wiki.biligame.com/msgs/势董昭",
-  "candidateCommit": "4633a5584f2ec4d497855d1836500c9c8561cb51",
-  "moduleCommit": "0b3390eacb7c9ba3a4e21d263d634be9fd1633d4",
+  "candidateCommit": "969b4e8099bad424de7ba853b69cc2568413c362",
+  "moduleCommit": "d855b134f2c13b5a538b68b104e2ed9d7f2e4246",
   "delivery": "../deliveries/msgs-14304.json",
-  "deliverySha256": "d03d14ce037b3d9c55ba82d62ecef57aa671c997b530e73a1120a7bc8633d281",
+  "deliverySha256": "fb911db05f596f9777ace9aa221618113502506b43f54e152b8722f358983364",
   "status": "pending",
   "review": "review:missing",
   "portrait": {
@@ -92,85 +92,160 @@
         "[sk-14287] msgs-14304-classic 身份 · draw",
         "[sk-14290] msgs-14304-classic 身份 · extra"
       ],
-      "missing": [
-        "sk-14287/opening"
-      ],
-      "branchCoverage": "pending",
+      "missing": [],
+      "branchCoverage": "observed",
       "matches": [
         {
           "seed": 8,
           "variant": 77,
-          "restoreBefore": "dafb621ce2ea0509d08d621603830b96fa41153152ff3bcb73736b919d4cba2d",
-          "restoreAfter": "dafb621ce2ea0509d08d621603830b96fa41153152ff3bcb73736b919d4cba2d",
-          "traceSha256": "12fdf88aae3467c6eddb4b48f4eddc04e8570d2ffc1341bdcf845d20b4757a9d",
+          "restoreBefore": "a3d86741ebfa2030d1723f0d7e376b737d81ba8da710f3ff91e3245a0d09dfb5",
+          "restoreAfter": "a3d86741ebfa2030d1723f0d7e376b737d81ba8da710f3ff91e3245a0d09dfb5",
+          "traceSha256": "c0dab9f1154a3c77211e746cda74995e37adf083eb884f92cd0ad0e63bc5f41e",
           "leanAccepted": true,
           "negativeRejected": true,
-          "moves": 122,
-          "result": "反贼",
+          "moves": 121,
+          "result": "主忠",
           "winners": [
-            1,
-            2
+            3,
+            4
           ],
           "events": [
             {
               "source": "printed",
-              "staleBefore": "1bf17fd0d55462e3d6d38029ce2b9b0c6f624f2aa1dfef671fd9a21c5e1d0a4c",
-              "staleAfter": "1bf17fd0d55462e3d6d38029ce2b9b0c6f624f2aa1dfef671fd9a21c5e1d0a4c",
+              "staleBefore": "787cad659445f9a0172e0563d08f4267e4fca9e85da911b94801a66c857c3bb6",
+              "staleAfter": "787cad659445f9a0172e0563d08f4267e4fca9e85da911b94801a66c857c3bb6",
+              "revision": 5,
+              "seq": 11,
+              "actor": 1,
+              "skillId": "sk-14287",
+              "branch": "opening"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "c8aba0c8ae532e8b705e07427b174e58a16bbafd741dae15f80576ce713eb079",
+              "staleAfter": "c8aba0c8ae532e8b705e07427b174e58a16bbafd741dae15f80576ce713eb079",
               "revision": 25,
-              "seq": 47,
+              "seq": 48,
               "actor": 1,
               "skillId": "sk-14287",
               "branch": "draw"
             },
             {
               "source": "printed",
-              "staleBefore": "fdca4e3893cda13c472de5c0842279b28e6f1ddb7bddc723f5e451177fb1b48d",
-              "staleAfter": "fdca4e3893cda13c472de5c0842279b28e6f1ddb7bddc723f5e451177fb1b48d",
-              "revision": 71,
-              "seq": 173,
-              "actor": 1,
-              "skillId": "sk-14287",
-              "branch": "deck"
-            },
-            {
-              "source": "printed",
-              "staleBefore": "29676004d9efb4c698e0ca9b0b3384639c68740b871747488acb6dcf9c34e34a",
-              "staleAfter": "29676004d9efb4c698e0ca9b0b3384639c68740b871747488acb6dcf9c34e34a",
-              "revision": 79,
-              "seq": 178,
-              "actor": 1,
-              "skillId": "sk-14287",
-              "branch": "discard"
-            },
-            {
-              "source": "printed",
-              "staleBefore": "302fef14ec9efc258417f49cd200a58fa471aa435fffbdb86166044ad291dd18",
-              "staleAfter": "302fef14ec9efc258417f49cd200a58fa471aa435fffbdb86166044ad291dd18",
-              "revision": 85,
-              "seq": 194,
-              "actor": 1,
-              "skillId": "sk-14287",
-              "branch": "empty"
-            },
-            {
-              "source": "printed",
-              "staleBefore": "9f13a833f8b46af551c645398dd1436a31ee94ac0bfe9211fba5974786140f1d",
-              "staleAfter": "9f13a833f8b46af551c645398dd1436a31ee94ac0bfe9211fba5974786140f1d",
-              "revision": 103,
-              "seq": 222,
+              "staleBefore": "c6e13787ec2122fd1ec7f7cc2aea85ab63c4c794014a7e64b7e7a3adbae2a4f9",
+              "staleAfter": "c6e13787ec2122fd1ec7f7cc2aea85ab63c4c794014a7e64b7e7a3adbae2a4f9",
+              "revision": 45,
+              "seq": 78,
               "actor": 1,
               "skillId": "sk-14290",
               "branch": "extra"
             },
             {
               "source": "printed",
-              "staleBefore": "9f13a833f8b46af551c645398dd1436a31ee94ac0bfe9211fba5974786140f1d",
-              "staleAfter": "9f13a833f8b46af551c645398dd1436a31ee94ac0bfe9211fba5974786140f1d",
-              "revision": 103,
-              "seq": 225,
+              "staleBefore": "c6e13787ec2122fd1ec7f7cc2aea85ab63c4c794014a7e64b7e7a3adbae2a4f9",
+              "staleAfter": "c6e13787ec2122fd1ec7f7cc2aea85ab63c4c794014a7e64b7e7a3adbae2a4f9",
+              "revision": 45,
+              "seq": 81,
               "actor": 1,
               "skillId": "sk-14290",
               "branch": "draw"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "4e309d5a09467778b755b28b01519c622c160b450a8de8eedf7d9ae96e4ccd8a",
+              "staleAfter": "4e309d5a09467778b755b28b01519c622c160b450a8de8eedf7d9ae96e4ccd8a",
+              "revision": 53,
+              "seq": 91,
+              "actor": 1,
+              "skillId": "sk-14287",
+              "branch": "deck"
+            }
+          ]
+        },
+        {
+          "seed": 33,
+          "variant": 77,
+          "restoreBefore": "95ee2784b5757e105586c8cb9403a08affd84f298757c89d45c7c749fe28b4ac",
+          "restoreAfter": "95ee2784b5757e105586c8cb9403a08affd84f298757c89d45c7c749fe28b4ac",
+          "traceSha256": "39ba64831ddf968b32a7bec068cf3dbfff71e59e6aea0cbe161f63d0ab12a4eb",
+          "leanAccepted": true,
+          "negativeRejected": true,
+          "moves": 183,
+          "result": "主忠",
+          "winners": [
+            0,
+            4
+          ],
+          "events": [
+            {
+              "source": "printed",
+              "staleBefore": "a71e1d95ff32de40f80da00ede85694b1286f1435031fffa8a56951f5bc47bae",
+              "staleAfter": "a71e1d95ff32de40f80da00ede85694b1286f1435031fffa8a56951f5bc47bae",
+              "revision": 5,
+              "seq": 11,
+              "actor": 3,
+              "skillId": "sk-14287",
+              "branch": "opening"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "84537463ce21b09be9e73c92455aeae4274f8707a00d18aea3f5485d330f62a3",
+              "staleAfter": "84537463ce21b09be9e73c92455aeae4274f8707a00d18aea3f5485d330f62a3",
+              "revision": 53,
+              "seq": 89,
+              "actor": 3,
+              "skillId": "sk-14290",
+              "branch": "extra"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "84537463ce21b09be9e73c92455aeae4274f8707a00d18aea3f5485d330f62a3",
+              "staleAfter": "84537463ce21b09be9e73c92455aeae4274f8707a00d18aea3f5485d330f62a3",
+              "revision": 53,
+              "seq": 92,
+              "actor": 3,
+              "skillId": "sk-14290",
+              "branch": "draw"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "c2c17d82ce3b3d62723ed941371bb5c7524c3b104d9b5d56eb3acfde8794b7b9",
+              "staleAfter": "c2c17d82ce3b3d62723ed941371bb5c7524c3b104d9b5d56eb3acfde8794b7b9",
+              "revision": 63,
+              "seq": 117,
+              "actor": 3,
+              "skillId": "sk-14287",
+              "branch": "draw"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "f838a93264e5a0a97bf815c125cf79725fa32a3f11310c6f880604bd5b07cd91",
+              "staleAfter": "f838a93264e5a0a97bf815c125cf79725fa32a3f11310c6f880604bd5b07cd91",
+              "revision": 97,
+              "seq": 205,
+              "actor": 3,
+              "skillId": "sk-14287",
+              "branch": "deck"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "4ea180f50ffeca131c83e3f69672656b03008dab45b9ce4ee587d9ceb490a405",
+              "staleAfter": "4ea180f50ffeca131c83e3f69672656b03008dab45b9ce4ee587d9ceb490a405",
+              "revision": 106,
+              "seq": 221,
+              "actor": 3,
+              "skillId": "sk-14287",
+              "branch": "empty"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "e4988290acf20ea26f05b47b0a893ae045659c5ba3893d32a6ad792c9edd9574",
+              "staleAfter": "e4988290acf20ea26f05b47b0a893ae045659c5ba3893d32a6ad792c9edd9574",
+              "revision": 137,
+              "seq": 282,
+              "actor": 3,
+              "skillId": "sk-14287",
+              "branch": "discard"
             }
           ]
         }
@@ -188,7 +263,7 @@
     }
   },
   "limitations": [
-    "标准 162 张身份牌堆无瞒天过海。两张派生牌仅在独立扩展牌堆样例验证开局获得、上限豁免查询、依次取牌再交还和私密恢复，未接共享选牌、无懈、实体账本与 Lean 整局。不得以摸二替代开局。",
+    "仅接入独立五人身份场，未接正式牌堆。多目标嵌套与持牌人死亡仍需独立复核。",
     "尚未正式迁入 I。立绘改编分发、声线许可、实机播放及独立签收待办。"
   ],
   "rankedEvidence": {
@@ -198,6 +273,5 @@
     "position": "2026 S12 名单未列该版，不开放。",
     "sha256": "93741a9fa8a2f182812efa087ca81a3bbd1437bd57ead9e90abda36e70c4967a",
     "liveEligibility": "pending · 只验证 2026 S12 名单，未确认当前线上资格。"
-  },
-  "gap": "sk-14287/opening 身份标准牌堆缺两张派生牌，实际整局未触发，独立扩展样例不得代替。"
+  }
 }

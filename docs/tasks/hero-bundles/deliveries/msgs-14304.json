@@ -87,7 +87,7 @@
       "subtitle": "两封文书，分走水陆。",
       "take": 1,
       "approved": false,
-      "trigger": "开局确实获得两张瞒天过海后，标准身份局缺牌不触发"
+      "trigger": "首回合前，确实取得两张派生牌后"
     },
     {
       "address": {
@@ -227,7 +227,7 @@
     "lean formal/OpenSha/Msgs14304.lean 4 条局部命题"
   ],
   "blockers": [
-    "标准 162 张身份牌堆无瞒天过海。两张派生牌仅在独立扩展牌堆样例验证开局获得、上限豁免查询、依次取牌再交还和私密恢复，未接共享选牌、无懈、实体账本与 Lean 整局。不得以摸二替代开局。",
+    "仅接入独立五人身份场，未接正式牌堆。多目标嵌套与持牌人死亡仍需独立复核。",
     "尚未正式迁入 I。立绘改编分发、声线许可、实机播放及独立签收待办。"
   ],
   "derivedCard": {
@@ -235,9 +235,9 @@
     "page": 14288,
     "revision": 33049,
     "source": "https://wiki.biligame.com/msgs/瞒天过海",
-    "status": "仅扩展牌堆独立样例"
+    "status": "隔离身份场从保留区发放实体 162、163。先完成标准发牌，首回合前获得，支持目标、无懈窗口、私密取还、弃置与重放。"
   },
   "wisdomSource": "https://wiki.biligame.com/msgs/智囊",
-  "evidenceCommit": "0b3390eacb7c9ba3a4e21d263d634be9fd1633d4",
+  "evidenceCommit": "d855b134f2c13b5a538b68b104e2ed9d7f2e4246",
   "acceptance_record": "../acceptance/msgs-14304-classic.json"
 }

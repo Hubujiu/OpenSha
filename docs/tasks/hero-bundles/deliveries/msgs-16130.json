@@ -174,7 +174,7 @@
       "subtitle": "循着他们的车辙，摸到营后。",
       "take": 1,
       "approved": false,
-      "trigger": "急袭支付成本并确认目标"
+      "trigger": "本回合已指定过目标，急袭完成实际弃牌，后续重算可选目标"
     },
     {
       "address": {
@@ -238,9 +238,9 @@
     "lean formal/OpenSha/Msgs16130.lean 7 条局部命题"
   ],
   "blockers": [
-    "红桃按先牌堆后弃牌堆、凿险只回收现存牌处理。急袭在提交前暂存选择，尚待复核先弃牌再选目标、判定区成本、目标失去最后一张牌和连锁反应。特殊失牌时机及多目标虚拟牌组合待核。",
+    "急袭先支付弃牌再按结算后状态选择目标。判定区成本、额外回合以及连锁死亡待复核。",
     "未正式接入，立绘与语音授权、成稿、播放、独立复核待办。非目标模式暂缓。"
   ],
-  "evidenceCommit": "26e53a5ae0623e15e18945b54334dc4ffc05e740",
+  "evidenceCommit": "d855b134f2c13b5a538b68b104e2ed9d7f2e4246",
   "acceptance_record": "../acceptance/msgs-16130-classic.json"
 }
