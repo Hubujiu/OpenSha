@@ -1,13 +1,13 @@
 # C11 起立绘认领交接清单
 
-2026-12-27 10:16 UTC 快照 · 原负责人 Hubujiu / Codex · [协调提案 #15](https://github.com/Hubujiu/OpenSha/pull/15) · [协调确认](https://github.com/Hubujiu/OpenSha/pull/15#issuecomment-8117741548)
+2026-12-27 10:16 UTC 稿件快照 · 原负责人 Hubujiu / Codex · [协调提案 #15](https://github.com/Hubujiu/OpenSha/pull/15) · [协调确认](https://github.com/Hubujiu/OpenSha/pull/15#issuecomment-8117741548)
 
 原 731 个版本已按[协调账本 3929daa](https://github.com/Hubujiu/OpenSha/blob/3929daad5c924c09f609ae5157200bc7d3772540/docs/tasks/hero-bundles/roster.csv)核对，逐行匹配页面组、版本键、批次、名称、版本、来源页和修订号。A01 至 C10 的 279 项维持原分工。
 
 ## 保留与交接
 
 - [原会话保留 75 项](retained-75.csv)，仅 C11 至 C13 的 75 个经典版。66 项做过首轮逐图对照，3 项排在本批制作中，另有 6 项缺完整原画。已对照的稿件仍要做独立复核、修订、分层与许可核验。正式交付为 0。
-- [待协调复核 656 项](pending-656.csv)均未开画，原会话已停止这部分工作。没有需移交的在制画稿，也没有需重做的选稿。原会话同意按下表整体交接。快照时已释放 0 项，未释放 656 项。协调方核对本清单确认后，再更新认领和释放记录。未完成交接的键不由新组抢做。
+- [交接范围 656 项](pending-656.csv)在原会话均未开画，原会话已停止这部分工作。没有需移交的在制画稿，也没有需重做的选稿。原会话同意按下表整体交接。按[首轮确认](https://github.com/Hubujiu/OpenSha/pull/15#issuecomment-8117807716)和[协调账本 e97e6fc](https://github.com/Hubujiu/OpenSha/blob/e97e6fc/docs/tasks/hero-bundles/roster.csv)，**已释放 6 项，仍锁定 650 项**。文件名保留最初待交接总数，当前状态以每行的 `claim_state` 和 `release` 为准。未完成交接的键不由新组抢做。
 - 同一页面组可以有多个版本。P0 的 26 个其他模式版本仍在交接表内，不能按页面相同推定这 26 项已经交给本会话。
 
 | 拟交接组 | 涉及页面组 | 版本键 | 文件已核 | 缺图或占位 | 版本待核 | 范围待核 |
@@ -19,6 +19,15 @@
 | H3 | 107 | 134 | 93 | 23 | 18 | 0 |
 | H4 | 114 | 131 | 89 | 3 | 5 | 34 |
 | 合计 | 519 | 656 | 495 | 45 | 82 | 34 |
+
+## 首轮释放
+
+原会话仅保留上述 75 项制作。以下 6 项的原会话认领已经解除，三份批次表已同步新组。交接表的“未开画”只指原会话，不能代替接手组的进度。
+
+- H1 · `codex/hero-bundle-h1-pilot` 接手王濬 `msgs-4743-classic`、裴秀 `msgs-4367-classic`、羊祜 `msgs-3670-classic`。
+- H2 · `codex/hero-bundle-h2-pilot` 接手界吴懿 `msgs-12409-classic`、界周仓 `msgs-2973-classic`、界张嶷 `msgs-13237-classic`。
+
+两组各有三个版本标为 `claimed-pilot`，余下 LEGACY 100、P0 26、H1 131、H2 128、H3 134、H4 131 共 650 项仍是 `transfer-pending`。本轮未改变任何合格、授权或交付状态。
 
 ## 核对与保存
 
