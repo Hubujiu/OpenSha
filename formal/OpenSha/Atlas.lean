@@ -36,7 +36,8 @@ def menu (s : Frame) (paid : List Nat) :=
 -- bind the particular cost and matching card, including a failed search.
 def settlement (s t : Frame) (paid : List Nat) :=
   let found := s.draw.filter (fun i => (Deck.card i).rank == grantRank paid)
-  let moved := (t.transfers.take paid.length)
+  -- Unequipping a loaded treasure discards its cargo before the treasure.
+  let moved := (t.transfers.filter (fun x => x.src != 6+4*s.actor)).take paid.length
   let gained := (t.transfers.filter (fun x => x.dst == 3+4*s.actor)).map (·.id)
   eligible s paid && moved.map (·.id) == paid && moved.all (fun x => x.dst == 1) &&
     if found.isEmpty then gained.isEmpty && t.draw == s.draw
@@ -83,12 +84,12 @@ def walk (s : Frame) (pending : Option (List Nat)) : List Entry → Bool
           match xs[a.choice]? with
           | some i =>
             let next := paid ++ [i]
-            menu t next && t.people == s.people && t.transfers.isEmpty && walk t (some next) es
+            menu t next && t.people == s.people.map (fun p => {p with changes := [], edits := []}) && t.transfers.isEmpty && walk t (some next) es
           | none =>
             if a.choice == xs.length && paid.length >= 2 then
               settlement s t paid && walk t none es
             else a.choice+1 == s.count && t.prompt == 3 && t.actor == s.actor &&
-              t.people == s.people && t.transfers.isEmpty && walk t none es
+              t.people == s.people.map (fun p => {p with changes := [], edits := []}) && t.transfers.isEmpty && walk t none es
 
 def check (s : Frame) (es : List Entry) :=
   s.atlasRank == 0 && s.atlasWine == 0 && walk s none es

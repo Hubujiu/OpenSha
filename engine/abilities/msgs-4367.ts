@@ -30,7 +30,7 @@ export function scale(s:Atlas,n:number|undefined){
 // or preview. A rankless use breaks the comparison chain.
 export function atlasUse(g:Game,s:Atlas,useSeq:number,n:number|undefined){
   const p=g.players[s.actor],event=g.events[g.events.length-1];
-  if(s.versionKey!==peiXiu.versionKey || !p || p.life!=="alive" || p.concealed ||
+  if(s.versionKey!==peiXiu.versionKey || !p || p.life==="dead" || p.concealed ||
     !event || event.seq!==useSeq || (event.type!=="play" && !(event.type==="respond" && (event.as??g.scenario.cards[event.card].name)==="无懈可击")) || event.actor!==s.actor ||
     useSeq<=(s.lastUseSeq??-1))return;
   const result=scale(s,n);

@@ -6,8 +6,8 @@
   "enabledByDefault": false,
   "verification": {
     "identity": "node tools/verify-atlas.mjs",
-    "completeSeeds": [2, 1, 116, 0],
-    "moves": 792,
+    "completeSeeds": [2, 1, 116, 0, 18],
+    "moves": 980,
     "negative": ["history", "choice", "skillId", "wine"],
     "behavior": "nsh test tests/atlas-pilot.test.ts",
     "application": "nsh test HeroPilot.test.tsx --target web",

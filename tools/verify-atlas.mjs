@@ -42,7 +42,7 @@ function run(traces,negative=false,verb="verify"){
   console.log(negative?r.stderr.trim():r.stdout.trim());
 }
 run([match(1,true)],false,"prefix");
-const traces=[2,1,116,0].map(seed=>match(seed));
+const traces=[2,1,116,0,18].map(seed=>match(seed));
 const trace=traces[0];
 const pay=trace.moves.findIndex(e=>e.action.name===grantKey);
 assert.ok(pay>0);
