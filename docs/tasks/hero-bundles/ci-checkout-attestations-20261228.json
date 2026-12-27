@@ -1,6 +1,6 @@
 {
   "schema": "opensha-ci-checkout-tree-attestations/1",
-  "checkedAt": "2026-12-27T19:30:28.157Z",
+  "checkedAt": "2026-12-27T19:41:02.159Z",
   "method": "Actual GitHub Actions checkout logs read by job ID, each exact tested synthetic merge commit and PR head fetched using Git data commit GET, compare tree SHA; no actual main merge. The result pertains to the tested exact source tree and stated job only; no whole-hero approvals, media rights or live dispatch.",
   "receipts": [
     {
@@ -326,6 +326,30 @@
       "job": 161284799237,
       "conclusion": "failure",
       "scope": "833/833 code68.8s; proof-stage Node strictEqual existing receipt mismatch; agent localized nullable portrait field serialization, exact controlled reproduction pending; historical ranked 22 not approved"
+    },
+    {
+      "pr": "107",
+      "head": "f65c19743d59d145dcb8905dd910acbafffdb816",
+      "checkout": "3f8286c590ab1a880fc27d588a463b611a369893",
+      "headTree": "44076ffb41120154d01c94a5bc6a22b452469ab8",
+      "checkoutTree": "44076ffb41120154d01c94a5bc6a22b452469ab8",
+      "equal": true,
+      "run": 52160188092,
+      "job": 161291058111,
+      "conclusion": "failure",
+      "scope": "833 headless tests 832 passed 1 failed before proof; exact case pending read-only saved JUnit. Old receipt fix was scoped to one generation line; local 15 old receipts matched. No historical 22 approval"
+    },
+    {
+      "pr": "108",
+      "head": "1235e4b77ed5e6e00ac79dea56c1b2a819514802",
+      "checkout": "19d4438ba8cbe032bd02867a4a49b75c87c34824",
+      "headTree": "663113faf9530380a1ff4061bfbbdf6275a85d06",
+      "checkoutTree": "663113faf9530380a1ff4061bfbbdf6275a85d06",
+      "equal": true,
+      "run": 52159885692,
+      "job": 161290119126,
+      "conclusion": "failure",
+      "scope": "866/866 code77.3s passed; new Extension.lean active_once proof did not elaborate (line91 type mismatch); full proof did not finish; no 48 program approval"
     }
   ]
 }
