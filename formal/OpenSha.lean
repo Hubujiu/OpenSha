@@ -8,3 +8,5 @@ import OpenSha.Ruleset.Console
 import OpenSha.Ruleset.Subscription
 import OpenSha.Extension
 import OpenSha.Ruleset.Authority
+
+import OpenSha.DiscardBudget

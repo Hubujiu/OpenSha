@@ -361,3 +361,7 @@ const {verifyTrials}=await import("./verify-trials.mjs");
 verifyTrials(runner,work);
 const {verifySelections}=await import("./verify-selections.mjs");
 verifySelections(runner,work);
+
+// Independent bounded discard receipt supply: exact existing real games
+// plus shadow projections. Does not enable any new live skill.
+execFileSync(process.execPath,["--experimental-strip-types","tools/verify-discard-budget.mjs"],{cwd:root,stdio:"inherit"});

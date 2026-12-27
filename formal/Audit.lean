@@ -327,3 +327,12 @@ run_cmd do
 #print axioms OpenSha.Usage.cancelled_drink
 #print axioms OpenSha.Ruleset.Portable.order_wire
 #print axioms OpenSha.Ruleset.Portable.clamp_wire
+#print axioms OpenSha.DiscardBudget.strictly_decreases
+#print axioms OpenSha.DiscardBudget.countdown
+#print axioms OpenSha.DiscardBudget.closed_has_no_step
+#print axioms OpenSha.DiscardBudget.old_exact
+#print axioms OpenSha.DiscardBudget.old_countdown
+#print axioms OpenSha.DiscardBudget.consume_blocks
+#print axioms OpenSha.DiscardBudget.consume_other
+#print axioms OpenSha.DiscardBudget.sameRoundKeeps
+#print axioms OpenSha.DiscardBudget.laterRoundResets

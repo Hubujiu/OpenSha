@@ -1,0 +1,120 @@
+{
+  "games": [
+    {
+      "seed": 0,
+      "steps": 188,
+      "leanAccepted": true,
+      "traceSHA": "e30d7a8bb3d1344179070c7a2e0c4148822bc48adea0f1b29347edf6bbceef6c",
+      "groups": 7,
+      "singles": 3,
+      "multis": 4,
+      "discardSteps": 12,
+      "shadowReturn": 3,
+      "result": "主忠",
+      "saveSHA": "b969adb2c8f04679e0a1fc6b25dae1f0229456416370efbca13b62bff3acf55d"
+    },
+    {
+      "seed": 1,
+      "steps": 164,
+      "leanAccepted": true,
+      "traceSHA": "e61839a718991787432593c30b58c14caaff214981b600f4799692a8e009280e",
+      "groups": 1,
+      "singles": 0,
+      "multis": 1,
+      "discardSteps": 2,
+      "shadowReturn": 0,
+      "result": "反贼",
+      "saveSHA": "77195dc6d02d3e5e65e7efcba0c99de6887d518935f981def2e158ea94b95b25"
+    },
+    {
+      "seed": 2,
+      "steps": 108,
+      "leanAccepted": true,
+      "traceSHA": "f2de30894d070ec44cd1ad7bea2f18a5a0ed4faf93f1e96018830cfe88a859cc",
+      "groups": 4,
+      "singles": 4,
+      "multis": 0,
+      "discardSteps": 4,
+      "shadowReturn": 4,
+      "result": "反贼",
+      "saveSHA": "e6cda00cb92cd22f925780396e7f127f780f911a0e773d01d28d4bea0a2f9cd0"
+    },
+    {
+      "seed": 3,
+      "steps": 94,
+      "leanAccepted": true,
+      "traceSHA": "c8b3a95902a92b442bbdd15a8af3bf7992f72e5f60738908450f13a7bb713bf5",
+      "groups": 5,
+      "singles": 3,
+      "multis": 2,
+      "discardSteps": 11,
+      "shadowReturn": 3,
+      "result": "主忠",
+      "saveSHA": "f28c36a5d216f1562645b0a4f48d7d954f74d6ddb3af344b90311eea6136235a"
+    },
+    {
+      "seed": 4,
+      "steps": 705,
+      "leanAccepted": true,
+      "traceSHA": "cd014f8727afab2fd65e1506ffc1d4f06f99ccf31684e1852952a1afcdd53ea1",
+      "groups": 27,
+      "singles": 18,
+      "multis": 9,
+      "discardSteps": 38,
+      "shadowReturn": 17,
+      "result": "主忠",
+      "saveSHA": "70287b93ad6408424b99bff17b70a950aeda6b147c6cada1fd8d887576275b23"
+    },
+    {
+      "seed": 5,
+      "steps": 142,
+      "leanAccepted": true,
+      "traceSHA": "db00dcfa129ff8f0b0fa46c7d5601823bf600adb8a690dec55992b1c8f69c811",
+      "groups": 7,
+      "singles": 4,
+      "multis": 3,
+      "discardSteps": 18,
+      "shadowReturn": 4,
+      "result": "主忠",
+      "saveSHA": "686daabd6e5cd842c00adef9c346216726e707aeadb0c8e197f4caa619bee835"
+    },
+    {
+      "seed": 6,
+      "steps": 163,
+      "leanAccepted": true,
+      "traceSHA": "30e12aee7dbad9fe531341849e522c080f710124de639e00586963d88ad4a579",
+      "groups": 4,
+      "singles": 0,
+      "multis": 4,
+      "discardSteps": 10,
+      "shadowReturn": 0,
+      "result": "主忠",
+      "saveSHA": "89a1e530ca37578d8752c45cfeae0849f545720d611053ac8b5ee481e109ccaa"
+    },
+    {
+      "seed": 7,
+      "steps": 200,
+      "leanAccepted": true,
+      "traceSHA": "cd2f9271daa0272552ecf8571fd694445f491599902fa50d331e091a667010b7",
+      "groups": 4,
+      "singles": 4,
+      "multis": 0,
+      "discardSteps": 4,
+      "shadowReturn": 4,
+      "result": "主忠",
+      "saveSHA": "5aba16886525bc9e2e82e37abfe7d1642434a9623883696ac579fdb1e283bcdd"
+    }
+  ],
+  "groups": 59,
+  "singles": 36,
+  "multis": 23,
+  "steps": 99,
+  "strictSteps": 40,
+  "shadowReturnChecks": 35,
+  "shadowRejects": 93,
+  "abstract": {
+    "roots": 28,
+    "transitions": 311,
+    "closedPaths": 133
+  }
+}
