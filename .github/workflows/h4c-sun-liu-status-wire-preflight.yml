@@ -1,0 +1,44 @@
+name: Sun Liu exact status and actual Frame Lean wire preflight
+on:
+  push:
+    branches: ['dot/h4c-sun-liu-status-wire-preflight']
+    paths: ['.github/workflows/h4c-sun-liu-status-wire-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  wire-decode:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 1235e4b77ed5e6e00ac79dea56c1b2a819514802
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Generate exact real match samples and host controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin d7410250ecffebff6cbdf1827a3403196cca88e1
+          git show d7410250ecffebff6cbdf1827a3403196cca88e1:tools/h4c-sun-liu-host-only.mjs > tools/h4c-sun-liu-host-only.mjs
+          git show d7410250ecffebff6cbdf1827a3403196cca88e1:tools/h4c-sun-liu-wire-fixtures.mjs > tools/h4c-sun-liu-wire-fixtures.mjs
+          git show d7410250ecffebff6cbdf1827a3403196cca88e1:formal/SunLiuWireDecode.lean > formal/SunLiuWireDecode.lean
+          git rev-parse HEAD HEAD^{tree}
+          node --experimental-strip-types tools/h4c-sun-liu-host-only.mjs
+          node --experimental-strip-types tools/h4c-sun-liu-wire-fixtures.mjs
+      - name: Install repository-pinned verified Lean
+        run: ./tools/ci/install.ps1 -Job proof
+      - name: Actual Lean Frame decode positive and negative controls
+        run: |
+          cd formal
+          lake build OpenSha.State
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          lake env lean --run SunLiuWireDecode.lean ../.nsh/verify/h4c-sun-liu/wire-samples.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cd ..
+          Remove-Item tools/h4c-sun-liu-host-only.mjs,tools/h4c-sun-liu-wire-fixtures.mjs,formal/SunLiuWireDecode.lean
+          git diff --exit-code HEAD
