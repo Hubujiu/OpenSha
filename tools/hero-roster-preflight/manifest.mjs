@@ -15,18 +15,19 @@ function exact(value,keys,label){
 const matches=(value,re,label)=>assert.ok(typeof value==="string"&&re.test(value),label);
 const unique=(arr,label)=>assert.equal(new Set(arr).size,arr.length,label+" uniqueness");
 function profile(p,added=false){
- exact(p,["path","blob","hero","skills"],"profile");matches(p.path,bindingPath,"binding path");matches(p.blob,oid,"binding blob");matches(p.hero,identifier,"hero identifier");
+ exact(p,Object.hasOwn(p,"alias")?["path","blob","hero","skills","alias"]:["path","blob","hero","skills"],"profile");
+ if(Object.hasOwn(p,"alias")){matches(p.alias,identifier,"explicit safe import alias");assert.notEqual(p.alias,p.hero,"alias must actually disambiguate");}matches(p.path,bindingPath,"binding path");matches(p.blob,oid,"binding blob");matches(p.hero,identifier,"hero identifier");
  if(!added&&Object.hasOwn(p.skills,"collection")){exact(p.skills,["collection"],"skills");matches(p.skills.collection,identifier,"collection identifier");}
  else {exact(p.skills,["symbols"],"skills");assert.ok(Array.isArray(p.skills.symbols)&&p.skills.symbols.length>=1&&p.skills.symbols.length<=8);for(const s of p.skills.symbols)matches(s,identifier,"skill identifier");unique(p.skills.symbols,"skill identifiers");}
  return p;
 }
-function profileExpr(p){return "{..."+p.hero+",skills:"+(p.skills.collection??"["+p.skills.symbols.join(",")+"]")+"}";}
-function importExpr(p){return "import {"+[p.hero,...p.skills.symbols].join(",")+'} from "../'+p.path+'";';}
+function profileExpr(p){return "{..."+(p.alias??p.hero)+",skills:"+(p.skills.collection??"["+p.skills.symbols.join(",")+"]")+"}";}
+function importExpr(p){return "import {"+[p.alias?p.hero+" as "+p.alias:p.hero,...p.skills.symbols].join(",")+'} from "../'+p.path+'";';}
 function comments(text){assert.ok(typeof text==="string"&&text.length<=1000&&text.split("\n").every(s=>s.startsWith("// ")&&!s.includes("\r")),"comment-only fixture change");}
 export function parseManifest(raw,trustedSha){
  matches(trustedSha,digest,"independently trusted manifest SHA256");
  assert.equal(hash(raw),trustedSha,"manifest bytes do not match trusted SHA256");
- const m=JSON.parse(raw.toString("utf8"));exact(m,["schema","scope","baseline","candidate","append","fixtureComment"],"manifest");
+ const m=JSON.parse(raw.toString("utf8"));exact(m,Object.hasOwn(m,"statusExtension")?["schema","scope","baseline","candidate","append","fixtureComment","statusExtension"]:["schema","scope","baseline","candidate","append","fixtureComment"],"manifest");
  assert.equal(m.schema,"opensha-roster-scope/1");matches(m.scope,/^[a-z0-9-]{1,80}$/,"scope");
  const b=exact(m.baseline,["commit","tree","rows","rosterSha256","active","profiles"],"baseline");
  const t=exact(m.candidate,["commit","tree"],"candidate");
@@ -47,8 +48,17 @@ export function parseManifest(raw,trustedSha){
   const source=exact(a.source,Object.hasOwn(a.source,"patch")?["commit","patch"]:["commit"],"producer");matches(source.commit,oid,"producer commit");
   if(source.patch){exact(source.patch,["path","sha256"],"producer patch");matches(source.patch.path,patchPath,"patch path");matches(source.patch.sha256,digest,"patch SHA256");}
  }
- const all=[...b.profiles,...m.append.map(a=>a.profile)];unique(all.map(p=>p.path),"binding paths");unique(all.map(p=>p.hero),"hero identifiers");unique([...b.active,...m.append.map(a=>a.row.name)],"candidate scope keys");
+ const all=[...b.profiles,...m.append.map(a=>a.profile)];unique(all.map(p=>p.path),"binding paths");unique(all.map(p=>p.alias??p.hero),"effective hero identifiers");unique([...b.active,...m.append.map(a=>a.row.name)],"candidate scope keys");
  exact(m.fixtureComment,["from","to"],"fixture comment");comments(m.fixtureComment.from);comments(m.fixtureComment.to);
+ if(m.append.some(a=>a.row.name==="msgs-14396-classic"))assert.ok(Object.hasOwn(m,"statusExtension")&&m.statusExtension,"explicit status extension required for Mou Xia");
+ if(Object.hasOwn(m,"statusExtension")){
+  const s=exact(m.statusExtension,["prior","added","evidence"],"status extension");
+  assert.ok(m.append.some(a=>a.row.name==="msgs-14396-classic"),"status shape is specifically the reviewed Mou Xia extension");
+  assert.deepEqual(s.prior,[{operation:"chain",code:0},{operation:"release",code:1},{operation:"faceUp",code:2},{operation:"absorb",code:3},{operation:"jushou",code:4}],"old status codes immutable");
+  assert.deepEqual(s.added,[{operation:"xiaFlip",code:5},{operation:"xiaRestore",code:6}],"new exact status codes");
+  assert.ok(Array.isArray(s.evidence));for(const e of s.evidence){exact(e,["path","blob"],"status evidence");matches(e.blob,oid,"status evidence blob");}
+  assert.deepEqual(s.evidence.map(e=>e.path),["engine/status.ts","formal/OpenSha/Status.lean","formal/OpenSha/Kernel.lean","engine/abilities/h4b-xia-check.ts","tests/h4b-xia.test.ts","tools/verify-h4b-xia.mjs"],"explicit status evidence paths");
+ }
  return m;
 }
 export function options(m){
@@ -71,6 +81,21 @@ export function checkManifest(raw,sha,readBaseline,readCandidate){
      assert.equal(s.split(prefix).length,2,"exact printed skill declaration");
     }
    }catch(e){report.errors.push({code:"binding-profile-data-mismatch",path:a.profile.path,detail:String(e.message)});}
+ }
+ if(m.statusExtension){
+  const s=m.statusExtension,fail=(path,detail)=>report.errors.push({code:"status-extension-mismatch",path,detail});
+  function codes(text){
+   const found=[...text.matchAll(/^const code = \{([^{}]+)\} as const;$/gm)];assert.equal(found.length,1);
+   return found[0][1].split(",").map(item=>{const pair=item.trim().split(":");assert.equal(pair.length,2);matches(pair[0],identifier,"status op");assert.match(pair[1],/^\d+$/);return {operation:pair[0],code:Number(pair[1])};});
+  }
+  try{assert.deepEqual(codes(readBaseline("engine/status.ts")),s.prior);assert.deepEqual(codes(readCandidate("engine/status.ts")),[...s.prior,...s.added]);}catch(e){fail("engine/status.ts",String(e.message));}
+  for(const e of s.evidence){try{assert.equal(blob(readCandidate(e.path)),e.blob);}catch(err){fail(e.path,String(err.message));}}
+  try{
+   const k=readCandidate("formal/OpenSha/Kernel.lean"),h=readCandidate("engine/abilities/h4b-xia-check.ts"),t=readCandidate("tests/h4b-xia.test.ts"),d=readCandidate("tools/verify-h4b-xia.mjs"),stat=readCandidate("formal/OpenSha/Status.lean");
+   for(const [text,needle] of [[k,"(q.edits.filter (·.kind == 4)).length == ren.toNat"],[k,"(q.edits.filter (·.kind == 5)).length == flip.toNat"],[k,"(q.edits.filter (·.kind == 6)).length == restore.toNat"],[h,"e.kind===5"],[h,"e.kind===6"],[stat,"m.kind = 5"],[stat,"m.kind = 6"],[t,".kind=4;"],[d,'"forged-ren-status-code"']])assert.ok(text.includes(needle),needle);
+   assert.equal(readCandidate("tools/verify-h4b-ren.mjs"),readBaseline("tools/verify-h4b-ren.mjs"),"old actual Ren driver unchanged");
+  }catch(e){fail("status-evidence",String(e.message));}
+  report.statusExtension={prior:s.prior,added:s.added,evidence:s.evidence};
  }
  report.passed=report.errors.length===0;
  return report;

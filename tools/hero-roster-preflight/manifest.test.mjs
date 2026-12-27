@@ -65,3 +65,25 @@ test("40 manifest cannot change any old39 row or omit the single authorized appe
  let r=checkManifest(haoRaw,haoTrusted,verified39,changed);assert.equal(r.passed,false);has(r,"old37-roster-prefix-changed");
  r=checkManifest(haoRaw,haoTrusted,verified39,verified39);assert.equal(r.passed,false);has(r,"wrong-append-scope");
 });
+
+const xiaRaw=readFileSync(new URL("./manifests/i40-mou-xia.json",import.meta.url));
+const xiaTrusted="b669e5c5215faed03bd2c2d0593516eeba0b2e52d4770479cad81962279d4cd7",xiaHead="66483afd53f14998693e4fb0d88c675da39413c7";
+const verified40=p=>gitRead(root,haoHead,p),xia=p=>gitRead(root,xiaHead,p);
+test("actual verified40 to 41 exact alias, independent producer patch and explicit status extension",()=>{
+ const r=runManifest(root,xiaRaw,xiaTrusted,xiaHead,xiaHead);
+ assert.equal(r.passed,true,JSON.stringify(r.errors));assert.equal(r.baselineRows,40);assert.equal(r.expectedRows,41);
+ assert.equal(r.git.headTree,"705aacf905a98bab856b63dcabe2ef19093f564d");
+ assert.equal(r.producerBindings[0].observedBlob,"f006ebe91df8ed79a7a1845b9970ccef545dc712");
+ assert.deepEqual(r.statusExtension.added,[{operation:"xiaFlip",code:5},{operation:"xiaRestore",code:6}]);
+ console.log(JSON.stringify({case:"manifest-41-real",report:r}));
+});
+test("Mou Xia explicit alias and 5/6 contract cannot reuse old Ren4 or add arbitrary properties",()=>{
+ let m=JSON.parse(xiaRaw);m.statusExtension.added[0].code=4;let b=bytes(m);assert.throws(()=>parseManifest(b,hash(b)),/new exact status codes/);
+ m=JSON.parse(xiaRaw);delete m.statusExtension;b=bytes(m);assert.throws(()=>parseManifest(b,hash(b)),/explicit status extension/);
+ m=JSON.parse(xiaRaw);m.append[0].profile.alias="arbitrary;bad";b=bytes(m);assert.throws(()=>parseManifest(b,hash(b)),/safe import alias/);
+ m=JSON.parse(xiaRaw);m.append[0].profile.alias="wrongAlias";b=bytes(m);let r=checkManifest(b,hash(b),verified40,xia);assert.equal(r.passed,false);has(r,"registry37-not-append-only");
+ const broken=p=>{let s=xia(p);return p==="engine/status.ts"?s.replace("jushou:4","jushou:5"):s;};
+ r=checkManifest(xiaRaw,xiaTrusted,verified40,broken);assert.equal(r.passed,false);has(r,"status-extension-mismatch");
+ const oldRen=p=>p==="tools/verify-h4b-ren.mjs"?xia(p)+"\n// drift":xia(p);
+ r=checkManifest(xiaRaw,xiaTrusted,verified40,oldRen);assert.equal(r.passed,false);has(r,"status-extension-mismatch");
+});

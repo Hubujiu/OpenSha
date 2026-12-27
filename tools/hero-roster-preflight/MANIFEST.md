@@ -20,3 +20,15 @@ Manifest SHA256 independently fixed ea6a6d19b000484d0b44148ec0f8c7dbc2bb1399e920
 node tools/hero-roster-preflight/manifest.mjs --manifest tools/hero-roster-preflight/manifests/i39-hao.json --manifest-sha ea6a6d19b000484d0b44148ec0f8c7dbc2bb1399e920fbab58848f629613c3a8 --head ed33f9a02985b8fd9f8f367cba17908419ca9a66 --checkout ed33f9a02985b8fd9f8f367cba17908419ca9a66
 ```
 Actual source self-check requires passing light CI, not 40 complete code/proof or formal hero approval.
+
+## Explicit alias and status extension: verified40 → Mou Xiahou Yuan
+
+Baseline independently verified #94 ed33f9a02985b8fd9f8f367cba17908419ca9a66; actual pending cumulative candidate 66483afd53f14998693e4fb0d88c675da39413c7/tree 705aacf905a98bab856b63dcabe2ef19093f564d. Exact new binding source #67 original added-file patch SHA256 fd16f46c1cf67f92deb17e188c591d0b426dd06b1c303ccab936bdf12d00824c, binding blob f006ebe91df8ed79a7a1845b9970ccef545dc712. Only new declared key msgs-14396-classic@40986 sk-14402/sk-14401. A manifest may explicitly name a safe import alias (actual xiaHero as mouXiaHero), derived exact import expression and profile name; arbitrary/implicit renaming fails. Original Qingjian xiaHero unchanged.
+
+For this reviewed status shape manifest must explicitly declare old chain=0/release=1/faceUp=2/absorb=3/jushou=4 and only new xiaFlip=5/xiaRestore=6. Exact old and current TS code map, six exact evidence blobs (TS, Lean, target checker, directed test and driver), precise 4/5/6 witnesses and unchanged existing Ren driver checked. Not arbitrary status mapping, not proof of runtime behavior. Reused/omitted status scope, wrong aliases, old source drift and old4 collision fail closed. Full host/Lean tests and actual gameplay remain mandatory.
+
+Manifest raw independently pinned SHA256 b669e5c5215faed03bd2c2d0593516eeba0b2e52d4770479cad81962279d4cd7.
+```sh
+node tools/hero-roster-preflight/manifest.mjs --manifest tools/hero-roster-preflight/manifests/i40-mou-xia.json --manifest-sha b669e5c5215faed03bd2c2d0593516eeba0b2e52d4770479cad81962279d4cd7 --head 66483afd53f14998693e4fb0d88c675da39413c7 --checkout 66483afd53f14998693e4fb0d88c675da39413c7
+```
+No prior controls deleted. Source self-check pending actual light CI; no standard CI or 41 completion claim.
