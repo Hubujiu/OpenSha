@@ -1,3 +1,4 @@
+import { muted } from "../abilities/loadout.ts";
 import { cost } from "../abilities/payment.ts";
 import { nourished } from "../abilities/provisions.ts";
 import { canGift } from "../ruleset/permissions.ts";
@@ -47,7 +48,7 @@ export function openingDraw(g:Game) {
   const k=g.scenario.contest;
   if(g.scenario.training){
     const p=g.players[g.turn.seat];
-    return g.scenario.drawCount+Number(nourished(g,p))+Number(!p.silenced && !!p.spent?.includes("魂姿"));
+    return g.scenario.drawCount+Number(nourished(g,p))+Number(!muted(p) && !!p.spent?.includes("魂姿"));
   }
   return g.scenario.drawCount-Number(g.turn.number===1 && k!==undefined && planFor(k).slowStart);
 }

@@ -1,3 +1,4 @@
+import type { Bluff,Oath } from "./abilities/bluff.ts";
 import type { Defiance } from "./abilities/defiance.ts";
 import type { Strings } from "./abilities/strings.ts";
 import type { SlotEffect } from "./abilities/slots.ts";
@@ -45,6 +46,7 @@ export interface Player {
   partner?: General;
   concealed?: boolean;
   silenced?: boolean;
+  resent?:boolean;
   yin?:boolean;
   disabled?:readonly Slot[];
   benefit?:Slot;
@@ -160,7 +162,7 @@ export type Reply = Extract<Action, { type: "respond" }>;
 
 export type Effect =
   | Economy | Payment | Invasion
-  | Defiance | {kind:"distress";target:Seat;source:Seat|null}
+  | Bluff | Defiance | {kind:"distress";target:Seat;source:Seat|null}
   | Strings | SlotEffect | {kind:"insight";actor:Seat} | Counsel | Honor | Writ | Study | Authority | Vow | Legacy | Maneuver | Provision | Inquiry | {kind:"closeOrders";actor:Seat}
   | Control
   | TalentJob
@@ -260,6 +262,8 @@ export interface Game {
   contest?:ContestState;
   readonly rules: Pack;
   ruleMarks: Key[];
+  oath?:Oath;
+  veil?:{card:number;face:number};
   attempts?:{actor:Seat;current?:string;declined:readonly string[]};
   notifiedRound?:number;
   journal: Observation[];

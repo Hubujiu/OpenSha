@@ -1,3 +1,4 @@
+import { has,seatOrder } from "../rules.ts";
 import { distinctScars,supported } from "./defiance.ts";
 import { pendingFruit,validTokens } from "./tokens.ts";
 import type { Action,Game } from "../model.ts";
@@ -11,11 +12,41 @@ function demand(ok:unknown,why:string):asserts ok {
   if(!ok)throw new Error("Skill bench rejected "+why);
 }
 const code=(g:Game)=>g.result===null ? 0 : g.result==="draw" ? 1 : typeof g.result==="number"?2+g.result:-1;
+function oathChange(g:Game,t:Game) {
+  const a=g.oath,b=t.oath;
+  if(!a && !b || a===b && a?.state!=="pending")return null;
+  demand(b,"declaration erased");
+  if(b.state==="pending")demand(t.prompt?.actor===b.queue[0] && t.resolving.includes(b.card) &&
+      b.turn===t.turn.number && b.judge==null,"missing sealed payment");
+  else demand(!b.queue.length,"outstanding challenge");
+  if(a?.state!=="pending"){
+    const p=g.players[b.actor],face=g.scenario.cards[b.face];
+    const queue=seatOrder(g,g.turn.seat).filter(i=>i!==b.actor && !has(g.players[i],"缠怨"));
+    demand(b.turn===g.turn.number && (a?.turn??-1)<b.turn && p?.seat===g.prompt?.actor && has(p,"蛊惑") &&
+      p.hand.includes(b.card) && t.transfers.some(m=>m.id===b.card && m.src===hand(b.actor) && m.dst===2) &&
+      (face?.family==="基本" || face?.family==="锦囊") && b.judge==null &&
+      b.state===(queue.length?"pending":"trusted") && b.queue.length===queue.length &&
+      queue.every((j,k)=>b.queue[k]===j),"invalid declaration");
+    return null;
+  }
+  const [judge,...rest]=a.queue;
+  demand(judge===g.prompt?.actor && b.actor===a.actor && b.turn===a.turn && b.card===a.card &&
+    b.face===a.face && !g.players[judge].resent,"changed declaration");
+  if(b.judge==null){
+    demand(b.state===(rest.length?"pending":"trusted") && b.queue.length===rest.length &&
+      rest.every((i,k)=>b.queue[k]===i),"skipped challenge");
+    return null;
+  }
+  const honest=g.scenario.cards[b.face].name===g.scenario.cards[b.card].name;
+  demand(b.judge===judge && b.state===(honest?"honest":"false"),"false challenge result");
+  if(!honest)demand(t.transfers.some(m=>m.id===b.card && m.src===2 && m.dst===1),"unpaid bluff");
+  return honest?judge:null;
+}
 export function certifyTrial(g:Game,t:Game,a:Action){
   demand(g.scenario===t.scenario && g.rules===t.rules && g.players.length===t.players.length &&
     rule("contestStep",code(g),g.revision,t.revision,g.prompt!.actor,a.actor,a.at),"command");
   demand(t.deaths.length<=1,"skill loss count");
-  const curse=t.deaths[0];
+  const curse=t.deaths[0],judge=oathChange(g,t);
   if(curse) {
     const p=g.players[curse.victim];
     demand(p && p.life!=="dead" && p.general?.name==="蔡文姬" && !p.silenced &&
@@ -25,6 +56,7 @@ export function certifyTrial(g:Game,t:Game,a:Action){
   for(const [i,p] of g.players.entries()) {
     const q=t.players[i];
     demand(p.seat===i && q.seat===i && p.team===q.team && p.general?.name===q.general?.name,"seating");
+    demand(!!q.resent===((!!p.resent || i===judge) && curse?.credit!==i),"unearned challenge penalty");
     demand(!q.disabled?.some(k=>q.equipment[k]!=null) && (!q.noJudge || !q.delays.length) &&
       (!q.storage.length || q.equipment.treasure!=null),"disabled area");
     if(p.noJudge){
@@ -96,9 +128,9 @@ export function certifyTrial(g:Game,t:Game,a:Action){
 /** No prompts, captions, judgments in progress or private hand order
  * cross this verification boundary. Keep all traces out of the bundle. */
 export function trialFrame(g:Game){
-  return {tokens:g.tokens??[],pending:pendingFruit(g),curse:g.deaths[0]?.credit??null,revision:g.revision,actor:g.prompt?.actor??g.players.length,result:code(g),
+  return {oath:g.oath??null,turn:g.turn.number,active:g.turn.seat,tokens:g.tokens??[],pending:pendingFruit(g),curse:g.deaths[0]?.credit??null,revision:g.revision,actor:g.prompt?.actor??g.players.length,result:code(g),
     winners:g.winners,stock:g.drawPile,waste:g.discardPile,locations:Array.from(locations(g)),seats:g.players.map(p=>({
-      team:p.team,name:p.general!.name,hp:p.hp,cap:p.maxHp,life:lifeCode[p.life],
+      team:p.team,name:p.general!.name,resent:!!p.resent,hp:p.hp,cap:p.maxHp,life:lifeCode[p.life],
       areas:{closed:p.disabled??[],noJudge:!!p.noJudge,benefit:p.benefit??null},
       checkpoint:g.thresholds?.[p.seat]??null,oranges:p.oranges??0,raided:p.raided??[],silenced:!!p.silenced,captain:g.scenario.training?.captain===p.seat,spent:p.spent??[],changes:g.changes[p.seat],
     }))};

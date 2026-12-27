@@ -1,5 +1,6 @@
 /** Optional lab modifiers. Card identity is always physical. A suit or
  * name substitution is scoped to an owner and never changes the deck. */
+import { muted } from "./loadout.ts";
 import { slotBuff } from "./slots.ts";
 import { barred } from "./vows.ts";
 import { decide } from "../ruleset/permissions.ts";
@@ -59,7 +60,7 @@ export function extendedLimit(g:Game,p:Player) {
     g.players.filter(t=>t!==p && t.life!=="dead" && t.general?.faction==="群").length : 0;
   const lost=g.turn.seat===p.seat?g.turn.flags.filter(f=>f==="妄尊").length:0;
   const study=g.turn.flags.filter(f=>f==="集智-"+p.seat).length;
-  return rule("clanLimit",!p.silenced && spent(p,"魂姿")?p.maxHp:p.hp,group,lost)+
+  return rule("clanLimit",!muted(p) && spent(p,"魂姿")?p.maxHp:p.hp,group,lost)+
     (slotBuff(g,p,"armor")?3:0)+study;
 }
 export function doubleDodge(p:Player,t:Player) {
@@ -70,7 +71,7 @@ export function bonusRange(g:Game,s:Seat) {
 }
 export function extendedAttack(g:Game) {
   const p=g.players[g.turn.seat];
-  const arsenal=p.silenced?0:Number(p.benefit==="weapon")+(g.turn.flags.includes("决堰-weapon")?3:0);
+  const arsenal=muted(p)?0:Number(p.benefit==="weapon")+(g.turn.flags.includes("决堰-weapon")?3:0);
   return arsenal+bonusRange(g,g.turn.seat)+Number(g.turn.flags.includes("天义胜"))+Number(g.turn.flags.includes("增援"));
 }
 export function freeSuit(g:Game,p:Player,cost?:number){

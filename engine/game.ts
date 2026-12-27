@@ -1,3 +1,4 @@
+import { beginBluff } from "./abilities/bluff.ts";
 import { afterPlay,afterPaymentPhase,beforeDiscard } from "./abilities/authority.ts";
 import { beforePhase } from "./abilities/maneuvers.ts";
 import { beginUse,carried } from "./conversions.ts";
@@ -256,13 +257,14 @@ function rememberDecline(g:Game,t:Game,a:Action) {
   const old=g.attempts;
   if(old)delete t.attempts;
   if(g.sequence!==t.sequence || t.prompt?.actor!==a.actor || g.turn.number!==t.turn.number)return;
-  if(a.type==="activate" && g.prompt?.kind==="play" && t.prompt.kind==="pick"){
+  if(a.type==="activate" && (g.prompt?.kind==="play" || a.name==="蛊惑") && t.prompt.kind==="pick"){
     t.attempts={actor:a.actor,current:a.name,declined:old?.declined??[]};
     return;
   }
   if(!old?.current || old.actor!==a.actor || a.type!=="choose" || g.prompt?.kind!=="pick")return;
   if(t.prompt.kind==="pick")t.attempts=old;
-  if(t.prompt.kind==="play" && !g.prompt.options[a.index].steps.length){
+  const steps=g.prompt.options[a.index].steps;
+  if(t.prompt.kind==="play" && !steps.length || steps.some(e=>e.kind==="bluff" && e.name==="撤回")){
     t.attempts={actor:a.actor,declined:old.declined.includes(old.current)?old.declined:[...old.declined,old.current]};
   }
 }
@@ -288,6 +290,7 @@ export function transition(previous: Game, input: Action) {
   const actor = action.actor;
   switch (action.type) {
     case "activate":
+      if(g.scenario.training && action.name==="蛊惑"){beginBluff(g,q);break}
       if (q.kind === "evade" || q.kind === "duel" || q.kind === "borrow") {
         emit(g, { type: "skill", actor, name: action.name });
         g.stack.push({ kind: "request", request: q, seats: assistants(g,q) });

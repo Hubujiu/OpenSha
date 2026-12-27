@@ -1,4 +1,4 @@
-import { publicSkills } from "../abilities/loadout.ts";
+import { publicSkills,muted } from "../abilities/loadout.ts";
 import { isInstalled } from "./pack.ts";
 import { openingDraw } from "../contest/events.ts";
 import { rule } from "../vm.ts";
@@ -10,7 +10,7 @@ export function snapshot(g:Game): View {
   const people = g.players.map((p):PublicSeat => ({
     alive:p.life !== "dead", hp:p.hp, cap:p.maxHp, hand:p.hand.length, general:p.concealed?"":p.general?.name ?? "",
     equipment:Object.values(p.equipment).map(id=>g.scenario.cards[id].name),
-    skills:publicSkills(p),silenced:!!p.silenced,
+    skills:publicSkills(p),silenced:muted(p),
     linked:p.linked, faceDown:p.faceDown, partner:p.concealed?"":p.partner?.name??"",
   }));
   return {people,anchor:g.turn.seat,turn:g.turn.number,extra:g.turn.extra,marks:[...g.ruleMarks],stopped:g.result !== null,

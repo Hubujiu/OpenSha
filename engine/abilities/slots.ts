@@ -1,3 +1,4 @@
+import { muted } from "./loadout.ts";
 import type { Seat,Slot } from "../cards.ts";
 import type { Game,Option,Player,Use } from "../model.ts";
 import { has,publicName } from "../rules.ts";
@@ -55,7 +56,7 @@ export function adviseTogether(g:Game,u:Use,targets:readonly Seat[]){
 }
 
 export function slotBuff(g:Game,p:Player,slot:Slot){
-  return !p.silenced && (p.benefit===slot || (p.seat===g.turn.seat && g.turn.flags.includes("决堰-"+slot)));
+  return !muted(p) && (p.benefit===slot || (p.seat===g.turn.seat && g.turn.flags.includes("决堰-"+slot)));
 }
 
 export function wisdom(g:Game,p:Player,u:Use){

@@ -40,6 +40,8 @@ export function checkState(g: Game) {
     check(Number.isInteger(p.shield) && p.shield >= 0, "shield");
     if (p.life === "dead") check(!owned.length && !p.shield && !p.linked && !p.faceDown, "dead seat");
     if (p.life === "dying" && g.result === null) check((q?.kind === "rescue" && q.target === p.seat) ||
+      (q?.kind==="pick" && q.options.length>0 && q.options.every(o=>o.steps.some(e=>
+        e.kind==="bluff" && e.origin.kind==="rescue" && e.origin.target===p.seat))) ||
       g.stack.some(e => (e.kind === "rescue" || e.kind==="distress") && e.target === p.seat), "missing rescue");
   }
   const seen = new Set(ids);

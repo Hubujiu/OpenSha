@@ -1,7 +1,7 @@
 import { cardAdvice } from "./ruleset/advice.ts";
 import { activeName } from "./ruleset/core.ts";
 import type { CardId, General, Seat } from "./cards.ts";
-import type { Action, Game, GameEvent, Option, Player, Prompt } from "./model.ts";
+import type { Action, Game, GameEvent, Option, Player, Prompt, Use, Attack, Request } from "./model.ts";
 import { attackRange, distances, legalActions, turnLimit } from "./rules.ts";
 import { contestView, knowsTeam } from "./contest/public.ts";
 import type { ContestView } from "./contest/public.ts";
@@ -27,11 +27,29 @@ export interface Perspective extends Pick<Game, "scenario" | "revision" | "turn"
   contest?:ContestView;
 }
 
+/** A prompt may nest the source of a response (including a counter
+ * chain or a delegated defense). Show the public face template only. */
+function cover(q:Prompt,veil:{card:number;face:number}):Prompt {
+  const id=(n:number)=>n===veil.card?veil.face:n;
+  const mask=<T extends Use|Attack>(use:T):T=>({...use,card:id(use.card),
+    ...(use.materials?{materials:use.materials.map(id)}:{})});
+  const request=<T extends Request>(r:T):T=>{
+    if(r.kind==="evade")return {...r,card:id(r.card),attack:mask(r.attack)};
+    if(r.kind==="duel" && r.card!=null)return {...r,card:id(r.card)};
+    return r;
+  };
+  if(q.kind==="counter")return {...q,use:mask(q.use),chain:q.chain?.map(mask)};
+  if(q.kind==="assist")return {...q,request:request(q.request)};
+  if(q.kind==="evade" || q.kind==="duel")return request(q);
+  if(q.kind==="pick")return {...q,options:q.options.map(o=>o.card===veil.card?{...o,card:veil.face}:o)};
+  return q;
+}
+
 /** Neither the bot nor the board receives hidden hands, the seed, future
  * draws or other players' legal actions. Private draws log counts only. */
 export function perspective(g: Game, viewer: Seat): Perspective {
   if(!Number.isSafeInteger(viewer) || !g.players[viewer]) throw new Error("Unknown seat");
-  const q = g.prompt;
+  const q = g.prompt && g.veil && g.oath?.actor!==viewer?cover(g.prompt,g.veil):g.prompt;
   const measure=distances(g);
   const view:Perspective={
     ...(g.contest ? {contest:contestView(g,viewer)} : {}),
