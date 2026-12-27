@@ -1,6 +1,6 @@
 {
   "schema": "opensha-ci-checkout-tree-attestations/1",
-  "checkedAt": "2026-12-28T01:50:00+08:00",
+  "checkedAt": "2026-12-27T18:08:25.535Z",
   "method": "Actual GitHub Actions checkout logs read by job ID, each exact tested synthetic merge commit and PR head fetched using Git data commit GET, compare tree SHA; no actual main merge. The result pertains to the tested exact source tree and stated job only; no whole-hero approvals, media rights or live dispatch.",
   "receipts": [
     {
@@ -158,6 +158,18 @@
       "job": 161248035922,
       "conclusion": "success",
       "scope": "829/829 code68.9s proof294.7s; exact historic 2026 S3 Wu Ban, not current eligibility, no media approval"
+    },
+    {
+      "pr": "95",
+      "head": "a21ac40060d658e16c573fac8dbe2fbb87ddd7c7",
+      "checkout": "9c959317d006ded25c934a30a174339451a1b655",
+      "headTree": "5fd9672b3d32337c96bb2f4bb729160243bafde4",
+      "checkoutTree": "5fd9672b3d32337c96bb2f4bb729160243bafde4",
+      "equal": true,
+      "run": 52148553831,
+      "job": 161253856868,
+      "conclusion": "success",
+      "scope": "846/846 code61.6s proof298.6s; exact cumulative identity 41 candidate; no media/whole hero approval"
     }
   ]
 }
