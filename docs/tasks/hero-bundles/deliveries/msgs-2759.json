@@ -1,0 +1,458 @@
+{
+  "unit_key": "msgs-2759",
+  "version_key": "msgs-2759-classic",
+  "owner": "H2",
+  "batch": "C18",
+  "claim": "claimed-batch-10",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "556294bce4c05c50dfd8cd6d4914285aa65aa476",
+  "hero": "界廖化",
+  "version": "经典",
+  "faction": "蜀",
+  "gender": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "modes": [
+    "身份"
+  ],
+  "mode_icons": {
+    "身份": "check",
+    "国战": "check",
+    "欢乐": "check"
+  },
+  "legacy_probe": "参照旧廖化2741的准备前插入阶段、独立杀次数和濒死回复流程，不复用其版本授权。",
+  "difference": "经典当先增加从弃牌堆取得一张杀，含火杀雷杀。无杀仍执行额外出牌。伏枥按存活角色势力数回复至目标，受体力上限约束，回复后仅体力唯一最高才翻面。",
+  "page": "https://wiki.biligame.com/msgs/界廖化",
+  "revision": 39005,
+  "profile": "廖化本名淳，曾任关羽主簿。荆州失守后身在吴地，他以诈死脱身，带着母亲昼夜西行，在秭归遇上东征的刘备。此后漫长的军旅里，他又一次次走在蜀军前列。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志_(維基文庫點校本)/卷45",
+  "skills": [
+    {
+      "skillId": "sk-4775",
+      "name": "当先",
+      "binding": "msgs-2759-classic/sk-4775",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/当先/界廖化",
+      "revision": 38849
+    },
+    {
+      "skillId": "sk-4777",
+      "name": "伏枥",
+      "binding": "msgs-2759-classic/sk-4777",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/伏枥/界廖化",
+      "revision": 21142
+    }
+  ],
+  "implementation": "b671f8c3ef2ce40d7350e4f1a735cf110f8f5499",
+  "module": "engine/abilities/msgs-2759.ts",
+  "tests": "tests/msgs-2759.test.ts",
+  "lean": "formal/H22759.lean",
+  "portrait": {
+    "artist": "聚一工作室",
+    "file": "https://wiki.biligame.com/msgs/文件:界廖化-经典形象.jpg",
+    "file_page_id": 2745,
+    "file_revision": 10629,
+    "reference_sha256": "f13c4d18613f23a3f4fe0417f36161f5b4cc68cd48041e3b1b1e3e4f19c46a8d",
+    "rights": "仅核来源，未获改编及分发授权。未绘制或接入。",
+    "reference_check": "红缨重甲将领仰视构图，背负兵刃，右侧持长兵，月光穿云。",
+    "candidate_sha256": null,
+    "layers": null,
+    "slot_112x160": null,
+    "visual_accepted": false
+  },
+  "lines": [
+    {
+      "work_item": "msgs-2759-classic-intro",
+      "address": {
+        "versionKey": "msgs-2759-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "界廖化",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "从秭归走到今日，我还认得这条路。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-2759/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-2759-classic-sk-4775",
+      "address": {
+        "versionKey": "msgs-2759-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "start",
+        "skillId": "sk-4775"
+      },
+      "speaker": "界廖化",
+      "trigger": "无杀可取，额外出牌阶段已排入",
+      "subtitle": "诸军稍候，我先探路。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-2759/classic/skill__sk-4775-start__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-2759-classic-sk-4775",
+      "address": {
+        "versionKey": "msgs-2759-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "gain",
+        "skillId": "sk-4775"
+      },
+      "speaker": "界廖化",
+      "trigger": "从弃牌堆取得杀并排入额外出牌阶段",
+      "subtitle": "拾起旧刃，仍可开道！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-2759/classic/skill__sk-4775-gain__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-2759-classic-sk-4777",
+      "address": {
+        "versionKey": "msgs-2759-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "recover",
+        "skillId": "sk-4777"
+      },
+      "speaker": "界廖化",
+      "trigger": "伏枥回复后未独占体力最高",
+      "subtitle": "这口气还在，便能再战。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-2759/classic/skill__sk-4777-recover__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-2759-classic-sk-4777",
+      "address": {
+        "versionKey": "msgs-2759-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "flip",
+        "skillId": "sk-4777"
+      },
+      "speaker": "界廖化",
+      "trigger": "伏枥回复后独占体力最高并翻面",
+      "subtitle": "暂且卸甲，待来日再上阵。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-2759/classic/skill__sk-4777-flip__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-2759-classic-death",
+      "address": {
+        "versionKey": "msgs-2759-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "界廖化",
+      "trigger": "确认阵亡",
+      "subtitle": "这一程，怕是赶不上诸位了……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-2759/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-2759-classic-win",
+      "address": {
+        "versionKey": "msgs-2759-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "界廖化",
+      "trigger": "公开终局胜者",
+      "subtitle": "后队跟上，莫让老夫久候！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-2759/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "无本批声线及录音分发许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救、平局均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待制作",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "未获图像改编分发和录音许可",
+    "待授权、独立复核、共享注册、事件适配及整局回放",
+    "正式接入。身份试验按弃牌堆最近一张杀确定性选取，额外出牌策略只用合法无中生有或结束。多杀选择方式、完整自由出牌、身份正式注册和跨版本存档待接。国战不在本批。",
+    "排位池未核，不启用。欢乐暂缓。"
+  ],
+  "evidence": "../H2-10.md",
+  "latest_handoff": "9ece0028561b409a1efd7110caa306753ba32143",
+  "profile_revision": 14160252,
+  "initial_shield": 0,
+  "adapter": "tools/h210/2759.mjs",
+  "deferred": {
+    "versionKey": "msgs-2759-guozhan",
+    "claim": "claimed-deferred-mode",
+    "tested": false
+  },
+  "acceptance": {
+    "version": "msgs-2759-classic",
+    "scope": "四人身份隔离验证，未进正式版本。",
+    "identity": {
+      "eligible": true,
+      "draft": "isolated",
+      "display": null,
+      "match": {
+        "versionKey": "msgs-2759-classic",
+        "seed": 8,
+        "owner": 3,
+        "observed": [],
+        "steps": 143,
+        "result": "主忠",
+        "events": [
+          {
+            "at": 4,
+            "seq": 10,
+            "versionKey": "msgs-2759-classic",
+            "sourceId": "printed",
+            "skillId": "sk-4775",
+            "branchId": "start"
+          },
+          {
+            "at": 33,
+            "seq": 69,
+            "versionKey": "msgs-2759-classic",
+            "sourceId": "printed",
+            "skillId": "sk-4775",
+            "branchId": "gain"
+          },
+          {
+            "at": 42,
+            "seq": 103,
+            "versionKey": "msgs-2759-classic",
+            "sourceId": "printed",
+            "skillId": "sk-4775",
+            "branchId": "gain"
+          },
+          {
+            "at": 47,
+            "seq": 129,
+            "versionKey": "msgs-2759-classic",
+            "sourceId": "printed",
+            "skillId": "sk-4775",
+            "branchId": "gain"
+          },
+          {
+            "at": 59,
+            "seq": 156,
+            "versionKey": "msgs-2759-classic",
+            "sourceId": "printed",
+            "skillId": "sk-4775",
+            "branchId": "gain"
+          },
+          {
+            "at": 69,
+            "seq": 181,
+            "versionKey": "msgs-2759-classic",
+            "sourceId": "printed",
+            "skillId": "sk-4775",
+            "branchId": "gain"
+          },
+          {
+            "at": 78,
+            "seq": 208,
+            "versionKey": "msgs-2759-classic",
+            "sourceId": "printed",
+            "skillId": "sk-4775",
+            "branchId": "gain"
+          },
+          {
+            "at": 89,
+            "seq": 236,
+            "versionKey": "msgs-2759-classic",
+            "sourceId": "printed",
+            "skillId": "sk-4775",
+            "branchId": "gain"
+          },
+          {
+            "at": 96,
+            "seq": 258,
+            "versionKey": "msgs-2759-classic",
+            "sourceId": "printed",
+            "skillId": "sk-4775",
+            "branchId": "gain"
+          },
+          {
+            "at": 106,
+            "seq": 282,
+            "versionKey": "msgs-2759-classic",
+            "sourceId": "printed",
+            "skillId": "sk-4775",
+            "branchId": "gain"
+          },
+          {
+            "at": 119,
+            "seq": 313,
+            "versionKey": "msgs-2759-classic",
+            "sourceId": "printed",
+            "skillId": "sk-4775",
+            "branchId": "gain"
+          },
+          {
+            "at": 126,
+            "seq": 336,
+            "versionKey": "msgs-2759-classic",
+            "sourceId": "printed",
+            "skillId": "sk-4775",
+            "branchId": "gain"
+          },
+          {
+            "at": 133,
+            "seq": 361,
+            "versionKey": "msgs-2759-classic",
+            "sourceId": "printed",
+            "skillId": "sk-4775",
+            "branchId": "gain"
+          },
+          {
+            "at": 140,
+            "seq": 385,
+            "versionKey": "msgs-2759-classic",
+            "sourceId": "printed",
+            "skillId": "sk-4777",
+            "branchId": "flip"
+          }
+        ],
+        "saveSha256": "3a7ca89ba3125085116d4fc49f3d1de99af726045fda9e0070f25e88e3ace842",
+        "traceSha256": "6562f4fa48468d4d6c99c58b9f44babd35c21479811310262454a1dfab9a602b"
+      },
+      "additional": [
+        {
+          "versionKey": "msgs-2759-classic",
+          "seed": 31,
+          "owner": 0,
+          "observed": [
+            "extraCard"
+          ],
+          "steps": 101,
+          "result": "主忠",
+          "events": [
+            {
+              "at": 16,
+              "seq": 30,
+              "versionKey": "msgs-2759-classic",
+              "sourceId": "printed",
+              "skillId": "sk-4775",
+              "branchId": "gain"
+            },
+            {
+              "at": 44,
+              "seq": 102,
+              "versionKey": "msgs-2759-classic",
+              "sourceId": "printed",
+              "skillId": "sk-4775",
+              "branchId": "gain"
+            },
+            {
+              "at": 53,
+              "seq": 137,
+              "versionKey": "msgs-2759-classic",
+              "sourceId": "printed",
+              "skillId": "sk-4777",
+              "branchId": "recover"
+            },
+            {
+              "at": 54,
+              "seq": 141,
+              "versionKey": "msgs-2759-classic",
+              "sourceId": "printed",
+              "skillId": "sk-4775",
+              "branchId": "gain"
+            },
+            {
+              "at": 65,
+              "seq": 175,
+              "versionKey": "msgs-2759-classic",
+              "sourceId": "printed",
+              "skillId": "sk-4775",
+              "branchId": "gain"
+            },
+            {
+              "at": 78,
+              "seq": 212,
+              "versionKey": "msgs-2759-classic",
+              "sourceId": "printed",
+              "skillId": "sk-4775",
+              "branchId": "gain"
+            },
+            {
+              "at": 89,
+              "seq": 248,
+              "versionKey": "msgs-2759-classic",
+              "sourceId": "printed",
+              "skillId": "sk-4775",
+              "branchId": "gain"
+            }
+          ],
+          "saveSha256": "a84f120b864043d4a08fd8c25aa485b9debe4a91c9a1246ed180789121e48989",
+          "traceSha256": "3aed7fd074bbcc0b121047ab3ace765d09a6495f92cfa3d4fe82fa888850df91"
+        }
+      ],
+      "restore": "isolated",
+      "leanReplay": "isolated",
+      "driver": "node tools/h210/run.mjs 2759"
+    },
+    "ranked": {
+      "enabled": false,
+      "reason": "图鉴未给本版排位池资格，仓库 pairs 赛制说明不足以授权入池。"
+    },
+    "skills": [
+      {
+        "skillId": "sk-4775",
+        "cases": "tests/msgs-2759.test.ts",
+        "branches": [
+          "start",
+          "gain"
+        ],
+        "isolated": [
+          "gain",
+          "start"
+        ],
+        "live": null
+      },
+      {
+        "skillId": "sk-4777",
+        "cases": "tests/msgs-2759.test.ts",
+        "branches": [
+          "recover",
+          "flip"
+        ],
+        "isolated": [
+          "flip",
+          "recover"
+        ],
+        "live": null
+      }
+    ],
+    "recording": null,
+    "clarity": null,
+    "livePlayback": null,
+    "subtitleSync": null,
+    "silenceOnWrongSourceCancelPrivate": null,
+    "noRepeatOnRestore": null,
+    "review": null,
+    "accepted": false
+  }
+}

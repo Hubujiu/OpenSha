@@ -1,0 +1,332 @@
+{
+  "unit_key": "msgs-1659",
+  "version_key": "msgs-1659-classic",
+  "owner": "H2",
+  "batch": "C18",
+  "claim": "claimed-batch-10",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "556294bce4c05c50dfd8cd6d4914285aa65aa476",
+  "hero": "界法正",
+  "version": "经典",
+  "faction": "蜀",
+  "gender": "男",
+  "hp": 3,
+  "maxHp": 3,
+  "modes": [
+    "身份"
+  ],
+  "mode_icons": {
+    "身份": "check",
+    "国战": "check",
+    "欢乐": "check"
+  },
+  "legacy_probe": "旧法正1641的眩惑以红桃换牌再转交，恩怨检查回复和红桃。",
+  "difference": "身份经典眩惑替换摸牌，令另一人摸二后使用杀或让法正获得两张。恩按一次获得同一人的至少两张牌触发，怨按每点伤害分别选择，来源可交任意手牌或失去体力。",
+  "page": "https://wiki.biligame.com/msgs/界法正",
+  "revision": 22192,
+  "profile": "法正从扶风入蜀，先事刘璋，后来为刘备谋取汉中。定军山下，夏侯渊率军争夺山地。法正看准战机，刘备随即命黄忠居高进击。多年的筹谋，在阵前化作了一句短促的决断。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志_(維基文庫點校本)/卷37",
+  "skills": [
+    {
+      "skillId": "sk-4723",
+      "name": "眩惑",
+      "binding": "msgs-1659-classic/sk-4723",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/眩惑/界法正",
+      "revision": 40729
+    },
+    {
+      "skillId": "sk-4725",
+      "name": "恩怨",
+      "binding": "msgs-1659-classic/sk-4725",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/恩怨/界法正",
+      "revision": 40739
+    }
+  ],
+  "implementation": "9b8e4f6f76cd35eab08f454675ffb22d9ec1680b",
+  "module": "engine/abilities/msgs-1659.ts",
+  "tests": "tests/msgs-1659.test.ts",
+  "lean": "formal/H21659.lean",
+  "portrait": {
+    "artist": "L",
+    "file": "https://wiki.biligame.com/msgs/文件:界法正-经典形象.jpg",
+    "file_page_id": 1653,
+    "file_revision": 10467,
+    "reference_sha256": "bf40aa7d3461cb599cb23ed1777d872a75e0e178e01c90facf54d12330619bd1",
+    "rights": "仅核来源，未获改编及分发授权。未绘制或接入。",
+    "reference_check": "红袍人物伸手靠近灯火，背后舆图，前景铜器升烟。",
+    "candidate_sha256": null,
+    "layers": null,
+    "slot_112x160": null,
+    "visual_accepted": false
+  },
+  "lines": [
+    {
+      "work_item": "msgs-1659-classic-intro",
+      "address": {
+        "versionKey": "msgs-1659-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "界法正",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "帐中点灯，且将山势指给我看。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1659/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1659-classic-sk-4723",
+      "address": {
+        "versionKey": "msgs-1659-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "expose",
+        "skillId": "sk-4723"
+      },
+      "speaker": "界法正",
+      "trigger": "摸牌阶段决定由他人摸两张",
+      "subtitle": "这份厚礼，足够请君出手了吧？",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1659/classic/skill__sk-4723-expose__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1659-classic-sk-4725",
+      "address": {
+        "versionKey": "msgs-1659-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "thanks",
+        "skillId": "sk-4725"
+      },
+      "speaker": "界法正",
+      "trigger": "一次取得同一人至少两张牌后选择回报",
+      "subtitle": "承君相助，薄礼奉还。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1659/classic/skill__sk-4725-thanks__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1659-classic-sk-4725",
+      "address": {
+        "versionKey": "msgs-1659-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "resent",
+        "skillId": "sk-4725"
+      },
+      "speaker": "界法正",
+      "trigger": "受伤后逐点决定追偿",
+      "subtitle": "欠我的这笔账，今日便清了。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1659/classic/skill__sk-4725-resent__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1659-classic-death",
+      "address": {
+        "versionKey": "msgs-1659-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "界法正",
+      "trigger": "确认阵亡",
+      "subtitle": "汉中的图，留给主公……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1659/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1659-classic-win",
+      "address": {
+        "versionKey": "msgs-1659-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "界法正",
+      "trigger": "公开终局胜者",
+      "subtitle": "山头易帜，今夜可以收图了。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1659/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "无本批声线及录音分发许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救、平局均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待制作",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "未获图像改编分发和录音许可",
+    "待授权、独立复核、共享注册、事件适配及整局回放",
+    "正式接入。隔离宿主首次有合法杀时出杀，后续取两张牌，怨优先交手牌。正式接线需覆盖其他批量转移、嵌套伤害和双方交互。杀目标按法正及摸牌者之外的第三人处理，待复核。",
+    "排位池未核，不启用。欢乐暂缓。"
+  ],
+  "evidence": "../H2-10.md",
+  "latest_handoff": "9ece0028561b409a1efd7110caa306753ba32143",
+  "profile_revision": 14160231,
+  "initial_shield": 0,
+  "adapter": "tools/h210/1659.mjs",
+  "deferred": {
+    "versionKey": "msgs-1659-guozhan",
+    "claim": "claimed-deferred-mode",
+    "tested": false
+  },
+  "acceptance": {
+    "version": "msgs-1659-classic",
+    "scope": "四人身份隔离验证，未进正式版本。",
+    "identity": {
+      "eligible": true,
+      "draft": "isolated",
+      "display": null,
+      "match": {
+        "versionKey": "msgs-1659-classic",
+        "seed": 2,
+        "owner": 0,
+        "observed": [
+          "launch",
+          "gift",
+          "loss"
+        ],
+        "steps": 86,
+        "result": "反贼",
+        "events": [
+          {
+            "at": 12,
+            "seq": 26,
+            "versionKey": "msgs-1659-classic",
+            "sourceId": "printed",
+            "skillId": "sk-4723",
+            "branchId": "expose"
+          },
+          {
+            "at": 38,
+            "seq": 75,
+            "versionKey": "msgs-1659-classic",
+            "sourceId": "printed",
+            "skillId": "sk-4725",
+            "branchId": "resent"
+          },
+          {
+            "at": 44,
+            "seq": 85,
+            "versionKey": "msgs-1659-classic",
+            "sourceId": "printed",
+            "skillId": "sk-4723",
+            "branchId": "expose"
+          },
+          {
+            "at": 44,
+            "seq": 88,
+            "versionKey": "msgs-1659-classic",
+            "sourceId": "printed",
+            "skillId": "sk-4725",
+            "branchId": "thanks"
+          },
+          {
+            "at": 62,
+            "seq": 129,
+            "versionKey": "msgs-1659-classic",
+            "sourceId": "printed",
+            "skillId": "sk-4723",
+            "branchId": "expose"
+          },
+          {
+            "at": 62,
+            "seq": 132,
+            "versionKey": "msgs-1659-classic",
+            "sourceId": "printed",
+            "skillId": "sk-4725",
+            "branchId": "thanks"
+          },
+          {
+            "at": 77,
+            "seq": 167,
+            "versionKey": "msgs-1659-classic",
+            "sourceId": "printed",
+            "skillId": "sk-4725",
+            "branchId": "resent"
+          },
+          {
+            "at": 80,
+            "seq": 177,
+            "versionKey": "msgs-1659-classic",
+            "sourceId": "printed",
+            "skillId": "sk-4723",
+            "branchId": "expose"
+          },
+          {
+            "at": 80,
+            "seq": 180,
+            "versionKey": "msgs-1659-classic",
+            "sourceId": "printed",
+            "skillId": "sk-4725",
+            "branchId": "thanks"
+          }
+        ],
+        "saveSha256": "2529913b587bfc457f3d9261af6a55e54b7aecdb2767ddb930985c4cfbadafda",
+        "traceSha256": "2a995891c355e006ed2d306b37d6878aa80814c07ce96e4b100e6a745fc8338c"
+      },
+      "additional": [],
+      "restore": "isolated",
+      "leanReplay": "isolated",
+      "driver": "node tools/h210/run.mjs 1659"
+    },
+    "ranked": {
+      "enabled": false,
+      "reason": "图鉴未给本版排位池资格，仓库 pairs 赛制说明不足以授权入池。"
+    },
+    "skills": [
+      {
+        "skillId": "sk-4723",
+        "cases": "tests/msgs-1659.test.ts",
+        "branches": [
+          "expose"
+        ],
+        "isolated": [
+          "expose"
+        ],
+        "live": null
+      },
+      {
+        "skillId": "sk-4725",
+        "cases": "tests/msgs-1659.test.ts",
+        "branches": [
+          "thanks",
+          "resent"
+        ],
+        "isolated": [
+          "resent",
+          "thanks"
+        ],
+        "live": null
+      }
+    ],
+    "recording": null,
+    "clarity": null,
+    "livePlayback": null,
+    "subtitleSync": null,
+    "silenceOnWrongSourceCancelPrivate": null,
+    "noRepeatOnRestore": null,
+    "review": null,
+    "accepted": false
+  }
+}

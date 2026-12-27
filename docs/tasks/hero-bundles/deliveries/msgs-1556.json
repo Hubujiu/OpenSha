@@ -1,0 +1,333 @@
+{
+  "unit_key": "msgs-1556",
+  "version_key": "msgs-1556-classic",
+  "owner": "H2",
+  "batch": "C18",
+  "claim": "claimed-batch-10",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "ledger": "556294bce4c05c50dfd8cd6d4914285aa65aa476",
+  "hero": "界马岱",
+  "version": "经典",
+  "faction": "蜀",
+  "gender": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "modes": [
+    "身份"
+  ],
+  "mode_icons": {
+    "身份": "check",
+    "国战": "check",
+    "欢乐": "check"
+  },
+  "legacy_probe": "旧马岱 1541 的马术按向外距离减一、最低为一处理。旧潜袭在杀造成伤害时判定，界马岱历史版也曾按判定颜色禁牌。",
+  "difference": "身份可用，仅核经典。1556@35820、4778@22031、4780@21148 现行潜袭在准备阶段摸一张再弃一张，按弃置后距离选择一名距离一的其他角色，本回合禁止其使用或打出与所弃牌同色的牌。马术沿用向外距离下限。",
+  "page": "https://wiki.biligame.com/msgs/界马岱",
+  "revision": 35820,
+  "profile": "马超临终上疏，把家族延续的希望寄托在从弟马岱身上。史书写到马岱本人的仕途，只有寥寥数笔。他在蜀汉官至平北将军，封陈仓侯。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志_(維基文庫點校本)/卷36",
+  "skills": [
+    {
+      "skillId": "sk-4778",
+      "name": "马术",
+      "binding": "msgs-1556-classic/sk-4778",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/马术/界马岱",
+      "revision": 22031
+    },
+    {
+      "skillId": "sk-4780",
+      "name": "潜袭",
+      "binding": "msgs-1556-classic/sk-4780",
+      "derived": false,
+      "source": "https://wiki.biligame.com/msgs/潜袭/界马岱",
+      "revision": 21148
+    }
+  ],
+  "implementation": "2428b9e38b004404f7cbaed7170f381fe6bf869f",
+  "module": "engine/abilities/msgs-1556.ts",
+  "tests": "tests/msgs-1556.test.ts",
+  "lean": "formal/H21556.lean",
+  "portrait": {
+    "artist": "大佬荣",
+    "file": "https://wiki.biligame.com/msgs/文件:界马岱-经典形象.jpg",
+    "file_page_id": 1533,
+    "file_revision": 10643,
+    "reference_sha256": "a199fa397d498e043a067f65e22cafd7e5546dde9918f16c3bd4cf05f4c27c78",
+    "rights": "仅核来源，未获改编及分发授权。未绘制或接入。",
+    "reference_check": "银甲红缨骑将居右，左侧深色马首，举兵器，红色背景。",
+    "candidate_sha256": null,
+    "layers": null,
+    "slot_112x160": null,
+    "visual_accepted": false
+  },
+  "lines": [
+    {
+      "work_item": "msgs-1556-classic-intro",
+      "address": {
+        "versionKey": "msgs-1556-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "界马岱",
+      "trigger": "选将结束且公开首次入场",
+      "subtitle": "把马铃摘了，随我进山。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1556/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1556-classic-sk-4778",
+      "address": {
+        "versionKey": "msgs-1556-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "ride",
+        "skillId": "sk-4778"
+      },
+      "speaker": "界马岱",
+      "trigger": "开局身份武将公开，马术仅宣告一次",
+      "subtitle": "循着山脊走，天明前便可抵营。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1556/classic/skill__sk-4778-ride__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1556-classic-sk-4780",
+      "address": {
+        "versionKey": "msgs-1556-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "ambush",
+        "skillId": "sk-4780"
+      },
+      "speaker": "界马岱",
+      "trigger": "准备阶段确认发动潜袭",
+      "subtitle": "马蹄裹毡，莫惊了坡下的哨兵。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1556/classic/skill__sk-4780-ambush__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1556-classic-death",
+      "address": {
+        "versionKey": "msgs-1556-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "界马岱",
+      "trigger": "确认阵亡",
+      "subtitle": "家书还在鞍袋里……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1556/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1556-classic-win",
+      "address": {
+        "versionKey": "msgs-1556-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "speaker": "界马岱",
+      "trigger": "公开终局胜者",
+      "subtitle": "蹄声一起，敌营已在身后。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1556/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "voice": "无本批声线及录音分发许可。仅台本，未录音。",
+  "exclusions": "未提交、未明置、取消、私有选择、恢复、濒死获救、平局均不播。无独立状态工单。",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待制作",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待制作",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "blockers": [
+    "未获图像改编分发和录音许可",
+    "待授权、独立复核、共享注册、事件适配及整局回放",
+    "正式接入。隔离宿主开局公开马术，准备阶段默认发动潜袭并选择首个合法成本和目标。正式交互、版本存档与技能队列待接线。复合牌按素材同色继承，混色按无色处理，未改国战。",
+    "排位池未核，不启用。欢乐暂缓。"
+  ],
+  "evidence": "../H2-10.md",
+  "latest_handoff": "9ece0028561b409a1efd7110caa306753ba32143",
+  "profile_revision": 14160227,
+  "initial_shield": 0,
+  "adapter": "tools/h210/1556.mjs",
+  "deferred": {
+    "versionKey": "msgs-1556-guozhan",
+    "claim": "claimed-deferred-mode",
+    "tested": false
+  },
+  "acceptance": {
+    "version": "msgs-1556-classic",
+    "scope": "四人身份隔离验证，未进正式版本。",
+    "identity": {
+      "eligible": true,
+      "draft": "isolated",
+      "display": null,
+      "match": {
+        "versionKey": "msgs-1556-classic",
+        "seed": 0,
+        "owner": 2,
+        "observed": [],
+        "steps": 177,
+        "result": "主忠",
+        "events": [
+          {
+            "at": 4,
+            "seq": 9,
+            "versionKey": "msgs-1556-classic",
+            "sourceId": "printed",
+            "skillId": "sk-4778",
+            "branchId": "ride"
+          },
+          {
+            "at": 28,
+            "seq": 58,
+            "versionKey": "msgs-1556-classic",
+            "sourceId": "printed",
+            "skillId": "sk-4780",
+            "branchId": "ambush"
+          },
+          {
+            "at": 48,
+            "seq": 116,
+            "versionKey": "msgs-1556-classic",
+            "sourceId": "printed",
+            "skillId": "sk-4780",
+            "branchId": "ambush"
+          },
+          {
+            "at": 66,
+            "seq": 172,
+            "versionKey": "msgs-1556-classic",
+            "sourceId": "printed",
+            "skillId": "sk-4780",
+            "branchId": "ambush"
+          },
+          {
+            "at": 75,
+            "seq": 203,
+            "versionKey": "msgs-1556-classic",
+            "sourceId": "printed",
+            "skillId": "sk-4780",
+            "branchId": "ambush"
+          },
+          {
+            "at": 80,
+            "seq": 227,
+            "versionKey": "msgs-1556-classic",
+            "sourceId": "printed",
+            "skillId": "sk-4780",
+            "branchId": "ambush"
+          },
+          {
+            "at": 97,
+            "seq": 265,
+            "versionKey": "msgs-1556-classic",
+            "sourceId": "printed",
+            "skillId": "sk-4780",
+            "branchId": "ambush"
+          },
+          {
+            "at": 112,
+            "seq": 305,
+            "versionKey": "msgs-1556-classic",
+            "sourceId": "printed",
+            "skillId": "sk-4780",
+            "branchId": "ambush"
+          },
+          {
+            "at": 122,
+            "seq": 334,
+            "versionKey": "msgs-1556-classic",
+            "sourceId": "printed",
+            "skillId": "sk-4780",
+            "branchId": "ambush"
+          },
+          {
+            "at": 132,
+            "seq": 366,
+            "versionKey": "msgs-1556-classic",
+            "sourceId": "printed",
+            "skillId": "sk-4780",
+            "branchId": "ambush"
+          },
+          {
+            "at": 144,
+            "seq": 399,
+            "versionKey": "msgs-1556-classic",
+            "sourceId": "printed",
+            "skillId": "sk-4780",
+            "branchId": "ambush"
+          },
+          {
+            "at": 170,
+            "seq": 449,
+            "versionKey": "msgs-1556-classic",
+            "sourceId": "printed",
+            "skillId": "sk-4780",
+            "branchId": "ambush"
+          }
+        ],
+        "saveSha256": "81eb27d5eb055f12c771b2ae620af6d0d5132dfcbd0ade448ca0acb881e46d46",
+        "traceSha256": "6feb9073b3dbbac50d3a7afb992640b5cc998485637936251992d1a23c6ed27a"
+      },
+      "additional": [],
+      "restore": "isolated",
+      "leanReplay": "isolated",
+      "driver": "node tools/h210/run.mjs 1556"
+    },
+    "ranked": {
+      "enabled": false,
+      "reason": "图鉴未给本版排位池资格，仓库 pairs 赛制说明不足以授权入池。"
+    },
+    "skills": [
+      {
+        "skillId": "sk-4778",
+        "cases": "tests/msgs-1556.test.ts",
+        "branches": [
+          "ride"
+        ],
+        "isolated": [
+          "ride"
+        ],
+        "live": null
+      },
+      {
+        "skillId": "sk-4780",
+        "cases": "tests/msgs-1556.test.ts",
+        "branches": [
+          "ambush"
+        ],
+        "isolated": [
+          "ambush"
+        ],
+        "live": null
+      }
+    ],
+    "recording": null,
+    "clarity": null,
+    "livePlayback": null,
+    "subtitleSync": null,
+    "silenceOnWrongSourceCancelPrivate": null,
+    "noRepeatOnRestore": null,
+    "review": null,
+    "accepted": false
+  }
+}
