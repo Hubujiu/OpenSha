@@ -1,0 +1,46 @@
+{
+  "schema": "opensha-cumulative-ci/1",
+  "kind": "actual-full-candidate-verification",
+  "candidateCommit": "fd7d2d8ff81d701c755bd58e03bc3ab259c75bdc",
+  "candidateTree": "0e7c1451593e640a971bdc9fc5ae63cf94f55475",
+  "baseline": "0181c96fb4f4b11a1cd6178640eee6fcfc5020d0",
+  "actualCheckout": "7017306c87ff0d50aa02d7039f26bebe876d6134",
+  "actualCheckoutTree": "0e7c1451593e640a971bdc9fc5ae63cf94f55475",
+  "pr": 105,
+  "runId": 52157658135,
+  "jobId": 161282956607,
+  "status": "success",
+  "platform": "Windows GitHub hosted runner",
+  "code": {
+    "tests": 863,
+    "passed": 863,
+    "failed": 0,
+    "seconds": 51.2
+  },
+  "proof": {
+    "status": "success",
+    "seconds": 257.1
+  },
+  "versionKey": "msgs-2731-classic",
+  "sourceRevision": 5013,
+  "skills": [
+    "sk-2746",
+    "sk-2747"
+  ],
+  "mandatoryDriver": "tools/verify-h4b-han.mjs",
+  "mandatoryDriverCases": {
+    "acceptAndDecline": true,
+    "allRealSkillBranches": true,
+    "fourHostAndLeanMutationNegatives": true
+  },
+  "actualFullDriverTraceHashes": null,
+  "priorExactHostAndWireReceipt": "715859a9707537f1ff421fcc4e98a890ed890fd0",
+  "priorBoundedPendingExplorationReceipt": "477ccaa2c5d5eed56a20b8fe7f3f5ae05b917685",
+  "formalHeroAcceptance": false,
+  "limits": [
+    "Full code/proof success on exact tree. The standard job summary did not expose per-case raw trace hashes or step counts; exact host receipts retain those independently.",
+    "Actual nonempty suspended Shenduan target record not observed by bounded exploration.",
+    "Portrait and voice rights, actual audio files and playback, independent acceptance and live ranked eligibility remain pending.",
+    "No main merge or deployment."
+  ]
+}
