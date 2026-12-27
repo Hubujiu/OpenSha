@@ -28,7 +28,7 @@ const frames=[trace.initial,...trace.moves.map(m=>m.next)],idx=frames.findIndex(
 assert.ok(idx>=0&&idx<trace.moves.length,"mandatory trace must contain a real supply menu");
 const window=frames[idx],move=trace.moves[idx],card=window.pilot.supplyCard-1,target=window.pilot.supplyTargets[move.action.choice];
 assert.equal(window.pilot.tag,"shenduan");assert.ok(window.pilot.supplyTargets.length>0);assert.ok(window.discard.includes(card));
-assert.ok(supplyUse(window,move.action,move.next));assert.ok(supplyTargetsMatch(window,move.next,move.action));
+assert.ok(supplyUse(window,move.action,move.next.transfers));assert.ok(supplyTargetsMatch(window,move.next,move.action));
 add("real-supply-material-and-target-menu",window);
 const pending=frames.slice(idx+1).find(f=>f.pilot.hanSupplies.some(x=>x.card===card));
 if(pending){assert.deepEqual(pending.pilot.hanSupplies.find(x=>x.card===card),{card,target});add("real-suspended-supply-target",pending);}
