@@ -31,6 +31,7 @@ for(const {name,versionKey:version,mode} of cases){
   for(const [seed,variant] of schedule[id]){
     let m=newMatch(mode,seed);
     const evidence=[],queue=heroVoiceQueue([]);
+    let skillChoice;
     queue.reset(version);
     const trace={initial:project(m.state),moves:[]};
     const observe=trackPilot(trace,mode,seed,variant);
@@ -39,6 +40,8 @@ for(const {name,versionKey:version,mode} of cases){
       const a=decideThird(m.state,version,variant),seq=m.state.sequence;
       const before=m,prev=m.state;
       if(prev.prompt.kind==="pick"){
+        if(/^(推锋|设伏|贲育|天妒|先辅|筹策|鸡肋|啖酪|安东|应势|权计|自立|排异)/.test(prev.prompt.title))
+          skillChoice??=trace.moves.length;
         const other=perspective(prev,(prev.prompt.actor+1)%prev.players.length);
         assert.equal(other.prompt.title,"选择中");
         assert.equal(other.prompt.options.length,0);
@@ -83,8 +86,8 @@ for(const {name,versionKey:version,mode} of cases){
     console.log(version,seed,m.state.revision,[...seen]);
     label=id+"-"+seed+"-"+variant;
     const bad=structuredClone(trace);
-    const pick=bad.moves.find(x=>x.action.kind===0 && x.action.stamp>6);
-    assert.ok(pick);
+    const pick=bad.moves[skillChoice];
+    assert.equal(pick.action.kind,0);
     pick.action.choice=9999;
     run(bad,"verify",true);
     run(trace,"verify");

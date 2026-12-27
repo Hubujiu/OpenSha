@@ -10,7 +10,7 @@
   "verification": {
     "identity": "node tools/verify-h109.mjs",
     "behavior": "nsh test tests/h109.test.ts",
-    "application": "pending",
+    "application": "nsh test H109.test.tsx",
     "seeds": [
       1
     ],
@@ -27,7 +27,6 @@
     "licensed clips",
     "live playback",
     "platform",
-    "application",
     "extra phase and forced Slash review"
   ],
   "accepted": false,

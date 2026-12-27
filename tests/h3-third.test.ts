@@ -19,7 +19,7 @@ test("[sk-273] awakening provenance required before expulsion",()=>{
   const m=thirdAt("msgs-263-classic",139,146,1),before=encode(m);
   expect(trySubmit(m,{actor:0,at:146,type:"activate",name:expel}).accepted).toBe(false);
   expect(encode(m)).toBe(before);
-  const g=thirdAt("msgs-263-classic",139,147,1).state;
+  const g=submit(m,decideThird(m.state,"msgs-263-classic",1)).state;
   expect(legalActions(g).some(a=>a.type==="activate" && a.name===expel)).toBe(true);
   expect(perspective(g,1).players[0].fields).toBe(undefined);
 });
@@ -44,3 +44,21 @@ for(const [id,seed,rev,variant] of [
     expect(encode(submit(restored,a))).toBe(encode(submit(m,a)));
   });
 }
+
+import {pilotSpeech} from "../ui/hero-voice.ts";
+test("[sk-273] only an awakened printed source can announce Paiyi, never replay it",()=>{
+  const m=thirdAt("msgs-263-classic",139,148,1),a=decideThird(m.state,"msgs-263-classic",1);
+  const g=submit(m,a).state,v=perspective(g,1),seq=m.state.sequence;
+  const event=v.events.find(e=>e.seq>seq && e.type==="skill" && e.origin?.skillId==="sk-273");
+  if(event?.type!=="skill" || !event.origin)throw Error("Missing Paiyi");
+  const stream=pilotSpeech();
+  stream.reset(g.scenario.id,seq);
+  expect(stream.observe({events:[event],players:v.players.map(p=>({...p,spent:[]}))},seq)).toEqual([]);
+  stream.reset(g.scenario.id,seq);
+  expect(stream.observe({events:[{...event,origin:{...event.origin,sourceId:"printed"}}],players:v.players},seq)).toEqual([]);
+  stream.reset(g.scenario.id,seq);
+  expect(stream.observe({events:[event],players:v.players},seq)).toEqual([
+    {seq:event.seq,address:{kind:"skill",...event.origin},available:false}]);
+  expect(stream.observe(v,seq)).toEqual([]);
+  expect(stream.take()).toBe(undefined);
+});
