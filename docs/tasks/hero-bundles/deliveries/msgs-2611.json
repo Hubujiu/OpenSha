@@ -33,7 +33,7 @@
   "art": {
     "status": "未核实原画摘要与批准许可；未制成母稿、人物/纸层、卡位，不计验收"
   },
-  "source_verified": "待复核",
+  "source_verified": "通过",
   "portrait_accepted": "待核",
   "profile_accepted": "待复核",
   "lines_accepted": "待复核",
@@ -139,5 +139,13 @@
     "identity": "普通图鉴有身份图标，未独立核定版本级资格",
     "rankS12": "S12神话再临第3行第8格，仅姓名候选",
     "currentRank": "unknown-not-evaluated"
+  },
+  "sourceRecheck": {
+    "ref": "95419d94dfabb4358ddf9f3db78da68da71cd75e",
+    "path": "../source-rechecks/msgs-2611-classic.json",
+    "producerVerified": true,
+    "priorObservation": "固定普通正文脚注此前不可见；旧候选保留sourceVerified:false，旧测试记录不追溯修改",
+    "candidateMetadataFollowup": "需要在迁移候选把sourceVerified标记与定向测试改为经核的新事实；独立新候选须重新复验",
+    "independentReview": "待复核"
   }
 }
