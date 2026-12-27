@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
+import {mkdirSync,writeFileSync} from "node:fs";
+import {resolve} from "node:path";
+import {fileURLToPath} from "node:url";
 import {newMatch,submit,restore,encode,perspective,chooseBotAction,checkState,distance,legalActions,trySubmit} from "../engine/index.ts";
 import {project,command,certify} from "../engine/kernel.ts";
 import {baiyiTrial} from "../standard/baiyi-pilot.ts";
@@ -76,13 +79,16 @@ function trial(seed){
   trace.moves.push({action:command(a),next:t});
  }
  const save=encode(m);if(m.state.result)assert.equal(encode(restore(mode,save)),save);
+ if(process.argv.includes("--capture")){const root=fileURLToPath(new URL("../",import.meta.url)),work=resolve(root,".nsh/verify");mkdirSync(work,{recursive:true});writeFileSync(resolve(work,"baiyi-"+seed+".trace.ndjson"),JSON.stringify(trace)+"\n");writeFileSync(resolve(work,"baiyi-"+seed+".save.json"),save);}
  return {seed,steps:trace.moves.length,winner:m.state.result,selected,first,fullDenied,cancel1,cancel2,restores,invalid,stale,limited,swap,post,negatives,traceSHA:hash(JSON.stringify(trace)+"\n"),saveSHA:hash(save)};
 }
+const nonLordOnly=process.argv.includes("--nonlord-only");
 let results=[],found=false;
 for(let seed=0;seed<80&&results.length<24;seed++){
- if(!newMatch(mode,seed).state.draft?.pool.some(row=>row.some(p=>p.versionKey===jinglueVersion)))continue;
+ const initial=newMatch(mode,seed).state;
+ if(!initial.draft?.pool.some((row,i)=>(!nonLordOnly||i!==initial.first)&&row.some(p=>p.versionKey===jinglueVersion)))continue;
  const r=trial(seed);results.push(r);console.log("baiyi-trial "+JSON.stringify(r));
- if(r.winner&&r.swap?.changes.length&&r.post&&r.fullDenied&&r.cancel1&&r.cancel2&&r.limited){found=true;break;}
+ if(r.winner&&r.swap?.changes.length&&r.post&&r.fullDenied&&r.cancel1&&r.cancel2&&r.limited&&(!nonLordOnly||r.swap.actor!==r.first)){found=true;break;}
 }
 console.log("baiyi-summary "+JSON.stringify({elapsedMs:Date.now()-start,found,results}));
 assert.ok(found,"No qualifying complete real non-lord Baiyi within bounded seed set");
