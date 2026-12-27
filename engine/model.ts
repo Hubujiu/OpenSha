@@ -157,6 +157,8 @@ export interface Use {
   chosen?:Seat[];
   checkedWeapon?: boolean;
   empowered?: boolean;
+  virtual?:import("./abilities/h4c-zhong-huomo-model.ts").HuomoVirtual;
+  huomoToken?:number;
 }
 
 export type Timing = typeof ruleTimings[number];
@@ -167,7 +169,8 @@ export type Judge = { actor: Seat; reason: "定品" | "潜袭" | "筹策" | "del
   use?: Use; attack?: Attack; source?: Seat; assist?: Assist; ambushHit?:DamageEffect };
 export type Attack = { kind: "attack"; source: Seat; target: Seat; card: CardId; damage: number; nature: Nature;
   h207Id?:number;
-  ignoreArmor?: boolean; needed?: number; helpOffered?: boolean; as?: string; materials?: CardId[] };
+  ignoreArmor?: boolean; needed?: number; helpOffered?: boolean; as?: string; materials?: CardId[];
+  virtual?:import("./abilities/h4c-zhong-huomo-model.ts").HuomoVirtual; huomoToken?:number };
 
 // Only plain data can be suspended. The head of each response queue has
 // priority; a new counter restarts priority around the table.
@@ -190,7 +193,7 @@ export type Prompt =
 export type Action = { actor: Seat; at: number } & (
   | { type: "choose"; index: number }
   | { type: "activate"; name: string }
-  | { type: "play"; card: CardId; target: Seat | null; extra?: Seat[]; as?: string; materials?: CardId[]; via?: "msgs-2468-classic/sk-2469" }
+  | { type: "play"; card: CardId; target: Seat | null; extra?: Seat[]; as?: string; materials?: CardId[]; via?: "msgs-2468-classic/sk-2469" | "msgs-2593-classic/sk-2658" }
   | { type: "recast"; card: CardId }
   | { type: "end" }
   | { type: "discard"; card: CardId }
@@ -250,6 +253,7 @@ export type Effect =
   | { kind: "next"; after: Seat }
   | { kind: "judge"; card: CardId }
   | { kind: "settle"; card: CardId }
+  | { kind:"huomoClose";token:number }
   | { kind: "target"; use: Use }
   | { kind: "validate"; use: Use }
   | { kind: "apply"; use: Use }
@@ -324,7 +328,7 @@ export type Effect =
 export type DamageEffect = {
   kind: "damage"; source: Seat | null; target: Seat; damage: number; nature: Nature;
   counsel?:boolean;
-  spread: boolean; propagated?: boolean; ignoreArmor?: boolean; card?: CardId; materials?: CardId[]; slash?: boolean; invasion?: boolean;
+  spread: boolean; propagated?: boolean; ignoreArmor?: boolean; card?: CardId; materials?: CardId[]; slash?: boolean; invasion?: boolean; huomoToken?:number;
 };
 
 export type EventData =
@@ -338,6 +342,7 @@ export type EventData =
   | { type: "phase" | "skip"; actor: Seat; phase: Phase }
   | { type: "draw" | "heal" | "shield" | "loseHp" | "gainMaxHp" | "loseMaxHp"; actor: Seat; amount: number }
   | { type: "play"; actor: Seat; card: CardId; target: Seat | null; as?: string; extra?: Seat[] }
+  | { type:"virtualPlay"|"virtualImmune"; actor:Seat; name:string; target:Seat|null; sourceId:string }
   | { type: "discard" | "broken" | "cancel" | "respond" | "recast" | "reveal" | "immune"; actor: Seat; card: CardId; as?: string }
   | { type: "judgement"; actor: Seat; card: CardId; revealed: CardId | null; hit: boolean }
   | { type: "link" | "flip"; actor: Seat; active: boolean }
@@ -350,6 +355,10 @@ export type GameEvent = EventData & { seq: number; turn: number };
 
 import type {XiaState,XiaHit} from "./abilities/h4b-xia-binding.ts";
 export interface Game {
+  huomoActive?:import("./abilities/h4c-zhong-huomo-active.ts").HuomoReceipt;
+  huomoIssued?:import("./abilities/h4c-zhong-huomo-active.ts").HuomoReceipt[];
+  huomoClosed?:number[];
+  huomoHits?:import("./abilities/h4c-zhong-huomo-active.ts").HuomoHit[];
   zhongHurt?:readonly number[];
   zhongChecked?:import("./abilities/h4c-zhong-zuoding.ts").ZhongChecked[];
   zhongJournal?:import("./abilities/h4c-zhong-zuoding.ts").ZhongJournal[];

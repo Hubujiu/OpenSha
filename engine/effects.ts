@@ -1,4 +1,5 @@
 import {finishChenReward} from "./abilities/chen-judge-ledger.ts";
+import {closeHuomoSlash} from "./abilities/h4c-zhong-huomo-active.ts";
 import {stepZhong} from "./abilities/h4c-zhong-zuoding.ts";
 import {chenStep} from "./abilities/h4b-chen.ts";
 import {resultB} from "./abilities/msgs-3338.ts";
@@ -167,7 +168,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
       if(g.h207)onTiming(g,e.use,e.point);
       if (e.point === useTimings[3] && g.stack.some(x=>x.kind === "target" && x.use === e.use))
         g.stack.push({kind:"targetCheck",use:e.use});
-      trace(g, { point: e.point, actor: e.use.actor, target: e.use.target, card: e.use.card, as: e.use.as });
+      trace(g, { point: e.point, actor: e.use.actor, target: e.use.target, card: e.use.virtual?undefined:e.use.card, as: e.use.as });
       if(g.scenario.training && e.point===useTimings[1])trickFee(g,e.use);
       if(e.point===useTimings[5])offerKangKai(g,e.use);
       break;
@@ -224,6 +225,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "sunLiu": sunLiuStep(g,e); break;
     case "chen": chenStep(g,e); break;
     case "zhong": stepZhong(g,e); break;
+    case "huomoClose":closeHuomoSlash(g,e.token);break;
     case "h4": h4Step(g,e); break;
     case "raidPay": case "raidAim": case "raidFinish":raidStep(g,e,scheduleRaid);break;
     case "loyalty": case "collectSlash":resolveLoyalty(g,e);break;

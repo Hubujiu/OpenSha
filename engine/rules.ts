@@ -1,3 +1,5 @@
+import {huomoForms,isHuomoSlash} from "./abilities/h4c-zhong-huomo-model.ts";
+import {huomoSkill} from "./abilities/h4c-zhong-binding.ts";
 import {canChen} from "./abilities/h4b-chen.ts";
 import {activeSunLiu} from "./abilities/h4c-sun-liu.ts";
 import {blocked1532} from "./abilities/msgs-1532.ts";
@@ -540,6 +542,10 @@ export function legalActions(g: Game): Action[] {
       }
     }
     playChoices(g,p,materials(g,p,q),list,true);
+    for(const cost of [...p.hand,...Object.values(p.equipment)])for(const name of huomoForms(g,p.seat,cost))if(isHuomoSlash(name)){
+      const face=def(g,{card:cost,as:name});
+      for(const target of targets(g,p,face,cost))if(target!==null)list.push({...stamp,type:"play",card:cost,as:name,target,via:huomoSkill.key});
+    }
     if(g.commandHero?.restricted===g.turn.number)for(let i=list.length-1;i>=0;i--){
       const a=list[i];
       if(a.type==="play" && (a.target!==null && a.target!==q.actor || a.extra?.some(t=>t!==q.actor) ||

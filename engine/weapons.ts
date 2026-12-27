@@ -57,7 +57,7 @@ export function hit(g: Game, a: Attack) {
   const e = def(g, a).effect;
   const weapon = e.kind === "attack" && e.aim === "other" ? item(g, p, "weapon") : "";
   const harm: Effect = { kind: "damage", source, target, nature: a.nature, damage: a.damage,
-    spread: true, ignoreArmor: a.ignoreArmor, card: a.card, materials: a.materials,
+    spread: true, ignoreArmor: a.ignoreArmor, card: a.virtual?undefined:a.card, materials: a.materials,...(a.virtual?{huomoToken:a.huomoToken}:{}),
     slash:e.kind==="attack" && e.aim==="other" };
   if (weapon === "寒冰剑" && (t.hand.length || Object.keys(t.equipment).length)) {
     pick(g, source, "寒冰剑", [

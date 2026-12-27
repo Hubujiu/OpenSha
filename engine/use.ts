@@ -71,6 +71,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
       amount:choices.indexOf(e.nature),card:null},0,2)];
   }
   if (active) g.stack.push({ kind: "resume" });
+  if(u.virtual){if(u.huomoToken===undefined||u.materials?.length!==0)throw Error("Invalid Huomo virtual materials");g.stack.push({kind:"huomoClose",token:u.huomoToken});}
   const ask=g.raid && captureRaid(g,u);
   if (e.kind === "wine" && !u.rescuing) {
     if(g.turn.drank && atlasFree(g,p,card))u.atlasDrink=true;
@@ -156,7 +157,8 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   if(g.scenario.training && has(owner,"急袭") && u.as==="顺手牵羊" && owner.fields?.includes(card))
     emit(g,{type:"skill",actor,name:"急袭"});
   if(!prepaid)for (const id of physical) move(g,id,detach(g,owner,id,id===physical[0]),table);
-  emit(g, { type: "play", actor, card, target: u.target, as: u.as, extra: u.extra });
+  if(u.virtual)emit(g,{type:"virtualPlay",actor,name:u.virtual.name,target:u.target,sourceId:u.virtual.source});
+  else emit(g, { type: "play", actor, card, target: u.target, as: u.as, extra: u.extra });
   usedA(g);
   used14393(g,u);
   recordBenxi(g,actor);
@@ -165,7 +167,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   if(jin)emit(g,{type:"skill",actor,name:"进讨",origin:{
     versionKey:wuBan,skillId:"sk-13408",sourceId:"printed",branchId:"base"}});
   recordCai(g,actor);
-  if(actor===payer)recordShizhi(g,p,card,u.as,input.materials);
+  if(actor===payer&&!u.virtual)recordShizhi(g,p,card,u.as,input.materials);
   recordAtlas(g,p,physical);
 }
 
@@ -248,7 +250,8 @@ export function validateTarget(g: Game, use: Use) {
   if ((g.scenario.training && e.kind==="invasion" && blocksRaid(t)) ||
       (armor === "仁王盾" && slash && material.length > 0 && material.every(id => isBlack(printed(g,g.players[actor],id)))) ||
       (armor === "藤甲" && (e.kind === "invasion" || (e.kind === "attack" && (use.element??e.nature) === "normal")))) {
-    emit(g, { type: "immune", actor: t.seat, card, as: use.as });
+    if(use.virtual)emit(g,{type:"virtualImmune",actor:t.seat,name:use.virtual.name,target:use.target,sourceId:use.virtual.source});
+    else emit(g, { type: "immune", actor: t.seat, card, as: use.as });
     return;
   }
   if (!use.insist && (counterable || use.judging) && allowsCounter(g,actor,target,def(g,use),use.judging)) {
@@ -304,7 +307,7 @@ export function applyCard(g: Game, u: Use) {
         ...(u.h207Id?{h207Id:u.h207Id}:{}),
         nature: u.element??e.nature, ignoreArmor: (slash && weapon === "青釭剑") || benxiArmor(g,actor,t.seat),
         needed: (slash && (has(p,"无双") || (g.scenario.training && doubleDodge(p,t))) ? 2 : 1)+Number(!!u.empowered),
-        as: u.as, materials: u.materials };
+        as: u.as, materials: u.materials,...(u.virtual?{virtual:u.virtual,huomoToken:u.huomoToken}:{}) };
       if(u.insist || slash && u.unanswerable)g.stack.push({kind:"hit",attack:strike});
       else if (slash && has(p, "铁骑")) {
         pick(g, actor, "铁骑", [

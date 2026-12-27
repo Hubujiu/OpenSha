@@ -7,6 +7,7 @@ import {zhongHero,huomoSkill} from "./h4c-zhong-binding.ts";
 
 export type HuomoName="杀"|"火杀"|"雷杀"|"闪"|"桃"|"酒";
 export type HuomoVirtual={kind:"huomo-virtual";actor:number;name:HuomoName;family:"基本";suit:null;rank:null;materials:readonly [];source:typeof huomoSkill.key};
+export const isHuomoSlash=(name:string|undefined):name is "杀"|"火杀"|"雷杀"=>name==="杀"||name==="火杀"||name==="雷杀";
 export type HuomoPlan={actor:number;cost:number;revision:number;turn:number;prompt:Prompt["kind"];name:HuomoName;virtual:HuomoVirtual};
 export const huomoBudget=(actor:number,name:HuomoName)=>"huomo/"+actor+"/"+(name.endsWith("杀")?"杀":name);
 function ready(g:Game,p:Player){
@@ -47,6 +48,9 @@ export function prepareHuomo(g:Game,actor:number,cost:number,name:HuomoName,revi
 export function moveHuomoCost(g:Game,plan:HuomoPlan){
   const fresh=prepareHuomo(g,plan.actor,plan.cost,plan.name,plan.revision);
   if(!fresh||JSON.stringify(fresh)!==JSON.stringify(plan))return;
+  return executePrice(g,plan);
+}
+function executePrice(g:Game,plan:HuomoPlan){
   const p=g.players[plan.actor],src=paySource(g,p,plan.cost)!;
   const start=g.transfers.length;
   const actual=detach(g,p,plan.cost);
@@ -54,5 +58,15 @@ export function moveHuomoCost(g:Game,plan:HuomoPlan){
   move(g,plan.cost,src,deck);
   g.drawPile.push(plan.cost);
   g.turn.flags.push(huomoBudget(plan.actor,plan.name));
-  return {virtual:fresh.virtual,payment:plan.cost,src,start,end:g.transfers.length,turn:g.turn.number};
+  return {virtual:plan.virtual,payment:plan.cost,src,start,end:g.transfers.length,turn:g.turn.number};
+}
+
+export function moveHuomoCostOnFork(g:Game,plan:HuomoPlan,q:Prompt){
+  const p=g.players[plan.actor];
+  if(g.revision!==plan.revision+1||g.prompt!==null||q.kind!=="play"||q.actor!==plan.actor||
+    plan.prompt!=="play"||plan.turn!==g.turn.number||g.turn.seat!==plan.actor||!isHuomoSlash(plan.name)||
+    !ready(g,p)||paySource(g,p,plan.cost)===undefined||!demand(q,p.seat).includes(plan.name)||
+    g.turn.flags.includes(huomoBudget(p.seat,plan.name))||
+    JSON.stringify(plan.virtual)!==JSON.stringify({kind:"huomo-virtual",actor:plan.actor,name:plan.name,family:"基本",suit:null,rank:null,materials:[],source:huomoSkill.key}))return;
+  return executePrice(g,plan);
 }
