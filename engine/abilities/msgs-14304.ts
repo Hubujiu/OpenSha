@@ -1,5 +1,5 @@
 import type {Game,Player,Use,GameEvent} from "../model.ts";
-import {def,detach,emit,remove} from "../zones.ts";
+import {def,detach,draw,emit,remove,randomIndex} from "../zones.ts";
 import {has} from "./loadout.ts";
 import {drawN} from "./jobs.ts";
 import {deck,move,table,receive,trash,discard} from "../movement.ts";
@@ -92,6 +92,52 @@ export function escortStart(g:Game){
   p.spent=p.spent.filter(m=>m!==waiting);
   const source=g.players.find(t=>t.spent?.includes(escort));
   if(source)publish(g,source.seat,escort,"draw");
-  g.stack.push(drawN(p.seat,2));
+  draw(g,p,2);
+  return true;
+}
+
+// Standalone derived-card settlement for expanded-deck fixtures. The shared
+// standard identity deck does not include these cards. Only give the actor
+// their own gained IDs, never broadcast a random hand transfer.
+type VeilGame=Game & {veilExchange?:{actor:number;targets:number[];card:number;turn:number}};
+export function veilExempt(g:Game,id:number){
+  const c=g.scenario.cards[id];
+  return c?.name==="瞒天过海" && c.family==="锦囊" && c.rank===5 && (c.suit==="♥" || c.suit==="♦");
+}
+export function takeVeils(g:VeilGame,actor:number,seq:number,card:number,choices:{target:number;id:number|null}[]){
+  const p=g.players[actor];
+  if(g.result!==null || g.veilExchange || g.sequence!==seq || g.turn.phase!=="play" ||
+    g.turn.seat!==actor || p?.life!=="alive" || !p.hand.includes(card) || !veilExempt(g,card) ||
+    choices.length<1 || choices.length>2 || new Set(choices.map(c=>c.target)).size!==choices.length)return false;
+  for(const {target,id} of choices){
+    const t=g.players[target];
+    if(target===actor || t?.life!=="alive" || !canTake(g,actor,target,true,id) ||
+      (id===null?!t.hand.length:!Object.values(t.equipment).includes(id) && !t.delays.some(d=>d.card===id)))return false;
+  }
+  const ordered=choices.slice().sort((a,b)=>((a.target-actor+g.players.length)%g.players.length)-
+    ((b.target-actor+g.players.length)%g.players.length));
+  const targets=ordered.map(c=>c.target);
+  g.veilExchange={actor,targets,turn:g.turn.number,card};
+  move(g,card,detach(g,p,card),table);
+  g.resolving.push(card);
+  const u={actor,card,target:targets[0],extra:targets.slice(1)};
+  emit(g,{type:"play",...u});
+  noteTrick(g,u);
+  for(const {target,id} of ordered){
+    const t=g.players[target],taken=id??t.hand[randomIndex(g,t.hand.length)];
+    receive(g,p,taken,detach(g,t,taken));
+    emit(g,{type:"take",actor,target,card:id,obtain:true});
+  }
+  return true;
+}
+export function giveVeils(g:VeilGame,actor:number,seq:number,ids:number[]){
+  const pending=g.veilExchange,p=g.players[actor];
+  if(g.sequence!==seq || !pending || pending.actor!==actor || g.turn.number!==pending.turn ||
+    g.result!==null || !g.resolving.includes(pending.card) || ids.length!==pending.targets.length ||
+    new Set(ids).size!==ids.length || ids.some(id=>!p.hand.includes(id) && !Object.values(p.equipment).includes(id)))return false;
+  for(const [i,id] of ids.entries())receive(g,g.players[pending.targets[i]],id,detach(g,p,id));
+  remove(g.resolving,pending.card);
+  discard(g,pending.card,table);
+  delete g.veilExchange;
   return true;
 }
