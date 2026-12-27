@@ -12,7 +12,7 @@
   "profile_accepted": "待复核",
   "lines_accepted": "待复核",
   "voice_accepted": "待制作",
-  "skills_tested": "独立31版真局4/873步、定向3/3；完整code/proof运行中；未进入共享I或正式验收",
+  "skills_tested": "独立31版真局4/873步、定向3/3；完整NSH794/794、code65.4s、proof242.4s通过；未进入共享I或正式验收",
   "integrated": "待I接入",
   "independent_review": "待复核",
   "approved": false,
@@ -235,7 +235,7 @@
     "baseline": "a869c8c4a4686a2a5f13f607f5e65cc2cb94a317",
     "patch": "../patches/H4B-mou-cao-a869c8c.patch",
     "tree": "60a2ef0b450100a8c9ddc329356f90bbea1b4caa",
-    "status": "独立31版真局4/873步、定向3/3；完整code/proof运行中",
+    "status": "独立31版真局4/873步、定向3/3；完整NSH794/794、code65.4s、proof242.4s通过",
     "replay": "../patches/H4B-mou-cao-real-replay.json"
   }
 }
