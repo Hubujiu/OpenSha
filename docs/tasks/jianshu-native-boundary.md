@@ -1,0 +1,5 @@
+# Independent native JianShu comparison trial
+
+Exact mobile classic SP Jia Xu msgs-1190-classic@41674, skill slot sk-1248@19747 fixed by H3. Mobile official https://www.sanguosha.cn/hero-detail-72.html L84. This source is isolated as a separate five-role scenario from Yongdi. Complete registered hero, ZhenLue, other modes, deferred Yongdi variants and Shanli are not claimed.
+
+Only actual native base-25 opponents. The host uses existing `payment/cost`, `rankWin`, `loseOne` and physical discard steps, private choice menus. Source pending state stays in Game, never player/spectator fields. Initial three cancellable prompts, actual black hand gift, legal directional attack range, then mandatory private comparison cards, public reveal only when both chosen, exact cost movements, real winner discards and loss receipts. Source abort/death before mandatory comparison, reactive repeated physical discard IDs, unusual other modes and all formal replay behavior are held until true evidence. Initial host candidate is not verified yet and must not enter default roster/main.

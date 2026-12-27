@@ -1,3 +1,4 @@
+import {jianshuFrameAvailable} from "./abilities/jianshu-check.ts";
 import {seating} from "./seat-ring.ts";
 import {wuYi,benxiFlag} from "./abilities/h110-cohort-binding.ts";
 import {huang} from "./abilities/h207-binding.ts";
@@ -154,6 +155,7 @@ function activate(s: Frame, p: Person, name: string) {
   if (s.prompt === 5) return lord && (name === "护驾" && s.demand === 1 || name === "激将" && s.demand === 2);
   if (name === "激将") return lord;
   if (s.flags.includes(name)) return false;
+  if(name==="间书")return jianshuFrameAvailable(s);
   if(name==="msgs-2211-classic/sk-2245")return p.general==="msgs-2211-classic" && s.actor===s.owner && s.phase===3 && !!s.pilot.jinglue && !s.pilot.jinglue.mark.length && !s.flags.includes(name) && s.people.some((t,i)=>(i!==s.actor||s.pilot.jinglue?.selfTrial===true)&&t.life===0&&t.hand.length>0);
   if(name==="msgs-2211-classic/sk-2246")return p.general==="msgs-2211-classic"&&s.actor===s.owner&&s.phase===3&&p.hp<p.cap&&!!s.pilot.baiyi&&!s.pilot.baiyi.spent&&s.people.filter((t,i)=>i!==s.actor&&i!==s.first&&t.life===0).length>=2;
   if(name==="msgs-3300-classic/sk-3301")return has(p,name) && s.actor===s.owner && s.phase===3 && p.hand.length>0 && s.people.some((t,i)=>i!==s.actor && t.life===0);

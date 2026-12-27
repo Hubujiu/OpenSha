@@ -1,3 +1,5 @@
+import {jianshuProjection} from "./abilities/jianshu-native.ts";
+import {jianshuFields,jianshuMatches,jianshuOpening} from "./abilities/jianshu-check.ts";
 import {yongdiProjection} from "./abilities/yongdi-native.ts";
 import {baiyiProjection,baiyiKey} from "./abilities/baiyi.ts";
 import {seatAt,seating,validSeatRing,sameSeatRing,staticSeatRing,swapRing} from "./seat-ring.ts";
@@ -86,6 +88,7 @@ export function project(g: Game) {
       ...jinglueProjection(g),
       ...baiyiProjection(g),
       ...yongdiProjection(g),
+      ...jianshuProjection(g),
       mouReady:g.players.some(p=>p.general?.versionKey==="msgs-4647-classic"&&p.mouMarks!==undefined),
       mouMarks:g.players.find(p=>p.general?.versionKey==="msgs-4647-classic")?.mouMarks??0,
       mouGuardRound:g.players.find(p=>p.general?.versionKey==="msgs-4647-classic")?.mouGuardRound??0,
@@ -189,6 +192,7 @@ heroes.set("",0);
 const kejiOwners = new Set<string>(roster.filter(h=>h.skills.some(name=>name === "克己")).map(h=>h.name));
 const canSkip = (s:Frame) => kejiOwners.has(s.people[s.actor]?.general) && !s.flags.includes("usedAttack");
 export function checkOpening(s: Frame) {
+  requireRule(jianshuOpening(s),"invalid isolated Jianshu opening");
   if(s.pilot.yongdi)requireRule(s.people.length===5&&!s.seatRing&&!s.pilot.jinglue&&sameData(s.book,basePack.rules)&&s.pool.flat().every(n=>n==="msgs-1190-classic"||roster.some(h=>h.name===n))&&!s.pilot.yongdi.grant.length&&!s.pilot.yongdi.menu.length,"invalid isolated Yongdi opening");
   if(s.pilot.baiyi)requireRule(s.people.length===5&&!!s.seatRing&&sameSeatRing(s.seatRing,seating(5))&&s.pilot.jinglue?.selfTrial===true&&s.pool.flat().every(n=>n==="msgs-2211-classic"||roster.some(h=>h.name===n))&&sameData(s.book,basePack.rules),"invalid isolated Baiyi opening");
   if(s.seatRing&&!sameSeatRing(s.seatRing,seating(s.people.length)))requireRule(s.people.length===5&&sameSeatRing(s.seatRing,staticSeatRing)&&s.pool.flat().every(n=>roster.some(h=>h.name===n))&&sameData(s.book,basePack.rules)&&!s.pilot.jinglue?.selfTrial,"invalid static seat-ring trial scope");
@@ -319,7 +323,7 @@ function baiyiMatches(s:Frame,t:Frame,c:Command){
 const yongdiSource="msgs-1190-classic";
 function yongdiFields(s:Frame){
  const y=s.pilot.yongdi,hasSource=s.people.some(p=>p.general===yongdiSource)||s.pool.flat().includes(yongdiSource);
- if(!y)return !hasSource;
+ if(!y)return !hasSource||!!s.pilot.jianshu;
  if(s.people.length!==5||s.seatRing||s.pilot.jinglue||!Array.isArray(y.grant)||!Array.isArray(y.menu))return false;
  if(y.grant.length){
   const [issuer,recipient,at]=y.grant,a=s.people[issuer],b=s.people[recipient];
@@ -341,6 +345,7 @@ function yongdiMatches(s:Frame,t:Frame,c:Command){
    t.people[a.menu[0]].changes.filter(d=>d.kind===5&&d.amount===1).length===1;
 }
 export function checkFrame(s: Frame) {
+  requireRule(jianshuFields(s),"Jianshu isolated physical receipt");
   requireRule(yongdiFields(s),"Yongdi exact isolated grant projection");
   requireRule(baiyiFields(s),"isolated physical seat ring and Baiyi scope");
   requireRule(jinglueFields(s),"Jinglue private projection shape and ownership");
@@ -753,6 +758,7 @@ function benxiLedger(before:Frame,next:Frame,c:Command){
   return now===old+Number(used);
 }
 export function certify(before: Frame, next: Frame, c: Command) {
+  requireRule(jianshuMatches(before,next,c),"Jianshu exact gift, private comparison and physical penalties");
   requireRule(yongdiMatches(before,next,c),"Yongdi actual damaged-source menu and append-only lord-skill grant");
   requireRule(baiyiMatches(before,next,c),"Baiyi exact menu, one permitted physical swap or unchanged seat ring");
   requireRule(jinglueMatches(before,next,c),"Jinglue exact menu and physical marker lifecycle");

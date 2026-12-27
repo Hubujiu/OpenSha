@@ -213,6 +213,7 @@ export type Effect =
   | import("./abilities/jinglue.ts").JinglueEffect
   | import("./abilities/baiyi.ts").BaiyiEffect
   | import("./abilities/yongdi-native.ts").YongdiEffect
+  | import("./abilities/jianshu-native.ts").JianshuEffect
   | import("./abilities/zhou-classic.ts").ZhouClassicStep
   | import("./abilities/caoang.ts").CaoAngStep
   | import("./abilities/xia-closing-pilot.ts").XiaStep
@@ -355,6 +356,7 @@ export interface Game {
   jinglueMark?:import("./abilities/jinglue.ts").JinglueMark;
   jinglueVisited?: readonly number[];
   yongdiGrant?:import("./abilities/yongdi-native.ts").YongdiGrant;
+  jianshuReceipt?:import("./abilities/jianshu-native.ts").JianshuReceipt;
   hanSupplies?:{card:number;target:number}[];
   mouTickets?:readonly MouTicket[];
   mouCreated?:MouTicket[];

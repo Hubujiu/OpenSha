@@ -1,3 +1,4 @@
+import {jianshuAvailable,jianshuKey} from "./abilities/jianshu-native.ts";
 import {yongdiHujia} from "./abilities/yongdi-native.ts";
 import {baiyiAvailable,baiyiKey} from "./abilities/baiyi.ts";
 import {seatAt,seating} from "./seat-ring.ts";
@@ -437,6 +438,7 @@ function activeSkills(g: Game, p: Player) {
     assistants(g,{ kind: "lordAttack", actor: p.seat, target: p.seat }).length) out.push("激将");
   if(jinglueAvailable(g,p))out.push(jinglueKey);
   if(baiyiAvailable(g,p))out.push(baiyiKey);
+  if(jianshuAvailable(g,p))out.push(jianshuKey);
   return out;
 }
 
