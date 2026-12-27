@@ -2,7 +2,7 @@
  * authority. Public rule names on custom tables never grant native skills. */
 import type { Player } from "../model.ts";
 
-type Bearer = Pick<Player,"general"|"concealed"|"spent"|"silenced"|"benefit"|"resent"|"hp">;
+type Bearer = Pick<Player,"general"|"concealed"|"spent"|"silenced"|"benefit"|"resent"|"hp"|"seized"|"withheld">;
 const grants = [
   ["志继","观星"],["魂姿","英姿"],["魂姿","英魂"],["若愚","激将"],["凿险","急袭"],["鸿举","清侧"],["破势","怀柔"],
 ] as const;
@@ -11,7 +11,7 @@ const none:readonly string[]=Object.freeze([]);
 export const muted=(p:Bearer)=>!!p.silenced || !!p.resent && p.hp===1;
 
 export function learned(p:Bearer,name:string) {
-  if(p.concealed || muted(p))return false;
+  if(p.withheld===name || p.concealed || muted(p))return false;
   if(p.benefit==="treasure" && name==="集智")return true;
   if(!p.spent?.length)return false;
   return grants.some(([source,key])=>name===key && p.spent!.includes(source));
@@ -19,18 +19,21 @@ export function learned(p:Bearer,name:string) {
 export function has(p:Bearer,skill:string) {
   if(skill==="缠怨")return !!p.resent;
   if(skill==="决堰" && p.spent?.includes("破势"))return false;
-  return !muted(p) && !p.concealed && (!!p.general?.skills.includes(skill) || learned(p,skill));
+  return p.withheld!==skill && !muted(p) && !p.concealed &&
+    (p.seized?.skill===skill || !!p.general?.skills.includes(skill) || learned(p,skill));
 }
 
 export function publicSkills(p:Bearer):readonly string[] {
   if(p.concealed || !p.general)return none;
   if(muted(p))return p.resent?["缠怨"]:none;
   const base=p.general.portable??p.general.skills;
-  if(!p.resent && !p.spent?.length && p.benefit!=="treasure")return Object.isFrozen(base)?base:[...base];
+  if(!p.seized && !p.withheld && !p.resent && !p.spent?.length && p.benefit!=="treasure")return Object.isFrozen(base)?base:[...base];
   const names=new Set(base);
   if(p.resent)names.add("缠怨");
   if(p.spent?.includes("破势"))names.delete("决堰");
   if(p.benefit==="treasure")names.add("集智");
   for(const [source,key] of grants)if(p.spent?.includes(source))names.add(key);
+  if(p.seized)names.add(p.seized.skill);
+  if(p.withheld)names.delete(p.withheld);
   return [...names];
 }

@@ -269,6 +269,40 @@ export function verifyTrials(runner,work) {
   const use=field.steps.findIndex(x=>x.moves.some(m=>m.src>=43 && m.dst===2));
   assert.ok(use>turn,"Exercise an actual attachment payment");
   reject(field,v=>v.steps[use].moves.find(m=>m.src>=43 && m.dst===2).dst=7,"direct field claim");
+  {
+    const raid=record(["张辽·神","张飞","吕布","太史慈"],6);
+    const take=raid.steps.findIndex(e=>e.next.raid.exchange?.skill && e.next.raid.loan);
+    const release=raid.steps.findIndex((e,i)=>i>take && !e.next.raid.loan);
+    const duel=raid.steps.findIndex(e=>e.next.raid.offer?.cause==="决斗");
+    const wound=raid.steps.findIndex(e=>e.next.raid.offer?.cause==="受伤");
+    assert.ok(take>0 && release>take+1 && duel>0 && wound>0,"Exercise loan, release, duel and injury");
+    appendFileSync(path,JSON.stringify(raid)+"\n");
+    reject(raid,v=>v.initial.raid.loan=v.steps[take].next.raid.loan,"opening seizure");
+    reject(raid,v=>v.steps[take-1].next.raid.playing=false,"seizure outside play");
+    reject(raid,v=>v.steps[take-1].next.raid.offer=null,"unoffered seizure");
+    reject(raid,v=>{
+      const r=v.steps[take-1].next.raid;
+      r.waiting.push(r.offer);
+    },"repeated window from one injury");
+    reject(raid,v=>v.steps[take].next.raid.exchange.slot=null,"skipped slot cost");
+    reject(raid,v=>v.steps[take].next.seats[0].areas.closed=[],"unpaid slot");
+    reject(raid,v=>v.steps[take].next.raid.loan.target=0,"loan to self");
+    reject(raid,v=>{
+      const r=v.steps[take].next.raid;
+      r.loan.skill=r.exchange.skill="武神";
+    },"unprinted skill");
+    reject(raid,v=>v.steps[take+1].next.raid.loan=null,"early return");
+    reject(raid,v=>v.steps[release].next.raid.loan=v.steps[release-1].next.raid.loan,"late return");
+    reject(raid,v=>v.steps[duel+1].next.seats[0].areas.closed=[],"restoring two slots");
+    reject(raid,v=>v.steps[wound+1].next.raid.exchange=null,"missing compulsory restoration");
+    const contestWin=record(["张辽·神","张飞","吕布","太史慈"],27);
+    const compare=contestWin.steps.findIndex(e=>e.next.raid.offer?.cause==="拼点" && e.next.raid.clashes.length);
+    assert.ok(compare>0,"Exercise a paid comparison win");
+    appendFileSync(path,JSON.stringify(contestWin)+"\n");
+    reject(contestWin,v=>v.steps[compare].next.raid.clashes[0].cards.reverse(),"reversed comparison");
+    reject(contestWin,v=>v.steps[compare].next.raid.clashes=[],"invented comparison");
+    reject(contestWin,v=>v.steps[compare+1].next.raid.exchange.slot="offensive","unavailable restoration");
+  }
   const errors=batch.finish();
   execFileSync(runner,["laboratory",path],{stdio:"inherit",windowsHide:true});
   console.log("Lean rejected "+errors+" modified laboratory records.");

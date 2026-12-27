@@ -1,3 +1,4 @@
+import { returnSkill } from "./abilities/seizure.ts";
 import { enterCamp } from "./abilities/camp.ts";
 import { clearSky } from "./abilities/weather.ts";
 import { matchCards } from "./abilities/deposits.ts";
@@ -43,6 +44,7 @@ function begin(g: Game, seat: Seat, extra = false) {
   const p = g.players[seat];
   tick(g,extra ? "extra" : "normal",seat);
   if (p.life === "dead") return;
+  if(g.scenario.training && g.players[g.turn.seat].withheld)returnSkill(g,g.turn.seat);
   if(g.sky)clearSky(g,p);
   const anchor = g.turn.anchor;
   g.turn = turn(seat, g.turn.number + 1, g.turn.round || 1);
@@ -254,6 +256,8 @@ function fork(g: Game): Game {
     ...g, ruleMarks:[...g.ruleMarks], journal:[], revision: g.revision + 1, prompt: null, changes:g.players.map(()=>[]), edits:g.players.map(()=>[]), modes:[], bonuses:0, transfers:[], ticks:[], deaths:[], initialOrder:[],
     ...(g.rotated!=null?{rotated:undefined}:{}),
     ...(g.camps?{camps:[]}:{}),
+    ...(g.exchange?{exchange:undefined}:{}),
+    ...(g.clashes?{clashes:[]}:{}),
     ...(g.hits?{hits:[]}:{}),
     ...(g.settledHits?{settledHits:[]}:{}),
     ...(g.tokens?{tokens:[]}:{}),

@@ -67,6 +67,15 @@ run_cmd do
 #print axioms OpenSha.Contest.Replay.victory_sound
 #print axioms OpenSha.Laboratory.step_sound
 #print axioms OpenSha.Patterns.suit_unique
+#print axioms OpenSha.Seizure.printed
+#print axioms OpenSha.Seizure.strict_win
+#print axioms OpenSha.Seizure.sourced
+#print axioms OpenSha.Seizure.payment
+#print axioms OpenSha.Seizure.waived
+#print axioms OpenSha.Seizure.one_slot
+#print axioms OpenSha.Seizure.expires
+#print axioms OpenSha.Seizure.exclusive
+#print axioms OpenSha.Laboratory.seizure_checked
 #print axioms OpenSha.Injury.paid
 #print axioms OpenSha.Injury.conserved
 #print axioms OpenSha.Laboratory.injury_checked

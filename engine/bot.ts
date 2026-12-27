@@ -65,6 +65,10 @@ function score(v: Perspective, a: Action): number {
     if (v.prompt?.kind !== "pick") return 0;
     const o = v.prompt.options[a.index];
     const priority = o.priority ?? 0;
+    // With a zero hand limit the replacement would itself be discarded,
+    // opening the very same optional draw again.
+    if(v.turn.seat===v.viewer && v.turn.phase==="discard" && self.limit===0 &&
+        v.prompt.title==="连营")return -priority;
     if(o.target==null && v.turn.round>=10 && (v.prompt.title==="顺手牵羊" || v.prompt.title==="过河拆桥")){
       if(["八卦阵","藤甲","仁王盾","白银狮子"].includes(o.label))return priority+4;
       if(o.label==="木牛流马")return priority+2;

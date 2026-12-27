@@ -68,6 +68,8 @@ for(const suite of suites){
       "Traits.after_cost","Traits.equalize_exact","Traits.equalize_stable","Traits.bounded_keep","Traits.first_ward",
       "Traits.unlock_exact","Traits.unlock_spent","Traits.survey_exact","Traits.growth_exact",
       "Laboratory.no_mint","Laboratory.not_new_again","Laboratory.resources_checked",
+      "Seizure.printed","Seizure.strict_win","Seizure.sourced","Seizure.payment","Seizure.waived",
+      "Seizure.one_slot","Seizure.expires","Seizure.exclusive","Laboratory.seizure_checked",
       "Injury.paid","Injury.conserved","Laboratory.injury_checked",
       "Sentence.stable","Sentence.immediate","Sentence.creditor","Sentence.exact_card","Sentence.spared","Sentence.no_redirection","Laboratory.ability_steps","Laboratory.sentence_checked","Laboratory.mark_bound","Laboratory.rightful_owner","Laboratory.single_execution",
       "Traits.weather_exact","Traits.fog_bound","Traits.thunder","Weather.unique_targets","Weather.expires","Weather.not_free","Weather.fixed","Weather.no_refill","Laboratory.sky_checked",

@@ -1,3 +1,4 @@
+import type { Loan,Exchange,Clash,Seizure } from "./abilities/seizure.ts";
 import type { Hit } from "./abilities/injury.ts";
 import type { LinkedEffect } from "./abilities/chain.ts";
 import type { Camp,CampEvent,CampJob } from "./abilities/camp.ts";
@@ -61,6 +62,8 @@ export interface Player {
   mask?:{name:string;skill:string};
   yin?:boolean;
   disabled?:readonly Slot[];
+  seized?:Loan;
+  withheld?:string;
   benefit?:Slot;
   noJudge?:boolean;
   oranges?: number;
@@ -175,7 +178,7 @@ export type Response = Exclude<Prompt, { kind: "play" | "discard" | "draft" | "p
 export type Reply = Extract<Action, { type: "respond" }>;
 
 export type Effect =
-  | Economy | Payment | Invasion
+  | Economy | Payment | Invasion | Seizure
   | {kind:"blackPair";actor:Seat}
   | LinkedEffect | CampJob | Tribute | Four | Forecast | Matching | Sentence | Inspection | Mask | Bluff | Defiance | {kind:"distress";target:Seat;source:Seat|null}
   | Strings | SlotEffect | {kind:"insight";actor:Seat} | Counsel | Honor | Writ | Study | Authority | Vow | Legacy | Maneuver | Provision | Inquiry | {kind:"closeOrders";actor:Seat}
@@ -297,6 +300,8 @@ export interface Game {
   changes: Delta[][];
   hits?:Hit[];
   settledHits?:Hit[];
+  exchange?:Exchange;
+  clashes?:Clash[];
   tokens?: FruitChange[];
   thresholds?:Partial<Record<Seat,number>>;
   modes: number[];

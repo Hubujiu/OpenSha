@@ -1,3 +1,4 @@
+import { intimidates } from "./seizure.ts";
 /** Optional lab modifiers. Card identity is always physical. A suit or
  * name substitution is scoped to an owner and never changes the deck. */
 import { muted } from "./loadout.ts";
@@ -55,7 +56,8 @@ export function isCaptain(g:Game,p:Player) {
   return g.scenario.training?.captain===p.seat;
 }
 export function extendedLimit(g:Game,p:Player) {
-  if(p.seat===g.turn.seat && g.turn.flags.includes("庸肆"))return Math.max(0,p.maxHp-p.hp);
+  const penalty=p.hp<p.maxHp?g.players.reduce((n,q)=>n+Number(intimidates(g,q,p)),0):0;
+  if(p.seat===g.turn.seat && g.turn.flags.includes("庸肆"))return Math.max(0,p.maxHp-p.hp-penalty);
   const group=has(p,"血裔") && isCaptain(g,p) ?
     g.players.filter(t=>t!==p && t.life!=="dead" && t.general?.faction==="群").length : 0;
   const lost=g.turn.seat===p.seat?g.turn.flags.filter(f=>f==="妄尊").length:0;
@@ -63,7 +65,7 @@ export function extendedLimit(g:Game,p:Player) {
   const camp=Number(g.camp?.holder===p.seat)+
     (p.linked && g.players.some(t=>t.life!=="dead" && has(t,"结营"))?2:0);
   const loss=Number(g.turn.seat===p.seat && g.turn.flags.includes("魄袭停牌"));
-  return Math.max(0,camp-loss+rule("clanLimit",!muted(p) && spent(p,"魂姿")?p.maxHp:p.hp,group,lost)+
+  return Math.max(0,camp-loss-penalty+rule("clanLimit",!muted(p) && spent(p,"魂姿")?p.maxHp:p.hp,group,lost)+
     (slotBuff(g,p,"armor")?3:0)+study+(has(p,"绝境")?2:0));
 }
 export function doubleDodge(p:Player,t:Player) {

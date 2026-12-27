@@ -1,3 +1,4 @@
+import { returnSkill } from "./abilities/seizure.ts";
 import { releaseCamp } from "./abilities/camp.ts";
 import { clearSky,openingStars } from "./abilities/weather.ts";
 import { chooseFate } from "./abilities/sentence.ts";
@@ -68,6 +69,7 @@ function deal(g: Game) {
 }
 
 export function finish(g: Game, result: Result, winners: Seat[]) {
+  if(g.scenario.training)returnSkill(g);
   g.result = result;
   g.winners = winners;
   g.prompt = null;
@@ -100,6 +102,7 @@ export function fall(g: Game, p: Player, source: Seat | null) {
     p.life="dead";
     g.changes[p.seat].push({kind:8,amount:0});
   }else updateVitals(g,p,"death",0);
+  if(p.seized || p.withheld)returnSkill(g,p.seat);
   if(g.camp)releaseCamp(g,p);
   if(g.sky)clearSky(g,p);
   tick(g,"death",p.seat);

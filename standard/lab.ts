@@ -37,6 +37,19 @@ const copies=copySubscriptions(original,200,{general:{name:"左慈"}},transferab
 const maskedPack=JSON.stringify({version:1,rules:[...original,...copies],labels:[
   ...basePack.labels,...additions.labels,...copies.map(r=>({id:r.id,title:transferable[r.id-200],description:""}))]});
 
+// An original subscription follows the printed owner only while the skill
+// is available. The borrower has a separate set of per-turn markers.
+function seizurePack(masked:boolean) {
+  const titles:Record<number,string>={...transferable,104:"马术"};
+  const guarded=original.map((r):Rule=>titles[r.id]?{...r,requireAll:[...r.requireAll,
+    {hasSkill:{who:"owner",name:titles[r.id]}}]}:r);
+  const taken=copySubscriptions(original,400,{general:{name:"张辽·神"}},transferable);
+  const book=JSON.parse(masked?maskedPack:rulePack);
+  return JSON.stringify({version:1,rules:[...guarded,...masked?copies:[],...taken],labels:[
+    ...book.labels,...taken.map(r=>({id:r.id,title:transferable[r.id-400],description:""}))]});
+}
+const seizedPack=seizurePack(false),bothPacks=seizurePack(true);
+
 export function laboratory(list:readonly string[],options:{teams?:readonly number[];captain?:number}={}):Scenario {
   if(list.length<2 || list.length>10 || new Set(list).size!==list.length ||
       (options.teams && options.teams.length!==list.length) ||
@@ -46,6 +59,8 @@ export function laboratory(list:readonly string[],options:{teams?:readonly numbe
     if(!general)throw Error("Unknown binding "+name);
     return {team:options.teams?.[i]??i,general,maxHp:general.hp};
   });
+  const masked=list.includes("左慈"),raid=list.includes("张辽·神");
   return sealScenario({id:"skill-bench-1",seats,training:{captain:options.captain??null},
-    cards:pack,initialHand:4,drawCount:2,attackLimit:1,baseRange:1,rulePack:list.includes("左慈")?maskedPack:rulePack});
+    cards:pack,initialHand:4,drawCount:2,attackLimit:1,baseRange:1,
+    rulePack:raid?(masked?bothPacks:seizedPack):(masked?maskedPack:rulePack)});
 }

@@ -1,3 +1,4 @@
+import { wonClash } from "./seizure.ts";
 import { cost,payment } from "./payment.ts";
 import { slotOptions } from "./slots.ts";
 import { canAdvise } from "./counsel.ts";
@@ -88,7 +89,10 @@ function compareCards(g:Game,e:Faceoff) {
   if(!p.hand.includes(card) || !t.hand.includes(other))throw Error("Missing comparison card");
   emit(g,{type:"reveal",actor,card});
   emit(g,{type:"reveal",actor:target,card:other});
-  const won=rule("rankWin",printed(g,p,card).rank,printed(g,t,other).rank);
+  const left=printed(g,p,card).rank,right=printed(g,t,other).rank;
+  const won=rule("rankWin",left,right);
+  if(won)wonClash(g,actor,target,[card,other]);
+  else if(right>left)wonClash(g,target,actor,[other,card]);
   if(skill==="天义")g.stack.push(flag(won?"天义胜":"天义败"));
   if(skill==="驱虎")g.stack.push(won?{kind:"ability",name:"引虎",actor,target}:wounds(target,actor));
   if(skill==="制霸" && !won)g.stack.push({kind:"legacy",name:"纳牌",actor:target,cards:[card,other]});
