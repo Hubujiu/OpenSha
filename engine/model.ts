@@ -1,3 +1,6 @@
+import type { Camp,CampEvent,CampJob } from "./abilities/camp.ts";
+import type { Tribute } from "./abilities/tribute.ts";
+import type { Four } from "./abilities/four.ts";
 import type { Forecast,Weather } from "./abilities/weather.ts";
 import type { Matching } from "./abilities/deposits.ts";
 import type { Fate,Sentence } from "./abilities/sentence.ts";
@@ -171,7 +174,7 @@ export type Reply = Extract<Action, { type: "respond" }>;
 export type Effect =
   | Economy | Payment | Invasion
   | {kind:"blackPair";actor:Seat}
-  | Forecast | Matching | Sentence | Inspection | Mask | Bluff | Defiance | {kind:"distress";target:Seat;source:Seat|null}
+  | CampJob | Tribute | Four | Forecast | Matching | Sentence | Inspection | Mask | Bluff | Defiance | {kind:"distress";target:Seat;source:Seat|null}
   | Strings | SlotEffect | {kind:"insight";actor:Seat} | Counsel | Honor | Writ | Study | Authority | Vow | Legacy | Maneuver | Provision | Inquiry | {kind:"closeOrders";actor:Seat}
   | Control
   | TalentJob
@@ -272,6 +275,8 @@ export interface Game {
   readonly rules: Pack;
   ruleMarks: Key[];
   patterns?:Pattern[];
+  camp?:Camp;
+  camps?:CampEvent[];
   sky?:Weather;
   fate?:Fate;
   verdictAt?:number;

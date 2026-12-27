@@ -297,7 +297,7 @@ test("instigation cannot open a branch with no legal second target", () => {
 test("real identity replay across draft and response boundaries", () => {
   const config = identity(8, true);
   let m = newMatch(config, 76);
-  while (m.state.prompt && m.moves.length < 1500) {
+  while (m.state.prompt && m.state.revision < 1500) {
     checkState(m.state);
     const v = perspective(m.state, m.state.prompt.actor);
     m = submit(m, chooseBotAction(v));

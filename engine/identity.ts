@@ -1,3 +1,4 @@
+import { releaseCamp } from "./abilities/camp.ts";
 import { clearSky,openingStars } from "./abilities/weather.ts";
 import { chooseFate } from "./abilities/sentence.ts";
 import { openingMasks } from "./abilities/masks.ts";
@@ -54,10 +55,16 @@ function deal(g: Game) {
   for (const seat of seatOrder(g, g.first)) {
     const p = g.players[seat];
     if (p.general && g.scenario.identity) p.maxHp = p.hp = initialHp(p.general.hp,p.role!,g.players.length);
+    if(g.scenario.training && p.general?.name==="甘宁·神")updateVitals(g,p,"loseHp",3);
     draw(g, p, g.scenario.initialHand);
   }
   g.stack.push({ kind: "start", seat: g.first });
-  if(g.scenario.training){openingWrits(g);openingMasks(g);openingStars(g)}
+  if(g.scenario.training){
+    openingWrits(g);
+    openingStars(g);
+    // Stack order matters. Every other opening prompt observes a declared mask.
+    openingMasks(g);
+  }
 }
 
 export function finish(g: Game, result: Result, winners: Seat[]) {
@@ -93,6 +100,7 @@ export function fall(g: Game, p: Player, source: Seat | null) {
     p.life="dead";
     g.changes[p.seat].push({kind:8,amount:0});
   }else updateVitals(g,p,"death",0);
+  if(g.camp)releaseCamp(g,p);
   if(g.sky)clearSky(g,p);
   tick(g,"death",p.seat);
   trace(g, { point: "死亡", actor: p.seat, target:source });

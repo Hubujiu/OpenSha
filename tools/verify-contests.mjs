@@ -1,7 +1,8 @@
 // The independent Lean input contains locations and hidden metadata and
 // belongs under .nsh only. No idle game dumps are bundled with the client.
 import { writeFileSync, appendFileSync, readFileSync } from "node:fs";
-import { execFileSync, spawnSync } from "node:child_process";
+import {negativeReplays} from "./negative-replays.mjs";
+import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 import assert from "node:assert/strict";
 import { contest,contestById,modes } from "../standard/contest.ts";
@@ -38,16 +39,12 @@ export function inspectContest(runner,work,file,pack) {
 }
 
 export function verifyContests(runner,work) {
-  const path=resolve(work,"contests.trace.ndjson"), bad=resolve(work,"contest-rejected.trace.ndjson");
-  let rejections=0;
+  const path=resolve(work,"contests.trace.ndjson");
+  const batch=negativeReplays(runner,"contest");
   function reject(record,name,change) {
     const copy=structuredClone(record);
     change(copy);
-    writeFileSync(bad,JSON.stringify(copy)+"\n");
-    const result=spawnSync(runner,["contest",bad],{encoding:"utf8"});
-    assert.notEqual(result.status,0,"Forged "+name);
-    assert.match(result.stderr,/contest rejected/,name);
-    rejections++;
+    batch.add(name,copy);
   }
   writeFileSync(path,"");
   for(const mode of modes) {
@@ -115,6 +112,7 @@ export function verifyContests(runner,work) {
     if(mode==="court") reject(r,"hidden lord changed",v=>v.steps[2].next.seats[0].lord=!v.steps[2].next.seats[0].lord);
     if(mode==="tandem") reject(r,"lost partner",v=>v.steps.at(-1).next.seats[1].partner="");
   }
+  const rejections=batch.finish();
   execFileSync(runner,["contest",path],{stdio:"inherit"});
   console.log("Lean rejected "+rejections+" modified contest records.");
 }

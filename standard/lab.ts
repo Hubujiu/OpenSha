@@ -17,6 +17,8 @@ const extra:Definition[]=[
     requireAll:[{isActor:{who:"owner"}}],replace:{add:{n:-1}}},
   {id:102,title:"义从",bindTo:{general:{name:"公孙瓒"}},point:"@distance",
     requireAll:[{isTarget:{who:"owner"}},{hpAtMost:{who:"owner",n:2}}],replace:{add:{n:1}}},
+  {id:105,title:"飞影",bindTo:{skill:{name:"飞影"}},point:"@distance",
+    requireAll:[{isTarget:{who:"owner"}}],replace:{add:{n:1}}},
   {id:104,title:"马术",bindTo:{general:{name:"庞德"}},point:"@distance",
     requireAll:[{isActor:{who:"owner"}}],replace:{add:{n:-1}}},
   {id:103,title:"急援",bindTo:{general:{name:"伊籍"}},point:"濒死",

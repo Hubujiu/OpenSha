@@ -26,6 +26,7 @@ export function specialPhase(g:Game,p:Player,phase:Phase){
   if(phase==="end" && has(p,"罪论"))g.stack.push({kind:"inquiry",actor:p.seat,name:"罪论"});
   if(phase==="end"){
     endWeather(g,p);
+    if(has(p,"劫营"))g.stack.push({kind:"camp",actor:p.seat});
     if(has(p,"崩坏"))g.stack.push(job(p.seat,"崩坏"));
     if(has(p,"据守"))g.stack.push(job(p.seat,"据守"));
   }else if(phase==="prepare" && has(p,"英魂"))g.stack.push(job(p.seat,"英魂"));
@@ -40,6 +41,7 @@ export function wounded(g:Game,e:DamageEffect,damage:number){
   credit(g,e,damage);
   if(g.masks)invite(g,victim,damage);
   if(e.slash)each(g,"悲歌",owner=>g.stack.push({kind:"maneuver",actor:owner.seat,name:"悲歌",target,source}));
+  if(has(victim,"归心"))g.stack.push({kind:"tribute",actor:target,left:damage});
   if(has(victim,"放逐"))g.stack.push({kind:"economy",actor:target,name:"放逐"});
   if(has(victim,"节命"))g.stack.push({kind:"ability",name:"节命",actor:target,left:damage});
   if(source===null)return;

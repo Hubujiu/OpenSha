@@ -60,8 +60,10 @@ export function extendedLimit(g:Game,p:Player) {
     g.players.filter(t=>t!==p && t.life!=="dead" && t.general?.faction==="群").length : 0;
   const lost=g.turn.seat===p.seat?g.turn.flags.filter(f=>f==="妄尊").length:0;
   const study=g.turn.flags.filter(f=>f==="集智-"+p.seat).length;
-  return rule("clanLimit",!muted(p) && spent(p,"魂姿")?p.maxHp:p.hp,group,lost)+
-    (slotBuff(g,p,"armor")?3:0)+study+(has(p,"绝境")?2:0);
+  const camp=Number(g.camp?.holder===p.seat);
+  const loss=Number(g.turn.seat===p.seat && g.turn.flags.includes("魄袭停牌"));
+  return Math.max(0,camp-loss+rule("clanLimit",!muted(p) && spent(p,"魂姿")?p.maxHp:p.hp,group,lost)+
+    (slotBuff(g,p,"armor")?3:0)+study+(has(p,"绝境")?2:0));
 }
 export function doubleDodge(p:Player,t:Player) {
   return (has(p,"肉林") && t.general?.gender==="女") || (has(t,"肉林") && p.general?.gender==="女");
@@ -72,7 +74,7 @@ export function bonusRange(g:Game,s:Seat) {
 export function extendedAttack(g:Game) {
   const p=g.players[g.turn.seat];
   const arsenal=muted(p)?0:Number(p.benefit==="weapon")+(g.turn.flags.includes("决堰-weapon")?3:0);
-  return arsenal+bonusRange(g,g.turn.seat)+Number(g.turn.flags.includes("天义胜"))+Number(g.turn.flags.includes("增援"));
+  return Number(g.camp?.holder===p.seat)+arsenal+bonusRange(g,g.turn.seat)+Number(g.turn.flags.includes("天义胜"))+Number(g.turn.flags.includes("增援"));
 }
 export type Price=number | readonly number[];
 export const includes=(cost:Price|undefined,id:number|undefined)=>

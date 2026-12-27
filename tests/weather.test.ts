@@ -21,6 +21,17 @@ function finishTurn(g:Game){
 const fire=(target:number,nature:"fire"|"thunder"="fire"):DamageEffect=>
   ({kind:"damage",source:1,target,nature,damage:1,spread:true});
 
+test("[qixing] 七星 and 明任 wait for the mandatory opening 化身 declaration (seed 165)",()=>{
+  const g=createGame(laboratory(["左慈","司马懿","陆抗","诸葛亮·神","孙亮","卢植"]),165);
+  expect(g.prompt?.actor).toBe(0);
+  const a=choose(g);
+  expect(a.players[0].mask?.skill).toBeTruthy();
+  expect(a.prompt).toMatchObject({actor:3,title:"七星 · 选手牌"});
+  const b=last(a);
+  expect(b.prompt).toMatchObject({actor:5,title:"明任 · 选择任"});
+  expect(choose(b).turn.number).toBe(1);
+});
+
 test("[qixing] 七星 deals seven private stars and allows a disjoint exchange before turn one and after drawing",()=>{
   const g=start(),p=g.players[0];
   const [x,y,z]=p.fields!;

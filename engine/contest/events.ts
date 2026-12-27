@@ -48,7 +48,7 @@ export function openingDraw(g:Game) {
   const k=g.scenario.contest;
   if(g.scenario.training){
     const p=g.players[g.turn.seat];
-    return g.scenario.drawCount+Number(nourished(g,p))+Number(!muted(p) && !!p.spent?.includes("魂姿"));
+    return g.scenario.drawCount+Number(g.camp?.holder===p.seat)+Number(nourished(g,p))+Number(!muted(p) && !!p.spent?.includes("魂姿"));
   }
   return g.scenario.drawCount-Number(g.turn.number===1 && k!==undefined && planFor(k).slowStart);
 }

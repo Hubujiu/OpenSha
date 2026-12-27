@@ -87,6 +87,17 @@ run_cmd do
 #print axioms OpenSha.Weather.fixed
 #print axioms OpenSha.Weather.no_refill
 #print axioms OpenSha.Laboratory.sky_checked
+#print axioms OpenSha.Patterns.four_suits
+#print axioms OpenSha.Patterns.private_share
+#print axioms OpenSha.Patterns.spread_limit
+#print axioms OpenSha.Patterns.concentrated
+#print axioms OpenSha.Camp.no_equipment
+#print axioms OpenSha.Camp.conserved
+#print axioms OpenSha.Camp.owner_only
+#print axioms OpenSha.Camp.claim
+#print axioms OpenSha.Camp.no_double_claim
+#print axioms OpenSha.Laboratory.camp_checked
+#print axioms OpenSha.Laboratory.heavy_cost
 #print axioms OpenSha.Patterns.conversion
 #print axioms OpenSha.Patterns.same_suit
 #print axioms OpenSha.Patterns.heart

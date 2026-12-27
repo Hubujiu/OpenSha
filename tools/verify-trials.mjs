@@ -1,32 +1,30 @@
 import {writeFileSync,appendFileSync} from "node:fs";
-import {execFileSync,spawnSync} from "node:child_process";
+import {negativeReplays,verifyNegativeProtocol} from "./negative-replays.mjs";
+import {execFileSync} from "node:child_process";
 import {resolve} from "node:path";
 import assert from "node:assert/strict";
 import {trialFrame} from "../engine/abilities/certify.ts";
 import {playRoster} from "./strain.mjs";
 import {actors} from "../standard/lab.ts";
 
-function record(names,seed) {
+function record(names,seed,prefer) {
   const r={steps:[]};
   playRoster(names,seed,"mixed",(g,a)=>{
     if(a)r.steps.push({actor:a.actor,stamp:a.at,moves:g.transfers,next:trialFrame(g)});
     else Object.assign(r,{initialOrder:g.initialOrder,initialMoves:g.transfers,initialCaps:g.scenario.seats.map(p=>p.maxHp),initial:trialFrame(g)});
-  });
+  },3500,prefer);
   return r;
 }
 
 export function verifyTrials(runner,work) {
-  const path=resolve(work,"bench.trace.ndjson"),bad=resolve(work,"bench-rejected.trace.ndjson");
+  const path=resolve(work,"bench.trace.ndjson");
+  const batch=negativeReplays(runner,"laboratory");
   writeFileSync(path,"");
-  let errors=0,checkedRights=false;
+  let checkedRights=false;
   function reject(record,edit,label) {
     const fake=structuredClone(record);
     edit(fake);
-    writeFileSync(bad,JSON.stringify(fake)+"\n");
-    const result=spawnSync(runner,["laboratory",bad],{encoding:"utf8",windowsHide:true});
-    assert.equal(result.status,1,label);
-    assert.match(result.stderr,/laboratory rejected/,label);
-    errors++;
+    batch.add(label,fake);
   }
   const names=actors.map(p=>p.name);
   for(let offset=0;offset<names.length;offset+=4) {
@@ -35,6 +33,7 @@ export function verifyTrials(runner,work) {
     const r=record(group,offset+578);
     appendFileSync(path,JSON.stringify(r)+"\n");
     if(offset===0) {
+      verifyNegativeProtocol(runner,r);
       reject(r,v=>v.steps[0].stamp++,"command replay");
       reject(r,v=>v.steps[0].actor=4,"unseated actor");
       reject(r,v=>v.steps[0].next.seats[0].team=8,"changed allegiance");
@@ -173,6 +172,32 @@ export function verifyTrials(runner,work) {
   reject(masks,v=>v.steps[gain].next.masks.cards.reverse(),"reordered mask history");
   reject(masks,v=>v.steps[gain].next.masks.owed++,"spent gain still available");
   reject(masks,v=>v.steps[gain].next.masks=null,"missing collection");
+  const river=record(["甘宁·神","周瑜·神","曹操·神","张飞"],2);
+  const fourSuit=river.steps.findIndex(e=>e.next.patterns.some(p=>p.skill==="魄袭"));
+  const issue=river.steps.findIndex(e=>e.next.camps.some(r=>r.kind===1));
+  const returnCamp=river.steps.findIndex(e=>e.next.camps.some(r=>r.kind===2));
+  assert.ok(fourSuit>=0 && issue>=0 && returnCamp>issue,"Exercise two-hand levy and full-hand settlement");
+  appendFileSync(path,JSON.stringify(river)+"\n");
+  reject(river,v=>v.initial.seats[0].changes[0].amount=2,"wrong split initial health");
+  reject(river,v=>v.initial.camp=null,"missing camp");
+  reject(river,v=>v.steps[fourSuit].next.patterns[0].bonus++,"wrong four-suit share");
+  reject(river,v=>v.steps[fourSuit].next.patterns[0].cards.shift(),"short suit price");
+  reject(river,v=>v.steps[issue].next.camps[0].owner=3,"unauthorized camp assignment");
+  reject(river,v=>v.steps[issue].next.camps[0].holder=0,"camp assigned to owner");
+  reject(river,v=>v.steps[returnCamp].next.camps.push(v.steps[returnCamp].next.camps[0]),"double collection");
+  reject(river,v=>v.steps[returnCamp].next.camps[0].start=999,"collection outside ledger");
+  const fire=record(["周瑜·神","甘宁·神","曹操·神","张飞"],4,v=>
+    v.actions.find(a=>a.type==="activate" && a.name==="业炎") ??
+      (v.prompt?.kind==="pick" && v.prompt.title==="业炎"?v.actions.find(a=>v.prompt.options[a.index].label==="集中"):undefined));
+  const heavy=fire.steps.findIndex(e=>e.next.patterns.some(p=>p.skill==="业炎" && p.bonus===3));
+  assert.ok(heavy>=0,"Exercise a four-suit concentrated strike");
+  appendFileSync(path,JSON.stringify(fire)+"\n");
+  reject(fire,v=>v.steps[heavy].next.patterns=[],"missing flame cost");
+  reject(fire,v=>v.steps[heavy].next.patterns[0].bonus=0,"free concentration");
+  reject(fire,v=>v.steps[heavy].next.patterns[0].picked=[1,1,1,1],"excessive allocation");
+  reject(fire,v=>v.steps[heavy].next.patterns[0].cards.pop(),"incomplete combustion");
+  reject(fire,v=>v.steps[heavy].next.seats[0].spent=[],"refunded limited right");
+  reject(fire,v=>v.steps[heavy].next.seats[0].changes[0].kind=0,"damage cannot pay a sacrifice");
   const wind=record(["诸葛亮·神","张飞","关羽","马超"],1);
   const fog=wind.steps.findIndex(e=>e.next.sky?.fog.length && e.next.sky.wind!=null);
   assert.ok(fog>=0,"Exercise overlapping weather and private stars");
@@ -222,6 +247,7 @@ export function verifyTrials(runner,work) {
   const use=field.steps.findIndex(x=>x.moves.some(m=>m.src>=43 && m.dst===2));
   assert.ok(use>turn,"Exercise an actual attachment payment");
   reject(field,v=>v.steps[use].moves.find(m=>m.src>=43 && m.dst===2).dst=7,"direct field claim");
+  const errors=batch.finish();
   execFileSync(runner,["laboratory",path],{stdio:"inherit",windowsHide:true});
   console.log("Lean rejected "+errors+" modified laboratory records.");
 }

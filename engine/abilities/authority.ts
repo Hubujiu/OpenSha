@@ -77,6 +77,7 @@ export function beforeDiscard(g:Game,p:Player){
 }
 export function afterPaymentPhase(g:Game,p:Player){
   const n=g.turn.scraps?.length??0;
+  if((g.turn.compulsory??0)>=2 && has(p,"琴音"))g.stack.push({kind:"four",actor:p.seat,name:"琴音"});
   if(n && has(p,"溃诛"))g.stack.push({kind:"authority",actor:p.seat,name:"溃诛",n});
 }
 export function afterStrike(g:Game,p:Player,u:Use){
