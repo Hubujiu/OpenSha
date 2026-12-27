@@ -1,0 +1,41 @@
+name: Chen exact actual Kernel and wire preflight
+on:
+  push:
+    branches: ['dot/chen-identity-wire-preflight']
+    paths: ['.github/workflows/chen-identity-wire-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  wire-decode:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 98edd6f4d820a1aa813a13090bef0bbd7796607a
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Actual host and wire sample generation
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin 2810d20bd460a3b87d40dd2eb47c8e8234555d20
+          git show 2810d20bd460a3b87d40dd2eb47c8e8234555d20:formal/ChenWireProbe.lean > formal/ChenWireProbe.lean
+          git rev-parse HEAD HEAD^{tree}
+          node --experimental-strip-types tools/verify-h4b-chen.mjs --host-only
+      - name: Install repository-pinned Lean
+        run: ./tools/ci/install.ps1 -Job proof
+      - name: Exact Kernel compile and actual Frame decode
+        run: |
+          cd formal
+          lake build OpenSha.Kernel
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          lake env lean --run ChenWireProbe.lean ../.nsh/verify/chen-experiment/wire.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cd ..
+          Remove-Item formal/ChenWireProbe.lean
+          git diff --exit-code HEAD
