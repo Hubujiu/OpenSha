@@ -1,0 +1,49 @@
+name: Four exact prewarm queue capacity replay
+on:
+  push:
+    branches: ['dot/hero-resume-four-batch-replay']
+    paths: ['.github/workflows/resume-four-batch-readonly.yml']
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 379d667d96c6f4aea37be81cd4ae65223670c726
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Replay frozen source and ledger inputs, never send or write
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "379d667d96c6f4aea37be81cd4ae65223670c726"
+          test "$(git rev-parse 'HEAD^{tree}')" = "b71ce9606117a2436d609e0e451185b8dfbef404"
+          for pin in 3f729c23e81e06716ccfa142d0d8fa322b1cf6e1 4d5a7f8818a6e0cbc9510f2f4c5373bc1a039a8f cf89f7466c3b8e28fa99640d2edabdfc5f427911 caa530cc4bb87a7e5f921ea129097419ac19a85e 09523af7da093e94d98c7906faf096faf236aa09; do
+            if ! git cat-file -e "$pin^{commit}"; then git fetch --no-tags origin "$pin"; fi
+            git cat-file -e "$pin^{commit}"
+          done
+          mkdir -p .nsh/dispatch-gate .nsh/resume4
+          git archive cf89f7466c3b8e28fa99640d2edabdfc5f427911 tools/hero-acceptance/index.mjs tools/hero-matrix/index.mjs | tar -x -C .nsh/dispatch-gate
+          node tools/hero-dispatch/resume-four-batch-replay.mjs . .nsh/dispatch-gate > .nsh/resume4/report.json
+          sha256sum .nsh/resume4/report.json
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const r=JSON.parse(fs.readFileSync(".nsh/resume4/report.json","utf8"));
+          console.log("RESUME_FOUR_BATCH_SUMMARY "+JSON.stringify({kind:r.kind,batches:r.batches,negative:r.negative,actualAdmission:r.actualAdmission,actualSendCount:r.actualSendCount,actualLedgerWrites:r.actualLedgerWrites,formalAcceptance:r.formalAcceptance,plans:r.plans.map(p=>({targetGroups:p.targetGroups,counts:p.counts,perLane:p.perLane,selected:p.selected.map(g=>({unitKey:g.unitKey,lane:g.lane,versions:g.versions.map(v=>v.versionKey)}))})),candidateIds:r.plans[0].candidates.map(g=>[g.batch,g.lane,g.unitKey,g.versions.map(v=>v.versionKey)]),rejected:r.plans[0].rejected,qualification:r.qualification}));
+          NODE
+          git diff --exit-code HEAD
+      - name: Save read-only prewarm report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: four-batch-prewarm-report
+          path: .nsh/resume4/report.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
