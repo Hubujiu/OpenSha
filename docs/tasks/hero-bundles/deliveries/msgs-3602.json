@@ -185,8 +185,10 @@
     "lean formal/OpenSha/Sima3602.lean 7 条局部命题"
   ],
   "blockers": [
-    "I 需正式注册两项精确键、郡兵结束阶段窗口、去疾选择及跨阶段清理，复核其他扩展获得牌反应及交还装备裁定。",
-    "未进入主分支，音画与独立复核待办。"
+    "交还装备裁定、扩展技能改变摸牌及交牌顺序待复核。",
+    "尚未由 I 正式接入。独立复核、立绘许可及成稿、语音许可、录制与实际播放待办。非目标模式暂缓。"
   ],
-  "evidenceCommit": "96f867254b3ed925ddae138e88cd9fb919da273f"
+  "evidenceCommit": "96f867254b3ed925ddae138e88cd9fb919da273f",
+  "integration": false,
+  "acceptance_record": "../acceptance/msgs-3602-classic.json"
 }

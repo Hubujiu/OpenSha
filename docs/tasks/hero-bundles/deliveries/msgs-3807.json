@@ -207,9 +207,8 @@
     "tsc --noEmit"
   ],
   "blockers": [
-    "I 需注册版本、接入濒死和用牌监听、结束阶段续步、技能地址、空实体桃及默识转化的内核凭据。Cai3807 随服务器私有局面保存，结算后返回相同栈深再开启次项。",
-    "完整选将、整局、排位全流程、正式存档、原生平台和公开播放未验。嵌套摸弃牌反应与极端缺牌裁定待复核。",
-    "音画许可及独立复核待办。"
+    "嵌套死亡、缺牌和非标准扩展转化待核。排位仅 2026 S12 的 19 将试点子集。",
+    "尚未由 I 正式接入。独立复核、立绘许可及成稿、语音许可、录制与实际播放待办。非目标模式暂缓。"
   ],
   "source_verified": "通过",
   "portrait_accepted": "待核",
@@ -217,9 +216,10 @@
   "lines_accepted": "待复核",
   "voice_accepted": "待核",
   "skills_tested": "待复核",
-  "integrated": "待制作",
+  "integrated": "制作中",
   "independent_review": "待复核",
   "integration": false,
   "approved": false,
-  "evidenceCommit": "96f867254b3ed925ddae138e88cd9fb919da273f"
+  "evidenceCommit": "96f867254b3ed925ddae138e88cd9fb919da273f",
+  "acceptance_record": "../acceptance/msgs-3807-classic.json"
 }

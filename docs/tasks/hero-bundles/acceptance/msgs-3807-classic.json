@@ -1,0 +1,306 @@
+{
+  "version": "msgs-3807-classic",
+  "name": "SP蔡文姬",
+  "faction": "魏",
+  "gender": "女",
+  "hp": 3,
+  "maxHp": 3,
+  "status": "制作中",
+  "finalAccepted": false,
+  "independent_review": "待复核",
+  "moduleCommit": "96f867254b3ed925ddae138e88cd9fb919da273f",
+  "delivery": "../deliveries/msgs-3807.json",
+  "isolatedCommit": "ccbddd3ef07d641a6e3ae31799365557ababcb29",
+  "sourceRevision": 41430,
+  "art": {
+    "referenceSha256": "7a27cbba2a887aabb321f212a6e93abecb255a8a4374538c3855df4f27513498",
+    "sourceMatched": true,
+    "permission": "待核",
+    "master": "待制作",
+    "layers": "待制作",
+    "card112x160": "待制作",
+    "visualReview": "待核",
+    "blocker": "无可改编素材与明确改编分发授权，仅核原画来源和哈希。"
+  },
+  "voice": {
+    "script": "交付文件 voice 数组的 subtitle 字段即逐字原创台本，按完整 address 对应。",
+    "lines": 10,
+    "publicSkillAddressCheck": "核对提交事件的版本、来源、技能显示名、技能 ID、分支与唯一字幕，缺音队列静默。未测试真实音频。",
+    "authorization": "待核",
+    "recording": "待制作",
+    "approvedFiles": [],
+    "clarity": "待核",
+    "actualPlayback": "待核",
+    "cancelHiddenAndRestorePlayback": "待核",
+    "blocker": "未获声线授权，无音频文件，未验证实际发声、错播、截断及恢复不重播。"
+  },
+  "skills": [
+    {
+      "id": "sk-3808",
+      "title": "陈情",
+      "revision": 27440,
+      "behavior": "陈情新濒死窗口触发，错座位与重复花色、完杀、取消及过期有反例，私选摸四弃四，四花色救援和不成桃均有实局。",
+      "branches": [
+        "draw",
+        "peach",
+        "discard"
+      ]
+    },
+    {
+      "id": "sk-3809",
+      "title": "默识",
+      "revision": 27441,
+      "behavior": "默识按顺序转化前两种合格用牌，取消首项不开放次项，拒绝伪造目标。身份种子 0 曾因结束阶段杀的扣次校验失败，接入原生 followUps 强制出杀凭据，原种子整局复验通过。",
+      "branches": [
+        "first",
+        "second"
+      ]
+    }
+  ],
+  "derived": "本版核对的技能页未列独立衍生技能，转化与视为用牌列入对应技能分支。",
+  "modes": {
+    "identity": {
+      "status": "待复核",
+      "scenario": "identity-pilot-1-5-msgs-3807-classic",
+      "appDraft": {
+        "seed": 1,
+        "option": 3,
+        "displayName": "SP蔡文姬",
+        "selectedVersion": "msgs-3807-classic"
+      },
+      "tests": "隔离副本实测选将、技能、终局、完整存档重放、公开事件地址及 Lean 正反校验。排位 Lean 验证阵容、时序、账本与终局，技能私选语义以行为测试核对。",
+      "matches": [
+        {
+          "seed": 0,
+          "moves": 196,
+          "result": "反贼",
+          "winners": [
+            1,
+            3
+          ],
+          "events": [
+            {
+              "revision": 45,
+              "seq": 81,
+              "actor": 4,
+              "skillId": "sk-3809",
+              "branch": "first"
+            },
+            {
+              "revision": 87,
+              "seq": 153,
+              "actor": 4,
+              "skillId": "sk-3808",
+              "branch": "draw"
+            },
+            {
+              "revision": 91,
+              "seq": 159,
+              "actor": 4,
+              "skillId": "sk-3808",
+              "branch": "discard"
+            }
+          ]
+        },
+        {
+          "seed": 1,
+          "moves": 54,
+          "result": "反贼",
+          "winners": [
+            2,
+            3
+          ],
+          "events": [
+            {
+              "revision": 18,
+              "seq": 33,
+              "actor": 0,
+              "skillId": "sk-3809",
+              "branch": "first"
+            },
+            {
+              "revision": 19,
+              "seq": 36,
+              "actor": 0,
+              "skillId": "sk-3809",
+              "branch": "second"
+            },
+            {
+              "revision": 20,
+              "seq": 40,
+              "actor": 0,
+              "skillId": "sk-3808",
+              "branch": "draw"
+            },
+            {
+              "revision": 24,
+              "seq": 46,
+              "actor": 0,
+              "skillId": "sk-3808",
+              "branch": "discard"
+            }
+          ]
+        },
+        {
+          "seed": 13,
+          "moves": 205,
+          "result": "主忠",
+          "winners": [
+            1,
+            4
+          ],
+          "events": [
+            {
+              "revision": 65,
+              "seq": 128,
+              "actor": 3,
+              "skillId": "sk-3809",
+              "branch": "first"
+            },
+            {
+              "revision": 88,
+              "seq": 176,
+              "actor": 3,
+              "skillId": "sk-3808",
+              "branch": "draw"
+            },
+            {
+              "revision": 92,
+              "seq": 182,
+              "actor": 3,
+              "skillId": "sk-3808",
+              "branch": "peach"
+            },
+            {
+              "revision": 151,
+              "seq": 315,
+              "actor": 3,
+              "skillId": "sk-3808",
+              "branch": "draw"
+            },
+            {
+              "revision": 155,
+              "seq": 321,
+              "actor": 3,
+              "skillId": "sk-3808",
+              "branch": "discard"
+            },
+            {
+              "revision": 183,
+              "seq": 408,
+              "actor": 3,
+              "skillId": "sk-3808",
+              "branch": "draw"
+            },
+            {
+              "revision": 187,
+              "seq": 414,
+              "actor": 3,
+              "skillId": "sk-3808",
+              "branch": "peach"
+            },
+            {
+              "revision": 201,
+              "seq": 470,
+              "actor": 3,
+              "skillId": "sk-3808",
+              "branch": "draw"
+            },
+            {
+              "revision": 205,
+              "seq": 476,
+              "actor": 3,
+              "skillId": "sk-3808",
+              "branch": "discard"
+            }
+          ]
+        }
+      ]
+    },
+    "pairs": {
+      "status": "待复核",
+      "scenario": "contest-pairs-2026-s12-h3",
+      "appDraft": {
+        "seed": 4,
+        "option": 3,
+        "displayName": "SP蔡文姬",
+        "selectedVersion": "msgs-3807-classic"
+      },
+      "tests": "隔离副本实测选将、技能、终局、完整存档重放、公开事件地址及 Lean 正反校验。排位 Lean 验证阵容、时序、账本与终局，技能私选语义以行为测试核对。",
+      "matches": [
+        {
+          "seed": 17,
+          "moves": 118,
+          "result": 0,
+          "winners": [
+            0,
+            3
+          ],
+          "events": [
+            {
+              "revision": 36,
+              "seq": 71,
+              "actor": 2,
+              "skillId": "sk-3809",
+              "branch": "first"
+            },
+            {
+              "revision": 38,
+              "seq": 74,
+              "actor": 2,
+              "skillId": "sk-3809",
+              "branch": "second"
+            },
+            {
+              "revision": 46,
+              "seq": 92,
+              "actor": 2,
+              "skillId": "sk-3808",
+              "branch": "draw"
+            },
+            {
+              "revision": 50,
+              "seq": 98,
+              "actor": 2,
+              "skillId": "sk-3808",
+              "branch": "peach"
+            },
+            {
+              "revision": 61,
+              "seq": 122,
+              "actor": 2,
+              "skillId": "sk-3808",
+              "branch": "draw"
+            },
+            {
+              "revision": 65,
+              "seq": 128,
+              "actor": 2,
+              "skillId": "sk-3808",
+              "branch": "discard"
+            },
+            {
+              "revision": 114,
+              "seq": 246,
+              "actor": 2,
+              "skillId": "sk-3808",
+              "branch": "draw"
+            },
+            {
+              "revision": 118,
+              "seq": 252,
+              "actor": 2,
+              "skillId": "sk-3808",
+              "branch": "discard"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "嵌套死亡、缺牌和非标准扩展转化待核。排位仅 2026 S12 的 19 将试点子集。",
+    "尚未由 I 正式接入。独立复核、立绘许可及成稿、语音许可、录制与实际播放待办。非目标模式暂缓。"
+  ],
+  "verification": "H3Pilot.test.tsx 无头应用实按选将、技能及读档。tests/h3-batch.test.ts 与独占行为测试验证正反例。tools/verify-h3.mjs 重放整局并调用 Lean。事件仅存公开序号、动作步与分支。未进行新一轮 Web 或 Windows 原生复验。"
+}

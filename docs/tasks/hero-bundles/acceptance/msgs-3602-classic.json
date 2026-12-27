@@ -1,0 +1,220 @@
+{
+  "version": "msgs-3602-classic",
+  "name": "司马朗",
+  "faction": "魏",
+  "gender": "男",
+  "hp": 3,
+  "maxHp": 3,
+  "status": "制作中",
+  "finalAccepted": false,
+  "independent_review": "待复核",
+  "moduleCommit": "96f867254b3ed925ddae138e88cd9fb919da273f",
+  "delivery": "../deliveries/msgs-3602.json",
+  "isolatedCommit": "ccbddd3ef07d641a6e3ae31799365557ababcb29",
+  "sourceRevision": 41559,
+  "art": {
+    "referenceSha256": "b0de77780901cfa5bcbe4cb76b22fee4d91b71f56aee016a08f79fb5b50c3e20",
+    "sourceMatched": true,
+    "permission": "待核",
+    "master": "待制作",
+    "layers": "待制作",
+    "card112x160": "待制作",
+    "visualReview": "待核",
+    "blocker": "无可改编素材与明确改编分发授权，仅核原画来源和哈希。"
+  },
+  "voice": {
+    "script": "交付文件 voice 数组的 subtitle 字段即逐字原创台本，按完整 address 对应。",
+    "lines": 9,
+    "publicSkillAddressCheck": "核对提交事件的版本、来源、技能显示名、技能 ID、分支与唯一字幕，缺音队列静默。未测试真实音频。",
+    "authorization": "待核",
+    "recording": "待制作",
+    "approvedFiles": [],
+    "clarity": "待核",
+    "actualPlayback": "待核",
+    "cancelHiddenAndRestorePlayback": "待核",
+    "blocker": "未获声线授权，无音频文件，未验证实际发声、错播、截断及恢复不重播。"
+  },
+  "skills": [
+    {
+      "id": "sk-3609",
+      "title": "郡兵",
+      "revision": 19409,
+      "behavior": "郡兵仅结束者决定。本人摸一、别人移交及私选等量交还均实测，错误座位、过期、拒绝及两张以上不触发。",
+      "branches": [
+        "self",
+        "exchange"
+      ]
+    },
+    {
+      "id": "sk-3610",
+      "title": "去疾",
+      "revision": 19407,
+      "behavior": "去疾精确支付，取消、伪造、重复目标及重复发动拒绝。实测全红、含黑和先治疗后失去体力。",
+      "branches": [
+        "red",
+        "black"
+      ]
+    }
+  ],
+  "derived": "本版核对的技能页未列独立衍生技能，转化与视为用牌列入对应技能分支。",
+  "modes": {
+    "identity": {
+      "status": "待复核",
+      "scenario": "identity-pilot-1-5-msgs-3602-classic",
+      "appDraft": {
+        "seed": 1,
+        "option": 3,
+        "displayName": "司马朗",
+        "selectedVersion": "msgs-3602-classic"
+      },
+      "tests": "隔离副本实测选将、技能、终局、完整存档重放、公开事件地址及 Lean 正反校验。排位 Lean 验证阵容、时序、账本与终局，技能私选语义以行为测试核对。",
+      "matches": [
+        {
+          "seed": 1,
+          "moves": 396,
+          "result": "内奸",
+          "winners": [
+            1
+          ],
+          "events": [
+            {
+              "revision": 37,
+              "seq": 82,
+              "actor": 0,
+              "skillId": "sk-3609",
+              "branch": "exchange"
+            },
+            {
+              "revision": 49,
+              "seq": 101,
+              "actor": 0,
+              "skillId": "sk-3609",
+              "branch": "exchange"
+            },
+            {
+              "revision": 61,
+              "seq": 120,
+              "actor": 0,
+              "skillId": "sk-3610",
+              "branch": "red"
+            },
+            {
+              "revision": 63,
+              "seq": 125,
+              "actor": 0,
+              "skillId": "sk-3609",
+              "branch": "self"
+            },
+            {
+              "revision": 111,
+              "seq": 243,
+              "actor": 0,
+              "skillId": "sk-3609",
+              "branch": "exchange"
+            },
+            {
+              "revision": 152,
+              "seq": 322,
+              "actor": 0,
+              "skillId": "sk-3609",
+              "branch": "self"
+            },
+            {
+              "revision": 180,
+              "seq": 375,
+              "actor": 0,
+              "skillId": "sk-3610",
+              "branch": "red"
+            },
+            {
+              "revision": 189,
+              "seq": 389,
+              "actor": 0,
+              "skillId": "sk-3609",
+              "branch": "self"
+            },
+            {
+              "revision": 213,
+              "seq": 453,
+              "actor": 0,
+              "skillId": "sk-3609",
+              "branch": "exchange"
+            },
+            {
+              "revision": 246,
+              "seq": 528,
+              "actor": 0,
+              "skillId": "sk-3610",
+              "branch": "red"
+            },
+            {
+              "revision": 261,
+              "seq": 558,
+              "actor": 0,
+              "skillId": "sk-3609",
+              "branch": "exchange"
+            },
+            {
+              "revision": 269,
+              "seq": 572,
+              "actor": 0,
+              "skillId": "sk-3609",
+              "branch": "self"
+            },
+            {
+              "revision": 304,
+              "seq": 669,
+              "actor": 0,
+              "skillId": "sk-3610",
+              "branch": "black"
+            },
+            {
+              "revision": 334,
+              "seq": 732,
+              "actor": 0,
+              "skillId": "sk-3610",
+              "branch": "red"
+            },
+            {
+              "revision": 357,
+              "seq": 782,
+              "actor": 0,
+              "skillId": "sk-3609",
+              "branch": "exchange"
+            },
+            {
+              "revision": 371,
+              "seq": 812,
+              "actor": 0,
+              "skillId": "sk-3609",
+              "branch": "exchange"
+            },
+            {
+              "revision": 388,
+              "seq": 849,
+              "actor": 0,
+              "skillId": "sk-3610",
+              "branch": "black"
+            },
+            {
+              "revision": 392,
+              "seq": 859,
+              "actor": 0,
+              "skillId": "sk-3609",
+              "branch": "self"
+            }
+          ]
+        }
+      ]
+    },
+    "pairs": {
+      "status": "不适用",
+      "reason": "本版未列入 2026 S12 双人排位将池，依据见交付文件 ranked。未开放。"
+    }
+  },
+  "limitations": [
+    "交还装备裁定、扩展技能改变摸牌及交牌顺序待复核。",
+    "尚未由 I 正式接入。独立复核、立绘许可及成稿、语音许可、录制与实际播放待办。非目标模式暂缓。"
+  ],
+  "verification": "H3Pilot.test.tsx 无头应用实按选将、技能及读档。tests/h3-batch.test.ts 与独占行为测试验证正反例。tools/verify-h3.mjs 重放整局并调用 Lean。事件仅存公开序号、动作步与分支。未进行新一轮 Web 或 Windows 原生复验。"
+}

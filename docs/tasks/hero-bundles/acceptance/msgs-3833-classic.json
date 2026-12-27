@@ -1,0 +1,189 @@
+{
+  "version": "msgs-3833-classic",
+  "name": "SP曹仁",
+  "faction": "魏",
+  "gender": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "status": "制作中",
+  "finalAccepted": false,
+  "independent_review": "待复核",
+  "moduleCommit": "96f867254b3ed925ddae138e88cd9fb919da273f",
+  "delivery": "../deliveries/msgs-3833.json",
+  "isolatedCommit": "ccbddd3ef07d641a6e3ae31799365557ababcb29",
+  "sourceRevision": 41427,
+  "art": {
+    "referenceSha256": "ebbbbc561066e41de250b20cd566ee0634ab9b7c504823dd98418604f7db1310",
+    "sourceMatched": true,
+    "permission": "待核",
+    "master": "待制作",
+    "layers": "待制作",
+    "card112x160": "待制作",
+    "visualReview": "待核",
+    "blocker": "无可改编素材与明确改编分发授权，仅核原画来源和哈希。"
+  },
+  "voice": {
+    "script": "交付文件 voice 数组的 subtitle 字段即逐字原创台本，按完整 address 对应。",
+    "lines": 8,
+    "publicSkillAddressCheck": "核对提交事件的版本、来源、技能显示名、技能 ID、分支与唯一字幕，缺音队列静默。未测试真实音频。",
+    "authorization": "待核",
+    "recording": "待制作",
+    "approvedFiles": [],
+    "clarity": "待核",
+    "actualPlayback": "待核",
+    "cancelHiddenAndRestorePlayback": "待核",
+    "blocker": "未获声线授权，无音频文件，未验证实际发声、错播、截断及恢复不重播。"
+  },
+  "skills": [
+    {
+      "id": "sk-3845",
+      "title": "伪溃",
+      "revision": 38749,
+      "behavior": "身份伪溃失去体力后先结算濒死。私看手牌时其他席只见选择中。取消、过期和无目标无扣费。有闪走免费杀并单向距离一，无闪强制弃一张。",
+      "branches": [
+        "slash",
+        "discard"
+      ]
+    },
+    {
+      "id": "sk-3848",
+      "title": "励战",
+      "revision": 36458,
+      "behavior": "励战在结束阶段选不同受伤角色，行动顺序摸牌。取消与重复、满体力目标拒绝已测。",
+      "branches": [
+        "base"
+      ]
+    }
+  ],
+  "derived": "本版核对的技能页未列独立衍生技能，转化与视为用牌列入对应技能分支。",
+  "modes": {
+    "identity": {
+      "status": "待复核",
+      "scenario": "identity-pilot-1-5-msgs-3833-classic",
+      "appDraft": {
+        "seed": 1,
+        "option": 3,
+        "displayName": "SP曹仁",
+        "selectedVersion": "msgs-3833-classic"
+      },
+      "tests": "隔离副本实测选将、技能、终局、完整存档重放、公开事件地址及 Lean 正反校验。排位 Lean 验证阵容、时序、账本与终局，技能私选语义以行为测试核对。",
+      "matches": [
+        {
+          "seed": 1,
+          "moves": 91,
+          "result": "反贼",
+          "winners": [
+            2,
+            3
+          ],
+          "events": [
+            {
+              "revision": 8,
+              "seq": 18,
+              "actor": 0,
+              "skillId": "sk-3845",
+              "branch": "slash"
+            },
+            {
+              "revision": 25,
+              "seq": 37,
+              "actor": 0,
+              "skillId": "sk-3848",
+              "branch": "base"
+            },
+            {
+              "revision": 52,
+              "seq": 111,
+              "actor": 0,
+              "skillId": "sk-3845",
+              "branch": "slash"
+            },
+            {
+              "revision": 67,
+              "seq": 131,
+              "actor": 0,
+              "skillId": "sk-3848",
+              "branch": "base"
+            },
+            {
+              "revision": 87,
+              "seq": 185,
+              "actor": 0,
+              "skillId": "sk-3845",
+              "branch": "slash"
+            }
+          ]
+        },
+        {
+          "seed": 2,
+          "moves": 184,
+          "result": "反贼",
+          "winners": [
+            1,
+            3
+          ],
+          "events": [
+            {
+              "revision": 8,
+              "seq": 18,
+              "actor": 2,
+              "skillId": "sk-3845",
+              "branch": "discard"
+            },
+            {
+              "revision": 15,
+              "seq": 26,
+              "actor": 2,
+              "skillId": "sk-3848",
+              "branch": "base"
+            },
+            {
+              "revision": 63,
+              "seq": 120,
+              "actor": 2,
+              "skillId": "sk-3845",
+              "branch": "discard"
+            },
+            {
+              "revision": 74,
+              "seq": 129,
+              "actor": 2,
+              "skillId": "sk-3848",
+              "branch": "base"
+            },
+            {
+              "revision": 91,
+              "seq": 185,
+              "actor": 2,
+              "skillId": "sk-3845",
+              "branch": "slash"
+            },
+            {
+              "revision": 107,
+              "seq": 200,
+              "actor": 2,
+              "skillId": "sk-3848",
+              "branch": "base"
+            },
+            {
+              "revision": 146,
+              "seq": 279,
+              "actor": 2,
+              "skillId": "sk-3848",
+              "branch": "base"
+            }
+          ]
+        }
+      ]
+    },
+    "pairs": {
+      "status": "不适用",
+      "reason": "本版未列入 2026 S12 双人排位将池，依据见交付文件 ranked。未开放。"
+    }
+  },
+  "limitations": [
+    "伪溃若遇其他技能禁杀、转化闪或牌区变化需另核，尚未证明全部续步。",
+    "尚未由 I 正式接入。独立复核、立绘许可及成稿、语音许可、录制与实际播放待办。非目标模式暂缓。"
+  ],
+  "verification": "H3Pilot.test.tsx 无头应用实按选将、技能及读档。tests/h3-batch.test.ts 与独占行为测试验证正反例。tools/verify-h3.mjs 重放整局并调用 Lean。事件仅存公开序号、动作步与分支。未进行新一轮 Web 或 Windows 原生复验。"
+}

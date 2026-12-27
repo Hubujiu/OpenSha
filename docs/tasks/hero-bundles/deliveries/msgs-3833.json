@@ -178,8 +178,8 @@
   "rules": "仅经典身份，不接历史版溃围和严整。伪溃每出牌阶段一次，其他有手牌者，失去体力后先等濒死等事件清空。仅发动者可看牌，有闪用不占次数的虚拟杀并单向距离一至回合结束，无闪须弃一张合法手牌。励战在结束阶段最后一帧选任意不重复受伤角色，含自己，按行动顺序各摸一张。",
   "evidence": "nsh test tests/msgs-3833.test.ts 7/7，含 JSON 分支重放、濒死暂停、私有查看、实际出闪窗口和励战摸牌顺序。lean formal/OpenSha/SPCaoRen3833.lean 独立局部七条命题。",
   "blockers": [
-    "I 须接选将和玩家命令、feint3833 私有续点及存档校验，在对应 resume 前调用 finishFeint。每次出牌阶段入口重置伪溃，统一距离查询接入 feintDistance。在 end 的 phaseBody 帧调用 rally。",
-    "正式整局、原生平台、音画待验。非目标模式暂缓。"
+    "伪溃若遇其他技能禁杀、转化闪或牌区变化需另核，尚未证明全部续步。",
+    "尚未由 I 正式接入。独立复核、立绘许可及成稿、语音许可、录制与实际播放待办。非目标模式暂缓。"
   ],
   "source_verified": "待复核",
   "portrait_accepted": "待核",
@@ -187,7 +187,8 @@
   "lines_accepted": "待复核",
   "voice_accepted": "待核",
   "skills_tested": "待复核",
-  "integrated": "待制作",
+  "integrated": "制作中",
   "independent_review": "待复核",
-  "evidenceCommit": "96f867254b3ed925ddae138e88cd9fb919da273f"
+  "evidenceCommit": "96f867254b3ed925ddae138e88cd9fb919da273f",
+  "acceptance_record": "../acceptance/msgs-3833-classic.json"
 }
