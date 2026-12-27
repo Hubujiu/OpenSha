@@ -20,7 +20,7 @@ export function cohortDecision(g:Game,key:string,decline=false):Action {
   }
   return chooseBotAction(v);
 }
-export function runCohort(key:string,seed:number,decline=false,capture=false){
+function* cohortSteps(key:string,seed:number,decline=false,capture=false){
   const scenario=pilotIdentity(5,key);
   let m=newMatch(scenario,seed),owner=0,pending:DamageEffect|undefined;
   const trace={initial:project(m.state),moves:[] as {action:ReturnType<typeof command>;next:ReturnType<typeof project>}[]};
@@ -109,11 +109,24 @@ export function runCohort(key:string,seed:number,decline=false,capture=false){
     check(!stream.observe(perspective(next.state,owner),before).length,"voice event replayed");
     if(capture)trace.moves.push({action:command(a),next:project(next.state)});
     m=next;
+    if(m.state.revision%32===0)yield;
   }
   check(m.state.result!==null,"not terminal");
+  yield;
   const restored=restore(scenario,encode(m));
   check(JSON.stringify(restored.state)===JSON.stringify(m.state),"terminal restore mismatch");
   stream.reset(key,m.state.sequence);
   check(!stream.observe(perspective(restored.state,owner),m.state.sequence).length,"restored voice replay");
   return {summary:{key,seed,declinePolicy:decline,moves:m.state.revision,owner,result:m.state.result,...counts},trace};
+}
+
+export function runCohort(key:string,seed:number,decline=false,capture=false){
+  const steps=cohortSteps(key,seed,decline,capture);
+  for(;;){const result=steps.next();if(result.done)return result.value;}
+}
+export async function runCohortHeadless(key:string,seed:number,decline=false){
+  const steps=cohortSteps(key,seed,decline);
+  for(;;){const result=steps.next();if(result.done)return result.value;
+    await new Promise<void>(resolve=>setTimeout(resolve,0));
+  }
 }
