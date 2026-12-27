@@ -61,7 +61,7 @@ for(const [id,pairs,seed,variant,rev,path,skill,branch] of [
     }
     await app.waitUntil(()=>{
       const save=app.storage()[SAVE_KEY];
-      return JSON.parse(save).moves.length>rev && load(save).state.events.some(e=>e.seq>m.state.sequence && e.actor===0 && e.origin?.skillId==="sk-"+skill);
+      return JSON.parse(save).moves.length>rev && load(save).state.events.some(e=>e.seq>m.state.sequence && e.type==="skill" && e.actor===0 && e.origin?.skillId==="sk-"+skill);
     });
     const g=load(app.storage()[SAVE_KEY]).state;
     expect(g.events.some(e=>e.seq>m.state.sequence && e.type==="skill" && e.actor===0 &&
