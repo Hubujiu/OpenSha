@@ -1,4 +1,4 @@
-name: Zhong Yao integrated exact 36 complete games
+name: Zhong Yao exact 36 complete games and actual alternate Jizhi decline
 on:
   push:
     branches: ['dot/zhong-integrated-full-replay-ci']
@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 56ec2a6cbc3992f71eba3f41c1da82708caa50ec
+          ref: 76d4111cacc14e7ae823068911e32b15062ec3e5
           fetch-depth: 1
           persist-credentials: false
           sparse-checkout: |
@@ -35,6 +35,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node --experimental-strip-types tools/probe-zhong-huomo-formal-response.mjs huomo-response-wire.json huomo-response
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --experimental-strip-types tools/probe-zhong-jizhi-decline-proof.mjs huomo-decline-wire.json zuoding-decline
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Install repository-pinned Lean
         run: ./tools/ci/install.ps1 -Job proof
       - name: Actual integrated Kernel proof, independent typed negatives and complete canonical replays
@@ -48,6 +50,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           lake env lean --run HuomoResponseProbe.lean ../huomo-response-wire.json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          lake env lean --run HuomoJizhiDeclineProbe.lean ../huomo-decline-wire.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cd ..
           $zuoding = @(Get-ChildItem zuoding-replay/zuoding-*.ndjson)
           $active = @(Get-ChildItem huomo-active/active-*.ndjson)
@@ -59,6 +63,10 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
           git diff --exit-code HEAD
+      - name: Real alternate Jizhi decline exact full match
+        run: |
+          ./formal/.lake/build/bin/rules.exe verify zuoding-decline/response-29.ndjson
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Separate valid NDJSON opening marker negative proof
         run: |
           node tools/probe-zhong-opening-markers.mjs huomo-active/active-1.ndjson
