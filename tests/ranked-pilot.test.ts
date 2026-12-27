@@ -416,7 +416,6 @@ test("pairs · Jie Guo Jia historic S12 only, exact final judgement and private 
   expect(scenario.id).toBe("contest-pairs-pilot-1-msgs-2048-classic-34830");
   const ordinary=newMatch(contest("pairs"),0);
   expect(ordinary.state.draft!.pool.flat().some(h=>h.versionKey===key)).toBe(false);
-  expect(()=>rankedPairs("msgs-1065-classic")).toThrow();
   expect(()=>rankedPairs("msgs-2153-classic")).toThrow();
   for(const step of [23,24,25,75]){
     const m=atH4(step),g=m.state, saved=encode(m);
@@ -444,4 +443,32 @@ test("pairs · Jie Guo Jia historic S12 only, exact final judgement and private 
       expect(committed.prompt?.kind==="pick" && committed.prompt.title.startsWith("遗计 · 可再分配")).toBe(false);
     }
   }
+});
+
+test("pairs · historical Jie Dian Wei pays weapon or hp, private choice and target lock",()=>{
+  const key="msgs-1065-classic",scenario=rankedPairs(key);
+  expect(s12Keys.includes(key)).toBe(false);
+  expect(newMatch(contest("pairs"),0).state.draft!.pool.flat().some(h=>h.versionKey===key)).toBe(false);
+  const sample=(step:number)=>{let m=newMatch(scenario,37);while(m.state.revision<step)m=submit(m,decideH4(m.state,key,0));return m;};
+  for(const [step,index,branch] of [[18,1,"weapon"],[38,0,"hp"]] as const){
+    const m=sample(step),g=m.state,encoded=encode(m);
+    expect(g.prompt).toMatchObject({kind:"pick",actor:0,title:"强袭"});
+    expect(perspective(g,1).actions).toEqual([]);
+    const a=legalActions(g);
+    for(const change of [{at:step-1},{actor:1},{index:a.length}]){
+      expect(trySubmit(m,{...a[index],...change}).accepted).toBe(false);
+      expect(encode(m)).toBe(encoded);
+    }
+    const declined=submit(restore(scenario,encoded),a.at(-1)!).state;
+    expect(declined.players[0].hp).toBe(g.players[0].hp);
+    expect(declined.events.some(e=>e.seq>g.sequence&&e.type==="skill"&&e.origin?.versionKey===key)).toBe(false);
+    const t=submit(restore(scenario,encoded),a[index]).state;
+    expect(t.events.find(e=>e.seq>g.sequence&&e.type==="skill")).toMatchObject({actor:0,origin:{versionKey:key,skillId:"sk-4656",sourceId:"printed",branchId:branch}});
+    expect(t.players[3].hp).toBe(g.players[3].hp-1);
+    expect(t.players[0].hp).toBe(g.players[0].hp-(branch==="hp"?1:0));
+    expect(t.turn.flags).toContain(key+"/sk-4656-3");
+    if(branch==="weapon")expect(t.transfers[0]).toMatchObject({id:146,src:3,dst:1});
+  }
+  const locked=sample(42).state;
+  expect(locked.prompt?.kind==="pick"?locked.prompt.options.map(o=>o.target):[]).not.toContain(3);
 });
