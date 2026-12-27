@@ -1,3 +1,4 @@
+import {chenHero,dingpinSkill,faenSkill} from "../engine/abilities/h4b-chen-binding.ts";
 import {caoXiuHero,qianjuSkill,qingxiSkill} from "../engine/abilities/h4b-cao-xiu-binding.ts";
 import {pair1532} from "../engine/abilities/msgs-1532.ts";
 import {guo2846} from "../engine/abilities/msgs-2846.ts";
@@ -17,7 +18,7 @@ export function rankedPairs(key:string):Scenario {
   if(!row)throw Error("No ranked eligibility for this version");
   const cached=scenarios.get(key);
   if(cached)return cached;
-  const ranked=key===caoXiuHero.versionKey?{...caoXiuHero,skills:[qianjuSkill.key,qingxiSkill.key]}:key===pair1532.versionKey?pair1532:key===guo2846.versionKey?guo2846:pilotGeneral(key);
+  const ranked=key===chenHero.versionKey?{...chenHero,skills:[dingpinSkill.key,faenSkill.key]}:key===caoXiuHero.versionKey?{...caoXiuHero,skills:[qianjuSkill.key,qingxiSkill.key]}:key===pair1532.versionKey?pair1532:key===guo2846.versionKey?guo2846:pilotGeneral(key);
   const scenario=issueRanked(contest("pairs"),ranked);
   scenarios.set(key,scenario);
   return scenario;

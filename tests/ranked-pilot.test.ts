@@ -770,3 +770,34 @@ test("pairs · historical Cao Xiu restores physical borrowed slash and weapon-co
   expect(t.changes[3].filter(x=>x.kind===0)).toEqual([{kind:0,amount:1}]);
   expect(rankedVoices(perspective(t,2),g.sequence)).toMatchObject([{origin:{versionKey:key,skillId:"sk-3174",sourceId:"printed",branchId:"discard"},available:false}]);
 });
+
+test("pairs · historical Chen Qun fixes private judgment, actual replacement and Faen source",()=>{
+  const key="msgs-3338-classic",table=rankedPairs(key);
+  expect(table.id).toBe("contest-pairs-pilot-1-msgs-3338-classic-33890");
+  expect(s12Keys.includes(key)).toBe(false);
+  let m=newMatch(table,17);
+  while(m.state.revision<38 && m.state.prompt){
+    const g=m.state,q=g.prompt!,v=perspective(g,q.actor),i=v.candidates.findIndex(h=>h.versionKey===key);
+    const link=v.actions.find(a=>a.type==="play"&&(a.as??g.scenario.cards[a.card].name)==="铁索连环"&&a.target!==null&&!g.players[a.target!].linked);
+    const a=g.draft&&i>=0?v.actions[i]:
+      q.kind==="pick"&&/^(定品|法恩)/.test(q.title)?v.actions[0]:
+      q.kind==="pick"&&g.chenDing&&q.options[0]?.steps[0]?.kind==="swapJudge"?v.actions[0]:
+      link&&g.players.some(p=>p.general?.versionKey===key&&p.life==="alive")?link:
+      v.actions.find(a=>a.type==="activate"&&a.name===key+"/sk-3339")??chooseBotAction(v);
+    m=submit(m,a);
+  }
+  const g=m.state,q=g.prompt;
+  if(q?.kind!=="pick"||q.options[0].steps[0]?.kind!=="swapJudge")throw Error("Missing genuine retrial");
+  expect(g.chenDing?.card).toBe(11);
+  const saved=encode(m),loaded=load(saved),a=legalActions(g)[0];
+  expect(loaded.state).toEqual(g);
+  expect(perspective(g,0).actions).toEqual([]);
+  expect(trySubmit(loaded,{...a,actor:0}).accepted).toBe(false);
+  expect(trySubmit(loaded,{...a,at:a.at-1}).accepted).toBe(false);
+  expect(encode(loaded)).toBe(saved);
+  const t=submit(loaded,a).state;
+  expect(t.transfers.slice(0,2)).toEqual([{id:10,src:2,dst:1,bottom:false},{id:47,src:11,dst:2,bottom:false}]);
+  expect(t.edits[0]).toEqual([{kind:8,value:47}]);
+  expect(rankedVoices(perspective(t,0),g.sequence)).toMatchObject([{origin:{versionKey:key,skillId:"sk-3339",sourceId:"printed",branchId:"red"},available:false}]);
+  expect(t.prompt).toMatchObject({kind:"pick",actor:0,title:"法恩 · 令该角色摸牌"});
+});

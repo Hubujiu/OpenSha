@@ -10,6 +10,7 @@ const bundles="docs/tasks/hero-bundles/";
 const read=path=>JSON.parse(readFileSync(new URL(path,root),"utf8"));
 const resultLines=read(bundles+"ranked-result-lines.json");
 const history={
+  "msgs-3338-classic":[["2019 第19赛季",629,"换上陈群"],["2019 第22赛季",681,"移除陈群"]],
   "msgs-3170-classic":[["2018 第8赛季",441,"换上曹休"],["2018-09-28 公告",471,"移除曹休；公告标题与内文赛季编号不同"]],
   "msgs-1532-classic":[["2019 第23赛季",699,"换上孙资刘放"],["2020 S2",758,"移除孙资刘放"]],
   "msgs-2846-classic":[["2019 第18赛季",611,"换上郭淮"],["2019 第21赛季",665,"移除郭淮"]],
@@ -149,10 +150,10 @@ export function evidence(hero,run){
   const missingLines=["intro","death","win","loss","draw"].filter(kind=>!lines.some(l=>l.address.kind===kind));
   const unseen=lines.filter(l=>l.address.kind==="skill"&&!l.triggers.length && !skills.some(s=>s.silentQuery && s.skillId===l.address.skillId))
     .map(l=>l.address.skillId+"/"+l.address.branchId);
-  const referenceSha256=art.referenceSha256??art.reference_sha256??(["msgs-263-classic","msgs-3776-classic","msgs-3956-classic","msgs-1532-classic","msgs-3170-classic"].includes(versionKey)?art.sha256:null);
+  const referenceSha256=art.referenceSha256??art.reference_sha256??(["msgs-263-classic","msgs-3776-classic","msgs-3956-classic","msgs-1532-classic","msgs-3170-classic","msgs-3338-classic"].includes(versionKey)?art.sha256:null);
   const candidateSha256=art.localCandidateSHA256??art.layout_sha256??art.candidate_sha256??null;
   if(["msgs-2797-classic","msgs-2468-classic"].includes(versionKey))assert.ok(digest.test(art.handoffSha256)&&referenceSha256==null);
-  const missing=["msgs-3170-classic","msgs-1532-classic","msgs-2846-classic","msgs-3956-classic","msgs-3776-classic","msgs-263-classic","msgs-2468-classic","msgs-2797-classic","msgs-2828-classic","msgs-13406-classic","msgs-2762-classic","msgs-3990-classic","msgs-2153-classic","msgs-1065-classic","msgs-2048-classic","msgs-3521-classic","msgs-3525-classic","msgs-3998-classic","msgs-3833-classic","msgs-3807-classic","msgs-17464-classic"].includes(versionKey);
+  const missing=["msgs-3338-classic","msgs-3170-classic","msgs-1532-classic","msgs-2846-classic","msgs-3956-classic","msgs-3776-classic","msgs-263-classic","msgs-2468-classic","msgs-2797-classic","msgs-2828-classic","msgs-13406-classic","msgs-2762-classic","msgs-3990-classic","msgs-2153-classic","msgs-1065-classic","msgs-2048-classic","msgs-3521-classic","msgs-3525-classic","msgs-3998-classic","msgs-3833-classic","msgs-3807-classic","msgs-17464-classic"].includes(versionKey);
   assert.ok((["msgs-2468-classic","msgs-2797-classic","msgs-2048-classic","msgs-1065-classic","msgs-2153-classic"].includes(versionKey)?referenceSha256==null:digest.test(referenceSha256))&&(missing?candidateSha256===null:digest.test(candidateSha256)));
   return {
     versionKey,mode:scenario.id,status:"开发中",accepted:false,enabledByDefault:false,
@@ -168,7 +169,7 @@ export function evidence(hero,run){
       restoreAfter:complete.events[0].revision,
       perTrigger:["过期与越席拒绝且状态不变","其他座位可见该公开事件","隐将与错误版本、来源、技能不进入语音队列"],
       playback:"未验收，审批目录无音频"},
-    portrait:{artist:["msgs-263-classic","msgs-3776-classic","msgs-3956-classic","msgs-1532-classic","msgs-3170-classic"].includes(versionKey)?art.author:art.artist,filePage:["msgs-263-classic","msgs-3776-classic","msgs-3956-classic","msgs-1532-classic","msgs-3170-classic"].includes(versionKey)?art.source:art.filePage??art.file,fileRevision:["msgs-263-classic","msgs-3776-classic","msgs-3956-classic","msgs-1532-classic","msgs-3170-classic"].includes(versionKey)?art.revision:art.fileRevision??art.file_revision,
+    portrait:{artist:["msgs-263-classic","msgs-3776-classic","msgs-3956-classic","msgs-1532-classic","msgs-3170-classic","msgs-3338-classic"].includes(versionKey)?art.author:art.artist,filePage:["msgs-263-classic","msgs-3776-classic","msgs-3956-classic","msgs-1532-classic","msgs-3170-classic","msgs-3338-classic"].includes(versionKey)?art.source:art.filePage??art.file,fileRevision:["msgs-263-classic","msgs-3776-classic","msgs-3956-classic","msgs-1532-classic","msgs-3170-classic","msgs-3338-classic"].includes(versionKey)?art.revision:art.fileRevision??art.file_revision,
       referenceSha256,candidateSha256,previewSha256:art.preview_sha256??null,
       ...(["msgs-2797-classic","msgs-2468-classic"].includes(versionKey)?{handoffSha256:art.handoffSha256,referenceVerification:"仅H1交接摘要，未取得/核验原始图像"}:{}),
       marginsLTRB:art.marginsLTRB??art.alpha_margins_ltrb,comparison:art.comparison??art.review??art.status??art.rights,

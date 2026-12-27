@@ -1,3 +1,4 @@
+import {activateChen} from "./abilities/h4b-chen.ts";
 import {activateSunLiu} from "./abilities/h4c-sun-liu.ts";
 import {aidMenu,aidKey} from "./abilities/mi-gift.ts";
 import {giftMenu,fumanKey} from "./abilities/ma-gift.ts";
@@ -217,6 +218,7 @@ export function guess(g: Game, e: Extract<Effect, { kind: "guess" }>) {
 
 export function selectSkill(g: Game, e: Extract<Effect, { kind: "selectSkill" }>) {
   const { actor, name, cards, targets } = e;
+  if(name==="msgs-3338-classic/sk-3339"){activateChen(g,g.players[actor]);return;}
   if(activateSunLiu(g,g.players[actor],name))return;
   if(h4Menu(g,actor,name))return;
   const p = g.players[actor];

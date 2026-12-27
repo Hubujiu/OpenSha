@@ -25,6 +25,7 @@ export function issueRanked(base:Scenario,ranked:General){
   const spec=pilotRoster.find(h=>h.name===ranked.versionKey);
   if(!row || !spec || base.contest!=="pairs" || base.id!=="contest-1-pairs" ||
      base.rulePack!==undefined || base.identity || base.training || ranked.portable ||
+     ranked.versionKey==="msgs-3338-classic" && (ranked.name!=="陈群" || !("revision" in ranked) || ranked.revision!==33890) ||
      ranked.versionKey==="msgs-3170-classic" && (ranked.name!=="曹休" || !("revision" in ranked) || ranked.revision!==27145) ||
      ranked.versionKey==="msgs-1532-classic" && (ranked.name!=="孙资刘放" || !("revision" in ranked) || ranked.revision!==41621) ||
      ranked.versionKey==="msgs-2846-classic" && (ranked.name!=="郭淮" || !("revision" in ranked) || ranked.revision!==33756) ||

@@ -96,6 +96,13 @@ function privateFrame(g:Game,ranked:boolean){
   const duTag=duStage?.stage==="answer"?"duOffer":duStage?.stage==="inspect"?"duAnswer":
     duStage?.stage==="take"?"duInspect":duStage?.stage==="post"?"duPost":duStage?.stage==="reward"?"duClaim":"";
   const duHit=duStage && "hit" in duStage?duStage.hit:undefined;
+  const chenRanked=ranked && !g.draft && g.scenario.ranked?.versionKey==="msgs-3338-classic";
+  const chenPay=chenRanked&&first?.kind==="chen"&&first.stage==="pay";
+  const chenTarget=chenRanked&&first?.kind==="chen"&&first.stage==="ding";
+  const chenRetrial=chenRanked&&first?.kind==="swapJudge"&&g.chenDing?.card===first.old+1;
+  const chenFaen=chenRanked&&first?.kind==="chen"&&first.stage==="draw"?first.event:undefined;
+  const faTicket=(e:import("./model.ts").GameEvent)=>e.type==="flip"||e.type==="link"&&e.active?
+    [{seq:e.seq,turn:e.turn,target:e.actor,kind:e.type,active:e.active}]:[];
   const caoXiuRanked=ranked && !g.draft && g.scenario.ranked?.versionKey==="msgs-3170-classic";
   const caoXiuStage=caoXiuRanked && first?.kind==="caoXiu"?first:undefined;
   const caoXiuTag=caoXiuStage?(q?.kind==="pick"&&q.title==="倾袭 · 令目标选择"?"qingxiOffer":"qingxiPay"):"";
@@ -114,6 +121,16 @@ function privateFrame(g:Game,ranked:boolean){
       yizan:g.h108c?.uses??0,longyuan:g.h108c?.awake??false,
       returns:g.guo?.use?[g.guo.use.card]:returns,
       pangCost:death?.target==null?0:death.cost+1,
+      ...(chenRanked?{chenAudit:{
+        cards:chenPay&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.card!):[],
+        targets:chenTarget&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.target!):[],
+        paid:chenTarget&&first?.kind==="chen"&&first.stage==="ding"?first.card+1:0,
+        retrials:chenRetrial&&q?.kind==="pick"?q.options.map(o=>{const e=o.steps[0];return e?.kind==="swapJudge"?e.card+1:0;}):[],
+        pending:g.chenDing?[g.chenDing]:[],rewards:g.chenReward?[g.chenReward]:[],journal:g.chenJournal??[],
+        seq:g.sequence,faEvents:g.events.flatMap(faTicket),
+        faOffers:[...g.stack.flatMap(e=>e.kind==="chen"&&e.stage==="aid"?faTicket(e.event):[]),...chenFaen?faTicket(chenFaen):[]],
+        ...(chenFaen?{faMenu:chenFaen.seq}:{})
+      }}:{}),
       ...(caoXiuRanked?{caoXiuAudit:{
         plays:(g.caoXiuPlays??[]).filter(x=>x.materials.some(id=>g.resolving.includes(id))),
         ...(q?.kind==="borrow"&&g.players[q.actor].general?.versionKey==="msgs-3170-classic"?{borrowTarget:q.target}:{}),
@@ -131,7 +148,7 @@ function privateFrame(g:Game,ranked:boolean){
         cards:sunLiuTag==="sunLiuPay"&&q?.kind==="pick"?q.options.map(o=>o.card!):[],
         pending:g.stack.some(e=>e.kind==="sunLiu"&&e.stage==="budget")
       }}:{}),
-      tag:caoXiuTag?caoXiuTag:sunLiuTag?sunLiuTag:ranked && g.scenario.ranked?.versionKey==="msgs-2846-classic" && first?.kind==="jingce"?"jingce2846":xiTag?xiTag:duTag?duTag:zhongTag?zhongTag:dengTag?dengTag:maoTag?maoTag:xunTag?xunTag:ranked && g.scenario.ranked?.versionKey==="msgs-1065-classic" && first?.kind==="h4" && first.stage==="assault"?"h4Assault":
+      tag:chenPay?"chenPay":chenTarget?"chenTarget":chenRetrial?"chenRetrial":chenFaen?"chenFaen":caoXiuTag?caoXiuTag:sunLiuTag?sunLiuTag:ranked && g.scenario.ranked?.versionKey==="msgs-2846-classic" && first?.kind==="jingce"?"jingce2846":xiTag?xiTag:duTag?duTag:zhongTag?zhongTag:dengTag?dengTag:maoTag?maoTag:xunTag?xunTag:ranked && g.scenario.ranked?.versionKey==="msgs-1065-classic" && first?.kind==="h4" && first.stage==="assault"?"h4Assault":
         ranked && g.scenario.ranked?.versionKey==="msgs-2048-classic" && first?.kind==="h4"?
         first.stage==="envy"?"h4Envy":first.stage==="giftMenu"&&first.given===-1?"h4Draw":first.stage==="gift"?"h4Gift"+first.given:"":
         first?.kind==="deng" && first.stage==="reveal"?"dengOffer":

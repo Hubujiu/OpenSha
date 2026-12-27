@@ -113,6 +113,7 @@ export function checkScenario(s: Scenario) {
       throw new Error("Invalid contest setup");
   }
   for(const h of s.identity?.generals??[]){
+    if(h.versionKey==="msgs-3338-classic")throw Error("Chen Qun identity candidate is independently staged");
     if(h.versionKey==="msgs-3170-classic")throw Error("Cao Xiu identity candidate is independently staged");
     if(h.versionKey==="msgs-1532-classic")throw Error("Sun Liu identity candidate is independently staged");
     if(h.versionKey==="msgs-2846-classic")throw Error("Guo Huai identity candidate is independently staged");

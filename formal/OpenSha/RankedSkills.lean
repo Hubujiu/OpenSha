@@ -5,6 +5,7 @@ import OpenSha.Pilot
 import OpenSha.Rong
 
 import OpenSha.Kernel
+import OpenSha.Chen
 
 namespace OpenSha.RankedSkills.Cai
 
@@ -1144,12 +1145,74 @@ def caoxiuCheck (s : Frame) (e : Entry) : Bool :=
     else next != "qingxiPay") &&
     (["qingxiPay","qingxiOffer"].contains next || y.bill.isNone)
 
+-- Exact rank-only judgement authorization; the ordinary status pack is unchanged.
+def chenRun (rs : List Conversions.Receipt) (cards : List Nat) : Status.Flags → List Status.Change → Option Status.Flags
+  | p, [] => some p
+  | p, m::ms =>
+    if m.kind == 8 then chenRun rs cards {p with faceDown := !p.faceDown} ms
+    else (Status.step rs cards p m).bind (fun q => chenRun rs cards q ms)
+
+def chenStatus (s : Frame) (e : Entry) :=
+  (s.people.zip e.next.people).all (fun (p,q) =>
+    (q.edits.filter (·.kind == 8)).map Status.Change.value == (Chen.flip s e.next p).toList &&
+    (chenRun (Kernel.inUse s e.action) (Kernel.activeCards s e.next) p.status q.edits).map (Status.final q.life) == some q.status)
+
+def chenTicketKinds : Status.Flags → List Status.Change → List (String × Bool)
+  | _, [] => []
+  | p, m::ms =>
+    if m.kind == 0 then
+      let next := !p.linked
+      (if next then [("link",true)] else []) ++ chenTicketKinds {p with linked := next} ms
+    else if m.kind == 1 then chenTicketKinds {p with linked := false} ms
+    else if m.kind == 2 || m.kind == 8 then
+      [("flip",!p.faceDown)] ++ chenTicketKinds {p with faceDown := !p.faceDown} ms
+    else chenTicketKinds p ms
+
+def chenFaen (s : Frame) (e : Entry) :=
+  let t := e.next
+  let a := s.generals.idxOf Chen.version
+  let x := Chen.audit s
+  let y := Chen.audit t
+  let fresh := y.faEvents.filter (fun (f : ChenFaTicket) => f.seq > x.seq)
+  x.seq <= y.seq && decide (y.faEvents.map ChenFaTicket.seq).Nodup &&
+  y.faEvents.all (fun f => f.seq <= y.seq && (f.kind == "flip" || f.kind == "link" && f.active)) &&
+  (s.people.zip t.people).zipIdx.all (fun ((p,q),i) =>
+    (fresh.filter (fun f => f.target == i)).map (fun f => (f.kind,f.active)) == chenTicketKinds p.status q.edits) &&
+  decide (y.faOffers.map ChenFaTicket.seq).Nodup &&
+  y.faOffers.all (fun f => (x.faOffers.contains f || fresh.contains f) && y.faEvents.contains f &&
+    f.turn == t.turn && (t.people[f.target]?).any (fun p => p.life == 0)) &&
+  (x.faOffers ++ fresh).all (fun f =>
+    if (t.people[a]?).any (fun p => p.life == 0) && (t.people[f.target]?).any (fun p => p.life == 0) &&
+      f.turn == t.turn && (s.pilot.tag != "chenFaen" || x.faMenu != some f.seq)
+    then y.faOffers.contains f else true) &&
+  (if t.pilot.tag == "chenFaen" then t.prompt == 2 && t.actor == a && t.count == 2 &&
+     y.faMenu.any (fun id => y.faOffers.any (fun f => f.seq == id && (t.people[f.target]?).any (fun p => p.life == 0)))
+   else y.faMenu.isNone) &&
+  (if s.pilot.tag == "chenFaen" then
+     e.action.kind == 0 && e.action.actor == a && e.action.choice < 2 &&
+     x.faMenu.any (fun id => (x.faOffers.find? (fun f => f.seq == id)).any (fun f =>
+       !y.faOffers.contains f && (s.turn != t.turn || t.flags.contains ("msgs-3338-classic/sk-3340/" ++ toString id)) &&
+       (if e.action.choice == 0 && s.draw.length + s.discard.length > 0 then
+         t.transfers.any (fun m => m.src == 0 && m.dst == 3+4*f.target) else true)))
+   else true)
+
+def chenRankCheck (s : Frame) (e : Entry) :=
+  let t := e.next
+  if s.prompt == 1 then t.pilot.chenAudit.isSome == (t.prompt != 1 && t.generals.contains Chen.version) &&
+    (Chen.audit t).journal.isEmpty
+  else if !s.generals.contains Chen.version then t.pilot.chenAudit.isNone &&
+    !["chenPay","chenTarget","chenRetrial","chenFaen"].contains t.pilot.tag &&
+    t.people.all (fun p => !p.edits.any (·.kind == 8))
+  else s.pilot.chenAudit.isSome && t.pilot.chenAudit.isSome &&
+    decide (s.book = Ruleset.standard.rules ∧ t.book = Ruleset.standard.rules) &&
+    Chen.ledgerMatches s t e.action && chenStatus s e && chenFaen s e
+
 def aligned (s : Frame) : List Entry → List Contest.Replay.Step → Bool
   | [], [] => true
   | e :: es, t :: ts =>
     e.action.actor == t.actor && e.action.stamp == t.stamp &&
     (if s.prompt == 1 then t.pick == some e.action.choice else t.pick.isNone) &&
-    Kernel.authorizes s e.action && e.next.transfers == t.moves && slashDisposition s e && guojiaCheck s e && dianCheck s e && xunCheck s e && fengDepositCheck s e && miOpeningCheck s e && wuCheck s e && maoCheck s e && dengCheck s e && brothersCheck s e && zhongCheck s e && duCheck s e && xiCheck s e && jingceCheck s e && sunLiuCheck s e && caoxiuCheck s e &&
+    Kernel.authorizes s e.action && e.next.transfers == t.moves && slashDisposition s e && guojiaCheck s e && dianCheck s e && xunCheck s e && fengDepositCheck s e && miOpeningCheck s e && wuCheck s e && maoCheck s e && dengCheck s e && brothersCheck s e && zhongCheck s e && duCheck s e && xiCheck s e && jingceCheck s e && sunLiuCheck s e && caoxiuCheck s e && chenRankCheck s e &&
     t.moves.all (fun m => !(m.src == 1 && Routing.kind m.dst == 3) ||
       -- PilotReplay.selection separately binds every dodge to the preceding
       -- physical response ticket, ballot index and eligible recipient.

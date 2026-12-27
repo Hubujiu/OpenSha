@@ -214,7 +214,54 @@ structure SunLiuAudit where
   pending : Bool := false
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
+structure ChenDingState where
+  owner : Nat
+  target : Nat
+  paid : Nat
+  card : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+structure ChenReward where
+  owner : Nat
+  target : Nat
+  paid : Nat
+  card : Nat
+  wanted : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+structure ChenDingEntry where
+  owner : Nat
+  target : Nat
+  paid : Nat
+  card : Nat
+  kind : Nat
+  old : Nat
+  actor : Nat
+  draw : Nat
+  start : Nat
+  «end» : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+structure ChenFaTicket where
+  seq : Nat
+  turn : Nat
+  target : Nat
+  kind : String
+  active : Bool
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+structure ChenAudit where
+  cards : List Nat := []
+  targets : List Nat := []
+  paid : Nat := 0
+  retrials : List Nat := []
+  pending : List ChenDingState := []
+  rewards : List ChenReward := []
+  journal : List ChenDingEntry := []
+  seq : Nat := 0
+  faEvents : List ChenFaTicket := []
+  faOffers : List ChenFaTicket := []
+  faMenu : Option Nat := none
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
 structure Pilot where
+  chenAudit : Option ChenAudit := none
   caoXiuAudit : Option CaoXiuAudit := none
   sunLiuAudit : Option SunLiuAudit := none
   yizan : Nat := 0

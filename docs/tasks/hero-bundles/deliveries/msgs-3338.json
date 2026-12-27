@@ -1,0 +1,209 @@
+{
+  "owner": "H3",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "version": "经典",
+  "sex": "男",
+  "faction": "魏",
+  "excluded": [
+    "国战"
+  ],
+  "ranked": {
+    "season": "2026 S12",
+    "notice": "https://www.sanguosha.cn/pc/news-detail-2438.html",
+    "roster": "https://www.sanguosha.cn/storage/uploads/images/aofdzET6sdBLNR4y2bC3sMQ3ful9w2Ij87qpe4sR.png",
+    "position": "2026 S12 名单未列该版，不开放。",
+    "sha256": "93741a9fa8a2f182812efa087ca81a3bbd1437bd57ead9e90abda36e70c4967a",
+    "liveEligibility": "pending · 只验证 2026 S12 名单，未确认当前线上资格。"
+  },
+  "approved": false,
+  "source_verified": "待复核",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待核",
+  "skills_tested": "待复核",
+  "independent_review": "待复核",
+  "author": "OpenSha H3 / Codex 原创简介及台本，逐字字幕同台本。",
+  "recording": "无声线许可，未录音。只对已确认的公开事件按序号触发，隐将、取消、拒绝和恢复旧序号静默。无独立状态分支。",
+  "batch": "C23",
+  "claim": "722938e2604a70388ca944922e1402b580916df8",
+  "unit_key": "msgs-3338",
+  "versionKey": "msgs-3338-classic",
+  "name": "陈群",
+  "hp": 3,
+  "maxHp": 3,
+  "source": "https://wiki.biligame.com/msgs/陈群",
+  "revision": 33890,
+  "modesOnPage": [
+    "身份",
+    "欢乐"
+  ],
+  "history": "陈群字长文，出身颍川许昌，祖父陈寔与父亲陈纪都以声望著称。到了他这一代，评议人才成了朝廷制度的一部分。魏初设立九品官人法，提议者正是陈群。",
+  "historySource": "三国志·魏书卷22",
+  "historyUrl": "https://zh.wikisource.org/zh-hant/三國志/卷22",
+  "skills": [
+    {
+      "skillId": "sk-3339",
+      "title": "定品",
+      "source": "https://wiki.biligame.com/msgs/定品/陈群",
+      "revision": 10892
+    },
+    {
+      "skillId": "sk-3340",
+      "title": "法恩",
+      "source": "https://wiki.biligame.com/msgs/法恩/陈群",
+      "revision": 10890
+    }
+  ],
+  "art": {
+    "author": "DH",
+    "source": "https://wiki.biligame.com/msgs/文件:陈群-经典形象.jpg",
+    "revision": 6290,
+    "sha256": "84fbaf796eeadaf4e2b01f665b74801a1e5089ac49722f9494c45d0c997d8354",
+    "status": "流式哈希与交接一致。缺可改编素材及分发许可，未制作。"
+  },
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-3338-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "取来荐书，先把姓名遮上。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开登场"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3338-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "judge",
+        "skillId": "sk-3339"
+      },
+      "subtitle": "且把旧评搁在一旁。",
+      "take": 1,
+      "approved": false,
+      "trigger": "确认合法手牌与伤者并支付"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3338-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "black",
+        "skillId": "sk-3339"
+      },
+      "subtitle": "此人可用，多拨几卷案牍。",
+      "take": 1,
+      "approved": false,
+      "trigger": "定品最终判黑"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3338-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "red",
+        "skillId": "sk-3339"
+      },
+      "subtitle": "我也该换个角度看人。",
+      "take": 1,
+      "approved": false,
+      "trigger": "定品最终判红"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3338-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "flip",
+        "skillId": "sk-3340"
+      },
+      "subtitle": "进退之间，留他一席。",
+      "take": 1,
+      "approved": false,
+      "trigger": "翻面后确认资助"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3338-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "link",
+        "skillId": "sk-3340"
+      },
+      "subtitle": "既在同列，便该相顾。",
+      "take": 1,
+      "approved": false,
+      "trigger": "横置后确认资助"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3338-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "余下的人选……烦君斟酌。",
+      "take": 1,
+      "approved": false,
+      "trigger": "确认阵亡"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3338-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "观今日之功，诸君皆当上选。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开胜方"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3338-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "错在用人，责在我。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开负方"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3338-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "两边的功劳，都记在册。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开平局"
+    }
+  ],
+  "rules": "出牌阶段弃本回合未用未弃类别的手牌，令伤者判定。黑判摸已损体力值且本回合锁定此目标，红判陈群翻面。法恩可令翻面者或新横置者摸一张。",
+  "module": "engine/abilities/msgs-3338.ts",
+  "test": "tests/msgs-3338.test.ts",
+  "lean": "formal/OpenSha/Msgs3338.lean",
+  "integrated": "制作中",
+  "integration": false,
+  "evidence": [
+    "nsh test tests/msgs-3338.test.ts 3/3",
+    "lean formal/OpenSha/Msgs3338.lean 4 条局部命题"
+  ],
+  "blockers": [
+    "扩展牌转换、额外出牌阶段及多次改判组合待独立复核。",
+    "尚未正式迁入 I。立绘改编分发、声线许可、实机播放及独立签收待办。"
+  ],
+  "evidenceCommit": "eba1c5a3b9ae28d727d21f79f9ca9624c139527e",
+  "acceptance_record": "../acceptance/msgs-3338-classic.json"
+}

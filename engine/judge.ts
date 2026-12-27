@@ -1,3 +1,4 @@
+import {chenJudgeStart,chenJudgeSwap} from "./abilities/chen-judge-ledger.ts";
 import {h4Judge} from "./abilities/h4-pilot.ts";
 import {xyEnvy} from "./abilities/xi-yang.ts";
 import {recordDefense} from "./abilities/loyalty-window.ts";
@@ -43,6 +44,7 @@ export function transfer(g: Game, use: Use) {
 
 export function startJudge(g: Game, judge: Judge) {
   const revealed = takeTop(g);
+  chenJudgeStart(g,judge,revealed);
   if (revealed === null) {
     if (judge.reason==="武魂")resolveFate(g,judge.actor,null);
     if (judge.use) {
@@ -87,6 +89,7 @@ export function swapJudge(g: Game, e: Extract<Effect, { kind: "swapJudge" }>) {
   if (e.name === "鬼道") receive(g,p,e.old,table);
   else discard(g,e.old,table);
   processCard(g,e.card,source);
+  chenJudgeSwap(g,e.old,e.card,e.actor);
   if(g.fate?.stage==="chosen" && g.fate.card===e.old)g.fate={...g.fate,card:e.card};
   emit(g, { type: "skill", actor: e.actor, name: e.name });
 }

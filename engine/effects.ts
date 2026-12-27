@@ -1,3 +1,6 @@
+import {finishChenReward} from "./abilities/chen-judge-ledger.ts";
+import {chenStep} from "./abilities/h4b-chen.ts";
+import {resultB} from "./abilities/msgs-3338.ts";
 import {beforeCaoXiu,caoXiuStep} from "./abilities/h4b-cao-xiu.ts";
 import {sunLiuStep} from "./abilities/h4c-sun-liu.ts";
 import {jingce} from "./abilities/msgs-2846.ts";
@@ -157,6 +160,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "replaceJudge": replaceJudge(g, e.judge, e.revealed, e.seats); break;
     case "swapJudge": swapJudge(g, e); break;
     case "judgeResult":
+      if(e.judge.reason==="定品")resultB(g,e.judge.actor,e.revealed);
       if(e.judge.reason==="筹策")xyResult(g,e.judge.actor,e.revealed);
       judgeResult(g, e.judge, e.revealed); break;
     case "transfer": transfer(g, e.use); break;
@@ -187,6 +191,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "loseMaxHp": lose(g, e); break;
     case "skill": skill(g, e.actor, e.name); break;
     case "afterDamage": afterDamage(g, e); break;
+    case "chen":chenStep(g,e);break;
     case "caoXiu":caoXiuStep(g,e);break;
     case "sunLiu": sunLiuStep(g,e);break;
     case "jingce": jingce(g,e.actor,e.revision,e.accept); break;
@@ -267,7 +272,12 @@ export function resolveEffect(g: Game, e: CardEffect) {
         }
       }
       break;
-    case "draw": if (g.players[e.actor].life !== "dead") draw(g, g.players[e.actor], e.count); break;
+    case "draw": {
+      const start=g.transfers.length;
+      if(g.players[e.actor].life!=="dead")draw(g,g.players[e.actor],e.count);
+      if(e.chenReward)finishChenReward(g,e.actor,e.count,start);
+      break;
+    }
     case "heal": heal(g, g.players[e.actor], e.amount); break;
     case "take": {
       const t = g.players[e.target];

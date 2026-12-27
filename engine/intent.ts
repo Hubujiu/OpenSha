@@ -136,6 +136,9 @@ function activate(s: Frame, p: Person, name: string) {
   if (name === "激将") return lord;
   if(name==="msgs-1532-classic/sk-1550")return p.general==="msgs-1532-classic" && s.actor===s.owner && s.phase===3 &&
     !s.flags.includes("jiyu/stop") && s.people.some((t,i)=>t.life===0 && t.hand.length && !s.flags.includes("jiyu/target/"+i));
+  if(name==="msgs-3338-classic/sk-3339")return p.general==="msgs-3338-classic" && s.actor===s.owner && s.phase===3 &&
+    p.hand.some(i=>!s.flags.includes(name+"/"+["基本","锦囊","锦囊","装备"][catalog[i][1]])) &&
+    s.people.some((t,i)=>t.life===0&&t.hp<t.cap&&!s.flags.includes(name+"/done/"+i));
   if (s.flags.includes(name)) return false;
   if(name==="msgs-2762-classic/sk-2772"){
     const sums=[...p.hand,...p.equipment].reduce((mask,i)=>mask|(mask<<catalog[i][3]),1);

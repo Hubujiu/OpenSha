@@ -1,0 +1,10 @@
+{
+  "versionKey": "msgs-3338-classic",
+  "source": "https://github.com/Hubujiu/OpenSha/blob/ca47b102604f3be77ea2f1fbee9acf829cf44c53/docs/tasks/hero-bundles/deliveries/msgs-3338.json",
+  "deliverySha256": "11ad5bb71432c727bccd77b7c82543b3ebda8b3ca854a40d1b62bfcbef4de39a",
+  "mode": "Identity independently staged in a566da41e10ad60bc79214d95f7bac5d953d363f; not enabled in this rank-only branch",
+  "identityCandidate": "https://github.com/Hubujiu/OpenSha/pull/113",
+  "enabledByDefault": false,
+  "accepted": false,
+  "pending": ["independent review", "portrait rights", "licensed clips", "live playback", "native platform"]
+}

@@ -1,3 +1,4 @@
+import {canChen} from "./abilities/h4b-chen.ts";
 import {lostB} from "./abilities/msgs-3170.ts";
 import {activeSunLiu} from "./abilities/h4c-sun-liu.ts";
 import {blocked1532} from "./abilities/msgs-1532.ts";
@@ -391,6 +392,7 @@ function activeSkills(g: Game, p: Player) {
   const males = others.filter(t => shownGeneral(t)?.gender === "男");
   const own = p.hand.length + Object.keys(p.equipment).length;
   const ready = (name: string) => has(p, name) && !g.turn.flags.includes(name);
+  if(canChen(g,p))out.push("msgs-3338-classic/sk-3339");
   if(activeSunLiu(g,p))out.push("msgs-1532-classic/sk-1550");
   if(dzCan(g,p))out.push(expel);
   if(canAid(g,p))out.push(aidKey);

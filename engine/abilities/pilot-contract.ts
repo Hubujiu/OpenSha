@@ -22,6 +22,7 @@ export const raid=printed("msgs-12409-classic","sk-12410","奔袭");
 export const commandSkills=[ming,musterSkill];
 import {h4Skills} from "./h4-c26.ts";
 export const nativeSkills=[...h4Skills,
+  printed("msgs-3338-classic","sk-3339","定品"),printed("msgs-3338-classic","sk-3340","法恩"),
   printed("msgs-3170-classic","sk-3173","千驹"),printed("msgs-3170-classic","sk-3174","倾袭"),
   printed("msgs-1532-classic","sk-1549","瑰藻"),printed("msgs-1532-classic","sk-1550","讥谀"),
   printed("msgs-2846-classic","sk-2847","精策"),
