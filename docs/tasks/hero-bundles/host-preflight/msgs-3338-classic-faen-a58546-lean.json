@@ -1,0 +1,46 @@
+{
+  "versionKey": "msgs-3338-classic",
+  "skillId": "sk-3340",
+  "kind": "independent-actual-faen-narrow-lean-sidecar",
+  "candidate": "a58546a36e7480085cd897665d75f99185675fe5",
+  "tree": "5659ff28a565e2b0e78d1fa182f50fe01eda2ba7",
+  "applicationBase": "a566da41e10ad60bc79214d95f7bac5d953d363f",
+  "push": "189c2e82b87bfcbe3362608222d2408e0826d05d",
+  "run": 52167280487,
+  "job": 161313868833,
+  "conclusion": "success",
+  "priorProbeFailure": {
+    "candidate": "4ae929e301a095bf795c68120f4be8dbecee7595",
+    "run": 52166058192,
+    "job": 161309909674,
+    "stage": "independent Lean probe parser",
+    "error": "unexpected token '(' expected '}' line91:26",
+    "applicationUnchanged": true
+  },
+  "actual": {
+    "games": 5,
+    "steps": 1150,
+    "hostOfferPairs": 48,
+    "accept": 25,
+    "decline": 23,
+    "link": 11,
+    "flipDown": 20,
+    "flipUp": 17,
+    "unlinkNoOfferHost": 9,
+    "kernelBuild": "39/39",
+    "genericKernelBothFramesAndDedicatedProbe": 48,
+    "negativeLabels": [
+      "wrong-physical-index",
+      "wrong-status-target",
+      "wrong-branch-choice",
+      "inactive-link",
+      "wrong-trigger-type",
+      "wrong-draw-recipient",
+      "forged-trigger-sequence"
+    ]
+  },
+  "limitations": [
+    "Independent sidecar only, not new runtime Lean predicate or broader formal hero acceptance.",
+    "No-empty-deck and exotic overlapping source timing not covered. Public voice/decline silence and unlink-no-menu observed in Host only."
+  ]
+}
