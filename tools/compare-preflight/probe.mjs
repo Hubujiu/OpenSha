@@ -4,7 +4,7 @@ import {identity} from "../../standard/identity.ts";
 import {newMatch,submit,restore,encode,perspective,chooseBotAction,checkState} from "../../engine/index.ts";
 import {printed} from "../../engine/abilities/filters.ts";
 import {hand,table,trash} from "../../engine/movement.ts";
-import {beginCompare,compareMenu,seal,cancelCompare,checkCompare,checkpoint,restoreCompare} from "./compare.ts";
+import {beginCompare,compareMenu,seal,cancelCompare,checkCompare,checkpoint,restoreCompare} from "./compare.mjs";
 const hash=x=>createHash("sha256").update(JSON.stringify(x)).digest("hex");
 const mode=identity(5), sample=[];
 function prefix(seed){

@@ -4,45 +4,40 @@ import {createHash,timingSafeEqual} from "node:crypto";
 import {hand,table,trash} from "../../engine/movement.ts";
 import {beginCompare as coreBegin,seal as coreSeal,compareMenu as coreMenu,compareTargets as coreTargets,outcomeOf} from "../../engine/abilities/private-compare.ts";
 import {checkState} from "../../engine/invariants.ts";
-import type {Game} from "../../engine/model.ts";
-type Phase="owner"|"target"|"closed";
-export type Session={owner:number;target:number;at:number;turn:number;seq:number;binding:string;stage:Phase;step:0|1|2;first?:number;closed?:"cancelled"|"compared"};
-export type Choice={actor:number;at:number;step:number;card:number};
-export type Outcome={winner:number|null;loser:number|null;owner:number;target:number;cards:[number,number];ranks:[number,number];transferStart:number;sequenceStart:number};
-const sha=(x:string)=>createHash("sha256").update(x).digest("hex");
-const gamePin=(g:Game)=>sha(JSON.stringify(g));
-const safe=(n:number)=>Number.isSafeInteger(n)&&n>=0;
-const clone=<T>(x:T):T=>structuredClone(x);
-function eligible(g:Game,owner:number,target:number){return safe(owner)&&safe(target)&&g.prompt?.kind==="play"&&g.prompt.actor===owner&&coreTargets(g,owner).includes(target)}
-function bound(g:Game,s:Session){
+const sha=(x)=>createHash("sha256").update(x).digest("hex");
+const gamePin=(g)=>sha(JSON.stringify(g));
+const safe=(n)=>Number.isSafeInteger(n)&&n>=0;
+const clone=x=>structuredClone(x);
+function eligible(g,owner,target){return safe(owner)&&safe(target)&&g.prompt?.kind==="play"&&g.prompt.actor===owner&&coreTargets(g,owner).includes(target)}
+function bound(g,s){
   return (s.stage==="owner"||s.stage==="target")&&s.at===g.revision&&s.turn===g.turn.number&&s.seq===g.sequence&&s.binding===gamePin(g)&&eligible(g,s.owner,s.target)&&
     (s.stage==="owner"?s.step===0&&s.first===undefined:s.step===1&&s.first!==undefined&&g.players[s.owner].hand.includes(s.first));
 }
-export function beginCompare(g:Game,at:number,owner:number,target:number|null):Session|null {
+export function beginCompare(g,at,owner,target) {
   if(target===null||!eligible(g,owner,target)||!coreBegin(g,at,owner,target))return null;
   return {owner,target,at,turn:g.turn.number,seq:g.sequence,binding:gamePin(g),stage:"owner",step:0};
 }
 // Never send Session or its binding digest to the client. Return only the
 // authenticated actor's available IDs, without the other participant's choice.
-export function compareMenu(g:Game,s:Session,viewer:number){
+export function compareMenu(g,s,viewer){
   if(!bound(g,s)||viewer!==(s.stage==="owner"?s.owner:s.target))return null;
   return {at:s.at,step:s.step,actor:viewer,cards:coreMenu(g,s,viewer)};
 }
-export function cancelCompare(g:Game,s:Session,viewer:number,at:number,step:number):Session|null{
+export function cancelCompare(g,s,viewer,at,step){
   // A prospective offer may be withdrawn before either private commitment.
   // After sealing, the target cannot cancel a mandatory comparison.
   if(!bound(g,s)||s.stage!=="owner"||viewer!==s.owner||at!==s.at||step!==s.step)return null;
   return {...s,stage:"closed",step:2,closed:"cancelled"};
 }
 const actualOutcome=outcomeOf;
-const same=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b);
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 // Re-check the actual effect slice, not self-reported winner or arbitrary
 // card IDs. Non-comparison side effects are not silently attributed to it.
-export function checkCompare(before:Game,after:Game,r:Outcome):boolean{
+export function checkCompare(before,after,r){
   try{
     const [a,b]=r.cards;
     if(!eligible(before,r.owner,r.target)||a===b||!before.players[r.owner].hand.includes(a)||!before.players[r.target].hand.includes(b)||!same(r,actualOutcome(before,r.owner,r.target,a,b)))return false;
-    const move=(id:number,src:number,dst:number)=>({id,src,dst,bottom:false});
+    const move=(id,src,dst)=>({id,src,dst,bottom:false});
     if(!same(after.transfers.slice(0,r.transferStart),before.transfers)||!same(after.transfers.slice(r.transferStart),[
       move(a,hand(r.owner),table),move(b,hand(r.target),table),move(a,table,trash),move(b,table,trash)]))return false;
     for(const p of before.players){
@@ -60,8 +55,7 @@ export function checkCompare(before:Game,after:Game,r:Outcome):boolean{
     return true;
   }catch{return false}
 }
-export function seal(g:Game,s:Session,authenticatedViewer:number,c:Choice):
-  {kind:"rejected"}|{kind:"sealed";session:Session}|{kind:"compared";session:Session;game:Game;receipt:Outcome}{
+export function seal(g,s,authenticatedViewer,c){
   const menu=compareMenu(g,s,authenticatedViewer);
   if(!menu||c.actor!==authenticatedViewer||c.at!==menu.at||c.step!==menu.step||!menu.cards.includes(c.card))return {kind:"rejected"};
   if(s.stage==="owner"){
@@ -79,12 +73,12 @@ export function seal(g:Game,s:Session,authenticatedViewer:number,c:Choice):
 }
 // Only the host persists the private checkpoint. A trusted external digest
 // pins the actual sealed bytes. It is NOT a client-supplied signature or grant.
-export function checkpoint(s:Session){const text=JSON.stringify(s);return {text,digest:sha(text)}}
-export function restoreCompare(g:Game,text:string,trustedDigest:string):Session|null{
+export function checkpoint(s){const text=JSON.stringify(s);return {text,digest:sha(text)}}
+export function restoreCompare(g,text,trustedDigest){
   try{
     if(text.length>1000||!(/^[a-f0-9]{64}$/.test(trustedDigest)))return null;
     if(!timingSafeEqual(Buffer.from(trustedDigest,"hex"),Buffer.from(sha(text),"hex")))return null;
-    const s=JSON.parse(text) as Session;
+    const s=JSON.parse(text);
     const ks=["owner","target","at","turn","seq","binding","stage","step",...(s.stage==="target"?["first"]:[])].sort();
     if(!same(Object.keys(s).sort(),ks)||!bound(g,s))return null;
     return s;
