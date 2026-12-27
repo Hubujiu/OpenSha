@@ -1,0 +1,895 @@
+{
+  "versionKey": "msgs-2153-classic",
+  "mode": "contest-pairs-pilot-1-msgs-2153-classic-34070",
+  "status": "开发中",
+  "accepted": false,
+  "enabledByDefault": false,
+  "source": "docs/tasks/hero-bundles/deliveries/msgs-2153.json",
+  "name": "界荀彧",
+  "version": "经典",
+  "faction": "魏",
+  "sourceFaction": "魏",
+  "gender": "男",
+  "hp": 3,
+  "maxHp": 3,
+  "page": "https://wiki.biligame.com/msgs/index.php?title=界荀彧&oldid=34070",
+  "revision": 34070,
+  "nameReview": "已与交付记录核对，待独立复核",
+  "profile": {
+    "text": "荀彧字文若，颍川人。东汉末参与曹操军政谋划，举荐人才，并在征战期间承担后方政务。他的声望与对朝政的关切始终相连。",
+    "source": "三国志·魏书·荀彧传（卷十）",
+    "review": "待复核"
+  },
+  "eligibility": {
+    "source": "docs/tasks/hero-bundles/ranked-sources.md",
+    "scope": "本地双人排位试点，仅证历届入池",
+    "changes": [
+      {
+        "season": "2019 第21赛季",
+        "change": "换上界荀彧",
+        "url": "https://www.sanguosha.cn/pc/news-detail-665.html"
+      }
+    ]
+  },
+  "identity": {
+    "source": "docs/tasks/hero-bundles/integration/msgs-2153-classic.json",
+    "mode": "identity-pilot-1-5-msgs-2153-classic",
+    "review": "身份场另查，排位不代验"
+  },
+  "skills": [
+    {
+      "skillId": "sk-4658",
+      "name": "驱虎",
+      "source": "https://wiki.biligame.com/msgs/驱虎/界荀彧",
+      "revision": 38637,
+      "review": "待独立裁定",
+      "branches": [
+        {
+          "branchId": "win",
+          "triggers": 6
+        },
+        {
+          "branchId": "not-win",
+          "triggers": 5
+        }
+      ]
+    },
+    {
+      "skillId": "sk-4660",
+      "name": "节命",
+      "source": "https://wiki.biligame.com/msgs/节命/界荀彧",
+      "revision": 20702,
+      "review": "待独立裁定",
+      "branches": [
+        {
+          "branchId": "draw",
+          "triggers": 12
+        },
+        {
+          "branchId": "bonus",
+          "triggers": 2
+        }
+      ]
+    }
+  ],
+  "run": {
+    "seed": 5,
+    "seat": 0,
+    "moves": 293,
+    "events": [
+      {
+        "seq": 15,
+        "revision": 8,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-2153-classic",
+          "skillId": "sk-4658",
+          "sourceId": "printed",
+          "branchId": "not-win"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 21,
+        "revision": 9,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-2153-classic",
+          "skillId": "sk-4660",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 40,
+        "revision": 17,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-2153-classic",
+          "skillId": "sk-4660",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 91,
+        "revision": 45,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-2153-classic",
+          "skillId": "sk-4658",
+          "sourceId": "printed",
+          "branchId": "win"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 97,
+        "revision": 47,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-2153-classic",
+          "skillId": "sk-4660",
+          "sourceId": "printed",
+          "branchId": "draw"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 99,
+        "revision": 47,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-2153-classic",
+          "skillId": "sk-4660",
+          "sourceId": "printed",
+          "branchId": "bonus"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 152,
+        "revision": 73,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-2153-classic",
+          "skillId": "sk-4658",
+          "sourceId": "printed",
+          "branchId": "not-win"
+        },
+        "audio": "missing"
+      }
+    ],
+    "winner": 1,
+    "additional": [
+      {
+        "seed": 17,
+        "seat": 0,
+        "moves": 133,
+        "events": [
+          {
+            "seq": 15,
+            "revision": 8,
+            "actor": 0,
+            "origin": {
+              "versionKey": "msgs-2153-classic",
+              "skillId": "sk-4658",
+              "sourceId": "printed",
+              "branchId": "win"
+            },
+            "audio": "missing"
+          },
+          {
+            "seq": 21,
+            "revision": 10,
+            "actor": 0,
+            "origin": {
+              "versionKey": "msgs-2153-classic",
+              "skillId": "sk-4660",
+              "sourceId": "printed",
+              "branchId": "draw"
+            },
+            "audio": "missing"
+          },
+          {
+            "seq": 87,
+            "revision": 47,
+            "actor": 0,
+            "origin": {
+              "versionKey": "msgs-2153-classic",
+              "skillId": "sk-4658",
+              "sourceId": "printed",
+              "branchId": "win"
+            },
+            "audio": "missing"
+          },
+          {
+            "seq": 133,
+            "revision": 63,
+            "actor": 0,
+            "origin": {
+              "versionKey": "msgs-2153-classic",
+              "skillId": "sk-4658",
+              "sourceId": "printed",
+              "branchId": "win"
+            },
+            "audio": "missing"
+          },
+          {
+            "seq": 219,
+            "revision": 96,
+            "actor": 0,
+            "origin": {
+              "versionKey": "msgs-2153-classic",
+              "skillId": "sk-4660",
+              "sourceId": "printed",
+              "branchId": "draw"
+            },
+            "audio": "missing"
+          },
+          {
+            "seq": 221,
+            "revision": 96,
+            "actor": 0,
+            "origin": {
+              "versionKey": "msgs-2153-classic",
+              "skillId": "sk-4660",
+              "sourceId": "printed",
+              "branchId": "bonus"
+            },
+            "audio": "missing"
+          }
+        ],
+        "winner": 0,
+        "restoreAfter": 8
+      }
+    ],
+    "prefixes": [
+      {
+        "seed": 5,
+        "seat": 0,
+        "moves": 43,
+        "events": [
+          {
+            "seq": 15,
+            "revision": 8,
+            "actor": 0,
+            "origin": {
+              "versionKey": "msgs-2153-classic",
+              "skillId": "sk-4658",
+              "sourceId": "printed",
+              "branchId": "not-win"
+            },
+            "audio": "missing"
+          },
+          {
+            "seq": 21,
+            "revision": 9,
+            "actor": 0,
+            "origin": {
+              "versionKey": "msgs-2153-classic",
+              "skillId": "sk-4660",
+              "sourceId": "printed",
+              "branchId": "draw"
+            },
+            "audio": "missing"
+          },
+          {
+            "seq": 40,
+            "revision": 17,
+            "actor": 0,
+            "origin": {
+              "versionKey": "msgs-2153-classic",
+              "skillId": "sk-4660",
+              "sourceId": "printed",
+              "branchId": "draw"
+            },
+            "audio": "missing"
+          }
+        ]
+      },
+      {
+        "seed": 5,
+        "seat": 0,
+        "moves": 47,
+        "events": [
+          {
+            "seq": 15,
+            "revision": 8,
+            "actor": 0,
+            "origin": {
+              "versionKey": "msgs-2153-classic",
+              "skillId": "sk-4658",
+              "sourceId": "printed",
+              "branchId": "not-win"
+            },
+            "audio": "missing"
+          },
+          {
+            "seq": 21,
+            "revision": 9,
+            "actor": 0,
+            "origin": {
+              "versionKey": "msgs-2153-classic",
+              "skillId": "sk-4660",
+              "sourceId": "printed",
+              "branchId": "draw"
+            },
+            "audio": "missing"
+          },
+          {
+            "seq": 40,
+            "revision": 17,
+            "actor": 0,
+            "origin": {
+              "versionKey": "msgs-2153-classic",
+              "skillId": "sk-4660",
+              "sourceId": "printed",
+              "branchId": "draw"
+            },
+            "audio": "missing"
+          },
+          {
+            "seq": 91,
+            "revision": 45,
+            "actor": 0,
+            "origin": {
+              "versionKey": "msgs-2153-classic",
+              "skillId": "sk-4658",
+              "sourceId": "printed",
+              "branchId": "win"
+            },
+            "audio": "missing"
+          }
+        ]
+      },
+      {
+        "seed": 5,
+        "seat": 0,
+        "moves": 47,
+        "events": [
+          {
+            "seq": 15,
+            "revision": 8,
+            "actor": 0,
+            "origin": {
+              "versionKey": "msgs-2153-classic",
+              "skillId": "sk-4658",
+              "sourceId": "printed",
+              "branchId": "not-win"
+            },
+            "audio": "missing"
+          },
+          {
+            "seq": 21,
+            "revision": 9,
+            "actor": 0,
+            "origin": {
+              "versionKey": "msgs-2153-classic",
+              "skillId": "sk-4660",
+              "sourceId": "printed",
+              "branchId": "draw"
+            },
+            "audio": "missing"
+          },
+          {
+            "seq": 40,
+            "revision": 17,
+            "actor": 0,
+            "origin": {
+              "versionKey": "msgs-2153-classic",
+              "skillId": "sk-4660",
+              "sourceId": "printed",
+              "branchId": "draw"
+            },
+            "audio": "missing"
+          },
+          {
+            "seq": 91,
+            "revision": 45,
+            "actor": 0,
+            "origin": {
+              "versionKey": "msgs-2153-classic",
+              "skillId": "sk-4658",
+              "sourceId": "printed",
+              "branchId": "win"
+            },
+            "audio": "missing"
+          },
+          {
+            "seq": 97,
+            "revision": 47,
+            "actor": 0,
+            "origin": {
+              "versionKey": "msgs-2153-classic",
+              "skillId": "sk-4660",
+              "sourceId": "printed",
+              "branchId": "draw"
+            },
+            "audio": "missing"
+          }
+        ]
+      }
+    ],
+    "negatives": [
+      "Xun Yu wrong first private card",
+      "Xun Yu wrong second private card",
+      "Xun Yu premature reveal",
+      "Xun Yu wrong victim",
+      "Xun Yu wrong draw recipient",
+      "Xun Yu decline but draws",
+      "wrong season pool",
+      "wrong season version",
+      "invalid menu index"
+    ],
+    "verification": "tools/verify-ranked.mjs · 本局终局、存档恢复及 Lean 回放与反例",
+    "restoreAfter": 8,
+    "perTrigger": [
+      "过期与越席拒绝且状态不变",
+      "其他座位可见该公开事件",
+      "隐将与错误版本、来源、技能不进入语音队列"
+    ],
+    "playback": "未验收，审批目录无音频"
+  },
+  "portrait": {
+    "artist": "青岛磐蒲",
+    "referenceSha256": null,
+    "candidateSha256": null,
+    "previewSha256": null,
+    "comparison": "图鉴标注已记录，未取图、转绘或发布；改编与分发权待确认",
+    "card": "无成稿，卡位待核",
+    "layers": "人物与纸底待分层",
+    "rights": "改编分发授权待核",
+    "accepted": false
+  },
+  "voice": {
+    "recording": [
+      {
+        "address": {
+          "versionKey": "msgs-2153-classic",
+          "kind": "intro",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "workOrder": "msgs-2153-classic-intro-base",
+        "subtitle": "政理人和，先筹其本。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "trigger": "首次公开入场"
+      },
+      {
+        "address": {
+          "versionKey": "msgs-2153-classic",
+          "kind": "death",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "workOrder": "msgs-2153-classic-death-base",
+        "subtitle": "此身虽尽，愿诸事有继。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "trigger": "公开死亡"
+      },
+      {
+        "address": {
+          "versionKey": "msgs-2153-classic",
+          "kind": "win",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "workOrder": "msgs-2153-classic-win-base",
+        "subtitle": "诸位同心，方有今日。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "trigger": "终局胜"
+      },
+      {
+        "address": {
+          "versionKey": "msgs-2153-classic",
+          "kind": "loss",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "workOrder": "msgs-2153-classic-loss-base",
+        "subtitle": "此局失策，当自省之。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "trigger": "终局败"
+      },
+      {
+        "address": {
+          "versionKey": "msgs-2153-classic",
+          "kind": "draw",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "workOrder": "msgs-2153-classic-draw-base",
+        "subtitle": "大势未定，宜守其节。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "trigger": "终局和"
+      },
+      {
+        "address": {
+          "versionKey": "msgs-2153-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "win",
+          "skillId": "sk-4658"
+        },
+        "workOrder": "msgs-2153-classic-4658-win",
+        "subtitle": "借彼之势，解我之围。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "trigger": "拼点获胜（随后进入受伤者选择）"
+      },
+      {
+        "address": {
+          "versionKey": "msgs-2153-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "not-win",
+          "skillId": "sk-4658"
+        },
+        "workOrder": "msgs-2153-classic-4658-not-win",
+        "subtitle": "此策未成，由我承担。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "trigger": "拼点未赢并触发反向伤害"
+      },
+      {
+        "address": {
+          "versionKey": "msgs-2153-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "draw",
+          "skillId": "sk-4660"
+        },
+        "workOrder": "msgs-2153-classic-4660-draw",
+        "subtitle": "同心共济，尚有余资。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "trigger": "选定角色实际摸牌"
+      },
+      {
+        "address": {
+          "versionKey": "msgs-2153-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "bonus",
+          "skillId": "sk-4660"
+        },
+        "workOrder": "msgs-2153-classic-4660-bonus",
+        "subtitle": "余力在我，可继前策。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "trigger": "目标摸牌后未达体力上限，额外摸牌"
+      }
+    ],
+    "lines": [
+      {
+        "workOrder": "msgs-2153-classic-intro-base",
+        "address": {
+          "versionKey": "msgs-2153-classic",
+          "kind": "intro",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "首次公开入场",
+        "subtitle": "政理人和，先筹其本。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-2153-classic-death-base",
+        "address": {
+          "versionKey": "msgs-2153-classic",
+          "kind": "death",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "公开死亡",
+        "subtitle": "此身虽尽，愿诸事有继。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-2153-classic-win-base",
+        "address": {
+          "versionKey": "msgs-2153-classic",
+          "kind": "win",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "终局胜",
+        "subtitle": "诸位同心，方有今日。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-2153-classic-loss-base",
+        "address": {
+          "versionKey": "msgs-2153-classic",
+          "kind": "loss",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "终局败",
+        "subtitle": "此局失策，当自省之。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-2153-classic-draw-base",
+        "address": {
+          "versionKey": "msgs-2153-classic",
+          "kind": "draw",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "终局和",
+        "subtitle": "大势未定，宜守其节。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-2153-classic-4658-win",
+        "address": {
+          "versionKey": "msgs-2153-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "win",
+          "skillId": "sk-4658"
+        },
+        "trigger": "拼点获胜（随后进入受伤者选择）",
+        "subtitle": "借彼之势，解我之围。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "complete",
+            "seq": 91
+          },
+          {
+            "trace": "additional-0",
+            "seq": 15
+          },
+          {
+            "trace": "additional-0",
+            "seq": 87
+          },
+          {
+            "trace": "additional-0",
+            "seq": 133
+          },
+          {
+            "trace": "prefix-1",
+            "seq": 91
+          },
+          {
+            "trace": "prefix-2",
+            "seq": 91
+          }
+        ]
+      },
+      {
+        "workOrder": "msgs-2153-classic-4658-not-win",
+        "address": {
+          "versionKey": "msgs-2153-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "not-win",
+          "skillId": "sk-4658"
+        },
+        "trigger": "拼点未赢并触发反向伤害",
+        "subtitle": "此策未成，由我承担。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "complete",
+            "seq": 15
+          },
+          {
+            "trace": "complete",
+            "seq": 152
+          },
+          {
+            "trace": "prefix-0",
+            "seq": 15
+          },
+          {
+            "trace": "prefix-1",
+            "seq": 15
+          },
+          {
+            "trace": "prefix-2",
+            "seq": 15
+          }
+        ]
+      },
+      {
+        "workOrder": "msgs-2153-classic-4660-draw",
+        "address": {
+          "versionKey": "msgs-2153-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "draw",
+          "skillId": "sk-4660"
+        },
+        "trigger": "选定角色实际摸牌",
+        "subtitle": "同心共济，尚有余资。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "complete",
+            "seq": 21
+          },
+          {
+            "trace": "complete",
+            "seq": 40
+          },
+          {
+            "trace": "complete",
+            "seq": 97
+          },
+          {
+            "trace": "additional-0",
+            "seq": 21
+          },
+          {
+            "trace": "additional-0",
+            "seq": 219
+          },
+          {
+            "trace": "prefix-0",
+            "seq": 21
+          },
+          {
+            "trace": "prefix-0",
+            "seq": 40
+          },
+          {
+            "trace": "prefix-1",
+            "seq": 21
+          },
+          {
+            "trace": "prefix-1",
+            "seq": 40
+          },
+          {
+            "trace": "prefix-2",
+            "seq": 21
+          },
+          {
+            "trace": "prefix-2",
+            "seq": 40
+          },
+          {
+            "trace": "prefix-2",
+            "seq": 97
+          }
+        ]
+      },
+      {
+        "workOrder": "msgs-2153-classic-4660-bonus",
+        "address": {
+          "versionKey": "msgs-2153-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "bonus",
+          "skillId": "sk-4660"
+        },
+        "trigger": "目标摸牌后未达体力上限，额外摸牌",
+        "subtitle": "余力在我，可继前策。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "complete",
+            "seq": 99
+          },
+          {
+            "trace": "additional-0",
+            "seq": 221
+          }
+        ]
+      }
+    ],
+    "missingLines": [],
+    "unseenSkillBranches": [],
+    "rights": "逐条授权及审批待核",
+    "accepted": false
+  },
+  "pending": [
+    "姓名、势力及小传独立复核",
+    "技能逐分支复核",
+    "身份场独立验收",
+    "立绘授权、分层与卡位验收",
+    "逐句台词、录音授权及听审",
+    "缺录音及文件地址",
+    "技能确认后实际发声、字幕同步与恢复不重播",
+    "Windows 原生实机",
+    "独立终审"
+  ]
+}
