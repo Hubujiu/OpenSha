@@ -1,0 +1,1218 @@
+{
+  "schema": "opensha-qian-two-skill-host-search/1",
+  "candidate": "24c2b6f011dd818a5a27ab98d85ee9d5c68b7416",
+  "tree": "2c75a75d58c6a10480352f4e15701c09b0fa86d3",
+  "workflow": "a495694d56dfd1029b706fbf3f4c5a0bedfe4b7d",
+  "run": 52189659800,
+  "job": 161386124399,
+  "actual": {
+    "fixedSixGames": 6,
+    "fixedSteps": 1531,
+    "actualOtherActorDiscardSearch": {
+      "attempted": 101,
+      "completed": 58,
+      "seed": 100,
+      "steps": 237
+    }
+  },
+  "rows": [
+    {
+      "kind": "QIAN_REAL",
+      "data": {
+        "seed": 6,
+        "desired": "win",
+        "foreignProbe": false,
+        "shieldPolicy": "decline",
+        "takeProbe": false,
+        "takeLoss": [],
+        "shields": [],
+        "shieldRestores": 0,
+        "absorbs": [],
+        "noLossTurn": true,
+        "steps": 239,
+        "compareAt": 21,
+        "outcome": {
+          "owner": 1,
+          "target": 0,
+          "cards": [
+            2,
+            139
+          ],
+          "ranks": [
+            8,
+            2
+          ],
+          "winner": 1,
+          "loser": 0,
+          "transferStart": 0,
+          "sequenceStart": 34
+        },
+        "discard": null,
+        "prevented": [
+          {
+            "owner": 1,
+            "source": 0,
+            "turn": 6,
+            "amount": 1,
+            "at": 65
+          }
+        ],
+        "expired": [
+          {
+            "owner": 1,
+            "source": 0,
+            "opened": 2,
+            "closed": 6,
+            "at": 67
+          }
+        ],
+        "foreignDamage": [],
+        "postExpiryDamage": [
+          {
+            "at": 107,
+            "source": 0,
+            "amount": 1
+          },
+          {
+            "at": 108,
+            "source": 0,
+            "amount": 1
+          }
+        ],
+        "privateSteps": 2,
+        "restores": 3,
+        "negative": [
+          "foreign-draft-ward",
+          "cancel-fabricated-ward",
+          "wrong-sealed-card",
+          "wrong-result",
+          "wrong-rank",
+          "wrong-physical",
+          "wrong-ward-source",
+          "omit-ward",
+          "grant-on-compare",
+          "wrong-prevent-source",
+          "late-prevention",
+          "omit-expiry",
+          "extend-expired-ward"
+        ],
+        "save": "2a1a7778c46de3f4d51924e8cedc7430d6baee86caa3bc95b62b5b9dbca69fd8",
+        "trace": "e0e16a74b17a9e4932750d5e2022210605fd194e0d02a1ed2984759ca0614c19",
+        "result": "内奸"
+      }
+    },
+    {
+      "kind": "QIAN_REAL",
+      "data": {
+        "seed": 0,
+        "desired": "lose",
+        "foreignProbe": false,
+        "shieldPolicy": "decline",
+        "takeProbe": false,
+        "takeLoss": [],
+        "shields": [
+          {
+            "at": 49,
+            "turn": 5,
+            "owner": 4,
+            "target": null,
+            "cues": 0,
+            "lossKinds": [
+              "discard"
+            ]
+          },
+          {
+            "at": 92,
+            "turn": 10,
+            "owner": 4,
+            "target": null,
+            "cues": 0,
+            "lossKinds": [
+              "discard",
+              "discard"
+            ]
+          },
+          {
+            "at": 179,
+            "turn": 26,
+            "owner": 4,
+            "target": null,
+            "cues": 0,
+            "lossKinds": [
+              "discard",
+              "discard"
+            ]
+          }
+        ],
+        "shieldRestores": 3,
+        "absorbs": [],
+        "noLossTurn": false,
+        "steps": 230,
+        "compareAt": 44,
+        "outcome": {
+          "owner": 4,
+          "target": 0,
+          "cards": [
+            24,
+            19
+          ],
+          "ranks": [
+            6,
+            9
+          ],
+          "winner": 0,
+          "loser": 4,
+          "transferStart": 0,
+          "sequenceStart": 75
+        },
+        "discard": {
+          "owner": 4,
+          "card": 133,
+          "rngBefore": 883825600,
+          "rngAfter": 4262779935
+        },
+        "prevented": [],
+        "expired": [],
+        "foreignDamage": [],
+        "postExpiryDamage": [],
+        "privateSteps": 2,
+        "restores": 3,
+        "negative": [
+          "foreign-draft-ward",
+          "cancel-fabricated-ward",
+          "wrong-sealed-card",
+          "wrong-result",
+          "wrong-rank",
+          "wrong-physical",
+          "wrong-random-card",
+          "wrong-random-seed",
+          "comparison-fake-discard",
+          "missing-real-discard",
+          "wrong-shield-receipt-target",
+          "missing-shield-receipt",
+          "shield-choice-not-closed"
+        ],
+        "save": "fc745bf9f08154ac58b343583d401db5dcf6bbde8bec144170351ebb5c8ca579",
+        "trace": "3aa2371ec0950934808cdfad3912ae86e8103211292e30b0ac548e33d7a83a1e",
+        "result": "主忠"
+      }
+    },
+    {
+      "kind": "QIAN_REAL",
+      "data": {
+        "seed": 0,
+        "desired": "tie",
+        "foreignProbe": false,
+        "shieldPolicy": "decline",
+        "takeProbe": false,
+        "takeLoss": [],
+        "shields": [
+          {
+            "at": 49,
+            "turn": 5,
+            "owner": 4,
+            "target": null,
+            "cues": 0,
+            "lossKinds": [
+              "discard"
+            ]
+          },
+          {
+            "at": 91,
+            "turn": 10,
+            "owner": 4,
+            "target": null,
+            "cues": 0,
+            "lossKinds": [
+              "discard",
+              "discard"
+            ]
+          },
+          {
+            "at": 142,
+            "turn": 20,
+            "owner": 4,
+            "target": null,
+            "cues": 0,
+            "lossKinds": [
+              "discard"
+            ]
+          },
+          {
+            "at": 180,
+            "turn": 26,
+            "owner": 4,
+            "target": null,
+            "cues": 0,
+            "lossKinds": [
+              "discard",
+              "discard"
+            ]
+          }
+        ],
+        "shieldRestores": 4,
+        "absorbs": [],
+        "noLossTurn": false,
+        "steps": 231,
+        "compareAt": 44,
+        "outcome": {
+          "owner": 4,
+          "target": 0,
+          "cards": [
+            62,
+            19
+          ],
+          "ranks": [
+            9,
+            9
+          ],
+          "winner": null,
+          "loser": null,
+          "transferStart": 0,
+          "sequenceStart": 75
+        },
+        "discard": {
+          "owner": 4,
+          "card": 133,
+          "rngBefore": 883825600,
+          "rngAfter": 4262779935
+        },
+        "prevented": [],
+        "expired": [],
+        "foreignDamage": [],
+        "postExpiryDamage": [],
+        "privateSteps": 2,
+        "restores": 3,
+        "negative": [
+          "foreign-draft-ward",
+          "cancel-fabricated-ward",
+          "wrong-sealed-card",
+          "wrong-result",
+          "wrong-rank",
+          "wrong-physical",
+          "wrong-random-card",
+          "wrong-random-seed",
+          "comparison-fake-discard",
+          "missing-real-discard",
+          "wrong-shield-receipt-target",
+          "missing-shield-receipt",
+          "shield-choice-not-closed"
+        ],
+        "save": "a36839fa013598cef1a0b7a5aa8e09492e70d9e6a2fb8d150cdd12d6e87507ff",
+        "trace": "9807b8ff064e2e9dd17e268e418944c67c6be68a3fdaf9ed5182afc2f0c8db79",
+        "result": "主忠"
+      }
+    },
+    {
+      "kind": "QIAN_PROOF",
+      "data": {
+        "games": 3,
+        "steps": 700,
+        "negative": 39,
+        "lean": "not-run",
+        "scope": "Shixia exact private comparison, ward ledger, real discard and reactive Zhenfu; no shared registration"
+      }
+    },
+    {
+      "kind": "QIAN_REAL",
+      "data": {
+        "seed": 1,
+        "desired": "win",
+        "foreignProbe": true,
+        "shieldPolicy": "decline",
+        "takeProbe": false,
+        "takeLoss": [],
+        "shields": [],
+        "shieldRestores": 0,
+        "absorbs": [],
+        "noLossTurn": true,
+        "steps": 162,
+        "compareAt": 10,
+        "outcome": {
+          "owner": 0,
+          "target": 4,
+          "cards": [
+            28,
+            148
+          ],
+          "ranks": [
+            10,
+            2
+          ],
+          "winner": 0,
+          "loser": 4,
+          "transferStart": 0,
+          "sequenceStart": 17
+        },
+        "discard": null,
+        "prevented": [
+          {
+            "owner": 0,
+            "source": 4,
+            "turn": 5,
+            "amount": 1,
+            "at": 51
+          },
+          {
+            "owner": 0,
+            "source": 4,
+            "turn": 5,
+            "amount": 1,
+            "at": 54
+          }
+        ],
+        "expired": [
+          {
+            "owner": 0,
+            "source": 4,
+            "opened": 1,
+            "closed": 5,
+            "at": 57
+          }
+        ],
+        "foreignDamage": [
+          {
+            "at": 36,
+            "source": 2,
+            "amount": 1
+          }
+        ],
+        "postExpiryDamage": [],
+        "privateSteps": 2,
+        "restores": 3,
+        "negative": [
+          "foreign-draft-ward",
+          "cancel-fabricated-ward",
+          "wrong-sealed-card",
+          "wrong-result",
+          "wrong-rank",
+          "wrong-physical",
+          "wrong-ward-source",
+          "omit-ward",
+          "grant-on-compare",
+          "wrong-prevent-source",
+          "late-prevention",
+          "omit-expiry",
+          "extend-expired-ward"
+        ],
+        "save": "47b6ee3b50891fd5a9f2f4576a79270be23d7c0b21949618d04a0d7378ff93b0",
+        "trace": "adc721706deae1d0ff7672155e6c793dc7e98ae2dc718f30156c91681f099b95",
+        "result": "主忠"
+      }
+    },
+    {
+      "kind": "QIAN_FOREIGN_FIXED",
+      "data": {
+        "seed": 1,
+        "desired": "win",
+        "foreignProbe": true,
+        "shieldPolicy": "decline",
+        "takeProbe": false,
+        "takeLoss": [],
+        "shields": [],
+        "shieldRestores": 0,
+        "absorbs": [],
+        "noLossTurn": true,
+        "steps": 162,
+        "compareAt": 10,
+        "outcome": {
+          "owner": 0,
+          "target": 4,
+          "cards": [
+            28,
+            148
+          ],
+          "ranks": [
+            10,
+            2
+          ],
+          "winner": 0,
+          "loser": 4,
+          "transferStart": 0,
+          "sequenceStart": 17
+        },
+        "discard": null,
+        "prevented": [
+          {
+            "owner": 0,
+            "source": 4,
+            "turn": 5,
+            "amount": 1,
+            "at": 51
+          },
+          {
+            "owner": 0,
+            "source": 4,
+            "turn": 5,
+            "amount": 1,
+            "at": 54
+          }
+        ],
+        "expired": [
+          {
+            "owner": 0,
+            "source": 4,
+            "opened": 1,
+            "closed": 5,
+            "at": 57
+          }
+        ],
+        "foreignDamage": [
+          {
+            "at": 36,
+            "source": 2,
+            "amount": 1
+          }
+        ],
+        "postExpiryDamage": [],
+        "privateSteps": 2,
+        "restores": 3,
+        "negative": [
+          "foreign-draft-ward",
+          "cancel-fabricated-ward",
+          "wrong-sealed-card",
+          "wrong-result",
+          "wrong-rank",
+          "wrong-physical",
+          "wrong-ward-source",
+          "omit-ward",
+          "grant-on-compare",
+          "wrong-prevent-source",
+          "late-prevention",
+          "omit-expiry",
+          "extend-expired-ward"
+        ],
+        "save": "47b6ee3b50891fd5a9f2f4576a79270be23d7c0b21949618d04a0d7378ff93b0",
+        "trace": "adc721706deae1d0ff7672155e6c793dc7e98ae2dc718f30156c91681f099b95",
+        "result": "主忠",
+        "lean": "not-run"
+      }
+    },
+    {
+      "kind": "QIAN_REAL",
+      "data": {
+        "seed": 0,
+        "desired": "lose",
+        "foreignProbe": false,
+        "shieldPolicy": "grant",
+        "takeProbe": false,
+        "takeLoss": [],
+        "shields": [
+          {
+            "at": 49,
+            "turn": 5,
+            "owner": 4,
+            "target": 0,
+            "cues": 1,
+            "lossKinds": [
+              "discard"
+            ]
+          },
+          {
+            "at": 274,
+            "turn": 40,
+            "owner": 4,
+            "target": 0,
+            "cues": 1,
+            "lossKinds": [
+              "discard"
+            ]
+          }
+        ],
+        "shieldRestores": 2,
+        "absorbs": [
+          {
+            "at": 86,
+            "target": 0,
+            "amount": 1
+          },
+          {
+            "at": 289,
+            "target": 0,
+            "amount": 1
+          }
+        ],
+        "noLossTurn": false,
+        "steps": 365,
+        "compareAt": 44,
+        "outcome": {
+          "owner": 4,
+          "target": 0,
+          "cards": [
+            24,
+            19
+          ],
+          "ranks": [
+            6,
+            9
+          ],
+          "winner": 0,
+          "loser": 4,
+          "transferStart": 0,
+          "sequenceStart": 75
+        },
+        "discard": {
+          "owner": 4,
+          "card": 133,
+          "rngBefore": 883825600,
+          "rngAfter": 4262779935
+        },
+        "prevented": [],
+        "expired": [],
+        "foreignDamage": [],
+        "postExpiryDamage": [],
+        "privateSteps": 2,
+        "restores": 3,
+        "negative": [
+          "foreign-draft-ward",
+          "cancel-fabricated-ward",
+          "wrong-sealed-card",
+          "wrong-result",
+          "wrong-rank",
+          "wrong-physical",
+          "wrong-random-card",
+          "wrong-random-seed",
+          "comparison-fake-discard",
+          "missing-real-discard",
+          "forged-old-status-0",
+          "forged-old-status-1",
+          "forged-old-status-2",
+          "forged-old-status-3",
+          "forged-old-status-4",
+          "forged-old-status-5",
+          "forged-old-status-6",
+          "forged-old-status-7",
+          "forged-old-status-8",
+          "forged-old-status-9",
+          "wrong-shield-value",
+          "missing-shield-edit",
+          "wrong-shield-seat",
+          "wrong-shield-receipt-target",
+          "missing-shield-receipt",
+          "shield-choice-not-closed"
+        ],
+        "save": "8b414706151a76142a4f881b7ded7d341a720dda57abab3347e451feb27c7dc4",
+        "trace": "138fa0f7c473c6b4aa9b63e98ade659261b8d4c8b56b833306910eda94a04277",
+        "result": "主忠"
+      }
+    },
+    {
+      "kind": "QIAN_REAL",
+      "data": {
+        "seed": 0,
+        "desired": "win",
+        "foreignProbe": false,
+        "shieldPolicy": "decline",
+        "takeProbe": false,
+        "takeLoss": [],
+        "shields": [
+          {
+            "at": 91,
+            "turn": 10,
+            "owner": 4,
+            "target": null,
+            "cues": 0,
+            "lossKinds": [
+              "discard",
+              "discard"
+            ]
+          },
+          {
+            "at": 164,
+            "turn": 23,
+            "owner": 4,
+            "target": null,
+            "cues": 0,
+            "lossKinds": [
+              "discard",
+              "discard"
+            ]
+          },
+          {
+            "at": 193,
+            "turn": 29,
+            "owner": 4,
+            "target": null,
+            "cues": 0,
+            "lossKinds": [
+              "discard",
+              "discard",
+              "discard",
+              "discard"
+            ]
+          }
+        ],
+        "shieldRestores": 3,
+        "absorbs": [],
+        "noLossTurn": true,
+        "steps": 304,
+        "compareAt": 44,
+        "outcome": {
+          "owner": 4,
+          "target": 0,
+          "cards": [
+            133,
+            19
+          ],
+          "ranks": [
+            10,
+            9
+          ],
+          "winner": 4,
+          "loser": 0,
+          "transferStart": 0,
+          "sequenceStart": 75
+        },
+        "discard": null,
+        "prevented": [],
+        "expired": [
+          {
+            "owner": 4,
+            "source": 0,
+            "opened": 5,
+            "closed": 6,
+            "at": 54
+          }
+        ],
+        "foreignDamage": [],
+        "postExpiryDamage": [],
+        "privateSteps": 2,
+        "restores": 3,
+        "negative": [
+          "foreign-draft-ward",
+          "cancel-fabricated-ward",
+          "wrong-sealed-card",
+          "wrong-result",
+          "wrong-rank",
+          "wrong-physical",
+          "wrong-ward-source",
+          "omit-ward",
+          "grant-on-compare",
+          "omit-expiry",
+          "extend-expired-ward",
+          "wrong-shield-receipt-target",
+          "missing-shield-receipt",
+          "shield-choice-not-closed"
+        ],
+        "save": "0c0cc22041e61426dda870929c5143d6bfb29fc05c99d5e1b36511be056acf55",
+        "trace": "81392f7fb5e7c6d56409c713a081d7f10e91d7f7c26b55d81e226d0652733967",
+        "result": "主忠"
+      }
+    },
+    {
+      "kind": "QIAN_SHIELD_FIXED",
+      "data": {
+        "grant": {
+          "seed": 0,
+          "desired": "lose",
+          "foreignProbe": false,
+          "shieldPolicy": "grant",
+          "takeProbe": false,
+          "takeLoss": [],
+          "shields": [
+            {
+              "at": 49,
+              "turn": 5,
+              "owner": 4,
+              "target": 0,
+              "cues": 1,
+              "lossKinds": [
+                "discard"
+              ]
+            },
+            {
+              "at": 274,
+              "turn": 40,
+              "owner": 4,
+              "target": 0,
+              "cues": 1,
+              "lossKinds": [
+                "discard"
+              ]
+            }
+          ],
+          "shieldRestores": 2,
+          "absorbs": [
+            {
+              "at": 86,
+              "target": 0,
+              "amount": 1
+            },
+            {
+              "at": 289,
+              "target": 0,
+              "amount": 1
+            }
+          ],
+          "noLossTurn": false,
+          "steps": 365,
+          "compareAt": 44,
+          "outcome": {
+            "owner": 4,
+            "target": 0,
+            "cards": [
+              24,
+              19
+            ],
+            "ranks": [
+              6,
+              9
+            ],
+            "winner": 0,
+            "loser": 4,
+            "transferStart": 0,
+            "sequenceStart": 75
+          },
+          "discard": {
+            "owner": 4,
+            "card": 133,
+            "rngBefore": 883825600,
+            "rngAfter": 4262779935
+          },
+          "prevented": [],
+          "expired": [],
+          "foreignDamage": [],
+          "postExpiryDamage": [],
+          "privateSteps": 2,
+          "restores": 3,
+          "negative": [
+            "foreign-draft-ward",
+            "cancel-fabricated-ward",
+            "wrong-sealed-card",
+            "wrong-result",
+            "wrong-rank",
+            "wrong-physical",
+            "wrong-random-card",
+            "wrong-random-seed",
+            "comparison-fake-discard",
+            "missing-real-discard",
+            "forged-old-status-0",
+            "forged-old-status-1",
+            "forged-old-status-2",
+            "forged-old-status-3",
+            "forged-old-status-4",
+            "forged-old-status-5",
+            "forged-old-status-6",
+            "forged-old-status-7",
+            "forged-old-status-8",
+            "forged-old-status-9",
+            "wrong-shield-value",
+            "missing-shield-edit",
+            "wrong-shield-seat",
+            "wrong-shield-receipt-target",
+            "missing-shield-receipt",
+            "shield-choice-not-closed"
+          ],
+          "save": "8b414706151a76142a4f881b7ded7d341a720dda57abab3347e451feb27c7dc4",
+          "trace": "138fa0f7c473c6b4aa9b63e98ade659261b8d4c8b56b833306910eda94a04277",
+          "result": "主忠"
+        },
+        "noLoss": {
+          "seed": 0,
+          "desired": "win",
+          "foreignProbe": false,
+          "shieldPolicy": "decline",
+          "takeProbe": false,
+          "takeLoss": [],
+          "shields": [
+            {
+              "at": 91,
+              "turn": 10,
+              "owner": 4,
+              "target": null,
+              "cues": 0,
+              "lossKinds": [
+                "discard",
+                "discard"
+              ]
+            },
+            {
+              "at": 164,
+              "turn": 23,
+              "owner": 4,
+              "target": null,
+              "cues": 0,
+              "lossKinds": [
+                "discard",
+                "discard"
+              ]
+            },
+            {
+              "at": 193,
+              "turn": 29,
+              "owner": 4,
+              "target": null,
+              "cues": 0,
+              "lossKinds": [
+                "discard",
+                "discard",
+                "discard",
+                "discard"
+              ]
+            }
+          ],
+          "shieldRestores": 3,
+          "absorbs": [],
+          "noLossTurn": true,
+          "steps": 304,
+          "compareAt": 44,
+          "outcome": {
+            "owner": 4,
+            "target": 0,
+            "cards": [
+              133,
+              19
+            ],
+            "ranks": [
+              10,
+              9
+            ],
+            "winner": 4,
+            "loser": 0,
+            "transferStart": 0,
+            "sequenceStart": 75
+          },
+          "discard": null,
+          "prevented": [],
+          "expired": [
+            {
+              "owner": 4,
+              "source": 0,
+              "opened": 5,
+              "closed": 6,
+              "at": 54
+            }
+          ],
+          "foreignDamage": [],
+          "postExpiryDamage": [],
+          "privateSteps": 2,
+          "restores": 3,
+          "negative": [
+            "foreign-draft-ward",
+            "cancel-fabricated-ward",
+            "wrong-sealed-card",
+            "wrong-result",
+            "wrong-rank",
+            "wrong-physical",
+            "wrong-ward-source",
+            "omit-ward",
+            "grant-on-compare",
+            "omit-expiry",
+            "extend-expired-ward",
+            "wrong-shield-receipt-target",
+            "missing-shield-receipt",
+            "shield-choice-not-closed"
+          ],
+          "save": "0c0cc22041e61426dda870929c5143d6bfb29fc05c99d5e1b36511be056acf55",
+          "trace": "81392f7fb5e7c6d56409c713a081d7f10e91d7f7c26b55d81e226d0652733967",
+          "result": "主忠"
+        },
+        "lean": "not-run"
+      }
+    },
+    {
+      "kind": "QIAN_REAL",
+      "data": {
+        "seed": 100,
+        "desired": "lose",
+        "foreignProbe": false,
+        "shieldPolicy": "grant",
+        "takeProbe": true,
+        "takeLoss": [
+          {
+            "owner": 4,
+            "turn": 19,
+            "seq": 284,
+            "card": 1,
+            "kind": "take",
+            "revision": 127,
+            "index": 0
+          },
+          {
+            "owner": 4,
+            "turn": 19,
+            "seq": 285,
+            "card": 125,
+            "kind": "take",
+            "revision": 128,
+            "index": 0
+          }
+        ],
+        "shields": [
+          {
+            "at": 30,
+            "turn": 3,
+            "owner": 4,
+            "target": 0,
+            "cues": 1,
+            "lossKinds": [
+              "discard"
+            ]
+          },
+          {
+            "at": 110,
+            "turn": 16,
+            "owner": 4,
+            "target": 1,
+            "cues": 1,
+            "lossKinds": [
+              "discard"
+            ]
+          },
+          {
+            "at": 129,
+            "turn": 19,
+            "owner": 4,
+            "target": 1,
+            "cues": 1,
+            "lossKinds": [
+              "take",
+              "take"
+            ]
+          }
+        ],
+        "shieldRestores": 3,
+        "absorbs": [
+          {
+            "at": 46,
+            "target": 0,
+            "amount": 1
+          },
+          {
+            "at": 154,
+            "target": 1,
+            "amount": 1
+          },
+          {
+            "at": 215,
+            "target": 1,
+            "amount": 1
+          }
+        ],
+        "noLossTurn": false,
+        "steps": 237,
+        "compareAt": 27,
+        "outcome": {
+          "owner": 4,
+          "target": 0,
+          "cards": [
+            57,
+            7
+          ],
+          "ranks": [
+            6,
+            10
+          ],
+          "winner": 0,
+          "loser": 4,
+          "transferStart": 0,
+          "sequenceStart": 46
+        },
+        "discard": {
+          "owner": 4,
+          "card": 32,
+          "rngBefore": 1204892569,
+          "rngAfter": 1183746084
+        },
+        "prevented": [],
+        "expired": [],
+        "foreignDamage": [],
+        "postExpiryDamage": [],
+        "privateSteps": 2,
+        "restores": 3,
+        "negative": [
+          "foreign-draft-ward",
+          "cancel-fabricated-ward",
+          "wrong-sealed-card",
+          "wrong-result",
+          "wrong-rank",
+          "wrong-physical",
+          "wrong-random-card",
+          "wrong-random-seed",
+          "comparison-fake-discard",
+          "missing-real-discard",
+          "forged-old-status-0",
+          "forged-old-status-1",
+          "forged-old-status-2",
+          "forged-old-status-3",
+          "forged-old-status-4",
+          "forged-old-status-5",
+          "forged-old-status-6",
+          "forged-old-status-7",
+          "forged-old-status-8",
+          "forged-old-status-9",
+          "wrong-shield-value",
+          "missing-shield-edit",
+          "wrong-shield-seat",
+          "wrong-shield-receipt-target",
+          "missing-shield-receipt",
+          "shield-choice-not-closed"
+        ],
+        "save": "cdc5671ff2377380449c4255ead1ea2a91998e83b5e8cbdaf43fef50078d3f27",
+        "trace": "cb5dafc662bd32ba01b5f73dfc8548ccd1d30135350ff4b9b5beca0aa1b2e2bb",
+        "result": "内奸"
+      }
+    },
+    {
+      "kind": "QIAN_TAKE_LOSS",
+      "data": {
+        "attempted": 101,
+        "completed": 58,
+        "found": {
+          "seed": 100,
+          "desired": "lose",
+          "foreignProbe": false,
+          "shieldPolicy": "grant",
+          "takeProbe": true,
+          "takeLoss": [
+            {
+              "owner": 4,
+              "turn": 19,
+              "seq": 284,
+              "card": 1,
+              "kind": "take",
+              "revision": 127,
+              "index": 0
+            },
+            {
+              "owner": 4,
+              "turn": 19,
+              "seq": 285,
+              "card": 125,
+              "kind": "take",
+              "revision": 128,
+              "index": 0
+            }
+          ],
+          "shields": [
+            {
+              "at": 30,
+              "turn": 3,
+              "owner": 4,
+              "target": 0,
+              "cues": 1,
+              "lossKinds": [
+                "discard"
+              ]
+            },
+            {
+              "at": 110,
+              "turn": 16,
+              "owner": 4,
+              "target": 1,
+              "cues": 1,
+              "lossKinds": [
+                "discard"
+              ]
+            },
+            {
+              "at": 129,
+              "turn": 19,
+              "owner": 4,
+              "target": 1,
+              "cues": 1,
+              "lossKinds": [
+                "take",
+                "take"
+              ]
+            }
+          ],
+          "shieldRestores": 3,
+          "absorbs": [
+            {
+              "at": 46,
+              "target": 0,
+              "amount": 1
+            },
+            {
+              "at": 154,
+              "target": 1,
+              "amount": 1
+            },
+            {
+              "at": 215,
+              "target": 1,
+              "amount": 1
+            }
+          ],
+          "noLossTurn": false,
+          "steps": 237,
+          "compareAt": 27,
+          "outcome": {
+            "owner": 4,
+            "target": 0,
+            "cards": [
+              57,
+              7
+            ],
+            "ranks": [
+              6,
+              10
+            ],
+            "winner": 0,
+            "loser": 4,
+            "transferStart": 0,
+            "sequenceStart": 46
+          },
+          "discard": {
+            "owner": 4,
+            "card": 32,
+            "rngBefore": 1204892569,
+            "rngAfter": 1183746084
+          },
+          "prevented": [],
+          "expired": [],
+          "foreignDamage": [],
+          "postExpiryDamage": [],
+          "privateSteps": 2,
+          "restores": 3,
+          "negative": [
+            "foreign-draft-ward",
+            "cancel-fabricated-ward",
+            "wrong-sealed-card",
+            "wrong-result",
+            "wrong-rank",
+            "wrong-physical",
+            "wrong-random-card",
+            "wrong-random-seed",
+            "comparison-fake-discard",
+            "missing-real-discard",
+            "forged-old-status-0",
+            "forged-old-status-1",
+            "forged-old-status-2",
+            "forged-old-status-3",
+            "forged-old-status-4",
+            "forged-old-status-5",
+            "forged-old-status-6",
+            "forged-old-status-7",
+            "forged-old-status-8",
+            "forged-old-status-9",
+            "wrong-shield-value",
+            "missing-shield-edit",
+            "wrong-shield-seat",
+            "wrong-shield-receipt-target",
+            "missing-shield-receipt",
+            "shield-choice-not-closed"
+          ],
+          "save": "cdc5671ff2377380449c4255ead1ea2a91998e83b5e8cbdaf43fef50078d3f27",
+          "trace": "cb5dafc662bd32ba01b5f73dfc8548ccd1d30135350ff4b9b5beca0aa1b2e2bb",
+          "result": "内奸"
+        },
+        "lean": "not-run"
+      }
+    }
+  ],
+  "priorSearch": {
+    "candidate": "2e22d702949ec6160863bf3fb2c8e2f73ffe888e",
+    "run": 52189309973,
+    "job": 161385004966,
+    "attempted": 100,
+    "completed": 57,
+    "found": null
+  },
+  "limits": [
+    "actual host; subsequent exact actor witness/Lean candidate separately verified or pending",
+    "old status0–9 and old nonincrease law preserve; Qian code10 separate authorized choice only",
+    "no shared identity51, no media/rights/review"
+  ]
+}
