@@ -25,3 +25,20 @@ node tools/hero-production-handoff/index.mjs --root /path/to/checkout --manifest
 3. I 写现有、准确的 `docs/tasks/hero-bundles/integration/<versionKey>.json`，包含真实候选与回执提交（祖先关系可查）、`accepted:false`。随后复用 #70 原 `--pilot-index` 命令和正式 #41 实例；不得把本适配器导出的 JSON 重命名为签收或从生产端自动批准。立绘、录音、实际播放与版本资格都仍须独立验收。
 
 测试依赖固定公开 Git 文本对象，不依赖用户私有媒体。若 CI checkout 不包含固定生产对象，先按上方明确 fetch 的方式获取。此适配器不更改 CI 默认计划，也不启动工具链重编译。
+
+## 旧交付与直接 Git 技能切片的自动发现（无需逐将手写 manifest）
+
+在授权 checkout 获得两个已固定的实际生产候选，执行：
+
+```sh
+git fetch origin 65f039742f8de9929302607dd711c85a4a1025d7 8f5aaa04243b0adf2a0984d76c307d5eb45b95cb
+node tools/hero-production-handoff/discover.mjs --root /path/to/checkout --production 65f039742f8de9929302607dd711c85a4a1025d7 --report docs/tasks/hero-bundles/H4-02B.md > production-61.json
+node tools/hero-production-handoff/discover.mjs --root /path/to/checkout --production 8f5aaa04243b0adf2a0984d76c307d5eb45b95cb --report docs/tasks/hero-bundles/Qingjian-compulsory.md --slice > production-68.json
+node --test tools/hero-production-handoff/index.test.mjs tools/hero-production-handoff/discover.test.mjs
+```
+
+旧式 #61 自动枚举固定 Git commit 中 deliveries/ 与 patches/，通过交付报告文件、补丁中的精确新增 versionKey 声明、唯一报告章节、报告前言显式 SHA256、基线和候选 tree 绑定。一份不能证明的候选进入 pending，不凭相近文件名、英雄同名、生成表或技能名称推定。多份精确候选、缺失/不一致摘要、缺少精确补丁、缺少定向测试和回放入口均拒收。只摘取独立报告章节的真实证据文字，不生成缺失的结构化回放 JSON 或复制生产 PR 的总 CI 结果。当前实际发现三版：曹仁616步（2局）；曹纯1433步（5局）；郝昭1424步（5局，固定源待复核，仅隔离实验候选，hold-source-unverified）。三个均为 f54ab7f 独立第30版，原报告个体验收与真实共享 I 迁移必须分开。
+
+#68 的直接技能切片没有生产 patch/delivery；此窄格式要求报告精确版本/修订/技能、唯一版本代码绑定、实际 Git 单亲基线、真实 Git tree、测试/回放脚本确实使用对应 pilotIdentity、结构化终局摘要的步数/哈希和拒绝记录。实际得到谋夏侯惇清俭 **727步、4局、7负控**，真实候选 commit 8f5aaa0 / tree 143711a；不是整个武将、不是非强制弃牌全部场景、不是共享 I 接入。该固定 Git 报告没有单独完整 code/proof 日志引用，因此工具不导入 PR 描述的整体测试数字。任何新格式无法可靠发现时只出缺项；不以报告格式匹配证明行为实际执行，也不以文件摘要证明素材版权。新 CLI 同样输出 opensha-hero-production-handoff/1、formalComplete:0，不得转为正式收据。
+
+实际 Node24 远端固定代码 45b6a742a71db4575c66b268aaac06ca2789f7bd 从重连后新隔离 worktree 复验11/11通过（原5+真实输入与冲突/缺失摘要/缺失补丁/错误候选基线/伪造回放步数6）。只读 Git，不跑重型 Lean。负控只是工具行为验证，不是额外武将实际验收。
