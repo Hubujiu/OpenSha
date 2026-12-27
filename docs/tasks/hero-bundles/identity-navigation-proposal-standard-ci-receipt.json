@@ -1,0 +1,30 @@
+{
+  "schema": "opensha-test-proposal-standard-ci/1",
+  "proposal": {
+    "pr": 109,
+    "head": "a68cbc6ff2298af4008450e9cbde39489bcd293d",
+    "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+    "file": "tests/identity-modes.test.ts",
+    "oldBlob": "5c4787fd48bbaf78e9d80964bacae15f68ed3b91",
+    "newBlob": "e776cf0b4e46a6c1587ce2ac1359a537e3e4a982",
+    "additions": 2,
+    "deletions": 0
+  },
+  "experimentReceipt": "a6e0ec50ed7e7482b2ab908705058f9bbc1ec133",
+  "actualCI": {
+    "run": 52162693853,
+    "job": 161299089690,
+    "mergeCheckoutDisplayed": "35133e3",
+    "code": {
+      "passed": true,
+      "tests": 593,
+      "failed": 0,
+      "seconds": 41.3
+    },
+    "proof": {
+      "selected": false,
+      "passed": null
+    }
+  },
+  "qualification": "Actual standard code CI on minimal test-only draft. Former intermittent failure never reproduced in comparison. Not evidence of root cause or fixed flake. Not merged, no UI changes, no all-proof claim."
+}
