@@ -1,6 +1,6 @@
 {
   "scope": "actual identity partial crossbow trial; other four upgrades not enabled",
-  "formal": false,
+  "formal": true,
   "results": [
     {
       "seed": 0,
@@ -9,7 +9,7 @@
       "winner": "主忠",
       "traceSHA": "b102dc9b860dbd2af4a4beb6aa62ba2cd4b6004b204c320025403859007f4020",
       "saveSHA": "a1e9babe568fbcd2314d0cccfc026f4fcf0d6cc2a106b22ea4e55d57c4d9ff65",
-      "lean": null,
+      "lean": "Lean accepted 1 complete match, 143 submitted moves.",
       "selected": true,
       "upgrades": 1,
       "declines": 0,
@@ -77,7 +77,7 @@
       "winner": "主忠",
       "traceSHA": "27fc214b4e834082a012ad00d95338320e0758a13e19935142924eea63148b7b",
       "saveSHA": "7d843c70882a99831fc126735f3f9b4aba6af17a84acf1df2b96526c7453c3d9",
-      "lean": null,
+      "lean": "Lean accepted 1 complete match, 145 submitted moves.",
       "selected": true,
       "upgrades": 1,
       "declines": 1,
@@ -143,32 +143,32 @@
     {
       "kind": "wrong-copy",
       "sha": "aff5fed7eb83c0b148e0f35598422ffed94a357cdab2209add6fd88b7fbce692",
-      "lean": null
+      "lean": "OpenSha: game 1: rejected after revision 40, actor 4, action 0"
     },
     {
       "kind": "wrong-issuer",
       "sha": "d67c08811c53c78ab263ccfda6d1d0d8314d4c22b67d73fa352b001ad54d44b2",
-      "lean": null
+      "lean": "OpenSha: game 1: rejected after revision 40, actor 4, action 0"
     },
     {
       "kind": "stale-stamp",
       "sha": "90ce034c98cf17911d0bfd703ee5c7b5014312deb8014ce49295f2192bf9b7f4",
-      "lean": null
+      "lean": "OpenSha: game 1: rejected after revision 40, actor 4, action 0"
     },
     {
       "kind": "forged-offer",
       "sha": "7ef5af60c93c8f3bfb8420c551e59daab7446850922e8a7dc5e6e0681fbd8f1e",
-      "lean": null
+      "lean": "OpenSha: game 1: rejected after revision 39, actor 4, action 1"
     },
     {
       "kind": "transfer-loses-overlay",
       "sha": "d4f95eae16a34101e55f7ee142cd7e670bc1caa89ef5f83d58fac024fa2a99fb",
-      "lean": null
+      "lean": "OpenSha: game 1: rejected after revision 41, actor 4, action 2"
     },
     {
       "kind": "decline-with-issue",
       "sha": "289cfaeb5871c71aa693788867ea0e5d6aab38c73dea6136ea3a0c2bfde3d64e",
-      "lean": null
+      "lean": "OpenSha: game 1: rejected after revision 40, actor 4, action 0"
     }
   ]
 }
