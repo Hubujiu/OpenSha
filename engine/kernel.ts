@@ -1,3 +1,4 @@
+import {huomoPrice,huomoLedger} from "./abilities/h4c-zhong-huomo-check.ts";
 import {chenMatches} from "./abilities/chen-judge-check.ts";
 import {sunLiuMatches} from "./abilities/h4c-sun-liu-check.ts";
 import {wuYi,benxiFlag} from "./abilities/h110-cohort-binding.ts";
@@ -86,6 +87,7 @@ export function project(g: Game) {
   return {
     qing:qingView(g),
     pilot:{
+      huomoActive:g.huomoActive?[g.huomoActive]:[],huomoIssued:g.huomoIssued??[],huomoClosed:g.huomoClosed??[],huomoHits:g.huomoHits??[],
       mouReady:g.players.some(p=>p.general?.versionKey==="msgs-4647-classic"&&p.mouMarks!==undefined),
       mouMarks:g.players.find(p=>p.general?.versionKey==="msgs-4647-classic")?.mouMarks??0,
       mouGuardRound:g.players.find(p=>p.general?.versionKey==="msgs-4647-classic")?.mouGuardRound??0,
@@ -174,10 +176,10 @@ export function command(a: Action) {
   // Only choose uses a menu index. For play/reply zero denotes a legacy
   // declaration, positive values identify an explicit conversion source.
   const via=a.type==="play" || a.type==="respond"?a.via:undefined;
-  if(via!==undefined && via!=="msgs-2468-classic/sk-2469")throw Error("Unknown conversion source");
+  if(via!==undefined && via!=="msgs-2468-classic/sk-2469"&&via!=="msgs-2593-classic/sk-2658")throw Error("Unknown conversion source");
   return {
     name:a.type === "activate" ? a.name : a.type === "play" || a.type === "respond" ? a.as ?? "" : "",
-    stamp:a.at, actor:a.actor, kind:actionCode[a.type], choice:a.type === "choose" ? a.index : via ? 2469 : 0,
+    stamp:a.at, actor:a.actor, kind:actionCode[a.type], choice:a.type === "choose" ? a.index : via==="msgs-2593-classic/sk-2658"?2658:via?2469:0,
     costs:a.type === "play" || a.type === "respond" ? a.materials ?? [a.card] : "card" in a ? [a.card] : [],
     targets:a.type === "play" && a.target !== null ? [a.target,...a.extra ?? []] : [],
   };
@@ -197,6 +199,7 @@ heroes.set("",0);
 const kejiOwners = new Set<string>(roster.filter(h=>h.skills.some(name=>name === "克己")).map(h=>h.name));
 const canSkip = (s:Frame) => kejiOwners.has(s.people[s.actor]?.general) && !s.flags.includes("usedAttack");
 export function checkOpening(s: Frame) {
+  requireRule(!s.pilot.huomoActive.length&&!s.pilot.huomoIssued.length&&!s.pilot.huomoClosed.length&&!s.pilot.huomoHits.length,"initial Huomo empty");
   requireRule(!s.pilot.mouReady&&!s.pilot.mouMarks&&!s.pilot.mouTickets.length,"initial Mou Cao ledger");
   requireRule(!s.pilot.xiaMask&&!s.pilot.xiaHarm&&!s.pilot.xiaHits.length,"initial Xia ledger");
   requireRule(!s.pilot.zhenExempt.length&&!s.pilot.zhenRemaining.length,"initial Zhen Ji ledger");
@@ -416,10 +419,11 @@ function checkTransfers(before: Frame, next: Frame, c: Command) {
   }
   for (const m of next.transfers) {
     const recovery=m.src===trash && category(m.dst)===3;
+    const huomo=huomoPrice(before,c,m);
     requireRule(natural(m.id) && natural(m.dst) && board[m.id] === m.src &&
       m.src !== m.dst && (m.src>=43 ? (m.dst===trash || m.dst===table) && permitsPile(before,m.src,m.id) :
         m.dst>=43 ? m.src===table && permitsPile(before,m.dst,m.id) :
-        m.dst < 3+4*n && (recovery || rule("path",category(m.src),category(m.dst)))),
+        m.dst < 3+4*n && (recovery || huomo || rule("path",category(m.src),category(m.dst)))),
       "move " + m.id + " from " + m.src + " to " + m.dst);
     requireRule(!m.bottom || m.src === table && m.dst === deck,"return to deck bottom");
     if (m.src === trash) {
@@ -438,7 +442,7 @@ function checkTransfers(before: Frame, next: Frame, c: Command) {
       requireRule(!sweeping,"interrupted shuffle");
       if (m.src === deck) requireRule(stock.pop() === m.id,"draw from deck top");
       else if (m.dst === deck) {
-        requireRule(m.src === table,"return to deck");
+        requireRule(m.src === table || huomo,"return to deck");
         if (m.bottom) stock.unshift(m.id);
         else stock.push(m.id);
       } else if (m.dst === trash) waste.push(m.id);
@@ -449,7 +453,7 @@ function checkTransfers(before: Frame, next: Frame, c: Command) {
   const after = locations(next);
   requireRule(board.every((z,i)=>after[i] === z),"unrecorded card transfer");
   checkDeaths(before,next);
-  const destination = c.kind === 2 || c.kind === 6 ? table : trash;
+  const destination = c.choice===2658?deck:c.kind === 2 || c.kind === 6 ? table : trash;
   requireRule(c.costs.every(i=>next.transfers.find(m=>m.id === i)?.dst === destination),"payment transfer");
   if (before.prompt !== 1) return;
   if (next.prompt === 1) requireRule(!next.transfers.length,"early deal");
@@ -632,6 +636,7 @@ function benxiLedger(before:Frame,next:Frame,c:Command){
   return now===old+Number(used);
 }
 export function certify(before: Frame, next: Frame, c: Command) {
+  requireRule(huomoLedger(before,next,c),"Huomo exact price and virtual slash ledger");
   requireRule(benxiLedger(before,next,c),"H110 Benxi use ledger");
   requireRule(sameData(before.book,next.book),"changed rule pack");
   const paid=(c.kind===2 || c.kind===6) && c.choice===2469;

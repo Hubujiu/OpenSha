@@ -7,7 +7,7 @@ import type { Transfer } from "./movement.ts";
 export type Receipt={id:number;kind:number};
 const kinds=["乐不思蜀","兵粮寸断","闪电","无懈可击","酒","铁索连环"] as const;
 export function beginUse(old:readonly Receipt[],c:Command):readonly Receipt[]{
-  if((c.kind!==2 && c.kind!==6) || !c.name)return old;
+  if((c.kind!==2 && c.kind!==6) || !c.name || c.choice===2658)return old;
   if(c.choice===2469 && c.costs.length===2 && c.costs[0]!==c.costs[1] &&
     ["杀","火杀","雷杀","闪","桃","酒"].includes(c.name)){
     // One virtual face, not two drinks. Mask the secondary raw face.

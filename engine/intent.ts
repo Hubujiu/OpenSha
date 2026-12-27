@@ -1,3 +1,4 @@
+import {huomoSource} from "./abilities/h4c-zhong-huomo-check.ts";
 import {wuYi,benxiFlag} from "./abilities/h110-cohort-binding.ts";
 import {huang} from "./abilities/h207-binding.ts";
 import {guo,bique} from "./abilities/guo-binding.ts";
@@ -32,6 +33,7 @@ export const unlimited = (p: Person, costs: number[]) => has(p,"咆哮") || equi
 // Verify an actual submitted card without relying on the menu of legal moves.
 function material(s: Frame, p: Person, c: Command): boolean {
   // A skill-tagged payment must never acquire ordinary spear authority.
+  if(c.choice===2658)return huomoSource(s,c);
   if(c.choice!==0)return c.choice===2469 && p.general==="msgs-2468-classic" &&
     (c.kind===2 || c.kind===6) && familyByName.get(c.name)==="基本" &&
     c.costs.length===(s.pilot.longyuan?1:2) && c.costs.every(i=>p.hand.includes(i)||p.equipment.includes(i)) &&
