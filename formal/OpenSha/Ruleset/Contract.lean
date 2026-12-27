@@ -8,9 +8,16 @@ open Lean
 with signal/ are a separate namespace, inaccessible as engine timings. -/
 def timings : List String := Flow.phases ++ Flow.timings ++
   ["判定牌生效前","判定牌生效后","伤害前","扣减体力后","伤害后","濒死","死亡",
-   "离开装备区后","失去最后手牌后","卡牌效果","主动发动"]
+   "离开装备区后","失去最后手牌后","卡牌效果","主动发动",
+   "登场","轮次开始时","回合开始时","回合结束时","准备阶段结束时","判定阶段结束时",
+   "摸牌阶段结束时","出牌阶段结束时","弃牌阶段结束时","获得牌后","失去牌后","装备后",
+   "置入判定区后","打出时","打出后","回复体力后","翻面后","横置变化后","体力流失后"]
 
-def queries : List String := ["@distance","@damage","@target","@drawCount"]
+def gates : List String := ["@target","@canUse","@canPay","@canRespond","@canSave","@canRecast",
+  "@canCounter","@canReplace","@canGift","@counterable","@counterableJudge","@cardUsableTarget",
+  "@inRange","@targetInRange","@canGain","@canDiscard","@ignoredHand","@discardable"]
+def queries : List String := gates ++ ["@distance","@damage","@drawCount","@handLimit","@reach",
+  "@attackDistance","@maxCharge","@cardUsable","@selectTarget","@suit","@rank","@cardName","@nature","@aiOrder","@aiValue","@aiUseful"]
 
 def validName (s : String) := 0 < s.length && s.length ≤ 80
 
@@ -20,27 +27,30 @@ def Who.ok : Who → Bool
 
 def Binding.ok (layer : Nat) : Binding → Bool
   | .seat i => i < 65536
-  | .general s => layer == 0 && validName s
+  | .general s | .skill s => layer == 0 && validName s
   | .equipment s => layer == 1 && validName s
   | .card s => layer == 2 && validName s
   | _ => true
 
 def Guard.ok : Guard → Bool
-  | .isActor w | .isTarget w | .isTurn w | .living w | .injured w | .linked w | .faceDown w => w.ok
+  | .isActor w | .isTarget w | .takesPart w | .isTurn w | .living w | .injured w | .linked w | .faceDown w => w.ok
   | .hpAtMost w n => w.ok && -65535 ≤ n && n ≤ 65535
   | .handAtLeast w n => w.ok && n ≤ 65535
-  | .equipped w n => w.ok && validName n
+  | .hasSkill w n | .equipped w n => w.ok && validName n
   | .isCard s | .family s => validName s
-  | .turnIs n | .amountAtLeast n | .marked n => n ≤ 2147483647
+  | .turnIs n | .amountAtLeast n | .marked n | .unmarked n => n ≤ 2147483647
   | .plainTurn => true
+
+def interactive (point : String) : Bool :=
+  point != "discard" && point != "出牌阶段结束时"
 
 def Operation.ok (point : String) : Operation → Bool
   | .announce => true
   | .mark n => n ≤ 2147483647
   | .draw w n | .heal w n | .loseHp w n | .loseMaxHp w n | .damage w n _ =>
-    point != "discard" && w.ok && 0 < n && n ≤ 255
-  | .signal s => point != "discard" && validName s
-  | .extraTurn w => point != "discard" && w.ok
+    interactive point && w.ok && 0 < n && n ≤ 255
+  | .signal s => interactive point && validName s
+  | .extraTurn w => interactive point && w.ok
   | .takeJudgement w => point == "判定牌生效后" && w.ok
 
 def Program.ok (point : String) : Program → Bool
@@ -48,7 +58,7 @@ def Program.ok (point : String) : Program → Bool
   | .act o => o.ok point
   | .seq x y => x.ok point && y.ok point
   | .branch g y n => g.ok && y.ok point && n.ok point
-  | .ask y n => point != "discard" && y.ok point && n.ok point
+  | .ask y n => interactive point && y.ok point && n.ok point
 
 /-- Markers are namespaced by (owner, rule id). An extension can read an
 explicitly named marker, but cannot forge another rule's use. -/
@@ -66,13 +76,21 @@ def Program.nodes : Program → Nat
   | .seq x y | .branch _ x y | .ask x y => 1 + x.nodes + y.nodes
 
 def Edit.ok (point : String) : Edit → Bool
-  | .set n | .fix n => if point == "@target" then n == 0 || n == 1 else -65535 ≤ n && n ≤ 65535
-  | .add n | .floor n | .ceiling n => point != "@target" && -65535 ≤ n && n ≤ 65535
+  | .set n | .fix n => if gates.contains point then n == 0 || n == 1
+    else if point == "@cardName" then 0 ≤ n && n ≤ 21 else -65535 ≤ n && n ≤ 65535
+  | .add n | .floor n | .ceiling n => !gates.contains point && point != "@cardName" && -65535 ≤ n && n ≤ 65535
+
+/-- The mandatory discard countdown cannot feed its own hand changes
+or new discard-window marks back into the limit. -/
+def stableLimit : Guard → Bool
+  | .handAtLeast .. | .marked _ | .unmarked _ => false
+  | _ => true
 
 def Rule.ok (r : Rule) : Bool :=
   0 < r.id && r.id ≤ 2147483647 && r.order.layer ≤ 3 &&
   -65535 ≤ r.order.priority && r.order.priority ≤ 65535 &&
   r.bindTo.ok r.order.layer && r.requireAll.length ≤ 32 && r.requireAll.all Guard.ok &&
+  (!["@handLimit","@ignoredHand","@discardable"].contains r.point || r.requireAll.all stableLimit) &&
   match r.replace with
   | some edit => queries.contains r.point && !r.order.later && edit.ok r.point && decide (r.body = .skip)
   | none =>

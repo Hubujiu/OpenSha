@@ -1,3 +1,4 @@
+import { recognized } from "./conversions.ts";
 import type { Game, Use } from "./model.ts";
 import type { Frame } from "./kernel.ts";
 import { catalog } from "./generated.ts";
@@ -42,7 +43,7 @@ export function validWindows(s: Frame): boolean {
     if (w.kind === 0) {
       if (w.cancelled !== (w.chain.length%2 === 1)) return false;
       for (const i of w.chain) {
-        if (seen.has(i) || !s.resolving.includes(i) || catalog[i]?.[0] !== "无懈可击") return false;
+        if (seen.has(i) || !s.resolving.includes(i) || !recognized(s.receipts,i,catalog[i]?.[0],"无懈可击")) return false;
         seen.add(i);
       }
     } else if (w.kind !== 1 || w.chain.length || w.cancelled) return false;

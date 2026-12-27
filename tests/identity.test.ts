@@ -294,19 +294,25 @@ test("instigation cannot open a branch with no legal second target", () => {
   expect(g.turn.flags).toContain("离间");
 });
 
-test("real identity replay across draft and response boundaries", () => {
+test("real identity replay across draft and response boundaries", async () => {
+  // NSH limits each synchronous JS call to two seconds. Let the host
+  // run between batches and give the complete replay its own turn.
+  const yieldToHost = () => new Promise<void>(resolve => setTimeout(resolve, 0));
   const config = identity(8, true);
   let m = newMatch(config, 76);
-  while (m.state.prompt && m.moves.length < 1500) {
+  while (m.state.prompt && m.state.revision < 1500) {
     checkState(m.state);
     const v = perspective(m.state, m.state.prompt.actor);
     m = submit(m, chooseBotAction(v));
+    if (m.state.revision % 128 === 0) await yieldToHost();
   }
   expect(m.state.result).not.toBeNull();
-  expect(restore(config, encode(m))).toEqual(m);
+  const text = encode(m);
+  await yieldToHost();
+  expect(restore(config, text)).toEqual(m);
 });
 
-test("护驾 can request a second ally for 无双; refusal returns to the lord's own 闪", () => {
+test("[hujia] 护驾 can request a second ally for [wushuang] 无双; refusal returns to the lord's own 闪", () => {
   let g = setup([["闪"],["杀"],["闪"],["闪"]]);
   hero(g,0,"曹操"); hero(g,1,"吕布"); hero(g,2,"郭嘉"); hero(g,3,"夏侯惇");
   g = play(end(g), "杀", 0);
@@ -325,7 +331,7 @@ test("护驾 can request a second ally for 无双; refusal returns to the lord's
   expect(g.players[3].hand).toHaveLength(0);
 });
 
-test("激将 consumes the allied card but counts as the lord's attack", () => {
+test("[jijiang] 激将 consumes the allied card but counts as the lord's attack", () => {
   let g = setup([[], [], ["火杀"]]);
   hero(g,0,"刘备"); hero(g,2,"赵云");
   g = run(g, a => a.type === "activate" && a.name === "激将", "激将");
@@ -338,7 +344,7 @@ test("激将 consumes the allied card but counts as the lord's attack", () => {
   expect(g.discardPile.length).toBe(1);
 });
 
-test("a weapon spent as 武圣 cannot supply its own range", () => {
+test("a weapon spent as [wusheng] 武圣 cannot supply its own range", () => {
   const g = setup([]);
   hero(g,0,"关羽");
   equip(g,0,"麒麟弓");
@@ -346,7 +352,7 @@ test("a weapon spent as 武圣 cannot supply its own range", () => {
   expect(can(g,"杀",2)).toBe(false);
 });
 
-test("流离 spends a cost and transfers an incoming attack to a legal seat", () => {
+test("[liuli] 流离 spends a cost and transfers an incoming attack to a legal seat", () => {
   let g = setup([["杀"],["桃"]]);
   hero(g,1,"大乔"); hero(g,2,"张飞");
   g = play(g,"杀",1);
@@ -388,7 +394,7 @@ test("treasure moves with its hidden grain and the recipient can use it", () => 
   expect(g.players[0].hp).toBe(4);
 });
 
-test("苦肉 resolves dying and self-only wine before drawing two", () => {
+test("[kurou] 苦肉 resolves dying and self-only wine before drawing two", () => {
   let g = setup([["酒"],["酒"]]);
   hero(g,0,"黄盖");
   g.players[0].hp = 1;
@@ -449,7 +455,7 @@ test("pre-effect interruption finishes before any dodge, damage or post-effect s
   expect(g.events.flatMap(e => e.type === "skill" ? [e.name] : []).slice(-2)).toEqual(["生效后3","使用结算结束时3"]);
 });
 
-test("a cost stays in processing throughout nested counter and 集智 even on an empty deck", () => {
+test("a cost stays in processing throughout nested counter and [jizhi] 集智 even on an empty deck", () => {
   let g = setup([["无中生有"],["无懈可击"],["无懈可击"]]);
   hero(g,1,"黄月英");
   const root = g.players[0].hand[0], first = g.players[1].hand[0], second = g.players[2].hand[0];
@@ -490,7 +496,7 @@ test("a judgement trigger resolves before replacement and the final result is cl
   expect(g.turn).toMatchObject({ seat:1, phase:"play" });
 });
 
-test("克己 skips discard before its start trigger, and a slash during play disables it", () => {
+test("[keji] 克己 skips discard before its start trigger, and a slash during play disables it", () => {
   const trig: Definition = {id:52,title:"entered",point:"discard",bindTo:seat(1),body:actOn("announce")};
   let g = setup([["杀","闪","闪","闪","闪","闪","闪"]],[trig]);
   hero(g,0,"吕蒙");
@@ -502,7 +508,7 @@ test("克己 skips discard before its start trigger, and a slash during play dis
   expect(g.events.some(e => e.type === "skill" && e.name === "entered")).toBe(true);
 });
 
-test("奸雄 can take all physical cards of a 丈八蛇矛 attack exactly once", () => {
+test("[jianxiong] 奸雄 can take all physical cards of a 丈八蛇矛 attack exactly once", () => {
   let g = setup([["闪","闪"]]);
   const cards = [...g.players[0].hand];
   equip(g,0,"丈八蛇矛");
@@ -538,7 +544,7 @@ test("rescuing with 桃 enters the full use lifecycle before the interrupted sla
   expect(g.turn.attacks).toBe(1);
 });
 
-test("连营 inserts a private choice before the last dodge leaves processing", () => {
+test("[lianying] 连营 inserts a private choice before the last dodge leaves processing", () => {
   let g=setup([["杀"],["闪"]]);
   hero(g,1,"陆逊");
   const dodge=g.players[1].hand[0];
@@ -552,7 +558,7 @@ test("连营 inserts a private choice before the last dodge leaves processing", 
   expect(g.discardPile).toContain(dodge);
 });
 
-test("AI does not spend 青囊 on the only enemy and may still heal self", () => {
+test("AI does not spend [qingnang] 青囊 on the only enemy and may still heal self", () => {
   const g = setup([["闪"]]);
   hero(g,0,"华佗");
   dead(g,2,3,4);
@@ -571,7 +577,7 @@ test("a bot chooses fire over normal slashes against visible 藤甲", () => {
 });
 
 
-test("last wine reserves a use before 连营 and becomes active only after that window", () => {
+test("last wine reserves a use before [lianying] 连营 and becomes active only after that window", () => {
   let g = setup([["酒"]]);
   hero(g,0,"陆逊");
   g = play(g,"酒");

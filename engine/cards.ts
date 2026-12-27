@@ -1,4 +1,6 @@
 import { loadPack } from "./ruleset/pack.ts";
+import { planFor } from "./contest/types.ts";
+import type { Contest } from "./contest/types.ts";
 
 /** Only primitives live here. Names, card counts, seats and numbers belong
  * to the supplied scenario; a CardId is an index into its physical cards. */
@@ -14,6 +16,8 @@ export type General = {
   readonly gender: "男" | "女";
   readonly faction: "魏" | "蜀" | "吴" | "群";
   readonly skills: readonly string[];
+  /** Public subscriptions declared by a portable table. Not native abilities. */
+  readonly portable?: readonly string[];
 };
 export type Suit = "♠" | "♥" | "♣" | "♦";
 export type Condition = {
@@ -57,6 +61,10 @@ export interface Scenario {
   readonly attackLimit: number;
   readonly baseRange: number;
   readonly identity?: { roles: readonly Role[]; generals: readonly General[] };
+  readonly contest?: Contest;
+  readonly opener?: number;
+  /** Explicit, face-up loadouts used for reproducible skill trials. */
+  readonly training?: { captain:Seat|null };
   /** Portable, local JSON. Callbacks are never accepted. */
   readonly rulePack?: string;
 }
@@ -74,7 +82,18 @@ export function matches(card: Card, rule: Condition): boolean {
 export function checkScenario(s: Scenario) {
   const count = (n: number, min = 0) => Number.isSafeInteger(n) && n >= min;
   if ("triggers" in s) throw new Error("Executable triggers are unsupported. Supply a local JSON rulePack.");
-  const book = loadPack(!!s.identity,s.rulePack);
+  const book = loadPack(!!s.identity || !!s.contest,s.rulePack);
+  if(s.opener!==undefined && (s.contest!=="auction" || !count(s.opener) || s.opener>3))
+    throw new Error("Invalid opening bid");
+  if(s.training && (s.identity || s.contest || (s.training.captain!==null &&
+    (!count(s.training.captain) || !s.seats[s.training.captain]))))throw new Error("Invalid training table");
+  if(s.contest!==undefined) {
+    const plan=planFor(s.contest);
+    if(s.identity || plan.teams.length!==s.seats.length ||
+        s.seats.some((p,i)=>p.team!==plan.teams[i] || p.general) || s.initialHand!==4 ||
+        s.cards.length < 4*s.seats.length+plan.firstCards+plan.lastCards-8)
+      throw new Error("Invalid contest setup");
+  }
   if (s.identity && (s.identity.roles.length !== s.seats.length ||
       s.identity.roles.filter(r => r === "主公").length !== 1 ||
       s.identity.generals.length < s.seats.length ||

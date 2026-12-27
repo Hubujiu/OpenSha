@@ -5,7 +5,7 @@ open Closing
 
 theorem keji_prompt {s : Frame} (h : s.Safe) (k : s.keji = true) :
     s.prompt = 2 ∧ s.canSkip = true ∧ 0 < s.owed := by
-  obtain ⟨q,_,_,_,can,n,_,_,_⟩ := h.context.2.2.2.2.2.2.2 k
+  obtain ⟨q,_,_,_,can,n,_,_,_⟩ := h.context.2.2.2.2.2.2.2.2 k
   exact ⟨q,can,n⟩
 
 theorem discard_count {s : Frame} (h : s.Safe) (d : s.prompt = 4) :
@@ -35,7 +35,7 @@ theorem remaining_positive {s : Frame} {turn : Nat} (h : s.Safe) (pending : Clos
 theorem forced {s t : Frame} {n : Nat} {hand : List Nat}
     (ok : t.Safe) (req : Force s t n hand) :
     ClosingAt s.turn t ∧ remaining t = n := by
-  obtain ⟨same,d,_,_,_,amount⟩ := req
+  obtain ⟨same,d,_,_,_,_,amount⟩ := req
   exact ⟨⟨same,.inr d⟩,by simp [remaining,(discard_count ok d).1,amount]⟩
 
 /-- Upper bound on accepted decisions *after* end-play, before the turn
