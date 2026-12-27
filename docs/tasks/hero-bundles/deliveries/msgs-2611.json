@@ -151,7 +151,13 @@
       "candidateTree": "1cfa634dd6d1fba785b4157715e9af9a426391a7",
       "verificationDraftPR": 83,
       "changes": "Only sourceVerified flag, source comment and matching test assertion. Existing skill runtime behavior unchanged.",
-      "status": "standard CI pending; no new whole-game replay assumed"
+      "status": "Windows standard CI success: NSH789/789, code46.0s, proof183.1s. Prior isolated five-game driver was not independently rerun by this standard proof.",
+      "ci": {
+        "runId": 52139567345,
+        "jobId": 161225081307,
+        "conclusion": "success",
+        "url": "https://github.com/Hubujiu/OpenSha/actions/runs/52139567345"
+      }
     },
     "independentReview": "待复核"
   }
