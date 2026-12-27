@@ -11,6 +11,7 @@ import {rankedFrame,command} from "../engine/kernel.ts";
 import {contestFrame} from "../engine/contest/check.ts";
 import {rankedEntries,rankedPairs} from "../standard/ranked.ts";
 import {distance} from "../engine/rules.ts";
+import {decide as decideH4} from "../tests/h4.ts";
 import {decide07} from "../tests/h207.ts";
 import {decideThird} from "../tests/h3-third.ts";
 import {caoDecision} from "../tests/cao-pilot.ts";
@@ -30,6 +31,7 @@ const sha=bytes=>createHash("sha256").update(bytes).digest("hex");
 const stateHash=g=>sha(JSON.stringify(g));
 
 const s12Runs=new Map([
+  ["msgs-2048-classic",{seed:0,decide:g=>decideH4(g,"msgs-2048-classic",0),extraSeeds:[20]}],
   ["msgs-3998-classic",{seed:0,decide:g=>decideThird(g,"msgs-3998-classic",0),extraSeeds:[4]}],
   ["msgs-3807-classic",{seed:17,decide:caiDecision}],
   ["msgs-12409-classic",{seed:4,decide:windowDecision}],
@@ -300,6 +302,17 @@ export function verifyRanked(runner,work){
       reject(i,"retained boost",r=>r.moves[j+2].next.pilot.boost=true);
       reject(i,"missing ban",r=>r.moves.find(e=>e.next.pilot.banned.length).next.pilot.banned=[]);
       continue;
+    }
+    if(key==="msgs-2048-classic"){
+      const envy=r.moves.findIndex(e=>e.next.pilot.tag==="h4Envy");
+      const draw=r.moves.findIndex(e=>e.next.pilot.tag==="h4Draw");
+      const gift=r.moves.findIndex(e=>e.next.pilot.tag==="h4Gift0");
+      assert.ok(envy>=4 && draw>=4 && gift>=4);
+      reject(i,"Guo Jia wrong judgement choice",r=>r.moves[envy+1].action.choice=1);
+      reject(i,"Guo Jia declined but draws",r=>r.moves[draw+1].action.choice=1);
+      reject(i,"Guo Jia wrong recipient",r=>r.moves[gift+1].action.choice=1);
+      reject(i,"Guo Jia wrong card",r=>r.moves[gift+1].action.choice=3);
+      reject(i,"Guo Jia illegal third gift prompt",r=>r.moves[gift+2].next.pilot.tag="h4Gift1");
     }
     if(s12Runs.has(key)){
       reject(i,"wrong season pool",r=>r.game.ranked.pool[0][0]="msgs-3833-classic");
