@@ -1,10 +1,11 @@
+import { dispatch } from "../triggers.ts";
 import type { Game,Use } from "../model.ts";
 import { declarations,item } from "../rules.ts";
 import { allowed,canGift } from "../ruleset/permissions.ts";
 import { commit } from "../use.ts";
 import { resolveEffect } from "../effects.ts";
-import { deck,receive } from "../movement.ts";
-import { def,draw,randomIndex,remove } from "../zones.ts";
+import { deck,table,move,receive } from "../movement.ts";
+import { def,draw,randomIndex } from "../zones.ts";
 import { owned } from "./jobs.ts";
 import { muted } from "./loadout.ts";
 
@@ -77,8 +78,13 @@ export function polu(g:Game,s:LiuState){
   });
   if(pool.length){
     const card=pool[randomIndex(g,pool.length)];
-    remove(g.drawPile,card);
-    receive(g,p,card,deck);
+    // Stage the overlying cards privately and restore their exact order.
+    const cover=g.drawPile.splice(g.drawPile.indexOf(card)+1);
+    for(let i=cover.length-1;i>=0;i--)move(g,cover[i],deck,table);
+    g.drawPile.pop();
+    receive(g,p,card,deck,false);
+    for(const id of cover){move(g,id,table,deck);g.drawPile.push(id);}
+    dispatch(g,{point:"获得牌后",actor:p.seat,amount:1});
     const old=p.equipment.weapon;
     if(!p.disabled?.includes("weapon") && allowed(g,s.owner,"@canUse",g.scenario.cards[card]) &&
         (old==null || allowed(g,s.owner,"@canReplace",g.scenario.cards[old])))

@@ -40,8 +40,10 @@ test("3024 · one draw and random remaining weapon per point, native equip, resu
   const saved=clone({g,s});
   function run(g:Game,s:LiuState){
     const depth=g.stack.length;
+    const order=g.drawPile.slice();
     expect(polu(g,s)).toEqual(cues.arm);
     const one=finish(g,depth);
+    expect(one.drawPile).toEqual(order.slice(0,-1).filter(id=>id!==one.players[0].equipment.weapon));
     expect(one.players[0].equipment.weapon).toBeDefined();
     expect(one.players[0].hand).toHaveLength(1);
     expect(polu(one,s)).toEqual(cues.arm);
