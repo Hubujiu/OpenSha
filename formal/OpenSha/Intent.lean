@@ -401,7 +401,10 @@ def activate (s : Frame) (p : Person) (name : String) :=
     s.people.zipIdx.any (fun (t,i) => t.life == 0 && !t.hand.isEmpty && !s.flags.contains ("jiyu/target/" ++ toString i))
   else !s.flags.contains name &&
     (if name = "木牛流马" then p.treasure && !p.hand.isEmpty
-     else (name == "msgs-3300-classic/sk-3301" && has p name && s.actor == s.owner && s.phase == 3 &&
+     else (name == "msgs-3338-classic/sk-3339" && has p name && s.actor == s.owner && s.phase == 3 &&
+       p.hand.any (fun i => !s.flags.contains (name ++ "/" ++ (["基本","锦囊","锦囊","装备"][(Deck.card i).family]?).getD "")) &&
+       s.people.zipIdx.any (fun (t,i) => t.life == 0 && t.hp < (t.cap : Int) && !s.flags.contains (name ++ "/done/" ++ toString i))) ||
+       (name == "msgs-3300-classic/sk-3301" && has p name && s.actor == s.owner && s.phase == 3 &&
        !p.hand.isEmpty && s.people.zipIdx.any (fun (t,i) => i != s.actor && t.life == 0)) ||
        (name == "msgs-2846-classic/sk-2847" && has p name && s.actor == s.owner && s.phase == 3 &&
        (s.flags.filter (fun f => f.startsWith (name ++ "/"))).length >= p.hp.toNat) ||
