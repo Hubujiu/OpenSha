@@ -1,3 +1,4 @@
+import { silence } from "./abilities/maneuvers.ts";
 import { inherit } from "./abilities/economy.ts";
 import { spend } from "./usage.ts";
 import { openContest,chooseContest } from "./contest/opening.ts";
@@ -104,6 +105,6 @@ export function fall(g: Game, p: Player, source: Seat | null) {
     // cleanup is separate from award transfers, which must then be empty.
     g.deaths.push({victim:p.seat,credit,start,stop:g.result === null ? g.transfers.length : start});
   }
-  if(g.scenario.training)inherit(g,p);
+  if(g.scenario.training){silence(g,p,source);inherit(g,p)}
   clearZones(g, p);
 }

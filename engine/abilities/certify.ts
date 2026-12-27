@@ -11,11 +11,21 @@ const code=(g:Game)=>g.result===null ? 0 : g.result==="draw" ? 1 : typeof g.resu
 export function certifyTrial(g:Game,t:Game,a:Action){
   demand(g.scenario===t.scenario && g.rules===t.rules && g.players.length===t.players.length &&
     rule("contestStep",code(g),g.revision,t.revision,g.prompt!.actor,a.actor,a.at),"command");
+  demand(t.deaths.length<=1,"skill loss count");
+  const curse=t.deaths[0];
+  if(curse) {
+    const p=g.players[curse.victim];
+    demand(p && p.life!=="dead" && p.general?.name==="蔡文姬" && !p.silenced &&
+      t.players[p.seat].life==="dead" && curse.credit!=null && curse.credit!==p.seat &&
+      g.players[curse.credit]?.life!=="dead" && !g.players[curse.credit]?.silenced,"skill loss source");
+  }
   for(const [i,p] of g.players.entries()) {
     const q=t.players[i];
     demand(p.seat===i && q.seat===i && p.team===q.team && p.general?.name===q.general?.name,"seating");
     const old=p.spent??[], used=q.spent??[];
     demand(old.every((skill,i)=>used[i]===skill) && used.length===new Set(used).size,"limited ability reused");
+    demand(!!q.silenced===(!!p.silenced || curse?.credit===i) &&
+      (!p.silenced || old.length===used.length),"unexplained skill loss or restoration");
     const captain=g.scenario.training?.captain===i;
     demand(used.every(k=>p.general?.skills.includes(k) && (k!=="若愚" || captain)),"skill owner");
     const promoted=captain && !old.includes("若愚") && used.includes("若愚");
@@ -33,9 +43,9 @@ export function certifyTrial(g:Game,t:Game,a:Action){
 /** No prompts, captions, judgments in progress or private hand order
  * cross this verification boundary. Keep all traces out of the bundle. */
 export function trialFrame(g:Game){
-  return {revision:g.revision,actor:g.prompt?.actor??g.players.length,result:code(g),
+  return {curse:g.deaths[0]?.credit??null,revision:g.revision,actor:g.prompt?.actor??g.players.length,result:code(g),
     winners:g.winners,locations:Array.from(locations(g)),seats:g.players.map(p=>({
       team:p.team,name:p.general!.name,hp:p.hp,cap:p.maxHp,life:lifeCode[p.life],
-      captain:g.scenario.training?.captain===p.seat,spent:p.spent??[],changes:g.changes[p.seat],
+      silenced:!!p.silenced,captain:g.scenario.training?.captain===p.seat,spent:p.spent??[],changes:g.changes[p.seat],
     }))};
 }

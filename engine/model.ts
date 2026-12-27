@@ -1,3 +1,4 @@
+import type { Maneuver } from "./abilities/maneuvers.ts";
 import type { Receipt } from "./conversions.ts";
 import type { Legacy } from "./abilities/awakening.ts";
 import type { Control } from "./abilities/control.ts";
@@ -89,7 +90,7 @@ export type Timing = typeof ruleTimings[number];
 export type Trace = { point: Timing; actor: Seat; target?: Seat | null; card?: CardId; as?: string;
   amount?: number; nature?: Nature };
 export type Option = { label: string; card?: CardId; target?: Seat; cell?:number; priority?: number; steps: Effect[] };
-export type Judge = { actor: Seat; reason: "delay" | "屯田" | "八卦阵" | "洛神" | "铁骑" | "刚烈" | "暴虐" | "雷击";
+export type Judge = { actor: Seat; reason: "delay" | "悲歌" | "双雄" | "屯田" | "八卦阵" | "洛神" | "铁骑" | "刚烈" | "暴虐" | "雷击";
   use?: Use; attack?: Attack; source?: Seat; assist?: Assist };
 export type Attack = { kind: "attack"; source: Seat; target: Seat; card: CardId; damage: number; nature: Nature;
   ignoreArmor?: boolean; needed?: number; helpOffered?: boolean; as?: string; materials?: CardId[] };
@@ -128,7 +129,7 @@ export type Reply = Extract<Action, { type: "respond" }>;
 
 export type Effect =
   | Economy | Payment | Invasion
-  | Legacy
+  | Legacy | Maneuver
   | Control
   | TalentJob
   | ContestEffect

@@ -15,6 +15,7 @@ structure Body where
   cap : Nat
   life : Nat
   captain : Bool
+  silenced : Bool
   spent : List String
   changes : List Health.Delta
   deriving FromJson
@@ -80,6 +81,7 @@ theorem no_revival {a b : Body} (h : follows a b) (dead : a.life = 2) :
   exact Endowment.no_revival (by simp [Body.vitals,dead]) (follows_sound h).2.2.2.2
 
 structure Snapshot where
+  curse : Option Nat
   revision : Nat
   actor : Nat
   result : Nat
@@ -122,9 +124,40 @@ theorem keeps_unmoved {n id : Nat} {xs ys : Array Nat} {ms : List Routing.Move}
     ys[id]? = xs[id]? := by
   exact Attachments.untouched h untouched
 
+/-- Each seat keeps a lost loadout disabled. A newly lost loadout needs
+    a unique creditor and the death of an unsilenced holder of 断肠.
+    This verifies the timing and owner of the loss, not damage attribution. -/
+def lossAt (s t : Snapshot) (i : Nat) (a b : Body) :=
+  b.silenced == (a.silenced || t.curse == some i) &&
+  (!a.silenced || a.spent == b.spent) &&
+  (t.curse != some i || (a.life != 2 && !a.silenced && i < s.seats.length))
+
+def loss (s t : Snapshot) :=
+  ((s.seats.zip t.seats).zipIdx.all fun ((a,b),i) => lossAt s t i a b) &&
+    match t.curse with
+    | none => true
+    | some killer =>
+      killer < s.seats.length && (s.seats.zip t.seats).zipIdx.any fun ((a,b),i) =>
+        killer != i && a.name == "蔡文姬" && !a.silenced && a.life != 2 && b.life == 2
+
+theorem no_restoration {s t : Snapshot} {i : Nat} {a b : Body}
+    (h : lossAt s t i a b) (lost : a.silenced = true) :
+    b.silenced = true ∧ a.spent = b.spent := by
+  simp [lossAt,lost] at h
+  exact ⟨h.1.1,h.1.2⟩
+
+theorem loss_on_death {s t : Snapshot} {i : Nat}
+    (h : loss s t) (charged : t.curse = some i) :
+    ∃ pair ∈ (s.seats.zip t.seats).zipIdx, i ≠ pair.2 ∧ pair.1.1.name = "蔡文姬" ∧
+      pair.1.1.silenced = false ∧ pair.1.1.life ≠ 2 ∧ pair.1.2.life = 2 := by
+  have witness := (Bool.and_eq_true _ _).mp h |>.2
+  simp [charged,List.any_eq_true,and_assoc] at witness
+  simpa [and_assoc] using witness.2
+
 def opening (r : Record) :=
   let s := r.initial
-  s.revision == 0 && s.result == 0 && manifest s &&
+  s.revision == 0 && s.result == 0 && manifest s && s.curse.isNone &&
+    s.seats.all (fun p => !p.silenced) &&
     r.initialCaps.length == s.seats.length &&
     (r.initialCaps.zip s.seats).all (fun (cap,p) =>
       cap > 0 && p.spent.all (· == "若愚") &&
@@ -134,7 +167,7 @@ def opening (r : Record) :=
 def accepts (s : Snapshot) (e : Step) :=
   decide (Contest.admits.code.eval [s.result,s.revision,e.next.revision,s.actor,e.actor,e.stamp] = 1) &&
     s.seats.length == e.next.seats.length && (s.seats.zip e.next.seats).all (fun (p,q) => follows p q) &&
-    ledger s.seats.length s.locations e.moves == some e.next.locations && manifest e.next
+    ledger s.seats.length s.locations e.moves == some e.next.locations && manifest e.next && loss s e.next
 
 def run : Snapshot → List Step → Option Snapshot
   | s,[] => some s
@@ -145,9 +178,12 @@ theorem step_sound {s : Snapshot} {e : Step} (h : accepts s e) :
     (∀ pair ∈ s.seats.zip e.next.seats, follows pair.1 pair.2) ∧
     ledger s.seats.length s.locations e.moves = some e.next.locations ∧ manifest e.next := by
   simp only [accepts,Bool.and_eq_true,decide_eq_true_eq,beq_iff_eq,List.all_eq_true] at h
-  obtain ⟨⟨⟨⟨clock,_⟩,players⟩,cards⟩,ok⟩ := h
+  obtain ⟨⟨⟨⟨⟨clock,_⟩,players⟩,cards⟩,ok⟩,_⟩ := h
   rw [Contest.admits_iff] at clock
   exact ⟨by omega,by omega,by omega,by omega,players,cards,ok⟩
+
+theorem loss_checked {s : Snapshot} {e : Step} (h : accepts s e) : loss s e.next = true :=
+  ((Bool.and_eq_true _ _).mp h).2
 
 theorem completed {s t : Snapshot} {events : List Step}
     (h : run s events = some t) (ok : manifest s) :

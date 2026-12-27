@@ -1,3 +1,4 @@
+import { beforePhase } from "./abilities/maneuvers.ts";
 import { beginUse,carried } from "./conversions.ts";
 import { skipPlay } from "./abilities/awakening.ts";
 import { afterDiscard as reclaim } from "./abilities/control.ts";
@@ -88,7 +89,7 @@ function enter(g: Game, phase: Phase, checked = false) {
     g.turn.phase = phase;
     return;
   }
-  if(phase==="play" && !checked && g.scenario.training && skipPlay(g,p))return;
+  if(!checked && g.scenario.training && (beforePhase(g,p,phase) || phase==="play" && skipPlay(g,p)))return;
   if (phase === "discard" && !checked && !g.turn.skipped.includes(phase) &&
       rule("closePlay",p.hand.length,discardOptions(g,p).allowance,+(has(p,"克己") && !g.turn.flags.includes("usedAttack"))) === 2) {
     g.prompt = { kind:"pick", actor, title:"克己", keji:true, options:[

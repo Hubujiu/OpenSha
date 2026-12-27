@@ -24,6 +24,8 @@ export function variation(g:Game,p:Player,id:number,out:string[]) {
   const inHand=p.hand.includes(id)||p.storage.includes(id);
   if(has(p,"断粮") && isBlack(c) && (c.family==="装备" || c.family==="基本"))out.push("兵粮寸断");
   if(!inHand)return;
+  if(has(p,"双雄") && g.turn.seat===p.seat &&
+      g.turn.flags.includes(isBlack(c)?"双雄红":"双雄黑"))out.push("决斗");
   if(has(p,"火计") && !isBlack(c))out.push("火攻");
   if(has(p,"看破") && isBlack(c))out.push("无懈可击");
   if(has(p,"连环") && c.suit==="♣")out.push("铁索连环");
@@ -52,7 +54,7 @@ export function extendedLimit(g:Game,p:Player) {
   const group=has(p,"血裔") && isCaptain(g,p) ?
     g.players.filter(t=>t!==p && t.life!=="dead" && t.general?.faction==="群").length : 0;
   const lost=g.turn.seat===p.seat?g.turn.flags.filter(f=>f==="妄尊").length:0;
-  return rule("clanLimit",spent(p,"魂姿")?p.maxHp:p.hp,group,lost);
+  return rule("clanLimit",!p.silenced && spent(p,"魂姿")?p.maxHp:p.hp,group,lost);
 }
 export function doubleDodge(p:Player,t:Player) {
   return (has(p,"肉林") && t.general?.gender==="女") || (has(t,"肉林") && p.general?.gender==="女");

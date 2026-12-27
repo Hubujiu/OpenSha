@@ -67,6 +67,9 @@ run_cmd do
 #print axioms OpenSha.Contest.Replay.victory_sound
 #print axioms OpenSha.Laboratory.step_sound
 #print axioms OpenSha.Laboratory.no_reset
+#print axioms OpenSha.Laboratory.no_restoration
+#print axioms OpenSha.Laboratory.loss_checked
+#print axioms OpenSha.Laboratory.loss_on_death
 #print axioms OpenSha.Laboratory.limited_once
 #print axioms OpenSha.Laboratory.no_revival
 #print axioms OpenSha.Laboratory.no_unlogged_change

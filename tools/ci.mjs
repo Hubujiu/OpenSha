@@ -64,7 +64,7 @@ for(const suite of suites){
       "Intent.no_alias_equipment","Intent.ordinary_quota","Intent.extra_all_targets","Kernel.slash_bounds","Intent.standard_reach","Kernel.paid_material_allowed","Attachments.disjoint","Attachments.extra_exact","Attachments.consumes","Attachments.no_shortcut",
       "Endowment.ordinary","Endowment.required","Endowment.preserved","Endowment.no_revival",
       "Traits.unlock_exact","Traits.unlock_spent","Traits.survey_exact","Traits.growth_exact",
-      "Laboratory.limited_once","Laboratory.completed","Laboratory.keeps_unmoved","Laboratory.winner_sound"])
+      "Laboratory.no_restoration","Laboratory.loss_on_death","Laboratory.limited_once","Laboratory.completed","Laboratory.keeps_unmoved","Laboratory.winner_sound"])
       assert.ok(result.includes("'OpenSha."+t+"'"),"Missing public guarantee: "+t);
     assert.match(result,/Checked 21 card face edits across [1-9][0-9]* moves/);
     assert.match(result,/Checked [1-9][0-9]* skill binding cases/);

@@ -27,6 +27,7 @@ export function skippedPhase(g:Game,p:Player,phase:Phase) {
 export function wounded(g:Game,e:DamageEffect,damage:number){
   const {source,target}=e, victim=g.players[target];
   credit(g,e,damage);
+  if(e.slash)each(g,"悲歌",owner=>g.stack.push({kind:"maneuver",actor:owner.seat,name:"悲歌",target,source}));
   if(has(victim,"放逐"))g.stack.push({kind:"economy",actor:target,name:"放逐"});
   if(has(victim,"节命"))g.stack.push({kind:"ability",name:"节命",actor:target,left:damage});
   if(source===null)return;

@@ -1,3 +1,4 @@
+import { maneuver } from "./abilities/maneuvers.ts";
 import { legacy } from "./abilities/awakening.ts";
 import { control } from "./abilities/control.ts";
 import { spend } from "./usage.ts";
@@ -26,6 +27,7 @@ import { detach, draw, emit, pick, randomIndex, remove, settle, trace } from "./
 type CardEffect = Exclude<Effect, { kind: "start" | "phase" | "skip" | "phaseBody" | "resume" | "next" | "extraTurn" }>;
 export function resolveEffect(g: Game, e: CardEffect) {
   switch (e.kind) {
+    case "maneuver": maneuver(g,e);break;
     case "legacy":legacy(g,e);break;
     case "control": control(g,e);break;
     case "invasionEnd": closeRaid(g,e);break;

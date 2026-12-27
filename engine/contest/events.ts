@@ -43,7 +43,7 @@ export function attackBudget(g:Game) {
 }
 export function openingDraw(g:Game) {
   const k=g.scenario.contest;
-  if(g.scenario.training && g.players[g.turn.seat].spent?.includes("魂姿"))return g.scenario.drawCount+1;
+  if(g.scenario.training && !g.players[g.turn.seat].silenced && g.players[g.turn.seat].spent?.includes("魂姿"))return g.scenario.drawCount+1;
   return g.scenario.drawCount-Number(g.turn.number===1 && k!==undefined && planFor(k).slowStart);
 }
 

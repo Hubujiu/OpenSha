@@ -107,6 +107,15 @@ export function judgeResult(g: Game, judge: Judge, revealed: CardId) {
     }
     if (judge.assist) after.push(red ? { kind: "helped", request: judge.assist.request } : judge.assist);
     if (reason === "铁骑" && attack) after.push(red ? { kind: "hit", attack } : attack);
+    if(reason==="双雄")g.turn.flags.push(red?"双雄红":"双雄黑");
+    if(reason==="悲歌"){
+      if(card.suit==="♥")after.push(healOne(actor));
+      if(card.suit==="♦")after.push({kind:"draw",actor,count:2});
+      if(judge.source!=null && g.players[judge.source].life!=="dead"){
+        if(card.suit==="♣")after.push({kind:"ability",actor:judge.source,name:"强制弃牌",left:2});
+        if(card.suit==="♠")after.push({kind:"ability",actor:judge.source,name:"翻面"});
+      }
+    }
     if(reason==="暴虐" && judge.source!=null && card.suit==="♠")after.push(healOne(judge.source));
     if(reason==="雷击" && judge.source!=null && !red){
       if(card.suit==="♣")after.push(healOne(judge.source));
@@ -126,7 +135,7 @@ export function judgeResult(g: Game, judge: Judge, revealed: CardId) {
     move(g,revealed,table,attached(actor));
     p.fields=[...p.fields??[],revealed];
   }
-  if (reason === "洛神" && !red) g.stack.push({ kind: "gain", actor, card: revealed });
+  if (reason==="双雄" || reason === "洛神" && !red) g.stack.push({ kind: "gain", actor, card: revealed });
   trace(g, { point: "判定牌生效后", actor, card: revealed });
   if (has(g.players[actor], "天妒")) {
     pick(g, actor, "天妒 · " + pip(card), [

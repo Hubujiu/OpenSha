@@ -56,6 +56,16 @@ export function verifyTrials(runner,work) {
     }
   }
   assert.ok(checkedRights,"Exercise a limited ability");
+  const tactics=record(["夏侯渊","张郃","颜良文丑","蔡文姬"],4);
+  const revoked=tactics.steps.findIndex(e=>e.next.curse!=null);
+  assert.ok(revoked>0 && revoked<tactics.steps.length-1,"Exercise permanent skill loss");
+  const killer=tactics.steps[revoked].next.curse;
+  appendFileSync(path,JSON.stringify(tactics)+"\n");
+  reject(tactics,v=>v.steps[revoked].next.curse=null,"missing owner of loss");
+  reject(tactics,v=>v.steps[revoked].next.curse=3,"curse on the victim");
+  reject(tactics,v=>v.steps[revoked+1].next.seats[killer].silenced=false,"revoked skill restored");
+  reject(tactics,v=>v.steps[0].next.seats[0].silenced=true,"silenced without death");
+  reject(tactics,v=>v.initial.seats[1].silenced=true,"silent opening");
   const granted=record(["刘禅","张飞","关羽","赵云"],4109);
   const captain=v=>v.initial.seats[0];
   assert.equal(captain(granted).changes.filter(d=>d.kind===5).length,1);

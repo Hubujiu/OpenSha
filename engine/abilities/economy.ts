@@ -29,6 +29,14 @@ export function canExchange(g:Game,p:Player){
 
 export function specialDraw(g:Game,p:Player){
   const actor=p.seat;
+  if(has(p,"双雄")){
+    pick(g,actor,"双雄",[
+      {label:"判定并获得判定牌",priority:p.hand.length>=3?1:-1,
+        steps:[show(actor,"双雄"),{kind:"judgeStart",judge:{actor,reason:"双雄"}}]},
+      {label:"正常摸牌",steps:[drawN(actor,drawCount(g))]},
+    ]);
+    return true;
+  }
   if(has(p,"再起") && p.hp<p.maxHp){
     pick(g,actor,"再起",[
       {label:"亮出牌堆顶的牌",priority:1,steps:[show(actor,"再起"),{kind:"economy",name:"再起",actor}]},

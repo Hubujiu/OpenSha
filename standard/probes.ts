@@ -3,6 +3,7 @@
 import type { General } from "../engine/cards.ts";
 
 export const bindings={
+  xinshensu:"神速",shuangxiong:"双雄",qiaobian:"巧变",beige:"悲歌",duanchang:"断肠",
   tuntian:"屯田",zaoxian:"凿险",
   zhiji:"志继",jiang:"激昂",hunzi:"魂姿",zhiba:"制霸",xiangle:"享乐",fangquan:"放权",ruoyu:"若愚",
   qizhi:"奇制",jinqu:"进趋",zhijian:"直谏",guzheng:"固政",jianchu:"鞬出",mashu:"马术",tiaoxin:"挑衅",
@@ -49,4 +50,8 @@ export const probes:readonly General[]=[
   profile("孙策","吴","男",4,"jiang","hunzi","zhiba"),
   profile("刘禅","蜀","男",3,"xiangle","fangquan","ruoyu"),
   profile("邓艾","魏","男",4,"tuntian","zaoxian"),
+  profile("夏侯渊","魏","男",4,"xinshensu"),
+  profile("颜良文丑","群","男",4,"shuangxiong"),
+  profile("张郃","魏","男",4,"qiaobian"),
+  profile("蔡文姬","群","女",3,"beige","duanchang"),
 ];
