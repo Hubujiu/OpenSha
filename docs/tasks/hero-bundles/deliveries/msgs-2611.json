@@ -1,0 +1,143 @@
+{
+  "unit_key": "msgs-2611",
+  "versionKey": "msgs-2611-classic",
+  "name": "郝昭",
+  "owner": "H4B",
+  "batch": "C26",
+  "version": "经典",
+  "claim": "ac846be1b2f2bba26b4561903c2f2069a7f67be7",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "source": "https://wiki.biligame.com/msgs/郝昭",
+  "revision": 31304,
+  "sex": "男",
+  "faction": "魏",
+  "hp": 4,
+  "maxHp": 4,
+  "history": "史传中的郝昭早年从军，在西北守备多年；陈仓遭围时，他以城防应变和坚守阻止对手攻入。游戏原创小传将其写成善于清点粮械、协调守军与盟友的冷静守将。",
+  "historyKind": "史传事实的原创改写与游戏原创设定",
+  "historySource": "https://zh.wikisource.org/zh-hans/三国志_(维基文库点校本)/卷03",
+  "skills": [
+    {
+      "skillId": "sk-2649",
+      "title": "镇骨",
+      "source": "https://wiki.biligame.com/msgs/镇骨",
+      "revision": 20846,
+      "role": "printed"
+    }
+  ],
+  "module": "engine/abilities/h4-batch2b/hao-zhao.ts",
+  "test": "tests/h4-batch2b.test.ts",
+  "proof": "formal/H4Batch2b.lean",
+  "evidence": "../H4-02B.md",
+  "art": {
+    "status": "未核实原画摘要与批准许可；未制成母稿、人物/纸层、卡位，不计验收"
+  },
+  "source_verified": "待复核",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待制作",
+  "skills_tested": "候选模块通过定向；非真实身份验收",
+  "integrated": "待I接入",
+  "independent_review": "待复核",
+  "approved": false,
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-2611-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2611-classic-intro",
+      "take": 1,
+      "subtitle": "城门已闭，留一队巡夜。",
+      "trigger": "首次身份公开并选将结束",
+      "delivery": "原创候选，不声称真实录音或触发事件",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2611-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-2649"
+      },
+      "workOrder": "msgs-2611-classic-sk-2649",
+      "take": 1,
+      "subtitle": "清点两营，余粮各归其位。",
+      "trigger": "结束阶段确认合法目标，非取消",
+      "delivery": "原创候选，不声称真实录音或触发事件",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2611-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2611-classic-death",
+      "take": 1,
+      "subtitle": "守军听令，莫为我乱阵。",
+      "trigger": "确认阵亡",
+      "delivery": "原创候选，不声称真实录音或触发事件",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2611-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2611-classic-win",
+      "take": 1,
+      "subtitle": "晨钟又鸣，关门仍在我军手中。",
+      "trigger": "公开终局胜者",
+      "delivery": "原创候选，不声称真实录音或触发事件",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2611-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2611-classic-loss",
+      "take": 1,
+      "subtitle": "失守之处，记在军册。",
+      "trigger": "公开终局败者",
+      "delivery": "原创候选，不声称真实录音或触发事件",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2611-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-2611-classic-draw",
+      "take": 1,
+      "subtitle": "今日各守营垒，来日再论。",
+      "trigger": "公开终局平局",
+      "delivery": "原创候选，不声称真实录音或触发事件",
+      "approved": false
+    }
+  ],
+  "recording": "尚无真实录音、许可、文件或实际播放证据。地址均为候选，非批准音库。",
+  "targetModes": {
+    "identity": "unknown-version-eligibility",
+    "ranked": "unknown-current-eligibility",
+    "enabled": []
+  },
+  "eligibilityEvidence": {
+    "identity": "普通图鉴有身份图标，未独立核定版本级资格",
+    "rankS12": "S12神话再临第3行第8格，仅姓名候选",
+    "currentRank": "unknown-not-evaluated"
+  }
+}
