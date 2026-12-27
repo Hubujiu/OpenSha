@@ -13,7 +13,7 @@ test("[sk-14402] Mou Xiahou plan overlap, decline, virtual slash and private cho
  expect(f.pilot.xiaMask).toBe(7);expect(f.pilot.xiaSkips).toEqual([1,2,3,4]);
  expect(f.people[h].edits.filter(e=>e.kind===5)).toHaveLength(1);
  expect(f.people[h].edits.filter(e=>e.kind===4)).toHaveLength(0);
- const wrong=structuredClone(f);wrong.people[h].edits.find(e=>e.kind===5)!.kind=4;
+ const wrong={...f,people:f.people.map((p,i)=>i===h?{...p,edits:p.edits.map(e=>e.kind===5?{...e,kind:4}:e)}:p)};
  expect(()=>certify(before,wrong,command(a))).toThrow();
  expect(perspective(active.state,(h+1)%5).actions).toHaveLength(0);
  expect(restore(mode,encode(active)).state).toEqual(active.state);
