@@ -10,6 +10,7 @@ import {identity} from "../standard/identity.ts";
 import {newMatch,submit,chooseBotAction,perspective,encode,restore,checkState} from "../engine/index.ts";
 import {project,command} from "../engine/kernel.ts";
 import {reach} from "../engine/rules.ts";
+import {jingxieChoices,planJingxie,jingxieKey} from "../engine/abilities/jingxie-overlay.ts";
 import {registry,emptyOverlay,grant,effective,weaponReach,decodeOverlay} from "../engine/abilities/physical-overlay.ts";
 const mode=identity(5),cards=mode.cards,baseDigest=hash(JSON.stringify(cards));
 const profile=[{id:"fixture/gear-135/v1",source:"fixture/skill",card:135,printed:{name:"诸葛连弩",suit:"♣",rank:1,slot:"weapon",value:1,consumable:false},ruleKey:"fixture/effective-gear",displayName:"测试器械",value:4},
@@ -27,10 +28,12 @@ function verify(trace,seed){if(!formal)return null;const dir=mkdtempSync(join(tm
  const p=spawnSync("formal/.lake/build/bin/rules"+(process.platform==="win32"?".exe":""),["verify",path],{encoding:"utf8"});assert.equal(p.status,0,p.stderr);return p.stdout.trim();}
  finally{rmSync(dir,{recursive:true,force:true});}}
 for(let seed=0;seed<8;seed++){
- let m=newMatch(mode,seed),overlay=emptyOverlay(),count={views:0,ranges:0,grants:0,movements:0,changedOwner:0,shadowRange:0,rejections:0,decodes:0},receipts=[];
+ let m=newMatch(mode,seed),overlay=emptyOverlay(),count={views:0,ranges:0,grants:0,movements:0,changedOwner:0,shadowRange:0,rejections:0,decodes:0,ordinaryHostDenials:0},receipts=[];
  let trace={initial:project(m.state),moves:[]};
  while(m.state.prompt&&trace.moves.length<1500){
-  const g=m.state,a=chooseBotAction(perspective(g,g.prompt.actor));
+  const g=m.state;
+  if(g.prompt.kind==="play"){assert.deepEqual(jingxieChoices(g,empty),[]);assert.equal(planJingxie(g,empty,{type:"activate",name:jingxieKey,actor:g.prompt.actor,at:g.revision}),null);count.ordinaryHostDenials++;}
+  const a=chooseBotAction(perspective(g,g.prompt.actor));
   m=submit(m,a);checkState(m.state);const t=m.state,z=board(t);
   // Empty overlay preserves the exact existing engine projection at every
   // prompt, including duplicate named physical cards and no-equipped case.

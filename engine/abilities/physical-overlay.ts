@@ -50,15 +50,21 @@ export function validOverlay(r:Registry,s:Overlay,revision:number,seats:number){
  * and the explicitly approved source issued exactly this profile at this
  * revision. Different activation windows require a new authority contract.
  * This is not the complete Ma Jun skill or authorization on its own. */
-export function grant(r:Registry,s:Overlay,a:Authority,e:Issued):Overlay|null{
+function grantIn(r:Registry,s:Overlay,a:Authority,e:Issued,presented:boolean):Overlay|null{
  if(!a||!e||!validOverlay(r,s,a.revision,a.seats)||!nat(a.owner)||a.owner>=a.seats||!nat(e.card)||
    !nat(e.issuer)||e.issuer!==a.owner||e.at!==a.revision||e.source!==a.skill||a.zones.length!==r.deck.length||
-   a.zones[e.card]!==zone(a.owner)||s.entries.some(x=>x.card===e.card))return null;
+   (a.zones[e.card]!==zone(a.owner)&&(!presented||a.zones[e.card]!==zone(a.owner)-1))||s.entries.some(x=>x.card===e.card))return null;
  const p=profileFor(r,e.profile,e.card);
  if(!p||p.source!==a.skill)return null;
  const next={card:e.card,profile:p.id,source:p.source,issuer:a.owner,at:a.revision};
  return {format:s.format,entries:[...s.entries,next].sort((x,y)=>x.card-y.card)};
 }
+/** Existing equipment-only authority remains unchanged. */
+export function grant(r:Registry,s:Overlay,a:Authority,e:Issued):Overlay|null{return grantIn(r,s,a,e,false);}
+/** Only a separately validated host presentation may authorize hand or
+ * owned equipment. Not an unrestricted client entry point. */
+export function grantPresented(r:Registry,s:Overlay,a:Authority,e:Issued):Overlay|null{return grantIn(r,s,a,e,true);}
+
 /** Shape and registry validation are intentionally not proof of an issued
  * event. Save recovery must reconstruct the ledger from accepted replay. */
 export function decodeOverlay(r:Registry,input:unknown,revision:number,seats:number):Overlay|null{

@@ -337,3 +337,13 @@ run_cmd do
 #print axioms OpenSha.PhysicalOverlay.exact_effect
 #print axioms OpenSha.PhysicalOverlay.paid_no_range
 #print axioms OpenSha.PhysicalOverlay.transfer_reach
+
+#print axioms OpenSha.PhysicalOverlay.presented_location
+#print axioms OpenSha.PhysicalOverlay.presented_exact
+#print axioms OpenSha.PhysicalOverlay.presented_other
+#print axioms OpenSha.PhysicalOverlay.Jingxie.mapping_exact
+#print axioms OpenSha.PhysicalOverlay.Jingxie.choices_exact
+#print axioms OpenSha.PhysicalOverlay.Jingxie.stale_confirmation
+#print axioms OpenSha.PhysicalOverlay.Jingxie.confirm_exact
+#print axioms OpenSha.PhysicalOverlay.Jingxie.confirmation_contract
+#print axioms OpenSha.PhysicalOverlay.Jingxie.ready_owner
