@@ -55,6 +55,7 @@ export function project(g: Game) {
     book:g.rules.rules, ruleMarks:g.ruleMarks, journal:g.journal,
     revision:g.revision, turn:g.turn.number, phase:phases.indexOf(g.turn.phase), owner:g.turn.seat,
     first:g.first, result, prompt:q ? promptCode[q.kind] : 0, actor:q?.actor ?? 0, count,
+    aidedTarget:q?.kind==="assist" && q.request.kind==="lordAttack"?q.request.target:0,
     demand, patient:q?.kind === "rescue" ? q.target : 0, flags:g.turn.flags, callAllowed, slashReply, followUps,
     pool:g.draft?.pool.map(row=>row.map(h=>h.name)) ?? [],
     keji:q?.kind === "pick" && q.keji === true,
@@ -127,6 +128,7 @@ export function checkFrame(s: Frame) {
       s.resolving.some(i=>recognized(s.receipts,i,catalog[i]?.[0],"酒"))) &&
     (!(s.usage.pending || s.usage.wine) || s.usage.drank) &&
     (!s.slashReply || (s.slashReply === 1 || s.slashReply === 2) && s.demand === 2) &&
+    (s.slashReply===1 ? natural(s.aidedTarget) && s.aidedTarget<s.people.length && s.aidedTarget!==s.owner : s.aidedTarget===0) &&
     s.followUps.every(i=>natural(i) && i < s.count && s.prompt === 2),"usage context");
   if (s.keji) {
     const owner = s.people[s.owner];
@@ -360,7 +362,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
   let debits:number[] = [];
   if (c.kind === 2 && k === 3) debits = [0];
   else if (c.kind === 2 && k === 1 || c.kind === 6 && before.slashReply === 1)
-    debits = [extended(before,c.costs) ? 2 : 1];
+    debits = [extended(before,c) ? 2 : 1];
   else if (c.kind === 0 && before.followUps.includes(c.choice) || c.kind === 6 && before.slashReply === 2)
     debits = [3];
   requireRule(sameList(next.modes,debits) ||

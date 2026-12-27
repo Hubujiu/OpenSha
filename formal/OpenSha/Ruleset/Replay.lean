@@ -112,8 +112,8 @@ def askQuery (b : Library) (v : View) (e : Signal) (lo hi : Int) : Int :=
   Modifiers.query b (pool b v.people.length) v e ⟨lo,hi⟩ e.amount
 
 def domain (cards : Nat) (point : String) (lo hi : Int) :=
-  ((point == "@distance" || point == "@reach" || point == "@handLimit") && lo == 1 && hi == 65535) ||
-  ((point == "@damage" || point == "@aiOrder" || point == "@aiValue" || point == "@aiUseful") &&
+  ((point == "@attackDistance" || point == "@distance" || point == "@reach" || point == "@handLimit") && lo == 1 && hi == 65535) ||
+  ((point == "@maxCharge" || point == "@damage" || point == "@aiOrder" || point == "@aiValue" || point == "@aiUseful") &&
     lo == 0 && hi == 255) ||
   (point == "@cardName" && lo == 0 && hi == 21) ||
   (point == "@nature" && lo == 0 && hi == 2) ||

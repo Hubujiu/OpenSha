@@ -117,6 +117,13 @@ scenarios.push({mode:{...modes[2],rulePack:bonded},seed:7});
 // The caller cannot expand its own card quota, reach or selection count.
 const fixed=(id,point,n,name)=>({id,point,title:"试规",bindTo:"actor",replace:{fix:{n}},
   requireAll:name?[{isCard:{name}}]:[]});
+const restricted=definePack([
+  fixed(971,"@cardUsable",1),fixed(972,"@attackDistance",1),
+  {...fixed(973,"@cardUsableTarget",1),bindTo:{seat:{index:1}},requireAll:[{isTarget:{who:"owner"}}]},
+  fixed(974,"@canReplace",0),fixed(975,"@counterableJudge",0),fixed(976,"@counterable",0),
+  fixed(977,"@canGift",0),fixed(978,"@selectTarget",2),
+]);
+scenarios.push({mode:{...modes[2],rulePack:restricted},seed:0});
 const discardRules=definePack([fixed(797,"@handLimit",1),fixed(798,"@ignoredHand",1,"闪"),
   fixed(799,"@discardable",0,"桃")]);
 scenarios.push({mode:{...modes[2],rulePack:discardRules},seed:71});
@@ -152,6 +159,7 @@ for (const {mode,seed,mixed} of scenarios) {
   appendFileSync(traces,JSON.stringify(trace)+"\n");
   steps += trace.moves.length;
   if (mixed) assert.ok(trace.moves.some(e=>e.next.usage.pending),"missing interrupted wine regression");
+  if(mode.rulePack===restricted)assert.ok(trace.moves.some(e=>e.next.usage.attacks>=2));
   if(mode.rulePack===cardPolicy){
     assert.ok(trace.moves.some(e=>e.action.name==="杀" && e.action.costs.length===1),"Exercise the named alias");
     assert.ok(trace.moves.some(e=>e.next.usage.attacks===2),"Unexercised raised quota");
@@ -226,6 +234,10 @@ const play = (s,id,targets) => ({actor:s.actor,stamp:s.revision,kind:2,choice:0,
 const inPlay = (_,s)=>s.prompt===3;
 const charging = (e,s)=>inPlay(e,s) && e.next.modes[0]===1;
 const policyPlay=(e,s)=>inPlay(e,s) && s.book.some(r=>r.id===801);
+reject("piggyback target on a granted extra attack",(e,s)=>s.usage.attacks>=1 && s.book.some(r=>r.id===973) &&
+  e.action.kind===2 && e.action.targets.length===1 && e.action.targets[0]===1 &&
+  e.next.modes[0]===2 && s.people.some((p,i)=>i!==1&&i!==s.actor&&p.life===0&&p.hand.length),
+  (e,s)=>e.action.targets.push(s.people.findIndex((p,i)=>i!==1&&i!==s.actor&&p.life===0&&p.hand.length)),"action");
 reject("forbidden forced discard",(e,s)=>s.prompt===4 && s.book.some(r=>r.id===797) &&
     hand(s).some(id=>["闪","桃"].includes(catalog[id][0])),
   (e,s)=>{e.action.costs=[hand(s).find(id=>["闪","桃"].includes(catalog[id][0]))];},"action");

@@ -1,4 +1,4 @@
-import { discardPlan,hasHandRules,aliasOf,permissions,inRange,rangeModified,decide } from "./ruleset/permissions.ts";
+import { allowed,canGift,discardPlan,hasHandRules,aliasOf,permissions,inRange,rangeModified,decide } from "./ruleset/permissions.ts";
 import { learned,has } from "./abilities/loadout.ts";
 import { afterPayment, statQuery, activeName, activeRules, distanceQuery, listens, snapshot } from "./ruleset/core.ts";
 import type { Card, Scenario, Seat, Slot } from "./cards.ts";
@@ -122,6 +122,23 @@ export function slashBudget(g:Game,p:Player,cost?:number) {
     "@cardUsable",p.seat,null,{name:"杀",family:"基本"},waived?65535:base,0,65535);
   return {limit,extended:waived || limit>base,unlimited:false};
 }
+export function extraSlash(g:Game,p:Player,face:Card,target:Seat,cost?:number) {
+  const book=g.rules.rules;
+  if(!listens(book,"@cardUsableTarget"))return false;
+  const v=snapshot(g);
+  return !!decide(book,cost==null?v:afterPayment(v,p.seat,payment(g,p,cost)),
+    "@cardUsableTarget",p.seat,target,face,0,0,1);
+}
+
+/** Attack-only distance changes have no bearing on stealing and delays. */
+export function attackGap(g:Game,p:Player,target:Seat,base:number,cost?:number){
+  const book=g.rules.rules;
+  if(!listens(book,"@attackDistance"))return base;
+  const v=snapshot(g);
+  return decide(book,cost==null?v:afterPayment(v,p.seat,payment(g,p,cost)),
+    "@attackDistance",p.seat,target,{name:""},base,1,65535);
+}
+
 function targetLimit(g:Game,p:Player,c:Card,id:number) {
   const e=c.effect;
   if(e.kind!=="attack" || e.aim!=="other")return e.kind==="status" && e.recast?2:1;
@@ -141,6 +158,7 @@ function allowedRange(g:Game,p:Player,t:Player,card:Card,cost:number|undefined,b
 
 function targets(g: Game, p: Player, card: Card, cost?: number,measure=distances(g)): (Seat | null)[] {
   const e = card.effect;
+  let over=false;
   switch (e.kind) {
     case "counter":
     case "evade": return [];
@@ -152,19 +170,24 @@ function targets(g: Game, p: Player, card: Card, cost?: number,measure=distances
     case "harvest":
     case "invasion":
     case "massHeal":
-    case "draw":
-    case "equipment": return [null];
+    case "draw": return [null];
+    case "equipment":{
+      const old=p.equipment[e.slot];
+      return old==null || allowed(g,p.seat,"@canReplace",g.scenario.cards[old])?[null]:[];
+    }
     case "attack":
       if(g.scenario.training && e.aim==="other" && g.turn.flags.includes("天义败"))return [];
       if(e.limited) {
         const budget=slashBudget(g,p,cost);
-        if(!rule("canAttack",g.turn.attacks,budget.limit,+budget.unlimited))return [];
+        over=!rule("canAttack",g.turn.attacks,budget.limit,+budget.unlimited);
+        if(over && (e.aim==="allOthers" || !listens(g.rules.rules,"@cardUsableTarget")))return [];
       }
       if (e.aim === "allOthers") return [null];
       break;
   }
   return g.players.filter(t => {
     if (t.life !== "alive") return false;
+    if(over && !extraSlash(g,p,card,t.seat,cost))return false;
     if(g.scenario.training && cost!==undefined && forbidden(g,p,t,card,[cost]))return false;
     if (e.kind === "fireAttack") return t.hand.length > Number(t === p && cost != null && p.hand.includes(cost));
     if (e.kind === "delay" && e.lightning) return t === p && !p.delays.some(d => def(g,d).name === card.name);
@@ -176,7 +199,8 @@ function targets(g: Game, p: Player, card: Card, cost?: number,measure=distances
     const limit=e.kind==="attack" && e.ranged?attackRange(g,p,cost):
       e.kind==="delay" || e.kind==="remove"?e.distance:null;
     if(limit){
-      const gap=measure(p.seat,t.seat,cost);
+      const base=measure(p.seat,t.seat,cost);
+      const gap=e.kind==="attack"?attackGap(g,p,t.seat,base,cost):base;
       const normal=gap<=limit || (e.kind!=="attack" && has(p,"奇才")) ||
         (!!g.scenario.training && longShot(g,p,t,card,cost,gap));
       if(!allowedRange(g,p,t,card,cost,normal))return false;
@@ -209,7 +233,7 @@ export function assistants(g: Game, request: Request) {
 
 export function lordTargets(g: Game, p: Player): Seat[] {
   const slash = g.scenario.cards.find(c => c.name === "杀");
-  return slash ? targets(g, p, slash).filter((i): i is number => i !== null) : [];
+  return slash && allowed(g,p.seat,"@canUse",slash) ? targets(g, p, slash).filter((i): i is number => i !== null) : [];
 }
 
 function conversions(g: Game, p: Player, id: number, q: Prompt, shape?:Card): string[] {
@@ -265,7 +289,13 @@ export function responses(g: Game, q: Prompt): Action[] {
   const permit=permissions(g,q.actor);
   return materials(g, g.players[q.actor], q).filter(m => {
     const card=def(g,m);
-    return canRespond(q,card) && (!permit || permit(q.kind==="rescue"?"save":"respond",card,m));
+    if(!canRespond(q,card) || permit && !permit(q.kind==="rescue"?"save":"respond",card,m))return false;
+    if(q.kind==="assist" && q.request.kind==="lordAttack"){
+      const lord=g.players[q.request.actor],budget=slashBudget(g,lord);
+      if(!allowed(g,lord.seat,"@canUse",card) || !budget.unlimited && g.turn.attacks>=budget.limit &&
+          !extraSlash(g,lord,card,q.request.target))return false;
+    }
+    return true;
   })
     .map(m => ({ actor: q.actor, at: g.revision, type: "respond", ...m }));
 }
@@ -280,7 +310,7 @@ function activeSkills(g: Game, p: Player) {
   if (g.scenario.training && ready("机捷") && g.drawPile.length+g.discardPile.length)out.push("机捷");
   if(g.scenario.training)activeTalents(g,p,out);
   if (own && ready("制衡")) out.push("制衡");
-  if (p.hand.length && others.length && ready("仁德")) out.push("仁德");
+  if (others.length && ready("仁德") && p.hand.some(id=>canGift(g,p.seat,id))) out.push("仁德");
   if (p.hand.length && others.length && ready("反间")) out.push("反间");
   if (p.hand.length && ready("青囊") && g.players.some(t => t.life === "alive" && t.hp < t.maxHp)) out.push("青囊");
   if (p.hand.length >= 2 && ready("结姻") && males.some(t => t.hp < t.maxHp)) out.push("结姻");
@@ -335,7 +365,7 @@ export function legalActions(g: Game): Action[] {
               (other === p && has(p,"空城") && p.hand.length === 1 && p.hand.includes(card))) continue;
             const strike=g.scenario.cards.find(c=>c.name==="杀");
             if (strike && allowedRange(g,g.players[target],other,strike,undefined,
-                measure(target, other.seat) <= attackRange(g,g.players[target]))) {
+                attackGap(g,g.players[target],other.seat,measure(target,other.seat)) <= attackRange(g,g.players[target]))) {
               list.push({ ...play, target, extra: [other.seat] });
             }
           }

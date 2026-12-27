@@ -1,3 +1,4 @@
+import { counterable } from "./ruleset/permissions.ts";
 import { printed } from "./abilities/filters.ts";
 import { seekAid } from "./abilities/awakening.ts";
 import { dealer } from "./abilities/invasion.ts";
@@ -132,7 +133,7 @@ export function resolveReply(g: Game, q: Response, reply: Reply | null) {
       }
       const chain = q.chain ?? [];
       const use: Use = { actor, card: reply.card, target: chain.at(-1)?.actor ?? q.use.actor, as: reply.as, materials: costs };
-      const seats = seatOrder(g, g.turn.seat).filter(s => s !== actor);
+      const seats = counterable(g,actor,use.target,def(g,use)) ? seatOrder(g, g.turn.seat).filter(s => s !== actor) : [];
       g.stack.push({ kind: "counter", use: q.use, cancelled: rule("toggle", Number(q.cancelled)) === 1, seats, chain: [...chain, use] });
       for (const point of useTimings.slice(2, 8).reverse()) g.stack.push({ kind: "time", point, use });
       for (const point of useTimings.slice(0, 2).reverse()) g.stack.push({ kind: "time", point, use });

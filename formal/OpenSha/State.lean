@@ -162,6 +162,7 @@ structure Frame where
   flags : List String
   callAllowed : Bool
   slashReply : Nat
+  aidedTarget : Nat
   followUps : List Nat
   transfers : List Routing.Move
   initialOrder : List Nat
@@ -304,6 +305,8 @@ def contextOK (s : Frame) : Prop :=
     ∃ i ∈ s.resolving, Conversions.recognizes s.receipts i "酒" = true) ∧
   (s.usage.pending = true ∨ s.usage.wine = true → s.usage.drank = true) ∧
   (s.slashReply = 0 ∨ ((s.slashReply = 1 ∨ s.slashReply = 2) ∧ s.demand = 2)) ∧
+  (if s.slashReply = 1 then s.aidedTarget < s.people.length ∧ s.aidedTarget ≠ s.owner
+    else s.aidedTarget = 0) ∧
   (∀ i ∈ s.followUps, i < s.count ∧ s.prompt = 2) ∧
   (s.keji = true → s.prompt = 2 ∧ s.actor = s.owner ∧ s.phase = 3 ∧ s.count = 2 ∧
     s.canSkip = true ∧ 0 < s.owed ∧ s.followUps = [] ∧ s.activeLife = 0 ∧ s.resolving = [])

@@ -61,7 +61,7 @@ theorem legal_slash {s : Frame} {e : Entry} (ok : accepts s e)
     ∃ p, s.people[s.actor]? = some p ∧
       1 ≤ e.action.targets.length ∧ e.action.targets.length ≤ 3 ∧
       (e.action.targets.length ≠ 1 → (halberd p e.action || s.book.any (·.point == "@selectTarget")) = true) ∧
-      (0 < s.usage.attacks → extended s p e.action.costs = true) := by
+      (0 < s.usage.attacks → extended s p e.action = true) := by
   obtain ⟨p,row,_,sh,_⟩ := play_legal ok play
   unfold shapeArgs at sh
   rw [slash] at sh
@@ -130,7 +130,7 @@ theorem paid_slash {s : Frame} {e : Entry} (safe : s.Safe) (ok : accepts s e)
   rw [own] at row
   have paid := slash_charged step.debited play slash row
   have run := step.usage
-  let m := if extended s p e.action.costs then 2 else 1
+  let m := if extended s p e.action then 2 else 1
   change e.next.modes = [m] at paid
   have strike : m = 1 ∨ m = 2 := by unfold m; split <;> simp
   by_cases allowed : Usage.permit.code.eval (Usage.args s.usage m 1) = 1

@@ -35,7 +35,8 @@ export function checkContest(g:Game) {
     c.leaders.length===(key==="stratagem"?1:plan.leaders.length) && new Set(c.leaders).size===c.leaders.length,"commanders");
   insist(natural(c.damage) && c.stage===(key==="surge"?Number(c.damage>=3)+Number(c.damage>=8):0) &&
     (key==="surge"?natural(c.bonus) && c.bonus>=1 && c.bonus<=4:c.bonus===0),"mission");
-  insist(c.rage.every(i=>natural(i) && i<=3) && c.tokens.every(natural) &&
+  const maximum=key==="stratagem" && g.rules.rules.some(r=>r.point==="@maxCharge")?255:3;
+  insist(c.rage.every(i=>natural(i) && i<=maximum) && c.tokens.every(natural) &&
     c.tokens.reduce((x,y)=>x+y,0)===(key==="race"?5:0),"counters");
   insist(natural(c.bonds) && c.bonds<=(key==="siege"?3:key==="pact"?1:0),"charges");
   insist(natural(c.lastDeployment) && c.lastDeployment<=g.turn.round,"deployment clock");

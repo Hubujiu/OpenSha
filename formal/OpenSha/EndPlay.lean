@@ -5,7 +5,7 @@ open Closing
 
 theorem keji_prompt {s : Frame} (h : s.Safe) (k : s.keji = true) :
     s.prompt = 2 ∧ s.canSkip = true ∧ 0 < s.owed := by
-  obtain ⟨q,_,_,_,can,n,_,_,_⟩ := h.context.2.2.2.2.2.2.2 k
+  obtain ⟨q,_,_,_,can,n,_,_,_⟩ := h.context.2.2.2.2.2.2.2.2 k
   exact ⟨q,can,n⟩
 
 theorem discard_count {s : Frame} (h : s.Safe) (d : s.prompt = 4) :

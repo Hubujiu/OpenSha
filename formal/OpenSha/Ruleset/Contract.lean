@@ -14,9 +14,10 @@ def timings : List String := Flow.phases ++ Flow.timings ++
    "置入判定区后","打出时","打出后","回复体力后","翻面后","横置变化后","体力流失后"]
 
 def gates : List String := ["@target","@canUse","@canPay","@canRespond","@canSave","@canRecast",
-  "@canCounter","@inRange","@targetInRange","@canGain","@canDiscard","@ignoredHand","@discardable"]
+  "@canCounter","@canReplace","@canGift","@counterable","@counterableJudge","@cardUsableTarget",
+  "@inRange","@targetInRange","@canGain","@canDiscard","@ignoredHand","@discardable"]
 def queries : List String := gates ++ ["@distance","@damage","@drawCount","@handLimit","@reach",
-  "@cardUsable","@selectTarget","@suit","@rank","@cardName","@nature","@aiOrder","@aiValue","@aiUseful"]
+  "@attackDistance","@maxCharge","@cardUsable","@selectTarget","@suit","@rank","@cardName","@nature","@aiOrder","@aiValue","@aiUseful"]
 
 def validName (s : String) := 0 < s.length && s.length ≤ 80
 

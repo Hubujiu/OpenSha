@@ -1,3 +1,5 @@
+import { canGift } from "../ruleset/permissions.ts";
+import { queryEvent,resolveQuery } from "../ruleset/core.ts";
 import type { DamageEffect, Game, Option, Player, Effect, Use } from "../model.ts";
 import type { Seat } from "../cards.ts";
 import type { ContestEffect } from "./types.ts";
@@ -45,9 +47,16 @@ export function openingDraw(g:Game) {
   return g.scenario.drawCount-Number(g.turn.number===1 && k!==undefined && planFor(k).slowStart);
 }
 
+/** The printed cap is three. A modifier applies once per gain, before
+ * committing the public counter. No recursive event can grow it. */
+function charge(g:Game,seat:Seat,n:number) {
+  const cap=resolveQuery(g,queryEvent("@maxCharge",seat,null,3),0,255);
+  const c=g.contest!;
+  c.rage[seat]=Math.min(cap,c.rage[seat]+n);
+}
 export function beginContestTurn(g:Game,p:Player) {
   const c=g.contest!, key=g.scenario.contest!, s=p.seat;
-  if(key==="stratagem") c.rage[s]=Math.min(3,c.rage[s]+1);
+  if(key==="stratagem")charge(g,s,1);
   if(planFor(key).hidden && !c.visible[s]) {
     c.visible[s]=true;
     p.concealed=false;
@@ -143,7 +152,7 @@ export function contestDamage(g:Game,p:Player,source:Seat|null,amount:number) {
       break;
     }
     case "stratagem":
-      c.rage[actor]=Math.min(3,c.rage[actor]+amount);
+      charge(g,actor,amount);
       if(attacker && source!==actor && c.rage[attacker.seat] && !c.visible[actor] && !c.intel[attacker.seat][actor])
         g.stack.push({kind:"recon",actor:attacker.seat,target:actor});
       break;
@@ -174,7 +183,7 @@ export function contestActions(g:Game,p:Player) {
   switch(g.scenario.contest) {
     case "stratagem":return ready("蓄锐") && g.turn.round>=2 && c.rage[actor]>0 ? ["蓄锐"] : [];
     case "allies":if(p.seat===g.first) return tradePartners(g,p).length ? ["强易"] : [];
-      return ready("协力") && p.hand.length>0 &&
+      return ready("协力") && p.hand.some(id=>canGift(g,actor,id)) &&
       g.players.some(t=>t!==p && t.team===p.team && t.life==="alive") ? ["协力"] : [];
     default:return [];
   }
@@ -331,7 +340,7 @@ export function contestEffect(g:Game,e:ContestEffect) {
       break;
     }
     case "supply":{
-      const options:Option[]=p.hand.map(card=>({label:g.scenario.cards[card].name,card,priority:1,
+      const options:Option[]=p.hand.filter(id=>canGift(g,actor,id)).map(card=>({label:g.scenario.cards[card].name,card,priority:1,
         steps:[{kind:"flag",name:"协力"},{kind:"logSkill",actor,name:"协力"},{kind:"gift",actor,target:e.target,cards:[card]}]}));
       pick(g,actor,"协力 · 交给"+nameOf(g,e.target),[...options,skip]);
       break;

@@ -7,6 +7,7 @@ import { rule } from "./vm.ts";
 
 type Person = Frame["people"][number];
 const skills = new Map<string,readonly string[]>(roster.map(h=>[h.name,h.skills]));
+const slots = new Map<string,string>(catalog.map(row=>[row[0],row[4]]));
 const tags = new Map<string,number>(catalog.map(row=>[row[0],row[6]]));
 const families=["基本","锦囊","延时","装备"] as const;
 const familyByName=new Map<string,typeof families[number]>(catalog.map(row=>[row[0],families[row[1]]]));
@@ -55,8 +56,26 @@ function quota(s:Frame,costs:number[]){
   const v=afterPayment(rulesView(s),s.owner,p.equipment.filter(i=>!costs.includes(i)).map(i=>catalog[i][0]));
   return decide(s.book,v,"@cardUsable",s.owner,null,{name:"杀",family:"基本"},base,0,65535);
 }
-export function extended(s:Frame,costs:number[]){
-  return unlimited(s.people[s.owner],costs) || s.book.some(r=>r.point==="@cardUsable") && quota(s,costs)>1;
+function ordinary(s:Frame,c:Command) {
+  if(s.book.some(r=>r.point==="@cardUsable"))return s.usage.attacks<quota(s,c.costs);
+  return s.usage.attacks===0 || unlimited(s.people[s.owner],c.costs);
+}
+function extraPermission(s:Frame,c:Command) {
+  if(!s.book.some(r=>r.point==="@cardUsableTarget"))return false;
+  const targets=c.kind===6 && s.slashReply===1?[s.aidedTarget]:c.targets;
+  if(!targets.length)return false;
+  const p=s.people[s.owner];
+  const v=afterPayment(rulesView(s),s.owner,p.equipment.filter(i=>!c.costs.includes(i)).map(i=>catalog[i][0]));
+  return targets.every(t=>decide(s.book,v,"@cardUsableTarget",s.owner,t,{name:effective(c),family:"基本"},0,0,1));
+}
+export function extended(s:Frame,c:Command){
+  return unlimited(s.people[s.owner],c.costs) || s.book.some(r=>r.point==="@cardUsable") && quota(s,c.costs)>1 ||
+    !ordinary(s,c) && extraPermission(s,c);
+}
+function replaceable(s:Frame,p:Person,c:Command) {
+  const slot=slots.get(effective(c));
+  return !slot || p.equipment.every(i=>catalog[i][4]!==slot ||
+    !!decide(s.book,rulesView(s),"@canReplace",s.actor,null,{name:catalog[i][0],family:"装备"},1,0,1));
 }
 function allows(s: Frame, c: Command, tag: number, a: number, t: number) {
   const p = s.people[a], q = s.people[t];
@@ -66,7 +85,7 @@ function allows(s: Frame, c: Command, tag: number, a: number, t: number) {
   const paid = a === s.actor ? c.costs : [];
   const mount = p.equipment.some(i=>catalog[i][4] === "offensive" && !paid.includes(i));
   const base = rule("distance", gap, seats.length-gap, +q.slots.includes("defensive"), +mount);
-  const modifiers=s.book.some(r=>r.point==="@distance" || r.point==="@reach") || rangeModified(s.book);
+  const modifiers=s.book.some(r=>r.point==="@distance" || r.point==="@reach" || r.point==="@attackDistance") || rangeModified(s.book);
   const v=modifiers ? afterPayment(rulesView(s),a,p.equipment.filter(i=>!paid.includes(i)).map(i=>catalog[i][0])) : null;
   const d=v?distanceQuery(s.book,v,a,t,base):base;
   const hand = q.hand.filter(i=>s.actor !== t || !c.costs.includes(i)).length;
@@ -76,7 +95,9 @@ function allows(s: Frame, c: Command, tag: number, a: number, t: number) {
   const range=v?statQuery(s.book,v,"@reach",a,weaponRange):weaponRange;
   const limited=tag===6 || tag===13, genius=has(p,"奇才");
   const name=a===s.actor?effective(c):"杀";
-  const normal=limited?genius || d<=1:d<=range;
+  const measured=tag===1 && v && s.book.some(r=>r.point==="@attackDistance")?
+    decide(s.book,v,"@attackDistance",a,t,{name:""},d,1,65535):d;
+  const normal=limited?genius || d<=1:measured<=range;
   const allowed=v ? inRange(s.book,v,a,t,{name,family:familyByName.get(name)},tag===1,normal) : normal;
   return !!rule("target",tag,+(a === t),hand,q.hand.length+q.equipment.length+q.delays.length,+q.slots.includes("weapon"),
     +(has(q,"空城") && !hand),+has(q,"谦逊"),+allowed,limited?2:d,allowed?Math.max(range,d):0,+dup);
@@ -105,8 +126,11 @@ export function validIntent(s: Frame, c: Command) {
       {name,family},{card:c.costs[0],materials:c.costs}))return false;
   }
   const k = cardTag(c);
+  if(c.kind===2 && s.book.some(r=>r.point==="@canReplace") && !replaceable(s,p,c))return false;
+  if(c.kind===6 && s.slashReply===1 && s.book.some(r=>r.point==="@canUse") &&
+      !decide(s.book,rulesView(s),"@canUse",s.owner,null,{name:effective(c),family:"基本"},1,0,1))return false;
   if((c.kind===2 && k===1 || c.kind===6 && s.slashReply===1) &&
-      s.book.some(r=>r.point==="@cardUsable") && s.usage.attacks>=quota(s,c.costs))return false;
+      !ordinary(s,c) && !extraPermission(s,c))return false;
   if (c.kind === 3) return true;
   if (c.kind === 6) return !!rule("reply",s.demand,k,s.actor,s.patient);
   const halberd = equipped(p) === "方天画戟" && p.hand.length === 1 && p.hand.includes(c.costs[0]);
@@ -116,7 +140,7 @@ export function validIntent(s: Frame, c: Command) {
     if(c.targets.length>decide(s.book,v,"@selectTarget",s.actor,null,{name:effective(c),family:"基本"},halberd?3:1,1,3))return false;
   }
   if (!rule("shape",k,c.targets.length,p.hp,p.cap,+s.usage.drank,s.usage.attacks,
-    +(k===1 && extended(s,c.costs)),+(halberd||more))) return false;
+    +(k===1 && extended(s,c)),+(halberd||more))) return false;
   if (k === 8) {
     const [a,t] = c.targets;
     return allows(s,c,k,s.actor,a) && allows(s,c,1,a,t);

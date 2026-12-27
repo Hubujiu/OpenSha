@@ -1,3 +1,4 @@
+import { canGift } from "./ruleset/permissions.ts";
 import { printed } from "./abilities/filters.ts";
 import { learned } from "./abilities/loadout.ts";
 import { drawCount } from "./ruleset/core.ts";
@@ -195,7 +196,7 @@ export function selectSkill(g: Game, e: Extract<Effect, { kind: "selectSkill" }>
   const seats = name === "制衡" || name === "苦肉" ? 0 : name === "离间" ? 2 : 1;
   if (!targets.length && cards.length < max) {
     for (const card of [...p.hand, ...any ? Object.values(p.equipment) : []]) {
-      if (cards.includes(card)) continue;
+      if (cards.includes(card) || name==="仁德" && !canGift(g,actor,card)) continue;
       options.push({ label: face(g, card), card, priority: cards.length >= min ? -1 : 1,
         steps: [{ ...e, cards: [...cards, card] }] });
     }

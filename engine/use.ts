@@ -1,4 +1,4 @@
-import { canTake } from "./ruleset/permissions.ts";
+import { canTake,counterable as allowsCounter } from "./ruleset/permissions.ts";
 import { fervor,indulge,seekAid } from "./abilities/awakening.ts";
 import { uponAttack,uponSelection } from "./abilities/control.ts";
 import { statusChange } from "./status.ts";
@@ -13,7 +13,7 @@ import { bow } from "./abilities/reactions.ts";
 import { heal } from "./damage.ts";
 import { useTimings } from "./model.ts";
 import type { Effect, Game, Option, Use } from "./model.ts";
-import { canDuel, slashBudget, seatOrder, distance, has, item, attackRange, publicName } from "./rules.ts";
+import { canDuel, extraSlash, slashBudget, seatOrder, distance, has, item, attackRange, publicName } from "./rules.ts";
 import { blocksRaid,openRaid } from "./abilities/invasion.ts";
 import { dispatch } from "./triggers.ts";
 import { listens,resolveQuery } from "./ruleset/core.ts";
@@ -45,8 +45,10 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   const physical = input.materials ?? [card];
   if (e.kind === "attack" && e.limited && g.turn.seat === actor) {
     const budget=slashBudget(g,p,physical[0]);
-    if(counted && !budget.unlimited && g.turn.attacks>=budget.limit)throw Error("Attack quota exhausted");
-    const bonus = spend(g,!counted ? "forced" : budget.extended ? "unlimited" : "attack");
+    const over=counted && !budget.unlimited && g.turn.attacks>=budget.limit;
+    if(over && (input.target==null || ![input.target,...input.extra??[]].every(t=>
+        extraSlash(g,p,def(g,input),t,physical[0]))))throw Error("Attack quota exhausted");
+    const bonus = spend(g,!counted ? "forced" : over || budget.extended ? "unlimited" : "attack");
     if (bonus) u.bonus = (u.bonus??0)+bonus;
     if(g.scenario.contest==="siege" && g.turn.round>=3 && g.turn.attacks===1 && counted)
       u.bonus=(u.bonus??0)+1;
@@ -152,7 +154,7 @@ export function validateTarget(g: Game, use: Use) {
     emit(g, { type: "immune", actor: t.seat, card, as: use.as });
     return;
   }
-  if (counterable || use.judging) {
+  if ((counterable || use.judging) && allowsCounter(g,actor,target,def(g,use),use.judging)) {
     const seats = seatOrder(g, g.turn.seat).filter(s => g.scenario.identity || g.contest || s !== actor);
     g.stack.push({ kind: "counter", use, cancelled: false, seats });
   } else g.stack.push({ kind: "perform", use });

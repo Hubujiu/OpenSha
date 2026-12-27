@@ -85,6 +85,7 @@ run_cmd do
 #print axioms OpenSha.Kernel.discard_not_protected
 #print axioms OpenSha.Kernel.can_finish_discard
 #print axioms OpenSha.Intent.no_alias_equipment
+#print axioms OpenSha.Intent.extra_all_targets
 #print axioms OpenSha.Intent.ordinary_quota
 #print axioms OpenSha.Kernel.slash_bounds
 #print axioms OpenSha.Intent.standard_reach

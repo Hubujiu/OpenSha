@@ -12,7 +12,7 @@ import {source} from "./skill-interfaces.mjs";
 import {ruleGates} from "../engine/generated.ts";
 const gates=new Set(ruleGates);
 const limits=point=>point==="@cardName"?[0,21]:point==="@nature"?[0,2]:
-  point?.startsWith("@ai")?[0,255]:gates.has(point)?[0,1]:point==="@suit"?[0,3]:point==="@rank"?[1,13]:
+  point==="@maxCharge" || point?.startsWith("@ai")?[0,255]:gates.has(point)?[0,1]:point==="@suit"?[0,3]:point==="@rank"?[1,13]:
   point==="@selectTarget"?[1,3]:point==="@cardUsable"?[0,65535]:[1,65535];
 
 const timing=new Map(Object.entries({
@@ -29,6 +29,10 @@ const timing=new Map(Object.entries({
 }));
 const queries=new Map(Object.entries({
   globalFrom:["@distance","actor"],globalTo:["@distance","target"],
+  attackFrom:["@attackDistance","actor"],attackTo:["@attackDistance","target"],
+  maxCharge:["@maxCharge","actor"],canBeReplaced:["@canReplace","actor"],cardGiftable:["@canGift","actor"],
+  wuxieEnabled:["@counterable","actor"],wuxieJudgeEnabled:["@counterableJudge","target"],
+  cardUsableTarget:["@cardUsableTarget","actor"],
   attackRangeBase:["@reach","actor"],attackRange:["@reach","actor"],attackRangeFinal:["@reach","actor"],
   maxHandcardBase:["@handLimit","actor"],maxHandcard:["@handLimit","actor"],
   targetEnabled:["@target","target"],playerEnabled:["@target","actor"],

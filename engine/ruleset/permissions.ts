@@ -1,7 +1,7 @@
 import { aliases } from "../generated.ts";
 import type { Game } from "../model.ts";
 import type { Library, Query, View } from "./language.ts";
-import { listens, modify, snapshot } from "./core.ts";
+import { listens, modify, snapshot, resolveQuery } from "./core.ts";
 
 export type Face={name:string;family?:string};
 type Payment={card:number;materials?:readonly number[]};
@@ -36,6 +36,21 @@ export function permissions(g:Game,actor:number){
 export function hasPolicy(book:Library) {
   return listens(book,"@canUse") || listens(book,"@canPay") || listens(book,"@canRespond") ||
     listens(book,"@canSave") || listens(book,"@canCounter") || listens(book,"@canRecast");
+}
+
+/** Restrictions on a single owner's public ability or chosen face.
+ * No hidden cards belonging to another player are inspected. */
+export function allowed(g:Game,actor:number,point:"@canUse"|"@canGift"|"@canReplace",card:Face) {
+  const book=g.rules.rules;
+  return !listens(book,point) || !!decide(book,snapshot(g),point,actor,null,card,1,0,1);
+}
+export function canGift(g:Game,actor:number,id:number){
+  return allowed(g,actor,"@canGift",g.scenario.cards[id]);
+}
+export function counterable(g:Game,actor:number,target:number|null,c:Face,judging=false) {
+  const point=judging?"@counterableJudge":"@counterable";
+  return !listens(g.rules.rules,point) || !!resolveQuery(g,{point,actor,target,name:c.name,
+    family:c.family??"",amount:1,card:null},0,1);
 }
 
 export function aliasOf(book:Library,v:View,actor:number,card:Face):string {
