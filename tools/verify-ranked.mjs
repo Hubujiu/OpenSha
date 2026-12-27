@@ -31,6 +31,7 @@ const sha=bytes=>createHash("sha256").update(bytes).digest("hex");
 const stateHash=g=>sha(JSON.stringify(g));
 
 const s12Runs=new Map([
+  ["msgs-1065-classic",{seed:37,decide:g=>decideH4(g,"msgs-1065-classic",0),extraSeeds:[22]}],
   ["msgs-2048-classic",{seed:0,decide:g=>decideH4(g,"msgs-2048-classic",0),extraSeeds:[20]}],
   ["msgs-3998-classic",{seed:0,decide:g=>decideThird(g,"msgs-3998-classic",0),extraSeeds:[4]}],
   ["msgs-3807-classic",{seed:17,decide:caiDecision}],
@@ -302,6 +303,14 @@ export function verifyRanked(runner,work){
       reject(i,"retained boost",r=>r.moves[j+2].next.pilot.boost=true);
       reject(i,"missing ban",r=>r.moves.find(e=>e.next.pilot.banned.length).next.pilot.banned=[]);
       continue;
+    }
+    if(key==="msgs-1065-classic"){
+      const cost=r.moves.findIndex(e=>e.next.pilot.tag==="h4Assault");
+      assert.ok(cost>=4);
+      reject(i,"Dian Wei wrong cost choice",r=>r.moves[cost+1].action.choice=0);
+      reject(i,"Dian Wei decline paid assault",r=>r.moves[cost+1].action.choice=2);
+      reject(i,"Dian Wei missing per-target lock",r=>r.moves[cost+1].next.flags=[]);
+      reject(i,"Dian Wei wrong target lock",r=>r.moves[cost+1].next.flags=["msgs-1065-classic/sk-4656-1"]);
     }
     if(key==="msgs-2048-classic"){
       const envy=r.moves.findIndex(e=>e.next.pilot.tag==="h4Envy");
