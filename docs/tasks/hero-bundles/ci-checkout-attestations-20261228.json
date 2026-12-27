@@ -1,6 +1,6 @@
 {
   "schema": "opensha-ci-checkout-tree-attestations/1",
-  "checkedAt": "2026-12-28T06:51:00+08:00",
+  "checkedAt": "2026-12-28T06:58:00+08:00",
   "method": "Actual GitHub Actions checkout logs read by job ID, each exact tested synthetic merge commit and PR head fetched using Git data commit GET, compare tree SHA; no actual main merge. The result pertains to the tested exact source tree and stated job only; no whole-hero approvals, media rights or live dispatch.",
   "receipts": [
     {
@@ -542,6 +542,18 @@
       "job": 161362653847,
       "conclusion": "success",
       "scope": "867/867 code66.7s proof365.7s art1.5s; isolated printed standard Cao Cao non-lord Hujia grant, real complete 3 matches 664 moves, 13 typed negatives, 5 scope/4 decoder; no whole SP Jia Xu or Shanli approval"
+    },
+    {
+      "pr": "132",
+      "head": "86e7c045e9b01782960a91e29bbc5531b8600cb3",
+      "checkout": "a634b391c49c0c4fc6d78e62b4a1f5f89cd5fbce",
+      "headTree": "cb1a1278212b301d58b73b06789e02f534116ccd",
+      "checkoutTree": "cb1a1278212b301d58b73b06789e02f534116ccd",
+      "equal": true,
+      "run": 52183180211,
+      "job": 161365229051,
+      "conclusion": "success",
+      "scope": "869/869 code87.2s proof442.7s art1.6s; public skill speech event de-dup mock host, 6 actual event branches, no actual audio playback, rights or roster/whole-hero approval"
     }
   ]
 }
