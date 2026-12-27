@@ -98,3 +98,16 @@ node tools/art/atlas/split.mjs ../review/studio-review/msgs-2865-classic.png ../
 - `face`、`clothes`、`pose`、`props`、`camera`、`scene` 逐项写下相貌体态、冠服、姿势、器物握持、取景裁切、背景光向与原画的异同。
 - `review` 和 `layerReview` 分列选稿与分层问题。`imageStatus` 和 `layerStatus` 分别填写“待复核”或“需修改”。任何一项需改，列表都标为待修。人工验收和权利核验仍需单独进行。
 - 有记录时，展开逐图记录下的“独立复核”查看。缺少独立意见的旧目录可以照常浏览。
+
+## 可选显式前景层与卡位证据（私人评审）
+
+需要独立检查桌角、扶手、车轮、龙尾等前景遮挡时，可用三值标注替代两值标注。两层原位分割仍保持兼容。以**同一选稿、同画布坐标**手工标注 8 位单通道灰度 PNG：0 纸底、127 人物、255 独立前景。没有独立前景时沿用两层，不用空文件凑三层。此流程只复制选稿已经可见的像素，既不补全遮挡部分，也不自动识别物体。层序固定 paper → figure → foreground；不允许前景置于人物之前。因为各层像素互补，改变层序并不能由视觉差异识别，工具以协议拒绝乱序。前景角色归属必须由审查者目检。
+
+```sh
+node tools/art/atlas/foreground.mjs split 选稿.png 三值蒙版.png 新的split3目录
+node tools/art/atlas/foreground.mjs audit 选稿.png split3目录 新的私人诊断目录
+```
+
+第一条保存 mask、paper、figure、foreground、card-master、card-composite、card-diff PNG 和 evidence.json，失败不覆盖原稿。诊断将现有三层按固定顺序实际叠放，检验非零 Alpha 重叠（同坐标重复像素）、遗漏、多余、RGBA 与蒙版归属不符；非同坐标重复语义物体无法由算法断定。诊断出现差异时另存报告并非零退出。三张卡位图实际是 112×160 RGBA PNG，采用同一次 Sharp contain 采样规则；红色标识卡位像素差异，透明表示可见像素一致，非目标设备截图。全尺寸选稿留白目标仍为3%；人物/纸底/前景独立四边余量、触边单列，不能直接当成母稿不合格。内容、姿态、前景属于谁、实际游戏内渲染及授权均另审；仅保留私人文件，不将原画、选稿、蒙版或证据图上传仓库。
+
+在 `studio-review/layers/<版本键>/split3/` 生成后，最后编辑 `review.json`：沿用两层原位记录的身份、来源和选稿摘要，方法设为 `rgba-partition-v2`、`basis: selection-only`、`order: ["paper","figure","foreground"]`，再填 `foreground_sha256`、`foreground` 内容描述，全部 SHA256 取 evidence.json 的 sha256 对应字段，状况只能填待复核或需修改。若存在已提交的 `split/review.json`，先将旧版原位分层完整移到本地存档目录，禁止同一选稿同时提交两种契约。重建对照册会重新验算证据、哈希及卡位图；在拆看图层中切换前景和卡位差异。独立检查记录另须绑定 `foreground_sha256`。正负测试仅使用原创几何夹具。
