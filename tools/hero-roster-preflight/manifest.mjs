@@ -34,7 +34,7 @@ function comments(text){assert.ok(typeof text==="string"&&text.length<=1000&&tex
 export function parseManifest(raw,trustedSha){
  matches(trustedSha,digest,"independently trusted manifest SHA256");
  assert.equal(hash(raw),trustedSha,"manifest bytes do not match trusted SHA256");
- const m=JSON.parse(raw.toString("utf8"));exact(m,["schema","scope","baseline","candidate","append","fixtureComment",...(Object.hasOwn(m,"statusExtension")?["statusExtension"]:[]),...(Object.hasOwn(m,"registryImportPlacement")?["registryImportPlacement"]:[]),...(Object.hasOwn(m,"conversionEvidence")?["conversionEvidence"]:[])],"manifest");
+ const m=JSON.parse(raw.toString("utf8"));exact(m,["schema","scope","baseline","candidate","append","fixtureComment",...(Object.hasOwn(m,"statusExtension")?["statusExtension"]:[]),...(Object.hasOwn(m,"registryImportPlacement")?["registryImportPlacement"]:[]),...(Object.hasOwn(m,"conversionEvidence")?["conversionEvidence"]:[]),...(Object.hasOwn(m,"yangEvidence")?["yangEvidence"]:[])],"manifest");
  assert.equal(m.schema,"opensha-roster-scope/1");matches(m.scope,/^[a-z0-9-]{1,80}$/,"scope");
  const b=exact(m.baseline,["commit","tree","rows","rosterSha256","active","profiles"],"baseline");
  const t=exact(m.candidate,["commit","tree"],"candidate");
@@ -69,6 +69,8 @@ export function parseManifest(raw,trustedSha){
      assert.equal(b.rows,47);assert.deepEqual(m.append.map(a=>a.row.name),["msgs-1532-classic"],"reviewed exact scope file-start");
    }else if(m.scope==="i48-chen"){
      assert.equal(b.rows,48);assert.deepEqual(m.append.map(a=>a.row.name),["msgs-3338-classic"],"reviewed exact scope file-start");
+   }else if(m.scope==="i49-yang"){
+     assert.equal(b.rows,49);assert.deepEqual(m.append.map(a=>a.row.name),["msgs-3664-classic"],"reviewed exact Yang file-start");
    }else assert.fail("reviewed scope only");
  }
  const xiaScope=m.append.some(a=>a.row.name==="msgs-14396-classic"),manScope=m.append.some(a=>a.row.name==="msgs-3300-classic"),sunScope=m.append.some(a=>a.row.name==="msgs-1532-classic"),chenScope=m.append.some(a=>a.row.name==="msgs-3338-classic");
@@ -83,6 +85,13 @@ export function parseManifest(raw,trustedSha){
    for(const e of m.conversionEvidence){exact(e,["path","blob"],"conversion evidence");matches(e.blob,oid,"conversion evidence blob");}
    assert.deepEqual(m.conversionEvidence.map(e=>e.path),["engine/kernel.ts","engine/game.ts","formal/OpenSha/Kernel.lean","formal/OpenSha/Extension.lean","formal/OpenSha/State.lean","engine/abilities/h4b-han.ts","engine/abilities/msgs-2731.ts","formal/OpenSha/Msgs2731.lean","tests/msgs-2731.test.ts","tools/verify-h4b-han.mjs","tools/verify.mjs"],"explicit conversion evidence paths");
  }else assert.ok(!Object.hasOwn(m,"conversionEvidence"),"Han only conversion evidence scope");
+ if(m.scope==="i49-yang"){
+   assert.ok(!Object.hasOwn(m,"statusExtension")&&m.registryImportPlacement==="file-start"&&Object.hasOwn(m,"yangEvidence"),"Yang requires explicit specialist source evidence without new status codes");
+   assert.equal(b.rows,49);assert.ok(b.active.includes("msgs-3338-classic")&&b.active.includes("msgs-1532-classic"));
+   assert.ok(Array.isArray(m.yangEvidence));
+   for(const e of m.yangEvidence){exact(e,["path","blob"],"Yang evidence");matches(e.blob,oid,"Yang evidence blob");}
+   assert.deepEqual(m.yangEvidence.map(e=>e.path),["engine/abilities/h2-yang-binding.ts","engine/abilities/h2-yang-borrow.ts","engine/abilities/h2-yang-compare.ts","engine/abilities/pilot-contract.ts","engine/abilities/private-compare-check.ts","engine/abilities/private-compare.ts","engine/abilities/yang-borrow-check.ts","engine/cards.ts","engine/damage.ts","engine/effects.ts","engine/game.ts","engine/generated.ts","engine/intent.ts","engine/kernel.ts","engine/model.ts","engine/movement.ts","engine/rules.ts","engine/skills.ts","formal/Main.lean","formal/OpenSha/Intent.lean","formal/OpenSha/Kernel.lean","formal/OpenSha/PrivateCompare.lean","formal/OpenSha/Roster.lean","formal/OpenSha/State.lean","formal/OpenSha/YangBorrow.lean","standard/hero-pilot.ts","tests/pilot-roster-contract.ts","tests/qingjian-migration.test.ts","tools/compare-preflight/compare.mjs","tools/compare-preflight/legacy49-wire.mjs","tools/compare-preflight/probe.mjs","tools/compare-preflight/real-action.mjs","tools/compare-preflight/real-borrow.mjs","tools/verify-h2-yang.mjs","tools/verify.mjs"],"explicit Yang specialist evidence");
+ } else assert.ok(!Object.hasOwn(m,"yangEvidence"),"Yang only specialist evidence scope");
  if(Object.hasOwn(m,"statusExtension")){
   const s=exact(m.statusExtension,chenScope?["prior","added","evidence","fulfilled"]:sunScope?["prior","added","evidence","reserved"]:["prior","added","evidence"],"status extension");
   assert.equal([xiaScope,manScope,sunScope,chenScope].filter(Boolean).length,1,"status shape must be exactly one reviewed extension");
@@ -225,6 +234,26 @@ export function checkManifest(raw,sha,readBaseline,readCandidate){
      for(const n of ["supplyCard:supply===undefined?0:supply+1","supplyTargets:supply!==undefined","hanSupplies:g.hanSupplies??[]","requireRule(supplyTargetsMatch(before,next,c)","receiptsAfter(before,c,next.transfers)","louPending:g.lou14393??[]","louSpent:g.players.some"])assert.ok(h.includes(n),n);
    }catch(e){fail("han-specialist-conversion",String(e.message));}
    report.conversionEvidence=m.conversionEvidence;
+ }
+ if(m.scope==="i49-yang"){
+   const fail=(path,detail)=>report.errors.push({code:"yang-specialist-evidence-mismatch",path,detail});
+   for(const e of m.yangEvidence){try{assert.equal(blob(readCandidate(e.path)),e.blob);}catch(x){fail(e.path,String(x.message));}}
+   const retained=["engine/status.ts","formal/OpenSha/Status.lean","formal/OpenSha/Extension.lean","engine/abilities/chen-judge-check.ts","engine/abilities/chen-judge-ledger.ts","engine/abilities/h4b-chen.ts","formal/OpenSha/Chen.lean","tools/verify-h4b-chen.mjs","tools/verify-h4c-sun-liu.mjs","tools/verify-h4b-han.mjs","tools/verify-lou.mjs","tools/verify-h4a-man.mjs","tools/verify-h4b-xia.mjs","tools/verify-h4b-ren.mjs"];
+   for(const path of retained){try{assert.equal(readCandidate(path),readBaseline(path),"old role/status proof unchanged");}catch(e){fail(path,String(e.message));}}
+   try{
+     const stat=readCandidate("engine/status.ts");assert.ok(stat.includes("const code = {chain:0, release:1, faceUp:2, absorb:3, jushou:4, xiaFlip:5, xiaRestore:6, manFlip:7, chenFlip:8, sunLiuFlip:9} as const;"),"exact old0-9 codes");
+     const k=readCandidate("formal/OpenSha/Kernel.lean"),old=readBaseline("formal/OpenSha/Kernel.lean"),suffix=" ∧ PrivateCompare.accepts s e.next e.action = true ∧ YangBorrow.accepts s e.next e.action = true";
+     assert.equal(k.split(suffix).length,3,"both independent proof conjuncts present");
+     assert.equal(k.replace("import OpenSha.PrivateCompare\n","").replace("import OpenSha.YangBorrow\n","").replaceAll(suffix,""),old,"old kernel proof predicates exactly preserved");
+     const v=readBaseline("tools/verify.mjs"),line=v.match(/^for\(const driver of (\[.*\])\)$/m);assert.ok(line);assert.equal(readCandidate("tools/verify.mjs"),v.replace(line[0],"for(const driver of "+JSON.stringify([...JSON.parse(line[1]),"h2-yang"])+")"),"mandatory prior drivers exactly preserved");
+     const driver=readCandidate("tools/verify-h2-yang.mjs");
+     for(const needle of ['run("tools/compare-preflight/probe.mjs");','run("tools/compare-preflight/real-action.mjs");','run("tools/compare-preflight/real-borrow.mjs");','run("tools/compare-preflight/real-borrow.mjs","--seed2");','run("tools/compare-preflight/real-borrow.mjs","--seed12");','run("tools/compare-preflight/real-borrow.mjs","--seed-lightning");','run("tools/compare-preflight/legacy49-wire.mjs");'])assert.ok(driver.includes(needle),needle);
+     const main=readCandidate("formal/Main.lean");
+     for(const needle of ['unless counts.all (· == 0) do throw "mixed or partial Yang wire fields"','legacy Yang wire cannot contain Yang prompt','legacy Yang wire cannot contain Yang','let frames := #[initial] ++ later','let counts ← frames.mapM wireCount'])assert.ok(main.includes(needle),needle);
+     const ts=readCandidate("engine/abilities/yang-borrow-check.ts");
+     for(const needle of ["q.yangClosed","q.yangOpen","q.yangEquipment","s.people.some(p=>p.general===version)","exit.dst===trash&&(t.people[x.actor].life===2||t.result!==0)","Math.imul(1664525,p.yangRng)+1013904223"])assert.ok(ts.includes(needle),needle);
+   }catch(e){fail("yang-specialist",String(e.message));}
+   report.yangEvidence=m.yangEvidence;report.retainedYangOldPaths=retained;
  }
  report.passed=report.errors.length===0;
  return report;
