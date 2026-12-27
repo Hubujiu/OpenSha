@@ -23,7 +23,12 @@ export function main(argv=[]){
   const planRaw=run("tools/hero-dispatch/index.mjs",["--root",root,"--coord-ref",pins.coord,"--handoff-ref",pins.handoff,"--gate-ref",pins.gate,"--gate-root",root,"--occupancy",join(root,"tools/hero-dispatch/occupancy-20261227-2311.json"),"--replay-snapshot","--simulate"]);
   assert.equal(sha(planRaw),"e92bbfc61123bde4a1ba81ae21ebbe4fca4444fba336af0803de087c6bf23b8d");
   const executor=executorSmoke(root,tmp,planRaw);
-  const manifest=join(root,"tools/hero-production-handoff/h4b-03.json"),handoffRaw=run("tools/hero-production-handoff/index.mjs",["--root",root,"--manifest",manifest]),handoff=JSON.parse(handoffRaw);
+  // Old stage-two proof always executes the exact old standalone reader bytes,
+  // even if a later compatible integration imports new discovery components.
+  const pinnedReader=join(tmp,"handoff-e52.mjs"),pinned=(path)=>execFileSync("git",["-C",root,"show",handoffRef+":"+path]);
+  writeFileSync(pinnedReader,pinned("tools/hero-production-handoff/index.mjs"));
+  const manifest=join(root,"tools/hero-production-handoff/h4b-03.json");assert.ok(readFileSync(manifest).equals(pinned("tools/hero-production-handoff/h4b-03.json")));
+  const handoffRaw=run(pinnedReader,["--root",root,"--manifest",manifest]),handoff=JSON.parse(handoffRaw);
   assert.equal(handoff.schema,"opensha-hero-production-handoff/1");assert.equal(handoff.productionCommit,sourceProduction);assert.equal(handoff.formalComplete,0);assert.equal(handoff.rows.length,3);
   assert.ok(handoff.rows.every(r=>r.accepted===false&&r.disposition.includes("producer-candidate")));
   const distinct=handoff.rows.map(r=>({versionKey:r.versionKey,evidenceKind:r.replay.kind,matches:r.replay.matches??null,moves:r.replay.moves??null,accepted:r.accepted,followup:r.followup?.fullRecheckRequired??false}));

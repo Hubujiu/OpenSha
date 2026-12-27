@@ -1,0 +1,181 @@
+{
+  "schema": "opensha-production-latest-readonly/1",
+  "priorStage2": {
+    "commit": "9cbc0516533fd1df0d98485d14299376e10ac1cf",
+    "outputSha256": "607e5716f43c77706e32d3225129106fa9e8b8691b9a0b4c2e8fc591033c1070",
+    "preserved": true
+  },
+  "coord": {
+    "old": "09523af7da093e94d98c7906faf096faf236aa09",
+    "new": "1e7232d5b5b0aca2638434ebf04288ca5f8de5e5",
+    "queues": [
+      {
+        "path": "docs/tasks/hero-bundles/next-resume/20261228-preflight.json",
+        "oldSha": "edfe5b75a14a0ac5a3f3a148514dc9c58f9b57e06db70dcdfda5046e0815d8f2",
+        "newSha": "e2cfbf4fe54521da3b4e68ade5d0b6fbe4a141ad0286d4c97c38499313573311",
+        "alternatePublicSourceChecksAdded": 1,
+        "sourceSummaryAdded": 1
+      },
+      {
+        "path": "docs/tasks/hero-bundles/next-resume/20261228-preflight-batch02.json",
+        "oldSha": "bd5f9cf63a14dfa0c937aec5ae866729fac8bed04fb495abf8b7f620db59b25d",
+        "newSha": "edb1002a9111b9d818de22b8bda36746686c3e9b1b5504683062acfea758584b",
+        "alternatePublicSourceChecksAdded": 3,
+        "sourceSummaryAdded": 1
+      },
+      {
+        "path": "docs/tasks/hero-bundles/next-resume/20261228-preflight-batch03.json",
+        "oldSha": "f808edf1acb0661f72e38d93e6c78879e288a3aa003d856f78b10b755879316a",
+        "newSha": "7690bf5298c1df63d67be8aedb242e28067b63605cf6bdb3d6f4d40485948fc4",
+        "alternatePublicSourceChecksAdded": 9,
+        "sourceSummaryAdded": 1
+      }
+    ],
+    "rosterUnchanged": true,
+    "priorAdmission": "blocked historical snapshot only",
+    "newActualAdmission": "not-queried",
+    "counts": {
+      "listed": 60,
+      "candidates": 47,
+      "selected": 9,
+      "selectedVersions": 15,
+      "dispatchable": 0,
+      "deferred": 38,
+      "rejected": 13,
+      "formalAcceptance": 0
+    },
+    "scopes": [
+      {
+        "unitKey": "msgs-3397",
+        "stableTaskId": "787b9dfb38dfb349ee0dbc1f79403b9f0d5259c35e3f2143215a1c06bec9ab17",
+        "oldClaimId": "a1314c7c293c339fb8f0818b",
+        "newClaimId": "f6299e338c137835091eabd7"
+      },
+      {
+        "unitKey": "msgs-2890",
+        "stableTaskId": "59c27eed7c0bb1068956b9fff2d36320a9d00ea7257a558830f87d99ee23c646",
+        "oldClaimId": "752ce0451aae769d4c7ef280",
+        "newClaimId": "f1cc26d8e9f3085aad073516"
+      },
+      {
+        "unitKey": "msgs-2584",
+        "stableTaskId": "a680072a985517449e85a00c5388d2a9143db5bd929979b219e01b2d44df6b28",
+        "oldClaimId": "a104b03b937c40cff71a3543",
+        "newClaimId": "e5aa15024c8cba7c18bba094"
+      },
+      {
+        "unitKey": "msgs-236",
+        "stableTaskId": "8c92b68e3c20dcee82df1ee5e304084c733eed2c34b642eeee133d20ff48eddf",
+        "oldClaimId": "b2bce58fb317e8dabab92932",
+        "newClaimId": "00dc629a15332fc422b760dd"
+      },
+      {
+        "unitKey": "msgs-1753",
+        "stableTaskId": "4c60206d8293e172398dd779f2cf1d6f78566314a8932b5029bd712f503e1685",
+        "oldClaimId": "11fddfd00c022a327837ed6b",
+        "newClaimId": "0e2fbe7864d01ae4e74b7c59"
+      },
+      {
+        "unitKey": "msgs-1462",
+        "stableTaskId": "1afe5941eb23053587c5136bff739b123e3259d817555a7c1336a15ce4e6b214",
+        "oldClaimId": "d36288ab76e1132939993eef",
+        "newClaimId": "96e7d3e1693377e1a667e57e"
+      },
+      {
+        "unitKey": "msgs-2224",
+        "stableTaskId": "d5a3b5cc837e2f782b04634d8c413754172f9515f44b23c6ade699cdddb731f6",
+        "oldClaimId": "5d82ed0e85645df5f2e51f4f",
+        "newClaimId": "ecaebf188586312ff9408358"
+      },
+      {
+        "unitKey": "msgs-1983",
+        "stableTaskId": "8bc239ec965883e3b5dbe87d226f42400de5f94d13cd60e0345552219fc35ff5",
+        "oldClaimId": "7939e5771ae3b20b9987d6fa",
+        "newClaimId": "61d607c69eefd5641bbe6d1e"
+      },
+      {
+        "unitKey": "msgs-2217",
+        "stableTaskId": "d6ac61dce8efb54f1d690020d01cf2716de123d9a2e86e8e1764efb75187d7d6",
+        "oldClaimId": "f3bf837952359b4956b11b51",
+        "newClaimId": "0a03cde14efeae263d74e8aa"
+      }
+    ]
+  },
+  "handoff": {
+    "source": "888bbedfd7ab42688a16aceb40cdf5e63a6edca8",
+    "oldH4B": {
+      "sha256": "c0a5b8b207eb2314e80494e9fbdf025bfa6e05d0cca53b6e14bfaaf6bdfe82c7",
+      "formalComplete": 0,
+      "rows": [
+        {
+          "versionKey": "msgs-12405-classic",
+          "kind": "producer-report-only",
+          "accepted": false
+        },
+        {
+          "versionKey": "msgs-14396-classic",
+          "kind": "producer-reported-real-replay-summary",
+          "accepted": false
+        },
+        {
+          "versionKey": "msgs-4647-classic",
+          "kind": "producer-reported-real-replay-summary",
+          "accepted": false
+        }
+      ]
+    },
+    "patches61": {
+      "sha256": "2e8234c930826705ce775ce84aa2931dc44f5e2a3e594c7f5a06f54b3ccc95e8",
+      "rows": [
+        {
+          "versionKey": "msgs-1990-classic",
+          "name": "曹仁",
+          "disposition": "isolated-producer-candidate; migrate and rerun on exact I target",
+          "accepted": false,
+          "reportedEvidence": [
+            "  16提示/0 origin/0跳过；合计616步，均主忠终局，保存恢复一致。",
+            "- 隔离集成 code lane 789/789 NSH、typecheck、181初始+5获得技能 ID、",
+            "  现有音频清单和三个 Node CLI suites，58.6s PASS。全量 proof lane 202.7s PASS：17664 Lean/host VM 矢量，25完整局/5356步，30竞赛/8609步，48实验/8947步，4259目标/116978步，篡改负控通过；已有29版 pilot replay 和2个真实公开语音路由回归通过，另以上述独立曹仁两局覆盖第30版。"
+          ]
+        },
+        {
+          "versionKey": "msgs-2475-classic",
+          "name": "曹纯",
+          "disposition": "isolated-producer-candidate; migrate and rerun on exact I target",
+          "accepted": false,
+          "reportedEvidence": [
+            "共1433步 Lean 完整接受，0/1/2/3四档实际支付，五个远距合法用牌在移除范围标记的对照中均不可用；",
+            "全量 `node tools/ci.mjs code proof` 在隔离候选通过：code 66.0s（789/789 NSH、严格类型、181+5技能ID、音频清单、3 CLI suites）；proof 256.0s（17664 VM 矢量、25完整局/5356步、30竞赛/8609步、48实验/8947步、4259选择/116978步、既有29版 pilot replay 和2个公开语音路由测试及篡改负控）。没有外取音画，新分支没有合格录音或实际播放，官方真实版本资格仍未知。"
+          ]
+        },
+        {
+          "versionKey": "msgs-2611-classic",
+          "name": "郝昭",
+          "disposition": "hold-source-unverified; isolated experimental candidate only",
+          "accepted": false,
+          "reportedEvidence": [
+            "上述1190步，四局主忠终局，Lean全接受。拒绝局16次实际提示但0订单、0公开技能 origin。",
+            "全量 `node tools/ci.mjs code proof` 隔离候选已通过：code 94.5s（789/789 NSH、严格类型、181+5技能ID、音频清单、3 CLI suites）；proof 257.5s（17664 VM 矢量、25完整局/5356步、30竞赛/8609步、48实验/8947步、4259选择/116978步、既有29版 pilot replay、2个真实公开语音路由和篡改负控）。五局共1424实际步数；轨迹SHA256（私有完整轨迹不上传）："
+          ]
+        }
+      ],
+      "pending": []
+    },
+    "slice68": {
+      "sha256": "239465c34919afc3dadeccc4461d0eeaa09b3ff0c15c132a7e9ff71a205733ea",
+      "versionKey": "msgs-13676-classic",
+      "moves": 727,
+      "matches": 4,
+      "negativeCases": 7,
+      "accepted": false,
+      "scope": "skill slice only"
+    },
+    "producerOutputsDeniedByRework": true
+  },
+  "service": {
+    "actualAdmission": "not-queried",
+    "actualSends": 0,
+    "actualWrites": 0,
+    "formalComplete": 0
+  }
+}
