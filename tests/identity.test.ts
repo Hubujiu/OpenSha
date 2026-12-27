@@ -294,16 +294,22 @@ test("instigation cannot open a branch with no legal second target", () => {
   expect(g.turn.flags).toContain("离间");
 });
 
-test("real identity replay across draft and response boundaries", () => {
+test("real identity replay across draft and response boundaries", async () => {
+  // NSH limits each synchronous JS call to two seconds. Let the host
+  // run between batches and give the complete replay its own turn.
+  const yieldToHost = () => new Promise<void>(resolve => setTimeout(resolve, 0));
   const config = identity(8, true);
   let m = newMatch(config, 76);
   while (m.state.prompt && m.state.revision < 1500) {
     checkState(m.state);
     const v = perspective(m.state, m.state.prompt.actor);
     m = submit(m, chooseBotAction(v));
+    if (m.state.revision % 128 === 0) await yieldToHost();
   }
   expect(m.state.result).not.toBeNull();
-  expect(restore(config, encode(m))).toEqual(m);
+  const text = encode(m);
+  await yieldToHost();
+  expect(restore(config, text)).toEqual(m);
 });
 
 test("[hujia] 护驾 can request a second ally for [wushuang] 无双; refusal returns to the lord's own 闪", () => {
