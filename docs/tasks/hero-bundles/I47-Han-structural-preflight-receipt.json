@@ -1,0 +1,188 @@
+{
+  "schema": "opensha-roster-preflight-receipt/1",
+  "tool": {
+    "head": "ab45e6c3d1bc377d8e99b26d9ec9d1bb3dbe820b",
+    "tree": "04ef4da2651906821e3043325d3c770cebe8bc6e",
+    "manifestSha256": "3d68003d665d9e9d991bcf0c120c9b1aa28516edd3b5abc41af23dc623dbc339"
+  },
+  "run": 52157137491,
+  "job": 161281313231,
+  "tests": 30,
+  "pass": 30,
+  "fail": 0,
+  "actual": {
+    "case": "manifest-47-han-fixture-fix-real",
+    "report": {
+      "schema": "opensha-pilot-roster-preflight/1",
+      "scope": "i46-han",
+      "passed": true,
+      "errors": [],
+      "qualification": "structure-only, not code/proof or hero signoff",
+      "baselineRows": 46,
+      "candidateRows": 47,
+      "expectedRows": 47,
+      "conversionEvidence": [
+        {
+          "path": "engine/kernel.ts",
+          "blob": "7a5c807e8aea713a574d5f0ea0af0374414b5771"
+        },
+        {
+          "path": "engine/game.ts",
+          "blob": "f7e6174c74f1ae2188e9cd0d0336d1f4ae3cbde3"
+        },
+        {
+          "path": "formal/OpenSha/Kernel.lean",
+          "blob": "595df4297165c36d3d917542da353499e7dac08c"
+        },
+        {
+          "path": "formal/OpenSha/Extension.lean",
+          "blob": "45f26cf601a8b79f47bb4cac1b05ee8575cab2e7"
+        },
+        {
+          "path": "formal/OpenSha/State.lean",
+          "blob": "26406a17fe992412515c6eb2e725bf63e4790ce1"
+        },
+        {
+          "path": "engine/abilities/h4b-han.ts",
+          "blob": "fc90410c5002d4afe8a06d0ac468c14ce6a31034"
+        },
+        {
+          "path": "engine/abilities/msgs-2731.ts",
+          "blob": "a5cc206481f441116c65d13c91d5c036e28203e3"
+        },
+        {
+          "path": "formal/OpenSha/Msgs2731.lean",
+          "blob": "b96a55eca01901fa44d6a50593a8bb86429134af"
+        },
+        {
+          "path": "tests/msgs-2731.test.ts",
+          "blob": "94630c63cbc98987bf640c88fee1f68fb79e8e17"
+        },
+        {
+          "path": "tools/verify-h4b-han.mjs",
+          "blob": "f2067228ca7489d47a6db644134929db46ff9a8a"
+        },
+        {
+          "path": "tools/verify.mjs",
+          "blob": "09e5a21d31988b7d959c7490a2df8f6b058ad88a"
+        }
+      ],
+      "manifestSha256": "3d68003d665d9e9d991bcf0c120c9b1aa28516edd3b5abc41af23dc623dbc339",
+      "git": {
+        "baseline": "0181c96fb4f4b11a1cd6178640eee6fcfc5020d0",
+        "baselineTree": "38a427df1021df709037d8bdd1b3bcf065699fbe",
+        "head": "fd7d2d8ff81d701c755bd58e03bc3ab259c75bdc",
+        "headTree": "0e7c1451593e640a971bdc9fc5ae63cf94f55475",
+        "checkout": {
+          "commit": "fd7d2d8ff81d701c755bd58e03bc3ab259c75bdc",
+          "tree": "0e7c1451593e640a971bdc9fc5ae63cf94f55475",
+          "headAncestor": true,
+          "treeEqualsHead": true
+        }
+      },
+      "producerBindings": [
+        {
+          "commit": "adb259cad0152a38bf77e97a70cbc09d2fedfb6d",
+          "path": "engine/abilities/h4b-han-binding.ts",
+          "expectedBlob": "3ac74d5e37cbf19334977386cc2c2e9a874c453c",
+          "observedBlob": "3ac74d5e37cbf19334977386cc2c2e9a874c453c"
+        }
+      ],
+      "elapsedMs": 165.633
+    }
+  },
+  "previousActualFailure": {
+    "run": 52156639501,
+    "job": 161279729199,
+    "actual": {
+      "case": "manifest-47-han-original-fixture-fail",
+      "report": {
+        "schema": "opensha-pilot-roster-preflight/1",
+        "scope": "i46-han",
+        "passed": false,
+        "errors": [
+          {
+            "code": "fixture37-invalid",
+            "path": "tests/pilot-roster-contract.ts",
+            "detail": "Unexpected token ']', ...\"on\":\"魏\"},\n] as const\"... is not valid JSON"
+          }
+        ],
+        "qualification": "structure-only, not code/proof or hero signoff",
+        "baselineRows": 46,
+        "candidateRows": 47,
+        "expectedRows": 47,
+        "conversionEvidence": [
+          {
+            "path": "engine/kernel.ts",
+            "blob": "7a5c807e8aea713a574d5f0ea0af0374414b5771"
+          },
+          {
+            "path": "engine/game.ts",
+            "blob": "f7e6174c74f1ae2188e9cd0d0336d1f4ae3cbde3"
+          },
+          {
+            "path": "formal/OpenSha/Kernel.lean",
+            "blob": "595df4297165c36d3d917542da353499e7dac08c"
+          },
+          {
+            "path": "formal/OpenSha/Extension.lean",
+            "blob": "45f26cf601a8b79f47bb4cac1b05ee8575cab2e7"
+          },
+          {
+            "path": "formal/OpenSha/State.lean",
+            "blob": "26406a17fe992412515c6eb2e725bf63e4790ce1"
+          },
+          {
+            "path": "engine/abilities/h4b-han.ts",
+            "blob": "fc90410c5002d4afe8a06d0ac468c14ce6a31034"
+          },
+          {
+            "path": "engine/abilities/msgs-2731.ts",
+            "blob": "a5cc206481f441116c65d13c91d5c036e28203e3"
+          },
+          {
+            "path": "formal/OpenSha/Msgs2731.lean",
+            "blob": "b96a55eca01901fa44d6a50593a8bb86429134af"
+          },
+          {
+            "path": "tests/msgs-2731.test.ts",
+            "blob": "94630c63cbc98987bf640c88fee1f68fb79e8e17"
+          },
+          {
+            "path": "tools/verify-h4b-han.mjs",
+            "blob": "f2067228ca7489d47a6db644134929db46ff9a8a"
+          },
+          {
+            "path": "tools/verify.mjs",
+            "blob": "09e5a21d31988b7d959c7490a2df8f6b058ad88a"
+          }
+        ],
+        "manifestSha256": "d38b8c686932e92561a1f0b7be983b5b690013124e93fa34fe76ab0e0ccf0354",
+        "git": {
+          "baseline": "0181c96fb4f4b11a1cd6178640eee6fcfc5020d0",
+          "baselineTree": "38a427df1021df709037d8bdd1b3bcf065699fbe",
+          "head": "31ab24bdf821793fc44c4b56759669fdca729547",
+          "headTree": "9662d3e4e3e191dbc2f5943a569731d48b363ca4",
+          "checkout": {
+            "commit": "31ab24bdf821793fc44c4b56759669fdca729547",
+            "tree": "9662d3e4e3e191dbc2f5943a569731d48b363ca4",
+            "headAncestor": true,
+            "treeEqualsHead": true
+          }
+        },
+        "producerBindings": [
+          {
+            "commit": "adb259cad0152a38bf77e97a70cbc09d2fedfb6d",
+            "path": "engine/abilities/h4b-han-binding.ts",
+            "expectedBlob": "3ac74d5e37cbf19334977386cc2c2e9a874c453c",
+            "observedBlob": "3ac74d5e37cbf19334977386cc2c2e9a874c453c"
+          }
+        ],
+        "elapsedMs": 167.604
+      }
+    },
+    "reason": "source candidate 31ab malformed fixture declaration, repaired one line only in fd7. Checker unchanged."
+  },
+  "cliElapsedMs": 166.107,
+  "qualification": "specialist conversion evidence exact and prior proof source retained, not full actual new-tree proof or rights/media/whole-hero approval; nonempty suspended pending path explicitly not covered by prior host search."
+}
