@@ -119,7 +119,8 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   if (silver) g.stack.push({ kind: "silver", actor: payer });
   for (const point of useTimings.slice(0, 2).reverse()) g.stack.push({ kind: "time", point, use: u });
   if(g.contest)adapt(g,owner,physical);
-  if(g.scenario.training && owner.fields?.includes(card))emit(g,{type:"skill",actor,name:"急袭"});
+  if(g.scenario.training && has(owner,"急袭") && u.as==="顺手牵羊" && owner.fields?.includes(card))
+    emit(g,{type:"skill",actor,name:"急袭"});
   for (const id of physical) move(g,id,detach(g,owner,id,id===physical[0]),table);
   emit(g, { type: "play", actor, card, target: u.target, as: u.as, extra: u.extra });
 }

@@ -3,7 +3,8 @@ import type { Game,Effect,Player,Use } from "../model.ts";
 import { has } from "./loadout.ts";
 import { deck,move,table } from "../movement.ts";
 import { def,pick,remove } from "../zones.ts";
-import { announce,discardOne,drawN,label,omit,show } from "./jobs.ts";
+import { cost } from "./payment.ts";
+import { announce,drawN,label,omit,show } from "./jobs.ts";
 import { printed } from "./filters.ts";
 
 export type Study={kind:"study";actor:Seat} & (
@@ -69,7 +70,7 @@ export function study(g:Game,e:Study){
         break;
       }
       if(e.cards.length===e.count)g.turn.suits=e.cards.map(id=>printed(g,p,id).suit);
-      for(const id of e.cards.slice().reverse())g.stack.push(discardOne(actor,id));
+      g.stack.push(cost(actor,"成略",e.cards));
       break;
     }
     case "恃才":{

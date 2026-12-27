@@ -40,6 +40,11 @@ export function pay(actor:Seat,title:string,count:number,after:Effect[]=[],equip
   return {kind:"payment",actor,title,count,equipment,cards:[],after};
 }
 
+/** The whole price leaves before equipment loss or other reactions run. */
+export function cost(actor:Seat,title:string,cards:readonly number[]):Payment {
+  return {...pay(actor,title,cards.length),cards:cards.slice()};
+}
+
 /** A bulk exchange has no intermediate empty hand. Reactions observe
  * the two resulting hands together, without revealing their identities. */
 export function exchange(g:Game,a:Player,b:Player) {

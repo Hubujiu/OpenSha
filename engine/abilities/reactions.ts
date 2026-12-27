@@ -1,3 +1,4 @@
+import { stringsPhase } from "./strings.ts";
 import { provisionPhase } from "./provisions.ts";
 import { legacyPhase } from "./awakening.ts";
 import { controlPhase } from "./control.ts";
@@ -19,6 +20,7 @@ export function specialPhase(g:Game,p:Player,phase:Phase){
   if(phase==="end" && has(p,"明任"))g.stack.push({kind:"writ",actor:p.seat,name:"易任"});
   controlPhase(g,p,phase);
   provisionPhase(g,p,phase);
+  stringsPhase(g,p,phase);
   if(phase==="end" && has(p,"罪论"))g.stack.push({kind:"inquiry",actor:p.seat,name:"罪论"});
   if(phase==="end"){
     if(has(p,"崩坏"))g.stack.push(job(p.seat,"崩坏"));

@@ -3,6 +3,7 @@
 import type { General } from "../engine/cards.ts";
 
 export const bindings={
+  olliangyin:"良姻",olkongsheng:"箜声",
   drlt_qianjie:"谦节",drlt_jueyan:"决堰",drlt_poshi:"破势",
   drlt_xiongluan:"雄乱",drlt_congjian:"从谏",twjuxiang:"踞襄",
   nzry_jianxiang:"荐降",nzry_shenshi:"审时",
@@ -77,4 +78,5 @@ export const probes:readonly General[]=[
   profile("蒯良蒯越","魏","男",3,"nzry_jianxiang","nzry_shenshi"),
   profile("陆抗","吴","男",4,"drlt_qianjie","drlt_jueyan","drlt_poshi"),
   profile("张绣","群","男",4,"drlt_xiongluan","drlt_congjian","twjuxiang"),
+  profile("周妃","吴","女",3,"olliangyin","olkongsheng"),
 ];
