@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: befc47f25a3b4f71272441a03a82465ec2da7ca7
+          ref: 7e37290b80c8d35ae86565f723d9bde637392f72
           persist-credentials: false
           sparse-checkout: |
             engine
@@ -31,7 +31,7 @@ jobs:
         shell: pwsh
         run: |
           git rev-parse HEAD 'HEAD^{tree}'
-          if ((git rev-parse HEAD) -ne 'befc47f25a3b4f71272441a03a82465ec2da7ca7') { throw 'wrong checkout' }
+          if ((git rev-parse HEAD) -ne '7e37290b80c8d35ae86565f723d9bde637392f72') { throw 'wrong checkout' }
           node --experimental-strip-types tools/verify-yongdi-hujia.mjs --host
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Install existing pinned NSH
