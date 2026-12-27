@@ -1,0 +1,63 @@
+name: Zhong Yao integrated exact 36 complete games
+on:
+  push:
+    branches: ['dot/zhong-integrated-full-replay-ci']
+    paths: ['.github/workflows/zhong-integrated-full-replay.yml']
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: bb07beb085d683e50f14ee08029ec835986dc887
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Actual integrated canonical and wire generation
+        run: |
+          git rev-parse HEAD 'HEAD^{tree}'
+          node --experimental-strip-types tools/probe-zhong-zuoding-ledger.mjs zuoding-ledger.json zuoding-replay
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --experimental-strip-types tools/probe-zhong-huomo-formal-active.mjs huomo-active-wire.json huomo-active
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --experimental-strip-types tools/probe-zhong-huomo-formal-response.mjs huomo-response-wire.json huomo-response
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install repository-pinned Lean
+        run: ./tools/ci/install.ps1 -Job proof
+      - name: Actual integrated Kernel proof, independent typed negatives and complete canonical replays
+        run: |
+          cd formal
+          lake build rules
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          lake env lean --run ZuodingLedgerProbe.lean ../zuoding-ledger.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          lake env lean --run HuomoActiveProbe.lean ../huomo-active-wire.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          lake env lean --run HuomoResponseProbe.lean ../huomo-response-wire.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cd ..
+          $zuoding = @(Get-ChildItem zuoding-replay/zuoding-*.ndjson)
+          $active = @(Get-ChildItem huomo-active/active-*.ndjson)
+          $response = @(Get-ChildItem huomo-response/response-*.ndjson)
+          if ($zuoding.Count -ne 16 -or $active.Count -ne 2 -or $response.Count -ne 18) { throw "Expected exact 16+2+18 complete games" }
+          foreach ($trace in ($zuoding + $active + $response)) {
+            Write-Output "ZHONG_INTEGRATED_VERIFY $($trace.Name)"
+            ./formal/.lake/build/bin/rules.exe verify $trace.FullName
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          node --input-type=module -e "import fs from 'node:fs'; import {spawnSync} from 'node:child_process'; const raw=fs.readFileSync('huomo-active/active-1.ndjson','utf8'); for(const [label,marker] of [['zuoding','msgs-2593-classic/sk-2659/seen/999'],['huomo','huomo/0/杀']]){const x=JSON.parse(raw);x.initial.flags.push(marker);const path='negative-initial-'+label+'.ndjson';fs.writeFileSync(path,JSON.stringify(x)+'\\n');const r=spawnSync('formal/.lake/build/bin/rules.exe',['verify',path],{encoding:'utf8'});const out=r.stdout+r.stderr;if(r.status!==1||!out.includes('invalid initial Zhong budget or source marker'))throw Error(label+': '+out);console.log('ZHONG_INITIAL_MARKER_REJECT '+label);}"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git diff --exit-code HEAD
