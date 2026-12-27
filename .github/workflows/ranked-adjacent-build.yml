@@ -1,0 +1,167 @@
+name: OpenSha adjacent exact-tree incremental build observation
+on:
+  pull_request:
+    branches: [codex/ci-ranked-build-warmth-only]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 1895bc811827fda0312c44afe83d0db9d00da90a
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Install the original pinned Lean release
+        run: ./tools/ci/install.ps1 -Job proof
+      - name: Build parent cold, then child incrementally and separately cold with fresh proofs
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          Set-StrictMode -Version Latest
+          $parent = '2d289080448ac493b2c6fd9b43ae935ec4f061fe'
+          $parentTree = 'c2af9bb4c15240d4bee2a6dc42353834dbc0415d'
+          $child = '1895bc811827fda0312c44afe83d0db9d00da90a'
+          $childTree = 'c38a2410e7a69dd1734de6b7c4105ebe2255304c'
+          $incrementalRoot = (Get-Location).Path
+          $cleanRoot = Join-Path $env:RUNNER_TEMP 'opensha-clean-child'
+          $logRoot = Join-Path $env:RUNNER_TEMP 'opensha-adjacent-observation'
+          New-Item -ItemType Directory -Path $logRoot | Out-Null
+          function AssertPinned($root,$commit,$tree) {
+            if ((git -C $root rev-parse HEAD).Trim() -ne $commit -or (git -C $root rev-parse 'HEAD^{tree}').Trim() -ne $tree) { throw "Wrong exact input tree" }
+            git -C $root diff --exit-code HEAD
+            if ($LASTEXITCODE -ne 0) { throw "Tracked proof source changed" }
+          }
+          function RequireCold($root) {
+            if (Test-Path (Join-Path $root 'formal/.lake/build')) { throw "Expected initially absent Lake build directory" }
+          }
+          function Sha($file) { return (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant() }
+          function Digests($root) {
+            $files = @('formal/.lake/build/bin/rules.exe','formal/.lake/build/lib/lean/OpenSha/RankedSkills.olean','formal/lean-toolchain','engine/generated.ts','engine/contest/ranked-versions.ts')
+            $result = [ordered]@{}
+            foreach ($file in $files) { $result[$file] = Sha (Join-Path $root $file) }
+            return $result
+          }
+          function RunBuild($root,$label) {
+            $log = Join-Path $logRoot ($label + '-build.log')
+            Push-Location (Join-Path $root 'formal')
+            try {
+              $timer = [Diagnostics.Stopwatch]::StartNew()
+              lake build | Tee-Object -FilePath $log | Out-Null
+              $exit = $LASTEXITCODE
+              $timer.Stop()
+              Get-Content -LiteralPath $log -Tail 6 | ForEach-Object { Write-Host $_ }
+              if ($exit -ne 0) { throw "$label build failed: $exit" }
+            } finally { Pop-Location }
+            $built = @(Get-Content -LiteralPath $log | Where-Object { $_ -match 'Built OpenSha\.' })
+            return [ordered]@{ms=[math]::Round($timer.Elapsed.TotalMilliseconds);exit=$exit;builtOpenShaActions=$built.Count}
+          }
+          function NormalizeSource($path) {
+            return [IO.File]::ReadAllText($path).Replace("`r`n","`n")
+          }
+          function FreshChildProof($root,$label) {
+            $auditLog = Join-Path $logRoot ($label + '-audit.log')
+            $rankLog = Join-Path $logRoot ($label + '-ranked.log')
+            $generated = Join-Path $logRoot ($label + '-generated.ts')
+            $versions = Join-Path $logRoot ($label + '-ranked-versions.ts')
+            $runner = Join-Path $root 'formal/.lake/build/bin/rules.exe'
+            & $runner generate $generated | ForEach-Object { Write-Host $_ }
+            if ($LASTEXITCODE -ne 0) { throw "$label generated catalog failed" }
+            & $runner ranked-versions $versions | ForEach-Object { Write-Host $_ }
+            if ($LASTEXITCODE -ne 0) { throw "$label ranked registry generation failed" }
+            if ((NormalizeSource $generated) -cne (NormalizeSource (Join-Path $root 'engine/generated.ts')) -or
+                (NormalizeSource $versions) -cne (NormalizeSource (Join-Path $root 'engine/contest/ranked-versions.ts'))) { throw "$label reconstructed configuration differs" }
+
+            Push-Location (Join-Path $root 'formal')
+            try {
+              $auditTimer=[Diagnostics.Stopwatch]::StartNew()
+              lake env lean Audit.lean | Tee-Object -FilePath $auditLog | Out-Null
+              $auditExit=$LASTEXITCODE
+              $auditTimer.Stop()
+              if ($auditExit -ne 0) { throw "$label fresh Audit failed: $auditExit" }
+            } finally { Pop-Location }
+            $audit=@(Get-Content -LiteralPath $auditLog | Where-Object { $_ -match 'Audited [1-9][0-9]* theorem declarations' })
+            if ($audit.Count -ne 1) { throw "$label fresh Audit summary missing" }
+
+            Push-Location $root
+            try {
+              $rankTimer=[Diagnostics.Stopwatch]::StartNew()
+              node tools/verify-ranked.mjs | Tee-Object -FilePath $rankLog | Out-Null
+              $rankExit=$LASTEXITCODE
+              $rankTimer.Stop()
+              Get-Content -LiteralPath $rankLog -Tail 8 | ForEach-Object { Write-Host $_ }
+              if ($rankExit -ne 0) { throw "$label fresh complete/prefix/negative ranked proof failed: $rankExit" }
+            } finally { Pop-Location }
+            $positive=@(Get-Content -LiteralPath $rankLog | Where-Object { $_ -match '^Lean accepted [1-9][0-9]* ranked(-prefix)? records, [1-9][0-9]* submitted moves\.$' })
+            $negative=@(Get-Content -LiteralPath $rankLog | Where-Object { $_ -match '^Lean rejected [1-9][0-9]* ranked counterexamples\.$' })
+            if ($positive.Count -ne 2 -or $negative.Count -ne 1) { throw "$label fresh ranked proof summaries missing" }
+            return [ordered]@{
+              auditMs=[math]::Round($auditTimer.Elapsed.TotalMilliseconds);rankedMs=[math]::Round($rankTimer.Elapsed.TotalMilliseconds)
+              auditExit=$auditExit;rankedExit=$rankExit;audit=$audit[0];positive=$positive;negative=$negative[0]
+              generatedSha256=Sha $generated;rankedVersionsSha256=Sha $versions
+              completeRankedSha256=Sha (Join-Path $root '.nsh/verify/ranked.ndjson')
+              prefixRankedSha256=Sha (Join-Path $root '.nsh/verify/ranked-prefix.ndjson')
+            }
+          }
+          $lean = (lean --version).Trim()
+          if ($LASTEXITCODE -ne 0 -or $lean -notmatch 'version 4\.19\.0,') { throw "Unexpected Lean release" }
+          AssertPinned $incrementalRoot $child $childTree
+          RequireCold $incrementalRoot
+          git cat-file -e "$parent^{commit}"
+          if ($LASTEXITCODE -ne 0) { throw "Pinned parent not in depth-two checkout" }
+          git switch --detach $parent
+          if ($LASTEXITCODE -ne 0) { throw "Cannot switch to exact parent" }
+          AssertPinned $incrementalRoot $parent $parentTree
+          RequireCold $incrementalRoot
+          $parentBuild = RunBuild $incrementalRoot 'parent-cold'
+          $parentDigest = Digests $incrementalRoot
+          AssertPinned $incrementalRoot $parent $parentTree
+          Write-Output ('PARENT_COLD ' + ([ordered]@{source=$parent;tree=$parentTree;build=$parentBuild;digests=$parentDigest} | ConvertTo-Json -Compress -Depth 8))
+
+          git switch --detach $child
+          if ($LASTEXITCODE -ne 0) { throw "Cannot switch to exact child" }
+          AssertPinned $incrementalRoot $child $childTree
+          if (-not (Test-Path 'formal/.lake/build/bin/rules.exe') -or (Sha 'formal/.lake/build/bin/rules.exe') -ne $parentDigest['formal/.lake/build/bin/rules.exe']) { throw "Parent build cache wasn't retained" }
+          $incremental = RunBuild $incrementalRoot 'child-incremental'
+          AssertPinned $incrementalRoot $child $childTree
+          $incrementalDigest = Digests $incrementalRoot
+          $incrementalProof = FreshChildProof $incrementalRoot 'child-incremental'
+          AssertPinned $incrementalRoot $child $childTree
+          if ((($incrementalDigest | ConvertTo-Json -Compress)) -cne ((Digests $incrementalRoot) | ConvertTo-Json -Compress)) { throw "Incremental build products changed during proof" }
+          Write-Output ('CHILD_INCREMENTAL ' + ([ordered]@{source=$child;tree=$childTree;build=$incremental;digests=$incrementalDigest;proof=$incrementalProof} | ConvertTo-Json -Compress -Depth 8))
+
+          if (Test-Path $cleanRoot) { throw "Fresh child worktree directory already exists" }
+          git worktree add --detach $cleanRoot $child
+          if ($LASTEXITCODE -ne 0) { throw "Cannot make independent clean child worktree" }
+          AssertPinned $cleanRoot $child $childTree
+          RequireCold $cleanRoot
+          $cold = RunBuild $cleanRoot 'child-cold'
+          AssertPinned $cleanRoot $child $childTree
+          $coldDigest = Digests $cleanRoot
+          $coldProof = FreshChildProof $cleanRoot 'child-cold'
+          AssertPinned $cleanRoot $child $childTree
+          if ((($coldDigest | ConvertTo-Json -Compress)) -cne ((Digests $cleanRoot) | ConvertTo-Json -Compress)) { throw "Clean build products changed during proof" }
+          Write-Output ('CHILD_COLD ' + ([ordered]@{source=$child;tree=$childTree;build=$cold;digests=$coldDigest;proof=$coldProof} | ConvertTo-Json -Compress -Depth 8))
+
+          # Generated bytes, concrete replays and proof outcomes must agree. Build
+          # artifacts may be path-dependent: report unequal bytes, never equate them.
+          $equal = [ordered]@{}
+          foreach ($file in $coldDigest.Keys) { $equal[$file] = $coldDigest[$file] -ceq $incrementalDigest[$file] }
+          foreach ($k in @('audit','negative','generatedSha256','rankedVersionsSha256','completeRankedSha256','prefixRankedSha256')) {
+            if ($coldProof[$k] -cne $incrementalProof[$k]) { throw "Fresh child proof/input mismatch: $k" }
+          }
+          if (($coldProof.positive | ConvertTo-Json -Compress) -cne ($incrementalProof.positive | ConvertTo-Json -Compress)) { throw "Fresh child positive proof count mismatch" }
+          $result = [ordered]@{
+            schema='OpenSha-adjacent-build-observation/1';platform='windows-2025';lean=$lean;node=(node --version)
+            parent=$parent;parentTree=$parentTree;child=$child;childTree=$childTree
+            parentCold=$parentBuild;childIncremental=$incremental;childCold=$cold
+            incrementalProof=$incrementalProof;coldProof=$coldProof
+            incrementalDigests=$incrementalDigest;coldDigests=$coldDigest;equalArtifactBytes=$equal
+          }
+          Write-Output ('ADJACENT_BUILD_TIMES ' + ($result | ConvertTo-Json -Compress -Depth 8))
