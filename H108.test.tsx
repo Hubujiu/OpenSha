@@ -60,12 +60,12 @@ for(const [key,name,step,id] of [[sun,"良助",21,"sk-3641"],[sun,"枭姬",140,"
   });
 }
 
-for(const [key,step,id] of [["msgs-3986-classic",7,"sk-3987"],["msgs-2762-classic",9,"sk-2772"],
+for(const [key,step,id] of [["msgs-3986-classic",7,"sk-3987"],["msgs-2762-classic",9,"sk-2772"],["msgs-2762-classic",18,"sk-2772"],
     ["msgs-2828-classic",11,"sk-2829"]] as const){
   if(enableHeroPilot && String(pilotVersion)!==key)continue;
-  test(key+" · resume and confirm "+id,async()=>{
+  test(key+" · resume and confirm "+id+" at "+step,async()=>{
     let m=at07(key,5);
-    while(m.state.revision<step)m=submit(m,giftDecision(m.state,key));
+    while(m.state.revision<step)m=submit(m,giftDecision(m.state,key,step===18?1:0));
     const app=await open("./App.tsx",{width:1280,height:720,clock:{time:1},storage:{[SAVE_KEY]:encode(m)}});
     await app.press("启动游戏");
     await app.waitFor("id:resume");
@@ -76,5 +76,6 @@ for(const [key,step,id] of [["msgs-3986-classic",7,"sk-3987"],["msgs-2762-classi
     const g=load(app.storage()[SAVE_KEY]).state;
     expect(g.events.some(e=>e.seq>m.state.sequence && e.type==="skill" &&
       e.origin?.versionKey===key && e.origin.skillId===id)).toBe(true);
+    if(step===18)expect(g.players[1].hp).toBe(3);
   });
 }
