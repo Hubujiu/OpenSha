@@ -1,6 +1,6 @@
 {
   "schema": "opensha-ci-checkout-tree-attestations/1",
-  "checkedAt": "2026-12-27T21:11:01.128Z",
+  "checkedAt": "2026-12-27T21:34:23.697Z",
   "method": "Actual GitHub Actions checkout logs read by job ID, each exact tested synthetic merge commit and PR head fetched using Git data commit GET, compare tree SHA; no actual main merge. The result pertains to the tested exact source tree and stated job only; no whole-hero approvals, media rights or live dispatch.",
   "receipts": [
     {
@@ -470,6 +470,30 @@
       "job": 161325059787,
       "conclusion": "success",
       "scope": "836/836 code45.1s proof283.4s; cumulative historical ranked25 Guo Huai exact classic candidate, not current eligibility or whole-hero approval"
+    },
+    {
+      "pr": "120",
+      "head": "04e6561e37456cd674f00d3d993b738cc8665c8c",
+      "checkout": "4486fd8210d4683df162fc51e46ef0ce7e65b6fb",
+      "headTree": "1a2234f3355395c4c3d30787fa535fbb0707d72c",
+      "checkoutTree": "1a2234f3355395c4c3d30787fa535fbb0707d72c",
+      "equal": true,
+      "run": 52173245692,
+      "job": 161333054528,
+      "conclusion": "success",
+      "scope": "865/865 code62.2s proof324.4s; isolated static ring real243/9 negatives/7compat old188, no dynamic swap proof and no whole-hero approval"
+    },
+    {
+      "pr": "122",
+      "head": "ebd8eb84ef3c4b2f8d8f0de75445fc82c9e297cb",
+      "checkout": "b4f67435a43133335d7e262a6351df81e92b26e0",
+      "headTree": "aa416545376cd2e491328809bfd70564133d90e3",
+      "checkoutTree": "aa416545376cd2e491328809bfd70564133d90e3",
+      "equal": true,
+      "run": 52173450536,
+      "job": 161333714289,
+      "conclusion": "success",
+      "scope": "837/837 code71.3s proof529.0s; historical ranked26 program candidate, exact classic Sun Zi Liu Fang; not current eligibility or whole-hero approval"
     }
   ]
 }
