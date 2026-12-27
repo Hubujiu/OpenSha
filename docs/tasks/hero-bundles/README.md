@@ -127,3 +127,7 @@ H1 第五批 [#30](https://github.com/Hubujiu/OpenSha/pull/30) CI通过，9项�
 H2 第四批 [#31](https://github.com/Hubujiu/OpenSha/pull/31) CI 605/605，3项独立技能与12定向行为；#28 五版不支持国战，按其更正记录执行。第五批经 #19 核对释放：缘关羽 `msgs-16556-classic`、谋夏侯氏 `msgs-5356-classic`、谋张飞 `msgs-3627-classic`，分支 `codex/hero-bundle-h2-batch-05`。
 
 新增 H3 首轮三页：SP贾诩 `msgs-1190-classic`、文聘 `msgs-2768-classic`、SP庞德 `msgs-2200-classic`，分支 `codex/hero-bundle-h3-pilot`，与 H1/H2 无重叠。累计44新认领（H3 3）、612待释放、354保留。H3 优先验证自己负责的完整可玩试点与接口复用，不仅提交孤立模块。新增 I2 独立活动模式集成 `codex/hero-pve-integration`，基于 #24 固定 9aaa6ab，接入 H1 #29/#30 已验证的活动将；I 继续首批身份局。两条集成线小心协调共享入口，保留主线、用户UI及原先成果。用户明确要求增加并行；当前周额度46%，不绕过用量、不充值，遇限保存续跑。未确认素材或声线不转绘/录音/公开，正式整将验收单列。
+
+## 15. H1 第七批（12 月 27 日约20:02）
+
+H1 第六批 [#33](https://github.com/Hubujiu/OpenSha/pull/33) CI通过，9项活动技能、20定向用例、22条选择路径；正式关卡与裁定、音画许可未完成。经 #19 与账本核对释放3个完整页面组：魑 `msgs-16298-classic`、黑无常 `msgs-16332-classic`、界严颜 `msgs-16945-classic`，分支 `codex/hero-bundle-h1-batch-07`。累计47新认领，609待释放，354保留。活动将精准关卡、独立行为与事件地址，界严颜核对双势力和版本差异；与H2严颜经典版非同一页面组，复用而非覆盖。I2逐步消化活动规则分支，不开放正式身份局。版权/声音许可及独立验收缺口单列，不自动合 main 或部署。
