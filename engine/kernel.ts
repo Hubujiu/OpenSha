@@ -1,4 +1,4 @@
-import {seatAt,validSeatRing,sameSeatRing,staticSeatRing} from "./seat-ring.ts";
+import {seatAt,seating,validSeatRing,sameSeatRing,staticSeatRing} from "./seat-ring.ts";
 import {jinglueProjection} from "./abilities/jinglue.ts";
 import {wuYi,benxiFlag} from "./abilities/h110-cohort-binding.ts";
 import {qingView} from "./abilities/qing-closing.ts";
@@ -15,7 +15,7 @@ import { discardPlan,hasHandRules } from "./ruleset/permissions.ts";
 import { statQuery, listens, activeEvent, activeName, canInvoke } from "./ruleset/core.ts";
 import { statusMatches } from "./status.ts";
 import { actionCode, lifeCode, promptCode, results, roleCode } from "./codes.ts";
-import { catalog, phases, pilotRoster, trialRoster, roster } from "./generated.ts";
+import { catalog, phases, pilotRoster, trialRoster, roster, basePack } from "./generated.ts";
 import type { Action, Game } from "./model.ts";
 import { rule } from "./vm.ts";
 import { attached, hand, stored, delay, gear, trash, table, deck } from "./movement.ts";
@@ -185,6 +185,7 @@ heroes.set("",0);
 const kejiOwners = new Set<string>(roster.filter(h=>h.skills.some(name=>name === "克己")).map(h=>h.name));
 const canSkip = (s:Frame) => kejiOwners.has(s.people[s.actor]?.general) && !s.flags.includes("usedAttack");
 export function checkOpening(s: Frame) {
+  if(s.seatRing&&!sameSeatRing(s.seatRing,seating(s.people.length)))requireRule(s.people.length===5&&sameSeatRing(s.seatRing,staticSeatRing)&&s.pool.flat().every(n=>roster.some(h=>h.name===n))&&sameData(s.book,basePack.rules)&&!s.pilot.jinglue?.selfTrial,"invalid static seat-ring trial scope");
   requireRule(!s.pilot.mouReady&&!s.pilot.mouMarks&&!s.pilot.mouTickets.length,"initial Mou Cao ledger");
   requireRule(!s.pilot.xiaMask&&!s.pilot.xiaHarm&&!s.pilot.xiaHits.length,"initial Xia ledger");
   requireRule(!s.pilot.zhenExempt.length&&!s.pilot.zhenRemaining.length,"initial Zhen Ji ledger");
@@ -276,7 +277,7 @@ function jinglueMatches(s:Frame,t:Frame,c:Command){
 }
 
 export function checkFrame(s: Frame) {
-  requireRule(s.seatRing===undefined||Array.isArray(s.seatRing)&&validSeatRing(s.people.length,s.seatRing)&&sameSeatRing(s.seatRing,staticSeatRing),"isolated physical seat ring");
+  requireRule(s.seatRing===undefined||Array.isArray(s.seatRing)&&validSeatRing(s.people.length,s.seatRing)&&(sameSeatRing(s.seatRing,staticSeatRing)||sameSeatRing(s.seatRing,seating(s.people.length))),"isolated physical seat ring");
   requireRule(jinglueFields(s),"Jinglue private projection shape and ownership");
   if(s.receipts.length)requireRule(s.revision>0 && unique(s.receipts.map(r=>r.id)) &&
     s.receipts.every(r=>natural(r.id) && natural(r.kind) && r.kind<=6 && (s.resolving.includes(r.id) ||

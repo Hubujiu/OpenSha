@@ -1,4 +1,5 @@
 import OpenSha.Flow
+import OpenSha.SeatRing
 import Lean.Data.Json
 
 /-! The scheduler sees the real interleaved boundary events. A stage marker
@@ -21,14 +22,15 @@ structure Clock where
   extra : Bool
   queue : List Nat
   alive : List Bool
+  ring : List Nat := []
   deriving DecidableEq, Repr
 
 def next (s : Clock) (first : Nat) : Option Nat :=
   if s.turn = 0 then some first
-  else (Flow.seats s.alive.length (s.anchor+1) (fun i => s.alive[i]?.getD false)).head?
+  else ((SeatRing.after s.alive.length s.ring s.anchor).filter (fun i => s.alive[i]?.getD false)).head?
 
 def roundOf (s : Clock) (first i : Nat) :=
-  let index := fun j => (j + s.alive.length - first) % s.alive.length
+  let index := fun j => SeatRing.rank s.alive.length s.ring first j
   if s.turn = 0 then 1 else s.round + (if index i ≤ index s.anchor then 1 else 0)
 
 def normal (s : Clock) (first i : Nat) :=

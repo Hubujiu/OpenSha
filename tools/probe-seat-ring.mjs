@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
+import {mkdirSync,writeFileSync} from "node:fs";
+import {resolve} from "node:path";
+import {fileURLToPath} from "node:url";
 import {newMatch,submit,restore,encode,perspective,chooseBotAction,checkState,distance,seatOrder,trySubmit} from "../engine/index.ts";
 import {project,command,certify} from "../engine/kernel.ts";
 import {identity} from "../standard/identity.ts";
@@ -59,6 +62,12 @@ for(let seed=0;seed<8;seed++){
  assert.ok(m.state.result,"no terminal actual game within bound");
  assert.deepEqual(draft,rotate(ring,initial.first));
  const save=encode(m);assert.equal(encode(restore(mode,save)),save);
+ if(process.argv.includes("--capture")){
+  const root=fileURLToPath(new URL("../",import.meta.url)),work=resolve(root,".nsh/verify");
+  mkdirSync(work,{recursive:true});
+  writeFileSync(resolve(work,"seat-ring-"+seed+".trace.ndjson"),JSON.stringify(trace)+"\n");
+  writeFileSync(resolve(work,"seat-ring-"+seed+".save.json"),save);
+ }
  const result={seed,winner:m.state.result,steps:trace.moves.length,round:m.state.turn.round,draft,normals,deathSkips,deadSeen,restores,stale,negative,traceSHA:hash(JSON.stringify(trace)+"\n"),saveSHA:hash(save)};
  console.log("seat-ring-trial "+JSON.stringify(result));results.push(result);
  if(result.round>=2&&deathSkips>0)break;

@@ -18,6 +18,11 @@ def validate (t : Transcript) (complete : Bool) : Except String Frame := do
     unless !t.initial.pilot.jinglue.selfTrial ||
       (t.initial.people.length == 5 && t.initial.book == Ruleset.standard.rules) do
       throw "invalid Jinglue self-trial ruleset scope"
+    unless SeatRing.natural t.initial.people.length t.initial.seatRing ||
+      (t.initial.people.length == 5 && t.initial.seatRing == SeatRing.trial &&
+       t.initial.pool.flatten.all Roster.names.contains && t.initial.book == Ruleset.standard.rules &&
+       !t.initial.pilot.jinglue.selfTrial) do
+      throw "invalid static seat-ring trial scope"
     unless PilotReplay.check t.initial t.moves do throw "invalid pilot continuation"
     return last
   -- Only the failure path is replayed for a human-readable diagnostic.

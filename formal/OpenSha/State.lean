@@ -10,6 +10,7 @@ import OpenSha.Roster
 import OpenSha.Routing
 import OpenSha.Schedule
 import OpenSha.Windows
+import OpenSha.SeatRing
 import OpenSha.Status
 
 namespace OpenSha
@@ -294,7 +295,7 @@ structure Qing where
   eligible : Bool := false
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
-structure Frame where
+structure FrameLegacy where
   revision : Nat
   turn : Nat
   phase : Nat
@@ -344,11 +345,25 @@ structure Frame where
   qing : Qing := {}
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
+structure Frame extends FrameLegacy where
+  seatRing : List Nat := []
+  deriving Lean.ToJson, Repr, DecidableEq
+
+instance : Lean.FromJson Frame where
+  fromJson? j := do
+    let legacy ← Lean.fromJson? (α := FrameLegacy) j
+    let ring ← match j.getObjVal? "seatRing" with
+      | .error _ => pure ([] : List Nat)
+      | .ok v => do
+        let xs ← Lean.fromJson? (α := List Nat) v
+        if xs.isEmpty then throw "explicit seat ring must not be empty" else pure xs
+    pure {toFrameLegacy := legacy,seatRing := ring}
+
 namespace Frame
 
 def clock (s : Frame) : Schedule.Clock :=
   ⟨s.turn, s.owner, if s.turn = 0 then 0 else s.phase+1, s.round, s.anchor,
-    s.extra, s.extras, s.people.map Person.alive⟩
+    s.extra, s.extras, s.people.map Person.alive,s.seatRing⟩
 
 def cards (s : Frame) := s.draw ++ s.discard ++ s.resolving ++ s.people.flatMap Person.owned
 def generals (s : Frame) := s.people.map Person.general
@@ -433,7 +448,7 @@ def validDraft (s : Frame) : Bool :=
     s.pool.length == s.people.length && s.pool.all (fun xs => xs.length == 3) &&
     decide s.pool.flatten.Nodup && s.pool.flatten.all Roster.identityNames.contains &&
     decide (s.revision < s.people.length) && s.count == 3 &&
-    s.actor == (s.first + s.revision) % s.people.length &&
+    s.actor == SeatRing.offset s.people.length s.seatRing s.first s.revision &&
     s.generals[s.actor]? == some "" && s.generals.count "" + s.revision == s.people.length &&
     s.people.all (fun p => p.hp == 4 && p.cap == 4 && p.changes.isEmpty && p.status == Status.cleared && p.edits.isEmpty) &&
     s.draw.length == 162 && s.phase == 0 && s.depth == 0 && s.usage == Usage.fresh &&
@@ -445,7 +460,7 @@ def DraftOK (s : Frame) : Prop :=
     s.pool.length = s.people.length ∧ (∀ xs ∈ s.pool, xs.length = 3) ∧
     s.pool.flatten.Nodup ∧ (∀ name ∈ s.pool.flatten, name ∈ Roster.identityNames) ∧
     s.revision < s.people.length ∧ s.count = 3 ∧
-    s.actor = (s.first + s.revision) % s.people.length ∧
+    s.actor = SeatRing.offset s.people.length s.seatRing s.first s.revision ∧
     s.generals[s.actor]? = some "" ∧ s.generals.count "" + s.revision = s.people.length ∧
     (∀ p ∈ s.people, p.hp = 4 ∧ p.cap = 4 ∧ p.changes = [] ∧ p.status = Status.cleared ∧ p.edits = []) ∧
     s.draw.length = 162 ∧ s.phase = 0 ∧ s.depth = 0 ∧ s.usage = Usage.fresh ∧
@@ -491,7 +506,7 @@ def contextOK (s : Frame) : Prop :=
 instance (s : Frame) : Decidable s.contextOK := by unfold contextOK; infer_instance
 
 def windowsOK (s : Frame) := Windows.validate s.receipts s.windows s.owner s.demand s.actor s.patient
-  s.result s.resolving (s.people.map Person.pending)
+  s.result s.resolving (s.people.map Person.pending) s.seatRing
 
 def Registered (s : Frame) :=
   Ruleset.approved s.book = true ∧ s.ruleMarks.Nodup ∧
@@ -505,7 +520,7 @@ instance (s : Frame) : Decidable s.Registered := by unfold Registered; infer_ins
 def check (s : Frame) : Bool :=
   Cards.check 162 s.cards && s.validRoles && s.validResult && s.validBoundary &&
   s.people.all (·.check s.result s.receipts) && decide s.market.Nodup &&
-  s.market.all (fun i => s.resolving.contains i) && s.validDraft && s.validDemand && decide s.contextOK && s.windowsOK && decide s.Registered
+  s.market.all (fun i => s.resolving.contains i) && s.validDraft && s.validDemand && decide s.contextOK && s.windowsOK && decide s.Registered && decide (SeatRing.Valid s.people.length s.seatRing)
 
 def RolesOK (s : Frame) := LayoutSpec s.people.length (s.roles.count 0) (s.roles.count 1)
     (s.roles.count 2) (s.roles.count 3) s.firstRole
@@ -528,16 +543,17 @@ structure Safe (s : Frame) : Prop where
   reply : s.DemandOK
   context : s.contextOK
   windows : Windows.Safe s.receipts s.windows s.owner s.demand s.actor s.patient s.result s.resolving
-    (s.people.map Person.pending)
+    (s.people.map Person.pending) s.seatRing
   registry : s.Registered
+  ring : SeatRing.Valid s.people.length s.seatRing
 
 theorem check_iff (s : Frame) : s.check = true ↔ s.Safe := by
   simp only [check, Bool.and_eq_true, Cards.check_iff, validRoles, validResult,
     validBoundary, decide_eq_true_eq, layout_iff, outcome_correct, boundary_iff,
     List.all_eq_true, Person.check_iff, List.contains_iff, validDraft_iff, validDemand_iff, windowsOK, Windows.validate_iff, and_assoc]
   constructor
-  · rintro ⟨a,b,c,d,e,f,g,h,i,j,k,l⟩; exact ⟨a,b,c,d,e,f,g,h,i,j,k,l⟩
-  · rintro ⟨a,b,c,d,e,f,g,h,i,j,k,l⟩; exact ⟨a,b,c,d,e,f,g,h,i,j,k,l⟩
+  · rintro ⟨a,b,c,d,e,f,g,h,i,j,k,l,m⟩; exact ⟨a,b,c,d,e,f,g,h,i,j,k,l,m⟩
+  · rintro ⟨a,b,c,d,e,f,g,h,i,j,k,l,m⟩; exact ⟨a,b,c,d,e,f,g,h,i,j,k,l,m⟩
 
 theorem responding_to_inner {s : Frame} (ok : s.Safe) (h : s.demand = 3 ∨ s.demand = 4) :
     ∃ w, s.windows.head? = some w ∧ w.seats.head? = some s.actor ∧ w.seats.Nodup ∧

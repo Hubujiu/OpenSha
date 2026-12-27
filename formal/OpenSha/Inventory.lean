@@ -62,7 +62,7 @@ def payment (c : Command) (ms : List Move) (id : Nat) :=
 
 def dealOrder (s : Frame) :=
   (List.range s.people.length).flatMap fun i =>
-    List.replicate 4 (0,3 + 4*((s.first + i) % s.people.length))
+    List.replicate 4 (0,3 + 4*(SeatRing.offset s.people.length s.seatRing s.first i))
 
 def permitsPile (s : Frame) (seat id : Nat) : Bool :=
   match s.people[seat]? with

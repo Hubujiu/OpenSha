@@ -374,3 +374,5 @@ execFileSync(process.execPath,["--experimental-strip-types","tools/verify-discar
 execFileSync(process.execPath,["--experimental-strip-types","tools/verify-jinglue.mjs"],{cwd:root,stdio:"inherit"});
 
 execFileSync(process.execPath,["--experimental-strip-types","tools/verify-jinglue-self.mjs"],{cwd:root,stdio:"inherit"});
+
+execFileSync(process.execPath,["--experimental-strip-types","tools/verify-seat-ring.mjs"],{cwd:root,stdio:"inherit"});

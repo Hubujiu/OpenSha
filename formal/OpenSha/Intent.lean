@@ -178,7 +178,7 @@ def halberd (p : Person) (c : Command) :=
   weapon p == "方天画戟" && p.hand.length == 1 && p.hand.contains (c.costs.headD 162)
 
 def living (s : Frame) : List Nat :=
-  (List.range s.people.length).filter (fun i => (s.people[i]?.map Person.alive).getD false)
+  (SeatRing.canonical s.people.length s.seatRing).filter (fun i => (s.people[i]?.map Person.alive).getD false)
 /-- A consumed item loses both its printed value and all passive
 bindings for the target query. Hand costs do not remove unrelated items. -/
 def afterPayment (s : Frame) (a : Nat) (p : Person) (paid : List Nat) : Ruleset.View :=

@@ -1,0 +1,217 @@
+{
+  "source": "efd9737f212e2e69308d5577be75048d1412582b",
+  "run": 52170005348,
+  "job": 161322659929,
+  "scope": "actual host only; static ring scenario, no dynamic swap or Lean proof",
+  "elapsedMs": 316,
+  "results": [
+    {
+      "seed": 0,
+      "winner": "主忠",
+      "steps": 243,
+      "round": 10,
+      "draft": [
+        0,
+        2,
+        1,
+        4,
+        3
+      ],
+      "normals": [
+        {
+          "revision": 4,
+          "seat": 0,
+          "round": 1,
+          "anchor": 0
+        },
+        {
+          "revision": 12,
+          "seat": 2,
+          "round": 1,
+          "anchor": 0
+        },
+        {
+          "revision": 23,
+          "seat": 1,
+          "round": 1,
+          "anchor": 2
+        },
+        {
+          "revision": 38,
+          "seat": 4,
+          "round": 1,
+          "anchor": 1
+        },
+        {
+          "revision": 55,
+          "seat": 3,
+          "round": 1,
+          "anchor": 4
+        },
+        {
+          "revision": 59,
+          "seat": 0,
+          "round": 2,
+          "anchor": 3
+        },
+        {
+          "revision": 67,
+          "seat": 2,
+          "round": 2,
+          "anchor": 0
+        },
+        {
+          "revision": 77,
+          "seat": 4,
+          "round": 2,
+          "anchor": 2
+        },
+        {
+          "revision": 88,
+          "seat": 3,
+          "round": 2,
+          "anchor": 4
+        },
+        {
+          "revision": 93,
+          "seat": 0,
+          "round": 3,
+          "anchor": 3
+        },
+        {
+          "revision": 95,
+          "seat": 4,
+          "round": 3,
+          "anchor": 0
+        },
+        {
+          "revision": 100,
+          "seat": 3,
+          "round": 3,
+          "anchor": 4
+        },
+        {
+          "revision": 107,
+          "seat": 0,
+          "round": 4,
+          "anchor": 3
+        },
+        {
+          "revision": 110,
+          "seat": 4,
+          "round": 4,
+          "anchor": 0
+        },
+        {
+          "revision": 115,
+          "seat": 3,
+          "round": 4,
+          "anchor": 4
+        },
+        {
+          "revision": 134,
+          "seat": 0,
+          "round": 5,
+          "anchor": 3
+        },
+        {
+          "revision": 143,
+          "seat": 4,
+          "round": 5,
+          "anchor": 0
+        },
+        {
+          "revision": 151,
+          "seat": 3,
+          "round": 5,
+          "anchor": 4
+        },
+        {
+          "revision": 162,
+          "seat": 0,
+          "round": 6,
+          "anchor": 3
+        },
+        {
+          "revision": 168,
+          "seat": 4,
+          "round": 6,
+          "anchor": 0
+        },
+        {
+          "revision": 173,
+          "seat": 3,
+          "round": 6,
+          "anchor": 4
+        },
+        {
+          "revision": 176,
+          "seat": 0,
+          "round": 7,
+          "anchor": 3
+        },
+        {
+          "revision": 201,
+          "seat": 4,
+          "round": 7,
+          "anchor": 0
+        },
+        {
+          "revision": 209,
+          "seat": 3,
+          "round": 7,
+          "anchor": 4
+        },
+        {
+          "revision": 216,
+          "seat": 0,
+          "round": 8,
+          "anchor": 3
+        },
+        {
+          "revision": 218,
+          "seat": 4,
+          "round": 8,
+          "anchor": 0
+        },
+        {
+          "revision": 223,
+          "seat": 3,
+          "round": 8,
+          "anchor": 4
+        },
+        {
+          "revision": 226,
+          "seat": 0,
+          "round": 9,
+          "anchor": 3
+        },
+        {
+          "revision": 230,
+          "seat": 4,
+          "round": 9,
+          "anchor": 0
+        },
+        {
+          "revision": 236,
+          "seat": 3,
+          "round": 9,
+          "anchor": 4
+        },
+        {
+          "revision": 238,
+          "seat": 0,
+          "round": 10,
+          "anchor": 3
+        }
+      ],
+      "deathSkips": 8,
+      "deadSeen": true,
+      "restores": 3,
+      "stale": 3,
+      "negative": 2,
+      "traceSHA": "20dffde4e9fdf02fb99eab6c7f25a3ad232b21c6e1e73619de7327a5f3105d52",
+      "saveSHA": "1dd8e3ca4fd804b7804023fd154eb237a090e93ecd7c7c0ae861d008114c6701"
+    }
+  ]
+}
