@@ -17,9 +17,16 @@ export function payment(g:Game,e:Payment) {
   const p=g.players[e.actor],t=e.to==null?undefined:g.players[e.to];
   if(p.life==="dead" || t?.life==="dead")return;
   const pool=e.equipment?owned(p):p.hand;
-  if(!Number.isSafeInteger(e.count)||e.count<0||e.count>pool.length||e.cards.length>e.count||
+  if(!Number.isSafeInteger(e.count)||e.count<0||e.cards.length>e.count||
       e.cards.some(c=>!pool.includes(c)) || new Set(e.cards).size!==e.cards.length || t===p)
     throw Error("Invalid private payment");
+  // A cost can become unaffordable while a preceding transfer triggers
+  // another loss. Abort the continuation before the first selection.
+  // A stale or forged selection still fails closed.
+  if(e.count>pool.length){
+    if(e.cards.length)throw Error("Incomplete private payment");
+    return;
+  }
   if(e.cards.length!==e.count){
     const left=pool.filter(c=>!e.cards.includes(c));
     pick(g,e.actor,e.title+" · "+e.cards.length+"/"+e.count,left.map(card=>({
