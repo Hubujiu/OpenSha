@@ -1,0 +1,556 @@
+{
+  "schema": "opensha-yang-borrow-targeted-proof/1",
+  "candidate": "19fc1ed06c1228f89848511c55f85b5026c9259a",
+  "tree": "7b7e218290ba2c7c6de8b8157219aa871665c0a8",
+  "workflow": "e0f5043235cb33b581ee74cf53c9728b5d1dbe39",
+  "run": 52180241252,
+  "job": 161355696284,
+  "actual": {
+    "nshtype": true,
+    "leanBuild": true,
+    "audit": true,
+    "generated": true,
+    "oldFiveFiles": 27,
+    "hannan": {
+      "games": 3,
+      "steps": 702,
+      "negative": 15
+    },
+    "borrow": {
+      "games": 3,
+      "steps": 917,
+      "negative": 23
+    }
+  },
+  "rows": [
+    {
+      "kind": "jiebing",
+      "data": {
+        "seed": 0,
+        "policy": "cancel",
+        "steps": 371,
+        "checks": [
+          {
+            "at": 75,
+            "hit": 125,
+            "source": 3,
+            "amount": 1,
+            "target": null,
+            "card": null,
+            "gear": false,
+            "equipment": false,
+            "src": null,
+            "restored": true,
+            "publicCues": 0
+          },
+          {
+            "at": 244,
+            "hit": 515,
+            "source": 2,
+            "amount": 1,
+            "target": null,
+            "card": null,
+            "gear": false,
+            "equipment": false,
+            "src": null,
+            "restored": true,
+            "publicCues": 0
+          },
+          {
+            "at": 248,
+            "hit": 519,
+            "source": 2,
+            "amount": 1,
+            "target": null,
+            "card": null,
+            "gear": false,
+            "equipment": false,
+            "src": null,
+            "restored": true,
+            "publicCues": 0
+          },
+          {
+            "at": 282,
+            "hit": 599,
+            "source": 2,
+            "amount": 1,
+            "target": null,
+            "card": null,
+            "gear": false,
+            "equipment": false,
+            "src": null,
+            "restored": true,
+            "publicCues": 0
+          },
+          {
+            "at": 284,
+            "hit": 601,
+            "source": 2,
+            "amount": 1,
+            "target": null,
+            "card": null,
+            "gear": false,
+            "equipment": false,
+            "src": null,
+            "restored": true,
+            "publicCues": 0
+          },
+          {
+            "at": 293,
+            "hit": 628,
+            "source": 0,
+            "amount": 1,
+            "target": null,
+            "card": null,
+            "gear": false,
+            "equipment": false,
+            "src": null,
+            "restored": true,
+            "publicCues": 0
+          }
+        ],
+        "negatives": [
+          "missing-receipt",
+          "wrong-seq",
+          "not-closed",
+          "wrong-donor",
+          "changed-history"
+        ],
+        "save": "22f659b782eafa967c463e99da2da59f4ab22834d65b1f0f5b310862b3e2f212",
+        "trace": "3a75c8245c49f24ee9ad21f1815c82e72d3311f370c4fe6322be9d17e4c5e90d",
+        "result": "主忠"
+      }
+    },
+    {
+      "kind": "jiebing",
+      "data": {
+        "seed": 1,
+        "policy": "hand",
+        "steps": 269,
+        "checks": [
+          {
+            "at": 64,
+            "hit": 142,
+            "source": 3,
+            "amount": 1,
+            "target": 1,
+            "card": 79,
+            "gear": false,
+            "equipment": false,
+            "src": 7,
+            "restored": true,
+            "publicCues": 1
+          },
+          {
+            "at": 91,
+            "hit": 214,
+            "source": 3,
+            "amount": 1,
+            "target": 1,
+            "card": 27,
+            "gear": false,
+            "equipment": false,
+            "src": 7,
+            "restored": true,
+            "publicCues": 1
+          },
+          {
+            "at": 144,
+            "hit": 329,
+            "source": 4,
+            "amount": 1,
+            "target": 1,
+            "card": 152,
+            "gear": true,
+            "equipment": true,
+            "src": 8,
+            "restored": true,
+            "publicCues": 1
+          }
+        ],
+        "negatives": [
+          "missing-receipt",
+          "wrong-seq",
+          "not-closed",
+          "wrong-donor",
+          "changed-history",
+          "wrong-card",
+          "wrong-rng",
+          "wrong-equip",
+          "wrong-route"
+        ],
+        "save": "91e310e94964cf0e5a888059878c8da86829fd0442a2cdf0cdfd30dd87bf4eee",
+        "trace": "4963b22438c4302704e931c4f3680bb5ce80d93717b0759169ae5d84b574cd57",
+        "result": "内奸"
+      }
+    },
+    {
+      "kind": "jiebing",
+      "data": {
+        "seed": 0,
+        "policy": "gear",
+        "steps": 277,
+        "checks": [
+          {
+            "at": 75,
+            "hit": 125,
+            "source": 3,
+            "amount": 1,
+            "target": 0,
+            "card": 161,
+            "gear": true,
+            "equipment": true,
+            "src": 4,
+            "restored": true,
+            "publicCues": 1
+          },
+          {
+            "at": 269,
+            "hit": 574,
+            "source": 2,
+            "amount": 1,
+            "target": 0,
+            "card": 149,
+            "gear": true,
+            "equipment": true,
+            "src": 4,
+            "restored": true,
+            "publicCues": 1
+          }
+        ],
+        "negatives": [
+          "missing-receipt",
+          "wrong-seq",
+          "not-closed",
+          "wrong-donor",
+          "changed-history",
+          "wrong-card",
+          "wrong-rng",
+          "wrong-equip",
+          "wrong-route"
+        ],
+        "save": "3cf2634066d5a9eb346168905d647326e17cb59b451cd56c1ba9732e0e148ff1",
+        "trace": "6e7ec63c83060aa9425fe50d8a7ee28035b828d936cfefe527c9f4224c547f04",
+        "result": "主忠"
+      }
+    },
+    {
+      "kind": "hannan",
+      "data": {
+        "seed": 0,
+        "desired": "owner-win",
+        "moves": 130,
+        "result": "反贼",
+        "compareAt": 44,
+        "outcome": {
+          "owner": 4,
+          "target": 0,
+          "cards": [
+            133,
+            19
+          ],
+          "ranks": [
+            10,
+            9
+          ],
+          "winner": 5,
+          "loser": 1
+        },
+        "privateSteps": 2,
+        "restores": 3,
+        "negative": 5,
+        "publicCount": 1,
+        "save": "9b62ad18327833805fbf4f0211c8b4bf4725cb5a74bbd81b185e039b9acb03ab",
+        "trace": "d4d0d46015f28731a907c3e6b76ecbf13791d477c1b57fc9b8c220306b629490"
+      }
+    },
+    {
+      "kind": "hannan",
+      "data": {
+        "seed": 0,
+        "desired": "peer-win",
+        "moves": 291,
+        "result": "主忠",
+        "compareAt": 44,
+        "outcome": {
+          "owner": 4,
+          "target": 0,
+          "cards": [
+            24,
+            19
+          ],
+          "ranks": [
+            6,
+            9
+          ],
+          "winner": 1,
+          "loser": 5
+        },
+        "privateSteps": 2,
+        "restores": 3,
+        "negative": 5,
+        "publicCount": 1,
+        "save": "fd612ab47cf31883f67a809464ee82bc5275876bcfba9c3f7a6c90f22e82a3e6",
+        "trace": "996fe0ef98f5ad75880d6a60e68f722be85ea1955d2f5ba1f4592e034036d4ef"
+      }
+    },
+    {
+      "kind": "hannan",
+      "data": {
+        "seed": 0,
+        "desired": "tie",
+        "moves": 281,
+        "result": "主忠",
+        "compareAt": 44,
+        "outcome": {
+          "owner": 4,
+          "target": 0,
+          "cards": [
+            62,
+            19
+          ],
+          "ranks": [
+            9,
+            9
+          ],
+          "winner": 0,
+          "loser": 0
+        },
+        "privateSteps": 2,
+        "restores": 3,
+        "negative": 5,
+        "publicCount": 1,
+        "save": "f5b8ceb81f3630007ed4a6979adc0633723a8366b099a58560631d6cc8507e6f",
+        "trace": "7b724c72f5c386c26fd77fc2bc58724f8bbc22df971ff194e68cc0e2414aabb1"
+      }
+    },
+    {
+      "kind": "jiebing",
+      "data": {
+        "seed": 0,
+        "policy": "cancel",
+        "steps": 371,
+        "checks": [
+          {
+            "at": 75,
+            "hit": 125,
+            "source": 3,
+            "amount": 1,
+            "target": null,
+            "card": null,
+            "gear": false,
+            "equipment": false,
+            "src": null,
+            "restored": true,
+            "publicCues": 0
+          },
+          {
+            "at": 244,
+            "hit": 515,
+            "source": 2,
+            "amount": 1,
+            "target": null,
+            "card": null,
+            "gear": false,
+            "equipment": false,
+            "src": null,
+            "restored": true,
+            "publicCues": 0
+          },
+          {
+            "at": 248,
+            "hit": 519,
+            "source": 2,
+            "amount": 1,
+            "target": null,
+            "card": null,
+            "gear": false,
+            "equipment": false,
+            "src": null,
+            "restored": true,
+            "publicCues": 0
+          },
+          {
+            "at": 282,
+            "hit": 599,
+            "source": 2,
+            "amount": 1,
+            "target": null,
+            "card": null,
+            "gear": false,
+            "equipment": false,
+            "src": null,
+            "restored": true,
+            "publicCues": 0
+          },
+          {
+            "at": 284,
+            "hit": 601,
+            "source": 2,
+            "amount": 1,
+            "target": null,
+            "card": null,
+            "gear": false,
+            "equipment": false,
+            "src": null,
+            "restored": true,
+            "publicCues": 0
+          },
+          {
+            "at": 293,
+            "hit": 628,
+            "source": 0,
+            "amount": 1,
+            "target": null,
+            "card": null,
+            "gear": false,
+            "equipment": false,
+            "src": null,
+            "restored": true,
+            "publicCues": 0
+          }
+        ],
+        "negatives": [
+          "missing-receipt",
+          "wrong-seq",
+          "not-closed",
+          "wrong-donor",
+          "changed-history"
+        ],
+        "save": "22f659b782eafa967c463e99da2da59f4ab22834d65b1f0f5b310862b3e2f212",
+        "trace": "3a75c8245c49f24ee9ad21f1815c82e72d3311f370c4fe6322be9d17e4c5e90d",
+        "result": "主忠"
+      }
+    },
+    {
+      "kind": "jiebing",
+      "data": {
+        "seed": 1,
+        "policy": "hand",
+        "steps": 269,
+        "checks": [
+          {
+            "at": 64,
+            "hit": 142,
+            "source": 3,
+            "amount": 1,
+            "target": 1,
+            "card": 79,
+            "gear": false,
+            "equipment": false,
+            "src": 7,
+            "restored": true,
+            "publicCues": 1
+          },
+          {
+            "at": 91,
+            "hit": 214,
+            "source": 3,
+            "amount": 1,
+            "target": 1,
+            "card": 27,
+            "gear": false,
+            "equipment": false,
+            "src": 7,
+            "restored": true,
+            "publicCues": 1
+          },
+          {
+            "at": 144,
+            "hit": 329,
+            "source": 4,
+            "amount": 1,
+            "target": 1,
+            "card": 152,
+            "gear": true,
+            "equipment": true,
+            "src": 8,
+            "restored": true,
+            "publicCues": 1
+          }
+        ],
+        "negatives": [
+          "missing-receipt",
+          "wrong-seq",
+          "not-closed",
+          "wrong-donor",
+          "changed-history",
+          "wrong-card",
+          "wrong-rng",
+          "wrong-equip",
+          "wrong-route"
+        ],
+        "save": "91e310e94964cf0e5a888059878c8da86829fd0442a2cdf0cdfd30dd87bf4eee",
+        "trace": "4963b22438c4302704e931c4f3680bb5ce80d93717b0759169ae5d84b574cd57",
+        "result": "内奸"
+      }
+    },
+    {
+      "kind": "jiebing",
+      "data": {
+        "seed": 0,
+        "policy": "gear",
+        "steps": 277,
+        "checks": [
+          {
+            "at": 75,
+            "hit": 125,
+            "source": 3,
+            "amount": 1,
+            "target": 0,
+            "card": 161,
+            "gear": true,
+            "equipment": true,
+            "src": 4,
+            "restored": true,
+            "publicCues": 1
+          },
+          {
+            "at": 269,
+            "hit": 574,
+            "source": 2,
+            "amount": 1,
+            "target": 0,
+            "card": 149,
+            "gear": true,
+            "equipment": true,
+            "src": 4,
+            "restored": true,
+            "publicCues": 1
+          }
+        ],
+        "negatives": [
+          "missing-receipt",
+          "wrong-seq",
+          "not-closed",
+          "wrong-donor",
+          "changed-history",
+          "wrong-card",
+          "wrong-rng",
+          "wrong-equip",
+          "wrong-route"
+        ],
+        "save": "3cf2634066d5a9eb346168905d647326e17cb59b451cd56c1ba9732e0e148ff1",
+        "trace": "6e7ec63c83060aa9425fe50d8a7ee28035b828d936cfefe527c9f4224c547f04",
+        "result": "主忠"
+      }
+    }
+  ],
+  "followup": {
+    "candidate": "267fc6e2e285db142a587b85d0ecfe1e34a24f04",
+    "run": 52180604639,
+    "job": 161356887103,
+    "mandatoryHost": {
+      "games": 3,
+      "steps": 917,
+      "negative": 26
+    },
+    "extraProbe": "failure; actual kernel rejection; diagnostic ongoing; not final"
+  },
+  "limits": [
+    "independent experimental exact single pilot only; no shared identity registration",
+    "prior targeted pass cannot resolve new extra actual failure",
+    "no independent full damage source derivation or all equipment restrictions",
+    "no confirmed authorized artwork/voice/review; not whole-hero acceptance"
+  ]
+}
