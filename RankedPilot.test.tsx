@@ -3,6 +3,7 @@ import {enableRankedPilot,rankedVersion} from "./content/ranked.ts";
 import {encode,newMatch,submit} from "./engine/match.ts";
 import {perspective} from "./engine/view.ts";
 import {s12Keys} from "./engine/contest/ranked-versions.ts";
+import {decide as decideH4} from "./tests/h4.ts";
 import {rankedPairs} from "./standard/ranked.ts";
 import {draftBots,load,SAVE_KEY,startTable} from "./ui/session.ts";
 
@@ -349,4 +350,24 @@ test("[sk-3523] 双人排位 · 谋马超 reaches the opposite seat with 马术 
   const g=load(app.storage()[SAVE_KEY]).state;
   expect(g.events.find(e=>e.seq>pending.sequence && e.type==="skill")).toMatchObject({actor:0,name:"铁骑",
     origin:{versionKey:key,skillId:"sk-3523",sourceId:"printed",branchId:"draw"}});
+});
+
+test("双人排位 · 界郭嘉 恢复真实天妒与遗计私选",async()=>{
+  const key="msgs-2048-classic",scenario=rankedPairs(key);
+  if(enableRankedPilot&&rankedVersion===key)await lobby(0);
+  for(const [step,skill,branch] of [[23,"sk-3572","draw"],[24,"sk-3572","gift"],[75,"sk-3570","base"]] as const){
+    let m=newMatch(scenario,0);
+    while(m.state.revision<step)m=submit(m,decideH4(m.state,key,0));
+    const app=await open("./App.tsx",{...screen,storage:{[SAVE_KEY]:encode(m)}});
+    await app.press("启动游戏");
+    await app.waitFor("id:resume");
+    await app.press("id:resume");
+    await app.waitFor("id:choice-0");
+    expect(perspective(m.state,1).actions).toEqual([]);
+    await app.press("id:choice-0");
+    await app.waitUntil(()=>JSON.parse(app.storage()[SAVE_KEY]).moves.length>step);
+    const g=load(app.storage()[SAVE_KEY]).state;
+    expect(g.events.find(e=>e.seq>m.state.sequence&&e.type==="skill"&&e.origin?.versionKey===key)).toMatchObject({
+      type:"skill",actor:0,origin:{versionKey:key,sourceId:"printed",skillId:skill,branchId:branch}});
+  }
 });
