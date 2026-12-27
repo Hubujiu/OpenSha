@@ -322,6 +322,7 @@ function fork(g: Game): Game {
     ...(g.clashes?{clashes:[]}:{}),
     ...(g.stratagem?{stratagem:undefined}:{}),
     ...(g.disarms?{disarms:[]}:{}),
+    ...(g.mao?{mao:{...g.mao,suits:[...g.mao.suits],pending:[...g.mao.pending]}}:{}),
     ...(g.h108b?{h108b:JSON.parse(JSON.stringify(g.h108b))}:{}),
     ...(g.h207?{h207:JSON.parse(JSON.stringify(g.h207))}:{}),
     ...(g.raid?{raid:{...g.raid}}:{}),

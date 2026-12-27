@@ -1,3 +1,4 @@
+import {markMao} from "./abilities/msgs-2828.ts";
 import {fumanUse} from "./abilities/ma-gift.ts";
 import {jinTao,wuBan} from "./abilities/h109-binding.ts";
 import {captureRaid} from "./abilities/raid-window.ts";
@@ -100,6 +101,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   }
   const silver = payer !== g.turn.seat && item(g,owner,"weapon") === "银月枪" && physical.length > 0 &&
     physical.every(id => (prepaid || owner.hand.includes(id)) && isBlack(printed(g,owner,id)));
+  if(p.general?.versionKey==="msgs-2828-classic")markMao(g,u);
   for (const id of physical) {
     g.stack.push({ kind: "settle", card: id });
     if(!prepaid)g.resolving.push(id);

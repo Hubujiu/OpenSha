@@ -25,6 +25,7 @@ function play(id,seed){
   let resumed=false,anchor=-1;
   while(m.state.prompt && trace.moves.length<5000){
     const g=m.state,a=giftDecision(g,key);
+    if(id===2828 && anchor<0 && g.prompt?.kind==="pick" && g.prompt.title.startsWith("秉清"))anchor=g.revision;
     if(anchor<0 && a.type==="activate" && a.name.startsWith(key+"/"))anchor=g.revision;
     m=submit(m,a);
     record(m,g.sequence);
@@ -49,10 +50,12 @@ function play(id,seed){
   console.log(key,seed,m.state.result,trace.moves.length,JSON.stringify(seen),anchor);
   if(id===3986)assert.equal(seen.filter(x=>x[1]==="reward").length,5);
   const wrong=structuredClone(trace);
-  wrong.moves[anchor].action.name="msgs-0-classic/sk-0";
+  if(id===2828)wrong.moves[anchor].action.choice=wrong.moves[anchor-1].next.count;
+  else wrong.moves[anchor].action.name="msgs-0-classic/sk-0";
   verify(key,[wrong],true);
   verify(key,[trace]);
   return trace;
 }
 reportPilot(pilotIdentity(5,"msgs-3986-classic"),[play(3986,1)]);
 reportPilot(pilotIdentity(5,"msgs-2762-classic"),[play(2762,1)]);
+reportPilot(pilotIdentity(5,"msgs-2828-classic"),[play(2828,1)]);

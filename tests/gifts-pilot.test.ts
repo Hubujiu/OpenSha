@@ -49,3 +49,27 @@ test("2762 巨贾 · lord cap 4, 资援 private sum 13 and heal only injured rec
   const healed=submit(m,giftDecision(m.state,key));
   expect(healed.state.players[1].hp).toBe(p.maxHp);
 });
+
+test("2828 秉清 · each use unwinds before a private, optional, seat-bound choice",()=>{
+  const key="msgs-2828-classic";
+  let m=at07(key,5);
+  for(const [rev,branch] of [[11,"draw"],[14,"discard"],[18,"damage"]] as const){
+    while(m.state.revision<rev)m=submit(m,giftDecision(m.state,key));
+    const g=m.state,a=giftDecision(g,key),q=g.prompt;
+    if(q?.kind!=="pick")throw Error("Missing Bingqing choice");
+    expect(perspective(g,1).actions.length).toBe(0);
+    expect(trySubmit(m,{...a,actor:1}).accepted).toBe(false);
+    expect(trySubmit(m,{...a,type:"choose",index:q.options.length}).accepted).toBe(false);
+    if(branch==="damage")expect(q.options.some(o=>o.target===0)).toBe(false);
+    const cancel=submit(m,legalActions(g).at(-1)!);
+    expect(cancel.state.events.some(e=>e.seq>g.sequence && e.type==="skill" && e.origin)).toBe(false);
+    expect(cancel.state.mao?.pending.length).toBe(0);
+    const saved=encode(m);
+    m=submit(restore(pilotIdentity(5,key),saved),a);
+    expect(m.state.events.some(e=>e.seq>g.sequence && e.type==="skill" && e.origin?.branchId===branch)).toBe(true);
+    expect(g.mao?.pending.length).toBe(1);
+    if(branch==="draw")expect(m.state.players[0].hand.length).toBe(g.players[0].hand.length+2);
+    if(branch==="discard")expect(m.state.transfers.some(t=>t.dst===1)).toBe(true);
+    if(branch==="damage")expect(m.state.players[1].hp).toBe(g.players[1].hp-1);
+  }
+});

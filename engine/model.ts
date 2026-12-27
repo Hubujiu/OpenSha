@@ -251,6 +251,7 @@ export type Effect =
   | {kind:"sun"; choice:"self"|"patient"|"draw"|"pass"}
   | import("./abilities/li-cheng.ts").LCStep
   | import("./abilities/xi-yang.ts").XYStep
+  | import("./abilities/msgs-2828.ts").BingEffect
   | import("./abilities/deng.ts").DengEffect
   | import("./abilities/du-zhong.ts").DZStep
   | import("./abilities/pang-pilot.ts").DeathChoice
@@ -312,6 +313,7 @@ export type EventData =
 export type GameEvent = EventData & { seq: number; turn: number };
 
 export interface Game {
+  mao?:import("./abilities/msgs-2828.ts").MaoState;
   h109c?:import("./abilities/ma-gift.ts").Mark;
   h108c?:import("./abilities/h108c.ts").State;
   h108b?:import("./abilities/h108b.ts").State;
