@@ -19,7 +19,7 @@ jobs:
           node-version: '24.22.3'
           package-manager-cache: false
       - name: Run exact acceptance gate structural tests and denied-read probe
-        run: COMBINED_PLAYBACK_EXPECT_BASELINE=1 node --test tools/hero-acceptance/index.test.mjs
+        run: node --test tools/hero-acceptance/index.test.mjs
       - name: Read only pinned source JSON and route receipt text (blobless fetch)
         run: |
           git fetch --depth=1 --filter=blob:none --no-tags origin 1e0637dd43d88f329f368b3306595fe83c055318 86e7c045e9b01782960a91e29bbc5531b8600cb3

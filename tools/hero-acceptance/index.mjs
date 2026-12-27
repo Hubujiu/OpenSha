@@ -181,7 +181,7 @@ export function evaluate(row,delivery,receipt,{candidate,trust,read}){
   }
   check(artHashes.length===roles.length&&new Set(artHashes).size===roles.length,"portrait:layers-duplicate-or-missing");
   const cueRecords=indexed(r.cues,c=>key(c?.address));
-  const playedHashes=new Set(),durations=new Map();
+  const playedHashes=new Set(),durations=new Map(),voiceRightsCleared=new Set();
   check(cueRecords&&voices&&sameSet([...cueRecords.keys()],[...voices.keys()]),"voice:cue-inventory-mismatch");
   for(const [k,line] of voices??[]){
     const c=cueRecords?.get(k);
@@ -190,7 +190,7 @@ export function evaluate(row,delivery,receipt,{candidate,trust,read}){
     // Do not open candidate voice bytes merely to diagnose additional format
     // issues when independently reviewed rights have not cleared their gate.
     const rightsProof=rightsOK&&artifact(c?.rights?.evidence,"voice:rights:"+k);
-    if(rightsProof)artifact(c?.listened?.evidence,"voice:listen:"+k);
+    if(rightsProof){voiceRightsCleared.add(k);artifact(c?.listened?.evidence,"voice:listen:"+k);}
     else check(false,"voice:listen:"+k+":rights-not-cleared");
     const b=rightsProof?artifact(c?.audio,"voice:file:"+k,"wav"):null;
     if(!rightsProof)check(false,"voice:file:"+k+":rights-not-cleared");
@@ -228,7 +228,10 @@ export function evaluate(row,delivery,receipt,{candidate,trust,read}){
       check(x?.kind==="actual-audio"&&x?.versionKey===v&&x?.candidateCommit===candidate&&x?.mode===mode&&x?.audioSha256===c?.audio?.sha256&&x?.displayedSubtitle===line.subtitle&&x?.publicEvent===true&&x?.started===true&&x?.ended===true&&Number.isFinite(x?.durationMs)&&x.durationMs>0&&Math.abs(x.durationMs-durations.get(k))<=Math.max(150,durations.get(k)*0.15)&&text(x?.eventId)&&!ids.has(x.eventId),p+"playback:"+k);
       if(text(x?.eventId))ids.add(x.eventId);
       check(x?.cancelSilent===true&&x?.hiddenSilent===true&&x?.restoreSilent===true&&x?.wrongSourceSilent===true,p+"playback-negatives:"+k);
-      artifact(x?.evidence,p+"playback:"+k);
+      // A playback proof is a generic private artifact and could itself be
+      // media. Do not read it for a cue whose reviewed rights did not clear.
+      if(voiceRightsCleared.has(k))artifact(x?.evidence,p+"playback:"+k);
+      else check(false,p+"playback:"+k+":rights-not-cleared");
     }
   }
   return result(issues.length?"pending":"pass");
