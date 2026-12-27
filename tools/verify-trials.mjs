@@ -7,13 +7,17 @@ import {trialFrame} from "../engine/abilities/certify.ts";
 import {playRoster} from "./strain.mjs";
 import {actors} from "../standard/lab.ts";
 
-function record(names,seed,prefer) {
+export function collectTrial(names,seed,policy,prefer) {
   const r={steps:[]};
-  playRoster(names,seed,"mixed",(g,a)=>{
+  const outcome=playRoster(names,seed,policy,(g,a)=>{
     if(a)r.steps.push({actor:a.actor,stamp:a.at,moves:g.transfers,next:trialFrame(g)});
     else Object.assign(r,{initialOrder:g.initialOrder,initialMoves:g.transfers,initialCaps:g.scenario.seats.map(p=>p.maxHp),initial:trialFrame(g)});
   },3500,prefer);
-  return r;
+  return {trace:r,outcome};
+}
+
+function record(names,seed,prefer) {
+  return collectTrial(names,seed,"mixed",prefer).trace;
 }
 
 export function verifyTrials(runner,work) {
@@ -218,7 +222,49 @@ export function verifyTrials(runner,work) {
   reject(wind,v=>v.steps[fog].next.sky.fog=[99],"absent sky target");
   reject(wind,v=>v.steps[fog].next.sky.wind=3,"wind silently redirected");
   reject(wind,v=>v.steps[fog].next.starts.push(0),"weather after owner return");
+  {
+    const bench=["司马懿·神","张飞","关羽","马超"];
+    const seals=record(bench,15),retrial=record(bench,0);
+    const used=name=>seals.steps.findIndex(e=>e.next.endurance.used===name);
+    const awake=seals.steps.findIndex(e=>e.next.seats[0].spent.includes("拜印"));
+    const slain=seals.steps.findIndex(e=>e.next.endurance.slain!=null);
+    const drop=seals.steps.findIndex(e=>e.next.endurance.offer==="弃牌");
+    const swap=retrial.steps.findIndex(e=>e.next.endurance.used==="鬼才");
+    const [exchange,exclusive,pursuit,insight,exile]=["制衡","完杀","连破","集智","放逐"].map(used);
+    assert.ok([awake,slain,drop,exchange,exclusive,pursuit,insight,exile,swap].every(i=>i>0),
+      "Exercise awakening, all five paid skills, a physical discard and a credited extra turn");
+    for(const r of [seals,retrial])appendFileSync(path,JSON.stringify(r)+"\n");
+    reject(seals,v=>v.initial.endurance.marks++,"unearned opening endurance");
+    reject(seals,v=>v.steps[awake].next.endurance.owner=1,"reassigned awakening");
+    reject(seals,v=>v.steps[awake].next.starts=[],"awakening outside preparation");
+    reject(seals,v=>v.steps[drop].next.endurance.offer="","unreported discard credit");
+    reject(seals,v=>v.steps[exchange].next.endurance.exchange=false,"second exchange available");
+    reject(seals,v=>v.steps[exclusive].next.endurance.used="","temporary skill without payment");
+    reject(seals,v=>v.steps[insight].next.endurance.marks++,"returned strategy payment");
+    reject(seals,v=>v.steps[exile].next.endurance.used="集智","wrong decision window");
+    reject(retrial,v=>v.steps[swap-1].next.endurance.offer="","rejudgement without an offer");
+    reject(seals,v=>v.steps[slain].next.endurance.slain=0,"self kill credit");
+    reject(seals,v=>v.steps[slain].next.endurance.slain=2,"surviving kill target");
+    reject(seals,v=>v.steps[pursuit].next.endurance.queued=false,"unqueued pursuit");
+    reject(seals,v=>v.steps[pursuit].next.endurance.extra=false,"pursuit as a normal turn");
+    reject(seals,v=>v.steps[pursuit].next.endurance.used="","missing pursuit authorization");
+    reject(seals,v=>v.steps[pursuit].next.endurance.started++,"spent one grant twice");
+    reject(seals,v=>v.steps[pursuit].next.endurance.waiting++,"extra turn retained after use");
+    reject(seals,v=>v.steps[awake].next.endurance.extra=true,"normal preparation as extra turn");
+  }
   const fate=record(["关羽·神","司马懿","郭嘉","张飞"],1);
+  const injury=fate.steps.findIndex(e=>e.next.hits.length);
+  const held=fate.steps.findIndex(e=>e.next.waitingHits.length);
+  const paidHit=fate.steps.findIndex(e=>e.next.settledHits.length);
+  assert.ok(injury>=0 && held>=0 && paidHit>=0,"Exercise actual, suspended and settled damage");
+  reject(fate,v=>v.initial.hits.push({source:null,target:1,amount:1}),"unpaid opening damage");
+  reject(fate,v=>v.steps[injury].next.hits[0].amount++,"inflated damage");
+  reject(fate,v=>v.steps[injury].next.hits[0].source=4,"unseated source of damage");
+  reject(fate,v=>v.steps[held].next.waitingHits.pop(),"lost pending damage");
+  reject(fate,v=>{
+    const hits=v.steps[paidHit].next.settledHits;
+    hits.push(hits[0]);
+  },"repeated damage settlement");
   const accuse=fate.steps.findIndex(e=>e.next.fate?.stage==="chosen");
   const execute=fate.steps.findIndex(e=>e.next.fate?.stage==="dead");
   assert.ok(accuse>=0 && execute>accuse && fate.steps[execute].next.fate.target===1,"Exercise nightmare verdict");
@@ -257,6 +303,106 @@ export function verifyTrials(runner,work) {
   const use=field.steps.findIndex(x=>x.moves.some(m=>m.src>=43 && m.dst===2));
   assert.ok(use>turn,"Exercise an actual attachment payment");
   reject(field,v=>v.steps[use].moves.find(m=>m.src>=43 && m.dst===2).dst=7,"direct field claim");
+  {
+    const raid=record(["张辽·神","张飞","吕布","太史慈"],6);
+    const take=raid.steps.findIndex(e=>e.next.raid.exchange?.skill && e.next.raid.loan);
+    const release=raid.steps.findIndex((e,i)=>i>take && !e.next.raid.loan);
+    const duel=raid.steps.findIndex(e=>e.next.raid.offer?.cause==="决斗");
+    const wound=raid.steps.findIndex(e=>e.next.raid.offer?.cause==="受伤");
+    assert.ok(take>0 && release>take+1 && duel>0 && wound>0,"Exercise loan, release, duel and injury");
+    appendFileSync(path,JSON.stringify(raid)+"\n");
+    reject(raid,v=>v.initial.raid.loan=v.steps[take].next.raid.loan,"opening seizure");
+    reject(raid,v=>v.initial.raid.pending=true,"unpaid opening reservation");
+    reject(raid,v=>v.steps[take+1].next.raid.pending=true,"resuspended active loan");
+    reject(raid,v=>v.steps[take-1].next.raid.playing=false,"seizure outside play");
+    reject(raid,v=>v.steps[take-1].next.raid.offer=null,"unoffered seizure");
+    reject(raid,v=>{
+      const r=v.steps[take-1].next.raid;
+      r.waiting.push(r.offer);
+    },"repeated window from one injury");
+    reject(raid,v=>v.steps[take].next.raid.exchange.slot=null,"skipped slot cost");
+    reject(raid,v=>v.steps[take].next.seats[0].areas.closed=[],"unpaid slot");
+    reject(raid,v=>v.steps[take].next.raid.loan.target=0,"loan to self");
+    reject(raid,v=>{
+      const r=v.steps[take].next.raid;
+      r.loan.skill=r.exchange.skill="武神";
+    },"unprinted skill");
+    reject(raid,v=>v.steps[take+1].next.raid.loan=null,"early return");
+    reject(raid,v=>v.steps[release].next.raid.loan=v.steps[release-1].next.raid.loan,"late return");
+    reject(raid,v=>v.steps[duel+1].next.seats[0].areas.closed=[],"restoring two slots");
+    reject(raid,v=>v.steps[wound+1].next.raid.exchange=null,"missing compulsory restoration");
+    const cargo=record(["张辽·神","孙尚香","周妃","关羽"],56,v=>{
+      if(v.turn.number!==1)return;
+      if(v.prompt?.kind==="pick"){
+        const label=v.prompt.title==="夺锐"?"枭姬 · 废除宝物":v.prompt.title==="良姻 · 各摸一张"?"放弃":null;
+        return label?v.actions.find(a=>v.prompt.options[a.index]?.label===label):v.actions[0];
+      }
+      const card=name=>v.actions.find(a=>a.type==="play" && v.scenario.cards[a.card].name===name);
+      return card("木牛流马")??v.actions.find(a=>a.type==="activate" && a.name==="木牛流马")??card("杀");
+    });
+    const held=cargo.steps.findIndex(e=>e.next.raid.pending);
+    assert.ok(held>0 && cargo.steps[held+2].next.raid.pending && !cargo.steps[held+3].next.raid.pending &&
+      cargo.steps[held+3].next.raid.loan?.skill==="枭姬","Exercise payment across a third-party cargo reaction");
+    appendFileSync(path,JSON.stringify(cargo)+"\n");
+    reject(cargo,v=>v.steps[held+1].next.raid.loan=null,"dropped reserved loan");
+    reject(cargo,v=>v.steps[held+1].next.raid.loan.skill="结姻","substituted reserved loan");
+    const contestWin=record(["张辽·神","张飞","吕布","太史慈"],27);
+    const compare=contestWin.steps.findIndex(e=>e.next.raid.offer?.cause==="拼点" && e.next.raid.clashes.length);
+    assert.ok(compare>0,"Exercise a paid comparison win");
+    appendFileSync(path,JSON.stringify(contestWin)+"\n");
+    reject(contestWin,v=>v.steps[compare].next.raid.clashes[0].cards.reverse(),"reversed comparison");
+    reject(contestWin,v=>v.steps[compare].next.raid.clashes=[],"invented comparison");
+    reject(contestWin,v=>v.steps[compare+1].next.raid.exchange.slot="offensive","unavailable restoration");
+  }
+  const tacticsFire=record(["陆逊·神","刘备·神","张飞","马超","孙坚"],93);
+  const plan=kind=>tacticsFire.steps.findIndex(e=>e.next.stratagem?.kind===kind);
+  const even=plan("横置"),odd=plan("奇袭"),volley=plan("齐攻"),arm=plan("绽火"),fireAt=plan("点火");
+  assert.ok(even>=0 && odd>even && volley>odd && arm>volley && fireAt>arm &&
+    tacticsFire.steps[arm].next.disarms.length>=2 && tacticsFire.steps[arm].moves.length>0,
+    "Exercise both parities, a full-price volley and a multi-seat fire line");
+  appendFileSync(path,JSON.stringify(tacticsFire)+"\n");
+  reject(tacticsFire,v=>v.initial.seats[0].strategy=1,"free opening strategy");
+  reject(tacticsFire,v=>v.steps[even].next.stratagem.kind="奇袭","strike with even marks");
+  reject(tacticsFire,v=>v.steps[odd].next.stratagem.kind="横置","link with odd marks");
+  reject(tacticsFire,v=>v.steps[odd].next.seats[0].strategy++,"duplicate damage credit");
+  reject(tacticsFire,v=>v.steps[volley].next.stratagem.targets.pop(),"incomplete volley");
+  reject(tacticsFire,v=>v.steps[volley].next.seats[0].strategy+=8,"refunded volley");
+  reject(tacticsFire,v=>v.steps[arm].next.seats[0].spent=[],"unpaid fire line");
+  reject(tacticsFire,v=>v.steps[arm].next.stratagem.targets[1]=1,"duplicate fire seat");
+  reject(tacticsFire,v=>v.steps[arm].next.stratagem.actor=1,"foreign fire line");
+  reject(tacticsFire,v=>v.steps[arm].next.disarms[1]=0,"overlapping equipment batches");
+  reject(tacticsFire,v=>v.steps[arm].next.disarms.pop(),"skipped equipment batch");
+  reject(tacticsFire,v=>v.steps[arm].next.fireline.next--,"early fire choice");
+  reject(tacticsFire,v=>v.steps[fireAt].next.stratagem.targets=[0],"unchosen fire target");
+  reject(tacticsFire,v=>v.steps[fireAt].next.stratagem=null,"lost fire decision");
+  const rage=record(["吕布·神","关羽","张飞","马超"],3);
+  const charged=price=>rage.steps.findIndex(e=>e.next.rage.bill?.price===price);
+  const fee=charged(1),life=charged(0),breach=charged(2),burst=charged(6);
+  const elapsed=rage.steps.findIndex((e,i)=>i>breach && !e.next.rage.targets.length);
+  assert.ok([fee,life,breach,burst,elapsed].every(i=>i>0),"Exercise both trick fees, armor suppression and mass damage");
+  appendFileSync(path,JSON.stringify(rage)+"\n");
+  reject(rage,v=>v.initial.rage.marks++,"free opening rage");
+  reject(rage,v=>v.steps[fee-1].next.rage.fee=0,"non-tactic assessment");
+  reject(rage,v=>v.steps[fee].next.rage.bill=null,"missing mandatory trick cost");
+  reject(rage,v=>v.steps[life].next.rage.bill.price=1,"substituted mark for life");
+  reject(rage,v=>v.steps[breach].next.rage.marks++,"discounted grant");
+  reject(rage,v=>v.steps[breach].next.rage.bill.subject=0,"suppressed own armor");
+  reject(rage,v=>v.steps[breach].next.rage.targets.push(1),"extra target for free");
+  reject(rage,v=>v.steps[elapsed].next.rage.targets=[1],"retained grant on next turn");
+  reject(rage,v=>v.steps[burst].next.rage.burst=false,"repeatable mass damage");
+  reject(rage,v=>v.steps[burst].next.rage.marks++,"unearned damage credit");
+  reject(rage,v=>v.steps[burst].next.rage.bill.price=2,"underpaid mass damage");
+  // Use all four ledgers in the same match. A single wound can
+  // legitimately pay both an outgoing and an incoming trigger.
+  const joint=record(["张辽·神","吕布·神","陆逊·神","司马懿·神","蔡文姬","太史慈"],30160);
+  const paired=target=>joint.steps.findIndex(({next:t})=>t.settledHits.some(h=>h.source===2 && h.target===target)
+    && t.seats[target].life===0 && !t.seats[target].silenced);
+  const rageHit=paired(1),enduranceHit=paired(3);
+  assert.ok(rageHit>=0 && enduranceHit>=0 && joint.steps.some(e=>e.next.raid.loan),"Exercise shared hit accounting");
+  appendFileSync(path,JSON.stringify(joint)+"\n");
+  reject(joint,v=>v.steps[rageHit].next.rage.marks--,"omitted recipient rage");
+  reject(joint,v=>v.steps[enduranceHit].next.endurance.marks--,"omitted recipient endurance");
+  reject(joint,v=>v.steps[enduranceHit].next.seats[2].strategy--,"omitted source strategy");
   const errors=batch.finish();
   execFileSync(runner,["laboratory",path],{stdio:"inherit",windowsHide:true});
   console.log("Lean rejected "+errors+" modified laboratory records.");

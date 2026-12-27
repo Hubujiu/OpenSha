@@ -1,3 +1,4 @@
+import { offerRetrial } from "./abilities/endurance.ts";
 import { resolveFate } from "./abilities/sentence.ts";
 import { attached, table, deck, move, delay, processCard, discard, receive } from "./movement.ts";
 import { isBlack, matches, pip } from "./cards.ts";
@@ -8,7 +9,7 @@ import { salute } from "./abilities/economy.ts";
 import { dispatch } from "./triggers.ts";
 import { def, detach, emit, pick, remove, takeTop, trace } from "./zones.ts";
 import { rule } from "./vm.ts";
-import { eligible,printed } from "./abilities/filters.ts";
+import { eligible,printed,retrialCards } from "./abilities/filters.ts";
 import { healOne } from "./abilities/jobs.ts";
 import { lightning } from "./abilities/reactions.ts";
 
@@ -62,9 +63,10 @@ export function replaceJudge(g: Game, judge: Judge, revealed: CardId, seats: Sea
     return;
   }
   const p = g.players[actor];
+  if(g.scenario.training && offerRetrial(g,p,judge,revealed,rest))return;
   const name = has(p, "鬼才") ? "鬼才" : has(p, "鬼道") ? "鬼道" : "";
-  const ids = name === "鬼才" ? p.hand : name === "鬼道"
-    ? [...p.hand, ...Object.values(p.equipment)].filter(id => isBlack(printed(g,p,id))) : [];
+  const ids = retrialCards(g,p,name === "鬼才" ? p.hand : name === "鬼道"
+    ? [...p.hand, ...Object.values(p.equipment)].filter(id => isBlack(printed(g,p,id))) : []);
   const next: Effect = { kind: "replaceJudge", judge, revealed, seats: rest };
   if (!ids.length) { g.stack.push(next); return; }
   const choices: Option[] = ids.map(card => ({

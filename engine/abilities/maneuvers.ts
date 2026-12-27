@@ -1,6 +1,8 @@
 /** Optional replacements offered before the phase clock advances.
  * Both answers resume exactly one phase. Only the paid branch skips it. */
+import { returnSkill } from "./seizure.ts";
 import { releaseCamp } from "./camp.ts";
+import { dropRage } from "./loadout.ts";
 import { clearSky } from "./weather.ts";
 import { dropMask } from "./masks.ts";
 import { withdrawScars } from "./defiance.ts";
@@ -159,7 +161,10 @@ export function silence(g:Game,victim:Player,source:Seat|null) {
   withdrawScars(g,p);
   clearSky(g,p);
   releaseCamp(g,p);
+  if(p.strategy!=null)delete p.strategy;
+  dropRage(p);
   delete p.resent;
   p.silenced=true;
+  if(p.general?.skills.includes("夺锐"))returnSkill(g,p.seat);
   g.deaths.push({victim:victim.seat,credit:source,start:g.transfers.length,stop:g.transfers.length});
 }

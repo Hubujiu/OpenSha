@@ -1,11 +1,12 @@
 /** Optional lab modifiers. Card identity is always physical. A suit or
  * name substitution is scoped to an owner and never changes the deck. */
+import { intimidates } from "./seizure.ts";
 import { muted } from "./loadout.ts";
 import { slotBuff } from "./slots.ts";
 import { barred } from "./vows.ts";
-import { decide } from "../ruleset/permissions.ts";
+import { decide,permissions } from "../ruleset/permissions.ts";
 import { listens,snapshot } from "../ruleset/core.ts";
-import type { Card,Seat } from "../cards.ts";
+import type { Card,CardId,Seat } from "../cards.ts";
 import { isBlack } from "../cards.ts";
 import type { Game,Player,Use } from "../model.ts";
 import { has } from "../rules.ts";
@@ -21,6 +22,14 @@ export function printed(g:Game,owner:Player,id:number):Card {
   const suit=tint?suits[decide(book,view,"@suit",owner.seat,null,c,suits.indexOf(plain),0,3)]:plain;
   const rank=power?decide(book,view,"@rank",owner.seat,null,c,c.rank,1,13):c.rank;
   return {...c,suit,rank};
+}
+// A retrial plays a physical card as a response. Apply the same hand
+// lock to innate, borrowed and awakened skills, without locking equipment.
+export function retrialCards(g:Game,p:Player,cards:CardId[]){
+  if(!g.scenario.training || !cards.length)return cards;
+  const actor=p.seat,permit=permissions(g,actor);
+  return cards.filter(card=>!(g.turn.lockedHand===actor && p.hand.includes(card)) &&
+    (!permit || permit("respond",g.scenario.cards[card],{card})));
 }
 export function variation(g:Game,p:Player,id:number,out:string[]) {
   const c=printed(g,p,id);
@@ -55,7 +64,8 @@ export function isCaptain(g:Game,p:Player) {
   return g.scenario.training?.captain===p.seat;
 }
 export function extendedLimit(g:Game,p:Player) {
-  if(p.seat===g.turn.seat && g.turn.flags.includes("庸肆"))return Math.max(0,p.maxHp-p.hp);
+  const penalty=p.hp<p.maxHp?g.players.reduce((n,q)=>n+Number(intimidates(g,q,p)),0):0;
+  if(p.seat===g.turn.seat && g.turn.flags.includes("庸肆"))return Math.max(0,p.maxHp-p.hp-penalty);
   const group=has(p,"血裔") && isCaptain(g,p) ?
     g.players.filter(t=>t!==p && t.life!=="dead" && t.general?.faction==="群").length : 0;
   const lost=g.turn.seat===p.seat?g.turn.flags.filter(f=>f==="妄尊").length:0;
@@ -63,7 +73,7 @@ export function extendedLimit(g:Game,p:Player) {
   const camp=Number(g.camp?.holder===p.seat)+
     (p.linked && g.players.some(t=>t.life!=="dead" && has(t,"结营"))?2:0);
   const loss=Number(g.turn.seat===p.seat && g.turn.flags.includes("魄袭停牌"));
-  return Math.max(0,camp-loss+rule("clanLimit",!muted(p) && spent(p,"魂姿")?p.maxHp:p.hp,group,lost)+
+  return Math.max(0,camp-loss-penalty+rule("clanLimit",!muted(p) && spent(p,"魂姿")?p.maxHp:p.hp,group,lost)+
     (slotBuff(g,p,"armor")?3:0)+study+(has(p,"绝境")?2:0));
 }
 export function doubleDodge(p:Player,t:Player) {

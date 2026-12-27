@@ -1,8 +1,9 @@
+import { sealRescue } from "./abilities/endurance.ts";
 import { releaseChain,linkUp } from "./abilities/chain.ts";
 import { weatherDamage } from "./abilities/weather.ts";
 import { brink } from "./abilities/soul.ts";
 import { tryDefiance } from "./abilities/defiance.ts";
-import { has } from "./abilities/loadout.ts";
+import { has,suppressedArmor } from "./abilities/loadout.ts";
 import { protect } from "./abilities/provisions.ts";
 import { queryEvent, resolveQuery, signal } from "./ruleset/core.ts";
 import { dispatch } from "./triggers.ts";
@@ -51,6 +52,7 @@ export function distress(g:Game,p:Player,source:number|null) {
     revealDying(g,p);
     if(p.hp>0) return;
   }
+  if(g.scenario.training)sealRescue(g,p);
   g.stack.push({ kind: "rescue", source, target: p.seat, seats: seatOrder(g, g.turn.seat) });
   trace(g, { point: "濒死", actor: p.seat, target:source });
   if(g.scenario.training){allowRevival(g,p);brink(g,p)}
@@ -93,7 +95,7 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
     emit(g, { type: "shield", actor: p.seat, amount: -absorbed });
   }
   const armor = p.equipment.armor;
-  if (amount && armor != null && !e.ignoreArmor) {
+  if (amount && armor != null && !e.ignoreArmor && !suppressedArmor(g,p)) {
     const { name, effect: guard, family } = g.scenario.cards[armor];
     if (guard.kind !== "equipment") throw new Error("Invalid armor");
     const old = amount;
@@ -109,6 +111,7 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
   }
   if (!amount) return;
   updateVitals(g,p,"damage",amount);
+  if(g.scenario.training)(g.hits??=[]).push({source:e.source,target:p.seat,amount});
   if(g.scenario.training && e.source===g.turn.seat)g.turn.harm=(g.turn.harm??0)+amount;
   emit(g, { type: "damage", actor: p.seat, source: e.source, amount, nature: e.nature });
   // The first seat resets immediately. Each remaining seat resets when its

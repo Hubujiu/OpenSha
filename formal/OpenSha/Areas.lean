@@ -4,7 +4,7 @@ import OpenSha.Attachments
 
 /-! The card-location ledger is the only source of worn equipment. An
 empty equipment array in a player description is not sufficient evidence.
-Slot recovery needs an actual transfer of that kind of equipment. -/
+The arsenal requires donated equipment. Seizure has a separate ledger. -/
 namespace OpenSha.Areas
 open List
 
@@ -85,6 +85,7 @@ theorem first_benefit {a b : State} {k : String} (ok : breach a b) (taken : a.be
 
 def transition (name : String) (a b : State) (spent : List String) (ms : List Routing.Move) (i : Nat) :=
   if name = "张绣" then arsenal a b spent ms i
-  else if name = "陆抗" then breach a b else initial b
+  else if name = "陆抗" then breach a b
+  else if name = "张辽·神" then !b.noJudge && b.benefit.isNone else initial b
 
 end OpenSha.Areas

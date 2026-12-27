@@ -1,8 +1,12 @@
+import { wonClash } from "./seizure.ts";
+import { tactics } from "./endurance.ts";
 import { cost,payment } from "./payment.ts";
+import { rageOptions,chooseRage } from "./rage.ts";
 import { slotOptions } from "./slots.ts";
 import { canAdvise } from "./counsel.ts";
 import { canClear } from "./honor.ts";
 import { canPledge } from "./writ.ts";
+import { canKindle } from "./strategy.ts";
 import { canRaid } from "./provisions.ts";
 import { challengeLord } from "./awakening.ts";
 import { controls } from "./control.ts";
@@ -28,12 +32,15 @@ function recipient(g:Game,p:Player){
 }
 
 export function activeTalents(g:Game,p:Player,out:string[]) {
+  if(p.rage)rageOptions(g,p,out);
   controls(g,p,out);
+  tactics(g,p,out);
   slotOptions(g,p,out);
   if(canAdvise(g,p))out.push("审时");
   if(canPledge(g,p))out.push("贞良");
   if(canClear(g,p))out.push("清侧");
   if(canRaid(g,p))out.push("飞军");
+  if(canKindle(g,p))out.push("绽火");
   if(challengeLord(g,p))out.push("制霸");
   const ready=(name:string)=>has(p,name) && !spent(p,name) && !g.turn.flags.includes(name);
   for(const name of ["驱虎","天义"] as const)if(ready(name) && others(g,p).some(t=>legalDuel(p,t,name)))out.push(name);
@@ -49,6 +56,9 @@ export function activeTalents(g:Game,p:Player,out:string[]) {
 }
 export function startTalent(g:Game,actor:number,name:string) {
   switch(name){
+    case "无前":case "神愤":chooseRage(g,g.players[actor],name);return true;
+    case "极略 · 制衡":g.stack.push({kind:"endurance",name:"制衡",actor,cards:[]});return true;
+    case "极略 · 完杀":g.stack.push({kind:"endurance",name:"完杀",actor});return true;
     case "雄乱":case "决堰":case "踞襄":g.stack.push({kind:"slots",name,actor});return true;
     case "业炎":case "魄袭":g.stack.push({kind:"four",actor,name});return true;
     case "审时":g.stack.push({kind:"counsel",actor,name});return true;
@@ -56,6 +66,7 @@ export function startTalent(g:Game,actor:number,name:string) {
     case "清侧":g.stack.push({kind:"honor",actor,name});return true;
     case "攻心":g.stack.push({kind:"inspection",actor,name});return true;
     case "成略":g.stack.push({kind:"study",actor,name});return true;
+    case "绽火":g.stack.push({kind:"strategy",actor,name,chosen:[]});return true;
     case "飞军":g.stack.push({kind:"provision",actor,name});return true;
     case "制霸":{
       const t=challengeLord(g,g.players[actor]);
@@ -88,7 +99,10 @@ function compareCards(g:Game,e:Faceoff) {
   if(!p.hand.includes(card) || !t.hand.includes(other))throw Error("Missing comparison card");
   emit(g,{type:"reveal",actor,card});
   emit(g,{type:"reveal",actor:target,card:other});
-  const won=rule("rankWin",printed(g,p,card).rank,printed(g,t,other).rank);
+  const left=printed(g,p,card).rank,right=printed(g,t,other).rank;
+  const won=rule("rankWin",left,right);
+  if(won)wonClash(g,actor,target,[card,other]);
+  else if(right>left)wonClash(g,target,actor,[other,card]);
   if(skill==="天义")g.stack.push(flag(won?"天义胜":"天义败"));
   if(skill==="驱虎")g.stack.push(won?{kind:"ability",name:"引虎",actor,target}:wounds(target,actor));
   if(skill==="制霸" && !won)g.stack.push({kind:"legacy",name:"纳牌",actor:target,cards:[card,other]});

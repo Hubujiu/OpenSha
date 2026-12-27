@@ -1,3 +1,4 @@
+import { wonClash } from "./abilities/seizure.ts";
 import { dragon } from "./abilities/soul.ts";
 import { wisdom } from "./abilities/slots.ts";
 import { afterPledge } from "./abilities/writ.ts";
@@ -128,6 +129,7 @@ export function resolveReply(g: Game, q: Response, reply: Reply | null) {
       if (!reply) {
         const bonus = !q.invasion && q.source === g.turn.seat && g.turn.flags.includes("裸衣") ? 1 : 0;
         const source=q.invasion && g.scenario.training ? dealer(g,q.source,q.card) : q.source;
+        if(g.scenario.training && !q.invasion)wonClash(g,q.source,actor);
         g.stack.push({ kind: "damage", source, target: actor, invasion:q.invasion, damage: 1 + bonus,
           nature: "normal", spread: false, card: q.card });
       } else defended(g,q);

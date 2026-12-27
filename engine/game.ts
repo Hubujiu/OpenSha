@@ -1,3 +1,5 @@
+import { returnSkill } from "./abilities/seizure.ts";
+import { creditDiscard,planPursuit } from "./abilities/endurance.ts";
 import { enterCamp } from "./abilities/camp.ts";
 import { clearSky } from "./abilities/weather.ts";
 import { matchCards } from "./abilities/deposits.ts";
@@ -43,8 +45,11 @@ function begin(g: Game, seat: Seat, extra = false) {
   const p = g.players[seat];
   tick(g,extra ? "extra" : "normal",seat);
   if (p.life === "dead") return;
+  if(g.scenario.training && g.players[g.turn.seat].withheld)returnSkill(g,g.turn.seat);
   if(g.sky)clearSky(g,p);
+  delete g.players[g.turn.seat].breaches;
   const anchor = g.turn.anchor;
+  if(g.players[g.turn.seat].finalBlow)delete g.players[g.turn.seat].finalBlow;
   g.turn = turn(seat, g.turn.number + 1, g.turn.round || 1);
   g.turn.extra = extra;
   g.ruleMarks = [];
@@ -53,6 +58,7 @@ function begin(g: Game, seat: Seat, extra = false) {
   if(g.scenario.training)enterCamp(g,p);
   if(g.contest) beginContestTurn(g,p);
   if (!extra) g.stack.push({ kind: "next", after: seat });
+  if(g.scenario.training)planPursuit(g);
   if(g.masks?.owner===seat)g.stack.push({kind:"mask",actor:seat,name:"回合结束"});
   if(g.camp?.holder===seat && g.camp.owner!==seat)g.stack.push({kind:"camp",actor:seat,collect:true});
   if(g.scenario.training)g.stack.push({kind:"closeOrders",actor:seat});
@@ -191,7 +197,7 @@ function advance(g: Game) {
     if (++depth > 10000) throw new Error("Runaway effect loop");
     const e = g.stack.pop();
     if (!e) throw new Error("Missing continuation");
-    if (e.kind === "resume" || e.kind === "phase" || e.kind === "judge" || e.kind === "next") {
+    if (e.kind === "resume" || e.kind === "phase" || e.kind === "phaseBody" || e.kind === "judge" || e.kind === "next") {
       checkOutcome(g);
       if (g.result !== null) return;
     }
@@ -238,6 +244,7 @@ export function createGame(scenario: Scenario, seed: number): Game {
   };
   if(scenario.training)for(const p of players){
     if(has(p,"怀橘"))p.oranges=3;
+    if(has(p,"狂暴"))p.rage=2;
     if(has(p,"结营"))p.linked=true;
   }
   prepareDraft(g);
@@ -252,9 +259,17 @@ export function createGame(scenario: Scenario, seed: number): Game {
 function fork(g: Game): Game {
   return {
     ...g, ruleMarks:[...g.ruleMarks], journal:[], revision: g.revision + 1, prompt: null, changes:g.players.map(()=>[]), edits:g.players.map(()=>[]), modes:[], bonuses:0, transfers:[], ticks:[], deaths:[], initialOrder:[],
+    ...(g.enduranceUse?{enduranceUse:undefined}:{}),
     ...(g.rotated!=null?{rotated:undefined}:{}),
     ...(g.camps?{camps:[]}:{}),
+    ...(g.exchange?{exchange:undefined}:{}),
+    ...(g.clashes?{clashes:[]}:{}),
+    ...(g.stratagem?{stratagem:undefined}:{}),
+    ...(g.disarms?{disarms:[]}:{}),
+    ...(g.hits?{hits:[]}:{}),
+    ...(g.settledHits?{settledHits:[]}:{}),
     ...(g.tokens?{tokens:[]}:{}),
+    ...(g.ragePaid?{ragePaid:undefined}:{}),
     ...(g.patterns?{patterns:[]}:{}),
     ...(g.verdictAt!=null?{verdictAt:undefined}:{}),
     ...(g.thresholds?{thresholds:{}}:{}),
@@ -358,6 +373,7 @@ export function transition(previous: Game, input: Action) {
       g.stack.push({ kind: "resume" });
       discard(g,action.card,detach(g,g.players[actor],action.card,true,"discard"));
       emit(g, { type: "discard", actor, card: action.card });
+      if(g.scenario.training)creditDiscard(g,g.players[actor]);
       break;
     case "respond":
     case "pass":

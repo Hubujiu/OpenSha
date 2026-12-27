@@ -1,4 +1,7 @@
+import { returnSkill } from "./abilities/seizure.ts";
+import { creditDeath } from "./abilities/endurance.ts";
 import { releaseCamp } from "./abilities/camp.ts";
+import { dropRage } from "./abilities/loadout.ts";
 import { clearSky,openingStars } from "./abilities/weather.ts";
 import { chooseFate } from "./abilities/sentence.ts";
 import { openingMasks } from "./abilities/masks.ts";
@@ -68,12 +71,15 @@ function deal(g: Game) {
 }
 
 export function finish(g: Game, result: Result, winners: Seat[]) {
+  if(g.scenario.training)returnSkill(g);
+  delete g.players[g.turn.seat].breaches;
   g.result = result;
   g.winners = winners;
   g.prompt = null;
   if (g.turn.pending) spend(g,"fizzle");
   unwind(g);
   g.extraTurns = [];
+  if(g.scenario.training)for(const p of g.players){delete p.finalBlow;delete p.pressure}
   for (const id of g.resolving) discard(g,id,table);
   g.resolving = [];
   g.market = [];
@@ -100,7 +106,10 @@ export function fall(g: Game, p: Player, source: Seat | null) {
     p.life="dead";
     g.changes[p.seat].push({kind:8,amount:0});
   }else updateVitals(g,p,"death",0);
+  if(g.scenario.training)returnSkill(g,p.seat);
   if(g.camp)releaseCamp(g,p);
+  if(p.strategy!=null)delete p.strategy;
+  if(p.rage!=null)dropRage(p);
   if(g.sky)clearSky(g,p);
   tick(g,"death",p.seat);
   trace(g, { point: "死亡", actor: p.seat, target:source });
@@ -125,6 +134,6 @@ export function fall(g: Game, p: Player, source: Seat | null) {
     // cleanup is separate from award transfers, which must then be empty.
     g.deaths.push({victim:p.seat,credit,start,stop:g.result === null ? g.transfers.length : start});
   }
-  if(g.scenario.training){silence(g,p,source);inherit(g,p)}
+  if(g.scenario.training){silence(g,p,source);creditDeath(g,p,source);inherit(g,p)}
   clearZones(g, p);
 }

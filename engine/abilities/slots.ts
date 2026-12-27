@@ -23,7 +23,7 @@ const mounts:Slot[]=["offensive","defensive"];
 const group=(slot:Slot)=>mounts.includes(slot)?mounts:[slot];
 const choices=(p:Player)=>slots.filter(slot=>slot!=="defensive" && group(slot).some(s=>!p.disabled?.includes(s)));
 
-function close(g:Game,p:Player,categories:readonly Slot[]){
+export function closeSlots(g:Game,p:Player,categories:readonly Slot[]){
   const newly=categories.filter(s=>!p.disabled?.includes(s));
   p.disabled=[...p.disabled??[],...newly];
   let first=true;
@@ -61,14 +61,17 @@ export function slotBuff(g:Game,p:Player,slot:Slot){
 
 export function wisdom(g:Game,p:Player,u:Use){
   const family=def(g,u).family;
-  if((family==="锦囊" || family==="延时") && slotBuff(g,p,"treasure"))
+  if(family!=="锦囊" && family!=="延时")return;
+  if(has(p,"极略") && !u.as && (u.materials==null || u.materials.length===1 && u.materials[0]===u.card))
+    g.stack.push({kind:"endurance",actor:p.seat,name:"集智"});
+  if(slotBuff(g,p,"treasure"))
     g.stack.push({kind:"slots",actor:p.seat,name:"集智"});
 }
 
 function breakSlot(g:Game,p:Player,slot:Slot){
   const actor=p.seat,first=!p.benefit;
   if(first)p.benefit=slot;
-  close(g,p,group(slot));
+  closeSlots(g,p,group(slot));
   if(slot==="weapon" || !first)g.turn.flags.push("决堰-"+slot);
   if(slot==="armor")g.stack.push(drawN(actor,3));
 }
@@ -101,7 +104,7 @@ export function handleSlot(g:Game,e:SlotEffect){
       break;
     case "封锁":
       spendOnce(p,"雄乱");
-      close(g,p,slots);
+      closeSlots(g,p,slots);
       p.noJudge=true;
       for(const d of p.delays.slice())discard(g,d.card,detach(g,p,d.card));
       g.turn.lockedHand=e.target;

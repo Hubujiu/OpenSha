@@ -1,6 +1,11 @@
+import type { Loan,Exchange,Clash,Seizure } from "./abilities/seizure.ts";
+import type { Endurance,EnduranceDecision } from "./abilities/endurance.ts";
+import type { Hit } from "./abilities/injury.ts";
 import type { LinkedEffect } from "./abilities/chain.ts";
+import type { Rage,RageBill } from "./abilities/rage.ts";
 import type { Camp,CampEvent,CampJob } from "./abilities/camp.ts";
 import type { Tribute } from "./abilities/tribute.ts";
+import type { Strategy,Stratagem,Fireline } from "./abilities/strategy.ts";
 import type { Four } from "./abilities/four.ts";
 import type { Forecast,Weather } from "./abilities/weather.ts";
 import type { Matching } from "./abilities/deposits.ts";
@@ -60,10 +65,18 @@ export interface Player {
   mask?:{name:string;skill:string};
   yin?:boolean;
   disabled?:readonly Slot[];
+  seized?:Loan;
+  withheld?:string;
   benefit?:Slot;
   noJudge?:boolean;
   oranges?: number;
+  strategy?:number;
+  rage?:number;
+  breaches?:readonly Seat[];
   nightmares?:number;
+  endurance?:number;
+  finalBlow?:true;
+  pressure?:number;
   raided?: readonly Seat[];
   orders?: readonly {target:Seat;turn:number}[];
   spent?: readonly string[];
@@ -88,6 +101,7 @@ export interface Turn {
   phase: Phase;
   skipped: Phase[];
   compulsory?: number;
+  slain?:Seat;
   played?:number;
   fury?:"fire"|"thunder";
   directed?:number;
@@ -174,8 +188,11 @@ export type Response = Exclude<Prompt, { kind: "play" | "discard" | "draft" | "p
 export type Reply = Extract<Action, { type: "respond" }>;
 
 export type Effect =
-  | Economy | Payment | Invasion
+  | Endurance
+  | Rage
+  | Economy | Payment | Invasion | Seizure
   | {kind:"blackPair";actor:Seat}
+  | Strategy
   | LinkedEffect | CampJob | Tribute | Four | Forecast | Matching | Sentence | Inspection | Mask | Bluff | Defiance | {kind:"distress";target:Seat;source:Seat|null}
   | Strings | SlotEffect | {kind:"insight";actor:Seat} | Counsel | Honor | Writ | Study | Authority | Vow | Legacy | Maneuver | Provision | Inquiry | {kind:"closeOrders";actor:Seat}
   | Control
@@ -278,6 +295,9 @@ export interface Game {
   ruleMarks: Key[];
   patterns?:Pattern[];
   rotated?:Seat;
+  stratagem?:Stratagem;
+  fireline?:Fireline;
+  disarms?:number[];
   camp?:Camp;
   camps?:CampEvent[];
   sky?:Weather;
@@ -294,7 +314,13 @@ export interface Game {
   players: Player[];
   edits: Edit[][];
   changes: Delta[][];
+  hits?:Hit[];
+  settledHits?:Hit[];
+  exchange?:Exchange;
+  clashes?:Clash[];
+  enduranceUse?:EnduranceDecision;
   tokens?: FruitChange[];
+  ragePaid?: RageBill;
   thresholds?:Partial<Record<Seat,number>>;
   modes: number[];
   bonuses: number;
