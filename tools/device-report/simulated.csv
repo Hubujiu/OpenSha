@@ -1,0 +1,4 @@
+version,platform,runtime,deviceTier,scene,warmed,simulated,sampleCount,frameMs,peakRssBytes,installBytes
+demo-a,Windows 11,NSH 0.9.0,中档 A,play,true,true,2,16 18,,33554432
+demo-b,Windows 11,NSH 0.9.0,中档 A,play,true,true,4,16.5 13.5 15 25,155189248,36700160
+demo-b,Web,"Chromium, Windows 11",中档 A,play,false,true,3,30 25 19,,

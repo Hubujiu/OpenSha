@@ -1,0 +1,22 @@
+[
+  {
+    "version": "demo-a", "platform": "Windows 11", "runtime": "NSH 0.9.0", "deviceTier": "中档 A",
+    "scene": "cold-start", "warmed": false, "simulated": true,
+    "sampleCount": 3, "frameMs": [33, 28.5, 16], "peakRssBytes": 134217728, "installBytes": 33554432
+  },
+  {
+    "version": "demo-a", "platform": "Windows 11", "runtime": "NSH 0.9.0", "deviceTier": "中档 A",
+    "scene": "first-table", "warmed": false, "simulated": true,
+    "sampleCount": 1, "frameMs": [24], "peakRssBytes": 150994944, "installBytes": 33554432
+  },
+  {
+    "version": "demo-a", "platform": "Windows 11", "runtime": "NSH 0.9.0", "deviceTier": "中档 A",
+    "scene": "play", "warmed": true, "simulated": true,
+    "sampleCount": 4, "frameMs": [17, 16, 48, 15], "peakRssBytes": 167772160, "installBytes": 33554432
+  },
+  {
+    "version": "demo-a", "platform": "Windows 11", "runtime": "NSH 0.9.0", "deviceTier": "中档 A",
+    "scene": "return-lobby", "warmed": false, "simulated": true,
+    "frameMs": null, "peakRssBytes": 146800640, "installBytes": 33554432
+  }
+]
