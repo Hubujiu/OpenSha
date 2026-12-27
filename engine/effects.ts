@@ -1,3 +1,4 @@
+import {offerAmbush,resolveAmbush} from "./abilities/h110-cohort.ts";
 import {offerMao} from "./abilities/msgs-2828.ts";
 import {sunAnswer} from "./abilities/h108a.ts";
 import {dengStep} from "./abilities/deng.ts";
@@ -176,8 +177,10 @@ export function resolveEffect(g: Game, e: CardEffect) {
       if(!e.accepted && ((g.contest && blockHit(g,e.hit)) ||
         (g.scenario.training && transferWound(g,e.hit))))break;
       if(!e.accepted && dzBefore(g,e.hit))break;
+      if(!e.ambushChecked && offerAmbush(g,e.hit))break;
       damage(g,e.hit);
       break;
+    case "cohortAmbush": resolveAmbush(g,e.hit);break;
     case "loseHp":
     case "loseMaxHp": lose(g, e); break;
     case "skill": skill(g, e.actor, e.name); break;
