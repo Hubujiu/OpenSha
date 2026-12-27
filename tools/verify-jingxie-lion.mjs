@@ -27,3 +27,5 @@ for(let seed=1;seed<=24;seed++){
 }
 console.log(JSON.stringify({scope:"explicit v4 Lion trial, physical loss effects; never default enabled",formal:lean,tested,results,mutants},null,2));
 assert.ok(results.length,"No qualifying complete actual Lion upgrade and two-card loss receipt within bounded seed set");
+
+console.log(JSON.stringify({lionVerification:lean,attempts:tested.length,elapsedMs:tested.reduce((n,t)=>n+t.elapsedMs,0),accepted:results.map(({seed,steps,traceSHA,saveSHA,losses,restores,stale,transfer})=>({seed,steps,traceSHA,saveSHA,losses,restores,stale,transfer})),rejected:mutants.length}));
