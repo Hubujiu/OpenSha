@@ -126,6 +126,7 @@ export function slashBudget(g:Game,p:Player,cost?:number) {
 }
 export function extraSlash(g:Game,p:Player,face:Card,target:Seat,cost?:number) {
   const book=g.rules.rules;
+  if(g.scenario.training && g.turn.seat===p.seat && target===g.turn.lockedHand)return true;
   if(!listens(book,"@cardUsableTarget"))return false;
   const v=snapshot(g);
   return !!decide(book,cost==null?v:afterPayment(v,p.seat,payment(g,p,cost)),
@@ -190,6 +191,7 @@ function targets(g: Game, p: Player, card: Card, cost?: number,measure=distances
     case "massHeal":
     case "draw": return [null];
     case "equipment":{
+      if(p.disabled?.includes(e.slot))return [];
       const old=p.equipment[e.slot];
       return old==null || allowed(g,p.seat,"@canReplace",g.scenario.cards[old])?[null]:[];
     }
@@ -198,7 +200,7 @@ function targets(g: Game, p: Player, card: Card, cost?: number,measure=distances
       if(e.limited) {
         const budget=slashBudget(g,p,cost);
         over=!rule("canAttack",g.turn.attacks,budget.limit,+budget.unlimited);
-        if(over && (e.aim==="allOthers" || !listens(g.rules.rules,"@cardUsableTarget")))return [];
+        if(over && (e.aim==="allOthers" || (g.turn.lockedHand==null && !listens(g.rules.rules,"@cardUsableTarget"))))return [];
       }
       if (e.aim === "allOthers") return [null];
       break;
@@ -307,6 +309,8 @@ export function responses(g: Game, q: Prompt): Action[] {
   if(g.scenario.training && q.kind==="borrow" && barred(g,q.actor,q.target))return [];
   const permit=permissions(g,q.actor);
   return materials(g, g.players[q.actor], q).filter(m => {
+    if(g.scenario.training && q.actor===g.turn.lockedHand &&
+      (m.materials??[m.card]).some(id=>g.players[q.actor].hand.includes(id)))return false;
     const card=def(g,m);
     if(!canRespond(q,card) || permit && !permit(q.kind==="rescue"?"save":"respond",card,m))return false;
     if(q.kind==="assist" && q.request.kind==="lordAttack"){
@@ -367,6 +371,13 @@ export function legalActions(g: Game): Action[] {
     q.options.forEach((_, index) => list.push({ ...stamp, type: "choose", index }));
   } else if (q.kind === "play") {
     const measure=distances(g),permit=permissions(g,p.seat);
+    if(g.scenario.training && learned(p,"怀柔")){
+      for(const card of [...p.hand,...Object.values(p.equipment)]){
+        const face=g.scenario.cards[card];
+        if(face.family==="装备" && (!permit || permit("recast",face,{card})))
+          list.push({...stamp,type:"recast",card});
+      }
+    }
     for (const material of materials(g, p, q)) {
       const { card } = material;
       const definition = def(g, material);

@@ -121,6 +121,18 @@ export function verifyTrials(runner,work) {
     falseGrant.cap--;
     falseGrant.hp=Math.min(falseGrant.cap,falseGrant.hp);
   },"no attachments at the selected prefix");
+  const zones=record(["陆抗","张绣","吕布","张飞"],3);
+  appendFileSync(path,JSON.stringify(zones)+"\n");
+  const locked=zones.steps.findIndex(s=>s.next.seats[1].areas.noJudge);
+  const benefit=zones.steps.findIndex(s=>s.next.seats[0].areas.benefit);
+  const restored=zones.steps.findIndex((s,i)=>i>locked && s.next.seats[1].areas.closed.length<5);
+  assert.ok(locked>=0 && benefit>=0 && restored>locked,"Exercise slot closure and recovery");
+  reject(zones,v=>v.steps[locked].next.seats[1].areas.closed.pop(),"missing simultaneous removal");
+  reject(zones,v=>v.steps[locked+1].next.seats[1].areas.noJudge=false,"unsealed judgment zone");
+  reject(zones,v=>v.steps[restored].next.seats[1].areas.closed.pop(),"extra recovery without a donor");
+  reject(zones,v=>v.steps[benefit+1].next.seats[0].areas.benefit=null,"first slot bonus erased");
+  reject(zones,v=>v.steps[benefit].next.seats[0].areas.closed.push("bogus"),"unknown slot");
+  reject(zones,v=>v.initial.seats[2].areas.noJudge=true,"pre-closed judgment zone");
   const field=record(["张飞","邓艾","关羽","吕布"],60855);
   const turn=field.steps.findIndex(x=>x.moves.some(m=>m.dst>=43));
   assert.ok(turn>=0,"Exercise attachment ownership");

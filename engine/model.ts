@@ -1,3 +1,5 @@
+import type { SlotEffect } from "./abilities/slots.ts";
+import type { Counsel } from "./abilities/counsel.ts";
 import type { Writ } from "./abilities/writ.ts";
 import type { Honor } from "./abilities/honor.ts";
 import type { Study } from "./abilities/study.ts";
@@ -42,6 +44,9 @@ export interface Player {
   concealed?: boolean;
   silenced?: boolean;
   yin?:boolean;
+  disabled?:readonly Slot[];
+  benefit?:Slot;
+  noJudge?:boolean;
   oranges?: number;
   raided?: readonly Seat[];
   orders?: readonly {target:Seat;turn:number}[];
@@ -71,6 +76,7 @@ export interface Turn {
   directed?:number;
   suits?:readonly Suit[];
   reserveWine?:number;
+  lockedHand?:Seat;
   bans?:readonly {actor:Seat;target:Seat}[];
   harm?: number;
   threw?: boolean;
@@ -100,6 +106,7 @@ export interface Use {
   insist?:boolean;
   stance?:boolean;
   study?:boolean;
+  advised?:boolean;
   disarmed?:boolean;
   taxed?:boolean;
   unanswerable?:boolean;
@@ -151,7 +158,7 @@ export type Reply = Extract<Action, { type: "respond" }>;
 
 export type Effect =
   | Economy | Payment | Invasion
-  | Honor | Writ | Study | Authority | Vow | Legacy | Maneuver | Provision | Inquiry | {kind:"closeOrders";actor:Seat}
+  | SlotEffect | {kind:"insight";actor:Seat} | Counsel | Honor | Writ | Study | Authority | Vow | Legacy | Maneuver | Provision | Inquiry | {kind:"closeOrders";actor:Seat}
   | Control
   | TalentJob
   | ContestEffect
@@ -222,6 +229,7 @@ export type Effect =
 
 export type DamageEffect = {
   kind: "damage"; source: Seat | null; target: Seat; damage: number; nature: Nature;
+  counsel?:boolean;
   spread: boolean; propagated?: boolean; ignoreArmor?: boolean; card?: CardId; materials?: CardId[]; slash?: boolean; invasion?: boolean;
 };
 
@@ -249,6 +257,7 @@ export interface Game {
   contest?:ContestState;
   readonly rules: Pack;
   ruleMarks: Key[];
+  attempts?:{actor:Seat;current?:string;declined:readonly string[]};
   notifiedRound?:number;
   journal: Observation[];
   rng: number;

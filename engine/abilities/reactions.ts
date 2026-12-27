@@ -14,6 +14,7 @@ import type { TalentJob } from "./jobs.ts";
 
 export function specialPhase(g:Game,p:Player,phase:Phase){
   legacyPhase(g,p,phase);
+  if(phase==="prepare" && has(p,"破势"))g.stack.push({kind:"slots",actor:p.seat,name:"破势"});
   if(phase==="prepare" && has(p,"鸿举"))g.stack.push({kind:"honor",actor:p.seat,name:"鸿举"});
   if(phase==="end" && has(p,"明任"))g.stack.push({kind:"writ",actor:p.seat,name:"易任"});
   controlPhase(g,p,phase);
@@ -36,6 +37,8 @@ export function wounded(g:Game,e:DamageEffect,damage:number){
   if(has(victim,"放逐"))g.stack.push({kind:"economy",actor:target,name:"放逐"});
   if(has(victim,"节命"))g.stack.push({kind:"ability",name:"节命",actor:target,left:damage});
   if(source===null)return;
+  if(source!==target && has(victim,"审时") && victim.yin)
+    g.stack.push({kind:"counsel",name:"察看",actor:target,target:source});
   const dealer=g.players[source];
   if(has(dealer,"烈刃") && e.slash && !e.propagated && dealer!==victim)
     g.stack.push({kind:"ability",name:"烈刃",actor:source,target});

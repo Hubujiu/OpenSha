@@ -102,6 +102,8 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
       if (target !== p.seat) g.stack.push({ ...e, target, damage: amount, spread: false, propagated: true, ignoreArmor: false });
     }
   }
+  if(g.scenario.training && e.counsel && e.source!=null && p.hp<=0)
+    g.stack.push({kind:"counsel",actor:e.source,name:"赏功",target:p.seat});
   g.stack.push({ kind: "afterDamage", actor: p.seat, source: e.source, amount, card: e.card, materials: e.materials });
   if(g.contest) contestDamage(g,p,e.source,amount);
   if(g.scenario.training){damageTraits(g,e,amount);wounded(g,e,amount)}

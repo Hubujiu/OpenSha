@@ -3,6 +3,7 @@ import OpenSha.Endowment
 import OpenSha.Attachments
 import OpenSha.Tokens
 import OpenSha.TrialDeck
+import OpenSha.Areas
 
 /-! This projection deliberately does not import a skill database. It
 checks the effects of an arbitrary loadout. The same ledger, vitals and
@@ -18,6 +19,7 @@ structure Body where
   life : Nat
   captain : Bool
   silenced : Bool
+  areas : Areas.State
   checkpoint : Option Nat
   oranges : Nat
   raided : List Nat
@@ -31,6 +33,8 @@ def Body.licensed (p : Body) (skill : String) := match skill with
   | "涅槃" => p.name == "庞统"
   | "乱武" => p.name == "贾诩"
   | "奇谋" => p.name == "魏延"
+  | "雄乱" => p.name == "张绣"
+  | "破势" => p.name == "陆抗"
   | "鸿举" => p.name == "毌丘俭"
   | "魂姿" => p.name == "孙策"
   | "志继" => p.name == "姜维"
@@ -122,6 +126,7 @@ def winners (s : Snapshot) := s.seats.zipIdx.filterMap fun (p,i) =>
 def manifest (s : Snapshot) :=
   let n := s.seats.length
   2 ≤ n && n ≤ 10 && (s.seats.filter Body.captain).length ≤ 1 && s.seats.all Body.ok && decide (s.seats.map Body.name).Nodup &&
+    s.seats.zipIdx.all (fun (p,i) => Areas.legal s.locations i p.areas) &&
     s.locations.size == 162 && s.locations.all (fun z =>
       Attachments.present n z && (z < 3 || (s.seats[Attachments.owner z]?.map Body.life) != some 2)) &&
     if s.result == 0 then s.winners.isEmpty && s.actor < n && (s.seats[s.actor]?.map Body.life) != some 2
@@ -215,7 +220,7 @@ def opening (r : Record) :=
   let s := r.initial
   s.revision == 0 && s.result == 0 && manifest s && s.curse.isNone &&
     s.pending.isNone && s.tokens.isEmpty &&
-    s.seats.all (fun p => !p.silenced && p.checkpoint.isNone && p.raided.isEmpty && p.oranges == (if p.name == "陆绩" then 3 else 0)) &&
+    s.seats.all (fun p => Areas.initial p.areas && !p.silenced && p.checkpoint.isNone && p.raided.isEmpty && p.oranges == (if p.name == "陆绩" then 3 else 0)) &&
     r.initialCaps.length == s.seats.length &&
     (r.initialCaps.zip s.seats).all (fun (cap,p) =>
       cap > 0 && p.spent.all (· == "若愚") &&
@@ -224,11 +229,15 @@ def opening (r : Record) :=
     TrialDeck.run ⟨r.initialOrder.reverse,[],false⟩ r.initialMoves == some (piles s) &&
     ledger s.seats.length (Array.replicate 162 0) r.initialMoves == some s.locations
 
+def equipment (s : Snapshot) (e : Step) :=
+  (s.seats.zip e.next.seats).zipIdx.all fun ((a,b),i) =>
+    Areas.transition a.name a.areas b.areas b.spent e.moves i
+
 def accepts (s : Snapshot) (e : Step) :=
   decide (Contest.admits.code.eval [s.result,s.revision,e.next.revision,s.actor,e.actor,e.stamp] = 1) &&
     s.seats.length == e.next.seats.length && (s.seats.zip e.next.seats).all (fun (p,q) => follows p q) &&
     ledger s.seats.length s.locations e.moves == some e.next.locations && manifest e.next &&
-      (thresholds s e && (resources s e.next && TrialDeck.run (piles s) e.moves == some (piles e.next))) && loss s e.next
+      ((equipment s e && thresholds s e) && (resources s e.next && TrialDeck.run (piles s) e.moves == some (piles e.next))) && loss s e.next
 
 def run : Snapshot → List Step → Option Snapshot
   | s,[] => some s
@@ -243,13 +252,17 @@ theorem step_sound {s : Snapshot} {e : Step} (h : accepts s e) :
   rw [Contest.admits_iff] at clock
   exact ⟨by omega,by omega,by omega,by omega,players,cards,ok⟩
 
+theorem area_steps {s : Snapshot} {e : Step} (ok : accepts s e) :
+    equipment s e ∧ thresholds s e := by
+  exact (Bool.and_eq_true _ _).mp
+    ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp ok).1).2).1
+
 theorem threshold_paid {s : Snapshot} {e : Step} (ok : accepts s e)
     {i : Nat} {a b : Body} (seat : ((a,b),i) ∈ (s.seats.zip e.next.seats).zipIdx) (gain : acquired a b) :
     ∃ k loc, b.checkpoint = some k ∧ k ≤ e.moves.length ∧ capPayments b = 1 ∧
       ledger s.seats.length s.locations (e.moves.take k) = some loc ∧
       3 ≤ loc.count (Attachments.slot i) := by
-  have h : thresholds s e :=
-    ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp ok).1).2).1
+  have h := (area_steps ok).2
   have chosen : paidAt s e i a b := List.all_eq_true.mp h _ seat
   cases ck : b.checkpoint with
   | none => simp [paidAt,gain,ck] at chosen

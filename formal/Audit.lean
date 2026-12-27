@@ -78,6 +78,13 @@ run_cmd do
 #print axioms OpenSha.TrialDeck.together
 #print axioms OpenSha.Laboratory.threshold_paid
 #print axioms OpenSha.Laboratory.exact_draw
+#print axioms OpenSha.Areas.vacancy
+#print axioms OpenSha.Areas.no_delays
+#print axioms OpenSha.Areas.cargo
+#print axioms OpenSha.Areas.no_reopen
+#print axioms OpenSha.Areas.recovered
+#print axioms OpenSha.Areas.first_benefit
+#print axioms OpenSha.Laboratory.area_steps
 #print axioms OpenSha.Tokens.paid
 #print axioms OpenSha.Tokens.redeem_once
 #print axioms OpenSha.Tokens.transfer

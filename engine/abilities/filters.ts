@@ -1,5 +1,6 @@
 /** Optional lab modifiers. Card identity is always physical. A suit or
  * name substitution is scoped to an owner and never changes the deck. */
+import { slotBuff } from "./slots.ts";
 import { barred } from "./vows.ts";
 import { decide } from "../ruleset/permissions.ts";
 import { listens,snapshot } from "../ruleset/core.ts";
@@ -37,6 +38,7 @@ export function sameSuit(g:Game,p:Player,a:number,b:number) {
   return !!rule("sameSuitPair",a,b,code(a),code(b));
 }
 export function forbidden(g:Game,p:Player,t:Player,c:Card,ids:readonly number[]) {
+  if(c.effect.kind==="delay" && (t.noJudge || has(t,"谦节")))return true;
   return barred(g,p.seat,t.seat) || has(t,"帷幕") && (c.family==="锦囊" || c.family==="延时") &&
     ids.length>0 && ids.every(id=>isBlack(printed(g,p,id)));
 }
@@ -56,7 +58,9 @@ export function extendedLimit(g:Game,p:Player) {
   const group=has(p,"血裔") && isCaptain(g,p) ?
     g.players.filter(t=>t!==p && t.life!=="dead" && t.general?.faction==="群").length : 0;
   const lost=g.turn.seat===p.seat?g.turn.flags.filter(f=>f==="妄尊").length:0;
-  return rule("clanLimit",!p.silenced && spent(p,"魂姿")?p.maxHp:p.hp,group,lost);
+  const study=g.turn.flags.filter(f=>f==="集智-"+p.seat).length;
+  return rule("clanLimit",!p.silenced && spent(p,"魂姿")?p.maxHp:p.hp,group,lost)+
+    (slotBuff(g,p,"armor")?3:0)+study;
 }
 export function doubleDodge(p:Player,t:Player) {
   return (has(p,"肉林") && t.general?.gender==="女") || (has(t,"肉林") && p.general?.gender==="女");
@@ -65,13 +69,15 @@ export function bonusRange(g:Game,s:Seat) {
   return g.turn.seat===s ? g.turn.flags.filter(f=>f==="奇谋").length : 0;
 }
 export function extendedAttack(g:Game) {
-  return bonusRange(g,g.turn.seat)+Number(g.turn.flags.includes("天义胜"))+Number(g.turn.flags.includes("增援"));
+  const p=g.players[g.turn.seat];
+  const arsenal=p.silenced?0:Number(p.benefit==="weapon")+(g.turn.flags.includes("决堰-weapon")?3:0);
+  return arsenal+bonusRange(g,g.turn.seat)+Number(g.turn.flags.includes("天义胜"))+Number(g.turn.flags.includes("增援"));
 }
 export function freeSuit(g:Game,p:Player,cost?:number){
   return cost!==undefined && g.turn.seat===p.seat && !!g.turn.suits?.includes(printed(g,p,cost).suit);
 }
 export function longShot(g:Game,p:Player,t:Player,card:Card,cost:number|undefined,gap:number) {
-  if(freeSuit(g,p,cost))return true;
+  if(freeSuit(g,p,cost) || slotBuff(g,p,"offensive") || g.turn.seat===p.seat && t.seat===g.turn.lockedHand)return true;
   if(has(p,"往烈") && g.turn.seat===p.seat && g.turn.phase==="play" && (g.turn.directed??0)<2)return true;
   if(card.name==="兵粮寸断")return has(p,"断粮") && t.hand.length>=p.hand.length;
   return card.effect.kind==="attack" && (g.turn.flags.includes("天义胜") ||

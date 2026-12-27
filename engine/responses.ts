@@ -1,3 +1,4 @@
+import { wisdom } from "./abilities/slots.ts";
 import { afterPledge } from "./abilities/writ.ts";
 import { afterUse,recordFamily } from "./abilities/study.ts";
 import { counterable } from "./ruleset/permissions.ts";
@@ -139,6 +140,7 @@ export function resolveReply(g: Game, q: Response, reply: Reply | null) {
       if(g.scenario.training && recordFamily(g,p,use))use.study=true;
       const seats = counterable(g,actor,use.target,def(g,use)) ? seatOrder(g, g.turn.seat).filter(s => s !== actor) : [];
       g.stack.push({ kind: "counter", use: q.use, cancelled: rule("toggle", Number(q.cancelled)) === 1, seats, chain: [...chain, use] });
+      if(g.scenario.training)wisdom(g,p,use);
       for (const point of useTimings.slice(2, 8).reverse()) g.stack.push({ kind: "time", point, use });
       for (const point of useTimings.slice(0, 2).reverse()) g.stack.push({ kind: "time", point, use });
       return;

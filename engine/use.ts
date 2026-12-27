@@ -1,3 +1,5 @@
+import { adviseTogether,wisdom } from "./abilities/slots.ts";
+import { recommend } from "./abilities/counsel.ts";
 import { afterPledge } from "./abilities/writ.ts";
 import { onThreat } from "./abilities/honor.ts";
 import { afterUse,beforeEquip,recordFamily } from "./abilities/study.ts";
@@ -109,6 +111,8 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   if(g.scenario.training){
     uponSelection(g,p,u,list);
     onThreat(g,p,u,list);
+    adviseTogether(g,u,list);
+    wisdom(g,p,u);
     fervor(g,p,u,list);
     if(e.kind==="attack" && e.aim==="other")seekAid(g,owner);
   }
@@ -126,6 +130,7 @@ export function beginTarget(g: Game, use: Use) {
   if (!t || t.life === "dead") return;
   const { effect: e } = def(g, use);
   const slash = e.kind === "attack" && e.aim === "other";
+  if(g.scenario.training && recommend(g,use,t))return;
   if(g.scenario.training && e.kind==="equipment" && beforeEquip(g,use))return;
   if(g.scenario.training && ward(g,g.players[actor],t,use))return;
   if(slash && g.scenario.training && offerStance(g,g.players[actor],t,use))return;
@@ -270,6 +275,9 @@ export function applyCard(g: Game, u: Use) {
       break;
     }
     case "status":
+      if(g.scenario.training && e.flag==="linked" && !t.linked && has(t,"谦节")){
+        emit(g,{type:"skill",actor:t.seat,name:"谦节"});break;
+      }
       if (e.flag === "linked") statusChange(g,t,"chain",card);
       else t.faceDown = !t.faceDown;
       emit(g, { type: e.flag === "linked" ? "link" : "flip", actor: t.seat, active: t[e.flag] });

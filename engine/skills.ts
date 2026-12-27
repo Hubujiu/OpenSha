@@ -205,7 +205,7 @@ export function selectSkill(g: Game, e: Extract<Effect, { kind: "selectSkill" }>
     for (const t of g.players) {
       if (t.life !== "alive" || targets.includes(t.seat)) continue;
       if (t === p && name !== "青囊" && name !== "木牛流马") continue;
-      if (name === "木牛流马" && t !== p && t.equipment.treasure != null) continue;
+      if (name === "木牛流马" && t !== p && (t.equipment.treasure != null || t.disabled?.includes("treasure"))) continue;
       if ((name === "青囊" || name === "结姻") && t.hp >= t.maxHp) continue;
       if ((name === "结姻" || name === "离间") && shownGeneral(t)?.gender !== "男") continue;
       if (name === "离间" && !(targets.length ? canInstigate(g, actor, targets[0], t.seat)

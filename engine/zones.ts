@@ -83,6 +83,7 @@ export function remove(zone: CardId[], card: CardId) {
 }
 
 export function equip(g: Game, p: Player, slot: Slot, card: CardId) {
+  if(p.disabled?.includes(slot))throw Error("Disabled equipment area");
   const old = p.equipment[slot];
   if (old != null) {
     discard(g,old,detach(g,p,old));

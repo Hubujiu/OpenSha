@@ -76,6 +76,7 @@ function score(v: Perspective, a: Action): number {
     return priority;
   }
   if (a.type === "activate") {
+    if(v.declined?.includes(a.name))return -Infinity;
     if(a.name==="强袭" || a.name==="奇谋")return self.hp>1?12:-1;
     if(a.name==="反间" && !v.players.some(p=>p.life==="alive" && threat(v,p.seat)>0)) return -1;
     if(a.name==="行军") return 95;

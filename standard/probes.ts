@@ -3,6 +3,9 @@
 import type { General } from "../engine/cards.ts";
 
 export const bindings={
+  drlt_qianjie:"谦节",drlt_jueyan:"决堰",drlt_poshi:"破势",
+  drlt_xiongluan:"雄乱",drlt_congjian:"从谏",twjuxiang:"踞襄",
+  nzry_jianxiang:"荐降",nzry_shenshi:"审时",
   nzry_mingren:"明任",nzry_zhenliang:"贞良",zhengrong:"征荣",hongju:"鸿举",
   nzry_chenglve:"成略",nzry_shicai:"恃才",nzry_cunmu:"存目",
   drlt_yongsi:"庸肆",drlt_weidi:"伪帝",nzry_kuizhu:"溃诛",nzry_zhizheng:"掣政",nzry_lijun:"立军",
@@ -71,4 +74,7 @@ export const probes:readonly General[]=[
   profile("许攸","群","男",3,"nzry_chenglve","nzry_shicai","nzry_cunmu"),
   profile("卢植","群","男",3,"nzry_mingren","nzry_zhenliang"),
   profile("毌丘俭","魏","男",4,"zhengrong","hongju"),
+  profile("蒯良蒯越","魏","男",3,"nzry_jianxiang","nzry_shenshi"),
+  profile("陆抗","吴","男",4,"drlt_qianjie","drlt_jueyan","drlt_poshi"),
+  profile("张绣","群","男",4,"drlt_xiongluan","drlt_congjian","twjuxiang"),
 ];

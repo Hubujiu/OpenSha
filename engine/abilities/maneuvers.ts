@@ -75,12 +75,12 @@ function canMove(g:Game,from:Player,to:Player,id:number){
       !forbidden(g,g.players[d.source],to,c,[id]);
   }
   const e=g.scenario.cards[id].effect;
-  return e.kind==="equipment" && from.equipment[e.slot]===id && to.equipment[e.slot]==null;
+  return e.kind==="equipment" && !to.disabled?.includes(e.slot) && from.equipment[e.slot]===id && to.equipment[e.slot]==null;
 }
 
 /** Cargo follows an intact treasure moved between owners. Normal
  * unequipping still discards its contents via detach. */
-function relocate(g:Game,from:Player,to:Player,card:number){
+export function relocate(g:Game,from:Player,to:Player,card:number){
   if(!canMove(g,from,to,card))return;
   const d=from.delays.find(d=>d.card===card);
   if(d){
