@@ -2,17 +2,21 @@
 // must accept the same sequence of real commands. Never ship these traces.
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
-import {writeFileSync,mkdirSync} from "node:fs";
+import {writeFileSync,mkdirSync,readFileSync} from "node:fs";
 import {resolve} from "node:path";
 import {fileURLToPath} from "node:url";
-import {newMatch,encode,restore,submit,checkState} from "../engine/index.ts";
+import {newMatch,encode,restore,submit,checkState,perspective,trySubmit} from "../engine/index.ts";
 import {rankedFrame,command} from "../engine/kernel.ts";
 import {contestFrame} from "../engine/contest/check.ts";
 import {rankedEntries,rankedPairs} from "../standard/ranked.ts";
 import {rankedDecision} from "../tests/ranked-pilot.ts";
 import {negativeReplays} from "./negative-replays.mjs";
 
-function trace(scenario,seed,inputs){
+import {rankedVoices} from "../ui/ranked-voice.ts";
+import {evidence} from "./ranked-evidence.mjs";
+import {branchRuns} from "./ranked-branches.mjs";
+
+function trace(scenario,seed,inputs,run){
   let m=newMatch(scenario,seed);
   const versionKey=scenario.ranked.versionKey;
   const pool=m.state.draft.pool.map(row=>row.map(h=>h.versionKey??h.name));
@@ -22,12 +26,35 @@ function trace(scenario,seed,inputs){
   while(inputs?m.state.revision<inputs.length:m.state.prompt && m.state.revision<1000){
     const g=m.state;
     const action=inputs?inputs[g.revision]:rankedDecision(g);
+    if(run && action.type==="activate" && action.name.startsWith("msgs-")){
+      const before=JSON.stringify(g);
+      for(const change of [{at:g.revision-1},{actor:(action.actor+1)%4},{name:"msgs-16322-classic/sk-16327"}]){
+        const failed=trySubmit(m,{...action,...change});
+        assert.equal(failed.accepted,false);
+        assert.equal(failed.match,m);
+        assert.equal(JSON.stringify(g),before);
+      }
+    }
     m=submit(m,action);
     checkState(m.state);
     const t=m.state;
     game.steps.push({actor:action.actor,stamp:action.at,...(g.draft?{pick:action.index}:{}),
       moves:t.transfers,next:contestFrame(t)});
     record.moves.push({action:command(action),next:rankedFrame(t)});
+    if(run && t.sequence>g.sequence){
+      const calls=rankedVoices(perspective(t,0),g.sequence);
+      assert.deepEqual(calls.map(c=>c.seq),t.events.filter(e=>e.seq>g.sequence && e.origin).map(e=>e.seq));
+      for(const {seq,actor,origin,clip} of calls){
+        assert.equal(clip,undefined,"Approved audio requires new playback review");
+        run.events.push({seq,revision:t.revision,actor,origin,audio:"missing"});
+      }
+      if(calls.length && run.events.length===calls.length){
+        const resumed=restore(scenario,encode(m));
+        assert.deepEqual(resumed.state,t);
+        assert.deepEqual(rankedVoices(perspective(resumed.state,0),t.sequence),[]);
+        m=resumed;
+      }
+    }
     for(const e of t.events)if(e.seq>g.sequence && e.type==="skill" && e.origin){
       assert.equal(e.origin.versionKey,versionKey);
       assert.equal(e.origin.sourceId,"printed");
@@ -35,10 +62,19 @@ function trace(scenario,seed,inputs){
       seen.add(versionKey+"/"+e.origin.skillId);
     }
   }
+  if(run){
+    const t=m.state;
+    run.moves=t.revision;
+    run.seat=t.players.findIndex(p=>p.general?.versionKey===versionKey);
+    assert.ok(run.seat>=0 && run.events.length>0);
+    assert.ok(run.events.every(e=>e.actor===run.seat));
+    if(!inputs)run.winner=t.result;
+    assert.deepEqual(restore(scenario,encode(m)).state,t);
+  }
   if(!inputs){
     assert.notEqual(m.state.result,null);
     assert.deepEqual(seen,new Set(scenario.ranked.skills));
-    assert.deepEqual(restore(scenario,encode(m)).state,m.state);
+
     console.log(versionKey,"seed",seed,"moves",m.state.revision,"winner",m.state.result);
   }
   return record;
@@ -53,7 +89,23 @@ export function inspectRanked(runner,work,s,save){
 export function verifyRanked(runner,work){
   mkdirSync(work,{recursive:true});
   const path=resolve(work,"ranked.ndjson");
-  const records=rankedEntries.map(({versionKey})=>trace(rankedPairs(versionKey),versionKey==="msgs-4743-classic"?1:5));
+  const runs=[],prefixes=[];
+  const records=rankedEntries.map(({versionKey})=>{
+    const scenario=rankedPairs(versionKey);
+    const run={seed:versionKey==="msgs-4743-classic"?1:5,events:[],negatives:[],prefixes:[]};
+    runs.push(run);
+    for(const {seed,inputs} of branchRuns(scenario)){
+      const prefix={seed,events:[]};
+      prefixes.push(trace(scenario,seed,inputs,prefix));
+      run.prefixes.push(prefix);
+    }
+    return trace(scenario,run.seed,undefined,run);
+  });
+  if(prefixes.length){
+    const extra=resolve(work,"ranked-prefix.ndjson");
+    writeFileSync(extra,prefixes.map(r=>JSON.stringify(r)+"\n").join(""));
+    execFileSync(runner,["ranked-prefix",extra],{stdio:"inherit"});
+  }
   writeFileSync(path,records.map(r=>JSON.stringify(r)+"\n").join(""));
   execFileSync(runner,["ranked",path],{stdio:"inherit"});
   const bad=negativeReplays(runner,"ranked");
@@ -63,6 +115,7 @@ export function verifyRanked(runner,work){
     const r=JSON.parse(JSON.stringify(records[i]));
     change(r);
     bad.add(label,r);
+    runs[i].negatives.push(label);
   };
   reject(atlas,"unknown version",r=>r.game.ranked.versionKey="msgs-16322-classic");
   reject(atlas,"wrong revision",r=>r.game.ranked.scenario+="0");
@@ -84,6 +137,19 @@ export function verifyRanked(runner,work){
   reject(index("msgs-3670-classic"),"muster reused",r=>r.moves[5].next.pilot.spent=false);
   reject(index("msgs-4743-classic"),"missing fleet use",r=>r.moves.find(e=>e.next.flags.some(f=>f.startsWith("msgs-4743"))).next.flags=[]);
   console.log("Lean rejected",bad.finish(),"ranked counterexamples.");
+  const dir=fileURLToPath(new URL("../docs/tasks/hero-bundles/ranked/",import.meta.url));
+  const reports=resolve(work,"../ci/reports/ranked");
+  mkdirSync(reports,{recursive:true});
+  for(const [i,{versionKey}] of rankedEntries.entries()){
+    const report=evidence(rankedPairs(versionKey).ranked,runs[i]);
+    const body=JSON.stringify(report,null,2)+"\n";
+    const name=versionKey+".json";
+    writeFileSync(resolve(reports,name),body);
+    if(import.meta.main && process.argv.includes("--write-evidence")){
+      mkdirSync(dir,{recursive:true});
+      writeFileSync(resolve(dir,name),body);
+    }else assert.equal(readFileSync(resolve(dir,name),"utf8"),body,versionKey+" ranked evidence drift");
+  }
 }
 
 if(import.meta.main){

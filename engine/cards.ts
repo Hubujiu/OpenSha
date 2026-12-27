@@ -3,7 +3,7 @@ import { loadPack } from "./ruleset/pack.ts";
 import { planFor } from "./contest/types.ts";
 import type { Contest } from "./contest/types.ts";
 
-import {rankedGeneral} from "../standard/ranked.ts";
+import {rankedGeneral} from "./contest/pilot.ts";
 /** Only primitives live here. Names, card counts, seats and numbers belong
  * to the supplied scenario; a CardId is an index into its physical cards. */
 export type Seat = number;

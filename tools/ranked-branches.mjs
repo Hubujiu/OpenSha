@@ -1,0 +1,73 @@
+// Additional real pairs prefixes. The main ranked replay already reaches
+// 镇压/反抗 and 矢志 during play. Exercise the other ballots and responses.
+import assert from "node:assert/strict";
+import {newMatch,submit,checkState,encode,restore} from "../engine/index.ts";
+import {zhangNi} from "../engine/abilities/rong-binding.ts";
+import {rongDecision} from "../tests/rong-pilot.ts";
+
+import {rankedDecision} from "../tests/ranked-pilot.ts";
+
+export function branchRuns(scenario){
+  if(scenario.contest==="pairs" && scenario.ranked?.versionKey==="msgs-3670-classic"){
+    const seed=16;
+    let m=newMatch(scenario,seed);
+    while(m.state.revision<47)m=submit(m,rankedDecision(m.state));
+    const before=m.state;
+    m=submit(m,rankedDecision(before));
+    const win=m.state;
+    assert.deepEqual(win.events.filter(e=>e.seq>before.sequence && e.origin).map(e=>e.origin.branchId),
+      ["duel","boost","won"]);
+    assert.equal(win.commandHero.restricted,undefined);
+    assert.equal(win.prompt.title,"明伐 · 获得牌");
+    m=submit(m,rankedDecision(win));
+    assert.equal(m.state.players[1].hand.length,win.players[1].hand.length+2);
+    const reward=m.state.players[1].hand.at(-1);
+    assert.equal(scenario.cards[reward].rank,scenario.cards[before.commandHero.shown.card].rank-1);
+    return [{seed,inputs:m.moves}];
+  }
+  if(scenario.contest!=="pairs" || scenario.ranked?.versionKey!==zhangNi)return [];
+  function prefix(seed,orders,length,expected){
+    let m=newMatch(scenario,seed);
+    const observed=[];
+    let skipped;
+    while(m.state.revision<length){
+      const g=m.state;
+      const a=rongDecision(g,orders);
+      m=submit(m,a);
+      checkState(m.state);
+      const t=m.state;
+      for(const e of t.events){
+        if(e.seq<=g.sequence)continue;
+        if(e.type==="skill" && e.origin?.versionKey===zhangNi){
+          if(e.origin.skillId==="sk-13241"){
+            assert.equal(a.type,"respond");
+            assert.equal(g.players[a.actor].hp,1);
+            assert.equal(scenario.cards[a.card].name,"闪");
+            assert.equal(a.as,"杀");
+            observed.push("respond");
+          }else{
+            assert.equal(e.origin.skillId,"sk-13244");
+            assert.equal(e.origin.branchId,t.rongResult.branch);
+            observed.push(e.origin.branchId);
+            if(e.origin.branchId==="skip"){
+              skipped=t.rongResult.target;
+              assert.ok(t.rongSkips.includes(skipped));
+            }
+          }
+        }
+        if(e.type==="skip" && e.phase==="draw" && e.actor===skipped){
+          assert.ok(!t.rongSkips.includes(skipped));
+          observed.push("skipDraw");
+        }
+      }
+    }
+    assert.deepEqual(observed,expected);
+    assert.deepEqual(restore(scenario,encode(m)).state,m.state);
+    return {seed,inputs:m.moves};
+  }
+  return [
+    prefix(101,1,24,["wound","respond","respond"]),
+    prefix(5,2,11,["exchange"]), // Include both payments after the blind take.
+    prefix(5,3,48,["tribute","skip","skipDraw"]),
+  ];
+}

@@ -1,0 +1,366 @@
+{
+  "versionKey": "msgs-4743-classic",
+  "mode": "contest-pairs-pilot-1-msgs-4743-classic-35663",
+  "status": "开发中",
+  "accepted": false,
+  "enabledByDefault": false,
+  "source": "docs/tasks/hero-bundles/deliveries/msgs-4743.json",
+  "name": "王濬",
+  "version": "经典",
+  "faction": "群",
+  "sourceFaction": "群（晋）",
+  "gender": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "page": "https://wiki.biligame.com/msgs/王濬",
+  "revision": 35663,
+  "nameReview": "已与交付记录核对，待独立复核",
+  "profile": {
+    "text": "字士治。蜀中造大船，削下的木片顺江而去，竟先于水军到了吴境。王濬把多年筹备押在一次东下，借江势冲过封锁，直抵建业。",
+    "source": "晋书·王濬传",
+    "review": "待复核"
+  },
+  "eligibility": {
+    "source": "docs/tasks/hero-bundles/ranked-sources.md",
+    "scope": "本地双人排位试点，仅证历届入池",
+    "changes": [
+      {
+        "season": "2023 S2",
+        "change": "换上",
+        "url": "https://www.sanguosha.cn/pc/news-detail-1426.html"
+      },
+      {
+        "season": "2023 S6",
+        "change": "移除",
+        "url": "https://www.sanguosha.cn/pc/news-detail-1529.html"
+      }
+    ]
+  },
+  "identity": {
+    "source": "docs/tasks/hero-bundles/integration/msgs-4743-classic.json",
+    "mode": "identity-pilot-1-5-msgs-4743-classic",
+    "review": "身份场另查，排位不代验"
+  },
+  "skills": [
+    {
+      "skillId": "sk-4744",
+      "name": "筑舰",
+      "source": "https://wiki.biligame.com/msgs/筑舰",
+      "revision": 10569,
+      "review": "待独立裁定",
+      "branches": [
+        {
+          "branchId": "base",
+          "triggers": 5
+        }
+      ]
+    },
+    {
+      "skillId": "sk-4745",
+      "name": "断索",
+      "source": "https://wiki.biligame.com/msgs/断索",
+      "revision": 28522,
+      "review": "待独立裁定",
+      "branches": [
+        {
+          "branchId": "base",
+          "triggers": 1
+        }
+      ]
+    }
+  ],
+  "run": {
+    "seed": 1,
+    "seat": 3,
+    "moves": 131,
+    "events": [
+      {
+        "seq": 63,
+        "revision": 33,
+        "actor": 3,
+        "origin": {
+          "versionKey": "msgs-4743-classic",
+          "skillId": "sk-4744",
+          "sourceId": "printed",
+          "branchId": "base"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 125,
+        "revision": 59,
+        "actor": 3,
+        "origin": {
+          "versionKey": "msgs-4743-classic",
+          "skillId": "sk-4744",
+          "sourceId": "printed",
+          "branchId": "base"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 168,
+        "revision": 71,
+        "actor": 3,
+        "origin": {
+          "versionKey": "msgs-4743-classic",
+          "skillId": "sk-4744",
+          "sourceId": "printed",
+          "branchId": "base"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 171,
+        "revision": 74,
+        "actor": 3,
+        "origin": {
+          "versionKey": "msgs-4743-classic",
+          "skillId": "sk-4745",
+          "sourceId": "printed",
+          "branchId": "base"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 223,
+        "revision": 96,
+        "actor": 3,
+        "origin": {
+          "versionKey": "msgs-4743-classic",
+          "skillId": "sk-4744",
+          "sourceId": "printed",
+          "branchId": "base"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 280,
+        "revision": 122,
+        "actor": 3,
+        "origin": {
+          "versionKey": "msgs-4743-classic",
+          "skillId": "sk-4744",
+          "sourceId": "printed",
+          "branchId": "base"
+        },
+        "audio": "missing"
+      }
+    ],
+    "winner": 1,
+    "prefixes": [],
+    "negatives": [
+      "unowned activation",
+      "invalid menu index",
+      "missing fleet use"
+    ],
+    "verification": "tools/verify-ranked.mjs · 本局终局、存档恢复及 Lean 回放与反例"
+  },
+  "portrait": {
+    "artist": "凝聚永恒",
+    "filePage": "https://wiki.biligame.com/msgs/文件:王濬-经典形象.jpg",
+    "fileRevision": 10572,
+    "referenceSha256": "03247b4d0231346e9ab4a29e92bc5391273c36e0d5e6f4e7710d65855db28b6a",
+    "candidateSha256": "d82d003635c146c8cb728cf981385252acdeb3cc3129f78f2cb4fed730147a0b",
+    "previewSha256": null,
+    "marginsLTRB": [
+      48,
+      132,
+      87,
+      130
+    ],
+    "comparison": "白髯、紫缨盔、右倾俯身与斜栏遮挡保留，卷轴和扶栏手对应，雷帆与前景断链在位。披风外缘收拢，冠缨上扬幅度偏大，腰链与甲纹待核。",
+    "card": "112×160 仅本地对照，待实机验收",
+    "layers": "人物与纸底待分层",
+    "rights": "改编分发授权待核",
+    "accepted": false
+  },
+  "voice": {
+    "recording": "Sound 原创虚构普通话声线。经用户许可保存声线。原创新录，署名与许可见 H1.md。待逐字听审及实机验收。",
+    "lines": [
+      {
+        "workOrder": "msgs-4743-classic-intro",
+        "address": {
+          "versionKey": "msgs-4743-classic",
+          "kind": "intro",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "首次公开入场",
+        "subtitle": "江水正涨，传令起航！",
+        "take": 1,
+        "approved": false,
+        "audio": "art/voice/hero/msgs-4743/classic/intro__base__01.wav",
+        "sha256": "3d7063e9d6d1081b66383b5ffe88fdb47c76d6d1672e06a75ce5a3c6193c6ce3",
+        "file": "清单有地址，仓库缺文件",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-4743-classic-sk-4744",
+        "address": {
+          "versionKey": "msgs-4743-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "base",
+          "skillId": "sk-4744"
+        },
+        "trigger": "确认发动",
+        "subtitle": "一船下水，百工有功！",
+        "take": 1,
+        "approved": false,
+        "audio": "art/voice/hero/msgs-4743/classic/skill__sk-4744__01.wav",
+        "sha256": "e29c6367be3794d7cc7846ffe2141e613f0bdc86a2dbc12c5bf90e8c3b0840cd",
+        "file": "清单有地址，仓库缺文件",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "complete",
+            "seq": 63
+          },
+          {
+            "trace": "complete",
+            "seq": 125
+          },
+          {
+            "trace": "complete",
+            "seq": 168
+          },
+          {
+            "trace": "complete",
+            "seq": 223
+          },
+          {
+            "trace": "complete",
+            "seq": 280
+          }
+        ]
+      },
+      {
+        "workOrder": "msgs-4743-classic-sk-4745",
+        "address": {
+          "versionKey": "msgs-4743-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "base",
+          "skillId": "sk-4745"
+        },
+        "trigger": "确认发动",
+        "subtitle": "火筏在前，全军跟上！",
+        "take": 1,
+        "approved": false,
+        "audio": "art/voice/hero/msgs-4743/classic/skill__sk-4745__01.wav",
+        "sha256": "de06647958e66a19f05674577ded1a2e919781f35c5538252e95e3801c6e6848",
+        "file": "清单有地址，仓库缺文件",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "complete",
+            "seq": 171
+          }
+        ]
+      },
+      {
+        "workOrder": "msgs-4743-classic-death",
+        "address": {
+          "versionKey": "msgs-4743-classic",
+          "kind": "death",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "确认死亡",
+        "subtitle": "扶我，再看一眼江面。",
+        "take": 1,
+        "approved": false,
+        "audio": "art/voice/hero/msgs-4743/classic/death__base__01.wav",
+        "sha256": "fd9539817aebe65e6afa12526a04f9f0b0fc676c6a0781d9d2988c27e7f5d352",
+        "file": "清单有地址，仓库缺文件",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-4743-classic-win",
+        "address": {
+          "versionKey": "msgs-4743-classic",
+          "kind": "win",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "公开终局胜者",
+        "subtitle": "城门开了，收起兵刃！",
+        "take": 1,
+        "approved": false,
+        "audio": "art/voice/hero/msgs-4743/classic/win__base__01.wav",
+        "sha256": "ac45305334a499d84f559f32b3200638f57ec39af0d43e359e8cfe12fa9a08b2",
+        "file": "清单有地址，仓库缺文件",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-4743-classic-loss",
+        "address": {
+          "versionKey": "msgs-4743-classic",
+          "kind": "loss",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "非平局未胜者",
+        "subtitle": "退到上游，再造楼船。",
+        "take": 1,
+        "approved": false,
+        "audio": "art/voice/hero/msgs-4743/classic/loss__base__01.wav",
+        "sha256": "e995b0ea15c80eec4b1e5cd13bd5d6fce50b48c4d03bb3953f22fc43e1b830df",
+        "file": "清单有地址，仓库缺文件",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-4743-classic-draw",
+        "address": {
+          "versionKey": "msgs-4743-classic",
+          "kind": "draw",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "公开平局",
+        "subtitle": "两岸收兵，且听潮声。",
+        "take": 1,
+        "approved": false,
+        "audio": "art/voice/hero/msgs-4743/classic/draw__base__01.wav",
+        "sha256": "c51cdd08424b961c14925f0927283f2a8da61f27cd4d511bfdf2ac2e04f82e9a",
+        "file": "清单有地址，仓库缺文件",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      }
+    ],
+    "missingLines": [],
+    "unseenSkillBranches": [],
+    "rights": "逐条授权及审批待核",
+    "accepted": false
+  },
+  "pending": [
+    "姓名、势力及小传独立复核",
+    "技能逐分支复核",
+    "身份场独立验收",
+    "立绘授权、分层与卡位验收",
+    "逐句台词、录音授权及听审",
+    "清单音频未随仓交付",
+    "技能确认后实际发声、字幕同步与恢复不重播",
+    "Windows 原生实机",
+    "独立终审"
+  ]
+}

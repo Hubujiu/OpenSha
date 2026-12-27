@@ -1,0 +1,502 @@
+{
+  "versionKey": "msgs-4367-classic",
+  "mode": "contest-pairs-pilot-1-msgs-4367-classic-33910",
+  "status": "开发中",
+  "accepted": false,
+  "enabledByDefault": false,
+  "source": "docs/tasks/hero-bundles/deliveries/msgs-4367.json",
+  "name": "裴秀",
+  "version": "经典",
+  "faction": "群",
+  "sourceFaction": "群（晋）",
+  "gender": "男",
+  "hp": 3,
+  "maxHp": 3,
+  "page": "https://wiki.biligame.com/msgs/裴秀",
+  "revision": 33910,
+  "nameReview": "已与交付记录核对，待独立复核",
+  "profile": {
+    "text": "字季彦，西晋大臣。裴秀编绘《禹贡地域图》，将分率、准望、道里等列入制图六体。山路有起伏曲折，两地在图上的距离，不能照搬行人脚下的里数。",
+    "source": "晋书·裴秀传",
+    "review": "待复核"
+  },
+  "eligibility": {
+    "source": "docs/tasks/hero-bundles/ranked-sources.md",
+    "scope": "本地双人排位试点，仅证历届入池",
+    "changes": [
+      {
+        "season": "2024 S2",
+        "change": "新增",
+        "url": "https://www.sanguosha.cn/pc/news-detail-1756.html"
+      }
+    ]
+  },
+  "identity": {
+    "source": "docs/tasks/hero-bundles/integration/msgs-4367-classic.json",
+    "mode": "identity-pilot-1-5-msgs-4367-classic",
+    "review": "身份场另查，排位不代验"
+  },
+  "skills": [
+    {
+      "skillId": "sk-4369",
+      "name": "行图",
+      "source": "https://wiki.biligame.com/msgs/行图",
+      "revision": 29424,
+      "review": "待独立裁定",
+      "branches": [
+        {
+          "branchId": "divisor",
+          "triggers": 1
+        },
+        {
+          "branchId": "multiple",
+          "triggers": 1
+        },
+        {
+          "branchId": "both",
+          "triggers": 1
+        }
+      ]
+    },
+    {
+      "skillId": "sk-4368",
+      "name": "爵制",
+      "source": "https://wiki.biligame.com/msgs/爵制",
+      "revision": 29425,
+      "review": "待独立裁定",
+      "branches": [
+        {
+          "branchId": "base",
+          "triggers": 8
+        }
+      ]
+    }
+  ],
+  "run": {
+    "seed": 5,
+    "seat": 0,
+    "moves": 325,
+    "events": [
+      {
+        "seq": 15,
+        "revision": 8,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-4367-classic",
+          "skillId": "sk-4368",
+          "sourceId": "printed",
+          "branchId": "base"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 18,
+        "revision": 12,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-4367-classic",
+          "skillId": "sk-4368",
+          "sourceId": "printed",
+          "branchId": "base"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 21,
+        "revision": 16,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-4367-classic",
+          "skillId": "sk-4368",
+          "sourceId": "printed",
+          "branchId": "base"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 24,
+        "revision": 20,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-4367-classic",
+          "skillId": "sk-4368",
+          "sourceId": "printed",
+          "branchId": "base"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 92,
+        "revision": 55,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-4367-classic",
+          "skillId": "sk-4368",
+          "sourceId": "printed",
+          "branchId": "base"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 143,
+        "revision": 76,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-4367-classic",
+          "skillId": "sk-4368",
+          "sourceId": "printed",
+          "branchId": "base"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 147,
+        "revision": 77,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-4367-classic",
+          "skillId": "sk-4369",
+          "sourceId": "printed",
+          "branchId": "both"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 191,
+        "revision": 96,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-4367-classic",
+          "skillId": "sk-4368",
+          "sourceId": "printed",
+          "branchId": "base"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 195,
+        "revision": 97,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-4367-classic",
+          "skillId": "sk-4369",
+          "sourceId": "printed",
+          "branchId": "divisor"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 248,
+        "revision": 123,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-4367-classic",
+          "skillId": "sk-4368",
+          "sourceId": "printed",
+          "branchId": "base"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 261,
+        "revision": 126,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-4367-classic",
+          "skillId": "sk-4369",
+          "sourceId": "printed",
+          "branchId": "multiple"
+        },
+        "audio": "missing"
+      }
+    ],
+    "winner": 1,
+    "prefixes": [],
+    "negatives": [
+      "unknown version",
+      "wrong revision",
+      "wrong mode",
+      "seed substitution",
+      "offer permutation",
+      "cross-seat draft",
+      "forged choice",
+      "missing draft witness",
+      "unearned victory",
+      "unowned activation",
+      "invalid menu index",
+      "forged rank history"
+    ],
+    "verification": "tools/verify-ranked.mjs · 本局终局、存档恢复及 Lean 回放与反例"
+  },
+  "portrait": {
+    "artist": "鬼画府",
+    "filePage": "https://wiki.biligame.com/msgs/文件:裴秀-经典形象.jpg",
+    "fileRevision": 32825,
+    "referenceSha256": "7c3fba315ae45336c5da50dadf272a9d0c030f7e63bbe2ed296172e2eacfd591",
+    "candidateSha256": "9fc5ce059960fd82547de332caa23686cc4ad030a955b2115c0a976e5ed4c69a",
+    "previewSha256": null,
+    "marginsLTRB": [
+      56,
+      141,
+      44,
+      174
+    ],
+    "comparison": "紫冠、交领、臂饰、俯身压图及持矩手对应，书架、窗树、卷图在位。脸占比偏大，桌面下沿较窄，手指与木矩结构需复核。",
+    "card": "112×160 仅本地对照，待实机验收",
+    "layers": "人物与纸底待分层",
+    "rights": "改编分发授权待核",
+    "accepted": false
+  },
+  "voice": {
+    "recording": "Sound 原创虚构普通话声线。合成被拦截，未录音。",
+    "lines": [
+      {
+        "workOrder": "msgs-4367-classic-intro",
+        "address": {
+          "versionKey": "msgs-4367-classic",
+          "kind": "intro",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "首次公开入场",
+        "subtitle": "这卷新图，还缺几笔。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-4367-classic-sk-4369",
+        "address": {
+          "versionKey": "msgs-4367-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "divisor",
+          "skillId": "sk-4369"
+        },
+        "trigger": "仅约数",
+        "subtitle": "分寸相合，再添一笔。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "complete",
+            "seq": 195
+          }
+        ]
+      },
+      {
+        "workOrder": "msgs-4367-classic-sk-4369",
+        "address": {
+          "versionKey": "msgs-4367-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "multiple",
+          "skillId": "sk-4369"
+        },
+        "trigger": "仅倍数",
+        "subtitle": "照此放大，尽可通行。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "complete",
+            "seq": 261
+          }
+        ]
+      },
+      {
+        "workOrder": "msgs-4367-classic-sk-4369",
+        "address": {
+          "versionKey": "msgs-4367-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "both",
+          "skillId": "sk-4369"
+        },
+        "trigger": "既是倍数又是约数",
+        "subtitle": "大小相参，正合尺度。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "complete",
+            "seq": 147
+          }
+        ]
+      },
+      {
+        "workOrder": "msgs-4367-classic-sk-4368",
+        "address": {
+          "versionKey": "msgs-4367-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "base",
+          "skillId": "sk-4368"
+        },
+        "trigger": "确认发动",
+        "subtitle": "量地授爵，须有明据。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "complete",
+            "seq": 15
+          },
+          {
+            "trace": "complete",
+            "seq": 18
+          },
+          {
+            "trace": "complete",
+            "seq": 21
+          },
+          {
+            "trace": "complete",
+            "seq": 24
+          },
+          {
+            "trace": "complete",
+            "seq": 92
+          },
+          {
+            "trace": "complete",
+            "seq": 143
+          },
+          {
+            "trace": "complete",
+            "seq": 191
+          },
+          {
+            "trace": "complete",
+            "seq": 248
+          }
+        ]
+      },
+      {
+        "workOrder": "msgs-4367-classic-death",
+        "address": {
+          "versionKey": "msgs-4367-classic",
+          "kind": "death",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "确认死亡",
+        "subtitle": "这道山脊，还未画完。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-4367-classic-win",
+        "address": {
+          "versionKey": "msgs-4367-classic",
+          "kind": "win",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "公开终局胜者",
+        "subtitle": "关河万里，合为一卷。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-4367-classic-loss",
+        "address": {
+          "versionKey": "msgs-4367-classic",
+          "kind": "loss",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "非平局未胜者",
+        "subtitle": "是我算错了脚程。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-4367-classic-draw",
+        "address": {
+          "versionKey": "msgs-4367-classic",
+          "kind": "draw",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "公开平局",
+        "subtitle": "各守一方，容后再议。",
+        "take": 1,
+        "approved": false,
+        "audio": null,
+        "sha256": null,
+        "file": "未录音，无文件地址",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      }
+    ],
+    "missingLines": [],
+    "unseenSkillBranches": [],
+    "rights": "逐条授权及审批待核",
+    "accepted": false
+  },
+  "pending": [
+    "姓名、势力及小传独立复核",
+    "技能逐分支复核",
+    "身份场独立验收",
+    "立绘授权、分层与卡位验收",
+    "逐句台词、录音授权及听审",
+    "缺录音及文件地址",
+    "技能确认后实际发声、字幕同步与恢复不重播",
+    "Windows 原生实机",
+    "独立终审"
+  ]
+}

@@ -1,0 +1,659 @@
+{
+  "versionKey": "msgs-3670-classic",
+  "mode": "contest-pairs-pilot-1-msgs-3670-classic-38095",
+  "status": "开发中",
+  "accepted": false,
+  "enabledByDefault": false,
+  "source": "docs/tasks/hero-bundles/deliveries/msgs-3670.json",
+  "name": "羊祜",
+  "version": "经典",
+  "faction": "群",
+  "sourceFaction": "群（晋）",
+  "gender": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "page": "https://wiki.biligame.com/msgs/羊祜",
+  "revision": 38095,
+  "nameReview": "已与交付记录核对，待独立复核",
+  "profile": {
+    "text": "字叔子，镇守襄阳时一面屯田积粮，一面约束边军，和吴将陆抗隔江相持。羊祜未能亲见平吴，襄阳人却记得他生前常登的岘山，在那里立碑怀念他。",
+    "source": "晋书·羊祜传",
+    "review": "待复核"
+  },
+  "eligibility": {
+    "source": "docs/tasks/hero-bundles/ranked-sources.md",
+    "scope": "本地双人排位试点，仅证历届入池",
+    "changes": [
+      {
+        "season": "2023 S2",
+        "change": "移除",
+        "url": "https://www.sanguosha.cn/pc/news-detail-1426.html"
+      },
+      {
+        "season": "2024 S5",
+        "change": "移除",
+        "url": "https://www.sanguosha.cn/pc/news-detail-1826.html"
+      },
+      {
+        "season": "2024 S9",
+        "change": "新增",
+        "url": "https://www.sanguosha.cn/pc/news-detail-1900.html"
+      }
+    ]
+  },
+  "identity": {
+    "source": "docs/tasks/hero-bundles/integration/msgs-3670-classic.json",
+    "mode": "identity-pilot-1-5-msgs-3670-classic",
+    "review": "身份场另查，排位不代验"
+  },
+  "skills": [
+    {
+      "skillId": "sk-3674",
+      "name": "明伐",
+      "source": "https://wiki.biligame.com/msgs/明伐",
+      "revision": 11379,
+      "review": "待独立裁定",
+      "branches": [
+        {
+          "branchId": "show",
+          "triggers": 6
+        },
+        {
+          "branchId": "duel",
+          "triggers": 3
+        },
+        {
+          "branchId": "boost",
+          "triggers": 3
+        },
+        {
+          "branchId": "won",
+          "triggers": 1
+        },
+        {
+          "branchId": "blocked",
+          "triggers": 2
+        }
+      ]
+    },
+    {
+      "skillId": "sk-3676",
+      "name": "戎备",
+      "source": "https://wiki.biligame.com/msgs/戎备",
+      "revision": 11375,
+      "review": "待独立裁定",
+      "branches": [
+        {
+          "branchId": "base",
+          "triggers": 2
+        }
+      ]
+    }
+  ],
+  "run": {
+    "seed": 5,
+    "seat": 0,
+    "moves": 87,
+    "events": [
+      {
+        "seq": 15,
+        "revision": 6,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-3670-classic",
+          "skillId": "sk-3676",
+          "sourceId": "printed",
+          "branchId": "base"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 29,
+        "revision": 16,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-3670-classic",
+          "skillId": "sk-3674",
+          "sourceId": "printed",
+          "branchId": "show"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 96,
+        "revision": 48,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-3670-classic",
+          "skillId": "sk-3674",
+          "sourceId": "printed",
+          "branchId": "show"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 126,
+        "revision": 57,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-3670-classic",
+          "skillId": "sk-3674",
+          "sourceId": "printed",
+          "branchId": "duel"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 129,
+        "revision": 57,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-3670-classic",
+          "skillId": "sk-3674",
+          "sourceId": "printed",
+          "branchId": "boost"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 130,
+        "revision": 57,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-3670-classic",
+          "skillId": "sk-3674",
+          "sourceId": "printed",
+          "branchId": "blocked"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 137,
+        "revision": 60,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-3670-classic",
+          "skillId": "sk-3674",
+          "sourceId": "printed",
+          "branchId": "show"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 170,
+        "revision": 69,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-3670-classic",
+          "skillId": "sk-3674",
+          "sourceId": "printed",
+          "branchId": "show"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 196,
+        "revision": 76,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-3670-classic",
+          "skillId": "sk-3674",
+          "sourceId": "printed",
+          "branchId": "duel"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 199,
+        "revision": 76,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-3670-classic",
+          "skillId": "sk-3674",
+          "sourceId": "printed",
+          "branchId": "boost"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 200,
+        "revision": 76,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-3670-classic",
+          "skillId": "sk-3674",
+          "sourceId": "printed",
+          "branchId": "blocked"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 208,
+        "revision": 80,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-3670-classic",
+          "skillId": "sk-3674",
+          "sourceId": "printed",
+          "branchId": "show"
+        },
+        "audio": "missing"
+      }
+    ],
+    "winner": 0,
+    "prefixes": [
+      {
+        "seed": 16,
+        "seat": 1,
+        "moves": 49,
+        "events": [
+          {
+            "seq": 35,
+            "revision": 18,
+            "actor": 1,
+            "origin": {
+              "versionKey": "msgs-3670-classic",
+              "skillId": "sk-3676",
+              "sourceId": "printed",
+              "branchId": "base"
+            },
+            "audio": "missing"
+          },
+          {
+            "seq": 46,
+            "revision": 22,
+            "actor": 1,
+            "origin": {
+              "versionKey": "msgs-3670-classic",
+              "skillId": "sk-3674",
+              "sourceId": "printed",
+              "branchId": "show"
+            },
+            "audio": "missing"
+          },
+          {
+            "seq": 94,
+            "revision": 48,
+            "actor": 1,
+            "origin": {
+              "versionKey": "msgs-3670-classic",
+              "skillId": "sk-3674",
+              "sourceId": "printed",
+              "branchId": "duel"
+            },
+            "audio": "missing"
+          },
+          {
+            "seq": 97,
+            "revision": 48,
+            "actor": 1,
+            "origin": {
+              "versionKey": "msgs-3670-classic",
+              "skillId": "sk-3674",
+              "sourceId": "printed",
+              "branchId": "boost"
+            },
+            "audio": "missing"
+          },
+          {
+            "seq": 98,
+            "revision": 48,
+            "actor": 1,
+            "origin": {
+              "versionKey": "msgs-3670-classic",
+              "skillId": "sk-3674",
+              "sourceId": "printed",
+              "branchId": "won"
+            },
+            "audio": "missing"
+          }
+        ]
+      }
+    ],
+    "negatives": [
+      "unowned activation",
+      "invalid menu index",
+      "muster reused"
+    ],
+    "verification": "tools/verify-ranked.mjs · 本局终局、存档恢复及 Lean 回放与反例"
+  },
+  "portrait": {
+    "artist": "白",
+    "filePage": "https://wiki.biligame.com/msgs/文件:羊祜-经典形象.jpg",
+    "fileRevision": 7337,
+    "referenceSha256": "cc581480e8a4c79e587a0a1c4fdfb0425e7dfb3c0f5799ae2e195eb5023e10d7",
+    "candidateSha256": "bdc2a1b4f432ef856c60f78eeba8ed2a5bb74be005d375c1f43283042b2e5263",
+    "previewSha256": null,
+    "marginsLTRB": [
+      44,
+      69,
+      56,
+      120
+    ],
+    "comparison": "短髯、紫金甲、左顾递信、佩剑与右伸手保留。随从、帘幕、桌案在位。信面按无字约束留空，盔缨补全，甲片纹样及桌上器物需复核。",
+    "card": "112×160 仅本地对照，待实机验收",
+    "layers": "人物与纸底待分层",
+    "rights": "改编分发授权待核",
+    "accepted": false
+  },
+  "voice": {
+    "recording": "Sound 原创虚构普通话声线。经用户许可保存声线。原创新录，署名与许可见 H1.md。待逐字听审及实机验收。",
+    "lines": [
+      {
+        "workOrder": "msgs-3670-classic-intro",
+        "address": {
+          "versionKey": "msgs-3670-classic",
+          "kind": "intro",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "首次公开入场",
+        "subtitle": "此地的百姓，久盼春耕。",
+        "take": 1,
+        "approved": false,
+        "audio": "art/voice/hero/msgs-3670/classic/intro__base__01.wav",
+        "sha256": "93eb9aaa7da046406fccbe806410046beab1e902254b305ca7d5e8b50ded7106",
+        "file": "清单有地址，仓库缺文件",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-3670-classic-sk-3674",
+        "address": {
+          "versionKey": "msgs-3670-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "show",
+          "skillId": "sk-3674"
+        },
+        "trigger": "确认展示",
+        "subtitle": "这封战书，今日送去。",
+        "take": 1,
+        "approved": false,
+        "audio": "art/voice/hero/msgs-3670/classic/skill__sk-3674-show__01.wav",
+        "sha256": "da6efeaaa4eaad863c50346d56a532119efe840b3f20c0b7b074e879dac7aee8",
+        "file": "清单有地址，仓库缺文件",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "complete",
+            "seq": 29
+          },
+          {
+            "trace": "complete",
+            "seq": 96
+          },
+          {
+            "trace": "complete",
+            "seq": 137
+          },
+          {
+            "trace": "complete",
+            "seq": 170
+          },
+          {
+            "trace": "complete",
+            "seq": 208
+          },
+          {
+            "trace": "prefix-0",
+            "seq": 46
+          }
+        ]
+      },
+      {
+        "workOrder": "msgs-3670-classic-sk-3674",
+        "address": {
+          "versionKey": "msgs-3670-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "duel",
+          "skillId": "sk-3674"
+        },
+        "trigger": "确认拼点",
+        "subtitle": "约期已至，请君赴战。",
+        "take": 1,
+        "approved": false,
+        "audio": "art/voice/hero/msgs-3670/classic/skill__sk-3674-duel__01.wav",
+        "sha256": "a3dc781c78a0d34dc109b208c737c106268b49eb29aa3013162fe09927628a02",
+        "file": "清单有地址，仓库缺文件",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "complete",
+            "seq": 126
+          },
+          {
+            "trace": "complete",
+            "seq": 196
+          },
+          {
+            "trace": "prefix-0",
+            "seq": 94
+          }
+        ]
+      },
+      {
+        "workOrder": "msgs-3670-classic-sk-3674",
+        "address": {
+          "versionKey": "msgs-3670-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "boost",
+          "skillId": "sk-3674"
+        },
+        "trigger": "亮牌加点",
+        "subtitle": "再进两步！",
+        "take": 1,
+        "approved": false,
+        "audio": "art/voice/hero/msgs-3670/classic/skill__sk-3674-boost__01.wav",
+        "sha256": "0bb40e201fe2e2ae457d7edacc07fcd34096bf777754f295afdf73a756879bd6",
+        "file": "清单有地址，仓库缺文件",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "complete",
+            "seq": 129
+          },
+          {
+            "trace": "complete",
+            "seq": 199
+          },
+          {
+            "trace": "prefix-0",
+            "seq": 97
+          }
+        ]
+      },
+      {
+        "workOrder": "msgs-3670-classic-sk-3674",
+        "address": {
+          "versionKey": "msgs-3670-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "won",
+          "skillId": "sk-3674"
+        },
+        "trigger": "拼点胜",
+        "subtitle": "既胜，便取其资。",
+        "take": 1,
+        "approved": false,
+        "audio": "art/voice/hero/msgs-3670/classic/skill__sk-3674-won__01.wav",
+        "sha256": "142a650d7d1725a79359f0b85a2cedefc05eb69097d2a02b43143e0a1bffb4aa",
+        "file": "清单有地址，仓库缺文件",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "prefix-0",
+            "seq": 98
+          }
+        ]
+      },
+      {
+        "workOrder": "msgs-3670-classic-sk-3674",
+        "address": {
+          "versionKey": "msgs-3670-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "blocked",
+          "skillId": "sk-3674"
+        },
+        "trigger": "拼点未胜",
+        "subtitle": "我军失利，守住营门。",
+        "take": 1,
+        "approved": false,
+        "audio": "art/voice/hero/msgs-3670/classic/skill__sk-3674-blocked__01.wav",
+        "sha256": "eeea4a32764bed004bdf432523a7a3aa27ccd14ba99af1b03e397ed7bc975af1",
+        "file": "清单有地址，仓库缺文件",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "complete",
+            "seq": 130
+          },
+          {
+            "trace": "complete",
+            "seq": 200
+          }
+        ]
+      },
+      {
+        "workOrder": "msgs-3670-classic-sk-3676",
+        "address": {
+          "versionKey": "msgs-3670-classic",
+          "kind": "skill",
+          "sourceId": "printed",
+          "branchId": "base",
+          "skillId": "sk-3676"
+        },
+        "trigger": "确认发动",
+        "subtitle": "开库，把甲发到各营！",
+        "take": 1,
+        "approved": false,
+        "audio": "art/voice/hero/msgs-3670/classic/skill__sk-3676__01.wav",
+        "sha256": "b2ed8ff6d44d532a1a838a9c1023882a2a65ff026fe4612e527e5b6b1f64e37b",
+        "file": "清单有地址，仓库缺文件",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "complete",
+            "seq": 15
+          },
+          {
+            "trace": "prefix-0",
+            "seq": 35
+          }
+        ]
+      },
+      {
+        "workOrder": "msgs-3670-classic-death",
+        "address": {
+          "versionKey": "msgs-3670-classic",
+          "kind": "death",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "确认死亡",
+        "subtitle": "山上的路，怕是走不动了。",
+        "take": 1,
+        "approved": false,
+        "audio": "art/voice/hero/msgs-3670/classic/death__base__01.wav",
+        "sha256": "b577a19fbce72ff410948ca8130a4e3a0fd6ba92743f46b2336bae0d7ad505e5",
+        "file": "清单有地址，仓库缺文件",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-3670-classic-win",
+        "address": {
+          "versionKey": "msgs-3670-classic",
+          "kind": "win",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "公开终局胜者",
+        "subtitle": "明春，两岸都可耕种了。",
+        "take": 1,
+        "approved": false,
+        "audio": "art/voice/hero/msgs-3670/classic/win__base__01.wav",
+        "sha256": "ce2e6beadf96941ec3f697c4edd996b8060e9f084928f56c32d1a6ff98c47900",
+        "file": "清单有地址，仓库缺文件",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-3670-classic-loss",
+        "address": {
+          "versionKey": "msgs-3670-classic",
+          "kind": "loss",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "非平局未胜者",
+        "subtitle": "先护百姓过江。",
+        "take": 1,
+        "approved": false,
+        "audio": "art/voice/hero/msgs-3670/classic/loss__base__01.wav",
+        "sha256": "89f24557430dbb1111347d8c2203f3b1924d951e09d7f4fa1bd4bd99111f2ccd",
+        "file": "清单有地址，仓库缺文件",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-3670-classic-draw",
+        "address": {
+          "versionKey": "msgs-3670-classic",
+          "kind": "draw",
+          "sourceId": "hero",
+          "branchId": "base"
+        },
+        "trigger": "公开平局",
+        "subtitle": "今夜，各营止战。",
+        "take": 1,
+        "approved": false,
+        "audio": "art/voice/hero/msgs-3670/classic/draw__base__01.wav",
+        "sha256": "c0d4913b86d9e371684f47da136c18e147a81f9ce898751b2f309f8c40938a5b",
+        "file": "清单有地址，仓库缺文件",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      }
+    ],
+    "missingLines": [],
+    "unseenSkillBranches": [],
+    "rights": "逐条授权及审批待核",
+    "accepted": false
+  },
+  "pending": [
+    "姓名、势力及小传独立复核",
+    "技能逐分支复核",
+    "身份场独立验收",
+    "立绘授权、分层与卡位验收",
+    "逐句台词、录音授权及听审",
+    "清单音频未随仓交付",
+    "技能确认后实际发声、字幕同步与恢复不重播",
+    "Windows 原生实机",
+    "独立终审"
+  ]
+}

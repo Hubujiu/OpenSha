@@ -1,5 +1,5 @@
-import type {General,Scenario} from "../engine/cards.ts";
-import {sealScenario} from "../engine/ruleset/pack.ts";
+import type {Scenario} from "../engine/cards.ts";
+import {issueRanked,rankedId as id} from "../engine/contest/pilot.ts";
 import {contest} from "./contest.ts";
 import {pilotGeneral} from "./hero-pilot.ts";
 
@@ -7,9 +7,7 @@ import {pilotGeneral} from "./hero-pilot.ts";
 // extensions of OpenSha pairs, never one combined season pool.
 import {rankedEntries} from "../engine/contest/ranked-versions.ts";
 export {rankedEntries};
-const id=(r:typeof rankedEntries[number])=>"contest-pairs-pilot-1-"+r.versionKey+"-"+r.revision;
 const scenarios=new Map<string,Scenario>();
-const signed=new WeakMap<Scenario,General>();
 
 export function rankedPairs(key:string):Scenario {
   const row=rankedEntries.find(r=>r.versionKey===key);
@@ -17,13 +15,11 @@ export function rankedPairs(key:string):Scenario {
   const cached=scenarios.get(key);
   if(cached)return cached;
   const ranked=pilotGeneral(key);
-  const scenario=sealScenario({...contest("pairs"),id:id(row),ranked});
+  const scenario=issueRanked(contest("pairs"),ranked);
   scenarios.set(key,scenario);
-  signed.set(scenario,ranked);
   return scenario;
 }
 export function rankedById(value:unknown){
   const row=rankedEntries.find(r=>id(r)===value);
   if(row)return rankedPairs(row.versionKey);
 }
-export function rankedGeneral(s:Scenario){return signed.get(s)}

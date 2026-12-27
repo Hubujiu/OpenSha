@@ -6,6 +6,7 @@ import { foley, voices } from "../art/score.ts";
 import river from "../art/music/river.mp3";
 import march from "../art/music/march.mp3";
 import type { Clip, Cue } from "./feedback.ts";
+import type { VoiceClip } from "./hero-voice.ts";
 
 export const MEDIA_KEY = "opensha.presentation.v1";
 export type Media = ReturnType<typeof media>;
@@ -83,6 +84,10 @@ export function media(load:Load=src=>Sound.load(src)) {
   }
   return {
     sound,motion,music,voice,pulse,lift,cue,show,select,listen,quiet,score,battle:battle.set,
+    speak(clip:VoiceClip){
+      if(!audible() || !voice())return;
+      speech.stop();speech.play(clip.audio,1,.78);
+    },
     toggleSound(){
       sound.set(!sound());
       if(sound())listen("jade",1.03,.46);

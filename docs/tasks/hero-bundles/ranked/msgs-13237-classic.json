@@ -1,0 +1,515 @@
+{
+  "versionKey": "msgs-13237-classic",
+  "mode": "contest-pairs-pilot-1-msgs-13237-classic-38562",
+  "status": "开发中",
+  "accepted": false,
+  "enabledByDefault": false,
+  "source": "docs/tasks/hero-bundles/deliveries/msgs-13237.json",
+  "name": "界张嶷",
+  "version": "经典",
+  "faction": "蜀",
+  "sourceFaction": "蜀",
+  "gender": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "page": "https://wiki.biligame.com/msgs/界张嶷",
+  "revision": 38562,
+  "nameReview": "已与交付记录核对，待独立复核",
+  "profile": {
+    "text": "张嶷字伯岐。任越巂太守时，他与当地各部往来，修复通往成都的道路。多年后奉召回朝，送行的人跟着他走了很远。晚年身有重疾，他仍随姜维北上，战死在狄道一带。",
+    "source": "《三国志》蜀书·张嶷传",
+    "review": "待复核"
+  },
+  "eligibility": {
+    "source": "docs/tasks/hero-bundles/ranked-sources.md",
+    "scope": "本地双人排位试点，仅证历届入池",
+    "changes": [
+      {
+        "season": "2025 S4",
+        "change": "新增",
+        "url": "https://www.sanguosha.cn/pc/news-detail-2037.html"
+      }
+    ]
+  },
+  "identity": {
+    "source": "docs/tasks/hero-bundles/integration/msgs-13237-classic.json",
+    "mode": "identity-pilot-1-5-msgs-13237-classic",
+    "review": "身份场另查，排位不代验"
+  },
+  "skills": [
+    {
+      "skillId": "sk-13244",
+      "name": "怃戎",
+      "source": "https://wiki.biligame.com/msgs/怃戎/界张嶷",
+      "revision": 43078,
+      "review": "待独立裁定",
+      "branches": [
+        {
+          "branchId": "strike",
+          "triggers": 3
+        },
+        {
+          "branchId": "exchange",
+          "triggers": 1
+        },
+        {
+          "branchId": "wound",
+          "triggers": 1
+        },
+        {
+          "branchId": "tribute",
+          "triggers": 1
+        },
+        {
+          "branchId": "skip",
+          "triggers": 1
+        }
+      ]
+    },
+    {
+      "skillId": "sk-13241",
+      "name": "矢志",
+      "source": "https://wiki.biligame.com/msgs/矢志/界张嶷",
+      "revision": 40718,
+      "review": "待独立裁定",
+      "branches": [
+        {
+          "branchId": "base",
+          "triggers": 3
+        }
+      ]
+    }
+  ],
+  "run": {
+    "seed": 5,
+    "seat": 0,
+    "moves": 76,
+    "events": [
+      {
+        "seq": 15,
+        "revision": 8,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-13237-classic",
+          "skillId": "sk-13244",
+          "sourceId": "printed",
+          "branchId": "strike"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 82,
+        "revision": 43,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-13237-classic",
+          "skillId": "sk-13244",
+          "sourceId": "printed",
+          "branchId": "strike"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 146,
+        "revision": 73,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-13237-classic",
+          "skillId": "sk-13244",
+          "sourceId": "printed",
+          "branchId": "strike"
+        },
+        "audio": "missing"
+      },
+      {
+        "seq": 151,
+        "revision": 75,
+        "actor": 0,
+        "origin": {
+          "versionKey": "msgs-13237-classic",
+          "skillId": "sk-13241",
+          "sourceId": "printed",
+          "branchId": "base"
+        },
+        "audio": "missing"
+      }
+    ],
+    "winner": 0,
+    "prefixes": [
+      {
+        "seed": 101,
+        "seat": 2,
+        "moves": 24,
+        "events": [
+          {
+            "seq": 26,
+            "revision": 11,
+            "actor": 2,
+            "origin": {
+              "versionKey": "msgs-13237-classic",
+              "skillId": "sk-13244",
+              "sourceId": "printed",
+              "branchId": "wound"
+            },
+            "audio": "missing"
+          },
+          {
+            "seq": 41,
+            "revision": 23,
+            "actor": 2,
+            "origin": {
+              "versionKey": "msgs-13237-classic",
+              "skillId": "sk-13241",
+              "sourceId": "printed",
+              "branchId": "base"
+            },
+            "audio": "missing"
+          },
+          {
+            "seq": 43,
+            "revision": 24,
+            "actor": 2,
+            "origin": {
+              "versionKey": "msgs-13237-classic",
+              "skillId": "sk-13241",
+              "sourceId": "printed",
+              "branchId": "base"
+            },
+            "audio": "missing"
+          }
+        ]
+      },
+      {
+        "seed": 5,
+        "seat": 0,
+        "moves": 11,
+        "events": [
+          {
+            "seq": 15,
+            "revision": 9,
+            "actor": 0,
+            "origin": {
+              "versionKey": "msgs-13237-classic",
+              "skillId": "sk-13244",
+              "sourceId": "printed",
+              "branchId": "exchange"
+            },
+            "audio": "missing"
+          }
+        ]
+      },
+      {
+        "seed": 5,
+        "seat": 0,
+        "moves": 48,
+        "events": [
+          {
+            "seq": 15,
+            "revision": 8,
+            "actor": 0,
+            "origin": {
+              "versionKey": "msgs-13237-classic",
+              "skillId": "sk-13244",
+              "sourceId": "printed",
+              "branchId": "tribute"
+            },
+            "audio": "missing"
+          },
+          {
+            "seq": 85,
+            "revision": 46,
+            "actor": 0,
+            "origin": {
+              "versionKey": "msgs-13237-classic",
+              "skillId": "sk-13244",
+              "sourceId": "printed",
+              "branchId": "skip"
+            },
+            "audio": "missing"
+          }
+        ]
+      }
+    ],
+    "negatives": [
+      "unowned activation",
+      "invalid menu index",
+      "fabricated order result"
+    ],
+    "verification": "tools/verify-ranked.mjs · 本局终局、存档恢复及 Lean 回放与反例"
+  },
+  "portrait": {
+    "artist": "成都琥羽",
+    "filePage": "https://wiki.biligame.com/msgs/文件:界张嶷-经典形象.png",
+    "fileRevision": 24471,
+    "referenceSha256": "ad3529f4d4fe62fb5db219d3a1cabd86f4dddcc9c70fe0ef98e9c05ed86f6e37",
+    "candidateSha256": "3fa7941406fce9ef946b9ade35c98a642fdbd5b0288f38aa75aebfbd42dca281",
+    "previewSha256": "5982029e51bc4667ff3eb8067b5086655b3063b3dd3e0342fc11d6f8abc151cd",
+    "marginsLTRB": [
+      78,
+      112,
+      56,
+      151
+    ],
+    "comparison": "恢复红银毛领、左杖右掌、两跪者遮挡、帐兵和树。腰带几何纹、上旗破口、士卒清晰度有差异。",
+    "card": "112×160 仅本地对照，待实机验收",
+    "layers": "人物与纸底待分层",
+    "rights": "改编分发授权待核",
+    "accepted": false
+  },
+  "voice": {
+    "recording": "Sound 原创虚构声线第二轮，见 H2.md；独立听审待补",
+    "lines": [
+      {
+        "workOrder": "msgs-13237-classic-intro",
+        "address": {
+          "versionKey": "msgs-13237-classic",
+          "kind": "intro",
+          "branchId": "base",
+          "sourceId": "hero"
+        },
+        "trigger": "公开入场一次",
+        "subtitle": "先看水势，再议渡河。",
+        "take": 1,
+        "approved": false,
+        "audio": "art/voice/hero/msgs-13237/classic/intro__base__01.wav",
+        "sha256": "76e9cc8cd8ff33403885a567b887675bd17581d2b353ae47540c8d8c8469c6d3",
+        "file": "清单有地址，仓库缺文件",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-13237-classic-sk-13244",
+        "address": {
+          "versionKey": "msgs-13237-classic",
+          "kind": "skill",
+          "branchId": "strike",
+          "sourceId": "printed",
+          "skillId": "sk-13244"
+        },
+        "trigger": "镇压反抗",
+        "subtitle": "破了前寨，再探虚实！",
+        "take": 1,
+        "approved": false,
+        "audio": "art/voice/hero/msgs-13237/classic/skill__sk-13244-strike__01.wav",
+        "sha256": "ffed6f8e21663513e0ddd68203361a3e24e134805a864a886bfe71baaf014aef",
+        "file": "清单有地址，仓库缺文件",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "complete",
+            "seq": 15
+          },
+          {
+            "trace": "complete",
+            "seq": 82
+          },
+          {
+            "trace": "complete",
+            "seq": 146
+          }
+        ]
+      },
+      {
+        "workOrder": "msgs-13237-classic-sk-13244",
+        "address": {
+          "versionKey": "msgs-13237-classic",
+          "kind": "skill",
+          "branchId": "exchange",
+          "sourceId": "printed",
+          "skillId": "sk-13244"
+        },
+        "trigger": "镇压归顺",
+        "subtitle": "收下兵器，发还口粮。",
+        "take": 1,
+        "approved": false,
+        "audio": "art/voice/hero/msgs-13237/classic/skill__sk-13244-exchange__01.wav",
+        "sha256": "bfa4ae968634a3eb80347f4abc75737bb76e7e2f0e466ccf75b7c5b8a507a53b",
+        "file": "清单有地址，仓库缺文件",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "prefix-1",
+            "seq": 15
+          }
+        ]
+      },
+      {
+        "workOrder": "msgs-13237-classic-sk-13244",
+        "address": {
+          "versionKey": "msgs-13237-classic",
+          "kind": "skill",
+          "branchId": "wound",
+          "sourceId": "printed",
+          "skillId": "sk-13244"
+        },
+        "trigger": "安抚反抗",
+        "subtitle": "这一箭，算我失察。",
+        "take": 1,
+        "approved": false,
+        "audio": "art/voice/hero/msgs-13237/classic/skill__sk-13244-wound__01.wav",
+        "sha256": "95dc46d287850cd011f8f59ddc0548387ca34245cceb664dc0b3821d898da586",
+        "file": "清单有地址，仓库缺文件",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "prefix-0",
+            "seq": 26
+          }
+        ]
+      },
+      {
+        "workOrder": "msgs-13237-classic-sk-13244",
+        "address": {
+          "versionKey": "msgs-13237-classic",
+          "kind": "skill",
+          "branchId": "tribute",
+          "sourceId": "printed",
+          "skillId": "sk-13244"
+        },
+        "trigger": "安抚归顺交牌",
+        "subtitle": "请把信物交来。",
+        "take": 1,
+        "approved": false,
+        "audio": "art/voice/hero/msgs-13237/classic/skill__sk-13244-tribute__01.wav",
+        "sha256": "5d5274d1238befc5b251fe62a778f5f8d0cf224404f51a87db32a897064562a6",
+        "file": "清单有地址，仓库缺文件",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "prefix-2",
+            "seq": 15
+          }
+        ]
+      },
+      {
+        "workOrder": "msgs-13237-classic-sk-13244",
+        "address": {
+          "versionKey": "msgs-13237-classic",
+          "kind": "skill",
+          "branchId": "skip",
+          "sourceId": "printed",
+          "skillId": "sk-13244"
+        },
+        "trigger": "安抚归顺缺牌跳摸",
+        "subtitle": "粮仓空了，缓一程吧。",
+        "take": 1,
+        "approved": false,
+        "audio": "art/voice/hero/msgs-13237/classic/skill__sk-13244-skip__01.wav",
+        "sha256": "c38195cdb86eccd1d4dcbf9921906796e143fe8ab17e5bb9b7b00d9ef54fb928",
+        "file": "清单有地址，仓库缺文件",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "prefix-2",
+            "seq": 85
+          }
+        ]
+      },
+      {
+        "workOrder": "msgs-13237-classic-sk-13241",
+        "address": {
+          "versionKey": "msgs-13237-classic",
+          "kind": "skill",
+          "branchId": "base",
+          "sourceId": "printed",
+          "skillId": "sk-13241"
+        },
+        "trigger": "一体力闪作杀公开使用或打出",
+        "subtitle": "退无可退，迎敌！",
+        "take": 1,
+        "approved": false,
+        "audio": "art/voice/hero/msgs-13237/classic/skill__sk-13241__01.wav",
+        "sha256": "b131b5358f54f3933de059809a555a6c808eb58d7c83db6e73c3903b1b375fdb",
+        "file": "清单有地址，仓库缺文件",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": [
+          {
+            "trace": "complete",
+            "seq": 151
+          },
+          {
+            "trace": "prefix-0",
+            "seq": 41
+          },
+          {
+            "trace": "prefix-0",
+            "seq": 43
+          }
+        ]
+      },
+      {
+        "workOrder": "msgs-13237-classic-death",
+        "address": {
+          "versionKey": "msgs-13237-classic",
+          "kind": "death",
+          "branchId": "base",
+          "sourceId": "hero"
+        },
+        "trigger": "确认阵亡",
+        "subtitle": "山路，怕是走不完了……",
+        "take": 1,
+        "approved": false,
+        "audio": "art/voice/hero/msgs-13237/classic/death__base__01.wav",
+        "sha256": "7a1bdf2256d6005c61fd80d237a4c7ae4eb07338e444a644724805cc8260557a",
+        "file": "清单有地址，仓库缺文件",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      },
+      {
+        "workOrder": "msgs-13237-classic-win",
+        "address": {
+          "versionKey": "msgs-13237-classic",
+          "kind": "win",
+          "branchId": "base",
+          "sourceId": "hero"
+        },
+        "trigger": "终局胜者",
+        "subtitle": "桥通了，让百姓先过。",
+        "take": 1,
+        "approved": false,
+        "audio": "art/voice/hero/msgs-13237/classic/win__base__01.wav",
+        "sha256": "28ec8a525683a3f19d3f284f6dce4e596955cb83fd2408457d93cebef09fdc27",
+        "file": "清单有地址，仓库缺文件",
+        "subtitleReview": "待逐字复核",
+        "listening": "未验收",
+        "playback": "未验收",
+        "triggers": []
+      }
+    ],
+    "missingLines": [
+      "loss",
+      "draw"
+    ],
+    "unseenSkillBranches": [],
+    "rights": "逐条授权及审批待核",
+    "accepted": false
+  },
+  "pending": [
+    "姓名、势力及小传独立复核",
+    "技能逐分支复核",
+    "身份场独立验收",
+    "立绘授权、分层与卡位验收",
+    "逐句台词、录音授权及听审",
+    "清单音频未随仓交付",
+    "缺台词地址 loss, draw",
+    "技能确认后实际发声、字幕同步与恢复不重播",
+    "Windows 原生实机",
+    "独立终审"
+  ]
+}

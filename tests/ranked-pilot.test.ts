@@ -1,3 +1,4 @@
+import {rankedVoices} from "../ui/ranked-voice.ts";
 import {expect,test} from "nsh/test";
 import {newMatch,submit,trySubmit,encode,perspective,legalActions,restore} from "../engine/index.ts";
 import type {Match} from "../engine/match.ts";
@@ -108,4 +109,24 @@ test("pairs · 筑舰 pays each eligible seat once, 断索 releases before fire 
   const aid=at(key,109,1);
   expect(aid.state.prompt).toMatchObject({title:"同伴阵亡",actor:3});
   expect(choose(aid,0).state.players[3].hand.length).toBe(choose(aid,1).state.players[3].hand.length+1);
+});
+
+test("pairs · only a fresh, visible, correctly owned skill reaches the empty approved voice catalog",()=>{
+  const key="msgs-4367-classic";
+  const m=at(key,7),last=m.state.sequence;
+  const pending=perspective(m.state,1);
+  expect(rankedVoices(pending,0)).toEqual([]);
+  const canceled=choose(m,legalActions(m.state).length-1);
+  expect(rankedVoices(perspective(canceled.state,1),last)).toEqual([]);
+  const paid=choose(m,3),v=perspective(paid.state,1);
+  const event=v.events.find(e=>e.type==="skill" && e.origin?.skillId==="sk-4368");
+  if(event?.type!=="skill" || !event.origin)throw Error("missing public skill");
+  const calls=rankedVoices(v,last);
+  expect(calls).toHaveLength(1);
+  expect(calls[0].clip).toBeUndefined();
+  expect(rankedVoices(perspective(load(encode(paid)).state,1),paid.state.sequence)).toEqual([]);
+  expect(rankedVoices({...v,players:v.players.map(p=>({...p,general:undefined}))},last)).toEqual([]);
+  for(const change of [{actor:2},{origin:{...event.origin,skillId:"sk-4745"}},
+    {origin:{...event.origin,versionKey:"msgs-4743-classic"}},{origin:undefined}])
+    expect(rankedVoices({...v,events:[{...event,...change}]},last)).toEqual([]);
 });

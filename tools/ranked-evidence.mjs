@@ -1,0 +1,130 @@
+// Offline audit only. A public trigger, a delivery address and an approved
+// recording are separate facts. No private game state or audio reaches the UI.
+import assert from "node:assert/strict";
+import {existsSync,readFileSync} from "node:fs";
+import {rankedPairs,rankedEntries} from "../standard/ranked.ts";
+
+const root=new URL("../",import.meta.url);
+const bundles="docs/tasks/hero-bundles/";
+const read=path=>JSON.parse(readFileSync(new URL(path,root),"utf8"));
+const history={
+  "msgs-4743-classic":[["2023 S2",1426,"换上"],["2023 S6",1529,"移除"]],
+  "msgs-4367-classic":[["2024 S2",1756,"新增"]],
+  "msgs-13237-classic":[["2025 S4",2037,"新增"]],
+  "msgs-3670-classic":[["2023 S2",1426,"移除"],["2024 S5",1826,"移除"],["2024 S9",1900,"新增"]],
+};
+const digest=/^[0-9a-f]{64}$/;
+const positive=n=>Number.isSafeInteger(n)&&n>0;
+const text=s=>typeof s==="string"&&s.trim().length>0;
+
+function voiceLines(d,versionKey,skills){
+  // H1 and H2 use different delivery schemas. A missing path stays null.
+  return (d.lines??d.voice).map(line=>{
+    const {address,subtitle,take,trigger,approved}=line;
+    assert.equal(address.versionKey,versionKey);
+    if(address.kind==="skill"){
+      assert.equal(address.sourceId,"printed");
+      assert.ok(skills.some(s=>s.skillId===address.skillId));
+    }else assert.equal(address.sourceId,"hero");
+    assert.ok(text(subtitle)&&text(address.branchId)&&positive(take));
+    assert.equal(approved,false,"Review changed voice approvals before updating ranked evidence");
+    const audio=line.audio??line.delivery?.audio??null;
+    const sha256=line.sha256??line.delivery?.sha256??null;
+    if(audio!==null){
+      assert.ok(audio.startsWith("art/voice/hero/"+d.unit_key+"/classic/")&&digest.test(sha256));
+      assert.ok(!existsSync(new URL(audio,root)),"Recording now present, verify hash, rights and playback separately");
+    }
+    return {workOrder:line.workOrder??line.work_item,address,trigger,subtitle,take,approved,
+      audio,sha256,file:audio?"清单有地址，仓库缺文件":"未录音，无文件地址",
+      subtitleReview:"待逐字复核",listening:"未验收",playback:"未验收",triggers:[]};
+  });
+}
+
+function collect({seed,seat,moves,events:input},versionKey,lines,trace){
+  assert.ok(Number.isSafeInteger(seed)&&Number.isInteger(seat)&&seat>=0&&seat<4);
+  assert.ok(positive(moves));
+  let lastSeq=0,lastMove=0;
+  const events=input.map(({seq,revision,actor,origin,audio})=>{
+    assert.ok(positive(seq)&&seq>lastSeq&&positive(revision)&&revision>=lastMove&&revision<=moves);
+    lastSeq=seq;
+    lastMove=revision;
+    assert.equal(actor,seat);
+    assert.equal(audio,"missing");
+    const {skillId,sourceId,branchId}=origin;
+    assert.deepEqual(origin,{versionKey,skillId,sourceId:"printed",branchId});
+    const matching=lines.filter(({address:a})=>a.kind==="skill"&&a.skillId===skillId&&
+      a.sourceId===sourceId&&a.branchId===branchId);
+    assert.equal(matching.length,1,"Expected one exact subtitle address for "+versionKey+"/"+skillId+"/"+branchId);
+    matching[0].triggers.push({trace,seq});
+    return {seq,revision,actor,origin:{versionKey,skillId,sourceId,branchId},audio};
+  });
+  return {seed,seat,moves,events};
+}
+
+// Called only after the verifier has checked the terminal replay, restoration
+// and negative witnesses. Never copy arbitrary caller fields into the report.
+export function evidence(hero,run){
+  const {versionKey,name,faction,hp,gender}=hero;
+  const scenario=rankedPairs(versionKey);
+  assert.deepEqual(hero,scenario.ranked);
+  const {revision}=rankedEntries.find(r=>r.versionKey===versionKey);
+  const unit=versionKey.replace(/-classic$/,"");
+  const source=bundles+"deliveries/"+unit+".json";
+  const identityPath=bundles+"integration/"+versionKey+".json";
+  const d=read(source),identity=read(identityPath),art=d.art??d.portrait;
+  assert.deepEqual([d.unit_key,d.versionKey??d.version_key,d.version,d.revision,d.name??d.hero,
+    d.faction.replace("（晋）",""),d.hp,d.maxHp,d.sex??d.gender],
+    [unit,versionKey,"经典",revision,name,faction,hp,hp,gender]);
+  assert.equal(identity.versionKey,versionKey);
+  const skills=d.skills.map(s=>({
+    skillId:s.skillId,name:s.title??s.name,source:s.source??s.url,
+    // 断索 was recovered separately, as documented in ranked-sources.md.
+    revision:s.revision??(s.skillId==="sk-4745"?28522:null),
+    review:"待独立裁定",branches:[],
+  }));
+  assert.deepEqual(skills.map(s=>versionKey+"/"+s.skillId),hero.skills);
+  assert.ok(skills.every(s=>positive(s.revision)&&text(s.name)));
+  const lines=voiceLines(d,versionKey,skills);
+  const {winner,negatives}=run;
+  assert.ok([0,1,"draw"].includes(winner));
+  assert.ok(negatives.length>0&&negatives.every(text));
+  const complete=collect(run,versionKey,lines,"complete");
+  const prefixes=(run.prefixes??[]).map((p,i)=>collect(p,versionKey,lines,"prefix-"+i));
+  for(const skill of skills){
+    skill.branches=lines.filter(l=>l.address.skillId===skill.skillId).map(l=>({
+      branchId:l.address.branchId,triggers:l.triggers.length,
+    }));
+    assert.ok(skill.branches.some(b=>b.triggers>0),"No ranked skill event for "+skill.skillId);
+  }
+  const missingLines=["intro","death","win","loss","draw"].filter(kind=>!lines.some(l=>l.address.kind===kind));
+  const unseen=lines.filter(l=>l.address.kind==="skill"&&!l.triggers.length)
+    .map(l=>l.address.skillId+"/"+l.address.branchId);
+  const referenceSha256=art.referenceSha256??art.reference_sha256;
+  const candidateSha256=art.localCandidateSHA256??art.layout_sha256;
+  assert.ok(digest.test(referenceSha256)&&digest.test(candidateSha256));
+  return {
+    versionKey,mode:scenario.id,status:"开发中",accepted:false,enabledByDefault:false,
+    source,name,version:d.version,faction,sourceFaction:d.faction,gender,hp,maxHp:d.maxHp,
+    page:d.source??d.page,revision,nameReview:"已与交付记录核对，待独立复核",
+    profile:{text:d.history??d.profile,source:d.historySource??d.profile_source,review:"待复核"},
+    eligibility:{source:bundles+"ranked-sources.md",scope:"本地双人排位试点，仅证历届入池",
+      changes:history[versionKey].map(([season,id,change])=>({season,change,
+        url:"https://www.sanguosha.cn/pc/news-detail-"+id+".html"}))},
+    identity:{source:identityPath,mode:identity.mode,review:"身份场另查，排位不代验"},
+    skills,run:{...complete,winner,prefixes,negatives:[...negatives],
+      verification:"tools/verify-ranked.mjs · 本局终局、存档恢复及 Lean 回放与反例"},
+    portrait:{artist:art.artist,filePage:art.filePage??art.file,fileRevision:art.fileRevision??art.file_revision,
+      referenceSha256,candidateSha256,previewSha256:art.preview_sha256??null,
+      marginsLTRB:art.marginsLTRB??art.alpha_margins_ltrb,comparison:art.comparison??art.review,
+      card:"112×160 仅本地对照，待实机验收",layers:"人物与纸底待分层",
+      rights:"改编分发授权待核",accepted:false},
+    voice:{recording:d.recording??d.voice,lines,missingLines,unseenSkillBranches:unseen,
+      rights:"逐条授权及审批待核",accepted:false},
+    pending:["姓名、势力及小传独立复核","技能逐分支复核","身份场独立验收",
+      "立绘授权、分层与卡位验收","逐句台词、录音授权及听审",
+      lines.some(l=>!l.audio)?"缺录音及文件地址":"清单音频未随仓交付",
+      ...(missingLines.length?["缺台词地址 "+missingLines.join(", ")]:[]),
+      ...(unseen.length?["整局及前缀未触发 "+unseen.join(", ")]:[]),
+      "技能确认后实际发声、字幕同步与恢复不重播","Windows 原生实机","独立终审"],
+  };
+}
