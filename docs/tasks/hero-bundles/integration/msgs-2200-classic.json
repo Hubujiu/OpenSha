@@ -11,9 +11,10 @@
     "identity": "node tools/verify-windows.mjs",
     "seeds": [
       0,
-      1
+      1,
+      8
     ],
-    "moves": 708,
+    "moves": 891,
     "behavior": "nsh test tests/pang-pilot.test.ts",
     "application": "nsh test PangPilot.test.tsx --target web",
     "negative": [
@@ -21,6 +22,20 @@
       "chosen slash",
       "target",
       "reply"
+    ],
+    "seedsAndPolicy": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        8,
+        1
+      ]
     ]
   },
   "pending": [
@@ -65,15 +80,14 @@
       "sk-2202": {
         "name": "决死",
         "positive": "支付后虚拟决斗，装备连带存牌先弃",
-        "negative": "撤销、错回答、弃杀及体力较高均不决斗",
+        "negative": "撤销、错回答、弃杀、体力较高及弃置后空城均不决斗",
         "branches": [
+          "blocked",
           "duel",
           "higher",
           "slash"
         ],
-        "unobserved": [
-          "blocked"
-        ]
+        "unobserved": []
       }
     },
     "derivedSkills": "本次未登记派生技能，待独立复核",

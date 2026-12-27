@@ -52,3 +52,15 @@ test("[sk-2202] 决死 · loaded treasure releases its contents before the chose
   expect(after.players[0].storage).toEqual([]);
   expect(g.players[0].storage).toEqual([110]);
 });
+
+test("[sk-2202] 决死 · equal HP, but the last discard activates 空城 before the virtual duel",()=>{
+  const m=pangAt(8,116,1),g=m.state;
+  expect(g.players[0].general?.skills).toContain("空城");
+  expect(g.players[0].hand).toEqual([51]);
+  expect([g.players[0].hp,g.players[g.turn.seat].hp]).toEqual([2,2]);
+  const after=submit(m,pangDecision(g,1)).state;
+  expect(after.players[0].hand).toEqual([]);
+  const events=after.events.filter(e=>e.seq>g.sequence);
+  expect(events.some(e=>e.type==="skill" && e.origin?.skillId==="sk-2202" && e.origin.branchId==="blocked")).toBe(true);
+  expect(events.some(e=>e.type==="play" && e.as==="决斗")).toBe(false);
+});

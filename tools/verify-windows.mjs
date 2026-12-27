@@ -17,7 +17,7 @@ function match(mode,seed,policy){
   const record=trackPilot(trace,mode,seed,policy);
   while(m.state.prompt && trace.moves.length<5000){
     const seq=m.state.sequence;
-    const a=mode===pangMode?pangDecision(m.state):windowDecision(m.state,policy);
+    const a=mode===pangMode?pangDecision(m.state,policy):windowDecision(m.state,policy);
     m=submit(m,a);
     record(m,seq);
     checkState(m.state);
@@ -80,7 +80,7 @@ verify(raidMode,[[1,0],[1,1],[0,2],[10,3]],[
   [2,m=>m[46].next.pilot.hit=1],
   [3,m=>m[57].next.pilot.candidates=[67]],
 ]);
-verify(pangMode,[[0,0],[1,0]],[
+verify(pangMode,[[0,0],[1,0],[8,1]],[
   [1,m=>m[5].action.name="决死"],
   [1,m=>m[6].next.pilot.pangCost=1],
   [1,m=>m[7].action.choice=1],
@@ -96,5 +96,5 @@ for(const mode of [commandMode,loyaltyMode,raidMode,pangMode]){
     console.log(qualified,[...coverage.get(qualified)].sort().join(","));
   }
 }
-assert.deepEqual(coverage.get("msgs-2200-classic/sk-2202"),new Set(["slash","higher","duel"]));
+assert.deepEqual(coverage.get("msgs-2200-classic/sk-2202"),new Set(["slash","higher","duel","blocked"]));
 console.log("Identity continuation batch (including negative checks and Lean):",Math.round(performance.now()-start),"ms");
