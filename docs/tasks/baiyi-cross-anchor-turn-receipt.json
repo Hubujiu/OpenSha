@@ -1,0 +1,2055 @@
+{
+  "kind": "host-only real turn tick receipt; no Lean or standard CI implied",
+  "source": "36c7c406ee36a41d6dff5f2a84c6e30c01f02699",
+  "sourceTree": "19bfa45ae8663948fcde1ff4f39e65b354209f23",
+  "workflowHead": "34cf6e71ef7221aecc4f317bb785b7565f898c89",
+  "run": 52176328915,
+  "job": 161343108222,
+  "conclusion": "success",
+  "command": "node --experimental-strip-types tools/probe-baiyi-turn-ledger.mjs",
+  "results": [
+    {
+      "seed": 8,
+      "steps": 157,
+      "traceSHA": "ffc478dfa4ef419a97cf1081083d25cc3b4822e5e8ea44967be6c1c18f416838",
+      "saveSHA": "575f2525875fe221608755af45f2f84090cff46762ef16165bca9e4c7254a92f",
+      "first": 3,
+      "swap": {
+        "revision": 95,
+        "kind": 5,
+        "value": 4,
+        "round": 3,
+        "anchor": 1,
+        "turn": 12,
+        "owner": 1,
+        "extra": false,
+        "alive": [
+          true,
+          true,
+          false,
+          true,
+          true
+        ],
+        "ring": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "afterRound": 3,
+        "afterAnchor": 1,
+        "afterOwner": 1,
+        "afterTurn": 12,
+        "afterExtra": false,
+        "afterAlive": [
+          true,
+          true,
+          false,
+          true,
+          true
+        ],
+        "afterRing": [
+          4,
+          1,
+          2,
+          3,
+          0
+        ]
+      },
+      "wrap": {
+        "revision": 107,
+        "kind": 0,
+        "value": 3,
+        "round": 3,
+        "anchor": 1,
+        "turn": 12,
+        "owner": 1,
+        "extra": false,
+        "alive": [
+          true,
+          true,
+          false,
+          true,
+          true
+        ],
+        "ring": [
+          4,
+          1,
+          2,
+          3,
+          0
+        ],
+        "afterRound": 4,
+        "afterAnchor": 3,
+        "afterOwner": 3,
+        "afterTurn": 13,
+        "afterExtra": false,
+        "afterAlive": [
+          true,
+          true,
+          false,
+          true,
+          true
+        ],
+        "afterRing": [
+          4,
+          1,
+          2,
+          3,
+          0
+        ]
+      },
+      "targets": [
+        {
+          "seat": 0,
+          "oldRank": 2,
+          "newRank": 1,
+          "before": [
+            78
+          ],
+          "later": [],
+          "extraStarts": [],
+          "death": 156,
+          "aliveAtWrap": true,
+          "repeatsOrdinary": false,
+          "skipsOrdinaryAtLiveWrap": false
+        },
+        {
+          "seat": 4,
+          "oldRank": 1,
+          "newRank": 2,
+          "before": [
+            74
+          ],
+          "later": [],
+          "extraStarts": [],
+          "death": null,
+          "aliveAtWrap": true,
+          "repeatsOrdinary": false,
+          "skipsOrdinaryAtLiveWrap": false
+        }
+      ],
+      "roundOrdinary": [
+        [
+          67,
+          3
+        ],
+        [
+          74,
+          4
+        ],
+        [
+          78,
+          0
+        ],
+        [
+          87,
+          1
+        ]
+      ],
+      "turnEvents": [
+        {
+          "revision": 67,
+          "kind": 0,
+          "value": 3,
+          "round": 2,
+          "anchor": 1,
+          "turn": 8,
+          "owner": 1,
+          "extra": false,
+          "alive": [
+            true,
+            true,
+            false,
+            true,
+            true
+          ],
+          "ring": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "afterRound": 3,
+          "afterAnchor": 3,
+          "afterOwner": 3,
+          "afterTurn": 9,
+          "afterExtra": false,
+          "afterAlive": [
+            true,
+            true,
+            false,
+            true,
+            true
+          ],
+          "afterRing": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "revision": 74,
+          "kind": 0,
+          "value": 4,
+          "round": 3,
+          "anchor": 3,
+          "turn": 9,
+          "owner": 3,
+          "extra": false,
+          "alive": [
+            true,
+            true,
+            false,
+            true,
+            true
+          ],
+          "ring": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "afterRound": 3,
+          "afterAnchor": 4,
+          "afterOwner": 4,
+          "afterTurn": 10,
+          "afterExtra": false,
+          "afterAlive": [
+            true,
+            true,
+            false,
+            true,
+            true
+          ],
+          "afterRing": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "revision": 78,
+          "kind": 0,
+          "value": 0,
+          "round": 3,
+          "anchor": 4,
+          "turn": 10,
+          "owner": 4,
+          "extra": false,
+          "alive": [
+            true,
+            true,
+            false,
+            true,
+            true
+          ],
+          "ring": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "afterRound": 3,
+          "afterAnchor": 0,
+          "afterOwner": 0,
+          "afterTurn": 11,
+          "afterExtra": false,
+          "afterAlive": [
+            true,
+            true,
+            false,
+            true,
+            true
+          ],
+          "afterRing": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "revision": 87,
+          "kind": 0,
+          "value": 1,
+          "round": 3,
+          "anchor": 0,
+          "turn": 11,
+          "owner": 0,
+          "extra": false,
+          "alive": [
+            true,
+            true,
+            false,
+            true,
+            true
+          ],
+          "ring": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "afterRound": 3,
+          "afterAnchor": 1,
+          "afterOwner": 1,
+          "afterTurn": 12,
+          "afterExtra": false,
+          "afterAlive": [
+            true,
+            true,
+            false,
+            true,
+            true
+          ],
+          "afterRing": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "revision": 95,
+          "kind": 5,
+          "value": 4,
+          "round": 3,
+          "anchor": 1,
+          "turn": 12,
+          "owner": 1,
+          "extra": false,
+          "alive": [
+            true,
+            true,
+            false,
+            true,
+            true
+          ],
+          "ring": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "afterRound": 3,
+          "afterAnchor": 1,
+          "afterOwner": 1,
+          "afterTurn": 12,
+          "afterExtra": false,
+          "afterAlive": [
+            true,
+            true,
+            false,
+            true,
+            true
+          ],
+          "afterRing": [
+            4,
+            1,
+            2,
+            3,
+            0
+          ]
+        },
+        {
+          "revision": 107,
+          "kind": 0,
+          "value": 3,
+          "round": 3,
+          "anchor": 1,
+          "turn": 12,
+          "owner": 1,
+          "extra": false,
+          "alive": [
+            true,
+            true,
+            false,
+            true,
+            true
+          ],
+          "ring": [
+            4,
+            1,
+            2,
+            3,
+            0
+          ],
+          "afterRound": 4,
+          "afterAnchor": 3,
+          "afterOwner": 3,
+          "afterTurn": 13,
+          "afterExtra": false,
+          "afterAlive": [
+            true,
+            true,
+            false,
+            true,
+            true
+          ],
+          "afterRing": [
+            4,
+            1,
+            2,
+            3,
+            0
+          ]
+        },
+        {
+          "revision": 156,
+          "kind": 4,
+          "value": 0,
+          "round": 6,
+          "anchor": 3,
+          "turn": 20,
+          "owner": 3,
+          "extra": false,
+          "alive": [
+            true,
+            false,
+            false,
+            true,
+            true
+          ],
+          "ring": [
+            4,
+            1,
+            2,
+            3,
+            0
+          ],
+          "afterRound": 6,
+          "afterAnchor": 3,
+          "afterOwner": 3,
+          "afterTurn": 20,
+          "afterExtra": false,
+          "afterAlive": [
+            false,
+            false,
+            false,
+            true,
+            true
+          ],
+          "afterRing": [
+            4,
+            1,
+            2,
+            3,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 11,
+      "steps": 248,
+      "traceSHA": "c63def884bb5f9a70767712263544938d43451f795b923fe4776e030faa929e3",
+      "saveSHA": "b1a73a463782159eac7a89b2d545ce6d5b8f1586c411f20ec426870f5bd80822",
+      "first": 1,
+      "swap": {
+        "revision": 101,
+        "kind": 5,
+        "value": 35,
+        "round": 3,
+        "anchor": 4,
+        "turn": 14,
+        "owner": 4,
+        "extra": false,
+        "alive": [
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        "ring": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "afterRound": 3,
+        "afterAnchor": 4,
+        "afterOwner": 4,
+        "afterTurn": 14,
+        "afterExtra": false,
+        "afterAlive": [
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        "afterRing": [
+          0,
+          1,
+          3,
+          2,
+          4
+        ]
+      },
+      "wrap": {
+        "revision": 115,
+        "kind": 0,
+        "value": 1,
+        "round": 3,
+        "anchor": 4,
+        "turn": 14,
+        "owner": 4,
+        "extra": false,
+        "alive": [
+          false,
+          true,
+          true,
+          false,
+          true
+        ],
+        "ring": [
+          0,
+          1,
+          3,
+          2,
+          4
+        ],
+        "afterRound": 4,
+        "afterAnchor": 1,
+        "afterOwner": 1,
+        "afterTurn": 15,
+        "afterExtra": false,
+        "afterAlive": [
+          false,
+          true,
+          true,
+          false,
+          true
+        ],
+        "afterRing": [
+          0,
+          1,
+          3,
+          2,
+          4
+        ]
+      },
+      "targets": [
+        {
+          "seat": 2,
+          "oldRank": 1,
+          "newRank": 2,
+          "before": [
+            81
+          ],
+          "later": [],
+          "extraStarts": [],
+          "death": 247,
+          "aliveAtWrap": true,
+          "repeatsOrdinary": false,
+          "skipsOrdinaryAtLiveWrap": false
+        },
+        {
+          "seat": 3,
+          "oldRank": 2,
+          "newRank": 1,
+          "before": [
+            85
+          ],
+          "later": [],
+          "extraStarts": [],
+          "death": 106,
+          "aliveAtWrap": false,
+          "repeatsOrdinary": false,
+          "skipsOrdinaryAtLiveWrap": false
+        }
+      ],
+      "roundOrdinary": [
+        [
+          70,
+          1
+        ],
+        [
+          81,
+          2
+        ],
+        [
+          85,
+          3
+        ],
+        [
+          93,
+          4
+        ]
+      ],
+      "turnEvents": [
+        {
+          "revision": 70,
+          "kind": 0,
+          "value": 1,
+          "round": 2,
+          "anchor": 0,
+          "turn": 10,
+          "owner": 0,
+          "extra": false,
+          "alive": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "ring": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "afterRound": 3,
+          "afterAnchor": 1,
+          "afterOwner": 1,
+          "afterTurn": 11,
+          "afterExtra": false,
+          "afterAlive": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "afterRing": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "revision": 81,
+          "kind": 0,
+          "value": 2,
+          "round": 3,
+          "anchor": 1,
+          "turn": 11,
+          "owner": 1,
+          "extra": false,
+          "alive": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "ring": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "afterRound": 3,
+          "afterAnchor": 2,
+          "afterOwner": 2,
+          "afterTurn": 12,
+          "afterExtra": false,
+          "afterAlive": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "afterRing": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "revision": 85,
+          "kind": 0,
+          "value": 3,
+          "round": 3,
+          "anchor": 2,
+          "turn": 12,
+          "owner": 2,
+          "extra": false,
+          "alive": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "ring": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "afterRound": 3,
+          "afterAnchor": 3,
+          "afterOwner": 3,
+          "afterTurn": 13,
+          "afterExtra": false,
+          "afterAlive": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "afterRing": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "revision": 89,
+          "kind": 4,
+          "value": 0,
+          "round": 3,
+          "anchor": 3,
+          "turn": 13,
+          "owner": 3,
+          "extra": false,
+          "alive": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "ring": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "afterRound": 3,
+          "afterAnchor": 3,
+          "afterOwner": 3,
+          "afterTurn": 13,
+          "afterExtra": false,
+          "afterAlive": [
+            false,
+            true,
+            true,
+            true,
+            true
+          ],
+          "afterRing": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "revision": 93,
+          "kind": 0,
+          "value": 4,
+          "round": 3,
+          "anchor": 3,
+          "turn": 13,
+          "owner": 3,
+          "extra": false,
+          "alive": [
+            false,
+            true,
+            true,
+            true,
+            true
+          ],
+          "ring": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "afterRound": 3,
+          "afterAnchor": 4,
+          "afterOwner": 4,
+          "afterTurn": 14,
+          "afterExtra": false,
+          "afterAlive": [
+            false,
+            true,
+            true,
+            true,
+            true
+          ],
+          "afterRing": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "revision": 101,
+          "kind": 5,
+          "value": 35,
+          "round": 3,
+          "anchor": 4,
+          "turn": 14,
+          "owner": 4,
+          "extra": false,
+          "alive": [
+            false,
+            true,
+            true,
+            true,
+            true
+          ],
+          "ring": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "afterRound": 3,
+          "afterAnchor": 4,
+          "afterOwner": 4,
+          "afterTurn": 14,
+          "afterExtra": false,
+          "afterAlive": [
+            false,
+            true,
+            true,
+            true,
+            true
+          ],
+          "afterRing": [
+            0,
+            1,
+            3,
+            2,
+            4
+          ]
+        },
+        {
+          "revision": 106,
+          "kind": 4,
+          "value": 3,
+          "round": 3,
+          "anchor": 4,
+          "turn": 14,
+          "owner": 4,
+          "extra": false,
+          "alive": [
+            false,
+            true,
+            true,
+            true,
+            true
+          ],
+          "ring": [
+            0,
+            1,
+            3,
+            2,
+            4
+          ],
+          "afterRound": 3,
+          "afterAnchor": 4,
+          "afterOwner": 4,
+          "afterTurn": 14,
+          "afterExtra": false,
+          "afterAlive": [
+            false,
+            true,
+            true,
+            false,
+            true
+          ],
+          "afterRing": [
+            0,
+            1,
+            3,
+            2,
+            4
+          ]
+        },
+        {
+          "revision": 115,
+          "kind": 0,
+          "value": 1,
+          "round": 3,
+          "anchor": 4,
+          "turn": 14,
+          "owner": 4,
+          "extra": false,
+          "alive": [
+            false,
+            true,
+            true,
+            false,
+            true
+          ],
+          "ring": [
+            0,
+            1,
+            3,
+            2,
+            4
+          ],
+          "afterRound": 4,
+          "afterAnchor": 1,
+          "afterOwner": 1,
+          "afterTurn": 15,
+          "afterExtra": false,
+          "afterAlive": [
+            false,
+            true,
+            true,
+            false,
+            true
+          ],
+          "afterRing": [
+            0,
+            1,
+            3,
+            2,
+            4
+          ]
+        },
+        {
+          "revision": 247,
+          "kind": 4,
+          "value": 2,
+          "round": 9,
+          "anchor": 1,
+          "turn": 30,
+          "owner": 1,
+          "extra": false,
+          "alive": [
+            false,
+            true,
+            true,
+            false,
+            true
+          ],
+          "ring": [
+            0,
+            1,
+            3,
+            2,
+            4
+          ],
+          "afterRound": 9,
+          "afterAnchor": 1,
+          "afterOwner": 1,
+          "afterTurn": 30,
+          "afterExtra": false,
+          "afterAlive": [
+            false,
+            true,
+            false,
+            false,
+            true
+          ],
+          "afterRing": [
+            0,
+            1,
+            3,
+            2,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 13,
+      "steps": 481,
+      "traceSHA": "269330451209a1d9fbd2e66465b16355a7afd6c24434e35fabbcb9b9435905ad",
+      "saveSHA": "3038acabcd0f7c385872741c1ca300efe6b3014c915df12ca960aa07068518a6",
+      "first": 1,
+      "swap": {
+        "revision": 32,
+        "kind": 5,
+        "value": 32,
+        "round": 1,
+        "anchor": 3,
+        "turn": 3,
+        "owner": 3,
+        "extra": false,
+        "alive": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "ring": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "afterRound": 1,
+        "afterAnchor": 3,
+        "afterOwner": 3,
+        "afterTurn": 3,
+        "afterExtra": false,
+        "afterAlive": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "afterRing": [
+          2,
+          1,
+          0,
+          3,
+          4
+        ]
+      },
+      "wrap": {
+        "revision": 60,
+        "kind": 0,
+        "value": 1,
+        "round": 1,
+        "anchor": 2,
+        "turn": 5,
+        "owner": 2,
+        "extra": false,
+        "alive": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "ring": [
+          2,
+          1,
+          0,
+          3,
+          4
+        ],
+        "afterRound": 2,
+        "afterAnchor": 1,
+        "afterOwner": 1,
+        "afterTurn": 6,
+        "afterExtra": false,
+        "afterAlive": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "afterRing": [
+          2,
+          1,
+          0,
+          3,
+          4
+        ]
+      },
+      "targets": [
+        {
+          "seat": 2,
+          "oldRank": 1,
+          "newRank": 4,
+          "before": [
+            10
+          ],
+          "later": [
+            51
+          ],
+          "extraStarts": [],
+          "death": 252,
+          "aliveAtWrap": true,
+          "repeatsOrdinary": true,
+          "skipsOrdinaryAtLiveWrap": false
+        },
+        {
+          "seat": 0,
+          "oldRank": 4,
+          "newRank": 1,
+          "before": [],
+          "later": [],
+          "extraStarts": [],
+          "death": 67,
+          "aliveAtWrap": true,
+          "repeatsOrdinary": false,
+          "skipsOrdinaryAtLiveWrap": true
+        }
+      ],
+      "roundOrdinary": [
+        [
+          4,
+          1
+        ],
+        [
+          10,
+          2
+        ],
+        [
+          24,
+          3
+        ],
+        [
+          43,
+          4
+        ],
+        [
+          51,
+          2
+        ]
+      ],
+      "turnEvents": [
+        {
+          "revision": 4,
+          "kind": 0,
+          "value": 1,
+          "round": 0,
+          "anchor": 0,
+          "turn": 0,
+          "owner": 0,
+          "extra": false,
+          "alive": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "ring": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "afterRound": 1,
+          "afterAnchor": 1,
+          "afterOwner": 1,
+          "afterTurn": 1,
+          "afterExtra": false,
+          "afterAlive": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "afterRing": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "revision": 10,
+          "kind": 0,
+          "value": 2,
+          "round": 1,
+          "anchor": 1,
+          "turn": 1,
+          "owner": 1,
+          "extra": false,
+          "alive": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "ring": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "afterRound": 1,
+          "afterAnchor": 2,
+          "afterOwner": 2,
+          "afterTurn": 2,
+          "afterExtra": false,
+          "afterAlive": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "afterRing": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "revision": 24,
+          "kind": 0,
+          "value": 3,
+          "round": 1,
+          "anchor": 2,
+          "turn": 2,
+          "owner": 2,
+          "extra": false,
+          "alive": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "ring": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "afterRound": 1,
+          "afterAnchor": 3,
+          "afterOwner": 3,
+          "afterTurn": 3,
+          "afterExtra": false,
+          "afterAlive": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "afterRing": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "revision": 32,
+          "kind": 5,
+          "value": 32,
+          "round": 1,
+          "anchor": 3,
+          "turn": 3,
+          "owner": 3,
+          "extra": false,
+          "alive": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "ring": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "afterRound": 1,
+          "afterAnchor": 3,
+          "afterOwner": 3,
+          "afterTurn": 3,
+          "afterExtra": false,
+          "afterAlive": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "afterRing": [
+            2,
+            1,
+            0,
+            3,
+            4
+          ]
+        },
+        {
+          "revision": 43,
+          "kind": 0,
+          "value": 4,
+          "round": 1,
+          "anchor": 3,
+          "turn": 3,
+          "owner": 3,
+          "extra": false,
+          "alive": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "ring": [
+            2,
+            1,
+            0,
+            3,
+            4
+          ],
+          "afterRound": 1,
+          "afterAnchor": 4,
+          "afterOwner": 4,
+          "afterTurn": 4,
+          "afterExtra": false,
+          "afterAlive": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "afterRing": [
+            2,
+            1,
+            0,
+            3,
+            4
+          ]
+        },
+        {
+          "revision": 51,
+          "kind": 0,
+          "value": 2,
+          "round": 1,
+          "anchor": 4,
+          "turn": 4,
+          "owner": 4,
+          "extra": false,
+          "alive": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "ring": [
+            2,
+            1,
+            0,
+            3,
+            4
+          ],
+          "afterRound": 1,
+          "afterAnchor": 2,
+          "afterOwner": 2,
+          "afterTurn": 5,
+          "afterExtra": false,
+          "afterAlive": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "afterRing": [
+            2,
+            1,
+            0,
+            3,
+            4
+          ]
+        },
+        {
+          "revision": 60,
+          "kind": 0,
+          "value": 1,
+          "round": 1,
+          "anchor": 2,
+          "turn": 5,
+          "owner": 2,
+          "extra": false,
+          "alive": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "ring": [
+            2,
+            1,
+            0,
+            3,
+            4
+          ],
+          "afterRound": 2,
+          "afterAnchor": 1,
+          "afterOwner": 1,
+          "afterTurn": 6,
+          "afterExtra": false,
+          "afterAlive": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "afterRing": [
+            2,
+            1,
+            0,
+            3,
+            4
+          ]
+        },
+        {
+          "revision": 67,
+          "kind": 4,
+          "value": 0,
+          "round": 2,
+          "anchor": 3,
+          "turn": 8,
+          "owner": 3,
+          "extra": false,
+          "alive": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "ring": [
+            2,
+            1,
+            0,
+            3,
+            4
+          ],
+          "afterRound": 2,
+          "afterAnchor": 3,
+          "afterOwner": 3,
+          "afterTurn": 8,
+          "afterExtra": false,
+          "afterAlive": [
+            false,
+            true,
+            true,
+            true,
+            true
+          ],
+          "afterRing": [
+            2,
+            1,
+            0,
+            3,
+            4
+          ]
+        },
+        {
+          "revision": 252,
+          "kind": 4,
+          "value": 2,
+          "round": 11,
+          "anchor": 1,
+          "turn": 37,
+          "owner": 1,
+          "extra": false,
+          "alive": [
+            false,
+            true,
+            true,
+            true,
+            false
+          ],
+          "ring": [
+            2,
+            1,
+            0,
+            3,
+            4
+          ],
+          "afterRound": 11,
+          "afterAnchor": 1,
+          "afterOwner": 1,
+          "afterTurn": 37,
+          "afterExtra": false,
+          "afterAlive": [
+            false,
+            true,
+            false,
+            true,
+            false
+          ],
+          "afterRing": [
+            2,
+            1,
+            0,
+            3,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 14,
+      "steps": 169,
+      "traceSHA": "fd02f1fb0b17d4ff0108a53159a025b9e15507162dda501158127ec792a1b2c8",
+      "saveSHA": "c86dc2c8784dd2d7875a1ce9999275171e19d9482ba023f62c5e64cafd6f5833",
+      "first": 1,
+      "swap": {
+        "revision": 71,
+        "kind": 5,
+        "value": 32,
+        "round": 2,
+        "anchor": 4,
+        "turn": 9,
+        "owner": 4,
+        "extra": false,
+        "alive": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "ring": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "afterRound": 2,
+        "afterAnchor": 4,
+        "afterOwner": 4,
+        "afterTurn": 9,
+        "afterExtra": false,
+        "afterAlive": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "afterRing": [
+          2,
+          1,
+          0,
+          3,
+          4
+        ]
+      },
+      "wrap": {
+        "revision": 79,
+        "kind": 0,
+        "value": 1,
+        "round": 2,
+        "anchor": 2,
+        "turn": 10,
+        "owner": 2,
+        "extra": false,
+        "alive": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "ring": [
+          2,
+          1,
+          0,
+          3,
+          4
+        ],
+        "afterRound": 3,
+        "afterAnchor": 1,
+        "afterOwner": 1,
+        "afterTurn": 11,
+        "afterExtra": false,
+        "afterAlive": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "afterRing": [
+          2,
+          1,
+          0,
+          3,
+          4
+        ]
+      },
+      "targets": [
+        {
+          "seat": 2,
+          "oldRank": 1,
+          "newRank": 4,
+          "before": [
+            46
+          ],
+          "later": [
+            76
+          ],
+          "extraStarts": [],
+          "death": 144,
+          "aliveAtWrap": true,
+          "repeatsOrdinary": true,
+          "skipsOrdinaryAtLiveWrap": false
+        },
+        {
+          "seat": 0,
+          "oldRank": 4,
+          "newRank": 1,
+          "before": [],
+          "later": [],
+          "extraStarts": [],
+          "death": 82,
+          "aliveAtWrap": true,
+          "repeatsOrdinary": false,
+          "skipsOrdinaryAtLiveWrap": true
+        }
+      ],
+      "roundOrdinary": [
+        [
+          43,
+          1
+        ],
+        [
+          46,
+          2
+        ],
+        [
+          46,
+          3
+        ],
+        [
+          56,
+          4
+        ],
+        [
+          76,
+          2
+        ]
+      ],
+      "turnEvents": [
+        {
+          "revision": 43,
+          "kind": 0,
+          "value": 1,
+          "round": 1,
+          "anchor": 0,
+          "turn": 5,
+          "owner": 0,
+          "extra": false,
+          "alive": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "ring": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "afterRound": 2,
+          "afterAnchor": 1,
+          "afterOwner": 1,
+          "afterTurn": 6,
+          "afterExtra": false,
+          "afterAlive": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "afterRing": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "revision": 46,
+          "kind": 0,
+          "value": 2,
+          "round": 2,
+          "anchor": 1,
+          "turn": 6,
+          "owner": 1,
+          "extra": false,
+          "alive": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "ring": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "afterRound": 2,
+          "afterAnchor": 2,
+          "afterOwner": 2,
+          "afterTurn": 7,
+          "afterExtra": false,
+          "afterAlive": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "afterRing": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "revision": 46,
+          "kind": 0,
+          "value": 3,
+          "round": 2,
+          "anchor": 2,
+          "turn": 7,
+          "owner": 2,
+          "extra": false,
+          "alive": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "ring": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "afterRound": 2,
+          "afterAnchor": 3,
+          "afterOwner": 3,
+          "afterTurn": 8,
+          "afterExtra": false,
+          "afterAlive": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "afterRing": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "revision": 56,
+          "kind": 0,
+          "value": 4,
+          "round": 2,
+          "anchor": 3,
+          "turn": 8,
+          "owner": 3,
+          "extra": false,
+          "alive": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "ring": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "afterRound": 2,
+          "afterAnchor": 4,
+          "afterOwner": 4,
+          "afterTurn": 9,
+          "afterExtra": false,
+          "afterAlive": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "afterRing": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "revision": 71,
+          "kind": 5,
+          "value": 32,
+          "round": 2,
+          "anchor": 4,
+          "turn": 9,
+          "owner": 4,
+          "extra": false,
+          "alive": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "ring": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "afterRound": 2,
+          "afterAnchor": 4,
+          "afterOwner": 4,
+          "afterTurn": 9,
+          "afterExtra": false,
+          "afterAlive": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "afterRing": [
+            2,
+            1,
+            0,
+            3,
+            4
+          ]
+        },
+        {
+          "revision": 76,
+          "kind": 0,
+          "value": 2,
+          "round": 2,
+          "anchor": 4,
+          "turn": 9,
+          "owner": 4,
+          "extra": false,
+          "alive": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "ring": [
+            2,
+            1,
+            0,
+            3,
+            4
+          ],
+          "afterRound": 2,
+          "afterAnchor": 2,
+          "afterOwner": 2,
+          "afterTurn": 10,
+          "afterExtra": false,
+          "afterAlive": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "afterRing": [
+            2,
+            1,
+            0,
+            3,
+            4
+          ]
+        },
+        {
+          "revision": 79,
+          "kind": 0,
+          "value": 1,
+          "round": 2,
+          "anchor": 2,
+          "turn": 10,
+          "owner": 2,
+          "extra": false,
+          "alive": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "ring": [
+            2,
+            1,
+            0,
+            3,
+            4
+          ],
+          "afterRound": 3,
+          "afterAnchor": 1,
+          "afterOwner": 1,
+          "afterTurn": 11,
+          "afterExtra": false,
+          "afterAlive": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "afterRing": [
+            2,
+            1,
+            0,
+            3,
+            4
+          ]
+        },
+        {
+          "revision": 82,
+          "kind": 4,
+          "value": 0,
+          "round": 3,
+          "anchor": 1,
+          "turn": 11,
+          "owner": 1,
+          "extra": false,
+          "alive": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "ring": [
+            2,
+            1,
+            0,
+            3,
+            4
+          ],
+          "afterRound": 3,
+          "afterAnchor": 1,
+          "afterOwner": 1,
+          "afterTurn": 11,
+          "afterExtra": false,
+          "afterAlive": [
+            false,
+            true,
+            true,
+            true,
+            true
+          ],
+          "afterRing": [
+            2,
+            1,
+            0,
+            3,
+            4
+          ]
+        },
+        {
+          "revision": 144,
+          "kind": 4,
+          "value": 2,
+          "round": 7,
+          "anchor": 1,
+          "turn": 25,
+          "owner": 1,
+          "extra": false,
+          "alive": [
+            false,
+            true,
+            true,
+            true,
+            false
+          ],
+          "ring": [
+            2,
+            1,
+            0,
+            3,
+            4
+          ],
+          "afterRound": 7,
+          "afterAnchor": 1,
+          "afterOwner": 1,
+          "afterTurn": 25,
+          "afterExtra": false,
+          "afterAlive": [
+            false,
+            true,
+            false,
+            true,
+            false
+          ],
+          "afterRing": [
+            2,
+            1,
+            0,
+            3,
+            4
+          ]
+        }
+      ]
+    }
+  ],
+  "boundary": "Seed8 is not cross-anchor: both targets originally before actor. Seed13/14 positively observe ordinary replay and alive skip with no extra turns; moving the lord remains explicitly unverified and excluded from this isolated trial, not declared illegal."
+}
