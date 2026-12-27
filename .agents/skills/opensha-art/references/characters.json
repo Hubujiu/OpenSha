@@ -1,6 +1,6 @@
 {
   "version": 5,
-  "scope": "已按第五稿审阅的武将。原型资源未自动通过。",
+  "scope": "第五稿基准与已登记的候审武将。原型资源未自动通过。",
   "characters": [
     {
       "id": "xiahou-dun",
@@ -11,6 +11,46 @@
       "pose": "身躯微侧，抬颏，右手压住佩刀刀柄，重心下沉。",
       "palette": "石青披风、烟灰铁甲、赭石肤色，河岸旗影退入暖雾。",
       "contrast": "与雷杀的年轻剑客相对。遮住眼罩与佩刀，仍应凭宽颌、厚颈、短须和静止重心认出他。"
+    },
+    {
+      "id": "msgs-673-classic",
+      "name": "神陆逊 · 经典",
+      "portrait": "style-review/masters/portraits/msgs-673-classic.png",
+      "face": "细眉、小颌、清瘦双颊，目光直视。",
+      "build": "长颈窄肩，米白大袖向上下两侧斜开。",
+      "pose": "正身扬右袖伸掌，左手在腰间拢衣。",
+      "palette": "暖米白、浅赭与细朱砂衣缘。",
+      "contrast": "与普通陆逊相比，正身抬掌、扬袖轮廓上挑；普通版侧肩低视，肩臂线向内收。"
+    },
+    {
+      "id": "msgs-632-classic",
+      "name": "神吕布 · 经典",
+      "portrait": "style-review/masters/portraits/msgs-632-classic.png",
+      "face": "阔颌钝鼻，压低浓眉，短硬须连到颌角。",
+      "build": "肩背开阔、短颈厚胸，两片暗红披帛形成倒三角。",
+      "pose": "压低头胯前倾，双肘屈沉，两手低张。",
+      "palette": "赭黑札甲、砖红披帛和暖赭肌肤。",
+      "contrast": "与普通吕布相比，伏肩、低颏和低垂双手形成向前压迫的剪影；普通版挺胸抬臂。"
+    },
+    {
+      "id": "msgs-649-classic",
+      "name": "神司马懿 · 经典",
+      "portrait": "style-review/masters/portraits/msgs-649-classic.png",
+      "face": "狭长面、深眼窝、突颧，灰白细髯向下收尖。",
+      "build": "长颈直背，冠帽拔高头肩线，长袖外展。",
+      "pose": "仰头望向画面右上，两袖向两侧打开，双手摊开。",
+      "palette": "灰紫旧绢、淡墨深衣、暖灰内襟。",
+      "contrast": "与普通司马懿相比，年长、仰首，两袖外张；普通版回望，收手入袖呈内折轮廓。"
+    },
+    {
+      "id": "msgs-666-classic",
+      "name": "神张辽 · 经典",
+      "portrait": "style-review/masters/portraits/msgs-666-classic.png",
+      "face": "长方面、直鼻梁、两端平展的粗眉、窄短须。",
+      "build": "肩颈结实且直立，左肩札甲多叠，右肩较短。",
+      "pose": "正身横前臂，竖掌向外止步，另一手垂于身侧。",
+      "palette": "墨蓝布、灰青袍缘与低亮铁甲。",
+      "contrast": "与普通张辽相比，正面止掌和不对称肩甲是识别点；普通版半转身勒缰，披风向后收。"
     }
   ]
 }

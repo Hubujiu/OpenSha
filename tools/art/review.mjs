@@ -30,6 +30,7 @@ function register(file,c){
   owners.set(file,c);
 }
 const originals=new Map();
+const layerFiles=new Set();
 for(const c of cast){
   assert.match(c.id,/^[a-z0-9-]+$/);
   for(const k of ["id","name","face","build","pose","palette","contrast","portrait"])
@@ -45,13 +46,31 @@ for(const c of cast){
   }
   const h=digest(c.portrait);
   assert.ok(!originals.has(h),c.name+" duplicates "+originals.get(h)); originals.set(h,c.name);
+  if(c.portrait===ref)continue;
+  const layerDir=masterDir+"/layers/"+c.id;
+  const figure=layerDir+"/figure.png",paper=layerDir+"/paper.png";
+  if(!existsSync(figure)&&!existsSync(paper))continue;
+  assert.ok(existsSync(figure)&&existsSync(paper),c.id+" needs both figure.png and paper.png");
+  layerFiles.add(figure);
+  layerFiles.add(paper);
+  if([c.portrait,figure,paper].some(inspect)){
+    const [master,foreground,background]=await Promise.all(
+      [c.portrait,figure,paper].map(file=>sharp(file).metadata())
+    );
+    for(const layer of [foreground,background]){
+      assert.equal(layer.format,"png",c.id+" layers must be PNG");
+      assert.equal(layer.width,master.width,c.id+" layer width differs from master");
+      assert.equal(layer.height,master.height,c.id+" layer height differs from master");
+    }
+    assert.ok(foreground.hasAlpha,c.id+" figure layer needs an alpha channel");
+  }
 }
 for(const file of proofs)register(file,anchor);
 for(const dir of [masterDir,renderDir]){
   if(!existsSync(dir))continue;
   for(const f of readdirSync(dir,{recursive:true})){
     const file=dir+"/"+f.replaceAll("\\","/");
-    if(owners.has(file)||!statSync(file).isFile())continue;
+    if(owners.has(file)||layerFiles.has(file)||!statSync(file).isFile())continue;
     if(dir===renderDir&&legacy[file]&&(!inspect(file)||digest(file)===legacy[file]))continue;
     assert.fail("Missing character record: "+file);
   }
