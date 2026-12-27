@@ -1,7 +1,7 @@
 import type {Frame,Command} from "../kernel.ts";
 import {catalog,roster,basePack} from "../generated.ts";
 import type {ZhenOrigin} from "./zhenlue-native.ts";
-import {hand,gear,table} from "../movement.ts";
+import {hand,gear,stored,table} from "../movement.ts";
 const version="msgs-1190-classic",same=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b);
 const integer=(n:number)=>Number.isSafeInteger(n)&&n>=0;
 const validActor=(s:Frame,n:number)=>integer(n)&&n<s.people.length;
@@ -42,7 +42,7 @@ export function zhenlueMatches(s:Frame,t:Frame,c:Command){
  if((c.kind===2||c.kind===6&&s.demand===3)&&c.costs.length){
   const id=c.costs[0],name=c.name||catalog[id]?.[0],f=family(name);
   if(f===1||f===2){
-   if(c.costs.length!==1||!t.transfers.some(m=>m.id===id&&m.dst===table&&(m.src===hand(c.actor)||m.src===gear(c.actor))))return false;
+   if(c.costs.length!==1||!t.transfers.some(m=>m.id===id&&m.dst===table&&(m.src===hand(c.actor)||m.src===gear(c.actor)||m.src===stored(c.actor)&&s.people[c.actor].storage.includes(id))))return false;
    expected=[{card:id,actor:c.actor,name,family:f,stamp:t.revision,locked:f===1&&s.people[c.actor].general===version}];
   }
  }
