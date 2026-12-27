@@ -220,7 +220,45 @@ structure ChenDingEntry where
   «end» : Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
+structure HuomoReceipt where
+  actor : Nat
+  target : Nat
+  cost : Nat
+  name : String
+  mode : String
+  need : Nat
+  turn : Nat
+  token : Nat
+  src : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure HuomoHit where
+  token : Nat
+  source : Nat
+  target : Nat
+  amount : Nat
+  index : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure HuomoEffect where
+  token : Nat
+  actor : Nat
+  target : Nat
+  kind : String
+  amount : Nat
+  index : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
 structure Pilot where
+  huomoDemand : Nat := 0
+  huomoTarget : Nat := 0
+  huomoNeed : Nat := 0
+  huomoActive : List HuomoReceipt := []
+  huomoIssued : List HuomoReceipt := []
+  huomoClosed : List Nat := []
+  huomoHits : List HuomoHit := []
+  huomoEffects : List HuomoEffect := []
+  huomoResolved : List Nat := []
   chenCards : List Nat := []
   chenTargets : List Nat := []
   chenPaid : Nat := 0

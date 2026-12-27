@@ -236,7 +236,8 @@ export function validIntent(s: Frame, c: Command) {
   if((c.kind===2 && k===1 || c.kind===6 && s.slashReply===1) &&
       !ordinary(s,c) && !extraPermission(s,c))return false;
   if (c.kind === 3) return true;
-  if (c.kind === 6) return !!rule("reply",s.demand,k,s.actor,s.patient);
+  if (c.kind === 6) return !!rule("reply",s.demand,k,s.actor,s.patient) &&
+    (c.choice!==2658 || !s.borrowUse || s.pilot.huomoDemand===3 && s.pilot.huomoTarget>0 && allows(s,c,1,s.actor,s.pilot.huomoTarget-1));
   const halberd = equipped(p) === "方天画戟" && p.hand.length === 1 && p.hand.includes(c.costs[0]);
   const nativeMore=k===1 && benxiNear(s,p,c);
   const queryMore=k===1 && s.book.some(r=>r.point==="@selectTarget");
