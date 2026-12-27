@@ -1,0 +1,39 @@
+{
+  "schema": "opensha-producer-source-recheck/1",
+  "versionKey": "msgs-2611-classic",
+  "sourceRevision": 31304,
+  "skillId": "sk-2649",
+  "skillRevision": 20846,
+  "priorEvidenceCommit": "65f039742f8de9929302607dd711c85a4a1025d7",
+  "priorCandidateTree": "9f9c5c452d6fd7efac56d7afcb2373061b7f3c00",
+  "priorSourceStatus": "待复核; sourceVerified:false; preserved historical observation",
+  "observationDate": "2026-12-28",
+  "sourceVerifiedByProducer": true,
+  "independentApproval": false,
+  "observations": [
+    {
+      "kind": "mobile-wiki-current-body-and-exact-footer",
+      "url": "https://wiki.biligame.com/msgs/郝昭",
+      "locators": "lines 169-222 and 273-282 of publicly rendered normal page",
+      "footer": "https://wiki.biligame.com/msgs/index.php?title=郝昭&oldid=31304",
+      "findings": "classic form, Wei, male, four health; Zhen Gu described at two end-of-turn settlement points, draw-up cap five; exact current body footer equals frozen required revision"
+    },
+    {
+      "kind": "mobile-wiki-skill-body-and-exact-footer",
+      "url": "https://wiki.biligame.com/msgs/镇骨",
+      "locators": "lines 165-187",
+      "footer": "https://wiki.biligame.com/msgs/index.php?title=镇骨&oldid=20846",
+      "findings": "classic printed Zhen Gu, same two end-of-turn settlements and draw-only cap"
+    },
+    {
+      "kind": "official-mobile-current-rule",
+      "url": "https://www.sanguosha.cn/hero-detail-345.html",
+      "locators": "lines 56-85",
+      "findings": "Wei identity listing; rule matches target selection and two settlements; only drawing is capped at five"
+    }
+  ],
+  "directHistoricalURL": "not accessible; no login bypass or reproduction of protected media",
+  "semanticCompatibility": "existing #61 independent candidate implements two closing settlements with then-current hand counts; drawing capped at 5 and discarding to current owner hand count. Five actual games 1424 moves, including actual owner6/target7 discard1 (old rule discarded2), 789/789 NSH and proof 257.5s bind the old candidate tree; no behavior changed by source recheck",
+  "scope": "producer source recheck only; independently reviewed eligibility, approval, portrait, recording, actual playback, and shared I candidate recheck are not complete",
+  "accepted": false
+}
