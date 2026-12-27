@@ -31,6 +31,13 @@ structure Plan where
 def Plan.order (p : Plan) :=
   if p.rotation.isEmpty then List.range p.teams.length else p.rotation
 
+/-- With all eight seats present each consecutive action changes sides.
+    The two armored seats in the host setup belong to opposite sides. -/
+def Plan.fortFormation (p : Plan) : Bool :=
+  p.teams.length == 8 && p.order.length == 8 &&
+    p.teams[0]? == some 0 && p.teams[4]? == some 1 &&
+    p.order.zipIdx.all fun (seat,i) => p.teams[seat]? == some (i % 2)
+
 def Plan.ok (p : Plan) : Bool :=
   let n := p.teams.length
   let seats := List.range n
@@ -38,6 +45,7 @@ def Plan.ok (p : Plan) : Bool :=
   2 ≤ n && n ≤ 8 && 2 ≤ sides.length && sides.all (· < n) &&
     p.order.head? == some 0 && p.order.all (· < n) && seats.all (p.order.contains ·) &&
     p.leaders.all (· < n) && p.leaders.eraseDups.length == p.leaders.length &&
+    (p.key != "fort" || p.fortFormation) &&
     (!p.grid || n == 6 && p.teams == [0,1,0,1,0,1]) &&
     (!p.kingdoms || p.partner && p.teams == [0,1,2,3,0,1,2,2]) &&
     (!p.hidden || p.kingdoms) &&
@@ -70,7 +78,7 @@ def plans : List Plan := [
   {key:="command", teams:=wings, goal:="captain", leaders:=[0,3], rotation:=[0,2,4,1,5,3]},
   {key:="banner", teams:=ranks, goal:="captain", leaders:=[0,4], lastCards:=5, swap:=2},
   {key:="crossing", teams:=ranks, goal:="captain", leaders:=[0,4]},
-  {key:="fort", teams:=[0,1,1,0,0,1,1,0], rotation:=[0,1,7,2,6,3,5,4]},
+  {key:="fort", teams:=[0,1,1,1,1,0,0,0], rotation:=[0,1,7,2,6,3,5,4]},
   {key:="race", teams:=[0,1,2,3,0,1,2,3], goal:="race"},
   {key:="streak", teams:=duel, bench:=9, slowStart:=true, quietRounds:=12},
   {key:="landlord", teams:=lords, leaders:=[0], firstCards:=5, hostDraw:=1, hostAttack:=1},

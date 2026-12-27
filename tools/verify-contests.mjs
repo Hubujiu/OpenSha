@@ -69,6 +69,16 @@ export function verifyContests(runner,work) {
       reject(r,"foreign hero",v=>v.steps.find(s=>!s.next.draft).next.seats[1].general="不存在");
     }
     if(mode==="banner") reject(r,"new commanders",v=>v.steps[1].next.leaders.reverse());
+    if(mode==="fort") {
+      reject(r,"both armored seats assigned to one side",v=>{
+        const old=[0,1,1,0,0,1,1,0];
+        for(const [offset,side] of old.entries())v.initial.seats[(v.initial.first+offset)%8].team=side;
+      });
+      reject(r,"two consecutive opening turns for one side",v=>{
+        const order=v.initial.order;
+        [order[1],order[2]]=[order[2],order[1]];
+      });
+    }
     if(mode==="chess") {
       reject(r,"duplicate cell",v=>{v.initial.cells[0]=v.initial.cells[1]});
       reject(r,"out of bounds",v=>v.steps[1].next.cells[0]=25);
