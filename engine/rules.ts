@@ -44,9 +44,11 @@ import type { Action, Game, Player, Prompt, Request } from "./model.ts";
 
 export const handLimit = (p: Pick<Player, "hp">) => rule("handLimit", p.hp);
 export function turnLimit(g:Game,p:Player) {
-  const base=g.scenario.training ? extendedLimit(g,p) : Math.max(1,handLimit(p)+limitXin(p)) + (g.turn.seat===p.seat?g.turn.flags.filter(f=>f==="mingjian/2325" || f==="guansha/14393").length:0) +
-    (p.general?.versionKey==="msgs-263-classic" ? p.fields?.length??0 : 0);
   const book=g.rules.rules;
+  const xin=p.general?.versionKey==="msgs-2752-classic";
+  const personal=xin?Math.max(listens(book,"@handLimit")?1:0,handLimit(p)+limitXin(p)):handLimit(p);
+  const base=g.scenario.training ? extendedLimit(g,p) : personal + (g.turn.seat===p.seat?g.turn.flags.filter(f=>f==="mingjian/2325" || f==="guansha/14393").length:0) +
+    (p.general?.versionKey==="msgs-263-classic" ? p.fields?.length??0 : 0);
   return listens(book,"@handLimit") ? statQuery(book,snapshot(g),"@handLimit",p.seat,base) : base;
 }
 /** Keep per-card exemptions private. turnLimit in the perspective

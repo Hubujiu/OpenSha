@@ -240,8 +240,16 @@ def pileBonus (s : Frame) : Nat :=
 
 def grantBonus (s : Frame) : Nat := if s.actor == s.owner then (s.flags.filter (fun f => f == "mingjian/2325" || f == "guansha/14393")).length else 0
 
+def xinOwner (s : Frame) : Bool :=
+  s.actor == s.owner && s.generals[s.actor]? == some "msgs-2752-classic"
+
+def adjustedHP (s : Frame) : Nat :=
+  let hp := max 1 s.activeHP.toNat
+  if s.xinOwner then hp + (s.flags.filter (· == "xin/plus")).length -
+    (s.flags.filter (· == "xin/minus")).length else hp
+
 def baseAllowance (s : Frame) : Int :=
-  let hp := s.activeHP.toNat + (s.flags.filter (· == "xin/plus")).length - (s.flags.filter (· == "xin/minus")).length
+  let hp := s.adjustedHP
   let base := max 1 hp + s.pileBonus + s.grantBonus
   if s.book.any (·.point == "@handLimit") then
     let e := Ruleset.Signal.mk "@handLimit" s.actor none "" "" base none
@@ -282,6 +290,27 @@ theorem allowance_positive (s : Frame) (_live : 0 < s.activeHP) : 1 ≤ s.allowa
   · exact Ruleset.Modifiers.distance_positive _ _ _ _ _ (by decide) _
   · dsimp; omega
 
+/-- Only Xin can exhaust the ordinary one-card floor. External grants and
+    exemptions still apply and protected cards never become a payment debt. -/
+def discardBase (s : Frame) : Int :=
+  if s.xinOwner && s.adjustedHP == 0 && !(s.book.any (·.point == "@handLimit"))
+  then (s.pileBonus : Int) + s.grantBonus else s.baseAllowance
+
+def discardAllowance (s : Frame) : Int :=
+  max (s.discardBase + (s.activeHand.filter s.exempt).length)
+    ((s.activeHand.length : Int) - s.choices.length)
+
+theorem ordinary_discard_positive (s : Frame) (live : 0 < s.activeHP)
+    (other : s.xinOwner = false) : 1 ≤ s.discardAllowance := by
+  simpa [discardAllowance, discardBase, other, allowance] using allowance_positive s live
+
+theorem xin_zero (s : Frame) (owner : s.xinOwner = true) (spent : s.adjustedHP = 0)
+    (plain : s.book.any (·.point == "@handLimit") = false)
+    (pile : s.pileBonus = 0) (grant : s.grantBonus = 0)
+    (ex : (s.activeHand.filter s.exempt).length = 0)
+    (pay : s.choices.length = s.activeHand.length) : s.discardAllowance = 0 := by
+  simp [discardAllowance, discardBase, owner, spent, plain, pile, grant, ex, pay]
+
 def validRoles (s : Frame) : Bool :=
   decide (layout.code.eval [s.people.length,s.roles.count 0,s.roles.count 1,
     s.roles.count 2,s.roles.count 3,s.firstRole] = 1)
@@ -289,7 +318,7 @@ def validResult (s : Frame) : Bool :=
   decide (outcome.eval [s.lordAlive,s.live.length,s.livingRole 2,s.livingRole 3] = s.result)
 def validBoundary (s : Frame) : Bool :=
   decide (boundary.code.eval [s.phase,s.owner,s.turn,s.people.length,s.prompt,s.actor,
-    s.activeLife,s.count,s.activeHand.length,s.allowance,s.depth,s.resolving.length,s.result] = 1)
+    s.activeLife,s.count,s.activeHand.length,s.discardAllowance,s.depth,s.resolving.length,s.result] = 1)
 
 /-- During the simultaneous hidden draft, inputs are serialized in seat
 order. Each seat has three disjoint candidates, and no cards are dealt yet. -/
@@ -334,7 +363,7 @@ theorem validDemand_iff (s : Frame) : s.validDemand = true ↔ s.DemandOK := by
   by_cases reply : s.prompt = 5 <;> by_cases rescue : s.demand = 4 <;>
     simp [validDemand,DemandOK,reply,rescue]
 
-def owed (s : Frame) := (Rules.overflow.eval [s.activeHand.length,s.allowance]).toNat
+def owed (s : Frame) := (Rules.overflow.eval [s.activeHand.length,s.discardAllowance]).toNat
 def canSkip (s : Frame) : Bool :=
   (s.people[s.actor]?.map (fun p => Roster.has p.general "克己")).getD false &&
     !s.flags.contains "usedAttack"
@@ -377,7 +406,7 @@ def RolesOK (s : Frame) := LayoutSpec s.people.length (s.roles.count 0) (s.roles
 def ResultOK (s : Frame) :=
     Identity.result s.lordAlive s.live.length (s.livingRole 2) (s.livingRole 3) = s.result
 def PromptOK (s : Frame) := BoundaryOK s.phase s.owner s.turn s.people.length s.prompt s.actor
-    s.activeLife s.count s.activeHand.length s.allowance s.depth s.resolving.length s.result
+    s.activeLife s.count s.activeHand.length s.discardAllowance s.depth s.resolving.length s.result
 
 /-- This specification uses lists/permutations and propositions. It does
 not define safety by reference to the return value of the checker. -/

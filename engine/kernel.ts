@@ -126,7 +126,9 @@ const unique = (ids: number[] | string[]) => new Set<string | number>(ids).size 
 // The public harvest row aliases resolving cards; it never owns them.
 function allowance(s:Frame) {
   const p=s.people[s.actor];
-  const hp=Math.max(1,(p?.hp??0)+(s.actor===s.owner?s.flags.filter(f=>f==="xin/plus").length-s.flags.filter(f=>f==="xin/minus").length:0))+(s.actor===s.owner?s.flags.filter(f=>f==="mingjian/2325" || f==="guansha/14393").length:0)+(p?.general==="msgs-263-classic"?p.fields.length:0);
+  const xin=s.actor===s.owner && p?.general==="msgs-2752-classic";
+  const delta=xin?s.flags.filter(f=>f==="xin/plus").length-s.flags.filter(f=>f==="xin/minus").length:0;
+  const hp=Math.max(xin && !listens(s.book,"@handLimit")?0:1,Math.max(1,p?.hp??0)+delta)+(s.actor===s.owner?s.flags.filter(f=>f==="mingjian/2325" || f==="guansha/14393").length:0)+(p?.general==="msgs-263-classic"?p.fields.length:0);
   const limit=listens(s.book,"@handLimit") ? statQuery(s.book,rulesView(s),"@handLimit",s.actor,hp) : hp;
   if(p?.general==="msgs-14304-classic")return limit+p.hand.filter(i=>i>=162).length;
   return hasHandRules(s.book) || s.flags.some(f=>f.startsWith("andong/") || f.startsWith("msgs-4084-classic/sk-4086/"))?paymentSet(s,limit).allowance:limit;

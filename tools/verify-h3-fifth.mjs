@@ -103,6 +103,15 @@ for(const {name,versionKey:version,mode,pairs} of cases){
     assert.equal(encode(load(encode(m))),encode(m));
     console.log(version,seed,m.state.revision,[...seen]);
     label=id+"-"+seed+"-"+variant;
+    if(unit==="msgs-2752" && variant===81){
+      const floor=structuredClone(trace);
+      const discard=floor.moves.find(x=>x.next.revision===354).next;
+      assert.equal(discard.count,4);
+      discard.count=3; // the old, incorrect one-card floor
+      label+="-old-floor";
+      run(floor,"verify",true);
+      label=id+"-"+seed+"-"+variant;
+    }
     if(unit==="msgs-14304"){
       const swapped=structuredClone(trace);
       const deal=swapped.moves.find(x=>x.next.initialOrder.length);

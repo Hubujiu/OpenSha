@@ -11,6 +11,7 @@ export function decideFifth(g:Game,version:string,variant=0){
   if(g.draft && index>=0)return v.actions[index];
   const q=v.prompt;
   if(q?.kind==="pick" && /^(矫诏|殚心|清弦|绝响|残韵|忠鉴|才识|妙略|迎驾|灌沙|急御|屯田|凿险|急袭)/.test(q.title)){
+    if(version==="msgs-2752-classic" && variant===81 && q.title.startsWith("才识"))return v.actions.at(-1)!;
     if(q.title.startsWith("才识") && variant%2 && q.options.length===3)return v.actions[1];
     if(q.title.startsWith("忠鉴 · 同色") && variant%2 && q.options.length>2)return v.actions[1];
     if(q.title.startsWith("殚心") && variant%2)return v.actions[1];
@@ -21,6 +22,7 @@ export function decideFifth(g:Game,version:string,variant=0){
     if(q.title.startsWith("妙略"))return v.actions[variant%7];
     return v.actions[0];
   }
+  if(version==="msgs-2752-classic" && variant===81 && g.revision===353)return v.actions.find(a=>a.type==="end")!;
   const skill=v.actions.find(a=>a.type==="activate" && a.name.startsWith("msgs-") && (a.name.startsWith(version+"/")));
   if(skill)return skill;
   if(version==="msgs-2889-classic"){

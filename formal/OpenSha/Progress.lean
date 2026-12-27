@@ -19,7 +19,7 @@ theorem prompt_options {s : Frame} (ok : s.Safe) (playing : s.result = 0) :
 theorem can_finish_discard {s : Frame} (ok : s.Safe) (d : s.prompt = 4) :
     0 < s.count ∧ s.count ≤ s.choices.length := by
   have h := discard_forced ok.prompt (by omega)
-  unfold Frame.allowance at h
+  unfold Frame.discardAllowance at h
   omega
 
 /-- Constructive progress at every valid decision boundary. This says that

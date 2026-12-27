@@ -14,7 +14,7 @@ theorem close_formula (hand hp skip : Int) :
     else if (if skip = 1 then (1:Int) else 0) = 1 then 2 else 3) = _
   simp
 
-def route (s : Frame) := closePlay.eval [s.activeHand.length,s.allowance,bit s.canSkip]
+def route (s : Frame) := closePlay.eval [s.activeHand.length,s.discardAllowance,bit s.canSkip]
 
 theorem route_formula (s : Frame) : route s =
     if s.owed = 0 then 1 else if s.canSkip then 2 else 3 := by
@@ -26,9 +26,9 @@ theorem route_formula (s : Frame) : route s =
 decision. Entering the end phase is already past the discard stage. -/
 def Past (turn : Nat) (t : Frame) := turn < t.turn ∨ (turn = t.turn ∧ 4 < t.phase)
 def Ask (s t : Frame) := t.turn = s.turn ∧ t.keji = true ∧ t.activeHand = s.activeHand ∧
-  t.allowance = s.allowance ∧ t.activeHP = s.activeHP ∧ t.actor = s.actor
+  t.discardAllowance = s.discardAllowance ∧ t.activeHP = s.activeHP ∧ t.actor = s.actor
 def Force (s t : Frame) (n : Nat) (hand : List Nat) := t.turn = s.turn ∧ t.prompt = 4 ∧
-  t.actor = s.actor ∧ t.activeHP = s.activeHP ∧ t.allowance = s.allowance ∧ t.activeHand = hand ∧ t.count = n
+  t.actor = s.actor ∧ t.activeHP = s.activeHP ∧ t.discardAllowance = s.discardAllowance ∧ t.activeHand = hand ∧ t.count = n
 
 /-- The intervening choices may never be an arbitrary skill menu.
 A single discard removes the selected card, keeping the order of the rest. -/
