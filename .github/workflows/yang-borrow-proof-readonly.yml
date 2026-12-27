@@ -1,0 +1,60 @@
+name: Exact Yang borrow type and Lean replay
+on:
+  push:
+    branches: ['dot/h2-yang-borrow-proof-check']
+    paths: ['.github/workflows/yang-borrow-proof-readonly.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 19fc1ed06c1228f89848511c55f85b5026c9259a
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Fast actual borrow host before toolchain
+        run: node tools/compare-preflight/real-borrow.mjs --host-only
+      - name: Install pinned project toolchains
+        run: |
+          ./tools/ci/install.ps1 -Job code
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./tools/ci/install.ps1 -Job proof
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Actual typecheck, Lean compile, audit and exact generated roster
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD) -ne '19fc1ed06c1228f89848511c55f85b5026c9259a') { throw 'Unexpected source' }
+          node tools/compare-preflight/probe.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          nsh.exe check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Push-Location formal
+          try {
+            lake.exe build
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            lake.exe env lean Audit.lean
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally { Pop-Location }
+          New-Item -ItemType Directory -Force .nsh/verify | Out-Null
+          & formal/.lake/build/bin/rules.exe generate .nsh/verify/private-compare-generated.ts
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node -e "const a=require('node:fs');const t=p=>a.readFileSync(p,'utf8').replaceAll('\r\n','\n');require('node:assert').strictEqual(t('engine/generated.ts'),t('.nsh/verify/private-compare-generated.ts'));console.log('EXACT_GENERATED_OK')"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Old exact roster controls and new complete canonical match proof
+        run: |
+          foreach ($file in @("tests/caoang-pilot.test.ts","tests/h110-cohort.test.ts","tests/qingjian-migration.test.ts","tests/zhou-classic-pilot.test.ts","tests/hero-pilot.test.ts")) {
+            nsh.exe test $file --jobs 4
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          node tools/compare-preflight/real-action.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/compare-preflight/real-borrow.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git diff --exit-code HEAD
