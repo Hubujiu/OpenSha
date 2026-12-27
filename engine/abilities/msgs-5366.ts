@@ -36,7 +36,7 @@ export function treasury(g:Game,s:State,key:string){
 }
 export function turnStart(g:Game,s:State,key:string){
   if(key!==song.yijin || !s.started || !active(g,s,key) || g.turn.seat!==s.owner ||
-    s.reserve.length || s.doomed)return;
+    s.reserve.length || s.doomed || g.turn.phase!=="prepare" || g.turn.number<=(s.gave??0))return;
   s.doomed=true;
   // Requires a direct-death certificate, not damage, HP loss or rescue.
   return {kind:"death",target:s.owner,source:null,address:cues.ruin} as const;

@@ -1,0 +1,156 @@
+{
+  "chain": {
+    "at": 135,
+    "events": [
+      [
+        296,
+        "turn"
+      ],
+      [
+        297,
+        "ruin"
+      ],
+      [
+        298,
+        "death"
+      ],
+      [
+        299,
+        "result"
+      ]
+    ],
+    "hpBefore": 2,
+    "credit": null,
+    "rejected": [
+      [
+        "early gift",
+        30
+      ],
+      [
+        "credit",
+        134
+      ],
+      [
+        "ordinary death",
+        134
+      ],
+      [
+        "phantom prepare",
+        134
+      ]
+    ]
+  },
+  "versionKey": "msgs-5366-classic",
+  "seed": 13,
+  "owner": 1,
+  "steps": 135,
+  "result": "主忠",
+  "events": [
+    {
+      "at": 4,
+      "seq": 9,
+      "versionKey": "msgs-5366-classic",
+      "sourceId": "printed",
+      "skillId": "sk-5369",
+      "branchId": "treasury"
+    },
+    {
+      "at": 31,
+      "seq": 55,
+      "versionKey": "msgs-5366-classic",
+      "sourceId": "printed",
+      "skillId": "sk-5369",
+      "branchId": "grant"
+    },
+    {
+      "at": 31,
+      "seq": 56,
+      "versionKey": "msgs-5366-classic",
+      "sourceId": "printed",
+      "skillId": "sk-5370",
+      "branchId": "provoke"
+    },
+    {
+      "at": 66,
+      "seq": 119,
+      "versionKey": "msgs-5366-classic",
+      "sourceId": "printed",
+      "skillId": "sk-5369",
+      "branchId": "grant"
+    },
+    {
+      "at": 66,
+      "seq": 120,
+      "versionKey": "msgs-5366-classic",
+      "sourceId": "printed",
+      "skillId": "sk-5370",
+      "branchId": "provoke"
+    },
+    {
+      "at": 82,
+      "seq": 164,
+      "versionKey": "msgs-5366-classic",
+      "sourceId": "printed",
+      "skillId": "sk-5369",
+      "branchId": "grant"
+    },
+    {
+      "at": 82,
+      "seq": 165,
+      "versionKey": "msgs-5366-classic",
+      "sourceId": "printed",
+      "skillId": "sk-5370",
+      "branchId": "provoke"
+    },
+    {
+      "at": 96,
+      "seq": 199,
+      "versionKey": "msgs-5366-classic",
+      "sourceId": "printed",
+      "skillId": "sk-5369",
+      "branchId": "grant"
+    },
+    {
+      "at": 96,
+      "seq": 200,
+      "versionKey": "msgs-5366-classic",
+      "sourceId": "printed",
+      "skillId": "sk-5370",
+      "branchId": "provoke"
+    },
+    {
+      "at": 107,
+      "seq": 232,
+      "versionKey": "msgs-5366-classic",
+      "sourceId": "printed",
+      "skillId": "sk-5369",
+      "branchId": "grant"
+    },
+    {
+      "at": 107,
+      "seq": 233,
+      "versionKey": "msgs-5366-classic",
+      "sourceId": "printed",
+      "skillId": "sk-5370",
+      "branchId": "provoke"
+    },
+    {
+      "at": 125,
+      "seq": 273,
+      "versionKey": "msgs-5366-classic",
+      "sourceId": "printed",
+      "skillId": "sk-5369",
+      "branchId": "grant"
+    },
+    {
+      "at": 135,
+      "seq": 297,
+      "versionKey": "msgs-5366-classic",
+      "sourceId": "printed",
+      "skillId": "sk-5369",
+      "branchId": "ruin"
+    }
+  ],
+  "saveSha256": "ea72a430eb46a547eb5fa7ff26c6c41353e19d3e2af3c34a36323bfdbf4971b5",
+  "traceSha256": "92b49464efed227807c79dc6c7c11bed3271e9daf0b8e73e0372b3d9644d1b15"
+}

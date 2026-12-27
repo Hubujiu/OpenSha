@@ -131,3 +131,5 @@ function responseCount(g,q){
   return (trial({...g,prompt:q},"choices",list)??list).length;
 }
 `);
+import {installGold} from "./gold.mjs";
+installGold(patch);

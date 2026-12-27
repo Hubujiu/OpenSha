@@ -31,6 +31,13 @@ test("5366/5369: six distinct, no duplicate recipient, consume once, expire afte
     expect(heldBy(s,1)).toBe(undefined);
     g.turn.number+=2;
   }
+  const before=JSON.stringify(s);
+  expect(turnStart(g,s,key)).toBe(undefined);
+  g.turn.phase="prepare";
+  expect(turnStart({...g,turn:{...g.turn,number:s.gave!}},s,key)).toBe(undefined);
+  expect(turnStart(recipient(g),s,key)).toBe(undefined);
+  expect(turnStart(g,s,song.guanzong)).toBe(undefined);
+  expect(JSON.stringify(s)).toBe(before);
   expect(turnStart(g,s,key)).toEqual({kind:"death",target:0,source:null,address:cues.ruin});
   expect(turnStart(g,s,key)).toBe(undefined);
 });

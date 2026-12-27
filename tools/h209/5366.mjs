@@ -1,3 +1,4 @@
+import {fall} from "./identity.ts";
 import * as song from "./abilities/msgs-5366.ts";
 import { resolveEffect } from "./effects.ts";
 
@@ -20,9 +21,9 @@ export function phase(g,i,s,say){
   if(target && item)say(song.grant(g,s,song.song.yijin,g.revision,target.seat,item),"亿金");
 }
 export function step(g,i,s,say,e){
-  if(e.kind==="next" || e.kind==="start"){
+  if(e.kind==="start" && e.seat===i){
     const death=song.turnStart(g,s,song.song.yijin);
-    if(death)throw Error("Direct 亿金 death needs an identity death certificate");
+    if(death){say(death.address,"亿金");fall(g,g.players[i],death.source,true);}
   }
   if(e.kind==="phaseBody" && e.phase==="draw" && !g.prompt){
     const count=song.modifiers(g,s,g.turn.seat).extraDraw;

@@ -6,7 +6,7 @@ import {versions,trialGeneral} from "../../engine/abilities/h209.ts";
 import {identity} from "../../.nsh/h209/standard/identity.ts";
 import {newMatch,submit,encode,restore,trySubmit} from "../../.nsh/h209/engine/match.ts";
 import {chooseBotAction,perspective,checkState,legalActions} from "../../.nsh/h209/engine/index.ts";
-import {project,command} from "../../.nsh/h209/engine/kernel.ts";
+import {project,command,certify} from "../../.nsh/h209/engine/kernel.ts";
 import {sealScenario} from "../../.nsh/h209/engine/ruleset/pack.ts";
 const hash=s=>createHash("sha256").update(s).digest("hex");
 const root=".nsh/h209/";
@@ -22,9 +22,10 @@ const trials={
   13875:[4,"give slash redirect reward counter dodge"],
   13374:[10,"record give draw imitate"]
 };
+const ruin=process.argv[2]==="5366" && process.argv[3]==="--ruin";
 const peach=process.argv[2]==="14390" && process.argv[3]==="--peach";
 function play(v,seed,required){
-  const suffix=peach?"-peach":"";
+  const suffix=peach?"-peach":ruin?"-ruin":"";
   let chain;
   const base=identity(4),hero=trialGeneral(v.versionKey);
   const scenario=sealScenario({...base,id:"h209-"+v.versionKey+"-"+v.revision+suffix,identity:{
@@ -56,6 +57,27 @@ function play(v,seed,required){
     assert.ok(spectator.players.every(p=>!("hand" in p) && !("storage" in p)));
     if(q.actor!==owner && !s.result)assert.ok(!("h209" in view));
     const visible=spectator.events.filter(e=>e.seq>s.sequence);
+    if(ruin && visible.some(e=>e.origin?.branchId==="ruin")){
+      assert.equal(chain,undefined);
+      const rows=visible.slice(-4);
+      assert.deepEqual(rows.map(e=>e.type),["turn","skill","death","result"]);
+      assert.ok(rows.slice(0,3).every(e=>e.actor===owner));
+      assert.deepEqual(rows[1].origin,{versionKey:v.versionKey,sourceId:"printed",skillId:"sk-5369",branchId:"ruin"});
+      assert.equal(events.filter(e=>e.branchId==="grant").length,6);
+      assert.equal(s.h209.s.reserve.length,0);
+      assert.equal(s.players[owner].hp,2);
+      assert.equal(s.players[owner].life,"alive");
+      assert.equal(next.players[owner].life,"dead");
+      assert.deepEqual(next.changes[owner],[{kind:9,amount:0}]);
+      assert.deepEqual(next.ticks.slice(-2),[{kind:0,value:owner},{kind:4,value:owner}]);
+      assert.equal(next.deaths.length,1);
+      const [d]=next.deaths;
+      assert.equal(d.credit,null);
+      assert.equal(d.victim,owner);
+      assert.equal(d.start,d.stop);
+      assert.deepEqual(submit(restore(scenario,encode(prior)),action).state,next);
+      chain={at:next.revision,events:rows.map(e=>[e.seq,e.origin?.branchId??e.type]),hpBefore:2,credit:null};
+    }
     if(peach && visible.some(e=>e.origin?.branchId==="imitate")){
       assert.equal(chain,undefined);
       const start=visible.findIndex(e=>e.origin?.branchId==="inspect");
@@ -99,6 +121,28 @@ function play(v,seed,required){
   writeFileSync(file,data);
   execFileSync(root+"formal/.lake/build/bin/rules",["verify",file],{stdio:"inherit"});
   const bad=root+v.versionKey+suffix+".invalid.ndjson";
+  if(ruin){
+    const invalid=[
+      ["early gift",events.find(e=>e.branchId==="grant").at-1,f=>f.flags.push("h209#gift")],
+      ["credit",chain.at-1,f=>f.deaths[0].credit=3],
+      ["ordinary death",chain.at-1,f=>f.people[owner].changes[0].kind=4],
+      ["phantom prepare",chain.at-1,f=>f.ticks.splice(-1,0,{kind:2,value:0})]
+    ];
+    chain.rejected=[];
+    for(const [label,index,edit] of invalid){
+      const entry=trace.moves[index],badFrame=structuredClone(entry.next);
+      edit(badFrame);
+      const prior=trace.moves[index-1].next;
+      assert.throws(()=>certify(prior,badFrame,entry.action));
+      const moves=trace.moves.slice();
+      moves[index]={...entry,next:badFrame};
+      writeFileSync(bad,JSON.stringify({...trace,moves})+"\n");
+      const check=spawnSync(root+"formal/.lake/build/bin/rules",["verify",bad],{encoding:"utf8"});
+      assert.notEqual(check.status,0);
+      assert.match(check.stderr+check.stdout,new RegExp("rejected after revision "+index+","));
+      chain.rejected.push([label,index]);
+    }
+  }
   const badIndex=peach?chain.at-1:0;
   if(peach)trace.moves[badIndex].next.modes.push(3);
   else trace.moves[0].action.stamp=1;
@@ -114,7 +158,7 @@ function play(v,seed,required){
 }
 for(const v of versions){
   if(process.argv[2] && !process.argv[2].split(",").includes(v.versionKey.split("-")[1]))continue;
-  const [seed,required]=peach?[5,"inspect replace mark loss discard clear imitate"]:trials[v.versionKey.split("-")[1]];
+  const [seed,required]=ruin?[13,"treasury grant provoke ruin"]:peach?[5,"inspect replace mark loss discard clear imitate"]:trials[v.versionKey.split("-")[1]];
   try{assert.equal(play(v,seed,required),true,v.name+" no observed trigger")}
   catch(e){console.error(v.name,seed,e.stack.slice(0,800));process.exitCode=1}
 }
