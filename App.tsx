@@ -160,7 +160,7 @@ function App() {
     const deal = (opening=0) => change(startTable(mode(), Date.now() >>> 0,opening));
     const begin = () => layouts[mode()].contest==="auction" ? screen.set("bid") : deal();
     const saveLabel = previous
-      ? layoutName(layoutIndex(previous.state.scenario)) + "局 · 第 " + previous.state.turn.round + " 轮" : "";
+      ? (previous.state.scenario.training?previous.state.players[0].general!.name+"训练":previous.state.scenario.identity && previous.state.players.length===4?"4 人":layoutName(layoutIndex(previous.state.scenario))) + "局 · 第 " + previous.state.turn.round + " 轮" : "";
     if (screen() === "title") return <>
       <Image src={title} class="absolute object-contain" style={placement(true)} />
       <View class="absolute flex-row" style={{right:16,top:14,gap:8}}>

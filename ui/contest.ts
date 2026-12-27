@@ -16,6 +16,7 @@ export function teamName(key:Contest,n:number) {
 }
 export function crest(v:Perspective,p:VisiblePlayer) {
   const c=v.contest;
+  if(v.scenario.training)return p.team===0?"守将":"挑战者";
   if(!c) return p.role ?? (p.seat+1)+"号";
   const side=teamName(c.key,p.team);
   if(p.role) return p.role;
@@ -54,5 +55,6 @@ export function counter(v:Perspective,p:VisiblePlayer) {
 }
 export function outcome(v:Perspective) {
   if(v.result==="draw") return "平局";
+  if(v.scenario.training)return v.result===0?"守将获胜":"挑战者获胜";
   return (v.contest && typeof v.result==="number" ? teamName(v.contest.key,v.result) : v.result)+"获胜";
 }

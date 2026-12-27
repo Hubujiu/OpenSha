@@ -3,7 +3,7 @@ import type { Perspective } from "../engine/view.ts";
 import { initialHp } from "../engine/codes.ts";
 import { brush, button, gold, hp, ivory, line, panel, portrait, soft } from "./pieces.tsx";
 import { objective, skills, skillTitle } from "./labels.ts";
-import { groups,layoutName, layouts } from "./session.ts";
+import { groups,layoutName, layouts,practiceTable } from "./session.ts";
 import { forms } from "../standard/contest.ts";
 import { contestHp } from "../engine/contest/opening.ts";
 import { crest } from "./contest.ts";
@@ -48,7 +48,7 @@ export function replacement(width: number, saved: string, begin: () => void, bac
 export function lobby(width: number, height: number, selected: number, select: (n: number) => void, begin: () => void,
   back: () => void, saved: string, resume: () => void, notice: string, gallery: () => void, trial: () => void) {
   const tiny = height < 490;
-  const layout=layouts[selected], roles=layout.identity?.roles;
+  const layout=selected===0 && practiceTable?practiceTable:layouts[selected], roles=layout.identity?.roles;
   const page=Math.floor(selected/6);
   const gap = tiny ? 7 : height<570 ? 12 : 18;
   return <View class="flex-1 justify-center" style={{ alignItems: width > 790 ? "flex-end" : "center",
@@ -80,13 +80,13 @@ export function lobby(width: number, height: number, selected: number, select: (
         </View>)}
       </View>
       <Text testID="mode-detail" style={{ color: ivory, fontSize: 14, lineHeight:20,textAlign: "center" }}>
-        {roles?["主公", "忠臣", "反贼", "内奸"].map(r => r + " " + roles.filter(role => role === r).length).join("    ") :
+        {layout.training?"守将对战赵云、黄盖 · 仅限训练":roles?["主公", "忠臣", "反贼", "内奸"].map(r => r + " " + roles.filter(role => role === r).length).join("    ") :
           layout.seats.length+" 人 · "+forms[layout.contest!][1]}
       </Text>
       {notice !== "" && <Text style={{ color: "#ffb080", fontSize: 13 }}>{notice}</Text>}
       <View class="flex-row" style={{gap:10}}>
         <View class="flex-1">{button("trial","双人残局",trial,false,true,tiny||width<370)}</View>
-        <View class="flex-1">{button("new","开始选将",begin,!saved,true,tiny||width<370)}</View>
+        <View class="flex-1">{button("new",layout.training?"开始训练":"开始选将",begin,!saved,true,tiny||width<370)}</View>
       </View>
     </View>
   </View>;

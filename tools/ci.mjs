@@ -54,6 +54,7 @@ for(const suite of suites){
     run(node,["--test",...cliTests],"cli-tests");
   }
   if(suite==="proof"){
+    run(node,["tools/verify-pve.mjs"],"pve");
     const result=run(node,["tools/verify.mjs"],"lean");
     assert.match(result,/Audited [1-9][0-9]* theorem declarations/);
     for(const t of ["Kernel.safe_run","Kernel.game_safety","Kernel.complete_contract","Ruleset.Replay.check_sound",

@@ -1,3 +1,5 @@
+import {niuTou,commitVineDamage} from "./abilities/msgs-16315.ts";
+import {baiWuChang,drunkenSlash} from "./abilities/msgs-16328.ts";
 import { sealRescue } from "./abilities/endurance.ts";
 import { releaseChain,linkUp } from "./abilities/chain.ts";
 import { weatherDamage } from "./abilities/weather.ts";
@@ -78,6 +80,11 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
   if (e.propagated && p.linked) {
     releaseChain(g,p,e.nature);
   }
+  if(g.guardian?.versionKey===baiWuChang.versionKey && e.slash && e.source===0 && e.card!=null){
+    // Only committed damage reaches here. An Ice Sword replacement never does.
+    e={...e};
+    drunkenSlash(g,{...g.guardian,cursor:g.revision},g.sequence,{actor:e.source!,target:e.target,card:e.card!,as:e.slashFace,materials:e.materials},e);
+  }
   const input = queryEvent("@damage",e.source ?? e.target,e.target,e.damage);
   const event = e.card == null ? input : {...signal(g,{point:"伤害前",actor:input.actor,target:e.target,card:e.card,amount:e.damage}),point:input.point};
   let amount = resolveQuery(g,event,0,255);
@@ -94,6 +101,8 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
     amount -= absorbed;
     emit(g, { type: "shield", actor: p.seat, amount: -absorbed });
   }
+  if(g.guardian?.versionKey===niuTou.versionKey)
+    amount=commitVineDamage(g,g.guardian,g.sequence,e,amount)??amount;
   const armor = p.equipment.armor;
   if (amount && armor != null && !e.ignoreArmor && !suppressedArmor(g,p)) {
     const { name, effect: guard, family } = g.scenario.cards[armor];

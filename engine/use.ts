@@ -1,3 +1,4 @@
+import {niuTou,vineImmune} from "./abilities/msgs-16315.ts";
 import {recordShizhi} from "./abilities/rong.ts";
 import {atlasFree,recordAtlas} from "./abilities/msgs-4367.ts";
 import { freeThunder,heartStrike } from "./abilities/filters.ts";
@@ -199,6 +200,7 @@ export function validateTarget(g: Game, use: Use) {
   const { actor, card, target } = use;
   const t = g.players[target!];
   if (t.life === "dead") return;
+  if(g.guardian?.versionKey===niuTou.versionKey && vineImmune(g,g.guardian,use))return;
   const { effect: e, counterable } = def(g, use);
   const slash = e.kind === "attack" && e.aim === "other";
   const armor = slash && item(g, g.players[actor], "weapon") === "青釭剑" ? null : item(g, t, "armor");

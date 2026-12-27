@@ -1,3 +1,4 @@
+import {openTraining,enterTraining,beforeTrainingStep,answerTraining} from "./pve.ts";
 import {skipDraw} from "./abilities/h2/wurong.ts";
 import { returnSkill } from "./abilities/seizure.ts";
 import { creditDiscard,planPursuit } from "./abilities/endurance.ts";
@@ -161,6 +162,7 @@ function enter(g: Game, phase: Phase, checked = false) {
     if(phase==="discard")beforeDiscard(g,p);
   }
   afterDiscard();
+  if(g.guardian)enterTraining(g);
 }
 
 function phaseBody(g: Game, phase: Phase) {
@@ -205,6 +207,7 @@ function advance(g: Game) {
   let depth = 0;
   while (!g.prompt && g.result === null) {
     if (++depth > 10000) throw new Error("Runaway effect loop");
+    if(g.guardian){beforeTrainingStep(g);if(g.prompt)break}
     const e = g.stack.pop();
     if (!e) throw new Error("Missing continuation");
     if (e.kind === "resume" || e.kind === "phase" || e.kind === "phaseBody" || e.kind === "judge" || e.kind === "next") {
@@ -257,6 +260,7 @@ export function createGame(scenario: Scenario, seed: number): Game {
     if(has(p,"狂暴"))p.rage=2;
     if(has(p,"结营"))p.linked=true;
   }
+  openTraining(g);
   prepareDraft(g);
   advance(g);
   if (scenario.identity) checkOpening(project(g));
@@ -360,6 +364,7 @@ export function transition(previous: Game, input: Action) {
       break;
     case "choose":
       if (q.kind === "draft") chooseGeneral(g, actor, action.index);
+      else if(q.kind==="pick" && q.pve)answerTraining(g,q,action.index);
       else if (q.kind === "pick") g.stack.push(...[...q.options[action.index].steps].reverse());
       break;
     case "play": {

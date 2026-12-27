@@ -166,9 +166,10 @@ export type Defense =
 export type Request = Defense | { kind: "lordAttack"; actor: Seat; target: Seat };
 export type Assist = { kind: "assist"; actor: Seat; request: Request; rest: Seat[]; checked?: boolean };
 
+type LevyBoundary={phaseSeq:number;turn:number;depth:number};
 export type Prompt =
   | { kind: "draft"; actor: Seat }
-  | { kind: "pick"; actor: Seat; title: string; options: Option[]; keji?: true }
+  | { kind: "pick"; actor: Seat; title: string; options: Option[]; keji?: true; pve?:{kind:"fire"|"take"}|{kind:"execute"|"requisition";a:LevyBoundary} }
   | { kind: "play"; actor: Seat }
   | { kind: "discard"; actor: Seat; count: number }
   | Defense | Assist
@@ -271,7 +272,7 @@ export type Effect =
 export type DamageEffect = {
   kind: "damage"; source: Seat | null; target: Seat; damage: number; nature: Nature;
   counsel?:boolean;
-  spread: boolean; propagated?: boolean; ignoreArmor?: boolean; card?: CardId; materials?: CardId[]; slash?: boolean; invasion?: boolean;
+  spread: boolean; propagated?: boolean; ignoreArmor?: boolean; card?: CardId; materials?: CardId[]; slash?: boolean; slashFace?:string; invasion?: boolean;
 };
 
 export type EventData =
@@ -294,6 +295,8 @@ export type EventData =
 export type GameEvent = EventData & { seq: number; turn: number };
 
 export interface Game {
+  guardian?:import("./abilities/h1-05.ts").TrialBinding;
+  afterLevy?:LevyBoundary;
   rongResult?:{target:number;branch:string};
   rongSkips?:number[];
   atlasRank?: number;

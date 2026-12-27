@@ -60,7 +60,7 @@ export function board(v: Perspective, width: number, height: number, s: Selectio
   const compact = narrow || short;
   const self = v.players[0];
   const c=v.contest;
-  const goal=c?mission(v):self.role+" · "+objective[self.role!];
+  const goal=v.scenario.training?"训练 · 击败两名对手":c?mission(v):self.role+" · "+objective[self.role!];
   const q = v.prompt;
   const human = q?.actor === 0 && !ctl.fast;
   const { variants, actions, confirm, available, toggle } = selection(v, s);
@@ -241,8 +241,8 @@ export function board(v: Perspective, width: number, height: number, s: Selectio
     if (sheet === null && !pick && v.result === null) return null;
     const close = () => ctl.open(null);
     const inspect = typeof sheet === "number" ? v.players[sheet] : null;
-    const heading = sheet === "menu" ? (ctl.practice?"双人残局":c?forms[c.key][0]:"本地身份局") : sheet === "log" ? "对局记录" : sheet === "pile" ? "弃牌堆" : sheet === "variant" ? "选择用法"
-      : sheet==="map" ? "战场阵图" : inspect ? (inspect.general?.name??"暗将") + " · " + (c?crest(v,inspect):inspect.role ?? "身份未知")
+    const heading = sheet === "menu" ? (ctl.practice?"双人残局":c?forms[c.key][0]:v.scenario.training?"本地训练局":"本地身份局") : sheet === "log" ? "对局记录" : sheet === "pile" ? "弃牌堆" : sheet === "variant" ? "选择用法"
+      : sheet==="map" ? "战场阵图" : inspect ? (inspect.general?.name??"暗将") + " · " + (c || v.scenario.training?crest(v,inspect):inspect.role ?? "身份未知")
       : pick ? q.title : v.result==="draw"?"平局":(v.winners.includes(0) ? "胜利" : "败北") + "  ·  " + outcome(v);
     const log = sheet === "log";
     return <View class="absolute inset-0 items-center justify-center" style={{ backgroundColor: "#050808ba", zIndex: 1010 }}>
