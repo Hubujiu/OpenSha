@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 994fb02d913a9f14b6fe6f8130e1e48f2869d825
+          ref: 0181c96fb4f4b11a1cd6178640eee6fcfc5020d0
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
@@ -23,10 +23,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git fetch --no-tags origin cd6aa1be4d9d55eece947c920f6b63f80987c6f0
-          git show cd6aa1be4d9d55eece947c920f6b63f80987c6f0:tools/h4b-cao-xiu-host-only.mjs > tools/h4b-cao-xiu-host-only.mjs
+          git fetch --no-tags origin 83b945534001ac5e8cc77f8f99fab4bfbd054c15
+          git show 83b945534001ac5e8cc77f8f99fab4bfbd054c15:tools/h4b-cao-xiu-host-only.mjs > tools/h4b-cao-xiu-host-only.mjs
           git rev-parse HEAD HEAD^{tree}
           node --experimental-strip-types tools/h4b-cao-xiu-host-only.mjs
           rm tools/h4b-cao-xiu-host-only.mjs
+          git show 83b945534001ac5e8cc77f8f99fab4bfbd054c15:tools/i46-cao-xiu-wire-diagnostic.mjs > tools/i46-cao-xiu-wire-diagnostic.mjs
+          node tools/i46-cao-xiu-wire-diagnostic.mjs
+          rm tools/i46-cao-xiu-wire-diagnostic.mjs
           node tools/verify-lou.mjs --host-only
           git diff --exit-code HEAD
