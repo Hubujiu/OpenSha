@@ -5,7 +5,7 @@ import { def,pick,randomIndex } from "../zones.ts";
 import { learned } from "./loadout.ts";
 import { spent } from "./filters.ts";
 import { announce,label,omit,owned,show } from "./jobs.ts";
-import { deposit,reclaim,swapDeposits,threshold } from "./deposits.ts";
+import { deposit,reclaim,matchCards } from "./deposits.ts";
 import { pay } from "./payment.ts";
 import { rule } from "../vm.ts";
 
@@ -13,7 +13,6 @@ export type Honor={kind:"honor";actor:Seat} & (
   {name:"征荣";seats:readonly Seat[]} |
   {name:"取荣";target:Seat;card:number|null} |
   {name:"鸿举"|"清侧"|"除牌"} |
-  {name:"配对"|"交换";hand:readonly number[];fields:readonly number[]} |
   {name:"收荣";card:number}
 );
 
@@ -60,28 +59,9 @@ export function honor(g:Game,e:Honor){
     }
     case "鸿举":
       if(has(p,name) && rule("unlock",2,+spent(p,name),p.fields?.length??0,0)){
-        g.stack.push({kind:"honor",actor,name:"配对",hand:[],fields:[]});
+        g.stack.push(matchCards(actor,"鸿举"));
         announce(g,actor,name);
       }
-      break;
-    case "配对":{
-      const {hand,fields}=e;
-      if(hand.length>fields.length){
-        for(const card of p.fields??[])if(!fields.includes(card))
-          opts.push({label:label(g,card),card,steps:[{...e,fields:[...fields,card]}]});
-        pick(g,actor,"鸿举 · 选荣",opts);
-        break;
-      }
-      const finish:Honor={...e,name:"交换"};
-      if(fields.length<(p.fields?.length??0))for(const card of p.hand)if(!hand.includes(card))
-        opts.push({label:label(g,card),card,priority:-1,steps:[{...e,hand:[...hand,card]}]});
-      if(opts.length)pick(g,actor,"鸿举 · 选手牌",[...opts,{label:"完成",steps:[finish]}]);
-      else g.stack.push(finish);
-      break;
-    }
-    case "交换":
-      swapDeposits(g,p,e.hand,e.fields);
-      threshold(g,p,"鸿举");
       break;
     case "清侧":
       for(const card of p.fields??[])opts.push({label:label(g,card),card,priority:1,

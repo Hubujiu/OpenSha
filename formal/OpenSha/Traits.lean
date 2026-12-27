@@ -216,4 +216,38 @@ theorem first_ward (seen own other : Int) :
     firstWard.code.eval [seen,own,other] = 1 ↔ seen = 0 ∧ own ≤ other := by
   rw [Test.correct]; rfl
 
+/-- Damage after prevention, before shields. Nature 0/1/2 denotes
+    ordinary, fire and lightning. Zero is never revived by wind. -/
+def weather := Expr.ite (le (arg 0) 0) 0
+  (Expr.ite (eq (arg 1) 2) (arg 0)
+    (Expr.ite (eq (arg 3) 1) 0
+      (Expr.ite (eq (arg 1) 1) (arg 0 + eq (arg 2) 1) (arg 0))))
+
+theorem weather_exact (n kind wind fog : Int) :
+    weather.eval [n,kind,wind,fog] =
+      if n ≤ 0 then 0 else if kind = 2 then n else if fog = 1 then 0
+      else if kind = 1 ∧ wind = 1 then n+1 else n := by
+  change (if (if n ≤ 0 then (1:Int) else 0) = 1 then (0:Int) else
+    if (if kind = 2 then (1:Int) else 0) = 1 then n else
+    if (if fog = 1 then (1:Int) else 0) = 1 then 0 else
+    if (if kind = 1 then (1:Int) else 0) = 1 then n + (if wind = 1 then 1 else 0) else n) = _
+  by_cases a : n ≤ 0
+  · simp [a]
+  by_cases b : kind = 2
+  · simp [a,b]
+  by_cases c : fog = 1
+  · simp [a,b,c]
+  by_cases d : kind = 1 <;> by_cases e : wind = 1 <;> simp [a,b,c,d,e]
+
+theorem fog_bound (n kind wind : Int) (quiet : kind ≠ 2) :
+    weather.eval [n,kind,wind,1] = 0 := by
+  simp [weather_exact,quiet]
+
+theorem thunder (n wind fog : Int) (positive : 0 ≤ n) :
+    weather.eval [n,2,wind,fog] = n := by
+  rw [weather_exact]
+  split
+  · omega
+  · simp
+
 end OpenSha.Traits

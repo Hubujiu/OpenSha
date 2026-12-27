@@ -1,3 +1,5 @@
+import { forecast } from "./abilities/weather.ts";
+import { matching } from "./abilities/deposits.ts";
 import { inspection } from "./abilities/inspection.ts";
 import { blackPair } from "./abilities/soul.ts";
 import { mask } from "./abilities/masks.ts";
@@ -42,6 +44,8 @@ import { detach, draw, emit, pick, randomIndex, remove, settle, trace } from "./
 type CardEffect = Exclude<Effect, { kind: "start" | "phase" | "skip" | "phaseBody" | "resume" | "next" | "extraTurn" }>;
 export function resolveEffect(g: Game, e: CardEffect) {
   switch (e.kind) {
+    case "forecast": forecast(g,e);break;
+    case "matching": matching(g,e);break;
     case "sentence":
       g.fate={owner:e.actor,target:e.target,stage:"chosen",card:null};
       g.stack.push({kind:"judgeStart",judge:{actor:e.target,reason:"武魂"}});

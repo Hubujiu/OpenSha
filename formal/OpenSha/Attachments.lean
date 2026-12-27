@@ -1,7 +1,7 @@
 import OpenSha.Routing
 
 /-! Lab-only extended ledger. Physical card addresses 43..52 identify
-public attachments, separate from a treasure's hidden storage. -/
+attachments of either visibility, separate from a treasure's hidden storage. -/
 namespace OpenSha.Attachments
 open Expr Routing
 
