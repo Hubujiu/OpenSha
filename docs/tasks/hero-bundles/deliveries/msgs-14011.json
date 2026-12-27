@@ -1,0 +1,214 @@
+{
+  "unit_key": "msgs-14011",
+  "versionKey": "msgs-14011-classic",
+  "name": "起王允",
+  "owner": "H1",
+  "batch": "C14 / 02",
+  "version": "经典",
+  "claim": "3bdf5bbe55d231d0e0d0da0847c530ed2293e240",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "source": "https://wiki.biligame.com/msgs/起王允",
+  "revision": 36066,
+  "sex": "男",
+  "faction": "群",
+  "hp": 3,
+  "maxHp": 3,
+  "pageLabels": [
+    "身份",
+    "国战",
+    "欢乐"
+  ],
+  "history": "连雨两月，王允与士孙瑞登台祈晴，也在台上商定了除去董卓的时机。他争取吕布做内应，事成之后，却在怎样安置董卓旧部的问题上迟疑起来。",
+  "historyUrl": "https://zh.wikisource.org/zh/後漢書/卷66",
+  "skills": [
+    {
+      "skillId": "sk-14020",
+      "title": "赦论",
+      "source": "https://wiki.biligame.com/msgs/赦论",
+      "revision": 43190,
+      "role": "printed"
+    },
+    {
+      "skillId": "sk-14021",
+      "title": "伐异",
+      "source": "https://wiki.biligame.com/msgs/伐异",
+      "revision": 43198,
+      "role": "printed"
+    }
+  ],
+  "module": "engine/abilities/msgs-14011.ts",
+  "test": "tests/msgs-14011.test.ts",
+  "evidenceCommit": "2bc2fabdd2f18c1c69fdcb6baadc8bf4b768f3ef",
+  "evidence": "../H1-02.md",
+  "art": {
+    "artist": "君桓文化",
+    "reference": "起王允-经典形象.png",
+    "filePage": "https://wiki.biligame.com/msgs/文件:起王允-经典形象.png",
+    "fileRevision": 28328,
+    "source": "https://patchwiki.biligame.com/images/msgs/3/3e/nahxsofsbky8n0zlfb933v3txwufm7s.png",
+    "referenceSha256": "cd0b617bc2064f6776bb68121de866ac54dc2f182daed5ab6153ed6d37204471",
+    "localCandidateSHA256": "29f1cc9042aedc636f269bed63b8a171d2c9d21957f99152058ee1b511d1d75d",
+    "inputs": [
+      "https://wiki.biligame.com/msgs/文件:起王允-经典形象.png",
+      ".agents/skills/opensha-art/references/studio-sun.png"
+    ],
+    "tool": "ImageGen",
+    "prompt": "严格按图一内容作画风转换。图一的身份脸型表情、人物数量、姿态朝向、肢体、服装配色纹饰、道具握持、镜头景别、各人物比例位置、前后遮挡、光源和背景事件全部保持，勿重设计。起王允，正中白发白须怒目老臣，绿色金边朝服、绿色高冠、宝石、蓝穗，画面左手平伸，另一手背在身后。背后左右群臣、帘幕、窗格、烛光、红毯与右下被训者后脑均保留。图二仅提供Studio平滑低噪点半写实国风近3D渐变体积光影与细金圆角框破框层次，绝不移用图二的人物场景服装和道具。1024×1536竖幅，无文字无水印。图一等比完整放入，画片背景止于细金圆角内框，主体完整的边缘部分自然越框，裁断部分收在框内，框外透明，上下左右最少5%透明留白。",
+    "marginsLTRB": [
+      46,
+      163,
+      89,
+      171
+    ],
+    "review": [
+      "白发长须、绿冠金缘、双玉坠与蓝穗保留，眉眼和发丝的亮部加强。",
+      "仍向左伸臂，另一手背在身后。原画裁掉的指尖补全并越出左框。",
+      "正面斥责姿态不变。右下前景听者肩部占比增大，左袖的展开幅度略小。",
+      "窗格、帘幕、红毯与两侧群臣保留。烛火更亮，背景官员五官比原画清楚。"
+    ],
+    "status": "仅私人评审。未取得改编分发授权。画片与纸底分开，独立人物精修蒙版待核。"
+  },
+  "source_verified": "通过",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待制作",
+  "skills_tested": "待复核",
+  "integrated": "待制作",
+  "independent_review": "待复核",
+  "approved": false,
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-14011-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-14011-classic-intro",
+      "take": 1,
+      "subtitle": "今日廷议，由老夫执简。",
+      "trigger": "初次公开",
+      "delivery": "从容",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14011-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "red",
+        "skillId": "sk-14020"
+      },
+      "workOrder": "msgs-14011-classic-sk-14020",
+      "take": 1,
+      "subtitle": "罪可宽免，兵符得交。",
+      "trigger": "红方占多数",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14011-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "black",
+        "skillId": "sk-14020"
+      },
+      "workOrder": "msgs-14011-classic-sk-14020",
+      "take": 1,
+      "subtitle": "众议已决，照律行刑！",
+      "trigger": "黑方占多数",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14011-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "tie",
+        "skillId": "sk-14020"
+      },
+      "workOrder": "msgs-14011-classic-sk-14020",
+      "take": 1,
+      "subtitle": "两边的奏疏，一并留下。",
+      "trigger": "议事平票",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14011-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-14021"
+      },
+      "workOrder": "msgs-14011-classic-sk-14021",
+      "take": 1,
+      "subtitle": "方才是谁，出言驳我？",
+      "trigger": "确认异议目标",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14011-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-14011-classic-death",
+      "take": 1,
+      "subtitle": "城门已破，我不走。",
+      "trigger": "确认阵亡",
+      "delivery": "气弱",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14011-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-14011-classic-win",
+      "take": 1,
+      "subtitle": "请天子，重临正殿。",
+      "trigger": "终局胜者",
+      "delivery": "释然",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14011-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-14011-classic-loss",
+      "take": 1,
+      "subtitle": "一纸赦书，竟迟了。",
+      "trigger": "终局负者",
+      "delivery": "克制",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14011-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-14011-classic-draw",
+      "take": 1,
+      "subtitle": "封存案卷，来日再审。",
+      "trigger": "公开平局",
+      "delivery": "平静",
+      "approved": false
+    }
+  ],
+  "recording": "本批新声线保存授权待确认，未录音。"
+}

@@ -1,0 +1,273 @@
+{
+  "unit_key": "msgs-13959",
+  "versionKey": "msgs-13959-classic",
+  "name": "起曹操",
+  "owner": "H1",
+  "batch": "C14 / 02",
+  "version": "经典",
+  "claim": "3bdf5bbe55d231d0e0d0da0847c530ed2293e240",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "source": "https://wiki.biligame.com/msgs/起曹操",
+  "revision": 36065,
+  "sex": "男",
+  "faction": "群",
+  "hp": 4,
+  "maxHp": 4,
+  "pageLabels": [
+    "身份",
+    "国战",
+    "欢乐"
+  ],
+  "history": "曹操出任济南相，面对的是一群背靠权贵的地方长吏。他一口气奏请罢免八人，又整顿祠祭。后来在战场上指挥千军的人，早年先学会了从官署里辨认对手。",
+  "historyUrl": "https://zh.wikisource.org/zh/三國志/卷01",
+  "skills": [
+    {
+      "skillId": "sk-13960",
+      "title": "政略",
+      "source": "https://wiki.biligame.com/msgs/政略",
+      "revision": 43116,
+      "role": "printed"
+    },
+    {
+      "skillId": "sk-13961",
+      "title": "会猎",
+      "source": "https://wiki.biligame.com/msgs/会猎",
+      "revision": 33330,
+      "role": "printed"
+    },
+    {
+      "skillId": "sk-13962",
+      "title": "平戎",
+      "source": "https://wiki.biligame.com/msgs/平戎",
+      "revision": 39373,
+      "role": "derived"
+    },
+    {
+      "skillId": "sk-14095",
+      "title": "飞影",
+      "source": "https://wiki.biligame.com/msgs/飞影/起曹操",
+      "revision": 28350,
+      "role": "derived"
+    }
+  ],
+  "module": "engine/abilities/msgs-13959.ts",
+  "test": "tests/msgs-13959.test.ts",
+  "evidenceCommit": "de97cd7f9d7b161c7af60b3fa905f97aa5da5221",
+  "evidence": "../H1-02.md",
+  "art": {
+    "artist": "凡果",
+    "reference": "起曹操-经典形象.png",
+    "filePage": "https://wiki.biligame.com/msgs/文件:起曹操-经典形象.png",
+    "fileRevision": 27724,
+    "source": "https://patchwiki.biligame.com/images/msgs/0/06/q51ph484hkf3szse386ujg3jppo0zc6.png",
+    "referenceSha256": "330353794338a687f17848c78dd8feb91937caecf320ac019fb6aeb53e117ce7",
+    "localCandidateSHA256": "382d0bbc9868ade71175214cabf139aadb12450a7f4283b7e81e85e2ea6928dc",
+    "inputs": [
+      "https://wiki.biligame.com/msgs/文件:起曹操-经典形象.png",
+      ".agents/skills/opensha-art/references/studio-sun.png"
+    ],
+    "tool": "ImageGen",
+    "prompt": "严格按图一内容作画风转换。图一的身份脸型表情、人物数量、姿态朝向、肢体、服装配色纹饰、道具握持、镜头景别、各人物比例位置、前后遮挡、光源和背景事件全部保持，勿重设计。起曹操，黑鬃黑马上束发细髯男子向左看，白衣兽甲、红披风向右，双手各自握持物件与原图一致，马首俯向左，保留完整马腿，城楼、金龙光影、紫旗与后方骑兵。图二仅提供Studio平滑低噪点半写实国风近3D渐变体积光影与细金圆角框破框层次，绝不移用图二的人物场景服装和道具。1024×1536竖幅，无文字无水印。图一等比完整放入，画片背景止于细金圆角内框，主体完整的边缘部分自然越框，裁断部分收在框内，框外透明，上下左右最少5%透明留白。",
+    "marginsLTRB": [
+      53,
+      118,
+      46,
+      141
+    ],
+    "review": [
+      "黑马、细髯、白袍与披风保留。束发冠加高，马额金饰较亮。",
+      "保持骑乘左顾、双手分握的动作。左侧握物偏亮，马前腿落点略有调整。",
+      "马首仍偏左，人物与马身完整，破框集中于上方紫旗与右侧披风。",
+      "城楼、金龙、紫旗、后方骑队均可辨，龙首和右后方骑兵比原画更醒目。"
+    ],
+    "status": "仅私人评审。未取得改编分发授权。画片与纸底分开，独立人物精修蒙版待核。"
+  },
+  "source_verified": "通过",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待制作",
+  "skills_tested": "待复核",
+  "integrated": "待制作",
+  "independent_review": "待复核",
+  "approved": false,
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-13959-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-13959-classic-intro",
+      "take": 1,
+      "subtitle": "牵马来，我去看看地势。",
+      "trigger": "初次公开",
+      "delivery": "从容",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-13959-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "one",
+        "skillId": "sk-13960"
+      },
+      "workOrder": "msgs-13959-classic-sk-13960",
+      "take": 1,
+      "subtitle": "沿途驿站，留心此人。",
+      "trigger": "单人获猎",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-13959-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "two",
+        "skillId": "sk-13960"
+      },
+      "workOrder": "msgs-13959-classic-sk-13960",
+      "take": 1,
+      "subtitle": "两路踪迹，都给我盯紧。",
+      "trigger": "两人获猎",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-13959-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "reclaim",
+        "skillId": "sk-13960"
+      },
+      "workOrder": "msgs-13959-classic-sk-13960",
+      "take": 1,
+      "subtitle": "这一手，还用得上。",
+      "trigger": "确认获得伤害牌",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-13959-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-13961"
+      },
+      "workOrder": "msgs-13959-classic-sk-13961",
+      "take": 1,
+      "subtitle": "时机到了，合围！",
+      "trigger": "觉醒完成",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-13959-classic",
+        "kind": "skill",
+        "sourceId": "derived",
+        "branchId": "extra",
+        "skillId": "sk-13962"
+      },
+      "workOrder": "msgs-13959-classic-sk-13962",
+      "take": 1,
+      "subtitle": "趁夜色，再赶一程。",
+      "trigger": "确认追加回合",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-13959-classic",
+        "kind": "skill",
+        "sourceId": "derived",
+        "branchId": "cost",
+        "skillId": "sk-13962"
+      },
+      "workOrder": "msgs-13959-classic-sk-13962",
+      "take": 1,
+      "subtitle": "空走百里，人马俱疲。",
+      "trigger": "无伤害失去体力",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-13959-classic",
+        "kind": "skill",
+        "sourceId": "derived",
+        "branchId": "base",
+        "skillId": "sk-14095"
+      },
+      "workOrder": "msgs-13959-classic-sk-14095",
+      "take": 1,
+      "subtitle": "回首时，我已过了山口。",
+      "trigger": "仅试听，距离查询静默",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-13959-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-13959-classic-death",
+      "take": 1,
+      "subtitle": "征西的心愿，终究未了。",
+      "trigger": "确认阵亡",
+      "delivery": "气弱",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-13959-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-13959-classic-win",
+      "take": 1,
+      "subtitle": "沿途各县，明日开仓。",
+      "trigger": "终局胜者",
+      "delivery": "释然",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-13959-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-13959-classic-loss",
+      "take": 1,
+      "subtitle": "留下马匹，先渡伤兵。",
+      "trigger": "终局负者",
+      "delivery": "克制",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-13959-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-13959-classic-draw",
+      "take": 1,
+      "subtitle": "暂且按兵，且看明日。",
+      "trigger": "公开平局",
+      "delivery": "平静",
+      "approved": false
+    }
+  ],
+  "recording": "本批新声线保存授权待确认，未录音。"
+}

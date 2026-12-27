@@ -1,0 +1,340 @@
+{
+  "unit_key": "msgs-14010",
+  "versionKey": "msgs-14010-classic",
+  "name": "起刘宏",
+  "owner": "H1",
+  "batch": "C14 / 02",
+  "version": "经典",
+  "claim": "3bdf5bbe55d231d0e0d0da0847c530ed2293e240",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "source": "https://wiki.biligame.com/msgs/起刘宏",
+  "revision": 36063,
+  "sex": "男",
+  "faction": "群",
+  "hp": 4,
+  "maxHp": 4,
+  "pageLabels": [
+    "身份",
+    "国战",
+    "欢乐"
+  ],
+  "history": "刘宏即位时年纪尚小，后来把市集搬进宫中，自己也换上商人的衣服。西邸开价卖官，朝臣争论名分的同时，钱帛已沿着另一条路流入宫库。",
+  "historyUrl": "https://zh.wikisource.org/zh/後漢書/卷8",
+  "skills": [
+    {
+      "skillId": "sk-14023",
+      "title": "朝争",
+      "source": "https://wiki.biligame.com/msgs/朝争",
+      "revision": 28232,
+      "role": "printed"
+    },
+    {
+      "skillId": "sk-14024",
+      "title": "甚宠",
+      "source": "https://wiki.biligame.com/msgs/甚宠",
+      "revision": 28200,
+      "role": "printed"
+    },
+    {
+      "skillId": "sk-14025",
+      "title": "聚敛",
+      "source": "https://wiki.biligame.com/msgs/聚敛",
+      "revision": 28227,
+      "role": "printed"
+    },
+    {
+      "skillId": "sk-14026",
+      "title": "飞扬",
+      "source": "https://wiki.biligame.com/msgs/飞扬",
+      "revision": 28202,
+      "role": "granted"
+    },
+    {
+      "skillId": "sk-14027",
+      "title": "跋扈",
+      "source": "https://wiki.biligame.com/msgs/跋扈",
+      "revision": 28203,
+      "role": "granted"
+    }
+  ],
+  "module": "engine/abilities/msgs-14010.ts",
+  "test": "tests/msgs-14010.test.ts",
+  "evidenceCommit": "2bc2fabdd2f18c1c69fdcb6baadc8bf4b768f3ef",
+  "evidence": "../H1-02.md",
+  "art": {
+    "artist": "君桓文化",
+    "reference": "起刘宏-经典形象.png",
+    "filePage": "https://wiki.biligame.com/msgs/文件:起刘宏-经典形象.png",
+    "fileRevision": 28327,
+    "source": "https://patchwiki.biligame.com/images/msgs/5/5a/g69yi8jigd7081grncpx4sz8617kqwz.png",
+    "referenceSha256": "0fa8dfe6546f75321ac8f8680e40df41118d2147ed0dda7fde069180439c98e2",
+    "localCandidateSHA256": "49a1c754941a800d1791657e92f3e6102713b0f13f327d33d1421829d6e4939b",
+    "inputs": [
+      "https://wiki.biligame.com/msgs/文件:起刘宏-经典形象.png",
+      ".agents/skills/opensha-art/references/studio-sun.png"
+    ],
+    "tool": "ImageGen",
+    "prompt": "严格按图一内容作画风转换。图一的身份脸型表情、人物数量、姿态朝向、肢体、服装配色纹饰、道具握持、镜头景别、各人物比例位置、前后遮挡、光源和背景事件全部保持，勿重设计。起刘宏，金色宝座上中左戴冕旒短须的青年成年皇帝，黄红袍白毛领金护臂，伸手托住右侧成年女子下颌，她侧身倚坐望他，浅紫长裙、深色袜、披发和耳坠，保持衣物遮盖，左侧前景虚化黑衣官员背影和手，右上持简白衣侍从，金色宫廷。图二仅提供Studio平滑低噪点半写实国风近3D渐变体积光影与细金圆角框破框层次，绝不移用图二的人物场景服装和道具。1024×1536竖幅，无文字无水印。图一等比完整放入，画片背景止于细金圆角内框，主体完整的边缘部分自然越框，裁断部分收在框内，框外透明，上下左右最少5%透明留白。",
+    "marginsLTRB": [
+      81,
+      137,
+      59,
+      145
+    ],
+    "review": [
+      "冕旒、白毛领和黄红袍保留。金饰更亮，皇帝下颌线较原画清楚。",
+      "托颌、女子回望与两臂遮挡关系保留，手甲轮廓更显眼。",
+      "人物仍在中部相对，左前景官员遮住部分衣袖，原画中的前景手掌稍向下移。",
+      "宝座纹样和右上持简侍者保留，光色略暖。此次框外几乎无人物轮廓，破框较弱。"
+    ],
+    "status": "仅私人评审。未取得改编分发授权。画片与纸底分开，独立人物精修蒙版待核。"
+  },
+  "source_verified": "通过",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待制作",
+  "skills_tested": "待复核",
+  "integrated": "待制作",
+  "independent_review": "待复核",
+  "approved": false,
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-14010-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-14010-classic-intro",
+      "take": 1,
+      "subtitle": "殿门开了，众卿近前。",
+      "trigger": "初次公开",
+      "delivery": "从容",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14010-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "red",
+        "skillId": "sk-14023"
+      },
+      "workOrder": "msgs-14010-classic-sk-14023",
+      "take": 1,
+      "subtitle": "有功之臣，赐坐看茶。",
+      "trigger": "红方占多数",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14010-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "black",
+        "skillId": "sk-14023"
+      },
+      "workOrder": "msgs-14010-classic-sk-14023",
+      "take": 1,
+      "subtitle": "刚才进言的，留下！",
+      "trigger": "黑方占多数",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14010-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "tie",
+        "skillId": "sk-14023"
+      },
+      "workOrder": "msgs-14010-classic-sk-14023",
+      "take": 1,
+      "subtitle": "各执一词，明日再议。",
+      "trigger": "议事平票",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14010-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "unanimous",
+        "skillId": "sk-14023"
+      },
+      "workOrder": "msgs-14010-classic-sk-14023",
+      "take": 1,
+      "subtitle": "满朝同声，朕心甚慰。",
+      "trigger": "意见一致奖励",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14010-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "grant",
+        "skillId": "sk-14024"
+      },
+      "workOrder": "msgs-14010-classic-sk-14024",
+      "take": 1,
+      "subtitle": "持此印，代朕行事。",
+      "trigger": "确认授予",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14010-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "revoke",
+        "skillId": "sk-14024"
+      },
+      "workOrder": "msgs-14010-classic-sk-14024",
+      "take": 1,
+      "subtitle": "这方印，也该还了。",
+      "trigger": "确认死亡撤销",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14010-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "draw",
+        "skillId": "sk-14025"
+      },
+      "workOrder": "msgs-14010-classic-sk-14025",
+      "take": 1,
+      "subtitle": "再从内府支取一份。",
+      "trigger": "额外摸牌",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14010-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "collect",
+        "skillId": "sk-14025"
+      },
+      "workOrder": "msgs-14010-classic-sk-14025",
+      "take": 1,
+      "subtitle": "各郡的贡物，都到了吧？",
+      "trigger": "结束阶段收取",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14010-classic",
+        "kind": "skill",
+        "sourceId": "granted",
+        "branchId": "base",
+        "skillId": "sk-14026"
+      },
+      "workOrder": "msgs-14010-classic-sk-14026",
+      "take": 1,
+      "subtitle": "这两件，换你个清静。",
+      "trigger": "飞扬支付完成",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14010-classic",
+        "kind": "skill",
+        "sourceId": "granted",
+        "branchId": "draw",
+        "skillId": "sk-14027"
+      },
+      "workOrder": "msgs-14010-classic-sk-14027",
+      "take": 1,
+      "subtitle": "天子亲许，谁敢过问？",
+      "trigger": "准备阶段摸牌",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14010-classic",
+        "kind": "skill",
+        "sourceId": "granted",
+        "branchId": "limit",
+        "skillId": "sk-14027"
+      },
+      "workOrder": "msgs-14010-classic-sk-14027",
+      "take": 1,
+      "subtitle": "再开一道宫门！",
+      "trigger": "仅试听，次数查询静默",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14010-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-14010-classic-death",
+      "take": 1,
+      "subtitle": "帘子放下，朕倦了。",
+      "trigger": "确认阵亡",
+      "delivery": "气弱",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14010-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-14010-classic-win",
+      "take": 1,
+      "subtitle": "传旨，今夜宫中设宴。",
+      "trigger": "终局胜者",
+      "delivery": "释然",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14010-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-14010-classic-loss",
+      "take": 1,
+      "subtitle": "诏书竟送不出宫了。",
+      "trigger": "终局负者",
+      "delivery": "克制",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-14010-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-14010-classic-draw",
+      "take": 1,
+      "subtitle": "今日朝会，到此为止。",
+      "trigger": "公开平局",
+      "delivery": "平静",
+      "approved": false
+    }
+  ],
+  "recording": "本批新声线保存授权待确认，未录音。"
+}

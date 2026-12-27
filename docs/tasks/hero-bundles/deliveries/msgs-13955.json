@@ -1,0 +1,214 @@
+{
+  "unit_key": "msgs-13955",
+  "versionKey": "msgs-13955-classic",
+  "name": "起孙坚",
+  "owner": "H1",
+  "batch": "C14 / 02",
+  "version": "经典",
+  "claim": "3bdf5bbe55d231d0e0d0da0847c530ed2293e240",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "source": "https://wiki.biligame.com/msgs/起孙坚",
+  "revision": 36064,
+  "sex": "男",
+  "faction": "群",
+  "hp": 3,
+  "maxHp": 4,
+  "pageLabels": [
+    "身份",
+    "国战",
+    "欢乐"
+  ],
+  "history": "孙坚十七岁随父行船，在钱唐遇见一伙正在岸上分赃的海贼。他独自登岸，挥手向左右发令，竟让贼人误以为官兵已从两翼包围过来。",
+  "historyUrl": "https://zh.wikisource.org/zh/三國志/卷46",
+  "skills": [
+    {
+      "skillId": "sk-13957",
+      "title": "平讨",
+      "source": "https://wiki.biligame.com/msgs/平讨",
+      "revision": 38839,
+      "role": "printed"
+    },
+    {
+      "skillId": "sk-13958",
+      "title": "绝烈",
+      "source": "https://wiki.biligame.com/msgs/绝烈",
+      "revision": 28502,
+      "role": "printed"
+    }
+  ],
+  "module": "engine/abilities/msgs-13955.ts",
+  "test": "tests/msgs-13955.test.ts",
+  "evidenceCommit": "de97cd7f9d7b161c7af60b3fa905f97aa5da5221",
+  "evidence": "../H1-02.md",
+  "art": {
+    "artist": "凡果",
+    "reference": "起孙坚-经典形象.png",
+    "filePage": "https://wiki.biligame.com/msgs/文件:起孙坚-经典形象.png",
+    "fileRevision": 27726,
+    "source": "https://patchwiki.biligame.com/images/msgs/7/76/69za3xndn53deqiqyiyq7k5fk1b95yu.png",
+    "referenceSha256": "3077890ff6734a73ecf634fb5a230f23b72149f38dad32b72422318355344ed1",
+    "localCandidateSHA256": "40ae03a2b3c2333cc1e00fe683251d324a17161efe0fae2d103bb94333898d8c",
+    "inputs": [
+      "https://wiki.biligame.com/msgs/文件:起孙坚-经典形象.png",
+      ".agents/skills/opensha-art/references/studio-sun.png"
+    ],
+    "tool": "ImageGen",
+    "prompt": "严格按图一内容作画风转换。图一的身份脸型表情、人物数量、姿态朝向、肢体、服装配色纹饰、道具握持、镜头景别、各人物比例位置、前后遮挡、光源和背景事件全部保持，勿重设计。起孙坚，低机位仰视黑发短须壮年武将，红金额带、金兽肩甲、毛领、黑鳞甲、白披风，画面左手抬指接近站在肩上的巨鹰喙，鹰展翅，画面右手握竖向兵器，左前膝放大，逆光金粉晚霞与远方旗阵砂石战场。图二仅提供Studio平滑低噪点半写实国风近3D渐变体积光影与细金圆角框破框层次，绝不移用图二的人物场景服装和道具。1024×1536竖幅，无文字无水印。图一等比完整放入，画片背景止于细金圆角内框，主体完整的边缘部分自然越框，裁断部分收在框内，框外透明，上下左右最少5%透明留白。",
+    "marginsLTRB": [
+      45,
+      71,
+      42,
+      95
+    ],
+    "review": [
+      "额带、黑须、毛领、金甲和肩鹰保留，膝甲纹样与护腕金边更清楚。",
+      "左侧抬指近鹰喙，右侧握兵器，指尖与鹰喙间距更小。",
+      "保留低视角与近膝放大，鹰翼、披风和近靴越框，画面左侧鹰翼由裁切改为完整。",
+      "晚霞、远处军旗与扬尘保留，天空偏暖，远景兵阵轮廓加强。"
+    ],
+    "status": "仅私人评审。未取得改编分发授权。画片与纸底分开，独立人物精修蒙版待核。"
+  },
+  "source_verified": "通过",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待制作",
+  "skills_tested": "待复核",
+  "integrated": "待制作",
+  "independent_review": "待复核",
+  "approved": false,
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-13955-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-13955-classic-intro",
+      "take": 1,
+      "subtitle": "江东来的，请开营门！",
+      "trigger": "初次公开",
+      "delivery": "从容",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-13955-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "gift",
+        "skillId": "sk-13957"
+      },
+      "workOrder": "msgs-13955-classic-sk-13957",
+      "take": 1,
+      "subtitle": "收下粮草，再走一程。",
+      "trigger": "交牌并增加次数",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-13955-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "slash",
+        "skillId": "sk-13957"
+      },
+      "workOrder": "msgs-13955-classic-sk-13957",
+      "take": 1,
+      "subtitle": "那就阵前见个高低！",
+      "trigger": "视为使用杀",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-13955-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "strip",
+        "skillId": "sk-13958"
+      },
+      "workOrder": "msgs-13955-classic-sk-13958",
+      "take": 1,
+      "subtitle": "舍去护腕，先卸他的甲。",
+      "trigger": "确认支付",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-13955-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "damage",
+        "skillId": "sk-13958"
+      },
+      "workOrder": "msgs-13955-classic-sk-13958",
+      "take": 1,
+      "subtitle": "只剩一口气，也要冲过去！",
+      "trigger": "伤害增加",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-13955-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-13955-classic-death",
+      "take": 1,
+      "subtitle": "江上的船，还等着我。",
+      "trigger": "确认阵亡",
+      "delivery": "气弱",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-13955-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-13955-classic-win",
+      "take": 1,
+      "subtitle": "把咱们的旗插上城头！",
+      "trigger": "终局胜者",
+      "delivery": "释然",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-13955-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-13955-classic-loss",
+      "take": 1,
+      "subtitle": "沿江退守，别乱了队伍。",
+      "trigger": "终局负者",
+      "delivery": "克制",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-13955-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-13955-classic-draw",
+      "take": 1,
+      "subtitle": "天黑了，各自收兵。",
+      "trigger": "公开平局",
+      "delivery": "平静",
+      "approved": false
+    }
+  ],
+  "recording": "本批新声线保存授权待确认，未录音。"
+}

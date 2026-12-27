@@ -1,0 +1,229 @@
+{
+  "unit_key": "msgs-16493",
+  "versionKey": "msgs-16493-classic",
+  "name": "缘吕布",
+  "owner": "H1",
+  "batch": "C14 / 02",
+  "version": "经典",
+  "claim": "3bdf5bbe55d231d0e0d0da0847c530ed2293e240",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "source": "https://wiki.biligame.com/msgs/缘吕布",
+  "revision": 40102,
+  "sex": "男",
+  "faction": "群",
+  "hp": 4,
+  "maxHp": 4,
+  "pageLabels": [
+    "身份",
+    "国战",
+    "欢乐"
+  ],
+  "history": "纪灵进攻刘备时，吕布带兵来到小沛。他把两方将领请到一起，叫人在营门立戟，约定若能射中戟上的小枝，两军便都撤走。弓弦一响，席上争执有了结果。",
+  "historyUrl": "https://zh.wikisource.org/zh/三國志/卷07",
+  "skills": [
+    {
+      "skillId": "sk-16518",
+      "title": "掠阵",
+      "source": "https://wiki.biligame.com/msgs/掠阵",
+      "revision": 36871,
+      "role": "printed"
+    },
+    {
+      "skillId": "sk-16519",
+      "title": "横威",
+      "source": "https://wiki.biligame.com/msgs/横威",
+      "revision": 36873,
+      "role": "printed"
+    }
+  ],
+  "module": "engine/abilities/msgs-16493.ts",
+  "test": "tests/msgs-16493.test.ts",
+  "evidenceCommit": "256d0ecb4ce678fb088c2872ac01856788710d13",
+  "evidence": "../H1-02.md",
+  "art": {
+    "artist": "云涯",
+    "reference": "缘吕布-经典形象.jpg",
+    "filePage": "https://wiki.biligame.com/msgs/文件:缘吕布-经典形象.jpg",
+    "fileRevision": 37099,
+    "source": "https://patchwiki.biligame.com/images/msgs/5/57/ew2agfe4tnbxwfqw1q19hgr6uecuaio.jpg",
+    "referenceSha256": "ffb01997bfb6052531497368b06e10998c07999eac601b8f68eca30b1773e247",
+    "localCandidateSHA256": "fe3f65e670d259f25d81b37825f0d2bd15bcc805116a6bd9b6e7270ae6474179",
+    "inputs": [
+      "https://wiki.biligame.com/msgs/文件:缘吕布-经典形象.jpg",
+      ".agents/skills/opensha-art/references/studio-sun.png"
+    ],
+    "tool": "ImageGen",
+    "prompt": "严格按图一内容作画风转换。图一的身份脸型表情、人物数量、姿态朝向、肢体、服装配色纹饰、道具握持、镜头景别、各人物比例位置、前后遮挡、光源和背景事件全部保持，勿重设计。缘吕布，暗灰暴风云和城楼前仰视，左侧黑银重甲青年站立，双赤翎，红披风左扬，画面左手持竖直方天画戟，戟刃红色，右手握拳。右下独立垂头红眼黑马，保留原图人物和马的分离站位与暗调。图二仅提供Studio平滑低噪点半写实国风近3D渐变体积光影与细金圆角框破框层次，绝不移用图二的人物场景服装和道具。1024×1536竖幅，无文字无水印。图一等比完整放入，画片背景止于细金圆角内框，主体完整的边缘部分自然越框，裁断部分收在框内，框外透明，上下左右最少5%透明留白。",
+    "marginsLTRB": [
+      41,
+      63,
+      72,
+      153
+    ],
+    "review": [
+      "黑甲赤翎、红披风与红眼马保留，甲面、戟刃与眼部高光增强。",
+      "直立持戟与握拳姿态保留。马仍在人物右侧低头，戟尖由裁切改为完整。",
+      "低视角、人马分立和右上城楼保留，左侧披风越框但外缘仍有平切。",
+      "保留阴云和城墙，远处建筑纹理增加，灰雾明度略高。"
+    ],
+    "status": "仅私人评审。未取得改编分发授权。画片与纸底分开，独立人物精修蒙版待核。"
+  },
+  "source_verified": "通过",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待制作",
+  "skills_tested": "待复核",
+  "integrated": "待制作",
+  "independent_review": "待复核",
+  "approved": false,
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-16493-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16493-classic-intro",
+      "take": 1,
+      "subtitle": "赤兔，前头便是城门。",
+      "trigger": "初次公开",
+      "delivery": "从容",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16493-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "show",
+        "skillId": "sk-16518"
+      },
+      "workOrder": "msgs-16493-classic-sk-16518",
+      "take": 1,
+      "subtitle": "都亮出来，别藏着！",
+      "trigger": "展示全部所选牌",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16493-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "slash",
+        "skillId": "sk-16518"
+      },
+      "workOrder": "msgs-16493-classic-sk-16518",
+      "take": 1,
+      "subtitle": "让开，看我驰过此阵！",
+      "trigger": "视为使用杀",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16493-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "give",
+        "skillId": "sk-16519"
+      },
+      "workOrder": "msgs-16493-classic-sk-16519",
+      "take": 1,
+      "subtitle": "交到我手里来。",
+      "trigger": "展示并交牌",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16493-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "damage",
+        "skillId": "sk-16519"
+      },
+      "workOrder": "msgs-16493-classic-sk-16519",
+      "take": 1,
+      "subtitle": "这一戟，可要接稳了！",
+      "trigger": "伤害增加",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16493-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "lock",
+        "skillId": "sk-16519"
+      },
+      "workOrder": "msgs-16493-classic-sk-16519",
+      "take": 1,
+      "subtitle": "看清了，你休想再用！",
+      "trigger": "首次公开限制颜色",
+      "delivery": "果断",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16493-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16493-classic-death",
+      "take": 1,
+      "subtitle": "马还认得回去的路。",
+      "trigger": "确认阵亡",
+      "delivery": "气弱",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16493-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16493-classic-win",
+      "take": 1,
+      "subtitle": "今日这场仗，打得痛快！",
+      "trigger": "终局胜者",
+      "delivery": "释然",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16493-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16493-classic-loss",
+      "take": 1,
+      "subtitle": "换马，再寻出路。",
+      "trigger": "终局负者",
+      "delivery": "克制",
+      "approved": false
+    },
+    {
+      "address": {
+        "versionKey": "msgs-16493-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-16493-classic-draw",
+      "take": 1,
+      "subtitle": "戟立在这儿，谁也别动。",
+      "trigger": "公开平局",
+      "delivery": "平静",
+      "approved": false
+    }
+  ],
+  "recording": "本批新声线保存授权待确认，未录音。"
+}
