@@ -12,7 +12,7 @@
   "profile_accepted": "待复核",
   "lines_accepted": "待复核",
   "voice_accepted": "待制作",
-  "skills_tested": "原独立31版真局3/1077步、全量793/793、proof289.6s；额外隐私补丁需完整复验；未进入共享I或正式验收",
+  "skills_tested": "原独立31版真局3/1077步和完整793/793，修正后Windows确切候选重新真实三局1077步+完整NSH795/795、code67.8s、proof308.3s；未共享I或正式验收",
   "integrated": "待I接入",
   "independent_review": "待复核",
   "approved": false,
@@ -171,6 +171,24 @@
     "status": "原独立31版真局3/1077步、全量793/793、proof289.6s；额外隐私补丁需完整复验",
     "privacyFollowup": "../patches/H4B-mou-zhen-ji-privacy.patch",
     "privacyTree": "3a7a5de68dfc5588cf6dc004537f00c6fe72c926",
-    "privacyStatus": "定向1/1，完整复验未完成"
+    "privacyStatus": "原隐私树c686标准Windows 793/794 interrupted（长用例），新有界NSH及真实driver树cdd78a3完整绿，非旧树回溯修改",
+    "replay": "../patches/H4B-mou-zhen-ji-real-replay.json",
+    "verificationFollowup": {
+      "runtimeTree": "3a7a5de68dfc5588cf6dc004537f00c6fe72c926",
+      "candidateCommit": "cdd78a395da031a33bc16707a8542b3d50db311e",
+      "candidateTree": "ef9b7104f05ff01c585b80472482474da9cd00a2",
+      "priorFailedCommit": "c686385399122c3b1775ccd9f2e09488aed518e1",
+      "priorFailedRun": 52138547480,
+      "priorFailure": "NSH long single case interrupted (not assertion mismatch); proof did not run",
+      "verificationDraftPR": 86,
+      "ci": {
+        "runId": 52139971199,
+        "jobId": 161226382422,
+        "conclusion": "success",
+        "url": "https://github.com/Hubujiu/OpenSha/actions/runs/52139971199"
+      },
+      "tests": "NSH795/795 58.4s; code67.8s; proof308.3s",
+      "replay": "3 actual identity terminal matches 1077 moves, three old trace digests identical; full private-ID exclusion checks all viewers each non-empty exemption, terminal restore state and encoding, three tampered traces reject"
+    }
   }
 }
