@@ -17,7 +17,7 @@ const mutate=(fn,rawFn)=>{const x=structuredClone(m);fn(x);let b=raw;if(rawFn){c
 test('ten actual App failure scopes preserved; bounded onover with pending and six host probes not full replay',()=>{
  const r=call();assert.equal(r.appAttemptScopes,10);assert.equal(r.appAttemptFailures,10);assert.equal(r.observedTerminalFlagsAcrossAppAttempts,6);assert.equal(r.productionNativeTerminalObservations,2);assert.equal(r.distinctObservedSeeds,1);
  const x=r.controlledRecord;assert.equal(x.nativeLocalOnover,false);assert.equal(x.historyCount,341);assert.equal(x.switchCount,673);assert.equal(x.tapeCount,2549);assert.equal(x.unknownStackEntries,47);assert.equal(x.unknownStackRawIndependentlyVerified,false);
- assert.equal(x.boundary.pendingCount,15);assert.equal(x.boundary.applicationCleanup,false);assert.equal(x.nativeRafSchedules,0);assert.deepEqual(x.nativeMicrotask,[1,1]);assert.equal(x.strictReplay.firstFaultOrdinal,74);assert.equal(x.extraSameSeed.terminalObservations,0);
+ assert.equal(x.boundary.pendingCount,15);assert.equal(x.boundary.applicationCleanup,false);assert.equal(x.nativeRafSchedules,0);assert.deepEqual(x.nativeMicrotask,[1,1]);assert.equal(x.strictReplay.firstFaultOrdinal,74);assert.equal(x.extraSameSeed.terminalObservations,0);assert.equal(x.extraSameSeed.initialCardFacesIndependentlyVerified,false);
  assert.deepEqual(x.physical.changedLocations,[0,3,20]);assert.equal(x.physical.globalConservationProven,false);assert.equal(r.boundedHostScopes.length,6);
  assert.ok(r.boundedHostScopes.every(y=>!y.fullAppAccepted));assert.equal(r.boundedGlueOnly,true);
  for(const k of ['strictAppReplayAccepted','fullGameReplay','identityFiveSeat','ranked','productionReady'])assert.equal(r[k],false);
@@ -55,7 +55,7 @@ for(const [name,fn] of [
  ['raw onover pending erased',v=>v.observedRecord.tapeSummary.tape.boundary.pending.timers.pop()],
  ['raw physical full coverage falsely approved',v=>v.observedRecord.physical.checkpoints[0].coverageApproved=true],
  ['raw strict replay falsely claimed',v=>v.admission.strictReplayAccepted=true],
- ['raw initial state mismatch erased',v=>v.extraSeedObservation.observedStates.initial.players=v.observedRecord.observedStates.initial.players],
+ ['raw initial state mismatch erased',v=>v.extraSeedObservation.observedStates.initial.digest=v.observedRecord.observedStates.initial.digest],
  ['raw bootstrap sentinel witness forged',v=>v.observedRecord.switches.bootstrapRootWitness.exactTransition=false],
  ['raw typed unsupported omitted',v=>v.observedRecord.allHistory.unsupportedCount=1],
  ['raw record falsely marked full runtime',v=>v.admission.fullRuntimeAccepted=true]
