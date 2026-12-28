@@ -58,10 +58,10 @@ try{
 _status.lastdragchange=[];_status.dragline=[];
  for(const p of seats)ui.arena.append(p);
  const revision={value:0},args={match:"command-fixture",keyHex:"33".repeat(32),seats,game,ui,readStatus:()=>_status,readRevision:()=>revision.value,
- eventKey:e=>{const n=game.getAllGlobalHistory("everything").indexOf(e);return n<0?null:String(n+1)},isEvent:e=>e instanceof GameEvent,isControl:b=>b instanceof Control,isButton:b=>b instanceof Button};
+ eventKey:e=>{const n=game.getAllGlobalHistory("everything").indexOf(e);return n<0?null:String(n+1)},isEvent:e=>e instanceof GameEvent,isControl:b=>b instanceof Control,isButton:b=>b instanceof Button,get};
  const port=createNativeChoicePort(args);
  const rejected=[],reject=async(label,fn)=>{try{await fn()}catch(e){rejected.push(label);return}throw Error("unexpected accepted "+label)};
- const outcomes=[],characters=[];
+ const outcomes=[],characters=[],dynamic=[];
  const root=game.createEvent("phaseUse",false);root.player=C;
  root.setContent(async()=>{
   for(const pick of [0,1]){
@@ -114,8 +114,37 @@ _status.lastdragchange=[];_status.dragline=[];
    if(spec.index!==null)equal(result.links,[menu.options[spec.index]],"actual native character result links");
    characters.push({forced:spec.forced,index:spec.index,bool:result.bool,links:result.links??[]});
   }
+  // Exact original source expression inserted by the code-only CI harness.
+  const {normalIdentityRange}=await import("./native-identity-range.mjs");
+  lib.config.mode_config={identity:{double_character:false}};
+  for(const double of [false,true]){
+   _status.clicked=false;revision.value++;lib.config.mode_config.identity.double_character=double;
+   const names=seats.map(p=>p.name1);
+   const dialog=ui.create.dialog([names,"characterx"],"hidden");
+   const event=C.chooseButton(dialog,true);event.selectButton=normalIdentityRange;event.closeDialog=true;
+   const pending=event.forResult();
+   for(let i=0;i<100&&(!_status.paused||_status.event!==event);i++)await new Promise(r=>setTimeout(r,5));
+   check(_status.paused&&_status.event===event,"dynamic actual chooser not paused");
+   const menu=await port.offer(2);equal(get.select(event.selectButton),double?[2,2]:[1,1],"actual native dynamic range");
+   equal(await port.offer(0),null,"foreign dynamic range leak");
+   if(double){
+    equal(menu,{kind:"hold",range:[2,2]},"unverified pair held");
+    await reject("dynamic-dual-command",()=>port.submit(2,{kind:"character",event:"invalid",index:0}));
+    // Native direct DOM user actions merely close the fixture; not an adapter success.
+    dialog.buttons[0].click();_status.clicked=false;dialog.buttons[1].click();
+    check(ui.selected.buttons.length===2,"native pair not selected");
+    const ok=Array.from(ui.confirm.children).find(b=>b.link==="ok");check(ok,"native pair confirm missing");ok.click();
+   }else{
+    check(menu?.kind==="character","dynamic single hold "+String(event.selectButton));
+    equal(menu.range,[1,1],"dynamic single range");equal(menu.cancel,false,"forced dynamic cancel");
+    await reject("dynamic-forced-cancel",()=>port.submit(2,{kind:"character",event:menu.event,index:null}));
+    await port.submit(2,{kind:"character",event:menu.event,index:0});
+   }
+   const result=await pending;equal(result.links,double?[names[0],names[1]]:[names[0]],"native dynamic result");
+   dynamic.push({range:double?[2,2]:[1,1],adapter:!double,links:result.links});
+  }
  });
  await root.start();
  check(root.finished&&_status.eventManager.eventStack.length===0,"not completed");
- emit("NATIVE_CHOICE_PORT_OK",{outcomes,characters,rejected,actualNativeDOMControl:true,actualPauseResume:true,syntheticShell:true,physicalMenus:"hold",fullApplicationBootstrap:false});
+ emit("NATIVE_CHOICE_PORT_OK",{outcomes,characters,dynamic,rejected,actualNativeDOMControl:true,actualPauseResume:true,syntheticShell:true,physicalMenus:"hold",fullApplicationBootstrap:false});
 }catch(e){emit("NATIVE_CHOICE_PORT_FAIL",{error:String(e),stack:String(e.stack)})}
