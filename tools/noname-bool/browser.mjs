@@ -3,6 +3,8 @@
 const eq=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw Error(m+": "+JSON.stringify(a)+" != "+JSON.stringify(b))};
 const check=(x,m)=>{if(!x)throw Error(m)};
 const emit=(k,x)=>{const p=document.createElement("pre");p.id="result";p.textContent=k+" "+JSON.stringify(x);document.body.replaceChildren(p)};
+window.addEventListener("error",e=>emit("NONAME_BOOL_SOURCE_FAIL",{error:e.message,stack:String(e.error?.stack??"")}));
+window.addEventListener("unhandledrejection",e=>emit("NONAME_BOOL_SOURCE_FAIL",{error:String(e.reason),stack:String(e.reason?.stack??"")}));
 try{
  const core=await import("./noname.js");
  const {Player}=await import("./noname/library/element/player.js");
@@ -14,7 +16,7 @@ try{
  core.setStatus();core.setGame();
  const {game,ui,_status}=core;lib.hookmap={};lib.hook={globalskill:{}};_status.gameDrawed=true;
  const node=name=>{const d=document.createElement("div");d.className=name;return d};
- const players=["A","B","C"].map((id,i)=>{const p=new Player();p.buildProperty();p.playerid=id;p.dataset.position=String(i);p.side=true;return p});
+ const players=["A","B","C"].map((id,i)=>{const p=new Player();p.buildProperty();p.playerid=id;p.dataset.position=String(i);p.side=true;p.node={identity:node("identity"),handcards1:node("handcards"),handcards2:node("handcards"),equips:node("equips"),judges:node("judges"),expansions:node("expansions")};return p});
  game.players=players;game.dead=[];players.forEach((p,i)=>p.nextSeat=players[(i+1)%players.length]);game.me=players[1];
  ui.arena=node("arena");ui.control=node("control");ui.canvas=document.createElement("canvas");document.body.append(ui.arena,ui.control,ui.canvas);
  ui.controls=[];ui.dialogs=[];ui.selected={buttons:[],cards:[],targets:[]};ui.touchlines=[];_status.noupdatec=true;ui.update=()=>{};_status.lastdragchange=[];_status.dragline=[];
