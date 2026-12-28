@@ -1,0 +1,43 @@
+name: Noname checkpoint counterexample source oracle
+on:
+  push:
+    branches: [coord/noname-checkpoint-oracle]
+    paths:
+      - 'tools/noname-checkpoint-oracle/**'
+      - '.github/workflows/noname-checkpoint.yml'
+  pull_request:
+    paths:
+      - 'tools/noname-checkpoint-oracle/**'
+      - '.github/workflows/noname-checkpoint.yml'
+permissions:
+  contents: read
+jobs:
+  checkpoint-oracle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: /tools/noname-checkpoint-oracle/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+      - name: Fetch exact original source methods only
+        shell: bash
+        run: |
+          git init "$RUNNER_TEMP/checkpoint-source"
+          git -C "$RUNNER_TEMP/checkpoint-source" remote add origin https://github.com/libnoname/noname.git
+          git -C "$RUNNER_TEMP/checkpoint-source" sparse-checkout set --no-cone '/apps/core/noname/game/index.js' '/apps/core/mode/identity.js' '/apps/core/noname/get/index.js' '/apps/core/noname/library/element/player.js'
+          git -C "$RUNNER_TEMP/checkpoint-source" fetch --depth=1 --filter=blob:none origin 8bacf20aa4be118c50b573678a53b12bf7e34280
+          git -C "$RUNNER_TEMP/checkpoint-source" checkout --detach FETCH_HEAD
+      - name: Original checkpoint methods, distinct synthetic host state
+        shell: bash
+        run: |
+          CHECKPOINT_RECEIPT="$RUNNER_TEMP/checkpoint-receipt.json" node tools/noname-checkpoint-oracle/verify-checkpoint.mjs "$RUNNER_TEMP/checkpoint-source"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: checkpoint-method-receipt
+          path: ${{ runner.temp }}/checkpoint-receipt.json
+          if-no-files-found: error
