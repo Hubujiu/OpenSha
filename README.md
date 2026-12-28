@@ -105,4 +105,4 @@ Windows 便携版需保留可执行文件旁边的 `nsh` 目录。Web 产物使�
 
 ## 项目状态
 
-当前为本地开发原型，正式分发标识尚未确定。代码采用 [MIT](LICENSE)，原创美术与音效采用 [CC BY 4.0](LICENSES/CC-BY-4.0.txt)。第三方素材与署名示例见 [ASSETS.md](ASSETS.md)。所有更新通过分支和 Pull Request 合入 `main`。
+当前为本地开发原型，正式分发标识尚未确定。代码、构建脚本及 Lean 源码的现行项目许可为 [GNU General Public License v3.0 only（GPL-3.0-only）](LICENSE)。此前已按 MIT 发布的材料仍可按原 [MIT 许可及版权声明](LICENSES/MIT.txt) 使用，其既有授权不因本次变更而撤回。原创美术与音效保留 [CC BY 4.0](LICENSES/CC-BY-4.0.txt)。分发要求、第三方素材与署名示例见 [ASSETS.md](ASSETS.md)。所有更新通过分支和 Pull Request 合入 `main`。
