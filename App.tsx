@@ -2,27 +2,27 @@ import { Image, View, Storage, batch, computed, effect, mount, safeArea, signal,
 import type { Match } from "./engine/match.ts";
 import type { Action } from "./engine/model.ts";
 import { perspective } from "./engine/view.ts";
-import { localDecision, layoutName, layouts, load, SAVE_KEY, saveQueue, serialize, startTable } from "./ui/session.ts";
+import { localDecision, layouts, load, SAVE_KEY, saveQueue, serialize, startTable } from "./ui/session.ts";
 import { board } from "./ui/board.tsx";
 import type { Panel } from "./ui/board.tsx";
 import { empty } from "./ui/selection.ts";
-import { draft, lobby, replacement } from "./ui/setup.tsx";
+import { draft } from "./ui/setup.tsx";
+import { lobby } from "./ui/lobby.tsx";
 import { endgame } from "./ui/endgame.ts";
 import { media } from "./ui/media.ts";
 import { gallery } from "./ui/gallery.tsx";
 import { heroCue, moveCue } from "./ui/feedback.ts";
 import table from "./art/ui/table.webp";
-import banquet from "./art/ui/banquet.webp";
 import { opening } from "./ui/opening.tsx";
 
 function App() {
   const fx = media();
   const book = gallery(fx);
   const pressed = signal(false);
-  const screen = signal<"title" | "lobby" | "replace" | "table" | "gallery">("title");
+  const screen = signal<"title" | "lobby" | "table" | "gallery">("title");
   const match = signal<Match | null>(null);
   const saved = signal<Match | null>(null);
-  const mode = signal(1);
+  const menu = lobby(fx, layouts);
   const selection = signal(empty);
   const panel = signal<Panel>(null);
   const fast = signal(false);
@@ -37,7 +37,7 @@ function App() {
   });
   async function launch() {
     if (pressed()) return;
-    if (loaded) { screen.set("lobby"); return; }
+    if (loaded) { menu.home(); screen.set("lobby"); return; }
     pressed.set(true);
     try {
       const text = await Storage.getItem(SAVE_KEY);
@@ -45,7 +45,6 @@ function App() {
         const current = load(text);
         if (current.state.result === null && !current.state.draft) {
           saved.set(current);
-          mode.set(layouts.findIndex(l => l.id === current.state.scenario.id));
         }
       }
     } catch {
@@ -53,6 +52,7 @@ function App() {
     } finally {
       loaded = true;
       pressed.set(false);
+      menu.home();
       screen.set("lobby");
     }
   }
@@ -136,17 +136,9 @@ function App() {
   function content() {
     const size = windowSize(), inset = safeArea();
     const w = size.width - inset.left - inset.right, h = size.height - inset.top - inset.bottom;
-    const previous = saved();
     const v = view();
-    const begin = () => change(startTable(mode(), Date.now() >>> 0));
-    const saveLabel = previous
-      ? layoutName(layouts.findIndex(l => l.id === previous.state.scenario.id)) + "局 · 第 " + previous.state.turn.round + " 轮" : "";
     if (screen() === "gallery") return book.page(w,h,exit);
-    if (screen() === "replace") return replacement(w, saveLabel, begin, () => screen.set("lobby"));
-    if (screen() === "lobby" || !v) return lobby(w, h, mode(), mode.set,
-      () => previous ? screen.set("replace") : begin(), () => screen.set("title"), saveLabel,
-      () => { if (previous) change(previous); }, notice(),
-      () => batch(()=>{screen.set("gallery");book.open()}), trial);
+    if (!v) return null;
     if (v.prompt?.kind === "draft") return draft(v,w,h,i => send(v.actions[i]),exit,fault());
     return board(v,w,h,selection(),panel(),{
       send, media:fx, practice:practice(), restart:trial, select: s => {
@@ -158,18 +150,22 @@ function App() {
       auto: () => batch(() => { fx.quiet(); fast.set(!fast()); selection.set(empty); panel.set(null); }),
     });
   }
-  const backdrop = () => {
-    const { width, height } = windowSize();
-    const scaledWidth = Math.max(width, height * 1881 / 836);
-    const offset = width < height ? width / 2 - scaledWidth * .404 : (width - scaledWidth) / 2;
-    return { width: scaledWidth, height, left: offset, top: 0 };
-  };
+  function lobbyPage() {
+    const previous = saved();
+    return menu.page({
+      back: () => screen.set("title"),
+      savedRound: previous?.state.turn.round,
+      resume: () => { if (previous) change(previous); },
+      notice: notice(),
+      begin: index => change(startTable(index, Date.now() >>> 0)),
+      gallery: heroes => batch(() => { screen.set("gallery"); book.open(heroes); }),
+    });
+  }
   return (
     <View class="flex-1 overflow-hidden">
-      {screen() === "title" ? opening(fx, pressed(), launch) : <View class="flex-1 bg-[#200b09]">
-        {screen()==="table" || screen()==="gallery"
-          ? <Image src={table} class="absolute inset-0 w-full h-full object-cover" />
-          : <Image src={banquet} class="absolute object-cover" style={backdrop()} />}
+      {screen() === "title" ? opening(fx, pressed(), launch) :
+       screen() === "lobby" ? lobbyPage() : <View class="flex-1 bg-[#200b09]">
+        <Image src={table} class="absolute inset-0 w-full h-full object-cover" />
         <View class="flex-1" style={{ paddingTop: safeArea().top, paddingBottom: safeArea().bottom,
           paddingLeft: safeArea().left, paddingRight: safeArea().right }}>
           {content()}

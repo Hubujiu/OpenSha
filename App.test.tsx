@@ -8,7 +8,11 @@ import { automatic, draftBots, load, SAVE_KEY, saveQueue, startTable } from "./u
 
 async function start(app: App) {
   await app.press("启动游戏");
+  await app.waitFor("id:classic");
+  await app.press("经典场");
   await app.waitFor("id:new");
+  // Keep the seeded deal independent of the lobby entrance animation.
+  app.clock!.setSystemTime(1);
   await app.press("id:new");
   await app.waitFor("id:general-0");
   await app.press("id:general-0");
@@ -103,7 +107,7 @@ test("changing layout and backing out of a draft leaves the saved game intact", 
   const previous = app.storage()[SAVE_KEY];
   await app.press("id:menu");
   await app.press("id:exit");
-  await app.press("id:mode-5");
+  await app.press("id:mode-4");
   await app.press("id:new");
   await app.press("id:keep");
   expect(app.shows("id:resume")).toBe(true);
@@ -119,15 +123,17 @@ test("changing layout and backing out of a draft leaves the saved game intact", 
 test("a corrupt save can be replaced with a valid local eight-player game", async () => {
   const app = await open("./App.tsx", {width:1080,height:680,clock:{time:1},storage:{[SAVE_KEY]:"{"}});
   await app.press("启动游戏");
+  await app.waitFor("id:classic");
+  await app.press("经典场");
   await app.waitFor("id:new");
   expect(app.shows("id:resume")).toBe(false);
   expect(app.texts().some(s => s.includes("无法读取上局"))).toBe(true);
-  await app.press("id:mode-5");
+  await app.press("id:mode-4");
   await app.press("id:new");
   await app.press("id:general-0");
   await app.waitUntil(() => (app.storage()[SAVE_KEY]?.length ?? 0) > 10);
   const m = load(app.storage()[SAVE_KEY]);
-  expect(m.state.players.filter(p => p.role === "内奸")).toHaveLength(2);
+  expect(m.state.players.filter(p => p.role === "内奸")).toHaveLength(1);
   expect(app.shows("id:seat-7")).toBe(true);
   expect(app.texts().some(s => s.includes("无法读取上局"))).toBe(false);
 });
@@ -154,7 +160,7 @@ test("an open menu freezes the final bot turn, then victory clears the save", as
   await app.press("id:review");
   await app.press("id:close");
   await app.press("id:finish");
-  expect(app.shows("id:new")).toBe(true);
+  expect(app.shows("id:classic")).toBe(true);
   expect(app.shows("id:resume")).toBe(false);
 });
 

@@ -20,7 +20,7 @@ for (const [width, height] of [[390, 844], [768, 768], [844, 390]]) {
     expect(Math.min(launch.height, sound.width, sound.height) >= 44).toBe(true);
     expect(sound.y + sound.height < title.y && title.y + title.height < launch.y).toBe(true);
     await app.press("启动游戏");
-    await app.waitFor("id:new");
+    await app.waitFor("id:classic");
     await app.press("id:home");
     await app.waitFor("id:title-start");
   });

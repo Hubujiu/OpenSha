@@ -1,49 +1,13 @@
 // Reprint the opening from the unlettered paintings and individual ink plates.
-import "./fonts.mjs";
-import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import assert from "node:assert/strict";
-import sharp from "sharp";
-import { createCanvas, GlobalFonts } from "@napi-rs/canvas";
+import { lettering, plates } from "./plates.mjs";
 
-const root = new URL("../../", import.meta.url);
-const masters = new URL("style-review/masters/opening/", root);
-const out = new URL("art/ui/opening/", root);
-const check = process.argv.includes("--check");
-if (!check) mkdirSync(out, { recursive: true });
-const font = JSON.parse(readFileSync(new URL("./fonts.json", import.meta.url), "utf8"))
-  .find(f => f.alias === "brush");
-assert.ok(GlobalFonts.registerFromPath(fileURLToPath(new URL(".nsh/art-tools/" + font.file, root)), "brush"));
-
-async function print(name, source, options) {
-  const bytes = await source.webp({ effort: 6, smartSubsample: true, ...options }).toBuffer();
-  const target = new URL(name + ".webp", out);
-  if (check) assert.ok(bytes.equals(readFileSync(target)), "Reprint " + name);
-  else writeFileSync(target, bytes);
-  console.log(name, bytes.length);
-}
-
-const master = name => sharp(fileURLToPath(new URL(name + ".png", masters)));
+const { master, print } = plates("opening");
 for (const name of ["river", "river-square", "river-tall"]) {
   await print(name, master(name), { quality: 92 });
 }
 await print("calligraphy", master("calligraphy").resize(432), { quality: 92, alphaQuality: 100 });
 await print("cinnabar", master("cinnabar").trim({ threshold: 2 }).resize(960), { quality: 92 });
 
-// Center the visible ink, independent of the font's advances and baseline.
-function lettering(width, height, draw) {
-  const canvas = createCanvas(width, height);
-  const ctx = canvas.getContext("2d");
-  function glyph(char, x, y, size, color) {
-    ctx.font = size + "px brush";
-    const m = ctx.measureText(char);
-    ctx.fillStyle = color;
-    ctx.fillText(char, x + (m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2,
-      y + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
-  }
-  draw(glyph, ctx);
-  return sharp(canvas.toBuffer("image/png"));
-}
 const paper = "#fff6df";
 await print("launch", lettering(640, 144, glyph => {
   [..."启动游戏"].forEach((c, i) => glyph(c, 80 + i * 160, 72, 136, paper));

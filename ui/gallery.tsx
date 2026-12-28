@@ -115,5 +115,5 @@ export function gallery(media:Media) {
       </View>
     </View>;
   }
-  return {page,open:()=>select(0,0)};
+  return {page,open:(heroes = false)=>select(0,heroes ? 1 : 0)};
 }

@@ -43,6 +43,13 @@ function soundSeal(kind: "music" | "sound", on: boolean, change: () => void, siz
   </View>;
 }
 
+export function soundControls(fx: OpeningAudio, size: number, gap = 9) {
+  return <View class="flex-row" style={{ gap }}>
+    {fx.music && fx.toggleMusic && soundSeal("music", fx.music(), fx.toggleMusic, size, fx.sound())}
+    {soundSeal("sound", fx.sound(), fx.toggleSound, size)}
+  </View>;
+}
+
 export function opening(fx: OpeningAudio, busy: boolean, launch: () => void) {
   const win = windowSize(), inset = safeArea();
   const w = win.width - inset.left - inset.right;
@@ -87,9 +94,8 @@ export function opening(fx: OpeningAudio, busy: boolean, launch: () => void) {
       <Image src={launchInk} class="absolute object-contain" style={{ left: startWidth * .145,
         top: startHeight * .16, width: startWidth * .63, height: startHeight * .69 }} />
     </View>
-    <View class="absolute flex-row" style={{ right: inset.right + margin, top: inset.top + margin, gap: 9 }}>
-      {fx.music && fx.toggleMusic && soundSeal("music", fx.music(), fx.toggleMusic, token, fx.sound())}
-      {soundSeal("sound", fx.sound(), fx.toggleSound, token)}
+    <View class="absolute" style={{ right: inset.right + margin, top: inset.top + margin }}>
+      {soundControls(fx, token)}
     </View>
   </View>;
 }
