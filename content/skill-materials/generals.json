@@ -1,1 +1,8322 @@
-[]
+[
+  {
+    "id": "biligame-msgs:general:1011",
+    "name": "界颜良文丑",
+    "packs": [
+      "界限突破-火包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "1V1"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1011,
+      "title": "界颜良文丑",
+      "revisionId": 35617,
+      "revisionTimestamp": "2026-01-05T12:05:19Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E9%A2%9C%E8%89%AF%E6%96%87%E4%B8%91",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35617"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1012",
+    "name": "界凌统",
+    "packs": [
+      "界一将成名-2011"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1012,
+      "title": "界凌统",
+      "revisionId": 28588,
+      "revisionTimestamp": "2024-10-08T05:07:23Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%87%8C%E7%BB%9F",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=28588"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1016",
+    "name": "甘宁",
+    "packs": [
+      "标准包"
+    ],
+    "nationalPacks": [
+      "国战标准"
+    ],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份",
+      "国战",
+      "欢乐",
+      "1V1"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1016,
+      "title": "甘宁",
+      "revisionId": 35671,
+      "revisionTimestamp": "2026-01-08T09:27:07Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%94%98%E5%AE%81",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35671"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1039",
+    "name": "界甘宁",
+    "packs": [
+      "界限突破-标准包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1039,
+      "title": "界甘宁",
+      "revisionId": 35672,
+      "revisionTimestamp": "2026-01-08T09:28:30Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E7%94%98%E5%AE%81",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35672"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1041",
+    "name": "杜预",
+    "packs": [
+      "始计篇-智包"
+    ],
+    "nationalPacks": [
+      "SP"
+    ],
+    "factions": [
+      "群（晋）"
+    ],
+    "modes": [
+      "身份",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1041,
+      "title": "杜预",
+      "revisionId": 38632,
+      "revisionTimestamp": "2026-06-05T03:08:56Z",
+      "url": "https://wiki.biligame.com/msgs/%E6%9D%9C%E9%A2%84",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=38632"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1058",
+    "name": "典韦",
+    "packs": [
+      "神话再临-火包"
+    ],
+    "nationalPacks": [
+      "国战标准"
+    ],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战",
+      "1V1"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1058,
+      "title": "典韦",
+      "revisionId": 41720,
+      "revisionTimestamp": "2026-12-21T04:39:13Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%85%B8%E9%9F%A6",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41720"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1065",
+    "name": "界典韦",
+    "packs": [
+      "界限突破-火包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1065,
+      "title": "界典韦",
+      "revisionId": 35226,
+      "revisionTimestamp": "2025-12-18T03:21:10Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%85%B8%E9%9F%A6",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35226"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1070",
+    "name": "甘夫人",
+    "packs": [
+      "SP武将组14"
+    ],
+    "nationalPacks": [
+      "国战标准"
+    ],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1070,
+      "title": "甘夫人",
+      "revisionId": 40984,
+      "revisionTimestamp": "2026-11-03T08:22:41Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%94%98%E5%A4%AB%E4%BA%BA",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=40984"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1071",
+    "name": "步骘",
+    "packs": [
+      "SP武将组5"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1071,
+      "title": "步骘",
+      "revisionId": 32065,
+      "revisionTimestamp": "2025-07-23T09:10:54Z",
+      "url": "https://wiki.biligame.com/msgs/%E6%AD%A5%E9%AA%98",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=32065"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1076",
+    "name": "陈登",
+    "packs": [
+      "SP武将组10"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "王者之战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1076,
+      "title": "陈登",
+      "revisionId": 27004,
+      "revisionTimestamp": "2024-04-15T13:31:30Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%99%88%E7%99%BB",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=27004"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1096",
+    "name": "蔡贞姬",
+    "packs": [
+      "始计篇-仁包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1096,
+      "title": "蔡贞姬",
+      "revisionId": 35793,
+      "revisionTimestamp": "2026-01-10T08:23:13Z",
+      "url": "https://wiki.biligame.com/msgs/%E8%94%A1%E8%B4%9E%E5%A7%AC",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35793"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1107",
+    "name": "界卧龙诸葛",
+    "packs": [
+      "界限突破-火包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1107,
+      "title": "界卧龙诸葛",
+      "revisionId": 33806,
+      "revisionTimestamp": "2025-10-24T00:57:23Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%8D%A7%E9%BE%99%E8%AF%B8%E8%91%9B",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=33806"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1118",
+    "name": "界祝融",
+    "packs": [
+      "界限突破-林包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "1V1"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1118,
+      "title": "界祝融",
+      "revisionId": 35238,
+      "revisionTimestamp": "2025-12-19T08:30:10Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E7%A5%9D%E8%9E%8D",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35238"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1124",
+    "name": "花鬘",
+    "packs": [
+      "始计篇-勇包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1124,
+      "title": "花鬘",
+      "revisionId": 35761,
+      "revisionTimestamp": "2026-01-10T06:31:34Z",
+      "url": "https://wiki.biligame.com/msgs/%E8%8A%B1%E9%AC%98",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35761"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1165",
+    "name": "公孙康",
+    "packs": [
+      "SP武将组10"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1165,
+      "title": "公孙康",
+      "revisionId": 41459,
+      "revisionTimestamp": "2026-12-21T03:57:51Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%85%AC%E5%AD%99%E5%BA%B7",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41459"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1178",
+    "name": "界司马懿",
+    "packs": [
+      "界限突破-标准包"
+    ],
+    "nationalPacks": [
+      "国战标准"
+    ],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1178,
+      "title": "界司马懿",
+      "revisionId": 34826,
+      "revisionTimestamp": "2025-12-05T14:25:26Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%8F%B8%E9%A9%AC%E6%87%BF",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=34826"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1217",
+    "name": "界袁术",
+    "packs": [
+      "界限突破-标准包"
+    ],
+    "nationalPacks": [
+      "君临天下-权包"
+    ],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1217,
+      "title": "界袁术",
+      "revisionId": 39152,
+      "revisionTimestamp": "2026-06-18T09:04:40Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E8%A2%81%E6%9C%AF",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=39152"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:12401",
+    "name": "界朱治",
+    "packs": [
+      "界一将成名-2015"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 12401,
+      "title": "界朱治",
+      "revisionId": 41363,
+      "revisionTimestamp": "2026-12-18T11:54:18Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E6%9C%B1%E6%B2%BB",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41363"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:12409",
+    "name": "界吴懿",
+    "packs": [
+      "界一将成名-2014"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 12409,
+      "title": "界吴懿",
+      "revisionId": 35968,
+      "revisionTimestamp": "2026-01-17T05:25:41Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%90%B4%E6%87%BF",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35968"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:12510",
+    "name": "界朱桓",
+    "packs": [
+      "界一将成名-2014"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 12510,
+      "title": "界朱桓",
+      "revisionId": 35514,
+      "revisionTimestamp": "2026-01-01T06:29:37Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E6%9C%B1%E6%A1%93",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35514"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1298",
+    "name": "纪灵",
+    "packs": [],
+    "nationalPacks": [
+      "国战标准"
+    ],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1298,
+      "title": "纪灵",
+      "revisionId": 27027,
+      "revisionTimestamp": "2024-04-15T13:36:34Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%BA%AA%E7%81%B5",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=27027"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:13007",
+    "name": "高望",
+    "packs": [
+      "常侍牌"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 13007,
+      "title": "高望",
+      "revisionId": 43489,
+      "revisionTimestamp": "2026-12-25T09:33:12Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%AB%98%E6%9C%9B",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43489"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:13021",
+    "name": "郭胜",
+    "packs": [
+      "常侍牌"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 13021,
+      "title": "郭胜",
+      "revisionId": 30214,
+      "revisionTimestamp": "2025-04-30T19:33:59Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%83%AD%E8%83%9C",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=30214"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:13025",
+    "name": "段珪",
+    "packs": [
+      "常侍牌"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 13025,
+      "title": "段珪",
+      "revisionId": 30213,
+      "revisionTimestamp": "2025-04-30T19:33:20Z",
+      "url": "https://wiki.biligame.com/msgs/%E6%AE%B5%E7%8F%AA",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=30213"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:13030",
+    "name": "韩悝",
+    "packs": [
+      "常侍牌"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 13030,
+      "title": "韩悝",
+      "revisionId": 30211,
+      "revisionTimestamp": "2025-04-30T19:31:24Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%9F%A9%E6%82%9D",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=30211"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:13041",
+    "name": "毕岚",
+    "packs": [
+      "常侍牌"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 13041,
+      "title": "毕岚",
+      "revisionId": 30209,
+      "revisionTimestamp": "2025-04-30T19:29:05Z",
+      "url": "https://wiki.biligame.com/msgs/%E6%AF%95%E5%B2%9A",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=30209"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:13045",
+    "name": "栗嵩",
+    "packs": [
+      "常侍牌"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 13045,
+      "title": "栗嵩",
+      "revisionId": 30212,
+      "revisionTimestamp": "2025-04-30T19:31:52Z",
+      "url": "https://wiki.biligame.com/msgs/%E6%A0%97%E5%B5%A9",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=30212"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1314",
+    "name": "孔融",
+    "packs": [
+      "始计篇-信包"
+    ],
+    "nationalPacks": [
+      "国战标准"
+    ],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1314,
+      "title": "孔融",
+      "revisionId": 41764,
+      "revisionTimestamp": "2026-12-21T05:10:50Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%AD%94%E8%9E%8D",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41764"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:13224",
+    "name": "郭女王",
+    "packs": [
+      "SP武将组13"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 13224,
+      "title": "郭女王",
+      "revisionId": 37545,
+      "revisionTimestamp": "2026-03-17T04:13:51Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%83%AD%E5%A5%B3%E7%8E%8B",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=37545"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1323",
+    "name": "界张角",
+    "packs": [
+      "界限突破-风包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "1V1"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1323,
+      "title": "界张角",
+      "revisionId": 35251,
+      "revisionTimestamp": "2025-12-19T11:59:28Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%BC%A0%E8%A7%92",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35251"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:13237",
+    "name": "界张嶷",
+    "packs": [
+      "界一将成名-2015"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 13237,
+      "title": "界张嶷",
+      "revisionId": 38562,
+      "revisionTimestamp": "2026-05-17T12:34:03Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%BC%A0%E5%B6%B7",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=38562"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:13374",
+    "name": "蒋济",
+    "packs": [
+      "SP武将组15"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 13374,
+      "title": "蒋济",
+      "revisionId": 38315,
+      "revisionTimestamp": "2026-05-08T06:12:10Z",
+      "url": "https://wiki.biligame.com/msgs/%E8%92%8B%E6%B5%8E",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=38315"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:13385",
+    "name": "来敏",
+    "packs": [
+      "SP武将组14"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 13385,
+      "title": "来敏",
+      "revisionId": 32844,
+      "revisionTimestamp": "2025-08-26T04:53:47Z",
+      "url": "https://wiki.biligame.com/msgs/%E6%9D%A5%E6%95%8F",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=32844"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:13417",
+    "name": "李遗",
+    "packs": [
+      "SP武将组13"
+    ],
+    "nationalPacks": [
+      "国战限时体验"
+    ],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 13417,
+      "title": "李遗",
+      "revisionId": 38598,
+      "revisionTimestamp": "2026-06-04T03:20:07Z",
+      "url": "https://wiki.biligame.com/msgs/%E6%9D%8E%E9%81%97",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=38598"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:13423",
+    "name": "鲍信",
+    "packs": [
+      "SP武将组14"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 13423,
+      "title": "鲍信",
+      "revisionId": 35182,
+      "revisionTimestamp": "2025-12-17T10:13:10Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%B2%8D%E4%BF%A1",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35182"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:13509",
+    "name": "陈珪",
+    "packs": [
+      "SP武将组14"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 13509,
+      "title": "陈珪",
+      "revisionId": 43465,
+      "revisionTimestamp": "2026-12-25T09:29:46Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%99%88%E7%8F%AA",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43465"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:13511",
+    "name": "胡班",
+    "packs": [
+      "SP武将组14"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 13511,
+      "title": "胡班",
+      "revisionId": 30878,
+      "revisionTimestamp": "2025-06-09T13:42:39Z",
+      "url": "https://wiki.biligame.com/msgs/%E8%83%A1%E7%8F%AD",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=30878"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1356",
+    "name": "沮授",
+    "packs": [
+      "一将成名-2014"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1356,
+      "title": "沮授",
+      "revisionId": 35314,
+      "revisionTimestamp": "2025-12-21T02:22:16Z",
+      "url": "https://wiki.biligame.com/msgs/%E6%B2%AE%E6%8E%88",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35314"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:13582",
+    "name": "霍峻",
+    "packs": [
+      "SP武将组14"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 13582,
+      "title": "霍峻",
+      "revisionId": 37579,
+      "revisionTimestamp": "2026-03-18T03:16:14Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%9C%8D%E5%B3%BB",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=37579"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1359",
+    "name": "大乔小乔",
+    "packs": [
+      "SP武将组3"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1359,
+      "title": "大乔小乔",
+      "revisionId": 41598,
+      "revisionTimestamp": "2026-12-21T04:24:29Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%A4%A7%E4%B9%94%E5%B0%8F%E4%B9%94",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41598"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1368",
+    "name": "界沮授",
+    "packs": [
+      "界一将成名-2014"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1368,
+      "title": "界沮授",
+      "revisionId": 43361,
+      "revisionTimestamp": "2026-12-25T08:26:48Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E6%B2%AE%E6%8E%88",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43361"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:13727",
+    "name": "曹髦",
+    "packs": [
+      "龙血玄黄"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 13727,
+      "title": "曹髦",
+      "revisionId": 43608,
+      "revisionTimestamp": "2026-12-26T09:35:49Z",
+      "url": "https://wiki.biligame.com/msgs/%E6%9B%B9%E9%AB%A6",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43608"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:13740",
+    "name": "李昭焦伯",
+    "packs": [
+      "龙血玄黄"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 13740,
+      "title": "李昭焦伯",
+      "revisionId": 35798,
+      "revisionTimestamp": "2026-01-10T08:27:26Z",
+      "url": "https://wiki.biligame.com/msgs/%E6%9D%8E%E6%98%AD%E7%84%A6%E4%BC%AF",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35798"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:13751",
+    "name": "成济",
+    "packs": [
+      "龙血玄黄"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 13751,
+      "title": "成济",
+      "revisionId": 34034,
+      "revisionTimestamp": "2025-10-31T08:21:24Z",
+      "url": "https://wiki.biligame.com/msgs/%E6%88%90%E6%B5%8E",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=34034"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1379",
+    "name": "大乔",
+    "packs": [
+      "标准包"
+    ],
+    "nationalPacks": [
+      "国战标准"
+    ],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1379,
+      "title": "大乔",
+      "revisionId": 41790,
+      "revisionTimestamp": "2026-12-21T05:17:24Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%A4%A7%E4%B9%94",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41790"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:14060",
+    "name": "贾充",
+    "packs": [
+      "龙血玄黄"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群（晋）"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 14060,
+      "title": "贾充",
+      "revisionId": 37525,
+      "revisionTimestamp": "2026-03-17T03:50:21Z",
+      "url": "https://wiki.biligame.com/msgs/%E8%B4%BE%E5%85%85",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=37525"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1414",
+    "name": "界孙策",
+    "packs": [
+      "界限突破-山包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1414,
+      "title": "界孙策",
+      "revisionId": 33899,
+      "revisionTimestamp": "2025-10-26T07:00:48Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%AD%99%E7%AD%96",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=33899"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1428",
+    "name": "界大乔",
+    "packs": [
+      "界限突破-标准包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1428,
+      "title": "界大乔",
+      "revisionId": 26653,
+      "revisionTimestamp": "2024-03-31T03:15:32Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%A4%A7%E4%B9%94",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=26653"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1433",
+    "name": "界小乔",
+    "packs": [
+      "界限突破-风包"
+    ],
+    "nationalPacks": [
+      "国战标准"
+    ],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份",
+      "国战",
+      "欢乐",
+      "1V1"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1433,
+      "title": "界小乔",
+      "revisionId": 40568,
+      "revisionTimestamp": "2026-09-23T06:40:08Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%B0%8F%E4%B9%94",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=40568"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1438",
+    "name": "界周瑜",
+    "packs": [
+      "界限突破-标准包"
+    ],
+    "nationalPacks": [
+      "国战标准"
+    ],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份",
+      "国战",
+      "1V1"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1438,
+      "title": "界周瑜",
+      "revisionId": 33881,
+      "revisionTimestamp": "2025-10-26T06:12:54Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%91%A8%E7%91%9C",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=33881"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:14643",
+    "name": "乐就",
+    "packs": [
+      "SP武将组15"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 14643,
+      "title": "乐就",
+      "revisionId": 41679,
+      "revisionTimestamp": "2026-12-21T04:31:49Z",
+      "url": "https://wiki.biligame.com/msgs/%E4%B9%90%E5%B0%B1",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41679"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1475",
+    "name": "界孟获",
+    "packs": [
+      "界限突破-林包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "1V1"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1475,
+      "title": "界孟获",
+      "revisionId": 35248,
+      "revisionTimestamp": "2025-12-19T08:39:03Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%AD%9F%E8%8E%B7",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35248"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1492",
+    "name": "界虞翻",
+    "packs": [
+      "界一将成名-2013"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1492,
+      "title": "界虞翻",
+      "revisionId": 28592,
+      "revisionTimestamp": "2024-10-08T05:14:16Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E8%99%9E%E7%BF%BB",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=28592"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1493",
+    "name": "简雍",
+    "packs": [
+      "一将成名-2013"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1493,
+      "title": "简雍",
+      "revisionId": 36569,
+      "revisionTimestamp": "2026-02-14T11:44:02Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%AE%80%E9%9B%8D",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36569"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1505",
+    "name": "界简雍",
+    "packs": [
+      "界一将成名-2013"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1505,
+      "title": "界简雍",
+      "revisionId": 37569,
+      "revisionTimestamp": "2026-03-17T06:15:43Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E7%AE%80%E9%9B%8D",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=37569"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1511",
+    "name": "公孙瓒",
+    "packs": [
+      "一将成名-2012"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1511,
+      "title": "公孙瓒",
+      "revisionId": 43559,
+      "revisionTimestamp": "2026-12-25T12:41:20Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%85%AC%E5%AD%99%E7%93%92",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43559"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:15202",
+    "name": "黄祖",
+    "packs": [],
+    "nationalPacks": [
+      "不臣篇-下"
+    ],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 15202,
+      "title": "黄祖",
+      "revisionId": 31871,
+      "revisionTimestamp": "2025-07-19T07:49:38Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%BB%84%E7%A5%96",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=31871"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1523",
+    "name": "界公孙瓒",
+    "packs": [
+      "界一将成名-2012"
+    ],
+    "nationalPacks": [
+      "SP"
+    ],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "1V1",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1523,
+      "title": "界公孙瓒",
+      "revisionId": 43555,
+      "revisionTimestamp": "2026-12-25T12:37:32Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%85%AC%E5%AD%99%E7%93%92",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43555"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:15311",
+    "name": "贾逵（忠佐）",
+    "packs": [
+      "废案武将"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 15311,
+      "title": "贾逵（忠佐）",
+      "revisionId": 32232,
+      "revisionTimestamp": "2025-07-30T03:09:25Z",
+      "url": "https://wiki.biligame.com/msgs/%E8%B4%BE%E9%80%B5%EF%BC%88%E5%BF%A0%E4%BD%90%EF%BC%89",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=32232"
+    },
+    "inclusion": "excluded",
+    "exclusionReasons": [
+      "废案武将"
+    ],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1536",
+    "name": "黄盖",
+    "packs": [
+      "标准包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1536,
+      "title": "黄盖",
+      "revisionId": 35810,
+      "revisionTimestamp": "2026-01-10T13:36:06Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%BB%84%E7%9B%96",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35810"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:15404",
+    "name": "曹洪（援护）",
+    "packs": [
+      "废案武将"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 15404,
+      "title": "曹洪（援护）",
+      "revisionId": 35801,
+      "revisionTimestamp": "2026-01-10T13:14:32Z",
+      "url": "https://wiki.biligame.com/msgs/%E6%9B%B9%E6%B4%AA%EF%BC%88%E6%8F%B4%E6%8A%A4%EF%BC%89",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35801"
+    },
+    "inclusion": "excluded",
+    "exclusionReasons": [
+      "废案武将"
+    ],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:15469",
+    "name": "鲍三娘（芳许）",
+    "packs": [
+      "废案武将"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 15469,
+      "title": "鲍三娘（芳许）",
+      "revisionId": 32727,
+      "revisionTimestamp": "2025-08-17T07:23:55Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%B2%8D%E4%B8%89%E5%A8%98%EF%BC%88%E8%8A%B3%E8%AE%B8%EF%BC%89",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=32727"
+    },
+    "inclusion": "excluded",
+    "exclusionReasons": [
+      "废案武将"
+    ],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1556",
+    "name": "界马岱",
+    "packs": [
+      "界一将成名-2012"
+    ],
+    "nationalPacks": [
+      "君临天下-势包"
+    ],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1556,
+      "title": "界马岱",
+      "revisionId": 35820,
+      "revisionTimestamp": "2026-01-10T14:11:40Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E9%A9%AC%E5%B2%B1",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35820"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1557",
+    "name": "界黄盖",
+    "packs": [
+      "界限突破-标准包"
+    ],
+    "nationalPacks": [
+      "国战标准"
+    ],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战",
+      "1V1"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1557,
+      "title": "界黄盖",
+      "revisionId": 39009,
+      "revisionTimestamp": "2026-06-11T13:54:22Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E9%BB%84%E7%9B%96",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=39009"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1577",
+    "name": "华雄",
+    "packs": [
+      "标准包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1577,
+      "title": "华雄",
+      "revisionId": 41783,
+      "revisionTimestamp": "2026-12-21T05:14:40Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%8D%8E%E9%9B%84",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41783"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:15809",
+    "name": "崔芙",
+    "packs": [
+      "袖里乾坤-武将组5"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 15809,
+      "title": "崔芙",
+      "revisionId": 43328,
+      "revisionTimestamp": "2026-12-25T08:16:11Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%B4%94%E8%8A%99",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43328"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1586",
+    "name": "界华雄",
+    "packs": [
+      "界限突破-标准包"
+    ],
+    "nationalPacks": [
+      "SP"
+    ],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战",
+      "1V1"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1586,
+      "title": "界华雄",
+      "revisionId": 38657,
+      "revisionTimestamp": "2026-06-05T09:47:05Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%8D%8E%E9%9B%84",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=38657"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1589",
+    "name": "陈震",
+    "packs": [
+      "始计篇-智包"
+    ],
+    "nationalPacks": [
+      "国战限时体验"
+    ],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1589,
+      "title": "陈震",
+      "revisionId": 36289,
+      "revisionTimestamp": "2026-01-30T13:18:07Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%99%88%E9%9C%87",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36289"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:15934",
+    "name": "礼卢毓",
+    "packs": [
+      "限时武将-君子六艺"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "排位"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 15934,
+      "title": "礼卢毓",
+      "revisionId": 36870,
+      "revisionTimestamp": "2026-02-22T14:39:25Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%A4%BC%E5%8D%A2%E6%AF%93",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36870"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:16002",
+    "name": "乐周瑜",
+    "packs": [
+      "限时武将-君子六艺"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "排位"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 16002,
+      "title": "乐周瑜",
+      "revisionId": 41678,
+      "revisionTimestamp": "2026-12-21T04:31:47Z",
+      "url": "https://wiki.biligame.com/msgs/%E4%B9%90%E5%91%A8%E7%91%9C",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41678"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:16029",
+    "name": "韩玄",
+    "packs": [
+      "未分组武将"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 16029,
+      "title": "韩玄",
+      "revisionId": 40840,
+      "revisionTimestamp": "2026-10-23T09:07:07Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%9F%A9%E7%8E%84",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=40840"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:16035",
+    "name": "骥张辽",
+    "packs": [
+      "袖里乾坤-千里之骥"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 16035,
+      "title": "骥张辽",
+      "revisionId": 38266,
+      "revisionTimestamp": "2026-05-05T06:04:08Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%AA%A5%E5%BC%A0%E8%BE%BD",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=38266"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:16043",
+    "name": "骥李典",
+    "packs": [
+      "袖里乾坤-千里之骥"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 16043,
+      "title": "骥李典",
+      "revisionId": 38196,
+      "revisionTimestamp": "2026-04-27T12:32:41Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%AA%A5%E6%9D%8E%E5%85%B8",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=38196"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:16049",
+    "name": "骥乐进",
+    "packs": [
+      "袖里乾坤-千里之骥"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 16049,
+      "title": "骥乐进",
+      "revisionId": 38195,
+      "revisionTimestamp": "2026-04-27T12:32:25Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%AA%A5%E4%B9%90%E8%BF%9B",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=38195"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1613",
+    "name": "界孙尚香",
+    "packs": [
+      "界限突破-标准包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1613,
+      "title": "界孙尚香",
+      "revisionId": 33753,
+      "revisionTimestamp": "2025-10-21T03:42:21Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%AD%99%E5%B0%9A%E9%A6%99",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=33753"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:16155",
+    "name": "集蜜袁术",
+    "packs": [
+      "限时武将-未分组"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 16155,
+      "title": "集蜜袁术",
+      "revisionId": 36229,
+      "revisionTimestamp": "2026-01-26T06:33:34Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%9B%86%E8%9C%9C%E8%A2%81%E6%9C%AF",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36229"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:16173",
+    "name": "佳人子丹",
+    "packs": [
+      "守卫剑阁（英魂）"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "守卫剑阁（已下线）"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 16173,
+      "title": "佳人子丹",
+      "revisionId": 41454,
+      "revisionTimestamp": "2026-12-21T03:57:14Z",
+      "url": "https://wiki.biligame.com/msgs/%E4%BD%B3%E4%BA%BA%E5%AD%90%E4%B8%B9",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41454"
+    },
+    "inclusion": "excluded",
+    "exclusionReasons": [
+      "守卫剑阁（英魂）"
+    ],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:16181",
+    "name": "绝尘妙才",
+    "packs": [
+      "守卫剑阁（英魂）"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "守卫剑阁（已下线）"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 16181,
+      "title": "绝尘妙才",
+      "revisionId": 36145,
+      "revisionTimestamp": "2026-01-23T04:48:14Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%BB%9D%E5%B0%98%E5%A6%99%E6%89%8D",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36145"
+    },
+    "inclusion": "excluded",
+    "exclusionReasons": [
+      "守卫剑阁（英魂）"
+    ],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:16186",
+    "name": "断狱仲达",
+    "packs": [
+      "守卫剑阁（英魂）"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "守卫剑阁（已下线）"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 16186,
+      "title": "断狱仲达",
+      "revisionId": 36142,
+      "revisionTimestamp": "2026-01-23T04:47:58Z",
+      "url": "https://wiki.biligame.com/msgs/%E6%96%AD%E7%8B%B1%E4%BB%B2%E8%BE%BE",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36142"
+    },
+    "inclusion": "excluded",
+    "exclusionReasons": [
+      "守卫剑阁（英魂）"
+    ],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:16195",
+    "name": "烈帝玄德",
+    "packs": [
+      "守卫剑阁（英魂）"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "守卫剑阁（已下线）"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 16195,
+      "title": "烈帝玄德",
+      "revisionId": 36144,
+      "revisionTimestamp": "2026-01-23T04:48:07Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%83%88%E5%B8%9D%E7%8E%84%E5%BE%B7",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36144"
+    },
+    "inclusion": "excluded",
+    "exclusionReasons": [
+      "守卫剑阁（英魂）"
+    ],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1620",
+    "name": "董昭",
+    "packs": [],
+    "nationalPacks": [
+      "不臣篇-上"
+    ],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1620,
+      "title": "董昭",
+      "revisionId": 29399,
+      "revisionTimestamp": "2025-01-08T06:36:50Z",
+      "url": "https://wiki.biligame.com/msgs/%E8%91%A3%E6%98%AD",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=29399"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:16203",
+    "name": "工神月英",
+    "packs": [
+      "守卫剑阁（英魂）"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "守卫剑阁（已下线）"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 16203,
+      "title": "工神月英",
+      "revisionId": 41638,
+      "revisionTimestamp": "2026-12-21T04:24:42Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%B7%A5%E7%A5%9E%E6%9C%88%E8%8B%B1",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41638"
+    },
+    "inclusion": "excluded",
+    "exclusionReasons": [
+      "守卫剑阁（英魂）"
+    ],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:16241",
+    "name": "缚地狴犴",
+    "packs": [
+      "守卫剑阁（器械）"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "守卫剑阁（已下线）"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 16241,
+      "title": "缚地狴犴",
+      "revisionId": 36261,
+      "revisionTimestamp": "2026-01-27T04:57:18Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%BC%9A%E5%9C%B0%E7%8B%B4%E7%8A%B4",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36261"
+    },
+    "inclusion": "excluded",
+    "exclusionReasons": [
+      "守卫剑阁（器械）"
+    ],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1625",
+    "name": "费祎",
+    "packs": [
+      "始计篇-智包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1625,
+      "title": "费祎",
+      "revisionId": 33576,
+      "revisionTimestamp": "2025-10-14T01:03:53Z",
+      "url": "https://wiki.biligame.com/msgs/%E8%B4%B9%E7%A5%8E",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=33576"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:16254",
+    "name": "炽羽朱雀",
+    "packs": [
+      "守卫剑阁（器械）"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "守卫剑阁（已下线）"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 16254,
+      "title": "炽羽朱雀",
+      "revisionId": 36268,
+      "revisionTimestamp": "2026-01-27T05:05:12Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%82%BD%E7%BE%BD%E6%9C%B1%E9%9B%80",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36268"
+    },
+    "inclusion": "excluded",
+    "exclusionReasons": [
+      "守卫剑阁（器械）"
+    ],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:16270",
+    "name": "裂石睚眦",
+    "packs": [
+      "守卫剑阁（器械）"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "守卫剑阁（已下线）"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 16270,
+      "title": "裂石睚眦",
+      "revisionId": 36317,
+      "revisionTimestamp": "2026-01-30T16:25:28Z",
+      "url": "https://wiki.biligame.com/msgs/%E8%A3%82%E7%9F%B3%E7%9D%9A%E7%9C%A6",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36317"
+    },
+    "inclusion": "excluded",
+    "exclusionReasons": [
+      "守卫剑阁（器械）"
+    ],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:16277",
+    "name": "机雷白虎",
+    "packs": [
+      "守卫剑阁（器械）"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "守卫剑阁（已下线）"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 16277,
+      "title": "机雷白虎",
+      "revisionId": 36326,
+      "revisionTimestamp": "2026-01-31T07:13:58Z",
+      "url": "https://wiki.biligame.com/msgs/%E6%9C%BA%E9%9B%B7%E7%99%BD%E8%99%8E",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36326"
+    },
+    "inclusion": "excluded",
+    "exclusionReasons": [
+      "守卫剑阁（器械）"
+    ],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:16282",
+    "name": "灵甲玄武",
+    "packs": [
+      "守卫剑阁（器械）"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "守卫剑阁（已下线）"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 16282,
+      "title": "灵甲玄武",
+      "revisionId": 36332,
+      "revisionTimestamp": "2026-01-31T11:40:04Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%81%B5%E7%94%B2%E7%8E%84%E6%AD%A6",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36332"
+    },
+    "inclusion": "excluded",
+    "exclusionReasons": [
+      "守卫剑阁（器械）"
+    ],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:16298",
+    "name": "魑",
+    "packs": [
+      "驱鬼逐邪"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "驱鬼逐邪"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 16298,
+      "title": "魑",
+      "revisionId": 36388,
+      "revisionTimestamp": "2026-02-03T04:01:55Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%AD%91",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36388"
+    },
+    "inclusion": "excluded",
+    "exclusionReasons": [
+      "驱鬼逐邪"
+    ],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:16311",
+    "name": "魉",
+    "packs": [
+      "驱鬼逐邪"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "驱鬼逐邪"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 16311,
+      "title": "魉",
+      "revisionId": 36390,
+      "revisionTimestamp": "2026-02-03T04:02:25Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%AD%89",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36390"
+    },
+    "inclusion": "excluded",
+    "exclusionReasons": [
+      "驱鬼逐邪"
+    ],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:16328",
+    "name": "白无常",
+    "packs": [
+      "驱鬼逐邪"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "驱鬼逐邪"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 16328,
+      "title": "白无常",
+      "revisionId": 36403,
+      "revisionTimestamp": "2026-02-03T09:05:16Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%99%BD%E6%97%A0%E5%B8%B8",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36403"
+    },
+    "inclusion": "excluded",
+    "exclusionReasons": [
+      "驱鬼逐邪"
+    ],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:16332",
+    "name": "黑无常",
+    "packs": [
+      "驱鬼逐邪"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "驱鬼逐邪"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 16332,
+      "title": "黑无常",
+      "revisionId": 36407,
+      "revisionTimestamp": "2026-02-04T04:55:02Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%BB%91%E6%97%A0%E5%B8%B8",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36407"
+    },
+    "inclusion": "excluded",
+    "exclusionReasons": [
+      "驱鬼逐邪"
+    ],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:16391",
+    "name": "姜维（守卫剑阁2026）（烬略）",
+    "packs": [
+      "守卫剑阁2026（蜀）"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "守卫剑阁2026"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 16391,
+      "title": "姜维（守卫剑阁2026）（烬略）",
+      "revisionId": 41606,
+      "revisionTimestamp": "2026-12-21T04:24:37Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%A7%9C%E7%BB%B4%EF%BC%88%E5%AE%88%E5%8D%AB%E5%89%91%E9%98%812026%EF%BC%89%EF%BC%88%E7%83%AC%E7%95%A5%EF%BC%89",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41606"
+    },
+    "inclusion": "excluded",
+    "exclusionReasons": [
+      "守卫剑阁2026（蜀）"
+    ],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:16393",
+    "name": "姜维（守卫剑阁2026）（夙志）",
+    "packs": [
+      "守卫剑阁2026（蜀）"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "守卫剑阁2026"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 16393,
+      "title": "姜维（守卫剑阁2026）（夙志）",
+      "revisionId": 41601,
+      "revisionTimestamp": "2026-12-21T04:24:37Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%A7%9C%E7%BB%B4%EF%BC%88%E5%AE%88%E5%8D%AB%E5%89%91%E9%98%812026%EF%BC%89%EF%BC%88%E5%A4%99%E5%BF%97%EF%BC%89",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41601"
+    },
+    "inclusion": "excluded",
+    "exclusionReasons": [
+      "守卫剑阁2026（蜀）"
+    ],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1640",
+    "name": "蒋琬费祎",
+    "packs": [],
+    "nationalPacks": [
+      "君临天下-阵包"
+    ],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1640,
+      "title": "蒋琬费祎",
+      "revisionId": 27146,
+      "revisionTimestamp": "2024-04-15T14:08:07Z",
+      "url": "https://wiki.biligame.com/msgs/%E8%92%8B%E7%90%AC%E8%B4%B9%E7%A5%8E",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=27146"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:16400",
+    "name": "姜维（守卫剑阁2026）（覆策）",
+    "packs": [
+      "守卫剑阁2026（蜀）"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "守卫剑阁2026"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 16400,
+      "title": "姜维（守卫剑阁2026）（覆策）",
+      "revisionId": 41602,
+      "revisionTimestamp": "2026-12-21T04:24:37Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%A7%9C%E7%BB%B4%EF%BC%88%E5%AE%88%E5%8D%AB%E5%89%91%E9%98%812026%EF%BC%89%EF%BC%88%E8%A6%86%E7%AD%96%EF%BC%89",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41602"
+    },
+    "inclusion": "excluded",
+    "exclusionReasons": [
+      "守卫剑阁2026（蜀）"
+    ],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:16406",
+    "name": "姜维（守卫剑阁2026）（焚魂）",
+    "packs": [
+      "守卫剑阁2026（蜀）"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "守卫剑阁2026"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 16406,
+      "title": "姜维（守卫剑阁2026）（焚魂）",
+      "revisionId": 41605,
+      "revisionTimestamp": "2026-12-21T04:24:37Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%A7%9C%E7%BB%B4%EF%BC%88%E5%AE%88%E5%8D%AB%E5%89%91%E9%98%812026%EF%BC%89%EF%BC%88%E7%84%9A%E9%AD%82%EF%BC%89",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41605"
+    },
+    "inclusion": "excluded",
+    "exclusionReasons": [
+      "守卫剑阁2026（蜀）"
+    ],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1641",
+    "name": "法正",
+    "packs": [
+      "一将成名-2011"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1641,
+      "title": "法正",
+      "revisionId": 21042,
+      "revisionTimestamp": "2023-01-18T14:03:14Z",
+      "url": "https://wiki.biligame.com/msgs/%E6%B3%95%E6%AD%A3",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=21042"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1642",
+    "name": "曹真",
+    "packs": [
+      "一将成名-2014"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1642,
+      "title": "曹真",
+      "revisionId": 26191,
+      "revisionTimestamp": "2024-02-24T10:32:31Z",
+      "url": "https://wiki.biligame.com/msgs/%E6%9B%B9%E7%9C%9F",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=26191"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:16421",
+    "name": "胡渊（守卫剑阁2026）（奋进）",
+    "packs": [
+      "守卫剑阁2026（魏）"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "守卫剑阁（2026）"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 16421,
+      "title": "胡渊（守卫剑阁2026）（奋进）",
+      "revisionId": 36738,
+      "revisionTimestamp": "2026-02-18T11:01:19Z",
+      "url": "https://wiki.biligame.com/msgs/%E8%83%A1%E6%B8%8A%EF%BC%88%E5%AE%88%E5%8D%AB%E5%89%91%E9%98%812026%EF%BC%89%EF%BC%88%E5%A5%8B%E8%BF%9B%EF%BC%89",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36738"
+    },
+    "inclusion": "excluded",
+    "exclusionReasons": [
+      "守卫剑阁2026（魏）"
+    ],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:16423",
+    "name": "胡烈（守卫剑阁2026）（奋进）",
+    "packs": [
+      "守卫剑阁2026（魏）"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "守卫剑阁（2026）"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 16423,
+      "title": "胡烈（守卫剑阁2026）（奋进）",
+      "revisionId": 36740,
+      "revisionTimestamp": "2026-02-18T11:01:35Z",
+      "url": "https://wiki.biligame.com/msgs/%E8%83%A1%E7%83%88%EF%BC%88%E5%AE%88%E5%8D%AB%E5%89%91%E9%98%812026%EF%BC%89%EF%BC%88%E5%A5%8B%E8%BF%9B%EF%BC%89",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36740"
+    },
+    "inclusion": "excluded",
+    "exclusionReasons": [
+      "守卫剑阁2026（魏）"
+    ],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:16428",
+    "name": "赤兔",
+    "packs": [
+      "限时武将-未分组"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 16428,
+      "title": "赤兔",
+      "revisionId": 38202,
+      "revisionTimestamp": "2026-04-27T12:39:31Z",
+      "url": "https://wiki.biligame.com/msgs/%E8%B5%A4%E5%85%94",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=38202"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:16433",
+    "name": "的卢",
+    "packs": [
+      "限时武将-未分组"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "排位"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 16433,
+      "title": "的卢",
+      "revisionId": 38200,
+      "revisionTimestamp": "2026-04-27T12:39:04Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%9A%84%E5%8D%A2",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=38200"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:16438",
+    "name": "绝影",
+    "packs": [
+      "限时武将-未分组"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 16438,
+      "title": "绝影",
+      "revisionId": 38201,
+      "revisionTimestamp": "2026-04-27T12:39:20Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%BB%9D%E5%BD%B1",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=38201"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:16459",
+    "name": "胡渊（守卫剑阁2026）（进讨）",
+    "packs": [
+      "守卫剑阁2026（魏）"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "守卫剑阁（2026）"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 16459,
+      "title": "胡渊（守卫剑阁2026）（进讨）",
+      "revisionId": 36739,
+      "revisionTimestamp": "2026-02-18T11:01:21Z",
+      "url": "https://wiki.biligame.com/msgs/%E8%83%A1%E6%B8%8A%EF%BC%88%E5%AE%88%E5%8D%AB%E5%89%91%E9%98%812026%EF%BC%89%EF%BC%88%E8%BF%9B%E8%AE%A8%EF%BC%89",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36739"
+    },
+    "inclusion": "excluded",
+    "exclusionReasons": [
+      "守卫剑阁2026（魏）"
+    ],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:16464",
+    "name": "胡烈（守卫剑阁2026）（进讨）",
+    "packs": [
+      "守卫剑阁2026（魏）"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "守卫剑阁（2026）"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 16464,
+      "title": "胡烈（守卫剑阁2026）（进讨）",
+      "revisionId": 36741,
+      "revisionTimestamp": "2026-02-18T11:01:57Z",
+      "url": "https://wiki.biligame.com/msgs/%E8%83%A1%E7%83%88%EF%BC%88%E5%AE%88%E5%8D%AB%E5%89%91%E9%98%812026%EF%BC%89%EF%BC%88%E8%BF%9B%E8%AE%A8%EF%BC%89",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36741"
+    },
+    "inclusion": "excluded",
+    "exclusionReasons": [
+      "守卫剑阁2026（魏）"
+    ],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:16469",
+    "name": "胡渊（守卫剑阁2026）（锋势）",
+    "packs": [
+      "守卫剑阁2026（魏）"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "守卫剑阁（2026）"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 16469,
+      "title": "胡渊（守卫剑阁2026）（锋势）",
+      "revisionId": 36748,
+      "revisionTimestamp": "2026-02-18T11:15:32Z",
+      "url": "https://wiki.biligame.com/msgs/%E8%83%A1%E6%B8%8A%EF%BC%88%E5%AE%88%E5%8D%AB%E5%89%91%E9%98%812026%EF%BC%89%EF%BC%88%E9%94%8B%E5%8A%BF%EF%BC%89",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36748"
+    },
+    "inclusion": "excluded",
+    "exclusionReasons": [
+      "守卫剑阁2026（魏）"
+    ],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:16474",
+    "name": "胡烈（守卫剑阁2026）（锋势）",
+    "packs": [
+      "守卫剑阁2026（魏）"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "守卫剑阁（2026）"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 16474,
+      "title": "胡烈（守卫剑阁2026）（锋势）",
+      "revisionId": 36755,
+      "revisionTimestamp": "2026-02-18T13:37:02Z",
+      "url": "https://wiki.biligame.com/msgs/%E8%83%A1%E7%83%88%EF%BC%88%E5%AE%88%E5%8D%AB%E5%89%91%E9%98%812026%EF%BC%89%EF%BC%88%E9%94%8B%E5%8A%BF%EF%BC%89",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36755"
+    },
+    "inclusion": "excluded",
+    "exclusionReasons": [
+      "守卫剑阁2026（魏）"
+    ],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:16481",
+    "name": "胡渊（守卫剑阁2026）（怒斩）",
+    "packs": [
+      "守卫剑阁2026（魏）"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "守卫剑阁（2026）"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 16481,
+      "title": "胡渊（守卫剑阁2026）（怒斩）",
+      "revisionId": 36765,
+      "revisionTimestamp": "2026-02-18T15:21:45Z",
+      "url": "https://wiki.biligame.com/msgs/%E8%83%A1%E6%B8%8A%EF%BC%88%E5%AE%88%E5%8D%AB%E5%89%91%E9%98%812026%EF%BC%89%EF%BC%88%E6%80%92%E6%96%A9%EF%BC%89",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36765"
+    },
+    "inclusion": "excluded",
+    "exclusionReasons": [
+      "守卫剑阁2026（魏）"
+    ],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:16487",
+    "name": "胡烈（守卫剑阁2026）（规诫）",
+    "packs": [
+      "守卫剑阁2026（魏）"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "守卫剑阁（2026）"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 16487,
+      "title": "胡烈（守卫剑阁2026）（规诫）",
+      "revisionId": 36774,
+      "revisionTimestamp": "2026-02-18T15:42:39Z",
+      "url": "https://wiki.biligame.com/msgs/%E8%83%A1%E7%83%88%EF%BC%88%E5%AE%88%E5%8D%AB%E5%89%91%E9%98%812026%EF%BC%89%EF%BC%88%E8%A7%84%E8%AF%AB%EF%BC%89",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36774"
+    },
+    "inclusion": "excluded",
+    "exclusionReasons": [
+      "守卫剑阁2026（魏）"
+    ],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1659",
+    "name": "界法正",
+    "packs": [
+      "界一将成名-2011"
+    ],
+    "nationalPacks": [
+      "君临天下-权包"
+    ],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1659,
+      "title": "界法正",
+      "revisionId": 22192,
+      "revisionTimestamp": "2023-04-04T09:25:55Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E6%B3%95%E6%AD%A3",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=22192"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:16631",
+    "name": "彻里吉",
+    "packs": [
+      "袖里乾坤-未分组"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 16631,
+      "title": "彻里吉",
+      "revisionId": 40237,
+      "revisionTimestamp": "2026-08-27T15:36:54Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%BD%BB%E9%87%8C%E5%90%89",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=40237"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:16639",
+    "name": "劫煞星",
+    "packs": [
+      "武将试炼专属"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 16639,
+      "title": "劫煞星",
+      "revisionId": 41492,
+      "revisionTimestamp": "2026-12-21T04:02:48Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%8A%AB%E7%85%9E%E6%98%9F",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41492"
+    },
+    "inclusion": "excluded",
+    "exclusionReasons": [
+      "武将试炼专属"
+    ],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1669",
+    "name": "界曹真",
+    "packs": [
+      "界一将成名-2014"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1669,
+      "title": "界曹真",
+      "revisionId": 39390,
+      "revisionTimestamp": "2026-07-02T16:38:41Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E6%9B%B9%E7%9C%9F",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=39390"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:16791",
+    "name": "界周妃",
+    "packs": [
+      "界限突破-雷包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 16791,
+      "title": "界周妃",
+      "revisionId": 40701,
+      "revisionTimestamp": "2026-09-30T17:28:02Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%91%A8%E5%A6%83",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=40701"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:16920",
+    "name": "崔琰毛玠",
+    "packs": [
+      "未分组武将"
+    ],
+    "nationalPacks": [
+      "君临天下-权包"
+    ],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 16920,
+      "title": "崔琰毛玠",
+      "revisionId": 41771,
+      "revisionTimestamp": "2026-12-21T05:12:22Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%B4%94%E7%90%B0%E6%AF%9B%E7%8E%A0",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41771"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:16945",
+    "name": "界严颜",
+    "packs": [
+      "界限突破-阴包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群",
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 16945,
+      "title": "界严颜",
+      "revisionId": 40985,
+      "revisionTimestamp": "2026-11-03T08:24:52Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E4%B8%A5%E9%A2%9C",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=40985"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:16988",
+    "name": "寒渊水羌",
+    "packs": [
+      "摸金模式专属"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "无"
+    ],
+    "modes": [
+      "摸金模式"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 16988,
+      "title": "寒渊水羌",
+      "revisionId": 41629,
+      "revisionTimestamp": "2026-12-21T04:24:41Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%AF%92%E6%B8%8A%E6%B0%B4%E7%BE%8C",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41629"
+    },
+    "inclusion": "excluded",
+    "exclusionReasons": [
+      "摸金模式专属"
+    ],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:17010",
+    "name": "地咒巫祭",
+    "packs": [
+      "摸金模式专属"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "无"
+    ],
+    "modes": [
+      "摸金模式"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 17010,
+      "title": "地咒巫祭",
+      "revisionId": 41587,
+      "revisionTimestamp": "2026-12-21T04:19:20Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%9C%B0%E5%92%92%E5%B7%AB%E7%A5%AD",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41587"
+    },
+    "inclusion": "excluded",
+    "exclusionReasons": [
+      "摸金模式专属"
+    ],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:17025",
+    "name": "界王基",
+    "packs": [
+      "界限突破-阴包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 17025,
+      "title": "界王基",
+      "revisionId": 40396,
+      "revisionTimestamp": "2026-08-29T09:34:16Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E7%8E%8B%E5%9F%BA",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=40396"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1705",
+    "name": "李傕郭汜",
+    "packs": [],
+    "nationalPacks": [
+      "君临天下-变包"
+    ],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1705,
+      "title": "李傕郭汜",
+      "revisionId": 27134,
+      "revisionTimestamp": "2024-04-15T14:00:52Z",
+      "url": "https://wiki.biligame.com/msgs/%E6%9D%8E%E5%82%95%E9%83%AD%E6%B1%9C",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=27134"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:17058",
+    "name": "丁姝",
+    "packs": [
+      "未分组武将"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 17058,
+      "title": "丁姝",
+      "revisionId": 41677,
+      "revisionTimestamp": "2026-12-21T04:31:43Z",
+      "url": "https://wiki.biligame.com/msgs/%E4%B8%81%E5%A7%9D",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41677"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:17307",
+    "name": "关羽兔",
+    "packs": [
+      "限时武将-那年那兔联动"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 17307,
+      "title": "关羽兔",
+      "revisionId": 41683,
+      "revisionTimestamp": "2026-12-21T04:32:32Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%85%B3%E7%BE%BD%E5%85%94",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41683"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:17325",
+    "name": "君曹操",
+    "packs": [],
+    "nationalPacks": [
+      "君临天下-手杀君主包"
+    ],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 17325,
+      "title": "君曹操",
+      "revisionId": 40521,
+      "revisionTimestamp": "2026-09-22T12:34:12Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%90%9B%E6%9B%B9%E6%93%8D",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=40521"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:17337",
+    "name": "君刘备",
+    "packs": [],
+    "nationalPacks": [
+      "君临天下-手杀君主包"
+    ],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 17337,
+      "title": "君刘备",
+      "revisionId": 40522,
+      "revisionTimestamp": "2026-09-22T12:34:45Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%90%9B%E5%88%98%E5%A4%87",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=40522"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:17341",
+    "name": "君孙权",
+    "packs": [],
+    "nationalPacks": [
+      "君临天下-手杀君主包"
+    ],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 17341,
+      "title": "君孙权",
+      "revisionId": 40523,
+      "revisionTimestamp": "2026-09-22T12:35:07Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%90%9B%E5%AD%99%E6%9D%83",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=40523"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:17350",
+    "name": "君袁绍",
+    "packs": [],
+    "nationalPacks": [
+      "君临天下-手杀君主包"
+    ],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 17350,
+      "title": "君袁绍",
+      "revisionId": 40524,
+      "revisionTimestamp": "2026-09-22T12:35:34Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%90%9B%E8%A2%81%E7%BB%8D",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=40524"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:17406",
+    "name": "曹冲博学",
+    "packs": [
+      "限时武将-五三联动"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 17406,
+      "title": "曹冲博学",
+      "revisionId": 40342,
+      "revisionTimestamp": "2026-08-28T15:01:09Z",
+      "url": "https://wiki.biligame.com/msgs/%E6%9B%B9%E5%86%B2%E5%8D%9A%E5%AD%A6",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=40342"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:17467",
+    "name": "君曹丕",
+    "packs": [],
+    "nationalPacks": [
+      "君临天下-手杀君主包"
+    ],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 17467,
+      "title": "君曹丕",
+      "revisionId": 40596,
+      "revisionTimestamp": "2026-09-23T13:40:44Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%90%9B%E6%9B%B9%E4%B8%95",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=40596"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:17469",
+    "name": "君刘禅",
+    "packs": [],
+    "nationalPacks": [
+      "君临天下-手杀君主包"
+    ],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 17469,
+      "title": "君刘禅",
+      "revisionId": 40624,
+      "revisionTimestamp": "2026-09-24T15:20:39Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%90%9B%E5%88%98%E7%A6%85",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=40624"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:17471",
+    "name": "君孙策",
+    "packs": [],
+    "nationalPacks": [
+      "君临天下-手杀君主包"
+    ],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 17471,
+      "title": "君孙策",
+      "revisionId": 40660,
+      "revisionTimestamp": "2026-09-27T08:55:00Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%90%9B%E5%AD%99%E7%AD%96",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=40660"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:17473",
+    "name": "君董卓",
+    "packs": [],
+    "nationalPacks": [
+      "君临天下-手杀君主包"
+    ],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 17473,
+      "title": "君董卓",
+      "revisionId": 40640,
+      "revisionTimestamp": "2026-09-27T03:43:41Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%90%9B%E8%91%A3%E5%8D%93",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=40640"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:17487",
+    "name": "邴原",
+    "packs": [
+      "未分组武将"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 17487,
+      "title": "邴原",
+      "revisionId": 40673,
+      "revisionTimestamp": "2026-09-30T09:06:56Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%82%B4%E5%8E%9F",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=40673"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:17491",
+    "name": "界诸葛瞻",
+    "packs": [
+      "界限突破-雷包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 17491,
+      "title": "界诸葛瞻",
+      "revisionId": 43492,
+      "revisionTimestamp": "2026-12-25T09:33:50Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E8%AF%B8%E8%91%9B%E7%9E%BB",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43492"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1750",
+    "name": "姜维",
+    "packs": [
+      "神话再临-山包"
+    ],
+    "nationalPacks": [
+      "君临天下-阵包"
+    ],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战",
+      "1V1"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1750,
+      "title": "姜维",
+      "revisionId": 41792,
+      "revisionTimestamp": "2026-12-21T05:17:32Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%A7%9C%E7%BB%B4",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41792"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:17563",
+    "name": "界郭皇后",
+    "packs": [
+      "界一将成名-2016"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 17563,
+      "title": "界郭皇后",
+      "revisionId": 41000,
+      "revisionTimestamp": "2026-11-06T09:40:08Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E9%83%AD%E7%9A%87%E5%90%8E",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41000"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:17582",
+    "name": "疆陆抗",
+    "packs": [
+      "未分组武将"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 17582,
+      "title": "疆陆抗",
+      "revisionId": 41021,
+      "revisionTimestamp": "2026-11-08T15:55:49Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%96%86%E9%99%86%E6%8A%97",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41021"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:17583",
+    "name": "疆羊祜",
+    "packs": [
+      "未分组武将"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群（晋）"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 17583,
+      "title": "疆羊祜",
+      "revisionId": 41022,
+      "revisionTimestamp": "2026-11-08T15:56:05Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%96%86%E7%BE%8A%E7%A5%9C",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41022"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:17584",
+    "name": "疆王濬",
+    "packs": [
+      "未分组武将"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群（晋）"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 17584,
+      "title": "疆王濬",
+      "revisionId": 40883,
+      "revisionTimestamp": "2026-10-27T03:40:05Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%96%86%E7%8E%8B%E6%BF%AC",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=40883"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1782",
+    "name": "灵雎",
+    "packs": [
+      "SP武将组11"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1782,
+      "title": "灵雎",
+      "revisionId": 38656,
+      "revisionTimestamp": "2026-06-05T09:46:12Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%81%B5%E9%9B%8E",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=38656"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1786",
+    "name": "界庞统",
+    "packs": [
+      "界限突破-火包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1786,
+      "title": "界庞统",
+      "revisionId": 33809,
+      "revisionTimestamp": "2025-10-24T00:58:32Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%BA%9E%E7%BB%9F",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=33809"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1791",
+    "name": "界姜维",
+    "packs": [
+      "界限突破-山包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1791,
+      "title": "界姜维",
+      "revisionId": 35429,
+      "revisionTimestamp": "2025-12-30T07:41:43Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%A7%9C%E7%BB%B4",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35429"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1796",
+    "name": "界刘禅",
+    "packs": [
+      "界限突破-山包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1796,
+      "title": "界刘禅",
+      "revisionId": 36815,
+      "revisionTimestamp": "2026-02-19T08:35:09Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%88%98%E7%A6%85",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36815"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1835",
+    "name": "界左慈",
+    "packs": [
+      "界限突破-山包"
+    ],
+    "nationalPacks": [
+      "君临天下-变包"
+    ],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1835,
+      "title": "界左慈",
+      "revisionId": 34618,
+      "revisionTimestamp": "2025-11-26T15:10:05Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%B7%A6%E6%85%88",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=34618"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1854",
+    "name": "界于吉",
+    "packs": [
+      "界限突破-风包"
+    ],
+    "nationalPacks": [
+      "君临天下-阵包"
+    ],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1854,
+      "title": "界于吉",
+      "revisionId": 35381,
+      "revisionTimestamp": "2025-12-28T15:11:08Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E4%BA%8E%E5%90%89",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35381"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1896",
+    "name": "黄忠",
+    "packs": [
+      "神话再临-风包"
+    ],
+    "nationalPacks": [
+      "国战标准"
+    ],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1896,
+      "title": "黄忠",
+      "revisionId": 34842,
+      "revisionTimestamp": "2025-12-05T14:31:15Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%BB%84%E5%BF%A0",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=34842"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1909",
+    "name": "界魏延",
+    "packs": [
+      "界限突破-风包"
+    ],
+    "nationalPacks": [
+      "国战标准"
+    ],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战",
+      "1V1"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1909,
+      "title": "界魏延",
+      "revisionId": 40567,
+      "revisionTimestamp": "2026-09-23T06:39:32Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E9%AD%8F%E5%BB%B6",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=40567"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1920",
+    "name": "界黄忠",
+    "packs": [
+      "界限突破-风包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "1V1"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1920,
+      "title": "界黄忠",
+      "revisionId": 38177,
+      "revisionTimestamp": "2026-04-25T14:57:13Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E9%BB%84%E5%BF%A0",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=38177"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1928",
+    "name": "界于禁",
+    "packs": [
+      "界一将成名-2011"
+    ],
+    "nationalPacks": [
+      "君临天下-权包"
+    ],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战",
+      "1V1"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1928,
+      "title": "界于禁",
+      "revisionId": 38178,
+      "revisionTimestamp": "2026-04-25T14:57:50Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E4%BA%8E%E7%A6%81",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=38178"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1953",
+    "name": "界张辽",
+    "packs": [
+      "界限突破-标准包"
+    ],
+    "nationalPacks": [
+      "国战标准"
+    ],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1953,
+      "title": "界张辽",
+      "revisionId": 34827,
+      "revisionTimestamp": "2025-12-05T14:28:26Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%BC%A0%E8%BE%BD",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=34827"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1955",
+    "name": "界吕蒙",
+    "packs": [
+      "界限突破-标准包"
+    ],
+    "nationalPacks": [
+      "国战标准"
+    ],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份",
+      "国战",
+      "1V1"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1955,
+      "title": "界吕蒙",
+      "revisionId": 34296,
+      "revisionTimestamp": "2025-11-12T15:40:26Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%90%95%E8%92%99",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=34296"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1983",
+    "name": "曹洪",
+    "packs": [
+      "SP武将组3"
+    ],
+    "nationalPacks": [
+      "君临天下-阵包"
+    ],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1983,
+      "title": "曹洪",
+      "revisionId": 35802,
+      "revisionTimestamp": "2026-01-10T13:15:20Z",
+      "url": "https://wiki.biligame.com/msgs/%E6%9B%B9%E6%B4%AA",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35802"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1990",
+    "name": "曹仁",
+    "packs": [
+      "神话再临-风包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1990,
+      "title": "曹仁",
+      "revisionId": 34822,
+      "revisionTimestamp": "2025-12-05T14:24:50Z",
+      "url": "https://wiki.biligame.com/msgs/%E6%9B%B9%E4%BB%81",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=34822"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:1993",
+    "name": "界曹仁",
+    "packs": [
+      "界限突破-风包"
+    ],
+    "nationalPacks": [
+      "国战标准"
+    ],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战",
+      "1V1"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 1993,
+      "title": "界曹仁",
+      "revisionId": 40569,
+      "revisionTimestamp": "2026-09-23T06:42:47Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E6%9B%B9%E4%BB%81",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=40569"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2016",
+    "name": "界夏侯渊",
+    "packs": [
+      "界限突破-风包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "团战",
+      "1V1"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2016,
+      "title": "界夏侯渊",
+      "revisionId": 40571,
+      "revisionTimestamp": "2026-09-23T06:45:25Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%A4%8F%E4%BE%AF%E6%B8%8A",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=40571"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2020",
+    "name": "界夏侯惇",
+    "packs": [
+      "界限突破-标准包"
+    ],
+    "nationalPacks": [
+      "国战标准"
+    ],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战",
+      "1V1"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2020,
+      "title": "界夏侯惇",
+      "revisionId": 35872,
+      "revisionTimestamp": "2026-01-11T07:38:51Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%A4%8F%E4%BE%AF%E6%83%87",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35872"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2046",
+    "name": "界甄姬",
+    "packs": [
+      "界限突破-标准包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "1V1"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2046,
+      "title": "界甄姬",
+      "revisionId": 38305,
+      "revisionTimestamp": "2026-05-04T14:14:05Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E7%94%84%E5%A7%AC",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=38305"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2047",
+    "name": "郭嘉",
+    "packs": [
+      "标准包"
+    ],
+    "nationalPacks": [
+      "国战标准"
+    ],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2047,
+      "title": "郭嘉",
+      "revisionId": 34838,
+      "revisionTimestamp": "2025-12-05T14:30:42Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%83%AD%E5%98%89",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=34838"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2048",
+    "name": "界郭嘉",
+    "packs": [
+      "界限突破-标准包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2048,
+      "title": "界郭嘉",
+      "revisionId": 34830,
+      "revisionTimestamp": "2025-12-05T14:28:52Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E9%83%AD%E5%98%89",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=34830"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2058",
+    "name": "高览",
+    "packs": [
+      "始计篇-勇包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2058,
+      "title": "高览",
+      "revisionId": 35790,
+      "revisionTimestamp": "2026-01-10T08:17:52Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%AB%98%E8%A7%88",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35790"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2081",
+    "name": "界吕布",
+    "packs": [
+      "界限突破-标准包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "1V1"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2081,
+      "title": "界吕布",
+      "revisionId": 33847,
+      "revisionTimestamp": "2025-10-24T03:12:19Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%90%95%E5%B8%83",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=33847"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2086",
+    "name": "貂蝉",
+    "packs": [
+      "标准包"
+    ],
+    "nationalPacks": [
+      "国战标准"
+    ],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2086,
+      "title": "貂蝉",
+      "revisionId": 35803,
+      "revisionTimestamp": "2026-01-10T13:20:08Z",
+      "url": "https://wiki.biligame.com/msgs/%E8%B2%82%E8%9D%89",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35803"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2094",
+    "name": "界貂蝉",
+    "packs": [
+      "界限突破-标准包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "1V1"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2094,
+      "title": "界貂蝉",
+      "revisionId": 35804,
+      "revisionTimestamp": "2026-01-10T13:21:35Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E8%B2%82%E8%9D%89",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35804"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2099",
+    "name": "董卓",
+    "packs": [
+      "神话再临-林包"
+    ],
+    "nationalPacks": [
+      "君临天下-势包"
+    ],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2099,
+      "title": "董卓",
+      "revisionId": 34832,
+      "revisionTimestamp": "2025-12-05T14:29:10Z",
+      "url": "https://wiki.biligame.com/msgs/%E8%91%A3%E5%8D%93",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=34832"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2109",
+    "name": "界董卓",
+    "packs": [
+      "界限突破-林包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2109,
+      "title": "界董卓",
+      "revisionId": 34027,
+      "revisionTimestamp": "2025-10-31T07:37:11Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E8%91%A3%E5%8D%93",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=34027"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2114",
+    "name": "丁原",
+    "packs": [
+      "SP武将组10"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2114,
+      "title": "丁原",
+      "revisionId": 41676,
+      "revisionTimestamp": "2026-12-21T04:31:37Z",
+      "url": "https://wiki.biligame.com/msgs/%E4%B8%81%E5%8E%9F",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41676"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2127",
+    "name": "界孙权",
+    "packs": [
+      "界限突破-标准包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2127,
+      "title": "界孙权",
+      "revisionId": 36277,
+      "revisionTimestamp": "2026-01-30T09:26:39Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%AD%99%E6%9D%83",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36277"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2136",
+    "name": "华佗",
+    "packs": [
+      "标准包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2136,
+      "title": "华佗",
+      "revisionId": 41782,
+      "revisionTimestamp": "2026-12-21T05:14:12Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%8D%8E%E4%BD%97",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41782"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2140",
+    "name": "界华佗",
+    "packs": [
+      "界限突破-标准包"
+    ],
+    "nationalPacks": [
+      "国战标准"
+    ],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2140,
+      "title": "界华佗",
+      "revisionId": 34314,
+      "revisionTimestamp": "2025-11-13T03:32:01Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%8D%8E%E4%BD%97",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=34314"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2153",
+    "name": "界荀彧",
+    "packs": [
+      "界限突破-火包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2153,
+      "title": "界荀彧",
+      "revisionId": 34070,
+      "revisionTimestamp": "2025-11-01T11:44:25Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E8%8D%80%E5%BD%A7",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=34070"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2173",
+    "name": "蔡夫人",
+    "packs": [
+      "一将成名-2014"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2173,
+      "title": "蔡夫人",
+      "revisionId": 33731,
+      "revisionTimestamp": "2025-10-21T02:55:46Z",
+      "url": "https://wiki.biligame.com/msgs/%E8%94%A1%E5%A4%AB%E4%BA%BA",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=33731"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2191",
+    "name": "界周泰",
+    "packs": [
+      "界限突破-风包"
+    ],
+    "nationalPacks": [
+      "国战标准"
+    ],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战",
+      "1V1"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2191,
+      "title": "界周泰",
+      "revisionId": 35260,
+      "revisionTimestamp": "2025-12-19T12:24:15Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%91%A8%E6%B3%B0",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35260"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2212",
+    "name": "界庞德",
+    "packs": [
+      "界限突破-火包"
+    ],
+    "nationalPacks": [
+      "国战标准"
+    ],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战",
+      "1V1"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2212,
+      "title": "界庞德",
+      "revisionId": 35419,
+      "revisionTimestamp": "2025-12-30T04:38:37Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%BA%9E%E5%BE%B7",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35419"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2213",
+    "name": "胡金定",
+    "packs": [
+      "SP武将组12"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2213,
+      "title": "胡金定",
+      "revisionId": 35799,
+      "revisionTimestamp": "2026-01-10T08:28:53Z",
+      "url": "https://wiki.biligame.com/msgs/%E8%83%A1%E9%87%91%E5%AE%9A",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35799"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2217",
+    "name": "李典",
+    "packs": [
+      "SP武将组4"
+    ],
+    "nationalPacks": [
+      "君临天下-势包"
+    ],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2217,
+      "title": "李典",
+      "revisionId": 38079,
+      "revisionTimestamp": "2026-04-15T12:48:52Z",
+      "url": "https://wiki.biligame.com/msgs/%E6%9D%8E%E5%85%B8",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=38079"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2224",
+    "name": "乐进",
+    "packs": [
+      "SP武将组2"
+    ],
+    "nationalPacks": [
+      "国战标准"
+    ],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2224,
+      "title": "乐进",
+      "revisionId": 41444,
+      "revisionTimestamp": "2026-12-21T03:55:06Z",
+      "url": "https://wiki.biligame.com/msgs/%E4%B9%90%E8%BF%9B",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41444"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2235",
+    "name": "界蔡夫人",
+    "packs": [
+      "界一将成名-2014"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2235,
+      "title": "界蔡夫人",
+      "revisionId": 33733,
+      "revisionTimestamp": "2025-10-21T02:57:30Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E8%94%A1%E5%A4%AB%E4%BA%BA",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=33733"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2259",
+    "name": "界徐晃",
+    "packs": [
+      "界限突破-林包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2259,
+      "title": "界徐晃",
+      "revisionId": 34649,
+      "revisionTimestamp": "2025-11-28T00:41:14Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%BE%90%E6%99%83",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=34649"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2273",
+    "name": "曹丕",
+    "packs": [
+      "神话再临-林包"
+    ],
+    "nationalPacks": [
+      "国战标准"
+    ],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2273,
+      "title": "曹丕",
+      "revisionId": 39996,
+      "revisionTimestamp": "2026-08-01T16:04:51Z",
+      "url": "https://wiki.biligame.com/msgs/%E6%9B%B9%E4%B8%95",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=39996"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2279",
+    "name": "界曹丕",
+    "packs": [
+      "界限突破-林包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2279,
+      "title": "界曹丕",
+      "revisionId": 33810,
+      "revisionTimestamp": "2025-10-24T00:58:43Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E6%9B%B9%E4%B8%95",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=33810"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:228",
+    "name": "关羽",
+    "packs": [
+      "标准包"
+    ],
+    "nationalPacks": [
+      "国战标准"
+    ],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 228,
+      "title": "关羽",
+      "revisionId": 41719,
+      "revisionTimestamp": "2026-12-21T04:38:39Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%85%B3%E7%BE%BD",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41719"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2287",
+    "name": "界孙坚",
+    "packs": [
+      "界限突破-林包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2287,
+      "title": "界孙坚",
+      "revisionId": 33807,
+      "revisionTimestamp": "2025-10-24T00:57:24Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%AD%99%E5%9D%9A",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=33807"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2300",
+    "name": "邓艾",
+    "packs": [
+      "神话再临-山包"
+    ],
+    "nationalPacks": [
+      "君临天下-阵包"
+    ],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2300,
+      "title": "邓艾",
+      "revisionId": 34837,
+      "revisionTimestamp": "2025-12-05T14:30:33Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%82%93%E8%89%BE",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=34837"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2319",
+    "name": "界邓艾",
+    "packs": [
+      "界限突破-山包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2319,
+      "title": "界邓艾",
+      "revisionId": 33782,
+      "revisionTimestamp": "2025-10-22T02:17:14Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E9%82%93%E8%89%BE",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=33782"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2325",
+    "name": "曹叡",
+    "packs": [
+      "一将成名-2015"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2325,
+      "title": "曹叡",
+      "revisionId": 27039,
+      "revisionTimestamp": "2024-04-15T13:39:32Z",
+      "url": "https://wiki.biligame.com/msgs/%E6%9B%B9%E5%8F%A1",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=27039"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2332",
+    "name": "界张昭张纮",
+    "packs": [
+      "界限突破-山包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2332,
+      "title": "界张昭张纮",
+      "revisionId": 35857,
+      "revisionTimestamp": "2026-01-11T05:10:21Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%BC%A0%E6%98%AD%E5%BC%A0%E7%BA%AE",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35857"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2338",
+    "name": "蔡文姬",
+    "packs": [
+      "神话再临-山包"
+    ],
+    "nationalPacks": [
+      "国战标准"
+    ],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2338,
+      "title": "蔡文姬",
+      "revisionId": 35286,
+      "revisionTimestamp": "2025-12-20T03:26:12Z",
+      "url": "https://wiki.biligame.com/msgs/%E8%94%A1%E6%96%87%E5%A7%AC",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35286"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2344",
+    "name": "界蔡文姬",
+    "packs": [
+      "界限突破-山包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2344,
+      "title": "界蔡文姬",
+      "revisionId": 35287,
+      "revisionTimestamp": "2025-12-20T03:31:02Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E8%94%A1%E6%96%87%E5%A7%AC",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35287"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2358",
+    "name": "何太后",
+    "packs": [
+      "SP武将组2"
+    ],
+    "nationalPacks": [
+      "君临天下-阵包"
+    ],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2358,
+      "title": "何太后",
+      "revisionId": 41452,
+      "revisionTimestamp": "2026-12-21T03:56:47Z",
+      "url": "https://wiki.biligame.com/msgs/%E4%BD%95%E5%A4%AA%E5%90%8E",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41452"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:236",
+    "name": "界刘备",
+    "packs": [
+      "界限突破-标准包"
+    ],
+    "nationalPacks": [
+      "国战标准"
+    ],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 236,
+      "title": "界刘备",
+      "revisionId": 36817,
+      "revisionTimestamp": "2026-02-19T08:38:19Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%88%98%E5%A4%87",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36817"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2372",
+    "name": "蒋钦",
+    "packs": [
+      "始计篇-严包"
+    ],
+    "nationalPacks": [
+      "君临天下-阵包"
+    ],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2372,
+      "title": "蒋钦",
+      "revisionId": 35662,
+      "revisionTimestamp": "2026-01-08T09:02:32Z",
+      "url": "https://wiki.biligame.com/msgs/%E8%92%8B%E9%92%A6",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35662"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2381",
+    "name": "陈武董袭",
+    "packs": [
+      "始计篇-勇包"
+    ],
+    "nationalPacks": [
+      "君临天下-势包"
+    ],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2381,
+      "title": "陈武董袭",
+      "revisionId": 35836,
+      "revisionTimestamp": "2026-01-10T14:40:49Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%99%88%E6%AD%A6%E8%91%A3%E8%A2%AD",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35836"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2418",
+    "name": "蒋琬",
+    "packs": [
+      "始计篇-严包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2418,
+      "title": "蒋琬",
+      "revisionId": 39358,
+      "revisionTimestamp": "2026-07-02T05:13:38Z",
+      "url": "https://wiki.biligame.com/msgs/%E8%92%8B%E7%90%AC",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=39358"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2429",
+    "name": "凌操",
+    "packs": [
+      "袖里乾坤-武将组1"
+    ],
+    "nationalPacks": [
+      "国战限时体验"
+    ],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份",
+      "国战",
+      "欢乐",
+      "1V1"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2429,
+      "title": "凌操",
+      "revisionId": 41476,
+      "revisionTimestamp": "2026-12-21T04:00:22Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%87%8C%E6%93%8D",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41476"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:244",
+    "name": "界关羽",
+    "packs": [
+      "界限突破-标准包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "1V1"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 244,
+      "title": "界关羽",
+      "revisionId": 33805,
+      "revisionTimestamp": "2025-10-24T00:57:13Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%85%B3%E7%BE%BD",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=33805"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2475",
+    "name": "曹纯",
+    "packs": [
+      "袖里乾坤-武将组2"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2475,
+      "title": "曹纯",
+      "revisionId": 38255,
+      "revisionTimestamp": "2026-05-04T09:34:42Z",
+      "url": "https://wiki.biligame.com/msgs/%E6%9B%B9%E7%BA%AF",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=38255"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2488",
+    "name": "李丰",
+    "packs": [
+      "SP武将组12"
+    ],
+    "nationalPacks": [
+      "国战限时体验"
+    ],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2488,
+      "title": "李丰",
+      "revisionId": 35713,
+      "revisionTimestamp": "2026-01-09T08:16:52Z",
+      "url": "https://wiki.biligame.com/msgs/%E6%9D%8E%E4%B8%B0",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35713"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2494",
+    "name": "嵇康",
+    "packs": [
+      "一将成名-2017"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2494,
+      "title": "嵇康",
+      "revisionId": 41637,
+      "revisionTimestamp": "2026-12-21T04:24:42Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%B5%87%E5%BA%B7",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41637"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2548",
+    "name": "皇甫嵩",
+    "packs": [
+      "始计篇-严包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2548,
+      "title": "皇甫嵩",
+      "revisionId": 40281,
+      "revisionTimestamp": "2026-08-28T06:58:30Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%9A%87%E7%94%AB%E5%B5%A9",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=40281"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2569",
+    "name": "界伊籍",
+    "packs": [
+      "界限突破-标准包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2569,
+      "title": "界伊籍",
+      "revisionId": 36226,
+      "revisionTimestamp": "2026-01-25T15:58:32Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E4%BC%8A%E7%B1%8D",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36226"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2581",
+    "name": "蔡邕",
+    "packs": [
+      "一将成名-2017"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2581,
+      "title": "蔡邕",
+      "revisionId": 40922,
+      "revisionTimestamp": "2026-10-30T06:16:36Z",
+      "url": "https://wiki.biligame.com/msgs/%E8%94%A1%E9%82%95",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=40922"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2599",
+    "name": "贺齐",
+    "packs": [
+      "SP武将组4"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2599,
+      "title": "贺齐",
+      "revisionId": 40563,
+      "revisionTimestamp": "2026-09-23T06:32:47Z",
+      "url": "https://wiki.biligame.com/msgs/%E8%B4%BA%E9%BD%90",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=40563"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2602",
+    "name": "董允",
+    "packs": [
+      "SP武将组6"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2602,
+      "title": "董允",
+      "revisionId": 35829,
+      "revisionTimestamp": "2026-01-10T14:30:30Z",
+      "url": "https://wiki.biligame.com/msgs/%E8%91%A3%E5%85%81",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35829"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2611",
+    "name": "郝昭",
+    "packs": [
+      "神话再临-雷包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2611,
+      "title": "郝昭",
+      "revisionId": 31304,
+      "revisionTimestamp": "2025-06-29T02:29:33Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%83%9D%E6%98%AD",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=31304"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2701",
+    "name": "曹彰",
+    "packs": [
+      "一将成名-2012"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2701,
+      "title": "曹彰",
+      "revisionId": 35437,
+      "revisionTimestamp": "2025-12-30T08:32:56Z",
+      "url": "https://wiki.biligame.com/msgs/%E6%9B%B9%E5%BD%B0",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35437"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2708",
+    "name": "韩当",
+    "packs": [
+      "一将成名-2012"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2708,
+      "title": "韩当",
+      "revisionId": 37830,
+      "revisionTimestamp": "2026-03-29T09:24:22Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%9F%A9%E5%BD%93",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=37830"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2724",
+    "name": "界曹彰",
+    "packs": [
+      "界一将成名-2012"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "1V1"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2724,
+      "title": "界曹彰",
+      "revisionId": 38215,
+      "revisionTimestamp": "2026-04-30T04:39:00Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E6%9B%B9%E5%BD%B0",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=38215"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2725",
+    "name": "界韩当",
+    "packs": [
+      "界一将成名-2012"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2725,
+      "title": "界韩当",
+      "revisionId": 29549,
+      "revisionTimestamp": "2025-01-27T10:50:43Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E9%9F%A9%E5%BD%93",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=29549"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2731",
+    "name": "韩浩史涣",
+    "packs": [
+      "一将成名-2014"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2731,
+      "title": "韩浩史涣",
+      "revisionId": 5013,
+      "revisionTimestamp": "2022-03-22T08:18:34Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%9F%A9%E6%B5%A9%E5%8F%B2%E6%B6%A3",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=5013"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:274",
+    "name": "界钟会",
+    "packs": [
+      "界一将成名-2012"
+    ],
+    "nationalPacks": [
+      "不臣篇-下"
+    ],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 274,
+      "title": "界钟会",
+      "revisionId": 33704,
+      "revisionTimestamp": "2025-10-21T01:35:18Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E9%92%9F%E4%BC%9A",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=33704"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2741",
+    "name": "廖化",
+    "packs": [
+      "一将成名-2012"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2741,
+      "title": "廖化",
+      "revisionId": 41642,
+      "revisionTimestamp": "2026-12-21T04:24:43Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%BB%96%E5%8C%96",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41642"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2759",
+    "name": "界廖化",
+    "packs": [
+      "界一将成名-2012"
+    ],
+    "nationalPacks": [
+      "SP"
+    ],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2759,
+      "title": "界廖化",
+      "revisionId": 39005,
+      "revisionTimestamp": "2026-06-11T13:53:47Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%BB%96%E5%8C%96",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=39005"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2797",
+    "name": "邓芝",
+    "packs": [
+      "SP武将组10"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2797,
+      "title": "邓芝",
+      "revisionId": 37907,
+      "revisionTimestamp": "2026-04-03T05:37:36Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%82%93%E8%8A%9D",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=37907"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2800",
+    "name": "崔琰",
+    "packs": [
+      "始计篇-严包"
+    ],
+    "nationalPacks": [
+      "国战限时体验"
+    ],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2800,
+      "title": "崔琰",
+      "revisionId": 41770,
+      "revisionTimestamp": "2026-12-21T05:12:17Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%B4%94%E7%90%B0",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41770"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:283",
+    "name": "贾逵",
+    "packs": [
+      "SP武将组9"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 283,
+      "title": "贾逵",
+      "revisionId": 35135,
+      "revisionTimestamp": "2025-12-17T08:39:59Z",
+      "url": "https://wiki.biligame.com/msgs/%E8%B4%BE%E9%80%B5",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35135"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2846",
+    "name": "郭淮",
+    "packs": [
+      "一将成名-2013"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2846,
+      "title": "郭淮",
+      "revisionId": 33756,
+      "revisionTimestamp": "2025-10-21T13:06:43Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%83%AD%E6%B7%AE",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=33756"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2851",
+    "name": "界郭淮",
+    "packs": [
+      "界一将成名-2013"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2851,
+      "title": "界郭淮",
+      "revisionId": 33812,
+      "revisionTimestamp": "2025-10-24T01:02:29Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E9%83%AD%E6%B7%AE",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=33812"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2859",
+    "name": "韩遂",
+    "packs": [
+      "SP武将组13"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "王者之战",
+      "1V1"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2859,
+      "title": "韩遂",
+      "revisionId": 35233,
+      "revisionTimestamp": "2025-12-19T08:11:59Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%9F%A9%E9%81%82",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35233"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2865",
+    "name": "何进",
+    "packs": [
+      "未分组武将"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "1V1"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2865,
+      "title": "何进",
+      "revisionId": 41453,
+      "revisionTimestamp": "2026-12-21T03:57:00Z",
+      "url": "https://wiki.biligame.com/msgs/%E4%BD%95%E8%BF%9B",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41453"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2869",
+    "name": "华歆",
+    "packs": [
+      "始计篇-仁包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2869,
+      "title": "华歆",
+      "revisionId": 41745,
+      "revisionTimestamp": "2026-12-21T05:06:29Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%8D%8E%E6%AD%86",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41745"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2872",
+    "name": "陈到",
+    "packs": [
+      "神话再临-雷包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2872,
+      "title": "陈到",
+      "revisionId": 35025,
+      "revisionTimestamp": "2025-12-11T03:39:05Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%99%88%E5%88%B0",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35025"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2876",
+    "name": "伏皇后",
+    "packs": [
+      "一将成名-2013"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2876,
+      "title": "伏皇后",
+      "revisionId": 41451,
+      "revisionTimestamp": "2026-12-21T03:56:44Z",
+      "url": "https://wiki.biligame.com/msgs/%E4%BC%8F%E7%9A%87%E5%90%8E",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41451"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2889",
+    "name": "郭皇后",
+    "packs": [
+      "一将成名-2016"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2889,
+      "title": "郭皇后",
+      "revisionId": 40925,
+      "revisionTimestamp": "2026-10-30T06:16:55Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%83%AD%E7%9A%87%E5%90%8E",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=40925"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2897",
+    "name": "界伏皇后",
+    "packs": [
+      "界一将成名-2013"
+    ],
+    "nationalPacks": [
+      "国战限时体验"
+    ],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2897,
+      "title": "界伏皇后",
+      "revisionId": 35738,
+      "revisionTimestamp": "2026-01-09T13:14:24Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E4%BC%8F%E7%9A%87%E5%90%8E",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35738"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2917",
+    "name": "界吴国太",
+    "packs": [
+      "界一将成名-2011"
+    ],
+    "nationalPacks": [
+      "君临天下-权包"
+    ],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2917,
+      "title": "界吴国太",
+      "revisionId": 40991,
+      "revisionTimestamp": "2026-11-06T04:57:27Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%90%B4%E5%9B%BD%E5%A4%AA",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=40991"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2935",
+    "name": "陈琳",
+    "packs": [
+      "SP武将组7"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2935,
+      "title": "陈琳",
+      "revisionId": 27096,
+      "revisionTimestamp": "2024-04-15T13:48:24Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%99%88%E7%90%B3",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=27096"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2940",
+    "name": "高顺",
+    "packs": [
+      "一将成名-2011"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2940,
+      "title": "高顺",
+      "revisionId": 40070,
+      "revisionTimestamp": "2026-08-05T18:22:13Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%AB%98%E9%A1%BA",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=40070"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2962",
+    "name": "界高顺",
+    "packs": [
+      "界一将成名-2011"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "1V1"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2962,
+      "title": "界高顺",
+      "revisionId": 40069,
+      "revisionTimestamp": "2026-08-05T18:21:53Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E9%AB%98%E9%A1%BA",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=40069"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2968",
+    "name": "界潘璋马忠",
+    "packs": [
+      "界一将成名-2013"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2968,
+      "title": "界潘璋马忠",
+      "revisionId": 21369,
+      "revisionTimestamp": "2023-02-01T13:28:40Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E6%BD%98%E7%92%8B%E9%A9%AC%E5%BF%A0",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=21369"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2973",
+    "name": "界周仓",
+    "packs": [
+      "界一将成名-2014"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2973,
+      "title": "界周仓",
+      "revisionId": 27963,
+      "revisionTimestamp": "2024-07-27T07:16:08Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%91%A8%E4%BB%93",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=27963"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2977",
+    "name": "李严",
+    "packs": [
+      "一将成名-2016"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2977,
+      "title": "李严",
+      "revisionId": 40916,
+      "revisionTimestamp": "2026-10-30T06:15:24Z",
+      "url": "https://wiki.biligame.com/msgs/%E6%9D%8E%E4%B8%A5",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=40916"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2978",
+    "name": "顾雍",
+    "packs": [
+      "一将成名-2014"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2978,
+      "title": "顾雍",
+      "revisionId": 9927,
+      "revisionTimestamp": "2022-08-29T11:08:47Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%A1%BE%E9%9B%8D",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=9927"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:2979",
+    "name": "曹节",
+    "packs": [
+      "一将成名-2017"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 2979,
+      "title": "曹节",
+      "revisionId": 40915,
+      "revisionTimestamp": "2026-10-30T06:14:55Z",
+      "url": "https://wiki.biligame.com/msgs/%E6%9B%B9%E8%8A%82",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=40915"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:3011",
+    "name": "岑昏",
+    "packs": [
+      "一将成名-2016"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 3011,
+      "title": "岑昏",
+      "revisionId": 41633,
+      "revisionTimestamp": "2026-12-21T04:24:41Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%B2%91%E6%98%8F",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41633"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:3068",
+    "name": "鲍三娘",
+    "packs": [
+      "SP武将组9"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 3068,
+      "title": "鲍三娘",
+      "revisionId": 37603,
+      "revisionTimestamp": "2026-03-20T16:08:28Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%B2%8D%E4%B8%89%E5%A8%98",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=37603"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:3081",
+    "name": "界孙休",
+    "packs": [
+      "界一将成名-2015"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 3081,
+      "title": "界孙休",
+      "revisionId": 33819,
+      "revisionTimestamp": "2025-10-24T01:11:04Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%AD%99%E4%BC%91",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=33819"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:3101",
+    "name": "蒯越蒯良",
+    "packs": [
+      "神话再临-阴包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 3101,
+      "title": "蒯越蒯良",
+      "revisionId": 35827,
+      "revisionTimestamp": "2026-01-10T14:25:31Z",
+      "url": "https://wiki.biligame.com/msgs/%E8%92%AF%E8%B6%8A%E8%92%AF%E8%89%AF",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35827"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:3120",
+    "name": "毌丘俭",
+    "packs": [
+      "神话再临-雷包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 3120,
+      "title": "毌丘俭",
+      "revisionId": 26745,
+      "revisionTimestamp": "2024-04-12T08:53:40Z",
+      "url": "https://wiki.biligame.com/msgs/%E6%AF%8C%E4%B8%98%E4%BF%AD",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=26745"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:3133",
+    "name": "曹植",
+    "packs": [
+      "一将成名-2011"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 3133,
+      "title": "曹植",
+      "revisionId": 25828,
+      "revisionTimestamp": "2024-01-14T15:44:34Z",
+      "url": "https://wiki.biligame.com/msgs/%E6%9B%B9%E6%A4%8D",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=25828"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:3138",
+    "name": "界曹植",
+    "packs": [
+      "界一将成名-2011"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 3138,
+      "title": "界曹植",
+      "revisionId": 32221,
+      "revisionTimestamp": "2025-07-30T02:01:40Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E6%9B%B9%E6%A4%8D",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=32221"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:3141",
+    "name": "陈宫",
+    "packs": [
+      "一将成名-2011"
+    ],
+    "nationalPacks": [
+      "国战限时体验"
+    ],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 3141,
+      "title": "陈宫",
+      "revisionId": 35717,
+      "revisionTimestamp": "2026-01-09T08:16:59Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%99%88%E5%AE%AB",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35717"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:3159",
+    "name": "阚泽",
+    "packs": [
+      "SP武将组8"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 3159,
+      "title": "阚泽",
+      "revisionId": 24684,
+      "revisionTimestamp": "2023-09-29T05:09:43Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%98%9A%E6%B3%BD",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=24684"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:3170",
+    "name": "曹休",
+    "packs": [
+      "一将成名-2015"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 3170,
+      "title": "曹休",
+      "revisionId": 27145,
+      "revisionTimestamp": "2024-04-15T14:06:00Z",
+      "url": "https://wiki.biligame.com/msgs/%E6%9B%B9%E4%BC%91",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=27145"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:318",
+    "name": "公孙渊",
+    "packs": [
+      "一将成名-2015"
+    ],
+    "nationalPacks": [
+      "不臣篇-下"
+    ],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 318,
+      "title": "公孙渊",
+      "revisionId": 41460,
+      "revisionTimestamp": "2026-12-21T03:58:03Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%85%AC%E5%AD%99%E6%B8%8A",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41460"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:3213",
+    "name": "胡车儿",
+    "packs": [
+      "SP武将组10"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 3213,
+      "title": "胡车儿",
+      "revisionId": 30176,
+      "revisionTimestamp": "2025-04-26T00:49:44Z",
+      "url": "https://wiki.biligame.com/msgs/%E8%83%A1%E8%BD%A6%E5%84%BF",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=30176"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:3240",
+    "name": "界王异",
+    "packs": [
+      "界一将成名-2012"
+    ],
+    "nationalPacks": [
+      "国战限时体验"
+    ],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 3240,
+      "title": "界王异",
+      "revisionId": 35725,
+      "revisionTimestamp": "2026-01-09T08:33:50Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E7%8E%8B%E5%BC%82",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35725"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:3256",
+    "name": "关兴张苞",
+    "packs": [
+      "一将成名-2012"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 3256,
+      "title": "关兴张苞",
+      "revisionId": 41462,
+      "revisionTimestamp": "2026-12-21T03:58:13Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%85%B3%E5%85%B4%E5%BC%A0%E8%8B%9E",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41462"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:3264",
+    "name": "界关兴张苞",
+    "packs": [
+      "界一将成名-2012"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 3264,
+      "title": "界关兴张苞",
+      "revisionId": 24686,
+      "revisionTimestamp": "2023-09-29T05:14:14Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%85%B3%E5%85%B4%E5%BC%A0%E8%8B%9E",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=24686"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:3265",
+    "name": "程普",
+    "packs": [
+      "一将成名-2012"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 3265,
+      "title": "程普",
+      "revisionId": 21280,
+      "revisionTimestamp": "2023-01-26T12:55:15Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%A8%8B%E6%99%AE",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=21280"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:3266",
+    "name": "界程普",
+    "packs": [
+      "界一将成名-2012"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 3266,
+      "title": "界程普",
+      "revisionId": 29550,
+      "revisionTimestamp": "2025-01-27T10:51:10Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E7%A8%8B%E6%99%AE",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=29550"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:3272",
+    "name": "步练师",
+    "packs": [
+      "一将成名-2012"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 3272,
+      "title": "步练师",
+      "revisionId": 33728,
+      "revisionTimestamp": "2025-10-21T02:47:54Z",
+      "url": "https://wiki.biligame.com/msgs/%E6%AD%A5%E7%BB%83%E5%B8%88",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=33728"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:3276",
+    "name": "界步练师",
+    "packs": [
+      "界一将成名-2012"
+    ],
+    "nationalPacks": [
+      "国战限时体验"
+    ],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 3276,
+      "title": "界步练师",
+      "revisionId": 35731,
+      "revisionTimestamp": "2026-01-09T08:43:56Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E6%AD%A5%E7%BB%83%E5%B8%88",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35731"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:3295",
+    "name": "曹冲",
+    "packs": [
+      "一将成名-2013"
+    ],
+    "nationalPacks": [
+      "国战限时体验"
+    ],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 3295,
+      "title": "曹冲",
+      "revisionId": 35950,
+      "revisionTimestamp": "2026-01-16T08:50:37Z",
+      "url": "https://wiki.biligame.com/msgs/%E6%9B%B9%E5%86%B2",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35950"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:3306",
+    "name": "界满宠",
+    "packs": [
+      "界一将成名-2013"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 3306,
+      "title": "界满宠",
+      "revisionId": 35512,
+      "revisionTimestamp": "2026-01-01T06:29:37Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E6%BB%A1%E5%AE%A0",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35512"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:3307",
+    "name": "关平",
+    "packs": [
+      "一将成名-2013"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 3307,
+      "title": "关平",
+      "revisionId": 41463,
+      "revisionTimestamp": "2026-12-21T03:58:25Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%85%B3%E5%B9%B3",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41463"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:3317",
+    "name": "界朱然",
+    "packs": [
+      "界一将成名-2013"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 3317,
+      "title": "界朱然",
+      "revisionId": 38026,
+      "revisionTimestamp": "2026-04-12T06:43:33Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E6%9C%B1%E7%84%B6",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=38026"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:3318",
+    "name": "李儒",
+    "packs": [
+      "一将成名-2013"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "1V1"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 3318,
+      "title": "李儒",
+      "revisionId": 35313,
+      "revisionTimestamp": "2025-12-20T13:37:33Z",
+      "url": "https://wiki.biligame.com/msgs/%E6%9D%8E%E5%84%92",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35313"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:3325",
+    "name": "界李儒",
+    "packs": [
+      "界一将成名-2013"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 3325,
+      "title": "界李儒",
+      "revisionId": 35312,
+      "revisionTimestamp": "2025-12-20T13:36:37Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E6%9D%8E%E5%84%92",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35312"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:3338",
+    "name": "陈群",
+    "packs": [
+      "一将成名-2014"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 3338,
+      "title": "陈群",
+      "revisionId": 33890,
+      "revisionTimestamp": "2025-10-26T06:22:09Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%99%88%E7%BE%A4",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=33890"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:3344",
+    "name": "界陈群",
+    "packs": [
+      "界一将成名-2014"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 3344,
+      "title": "界陈群",
+      "revisionId": 35764,
+      "revisionTimestamp": "2026-01-10T06:37:16Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E9%99%88%E7%BE%A4",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35764"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:3360",
+    "name": "界孙鲁班",
+    "packs": [
+      "界一将成名-2014"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 3360,
+      "title": "界孙鲁班",
+      "revisionId": 27229,
+      "revisionTimestamp": "2024-05-01T15:51:30Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%AD%99%E9%B2%81%E7%8F%AD",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=27229"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:3382",
+    "name": "郭图逢纪",
+    "packs": [
+      "一将成名-2015"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 3382,
+      "title": "郭图逢纪",
+      "revisionId": 24629,
+      "revisionTimestamp": "2023-09-27T17:13:57Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%83%AD%E5%9B%BE%E9%80%A2%E7%BA%AA",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=24629"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:3403",
+    "name": "黄皓",
+    "packs": [
+      "一将成名-2016"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 3403,
+      "title": "黄皓",
+      "revisionId": 40926,
+      "revisionTimestamp": "2026-10-30T06:16:55Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%BB%84%E7%9A%93",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=40926"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:3439",
+    "name": "曹昂",
+    "packs": [
+      "SP武将组1"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 3439,
+      "title": "曹昂",
+      "revisionId": 38931,
+      "revisionTimestamp": "2026-06-11T03:44:05Z",
+      "url": "https://wiki.biligame.com/msgs/%E6%9B%B9%E6%98%82",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=38931"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:3443",
+    "name": "伏完",
+    "packs": [
+      "SP武将组1"
+    ],
+    "nationalPacks": [
+      "国战限时体验"
+    ],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战",
+      "1V1"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 3443,
+      "title": "伏完",
+      "revisionId": 41450,
+      "revisionTimestamp": "2026-12-21T03:56:22Z",
+      "url": "https://wiki.biligame.com/msgs/%E4%BC%8F%E5%AE%8C",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41450"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:3486",
+    "name": "傅佥",
+    "packs": [
+      "SP武将组11"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 3486,
+      "title": "傅佥",
+      "revisionId": 41682,
+      "revisionTimestamp": "2026-12-21T04:32:30Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%82%85%E4%BD%A5",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41682"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:367",
+    "name": "黄月英",
+    "packs": [
+      "标准包"
+    ],
+    "nationalPacks": [
+      "国战标准"
+    ],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 367,
+      "title": "黄月英",
+      "revisionId": 34843,
+      "revisionTimestamp": "2025-12-05T14:31:56Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%BB%84%E6%9C%88%E8%8B%B1",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=34843"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:3776",
+    "name": "杜畿",
+    "packs": [
+      "SP武将组7"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 3776,
+      "title": "杜畿",
+      "revisionId": 7577,
+      "revisionTimestamp": "2022-05-14T08:20:46Z",
+      "url": "https://wiki.biligame.com/msgs/%E6%9D%9C%E7%95%BF",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=7577"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:3799",
+    "name": "关银屏",
+    "packs": [
+      "SP武将组3"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 3799,
+      "title": "关银屏",
+      "revisionId": 41684,
+      "revisionTimestamp": "2026-12-21T04:32:36Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%85%B3%E9%93%B6%E5%B1%8F",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41684"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:3931",
+    "name": "傅肜",
+    "packs": [
+      "SP武将组10"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 3931,
+      "title": "傅肜",
+      "revisionId": 41681,
+      "revisionTimestamp": "2026-12-21T04:32:30Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%82%85%E8%82%9C",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41681"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:3971",
+    "name": "关索",
+    "packs": [
+      "SP武将组7"
+    ],
+    "nationalPacks": [
+      "国战限时体验"
+    ],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 3971,
+      "title": "关索",
+      "revisionId": 41464,
+      "revisionTimestamp": "2026-12-21T03:58:36Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%85%B3%E7%B4%A2",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41464"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:3990",
+    "name": "李通",
+    "packs": [
+      "SP武将组4"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 3990,
+      "title": "李通",
+      "revisionId": 8111,
+      "revisionTimestamp": "2022-06-03T07:28:16Z",
+      "url": "https://wiki.biligame.com/msgs/%E6%9D%8E%E9%80%9A",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=8111"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:3998",
+    "name": "程昱",
+    "packs": [
+      "SP武将组4"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 3998,
+      "title": "程昱",
+      "revisionId": 31044,
+      "revisionTimestamp": "2025-06-17T04:21:26Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%A8%8B%E6%98%B1",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=31044"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:4023",
+    "name": "董承",
+    "packs": [
+      "SP武将组6"
+    ],
+    "nationalPacks": [
+      "SP"
+    ],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 4023,
+      "title": "董承",
+      "revisionId": 40100,
+      "revisionTimestamp": "2026-08-17T13:32:09Z",
+      "url": "https://wiki.biligame.com/msgs/%E8%91%A3%E6%89%BF",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=40100"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:406",
+    "name": "界赵云",
+    "packs": [
+      "界限突破-标准包"
+    ],
+    "nationalPacks": [
+      "国战标准"
+    ],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战",
+      "1V1"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 406,
+      "title": "界赵云",
+      "revisionId": 33930,
+      "revisionTimestamp": "2025-10-26T08:08:42Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E8%B5%B5%E4%BA%91",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=33930"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:4091",
+    "name": "曹婴",
+    "packs": [
+      "SP武将组9"
+    ],
+    "nationalPacks": [
+      "国战限时体验"
+    ],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 4091,
+      "title": "曹婴",
+      "revisionId": 35712,
+      "revisionTimestamp": "2026-01-09T08:16:48Z",
+      "url": "https://wiki.biligame.com/msgs/%E6%9B%B9%E5%A9%B4",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35712"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:4104",
+    "name": "董白",
+    "packs": [
+      "SP武将组5"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "1V1"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 4104,
+      "title": "董白",
+      "revisionId": 38487,
+      "revisionTimestamp": "2026-05-12T03:17:14Z",
+      "url": "https://wiki.biligame.com/msgs/%E8%91%A3%E7%99%BD",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=38487"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:4111",
+    "name": "樊稠",
+    "packs": [
+      "SP武将组6"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 4111,
+      "title": "樊稠",
+      "revisionId": 37584,
+      "revisionTimestamp": "2026-03-18T10:49:47Z",
+      "url": "https://wiki.biligame.com/msgs/%E6%A8%8A%E7%A8%A0",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=37584"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:412",
+    "name": "界张飞",
+    "packs": [
+      "界限突破-标准包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "1V1"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 412,
+      "title": "界张飞",
+      "revisionId": 36809,
+      "revisionTimestamp": "2026-02-19T08:29:44Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%BC%A0%E9%A3%9E",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36809"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:4128",
+    "name": "李傕",
+    "packs": [
+      "SP武将组7"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 4128,
+      "title": "李傕",
+      "revisionId": 36366,
+      "revisionTimestamp": "2026-02-02T03:22:11Z",
+      "url": "https://wiki.biligame.com/msgs/%E6%9D%8E%E5%82%95",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36366"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:4134",
+    "name": "卑弥呼",
+    "packs": [
+      "SP武将组8"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 4134,
+      "title": "卑弥呼",
+      "revisionId": 41540,
+      "revisionTimestamp": "2026-12-21T04:10:29Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%8D%91%E5%BC%A5%E5%91%BC",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41540"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:4142",
+    "name": "郭汜",
+    "packs": [
+      "SP武将组9"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 4142,
+      "title": "郭汜",
+      "revisionId": 35667,
+      "revisionTimestamp": "2026-01-08T09:15:34Z",
+      "url": "https://wiki.biligame.com/msgs/%E9%83%AD%E6%B1%9C",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35667"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:432",
+    "name": "界马超",
+    "packs": [
+      "界限突破-标准包"
+    ],
+    "nationalPacks": [
+      "国战标准"
+    ],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战",
+      "1V1"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 432,
+      "title": "界马超",
+      "revisionId": 39007,
+      "revisionTimestamp": "2026-06-11T13:54:12Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E9%A9%AC%E8%B6%85",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=39007"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:4322",
+    "name": "界顾雍",
+    "packs": [
+      "界一将成名-2014"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 4322,
+      "title": "界顾雍",
+      "revisionId": 28601,
+      "revisionTimestamp": "2024-10-08T05:21:24Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E9%A1%BE%E9%9B%8D",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=28601"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:4363",
+    "name": "蒋干",
+    "packs": [
+      "SP武将组14"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "排位",
+      "王者之战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 4363,
+      "title": "蒋干",
+      "revisionId": 38100,
+      "revisionTimestamp": "2026-04-17T10:06:05Z",
+      "url": "https://wiki.biligame.com/msgs/%E8%92%8B%E5%B9%B2",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=38100"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:4398",
+    "name": "界全琮",
+    "packs": [
+      "界一将成名-2015"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 4398,
+      "title": "界全琮",
+      "revisionId": 39092,
+      "revisionTimestamp": "2026-06-17T13:51:08Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%85%A8%E7%90%AE",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=39092"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:440",
+    "name": "界诸葛亮",
+    "packs": [
+      "界限突破-标准包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 440,
+      "title": "界诸葛亮",
+      "revisionId": 37320,
+      "revisionTimestamp": "2026-03-07T09:55:19Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E8%AF%B8%E8%91%9B%E4%BA%AE",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=37320"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:448",
+    "name": "界黄月英",
+    "packs": [
+      "界限突破-标准包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "蜀"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "1V1"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 448,
+      "title": "界黄月英",
+      "revisionId": 33933,
+      "revisionTimestamp": "2025-10-26T08:20:36Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E9%BB%84%E6%9C%88%E8%8B%B1",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=33933"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:4554",
+    "name": "界曹休",
+    "packs": [
+      "界一将成名-2015"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 4554,
+      "title": "界曹休",
+      "revisionId": 36583,
+      "revisionTimestamp": "2026-02-15T07:38:35Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E6%9B%B9%E4%BC%91",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=36583"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:458",
+    "name": "曹操",
+    "packs": [
+      "标准包"
+    ],
+    "nationalPacks": [
+      "国战标准"
+    ],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 458,
+      "title": "曹操",
+      "revisionId": 34823,
+      "revisionTimestamp": "2025-12-05T14:24:56Z",
+      "url": "https://wiki.biligame.com/msgs/%E6%9B%B9%E6%93%8D",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=34823"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:467",
+    "name": "界曹操",
+    "packs": [
+      "界限突破-标准包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "1V1"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 467,
+      "title": "界曹操",
+      "revisionId": 35234,
+      "revisionTimestamp": "2025-12-19T08:14:20Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E6%9B%B9%E6%93%8D",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35234"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:487",
+    "name": "贾诩",
+    "packs": [
+      "神话再临-林包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 487,
+      "title": "贾诩",
+      "revisionId": 34835,
+      "revisionTimestamp": "2025-12-05T14:29:35Z",
+      "url": "https://wiki.biligame.com/msgs/%E8%B4%BE%E8%AF%A9",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=34835"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:521",
+    "name": "界徐盛",
+    "packs": [
+      "界一将成名-2011"
+    ],
+    "nationalPacks": [
+      "国战限时体验"
+    ],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份",
+      "国战",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 521,
+      "title": "界徐盛",
+      "revisionId": 43360,
+      "revisionTimestamp": "2026-12-25T08:25:50Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%BE%90%E7%9B%9B",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43360"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:535",
+    "name": "丁奉",
+    "packs": [
+      "SP武将组1"
+    ],
+    "nationalPacks": [
+      "国战标准"
+    ],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 535,
+      "title": "丁奉",
+      "revisionId": 41718,
+      "revisionTimestamp": "2026-12-21T04:38:25Z",
+      "url": "https://wiki.biligame.com/msgs/%E4%B8%81%E5%A5%89",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41718"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:5366",
+    "name": "曹嵩",
+    "packs": [
+      "SP武将组13"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 5366,
+      "title": "曹嵩",
+      "revisionId": 37596,
+      "revisionTimestamp": "2026-03-19T06:23:37Z",
+      "url": "https://wiki.biligame.com/msgs/%E6%9B%B9%E5%B5%A9",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=37596"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:568",
+    "name": "界刘表",
+    "packs": [
+      "界一将成名-2012"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 568,
+      "title": "界刘表",
+      "revisionId": 29548,
+      "revisionTimestamp": "2025-01-27T10:49:46Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E5%88%98%E8%A1%A8",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=29548"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:586",
+    "name": "界袁绍",
+    "packs": [
+      "界限突破-火包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "群"
+    ],
+    "modes": [
+      "身份",
+      "欢乐"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 586,
+      "title": "界袁绍",
+      "revisionId": 35795,
+      "revisionTimestamp": "2026-01-10T08:24:48Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E8%A2%81%E7%BB%8D",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=35795"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:587",
+    "name": "界陆逊",
+    "packs": [
+      "界限突破-标准包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "吴"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "1V1"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 587,
+      "title": "界陆逊",
+      "revisionId": 34206,
+      "revisionTimestamp": "2025-11-10T07:01:00Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E9%99%86%E9%80%8A",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=34206"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:917",
+    "name": "界许褚",
+    "packs": [
+      "界限突破-标准包"
+    ],
+    "nationalPacks": [],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "1V1"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 917,
+      "title": "界许褚",
+      "revisionId": 39006,
+      "revisionTimestamp": "2026-06-11T13:53:55Z",
+      "url": "https://wiki.biligame.com/msgs/%E7%95%8C%E8%AE%B8%E8%A4%9A",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=39006"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  },
+  {
+    "id": "biligame-msgs:general:967",
+    "name": "卞夫人",
+    "packs": [
+      "始计篇-智包"
+    ],
+    "nationalPacks": [
+      "君临天下-变包"
+    ],
+    "factions": [
+      "魏"
+    ],
+    "modes": [
+      "身份",
+      "欢乐",
+      "国战"
+    ],
+    "source": {
+      "site": "biligame-msgs",
+      "pageId": 967,
+      "title": "卞夫人",
+      "revisionId": 41748,
+      "revisionTimestamp": "2026-12-21T05:06:44Z",
+      "url": "https://wiki.biligame.com/msgs/%E5%8D%9E%E5%A4%AB%E4%BA%BA",
+      "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=41748"
+    },
+    "inclusion": "included",
+    "exclusionReasons": [],
+    "issues": []
+  }
+]

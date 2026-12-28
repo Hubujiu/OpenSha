@@ -2,6 +2,7 @@ import {readFile, writeFile, mkdir, rename} from 'node:fs/promises';
 import {resolve, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
+import {withCheckpoint} from './checkpoint.mjs';
 import {WikiClient} from './client.mjs';
 import {parseGeneral, parseSkills, uniqueRecords, sourceFor, capabilityPatterns, excludedPacks} from './parse.mjs';
 
@@ -118,14 +119,21 @@ async function main() {
   const options = {};
   while (args.length) {
     const option = args.shift();
-    if (!['--output', '--from-archive'].includes(option) || !args.length) throw new Error(`Unknown or missing option: ${option}`);
+    if (!['--output', '--from-archive', '--checkpoint', '--interval-ms'].includes(option) || !args.length) throw new Error(`Unknown or missing option: ${option}`);
     options[option.slice(2)] = args.shift();
   }
   const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
   const output = resolve(options.output ?? resolve(root, 'content/skill-materials'));
+  const intervalMs = Number(options['interval-ms'] ?? 30000);
+  if (!Number.isSafeInteger(intervalMs) || intervalMs < 1250 || intervalMs > 3_600_000) throw new Error('Invalid request interval');
+  const client = new WikiClient({intervalMs});
+  if (options.checkpoint) {
+    if (options['from-archive'] || resolve(options.checkpoint) === output) throw new Error('Expected a separate, private checkpoint directory');
+    withCheckpoint(client, resolve(options.checkpoint));
+  }
   const collection = options['from-archive']
     ? JSON.parse(await readFile(options['from-archive'], 'utf8'))
-    : await collect(new WikiClient(), progress => console.error(JSON.stringify(progress)));
+    : await collect(client, progress => console.error(JSON.stringify(progress)));
   const snapshot = buildSnapshot(collection);
   const receipt = await saveSnapshot(output, snapshot);
   console.log(JSON.stringify({status: snapshot.manifest.status, counts: snapshot.manifest.counts, issues: snapshot.manifest.issues, ...receipt}, null, 2));

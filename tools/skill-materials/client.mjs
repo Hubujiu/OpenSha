@@ -9,7 +9,7 @@ export class SourceError extends Error {
 }
 
 export class WikiClient {
-  constructor({fetcher = fetch, intervalMs = 1250, retryLimit = 2} = {}) {
+  constructor({fetcher = fetch, intervalMs = 30000, retryLimit = 2} = {}) {
     this.fetcher = fetcher;
     this.intervalMs = intervalMs;
     this.retryLimit = retryLimit;
@@ -17,11 +17,16 @@ export class WikiClient {
     this.requestCount = 0;
   }
 
-  async request(parameters) {
+  url(parameters) {
     const url = new URL('https://wiki.biligame.com/msgs/api.php');
     for (const [key, value] of Object.entries({format: 'json', maxlag: '5', ...parameters})) {
       url.searchParams.set(key, String(value));
     }
+    return url;
+  }
+
+  async request(parameters) {
+    const url = this.url(parameters);
     for (let attempt = 0; attempt <= this.retryLimit; attempt++) {
       await delay(Math.max(0, this.lastRequest + this.intervalMs - Date.now()));
       this.lastRequest = Date.now();
@@ -37,8 +42,10 @@ export class WikiClient {
       }
       if (!response.ok) {
         if ([429, 500, 502, 503, 504].includes(response.status) && attempt < this.retryLimit) {
-          const requested = Number(response.headers.get('retry-after'));
-          await delay(Math.min(30000, Math.max(2000 * (attempt + 1), Number.isFinite(requested) ? requested * 1000 : 0)));
+          const header = response.headers.get('retry-after');
+          const requested = /^\d+$/.test(header ?? '') ? Number(header) * 1000 : Date.parse(header) - Date.now();
+          if (requested > 3_600_000) throw new SourceError('Long server cooldown', {status: response.status, retryAfter: header});
+          await delay(Math.max(2000 * (attempt + 1), Number.isFinite(requested) ? requested : 0));
           continue;
         }
         throw new SourceError(`Source HTTP ${response.status}`, {

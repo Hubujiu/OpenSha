@@ -84,7 +84,7 @@ export function templates(text) {
         const at = field.indexOf('=');
         if (at >= 0) {
           const key = field.slice(0, at).trim();
-          if (Object.hasOwn(args, key)) throw new Error(`Duplicate wiki field: ${key}`);
+          if (Object.hasOwn(args, key) && args[key] !== field.slice(at + 1).trim()) throw new Error(`Duplicate wiki field: ${key}`);
           args[key] = field.slice(at + 1).trim();
         }
       }
