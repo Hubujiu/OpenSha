@@ -36,6 +36,7 @@
 | 神司马懿（应天）[37480](https://wiki.biligame.com/msgs/index.php?oldid=37480) | 跳过重复的空别称字段，按页面实际所属的废案包排除 |
 | 牛金 [34824](https://wiki.biligame.com/msgs/index.php?oldid=34824) | 有明确 1V1 模式与获取方式，未填普通武将包，保留该版本 |
 | 魏、蜀、吴、群势力武将 [39992](https://wiki.biligame.com/msgs/index.php?oldid=39992)、[40000](https://wiki.biligame.com/msgs/index.php?oldid=40000)、[40001](https://wiki.biligame.com/msgs/index.php?oldid=40001)、[40553](https://wiki.biligame.com/msgs/index.php?oldid=40553) | 各页明确标注为国战资料存放页，保留页面及其技能材料并单列，不能当成四个可玩武将 |
+| 眩惑武将 [40733](https://wiki.biligame.com/msgs/index.php?oldid=40733) | 用于记录界法正国战眩惑技能表，保留技能版本及来源，单列资料页 |
 
 ## 数据与语义边界
 
@@ -81,3 +82,17 @@ node tools/skill-materials/import.mjs --from-archive /path/to/authorized-export.
 档案对象由 `generalPages`、`skillPages`、`inventories`、`failures`、`indexSource`、`fetchedAt` 组成。页面结构保留 MediaWiki `query.pages` 返回的 pageid、title、revisions/slots/main；每个 inventory 包含 category、expected、enumerated、complete 和分页枚举得到的 members。`collect()` 返回这个结构，但程序默认不持久化含第三方原文的响应。导入器核对库存数量与实际页数，调用方声明 `complete` 不能弥补缺页。
 
 测试覆盖嵌套模板和链接分隔、同名技能跨版本身份、精确 NPC 排除、缺版本拒绝、来源分页去重、访问保护立即停止、缺页不能通过完成检查、失败不能覆盖旧完整快照。测试中使用自造规则，避免依赖实时站点或重分发原始条文。
+
+## 分批审核候选机制
+
+`analyze.mjs` 从指定的私有采集断点离线读取已成功的页面，不补发 Wiki 请求。默认只重放本地分析凭证。使用 `--request` 才会读取环境变量 `OPENAI_API_KEY`，向 OpenAI Responses API 发送当前批次的公开技能文字、类型和有限候选。不得将私有断点目录、原始正文或凭据提交进仓库。
+
+```sh
+node tools/skill-materials/analyze.mjs --checkpoint ../bwiki-checkpoint --work ../bwiki-review
+node tools/skill-materials/analyze.mjs --checkpoint ../bwiki-checkpoint --work ../bwiki-review --request --max-batches 1 --concurrency 1
+node tools/skill-materials/analyze.mjs --checkpoint ../bwiki-checkpoint --work ../bwiki-review --request --concurrency 2 --budget-micros 3000000
+```
+
+默认每批 8 项，最多 3 个并发，默认工作目录预算为 3 美元。估算采用 `gpt-4.1-mini-2025-04-14` 输入每百万 token 0.40 美元、输出 1.60 美元，缓存命中仍按普通输入计算。程序先以输入字节数、格式余量和最大输出预留，再按用量回填。预算不替代服务方账单，不对其他目录或进程的消费作承诺。
+
+八类标签为触发、前提、作用对象、费用、状态、交互、时序与原子能力。第 0 分句是类型字段，正文从第 1 分句开始。模型只选取原文可定位的候选编号，程序逐项检查编号范围、唯一性、词表、页修订与规则指纹。缺少能力需明确标记 `unmapped`。完全相同的输入依策略指纹复用结果，发布时按每个技能版本还原独立身份。中断后先检查已验证批次，对传输状态不明的请求保留费用预留并隔离，单项结构错误最多补做一次。所有分析记录保持 `unreviewed` 与 `material-only`，不生成可执行代码。

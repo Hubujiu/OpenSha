@@ -144,6 +144,7 @@ function reviewedGeneral(page, source) {
 }
 
 export const referenceRevisions = new Map([
+  [17530, [40733, '眩惑武将']],
   [17362, [39992, '魏势力武将']], [17366, [40000, '蜀势力武将']], [17367, [40001, '吴势力武将']], [17368, [40553, '群势力武将']],
 ]);
 
@@ -166,7 +167,9 @@ export function parseGeneral(page) {
   const reference = referenceRevisions.get(source.pageId);
   const holder = reference?.[0] === source.revisionId && reference[1] === source.title &&
     args['武将名'] === source.title && modes.length === 1 && modes[0] === '国战' &&
-    args['国战获取方式'] === '不是武将，只是一个存放的页面';
+    (source.pageId === 17530 ?
+      args['国战获取方式']?.startsWith('仅用于记录{{头像|武将|小|界法正|国战}}的眩惑技能表') :
+      args['国战获取方式'] === '不是武将，只是一个存放的页面');
   if (!packs.length && !nationalPacks.length && !solo && !holder) issues.push('missing-package');
   return {
     id: `biligame-msgs:general:${page.pageid}`,
@@ -188,10 +191,10 @@ export function mechanismRequirements(description, types = []) {
   };
 }
 
-export function parseSkills(page, generals) {
+export function parseSkills(page, generals, observe) {
   const candidates = templates(wikiText(page)).filter(item => item.name === '技能/武将');
   if (!candidates.length) throw new Error(`Missing 技能/武将 template: ${page.title}`);
-  const result = [];
+  const result = [], descriptions = [];
   for (const {args} of candidates) {
     const owners = list(args['所属武将']);
     const versions = [...new Set([
@@ -209,6 +212,7 @@ export function parseSkills(page, generals) {
         if (!description?.trim()) throw new Error(`Missing ${version} description: ${page.title}`);
         const types = list(args[`${version}技能类型`]);
         const requirements = mechanismRequirements(description, types);
+        if (observe) descriptions.push(plain(description));
         result.push({
           id: `biligame-msgs:skill:${page.pageid}:${general.source.pageId}:${encodeURIComponent(version)}`,
           name: plain(args['技能名']), generalId: general.id, generalName: general.name,
@@ -222,6 +226,8 @@ export function parseSkills(page, generals) {
       }
     }
   }
+  // Do not expose a partially parsed page or attach descriptions to a public artifact.
+  if (observe) result.forEach((row,i) => observe(row, descriptions[i]));
   return result;
 }
 

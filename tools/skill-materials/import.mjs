@@ -6,7 +6,7 @@ import {withCheckpoint} from './checkpoint.mjs';
 import {WikiClient} from './client.mjs';
 import {parseGeneral, parseSkills, uniqueRecords, sourceFor, capabilityPatterns, excludedPacks} from './parse.mjs';
 
-export function buildSnapshot({generalPages, skillPages, inventories, failures = [], indexSource = null, fetchedAt}) {
+export function buildSnapshot({generalPages, skillPages, inventories, failures = [], indexSource = null, fetchedAt}, {observe} = {}) {
   const issues = [...failures];
   const generals = [];
   const skills = [];
@@ -29,7 +29,7 @@ export function buildSnapshot({generalPages, skillPages, inventories, failures =
   }
   let parsedSkillPages = 0;
   for (const page of skillPages) {
-    try { skills.push(...parseSkills(page, byName)); parsedSkillPages++; }
+    try { skills.push(...parseSkills(page, byName, observe)); parsedSkillPages++; }
     catch (error) { issues.push({stage: 'skill-parse', pageId: page.pageid, title: page.title, message: error.message}); }
   }
   const uniqueGenerals = uniqueRecords(generals);

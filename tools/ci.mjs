@@ -32,6 +32,7 @@ const cliTests=["replay-summary","voice-sheet","device-report"].map(name=>"tools
   "tools/skill-dsl-review.test.mjs",
   "tools/skill-dsl-portable-isolation.test.mjs",
   "tools/skill-materials/index.test.mjs",
+  "tools/skill-materials/review.test.mjs",
   "tools/ability-inventory/index.test.mjs");
 const artTests=["tools/art/margins/index.test.mjs","tools/art/atlas/index.test.mjs"];
 for(const file of cliTests)assert.deepEqual(plan([file]),["code"]);
