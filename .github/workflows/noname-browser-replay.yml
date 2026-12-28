@@ -1,4 +1,4 @@
-name: Noname actual browser scheduler replay
+name: Noname controlled native host timeout replay
 on:
   pull_request:
     paths:
@@ -25,11 +25,11 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/noname-native"
           timeout 240s npm exec --yes --package=pnpm@10.32.1 -- pnpm --filter noname... install --frozen-lockfile --ignore-scripts
-      - name: Record and replay actual browser scheduler and reject divergence
+      - name: Record and deliver only actual pending browser source timeouts in taped order
         run: |
           root="$RUNNER_TEMP/noname-native/apps/core"
           tools="$GITHUB_WORKSPACE/tools/noname-browser-replay"
-          cp "$tools/browser-replay-adapter.mjs" "$tools/browser-replay-driver.mjs" "$root/"
+          cp "$tools/browser-replay-adapter.mjs" "$tools/browser-replay-driver.mjs" "$tools/controlled-host-timer.mjs" "$root/"
           cp "$tools/source-lock.json" "$root/replay-source-lock.json"
           cp "$GITHUB_WORKSPACE/tools/noname-scheduler-oracle/browser-oracle.mjs" "$root/"
           cat > "$root/replay-probe.html" <<'EOF'

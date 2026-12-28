@@ -79,6 +79,45 @@ try{
   const result={name,phase:phase?"C":null,source:"A",groups,choices,commits,costs,nativeHistory};
   mark("scenario-trace",JSON.parse(JSON.stringify(result)));return result;
  }
+ async function controlledProbe(){
+  core.setStatus();core.setGame();const {game,_status,ui,get}=core;
+  game.syncMenu=true;lib.config.brokenFile=[];_status.new_tutorial=true;
+  mark("host-probe-input",{name:"native-onfree",buttons:["menu-a","menu-b"],foreground:["foreground",7],cancelled:"cancelled"});
+  if(replay?.unsupported)requestAnimationFrame(()=>{throw Error("unexpected RAF delivery")});
+  const buttons=[],callbacks=[];const root=game.createEvent("hostProbeRoot",false);
+  const before=lib.status.globalId;
+  root.setContent(async event=>{
+   check(event instanceof GameEvent,"host probe native event missing");
+   let done;const result=new Promise(resolve=>{done=resolve;});
+   function button(label){
+    const b=ui.create.button(label,"tdnodes",document.createDocumentFragment(),true);
+    check(b instanceof lib.element.Button&&typeof b.buttonid==="string","native button id missing");
+    const item={label,buttonId:b.buttonid,globalId:lib.status.globalId,link:b.link};buttons.push(item);callbacks.push(label);
+    mark("native-delayed-button",{...item,ambient:_status.event?.name??null});
+   }
+   const queue=[()=>button("menu-a"),()=>{button("menu-b");done();}];
+   lib.onfree=queue;
+   // Original library method schedules its own 500ms first loop and 100ms next loops.
+   lib.init.onfree();
+   const cancelled=setTimeout(()=>{throw Error("cancelled callback fired");},10,"cancelled");
+   clearTimeout(cancelled);
+   const foreground=new Promise(resolve=>setTimeout((label,value)=>{
+    callbacks.push(label);mark("foreground-native-task",{label,value,ambient:_status.event?.name??null});resolve();
+   },50,"foreground",7));
+   await foreground;await result;
+   // The native onfree code schedules one final no-op loop after the second callback.
+   await new Promise(resolve=>setTimeout(resolve,200));
+   equal(queue.length,0,"original onfree queue drained");
+   check(!lib.onfree,"original onfree detached");
+  });
+  await root.start();
+  equal(callbacks,["foreground","menu-a","menu-b"],"actual foreground/deferred source callback order");
+  equal(lib.status.globalId,before+2,"shared native id advancement");
+  check(buttons[0].buttonId!==buttons[1].buttonId,"native distinct button IDs");
+  check(root.finished&&_status.eventManager.eventStack.length===0,"native timer root not finished");
+  const out={callbacks,buttons,beforeGlobalId:before,afterGlobalId:lib.status.globalId,history:_status.globalHistory[0].everything.map(e=>({name:e.name,parent:e.parent?.name??null,finished:!!e.finished}))};
+  mark("host-probe-trace",out);return out;
+ }
  const plain=await scenario("phase-before-source");
  const changed=await scenario("recheck-and-index-cancel",{invalidate:true,cancelIndexed:true});
  const fallback=await scenario("source-fallback",{phase:false});
@@ -95,6 +134,7 @@ try{
  equal(fallback.groups.map(g=>g.owner),["firstDo","A","B","C","lastDo"],"fallback groups");
  equal(committed(fallback),["firstB","aHigh","bIndexed","bIndexed","cTwo","cOne","lastA"],"fallback commits");
  const dynamic=replay?await scenario("native-rng-clock-choice",{randomChoice:true}):null;
+ const timerProbe=replay?.controlledTimers?await controlledProbe():null;
  if(replay)lib.announce.unsubscribe("Noname.Game.Event.Changed",observed);
- emit("NATIVE_BROWSER_SCHEDULER_OK",{actual:[plain,changed,fallback],...(replay?{dynamic}:{}),nativeModules:true,nativeDOMPlayers:true,nativeChoiceResult:true,syntheticSkillsAndScriptedControlInput:true,fullApplicationBootstrap:false});
+ emit("NATIVE_BROWSER_SCHEDULER_OK",{actual:[plain,changed,fallback],...(replay?{dynamic}:{}),...(timerProbe?{timerProbe}:{}),nativeModules:true,nativeDOMPlayers:true,nativeChoiceResult:true,syntheticSkillsAndScriptedControlInput:true,fullApplicationBootstrap:false});
 }catch(e){emit("NATIVE_BROWSER_SCHEDULER_FAIL",{error:String(e),stack:String(e.stack)});}

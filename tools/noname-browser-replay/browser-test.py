@@ -41,20 +41,48 @@ assert entries[i-3]["kind"]=="Math.random" and entries[i-2]["kind"]=="Date.const
 save("replay-tape.json",tape)
 kind,replayed=browser("?mode=replay&tape=replay-tape.json")
 if kind!="BROWSER_REPLAY_OK":raise RuntimeError("same tape actual browser mismatch: "+str(replayed))
-assert record==replayed,"full recorded output changed"
+for k in ["receipt","actual","dynamic","timerProbe","seedState","fullApplicationBootstrap"]:assert record[k]==replayed[k],"record/replay changed "+k
+assert record["transport"]["nativeFires"]>=4 and record["transport"]["replayedFires"]==0
+assert replayed["transport"]["nativeFires"]==0 and replayed["transport"]["replayedFires"]==record["transport"]["nativeFires"]
+assert record["transport"]["scheduled"]==replayed["transport"]["scheduled"]
+assert record["timerProbe"]["callbacks"]==["foreground","menu-a","menu-b"]
+assert record["timerProbe"]["afterGlobalId"]==record["timerProbe"]["beforeGlobalId"]+2
+assert entries[-1]["kind"]=="host-timer-pending" and entries[-1]["value"]==[]
+schedules=[(j,e["value"]) for j,e in enumerate(entries) if e["kind"]=="host-timer-schedule"]
+actual_onfree=[(j,v) for j,v in schedules if "/noname/library/init/index.js:" in v["source"]["site"]]
+assert len(actual_onfree)>=3 and [v["delay"]["value"] for j,v in actual_onfree][:3]==["500","100","100"],actual_onfree
+assert any(e["kind"]=="host-timer-cancel" and e["value"]["token"] is not None for e in entries)
+assert any(v["args"]==[{"type":"string","value":"foreground"},{"type":"number","value":"7"}] for j,v in schedules)
 variants={}
 bad=clone(tape);bad["entries"][i-3]["value"]["value"]=.99 if v["index"]==0 else .01;variants["replay-random.json"]=rehash(bad)
 bad=clone(tape);bad["entries"][i-2]["value"]["value"]+=17;variants["replay-clock.json"]=rehash(bad)
 bad=clone(tape);events=[j for j,e in enumerate(bad["entries"]) if e["kind"]=="native-event-change"];assert len(events)>1;a,b=events[:2];bad["entries"][a],bad["entries"][b]=bad["entries"][b],bad["entries"][a];variants["replay-order.json"]=rehash(bad)
 bad=clone(tape);bad["entries"].pop(i-3);variants["replay-missing.json"]=rehash(bad)
 bad=clone(tape);bad["entries"].append({"ordinal":len(bad["entries"]),"kind":"extra","value":None});variants["replay-extra.json"]=rehash(bad)
+delay_i=actual_onfree[0][0]
+bad=clone(tape);bad["entries"][delay_i]["value"]["delay"]["value"]="501";variants["replay-delay.json"]=rehash(bad)
+bad=clone(tape);bad["entries"][delay_i]["value"]["source"]["site"]="/wrong.js:1:1";variants["replay-source.json"]=rehash(bad)
+bad=clone(tape);bad["entries"][delay_i]["value"]["callback"]["text"]+=" ";variants["replay-callback.json"]=rehash(bad)
+arg_i=next(j for j,v in schedules if len(v["args"])==2)
+bad=clone(tape);bad["entries"][arg_i]["value"]["args"][1]["value"]="8";variants["replay-args.json"]=rehash(bad)
+cancel_i=next(j for j,e in enumerate(entries) if e["kind"]=="host-timer-cancel" and e["value"]["token"] is not None)
+bad=clone(tape);bad["entries"][cancel_i]["value"]["token"]+=100;variants["replay-cancel.json"]=rehash(bad)
+fire_i=next(j for j,e in enumerate(entries) if e["kind"]=="host-timer-fire")
+bad=clone(tape);bad["entries"][fire_i]["value"]["token"]+=1000;variants["replay-fire.json"]=rehash(bad)
+# Distinct pending callbacks: exchange the first two probe fires' delivery identities, preserving ordinals.
+probe_start=next(j for j,e in enumerate(entries) if e["kind"]=="host-probe-input")
+probe_fires=[j for j,e in enumerate(entries) if j>probe_start and e["kind"]=="host-timer-fire"]
+assert len(probe_fires)>=4
+bad=clone(tape);a,b=probe_fires[:2];bad["entries"][a]["value"],bad["entries"][b]["value"]=bad["entries"][b]["value"],bad["entries"][a]["value"];variants["replay-fire-order.json"]=rehash(bad)
 negative={}
 for name,bad in variants.items():
  save(name,bad);kind,result=browser("?mode=replay&tape="+name)
  assert kind=="BROWSER_REPLAY_FAIL",(name,kind)
- error=result["error"];assert any(x in error for x in ["replay mismatch at","source call order mismatch","unconsumed tape entries"]),(name,error)
+ error=result["error"];assert any(x in error for x in ["replay mismatch at","source call order mismatch","unconsumed tape entries","seed state diverged","recorded fire without exact pending callback","unexpected source timeout schedule"]),(name,error)
  negative[name]=error[:160]
 kind,result=browser("?mode=replay&tape=replay-tape.json&mutate=1")
 assert kind=="BROWSER_REPLAY_FAIL" and "choice-input" in result["error"],result
 negative["changed-scripted-input"]=result["error"][:160]
-print(json.dumps({"digest":tape["digest"],"entries":len(entries),"counts":counts,"baselineGitBlob":"3cda2bb35700626168b880ec3d901cf4009c524a","baselineScenarios":3,"dynamicScenario":1,"nativeHistories":[len(x["nativeHistory"]) for x in record["actual"]+[record["dynamic"]]],"negative":negative,"fullMatchAccepted":False},ensure_ascii=False))
+kind,result=browser("?mode=record&unsupported=1");assert kind=="BROWSER_REPLAY_FAIL" and "unsupported controlled scheduler API requestAnimationFrame" in result["error"],result
+negative["unsupported-raf"]=result["error"][:160]
+print(json.dumps({"digest":tape["digest"],"entries":len(entries),"counts":counts,"baselineGitBlob":"3cda2bb35700626168b880ec3d901cf4009c524a","baselineScenarios":3,"dynamicScenario":1,"nativeTimerProbe":record["timerProbe"],"recordTransport":record["transport"],"replayTransport":replayed["transport"],"seedState":record["seedState"],"nativeHistories":[len(x["nativeHistory"]) for x in record["actual"]+[record["dynamic"]]],"negative":negative,"fullMatchAccepted":False},ensure_ascii=False))
