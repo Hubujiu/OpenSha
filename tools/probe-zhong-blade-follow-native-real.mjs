@@ -1,0 +1,92 @@
+// Bounded real Game policy search. Only actual legal menu commands are submitted;
+// no state injection, reshuffle, skill grant, synthetic damage or cloned simulation.
+// Original host deliberately predates the Zuoding proof hook; observation only.
+import assert from "node:assert/strict";
+import {createHash} from "node:crypto";
+import {newMatch,chooseBotAction,submit,perspective,restore,encode,checkState} from "../engine/index.ts";
+import {project,command} from "../engine/kernel.ts";
+import {pilotIdentity} from "../standard/hero-pilot.ts";
+import {printed} from "../engine/abilities/filters.ts";
+import {huomoSkill,zhongHero} from "../engine/abilities/h4c-zhong-binding.ts";
+const ver=zhongHero.versionKey,mode=pilotIdentity(5,ver),wanted={
+ fan:["fan-spade","fan-other"],spear:["spear-both-spade"],stored:["stored-qixi-spade"],
+ negative:["wusheng-red","longdan-red","guose-diamond"]};
+const observations={},stats={};
+const digest=x=>createHash("sha256").update(x).digest("hex");
+const suits=(g,p,ids)=>ids.map(id=>printed(g,p,id).suit);
+const own=(p,id)=>p.hand.includes(id)?"hand":p.storage.includes(id)?"stored":Object.values(p.equipment).includes(id)?"gear":"other";
+function classify(g,p,a){
+ if(a.type!=="play"||!a.as||a.via)return null;
+ const costs=a.materials??[a.card],inks=suits(g,p,costs),name=p.general?.name,raw=g.scenario.cards[a.card];
+ if(a.materials?.length===2&&a.as==="杀"&&g.scenario.cards[p.equipment.weapon]?.name==="丈八蛇矛")return inks.every(x=>x==="♠")?"spear-both-spade":"spear-other";
+ if(a.materials)return null;
+ if(a.as==="火杀"&&raw.name==="杀"&&g.scenario.cards[p.equipment.weapon]?.name==="朱雀羽扇")return inks[0]==="♠"?"fan-spade":"fan-other";
+ if(a.as==="过河拆桥"&&name==="甘宁"&&own(p,a.card)==="stored"&&inks[0]==="♠")return "stored-qixi-spade";
+ if(a.as==="杀"&&name==="关羽"&&raw.name!=="杀"&&["♥","♦"].includes(inks[0]))return "wusheng-red";
+ if(a.as==="杀"&&name==="赵云"&&raw.name==="闪"&&["♥","♦"].includes(inks[0]))return "longdan-red";
+ if(a.as==="乐不思蜀"&&name==="大乔"&&raw.name!=="乐不思蜀"&&inks[0]==="♦")return "guose-diamond";
+ return null;
+}
+let blade;
+for(const [lane,targets] of [["negative",wanted.negative]]){
+ const stat=stats[lane]={searched:0,selected:0,terminal:0,unavailable:0,steps:0,seen:[],drafted:{},heldWeaponTurns:0,heldTreasureTurns:0,errors:[]};
+ for(const seed of [1,2,8]){
+  if(targets.every(k=>observations[k]))break;
+  stat.searched++;let m=newMatch(mode,seed),selected=false,steps=0,pending=[],nonce=new Set();
+  if(!m.state.draft.pool.flat().some(h=>h.versionKey===ver)){stat.unavailable++;continue;}
+  while(m.state.prompt&&steps<5000){
+   const g=m.state,q=g.prompt,v=perspective(g,q.actor),p=g.players[q.actor],z=g.players.find(p=>p.general?.versionKey===ver);
+   const plain={...v,actions:v.actions.filter(a=>a.via!==huomoSkill.key)},idx=v.candidates.findIndex(h=>h.versionKey===ver);
+   let a,kind;
+   if(g.draft&&idx>=0){a=v.actions[idx];selected=true;}
+   else if(g.draft){
+    const pref=lane==="stored"?["甘宁"]:lane==="negative"?[...["关羽","赵云","大乔"].filter(n=>!observations[n==="关羽"?"wusheng-red":n==="赵云"?"longdan-red":"guose-diamond"])]:[];
+    const i=pref.map(n=>v.candidates.findIndex(h=>h.name===n&&!g.players.some(x=>x.general?.name===n))).find(i=>i>=0);
+    a=i===undefined?chooseBotAction(plain):v.actions[i];
+   }else if(q.kind==="pick"&&q.title.startsWith("木牛流马")&&lane==="stored"&&p.general?.name==="甘宁"&&!observations["stored-qixi-spade"]){
+    const options=q.options,i=options.findIndex(o=>o.card!=null&&p.hand.includes(o.card)&&printed(g,p,o.card).suit==="♠"&&g.scenario.cards[o.card].name!=="过河拆桥");
+    const self=options.findIndex(o=>o.target===p.seat);const finish=options.findIndex(o=>o.label==="发动木牛流马");
+    a=v.actions[finish>=0?finish:self>=0?self:i>=0?i:options.length-1];
+   }else if(q.kind==="play"&&z?.life==="alive"&&z.seat!==p.seat){
+    if(p.equipment.weapon!==undefined&&["朱雀羽扇","丈八蛇矛"].includes(g.scenario.cards[p.equipment.weapon]?.name)){const key=p.seat+"/"+g.turn.number;if(!nonce.has(key)){stat.heldWeaponTurns++;nonce.add(key);}}
+    if(p.equipment.treasure!==undefined&&p.general?.name==="甘宁"){const key="t/"+p.seat+"/"+g.turn.number;if(!nonce.has(key)){stat.heldTreasureTurns++;nonce.add(key);}}
+    const actual=plain.actions.find(a=>{const k=classify(g,p,a);return targets.includes(k)&&!observations[k]&&!pending.some(x=>x.kind===k)&&a.target!=null&&g.players[a.target]?.life==="alive";});
+    if(actual){a=actual;kind=classify(g,p,a);}
+    else if(lane==="fan"||lane==="spear"){
+     const equip=lane==="fan"?"朱雀羽扇":"丈八蛇矛";
+     a=plain.actions.find(a=>a.type==="play"&&!a.as&&g.scenario.cards[a.card]?.name===equip&&p.equipment.weapon!==a.card);
+    }else if(lane==="stored"&&p.general?.name==="甘宁"){
+     a=plain.actions.find(a=>a.type==="play"&&!a.as&&g.scenario.cards[a.card]?.name==="木牛流马"&&p.equipment.treasure!==a.card);
+     if(!a&&p.hand.some(id=>printed(g,p,id).suit==="♠"&&g.scenario.cards[id].name!=="过河拆桥"))a=plain.actions.find(a=>a.type==="activate"&&a.name==="木牛流马");
+    }
+    a??=chooseBotAction(plain);
+   }else a=chooseBotAction(plain);
+   if(seed===8&&g.revision===66){
+    assert.equal(q.title,"青龙偃月刀");assert.equal(p.general.name,"郭嘉");assert.equal(p.equipment.weapon,142);assert.equal(a.type,"choose");assert.equal(a.index,0);const use=q.options[0].steps[0].use;assert.deepEqual([q.options[0].steps[0].kind,use.actor,use.target,use.card,use.as,use.materials],["launch",4,0,5,undefined,undefined]);
+    assert.equal(q.options.at(-1).label,"放弃");assert.ok(p.hand.includes(5));assert.equal(printed(g,p,5).suit,"♠");
+    assert.deepEqual(restore(mode,encode(m)).state,g);
+    blade={seed,revision:66,actor:p.seat,turn:g.turn.number,phase:g.turn.phase,weapon:p.equipment.weapon,options:q.options,command:command(a),previousEvents:g.events.slice(-18),owner:z.seat};
+   }
+   const action=command(a),costs=a.type==="play"?(a.materials??[a.card]):[],source=kind?{card:a.card,as:a.as,skills:p.general?.skills,actor:p.seat,hero:p.general?.name,targets:[a.target,...a.extra??[]],raw:costs.map(id=>g.scenario.cards[id]),effective:suits(g,p,costs),zones:costs.map(id=>own(p,id)),equipment:p.equipment,storage:p.storage,turn:g.turn.number,hurt:g.zhongHurt??[],owner:z.seat,revision:g.revision}:null;
+   try{m=submit(m,a);checkState(m.state);}catch(e){stat.errors.push({seed,rev:g.revision,action,error:String(e)});console.log("NATIVE_SOURCE_REAL_ERROR "+JSON.stringify(stat.errors.at(-1)));break;}
+   steps++;
+   if(seed===8&&g.revision===66){const n=project(m.state),move=n.transfers.find(t=>t.id===5&&t.src===19&&t.dst===2),event=m.state.events.find(e=>e.seq>g.sequence&&e.type==="play"&&e.actor===4&&e.card===5&&e.target===0&&!e.as);const source=n.pilot.zhongQueued[0],checked=n.pilot.zhongChecked[0];assert.ok(move&&event&&source&&checked&&checked.offered);assert.equal(source.token,66);assert.equal(checked.sourceSeq,event.seq);assert.deepEqual(source.targets,[0]);assert.deepEqual(restore(mode,encode(m)).state,m.state);Object.assign(blade,{move,event,source,checked});console.log("BLADE_FOLLOW_ACTUAL "+JSON.stringify(blade));}
+   if(seed===8&&g.zhongOffer?.token===66&&q.kind==="pick"){const reward=project(m.state).pilot.zhongJournal[0];assert.ok(reward&&reward.card===5);blade.reward=reward;console.log("BLADE_FOLLOW_REWARD "+JSON.stringify(reward));}
+   if(kind){
+    const n=project(m.state),e=m.state.events.find(e=>e.seq>g.sequence&&e.type==="play"&&e.actor===p.seat&&e.card===a.card&&e.as===a.as),moves=costs.map((id,i)=>n.transfers.find(t=>t.id===id&&t.dst===2&&!t.bottom&&t.src===({hand:3,gear:4,stored:6}[source.zones[i]])+4*p.seat));
+    assert.ok(e&&moves.every(Boolean));assert.deepEqual(restore(mode,encode(m)).state,m.state);
+    const queues=n.pilot.zhongQueued.filter(x=>x.token===a.at);assert.equal(queues.length,0,"unimplemented positive or expected negative: never silently report success if scope already fires");
+    if(!pending.some(x=>x.kind===kind))pending.push({kind,seed,source,action,event:e,moves,queued:queues,actualRestore:true});
+    console.log("NATIVE_SOURCE_ACTUAL "+JSON.stringify(pending.at(-1)));
+   }
+  }
+  if(!selected){stat.unavailable++;continue;}
+  stat.selected++;stat.steps+=steps;
+  for(const p of m.state.players)if(p.general)stat.drafted[p.general.name]=(stat.drafted[p.general.name]??0)+1;
+  if(m.state.result===null)continue;
+  if(seed===8){assert.ok(blade?.reward);console.log("BLADE_FOLLOW_TERMINAL "+JSON.stringify({steps,result:m.state.result,save:digest(encode(m)),blade}));}
+  stat.terminal++;assert.deepEqual(restore(mode,encode(m)).state,m.state);
+  for(const row of pending){observations[row.kind]??={...row,steps,save:digest(encode(m)),result:m.state.result};stat.seen.push(row.kind);console.log("NATIVE_SOURCE_TERMINAL "+JSON.stringify(observations[row.kind]));}
+ }
+}
+console.log("NATIVE_SOURCE_SUMMARY "+JSON.stringify({stats,observed:Object.keys(observations),missing:Object.values(wanted).flat().filter(k=>!observations[k]),scope:"original lawful replay; positives and negatives are observation, not new certification; unknowns retain hold"}));
