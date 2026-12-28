@@ -1,13 +1,8 @@
-import {resolve} from 'node:path';
-import {ts, variable, unwrap, staticValue, location, visit, literalStrings} from './ast.mjs';
+import {ts, sourceFile, variable, unwrap, staticValue, location, visit, literalStrings} from './ast.mjs';
 
 export function collectSkills(program, root, files) {
   const checker = program.getTypeChecker();
-  const source = path => {
-    const file = program.getSourceFile(resolve(root, path));
-    if (!file) throw new Error(`Missing inventory source ${path}`);
-    return file;
-  };
+  const source = path => sourceFile(program, path, root);
   const data = (path, name) => staticValue(variable(source(path), name).initializer, checker);
   const catalog = data('content/hero-catalog.ts', 'heroCatalog');
   const declarative = new Map(data('content/hero-skill-bindings.ts', 'declarative'));
@@ -59,7 +54,7 @@ export function collectSkills(program, root, files) {
   const skills = new Set([...products.flatMap(row => row.skills.map(skill => skill.key)), ...training.flatMap(row => row.skills), ...grants.map(row => row.key)]);
   const runtimeOnly = new Map();
   const dynamicQueries = [];
-  for (const file of files) visit(program.getSourceFile(file), node => {
+  for (const file of files) visit(sourceFile(program, file, root), node => {
     if (!ts.isCallExpression(node) || node.arguments.length < 2) return;
     const declaration = checker.getResolvedSignature(node)?.declaration;
     if (!declaration || !ts.isFunctionDeclaration(declaration) || !['has', 'learned'].includes(declaration.name?.text)) return;

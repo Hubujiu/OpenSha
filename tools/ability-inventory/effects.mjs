@@ -1,9 +1,8 @@
-import {resolve} from 'node:path';
-import {ts, location, finiteStrings, literalStrings} from './ast.mjs';
+import {ts, location, sourceFile, finiteStrings, literalStrings} from './ast.mjs';
 
 export function effectUniverse(program, root, modelFile = 'engine/model.ts') {
   const checker = program.getTypeChecker();
-  const model = program.getSourceFile(resolve(root, modelFile));
+  const model = sourceFile(program, modelFile, root);
   const declaration = model?.statements.find(node => ts.isTypeAliasDeclaration(node) && node.name.text === 'Effect');
   if (!declaration) throw new Error('Missing Effect type alias');
   const type = checker.getTypeFromTypeNode(declaration.type);

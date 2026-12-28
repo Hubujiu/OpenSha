@@ -1,4 +1,4 @@
-import {ts, visit, location, literalStrings, enclosingFunction} from './ast.mjs';
+import {ts, visit, location, sourceFile, sourceKey, literalStrings, enclosingFunction} from './ast.mjs';
 import {dataResolver} from './constants.mjs';
 
 const unique = rows => [...new Map(rows.map(row => [JSON.stringify(row), row])).entries()].sort(([a], [b]) => a.localeCompare(b, 'en')).map(([, row]) => row);
@@ -47,7 +47,7 @@ function regionOf(node) {
 
 export function scanRuntime(program, root, files, universe, skillKeys, atomicNames) {
   const {checker, type: effectType, byKind} = universe;
-  const fileSet = new Set(files), readData = dataResolver(checker);
+  const fileSet = new Set(files.map(file => sourceKey(file, root))), readData = dataResolver(checker);
   const references = new Map([...skillKeys].map(key => [key, []]));
   const producerNodes = new Map(), regions = new Map(), functionNodes = new Set();
   const assignmentCache = new Map(), valueCache = new Map(), unresolved = [];
@@ -90,7 +90,7 @@ export function scanRuntime(program, root, files, universe, skillKeys, atomicNam
       ...location(root, node), function: enclosingFunction(node), precision: 'typed-kind-dispatch-reference', form,
     });
   }
-  for (const file of files) visit(program.getSourceFile(file), node => {
+  for (const file of files) visit(sourceFile(program, file, root), node => {
     if (fnLike(node)) functionNodes.add(node);
     if (ts.isStringLiteralLike(node) || ts.isIdentifier(node) || ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) {
       const found = values(node).filter(key => skillKeys.has(key));
@@ -145,7 +145,7 @@ export function scanRuntime(program, root, files, universe, skillKeys, atomicNam
         ...location(root, node), target: node.expression.expression.getText(), operation: node.expression.name.text, precision: 'syntactic-mutation-candidate',
       });
       const target = checker.getResolvedSignature(node)?.declaration;
-      if (!target || !fileSet.has(target.getSourceFile().fileName)) return;
+      if (!target || !fileSet.has(sourceKey(target.getSourceFile().fileName, root))) return;
       const at = location(root, target);
       if (!fnLike(target) || !target.body) {
         insert(row.unresolvedCalls, {...location(root, node), expression: node.expression.getText(), reason: 'indirect-call-target'});

@@ -1,8 +1,8 @@
 import {readFileSync, writeFileSync, mkdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {resolve, dirname, relative} from 'node:path';
+import {resolve, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {ts, sourceFiles, makeProgram, variable, staticValue} from './ast.mjs';
+import {ts, sourceFiles, sourceFile, sourceKey, relativeSourcePath, makeProgram, variable, staticValue} from './ast.mjs';
 import {effectUniverse, scanRuntime} from './effects.mjs';
 import {collectSkills} from './skills.mjs';
 
@@ -11,7 +11,7 @@ export function inventory(root) {
   const program = makeProgram(files);
   const universe = effectUniverse(program, root);
   const skills = collectSkills(program, root, files);
-  const atomicFile = program.getSourceFile(resolve(root, 'engine/atomic/registry.ts'));
+  const atomicFile = sourceFile(program, 'engine/atomic/registry.ts', root);
   const capabilities = staticValue(variable(atomicFile, 'definitions').initializer, universe.checker);
   if (new Set(capabilities.map(row => row.id)).size !== capabilities.length) throw new Error('Duplicate atomic capability ID');
   const atomicNames = new Set(capabilities.map(row => row.operation));
@@ -75,7 +75,7 @@ export function inventory(root) {
     products, training: skills.training, probeBindings: skills.probeBindings, labRules: skills.labRules,
     derivedGrants: skills.grants, unclassifiedRuntimeQueries: skills.runtimeOnly,
     effects, skillMappings: mappings, unresolved,
-    sourceHashes: Object.fromEntries(files.map(file => [relative(root, file).replaceAll('\\', '/'), createHash('sha256').update(program.getSourceFile(file).text).digest('hex')])),
+    sourceHashes: Object.fromEntries(files.map(file => [relativeSourcePath(root, file), createHash('sha256').update(sourceFile(program, file, root).text).digest('hex')])),
   };
 }
 
@@ -163,6 +163,6 @@ function main() {
   console.log(JSON.stringify({mode, ...report.summary}, null, 2));
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && sourceKey(process.argv[1]) === sourceKey(fileURLToPath(import.meta.url))) {
   try { main(); } catch (error) { console.error(error.stack); process.exitCode = 1; }
 }

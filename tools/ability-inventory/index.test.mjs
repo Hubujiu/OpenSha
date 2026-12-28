@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtempSync, writeFileSync, rmSync, mkdirSync} from 'node:fs';
 import {tmpdir} from 'node:os';
-import {join, dirname} from 'node:path';
-import {makeProgram, staticValue, variable} from './ast.mjs';
+import {join, dirname, win32} from 'node:path';
+import {ts, makeProgram, sourceFile, sourceKey, relativeSourcePath, staticValue, variable} from './ast.mjs';
 import {effectUniverse, scanRuntime} from './effects.mjs';
 import {assertSnapshot} from './index.mjs';
 
@@ -13,6 +13,80 @@ function fixture(files, action) {
     const paths = Object.entries(files).map(([name, text]) => { const path = join(root, name); mkdirSync(dirname(path), {recursive:true}); writeFileSync(path, text); return path; });
     return action(root, paths);
   } finally { rmSync(root, {recursive: true, force: true}); }
+}
+
+// Real TypeScript nodes and import resolution on a case-insensitive virtual
+// Windows filesystem. Node input names use '\\'; TS SourceFile names use '/'.
+// This reproduces the CI boundary even when the test runner is on Linux.
+function windowsFixture(root, files, action) {
+  const paths = Object.keys(files).map(name => win32.join(root, name));
+  const key = path => win32.normalize(path).replaceAll('\\', '/').toLowerCase();
+  const content = new Map(paths.map((path, i) => [key(path), Object.values(files)[i]]));
+  const options = {target:ts.ScriptTarget.ESNext, module:ts.ModuleKind.ESNext,
+    moduleResolution:ts.ModuleResolutionKind.Bundler, noEmit:true, noLib:true, strict:true};
+  const host = {
+    getCurrentDirectory: () => root.replaceAll('\\', '/'),
+    getCanonicalFileName: path => path.toLowerCase(),
+    useCaseSensitiveFileNames: () => false,
+    getNewLine: () => '\r\n',
+    getDefaultLibFileName: () => win32.join(root, 'lib.d.ts'),
+    getDirectories: () => [],
+    directoryExists: path => [...content.keys()].some(file => file.startsWith(key(path).replace(/\/$/, '') + '/')),
+    fileExists: path => content.has(key(path)),
+    readFile: path => content.get(key(path)),
+    getSourceFile: (path, version) => {
+      const text = content.get(key(path));
+      return text === undefined ? undefined : ts.createSourceFile(path.replaceAll('\\', '/'), text, version, true);
+    },
+    writeFile: () => { throw new Error('The inventory must not emit files'); },
+  };
+  const program = ts.createProgram(paths, options, host);
+  return action(root, paths, program);
+}
+
+test('source identities normalize Windows separators, case, dot segments and UNC roots', () => {
+  assert.equal(sourceKey('C:\\Work\\OpenSha\\engine\\..\\engine\\core.ts'), sourceKey('c:/work/opensha/engine/core.ts'));
+  assert.equal(sourceKey('\\\\BuildHost\\Share\\OpenSha\\engine\\core.ts'), sourceKey('//buildhost/share/opensha/engine/core.ts'));
+  assert.equal(relativeSourcePath('C:\\Work\\OpenSha', 'c:/work/opensha/engine/core.ts'), 'engine/core.ts');
+  assert.equal(relativeSourcePath('\\\\BuildHost\\Share\\OpenSha', '//buildhost/share/opensha/engine/core.ts'), 'engine/core.ts');
+});
+
+for (const root of ['C:\\Build\\OpenSha', '\\\\BuildHost\\Share\\OpenSha']) {
+  test(`Windows source identities retain helper effects, host boundaries and imported constants at ${root}`, () => {
+    windowsFixture(root, {
+      'model.ts': 'export type Effect = {kind:"draw"}|{kind:"heal"};',
+      'engine/zones.ts': `import type {Effect} from '../model';
+        export function draw():Effect{return {kind:'draw'};}
+        export function dispatch():Effect{return {kind:'heal'};}`,
+      'engine/abilities/binding.ts': `const prefix='qualified';
+        function skill(id:string){return {key:prefix+'/'+id};}
+        export const hostSkill=skill('a'), helperSkill=skill('b');`,
+      'engine/abilities/run.ts': `import type {Effect} from '../../model';
+        import {draw,dispatch} from '../zones'; import {hostSkill,helperSkill} from './binding';
+        function helper():Effect{return {kind:'draw'};}
+        export function hosts(g:{flags:string[],bonus:number}){const name=hostSkill.key;
+          g.flags.push(name);g.bonus+=1;draw();dispatch();}
+        export function local(){const name=helperSkill.key;return helper();}`,
+    }, (root, paths, program) => {
+      const source = sourceFile(program, win32.join(root, 'engine/abilities/run.ts'));
+      assert.ok(!source.fileName.includes('\\'));
+      assert.ok(!paths.includes(source.fileName), 'Fixture must preserve the original raw-path mismatch');
+      assert.equal(sourceFile(program, win32.join(root, 'engine/abilities/run.ts').toUpperCase()), source);
+      const universe = effectUniverse(program, root.toUpperCase(), 'MODEL.ts');
+      const scanned = scanRuntime(program, root.toUpperCase(), paths.map(path => path.toUpperCase()), universe,
+        new Set(['qualified/a', 'qualified/b']), new Set());
+      const native = scanned.mappings.get('qualified/a'), helper = scanned.mappings.get('qualified/b');
+      assert.deepEqual(native.effectKinds, []);
+      assert.deepEqual(native.hostCalls.map(row => row.function).sort(), ['dispatch', 'draw']);
+      assert.ok(native.hostCalls.every(row => row.target === 'engine/zones.ts'));
+      assert.deepEqual(native.stateWriteCandidates.map(row => row.target).sort(), ['g.bonus', 'g.flags']);
+      assert.deepEqual(helper.effectKinds, ['draw']);
+      assert.ok(helper.sourceReferences.some(row => row.form === 'resolved-data-binding'));
+      assert.deepEqual(native.unresolved, []);
+      assert.deepEqual(helper.unresolved, []);
+      assert.ok(universe.byKind.get('draw').declarations.every(row => row.file === 'model.ts'));
+    });
+  });
 }
 
 test('the checker enumerates imported aliases, intersections, and union-valued kinds', () => {

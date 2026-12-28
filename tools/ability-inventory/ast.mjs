@@ -1,24 +1,57 @@
 import ts from 'typescript';
-import {relative, resolve} from 'node:path';
+import {posix, win32} from 'node:path';
 import {readdirSync} from 'node:fs';
 
 export {ts};
+
+const slashes = path => path.replaceAll('\\', '/');
+const windowsRoot = path => /^[a-z]:\//i.test(path) || path.startsWith('//');
+
+/** TypeScript normalizes its SourceFile names to forward slashes, while
+ * Node returns native separators. Use one identity for both, preserving
+ * case on case-sensitive POSIX filesystems and folding Windows paths. */
+export function sourcePath(path, base = process.cwd()) {
+  const name = slashes(path), parent = slashes(base);
+  return slashes((windowsRoot(name) || windowsRoot(parent) ? win32 : posix).resolve(parent, name));
+}
+
+export function sourceKey(path, base = process.cwd()) {
+  const normalized = sourcePath(path, base);
+  return windowsRoot(normalized) || !ts.sys.useCaseSensitiveFileNames ? normalized.toLowerCase() : normalized;
+}
+
+export function relativeSourcePath(root, path) {
+  const parent = sourcePath(root), name = sourcePath(path, parent);
+  return slashes((windowsRoot(parent) || windowsRoot(name) ? win32 : posix).relative(parent, name));
+}
+
+const sourceIndexes = new WeakMap();
+export function sourceFile(program, path, base = program.getCurrentDirectory()) {
+  let index = sourceIndexes.get(program);
+  if (!index) {
+    index = new Map(program.getSourceFiles().map(file => [sourceKey(file.fileName, program.getCurrentDirectory()), file]));
+    sourceIndexes.set(program, index);
+  }
+  const file = index.get(sourceKey(path, base));
+  if (!file) throw new Error(`Missing TypeScript source: ${sourcePath(path, base)}`);
+  return file;
+}
 
 export function sourceFiles(root, directories = ['engine', 'standard', 'content']) {
   const files = [];
   const walk = directory => {
     for (const entry of readdirSync(directory, {withFileTypes: true}).sort((a, b) => a.name.localeCompare(b.name, 'en'))) {
-      const path = resolve(directory, entry.name);
+      const path = sourcePath(entry.name, directory);
       if (entry.isDirectory()) walk(path);
       else if (/\.tsx?$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name)) files.push(path);
     }
   };
-  for (const directory of directories) walk(resolve(root, directory));
+  for (const directory of directories) walk(sourcePath(directory, root));
   return files.sort();
 }
 
 export function makeProgram(files) {
-  return ts.createProgram(files, {
+  return ts.createProgram(files.map(file => sourcePath(file)), {
     target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.ESNext,
     moduleResolution: ts.ModuleResolutionKind.Bundler, allowImportingTsExtensions: true,
     noEmit: true, strict: true, skipLibCheck: true, resolveJsonModule: true,
@@ -27,7 +60,7 @@ export function makeProgram(files) {
 
 export function location(root, node) {
   const file = node.getSourceFile();
-  return {file: relative(root, file.fileName).replaceAll('\\', '/'), line: file.getLineAndCharacterOfPosition(node.getStart(file)).line + 1};
+  return {file: relativeSourcePath(root, file.fileName), line: file.getLineAndCharacterOfPosition(node.getStart(file)).line + 1};
 }
 
 export function visit(node, action) {
