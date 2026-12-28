@@ -1,0 +1,59 @@
+name: Reviewed source runtime supplemental scope
+on:
+  push:
+    branches: [dot/noname-source-runtime-supplement-check]
+    paths: ['.github/workflows/noname-source-runtime-supplement-check.yml']
+permissions:
+  contents: read
+jobs:
+  exact-supplement:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: e605f6782e6797af6e2e7186cf24ad49bf96d3ab
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: tools/noname-runtime-admission/
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Exact original aggregate and established independent pins
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = e605f6782e6797af6e2e7186cf24ad49bf96d3ab
+          test "$(git rev-parse HEAD^{tree})" = d5b174e493929958300eb97b8cba1dfcf28ae130
+          dir="$RUNNER_TEMP/original-aggregate"
+          git init "$dir"
+          git -C "$dir" remote add origin https://github.com/Hubujiu/OpenSha.git
+          git -C "$dir" sparse-checkout set --no-cone '/docs/tasks/noname/Native-Identity-Two-Seat-Actual-Observation.json'
+          git -C "$dir" fetch --depth=1 --filter=blob:none --no-tags origin 4a36656f2c8e20ab8089c3745cfadfed07cbe925
+          git -C "$dir" checkout --detach FETCH_HEAD
+          test "$(git -C "$dir" rev-parse HEAD)" = 4a36656f2c8e20ab8089c3745cfadfed07cbe925
+          file="$dir/docs/tasks/noname/Native-Identity-Two-Seat-Actual-Observation.json"
+          test "$(git -C "$dir" hash-object "$file")" = 11df20e8091cea1746565d57e75b998a451c31b7
+          printf '%s  %s\n' 17b31432f4d6ff95378df896a93bc2e0043358013715d5bfdf44b8f847b5ae43 "$file" | sha256sum -c -
+          echo "IDENTITY_AGGREGATE=$file" >> "$GITHUB_ENV"
+      - name: Original and supplemental scope controls, raw aggregate recomparison, production held
+        env:
+          REVIEWED_SOURCE_RUNTIME_SHA256: '5bd3b95611b6d800e8377f778060e58e0cf7362ddeb0fb65b965524c024dd779'
+          REVIEWED_SOURCE_SUPPLEMENT_SHA256: '0ee4bcff1da4010e5321d253a157e46200b7aab54ee3e4c624bea9e02252a9f9'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd tools/noname-runtime-admission
+          printf '%s  reviewed-scopes.json\n%s  reviewed-supplement.json\n' "$REVIEWED_SOURCE_RUNTIME_SHA256" "$REVIEWED_SOURCE_SUPPLEMENT_SHA256" | sha256sum -c -
+          node --test admission.test.mjs
+          node --test supplement.test.mjs
+          node supplement.mjs reviewed-scopes.json "$REVIEWED_SOURCE_RUNTIME_SHA256" reviewed-supplement.json "$REVIEWED_SOURCE_SUPPLEMENT_SHA256" "$IDENTITY_AGGREGATE" > "$RUNNER_TEMP/supplement-gate.json"
+          node -e 'const r=require(process.argv[1]);if(r.gate!=="HOLD"||r.productionReady||r.fullGameReplay||r.strictAppReplayAccepted||r.observedTerminalFlagsAcrossAppAttempts!==4||r.appAttemptFailures!==3)process.exit(1);console.log("ACTUAL_SUPPLEMENT_GATE",JSON.stringify({gate:r.gate,appAttempts:r.appAttemptScopes,failures:r.appAttemptFailures,distinctObservedSeeds:r.distinctObservedSeeds,terminalFlags:r.observedTerminalFlagsAcrossAppAttempts,fullGameReplay:r.fullGameReplay,identityFiveSeat:r.identityFiveSeat,ranked:r.ranked,productionReady:r.productionReady,actualHeroMediaPlayback:r.actualHeroMediaPlayback,checkpoints:r.extraRows["identity-observed-full-history-pair"].checkpoints,completeRngTape:r.completeRngValueTapeIndependentlyVerified,browser:r.extraRows["browser-scheduler-replay-boundary"],external:r.extraRows["external-source-temporal-gate"]}))' "$RUNNER_TEMP/supplement-gate.json"
+          set +e
+          node supplement.mjs reviewed-scopes.json "$REVIEWED_SOURCE_RUNTIME_SHA256" reviewed-supplement.json "$REVIEWED_SOURCE_SUPPLEMENT_SHA256" "$IDENTITY_AGGREGATE" --require-production >/dev/null
+          status=$?
+          set -e
+          test "$status" = 2
+          echo 'PRODUCTION_HELD_EXIT_2'
+          git diff --exit-code HEAD
