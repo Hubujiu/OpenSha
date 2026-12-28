@@ -44,7 +44,8 @@ export function lordPairOK(p:LordPair):boolean{
  }
  if(p.stage==="nonspade-immediate"){
    if(!a||m||!empty(av)||!askOK(s,a)||c.kind!==6||c.choice!==0||c.name!==""||c.costs.length!==1||c.targets.length||
-      s.turn!==t.turn||s.phase!==t.phase||s.owner!==t.owner||t.ticks.length||t.prompt!==3||t.actor!==a.lord||t.demand!==0||t.slashReply!==0)return false;
+      s.turn!==t.turn||s.phase!==t.phase||s.owner!==t.owner||t.ticks.length||t.prompt!==3||
+      s.usage.attacks+1!==t.usage.attacks||s.usage.drank||s.usage.wine||s.usage.pending||t.usage.drank||t.usage.wine||t.usage.pending||t.actor!==a.lord||t.demand!==0||t.slashReply!==0)return false;
    const id=c.costs[0],payer=s.people[a.payer],user=s.people[a.lord],[r,e,d]=p.events;
    if(face(id)!=="杀"||catalog[id]?.[2]===0||!payer.hand.includes(id)||user.hand.includes(id)||
       !eq(t.transfers,[{id,src:3+4*a.payer,dst:2,bottom:false},{id,src:2,dst:1,bottom:false}])||
@@ -52,7 +53,7 @@ export function lordPairOK(p:LordPair):boolean{
       p.events.length!==3||r.type!=="respond"||r.actor!==a.payer||r.card!==id||r.as!==""||
       e.type!=="play"||e.actor!==a.lord||e.card!==id||e.target!==a.target||e.as!==""||
       d.type!=="damage"||d.actor!==a.target||d.source!==a.lord||d.amount!==1||d.nature!=="normal"||
-      r.seq>=e.seq||e.seq>=d.seq||p.events.some(x=>x.turn!==s.turn))return false;
+      r.seq+1!==e.seq||e.seq+1!==d.seq||p.events.some(x=>x.turn!==s.turn))return false;
    if(t.pilot.zhongQueued.length||t.pilot.zhongChecked.length||t.pilot.zhongOffer.length||t.pilot.zhongConsumed.length||
       !eq(t.pilot.zhongDamage,[{target:a.target,index:0,amount:1,turn:s.turn,phase:s.phase,at:0}]))return false;
    return s.people.length===t.people.length&&s.people.every((x,i)=>{const y=t.people[i],hit=i===a.target;
@@ -84,5 +85,6 @@ export function lordPairOK(p:LordPair):boolean{
 }
 export function lordChainOK(ps:LordPair[]){
  const stages=ps.map(p=>p.stage),allowed=[["activate","menu-decline"],["activate","choose","nonspade-immediate"],["activate","choose","nonspade"],["activate","choose","spade","reward"],["activate","choose","pass-more","pass-last"],["activate","choose","pass-more","spade","reward"]];
- return allowed.some(x=>eq(x,stages))&&ps.every(lordPairOK)&&ps.slice(1).every((p,i)=>eq(p.before,ps[i].after)&&eq(p.bv,ps[i].av));
+ return allowed.some(x=>eq(x,stages))&&ps.every(lordPairOK)&&ps.slice(1).every((p,i)=>eq(p.before,ps[i].after)&&eq(p.bv,ps[i].av))&&
+   (!eq(stages,["activate","choose","nonspade-immediate"])||ps[1].events[0].seq+1===ps[2].events[0].seq);
 }

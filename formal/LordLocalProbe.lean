@@ -126,6 +126,7 @@ def pairOK (p : Pair) : Bool :=
     | some v,[id],[r,e,d] =>
       m.isNone && empty p.av && askOK s v && c.kind == 6 && c.choice == 0 && c.name == "" && c.targets.isEmpty &&
       s.turn == t.turn && s.phase == t.phase && s.owner == t.owner && t.ticks.isEmpty &&
+      s.usage.attacks+1 == t.usage.attacks && !s.usage.drank && !s.usage.wine && !s.usage.pending && !t.usage.drank && !t.usage.wine && !t.usage.pending &&
       t.prompt == 3 && t.actor == v.lord && t.demand == 0 && t.slashReply == 0 &&
       Deck.face id == "杀" && (Deck.card id).suit != 0 &&
       (s.people[v.payer]?).any (fun payer => payer.hand.contains id) &&
@@ -135,7 +136,7 @@ def pairOK (p : Pair) : Bool :=
       r.«type» == "respond" && r.actor == v.payer && r.card == id && r.«as» == "" &&
       e.«type» == "play" && e.actor == v.lord && e.card == id && e.target == some v.target && e.«as» == "" &&
       d.«type» == "damage" && d.actor == v.target && d.source == some v.lord && d.amount == some 1 && d.nature == some "normal" &&
-      r.seq < e.seq && e.seq < d.seq && p.events.all (fun x => x.turn == s.turn) &&
+      r.seq+1 == e.seq && e.seq+1 == d.seq && p.events.all (fun x => x.turn == s.turn) &&
       t.pilot.zhongQueued.isEmpty && t.pilot.zhongChecked.isEmpty && t.pilot.zhongOffer.isEmpty && t.pilot.zhongConsumed.isEmpty &&
       t.pilot.zhongDamage == [⟨v.target,0,1,s.turn,s.phase,0⟩] &&
       s.people.length == t.people.length &&
@@ -189,7 +190,14 @@ def chainOK (ps : List Pair) : Bool :=
   let stages := ps.map (·.stage)
   (stages == ["activate","menu-decline"] || stages == ["activate","choose","nonspade-immediate"] || stages == ["activate","choose","nonspade"] || stages == ["activate","choose","spade","reward"] ||
     stages == ["activate","choose","pass-more","pass-last"] || stages == ["activate","choose","pass-more","spade","reward"]) &&
-  ps.all pairOK && (ps.zip (ps.drop 1)).all (fun (prev,p) => prev.after == p.before && prev.av == p.bv)
+  ps.all pairOK && (ps.zip (ps.drop 1)).all (fun (prev,p) => prev.after == p.before && prev.av == p.bv) &&
+  (if stages == ["activate","choose","nonspade-immediate"] then
+    match ps with
+    | [_,q,r] => match q.events.head?,r.events.head? with
+      | some a,some b => a.seq+1 == b.seq
+      | _,_ => false
+    | _ => false
+   else true)
 
 end LordLocal
 
@@ -200,7 +208,7 @@ def main (args : List String) : IO Unit := do
   let negatives : Array LordLocal.Negative ← IO.ofExcept (fromJson? (← IO.ofExcept (json.getObjVal? "negative")))
   let cross : List LordLocal.Pair ← IO.ofExcept (fromJson? (← IO.ofExcept (json.getObjVal? "cross")))
   let original := chains.size == 4 && negatives.size == 26 && chains.toList.map (·.name) == ["nonspade","spade","reject","nextPayer"]
-  let immediate := chains.size == 2 && negatives.size == 25 && chains.toList.map (·.name) == ["cancel","immediate"]
+  let immediate := chains.size == 2 && negatives.size == 29 && chains.toList.map (·.name) == ["cancel","immediate"]
   unless original || immediate do throw (IO.userError "incomplete actual Lord local proof")
   for chain in chains do
     for pair in chain.pairs do
@@ -211,4 +219,7 @@ def main (args : List String) : IO Unit := do
     IO.println ("LORD_LOCAL_LEAN_REJECT " ++ n.label)
   if LordLocal.chainOK cross then throw (IO.userError "forged local cross-revision request accepted")
   if original then IO.println "LORD_LOCAL_LEAN actual=16 negative=26 crossRejected=1"
-  else IO.println "LORD_IMMEDIATE_LEAN actual=5 negative=25 crossRejected=1"
+  else do
+    let crossOrder : List LordLocal.Pair ← IO.ofExcept (fromJson? (← IO.ofExcept (json.getObjVal? "crossOrder")))
+    if LordLocal.chainOK crossOrder then throw (IO.userError "forged request event order accepted")
+    IO.println "LORD_IMMEDIATE_LEAN actual=5 negative=29 crossRejected=2"
