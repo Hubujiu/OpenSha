@@ -360,3 +360,17 @@ test('the two reviewed history labels on 妙语 keep separate identities',()=>{
   assert.deepEqual(rows.map(x=>x.declaredVersion),[undefined,'爆料版','I版']);
   assert.deepEqual(rows.map(x=>x.version),['经典','经典','经典']);
 });
+
+test('a pinned lowercase mode requires both explicit descriptions and preserves the original token',()=>{
+  const raw='{{技能/武将|技能名=奇谋|所属武将=界魏延|技能版本=经典,1v1\n|经典技能描述=摸牌|1V1技能描述=弃牌}}';
+  const p=page(1895,'奇谋',raw);
+  const owners=new Map([['界魏延',parseGeneral(page(12,'界魏延','{{武将|武将名=界魏延|武将包=标准包}}'))]]);
+  assert.throws(()=>parseSkills(p,owners),/Missing 1v1/);
+  p.revisions[0].revid=38820;
+  const [a,b]=parseSkills(p,owners);
+  assert.equal(b.version,'1V1');
+  assert.equal(b.declaredVersion,'1v1');
+  assert.notEqual(a.ruleFingerprint,b.ruleFingerprint);
+  p.revisions[0].slots.main['*']=raw.replace('|1V1技能描述=弃牌','');
+  assert.throws(()=>parseSkills(p,owners),/Unverified solo/);
+});

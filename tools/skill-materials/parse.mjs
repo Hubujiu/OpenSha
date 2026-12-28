@@ -237,6 +237,8 @@ export function skillIdentity(page, owner, version, historical = '') {
 // Reviewed edits only repair structural delimiters and field names.
 // Never infer missing rules or carry an exception to a new revision.
 export function skillRepair(source) {
+  if (source.pageId === 1895 && source.revisionId === 38820 && source.title === '奇谋')
+    return 'lowercase-solo';
   if (source.pageId === 13012 && source.revisionId === 38827 && source.title === '妙语')
     return 'paired-history-in-mode';
   if (source.pageId === 3223 && source.revisionId === 43260 && source.title === '凤魄')
@@ -253,6 +255,13 @@ export function skillRepair(source) {
 
 function reviewedSkill(page, source) {
   const raw = wikiText(page), repair = skillRepair(source);
+  if (repair === 'lowercase-solo') {
+    const rows=templates(raw).filter(t=>t.name==='技能/武将').map(t=>t.args);
+    if(rows.length!==1||rows[0]['所属武将']!=='界魏延'||rows[0]['技能名']!=='奇谋'||
+       rows[0]['技能版本']!=='经典,1v1'||!rows[0]['1V1技能描述']?.trim()||!rows[0]['经典技能描述']?.trim()||
+       '1v1技能描述' in rows[0])throw Error('Unverified solo mode');
+    return {text:raw.replace('|技能版本=经典,1v1\n','|技能版本=经典,1V1\n'),repair};
+  }
   if (repair === 'paired-history-in-mode') {
     const rows=templates(raw).filter(t=>t.name==='技能/武将').map(t=>t.args);
     if (rows.length!==3 || rows[0]['技能名']!=='妙语' || rows[0]['技能版本']!=='经典' ||
@@ -318,6 +327,7 @@ export function parseSkills(page, generals, observe, excludedOwners) {
           name: plain(args['技能名']), generalId: general.id, generalName: general.name,
           ...(general.inclusion === 'reference' ? {ownerType: 'reference'} : {}),
           ...(repair==='paired-history-in-mode'&&historical?{declaredVersion:historical}:{}),
+          ...(repair==='lowercase-solo'&&version==='1V1'?{declaredVersion:'1v1'}:{}),
           ...(defaults?{modeDefaults:defaults}:{}),
           version, ordinal: plain(args['技能序号']), derived: ['1', '是', 'true'].includes(plain(args['是衍生技']).toLowerCase()), types,
           packs: general.packs, nationalPacks: general.nationalPacks,
