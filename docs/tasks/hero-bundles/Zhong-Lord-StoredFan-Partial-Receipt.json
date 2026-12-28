@@ -1,0 +1,140 @@
+{
+  "scope": "Independent Zhong delegated source/Stored Fan partial proof. Existing 48 canonical green base remains 75e632; no whole new gate or version registration.",
+  "baseGreen": {
+    "head": "75e632736e091eb7ccf3f9a7de9743ebab0a8344",
+    "receipt": "606ff9fa203fcf77e82dbf40c1765125235655fe",
+    "games": 48,
+    "moves": 10298
+  },
+  "storedFan": {
+    "head": "3684e902fa5e984ffb45eb85e98316bbc3e6c37f",
+    "run": 52197406076,
+    "job": 161410997837,
+    "actual": 185,
+    "negative": 10,
+    "wire": 2,
+    "missingRejected": 15,
+    "fullCanonical": 185,
+    "raw": "957079d528e3c6f17c5b832553c790259f917ffc7fab5c8f5afc13691b70a4c0",
+    "save": "f37f13d198bacec10a14ca7b394eb443e947809d3567170ea47d18fac297fa22"
+  },
+  "actualNativeLordOriginal": {
+    "head": "8605eb227ce6564f729be7c16f552d9e771d520a",
+    "run": 52195607972,
+    "job": 161405234173,
+    "realPrefix": {
+      "head": "2c977174e6ad381aeccf410d8f1edf248268b1e4",
+      "run": 52197232706,
+      "job": 161410436117
+    },
+    "localLean": {
+      "head": "92ab29de3cd5bd0f47c5e218af195fb75237be20",
+      "run": 52197713879,
+      "job": 161412013173,
+      "actual": 16,
+      "negative": 26,
+      "crossRejected": 1
+    },
+    "realMenuDecline": {
+      "head": "f2803f3a509311da6a93077f02b3da0c33fdff88",
+      "run": 52197890698,
+      "job": 161412597092,
+      "steps": 144,
+      "save": "ad1bd955f1c10a0b7955496466418f456730e123934ee0b4b144dc024a661566"
+    }
+  },
+  "integratedCandidate": {
+    "sha": "75f8f902876cdec24ae21a146c4dce3f91d82fb4",
+    "tree": "be7d826f4b1364a2bebf3dc172bdde4f6b5a4af3"
+  },
+  "actualMainFailed": {
+    "run": 52198732788,
+    "job": 161415329570,
+    "priorHold2": {
+      "run": 52198383765,
+      "job": 161414201856,
+      "diagnosticRun": 52198507761,
+      "reason": "actual targeted rule2 source event target was not null"
+    },
+    "targetedOriginal": {
+      "head": "6baca24e712f830416e698b5aa8e6de7a05ba284",
+      "run": 52198628545,
+      "job": 161414987353,
+      "source": {
+        "stamp": 31,
+        "actor": 2,
+        "card": 93,
+        "target": 1,
+        "transfer": {
+          "id": 93,
+          "src": 11,
+          "dst": 2
+        },
+        "publicSeq": 61
+      },
+      "choiceAccept": 205,
+      "choiceDecline": 241
+    },
+    "twoCompleted": [
+      {
+        "seed": 6,
+        "steps": 205,
+        "raw": "d238381983386f217143fb2b00a2a473cefc00eb55ecac4e44594f5c0ddbaa02",
+        "save": "3e0f15da205e9bc5c55b9efd46204bb8e945687dff4a8fcbe1b87ab213061173"
+      },
+      {
+        "seed": 11,
+        "steps": 194,
+        "raw": "ab2ca3e4988fb1f989e148e236c11f4b469c1f5f04b72abd1e7ae29e58196911",
+        "save": "9c616bf8388d7cece3b0e749cf1670990c7d1e3fa04d6a43c04e8c4ffca452f5"
+      }
+    ],
+    "thirdNotCompleted": {
+      "seed": 11,
+      "steps": 70,
+      "stamp": 70,
+      "hold": 9,
+      "user": 1,
+      "payer": 2,
+      "card": 24,
+      "suit": "♦",
+      "target": 0,
+      "actual": {
+        "transfers": [
+          {
+            "id": 24,
+            "src": 11,
+            "dst": 2
+          },
+          {
+            "id": 24,
+            "src": 2,
+            "dst": 1
+          }
+        ],
+        "publicRespondSeq": 158,
+        "publicPlaySeq": 159,
+        "damage": 1
+      },
+      "reason": "nonspade immediate damage and settle unproved by prior nonspade evade-bound local source proof"
+    }
+  },
+  "partialDiagnostic": {
+    "head": "c7eaed4f7a45cb3504b59672526f72e52e3ba50c",
+    "run": 52198854449,
+    "job": 161415715755,
+    "actualPairs": 18,
+    "negative": 31,
+    "coreNegative": 4,
+    "openingRejected": 3,
+    "wire": 6,
+    "missing": 39,
+    "crossRejected": 1,
+    "verdict": "diagnostics passed with explicit held third game; not total host/proof"
+  },
+  "remaining": [
+    "new integrated 48 regression not run, new integrated Lean not run, unknown nonspade immediate-damage delegated source, unobserved complex interactions, media"
+  ],
+  "registered": false,
+  "wholeHeroAccepted": false
+}
