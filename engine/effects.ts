@@ -322,9 +322,10 @@ export function resolveEffect(g: Game, e: CardEffect) {
       if (t.life === "dead" || (e.card === null ? !t.hand.length :
         !Object.values(t.equipment).includes(e.card) && !t.delays.some(d => d.card === e.card))) break;
       const id = e.card ?? t.hand[randomIndex(g, t.hand.length)];
+      const xcSingle=e.xcSingle===true&&!(t.equipment.treasure===id&&t.storage.length);
       const src = detach(g,t,id);
       if (e.obtain && g.players[e.actor].life !== "dead") receive(g,g.players[e.actor],id,src);
-      else if(!(e.obtain===false&&xcHold(g,id,src,t.seat)))discard(g,id,src);
+      else if(!(xcSingle&&e.obtain===false&&xcHold(g,id,src,t.seat)))discard(g,id,src);
       emit(g, { type: "take", actor: e.actor, target: e.target, card: e.obtain ? e.card : id, obtain: e.obtain });
       break;
     }

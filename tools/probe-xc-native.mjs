@@ -56,7 +56,7 @@ function game(seed,strategy){
   if(nx){assert.equal(nx.owner,owner);for(const r of nx.receipts){
    seen.add(r.kind);
    if(r.kind==="track")assert.ok(t.transfers.some(m=>m.id===r.card&&m.dst===2&&own(owner,m.src)));
-   if(r.kind==="hold"){assert.ok(t.resolving.includes(r.card));assert.equal(nx.held.card,r.card);}
+   if(r.kind==="hold"){assert.ok(t.resolving.includes(r.card));assert.equal(nx.held.card,r.card);console.log("xc-hold-source "+JSON.stringify({seed,revision:g.revision,held:nx.held,prompt:q.kind,title:q.title??null,choice}));}
    if(r.kind==="give"){assert.ok(t.transfers.some(m=>m.id===r.card&&m.src===2&&m.dst===1));assert.ok(t.transfers.some(m=>m.id===r.ids[0]&&own(r.target,m.src)&&m.dst===hand(owner)));}
    if(r.kind==="return"){assert.ok(t.transfers.some(m=>m.id===r.card&&m.src===2&&m.dst===hand(owner)));if(g.scenario.cards[r.card].family==="装备"){assert.ok(t.transfers.some(m=>m.id===r.card&&m.src===hand(owner)&&m.dst===2));seen.add("return-equipment");}}
    if(r.kind==="gift"){assert.equal(r.ids.length,2);assert.ok(r.ids.every(id=>t.transfers.some(m=>m.id===id&&own(owner,m.src)&&m.dst===hand(r.target))));assert.ok(t.transfers.some(m=>m.id===r.card&&m.src===gear(r.target)&&m.dst===hand(owner)));}
@@ -70,6 +70,7 @@ function game(seed,strategy){
  if(process.argv.includes("--capture")){const work=resolve(fileURLToPath(new URL("../",import.meta.url)),".nsh/verify");mkdirSync(work,{recursive:true});writeFileSync(resolve(work,"xc-"+seed+"-"+strategy+".trace.ndjson"),JSON.stringify(trace)+"\n");writeFileSync(resolve(work,"xc-"+seed+"-"+strategy+".save.json"),save);}
  return {seed,strategy,owner,steps:trace.moves.length,winner:m.state.result,seen:[...seen],cancelled:[...cancelled],restores,retained,invalid,stale,privacy,offered,rows,traceSHA:hash(JSON.stringify(trace)+"\n"),saveSHA:hash(save)};
 }
+if(process.argv.includes("--fixed")){for(const seed of [0,1])console.log("xc-fixed "+JSON.stringify(game(seed,"give-first")));}else{
 let found=false,tries=0;
 for(let seed=0;seed<120&&tries<40;seed++){
  const g=newMatch(mode,seed).state;if(!g.draft?.pool.some(row=>row.some(h=>h.versionKey===xcVersion)))continue;
@@ -79,3 +80,4 @@ for(let seed=0;seed<120&&tries<40;seed++){
 }
 console.log("xc-summary "+JSON.stringify({found,tries,elapsedMs:Date.now()-start}));
 assert.ok(found,"No real complete five-seat core five-branch game");
+}

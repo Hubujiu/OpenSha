@@ -258,10 +258,10 @@ export function validateTarget(g: Game, use: Use) {
   g.stack.push({ kind: "time", point: useTimings[7], use });
 }
 
-export function zoneOptions(g: Game, actor: Seat, target: Seat, obtain: boolean, includeDelays = true): Option[] {
+export function zoneOptions(g: Game, actor: Seat, target: Seat, obtain: boolean, includeDelays = true, singleDiscard = false): Option[] {
   const t = g.players[target];
   const option = (card: number | null, label: string, priority: number): Option => ({
-    label, priority, steps: [{ kind: "take", actor, target, card, obtain }],
+    label, priority, steps: [{ kind: "take", actor, target, card, obtain,...(singleDiscard&&g.xc?.owner===target?{xcSingle:true as const}:{}) }],
   });
   const options: Option[] = [];
   // Obtaining a card puts it in the receiver's hand. Its current hand
@@ -334,7 +334,7 @@ export function applyCard(g: Game, u: Use) {
         steps: [{ kind: "market", actor: t.seat, card: id }],
       })));
       break;
-    case "remove": pick(g, actor, def(g, u).name, zoneOptions(g, actor, t.seat, e.obtain)); break;
+    case "remove": pick(g, actor, def(g, u).name, zoneOptions(g, actor, t.seat, e.obtain,true,!e.obtain)); break;
     case "fireAttack":
       pick(g, t.seat, "火攻 · 展示手牌", t.hand.map(id => ({ label: g.scenario.cards[id].name, card: id,
         steps: [{ kind: "show", actor: t.seat, source: actor, card: id, cause: card }] })));

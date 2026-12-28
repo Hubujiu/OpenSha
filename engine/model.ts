@@ -268,7 +268,7 @@ export type Effect =
   | { kind: "silver"; actor: Seat }
   | { kind: "borrow"; actor: Seat; source: Seat; target: Seat }
   | { kind: "show"; actor: Seat; card: CardId; source: Seat; cause: CardId }
-  | { kind: "take"; actor: Seat; target: Seat; card: CardId | null; obtain: boolean }
+  | { kind: "take"; actor: Seat; target: Seat; card: CardId | null; obtain: boolean; xcSingle?:true }
   | { kind: "discard"; actor: Seat; card: CardId }
   | { kind: "draw"; actor: Seat; count: number; chenReward?:boolean }
   | { kind: "heal"; actor: Seat; amount: number }
