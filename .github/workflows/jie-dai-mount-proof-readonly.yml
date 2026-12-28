@@ -1,0 +1,40 @@
+name: Exact isolated Jie Dai actual offensive mount payment and Lean replay
+on:
+  push:
+    branches: ['dot/h2-jie-dai-mount-proof-check']
+    paths: ['.github/workflows/jie-dai-mount-proof-readonly.yml']
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 7166a24905c0f6005d19cbb60c87bf455c3379a1
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Fixed actual mount cost exact candidate
+        run: |
+          if ((git rev-parse HEAD) -ne '7166a24905c0f6005d19cbb60c87bf455c3379a1') { throw 'Unexpected source' }
+          node tools/compare-preflight/real-jie-dai.mjs 32 mount --host-only
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node -e "const a=require('node:assert/strict'),fs=require('node:fs'),x=JSON.parse(fs.readFileSync('.nsh/verify/jie-dai/mount-32.ndjson','utf8'));const before=x.moves[194].next,after=x.moves[195].next,p=before.people[before.owner];a.equal(before.revision,195);a.equal(before.pilot.tag,'daiPay');a.ok(p.equipment.includes(158));a.ok(p.slots.includes('offensive'));a.ok(after.transfers.some(m=>m.id===158&&m.src===4+4*before.owner&&m.dst===1));a.ok(!after.people[before.owner].equipment.includes(158));a.equal(after.pilot.daiPaid,159);a.equal(after.pilot.tag,'daiTarget');const live=before.people.map((v,i)=>v.life!==2?i:-1).filter(i=>i>=0),at=live.indexOf(before.owner);const calculate=(frame,minus)=>frame.people.flatMap((q,i)=>{if(i===frame.owner||q.life!==0)return[];const z=Math.abs(at-live.indexOf(i)),gap=Math.min(z,live.length-z);return Math.max(1,gap+Number(q.slots.includes('defensive'))-minus-1)===1?[i]:[]});const old=calculate(before,1),next=calculate(after,0);a.deepEqual(after.pilot.daiMenu,next);console.log('JIE_DAI_MOUNT_WITNESS '+JSON.stringify({revision:before.revision,owner:before.owner,card:158,old,next,removed:old.filter(i=>!next.includes(i))}));"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Actual Lean complete replay and classified negatives
+        run: |
+          ./tools/ci/install.ps1 -Job proof
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Push-Location formal
+          try {
+            lake.exe build
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally { Pop-Location }
+          node tools/compare-preflight/real-jie-dai.mjs 32 mount
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git diff --exit-code HEAD
