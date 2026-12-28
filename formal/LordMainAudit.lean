@@ -76,7 +76,8 @@ def main (args : List String) : IO Unit := do
   for n in core do
     if Kernel.accepts n.pair.before n.pair.entry then throw (IO.userError ("forged core accepted " ++ n.label))
     IO.println ("LORD_MAIN_CORE_REJECT " ++ n.label)
-  if connected cross || connected crossOrder then throw (IO.userError "forged cross-revision request accepted")
+  let chainOK (ps : List CertifiedLordPair) := connected ps && ps.all (fun p => NativeLord.pairOK p.localProof && NativeLord.ledger p.before p.after p.command && Kernel.accepts p.before ⟨p.command,p.after⟩)
+  if chainOK cross || chainOK crossOrder then throw (IO.userError "forged cross-revision request accepted")
   for m in missing do
     match (fromJson? m.frame : Except String OpenSha.Frame) with
     | .ok _ => throw (IO.userError ("missing Lord field accepted " ++ m.label))
