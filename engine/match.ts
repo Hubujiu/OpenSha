@@ -122,7 +122,7 @@ export function encode(match: Match): string {
 
 // Both restore APIs validate the same complete command stream. Chunk boundaries
 // expose no partial Match and occur only after a fully validated transition.
-function* restoreChunks(scenario: Scenario, text: string): Generator<void,Match,void> {
+export function* restoreChunks(scenario: Scenario, text: string): Generator<void,Match,void> {
   if (text.length > 12_000_000) throw new Error("Save too large");
   const data = JSON.parse(text);
   const legacy = data?.version === 1 && !scenario.identity?.generals.some(h=>h.versionKey) && !scenario.contest && scenario.rulePack === undefined;

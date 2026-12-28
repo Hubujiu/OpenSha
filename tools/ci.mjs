@@ -43,7 +43,11 @@ function run(exe,args,log){
   const output=(r.stdout??"")+(r.stderr??"");
   writeFileSync(join(out,log+".log"),output);
   if(r.error)throw r.error;
-  if(r.status!==0){console.error(output.slice(-7000));throw Error(log+" failed ("+(r.status??r.signal)+")");}
+  if(r.status!==0){
+    if(log==="headless")console.error(output.split(/\r?\n/).filter(line=>/^(✗|error | +at )/.test(line)).slice(0,100).join("\n"));
+    console.error(output.slice(-7000));
+    throw Error(log+" failed ("+(r.status??r.signal)+")");
+  }
   console.log(output.trim().split(/\r?\n/).slice(log==="lean"?-6:-2).join("\n"));
   return output;
 }

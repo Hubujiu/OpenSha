@@ -1,5 +1,6 @@
 import type {Action,Game,DamageEffect} from "../engine/model.ts";
-import {newMatch,submit,perspective,chooseBotAction,encode,restore,trySubmit} from "../engine/index.ts";
+import {newMatch,submit,perspective,chooseBotAction,encode,trySubmit} from "../engine/index.ts";
+import {restoreChunks} from "../engine/match.ts";
 import {command,project,certify} from "../engine/kernel.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
 import {maDai,wuYi,benxiFlag,cohortRiding} from "../engine/abilities/h110-cohort-binding.ts";
@@ -92,7 +93,7 @@ function* cohortSteps(key:string,seed:number,decline=false,capture=false){
         check(routed.some(x=>x.seq===e.seq && x.address.versionKey===key && x.address.kind==="skill"),"missing exact public skill route");
         check(!stream.take(),"unapproved recording entered queue");counts.voice++;
         if(!counts.restoreAtSkill){
-          check(JSON.stringify(restore(scenario,encode(next)).state)===JSON.stringify(next.state),"skill checkpoint restore mismatch");
+          check(JSON.stringify((yield* restoreChunks(scenario,encode(next))).state)===JSON.stringify(next.state),"skill checkpoint restore mismatch");
           counts.restoreAtSkill++;
         }
       }
@@ -125,7 +126,10 @@ function* cohortSteps(key:string,seed:number,decline=false,capture=false){
   }
   check(m.state.result!==null,"not terminal");
   yield;
-  const restored=restore(scenario,encode(m));
+  // Drive every validated command page through the same generator as the UI.
+  // The 449-move game otherwise blocks one synchronous NSH call on Windows.
+  const restored=yield* restoreChunks(scenario,encode(m));
+  check(encode(restored)===encode(m),"terminal command history mismatch");
   check(JSON.stringify(restored.state)===JSON.stringify(m.state),"terminal restore mismatch");
   stream.reset(key,m.state.sequence);
   check(!stream.observe(perspective(restored.state,owner),m.state.sequence).length,"restored voice replay");
