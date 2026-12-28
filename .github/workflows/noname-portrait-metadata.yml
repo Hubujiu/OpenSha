@@ -1,0 +1,26 @@
+name: Noname base portrait metadata and local geometry gate
+on:
+  push:
+    branches: [dot/noname-portrait-metadata-gate]
+permissions:
+  contents: read
+jobs:
+  portrait:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            tools/noname-portrait
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - run: node --expose-internals --test tools/noname-portrait/noname-portrait-index.test.cjs
+      - name: Real local synthetic image decoding and geometry verification
+        run: |
+          python -c "import PIL; print('Pillow', PIL.__version__)" || python -m pip install --no-cache-dir Pillow==13.0.0
+          python -c "import PIL; print('Pillow', PIL.__version__)"
+          PYTHONDONTWRITEBYTECODE=1 python tools/noname-portrait/noname_portrait_gate_test.py

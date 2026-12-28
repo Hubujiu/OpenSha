@@ -1,0 +1,76 @@
+{
+  "sourceCommit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+  "upstreamResolver": {
+    "path": "apps/core/noname/init/polyfill.ts",
+    "blob": "dc294b901be574894ebb731b19ebdd0cd7e98d44"
+  },
+  "upstreamViewportCSS": {
+    "path": "apps/core/layout/default/layout.css",
+    "blob": "3ebf9a1915fd8dc3ba4e43996326f5b986149d29"
+  },
+  "metadataFiles": 52,
+  "parseProblems": 0,
+  "characters": 2589,
+  "states": {
+    "static-reference-path": 2558,
+    "missing-base-image": 31
+  },
+  "treeBaseImages": 2730,
+  "extensions": {
+    "jpg": 2728,
+    "png": 2
+  },
+  "uniqueMatchedPaths": 2520,
+  "explicitImgRows": 41,
+  "sameDisplayNameGroups": 58,
+  "sameDisplayNameRows": 121,
+  "sharedImageGroups": 34,
+  "sharedImageRows": 72,
+  "packageDisplayNameMissing": 35,
+  "canonicalJoin": {
+    "registrySha256": "050fcff9694a101857607bb57584b234e1996a1fa40d2c4a154c256dc169ca41",
+    "joined": 2589,
+    "missingIdentity": 0,
+    "packageNameMissingResolved": 34,
+    "existingNameConflicts": 0,
+    "canonicalNameMissing": 1,
+    "canonicalSameNameGroups": 58,
+    "canonicalSameNameRows": 121,
+    "identityOnly": true
+  },
+  "privateIndexSha256": "6a0fd32df0c7f779667de651058396cfbfbf2098f3784a3224b177e65f6a0f53",
+  "localTests": {
+    "node": 2,
+    "pillow": 5,
+    "pillowVersion": "13.0.0",
+    "sourceFixture": [
+      800,
+      1200
+    ],
+    "candidateFixture": [
+      1024,
+      1536
+    ],
+    "slot": [
+      112,
+      160
+    ],
+    "coverVisibleRectangle": [
+      0,
+      36.571428571428555,
+      1024,
+      1499.4285714285716
+    ],
+    "alphaMargins": [
+      0.125,
+      0.08333333333333333,
+      0.1240234375,
+      0.08268229166666667
+    ]
+  },
+  "actualUpstreamImageBytesRead": 0,
+  "originalPortraitApprovals": 0,
+  "visualApprovals": 0,
+  "distributionApprovals": 0,
+  "realHeroArtwork": false
+}

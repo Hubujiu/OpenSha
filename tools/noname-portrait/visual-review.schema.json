@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Independent visual review receipt, not generated or approved by geometry gate",
+  "type": "object",
+  "required": [
+    "sourceCommit",
+    "characterPack",
+    "characterId",
+    "referenceBlobSha",
+    "referenceSha256",
+    "candidateSha256",
+    "profileId",
+    "slot",
+    "reviewerId",
+    "checks",
+    "visualVerdict",
+    "reviewedAt"
+  ],
+  "properties": {
+    "sourceCommit": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "characterPack": {
+      "type": "string"
+    },
+    "characterId": {
+      "type": "string"
+    },
+    "referenceBlobSha": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "referenceSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "candidateSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "profileId": {
+      "type": "string"
+    },
+    "slot": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "reviewerId": {
+      "type": "string"
+    },
+    "checks": {
+      "type": "object",
+      "required": [
+        "subjectIdentity",
+        "pose",
+        "clothing",
+        "props",
+        "background",
+        "styleConsistency",
+        "composition",
+        "anatomy",
+        "visibleCrop"
+      ],
+      "properties": {
+        "subjectIdentity": {
+          "enum": [
+            "pass",
+            "fail",
+            "unverified"
+          ]
+        },
+        "pose": {
+          "enum": [
+            "pass",
+            "fail",
+            "unverified"
+          ]
+        },
+        "clothing": {
+          "enum": [
+            "pass",
+            "fail",
+            "unverified"
+          ]
+        },
+        "props": {
+          "enum": [
+            "pass",
+            "fail",
+            "unverified"
+          ]
+        },
+        "background": {
+          "enum": [
+            "pass",
+            "fail",
+            "unverified"
+          ]
+        },
+        "styleConsistency": {
+          "enum": [
+            "pass",
+            "fail",
+            "unverified"
+          ]
+        },
+        "composition": {
+          "enum": [
+            "pass",
+            "fail",
+            "unverified"
+          ]
+        },
+        "anatomy": {
+          "enum": [
+            "pass",
+            "fail",
+            "unverified"
+          ]
+        },
+        "visibleCrop": {
+          "enum": [
+            "pass",
+            "fail",
+            "unverified"
+          ]
+        }
+      }
+    },
+    "visualVerdict": {
+      "enum": [
+        "reviewed-pass",
+        "reviewed-fail",
+        "unverified"
+      ]
+    },
+    "reviewedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "notes": {
+      "type": "string"
+    }
+  }
+}
