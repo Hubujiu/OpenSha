@@ -1,0 +1,27 @@
+import {expect,test} from "nsh/test";
+import {newMatch,restore,encode} from "../engine/index.ts";
+import {checkOpening,project} from "../engine/kernel.ts";
+import {pilotRoster,roster} from "../engine/generated.ts";
+import {pilotRegistry,pilotIdentity} from "../standard/hero-pilot.ts";
+import {identity} from "../standard/identity.ts";
+import {xcVersion,xcRevision,xcHero,xcIdentity,guyingKey,muzhenKey} from "../engine/abilities/xc-binding.ts";
+import {assertPilotRosterContract} from "./pilot-roster-contract.ts";
+test("exact Xiang Chong adds one opt-in candidate without altering the existing 52 registrations",()=>{
+ assertPilotRosterContract();
+ expect(pilotRoster[52]).toEqual({skills:[guyingKey,muzhenKey],name:xcVersion,hp:4,gender:"男",faction:"蜀"});
+ expect(pilotRegistry.get(xcVersion)).toMatchObject({versionKey:xcVersion,name:xcHero.name,version:"经典"});
+ const mode=pilotIdentity(5,xcVersion),cfg=mode.identity!;
+ expect(mode.id).toBe(xcIdentity);expect(cfg.generals.slice(0,-1)).toEqual(roster);
+ expect(cfg.generals.at(-1)).toEqual({...xcHero,skills:[guyingKey,muzhenKey]});
+ expect(()=>pilotIdentity(4,xcVersion)).toThrow();
+ expect(()=>pilotIdentity(5,xcVersion,"{}")).toThrow();
+ const initial=newMatch(mode,0),save=encode(initial);expect(project(initial.state).pilot.xc).toBe(undefined);
+ checkOpening(project(initial.state));expect(encode(restore(mode,save))).toBe(save);
+ const old=identity(5),prior=newMatch(old,0),f=project(prior.state);
+ expect(f.pilot.xc).toBe(undefined);expect(()=>restore(old,save)).toThrow();expect(()=>restore(mode,encode(prior))).toThrow();
+ expect(()=>newMatch({...mode,id:"identity-1-5"},0)).toThrow();
+ const wrong={...cfg.generals.at(-1)!,revision:xcRevision+1};
+ expect(()=>newMatch({...mode,identity:{...cfg,generals:[...cfg.generals.slice(0,-1),wrong]}},0)).toThrow();
+ const guard={...cfg.generals.at(-1)!,skills:[guyingKey]};
+ expect(()=>newMatch({...mode,identity:{...cfg,generals:[...cfg.generals.slice(0,-1),guard]}},0)).toThrow();
+});
