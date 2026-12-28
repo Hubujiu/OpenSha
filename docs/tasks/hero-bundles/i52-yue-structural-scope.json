@@ -250,8 +250,8 @@
     ]
   },
   "candidate": {
-    "commit": "51f3044902cf0c3569ed6bb6bbdf3f0e161be1af",
-    "tree": "2253a3e4b1136459693c150606d006ddd4c32246"
+    "commit": "21e2fdea4113103659956a497bf85e0003de4d6e",
+    "tree": "4f16987e805b64f2f9b454218b3234360fed6ca8"
   },
   "append": [
     {
@@ -357,7 +357,7 @@
     },
     {
       "path": "formal/OpenSha/Xiaoguo.lean",
-      "blob": "61993da1c20f853b0f88ac8ad0ebedad2a09a887"
+      "blob": "12e1dffaf9c0c3429686273a032679d145851a2d"
     },
     {
       "path": "standard/hero-pilot.ts",
