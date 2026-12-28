@@ -79,6 +79,8 @@ export function project(g: Game) {
   const pick=q?.kind==="pick"?q.options[0]?.steps[0]:undefined;
   const mounted=pick?.kind!=="h207"?"":pick.stage==="offer"?(g.h207?.bow?.actor===pick.use.actor?"bowOffer":"tieOffer"):
     pick.stage==="plan"?(pick.actor===g.h207?.rider?.actor?"tiePlan":"tieDefend"):"tieLoot";
+  const silenceTarget=mounted==="tieOffer" && pick?.kind==="h207" && pick.stage==="offer"?pick.use.target:
+    mounted==="tiePlan"?g.h207?.rider?.pending?.target:undefined;
   const death=q?.kind==="pick"?q.options[0]?.steps.find(e=>e.kind==="deathChoice"):undefined;
   const result = results.findIndex(name => name === g.result);
   const count = q?.kind === "draft" ? g.draft!.pool[q.actor].length :
@@ -108,6 +110,7 @@ export function project(g: Game) {
     qing:qingView(g),
     pilot:{
       ...(declaration?{declaration}:{}),
+      ...(silenceTarget!=null?{silenceTarget}:{}),
       ...(g.players.some(p=>p.mountedSilence)?{silenced:g.players.flatMap(p=>p.mountedSilence?[p.seat]:[])}:{}),
       ...(g.stack.some(e=>e.kind==="phaseBody"&&e.phase==="prepare")?{awaitingPrepare:true}:{}),
       ...(zhenNext?.kind==="zhen"&&zhenNext.stage==="next"&&zhenNext.remaining.length?{zhenQueue:zhenNext.remaining}:{}),
@@ -695,6 +698,19 @@ function patientAtGrowth(s:Frame,t:Frame,patients:readonly number[]){
   return v.life===0 && v.hp<v.cap;
 }
 export function certify(before: Frame, next: Frame, c: Command) {
+  const tag=before.pilot.tag,target=before.pilot.silenceTarget;
+  const installs=tag==="muster" && c.kind===0 &&
+    c.choice<before.people.filter(p=>p.life===0 && p.equipment.length<5).length;
+  requireRule(next.pilot.spent===(before.pilot.spent || installs) && !(before.pilot.spent && installs),
+    "equipment grant lifetime");
+  const applying=tag==="tieOffer" && c.kind===0 && c.choice===0;
+  const expected=before.turn!==next.turn?[]:before.people.flatMap((_,i)=>
+    before.pilot.silenced?.includes(i) || applying && target===i?[i]:[]);
+  requireRule((tag==="tieOffer" || tag==="tiePlan"?
+    target!=null && target!==before.actor && before.people[target]?.life===0:target==null) &&
+    (!applying || next.pilot.silenceTarget===target && next.turn===before.turn) &&
+    (tag!=="tiePlan" || target===next.actor && next.turn===before.turn) &&
+    sameData(next.pilot.silenced??[],expected),"suppression lifetime");
   if(before.pilot.tag==="answer"){
     const id=before.pilot.shown-1,other=before.people[before.actor]?.hand[c.choice];
     requireRule(c.kind===0 && catalog[id] && catalog[other] &&

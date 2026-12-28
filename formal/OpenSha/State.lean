@@ -341,6 +341,7 @@ structure Pilot where
   zhenQueue? : Option (List Nat) := none
   yueGear? : Option Nat := none
   silenced? : Option (List Nat) := none
+  silenceTarget? : Option Nat := none
   awakeningProof : Option AwakeningProof := none
   yuePending : List YuePending := []
   yueReceipt : List YueReceipt := []
@@ -528,10 +529,10 @@ def activeHand (s : Frame) := (s.people[s.actor]?.map Person.hand).getD []
 def activeHP (s : Frame) := (s.people[s.actor]?.map Person.hp).getD 0
 
 def rulesView (s : Frame) : Ruleset.View :=
-  let players := s.people.map fun p =>
+  let players := s.people.zipIdx.map fun (p,i) =>
     Ruleset.PublicSeat.mk p.alive p.hp p.cap p.hand.length p.general
       (p.equipment.map Deck.face) p.status.linked p.status.faceDown ""
-      (((Roster.lookup p.general).map (·.skills)).getD []) false
+      (Roster.publicSkills p.general (p.awakened || p.returned) (s.pilot.silenced.contains i)) false
   ⟨players,s.owner,s.turn,s.extra,s.ruleMarks,s.result != 0,
     s.draw.length + s.discard.length,s.resolving,s.extras⟩
 

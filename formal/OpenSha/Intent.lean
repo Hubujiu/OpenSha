@@ -33,7 +33,8 @@ namespace Intent
 open Targeting
 
 def held (p : Person) (id : Nat) := p.hand.contains id || p.storage.contains id
-def has (p : Person) (skill : String) := Roster.has p.general skill
+def has (s : Frame) (i : Nat) (p : Person) (skill : String) :=
+  (Roster.publicSkills p.general (p.awakened || p.returned) (s.pilot.silenced.contains i)).contains skill
 def weapon (p : Person) (paid : List Nat := []) :=
   ((p.equipment.find? (fun i => Deck.gear i == "weapon" && !paid.contains i)).map Deck.face).getD ""
 
@@ -122,13 +123,13 @@ def ordinaryMaterial (s : Frame) (p : Person) (c : Command) : Bool :=
     if c.name = "" then held p i && face == Deck.face i
     else if c.name = face then held p i && face != Deck.face i
     else (
-      (c.name == "杀" && ((has p "武圣" && red s i) || (has p "龙胆" && face == "闪"))) ||
-      (c.name == "闪" && ((has p "龙胆" && tag face == 1) ||
-       (has p "倾国" && !red s i && held p i) ||
+      (c.name == "杀" && ((has s s.actor p "武圣" && red s i) || (has s s.actor p "龙胆" && face == "闪"))) ||
+      (c.name == "闪" && ((has s s.actor p "龙胆" && tag face == 1) ||
+       (has s s.actor p "倾国" && !red s i && held p i) ||
        (p.general == "msgs-12405-classic" && !red s i && p.hand.contains i))) ||
-      (c.name == "过河拆桥" && has p "奇袭" && !red s i) ||
-      (c.name == "乐不思蜀" && has p "国色" && suit s i == 3) ||
-      (c.name == "桃" && has p "急救" && s.owner != s.actor && red s i && s.demand == 4) ||
+      (c.name == "过河拆桥" && has s s.actor p "奇袭" && !red s i) ||
+      (c.name == "乐不思蜀" && has s s.actor p "国色" && suit s i == 3) ||
+      (c.name == "桃" && has s s.actor p "急救" && s.owner != s.actor && red s i && s.demand == 4) ||
       (c.name == "火杀" && weapon p == "朱雀羽扇" && face == "杀"))
   | [i,j] => weapon p == "丈八蛇矛" && c.name == "杀" && held p i && held p j
   | _ => false
@@ -349,9 +350,9 @@ def targetArgs (s : Frame) (c : Command) (k a t : Nat) (p q : Person) : List Int
   let d := distance s a t p q paid
   let limited := k == 6 || k == 13
   let allowed := rangeGate s (afterPayment s a p paid) a t "@targetInRange"
-    (effective c) (has p "奇才" || p.general == "msgs-2475-classic" && a == s.owner && s.phase == 3 && s.flags.contains "msgs-2475-classic/sk-2476/range" || decide (d ≤ 1))
+    (effective c) (has s a p "奇才" || p.general == "msgs-2475-classic" && a == s.owner && s.phase == 3 && s.flags.contains "msgs-2475-classic/sk-2476/range" || decide (d ≤ 1))
   [k,bit (a == t),hand,q.hand.length + q.equipment.length + q.delays.length,
-   bit (q.slots.contains "weapon"),bit (has q "空城" && hand == 0),bit (has q "谦逊"),
+   bit (q.slots.contains "weapon"),bit (has s t q "空城" && hand == 0),bit (has s t q "谦逊"),
    bit allowed,(if limited then 2 else d),attackReach s c a t p q paid,bit (duplicate q k)]
 
 def allows (s : Frame) (c : Command) (k a t : Nat) : Bool :=
@@ -368,7 +369,7 @@ def targets (s : Frame) (c : Command) : Bool :=
   else c.targets.all (allows s c k s.actor)
 
 def canAsk (s : Frame) (p : Person) (name : String) :=
-  p.role == 0 && has p name && s.callAllowed &&
+  p.role == 0 && has s s.actor p name && s.callAllowed &&
   ((name == "护驾" && s.demand == 1) || (name == "激将" && s.demand == 2))
 
 def activatedName (id : Nat) := "rule#" ++ toString id
@@ -378,14 +379,14 @@ def canInvoke (s : Frame) (id : Nat) :=
     Ruleset.enabled s.book s.rulesView ⟨"主动发动",s.actor,none,"","",id,none⟩ false ⟨s.actor,id⟩
 
 def fleetReady (s : Frame) (p : Person) (name : String) : Bool :=
-  p.general == "msgs-4743-classic" && s.actor == s.owner && has p name &&
+  p.general == "msgs-4743-classic" && s.actor == s.owner && has s s.actor p name &&
     ((name == "msgs-4743-classic/sk-4744" &&
       (s.people.filter fun t => t.life == 0 && !t.equipment.isEmpty).length >= 2) ||
      (name == "msgs-4743-classic/sk-4745" &&
       s.people.any fun t => t.life == 0 && t.status.linked))
 
 theorem fleet_owner {s : Frame} {p : Person} {name : String} (h : fleetReady s p name) :
-    p.general = "msgs-4743-classic" ∧ s.actor = s.owner ∧ has p name = true := by
+    p.general = "msgs-4743-classic" ∧ s.actor = s.owner ∧ has s s.actor p name = true := by
   simp only [fleetReady, Bool.and_eq_true, beq_iff_eq] at h
   exact ⟨h.1.1.1, h.1.1.2, h.1.2⟩
 
@@ -407,7 +408,7 @@ def aidSum (ids : List Nat) :=
 
 def activate (s : Frame) (p : Person) (name : String) :=
   if s.prompt = 5 then canAsk s p name
-  else if name = "激将" then p.role == 0 && has p name && s.callAllowed
+  else if name = "激将" then p.role == 0 && has s s.actor p name && s.callAllowed
   else if !name.startsWith "rule#" && name == "msgs-1532-classic/sk-1550" then
     p.general == "msgs-1532-classic" && s.actor == s.owner && s.phase == 3 && !s.flags.contains "jiyu/stop" &&
     s.people.zipIdx.any (fun (t,i) => t.life == 0 && !t.hand.isEmpty && !s.flags.contains ("jiyu/target/" ++ toString i))
@@ -419,12 +420,12 @@ def activate (s : Frame) (p : Person) (name : String) :=
     s.people.zipIdx.any (fun (t,i) => i != s.owner && t.life == 0 && !t.hand.isEmpty && !(((Roster.lookup t.general).map (·.skills)).getD []).contains "谦节")
   else !s.flags.contains name &&
     (if name = "木牛流马" then p.treasure && !p.hand.isEmpty
-     else (name == "msgs-3338-classic/sk-3339" && has p name && s.actor == s.owner && s.phase == 3 &&
+     else (name == "msgs-3338-classic/sk-3339" && has s s.actor p name && s.actor == s.owner && s.phase == 3 &&
        p.hand.any (fun i => !s.flags.contains (name ++ "/" ++ (["基本","锦囊","锦囊","装备"][(Deck.card i).family]?).getD "")) &&
        s.people.zipIdx.any (fun (t,i) => t.life == 0 && t.hp < (t.cap : Int) && !s.flags.contains (name ++ "/done/" ++ toString i))) ||
-       (name == "msgs-3300-classic/sk-3301" && has p name && s.actor == s.owner && s.phase == 3 &&
+       (name == "msgs-3300-classic/sk-3301" && has s s.actor p name && s.actor == s.owner && s.phase == 3 &&
        !p.hand.isEmpty && s.people.zipIdx.any (fun (t,i) => i != s.actor && t.life == 0)) ||
-       (name == "msgs-2846-classic/sk-2847" && has p name && s.actor == s.owner && s.phase == 3 &&
+       (name == "msgs-2846-classic/sk-2847" && has s s.actor p name && s.actor == s.owner && s.phase == 3 &&
        (s.flags.filter (fun f => f.startsWith (name ++ "/"))).length >= p.hp.toNat) ||
        (name == "msgs-3101-classic/sk-3103" && p.general == "msgs-3101-classic" && s.actor == s.owner && s.phase == 3) ||
        (name == "msgs-14393-classic/sk-14394" && p.general == "msgs-14393-classic" && s.actor == s.owner && s.phase == 3 && decide (0 < p.hand.length + p.equipment.length) && decide (p.hand.length + p.equipment.length ≤ (s.draw.filter (fun id => (Deck.card id).family == 0)).length)) ||
@@ -441,7 +442,7 @@ def activate (s : Frame) (p : Person) (name : String) :=
        (name == "msgs-3670-classic/sk-3676" && p.general == "msgs-3670-classic" &&
        s.actor == s.owner && !s.pilot.spent && s.people.any (fun t => t.life == 0 && t.equipment.length < 5)) ||
        (name == "msgs-17464-classic/sk-17496" && p.general == "msgs-17464-classic" &&
-        has p name && s.actor == s.owner && (s.people.filter (·.life == 0)).length > 1) ||
+        has s s.actor p name && s.actor == s.owner && (s.people.filter (·.life == 0)).length > 1) ||
        (name == "msgs-13237-classic/sk-13244" && p.general == "msgs-13237-classic" &&
        s.actor == s.owner && (s.people.filter (·.life == 0)).length > 1) ||
        (name == "msgs-3120-classic/sk-3123" && p.general == "msgs-3120-classic" && s.actor == s.owner && s.phase == 3 && p.awakened && !p.fields.isEmpty &&
@@ -455,7 +456,7 @@ def activate (s : Frame) (p : Person) (name : String) :=
            (!q.hand.isEmpty || !q.equipment.isEmpty) && distance s s.actor t p q [] <= reach s s.actor p [])) ||
        (name == "msgs-3833-classic/sk-3845" && p.general == "msgs-3833-classic" &&
         s.actor == s.owner && s.people.zipIdx.any (fun (q,t) => t != s.actor && q.life == 0 && !q.hand.isEmpty)) ||
-       grantReady s p name || fleetReady s p name || (has p name && ["苦肉","制衡","仁德","反间","青囊","结姻","离间"].contains name) ||
+       grantReady s p name || fleetReady s p name || (has s s.actor p name && ["苦肉","制衡","仁德","反间","青囊","结姻","离间"].contains name) ||
        s.book.any fun r => name == activatedName r.id && canInvoke s r.id)
 
 def permitted (s : Frame) (p : Person) (c : Command) :=

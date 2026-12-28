@@ -134,6 +134,10 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     const mixed=run(node,["tools/verify-pool.mjs","--proof"],"mixed-proof");
     const stats=JSON.parse(mixed.match(/^MIXED_IDENTITY (.+)$/m)[1]);
     assert.ok(stats.games>=34 && stats.games===stats.leanGames && stats.negativeChecks>=5);
+    const matrix=run(node,["tools/verify-pool.mjs","--matrix-proof"],"mixed-matrix-proof");
+    const pairs=JSON.parse(matrix.match(/^MIXED_IDENTITY (.+)$/m)[1]);
+    assert.ok(pairs.games>=395 && pairs.games===pairs.leanGames && pairs.negativeChecks>=11);
+    assert.equal(pairs.heroPairs,79*78/2);
     run(node,["tools/verify-unified-dsl.mjs"],"unified-contracts");
     run(node,["tools/verify-unified-tla.mjs"],"unified-scheduler");
   }

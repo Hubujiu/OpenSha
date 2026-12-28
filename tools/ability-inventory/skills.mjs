@@ -33,8 +33,8 @@ export function collectSkills(program, root, files) {
     ...data('engine/generated.ts', 'trials').map(row => ({...row, group: 'generated-trials'})),
     ...probes.map(row => ({...row, group: 'probes'})),
   ];
-  const grants = data('engine/abilities/loadout.ts', 'grants').map(([requiresSpent, key]) => ({
-    key, requiresSpent, acquisition: 'awakening-grant-table', source: location(root, variable(source('engine/abilities/loadout.ts'), 'grants')),
+  const grants = data('engine/abilities/loadout.ts', 'grants').map(({source:requiresSpent, grant:key, revoke}) => ({
+    key, requiresSpent, ...(revoke ? {revoke} : {}), acquisition: 'awakening-grant-table', source: location(root, variable(source('engine/abilities/loadout.ts'), 'grants')),
   }));
   const dynamicAcquisition = [];
   visit(source('engine/abilities/loadout.ts'), node => {

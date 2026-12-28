@@ -11,7 +11,7 @@ import { afterPayment, statQuery, activeName, canInvoke, distanceQuery } from ".
 import type { View } from "./ruleset/language.ts";
 import {grantKey,peiXiu} from "./abilities/atlas-binding.ts";
 import { fleetSkills,wangJun } from "./abilities/fleet-binding.ts";
-import { catalog, pilotRoster, roster } from "./generated.ts";
+import { catalog, compulsory, pilotRoster, progressions, roster } from "./generated.ts";
 import type { Command, Frame } from "./kernel.ts";
 import { rule } from "./vm.ts";
 
@@ -21,7 +21,18 @@ const slots = new Map<string,string>(catalog.map(row=>[row[0],row[4]]));
 const tags = new Map<string,number>(catalog.map(row=>[row[0],row[6]]));
 const families=["基本","锦囊","延时","装备"] as const;
 const familyByName=new Map<string,typeof families[number]>(catalog.map(row=>[row[0],families[row[1]]]));
-const has = (p: Person, skill: string) => !!skills.get(p.general)?.includes(skill);
+// Reconstruct from the validated public frame. Never trust the skill names
+// inside the extension journal as evidence of a grant.
+const locked=new Set<string>(compulsory);
+function visible(s:Frame,p:Person,i:number) {
+  let names=skills.get(p.general)??[];
+  if(p.awakened || p.returned)for(const r of progressions)if(names.includes(r.source)){
+    names=[...names.filter(k=>k!==r.revoke),r.grant];
+  }
+  return s.pilot.silenced?.includes(i)?names.filter(k=>locked.has(k)):names;
+}
+const has = (s: Frame, p: Person, skill: string) =>
+  visible(s,p,s.people.indexOf(p)).includes(skill);
 const held = (p: Person, i: number) => p.hand.includes(i) || p.storage.includes(i);
 const weapon = (p: Person, paid: number[] = []) => p.equipment.find(i=>catalog[i][4] === "weapon" && !paid.includes(i));
 const equipped = (p: Person, paid: number[] = []) => catalog[weapon(p,paid) ?? -1]?.[0] ?? "";
@@ -49,11 +60,11 @@ function material(s: Frame, p: Person, c: Command): boolean {
   if (c.name === "") return held(p,i) && name===raw;
   if (c.name === name) return held(p,i) && name!==raw;
   switch (c.name) {
-    case "杀": return has(p,"武圣") && red || has(p,"龙胆") && name === "闪";
-    case "闪": return p.general==="msgs-12405-classic" && !red && p.hand.includes(i) || has(p,"龙胆") && tags.get(name)===1 || has(p,"倾国") && !red && held(p,i);
-    case "过河拆桥": return has(p,"奇袭") && !red;
-    case "乐不思蜀": return has(p,"国色") && suit === 3;
-    case "桃": return has(p,"急救") && s.owner !== s.actor && red && s.demand === 4;
+    case "杀": return has(s,p,"武圣") && red || has(s,p,"龙胆") && name === "闪";
+    case "闪": return p.general==="msgs-12405-classic" && !red && p.hand.includes(i) || has(s,p,"龙胆") && tags.get(name)===1 || has(s,p,"倾国") && !red && held(p,i);
+    case "过河拆桥": return has(s,p,"奇袭") && !red;
+    case "乐不思蜀": return has(s,p,"国色") && suit === 3;
+    case "桃": return has(s,p,"急救") && s.owner !== s.actor && red && s.demand === 4;
     case "火杀": return equipped(p) === "朱雀羽扇" && name === "杀";
     default: return false;
   }
@@ -61,8 +72,8 @@ function material(s: Frame, p: Person, c: Command): boolean {
 
 const chunRange="msgs-2475-classic/sk-2476/range";
 export function rulesView(s:Frame): View {
-  const people = s.people.map(p=>({alive:p.life!==2,hp:p.hp,cap:p.cap,hand:p.hand.length,
-    general:p.general,skills:skills.get(p.general)??[],silenced:false,equipment:p.equipment.map(id=>catalog[id][0]),linked:p.status.linked,faceDown:p.status.faceDown,partner:""}));
+  const people = s.people.map((p,i)=>({alive:p.life!==2,hp:p.hp,cap:p.cap,hand:p.hand.length,
+    general:p.general,skills:visible(s,p,i),silenced:false,equipment:p.equipment.map(id=>catalog[id][0]),linked:p.status.linked,faceDown:p.status.faceDown,partner:""}));
   return {people,anchor:s.owner,turn:s.turn,extra:s.extra,marks:s.ruleMarks,stopped:s.result!==0,
     stock:s.draw.length+s.discard.length,processing:s.resolving,extras:s.extras};
 }
@@ -141,18 +152,18 @@ function allows(s: Frame, c: Command, tag: number, a: number, t: number) {
     tag === 13 && q.delayKinds.includes(1);
   const weaponRange = catalog[weapon(p,paid) ?? -1]?.[5] ?? 1;
   const range=v?statQuery(s.book,v,"@reach",a,weaponRange):weaponRange;
-  const limited=tag===6 || tag===13, genius=has(p,"奇才") || p.general==="msgs-2475-classic" && a===s.owner && s.phase===3 && s.flags.includes(chunRange);
+  const limited=tag===6 || tag===13, genius=has(s,p,"奇才") || p.general==="msgs-2475-classic" && a===s.owner && s.phase===3 && s.flags.includes(chunRange);
   const name=a===s.actor?effective(c):"杀";
   const measured=tag===1 && v && s.book.some(r=>r.point==="@attackDistance")?
     decide(s.book,v,"@attackDistance",a,t,{name:""},d,1,65535):d;
   const normal=limited?genius || d<=1:measured<=range;
   const allowed=v ? inRange(s.book,v,a,t,{name,family:familyByName.get(name)},tag===1,normal) : normal;
   return !!rule("target",tag,+(a === t),hand,q.hand.length+q.equipment.length+q.delays.length,+q.slots.includes("weapon"),
-    +(has(q,"空城") && !hand),+has(q,"谦逊"),+allowed,limited?2:d,allowed?Math.max(range,d):0,+dup);
+    +(has(s,q,"空城") && !hand),+has(s,q,"谦逊"),+allowed,limited?2:d,allowed?Math.max(range,d):0,+dup);
 }
 
 function activate(s: Frame, p: Person, name: string) {
-  const lord = p.role === 0 && has(p,name) && s.callAllowed;
+  const lord = p.role === 0 && has(s,p,name) && s.callAllowed;
   if (s.prompt === 5) return lord && (name === "护驾" && s.demand === 1 || name === "激将" && s.demand === 2);
   if (name === "激将") return lord;
   if(name==="msgs-1532-classic/sk-1550")return p.general==="msgs-1532-classic" && s.actor===s.owner && s.phase===3 &&
@@ -162,11 +173,11 @@ function activate(s: Frame, p: Person, name: string) {
     s.people.some((t,i)=>i!==s.owner&&t.life===0&&t.hand.length>0&&!skills.get(t.general)?.includes("谦节"));
   if(name==="msgs-3664-classic/sk-3668")return p.general==="msgs-3664-classic"&&s.actor===s.owner&&s.phase===3&&p.hand.length>0&&
     s.people.some((t,i)=>i!==s.owner&&t.life===0&&t.hand.length>0&&!skills.get(t.general)?.includes("谦节"));
-  if(name==="msgs-3338-classic/sk-3339")return has(p,name) && s.actor===s.owner && s.phase===3 &&
+  if(name==="msgs-3338-classic/sk-3339")return has(s,p,name) && s.actor===s.owner && s.phase===3 &&
     p.hand.some(i=>!s.flags.includes(name+"/"+["基本","锦囊","锦囊","装备"][catalog[i][1]])) &&
     s.people.some((t,i)=>t.life===0 && t.hp<t.cap && !s.flags.includes(name+"/done/"+i));
-  if(name==="msgs-3300-classic/sk-3301")return has(p,name) && s.actor===s.owner && s.phase===3 && p.hand.length>0 && s.people.some((t,i)=>i!==s.actor && t.life===0);
-  if(name==="msgs-2846-classic/sk-2847")return has(p,name) && s.actor===s.owner && s.phase===3 && s.flags.filter(f=>f.startsWith(name+"/")).length>=p.hp;
+  if(name==="msgs-3300-classic/sk-3301")return has(s,p,name) && s.actor===s.owner && s.phase===3 && p.hand.length>0 && s.people.some((t,i)=>i!==s.actor && t.life===0);
+  if(name==="msgs-2846-classic/sk-2847")return has(s,p,name) && s.actor===s.owner && s.phase===3 && s.flags.filter(f=>f.startsWith(name+"/")).length>=p.hp;
   if(name==="msgs-14393-classic/sk-14394")return p.general==="msgs-14393-classic" && s.actor===s.owner && s.phase===3 && p.hand.length+p.equipment.length>0 && s.draw.filter(i=>catalog[i][1]===0).length>=p.hand.length+p.equipment.length;
   if(name==="msgs-14393-classic/sk-14395")return p.general==="msgs-14393-classic" && s.actor===s.owner && s.phase===3 && p.hand.length>0;
   if(name==="msgs-2475-classic/sk-2476")return p.general==="msgs-2475-classic" && s.actor===s.owner && s.phase===3;
@@ -197,7 +208,7 @@ function activate(s: Frame, p: Person, name: string) {
       return distanceQuery(s.book,v,s.actor,t,base)<=(catalog[weapon(p)??-1]?.[5]??1);
     });
   }
-  if(name===bique)return has(p,name) && p.general===guo && s.actor===s.owner && s.people.some(t=>t!==p && t.life===0);
+  if(name===bique)return has(s,p,name) && p.general===guo && s.actor===s.owner && s.people.some(t=>t!==p && t.life===0);
   if(name===feint.key)return p.general===cao && s.actor===s.owner && s.people.some(t=>t!==p && t.life===0 && t.hand.length);
   if(name===rongKey)return p.general===zhangNi && s.actor===s.owner && s.people.some(t=>t!==p && t.life===0);
   if(name===grantKey){
@@ -210,11 +221,11 @@ function activate(s: Frame, p: Person, name: string) {
     }).length>=2;
   }
   const fleet=fleetSkills.find(x=>x.key===name);
-  if(fleet)return p.general===wangJun.versionKey && s.actor===s.owner && has(p,name) &&
+  if(fleet)return p.general===wangJun.versionKey && s.actor===s.owner && has(s,p,name) &&
     s.people.filter(t=>t.life===0 && (fleet.min===2?t.equipment.length:t.status.linked)).length>=fleet.min;
   if (name.startsWith("rule#")) return s.book.some(r=>activeName(r.id) === name && canInvoke(r,s.actor,rulesView(s),s.flags));
   if (name === "木牛流马") return p.treasure && !!p.hand.length;
-  return has(p,name) && ["苦肉","制衡","仁德","反间","青囊","结姻","离间"].includes(name);
+  return has(s,p,name) && ["苦肉","制衡","仁德","反间","青囊","结姻","离间"].includes(name);
 }
 
 export function validIntent(s: Frame, c: Command) {

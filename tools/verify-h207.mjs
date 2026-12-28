@@ -3,7 +3,7 @@ import {spawnSync} from "node:child_process";
 import {mkdirSync,writeFileSync} from "node:fs";
 import assert from "node:assert/strict";
 import {newMatch,encode,submit,restore,checkState,perspective} from "../engine/index.ts";
-import {command,project} from "../engine/kernel.ts";
+import {command,project,certify} from "../engine/kernel.ts";
 import {ma,huang} from "../engine/abilities/h207-binding.ts";
 import {decide07} from "../tests/h207.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
@@ -60,6 +60,18 @@ for(const key of [ma,huang]){
   const wrong=structuredClone(traces[0]);
   wrong.moves.find(m=>m.next.pilot.tag===(key===ma?"tiePlan":"bowOffer")).next.pilot.tag=key===ma?"tieDefend":"tieOffer";
   verify(key,[wrong],true);
+  if(key===ma){
+    for(const field of ["silenced","silenceTarget"]){
+      const forged=structuredClone(traces[0]);
+      const index=forged.moves.findIndex(m=>m.next.pilot.tag==="tiePlan");
+      const {next,action}=forged.moves[index];
+      const previous=forged.moves[index-1].next;
+      certify(previous,next,action);
+      delete next.pilot[field];
+      assert.throws(()=>certify(previous,next,action),/suppression lifetime/);
+      verify(key,[forged],true);
+    }
+  }
   verify(key,traces);
   reportPilot(pilotIdentity(5,key),traces);
 }

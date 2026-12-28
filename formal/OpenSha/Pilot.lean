@@ -11,18 +11,77 @@ def privateStep (s t : Frame) :=
   t.turn == s.turn && t.owner == s.owner && t.transfers.isEmpty &&
     t.people == s.people.map (fun p => {p with changes := [], edits := []})
 
-def gear (s t : Frame) (i : Nat) :=
-  match s.people[i]?, t.people[i]? with
-  | some p, some q =>
-    let slots := ["weapon","armor","offensive","defensive","treasure"]
-    let fill := slots.filter fun k => !p.slots.contains k && s.draw.any (fun id => Deck.gear id == k)
-    let ids := (t.transfers.filter (fun (x : Routing.Move) => x.dst == 4+4*i)).map (fun (x : Routing.Move) => x.id)
-    ids.map Deck.gear == fill && ids.all s.draw.contains && q.equipment == p.equipment ++ ids &&
-      t.draw == s.draw.filter (fun id => !ids.contains id) && t.pilot.spent
-  | _, _ => false
+/-- Installation may be interrupted by a weapon triggered by the next
+    equipment payment. The receipt is reconstructed, never supplied by the
+    host. The held card has left the deck but is still processing. -/
+structure EquipmentQueue where
+  seat : Nat
+  remaining : List String
+  held : Option Nat := none
+  deriving Repr, DecidableEq
+
+def gearStart (s : Frame) (i : Nat) : EquipmentQueue :=
+  let slots := ["weapon","armor","offensive","defensive","treasure"]
+  let used := (s.people[i]?.map Person.slots).getD []
+  ⟨i, slots.filter (fun k => !used.contains k && s.draw.any (fun id => Deck.gear id == k)), none⟩
+
+def paidGear (hand id : Nat) : List Routing.Move → Bool
+  | [] => false
+  | x :: xs =>
+    if x.id == id && x.src == 2 && x.dst == hand then
+      xs.head? == some ⟨id, hand, 2, false⟩
+    else paidGear hand id xs
+
+def gearStep (s t : Frame) (queue : EquipmentQueue) : Option (Option EquipmentQueue) := do
+  let i := queue.seat
+  let p ← s.people[i]?
+  let q ← t.people[i]?
+  let hand := 3+4*i
+  let found := (t.transfers.filter fun x => x.src == 2 && x.dst == hand &&
+    s.draw.contains x.id).map Routing.Move.id
+  let paid := queue.held.toList ++ found
+  let installed := (t.transfers.filter (fun x => x.dst == hand+1)).map Routing.Move.id
+  let todo := queue.remaining.drop installed.length
+  guard (t.pilot.spent && s.turn == t.turn && s.owner == t.owner)
+  guard (queue.held.all s.resolving.contains && found.all (fun id => paidGear hand id t.transfers))
+  guard (paid.map Deck.gear == queue.remaining.take paid.length &&
+    installed == paid.take installed.length && q.equipment == p.equipment ++ installed)
+  guard (t.draw == s.draw.filter (fun id => !found.contains id))
+  match paid.drop installed.length with
+  | [] => guard todo.isEmpty; return none
+  | [id] =>
+    guard (t.result == 0 && t.prompt != 3 && t.depth > 0 && t.resolving.contains id &&
+      i != s.owner && !Deck.red id && q.equipment.any (fun k => Deck.face k == "银月枪"))
+    -- A new suspension starts with the weapon owner's choice. The choice
+    -- may itself open a response. In either case the same held card is owed.
+    guard (queue.held == some id || (t.actor == i && t.prompt == 2 && t.count > 1))
+    return some ⟨i,todo,some id⟩
+  | _ => none
+
+theorem held_slot_remains (q : EquipmentQueue) (paid installed : List Nat)
+    (h : paid.map Deck.gear = q.remaining.take paid.length)
+    (id : Nat) (suspended : paid = installed ++ [id]) :
+    (q.remaining.drop installed.length).head? = some (Deck.gear id) := by
+  subst paid
+  have eq := congrArg (fun xs => (List.drop installed.length xs).head?) h
+  simp [List.drop_take] at eq
+  rw [show installed.length + 1 - installed.length = 1 by omega] at eq
+  cases he : q.remaining.drop installed.length <;> simp [he] at eq ⊢ <;> exact eq.symm
 
 def targets (s : Frame) := (available s (fun p => !p.hand.isEmpty)).filter (· != s.owner)
 def vacancies (s : Frame) := available s (fun p => p.equipment.length < 5)
+def gearWalk (s : Frame) (active : Option EquipmentQueue) : List Entry → Bool
+  | [] => active.isNone || (s.result == 0 && s.prompt != 3 && s.depth > 0)
+  | e :: es =>
+    let selected := if s.pilot.tag == "muster" then
+      (vacancies s)[e.action.choice]?.map (gearStart s) else none
+    if selected.isSome && active.isSome then false else
+      match active.orElse (fun _ => selected) with
+      | none => gearWalk e.next none es
+      | some q => match gearStep s e.next q with
+        | none => false
+        | some rest => gearWalk e.next rest es
+
 def winner (a b : Nat) := decide (min 13 ((Deck.card a).rank + 2) > (Deck.card b).rank)
 
 theorem tie (a b : Nat) (eq : min 13 ((Deck.card a).rank + 2) = (Deck.card b).rank) :
@@ -62,7 +121,7 @@ def commandStep (s : Frame) (e : Entry) :=
     active && a.kind == 0 && !s.pilot.spent && s.actor == s.owner &&
     match (vacancies s)[a.choice]? with
     | none => privateStep s t && keep && t.prompt == 3
-    | some i => gear s t i
+    | some i => (gearStep s t (gearStart s i)).isSome
   else if tag == "show" then
     active && a.kind == 0 && s.phase == 5 && s.actor == s.owner && keep &&
     match s.people[s.owner]? with
@@ -271,6 +330,26 @@ def pangStep (s : Frame) (e : Entry) :=
           t.transfers.take paid.length == paid
     else next == 0 && !["pangPay","pangAim","pangReply"].contains t.pilot.tag
 
+def silenceLedger (s : Frame) (e : Entry) :=
+  let t := e.next
+  let target := s.pilot.silenceTarget?
+  let offer := s.pilot.tag == "tieOffer"
+  let plan := s.pilot.tag == "tiePlan"
+  let accept := offer && e.action.kind == 0 && e.action.choice == 0
+  let expected := if s.turn != t.turn then [] else if accept then
+      (List.range s.people.length).filter (fun i => some i == target || s.pilot.silenced.contains i)
+    else s.pilot.silenced
+  (if offer || plan then target.any (fun i => i != s.actor &&
+    (s.people[i]?).any (fun p => p.life == 0)) else target.isNone) &&
+    (!accept || t.pilot.silenceTarget? == target && t.turn == s.turn) &&
+    (!plan || target == some t.actor && t.turn == s.turn) &&
+    t.pilot.silenced == expected
+
+theorem silence_end {s : Frame} {e : Entry} (ok : silenceLedger s e)
+    (next : s.turn ≠ e.next.turn) : e.next.pilot.silenced = [] := by
+  simp [silenceLedger,next] at ok
+  exact ok.2
+
 -- Private plan choices do not move a card or change a public hand. They
 -- cannot be skipped, reordered, answered by the rider or silently forged.
 def mountedStep (s : Frame) (e : Entry) :=
@@ -282,6 +361,7 @@ def mountedStep (s : Frame) (e : Entry) :=
   let rider := s.generals[s.actor]? == some ma
   let choice := s.prompt == 2 && e.action.kind == 0 && s.count == 2
   let after := !["tiePlan","tieDefend"].contains next
+  silenceLedger s e &&
   if tag == "tieOffer" then rider && choice &&
     (if e.action.choice == 0 then next == "tiePlan" && t.actor == s.actor && privateStep s t else after)
   else if tag == "tiePlan" then rider && choice && next == "tieDefend" &&
@@ -889,5 +969,6 @@ def giftWalk (s : Frame) (key : String) (ids : List Nat) : List Entry → Bool
             if ready then stay && giftPaid s t aid ids i && giftWalk t "" [] es
             else keep && t.prompt == 2 && giftWalk t key (ids ++ [i]) es
 
-def check (s : Frame) (es : List Entry) := giftWalk s "" [] es && walk s [] es && guoWalk s [] es && biqueWalk s 0 [] es
+def check (s : Frame) (es : List Entry) := s.pilot.silenced.isEmpty && s.pilot.silenceTarget?.isNone &&
+  gearWalk s none es && giftWalk s "" [] es && walk s [] es && guoWalk s [] es && biqueWalk s 0 [] es
 end OpenSha.PilotReplay

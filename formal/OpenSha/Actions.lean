@@ -96,7 +96,7 @@ theorem slash_in_range {s : Frame} {e : Entry} {t : Nat} (ok : accepts s e)
     (play : e.action.kind = 2) (slash : tag (effective e.action) = 1)
     (chosen : t ∈ e.action.targets) :
     ∃ p q, s.people[s.actor]? = some p ∧ s.people[t]? = some q ∧ q.life = 0 ∧
-      s.actor ≠ t ∧ ¬ (has q "空城" = true ∧ remaining s t q e.action = 0) ∧
+      s.actor ≠ t ∧ ¬ (has s t q "空城" = true ∧ remaining s t q e.action = 0) ∧
       distance s s.actor t p q e.action.costs ≤ attackReach s e.action s.actor t p q e.action.costs := by
   obtain ⟨p,row,_,_,legal⟩ := play_legal ok play
   have life := ((accepts_iff _ _).mp ok).action.living t chosen

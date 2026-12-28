@@ -9,12 +9,15 @@ import {newMatch,submit,restore,encode} from "../engine/match.ts";
 import {command,project,authorize,certify} from "../engine/kernel.ts";
 import {checkState} from "../engine/invariants.ts";
 import {chooseBotAction} from "../engine/bot.ts";
+import {rulesView} from "../engine/intent.ts";
+import {snapshot} from "../engine/ruleset/core.ts";
 import {perspective} from "../engine/view.ts";
 
 const root=fileURLToPath(new URL("../",import.meta.url));
 const work=resolve(root,".nsh/verify/mixed");
 const lean=resolve(root,"formal/.lake/build/bin/rules"+(process.platform==="win32"?".exe":""));
 const proof=process.argv.includes("--proof");
+const matrixProof=process.argv.includes("--matrix-proof");
 const regressions=process.argv.includes("--regressions");
 const full=unifiedIdentity();
 const stats={games:0,moves:0,coldRestores:0,heroPairs:0,legalCommands:0,leanGames:0,negativeChecks:0};
@@ -74,6 +77,55 @@ function checkClosingRestriction(history){
   }
 }
 
+function rejectPrefix(history,index,key,edit,leanFailure,localFailure){
+  const moves=history.moves.slice(0,index+1);
+  const row=moves[index]=structuredClone(moves[index]);
+  edit(row);
+  if(localFailure){
+    const previous=moves[index-1].next;
+    certify(previous,history.moves[index].next,history.moves[index].action);
+    assert.throws(()=>certify(previous,row.next,row.action),localFailure);
+  }
+  const file=resolve(work,key+"-reject.ndjson");
+  writeFileSync(file,JSON.stringify({initial:history.initial,moves})+"\n");
+  const result=spawnSync(lean,["prefix",file],{encoding:"utf8"});
+  if(result.error)throw result.error;
+  assert.equal(result.status,1,result.stdout);
+  assert.match(result.stderr,leanFailure);
+  stats.negativeChecks++;
+}
+
+function checkProgression(history){
+  const index=history.moves.findIndex(({next})=>next.revision===83);
+  const event=({next})=>next.journal.find(r=>r.begin?.event.point==="draw").begin;
+  const keys=event(history.moves[index]).initial.people[4].skills;
+  assert.deepEqual(keys,["msgs-263-classic/sk-264","msgs-263-classic/sk-265","msgs-263-classic/sk-273"]);
+  for(const op of ["omit","duplicate","reorder"]){
+    rejectPrefix(history,index,"grant-"+op,row=>{
+      const names=event(row).initial.people[4].skills;
+      if(op==="omit")names.pop();
+      else if(op==="duplicate")names.push(names.at(-1));
+      else names.reverse();
+    },/extension journal does not match/);
+  }
+}
+
+function checkEquipment(history){
+  const rows=history.moves.slice(12,16);
+  assert.deepEqual(rows.map(({next:s})=>[s.actor,s.prompt,s.people[0].equipment,s.resolving]),[
+    [0,2,[147],[152]],[3,5,[147],[152]],[0,2,[147,152],[158]],[3,3,[147,152,158,155,161],[]],
+  ]);
+  for(const [j] of rows.entries()){
+    rejectPrefix(history,12+j,"install-"+j,row=>row.next.pilot.spent=false,
+      /invalid pilot continuation/,/equipment grant lifetime/);
+  }
+  // Each alternative is an in-range seat. Only the original recipient's
+  // equipment ledger and order justify these payments and continuations.
+  for(const choice of [1,2,3,4]){
+    rejectPrefix(history,12,"recipient-"+choice,row=>row.action.choice=choice,/invalid pilot continuation/);
+  }
+}
+
 function play(scenario,seed,varied=false,trace=false,cold=false){
   let match=newMatch(scenario,seed),r=seed+888;
   const history=trace?{initial:project(match.state),moves:[]}:null;
@@ -83,6 +135,7 @@ function play(scenario,seed,varied=false,trace=false,cold=false){
       checkState(g);
       const view=perspective(g,g.prompt.actor);
       const frame=project(g);
+      assert.deepEqual(rulesView(frame),snapshot(g),"projected rule view at "+frame.revision);
       for(const a of view.actions){authorize(frame,command(a));stats.legalCommands++}
       let a=chooseBotAction(view);
       if(varied&&(r=rng(r))%5===0)a=view.actions[(r>>>8)%view.actions.length];
@@ -97,6 +150,7 @@ function play(scenario,seed,varied=false,trace=false,cold=false){
       }
     }
     checkState(match.state);
+    assert.deepEqual(rulesView(project(match.state)),snapshot(match.state));
     assert(match.state.result);
     const ids=match.state.players.map(p=>p.general.versionKey);
     assert.equal(new Set(ids).size,5);
@@ -113,6 +167,8 @@ function play(scenario,seed,varied=false,trace=false,cold=false){
       assert.match(result.stdout,/Lean accepted 1 complete match/);
       stats.leanGames++;
       if(seed===324 && scenario===full)checkClosingRestriction(history);
+      if(matrixProof && seed===10026)checkProgression(history);
+      if(matrixProof && seed===10251)checkEquipment(history);
     }
   }catch(e){
     const g=match.state;
@@ -121,6 +177,7 @@ function play(scenario,seed,varied=false,trace=false,cold=false){
   }
 }
 
+if(matrixProof&&(proof||regressions))throw Error("Choose one replay suite");
 if(proof||regressions){
   // Real regressions involving cross-turn transitions, nested offers, payment,
   // donation, face-down turns, damage redirection and card provenance.
@@ -132,11 +189,20 @@ if(proof||regressions){
   }
   if(!seeds.length)for(const n of [5,10,15])play(unifiedIdentity(poolKeys.slice(0,n)),n+20000,false,proof,true);
 }else{
+  const failures=[];
   for(const [index,block] of [...coveringBlocks(poolKeys.length)].entries()){
     const scenario=unifiedIdentity(block.map(i=>poolKeys[i]));
     assert.deepEqual(heroScenarioById(scenario.id),scenario);
-    play(scenario,index+10000,index%2===1,false,index%9===0);
+    try {
+      play(scenario,index+10000,index%2===1,matrixProof,index%9===0);
+    }catch(error){
+      if(!matrixProof)throw error;
+      console.error(error.message);
+      failures.push(error);
+    }
   }
+  if(failures.length)throw new AggregateError(failures,failures.length+" mixed replay failures");
+  if(matrixProof)assert.equal(stats.games,stats.leanGames);
   assert.equal(seen.size,poolKeys.length);
   assert.equal(pairs.size,poolKeys.length*(poolKeys.length-1)/2);
 }

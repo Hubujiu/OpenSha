@@ -70,7 +70,11 @@ At revision 80 of seed 324, the closing phase suspended for 忠纯 after
 明伐 lost a comparison. The restriction now lasts through the return,
 immediate-use and new declaration windows, then expires at the actual
 turn boundary. TS and Lean reject flipped restriction bits at each
-revision from 79 through 83. CI runs both suites.
+revision from 79 through 83. The additional `--matrix-proof` suite sends all
+395 games to Lean and includes eleven negative controls for changed skill
+loadouts and equipment payments interrupted by a weapon response. CI runs
+all three suites. Each game compares the reconstructed public rule view to
+the runtime snapshot at every decision and at completion.
 
 ### Legacy layouts
 
