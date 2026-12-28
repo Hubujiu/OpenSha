@@ -1,0 +1,206 @@
+{
+  "taskId": "a3aaddd235be0ec85ebba2c45f91706a6bbbde7cb71d61a48825c132da8f4373",
+  "claim": "adaa9aa6919dfaab26640243",
+  "owner": "H2",
+  "unit_key": "msgs-1097",
+  "version_key": "msgs-1097-classic",
+  "hero": "卧龙诸葛",
+  "version": "经典",
+  "faction": "蜀",
+  "gender": "男",
+  "hp": 3,
+  "maxHp": 3,
+  "initial_shield": 0,
+  "batch": "C19",
+  "page": "https://wiki.biligame.com/msgs/卧龙诸葛",
+  "revision": 41784,
+  "modes": [
+    "身份"
+  ],
+  "mode_icons": {
+    "身份": "check",
+    "国战": "check",
+    "欢乐": "check"
+  },
+  "companion": {
+    "versionKey": "msgs-1097-guozhan",
+    "status": "claimed-deferred-mode"
+  },
+  "ranked": "未核当期名单，不开放",
+  "profile": "诸葛亮年少时随叔父辗转到荆州。叔父去世后，他在乡间耕种，闲时爱吟《梁父吟》。徐庶向刘备举荐他，说这位卧龙得亲自去请。刘备三次登门，终于坐下来和他细谈。那时刘备还寄居新野，诸葛亮却已把荆州、益州和江东放在一起，向他讲明下一步可以往哪里走。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志/卷35",
+  "profile_revision": 14160225,
+  "difference": "八阵以当前经典段的视为装备八卦阵为准，不添加实体牌。火计与看破只允许手牌，不采用界卧龙诸葛的红色牌及黑色牌范围。",
+  "skills": [
+    {
+      "name": "八阵",
+      "skillId": "sk-1098",
+      "revision": 34529,
+      "page": "https://wiki.biligame.com/msgs/八阵/卧龙诸葛",
+      "binding": "msgs-1097-classic/sk-1098",
+      "sourceId": "printed"
+    },
+    {
+      "name": "火计",
+      "skillId": "sk-1101",
+      "revision": 20678,
+      "page": "https://wiki.biligame.com/msgs/火计/卧龙诸葛",
+      "binding": "msgs-1097-classic/sk-1101",
+      "sourceId": "printed"
+    },
+    {
+      "name": "看破",
+      "skillId": "sk-1102",
+      "revision": 20679,
+      "page": "https://wiki.biligame.com/msgs/看破/卧龙诸葛",
+      "binding": "msgs-1097-classic/sk-1102",
+      "sourceId": "printed"
+    }
+  ],
+  "module": "engine/abilities/msgs-1097.ts",
+  "adapter": "tools/h1097/prepare.mjs",
+  "tests": "tests/msgs-1097.test.ts",
+  "lean": "formal/H21097.lean",
+  "portrait": {
+    "page": "https://wiki.biligame.com/msgs/文件:卧龙诸葛-经典形象.jpg",
+    "pageId": 1104,
+    "revision": 1770,
+    "reference_sha256": "005da3974568c728b0047d2e8687ccfc59547890674cd8f758d4af5bfe72db40",
+    "reference_review": "原图 530×750，画师北。黑袍高冠，臂上白头鹰，羽扇垂向下方的红色阵图。仅私核来源。",
+    "handoff_revision": "b7659d56ca9ee707a6c4bf27192fc0ec3e9fec96",
+    "rights": "pending",
+    "candidate": null,
+    "layers": null,
+    "slot112x160": null,
+    "comparison": null
+  },
+  "voice_manifest_revision": "edf693c9cc7ee519720523c818842034c5b2596a",
+  "lines": [
+    {
+      "work_item": "msgs-1097-classic-intro",
+      "address": {
+        "versionKey": "msgs-1097-classic",
+        "sourceId": "hero",
+        "kind": "intro",
+        "branchId": "base"
+      },
+      "speaker": "卧龙诸葛",
+      "trigger": "首次公开登场",
+      "subtitle": "先生远道而来，请先看这幅地形图。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1097/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1097-classic-sk-1098",
+      "address": {
+        "versionKey": "msgs-1097-classic",
+        "sourceId": "printed",
+        "kind": "skill",
+        "branchId": "red",
+        "skillId": "sk-1098"
+      },
+      "speaker": "卧龙诸葛",
+      "trigger": "八阵最终红判，视为出闪",
+      "subtitle": "循旗向左，敌锋自会落空。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1097/classic/skill__sk-1098-red__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1097-classic-sk-1098",
+      "address": {
+        "versionKey": "msgs-1097-classic",
+        "sourceId": "printed",
+        "kind": "skill",
+        "branchId": "black",
+        "skillId": "sk-1098"
+      },
+      "speaker": "卧龙诸葛",
+      "trigger": "八阵最终黑判，未能提供闪",
+      "subtitle": "阵脚有隙，速调后队补上。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1097/classic/skill__sk-1098-black__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1097-classic-sk-1101",
+      "address": {
+        "versionKey": "msgs-1097-classic",
+        "sourceId": "printed",
+        "kind": "skill",
+        "branchId": "fire",
+        "skillId": "sk-1101"
+      },
+      "speaker": "卧龙诸葛",
+      "trigger": "火计红色手牌转火攻已提交",
+      "subtitle": "且看他亮出哪一面旗，再传火令。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1097/classic/skill__sk-1101-fire__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1097-classic-sk-1102",
+      "address": {
+        "versionKey": "msgs-1097-classic",
+        "sourceId": "printed",
+        "kind": "skill",
+        "branchId": "counter",
+        "skillId": "sk-1102"
+      },
+      "speaker": "卧龙诸葛",
+      "trigger": "看破黑色手牌转无懈已提交",
+      "subtitle": "这封军报，落款早了一日。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1097/classic/skill__sk-1102-counter__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1097-classic-death",
+      "address": {
+        "versionKey": "msgs-1097-classic",
+        "sourceId": "hero",
+        "kind": "death",
+        "branchId": "base"
+      },
+      "speaker": "卧龙诸葛",
+      "trigger": "阵亡公开",
+      "subtitle": "图上这条路……还未走完。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1097/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1097-classic-win",
+      "address": {
+        "versionKey": "msgs-1097-classic",
+        "sourceId": "hero",
+        "kind": "win",
+        "branchId": "base"
+      },
+      "speaker": "卧龙诸葛",
+      "trigger": "终局获胜",
+      "subtitle": "收起阵图吧，该给将士们记功了。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1097/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "status": "开发中",
+  "acceptance": {
+    "identity": "隔离实局，见 H2-1097-results.json",
+    "sharedRegistration": "pending",
+    "art": "pending",
+    "recordings": "pending",
+    "audioRights": "pending",
+    "playback": "pending",
+    "review": "pending"
+  }
+}

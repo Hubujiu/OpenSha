@@ -1,0 +1,703 @@
+{
+  "versionKey": "msgs-1097-classic",
+  "games": [
+    {
+      "seed": 1,
+      "size": 8,
+      "variant": 2,
+      "owner": 1,
+      "lord": false,
+      "steps": 199,
+      "result": "反贼",
+      "save": "905e3d04caf59fe473b872cff0a19ed3706053c0a480eff93df7d8d88f75c2dd",
+      "rejected": 469,
+      "checks": [
+        "wrong-无懈可击",
+        "pass-counter",
+        "counter-chain",
+        "chain-restore",
+        "cancelled",
+        "skip-armor",
+        "retrial",
+        "evaded",
+        "fallback",
+        "wrong-火攻",
+        "skip-fire",
+        "no-match"
+      ],
+      "events": [
+        {
+          "at": 17,
+          "seq": 39,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1102",
+          "sourceId": "printed",
+          "branchId": "counter"
+        },
+        {
+          "at": 21,
+          "seq": 44,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1102",
+          "sourceId": "printed",
+          "branchId": "counter"
+        },
+        {
+          "at": 23,
+          "seq": 47,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1102",
+          "sourceId": "printed",
+          "branchId": "counter"
+        },
+        {
+          "at": 30,
+          "seq": 65,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1098",
+          "sourceId": "printed",
+          "branchId": "red"
+        },
+        {
+          "at": 44,
+          "seq": 96,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1098",
+          "sourceId": "printed",
+          "branchId": "red"
+        },
+        {
+          "at": 58,
+          "seq": 122,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1098",
+          "sourceId": "printed",
+          "branchId": "black"
+        },
+        {
+          "at": 74,
+          "seq": 173,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1098",
+          "sourceId": "printed",
+          "branchId": "red"
+        },
+        {
+          "at": 86,
+          "seq": 207,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1098",
+          "sourceId": "printed",
+          "branchId": "red"
+        },
+        {
+          "at": 92,
+          "seq": 221,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1098",
+          "sourceId": "printed",
+          "branchId": "red"
+        },
+        {
+          "at": 95,
+          "seq": 232,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1101",
+          "sourceId": "printed",
+          "branchId": "fire"
+        },
+        {
+          "at": 102,
+          "seq": 236,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1102",
+          "sourceId": "printed",
+          "branchId": "counter"
+        },
+        {
+          "at": 106,
+          "seq": 250,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1098",
+          "sourceId": "printed",
+          "branchId": "black"
+        },
+        {
+          "at": 119,
+          "seq": 271,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1102",
+          "sourceId": "printed",
+          "branchId": "counter"
+        },
+        {
+          "at": 134,
+          "seq": 319,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1098",
+          "sourceId": "printed",
+          "branchId": "red"
+        },
+        {
+          "at": 142,
+          "seq": 337,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1098",
+          "sourceId": "printed",
+          "branchId": "black"
+        }
+      ],
+      "traceHash": "9cdb2f00bed2e6d65291a2459835a0eba9006f0e423d969a89d699bc4c61b431",
+      "bad": [
+        {
+          "branch": "counter",
+          "at": 17
+        },
+        {
+          "branch": "red",
+          "at": 30
+        },
+        {
+          "branch": "black",
+          "at": 58
+        },
+        {
+          "branch": "fire",
+          "at": 95
+        },
+        {
+          "branch": "offer",
+          "at": 29
+        },
+        {
+          "branch": "wrong-火攻",
+          "at": 95
+        },
+        {
+          "branch": "wrong-无懈可击",
+          "at": 17
+        }
+      ]
+    },
+    {
+      "seed": 3,
+      "size": 8,
+      "variant": 2,
+      "owner": 2,
+      "lord": false,
+      "steps": 169,
+      "result": "反贼",
+      "save": "3933395bf5da8cd70a130517c082156202a787f416d4aca03fbf438e82223aa0",
+      "rejected": 412,
+      "checks": [
+        "wrong-无懈可击",
+        "pass-counter",
+        "chain-restore",
+        "cancelled",
+        "counter-chain",
+        "skip-armor",
+        "evaded",
+        "skip-fire",
+        "burn",
+        "wrong-火攻"
+      ],
+      "events": [
+        {
+          "at": 12,
+          "seq": 26,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1102",
+          "sourceId": "printed",
+          "branchId": "counter"
+        },
+        {
+          "at": 14,
+          "seq": 29,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1102",
+          "sourceId": "printed",
+          "branchId": "counter"
+        },
+        {
+          "at": 18,
+          "seq": 43,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1098",
+          "sourceId": "printed",
+          "branchId": "red"
+        },
+        {
+          "at": 26,
+          "seq": 60,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1101",
+          "sourceId": "printed",
+          "branchId": "fire"
+        },
+        {
+          "at": 29,
+          "seq": 65,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1101",
+          "sourceId": "printed",
+          "branchId": "fire"
+        },
+        {
+          "at": 34,
+          "seq": 79,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1098",
+          "sourceId": "printed",
+          "branchId": "red"
+        },
+        {
+          "at": 56,
+          "seq": 110,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1102",
+          "sourceId": "printed",
+          "branchId": "counter"
+        },
+        {
+          "at": 61,
+          "seq": 127,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1098",
+          "sourceId": "printed",
+          "branchId": "red"
+        },
+        {
+          "at": 101,
+          "seq": 211,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1101",
+          "sourceId": "printed",
+          "branchId": "fire"
+        },
+        {
+          "at": 132,
+          "seq": 290,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1098",
+          "sourceId": "printed",
+          "branchId": "black"
+        },
+        {
+          "at": 141,
+          "seq": 318,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1098",
+          "sourceId": "printed",
+          "branchId": "black"
+        }
+      ],
+      "traceHash": "0170e06d35200006ea282502b097b384cac29eb776cc263895cb4065fe456d5f",
+      "bad": [
+        {
+          "branch": "counter",
+          "at": 12
+        },
+        {
+          "branch": "red",
+          "at": 18
+        },
+        {
+          "branch": "fire",
+          "at": 26
+        },
+        {
+          "branch": "black",
+          "at": 132
+        },
+        {
+          "branch": "offer",
+          "at": 18
+        },
+        {
+          "branch": "match",
+          "at": 28
+        },
+        {
+          "branch": "shown",
+          "at": 27
+        },
+        {
+          "branch": "wrong-无懈可击",
+          "at": 12
+        }
+      ]
+    },
+    {
+      "seed": 6,
+      "size": 8,
+      "variant": 2,
+      "owner": 2,
+      "lord": true,
+      "steps": 43,
+      "result": "反贼",
+      "save": "804398e44a634c485935795c190d45bcfb56b7d2bf3555e4a9f650239dc9e63c",
+      "rejected": 124,
+      "checks": [
+        "wrong-火攻",
+        "skip-fire",
+        "equipment-火攻",
+        "wrong-无懈可击",
+        "equipment-无懈可击",
+        "pass-counter",
+        "counter-chain",
+        "burn",
+        "no-match"
+      ],
+      "events": [
+        {
+          "at": 10,
+          "seq": 25,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1101",
+          "sourceId": "printed",
+          "branchId": "fire"
+        },
+        {
+          "at": 13,
+          "seq": 27,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1102",
+          "sourceId": "printed",
+          "branchId": "counter"
+        },
+        {
+          "at": 16,
+          "seq": 34,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1101",
+          "sourceId": "printed",
+          "branchId": "fire"
+        }
+      ],
+      "traceHash": "d614f5ed14a68aa50c90352f01b1817a942e8aed99b016d166739ab69a3f5fe0",
+      "bad": [
+        {
+          "branch": "fire",
+          "at": 10
+        },
+        {
+          "branch": "counter",
+          "at": 13
+        },
+        {
+          "branch": "match",
+          "at": 15
+        },
+        {
+          "branch": "shown",
+          "at": 14
+        },
+        {
+          "branch": "wrong-火攻",
+          "at": 10
+        },
+        {
+          "branch": "wrong-无懈可击",
+          "at": 13
+        }
+      ]
+    },
+    {
+      "seed": 5,
+      "size": 8,
+      "variant": 0,
+      "owner": 4,
+      "lord": false,
+      "steps": 277,
+      "result": "主忠",
+      "save": "d0d34cee798c9da3bb1b79d6a70a880cb43b8d3e34814be672b66121e27f01b5",
+      "rejected": 664,
+      "checks": [
+        "wrong-无懈可击",
+        "pass-counter",
+        "wrong-火攻",
+        "skip-fire",
+        "decline-cost",
+        "no-match",
+        "skip-armor",
+        "declined-live",
+        "equipment-火攻",
+        "physical-armor"
+      ],
+      "events": [
+        {
+          "at": 50,
+          "seq": 76,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1101",
+          "sourceId": "printed",
+          "branchId": "fire"
+        },
+        {
+          "at": 54,
+          "seq": 79,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1101",
+          "sourceId": "printed",
+          "branchId": "fire"
+        },
+        {
+          "at": 125,
+          "seq": 199,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1101",
+          "sourceId": "printed",
+          "branchId": "fire"
+        },
+        {
+          "at": 133,
+          "seq": 207,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1101",
+          "sourceId": "printed",
+          "branchId": "fire"
+        },
+        {
+          "at": 138,
+          "seq": 210,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1101",
+          "sourceId": "printed",
+          "branchId": "fire"
+        }
+      ],
+      "traceHash": "54997a9664a878772c52753871a2e004f83917717d229e0d50fb53f829805bed",
+      "bad": [
+        {
+          "branch": "fire",
+          "at": 50
+        },
+        {
+          "branch": "offer",
+          "at": 64
+        },
+        {
+          "branch": "match",
+          "at": 53
+        },
+        {
+          "branch": "shown",
+          "at": 52
+        },
+        {
+          "branch": "wrong-火攻",
+          "at": 50
+        }
+      ]
+    },
+    {
+      "seed": 14,
+      "size": 8,
+      "variant": 1,
+      "owner": 0,
+      "lord": false,
+      "steps": 250,
+      "result": "主忠",
+      "save": "a583b97638edc8e9c51ce70ee407a41695b8cb2f45bc7dcdfeaf3809a2810530",
+      "rejected": 561,
+      "checks": [
+        "bypass",
+        "pass-counter",
+        "chain-restore",
+        "skip-armor",
+        "evaded",
+        "wrong-火攻",
+        "skip-fire",
+        "no-match",
+        "equipment-火攻"
+      ],
+      "events": [
+        {
+          "at": 43,
+          "seq": 65,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1102",
+          "sourceId": "printed",
+          "branchId": "counter"
+        },
+        {
+          "at": 55,
+          "seq": 82,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1098",
+          "sourceId": "printed",
+          "branchId": "red"
+        },
+        {
+          "at": 65,
+          "seq": 99,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1101",
+          "sourceId": "printed",
+          "branchId": "fire"
+        },
+        {
+          "at": 72,
+          "seq": 112,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1098",
+          "sourceId": "printed",
+          "branchId": "black"
+        }
+      ],
+      "traceHash": "1e25a44aecaf6f039df74bdb8fc4ca8b2bbcaeb92395f6e8d1b4eded6f5e5e4a",
+      "bad": [
+        {
+          "branch": "counter",
+          "at": 43
+        },
+        {
+          "branch": "red",
+          "at": 55
+        },
+        {
+          "branch": "fire",
+          "at": 65
+        },
+        {
+          "branch": "black",
+          "at": 72
+        },
+        {
+          "branch": "offer",
+          "at": 55
+        },
+        {
+          "branch": "wrong-火攻",
+          "at": 65
+        }
+      ]
+    },
+    {
+      "seed": 4,
+      "size": 8,
+      "variant": 1,
+      "owner": 4,
+      "lord": false,
+      "steps": 86,
+      "result": "反贼",
+      "save": "f57a28ec95890336a5ed84b4703b0da4f5fed6074c6ec89343ebb44e2675d380",
+      "rejected": 222,
+      "checks": [
+        "skip-armor",
+        "evaded",
+        "wrong-无懈可击",
+        "pass-counter",
+        "cancelled",
+        "wrong-火攻",
+        "skip-fire",
+        "no-match"
+      ],
+      "events": [
+        {
+          "at": 10,
+          "seq": 25,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1098",
+          "sourceId": "printed",
+          "branchId": "red"
+        },
+        {
+          "at": 12,
+          "seq": 27,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1102",
+          "sourceId": "printed",
+          "branchId": "counter"
+        },
+        {
+          "at": 16,
+          "seq": 35,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1102",
+          "sourceId": "printed",
+          "branchId": "counter"
+        },
+        {
+          "at": 18,
+          "seq": 39,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1102",
+          "sourceId": "printed",
+          "branchId": "counter"
+        },
+        {
+          "at": 25,
+          "seq": 56,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1101",
+          "sourceId": "printed",
+          "branchId": "fire"
+        },
+        {
+          "at": 28,
+          "seq": 59,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1101",
+          "sourceId": "printed",
+          "branchId": "fire"
+        },
+        {
+          "at": 31,
+          "seq": 62,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1101",
+          "sourceId": "printed",
+          "branchId": "fire"
+        },
+        {
+          "at": 40,
+          "seq": 82,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1098",
+          "sourceId": "printed",
+          "branchId": "black"
+        },
+        {
+          "at": 64,
+          "seq": 121,
+          "versionKey": "msgs-1097-classic",
+          "skillId": "sk-1098",
+          "sourceId": "printed",
+          "branchId": "red"
+        }
+      ],
+      "traceHash": "7a87c03fd84067802a88dbc8568393055a5d3cdde0fa5685f6693f2f89b53d3d",
+      "bad": [
+        {
+          "branch": "red",
+          "at": 10
+        },
+        {
+          "branch": "counter",
+          "at": 12
+        },
+        {
+          "branch": "fire",
+          "at": 25
+        },
+        {
+          "branch": "black",
+          "at": 40
+        },
+        {
+          "branch": "offer",
+          "at": 10
+        },
+        {
+          "branch": "wrong-火攻",
+          "at": 25
+        },
+        {
+          "branch": "wrong-无懈可击",
+          "at": 12
+        }
+      ]
+    }
+  ]
+}
