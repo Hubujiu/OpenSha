@@ -37,7 +37,7 @@ test("actual Chromium decode and WebAudio graph start/end/stop, restore and miss
   const options={index:f.index,root:f.root,rootId:"fixture-root",entries:[f.entry],grants:[f.grant],adapter:b.adapter};
   const c=createLocalVoiceController(createLocalVoiceAdmission(options));c.reset("fixture-match",0);
   const first=await c.start(event(1));assert.equal(first.status,"started");assert.equal(first.receipt.actualPlayback,true);assert.equal(first.receipt.graphStartObserved,true);assert.equal(first.receipt.physicalSpeakerVerified,false);assert.equal(first.receipt.syntheticFixture,true);
-  assert.ok(first.receipt.metrics.rms>.003);assert.equal(first.receipt.metrics.clippedFraction,0);
+  assert.ok(first.receipt.metrics.rms>.003);assert.equal(first.receipt.metrics.clippedFraction,0);assert.equal(first.receipt.sourcePcm16ClippedFraction,0);
   const end=await first.ended;assert.equal(end.status,"ended");assert.equal(end.endObserved,true);assert.ok(end.graphElapsed>.3);
   const again=await c.start(event(2));assert.equal(again.status,"started");assert.equal(c.cancel(2),true);const stopped=await again.ended;assert.equal(stopped.status,"cancelled-or-not-complete");assert.equal(stopped.endObserved,false);assert.equal(stopped.actualPlayback,true);
   const cur=c.cursor();c.reset(cur.matchId,cur.throughSequence);assert.equal((await c.start(event(2))).status,"stale-or-duplicate-event");
@@ -53,8 +53,8 @@ test("actual Chromium decode and WebAudio graph start/end/stop, restore and miss
   assert.equal(await b.evaluate("graphPlays"),2);assert.equal(b.adapter.prepares,3);
   const encoded=spawnSync("ffmpeg",["-hide_banner","-loglevel","error","-i","pipe:0","-f","mp3","-codec:a","libmp3lame","-b:a","64k","pipe:1"],{input:noiseWav(),maxBuffer:1024*1024,timeout:10000});
   let mp3Actual=false;
-  if(encoded.status===0&&encoded.stdout?.length){const mp3=encoded.stdout;fs.writeFileSync(path.join(f.root,"fixture.mp3"),mp3);const m={...f.entry,format:"mp3",localFile:"fixture.mp3",recordingSha256:digest(mp3)};const player=createLocalVoiceController(createLocalVoiceAdmission({...options,entries:[m],grants:[{...f.grant,...m}]}));player.reset("fixture-match",5);const played=await player.start(event(6));assert.equal(played.status,"started");assert.equal(played.receipt.format,"mp3");assert.equal(played.receipt.actualPlayback,true);const done=await played.ended;assert.equal(done.status,"ended");mp3Actual=true;assert.equal(await b.evaluate("graphPlays"),3);}
-  else if(process.env.REQUIRE_FFMPEG==="1")throw Error("Synthetic MP3 encoder unavailable");
+  if(encoded.status===0&&encoded.stdout?.length){const mp3=encoded.stdout;fs.writeFileSync(path.join(f.root,"fixture.mp3"),mp3);const m={...f.entry,format:"mp3",localFile:"fixture.mp3",recordingSha256:digest(mp3)};const player=createLocalVoiceController(createLocalVoiceAdmission({...options,entries:[m],grants:[{...f.grant,...m}]}));player.reset("fixture-match",5);const played=await player.start(event(6));assert.equal(played.status,"started");assert.equal(played.receipt.format,"mp3");assert.equal(played.receipt.sourcePcm16ClippedFraction,null);assert.equal(played.receipt.actualPlayback,true);const done=await played.ended;assert.equal(done.status,"ended");mp3Actual=true;assert.equal(await b.evaluate("graphPlays"),3);}
+  else if(process.env.REQUIRE_FFMPEG==="1")throw Error("Synthetic MP3 encoder unavailable: "+(encoded.error?.code??encoded.status??"unknown"));
   console.log(JSON.stringify({actualGraphStarts:mp3Actual?3:2,actualGraphNaturalEnds:mp3Actual?2:1,actualGraphCancels:1,skippedMissing:1,silentRejected:1,sourcePcmClippingRejected:1,metrics:first.receipt.metrics,fullElapsed:end.graphElapsed,cancelElapsed:stopped.graphElapsed,syntheticMp3Graph:mp3Actual,syntheticFixture:true,realHeroAudio:false,physicalSpeakerVerified:false}));
  }finally{await b.close();f.cleanup();}
 });
