@@ -1,0 +1,78 @@
+name: Exact cumulative Yue plus preceding real identity proof and wire compatibility
+on:
+  push:
+    branches: ['dot/hero-i53-yue-proof-check']
+    paths: ['.github/workflows/yue-cumulative-proof-readonly.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-2025
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 51f3044902cf0c3569ed6bb6bbdf3f0e161be1af
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 9e128dde8909271dd65cae3763f6bec0de022b0d
+          path: .nsh/legacy52
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            docs
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Exact source real seven host matches
+        run: |
+          if ((git rev-parse HEAD) -ne '51f3044902cf0c3569ed6bb6bbdf3f0e161be1af') { throw 'Unexpected source' }
+          node tools/compare-preflight/real-yue.mjs --host-only
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install pinned project toolchains
+        run: |
+          ./tools/ci/install.ps1 -Job code
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./tools/ci/install.ps1 -Job proof
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Actual typecheck Lean compile and generated exact roster
+        run: |
+          nsh.exe check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Push-Location formal
+          try {
+            lake.exe build
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            lake.exe env lean Audit.lean
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally { Pop-Location }
+          New-Item -ItemType Directory -Force .nsh/verify | Out-Null
+          & formal/.lake/build/bin/rules.exe generate .nsh/verify/yue-generated.ts
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node -e "const f=require('node:fs');const t=p=>f.readFileSync(p,'utf8').replaceAll('\r\n','\n');require('node:assert').strictEqual(t('engine/generated.ts'),t('.nsh/verify/yue-generated.ts'));console.log('EXACT_GENERATED_OK')"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: New and old targeted actual NSH
+        run: |
+          foreach ($file in @("tests/msgs-2224.test.ts","tests/yuejin-replay.test.ts","tests/h2-jie-dai-pilot.test.ts","tests/msgs-1556.test.ts","tests/h2-qian-loss-scope.test.ts","tests/caoang-pilot.test.ts","tests/h110-cohort.test.ts","tests/qingjian-migration.test.ts","tests/zhou-classic-pilot.test.ts","tests/hero-pilot.test.ts")) {
+            nsh.exe test $file --jobs 4
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - name: Actual new and previous canonical matches and exact legacy52 compatibility
+        run: |
+          node tools/verify-h3-yue.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/compare-preflight/legacy52-yue-wire.mjs --old-root .nsh/legacy52
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/verify-h2-qian.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/verify-h2-jie-dai.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git diff --exit-code HEAD
