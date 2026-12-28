@@ -1,0 +1,17 @@
+{
+  "versionKey": "msgs-1990-classic",
+  "revision": 34822,
+  "skills": [
+    {
+      "skillId": "sk-1991",
+      "title": "据守",
+      "source": "https://wiki.biligame.com/msgs/据守/曹仁",
+      "revision": 20562,
+      "role": "printed"
+    }
+  ],
+  "source": "https://wiki.biligame.com/msgs/曹仁",
+  "mode": "identity-pilot-1-5-msgs-1990-classic",
+  "identityCommit": "9e128dde8909271dd65cae3763f6bec0de022b0d",
+  "deliverySha256": "39355f5c97b8accc6c19e8d52550a71f869b4941bf75d24c34543fdcd4b0dc9a"
+}
