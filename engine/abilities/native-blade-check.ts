@@ -24,7 +24,7 @@ function exactPay(p:BladePair,card:number,src:number,dst:number){
 function menuOK(s:Frame,o:BladeOffer){
  const p=s.people[o.source],skills=roster.find(x=>x.name===p.general)?.skills??[];
  return base(s,o)&&s.prompt===2&&s.actor===o.source&&o.defense.actor===o.target&&face(o.defense.card)==="闪"&&o.defense.seq>o.seq&&
-    !p.storage.length&&!skills.some(k=>["武圣","龙胆"].includes(k))&&!s.book.some(r=>r.point.startsWith("@"))&&
+    !p.storage.length&&!skills.some(k=>["武圣","龙胆"].includes(k))&&!s.book.some(r=>r.point.startsWith("@")&&r.point!=="@drawCount"&&r.point!=="@distance")&&
     o.cards.length>0&&new Set(o.cards).size===o.cards.length&&o.cards.every(id=>id!==o.card&&face(id)==="杀"&&p.hand.includes(id))&&
     eq(o.cards,p.hand.filter(id=>catalog[id]?.[6]===1))&&s.count===o.cards.length+1&&eq(s.followUps,o.cards.map((_,i)=>i));
 }
