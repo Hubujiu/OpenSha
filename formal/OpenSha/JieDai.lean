@@ -1,4 +1,4 @@
-import OpenSha.State
+import OpenSha.Intent
 
 namespace OpenSha.JieDai
 
