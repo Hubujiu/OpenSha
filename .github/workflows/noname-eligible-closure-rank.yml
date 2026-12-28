@@ -21,7 +21,7 @@ jobs:
             tools/noname-registry/
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 436a91fca1a46df275322274f0e2187c54e06d9a
+          ref: 336000b1a9e72dfe2b0f9d420173bf9b1eee5a62
           path: rank-source
           persist-credentials: false
           sparse-checkout: tools/noname-ir
@@ -100,6 +100,18 @@ jobs:
           node -e 'const r=require(process.argv[1]);if(r.gate!=="HOLD"||r.summary.completeSkillAccepted||r.summary.wholeHeroAccepted||r.summary.selectedOccurrences!==11120||r.summary.boundedActualSourceOccurrences!==1)throw Error("scope mismatch");console.log("ACTUAL_PRINTED_SHAPE_GATE",JSON.stringify(r.summary));console.log("FIRST_BOUNDED_SOURCE_CANDIDATE",JSON.stringify(r.firstCandidate));' "$RUNNER_TEMP/printed-shape-summary.json"
           echo 'COMPLETE_HELD_EXIT_2'
           git diff --exit-code HEAD
+      - name: Preserve independently verified metadata for subsequent import and admission
+        run: |
+          mkdir "$RUNNER_TEMP/registry-proof"
+          cp "$SHAPE_COVERAGE_INPUTS"/{registry.json,closure.json,printed-shape-full.json} "$RUNNER_TEMP/registry-proof/"
+          cd "$RUNNER_TEMP/registry-proof"
+          sha256sum *.json > SHA256SUMS
+          cat SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: noname-verified-registry-closure
+          path: ${{ runner.temp }}/registry-proof/
+          if-no-files-found: error
       - name: Actual complete printed closure family rank from exact metadata artifacts
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
