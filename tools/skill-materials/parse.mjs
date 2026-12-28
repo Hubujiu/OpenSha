@@ -290,11 +290,33 @@ function reviewedSkill(page, source) {
   return {text: raw};
 }
 
+// Fixed revision 8210 redirects 杨婉 to 谋杨婉. Only the two named
+// historical templates on this exact skill revision use that old owner.
+const redirectedHistories=['2026年12月测试服修改版1','2026年12月测试服修改版2'];
+function isRedirectPage(source){
+  return source.pageId===3595&&source.revisionId===41390&&source.title==='暝眩';
+}
+export function ownerEvidence(source,general,historical,name,version){
+  if(!isRedirectPage(source))return;
+  if(general.name!=='谋杨婉'||general.source.pageId!==3591||general.source.revisionId!==41388||
+      general.source.title!=='谋杨婉'||name!=='暝眩'||version!=='经典'||
+      historical&&!redirectedHistories.includes(historical))throw Error('Unreviewed historical owner');
+  if(historical)return {title:'杨婉',pageId:4020,revisionId:8210,
+    revisionUrl:'https://wiki.biligame.com/msgs/index.php?oldid=8210'};
+}
+
 export function parseSkills(page, generals, observe, excludedOwners) {
   const source = sourceFor(page);
   const {text, repair, declaredVersion} = reviewedSkill(page, source);
   const candidates = templates(text).filter(item => item.name === '技能/武将');
   if (!candidates.length) throw new Error(`Missing 技能/武将 template: ${page.title}`);
+  if(isRedirectPage(source)){
+    const rows=candidates.map(c=>c.args);
+    if(rows.length!==3||rows[0]['所属武将']!=='谋杨婉'||rows[0]['历史版本']||
+      !redirectedHistories.every((v,i)=>rows[i+1]['所属武将']==='杨婉'&&rows[i+1]['历史版本']===v)||
+      !rows.every(r=>r['技能名']==='暝眩'&&r['经典技能描述']?.trim())||generals.has('杨婉'))
+      throw Error('Unverified historical redirect');
+  }
   const result = [], descriptions = [];
   for (const {args} of candidates) {
     const owners = list(args['所属武将']);
@@ -306,7 +328,7 @@ export function parseSkills(page, generals, observe, excludedOwners) {
     ])];
     if (!owners.length || !args['技能名'] || !versions.length) throw new Error(`Incomplete skill identity: ${page.title}`);
     for (const owner of owners) {
-      const general = generals.get(owner);
+      const general = generals.get(isRedirectPage(source)&&historical?'谋杨婉':owner);
       if (!general) throw new Error(`Unknown skill owner ${owner}: ${page.title}`);
       if (general.inclusion === 'excluded') {
         excludedOwners?.add(general.id);
@@ -316,6 +338,7 @@ export function parseSkills(page, generals, observe, excludedOwners) {
       for (const version of versions) {
         const {description,types:rawTypes,defaults}=resolveMode(args,declared,version);
         if (!description?.trim()) throw new Error(`Missing ${version} description: ${page.title}`);
+        const redirect=ownerEvidence(source,general,historical,plain(args['技能名']),version);
         const types = list(rawTypes);
         const requirements = mechanismRequirements(description, types);
         const normalized = plain(description);
@@ -328,6 +351,7 @@ export function parseSkills(page, generals, observe, excludedOwners) {
           ...(general.inclusion === 'reference' ? {ownerType: 'reference'} : {}),
           ...(repair==='paired-history-in-mode'&&historical?{declaredVersion:historical}:{}),
           ...(repair==='lowercase-solo'&&version==='1V1'?{declaredVersion:'1v1'}:{}),
+          ...(redirect?{ownerRedirect:redirect}:{}),
           ...(defaults?{modeDefaults:defaults}:{}),
           version, ordinal: plain(args['技能序号']), derived: ['1', '是', 'true'].includes(plain(args['是衍生技']).toLowerCase()), types,
           packs: general.packs, nationalPacks: general.nationalPacks,

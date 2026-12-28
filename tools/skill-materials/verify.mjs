@@ -1,3 +1,4 @@
+import {isDeepStrictEqual} from 'node:util';
 import {validatePages} from './ancillary.mjs';
 import {verifyDefaults} from './modes.mjs';
 import {readFile,readdir} from 'node:fs/promises';
@@ -6,7 +7,7 @@ import {verifyReport} from './report.mjs';
 import {createHash} from 'node:crypto';
 import {resolve, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {uniqueRecords, skillIdentity, skillRepair, capabilityPatterns, excludedPacks, referenceRevisions} from './parse.mjs';
+import {ownerEvidence, uniqueRecords, skillIdentity, skillRepair, capabilityPatterns, excludedPacks, referenceRevisions} from './parse.mjs';
 
 export async function verifySnapshot(directory, {requireComplete = false, requireAnalysis = false} = {}) {
   const manifest = JSON.parse(await readFile(resolve(directory, 'manifest.json'), 'utf8'));
@@ -45,6 +46,10 @@ export async function verifySnapshot(directory, {requireComplete = false, requir
     if (skill.ownerType !== undefined && skill.ownerType !== 'reference') throw new Error(`Unknown owner type: ${skill.id}`);
     if (generals.get(skill.generalId)?.inclusion !== (skill.ownerType === 'reference' ? 'reference' : 'included')) throw new Error(`Unresolved owner: ${skill.id}`);
     if (!Number.isInteger(skill.source?.revisionId) || !Number.isInteger(skill.source?.pageId)) throw new Error(`Missing skill revision: ${skill.id}`);
+    const owner=generals.get(skill.generalId);
+    if(skill.generalName!==owner.name||!isDeepStrictEqual(skill.generalSource,owner.source)||
+       !isDeepStrictEqual(skill.ownerRedirect,ownerEvidence(skill.source,owner,skill.historical,skill.name,skill.version)))
+      throw Error('Unverified skill owner evidence: '+skill.id);
     if (skill.repair !== skillRepair(skill.source)) throw new Error(`Unreviewed skill correction: ${skill.id}`);
     if (skill.repair==='paired-history-in-mode' &&
       (skill.generalName!=='高望'||skill.version!=='经典'||(skill.historical ?

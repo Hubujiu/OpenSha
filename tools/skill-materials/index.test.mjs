@@ -374,3 +374,23 @@ test('a pinned lowercase mode requires both explicit descriptions and preserves 
   p.revisions[0].slots.main['*']=raw.replace('|1V1技能描述=弃牌','');
   assert.throws(()=>parseSkills(p,owners),/Unverified solo/);
 });
+
+test('a redirect resolves exactly two dated histories without renaming the current template',async()=>{
+  const hero=page(3591,'谋杨婉','{{武将|武将名=谋杨婉|武将包=标准包|势力=蜀}}');
+  hero.revisions[0].revid=41388;
+  const make=(i)=>'{{技能/武将|技能名=暝眩|所属武将='+(i?'杨婉|历史版本=2026年12月测试服修改版'+i:'谋杨婉')+
+    '|经典技能描述=摸'+(i+1)+'张牌。}}';
+  const source=page(3595,'暝眩',[0,1,2].map(make).join('\n'));
+  source.revisions[0].revid=41390;
+  const byName=new Map([['谋杨婉',parseGeneral(hero)]]);
+  const rows=parseSkills(source,byName);
+  assert.equal(rows.length,3);
+  assert.deepEqual(rows.map(r=>r.ownerRedirect?.revisionId),[undefined,8210,8210]);
+  assert(rows.every(r=>r.generalSource.pageId===3591&&r.generalName==='谋杨婉'));
+  assert.equal(new Set(rows.map(r=>r.id)).size,3);
+  assert.throws(()=>parseSkills(source,new Map([...byName,['杨婉',parseGeneral(hero)]])),/Unverified historical/);
+  const changed=structuredClone(hero);changed.revisions[0].revid++;
+  assert.throws(()=>parseSkills(source,new Map([['谋杨婉',parseGeneral(changed)]])),/Unreviewed historical/);
+  source.revisions[0].revid++;
+  assert.throws(()=>parseSkills(source,byName),/Unknown skill owner/);
+});
