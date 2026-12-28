@@ -17,7 +17,7 @@ test("[sk-2227] version scope excludes namesakes, national mode and ranked",()=>
 });
 for(const [seed,variant,rev,branch,source,target] of [
   [1,0,26,"pay",0,1],[1,93,26,"cancel",0,1],[1,0,27,"equip",0,1],
-  [1,92,121,"equip",0,3],[1,93,108,"equip",0,4],
+  [1,92,121,"equip",0,3],[17,95,111,"equip",4,1],[40,95,89,"equip",3,1],
   [1,91,27,"damage",0,1],[0,0,8,"damage",4,0]
 ] as const)test("[sk-2227] "+branch+" "+seed+"/"+variant+" @"+rev,()=>{
   const m=fourthAt(key,false,seed,rev,variant),g=m.state,q=g.prompt;
@@ -74,6 +74,11 @@ for(const [seed,variant,rev,branch,source,target] of [
     expect(events[i+1]).toMatchObject({type:"draw",actor:source,amount:1});
     expect("card" in events[i+1]).toBe(false);
     expect(g.players[target].hand.includes(id)).toBe(rev===121);
-    if(rev===108)expect(t.transfers.slice(0,2).map(m=>[m.id,m.src,m.dst])).toEqual([[42,22,1],[161,20,1]]);
+    if(variant===95){
+      const stored=rev===111?129:66;
+      expect(g.players[target].storage).toEqual([stored]);
+      expect(id).toBe(161);
+      expect(t.transfers.slice(0,2).map(m=>[m.id,m.src,m.dst])).toEqual([[stored,10,1],[161,8,1]]);
+    }
   }
 });

@@ -23,7 +23,7 @@ function decide(g,variant){
    if(store&&actor.storage.length<2&&actor.hand.length>1)return store;
   }
   if(q.kind==="pick"&&q.title.startsWith("木牛流马")){
-   const i=q.options.findIndex(o=>o.label==="发动物牛流马"||o.label==="发动木牛流马");
+   const i=q.options.findIndex(o=>o.label==="发动木牛流马");
    if(i>=0)return v.actions[i];
    const self=q.options.findIndex(o=>o.target===actor.seat);
    if(self>=0)return v.actions[self];
@@ -105,7 +105,7 @@ function proof(r){
  const out=structuredClone(r.trace),k=out.moves.findIndex(x=>x.action.kind===0&&x.action.stamp>6);assert.ok(k>=0);out.moves[k].action.choice=9999;const bad=dir+"/negative-"+name+"-out-of-range.ndjson";writeFileSync(bad,JSON.stringify(out)+"\n");x=spawnSync(exe,["verify",bad],{encoding:"utf8"});assert.equal(x.status,1,x.stdout);assert.ok(x.stderr.includes("rejected after revision "+k+","),x.stderr);seen.add("out-of-range");
  console.log("YUE_LEAN "+JSON.stringify({name,steps:r.summary.steps,classes:[...seen]}));
 }
-const cases=[[1,0],[0,0],[1,91],[1,92],[1,93]];
+const cases=[[1,0],[0,0],[1,91],[1,92],[1,93],[17,95],[40,95]];
 if(process.argv.includes("--search-treasure")){let matches=0,failed=0,tested=0;for(let seed=0;seed<80&&matches<2;seed++){tested++;try{const r=run(seed,95);if(r.summary.treasure){matches++;console.log("YUE_TREASURE "+JSON.stringify(r.summary));}}catch(e){failed++;console.log("YUE_SEARCH_FAILED "+JSON.stringify({seed,variant:95,message:String(e.message).slice(0,200)}));}}console.log("YUE_TREASURE_SEARCH "+JSON.stringify({tested,failed,matches}));}
 else if(process.argv.includes("--search")){for(let seed=0;seed<60;seed++)for(const variant of [0,92,93])try{const r=run(seed,variant);console.log("YUE_SEARCH "+JSON.stringify(r.summary));}catch(e){console.log("YUE_SEARCH_FAILED "+JSON.stringify({seed,variant,message:String(e.message)}));}}
 else for(const [seed,variant] of cases){const r=run(seed,variant);proof(r);console.log("YUE_REAL "+JSON.stringify(r.summary));}
