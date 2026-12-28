@@ -1,0 +1,37 @@
+name: Fixed artifact native-window candidate join
+on:
+  push:
+    branches: ['dot/noname-window-candidate-ci']
+    paths: ['.github/workflows/noname-window-candidate.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  join:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: e2d11453735af259f7e6e85bf4be673362193aa3
+          persist-credentials: false
+          sparse-checkout: tools/noname-ir
+      - name: Read two already verified source artifacts only
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh run download 52227064720 --repo Hubujiu/OpenSha --name noname-trigger-metadata --dir "$RUNNER_TEMP/meta"
+          gh run download 52224965936 --repo Hubujiu/OpenSha --name noname-narrow-call-shapes --dir "$RUNNER_TEMP/shapes"
+          (cd "$RUNNER_TEMP/meta"; sha256sum -c SHA256SUMS)
+          (cd "$RUNNER_TEMP/shapes"; sha256sum -c SHA256SUMS)
+      - name: Intersect exact source markers, known native hook evidence and call shapes
+        run: |
+          python3 tools/noname-ir/trigger-window-candidates.py "$RUNNER_TEMP/meta" "$RUNNER_TEMP/shapes" "$RUNNER_TEMP/windows"
+          cd "$RUNNER_TEMP/windows"
+          sha256sum *.json > SHA256SUMS
+          cat SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: noname-window-candidates
+          path: ${{ runner.temp }}/windows/
+          if-no-files-found: error
