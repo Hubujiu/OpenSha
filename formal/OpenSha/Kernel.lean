@@ -569,7 +569,7 @@ def fields (s : Frame) : Bool :=
   match s.pilot.jianshu with
   | none => true
   | some j =>
-    s.people.length == 5 && s.seatRing.isEmpty && s.pilot.yongdi.isNone &&
+    s.people.length == 5 && s.seatRing.isEmpty && (s.pilot.yongdi.isNone || s.pilot.spCombined) &&
     s.pilot.baiyi.isNone && s.pilot.jinglue == ({} : JinglueView) &&
     match j.receipt with
     | none => beforeGift s j
@@ -692,13 +692,18 @@ def windowMatch (s : Frame) (z : ZhenlueView) (bases : List ZhenlueOrigin) (w : 
     (x.chain.isEmpty || last.name == "无懈可击") && allowedCounter origin last x.chain x.seats
   | _,_ => false
 
+def combinedFields (s : Frame) : Bool :=
+  !s.pilot.spCombined || (s.pilot.yongdi.isSome && s.pilot.jianshu.isSome && s.pilot.zhenlue.isSome &&
+    s.people.length == 5 && s.seatRing.isEmpty && s.pilot.baiyi.isNone && s.pilot.jinglue == ({} : JinglueView))
+
 def fields (s : Frame) : Bool :=
+  combinedFields s &&
   match s.pilot.zhenlue with
   | none => true
   | some z =>
     let all := s.windows.filter (fun w => w.kind == 0)
     let bases := z.active.filter (fun o => o.name != "无懈可击" && s.resolving.contains o.card)
-    s.people.length == 5 && s.seatRing.isEmpty && s.pilot.yongdi.isNone && s.pilot.jianshu.isNone &&
+    s.people.length == 5 && s.seatRing.isEmpty && (s.pilot.spCombined || (s.pilot.yongdi.isNone && s.pilot.jianshu.isNone)) &&
     s.pilot.baiyi.isNone && s.pilot.jinglue == ({} : JinglueView) &&
     z.active.all (fun o => shape s o && live s o.card) && decide (z.active.map ZhenlueOrigin.card).Nodup &&
     z.created.all (fun o => shape s o && o.stamp == s.revision) && z.created.length ≤ 1 &&
@@ -730,7 +735,7 @@ def vetoMatches (origins : List ZhenlueOrigin) (v : ZhenlueVeto) :=
     (if v.kind == "counter" then o.name == "无懈可击" else o.name != "无懈可击"))
 
 def lifecycle (s t : Frame) (c : Command) : Bool :=
-  fields s && fields t &&
+  fields s && fields t && (s.pilot.spCombined == t.pilot.spCombined) &&
   match s.pilot.zhenlue,t.pilot.zhenlue with
   | none,none => true
   | some a,some b =>
@@ -741,6 +746,11 @@ def lifecycle (s t : Frame) (c : Command) : Bool :=
       b.active == ((a.active.filter (fun o => !expected.any (fun x => x.card == o.card))) ++ expected).filter (fun o => live t o.card) &&
       b.vetoes.all (vetoMatches (a.active ++ expected))
   | _,_ => false
+
+theorem combined_scope_stable (s t : Frame) (c : Command)
+    (ok : lifecycle s t c = true) : s.pilot.spCombined = t.pilot.spCombined := by
+  simp only [lifecycle,Bool.and_eq_true,beq_iff_eq] at ok
+  exact ok.1.2
 
 end Zhenlue
 

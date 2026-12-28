@@ -374,3 +374,5 @@ run_cmd do
 #print axioms OpenSha.Kernel.Zhenlue.locked_latest_no_response
 #print axioms OpenSha.Kernel.Zhenlue.locked_original_no_chain
 #print axioms OpenSha.Intent.zhenlue_delayed_target_denied
+
+#print axioms OpenSha.Kernel.Zhenlue.combined_scope_stable

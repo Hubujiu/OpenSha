@@ -378,6 +378,7 @@ structure Pilot extends PilotLegacy where
   yongdi : Option YongdiView := none
   jianshu : Option JianshuView := none
   zhenlue : Option ZhenlueView := none
+  spCombined : Bool := false
   deriving Lean.ToJson, Repr, DecidableEq
 
 /-- Legacy frames omitted the independent trial projection. Only the
@@ -400,7 +401,10 @@ instance : Lean.FromJson Pilot where
     let zhenlue ← match j.getObjVal? "zhenlue" with
       | .error _ => pure (none : Option ZhenlueView)
       | .ok v => some <$> Lean.fromJson? (α := ZhenlueView) v
-    pure {toPilotLegacy := legacy, jinglue := extra, baiyi := baiyi, yongdi := yongdi, jianshu := jianshu, zhenlue := zhenlue}
+    let spCombined ← match j.getObjVal? "spCombined" with
+      | .error _ => pure false
+      | .ok v => Lean.fromJson? (α := Bool) v
+    pure {toPilotLegacy := legacy, jinglue := extra, baiyi := baiyi, yongdi := yongdi, jianshu := jianshu, zhenlue := zhenlue, spCombined := spCombined}
 
 structure Qing where
   used : List Nat := []

@@ -29,7 +29,7 @@ function game(seed,strategy){
    if(y.menu.length){assert.ok(s.people[q.actor].changes.some(d=>d.kind===0&&d.amount>0));choice=acts[0];}
    else if(j.stage==="first"||j.stage==="second"){
     const other=(q.actor+1)%g.players.length,view=perspective(g,other);assert.equal(view.prompt.options.length,0);assert.equal(view.actions.length,0);assert.ok(!("jianshuReceipt" in view));privacy++;
-    const hi=(strategy==="left")===(j.stage==="first");
+    const hi=(strategy!=="right")===(j.stage==="first");
     const indexes=j.menu.map((_,i)=>i).sort((a,b)=>(hi?-1:1)*(g.scenario.cards[j.menu[a]].rank-g.scenario.cards[j.menu[b]].rank));
     choice=acts[indexes[0]];
    }else choice=acts[0];
@@ -58,8 +58,9 @@ function game(seed,strategy){
    if(p===owner){
     const a=acts.find(x=>x.type==="activate"&&x.name==="间书");
     if(j.receipt)assert.equal(a,undefined);
-    else if(a)choice=a;
-    if(!a){const trick=acts.find(x=>x.type==="play"&&family(g,x)===1);if(trick)choice=trick;}
+    const open=!!a&&(strategy!=="grant-first"||y.grant.length>0);
+    if(open)choice=a;
+    if(!open){if(choice.type==="activate"&&choice.name==="间书")choice=acts.find(x=>x.type==="end")??acts.find(x=>x.type!=="activate")??choice;const trick=acts.find(x=>x.type==="play"&&family(g,x)===1);if(trick)choice=trick;}
    }else{
     const who=g.players.find(x=>x.life==="alive"&&(y.grant.length?x.seat===y.grant[1]:x.general?.versionKey===yongdiVersion));
     const atk=who&&acts.find(x=>x.type==="play"&&x.target===who.seat&&["杀","火杀","雷杀"].includes(face(g,x)));
@@ -102,16 +103,19 @@ function game(seed,strategy){
  if(process.argv.includes("--capture")){const work=resolve(fileURLToPath(new URL("../",import.meta.url)),".nsh/verify");mkdirSync(work,{recursive:true});writeFileSync(resolve(work,"sp-combined-"+seed+"-"+strategy+".trace.ndjson"),JSON.stringify(trace)+"\n");writeFileSync(resolve(work,"sp-combined-"+seed+"-"+strategy+".save.json"),save);}
  return {seed,strategy,steps:trace.moves.length,winner:m.state.result,grant,comparison,receipt:project(m.state).pilot.jianshu.receipt,ordinary,counter,delayed,assisted,calls,restores,stale,invalid,privacy,retained,fork,deny,traceSHA:hash(JSON.stringify(trace)+"\n"),saveSHA:hash(save)};
 }
+if(process.argv.includes("--fixed")){console.log("sp-combined-fixed "+JSON.stringify(game(2,"left")));}else{
+const reverse=process.argv.includes("--reverse");
 let tries=0,found=false,foundCounter=false;
 for(let seed=0;seed<240&&tries<120;seed++){
  const g=newMatch(mode,seed).state;
  if(!g.draft?.pool.some(row=>row.some(p=>p.versionKey===yongdiVersion))||!g.draft.pool.some((row,i)=>i!==g.first&&row.some(p=>p.name==="曹操")))continue;
- for(const strategy of ["left","right"]){
+ for(const strategy of reverse?["grant-first"]:["left","right"]){
   const r=game(seed,strategy);tries++;console.log("sp-combined-trial "+JSON.stringify(r));
-  if(r.winner&&r.grant&&r.comparison&&r.receipt?.phase==="done"&&r.privacy===2&&r.fork&&r.ordinary.length&&r.calls.length&&r.assisted.length){found=true;if(r.counter.length)foundCounter=true;}
-  if(found&&foundCounter)break;
+  if(r.winner&&r.grant&&r.comparison&&r.receipt?.phase==="done"&&r.privacy===2&&r.fork&&r.ordinary.length&&r.calls.length&&r.assisted.length&&(!reverse||r.comparison.grant.length)){found=true;if(r.counter.length)foundCounter=true;}
+  if(found&&(reverse||foundCounter))break;
  }
  if(found&&foundCounter)break;
 }
 console.log("sp-combined-summary "+JSON.stringify({tries,found,foundCounter,elapsedMs:Date.now()-start}));
 assert.ok(found,"No full combined three-skill real game within bounded search");
+}
