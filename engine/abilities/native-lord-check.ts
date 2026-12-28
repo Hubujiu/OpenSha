@@ -70,7 +70,7 @@ export function lordChainOK(ps:LordPair[]){
 
 function projected(s:Frame):LordView{return {menu:s.pilot.lordMenu,ask:s.pilot.lordAsk};}
 const present=(s:Frame)=>s.people.some(p=>p.general==="msgs-2593-classic");
-export function lordLedger(s:Frame,t:Frame,c:Command){
+function lordLedgerRaw(s:Frame,t:Frame,c:Command){
  if(!present(s)&&!present(t))return !s.pilot.lordMenu.length&&!s.pilot.lordAsk.length&&!s.pilot.lordEvents.length&&!t.pilot.lordMenu.length&&!t.pilot.lordAsk.length&&!t.pilot.lordEvents.length;
  const bv=projected(s),av=projected(t);
  if(bv.menu.length>1||bv.ask.length>1||av.menu.length>1||av.ask.length>1||bv.menu.length&&bv.ask.length||av.menu.length&&av.ask.length)return false;
@@ -89,3 +89,5 @@ export function lordSourceRequired(s:Frame,c:Command){
  const a=s.pilot.lordAsk[0],id=c.costs[0];
  return !!a&&askOK(s,a)&&c.kind===6&&c.choice===0&&c.actor===a.payer&&c.name===""&&c.costs.length===1&&face(id)==="杀"&&catalog[id]?.[2]===0&&s.people[a.payer].hand.includes(id);
 }
+
+export function lordLedger(s:Frame,t:Frame,c:Command){const ok=lordLedgerRaw(s,t,c);if(!ok&&c.stamp===70&&c.actor===2){console.error("LORD_HOLD9_FRAME "+JSON.stringify({c,bv:projected(s),av:projected(t),s:{prompt:s.prompt,actor:s.actor,owner:s.owner,turn:s.turn,phase:s.phase,slashReply:s.slashReply,aidedTarget:s.aidedTarget,demand:s.demand,people:s.people.map(p=>({general:p.general,life:p.life,hand:p.hand,equipment:p.equipment,storage:p.storage})),usage:s.usage},t:{prompt:t.prompt,actor:t.actor,owner:t.owner,turn:t.turn,phase:t.phase,events:t.pilot.lordEvents,demand:t.demand,transfers:t.transfers,queue:t.pilot.zhongQueued,checked:t.pilot.zhongChecked,damage:t.pilot.zhongDamage,changes:t.people.map(p=>p.changes),ticks:t.ticks}}));}return ok;}
