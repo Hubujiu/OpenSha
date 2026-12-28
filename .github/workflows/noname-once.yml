@@ -1,0 +1,23 @@
+name: Bounded native optional per-turn trigger
+on:
+  pull_request:
+    paths: ['engine/compat/noname-once.ts','tools/noname-once/**','.github/workflows/noname-once.yml']
+permissions:
+  contents: read
+jobs:
+  optional-once:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            engine/
+            standard/
+            tools/noname-once/
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - run: node tools/noname-once/kernel.mjs
