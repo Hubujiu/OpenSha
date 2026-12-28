@@ -1,5 +1,6 @@
 import type { Card, Scenario, Suit } from "../cards.ts";
-import { aliases, basePack, roster, ruleGates, ruleQueries, ruleTimings } from "../generated.ts";
+import { aliases, roster, ruleGates, ruleQueries, ruleTimings } from "../generated.ts";
+import { builtinSkillPack } from "../../content/compiled/base-pack.ts";
 import { planFor } from "../contest/types.ts";
 import type { Binding, Caption, Edit, Guard, Operation, Pack, Program, Rule } from "./language.ts";
 
@@ -160,7 +161,7 @@ function validate(x:unknown): Pack {
   return ordered;
 }
 const empty = validate({version:1, rules:[], labels:[]});
-const standard = validate(basePack);
+const standard = validate(builtinSkillPack);
 
 /** Only a local JSON string crosses the content boundary. No live object
  * supplied by an extension ever receives the engine or a callback. */

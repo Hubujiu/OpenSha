@@ -24,7 +24,12 @@ assert.deepEqual(plan(["docs/consolidation/branches.csv"]),["code"]);
 const cliTests=["replay-summary","voice-sheet","device-report"].map(name=>"tools/"+name+"/index.test.mjs").concat(
   "tools/branch-consolidation/index.test.mjs",
   "tools/hero-production-handoff/index.test.mjs",
-  "tools/hero-production-handoff/discover.test.mjs");
+  "tools/hero-production-handoff/discover.test.mjs",
+  "tools/skill-dsl.test.mjs",
+  "tools/skill-dsl-review.test.mjs",
+  "tools/skill-dsl-portable-isolation.test.mjs",
+  "tools/skill-materials/index.test.mjs",
+  "tools/ability-inventory/index.test.mjs");
 const artTests=["tools/art/margins/index.test.mjs","tools/art/atlas/index.test.mjs"];
 for(const file of cliTests)assert.deepEqual(plan([file]),["code"]);
 for(const file of artTests)assert.deepEqual(plan([file]),["art"]);
@@ -64,6 +69,10 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     cases(xml);
     run(node,["tools/ci/audio.mjs"],"audio");
     run(node,["--test",...cliTests],"cli-tests");
+    run(node,["tools/compile-skills.mjs","--check"],"skill-compiler");
+    run(node,["tools/ability-inventory/index.mjs","--check"],"ability-inventory");
+    run(node,["tools/skill-materials/verify.mjs"],"skill-materials");
+    run(node,["tools/verify-unified-heroes.mjs"],"unified-heroes");
   }
   if(suite==="proof"){
     const result=run(node,["tools/verify.mjs"],"lean");
@@ -117,6 +126,8 @@ for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
     assert.match(result,/Lean accepted [1-9][0-9]* selection records, [1-9][0-9]* submitted moves/);
     assert.match(result,/Lean accepted [1-9][0-9]* laboratory records, [1-9][0-9]* submitted moves/);
     assert.match(result,/Lean rejected [1-9][0-9]* modified laboratory records/);
+    run(node,["tools/verify-unified-dsl.mjs"],"unified-contracts");
+    run(node,["tools/verify-unified-tla.mjs"],"unified-scheduler");
   }
   if(suite==="art"){
     run(node,["--test",...artTests],"art-tests");

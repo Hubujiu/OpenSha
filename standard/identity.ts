@@ -1,10 +1,11 @@
 import type { General, Role, Scenario } from "../engine/cards.ts";
 import { pack } from "./pack.ts";
 import { rule } from "../engine/vm.ts";
-import { roster } from "../engine/generated.ts";
+import { heroCatalog } from "../content/hero-catalog.ts";
 import { sealScenario } from "../engine/ruleset/pack.ts";
 
-export const generals: readonly General[] = roster;
+export const generals: readonly General[] = Object.freeze(heroCatalog
+  .filter(row => row.general.versionKey === undefined).map(row => row.general));
 
 /** Role order below specifies counts only. Each game shuffles roles. */
 export function identity(count = 5, doubleSpy = false): Scenario {

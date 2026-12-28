@@ -2,17 +2,13 @@
 // a plain attack-range query (e.g. Collateral) must not be extended.
 import type {Definition} from "../ruleset/pack.ts";
 import type {Game,Use} from "../model.ts";
+import {wuSkillLibrary} from "../../content/wu-skill-library.ts";
 export const wuBan="msgs-13406-classic";
 export const jinKey=wuBan+"/sk-13408";
-const owner={skill:{name:jinKey}},actor={isActor:{who:"owner"}} as const;
-export const jinRules:Definition[]=[
-  ...["杀","火杀","雷杀"].map((name,i):Definition=>({
-    id:134081+i,title:"进讨·"+name,bindTo:owner,point:"@targetInRange",
-    requireAll:[actor,{isCard:{name}}],replace:{fix:{n:1}},
-  })),
-  {id:134084,title:"进讨·次数",bindTo:owner,point:"@cardUsable",
-    requireAll:[actor],replace:{add:{n:1}}},
-];
+export const jinRules:Definition[]=wuSkillLibrary.heroes[0].skills[0].rules.map((rule,index)=>({
+  id:rule.id,title:"进讨·"+["杀","火杀","雷杀","次数"][index],bindTo:rule.bindTo,
+  point:rule.point,requireAll:[...rule.requireAll],replace:rule.replace,
+}));
 // Called for a committed Slash only. Set the shared use before target
 // scheduling, once per use, including forced uses in this play phase.
 export function jinTao(g:Game,u:Use){

@@ -40,7 +40,7 @@ import { fleetActions } from "./abilities/msgs-4743.ts";
 import { dragonForms } from "./abilities/soul.ts";
 import { aliases } from "./generated.ts";
 import { barred } from "./abilities/vows.ts";
-import { allowed,canGift,discardPlan,hasHandRules,aliasOf,permissions,inRange,rangeModified,decide } from "./ruleset/permissions.ts";
+import { allowed,canGift,discardPlan,hasHandRules,aliasOf,permissions,inRange,rangeModified,decide,cardAllowance } from "./ruleset/permissions.ts";
 import { learned,has,suppressedArmor } from "./abilities/loadout.ts";
 import { afterPayment, statQuery, activeName, activeRules, distanceQuery, listens, snapshot } from "./ruleset/core.ts";
 import type { Card, Scenario, Seat, Slot } from "./cards.ts";
@@ -174,14 +174,13 @@ export function distance(g: Game, from: Seat, to: Seat, cost?:Price) {
 /** Shared by menu creation and debit. An equipment source cannot pay for
  * the very use it authorizes. Normal/elemental slashes share one pool. */
 export function slashBudget(g:Game,p:Player,cost?:Price) {
-  const waived=atlasFree(g,p,cost) || has(p,"咆哮") || (!!g.scenario.training && (freeSuit(g,p,cost) || heartStrike(g,p,cost) || freeThunder(g,p,cost))) || (!includes(cost,p.equipment.weapon) && item(g,p,"weapon")==="诸葛连弩");
+  const native=atlasFree(g,p,cost) || (!!g.scenario.training && (freeSuit(g,p,cost) || heartStrike(g,p,cost) || freeThunder(g,p,cost))) || (!includes(cost,p.equipment.weapon) && item(g,p,"weapon")==="诸葛连弩");
   const bonus=p.general?.versionKey==="msgs-3990-classic" && g.turn.seat===p.seat?g.turn.flags.filter(s=>s==="feng/3990").length:g.loyalty?.window.actor===p.seat?g.loyalty.window.quota??0:0;
   const book=g.rules.rules, base=attackBudget(g)+bonus;
-  if(!listens(book,"@cardUsable"))return {limit:base,extended:waived || bonus>0,unlimited:waived};
   const v=snapshot(g);
-  const limit=decide(book,cost==null?v:afterPayment(v,p.seat,payment(g,p,cost)),
-    "@cardUsable",p.seat,null,{name:"杀",family:"基本"},waived?65535:base,0,65535);
-  return {limit,extended:waived || bonus>0 || limit>base,unlimited:false};
+  const {limit,granted}=cardAllowance(book,cost==null?v:afterPayment(v,p.seat,payment(g,p,cost)),
+    p.seat,{name:"杀",family:"基本"},base,native);
+  return {limit:limit??base,extended:granted || bonus>0 || limit!==null && limit>base,unlimited:limit===null};
 }
 export function extraSlash(g:Game,p:Player,face:Card,target:Seat,cost?:Price) {
   const book=g.rules.rules;

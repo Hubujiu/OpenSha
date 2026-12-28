@@ -1,5 +1,5 @@
-import { pilotIdentity,pilotKeys } from "../standard/hero-pilot.ts";
 import { productHero } from "../standard/product-heroes.ts";
+import { heroIdentity,heroScenarioById,heroVersion,isHeroScenarioId } from "../standard/unified-identity.ts";
 import { localRulePack } from "../content/selected.ts";
 import { chooseBotAction } from "../engine/bot.ts";
 import { encode, newMatch, restore, restoreAsync, submit, trySubmit } from "../engine/match.ts";
@@ -25,17 +25,18 @@ export const lineup:Contest[]=[
 export const layouts = [4, 5, 6, 7, 8].map(n => identity(n)).concat(identity(8, true))
   .map(s=>localRulePack === undefined ? s : sealScenario({...s,rulePack:localRulePack}))
   .concat(lineup.map(key=>contest(key,localRulePack)));
-const pilotKey=(id:string)=>pilotKeys.find(key=>id==="identity-pilot-1-5-"+key);
 export const layoutName = (index: number) => index>=6 ? forms[lineup[index-6]][0] :
   index === 5 ? "8 人双内" : (4 + index) + " 人";
 export const serialize = encode;
-export const layoutIndex=(s:Scenario)=>pilotKey(s.id)?1:layouts.findIndex(l=>s.contest ? s.contest===l.contest : s.id===l.id);
+export const layoutIndex=(s:Scenario)=>{
+  const index=layouts.findIndex(l=>s.contest ? s.contest===l.contest : s.id===l.id);
+  return index>=0?index:isHeroScenarioId(s.id)?s.seats.length-4:-1;
+};
 
 function saveLayout(text: string) {
   if (text.length > 12_000_000) throw new Error("Save too large");
   const { scenario } = JSON.parse(text);
-  const key=pilotKey(scenario);
-  const layout = key?pilotIdentity(5,key,localRulePack):layouts.find(l => l.id === scenario)??contestById(scenario,localRulePack);
+  const layout = layouts.find(l => l.id === scenario) ?? heroScenarioById(scenario,localRulePack) ?? contestById(scenario,localRulePack);
   if (!layout) throw new Error("Unknown save format");
   return layout;
 }
@@ -110,18 +111,15 @@ export function startProductTable(seed: number) {
   return startTable(PRODUCT_LAYOUT_INDEX, seed);
 }
 
-/** Seat zero chooses a public catalog version through an ordinary, valid
- * draft. Each extended version keeps its already verified 25+1 scenario.
- * Only the seed changes until the requested hero is among our candidates;
- * neither a draft pool nor a completed game is patched after creation. */
+/** Select a catalog version through the ordinary draft. Legacy scenario
+ * identities keep existing saves byte-compatible with their content. */
 export function startChosenProductTable(versionKey: string, seed: number) {
-  const hero = productHero(versionKey);
-  const game = hero.extended ? pilotIdentity(5, versionKey, localRulePack) : layouts[PRODUCT_LAYOUT_INDEX];
+  productHero(versionKey);
+  const game = heroIdentity(versionKey,localRulePack);
   for (let offset = 0; offset < 256; offset++) {
     const match = draftBots(newMatch(game, (seed + offset) >>> 0));
     const view = perspective(match.state, 0);
-    const index = view.candidates.findIndex(h => hero.extended
-      ? h.versionKey === versionKey : h.versionKey === undefined && h.name === hero.general.name);
+    const index = view.candidates.findIndex(h => heroVersion(h) === versionKey);
     if (index < 0) continue;
     const chosen = localDecision(match, view.actions[index]);
     if (!chosen.accepted) throw new Error(chosen.reason);

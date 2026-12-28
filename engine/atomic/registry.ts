@@ -1,0 +1,74 @@
+import type { Operation, Program, Rule } from "../ruleset/language.ts";
+
+export type OperationName = "draw"|"heal"|"damage"|"loseHp"|"loseMaxHp"|
+  "extraTurn"|"takeJudgement"|"mark"|"announce"|"signal";
+
+export type Capability = Readonly<{
+  id:string;
+  operation:OperationName|"ask"|"modifier";
+  reads:readonly string[];
+  writes:readonly string[];
+  suspends:boolean;
+  contracts:readonly string[];
+  boundary:string;
+}>;
+
+const definitions:Capability[]=[
+  {id:"card.draw",operation:"draw",reads:["deck","discard","life"],writes:["zones","rng","events"],suspends:true,
+    contracts:["OpenSha.Unified.routing_conserves_card_count","OpenSha.Ruleset.Replay.check_sound"],boundary:"Native draw, shuffle, and resulting windows remain host obligations."},
+  {id:"health.recover",operation:"heal",reads:["hp","maxHp","life"],writes:["hp","life","events"],suspends:true,
+    contracts:["OpenSha.Health.run_preserves","OpenSha.Health.death_stable"],boundary:"Exact accepted health deltas; rescue and reactions are separate windows."},
+  {id:"health.damage",operation:"damage",reads:["hp","status","rules"],writes:["hp","life","events"],suspends:true,
+    contracts:["OpenSha.Health.single_preserves","OpenSha.Ruleset.Replay.callback_exact"],boundary:"Damage modifiers, prevention, and source meaning require their own contracts."},
+  {id:"health.lose",operation:"loseHp",reads:["hp","life"],writes:["hp","life","events"],suspends:true,
+    contracts:["OpenSha.Health.run_preserves"],boundary:"Direct HP loss is distinct from damage and does not invent damage triggers."},
+  {id:"health.max",operation:"loseMaxHp",reads:["hp","maxHp","life"],writes:["hp","maxHp","life","events"],suspends:true,
+    contracts:["OpenSha.Health.run_preserves"],boundary:"Only max-HP loss is expressible by this operation."},
+  {id:"turn.extra",operation:"extraTurn",reads:["turn","life"],writes:["extraTurns"],suspends:true,
+    contracts:["OpenSha.Schedule.insert_lifo","OpenSha.Schedule.forward"],boundary:"The existing host suppresses extra turns requested during an extra turn."},
+  {id:"card.takeJudgement",operation:"takeJudgement",reads:["event","processing"],writes:["zones","events"],suspends:true,
+    contracts:["OpenSha.Unified.routing_conserves_card_count"],boundary:"Only the current resolved judgement card, while still in processing."},
+  {id:"mark.write",operation:"mark",reads:["ruleMarks"],writes:["ruleMarks"],suspends:false,
+    contracts:["OpenSha.Ruleset.once_in_turn"],boundary:"Owner-scoped Boolean mark with the current rule ID, reset by the host turn boundary."},
+  {id:"event.announce",operation:"announce",reads:["caption"],writes:["events"],suspends:false,
+    contracts:["OpenSha.Ruleset.Replay.check_sound"],boundary:"Caption-only skill event; it does not grant a skill."},
+  {id:"event.signal",operation:"signal",reads:["event","activeKeys"],writes:["continuations","journal"],suspends:true,
+    contracts:["OpenSha.Ruleset.extension_safe","OpenSha.Ruleset.Replay.one_delivery"],boundary:"Closed signal namespace; active owner/rule keys cannot re-enter."},
+  {id:"choice.request",operation:"ask",reads:["revision","owner"],writes:["prompt","continuations"],suspends:true,
+    contracts:["OpenSha.Ruleset.Cursor.only_owner","OpenSha.Ruleset.Cursor.declined"],boundary:"Binary owner choice; card selection and simultaneous hidden choices are not included."},
+  {id:"rule.modify",operation:"modifier",reads:["publicView","event"],writes:["queryResult"],suspends:false,
+    contracts:["OpenSha.Ruleset.Modifiers.stays_inside","OpenSha.Ruleset.Modifiers.cannot_override_prohibition",
+      "OpenSha.Ruleset.Modifiers.allowance_bounds","OpenSha.Ruleset.Modifiers.allowance_prohibition",
+      "OpenSha.Ruleset.Modifiers.unlimited_has_no_sentinel"],boundary:"Enumerated pure queries and validated edits; an unlimited quota is distinct from every finite bound, and an explicit upper bound still applies."},
+];
+export const atomicCapabilities:readonly Capability[]=Object.freeze(definitions.map(row=>Object.freeze({
+  ...row,reads:Object.freeze(row.reads),writes:Object.freeze(row.writes),contracts:Object.freeze(row.contracts),
+})));
+
+const operations=new Map(atomicCapabilities.map(row=>[row.operation,row]));
+export function operationName(operation:Operation):OperationName {
+  return typeof operation==="string" ? operation : Object.keys(operation)[0] as OperationName;
+}
+
+export function capabilityFor(operation:Operation):Capability {
+  const capability=operations.get(operationName(operation));
+  if (!capability) throw new Error("Unknown atomic operation");
+  return capability;
+}
+
+export function programCapabilities(body:Program):string[] {
+  const result=new Set<string>();
+  const visit=(program:Program)=>{
+    if (program==="skip") return;
+    if ("act" in program) {result.add(capabilityFor(program.act.effect).id);return;}
+    if ("seq" in program) {visit(program.seq.first);visit(program.seq.rest);return;}
+    if ("ask" in program) {result.add("choice.request");visit(program.ask.yes);visit(program.ask.no);return;}
+    visit(program.branch.yes);visit(program.branch.no);
+  };
+  visit(body);
+  return [...result].sort();
+}
+
+export function ruleCapabilities(rule:Rule):string[] {
+  return rule.replace===null ? programCapabilities(rule.body) : ["rule.modify"];
+}

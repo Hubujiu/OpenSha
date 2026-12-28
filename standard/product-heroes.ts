@@ -1,7 +1,5 @@
 import type { General } from "../engine/cards.ts";
-import { generals } from "./identity.ts";
-import { pilotGeneral, pilotKeys } from "./hero-pilot.ts";
-import { standardHeroRegistry } from "./hero-registry.ts";
+import { heroCatalog } from "../content/hero-catalog.ts";
 
 /** The versions a player can choose in the five-seat product. This module
  * has no UI/runtime imports, so packaging uses the same list as the app. */
@@ -11,16 +9,8 @@ export type ProductHero = Readonly<{
   extended: boolean;
 }>;
 
-export const productHeroes: readonly ProductHero[] = Object.freeze([
-  ...generals.map(general => {
-    const registered = standardHeroRegistry.legacy(general.name);
-    if (!registered) throw new Error("Unregistered base hero: " + general.name);
-    return Object.freeze({ versionKey: registered.versionKey, general, extended: false });
-  }),
-  ...pilotKeys.map(versionKey => Object.freeze({
-    versionKey, general: pilotGeneral(versionKey), extended: true,
-  })),
-]);
+export const productHeroes: readonly ProductHero[] = Object.freeze(heroCatalog.map(row =>
+  Object.freeze({versionKey:row.versionKey,general:row.general,extended:row.general.versionKey !== undefined})));
 
 export const productHeroCounts = Object.freeze({
   base: productHeroes.filter(h => !h.extended).length,

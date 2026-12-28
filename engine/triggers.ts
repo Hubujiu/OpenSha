@@ -1,6 +1,7 @@
+import { lowerOperation } from "./atomic/lower.ts";
 import type { Effect, Game, Trace, Use } from "./model.ts";
 import type { Key, Note, Operation, Program, Signal, View } from "./ruleset/language.ts";
-import { ruleById, listens, agenda, eligible, enabled, resolve, resolveQuery, sameKey, signal, snapshot, testGuard } from "./ruleset/core.ts";
+import { ruleById, listens, agenda, eligible, enabled, resolveQuery, sameKey, signal, snapshot, testGuard } from "./ruleset/core.ts";
 
 /** Explicit continuations of OpenSha.Ruleset.dispatch. No procedure, live
  * state reference, or externally injectable Effect appears in a pack. */
@@ -33,35 +34,15 @@ export function recordTarget(g:Game,use:Use) {
 
 function primitive(g:Game,v:View,e:Signal,k:Key,o:Operation) {
   log(g,{execute:{key:k,effect:o}});
-  if (typeof o === "object" && "signal" in o) {
-    push(g,{op:"open",root:false,event:{...e,point:"signal/" + o.signal.name as `signal/${string}`,actor:k.owner}});
+  const plan=lowerOperation(v,e,k,o,title(g,k.id));
+  if (plan.kind==="signal") {
+    push(g,{op:"open",root:false,event:plan.event});
     return;
   }
-  // The return marker lies below the entire native operation, including
-  // any damage, judgement or rescue windows it may need.
   push(g,{op:"output"});
-  if (o === "announce") {
-    g.stack.push({kind:"logSkill",actor:k.owner,name:title(g,k.id)});
-    return;
-  }
-  if ("mark" in o) {
-    const m = {owner:k.owner,id:o.mark.n};
-    if (!g.ruleMarks.some(x=>sameKey(x,m))) g.ruleMarks.unshift(m);
-    return;
-  }
-  const target = resolve(v,e,k,Object.values(o)[0].who);
-  if (target == null || !g.players[target] || g.players[target].life === "dead") return;
-  const actor = target;
-  if ("draw" in o) g.stack.push({kind:"draw",actor,count:o.draw.n});
-  else if ("heal" in o) g.stack.push({kind:"heal",actor,amount:o.heal.n});
-  else if ("damage" in o) g.stack.push({kind:"damage",source:k.owner,target,damage:o.damage.n,
-    nature:o.damage.element,spread:true});
-  else if ("loseHp" in o) g.stack.push({kind:"loseHp",target,amount:o.loseHp.n});
-  else if ("loseMaxHp" in o) g.stack.push({kind:"loseMaxHp",target,amount:o.loseMaxHp.n});
-  else if ("extraTurn" in o) {
-    if (!g.turn.extra) g.stack.push({kind:"extraTurn",target});
-  } else if ("takeJudgement" in o && e.point === "判定牌生效后" && e.card != null &&
-      g.resolving.includes(e.card)) g.stack.push({kind:"gain",actor,card:e.card});
+  if (plan.kind==="mark") {
+    if (!g.ruleMarks.some(x=>sameKey(x,plan.key))) g.ruleMarks.unshift(plan.key);
+  } else for (let i=plan.steps.length-1;i>=0;i--) g.stack.push(plan.steps[i]);
 }
 
 function interpret(g:Game,event:Signal,key:Key,body:Program) {

@@ -173,7 +173,6 @@ theorem multiple_iff (s : Frame) (p : Person) (paid : List Nat) :
 def repeatDrink (s : Frame) (c : Command) :=
   s.usage.drank && (s.people[s.actor]?.map fun p => multiple s p c.costs).getD false
 
-def unlimited (p : Person) (paid : List Nat) := has p "咆哮" || weapon p paid == "诸葛连弩"
 def halberd (p : Person) (c : Command) :=
   weapon p == "方天画戟" && p.hand.length == 1 && p.hand.contains (c.costs.headD 162)
 
@@ -188,23 +187,32 @@ def afterPayment (s : Frame) (a : Nat) (p : Person) (paid : List Nat) : Ruleset.
   | none => v
   | some seat => {v with people := v.people.set a {seat with equipment := remaining}}
 
-/-- A slash of any nature uses the same counter. The accepted amount
-is recomputed by both referees before the physical payment. -/
-def quota (s : Frame) (p : Person) (paid : List Nat) : Int :=
-  let base : Nat := if multiple s p paid || unlimited p paid then 65535 else 1
-  if s.book.any (·.point == "@cardUsable") then
-    let e := Ruleset.Signal.mk "@cardUsable" s.owner none "杀" "基本" base none
-    Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length)
-      (afterPayment s s.owner p paid) e ⟨0,65535⟩ base
-  else base
+def quotaBonus (s : Frame) (p : Person) : Nat :=
+  if p.general == "msgs-3990-classic" then (s.flags.filter (· == "feng/3990")).length
+  else if p.general == "msgs-2973-classic" then s.pilot.extra else 0
 
-def loyalty (s : Frame) (p : Person) :=
-  (p.general == "msgs-3990-classic" && s.flags.contains "feng/3990" && s.usage.attacks <= (s.flags.filter (· == "feng/3990")).length) ||
-  p.general == "msgs-2973-classic" && s.pilot.extra > 0 && s.usage.attacks < 1+s.pilot.extra
+def quotaBase (s : Frame) (p : Person) : Nat :=
+  (if s.phase == 3 && s.flags.contains "sidi/1642" then 0 else 1) + quotaBonus s p
+
+/-- The source of unlimited use is an authenticated pure query. Physical
+equipment has already been filtered by the proposed payment. -/
+def unlimited (s : Frame) (p : Person) (paid : List Nat) :=
+  let base : Nat := if multiple s p paid || weapon p paid == "诸葛连弩" then 1 else 0
+  let e := Ruleset.Signal.mk "@unlimitedUse" s.owner none "杀" "基本" base none
+  Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length)
+    (afterPayment s s.owner p paid) e ⟨0,1⟩ base == 1
+
+/-- All slash natures share one counter. None means truly unlimited;
+every explicit numerical upper cut is checked before physical payment. -/
+def quota (s : Frame) (p : Person) (paid : List Nat) : Option Int :=
+  let e := Ruleset.Signal.mk "@cardUsable" s.owner none "杀" "基本" (quotaBase s p) none
+  Ruleset.Modifiers.quota s.book (Ruleset.pool s.book s.people.length)
+    (afterPayment s s.owner p paid) e (unlimited s p paid)
 
 def ordinary (s : Frame) (p : Person) (paid : List Nat) :=
-  if s.flags.contains "sidi/1642" then unlimited p paid else if s.book.any (·.point == "@cardUsable") then decide ((s.usage.attacks : Int) < quota s p paid)
-  else s.usage.attacks == 0 || loyalty s p || multiple s p paid || unlimited p paid
+  match quota s p paid with
+  | none => true
+  | some n => decide ((s.usage.attacks : Int) < n)
 
 def chargedTargets (s : Frame) (c : Command) :=
   if c.kind == 6 && s.slashReply == 1 then [s.aidedTarget] else c.targets
@@ -219,7 +227,8 @@ def extra (s : Frame) (p : Person) (c : Command) :=
     (chargedTargets s c).all (extraAgainst s p c)
 
 def extended (s : Frame) (p : Person) (c : Command) :=
-  loyalty s p || multiple s p c.costs || unlimited p c.costs || (s.book.any (·.point == "@cardUsable") && decide (1 < quota s p c.costs)) ||
+  unlimited s p c.costs || quotaBonus s p > 0 ||
+    (quota s p c.costs).any (fun n => decide ((quotaBase s p : Int) < n)) ||
     (!ordinary s p c.costs && extra s p c)
 
 def benxiCount (s : Frame) (a : Nat) : Nat :=
@@ -268,10 +277,12 @@ def shapeArgs (s : Frame) (p : Person) (c : Command) : List Int :=
   [tag (effective c),c.targets.length,p.hp,p.cap,bit (s.usage.drank && !multiple s p c.costs),s.usage.attacks,
     bit (extended s p c),bit (halberd p c || s.book.any (·.point == "@selectTarget") || benxiNear s p c)]
 
-theorem ordinary_quota (s : Frame) (p : Person) (c : Command)
-    (h : s.book.any (·.point == "@cardUsable") = false)
-    (t : s.book.any (·.point == "@cardUsableTarget") = false) :
-    extended s p c = (loyalty s p || multiple s p c.costs || unlimited p c.costs) := by simp [extended,h,extra,t]
+theorem ordinary_quota (s : Frame) (p : Person) (paid : List Nat) (n : Int)
+    (h : quota s p paid = some n) :
+    ordinary s p paid = decide ((s.usage.attacks : Int) < n) := by simp [ordinary,h]
+
+theorem unlimited_quota (s : Frame) (p : Person) (paid : List Nat)
+    (h : quota s p paid = none) : ordinary s p paid = true := by simp [ordinary,h]
 
 def reach (s : Frame) (a : Nat) (p : Person) (paid : List Nat) : Int :=
   let base : Int := max 1 (Deck.weapon (weapon p paid))

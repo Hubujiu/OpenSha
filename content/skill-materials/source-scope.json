@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "observedOn": "2026-12-28",
+  "purpose": "Observed source taxonomy, not an acquired or admitted general roster",
+  "source": {
+    "url": "https://wiki.biligame.com/msgs/武将图鉴",
+    "pageId": 93,
+    "revisionId": 43539,
+    "revisionTimestamp": "2026-12-25T12:17:37Z",
+    "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43539"
+  },
+  "observedPageCounters": {
+    "generalPages": 770,
+    "classicAndBreakthrough": 745,
+    "breakthroughFilter": 101,
+    "nationalWarFilter": 165,
+    "duelFilter": 54,
+    "meaning": "Counters on the rendered index; overlapping filters, not additive and not acquisition receipts"
+  },
+  "skillIndex": {
+    "url": "https://wiki.biligame.com/msgs/技能图鉴",
+    "observedSkillPageCounter": 1769,
+    "meaning": "The index limits each displayed table to 1000 entries; API continuation must be exhausted"
+  },
+  "includedGroups": [
+    {"name": "标准包·神话再临", "property": "武将包", "values": ["标准包", "神话再临-风包", "神话再临-林包", "神话再临-火包", "神话再临-山包", "神话再临-阴包", "神话再临-雷包"]},
+    {"name": "界限突破", "property": "武将包", "values": ["界限突破-标准包", "界限突破-风包", "界限突破-林包", "界限突破-火包", "界限突破-山包", "界限突破-阴包", "界限突破-雷包"]},
+    {"name": "一将成名", "property": "武将包", "values": ["一将成名-2011", "一将成名-2012", "一将成名-2013", "一将成名-2014", "一将成名-2015", "一将成名-2016", "一将成名-2017"]},
+    {"name": "界一将成名", "property": "武将包", "values": ["界一将成名-2011", "界一将成名-2012", "界一将成名-2013", "界一将成名-2014", "界一将成名-2015", "界一将成名-2016", "界一将成名-2017"]},
+    {"name": "SP", "property": "武将包", "values": ["SP武将组1", "SP武将组2", "SP武将组3", "SP武将组4", "SP武将组5", "SP武将组6", "SP武将组7", "SP武将组8", "SP武将组9", "SP武将组10", "SP武将组11", "SP武将组12", "SP武将组13", "SP武将组14", "SP武将组15", "未分组武将"]},
+    {"name": "袖里乾坤", "property": "武将包", "values": ["袖里乾坤-武将组1", "袖里乾坤-武将组2", "袖里乾坤-武将组3", "袖里乾坤-武将组4", "袖里乾坤-武将组5", "袖里乾坤-未分组", "袖里乾坤-老友季", "袖里乾坤-千里之骥"]},
+    {"name": "将星独具", "property": "武将包", "values": ["将星独具武将组1", "将星独具武将组2", "将星独具武将组3", "将星独具未分组武将"]},
+    {"name": "兵势篇", "property": "武将包", "values": ["兵势篇-奇包", "兵势篇-正包", "兵势篇-势包", "兵势篇-节包"]},
+    {"name": "龙血玄黄", "property": "武将包", "values": ["龙血玄黄"]},
+    {"name": "谋攻篇", "property": "武将包", "values": ["谋攻篇-知包", "谋攻篇-识包", "谋攻篇-同包", "谋攻篇-虞包", "谋攻篇-能包"]},
+    {"name": "始计篇", "property": "武将包", "values": ["始计篇-智包", "始计篇-信包", "始计篇-仁包", "始计篇-勇包", "始计篇-严包"]},
+    {"name": "限时武将", "property": "武将包", "values": ["限时武将-老友季", "限时武将-君子六艺", "限时武将-江山如故-起包", "限时武将-江山如故-兴包", "限时武将-缘包", "限时武将-那年那兔联动", "限时武将-五三联动", "限时武将-未分组"]},
+    {"name": "国战标准", "property": "国战包", "values": ["国战标准"]},
+    {"name": "君临天下", "property": "国战包", "values": ["君临天下-阵包", "君临天下-势包", "君临天下-变包", "君临天下-权包", "君临天下-手杀君主包"]},
+    {"name": "不臣篇", "property": "国战包", "values": ["不臣篇-上", "不臣篇-下"]},
+    {"name": "国战 SP", "property": "国战包", "values": ["SP"]},
+    {"name": "国战限时体验", "property": "国战包", "values": ["国战限时体验"]},
+    {"name": "1V1", "property": "武将版本", "values": ["1V1"]}
+  ],
+  "excludedGroups": [
+    {"name": "废案武将", "property": "武将包", "values": ["废案武将"]},
+    {"name": "活动场NPC", "property": "武将包", "values": ["守卫剑阁（英魂）", "守卫剑阁（器械）", "驱鬼逐邪", "守卫剑阁2026（魏）", "守卫剑阁2026（蜀）"]},
+    {"name": "特殊关卡NPC", "property": "武将包", "values": ["缘包", "武将试炼专属", "摸金模式专属"]}
+  ],
+  "versionPolicy": "Keep all declared skill variants, including national-war, duel, awakening and mission forms. Classify a page by package before importing its skills. Never merge by display name."
+}

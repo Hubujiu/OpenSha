@@ -36,6 +36,9 @@ jobs:
       - name: Install Lean
         if: steps.plan.outputs.proof == 'true'
         run: ./tools/ci/install.ps1 -Job proof
+      - name: Install pinned inventory parser
+        if: steps.plan.outputs.code == 'true'
+        run: npm.cmd ci --prefix tools/ability-inventory --ignore-scripts --no-audit --no-fund
       - name: Install image tools
         if: steps.plan.outputs.art == 'true'
         run: npm.cmd exec --yes --package=pnpm@10.32.1 -- pnpm --dir tools/art install --frozen-lockfile --ignore-scripts
@@ -83,7 +86,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Save reports and portrait comparisons
-        if: always() && (steps.plan.outputs.code == 'true' || steps.plan.outputs.art == 'true' || failure())
+        if: always() && (steps.plan.outputs.code == 'true' || steps.plan.outputs.proof == 'true' || steps.plan.outputs.art == 'true' || failure())
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: opensha-review

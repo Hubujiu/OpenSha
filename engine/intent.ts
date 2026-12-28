@@ -6,7 +6,7 @@ import {cao,feint,closeTo} from "./abilities/cao-binding.ts";
 import {deathKey,pang} from "./abilities/msgs-2200.ts";
 import {qu,sima} from "./abilities/msgs-3602.ts";
 import {rongKey,zhangNi} from "./abilities/rong-binding.ts";
-import { aliasOf,permission,hasPolicy,decide,inRange,rangeModified } from "./ruleset/permissions.ts";
+import { aliasOf,permission,hasPolicy,decide,inRange,rangeModified,cardAllowance } from "./ruleset/permissions.ts";
 import { afterPayment, statQuery, activeName, canInvoke, distanceQuery } from "./ruleset/core.ts";
 import type { View } from "./ruleset/language.ts";
 import {grantKey,peiXiu} from "./abilities/atlas-binding.ts";
@@ -27,7 +27,6 @@ const weapon = (p: Person, paid: number[] = []) => p.equipment.find(i=>catalog[i
 const equipped = (p: Person, paid: number[] = []) => catalog[weapon(p,paid) ?? -1]?.[0] ?? "";
 const effective = (c: Command) => c.name || catalog[c.costs[0]]?.[0] || "";
 export const cardTag = (c: Command) => tags.get(effective(c)) ?? 0;
-export const unlimited = (p: Person, costs: number[]) => has(p,"咆哮") || equipped(p,costs) === "诸葛连弩";
 
 // Verify an actual submitted card without relying on the menu of legal moves.
 function material(s: Frame, p: Person, c: Command): boolean {
@@ -72,20 +71,23 @@ export function atlasMultiple(s:Frame,p:Person,costs:number[]){
   return p.general===peiXiu.versionKey && costs.length===1 && s.atlasRank>0 &&
     catalog[costs[0]][3]%s.atlasRank===0;
 }
-function quota(s:Frame,costs:number[]){
-  const p=s.people[s.owner], base=atlasMultiple(s,p,costs)||unlimited(p,costs)?65535:1;
-  const v=afterPayment(rulesView(s),s.owner,p.equipment.filter(i=>!costs.includes(i)).map(i=>catalog[i][0]));
-  return decide(s.book,v,"@cardUsable",s.owner,null,{name:"杀",family:"基本"},base,0,65535);
+function quotaBonus(s:Frame){
+  const p=s.people[s.owner];
+  return p.general==="msgs-3990-classic"?s.flags.filter(f=>f==="feng/3990").length:
+    p.general===loyalty.versionKey?s.pilot.extra:0;
 }
-function loyal(s:Frame){
-  if(s.people[s.owner].general==="msgs-3990-classic")return s.flags.includes("feng/3990") && s.usage.attacks<=s.flags.filter(f=>f==="feng/3990").length;
-  return s.people[s.owner].general===loyalty.versionKey && s.pilot.extra>0 && s.usage.attacks<1+s.pilot.extra;
+function quotaBase(s:Frame){
+  return Number(!(s.phase===3 && s.flags.includes("sidi/1642")))+quotaBonus(s);
+}
+function quota(s:Frame,costs:number[]){
+  const p=s.people[s.owner],base=quotaBase(s);
+  const v=afterPayment(rulesView(s),s.owner,p.equipment.filter(i=>!costs.includes(i)).map(i=>catalog[i][0]));
+  return cardAllowance(s.book,v,s.owner,{name:"杀",family:"基本"},base,
+    atlasMultiple(s,p,costs)||equipped(p,costs)==="诸葛连弩");
 }
 function ordinary(s:Frame,c:Command) {
-  if(loyal(s))return true;
-  if(s.flags.includes("sidi/1642"))return unlimited(s.people[s.owner],c.costs);
-  if(s.book.some(r=>r.point==="@cardUsable"))return s.usage.attacks<quota(s,c.costs);
-  return s.usage.attacks===0 || atlasMultiple(s,s.people[s.owner],c.costs) || unlimited(s.people[s.owner],c.costs);
+  const {limit}=quota(s,c.costs);
+  return limit===null || s.usage.attacks<limit;
 }
 function extraPermission(s:Frame,c:Command) {
   if(!s.book.some(r=>r.point==="@cardUsableTarget"))return false;
@@ -96,8 +98,8 @@ function extraPermission(s:Frame,c:Command) {
   return targets.every(t=>decide(s.book,v,"@cardUsableTarget",s.owner,t,{name:effective(c),family:"基本"},0,0,1));
 }
 export function extended(s:Frame,c:Command){
-  if(loyal(s))return true;
-  return atlasMultiple(s,s.people[s.owner],c.costs) || unlimited(s.people[s.owner],c.costs) || s.book.some(r=>r.point==="@cardUsable") && quota(s,c.costs)>1 ||
+  const {limit,granted}=quota(s,c.costs);
+  return granted || quotaBonus(s)>0 || limit!==null && limit>quotaBase(s) ||
     !ordinary(s,c) && extraPermission(s,c);
 }
 function replaceable(s:Frame,p:Person,c:Command) {

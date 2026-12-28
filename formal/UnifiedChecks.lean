@@ -1,0 +1,176 @@
+import OpenSha.Unified
+import OpenSha.UnifiedLowering
+import OpenSha.Ruleset.Contract
+import OpenSha.Intent
+import Lean
+
+open Lean OpenSha OpenSha.Ruleset
+
+namespace UnifiedChecks
+
+def join := Unified.join
+def sequence := Unified.sequence
+
+def boundWho (seat : Option Nat) : Who → Who
+  | .target => seat.map Who.seat |>.getD .target
+  | who => who
+
+def bindGuard (seat : Option Nat) : Guard → Guard
+  | .isActor who => .isActor (boundWho seat who)
+  | .isTarget who => .isTarget (boundWho seat who)
+  | .takesPart who => .takesPart (boundWho seat who)
+  | .isTurn who => .isTurn (boundWho seat who)
+  | .living who => .living (boundWho seat who)
+  | .injured who => .injured (boundWho seat who)
+  | .linked who => .linked (boundWho seat who)
+  | .faceDown who => .faceDown (boundWho seat who)
+  | .hpAtMost who n => .hpAtMost (boundWho seat who) n
+  | .handAtLeast who n => .handAtLeast (boundWho seat who) n
+  | .hasSkill who name => .hasSkill (boundWho seat who) name
+  | .equipped who name => .equipped (boundWho seat who) name
+  | guard => guard
+
+def bindOperation (seat : Option Nat) : Operation → Operation
+  | .draw who n => .draw (boundWho seat who) n
+  | .heal who n => .heal (boundWho seat who) n
+  | .damage who n element => .damage (boundWho seat who) n element
+  | .loseHp who n => .loseHp (boundWho seat who) n
+  | .loseMaxHp who n => .loseMaxHp (boundWho seat who) n
+  | .extraTurn who => .extraTurn (boundWho seat who)
+  | .takeJudgement who => .takeJudgement (boundWho seat who)
+  | operation => operation
+
+def conditional : Nat → Option Nat → Json → Program → Program → Except String Program
+  | 0, _, _, _, _ => .error "Predicate depth exceeded"
+  | fuel+1, seat, json, yes, no => do
+    if let .ok value := json.getObjVal? "all" then
+      let items ← value.getObjValAs? (List Json) "items"
+      items.foldrM (fun item rest => conditional fuel seat item rest no) yes
+    else if let .ok value := json.getObjVal? "any" then
+      let items ← value.getObjValAs? (List Json) "items"
+      items.foldrM (fun item rest => conditional fuel seat item yes rest) no
+    else if let .ok value := json.getObjVal? "not" then
+      conditional fuel seat (← value.getObjVal? "test") no yes
+    else
+      return .branch (bindGuard seat (← fromJson? json)) yes no
+
+def compile : Nat → Option Nat → Json → Except String Program
+  | 0, _, _ => .error "Program depth exceeded"
+  | fuel+1, seat, json => do
+    if json == toJson "skip" then return .skip
+    if let .ok value := json.getObjVal? "act" then
+      return .act (bindOperation seat (← value.getObjValAs? Operation "effect"))
+    else if let .ok value := json.getObjVal? "seq" then
+      return join (← compile fuel seat (← value.getObjVal? "first"))
+        (← compile fuel seat (← value.getObjVal? "rest"))
+    else if let .ok value := json.getObjVal? "branch" then
+      let yes ← compile fuel seat (← value.getObjVal? "yes")
+      let no ← compile fuel seat (← value.getObjVal? "no")
+      conditional fuel seat (← value.getObjVal? "test") yes no
+    else if let .ok value := json.getObjVal? "ask" then
+      return .ask (← compile fuel seat (← value.getObjVal? "yes"))
+        (← compile fuel seat (← value.getObjVal? "no"))
+    else if let .ok value := json.getObjVal? "batch" then
+      return sequence (← (← value.getObjValAs? (List Json) "items").mapM (compile fuel seat))
+    else if let .ok value := json.getObjVal? "repeat" then
+      let count ← value.getObjValAs? Nat "count"
+      if count > 16 then throw "Repeat bound exceeded"
+      let body ← compile fuel seat (← value.getObjVal? "body")
+      return sequence (List.replicate count body)
+    else if let .ok value := json.getObjVal? "forSeats" then
+      let seats ← value.getObjValAs? (List Nat) "seats"
+      if seats.length > 10 || seats.any (· >= 10) || !decide seats.Nodup then
+        throw "Invalid seat enumeration"
+      let body ← value.getObjVal? "body"
+      if seats.isEmpty then
+        let _ ← compile fuel seat body
+      return sequence (← seats.mapM (fun index => compile fuel (some index) body))
+    else throw "Unknown source program"
+
+def vitalsJson (v : Health.Vitals) : Json :=
+  Json.mkObj [("hp", toJson v.hp), ("cap", toJson v.cap), ("life", toJson v.life)]
+
+def accepted (value : Json) : Json := Json.mkObj [("accepted", toJson true), ("value", value)]
+def rejected : Json := Json.mkObj [("accepted", toJson false)]
+
+def process (json : Json) : Except String Json := do
+  let domain ← json.getObjValAs? String "domain"
+  match domain with
+  | "health" =>
+    let v ← json.getObjVal? "state"
+    let before : Health.Vitals := ⟨← v.getObjValAs? Int "hp", ← v.getObjValAs? Int "cap",
+      ← v.getObjValAs? Int "life"⟩
+    let delta ← json.getObjValAs? Health.Delta "delta"
+    return match Health.run before [delta] with
+      | none => rejected
+      | some after => accepted (vitalsJson after)
+  | "usage" =>
+    let state ← json.getObjValAs? Usage.State "state"
+    let mode ← json.getObjValAs? Nat "mode"
+    let limit ← json.getObjValAs? Nat "limit"
+    return match Usage.run limit state [mode] with
+      | none => rejected
+      | some (after, bonus) => accepted (Json.mkObj [("budget", toJson after), ("bonus", toJson bonus)])
+  | "routing" =>
+    let state ← json.getObjValAs? (Array Nat) "state"
+    let moves ← json.getObjValAs? (List Routing.Move) "moves"
+    let seats ← json.getObjValAs? Nat "seats"
+    return match Routing.run seats state moves with
+      | none => rejected
+      | some after => accepted (toJson after)
+  | "reply" =>
+    let serial ← json.getObjValAs? Nat "serial"
+    let owner ← json.getObjValAs? Nat "owner"
+    let reply ← json.getObjValAs? Reply "reply"
+    let cursor : Cursor Bool := ⟨serial, .ask false ⟨owner, 1⟩ (fun yes => .done yes)⟩
+    return match cursor.move (.reply reply) with
+      | none => rejected
+      | some (_, next) => accepted (Json.mkObj [("serial", toJson next.serial),
+        ("answer", toJson next.work.state)])
+  | "compile" =>
+    let program ← compile 33 none (← json.getObjVal? "source")
+    if program.nodes > 256 then throw "Expanded program too large"
+    return accepted (toJson program)
+  | "lower" =>
+    let view ← json.getObjValAs? View "view"
+    let event ← json.getObjValAs? Signal "event"
+    let key ← json.getObjValAs? Key "key"
+    let title ← json.getObjValAs? String "title"
+    let operation ← json.getObjValAs? Operation "operation"
+    return accepted (UnifiedLowering.lower view event key title operation).json
+  | "quota" =>
+    let book ← json.getObjValAs? Library "book"
+    let view ← json.getObjValAs? View "view"
+    let event ← json.getObjValAs? Signal "event"
+    let native ← json.getObjValAs? Bool "native"
+    if !approved book then throw "Unapproved quota rules"
+    let source := {event with point := "@unlimitedUse", amount := if native then 1 else 0}
+    let granted := Modifiers.query book (pool book view.people.length) view source ⟨0,1⟩ source.amount == 1
+    let limit := Modifiers.quota book (pool book view.people.length) view event granted
+    return accepted (Json.mkObj [("limit",toJson limit),("granted",toJson granted)])
+  | "intentQuota" =>
+    let state ← json.getObjValAs? Frame "state"
+    let command ← json.getObjValAs? OpenSha.Command "command"
+    let owner ← match state.people[state.owner]? with
+      | none => throw "Missing quota owner"
+      | some p => pure p
+    return accepted (Json.mkObj [("valid",toJson (Intent.check state command)),
+      ("extended",toJson (Intent.extended state owner command))])
+  | _ => throw "Unknown reference domain"
+
+end UnifiedChecks
+
+def main : IO UInt32 := do
+  let input ← IO.getStdin
+  let output ← IO.getStdout
+  repeat
+    let line ← input.getLine
+    if line.isEmpty then break
+    let result := do
+      let json ← Json.parse line
+      UnifiedChecks.process json
+    let reply := match result with
+      | .ok value => value
+      | .error message => Json.mkObj [("error", toJson message)]
+    output.putStrLn reply.compress
+  return 0

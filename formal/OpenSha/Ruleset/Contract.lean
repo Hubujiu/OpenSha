@@ -14,7 +14,7 @@ def timings : List String := Flow.phases ++ Flow.timings ++
    "置入判定区后","打出时","打出后","回复体力后","翻面后","横置变化后","体力流失后"]
 
 def gates : List String := ["@target","@canUse","@canPay","@canRespond","@canSave","@canRecast",
-  "@canCounter","@canReplace","@canGift","@counterable","@counterableJudge","@cardUsableTarget",
+  "@canCounter","@canReplace","@canGift","@counterable","@counterableJudge","@cardUsableTarget","@unlimitedUse",
   "@inRange","@targetInRange","@canGain","@canDiscard","@ignoredHand","@discardable"]
 def queries : List String := gates ++ ["@distance","@damage","@drawCount","@handLimit","@reach",
   "@attackDistance","@maxCharge","@cardUsable","@selectTarget","@suit","@rank","@cardName","@nature","@aiOrder","@aiValue","@aiUseful"]
@@ -148,11 +148,13 @@ def standard : Pack := ⟨1,[
   ⟨6,"draw",.general "周瑜",⟨0,0,false⟩,[.isActor .owner],none,
     .ask (.seq (.act .announce) (.act (.mark 6))) .skip⟩,
   ⟨7,"@drawCount",.general "周瑜",⟨0,0,false⟩,[.isActor .owner,.marked 6],some (.add 1),.skip⟩,
-  ⟨8,"@distance",.general "马超",⟨0,0,false⟩,[.isActor .owner],some (.add (-1)),.skip⟩],
+  ⟨8,"@distance",.general "马超",⟨0,0,false⟩,[.isActor .owner],some (.add (-1)),.skip⟩,
+  ⟨9,"@unlimitedUse",.skill "咆哮",⟨0,0,false⟩,[.isActor .owner,.isCard "杀"],some (.set 1),.skip⟩],
   [⟨1,"闭月","结束阶段可以摸一张牌。"⟩,⟨2,"集智","使用普通锦囊时可以摸一张牌。"⟩,
    ⟨3,"连营","失去最后的手牌后可以摸一张牌。"⟩,⟨4,"枭姬","失去装备区的牌后可以摸两张牌。"⟩,
    ⟨5,"无中生有","摸两张牌。"⟩,⟨6,"英姿","摸牌阶段可以多摸一张牌。"⟩,
-   ⟨8,"马术","计算你与其他角色的距离时减一。"⟩]⟩
+   ⟨8,"马术","计算你与其他角色的距离时减一。"⟩,
+   ⟨9,"咆哮","使用杀无次数限制；仍须满足使用许可、明确次数上限及距离限制。"⟩]⟩
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 2000000 in

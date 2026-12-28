@@ -1,0 +1,117 @@
+# Unified ability contracts and verification scope
+
+The unified compiler lowers source programs into the existing closed
+`Ruleset.Program` language. The interpreter and the existing health, movement,
+usage and response kernels remain the executable path. No native callback is
+admitted as an authored operation.
+
+## Machine-checked statements
+
+| Module | Contract |
+| --- | --- |
+| `OpenSha.Unified.join_semantics` | Removing a leading or trailing `skip` from a sequence preserves the full interactive `Process`, including its notes and both response branches. |
+| `sequence_semantics`, `repeat_semantics` | Sequence and finite repetition have the same semantics as serial evaluation of the corresponding program list, for arbitrary hosts, child dispatchers and initial states. |
+| `health_preserves`, `no_revival` | A permitted health ledger preserves `Health.Valid`; an already dead patient cannot accept further ordinary health deltas. These reuse the concrete health model, not a new health implementation. |
+| `routing_conserves_card_count` | A successful routing ledger preserves the size of the card-indexed position array. The existing routing legality predicate also checks the actual source location and permitted destination. |
+| `routing_no_double_spend` | Two immediately repeated identical source/destination receipts are rejected. Moving a card away and legitimately back is a different history and is not prohibited by this theorem. |
+| `turn_budget` | The existing usage ledger accounts for the once-per-turn drink and its bonus, with the documented explicit unlimited-attack mode. |
+| `stale_reply` | A reply with a different serial is rejected by `Ruleset.Cursor.move`. |
+| `compiled_program_preserves`, `all_replies_preserve` | Arbitrary closed programs and input sequences preserve an invariant **provided the host primitives preserve that invariant**. The premise is explicit. |
+| `OpenSha.UnifiedLowering` | Concrete lowering fixes mark ownership and signal namespace, attributes damage to the rule owner, rejects a missing target for a draw, requires a current judgement card and suppresses recursive extra turns. |
+| `Ruleset.Modifiers.finite_allowance`, `allowance_bounds` | Finite quotas use the existing ordered numeric modifier semantics and remain between 0 and 65535. |
+| `Ruleset.Modifiers.unlimited_has_no_sentinel`, `allowance_requires_bound` | Unlimited use is `none`/`null`; additions and lower bounds alone cannot turn it into a finite stand-in. |
+| `Ruleset.Modifiers.allowance_prohibition` | A strongest `fix 0` forces a zero quota even with an unlimited grant and an arbitrary suffix of weaker edits. |
+| `Intent.ordinary_quota`, `Intent.unlimited_quota` | A finite ordinary slash allowance requires the used count to be strictly below its bound; an unbounded allowance does not perform a finite comparison. Separate material, target, range and use gates still apply. |
+
+All declarations are checked with Lean 4.19.0 and the standard library. The
+verification driver imports the actual capability registry, emits `#check` and
+`#print axioms` for every referenced contract, and audits the transitive axiom
+dependencies of the referenced and new unified theorems. Only `propext`, `Classical.choice`
+and `Quot.sound` are accepted. A stale theorem name or an admitted proof fails
+the gate.
+
+The composition theorem's host premise does not establish the wording of a
+particular hero's rules, correctness of a new native primitive, every renderer
+behavior, or all interactions among legacy native hero implementations. A
+well-typed composition can still encode the wrong intended skill. Such content
+must not be promoted merely because the generic invariant theorem exists.
+
+## Independent runtime comparisons
+
+Run:
+
+```sh
+node tools/verify-unified-dsl.mjs
+node tools/verify-unified-tla.mjs
+```
+
+The first command builds the Lean modules and runs the independent JSON
+reference in `UnifiedChecks.lean`. It compares the actual TypeScript
+`nextVitals`, `nextUsage`, `compileProgram`, `lowerOperation`, `cardAllowance`,
+`validIntent` and `extended` functions.
+The Lean compiler reads the original v2 source JSON independently; it does not
+consume TypeScript's compiled result as its expected output. Cases cover
+`batch`, zero and nonzero `repeat`, `all`, `any`, `not`, binary choice, explicit
+seat enumeration and nested lexical rebinding of `target`.
+
+Quota observations cover ordered pairs of setters, additions, floors, ceilings
+and fixed bounds with ordinary and unlimited sources, including absent,
+silenced, dead and other-seat skill owners. The separate intent observations
+feed projected frame/command JSON to Lean's `Intent.check` and debit-mode
+selection: ordinary and weapon payments, 70,000 prior uses, explicit zero and
+two-use caps, an unlimited-use prohibition, and the existing phase reduction.
+
+Movement comparisons use real game transitions and their physical ledgers.
+Changed sources and duplicate receipts must fail independently. Response cases
+go through actual `trySubmit`, verify that rejection retains the original
+match, reject duplicate submission, and reconstruct accepted results with
+`encode`/`restore`.
+
+This gate checks a reproducible finite collection of inputs. It does not prove
+the TypeScript compiler correct for all JavaScript values, prove the whole
+native host refines Lean, or establish the correctness of every admitted hero.
+Reports record the domain counts in
+`.nsh/ci/reports/unified/differential.json`, with the axiom audit alongside.
+
+## Unlimited-use source and finite restrictions
+
+The migrated 咆哮 is rule 9 in the v2 source library. It binds to the active
+public skill name and grants `@unlimitedUse` only to its owner for the canonical
+slash face. Normal, fire and thunder slashes still share their usage pool.
+There is no 咆哮-specific branch in the product quota or identity intent path.
+Training uses the same dynamic public skill snapshot, so hiding, suppression,
+withholding, receiving and returning the skill affect the next query.
+
+`@unlimitedUse` is a binary pure query. Its input can include an existing
+equipment or training grant; an explicit higher-priority `fix 0` can revoke
+that grant. The numeric `@cardUsable` query then narrows the allowance:
+
+- Without an unlimited grant, the existing finite modifier computation applies.
+- With a grant, additions and floors preserve the unbounded case.
+- A setter supplies a finite base; additions and all ordered cuts then apply.
+- A ceiling or fixed bound supplies a finite upper bound even without a setter.
+- A stronger cut remains protected from every weaker edit. A strongest zero
+  cap prohibits use. Payment, range and target restrictions remain separate.
+
+The numeric query's `amount` is the ordinary finite allowance, never an
+infinity sentinel. Consumed equipment is removed before both queries collect
+its passive bindings. This changes the stock rule dictionary and the meaning
+of old custom rules that relied on a sentinel-valued query input. Save
+compatibility must therefore use the separately reviewed exact stock upgrade;
+unknown or custom old rule signatures cannot be treated as equivalent.
+
+`tests/unlimited-quota.test.ts` checks the migrated source and its removal,
+hard prohibition, numerical caps, physical equipment costs and dynamic
+training membership. Existing permission, kernel and seizure tests exercise
+the surrounding command boundary and actual skill transfer. These are finite
+regressions alongside the Lean contracts, not a universal proof of all native
+training interactions.
+
+## Scheduling model
+
+The [TLA+ model](tla/README.md) covers the bounded scheduler abstraction and
+records its bounds, fairness assumptions and source/configuration hashes. It
+must pass safety and liveness checks and find the expected counterexamples
+when serial authentication or active-key exclusion is removed. The full
+runtime's refinement into that model remains a separate obligation; passing
+TLC is not used as a substitute for the independent runtime gate.

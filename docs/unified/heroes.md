@@ -1,0 +1,180 @@
+# Unified hero catalog and migration status
+
+The 79 existing playable versions now have one immutable content catalog in
+`content/hero-catalog.ts`. It owns the complete general profiles, 133 initial
+skill bindings, pinned profile revisions where the prior implementation had a
+revision, legacy scenario identifiers, required rule packs, and current
+composition constraints. `engine/hero-admission.ts` validates this data with a
+generic algorithm and independently checks the profiles against the generated
+Lean roster. The canonical catalog intentionally preserves every existing
+runtime skill key and profile field.
+
+`standard/unified-identity.ts` provides one `heroIdentity(versionKey, rulePack?, count=5)`
+factory and one `heroVersion(general)` lookup. Product selection and save restoration use
+these functions. `standard/hero-pilot.ts` is a compatibility adapter for existing
+callers. The `extended` property remains only as a legacy catalog/presentation
+label; product runtime selection no longer branches on that label.
+
+## Executable skill coverage
+
+`content/hero-skill-bindings.ts` reports execution coverage per exact version and
+initial skill. A catalog row is not executable DSL. A whole hero is counted as
+DSL-complete only when every initial skill has a complete DSL implementation.
+
+| Scope | Count |
+| --- | ---: |
+| Existing versions in the unified content catalog | 79 |
+| Initial hero-to-skill bindings | 133 |
+| Skills executed fully through the ruleset DSL | 10 |
+| Skills requiring both DSL and native code | 1 |
+| Remaining native skills | 122 |
+| Heroes with all initial skills completely in DSL | 1 |
+
+The ten DSL bindings are the seven classic base skills 咆哮、闭月、集智、连营、枭姬、英姿、马术
+and the individual 马术 bindings of 谋马超、马岱、SP庞德. The base seven have v2 content
+sources; the other three retain their existing v1 modifier packs. Coverage is
+counted per initial version-to-skill binding. Other acquired or training-mode
+implementations do not increase this count.
+
+张飞 is the first fully migrated initial skill set: 咆哮 is rule 9, bound to the
+public skill subscription and the actor's shared Slash face. Its unlimited-use
+grant is the generic boolean query `@unlimitedUse`; the quota combines it with
+explicit numeric constraints using a real `null` unbounded case. The native
+`has("咆哮")` unlimited branches have been removed from both runtime legality and
+the independent command referee. Dynamic acquisition, withholding, concealment
+and silence are re-evaluated through the public skill set. Explicit setters,
+ceilings and fixed caps still constrain the grant, and paying an equipment
+source removes that source before evaluating the proposed use.
+
+Wu Ban's 进讨 is explicitly hybrid. `content/wu-skill-library.ts` declares its
+four modifier rules, and `engine/abilities/h109-binding.ts` derives the previous
+modifier definitions from that data. The content reproduces the exact previous
+rule pack, including labels. The first/second committed Slash logic still needs
+native per-turn use counts, current-use response suppression, damage bonuses,
+and qualified event origins. These are not hidden inside a purported DSL
+primitive.
+
+Native module lists are complete only where stated by
+`nativeModuleCoverage`. An empty list with `unresolved` does not assert that a
+skill has no native dependencies. The independent inventory must resolve those
+closures before a skill is admitted as fully migrated. Source revisions in this
+manifest refer to the general page unless another source explicitly says
+otherwise; they are not invented skill-page revisions.
+
+## Composition and saves
+
+The new factory preserves the exact legacy scene contents and IDs. The legacy
+25-profile random pool also remains unchanged. 王濬、裴秀、界张嶷、羊祜、界吴懿、界周仓
+retain their prior 4–8 seat factory layouts; the other 48 qualified versions
+retain the five-seat limit. The product default remains five seats. A templated
+legacy scenario ID preserves the seat count during construction and restoration.
+
+There is one additional, explicitly bounded native composition contract in
+`content/hero-compositions.ts`. Calling
+`heroPoolIdentity("guohuai-caoren-five-v1")` creates a five-seat identity scene
+whose fixed candidate pool is the original 25 versions plus 郭淮 and 曹仁. It has
+its own stable scene ID and is recognized by the ordinary save loader. The
+admission check requires the complete canonical roster in its declared order,
+five seats, and the stock rule pack. Replacing, removing, reordering or appending
+profiles does not produce another admitted combination. This factory is a
+programmatic entry point; it does not change the product's default random pool.
+
+| Qualified participant | Reviewed state boundary |
+| --- | --- |
+| 郭淮 / 精策 | Current-turn owner checked on use; usage flags have the complete skill key as their prefix and expire with the turn/play phase |
+| 曹仁 / 据守 | Actor-indexed continuations; draw and face-down status apply to that actor; the existing kernel checks the status ledger |
+
+These two implementations have no shared singleton owner slot and need no
+additional DSL rules, so this composition introduces no rule-ID collision.
+Both skills remain native in the coverage manifest. The runtime draft requires
+three candidates per seat; a pool containing only the five eventual players
+does not satisfy that existing kernel contract. The verification selects both
+qualified participants through their real shuffled draft choices from the
+27-candidate pool.
+
+Other native skills still contain single-owner state and specialized replay
+checks. Admission continues to reject unregistered mixed pools. A tested
+composition contract is evidence for that exact pool, not a general composition
+proof or permission to combine its subsets with other native versions. P6 and
+P7 remain partial until complete lowering and the remaining interactions are
+handled.
+
+## Base-rule revision and old saves
+
+Adding the executable 咆哮 rule changes the base program identity, including for
+games whose selected participants do not include 张飞. A new-save cold restore
+does not establish old-save compatibility. `engine/legacy-stock-save.ts`
+therefore pins the historical eight-rule stock pack and accepts one explicit
+destination: those exact eight rules plus the exact new rule 9. A later rule
+change cannot inherit this migration exception automatically.
+
+The upgrade is limited to v2/v3 saves with an exact old stock signature, no
+custom `rulePack`, and an unchanged known identity scenario. Ordinary 4–8 seat
+layouts, the eight-seat double-spy layout and the qualified legacy identity
+scenes without an additional pack are recognized. The entire scenario structure
+is compared against its canonical factory. The new composition scene, unknown
+scene IDs, custom packs and legacy scenes with an additional required pack are
+outside this stock migration. They retain the normal rule-identity check.
+
+Accepted saves replay every original command through current legality and
+kernel checks. Neither action values nor draft choices are repaired. Compact
+v3 rows must remain canonical, and upgraded v2 action objects must match their
+canonical reconstruction. Any incompatible historical move still rejects the
+save. Synchronous and asynchronous restoration use this same path.
+
+The fixtures in `tools/fixtures/unified/` were produced using an isolated
+checkout of baseline `ab1611c3ee12f29cc093ddf16306abdce7dc0f68`. The real stock
+game contains 11 moves and has already used two Slashes with 张飞. The regression
+compares its public view, private card ledger, random state, complete turn
+state, original commands, and the result of continuing with a third Slash.
+The only expected public-view change is the additional `rule#9` ability-title
+entry. Re-encoding writes the new rule identity, so an upgraded old save is not
+byte-identical to the original file. A subsequent current-version cold restore
+is byte-stable. Modified signatures, old rule bodies/IDs, scenario fields,
+skill lists, custom packs and invalid/noncanonical commands are negative cases.
+
+## Repeatable validation
+
+Run:
+
+```sh
+node tools/verify-unified-heroes.mjs
+# After inspecting an intentional source or coverage change:
+node tools/verify-unified-heroes.mjs --write
+```
+
+The command checks all 79 profiles against the generated specification, verifies
+54 legacy scenario adapters against the unified factory, starts a five-seat
+product game for every version, cold-restores its opening, runs the regular
+public-view AI to a terminal result, and cold-restores the terminal save. It
+also rejects altered profiles, skill lists, version keys, portable code claims,
+revisions, scenario IDs, duplicates, unsupported mixed scenarios, and missing or
+foreign rule packs.
+
+The compatibility matrix additionally checks all 30 previously supported
+4–8 seat openings for the six qualified versions, restores their saves, and
+checks that the other qualified versions still reject unsupported seat counts.
+The original `node tools/verify-hero-pilot.mjs` also continues to validate 王濬's
+seven-seat fatal self-release case against Lean.
+
+The composition regression runs 12 complete games with both 郭淮 and 曹仁 selected
+through ordinary draft commands. It checks the draw recipient and amount,
+the flip recipient, unrelated seats' status, and turn-flag ownership. It restores
+the first actual skill decision for each participating owner, submits the same
+action again, and compares the complete resulting runtime state. Both skills
+execute from all five seats across the fixtures.
+
+The saved result is `docs/unified/hero-validation.json`. Its source digest covers
+the engine, content, standard factories, session bridge and verification script;
+the default command compares the current digest, summary and detailed rows
+against that committed report. Only the recorded Node patch version is ignored.
+`--write` refreshes the report and runs the same comparison. Rerun it after
+relevant code changes and review the resulting diff.
+
+The recorded runtime fixtures contain 79 legacy complete games, 18,334 submitted
+moves, 158 legacy cold restores, 30 additional layout opening restores, and
+719 negative controls. The separate composition fixtures contain 12 complete
+games, 2,430 moves, 70 cold restores, 23 精策 executions and 46 据守 executions.
+The source and coverage digest is refreshed after the base-rule migration.
+These are finite runtime regression results. They do not establish universal
+skill correctness, arbitrary composition, or a complete runtime refinement proof.

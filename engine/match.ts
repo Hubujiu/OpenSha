@@ -1,4 +1,5 @@
 import { legacyCourtIdentity, saveIdentity, scenarioId } from "./ruleset/pack.ts";
+import { legacyStockIdentity } from "./legacy-stock-save.ts";
 import type { Scenario } from "./cards.ts";
 import { transition, createGame } from "./game.ts";
 import type { Action, Game } from "./model.ts";
@@ -99,6 +100,10 @@ function unpack(v:unknown):Action {
     default: throw new Error("Invalid command kind");
   }
 }
+function canonicalAction(action:Action) {
+  return JSON.stringify(Object.fromEntries(Object.entries(action).filter(([,value])=>value!==undefined)
+    .sort(([left],[right])=>left<right?-1:left>right?1:0)));
+}
 const headers = new WeakMap<Scenario,{rules:string;id:string;json:string}>();
 function saveHeader(scenario:Scenario,rules:string) {
   const old=headers.get(scenario);
@@ -128,11 +133,16 @@ function* restoreChunks(scenario: Scenario, text: string): Generator<void,Match,
   let state = createGame(scenario, data.seed);
   const compact=data.version===VERSION;
   const bind=compact ? saveIdentity : scenarioId;
+  let upgradingStock=false;
   if (!legacy && data.rules !== bind(scenario,state.rules)) {
-    if (!compact || typeof data.rules !== "string" || data.rules !== legacyCourtIdentity(scenario,state.rules))
-      throw new Error("Different rule pack");
-    // A corrected penalty cannot silently rewrite the hands in an old game.
-    state.contest!.checkingLegacyCourt=true;
+    const stock=typeof data.rules==="string" && data.rules===legacyStockIdentity(scenario,state.rules,data.version);
+    upgradingStock=stock;
+    if(!stock){
+      if (!compact || typeof data.rules !== "string" || data.rules !== legacyCourtIdentity(scenario,state.rules))
+        throw new Error("Different rule pack");
+      // A corrected penalty cannot silently rewrite the hands in an old game.
+      state.contest!.checkingLegacyCourt=true;
+    }
   }
   let history:History={rows:[]};
   let count=0;
@@ -141,6 +151,8 @@ function* restoreChunks(scenario: Scenario, text: string): Generator<void,Match,
     if (action === null || typeof action !== "object") throw new Error("Invalid move");
     const next=transition(state,action);
     if(compact && JSON.stringify(row(next.action))!==JSON.stringify(input)) throw new Error("Noncanonical move");
+    if(upgradingStock && !compact && canonicalAction(next.action)!==canonicalAction(action))
+      throw new Error("Noncanonical legacy move");
     state=next.state;
     history=append(history,next.action);
     if(++count%pageSize===0)yield;

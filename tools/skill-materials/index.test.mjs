@@ -1,0 +1,135 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp, readFile, writeFile, rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {parseGeneral, parseSkills, uniqueRecords, templates, mechanismRequirements} from './parse.mjs';
+import {WikiClient} from './client.mjs';
+import {buildSnapshot, collect, saveSnapshot} from './import.mjs';
+import {verifySnapshot} from './verify.mjs';
+
+function page(pageid, title, text) {
+  return {pageid, title, revisions: [{revid: pageid + 1000, timestamp: '2026-12-28T00:00:00Z', slots: {main: {'*': text}}}]};
+}
+
+const general = page(1, '测试武将', '{{武将|武将名=测试武将|武将包=标准包|势力=魏}}');
+const skill = page(2, '测试技能', '{{技能/武将|技能名=测试技能|所属武将=测试武将|技能序号=1|技能版本=经典,国战|经典技能描述=你可以摸两张牌。|国战技能描述=你可以摸一张牌。|经典技能类型=一般技}}');
+const inventories = [
+  {category: '分类:武将', expected: 1, enumerated: 1, complete: true},
+  {category: '分类:技能', expected: 1, enumerated: 1, complete: true},
+];
+
+test('nested markup and link pipes remain inside the correct field', () => {
+  const parsed = templates('{{武将|武将名=[[测试|测试武将]]|武将包={{color|red|标准包}}|其他={{提示|x|a=b}}}}').find(item => item.name === '武将');
+  assert.equal(parsed.args['武将包'], '{{color|red|标准包}}');
+  assert.equal(parsed.args['其他'], '{{提示|x|a=b}}');
+  assert.equal(parseGeneral(page(1, '测试武将', '{{武将|武将名=[[测试|测试武将]]|武将包={{color|red|标准包}}}}')).name, '测试武将');
+  assert.throws(() => templates('{{武将|武将名=甲|武将名=乙}}'), /Duplicate/);
+  assert.throws(() => templates('{{武将|武将名=甲'), /Unclosed/);
+});
+
+test('NPC package exclusion does not discard a similarly named playable package', () => {
+  const npc = parseGeneral(page(10, '甲', '{{武将|武将名=甲|武将包=缘包}}'));
+  const playable = parseGeneral(page(11, '乙', '{{武将|武将名=乙|武将包=限时武将-缘包}}'));
+  const retired = parseGeneral(page(12, '丙', '{{武将|武将名=丙|武将包=废案武将}}'));
+  const unknown = parseGeneral(page(13, '丁', '{{武将|武将名=丁}}'));
+  assert.equal(npc.inclusion, 'excluded');
+  assert.equal(playable.inclusion, 'included');
+  assert.equal(retired.inclusion, 'excluded');
+  assert.equal(unknown.inclusion, 'unresolved');
+});
+
+test('identically named skill variants retain owner and version identity', () => {
+  const generals = new Map([['测试武将', parseGeneral(general)]]);
+  const variants = parseSkills(skill, generals);
+  assert.equal(variants.length, 2);
+  assert.notEqual(variants[0].id, variants[1].id);
+  assert.notEqual(variants[0].ruleFingerprint, variants[1].ruleFingerprint);
+  assert.ok(variants.every(item => item.admission === 'material-only'));
+  assert.ok(variants.every(item => !Object.hasOwn(item, 'description')));
+  assert.deepEqual(variants[0].requirements.capabilityTags, ['card.draw', 'choice.request']);
+  assert.equal(uniqueRecords([...variants, variants[0]]).length, 2);
+  assert.throws(() => uniqueRecords([variants[0], {...variants[0], version: 'new'}]), /Conflicting/);
+});
+
+test('a missing declared version or unresolved owner fails closed', () => {
+  const generals = new Map([['测试武将', parseGeneral(general)]]);
+  assert.throws(() => parseSkills(page(3, '坏技能', '{{技能/武将|技能名=坏技能|所属武将=测试武将|技能版本=经典,国战|经典技能描述=摸一张牌}}'), generals), /Missing 国战/);
+  assert.throws(() => parseSkills(skill, new Map()), /Unknown skill owner/);
+});
+
+test('tag extraction reports requirements rather than executable commands', () => {
+  const requirements = mechanismRequirements('本回合已受伤的角色手中非基本牌只能当作杀使用。', ['锁定技']);
+  assert.ok(requirements.capabilityTags.includes('card.viewAs'));
+  assert.equal(requirements.reviewStatus, 'unreviewed');
+  assert.equal(requirements.detection, 'lexical-candidates-v1');
+});
+
+test('category pagination follows continuation and checks deduplicated count', async () => {
+  const calls = [];
+  const responses = [
+    {continue: {cmcontinue: 'next', continue: '-||'}, query: {pages: {9: {categoryinfo: {pages: 2}}}, categorymembers: [{pageid: 1, title: '甲'}]}},
+    {query: {pages: {9: {categoryinfo: {pages: 2}}}, categorymembers: [{pageid: 1, title: '甲'}, {pageid: 2, title: '乙'}]}},
+  ];
+  const client = new WikiClient({intervalMs: 0, fetcher: async url => { calls.push(String(url)); return Response.json(responses.shift()); }});
+  const category = await client.category('分类:武将');
+  assert.equal(category.enumerated, 2);
+  assert.equal(category.complete, true);
+  assert.match(calls[1], /cmcontinue=next/);
+});
+
+test('access protection responses stop immediately without retries', async () => {
+  let attempts = 0;
+  const client = new WikiClient({intervalMs: 0, fetcher: async () => { attempts++; return new Response('', {status: 567}); }});
+  const collection = await collect(client);
+  assert.equal(attempts, 1);
+  assert.equal(collection.failures[0].kind, 'access-blocked');
+  assert.equal(buildSnapshot(collection).manifest.status, 'incomplete');
+});
+
+test('coverage counts cannot be satisfied by a sample or a missing skill', () => {
+  const complete = buildSnapshot({generalPages: [general], skillPages: [skill], inventories});
+  assert.equal(complete.manifest.status, 'complete');
+  assert.equal(complete.manifest.semanticStatus, 'unreviewed');
+  const missing = buildSnapshot({generalPages: [general], skillPages: [], inventories});
+  assert.equal(missing.manifest.status, 'incomplete');
+  assert.ok(missing.manifest.issues.some(item => item.stage === 'general-coverage'));
+  const missingInventory = buildSnapshot({generalPages: [general], skillPages: [skill], inventories: []});
+  assert.equal(missingInventory.manifest.status, 'incomplete');
+});
+
+test('a failed acquisition never overwrites a previous complete snapshot', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'opensha-materials-'));
+  try {
+    const complete = buildSnapshot({generalPages: [general], skillPages: [skill], inventories});
+    await saveSnapshot(directory, complete);
+    const before = await readFile(join(directory, 'manifest.json'), 'utf8');
+    const receipt = await saveSnapshot(directory, buildSnapshot({generalPages: [], skillPages: [], inventories: []}));
+    assert.equal(receipt.published, false);
+    assert.equal(await readFile(join(directory, 'manifest.json'), 'utf8'), before);
+    assert.equal(JSON.parse(await readFile(join(directory, 'last-attempt.json'), 'utf8')).status, 'incomplete');
+  } finally { await rm(directory, {recursive: true, force: true}); }
+});
+
+test('artifact hashes detect data changes before a material snapshot is accepted', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'opensha-materials-'));
+  try {
+    await saveSnapshot(directory, buildSnapshot({generalPages: [general], skillPages: [skill], inventories}));
+    assert.equal((await verifySnapshot(directory, {requireComplete: true})).status, 'complete');
+    await writeFile(join(directory, 'skills.json'), '[]\n');
+    await assert.rejects(verifySnapshot(directory), /artifact mismatch/);
+  } finally { await rm(directory, {recursive: true, force: true}); }
+});
+
+test('a manifest cannot relabel a one-page sample as a fully acquired larger category', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'opensha-materials-'));
+  try {
+    await saveSnapshot(directory, buildSnapshot({generalPages: [general], skillPages: [skill], inventories}));
+    const path = join(directory, 'manifest.json');
+    const manifest = JSON.parse(await readFile(path, 'utf8'));
+    manifest.inventories[0].expected = 770;
+    manifest.inventories[0].enumerated = 770;
+    await writeFile(path, JSON.stringify(manifest));
+    await assert.rejects(verifySnapshot(directory), /Source count/);
+  } finally { await rm(directory, {recursive: true, force: true}); }
+});

@@ -1,0 +1,240 @@
+import assert from "node:assert/strict";
+import {createHash} from "node:crypto";
+import {mkdirSync,readdirSync,readFileSync,writeFileSync} from "node:fs";
+import {dirname,join,relative} from "node:path";
+import {fileURLToPath} from "node:url";
+import {heroCatalog} from "../content/hero-catalog.ts";
+import {heroCompositions} from "../content/hero-compositions.ts";
+import {heroSkillBindings,heroSkillBindingCounts} from "../content/hero-skill-bindings.ts";
+import {checkScenario} from "../engine/cards.ts";
+import {loadPack} from "../engine/ruleset/pack.ts";
+import {roster,pilotRoster} from "../engine/generated.ts";
+import {pilotIdentity} from "../standard/hero-pilot.ts";
+import {heroIdentity,heroPoolIdentity,heroScenarioById} from "../standard/unified-identity.ts";
+import {identity} from "../standard/identity.ts";
+import {newMatch,submit} from "../engine/match.ts";
+import {chooseBotAction} from "../engine/bot.ts";
+import {perspective} from "../engine/view.ts";
+import {automatic,layoutIndex,load,serialize,startChosenProductTable} from "../ui/session.ts";
+
+const root=fileURLToPath(new URL("../",import.meta.url));
+process.chdir(root);
+assert.equal(heroCatalog.length,79);
+assert.equal(heroCatalog.reduce((sum,row)=>sum+row.general.skills.length,0),133);
+assert.equal(new Set(heroCatalog.map(row=>row.versionKey)).size,79);
+assert.equal(heroSkillBindingCounts.versions,heroCatalog.length);
+assert.equal(heroSkillBindingCounts.initialSkills,heroCatalog.reduce((sum,row)=>sum+row.general.skills.length,0));
+assert.equal(heroSkillBindingCounts.dsl+heroSkillBindingCounts.hybrid+heroSkillBindingCounts.native,
+  heroSkillBindingCounts.initialSkills);
+assert.equal(heroSkillBindingCounts.completeDslHeroes,
+  heroSkillBindings.filter(row=>row.skills.every(skill=>skill.implementation==="dsl")).length);
+for(const row of heroSkillBindings){
+  const policy=heroCatalog.find(hero=>hero.versionKey===row.versionKey).identity;
+  const pack=loadPack(true,policy.rulePack);
+  assert.deepEqual(row.skills.map(skill=>skill.key),row.general.skills);
+  for(const skill of row.skills)for(const id of skill.dslRuleIds){
+    const rule=pack.rules.find(rule=>rule.id===id);
+    assert.ok(rule,"Missing DSL rule "+id);
+    assert.ok(typeof rule.bindTo==="object"&&(
+      "skill" in rule.bindTo&&rule.bindTo.skill.name===skill.key||
+      "general" in rule.bindTo&&rule.bindTo.general.name===(row.general.versionKey??row.general.name)));
+  }
+}
+const generated=new Map([...roster,...pilotRoster].map(row=>[row.name,row]));
+const rows=[];
+let negativeControls=0;
+const reject=scenario=>{
+  assert.throws(()=>checkScenario(scenario));
+  negativeControls++;
+};
+
+// Independent compatibility matrix from the original pilotIdentity gate.
+// Product's five-seat default must not erase the six older 4–8 seat layouts.
+const multiSeat=new Set(["msgs-3670-classic","msgs-2973-classic","msgs-12409-classic",
+  "msgs-13237-classic","msgs-4367-classic","msgs-4743-classic"]);
+const customRules=new Set(["msgs-13237-classic","msgs-4367-classic","msgs-4743-classic"]);
+const layoutRows=[];
+for(const row of heroCatalog.filter(row=>row.general.versionKey)){
+  assert.deepEqual(row.identity.counts,multiSeat.has(row.versionKey)?[4,5,6,7,8]:[5]);
+  assert.equal(row.identity.customRules,customRules.has(row.versionKey));
+  for(const count of [4,5,6,7,8]){
+    if(!row.identity.counts.includes(count)){
+      assert.throws(()=>pilotIdentity(count,row.versionKey));negativeControls++;
+      continue;
+    }
+    const old=pilotIdentity(count,row.versionKey),unified=heroIdentity(row.versionKey,undefined,count);
+    assert.deepEqual(old,unified);
+    assert.deepEqual(heroScenarioById(old.id),old);
+    assert.equal(layoutIndex(old),count-4);
+    if(multiSeat.has(row.versionKey)){
+      const match=newMatch(old,4),saved=serialize(match);
+      assert.equal(serialize(load(saved)),saved);
+      layoutRows.push({versionKey:row.versionKey,seats:count,scenarioId:old.id,
+        openingSaveSha256:createHash("sha256").update(saved).digest("hex")});
+    }
+  }
+}
+for(const count of [4,5,6,7,8])assert.equal(layoutIndex(identity(count)),count-4);
+assert.equal(layoutIndex(identity(8,true)),5);
+
+for(const row of heroCatalog){
+  const profile=row.general,scenario=heroIdentity(row.versionKey);
+  const expected=generated.get(profile.versionKey??profile.name);
+  assert.deepEqual({name:profile.versionKey??profile.name,hp:profile.hp,gender:profile.gender,
+    faction:profile.faction,skills:profile.skills},expected);
+  if(profile.versionKey){
+    assert.deepEqual(scenario,pilotIdentity(5,row.versionKey));
+    const config=scenario.identity;
+    const changed=general=>({...scenario,identity:{...config,generals:[...config.generals.slice(0,-1),general]}});
+    for(const bad of [{...profile,hp:99},{...profile,skills:[]},
+      {...profile,versionKey:row.versionKey+"-alt"},{...profile,portable:["forged"]},{...profile,name:"forged"}]){
+      reject(changed(bad));
+    }
+    if(profile.revision!==undefined)reject(changed({...profile,revision:0}));
+    reject({...scenario,id:scenario.id+"-wrong"});
+    reject({...scenario,identity:{...config,generals:[...config.generals,profile]}});
+    const other=heroCatalog.find(item=>item.general.versionKey&&item.versionKey!==row.versionKey).general;
+    reject({...scenario,identity:{...config,generals:[...config.generals,other]}});
+    if(!row.identity.customRules)reject({...scenario,rulePack:scenario.rulePack===undefined?"{}":undefined});
+  }
+  let match=startChosenProductTable(row.versionKey,1);
+  assert.deepEqual(match.state.players[0].general,profile);
+  assert.equal(match.state.players.length,5);
+  assert.deepEqual(["主公","忠臣","反贼","内奸"].map(role=>match.state.players.filter(p=>p.role===role).length),[1,1,2,1]);
+  const opening=serialize(match);
+  assert.equal(serialize(load(opening)),opening);
+  while(match.state.prompt&&match.moves.length<2500)match=automatic(match);
+  assert.notEqual(match.state.result,null,"Unfinished hero: "+row.versionKey);
+  const final=serialize(match);
+  assert.equal(serialize(load(final)),final);
+  rows.push({versionKey:row.versionKey,seed:match.state.seed,moves:match.moves.length,result:match.state.result,
+    openingSaveSha256:createHash("sha256").update(opening).digest("hex"),
+    finalSaveSha256:createHash("sha256").update(final).digest("hex")});
+}
+
+const compositionRows=[];
+const scopedSkills=new Map([
+  ["msgs-2846-classic",{key:"msgs-2846-classic/sk-2847",skillId:"sk-2847",draw:2,flip:false}],
+  ["msgs-1990-classic",{key:"msgs-1990-classic/sk-1991",skillId:"sk-1991",draw:3,flip:true}],
+]);
+for(const contract of heroCompositions){
+  const scenario=heroPoolIdentity(contract.key),config=scenario.identity;
+  assert.deepEqual(heroScenarioById(scenario.id),scenario);
+  assert.equal(layoutIndex(scenario),1);
+  const changed=generals=>({...scenario,identity:{...config,generals}});
+  reject({...scenario,id:scenario.id+"-unregistered"});
+  reject(changed(config.generals.slice(0,-1)));
+  reject(changed([...config.generals].reverse()));
+  reject(changed([...config.generals,config.generals[0]]));
+  const unknown=heroCatalog.find(row=>!contract.versions.includes(row.versionKey)).general;
+  reject(changed([...config.generals.slice(0,-1),unknown]));
+  reject(changed([...config.generals,unknown]));
+  reject(changed(config.generals.map((row,index)=>index===0?{...row,hp:99}:row)));
+  reject({...scenario,rulePack:JSON.stringify({version:1,rules:[],labels:[]})});
+  reject({...scenario,seats:scenario.seats.slice(0,-1)});
+  reject({...scenario,identity:undefined});
+  const required=[...scopedSkills.keys()];
+  const ownerSeats=new Map(required.map(key=>[key,new Set()]));
+  const uses=new Map(required.map(key=>[key,0]));
+  const games=[];
+  let coldRestores=0;
+  const cold=match=>{
+    const saved=serialize(match),restored=load(saved);
+    assert.equal(serialize(restored),saved);
+    assert.deepEqual(restored.state,match.state);
+    coldRestores++;
+    return restored;
+  };
+  for(let seed=1;seed<=256&&games.length<12;seed++){
+    let match=newMatch(scenario,seed);
+    const offers=required.map(key=>match.state.draft.pool.findIndex(pool=>pool.some(row=>row.versionKey===key)));
+    if(offers.includes(-1)||new Set(offers).size!==required.length)continue;
+    cold(match);
+    const skillUses=Object.fromEntries(required.map(key=>[key,0])),checked=new Set();
+    while(match.state.prompt&&match.moves.length<2500){
+      const before=match,view=perspective(before.state,before.state.prompt.actor);
+      const index=before.state.draft?view.candidates.findIndex(row=>required.includes(row.versionKey)):-1;
+      const action=index<0?chooseBotAction(view):view.actions[index];
+      match=submit(match,action);
+      const fresh=match.state.events.filter(event=>event.seq>before.state.sequence);
+      for(const event of fresh){
+        if(event.type!=="skill"||!scopedSkills.has(event.origin?.versionKey))continue;
+        const versionKey=event.origin.versionKey,skill=scopedSkills.get(versionKey);
+        assert.equal(event.origin.skillId,skill.skillId);
+        assert.equal(match.state.players[event.actor].general.versionKey,versionKey);
+        assert.equal(action.actor,event.actor);
+        const draw=fresh.find(next=>next.seq>event.seq&&next.type==="draw");
+        assert.ok(draw,"Missing native skill draw");
+        assert.equal(draw.actor,event.actor);
+        assert.equal(draw.amount,Math.min(skill.draw,before.state.drawPile.length+before.state.discardPile.length));
+        if(skill.flip){
+          const flip=fresh.find(next=>next.seq>event.seq&&next.type==="flip");
+          assert.ok(flip);
+          assert.equal(flip.actor,event.actor);
+          assert.equal(flip.active,!before.state.players[event.actor].faceDown);
+          for(const other of before.state.players)if(other.seat!==event.actor)
+            assert.equal(match.state.players[other.seat].faceDown,other.faceDown);
+        }
+        skillUses[versionKey]++;
+        uses.set(versionKey,uses.get(versionKey)+1);
+        ownerSeats.get(versionKey).add(event.actor);
+        if(!checked.has(versionKey)){
+          const restored=cold(before);
+          const resumed=submit(restored,action);
+          assert.deepEqual(resumed.state,match.state);
+          assert.equal(serialize(resumed),serialize(match));
+          cold(match);
+          checked.add(versionKey);
+        }
+      }
+      if(match.state.turn.flags.some(flag=>flag.startsWith("msgs-2846-classic/sk-2847")))
+        assert.equal(match.state.players[match.state.turn.seat].general.versionKey,"msgs-2846-classic");
+    }
+    assert.notEqual(match.state.result,null,"Unfinished composition: "+contract.key);
+    for(const key of required)assert.equal(match.state.players.filter(player=>player.general?.versionKey===key).length,1);
+    cold(match);
+    const final=serialize(match);
+    games.push({seed,moves:match.moves.length,result:match.state.result,skillUses,
+      owners:Object.fromEntries(required.map(key=>[key,match.state.players.find(player=>player.general.versionKey===key).seat])),
+      finalSaveSha256:createHash("sha256").update(final).digest("hex")});
+  }
+  assert.equal(games.length,12);
+  for(const key of required){
+    assert.ok(uses.get(key)>0,"The native skill did not execute: "+key);
+    assert.deepEqual([...ownerSeats.get(key)].sort(),[0,1,2,3,4],"Skill must execute from every seat");
+  }
+  compositionRows.push({key:contract.key,scenarioId:scenario.id,candidateVersions:contract.versions,
+    completeGames:games.length,submittedMoves:games.reduce((sum,game)=>sum+game.moves,0),coldRestores,
+    actualSkillUses:Object.fromEntries(uses),ownerSeats:Object.fromEntries([...ownerSeats].map(([key,seats])=>[key,[...seats].sort()])),games});
+}
+
+function inputs(directory){
+  return readdirSync(directory,{withFileTypes:true}).flatMap(entry=>{
+    const file=join(directory,entry.name);
+    return entry.isDirectory()?inputs(file):entry.isFile()&&/\.ts$/.test(entry.name)?[file]:[];
+  });
+}
+const files=[...inputs("engine"),...inputs("content"),...inputs("standard"),"ui/session.ts","tools/verify-unified-heroes.mjs"]
+  .map(file=>file.replaceAll("\\","/")).sort();
+const digest=createHash("sha256");
+for(const file of files)digest.update(file+"\0").update(readFileSync(file)).update("\0");
+const report={schema:2,node:process.version,sourceSha256:digest.digest("hex"),sourceFiles:files.length,
+  scope:"79 legacy five-seat selections; six original 4–8 seat factory/opening layouts; one exact registered 27-candidate native composition with both qualified owners selected",
+  doesNotEstablish:["all native skills migrated to DSL","arbitrary multi-native composition","full formal refinement"],
+  summary:{versions:rows.length,initialSkillBindings:133,completeGames:rows.length,
+    submittedMoves:rows.reduce((sum,row)=>sum+row.moves,0),coldRestores:rows.length*2,negativeControls,
+    executableDslSkills:heroSkillBindingCounts.dsl,completeDslHeroes:heroSkillBindingCounts.completeDslHeroes,
+    legacyLayoutOpenings:layoutRows.length,legacyLayoutColdRestores:layoutRows.length,
+    compositionGames:compositionRows.reduce((sum,row)=>sum+row.completeGames,0),
+    compositionMoves:compositionRows.reduce((sum,row)=>sum+row.submittedMoves,0),
+    compositionColdRestores:compositionRows.reduce((sum,row)=>sum+row.coldRestores,0)},rows,layoutRows,compositionRows};
+const destination=join(root,"docs/unified/hero-validation.json");
+if(process.argv.includes("--write")){
+  mkdirSync(dirname(destination),{recursive:true});
+  writeFileSync(destination,JSON.stringify(report,null,2)+"\n");
+  console.log("Saved "+relative(root,destination));
+}
+const comparable=({node,...body})=>body;
+assert.deepEqual(comparable(JSON.parse(readFileSync(destination,"utf8"))),comparable(report),
+  "Hero validation report drifted; inspect the change and run node tools/verify-unified-heroes.mjs --write");
+console.log(JSON.stringify(report.summary));

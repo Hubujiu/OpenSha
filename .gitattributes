@@ -6,3 +6,6 @@
 *.mp3 binary
 *.ttf binary
 *.woff2 binary
+/content/compiled/*.ts linguist-generated=true
+/docs/unified/ability-inventory.json linguist-generated=true
+/docs/unified/hero-validation.json linguist-generated=true

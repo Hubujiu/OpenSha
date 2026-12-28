@@ -1,0 +1,24 @@
+# Ability inventory
+
+Resolve the current TypeScript `Effect` union and connect skill declarations to inspectable source evidence. This tool does not execute repository modules.
+
+```sh
+npm ci --prefix tools/ability-inventory --ignore-scripts
+node tools/ability-inventory/index.mjs --write
+node tools/ability-inventory/index.mjs --check
+node --test tools/ability-inventory/index.test.mjs
+```
+
+The only dependency is TypeScript 5.9.3, fixed in the lockfile. No workspace-specific toolchain path is required. Generated artifacts are `docs/unified/ability-inventory.json` and `.md`.
+
+The checker resolves imported aliases, nested unions, and intersections. A missing import or nonliteral `kind` aborts generation. Each kind records declaration shapes, typed or candidate construction sites, and typed dispatch references. A kind comparison may be validation rather than an executing handler, so it is never labeled a proof of implementation.
+
+Product skills come from the unified catalog and current binding declarations. Training profiles, generated trial actors, lab rules, awakening grants, conditional public skills, and unresolved dynamic acquisition paths are counted separately. Internal subcommand names from broad `has(p, e.name)` parameter types are not counted as additional skills.
+
+Skill mappings resolve string constants, imported aliases, binding-record `key` properties, array destructuring, bounded `map`/`flatMap`, and declarative data factories. The extractor interprets a small AST subset rather than executing JavaScript. Data-factory validation branches that only throw are skipped for extraction; this locates a candidate reference and never certifies runtime admission. Broad union-valued parameters are not treated as references to every member of the union.
+
+Executable references select the nearest containing `if`/`case` region, then follow statically resolved local and ability-helper calls, including nested callbacks. Generic engine host functions are recorded as boundaries rather than recursively expanding the entire game dispatcher. Remaining branches are path-insensitive, callbacks can be unresolved, and calls are not specialized by argument values. Every mapping states this precision explicitly.
+
+Mappings separately record typed Effect constructors, native host calls, and syntactic member/container mutation candidates. A skill that directly changes a flag or calls a host draw function can legitimately have zero Effect constructors. Mutation candidates can include local arrays, so these locations are evidence to review, not a state-transition proof. Unresolved mappings and zero-Effect mappings are distinct inventories. Native kinds stay `legacy/native`, even when an atomic operation can lower to that backend.
+
+`--check` compares both artifacts, including hashes of the exact source text parsed by TypeScript. Re-run generation after all concurrent edits finish, review the diff, then run the check. Tests cover imported-kind drift and omission, unresolved imports, open discriminators, helper-call mapping, binding objects, declarative factories and destructuring, sibling-branch isolation, broad query-union rejection, host boundaries, and mutation-only skills.

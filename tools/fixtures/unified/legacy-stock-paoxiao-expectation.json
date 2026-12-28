@@ -1,0 +1,6328 @@
+{
+  "schema": 1,
+  "baseline": "ab1611c3ee12f29cc093ddf16306abdce7dc0f68",
+  "purpose": "Before DSL paoxiao rule 9: a genuine stock identity save after two Slashes; expected public view, private card ledger and one continued command",
+  "view": {
+    "abilityTitles": {
+      "rule#1": "闭月",
+      "rule#2": "集智",
+      "rule#3": "连营",
+      "rule#4": "枭姬",
+      "rule#5": "无中生有",
+      "rule#6": "英姿",
+      "rule#8": "马术"
+    },
+    "viewer": 0,
+    "scenario": {
+      "id": "identity-1-5-1",
+      "seats": [
+        {
+          "team": 0,
+          "maxHp": 4
+        },
+        {
+          "team": 1,
+          "maxHp": 4
+        },
+        {
+          "team": 2,
+          "maxHp": 4
+        },
+        {
+          "team": 3,
+          "maxHp": 4
+        },
+        {
+          "team": 4,
+          "maxHp": 4
+        }
+      ],
+      "cards": [
+        {
+          "name": "杀",
+          "suit": "♠",
+          "rank": 7,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♠",
+          "rank": 8,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♠",
+          "rank": 8,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♠",
+          "rank": 9,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♠",
+          "rank": 9,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♠",
+          "rank": 10,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♠",
+          "rank": 10,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♥",
+          "rank": 10,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♥",
+          "rank": 10,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♥",
+          "rank": 11,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♣",
+          "rank": 2,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♣",
+          "rank": 3,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♣",
+          "rank": 4,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♣",
+          "rank": 5,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♣",
+          "rank": 6,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♣",
+          "rank": 7,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♣",
+          "rank": 8,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♣",
+          "rank": 8,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♣",
+          "rank": 9,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♣",
+          "rank": 9,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♣",
+          "rank": 10,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♣",
+          "rank": 10,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♣",
+          "rank": 11,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♣",
+          "rank": 11,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♦",
+          "rank": 6,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♦",
+          "rank": 7,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♦",
+          "rank": 8,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♦",
+          "rank": 9,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♦",
+          "rank": 10,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♦",
+          "rank": 13,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "火杀",
+          "suit": "♥",
+          "rank": 4,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "fire",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "火杀",
+          "suit": "♥",
+          "rank": 7,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "fire",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "火杀",
+          "suit": "♥",
+          "rank": 10,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "fire",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "火杀",
+          "suit": "♦",
+          "rank": 4,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "fire",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "火杀",
+          "suit": "♦",
+          "rank": 5,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "fire",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "雷杀",
+          "suit": "♠",
+          "rank": 4,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "thunder",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "雷杀",
+          "suit": "♠",
+          "rank": 5,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "thunder",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "雷杀",
+          "suit": "♠",
+          "rank": 6,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "thunder",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "雷杀",
+          "suit": "♠",
+          "rank": 7,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "thunder",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "雷杀",
+          "suit": "♠",
+          "rank": 8,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "thunder",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "雷杀",
+          "suit": "♣",
+          "rank": 5,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "thunder",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "雷杀",
+          "suit": "♣",
+          "rank": 6,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "thunder",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "雷杀",
+          "suit": "♣",
+          "rank": 7,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "thunder",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "雷杀",
+          "suit": "♣",
+          "rank": 8,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "thunder",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♥",
+          "rank": 2,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♥",
+          "rank": 2,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♥",
+          "rank": 8,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♥",
+          "rank": 9,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♥",
+          "rank": 11,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♥",
+          "rank": 12,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♥",
+          "rank": 13,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♦",
+          "rank": 2,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♦",
+          "rank": 2,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♦",
+          "rank": 3,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♦",
+          "rank": 4,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♦",
+          "rank": 5,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♦",
+          "rank": 6,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♦",
+          "rank": 6,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♦",
+          "rank": 7,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♦",
+          "rank": 7,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♦",
+          "rank": 8,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♦",
+          "rank": 8,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♦",
+          "rank": 9,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♦",
+          "rank": 10,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♦",
+          "rank": 10,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♦",
+          "rank": 11,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♦",
+          "rank": 11,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♦",
+          "rank": 11,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "桃",
+          "suit": "♥",
+          "rank": 3,
+          "family": "基本",
+          "effect": {
+            "kind": "recover",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "桃",
+          "suit": "♥",
+          "rank": 4,
+          "family": "基本",
+          "effect": {
+            "kind": "recover",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "桃",
+          "suit": "♥",
+          "rank": 5,
+          "family": "基本",
+          "effect": {
+            "kind": "recover",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "桃",
+          "suit": "♥",
+          "rank": 6,
+          "family": "基本",
+          "effect": {
+            "kind": "recover",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "桃",
+          "suit": "♥",
+          "rank": 6,
+          "family": "基本",
+          "effect": {
+            "kind": "recover",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "桃",
+          "suit": "♥",
+          "rank": 7,
+          "family": "基本",
+          "effect": {
+            "kind": "recover",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "桃",
+          "suit": "♥",
+          "rank": 8,
+          "family": "基本",
+          "effect": {
+            "kind": "recover",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "桃",
+          "suit": "♥",
+          "rank": 9,
+          "family": "基本",
+          "effect": {
+            "kind": "recover",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "桃",
+          "suit": "♥",
+          "rank": 12,
+          "family": "基本",
+          "effect": {
+            "kind": "recover",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "桃",
+          "suit": "♦",
+          "rank": 2,
+          "family": "基本",
+          "effect": {
+            "kind": "recover",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "桃",
+          "suit": "♦",
+          "rank": 3,
+          "family": "基本",
+          "effect": {
+            "kind": "recover",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "桃",
+          "suit": "♦",
+          "rank": 12,
+          "family": "基本",
+          "effect": {
+            "kind": "recover",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "酒",
+          "suit": "♠",
+          "rank": 3,
+          "family": "基本",
+          "effect": {
+            "kind": "wine"
+          },
+          "counterable": false
+        },
+        {
+          "name": "酒",
+          "suit": "♠",
+          "rank": 9,
+          "family": "基本",
+          "effect": {
+            "kind": "wine"
+          },
+          "counterable": false
+        },
+        {
+          "name": "酒",
+          "suit": "♣",
+          "rank": 3,
+          "family": "基本",
+          "effect": {
+            "kind": "wine"
+          },
+          "counterable": false
+        },
+        {
+          "name": "酒",
+          "suit": "♣",
+          "rank": 9,
+          "family": "基本",
+          "effect": {
+            "kind": "wine"
+          },
+          "counterable": false
+        },
+        {
+          "name": "酒",
+          "suit": "♦",
+          "rank": 9,
+          "family": "基本",
+          "effect": {
+            "kind": "wine"
+          },
+          "counterable": false
+        },
+        {
+          "name": "过河拆桥",
+          "suit": "♠",
+          "rank": 3,
+          "family": "锦囊",
+          "effect": {
+            "kind": "remove",
+            "obtain": false
+          },
+          "counterable": true
+        },
+        {
+          "name": "过河拆桥",
+          "suit": "♠",
+          "rank": 4,
+          "family": "锦囊",
+          "effect": {
+            "kind": "remove",
+            "obtain": false
+          },
+          "counterable": true
+        },
+        {
+          "name": "过河拆桥",
+          "suit": "♠",
+          "rank": 12,
+          "family": "锦囊",
+          "effect": {
+            "kind": "remove",
+            "obtain": false
+          },
+          "counterable": true
+        },
+        {
+          "name": "过河拆桥",
+          "suit": "♥",
+          "rank": 12,
+          "family": "锦囊",
+          "effect": {
+            "kind": "remove",
+            "obtain": false
+          },
+          "counterable": true
+        },
+        {
+          "name": "过河拆桥",
+          "suit": "♣",
+          "rank": 3,
+          "family": "锦囊",
+          "effect": {
+            "kind": "remove",
+            "obtain": false
+          },
+          "counterable": true
+        },
+        {
+          "name": "过河拆桥",
+          "suit": "♣",
+          "rank": 4,
+          "family": "锦囊",
+          "effect": {
+            "kind": "remove",
+            "obtain": false
+          },
+          "counterable": true
+        },
+        {
+          "name": "顺手牵羊",
+          "suit": "♠",
+          "rank": 3,
+          "family": "锦囊",
+          "effect": {
+            "kind": "remove",
+            "obtain": true,
+            "distance": 1
+          },
+          "counterable": true
+        },
+        {
+          "name": "顺手牵羊",
+          "suit": "♠",
+          "rank": 4,
+          "family": "锦囊",
+          "effect": {
+            "kind": "remove",
+            "obtain": true,
+            "distance": 1
+          },
+          "counterable": true
+        },
+        {
+          "name": "顺手牵羊",
+          "suit": "♠",
+          "rank": 11,
+          "family": "锦囊",
+          "effect": {
+            "kind": "remove",
+            "obtain": true,
+            "distance": 1
+          },
+          "counterable": true
+        },
+        {
+          "name": "顺手牵羊",
+          "suit": "♦",
+          "rank": 3,
+          "family": "锦囊",
+          "effect": {
+            "kind": "remove",
+            "obtain": true,
+            "distance": 1
+          },
+          "counterable": true
+        },
+        {
+          "name": "顺手牵羊",
+          "suit": "♦",
+          "rank": 4,
+          "family": "锦囊",
+          "effect": {
+            "kind": "remove",
+            "obtain": true,
+            "distance": 1
+          },
+          "counterable": true
+        },
+        {
+          "name": "决斗",
+          "suit": "♠",
+          "rank": 1,
+          "family": "锦囊",
+          "effect": {
+            "kind": "challenge"
+          },
+          "counterable": true
+        },
+        {
+          "name": "决斗",
+          "suit": "♣",
+          "rank": 1,
+          "family": "锦囊",
+          "effect": {
+            "kind": "challenge"
+          },
+          "counterable": true
+        },
+        {
+          "name": "决斗",
+          "suit": "♦",
+          "rank": 1,
+          "family": "锦囊",
+          "effect": {
+            "kind": "challenge"
+          },
+          "counterable": true
+        },
+        {
+          "name": "借刀杀人",
+          "suit": "♣",
+          "rank": 12,
+          "family": "锦囊",
+          "effect": {
+            "kind": "borrow"
+          },
+          "counterable": true
+        },
+        {
+          "name": "借刀杀人",
+          "suit": "♣",
+          "rank": 13,
+          "family": "锦囊",
+          "effect": {
+            "kind": "borrow"
+          },
+          "counterable": true
+        },
+        {
+          "name": "无中生有",
+          "suit": "♥",
+          "rank": 7,
+          "family": "锦囊",
+          "effect": {
+            "kind": "program",
+            "aim": "self"
+          },
+          "counterable": true
+        },
+        {
+          "name": "无中生有",
+          "suit": "♥",
+          "rank": 8,
+          "family": "锦囊",
+          "effect": {
+            "kind": "program",
+            "aim": "self"
+          },
+          "counterable": true
+        },
+        {
+          "name": "无中生有",
+          "suit": "♥",
+          "rank": 9,
+          "family": "锦囊",
+          "effect": {
+            "kind": "program",
+            "aim": "self"
+          },
+          "counterable": true
+        },
+        {
+          "name": "无中生有",
+          "suit": "♥",
+          "rank": 11,
+          "family": "锦囊",
+          "effect": {
+            "kind": "program",
+            "aim": "self"
+          },
+          "counterable": true
+        },
+        {
+          "name": "无懈可击",
+          "suit": "♠",
+          "rank": 11,
+          "family": "锦囊",
+          "effect": {
+            "kind": "counter"
+          },
+          "counterable": false
+        },
+        {
+          "name": "无懈可击",
+          "suit": "♠",
+          "rank": 13,
+          "family": "锦囊",
+          "effect": {
+            "kind": "counter"
+          },
+          "counterable": false
+        },
+        {
+          "name": "无懈可击",
+          "suit": "♥",
+          "rank": 1,
+          "family": "锦囊",
+          "effect": {
+            "kind": "counter"
+          },
+          "counterable": false
+        },
+        {
+          "name": "无懈可击",
+          "suit": "♥",
+          "rank": 13,
+          "family": "锦囊",
+          "effect": {
+            "kind": "counter"
+          },
+          "counterable": false
+        },
+        {
+          "name": "无懈可击",
+          "suit": "♣",
+          "rank": 12,
+          "family": "锦囊",
+          "effect": {
+            "kind": "counter"
+          },
+          "counterable": false
+        },
+        {
+          "name": "无懈可击",
+          "suit": "♣",
+          "rank": 13,
+          "family": "锦囊",
+          "effect": {
+            "kind": "counter"
+          },
+          "counterable": false
+        },
+        {
+          "name": "无懈可击",
+          "suit": "♦",
+          "rank": 12,
+          "family": "锦囊",
+          "effect": {
+            "kind": "counter"
+          },
+          "counterable": false
+        },
+        {
+          "name": "铁索连环",
+          "suit": "♠",
+          "rank": 11,
+          "family": "锦囊",
+          "effect": {
+            "kind": "status",
+            "flag": "linked",
+            "aim": "any",
+            "recast": true
+          },
+          "counterable": true
+        },
+        {
+          "name": "铁索连环",
+          "suit": "♠",
+          "rank": 12,
+          "family": "锦囊",
+          "effect": {
+            "kind": "status",
+            "flag": "linked",
+            "aim": "any",
+            "recast": true
+          },
+          "counterable": true
+        },
+        {
+          "name": "铁索连环",
+          "suit": "♣",
+          "rank": 10,
+          "family": "锦囊",
+          "effect": {
+            "kind": "status",
+            "flag": "linked",
+            "aim": "any",
+            "recast": true
+          },
+          "counterable": true
+        },
+        {
+          "name": "铁索连环",
+          "suit": "♣",
+          "rank": 11,
+          "family": "锦囊",
+          "effect": {
+            "kind": "status",
+            "flag": "linked",
+            "aim": "any",
+            "recast": true
+          },
+          "counterable": true
+        },
+        {
+          "name": "铁索连环",
+          "suit": "♣",
+          "rank": 12,
+          "family": "锦囊",
+          "effect": {
+            "kind": "status",
+            "flag": "linked",
+            "aim": "any",
+            "recast": true
+          },
+          "counterable": true
+        },
+        {
+          "name": "铁索连环",
+          "suit": "♣",
+          "rank": 13,
+          "family": "锦囊",
+          "effect": {
+            "kind": "status",
+            "flag": "linked",
+            "aim": "any",
+            "recast": true
+          },
+          "counterable": true
+        },
+        {
+          "name": "火攻",
+          "suit": "♥",
+          "rank": 2,
+          "family": "锦囊",
+          "effect": {
+            "kind": "fireAttack"
+          },
+          "counterable": true
+        },
+        {
+          "name": "火攻",
+          "suit": "♥",
+          "rank": 3,
+          "family": "锦囊",
+          "effect": {
+            "kind": "fireAttack"
+          },
+          "counterable": true
+        },
+        {
+          "name": "火攻",
+          "suit": "♦",
+          "rank": 12,
+          "family": "锦囊",
+          "effect": {
+            "kind": "fireAttack"
+          },
+          "counterable": true
+        },
+        {
+          "name": "万箭齐发",
+          "suit": "♥",
+          "rank": 1,
+          "family": "锦囊",
+          "effect": {
+            "kind": "attack",
+            "aim": "allOthers",
+            "ranged": false,
+            "limited": false,
+            "amount": 1,
+            "nature": "normal"
+          },
+          "counterable": true
+        },
+        {
+          "name": "南蛮入侵",
+          "suit": "♠",
+          "rank": 7,
+          "family": "锦囊",
+          "effect": {
+            "kind": "invasion"
+          },
+          "counterable": true
+        },
+        {
+          "name": "南蛮入侵",
+          "suit": "♠",
+          "rank": 13,
+          "family": "锦囊",
+          "effect": {
+            "kind": "invasion"
+          },
+          "counterable": true
+        },
+        {
+          "name": "南蛮入侵",
+          "suit": "♣",
+          "rank": 7,
+          "family": "锦囊",
+          "effect": {
+            "kind": "invasion"
+          },
+          "counterable": true
+        },
+        {
+          "name": "桃园结义",
+          "suit": "♥",
+          "rank": 1,
+          "family": "锦囊",
+          "effect": {
+            "kind": "massHeal"
+          },
+          "counterable": true
+        },
+        {
+          "name": "五谷丰登",
+          "suit": "♥",
+          "rank": 3,
+          "family": "锦囊",
+          "effect": {
+            "kind": "harvest"
+          },
+          "counterable": true
+        },
+        {
+          "name": "五谷丰登",
+          "suit": "♥",
+          "rank": 4,
+          "family": "锦囊",
+          "effect": {
+            "kind": "harvest"
+          },
+          "counterable": true
+        },
+        {
+          "name": "闪电",
+          "suit": "♠",
+          "rank": 1,
+          "family": "延时",
+          "effect": {
+            "kind": "delay",
+            "lightning": true,
+            "when": {
+              "suit": "♠",
+              "min": 2,
+              "max": 9
+            },
+            "then": {
+              "kind": "damage",
+              "amount": 3,
+              "nature": "thunder"
+            }
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪电",
+          "suit": "♥",
+          "rank": 12,
+          "family": "延时",
+          "effect": {
+            "kind": "delay",
+            "lightning": true,
+            "when": {
+              "suit": "♠",
+              "min": 2,
+              "max": 9
+            },
+            "then": {
+              "kind": "damage",
+              "amount": 3,
+              "nature": "thunder"
+            }
+          },
+          "counterable": false
+        },
+        {
+          "name": "乐不思蜀",
+          "suit": "♠",
+          "rank": 6,
+          "family": "延时",
+          "effect": {
+            "kind": "delay",
+            "when": {
+              "suit": "♥",
+              "not": true
+            },
+            "then": {
+              "kind": "skip",
+              "phase": "play"
+            }
+          },
+          "counterable": false
+        },
+        {
+          "name": "乐不思蜀",
+          "suit": "♥",
+          "rank": 6,
+          "family": "延时",
+          "effect": {
+            "kind": "delay",
+            "when": {
+              "suit": "♥",
+              "not": true
+            },
+            "then": {
+              "kind": "skip",
+              "phase": "play"
+            }
+          },
+          "counterable": false
+        },
+        {
+          "name": "乐不思蜀",
+          "suit": "♣",
+          "rank": 6,
+          "family": "延时",
+          "effect": {
+            "kind": "delay",
+            "when": {
+              "suit": "♥",
+              "not": true
+            },
+            "then": {
+              "kind": "skip",
+              "phase": "play"
+            }
+          },
+          "counterable": false
+        },
+        {
+          "name": "兵粮寸断",
+          "suit": "♠",
+          "rank": 10,
+          "family": "延时",
+          "effect": {
+            "kind": "delay",
+            "distance": 1,
+            "when": {
+              "suit": "♣",
+              "not": true
+            },
+            "then": {
+              "kind": "skip",
+              "phase": "draw"
+            }
+          },
+          "counterable": false
+        },
+        {
+          "name": "兵粮寸断",
+          "suit": "♣",
+          "rank": 4,
+          "family": "延时",
+          "effect": {
+            "kind": "delay",
+            "distance": 1,
+            "when": {
+              "suit": "♣",
+              "not": true
+            },
+            "then": {
+              "kind": "skip",
+              "phase": "draw"
+            }
+          },
+          "counterable": false
+        },
+        {
+          "name": "诸葛连弩",
+          "suit": "♣",
+          "rank": 1,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "weapon",
+            "value": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "诸葛连弩",
+          "suit": "♦",
+          "rank": 1,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "weapon",
+            "value": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "青釭剑",
+          "suit": "♠",
+          "rank": 6,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "weapon",
+            "value": 2
+          },
+          "counterable": false
+        },
+        {
+          "name": "雌雄双股剑",
+          "suit": "♠",
+          "rank": 2,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "weapon",
+            "value": 2
+          },
+          "counterable": false
+        },
+        {
+          "name": "寒冰剑",
+          "suit": "♠",
+          "rank": 2,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "weapon",
+            "value": 2
+          },
+          "counterable": false
+        },
+        {
+          "name": "古锭刀",
+          "suit": "♠",
+          "rank": 1,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "weapon",
+            "value": 2
+          },
+          "counterable": false
+        },
+        {
+          "name": "贯石斧",
+          "suit": "♦",
+          "rank": 5,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "weapon",
+            "value": 3
+          },
+          "counterable": false
+        },
+        {
+          "name": "青龙偃月刀",
+          "suit": "♠",
+          "rank": 5,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "weapon",
+            "value": 3
+          },
+          "counterable": false
+        },
+        {
+          "name": "丈八蛇矛",
+          "suit": "♠",
+          "rank": 12,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "weapon",
+            "value": 3
+          },
+          "counterable": false
+        },
+        {
+          "name": "方天画戟",
+          "suit": "♦",
+          "rank": 12,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "weapon",
+            "value": 4
+          },
+          "counterable": false
+        },
+        {
+          "name": "朱雀羽扇",
+          "suit": "♦",
+          "rank": 1,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "weapon",
+            "value": 4
+          },
+          "counterable": false
+        },
+        {
+          "name": "麒麟弓",
+          "suit": "♥",
+          "rank": 5,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "weapon",
+            "value": 5
+          },
+          "counterable": false
+        },
+        {
+          "name": "银月枪",
+          "suit": "♦",
+          "rank": 12,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "weapon",
+            "value": 3
+          },
+          "counterable": false
+        },
+        {
+          "name": "八卦阵",
+          "suit": "♠",
+          "rank": 2,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "armor",
+            "value": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "八卦阵",
+          "suit": "♣",
+          "rank": 2,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "armor",
+            "value": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "仁王盾",
+          "suit": "♣",
+          "rank": 2,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "armor",
+            "value": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "藤甲",
+          "suit": "♠",
+          "rank": 2,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "armor",
+            "value": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "藤甲",
+          "suit": "♣",
+          "rank": 2,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "armor",
+            "value": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "白银狮子",
+          "suit": "♣",
+          "rank": 1,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "armor",
+            "value": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "绝影",
+          "suit": "♠",
+          "rank": 5,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "defensive",
+            "value": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "爪黄飞电",
+          "suit": "♥",
+          "rank": 13,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "defensive",
+            "value": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "骅骝",
+          "suit": "♦",
+          "rank": 13,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "defensive",
+            "value": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "的卢",
+          "suit": "♣",
+          "rank": 5,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "defensive",
+            "value": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "大宛",
+          "suit": "♠",
+          "rank": 13,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "offensive",
+            "value": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "赤兔",
+          "suit": "♥",
+          "rank": 5,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "offensive",
+            "value": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "紫骍",
+          "suit": "♦",
+          "rank": 13,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "offensive",
+            "value": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "木牛流马",
+          "suit": "♦",
+          "rank": 5,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "treasure",
+            "value": 1
+          },
+          "counterable": false
+        }
+      ],
+      "initialHand": 4,
+      "drawCount": 2,
+      "attackLimit": 1,
+      "baseRange": 1,
+      "identity": {
+        "roles": [
+          "主公",
+          "忠臣",
+          "内奸",
+          "反贼",
+          "反贼"
+        ],
+        "generals": [
+          {
+            "skills": [
+              "奸雄",
+              "护驾"
+            ],
+            "name": "曹操",
+            "hp": 4,
+            "gender": "男",
+            "faction": "魏"
+          },
+          {
+            "skills": [
+              "反馈",
+              "鬼才"
+            ],
+            "name": "司马懿",
+            "hp": 3,
+            "gender": "男",
+            "faction": "魏"
+          },
+          {
+            "skills": [
+              "刚烈"
+            ],
+            "name": "夏侯惇",
+            "hp": 4,
+            "gender": "男",
+            "faction": "魏"
+          },
+          {
+            "skills": [
+              "突袭"
+            ],
+            "name": "张辽",
+            "hp": 4,
+            "gender": "男",
+            "faction": "魏"
+          },
+          {
+            "skills": [
+              "裸衣"
+            ],
+            "name": "许褚",
+            "hp": 4,
+            "gender": "男",
+            "faction": "魏"
+          },
+          {
+            "skills": [
+              "天妒",
+              "遗计"
+            ],
+            "name": "郭嘉",
+            "hp": 3,
+            "gender": "男",
+            "faction": "魏"
+          },
+          {
+            "skills": [
+              "倾国",
+              "洛神"
+            ],
+            "name": "甄姬",
+            "hp": 3,
+            "gender": "女",
+            "faction": "魏"
+          },
+          {
+            "skills": [
+              "仁德",
+              "激将"
+            ],
+            "name": "刘备",
+            "hp": 4,
+            "gender": "男",
+            "faction": "蜀"
+          },
+          {
+            "skills": [
+              "武圣"
+            ],
+            "name": "关羽",
+            "hp": 4,
+            "gender": "男",
+            "faction": "蜀"
+          },
+          {
+            "skills": [
+              "咆哮"
+            ],
+            "name": "张飞",
+            "hp": 4,
+            "gender": "男",
+            "faction": "蜀"
+          },
+          {
+            "skills": [
+              "观星",
+              "空城"
+            ],
+            "name": "诸葛亮",
+            "hp": 3,
+            "gender": "男",
+            "faction": "蜀"
+          },
+          {
+            "skills": [
+              "龙胆"
+            ],
+            "name": "赵云",
+            "hp": 4,
+            "gender": "男",
+            "faction": "蜀"
+          },
+          {
+            "skills": [
+              "马术",
+              "铁骑"
+            ],
+            "name": "马超",
+            "hp": 4,
+            "gender": "男",
+            "faction": "蜀"
+          },
+          {
+            "skills": [
+              "集智",
+              "奇才"
+            ],
+            "name": "黄月英",
+            "hp": 3,
+            "gender": "女",
+            "faction": "蜀"
+          },
+          {
+            "skills": [
+              "制衡",
+              "救援"
+            ],
+            "name": "孙权",
+            "hp": 4,
+            "gender": "男",
+            "faction": "吴"
+          },
+          {
+            "skills": [
+              "奇袭"
+            ],
+            "name": "甘宁",
+            "hp": 4,
+            "gender": "男",
+            "faction": "吴"
+          },
+          {
+            "skills": [
+              "克己"
+            ],
+            "name": "吕蒙",
+            "hp": 4,
+            "gender": "男",
+            "faction": "吴"
+          },
+          {
+            "skills": [
+              "苦肉"
+            ],
+            "name": "黄盖",
+            "hp": 4,
+            "gender": "男",
+            "faction": "吴"
+          },
+          {
+            "skills": [
+              "英姿",
+              "反间"
+            ],
+            "name": "周瑜",
+            "hp": 3,
+            "gender": "男",
+            "faction": "吴"
+          },
+          {
+            "skills": [
+              "国色",
+              "流离"
+            ],
+            "name": "大乔",
+            "hp": 3,
+            "gender": "女",
+            "faction": "吴"
+          },
+          {
+            "skills": [
+              "谦逊",
+              "连营"
+            ],
+            "name": "陆逊",
+            "hp": 3,
+            "gender": "男",
+            "faction": "吴"
+          },
+          {
+            "skills": [
+              "结姻",
+              "枭姬"
+            ],
+            "name": "孙尚香",
+            "hp": 3,
+            "gender": "女",
+            "faction": "吴"
+          },
+          {
+            "skills": [
+              "急救",
+              "青囊"
+            ],
+            "name": "华佗",
+            "hp": 3,
+            "gender": "男",
+            "faction": "群"
+          },
+          {
+            "skills": [
+              "无双"
+            ],
+            "name": "吕布",
+            "hp": 4,
+            "gender": "男",
+            "faction": "群"
+          },
+          {
+            "skills": [
+              "离间",
+              "闭月"
+            ],
+            "name": "貂蝉",
+            "hp": 3,
+            "gender": "女",
+            "faction": "群"
+          }
+        ]
+      }
+    },
+    "revision": 11,
+    "turn": {
+      "seat": 0,
+      "anchor": 0,
+      "number": 1,
+      "round": 1,
+      "phase": "play",
+      "skipped": [],
+      "attacks": 2,
+      "wine": false,
+      "drank": false,
+      "pending": false,
+      "extra": false,
+      "flags": [
+        "usedAttack",
+        "usedAttack"
+      ]
+    },
+    "result": null,
+    "first": 0,
+    "winners": [],
+    "prompt": {
+      "kind": "play",
+      "actor": 0
+    },
+    "candidates": [],
+    "storage": [],
+    "hand": [
+      120,
+      122
+    ],
+    "remaining": 140,
+    "discarded": 4,
+    "discardPile": [
+      52,
+      42,
+      60,
+      28
+    ],
+    "market": [],
+    "players": [
+      {
+        "seat": 0,
+        "team": 0,
+        "general": {
+          "skills": [
+            "咆哮"
+          ],
+          "name": "张飞",
+          "hp": 4,
+          "gender": "男",
+          "faction": "蜀"
+        },
+        "hp": 5,
+        "maxHp": 5,
+        "life": "alive",
+        "linked": false,
+        "faceDown": false,
+        "shield": 0,
+        "equipment": {
+          "armor": 148,
+          "defensive": 156
+        },
+        "delays": [],
+        "role": "主公",
+        "range": 1,
+        "limit": 5,
+        "stored": 0,
+        "handSize": 2,
+        "distance": 0
+      },
+      {
+        "seat": 1,
+        "team": 1,
+        "general": {
+          "skills": [
+            "刚烈"
+          ],
+          "name": "夏侯惇",
+          "hp": 4,
+          "gender": "男",
+          "faction": "魏"
+        },
+        "hp": 4,
+        "maxHp": 4,
+        "life": "alive",
+        "linked": false,
+        "faceDown": false,
+        "shield": 0,
+        "equipment": {},
+        "delays": [],
+        "range": 1,
+        "limit": 4,
+        "stored": 0,
+        "handSize": 2,
+        "distance": 1
+      },
+      {
+        "seat": 2,
+        "team": 2,
+        "general": {
+          "skills": [
+            "克己"
+          ],
+          "name": "吕蒙",
+          "hp": 4,
+          "gender": "男",
+          "faction": "吴"
+        },
+        "hp": 4,
+        "maxHp": 4,
+        "life": "alive",
+        "linked": false,
+        "faceDown": false,
+        "shield": 0,
+        "equipment": {},
+        "delays": [],
+        "range": 1,
+        "limit": 4,
+        "stored": 0,
+        "handSize": 4,
+        "distance": 2
+      },
+      {
+        "seat": 3,
+        "team": 3,
+        "general": {
+          "skills": [
+            "天妒",
+            "遗计"
+          ],
+          "name": "郭嘉",
+          "hp": 3,
+          "gender": "男",
+          "faction": "魏"
+        },
+        "hp": 3,
+        "maxHp": 3,
+        "life": "alive",
+        "linked": false,
+        "faceDown": false,
+        "shield": 0,
+        "equipment": {},
+        "delays": [],
+        "range": 1,
+        "limit": 3,
+        "stored": 0,
+        "handSize": 4,
+        "distance": 2
+      },
+      {
+        "seat": 4,
+        "team": 4,
+        "general": {
+          "skills": [
+            "龙胆"
+          ],
+          "name": "赵云",
+          "hp": 4,
+          "gender": "男",
+          "faction": "蜀"
+        },
+        "hp": 4,
+        "maxHp": 4,
+        "life": "alive",
+        "linked": false,
+        "faceDown": false,
+        "shield": 0,
+        "equipment": {},
+        "delays": [],
+        "range": 1,
+        "limit": 4,
+        "stored": 0,
+        "handSize": 4,
+        "distance": 1
+      }
+    ],
+    "events": [
+      {
+        "type": "selected",
+        "actor": 0,
+        "seq": 1,
+        "turn": 0
+      },
+      {
+        "type": "selected",
+        "actor": 1,
+        "seq": 2,
+        "turn": 0
+      },
+      {
+        "type": "selected",
+        "actor": 2,
+        "seq": 3,
+        "turn": 0
+      },
+      {
+        "type": "selected",
+        "actor": 3,
+        "seq": 4,
+        "turn": 0
+      },
+      {
+        "type": "selected",
+        "actor": 4,
+        "seq": 5,
+        "turn": 0
+      },
+      {
+        "type": "draw",
+        "actor": 0,
+        "amount": 4,
+        "seq": 6,
+        "turn": 0
+      },
+      {
+        "type": "draw",
+        "actor": 1,
+        "amount": 4,
+        "seq": 7,
+        "turn": 0
+      },
+      {
+        "type": "draw",
+        "actor": 2,
+        "amount": 4,
+        "seq": 8,
+        "turn": 0
+      },
+      {
+        "type": "draw",
+        "actor": 3,
+        "amount": 4,
+        "seq": 9,
+        "turn": 0
+      },
+      {
+        "type": "draw",
+        "actor": 4,
+        "amount": 4,
+        "seq": 10,
+        "turn": 0
+      },
+      {
+        "type": "turn",
+        "actor": 0,
+        "seq": 11,
+        "turn": 1
+      },
+      {
+        "type": "phase",
+        "actor": 0,
+        "phase": "prepare",
+        "seq": 12,
+        "turn": 1
+      },
+      {
+        "type": "phase",
+        "actor": 0,
+        "phase": "judge",
+        "seq": 13,
+        "turn": 1
+      },
+      {
+        "type": "phase",
+        "actor": 0,
+        "phase": "draw",
+        "seq": 14,
+        "turn": 1
+      },
+      {
+        "type": "draw",
+        "actor": 0,
+        "amount": 2,
+        "seq": 15,
+        "turn": 1
+      },
+      {
+        "type": "phase",
+        "actor": 0,
+        "phase": "play",
+        "seq": 16,
+        "turn": 1
+      },
+      {
+        "type": "play",
+        "actor": 0,
+        "card": 148,
+        "target": null,
+        "seq": 17,
+        "turn": 1
+      },
+      {
+        "type": "play",
+        "actor": 0,
+        "card": 156,
+        "target": null,
+        "seq": 18,
+        "turn": 1
+      },
+      {
+        "type": "play",
+        "actor": 0,
+        "card": 42,
+        "target": 1,
+        "seq": 19,
+        "turn": 1
+      },
+      {
+        "type": "respond",
+        "actor": 1,
+        "card": 52,
+        "seq": 20,
+        "turn": 1
+      },
+      {
+        "type": "play",
+        "actor": 0,
+        "card": 28,
+        "target": 1,
+        "seq": 21,
+        "turn": 1
+      },
+      {
+        "type": "respond",
+        "actor": 1,
+        "card": 60,
+        "seq": 22,
+        "turn": 1
+      }
+    ],
+    "actions": [
+      {
+        "actor": 0,
+        "at": 11,
+        "type": "play",
+        "card": 120,
+        "target": 0
+      },
+      {
+        "actor": 0,
+        "at": 11,
+        "type": "play",
+        "card": 120,
+        "target": 1
+      },
+      {
+        "actor": 0,
+        "at": 11,
+        "type": "play",
+        "card": 120,
+        "target": 2
+      },
+      {
+        "actor": 0,
+        "at": 11,
+        "type": "play",
+        "card": 120,
+        "target": 3
+      },
+      {
+        "actor": 0,
+        "at": 11,
+        "type": "play",
+        "card": 120,
+        "target": 4
+      },
+      {
+        "actor": 0,
+        "at": 11,
+        "type": "play",
+        "card": 122,
+        "target": null
+      },
+      {
+        "actor": 0,
+        "at": 11,
+        "type": "end"
+      }
+    ]
+  },
+  "semantic": {
+    "rng": 813955704,
+    "drawPile": [
+      74,
+      61,
+      144,
+      129,
+      86,
+      72,
+      29,
+      138,
+      149,
+      76,
+      110,
+      151,
+      115,
+      118,
+      106,
+      95,
+      4,
+      21,
+      9,
+      64,
+      153,
+      155,
+      39,
+      124,
+      65,
+      50,
+      13,
+      49,
+      19,
+      81,
+      119,
+      7,
+      96,
+      88,
+      15,
+      10,
+      11,
+      68,
+      135,
+      43,
+      140,
+      67,
+      83,
+      57,
+      141,
+      150,
+      66,
+      37,
+      14,
+      78,
+      32,
+      127,
+      92,
+      104,
+      111,
+      53,
+      38,
+      80,
+      26,
+      125,
+      158,
+      102,
+      94,
+      35,
+      12,
+      87,
+      55,
+      108,
+      8,
+      160,
+      136,
+      126,
+      128,
+      73,
+      147,
+      36,
+      89,
+      90,
+      48,
+      99,
+      103,
+      20,
+      130,
+      142,
+      132,
+      114,
+      30,
+      0,
+      25,
+      75,
+      137,
+      40,
+      109,
+      62,
+      123,
+      33,
+      41,
+      161,
+      93,
+      91,
+      27,
+      117,
+      34,
+      98,
+      59,
+      44,
+      5,
+      58,
+      63,
+      69,
+      82,
+      101,
+      16,
+      47,
+      56,
+      85,
+      112,
+      79,
+      139,
+      146,
+      97,
+      121,
+      134,
+      1,
+      116,
+      159,
+      77,
+      18,
+      157,
+      105,
+      17,
+      45,
+      6,
+      51,
+      3,
+      113,
+      31,
+      131,
+      2,
+      46
+    ],
+    "discardPile": [
+      52,
+      42,
+      60,
+      28
+    ],
+    "resolving": [],
+    "turn": {
+      "seat": 0,
+      "anchor": 0,
+      "number": 1,
+      "round": 1,
+      "phase": "play",
+      "skipped": [],
+      "attacks": 2,
+      "wine": false,
+      "drank": false,
+      "pending": false,
+      "extra": false,
+      "flags": [
+        "usedAttack",
+        "usedAttack"
+      ]
+    },
+    "players": [
+      {
+        "seat": 0,
+        "team": 0,
+        "general": {
+          "skills": [
+            "咆哮"
+          ],
+          "name": "张飞",
+          "hp": 4,
+          "gender": "男",
+          "faction": "蜀"
+        },
+        "hp": 5,
+        "maxHp": 5,
+        "life": "alive",
+        "linked": false,
+        "faceDown": false,
+        "shield": 0,
+        "hand": [
+          120,
+          122
+        ],
+        "storage": [],
+        "equipment": {
+          "armor": 148,
+          "defensive": 156
+        },
+        "delays": [],
+        "role": "主公"
+      },
+      {
+        "seat": 1,
+        "team": 1,
+        "general": {
+          "skills": [
+            "刚烈"
+          ],
+          "name": "夏侯惇",
+          "hp": 4,
+          "gender": "男",
+          "faction": "魏"
+        },
+        "hp": 4,
+        "maxHp": 4,
+        "life": "alive",
+        "linked": false,
+        "faceDown": false,
+        "shield": 0,
+        "hand": [
+          154,
+          84
+        ],
+        "storage": [],
+        "equipment": {},
+        "delays": [],
+        "role": "内奸"
+      },
+      {
+        "seat": 2,
+        "team": 2,
+        "general": {
+          "skills": [
+            "克己"
+          ],
+          "name": "吕蒙",
+          "hp": 4,
+          "gender": "男",
+          "faction": "吴"
+        },
+        "hp": 4,
+        "maxHp": 4,
+        "life": "alive",
+        "linked": false,
+        "faceDown": false,
+        "shield": 0,
+        "hand": [
+          71,
+          152,
+          133,
+          107
+        ],
+        "storage": [],
+        "equipment": {},
+        "delays": [],
+        "role": "反贼"
+      },
+      {
+        "seat": 3,
+        "team": 3,
+        "general": {
+          "skills": [
+            "天妒",
+            "遗计"
+          ],
+          "name": "郭嘉",
+          "hp": 3,
+          "gender": "男",
+          "faction": "魏"
+        },
+        "hp": 3,
+        "maxHp": 3,
+        "life": "alive",
+        "linked": false,
+        "faceDown": false,
+        "shield": 0,
+        "hand": [
+          143,
+          145,
+          22,
+          54
+        ],
+        "storage": [],
+        "equipment": {},
+        "delays": [],
+        "role": "反贼"
+      },
+      {
+        "seat": 4,
+        "team": 4,
+        "general": {
+          "skills": [
+            "龙胆"
+          ],
+          "name": "赵云",
+          "hp": 4,
+          "gender": "男",
+          "faction": "蜀"
+        },
+        "hp": 4,
+        "maxHp": 4,
+        "life": "alive",
+        "linked": false,
+        "faceDown": false,
+        "shield": 0,
+        "hand": [
+          100,
+          23,
+          70,
+          24
+        ],
+        "storage": [],
+        "equipment": {},
+        "delays": [],
+        "role": "忠臣"
+      }
+    ],
+    "prompt": {
+      "kind": "play",
+      "actor": 0
+    },
+    "events": [
+      {
+        "type": "selected",
+        "actor": 0,
+        "seq": 1,
+        "turn": 0
+      },
+      {
+        "type": "selected",
+        "actor": 1,
+        "seq": 2,
+        "turn": 0
+      },
+      {
+        "type": "selected",
+        "actor": 2,
+        "seq": 3,
+        "turn": 0
+      },
+      {
+        "type": "selected",
+        "actor": 3,
+        "seq": 4,
+        "turn": 0
+      },
+      {
+        "type": "selected",
+        "actor": 4,
+        "seq": 5,
+        "turn": 0
+      },
+      {
+        "type": "draw",
+        "actor": 0,
+        "amount": 4,
+        "seq": 6,
+        "turn": 0
+      },
+      {
+        "type": "draw",
+        "actor": 1,
+        "amount": 4,
+        "seq": 7,
+        "turn": 0
+      },
+      {
+        "type": "draw",
+        "actor": 2,
+        "amount": 4,
+        "seq": 8,
+        "turn": 0
+      },
+      {
+        "type": "draw",
+        "actor": 3,
+        "amount": 4,
+        "seq": 9,
+        "turn": 0
+      },
+      {
+        "type": "draw",
+        "actor": 4,
+        "amount": 4,
+        "seq": 10,
+        "turn": 0
+      },
+      {
+        "type": "turn",
+        "actor": 0,
+        "seq": 11,
+        "turn": 1
+      },
+      {
+        "type": "phase",
+        "actor": 0,
+        "phase": "prepare",
+        "seq": 12,
+        "turn": 1
+      },
+      {
+        "type": "phase",
+        "actor": 0,
+        "phase": "judge",
+        "seq": 13,
+        "turn": 1
+      },
+      {
+        "type": "phase",
+        "actor": 0,
+        "phase": "draw",
+        "seq": 14,
+        "turn": 1
+      },
+      {
+        "type": "draw",
+        "actor": 0,
+        "amount": 2,
+        "seq": 15,
+        "turn": 1
+      },
+      {
+        "type": "phase",
+        "actor": 0,
+        "phase": "play",
+        "seq": 16,
+        "turn": 1
+      },
+      {
+        "type": "play",
+        "actor": 0,
+        "card": 148,
+        "target": null,
+        "seq": 17,
+        "turn": 1
+      },
+      {
+        "type": "play",
+        "actor": 0,
+        "card": 156,
+        "target": null,
+        "seq": 18,
+        "turn": 1
+      },
+      {
+        "type": "play",
+        "actor": 0,
+        "card": 42,
+        "target": 1,
+        "seq": 19,
+        "turn": 1
+      },
+      {
+        "type": "respond",
+        "actor": 1,
+        "card": 52,
+        "seq": 20,
+        "turn": 1
+      },
+      {
+        "type": "play",
+        "actor": 0,
+        "card": 28,
+        "target": 1,
+        "seq": 21,
+        "turn": 1
+      },
+      {
+        "type": "respond",
+        "actor": 1,
+        "card": 60,
+        "seq": 22,
+        "turn": 1
+      }
+    ],
+    "sequence": 22,
+    "result": null,
+    "winners": []
+  },
+  "nextAction": {
+    "actor": 0,
+    "at": 11,
+    "type": "play",
+    "card": 120,
+    "target": 1
+  },
+  "nextView": {
+    "abilityTitles": {
+      "rule#1": "闭月",
+      "rule#2": "集智",
+      "rule#3": "连营",
+      "rule#4": "枭姬",
+      "rule#5": "无中生有",
+      "rule#6": "英姿",
+      "rule#8": "马术"
+    },
+    "viewer": 0,
+    "scenario": {
+      "id": "identity-1-5-1",
+      "seats": [
+        {
+          "team": 0,
+          "maxHp": 4
+        },
+        {
+          "team": 1,
+          "maxHp": 4
+        },
+        {
+          "team": 2,
+          "maxHp": 4
+        },
+        {
+          "team": 3,
+          "maxHp": 4
+        },
+        {
+          "team": 4,
+          "maxHp": 4
+        }
+      ],
+      "cards": [
+        {
+          "name": "杀",
+          "suit": "♠",
+          "rank": 7,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♠",
+          "rank": 8,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♠",
+          "rank": 8,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♠",
+          "rank": 9,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♠",
+          "rank": 9,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♠",
+          "rank": 10,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♠",
+          "rank": 10,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♥",
+          "rank": 10,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♥",
+          "rank": 10,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♥",
+          "rank": 11,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♣",
+          "rank": 2,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♣",
+          "rank": 3,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♣",
+          "rank": 4,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♣",
+          "rank": 5,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♣",
+          "rank": 6,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♣",
+          "rank": 7,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♣",
+          "rank": 8,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♣",
+          "rank": 8,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♣",
+          "rank": 9,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♣",
+          "rank": 9,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♣",
+          "rank": 10,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♣",
+          "rank": 10,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♣",
+          "rank": 11,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♣",
+          "rank": 11,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♦",
+          "rank": 6,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♦",
+          "rank": 7,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♦",
+          "rank": 8,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♦",
+          "rank": 9,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♦",
+          "rank": 10,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "杀",
+          "suit": "♦",
+          "rank": 13,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "normal",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "火杀",
+          "suit": "♥",
+          "rank": 4,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "fire",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "火杀",
+          "suit": "♥",
+          "rank": 7,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "fire",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "火杀",
+          "suit": "♥",
+          "rank": 10,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "fire",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "火杀",
+          "suit": "♦",
+          "rank": 4,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "fire",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "火杀",
+          "suit": "♦",
+          "rank": 5,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "fire",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "雷杀",
+          "suit": "♠",
+          "rank": 4,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "thunder",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "雷杀",
+          "suit": "♠",
+          "rank": 5,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "thunder",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "雷杀",
+          "suit": "♠",
+          "rank": 6,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "thunder",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "雷杀",
+          "suit": "♠",
+          "rank": 7,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "thunder",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "雷杀",
+          "suit": "♠",
+          "rank": 8,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "thunder",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "雷杀",
+          "suit": "♣",
+          "rank": 5,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "thunder",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "雷杀",
+          "suit": "♣",
+          "rank": 6,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "thunder",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "雷杀",
+          "suit": "♣",
+          "rank": 7,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "thunder",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "雷杀",
+          "suit": "♣",
+          "rank": 8,
+          "family": "基本",
+          "effect": {
+            "kind": "attack",
+            "aim": "other",
+            "ranged": true,
+            "limited": true,
+            "nature": "thunder",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♥",
+          "rank": 2,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♥",
+          "rank": 2,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♥",
+          "rank": 8,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♥",
+          "rank": 9,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♥",
+          "rank": 11,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♥",
+          "rank": 12,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♥",
+          "rank": 13,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♦",
+          "rank": 2,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♦",
+          "rank": 2,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♦",
+          "rank": 3,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♦",
+          "rank": 4,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♦",
+          "rank": 5,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♦",
+          "rank": 6,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♦",
+          "rank": 6,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♦",
+          "rank": 7,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♦",
+          "rank": 7,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♦",
+          "rank": 8,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♦",
+          "rank": 8,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♦",
+          "rank": 9,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♦",
+          "rank": 10,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♦",
+          "rank": 10,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♦",
+          "rank": 11,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♦",
+          "rank": 11,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪",
+          "suit": "♦",
+          "rank": 11,
+          "family": "基本",
+          "effect": {
+            "kind": "evade"
+          },
+          "counterable": false
+        },
+        {
+          "name": "桃",
+          "suit": "♥",
+          "rank": 3,
+          "family": "基本",
+          "effect": {
+            "kind": "recover",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "桃",
+          "suit": "♥",
+          "rank": 4,
+          "family": "基本",
+          "effect": {
+            "kind": "recover",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "桃",
+          "suit": "♥",
+          "rank": 5,
+          "family": "基本",
+          "effect": {
+            "kind": "recover",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "桃",
+          "suit": "♥",
+          "rank": 6,
+          "family": "基本",
+          "effect": {
+            "kind": "recover",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "桃",
+          "suit": "♥",
+          "rank": 6,
+          "family": "基本",
+          "effect": {
+            "kind": "recover",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "桃",
+          "suit": "♥",
+          "rank": 7,
+          "family": "基本",
+          "effect": {
+            "kind": "recover",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "桃",
+          "suit": "♥",
+          "rank": 8,
+          "family": "基本",
+          "effect": {
+            "kind": "recover",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "桃",
+          "suit": "♥",
+          "rank": 9,
+          "family": "基本",
+          "effect": {
+            "kind": "recover",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "桃",
+          "suit": "♥",
+          "rank": 12,
+          "family": "基本",
+          "effect": {
+            "kind": "recover",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "桃",
+          "suit": "♦",
+          "rank": 2,
+          "family": "基本",
+          "effect": {
+            "kind": "recover",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "桃",
+          "suit": "♦",
+          "rank": 3,
+          "family": "基本",
+          "effect": {
+            "kind": "recover",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "桃",
+          "suit": "♦",
+          "rank": 12,
+          "family": "基本",
+          "effect": {
+            "kind": "recover",
+            "amount": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "酒",
+          "suit": "♠",
+          "rank": 3,
+          "family": "基本",
+          "effect": {
+            "kind": "wine"
+          },
+          "counterable": false
+        },
+        {
+          "name": "酒",
+          "suit": "♠",
+          "rank": 9,
+          "family": "基本",
+          "effect": {
+            "kind": "wine"
+          },
+          "counterable": false
+        },
+        {
+          "name": "酒",
+          "suit": "♣",
+          "rank": 3,
+          "family": "基本",
+          "effect": {
+            "kind": "wine"
+          },
+          "counterable": false
+        },
+        {
+          "name": "酒",
+          "suit": "♣",
+          "rank": 9,
+          "family": "基本",
+          "effect": {
+            "kind": "wine"
+          },
+          "counterable": false
+        },
+        {
+          "name": "酒",
+          "suit": "♦",
+          "rank": 9,
+          "family": "基本",
+          "effect": {
+            "kind": "wine"
+          },
+          "counterable": false
+        },
+        {
+          "name": "过河拆桥",
+          "suit": "♠",
+          "rank": 3,
+          "family": "锦囊",
+          "effect": {
+            "kind": "remove",
+            "obtain": false
+          },
+          "counterable": true
+        },
+        {
+          "name": "过河拆桥",
+          "suit": "♠",
+          "rank": 4,
+          "family": "锦囊",
+          "effect": {
+            "kind": "remove",
+            "obtain": false
+          },
+          "counterable": true
+        },
+        {
+          "name": "过河拆桥",
+          "suit": "♠",
+          "rank": 12,
+          "family": "锦囊",
+          "effect": {
+            "kind": "remove",
+            "obtain": false
+          },
+          "counterable": true
+        },
+        {
+          "name": "过河拆桥",
+          "suit": "♥",
+          "rank": 12,
+          "family": "锦囊",
+          "effect": {
+            "kind": "remove",
+            "obtain": false
+          },
+          "counterable": true
+        },
+        {
+          "name": "过河拆桥",
+          "suit": "♣",
+          "rank": 3,
+          "family": "锦囊",
+          "effect": {
+            "kind": "remove",
+            "obtain": false
+          },
+          "counterable": true
+        },
+        {
+          "name": "过河拆桥",
+          "suit": "♣",
+          "rank": 4,
+          "family": "锦囊",
+          "effect": {
+            "kind": "remove",
+            "obtain": false
+          },
+          "counterable": true
+        },
+        {
+          "name": "顺手牵羊",
+          "suit": "♠",
+          "rank": 3,
+          "family": "锦囊",
+          "effect": {
+            "kind": "remove",
+            "obtain": true,
+            "distance": 1
+          },
+          "counterable": true
+        },
+        {
+          "name": "顺手牵羊",
+          "suit": "♠",
+          "rank": 4,
+          "family": "锦囊",
+          "effect": {
+            "kind": "remove",
+            "obtain": true,
+            "distance": 1
+          },
+          "counterable": true
+        },
+        {
+          "name": "顺手牵羊",
+          "suit": "♠",
+          "rank": 11,
+          "family": "锦囊",
+          "effect": {
+            "kind": "remove",
+            "obtain": true,
+            "distance": 1
+          },
+          "counterable": true
+        },
+        {
+          "name": "顺手牵羊",
+          "suit": "♦",
+          "rank": 3,
+          "family": "锦囊",
+          "effect": {
+            "kind": "remove",
+            "obtain": true,
+            "distance": 1
+          },
+          "counterable": true
+        },
+        {
+          "name": "顺手牵羊",
+          "suit": "♦",
+          "rank": 4,
+          "family": "锦囊",
+          "effect": {
+            "kind": "remove",
+            "obtain": true,
+            "distance": 1
+          },
+          "counterable": true
+        },
+        {
+          "name": "决斗",
+          "suit": "♠",
+          "rank": 1,
+          "family": "锦囊",
+          "effect": {
+            "kind": "challenge"
+          },
+          "counterable": true
+        },
+        {
+          "name": "决斗",
+          "suit": "♣",
+          "rank": 1,
+          "family": "锦囊",
+          "effect": {
+            "kind": "challenge"
+          },
+          "counterable": true
+        },
+        {
+          "name": "决斗",
+          "suit": "♦",
+          "rank": 1,
+          "family": "锦囊",
+          "effect": {
+            "kind": "challenge"
+          },
+          "counterable": true
+        },
+        {
+          "name": "借刀杀人",
+          "suit": "♣",
+          "rank": 12,
+          "family": "锦囊",
+          "effect": {
+            "kind": "borrow"
+          },
+          "counterable": true
+        },
+        {
+          "name": "借刀杀人",
+          "suit": "♣",
+          "rank": 13,
+          "family": "锦囊",
+          "effect": {
+            "kind": "borrow"
+          },
+          "counterable": true
+        },
+        {
+          "name": "无中生有",
+          "suit": "♥",
+          "rank": 7,
+          "family": "锦囊",
+          "effect": {
+            "kind": "program",
+            "aim": "self"
+          },
+          "counterable": true
+        },
+        {
+          "name": "无中生有",
+          "suit": "♥",
+          "rank": 8,
+          "family": "锦囊",
+          "effect": {
+            "kind": "program",
+            "aim": "self"
+          },
+          "counterable": true
+        },
+        {
+          "name": "无中生有",
+          "suit": "♥",
+          "rank": 9,
+          "family": "锦囊",
+          "effect": {
+            "kind": "program",
+            "aim": "self"
+          },
+          "counterable": true
+        },
+        {
+          "name": "无中生有",
+          "suit": "♥",
+          "rank": 11,
+          "family": "锦囊",
+          "effect": {
+            "kind": "program",
+            "aim": "self"
+          },
+          "counterable": true
+        },
+        {
+          "name": "无懈可击",
+          "suit": "♠",
+          "rank": 11,
+          "family": "锦囊",
+          "effect": {
+            "kind": "counter"
+          },
+          "counterable": false
+        },
+        {
+          "name": "无懈可击",
+          "suit": "♠",
+          "rank": 13,
+          "family": "锦囊",
+          "effect": {
+            "kind": "counter"
+          },
+          "counterable": false
+        },
+        {
+          "name": "无懈可击",
+          "suit": "♥",
+          "rank": 1,
+          "family": "锦囊",
+          "effect": {
+            "kind": "counter"
+          },
+          "counterable": false
+        },
+        {
+          "name": "无懈可击",
+          "suit": "♥",
+          "rank": 13,
+          "family": "锦囊",
+          "effect": {
+            "kind": "counter"
+          },
+          "counterable": false
+        },
+        {
+          "name": "无懈可击",
+          "suit": "♣",
+          "rank": 12,
+          "family": "锦囊",
+          "effect": {
+            "kind": "counter"
+          },
+          "counterable": false
+        },
+        {
+          "name": "无懈可击",
+          "suit": "♣",
+          "rank": 13,
+          "family": "锦囊",
+          "effect": {
+            "kind": "counter"
+          },
+          "counterable": false
+        },
+        {
+          "name": "无懈可击",
+          "suit": "♦",
+          "rank": 12,
+          "family": "锦囊",
+          "effect": {
+            "kind": "counter"
+          },
+          "counterable": false
+        },
+        {
+          "name": "铁索连环",
+          "suit": "♠",
+          "rank": 11,
+          "family": "锦囊",
+          "effect": {
+            "kind": "status",
+            "flag": "linked",
+            "aim": "any",
+            "recast": true
+          },
+          "counterable": true
+        },
+        {
+          "name": "铁索连环",
+          "suit": "♠",
+          "rank": 12,
+          "family": "锦囊",
+          "effect": {
+            "kind": "status",
+            "flag": "linked",
+            "aim": "any",
+            "recast": true
+          },
+          "counterable": true
+        },
+        {
+          "name": "铁索连环",
+          "suit": "♣",
+          "rank": 10,
+          "family": "锦囊",
+          "effect": {
+            "kind": "status",
+            "flag": "linked",
+            "aim": "any",
+            "recast": true
+          },
+          "counterable": true
+        },
+        {
+          "name": "铁索连环",
+          "suit": "♣",
+          "rank": 11,
+          "family": "锦囊",
+          "effect": {
+            "kind": "status",
+            "flag": "linked",
+            "aim": "any",
+            "recast": true
+          },
+          "counterable": true
+        },
+        {
+          "name": "铁索连环",
+          "suit": "♣",
+          "rank": 12,
+          "family": "锦囊",
+          "effect": {
+            "kind": "status",
+            "flag": "linked",
+            "aim": "any",
+            "recast": true
+          },
+          "counterable": true
+        },
+        {
+          "name": "铁索连环",
+          "suit": "♣",
+          "rank": 13,
+          "family": "锦囊",
+          "effect": {
+            "kind": "status",
+            "flag": "linked",
+            "aim": "any",
+            "recast": true
+          },
+          "counterable": true
+        },
+        {
+          "name": "火攻",
+          "suit": "♥",
+          "rank": 2,
+          "family": "锦囊",
+          "effect": {
+            "kind": "fireAttack"
+          },
+          "counterable": true
+        },
+        {
+          "name": "火攻",
+          "suit": "♥",
+          "rank": 3,
+          "family": "锦囊",
+          "effect": {
+            "kind": "fireAttack"
+          },
+          "counterable": true
+        },
+        {
+          "name": "火攻",
+          "suit": "♦",
+          "rank": 12,
+          "family": "锦囊",
+          "effect": {
+            "kind": "fireAttack"
+          },
+          "counterable": true
+        },
+        {
+          "name": "万箭齐发",
+          "suit": "♥",
+          "rank": 1,
+          "family": "锦囊",
+          "effect": {
+            "kind": "attack",
+            "aim": "allOthers",
+            "ranged": false,
+            "limited": false,
+            "amount": 1,
+            "nature": "normal"
+          },
+          "counterable": true
+        },
+        {
+          "name": "南蛮入侵",
+          "suit": "♠",
+          "rank": 7,
+          "family": "锦囊",
+          "effect": {
+            "kind": "invasion"
+          },
+          "counterable": true
+        },
+        {
+          "name": "南蛮入侵",
+          "suit": "♠",
+          "rank": 13,
+          "family": "锦囊",
+          "effect": {
+            "kind": "invasion"
+          },
+          "counterable": true
+        },
+        {
+          "name": "南蛮入侵",
+          "suit": "♣",
+          "rank": 7,
+          "family": "锦囊",
+          "effect": {
+            "kind": "invasion"
+          },
+          "counterable": true
+        },
+        {
+          "name": "桃园结义",
+          "suit": "♥",
+          "rank": 1,
+          "family": "锦囊",
+          "effect": {
+            "kind": "massHeal"
+          },
+          "counterable": true
+        },
+        {
+          "name": "五谷丰登",
+          "suit": "♥",
+          "rank": 3,
+          "family": "锦囊",
+          "effect": {
+            "kind": "harvest"
+          },
+          "counterable": true
+        },
+        {
+          "name": "五谷丰登",
+          "suit": "♥",
+          "rank": 4,
+          "family": "锦囊",
+          "effect": {
+            "kind": "harvest"
+          },
+          "counterable": true
+        },
+        {
+          "name": "闪电",
+          "suit": "♠",
+          "rank": 1,
+          "family": "延时",
+          "effect": {
+            "kind": "delay",
+            "lightning": true,
+            "when": {
+              "suit": "♠",
+              "min": 2,
+              "max": 9
+            },
+            "then": {
+              "kind": "damage",
+              "amount": 3,
+              "nature": "thunder"
+            }
+          },
+          "counterable": false
+        },
+        {
+          "name": "闪电",
+          "suit": "♥",
+          "rank": 12,
+          "family": "延时",
+          "effect": {
+            "kind": "delay",
+            "lightning": true,
+            "when": {
+              "suit": "♠",
+              "min": 2,
+              "max": 9
+            },
+            "then": {
+              "kind": "damage",
+              "amount": 3,
+              "nature": "thunder"
+            }
+          },
+          "counterable": false
+        },
+        {
+          "name": "乐不思蜀",
+          "suit": "♠",
+          "rank": 6,
+          "family": "延时",
+          "effect": {
+            "kind": "delay",
+            "when": {
+              "suit": "♥",
+              "not": true
+            },
+            "then": {
+              "kind": "skip",
+              "phase": "play"
+            }
+          },
+          "counterable": false
+        },
+        {
+          "name": "乐不思蜀",
+          "suit": "♥",
+          "rank": 6,
+          "family": "延时",
+          "effect": {
+            "kind": "delay",
+            "when": {
+              "suit": "♥",
+              "not": true
+            },
+            "then": {
+              "kind": "skip",
+              "phase": "play"
+            }
+          },
+          "counterable": false
+        },
+        {
+          "name": "乐不思蜀",
+          "suit": "♣",
+          "rank": 6,
+          "family": "延时",
+          "effect": {
+            "kind": "delay",
+            "when": {
+              "suit": "♥",
+              "not": true
+            },
+            "then": {
+              "kind": "skip",
+              "phase": "play"
+            }
+          },
+          "counterable": false
+        },
+        {
+          "name": "兵粮寸断",
+          "suit": "♠",
+          "rank": 10,
+          "family": "延时",
+          "effect": {
+            "kind": "delay",
+            "distance": 1,
+            "when": {
+              "suit": "♣",
+              "not": true
+            },
+            "then": {
+              "kind": "skip",
+              "phase": "draw"
+            }
+          },
+          "counterable": false
+        },
+        {
+          "name": "兵粮寸断",
+          "suit": "♣",
+          "rank": 4,
+          "family": "延时",
+          "effect": {
+            "kind": "delay",
+            "distance": 1,
+            "when": {
+              "suit": "♣",
+              "not": true
+            },
+            "then": {
+              "kind": "skip",
+              "phase": "draw"
+            }
+          },
+          "counterable": false
+        },
+        {
+          "name": "诸葛连弩",
+          "suit": "♣",
+          "rank": 1,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "weapon",
+            "value": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "诸葛连弩",
+          "suit": "♦",
+          "rank": 1,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "weapon",
+            "value": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "青釭剑",
+          "suit": "♠",
+          "rank": 6,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "weapon",
+            "value": 2
+          },
+          "counterable": false
+        },
+        {
+          "name": "雌雄双股剑",
+          "suit": "♠",
+          "rank": 2,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "weapon",
+            "value": 2
+          },
+          "counterable": false
+        },
+        {
+          "name": "寒冰剑",
+          "suit": "♠",
+          "rank": 2,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "weapon",
+            "value": 2
+          },
+          "counterable": false
+        },
+        {
+          "name": "古锭刀",
+          "suit": "♠",
+          "rank": 1,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "weapon",
+            "value": 2
+          },
+          "counterable": false
+        },
+        {
+          "name": "贯石斧",
+          "suit": "♦",
+          "rank": 5,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "weapon",
+            "value": 3
+          },
+          "counterable": false
+        },
+        {
+          "name": "青龙偃月刀",
+          "suit": "♠",
+          "rank": 5,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "weapon",
+            "value": 3
+          },
+          "counterable": false
+        },
+        {
+          "name": "丈八蛇矛",
+          "suit": "♠",
+          "rank": 12,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "weapon",
+            "value": 3
+          },
+          "counterable": false
+        },
+        {
+          "name": "方天画戟",
+          "suit": "♦",
+          "rank": 12,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "weapon",
+            "value": 4
+          },
+          "counterable": false
+        },
+        {
+          "name": "朱雀羽扇",
+          "suit": "♦",
+          "rank": 1,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "weapon",
+            "value": 4
+          },
+          "counterable": false
+        },
+        {
+          "name": "麒麟弓",
+          "suit": "♥",
+          "rank": 5,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "weapon",
+            "value": 5
+          },
+          "counterable": false
+        },
+        {
+          "name": "银月枪",
+          "suit": "♦",
+          "rank": 12,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "weapon",
+            "value": 3
+          },
+          "counterable": false
+        },
+        {
+          "name": "八卦阵",
+          "suit": "♠",
+          "rank": 2,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "armor",
+            "value": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "八卦阵",
+          "suit": "♣",
+          "rank": 2,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "armor",
+            "value": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "仁王盾",
+          "suit": "♣",
+          "rank": 2,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "armor",
+            "value": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "藤甲",
+          "suit": "♠",
+          "rank": 2,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "armor",
+            "value": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "藤甲",
+          "suit": "♣",
+          "rank": 2,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "armor",
+            "value": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "白银狮子",
+          "suit": "♣",
+          "rank": 1,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "armor",
+            "value": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "绝影",
+          "suit": "♠",
+          "rank": 5,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "defensive",
+            "value": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "爪黄飞电",
+          "suit": "♥",
+          "rank": 13,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "defensive",
+            "value": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "骅骝",
+          "suit": "♦",
+          "rank": 13,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "defensive",
+            "value": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "的卢",
+          "suit": "♣",
+          "rank": 5,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "defensive",
+            "value": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "大宛",
+          "suit": "♠",
+          "rank": 13,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "offensive",
+            "value": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "赤兔",
+          "suit": "♥",
+          "rank": 5,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "offensive",
+            "value": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "紫骍",
+          "suit": "♦",
+          "rank": 13,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "offensive",
+            "value": 1
+          },
+          "counterable": false
+        },
+        {
+          "name": "木牛流马",
+          "suit": "♦",
+          "rank": 5,
+          "family": "装备",
+          "effect": {
+            "kind": "equipment",
+            "slot": "treasure",
+            "value": 1
+          },
+          "counterable": false
+        }
+      ],
+      "initialHand": 4,
+      "drawCount": 2,
+      "attackLimit": 1,
+      "baseRange": 1,
+      "identity": {
+        "roles": [
+          "主公",
+          "忠臣",
+          "内奸",
+          "反贼",
+          "反贼"
+        ],
+        "generals": [
+          {
+            "skills": [
+              "奸雄",
+              "护驾"
+            ],
+            "name": "曹操",
+            "hp": 4,
+            "gender": "男",
+            "faction": "魏"
+          },
+          {
+            "skills": [
+              "反馈",
+              "鬼才"
+            ],
+            "name": "司马懿",
+            "hp": 3,
+            "gender": "男",
+            "faction": "魏"
+          },
+          {
+            "skills": [
+              "刚烈"
+            ],
+            "name": "夏侯惇",
+            "hp": 4,
+            "gender": "男",
+            "faction": "魏"
+          },
+          {
+            "skills": [
+              "突袭"
+            ],
+            "name": "张辽",
+            "hp": 4,
+            "gender": "男",
+            "faction": "魏"
+          },
+          {
+            "skills": [
+              "裸衣"
+            ],
+            "name": "许褚",
+            "hp": 4,
+            "gender": "男",
+            "faction": "魏"
+          },
+          {
+            "skills": [
+              "天妒",
+              "遗计"
+            ],
+            "name": "郭嘉",
+            "hp": 3,
+            "gender": "男",
+            "faction": "魏"
+          },
+          {
+            "skills": [
+              "倾国",
+              "洛神"
+            ],
+            "name": "甄姬",
+            "hp": 3,
+            "gender": "女",
+            "faction": "魏"
+          },
+          {
+            "skills": [
+              "仁德",
+              "激将"
+            ],
+            "name": "刘备",
+            "hp": 4,
+            "gender": "男",
+            "faction": "蜀"
+          },
+          {
+            "skills": [
+              "武圣"
+            ],
+            "name": "关羽",
+            "hp": 4,
+            "gender": "男",
+            "faction": "蜀"
+          },
+          {
+            "skills": [
+              "咆哮"
+            ],
+            "name": "张飞",
+            "hp": 4,
+            "gender": "男",
+            "faction": "蜀"
+          },
+          {
+            "skills": [
+              "观星",
+              "空城"
+            ],
+            "name": "诸葛亮",
+            "hp": 3,
+            "gender": "男",
+            "faction": "蜀"
+          },
+          {
+            "skills": [
+              "龙胆"
+            ],
+            "name": "赵云",
+            "hp": 4,
+            "gender": "男",
+            "faction": "蜀"
+          },
+          {
+            "skills": [
+              "马术",
+              "铁骑"
+            ],
+            "name": "马超",
+            "hp": 4,
+            "gender": "男",
+            "faction": "蜀"
+          },
+          {
+            "skills": [
+              "集智",
+              "奇才"
+            ],
+            "name": "黄月英",
+            "hp": 3,
+            "gender": "女",
+            "faction": "蜀"
+          },
+          {
+            "skills": [
+              "制衡",
+              "救援"
+            ],
+            "name": "孙权",
+            "hp": 4,
+            "gender": "男",
+            "faction": "吴"
+          },
+          {
+            "skills": [
+              "奇袭"
+            ],
+            "name": "甘宁",
+            "hp": 4,
+            "gender": "男",
+            "faction": "吴"
+          },
+          {
+            "skills": [
+              "克己"
+            ],
+            "name": "吕蒙",
+            "hp": 4,
+            "gender": "男",
+            "faction": "吴"
+          },
+          {
+            "skills": [
+              "苦肉"
+            ],
+            "name": "黄盖",
+            "hp": 4,
+            "gender": "男",
+            "faction": "吴"
+          },
+          {
+            "skills": [
+              "英姿",
+              "反间"
+            ],
+            "name": "周瑜",
+            "hp": 3,
+            "gender": "男",
+            "faction": "吴"
+          },
+          {
+            "skills": [
+              "国色",
+              "流离"
+            ],
+            "name": "大乔",
+            "hp": 3,
+            "gender": "女",
+            "faction": "吴"
+          },
+          {
+            "skills": [
+              "谦逊",
+              "连营"
+            ],
+            "name": "陆逊",
+            "hp": 3,
+            "gender": "男",
+            "faction": "吴"
+          },
+          {
+            "skills": [
+              "结姻",
+              "枭姬"
+            ],
+            "name": "孙尚香",
+            "hp": 3,
+            "gender": "女",
+            "faction": "吴"
+          },
+          {
+            "skills": [
+              "急救",
+              "青囊"
+            ],
+            "name": "华佗",
+            "hp": 3,
+            "gender": "男",
+            "faction": "群"
+          },
+          {
+            "skills": [
+              "无双"
+            ],
+            "name": "吕布",
+            "hp": 4,
+            "gender": "男",
+            "faction": "群"
+          },
+          {
+            "skills": [
+              "离间",
+              "闭月"
+            ],
+            "name": "貂蝉",
+            "hp": 3,
+            "gender": "女",
+            "faction": "群"
+          }
+        ]
+      }
+    },
+    "revision": 12,
+    "turn": {
+      "seat": 0,
+      "anchor": 0,
+      "number": 1,
+      "round": 1,
+      "phase": "play",
+      "skipped": [],
+      "attacks": 2,
+      "wine": false,
+      "drank": false,
+      "pending": false,
+      "extra": false,
+      "flags": [
+        "usedAttack",
+        "usedAttack"
+      ]
+    },
+    "result": null,
+    "first": 0,
+    "winners": [],
+    "prompt": {
+      "kind": "counter",
+      "actor": 2,
+      "rest": [
+        3,
+        4
+      ],
+      "use": {
+        "actor": 0,
+        "card": 120,
+        "target": 1
+      },
+      "cancelled": false
+    },
+    "candidates": [],
+    "storage": [],
+    "hand": [
+      122
+    ],
+    "remaining": 140,
+    "discarded": 4,
+    "discardPile": [
+      52,
+      42,
+      60,
+      28
+    ],
+    "market": [],
+    "players": [
+      {
+        "seat": 0,
+        "team": 0,
+        "general": {
+          "skills": [
+            "咆哮"
+          ],
+          "name": "张飞",
+          "hp": 4,
+          "gender": "男",
+          "faction": "蜀"
+        },
+        "hp": 5,
+        "maxHp": 5,
+        "life": "alive",
+        "linked": false,
+        "faceDown": false,
+        "shield": 0,
+        "equipment": {
+          "armor": 148,
+          "defensive": 156
+        },
+        "delays": [],
+        "role": "主公",
+        "range": 1,
+        "limit": 5,
+        "stored": 0,
+        "handSize": 1,
+        "distance": 0
+      },
+      {
+        "seat": 1,
+        "team": 1,
+        "general": {
+          "skills": [
+            "刚烈"
+          ],
+          "name": "夏侯惇",
+          "hp": 4,
+          "gender": "男",
+          "faction": "魏"
+        },
+        "hp": 4,
+        "maxHp": 4,
+        "life": "alive",
+        "linked": false,
+        "faceDown": false,
+        "shield": 0,
+        "equipment": {},
+        "delays": [],
+        "range": 1,
+        "limit": 4,
+        "stored": 0,
+        "handSize": 2,
+        "distance": 1
+      },
+      {
+        "seat": 2,
+        "team": 2,
+        "general": {
+          "skills": [
+            "克己"
+          ],
+          "name": "吕蒙",
+          "hp": 4,
+          "gender": "男",
+          "faction": "吴"
+        },
+        "hp": 4,
+        "maxHp": 4,
+        "life": "alive",
+        "linked": false,
+        "faceDown": false,
+        "shield": 0,
+        "equipment": {},
+        "delays": [],
+        "range": 1,
+        "limit": 4,
+        "stored": 0,
+        "handSize": 4,
+        "distance": 2
+      },
+      {
+        "seat": 3,
+        "team": 3,
+        "general": {
+          "skills": [
+            "天妒",
+            "遗计"
+          ],
+          "name": "郭嘉",
+          "hp": 3,
+          "gender": "男",
+          "faction": "魏"
+        },
+        "hp": 3,
+        "maxHp": 3,
+        "life": "alive",
+        "linked": false,
+        "faceDown": false,
+        "shield": 0,
+        "equipment": {},
+        "delays": [],
+        "range": 1,
+        "limit": 3,
+        "stored": 0,
+        "handSize": 4,
+        "distance": 2
+      },
+      {
+        "seat": 4,
+        "team": 4,
+        "general": {
+          "skills": [
+            "龙胆"
+          ],
+          "name": "赵云",
+          "hp": 4,
+          "gender": "男",
+          "faction": "蜀"
+        },
+        "hp": 4,
+        "maxHp": 4,
+        "life": "alive",
+        "linked": false,
+        "faceDown": false,
+        "shield": 0,
+        "equipment": {},
+        "delays": [],
+        "range": 1,
+        "limit": 4,
+        "stored": 0,
+        "handSize": 4,
+        "distance": 1
+      }
+    ],
+    "events": [
+      {
+        "type": "selected",
+        "actor": 0,
+        "seq": 1,
+        "turn": 0
+      },
+      {
+        "type": "selected",
+        "actor": 1,
+        "seq": 2,
+        "turn": 0
+      },
+      {
+        "type": "selected",
+        "actor": 2,
+        "seq": 3,
+        "turn": 0
+      },
+      {
+        "type": "selected",
+        "actor": 3,
+        "seq": 4,
+        "turn": 0
+      },
+      {
+        "type": "selected",
+        "actor": 4,
+        "seq": 5,
+        "turn": 0
+      },
+      {
+        "type": "draw",
+        "actor": 0,
+        "amount": 4,
+        "seq": 6,
+        "turn": 0
+      },
+      {
+        "type": "draw",
+        "actor": 1,
+        "amount": 4,
+        "seq": 7,
+        "turn": 0
+      },
+      {
+        "type": "draw",
+        "actor": 2,
+        "amount": 4,
+        "seq": 8,
+        "turn": 0
+      },
+      {
+        "type": "draw",
+        "actor": 3,
+        "amount": 4,
+        "seq": 9,
+        "turn": 0
+      },
+      {
+        "type": "draw",
+        "actor": 4,
+        "amount": 4,
+        "seq": 10,
+        "turn": 0
+      },
+      {
+        "type": "turn",
+        "actor": 0,
+        "seq": 11,
+        "turn": 1
+      },
+      {
+        "type": "phase",
+        "actor": 0,
+        "phase": "prepare",
+        "seq": 12,
+        "turn": 1
+      },
+      {
+        "type": "phase",
+        "actor": 0,
+        "phase": "judge",
+        "seq": 13,
+        "turn": 1
+      },
+      {
+        "type": "phase",
+        "actor": 0,
+        "phase": "draw",
+        "seq": 14,
+        "turn": 1
+      },
+      {
+        "type": "draw",
+        "actor": 0,
+        "amount": 2,
+        "seq": 15,
+        "turn": 1
+      },
+      {
+        "type": "phase",
+        "actor": 0,
+        "phase": "play",
+        "seq": 16,
+        "turn": 1
+      },
+      {
+        "type": "play",
+        "actor": 0,
+        "card": 148,
+        "target": null,
+        "seq": 17,
+        "turn": 1
+      },
+      {
+        "type": "play",
+        "actor": 0,
+        "card": 156,
+        "target": null,
+        "seq": 18,
+        "turn": 1
+      },
+      {
+        "type": "play",
+        "actor": 0,
+        "card": 42,
+        "target": 1,
+        "seq": 19,
+        "turn": 1
+      },
+      {
+        "type": "respond",
+        "actor": 1,
+        "card": 52,
+        "seq": 20,
+        "turn": 1
+      },
+      {
+        "type": "play",
+        "actor": 0,
+        "card": 28,
+        "target": 1,
+        "seq": 21,
+        "turn": 1
+      },
+      {
+        "type": "respond",
+        "actor": 1,
+        "card": 60,
+        "seq": 22,
+        "turn": 1
+      },
+      {
+        "type": "play",
+        "actor": 0,
+        "card": 120,
+        "target": 1,
+        "seq": 23,
+        "turn": 1
+      }
+    ],
+    "actions": []
+  },
+  "nextSemantic": {
+    "rng": 813955704,
+    "drawPile": [
+      74,
+      61,
+      144,
+      129,
+      86,
+      72,
+      29,
+      138,
+      149,
+      76,
+      110,
+      151,
+      115,
+      118,
+      106,
+      95,
+      4,
+      21,
+      9,
+      64,
+      153,
+      155,
+      39,
+      124,
+      65,
+      50,
+      13,
+      49,
+      19,
+      81,
+      119,
+      7,
+      96,
+      88,
+      15,
+      10,
+      11,
+      68,
+      135,
+      43,
+      140,
+      67,
+      83,
+      57,
+      141,
+      150,
+      66,
+      37,
+      14,
+      78,
+      32,
+      127,
+      92,
+      104,
+      111,
+      53,
+      38,
+      80,
+      26,
+      125,
+      158,
+      102,
+      94,
+      35,
+      12,
+      87,
+      55,
+      108,
+      8,
+      160,
+      136,
+      126,
+      128,
+      73,
+      147,
+      36,
+      89,
+      90,
+      48,
+      99,
+      103,
+      20,
+      130,
+      142,
+      132,
+      114,
+      30,
+      0,
+      25,
+      75,
+      137,
+      40,
+      109,
+      62,
+      123,
+      33,
+      41,
+      161,
+      93,
+      91,
+      27,
+      117,
+      34,
+      98,
+      59,
+      44,
+      5,
+      58,
+      63,
+      69,
+      82,
+      101,
+      16,
+      47,
+      56,
+      85,
+      112,
+      79,
+      139,
+      146,
+      97,
+      121,
+      134,
+      1,
+      116,
+      159,
+      77,
+      18,
+      157,
+      105,
+      17,
+      45,
+      6,
+      51,
+      3,
+      113,
+      31,
+      131,
+      2,
+      46
+    ],
+    "discardPile": [
+      52,
+      42,
+      60,
+      28
+    ],
+    "resolving": [
+      120
+    ],
+    "turn": {
+      "seat": 0,
+      "anchor": 0,
+      "number": 1,
+      "round": 1,
+      "phase": "play",
+      "skipped": [],
+      "attacks": 2,
+      "wine": false,
+      "drank": false,
+      "pending": false,
+      "extra": false,
+      "flags": [
+        "usedAttack",
+        "usedAttack"
+      ]
+    },
+    "players": [
+      {
+        "seat": 0,
+        "team": 0,
+        "general": {
+          "skills": [
+            "咆哮"
+          ],
+          "name": "张飞",
+          "hp": 4,
+          "gender": "男",
+          "faction": "蜀"
+        },
+        "hp": 5,
+        "maxHp": 5,
+        "life": "alive",
+        "linked": false,
+        "faceDown": false,
+        "shield": 0,
+        "hand": [
+          122
+        ],
+        "storage": [],
+        "equipment": {
+          "armor": 148,
+          "defensive": 156
+        },
+        "delays": [],
+        "role": "主公"
+      },
+      {
+        "seat": 1,
+        "team": 1,
+        "general": {
+          "skills": [
+            "刚烈"
+          ],
+          "name": "夏侯惇",
+          "hp": 4,
+          "gender": "男",
+          "faction": "魏"
+        },
+        "hp": 4,
+        "maxHp": 4,
+        "life": "alive",
+        "linked": false,
+        "faceDown": false,
+        "shield": 0,
+        "hand": [
+          154,
+          84
+        ],
+        "storage": [],
+        "equipment": {},
+        "delays": [],
+        "role": "内奸"
+      },
+      {
+        "seat": 2,
+        "team": 2,
+        "general": {
+          "skills": [
+            "克己"
+          ],
+          "name": "吕蒙",
+          "hp": 4,
+          "gender": "男",
+          "faction": "吴"
+        },
+        "hp": 4,
+        "maxHp": 4,
+        "life": "alive",
+        "linked": false,
+        "faceDown": false,
+        "shield": 0,
+        "hand": [
+          71,
+          152,
+          133,
+          107
+        ],
+        "storage": [],
+        "equipment": {},
+        "delays": [],
+        "role": "反贼"
+      },
+      {
+        "seat": 3,
+        "team": 3,
+        "general": {
+          "skills": [
+            "天妒",
+            "遗计"
+          ],
+          "name": "郭嘉",
+          "hp": 3,
+          "gender": "男",
+          "faction": "魏"
+        },
+        "hp": 3,
+        "maxHp": 3,
+        "life": "alive",
+        "linked": false,
+        "faceDown": false,
+        "shield": 0,
+        "hand": [
+          143,
+          145,
+          22,
+          54
+        ],
+        "storage": [],
+        "equipment": {},
+        "delays": [],
+        "role": "反贼"
+      },
+      {
+        "seat": 4,
+        "team": 4,
+        "general": {
+          "skills": [
+            "龙胆"
+          ],
+          "name": "赵云",
+          "hp": 4,
+          "gender": "男",
+          "faction": "蜀"
+        },
+        "hp": 4,
+        "maxHp": 4,
+        "life": "alive",
+        "linked": false,
+        "faceDown": false,
+        "shield": 0,
+        "hand": [
+          100,
+          23,
+          70,
+          24
+        ],
+        "storage": [],
+        "equipment": {},
+        "delays": [],
+        "role": "忠臣"
+      }
+    ],
+    "prompt": {
+      "kind": "counter",
+      "actor": 2,
+      "rest": [
+        3,
+        4
+      ],
+      "use": {
+        "actor": 0,
+        "card": 120,
+        "target": 1
+      },
+      "cancelled": false
+    },
+    "events": [
+      {
+        "type": "selected",
+        "actor": 0,
+        "seq": 1,
+        "turn": 0
+      },
+      {
+        "type": "selected",
+        "actor": 1,
+        "seq": 2,
+        "turn": 0
+      },
+      {
+        "type": "selected",
+        "actor": 2,
+        "seq": 3,
+        "turn": 0
+      },
+      {
+        "type": "selected",
+        "actor": 3,
+        "seq": 4,
+        "turn": 0
+      },
+      {
+        "type": "selected",
+        "actor": 4,
+        "seq": 5,
+        "turn": 0
+      },
+      {
+        "type": "draw",
+        "actor": 0,
+        "amount": 4,
+        "seq": 6,
+        "turn": 0
+      },
+      {
+        "type": "draw",
+        "actor": 1,
+        "amount": 4,
+        "seq": 7,
+        "turn": 0
+      },
+      {
+        "type": "draw",
+        "actor": 2,
+        "amount": 4,
+        "seq": 8,
+        "turn": 0
+      },
+      {
+        "type": "draw",
+        "actor": 3,
+        "amount": 4,
+        "seq": 9,
+        "turn": 0
+      },
+      {
+        "type": "draw",
+        "actor": 4,
+        "amount": 4,
+        "seq": 10,
+        "turn": 0
+      },
+      {
+        "type": "turn",
+        "actor": 0,
+        "seq": 11,
+        "turn": 1
+      },
+      {
+        "type": "phase",
+        "actor": 0,
+        "phase": "prepare",
+        "seq": 12,
+        "turn": 1
+      },
+      {
+        "type": "phase",
+        "actor": 0,
+        "phase": "judge",
+        "seq": 13,
+        "turn": 1
+      },
+      {
+        "type": "phase",
+        "actor": 0,
+        "phase": "draw",
+        "seq": 14,
+        "turn": 1
+      },
+      {
+        "type": "draw",
+        "actor": 0,
+        "amount": 2,
+        "seq": 15,
+        "turn": 1
+      },
+      {
+        "type": "phase",
+        "actor": 0,
+        "phase": "play",
+        "seq": 16,
+        "turn": 1
+      },
+      {
+        "type": "play",
+        "actor": 0,
+        "card": 148,
+        "target": null,
+        "seq": 17,
+        "turn": 1
+      },
+      {
+        "type": "play",
+        "actor": 0,
+        "card": 156,
+        "target": null,
+        "seq": 18,
+        "turn": 1
+      },
+      {
+        "type": "play",
+        "actor": 0,
+        "card": 42,
+        "target": 1,
+        "seq": 19,
+        "turn": 1
+      },
+      {
+        "type": "respond",
+        "actor": 1,
+        "card": 52,
+        "seq": 20,
+        "turn": 1
+      },
+      {
+        "type": "play",
+        "actor": 0,
+        "card": 28,
+        "target": 1,
+        "seq": 21,
+        "turn": 1
+      },
+      {
+        "type": "respond",
+        "actor": 1,
+        "card": 60,
+        "seq": 22,
+        "turn": 1
+      },
+      {
+        "type": "play",
+        "actor": 0,
+        "card": 120,
+        "target": 1,
+        "seq": 23,
+        "turn": 1
+      }
+    ],
+    "sequence": 23,
+    "result": null,
+    "winners": []
+  }
+}

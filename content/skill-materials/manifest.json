@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "source": "biligame-msgs",
+  "fetchedAt": "2026-12-28T12:33:56.871Z",
+  "indexSource": null,
+  "scope": {
+    "generalCategory": "分类:武将",
+    "skillCategory": "分类:技能",
+    "excludedPacks": [
+      "废案武将",
+      "废将",
+      "NPC武将",
+      "守卫剑阁（英魂）",
+      "守卫剑阁（器械）",
+      "驱鬼逐邪",
+      "守卫剑阁2026（魏）",
+      "守卫剑阁2026（蜀）",
+      "缘包",
+      "武将试炼专属",
+      "摸金模式专属"
+    ],
+    "versions": "all described current skill-page variants"
+  },
+  "status": "incomplete",
+  "semanticStatus": "unreviewed",
+  "admissionStatus": "material-only",
+  "inventories": [],
+  "counts": {
+    "generalPagesFetched": 0,
+    "generalsParsed": 0,
+    "includedGenerals": 0,
+    "excludedGenerals": 0,
+    "unresolvedGenerals": 0,
+    "skillPagesFetched": 0,
+    "skillPagesParsed": 0,
+    "skillVariants": 0,
+    "generalsWithSkills": 0
+  },
+  "capabilityCounts": {
+    "card.draw": 0,
+    "card.move": 0,
+    "card.discard": 0,
+    "card.viewAs": 0,
+    "card.use": 0,
+    "card.respond": 0,
+    "card.reveal": 0,
+    "card.inspect": 0,
+    "card.deckOrder": 0,
+    "card.search": 0,
+    "health.damage": 0,
+    "health.lose": 0,
+    "health.recover": 0,
+    "health.max": 0,
+    "mark.write": 0,
+    "skill.acquire": 0,
+    "skill.disable": 0,
+    "rule.modify": 0,
+    "usage.limit": 0,
+    "phase.control": 0,
+    "turn.extra": 0,
+    "event.cancel": 0,
+    "event.replace": 0,
+    "choice.request": 0,
+    "choice.simultaneous": 0,
+    "response.delegate": 0,
+    "judgement.resolve": 0,
+    "judgement.replace": 0,
+    "contest.pindian": 0,
+    "status.chain": 0,
+    "status.turnOver": 0,
+    "relation.distance": 0,
+    "relation.seat": 0,
+    "character.transform": 0,
+    "mission.state": 0,
+    "history.query": 0,
+    "equipment.slot": 0,
+    "faction.change": 0
+  },
+  "issues": [
+    {
+      "stage": "index",
+      "message": "Source HTTP 567",
+      "kind": "access-blocked",
+      "status": 567,
+      "action": "query"
+    }
+  ],
+  "completenessMeaning": "Acquisition and parsing coverage only; lexical tags do not establish semantic equivalence or runtime admission.",
+  "rights": "Only names, classification, revision references, fingerprints, and independently selected mechanism labels are published. Descriptions, voice lines, artwork, and audio are not redistributed.",
+  "artifacts": {
+    "generals.json": {
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    "skills.json": {
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    }
+  }
+}

@@ -1,0 +1,237 @@
+import assert from "node:assert/strict";
+import {spawnSync} from "node:child_process";
+import {mkdirSync, rmSync, writeFileSync} from "node:fs";
+import {resolve, delimiter} from "node:path";
+import {fileURLToPath} from "node:url";
+import {nextVitals} from "../engine/health.ts";
+import {nextUsage} from "../engine/usage.ts";
+import {checkTransfers, locations} from "../engine/ledger.ts";
+import {compileProgram} from "../engine/skill-dsl/compiler.ts";
+import {atomicCapabilities} from "../engine/atomic/registry.ts";
+import {lowerOperation} from "../engine/atomic/lower.ts";
+import {definePack,readPack} from "../engine/ruleset/pack.ts";
+import {cardAllowance} from "../engine/ruleset/permissions.ts";
+import {basePack} from "../engine/generated.ts";
+import {command,project} from "../engine/kernel.ts";
+import {validIntent,extended} from "../engine/intent.ts";
+import {act, createGame} from "../engine/game.ts";
+import {legalActions} from "../engine/rules.ts";
+import {chooseBotAction} from "../engine/bot.ts";
+import {perspective} from "../engine/view.ts";
+import {encode, newMatch, restore, submit, trySubmit} from "../engine/match.ts";
+import {identity,generals} from "../standard/identity.ts";
+
+const root=fileURLToPath(new URL("../",import.meta.url));
+const formal=resolve(root,"formal"),work=resolve(root,".nsh/ci/reports/unified");
+mkdirSync(work,{recursive:true});
+rmSync(resolve(work,"differential.json"),{force:true});
+rmSync(resolve(work,"axioms.log"),{force:true});
+if(process.env.LEAN_BIN)process.env.PATH=process.env.LEAN_BIN+delimiter+process.env.PATH;
+const lake=process.platform==="win32"?"lake.exe":"lake";
+const rows=[], expected=[], counts={};
+function record(input,result){
+  rows.push(input);counts[input.domain]=(counts[input.domain]??0)+1;
+  expected.push(result);
+}
+function add(input,run){
+  let result;
+  try{result={accepted:true,value:run()};}catch{result={accepted:false};}
+  record(input,result);
+}
+for(let cap=0;cap<=6;cap++)for(let hp=-3;hp<=cap+1;hp++)for(let life=0;life<3;life++)
+  for(let kind=0;kind<=6;kind++)for(let amount=0;amount<=5;amount++){
+    const state={hp,cap,life},delta={kind,amount};
+    add({domain:"health",state,delta},()=>nextVitals(state,delta));
+  }
+for(let attacks=0;attacks<=4;attacks++)for(const drank of [false,true])
+  for(const wine of [false,true])for(const pending of [false,true])
+    for(let mode=0;mode<=8;mode++)for(let limit=0;limit<=3;limit++){
+      const state={attacks,drank,wine,pending};
+      add({domain:"usage",state,mode,limit},()=>nextUsage(state,mode,limit));
+    }
+
+const grant=basePack.rules.find(r=>r.id===9);
+assert.equal(grant?.point,"@unlimitedUse","Missing admitted unlimited-use source");
+const edits=[{set:{n:0}},{set:{n:2}},{set:{n:-2}},{add:{n:-3}},{add:{n:4}},
+  {floor:{n:0}},{floor:{n:3}},{ceiling:{n:0}},{ceiling:{n:2}},{fix:{n:0}},{fix:{n:2}}];
+const sequences=[[],...edits.map(e=>[e]),...edits.flatMap(a=>edits.map(b=>[a,b]))];
+for(const es of sequences)for(const base of [0,1,3])for(const native of [false,true])
+  for(const source of ["present","missing","silenced","dead","other-seat"]){
+    const people=Array.from({length:2},(_,owner)=>({alive:owner!==0||source!=="dead",hp:3,cap:4,hand:2,
+      general:"",equipment:[],linked:false,faceDown:false,silenced:owner===0&&source==="silenced",
+      skills:(source==="other-seat"?owner===1:owner===0&&source!=="missing")?["咆哮"]:[]}));
+    const view={people,anchor:0,turn:1,extra:false,marks:[],stopped:false,stock:4,processing:[],extras:[]};
+    const event={point:"@cardUsable",actor:0,target:null,name:"杀",family:"基本",amount:base,card:null};
+    const restrictions=es.map((replace,i)=>({id:990001+i,point:"@cardUsable",bindTo:"actor",
+      order:{layer:0,priority:es.length-i,later:false},requireAll:[],replace,body:"skip"}));
+    const book=readPack(JSON.stringify({version:1,rules:[grant,...restrictions],labels:[]})).rules;
+    record({domain:"quota",book,view,event,native},{accepted:true,
+      value:cardAllowance(book,view,0,{name:"杀",family:"基本"},base,native)});
+  }
+
+let quotaGame=createGame(identity(5),0);
+while(quotaGame.draft)quotaGame=act(quotaGame,legalActions(quotaGame)[0]);
+assert.equal(quotaGame.prompt?.kind,"play");
+const quotaActor=quotaGame.prompt.actor,printed=quotaGame.scenario.cards;
+const slash=printed.findIndex(c=>c.name==="杀"),fan=printed.findIndex(c=>c.name==="朱雀羽扇");
+assert.ok(slash>=0&&fan>=0);
+quotaGame.drawPile=printed.map((_,i)=>i).filter(i=>i!==slash&&i!==fan);
+for(const p of quotaGame.players){p.hand=[];p.equipment={};}
+quotaGame.players[quotaActor].hand=[slash];quotaGame.players[quotaActor].equipment.weapon=fan;
+const quotaBooks=[basePack,
+  ...[{fix:{n:0}},{set:{n:2}},{ceiling:{n:2}},{add:{n:1}}].map(replace=>readPack(JSON.stringify({
+    version:1,rules:[...basePack.rules,{id:991001,point:"@cardUsable",bindTo:"actor",order:{layer:0,priority:10,later:false},requireAll:[],replace,body:"skip"}],labels:[]}))),
+  readPack(JSON.stringify({version:1,rules:[...basePack.rules,{id:991002,point:"@unlimitedUse",bindTo:"actor",order:{layer:0,priority:10,later:false},requireAll:[],replace:{fix:{n:0}},body:"skip"}],labels:[]}))];
+for(const name of ["张飞","关羽"])for(const attacks of [0,1,2,70000])for(const sidi of [false,true])
+  for(const paidWeapon of [false,true])for(const book of quotaBooks){
+    quotaGame.players[quotaActor].general=generals.find(g=>g.name===name);
+    assert.ok(quotaGame.players[quotaActor].general);
+    quotaGame.turn.attacks=attacks;quotaGame.turn.flags=sidi?["sidi/1642"]:[];quotaGame.rules=book;
+    const state=project(quotaGame),card=paidWeapon?fan:slash;
+    const input=command({type:"play",actor:quotaActor,at:quotaGame.revision,card,
+      target:(quotaActor+1)%quotaGame.players.length,...paidWeapon?{as:"杀"}:{}});
+    record({domain:"intentQuota",state,command:input},{accepted:true,
+      value:{valid:validIntent(state,input),extended:extended(state,input)}});
+  }
+
+const draw=who=>({act:{effect:{draw:{who,n:1}}}});
+const health=who=>({act:{effect:{heal:{who,n:1}}}});
+const basic=["skip",draw("owner"),draw("target"),health("target"),
+  {act:{effect:"announce"}}, {act:{effect:{signal:{name:"nested"}}}}];
+const predicates=["plainTurn",{living:{who:"target"}},{injured:{who:"owner"}},
+  {all:{items:[]}},{any:{items:[]}},{not:{test:{living:{who:"target"}}}},
+  {all:{items:[{living:{who:"target"}},{not:{test:{injured:{who:"target"}}}}]}},
+  {any:{items:[{isActor:{who:"target"}},{isTarget:{who:"owner"}}]}}];
+const programs=[...basic];
+for(const a of basic)for(const b of basic){
+  programs.push({seq:{first:a,rest:b}},{batch:{items:[a,"skip",b]}},{ask:{yes:a,no:b}});
+  for(const test of predicates)programs.push({branch:{test,yes:a,no:b}});
+}
+for(const body of [...programs]){
+  programs.push({repeat:{count:0,body}},{repeat:{count:2,body}},
+    {forSeats:{seats:[0,2,4],body}},{forSeats:{seats:[],body}});
+}
+programs.push({forSeats:{seats:[0,1],body:{batch:{items:[draw("target"),
+  {forSeats:{seats:[3,4],body:{branch:{test:{living:{who:"target"}},yes:draw("target"),no:"skip"}}}},
+  health("target")]}}}});
+for(const source of programs)add({domain:"compile",source},()=>compileProgram(source));
+
+const key={owner:1,id:950001},title="原子契约";
+for(const alive of [false,true])for(const extra of [false,true])
+  for(const target of [null,2,99])for(const judgement of [false,true])
+    for(const processing of [[],[1]]){
+      const people=Array.from({length:3},()=>({alive,hp:alive?3:0,cap:4,hand:2,
+        general:"",equipment:[],linked:false,faceDown:false}));
+      const view={people,anchor:2,turn:1,extra,marks:[],stopped:false,stock:5,processing,extras:[]};
+      const event={point:judgement?"判定牌生效后":"prepare",actor:0,target,name:"",family:"",amount:1,card:1};
+      const operations=["announce",{mark:{n:key.id}},{signal:{name:"嵌套"}}];
+      for(const who of ["owner","actor","target","current",{seat:{index:0}},{seat:{index:2}},{seat:{index:99}}]){
+        operations.push({draw:{who,n:2}},{heal:{who,n:1}},{loseHp:{who,n:1}},
+          {loseMaxHp:{who,n:1}},{extraTurn:{who}},{takeJudgement:{who}});
+        for(const element of ["normal","fire","thunder"])operations.push({damage:{who,n:2,element}});
+      }
+      for(const operation of operations)add({domain:"lower",view,event,key,title,operation},
+        ()=>lowerOperation(view,event,key,operation,title));
+    }
+
+let routingMoves=0;
+for(const seed of [0,17,93]){
+  let state=createGame(identity(5),seed);
+  for(let step=0;step<100&&state.prompt;step++){
+    const before=state,action=chooseBotAction(perspective(before,before.prompt.actor));
+    state=act(before,action);
+    const initial=Array.from(locations(before)),moves=state.transfers,seats=state.players.length;
+    checkTransfers(before,state);
+    record({domain:"routing",state:initial,moves,seats},{accepted:true,value:Array.from(locations(state))});
+    routingMoves+=moves.length;
+    if(moves.length){
+      const changed=[{...moves[0],src:99},...moves.slice(1)];
+      assert.throws(()=>checkTransfers(before,{...state,transfers:changed}),undefined,"Wrong source accepted");
+      record({domain:"routing",state:initial,moves:changed,seats},{accepted:false});
+      const duplicate=[moves[0],...moves];
+      assert.throws(()=>checkTransfers(before,{...state,transfers:duplicate}),undefined,"Duplicate receipt accepted");
+      record({domain:"routing",state:initial,moves:duplicate,seats},{accepted:false});
+    }
+  }
+}
+assert.ok(routingMoves>0,"No physical transfer was exercised");
+
+const scenario={...identity(5),rulePack:definePack([{
+  id:950001,title:"契约回复",point:"prepare",bindTo:"actor",
+  body:{ask:{yes:draw("owner"),no:"skip"}},
+}])};
+let match=newMatch(scenario,0);
+for(let i=0;i<100&&match.state.prompt?.title!=="契约回复";i++)
+  match=submit(match,legalActions(match.state)[0]);
+assert.equal(match.state.prompt?.title,"契约回复");
+const serial=match.state.revision,owner=match.state.prompt.actor;
+for(const stamp of [serial-1,serial,serial+1])for(let seat=0;seat<5;seat++)
+  for(const accept of [false,true]){
+    const before=encode(match),input={actor:seat,at:stamp,type:"choose",index:accept?0:1};
+    const request={domain:"reply",serial,owner,reply:{serial:stamp,seat,accept}};
+    const result=trySubmit(match,input);
+    assert.equal(encode(match),before,"A command mutated its input match");
+    if(!result.accepted){
+      assert.equal(result.match,match,"Rejected input replaced its match");
+      record(request,{accepted:false});
+    }else{
+      assert.equal(result.match.state.revision,serial+1);
+      const recovered=restore(scenario,encode(result.match));
+      assert.deepEqual(recovered.state,result.match.state);
+      assert.equal(trySubmit(result.match,input).accepted,false,"Duplicate reply accepted");
+      record(request,{accepted:true,value:{serial:result.match.state.revision,answer:accept}});
+    }
+  }
+
+const build=spawnSync(lake,["build","OpenSha.Unified","OpenSha.UnifiedLowering","OpenSha.Intent"],{
+  cwd:formal,encoding:"utf8",windowsHide:true,timeout:120_000,
+});
+if(build.error)throw build.error;
+assert.equal(build.status,0,(build.stdout??"")+(build.stderr??""));
+const contracts=[...new Set(atomicCapabilities.flatMap(row=>row.contracts))].sort();
+assert.ok(contracts.every(name=>/^OpenSha\.[A-Za-z0-9_.]+$/.test(name)),"Invalid contract identifier");
+const auditPath=resolve(work,"RegistryAudit.lean");
+writeFileSync(auditPath,["import OpenSha","import OpenSha.Unified","import OpenSha.UnifiedLowering",
+  "import Lean","open Lean","run_cmd do","  let env ← getEnv","  let mut audited := 0",
+  "  let required : Array Name := #["+contracts.map(name=>"`"+name).join(",")+"]",
+  "  for name in required do",
+  "    match env.find? name with",
+  "    | some info => unless info.isTheorem do throwError \"Contract is not a theorem: {name}\"",
+  "    | none => throwError \"Missing contract: {name}\"",
+  "  for (name, info) in env.constants do",
+  "    if ((`OpenSha.Unified).isPrefixOf name || (`OpenSha.UnifiedLowering).isPrefixOf name || required.contains name) && info.isTheorem then",
+  "      let axioms ← collectAxioms name","      for ax in axioms do",
+  "        unless #[`propext, `Classical.choice, `Quot.sound].contains ax do",
+  "          throwError \"Untrusted axiom {ax} in {name}\"",
+  "      audited := audited + 1","  logInfo m!\"Audited {audited} theorem declarations.\"",
+  ...contracts.flatMap(name=>["#check "+name,"#print axioms "+name]),
+  "#print axioms OpenSha.Unified.join_semantics",
+  "#print axioms OpenSha.Unified.sequence_semantics",
+  "#print axioms OpenSha.Unified.repeat_semantics",
+  "#print axioms OpenSha.UnifiedLowering.no_recursive_extra_turn",""].join("\n"));
+const strictLean=["env","lean","-DautoImplicit=false","-DwarningAsError=true"];
+const audited=spawnSync(lake,[...strictLean,auditPath],{cwd:formal,encoding:"utf8",windowsHide:true,timeout:120_000});
+if(audited.error)throw audited.error;
+writeFileSync(resolve(work,"axioms.log"),(audited.stdout??"")+(audited.stderr??""));
+assert.equal(audited.status,0,(audited.stdout??"")+(audited.stderr??""));
+assert.match(audited.stdout,/Audited [1-9][0-9]* theorem declarations\./);
+const input=rows.map(row=>JSON.stringify(row)).join("\n")+"\n";
+const result=spawnSync(lake,[...strictLean,"--run","UnifiedChecks.lean"],{
+  cwd:formal,input,encoding:"utf8",windowsHide:true,maxBuffer:64*1024*1024,timeout:120_000,
+});
+if(result.error)throw Error(result.error.message+"\n"+(result.stdout??"")+(result.stderr??""));
+assert.equal(result.status,0,(result.stdout??"")+(result.stderr??""));
+const replies=result.stdout.trim().split(/\r?\n/).map(line=>JSON.parse(line));
+assert.equal(replies.length,rows.length,"Reference produced an incomplete response stream");
+for(let i=0;i<rows.length;i++){
+  const actual=replies[i];
+  assert.ok(!("error" in actual),"Lean decoder failed at "+i+": "+JSON.stringify({input:rows[i],actual}));
+  assert.deepEqual(actual,expected[i],"Lean/host disagreement at "+i+": "+JSON.stringify(rows[i]));
+}
+const report={schemaVersion:1,counts,total:rows.length,routingMoves,contracts,
+  claim:"Finite differential observations; not a proof of all TypeScript executions.",
+  paths:["engine/health.ts","engine/usage.ts","engine/ledger.ts","engine/match.ts","engine/skill-dsl/compiler.ts","engine/atomic/lower.ts",
+    "engine/ruleset/core.ts","engine/ruleset/permissions.ts","engine/intent.ts"]};
+writeFileSync(resolve(work,"differential.json"),JSON.stringify(report,null,2)+"\n");
+console.log("Matched "+rows.length+" independent Lean/host observations: "+JSON.stringify(counts));
+console.log("Checked "+routingMoves+" physical transfers and actual reply rollback/cold recovery.");

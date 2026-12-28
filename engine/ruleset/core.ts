@@ -169,6 +169,25 @@ export function modify(book:Library,v:View,e:Signal,lo:number,hi:number) {
   return {keys,result:rule("clamp",lo,hi,(base ?? e.amount)+add)};
 }
 
+/** A quota has a real unbounded case. Additions and floors cannot turn
+ * that case into a finite sentinel; a setter, ceiling or fixed bound can.
+ * Every cut uses the existing priority order and preserves earlier cuts. */
+export function quota(book:Library,v:View,e:Signal,unlimited:boolean) {
+  const keys=agenda(book,v,e,[],true),ids=indexOf(book).ids;
+  let base:number|undefined,add=0,lo=0,hi=65535,upper=false;
+  for(const key of keys){
+    const edit=ids.get(key.id)!.replace!;
+    if("set" in edit)base??=edit.set.n;
+    else if("add" in edit)add+=edit.add.n;
+    else if("floor" in edit)lo=rule("clamp",lo,hi,edit.floor.n);
+    else if("ceiling" in edit){hi=rule("clamp",lo,hi,edit.ceiling.n);upper=true;}
+    else {lo=hi=rule("clamp",lo,hi,edit.fix.n);upper=true;}
+  }
+  const result:number|null=unlimited && base===undefined ? upper?hi:null :
+    rule("clamp",lo,hi,(base??e.amount)+add);
+  return {keys,result};
+}
+
 export function queryEvent(point:Query,actor:number,target:number|null,amount:number):Signal {
   return {point,actor,target,name:"",family:"",amount,card:null};
 }

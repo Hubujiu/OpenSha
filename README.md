@@ -58,6 +58,9 @@ nsh run App.tsx
 
 ## 开发与验证
 
+统一原子能力、技能 DSL 和形式化对应的实现范围见 [P0–P8 状态](docs/unified/README.md)。
+其中明确区分已运行的能力、旧原生技能迁移缺口、有限模型/差分证据与全量材料库状态。
+
 开发验证使用 Node.js 24、NSH 0.9.0 和 Lean 4.19.0，安装说明见 [docs/ci.md](docs/ci.md)。
 
 ```powershell

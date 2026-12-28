@@ -1,0 +1,209 @@
+import {createHash} from 'node:crypto';
+
+export const excludedPacks = new Set([
+  '废案武将', '废将', 'NPC武将', '守卫剑阁（英魂）', '守卫剑阁（器械）',
+  '驱鬼逐邪', '守卫剑阁2026（魏）', '守卫剑阁2026（蜀）', '缘包',
+  '武将试炼专属', '摸金模式专属',
+]);
+
+export const capabilityPatterns = [
+  ['card.draw', /摸.{0,16}张牌|摸牌/],
+  ['card.move', /获得.{0,30}牌|交给|交予|移动.{0,20}牌|交换.{0,15}牌|置于/],
+  ['card.discard', /弃置|弃牌/],
+  ['card.viewAs', /当作|视为.{0,30}(使用|打出)/],
+  ['card.use', /使用.{0,40}(牌|杀|闪|桃|酒)/],
+  ['card.respond', /打出|响应/],
+  ['card.reveal', /展示|亮出|明置/],
+  ['card.inspect', /观看|查看/],
+  ['card.deckOrder', /牌堆顶|牌堆底|顺序|排序/],
+  ['card.search', /牌堆.{0,30}(获得|寻找)|获得牌堆|检索/],
+  ['health.damage', /伤害/],
+  ['health.lose', /失去.{0,12}体力/],
+  ['health.recover', /回复.{0,12}体力|恢复.{0,12}体力/],
+  ['health.max', /体力上限/],
+  ['mark.write', /标记|移去.{0,10}[“「]|获得.{0,10}[“「]/],
+  ['skill.acquire', /获得.{0,40}(技能|技)|获得[“「]/],
+  ['skill.disable', /失去.{0,40}技能|技能失效|非锁定技.{0,10}无效/],
+  ['rule.modify', /不能|不计入|无距离限制|无次数限制|无视/],
+  ['usage.limit', /限.{0,5}次|限定技|次数/],
+  ['phase.control', /跳过|执行.{0,12}阶段|阶段结束|结束此阶段/],
+  ['turn.extra', /额外.{0,12}回合|额外.{0,12}阶段/],
+  ['event.cancel', /无效|防止.{0,12}伤害|取消/],
+  ['event.replace', /改为|转移.{0,12}伤害/],
+  ['choice.request', /选择|可以|令一名|指定/],
+  ['choice.simultaneous', /同时.{0,12}(选择|展示)|议事|谋弈/],
+  ['response.delegate', /其他.{0,15}角色.{0,20}打出|依次.{0,15}打出/],
+  ['judgement.resolve', /判定/],
+  ['judgement.replace', /判定牌.{0,12}(替换|代替)|代替.{0,12}判定牌|改判/],
+  ['contest.pindian', /拼点/],
+  ['status.chain', /横置|重置|连环/],
+  ['status.turnOver', /翻面|翻至正面|翻至背面/],
+  ['relation.distance', /距离|攻击范围/],
+  ['relation.seat', /座次|交换位置|座位/],
+  ['character.transform', /替换.{0,15}武将|变更武将|变身/],
+  ['mission.state', /使命技|使命成功|使命失败|觉醒技/],
+  ['history.query', /本回合.{0,30}(过|第一次)|记录|本轮.{0,20}过|上个回合/],
+  ['equipment.slot', /装备栏|装备区.{0,8}废除|废除.{0,8}装备区/],
+  ['faction.change', /势力.{0,8}(改为|变更)|改变势力|变更势力/],
+];
+
+export function splitTopLevel(text, separator = '|') {
+  const parts = [];
+  let start = 0;
+  let braces = 0;
+  let links = 0;
+  for (let i = 0; i < text.length; i++) {
+    if (text.startsWith('{{', i)) { braces++; i++; }
+    else if (text.startsWith('}}', i)) { braces--; i++; }
+    else if (text.startsWith('[[', i)) { links++; i++; }
+    else if (text.startsWith(']]', i)) { links--; i++; }
+    else if (text[i] === separator && braces === 0 && links === 0) {
+      parts.push(text.slice(start, i));
+      start = i + 1;
+    }
+    if (braces < 0 || links < 0) throw new Error('Unbalanced wiki markup');
+  }
+  if (braces || links) throw new Error('Unclosed wiki markup');
+  parts.push(text.slice(start));
+  return parts;
+}
+
+export function templates(text) {
+  const clean = text.replace(/<!--[\s\S]*?-->/g, '');
+  const stack = [];
+  const result = [];
+  for (let i = 0; i < clean.length - 1; i++) {
+    if (clean.startsWith('{{', i)) { stack.push(i); i++; }
+    else if (clean.startsWith('}}', i)) {
+      const start = stack.pop();
+      if (start === undefined) throw new Error('Unbalanced wiki template');
+      const fields = splitTopLevel(clean.slice(start + 2, i));
+      const name = fields.shift().trim().replace(/^Template:|^模板:/i, '');
+      const args = Object.create(null);
+      for (const field of fields) {
+        const at = field.indexOf('=');
+        if (at >= 0) {
+          const key = field.slice(0, at).trim();
+          if (Object.hasOwn(args, key)) throw new Error(`Duplicate wiki field: ${key}`);
+          args[key] = field.slice(at + 1).trim();
+        }
+      }
+      result.push({name, args});
+      i++;
+    }
+  }
+  if (stack.length) throw new Error('Unclosed wiki template');
+  return result;
+}
+
+export function plain(value = '') {
+  let text = value.replace(/<!--[\s\S]*?-->/g, '').replace(/<br\s*\/?\s*>/gi, ' ');
+  text = text.replace(/\[\[(?:File|Image|文件|图像):[^\]]*\]\]/gi, '');
+  text = text.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, title, label) => label ?? title);
+  for (let i = 0; i < 12 && /\{\{[^{}]+\}\}/.test(text); i++) {
+    text = text.replace(/\{\{([^{}]+)\}\}/g, (_, body) => body.split('|').at(-1));
+  }
+  return text.replace(/<[^>]*>/g, '').replace(/'{2,}/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+export function list(value = '') {
+  return [...new Set(plain(value).split(/[,，、;]/).map(item => item.trim()).filter(Boolean))];
+}
+
+export function sourceFor(page) {
+  const revision = page.revisions?.[0];
+  if (!Number.isInteger(page.pageid) || page.pageid < 1 || !Number.isInteger(revision?.revid)) {
+    throw new Error(`Missing revision identity: ${page.title}`);
+  }
+  return {
+    site: 'biligame-msgs', pageId: page.pageid, title: page.title,
+    revisionId: revision.revid, revisionTimestamp: revision.timestamp,
+    url: `https://wiki.biligame.com/msgs/${encodeURIComponent(page.title).replaceAll('%2F', '/')}`,
+    revisionUrl: `https://wiki.biligame.com/msgs/index.php?oldid=${revision.revid}`,
+  };
+}
+
+export function wikiText(page) {
+  const revision = page.revisions?.[0];
+  const text = revision?.slots?.main?.['*'] ?? revision?.['*'];
+  if (typeof text !== 'string') throw new Error(`Missing source text: ${page.title}`);
+  return text;
+}
+
+export function parseGeneral(page) {
+  const candidates = templates(wikiText(page)).filter(item => item.name === '武将');
+  if (candidates.length !== 1) throw new Error(`Expected one 武将 template: ${page.title}`);
+  const args = candidates[0].args;
+  const packs = list(args['武将包']);
+  const nationalPacks = list(args['国战包']);
+  const categories = (page.categories ?? []).map(item => item.title.replace(/^分类:|^Category:/, ''));
+  const excluded = packs.filter(pack => excludedPacks.has(pack));
+  const excludedCategories = categories.filter(value => /^(废案武将|废将|NPC武将|活动场NPC|特殊关卡NPC)$/.test(value));
+  const issues = [];
+  if (!args['武将名']) issues.push('missing-general-name');
+  if (!packs.length && !nationalPacks.length) issues.push('missing-package');
+  return {
+    id: `biligame-msgs:general:${page.pageid}`,
+    name: plain(args['武将名']) || page.title,
+    packs, nationalPacks, factions: list(args['势力']), modes: list(args['出现模式']),
+    source: sourceFor(page),
+    inclusion: excluded.length || excludedCategories.length ? 'excluded' : issues.length ? 'unresolved' : 'included',
+    exclusionReasons: [...excluded, ...excludedCategories], issues,
+  };
+}
+
+export function mechanismRequirements(description, types = []) {
+  const text = plain(description);
+  const searchable = [...types, text].join(' ');
+  return {
+    capabilityTags: capabilityPatterns.filter(([, pattern]) => pattern.test(searchable)).map(([tag]) => tag),
+    eventHints: [...new Set((text.match(/游戏开始时|准备阶段|判定阶段|摸牌阶段|出牌阶段|弃牌阶段|结束阶段|回合开始|回合结束|受到伤害后|造成伤害后|进入濒死|死亡时/g) ?? []))],
+    detection: 'lexical-candidates-v1', reviewStatus: 'unreviewed',
+  };
+}
+
+export function parseSkills(page, generals) {
+  const candidates = templates(wikiText(page)).filter(item => item.name === '技能/武将');
+  if (!candidates.length) throw new Error(`Missing 技能/武将 template: ${page.title}`);
+  const result = [];
+  for (const {args} of candidates) {
+    const owners = list(args['所属武将']);
+    const versions = [...new Set([
+      ...list(args['技能版本']),
+      ...Object.keys(args).filter(key => key.endsWith('技能描述')).map(key => key.slice(0, -4)),
+    ])];
+    if (!owners.length || !args['技能名'] || !versions.length) throw new Error(`Incomplete skill identity: ${page.title}`);
+    for (const owner of owners) {
+      const general = generals.get(owner);
+      if (!general) throw new Error(`Unknown skill owner ${owner}: ${page.title}`);
+      if (general.inclusion === 'excluded') continue;
+      if (general.inclusion !== 'included') throw new Error(`Unresolved skill owner ${owner}: ${page.title}`);
+      for (const version of versions) {
+        const description = args[`${version}技能描述`];
+        if (!description?.trim()) throw new Error(`Missing ${version} description: ${page.title}`);
+        const types = list(args[`${version}技能类型`]);
+        const requirements = mechanismRequirements(description, types);
+        result.push({
+          id: `biligame-msgs:skill:${page.pageid}:${general.source.pageId}:${encodeURIComponent(version)}`,
+          name: plain(args['技能名']), generalId: general.id, generalName: general.name,
+          version, ordinal: plain(args['技能序号']), derived: ['1', '是', 'true'].includes(plain(args['是衍生技']).toLowerCase()), types,
+          packs: general.packs, nationalPacks: general.nationalPacks,
+          source: sourceFor(page), generalSource: general.source,
+          ruleFingerprint: createHash('sha256').update(plain(description)).digest('hex'),
+          requirements, admission: 'material-only',
+        });
+      }
+    }
+  }
+  return result;
+}
+
+export function uniqueRecords(records) {
+  const byId = new Map();
+  for (const record of records) {
+    const existing = byId.get(record.id);
+    if (existing && JSON.stringify(existing) !== JSON.stringify(record)) throw new Error(`Conflicting duplicate: ${record.id}`);
+    byId.set(record.id, record);
+  }
+  return [...byId.values()].sort((a, b) => a.id.localeCompare(b.id, 'en'));
+}

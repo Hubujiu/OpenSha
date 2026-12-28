@@ -1,0 +1,70 @@
+# 武将技能材料库
+
+## 当前实测状态
+
+2026-12-28 核对了用户指定的 [武将图鉴](https://wiki.biligame.com/msgs/武将图鉴) 与 [技能图鉴](https://wiki.biligame.com/msgs/技能图鉴)。武将图鉴显示 770 个武将页面，技能图鉴显示 1769 个技能页面；经典、界限、国战、1V1 筛选相互重叠，不能相加。图鉴是动态查询页，初始 HTML 中的“结果 0 个”不代表没有武将。
+
+全量 API 获取**未完成**。研究时可读取图鉴修订 43539、第一页武将分类清单和少量武将页；正式导入执行在首个索引请求即遇到站点 HTTP 567 访问保护，因此立即停止。`content/skill-materials/manifest.json` 保存实际失败，状态为 `incomplete`，已正式导入武将和技能均为 0。先前临时研究结果没有伪装成完整快照。程序不会通过重试访问保护、替换来源或者忽略失败来制造成功结果。
+
+`source-scope.json` 是已观察到的分类范围，`curated-examples.json` 是五组独立的机制摘要，均有精确技能来源修订。它们用于解释需求，不计入全量导入数。它们也没有获得游戏运行时准入。下一次在来源可访问的环境运行导入器，或者提供合法获取的 MediaWiki 导出档案，才能形成完整快照。
+
+## 覆盖范围与身份
+
+入口使用 `分类:武将`、`分类:技能` 的 MediaWiki 分页接口，不使用默认“经典”筛选，也不依赖技能图鉴每张表最多 1000 条的展示上限。每个分类必须耗尽 continuation，再核对去重后的页面数与 categoryinfo 计数。武将页和技能页均按批获取其真实 pageid、revision id、修订时间、归属与版本。
+
+技能身份由技能页面 ID、所属武将页面 ID、技能版本共同构成。一个名字可以在多个武将上具有不同规则，一个武将页也可以同时存在经典、国战、1V1、觉醒、使命等形式。解析器保留所有显式版本和描述字段；缺失任何声明版本的描述会报告失败。
+
+根据图鉴修订 43539，排除以下武将包：
+
+| 分类 | 精确武将包 |
+| --- | --- |
+| 废案武将 | 废案武将 |
+| 活动场 NPC | 守卫剑阁（英魂）、守卫剑阁（器械）、驱鬼逐邪、守卫剑阁2026（魏）、守卫剑阁2026（蜀） |
+| 特殊关卡 NPC | 缘包、武将试炼专属、摸金模式专属 |
+
+保留其他分类，包括标准/神话、界限、将成名、界将成名、SP、袖里乾坤、将星独具、兵势、龙血玄黄、谋攻、始计、限时、国战和 1V1。`限时武将-缘包` 是保留项，不能因为包含“缘包”二字就被排除。缺少包归属的页面标记 `unresolved`，不能静默归入可用武将。新增 NPC 包需要重新核对图鉴并更新精确排除表。
+
+## 数据与语义边界
+
+`generals.json` 保存武将身份、分类和来源。`skills.json` 保存每个技能版本的身份、类型、来源修订、规则指纹与能力需求候选。`manifest.json` 保存抓取数量、解析数量、未解决项、来源状态以及两个数据文件的字节数和 SHA-256，用于检测不一致快照。
+
+需求标签通过规则文字中的词法线索提取，供检索和人工语义建模使用。它们不能当作技能编译器，也不能证明完整覆盖。例如“防止伤害”会同时提示伤害和事件取消需求；“获得技能”与“获得牌”必须在后续建模时区分。未知条件、事件次序、数量公式、实体区域、窗口归属都必须由真正的 DSL 明确表达并接受其准入检查。
+
+材料条目始终有 `admission: material-only` 与 `reviewStatus: unreviewed`。获取完整的来源快照，只能把 `status` 变为 `complete`，不会改变这两个语义字段。材料库不得直接注册到游戏引擎。
+
+| 需求层面 | 候选标签 |
+| --- | --- |
+| 卡牌流转与视图 | card.draw、move、discard、viewAs、use、respond、reveal、inspect、deckOrder、search |
+| 生命值与标记 | health.damage、lose、recover、max；mark.write |
+| 技能和规则 | skill.acquire、disable；rule.modify；usage.limit |
+| 时序和事件 | phase.control；turn.extra；event.cancel、replace；history.query |
+| 交互和响应 | choice.request、simultaneous；response.delegate |
+| 判定和对抗 | judgement.resolve、replace；contest.pindian |
+| 状态和身份 | status.chain、turnOver；relation.distance、seat；character.transform；mission.state；equipment.slot；faction.change |
+
+本仓库不分发第三方描述原文、台词、人物故事、插画或音频。网络响应只在内存中解析；最终材料保留机制标签、规则指纹和可回溯的来源链接。五组示例使用独立摘要并明确保留尚待裁定的语义问题。
+
+## 执行与验证
+
+需要支持标准 `fetch` 的 Node 运行时，无额外 npm 依赖。
+
+```sh
+node tools/skill-materials/import.mjs
+node tools/skill-materials/verify.mjs
+node tools/skill-materials/verify.mjs --require-complete
+node --test tools/skill-materials/index.test.mjs
+```
+
+导入器串行请求，间隔至少 1250 ms；每批最多 50 个页面。网络超时、MediaWiki 错误、分页异常、同名冲突、页面归属缺失、描述缺失都会进入失败路径。HTTP 401、403、567 不重试；临时的 429/5xx 有有限重试。未完成返回退出码 2，异常返回 1。已有完整快照时，失败只写 `last-attempt.json`，保留原完整数据。
+
+普通 `verify.mjs` 检查快照内部一致性，并明确输出实际来源状态；`--require-complete` 额外要求全量来源获取完成，因此当前快照在此模式下应当失败。这样既能验证工具自身，也不会把来源不可访问假装为完成。PR 中必须分别报告这两类结果。
+
+从可追溯档案离线重建：
+
+```sh
+node tools/skill-materials/import.mjs --from-archive /path/to/authorized-export.json --output /path/to/new-snapshot
+```
+
+档案对象由 `generalPages`、`skillPages`、`inventories`、`failures`、`indexSource`、`fetchedAt` 组成。页面结构保留 MediaWiki `query.pages` 返回的 pageid、title、revisions/slots/main；每个 inventory 包含 category、expected、enumerated、complete 和分页枚举得到的 members。`collect()` 返回这个结构，但程序默认不持久化含第三方原文的响应。导入器核对库存数量与实际页数，调用方声明 `complete` 不能弥补缺页。
+
+测试覆盖嵌套模板和链接分隔、同名技能跨版本身份、精确 NPC 排除、缺版本拒绝、来源分页去重、访问保护立即停止、缺页不能通过完成检查、失败不能覆盖旧完整快照。测试中使用自造规则，避免依赖实时站点或重分发原始条文。
