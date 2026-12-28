@@ -184,6 +184,11 @@ export function project(g: Game) {
     rongBranch:g.rongResult?.branch??"",rongTarget:g.rongResult?.target??0,
     atlasRank:g.atlasRank??0,atlasWine:g.turn.atlasWine??0,borrowUse:q?.kind==="borrow",
     book:g.rules.rules, ruleMarks:g.ruleMarks, journal:g.journal,
+    ...(g.xj || g.draft && people.some(p=>p.general==="msgs-2584-classic")?{xj:{
+      boming:g.xj?.bm?.stage==="use" && q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.card!):[],
+      ejian:g.xj?.ejian?[g.rng,...g.xj.ejian.targets]:[],
+      marks:g.players.map((_,i)=>g.xj?.marks?.[i]??[])
+    }}:{}),
     revision:g.revision, turn:g.turn.number, phase:phases.indexOf(g.turn.phase), owner:g.turn.seat,
     first:g.first, result, prompt:q ? promptCode[q.kind] : 0, actor:q?.actor ?? 0, count,
     aidedTarget:q?.kind==="assist" && q.request.kind==="lordAttack"?q.request.target:0,
@@ -411,6 +416,39 @@ function checkTransfers(before: Frame, next: Frame, c: Command) {
   const stock = [...(deal ? initial : before.draw)], waste = [...before.discard];
   let sweeping = false;
   const board = locations(before);
+  const x=before.xj,first=next.transfers[0];
+  for(const s of [before,next]){
+    const v=s.xj;
+    requireRule(!!v===s.people.some(p=>p.general==="msgs-2584-classic"),"Xu Jing scope");
+    if(!v)continue;
+    requireRule(s.people.length===5 && v.marks.length===5 &&
+      v.marks.every((ids,i)=>ids.every(id=>catalog[id]?.[2]===0&&s.people[i].hand.includes(id))),"Xu Jing marks");
+    if(v.boming.length || v.ejian.length){
+      const p=s.people[s.actor],targets=v.ejian.slice(1);
+      requireRule(s.prompt===2 && p?.general==="msgs-2584-classic" && p.life===0 &&
+        v.boming.every(id=>p.hand.includes(id)) && (!v.ejian.length?s.count===v.boming.length+1:
+          !v.boming.length && targets.length>0 && s.count===v.ejian.length && unique(targets) &&
+          natural(v.ejian[0]) && v.ejian[0]<4294967296 && targets.every(i=>s.people[i]?.life===0)),"Xu Jing menu");
+    }
+  }
+  if(x?.boming.length)requireRule(c.kind===0 && (c.choice===x.boming.length ||
+    first?.id===x.boming[c.choice] && first.src===hand(c.actor) && first.dst===table),"Boming material");
+  let extract=false;
+  if(x?.ejian.length){
+    const [rng,...targets]=x.ejian,pool=[...stock,...waste].filter(i=>catalog[i][2]===0);
+    requireRule(c.kind===0 && pool.length>0,"Ejian prompt");
+    if(c.choice!==targets.length){
+      const roll=(Math.imul(1664525,rng)+1013904223)>>>0;
+      requireRule(first?.id===pool[Math.floor(roll*pool.length/4294967296)] &&
+        first.dst===hand(targets[c.choice]) && (first.src===deck || first.src===trash) && !first.bottom,"Ejian grant");
+      extract=true;
+    }
+  }
+  if(next.xj)for(const [i,ids] of next.xj.marks.entries()){
+    const old=x?.marks[i]??[],added=extract && first.dst===hand(i)?[first.id]:[];
+    requireRule(sameList(ids,[...old,...added].filter(id=>
+      !next.transfers.some(m=>m.id===id && m.src===hand(i)))),"Ejian mark exit");
+  }
   for(const f of next.flags)if(f.startsWith("supplyB/")){
     const [,a,i]=f.split("/"),id=Number(i),actor=Number(a);
     requireRule(natural(actor) && natural(id) && f==="supplyB/"+actor+"/"+id && before.people[actor]?.general==="msgs-2731-classic" && next.discard.includes(id) &&
@@ -420,7 +458,9 @@ function checkTransfers(before: Frame, next: Frame, c: Command) {
   }
   const claims=next.transfers.filter(m=>m.src===trash && category(m.dst)===3);
   const supply=supplyUse(before,c,next.transfers);
-  if(claims.length && supply){
+  if(extract){
+    requireRule(claims.length===+(first.src===trash),"Ejian extra recovery");
+  }else if(claims.length && supply){
     requireRule(claims.length===1,"extra supply payment hop");
   }else if(claims.length && before.qing.card){
     requireRule(claims.length===1 && before.qing.eligible && before.people[before.actor]?.general==="msgs-13676-classic" &&
@@ -449,7 +489,12 @@ function checkTransfers(before: Frame, next: Frame, c: Command) {
         m.dst < 3+4*n && (recovery || rule("path",category(m.src),category(m.dst)))),
       "move " + m.id + " from " + m.src + " to " + m.dst);
     requireRule(!m.bottom || m.src === table && m.dst === deck,"return to deck bottom");
-    if (m.src === trash) {
+    if(extract){
+      const pile=m.src===deck?stock:waste,index=pile.indexOf(m.id);
+      requireRule(index>=0,"Ejian pool");
+      pile.splice(index,1);
+      extract=false;
+    }else if (m.src === trash) {
       const index = waste.indexOf(m.id);
       if(recovery){
         requireRule(!sweeping && index>=0,"response unavailable");
@@ -686,7 +731,8 @@ export function certify(before: Frame, next: Frame, c: Command) {
   if(usingReturn)requireRule(before.phase===5 && before.owner===before.actor &&
     next.transfers.some(m=>m.id===returned && m.src===hand(before.owner) && m.dst===2),"return payment");
   let debits:number[] = [];
-  if(usingReturn && catalog[returned][6]===3)debits=[0];
+  if(c.kind===0 && before.xj && catalog[before.xj.boming[c.choice]]?.[0]==="酒")debits=[0];
+  else if(usingReturn && catalog[returned][6]===3)debits=[0];
   else if (c.kind === 2 && k === 3 && !(before.usage.drank && atlasMultiple(before,before.people[c.actor],c.costs))) debits = [0];
   else if (c.kind === 2 && k === 1 || c.kind === 6 && before.slashReply === 1)
     debits = [extended(before,c) ? 2 : 1];

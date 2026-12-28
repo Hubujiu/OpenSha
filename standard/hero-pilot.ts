@@ -1,3 +1,4 @@
+import {xjHero} from "../engine/abilities/xj-binding.ts";
 import {jieDaiHero,jieDaiRide,jieDaiAmbush} from "../engine/abilities/h2-jie-dai-binding.ts";
 import {qianHero,shixiaSkill,zhenfuSkill} from "../engine/abilities/h2-qian-binding.ts";
 import {yangHero,jiebingSkill,hannanSkill} from "../engine/abilities/h2-yang-binding.ts";
@@ -50,7 +51,7 @@ import {haoHero,haoSkill} from "../engine/abilities/h4b-hao-binding.ts";
 import {xiaHero as mouXiaHero,shensu,zhengzi} from "../engine/abilities/h4b-xia-binding.ts";
 const h4Heroes=[...first,...batch2];
 import {renHero,renSkill} from "../engine/abilities/h4b-ren.ts";
-const appended=[{...mouCao,skills:mouCaoSkills},{...renHero,skills:[renSkill]},{...zhenHero,skills:[luoSkill,qingguoSkill]},{...chunHero,skills:[chunSkill]},{...haoHero,skills:[haoSkill]},{...mouXiaHero,skills:[shensu,zhengzi]},{...guoH4a,skills:[jingceSkill]},{...caoH4a,skills:[sidiSkill]},{...manH4a,skills:[junxingSkill,yuceSkill]},{...caoXiuHero,skills:[qianjuSkill,qingxiSkill]},{...louHero,skills:[sandSkill,jiyuSkill]},{...hanHero,skills:[shenduanSkill,yonglueSkill]},{...sunLiuHero,skills:[guizaoSkill,sunLiuJiyuSkill]},{...chenHero,skills:[dingpinSkill,faenSkill]},{...yangHero,skills:[jiebingSkill,hannanSkill]},{...qianHero,skills:[shixiaSkill,zhenfuSkill]},{...jieDaiHero,skills:[jieDaiRide,jieDaiAmbush]}] as const;
+const appended=[{...mouCao,skills:mouCaoSkills},{...renHero,skills:[renSkill]},{...zhenHero,skills:[luoSkill,qingguoSkill]},{...chunHero,skills:[chunSkill]},{...haoHero,skills:[haoSkill]},{...mouXiaHero,skills:[shensu,zhengzi]},{...guoH4a,skills:[jingceSkill]},{...caoH4a,skills:[sidiSkill]},{...manH4a,skills:[junxingSkill,yuceSkill]},{...caoXiuHero,skills:[qianjuSkill,qingxiSkill]},{...louHero,skills:[sandSkill,jiyuSkill]},{...hanHero,skills:[shenduanSkill,yonglueSkill]},{...sunLiuHero,skills:[guizaoSkill,sunLiuJiyuSkill]},{...chenHero,skills:[dingpinSkill,faenSkill]},{...yangHero,skills:[jiebingSkill,hannanSkill]},{...qianHero,skills:[shixiaSkill,zhenfuSkill]},{...jieDaiHero,skills:[jieDaiRide,jieDaiAmbush]},xjHero] as const;
 const h4Pilots=[...h4Heroes,...appended];
 export const pilotRegistry=heroRegistry([
   ...h109.map(({versionKey,name})=>({versionKey,name,version:"经典"})),

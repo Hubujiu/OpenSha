@@ -491,6 +491,7 @@ def debits (s : Frame) (c : Command) : List Nat :=
     [if unlim then 2 else 1]
   else if c.kind = 0 ∧ s.pilot.tag = "guoUse" ∧ c.choice+1 < s.count ∧
       s.pilot.returns.any (fun i => tag (Deck.face i) == 3) then [0]
+  else if c.kind = 0 ∧ s.prompt = 2 ∧ ((s.xj.bind fun x => x.boming[c.choice]?).map Deck.face) = some "酒" then [0]
   else if (c.kind = 0 ∧ c.choice ∈ s.followUps) ∨ (c.kind = 6 ∧ s.slashReply = 2) then [3]
   else []
 

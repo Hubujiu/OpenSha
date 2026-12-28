@@ -9,8 +9,8 @@ import {assertPilotRosterContract} from "./pilot-roster-contract.ts";
 test("classic Jie Ma Dai remains a separate 35820 version from the old 1541 scope",()=>{
  const key=jieDaiHero.versionKey,mode=pilotIdentity(5,key),old=pilotIdentity(5,"msgs-1541-classic");
  assertPilotRosterContract();
- expect(pilotRoster.at(-2)?.name).toBe("msgs-12848-classic");
- expect(pilotRoster.at(-1)?.name).toBe(key);
+ expect(pilotRoster[50]?.name).toBe("msgs-12848-classic");
+ expect(pilotRoster[51]?.name).toBe(key);
  expect(pilotRegistry.get(key)).toMatchObject({versionKey:key,name:"界马岱",version:"经典"});
  expect(pilotRegistry.get("msgs-1541-classic")).toMatchObject({name:"马岱"});
  expect(mode.identity?.generals.find(h=>h.versionKey===key)).toMatchObject({name:"界马岱",revision:35820,skills:[jieDaiRide.key,jieDaiAmbush.key]});

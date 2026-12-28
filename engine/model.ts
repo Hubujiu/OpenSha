@@ -354,6 +354,7 @@ export type GameEvent = EventData & { seq: number; turn: number };
 
 import type {XiaState,XiaHit} from "./abilities/h4b-xia-binding.ts";
 export interface Game {
+  xj?:import("./abilities/xj.ts").XJ;
   jieDai?:import('./abilities/msgs-1556.ts').DaiState;
   jieDaiPaid?:number;
   yangBorrowClosed?:number[];

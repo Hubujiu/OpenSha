@@ -149,6 +149,12 @@ instance : FromJson Transcript where
     let normalized ← normalizeQianWire normalized
     let normalized ← normalizeDaiWire normalized
     let initial : Frame ← fromJson? (← normalized.getObjVal? "initial")
+    if initial.pool.any (fun pool => pool.contains "msgs-2584-classic") then
+      let raw ← json.getObjVal? "initial"
+      if (← wireCount raw) != yangWireDefaults.length ||
+         (← qianWireCount raw) != qianWireDefaults.length ||
+         (← daiWireCount raw) != daiWireDefaults.length then
+        throw "invalid Xu Jing wire scope"
     let moves : List Entry ← fromJson? (← normalized.getObjVal? "moves")
     return ⟨initial,moves⟩
 

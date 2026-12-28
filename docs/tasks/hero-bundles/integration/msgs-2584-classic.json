@@ -1,0 +1,159 @@
+{
+  "versionKey": "msgs-2584-classic",
+  "source": "https://github.com/Hubujiu/OpenSha/blob/0b38110b424e7120df4b262db4a6329d79fb845f/docs/tasks/hero-bundles/deliveries/msgs-2584.json",
+  "deliverySha256": "d9c7e46e05c7fa834e3c3f82e3654336e90c5ff14453cd915138aa4a6e12795a",
+  "mode": "identity-pilot-1-5-msgs-2584-classic",
+  "skills": [
+    "sk-2689",
+    "sk-2690"
+  ],
+  "enabledByDefault": false,
+  "verification": {
+    "identity": "node tools/verify-xj.mjs",
+    "behavior": "nsh test tests/xj-boming.test.ts && nsh test tests/xj-ejian.test.ts",
+    "application": "nsh test XuJing.test.tsx",
+    "seeds": [
+      1,
+      2,
+      18
+    ],
+    "moves": 720,
+    "negative": [
+      "拒绝非当前席、重复、错支付和漏酒账，未摸足不可用牌",
+      "拒绝错目标、错来源、错标记及漏记失去体力"
+    ]
+  },
+  "pending": [
+    "independent review",
+    "ranked eligibility",
+    "portrait rights",
+    "licensed clips",
+    "live playback",
+    "platform",
+    "首次零交集、黑桃抽样权重、转手标记、多人同窗和嵌套目标待复核"
+  ],
+  "accepted": false,
+  "acceptance": {
+    "status": "开发中",
+    "displayName": "许靖",
+    "version": "经典",
+    "sourceFaction": "蜀",
+    "identityFaction": "蜀",
+    "sourceModes": [
+      "身份"
+    ],
+    "identity": "经典五人试点",
+    "ranked": "当前资格待核，关闭",
+    "report": ".nsh/ci/reports/hero-pilots/msgs-2584-classic.json",
+    "portrait": {
+      "permission": "未获授权",
+      "referenceSha256": null,
+      "assetSha256": null,
+      "layers": null,
+      "cardPlacement": null,
+      "visualComparison": null
+    },
+    "skills": {
+      "sk-2689": {
+        "name": "博名",
+        "revision": 43286,
+        "positive": "回合末展示，按连续实体交集摸牌，实付手牌使用",
+        "negative": "拒绝非当前席、重复、错支付和漏酒账，未摸足不可用牌",
+        "branches": [
+          "draw",
+          "reveal",
+          "use"
+        ],
+        "unobserved": []
+      },
+      "sk-2690": {
+        "name": "恶荐",
+        "revision": 43088,
+        "positive": "结算后从两堆取黑桃给实际目标，最后一张离手才失去体力并令许靖摸牌",
+        "negative": "拒绝错目标、错来源、错标记及漏记失去体力",
+        "branches": [
+          "grant",
+          "loss"
+        ],
+        "unobserved": []
+      }
+    },
+    "derivedSkills": "未登记，待独立复核",
+    "subtitles": [
+      {
+        "pointer": "/voice/0/subtitle",
+        "address": "hero/intro/-/base",
+        "take": 1,
+        "textSha256": "4541ef70acf4a713b738e5e113247afc4c2eac1a57d84725767a82081ca0417b",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/1/subtitle",
+        "address": "hero/death/-/base",
+        "take": 1,
+        "textSha256": "eac96fecde879a6269d35c5726cf02fc95874c62f8f0098242b2e41a754d0bf7",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/2/subtitle",
+        "address": "hero/win/-/base",
+        "take": 1,
+        "textSha256": "ac60034e66c84a3628ee1e307a7cadf0627300ae12c6d8103496cbb05282ae38",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/3/subtitle",
+        "address": "hero/loss/-/base",
+        "take": 1,
+        "textSha256": "cfb2235edb3139d524486ce2cb132e2d4f6a048d95c2507cfe4d9f9c354f072f",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/4/subtitle",
+        "address": "hero/draw/-/base",
+        "take": 1,
+        "textSha256": "362ec790801e308979ea8e550dc974c5731276cba1ac1e700e989556293aed1c",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/5/subtitle",
+        "address": "printed/skill/sk-2689/reveal",
+        "take": 1,
+        "textSha256": "dd7c649d64cef20d476fbf43a7b6b1830a762f1df9e725b50a080fb31ece3574",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/6/subtitle",
+        "address": "printed/skill/sk-2689/draw",
+        "take": 1,
+        "textSha256": "49707c8e215969a9b44108965c632894aad50a14665546746c872884a60a2252",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/7/subtitle",
+        "address": "printed/skill/sk-2689/use",
+        "take": 1,
+        "textSha256": "78ef6d4788929dfc6bef5072a414ee09cd994e359196b1e9a099e98ef98df9f3",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/8/subtitle",
+        "address": "printed/skill/sk-2690/grant",
+        "take": 1,
+        "textSha256": "1704212cd20e687991e680046ed49247cc9f0127430e0038a42d7ef9f055da61",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/9/subtitle",
+        "address": "printed/skill/sk-2690/loss",
+        "take": 1,
+        "textSha256": "fd082e70da52ea9964ffbf82f129bcf3f0b95e11e756c620eacf3421d9e7a9e8",
+        "review": "待审"
+      }
+    ],
+    "recordings": [],
+    "playback": "pending",
+    "reviewer": null
+  },
+  "revision": 36611
+}

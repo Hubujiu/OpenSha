@@ -403,6 +403,12 @@ structure Qing where
   eligible : Bool := false
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
+structure XuJing where
+  boming : List Nat
+  ejian : List Nat
+  marks : List (List Nat)
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
 structure Frame where
   revision : Nat
   turn : Nat
@@ -451,6 +457,7 @@ structure Frame where
   rongTarget : Nat
   pilot : Pilot
   qing : Qing := {}
+  xj : Option XuJing := none
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
 namespace Frame

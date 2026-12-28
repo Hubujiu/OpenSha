@@ -1,3 +1,6 @@
+import {bind as bindXj,hero as xjHero} from "./abilities/xj.ts";
+import {offerBoming,pickBoming} from "./abilities/xj-boming.ts";
+import {afterTrick,chooseEjian,checkLoss} from "./abilities/xj-ejian.ts";
 import {qianClose,offerQianShield} from "./abilities/h2-qian.ts";
 import {offerJieDai,resetJieDai} from "./abilities/h2-jie-dai.ts";
 import {phaseSunLiu,endDiscardSunLiu} from "./abilities/h4c-sun-liu.ts";
@@ -282,6 +285,7 @@ function advance(g: Game) {
     if(!g.prompt && g.stack.at(-1)?.kind==="afterDamage")damageLC(g);
     if(!g.prompt && g.stack.at(-1)?.kind==="phaseBody")phaseLC(g);
     if(g.prompt)break;
+    if(g.xj && (checkLoss(g) || offerBoming(g)))continue;
     const e = g.stack.pop();
     if (!e) throw new Error("Missing continuation");
     if (e.kind === "resume" || e.kind === "phase" || e.kind === "phaseBody" || e.kind === "judge" || e.kind === "next") {
@@ -289,7 +293,12 @@ function advance(g: Game) {
       if (g.result !== null) return;
     }
     switch (e.kind) {
-      case "start": begin(g, e.seat, e.extra); break;
+      case "start":
+        if(!g.turn.number && g.scenario.identity){
+          const p=g.players.find(p=>p.general?.versionKey===xjHero.versionKey);
+          if(p && !bindXj(g,p.seat))throw Error("Xu Jing binding");
+        }
+        begin(g, e.seat, e.extra); break;
       case "phase": enter(g, e.phase, e.checked); break;
       case "skip":
         g.turn.skipped.push(e.phase);
@@ -313,6 +322,7 @@ function advance(g: Game) {
       }
       case "extraTurn": tick(g,"enqueue",e.target); g.extraTurns.push(e.target); break;
       default: resolveEffect(g, e);
+        if(g.xj && e.kind==="time" && e.point==="使用结算结束后")afterTrick(g,e.use);
     }
   }
 }
@@ -351,6 +361,7 @@ function fork(g: Game): Game {
     ...(g.mouCreated?{mouCreated:[]}:{}),...(g.mouConsumed?{mouConsumed:[]}:{}),...(g.mouDamage?{mouDamage:[]}:{}),
     ...(g.haoReceipts?{haoReceipts:[]}:{}),
     ...(g.chenJournal?{chenJournal:[]}:{}),
+    ...(g.xj?{xj:{...g.xj}}:{}),
     ...(g.jieDai?{jieDai:{...g.jieDai,...(g.jieDai.pending?{pending:{...g.jieDai.pending}}:{}),...(g.jieDai.ban?{ban:{...g.jieDai.ban}}:{})}}:{}),
     ...(g.compareOutcome?{compareOutcome:undefined}:{}),
     ...(g.qianShieldReceipt?{qianShieldReceipt:undefined}:{}),
@@ -472,7 +483,11 @@ export function transition(previous: Game, input: Action) {
       break;
     case "choose":
       if (q.kind === "draft") chooseGeneral(g, actor, action.index);
-      else if (q.kind === "pick" && !qingAnswer(g,actor,action.index)) g.stack.push(...[...q.options[action.index].steps].reverse());
+      else if(q.kind==="pick" && g.xj?.bm){
+        if(!pickBoming(g,q,action.index))throw Error("Invalid Boming choice");
+      }else if(q.kind==="pick" && g.xj?.ejian){
+        if(!chooseEjian(g,q,action.index))throw Error("Invalid Ejian choice");
+      }else if (q.kind === "pick" && !qingAnswer(g,actor,action.index)) g.stack.push(...[...q.options[action.index].steps].reverse());
       break;
     case "play": {
       const use={actor,card:action.card,target:action.target,extra:action.extra,as:action.as,materials:action.materials};
@@ -505,7 +520,9 @@ export function transition(previous: Game, input: Action) {
       answer(g, q, action.type === "pass" ? null : action);
       break;
   }
+  if(g.xj)checkLoss(g);
   advance(g);
+  if(g.xj)checkLoss(g);
   if(g.hanSupplies){
     const remaining=g.hanSupplies.filter(r=>g.resolving.includes(r.card) &&
       !g.transfers.some(m=>m.id===r.card && m.src===2 && m.dst!==2));

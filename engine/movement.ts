@@ -28,6 +28,9 @@ export function move(g: Game, id: number, src: number, dst: number, bottom = fal
   if(src===table && g.veil?.card===id)delete g.veil;
   h4b2Move(g,id,src,dst);
   g.transfers.push({id,src,dst,bottom});
+  const x=g.xj;
+  if(x && g.turn.number>0 && dst>=3 && dst<3+4*g.players.length && (dst-3)%4===0 &&
+      (dst===hand(x.owner) || src===hand(x.owner) || src===gear(x.owner)))x.gained=g.turn.number;
   if(src===table&&g.yangEquipment?.some(x=>x.card===id))g.yangEquipment=g.yangEquipment.filter(x=>x.card!==id);
   if(src!==dst&&src>=3&&(src-3)%4===0){
     const p=g.players[(src-3)/4];

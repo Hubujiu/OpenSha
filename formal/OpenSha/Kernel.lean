@@ -372,6 +372,69 @@ theorem deckOrder_iff (s t : Frame) :
     deckOrder s t = true ↔ Piles.Valid (dealing s t) t.initialOrder s.draw s.discard t.draw t.discard t.transfers ∨
       reclaim s t = true := by simp only [deckOrder,Bool.or_eq_true,Piles.check_iff]
 
+def xuScope (s : Frame) : Bool :=
+  let present := s.people.any (·.general == "msgs-2584-classic")
+  match s.xj with
+  | none => !present
+  | some x =>
+    present && s.people.length == 5 && x.marks.length == 5 &&
+    x.marks.zipIdx.all (fun (ids,i) => ids.all fun id =>
+      (Deck.card id).suit == 0 && (s.people[i]?).any (·.hand.contains id)) &&
+    ((x.boming.isEmpty && x.ejian.isEmpty) ||
+     (s.prompt == 2 && (s.people[s.actor]?).any (fun p =>
+       p.general == "msgs-2584-classic" && p.life == 0 &&
+       x.boming.all (p.hand.contains ·)) &&
+      if x.ejian.isEmpty then s.count == x.boming.length + 1 else
+        x.boming.isEmpty && x.ejian.length > 1 && s.count == x.ejian.length &&
+        (x.ejian.head?.getD 0) < 4294967296 && decide x.ejian.tail.Nodup &&
+        x.ejian.tail.all (fun i => (s.people[i]?).any (·.life == 0))))
+
+-- Marks belong to the recipient until the first physical exit from that hand.
+def xuMarks (s t : Frame) (gift : Option (Nat × Nat)) : Bool :=
+  let old := (s.xj.map (·.marks)).getD (List.replicate 5 [])
+  match t.xj with
+  | none => s.xj.isNone
+  | some x => x.marks == old.zipIdx.map fun (ids,i) =>
+      let added := match gift with
+        | some (j,id) => if i == j then [id] else []
+        | none => []
+      (ids ++ added).filter fun id =>
+        !t.transfers.any (fun m => m.id == id && m.src == 3+4*i)
+
+def xuOrder (s t : Frame) (c : Command) : Bool :=
+  let normal := deckOrder s t
+  xuScope s && xuScope t &&
+  match s.xj with
+  | none => normal && xuMarks s t none
+  | some x =>
+    (x.boming.isEmpty || (c.kind == 0 && (c.choice == x.boming.length ||
+      match x.boming[c.choice]?, t.transfers.head? with
+      | some i, some m => m.id == i && m.src == 3+4*s.actor && m.dst == 2
+      | _, _ => false))) &&
+    match x.ejian with
+    | [] => normal && xuMarks s t none
+    | rng :: targets =>
+      let spades := (s.draw ++ s.discard).filter (fun i => (Deck.card i).suit == 0)
+      let roll := (1664525 * rng + 1013904223) % 4294967296
+      c.kind == 0 && !spades.isEmpty &&
+      if c.choice == targets.length then normal && xuMarks s t none else
+        match targets[c.choice]?, t.transfers with
+        | some victim, m :: rest =>
+          spades[roll * spades.length / 4294967296]? == some m.id &&
+          m.dst == 3 + 4 * victim && !m.bottom &&
+          ((m.src == 0 && s.draw.contains m.id) || (m.src == 1 && s.discard.contains m.id)) &&
+          xuMarks s t (some (victim,m.id)) &&
+          Piles.check false t.initialOrder (s.draw.erase m.id) (s.discard.erase m.id) t.draw t.discard rest
+        | _, _ => false
+
+-- With no Xu Jing ticket the old pile theorem still applies unconditionally.
+theorem xuOrder_legacy (s t : Frame) (c : Command) (h : s.xj = none)
+    (ok : xuOrder s t c = true) :
+    Piles.Valid (dealing s t) t.initialOrder s.draw s.discard t.draw t.discard t.transfers ∨
+      reclaim s t = true := by
+  simp only [xuOrder,h,Bool.and_eq_true] at ok
+  exact (deckOrder_iff s t).mp ok.2.1
+
 -- The private beneficiary ledger is append-only. Only answering a recovery
 -- offer for two cards can add a seat, never declining or drawing for self.
 def sunWitness (s t : Frame) (c : Command) : Bool :=
@@ -393,7 +456,7 @@ def sunWitness (s t : Frame) (c : Command) : Bool :=
 
 def advances (s t : Frame) (c : Command) : Bool :=
   decide (advance.code.eval [s.revision,t.revision,s.turn,t.turn,s.phase,t.phase,s.owner,t.owner] = 1) &&
-  sunWitness s t c && (s.roles == t.roles) && (s.first == t.first) && usageMatches s t && scheduled s t && deckOrder s t &&
+  sunWitness s t c && (s.roles == t.roles) && (s.first == t.first) && usageMatches s t && scheduled s t && xuOrder s t c &&
   (s.people.zip t.people).zipIdx.all (fun (pair,i) => statusMatchesQian (inUse s c) (activeCards s t) pair.1 pair.2 (renFlip s c pair.1) (xiaFlip s c pair.1) (xiaRestore s c pair.1) (manFlip s c pair.1) (sunLiuFlip s c pair.1) (Chen.flip s t pair.1) (QianShixia.grant s t c i)) &&
   (s.people.zip t.people).all (fun pair => balanced (dealing s t) s.people.length pair.1 pair.2)
 
@@ -445,8 +508,7 @@ structure Transition (s : Frame) (e : Entry) : Prop where
   lord : s.first = e.next.first
   usage : usageMatches s e.next = true
   scheduler : scheduled s e.next = true
-  piles : Piles.Valid (dealing s e.next) e.next.initialOrder s.draw s.discard
-    e.next.draw e.next.discard e.next.transfers ∨ reclaim s e.next = true
+  piles : xuOrder s e.next e.action = true
   status : ∀ entry ∈ (s.people.zip e.next.people).zipIdx,
     let pair := entry.1
     statusMatchesQian (inUse s e.action) (activeCards s e.next) pair.1 pair.2 (renFlip s e.action pair.1) (xiaFlip s e.action pair.1) (xiaRestore s e.action pair.1) (manFlip s e.action pair.1) (sunLiuFlip s e.action pair.1) (Chen.flip s e.next pair.1) (QianShixia.grant s e.next e.action entry.2) = true
@@ -462,7 +524,7 @@ structure Transition (s : Frame) (e : Entry) : Prop where
   converts : e.next.receipts = receiptsB s e ∧ supplySources s e.next = true ∧ (supplyRoute s e.next = true → supplyUse s e = true) ∧ supplyTargetsMatch s e = true ∧ sunLiuMatches s e.next e.action = true ∧ Chen.ledgerMatches s e.next e.action = true ∧ PrivateCompare.accepts s e.next e.action = true ∧ YangBorrow.accepts s e.next e.action = true ∧ QianShixia.accepts s e.next e.action = true ∧ JieDai.accepts s e.next e.action = true
 
 theorem accepts_iff (s : Frame) (e : Entry) : accepts s e = true ↔ Transition s e := by
-  simp only [accepts, advances, Bool.and_eq_true, authorizes_iff, Selection.check_iff, Inventory.paid_iff,deckOrder_iff, decide_eq_true_eq, advance_iff,
+  simp only [accepts, advances, Bool.and_eq_true, authorizes_iff, Selection.check_iff, Inventory.paid_iff, decide_eq_true_eq, advance_iff,
     beq_iff_eq, Verdict.check_iff, Frame.check_iff, List.all_eq_true, and_assoc]
   constructor
   · rintro ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩; exact ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩
