@@ -4,7 +4,7 @@
   "candidate": "0e4568f17958e603f9d4dda75afa1f97fb6c429a",
   "tree": "f88fb1c3546b8a14e4b0a670fa5ff60f1cbcda3c",
   "actualCheckout": "204b95aab74a4e4065165ae4db84beb3e2221706",
-  "checkoutTreeIndependentlyConfirmed": false,
+  "checkoutTreeIndependentlyConfirmed": true,
   "ci": {
     "run": 52202959183,
     "job": 161428779289,
@@ -76,5 +76,12 @@
   "limitations": [
     "Actual standard selected code/proof only; no art job or retained artifact. Standard log does not emit every detailed per-hero report; those are established by precise cumulative targeted receipt, not inferred from truncated standard output.",
     "No actual licensed voice playback, portrait rights, independent whole-hero acceptance, merge or release."
-  ]
+  ],
+  "checkoutTree": "f88fb1c3546b8a14e4b0a670fa5ff60f1cbcda3c",
+  "checkoutAttestation": {
+    "method": "independent coordinator raw git fetch actual checkout and exact candidate, tree equality and git diff exit 0",
+    "candidateTree": "f88fb1c3546b8a14e4b0a670fa5ff60f1cbcda3c",
+    "actualTree": "f88fb1c3546b8a14e4b0a670fa5ff60f1cbcda3c",
+    "diffExit": 0
+  }
 }
