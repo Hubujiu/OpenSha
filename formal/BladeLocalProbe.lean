@@ -51,6 +51,7 @@ structure Pair where
   deriving FromJson
 structure Chain where
   declining : Bool
+  nonspade : Bool
   pairs : List Pair
   deriving FromJson
 structure Negative where
@@ -140,6 +141,21 @@ def pairOK (p : Pair) : Bool :=
         w.sourceSeq > v.defense.seq && q.sourceSeq == w.sourceSeq && w.eligible.contains v.target &&
         witnessed p "play" v.source id w.sourceSeq (some v.target)
     | _,_,_,_ => false
+  else if p.stage == "nonspade" then
+    match o,t.pilot.zhongDamage,p.events with
+    | some v,[d],[ev] =>
+      match v.cards[c.choice]? with
+      | none => false
+      | some id => a.isNone && b.isNone && n.isNone && menuOK s v && c.kind == 0 &&
+        c.actor == v.source && c.costs.isEmpty && c.targets.isEmpty && (Deck.card id).suit != 0 &&
+        s.turn == t.turn && s.owner == t.owner && s.phase == t.phase && t.ticks.isEmpty && t.prompt == 3 &&
+        t.transfers == [⟨id,3+4*v.source,2,false⟩,⟨id,2,1,false⟩,⟨v.card,2,1,false⟩] &&
+        !t.resolving.contains id && !t.resolving.contains v.card &&
+        (t.people.zipIdx).all (fun (person,i) => person.changes == (if i == v.target then [⟨0,1⟩] else [])) &&
+        d.target == v.target && d.amount == 1 && d.index == 0 && d.turn == s.turn && d.phase == 3 && d.«at» == 0 &&
+        t.pilot.zhongQueued.isEmpty && t.pilot.zhongOffer.isEmpty && ev.seq > v.defense.seq &&
+        witnessed p "play" v.source id ev.seq (some v.target)
+    | _,_,_ => false
   else if p.stage == "decline" then
     match o with
     | some v => sameClock p && a.isNone && b.isNone && n.isNone && menuOK s v && c.kind == 0 &&
@@ -161,7 +177,7 @@ def pairOK (p : Pair) : Bool :=
 
 def chainOK (pairs : List Pair) : Bool :=
   let stages := pairs.map (·.stage)
-  (stages == ["direct","evade","menu","launch","reward"] || stages == ["direct","evade","menu","decline"]) &&
+  (stages == ["direct","evade","menu","launch","reward"] || stages == ["direct","evade","menu","decline"] || stages == ["direct","evade","menu","nonspade"]) &&
   pairs.all pairOK && (pairs.zip (pairs.drop 1)).all (fun (prev,p) => prev.after == p.before && prev.av == p.bv)
 end BladeLocal
 
@@ -171,7 +187,7 @@ def main (args : List String) : IO Unit := do
   let chains : Array BladeLocal.Chain ← IO.ofExcept (fromJson? (← IO.ofExcept (json.getObjVal? "chains")))
   let negative : Array BladeLocal.Negative ← IO.ofExcept (fromJson? (← IO.ofExcept (json.getObjVal? "negative")))
   let cross : List BladeLocal.Pair ← IO.ofExcept (fromJson? (← IO.ofExcept (json.getObjVal? "cross")))
-  unless chains.size == 2 && negative.size == 21 do throw (IO.userError "incomplete actual small proof")
+  unless chains.size == 3 && negative.size == 25 do throw (IO.userError "incomplete actual small proof")
   for chain in chains do
     for pair in chain.pairs do
       unless BladeLocal.pairOK pair do throw (IO.userError ("actual local pair rejected " ++ pair.stage))
@@ -180,4 +196,4 @@ def main (args : List String) : IO Unit := do
     if BladeLocal.pairOK n.pair then throw (IO.userError ("invalid local pair accepted " ++ n.label))
     IO.println ("BLADE_LOCAL_LEAN_REJECT " ++ n.label)
   if BladeLocal.chainOK cross then throw (IO.userError "forged cross-revision chain accepted")
-  IO.println "BLADE_LOCAL_LEAN actual=9 negative=21 crossRejected=1"
+  IO.println "BLADE_LOCAL_LEAN actual=13 negative=25 crossRejected=1"
