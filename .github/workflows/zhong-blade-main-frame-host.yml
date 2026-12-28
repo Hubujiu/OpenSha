@@ -1,0 +1,45 @@
+name: Zhong exact native Blade core host and prior real policies
+on:
+  push:
+    branches: ['dot/zhong-blade-main-frame-host-ci']
+    paths: ['.github/workflows/zhong-blade-main-frame-host.yml']
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 74c5862d4d79b562908cd935570d5ee25cc4d8e2
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Actual three core Blade chains and omitted-witness negatives
+        run: |
+          test "$(git rev-parse HEAD)" = "74c5862d4d79b562908cd935570d5ee25cc4d8e2"
+          git rev-parse HEAD 'HEAD^{tree}'
+          node --experimental-strip-types tools/probe-zhong-blade-certified-main.mjs /tmp/blade-main-wire.json /tmp/blade-replay
+      - name: Actual seven native source categories
+        run: |
+          node --experimental-strip-types tools/probe-zhong-native-source-categories.mjs /tmp/native-wire.json /tmp/native-replay
+      - name: Actual old source scope and earlier full policies
+        run: |
+          node --experimental-strip-types tools/probe-zuoding-printed-storage-real.mjs /tmp/stored-wire.json /tmp/stored-replay
+          node --experimental-strip-types tools/probe-zuoding-qixi-real.mjs /tmp/qixi-wire.json /tmp/qixi-replay
+          node --experimental-strip-types tools/probe-zhong-zuoding-ledger.mjs /tmp/zuoding-ledger.json /tmp/zuoding-replay
+          node --experimental-strip-types tools/probe-zhong-huomo-formal-active.mjs /tmp/huomo-active-wire.json /tmp/huomo-active
+          node --experimental-strip-types tools/probe-zhong-huomo-formal-response.mjs /tmp/huomo-response-wire.json /tmp/huomo-response
+          node --experimental-strip-types tools/probe-zhong-jizhi-decline-proof.mjs /tmp/huomo-decline-wire.json /tmp/zuoding-decline
+          git diff --exit-code HEAD
