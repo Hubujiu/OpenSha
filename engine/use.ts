@@ -3,7 +3,8 @@ import {recoveryBonus,responseCount} from "./atomic/queries.ts";
 import {fieldAfterUse,observeCard} from "./atomic/fields.ts";
 import {used14393} from "./abilities/msgs-14393.ts";
 import {h4b2Target} from "./abilities/kuai.ts";
-import {markMao} from "./abilities/msgs-2828.ts";
+import {recordSuit} from "./atomic/reactions.ts";
+import {reactionFor} from "./skill-dsl/reaction-book.ts";
 import {followGifts} from "./atomic/gifts.ts";
 import {editCommitted,publishCommitted,observeUse,ignoresArmor} from "./atomic/history.ts";
 import {captureRaid} from "./abilities/raid-window.ts";
@@ -106,7 +107,8 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   }
   const silver = payer !== g.turn.seat && item(g,owner,"weapon") === "银月枪" && physical.length > 0 &&
     physical.every(id => (prepaid || owner.hand.includes(id)) && isBlack(printed(g,owner,id)));
-  if(p.general?.versionKey==="msgs-2828-classic")markMao(g,u);
+  const release=recordSuit(g,u);
+  if(release)g.stack.push(release);
   for (const id of physical) {
     g.stack.push({ kind: "settle", card: id });
     if(!prepaid)g.resolving.push(id);
@@ -127,7 +129,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   if (e.kind === "wine" && !u.rescuing && !u.extraDrink) g.stack.push({kind:"closeDrink"});
   const selected=targets(g,u);
   const list=g.scenario.training ? selected.filter(t=>eligible(g,u,def(g,u),t)) : selected;
-  if(list.length>1 && (g.h207 || g.players.some(t=>t.general?.versionKey==="msgs-4084-classic")))u.chosen=list.slice();
+  if(list.length>1 && (g.h207 || g.players.some(t=>reactionFor("targeted",t.general?.versionKey))))u.chosen=list.slice();
   if(g.scenario.training){
     rememberUse(g,u,list);
   }

@@ -95,6 +95,34 @@ function rejectPrefix(history,index,key,edit,leanFailure,localFailure){
   stats.negativeChecks++;
 }
 
+// Counter and rescue uses can introduce a new suit while another use
+// awaits settlement. In both cases the inner effect must resolve first.
+function checkNestedSuits(history,seed){
+  const counter=seed===10025,index=counter?71:58,old=counter?2:1;
+  const {moves}=history,before=moves[index-1].next,after=moves[index].next;
+  assert.equal(before.demand,counter?3:4);
+  assert.equal(moves[index].action.kind,6);
+  assert.deepEqual(before.pilot.suitTrack.pending,[old]);
+  assert.deepEqual(after.pilot.suitTrack.pending,[old,old+1]);
+  assert.deepEqual(after.pilot.suitTrack.suits,counter?[3,0,1,2]:[2,1,3]);
+  assert.equal(after.pilot.reaction.ref,old+1);
+  assert.deepEqual(moves[index+1].next.pilot.suitTrack.pending,[old]);
+  if(!counter){
+    assert.equal(moves[index+1].next.pilot.reaction.ref,old);
+    assert.deepEqual(moves[index+2].next.pilot.suitTrack.pending,[]);
+  }
+  function reject(name,edit,at=index){
+    rejectPrefix(history,at,"nested-"+seed+"-"+name,edit,/invalid reaction choice or history/,/Reaction choice or history/);
+  }
+  reject("suit",row=>row.next.pilot.suitTrack.suits.pop());
+  reject("early",row=>{
+    row.next.pilot.suitTrack.pending.pop();
+    row.next.pilot.reaction.ref=old;
+  });
+  reject("replay",row=>row.next.pilot.suitTrack.pending.push(old+1),index+1);
+  reject("branch",row=>delete row.next.pilot.reactionCue,index+1);
+}
+
 function checkProgression(history){
   const index=history.moves.findIndex(({next})=>next.revision===83);
   const event=({next})=>next.journal.find(r=>r.begin?.event.point==="draw").begin;
@@ -239,6 +267,7 @@ function play(scenario,seed,varied=false,trace=false,cold=false){
       stats.leanGames++;
       if(seed===324 && scenario===full)checkClosingRestriction(history);
       if(matrixProof)checkActionSelection(history,seed);
+      if(matrixProof && (seed===10025 || seed===10183))checkNestedSuits(history,seed);
       if(matrixProof && seed===10026)checkProgression(history);
       if(matrixProof && seed===10141)checkSelfGift(history);
       if(matrixProof && seed===10251)checkEquipment(history);

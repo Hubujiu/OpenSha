@@ -1,3 +1,4 @@
+import OpenSha.ReactionBook
 import OpenSha.GiftBook
 import OpenSha.FieldBook
 import OpenSha.QueryBook
@@ -358,6 +359,30 @@ structure SetTicket where
   targets : List Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
+structure ReactionWindow where
+  id : Nat
+  stage : String
+  index : Nat
+  ref : Nat
+  seats : List Nat
+  menu : List (List Nat)
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure Relation where
+  id : Nat
+  actor : Nat
+  target : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure SuitTrack where
+  actor : Nat
+  program : Nat
+  turn : Nat
+  last : Nat
+  suits : List Nat
+  pending : List Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
 structure GiftChoice where
   id : Nat
   stage : String
@@ -424,6 +449,10 @@ structure Inspection where
 structure Pilot where
   queuedDraws? : Option (List DrawTask) := none
   visits? : Option (List DistributionVisit) := none
+  reactionCue? : Option String := none
+  reaction? : Option ReactionWindow := none
+  relations? : Option (List Relation) := none
+  suitTrack? : Option SuitTrack := none
   giftChoice? : Option GiftChoice := none
   gifts? : Option (List GiftMark) := none
   giftRewards? : Option (List GiftReward) := none
@@ -661,11 +690,10 @@ def exempt (s : Frame) (id : Nat) :=
   (s.flags.contains ("andong/" ++ toString s.actor) && (Deck.card id).suit == 1) ||
   s.handGate "@ignoredHand" id false
 
-def jilei (s : Frame) (id : Nat) :=
-  let cat := ["basic","trick","trick","equipment"][(Deck.card id).family]?.getD ""
-  s.flags.contains ("msgs-4084-classic/sk-4086/" ++ toString s.turn ++ "/" ++ toString s.actor ++ "/" ++ cat)
+def handRestriction (s : Frame) (id : Nat) :=
+  Reaction.restricted s.flags s.turn s.actor (Deck.card id).family
 
-def removable (s : Frame) (id : Nat) := !s.exempt id && s.handGate "@discardable" id true && !s.jilei id
+def removable (s : Frame) (id : Nat) := !s.exempt id && s.handGate "@discardable" id true && !s.handRestriction id
 def choices (s : Frame) := s.activeHand.filter s.removable
 
 /-- Exempt cards do not count towards excess. Protected cards count,

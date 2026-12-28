@@ -68,11 +68,11 @@ test("2828 秉清 · each use unwinds before a private, optional, seat-bound cho
     if(branch==="damage")expect(q.options.some(o=>o.target===0)).toBe(false);
     const cancel=submit(m,legalActions(g).at(-1)!);
     expect(cancel.state.events.some(e=>e.seq>g.sequence && e.type==="skill" && e.origin)).toBe(false);
-    expect(cancel.state.mao?.pending.length).toBe(0);
+    expect(cancel.state.suitTrack?.pending.length).toBe(0);
     const saved=encode(m);
     m=submit(restore(pilotIdentity(5,key),saved),a);
     expect(m.state.events.some(e=>e.seq>g.sequence && e.type==="skill" && e.origin?.branchId===branch)).toBe(true);
-    expect(g.mao?.pending.length).toBe(1);
+    expect(g.suitTrack?.pending.length).toBe(1);
     if(branch==="draw")expect(m.state.players[0].hand.length).toBe(g.players[0].hand.length+2);
     if(branch==="discard")expect(m.state.transfers.some(t=>t.dst===1)).toBe(true);
     if(branch==="damage")expect(m.state.players[1].hp).toBe(g.players[1].hp-1);

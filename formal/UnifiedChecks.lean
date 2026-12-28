@@ -1,3 +1,4 @@
+import OpenSha.ReactionBook
 import OpenSha.GiftBook
 import OpenSha.FieldBook
 import OpenSha.OfferBook
@@ -104,6 +105,43 @@ def rejected : Json := Json.mkObj [("accepted", toJson false)]
 def process (json : Json) : Except String Json := do
   let domain ← json.getObjValAs? String "domain"
   match domain with
+  | "freshSuit" =>
+    let seen ← json.getObjValAs? (List String) "seen"
+    let suit ← json.getObjValAs? String "suit"
+    let paid ← json.getObjValAs? Nat "paid"
+    let judging ← json.getObjValAs? Bool "judging"
+    return accepted (toJson (Reaction.fresh seen suit paid judging))
+  | "reactionBranch" =>
+    let id ← json.getObjValAs? Nat "id"
+    let some a := Reaction.byId id | return rejected
+    let n ← json.getObjValAs? Nat "n"
+    let linked ← json.getObjValAs? Bool "linked"
+    let b := if a.point == "freshSuit" then a.branches.find? (·.index == n) else Reaction.color a (n == 1)
+    let some b := b | return accepted Json.null
+    let pair := Reaction.reward b linked
+    return accepted (Json.mkObj [("op",toJson b.op),("cue",toJson pair.1),("amount",toJson pair.2)])
+  | "mirror" =>
+    let actor ← json.getObjValAs? Nat "actor"
+    let owner ← json.getObjValAs? Nat "owner"
+    let linked ← json.getObjValAs? Nat "linked"
+    let used ← json.getObjValAs? Bool "used"
+    return accepted (toJson (Reaction.mirror owner linked actor used))
+  | "pointGate" =>
+    let total ← json.getObjValAs? Nat "total"
+    let spent ← json.getObjValAs? Nat "spent"
+    let waiting ← json.getObjValAs? Bool "waiting"
+    return accepted (toJson (Reaction.canResolve total spent waiting))
+  | "originalSet" =>
+    let seats ← json.getObjValAs? (List Nat) "seats"
+    let actor ← json.getObjValAs? Nat "actor"
+    let minimum ← json.getObjValAs? Nat "minimum"
+    return accepted (toJson (Reaction.original seats actor minimum))
+  | "handRestriction" =>
+    let flags ← json.getObjValAs? (List String) "flags"
+    let turn ← json.getObjValAs? Nat "turn"
+    let actor ← json.getObjValAs? Nat "actor"
+    let category ← json.getObjValAs? Nat "category"
+    return accepted (toJson (Reaction.restricted flags turn actor category))
   | "giftCost" =>
     let ranks ← json.getObjValAs? (List Nat) "ranks"
     let n ← json.getObjValAs? Nat "n"

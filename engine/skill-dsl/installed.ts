@@ -40,3 +40,7 @@ export const fieldPrograms=compileFields(skillFields);
 import {skillGifts} from "../../content/skill-gifts.ts";
 import {compileGifts} from "./gifts.ts";
 export const giftPrograms=compileGifts(skillGifts);
+
+import {skillReactions} from "../../content/skill-reactions.ts";
+import {bindReactions} from "./reactions.ts";
+export const reactionPrograms=bindReactions(skillReactions);

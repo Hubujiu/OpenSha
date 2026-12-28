@@ -2,7 +2,7 @@
 // engine/abilities. These strings are presentation only, never rule input.
 // Keep different classic / 界 / 谋 versions separate even when titles match.
 export const heroSkillText: Readonly<Record<string,string>> = {
-  // msgs-2828.ts, skill-gifts.ts, skill-events.ts, skill-challenges.ts
+  // skill-reactions.ts, skill-gifts.ts, skill-events.ts, skill-challenges.ts
   "msgs-2828-classic/sk-2829":"出牌阶段使用单张牌，若为本阶段首次使用的花色：第二种可令一人摸两张，第三种可弃一人的一张牌，第四种可对其他一人造成一点伤害。效果在该牌结算后选择。",
   "msgs-2762-classic/sk-2772":"出牌阶段限一次，将点数之和恰为十三的手牌或装备交给另一名角色，并令其回复一点体力。",
   "msgs-2762-classic/sk-2773":"游戏开始发牌时，额外摸等同于自己体力上限的牌。",
@@ -34,7 +34,7 @@ export const heroSkillText: Readonly<Record<string,string>> = {
   "msgs-3990-classic/sk-3991":"受到伤害后，可将至多伤害点数的牌置为锋。准备阶段移去所有锋，每张锋令你摸两张牌，并使本回合出牌阶段杀的次数加一。",
   "msgs-3998-classic/sk-3999":"结束阶段可扣置一张牌并记录一个未记录的基本牌或锦囊牌名。回合外其他人使用同名牌时，可移去对应伏兵，使该牌对所有目标无效并摸一张牌。",
   "msgs-3998-classic/sk-4000":"受伤后，若手牌少于伤害来源，可补至其手牌数且最多五张；若手牌比其多，可弃置数量大于其手牌数的手牌，对其造成一点伤害。",
-  // msgs-3956.ts, msgs-4084.ts, msgs-3776.ts, skill-fields.ts
+  // skill-reactions.ts, skill-events.ts, msgs-3776.ts, skill-fields.ts
   "msgs-3956-classic/sk-3962":"自己的判定牌生效后，可获得最终生效的判定牌。",
   "msgs-3956-classic/sk-3963":"游戏开始后选择另一名角色。其受到伤害或回复体力时，你受到等量伤害或回复等量体力。",
   "msgs-3956-classic/sk-3964":"每受到一点伤害后可判定。黑色可弃置一名角色的一张牌；红色可令一人摸一张，若为先辅选择的角色则摸两张。",

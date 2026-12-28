@@ -25,6 +25,7 @@ export function installedBindings(program, root, skills, atomicNames) {
   const catalog = value('content/hero-catalog.ts', 'heroCatalog');
   const queries = value('content/skill-queries.ts', 'skillQueries');
   const actions = value('content/skill-actions.ts', 'skillActions');
+  const reactions = value('content/skill-reactions.ts', 'skillReactions');
   const gifts = value('content/skill-gifts.ts', 'skillGifts');
   const fields = value('content/skill-fields.ts', 'skillFields');
   const offers = value('content/skill-offers.ts', 'skillOffers');
@@ -51,6 +52,47 @@ export function installedBindings(program, root, skills, atomicNames) {
     const custom = profile.identity.rulePack ? JSON.parse(profile.identity.rulePack).rules : [];
     for (const skill of hero.skills) for (const [index, id] of skill.dslRuleIds.entries()) {
       if ((skill.dslRuleSchemas?.[index] ?? skill.dslSchema) === 3) {
+        const reaction = reactions.find(a => a.id === id);
+        if (reaction) {
+          const {key,versionKey,on} = reaction;
+          if (key !== skill.key || versionKey !== hero.versionKey) throw new Error('Foreign reaction ' + id);
+          const names = new Set(['ask','announce']);
+          const functions = [];
+          const outcome = op => {
+            names.add('selectTargets');
+            names.add(op[0] === 'discard' ? 'discardZone' : op[0]);
+            if (op[0] === 'draw' && op[3]) names.add('linkedCount');
+          };
+          if (on === 'freshSuit') {
+            names.add('firstSuit'); names.add('afterUse');
+            for (const row of reaction.cases) outcome(row[3]);
+            functions.push('recordSuit','offer','rows','resolve');
+          } else if (on === 'opening') {
+            names.add('linkSeat'); names.add('mirrorActual'); names.add('selectTargets');
+            functions.push('linkAtOpening','healthReactions','reflect');
+          } else if (on === 'injuredPoint') {
+            names.add('nextPoint'); names.add('judge'); names.add('effectiveColor');
+            outcome(reaction.red[2]); outcome(reaction.black[2]);
+            functions.push('healthReactions','checkPoint','finishTest','offer','rows','resolve');
+          } else if (on === 'targeted') {
+            names.add('originalTargets'); names.add('cancelSelf'); names.add('draw');
+            functions.push('watchTarget','pending');
+          } else if (on === 'injured') {
+            names.add('familyChoice'); names.add('restrictHand');
+            functions.push('healthReactions','restrictSource','blockedMaterial');
+          } else throw new Error('Unknown reaction ' + id);
+          if ([...names].some(n => !atomicNames.has(n))) throw new Error('Unknown reaction operation ' + id);
+          const module = source('engine/atomic/reactions.ts');
+          const dispatchers = [...functions,'runReaction','announce'].map(name => {
+            const fn = module.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === name && n.body?.statements.length);
+            if (!fn) throw new Error('Missing reaction dispatcher ' + name);
+            return {...location(root,fn),function:name};
+          });
+          if (!evidence.has(key)) evidence.set(key, []);
+          evidence.get(key).push({id,point:on,operations:[...names].sort(),origin:'content/skill-reactions.ts',
+            dispatcher:dispatchers[0],continuations:dispatchers.slice(1)});
+          continue;
+        }
         const gift = gifts.find(a => a.id === id);
         if (gift) {
           const {key,versionKey,trigger,body,before,payment,reward,target} = gift;

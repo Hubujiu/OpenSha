@@ -1,3 +1,5 @@
+import {reactionCue,reactionView,reactionMatches,trackView} from "./atomic/reaction-check.ts";
+import {restricted,restrictionFlag} from "./skill-dsl/reaction-book.ts";
 import {giftChoice,giftMatches,requestMatches} from "./atomic/gift-check.ts";
 import {discardRequest,giftLimit,giftClose} from "./skill-dsl/gift-book.ts";
 import {collection,fieldLimit,thresholdFor} from "./skill-dsl/field-book.ts";
@@ -116,6 +118,7 @@ export function project(g: Game) {
       return step?.kind==="cai"&&step.stage==="commit"&&step.action.type==="play"&&step.action.as===memory.names[memory.next]?[step.action.card]:[];
     })}:undefined;
   const waiting=queuedDraws(g);
+  const reaction=reactionView(g,first),suitTrack=trackView(g);
   const request=giftChoice(g,first);
   const group=setReceipt(first),offerTicket=offerView(g,first),field=fieldView(g,first);
   const transfer=q?.kind==="pick"?transferTicket(first,q.options):undefined;
@@ -139,6 +142,10 @@ export function project(g: Game) {
       ...(group?{group}:{}),
       ...(waiting.length?{queuedDraws:waiting}:{}),
       ...(g.visits?.length?{visits:g.visits}:{}),
+      ...(g.reactionNotice?{reactionCue:reactionCue(g)}:{}),
+      ...(reaction?{reaction}:{}),
+      ...(suitTrack?{suitTrack}:{}),
+      ...(g.relations?{relations:g.relations}:{}),
       ...(request?{giftChoice:request}:{}),
       ...(g.giftMarks?.length?{gifts:g.giftMarks.map(({program,owner,target,id,turn})=>({program,owner,target,id,turn}))}:{}),
       ...(g.giftRewards?.length?{giftRewards:g.giftRewards}:{}),
@@ -287,6 +294,7 @@ const heroes = new Map<string,number>([...roster,...pilotRoster].map(h=>[h.name,
 heroes.set("",0);
 const canSkip = (s:Frame) => !!s.people[s.actor] && !!skipPhase(visible(s,s.people[s.actor],s.actor),s.flags,"discard");
 export function checkOpening(s: Frame) {
+  requireRule(!s.pilot.reactionCue&&!s.pilot.reaction&&!s.pilot.relations&&!s.pilot.suitTrack,"initial reaction ledger");
   requireRule(!s.pilot.giftChoice&&!s.pilot.gifts&&!s.pilot.giftRewards,"initial gift ledger");
   requireRule(!s.pilot.blocked,"initial turn restriction");
   requireRule(!s.pilot.mouReady&&!s.pilot.mouMarks&&!s.pilot.mouTickets.length,"initial Mou Cao ledger");
@@ -308,7 +316,7 @@ function allowance(s:Frame) {
   const p=s.people[s.actor];
   const hp=Math.max(0,p?.hp??0)+(p && giftLimit(p.general)?p.cap:fieldLimit(p?.general,p?.fields.length??0))+(p?.general==="msgs-14393-classic"&&s.actor===s.owner?s.flags.filter(f=>f==="guansha/14393").length:0);
   const limit=listens(s.book,"@handLimit") ? statQuery(s.book,rulesView(s),"@handLimit",s.actor,hp) : hp;
-  return (p?.general==="msgs-12405-classic"&&s.actor===s.owner) || hasHandRules(s.book) || s.flags.some(f=>f.startsWith("andong/") || f.startsWith("msgs-4084-classic/sk-4086/"))?paymentSet(s,limit).allowance:limit;
+  return (p?.general==="msgs-12405-classic"&&s.actor===s.owner) || hasHandRules(s.book) || s.flags.some(f=>f.startsWith("andong/") || restrictionFlag(f))?paymentSet(s,limit).allowance:limit;
 }
 function paymentSet(s:Frame,limit:number){
   const family=["基本","锦囊","延时","装备"] as const;
@@ -318,7 +326,7 @@ function paymentSet(s:Frame,limit:number){
   return discardPlan(s.book,rulesView(s),s.actor,hand,limit,
     id=>({name:catalog[id][0],family:family[catalog[id][1]]}),
     i=>andong && catalog[i][2]===1 || zhen && s.pilot.zhenExempt.includes(i),
-    i=>s.flags.includes("msgs-4084-classic/sk-4086/"+s.turn+"/"+s.actor+"/"+["basic","trick","trick","equipment"][catalog[i][1]]));
+    i=>restricted(s.flags,s.turn,s.actor,catalog[i][1]));
 }
 export function checkFrame(s: Frame) {
   if(s.receipts.length)requireRule(s.revision>0 && unique(s.receipts.map(r=>r.id)) &&
@@ -869,6 +877,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
   requireRule(supplyTargetsMatch(before,next,c),"Han supply exact pending target");
   requireRule(equipmentMatches(before,next,c),"exact Yue end window, physical cost and exclusive source outcome");
   requireRule(offerMatches(before,next,c),"Paid selection, response and settlement authority");
+  requireRule(reactionMatches(before,next,c),"Reaction choice or history");
   requireRule(requestMatches(before,next,c),"Gift request or exact payment");
   requireRule(giftMatches(before,next,c),"Gift history or draw recipient");
   requireRule(fieldMatches(before,next,c),"Attached card choice and settlement authority");

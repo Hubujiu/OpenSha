@@ -99,4 +99,10 @@ export const skillEvents=[
     body:[["recordChoice","closing","others","any","选择其他角色","放弃",[
       ["schedule","ownClose","nextRecipientClose",["matchHand","owner","recipient",5,"弃置手牌"]],["announce","base"],
     ]]]},
+  {id:300019,versionKey:"msgs-3956-classic",key:"msgs-3956-classic/sk-3962",title:"天妒",point:"judged",
+    when:["unclaimed"],body:[
+      ["choose","owner","{card}",["button","获得判定牌",2],"放弃",[
+        ["announce","base"],["claim","judgement"],
+      ],[]],
+    ]},
 ] as const satisfies readonly EventProgram[];

@@ -21,7 +21,8 @@ def book : List Plan := [
   ⟨300015,"msgs-2153-classic/sk-4660","injured",false,false,false,[],0,[]⟩,
   ⟨300016,"msgs-3664-classic/sk-3667","recorded",false,false,false,[],0,[]⟩,
   ⟨300017,"msgs-12848-classic/sk-12854","recorded",false,false,false,[],0,[]⟩,
-  ⟨300018,"msgs-2611-classic/sk-2649","recorded",false,false,false,[],0,[]⟩]
+  ⟨300018,"msgs-2611-classic/sk-2649","recorded",false,false,false,[],0,[]⟩,
+  ⟨300019,"msgs-3956-classic/sk-3962","judged",false,false,true,[],0,[]⟩]
 
 def records : List RecordPlan := [
   ⟨300016,"msgs-3664-classic","msgs-3664-classic/sk-3667","actualDamage",true,true,["sampleOwned","moveCard","revealCard","announce","useEquipment"],0,0⟩,

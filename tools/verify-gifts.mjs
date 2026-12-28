@@ -1,3 +1,4 @@
+import {checkReactionChoices} from "./choice-controls.mjs";
 import {checkGiftRecord} from "./choice-controls.mjs";
 import {trackPilot,reportPilot} from "./hero-evidence.mjs";
 import {spawnSync} from "node:child_process";
@@ -57,7 +58,7 @@ function play(id,seed,policy=0){
         assert.deepEqual(t.transfers,[]);
         assert.equal(t.sequence,g.sequence);
         assert.equal(t.seed,g.seed);
-        assert.deepEqual(t.mao.pending,[]);
+        assert.deepEqual(t.suitTrack.pending,[]);
       }else{
         assert.equal(t.transfers.length,1);
         const x=t.transfers[0];
@@ -106,6 +107,8 @@ function play(id,seed,policy=0){
   assert.equal(m.state.players[0].general.versionKey,key);
   assert.deepEqual(restore(mode,encode(m)).state,m.state);
   console.log(key,seed,m.state.result,trace.moves.length,JSON.stringify(seen),anchor);
+  if(id===2828&&policy===2)checkReactionChoices(trace,key,[
+    [11,"resolve"],[14,"resolve"],[18,"resolve"],[89,"resolve"],[112,"resolve"]]);
   if(id===3986){
     const rewards=seen.filter(x=>x[1]==="reward");
     assert.equal(rewards.length,5);

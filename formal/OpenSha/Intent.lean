@@ -606,12 +606,7 @@ def permitted (s : Frame) (p : Person) (c : Command) :=
   !Transfer.records p.general || s.owner != s.actor || !c.costs.any s.pilot.banned.contains
 
 def unblockedHand (s : Frame) (p : Person) (c : Command) :=
-  !c.costs.any fun i =>
-    let tag := match family (Deck.face i) with
-      | "基本" => "basic"
-      | "装备" => "equipment"
-      | _ => "trick"
-    p.hand.contains i && s.flags.contains ("msgs-4084-classic/sk-4086/" ++ toString s.turn ++ "/" ++ toString s.actor ++ "/" ++ tag)
+  !c.costs.any fun i => Reaction.blocks (s.handRestriction i) p.hand i
 
 def sunLiuUnblocked (s : Frame) (c : Command) : Bool :=
   !(c.kind == 2 || (c.kind == 6 && (s.borrowUse || [1,3,4].contains s.demand))) ||

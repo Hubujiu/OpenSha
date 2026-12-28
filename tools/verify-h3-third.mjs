@@ -1,3 +1,4 @@
+import {checkReactionChoices} from "./choice-controls.mjs";
 import {checkFieldChoices} from "./choice-controls.mjs";
 import {trackPilot,reportPilot} from "./hero-evidence.mjs";
 import {spawnSync} from "node:child_process";
@@ -92,6 +93,13 @@ for(const {name,versionKey:version,mode} of cases){
     pick.action.choice=9999;
     run(bad,"verify",true);
     run(trace,"verify");
+    if(version==="msgs-3956-classic"&&seed===1)checkReactionChoices(trace,version,[
+      [5,"bind"],[11,"judge"],[13,"resolve"],[52,"resolve"],[172,"judge"],[175,"judge"]]);
+    if(version==="msgs-4084-classic"&&seed===0)checkReactionChoices(trace,version,[
+      [75,"impose"],[84,"cancel"],[168,"impose"]]);
+    if(version==="msgs-4084-classic"&&seed===1)checkReactionChoices(trace,version,[
+      [64,"impose"],[132,"cancel"],[149,"cancel"]]);
+    if(version==="msgs-4084-classic"&&seed===2)checkReactionChoices(trace,version,[[63,"impose"]]);
     if(version==="msgs-3990-classic"&&seed===1)checkFieldChoices(trace,version,[[64,"select"],[71,"select"]]);
     if(version==="msgs-263-classic"&&seed===139)checkFieldChoices(trace,version,[
       [35,"accept"],[36,"deposit"],[146,"reward"],[148,"grant"],[214,"grant"]]);

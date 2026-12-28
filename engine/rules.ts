@@ -22,7 +22,8 @@ import {liegongBlocked} from "./abilities/msgs-3525.ts";
 import {huang} from "./abilities/h207-binding.ts";
 import {canMuster} from "./abilities/pilot-windows.ts";
 import {musterSkill} from "./abilities/pilot-contract.ts";
-import {jileiBlocked} from "./abilities/msgs-4084.ts";
+import {blockedMaterial} from "./atomic/reactions.ts";
+import {restrictionFlag} from "./skill-dsl/reaction-book.ts";
 import {rongKey,zhangNi} from "./abilities/rong-binding.ts";
 import {rongReady} from "./abilities/rong.ts";
 import {shizhi} from "./abilities/h2/wurong.ts";
@@ -57,12 +58,12 @@ export function turnLimit(g:Game,p:Player) {
 export function discardOptions(g:Game,p:Player){
   const book=g.rules.rules,base=turnLimit(g,p);
   const exempt=new Set(zhenExempt(g,p));
-  if(exempt.size || g.turn.flags.some(f=>f.startsWith("andong/") || f.startsWith("msgs-4084-classic/sk-4086/"))){
+  if(exempt.size || g.turn.flags.some(f=>f.startsWith("andong/") || restrictionFlag(f))){
     if(g.turn.flags.includes("andong/"+p.seat))for(const id of p.hand){
       if(g.scenario.cards[id].suit==="♥")exempt.add(id);
     }
     return discardPlan(book,snapshot(g),p.seat,p.hand,base,id=>g.scenario.cards[id],
-      id=>exempt.has(id),id=>jileiBlocked(g,p.seat,id));
+      id=>exempt.has(id),id=>blockedMaterial(g,p.seat,id));
   }
   return hasHandRules(book)?discardPlan(book,snapshot(g),p.seat,p.hand,base,id=>g.scenario.cards[id]):
     {choices:p.hand,allowance:base};
@@ -372,7 +373,7 @@ export function responses(g: Game, q: Prompt,inputs?:readonly Material[]): Actio
   const permit=permissions(g,q.actor);
   return (inputs??materials(g, g.players[q.actor], q)).filter(m => {
     if(q.kind==="evade" && g.h207?.bow && liegongBlocked(g,g.h207.bow,q.attack.h207Id??-1,q.actor,m))return false;
-    if((m.materials??[m.card]).some(id=>jileiBlocked(g,q.actor,id)))return false;
+    if((m.materials??[m.card]).some(id=>blockedMaterial(g,q.actor,id)))return false;
     if(["evade","rescue","borrow","counter"].includes(q.kind) && (m.materials??[m.card]).some(id=>blocked1532(g,g.players[q.actor],id)))return false;
     if(g.useRecord?.ban.actor===q.actor && (q.kind==="borrow" || q.kind==="counter" || q.kind==="rescue") &&
       (m.materials??[m.card]).some(id=>g.useRecord!.ban.cards.includes(id)))return false;
@@ -442,7 +443,7 @@ export function playChoices(g:Game,p:Player,inputs:readonly Material[],list:Acti
     const play = { ...stamp, type: "play" as const, ...material };
     if (recast && e.kind === "status" && e.recast && (!permit || permit("recast",definition,material)))
       list.push({ ...stamp, type: "recast", card });
-    if((material.materials??[card]).some(id=>jileiBlocked(g,p.seat,id)))continue;
+    if((material.materials??[card]).some(id=>blockedMaterial(g,p.seat,id)))continue;
     if((material.materials??[card]).some(id=>blocked1532(g,p,id)))continue;
     if(g.useRecord?.ban.actor===p.seat && (material.materials??[card]).some(id=>g.useRecord!.ban.cards.includes(id)))continue;
     if(permit && !permit("use",definition,material))continue;

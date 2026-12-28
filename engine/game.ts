@@ -16,7 +16,7 @@ import {h4b2Start} from "./abilities/kuai.ts";
 import {startYizan,awaken,recordYizan} from "./abilities/h108c.ts";
 import {bindA,fanxiang,sunWindow} from "./abilities/h108a.ts";
 import {startH207} from "./abilities/h207.ts";
-import {xyOpen} from "./abilities/xi-yang.ts";
+import {linkAtOpening} from "./atomic/reactions.ts";
 import {phaseLC,damageLC} from "./abilities/li-cheng.ts";
 import {dzPhase} from "./abilities/du-zhong.ts";
 import {askCai} from "./abilities/cai-pilot.ts";
@@ -206,7 +206,7 @@ function enter(g: Game, phase: Phase, checked = false) {
   requestGift(g,phase);
   dzPhase(g,phase);
   scheduleThreshold(g,p,phase,"after");
-  if(phase==="prepare" && g.turn.number===1)xyOpen(g);
+  if(phase==="prepare" && g.turn.number===1)linkAtOpening(g);
   if(phase==="prepare" && g.scenario.identity)visitPhase(g,"opening");
   trace(g, { point: phase, actor });
   if(g.contest) contestPhase(g,p);
@@ -354,6 +354,7 @@ function fork(g: Game): Game {
     ...(g.haoReceipts?{haoReceipts:[]}:{}),
     ...(g.chenJournal?{chenJournal:[]}:{}),
     ...(g.awakeningProof?{awakeningProof:undefined}:{}),
+    ...(g.reactionNotice?{reactionNotice:undefined}:{}),
     ...(g.giftRewards?{giftRewards:undefined}:{}),
     ...(g.visits?{visits:undefined}:{}),
     ...(g.offerProof?{offerProof:undefined}:{}),
@@ -370,12 +371,12 @@ function fork(g: Game): Game {
     ...(g.clashes?{clashes:[]}:{}),
     ...(g.stratagem?{stratagem:undefined}:{}),
     ...(g.disarms?{disarms:[]}:{}),
-    ...(g.mao?{mao:{...g.mao,suits:[...g.mao.suits],pending:[...g.mao.pending]}}:{}),
+    ...(g.suitTrack?{suitTrack:{...g.suitTrack,suits:[...g.suitTrack.suits],pending:[...g.suitTrack.pending]}}:{}),
     ...(g.h207?{h207:JSON.parse(JSON.stringify(g.h207))}:{}),
     ...(g.raid?{raid:{...g.raid}}:{}),
     ...(g.useRecord?{useRecord:{id:g.useRecord.id,window:{...g.useRecord.window},ban:{...g.useRecord.ban,cards:g.useRecord.ban.cards.slice()},
       pending:g.useRecord.pending.map(r=>({...r,targets:r.targets.slice(),responses:r.responses.slice(),invalid:r.invalid.slice()}))}}:{}),
-    ...(g.xi3956?{xi3956:{...g.xi3956}}:{}),
+    ...(g.relations?{relations:g.relations}:{}),
     ...(g.cai?{cai:{...g.cai,...(g.cai.pending?{pending:{...g.cai.pending}}:{}),
       ...(g.cai.memory?{memory:{...g.cai.memory,names:g.cai.memory.names.slice()}}:{})}}:{}),
     ...(g.commandHero?{commandHero:{...g.commandHero,...(g.commandHero.shown?{shown:{...g.commandHero.shown}}:{})}}:{}),

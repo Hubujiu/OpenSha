@@ -159,6 +159,7 @@ export interface Use {
   taxed?:boolean;
   unanswerable?:boolean;
   chosen?:Seat[];
+  afterUse?:import("./atomic/reactions.ts").Release;
   checkedWeapon?: boolean;
   empowered?: boolean;
 }
@@ -167,8 +168,8 @@ export type Timing = typeof ruleTimings[number];
 export type Trace = { point: Timing; actor: Seat; target?: Seat | null; card?: CardId; as?: string;
   amount?: number; nature?: Nature };
 export type Option = { label: string; card?: CardId; target?: Seat; cell?:number; priority?: number; steps: Effect[] };
-export type Judge = { actor: Seat; reason: "定品" | "intercept" | "筹策" | "delay" | "武魂" | "悲歌" | "双雄" | "屯田" | "八卦阵" | "event" | "暴虐" | "雷击";
-  cursor?:import("./atomic/events.ts").EventCursor; use?: Use; attack?: Attack; source?: Seat; assist?: Assist; intercept?:{id:number;hit:DamageEffect} };
+export type Judge = { actor: Seat; reason: "定品" | "intercept" | "reaction" | "delay" | "武魂" | "悲歌" | "双雄" | "屯田" | "八卦阵" | "event" | "暴虐" | "雷击";
+  reaction?:number; cursor?:import("./atomic/events.ts").EventCursor; use?: Use; attack?: Attack; source?: Seat; assist?: Assist; intercept?:{id:number;hit:DamageEffect} };
 export type Attack = { kind: "attack"; source: Seat; target: Seat; card: CardId; damage: number; nature: Nature;
   h207Id?:number;
   ignoreArmor?: boolean; needed?: number; helpOffered?: boolean; as?: string; materials?: CardId[] };
@@ -286,8 +287,7 @@ export type Effect =
   | import("./abilities/h207.ts").Choice
   | {kind:"sun"; choice:"self"|"patient"|"draw"|"pass"}
   | import("./abilities/li-cheng.ts").LCStep
-  | import("./abilities/xi-yang.ts").XYStep
-  | import("./abilities/msgs-2828.ts").BingEffect
+  | import("./atomic/reactions.ts").ReactionStep
   | import("./atomic/gifts.ts").GiftStep
   | import("./abilities/du-zhong.ts").DZStep
   | import("./atomic/sets.ts").SetStep
@@ -381,7 +381,7 @@ export interface Game {
   qingLedger?:import("./abilities/discard-budget.ts").RoundLedger;
   xia?:XiaState;
   lou14393?:readonly number[];
-  mao?:import("./abilities/msgs-2828.ts").MaoState;
+  suitTrack?:import("./atomic/reactions.ts").SuitTrack;
   giftRewards?:{id:number;owner:number;start:number;stop:number}[];
   giftMarks?:import("./atomic/gifts.ts").GiftMark[];
   h108c?:import("./abilities/h108c.ts").State;
@@ -392,7 +392,8 @@ export interface Game {
   commandHero?:import("./abilities/msgs-3670.ts").Command;
   duReward?:{owner:number;holder:number;cards:readonly number[]};
   h108a?:import("./abilities/h108a.ts").State;
-  xi3956?:import("./abilities/msgs-3956.ts").XiState;
+  reactionNotice?:number;
+  relations?:import("./atomic/reactions.ts").Relation[];
   lcTraps?:readonly {actor:number;card:number;name:string}[];
   cai?:import("./abilities/msgs-3807.ts").Cai3807;
   inspection?:{id:number;actor:number;target:number;turn:number;depth:number};

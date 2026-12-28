@@ -11,6 +11,8 @@ export const checkFieldChoices=(trace,label,probes)=>checkChoices(trace,label,pr
   /Attached card choice and settlement authority/,/invalid attached card choice or settlement/);
 export const checkGiftChoices=(trace,label,probes)=>checkChoices(trace,label,probes,"giftChoice",
   /Gift request or exact payment/,/invalid gift history or reward/);
+export const checkReactionChoices=(trace,label,probes)=>checkChoices(trace,label,probes,"reaction",
+  /Reaction choice or history/,/invalid reaction choice or history/);
 function checkChoices(trace,label,probes,slot,local,formal){
   for(const [revision,stage] of probes){
     const altered=structuredClone({initial:trace.initial,moves:trace.moves.slice(0,revision+1)});

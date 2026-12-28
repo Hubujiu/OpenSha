@@ -11,6 +11,8 @@ export type EventCapability = "recordChoice"|"sampleOwned"|"useEquipment"|"shiel
   "ifHandBelow"|"turnOver"|"giveUpTo"|"choose"|"claim"|"take"|"arrangeTop"|"judge"|"turnBonus"|
   "distribute"|"nextPoint"|"again"|"resolveStrike"|"resumeUse";
 
+export type ReactionCapability="firstSuit"|"afterUse"|"discardZone"|"linkSeat"|"mirrorActual"|"effectiveColor"|"linkedCount"|"originalTargets"|"cancelSelf"|"familyChoice"|"restrictHand";
+
 export type GiftCapability="rankSum"|"dealByCap"|"limitByCap"|"singleAttack"|"trackUse"|"blindOrGear"|"giveExact"|"revealHand"|"absentNames"|"distinctRefill"|"discardHistory"|"mayUsePhysical"|"returnDiscard";
 
 export type FieldCapability="afterEvade"|"deposit"|"releaseField"|"subtractAttack"|"drawPer"|"extraAttackPer"|"upToPoints"|"fieldLimit"|"fieldThreshold"|"grantAction"|"ifMoreHand"|"targetsOther"|"discardBoard"|"swapEqual";
@@ -30,7 +32,7 @@ export type HistoryCapability = "countUse"|"onCount"|"atClose"|"denyResponse"|"a
 
 export type Capability = Readonly<{
   id:string;
-  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability|TransferCapability|SetCapability|OfferCapability|FieldCapability|GiftCapability;
+  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability|TransferCapability|SetCapability|OfferCapability|FieldCapability|GiftCapability|ReactionCapability;
   reads:readonly string[];
   writes:readonly string[];
   suspends:boolean;
@@ -39,6 +41,28 @@ export type Capability = Readonly<{
 }>;
 
 const definitions:Capability[]=[
+  {id:"history.firstSuit",operation:"firstSuit",reads:["physical","effective","suit","turn"],writes:["history"],suspends:false,
+    contracts:["OpenSha.Reaction.fresh_iff"],boundary:"Record exactly one previously unseen effective suit of a committed single-card use."},
+  {id:"schedule.afterUse",operation:"afterUse",reads:["history","use","stack"],writes:["history","stack"],suspends:true,
+    contracts:["OpenSha.Reaction.pop_last"],boundary:"Release only the most recently suspended use, after its settlement."},
+  {id:"choice.discardZone",operation:"discardZone",reads:["zones","seats","permissions"],writes:["choice","transfers","discard"],suspends:true,
+    contracts:["OpenSha.Reaction.visible_only"],boundary:"Show the owner actual hand cards and other players only public zones or one opaque choice."},
+  {id:"history.linkSeat",operation:"linkSeat",reads:["seats","window"],writes:["relations"],suspends:true,
+    contracts:["OpenSha.Reaction.other_seat"],boundary:"A mandatory opening choice names one other living seat."},
+  {id:"events.mirrorActual",operation:"mirrorActual",reads:["relations","events","turn"],writes:["flags","stack"],suspends:true,
+    contracts:["OpenSha.Reaction.mirror_scope"],boundary:"Copy an actual recovery or damage once per related event."},
+  {id:"judgement.effectiveColor",operation:"effectiveColor",reads:["revealed","modifiers"],writes:["stack"],suspends:true,
+    contracts:["OpenSha.Reaction.color_cases"],boundary:"Resolve the final suit after replacements and select the corresponding branch."},
+  {id:"count.linkedCount",operation:"linkedCount",reads:["relations","target"],writes:[],suspends:false,
+    contracts:["OpenSha.Reaction.plain_count","OpenSha.Reaction.linked_count"],boundary:"Apply the override only when the target is the recorded seat."},
+  {id:"filter.originalTargets",operation:"originalTargets",reads:["use","target"],writes:[],suspends:false,
+    contracts:["OpenSha.Reaction.target_membership"],boundary:"Test membership and the distinct count before individual cancellations."},
+  {id:"use.cancelSelf",operation:"cancelSelf",reads:["source","target","card","stack"],writes:["stack"],suspends:false,
+    contracts:["OpenSha.Reaction.cancel_one"],boundary:"Remove one matching target while retaining all earlier and later entries."},
+  {id:"choice.familyChoice",operation:"familyChoice",reads:["damage","source","turn"],writes:["choice","flags"],suspends:true,
+    contracts:["OpenSha.Reaction.family_range"],boundary:"Offer a closed category set only once per damage event."},
+  {id:"limit.restrictHand",operation:"restrictHand",reads:["flags","turn","actor","hand","costs"],writes:[],suspends:false,
+    contracts:["OpenSha.Reaction.hand_scope"],boundary:"Reject blocked physical hand materials until the turn changes."},
   {id:"choice.rankSum",operation:"rankSum",reads:["cards","ranks","reserved"],writes:["choice"],suspends:true,
     contracts:["OpenSha.Gift.prefix_possible"],boundary:"Require a subset of the unreserved cards reaching the exact remaining sum."},
   {id:"deal.dealByCap",operation:"dealByCap",reads:["maxHp","loadout"],writes:["deck","hand","transfers"],suspends:true,

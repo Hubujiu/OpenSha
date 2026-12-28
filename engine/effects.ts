@@ -21,12 +21,11 @@ import {mouCaoStep,mouCaoBefore} from "./abilities/h4b-mou-cao.ts";
 import {zhenStep} from "./abilities/h4b-zhen.ts";
 import {chunStep} from "./abilities/h4b-chun.ts";
 import {xiaStep as mouXiaStep} from "./abilities/h4b-xia.ts";
-import {offerMao} from "./abilities/msgs-2828.ts";
 import {sunAnswer} from "./abilities/h108a.ts";
 import {onTiming,resolveH207} from "./abilities/h207.ts";
 import {raidStep} from "./abilities/raid-window.ts";
 import {scheduleRaid} from "./use.ts";
-import {xyStep,xyResult,xyTrick} from "./abilities/xi-yang.ts";
+import {runReaction,finishTest,watchTarget} from "./atomic/reactions.ts";
 import {lcStep} from "./abilities/li-cheng.ts";
 import {dzStep,dzBefore} from "./abilities/du-zhong.ts";
 import {caiStep} from "./abilities/cai-pilot.ts";
@@ -151,14 +150,13 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "closeDrink": if (g.turn.pending) spend(g,"fizzle"); break;
     case "targetCheck": recordTarget(g,e.use); break;
     case "h207":resolveH207(g,e);break;
-    case "xy": xyStep(g,e); break;
+    case "reaction":runReaction(g,e);break;
     case "sun":sunAnswer(g,e.choice);break;
     case "lc": lcStep(g,e); break;
-    case "bingqing": offerMao(g,e); break;
     case "donate": runGift(g,e); break;
     case "dz": dzStep(g,e); break;
     case "time":
-      if(e.point===useTimings[5])xyTrick(g,e.use);
+      if(e.point===useTimings[5])watchTarget(g,e.use);
       if(g.h207)onTiming(g,e.use,e.point);
       if (e.point === useTimings[3] && g.stack.some(x=>x.kind === "target" && x.use === e.use))
         g.stack.push({kind:"targetCheck",use:e.use});
@@ -177,7 +175,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "judgeReward": judgeReward(g,e.actor,e.card);break;
     case "judgeResult":
       if(e.judge.reason==="定品")resultB(g,e.judge.actor,e.revealed);
-      if(e.judge.reason==="筹策")xyResult(g,e.judge.actor,e.revealed);
+      if(e.judge.reason==="reaction")finishTest(g,e.judge.actor,e.judge.reaction!,e.revealed);
       judgeResult(g, e.judge, e.revealed); break;
     case "transfer": transfer(g, e.use); break;
     case "target": beginTarget(g, e.use); break;

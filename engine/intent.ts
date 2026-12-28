@@ -1,3 +1,4 @@
+import {restricted} from "./skill-dsl/reaction-book.ts";
 import {allowedGrant,fieldBonus,fieldQuota,grantFor} from "./skill-dsl/field-book.ts";
 import {offerFor,rangeFlag,temporaryRange} from "./skill-dsl/offer-book.ts";
 import type {Offer} from "./skill-dsl/offers.ts";
@@ -310,8 +311,7 @@ export function validIntent(s: Frame, c: Command) {
     if(!gate||!gateAllows(gate.body[4][3],c.kind===2?"play":"respond",ban[1]===0,c.costs.map(id=>catalog[id][2]%2===0)))return false;
   }
   if((c.kind===2 || c.kind===6 && (s.borrowUse || [1,3,4].includes(s.demand))) && c.costs.some(i=>s.flags.includes("jiyu/"+s.actor+"/"+catalog[i][2])))return false;
-  if(c.kind!==3 && c.costs.some(i=>p.hand.includes(i) && s.flags.includes(
-    "msgs-4084-classic/sk-4086/"+s.turn+"/"+s.actor+"/"+["basic","trick","trick","equipment"][catalog[i][1]])))return false;
+  if(c.kind!==3 && c.costs.some(i=>p.hand.includes(i)&&restricted(s.flags,s.turn,s.actor,catalog[i][1])))return false;
   if(s.actor===s.owner && transferAt("useEnd",p.general) && (c.kind===2 || c.kind===6 &&
     (s.borrowUse || s.demand===3 || s.demand===4)) && c.costs.some(id=>s.pilot.banned.includes(id)))return false;
   if(c.kind===2 && s.pilot.blocked && (c.targets.some(i=>i!==c.actor) ||

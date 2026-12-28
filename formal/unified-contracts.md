@@ -300,3 +300,16 @@ randomly obtained hand card. It does not prove uniform sampling.
 Ten legal in-range substitutions and thirteen corrupted records exercise
 the host and independent replay. Finite comparison includes 310 rank costs,
 343 face comparisons, 32 reward conditions and 1,575 request cases.
+
+## Scoped reactions and nested uses
+
+`ReactionSpec.lean` proves the freshness guard, last-in first-out release,
+zone visibility, link scope, effective branch index, target membership,
+single cancellation and hand scope. The compiled data includes the original
+target minimum, branch quantities and linked override. `ReactionReplay.lean`
+checks the owner, ordered menu, cue, recipient, card route, health delta or
+intervention, relation, expiry of declared restrictions and nested use stack.
+The release check covers rescue and counter chains. Ordinary duel responses
+do not open a use. The host still supplies the original trigger and damage
+event, including the original targets before individual cancellations.
+The 1,783 independent finite comparisons supplement the replay checks.

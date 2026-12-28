@@ -1,3 +1,4 @@
+import {recordSuit} from "./atomic/reactions.ts";
 import {turnBonus} from "./atomic/events.ts";
 import {observeCard} from "./atomic/fields.ts";
 import {used14393} from "./abilities/msgs-14393.ts";
@@ -160,6 +161,8 @@ export function resolveReply(g: Game, q: Response, reply: Reply | null) {
       }
       const chain = q.chain ?? [];
       const use: Use = { actor, card: reply.card, target: chain.at(-1)?.actor ?? q.use.actor, as: reply.as, materials: costs };
+      const release=recordSuit(g,use);
+      if(release)use.afterUse=release;
       if(g.scenario.training && recordFamily(g,p,use))use.study=true;
       const seats = counterable(g,actor,use.target,def(g,use)) ? seatOrder(g, g.turn.seat).filter(s => s !== actor) : [];
       g.stack.push({ kind: "counter", use: q.use, cancelled: rule("toggle", Number(q.cancelled)) === 1, seats, chain: [...chain, use] });
@@ -191,6 +194,7 @@ export function followCounter(g: Game, e: Extract<Effect, { kind: "counter" }>) 
   const chain = e.chain ?? [];
   for (let i = 0; i < chain.length; i++) {
     const use = chain[i];
+    if(use.afterUse)g.stack.push(use.afterUse);
     for (const card of use.materials ?? [use.card]) g.stack.push({ kind: "settle", card });
     if(g.scenario.training && use.as==="无懈可击" && use.materials?.length===2 && has(g.players[use.actor],"龙魂"))
       g.stack.push({kind:"blackPair",actor:use.actor});
