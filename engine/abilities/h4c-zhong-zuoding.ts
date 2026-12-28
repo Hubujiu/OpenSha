@@ -7,7 +7,7 @@ import {deck,hand} from "../movement.ts";
 import {omit,targetOption} from "./jobs.ts";
 import {zhongHero,zuodingSkill} from "./h4c-zhong-binding.ts";
 
-export type ZhongSource={owner:number;source:number;card:number;targets:number[];token:number;turn:number;face:string;form:"printed"|"qixi"|"fan";suit:number};
+export type ZhongSource={owner:number;source:number;payer:number;card:number;targets:number[];token:number;turn:number;face:string;form:"printed"|"qixi"|"fan"|"lord";suit:number};
 export type ZhongDamage={target:number;index:number;amount:number;turn:number;phase:number;at:number};
 export type ZhongOffer=ZhongSource&{sourceSeq:number;eligible:number[]};
 export type ZhongChecked=ZhongOffer&{hurt:readonly number[];alive:number[];checkedSeq:number;offered:boolean;at:number;damageCount:number;moveCount:number;vitals:number[]};
@@ -44,19 +44,22 @@ export function queueZhong(g:Game,reversed:readonly Use[]){
   if(!p||g.turn.phase!=="play"||u.actor!==g.turn.seat||p.seat===u.actor||u.virtual||u.materials||u.judging||u.rescuing||
     raw?.suit!=="♠"||printed(g,actor,u.card).suit!=="♠"||
     reversed.some(v=>v.actor!==u.actor||v.card!==u.card||v.as!==u.as||v.materials||v.virtual||v.target==null))return;
+  const payer=u.paymentActor??u.actor,paid=g.players[payer];
+  const lord=!!u.lordAttack&&payer!==u.actor&&actor.general?.name==="刘备"&&has(actor,"激将")&&!u.as&&raw.name==="杀"&&paid?.general?.faction==="蜀"&&paid.hand.includes(u.card)&&printed(g,paid,u.card).suit==="♠";
+  if(u.lordAttack&&!lord)return;
   const stored=actor.storage.includes(u.card)&&actor.equipment.treasure!==undefined&&g.scenario.cards[actor.equipment.treasure]?.name==="木牛流马";
   const qixi=u.as==="过河拆桥"&&raw.name!==u.as&&actor.general?.name==="甘宁"&&has(actor,"奇袭")&&(actor.hand.includes(u.card)||Object.values(actor.equipment).includes(u.card)||stored);
   const fan=u.as==="火杀"&&raw.name==="杀"&&(actor.hand.includes(u.card)||stored)&&actor.equipment.weapon!==undefined&&g.scenario.cards[actor.equipment.weapon]?.name==="朱雀羽扇";
   if(u.as&&!qixi&&!fan)return;
   const targets=[...new Set(reversed.slice().reverse().map(v=>v.target!))];
   if(targets.length){
-    const source:ZhongSource={owner:p.seat,source:u.actor,card:u.card,targets,token:g.revision-1,turn:g.turn.number,face:u.as??raw.name,form:qixi?"qixi":fan?"fan":"printed",suit:0};
+    const source:ZhongSource={owner:p.seat,source:u.actor,payer,card:u.card,targets,token:g.revision-1,turn:g.turn.number,face:u.as??raw.name,form:lord?"lord":qixi?"qixi":fan?"fan":"printed",suit:0};
     g.zhongSources=[...g.zhongSources??[],source];g.zhongQueued=[...g.zhongQueued??[],source];
     g.stack.push({kind:"zhong",actor:p.seat,stage:"offer",source});
   }
 }
 function sourceEvent(g:Game,s:ZhongSource){
-  return g.events.findLast(e=>e.type==="play"&&e.actor===s.source&&e.card===s.card&&(s.form==="printed"?!e.as:e.as===s.face)&&e.turn===g.turn.number);
+  return g.events.findLast(e=>e.type==="play"&&e.actor===s.source&&e.card===s.card&&(s.form==="printed"||s.form==="lord"?!e.as:e.as===s.face)&&e.turn===g.turn.number);
 }
 const mark=(seq:number)=>zuodingSkill.key+"/seen/"+seq;
 export function stepZhong(g:Game,e:ZhongStep){

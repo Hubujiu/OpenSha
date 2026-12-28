@@ -64,7 +64,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   const { actor, card } = input;
   const p = g.players[actor], owner = g.players[payer];
   const { effect: e } = def(g, input);
-  const u = { ...input };
+  const u = { ...input,paymentActor:payer };
   if(g.scenario.training && dragon(g,owner,u))u.bonus=(u.bonus??0)+1;
   if(e.kind==="attack" && e.aim==="other" && listens(g.rules.rules,"@nature")){
     const choices=["normal","fire","thunder"] as const,c=def(g,u);

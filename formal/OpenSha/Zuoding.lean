@@ -1,5 +1,6 @@
 import OpenSha.Intent
 import OpenSha.NativeBlade
+import OpenSha.NativeLord
 
 namespace OpenSha.Zuoding
 
@@ -7,9 +8,9 @@ def version := "msgs-2593-classic"
 def mark := version ++ "/sk-2659/seen/"
 def flag (seq : Nat) := mark ++ toString seq
 
-def sourceOf (w : ZhongChecked) : ZhongSource := ⟨w.owner,w.source,w.card,w.targets,w.token,w.turn,w.face,w.form,w.suit⟩
-def offerOf (w : ZhongChecked) : ZhongOffer := ⟨w.owner,w.source,w.card,w.targets,w.token,w.turn,w.face,w.form,w.suit,w.sourceSeq,w.eligible⟩
-def journalOffer (w : ZhongJournal) : ZhongOffer := ⟨w.owner,w.source,w.card,w.targets,w.token,w.turn,w.face,w.form,w.suit,w.sourceSeq,w.eligible⟩
+def sourceOf (w : ZhongChecked) : ZhongSource := ⟨w.owner,w.source,w.payer,w.card,w.targets,w.token,w.turn,w.face,w.form,w.suit⟩
+def offerOf (w : ZhongChecked) : ZhongOffer := ⟨w.owner,w.source,w.payer,w.card,w.targets,w.token,w.turn,w.face,w.form,w.suit,w.sourceSeq,w.eligible⟩
+def journalOffer (w : ZhongJournal) : ZhongOffer := ⟨w.owner,w.source,w.payer,w.card,w.targets,w.token,w.turn,w.face,w.form,w.suit,w.sourceSeq,w.eligible⟩
 def sourceKey (w : ZhongSource) := (w.token,w.source,w.card)
 
 def sameSet (a b : List Nat) : Bool :=
@@ -93,12 +94,21 @@ def sourceZone (s : Frame) (z : ZhongSource) : Option Nat :=
     else none
 
 def queueOK (s t : Frame) (c : Command) (z : ZhongSource) : Bool :=
-  queueRequired s c && sourceForm s c == some (z.form,z.face) && z.suit == 0 &&
+  z.payer == z.source && queueRequired s c && sourceForm s c == some (z.form,z.face) && z.suit == 0 &&
   z.turn == s.turn && s.phase == 3 && s.owner == c.actor && z.source == c.actor && z.owner != z.source &&
   (s.people[z.owner]?).any (fun p => p.general == version && p.life == 0) &&
   z.token == c.stamp && c.costs == [z.card] &&
   t.transfers.any (fun m => m.id == z.card && some m.src == sourceZone s z && m.dst == 2 && !m.bottom) &&
   !z.targets.isEmpty && sameSet z.targets (targets s c z.card)
+
+def lordQueueOK (s t : Frame) (c : Command) (z : ZhongSource) : Bool :=
+  match s.pilot.lordAsk.head? with
+  | some a => NativeLord.sourceRequired s c && z.form == "lord" && z.face == "杀" && z.suit == 0 &&
+    z.source == a.lord && z.payer == a.payer && z.owner != a.lord &&
+    (s.people[z.owner]?).any (fun p => p.general == version && p.life == 0) &&
+    z.token == c.stamp && z.turn == s.turn && c.costs == [z.card] && sameSet z.targets [a.target] &&
+    t.transfers.any (fun m => m.id == z.card && m.src == 3+4*z.payer && m.dst == 2 && !m.bottom)
+  | none => false
 
 def lifeAt (s t : Frame) (target n : Nat) : Option Int := do
   let p ← s.people[target]?
@@ -165,7 +175,8 @@ def jizhiRule : Ruleset.Rule :=
 
 def delayedJournalOK (s t : Frame) (z : ZhongSource) (yesChoice : Bool) : Bool :=
   let key : Ruleset.Key := ⟨z.source,2⟩
-  let event : Ruleset.Signal := ⟨"使用时",z.source,none,Deck.face z.card,"锦囊",0,some z.card⟩
+  let target := if z.face == "顺手牵羊" && z.targets.length == 1 then z.targets.head? else none
+  let event : Ruleset.Signal := ⟨"使用时",z.source,target,Deck.face z.card,"锦囊",0,some z.card⟩
   s.book.contains jizhiRule &&
   (match s.journal with
   | [.begin _ e, .step (.automatic (.opened e' a keys)), .step (.automatic (.entered k))] =>
@@ -188,7 +199,7 @@ def delayedOK (s t : Frame) (c : Command) (w : ZhongChecked) : Bool :=
   let z := sourceOf w
   z.token+1 == c.stamp && s.prompt == 2 && s.count == 2 && c.kind == 0 && c.choice <= 1 &&
   c.actor == z.source && s.actor == z.source && s.owner == z.source &&
-  (s.people[z.source]?.map Person.general) == some "黄月英" && z.card < Deck.size && z.form == "printed" && z.face == Deck.face z.card && z.suit == 0 &&
+  (s.people[z.source]?.map Person.general) == some "黄月英" && z.card < Deck.size && z.payer == z.source && z.form == "printed" && z.face == Deck.face z.card && z.suit == 0 &&
   (Deck.card z.card).family == 1 && (Deck.card z.card).suit == 0 &&
   z.turn == s.turn && t.turn == s.turn && s.phase == 3 && t.phase == 3 && t.owner == z.source && t.ticks.isEmpty &&
   s.resolving.contains z.card && t.resolving.contains z.card && s.pilot.zhongSources == [z] &&
@@ -205,7 +216,7 @@ def deadQuiescent (s t : Frame) : Bool :=
   match s.people.zipIdx.filter (fun (p,_) => p.general == version),
     t.people.zipIdx.filter (fun (p,_) => p.general == version) with
   | [(p,i)], [(q,j)] => i == j && p.life == 2 && q.life == 2 && p.hp == 0 && q.hp == 0 &&
-    q.changes.isEmpty && s.pilot.bladeEvade.isEmpty && s.pilot.bladeOffer.isEmpty && t.pilot.bladeEvade.isEmpty && t.pilot.bladeOffer.isEmpty && s.pilot.zhongSources.isEmpty && s.pilot.zhongOffer.isEmpty &&
+    q.changes.isEmpty && s.pilot.lordMenu.isEmpty && s.pilot.lordAsk.isEmpty && t.pilot.lordMenu.isEmpty && t.pilot.lordAsk.isEmpty && s.pilot.bladeEvade.isEmpty && s.pilot.bladeOffer.isEmpty && t.pilot.bladeEvade.isEmpty && t.pilot.bladeOffer.isEmpty && s.pilot.zhongSources.isEmpty && s.pilot.zhongOffer.isEmpty &&
     t.pilot.zhongSources.isEmpty && t.pilot.zhongOffer.isEmpty && t.pilot.zhongQueued.isEmpty &&
     t.pilot.zhongConsumed.isEmpty && t.pilot.zhongChecked.isEmpty && t.pilot.zhongJournal.isEmpty
   | _, _ => false
@@ -216,21 +227,22 @@ def holdCode (s t : Frame) (c : Command) : Nat :=
   let id := use.costs.headD Deck.size
   let raw := (Deck.card id).suit
   let eff := Intent.suit s id
-  if !NativeBlade.ledger s t c then 8
+  if !NativeLord.ledger s t c then 9
+  else if !NativeBlade.ledger s t c then 8
   else if !t.generals.contains version then 0
   else if relevantSingle s use && ((raw : Int) != eff) && (raw == 0 || eff == 0) then 6
   else if relevantSingle s use && eff == 0 && use.name != "" && (sourceForm s use).isNone then 7
   else if t.phase == 3 && (s.phase != 3 || s.turn != t.turn) && !p.zhongDamage.isEmpty && !deadQuiescent s t then 1
   else if p.zhongChecked.any (fun w => w.token != c.stamp && !delayedOK s t c w) then 2
   else if p.zhongChecked.any (fun w => w.damageCount > 0 || w.vitals.any (· > 0)) then 3
-  else if !p.zhongQueued.isEmpty && (sourceForm s use).isNone then 4
+  else if !p.zhongQueued.isEmpty && (sourceForm s use).isNone && !NativeLord.sourceRequired s c then 4
   else if p.zhongConsumed.length > p.zhongChecked.length then 5
   else 0
 
 def ledgerMatches (s t : Frame) (c : Command) : Bool :=
   let use := NativeBlade.sourceCommand s c
   holdCode s t c == 0 && damageOK s t && s.pilot.zhongOffer.length <= 1 &&
-  t.pilot.zhongQueued.length == (queueRequired s use).toNat && t.pilot.zhongQueued.all (queueOK s t use) &&
+  t.pilot.zhongQueued.length == (queueRequired s use || NativeLord.sourceRequired s c).toNat && t.pilot.zhongQueued.all (fun z => if z.form == "lord" then lordQueueOK s t c z else queueOK s t use z) &&
   (let pending := s.pilot.zhongSources ++ t.pilot.zhongQueued
    decide (pending.map sourceKey).Nodup && t.pilot.zhongSources.all (fun z => t.resolving.contains z.card) &&
    (match t.pilot.zhongConsumed, t.pilot.zhongChecked with

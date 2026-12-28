@@ -27,6 +27,7 @@ import { windows, validWindows } from "./windows.ts";
 import { scheduled } from "./schedule.ts";
 import { nextUsage } from "./usage.ts";
 import { trialVitals } from "./health.ts";
+import { zhongLordView } from "./abilities/native-lord-source.ts";
 import { zhongBladeView } from "./abilities/native-blade-source.ts";
 import type { Vitals } from "./health.ts";
 
@@ -35,7 +36,7 @@ import type { Vitals } from "./health.ts";
 // never be passed to a bot, display widget or public match log.
 export function project(g: Game) {
   const q = g.prompt;
-  const blade=zhongBladeView(g);
+  const blade=zhongBladeView(g),lord=zhongLordView(g);
   const demand = !q ? 0 : q.kind === "assist" ? q.request.kind === "evade" ? 1 : 2 :
     q.kind === "evade" ? 1 : q.kind === "duel" || q.kind === "borrow" ? 2 :
     q.kind === "counter" ? 3 : q.kind === "rescue" ? 4 : 0;
@@ -91,6 +92,7 @@ export function project(g: Game) {
     qing:qingView(g),
     pilot:{
       bladeEvade:blade.evade,bladeOffer:blade.offer,bladeEvents:g.nativeBladeEvents??[],
+      lordMenu:lord.menu,lordAsk:lord.ask,lordEvents:g.nativeLordEvents??[],
       zhongHurt:g.turn.phase==="play"?g.zhongHurt??[]:[],zhongDamage:g.zhongDamage??[],
       zhongSources:g.zhongSources??[],zhongQueued:g.zhongQueued??[],zhongConsumed:g.zhongConsumed??[],
       zhongOffer:g.zhongOffer?[g.zhongOffer]:[],zhongChecked:g.zhongChecked??[],zhongJournal:g.zhongJournal??[],
@@ -209,6 +211,7 @@ heroes.set("",0);
 const kejiOwners = new Set<string>(roster.filter(h=>h.skills.some(name=>name === "克己")).map(h=>h.name));
 const canSkip = (s:Frame) => kejiOwners.has(s.people[s.actor]?.general) && !s.flags.includes("usedAttack");
 export function checkOpening(s: Frame) {
+  requireRule(!s.pilot.lordMenu.length&&!s.pilot.lordAsk.length&&!s.pilot.lordEvents.length,"initial native Lord request witness empty");
   requireRule(!s.pilot.bladeEvade.length&&!s.pilot.bladeOffer.length&&!s.pilot.bladeEvents.length,"initial native Blade witness empty");
   requireRule(!s.pilot.zhongHurt.length&&!s.pilot.zhongDamage.length&&!s.pilot.zhongSources.length&&!s.pilot.zhongQueued.length&&!s.pilot.zhongConsumed.length&&!s.pilot.zhongOffer.length&&!s.pilot.zhongChecked.length&&!s.pilot.zhongJournal.length&&!s.flags.some(f=>f.startsWith("msgs-2593-classic/sk-2659/seen/")||f.startsWith("huomo/")),"initial Zhong ledgers empty");
   requireRule(!s.pilot.huomoActive.length&&!s.pilot.huomoIssued.length&&!s.pilot.huomoClosed.length&&!s.pilot.huomoHits.length&&!s.pilot.huomoEffects.length&&!s.pilot.huomoResolved.length&&!s.pilot.huomoDemand&&!s.pilot.huomoTarget&&!s.pilot.huomoNeed,"initial Huomo empty");
