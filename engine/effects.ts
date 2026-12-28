@@ -270,7 +270,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "attack": defend(g, e, true); break;
     case "evade": defend(g, e.attack, false); break;
     case "hit": hit(g, e.attack); break;
-    case "miss": miss(g, e.attack); break;
+    case "miss": miss(g, e.attack,e.defense); break;
     case "ice": ice(g, e); break;
     case "counter": followCounter(g, e); break;
     case "duel":

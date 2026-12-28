@@ -5,6 +5,9 @@ import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {newMatch,chooseBotAction,submit,perspective,restore,encode,checkState} from "../engine/index.ts";
 import {project,command} from "../engine/kernel.ts";
+import {bladeView} from "../engine/abilities/native-blade-source.ts";
+import {bladePairOK,bladeChainOK} from "../engine/abilities/native-blade-check.ts";
+import {writeFileSync} from "node:fs";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
 import {printed} from "../engine/abilities/filters.ts";
 import {huomoSkill,zhongHero} from "../engine/abilities/h4c-zhong-binding.ts";
@@ -28,13 +31,14 @@ function classify(g,p,a){
  return null;
 }
 let blade,seed8Count=0;
+const chains=[],proofNeg=[];
 for(const [lane,targets] of [["negative",wanted.negative]]){
  const stat=stats[lane]={searched:0,selected:0,terminal:0,unavailable:0,steps:0,seen:[],drafted:{},heldWeaponTurns:0,heldTreasureTurns:0,errors:[]};
  for(const seed of [1,2,8,8]){
   const declining=seed===8&&++seed8Count===2;
   if(declining)delete observations["longdan-red"]; // reset policy-only coverage, not Game state, for exact same draft and prefix
   if(targets.every(k=>observations[k])&&seed!==8)break;
-  stat.searched++;let m=newMatch(mode,seed),selected=false,steps=0,pending=[],nonce=new Set();
+  stat.searched++;const chain=[];let m=newMatch(mode,seed),selected=false,steps=0,pending=[],nonce=new Set();
   if(!m.state.draft.pool.flat().some(h=>h.versionKey===ver)){stat.unavailable++;continue;}
   while(m.state.prompt&&steps<5000){
    const g=m.state,q=g.prompt,v=perspective(g,q.actor),p=g.players[q.actor],z=g.players.find(p=>p.general?.versionKey===ver);
@@ -76,6 +80,10 @@ for(const [lane,targets] of [["negative",wanted.negative]]){
    const action=command(a),costs=a.type==="play"?(a.materials??[a.card]):[],source=kind?{card:a.card,as:a.as,skills:p.general?.skills,actor:p.seat,hero:p.general?.name,targets:[a.target,...a.extra??[]],raw:costs.map(id=>g.scenario.cards[id]),effective:suits(g,p,costs),zones:costs.map(id=>own(p,id)),equipment:p.equipment,storage:p.storage,turn:g.turn.number,hurt:g.zhongHurt??[],owner:z.seat,revision:g.revision}:null;
    try{m=submit(m,a);checkState(m.state);}catch(e){stat.errors.push({seed,rev:g.revision,action,error:String(e)});console.log("NATIVE_SOURCE_REAL_ERROR "+JSON.stringify(stat.errors.at(-1)));break;}
    steps++;
+   if(seed===8&&g.revision>=63&&g.revision<=(declining?66:67)){
+    const stage=["direct","evade","menu",declining?"decline":"launch","reward"][g.revision-63];const pair={stage,before:project(g),after:project(m.state),command:action,bv:bladeView(g),av:bladeView(m.state),events:m.state.events.filter(e=>e.seq>g.sequence&&(e.type==="play"||e.type==="respond"))};
+    if(!bladePairOK(pair)){console.error("BLADE_LOCAL_REJECT "+JSON.stringify({stage,bv:pair.bv,av:pair.av,command:action,s:{prompt:pair.before.prompt,book:pair.before.book.map(r=>r.point),offer:pair.before.pilot.zhongOffer},t:{prompt:pair.after.prompt,moves:pair.after.transfers,queue:pair.after.pilot.zhongQueued,journal:pair.after.pilot.zhongJournal},events:pair.events}));throw Error("actual local proof rejected "+stage);}
+    chain.push(pair);console.log("BLADE_LOCAL_STAGE "+JSON.stringify({stage,bv:pair.bv,av:pair.av,command:action}));}
    if(seed===8&&g.revision>=63&&g.revision<=67)console.log("BLADE_PRIOR_FRAME "+JSON.stringify({declining,revision:g.revision,prompt:q,action,before:{pilot:project(g).pilot.zhongOffer,actor:project(g).actor,resolving:g.resolving,hand:g.players[q.actor].hand,stack:g.stack.slice(-6)},after:{prompt:m.state.prompt,transfers:m.state.transfers,resolving:m.state.resolving,stack:m.state.stack.slice(-6),events:m.state.events.filter(e=>e.seq>g.sequence),nextTurn:m.state.turn.number,nextPhase:m.state.turn.phase}}));
    if(seed===8&&g.revision===66&&declining){const n=project(m.state);assert.ok(!n.transfers.some(t=>[5,21,16].includes(t.id)&&t.dst===2));assert.ok(!n.pilot.zhongQueued.some(z=>z.token===66));assert.ok(m.state.players[4].hand.includes(5));assert.deepEqual(restore(mode,encode(m)).state,m.state);blade.decline={transfers:n.transfers,queues:n.pilot.zhongQueued,hand:m.state.players[4].hand};console.log("BLADE_FOLLOW_DECLINE_ACTUAL "+JSON.stringify(blade));}
    if(seed===8&&g.revision===66&&!declining){const n=project(m.state),move=n.transfers.find(t=>t.id===5&&t.src===19&&t.dst===2),event=m.state.events.find(e=>e.seq>g.sequence&&e.type==="play"&&e.actor===4&&e.card===5&&e.target===0&&!e.as);const source=n.pilot.zhongQueued[0],checked=n.pilot.zhongChecked[0];assert.ok(move&&event&&source&&checked&&checked.offered);assert.equal(source.token,66);assert.equal(checked.sourceSeq,event.seq);assert.deepEqual(source.targets,[0]);assert.deepEqual(restore(mode,encode(m)).state,m.state);Object.assign(blade,{move,event,source,checked});console.log("BLADE_FOLLOW_ACTUAL "+JSON.stringify(blade));}
@@ -92,9 +100,38 @@ for(const [lane,targets] of [["negative",wanted.negative]]){
   stat.selected++;stat.steps+=steps;
   for(const p of m.state.players)if(p.general)stat.drafted[p.general.name]=(stat.drafted[p.general.name]??0)+1;
   if(m.state.result===null)continue;
-  if(seed===8){assert.ok(declining?blade?.decline:blade?.reward);console.log("BLADE_FOLLOW_TERMINAL "+JSON.stringify({steps,result:m.state.result,save:digest(encode(m)),blade}));}
+  if(seed===8){assert.ok(bladeChainOK(chain));chains.push({declining,pairs:chain});assert.ok(declining?blade?.decline:blade?.reward);console.log("BLADE_FOLLOW_TERMINAL "+JSON.stringify({steps,result:m.state.result,save:digest(encode(m)),blade}));}
   stat.terminal++;assert.deepEqual(restore(mode,encode(m)).state,m.state);
   for(const row of pending){observations[row.kind]??={...row,steps,save:digest(encode(m)),result:m.state.result};stat.seen.push(row.kind);console.log("NATIVE_SOURCE_TERMINAL "+JSON.stringify(observations[row.kind]));}
  }
 }
 console.log("NATIVE_SOURCE_SUMMARY "+JSON.stringify({stats,observed:Object.keys(observations),missing:Object.values(wanted).flat().filter(k=>!observations[k]),scope:"original lawful replay; positives and negatives are observation, not new certification; unknowns retain hold"}));
+
+assert.equal(chains.length,2);const yes=chains.find(x=>!x.declining).pairs,no=chains.find(x=>x.declining).pairs;
+function reject(label,pair,change){
+ const bad=structuredClone(pair);change(bad);assert.equal(bladePairOK(bad),false,label);proofNeg.push({label,pair:bad});
+}
+reject("wrong-origin",yes[1],p=>p.av.evade[0].card=21);
+reject("wrong-origin-seq",yes[1],p=>p.av.evade[0].seq++);
+reject("wrong-origin-target",yes[1],p=>p.av.evade[0].target=1);
+reject("wrong-origin-weapon",yes[1],p=>p.av.evade[0].weapon=145);
+reject("missing-evade",yes[2],p=>p.bv.evade=[]);
+reject("wrong-defender",yes[2],p=>p.av.offer[0].defense.actor=2);
+reject("wrong-response",yes[2],p=>p.av.offer[0].defense.card=45);
+reject("missing-real-response-payment",yes[2],p=>p.after.transfers.pop());
+reject("forged-response-seq",yes[2],p=>p.av.offer[0].defense.seq++);
+reject("wrong-menu-order",yes[2],p=>p.av.offer[0].cards.reverse());
+reject("wrong-menu-card",yes[2],p=>p.av.offer[0].cards[0]=143);
+reject("omitted-menu-card",yes[2],p=>p.av.offer[0].cards.pop());
+reject("missing-offer",yes[3],p=>p.bv.offer=[]);
+reject("wrong-launch-index",yes[3],p=>p.command.choice=1);
+reject("wrong-launch-source",yes[3],p=>p.after.pilot.zhongQueued[0].source=3);
+reject("wrong-launch-zone",yes[3],p=>p.after.transfers[0].src=20);
+reject("fake-launch-event",yes[3],p=>p.events[0].card=21);
+reject("decline-as-accept",no[3],p=>p.command.choice=0);
+reject("decline-paid-card",no[3],p=>p.after.transfers.push({id:5,src:19,dst:2,bottom:false}));
+reject("decline-forged-source",no[3],p=>p.after.pilot.zhongQueued=structuredClone(yes[3].after.pilot.zhongQueued));
+reject("wrong-followup-draw",yes[4],p=>p.after.pilot.zhongJournal[0].target=2);
+const cross=structuredClone(chains[0].pairs);cross[2].bv.evade[0].seq++;assert.equal(bladeChainOK(cross),false);
+writeFileSync(process.argv[2]??"blade-local-wire.json",JSON.stringify({chains,negative:proofNeg,cross}));
+console.log("BLADE_LOCAL_PROOF "+JSON.stringify({chains:chains.map(x=>({declining:x.declining,stages:x.pairs.map(p=>p.stage)})),actualPairs:chains.reduce((n,x)=>n+x.pairs.length,0),negative:proofNeg.map(x=>x.label),crossRejected:true,scope:"standalone new context witnesses, not main Kernel integration"}));

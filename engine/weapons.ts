@@ -1,4 +1,4 @@
-import type { Attack, Effect, Game, Option } from "./model.ts";
+import type { Attack, BladeDefense, Effect, Game, Option } from "./model.ts";
 import { cost } from "./abilities/payment.ts";
 import { ask } from "./responses.ts";
 import { assistants, distance, has, item, attackRange, responses, publicName } from "./rules.ts";
@@ -87,7 +87,7 @@ export function ice(g: Game, e: Extract<Effect, { kind: "ice" }>) {
   pick(g, e.source, "寒冰剑 · 弃牌", options);
 }
 
-export function miss(g: Game, a: Attack) {
+export function miss(g: Game, a: Attack, defense?:BladeDefense) {
   const { source, target } = a;
   const p = g.players[source];
   const e = def(g, a).effect;
@@ -113,5 +113,6 @@ export function miss(g: Game, a: Attack) {
   if (options.length) {
     options.push({ label: "放弃", steps: [] });
     pick(g, source, weapon!, options);
+    if(weapon==="青龙偃月刀"&&g.prompt?.kind==="pick")g.prompt={...g.prompt,blade:{attack:a,...(defense?{defense}:{})}};
   }
 }
