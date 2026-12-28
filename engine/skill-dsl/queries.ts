@@ -23,7 +23,7 @@ const fields={
   unlimitedRange:["face","shape"],
   responseCount:["request"],
   recoveryBonus:["lord","other","faction"],
-  recruit:["lord","need"],skipPhase:["phase","attacked"],
+  retrial:["zone","color"],recruit:["lord","need"],skipPhase:["phase","attacked"],
 } as const;
 export type QueryPoint=keyof typeof fields;
 export type QueryRow=Readonly<{
@@ -37,7 +37,7 @@ export type CompiledQuery=Readonly<Omit<QueryRow,"when"> & {
 export const queryCapabilities=freezeData({
   viewAs:"card.viewAs",prohibit:"target.prohibit",unlimitedRange:"target.range",
   responseCount:"response.count",recoveryBonus:"health.bonus",
-  recruit:"response.recruit",skipPhase:"turn.skipPhase",
+  retrial:"judgement.replace",recruit:"response.recruit",skipPhase:"turn.skipPhase",
 } as const);
 
 export function compileQueries(input:unknown):readonly CompiledQuery[] {
@@ -54,7 +54,7 @@ export function compileQueries(input:unknown):readonly CompiledQuery[] {
     const point=text(raw.point) as QueryPoint;
     if(!Object.hasOwn(fields,point))invalid("query point");
     const value=text(raw.value);
-    const values=point==="viewAs"?faces:point==="responseCount"?["1","2","3","4"]:
+    const values=point==="retrial"?["obtain","discard"]:point==="viewAs"?faces:point==="responseCount"?["1","2","3","4"]:
       point==="recoveryBonus"?["1","2","3","4"]:point==="recruit"?["魏","蜀","吴","群"]:["yes"];
     if(!values.includes(value))invalid("query result");
     const conditions=Object.entries(object(raw.when)).map(([name,values])=>{
@@ -65,7 +65,8 @@ export function compileQueries(input:unknown):readonly CompiledQuery[] {
          allowed.some(v=>!(domains[fact] as readonly string[]).includes(v)))invalid("query condition");
       return {fact,allowed};
     });
-    if(point==="viewAs"&&!conditions.some(c=>c.fact==="zone"))invalid("material zone");
+    if((point==="viewAs"||point==="retrial")&&!conditions.some(c=>c.fact==="zone"))invalid("material zone");
+    if(point==="retrial"&&conditions.some(c=>c.fact==="zone"&&c.allowed.includes("storage")))invalid("retrial zone");
     if(point==="recruit" && !conditions.some(c=>c.fact==="need"))invalid("response demand");
     if(point==="skipPhase" && !conditions.some(c=>c.fact==="phase"))invalid("phase scope");
     const announce=Object.hasOwn(raw,"announce")?text(raw.announce,24):undefined;

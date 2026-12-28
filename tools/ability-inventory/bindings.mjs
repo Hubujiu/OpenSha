@@ -25,6 +25,7 @@ export function installedBindings(program, root, skills, atomicNames) {
   const catalog = value('content/hero-catalog.ts', 'heroCatalog');
   const queries = value('content/skill-queries.ts', 'skillQueries');
   const actions = value('content/skill-actions.ts', 'skillActions');
+  const events = value('content/skill-events.ts', 'skillEvents');
   const evidence = new Map();
   function installed(key, id, point, names, origin) {
     if (!names.size || [...names].some(name => !atomicNames.has(name))) throw new Error('Missing operation for ' + key);
@@ -42,6 +43,29 @@ export function installedBindings(program, root, skills, atomicNames) {
     const custom = profile.identity.rulePack ? JSON.parse(profile.identity.rulePack).rules : [];
     for (const skill of hero.skills) for (const id of skill.dslRuleIds) {
       if (skill.dslSchema === 3) {
+        const trigger = events.find(a => a.id === id);
+        if (trigger) {
+          if (trigger.key !== skill.key || trigger.versionKey !== hero.versionKey)
+            throw new Error('Missing or foreign event ' + id);
+          const names = new Set();
+          function collect(body) {
+            for (const op of body) {
+              names.add(op[0] === 'pay' ? 'payCards' : op[0]);
+              if (op[0] === 'choose') { collect(op[5]); collect(op[6]); }
+              if (op[0] === 'judge') { collect(op[2]); collect(op[3]); }
+            }
+          }
+          collect(trigger.body);
+          if (!names.size || [...names].some(name => !atomicNames.has(name))) throw new Error('Unknown event operation ' + id);
+          const module = source('engine/atomic/events.ts');
+          const dispatcher = module.statements.find(n => ts.isFunctionDeclaration(n) &&
+            n.name?.text === 'startEvent' && n.body?.statements.length);
+          if (!dispatcher) throw new Error('Missing event dispatcher');
+          if (!evidence.has(skill.key)) evidence.set(skill.key, []);
+          evidence.get(skill.key).push({id, point:trigger.point, operations:[...names].sort(),
+            origin:'content/skill-events.ts', dispatcher:{...location(root,dispatcher),function:'startEvent'}});
+          continue;
+        }
         const action = actions.find(a => a.id === id);
         if (action) {
           if (action.key !== skill.key || action.versionKey !== hero.versionKey || action.order === 'equipment')

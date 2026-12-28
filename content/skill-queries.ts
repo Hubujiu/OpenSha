@@ -34,4 +34,6 @@ export const skillQueries=[
     when:{lord:["yes"],need:["slash","playSlash"]},value:"蜀"},
   {id:100016,versionKey:"msgs-1932-classic",key:"克己",point:"skipPhase",
     when:{phase:["discard"],attacked:["no"]},value:"yes"},
+  {id:100017,versionKey:"msgs-1166-classic",key:"鬼才",point:"retrial",
+    when:{zone:["hand"]},value:"discard"},
 ] as const satisfies readonly QueryRow[];

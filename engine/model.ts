@@ -166,8 +166,8 @@ export type Timing = typeof ruleTimings[number];
 export type Trace = { point: Timing; actor: Seat; target?: Seat | null; card?: CardId; as?: string;
   amount?: number; nature?: Nature };
 export type Option = { label: string; card?: CardId; target?: Seat; cell?:number; priority?: number; steps: Effect[] };
-export type Judge = { actor: Seat; reason: "定品" | "潜袭" | "筹策" | "delay" | "武魂" | "悲歌" | "双雄" | "屯田" | "八卦阵" | "洛神" | "铁骑" | "刚烈" | "暴虐" | "雷击";
-  use?: Use; attack?: Attack; source?: Seat; assist?: Assist; ambushHit?:DamageEffect };
+export type Judge = { actor: Seat; reason: "定品" | "潜袭" | "筹策" | "delay" | "武魂" | "悲歌" | "双雄" | "屯田" | "八卦阵" | "event" | "暴虐" | "雷击";
+  cursor?:import("./atomic/events.ts").EventCursor; use?: Use; attack?: Attack; source?: Seat; assist?: Assist; ambushHit?:DamageEffect };
 export type Attack = { kind: "attack"; source: Seat; target: Seat; card: CardId; damage: number; nature: Nature;
   h207Id?:number;
   ignoreArmor?: boolean; needed?: number; helpOffered?: boolean; as?: string; materials?: CardId[] };
@@ -281,10 +281,10 @@ export type Effect =
   | { kind: "logSkill"; actor: Seat; name: string; origin?:Extract<EventData,{type:"skill"}>["origin"] }
   | { kind: "flag"; name: string }
   | { kind: "afterDamage"; actor: Seat; source: Seat | null; amount: number; card?: CardId; materials?: CardId[];
-      mouTicket?:number; yangSeq?:number; reaction?: "奸雄" | "遗计" | "反馈" | "刚烈" }
+      mouTicket?:number; yangSeq?:number; reaction?: number }
   | { kind: "stars"; actor: Seat; remaining: CardId[]; top: CardId[]; bottom: CardId[];
       look?: number; keep?: number; title?: string; repeat?:boolean }
-  | { kind: "bequeath"; actor: Seat; left: number; ids?: CardId[] }
+  | import("./atomic/events.ts").EventEffect
   | import("./abilities/h2-yang-borrow.ts").YangBorrowStep
   | import("./abilities/h2-jie-dai.ts").JieDaiStep
   | import("./abilities/h3-yue.ts").YueStep
@@ -313,8 +313,7 @@ export type Effect =
   | { kind: "judgeStart"; judge: Judge }
   | { kind: "replaceJudge"; judge: Judge; revealed: CardId; seats: Seat[] }
   | { kind: "judgeResult"; judge: Judge; revealed: CardId }
-  | { kind: "swapJudge"; actor: Seat; card: CardId; old: CardId; name: string }
-  | { kind: "retaliate"; actor: Seat; target: Seat }
+  | { kind: "swapJudge"; actor: Seat; card: CardId; old: CardId; name: string; obtain?:boolean }
   | { kind: "gain"; actor: Seat; card: CardId }
   | { kind: "judgeReward"; actor: Seat; card: CardId }
   | { kind: "evade"; attack: Attack }

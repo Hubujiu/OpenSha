@@ -1,3 +1,4 @@
+import {eventRules,startEvent,turnBonus} from "./atomic/events.ts";
 import {recoveryBonus,responseCount} from "./atomic/queries.ts";
 import {guanAfterUse} from "./abilities/guan.ts";
 import {usedA} from "./abilities/h4a.ts";
@@ -22,7 +23,7 @@ import { onThreat } from "./abilities/honor.ts";
 import { afterUse,beforeEquip,recordFamily } from "./abilities/study.ts";
 import { afterStrike } from "./abilities/authority.ts";
 import { answer } from "./responses.ts";
-import { insist,offerStance,rememberUse,barred } from "./abilities/vows.ts";
+import { insist,offerStance,rememberUse } from "./abilities/vows.ts";
 import { ward } from "./abilities/inquiry.ts";
 import { canTake,counterable as allowsCounter } from "./ruleset/permissions.ts";
 import { fervor,indulge,seekAid } from "./abilities/awakening.ts";
@@ -39,7 +40,7 @@ import { bow } from "./abilities/reactions.ts";
 import { heal } from "./damage.ts";
 import { useTimings } from "./model.ts";
 import type { Effect, Game, Option, Use } from "./model.ts";
-import { canDuel, extraSlash, slashBudget, seatOrder, distance, has, item, attackRange, publicName } from "./rules.ts";
+import { extraSlash, slashBudget, seatOrder, has, item } from "./rules.ts";
 import { blocksRaid,openRaid } from "./abilities/invasion.ts";
 import { dispatch } from "./triggers.ts";
 import { listens,resolveQuery } from "./ruleset/core.ts";
@@ -204,26 +205,10 @@ export function beginTarget(g: Game, use: Use) {
   if(slash && g.scenario.training && uponAttack(g,g.players[actor],use,t))return;
   if(slash && g.scenario.training && bow(g,use,t))return;
   if(slash && g.scenario.training && guardTarget(g,use,t))return;
-  if (slash && !use.checkedRedirect && has(t, "流离")) {
-    const options: Option[] = [];
-    const next = { ...use, checkedRedirect: true };
-    for (const cost of [...t.hand,...Object.values(t.equipment)]) {
-      const range = attackRange(g,t,cost);
-      for (const other of g.players) {
-        if (other.seat === actor || other === t || !canDuel(other) || use.extra?.includes(other.seat)) continue;
-        if(g.scenario.training && use.chosen?.includes(other.seat))continue;
-        if(g.scenario.training && barred(g,actor,other.seat) && !use.insist)continue;
-        const dist = distance(g,t.seat,other.seat,cost);
-        if (dist > range) continue;
-        options.push({ label: g.scenario.cards[cost].name + " → " + publicName(other), card: cost, target: other.seat, priority: 1,
-          steps: [{ kind: "logSkill", actor: t.seat, name: "流离" }, { kind: "discard", actor: t.seat, card: cost },
-            { kind: "target", use: { ...next, target: other.seat } }] });
-      }
-    }
-    if (options.length) {
-      pick(g, t.seat, "流离 · 弃牌改换目标", [...options, { label: "放弃", steps: [{ kind: "target", use: next }] }]);
-      return;
-    }
+  const redirect=slash && !use.checkedRedirect && eventRules(t,"targeted")[0];
+  if(redirect){
+    startEvent(g,{id:redirect.id,actor:t.seat,use});
+    return;
   }
   if(slash && g.scenario.training && indulge(g,use,t))return;
   if (slash && !use.checkedWeapon && !t.concealed && !g.players[actor].concealed && item(g,g.players[actor],"weapon") === "雌雄双股剑" &&
@@ -260,11 +245,15 @@ export function validateTarget(g: Game, use: Use) {
 }
 
 export function zoneOptions(g: Game, actor: Seat, target: Seat, obtain: boolean, includeDelays = true): Option[] {
-  const t = g.players[target];
-  const option = (card: number | null, label: string, priority: number): Option => ({
-    label, priority, steps: [{ kind: "take", actor, target, card, obtain }],
-  });
-  const options: Option[] = [];
+  return zoneSelections(g,actor,target,obtain,includeDelays).map(({card,label,priority})=>({
+    label,priority,steps:[{kind:"take",actor,target,card,obtain}],
+  }));
+}
+
+export function zoneSelections(g:Game,actor:Seat,target:Seat,obtain:boolean,includeDelays:boolean){
+  const t=g.players[target];
+  const option=(card:number|null,label:string,priority:number)=>({card,label,priority});
+  const options:ReturnType<typeof option>[]=[];
   // Obtaining a card puts it in the receiver's hand. Its current hand
   // cannot also be the source, even after self-inflicted damage.
   const eligible=(id:number|null)=>canTake(g,actor,target,obtain,id);
@@ -300,19 +289,18 @@ export function applyCard(g: Game, u: Use) {
       const slash = e.aim === "other";
       const weapon = item(g, p, "weapon");
       const bonus = (u.bonus ?? 0) + Number(slash && weapon === "古锭刀" && !t.hand.length)
-        + Number(slash && g.turn.seat === actor && g.turn.flags.includes("裸衣"));
+        + (slash && g.turn.seat===actor?turnBonus(g.turn.flags,"slash"):0);
       const strike: Effect = { kind: "attack", source: actor, target: t.seat, card, damage: e.amount + bonus,
         ...(u.h207Id?{h207Id:u.h207Id}:{}),
         nature: u.element??e.nature, ignoreArmor: (slash && weapon === "青釭剑") || benxiArmor(g,actor,t.seat),
         needed: (slash?Math.max(responseCount(p,"evade"),g.scenario.training&&doubleDodge(p,t)?2:1):1)+Number(!!u.empowered),
         as: u.as, materials: u.materials };
       if(u.insist || slash && u.unanswerable)g.stack.push({kind:"hit",attack:strike});
-      else if (slash && has(p, "铁骑")) {
-        pick(g, actor, "铁骑", [
-          { label: "判定", priority: 2, steps: [{ kind: "judgeStart", judge: { actor, reason: "铁骑", attack: strike } }] },
-          { label: "放弃", steps: [strike] },
-        ]);
-      } else g.stack.push(strike);
+      else {
+        const intercept=slash && eventRules(p,"beforeEvasion")[0];
+        if(intercept)startEvent(g,{id:intercept.id,actor,strike});
+        else g.stack.push(strike);
+      }
       break;
     }
     case "recover": heal(g, t, e.amount+(u.bonus??0)); break;

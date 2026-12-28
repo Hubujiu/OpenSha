@@ -1,3 +1,5 @@
+import {retrial} from "./atomic/queries.ts";
+import {eventRules,judgementBranch,judgementName,startEvent} from "./atomic/events.ts";
 import {chenJudgeStart,chenJudgeSwap} from "./abilities/chen-judge-ledger.ts";
 import {dodgeA} from "./abilities/h4a.ts";
 import {h4Judge} from "./abilities/h4-pilot.ts";
@@ -54,7 +56,7 @@ export function startJudge(g: Game, judge: Judge) {
       emit(g, { type: "judgement", actor: judge.actor, card: judge.use.card, revealed: null, hit: false });
       transfer(g, judge.use);
     }
-    if (judge.attack) g.stack.push(judge.reason === "铁骑" ? judge.attack : { kind: "evade", attack: judge.attack });
+    if (judge.attack) g.stack.push(judge.cursor ? judge.attack : { kind: "evade", attack: judge.attack });
     if (judge.assist) g.stack.push(judge.assist);
     return;
   }
@@ -72,14 +74,19 @@ export function replaceJudge(g: Game, judge: Judge, revealed: CardId, seats: Sea
   }
   const p = g.players[actor];
   if(g.scenario.training && offerRetrial(g,p,judge,revealed,rest))return;
-  const name = has(p, "鬼才") ? "鬼才" : has(p, "鬼道") ? "鬼道" : "";
-  const ids = retrialCards(g,p,name === "鬼才" ? p.hand : name === "鬼道"
-    ? [...p.hand, ...Object.values(p.equipment)].filter(id => isBlack(printed(g,p,id))) : []);
+  const pool=[...p.hand,...Object.values(p.equipment)];
+  const clauses=pool.map(id=>retrial(p,p.hand.includes(id)?"hand":"equipment",isBlack(printed(g,p,id))));
+  const first=clauses.find(r=>r!==undefined);
+  const name=first?.key??(has(p,"鬼道")?"鬼道":"");
+  const candidates=first?pool.filter((_,i)=>clauses[i]?.id===first.id):
+    name?pool.filter(id=>isBlack(printed(g,p,id))):[];
+  const obtain=first?first.value==="obtain":!!name;
+  const ids=retrialCards(g,p,candidates);
   const next: Effect = { kind: "replaceJudge", judge, revealed, seats: rest };
   if (!ids.length) { g.stack.push(next); return; }
   const choices: Option[] = ids.map(card => ({
     card, label: g.scenario.cards[card].name,
-    steps: [{ kind: "swapJudge", actor, card, old: revealed, name }, { ...next, revealed: card }],
+    steps: [{ kind: "swapJudge", actor, card, old: revealed, name, obtain }, { ...next, revealed: card }],
   }));
   choices.push({ label: "不改判", priority: 1, steps: [next] });
   pick(g, actor, name + " · " + pip(g.scenario.cards[revealed]), choices);
@@ -89,7 +96,7 @@ export function swapJudge(g: Game, e: Extract<Effect, { kind: "swapJudge" }>) {
   const p = g.players[e.actor];
   const source = detach(g,p,e.card);
   remove(g.resolving, e.old);
-  if (e.name === "鬼道") receive(g,p,e.old,table);
+  if (e.obtain) receive(g,p,e.old,table);
   else discard(g,e.old,table);
   processCard(g,e.card,source);
   chenJudgeSwap(g,e.old,e.card,e.actor);
@@ -102,6 +109,7 @@ export function judgeResult(g: Game, judge: Judge, revealed: CardId) {
   const card = printed(g,g.players[actor],revealed);
   const red = !isBlack(card);
   const after: Effect[] = [];
+  const branch=judge.cursor?judgementBranch(g,judge,revealed,card.suit):null;
   if (use) {
     const e = def(g, use).effect;
     if (e.kind !== "delay") throw new Error("Invalid delay");
@@ -114,7 +122,7 @@ export function judgeResult(g: Game, judge: Judge, revealed: CardId) {
     else after.push({ kind: "damage", source: e.lightning ? null : use.actor,
       target: actor, damage: e.then.amount, nature: e.then.nature, spread: true, card: use.card });
   } else {
-    emit(g, { type: "judge", actor, card: revealed, name: reason });
+    emit(g, { type: "judge", actor, card: revealed, name: judgementName(judge) });
     if(reason==="八卦阵" && red)dodgeA(g,actor);
     const ambush=finishAmbush(g,judge,revealed);if(ambush)after.push(ambush);
     if (reason === "八卦阵" && attack) {
@@ -124,7 +132,7 @@ export function judgeResult(g: Game, judge: Judge, revealed: CardId) {
       else after.push({ kind: "miss", attack });
     }
     if (judge.assist) after.push(red ? { kind: "helped", request: judge.assist.request } : judge.assist);
-    if (reason === "铁骑" && attack) after.push(red ? { kind: "hit", attack } : attack);
+    if(branch)after.push(...branch.after);
     if(reason==="武魂")after.push(...resolveFate(g,actor,revealed));
     if(reason==="双雄")g.turn.flags.push(red?"双雄红":"双雄黑");
     if(reason==="悲歌"){
@@ -140,10 +148,6 @@ export function judgeResult(g: Game, judge: Judge, revealed: CardId) {
       if(card.suit==="♣")after.push(healOne(judge.source));
       after.push({kind:"damage",source:judge.source,target:actor,damage:card.suit==="♠"?2:1,nature:"thunder",spread:true});
     }
-    if (reason === "洛神" && !red) after.push({ kind: "skill", actor, name: "洛神" });
-    if (reason === "刚烈" && card.suit !== "♥" && judge.source != null) {
-      after.push({ kind: "retaliate", actor, target: judge.source });
-    }
   }
   g.stack.push(...after.reverse(), { kind: "settle", card: revealed });
   if(g.scenario.training && reason==="八卦阵" && red)lightning(g,g.players[actor]);
@@ -154,20 +158,15 @@ export function judgeResult(g: Game, judge: Judge, revealed: CardId) {
     move(g,revealed,table,attached(actor));
     p.fields=[...p.fields??[],revealed];
   }
-  if (reason==="双雄" || reason === "洛神" && !red) g.stack.push({ kind: "gain", actor, card: revealed });
+  if (reason==="双雄" || branch?.before) g.stack.push({ kind: "gain", actor, card: revealed });
   trace(g, { point: "判定牌生效后", actor, card: revealed });
   if(g.prompt){g.stack.push({kind:"judgeReward",actor,card:revealed});return}
   judgeReward(g,actor,revealed);
 }
 export function judgeReward(g:Game,actor:number,revealed:CardId){
   if(!g.resolving.includes(revealed)||g.players[actor].life!=="alive")return;
-  const card=printed(g,g.players[actor],revealed);
   if(xyEnvy(g,actor,revealed))return;
   if(h4Judge(g,actor,revealed))return;
-  if (has(g.players[actor], "天妒")) {
-    pick(g, actor, "天妒 · " + pip(card), [
-      { label: "获得判定牌", priority: 2, steps: [{ kind: "gain", actor, card: revealed }] },
-      { label: "放弃", steps: [] },
-    ]);
-  }
+  const rule=eventRules(g.players[actor],"judged")[0];
+  if(rule)startEvent(g,{id:rule.id,actor,revealed});
 }

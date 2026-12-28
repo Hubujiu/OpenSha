@@ -1,3 +1,4 @@
+import OpenSha.EventBook
 import OpenSha.Unified
 import OpenSha.UnifiedLowering
 import OpenSha.Ruleset.Contract
@@ -96,6 +97,35 @@ def rejected : Json := Json.mkObj [("accepted", toJson false)]
 def process (json : Json) : Except String Json := do
   let domain ← json.getObjValAs? String "domain"
   match domain with
+  | "listeners" =>
+    let keys ← json.getObjValAs? (List String) "keys"
+    let point ← json.getObjValAs? String "point"
+    let source ← json.getObjValAs? Bool "source"
+    let n ← json.getObjValAs? Nat "materials"
+    let plans := EventProgram.listeners EventProgram.book keys point source n
+    return accepted (toJson (plans.map EventProgram.Plan.id))
+  | "bundles" =>
+    let xs ← json.getObjValAs? (List Nat) "pool"
+    let lo ← json.getObjValAs? Nat "lo"
+    let hi ← json.getObjValAs? Nat "hi"
+    if lo < 1 || hi > 2 || lo > hi then return rejected
+    return accepted (toJson (EventProgram.bundles lo hi xs))
+  | "turnBonus" =>
+    let flags ← json.getObjValAs? (List String) "flags"
+    let face ← json.getObjValAs? String "face"
+    return accepted (toJson (EventProgram.turnBonus EventProgram.book flags face))
+  | "nextPoint" =>
+    let count ← json.getObjValAs? Nat "count"
+    return accepted (toJson (EventProgram.nextPoint count))
+  | "judgementBranch" =>
+    let id ← json.getObjValAs? Nat "id"
+    let block ← json.getObjValAs? Nat "block"
+    let index ← json.getObjValAs? Nat "index"
+    let suit ← json.getObjValAs? String "suit"
+    let some a := EventProgram.book.find? (·.id == id) | return rejected
+    let some b := a.branches.find? (fun b => b.block == block && b.index == index) | return rejected
+    let (next,before) := EventProgram.outcome b suit
+    return accepted (Json.mkObj [("block",toJson next),("before",toJson before)])
   | "selection" =>
     let key ← json.getObjValAs? String "key"
     let pool ← json.getObjValAs? (List Nat) "pool"

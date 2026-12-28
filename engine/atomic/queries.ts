@@ -62,3 +62,7 @@ export function skipPhase(owner:SkillOwner,flags:readonly string[],phase:"discar
 export function recruitment(owner:SkillOwner,lord:boolean,need:"evade"|"slash"|"playSlash"){
   return querySkills(owner,"recruit",{lord:lord?"yes":"no",need})[0];
 }
+
+export function retrial(owner:SkillOwner,zone:"hand"|"equipment",black:boolean){
+  return querySkills(owner,"retrial",{zone,color:black?"black":"red"})[0];
+}

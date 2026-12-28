@@ -7,9 +7,12 @@ export type OperationName = "draw"|"heal"|"damage"|"loseHp"|"loseMaxHp"|
 export type ActionCapability = "confirmAction"|"selectCards"|"selectTargets"|"payCards"|"giftCards"|"store"|
   "duel"|"progress"|"chooseSuit"|"sampleHand"|"moveCard"|"revealCard"|"differentSuit";
 
+export type EventCapability = "choose"|"claim"|"take"|"arrangeTop"|"judge"|"turnBonus"|
+  "distribute"|"nextPoint"|"again"|"resolveStrike"|"resumeUse";
+
 export type Capability = Readonly<{
   id:string;
-  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability;
+  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability;
   reads:readonly string[];
   writes:readonly string[];
   suspends:boolean;
@@ -56,6 +59,8 @@ const definitions:Capability[]=[
     contracts:["OpenSha.Query.response_bounded","OpenSha.Query.authority"],boundary:"Maximum of applicable counts, followed by equipment and temporary modifiers."},
   {id:"health.bonus",operation:"recoveryBonus",reads:["skill","role","visibleFaction","source"],writes:["recoveryAmount"],suspends:false,
     contracts:["OpenSha.Query.enabled_iff","OpenSha.Health.run_preserves"],boundary:"Recovery bonus before the health cap, with no access to a concealed faction."},
+  {id:"judgement.replace",operation:"retrial",reads:["skill","materialZone","effectiveFace","processing"],writes:["replacementCandidates"],suspends:false,
+    contracts:["OpenSha.Query.authority","OpenSha.Query.missing_fact","OpenSha.Routing.no_double_spend"],boundary:"The replacement and original cards are checked against separate zone receipts."},
   {id:"response.recruit",operation:"recruit",reads:["skill","role","demand","visibleFaction","life"],writes:["responseOrder"],suspends:false,
     contracts:["OpenSha.Query.authority","OpenSha.Intent.recruit_has_helper"],boundary:"Eligible ordered providers only. Their replies still require valid payment and the active window."},
   {id:"turn.skipPhase",operation:"skipPhase",reads:["skill","phase","flags"],writes:["skipPermission"],suspends:false,
@@ -86,6 +91,28 @@ const definitions:Capability[]=[
     contracts:["OpenSha.ActionProgram.suit_owned"],boundary:"Reveals a held sample. Public event visibility is a host obligation."},
   {id:"card.compareSuit",operation:"differentSuit",reads:["sampledCard","answer"],writes:["continuations"],suspends:false,
     contracts:["OpenSha.ActionProgram.answer_bounded"],boundary:"Only a bound, valid suit can be compared after a choice."},
+  {id:"choice.offer",operation:"choose",reads:["owner","event","zones","permissions"],writes:["prompt","continuations"],suspends:true,
+    contracts:["OpenSha.EventProgram.bundled","OpenSha.EventProgram.listener_iff"],boundary:"A participant chooses a bounded alternative. The host filters legal material and target candidates."},
+  {id:"card.claim",operation:"claim",reads:["processing","eventMaterials"],writes:["zones","events"],suspends:true,
+    contracts:["OpenSha.EventProgram.requires_materials","OpenSha.Routing.no_double_spend"],boundary:"Only physical cards still in the processing zone."},
+  {id:"card.take",operation:"take",reads:["zones","target","permissions"],writes:["zones","rng","events"],suspends:true,
+    contracts:["OpenSha.EventProgram.requires_source","OpenSha.Routing.run_iff"],boundary:"A public card or an opaque hand pick is rechecked on delivery."},
+  {id:"card.arrangeTop",operation:"arrangeTop",reads:["deck","livingSeats"],writes:["processing","deck","prompt","events"],suspends:true,
+    contracts:["OpenSha.Routing.run_iff","OpenSha.Routing.no_double_spend"],boundary:"Every remaining card is placed once, on top or on the bottom."},
+  {id:"judgement.resolve",operation:"judge",reads:["deck","retrialRules","effectiveSuit"],writes:["processing","events","continuations"],suspends:true,
+    contracts:["OpenSha.EventProgram.outcome_matches","OpenSha.EventProgram.outcome_miss"],boundary:"A declared suit branch runs after the replacement round. First claims precede settlement."},
+  {id:"history.damageBonus",operation:"turnBonus",reads:["turn","flags","shape"],writes:["flags","damageAdjustment"],suspends:false,
+    contracts:["OpenSha.EventProgram.no_bonus_without_marks","OpenSha.EventProgram.bonus_insensitive_to_duplicate"],boundary:"Only marked, declared face classes have a bonus. Clearing turn flags removes the bonus."},
+  {id:"card.distribute",operation:"distribute",reads:["deck","livingSeats"],writes:["processing","zones","prompt","continuations"],suspends:true,
+    contracts:["OpenSha.Routing.no_double_spend","OpenSha.Routing.run_iff"],boundary:"Deal a bounded number to processing and grant one physical card per response."},
+  {id:"flow.perPoint",operation:"nextPoint",reads:["remainingPoints"],writes:["continuations"],suspends:true,
+    contracts:["OpenSha.EventProgram.point_decreases"],boundary:"Every additional iteration consumes exactly one remaining damage point."},
+  {id:"flow.repeatJudgement",operation:"again",reads:["judgement","processing"],writes:["continuations"],suspends:true,
+    contracts:["OpenSha.EventProgram.outcome_matches","OpenSha.EventProgram.outcome_miss"],boundary:"A permitted continuation requires a judgement branch that claimed a material. Availability of the next judgement is a host obligation."},
+  {id:"response.strike",operation:"resolveStrike",reads:["attack","judgement"],writes:["continuations"],suspends:true,
+    contracts:["OpenSha.EventProgram.outcome_matches","OpenSha.EventProgram.outcome_miss"],boundary:"Resume a bound attack either directly at hit or at the ordinary response window."},
+  {id:"target.redirect",operation:"resumeUse",reads:["incomingUse","price","target","reach"],writes:["continuations"],suspends:true,
+    contracts:["OpenSha.EventProgram.bundled","OpenSha.Routing.no_double_spend"],boundary:"Resume one incoming use with the original or selected target. A new target requires a paid, reachable card-seat pair."},
 ];
 export const atomicCapabilities:readonly Capability[]=Object.freeze(definitions.map(row=>Object.freeze({
   ...row,reads:Object.freeze(row.reads),writes:Object.freeze(row.writes),contracts:Object.freeze(row.contracts),

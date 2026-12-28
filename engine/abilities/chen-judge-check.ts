@@ -1,3 +1,4 @@
+import {retrial} from "../atomic/queries.ts";
 import type {Frame,Command} from "../kernel.ts";
 import {catalog,roster,pilotRoster} from "../generated.ts";
 import {hand,gear,delay,stored,deck,table,trash} from "../movement.ts";
@@ -14,8 +15,9 @@ const ghost=(s:Frame):readonly string[]=>[...roster,...pilotRoster].find(h=>h.na
 function retrials(s:Frame){
   const p=s.people[s.actor],skills=ghost(s);
   if(!p||p.life!==0)return [];
-  return skills.some(k=>k==="鬼才")?p.hand.map(x=>x+1):
-    skills.some(k=>k==="鬼道")?[...p.hand,...p.equipment].filter(i=>catalog[i][2]%2===0).map(x=>x+1):[];
+  const pool=[...p.hand,...p.equipment],eligible=pool.filter(id=>
+    retrial(skills,p.hand.includes(id)?"hand":"equipment",catalog[id][2]%2===0));
+  return (eligible.length?eligible:skills.includes("鬼道")?pool.filter(i=>catalog[i][2]%2===0):[]).map(x=>x+1);
 }
 function familyMarks(s:Frame){
   return names.filter(f=>s.flags.includes(key+"/"+f));
@@ -96,8 +98,9 @@ export function chenMatches(s:Frame,t:Frame,c:Command){
     }else if(j.kind===1){
       if(swapped||active.card===0||j.old!==active.card||wantedSwap!==j.card||j.actor!==s.actor||j.draw!==0)return false;
       const oldAt=j.start,newAt=oldAt+1,old=t.transfers[oldAt],replacement=t.transfers[newAt];
-      const guiCai=ghost(s).some(k=>k==="鬼才");
-      if(j.end!==newAt+1||!old||!replacement||j.card===j.old||old.id!==j.old-1||old.src!==table||old.dst!==(guiCai?trash:hand(s.actor))||old.bottom||replacement.id!==j.card-1||!(replacement.src===hand(s.actor)||!guiCai&&replacement.src===gear(s.actor))||replacement.dst!==table||replacement.bottom)return false;
+      const zone=s.people[s.actor].hand.includes(j.card-1)?"hand":"equipment";
+      const discardOld=retrial(ghost(s),zone,catalog[j.card-1][2]%2===0)?.value==="discard";
+      if(j.end!==newAt+1||!old||!replacement||j.card===j.old||old.id!==j.old-1||old.src!==table||old.dst!==(discardOld?trash:hand(s.actor))||old.bottom||replacement.id!==j.card-1||!(replacement.src===(zone==="hand"?hand(s.actor):gear(s.actor)))||replacement.dst!==table||replacement.bottom)return false;
       if(oldAt<0||newAt<0)return false;
       cursor=newAt;active={...active,card:j.card};swapped=true;
     }else if(j.kind===2){

@@ -1,3 +1,4 @@
+import {bundles,enabled,eventRules,eventPrograms,turnBonus,nextPoint,branchPlan} from "../engine/atomic/events.ts";
 import {actionPrograms,progressIndex,selectionState} from "../engine/atomic/actions.ts";
 import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
@@ -223,6 +224,8 @@ for(const lord of ["yes","no"])for(const other of ["yes","no"])
 for(const lord of ["yes","no"])for(const need of ["slash","playSlash","evade"])
   compareQuery(queryOwners,"recruit",{lord,need});
 for(const attacked of ["yes","no"])compareQuery(queryOwners,"skipPhase",{phase:"discard",attacked});
+for(const zone of ["hand","storage","equipment"])for(const color of ["black","red"])
+  compareQuery(queryOwners,"retrial",{zone,color});
 const selections=[[],[0],[1],[2],[3],[0,0],[0,1],[1,0],[1,3],[0,1,2],[0,1,0]];
 for(const a of actionPrograms)for(const pool of [[],[0],[1,0],[0,1,2]])for(const available of [[],[0],[1,0],[2,1,0]])
   for(const cards of selections)for(const seats of selections){
@@ -236,6 +239,26 @@ for(let limit=1;limit<=6;limit++){
     add({domain:"threshold",marks,flags,increment},()=>progressIndex(flags,marks,increment));
   }
 }
+
+const triggerKeys=eventPrograms.map(a=>a.key);
+for(const point of new Set(eventPrograms.map(a=>a.point)))
+  for(const keys of [[],triggerKeys,...triggerKeys.map(k=>[k]),...triggerKeys.map(k=>triggerKeys.filter(x=>x!==k))])
+  for(const source of [true,false])for(const materials of [0,1,2,162]){
+    add({domain:"listeners",keys,point,source,materials},()=>
+      eventRules(keys,point).filter(a=>enabled(a,source,materials)).map(a=>a.id));
+  }
+for(let n=0;n<10;n++)for(let lo=0;lo<=3;lo++)for(let hi=0;hi<=3;hi++){
+  const pool=Array.from({length:n},(_,i)=>(i*7+3)%17);
+  add({domain:"bundles",pool,lo,hi},()=>bundles(pool,lo,hi));
+}
+for(const key of triggerKeys)for(const flags of [[],[key],[key,key],triggerKeys])
+  for(const face of ["duel","slash"])add({domain:"turnBonus",flags,face},()=>turnBonus(flags,face));
+for(let count=0;count<=255;count++)add({domain:"nextPoint",count},()=>nextPoint(count));
+for(const a of eventPrograms)for(const [block,ops] of a.blocks.entries())
+  for(let index=0;index<=ops.length;index++)for(const suit of cardsuits){
+    const input={domain:"judgementBranch",id:a.id,block,index,suit};
+    add(input,()=>branchPlan({...input,actor:0},suit));
+  }
 
 const build=spawnSync(lake,["build","OpenSha.Unified","OpenSha.UnifiedLowering","OpenSha.Intent","OpenSha"],{
   cwd:formal,encoding:"utf8",windowsHide:true,timeout:120_000,
@@ -284,7 +307,7 @@ for(let i=0;i<rows.length;i++){
 }
 const report={schemaVersion:1,counts,total:rows.length,routingMoves,contracts,
   claim:"Finite differential observations; not a proof of all TypeScript executions.",
-  paths:["engine/health.ts","engine/usage.ts","engine/ledger.ts","engine/match.ts","engine/skill-dsl/compiler.ts","engine/atomic/lower.ts","engine/atomic/actions.ts","engine/atomic/queries.ts",
+  paths:["engine/health.ts","engine/usage.ts","engine/ledger.ts","engine/match.ts","engine/skill-dsl/compiler.ts","engine/atomic/lower.ts","engine/atomic/actions.ts","engine/atomic/queries.ts","engine/atomic/events.ts",
     "engine/ruleset/core.ts","engine/ruleset/permissions.ts","engine/intent.ts"]};
 writeFileSync(resolve(work,"differential.json"),JSON.stringify(report,null,2)+"\n");
 console.log("Matched "+rows.length+" independent Lean/host observations: "+JSON.stringify(counts));

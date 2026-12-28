@@ -124,6 +124,21 @@ vary legal offsets without changing any frame. The proof concerns ordered
 receipts, ownership, and threshold logic. Subsequent nested reactions and
 the distribution of sampled hand cards have separate obligations.
 
+## Event programs
+
+`EventProgram` proves that delivered triggers have the declared authority
+and timing, with a live source or resolving materials when required. Ordered
+one- and two-element selections drawn from a distinct pool have the requested
+size and cannot repeat an entry. Additional per-damage windows consume one
+point. Damage bonuses need a current flag and duplicate flags cannot amplify
+them. The judgement table distinguishes positive and negative branches and
+claims before settlement. Independent differential checks exercise every
+declared judgement block and every invalid offset up to the end of each block.
+
+These local contracts do not prove the semantics of all the surrounding card
+or damage reactions. In particular, the per-point termination measure is
+separate from the optional repetition of a successful card judgement.
+
 ## Scheduling model
 
 The [TLA+ model](tla/README.md) covers the bounded scheduler abstraction and

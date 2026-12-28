@@ -24,10 +24,10 @@ DSL-complete only when every initial skill has a complete DSL implementation.
 | --- | ---: |
 | Existing versions in the unified content catalog | 79 |
 | Initial hero-to-skill bindings | 133 |
-| Skills executed fully through the DSL | 32 |
+| Skills executed fully through the DSL | 44 |
 | Skills requiring both DSL and native code | 1 |
-| Remaining native skills | 100 |
-| Heroes with all initial skills completely in DSL | 15 |
+| Remaining native skills | 88 |
+| Heroes with all initial skills completely in DSL | 25 |
 
 The first ten DSL bindings are the seven classic base skills 咆哮、闭月、集智、连营、枭姬、英姿、马术
 and the individual 马术 bindings of 谋马超、马岱、SP庞德. The base seven have v2 content
@@ -35,7 +35,7 @@ sources; the other three retain their existing v1 modifier packs. Coverage is
 counted per initial version-to-skill binding. Other acquired or training-mode
 implementations do not increase this count.
 
-The v3 query book adds 15 bindings through 16 clauses. 武圣、龙胆、奇袭、国色、急救
+The v3 query book adds 16 bindings through 17 clauses. 武圣、龙胆、奇袭、国色、急救
 and both printed versions of 倾国 select physical materials. 空城、谦逊、奇才
 supply target and range rules. 无双 controls response counts and 救援 supplies
 a recovery bonus. 护驾、激将 select responders by demand, authority and
@@ -47,6 +47,12 @@ The v3 action book adds seven active skills. 苦肉、制衡、仁德、反间�
 share selection, payment and instruction evaluation. 木牛流马 uses the same
 engine as an equipment action. It does not count toward hero coverage.
 黄盖、孙权、周瑜、华佗、孙尚香、貂蝉 now have complete initial skill sets in DSL.
+
+The event book implements judgment, preparation, draw replacement, incoming
+target and post-damage programs for 洛神、观星、突袭、裸衣、刚烈、反馈、遗计、奸雄、
+天妒、铁骑、流离. 鬼才 uses a physical-zone replacement query. All 25 standard
+versions have complete declared initial skill sets. Their extended namesakes
+remain independently tracked by exact skill version.
 
 张飞 is the first fully migrated initial skill set: 咆哮 is rule 9, bound to the
 public skill subscription and the actor's shared Slash face. Its unlimited-use

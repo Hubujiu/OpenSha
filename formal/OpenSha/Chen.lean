@@ -13,13 +13,19 @@ def targets (s : Frame) := s.people.zipIdx.filterMap fun (p,i) =>
 def retrialSkill (s : Frame) : List String :=
   ((s.people[s.actor]?.bind (fun p => Roster.lookup p.general)).map (·.skills)).getD []
 
+def replacement (s : Frame) (p : Person) (id : Nat) :=
+  let zone := if p.hand.contains id then "hand" else "equipment"
+  let color := if (Deck.card id).suit % 2 == 0 then "black" else "red"
+  (Query.run Query.book (retrialSkill s) "retrial" [("zone",zone),("color",color)]).head?
+
 def retrials (s : Frame) : List Nat :=
   match s.people[s.actor]? with
   | none => []
   | some p =>
     let skills := retrialSkill s
     if p.life != 0 then [] else
-    if skills.contains "鬼才" then p.hand.map (·+1)
+    let ids := (p.hand++p.equipment).filter fun id => (replacement s p id).isSome
+    if !ids.isEmpty then ids.map (·+1)
     else if skills.contains "鬼道" then (p.hand++p.equipment).filter (fun id => (Deck.card id).suit % 2 == 0) |>.map (·+1)
     else []
 
@@ -57,10 +63,12 @@ def advance (s t : Frame) (swap : Nat) (a : Cursor) (j : ChenDingEntry) : Option
     else if j.kind == 1 then
       let old ← slice[0]?
       let replacement ← slice[1]?
-      let guiCai := (retrialSkill s).contains "鬼才"
+      let p1 ← s.people[s.actor]?
+      let discardOld := (OpenSha.Chen.replacement s p1 (j.card-1)).any (·.value == "discard")
+      let src := if p1.hand.contains (j.card-1) then 3+4*s.actor else 4+4*s.actor
       if !a.swapped && p.card > 0 && j.old == p.card && j.card == swap && j.card != j.old && j.actor == s.actor && j.draw == 0 &&
-        slice.length == 2 && old.id == j.old-1 && old.src == 2 && old.dst == (if guiCai then 1 else 3+4*s.actor) && !old.bottom &&
-        replacement.id == j.card-1 && (replacement.src == 3+4*s.actor || (!guiCai && replacement.src == 4+4*s.actor)) && replacement.dst == 2 && !replacement.bottom then
+        slice.length == 2 && old.id == j.old-1 && old.src == 2 && old.dst == (if discardOld then 1 else 3+4*s.actor) && !old.bottom &&
+        replacement.id == j.card-1 && replacement.src == src && replacement.dst == 2 && !replacement.bottom then
         some {a with pending := some {p with card := j.card}, pos := j.«end», swapped := true} else none
     else if j.kind == 2 then
       let target ← s.people[j.target]?

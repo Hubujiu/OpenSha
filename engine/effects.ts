@@ -1,3 +1,4 @@
+import {distribute,eventChoice,startEvent} from "./atomic/events.ts";
 import {runProgram} from "./atomic/actions.ts";
 import {prohibits} from "./atomic/queries.ts";
 import {resolveYue} from "./abilities/h3-yue.ts";
@@ -89,7 +90,7 @@ import type { Effect, Game, Option } from "./model.ts";
 import { useTimings } from "./model.ts";
 import { ask, assist, followCounter, helped, requestHelp, resolveReply } from "./responses.ts";
 import { distance, has, attackRange } from "./rules.ts";
-import { afterDamage, bequeath, retaliate, selectSkill, skill, stars } from "./skills.ts";
+import { afterDamage, selectSkill, skill, stars } from "./skills.ts";
 import { applyCard, beginTarget, commit, perform, validateTarget } from "./use.ts";
 import { runFrame, recordTarget } from "./triggers.ts";
 import { defend, hit, ice, miss, silver, twin } from "./weapons.ts";
@@ -256,7 +257,9 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "fleetCommit": commitFleet(g,e); break;
     case "selectSkill": selectSkill(g, e); break;
     case "stars": stars(g, e); break;
-    case "bequeath": bequeath(g, e); break;
+    case "eventChoice":eventChoice(g,e);break;
+    case "eventStart":startEvent(g,e);break;
+    case "distribute":distribute(g,e);break;
     case "logSkill": emit(g, { type: "skill", actor: e.actor, name: e.name, ...(e.origin?{origin:e.origin}:{}) }); break;
     case "flag": g.turn.flags.push(e.name); break;
     case "programStep": runProgram(g,e); break;
@@ -280,7 +283,6 @@ export function resolveEffect(g: Game, e: CardEffect) {
       }
       break;
     }
-    case "retaliate": retaliate(g, e.actor, e.target); break;
     case "attack": defend(g, e, true); break;
     case "evade": defend(g, e.attack, false); break;
     case "hit": hit(g, e.attack); break;

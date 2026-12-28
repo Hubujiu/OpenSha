@@ -1,3 +1,4 @@
+import {turnBonus} from "./atomic/events.ts";
 import {replyA} from "./abilities/h4a.ts";
 import {used14393} from "./abilities/msgs-14393.ts";
 import {offerZhouClassic} from "./abilities/zhou-classic.ts";
@@ -146,7 +147,7 @@ export function resolveReply(g: Game, q: Response, reply: Reply | null) {
     }
     case "duel":
       if (!reply) {
-        const bonus = !q.invasion && q.source === g.turn.seat && g.turn.flags.includes("裸衣") ? 1 : 0;
+        const bonus = !q.invasion && q.source===g.turn.seat?turnBonus(g.turn.flags,"duel"):0;
         const source=q.invasion && g.scenario.training ? dealer(g,q.source,q.card) : q.source;
         if(g.scenario.training && !q.invasion)wonClash(g,q.source,actor);
         g.stack.push({ kind: "damage", source, target: actor, invasion:q.invasion, damage: 1 + bonus,

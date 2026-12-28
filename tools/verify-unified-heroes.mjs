@@ -1,3 +1,6 @@
+import {eventPrograms} from "../engine/atomic/events.ts";
+import {skillEvents} from "../content/skill-events.ts";
+import {compileEvents} from "../engine/skill-dsl/events.ts";
 import {actionPrograms} from "../engine/atomic/actions.ts";
 import {skillActions} from "../content/skill-actions.ts";
 import {compileActions} from "../engine/skill-dsl/actions.ts";
@@ -36,7 +39,8 @@ assert.equal(heroSkillBindingCounts.completeDslHeroes,
   heroSkillBindings.filter(row=>row.skills.every(skill=>skill.implementation==="dsl")).length);
 assert.deepEqual(compileQueries(JSON.parse(JSON.stringify(skillQueries))),compiledQueries);
 assert.deepEqual(compileActions(JSON.parse(JSON.stringify(skillActions))),actionPrograms);
-const installed=[...compiledQueries,...actionPrograms.filter(a=>a.order!=="equipment")];
+assert.deepEqual(compileEvents(JSON.parse(JSON.stringify(skillEvents))),eventPrograms);
+const installed=[...compiledQueries,...eventPrograms,...actionPrograms.filter(a=>a.order!=="equipment")];
 assert.equal(new Set(installed.map(r=>r.id)).size,installed.length);
 const checkedPrograms=new Set();
 for(const row of heroSkillBindings){

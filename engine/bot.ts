@@ -1,3 +1,4 @@
+import {eventProgram} from "./atomic/events.ts";
 import {actionProgram} from "./atomic/actions.ts";
 import type { Action } from "./model.ts";
 import type { Perspective } from "./view.ts";
@@ -79,7 +80,8 @@ function score(v: Perspective, a: Action): number {
     const skill = v.prompt.title.split(" · ")[0];
     const preference=actionProgram(skill)?.ai.preference;
     if(preference)return priority+preference*threat(v,o.target);
-    if (["银月枪","流离"].includes(skill)) return priority + threat(v,o.target);
+    const targeting=eventProgram(skill)?.preference??(skill==="银月枪"?1:0);
+    if(targeting)return priority+targeting*threat(v,o.target);
     return priority;
   }
   if (a.type === "activate") {

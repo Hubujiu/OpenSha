@@ -1,3 +1,4 @@
+import {eventRules} from "./atomic/events.ts";
 import {skipPhase} from "./atomic/queries.ts";
 import {queueYuePilot} from "./abilities/h3-yue.ts";
 import {benxiFlag} from "./abilities/h110-cohort-binding.ts";
@@ -233,7 +234,7 @@ function phaseBody(g: Game, phase: Phase) {
     case "prepare":
       offerJieDai(g,p);
       if(p.general?.versionKey==="msgs-12405-classic")zhenOffer(g,p);
-      for (const name of ["洛神", "观星"]) if (has(p, name)) g.stack.push({ kind: "skill", actor, name });
+      for(const row of eventRules(p,"prepare"))g.stack.push({kind:"skill",actor,name:row.key});
       break;
     case "judge":
       // The most recently attached delayed card resolves first.
@@ -242,7 +243,7 @@ function phaseBody(g: Game, phase: Phase) {
       break;
     case "draw": {
       if(g.scenario.training && specialDraw(g,p))break;
-      const choices = ["突袭", "裸衣"].filter(s => has(p, s));
+      const choices=eventRules(p,"replaceDraw").map(row=>row.key);
       if (choices.length>1) g.prompt={kind:"pick",actor,title:"摸牌阶段 · 选择替代技能",options:[
         ...choices.map(name=>({label:name,steps:[{kind:"skill" as const,actor,name}]})),
         {label:"正常摸牌",steps:[{kind:"draw",actor,count:drawCount(g)}]}]};
