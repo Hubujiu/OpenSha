@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
 import {createHash,createHmac} from "node:crypto";
 import {resolve} from "node:path";
+import {writeFileSync} from "node:fs";
+import {buildPhysicalFaceManifest,readPhysicalFaceManifest} from "./attribute-read-source-bindings.mjs";
 import {pathToFileURL} from "node:url";
 import {createRequire} from "node:module";
 import {createReadQuery} from "./read-query.ts";
@@ -42,36 +44,16 @@ const lib=Object.fromEntries(["suit","suits","color"].map(k=>{const rows=libCls.
 assert.deepEqual(lib.suit,["club","spade","diamond","heart"]);assert.deepEqual(lib.color,{black:["club","spade"],red:["diamond","heart"],none:["none"]});
 const cardSrc=src["apps/core/noname/library/element/card.js"];assert.ok(cardSrc.includes("this.suit = card[0];")&&cardSrc.includes("this.number = parseInt(card[1]) || 0;")&&cardSrc.includes("this.name = card[2];"));
 const sourceMethods=methods(src["apps/core/noname/get/index.js"],"Get",["suit","color","number","owner","position"]);
-const defs=new Map(),list=[];
-for(const p of ["apps/core/card/standard.js","apps/core/card/extra.js"]){
- const root=parse(src[p]).body.find(n=>n.type==="ExportDefaultDeclaration").declaration,card=prop(root,"card"),translate=prop(root,"translate"),ls=prop(root,"list");assert.equal(ls.type,"ArrayExpression");
- for(const d of card.properties){if(d.type!=="Property"||d.value.type!=="ObjectExpression")continue;const id=keys(d),type=literal(prop(d.value,"type")),label=literal(prop(translate,id));if(["basic","trick","delay","equip"].includes(type)&&typeof label==="string"){if(defs.has(id))assert.equal(defs.get(id).type,type);defs.set(id,{type,label});}}
- for(const [listIndex,entry] of ls.elements.entries()){const tuple=literal(entry);if(!Array.isArray(tuple)||tuple.length<3||tuple.length>4||!lib.suit.includes(tuple[0])||!Number.isSafeInteger(tuple[1])||tuple[1]<1||tuple[1]>13||typeof tuple[2]!=="string"||tuple[3]!==undefined&&typeof tuple[3]!=="string")continue;
-  list.push({sourceBlob:paths[p],listIndex,sourceCardId:tuple[2],suit:tuple[0],number:tuple[1],nature:tuple[3]??null});
- }
-}
 const api=await import(pathToFileURL(resolve(nativeRepo,"engine/index.ts"))),{identity}=await import(pathToFileURL(resolve(nativeRepo,"standard/identity.ts")));
 const SC=identity(),key="9".repeat(64),matchKey="attribute-oracle-native";
 const SCOPE={schema:"noname-printed-physical-face/1",sourceCommit:SOURCE,noRawFaceMutation:true,noExplicitColorOverride:true};
 const suits={"♠":"spade","♥":"heart","♣":"club","♦":"diamond"},families={"基本":"basic","锦囊":"trick","延时":"delay","装备":"equip"};
-const used=new Set(),bindings=new Map(),unbound=[];
-for(const [id,c] of SC.cards.entries()){
- const nature=c.effect.kind==="attack"&&c.effect.nature!=="normal"?c.effect.nature:null;
- // Exact source printed ID + type + declared rank/suit/nature. A label only locates a uniquely
- // eligible definition; it never determines attributes or collapses variants.
- const eligible=list.filter(r=>{
-  const d=defs.get(r.sourceCardId);if(!d||d.type!==families[c.family]||r.suit!==suits[c.suit]||r.number!==c.rank||r.nature!==nature)return false;
-  if(r.sourceCardId==="sha"&&nature!==null)return (nature==="fire"&&c.name==="火杀")||(nature==="thunder"&&c.name==="雷杀");
-  return nature===null&&d.label===c.name;
- });
- const ids=new Set(eligible.map(r=>r.sourceCardId));
- const row=ids.size===1?eligible.find(r=>!used.has(r.sourceBlob+":"+r.listIndex)):null;
- if(!row){unbound.push({nativeFamily:c.family,reason:ids.size>1?"ambiguous-source-face":eligible.length?"source-tuple-multiplicity-exhausted":"no-exact-source-tuple"});continue;}
- used.add(row.sourceBlob+":"+row.listIndex);bindings.set(id,{id,sourceCommit:SOURCE,...row});
-}
-assert.equal(bindings.size+unbound.length,SC.cards.length);
-assert.ok(bindings.size>0&&unbound.length>0);
-assert.equal(new Set([...bindings.values()].map(r=>r.sourceBlob+":"+r.listIndex)).size,bindings.size);
+const manifest=buildPhysicalFaceManifest(sourceRepo,SC.cards),manifestBytes=Buffer.from(JSON.stringify(manifest)+"\n"),manifestSha256=createHash("sha256").update(manifestBytes).digest("hex");
+const bindings=readPhysicalFaceManifest(manifestBytes,manifestSha256,SC.cards),unbound=manifest.unbound;
+assert.equal(bindings.size+unbound.length,SC.cards.length);assert.ok(bindings.size>0&&unbound.length>0);
+assert.equal(JSON.stringify(buildPhysicalFaceManifest(sourceRepo,SC.cards)),JSON.stringify(manifest));
+assert.throws(()=>readPhysicalFaceManifest(manifestBytes,"0".repeat(64),SC.cards),/digest mismatch/);
+const swapped=SC.cards.slice();[swapped[0],swapped[69]]=[swapped[69],swapped[0]];assert.throws(()=>readPhysicalFaceManifest(manifestBytes,manifestSha256,swapped),/deck/);
 const reasonCounts={};for(const row of unbound)reasonCounts[row.reason]=(reasonCounts[row.reason]??0)+1;
 const stats={duplicateBindingRejects:0,games:0,moves:0,snapshots:0,restores:0,suit:0,color:0,number:0,hiddenHolds:0,scopeHolds:0,defaultModifierHolds:0,unboundHolds:0,wrongBindingHolds:0,sourceNegativeFixtures:0,positiveBySuit:{},positiveByNumber:{}};
 const klass=xs=>({contains:x=>xs.includes(x)});
@@ -151,4 +133,5 @@ c.color="black";assert.equal(F.get.color(c,false),"black");stats.sourceNegativeF
 assert.equal(F.get.suit({suit:"unsure"},false),"unsure");assert.equal(F.get.number({number:"unsure"},false),"unsure");stats.sourceNegativeFixtures++;
 assert.equal(F.get.suit([c,c],false),"none");assert.equal(F.get.number([c,c],false),null);stats.sourceNegativeFixtures++;
 assert.ok(stats.games===4&&stats.suit&&stats.color&&stats.number&&stats.hiddenHolds&&stats.defaultModifierHolds&&stats.wrongBindingHolds&&Object.keys(stats.positiveBySuit).length===4);
-console.log(JSON.stringify({sourceCommit:SOURCE,nativeCommit:NATIVE,nativeTree:TREE,sourceBlobs:paths,sourceListTuples:list.length,nativePhysicalCards:SC.cards.length,boundPhysicalTuples:bindings.size,unboundPhysicalTuples:unbound.length,unboundReasons:reasonCounts,scope:"pinned original methods in minimal DOM-shaped fixtures, source list tuple and physical native ID bindings; actual complete native matches, no source full bootstrap",...stats,productionEligible:false,mediaReads:0}));
+if(process.argv[4])writeFileSync(process.argv[4],manifestBytes,{flag:"wx"});
+console.log(JSON.stringify({sourceCommit:SOURCE,nativeCommit:NATIVE,nativeTree:TREE,sourceBlobs:paths,sourceListTuples:manifest.sourceListTupleCount,manifestSha256,nativeDeckSha256:manifest.nativeDeckSha256,manifestReplayStable:true,manifestMismatchRejects:2,nativePhysicalCards:SC.cards.length,boundPhysicalTuples:bindings.size,unboundPhysicalTuples:unbound.length,unboundReasons:reasonCounts,scope:"pinned original methods in minimal DOM-shaped fixtures, source list tuple and physical native ID bindings; actual complete native matches, no source full bootstrap",...stats,productionEligible:false,mediaReads:0}));

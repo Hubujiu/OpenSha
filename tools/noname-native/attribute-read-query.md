@@ -54,3 +54,18 @@ demonstrates owner modifiers, explicit color override, unsure and virtual
 multiple cards. A repeated comparison is not a covered source occurrence.
 Run:
 `node --expose-internals tools/noname-native/attribute-read-query-probe.mjs SOURCE_BARE_REPO NATIVE_CODE_CHECKOUT`.
+
+## Reusable binding manifest
+
+`node --expose-internals tools/noname-native/attribute-read-source-bindings.mjs SOURCE_BARE_REPO NATIVE_CODE_CHECKOUT NEW_OUTPUT`
+
+The generator reads only the two exact static GPL source card declarations
+and the fixed native standard deck, verifies Git object hashes and current
+native checkout, and writes a fresh public source-metadata JSON (no player
+hands or game state). Independently pin its raw SHA-256. The exported
+`readPhysicalFaceManifest(bytes, independentlyPinnedSha256, nativeCards)`
+validates exact source/base/deck fingerprint, complete physical inventory,
+unique binding slots, and hold states before returning a trusted immutable
+binding map. The workflow runs both generator paths and requires exact
+byte-for-byte agreement; source/manifest digest and swapped deck negatives
+must fail. This does not grant a production source context.

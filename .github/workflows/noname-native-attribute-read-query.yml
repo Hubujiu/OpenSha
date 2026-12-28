@@ -4,10 +4,12 @@ on:
     branches: [dot/noname-native-attribute-read-query]
     paths:
       - "tools/noname-native/attribute-read-query*"
+      - "tools/noname-native/attribute-read-source-bindings.mjs"
       - ".github/workflows/noname-native-attribute-read-query.yml"
   pull_request:
     paths:
       - "tools/noname-native/attribute-read-query*"
+      - "tools/noname-native/attribute-read-source-bindings.mjs"
       - ".github/workflows/noname-native-attribute-read-query.yml"
 permissions:
   contents: read
@@ -38,4 +40,12 @@ jobs:
           git -C "$RUNNER_TEMP/noname-query" remote add origin https://github.com/libnoname/noname.git
           git -C "$RUNNER_TEMP/noname-query" fetch --depth=1 --filter=blob:none origin 8bacf20aa4be118c50b573678a53b12bf7e34280
       - name: Original attribute queries versus actual native state
-        run: node --expose-internals tools/noname-native/attribute-read-query-probe.mjs "$RUNNER_TEMP/noname-query" "$RUNNER_TEMP/native-query"
+        run: |
+          node --expose-internals tools/noname-native/attribute-read-query-probe.mjs "$RUNNER_TEMP/noname-query" "$RUNNER_TEMP/native-query" "$RUNNER_TEMP/physical-face-bindings.json"
+          node --expose-internals tools/noname-native/attribute-read-source-bindings.mjs "$RUNNER_TEMP/noname-query" "$RUNNER_TEMP/native-query" "$RUNNER_TEMP/physical-face-bindings-rebuilt.json"
+          cmp "$RUNNER_TEMP/physical-face-bindings.json" "$RUNNER_TEMP/physical-face-bindings-rebuilt.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pinned-physical-face-bindings
+          path: ${{ runner.temp }}/physical-face-bindings.json
+          retention-days: 7
