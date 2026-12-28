@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" width="1600" height="960">
+<defs><linearGradient id="gold" x2="0" y2="1"><stop offset="0" stop-color="#ffdf8d"/><stop offset="0.25" stop-color="#fff5be"/><stop offset="0.5" stop-color="#ffdd87"/><stop offset="0.75" stop-color="#d39440"/><stop offset="1" stop-color="#ffe292"/></linearGradient><linearGradient id="edge" x2="0" y2="1"><stop offset="0" stop-color="#92511e"/><stop offset="0.25" stop-color="#fff1ac"/><stop offset="0.5" stop-color="#b7742b"/><stop offset="0.75" stop-color="#784010"/><stop offset="1" stop-color="#ffd681"/></linearGradient><linearGradient id="lacquer" x2="0" y2="1"><stop offset="0" stop-color="#611309"/><stop offset="0.3333333333333333" stop-color="#b32c10"/><stop offset="0.6666666666666666" stop-color="#8b1508"/><stop offset="1" stop-color="#51090a"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#ffbd43" stop-opacity=".45"/><stop offset="1" stop-color="#ff7800" stop-opacity="0"/></radialGradient></defs>
+
+<ellipse cx="396" cy="224" rx="393" ry="207" fill="url(#glow)" opacity=".45"/>
+<g transform="translate(401 214) rotate(-30)" fill="none" stroke="#d49244" opacity=".4">
+<path d="M-170 70A181 181 0 1 1 84 158A172 172 0 1 0 -170 70" fill="#b4772d"/>
+<circle r="190" stroke-width="3" stroke-dasharray="370 38 230 143 98 22"/>
+<circle r="198" stroke-dasharray="402 135 318 123"/></g>
+<g transform="translate(164 310) rotate(-10)" font-family="STXingkai" text-anchor="middle" font-size="283" letter-spacing="0">
+<text y="9" stroke="#260705" stroke-width="10" fill="#260705">江</text>
+<text y="5" fill="#8a3a11">江</text><text fill="url(#gold)" stroke="#ffdb8c" stroke-width="1.5">江</text></g><g transform="translate(373 277) rotate(-8)" font-family="STXingkai" text-anchor="middle" font-size="264" letter-spacing="0">
+<text y="9" stroke="#260705" stroke-width="10" fill="#260705">山</text>
+<text y="5" fill="#8a3a11">山</text><text fill="url(#gold)" stroke="#ffdb8c" stroke-width="1.5">山</text></g><g transform="translate(588 297) rotate(-9)" font-family="STXingkai" text-anchor="middle" font-size="320" letter-spacing="0">
+<text y="9" stroke="#260705" stroke-width="10" fill="#260705">弈</text>
+<text y="5" fill="#8a3a11">弈</text><text fill="url(#gold)" stroke="#ffdb8c" stroke-width="1.5">弈</text></g>
+<g transform="translate(692 60) rotate(6)"><rect width="53" height="100" rx="6" fill="#b6200d" stroke="#ffb356" stroke-width="2"/><text x="5" y="44" font-family="KaiTi" font-size="43" fill="#ffe3a3">三<tspan x="5" y="87">国</tspan></text></g>
+<path fill="#ffca6b" d="M77 424L231 421l9 3 -9 3ZM723 424L569 421l-9 3 9 3Z"/>
+<text x="407" y="434" font-family="Georgia" font-size="31" letter-spacing="15" text-anchor="middle" fill="#ffe4aa">OPENSHA</text></svg>

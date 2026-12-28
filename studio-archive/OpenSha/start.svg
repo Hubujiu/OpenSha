@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 220" width="1600" height="440">
+<defs><linearGradient id="gold" x2="0" y2="1"><stop offset="0" stop-color="#ffdf8d"/><stop offset="0.25" stop-color="#fff5be"/><stop offset="0.5" stop-color="#ffdd87"/><stop offset="0.75" stop-color="#d39440"/><stop offset="1" stop-color="#ffe292"/></linearGradient><linearGradient id="edge" x2="0" y2="1"><stop offset="0" stop-color="#92511e"/><stop offset="0.25" stop-color="#fff1ac"/><stop offset="0.5" stop-color="#b7742b"/><stop offset="0.75" stop-color="#784010"/><stop offset="1" stop-color="#ffd681"/></linearGradient><linearGradient id="lacquer" x2="0" y2="1"><stop offset="0" stop-color="#611309"/><stop offset="0.3333333333333333" stop-color="#b32c10"/><stop offset="0.6666666666666666" stop-color="#8b1508"/><stop offset="1" stop-color="#51090a"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#ffbd43" stop-opacity=".45"/><stop offset="1" stop-color="#ff7800" stop-opacity="0"/></radialGradient></defs>
+
+<ellipse cx="400" cy="110" rx="400" ry="110" fill="url(#glow)"/>
+<path d="M35 110L97 37H318L400 26 482 37H703L765 110 703 183H482L400 194 318 183H97Z" transform="translate(0 8)" fill="#260606" stroke="#210909" stroke-width="10"/>
+<path d="M35 110L97 37H318L400 26 482 37H703L765 110 703 183H482L400 194 318 183H97Z" fill="url(#lacquer)" stroke="url(#edge)" stroke-width="10"/>
+<path d="M54 110L103 49H320L400 38 480 49H697L746 110 697 171H480L400 182 320 171H103Z" fill="none" stroke="#ffc967" stroke-width="2"/>
+<g transform="">
+<path d="M8 110L111 21 173 26 115 36 80 83 155 109 80 137 115 184 173 194 111 199Z" fill="url(#edge)"/>
+<path d="M34 110L97 61 65 101 114 110 65 119 97 159Z" fill="#471e0d"/>
+<path transform="translate(4 18) scale(.81 .84)" d="M95 90 Q127 42 170 71 Q195 89 162 98 Q145 99 147 83 L163 84 Q137 63 95 90 M95 130 Q127 178 170 149 Q195 131 162 122 Q145 121 147 137 L163 136 Q137 157 95 130" fill="url(#gold)"/>
+</g><g transform="translate(800) scale(-1 1)">
+<path d="M8 110L111 21 173 26 115 36 80 83 155 109 80 137 115 184 173 194 111 199Z" fill="url(#edge)"/>
+<path d="M34 110L97 61 65 101 114 110 65 119 97 159Z" fill="#471e0d"/>
+<path transform="translate(4 18) scale(.81 .84)" d="M95 90 Q127 42 170 71 Q195 89 162 98 Q145 99 147 83 L163 84 Q137 63 95 90 M95 130 Q127 178 170 149 Q195 131 162 122 Q145 121 147 137 L163 136 Q137 157 95 130" fill="url(#gold)"/>
+</g>
+<g transform="translate(404 140) rotate(0)" font-family="STXingkai" text-anchor="middle" font-size="94" letter-spacing="9">
+<text y="9" stroke="#260705" stroke-width="10" fill="#260705">启动游戏</text>
+<text y="5" fill="#8a3a11">启动游戏</text><text fill="url(#gold)" stroke="#ffdb8c" stroke-width="1.5">启动游戏</text></g>
+<path d="M228 37L382 34 400 20 418 34 572 37 413 39 400 48 387 39Z" fill="#fff4b6"/></svg>
