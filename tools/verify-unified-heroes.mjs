@@ -1,3 +1,5 @@
+import {skillReserves} from "../content/skill-reserves.ts";
+import {compileReserves} from "../engine/skill-dsl/reserves.ts";
 import {skillReactions} from "../content/skill-reactions.ts";
 import {bindReactions} from "../engine/skill-dsl/reactions.ts";
 import {skillGifts} from "../content/skill-gifts.ts";
@@ -12,7 +14,7 @@ import {skillTransfers} from "../content/skill-transfers.ts";
 import {compileTransfers} from "../engine/skill-dsl/transfers.ts";
 import {skillIntercepts} from "../content/skill-intercepts.ts";
 import {compileIntercepts} from "../engine/skill-dsl/intercepts.ts";
-import {reactionPrograms,giftPrograms,fieldPrograms,offerPrograms,setPrograms,transferPrograms,interceptPrograms,challengePrograms} from "../engine/skill-dsl/installed.ts";
+import {reservePrograms,reactionPrograms,giftPrograms,fieldPrograms,offerPrograms,setPrograms,transferPrograms,interceptPrograms,challengePrograms} from "../engine/skill-dsl/installed.ts";
 import {skillChallenges} from "../content/skill-challenges.ts";
 import {compileChallenges} from "../engine/skill-dsl/challenges.ts";
 import {historyPrograms} from "../engine/skill-dsl/installed.ts";
@@ -69,7 +71,8 @@ assert.deepEqual(compileOffers(structuredClone(skillOffers)),offerPrograms);
 assert.deepEqual(compileFields(structuredClone(skillFields)),fieldPrograms);
 assert.deepEqual(compileGifts(structuredClone(skillGifts)),giftPrograms);
 assert.deepEqual(bindReactions(structuredClone(skillReactions)),reactionPrograms);
-const installed=[...reactionPrograms,...giftPrograms,...fieldPrograms,...offerPrograms,...setPrograms,...transferPrograms,...interceptPrograms,...challengePrograms,...historyPrograms,...compiledQueries,...eventPrograms,...actionPrograms.filter(a=>a.order!=="equipment")];
+assert.deepEqual(compileReserves(structuredClone(skillReserves)),reservePrograms);
+const installed=[...reservePrograms,...reactionPrograms,...giftPrograms,...fieldPrograms,...offerPrograms,...setPrograms,...transferPrograms,...interceptPrograms,...challengePrograms,...historyPrograms,...compiledQueries,...eventPrograms,...actionPrograms.filter(a=>a.order!=="equipment")];
 assert.equal(new Set(installed.map(r=>r.id)).size,installed.length);
 const checkedPrograms=new Set();
 for(const row of heroSkillBindings){

@@ -1,3 +1,4 @@
+import {reserveFor} from "../skill-dsl/reserve-book.ts";
 import {privateStore} from "../skill-dsl/field-book.ts";
 import type { Game,Player,Option } from "../model.ts";
 import { label } from "./jobs.ts";
@@ -48,7 +49,7 @@ export function swapDeposits(g:Game,p:Player,given:readonly number[],taken:reado
 }
 
 export function privateFields(p:Player){
-  return !!p.fields && (privateStore(p.general?.versionKey) || p.general?.skills.some(k=>k==="七星" || k==="msgs-3998-classic/sk-3999"));
+  return !!p.fields && (privateStore(p.general?.versionKey) || p.general?.skills.includes("七星") || !!reserveFor("closing",p.general?.versionKey));
 }
 
 export type Matching={

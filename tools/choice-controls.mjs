@@ -13,7 +13,13 @@ export const checkGiftChoices=(trace,label,probes)=>checkChoices(trace,label,pro
   /Gift request or exact payment/,/invalid gift history or reward/);
 export const checkReactionChoices=(trace,label,probes)=>checkChoices(trace,label,probes,"reaction",
   /Reaction choice or history/,/invalid reaction choice or history/);
+export function checkReserveChoices(trace,label,probes){
+  const windows=trace.moves.flatMap(({next},i)=>next.pilot.reserve&&next.count>1?[[i+1,next.pilot.reserve.stage]]:[]);
+  for(const [revision,stage] of probes)assert(windows.some(([i,k])=>i===revision&&k===stage),label+"/"+stage);
+  checkChoices(trace,label,windows,"reserve",/Reserve choice or history/,/invalid reserve choice or history/);
+}
 function checkChoices(trace,label,probes,slot,local,formal){
+  let rejected=0;
   for(const [revision,stage] of probes){
     const altered=structuredClone({initial:trace.initial,moves:trace.moves.slice(0,revision+1)});
     const before=altered.moves[revision-1].next;
@@ -21,29 +27,42 @@ function checkChoices(trace,label,probes,slot,local,formal){
     assert.equal(before.pilot[slot].stage,stage);
     assert(before.count>1);assert.equal(action.kind,0);
     assert.doesNotThrow(()=>certify(before,next,action));
-    action.choice=(action.choice+1)%before.count;
-    assert.throws(()=>certify(before,next,action),local);
-    const path=".nsh/verify/"+slot+"-"+label+"-"+revision+".ndjson";
-    writeFileSync(path,JSON.stringify(altered)+"\n");
-    const r=spawnSync("formal/.lake/build/bin/rules"+(process.platform==="win32"?".exe":""),["prefix",path],{encoding:"utf8"});
-    if(r.error)throw r.error;
-    assert.equal(r.status,1,r.stderr);
-    assert.match(r.stderr,formal);
+    const base=action.choice;
+    const alternatives=slot==="reserve"?before.count-1:1;
+    for(let step=1;step<=alternatives;step++){
+      action.choice=(base+step)%before.count;
+      assert.throws(()=>certify(before,next,action),local);
+      const path=".nsh/verify/"+slot+"-"+label+"-"+revision+".ndjson";
+      writeFileSync(path,JSON.stringify(altered)+"\n");
+      const r=spawnSync("formal/.lake/build/bin/rules"+(process.platform==="win32"?".exe":""),["prefix",path],{encoding:"utf8"});
+      if(r.error)throw r.error;
+      assert.equal(r.status,1,r.stderr);
+      assert.match(r.stderr,formal);
+      rejected++;
+    }
   }
-  console.log("Rejected "+probes.length+" in-range "+label+" substitutions in TS and Lean.");
+  console.log("Rejected "+rejected+" in-range "+label+" substitutions in TS and Lean.");
 }
 
 export function checkGiftRecord(trace,label,revision,mutate,rule=/Gift history or draw recipient/){
+  return checkRecord(trace,label,revision,mutate,"gift",rule,/invalid gift history or reward/);
+}
+
+export function checkReserveRecord(trace,label,revision,mutate){
+  return checkRecord(trace,label,revision,mutate,"reserve",/Reserve choice or history/,/invalid reserve choice or history/);
+}
+
+function checkRecord(trace,label,revision,mutate,slot,rule,formal){
   const altered=structuredClone({initial:trace.initial,moves:trace.moves.slice(0,revision+1)});
   const before=altered.moves[revision-1].next;
   const {action,next}=altered.moves[revision];
   assert.doesNotThrow(()=>certify(before,next,action));
   mutate(next.pilot,before.pilot);
   assert.throws(()=>certify(before,next,action),rule);
-  const path=".nsh/verify/gift-"+label+"-"+revision+".ndjson";
+  const path=".nsh/verify/"+slot+"-"+label+"-"+revision+".ndjson";
   writeFileSync(path,JSON.stringify(altered)+"\n");
   const r=spawnSync("formal/.lake/build/bin/rules"+(process.platform==="win32"?".exe":""),["prefix",path],{encoding:"utf8"});
   if(r.error)throw r.error;
   assert.equal(r.status,1,r.stderr);
-  assert.match(r.stderr,/invalid gift history or reward/);
+  assert.match(r.stderr,formal);
 }

@@ -440,8 +440,8 @@ def escrowGate (s t : Frame) (p q : Person) (i : Nat) : Bool :=
   let released := p.escrow.filter fun id => !q.escrow.contains id
   (posted.isEmpty || (s.people[s.actor]?).any fun sender =>
     s.prompt == 2 && s.phase == 3 && s.actor == s.owner &&
-    sender.general == "msgs-3776-classic" && s.actor != i && p.life == 0 &&
-    posted == (sender.hand ++ sender.equipment).filter (fun id => (Deck.card id).suit == 1) &&
+    (Reserve.atPoint sender.general "playStart").isSome && s.actor != i && p.life == 0 &&
+    posted == (sender.hand ++ sender.equipment).filter (fun id => Reserve.postSuit sender.general (Deck.card id).suit) &&
     posted.all (fun id => moved id 2 pile && (moved id (3+4*s.actor) 2 || moved id (4+4*s.actor) 2))) &&
   released.all (fun id => q.life == 2 && moved id pile 1 ||
     moved id pile 2 && (List.range t.people.length).any (fun j => moved id 2 (3+4*j)))

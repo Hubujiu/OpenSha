@@ -30,4 +30,5 @@ test("审时 · 阴先同意再查看，查看后恢复仍须赠牌",()=>{
   const g=submit(m,give).state;
   expect(g.players[0].yin).toBe(false);
   for(let i=0;i<5;i++)expect("h4gift" in perspective(g,i).players[0]).toBe(false);
+  for(let i=0;i<5;i++)expect("pledges" in perspective(g,i).players[0]).toBe(false);
 });

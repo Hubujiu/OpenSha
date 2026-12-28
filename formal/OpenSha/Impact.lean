@@ -15,7 +15,7 @@ def intervened (t : Frame) (source : Option Nat) (target amount : Nat) : Bool :=
         if r.route == "redirect" then
           t.actor == target && t.pilot.tag == "mou-guard" && t.pilot.mouHit == some ⟨source,target,amount⟩
         else t.count == 2 &&
-          if r.route == "prevent" then t.actor == target && p.general == "msgs-3776-classic"
+          if r.route == "prevent" then t.actor == target && (Reserve.atPoint p.general "beforeHit").isSome
           else source == some t.actor &&
             (["enhance","replace"].contains r.route && t.generals[t.actor]?.any fun v =>
               (Intercept.lookup v r.route).isSome)

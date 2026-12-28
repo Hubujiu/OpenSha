@@ -1,3 +1,5 @@
+import {alternateRows} from "./atomic/reserve-check.ts";
+import {reserveFor} from "./skill-dsl/reserve-book.ts";
 import {restricted} from "./skill-dsl/reaction-book.ts";
 import {allowedGrant,fieldBonus,fieldQuota,grantFor} from "./skill-dsl/field-book.ts";
 import {offerFor,rangeFlag,temporaryRange} from "./skill-dsl/offer-book.ts";
@@ -269,7 +271,8 @@ function activate(s: Frame, p: Person, name: string) {
     if(gift.payment[0]==="single")return p.hand.some(i=>catalog[i][6]===1);
     return true;
   }
-  if(name==="msgs-3101-classic/sk-3103")return p.general==="msgs-3101-classic" && s.actor===s.owner && s.phase===3;
+  const alternate=reserveFor("alternate",p.general);
+  if(alternate?.key===name)return has(s,p,name)&&!!alternateRows(s,alternate).length;
   if(name===musterSkill.key)return p.general===commandHero && !s.pilot.spent && s.actor===s.owner &&
     s.people.some(t=>t.life===0 && t.equipment.length<5);
   const field=grantFor(name);

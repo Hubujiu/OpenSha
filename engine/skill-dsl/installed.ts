@@ -44,3 +44,7 @@ export const giftPrograms=compileGifts(skillGifts);
 import {skillReactions} from "../../content/skill-reactions.ts";
 import {bindReactions} from "./reactions.ts";
 export const reactionPrograms=bindReactions(skillReactions);
+
+import {skillReserves} from "../../content/skill-reserves.ts";
+import {compileReserves} from "./reserves.ts";
+export const reservePrograms=compileReserves(skillReserves);

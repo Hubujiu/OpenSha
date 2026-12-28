@@ -313,3 +313,16 @@ The release check covers rescue and counter chains. Ordinary duel responses
 do not open a use. The host still supplies the original trigger and damage
 event, including the original targets before individual cancellations.
 The 1,783 independent finite comparisons supplement the replay checks.
+
+## Private records and retained gifts
+
+`ReserveSpec.lean` establishes the comparison price and refill bound,
+preservation of outer frames, the scope of opt-in inspection and the deposit
+partition. `ReserveReplay.lean` proves that a declined choice gives no
+authority for a following private menu. It also proves that later card
+movements cannot clear a completed departure from the receiving seat.
+The projection supplies the source, hit amount and current use. The verifier
+reconstructs the menu and checks the chosen physical route, owner, public
+cue, subsequent authorization, retained mode and per-turn suit exception.
+Eight finite domains add 1,758 observations. The full command log is needed
+to validate a private continuation across a cold restore.

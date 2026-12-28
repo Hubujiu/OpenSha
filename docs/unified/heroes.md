@@ -24,10 +24,10 @@ DSL-complete only when every initial skill has a complete DSL implementation.
 | --- | ---: |
 | Existing versions in the unified content catalog | 79 |
 | Initial hero-to-skill bindings | 133 |
-| Skills executed fully through the DSL | 97 |
+| Skills executed fully through the DSL | 103 |
 | Skills requiring both DSL and native code | 0 |
-| Remaining native skills | 36 |
-| Heroes with all initial skills completely in DSL | 59 |
+| Remaining native skills | 30 |
+| Heroes with all initial skills completely in DSL | 62 |
 
 The first ten DSL bindings are the seven classic base skills 咆哮、闭月、集智、连营、枭姬、英姿、马术
 and the individual 马术 bindings of 谋马超、马岱、SP庞德. The base seven have v2 content
@@ -84,6 +84,13 @@ and lost-HP distance credits, private weapon-range prices, judgement
 replacement and turn-scoped restrictions based on the final payment.
 马岱 retains the existing v1 riding rule. The other version uses its own
 distance clause and does not receive that old modifier.
+
+Six programs in `content/skill-reserves.ts` complete 程昱、杜畿、蒯越蒯良.
+The admission test changes a valid parameter in each program and requires
+rejection of the altered official source. Across six seeded games, the replay
+test replaces every choice with every other row of its original menu and
+checks the rejection reason in both engines. It separately changes two sealed
+records, a conversion mode and a retained gift.
 
 Five programs in `content/skill-reactions.ts` and the judgement claim in
 `content/skill-events.ts` complete 毛玠、戏志才、杨修. Counterspells and rescue

@@ -1,3 +1,4 @@
+import {reserveFor} from "./skill-dsl/reserve-book.ts";
 import {interceptAt,interceptById} from "./skill-dsl/intercept-book.ts";
 import type {DamageEffect,Effect,Game} from "./model.ts";
 import type {Frame} from "./kernel.ts";
@@ -22,7 +23,7 @@ export function absorbed(g:Game,e:DamageEffect,amount:number){
 export function suspended(e?:Effect):Interruption|undefined {
   if(!e||!("hit" in e))return;
   const route=e.kind==="mouCao"&&e.stage==="guard"?"redirect":
-    e.kind==="dz"&&e.stage==="answer"?"prevent":
+    e.kind==="reserve"&&e.stage==="consent"?"prevent":
     e.kind==="hitReply"&&e.stage!=="bill"?interceptById(e.id).timing:undefined;
   if(!route||route==="distance"||route==="prepare"||!e.hit||typeof e.hit!=="object"||!("damage" in e.hit))return;
   return {route,index:0,source:e.hit.source,target:e.hit.target,amount:e.hit.damage};
@@ -39,7 +40,7 @@ export function intervened(t:Frame,source:number|null,target:number,amount:numbe
     if(r.route==="redirect")return t.actor===target&&t.pilot.tag==="mou-guard"&&
       t.pilot.mouHit?.target===target&&t.pilot.mouHit.source===source&&t.pilot.mouHit.amount===amount;
     if(t.count!==2)return false;
-    if(r.route==="prevent")return t.actor===target&&p.general==="msgs-3776-classic";
+    if(r.route==="prevent")return t.actor===target&&!!reserveFor("beforeHit",p.general);
     return source!==null&&t.actor===source&&(
       !!interceptAt(r.route,t.people[source]?.general));
   })??false;

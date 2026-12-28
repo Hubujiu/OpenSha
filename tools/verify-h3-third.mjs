@@ -1,3 +1,4 @@
+import {checkReserveChoices,checkReserveRecord} from "./choice-controls.mjs";
 import {checkReactionChoices} from "./choice-controls.mjs";
 import {checkFieldChoices} from "./choice-controls.mjs";
 import {trackPilot,reportPilot} from "./hero-evidence.mjs";
@@ -93,6 +94,16 @@ for(const {name,versionKey:version,mode} of cases){
     pick.action.choice=9999;
     run(bad,"verify",true);
     run(trace,"verify");
+    if(version==="msgs-3998-classic"&&seed===1&&variant===0){
+      checkReserveChoices(trace,version,[[17,"name"],[18,"seal"],[25,"cut"],[41,"price"],
+        [110,"price"],[111,"price"],[112,"price"]]);
+      checkReserveRecord(trace,version,18,p=>p.namedCards[0][2]++);
+      checkReserveRecord(trace,version,25,(p,prior)=>p.namedCards=prior.namedCards);
+    }
+    if(version==="msgs-3776-classic"&&seed===1){
+      if(variant===0)checkReserveChoices(trace,version,[[5,"post"],[48,"consent"],[49,"reply"]]);
+      if(variant===1)checkReserveChoices(trace,version,[[49,"reply"],[189,"claim"]]);
+    }
     if(version==="msgs-3956-classic"&&seed===1)checkReactionChoices(trace,version,[
       [5,"bind"],[11,"judge"],[13,"resolve"],[52,"resolve"],[172,"judge"],[175,"judge"]]);
     if(version==="msgs-4084-classic"&&seed===0)checkReactionChoices(trace,version,[

@@ -11,6 +11,8 @@ export type EventCapability = "recordChoice"|"sampleOwned"|"useEquipment"|"shiel
   "ifHandBelow"|"turnOver"|"giveUpTo"|"choose"|"claim"|"take"|"arrangeTop"|"judge"|"turnBonus"|
   "distribute"|"nextPoint"|"again"|"resolveStrike"|"resumeUse";
 
+export type ReserveCapability="recordName"|"cancelTargets"|"compareHands"|"inspectOptIn"|"suitException"|"postAll"|"claimOne"|"returnOnDeath"|"rankHands"|"alternate"|"killCredit"|"watchPossession";
+
 export type ReactionCapability="firstSuit"|"afterUse"|"discardZone"|"linkSeat"|"mirrorActual"|"effectiveColor"|"linkedCount"|"originalTargets"|"cancelSelf"|"familyChoice"|"restrictHand";
 
 export type GiftCapability="rankSum"|"dealByCap"|"limitByCap"|"singleAttack"|"trackUse"|"blindOrGear"|"giveExact"|"revealHand"|"absentNames"|"distinctRefill"|"discardHistory"|"mayUsePhysical"|"returnDiscard";
@@ -32,7 +34,7 @@ export type HistoryCapability = "countUse"|"onCount"|"atClose"|"denyResponse"|"a
 
 export type Capability = Readonly<{
   id:string;
-  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability|TransferCapability|SetCapability|OfferCapability|FieldCapability|GiftCapability|ReactionCapability;
+  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability|TransferCapability|SetCapability|OfferCapability|FieldCapability|GiftCapability|ReactionCapability|ReserveCapability;
   reads:readonly string[];
   writes:readonly string[];
   suspends:boolean;
@@ -41,6 +43,30 @@ export type Capability = Readonly<{
 }>;
 
 const definitions:Capability[]=[
+  {id:"history.recordName",operation:"recordName",reads:["printedNames","fields","private"],writes:["private","fields"],suspends:true,
+    contracts:["OpenSha.Reserve.fresh_record"],boundary:"Associate one unused non-equipment card name with a private physical deposit."},
+  {id:"use.cancelTargets",operation:"cancelTargets",reads:["stack","use","record"],writes:["stack","discard"],suspends:false,
+    contracts:["OpenSha.Reserve.outer_untouched","OpenSha.Reserve.cancel_scope"],boundary:"Remove the target lifecycle of the matched use, including deferred targeting."},
+  {id:"count.compareHands",operation:"compareHands",reads:["held","source","payable"],writes:[],suspends:false,
+    contracts:["OpenSha.Reserve.price_sufficient","OpenSha.Reserve.bounded_refill"],boundary:"Compare live hand sizes and bound both the optional price and draw amount."},
+  {id:"choice.inspectOptIn",operation:"inspectOptIn",reads:["consent","owner","viewer"],writes:["choice"],suspends:true,
+    contracts:["OpenSha.Reserve.private_iff"],boundary:"Only explicit acceptance opens a private inspection for the declared viewer."},
+  {id:"limit.suitException",operation:"suitException",reads:["turn","actor","suit","hand"],writes:[],suspends:false,
+    contracts:["OpenSha.Reserve.exception_scope"],boundary:"Exclude matching physical hand cards only for the designated seat this turn."},
+  {id:"zones.postAll",operation:"postAll",reads:["equipment","hand","suit"],writes:["transfers","escrow"],suspends:true,
+    contracts:["OpenSha.Reserve.post_partition"],boundary:"Move all and only matching owned cards into a single public deposit."},
+  {id:"zones.claimOne",operation:"claimOne",reads:["damage","source","holder","escrow"],writes:["escrow","transfers","hand"],suspends:true,
+    contracts:["OpenSha.Reserve.claim_scope","OpenSha.Reserve.take_one"],boundary:"A live damage source can take one remaining deposit on a qualifying hit."},
+  {id:"zones.returnOnDeath",operation:"returnOnDeath",reads:["owner","holder","escrow","death"],writes:["escrow","transfers","hand"],suspends:false,
+    contracts:["OpenSha.Reserve.return_scope"],boundary:"Return the remainder only for death of the holder and a valid owner."},
+  {id:"filter.rankHands",operation:"rankHands",reads:["seats","hand"],writes:[],suspends:false,
+    contracts:["OpenSha.Reserve.rank_scope"],boundary:"Compare the entire living set before applying the recipient filter."},
+  {id:"history.alternate",operation:"alternate",reads:["polarity","turn"],writes:["polarity","flags"],suspends:false,
+    contracts:["OpenSha.Reserve.active_iff","OpenSha.Reserve.reactive_iff"],boundary:"One mode requires a fresh active use and the other requires a past gift."},
+  {id:"damage.killCredit",operation:"killCredit",reads:["hit","source","death"],writes:["stack"],suspends:true,
+    contracts:["OpenSha.Reserve.credit_iff"],boundary:"Only the marked hit can award a follow-up after a failed rescue."},
+  {id:"history.watchPossession",operation:"watchPossession",reads:["transfers","pledge"],writes:["pledge"],suspends:false,
+    contracts:["OpenSha.Reserve.lost_sticky","OpenSha.Reserve.via_table"],boundary:"Retain the first completed departure from all zones of the receiver."},
   {id:"history.firstSuit",operation:"firstSuit",reads:["physical","effective","suit","turn"],writes:["history"],suspends:false,
     contracts:["OpenSha.Reaction.fresh_iff"],boundary:"Record exactly one previously unseen effective suit of a committed single-card use."},
   {id:"schedule.afterUse",operation:"afterUse",reads:["history","use","stack"],writes:["history","stack"],suspends:true,

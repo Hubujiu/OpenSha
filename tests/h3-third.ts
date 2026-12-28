@@ -1,7 +1,7 @@
 import {chooseBotAction,newMatch,perspective,submit} from "../engine/index.ts";
 import type {Game} from "../engine/model.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
-import {third,expel} from "../engine/abilities/h3-third.ts";
+import {third,expel} from "./third-fixtures.ts";
 
 export const cases=third.map(h=>({...h,mode:pilotIdentity(5,h.versionKey)}));
 export function decideThird(g:Game,version:string,variant=0){

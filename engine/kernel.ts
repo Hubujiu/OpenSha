@@ -1,3 +1,5 @@
+import {reserveState,reserveView,reserveMatches} from "./atomic/reserve-check.ts";
+import {reserveFor,exceptionFlag,suitExempt,postSuit} from "./skill-dsl/reserve-book.ts";
 import {reactionCue,reactionView,reactionMatches,trackView} from "./atomic/reaction-check.ts";
 import {restricted,restrictionFlag} from "./skill-dsl/reaction-book.ts";
 import {giftChoice,giftMatches,requestMatches} from "./atomic/gift-check.ts";
@@ -118,6 +120,7 @@ export function project(g: Game) {
       return step?.kind==="cai"&&step.stage==="commit"&&step.action.type==="play"&&step.action.as===memory.names[memory.next]?[step.action.card]:[];
     })}:undefined;
   const waiting=queuedDraws(g);
+  const reserve=reserveView(g,first);
   const reaction=reactionView(g,first),suitTrack=trackView(g);
   const request=giftChoice(g,first);
   const group=setReceipt(first),offerTicket=offerView(g,first),field=fieldView(g,first);
@@ -142,6 +145,8 @@ export function project(g: Game) {
       ...(group?{group}:{}),
       ...(waiting.length?{queuedDraws:waiting}:{}),
       ...(g.visits?.length?{visits:g.visits}:{}),
+      ...reserveState(g),
+      ...(reserve?{reserve}:{}),
       ...(g.reactionNotice?{reactionCue:reactionCue(g)}:{}),
       ...(reaction?{reaction}:{}),
       ...(suitTrack?{suitTrack}:{}),
@@ -294,6 +299,7 @@ const heroes = new Map<string,number>([...roster,...pilotRoster].map(h=>[h.name,
 heroes.set("",0);
 const canSkip = (s:Frame) => !!s.people[s.actor] && !!skipPhase(visible(s,s.people[s.actor],s.actor),s.flags,"discard");
 export function checkOpening(s: Frame) {
+  requireRule(!s.pilot.reserve&&!s.pilot.reserveCue&&!s.pilot.namedCards&&!s.pilot.pledges&&!s.pilot.polarity,"initial reserve ledger");
   requireRule(!s.pilot.reactionCue&&!s.pilot.reaction&&!s.pilot.relations&&!s.pilot.suitTrack,"initial reaction ledger");
   requireRule(!s.pilot.giftChoice&&!s.pilot.gifts&&!s.pilot.giftRewards,"initial gift ledger");
   requireRule(!s.pilot.blocked,"initial turn restriction");
@@ -316,16 +322,15 @@ function allowance(s:Frame) {
   const p=s.people[s.actor];
   const hp=Math.max(0,p?.hp??0)+(p && giftLimit(p.general)?p.cap:fieldLimit(p?.general,p?.fields.length??0))+(p?.general==="msgs-14393-classic"&&s.actor===s.owner?s.flags.filter(f=>f==="guansha/14393").length:0);
   const limit=listens(s.book,"@handLimit") ? statQuery(s.book,rulesView(s),"@handLimit",s.actor,hp) : hp;
-  return (p?.general==="msgs-12405-classic"&&s.actor===s.owner) || hasHandRules(s.book) || s.flags.some(f=>f.startsWith("andong/") || restrictionFlag(f))?paymentSet(s,limit).allowance:limit;
+  return (p?.general==="msgs-12405-classic"&&s.actor===s.owner) || hasHandRules(s.book) || s.flags.some(f=>exceptionFlag(f) || restrictionFlag(f))?paymentSet(s,limit).allowance:limit;
 }
 function paymentSet(s:Frame,limit:number){
   const family=["基本","锦囊","延时","装备"] as const;
   const hand=s.people[s.actor]?.hand??[];
   const zhen=s.people[s.actor]?.general==="msgs-12405-classic"&&s.actor===s.owner;
-  const andong=s.flags.includes("andong/"+s.actor);
   return discardPlan(s.book,rulesView(s),s.actor,hand,limit,
     id=>({name:catalog[id][0],family:family[catalog[id][1]]}),
-    i=>andong && catalog[i][2]===1 || zhen && s.pilot.zhenExempt.includes(i),
+    i=>suitExempt(s.flags,s.actor,catalog[i][2]) || zhen && s.pilot.zhenExempt.includes(i),
     i=>restricted(s.flags,s.turn,s.actor,catalog[i][1]));
 }
 export function checkFrame(s: Frame) {
@@ -436,8 +441,8 @@ function locations(s: Frame) {
 const category = (z: number) => z < 3 ? z : z>=43 ? 7 : 3 + (z-3)%4;
 function permitsPile(s:Frame,z:number,id:number) {
   const p=s.people[z-43];
-  return p && (!!collection(p.general) || p.general==="msgs-3998-classic" ||
-    p.general!=="msgs-3776-classic" && catalog[id][2]===1 && s.people.some(t=>t.general==="msgs-3776-classic"));
+  return p && (!!collection(p.general) || !!reserveFor("closing",p.general) ||
+    s.people.some(t=>t!==p&&postSuit(t.general,catalog[id][2])));
 }
 // A single physical black basic discarded from this seat's hand is returned
 // only through the synchronous payment hop for the exact chosen delay target.
@@ -841,8 +846,8 @@ export function certify(before: Frame, next: Frame, c: Command) {
     if(posted.length){
       const sender=before.people[before.actor];
       requireRule(before.prompt===2 && before.phase===3 && before.actor===before.owner &&
-        sender.general==="msgs-3776-classic" && before.actor!==i && p.life===0 &&
-        sameList(posted,[...sender.hand,...sender.equipment].filter(id=>catalog[id][2]===1)) &&
+        !!reserveFor("playStart",sender.general) && before.actor!==i && p.life===0 &&
+        sameList(posted,[...sender.hand,...sender.equipment].filter(id=>postSuit(sender.general,catalog[id][2]))) &&
         posted.every(id=>moved(id,table,attached(i)) &&
           (moved(id,hand(before.actor),table)||moved(id,gear(before.actor),table))),"escrow deposit");
     }
@@ -877,6 +882,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
   requireRule(supplyTargetsMatch(before,next,c),"Han supply exact pending target");
   requireRule(equipmentMatches(before,next,c),"exact Yue end window, physical cost and exclusive source outcome");
   requireRule(offerMatches(before,next,c),"Paid selection, response and settlement authority");
+  requireRule(reserveMatches(before,next,c),"Reserve choice or history");
   requireRule(reactionMatches(before,next,c),"Reaction choice or history");
   requireRule(requestMatches(before,next,c),"Gift request or exact payment");
   requireRule(giftMatches(before,next,c),"Gift history or draw recipient");

@@ -1,3 +1,5 @@
+import {reservePrograms} from "../engine/skill-dsl/installed.ts";
+import {balance,ranked,suitExempt,departed,canAlternate,privateView,credit,escrowWindow} from "../engine/skill-dsl/reserve-book.ts";
 import {reactionPrograms} from "../engine/skill-dsl/installed.ts";
 import {canResolve,distinctStep,drawBranch,familyFlag,mirrorEvent,originalSet,pointBranch,restricted,suitBranch} from "../engine/skill-dsl/reaction-book.ts";
 import {giftPrograms} from "../engine/skill-dsl/installed.ts";
@@ -294,6 +296,32 @@ for(const total of [0,1,2,3,4,8,255])for(const spent of [0,1,2,3,4,8,254,255,256
 for(const seats of [[],[1],[1,1],[0,2],[1,0,1],[0,1,2,3],[1,2,3,4,0]])for(let actor=0;actor<5;actor++)
   for(const minimum of [2,3,4,5,6])add({domain:"originalSet",seats,actor,minimum},()=>originalSet(seats,actor,minimum));
 
+for(const a of reservePrograms){
+  if(a.trigger==="afterDamage")for(const held of [0,1,2,3,4,5,6,7,12,162])
+    for(const source of [0,1,2,3,4,5,6,7,12,162])for(const payable of [...new Set([0,1,2,3,4,5,6,7,12,162,held])])
+      add({domain:"balanceHands",id:a.id,held,source,payable},()=>balance(a,held,source,payable)??null);
+  if(a.trigger==="beforeHit")for(const flags of [[],["other"],[a.prevent[4]+"0"],[a.prevent[4]+"4",a.prevent[4]+"2"]])
+    for(let seat=0;seat<5;seat++)for(let suit=0;suit<4;suit++)
+      add({domain:"suitException",flags,seat,suit},()=>suitExempt(flags,seat,suit));
+  if(a.trigger==="alternate")for(const hit of [null,a.id-1,a.id,a.id+1])for(const dead of [false,true])
+    add({domain:"deathCredit",id:a.id,hit,dead},()=>credit(a.id,hit??undefined,dead));
+}
+for(const hands of [[null,null,null,null,null],[0,0,0,0,0],[1,0,3,null,3],[0,1,2,3,4],[4,3,2,1,0],
+  [null,12,12,1,null],[5,null,5,null,null],[null,null,null,1,null],[3,10,1,10,1]])
+  for(let actor=0;actor<5;actor++)for(const greatest of [false,true])for(const other of [false,true])
+    add({domain:"rankHands",hands,actor,greatest,other},()=>ranked(["hand",greatest?"max":"min",other?"other":"all"],actor,
+      hands.map(n=>n??-1)));
+for(let mask=0;mask<32;mask++){
+  const facts=Array.from({length:5},(_,i)=>!!(mask>>i&1));
+  add({domain:"stillOwned",facts},()=>departed(...facts));
+  if(mask<8)add({domain:"alternate",facts:facts.slice(0,3)},()=>canAlternate(...facts.slice(0,3)));
+}
+for(let owner=0;owner<5;owner++)for(let target=0;target<5;target++){
+  for(const agree of [false,true])add({domain:"privateHand",owner,viewer:target,agree},()=>privateView(owner,target,agree));
+  for(const slash of [false,true])for(const live of [false,true])for(const amount of [0,1,2,5])
+    add({domain:"escrowWindow",owner,target,amount,slash,live},()=>escrowWindow(owner,target,slash,amount,live));
+}
+
 const rankSets=[[],[1],[13],[13,13],[2,11],[2,3,7],[5,5,3],[2,2,2,2],[1,2,4,8,13],[13,1,9,12,1,13]];
 for(const ranks of rankSets)for(let n=0;n<=30;n++)
   add({domain:"giftCost",ranks,n},()=>({any:hasSum(ranks,n),prefixes:payRanks(ranks,n)}));
@@ -520,7 +548,7 @@ writeFileSync(auditPath,["import OpenSha","import OpenSha.Unified","import OpenS
   "    | some info => unless info.isTheorem do throwError \"Contract is not a theorem: {name}\"",
   "    | none => throwError \"Missing contract: {name}\"",
   "  for (name, info) in env.constants do",
-  "    if ((`OpenSha.Unified).isPrefixOf name || (`OpenSha.UnifiedLowering).isPrefixOf name || (`OpenSha.UseHistory).isPrefixOf name || (`OpenSha.EventProgram).isPrefixOf name || (`OpenSha.Challenge).isPrefixOf name || (`OpenSha.Intercept).isPrefixOf name || (`OpenSha.Transfer).isPrefixOf name || (`OpenSha.SelectionSet).isPrefixOf name || (`OpenSha.Reaction).isPrefixOf name || (`OpenSha.Gift).isPrefixOf name || (`OpenSha.Field).isPrefixOf name || (`OpenSha.Offer).isPrefixOf name || (`OpenSha.Distribution).isPrefixOf name || required.contains name) && info.isTheorem then",
+  "    if ((`OpenSha.Unified).isPrefixOf name || (`OpenSha.UnifiedLowering).isPrefixOf name || (`OpenSha.UseHistory).isPrefixOf name || (`OpenSha.EventProgram).isPrefixOf name || (`OpenSha.Challenge).isPrefixOf name || (`OpenSha.Intercept).isPrefixOf name || (`OpenSha.Transfer).isPrefixOf name || (`OpenSha.SelectionSet).isPrefixOf name || (`OpenSha.Reserve).isPrefixOf name || (`OpenSha.Reaction).isPrefixOf name || (`OpenSha.Gift).isPrefixOf name || (`OpenSha.Field).isPrefixOf name || (`OpenSha.Offer).isPrefixOf name || (`OpenSha.Distribution).isPrefixOf name || required.contains name) && info.isTheorem then",
   "      let axioms ← collectAxioms name","      for ax in axioms do",
   "        unless #[`propext, `Classical.choice, `Quot.sound].contains ax do",
   "          throwError \"Untrusted axiom {ax} in {name}\"",
@@ -552,6 +580,7 @@ for(let i=0;i<rows.length;i++){
 const report={schemaVersion:1,counts,total:rows.length,routingMoves,contracts,
   claim:"Finite differential observations; not a proof of all TypeScript executions.",
   paths:["engine/health.ts","engine/usage.ts","engine/ledger.ts","engine/match.ts","engine/skill-dsl/compiler.ts","engine/atomic/lower.ts","engine/atomic/actions.ts","engine/atomic/queries.ts","engine/atomic/events.ts",
+    "engine/atomic/reserves.ts","engine/atomic/reserve-check.ts","engine/skill-dsl/reserve-book.ts",
     "engine/atomic/reactions.ts","engine/atomic/reaction-check.ts","engine/skill-dsl/reaction-book.ts",
     "engine/atomic/gifts.ts","engine/atomic/gift-check.ts","engine/skill-dsl/gift-book.ts",
     "engine/atomic/fields.ts","engine/atomic/field-check.ts","engine/skill-dsl/field-book.ts",

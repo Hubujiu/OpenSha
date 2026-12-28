@@ -12,13 +12,11 @@ import {historyReady,closeHistory,turnFlag} from "./atomic/history.ts";
 import {guansha} from "./abilities/msgs-14393.ts";
 import {activateLou} from "./abilities/lou-runtime.ts";
 import {qingStart,qingDiscarded,qingAnswer} from "./abilities/qing-closing.ts";
-import {h4b2Start} from "./abilities/kuai.ts";
+import {atTurnClose,offerBalance,offerRecord,postAtPlay} from "./atomic/reserves.ts";
 import {startYizan,awaken,recordYizan} from "./abilities/h108c.ts";
 import {bindA,fanxiang,sunWindow} from "./abilities/h108a.ts";
 import {startH207} from "./abilities/h207.ts";
 import {linkAtOpening} from "./atomic/reactions.ts";
-import {phaseLC,damageLC} from "./abilities/li-cheng.ts";
-import {dzPhase} from "./abilities/du-zhong.ts";
 import {askCai} from "./abilities/cai-pilot.ts";
 import {visitPhase} from "./phase-hooks.ts";
 import {mouCaoPlay} from "./abilities/h4b-mou-cao.ts";
@@ -101,7 +99,7 @@ function begin(g: Game, seat: Seat, extra = false) {
   if(g.scenario.training)enterCamp(g,p);
   if(g.contest) beginContestTurn(g,p);
   if (!extra) g.stack.push({ kind: "next", after: seat });
-  h4b2Start(g,p);
+  atTurnClose(g);
   if(g.scenario.training)planPursuit(g);
   if(g.masks?.owner===seat)g.stack.push({kind:"mask",actor:seat,name:"回合结束"});
   if(g.camp?.holder===seat && g.camp.owner!==seat)g.stack.push({kind:"camp",actor:seat,collect:true});
@@ -204,7 +202,7 @@ function enter(g: Game, phase: Phase, checked = false) {
   if(phase==="draw" && g.scenario.training && has(p,"七星"))g.stack.push(matchCards(actor,"七星"));
   g.stack.push({ kind: "phaseBody", phase });
   requestGift(g,phase);
-  dzPhase(g,phase);
+  postAtPlay(g,phase);
   scheduleThreshold(g,p,phase,"after");
   if(phase==="prepare" && g.turn.number===1)linkAtOpening(g);
   if(phase==="prepare" && g.scenario.identity)visitPhase(g,"opening");
@@ -278,9 +276,9 @@ function advance(g: Game) {
     if(!g.prompt && g.stack.at(-1)?.kind==="rescue")askCai(g);
     if(!g.prompt && (g.inspection || g.stack.at(-1)?.kind==="phaseBody"))resumeOffer(g);
     if(!g.prompt && g.stack.at(-1)?.kind==="afterDamage")damageField(g);
-    if(!g.prompt && g.stack.at(-1)?.kind==="afterDamage")damageLC(g);
+    if(!g.prompt && g.stack.at(-1)?.kind==="afterDamage")offerBalance(g);
     if(!g.prompt && g.stack.at(-1)?.kind==="phaseBody")releaseAll(g);
-    if(!g.prompt && g.stack.at(-1)?.kind==="phaseBody")phaseLC(g);
+    if(!g.prompt && g.stack.at(-1)?.kind==="phaseBody")offerRecord(g);
     if(g.prompt)break;
     const e = g.stack.pop();
     if (!e) throw new Error("Missing continuation");
@@ -354,6 +352,7 @@ function fork(g: Game): Game {
     ...(g.haoReceipts?{haoReceipts:[]}:{}),
     ...(g.chenJournal?{chenJournal:[]}:{}),
     ...(g.awakeningProof?{awakeningProof:undefined}:{}),
+    ...(g.reserveNotice?{reserveNotice:undefined}:{}),
     ...(g.reactionNotice?{reactionNotice:undefined}:{}),
     ...(g.giftRewards?{giftRewards:undefined}:{}),
     ...(g.visits?{visits:undefined}:{}),

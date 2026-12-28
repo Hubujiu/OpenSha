@@ -1,3 +1,4 @@
+import {reserveFor} from "./skill-dsl/reserve-book.ts";
 import { privateFields } from "./abilities/deposits.ts";
 import { privateMasks } from "./abilities/masks.ts";
 import { cardAdvice } from "./ruleset/advice.ts";
@@ -9,7 +10,7 @@ import { contestView, knowsTeam } from "./contest/public.ts";
 import type { ContestView } from "./contest/public.ts";
 import { draftOptions } from "./contest/opening.ts";
 
-export type VisiblePlayer = Omit<Player, "hand" | "storage" | "h4gift" | "zhenExempt"> & { fieldCount?:number;range:number; limit:number; handSize: number; distance: number; stored: number };
+export type VisiblePlayer = Omit<Player, "hand" | "storage" | "pledges" | "zhenExempt"> & { fieldCount?:number;range:number; limit:number; handSize: number; distance: number; stored: number };
 export interface Perspective extends Pick<Game, "scenario" | "revision" | "turn" | "result" | "first" | "winners" | "sky" | "camp"> {
   prompt: Exclude<Prompt, { kind: "pick" }> | { kind: "pick"; actor: Seat; title: string; options: Omit<Option,"steps">[] } | null;
   candidates: General[];
@@ -72,12 +73,12 @@ export function perspective(g: Game, viewer: Seat): Perspective {
     storage: [...g.players[viewer].storage],
     hand: [...g.players[viewer].hand], remaining: g.drawPile.length, discarded: g.discardPile.length,
     discardPile: [...g.discardPile], market: [...g.market],
-    players: stats.players.map(({hand,storage,h4gift,zhenExempt,...p}) => {
+    players: stats.players.map(({hand,storage,pledges,zhenExempt,...p}) => {
       const known=g.contest ? knowsTeam(g,viewer,p.seat) :
         p.seat===viewer || p.seat===g.first || p.life==="dead" || g.result!==null;
       const hide=p.seat!==viewer && p.concealed && !known;
       const original=stats.players[p.seat];
-      const hidden=p.seat!==viewer && (privateFields(original) || original.general?.versionKey==="msgs-3998-classic");
+      const hidden=p.seat!==viewer && (privateFields(original) || !!reserveFor("closing",original.general?.versionKey));
       return {...p,...(hidden?{fields:undefined,fieldCount:p.fields?.length}:{}),range:attackRange(stats,original),limit:turnLimit(stats,original),stored:storage.length,handSize:hand.length,distance:measure(viewer,p.seat),
         team:g.contest && !known ? -1 : p.team,role:known?p.role:undefined,
         general:hide?undefined:p.general,partner:hide?undefined:p.partner};

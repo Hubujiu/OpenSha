@@ -3,7 +3,7 @@ import {encode,legalActions,submit,trySubmit,perspective} from "../engine/index.
 import {load} from "../ui/session.ts";
 import {cases,thirdAt,decideThird} from "./h3-third.ts";
 import {discardOptions} from "../engine/rules.ts";
-import {expel} from "../engine/abilities/h3-third.ts";
+import {expel} from "./third-fixtures.ts";
 
 test("[sk-4086] protected pair of attacks cannot create a discard debt",()=>{
   const key="msgs-4084-classic",m=thirdAt(key,0,79);
@@ -35,6 +35,7 @@ for(const [id,seed,rev,variant] of [
     if(id===3998){
       expect(other.players[0].fields).toBe(undefined);
       expect("lcTraps" in other).toBe(false);
+      expect("hiddenNames" in other).toBe(false);
     }
     const a=decideThird(m.state,key,variant);
     expect(trySubmit(m,{...a,actor:1}).accepted).toBe(false);

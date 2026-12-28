@@ -68,8 +68,8 @@ def permitsPile (s : Frame) (seat id : Nat) : Bool :=
   match s.people[seat]? with
   | none => false
   | some p =>
-    (Field.store p.general).isSome || p.general == "msgs-3998-classic" ||
-    (p.general != "msgs-3776-classic" && s.generals.contains "msgs-3776-classic" && (Deck.card id).suit == 1)
+    (Field.store p.general).isSome || (Reserve.atPoint p.general "closing").isSome ||
+    (s.people.zipIdx.any fun (t,j) => j != seat && Reserve.postSuit t.general (Deck.card id).suit)
 
 def pileScoped (s : Frame) (m : Move) : Bool :=
   (decide (m.src < 43) || permitsPile s (m.src-43) m.id) &&

@@ -1,3 +1,4 @@
+import {exceptionFlag,suitExempt,suitIndex} from "./skill-dsl/reserve-book.ts";
 import {giftLimit} from "./skill-dsl/gift-book.ts";
 import {activeGift} from "./atomic/gifts.ts";
 import {fieldLimit,fieldBonus} from "./skill-dsl/field-book.ts";
@@ -12,7 +13,7 @@ import {canChen} from "./abilities/h4b-chen.ts";
 import {activeSunLiu} from "./abilities/h4c-sun-liu.ts";
 import {blocked1532} from "./abilities/msgs-1532.ts";
 import {louActive} from "./abilities/lou-runtime.ts";
-import {h4b2Active} from "./abilities/kuai.ts";
+import {alternateActive} from "./atomic/reserves.ts";
 import {distanceReduction,nearbyTargets,closingActions} from "./atomic/history.ts";
 import {zhenExempt} from "./abilities/h4b-zhen.ts";
 import {canChun,freeTrick} from "./abilities/h4b-chun.ts";
@@ -58,10 +59,8 @@ export function turnLimit(g:Game,p:Player) {
 export function discardOptions(g:Game,p:Player){
   const book=g.rules.rules,base=turnLimit(g,p);
   const exempt=new Set(zhenExempt(g,p));
-  if(exempt.size || g.turn.flags.some(f=>f.startsWith("andong/") || restrictionFlag(f))){
-    if(g.turn.flags.includes("andong/"+p.seat))for(const id of p.hand){
-      if(g.scenario.cards[id].suit==="♥")exempt.add(id);
-    }
+  if(exempt.size || g.turn.flags.some(f=>exceptionFlag(f) || restrictionFlag(f))){
+    for(const id of p.hand)if(suitExempt(g.turn.flags,p.seat,suitIndex(g.scenario.cards[id].suit)))exempt.add(id);
     return discardPlan(book,snapshot(g),p.seat,p.hand,base,id=>g.scenario.cards[id],
       id=>exempt.has(id),id=>blockedMaterial(g,p.seat,id));
   }
@@ -401,7 +400,7 @@ function activeSkills(g: Game, p: Player) {
   if(activeSunLiu(g,p))out.push("msgs-1532-classic/sk-1550");
   if(canChen(g,p))out.push("msgs-3338-classic/sk-3339");
   const field=activeField(g,p);if(field)out.push(field);
-  if(p.general?.versionKey)out.push(...h4b2Active(g,p));
+  if(p.general?.versionKey)out.push(...alternateActive(g,p));
   const gift=activeGift(g,p);if(gift)out.push(gift);
   if(p.general?.versionKey)out.push(...challengeActions(g,p));
   if(canChun(g,p))out.push(chunSkill.key);

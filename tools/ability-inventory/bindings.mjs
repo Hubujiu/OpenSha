@@ -25,6 +25,7 @@ export function installedBindings(program, root, skills, atomicNames) {
   const catalog = value('content/hero-catalog.ts', 'heroCatalog');
   const queries = value('content/skill-queries.ts', 'skillQueries');
   const actions = value('content/skill-actions.ts', 'skillActions');
+  const reserves = value('content/skill-reserves.ts', 'skillReserves');
   const reactions = value('content/skill-reactions.ts', 'skillReactions');
   const gifts = value('content/skill-gifts.ts', 'skillGifts');
   const fields = value('content/skill-fields.ts', 'skillFields');
@@ -52,6 +53,33 @@ export function installedBindings(program, root, skills, atomicNames) {
     const custom = profile.identity.rulePack ? JSON.parse(profile.identity.rulePack).rules : [];
     for (const skill of hero.skills) for (const [index, id] of skill.dslRuleIds.entries()) {
       if ((skill.dslRuleSchemas?.[index] ?? skill.dslSchema) === 3) {
+        const reserve = reserves.find(a => a.id === id);
+        if (reserve) {
+          const {key,versionKey,trigger} = reserve;
+          if (key !== skill.key || versionKey !== hero.versionKey) throw new Error('Foreign reserve ' + id);
+          const clauses = {
+            closing: ['selectCards deposit recordName cancelTargets draw','offerRecord onCommit matchRecord recordChoice cancelTargets'],
+            afterDamage: ['compareHands draw selectCards payCards damage','offerBalance paymentPlan selectPrice'],
+            beforeHit: ['inspectOptIn take suitException preventFrom','offerPrevention preview'],
+            playStart: ['selectTargets deposit postAll claimOne returnOnDeath','postAtPlay postAll onSlashDamage claimable claimOne returnOnDeath release'],
+            targeted: ['rankHands selectTargets draw','onTargeted ranking'],
+            alternate: ['rankHands selectTargets selectCards giftCards alternate damage killCredit inspectOptIn watchPossession draw',
+              'alternateActive alternateMenu creditHit alternateDamage preview watchPossession atTurnClose ranking']
+          };
+          const [ops,fns] = clauses[trigger];
+          const names = ['ask','announce',...ops.split(' ')];
+          if (names.some(n => !atomicNames.has(n))) throw new Error('Unknown reserve operation ' + id);
+          const module = source('engine/atomic/reserves.ts');
+          const dispatchers = [...fns.split(' '),'runReserve','announce'].map(name => {
+            const fn = module.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === name && n.body?.statements.length);
+            if (!fn) throw new Error('Missing reserve dispatcher ' + name);
+            return {...location(root,fn),function:name};
+          });
+          if (!evidence.has(key)) evidence.set(key, []);
+          evidence.get(key).push({id,point:trigger,operations:names.sort(),origin:'content/skill-reserves.ts',
+            dispatcher:dispatchers[0],continuations:dispatchers.slice(1)});
+          continue;
+        }
         const reaction = reactions.find(a => a.id === id);
         if (reaction) {
           const {key,versionKey,on} = reaction;

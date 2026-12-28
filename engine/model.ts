@@ -67,7 +67,7 @@ export interface Player {
   mask?:{name:string;skill:string};
   /** Stable #60 private-state key for the target-bearing play counter. */
   h4honor?:number;
-  h4gift?:readonly {card:number;receiver:number;turn:number;lost:boolean}[];
+  pledges?:readonly import("./atomic/reserves.ts").Pledge[];
   yin?:boolean;
   disabled?:readonly Slot[];
   seized?:Loan;
@@ -220,7 +220,7 @@ export type Effect =
   | MouCaoStep
   | ZhenStep
   | import("./atomic/fields.ts").FieldStep
-  | import("./abilities/kuai.ts").H4B2Step
+  | import("./atomic/reserves.ts").ReserveStep
   | ChunStep
   | OrderStep | RecordReply
   | import("./atomic/challenges.ts").ChallengeStep
@@ -243,7 +243,7 @@ export type Effect =
   | { kind:"bus"; frame:BusFrame }
   | { kind:"targetCheck"; use:Use }
   | { kind:"closeDrink" }
-  | { kind: "phaseBody"; phase: Phase; fieldDone?:number[] }
+  | { kind: "phaseBody"; phase: Phase; reserveDone?:boolean; fieldDone?:number[] }
   | import("./phase-hooks.ts").PhaseCursor
   | { kind: "start"; seat: Seat; extra?: boolean }
   | { kind: "phase"; phase: Phase; checked?: boolean }
@@ -276,7 +276,7 @@ export type Effect =
   | { kind: "logSkill"; actor: Seat; name: string; origin?:Extract<EventData,{type:"skill"}>["origin"] }
   | { kind: "flag"; name: string }
   | { kind: "afterDamage"; actor: Seat; source: Seat | null; amount: number; card?: CardId; materials?: CardId[];
-      fieldDone?:boolean; mouTicket?:number; hitSeq?:number; reaction?: number }
+      reserveDone?:boolean; fieldDone?:boolean; mouTicket?:number; hitSeq?:number; reaction?: number }
   | { kind: "stars"; actor: Seat; remaining: CardId[]; top: CardId[]; bottom: CardId[];
       look?: number; keep?: number; title?: string; repeat?:boolean }
   | import("./atomic/events.ts").EventEffect
@@ -286,10 +286,8 @@ export type Effect =
   | import("./abilities/pilot-windows.ts").PilotEffect
   | import("./abilities/h207.ts").Choice
   | {kind:"sun"; choice:"self"|"patient"|"draw"|"pass"}
-  | import("./abilities/li-cheng.ts").LCStep
   | import("./atomic/reactions.ts").ReactionStep
   | import("./atomic/gifts.ts").GiftStep
-  | import("./abilities/du-zhong.ts").DZStep
   | import("./atomic/sets.ts").SetStep
   | import("./abilities/cai-pilot.ts").CaiStep
   | import("./abilities/rong.ts").RongChoice
@@ -320,6 +318,7 @@ export type Effect =
 export type DamageEffect = {
   kind: "damage"; source: Seat | null; target: Seat; damage: number; nature: Nature;
   counsel?:boolean;
+  reserveCredit?:number;
   spread: boolean; propagated?: boolean; ignoreArmor?: boolean; card?: CardId; materials?: CardId[]; slash?: boolean; invasion?: boolean;
 };
 
@@ -390,11 +389,12 @@ export interface Game {
   returnHistory?:{turn:number;cards:number[]};
   useRecord?:import("./atomic/transfers.ts").UseRecord;
   commandHero?:import("./abilities/msgs-3670.ts").Command;
-  duReward?:{owner:number;holder:number;cards:readonly number[]};
+  reserveStock?:import("./atomic/reserves.ts").ReserveStock;
+  reserveNotice?:number;
   h108a?:import("./abilities/h108a.ts").State;
   reactionNotice?:number;
   relations?:import("./atomic/reactions.ts").Relation[];
-  lcTraps?:readonly {actor:number;card:number;name:string}[];
+  hiddenNames?:readonly import("./atomic/reserves.ts").RecordName[];
   cai?:import("./abilities/msgs-3807.ts").Cai3807;
   inspection?:{id:number;actor:number;target:number;turn:number;depth:number};
   rongResult?:{target:number;branch:string};

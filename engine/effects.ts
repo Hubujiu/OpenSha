@@ -16,7 +16,7 @@ import {hanStep} from "./abilities/h4b-han.ts";
 import {stepLou} from "./abilities/lou-runtime.ts";
 import {runTransfer,targetedGifts} from "./atomic/transfers.ts";
 import {xiaStep} from "./abilities/xia-closing-pilot.ts";
-import {h4b2Step} from "./abilities/kuai.ts";
+import {runReserve,offerPrevention} from "./atomic/reserves.ts";
 import {mouCaoStep,mouCaoBefore} from "./abilities/h4b-mou-cao.ts";
 import {zhenStep} from "./abilities/h4b-zhen.ts";
 import {chunStep} from "./abilities/h4b-chun.ts";
@@ -26,8 +26,6 @@ import {onTiming,resolveH207} from "./abilities/h207.ts";
 import {raidStep} from "./abilities/raid-window.ts";
 import {scheduleRaid} from "./use.ts";
 import {runReaction,finishTest,watchTarget} from "./atomic/reactions.ts";
-import {lcStep} from "./abilities/li-cheng.ts";
-import {dzStep,dzBefore} from "./abilities/du-zhong.ts";
 import {caiStep} from "./abilities/cai-pilot.ts";
 import {pilotStep} from "./abilities/pilot-windows.ts";
 import {resolveRong} from "./abilities/rong.ts";
@@ -152,9 +150,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "h207":resolveH207(g,e);break;
     case "reaction":runReaction(g,e);break;
     case "sun":sunAnswer(g,e.choice);break;
-    case "lc": lcStep(g,e); break;
     case "donate": runGift(g,e); break;
-    case "dz": dzStep(g,e); break;
     case "time":
       if(e.point===useTimings[5])watchTarget(g,e.use);
       if(g.h207)onTiming(g,e.use,e.point);
@@ -202,7 +198,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
       if(!e.accepted && e.after!=="replace"){
         if(!e.after && mouCaoBefore(g,e.hit))break;
         if((!e.after||e.after==="redirect") && offerImpact(g,e.hit,"enhance"))break;
-        if(e.after!=="prevent" && dzBefore(g,e.hit))break;
+        if(e.after!=="prevent" && offerPrevention(g,e.hit))break;
       }
       if(e.after!=="replace" && offerImpact(g,e.hit,"replace"))break;
       damage(g,e.hit);
@@ -213,7 +209,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "afterDamage": afterDamage(g, e); break;
     case "xiaClosing": xiaStep(g,e);break;
     case "field": runField(g,e); break;
-    case "h4b2": h4b2Step(g,e);break;
+    case "reserve": runReserve(g,e); break;
     case "hitReply": runImpact(g,e); break;
     case "gateReply": runGate(g,e); break;
     case "han": hanStep(g,e); break;

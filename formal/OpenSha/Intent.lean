@@ -586,7 +586,11 @@ def activate (s : Frame) (p : Person) (name : String) :=
        s.people.zipIdx.any (fun (t,i) => t.life == 0 && t.hp < (t.cap : Int) && !s.flags.contains (name ++ "/done/" ++ toString i))) ||
        (UseHistory.book.any (fun a => a.key == name && a.versionKey == p.general &&
          has s s.actor p name && s.actor == s.owner && s.phase == 3 && UseHistory.ready a s.flags p.hp.toNat p.cap)) ||
-       (name == "msgs-3101-classic/sk-3103" && p.general == "msgs-3101-classic" && s.actor == s.owner && s.phase == 3) ||
+       ((Reserve.atPoint p.general "alternate").any fun a => a.key == name && has s s.actor p name &&
+         s.actor == s.owner && s.phase == 3 && !(s.pilot.polarity?.getD []).contains s.actor &&
+         (p.hand ++ p.equipment).any (fun id => gate s "@canGift" (Deck.face id)) &&
+         (Reserve.extreme (s.people.map fun t => if t.life == 0 then some t.hand.length else none)
+            a.greatest a.other s.actor).any (· != s.actor)) ||
        (name == "msgs-14393-classic/sk-14394" && p.general == "msgs-14393-classic" && s.actor == s.owner && s.phase == 3 && decide (0 < p.hand.length + p.equipment.length) && decide (p.hand.length + p.equipment.length ≤ (s.draw.filter (fun id => (Deck.card id).family == 0)).length)) ||
        (name == "msgs-14393-classic/sk-14395" && p.general == "msgs-14393-classic" && s.actor == s.owner && s.phase == 3 && !p.hand.isEmpty) ||
        (name == "msgs-2475-classic/sk-2476" && p.general == "msgs-2475-classic" && s.actor == s.owner && s.phase == 3) ||

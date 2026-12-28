@@ -1,6 +1,6 @@
 import {distanceCue} from "./atomic/intercepts.ts";
 import {openingVoices,deathVoices,resultVoices} from "./voice-origin.ts";
-import {dzDeath} from "./abilities/du-zhong.ts";
+import {returnOnDeath} from "./atomic/reserves.ts";
 import { returnSkill } from "./abilities/seizure.ts";
 import { creditDeath } from "./abilities/endurance.ts";
 import { releaseCamp } from "./abilities/camp.ts";
@@ -123,7 +123,7 @@ export function fall(g: Game, p: Player, source: Seat | null) {
   p.shield = 0;
   const voiceOrigins=deathVoices(g,p);
   emit(g, { type: "death", actor: p.seat,...(voiceOrigins.length?{voiceOrigins}:{}) });
-  dzDeath(g,p);
+  returnOnDeath(g,p);
   if(g.contest) contestDeath(g,p,source);
   if (g.scenario.identity) {
     const start = g.transfers.length;

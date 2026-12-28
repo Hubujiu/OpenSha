@@ -1,3 +1,4 @@
+import OpenSha.ReserveBook
 import OpenSha.ReactionBook
 import OpenSha.GiftBook
 import OpenSha.FieldBook
@@ -359,6 +360,25 @@ structure SetTicket where
   targets : List Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
+structure ReserveWindow where
+  id : Nat
+  stage : String
+  owner : Nat
+  target : Nat
+  ref : Nat
+  count : Nat
+  selected : List Nat
+  menu : List (List Nat)
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure Pledge where
+  owner : Nat
+  receiver : Nat
+  card : Nat
+  turn : Nat
+  lost : Bool
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
 structure ReactionWindow where
   id : Nat
   stage : String
@@ -446,9 +466,16 @@ structure Inspection where
   depth : Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
+-- Increase elaboration depth only for deriving the private frame codecs.
+set_option maxRecDepth 2048 in
 structure Pilot where
   queuedDraws? : Option (List DrawTask) := none
   visits? : Option (List DistributionVisit) := none
+  reserve? : Option ReserveWindow := none
+  reserveCue? : Option String := none
+  namedCards? : Option (List (List Nat)) := none
+  polarity? : Option (List Nat) := none
+  pledges? : Option (List Pledge) := none
   reactionCue? : Option String := none
   reaction? : Option ReactionWindow := none
   relations? : Option (List Relation) := none
@@ -687,7 +714,7 @@ def handGate (s : Frame) (point : String) (id : Nat) (initial : Bool) :=
 
 def exempt (s : Frame) (id : Nat) :=
   (s.actor == s.owner && s.generals[s.actor]? == some "msgs-12405-classic" && s.pilot.zhenExempt.contains id) ||
-  (s.flags.contains ("andong/" ++ toString s.actor) && (Deck.card id).suit == 1) ||
+  Reserve.suitExempt s.flags s.actor (Deck.card id).suit ||
   s.handGate "@ignoredHand" id false
 
 def handRestriction (s : Frame) (id : Nat) :=

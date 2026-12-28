@@ -3,7 +3,7 @@ import {recordDamage} from "./atomic/records.ts";
 import {ignoresArmor} from "./atomic/history.ts";
 import {aidWindow} from "./abilities/h108a.ts";
 import {healthReactions} from "./atomic/reactions.ts";
-import {dzAfter} from "./abilities/du-zhong.ts";
+import {creditHit,onSlashDamage} from "./atomic/reserves.ts";
 import { sealRescue } from "./abilities/endurance.ts";
 import { releaseChain,linkUp } from "./abilities/chain.ts";
 import {applied,absorbed as shieldReceipt} from "./impact.ts";
@@ -149,12 +149,11 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
       if (target !== p.seat) g.stack.push({ ...e, target, damage: amount, spread: false, propagated: true, ignoreArmor: false });
     }
   }
-  if(e.counsel && e.source!=null && p.hp<=0 && g.players[e.source].general?.versionKey==="msgs-3101-classic")
-    g.stack.push({kind:"h4b2",actor:e.source,stage:"reward",target:p.seat});
+  creditHit(g,e,p);
   if(g.scenario.training && e.counsel && e.source!=null && p.hp<=0)
     g.stack.push({kind:"counsel",actor:e.source,name:"赏功",target:p.seat});
   queuePoints(g,p,amount);
-  dzAfter(g,e,amount);
+  onSlashDamage(g,e,amount);
   g.stack.push({ kind: "afterDamage", actor: p.seat, source: e.source, amount, card: e.card, materials: e.materials,...(hitSeq===undefined?{}:{hitSeq}),...(mouTicket===undefined?{}:{mouTicket}) });
   if(g.contest) contestDamage(g,p,e.source,amount);
   if(g.scenario.training){damageTraits(g,e,amount);wounded(g,e,amount)}

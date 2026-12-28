@@ -9,7 +9,7 @@ import {damageChoice} from "./atomic/records.ts";
 import {activateChen} from "./abilities/h4b-chen.ts";
 import {activateSunLiu} from "./abilities/h4c-sun-liu.ts";
 import {xiaDamage} from "./abilities/xia-closing-pilot.ts";
-import {h4b2Menu,h4b2Damage} from "./abilities/kuai.ts";
+import {alternateMenu,alternateDamage} from "./atomic/reserves.ts";
 import {musterSkill} from "./abilities/pilot-contract.ts";
 import {mouCaoAfter} from "./abilities/h4b-mou-cao.ts";
 import {startChun} from "./abilities/h4b-chun.ts";
@@ -95,7 +95,7 @@ export function afterDamage(g: Game, e: Extract<Effect, { kind: "afterDamage" }>
       creditWound(g,p,amount);
     }
     trace(g, { point: "伤害后", actor, target: source, amount, card });
-    h4b2Damage(g,p,source,amount);
+    alternateDamage(g,p,source,amount);
     xiaDamage(g,p,source,amount);
     mouCaoAfter(g,p,e.mouTicket);
     // Each prompt suspends the resolver. Re-evaluate the next reaction
@@ -115,7 +115,7 @@ export function selectSkill(g: Game, e: Extract<Effect, { kind: "selectSkill" }>
   if(name==="msgs-3338-classic/sk-3339"){activateChen(g,g.players[actor]);return;}
   if(activateOffer(g,actor,name))return;
   if(activateField(g,actor,name))return;
-  if(h4b2Menu(g,actor,name))return;
+  if(alternateMenu(g,actor,name))return;
   if(challengeMenu(g,actor,name))return;
   const p = g.players[actor];
   if(activateGift(g,actor,name))return;

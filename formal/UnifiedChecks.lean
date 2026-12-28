@@ -1,3 +1,4 @@
+import OpenSha.ReserveBook
 import OpenSha.ReactionBook
 import OpenSha.GiftBook
 import OpenSha.FieldBook
@@ -105,6 +106,48 @@ def rejected : Json := Json.mkObj [("accepted", toJson false)]
 def process (json : Json) : Except String Json := do
   let domain ← json.getObjValAs? String "domain"
   match domain with
+  | "balanceHands" =>
+    let id ← json.getObjValAs? Nat "id"
+    let some a := Reserve.byId id | return rejected
+    let held ← json.getObjValAs? Nat "held"
+    let source ← json.getObjValAs? Nat "source"
+    let payable ← json.getObjValAs? Nat "payable"
+    let (n,m) := Reserve.quote a.bound a.gap held source payable
+    return accepted (if n == 0 && m == 0 then Json.null else Json.mkObj [("draw",toJson n),("min",toJson m)])
+  | "rankHands" =>
+    let hands ← json.getObjValAs? (List (Option Nat)) "hands"
+    let actor ← json.getObjValAs? Nat "actor"
+    let greatest ← json.getObjValAs? Bool "greatest"
+    let other ← json.getObjValAs? Bool "other"
+    return accepted (toJson (Reserve.extreme hands greatest other actor))
+  | "suitException" =>
+    let flags ← json.getObjValAs? (List String) "flags"
+    let seat ← json.getObjValAs? Nat "seat"
+    let suit ← json.getObjValAs? Nat "suit"
+    return accepted (toJson (Reserve.suitExempt flags seat suit))
+  | "stillOwned" =>
+    let [lost,ownSrc,viaTable,ownDst,toTable] ← json.getObjValAs? (List Bool) "facts" | return rejected
+    return accepted (toJson (Reserve.departed lost ownSrc viaTable ownDst toTable))
+  | "alternate" =>
+    let [yin,active,spent] ← json.getObjValAs? (List Bool) "facts" | return rejected
+    return accepted (toJson (Reserve.alternate yin active spent))
+  | "escrowWindow" =>
+    let target ← json.getObjValAs? Nat "target"
+    let owner ← json.getObjValAs? Nat "owner"
+    let amount ← json.getObjValAs? Nat "amount"
+    let slash ← json.getObjValAs? Bool "slash"
+    let live ← json.getObjValAs? Bool "live"
+    return accepted (toJson (Reserve.eligible owner target slash amount live))
+  | "privateHand" =>
+    let owner ← json.getObjValAs? Nat "owner"
+    let viewer ← json.getObjValAs? Nat "viewer"
+    let agree ← json.getObjValAs? Bool "agree"
+    return accepted (toJson (Reserve.preview owner viewer agree))
+  | "deathCredit" =>
+    let id ← json.getObjValAs? Nat "id"
+    let hit ← json.getObjValAs? (Option Nat) "hit"
+    let dead ← json.getObjValAs? Bool "dead"
+    return accepted (toJson (Reserve.credit id hit dead))
   | "freshSuit" =>
     let seen ← json.getObjValAs? (List String) "seen"
     let suit ← json.getObjValAs? String "suit"

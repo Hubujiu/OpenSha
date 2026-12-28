@@ -1,4 +1,4 @@
-import {h4b2Move} from "./abilities/kuai.ts";
+import {watchPossession} from "./atomic/reserves.ts";
 import {chunHero} from "./abilities/h4b-chun-binding.ts";
 import { has } from "./abilities/loadout.ts";
 import { dispatch } from "./triggers.ts";
@@ -30,7 +30,7 @@ export function move(g: Game, id: number, src: number, dst: number, bottom = fal
     src===hand(state.actor) && !(dst===table && g.scenario.cards[id].family==="装备") ||
     src===table && dst!==gear(state.actor)))delete state.shown;
   if(src===table && g.veil?.card===id)delete g.veil;
-  h4b2Move(g,id,src,dst);
+  watchPossession(g,id,src,dst);
   g.transfers.push({id,src,dst,bottom});
   if(src===table&&g.yangEquipment?.some(x=>x.card===id))g.yangEquipment=g.yangEquipment.filter(x=>x.card!==id);
   if(src!==dst&&src>=3&&(src-3)%4===0){
