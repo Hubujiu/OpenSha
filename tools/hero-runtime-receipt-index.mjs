@@ -1,8 +1,8 @@
 // Read-only coverage index for existing exact reportPilot records. Not a producer,
 // proof engine, media verifier, or independent hero acceptance gate.
-import {createHash} from "node:crypto";
+import {createHash,randomUUID} from "node:crypto";
 import {execFileSync} from "node:child_process";
-import {readFileSync,readdirSync,lstatSync,writeFileSync,existsSync} from "node:fs";
+import {readFileSync,readdirSync,lstatSync,writeFileSync,existsSync,mkdirSync} from "node:fs";
 import {join,resolve} from "node:path";
 import {pathToFileURL} from "node:url";
 import {parseArgs} from "node:util";
@@ -16,6 +16,36 @@ const distinct=x=>[...new Set(x)].sort();
 const need=(ok,msg)=>{if(!ok)throw Error(msg);};
 export const digest=b=>createHash("sha256").update(b).digest("hex");
 function obj(bytes){return JSON.parse(Buffer.from(bytes).toString("utf8"));}
+const digits=x=>typeof x==="string"&&/^[1-9]\d*$/.test(x);
+const stampKeys=["candidateCommit","candidateTree","executionCommit","executionTree","runId","runAttempt","jobKey"];
+const markerName=".opensha-report-attempt";
+export function startFreshAttempt(dir,stamp){
+ need(stampKeys.slice(0,4).every(k=>commit(stamp[k]))&&stamp.candidateTree===stamp.executionTree&&digits(stamp.runId)&&digits(stamp.runAttempt)&&token(stamp.jobKey),"invalid attempt identity");
+ mkdirSync(dir); // Never reuse an existing directory, even if empty.
+ const marker={schema:"opensha-report-attempt-start/1",...stamp,nonce:randomUUID()};
+ writeFileSync(join(dir,markerName),JSON.stringify(marker)+"\n",{flag:"wx"});return marker;
+}
+export function freshAttemptMarker(dir,stamp){
+ const p=join(dir,markerName);need(lstatSync(dir).isDirectory()&&lstatSync(p).isFile(),"attempt marker missing or unsafe");
+ const raw=readFileSync(p),m=obj(raw),st=lstatSync(p);
+ need(m.schema==="opensha-report-attempt-start/1"&&typeof m.nonce==="string"&&/^[0-9a-f-]{36}$/.test(m.nonce)&&stampKeys.every(k=>m[k]===stamp[k]),"attempt directory identity mismatch");
+ for(const n of readdirSync(dir).filter(n=>n.endsWith(".json"))){
+   const report=lstatSync(join(dir,n));need(report.isFile()&&report.mtimeMs>=st.mtimeMs,"report predates attempt start");
+ }
+ return digest(raw);
+}
+// Proof receipt is separately pinned by the coordinator from the exact GitHub
+// attempt/job and that job's manifest-digest log. This validates identity,
+// not the authenticity of a caller-created proof receipt.
+export function matchProofAttempt(manifest,manifestSha256,proofBytes,proofSha256){
+ if(!proofBytes)return {state:manifest?.schema==="opensha-runtime-report-manifest/2"?"attempt-unverified":"legacy-coverage-only"};
+ need(manifest?.schema==="opensha-runtime-report-manifest/2","legacy manifest has no proof-attempt binding");
+ need(hash(proofSha256)&&digest(proofBytes)===proofSha256,"proof receipt digest mismatch");
+ const p=obj(proofBytes);
+ need(p.schema==="opensha-observed-proof-job/1"&&digits(p.jobId)&&hash(p.proofLogSha256)&&p.conclusion==="success"&&p.proofStep==="success"&&p.manifestSha256===manifestSha256&&stampKeys.every(k=>p[k]===manifest[k]),"proof job/attempt/manifest mismatch");
+ return {state:"proof-attempt-matched",runId:p.runId,runAttempt:p.runAttempt,jobId:p.jobId,proofReceiptSha256:proofSha256,proofLogSha256:p.proofLogSha256};
+}
+
 function safeAddress(key,address){
  const [sourceId,kind,skillId,branchId,...extra]=String(address??"").split("/");
  if(extra.length||!token(sourceId)||!token(branchId))return null;
@@ -90,16 +120,19 @@ function validateRuntime(reg,d,record,report,executionCommit){
 }
 // A digest-pinned report is provenance-bound data, not proof that the test
 // really ran. The independent coordinator still validates the run/manifest.
-export function indexCoverage({candidate,candidateTree,registry,integration,delivery,receipts,manifestBytes,manifestSha256,routeOnly}){
+export function indexCoverage({candidate,candidateTree,registry,integration,delivery,receipts,manifestBytes,manifestSha256,routeOnly,proofBytes,proofSha256}){
  need(commit(candidate)&&commit(candidateTree),"full candidate and tree required");
  need(Array.isArray(registry)&&registry.length&&new Set(registry.map(x=>x.versionKey)).size===registry.length&&registry.every(x=>keyOK(x.versionKey)&&list(x.skills).every(token)),"invalid registry");
- const known=new Set(registry.map(r=>r.versionKey)),pins=new Map();let execution=null;
+ const known=new Set(registry.map(r=>r.versionKey)),pins=new Map();let execution=null,proofAttempt={state:"no-manifest"};
  if(manifestBytes){
   need(hash(manifestSha256)&&digest(manifestBytes)===manifestSha256,"receipt manifest digest mismatch");
-  const m=obj(manifestBytes);need(m.schema==="opensha-runtime-report-manifest/1"&&m.candidateCommit===candidate&&m.candidateTree===candidateTree&&m.executionTree===candidateTree&&commit(m.executionCommit)&&/^\d+$/.test(String(m.runId))&&Array.isArray(m.entries),"receipt manifest scope/tree mismatch");
- execution={commit:m.executionCommit,tree:m.executionTree,runId:String(m.runId)};
+  const m=obj(manifestBytes);need(["opensha-runtime-report-manifest/1","opensha-runtime-report-manifest/2"].includes(m.schema)&&m.candidateCommit===candidate&&m.candidateTree===candidateTree&&m.executionTree===candidateTree&&commit(m.executionCommit)&&/^\d+$/.test(String(m.runId))&&Array.isArray(m.entries),"receipt manifest scope/tree mismatch");
+ if(m.schema.endsWith("/2"))need(digits(m.runId)&&digits(m.runAttempt)&&token(m.jobKey)&&hash(m.attemptMarkerSha256)&&m.directoryPresent===true,"manifest attempt identity missing");
+ execution={commit:m.executionCommit,tree:m.executionTree,runId:String(m.runId),runAttempt:m.runAttempt??null,jobKey:m.jobKey??null};
+ proofAttempt=matchProofAttempt(m,manifestSha256,proofBytes,proofSha256);
   for(const e of m.entries){need(known.has(e.versionKey)&&hash(e.sha256)&&!pins.has(e.versionKey),"unknown or duplicate receipt pin");pins.set(e.versionKey,e.sha256);}
  }
+ need(!proofBytes||manifestBytes,"proof receipt requires exact manifest");
  for(const k of receipts.keys())need(known.has(k),"unexpected runtime receipt key");
  const rows=registry.map(reg=>{
   const key=reg.versionKey,reviewBytes=integration.get(key),record=reviewBytes?obj(reviewBytes):null,d=declared(reg,record,candidate),deliveryBytes=delivery.get(key);
@@ -121,7 +154,7 @@ export function indexCoverage({candidate,candidateTree,registry,integration,deli
    actualPlayback:"unverified",rights:"unverified",formalAcceptance:false};
  });
  const count=f=>rows.filter(f).length;
- return {schema:"opensha-runtime-coverage-index/1",candidateCommit:candidate,candidateTree,execution,manifestSha256:manifestBytes?manifestSha256:null,
+ return {schema:"opensha-runtime-coverage-index/1",candidateCommit:candidate,candidateTree,execution,proofAttempt,manifestSha256:manifestBytes?manifestSha256:null,
    scope:"registered identity candidates; current artifact coverage only",summary:{versions:rows.length,deliveryFiles:count(r=>r.delivery.state==="exact-candidate-file"),integrationFiles:count(r=>r.integration.state!=="not-in-candidate"),
    declaredIntegrationValid:count(r=>r.integration.state==="declared-only"),historicalSummaryOnly:count(r=>r.integration.state==="historical-summary-only"),currentSummaryOnly:count(r=>r.integration.state==="current-summary-only"),runtimeDigestBound:count(r=>r.runtime.state==="digest-bound-report"),
    runtimeMissing:count(r=>r.runtime.state==="missing"),runtimeStale:count(r=>r.runtime.state==="stale"),runtimeInvalid:count(r=>r.runtime.state==="invalid"),runtimeUnpinned:count(r=>r.runtime.state==="unpinned"),
@@ -134,7 +167,7 @@ export function parseRouteOnly(bytes,{expectedSha,candidateCommit}){
  return {candidateCommit,sha256:expectedSha,rows:r.rows};
 }
 async function main(args){
- const {values:v}=parseArgs({args,options:{candidate:{type:"string"},"receipt-dir":{type:"string"},"write-manifest":{type:"string"},"run-id":{type:"string"},manifest:{type:"string"},"manifest-sha":{type:"string"},"route-only":{type:"string"},"route-sha":{type:"string"},"route-candidate":{type:"string"},"require-runtime-complete":{type:"boolean"}},strict:true});
+ const {values:v}=parseArgs({args,options:{candidate:{type:"string"},"receipt-dir":{type:"string"},"write-manifest":{type:"string"},"begin-attempt":{type:"boolean"},"proof-receipt":{type:"string"},"proof-receipt-sha":{type:"string"},"require-proof-attempt":{type:"boolean"},"run-id":{type:"string"},manifest:{type:"string"},"manifest-sha":{type:"string"},"route-only":{type:"string"},"route-sha":{type:"string"},"route-candidate":{type:"string"},"require-runtime-complete":{type:"boolean"}},strict:true});
  need(commit(v.candidate),"--candidate full commit required");
  const git=(...args)=>execFileSync("git",args,{windowsHide:true,maxBuffer:8*1024*1024});
  need(git("rev-parse",v.candidate+"^{commit}").toString().trim()===v.candidate,"candidate object mismatch");
@@ -151,23 +184,31 @@ async function main(args){
   const path="docs/tasks/hero-bundles/deliveries/",unit=r.versionKey.split("-").slice(0,2).join("-");
   const d=read(path+r.versionKey+".json")??read(path+unit+".json");if(d)delivery.set(r.versionKey,d);
  }
+ const executionCommit=git("rev-parse","HEAD").toString().trim(),executionTree=git("rev-parse","HEAD^{tree}").toString().trim();
+ const runId=process.env.GITHUB_RUN_ID,runAttempt=process.env.GITHUB_RUN_ATTEMPT,jobKey=process.env.GITHUB_JOB;
+ const stamp={candidateCommit:v.candidate,candidateTree,executionCommit,executionTree,runId,runAttempt,jobKey};
+ if(v["begin-attempt"]){
+   need(v["receipt-dir"]&&!v.manifest&&!v["write-manifest"]&&!v["run-id"]&&!v["proof-receipt"]&&!v["require-proof-attempt"],"begin-attempt requires fresh report directory only");
+   startFreshAttempt(v["receipt-dir"],stamp);console.log(JSON.stringify({attemptStarted:true,runId,runAttempt,jobKey,executionCommit,executionTree}));return;
+ }
+ let attemptMarkerSha256;
+ if(v["write-manifest"]){need(v["receipt-dir"]&&commit(executionCommit)&&executionTree===candidateTree&&digits(runId)&&digits(runAttempt)&&token(jobKey),"manifest requires exact tested tree and CI run attempt/job");attemptMarkerSha256=freshAttemptMarker(v["receipt-dir"],stamp);}
  if(v["receipt-dir"]&&existsSync(v["receipt-dir"]))for(const n of readdirSync(v["receipt-dir"]).filter(n=>n.endsWith(".json")).sort()){
   const p=join(v["receipt-dir"],n),st=lstatSync(p);need(keyOK(n.slice(0,-5))&&st.isFile()&&st.size<=8*1024*1024,"invalid bounded receipt file");
   receipts.set(n.slice(0,-5),readFileSync(p));
  }
  if(v["write-manifest"]){
   need(v["receipt-dir"]&&!v.manifest&&!v["manifest-sha"]&&!v["route-only"]&&!v["require-runtime-complete"],"manifest write mode needs receipt directory only");
-  const executionCommit=git("rev-parse","HEAD").toString().trim(),executionTree=git("rev-parse","HEAD^{tree}").toString().trim();
-  const runId=v["run-id"]??process.env.GITHUB_RUN_ID;
-  need(commit(executionCommit)&&executionTree===candidateTree&&/^\d+$/.test(String(runId)),"manifest requires exact tested tree and CI run ID");
+  need(commit(executionCommit)&&executionTree===candidateTree&&digits(runId)&&digits(runAttempt)&&token(jobKey)&&!v["run-id"]&&!v["proof-receipt"]&&!v["require-proof-attempt"],"manifest requires exact tested tree and CI run attempt/job");
   git("diff","--exit-code","HEAD","--",".");
   const known=new Set(registry.map(r=>r.versionKey));for(const k of receipts.keys())need(known.has(k),"unexpected report key");
-  const manifest={schema:"opensha-runtime-report-manifest/1",candidateCommit:v.candidate,candidateTree,executionCommit,executionTree,runId:String(runId),directoryPresent:existsSync(v["receipt-dir"]),entries:[...receipts].map(([versionKey,b])=>({versionKey,sha256:digest(b)})).sort((a,b)=>a.versionKey.localeCompare(b.versionKey))};
+  const manifest={schema:"opensha-runtime-report-manifest/2",...stamp,attemptMarkerSha256,directoryPresent:true,entries:[...receipts].map(([versionKey,b])=>({versionKey,sha256:digest(b)})).sort((a,b)=>a.versionKey.localeCompare(b.versionKey))};
   const raw=Buffer.from(JSON.stringify(manifest,null,2)+"\n");
   // Snapshot existing report bytes only; this does not attest proof success.
-  writeFileSync(v["write-manifest"],raw,{flag:"wx"});console.log(JSON.stringify({manifestSha256:digest(raw),candidateCommit:v.candidate,executionCommit,executionTree,reportCount:manifest.entries.length}));return;
+  writeFileSync(v["write-manifest"],raw,{flag:"wx"});console.log(JSON.stringify({manifestSha256:digest(raw),candidateCommit:v.candidate,executionCommit,executionTree,runId,runAttempt,jobKey,reportCount:manifest.entries.length}));return;
  }
- need(!v["run-id"],"--run-id is for manifest write only");
+ need(!v["run-id"],"run-id override no longer supported; CI environment identity required");
+ need(Boolean(v["proof-receipt"])===Boolean(v["proof-receipt-sha"]),"proof receipt requires separate digest");
  need(Boolean(v.manifest)===Boolean(v["manifest-sha"]),"manifest requires separate digest");
  const manifestBytes=v.manifest?readFileSync(v.manifest):null;
  if(manifestBytes){
@@ -176,9 +217,10 @@ async function main(args){
   need(commit(p.executionCommit)&&p.executionTree===candidateTree&&git("rev-parse",p.executionCommit+"^{tree}").toString().trim()===candidateTree,"manifest actual execution tree not bound");
  }
  need(Boolean(v["route-only"])===Boolean(v["route-sha"])&&Boolean(v["route-only"])===Boolean(v["route-candidate"]),"route-only requires digest and exact source candidate");
- const out=indexCoverage({candidate:v.candidate,candidateTree,registry,integration,delivery,receipts,manifestBytes,manifestSha256:v["manifest-sha"],
+ const out=indexCoverage({candidate:v.candidate,candidateTree,registry,integration,delivery,receipts,manifestBytes,manifestSha256:v["manifest-sha"],proofBytes:v["proof-receipt"]?readFileSync(v["proof-receipt"]):null,proofSha256:v["proof-receipt-sha"],
  routeOnly:v["route-only"]?parseRouteOnly(readFileSync(v["route-only"]),{expectedSha:v["route-sha"],candidateCommit:v["route-candidate"]}):null});
  console.log(JSON.stringify(out));
+ if(v["require-proof-attempt"]&&out.proofAttempt.state!=="proof-attempt-matched")process.exitCode=1;
  if(v["require-runtime-complete"]&&out.rows.some(r=>r.runtime.state!=="digest-bound-report"||r.runtime.coverage.some(s=>s.missingDeclaredBranches.length)))process.exitCode=1;
 }
 if(import.meta.main)try{await main(process.argv.slice(2));}catch(e){console.error("runtime evidence index failed: "+e.message);process.exitCode=2;}

@@ -1,6 +1,9 @@
 import test from "node:test";
+import {mkdtempSync,writeFileSync,utimesSync,rmSync} from "node:fs";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
 import assert from "node:assert/strict";
-import {digest,indexCoverage,parseRouteOnly} from "./hero-runtime-receipt-index.mjs";
+import {digest,indexCoverage,parseRouteOnly,startFreshAttempt,freshAttemptMarker} from "./hero-runtime-receipt-index.mjs";
 const bytes=x=>Buffer.from(JSON.stringify(x)),commit="a".repeat(40),tree="f".repeat(40),key="msgs-1-classic",id="sk-2",mode="identity-pilot-1-5-"+key;
 const registry=[{versionKey:key,mode,name:"fixture",faction:"魏",revision:1,skills:[id]}];
 const declaration={versionKey:key,mode,skills:[id],verification:{moves:4},acceptance:{skills:{[id]:{source:"printed",branches:["first"],unobserved:["later"]}},subtitles:[{address:"printed/skill/sk-2/first",line:"private-test-caption-do-not-output"},{address:"printed/skill/sk-2/later"},{address:"hero/intro/-/base"}]}};
@@ -50,4 +53,38 @@ test("historical integration schema remains exact version summary, not fabricate
  const x=indexCoverage({...opt(),integration:new Map([[key,bytes(a)]])});
  assert.equal(x.rows[0].integration.state,"historical-summary-only");assert.equal(x.rows[0].integration.historicalSummary.sourceRevision,"7");
  assert.equal(x.rows[0].runtime.state,"missing");assert.equal(x.rows[0].integration.publicCueAddresses.length,0);assert.equal(x.summary.historicalSummaryOnly,1);
+});
+
+const history={runId:"52155807559",jobKey:"ci",executionCommit:"62b8ef47a9ca1e03a6885a6473fc1947abe5cfc1",candidateCommit:commit,candidateTree:tree,executionTree:tree};
+function attempt(runAttempt){const raw=bytes({...fixture,commit:history.executionCommit});const m={schema:"opensha-runtime-report-manifest/2",...history,runAttempt,directoryPresent:true,attemptMarkerSha256:"5".repeat(64),entries:[{versionKey:key,sha256:digest(raw)}]};const manifestBytes=bytes(m);return {...opt(),receipts:new Map([[key,raw]]),manifestBytes,manifestSha256:digest(manifestBytes)};}
+function receipt(x,runAttempt,jobId,conclusion="success",overrides={}){const proofBytes=bytes({schema:"opensha-observed-proof-job/1",...history,runAttempt,jobId,proofLogSha256:"8".repeat(64),conclusion,proofStep:conclusion,manifestSha256:x.manifestSha256,...overrides});return {...x,proofBytes,proofSha256:digest(proofBytes)};}
+test("same real run and checkout across distinct attempts cannot inherit success (synthetic reports)",()=>{
+ const older=attempt("1"),later=attempt("2");
+ assert.equal(indexCoverage(older).proofAttempt.state,"attempt-unverified");
+ assert.equal(indexCoverage(older).rows[0].runtime.state,"digest-bound-report");
+ const legacy=pinned();assert.equal(indexCoverage(legacy).proofAttempt.state,"legacy-coverage-only");
+ assert.throws(()=>indexCoverage(receipt(legacy,"2","161282853877")),/legacy/);
+ assert.throws(()=>indexCoverage(receipt(older,"1","161277079681","failure")),/proof job/);
+ // Even relabeling the *same bytes* with a successful later job fails.
+ assert.throws(()=>indexCoverage(receipt(older,"2","161282853877")),/proof job/);
+ const independentlyPinnedLater=receipt(later,"2","161282853877");
+ assert.equal(indexCoverage(independentlyPinnedLater).proofAttempt.state,"proof-attempt-matched");
+ assert.equal(indexCoverage(independentlyPinnedLater).proofAttempt.jobId,"161282853877");
+ assert.throws(()=>indexCoverage({...independentlyPinnedLater,manifestBytes:older.manifestBytes,manifestSha256:older.manifestSha256}),/proof job/);
+ for(const changes of [{jobKey:"other"},{jobId:""},{executionCommit:"7".repeat(40)},{proofStep:"skipped"},{manifestSha256:"a".repeat(64)}])assert.throws(()=>indexCoverage(receipt(later,"2","161282853877","success",changes)),/proof job/);
+ assert.throws(()=>indexCoverage({...independentlyPinnedLater,proofSha256:"0".repeat(64)}),/digest/);
+ assert.equal(indexCoverage(independentlyPinnedLater).summary.formalAccepted,0);
+});
+test("fresh attempt-local directory must be created exactly once and rejects old report mtimes",()=>{
+ const root=mkdtempSync(join(tmpdir(),"opensha-attempt-")),dir=join(root,"new"),a={...history,runAttempt:"1"},b={...history,runAttempt:"2"};
+ try{
+   startFreshAttempt(dir,a);
+   assert.throws(()=>startFreshAttempt(dir,a),/EEXIST/);
+   assert.throws(()=>startFreshAttempt(dir,b),/EEXIST/);
+   assert.throws(()=>freshAttemptMarker(dir,b),/identity mismatch/);
+   assert.equal(freshAttemptMarker(dir,a).length,64);
+   const report=join(dir,key+".json");writeFileSync(report,bytes(fixture));utimesSync(report,new Date(0),new Date(0));
+   assert.throws(()=>freshAttemptMarker(dir,a),/predates/);
+   const next=join(root,"next");startFreshAttempt(next,b);writeFileSync(join(next,key+".json"),bytes(fixture));assert.equal(freshAttemptMarker(next,b).length,64);
+ }finally{rmSync(root,{recursive:true,force:true});}
 });
