@@ -10,15 +10,15 @@
 
 ### 下载开发试玩构建
 
-打开 [OpenSha 工作流](https://github.com/Hubujiu/OpenSha/actions/workflows/ci.yml)，选择对应提交的成功运行，在 **Artifacts** 中获取：
+本轮五人试玩已通过 [OpenSha CI](https://github.com/Hubujiu/OpenSha/actions/runs/52238087054)，并经 [PR #223](https://github.com/Hubujiu/OpenSha/pull/223) 合入 `main`。直接下载该次构建：
 
 | 产物 | 用途 |
 | --- | --- |
-| `opensha-five-player-windows` | Windows 便携目录；完整解压后运行游戏程序，保留程序旁的 `nsh` 目录 |
-| `opensha-five-player-web` | Web 静态目录；解压后用本地静态 HTTP 服务加载 |
-| `opensha-five-player-source` | 与该次构建对应的源码及许可文件 |
+| [opensha-five-player-windows](https://github.com/Hubujiu/OpenSha/actions/runs/52238087054/artifacts/18027151641) | Windows 便携目录，约 23 MB；完整解压后运行 `OpenSha.exe`，保留程序旁的 `nsh` 目录 |
+| [opensha-five-player-web](https://github.com/Hubujiu/OpenSha/actions/runs/52238087054/artifacts/18028050572) | Web 静态目录，约 16 MB；解压后用本地静态 HTTP 服务加载 |
+| [opensha-five-player-source](https://github.com/Hubujiu/OpenSha/actions/runs/52238087054/artifacts/18027755520) | 与该次构建对应的完整源码、许可和构建信息，约 86 MB |
 
-先确认该次运行实际生成了所需产物。提交、构建结果和实测范围以[交付记录](docs/milestones/five-player-local.md)及包内构建清单为准。这是开发试玩构建；本轮不创建 GitHub Release，不把配置中的版本号当作正式发布声明。
+提交、构建结果和实测范围见[交付记录](docs/milestones/five-player-local.md)及包内构建清单。Artifacts 保留 14 天，过期后可在 [OpenSha 工作流](https://github.com/Hubujiu/OpenSha/actions/workflows/ci.yml)手动重新构建；源码和成果归档保留在 `main`。这是开发试玩构建，未创建 GitHub Release，配置中的版本号不是本次正式发布声明。
 
 运行已打包游戏无需 Lean、Noname 源码或游戏账号。Web 目录通过 HTTP 服务打开，例如在解压目录运行 `python -m http.server 8080`，再访问 `http://localhost:8080`。
 
