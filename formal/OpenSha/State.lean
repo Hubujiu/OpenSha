@@ -324,7 +324,51 @@ structure ZhongJournal where
   «end» : Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
+structure BladeOrigin where
+  source : Nat
+  target : Nat
+  card : Nat
+  weapon : Nat
+  turn : Nat
+  seq : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure BladeDefense where
+  actor : Nat
+  card : Nat
+  seq : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure BladeOffer where
+  source : Nat
+  target : Nat
+  card : Nat
+  weapon : Nat
+  turn : Nat
+  seq : Nat
+  defense : BladeDefense
+  cards : List Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure BladeView where
+  evade : List BladeOrigin
+  offer : List BladeOffer
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure BladeEvent where
+  «type» : String
+  actor : Nat
+  target : Option Nat
+  card : Nat
+  «as» : String
+  seq : Nat
+  turn : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
 structure Pilot where
+  bladeEvade : List BladeOrigin := []
+  bladeOffer : List BladeOffer := []
+  bladeEvents : List BladeEvent := []
   zhongHurt : List Nat := []
   zhongDamage : List ZhongDamage := []
   zhongSources : List ZhongSource := []

@@ -174,6 +174,7 @@ export type Attack = { kind: "attack"; source: Seat; target: Seat; card: CardId;
 
 // Only plain data can be suspended. The head of each response queue has
 // priority; a new counter restarts priority around the table.
+export type BladeDefense = { actor: Seat; card: CardId; seq: number };
 export type Defense =
   | { kind: "evade"; actor: Seat; source: Seat; card: CardId; damage: number; nature: Nature; attack: Attack; called?: boolean }
   | { kind: "duel"; actor: Seat; source: Seat; needed?: number; invasion?: boolean; card?: CardId; called?: boolean }
@@ -183,7 +184,7 @@ export type Assist = { kind: "assist"; actor: Seat; request: Request; rest: Seat
 
 export type Prompt =
   | { kind: "draft"; actor: Seat }
-  | { kind: "pick"; actor: Seat; title: string; options: Option[]; keji?: true }
+  | { kind: "pick"; actor: Seat; title: string; options: Option[]; keji?: true; blade?: { attack: Attack; defense?: BladeDefense } }
   | { kind: "play"; actor: Seat }
   | { kind: "discard"; actor: Seat; count: number }
   | Defense | Assist
@@ -313,7 +314,7 @@ export type Effect =
   | { kind: "gain"; actor: Seat; card: CardId }
   | { kind: "evade"; attack: Attack }
   | { kind: "hit"; attack: Attack }
-  | { kind: "miss"; attack: Attack }
+  | { kind: "miss"; attack: Attack; defense?: BladeDefense }
   | { kind: "ice"; source: Seat; target: Seat; left: number }
   | { kind: "perform"; use: Use }
   | { kind: "counter"; use: Use; cancelled: boolean; seats: Seat[]; chain?: Use[] }
@@ -356,6 +357,7 @@ export type GameEvent = EventData & { seq: number; turn: number };
 
 import type {XiaState,XiaHit} from "./abilities/h4b-xia-binding.ts";
 export interface Game {
+  nativeBladeEvents?:import("./abilities/native-blade-check.ts").BladeEvent[];
   huomoActive?:import("./abilities/h4c-zhong-huomo-active.ts").HuomoReceipt;
   huomoIssued?:import("./abilities/h4c-zhong-huomo-active.ts").HuomoReceipt[];
   huomoClosed?:number[];

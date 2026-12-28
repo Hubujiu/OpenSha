@@ -1,6 +1,7 @@
 import type {Frame,Command} from "../kernel.ts";
 import {catalog} from "../generated.ts";
 import {nextVitals} from "../health.ts";
+import {bladeLedger,bladeSourceCommand} from "./native-blade-check.ts";
 import {rulesView} from "../intent.ts";
 import {decide,aliasOf} from "../ruleset/permissions.ts";
 import type {ZhongSource,ZhongOffer} from "./h4c-zhong-zuoding.ts";
@@ -131,36 +132,38 @@ export function delayedZuodingOK(s:Frame,t:Frame,c:Command,w:Frame["pilot"]["zho
    struct(after[3],note({execute:{key,effect:{draw:{who:"owner",n:1}}}}))&&isOutput(after[4])&&
    struct(after[5],note({returned:{key}}))&&struct(after[6],note({closed:{event}}))&&after[7]==="finish";
 }
-export type ZuodingScopeHold=0|1|2|3|4|5|6|7;
+export type ZuodingScopeHold=0|1|2|3|4|5|6|7|8;
 // 0 is supported by the current immediate-source proof. Other codes are
 // unresolved legal-interaction classes, not declarations that a game rule is invalid.
 export function deadZuodingQuiescent(s:Frame,t:Frame):boolean{
  const old=s.people.flatMap((p,i)=>p.general===ver?[{p,i}]:[]),now=t.people.flatMap((p,i)=>p.general===ver?[{p,i}]:[]);
  return old.length===1&&now.length===1&&old[0].i===now[0].i&&old[0].p.life===2&&now[0].p.life===2&&
   old[0].p.hp===0&&now[0].p.hp===0&&now[0].p.changes.length===0&&
+  !s.pilot.bladeEvade.length&&!s.pilot.bladeOffer.length&&!t.pilot.bladeEvade.length&&!t.pilot.bladeOffer.length&&
   !s.pilot.zhongSources.length&&!s.pilot.zhongOffer.length&&!t.pilot.zhongSources.length&&!t.pilot.zhongOffer.length&&
   !t.pilot.zhongQueued.length&&!t.pilot.zhongConsumed.length&&!t.pilot.zhongChecked.length&&!t.pilot.zhongJournal.length;
 }
 export function zuodingHold(s:Frame,t:Frame,c:Command):ZuodingScopeHold{
- const p=t.pilot;if(!hasZhong(t))return 0;
- if(relevantSingle(s,c)){
-   const raw=catalog[c.costs[0]]?.[2],eff=effectiveSuit(s,c.costs[0]);
+ const p=t.pilot;if(!bladeLedger(s,t,c))return 8;if(!hasZhong(t))return 0;
+ const use=bladeSourceCommand(s,c);
+ if(relevantSingle(s,use)){
+   const raw=catalog[use.costs[0]]?.[2],eff=effectiveSuit(s,use.costs[0]);
    if(raw!==eff&&(raw===0||eff===0))return 6;
-   if(eff===0&&c.name!==""&&!sourceForm(s,c))return 7;
+   if(eff===0&&use.name!==""&&!sourceForm(s,use))return 7;
  }
  if(t.phase===3&&(s.phase!==3||s.turn!==t.turn)&&p.zhongDamage.length&&!deadZuodingQuiescent(s,t))return 1;
  if(p.zhongChecked.some(w=>w.token!==c.stamp&&!delayedZuodingOK(s,t,c,w)))return 2;
  if(p.zhongChecked.some(w=>w.damageCount>0||w.vitals.some(n=>n>0)))return 3;
- if(p.zhongQueued.length&&!sourceForm(s,c))return 4;
+ if(p.zhongQueued.length&&!sourceForm(s,use))return 4;
  if(p.zhongConsumed.length>p.zhongChecked.length)return 5;
  return 0;
 }
 export function zuodingLedger(s:Frame,t:Frame,c:Command):boolean{
  if(zuodingHold(s,t,c)!==0||!damageOK(s,t))return false;
- const before=s.pilot,after=t.pilot;
- if(after.zhongQueued.length!==Number(queueRequired(s,c))||after.zhongConsumed.length>1||after.zhongChecked.length!==after.zhongConsumed.length||
+ const before=s.pilot,after=t.pilot,use=bladeSourceCommand(s,c);
+ if(after.zhongQueued.length!==Number(queueRequired(s,use))||after.zhongConsumed.length>1||after.zhongChecked.length!==after.zhongConsumed.length||
    before.zhongOffer.length>1||after.zhongOffer.length>1||after.zhongJournal.length>1)return false;
- if(!after.zhongQueued.every(z=>queueOK(s,t,c,z)))return false;
+ if(!after.zhongQueued.every(z=>queueOK(s,t,use,z)))return false;
  let pending=[...before.zhongSources,...after.zhongQueued];
  if(new Set(pending.map(key)).size!==pending.length)return false;
  let menu:ZhongOffer|undefined=before.zhongOffer[0];

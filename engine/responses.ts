@@ -53,10 +53,14 @@ export function assist(g: Game, q: Assist) {
   } else ask(g, q);
 }
 
-function defended(g: Game, q: Defense) {
+function defended(g: Game, q: Defense, reply?:Reply) {
   if (q.kind === "evade") {
     if ((q.attack.needed ?? 1) > 1) g.stack.push({ ...q.attack, needed: q.attack.needed!-1, helpOffered: false });
-    else g.stack.push({ kind: "miss", attack: q.attack });
+    else {
+      const e=reply&&!reply.as&&!reply.materials&&g.scenario.cards[reply.card]?.name==="闪"
+        ?g.events.findLast(e=>e.type==="respond"&&e.actor===q.actor&&e.card===reply.card&&!e.as&&e.turn===g.turn.number):undefined;
+      g.stack.push({ kind: "miss", attack: q.attack,...(e&&reply?{defense:{actor:q.actor,card:reply.card,seq:e.seq}}:{}) });
+    }
   } else if (q.kind === "duel") {
     if ((q.needed ?? 1) > 1) {
       g.stack.push({ kind: "duel", source: q.source, target: q.actor, needed: 1, card: q.card });
@@ -147,7 +151,7 @@ export function resolveReply(g: Game, q: Response, reply: Reply | null) {
       break;
     case "evade":
       if (!reply) g.stack.push({ kind: "hit", attack: q.attack });
-      else defended(g,q);
+      else defended(g,q,reply);
       break;
     case "borrow": {
       const card = p.equipment.weapon;

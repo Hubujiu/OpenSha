@@ -1,4 +1,5 @@
 import OpenSha.Intent
+import OpenSha.NativeBlade
 
 namespace OpenSha.Zuoding
 
@@ -204,29 +205,32 @@ def deadQuiescent (s t : Frame) : Bool :=
   match s.people.zipIdx.filter (fun (p,_) => p.general == version),
     t.people.zipIdx.filter (fun (p,_) => p.general == version) with
   | [(p,i)], [(q,j)] => i == j && p.life == 2 && q.life == 2 && p.hp == 0 && q.hp == 0 &&
-    q.changes.isEmpty && s.pilot.zhongSources.isEmpty && s.pilot.zhongOffer.isEmpty &&
+    q.changes.isEmpty && s.pilot.bladeEvade.isEmpty && s.pilot.bladeOffer.isEmpty && t.pilot.bladeEvade.isEmpty && t.pilot.bladeOffer.isEmpty && s.pilot.zhongSources.isEmpty && s.pilot.zhongOffer.isEmpty &&
     t.pilot.zhongSources.isEmpty && t.pilot.zhongOffer.isEmpty && t.pilot.zhongQueued.isEmpty &&
     t.pilot.zhongConsumed.isEmpty && t.pilot.zhongChecked.isEmpty && t.pilot.zhongJournal.isEmpty
   | _, _ => false
 
 def holdCode (s t : Frame) (c : Command) : Nat :=
   let p := t.pilot
-  let id := c.costs.headD Deck.size
+  let use := NativeBlade.sourceCommand s c
+  let id := use.costs.headD Deck.size
   let raw := (Deck.card id).suit
   let eff := Intent.suit s id
-  if !t.generals.contains version then 0
-  else if relevantSingle s c && ((raw : Int) != eff) && (raw == 0 || eff == 0) then 6
-  else if relevantSingle s c && eff == 0 && c.name != "" && (sourceForm s c).isNone then 7
+  if !NativeBlade.ledger s t c then 8
+  else if !t.generals.contains version then 0
+  else if relevantSingle s use && ((raw : Int) != eff) && (raw == 0 || eff == 0) then 6
+  else if relevantSingle s use && eff == 0 && use.name != "" && (sourceForm s use).isNone then 7
   else if t.phase == 3 && (s.phase != 3 || s.turn != t.turn) && !p.zhongDamage.isEmpty && !deadQuiescent s t then 1
   else if p.zhongChecked.any (fun w => w.token != c.stamp && !delayedOK s t c w) then 2
   else if p.zhongChecked.any (fun w => w.damageCount > 0 || w.vitals.any (· > 0)) then 3
-  else if !p.zhongQueued.isEmpty && (sourceForm s c).isNone then 4
+  else if !p.zhongQueued.isEmpty && (sourceForm s use).isNone then 4
   else if p.zhongConsumed.length > p.zhongChecked.length then 5
   else 0
 
 def ledgerMatches (s t : Frame) (c : Command) : Bool :=
+  let use := NativeBlade.sourceCommand s c
   holdCode s t c == 0 && damageOK s t && s.pilot.zhongOffer.length <= 1 &&
-  t.pilot.zhongQueued.length == (queueRequired s c).toNat && t.pilot.zhongQueued.all (queueOK s t c) &&
+  t.pilot.zhongQueued.length == (queueRequired s use).toNat && t.pilot.zhongQueued.all (queueOK s t use) &&
   (let pending := s.pilot.zhongSources ++ t.pilot.zhongQueued
    decide (pending.map sourceKey).Nodup && t.pilot.zhongSources.all (fun z => t.resolving.contains z.card) &&
    (match t.pilot.zhongConsumed, t.pilot.zhongChecked with

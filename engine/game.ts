@@ -515,6 +515,9 @@ export function transition(previous: Game, input: Action) {
       !g.transfers.some(m=>m.id===r.card && m.src===2 && m.dst!==2));
     if(remaining.length)g.hanSupplies=remaining;else delete g.hanSupplies;
   }
+  if(g.players.some(p=>p.general?.versionKey==="msgs-2593-classic")){
+    g.nativeBladeEvents=g.events.flatMap(e=>e.seq>previous.sequence&&(e.type==="play"||e.type==="respond")?[{type:e.type,actor:e.actor,card:e.card,target:e.type==="play"?e.target??null:null,as:e.as??"",seq:e.seq,turn:e.turn}]:[]);
+  }else delete g.nativeBladeEvents;
   if(previous.attempts || action.type==="activate")rememberDecline(previous,g,action);
   if (before) {
     const c=command(action);
