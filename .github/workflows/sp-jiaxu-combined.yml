@@ -1,0 +1,34 @@
+name: Exact SP Jia Xu three-path combined host trial
+on:
+  push:
+    branches: [coord/sp-jiaxu-combined-ci]
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: d86f0d9e9e994cfb96c10f9bcd7bbe53e4ce03b4
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            docs/tasks
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.22.3
+      - name: Verify exact host bounded combined trial and previous real receipts
+        shell: bash
+        run: |
+          git rev-parse HEAD 'HEAD^{tree}'
+          test "$(git rev-parse HEAD)" = "d86f0d9e9e994cfb96c10f9bcd7bbe53e4ce03b4"
+          node --experimental-strip-types tools/probe-sp-jiaxu-combined.mjs
+          node --experimental-strip-types tools/verify-yongdi-hujia.mjs --host
+          node --experimental-strip-types tools/verify-jianshu-native.mjs --host
+          node --experimental-strip-types tools/verify-zhenlue-native.mjs --host
