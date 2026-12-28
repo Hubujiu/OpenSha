@@ -1,0 +1,206 @@
+{
+  "schema": "opensha-source-runtime-reviewed-scopes/1",
+  "source": {
+    "commit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+    "tree": "295b698d6407be077fbb1d3b25c6d5237e4f1490"
+  },
+  "rows": [
+    {
+      "kind": "module-import",
+      "source": {
+        "commit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+        "tree": "295b698d6407be077fbb1d3b25c6d5237e4f1490"
+      },
+      "candidate": {
+        "head": "376b921a74c4b30b04959e048971f6c4a7d8546d",
+        "tree": "e72f01868979891125afab7925e00bdb78d13810",
+        "checkout": "376b921a74c4b30b04959e048971f6c4a7d8546d",
+        "checkoutTree": "e72f01868979891125afab7925e00bdb78d13810"
+      },
+      "ci": {
+        "id": 52207963917,
+        "job": 161444811692,
+        "conclusion": "success"
+      },
+      "evidence": {
+        "marker": "NATIVE_IMPORT_OK",
+        "browser": true,
+        "fullApplicationBootstrap": false
+      }
+    },
+    {
+      "kind": "paired-scheduler",
+      "source": {
+        "commit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+        "tree": "295b698d6407be077fbb1d3b25c6d5237e4f1490"
+      },
+      "candidate": {
+        "head": "16a30a451582c39547059d76393de404d2eead57",
+        "tree": "67aa3ee8c4bfaf20cdf318e2c9be807d05649f9c",
+        "checkout": "16a30a451582c39547059d76393de404d2eead57",
+        "checkoutTree": "67aa3ee8c4bfaf20cdf318e2c9be807d05649f9c"
+      },
+      "ci": {
+        "id": 52208499513,
+        "job": 161446532015,
+        "conclusion": "success"
+      },
+      "evidence": {
+        "receipt": {
+          "ref": "47315454709bc018c4ad8654142373fafbe28a1c",
+          "path": "docs/tasks/noname/Native-Scheduler-Paired-Oracle-Receipt.json",
+          "blob": "1d58916b154251965f41c0bd7e2443f18a6c0312",
+          "sha256": "5ff77466a0858bae1355d3fcdfd2bff445104784de48b41d04d605115977457e"
+        },
+        "nodeCI": {
+          "id": 52208038423,
+          "job": 161445058668,
+          "conclusion": "success"
+        },
+        "nodeCandidate": {
+          "head": "d770c4c374aff1fcb0355c7745787d6c1d6625b3",
+          "tree": "c5b4a6efd133c8bdfdb5a4df99e3343ad5fc12b2",
+          "checkout": "d770c4c374aff1fcb0355c7745787d6c1d6625b3",
+          "checkoutTree": "c5b4a6efd133c8bdfdb5a4df99e3343ad5fc12b2"
+        },
+        "traceBlobNode": "3cda2bb35700626168b880ec3d901cf4009c524a",
+        "traceBlobBrowser": "3cda2bb35700626168b880ec3d901cf4009c524a",
+        "nativeModules": true,
+        "nativeDOMPlayers": true,
+        "nativeChoiceResult": true,
+        "syntheticSkillsAndScriptedControlInput": true,
+        "fullApplicationBootstrap": false,
+        "scenarios": 3,
+        "nativeHistory": 51,
+        "contentCommits": 18,
+        "controls": 3,
+        "costs": 5,
+        "cancelled": 1
+      }
+    },
+    {
+      "kind": "read-only-observer",
+      "source": {
+        "commit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+        "tree": "295b698d6407be077fbb1d3b25c6d5237e4f1490"
+      },
+      "candidate": {
+        "head": "39804a4553028b2650c31d6e0d23ef7a45864c28",
+        "tree": "1fc4fef661969d51525ac6f0e37199a3c72b6180",
+        "checkout": "39804a4553028b2650c31d6e0d23ef7a45864c28",
+        "checkoutTree": "1fc4fef661969d51525ac6f0e37199a3c72b6180"
+      },
+      "ci": {
+        "id": 52209456121,
+        "job": 161449670116,
+        "conclusion": "success"
+      },
+      "evidence": {
+        "receipt": {
+          "ref": "8272735736f6f08fe74e50199e411ea62a64b60a",
+          "path": "docs/tasks/noname/Native-Source-Observer-Receipt.json",
+          "blob": "d8b8f93f14492e0befff864991a4a2eaae1471f5",
+          "sha256": "eabf7409c3430b2ecf99f01fc5504a54a2c24ba6e8bf9e6bf55c499a2d083d38"
+        },
+        "observerOffBlob": "3cda2bb35700626168b880ec3d901cf4009c524a",
+        "observerOnBlob": "3cda2bb35700626168b880ec3d901cf4009c524a",
+        "priorBlob": "3cda2bb35700626168b880ec3d901cf4009c524a",
+        "traceBlob": "b3ab8cb3a0e383d482f2fb50dad3874f6045e2bf",
+        "scenarios": 3,
+        "events": 51,
+        "switches": 99,
+        "actions": 19,
+        "contentFinished": 18,
+        "cancelled": 1,
+        "controls": 3,
+        "costs": 5,
+        "negativeCases": 41,
+        "foreignChoicesExposed": 0,
+        "publicDisclosures": 0,
+        "syntheticScope": true
+      }
+    },
+    {
+      "kind": "rng-clock-boundary",
+      "source": {
+        "commit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+        "tree": "295b698d6407be077fbb1d3b25c6d5237e4f1490"
+      },
+      "candidate": {
+        "head": "34d20f48b1fc5d557fab584c6ae6237c2d82946f",
+        "tree": "f37817c0a0467e4820d9a018e2581664acd84fe0",
+        "checkout": "a422af04a102d5fcbce74a248ff4b60e0cc7bd40",
+        "checkoutTree": "f37817c0a0467e4820d9a018e2581664acd84fe0"
+      },
+      "ci": {
+        "id": 52209623754,
+        "job": 161450240371,
+        "conclusion": "success"
+      },
+      "evidence": {
+        "receiptSchema": "opensha-noname-replay-boundary/1",
+        "receiptDigest": "5533af09213d344401bd0f3123d88669a2efefb90215b6c8a5eeb546f3b24a42",
+        "runtime": "Node24.22.3",
+        "sourceBlobs": 8,
+        "tests": 4,
+        "inputs": 23,
+        "entries": 94,
+        "random": 14,
+        "clock": 3,
+        "publications": 5,
+        "fullMatchAccepted": false,
+        "syntheticScope": true
+      }
+    },
+    {
+      "kind": "identity-terminal-observation",
+      "source": {
+        "commit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+        "tree": "295b698d6407be077fbb1d3b25c6d5237e4f1490"
+      },
+      "candidate": {
+        "head": "3f46180cc02e1841167b9bf7dac896ddfeb8f4f7",
+        "tree": "0115ef7586fc4dca4f835cd5c2c4e1003182f51d",
+        "checkout": "3f46180cc02e1841167b9bf7dac896ddfeb8f4f7",
+        "checkoutTree": "0115ef7586fc4dca4f835cd5c2c4e1003182f51d"
+      },
+      "ci": {
+        "id": 52209231752,
+        "job": 161448929775,
+        "conclusion": "failure"
+      },
+      "evidence": {
+        "failedStep": "Attempt actual identity boot, native UI selection and built-in AI to terminal",
+        "exitCode": 3,
+        "fullApplicationBootstrap": true,
+        "started": true,
+        "mode": "identity",
+        "seatCount": 2,
+        "seed": 20261228,
+        "actualNativeUIInputs": [
+          "nativeCharacterButtonClick",
+          "nativeAutoUIClick"
+        ],
+        "first": {
+          "terminalFlag": true,
+          "observedEvents": 63,
+          "observedRngCalls": 1890,
+          "partialDigest": "176ca57c55fc4122f60bf117a8fc2bf3e1c16e6e30647a7ad52353623079c5c6"
+        },
+        "second": {
+          "terminalFlag": true,
+          "observedEvents": 40,
+          "observedRngCalls": 779,
+          "partialDigest": "4bc5326a676379b6ecb65dd415361ef44b9b9de4de2fe30553810c83c6fac195"
+        },
+        "partialByteEquivalent": false,
+        "historyScope": "terminal-window-only",
+        "authoritativeOnoverCaptured": false,
+        "completeInitialState": false,
+        "completeInputTape": false,
+        "fullStateReplay": false
+      }
+    }
+  ],
+  "fullReplayReviews": []
+}
