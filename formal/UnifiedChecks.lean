@@ -1,3 +1,4 @@
+import OpenSha.CollectionReplay
 import OpenSha.SequenceReplay
 import OpenSha.DecisionBook
 import OpenSha.StrikeBook
@@ -111,6 +112,37 @@ def rejected : Json := Json.mkObj [("accepted", toJson false)]
 def process (json : Json) : Except String Json := do
   let domain ← json.getObjValAs? String "domain"
   match domain with
+  | "visitSeats" =>
+    let some a := Collection.lookup (← json.getObjValAs? Nat "id") | return rejected
+    let live ← json.getObjValAs? (List Nat) "live"
+    let owner ← json.getObjValAs? Nat "owner"
+    let first ← json.getObjValAs? Nat "first"
+    return accepted (toJson (Collection.visit a live owner first))
+  | "visitRoute" =>
+    let some a := Collection.lookup (← json.getObjValAs? Nat "id") | return rejected
+    let suit ← json.getObjValAs? Nat "suit"
+    let hand ← json.getObjValAs? (List Nat) "hand"
+    let index ← json.getObjValAs? Nat "index"
+    let k ← json.getObjValAs? Nat "card"
+    return accepted (Json.arr #[toJson (Collection.receives a suit),
+      toJson (Collection.reveal hand index), toJson (Collection.removeHeld hand k)])
+  | "equipmentDiscount" =>
+    let some a := Collection.lookup (← json.getObjValAs? Nat "id") | return rejected
+    let before ← json.getObjValAs? Nat "before"
+    let moved ← json.getObjValAs? Nat "moved"
+    let owned ← json.getObjValAs? Nat "owned"
+    let credit := Collection.credit a before moved
+    return accepted (toJson [credit,Collection.price a credit owned])
+  | "absentFamily" =>
+    let some a := Collection.lookup (← json.getObjValAs? Nat "id") | return rejected
+    let families ← json.getObjValAs? (List String) "families"
+    let (offer,range,branch) := Collection.outcome a families
+    return accepted (Json.arr #[toJson offer,toJson range,toJson branch])
+  | "paidDistance" =>
+    let some a := Collection.lookup (← json.getObjValAs? Nat "id") | return rejected
+    let flags ← json.getObjValAs? (List String) "flags"
+    let family ← json.getObjValAs? String "family"
+    return accepted (toJson (Collection.scope a flags family))
   | "sequenceStep" =>
     let state ← json.getObjValAs? Frame "state"
     let entry ← json.getObjValAs? Entry "entry"

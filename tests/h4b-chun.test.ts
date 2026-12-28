@@ -2,7 +2,7 @@ import {expect,test} from "nsh/test";
 import {newMatch,submit,trySubmit,encode,restore,perspective} from "../engine/index.ts";
 import {project,command,certify} from "../engine/kernel.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
-import {chunHero,chunSkill,chunRange} from "../engine/abilities/h4b-chun-binding.ts";
+import {chunHero,chunSkill,chunRange} from "./collection-reference.ts";
 import {chunDecision} from "./h4b-chun-policy.ts";
 const mode=pilotIdentity(5,chunHero.versionKey);
 test("[sk-2476] 缮甲 real identity selection, exact discard cost and private restore",()=>{
@@ -17,13 +17,13 @@ test("[sk-2476] 缮甲 real identity selection, exact discard cost and private r
   expect(g.players[a.actor].general?.versionKey).toBe(chunHero.versionKey);
   expect(trySubmit(m,{actor:a.actor,at:a.at,type:"activate",name:"缮甲"}).accepted).toBe(false);
   const t=submit(m,a),f=project(t.state),s=project(g);
-  expect(f.pilot.chunCost).toBe(3-s.pilot.chunLost);
-  expect(f.pilot.tag).toBe("chunPay");
+  expect(f.pilot.collection?.cost).toBe(3-(s.people[s.owner].equipmentExits??0));
+  expect(f.pilot.collection?.stage).toBe("pay");
   expect(perspective(t.state,(a.actor+1)%5).actions).toHaveLength(0);
   expect(restore(mode,encode(t)).state).toEqual(t.state);
   const one=submit(t,chunDecision(t.state,"both",true));
-  expect(project(one.state).pilot.chunPicked.length).toBe(1);
-  expect(()=>certify(s,{...f,pilot:{...f.pilot,chunLost:1}},command(a))).toThrow();
+  expect(project(one.state).pilot.collection?.selected.length).toBe(1);
+  expect(()=>certify(s,{...f,people:f.people.map((p,i)=>i===f.owner?{...p,equipmentExits:1}:p)},command(a))).toThrow();
   expect(()=>certify(s,{...f,flags:[...f.flags,chunRange]},command(a))).toThrow();
 });
 test("[sk-2476] actual identity noncounted virtual slash on the first live accepted window",()=>{

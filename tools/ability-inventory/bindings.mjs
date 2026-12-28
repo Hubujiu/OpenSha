@@ -25,6 +25,7 @@ export function installedBindings(program, root, skills, atomicNames) {
   const catalog = value('content/hero-catalog.ts', 'heroCatalog');
   const queries = value('content/skill-queries.ts', 'skillQueries');
   const actions = value('content/skill-actions.ts', 'skillActions');
+  const collections = value('content/skill-collections.ts', 'skillCollections');
   const sequences = value('content/skill-sequences.ts', 'skillSequences');
   const decisions = value('content/skill-decisions.ts', 'skillDecisions');
   const strikes = value('content/skill-strikes.ts', 'skillStrikes');
@@ -58,6 +59,31 @@ export function installedBindings(program, root, skills, atomicNames) {
     const custom = profile.identity.rulePack ? JSON.parse(profile.identity.rulePack).rules : [];
     for (const skill of hero.skills) for (const [index, id] of skill.dslRuleIds.entries()) {
       if ((skill.dslRuleSchemas?.[index] ?? skill.dslSchema) === 3) {
+        const collection = collections.find(a => a.id === id);
+        if (collection) {
+          const {key,versionKey,at} = collection;
+          if (key !== skill.key || versionKey !== hero.versionKey) throw new Error('Foreign collection program ' + id);
+          const names = ['announce'];
+          const handlers = ['runCollection'];
+          if (collection.collection === 'visit') {
+            names.push('ask','selectTargets','visitSeats','selectCards','revealOne','routeBySuit','exemptHeld');
+            handlers.unshift('openVisit','nextVisit','revealCard');
+          } else if (collection.collection === 'discount') {
+            names.push('draw','countExits','discountPrice','selectCards','payCards','absentFamily','distanceScope','offerAttack');
+            handlers.unshift('startDiscount','collectPrice','offerAttack');
+          } else throw new Error('Unsupported collection ' + id);
+          if (names.some(n => !atomicNames.has(n))) throw new Error('Unknown collection operation ' + id);
+          const module = source('engine/atomic/collections.ts');
+          const dispatchers = handlers.map(name => {
+            const fn = module.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === name && n.body?.statements.length);
+            if (!fn) throw new Error('Missing collection handler ' + name);
+            return {...location(root,fn),function:name};
+          });
+          if (!evidence.has(key)) evidence.set(key, []);
+          evidence.get(key).push({id,point:at,operations:[...new Set(names)].sort(),origin:'content/skill-collections.ts',
+            dispatcher:dispatchers[0],continuations:dispatchers.slice(1)});
+          continue;
+        }
         const sequence = sequences.find(a => a.id === id);
         if (sequence) {
           const {key,versionKey,at} = sequence;

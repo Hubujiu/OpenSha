@@ -1,3 +1,4 @@
+import OpenSha.CollectionReplay
 import OpenSha.SequenceReplay
 import OpenSha.StrikeReplay
 import OpenSha.StagedBook

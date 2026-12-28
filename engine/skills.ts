@@ -11,8 +11,8 @@ import {activateSunLiu} from "./abilities/h4c-sun-liu.ts";
 import {xiaDamage} from "./abilities/xia-closing-pilot.ts";
 import {alternateMenu,alternateDamage} from "./atomic/reserves.ts";
 import {mouCaoAfter} from "./abilities/h4b-mou-cao.ts";
-import {startChun} from "./abilities/h4b-chun.ts";
-import {chunSkill} from "./abilities/h4b-chun-binding.ts";
+import {startDiscount} from "./atomic/collections.ts";
+import {discountKey} from "./skill-dsl/collection-book.ts";
 import {installMenu} from "./atomic/staged.ts";
 import {matrixMenu} from "./atomic/decisions.ts";
 import { afterInjury } from "./abilities/seizure.ts";
@@ -117,7 +117,7 @@ export function selectSkill(g: Game, e: Extract<Effect, { kind: "selectSkill" }>
   if(challengeMenu(g,actor,name))return;
   const p = g.players[actor];
   if(activateGift(g,actor,name))return;
-  if(name===chunSkill.key)return startChun(g,actor);
+  if(discountKey(name))return startDiscount(g,actor,name);
   if(installMenu(g,actor,name))return;
   if(matrixMenu(g,actor,name))return;
   if(recruitRule(g,{kind:"lordAttack",actor,target:actor})?.key===name){

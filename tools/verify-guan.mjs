@@ -201,6 +201,20 @@ const previousTrace=structuredClone(trace),stock=legacyStockMigration.source;
 for(const frame of [previousTrace.initial,...previousTrace.moves.map(x=>x.next)]){
   assert.deepEqual(frame.book,[...stock.rules,...legacyStockMigration.addedRules],"#60 unexpected stock-rule delta");
   frame.book=frame.book.slice(0,stock.rules.length);
+  // Neither collection is present in #60. Restore all six mandatory
+  // defaults in the old projection only after proving that no seat or
+  // pending choice owns any credit, exemption or collection receipt.
+  assert.equal(frame.pilot.collection,undefined);
+  assert.equal(frame.pilot.collectionNotes,undefined);
+  for(const person of frame.people){
+    assert.equal(person.heldExempt,undefined);
+    assert.equal(person.equipmentExits,undefined);
+    assert(!["msgs-12405-classic","msgs-2475-classic"].includes(person.general));
+  }
+  for(const [key,value] of Object.entries({zhenExempt:[],zhenRemaining:[],chunLost:0,chunCost:0,chunPicked:[],chunTargets:[]})){
+    assert(!(key in frame.pilot));
+    frame.pilot[key]=value;
+  }
   // The matrix receipt replaced two wire keys. No matrix owner was in
   // this fixture. Check both values and restore the exact old key names
   // before hashing the full frame against the original immutable digest.

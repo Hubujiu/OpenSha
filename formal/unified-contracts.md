@@ -440,3 +440,22 @@ an on-gain prompt and three permission denials without modifying the
 identity roster. A separate test checks all alternative menu indices
 in three complete matches. The optional ledger lives on `Frame` because
 `Pilot` reaches the native small-object allocation limit on Lean 4.19.
+
+## Ordered visits and discounted payments
+
+`CollectionSpec.lean` proves that a visit cannot exceed its configured
+bound or include the owner. It relates a reveal to a physical hand card,
+proves the suit predicate, and proves loss of the exemption on departure
+while retaining unrelated cards. The credit is monotone up to its cap.
+The resulting price is bounded by ownership and the base amount and
+vanishes when the base has been fully credited.
+
+`CollectionReplay.lean` reads per-seat credits and exemptions from the
+frame. It independently derives the remaining queue, first transfer,
+draw count, price, paid cards and two family predicates. The attack menu
+uses the existing intent distance and prohibition queries. The distance
+grant in this book can only apply to ordinary and delayed tricks. The
+existing `slash_in_range` theorem is unchanged. Each accepted step
+requires exactly the expected number of ordered receipts. TS connects
+them to the public event sequence and private menu. Lean checks the
+projected evidence and does not reimplement the host event dispatcher.

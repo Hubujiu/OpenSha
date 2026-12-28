@@ -1,7 +1,7 @@
 import {watchBookmark} from "./atomic/staged.ts";
 import {countExits} from "./atomic/progress.ts";
 import {watchPossession} from "./atomic/reserves.ts";
-import {chunHero} from "./abilities/h4b-chun-binding.ts";
+import {countExits as countEquipment,discountFor,removeHeld} from "./skill-dsl/collection-book.ts";
 import { has } from "./abilities/loadout.ts";
 import { dispatch } from "./triggers.ts";
 import type { Game, Player } from "./model.ts";
@@ -35,11 +35,12 @@ export function move(g: Game, id: number, src: number, dst: number, bottom = fal
   if(src===table&&g.yangEquipment?.some(x=>x.card===id))g.yangEquipment=g.yangEquipment.filter(x=>x.card!==id);
   if(src!==dst&&src>=3&&(src-3)%4===0){
     const p=g.players[(src-3)/4];
-    if(p?.zhenExempt?.includes(id))p.zhenExempt=p.zhenExempt.filter(c=>c!==id);
+    if(p?.heldExempt?.includes(id))p.heldExempt=removeHeld(p.heldExempt,id);
   }
   if(src!==dst&&src>=4&&(src-4)%4===0){
     const p=g.players[(src-4)/4];
-    if(p?.general?.versionKey===chunHero.versionKey)p.chunLost=Math.min(3,(p.chunLost??0)+1);
+    const a=discountFor(p?.general?.versionKey);
+    if(a&&p)p.equipmentExits=countEquipment(a,p.equipmentExits??0,1);
   }
   if(g.scenario.training && g.turn.number && g.result===null && outside(src)!==outside(dst)){
     const out=outside(dst);

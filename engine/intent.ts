@@ -1,3 +1,4 @@
+import {discountKey,discountFor,distanceScope} from "./skill-dsl/collection-book.ts";
 import {paidForm,tagged} from "./skill-dsl/progress-book.ts";
 import {alternateRows} from "./atomic/reserve-check.ts";
 import {reserveFor} from "./skill-dsl/reserve-book.ts";
@@ -89,7 +90,6 @@ export function material(s: Frame, p: Person, c: Command): boolean {
     suits[suit],suits[ink],s.owner===s.actor,s.demand===4)).some(r=>r.value===c.name);
 }
 
-const chunRange="msgs-2475-classic/sk-2476/range";
 export function rulesView(s:Frame): View {
   const people = s.people.map((p,i)=>({alive:p.life!==2,hp:p.hp,cap:p.cap,hand:p.hand.length,
     general:p.general,skills:visible(s,p,i),silenced:false,equipment:p.equipment.map(id=>catalog[id][0]),linked:p.status.linked,faceDown:p.status.faceDown,partner:""}));
@@ -197,7 +197,7 @@ export function rangeProfile(s:Frame,a:number,t:number,paid:number[]){
   return {v,d,range};
 }
 
-function threatensAfter(s:Frame,a:number,t:number,paid:number[]){
+export function threatensAfter(s:Frame,a:number,t:number,paid:number[]){
   const {v,d,range}=rangeProfile(s,a,t,paid);
   const gap=v?decide(s.book,v,"@attackDistance",a,t,{name:""},d,1,65535):d;
   return v?!!decide(s.book,v,"@inRange",a,t,{name:""},+(gap<=range),0,1):gap<=range;
@@ -211,12 +211,14 @@ export function allows(s: Frame, c: Command, tag: number, a: number, t: number) 
   const dup = tag === 11 && q.delayKinds.includes(2) || tag === 12 && q.delayKinds.includes(0) ||
     tag === 13 && q.delayKinds.includes(1);
   const limited=tag===6 || tag===13,name=a===s.actor?effective(c):"杀";
-  const genius=unboundedRange(visible(s,p,a),name,limited) ||
-    p.general==="msgs-2475-classic" && a===s.owner && s.phase===3 && s.flags.includes(chunRange);
+  const discount=discountFor(p.general);
+  const relief=!!discount&&a===s.owner&&s.phase===3&&visible(s,p,a).includes(discount.key)&&
+    distanceScope(discount,s.flags,familyByName.get(name)??"");
+  const genius=unboundedRange(visible(s,p,a),name,limited);
   const blocked=prohibits(visible(s,q,t),name,tag===1?"attack":tag===7?"challenge":"other",hand);
   const measured=tag===1 && v && s.book.some(r=>r.point==="@attackDistance")?
     decide(s.book,v,"@attackDistance",a,t,{name:""},d,1,65535):d;
-  const normal=limited?genius || d<=1:measured<=range;
+  const normal=limited?relief||genius||d<=1:measured<=range;
   const allowed=v ? inRange(s.book,v,a,t,{name,family:familyByName.get(name)},tag===1,normal) : normal;
   return !!rule("target",tag,+(a === t),hand,q.hand.length+q.equipment.length+q.delays.length,+q.slots.includes("weapon"),
     +blocked,+blocked,+allowed,limited?2:d,allowed?Math.max(range,d):0,+dup);
@@ -275,7 +277,8 @@ function activate(s: Frame, p: Person, name: string) {
     meetsThreshold(closing,s.flags,p.hp,p.cap);
   if(name==="msgs-14393-classic/sk-14394")return p.general==="msgs-14393-classic" && s.actor===s.owner && s.phase===3 && p.hand.length+p.equipment.length>0 && s.draw.filter(i=>catalog[i][1]===0).length>=p.hand.length+p.equipment.length;
   if(name==="msgs-14393-classic/sk-14395")return p.general==="msgs-14393-classic" && s.actor===s.owner && s.phase===3 && p.hand.length>0;
-  if(name==="msgs-2475-classic/sk-2476")return p.general==="msgs-2475-classic" && s.actor===s.owner && s.phase===3;
+  const discount=discountKey(name);
+  if(discount)return p.general===discount.versionKey&&s.actor===s.owner&&s.phase===3&&has(s,p,name)&&!s.flags.includes(name);
   const gift=giftKey(name);
   if(gift){
     if(p.general!==gift.versionKey||s.actor!==s.owner||s.phase!==3||!has(s,p,name)||

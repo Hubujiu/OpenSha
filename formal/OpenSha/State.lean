@@ -49,9 +49,13 @@ structure Person where
   returned : Bool := false
   patients : List Nat := []
   aiding : Bool := false
+  heldExempt? : Option (List Nat) := none
+  equipmentExits? : Option Nat := none
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
 namespace Person
+def heldExempt (p : Person) := p.heldExempt?.getD []
+def equipmentExits (p : Person) := p.equipmentExits?.getD 0
 def escrow (p : Person) := p.escrow?.getD []
 def flags (p : Person) := p.status.linked || p.status.faceDown || p.status.shield != 0
 def privateCards (p : Person) := p.hand ++ p.equipment ++ p.storage
@@ -360,6 +364,25 @@ structure SetTicket where
   targets : List Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
+structure CollectionWindow where
+  id : Nat
+  owner : Nat
+  stage : String
+  cost : Nat
+  selected : List Nat
+  seats : List Nat
+  choices : List Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure CollectionNote where
+  id : Nat
+  actor : Nat
+  seq : Nat
+  branch : String
+  seats : List Nat
+  cards : List Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
 structure SeriesMenu where
   id : Nat
   owner : Nat
@@ -622,7 +645,8 @@ structure Pilot where
   declaration : Option Declaration := none
   interruptions? : Option (List Interruption) := none
   awaitingPrepare? : Option Bool := none
-  zhenQueue? : Option (List Nat) := none
+  collection? : Option CollectionWindow := none
+  collectionNotes? : Option (List CollectionNote) := none
   yueGear? : Option Nat := none
   silenced? : Option (List Nat) := none
   silenceTarget? : Option Nat := none
@@ -686,12 +710,6 @@ structure Pilot where
   mouTarget : Nat := 0
   mouHit : Option MouHit := none
   mouMenus : List Nat := []
-  zhenExempt : List Nat := []
-  zhenRemaining : List Nat := []
-  chunLost : Nat := 0
-  chunCost : Nat := 0
-  chunPicked : List Nat := []
-  chunTargets : List Nat := []
   haoOrders : List HaoOrder := []
   haoReceipts : List HaoReceipt := []
   haoCost : Nat := 0
@@ -734,7 +752,7 @@ structure Pilot where
 -- represents an empty queue, never an authorization.
 def Pilot.interruptions (p : Pilot) := p.interruptions?.getD []
 def Pilot.awaitingPrepare (p : Pilot) := p.awaitingPrepare?.getD false
-def Pilot.zhenQueue (p : Pilot) := p.zhenQueue?.getD []
+def Pilot.collectionNotes (p : Pilot) := p.collectionNotes?.getD []
 def Pilot.yueGear (p : Pilot) := p.yueGear?.getD 0
 def Pilot.silenced (p : Pilot) := p.silenced?.getD []
 
@@ -847,7 +865,7 @@ def handGate (s : Frame) (point : String) (id : Nat) (initial : Bool) :=
   else initial
 
 def exempt (s : Frame) (id : Nat) :=
-  (s.actor == s.owner && s.generals[s.actor]? == some "msgs-12405-classic" && s.pilot.zhenExempt.contains id) ||
+  (s.actor == s.owner && (s.people[s.actor]?).any fun p => p.heldExempt.contains id) ||
   Reserve.suitExempt s.flags s.actor (Deck.card id).suit ||
   s.handGate "@ignoredHand" id false
 

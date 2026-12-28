@@ -1,6 +1,6 @@
 import type {Game} from "../engine/model.ts";
 import {chooseBotAction,perspective} from "../engine/index.ts";
-import {zhenHero} from "../engine/abilities/h4b-zhen-binding.ts";
+import {zhenHero} from "./collection-reference.ts";
 import {isBlack} from "../engine/cards.ts";
 export function zhenDecision(g:Game,accept:boolean,style:"hold"|"use"="hold"){
  const q=g.prompt!,v=perspective(g,q.actor),p=g.players[q.actor];
@@ -17,9 +17,9 @@ export function zhenDecision(g:Game,accept:boolean,style:"hold"|"use"="hold"){
    return v.actions.find(a=>a.type==="choose"&&a.index===Math.max(0,i))!;
  }
  if(p.general?.versionKey===zhenHero.versionKey){
-   if(q.kind==="play"&&g.turn.seat===p.seat&&p.zhenExempt?.length){
+   if(q.kind==="play"&&g.turn.seat===p.seat&&p.heldExempt?.length){
      if(style==="hold")return v.actions.find(a=>a.type==="end")!;
-     const use=v.actions.find(a=>a.type==="play"&&p.zhenExempt!.includes(a.card));
+     const use=v.actions.find(a=>a.type==="play"&&p.heldExempt!.includes(a.card));
      if(use)return use;
    }
    if(q.kind==="evade"||q.kind==="assist"&&q.request.kind==="evade"){

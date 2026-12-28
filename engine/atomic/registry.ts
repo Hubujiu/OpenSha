@@ -11,6 +11,8 @@ export type EventCapability = "recordChoice"|"sampleOwned"|"useEquipment"|"shiel
   "ifHandBelow"|"turnOver"|"giveUpTo"|"choose"|"claim"|"take"|"arrangeTop"|"judge"|"turnBonus"|
   "distribute"|"nextPoint"|"again"|"resolveStrike"|"resumeUse";
 
+export type CollectionCapability="visitSeats"|"revealOne"|"routeBySuit"|"exemptHeld"|"countExits"|"discountPrice"|"absentFamily"|"distanceScope"|"offerAttack";
+
 export type SequenceCapability="reserveRound"|"excludeParticipants"|"completeSuits"|"rescueUse"|"rememberFaces"|"declareHand"|"replayPosition"|"restoreDepth";
 
 export type DecisionCapability="sealedMatrix"|"assignDamage"|"blindSource"|"returnLimit"|"deferDraw"|"conditionalFace"|"singlePrinted";
@@ -44,7 +46,7 @@ export type HistoryCapability = "countUse"|"onCount"|"atClose"|"denyResponse"|"a
 
 export type Capability = Readonly<{
   id:string;
-  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability|TransferCapability|SetCapability|OfferCapability|FieldCapability|GiftCapability|ReactionCapability|ReserveCapability|ProgressCapability|StagedCapability|StrikeCapability|DecisionCapability|SequenceCapability;
+  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability|TransferCapability|SetCapability|OfferCapability|FieldCapability|GiftCapability|ReactionCapability|ReserveCapability|ProgressCapability|StagedCapability|StrikeCapability|DecisionCapability|SequenceCapability|CollectionCapability;
   reads:readonly string[];
   writes:readonly string[];
   suspends:boolean;
@@ -53,6 +55,24 @@ export type Capability = Readonly<{
 }>;
 
 const definitions:Capability[]=[
+  {id:"choice.visitSeats",operation:"visitSeats",reads:["living","owner","start","fraction"],writes:["queue"],suspends:true,
+    contracts:["OpenSha.Collection.visit_bound","OpenSha.Collection.visit_others"],boundary:"Rotate the live seats at the chosen position, omit the owner and cap the visit count."},
+  {id:"choice.revealOne",operation:"revealOne",reads:["seat","hand","remaining"],writes:["revealed","queue"],suspends:true,
+    contracts:["OpenSha.Collection.reveal_member"],boundary:"Resolve the acting seat and exact hand identity before advancing the visit."},
+  {id:"card.routeBySuit",operation:"routeBySuit",reads:["id","suit","suits"],writes:["destination"],suspends:false,
+    contracts:["OpenSha.Collection.route_iff"],boundary:"Give the revealed physical card to the owner or discard it using its printed suit."},
+  {id:"history.exemptHeld",operation:"exemptHeld",reads:["exempt","source","destination","turn"],writes:["exempt"],suspends:false,
+    contracts:["OpenSha.Collection.departed","OpenSha.Collection.other_kept"],boundary:"Exempt only a continuously held card until it leaves the hand or the turn changes."},
+  {id:"history.countExits",operation:"countExits",reads:["equipment","transfers","previous"],writes:["credit"],suspends:false,
+    contracts:["OpenSha.Collection.credit_cap","OpenSha.Collection.credit_monotone"],boundary:"Count actual equipment departures to the configured cap before the next activation."},
+  {id:"cost.discountPrice",operation:"discountPrice",reads:["price","credit","owned"],writes:["payment"],suspends:true,
+    contracts:["OpenSha.Collection.payment_cap","OpenSha.Collection.payment_paid"],boundary:"Use a bounded, nonnegative price fixed before a draw and capped by available material."},
+  {id:"choice.absentFamily",operation:"absentFamily",reads:["families","exclusions"],writes:["outcomes"],suspends:false,
+    contracts:["OpenSha.Collection.absent_iff"],boundary:"Evaluate each absence condition separately, including an empty payment."},
+  {id:"target.distanceScope",operation:"distanceScope",reads:["phase","owner","families","flags"],writes:["unlimited"],suspends:false,
+    contracts:["OpenSha.Collection.scope_iff"],boundary:"Grant distance relief only within the paid phase and configured card families."},
+  {id:"use.offerAttack",operation:"offerAttack",reads:["target","live","reach","blocked"],writes:["use"],suspends:true,
+    contracts:["OpenSha.Collection.offered_member"],boundary:"Offer a material-free attack on a legal seat without consuming the ordinary quota."},
   {id:"usage.reserveRound",operation:"reserveRound",reads:["round","lastRound","declined","event"],writes:["lastRound","declined"],suspends:false,
     contracts:["OpenSha.Sequence.round_once","OpenSha.Sequence.declined_once"],boundary:"Accept at most one activation per round and ignore only the declined event."},
   {id:"choice.excludeParticipants",operation:"excludeParticipants",reads:["owner","patient","living"],writes:["choices"],suspends:true,

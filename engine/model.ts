@@ -85,8 +85,8 @@ export interface Player {
   mountedSilence?:boolean;
   mouMarks?:number;
   mouGuardRound?:number;
-  zhenExempt?:readonly number[];
-  chunLost?:number;
+  heldExempt?:readonly number[];
+  equipmentExits?:number;
   haoOrders?:readonly Order[];
   raided?: readonly Seat[];
   orders?: readonly {target:Seat;turn:number}[];
@@ -210,18 +210,15 @@ export type Reply = Extract<Action, { type: "respond" }>;
 import type {XiaStep} from "./abilities/h4b-xia.ts";
 import type {MouTicket,MouConsume} from "./abilities/h4b-mou-cao-binding.ts";
 import type {MouCaoStep} from "./abilities/h4b-mou-cao.ts";
-import type {ZhenStep} from "./abilities/h4b-zhen.ts";
-import type {ChunStep} from "./abilities/h4b-chun.ts";
 export type Effect =
   | import("./atomic/transfers.ts").TransferStep
   | import("./abilities/xia-closing-pilot.ts").XiaStep
   | XiaStep
   | LouStep
   | MouCaoStep
-  | ZhenStep
+  | import("./atomic/collections.ts").CollectionStep
   | import("./atomic/fields.ts").FieldStep
   | import("./atomic/reserves.ts").ReserveStep
-  | ChunStep
   | OrderStep | RecordReply
   | import("./atomic/challenges.ts").ChallengeStep
   | import("./atomic/intercepts.ts").ImpactStep
@@ -399,6 +396,7 @@ export interface Game {
   relations?:import("./atomic/reactions.ts").Relation[];
   hiddenNames?:readonly import("./atomic/reserves.ts").RecordName[];
   series?:import("./atomic/sequences.ts").SequenceState[];
+  collectionNotes?:import("./atomic/collections.ts").CollectionNote[];
   seriesEmpty?:import("./atomic/sequences.ts").SequenceNotice;
   seriesNotice?:import("./atomic/sequences.ts").SequenceNotice;
   seriesPlays?:import("./atomic/sequences.ts").PlayedName[];

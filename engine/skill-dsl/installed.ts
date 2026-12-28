@@ -68,3 +68,7 @@ export const decisionPrograms=compileDecisions(skillDecisions);
 import {skillSequences} from "../../content/skill-sequences.ts";
 import {compileSequences} from "./sequences.ts";
 export const sequencePrograms=compileSequences(skillSequences);
+
+import {skillCollections} from "../../content/skill-collections.ts";
+import {compileCollections} from "./collections.ts";
+export const collectionPrograms=compileCollections(skillCollections);

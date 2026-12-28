@@ -1,3 +1,4 @@
+import OpenSha.CollectionBook
 import OpenSha.DecisionBook
 import OpenSha.StrikeBook
 import OpenSha.StagedBook
@@ -426,8 +427,11 @@ def targetArgs (s : Frame) (c : Command) (k a t : Nat) (p q : Person) : List Int
   let blocked := blockedBySkill s t q k name hand
   let far := !(queries s a p "unlimitedRange"
     [("face",name),("shape",if limited then "trick" else "other")]).isEmpty
-  let allowed := rangeGate s (afterPayment s a p paid) a t "@targetInRange"
-    (effective c) (far || p.general == "msgs-2475-classic" && a == s.owner && s.phase == 3 && s.flags.contains "msgs-2475-classic/sk-2476/range" || decide (d ≤ 1))
+  let relief := a == s.owner && s.phase == 3 && (Collection.discount p.general).any fun rule =>
+    has s a p rule.key && Collection.scope rule s.flags (family name)
+  let view := afterPayment s a p paid
+  let allowed := rangeGate s view a t "@targetInRange"
+    (effective c) (far || relief || decide (d ≤ 1))
   [k,bit (a == t),hand,q.hand.length + q.equipment.length + q.delays.length,
    bit (q.slots.contains "weapon"),bit blocked,bit blocked,
    bit allowed,(if limited then 2 else d),attackReach s c a t p q paid,bit (duplicate q k)]
@@ -617,7 +621,8 @@ def activate (s : Frame) (p : Person) (name : String) :=
             a.greatest a.other s.actor).any (· != s.actor)) ||
        (name == "msgs-14393-classic/sk-14394" && p.general == "msgs-14393-classic" && s.actor == s.owner && s.phase == 3 && decide (0 < p.hand.length + p.equipment.length) && decide (p.hand.length + p.equipment.length ≤ (s.draw.filter (fun id => (Deck.card id).family == 0)).length)) ||
        (name == "msgs-14393-classic/sk-14395" && p.general == "msgs-14393-classic" && s.actor == s.owner && s.phase == 3 && !p.hand.isEmpty) ||
-       (name == "msgs-2475-classic/sk-2476" && p.general == "msgs-2475-classic" && s.actor == s.owner && s.phase == 3) ||
+       ((Collection.discount p.general).any fun rule => rule.key == name && has s s.actor p name &&
+         s.actor == s.owner && s.phase == 3 && !s.flags.contains name) ||
        (Gift.action name).any (giftReady s p) ||
        ((Staged.equip p.general).any fun a => a.key == name && has s s.actor p name && s.actor == s.owner &&
          s.phase == 3 && !s.pilot.spent &&

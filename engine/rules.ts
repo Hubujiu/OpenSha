@@ -15,9 +15,7 @@ import {blocked1532} from "./abilities/msgs-1532.ts";
 import {louActive} from "./abilities/lou-runtime.ts";
 import {alternateActive} from "./atomic/reserves.ts";
 import {distanceReduction,nearbyTargets,closingActions} from "./atomic/history.ts";
-import {zhenExempt} from "./abilities/h4b-zhen.ts";
-import {canChun,freeTrick} from "./abilities/h4b-chun.ts";
-import {chunSkill} from "./abilities/h4b-chun-binding.ts";
+import {availableDiscount,distanceRelief} from "./atomic/collections.ts";
 import {conversionForms} from "./atomic/progress.ts";
 import {denySuit} from "./atomic/strikes.ts";
 import {normalizeStrike,weaponlessKey} from "./skill-dsl/strike-book.ts";
@@ -57,7 +55,7 @@ export function turnLimit(g:Game,p:Player) {
  * remains the public base alone, even when the hand contains exceptions. */
 export function discardOptions(g:Game,p:Player){
   const book=g.rules.rules,base=turnLimit(g,p);
-  const exempt=new Set(zhenExempt(g,p));
+  const exempt=new Set(g.turn.seat===p.seat?p.heldExempt??[]:[]);
   if(exempt.size || g.turn.flags.some(f=>exceptionFlag(f) || restrictionFlag(f))){
     for(const id of p.hand)if(suitExempt(g.turn.flags,p.seat,suitIndex(g.scenario.cards[id].suit)))exempt.add(id);
     return discardPlan(book,snapshot(g),p.seat,p.hand,base,id=>g.scenario.cards[id],
@@ -268,7 +266,8 @@ function targets(g: Game, p: Player, card: Card, cost?:Price,measure=distances(g
     if(limit){
       const base=measure(p.seat,t.seat,cost);
       const gap=e.kind==="attack"?attackGap(g,p,t.seat,base,cost):base;
-      const normal=gap<=limit || (e.kind!=="attack" && (unboundedRange(p,card.name,card.family==="锦囊"||card.family==="延时") || freeTrick(g,p) && (card.family==="锦囊"||card.family==="延时"))) ||
+      const normal=gap<=limit || distanceRelief(g,p,card.family??"") ||
+        (e.kind!=="attack"&&unboundedRange(p,card.name,card.family==="锦囊"||card.family==="延时")) ||
         (!!g.scenario.training && longShot(g,p,t,card,cost,gap));
       if(!allowedRange(g,p,t,card,cost,normal))return false;
     }
@@ -404,7 +403,7 @@ function activeSkills(g: Game, p: Player) {
   if(p.general?.versionKey)out.push(...alternateActive(g,p));
   const gift=activeGift(g,p);if(gift)out.push(gift);
   if(p.general?.versionKey)out.push(...challengeActions(g,p));
-  if(canChun(g,p))out.push(chunSkill.key);
+  const discounted=availableDiscount(g,p);if(discounted)out.push(discounted.key);
   out.push(...louActive(g,p));
   const install=activeInstall(g,p);if(install)out.push(install.key);
   const matrix=matrixReady(g,p);if(matrix)out.push(matrix.key);

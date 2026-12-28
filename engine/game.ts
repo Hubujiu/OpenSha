@@ -20,7 +20,7 @@ import {offerIntervention} from "./atomic/sequences.ts";
 import {visitPhase} from "./phase-hooks.ts";
 import {mouCaoPlay} from "./abilities/h4b-mou-cao.ts";
 import {dingKey} from "./abilities/msgs-3338.ts";
-import {zhenOffer} from "./abilities/h4b-zhen.ts";
+import {openVisit} from "./atomic/collections.ts";
 import {stagedPhase} from "./atomic/staged.ts";
 import {skipClaim} from "./atomic/decisions.ts";
 import { returnSkill } from "./abilities/seizure.ts";
@@ -85,7 +85,7 @@ function begin(g: Game, seat: Seat, extra = false) {
   delete g.xia;
   delete g.lou14393;
   delete g.materialGate;
-  for(const t of g.players)if(t.zhenExempt)delete t.zhenExempt;
+  for(const t of g.players)if(t.heldExempt)delete t.heldExempt;
   g.turn = turn(seat, g.turn.number + 1, g.turn.round || 1);
   delete g.qingBatch;
   g.turn.extra = extra;
@@ -219,7 +219,7 @@ function phaseBody(g: Game, phase: Phase) {
   switch (phase) {
     case "prepare":
       offerGate(g,p);
-      if(p.general?.versionKey==="msgs-12405-classic")zhenOffer(g,p);
+      openVisit(g,p);
       for(const row of eventRules(p,"prepare"))g.stack.push({kind:"skill",actor,name:row.key});
       break;
     case "judge":
@@ -375,6 +375,7 @@ function fork(g: Game): Game {
       pending:g.useRecord.pending.map(r=>({...r,targets:r.targets.slice(),responses:r.responses.slice(),invalid:r.invalid.slice()}))}}:{}),
     ...(g.relations?{relations:g.relations}:{}),
     ...(g.series?{series:g.series.map(s=>({...s,...s.memory?{memory:{...s.memory}}:{}}))}:{}),
+    ...(g.collectionNotes?{collectionNotes:undefined}:{}),
     ...(g.seriesEmpty?{seriesEmpty:undefined}:{}),
     ...(g.seriesNotice?{seriesNotice:undefined}:{}),
     ...(g.seriesPlays?{seriesPlays:undefined}:{}),

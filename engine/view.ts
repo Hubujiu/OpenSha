@@ -10,7 +10,7 @@ import { contestView, knowsTeam } from "./contest/public.ts";
 import type { ContestView } from "./contest/public.ts";
 import { draftOptions } from "./contest/opening.ts";
 
-export type VisiblePlayer = Omit<Player, "hand" | "storage" | "pledges" | "zhenExempt"> & { fieldCount?:number;range:number; limit:number; handSize: number; distance: number; stored: number };
+export type VisiblePlayer = Omit<Player, "hand" | "storage" | "pledges" | "heldExempt"> & { fieldCount?:number;range:number; limit:number; handSize: number; distance: number; stored: number };
 export interface Perspective extends Pick<Game, "scenario" | "revision" | "turn" | "result" | "first" | "winners" | "sky" | "camp"> {
   prompt: Exclude<Prompt, { kind: "pick" }> | { kind: "pick"; actor: Seat; title: string; options: Omit<Option,"steps">[] } | null;
   candidates: General[];
@@ -73,7 +73,7 @@ export function perspective(g: Game, viewer: Seat): Perspective {
     storage: [...g.players[viewer].storage],
     hand: [...g.players[viewer].hand], remaining: g.drawPile.length, discarded: g.discardPile.length,
     discardPile: [...g.discardPile], market: [...g.market],
-    players: stats.players.map(({hand,storage,pledges,zhenExempt,...p}) => {
+    players: stats.players.map(({hand,storage,pledges,heldExempt,...p}) => {
       const known=g.contest ? knowsTeam(g,viewer,p.seat) :
         p.seat===viewer || p.seat===g.first || p.life==="dead" || g.result!==null;
       const hide=p.seat!==viewer && p.concealed && !known;

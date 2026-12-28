@@ -35,8 +35,7 @@ import {closingReceipt,closingTag,closingWindow,closingSettlement} from "./skill
 import {historyPrograms} from "./skill-dsl/installed.ts";
 import {qingView} from "./abilities/qing-closing.ts";
 import {mouCaoMatches} from "./abilities/h4b-mou-cao-check.ts";
-import {zhenMatches} from "./abilities/h4b-zhen-check.ts";
-import {chunMatches} from "./abilities/h4b-chun-check.ts";
+import {collectionView,collectionMatches} from "./atomic/collection-check.ts";
 import {haoMatches} from "./abilities/h4b-hao-check.ts";
 import {xiaMatches} from "./abilities/h4b-xia-check.ts";
 import {louMatches} from "./abilities/lou-check.ts";
@@ -76,7 +75,7 @@ export function project(g: Game) {
      q?.kind === "borrow" && q.actor === g.turn.seat) ? 2 : 0;
   const followUps = q?.kind === "pick" ? q.options.flatMap((opt,i) =>
     opt.steps.some(e=>e.kind==="donate" && e.stage==="use" && e.action?.type==="play" &&
-      cardTag(command(e.action))===1 || e.kind === "launch" && e.use.actor === g.turn.seat || e.kind==="chun"&&e.stage==="slash"&&e.actor===g.turn.seat || e.kind==="xia"&&e.stage==="slash"&&e.actor===g.turn.seat ||
+      cardTag(command(e.action))===1 || e.kind === "launch" && e.use.actor === g.turn.seat || e.kind==="collection"&&e.stage==="target"&&e.actor===g.turn.seat || e.kind==="xia"&&e.stage==="slash"&&e.actor===g.turn.seat ||
       e.kind==="offer" && e.stage==="inspect" && e.card===null && e.actor===g.turn.seat ||
       e.kind==="sequence" && e.stage==="commit" && e.action.type==="play" &&
         e.action.actor===g.turn.seat && ["杀","火杀","雷杀"].includes(e.action.as??"")) ? [i] : []) : [];
@@ -89,6 +88,8 @@ export function project(g: Game) {
       role:roleCode[p.role], hp:p.hp, cap:p.maxHp, life:lifeCode[p.life],
       returned:p.spent?.some(key=>key===growthFor(p.general?.versionKey)?.key)??false,
       patients:g.rewards?.owner===i?g.rewards.patients:[],aiding:g.rewards?.owner===i && g.rewards.offer==="aid",
+      ...(p.heldExempt?.length?{heldExempt:[...p.heldExempt]}:{}),
+      ...(p.equipmentExits?{equipmentExits:p.equipmentExits}:{}),
       ...(p.escrow?.length?{escrow:[...p.escrow]}:{}),
       fields:[...p.fields??[]], awakened:p.spent?.some(k=>k===thresholdFor(p.general?.versionKey)?.key)??false,
       hand:p.hand, equipment:Object.values(p.equipment), storage:p.storage,
@@ -131,7 +132,6 @@ export function project(g: Game) {
   const group=setReceipt(first),offerTicket=offerView(g,first),field=fieldView(g,first);
   const transfer=q?.kind==="pick"?transferTicket(first,q.options):undefined;
   const held=suspended(first);
-  const zhenNext=g.stack.find(e=>e.kind==="zhen"&&e.stage==="next");
   const yueDraw=g.stack.find(e=>e.kind==="offer"&&e.stage==="paid"&&offerById(e.id).response==="equipment");
   const interruptions=held?[...g.absorbed??[],held]:g.absorbed;
   const chenPay=first?.kind==="chen"&&first.stage==="pay";
@@ -145,6 +145,7 @@ export function project(g: Game) {
   return {
     qing:qingView(g),
     pilot:{
+      ...collectionView(g,first),
       ...(declaration?{declaration}:{}),
       ...(transfer?{transfer}:{}),
       ...(group?{group}:{}),
@@ -168,7 +169,6 @@ export function project(g: Game) {
       ...(silenceTarget!=null?{silenceTarget}:{}),
       ...(g.players.some(p=>p.mountedSilence)?{silenced:g.players.flatMap(p=>p.mountedSilence?[p.seat]:[])}:{}),
       ...(g.stack.some(e=>e.kind==="phaseBody"&&e.phase==="prepare")?{awaitingPrepare:true}:{}),
-      ...(zhenNext?.kind==="zhen"&&zhenNext.stage==="next"&&zhenNext.remaining.length?{zhenQueue:zhenNext.remaining}:{}),
       ...(yueDraw?.kind==="offer"&&yueDraw.stage==="paid"?{yueGear:yueDraw.card!+1}:{}),
       ...(g.awakeningProof?{awakeningProof:g.awakeningProof}:{}),
       ...(interruptions?.length?{interruptions}:{}),
@@ -190,12 +190,6 @@ export function project(g: Game) {
         switch(e.stage){case "init":return [e.marks];case "recover":return [e.draw];case "qingPay":return [e.mask];
         case "qingLook":return [e.target];case "qingSuit":return [e.suit];case "guard":return [e.target===null?0:e.target+1];default:return [];}
       }):[],
-      zhenExempt:g.players.find(p=>p.general?.versionKey==="msgs-12405-classic")?.zhenExempt??[],
-      zhenRemaining:first?.kind==="zhen"&&first.stage==="show"?first.remaining:[],
-      chunLost:g.players.find(p=>p.general?.versionKey==="msgs-2475-classic")?.chunLost??0,
-      chunCost:first?.kind==="chun"&&first.stage==="pay"?first.cost:0,
-      chunPicked:first?.kind==="chun"&&first.stage==="pay"?first.selected.slice(0,-1):[],
-      chunTargets:first?.kind==="chun"&&first.stage==="slash"&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.target!):[],
       haoOrders:g.players.find(p=>p.general?.versionKey===recordFor("closing")?.versionKey)?.haoOrders??[],
       haoReceipts:g.haoReceipts??[],
       haoCost:first?.kind==="handOrder"&&first.stage==="pay"?first.count:0,
@@ -242,8 +236,6 @@ export function project(g: Game) {
       tag:endOffer?(endOffer.stage==="pay"?"xiaoguo":"xiaoguo-reply"):first?.kind==="gateReply"?(first.stage==="offer"?"daiOffer":first.stage==="pay"?"daiPay":"daiTarget"):evidence==="discardLoss"?"qianShield":qianComparison==="target"?"qianTarget":qianComparison==="owner"?"qianOwner":qianComparison==="peer"?"qianPeer":evidence==="actualDamage"?"yangBorrow":comparison==="target"?"compareTarget":comparison==="owner"?"compareOwner":comparison==="peer"?"comparePeer":chenPay?"chenPay":chenTarget?"chenTarget":chenRetrial?"chenRetrial":sunLiuTarget?"sunLiuTarget":sunLiuPay?"sunLiuPay":sunLiuGui?"sunLiuGui":supply!==undefined?"shenduan":first?.kind==="offer" && first.stage==="reply" && offer?.spend==="handSet"?"manJunReply":
         first?.kind==="xia"?(first.stage==="plan"?"xiaPlan":first.stage==="slash"?"xiaSlash":"xiaRecover"):
         first?.kind==="mouCao"?"mou-"+first.stage:
-        first?.kind==="zhen"?(first.stage==="choose"?"zhenChoose":"zhenShow"):
-        first?.kind==="chun"?(first.stage==="pay"?"chunPay":"chunSlash"):
         evidence==="closing"?"haoChoose":first?.kind==="handOrder"?"haoPay":
         first?.kind==="donate" && first.stage==="reveal"?"dengOffer":
         first?.kind==="donate" && first.stage==="exact" && first.giver!==first.owner?"dengGive":stage?stage:forced?(forced.stage==="reply"?"pangReply":forced.stage==="choose"?"pangPay":"pangAim"):
@@ -316,8 +308,8 @@ export function checkOpening(s: Frame) {
   requireRule(!s.pilot.blocked,"initial turn restriction");
   requireRule(!s.pilot.mouReady&&!s.pilot.mouMarks&&!s.pilot.mouTickets.length,"initial Mou Cao ledger");
   requireRule(!s.pilot.xiaMask&&!s.pilot.xiaHarm&&!s.pilot.xiaHits.length,"initial Xia ledger");
-  requireRule(!s.pilot.zhenExempt.length&&!s.pilot.zhenRemaining.length,"initial Zhen Ji ledger");
-  requireRule(s.pilot.chunLost===0&&s.pilot.chunCost===0&&!s.pilot.chunPicked.length&&!s.pilot.chunTargets.length,"initial Cao Chun ledger");
+  requireRule(!s.pilot.collection&&!s.pilot.collectionNotes&&
+    s.people.every(p=>p.heldExempt===undefined&&p.equipmentExits===undefined),"initial collection ledger");
   requireRule(!s.pilot.haoOrders.length&&!s.pilot.haoReceipts.length&&!s.pilot.haoPicked.length&&s.pilot.haoCost===0,"initial Hao Zhao ledger");
   checkFrame(s);
   requireRule(s.revision === 0 && s.prompt === 1 && s.actor === s.first && s.depth === 0 &&
@@ -333,15 +325,15 @@ function allowance(s:Frame) {
   const p=s.people[s.actor];
   const hp=Math.max(0,p?.hp??0)+(p && giftLimit(p.general)?p.cap:fieldLimit(p?.general,p?.fields.length??0))+(p?.general==="msgs-14393-classic"&&s.actor===s.owner?s.flags.filter(f=>f==="guansha/14393").length:0);
   const limit=listens(s.book,"@handLimit") ? statQuery(s.book,rulesView(s),"@handLimit",s.actor,hp) : hp;
-  return (p?.general==="msgs-12405-classic"&&s.actor===s.owner) || hasHandRules(s.book) || s.flags.some(f=>exceptionFlag(f) || restrictionFlag(f))?paymentSet(s,limit).allowance:limit;
+  return (p?.heldExempt?.length&&s.actor===s.owner) || hasHandRules(s.book) || s.flags.some(f=>exceptionFlag(f) || restrictionFlag(f))?paymentSet(s,limit).allowance:limit;
 }
 function paymentSet(s:Frame,limit:number){
   const family=["基本","锦囊","延时","装备"] as const;
   const hand=s.people[s.actor]?.hand??[];
-  const zhen=s.people[s.actor]?.general==="msgs-12405-classic"&&s.actor===s.owner;
+  const held=s.actor===s.owner?s.people[s.actor]?.heldExempt??[]:[];
   return discardPlan(s.book,rulesView(s),s.actor,hand,limit,
     id=>({name:catalog[id][0],family:family[catalog[id][1]]}),
-    i=>suitExempt(s.flags,s.actor,catalog[i][2]) || zhen && s.pilot.zhenExempt.includes(i),
+    i=>suitExempt(s.flags,s.actor,catalog[i][2]) || held.includes(i),
     i=>restricted(s.flags,s.turn,s.actor,catalog[i][1]));
 }
 export function checkFrame(s: Frame) {
@@ -940,8 +932,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
   }
   if(closingReceipt(next.pilot.tag))requireRule(!!closingWindow(next),"end-phase offer");
   requireRule(mouCaoMatches(before,next,c),"Mou Cao Cao marks, payment and damage tickets");
-  requireRule(zhenMatches(before,next,c),"Mou Zhen Ji reveal/exempt ledger");
-  requireRule(chunMatches(before,next,c),"classic Cao Chun ledger");
+  requireRule(collectionMatches(before,next,c),"ordered collection or discount ledger");
   requireRule(haoMatches(before,next,c),"classic Hao Zhao order ledger");
   requireRule(xiaMatches(before,next,c),"Mou Xiahou Yuan phase/damage ledger");
   requireRule(louMatches(before,next,c),"Lou Gui replacement, physical costs and one repeat ledger");
