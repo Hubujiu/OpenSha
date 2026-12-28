@@ -1,3 +1,4 @@
+import {jieDaiStep} from "./abilities/h2-jie-dai.ts";
 import {yangBorrow} from "./abilities/h2-yang-borrow.ts";
 import {compareStep} from "./abilities/h2-yang-compare.ts";
 import {finishChenReward} from "./abilities/chen-judge-ledger.ts";
@@ -223,6 +224,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "caoXiu": caoXiuStep(g,e); break;
     case "han": hanStep(g,e); break;
     case "sunLiu": sunLiuStep(g,e); break;
+    case "jieDai": jieDaiStep(g,e); break;
     case "chen": chenStep(g,e); break;
     case "yangBorrow": yangBorrow(g,e); break;
     case "privateCompare": compareStep(g,e); break;

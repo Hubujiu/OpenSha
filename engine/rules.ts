@@ -1,3 +1,4 @@
+import {jieDaiAllowed,jieDaiDistance} from "./abilities/h2-jie-dai.ts";
 import {canHannan} from "./abilities/h2-yang-compare.ts";
 import {canChen} from "./abilities/h4b-chen.ts";
 import {activeSunLiu} from "./abilities/h4c-sun-liu.ts";
@@ -158,6 +159,7 @@ export function distances(g:Game) {
     const wounded=lostB(g,from);if(wounded)d=Math.max(1,d-wounded);
     if(g.raid?.actor===from && g.turn.phase==="play")d=Math.max(1,d-(g.raid.reduction??0));
     const benxi=benxiCount(g,from);if(benxi)d=Math.max(1,d-benxi);
+    d=jieDaiDistance(g,g.players[from],d);
     if(!changed && !field)cache[index]=d;
     return d;
   };
@@ -562,7 +564,7 @@ export function legalActions(g: Game): Action[] {
     }
     list.push({ ...stamp, type: "pass" });
   }
-  return list;
+  return list.filter(a=>jieDaiAllowed(g,a));
 }
 
 function sameIds(a?:number[],b?:number[]) {

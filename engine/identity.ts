@@ -1,3 +1,4 @@
+import {jieDaiOpening} from "./abilities/h2-jie-dai.ts";
 import {openingVoices,deathVoices,resultVoices} from "./voice-origin.ts";
 import {dzDeath} from "./abilities/du-zhong.ts";
 import { returnSkill } from "./abilities/seizure.ts";
@@ -64,6 +65,7 @@ function deal(g: Game) {
     if(g.scenario.training && p.general?.name==="甘宁·神")updateVitals(g,p,"loseHp",3);
     draw(g, p, g.scenario.initialHand);
   }
+  jieDaiOpening(g);
   g.stack.push({ kind: "start", seat: g.first });
   if(g.scenario.training){
     openingWrits(g);

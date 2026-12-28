@@ -258,6 +258,10 @@ structure YangReceipt where
   equip : Bool
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 structure Pilot where
+  daiTurn : Nat := 0
+  daiPaid : Nat := 0
+  daiBan : List Nat := []
+  daiMenu : List Nat := []
   yangDamage : List YangDamage := []
   yangClosed : List Nat := []
   yangReceipt : List YangReceipt := []

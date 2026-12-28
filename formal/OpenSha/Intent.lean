@@ -294,7 +294,8 @@ def distance (s : Frame) (a t : Nat) (p q : Person) (paid : List Nat) : Int :=
     bit horse]
   let e := Ruleset.Signal.mk "@distance" a (some t) "" "" base.toNat none
   let d := Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length) (afterPayment s a p paid) e ⟨1,65535⟩ base
-  let wounded := if p.general == "msgs-3170-classic" then max 1 (d - max 0 ((p.cap : Int)-p.hp)) else d
+  let rode := if p.general == "msgs-1556-classic" then max 1 (d-1) else d
+  let wounded := if p.general == "msgs-3170-classic" then max 1 (rode - max 0 ((p.cap : Int)-p.hp)) else rode
   let actual := if a == s.owner && s.phase == 3 then max 1 (wounded - s.pilot.range) else wounded
   if benxiCount s a = 0 then actual else max 1 (actual - benxiCount s a)
 
@@ -456,14 +457,19 @@ def sunLiuUnblocked (s : Frame) (c : Command) : Bool :=
   !(c.kind == 2 || (c.kind == 6 && (s.borrowUse || [1,3,4].contains s.demand))) ||
     !c.costs.any (fun i => s.flags.contains ("jiyu/" ++ toString s.actor ++ "/" ++ toString (Deck.card i).suit))
 
+def jieDaiUnblocked (s : Frame) (c : Command) : Bool :=
+  match s.pilot.daiBan with
+  | [target,colour] => !(target == s.actor && !c.costs.isEmpty && c.costs.all (fun id => (Deck.card id).suit % 2 == colour))
+  | _ => true
+
 def cardOrSkill (s : Frame) (p : Person) (c : Command) : Bool :=
   match c.kind with
   | 1 => activate s p c.name
-  | 2 => sunLiuUnblocked s c && unblockedHand s p c && (permitted s p c && (!s.pilot.blocked || (c.targets.all (· == s.actor) &&
+  | 2 => jieDaiUnblocked s c && sunLiuUnblocked s c && unblockedHand s p c && (permitted s p c && (!s.pilot.blocked || (c.targets.all (· == s.actor) &&
       !["万箭齐发","南蛮入侵","桃园结义","五谷丰登"].contains (effective c)))) &&
       (policy s c && bounds s p c) && material s p c && decide (shape.code.eval (shapeArgs s p c) = 1) && targets s c
   | 3 => policy s c && recast s p c
-  | 6 => sunLiuUnblocked s c && unblockedHand s p c && (policy s c && (bounds s p c && (!(s.borrowUse || s.demand == 3 || s.demand == 4) || permitted s p c))) && material s p c &&
+  | 6 => jieDaiUnblocked s c && sunLiuUnblocked s c && unblockedHand s p c && (policy s c && (bounds s p c && (!(s.borrowUse || s.demand == 3 || s.demand == 4) || permitted s p c))) && material s p c &&
     decide (reply.code.eval [s.demand,tag (effective c),s.actor,s.patient] = 1)
   | _ => false
 
