@@ -97,8 +97,8 @@ def startingVitals (deal : Bool) (size : Nat) (p q : Person) : Health.Vitals :=
   else p.vitals
 
 def awakenedOK (p q : Person) :=
-  if p.awakened then q.awakened && q.general == "msgs-263-classic"
-  else !q.awakened || (q.general == "msgs-263-classic" && p.general == q.general &&
+  if p.awakened then q.awakened && p.general == q.general && ["msgs-263-classic","msgs-3120-classic"].contains q.general
+  else !q.awakened || (["msgs-263-classic","msgs-3120-classic"].contains q.general && p.general == q.general &&
     decide (3 ≤ p.fields.length) && q.changes.any (fun d => d.kind == 3 && d.amount == 1))
 
 def grantSun (p q : Person) : Bool :=
@@ -391,9 +391,32 @@ def sunWitness (s t : Frame) (c : Command) : Bool :=
         p.patients.any fun j => (s.people[j]?).any fun a => a.life == 0 && a.hp < (a.cap : Int)))
     | _, _ => false
 
+/-- Only 3120 has these attachment routes. Death cleanup remains the general inventory rule. -/
+def honorGate (s t : Frame) : Bool :=
+  s.people.zipIdx.all fun (p,i) =>
+    if p.general != "msgs-3120-classic" then true else
+    (t.people[i]?).any fun q =>
+      let pile := 43+i
+      let controlled := s.actor == i && s.owner == i && s.prompt == 2 && p.life == 0
+      let moved := fun id src dst => t.transfers.contains ⟨id,src,dst,false⟩
+      let gained := q.fields.filter fun id => !p.fields.contains id
+      let lost := p.fields.filter fun id => !q.fields.contains id
+      if !p.awakened && q.awakened then
+        controlled && s.phase == 0 && s.people.any (·.life == 2) && gained.length == lost.length &&
+        gained.all (fun id => p.hand.contains id && moved id (3+4*i) 2 && moved id 2 pile) &&
+        lost.all (fun id => moved id pile 2 && moved id 2 (3+4*i))
+      else if q.life == 2 || (gained.isEmpty && lost.isEmpty) then true
+      else controlled && s.phase == 3 && (match gained,lost with
+        | [id],[] => moved id 2 pile && s.people.zipIdx.any fun (a,j) =>
+            j != i && a.life == 0 && (moved id (3+4*j) 2 || moved id (4+4*j) 2)
+        | [],[id] => p.awakened && moved id pile 2 && moved id 2 1 &&
+            s.people.zipIdx.any fun (a,j) => a.life == 0 &&
+              (a.equipment.any (fun n => moved n (4+4*j) 1) || a.delays.any (fun n => moved n (5+4*j) 1))
+        | _,_ => false)
+
 def advances (s t : Frame) (c : Command) : Bool :=
   decide (advance.code.eval [s.revision,t.revision,s.turn,t.turn,s.phase,t.phase,s.owner,t.owner] = 1) &&
-  sunWitness s t c && (s.roles == t.roles) && (s.first == t.first) && usageMatches s t && scheduled s t && deckOrder s t &&
+  honorGate s t && sunWitness s t c && (s.roles == t.roles) && (s.first == t.first) && usageMatches s t && scheduled s t && deckOrder s t &&
   (s.people.zip t.people).zipIdx.all (fun (pair,i) => statusMatchesQian (inUse s c) (activeCards s t) pair.1 pair.2 (renFlip s c pair.1) (xiaFlip s c pair.1) (xiaRestore s c pair.1) (manFlip s c pair.1) (sunLiuFlip s c pair.1) (Chen.flip s t pair.1) (QianShixia.grant s t c i)) &&
   (s.people.zip t.people).all (fun pair => balanced (dealing s t) s.people.length pair.1 pair.2)
 
@@ -440,6 +463,7 @@ structure Transition (s : Frame) (e : Entry) : Prop where
   debited : Intent.debitOK s e.next e.action = true
   transfers : Inventory.Paid s e.next e.action
   clock : AdvanceOK s.revision e.next.revision s.turn e.next.turn s.phase e.next.phase s.owner e.next.owner
+  honor : honorGate s e.next = true
   sun : sunWitness s e.next e.action = true
   roles : s.roles = e.next.roles
   lord : s.first = e.next.first
@@ -465,8 +489,8 @@ theorem accepts_iff (s : Frame) (e : Entry) : accepts s e = true ↔ Transition 
   simp only [accepts, advances, Bool.and_eq_true, authorizes_iff, Selection.check_iff, Inventory.paid_iff,deckOrder_iff, decide_eq_true_eq, advance_iff,
     beq_iff_eq, Verdict.check_iff, Frame.check_iff, List.all_eq_true, and_assoc]
   constructor
-  · rintro ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩; exact ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩
-  · rintro ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩; exact ⟨a,p,q,f,b,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩
+  · rintro ⟨a,p,q,f,b,hg,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩; exact ⟨a,p,q,f,b,hg,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩
+  · rintro ⟨a,p,q,f,b,hg,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩; exact ⟨a,p,q,f,b,hg,sun,c,d,u,w,l,x,i,m,n,j,k,h,r,y,z⟩
 
 theorem no_phase_holes {s : Frame} {e : Entry} (ok : accepts s e)
     (same : s.turn = e.next.turn) :

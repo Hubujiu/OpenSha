@@ -149,6 +149,14 @@ instance : FromJson Transcript where
     let normalized ← normalizeQianWire normalized
     let normalized ← normalizeDaiWire normalized
     let initial : Frame ← fromJson? (← normalized.getObjVal? "initial")
+    -- The isolated Guan producer used the full Yang wire before Qian and
+    -- Jie Dai were installed. There was no intermediate Guan wire.
+    if initial.pool.any (fun pool => pool.contains "msgs-3120-classic") ||
+       initial.people.any (fun p => p.general == "msgs-3120-classic") then
+      let raw ← json.getObjVal? "initial"
+      if (← wireCount raw) != yangWireDefaults.length ||
+         ((← qianWireCount raw) == 0) != ((← daiWireCount raw) == 0) then
+        throw "invalid Guan wire scope"
     let moves : List Entry ← fromJson? (← normalized.getObjVal? "moves")
     return ⟨initial,moves⟩
 

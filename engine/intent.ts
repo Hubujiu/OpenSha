@@ -180,6 +180,8 @@ function activate(s: Frame, p: Person, name: string) {
   if(name==="msgs-2153-classic/sk-4658")return p.general==="msgs-2153-classic" && s.actor===s.owner && s.phase===3 && p.hand.length>0 && s.people.some(t=>t!==p && t.life===0 && t.hp>p.hp && t.hand.length>0);
   if(name===musterSkill.key)return p.general===commandHero && !s.pilot.spent && s.actor===s.owner &&
     s.people.some(t=>t.life===0 && t.equipment.length<5);
+  if(name==="msgs-3120-classic/sk-3123")return p.general==="msgs-3120-classic" && s.actor===s.owner && s.phase===3 && p.awakened && p.fields.length>0 &&
+    s.people.some(t=>t.life===0 && (t.equipment.length>0 || t.delays.length>0));
   if(name==="msgs-263-classic/sk-273")return p.general==="msgs-263-classic" && s.actor===s.owner && p.awakened && p.fields.length>0;
   if(name===qu.key)return p.general===sima && s.actor===s.owner && p.hp<p.cap &&
     p.cap-p.hp<=p.hand.length+p.equipment.length;

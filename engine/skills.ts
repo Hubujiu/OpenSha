@@ -1,3 +1,4 @@
+import {qingceMenu} from "./abilities/guan.ts";
 import {activateShixia} from "./abilities/h2-qian.ts";
 import {offerYangBorrow} from "./abilities/h2-yang-borrow.ts";
 import {activateHannan} from "./abilities/h2-yang-compare.ts";
@@ -236,6 +237,7 @@ export function selectSkill(g: Game, e: Extract<Effect, { kind: "selectSkill" }>
   if(name==="msgs-3664-classic/sk-3668"){activateHannan(g,g.players[actor]);return;}
   if(name==="msgs-12848-classic/sk-12853"){activateShixia(g,g.players[actor]);return;}
   if(name==="msgs-3300-classic/sk-3301"){startJun(g,actor);return;}
+  if(qingceMenu(g,actor,name))return;
   if(h4b2Menu(g,actor,name))return;
   if(h4Menu(g,actor,name))return;
   const p = g.players[actor];

@@ -141,6 +141,14 @@ function committedAddress(v:Pick<import("../engine/view.ts").Perspective,"player
     const {versionKey,skillId,sourceId}=event.origin;
     const p=v.players[event.actor];
     if(!p || p.concealed || p.general?.versionKey!==versionKey)return;
+    // Qingce can only be granted by this version's completed Hongju.
+    if(versionKey==="msgs-3120-classic" && skillId==="sk-3123"){
+      const grant=versionKey+"/sk-3122";
+      if(sourceId!=="sk-3122" || event.origin.branchId!=="base" || "kind" in event.origin ||
+        p.seat!==event.actor || p.partner || v.prompt?.kind==="draft" ||
+        !p.general.skills.includes(grant) || !p.spent?.includes(grant))return;
+      return {kind:"skill",versionKey,skillId,sourceId,branchId:"base"};
+    }
     const printed=sourceId==="printed" && p.general.skills.includes(versionKey+"/"+skillId);
     const granted=sourceId==="sk-265" && versionKey==="msgs-263-classic" && skillId==="sk-273" &&
       p.general.skills.includes(versionKey+"/"+sourceId) && p.spent?.includes(versionKey+"/"+sourceId);
