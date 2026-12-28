@@ -1,0 +1,134 @@
+{
+  "schema": "opensha/noname-native-choice-port-receipt/1",
+  "source": {
+    "repo": "libnoname/noname",
+    "commit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+    "tree": "295b698d6407be077fbb1d3b25c6d5237e4f1490",
+    "blobs": [
+      [
+        "apps/core/noname/library/element/content.ts",
+        "b8bbd780a0085f8d6a9ae54787bf9583e8633bc0"
+      ],
+      [
+        "apps/core/noname/library/element/control.js",
+        "580fedb51cf97455aa7d6954eb94094ca4feeb40"
+      ],
+      [
+        "apps/core/noname/library/element/button.js",
+        "0a670aaf422f68f89bc258fc837e16ae93146542"
+      ],
+      [
+        "apps/core/noname/ui/create/index.js",
+        "a3cf0648a0d8760e0874b1398051eba0222c0d51"
+      ],
+      [
+        "apps/core/noname/ui/click/index.js",
+        "add63cd56ed5e2cfdac0ad15ced73e30c7e1b2a0"
+      ],
+      [
+        "apps/core/noname/game/index.js",
+        "4104a4ef8ca604094676ee3479e897dfd142ff3c"
+      ]
+    ]
+  },
+  "candidate": "08fc4c9ed79fad3503d389a2cf3e53b34854161d",
+  "tree": "2cb24749dca8ab610051bc6d2972d7e7c71f190e",
+  "actualRun": 52213491722,
+  "actualJob": 161462633521,
+  "actual": {
+    "outcomes": [
+      {
+        "index": 0,
+        "control": "accept"
+      },
+      {
+        "index": 1,
+        "control": "cancel2"
+      }
+    ],
+    "characters": [
+      {
+        "forced": false,
+        "index": 0,
+        "bool": true,
+        "links": [
+          "fixture_general_A"
+        ]
+      },
+      {
+        "forced": false,
+        "index": null,
+        "bool": false,
+        "links": []
+      },
+      {
+        "forced": true,
+        "index": 1,
+        "bool": true,
+        "links": [
+          "fixture_general_C"
+        ]
+      }
+    ],
+    "rejected": [
+      "wrong-owner",
+      "invalid-index",
+      "unknown-field",
+      "foreign-match",
+      "expired-revision",
+      "disabled",
+      "duplicate",
+      "wrong-owner",
+      "invalid-index",
+      "unknown-field",
+      "foreign-match",
+      "expired-revision",
+      "disabled",
+      "duplicate",
+      "character-wrong-owner",
+      "character-illegal-index",
+      "character-duplicate",
+      "character-wrong-owner",
+      "character-illegal-index",
+      "character-duplicate",
+      "character-wrong-owner",
+      "character-illegal-index",
+      "character-forced-cancel",
+      "character-duplicate"
+    ],
+    "actualNativeDOMControl": true,
+    "actualPauseResume": true,
+    "syntheticShell": true,
+    "physicalMenus": "hold",
+    "fullApplicationBootstrap": false
+  },
+  "priorFailures": [
+    {
+      "run": 52212859437,
+      "job": 161460571650,
+      "reason": "missing synthetic character display configuration"
+    },
+    {
+      "run": 52213115429,
+      "job": 161461384464,
+      "reason": "actual native single character menu held"
+    },
+    {
+      "run": 52213318754,
+      "job": 161462062319,
+      "reason": "actual source default complexSelect true; native two selectable buttons"
+    }
+  ],
+  "holds": [
+    "full native identity selectButton function (including dual-character)",
+    "physical card and complex/multi/dynamic dialogs",
+    "role assignment outcomes",
+    "native checkpoint recovery and remote ownership",
+    "full application"
+  ],
+  "notes": [
+    "Actual code-only native local pause/chooser/check/Button/Control click dispatch on synthetic DOM and fixture character metadata; layout ui.update suppressed.",
+    "Dispatched is not result; native chooser returned actual result and completed fixture. Host authenticates viewer and authoritative match/revision/event identity outside adapter.",
+    "No complete App or role assignment. A failed post-click confirm holds, no retry or injected result."
+  ]
+}
