@@ -45,7 +45,7 @@ import { allowed,discardPlan,hasHandRules,aliasOf,permissions,inRange,rangeModif
 import { learned,has,suppressedArmor } from "./abilities/loadout.ts";
 import { afterPayment, statQuery, activeName, activeRules, distanceQuery, listens, snapshot } from "./ruleset/core.ts";
 import type { Card, Scenario, Seat, Slot } from "./cards.ts";
-import {prohibits,unboundedRange,viewAs} from "./atomic/queries.ts";
+import {prohibits,recruitment,unboundedRange,viewAs} from "./atomic/queries.ts";
 import { def } from "./zones.ts";
 import { rule } from "./vm.ts";
 import { attackBudget, contestActions, exhausted,gridDistance, isLord } from "./contest/events.ts";
@@ -304,11 +304,17 @@ export function canRespond(q: Prompt, card: Card): boolean {
   }
 }
 
+export function recruitRule(g:Game,request:Request) {
+  if("called" in request && request.called)return undefined;
+  const p=g.players[request.actor];
+  const need=request.kind==="evade"?"evade":request.kind==="lordAttack"?"playSlash":"slash";
+  return recruitment(p,isLord(g,p),need);
+}
+
 export function assistants(g: Game, request: Request) {
-  const p = g.players[request.actor];
-  const defend = request.kind === "evade";
-  if (!isLord(g,p) || !has(p, defend ? "护驾" : "激将") || ("called" in request && request.called)) return [];
-  return seatOrder(g, g.turn.seat).filter(i => i !== p.seat && shownGeneral(g.players[i])?.faction === (defend ? "魏" : "蜀"));
+  const rule=recruitRule(g,request);
+  if(!rule)return [];
+  return seatOrder(g,g.turn.seat).filter(i=>i!==request.actor && shownGeneral(g.players[i])?.faction===rule.value);
 }
 
 export function lordTargets(g: Game, p: Player): Seat[] {
@@ -427,8 +433,9 @@ function activeSkills(g: Game, p: Player) {
   if (g.scenario.training && ready("机捷") && g.drawPile.length+g.discardPile.length)out.push("机捷");
   if(g.scenario.training)activeTalents(g,p,out);
   out.push(...availableActions(g,p,"normal"),...availableActions(g,p,"equipment"));
-  if (isLord(g,p) && has(p, "激将") && lordTargets(g,p).length &&
-    assistants(g,{ kind: "lordAttack", actor: p.seat, target: p.seat }).length) out.push("激将");
+  const request={kind:"lordAttack" as const,actor:p.seat,target:p.seat};
+  const provider=recruitRule(g,request);
+  if(provider && lordTargets(g,p).length && assistants(g,request).length)out.push(provider.key);
   return out;
 }
 
@@ -549,7 +556,7 @@ export function legalActions(g: Game): Action[] {
     list.push(...responses(g, q));
     if(canDeclare(g,q))list.push({...stamp,type:"activate",name:"蛊惑"});
     if ((q.kind === "duel" || q.kind === "evade" || q.kind === "borrow") && assistants(g, q).length) {
-      list.push({ ...stamp, type: "activate", name: q.kind === "evade" ? "护驾" : "激将" });
+      list.push({ ...stamp, type: "activate", name: recruitRule(g,q)!.key });
     }
     list.push({ ...stamp, type: "pass" });
   }

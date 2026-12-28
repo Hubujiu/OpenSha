@@ -84,3 +84,30 @@ test("pure targeting, range, response and lord recovery use only the entitled su
   assert.equal(recoveryBonus(p,q,false),0);
   assert.equal(recoveryBonus(p,{...q,concealed:true},true),0);
 });
+
+test("only the named ruler and the current demand can recruit another live provider",async()=>{
+  const {recruitment,skipPhase}=await import("../engine/atomic/queries.ts");
+  const {validIntent}=await import("../engine/intent.ts");
+  const actor={life:0,general:"刘备",role:0},ally={life:0,general:"赵云",role:1};
+  const state={actor:0,owner:0,prompt:5,demand:2,callAllowed:true,people:[actor,ally],pilot:{},flags:[]};
+  const valid=edit=>validIntent({...state,...edit},{kind:1,name:"激将"});
+  assert(valid({}));
+  assert(valid({prompt:3,demand:0}));
+  assert(!valid({demand:1}));
+  assert(!valid({callAllowed:false}));
+  assert(!valid({people:[{...actor,role:2},ally]}));
+  assert(!valid({people:[actor,{...ally,life:2}]}));
+  assert(!valid({people:[actor,{...ally,general:"张辽"}]}));
+  assert(!valid({people:[actor]}));
+  assert(!valid({pilot:{silenced:[0]}}));
+  const help=bearer("护驾");
+  assert.equal(recruitment(help,true,"evade").value,"魏");
+  assert.equal(recruitment(help,true,"playSlash"),undefined);
+  assert.equal(recruitment(help,false,"evade"),undefined);
+  assert.equal(skipPhase(bearer("克己"),[],"discard").key,"克己");
+  assert.equal(skipPhase(bearer("克己"),["usedAttack"],"discard"),undefined);
+  assert.equal(skipPhase({...bearer("克己"),concealed:true},[],"discard"),undefined);
+  const recruit=skillQueries.find(row=>row.point==="recruit");
+  for(const fields of [{value:"hidden"},{when:{lord:["yes"]}},{when:{need:["counter"]}}])
+    assert.throws(()=>compileQueries([{...recruit,...fields}]),/Invalid skill DSL/);
+});

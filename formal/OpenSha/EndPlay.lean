@@ -292,6 +292,7 @@ theorem slash_blocks_keji {s t : Frame} {e : Entry} {xs : List Entry}
   apply Bool.eq_false_iff.mpr
   intro k
   have can := (keji_prompt later.safe k).2.1
-  simp [Frame.canSkip,recorded] at can
+  have blocked := Frame.used_cannot_skip (s:=t) (by simpa using recorded)
+  simp [blocked] at can
 
 end OpenSha.Kernel

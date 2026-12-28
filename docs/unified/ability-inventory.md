@@ -19,10 +19,10 @@ node --test tools/ability-inventory/index.test.mjs
 | 运行时/内容源文件 | 258 |
 | Effect kind | 160 |
 | Effect 结构形态（按 kind 分组后） | 328 |
-| 统一原子目录 | 30 |
+| 统一原子目录 | 32 |
 | 产品武将版本 | 79 |
 | 产品初始技能槽位 | 133 |
-| 已声明 DSL / 混合 / 原生技能 | 29 / 1 / 103 |
+| 已声明 DSL / 混合 / 原生技能 | 32 / 1 / 100 |
 | 训练武将 / 其中 probes | 93 / 60 |
 | probes 精确绑定键 | 126 |
 | 训练初始技能槽位 | 178 |
@@ -30,11 +30,11 @@ node --test tools/ability-inventory/index.test.mjs
 | 原生查询中的未分类候选值（不计为技能） | 21 |
 | 已知运行时技能键合计 | 278 |
 | 具备实际调度分支和类型化生产位置的 Effect | 160 |
-| 含已安装规则 / 返回值查询 / 已定位回调的技能键 | 32 / 58 / 5 |
+| 含已安装规则 / 返回值查询 / 已定位回调的技能键 | 35 / 58 / 5 |
 | 未定位类型化分派引用的 Effect | 0 |
-| 没有静态可达 Effect 构造的技能键 | 78 |
-| 含原生宿主调用证据的技能键 | 241 |
-| 含状态/容器修改候选的技能键 | 233 |
+| 没有静态可达 Effect 构造的技能键 | 80 |
+| 含原生宿主调用证据的技能键 | 240 |
+| 含状态/容器修改候选的技能键 | 231 |
 | 有未解析映射事项 / 未定位可执行入口 | 0 / 0 |
 
 技能槽位、精确绑定键、同名技能和武将版本是不同计数单位，不能相加。训练内容不是产品选将池。原生 has(p, e.name) 一类查询参数的联合类型可能同时含“发动”“补牌”等内部步骤名；这些值列为未分类候选，不冒充新增技能。
@@ -60,6 +60,8 @@ node --test tools/ability-inventory/index.test.mjs
 | target.range | unlimitedRange | 由解释器控制或纯查询实现 | Overrides the base distance check before explicit prohibitions. |
 | response.count | responseCount | 由解释器控制或纯查询实现 | Maximum of applicable counts, followed by equipment and temporary modifiers. |
 | health.bonus | recoveryBonus | 由解释器控制或纯查询实现 | Recovery bonus before the health cap, with no access to a concealed faction. |
+| response.recruit | recruit | 由解释器控制或纯查询实现 | Eligible ordered providers only. Their replies still require valid payment and the active window. |
+| turn.skipPhase | skipPhase | 由解释器控制或纯查询实现 | Permission to offer a phase skip. Overflow and the owner choice are checked separately. |
 | choice.confirm | confirmAction | 由解释器控制或纯查询实现 | Opening and cancellation are private. The command stream reconstructs confirmation. |
 | choice.cards | selectCards | 由解释器控制或纯查询实现 | The ordered subset is checked against the fresh eligible pool. |
 | choice.targets | selectTargets | 由解释器控制或纯查询实现 | A bound on distinct seats with a host-provided candidate relation. |
@@ -81,7 +83,7 @@ node --test tools/ability-inventory/index.test.mjs
 | 武将版本 | 技能键 | 实现声明 | Effect / 宿主调用 / 修改候选数 |
 | --- | --- | --- | ---: |
 | 曹操 (msgs-458-classic) | 奸雄 | legacy/native | 9 / 9 / 17 |
-| 曹操 (msgs-458-classic) | 护驾 | legacy/native | 2 / 4 / 1 |
+| 曹操 (msgs-458-classic) | 护驾 | dsl | 0 / 0 / 0 |
 | 司马懿 (msgs-1166-classic) | 反馈 | legacy/native | 7 / 9 / 17 |
 | 司马懿 (msgs-1166-classic) | 鬼才 | legacy/native | 4 / 14 / 6 |
 | 夏侯惇 (msgs-2017-classic) | 刚烈 | legacy/native | 12 / 12 / 20 |
@@ -92,7 +94,7 @@ node --test tools/ability-inventory/index.test.mjs
 | 甄姬 (msgs-2027-classic) | 倾国 | dsl | 0 / 0 / 0 |
 | 甄姬 (msgs-2027-classic) | 洛神 | legacy/native | 6 / 3 / 6 |
 | 刘备 (msgs-141-classic) | 仁德 | dsl | 3 / 0 / 0 |
-| 刘备 (msgs-141-classic) | 激将 | legacy/native | 5 / 8 / 3 |
+| 刘备 (msgs-141-classic) | 激将 | dsl | 4 / 1 / 1 |
 | 关羽 (msgs-228-classic) | 武圣 | dsl | 0 / 0 / 0 |
 | 张飞 (msgs-351-classic) | 咆哮 | dsl | 0 / 0 / 0 |
 | 诸葛亮 (msgs-359-classic) | 观星 | legacy/native | 6 / 16 / 12 |
@@ -105,7 +107,7 @@ node --test tools/ability-inventory/index.test.mjs
 | 孙权 (msgs-2122-classic) | 制衡 | dsl | 3 / 9 / 7 |
 | 孙权 (msgs-2122-classic) | 救援 | dsl | 0 / 0 / 0 |
 | 甘宁 (msgs-1016-classic) | 奇袭 | dsl | 2 / 2 / 5 |
-| 吕蒙 (msgs-1932-classic) | 克己 | legacy/native | 3 / 0 / 1 |
+| 吕蒙 (msgs-1932-classic) | 克己 | dsl | 0 / 0 / 0 |
 | 黄盖 (msgs-1536-classic) | 苦肉 | dsl | 2 / 0 / 0 |
 | 周瑜 (msgs-1416-classic) | 英姿 | dsl | 1 / 0 / 0 |
 | 周瑜 (msgs-1416-classic) | 反间 | dsl | 1 / 0 / 0 |
@@ -171,8 +173,8 @@ node --test tools/ability-inventory/index.test.mjs
 | 界张嶷 (msgs-13237-classic) | msgs-13237-classic/sk-13241 | legacy/native | 0 / 1 / 0 |
 | 裴秀 (msgs-4367-classic) | msgs-4367-classic/sk-4369 | legacy/native | 1 / 1 / 4 |
 | 裴秀 (msgs-4367-classic) | msgs-4367-classic/sk-4368 | legacy/native | 1 / 8 / 2 |
-| 王濬 (msgs-4743-classic) | msgs-4743-classic/sk-4744 | legacy/native | 3 / 29 / 5 |
-| 王濬 (msgs-4743-classic) | msgs-4743-classic/sk-4745 | legacy/native | 3 / 29 / 5 |
+| 王濬 (msgs-4743-classic) | msgs-4743-classic/sk-4744 | legacy/native | 3 / 30 / 5 |
+| 王濬 (msgs-4743-classic) | msgs-4743-classic/sk-4745 | legacy/native | 3 / 30 / 5 |
 | 马岱 (msgs-1541-classic) | msgs-1541-classic/sk-1539 | dsl | 0 / 0 / 0 |
 | 马岱 (msgs-1541-classic) | msgs-1541-classic/sk-1540 | legacy/native | 0 / 2 / 2 |
 | 吴懿 (msgs-3345-classic) | msgs-3345-classic/sk-3346 | legacy/native | 0 / 3 / 3 |
@@ -279,7 +281,7 @@ node --test tools/ability-inventory/index.test.mjs
 | endurance | engine/abilities/endurance.ts | 8 | 2 | engine/effects.ts#L102 |
 | evade | engine/model.ts | 5 | 1 | engine/effects.ts#L285 |
 | execution | engine/abilities/sentence.ts | 1 | 1 | engine/effects.ts#L116 |
-| extraTurn | engine/model.ts | 3 | 2 | engine/game.ts#L317 |
+| extraTurn | engine/model.ts | 3 | 2 | engine/game.ts#L318 |
 | flag | engine/model.ts | 5 | 1 | engine/effects.ts#L261 |
 | fleetCommit | engine/model.ts | 1 | 1 | engine/effects.ts#L256 |
 | forecast | engine/abilities/weather.ts | 1 | 1 | engine/effects.ts#L109 |
@@ -326,12 +328,12 @@ node --test tools/ability-inventory/index.test.mjs
 | miss | engine/model.ts | 2 | 2 | engine/effects.ts#L287 |
 | mission | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L154 |
 | mouCao | engine/abilities/h4b-mou-cao.ts | 14 | 3 | engine/effects.ts#L144 |
-| next | engine/model.ts | 1 | 2 | engine/game.ts#L301 |
+| next | engine/model.ts | 1 | 2 | engine/game.ts#L302 |
 | payment | engine/abilities/payment.ts | 1 | 1 | engine/effects.ts#L150 |
 | perform | engine/model.ts | 2 | 1 | engine/effects.ts#L199 |
-| phase | engine/model.ts | 7 | 2 | engine/game.ts#L294 |
-| phaseBody | engine/model.ts | 1 | 3 | engine/game.ts#L298 |
-| phaseHooks | engine/phase-hooks.ts | 1 | 1 | engine/game.ts#L299 |
+| phase | engine/model.ts | 7 | 2 | engine/game.ts#L295 |
+| phaseBody | engine/model.ts | 1 | 3 | engine/game.ts#L299 |
+| phaseHooks | engine/phase-hooks.ts | 1 | 1 | engine/game.ts#L300 |
 | pilot | engine/abilities/pilot-windows.ts | 2 | 2 | engine/effects.ts#L248 |
 | privateCompare | engine/abilities/h2-yang-compare.ts | 2 | 1 | engine/effects.ts#L244 |
 | programStep | engine/atomic/actions.ts | 1 | 1 | engine/effects.ts#L262 |
@@ -348,7 +350,7 @@ node --test tools/ability-inventory/index.test.mjs
 | request | engine/model.ts | 4 | 1 | engine/effects.ts#L159 |
 | rescue | engine/model.ts | 5 | 9 | engine/effects.ts#L300 |
 | resolveReply | engine/model.ts | 1 | 1 | engine/effects.ts#L156 |
-| resume | engine/model.ts | 9 | 2 | engine/game.ts#L300 |
+| resume | engine/model.ts | 9 | 2 | engine/game.ts#L301 |
 | retaliate | engine/model.ts | 1 | 1 | engine/effects.ts#L283 |
 | rong | engine/abilities/rong.ts | 1 | 1 | engine/effects.ts#L254 |
 | seizure | engine/abilities/seizure.ts | 5 | 4 | engine/effects.ts#L101 |
@@ -359,11 +361,11 @@ node --test tools/ability-inventory/index.test.mjs
 | silver | engine/model.ts | 2 | 1 | engine/effects.ts#L160 |
 | sima | engine/abilities/sima-pilot.ts | 2 | 1 | engine/effects.ts#L251 |
 | skill | engine/model.ts | 13 | 1 | engine/effects.ts#L227 |
-| skip | engine/model.ts | 6 | 1 | engine/game.ts#L295 |
+| skip | engine/model.ts | 6 | 1 | engine/game.ts#L296 |
 | slots | engine/abilities/slots.ts | 8 | 1 | engine/effects.ts#L127 |
 | stance | engine/abilities/vows.ts | 1 | 1 | engine/effects.ts#L134 |
 | stars | engine/model.ts | 3 | 1 | engine/effects.ts#L258 |
-| start | engine/model.ts | 5 | 1 | engine/game.ts#L293 |
+| start | engine/model.ts | 5 | 1 | engine/game.ts#L294 |
 | store | engine/model.ts | 1 | 1 | engine/effects.ts#L269 |
 | strategy | engine/abilities/strategy.ts | 10 | 2 | engine/effects.ts#L107 |
 | strings | engine/abilities/strings.ts | 10 | 1 | engine/effects.ts#L126 |
@@ -399,7 +401,7 @@ node --test tools/ability-inventory/index.test.mjs
 
 未定位分派引用：无。
 
-没有静态可达 Effect 构造的技能共 78 个，逐项列于 JSON。它们可能只有宿主调用、状态修改或查询规则，0 个 Effect 不自动判成缺失技能。
+没有静态可达 Effect 构造的技能共 80 个，逐项列于 JSON。它们可能只有宿主调用、状态修改或查询规则，0 个 Effect 不自动判成缺失技能。
 
 有未解析映射事项的技能：无。无未解析事项也只说明找到了本工具支持的静态证据，不代表技能语义已被完整识别。
 

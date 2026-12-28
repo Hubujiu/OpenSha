@@ -16,7 +16,10 @@ def book : List Clause := [
   ⟨100010,"msgs-561-classic","谦逊","prohibit",[⟨"face",["顺手牵羊","乐不思蜀"]⟩],"yes",""⟩,
   ⟨100011,"msgs-367-classic","奇才","unlimitedRange",[⟨"shape",["trick"]⟩],"yes",""⟩,
   ⟨100012,"msgs-2078-classic","无双","responseCount",[⟨"request",["evade","duel"]⟩],"2",""⟩,
-  ⟨100013,"msgs-2122-classic","救援","recoveryBonus",[⟨"lord",["yes"]⟩,⟨"other",["yes"]⟩,⟨"faction",["吴"]⟩],"1",""⟩]
+  ⟨100013,"msgs-2122-classic","救援","recoveryBonus",[⟨"lord",["yes"]⟩,⟨"other",["yes"]⟩,⟨"faction",["吴"]⟩],"1",""⟩,
+  ⟨100014,"msgs-458-classic","护驾","recruit",[⟨"lord",["yes"]⟩,⟨"need",["evade"]⟩],"魏",""⟩,
+  ⟨100015,"msgs-141-classic","激将","recruit",[⟨"lord",["yes"]⟩,⟨"need",["slash","playSlash"]⟩],"蜀",""⟩,
+  ⟨100016,"msgs-1932-classic","克己","skipPhase",[⟨"phase",["discard"]⟩,⟨"attacked",["no"]⟩],"yes",""⟩]
 
 theorem unique_id : (book.map Clause.id).Nodup := by decide
 

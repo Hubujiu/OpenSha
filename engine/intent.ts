@@ -1,5 +1,5 @@
 import {actionProgram} from "./atomic/actions.ts";
-import {materialFacts,prohibits,querySkills,unboundedRange} from "./atomic/queries.ts";
+import {recruitment,materialFacts,prohibits,querySkills,unboundedRange} from "./atomic/queries.ts";
 import {wuYi,benxiFlag} from "./abilities/h110-cohort-binding.ts";
 import {huang} from "./abilities/h207-binding.ts";
 import {guo,bique} from "./abilities/guo-binding.ts";
@@ -19,6 +19,7 @@ import { rule } from "./vm.ts";
 
 type Person = Frame["people"][number];
 const skills = new Map<string,readonly string[]>([...roster,...pilotRoster].map(h=>[h.name,h.skills]));
+const factions = new Map<string,string>([...roster,...pilotRoster].map(h=>[h.name,h.faction]));
 const genders = new Map<string,string>([...roster,...pilotRoster].map(h=>[h.name,h.gender]));
 const slots = new Map<string,string>(catalog.map(row=>[row[0],row[4]]));
 const tags = new Map<string,number>(catalog.map(row=>[row[0],row[6]]));
@@ -27,7 +28,7 @@ const familyByName=new Map<string,typeof families[number]>(catalog.map(row=>[row
 // Reconstruct from the validated public frame. Never trust the skill names
 // inside the extension journal as evidence of a grant.
 const locked=new Set<string>(compulsory);
-function visible(s:Frame,p:Person,i:number) {
+export function visible(s:Frame,p:Person,i:number) {
   let names=skills.get(p.general)??[];
   if(p.awakened || p.returned)for(const r of progressions)if(names.includes(r.source)){
     names=[...names.filter(k=>k!==r.revoke),r.grant];
@@ -164,9 +165,10 @@ function allows(s: Frame, c: Command, tag: number, a: number, t: number) {
 }
 
 function activate(s: Frame, p: Person, name: string) {
-  const lord = p.role === 0 && has(s,p,name) && s.callAllowed;
-  if (s.prompt === 5) return lord && (name === "护驾" && s.demand === 1 || name === "激将" && s.demand === 2);
-  if (name === "激将") return lord;
+  const need=s.prompt===3?"playSlash":s.demand===1?"evade":s.demand===2?"slash":null;
+  const ask=need && s.callAllowed && recruitment(visible(s,p,s.actor),p.role===0,need);
+  if(ask && ask.key===name)return s.people.some(t=>t!==p && t.life!==2 && factions.get(t.general)===ask.value);
+  if(s.prompt===5)return false;
   if(name==="msgs-1532-classic/sk-1550")return p.general==="msgs-1532-classic" && s.actor===s.owner && s.phase===3 &&
     !s.flags.includes("jiyu/stop") && s.people.some((t,i)=>t.life===0 && t.hand.length && !s.flags.includes("jiyu/target/"+i));
   if (s.flags.includes(name)) return false;

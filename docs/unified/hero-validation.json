@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "node": "v24.22.3",
-  "sourceSha256": "760631bb3f34d45e2e1c03aee80480bf2f80ec14dda4ee6e3a6b5b9a8c19b1a8",
+  "sourceSha256": "4517dbd8ea3678ff032627a6b57ca37f116fa05427859df0725590af612a0327",
   "sourceFiles": 260,
   "scope": "79 legacy five-seat selections; six original 4–8 seat factory/opening layouts; one exact registered 27-candidate native composition with both qualified owners selected",
   "doesNotEstablish": [
@@ -16,8 +16,8 @@
     "submittedMoves": 17571,
     "coldRestores": 158,
     "negativeControls": 719,
-    "executableDslSkills": 29,
-    "completeDslHeroes": 13,
+    "executableDslSkills": 32,
+    "completeDslHeroes": 15,
     "legacyLayoutOpenings": 30,
     "legacyLayoutColdRestores": 30,
     "compositionGames": 12,

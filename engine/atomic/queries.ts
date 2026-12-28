@@ -54,3 +54,11 @@ export function recoveryBonus(p:Player,source:Player,lord:boolean){
   const answers=querySkills(p,"recoveryBonus",{lord:lord?"yes":"no",other:p===source?"no":"yes",faction});
   return answers.reduce((n,row)=>n+Number(row.value),0);
 }
+
+export function skipPhase(owner:SkillOwner,flags:readonly string[],phase:"discard"){
+  const attacked=flags.includes("usedAttack")?"yes":"no";
+  return querySkills(owner,"skipPhase",{phase,attacked})[0];
+}
+export function recruitment(owner:SkillOwner,lord:boolean,need:"evade"|"slash"|"playSlash"){
+  return querySkills(owner,"recruit",{lord:lord?"yes":"no",need})[0];
+}

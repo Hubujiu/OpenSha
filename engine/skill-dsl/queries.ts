@@ -11,7 +11,8 @@ const domains={
   face:faces,shape:["attack","challenge","trick","other"],window:["rescue","other"],
   turn:["own","other"],hand:["empty","nonempty"],lord:["yes","no"],
   other:["yes","no"],faction:["魏","蜀","吴","群","hidden"],
-  request:["evade","duel"],
+  request:["evade","duel"],need:["evade","slash","playSlash"],
+  attacked:["yes","no"],phase:["discard"],
 } as const;
 export type FactName=keyof typeof domains;
 export type QueryFacts=Partial<{[K in FactName]:typeof domains[K][number]}>;
@@ -22,6 +23,7 @@ const fields={
   unlimitedRange:["face","shape"],
   responseCount:["request"],
   recoveryBonus:["lord","other","faction"],
+  recruit:["lord","need"],skipPhase:["phase","attacked"],
 } as const;
 export type QueryPoint=keyof typeof fields;
 export type QueryRow=Readonly<{
@@ -35,6 +37,7 @@ export type CompiledQuery=Readonly<Omit<QueryRow,"when"> & {
 export const queryCapabilities=freezeData({
   viewAs:"card.viewAs",prohibit:"target.prohibit",unlimitedRange:"target.range",
   responseCount:"response.count",recoveryBonus:"health.bonus",
+  recruit:"response.recruit",skipPhase:"turn.skipPhase",
 } as const);
 
 export function compileQueries(input:unknown):readonly CompiledQuery[] {
@@ -52,7 +55,7 @@ export function compileQueries(input:unknown):readonly CompiledQuery[] {
     if(!Object.hasOwn(fields,point))invalid("query point");
     const value=text(raw.value);
     const values=point==="viewAs"?faces:point==="responseCount"?["1","2","3","4"]:
-      point==="recoveryBonus"?["1","2","3","4"]:["yes"];
+      point==="recoveryBonus"?["1","2","3","4"]:point==="recruit"?["魏","蜀","吴","群"]:["yes"];
     if(!values.includes(value))invalid("query result");
     const conditions=Object.entries(object(raw.when)).map(([name,values])=>{
       const fact=name as FactName;
@@ -63,6 +66,8 @@ export function compileQueries(input:unknown):readonly CompiledQuery[] {
       return {fact,allowed};
     });
     if(point==="viewAs"&&!conditions.some(c=>c.fact==="zone"))invalid("material zone");
+    if(point==="recruit" && !conditions.some(c=>c.fact==="need"))invalid("response demand");
+    if(point==="skipPhase" && !conditions.some(c=>c.fact==="phase"))invalid("phase scope");
     const announce=Object.hasOwn(raw,"announce")?text(raw.announce,24):undefined;
     if(announce&&(point!=="viewAs"||!/^msgs-[0-9]+-[a-z0-9-]+\/sk-[0-9]+$/.test(key)))invalid("origin");
     return {id,versionKey,key,point,conditions,value,...(announce?{announce}:{})};

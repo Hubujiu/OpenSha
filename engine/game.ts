@@ -1,3 +1,4 @@
+import {skipPhase} from "./atomic/queries.ts";
 import {queueYuePilot} from "./abilities/h3-yue.ts";
 import {benxiFlag} from "./abilities/h110-cohort-binding.ts";
 import {guanPhase} from "./abilities/guan.ts";
@@ -161,10 +162,10 @@ function enter(g: Game, phase: Phase, checked = false) {
     return;
   }
   if(!checked && g.scenario.training && (beforePhase(g,p,phase) || phase==="play" && skipPlay(g,p)))return;
-  if (phase === "discard" && !checked && !g.turn.skipped.includes(phase) &&
-      rule("closePlay",p.hand.length,discardOptions(g,p).allowance,+(has(p,"克己") && !g.turn.flags.includes("usedAttack"))) === 2) {
-    g.prompt = { kind:"pick", actor, title:"克己", keji:true, options:[
-      { label: "跳过弃牌", priority: 2, steps: [{ kind: "logSkill", actor, name: "克己" }, { kind: "skip", phase }, { kind: "phase", phase, checked:true }] },
+  const skip=phase==="discard" && !checked && !g.turn.skipped.includes(phase) && skipPhase(p,g.turn.flags,phase);
+  if(skip && rule("closePlay",p.hand.length,discardOptions(g,p).allowance,1)===2){
+    g.prompt = { kind:"pick", actor, title:skip.key, keji:true, options:[
+      { label: "跳过弃牌", priority: 2, steps: [{ kind: "logSkill", actor, name: skip.key }, { kind: "skip", phase }, { kind: "phase", phase, checked:true }] },
       { label: "弃牌", steps: [{ kind: "phase", phase, checked: true }] },
     ] };
     return;

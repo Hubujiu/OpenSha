@@ -24,10 +24,10 @@ DSL-complete only when every initial skill has a complete DSL implementation.
 | --- | ---: |
 | Existing versions in the unified content catalog | 79 |
 | Initial hero-to-skill bindings | 133 |
-| Skills executed fully through the DSL | 29 |
+| Skills executed fully through the DSL | 32 |
 | Skills requiring both DSL and native code | 1 |
-| Remaining native skills | 103 |
-| Heroes with all initial skills completely in DSL | 13 |
+| Remaining native skills | 100 |
+| Heroes with all initial skills completely in DSL | 15 |
 
 The first ten DSL bindings are the seven classic base skills 咆哮、闭月、集智、连营、枭姬、英姿、马术
 and the individual 马术 bindings of 谋马超、马岱、SP庞德. The base seven have v2 content
@@ -35,10 +35,11 @@ sources; the other three retain their existing v1 modifier packs. Coverage is
 counted per initial version-to-skill binding. Other acquired or training-mode
 implementations do not increase this count.
 
-The v3 query book adds 12 bindings through 13 clauses. 武圣、龙胆、奇袭、国色、急救
+The v3 query book adds 15 bindings through 16 clauses. 武圣、龙胆、奇袭、国色、急救
 and both printed versions of 倾国 select physical materials. 空城、谦逊、奇才
 supply target and range rules. 无双 controls response counts and 救援 supplies
-a recovery bonus. The full initial sets of 张飞、关羽、赵云、甘宁、陆逊、黄月英、吕布
+a recovery bonus. 护驾、激将 select responders by demand, authority and
+faction. 克己 queries attack history at the discard boundary. The full initial sets of 张飞、关羽、赵云、甘宁、陆逊、黄月英、吕布、刘备、吕蒙
 now use compiled rules. A pure query cannot mutate the stack, inspect another
 seat's hand, or itself pay a cost.
 

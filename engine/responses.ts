@@ -18,7 +18,7 @@ import { dispatch } from "./triggers.ts";
 import { processCard } from "./movement.ts";
 import { useTimings } from "./model.ts";
 import type { Assist, Defense, Effect, Game, Reply, Request, Response, Use } from "./model.ts";
-import { canDeclare,assistants, seatOrder, has, item, responses } from "./rules.ts";
+import { canDeclare,assistants,recruitRule, seatOrder, has, item, responses } from "./rules.ts";
 import { isBlack } from "./cards.ts";
 import {recordAtlas} from "./abilities/msgs-4367.ts";
 import { commit } from "./use.ts";
@@ -45,7 +45,7 @@ export function assist(g: Game, q: Assist) {
   const { actor, request } = q;
   if (request.kind === "evade" && !q.checked && item(g, g.players[actor], "armor") === "八卦阵") {
     const checked = { ...q, checked: true };
-    pick(g, actor, "护驾 · 八卦阵", [
+    pick(g, actor, (recruitRule(g,request)?.key??"协助")+" · 八卦阵", [
       { label: "判定出闪", priority: 1, steps: [{ kind: "judgeStart", judge: { actor, reason: "八卦阵", assist: checked } }] },
       { label: "放弃判定", steps: [checked] },
     ]);

@@ -405,9 +405,35 @@ def targets (s : Frame) (c : Command) : Bool :=
     | _ => false
   else c.targets.all (allows s c k s.actor)
 
+def providers (s : Frame) (p : Person) :=
+  let need := if s.prompt == 3 then "playSlash" else
+    if s.demand == 1 then "evade" else if s.demand == 2 then "slash" else ""
+  queries s s.actor p "recruit" [("lord",if p.role == 0 then "yes" else "no"),("need",need)]
+
+def assists (s : Frame) (r : Query.Clause) (entry : Person × Nat) :=
+  entry.2 != s.actor && entry.1.life != 2 &&
+    (Roster.lookup entry.1.general).any (fun h => h.faction == r.value)
+
 def canAsk (s : Frame) (p : Person) (name : String) :=
-  p.role == 0 && has s s.actor p name && s.callAllowed &&
-  ((name == "护驾" && s.demand == 1) || (name == "激将" && s.demand == 2))
+  !name.startsWith "rule#" && s.callAllowed && ((providers s p).head?).any (fun r =>
+    r.key == name && s.people.zipIdx.any (assists s r))
+
+theorem recruit_has_helper {s : Frame} {p : Person} {name : String}
+    (ok : canAsk s p name = true) : ∃ r ∈ providers s p, r.key = name ∧
+      ∃ t ∈ s.people.zipIdx, t.2 ≠ s.actor ∧ t.1.life ≠ 2 ∧
+        ∃ h, Roster.lookup t.1.general = some h ∧ h.faction = r.value := by
+  unfold canAsk at ok
+  cases h : providers s p with
+  | nil => simp [h] at ok
+  | cons r rest =>
+    simp [h,assists,List.any_eq_true,and_assoc] at ok
+    obtain ⟨_,_,key,a,i,mem,other,alive,shown⟩ := ok
+    refine ⟨r,by simp,key,(a,i),mem,other,alive,?_⟩
+    cases g : Roster.lookup a.general with
+    | none => simp [g] at shown
+    | some hero =>
+      simp [g] at shown
+      exact ⟨hero,rfl,shown⟩
 
 def activatedName (id : Nat) := "rule#" ++ toString id
 
@@ -469,7 +495,7 @@ def canStart (s : Frame) (p : Person) (a : ActionProgram.Plan) :=
 
 def activate (s : Frame) (p : Person) (name : String) :=
   if s.prompt = 5 then canAsk s p name
-  else if name = "激将" then p.role == 0 && has s s.actor p name && s.callAllowed
+  else if canAsk s p name then true
   else if !name.startsWith "rule#" && name == "msgs-1532-classic/sk-1550" then
     p.general == "msgs-1532-classic" && s.actor == s.owner && s.phase == 3 && !s.flags.contains "jiyu/stop" &&
     s.people.zipIdx.any (fun (t,i) => t.life == 0 && !t.hand.isEmpty && !s.flags.contains ("jiyu/target/" ++ toString i))

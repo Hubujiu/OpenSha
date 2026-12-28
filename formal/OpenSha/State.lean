@@ -1,3 +1,4 @@
+import OpenSha.QueryBook
 import OpenSha.Ruleset.Contract
 import OpenSha.Ruleset.Observation
 import Lean.Data.Json
@@ -637,9 +638,29 @@ theorem validDemand_iff (s : Frame) : s.validDemand = true ↔ s.DemandOK := by
     simp [validDemand,DemandOK,reply,rescue]
 
 def owed (s : Frame) := (Rules.overflow.eval [s.activeHand.length,s.allowance]).toNat
+def skipFacts (s : Frame) : Query.Facts :=
+  [("phase","discard"),("attacked",if s.flags.contains "usedAttack" then "yes" else "no")]
+
 def canSkip (s : Frame) : Bool :=
-  (s.people[s.actor]?.map (fun p => Roster.has p.general "克己")).getD false &&
-    !s.flags.contains "usedAttack"
+  (s.people[s.actor]?).any fun p =>
+    let keys := Roster.publicSkills p.general (p.awakened || p.returned) (s.pilot.silenced.contains s.actor)
+    !(Query.run Query.book keys "skipPhase" s.skipFacts).isEmpty
+
+private theorem noUsedClause :
+    ∀ c ∈ Query.book, c.point = "skipPhase" →
+      c.conditions.all (Query.holds [("phase","discard"),("attacked","yes")]) = false := by decide
+
+theorem used_cannot_skip {s : Frame} (used : s.flags.contains "usedAttack" = true) : s.canSkip = false := by
+  have blocked (keys : List String) : Query.run Query.book keys "skipPhase" s.skipFacts = [] := by
+    apply List.eq_nil_iff_forall_not_mem.mpr
+    intro c h
+    obtain ⟨mem,ok⟩ := List.mem_filter.mp h
+    simp only [Query.eligible,Bool.and_eq_true,beq_iff_eq] at ok
+    have conditions := ok.2
+    rw [skipFacts,if_pos used,noUsedClause c mem ok.1.1] at conditions
+    contradiction
+  unfold canSkip
+  cases s.people[s.actor]? <;> simp [blocked]
 
 def contextOK (s : Frame) : Prop :=
   (if s.turn = 0 then s.round = 0 ∧ s.anchor = 0 ∧ s.extra = false ∧ s.extras = [] ∧ s.ticks = [] ∧ s.initialOrder = [] ∧ s.deaths = []

@@ -28,4 +28,10 @@ export const skillQueries=[
     when:{request:["evade","duel"]},value:"2"},
   {id:100013,versionKey:"msgs-2122-classic",key:"救援",point:"recoveryBonus",
     when:{lord:["yes"],other:["yes"],faction:["吴"]},value:"1"},
+  {id:100014,versionKey:"msgs-458-classic",key:"护驾",point:"recruit",
+    when:{lord:["yes"],need:["evade"]},value:"魏"},
+  {id:100015,versionKey:"msgs-141-classic",key:"激将",point:"recruit",
+    when:{lord:["yes"],need:["slash","playSlash"]},value:"蜀"},
+  {id:100016,versionKey:"msgs-1932-classic",key:"克己",point:"skipPhase",
+    when:{phase:["discard"],attacked:["no"]},value:"yes"},
 ] as const satisfies readonly QueryRow[];

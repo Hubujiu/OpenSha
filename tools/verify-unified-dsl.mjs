@@ -220,6 +220,9 @@ for(const lord of ["yes","no"])for(const other of ["yes","no"])
   for(const faction of ["魏","蜀","吴","群","hidden"])
     compareQuery(queryOwners,"recoveryBonus",{lord,other,faction});
 
+for(const lord of ["yes","no"])for(const need of ["slash","playSlash","evade"])
+  compareQuery(queryOwners,"recruit",{lord,need});
+for(const attacked of ["yes","no"])compareQuery(queryOwners,"skipPhase",{phase:"discard",attacked});
 const selections=[[],[0],[1],[2],[3],[0,0],[0,1],[1,0],[1,3],[0,1,2],[0,1,0]];
 for(const a of actionPrograms)for(const pool of [[],[0],[1,0],[0,1,2]])for(const available of [[],[0],[1,0],[2,1,0]])
   for(const cards of selections)for(const seats of selections){

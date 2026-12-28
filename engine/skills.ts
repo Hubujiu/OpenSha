@@ -45,7 +45,7 @@ import { deck, table, move, processCard, receive } from "./movement.ts";
 import { pip } from "./cards.ts";
 import type { CardId, Seat } from "./cards.ts";
 import type { Effect, Game, Option } from "./model.ts";
-import { assistants, canInstigate, seatOrder, has, lordTargets, publicName, shownGeneral } from "./rules.ts";
+import { assistants, recruitRule, seatOrder, has, lordTargets, publicName, shownGeneral } from "./rules.ts";
 import { zoneOptions } from "./use.ts";
 import { detach, emit, pick, randomIndex, remove, takeTop, trace } from "./zones.ts";
 
@@ -238,12 +238,12 @@ export function selectSkill(g: Game, e: Extract<Effect, { kind: "selectSkill" }>
   if(name===rongKey)return rongMenu(g,actor);
   if(name===grantKey)return grantMenu(g,e);
   if(p.general?.versionKey && fleetMenu(g,e))return;
-  if (name === "激将") {
+  if(recruitRule(g,{kind:"lordAttack",actor,target:actor})?.key===name){
     const choices: Option[] = lordTargets(g,p).map(target => {
       const request = { kind: "lordAttack" as const, actor, target };
       return { target, label: who(g, target), steps: [log(actor, name), { kind: "request", request, seats: assistants(g, request) }] };
     });
-    pick(g, actor, "激将 · 选择杀的目标", [...choices,decline]);
+    pick(g, actor, name+" · 选择杀的目标", [...choices,decline]);
     return;
   }
   throw Error("Unregistered active skill "+name);

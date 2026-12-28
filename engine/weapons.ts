@@ -2,7 +2,7 @@ import {prohibits} from "./atomic/queries.ts";
 import type { Attack, Effect, Game, Option } from "./model.ts";
 import { cost } from "./abilities/payment.ts";
 import { ask } from "./responses.ts";
-import { assistants, distance, has, item, attackRange, responses, publicName } from "./rules.ts";
+import { recruitRule, assistants, distance, has, item, attackRange, responses, publicName } from "./rules.ts";
 import { zoneOptions } from "./use.ts";
 import { def, pick } from "./zones.ts";
 
@@ -38,8 +38,9 @@ export function defend(g: Game, a: Attack, allowArmor: boolean) {
     const seats = assistants(g, request);
     if (seats.length) {
       const attack: Attack = { ...a, helpOffered:true };
-      pick(g, p.seat, "护驾", [
-        { label:"请求魏将出闪", priority:1, steps:[{ kind:"logSkill",actor:p.seat,name:"护驾" },
+      const {key,value}=recruitRule(g,request)!;
+      pick(g, p.seat, key, [
+        { label:"请求"+value+"将出闪", priority:1, steps:[{ kind:"logSkill",actor:p.seat,name:key },
           { kind:"request", request:{ ...request,attack },seats }] },
         { label:"自己响应", steps:[attack] },
       ]);

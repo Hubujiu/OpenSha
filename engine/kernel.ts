@@ -1,3 +1,5 @@
+import {skipPhase} from "./atomic/queries.ts";
+import {visible} from "./intent.ts";
 import {ruleIdentity} from "../content/identity-pool.ts";
 import {yueMatches} from "./abilities/h3-yue-check.ts";
 import {honorGate} from "./abilities/guan-check.ts";
@@ -248,8 +250,7 @@ function requireRule(ok: unknown, reason: string): asserts ok {
 }
 const heroes = new Map<string,number>([...roster,...pilotRoster].map(h=>[h.name,h.hp]));
 heroes.set("",0);
-const kejiOwners = new Set<string>(roster.filter(h=>h.skills.some(name=>name === "克己")).map(h=>h.name));
-const canSkip = (s:Frame) => kejiOwners.has(s.people[s.actor]?.general) && !s.flags.includes("usedAttack");
+const canSkip = (s:Frame) => !!s.people[s.actor] && !!skipPhase(visible(s,s.people[s.actor],s.actor),s.flags,"discard");
 export function checkOpening(s: Frame) {
   requireRule(!s.pilot.blocked,"initial turn restriction");
   requireRule(!s.pilot.mouReady&&!s.pilot.mouMarks&&!s.pilot.mouTickets.length,"initial Mou Cao ledger");
