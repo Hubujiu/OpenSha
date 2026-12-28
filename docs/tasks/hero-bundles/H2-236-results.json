@@ -1,0 +1,390 @@
+{
+  "versionKey": "msgs-236-classic",
+  "lord": {
+    "seed": 7,
+    "mode": "call",
+    "owner": 3,
+    "lord": true,
+    "steps": 233,
+    "result": "主忠",
+    "rejected": 571,
+    "checks": [
+      "cancel-激将",
+      "decline",
+      "cancel-仁德",
+      "recipient-lock",
+      "cancel-basic",
+      "attack-budget",
+      "range",
+      "converted-assist",
+      "火杀",
+      "雷杀"
+    ],
+    "bad": [
+      {
+        "branch": "use",
+        "rejectedAfter": 6
+      },
+      {
+        "branch": "give",
+        "rejectedAfter": 11
+      },
+      {
+        "branch": "wine",
+        "rejectedAfter": 16
+      },
+      {
+        "branch": "respond",
+        "rejectedAfter": 30
+      },
+      {
+        "branch": "slash",
+        "rejectedAfter": 71
+      },
+      {
+        "branch": "peach",
+        "rejectedAfter": 136
+      }
+    ],
+    "events": [
+      {
+        "at": 7,
+        "seq": 17,
+        "versionKey": "msgs-236-classic",
+        "skillId": "sk-3461",
+        "sourceId": "printed",
+        "branchId": "use"
+      },
+      {
+        "at": 12,
+        "seq": 19,
+        "versionKey": "msgs-236-classic",
+        "skillId": "sk-3460",
+        "sourceId": "printed",
+        "branchId": "give"
+      },
+      {
+        "at": 16,
+        "seq": 20,
+        "versionKey": "msgs-236-classic",
+        "skillId": "sk-3460",
+        "sourceId": "printed",
+        "branchId": "give"
+      },
+      {
+        "at": 17,
+        "seq": 22,
+        "versionKey": "msgs-236-classic",
+        "skillId": "sk-3460",
+        "sourceId": "printed",
+        "branchId": "wine"
+      },
+      {
+        "at": 21,
+        "seq": 23,
+        "versionKey": "msgs-236-classic",
+        "skillId": "sk-3460",
+        "sourceId": "printed",
+        "branchId": "give"
+      },
+      {
+        "at": 31,
+        "seq": 36,
+        "versionKey": "msgs-236-classic",
+        "skillId": "sk-3461",
+        "sourceId": "printed",
+        "branchId": "respond"
+      },
+      {
+        "at": 58,
+        "seq": 84,
+        "versionKey": "msgs-236-classic",
+        "skillId": "sk-3461",
+        "sourceId": "printed",
+        "branchId": "respond"
+      },
+      {
+        "at": 67,
+        "seq": 95,
+        "versionKey": "msgs-236-classic",
+        "skillId": "sk-3460",
+        "sourceId": "printed",
+        "branchId": "give"
+      },
+      {
+        "at": 71,
+        "seq": 96,
+        "versionKey": "msgs-236-classic",
+        "skillId": "sk-3460",
+        "sourceId": "printed",
+        "branchId": "give"
+      },
+      {
+        "at": 72,
+        "seq": 98,
+        "versionKey": "msgs-236-classic",
+        "skillId": "sk-3460",
+        "sourceId": "printed",
+        "branchId": "slash"
+      },
+      {
+        "at": 77,
+        "seq": 100,
+        "versionKey": "msgs-236-classic",
+        "skillId": "sk-3460",
+        "sourceId": "printed",
+        "branchId": "give"
+      },
+      {
+        "at": 96,
+        "seq": 144,
+        "versionKey": "msgs-236-classic",
+        "skillId": "sk-3461",
+        "sourceId": "printed",
+        "branchId": "use"
+      },
+      {
+        "at": 101,
+        "seq": 146,
+        "versionKey": "msgs-236-classic",
+        "skillId": "sk-3460",
+        "sourceId": "printed",
+        "branchId": "give"
+      },
+      {
+        "at": 105,
+        "seq": 147,
+        "versionKey": "msgs-236-classic",
+        "skillId": "sk-3460",
+        "sourceId": "printed",
+        "branchId": "give"
+      },
+      {
+        "at": 106,
+        "seq": 149,
+        "versionKey": "msgs-236-classic",
+        "skillId": "sk-3460",
+        "sourceId": "printed",
+        "branchId": "wine"
+      },
+      {
+        "at": 110,
+        "seq": 150,
+        "versionKey": "msgs-236-classic",
+        "skillId": "sk-3460",
+        "sourceId": "printed",
+        "branchId": "give"
+      },
+      {
+        "at": 132,
+        "seq": 194,
+        "versionKey": "msgs-236-classic",
+        "skillId": "sk-3460",
+        "sourceId": "printed",
+        "branchId": "give"
+      },
+      {
+        "at": 136,
+        "seq": 195,
+        "versionKey": "msgs-236-classic",
+        "skillId": "sk-3460",
+        "sourceId": "printed",
+        "branchId": "give"
+      },
+      {
+        "at": 137,
+        "seq": 197,
+        "versionKey": "msgs-236-classic",
+        "skillId": "sk-3460",
+        "sourceId": "printed",
+        "branchId": "peach"
+      },
+      {
+        "at": 141,
+        "seq": 199,
+        "versionKey": "msgs-236-classic",
+        "skillId": "sk-3460",
+        "sourceId": "printed",
+        "branchId": "give"
+      },
+      {
+        "at": 150,
+        "seq": 211,
+        "versionKey": "msgs-236-classic",
+        "skillId": "sk-3461",
+        "sourceId": "printed",
+        "branchId": "respond"
+      },
+      {
+        "at": 163,
+        "seq": 248,
+        "versionKey": "msgs-236-classic",
+        "skillId": "sk-3460",
+        "sourceId": "printed",
+        "branchId": "give"
+      },
+      {
+        "at": 166,
+        "seq": 251,
+        "versionKey": "msgs-236-classic",
+        "skillId": "sk-3461",
+        "sourceId": "printed",
+        "branchId": "use"
+      },
+      {
+        "at": 171,
+        "seq": 253,
+        "versionKey": "msgs-236-classic",
+        "skillId": "sk-3460",
+        "sourceId": "printed",
+        "branchId": "give"
+      },
+      {
+        "at": 172,
+        "seq": 255,
+        "versionKey": "msgs-236-classic",
+        "skillId": "sk-3460",
+        "sourceId": "printed",
+        "branchId": "wine"
+      },
+      {
+        "at": 197,
+        "seq": 312,
+        "versionKey": "msgs-236-classic",
+        "skillId": "sk-3461",
+        "sourceId": "printed",
+        "branchId": "use"
+      },
+      {
+        "at": 201,
+        "seq": 314,
+        "versionKey": "msgs-236-classic",
+        "skillId": "sk-3460",
+        "sourceId": "printed",
+        "branchId": "give"
+      },
+      {
+        "at": 205,
+        "seq": 315,
+        "versionKey": "msgs-236-classic",
+        "skillId": "sk-3460",
+        "sourceId": "printed",
+        "branchId": "give"
+      },
+      {
+        "at": 206,
+        "seq": 317,
+        "versionKey": "msgs-236-classic",
+        "skillId": "sk-3460",
+        "sourceId": "printed",
+        "branchId": "peach"
+      },
+      {
+        "at": 210,
+        "seq": 329,
+        "versionKey": "msgs-236-classic",
+        "skillId": "sk-3461",
+        "sourceId": "printed",
+        "branchId": "respond"
+      },
+      {
+        "at": 221,
+        "seq": 356,
+        "versionKey": "msgs-236-classic",
+        "skillId": "sk-3461",
+        "sourceId": "printed",
+        "branchId": "use"
+      },
+      {
+        "at": 225,
+        "seq": 358,
+        "versionKey": "msgs-236-classic",
+        "skillId": "sk-3460",
+        "sourceId": "printed",
+        "branchId": "give"
+      },
+      {
+        "at": 229,
+        "seq": 359,
+        "versionKey": "msgs-236-classic",
+        "skillId": "sk-3460",
+        "sourceId": "printed",
+        "branchId": "give"
+      },
+      {
+        "at": 230,
+        "seq": 361,
+        "versionKey": "msgs-236-classic",
+        "skillId": "sk-3460",
+        "sourceId": "printed",
+        "branchId": "peach"
+      }
+    ],
+    "traceSha256": "2b99807a4f0ea20713939ec52c8769d1fca614129bdfab739a5e152ab0416095",
+    "saveSha256": "79e2dbdcc51f8424850bd3fa7168e68eeb77405224d5097deb86ffb6b1036afa"
+  },
+  "other": {
+    "seed": 1,
+    "mode": "杀",
+    "owner": 0,
+    "lord": false,
+    "steps": 68,
+    "result": "主忠",
+    "rejected": 156,
+    "checks": [
+      "non-lord",
+      "cancel-仁德",
+      "recipient-lock",
+      "cancel-basic",
+      "火杀",
+      "雷杀",
+      "range"
+    ],
+    "bad": [
+      {
+        "branch": "give",
+        "rejectedAfter": 12
+      },
+      {
+        "branch": "slash",
+        "rejectedAfter": 17
+      }
+    ],
+    "events": [
+      {
+        "at": 13,
+        "seq": 29,
+        "versionKey": "msgs-236-classic",
+        "skillId": "sk-3460",
+        "sourceId": "printed",
+        "branchId": "give"
+      },
+      {
+        "at": 17,
+        "seq": 30,
+        "versionKey": "msgs-236-classic",
+        "skillId": "sk-3460",
+        "sourceId": "printed",
+        "branchId": "give"
+      },
+      {
+        "at": 18,
+        "seq": 32,
+        "versionKey": "msgs-236-classic",
+        "skillId": "sk-3460",
+        "sourceId": "printed",
+        "branchId": "slash"
+      },
+      {
+        "at": 23,
+        "seq": 34,
+        "versionKey": "msgs-236-classic",
+        "skillId": "sk-3460",
+        "sourceId": "printed",
+        "branchId": "give"
+      }
+    ],
+    "traceSha256": "b140ce51aebfd21ae6024056a8a84ca2d87ed8785911cdb8187788372183c025",
+    "saveSha256": "806862489fc7ebc345775f87211af373fefd26a23dac5c3ca1cac02e1320bf70"
+  }
+}
