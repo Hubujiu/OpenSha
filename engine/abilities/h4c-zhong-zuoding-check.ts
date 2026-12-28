@@ -160,7 +160,7 @@ export function zuodingHold(s:Frame,t:Frame,c:Command):ZuodingScopeHold{
    if(eff===0&&use.name!==""&&!sourceForm(s,use))return 7;
  }
  if(t.phase===3&&(s.phase!==3||s.turn!==t.turn)&&p.zhongDamage.length&&!deadZuodingQuiescent(s,t))return 1;
- if(p.zhongChecked.some(w=>w.token!==c.stamp&&!delayedZuodingOK(s,t,c,w)))return 2;
+ if(p.zhongChecked.some(w=>w.token!==c.stamp&&!delayedZuodingOK(s,t,c,w))){if(c.stamp===32)console.error("LORD_HOLD2_FRAME "+JSON.stringify({c,s:{turn:s.turn,phase:s.phase,actor:s.actor,owner:s.owner,prompt:s.prompt,zhong:s.pilot.zhongSources,offer:s.pilot.zhongOffer,people:s.people.map(q=>({general:q.general,hand:q.hand,equipment:q.equipment,life:q.life})),journal:s.journal,resolving:s.resolving},t:{turn:t.turn,phase:t.phase,actor:t.actor,prompt:t.prompt,checked:p.zhongChecked,consumed:p.zhongConsumed,queue:p.zhongQueued,damage:p.zhongDamage,transfers:t.transfers,ticks:t.ticks,journal:t.journal,bladeEvents:p.bladeEvents,lordEvents:p.lordEvents,resolving:t.resolving}}));return 2;}
  if(p.zhongChecked.some(w=>w.damageCount>0||w.vitals.some(n=>n>0)))return 3;
  if(p.zhongQueued.length&&!sourceForm(s,use)&&!lordSourceRequired(s,c))return 4;
  if(p.zhongConsumed.length>p.zhongChecked.length)return 5;

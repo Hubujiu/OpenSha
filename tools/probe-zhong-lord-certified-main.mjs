@@ -59,7 +59,7 @@ for(const lane of ["lord-delegated"]){
       else a=chooseBotAction(plain);
     }else a=chooseBotAction(plain);
     const action=command(a),before=project(g);
-    try{m=submit(m,a);checkState(m.state);}catch(e){stat.errors.push({seed,rev:g.revision,action,error:String(e)});console.log("DELEGATED_SOURCE_ERROR "+JSON.stringify(stat.errors.at(-1)));break;}
+    try{m=submit(m,a);checkState(m.state);}catch(e){stat.errors.push({seed,rev:g.revision,action,prompt:q,selected:a,events:g.events.slice(-18),phase:g.turn.phase,turn:g.turn.number,error:String(e)});console.log("DELEGATED_SOURCE_ERROR "+JSON.stringify(stat.errors.at(-1)));break;}
     steps++;const projected=project(m.state);assert.equal(zuodingHold(before,projected,action),0);assert.ok(lordLedger(before,projected,action)&&zuodingLedger(before,projected,action));trace.moves.push({action,next:projected});if(!directPair&&projected.pilot.zhongQueued.some(z=>z.form==="printed"))directPair={before,entry:{action,next:projected}};
     const intervals=menuDecline?[["menuDecline",5,["activate","menu-decline"]]]:seed===6?[["nonspade",5,["activate","choose","nonspade"]]]:[["spade",5,["activate","choose","spade","reward"]],["reject",44,["activate","choose","pass-more","pass-last"]],["nextPayer",70,["activate","choose","pass-more","spade","reward"]]];
     for(const [key,start,stages] of intervals)if(g.revision>=start&&g.revision<start+stages.length){
