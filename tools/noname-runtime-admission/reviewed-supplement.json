@@ -1,0 +1,195 @@
+{
+  "schema": "opensha-source-runtime-reviewed-supplement/1",
+  "source": {
+    "commit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+    "tree": "295b698d6407be077fbb1d3b25c6d5237e4f1490"
+  },
+  "baseManifestSha256": "5bd3b95611b6d800e8377f778060e58e0cf7362ddeb0fb65b965524c024dd779",
+  "rows": [
+    {
+      "kind": "identity-pregame-hold",
+      "source": {
+        "commit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+        "tree": "295b698d6407be077fbb1d3b25c6d5237e4f1490"
+      },
+      "candidate": {
+        "head": "6856fa258b8ddf38881d5027f2fdf0ae580bbfd7",
+        "tree": "40138fa8dba1a412831a2ded5dc5d657aea1941b",
+        "checkout": "6856fa258b8ddf38881d5027f2fdf0ae580bbfd7",
+        "checkoutTree": "40138fa8dba1a412831a2ded5dc5d657aea1941b"
+      },
+      "ci": {
+        "id": 52210255426,
+        "job": 161452261821,
+        "conclusion": "failure"
+      },
+      "evidence": {
+        "exitCode": 2,
+        "mode": "identity",
+        "seats": 2,
+        "seed": 20261228,
+        "booted": true,
+        "started": false,
+        "over": false,
+        "terminalResult": null,
+        "active": "gameDraw",
+        "phase": 0,
+        "historyCount": 6,
+        "actualUseCard": false,
+        "historyTruncated": false,
+        "hold": "native mulligan human choice not handled"
+      }
+    },
+    {
+      "kind": "identity-observed-full-history-pair",
+      "source": {
+        "commit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+        "tree": "295b698d6407be077fbb1d3b25c6d5237e4f1490"
+      },
+      "candidate": {
+        "head": "6903350e62261ccc409a343a518472b806b08c80",
+        "tree": "3b4dc17ad858e7aca37a48dc18f5cfc3c4a215ef",
+        "checkout": "6903350e62261ccc409a343a518472b806b08c80",
+        "checkoutTree": "3b4dc17ad858e7aca37a48dc18f5cfc3c4a215ef"
+      },
+      "ci": {
+        "id": 52210827814,
+        "job": 161454090738,
+        "conclusion": "failure"
+      },
+      "evidence": {
+        "exitCode": 3,
+        "receipt": {
+          "ref": "4a36656f2c8e20ab8089c3745cfadfed07cbe925",
+          "path": "docs/tasks/noname/Native-Identity-Two-Seat-Actual-Observation.json",
+          "blob": "11df20e8091cea1746565d57e75b998a451c31b7",
+          "sha256": "17b31432f4d6ff95378df896a93bc2e0043358013715d5bfdf44b8f847b5ae43"
+        },
+        "mode": "identity/normal",
+        "seats": 2,
+        "seed": 20261228,
+        "terminalFlags": 2,
+        "nativeLocalOnover": [
+          false,
+          false
+        ],
+        "observedHistory": [
+          341,
+          341
+        ],
+        "historyDigest": "460fc3481835fd5873e8be81c757304f6057157ff88b125824d933120a6a5574",
+        "switchDigest": "09353c259e472046337cb81c7565e8e3659f679aef18dd3f3527eec989eea450",
+        "unknownResultShapes": 14,
+        "unmappedSwitchReferences": 2,
+        "rngCount": [
+          782,
+          782
+        ],
+        "rngFinalState": [
+          876373626,
+          876373626
+        ],
+        "firstRngContextDifference": {
+          "ordinal": 680,
+          "first": [
+            250888628,
+            "phase",
+            "1"
+          ],
+          "second": [
+            250888628,
+            "gain",
+            "1"
+          ]
+        },
+        "strictTraceDigests": [
+          "e5ab39e29db537c2d5704efc958ad6785a13dde915fc98743adb5e19b0a55d18",
+          "5c1a0689e3ac51769d7e5863ac0008b574454e53718bf11a903042a28337ec12"
+        ],
+        "canonicalByteEquivalent": false,
+        "observedBusinessProjectionEquivalent": true,
+        "normalizedCheckpointCount": 4,
+        "clockReplay": false,
+        "physicalConservationProven": false
+      }
+    },
+    {
+      "kind": "browser-scheduler-replay-boundary",
+      "source": {
+        "commit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+        "tree": "295b698d6407be077fbb1d3b25c6d5237e4f1490"
+      },
+      "candidate": {
+        "head": "02b2ef46ee357ff515dd7e9cf93dd6b050dba141",
+        "tree": "89feab43a5e9cf58f4d43df2795bd37f9ed0c5d8",
+        "checkout": "8712639ad7d53f68d11fc1026250bf196dadca98",
+        "checkoutTree": "89feab43a5e9cf58f4d43df2795bd37f9ed0c5d8"
+      },
+      "ci": {
+        "id": 52210539232,
+        "job": 161453177432,
+        "conclusion": "success"
+      },
+      "evidence": {
+        "receiptSchema": "opensha-noname-browser-replay/1",
+        "receiptDigest": "bd8f2953f027bd85ed84e508f019901d0418c0d6da51427d22131ab95b6c65d2",
+        "sourceBlobs": 121,
+        "baselineBlob": "3cda2bb35700626168b880ec3d901cf4009c524a",
+        "baselineScenarios": 3,
+        "dynamicScenarios": 1,
+        "nativeHistories": [
+          19,
+          13,
+          19,
+          19
+        ],
+        "entries": 186,
+        "eventChanges": 136,
+        "skillCommits": 25,
+        "choices": 4,
+        "costs": 7,
+        "random": 2,
+        "clock": 1,
+        "schedule": 1,
+        "fire": 1,
+        "negativeControls": 6,
+        "fullMatchAccepted": false
+      }
+    },
+    {
+      "kind": "external-source-temporal-gate",
+      "source": {
+        "commit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+        "tree": "295b698d6407be077fbb1d3b25c6d5237e4f1490"
+      },
+      "candidate": {
+        "head": "7d64297b16fda8022c6af14fd6f0c4fc55f60aa8",
+        "tree": "9d368a1f81b74f52b4d0a1472a41d6189eca36fe",
+        "checkout": "7d64297b16fda8022c6af14fd6f0c4fc55f60aa8",
+        "checkoutTree": "9d368a1f81b74f52b4d0a1472a41d6189eca36fe"
+      },
+      "ci": {
+        "id": 52210344074,
+        "job": 161452550938,
+        "conclusion": "success"
+      },
+      "evidence": {
+        "artifactId": 18014868740,
+        "artifactSha256": "50b9c3372964f8f4c7a7437e3a476cd3c9472696b8b38454a37db7302a7554b3",
+        "sourceTraceBlob": "b3ab8cb3a0e383d482f2fb50dad3874f6045e2bf",
+        "nativeFixtures": 3,
+        "events": 51,
+        "switches": 99,
+        "sourceActions": 19,
+        "controls": 3,
+        "acceptedCostBeforeContent": 4,
+        "declinedWithoutContent": 1,
+        "mutationsRejected": 23,
+        "newNegativeCases": 7,
+        "globalHolds": 6,
+        "verdict": "hold",
+        "productionEligible": false
+      }
+    }
+  ]
+}
