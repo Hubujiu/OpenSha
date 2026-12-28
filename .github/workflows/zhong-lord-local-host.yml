@@ -1,0 +1,33 @@
+name: Zhong original actual Lord request and payer menu chronology
+on:
+  push:
+    branches: ['dot/zhong-lord-local-host-ci']
+    paths: ['.github/workflows/zhong-lord-local-host.yml']
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: c16fcf1ccfa734e544d62e8f4d9a60e865d27a1f
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Exact original two actual legal policies and full request chronology
+        run: |
+          test "$(git rev-parse HEAD)" = "c16fcf1ccfa734e544d62e8f4d9a60e865d27a1f"
+          node --experimental-strip-types tools/probe-zhong-lord-request-prefix-real.mjs /tmp/lord-local-wire.json
+          git diff --exit-code HEAD
