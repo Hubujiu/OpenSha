@@ -1,0 +1,168 @@
+{
+  "owner": "H3",
+  "base": "bc3a2d1938bd60732e8d14a5e502a50cd9ffb1a5",
+  "unit_key": "msgs-2224",
+  "claim": "d29fca4a797c5a1fa7571b36",
+  "taskId": "d5a3b5cc837e2f782b04634d8c413754172f9515f44b23c6ade699cdddb731f6",
+  "batch": "C21",
+  "versionKey": "msgs-2224-classic",
+  "version": "经典",
+  "name": "乐进",
+  "sex": "男",
+  "faction": "魏",
+  "hp": 4,
+  "maxHp": 4,
+  "source": "https://wiki.biligame.com/msgs/乐进",
+  "revision": 41444,
+  "modesOnPage": [
+    "身份",
+    "国战",
+    "欢乐"
+  ],
+  "scope": "仅经典五人身份试点。欢乐暂缓，排位缺当前资格证据，未开放。",
+  "deferred": [
+    {
+      "versionKey": "msgs-2224-guozhan",
+      "state": "deferred",
+      "includedInAcceptance": false
+    }
+  ],
+  "skills": [
+    {
+      "skillId": "sk-2227",
+      "title": "骁果",
+      "revision": 33209,
+      "source": "https://wiki.biligame.com/msgs/骁果",
+      "derived": false,
+      "role": "printed",
+      "branches": [
+        "equip",
+        "damage"
+      ]
+    }
+  ],
+  "rules": "其他存活角色的结束阶段，乐进可放弃，或弃一张手中基本牌。支付后轮到该角色决定是否弃一张手中或装备区的装备牌。弃装备则乐进摸一张，否则由乐进对其造成一点普通伤害。无可弃装备时直接进入伤害结算。",
+  "history": "乐进字文谦，出身阳平卫国。早年在曹操帐下办事，奉命回乡招兵，带回了千余人。后来攻打南皮，他又走在队伍最前，从东门突入袁谭军中。",
+  "historySource": "三国志·魏书卷十七·乐进传",
+  "historyUrl": "https://zh.wikisource.org/zh-hant/三國志/卷17",
+  "art": {
+    "author": "巴萨小马",
+    "source": "https://wiki.biligame.com/msgs/文件:乐进-经典形象.jpg",
+    "revision": 3838,
+    "sha256": "82cfed3da60497cf013b1382ae2cef240c90527def4c81d23454853c4b7f1dd0",
+    "status": "只核来源及流式摘要，与 841fb45 交接一致。改编和分发权待核，未转绘、分层、制作卡位或视觉验收。"
+  },
+  "author": "OpenSha H3 / Codex 原创简介和台本，逐字字幕同台本。",
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-2224-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "文谦领命，先去探路。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开登场"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2224-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "equip",
+        "skillId": "sk-2227"
+      },
+      "subtitle": "卸了甲？把缺口让给我！",
+      "take": 1,
+      "approved": false,
+      "trigger": "目标确认弃一张装备牌，乐进摸一张"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2224-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "damage",
+        "skillId": "sk-2227"
+      },
+      "subtitle": "还要硬守？接这一击！",
+      "take": 1,
+      "approved": false,
+      "trigger": "目标选择受伤或无法支付装备"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2224-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "把我的旗……交给后队。",
+      "take": 1,
+      "approved": false,
+      "trigger": "确认阵亡"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2224-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "南门已开，领乡亲们进城。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开胜方"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2224-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "把伤兵带上，我守渡口。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开负方"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2224-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "今晚两营，都得留人守夜。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开平局"
+    }
+  ],
+  "recording": "无获授权声线或录音，未录制。技能公开事件仅在分支确定后发出，其他生命周期台本仅备稿。拒绝、取消、隐私信息和恢复历史不触发。",
+  "approved": false,
+  "source_verified": "待复核",
+  "profile_accepted": "待复核",
+  "portrait_accepted": "待核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待核",
+  "skills_tested": "待复核",
+  "integrated": "制作中",
+  "independent_review": "待复核",
+  "integration": false,
+  "module": "engine/abilities/msgs-2224.ts",
+  "test": "tests/msgs-2224.test.ts",
+  "lean": "formal/OpenSha/Msgs2224.lean",
+  "acceptance_record": "../acceptance/msgs-2224-classic.json",
+  "moduleCommit": "454bea573e72a5ab5bd6e088ba110a643162ec24",
+  "candidateCommit": "f4bcc76eb622667459e68a1b9e9be4009a3a19b3",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "contract": "634c43e49c350b9ecdf7269f035062ff92aa7f46",
+  "blockers": [
+    "独立身份试点默认关闭，尚未正式接入，当前赛季排位资格不明。",
+    "无立绘改编和分发权、无授权录音或真实语音播放验收。",
+    "待独立签收，国战版仅保留认领，不计入验收。"
+  ]
+}
