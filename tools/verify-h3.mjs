@@ -47,6 +47,7 @@ for(const [version,mode,decide,seeds,branches] of [
     assert.deepEqual(restore(mode,encode(m)).state,m.state);
     assert.equal(encode(load(encode(m))),encode(m));
     console.log(version,seed,m.state.revision,[...seen],count);
+    if(mode===simaMode)checkOrderedChoices(trace);
     const bad=structuredClone(trace);
     if(mode===caiMode){
       assert.equal(bad.moves[caiChoice].action.kind,0);
@@ -65,4 +66,26 @@ for(const [version,mode,decide,seeds,branches] of [
   }
   assert.deepEqual(seen,new Set(branches));
   reportPilot(mode,traces);
+}
+
+
+// Alter a legal command and keep the original ledger and menus. Test both
+// incoming and outgoing sides of the exchange and every selection stage.
+function checkOrderedChoices(trace){
+  for(const [revision,stage] of [[36,"offer"],[37,"return"],[38,"return"],[58,"select"],[59,"select"],[60,"select"]]){
+    const s=trace.moves[revision-1].next;
+    assert.equal(s.pilot.group.stage,stage);
+    assert(s.count>1);
+    const altered=structuredClone({initial:trace.initial,moves:trace.moves.slice(0,revision+1)});
+    const cmd=altered.moves[revision].action;
+    assert.equal(cmd.kind,0);
+    cmd.choice=(cmd.choice+1)%s.count;
+    const path=".nsh/verify/ordered-choice-"+revision+".ndjson";
+    writeFileSync(path,JSON.stringify(altered)+"\n");
+    const r=spawnSync("formal/.lake/build/bin/rules"+(process.platform==="win32"?".exe":""),["prefix",path],{encoding:"utf8"});
+    if(r.error)throw r.error;
+    assert.equal(r.status,1,r.stderr);
+    assert.match(r.stderr,/invalid ordered selection, rank history or repayment/);
+  }
+  console.log("Rejected six in-range exchanges, card payments and seat changes.");
 }

@@ -1,3 +1,5 @@
+import {setPrograms} from "../engine/skill-dsl/installed.ts";
+import {rankFor,rankRelation,searchNumber,selectedOrder,setMenu} from "../engine/skill-dsl/set-book.ts";
 import {transferPrograms} from "../engine/skill-dsl/installed.ts";
 import {allocations,allocationMoves} from "../engine/skill-dsl/transfer-book.ts";
 import {targetRadius} from "../engine/atomic/transfers.ts";
@@ -254,6 +256,24 @@ for(let limit=1;limit<=6;limit++){
   }
 }
 
+for(const version of [...setPrograms.filter(a=>a.form==="rankUse").map(a=>a.versionKey),"unbound"])
+  for(let previous=0;previous<=14;previous++)for(let current=0;current<=14;current++)
+    add({domain:"rankHistory",version,previous,current},()=>rankRelation(rankFor(version),previous,current));
+for(const d of [1,7,13])for(let x=1;x<=13;x++)for(let y=1;y<=13;y++)
+  for(const ranks of [[x,y],[x,13,y],[x,y,x,y,13]])
+    add({domain:"rankSum",ranks,d},()=>searchNumber(ranks,d));
+for(let size=2;size<=8;size++)for(let owner=0;owner<size;owner++)
+  for(const seats of [[],[owner],[1,0],[1,2,0],[4,5,4,0,1,2],[8,4,3,6,2,1,0,7,5]])
+    add({domain:"seatOrder",size,owner,seats},()=>selectedOrder(size,owner,seats));
+for(const a of setPrograms.filter(a=>a.form==="activate"))
+  for(const lost of [0,1,2,3,5])for(const pool of [[],[10],[10,11,12,13]])
+    for(const seats of [[],[0],[1,2,0],[4,2,1,0,3]])
+      for(const paid of [[],[11],[12,11],[10,10],[11,14],[13,11,12]])
+        for(const chosen of [[],[0],[2,0],[0,1,0],[1,2,3],[5]]){
+          add({domain:"setMenu",id:a.id,lost,pool,seats,paid,chosen},
+            ()=>setMenu(a,lost,pool,seats,{cards:paid,targets:chosen})??null);
+        }
+
 for(const owner of [0,1,2,3])for(const source of [0,1,2,3])for(const target of [0,1,2,3])
   for(const d of [0,1,2,3,8])for(const limit of [0,1,2,3]){
     const facts=[owner,source,target,d,limit];
@@ -402,7 +422,7 @@ writeFileSync(auditPath,["import OpenSha","import OpenSha.Unified","import OpenS
   "    | some info => unless info.isTheorem do throwError \"Contract is not a theorem: {name}\"",
   "    | none => throwError \"Missing contract: {name}\"",
   "  for (name, info) in env.constants do",
-  "    if ((`OpenSha.Unified).isPrefixOf name || (`OpenSha.UnifiedLowering).isPrefixOf name || (`OpenSha.UseHistory).isPrefixOf name || (`OpenSha.EventProgram).isPrefixOf name || (`OpenSha.Challenge).isPrefixOf name || (`OpenSha.Intercept).isPrefixOf name || (`OpenSha.Transfer).isPrefixOf name || required.contains name) && info.isTheorem then",
+  "    if ((`OpenSha.Unified).isPrefixOf name || (`OpenSha.UnifiedLowering).isPrefixOf name || (`OpenSha.UseHistory).isPrefixOf name || (`OpenSha.EventProgram).isPrefixOf name || (`OpenSha.Challenge).isPrefixOf name || (`OpenSha.Intercept).isPrefixOf name || (`OpenSha.Transfer).isPrefixOf name || (`OpenSha.SelectionSet).isPrefixOf name || required.contains name) && info.isTheorem then",
   "      let axioms ← collectAxioms name","      for ax in axioms do",
   "        unless #[`propext, `Classical.choice, `Quot.sound].contains ax do",
   "          throwError \"Untrusted axiom {ax} in {name}\"",
@@ -434,7 +454,7 @@ for(let i=0;i<rows.length;i++){
 const report={schemaVersion:1,counts,total:rows.length,routingMoves,contracts,
   claim:"Finite differential observations; not a proof of all TypeScript executions.",
   paths:["engine/health.ts","engine/usage.ts","engine/ledger.ts","engine/match.ts","engine/skill-dsl/compiler.ts","engine/atomic/lower.ts","engine/atomic/actions.ts","engine/atomic/queries.ts","engine/atomic/events.ts",
-    "engine/atomic/history.ts","engine/atomic/transfers.ts","engine/atomic/transfer-check.ts","engine/skill-dsl/transfer-book.ts","engine/atomic/intercepts.ts","engine/skill-dsl/intercept-book.ts","engine/atomic/challenges.ts","engine/atomic/records.ts","engine/ruleset/core.ts","engine/ruleset/permissions.ts","engine/intent.ts"]};
+    "engine/atomic/sets.ts","engine/atomic/set-check.ts","engine/skill-dsl/set-book.ts","engine/atomic/history.ts","engine/atomic/transfers.ts","engine/atomic/transfer-check.ts","engine/skill-dsl/transfer-book.ts","engine/atomic/intercepts.ts","engine/skill-dsl/intercept-book.ts","engine/atomic/challenges.ts","engine/atomic/records.ts","engine/ruleset/core.ts","engine/ruleset/permissions.ts","engine/intent.ts"]};
 writeFileSync(resolve(work,"differential.json"),JSON.stringify(report,null,2)+"\n");
 console.log("Matched "+rows.length+" independent Lean/host observations: "+JSON.stringify(counts));
 console.log("Checked "+routingMoves+" physical transfers and actual reply rollback/cold recovery.");

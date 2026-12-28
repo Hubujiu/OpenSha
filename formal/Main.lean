@@ -209,8 +209,7 @@ instance : FromJson Transcript where
 def validate (t : Transcript) (complete : Bool) : Except String Frame := do
   let result := Kernel.audited t.initial t.moves complete
   if let some last := result then
-    unless Fleet.check t.initial none t.moves do throw "invalid fleet selection or settlement"
-    unless Atlas.check t.initial t.moves do throw "invalid atlas history or payment"
+    unless SelectionSet.check t.initial t.moves do throw "invalid ordered selection, rank history or repayment"
     unless Rong.walk t.initial .idle t.moves do throw "invalid sealed order or reply"
     unless t.initial.pilot == {} && PilotReplay.check t.initial t.moves do throw "invalid pilot continuation"
     return last

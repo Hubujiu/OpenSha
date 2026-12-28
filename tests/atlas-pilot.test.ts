@@ -2,7 +2,7 @@ import {expect,test} from "nsh/test";
 import {encode,legalActions,newMatch,perspective,submit,trySubmit} from "../engine/index.ts";
 import {authorize,command,project} from "../engine/kernel.ts";
 import {definePack} from "../engine/ruleset/pack.ts";
-import {grantKey,peiXiu} from "../engine/abilities/atlas-binding.ts";
+import {grantKey,peiXiu} from "./set-trials.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
 import {load} from "../ui/session.ts";
 import {publicVoiceEvents} from "../ui/hero-voice.ts";

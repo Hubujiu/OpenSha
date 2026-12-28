@@ -143,7 +143,7 @@ export interface Use {
   as?: string;
   judging?: boolean;
   rescuing?: boolean;
-  atlasDrink?: boolean;
+  extraDrink?: boolean;
   materials?: CardId[];
   element?: Nature;
   h207Id?:number;
@@ -292,12 +292,10 @@ export type Effect =
   | import("./abilities/du-zhong.ts").DZStep
   | import("./abilities/pang-pilot.ts").DeathChoice
   | import("./abilities/guo-pilot.ts").GuoStep
-  | import("./abilities/sima-pilot.ts").SimaChoice
+  | import("./atomic/sets.ts").SetStep
   | import("./abilities/cai-pilot.ts").CaiStep
   | import("./abilities/cao-pilot.ts").CaoStep
   | import("./abilities/rong.ts").RongChoice
-  | { kind:"grantCommit"; actor:Seat; cards:number[] }
-  | { kind: "fleetCommit"; actor:Seat; name:string; targets:Seat[] }
   | { kind: "selectSkill"; name: string; actor: Seat; cards: CardId[]; targets: Seat[] }
   | { kind: "gift"; actor: Seat; target: Seat; cards: CardId[] }
   | import("./atomic/actions.ts").ProgramStep

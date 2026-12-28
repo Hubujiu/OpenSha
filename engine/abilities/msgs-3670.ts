@@ -10,7 +10,7 @@ import {announce,owned} from "./jobs.ts";
 import {cost,payment} from "./payment.ts";
 import {wonClash} from "./seizure.ts";
 import {slots} from "./slots.ts";
-import {gainRank} from "./msgs-4367.ts";
+import {gainRank} from "../atomic/sets.ts";
 
 export const yangHu={versionKey:"msgs-3670-classic",skillIds:["sk-3674","sk-3676"]} as const;
 export type Command={

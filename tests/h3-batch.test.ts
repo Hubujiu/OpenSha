@@ -4,7 +4,7 @@ import {load} from "../ui/session.ts";
 import {simaAt,simaDecision} from "./sima-pilot.ts";
 import {caiAt,caiDecision} from "./cai-pilot.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
-import {qu,sima} from "../engine/abilities/msgs-3602.ts";
+import {qu,sima} from "./set-trials.ts";
 
 test("[sk-3609] 郡兵 · third player cannot see payment, interrupted return saves exactly",()=>{
   const offer=simaAt(1,36),decline=submit(offer,legalActions(offer.state).at(-1)!);

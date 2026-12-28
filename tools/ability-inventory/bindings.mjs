@@ -25,6 +25,7 @@ export function installedBindings(program, root, skills, atomicNames) {
   const catalog = value('content/hero-catalog.ts', 'heroCatalog');
   const queries = value('content/skill-queries.ts', 'skillQueries');
   const actions = value('content/skill-actions.ts', 'skillActions');
+  const sets = value('content/skill-sets.ts', 'skillSets');
   const transfers = value('content/skill-transfers.ts', 'skillTransfers');
   const intercepts = value('content/skill-intercepts.ts', 'skillIntercepts');
   const challenges = value('content/skill-challenges.ts', 'skillChallenges');
@@ -47,6 +48,41 @@ export function installedBindings(program, root, skills, atomicNames) {
     const custom = profile.identity.rulePack ? JSON.parse(profile.identity.rulePack).rules : [];
     for (const skill of hero.skills) for (const [index, id] of skill.dslRuleIds.entries()) {
       if ((skill.dslRuleSchemas?.[index] ?? skill.dslSchema) === 3) {
+        const group = sets.find(a => a.id === id);
+        if (group) {
+          const {key, versionKey, form, body} = group;
+          if (key !== skill.key || versionKey !== hero.versionKey) throw new Error('Foreign selection ' + id);
+          const names = new Set(['announce']);
+          if (form === 'activate') {
+            names.add('confirmAction'); names.add('ask');
+            if (group.price) { names.add('selectCards'); names.add('payCards'); }
+            if (group.seats) { names.add('selectTargets'); names.add('seatOrder'); }
+            if (typeof group.cue !== 'string') names.add('priceColor');
+            for (const [op, arg, arg2] of body) {
+              if (op === 'each') names.add(arg);
+              else if (op === 'resetEach') arg.forEach(f => names.add(f));
+              else { names.add(op); if (op === 'priceColor') names.add(arg2); }
+            }
+          } else if (form === 'rankUse') {
+            names.add('rememberRank');
+            for (const [op, edit] of body) { names.add(op); if (op === 'divisor') names.add(edit); }
+          } else if (form === 'close') {
+            for (const op of ['ask','ifHandBelow','draw','giftCards','returnEqual','selectCards']) names.add(op);
+          } else throw new Error('Unknown set subscription ' + form);
+          if (!body.length || [...names].some(n => !atomicNames.has(n))) throw new Error('Unknown selection operation ' + id);
+          const module = source('engine/atomic/sets.ts');
+          const functions = form === 'activate' ? ['activeSets','selectSet','runSet','commitSet'] :
+            form === 'rankUse' ? ['rankFree','recordRank','accountRank'] : ['offerExchange','runSet'];
+          const dispatchers = functions.map(name => {
+            const fn = module.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === name && n.body?.statements.length);
+            if (!fn) throw new Error('Missing set dispatcher ' + name);
+            return {...location(root,fn),function:name};
+          });
+          if (!evidence.has(key)) evidence.set(key, []);
+          evidence.get(key).push({id,point:form,operations:[...names].sort(),origin:'content/skill-sets.ts',
+            dispatcher:dispatchers[0],continuations:dispatchers.slice(1)});
+          continue;
+        }
         const transfer = transfers.find(a => a.id === id);
         if (transfer) {
           const {key, versionKey, trigger, branches} = transfer;

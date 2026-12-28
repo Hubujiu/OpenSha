@@ -12,7 +12,7 @@ import {ambushLC} from "./abilities/li-cheng.ts";
 import {recordCai} from "./abilities/cai-pilot.ts";
 import {openCapture,recordTarget} from "./atomic/transfers.ts";
 import {recordShizhi} from "./abilities/rong.ts";
-import {atlasFree,recordAtlas} from "./abilities/msgs-4367.ts";
+import {rankFree,recordRank} from "./atomic/sets.ts";
 import { freeThunder,heartStrike } from "./abilities/filters.ts";
 import { dragon } from "./abilities/soul.ts";
 import { adviseTogether,wisdom } from "./abilities/slots.ts";
@@ -74,7 +74,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   if (active) g.stack.push({ kind: "resume" });
   const ask=g.raid && captureRaid(g,u);
   if (e.kind === "wine" && !u.rescuing) {
-    if(g.turn.drank && atlasFree(g,p,card))u.atlasDrink=true;
+    if(g.turn.drank && rankFree(g,p,card))u.extraDrink=true;
     else spend(g,"drink",card);
   }
   const physical = input.materials ?? [card];
@@ -125,7 +125,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   if(g.useRecord && e.kind==="attack" && e.aim==="other")openCapture(g,u);
   if(g.h207)u.h207Id=++g.h207.serial;
   g.stack.push({ kind: "time", point: useTimings[11], use: u });
-  if (e.kind === "wine" && !u.rescuing && !u.atlasDrink) g.stack.push({kind:"closeDrink"});
+  if (e.kind === "wine" && !u.rescuing && !u.extraDrink) g.stack.push({kind:"closeDrink"});
   const selected=targets(g,u);
   const list=g.scenario.training ? selected.filter(t=>eligible(g,u,def(g,u),t)) : selected;
   if(list.length>1 && (g.h207 || g.players.some(t=>t.general?.versionKey==="msgs-4084-classic")))u.chosen=list.slice();
@@ -167,7 +167,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   publishCommitted(g,actor,changed);
   recordCai(g,actor);
   if(actor===payer)recordShizhi(g,p,card,u.as,input.materials);
-  recordAtlas(g,p,physical);
+  recordRank(g,p,physical);
 }
 
 function schedule(g:Game,reversed:Use[]){
@@ -303,7 +303,7 @@ export function applyCard(g: Game, u: Use) {
     }
     case "recover": heal(g, t, e.amount+(u.bonus??0)); break;
     case "wine":
-      if(u.atlasDrink)g.turn.atlasWine=(g.turn.atlasWine??0)+1;
+      if(u.extraDrink)g.turn.atlasWine=(g.turn.atlasWine??0)+1;
       else spend(g,"resolve");
       break;
     case "program": trace(g,{point:"卡牌效果",actor,card,target,as:u.as}); break;

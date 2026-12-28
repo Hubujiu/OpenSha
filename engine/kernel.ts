@@ -1,3 +1,4 @@
+import {setReceipt,setMatches,rankMatches} from "./atomic/set-check.ts";
 import {transferTicket,transferMatches} from "./atomic/transfer-check.ts";
 import {transferAt,allocations,allocationMoves} from "./skill-dsl/transfer-book.ts";
 import {recordFor,evidenceOf} from "./skill-dsl/record-book.ts";
@@ -34,7 +35,7 @@ import { catalog, phases, pilotRoster, roster } from "./generated.ts";
 import type { Action, Game } from "./model.ts";
 import { rule } from "./vm.ts";
 import { attached, hand, stored, delay, gear, trash, table, deck } from "./movement.ts";
-import { atlasMultiple,validIntent, cardTag, extended, rulesView } from "./intent.ts";
+import { rankMultiple,validIntent, cardTag, extended, rulesView } from "./intent.ts";
 import { assistants } from "./rules.ts";
 import { windows, validWindows } from "./windows.ts";
 import { scheduled } from "./schedule.ts";
@@ -106,6 +107,7 @@ export function project(g: Game) {
       const step=o.steps[0];
       return step?.kind==="cai"&&step.stage==="commit"&&step.action.type==="play"&&step.action.as===memory.names[memory.next]?[step.action.card]:[];
     })}:undefined;
+  const group=setReceipt(first);
   const transfer=q?.kind==="pick"?transferTicket(first,q.options):undefined;
   const held=suspended(first);
   const zhenNext=g.stack.find(e=>e.kind==="zhen"&&e.stage==="next");
@@ -124,6 +126,7 @@ export function project(g: Game) {
     pilot:{
       ...(declaration?{declaration}:{}),
       ...(transfer?{transfer}:{}),
+      ...(group?{group}:{}),
       ...(silenceTarget!=null?{silenceTarget}:{}),
       ...(g.players.some(p=>p.mountedSilence)?{silenced:g.players.flatMap(p=>p.mountedSilence?[p.seat]:[])}:{}),
       ...(g.stack.some(e=>e.kind==="phaseBody"&&e.phase==="prepare")?{awaitingPrepare:true}:{}),
@@ -763,7 +766,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
     next.transfers.some(m=>m.id===returned && m.src===hand(before.owner) && m.dst===2),"return payment");
   let debits:number[] = [];
   if(usingReturn && catalog[returned][6]===3)debits=[0];
-  else if (c.kind === 2 && k === 3 && !(before.usage.drank && atlasMultiple(before,before.people[c.actor],c.costs))) debits = [0];
+  else if (c.kind === 2 && k === 3 && !(before.usage.drank && rankMultiple(before,before.people[c.actor],c.costs))) debits = [0];
   else if (c.kind === 2 && k === 1 || c.kind === 6 && before.slashReply === 1)
     debits = [extended(before,c) ? 2 : 1];
   else if (c.kind === 0 && before.followUps.includes(c.choice) || c.kind === 6 && before.slashReply === 2)
@@ -844,6 +847,8 @@ export function certify(before: Frame, next: Frame, c: Command) {
   checkFrame(next);
   requireRule(supplyTargetsMatch(before,next,c),"Han supply exact pending target");
   requireRule(yueMatches(before,next,c),"exact Yue end window, physical cost and exclusive source outcome");
+  requireRule(setMatches(before,next,c),"Ordered selection, price or equal return");
+  requireRule(rankMatches(before,next,c),"Single-use rank history");
   requireRule(transferMatches(before,next,c),"Physical response allocation, charged gift and follow-up");
   requireRule(gateMatches(before,next,c),"Phase draw, physical payment, post-payment distance and colour restriction");
   requireRule(sunLiuMatches(before,next,c),"Sun Liu exact menu, discard, loss and Gui ledger");

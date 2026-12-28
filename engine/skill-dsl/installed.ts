@@ -24,3 +24,7 @@ export const interceptPrograms=compileIntercepts(skillIntercepts);
 import {skillTransfers} from "../../content/skill-transfers.ts";
 import {compileTransfers} from "./transfers.ts";
 export const transferPrograms=compileTransfers(skillTransfers);
+
+import {skillSets} from "../../content/skill-sets.ts";
+import {compileSets} from "./sets.ts";
+export const setPrograms=compileSets(skillSets);

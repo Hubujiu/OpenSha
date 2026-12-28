@@ -1,6 +1,6 @@
 import { chooseBotAction, perspective } from "../engine/index.ts";
 import type { Game } from "../engine/model.ts";
-import { fleetSkills,wangJun } from "../engine/abilities/fleet-binding.ts";
+import { fleetSkills,wangJun } from "./set-trials.ts";
 
 // Deterministic policy over the acting seat's own view. Prefer playing
 // chains over recasting them so both abilities are exercised in one game.

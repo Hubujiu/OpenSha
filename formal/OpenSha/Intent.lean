@@ -1,3 +1,4 @@
+import OpenSha.SetBook
 import OpenSha.TransferBook
 import OpenSha.InterceptBook
 import OpenSha.ChallengeBook
@@ -192,13 +193,14 @@ def atlasRank : List Nat → Nat
   | _ => 0
 
 def multiple (s : Frame) (p : Person) (paid : List Nat) :=
-  p.general == "msgs-4367-classic" && s.atlasRank > 0 && atlasRank paid > 0 &&
-    atlasRank paid % s.atlasRank == 0
+  (SelectionSet.rankFor p.general).any fun a =>
+    has s s.actor p a.key && (SelectionSet.relation a s.atlasRank (atlasRank paid)).1
 
 theorem multiple_iff (s : Frame) (p : Person) (paid : List Nat) :
-    multiple s p paid ↔ p.general = "msgs-4367-classic" ∧ 0 < s.atlasRank ∧
-      0 < atlasRank paid ∧ atlasRank paid % s.atlasRank = 0 := by
-  simp [multiple, and_assoc]
+    multiple s p paid ↔ ∃ a, SelectionSet.rankFor p.general = some a ∧ has s s.actor p a.key ∧
+      SelectionSet.validRank s.atlasRank ∧ SelectionSet.validRank (atlasRank paid) ∧
+      a.multiple ∧ atlasRank paid % s.atlasRank = 0 := by
+  cases h : SelectionSet.rankFor p.general <;> simp [multiple,h,SelectionSet.relation,and_assoc]
 
 def repeatDrink (s : Frame) (c : Command) :=
   s.usage.drank && (s.people[s.actor]?.map fun p => multiple s p c.costs).getD false
@@ -456,30 +458,34 @@ def canInvoke (s : Frame) (id : Nat) :=
   s.actor == s.owner && !s.flags.contains (activatedName id) &&
     Ruleset.enabled s.book s.rulesView ⟨"主动发动",s.actor,none,"","",id,none⟩ false ⟨s.actor,id⟩
 
-def fleetReady (s : Frame) (p : Person) (name : String) : Bool :=
-  p.general == "msgs-4743-classic" && s.actor == s.owner && has s s.actor p name &&
-    ((name == "msgs-4743-classic/sk-4744" &&
-      (s.people.filter fun t => t.life == 0 && !t.equipment.isEmpty).length >= 2) ||
-     (name == "msgs-4743-classic/sk-4745" &&
-      s.people.any fun t => t.life == 0 && t.status.linked))
-
-theorem fleet_owner {s : Frame} {p : Person} {name : String} (h : fleetReady s p name) :
-    p.general = "msgs-4743-classic" ∧ s.actor = s.owner ∧ has s s.actor p name = true := by
-  simp only [fleetReady, Bool.and_eq_true, beq_iff_eq] at h
-  exact ⟨h.1.1.1, h.1.1.2, h.1.2⟩
-
-def grantable (s : Frame) (id : Nat) :=
+def discardableByOwner (s : Frame) (id : Nat) :=
   let n := Deck.face id
-  gate s "@canPay" n && gate s "@discardable" n &&
-    if s.book.any (·.point == "@canDiscard") then
-      let e := Ruleset.Signal.mk "@canDiscard" s.actor (some s.actor) n (family n) 1 none
-      decide (Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length)
-        s.rulesView e ⟨0,1⟩ 1 = 1)
-    else true
+  if s.book.any (·.point == "@canDiscard") then
+    let e := Ruleset.Signal.mk "@canDiscard" s.actor (some s.actor) n (family n) 1 none
+    decide (Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length)
+      s.rulesView e ⟨0,1⟩ 1 = 1)
+  else true
 
-def grantReady (s : Frame) (p : Person) (name : String) :=
-  name == "msgs-4367-classic/sk-4368" && p.general == "msgs-4367-classic" &&
-    s.actor == s.owner && ((p.hand ++ p.equipment).filter (grantable s)).length >= 2
+def pricePool (s : Frame) (p : Person) (a : SelectionSet.Plan) :=
+  if a.price == "" then [] else
+    (p.hand ++ p.equipment).filter fun id =>
+      let name := Deck.face id
+      discardableByOwner s id && (!a.payable || (gate s "@canPay" name && gate s "@discardable" name))
+
+def groupSeats (s : Frame) (a : SelectionSet.Plan) :=
+  let indices := (List.range s.people.length).filter fun i => s.people[i]?.any fun p =>
+    SelectionSet.fits a.seats (p.life == 0) p.equipment.length p.status.linked p.hp p.cap
+  if a.cyclic then SelectionSet.order s.people.length s.owner indices else indices
+
+def groupReady (s : Frame) (p : Person) (a : SelectionSet.Plan) :=
+  p.general == a.version && s.actor == s.owner && has s s.actor p a.key && s.phase == 3 &&
+    p.life == 0 && (!a.once || !s.flags.contains a.key) &&
+    SelectionSet.ready a ((p.cap : Int)-p.hp).toNat (pricePool s p a).length (groupSeats s a).length
+
+theorem group_owner {s : Frame} {p : Person} {a : SelectionSet.Plan} (h : groupReady s p a) :
+    p.general = a.version ∧ s.actor = s.owner ∧ has s s.actor p a.key = true := by
+  simp only [groupReady, Bool.and_eq_true, beq_iff_eq] at h
+  exact ⟨h.1.1.1.1.1.1, h.1.1.1.1.1.2, h.1.1.1.1.2⟩
 
 def aidSum (ids : List Nat) :=
   (ids.foldl (fun sums id => (sums ++ sums.map (· + (Deck.card id).rank)).filter (· <= 13) |>.eraseDups) [0]).contains 13
@@ -566,15 +572,13 @@ def activate (s : Frame) (p : Person) (name : String) :=
        (name == "msgs-3120-classic/sk-3123" && p.general == "msgs-3120-classic" && s.actor == s.owner && s.phase == 3 && p.awakened && !p.fields.isEmpty &&
         s.people.any (fun t => t.life == 0 && (!t.equipment.isEmpty || !t.delays.isEmpty))) ||
        (name == "msgs-263-classic/sk-273" && p.general == "msgs-263-classic" && s.actor == s.owner && p.awakened && !p.fields.isEmpty) ||
-       (name == "msgs-3602-classic/sk-3610" && p.general == "msgs-3602-classic" &&
-        s.actor == s.owner && p.hp < p.cap && p.cap <= p.hp + (p.hand ++ p.equipment).length) ||
        (name == "msgs-2200-classic/sk-2202" && p.general == "msgs-2200-classic" &&
          s.actor == s.owner && p.hand.any (fun i => tag (Deck.face i) == 1) &&
          s.people.zipIdx.any (fun (q,t) => t != s.actor && q.life == 0 &&
            (!q.hand.isEmpty || !q.equipment.isEmpty) && distance s s.actor t p q [] <= reach s s.actor p [])) ||
        (name == "msgs-3833-classic/sk-3845" && p.general == "msgs-3833-classic" &&
         s.actor == s.owner && s.people.zipIdx.any (fun (q,t) => t != s.actor && q.life == 0 && !q.hand.isEmpty)) ||
-       grantReady s p name || fleetReady s p name ||
+       (SelectionSet.action name).any (groupReady s p) ||
        s.book.any fun r => name == activatedName r.id && canInvoke s r.id)
 
 def permitted (s : Frame) (p : Person) (c : Command) :=

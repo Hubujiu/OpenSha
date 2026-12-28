@@ -1,3 +1,5 @@
+import {rankFor,rankRelation,setAction,seatFits,setReady,selectedOrder} from "./skill-dsl/set-book.ts";
+import type {SetAction} from "./skill-dsl/sets.ts";
 import {transferAt} from "./skill-dsl/transfer-book.ts";
 import {discounted,gateAllows,interceptAt} from "./skill-dsl/intercept-book.ts";
 import {actionProgram} from "./atomic/actions.ts";
@@ -9,13 +11,10 @@ import {guo,bique} from "./abilities/guo-binding.ts";
 import {commandHero,musterSkill} from "./abilities/pilot-contract.ts";
 import {cao,feint,closeTo} from "./abilities/cao-binding.ts";
 import {deathKey,pang} from "./abilities/msgs-2200.ts";
-import {qu,sima} from "./abilities/msgs-3602.ts";
 import {rongKey,zhangNi} from "./abilities/rong-binding.ts";
 import { aliasOf,permission,hasPolicy,decide,inRange,rangeModified,cardAllowance } from "./ruleset/permissions.ts";
 import { afterPayment, statQuery, activeName, canInvoke, distanceQuery } from "./ruleset/core.ts";
 import type { View } from "./ruleset/language.ts";
-import {grantKey,peiXiu} from "./abilities/atlas-binding.ts";
-import { fleetSkills,wangJun } from "./abilities/fleet-binding.ts";
 import { catalog, compulsory, pilotRoster, progressions, roster } from "./generated.ts";
 import type { Command, Frame } from "./kernel.ts";
 import { rule } from "./vm.ts";
@@ -81,9 +80,27 @@ export function rulesView(s:Frame): View {
     stock:s.draw.length+s.discard.length,processing:s.resolving,extras:s.extras};
 }
 
-export function atlasMultiple(s:Frame,p:Person,costs:number[]){
-  return p.general===peiXiu.versionKey && costs.length===1 && s.atlasRank>0 &&
-    catalog[costs[0]][3]%s.atlasRank===0;
+export function rankMultiple(s:Frame,p:Person,costs:number[]){
+  const a=rankFor(p.general);
+  return !!a&&has(s,p,a.key)&&costs.length===1&&rankRelation(a,s.atlasRank,catalog[costs[0]][3]).unlimited;
+}
+export function setPools(s:Frame,a:SetAction){
+  const p=s.people[s.actor],seats=a.seats;
+  const v=rulesView(s);
+  const gates=a.price?.[3]==="payable"?["@canPay","@discardable","@canDiscard"] as const:["@canDiscard"] as const;
+  const pool=a.price?[...p.hand,...p.equipment].filter(id=>{
+    const card={name:catalog[id][0],family:families[catalog[id][1]]};
+    return gates.every(q=>decide(s.book,v,q,s.actor,q==="@canDiscard"?s.actor:null,card,1,0,1));
+  }):[];
+  const list=seats?s.people.flatMap((t,i)=>seatFits(seats[1],t.life===0,t.equipment.length,t.status.linked,t.hp,t.cap)?[i]:[]):[];
+  return {pool,seats:seats?.[4]==="turn"?selectedOrder(s.people.length,s.owner,list):list};
+}
+export function setAllowed(s:Frame,a:SetAction){
+  const p=s.people[s.actor];
+  if(!p||p.general!==a.versionKey||s.actor!==s.owner||s.phase!==3||p.life!==0||!has(s,p,a.key)||
+    a.once&&s.flags.includes(a.key))return false;
+  const {pool,seats}=setPools(s,a);
+  return setReady(a,p.cap-p.hp,pool.length,seats.length);
 }
 function quotaBonus(s:Frame){
   const p=s.people[s.owner];
@@ -97,7 +114,7 @@ function quota(s:Frame,costs:number[]){
   const p=s.people[s.owner],base=quotaBase(s);
   const v=afterPayment(rulesView(s),s.owner,p.equipment.filter(i=>!costs.includes(i)).map(i=>catalog[i][0]));
   return cardAllowance(s.book,v,s.owner,{name:"杀",family:"基本"},base,
-    atlasMultiple(s,p,costs)||equipped(p,costs)==="诸葛连弩");
+    rankMultiple(s,p,costs)||equipped(p,costs)==="诸葛连弩");
 }
 function ordinary(s:Frame,c:Command) {
   const {limit}=quota(s,c.costs);
@@ -231,8 +248,8 @@ function activate(s: Frame, p: Person, name: string) {
   if(name==="msgs-3120-classic/sk-3123")return p.general==="msgs-3120-classic" && s.actor===s.owner && s.phase===3 && p.awakened && p.fields.length>0 &&
     s.people.some(t=>t.life===0 && (t.equipment.length>0 || t.delays.length>0));
   if(name==="msgs-263-classic/sk-273")return p.general==="msgs-263-classic" && s.actor===s.owner && p.awakened && p.fields.length>0;
-  if(name===qu.key)return p.general===sima && s.actor===s.owner && p.hp<p.cap &&
-    p.cap-p.hp<=p.hand.length+p.equipment.length;
+  const group=setAction(name);
+  if(group)return setAllowed(s,group);
   if(name===deathKey){
     if(p.general!==pang || s.actor!==s.owner || !p.hand.some(i=>catalog[i][6]===1))return false;
     const seats=s.people.map((_,i)=>i).filter(i=>s.people[i].life!==2),v=rulesView(s);
@@ -246,18 +263,6 @@ function activate(s: Frame, p: Person, name: string) {
   if(name===bique)return has(s,p,name) && p.general===guo && s.actor===s.owner && s.people.some(t=>t!==p && t.life===0);
   if(name===feint.key)return p.general===cao && s.actor===s.owner && s.people.some(t=>t!==p && t.life===0 && t.hand.length);
   if(name===rongKey)return p.general===zhangNi && s.actor===s.owner && s.people.some(t=>t!==p && t.life===0);
-  if(name===grantKey){
-    if(p.general!==peiXiu.versionKey || s.actor!==s.owner)return false;
-    const view=rulesView(s);
-    return [...p.hand,...p.equipment].filter(id=>{
-      const card={name:catalog[id][0],family:families[catalog[id][1]]};
-      return (["@canPay","@discardable","@canDiscard"] as const).every(q=>
-        decide(s.book,view,q,s.actor,q==="@canDiscard"?s.actor:null,card,1,0,1));
-    }).length>=2;
-  }
-  const fleet=fleetSkills.find(x=>x.key===name);
-  if(fleet)return p.general===wangJun.versionKey && s.actor===s.owner && has(s,p,name) &&
-    s.people.filter(t=>t.life===0 && (fleet.min===2?t.equipment.length:t.status.linked)).length>=fleet.min;
   if (name.startsWith("rule#")) return s.book.some(r=>activeName(r.id) === name && canInvoke(r,s.actor,rulesView(s),s.flags));
   const program=actionProgram(name);
   if(!program || s.owner!==s.actor || s.phase!==3 || p.life!==0 || p.hand.length<program.minHand)return false;
@@ -318,7 +323,7 @@ export function validIntent(s: Frame, c: Command) {
     const v=afterPayment(rulesView(s),s.actor,p.equipment.filter(i=>!c.costs.includes(i)).map(i=>catalog[i][0]));
     if(c.targets.length>(queryMore?decide(s.book,v,"@selectTarget",s.actor,null,{name:effective(c),family:"基本"},targetBase,1,3):targetBase))return false;
   }
-  if (!rule("shape",k,c.targets.length,p.hp,p.cap,+(s.usage.drank && !atlasMultiple(s,p,c.costs)),s.usage.attacks,
+  if (!rule("shape",k,c.targets.length,p.hp,p.cap,+(s.usage.drank && !rankMultiple(s,p,c.costs)),s.usage.attacks,
     +(k===1 && extended(s,c)),+(halberd||more))) return false;
   if (k === 8) {
     const [a,t] = c.targets;

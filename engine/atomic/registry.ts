@@ -11,6 +11,8 @@ export type EventCapability = "recordChoice"|"sampleOwned"|"useEquipment"|"shiel
   "ifHandBelow"|"turnOver"|"giveUpTo"|"choose"|"claim"|"take"|"arrangeTop"|"judge"|"turnBonus"|
   "distribute"|"nextPoint"|"again"|"resolveStrike"|"resumeUse";
 
+export type SetCapability="seatOrder"|"release"|"faceUp"|"searchRank"|"priceColor"|"rememberRank"|"multiple"|"divisor"|"returnEqual";
+
 export type TransferCapability="targetRadius"|"giveOther"|"captureUse"|"moveSet"|"banGains"|"extraUse"|"boostNext"|"followAttack";
 
 export type InterceptCapability="distanceCredit"|"payOr"|"adjustHit"|"discardSlot"|"hitGuard"|"banMaterials";
@@ -22,7 +24,7 @@ export type HistoryCapability = "countUse"|"onCount"|"atClose"|"denyResponse"|"a
 
 export type Capability = Readonly<{
   id:string;
-  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability|TransferCapability;
+  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability|TransferCapability|SetCapability;
   reads:readonly string[];
   writes:readonly string[];
   suspends:boolean;
@@ -31,6 +33,24 @@ export type Capability = Readonly<{
 }>;
 
 const definitions:Capability[]=[
+  {id:"target.seatOrder",operation:"seatOrder",reads:["owner","seats","selection"],writes:[],suspends:false,
+    contracts:["OpenSha.SelectionSet.order_member","OpenSha.SelectionSet.distinct_owned","OpenSha.Intent.group_owner"],boundary:"Only valid distinct selected seats participate, in clockwise order from the active seat."},
+  {id:"status.release",operation:"release",reads:["target","linked"],writes:["linked","edits"],suspends:false,
+    contracts:["OpenSha.SelectionSet.released"],boundary:"Remove selected links before any of the queued damage effects."},
+  {id:"status.faceUp",operation:"faceUp",reads:["target","faceDown"],writes:["faceDown","edits"],suspends:false,
+    contracts:["OpenSha.SelectionSet.turned_up"],boundary:"Turn a selected face-down player upright without flipping an upright player."},
+  {id:"card.searchRank",operation:"searchRank",reads:["cards","ranks","drawPile","rng"],writes:["drawPile","rng","hand","transfers"],suspends:false,
+    contracts:["OpenSha.SelectionSet.rank_range","OpenSha.SelectionSet.bill_order"],boundary:"Sum ranks of charged cards modulo the supplied bound, with zero as the bound. Search the current pile only."},
+  {id:"choice.priceColor",operation:"priceColor",reads:["selection","suits"],writes:[],suspends:false,
+    contracts:["OpenSha.SelectionSet.penalty_witness","OpenSha.SelectionSet.owed_cards"],boundary:"An existential color test over exactly the charged physical price, including equipment."},
+  {id:"history.rememberRank",operation:"rememberRank",reads:["use","reply","materials"],writes:["history"],suspends:false,
+    contracts:["OpenSha.SelectionSet.broken","OpenSha.SelectionSet.accepted_first"],boundary:"Only a committed use or counter advances history. No physical rank breaks the chain."},
+  {id:"history.multiple",operation:"multiple",reads:["history","rank"],writes:[],suspends:false,
+    contracts:["OpenSha.SelectionSet.unlimited","OpenSha.Intent.multiple_iff"],boundary:"Apply count relief only for an owned, recorded rank and an exact positive multiple."},
+  {id:"history.divisor",operation:"divisor",reads:["history","rank"],writes:[],suspends:false,
+    contracts:["OpenSha.SelectionSet.drawing"],boundary:"A divisor can also be a multiple. The two tests are independent."},
+  {id:"card.returnEqual",operation:"returnEqual",reads:["hand","equipment","price","owner"],writes:["hand","equipment","transfers"],suspends:true,
+    contracts:["OpenSha.SelectionSet.return_count","OpenSha.SelectionSet.bill_order"],boundary:"A private return payment matches the incoming hand and real draws, including a short pile."},
   {id:"filter.targetRadius",operation:"targetRadius",reads:["use","target","equipment","distance"],writes:[],suspends:false,
     contracts:["OpenSha.Transfer.radius_required"],boundary:"Check each target separately against the observer's own distance after commitment."},
   {id:"card.giveOther",operation:"giveOther",reads:["target","hand","equipment","permissions"],writes:["hand","equipment","transfers"],suspends:true,

@@ -212,6 +212,21 @@ value or an adjustment possible with the actual armour. The engine also
 checks the live use frame and trigger conditions. The mixed-game regression
 compares the old projection, offered options and encoded commands.
 
+## Multi-seat selection and rank history
+
+`SetSpec.lean` covers ordered membership, distinct resources, a price
+determined by lost health, the rank remainder bound, independent divisor
+and multiple conditions, the color of a charged price and return count.
+`SetReplay.lean` reconstructs each selection from the authorized index and
+available pool. It checks motionless cancellation, the paid prefix, ordered
+draws, release and face-up edits, healing, search settlement, repayment and
+the next rank. A gain listener can interrupt a multi-seat draw. In that
+case only the first draw is required synchronously. The ordinary card
+ledger continues to check all later movements. Six valid-index substitutions
+in a real game cover the other seat's offer, both repayments, card selection,
+seat selection and confirmation. The independent comparison adds 8,640
+menus, 210 seating orders, 450 rank relations and 1,521 rank sums.
+
 ## Physical responses and gifts
 
 `Transfer.lean` proves radius bounds, exclusion of the original targets for

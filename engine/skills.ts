@@ -1,3 +1,4 @@
+import {selectSet} from "./atomic/sets.ts";
 import {challengeMenu} from "./atomic/challenges.ts";
 import {eventProgram,eventRules,startEvent} from "./atomic/events.ts";
 import {selectAction} from "./atomic/actions.ts";
@@ -23,13 +24,8 @@ import {feintMenu} from "./abilities/cao-pilot.ts";
 import {feint} from "./abilities/cao-binding.ts";
 import {pangMenu} from "./abilities/pang-pilot.ts";
 import {deathKey,pang} from "./abilities/msgs-2200.ts";
-import {qu} from "./abilities/msgs-3602.ts";
-import {offerQu} from "./abilities/sima-pilot.ts";
 import {rongKey} from "./abilities/rong-binding.ts";
 import {rongMenu} from "./abilities/rong.ts";
-import {grantKey} from "./abilities/atlas-binding.ts";
-import {grantMenu} from "./abilities/msgs-4367.ts";
-import { fleetMenu } from "./abilities/msgs-4743.ts";
 import { afterInjury } from "./abilities/seizure.ts";
 import { earnStrategy } from "./abilities/strategy.ts";
 import { creditWound } from "./abilities/endurance.ts";
@@ -122,7 +118,7 @@ export function afterDamage(g: Game, e: Extract<Effect, { kind: "afterDamage" }>
 }
 
 export function selectSkill(g: Game, e: Extract<Effect, { kind: "selectSkill" }>) {
-  if(selectAction(g,e))return;
+  if(selectAction(g,e)||selectSet(g,e))return;
   const {actor,name}=e;
   if(activateSunLiu(g,g.players[actor],name))return;
   if(name==="msgs-3338-classic/sk-3339"){activateChen(g,g.players[actor]);return;}
@@ -138,11 +134,8 @@ export function selectSkill(g: Game, e: Extract<Effect, { kind: "selectSkill" }>
   if(name===expel){dzActivate(g,p);return;}
   if(name===deathKey && p.general?.versionKey===pang)return pangMenu(g,actor);
   if(name===bique)return guoMenu(g,actor);
-  if(name===qu.key)return offerQu(g,actor);
   if(name===feint.key)return feintMenu(g,actor);
   if(name===rongKey)return rongMenu(g,actor);
-  if(name===grantKey)return grantMenu(g,e);
-  if(p.general?.versionKey && fleetMenu(g,e))return;
   if(recruitRule(g,{kind:"lordAttack",actor,target:actor})?.key===name){
     const choices: Option[] = lordTargets(g,p).map(target => {
       const request = { kind: "lordAttack" as const, actor, target };

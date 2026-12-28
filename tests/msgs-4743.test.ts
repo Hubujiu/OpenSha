@@ -1,7 +1,7 @@
 import {test,expect} from "nsh/test";
 import {bench} from "./lab.ts";
 import {equip} from "./position.ts";
-import {fleet,fleetPhase,wangJun} from "../engine/abilities/msgs-4743.ts";
+import {fleet,fleetPhase,wangJun} from "./set-trials.ts";
 
 test("[msgs-4743-classic-sk-4744] 筑舰 self, atomic refusal, stale, replay and public payload",()=>{
   const g=bench(["张飞","赵云","吕布"]);

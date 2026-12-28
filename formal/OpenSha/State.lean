@@ -347,7 +347,17 @@ structure TransferTicket where
   menu : List Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
+structure SetTicket where
+  id : Nat
+  stage : String
+  owner : Nat
+  count : Nat
+  cards : List Nat
+  targets : List Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
 structure Pilot where
+  group? : Option SetTicket := none
   transfer? : Option TransferTicket := none
   declaration : Option Declaration := none
   interruptions? : Option (List Interruption) := none

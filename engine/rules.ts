@@ -1,3 +1,4 @@
+import {rankFree,activeSets} from "./atomic/sets.ts";
 import {challengeActions} from "./atomic/challenges.ts";
 import {availableActions} from "./atomic/actions.ts";
 import {canQingce} from "./abilities/guan.ts";
@@ -27,13 +28,9 @@ import {cao,feint,closeTo} from "./abilities/cao-binding.ts";
 import {feintTargets} from "./abilities/cao-pilot.ts";
 import {pangOptions} from "./abilities/pang-pilot.ts";
 import {deathKey,pang} from "./abilities/msgs-2200.ts";
-import {medicines,qu,sima} from "./abilities/msgs-3602.ts";
 import {rongKey,zhangNi} from "./abilities/rong-binding.ts";
 import {rongReady} from "./abilities/rong.ts";
 import {shizhi} from "./abilities/h2/wurong.ts";
-import { grantKey } from "./abilities/atlas-binding.ts";
-import { atlasFree,grantReady } from "./abilities/msgs-4367.ts";
-import { fleetActions } from "./abilities/msgs-4743.ts";
 import { dragonForms } from "./abilities/soul.ts";
 import { aliases } from "./generated.ts";
 import { barred } from "./abilities/vows.ts";
@@ -170,7 +167,7 @@ export function distance(g: Game, from: Seat, to: Seat, cost?:Price) {
 /** Shared by menu creation and debit. An equipment source cannot pay for
  * the very use it authorizes. Normal/elemental slashes share one pool. */
 export function slashBudget(g:Game,p:Player,cost?:Price) {
-  const native=atlasFree(g,p,cost) || (!!g.scenario.training && (freeSuit(g,p,cost) || heartStrike(g,p,cost) || freeThunder(g,p,cost))) || (!includes(cost,p.equipment.weapon) && item(g,p,"weapon")==="诸葛连弩");
+  const native=rankFree(g,p,cost) || (!!g.scenario.training && (freeSuit(g,p,cost) || heartStrike(g,p,cost) || freeThunder(g,p,cost))) || (!includes(cost,p.equipment.weapon) && item(g,p,"weapon")==="诸葛连弩");
   const bonus=p.general?.versionKey==="msgs-3990-classic" && g.turn.seat===p.seat?g.turn.flags.filter(s=>s==="feng/3990").length:g.useRecord?.window.actor===p.seat?g.useRecord.window.quota??0:0;
   const book=g.rules.rules, base=attackBudget(g)+bonus;
   const v=snapshot(g);
@@ -238,7 +235,7 @@ function targets(g: Game, p: Player, card: Card, cost?:Price,measure=distances(g
     case "counter":
     case "evade": return [];
     case "recover": return p.hp < p.maxHp ? [null] : [];
-    case "wine": return g.turn.drank && !atlasFree(g,p,cost) && !(g.scenario.training && freeSuit(g,p,cost)) ? [] : [null];
+    case "wine": return g.turn.drank && !rankFree(g,p,cost) && !(g.scenario.training && freeSuit(g,p,cost)) ? [] : [null];
     case "program":
       if (e.aim === "self" || e.aim === "allOthers") return [null];
       break;
@@ -402,7 +399,7 @@ function activeSkills(g: Game, p: Player) {
   const out: string[] = [];
   const others = g.players.filter(t => p !== t && t.life === "alive");
   const ready = (name: string) => has(p, name) && !g.turn.flags.includes(name);
-  out.push(...closingActions(g,p));
+  out.push(...closingActions(g,p),...activeSets(g,p));
   if(canJun(g,p.seat))out.push("msgs-3300-classic/sk-3301");
   if(activeSunLiu(g,p))out.push("msgs-1532-classic/sk-1550");
   if(canChen(g,p))out.push("msgs-3338-classic/sk-3339");
@@ -417,11 +414,8 @@ function activeSkills(g: Game, p: Player) {
   if(canMuster(g,p))out.push(musterSkill.key);
   if(p.general?.versionKey===pang && pangOptions(g,p).length)out.push(deathKey);
   if(g.scenario.identity && p.general?.versionKey===guo && ready(bique) && others.length)out.push(bique);
-  if(p.general?.versionKey===sima && medicines(g,p).length)out.push(qu.key);
   if(p.general?.versionKey===cao && feintTargets(g,p).length)out.push(feint.key);
   if(rongReady(g,p))out.push(rongKey);
-  if(grantReady(g,p))out.push(grantKey);
-  if (p.general?.versionKey)out.push(...fleetActions(g,p));
   out.push(...availableActions(g,p,"early"));
   if (g.scenario.training && ready("机捷") && g.drawPile.length+g.discardPile.length)out.push("机捷");
   if(g.scenario.training)activeTalents(g,p,out);

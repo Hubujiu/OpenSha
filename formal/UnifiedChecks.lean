@@ -1,3 +1,4 @@
+import OpenSha.SetBook
 import OpenSha.TransferBook
 import OpenSha.InterceptBook
 import OpenSha.HistoryBook
@@ -100,6 +101,31 @@ def rejected : Json := Json.mkObj [("accepted", toJson false)]
 def process (json : Json) : Except String Json := do
   let domain ← json.getObjValAs? String "domain"
   match domain with
+  | "rankHistory" =>
+    let n ← json.getObjValAs? Nat "current"
+    let p ← json.getObjValAs? Nat "previous"
+    let version ← json.getObjValAs? String "version"
+    let (unlimited,draw) := ((SelectionSet.rankFor version).map
+      (fun a => SelectionSet.relation a p n)).getD (false,false)
+    return accepted (Json.mkObj [("unlimited",toJson unlimited),("draw",toJson draw)])
+  | "rankSum" =>
+    let d ← json.getObjValAs? Nat "d"
+    let ranks ← json.getObjValAs? (List Nat) "ranks"
+    return accepted (toJson (SelectionSet.rankSum d ranks))
+  | "seatOrder" =>
+    let owner ← json.getObjValAs? Nat "owner"
+    let size ← json.getObjValAs? Nat "size"
+    let seats ← json.getObjValAs? (List Nat) "seats"
+    return accepted (toJson (SelectionSet.order size owner seats))
+  | "setMenu" =>
+    let id ← json.getObjValAs? Nat "id"
+    let lost ← json.getObjValAs? Nat "lost"
+    let pool ← json.getObjValAs? (List Nat) "pool"
+    let seats ← json.getObjValAs? (List Nat) "seats"
+    let paid ← json.getObjValAs? (List Nat) "paid"
+    let chosen ← json.getObjValAs? (List Nat) "chosen"
+    let some a := SelectionSet.actions.find? (·.id == id) | return rejected
+    return accepted (toJson (SelectionSet.menu a lost pool seats paid chosen))
   | "targetRadius" =>
     let facts ← json.getObjValAs? (List Nat) "facts"
     let [owner,source,target,d,limit] := facts | return rejected
