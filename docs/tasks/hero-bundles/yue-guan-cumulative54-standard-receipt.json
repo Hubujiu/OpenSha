@@ -1,0 +1,80 @@
+{
+  "schema": "opensha-cumulative-standard-receipt/1",
+  "pr": 160,
+  "candidate": "0e4568f17958e603f9d4dda75afa1f97fb6c429a",
+  "tree": "f88fb1c3546b8a14e4b0a670fa5ff60f1cbcda3c",
+  "actualCheckout": "204b95aab74a4e4065165ae4db84beb3e2221706",
+  "checkoutTreeIndependentlyConfirmed": false,
+  "ci": {
+    "run": 52202959183,
+    "job": 161428779289,
+    "conclusion": "success",
+    "nsh": {
+      "passed": 893,
+      "failed": 0
+    },
+    "codeSeconds": 68.4,
+    "proofSeconds": 517.7,
+    "totalSelectedSeconds": 586.1,
+    "reportUpload": "skipped",
+    "artifacts": []
+  },
+  "mandatoryDrivers": {
+    "path": "tools/verify.mjs",
+    "blob": "890da7fdfaec27737914b8c2efb50c419c8605ac",
+    "count": 35,
+    "ordered": [
+      "windows",
+      "guo",
+      "h207",
+      "h3",
+      "h3-third",
+      "h109",
+      "yizan",
+      "sun",
+      "deng",
+      "gifts",
+      "h4",
+      "kuai",
+      "voice-life",
+      "h110-cohort",
+      "caoang",
+      "zhou-classic",
+      "h4b-mou-cao",
+      "h4b-ren",
+      "h4b-zhen",
+      "h4b-chun",
+      "h4b-hao",
+      "h4b-hao-high",
+      "h4b-xia",
+      "h4a-pair",
+      "h4a-man",
+      "h4b-cao-xiu",
+      "lou",
+      "h4b-han",
+      "h4c-sun-liu",
+      "h4b-chen",
+      "h2-yang",
+      "h2-qian",
+      "h2-jie-dai",
+      "h3-yue",
+      "guan"
+    ],
+    "actualStandardProofSuccess": true
+  },
+  "targetedReceipt": {
+    "commit": "1d354736a0ab4fcb13e05c60a7b19d45bda13105",
+    "path": "docs/tasks/hero-bundles/yue-guan-cumulative54-targeted-receipt.json",
+    "run": 52201942449,
+    "job": 161425533525
+  },
+  "structure": {
+    "run": 52202142823,
+    "job": 161426162239,
+    "controls": 90
+  },
+  "limitations": [
+    "Actual standard selected code/proof only; no art job or retained artifact. Standard log does not emit every detailed per-hero report; those are established by precise cumulative targeted receipt, not inferred from truncated standard output.",
+    "No actual licensed voice playback, portrait rights, independent whole-hero acceptance, merge or release."
+  ]
+}
