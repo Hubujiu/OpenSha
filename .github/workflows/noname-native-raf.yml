@@ -1,0 +1,52 @@
+name: Noname native browser RAF source oracle
+on:
+  push:
+    branches: [coord/noname-native-raf-oracle]
+    paths:
+      - 'tools/noname-browser-raf/**'
+      - '.github/workflows/noname-native-raf.yml'
+  pull_request:
+    paths:
+      - 'tools/noname-browser-raf/**'
+      - '.github/workflows/noname-native-raf.yml'
+permissions:
+  contents: read
+jobs:
+  native-raf:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: /tools/noname-browser-raf/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+      - name: Fetch only exact original code
+        shell: bash
+        run: |
+          git init "$RUNNER_TEMP/raf-source"
+          git -C "$RUNNER_TEMP/raf-source" remote add origin https://github.com/libnoname/noname.git
+          git -C "$RUNNER_TEMP/raf-source" sparse-checkout set --no-cone '/apps/core/noname/library/element/player.js' '/apps/core/noname/game/index.js'
+          git -C "$RUNNER_TEMP/raf-source" fetch --depth=1 --filter=blob:none origin 8bacf20aa4be118c50b573678a53b12bf7e34280
+          git -C "$RUNNER_TEMP/raf-source" checkout --detach FETCH_HEAD
+      - name: Actual Chromium frames and original guarded Promise source methods
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/raf-harness"
+          cp tools/noname-browser-raf/*.mjs tools/noname-browser-raf/browser-fixture.js "$RUNNER_TEMP/raf-harness/"
+          cd "$RUNNER_TEMP/raf-harness"
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          test -n "$CHROME_PATH"
+          "$CHROME_PATH" --version
+          RAF_RECEIPT="$RUNNER_TEMP/raf-receipt.json" RAF_TAPE="$RUNNER_TEMP/raf-tape.json" node run.mjs "$RUNNER_TEMP/raf-source"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-raf-oracle-receipt
+          path: |
+            ${{ runner.temp }}/raf-receipt.json
+            ${{ runner.temp }}/raf-tape.json
+          if-no-files-found: error
