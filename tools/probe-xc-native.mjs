@@ -16,13 +16,17 @@ function game(seed,strategy){
   let choice=chooseBotAction(v);
   if(q.kind==="draft"){const i=v.candidates.findIndex(c=>c.versionKey===xcVersion);if(i>=0){choice=acts[i];owner=q.actor;}}
   if(q.kind==="play"&&owner!==undefined){
-   if(q.actor===owner){const a=acts.find(x=>x.type==="activate"&&x.name===muzhenKey);if(a)choice=a;}
+   if(q.actor===owner){const weapon=strategy==="seek-use"&&!p.equipment.weapon&&acts.find(x=>x.type==="play"&&g.scenario.cards[x.card].effect.kind==="equipment"&&g.scenario.cards[x.card].effect.slot==="weapon");const a=acts.find(x=>x.type==="activate"&&x.name===muzhenKey);if(weapon)choice=weapon;else if(a)choice=a;}
    else if(g.players[owner].life==="alive"){
-    const a=(strategy==="seek-use"?acts.find(a=>a.type==="play"&&a.target===owner&&(a.as??g.scenario.cards[a.card].name)==="借刀杀人"):undefined)??acts.find(a=>a.type==="play"&&a.target===owner&&["过河拆桥","杀","火杀","雷杀","决斗"].includes(a.as??g.scenario.cards[a.card].name));
+    const face=a=>a.as??g.scenario.cards[a.card].name;
+    const borrow=strategy==="seek-use"?acts.find(a=>a.type==="play"&&a.target===owner&&face(a)==="借刀杀人"):undefined;
+    const rescue=strategy==="seek-use"&&g.players[owner].hand.some(id=>g.scenario.cards[id].name==="桃")?acts.find(a=>a.type==="play"&&a.target!==null&&a.target!==owner&&g.players[a.target].hp<=1&&["杀","火杀","雷杀","决斗"].includes(face(a))):undefined;
+    const a=borrow??rescue??acts.find(a=>a.type==="play"&&a.target===owner&&["过河拆桥","杀","火杀","雷杀","决斗"].includes(face(a)));
+    if(borrow||rescue)console.log("xc-use-opportunity "+JSON.stringify({seed,revision:g.revision,borrow:!!borrow,rescue:!!rescue,owner,action:a}));
     if(a)choice=a;
    }
   }
-  if(q.kind==="evade"||q.kind==="duel"||q.kind==="counter"||q.kind==="borrow"||q.kind==="rescue"){if(q.actor===owner){const a=acts.find(a=>a.type==="respond");if(a)choice=a;}}
+  if(q.kind==="evade"||q.kind==="duel"||q.kind==="counter"||q.kind==="borrow"||q.kind==="rescue"){if(q.actor===owner){const a=acts.find(a=>a.type==="respond");if(a){choice=a;if(q.kind==="borrow"||q.kind==="rescue")console.log("xc-use-submitted "+JSON.stringify({seed,revision:g.revision,prompt:q.kind,owner,action:a}));}}}
   if(q.kind==="pick"){
    const take=q.options.findIndex(o=>o.steps[0]?.kind==="take"&&o.steps[0].target===owner&&!o.steps[0].obtain&&o.steps[0].card!==null&&Object.values(g.players[owner].equipment).includes(o.steps[0].card));
    if(take>=0)choice=acts[take];
@@ -73,7 +77,7 @@ function game(seed,strategy){
 if(process.argv.includes("--fixed")){for(const seed of [0,1])console.log("xc-fixed "+JSON.stringify(game(seed,"give-first")));}else{
 const seek=process.argv.includes("--use");
 let found=false,tries=0;
-for(let seed=0;seed<120&&tries<40;seed++){
+for(let seed=0;seed<200&&tries<64;seed++){
  const g=newMatch(mode,seed).state;if(!g.draft?.pool.some(row=>row.some(h=>h.versionKey===xcVersion)))continue;
  const r=game(seed,seek?"seek-use":"give-first");tries++;
  console.log("xc-trial "+JSON.stringify(r));
