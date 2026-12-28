@@ -1,0 +1,113 @@
+{
+  "schema": "opensha/noname-dynamic-native-choice-receipt/1",
+  "upstream": "libnoname/noname@8bacf20aa4be118c50b573678a53b12bf7e34280",
+  "identityBlob": "15de4e8e4885e9fe0076bc39c6cfb34f84ad7799",
+  "sourceLine": 2302,
+  "getBlob": "2aa678d3d8be792ec9972784fe00c9f9192797b5",
+  "candidate": "79e504c9c6b3debe586bc85f7ff497e5c6c820d7",
+  "tree": "53d1b3120a478e5880e0f82c4fbf590196bf26e5",
+  "workflowPush": "486d3e3fa4d9aedc5d3fa56745e316409372d0a8",
+  "run": 52214124531,
+  "job": 161464641326,
+  "actual": {
+    "outcomes": [
+      {
+        "index": 0,
+        "control": "accept"
+      },
+      {
+        "index": 1,
+        "control": "cancel2"
+      }
+    ],
+    "characters": [
+      {
+        "forced": false,
+        "index": 0,
+        "bool": true,
+        "links": [
+          "fixture_general_A"
+        ]
+      },
+      {
+        "forced": false,
+        "index": null,
+        "bool": false,
+        "links": []
+      },
+      {
+        "forced": true,
+        "index": 1,
+        "bool": true,
+        "links": [
+          "fixture_general_C"
+        ]
+      }
+    ],
+    "dynamic": [
+      {
+        "range": [
+          1,
+          1
+        ],
+        "adapter": true,
+        "links": [
+          "fixture_general_A"
+        ]
+      },
+      {
+        "range": [
+          2,
+          2
+        ],
+        "adapter": false,
+        "links": [
+          "fixture_general_A",
+          "fixture_general_B"
+        ]
+      }
+    ],
+    "rejected": [
+      "wrong-owner",
+      "invalid-index",
+      "unknown-field",
+      "foreign-match",
+      "expired-revision",
+      "disabled",
+      "duplicate",
+      "wrong-owner",
+      "invalid-index",
+      "unknown-field",
+      "foreign-match",
+      "expired-revision",
+      "disabled",
+      "duplicate",
+      "character-wrong-owner",
+      "character-illegal-index",
+      "character-duplicate",
+      "character-wrong-owner",
+      "character-illegal-index",
+      "character-duplicate",
+      "character-wrong-owner",
+      "character-illegal-index",
+      "character-forced-cancel",
+      "character-duplicate",
+      "dynamic-forced-cancel",
+      "dynamic-dual-command"
+    ],
+    "actualNativeDOMControl": true,
+    "actualPauseResume": true,
+    "syntheticShell": true,
+    "physicalMenus": "hold",
+    "fullApplicationBootstrap": false
+  },
+  "scope": "Extract exact unique original expression at CI from pinned source; actual native get.select and current native chooser/filter. Synthetic DOM/character definitions, no brawl, no replaceable character, forced single. Pair is actual native DOM control only; bridge rejects it. No role assignment or full identity match.",
+  "holds": [
+    "arbitrary functions",
+    "brawl",
+    "replaceable characterx and role/setting controls",
+    "pair adapter or option combinations",
+    "physical cards",
+    "full native application"
+  ]
+}
