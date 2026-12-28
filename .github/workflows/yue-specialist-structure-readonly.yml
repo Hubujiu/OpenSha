@@ -1,0 +1,35 @@
+name: Exact Yue scoped structure and old frozen Qian Dai baseline
+on:
+  push:
+    branches: ['dot/hero-i52-yue-specialist-preflight']
+    paths: ['.github/workflows/yue-specialist-structure-readonly.yml','tools/hero-roster-preflight/yue-specialist.mjs','tools/hero-roster-preflight/i52-yue.json']
+permissions:
+  contents: read
+jobs:
+  structure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Exact source plus externally reviewed scope
+        shell: bash
+        run: |
+          set -euo pipefail
+          for pin in 9e128dde8909271dd65cae3763f6bec0de022b0d 21e2fdea4113103659956a497bf85e0003de4d6e 753fe3c354c6d0c80a32240939279336ce7c69fa; do
+            if ! git cat-file -e "$pin^{commit}"; then git fetch --no-tags origin "$pin"; fi
+            git cat-file -e "$pin^{commit}"
+          done
+          node tools/hero-roster-preflight/yue-specialist.mjs tools/hero-roster-preflight/i52-yue.json d12851d99a1f4e83cca93205286d65ba53f6a0ff0afc96792ceb75356544cb34
+          set +e
+          node tools/hero-roster-preflight/yue-specialist.mjs tools/hero-roster-preflight/i52-yue.json 0000000000000000000000000000000000000000000000000000000000000000
+          result=$?
+          set -e
+          test "$result" -ne 0
+          git diff --exit-code HEAD
