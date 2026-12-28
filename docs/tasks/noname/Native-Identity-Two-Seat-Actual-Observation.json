@@ -1,0 +1,807 @@
+{
+  "schema": "opensha/noname-full-app-observation/1",
+  "source": {
+    "repo": "libnoname/noname",
+    "commit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+    "tree": "295b698d6407be077fbb1d3b25c6d5237e4f1490",
+    "license": "GPL-3.0-only",
+    "codeStylePaths": 645,
+    "mediaMaterialized": 0
+  },
+  "candidate": {
+    "commit": "6903350e62261ccc409a343a518472b806b08c80",
+    "tree": "3b4dc17ad858e7aca37a48dc18f5cfc3c4a215ef",
+    "run": 52210827814,
+    "job": 161454090738,
+    "conclusion": "failure"
+  },
+  "seed": 20261228,
+  "seatCount": 2,
+  "mode": "identity/normal",
+  "prior": [
+    {
+      "candidate": "3f46180cc02e1841167b9bf7dac896ddfeb8f4f7",
+      "run": 52209231752,
+      "job": 161448929775,
+      "terminalGames": 2,
+      "conclusion": "failure",
+      "reason": "same-seed last segment 63 vs 40, RNG 1890 vs 779; not full history or onover"
+    },
+    {
+      "candidate": "6856fa258b8ddf38881d5027f2fdf0ae580bbfd7",
+      "run": 52210255426,
+      "job": 161452261821,
+      "terminalGames": 0,
+      "conclusion": "failure",
+      "reason": "original phase0 gameDraw human mulligan choice not yet handled; six all-history entries"
+    }
+  ],
+  "first": {
+    "nativeTerminalResult": false,
+    "phase": 5,
+    "players": [
+      {
+        "seat": "1",
+        "name": "lvmeng",
+        "identity": "zhu",
+        "hp": 3,
+        "maxHp": 4,
+        "hand": 2,
+        "dead": false
+      },
+      {
+        "seat": "0",
+        "name": "diaochan",
+        "identity": "fan",
+        "hp": 0,
+        "maxHp": 3,
+        "hand": 2,
+        "dead": true
+      }
+    ],
+    "allHistoryCount": 341,
+    "allHistoryDigest": "460fc3481835fd5873e8be81c757304f6057157ff88b125824d933120a6a5574",
+    "allHistoryParentUnmapped": 0,
+    "allHistoryTruncated": false,
+    "allHistoryError": null,
+    "nativeSwitchDigest": "09353c259e472046337cb81c7565e8e3659f679aef18dd3f3527eec989eea450",
+    "switchUnmapped": 2,
+    "unknownResultKeys": {
+      "0": 7,
+      "1": 5,
+      "button": 1,
+      "card": 13,
+      "result": 13,
+      "used": 9,
+      "vcards": 1,
+      "color": 2,
+      "judge": 2,
+      "name": 2,
+      "node": 2,
+      "number": 2,
+      "suit": 2,
+      "show_map": 1
+    },
+    "randomCount": 782,
+    "randomObservationDigest": "7148241cf78c67921eba4263aec4ff34f289081c0f97a9f3e6d8ec10f0058f6b",
+    "randomFinalState": 876373626,
+    "globalId": 388,
+    "checkpointStates": {
+      "initialBoundary": "phaseLoop",
+      "initial": {
+        "digest": "108c1d56970b38d56b9b869d623c6118b8c22bef146ee058b0b7e2945afabba0",
+        "players": [
+          {
+            "seat": "0",
+            "name": "diaochan",
+            "identity": "fan",
+            "hp": 3,
+            "maxHp": 3,
+            "dead": false,
+            "zoneCounts": {
+              "h": 4,
+              "s": 0,
+              "e": 0,
+              "j": 0,
+              "x": 0
+            }
+          },
+          {
+            "seat": "1",
+            "name": "lvmeng",
+            "identity": "zhu",
+            "hp": 4,
+            "maxHp": 4,
+            "dead": false,
+            "zoneCounts": {
+              "h": 4,
+              "s": 0,
+              "e": 0,
+              "j": 0,
+              "x": 0
+            }
+          }
+        ],
+        "zoneCounts": {
+          "cardPile": 153,
+          "discardPile": 0,
+          "ordering": 0,
+          "special": 0
+        },
+        "missingPhysicalIds": 0,
+        "clock": {
+          "now": 1798425468114,
+          "date": 1798425467186,
+          "dateDelayed": 211,
+          "dateDelaying": null
+        },
+        "rng": 679,
+        "rngState": 3017965417,
+        "globalId": 294
+      },
+      "mulligan": {
+        "digest": "1cd46810f2f84e15b96889b61a73838b82a21ba3123c64ef5458dd111c1155e2",
+        "players": [
+          {
+            "seat": "0",
+            "name": "diaochan",
+            "identity": "fan",
+            "hp": 3,
+            "maxHp": 3,
+            "dead": false,
+            "zoneCounts": {
+              "h": 4,
+              "s": 0,
+              "e": 0,
+              "j": 0,
+              "x": 0
+            }
+          },
+          {
+            "seat": "1",
+            "name": "lvmeng",
+            "identity": "zhu",
+            "hp": 4,
+            "maxHp": 4,
+            "dead": false,
+            "zoneCounts": {
+              "h": 4,
+              "s": 0,
+              "e": 0,
+              "j": 0,
+              "x": 0
+            }
+          }
+        ],
+        "zoneCounts": {
+          "cardPile": 153,
+          "discardPile": 0,
+          "ordering": 0,
+          "special": 0
+        },
+        "missingPhysicalIds": 0,
+        "clock": {
+          "now": 1798425468113,
+          "date": 1798425467186,
+          "dateDelayed": 211,
+          "dateDelaying": null
+        },
+        "rng": 679,
+        "rngState": 3017965417,
+        "globalId": 294
+      },
+      "auto": {
+        "digest": "0d249028525daacb12b669746e640941cc6449cd7d631dbe261637bef05f9bde",
+        "players": [
+          {
+            "seat": "0",
+            "name": "diaochan",
+            "identity": "fan",
+            "hp": 3,
+            "maxHp": 3,
+            "dead": false,
+            "zoneCounts": {
+              "h": 4,
+              "s": 0,
+              "e": 0,
+              "j": 0,
+              "x": 0
+            }
+          },
+          {
+            "seat": "1",
+            "name": "lvmeng",
+            "identity": "zhu",
+            "hp": 4,
+            "maxHp": 4,
+            "dead": false,
+            "zoneCounts": {
+              "h": 4,
+              "s": 0,
+              "e": 1,
+              "j": 0,
+              "x": 0
+            }
+          }
+        ],
+        "zoneCounts": {
+          "cardPile": 151,
+          "discardPile": 0,
+          "ordering": 1,
+          "special": 0
+        },
+        "missingPhysicalIds": 0,
+        "clock": {
+          "now": 1798425469666,
+          "date": 1798425467186,
+          "dateDelayed": 211,
+          "dateDelaying": "2026-12-28T02:37:49.391Z"
+        },
+        "rng": 727,
+        "rngState": 430097177,
+        "globalId": 342
+      },
+      "terminal": {
+        "digest": "81003022a1d4b37dad178bdc005dfd9090e2bf3c43d1431d801d9d0570402ffe",
+        "players": [
+          {
+            "seat": "0",
+            "name": "diaochan",
+            "identity": "fan",
+            "hp": 0,
+            "maxHp": 3,
+            "dead": true,
+            "zoneCounts": {
+              "h": 2,
+              "s": 0,
+              "e": 0,
+              "j": 0,
+              "x": 0
+            }
+          },
+          {
+            "seat": "1",
+            "name": "lvmeng",
+            "identity": "zhu",
+            "hp": 3,
+            "maxHp": 4,
+            "dead": false,
+            "zoneCounts": {
+              "h": 2,
+              "s": 0,
+              "e": 0,
+              "j": 0,
+              "x": 0
+            }
+          }
+        ],
+        "zoneCounts": {
+          "cardPile": 140,
+          "discardPile": 16,
+          "ordering": 1,
+          "special": 0
+        },
+        "missingPhysicalIds": 0,
+        "clock": {
+          "now": 1798425477688,
+          "date": 1798425467186,
+          "dateDelayed": 489,
+          "dateDelaying": null
+        },
+        "rng": 782,
+        "rngState": 876373626,
+        "globalId": 388
+      }
+    },
+    "actions": [
+      {
+        "kind": "nativeCharacterButtonClick",
+        "id": "diaochan",
+        "before": {
+          "phase": 0,
+          "active": "chooseButton",
+          "activePlayer": "0",
+          "rng": 239,
+          "options": [
+            "caocao",
+            "daqiao",
+            "diaochan",
+            "ganfuren",
+            "ganning",
+            "gongsunzan",
+            "guanyu",
+            "guojia",
+            "huanggai",
+            "huangyueying",
+            "huatuo",
+            "huaxiong",
+            "liubei",
+            "luxun",
+            "lvbu",
+            "machao",
+            "old_re_lidian",
+            "re_yuanshu",
+            "simayi",
+            "std_panfeng",
+            "std_yuejin",
+            "sunquan",
+            "sunshangxiang",
+            "xf_yiji",
+            "xiahoudun",
+            "xuzhu",
+            "zhangfei",
+            "zhangliao",
+            "zhaoyun",
+            "zhenji",
+            "zhouyu",
+            "zhugeliang"
+          ]
+        }
+      },
+      {
+        "kind": "nativeMulliganDecline",
+        "before": {
+          "phase": 0,
+          "active": "gameDraw",
+          "activePlayer": "1",
+          "me": "0",
+          "rng": 679,
+          "globalId": 294
+        }
+      },
+      {
+        "kind": "nativeAutoUIClick",
+        "before": {
+          "phase": 1,
+          "active": "chooseToRespond",
+          "activePlayer": "0",
+          "rng": 727
+        }
+      }
+    ],
+    "pageErrors": 0,
+    "blockedExternal": 0,
+    "blockedAudio": 0,
+    "placeholders": 59,
+    "blockedFonts": 2,
+    "readOnlyFsCalls": 3,
+    "deniedFsWrites": 0
+  },
+  "second": {
+    "nativeTerminalResult": false,
+    "phase": 5,
+    "players": [
+      {
+        "seat": "1",
+        "name": "lvmeng",
+        "identity": "zhu",
+        "hp": 3,
+        "maxHp": 4,
+        "hand": 2,
+        "dead": false
+      },
+      {
+        "seat": "0",
+        "name": "diaochan",
+        "identity": "fan",
+        "hp": 0,
+        "maxHp": 3,
+        "hand": 2,
+        "dead": true
+      }
+    ],
+    "allHistoryCount": 341,
+    "allHistoryDigest": "460fc3481835fd5873e8be81c757304f6057157ff88b125824d933120a6a5574",
+    "allHistoryParentUnmapped": 0,
+    "allHistoryTruncated": false,
+    "allHistoryError": null,
+    "nativeSwitchDigest": "09353c259e472046337cb81c7565e8e3659f679aef18dd3f3527eec989eea450",
+    "switchUnmapped": 2,
+    "unknownResultKeys": {
+      "0": 7,
+      "1": 5,
+      "button": 1,
+      "card": 13,
+      "result": 13,
+      "used": 9,
+      "vcards": 1,
+      "color": 2,
+      "judge": 2,
+      "name": 2,
+      "node": 2,
+      "number": 2,
+      "suit": 2,
+      "show_map": 1
+    },
+    "randomCount": 782,
+    "randomObservationDigest": "202d3cdb118b746ee73799545de0612a7abfc956bd828fc6ca31d96c120652a7",
+    "randomFinalState": 876373626,
+    "globalId": 388,
+    "checkpointStates": {
+      "initialBoundary": "phaseLoop",
+      "initial": {
+        "digest": "1d9e1abb05d5c1f0788f28270eda2fa48fef964c70ce20908fec30a8ff6e64ee",
+        "players": [
+          {
+            "seat": "0",
+            "name": "diaochan",
+            "identity": "fan",
+            "hp": 3,
+            "maxHp": 3,
+            "dead": false,
+            "zoneCounts": {
+              "h": 4,
+              "s": 0,
+              "e": 0,
+              "j": 0,
+              "x": 0
+            }
+          },
+          {
+            "seat": "1",
+            "name": "lvmeng",
+            "identity": "zhu",
+            "hp": 4,
+            "maxHp": 4,
+            "dead": false,
+            "zoneCounts": {
+              "h": 4,
+              "s": 0,
+              "e": 0,
+              "j": 0,
+              "x": 0
+            }
+          }
+        ],
+        "zoneCounts": {
+          "cardPile": 153,
+          "discardPile": 0,
+          "ordering": 0,
+          "special": 0
+        },
+        "missingPhysicalIds": 0,
+        "clock": {
+          "now": 1798425480954,
+          "date": 1798425480125,
+          "dateDelayed": 185,
+          "dateDelaying": null
+        },
+        "rng": 679,
+        "rngState": 3017965417,
+        "globalId": 294
+      },
+      "mulligan": {
+        "digest": "9437f009aac4a1bffaa03e3b168388e51504ca284771ee8a6cd3a3fb6db01316",
+        "players": [
+          {
+            "seat": "0",
+            "name": "diaochan",
+            "identity": "fan",
+            "hp": 3,
+            "maxHp": 3,
+            "dead": false,
+            "zoneCounts": {
+              "h": 4,
+              "s": 0,
+              "e": 0,
+              "j": 0,
+              "x": 0
+            }
+          },
+          {
+            "seat": "1",
+            "name": "lvmeng",
+            "identity": "zhu",
+            "hp": 4,
+            "maxHp": 4,
+            "dead": false,
+            "zoneCounts": {
+              "h": 4,
+              "s": 0,
+              "e": 0,
+              "j": 0,
+              "x": 0
+            }
+          }
+        ],
+        "zoneCounts": {
+          "cardPile": 153,
+          "discardPile": 0,
+          "ordering": 0,
+          "special": 0
+        },
+        "missingPhysicalIds": 0,
+        "clock": {
+          "now": 1798425480953,
+          "date": 1798425480125,
+          "dateDelayed": 185,
+          "dateDelaying": null
+        },
+        "rng": 679,
+        "rngState": 3017965417,
+        "globalId": 294
+      },
+      "auto": {
+        "digest": "04bf2a670bcca51cec5b7d8339ca75eeefdf47fe6c7da162ba0db6083f0c704f",
+        "players": [
+          {
+            "seat": "0",
+            "name": "diaochan",
+            "identity": "fan",
+            "hp": 3,
+            "maxHp": 3,
+            "dead": false,
+            "zoneCounts": {
+              "h": 4,
+              "s": 0,
+              "e": 0,
+              "j": 0,
+              "x": 0
+            }
+          },
+          {
+            "seat": "1",
+            "name": "lvmeng",
+            "identity": "zhu",
+            "hp": 4,
+            "maxHp": 4,
+            "dead": false,
+            "zoneCounts": {
+              "h": 4,
+              "s": 0,
+              "e": 1,
+              "j": 0,
+              "x": 0
+            }
+          }
+        ],
+        "zoneCounts": {
+          "cardPile": 151,
+          "discardPile": 0,
+          "ordering": 1,
+          "special": 0
+        },
+        "missingPhysicalIds": 0,
+        "clock": {
+          "now": 1798425482490,
+          "date": 1798425480125,
+          "dateDelayed": 185,
+          "dateDelaying": "2026-12-28T02:38:02.223Z"
+        },
+        "rng": 727,
+        "rngState": 430097177,
+        "globalId": 342
+      },
+      "terminal": {
+        "digest": "a049be619a8eca6dd0fd73988da841a778d108591d0bc23a79fd0b4187a1e7ae",
+        "players": [
+          {
+            "seat": "0",
+            "name": "diaochan",
+            "identity": "fan",
+            "hp": 0,
+            "maxHp": 3,
+            "dead": true,
+            "zoneCounts": {
+              "h": 2,
+              "s": 0,
+              "e": 0,
+              "j": 0,
+              "x": 0
+            }
+          },
+          {
+            "seat": "1",
+            "name": "lvmeng",
+            "identity": "zhu",
+            "hp": 3,
+            "maxHp": 4,
+            "dead": false,
+            "zoneCounts": {
+              "h": 2,
+              "s": 0,
+              "e": 0,
+              "j": 0,
+              "x": 0
+            }
+          }
+        ],
+        "zoneCounts": {
+          "cardPile": 140,
+          "discardPile": 16,
+          "ordering": 1,
+          "special": 0
+        },
+        "missingPhysicalIds": 0,
+        "clock": {
+          "now": 1798425490465,
+          "date": 1798425480125,
+          "dateDelayed": 455,
+          "dateDelaying": null
+        },
+        "rng": 782,
+        "rngState": 876373626,
+        "globalId": 388
+      }
+    },
+    "actions": [
+      {
+        "kind": "nativeCharacterButtonClick",
+        "id": "diaochan",
+        "before": {
+          "phase": 0,
+          "active": "chooseButton",
+          "activePlayer": "0",
+          "rng": 239,
+          "options": [
+            "caocao",
+            "daqiao",
+            "diaochan",
+            "ganfuren",
+            "ganning",
+            "gongsunzan",
+            "guanyu",
+            "guojia",
+            "huanggai",
+            "huangyueying",
+            "huatuo",
+            "huaxiong",
+            "liubei",
+            "luxun",
+            "lvbu",
+            "machao",
+            "old_re_lidian",
+            "re_yuanshu",
+            "simayi",
+            "std_panfeng",
+            "std_yuejin",
+            "sunquan",
+            "sunshangxiang",
+            "xf_yiji",
+            "xiahoudun",
+            "xuzhu",
+            "zhangfei",
+            "zhangliao",
+            "zhaoyun",
+            "zhenji",
+            "zhouyu",
+            "zhugeliang"
+          ]
+        }
+      },
+      {
+        "kind": "nativeMulliganDecline",
+        "before": {
+          "phase": 0,
+          "active": "gameDraw",
+          "activePlayer": "1",
+          "me": "0",
+          "rng": 679,
+          "globalId": 294
+        }
+      },
+      {
+        "kind": "nativeAutoUIClick",
+        "before": {
+          "phase": 1,
+          "active": "chooseToRespond",
+          "activePlayer": "0",
+          "rng": 727
+        }
+      }
+    ],
+    "pageErrors": 0,
+    "blockedExternal": 0,
+    "blockedAudio": 0,
+    "placeholders": 59,
+    "blockedFonts": 2,
+    "readOnlyFsCalls": 3,
+    "deniedFsWrites": 0
+  },
+  "comparison": {
+    "first": "e5ab39e29db537c2d5704efc958ad6785a13dde915fc98743adb5e19b0a55d18",
+    "second": "5c1a0689e3ac51769d7e5863ac0008b574454e53718bf11a903042a28337ec12",
+    "byteEquivalent": false,
+    "secondOver": true,
+    "firstEvents": 341,
+    "secondEvents": 341,
+    "firstRng": 782,
+    "secondRng": 782,
+    "firstRngDifference": {
+      "ordinal": 680,
+      "first": [
+        250888628,
+        "phase",
+        "1"
+      ],
+      "second": [
+        250888628,
+        "gain",
+        "1"
+      ]
+    },
+    "inputHold": null,
+    "replayInputs": {
+      "characterId": "diaochan",
+      "characterBefore": {
+        "phase": 0,
+        "active": "chooseButton",
+        "activePlayer": "0",
+        "rng": 239,
+        "options": [
+          "caocao",
+          "daqiao",
+          "diaochan",
+          "ganfuren",
+          "ganning",
+          "gongsunzan",
+          "guanyu",
+          "guojia",
+          "huanggai",
+          "huangyueying",
+          "huatuo",
+          "huaxiong",
+          "liubei",
+          "luxun",
+          "lvbu",
+          "machao",
+          "old_re_lidian",
+          "re_yuanshu",
+          "simayi",
+          "std_panfeng",
+          "std_yuejin",
+          "sunquan",
+          "sunshangxiang",
+          "xf_yiji",
+          "xiahoudun",
+          "xuzhu",
+          "zhangfei",
+          "zhangliao",
+          "zhaoyun",
+          "zhenji",
+          "zhouyu",
+          "zhugeliang"
+        ]
+      },
+      "mulliganBefore": {
+        "phase": 0,
+        "active": "gameDraw",
+        "activePlayer": "1",
+        "me": "0",
+        "rng": 679,
+        "globalId": 294
+      },
+      "autoBefore": {
+        "phase": 1,
+        "active": "chooseToRespond",
+        "activePlayer": "0",
+        "rng": 727
+      }
+    },
+    "differences": {
+      "initial": null,
+      "mulligan": null,
+      "auto": null,
+      "history": null,
+      "switches": null,
+      "terminal": null
+    },
+    "qualification": "canonical observed event/result replay only; other nondeterminism remains if unequal"
+  },
+  "admission": {
+    "native2SeatTerminalCompleted": true,
+    "observedBusinessFieldsEquivalent": true,
+    "strictReplayAccepted": false,
+    "physicalConservationProven": false,
+    "unknownResultShapeCount": 14,
+    "unmappedNativeSwitchReferences": 2,
+    "limitations": [
+      "First observed RNG-context difference at ordinal 680, same generated state but current async event differs. Later differences not excluded.",
+      "Wall clock observed but not replayed.",
+      "Unknown result fields' values and unmapped switches prevent a complete semantic trace claim.",
+      "The native onover boolean is local player result, not a general global-winner protocol.",
+      "Observed terminal checkpoint is at onover; pending native events may still be finishing. Physical zone counts and IDs are not a conservation proof.",
+      "No five-seat, ranked, OpenSha equivalence, production isolation, or media authorization claim."
+    ]
+  }
+}
