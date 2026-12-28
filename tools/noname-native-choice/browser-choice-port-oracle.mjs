@@ -100,7 +100,7 @@ _status.lastdragchange=[];_status.dragline=[];
    const pending=event.forResult();
    for(let i=0;i<100&&(!_status.paused||_status.event!==event);i++)await new Promise(r=>setTimeout(r,5));
    check(_status.paused&&_status.event===event,"character chooser not paused");
-   const menu=await port.offer(2);equal(menu?.kind,"character","native character menu");
+   const menu=await port.offer(2);if(menu?.kind!=="character")throw Error("native character hold "+JSON.stringify({checked:event._checked,forceDirect:event.forceDirect,direct:event.direct,complexSelect:event.complexSelect,filterCard:!!event.filterCard,filterTarget:!!event.filterTarget,skill:event.skill,replaceButton:typeof event.custom?.replace?.button,replaceConfirm:typeof event.custom?.replace?.confirm,addButton:typeof event.custom?.add?.button,addConfirm:typeof event.custom?.add?.confirm,fakeforce:event.fakeforce,dragged:_status.dragged,clicked:_status.clicked,tempNoButton:_status.tempNoButton,justdragged:_status.justdragged,draggingtouchdialog:_status.draggingtouchdialog,dialogConnected:event.dialog?.isConnected,selected:[ui.selected.buttons.length,ui.selected.cards.length,ui.selected.targets.length],selectButton:event.selectButton,buttons:event.dialog?.buttons?.map(b=>({native:b instanceof Button,connected:b.isConnected,cls:b.className,args:b._args?.[1],link:b.link,replace:b._replaceButton}))}));
    equal(menu.options,[names[0],names[2]],"native filter excluded illegal button");
    equal(menu.cancel,!spec.forced,"native forced cancel availability");
    equal(await port.offer(1),null,"foreign character choice");
