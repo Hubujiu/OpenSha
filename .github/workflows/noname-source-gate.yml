@@ -1,0 +1,44 @@
+name: Noname source observation gate
+on:
+  push:
+    branches: [coord/noname-source-invariant-gate]
+    paths:
+      - 'tools/noname-source-gate/**'
+      - '.github/workflows/noname-source-gate.yml'
+  pull_request:
+    paths:
+      - 'tools/noname-source-gate/**'
+      - '.github/workflows/noname-source-gate.yml'
+permissions:
+  contents: read
+jobs:
+  source-gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: /tools/noname-source-gate/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+      - name: Fetch only exact observer code and actual source trace
+        shell: bash
+        run: |
+          git init "$RUNNER_TEMP/observer-reference"
+          git -C "$RUNNER_TEMP/observer-reference" remote add origin https://github.com/Hubujiu/OpenSha.git
+          git -C "$RUNNER_TEMP/observer-reference" sparse-checkout set --no-cone '/docs/tasks/noname/Native-Source-Observer-Actual-Traces.json' '/tools/noname-source-observer/native-trace-observer.mjs'
+          git -C "$RUNNER_TEMP/observer-reference" fetch --depth=1 --filter=blob:none origin 8272735736f6f08fe74e50199e411ea62a64b60a
+          git -C "$RUNNER_TEMP/observer-reference" checkout --detach FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/observer-reference" hash-object docs/tasks/noname/Native-Source-Observer-Actual-Traces.json)" = b3ab8cb3a0e383d482f2fb50dad3874f6045e2bf
+      - name: Independent partial gate and actual trace mutation controls
+        shell: bash
+        run: |
+          GATE_RECEIPT="$RUNNER_TEMP/source-gate-receipt.json" node tools/noname-source-gate/verify-fixture.mjs "$RUNNER_TEMP/observer-reference/docs/tasks/noname/Native-Source-Observer-Actual-Traces.json" "$RUNNER_TEMP/observer-reference/tools/noname-source-observer/native-trace-observer.mjs"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: source-gate-receipt
+          path: ${{ runner.temp }}/source-gate-receipt.json
+          if-no-files-found: error
