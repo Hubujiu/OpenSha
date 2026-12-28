@@ -39,7 +39,72 @@ def roster : List Hero := [
   ⟨"貂蝉","群","女",3,["离间","闭月"]⟩]
 
 def names := roster.map Hero.name
-def lookup (name : String) := roster.find? (fun h => h.name == name)
+-- Kernel identifiers for opt-in identity pilots are version keys.
+-- The historical roster and contest pool remain unchanged.
+def pilot : List Hero := [
+  ⟨"msgs-3986-classic","蜀","男",4,["msgs-3986-classic/sk-3987"]⟩,
+  ⟨"msgs-2762-classic","蜀","男",3,["msgs-2762-classic/sk-2772","msgs-2762-classic/sk-2773"]⟩,
+  ⟨"msgs-2828-classic","魏","男",3,["msgs-2828-classic/sk-2829"]⟩,
+  ⟨"msgs-3101-classic","魏","男",3,["msgs-3101-classic/sk-3102","msgs-3101-classic/sk-3103"]⟩,
+  ⟨"msgs-2048-classic","魏","男",3,["msgs-2048-classic/sk-3570","msgs-2048-classic/sk-3572"]⟩,
+  ⟨"msgs-1065-classic","魏","男",4,["msgs-1065-classic/sk-4656"]⟩,
+  ⟨"msgs-2153-classic","魏","男",3,["msgs-2153-classic/sk-4658","msgs-2153-classic/sk-4660"]⟩,
+  ⟨"msgs-2797-classic","蜀","男",3,["msgs-2797-classic/sk-2833","msgs-2797-classic/sk-2834"]⟩,
+  ⟨"msgs-2468-classic","蜀","男",4,["msgs-2468-classic/sk-2469","msgs-2468-classic/sk-2470"]⟩,
+  ⟨"msgs-3004-classic","蜀","女",3,["msgs-3004-classic/sk-3641","msgs-3004-classic/sk-3642"]⟩,
+  ⟨"msgs-3990-classic","魏","男",4,["msgs-3990-classic/sk-3991"]⟩,
+  ⟨"msgs-3998-classic","魏","男",3,["msgs-3998-classic/sk-3999", "msgs-3998-classic/sk-4000"]⟩,
+  ⟨"msgs-3956-classic","魏","男",3,["msgs-3956-classic/sk-3962", "msgs-3956-classic/sk-3963", "msgs-3956-classic/sk-3964"]⟩,
+  ⟨"msgs-4084-classic","魏","男",3,["msgs-4084-classic/sk-4085", "msgs-4084-classic/sk-4086"]⟩,
+  ⟨"msgs-3776-classic","魏","男",3,["msgs-3776-classic/sk-3777", "msgs-3776-classic/sk-3778"]⟩,
+  ⟨"msgs-263-classic","魏","男",4,["msgs-263-classic/sk-264", "msgs-263-classic/sk-265"]⟩,
+  ⟨"msgs-4743-classic","群","男",4,
+    ["msgs-4743-classic/sk-4744","msgs-4743-classic/sk-4745"]⟩,
+  ⟨"msgs-4367-classic","群","男",3,
+    ["msgs-4367-classic/sk-4369","msgs-4367-classic/sk-4368"]⟩,
+  ⟨"msgs-13237-classic","蜀","男",4,
+    ["msgs-13237-classic/sk-13244","msgs-13237-classic/sk-13241"]⟩,
+  ⟨"msgs-3670-classic","群","男",4,
+    ["msgs-3670-classic/sk-3674","msgs-3670-classic/sk-3676"]⟩,
+  ⟨"msgs-12409-classic","蜀","男",4,["msgs-12409-classic/sk-12410"]⟩,
+  ⟨"msgs-2973-classic","蜀","男",4,["msgs-2973-classic/sk-4835"]⟩,
+  ⟨"msgs-3807-classic","魏","女",3,["msgs-3807-classic/sk-3808","msgs-3807-classic/sk-3809"]⟩,
+  ⟨"msgs-3833-classic","魏","男",4,["msgs-3833-classic/sk-3845","msgs-3833-classic/sk-3848"]⟩,
+  ⟨"msgs-3602-classic","魏","男",3,["msgs-3602-classic/sk-3609","msgs-3602-classic/sk-3610"]⟩,
+  ⟨"msgs-2200-classic","魏","男",4,
+    ["msgs-2200-classic/sk-2201","msgs-2200-classic/sk-2202"]⟩,
+  ⟨"msgs-3521-classic","蜀","男",4,["msgs-3521-classic/sk-3522","msgs-3521-classic/sk-3523"]⟩,
+  ⟨"msgs-3525-classic","蜀","男",4,["msgs-3525-classic/sk-3527"]⟩,
+  ⟨"msgs-13406-classic","蜀","男",4,["msgs-13406-classic/sk-13408"]⟩,
+  ⟨"msgs-17464-classic","蜀","男",3,["msgs-17464-classic/sk-17496","msgs-17464-classic/sk-17498"]⟩,
+  ⟨"msgs-1541-classic","蜀","男",4,["msgs-1541-classic/sk-1539","msgs-1541-classic/sk-1540"]⟩,
+  ⟨"msgs-3345-classic","蜀","男",4,["msgs-3345-classic/sk-3346"]⟩,
+  ⟨"msgs-3439-classic","魏","男",4,["msgs-3439-classic/sk-3440"]⟩,
+  ⟨"msgs-2938-classic","蜀","男",4,["msgs-2938-classic/sk-2971"]⟩,
+  ⟨"msgs-13676-classic","魏","男",4,["msgs-13676-classic/sk-13702","msgs-13676-classic/sk-13704"]⟩,
+  ⟨"msgs-4647-classic","魏","男",4,["msgs-4647-classic/sk-4644","msgs-4647-classic/sk-4645","msgs-4647-classic/sk-4646"]⟩,
+  ⟨"msgs-1990-classic","魏","男",4,["msgs-1990-classic/sk-1991"]⟩,
+  ⟨"msgs-12405-classic","魏","女",3,["msgs-12405-classic/sk-12406","msgs-12405-classic/sk-12407"]⟩,
+  ⟨"msgs-2475-classic","魏","男",4,["msgs-2475-classic/sk-2476"]⟩,
+  ⟨"msgs-2611-classic","魏","男",4,["msgs-2611-classic/sk-2649"]⟩,
+  ⟨"msgs-14396-classic","魏","男",4,["msgs-14396-classic/sk-14402","msgs-14396-classic/sk-14401"]⟩,
+  ⟨"msgs-2846-classic","魏","男",4,["msgs-2846-classic/sk-2847"]⟩,
+  ⟨"msgs-1642-classic","魏","男",4,["msgs-1642-classic/sk-1664"]⟩,
+  ⟨"msgs-3300-classic","魏","男",3,["msgs-3300-classic/sk-3301","msgs-3300-classic/sk-3302"]⟩,
+  ⟨"msgs-3170-classic","魏","男",4,["msgs-3170-classic/sk-3173","msgs-3170-classic/sk-3174"]⟩,
+  ⟨"msgs-14393-classic","魏","男",3,["msgs-14393-classic/sk-14394","msgs-14393-classic/sk-14395"]⟩,
+  ⟨"msgs-2731-classic","魏","男",4,["msgs-2731-classic/sk-2746","msgs-2731-classic/sk-2747"]⟩,
+  ⟨"msgs-1532-classic","魏","男",3,["msgs-1532-classic/sk-1549","msgs-1532-classic/sk-1550"]⟩,
+  ⟨"msgs-3338-classic","魏","男",3,["msgs-3338-classic/sk-3339","msgs-3338-classic/sk-3340"]⟩,
+  ⟨"msgs-3664-classic","魏","男",3,["msgs-3664-classic/sk-3667","msgs-3664-classic/sk-3668"]⟩,
+  ⟨"msgs-12848-classic","魏","男",4,["msgs-12848-classic/sk-12853","msgs-12848-classic/sk-12854"]⟩,
+  ⟨"msgs-1556-classic","蜀","男",4,["msgs-1556-classic/sk-4778","msgs-1556-classic/sk-4780"]⟩,
+  ⟨"msgs-2224-classic","魏","男",4,["msgs-2224-classic/sk-2227"]⟩,
+  ⟨"msgs-3120-classic","魏","男",4,["msgs-3120-classic/sk-3121","msgs-3120-classic/sk-3122"]⟩]
+
+def identityNames := names ++ pilot.map Hero.name
+theorem identity_unique : identityNames.Nodup := by decide
+def lookup (name : String) := (roster ++ pilot).find? (fun h => h.name == name)
 def base (name : String) := ((lookup name).map Hero.hp).getD 0
 def has (name skill : String) : Bool := ((lookup name).map (·.skills.contains skill)).getD false
 

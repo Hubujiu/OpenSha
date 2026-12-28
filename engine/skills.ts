@@ -1,3 +1,35 @@
+import {qingceMenu} from "./abilities/guan.ts";
+import {activateShixia} from "./abilities/h2-qian.ts";
+import {offerYangBorrow} from "./abilities/h2-yang-borrow.ts";
+import {activateHannan} from "./abilities/h2-yang-compare.ts";
+import {activateChen} from "./abilities/h4b-chen.ts";
+import {activateSunLiu} from "./abilities/h4c-sun-liu.ts";
+import {startJun} from "./abilities/h4a.ts";
+import {xiaDamage} from "./abilities/xia-closing-pilot.ts";
+import {h4b2Menu,h4b2Damage} from "./abilities/kuai.ts";
+import {aidMenu,aidKey} from "./abilities/mi-gift.ts";
+import {giftMenu,fumanKey} from "./abilities/ma-gift.ts";
+import {h4Damage,h4Menu} from "./abilities/h4-pilot.ts";
+import {guoMenu} from "./abilities/guo-pilot.ts";
+import {bique} from "./abilities/guo-binding.ts";
+import {musterSkill} from "./abilities/pilot-contract.ts";
+import {mouCaoAfter} from "./abilities/h4b-mou-cao.ts";
+import {startChun} from "./abilities/h4b-chun.ts";
+import {chunSkill} from "./abilities/h4b-chun-binding.ts";
+import {musterMenu} from "./abilities/pilot-windows.ts";
+import {dzActivate} from "./abilities/du-zhong.ts";
+import {expel} from "./abilities/h3-third.ts";
+import {feintMenu} from "./abilities/cao-pilot.ts";
+import {feint} from "./abilities/cao-binding.ts";
+import {pangMenu} from "./abilities/pang-pilot.ts";
+import {deathKey,pang} from "./abilities/msgs-2200.ts";
+import {qu} from "./abilities/msgs-3602.ts";
+import {offerQu} from "./abilities/sima-pilot.ts";
+import {rongKey} from "./abilities/rong-binding.ts";
+import {rongMenu} from "./abilities/rong.ts";
+import {grantKey} from "./abilities/atlas-binding.ts";
+import {grantMenu} from "./abilities/msgs-4367.ts";
+import { fleetMenu } from "./abilities/msgs-4743.ts";
 import { afterInjury } from "./abilities/seizure.ts";
 import { earnStrategy } from "./abilities/strategy.ts";
 import { creditWound } from "./abilities/endurance.ts";
@@ -115,10 +147,15 @@ export function afterDamage(g: Game, e: Extract<Effect, { kind: "afterDamage" }>
       creditWound(g,p,amount);
     }
     trace(g, { point: "伤害后", actor, target: source, amount, card });
+    h4b2Damage(g,p,source,amount);
+    xiaDamage(g,p,source,amount);
+    h4Damage(g,actor,amount);
+    mouCaoAfter(g,p,e.mouTicket);
     // Each prompt suspends the resolver. Re-evaluate the next reaction
     // only after the previous choice (and all its consequences) settles.
     for(const reaction of ["刚烈","反馈","遗计","奸雄"] as const)
       if(has(p,reaction))g.stack.push({...e,reaction});
+    offerYangBorrow(g,e);
     return;
   }
   if (p.life !== "alive") return;
@@ -195,7 +232,27 @@ export function guess(g: Game, e: Extract<Effect, { kind: "guess" }>) {
 
 export function selectSkill(g: Game, e: Extract<Effect, { kind: "selectSkill" }>) {
   const { actor, name, cards, targets } = e;
+  if(activateSunLiu(g,g.players[actor],name))return;
+  if(name==="msgs-3338-classic/sk-3339"){activateChen(g,g.players[actor]);return;}
+  if(name==="msgs-3664-classic/sk-3668"){activateHannan(g,g.players[actor]);return;}
+  if(name==="msgs-12848-classic/sk-12853"){activateShixia(g,g.players[actor]);return;}
+  if(name==="msgs-3300-classic/sk-3301"){startJun(g,actor);return;}
+  if(qingceMenu(g,actor,name))return;
+  if(h4b2Menu(g,actor,name))return;
+  if(h4Menu(g,actor,name))return;
   const p = g.players[actor];
+  if(name===aidKey)return aidMenu(g,e);
+  if(name===fumanKey)return giftMenu(g,e);
+  if(name===chunSkill.key)return startChun(g,actor);
+  if(name===musterSkill.key)return musterMenu(g,actor);
+  if(name===expel){dzActivate(g,p);return;}
+  if(name===deathKey && p.general?.versionKey===pang)return pangMenu(g,actor);
+  if(name===bique)return guoMenu(g,actor);
+  if(name===qu.key)return offerQu(g,actor);
+  if(name===feint.key)return feintMenu(g,actor);
+  if(name===rongKey)return rongMenu(g,actor);
+  if(name===grantKey)return grantMenu(g,e);
+  if(p.general?.versionKey && fleetMenu(g,e))return;
   if (name === "激将") {
     const choices: Option[] = lordTargets(g,p).map(target => {
       const request = { kind: "lordAttack" as const, actor, target };

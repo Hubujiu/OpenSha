@@ -1,3 +1,5 @@
+import {classicYue} from "./abilities/msgs-2224.ts";
+import {offerYuePilot} from "./abilities/h3-yue.ts";
 // Jobs outside the public rule language deal with hidden cards or costs.
 // The public interface is still a stamped choice, never an executable hook.
 import { cost } from "./abilities/payment.ts";
@@ -87,6 +89,7 @@ export function guardTarget(g:Game,u:Use,t:Player){
 export function resolveTrait(g:Game,e:TraitJob){
   const {actor,name}=e, owner=g.players[actor];
   if(owner.life==="dead")return;
+  if(e.name==="骁果"&&classicYue(owner))return offerYuePilot(g,owner,e.target);
   if(name!=="应战" && !has(owner,name))return;
   const log=announce(actor,name);
   const offer=(label:string,steps:Effect[],priority=1)=>pick(g,actor,name,[{label,priority,steps:[log,...steps]},quit]);

@@ -1,0 +1,153 @@
+{
+  "versionKey": "msgs-2938-classic",
+  "source": "https://github.com/Hubujiu/OpenSha/blob/48b4150c59f477413d03c3cdfea2c1c3977abf35/docs/tasks/hero-bundles/deliveries/msgs-2938.json",
+  "deliverySha256": "d66fd3b0dcb79da039908d75a21af10226f58b02b8d198a1bea8d12ca2894b21",
+  "sourceRevision": 41579,
+  "mode": "identity-pilot-1-5-msgs-2938-classic",
+  "skills": [
+    "sk-2971"
+  ],
+  "enabledByDefault": false,
+  "verification": {
+    "identity": "Exact local NSH 810/810 full code gate PASS 65.7s",
+    "moves": 1356,
+    "seed": 0,
+    "policies": [
+      "gift",
+      "self",
+      "decline",
+      "declineFollow"
+    ],
+    "behavior": "Four actual complete matches independently Lean-accepted; 13 modified traces rejected",
+    "lean": "Lean 4.19.0 full proof PASS 318.9s; 2367 declarations, 17664 VM outputs",
+    "base": "310370bf27ba004cd39df90806fdfde156b76ecf",
+    "executedCommit": "5ef88e2beca6aa18fc5aafda52b66f092a15cf87",
+    "localNativeReceipt": "https://github.com/Hubujiu/OpenSha/blob/codex/hero-self-integrate-zhou-classic/docs/tasks/hero-bundles/I3-ZhouClassic-5ef88e2-native-receipt.md",
+    "runs": [
+      {
+        "key": "msgs-2938-classic",
+        "seed": 0,
+        "policy": "gift",
+        "moves": 319,
+        "owner": 4,
+        "result": "主忠",
+        "selected": 1,
+        "offers": 3,
+        "self": 0,
+        "gift": 3,
+        "decline": 0,
+        "follow": 1,
+        "declineFollow": 0,
+        "stale": 319,
+        "foreign": 319,
+        "badIndex": 4,
+        "voice": 3,
+        "intro": 1,
+        "death": 0,
+        "resultVoice": 1,
+        "restoreOffer": 1,
+        "restoreFollow": 1
+      },
+      {
+        "key": "msgs-2938-classic",
+        "seed": 0,
+        "policy": "self",
+        "moves": 315,
+        "owner": 4,
+        "result": "主忠",
+        "selected": 1,
+        "offers": 2,
+        "self": 2,
+        "gift": 0,
+        "decline": 0,
+        "follow": 0,
+        "declineFollow": 0,
+        "stale": 315,
+        "foreign": 315,
+        "badIndex": 2,
+        "voice": 2,
+        "intro": 1,
+        "death": 0,
+        "resultVoice": 1,
+        "restoreOffer": 1,
+        "restoreFollow": 0
+      },
+      {
+        "key": "msgs-2938-classic",
+        "seed": 0,
+        "policy": "decline",
+        "moves": 350,
+        "owner": 4,
+        "result": "主忠",
+        "selected": 1,
+        "offers": 1,
+        "self": 0,
+        "gift": 0,
+        "decline": 1,
+        "follow": 0,
+        "declineFollow": 0,
+        "stale": 350,
+        "foreign": 350,
+        "badIndex": 1,
+        "voice": 0,
+        "intro": 1,
+        "death": 1,
+        "resultVoice": 1,
+        "restoreOffer": 1,
+        "restoreFollow": 0
+      },
+      {
+        "key": "msgs-2938-classic",
+        "seed": 0,
+        "policy": "declineFollow",
+        "moves": 372,
+        "owner": 4,
+        "result": "主忠",
+        "selected": 1,
+        "offers": 1,
+        "self": 0,
+        "gift": 1,
+        "decline": 0,
+        "follow": 0,
+        "declineFollow": 1,
+        "stale": 372,
+        "foreign": 372,
+        "badIndex": 2,
+        "voice": 1,
+        "intro": 1,
+        "death": 1,
+        "resultVoice": 1,
+        "restoreOffer": 1,
+        "restoreFollow": 1
+      }
+    ]
+  },
+  "accepted": false,
+  "pending": [
+    "hosted CI/Windows; exact local full native code+proof passed",
+    "exceptional out-of-range follow-up, virtual/converted/assisted response and weapon interleavings semantic source review",
+    "independent skill and reference review",
+    "portrait rights and layered visual quality",
+    "licensed recording, real playback and subtitle sync",
+    "ranked eligibility and complete game"
+  ],
+  "acceptance": {
+    "status": "开发中",
+    "displayName": "周仓",
+    "version": "经典",
+    "sourceModes": [
+      "身份"
+    ],
+    "identity": "独立固定候选真实810/810及全Lean通过；未纳入共享I；非正式武将验收",
+    "ranked": "资料未列排位，关闭",
+    "voice": {
+      "approvedRecording": null,
+      "playback": "未验"
+    },
+    "portrait": {
+      "permission": "未获授权",
+      "assetSha256": null
+    },
+    "independentReview": null
+  }
+}

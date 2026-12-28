@@ -1,4 +1,4 @@
-import { Text, View, pixelRatio } from "nsh";
+import { Image, Text, View, pixelRatio } from "nsh";
 import { paperEdge, stripEdge, tabDepth } from "./material.tsx";
 import type { JSX } from "nsh";
 import { glyph, lettering, printed, stock, at } from "./common.tsx";
@@ -18,7 +18,11 @@ export function portrait(p:Page,skin:Binding,key:string){
   const x=stripWidth(p);
   const box={x,y:0,width:p.width-x,height:p.height};
   const asset=skin.portraits[key];
-  return asset && printed(p.id+"-portrait",asset,box);
+  if(!asset)return lettering(p.id+"-portrait-label",key,
+    {x:x+box.width*.14,y:p.height*.16,width:box.width*.72,height:p.height*.68},indigo,true);
+  return <Image testID={p.id+"-portrait"} class="absolute" src={asset}
+    style={{...at(box),pointerEvents:"none",objectFit:skin.portraitFit??"fill",
+      objectPosition:skin.portraitPosition??"center"}}/>;
 }
 export function paperStrip(p:Page,skin:Binding){
   return printed(p.id+"-binding",skin.strip,{x:0,y:0,width:stripWidth(p),height:p.height});
@@ -70,7 +74,8 @@ function seal(p:Page,key:"role"|"team",atlas:Imprints,label:string,second=false)
     y+=size;size=sizes[i];
   }
   const box={x:0,y:0,width:w,height:w};
-  return <View testID={id} class="absolute" style={{pointerEvents:"none",
+  return <View testID={id} accessibilityLabel={(key==="role"?"身份":"队伍")+" · "+(label==="未知"?"未公开":label)}
+    class="absolute" style={{pointerEvents:"none",
     left:p.width-w*.705,top:w*(second?.76:-.242),width:w,height:w,
     transform:[{rotate:round?"4deg":"-6deg"}]}}>
     {tabDepth(w,round)}

@@ -4,7 +4,7 @@ import type { Action } from "../engine/model.ts";
 import { phases, phaseName } from "../engine/model.ts";
 import type { Perspective, VisiblePlayer } from "../engine/view.ts";
 import { def } from "../engine/zones.ts";
-import { describe, instruction, message, objective, skills, who } from "./labels.ts";
+import { describe, instruction, message, objective, skills, skillTitle, who } from "./labels.ts";
 import { brush, button, face, gold, hp, ivory, line, panel, portrait, soft } from "./pieces.tsx";
 import { flourish } from "./fx.tsx";
 import { cardCue, heroCue, shownPlay } from "./feedback.ts";
@@ -14,6 +14,8 @@ import type { Selection } from "./selection.ts";
 import { crest,counter,mission,outcome } from "./contest.ts";
 import { forms } from "../standard/contest.ts";
 import { battlefield } from "./battlefield.tsx";
+import { liveHero } from "./live-paper.tsx";
+import { toSeat } from "./paper/project.ts";
 
 export type Panel = "log" | "pile" | "menu" | "variant" | "map" | number | null;
 export interface Controls {
@@ -125,9 +127,11 @@ export function board(v: Perspective, width: number, height: number, s: Selectio
     const mid = !local && !!active && !slim && !badge;
     const act = q?.kind==="play" ? "出牌" : q?.kind==="discard" ? "弃牌" : q?.kind==="pick" ? "选择" : "响应";
     const note = chosen ? "已选中" : badge || (mid ? act+"中" : "");
+    const paper=toSeat(v.scenario,p,describe,()=>undefined);
     const headerH = Math.min(size*.211,tall*.155,48)*(label.length===3?3.75:2.94);
     const gem = Math.max(6,Math.min(22,Math.round(size*.133),(tall-band-4-headerH)/p.maxHp));
-    return <View testID={"seat-" + p.seat} role="button" accessibilityLabel={label}
+    return <View testID={"seat-" + p.seat} role="button"
+      accessibilityLabel={label+"，"+(c?sigil:p.role??"身份未公开")+"，体力 "+p.hp+"/"+p.maxHp+"，手牌 "+p.handSize}
       onPress={() => {
         if(can) ctl.select(toggle(p.seat));
         else { if(p.general)ctl.media.show({...heroCue(p.general),seat:p.seat},1150); ctl.open(p.seat); }
@@ -136,29 +140,29 @@ export function board(v: Perspective, width: number, height: number, s: Selectio
       style={{ width:size, height:tall, borderRadius:6, opacity:p.life==="dead"?.52:1,
         boxShadow: "0 3px "+(active||chosen?17:can?11:7)+"px "+aura,
         transform:hit ? [{ translateX:ctl.media.pulse.interpolate({inputRange:[0,.05,.12,.19,.25,1],outputRange:[0,-5,4,-2,0,0]}) }]:[] }}>
-      {p.general ? portrait(p.general,size,tall,true) :
+      {paper ? liveHero({id:"seat-"+p.seat,width:size,height:tall},paper,!c) :
         <View class="items-center justify-center" style={{width:size,height:tall,borderRadius:5,
           backgroundImage:"linear-gradient(145deg,#534738,#191f22)"}}>
           <Text style={{fontFamily:brush,fontSize:Math.max(18,size*.34),color:"#d0bd96"}}>隐</Text>
         </View>}
-      <View class="absolute inset-0" style={{ borderRadius:6,
-        backgroundImage:"linear-gradient(180deg,#10040500 48%,#0e070815 67%,#160a08d9 100%)" }}/>
+      <View class="absolute" style={{left:paper?size*.18:0,right:0,bottom:0,height:tall*.35,borderRadius:6,
+        backgroundImage:"linear-gradient(180deg,#10040500,#0e070815 50%,#160a08d9 100%)",pointerEvents:"none"}}/>
       {(entry||hit)&&play&&flourish(ctl.media,hit?"fire":play.accent)}
-      <View class="absolute" style={{ right:3,top:4,borderRadius:4,paddingHorizontal:slim?2:4,paddingVertical:1,
+      {(!paper||c)&&<View class="absolute" style={{ right:3,top:4,borderRadius:4,paddingHorizontal:slim?2:4,paddingVertical:1,
         borderColor:p.role?"#f4ce8c":"#b79966b0",borderWidth:1,
         backgroundColor:p.role==="主公"?"#a52b1aec":c && p.team>=0 ?
           ["#9a381fee","#284964f0","#49643cef","#5a416aef","#524524ee","#59322dee"][p.team] :
           p.role?"#4e2618ef":"#191212c7" }}>
         <Text style={{color:ivory,fontSize:slim?10:size<121?12:14,fontWeight:600}}>{sigil}</Text>
-      </View>
-      {extra!=="" && <View class="absolute" style={{right:3,top:slim?22:29,paddingHorizontal:3,
+      </View>}
+      {extra!=="" && <View class="absolute" style={{right:3,top:paper?Math.max(30,size*.26):slim?22:29,paddingHorizontal:3,
         borderRadius:3,backgroundColor:"#170f0ce6"}}>
         <Text style={{color:"#ffe1a0",fontSize:slim?10:13}}>{extra}</Text>
       </View>}
-      <View class="absolute" style={{bottom:band+1,left:3,padding:1,borderRadius:8,backgroundColor:"#130d0b86"}}>
+      {!paper&&<View class="absolute" style={{bottom:band+1,left:3,padding:1,borderRadius:8,backgroundColor:"#130d0b86"}}>
         {p.maxHp>6 ? <Text style={{color:ivory,fontSize:slim?11:14}}>{p.hp+"/"+p.maxHp}</Text>:hp(p.hp,p.maxHp,true,true,gem)}
-      </View>
-      <View class="absolute flex-row items-center" style={{bottom:1,left:2,right:2,height:band,gap:2}}>
+      </View>}
+      <View class="absolute flex-row items-center" style={{bottom:1,left:paper?Math.round(size*.18):2,right:2,height:band,gap:2}}>
         <View class="items-center justify-center" style={{height:band-2,minWidth:band+3,paddingHorizontal:3,
           backgroundImage:"linear-gradient(120deg,#d6a565,#fff1c1 55%,#c2965b)",borderRadius:3,
           borderColor:"#60370f",borderWidth:1}}>
@@ -217,7 +221,7 @@ export function board(v: Perspective, width: number, height: number, s: Selectio
   function controls() {
     const list = [
       ...(variants.length > 1 ? [button("variant","用法",() => ctl.open("variant"),false,true,true)] : []),
-      ...abilities.map(a => button("skill-" + a.name,v.abilityTitles[a.name] ?? a.name,() => ctl.send(a),false,true,compact)),
+      ...abilities.map(a => button("skill-" + a.name,v.abilityTitles[a.name] ?? skillTitle(a.name),() => ctl.send(a),false,true,compact)),
       button("confirm",q?.kind === "discard" ? "弃置" : me ? "出牌" : "响应",
         () => { if (confirm) ctl.send(confirm); },true,!!confirm,compact),
       ...(fallback ? [button("pass", fallback.type === "end" ? "结束出牌" : "放弃",
@@ -302,7 +306,7 @@ export function board(v: Perspective, width: number, height: number, s: Selectio
               {inspect.partner && <Text style={{color:gold,fontSize:15}}>{"副将 · "+inspect.partner.name}</Text>}
               {c && <Text style={{color:gold,fontSize:14}}>{[counter(v,inspect),c.intel[inspect.seat]].filter(Boolean).join("  ·  ")}</Text>}
               <Text style={{ color: ivory, fontSize: 15 }}>{"体力 " + inspect.hp + "/" + inspect.maxHp + "   手牌 " + inspect.handSize + "   距离 " + inspect.distance + "   范围 " + inspect.range}</Text>
-              {inspect.general?.skills.map(k => <Text style={{ color: soft, fontSize: 15 }}>{k + " · " + (skills[k]??"")}</Text>)}
+              {inspect.general?.skills.map(k => <Text style={{ color: soft, fontSize: 15 }}>{skillTitle(k) + " · " + (skills[k]??"")}</Text>)}
               {Object.values(inspect.equipment).map(id => <View class="flex-row items-center" style={{gap:10}}>
                 {face(v.scenario.cards[id],49,70,false,true)}
                 <Text style={{ color: gold, fontSize: 15,flex:1 }}>{name(id) + " · " + describe(v.scenario.cards[id])}</Text>

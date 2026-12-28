@@ -1,0 +1,152 @@
+{
+  "versionKey": "msgs-3120-classic",
+  "source": "https://github.com/Hubujiu/OpenSha/blob/b27aeb58a7d4739ea328c6764383255095bfa1f3/docs/tasks/hero-bundles/deliveries/msgs-3120.json",
+  "deliverySha256": "1a4b65d238578fa7f50aa5e2aaabab76dabc3e00497758e343e8ef52bd8bbd28",
+  "mode": "identity-pilot-1-5-msgs-3120-classic",
+  "skills": [
+    "sk-3121",
+    "sk-3122"
+  ],
+  "enabledByDefault": false,
+  "verification": {
+    "identity": "node tools/verify-guan.mjs",
+    "behavior": "nsh test tests/guan-pilot.test.ts",
+    "application": "nsh test Guan.test.tsx",
+    "seeds": [
+      0
+    ],
+    "moves": 283,
+    "negative": [
+      "仅自己、回合外、错席",
+      "无阵亡、重复或不等量交换",
+      "未觉醒、未支付、取消或伪造来源"
+    ]
+  },
+  "pending": [
+    "independent review",
+    "ranked eligibility",
+    "portrait rights",
+    "licensed clips",
+    "live playback",
+    "platform"
+  ],
+  "accepted": false,
+  "acceptance": {
+    "status": "开发中",
+    "displayName": "毌丘俭",
+    "version": "经典",
+    "sourceFaction": "魏",
+    "identityFaction": "魏",
+    "sourceModes": [
+      "身份",
+      "国战",
+      "欢乐"
+    ],
+    "identity": "经典五人试点",
+    "ranked": "2026 S12 名单未列入，当前资格待核",
+    "report": ".nsh/ci/reports/hero-pilots/msgs-3120-classic.json",
+    "portrait": {
+      "permission": "未获授权",
+      "referenceSha256": null,
+      "assetSha256": null,
+      "layers": null,
+      "cardPlacement": null,
+      "visualComparison": null
+    },
+    "skills": {
+      "sk-3121": {
+        "name": "征荣",
+        "positive": "偶次指定他人，取手牌或装备置荣",
+        "negative": "仅自己、回合外、错席",
+        "branches": [
+          "base"
+        ],
+        "unobserved": []
+      },
+      "sk-3122": {
+        "name": "鸿举",
+        "positive": "准备阶段三荣且有阵亡，摸牌、交换、减上限并授清侧",
+        "negative": "无阵亡、重复或不等量交换",
+        "branches": [
+          "base"
+        ],
+        "unobserved": []
+      },
+      "sk-3123": {
+        "name": "清侧",
+        "positive": "弃荣与场上牌",
+        "negative": "未觉醒、未支付、取消或伪造来源",
+        "branches": [
+          "base"
+        ],
+        "unobserved": [],
+        "source": "sk-3122"
+      }
+    },
+    "derivedSkills": "未登记，待独立复核",
+    "subtitles": [
+      {
+        "pointer": "/voice/0/subtitle",
+        "address": "hero/intro/-/base",
+        "take": 1,
+        "textSha256": "67d9a79ee589d4bfc8fd59da613dd2503f0385735e03b0b570b253c01c594fb3",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/1/subtitle",
+        "address": "hero/death/-/base",
+        "take": 1,
+        "textSha256": "25dc19a23ae27e1c1b73dbc7d899809a5082d69fcc3f48337e0b420f61cf4817",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/2/subtitle",
+        "address": "hero/win/-/base",
+        "take": 1,
+        "textSha256": "5f45ed2bb80b06a9cc6996a3b04dc64239d6e4b5b31fe0128f0400f90271483b",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/3/subtitle",
+        "address": "hero/loss/-/base",
+        "take": 1,
+        "textSha256": "eb89039156ee83a8e6cbc49c7eb0ea23b5d2967f87a6c7ec4015459109205982",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/4/subtitle",
+        "address": "hero/draw/-/base",
+        "take": 1,
+        "textSha256": "1e672fa374eb60f2fdb5a5a42e17c1440802ea97993658c8bb71269b8c46475d",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/5/subtitle",
+        "address": "printed/skill/sk-3121/base",
+        "take": 1,
+        "textSha256": "aeef7bc0c6824e6527d087bbd1b8c1c09211386f12944cdbcfa5abfec03f4acf",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/6/subtitle",
+        "address": "printed/skill/sk-3122/base",
+        "take": 1,
+        "textSha256": "0ca3e63931b5af89881a623e2229eddd584fbac2f0b1f09637babe742905e567",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/7/subtitle",
+        "address": "sk-3122/skill/sk-3123/base",
+        "take": 1,
+        "textSha256": "0f7e66eeb6bfc1d89b367239f95f23a297130d98b949d899457ab9f0a32e4088",
+        "review": "待审"
+      }
+    ],
+    "recordings": [],
+    "playback": "pending",
+    "reviewer": null
+  },
+  "derived": [
+    "sk-3123"
+  ]
+}

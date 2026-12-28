@@ -1,5 +1,5 @@
 import { test,expect } from "nsh/test";
-import { newMatch,submit,restore,encode } from "../engine/match.ts";
+import { newMatch,submit,restore,restoreAsync,encode } from "../engine/match.ts";
 import { legalActions,distances } from "../engine/rules.ts";
 import { saveIdentity,scenarioId } from "../engine/ruleset/pack.ts";
 import { identity } from "../standard/identity.ts";
@@ -38,6 +38,29 @@ test("same-id edited cards and shallowly frozen options cannot reuse a cached sa
   seats[0].maxHp++;
   expect(()=>restore(cfg,save)).toThrow();
   expect(()=>restore({...s,baseRange:2},save)).toThrow();
+});
+
+test("asynchronous restore yields, matches synchronous state and rejects a later noncanonical command",async()=>{
+  const s=contest("streak");
+  let m=newMatch(s,158);
+  for(let i=0;i<140;i++)m=automatic(m);
+  const text=encode(m),synchronous=restore(s,text);
+  let yielded=false;
+  const timer=setTimeout(()=>{yielded=true},0);
+  const restored=await restoreAsync(s,text);
+  clearTimeout(timer);
+  expect(yielded).toBe(true);
+  expect(restored).toEqual(synchronous);
+  expect(encode(restored)).toBe(text);
+  const invalid=JSON.parse(text);
+  const index=invalid.moves.findIndex((row:unknown[],i:number)=>i>=32 && row.length<8);
+  expect(index>=32).toBe(true);
+  invalid.moves[index].push(null);
+  const malformed=JSON.stringify(invalid);
+  expect(()=>restore(s,malformed)).toThrow(/Noncanonical move/);
+  let rejected="";
+  try{await restoreAsync(s,malformed)}catch(error){rejected=error instanceof Error?error.message:String(error)}
+  expect(rejected).toBe("Noncanonical move");
 });
 
 test("one distance enumeration distinguishes paid horses, marks and live seats",()=>{

@@ -13,6 +13,22 @@ structure Command where
   name : String
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
+namespace Yizan
+open Conversions
+def paid (owner : Nat) (awake : Bool) (owned : List Nat) (c : Command) : Bool :=
+  c.actor == owner && c.choice == 2469 && (c.kind == 2 || c.kind == 6) &&
+  ["杀","火杀","雷杀","闪","桃","酒"].contains c.name &&
+  c.costs.length == (if awake then 1 else 2) && decide c.costs.Nodup &&
+  c.costs.all (fun id => id < Deck.table.size && owned.contains id) &&
+  c.costs.any (fun id => (Deck.card id).family == 0)
+
+def receipts (c : Command) : List Receipt :=
+  match c.costs with
+  | [a,b] => [⟨a,code c.name⟩,⟨b,6⟩]
+  | _ => issue c.kind c.name c.costs
+
+end Yizan
+
 namespace Intent
 open Targeting
 
@@ -78,7 +94,9 @@ def red (s : Frame) (id : Nat) := suit s id == 1 || suit s id == 3
 create equipment or alter the ownership ledger of the original card. -/
 def aliasOf (s : Frame) (p : Person) (id : Nat) :=
   let raw := Deck.face id
-  if held p id && s.book.any (·.point == "@cardName") then
+  if p.general == "msgs-13237-classic" && p.hp == 1 && raw == "闪" then "杀"
+  else if p.general == "msgs-3525-classic" && weapon p == "" && (raw == "火杀" || raw == "雷杀") then "杀"
+  else if held p id && s.book.any (·.point == "@cardName") then
     let e := Ruleset.Signal.mk "@cardName" s.actor none raw (family raw) 0 none
     let code := Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length)
       s.rulesView e ⟨0,21⟩ 0
@@ -96,7 +114,8 @@ def recast (s : Frame) (p : Person) (c : Command) :=
 
 /-- Conversion has to be witnessed by the physical cards and an actual
 skill or weapon. Ownership and disjointness are checked by the outer gate. -/
-def material (s : Frame) (p : Person) (c : Command) : Bool :=
+def ordinaryMaterial (s : Frame) (p : Person) (c : Command) : Bool :=
+  c.choice == 0 &&
   match c.costs with
   | [i] =>
     let face := aliasOf s p i
@@ -105,7 +124,8 @@ def material (s : Frame) (p : Person) (c : Command) : Bool :=
     else (
       (c.name == "杀" && ((has p "武圣" && red s i) || (has p "龙胆" && face == "闪"))) ||
       (c.name == "闪" && ((has p "龙胆" && tag face == 1) ||
-       (has p "倾国" && !red s i && held p i))) ||
+       (has p "倾国" && !red s i && held p i) ||
+       (p.general == "msgs-12405-classic" && !red s i && p.hand.contains i))) ||
       (c.name == "过河拆桥" && has p "奇袭" && !red s i) ||
       (c.name == "乐不思蜀" && has p "国色" && suit s i == 3) ||
       (c.name == "桃" && has p "急救" && s.owner != s.actor && red s i && s.demand == 4) ||
@@ -113,12 +133,18 @@ def material (s : Frame) (p : Person) (c : Command) : Bool :=
   | [i,j] => weapon p == "丈八蛇矛" && c.name == "杀" && held p i && held p j
   | _ => false
 
+theorem explicit_source_not_spear {s : Frame} {p : Person} {c : Command}
+    (h : c.choice ≠ 0) : ordinaryMaterial s p c = false := by
+  simp [ordinaryMaterial,h]
+
 theorem physical_or_spear {s : Frame} {p : Person} {c : Command}
-    (ok : material s p c) :
+    (ok : ordinaryMaterial s p c) :
     c.costs.length = 1 ∨
     (c.costs.length = 2 ∧ weapon p = "丈八蛇矛" ∧ c.name = "杀" ∧
       ∀ i ∈ c.costs, held p i = true) := by
-  unfold material at ok
+  unfold ordinaryMaterial at ok
+  rw [Bool.and_eq_true] at ok
+  have ok := ok.2
   split at ok
   · left; simp_all only [List.length_singleton]
   · rename_i i j h
@@ -126,6 +152,26 @@ theorem physical_or_spear {s : Frame} {p : Person} {c : Command}
     right
     simp [h,ok.1.1.1,ok.1.1.2,ok.1.2,ok.2]
   · contradiction
+
+def material (s : Frame) (p : Person) (c : Command) :=
+  ordinaryMaterial s p c || (p.general == "msgs-2468-classic" &&
+    Yizan.paid s.actor s.pilot.longyuan (p.hand ++ p.equipment) c)
+
+def atlasRank : List Nat → Nat
+  | [i] => (Deck.card i).rank
+  | _ => 0
+
+def multiple (s : Frame) (p : Person) (paid : List Nat) :=
+  p.general == "msgs-4367-classic" && s.atlasRank > 0 && atlasRank paid > 0 &&
+    atlasRank paid % s.atlasRank == 0
+
+theorem multiple_iff (s : Frame) (p : Person) (paid : List Nat) :
+    multiple s p paid ↔ p.general = "msgs-4367-classic" ∧ 0 < s.atlasRank ∧
+      0 < atlasRank paid ∧ atlasRank paid % s.atlasRank = 0 := by
+  simp [multiple, and_assoc]
+
+def repeatDrink (s : Frame) (c : Command) :=
+  s.usage.drank && (s.people[s.actor]?.map fun p => multiple s p c.costs).getD false
 
 def unlimited (p : Person) (paid : List Nat) := has p "咆哮" || weapon p paid == "诸葛连弩"
 def halberd (p : Person) (c : Command) :=
@@ -145,16 +191,20 @@ def afterPayment (s : Frame) (a : Nat) (p : Person) (paid : List Nat) : Ruleset.
 /-- A slash of any nature uses the same counter. The accepted amount
 is recomputed by both referees before the physical payment. -/
 def quota (s : Frame) (p : Person) (paid : List Nat) : Int :=
-  let base : Nat := if unlimited p paid then 65535 else 1
+  let base : Nat := if multiple s p paid || unlimited p paid then 65535 else 1
   if s.book.any (·.point == "@cardUsable") then
     let e := Ruleset.Signal.mk "@cardUsable" s.owner none "杀" "基本" base none
     Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length)
       (afterPayment s s.owner p paid) e ⟨0,65535⟩ base
   else base
 
+def loyalty (s : Frame) (p : Person) :=
+  (p.general == "msgs-3990-classic" && s.flags.contains "feng/3990" && s.usage.attacks <= (s.flags.filter (· == "feng/3990")).length) ||
+  p.general == "msgs-2973-classic" && s.pilot.extra > 0 && s.usage.attacks < 1+s.pilot.extra
+
 def ordinary (s : Frame) (p : Person) (paid : List Nat) :=
-  if s.book.any (·.point == "@cardUsable") then decide ((s.usage.attacks : Int) < quota s p paid)
-  else s.usage.attacks == 0 || unlimited p paid
+  if s.flags.contains "sidi/1642" then unlimited p paid else if s.book.any (·.point == "@cardUsable") then decide ((s.usage.attacks : Int) < quota s p paid)
+  else s.usage.attacks == 0 || loyalty s p || multiple s p paid || unlimited p paid
 
 def chargedTargets (s : Frame) (c : Command) :=
   if c.kind == 6 && s.slashReply == 1 then [s.aidedTarget] else c.targets
@@ -169,11 +219,29 @@ def extra (s : Frame) (p : Person) (c : Command) :=
     (chargedTargets s c).all (extraAgainst s p c)
 
 def extended (s : Frame) (p : Person) (c : Command) :=
-  unlimited p c.costs || (s.book.any (·.point == "@cardUsable") && decide (1 < quota s p c.costs)) ||
+  loyalty s p || multiple s p c.costs || unlimited p c.costs || (s.book.any (·.point == "@cardUsable") && decide (1 < quota s p c.costs)) ||
     (!ordinary s p c.costs && extra s p c)
 
+def benxiCount (s : Frame) (a : Nat) : Nat :=
+  if s.owner == a && (s.people[a]?.map Person.general) == some "msgs-3345-classic" then
+    (s.flags.filter (· == "msgs-3345-classic/sk-3346/use")).length else 0
+
+def benxiNear (s : Frame) (p : Person) (c : Command) : Bool :=
+  p.general == "msgs-3345-classic" && s.actor == s.owner &&
+  (living s).all (fun t => if t == s.actor then true else
+    match s.people[t]? with
+    | none => false
+    | some q =>
+      let seats := living s
+      let i := seats.idxOf s.actor
+      let j := seats.idxOf t
+      let gap := max i j - min i j
+      let horse := p.equipment.any (fun id => Deck.gear id == "offensive" && !c.costs.contains id)
+      let d := Rules.distance.eval [gap,seats.length-gap,bit (q.slots.contains "defensive"),bit horse]
+      max 1 (d - benxiCount s s.actor) == 1)
+
 def targetLimit (s : Frame) (p : Person) (c : Command) : Int :=
-  let base : Nat := if halberd p c then 3 else 1
+  let base : Nat := if halberd p c then 3 else if benxiNear s p c then 2 else 1
   if s.book.any (·.point == "@selectTarget") then
     let e := Ruleset.Signal.mk "@selectTarget" s.actor none (effective c) "基本" base none
     Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length)
@@ -197,13 +265,13 @@ def bounds (s : Frame) (p : Person) (c : Command) :=
   else true
 
 def shapeArgs (s : Frame) (p : Person) (c : Command) : List Int :=
-  [tag (effective c),c.targets.length,p.hp,p.cap,bit s.usage.drank,s.usage.attacks,
-    bit (extended s p c),bit (halberd p c || s.book.any (·.point == "@selectTarget"))]
+  [tag (effective c),c.targets.length,p.hp,p.cap,bit (s.usage.drank && !multiple s p c.costs),s.usage.attacks,
+    bit (extended s p c),bit (halberd p c || s.book.any (·.point == "@selectTarget") || benxiNear s p c)]
 
 theorem ordinary_quota (s : Frame) (p : Person) (c : Command)
     (h : s.book.any (·.point == "@cardUsable") = false)
     (t : s.book.any (·.point == "@cardUsableTarget") = false) :
-    extended s p c = unlimited p c.costs := by simp [extended,h,extra,t]
+    extended s p c = (loyalty s p || multiple s p c.costs || unlimited p c.costs) := by simp [extended,h,extra,t]
 
 def reach (s : Frame) (a : Nat) (p : Person) (paid : List Nat) : Int :=
   let base : Int := max 1 (Deck.weapon (weapon p paid))
@@ -215,6 +283,8 @@ theorem reach_positive (s : Frame) (a : Nat) (p : Person) (paid : List Nat) :
     1 ≤ reach s a p paid := Ruleset.Modifiers.distance_positive _ _ _ _ _ (by decide) _
 
 def distance (s : Frame) (a t : Nat) (p q : Person) (paid : List Nat) : Int :=
+  if p.general == "msgs-3833-classic" && a == s.owner &&
+    s.flags.contains ("feint/" ++ toString a ++ "/" ++ toString t ++ "/" ++ toString s.turn) then 1 else
   let seats := living s
   let i := seats.idxOf a
   let j := seats.idxOf t
@@ -223,7 +293,11 @@ def distance (s : Frame) (a t : Nat) (p q : Person) (paid : List Nat) : Int :=
   let base := Rules.distance.eval [gap,seats.length - gap,bit (q.slots.contains "defensive"),
     bit horse]
   let e := Ruleset.Signal.mk "@distance" a (some t) "" "" base.toNat none
-  Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length) (afterPayment s a p paid) e ⟨1,65535⟩ base
+  let d := Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length) (afterPayment s a p paid) e ⟨1,65535⟩ base
+  let rode := if p.general == "msgs-1556-classic" then max 1 (d-1) else d
+  let wounded := if p.general == "msgs-3170-classic" then max 1 (rode - max 0 ((p.cap : Int)-p.hp)) else rode
+  let actual := if a == s.owner && s.phase == 3 then max 1 (wounded - s.pilot.range) else wounded
+  if benxiCount s a = 0 then actual else max 1 (actual - benxiCount s a)
 
 def remaining (s : Frame) (t : Nat) (q : Person) (c : Command) :=
   (q.hand.filter (fun id => s.actor != t || !c.costs.contains id)).length
@@ -264,7 +338,7 @@ def targetArgs (s : Frame) (c : Command) (k a t : Nat) (p q : Person) : List Int
   let d := distance s a t p q paid
   let limited := k == 6 || k == 13
   let allowed := rangeGate s (afterPayment s a p paid) a t "@targetInRange"
-    (effective c) (has p "奇才" || decide (d ≤ 1))
+    (effective c) (has p "奇才" || p.general == "msgs-2475-classic" && a == s.owner && s.phase == 3 && s.flags.contains "msgs-2475-classic/sk-2476/range" || decide (d ≤ 1))
   [k,bit (a == t),hand,q.hand.length + q.equipment.length + q.delays.length,
    bit (q.slots.contains "weapon"),bit (has q "空城" && hand == 0),bit (has q "谦逊"),
    bit allowed,(if limited then 2 else d),attackReach s c a t p q paid,bit (duplicate q k)]
@@ -292,20 +366,115 @@ def canInvoke (s : Frame) (id : Nat) :=
   s.actor == s.owner && !s.flags.contains (activatedName id) &&
     Ruleset.enabled s.book s.rulesView ⟨"主动发动",s.actor,none,"","",id,none⟩ false ⟨s.actor,id⟩
 
+def fleetReady (s : Frame) (p : Person) (name : String) : Bool :=
+  p.general == "msgs-4743-classic" && s.actor == s.owner && has p name &&
+    ((name == "msgs-4743-classic/sk-4744" &&
+      (s.people.filter fun t => t.life == 0 && !t.equipment.isEmpty).length >= 2) ||
+     (name == "msgs-4743-classic/sk-4745" &&
+      s.people.any fun t => t.life == 0 && t.status.linked))
+
+theorem fleet_owner {s : Frame} {p : Person} {name : String} (h : fleetReady s p name) :
+    p.general = "msgs-4743-classic" ∧ s.actor = s.owner ∧ has p name = true := by
+  simp only [fleetReady, Bool.and_eq_true, beq_iff_eq] at h
+  exact ⟨h.1.1.1, h.1.1.2, h.1.2⟩
+
+def grantable (s : Frame) (id : Nat) :=
+  let n := Deck.face id
+  gate s "@canPay" n && gate s "@discardable" n &&
+    if s.book.any (·.point == "@canDiscard") then
+      let e := Ruleset.Signal.mk "@canDiscard" s.actor (some s.actor) n (family n) 1 none
+      decide (Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length)
+        s.rulesView e ⟨0,1⟩ 1 = 1)
+    else true
+
+def grantReady (s : Frame) (p : Person) (name : String) :=
+  name == "msgs-4367-classic/sk-4368" && p.general == "msgs-4367-classic" &&
+    s.actor == s.owner && ((p.hand ++ p.equipment).filter (grantable s)).length >= 2
+
+def aidSum (ids : List Nat) :=
+  (ids.foldl (fun sums id => (sums ++ sums.map (· + (Deck.card id).rank)).filter (· <= 13) |>.eraseDups) [0]).contains 13
+
 def activate (s : Frame) (p : Person) (name : String) :=
   if s.prompt = 5 then canAsk s p name
   else if name = "激将" then p.role == 0 && has p name && s.callAllowed
+  else if !name.startsWith "rule#" && name == "msgs-1532-classic/sk-1550" then
+    p.general == "msgs-1532-classic" && s.actor == s.owner && s.phase == 3 && !s.flags.contains "jiyu/stop" &&
+    s.people.zipIdx.any (fun (t,i) => t.life == 0 && !t.hand.isEmpty && !s.flags.contains ("jiyu/target/" ++ toString i))
+  else if !name.startsWith "rule#" && name == "msgs-12848-classic/sk-12853" then
+    !s.flags.contains name && p.general == "msgs-12848-classic" && s.actor == s.owner && s.phase == 3 && !p.hand.isEmpty &&
+    s.people.zipIdx.any (fun (t,i) => i != s.owner && t.life == 0 && !t.hand.isEmpty && !(((Roster.lookup t.general).map (·.skills)).getD []).contains "谦节")
+  else if !name.startsWith "rule#" && name == "msgs-3664-classic/sk-3668" then
+    !s.flags.contains name && p.general == "msgs-3664-classic" && s.actor == s.owner && s.phase == 3 && !p.hand.isEmpty &&
+    s.people.zipIdx.any (fun (t,i) => i != s.owner && t.life == 0 && !t.hand.isEmpty && !(((Roster.lookup t.general).map (·.skills)).getD []).contains "谦节")
   else !s.flags.contains name &&
     (if name = "木牛流马" then p.treasure && !p.hand.isEmpty
-     else (has p name && ["苦肉","制衡","仁德","反间","青囊","结姻","离间"].contains name) ||
+     else (name == "msgs-3338-classic/sk-3339" && has p name && s.actor == s.owner && s.phase == 3 &&
+       p.hand.any (fun i => !s.flags.contains (name ++ "/" ++ (["基本","锦囊","锦囊","装备"][(Deck.card i).family]?).getD "")) &&
+       s.people.zipIdx.any (fun (t,i) => t.life == 0 && t.hp < (t.cap : Int) && !s.flags.contains (name ++ "/done/" ++ toString i))) ||
+       (name == "msgs-3300-classic/sk-3301" && has p name && s.actor == s.owner && s.phase == 3 &&
+       !p.hand.isEmpty && s.people.zipIdx.any (fun (t,i) => i != s.actor && t.life == 0)) ||
+       (name == "msgs-2846-classic/sk-2847" && has p name && s.actor == s.owner && s.phase == 3 &&
+       (s.flags.filter (fun f => f.startsWith (name ++ "/"))).length >= p.hp.toNat) ||
+       (name == "msgs-3101-classic/sk-3103" && p.general == "msgs-3101-classic" && s.actor == s.owner && s.phase == 3) ||
+       (name == "msgs-14393-classic/sk-14394" && p.general == "msgs-14393-classic" && s.actor == s.owner && s.phase == 3 && decide (0 < p.hand.length + p.equipment.length) && decide (p.hand.length + p.equipment.length ≤ (s.draw.filter (fun id => (Deck.card id).family == 0)).length)) ||
+       (name == "msgs-14393-classic/sk-14395" && p.general == "msgs-14393-classic" && s.actor == s.owner && s.phase == 3 && !p.hand.isEmpty) ||
+       (name == "msgs-2475-classic/sk-2476" && p.general == "msgs-2475-classic" && s.actor == s.owner && s.phase == 3) ||
+       (name == "msgs-2762-classic/sk-2772" && p.general == "msgs-2762-classic" &&
+       s.actor == s.owner && (s.people.filter (·.life == 0)).length > 1 && aidSum (p.hand ++ p.equipment)) ||
+       (name == "msgs-3986-classic/sk-3987" && p.general == "msgs-3986-classic" &&
+       s.actor == s.owner && p.hand.any (fun i => tag (Deck.face i) == 1) &&
+       s.people.zipIdx.any (fun (q,t) => t != s.actor && q.life == 0 && !s.flags.contains ("抚蛮/" ++ toString t))) ||
+       (name == "msgs-1065-classic/sk-4656" && p.general == "msgs-1065-classic" && s.actor == s.owner && s.phase == 3) ||
+       (name == "msgs-2153-classic/sk-4658" && p.general == "msgs-2153-classic" &&
+        s.actor == s.owner && s.phase == 3 && !p.hand.isEmpty && s.people.zipIdx.any (fun (t,i) => i != s.actor && t.life == 0 && t.hp > p.hp && !t.hand.isEmpty)) ||
+       (name == "msgs-3670-classic/sk-3676" && p.general == "msgs-3670-classic" &&
+       s.actor == s.owner && !s.pilot.spent && s.people.any (fun t => t.life == 0 && t.equipment.length < 5)) ||
+       (name == "msgs-17464-classic/sk-17496" && p.general == "msgs-17464-classic" &&
+        has p name && s.actor == s.owner && (s.people.filter (·.life == 0)).length > 1) ||
+       (name == "msgs-13237-classic/sk-13244" && p.general == "msgs-13237-classic" &&
+       s.actor == s.owner && (s.people.filter (·.life == 0)).length > 1) ||
+       (name == "msgs-3120-classic/sk-3123" && p.general == "msgs-3120-classic" && s.actor == s.owner && s.phase == 3 && p.awakened && !p.fields.isEmpty &&
+        s.people.any (fun t => t.life == 0 && (!t.equipment.isEmpty || !t.delays.isEmpty))) ||
+       (name == "msgs-263-classic/sk-273" && p.general == "msgs-263-classic" && s.actor == s.owner && p.awakened && !p.fields.isEmpty) ||
+       (name == "msgs-3602-classic/sk-3610" && p.general == "msgs-3602-classic" &&
+        s.actor == s.owner && p.hp < p.cap && p.cap <= p.hp + (p.hand ++ p.equipment).length) ||
+       (name == "msgs-2200-classic/sk-2202" && p.general == "msgs-2200-classic" &&
+         s.actor == s.owner && p.hand.any (fun i => tag (Deck.face i) == 1) &&
+         s.people.zipIdx.any (fun (q,t) => t != s.actor && q.life == 0 &&
+           (!q.hand.isEmpty || !q.equipment.isEmpty) && distance s s.actor t p q [] <= reach s s.actor p [])) ||
+       (name == "msgs-3833-classic/sk-3845" && p.general == "msgs-3833-classic" &&
+        s.actor == s.owner && s.people.zipIdx.any (fun (q,t) => t != s.actor && q.life == 0 && !q.hand.isEmpty)) ||
+       grantReady s p name || fleetReady s p name || (has p name && ["苦肉","制衡","仁德","反间","青囊","结姻","离间"].contains name) ||
        s.book.any fun r => name == activatedName r.id && canInvoke s r.id)
+
+def permitted (s : Frame) (p : Person) (c : Command) :=
+  p.general != "msgs-2973-classic" || s.owner != s.actor || !c.costs.any s.pilot.banned.contains
+
+def unblockedHand (s : Frame) (p : Person) (c : Command) :=
+  !c.costs.any fun i =>
+    let tag := match family (Deck.face i) with
+      | "基本" => "basic"
+      | "装备" => "equipment"
+      | _ => "trick"
+    p.hand.contains i && s.flags.contains ("msgs-4084-classic/sk-4086/" ++ toString s.turn ++ "/" ++ toString s.actor ++ "/" ++ tag)
+
+def sunLiuUnblocked (s : Frame) (c : Command) : Bool :=
+  !(c.kind == 2 || (c.kind == 6 && (s.borrowUse || [1,3,4].contains s.demand))) ||
+    !c.costs.any (fun i => s.flags.contains ("jiyu/" ++ toString s.actor ++ "/" ++ toString (Deck.card i).suit))
+
+def jieDaiUnblocked (s : Frame) (c : Command) : Bool :=
+  match s.pilot.daiBan with
+  | [target,colour] => !(target == s.actor && !c.costs.isEmpty && c.costs.all (fun id => (Deck.card id).suit % 2 == colour))
+  | _ => true
 
 def cardOrSkill (s : Frame) (p : Person) (c : Command) : Bool :=
   match c.kind with
   | 1 => activate s p c.name
-  | 2 => (policy s c && bounds s p c) && material s p c && decide (shape.code.eval (shapeArgs s p c) = 1) && targets s c
+  | 2 => jieDaiUnblocked s c && sunLiuUnblocked s c && unblockedHand s p c && (permitted s p c && (!s.pilot.blocked || (c.targets.all (· == s.actor) &&
+      !["万箭齐发","南蛮入侵","桃园结义","五谷丰登"].contains (effective c)))) &&
+      (policy s c && bounds s p c) && material s p c && decide (shape.code.eval (shapeArgs s p c) = 1) && targets s c
   | 3 => policy s c && recast s p c
-  | 6 => (policy s c && bounds s p c) && material s p c &&
+  | 6 => jieDaiUnblocked s c && sunLiuUnblocked s c && unblockedHand s p c && (policy s c && (bounds s p c && (!(s.borrowUse || s.demand == 3 || s.demand == 4) || permitted s p c))) && material s p c &&
     decide (reply.code.eval [s.demand,tag (effective c),s.actor,s.patient] = 1)
   | _ => false
 
@@ -318,10 +487,12 @@ def check (s : Frame) (c : Command) : Bool :=
 physical card or several targets share the use. A duel response is free. -/
 def debits (s : Frame) (c : Command) : List Nat :=
   let k := tag (effective c)
-  if c.kind = 2 ∧ k = 3 then [0]
+  if c.kind = 2 ∧ k = 3 then (if repeatDrink s c then [] else [0])
   else if (c.kind = 2 ∧ k = 1) ∨ (c.kind = 6 ∧ s.slashReply = 1) then
     let unlim := (s.people[s.owner]?.map (fun p => extended s p c)).getD false
     [if unlim then 2 else 1]
+  else if c.kind = 0 ∧ s.pilot.tag = "guoUse" ∧ c.choice+1 < s.count ∧
+      s.pilot.returns.any (fun i => tag (Deck.face i) == 3) then [0]
   else if (c.kind = 0 ∧ c.choice ∈ s.followUps) ∨ (c.kind = 6 ∧ s.slashReply = 2) then [3]
   else []
 
@@ -341,9 +512,10 @@ theorem slash_charged {s t : Frame} {c : Command} {p : Person}
   cases flag : extended s p c <;> simp [debitOK,h,flag] at ok ⊢ <;> exact ok
 
 theorem drink_charged {s t : Frame} {c : Command}
-    (ok : debitOK s t c) (play : c.kind = 2) (drink : tag (effective c) = 3) :
+    (ok : debitOK s t c) (play : c.kind = 2) (drink : tag (effective c) = 3)
+    (ordinaryDrink : repeatDrink s c = false) :
     (t.modes = [0] ∨ t.modes = [0,5]) ∨ t.modes = [0,6] := by
-  have h : debits s c = [0] := by simp [debits,play,drink]
+  have h : debits s c = [0] := by simp [debits,play,drink,ordinaryDrink]
   simpa [debitOK,h] using ok
 
 end Intent

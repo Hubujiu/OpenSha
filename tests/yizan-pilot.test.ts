@@ -1,0 +1,38 @@
+import {test,expect} from "nsh/test";
+import {submit,trySubmit,restore,encode,perspective} from "../engine/index.ts";
+import {brothersAt,brothersDecision,brothers,brothersMode} from "./yizan-pilot.ts";
+import {pilotIdentity} from "../standard/hero-pilot.ts";
+import {load} from "../ui/session.ts";
+
+test("[sk-2469] 翊赞 · public skill without exposing private choices or charging invalid commands",()=>{
+  const m=brothersAt(1,5),a=brothersDecision(m.state),saved=encode(m);
+  expect(()=>pilotIdentity(4,brothers)).toThrow();
+  expect(()=>pilotIdentity(5,brothers,"{}")).toThrow();
+  expect(m.state.players[0].general?.versionKey).toBe(brothers);
+  expect(perspective(m.state,1).actions).toEqual([]);
+  if(a.type!=="play" || !a.materials)throw Error("Missing payment");
+  for(const bad of [{...a,via:undefined},{...a,materials:[a.card,a.card]},{...a,actor:1},{...a,at:4}]){
+    expect(trySubmit(m,bad).accepted).toBe(false);
+    expect(encode(m)).toBe(saved);
+  }
+  const t=submit(m,a);
+  expect(t.state.h108c?.uses).toBe(1);
+  const view=perspective(t.state,1);
+  expect("h108c" in view).toBe(false);
+  expect(view.events.some(e=>e.type==="skill" && e.origin?.skillId==="sk-2469")).toBe(true);
+  const forged=JSON.parse(encode(t));
+  forged.moves[5][2]=2;
+  expect(()=>restore(brothersMode,JSON.stringify(forged))).toThrow();
+});
+
+test("[sk-2470] 龙渊 · third payment waits until preparation, single material after cold restore",()=>{
+  const charged=brothersAt(1,38);
+  expect(charged.state.h108c).toMatchObject({uses:3,awake:false});
+  const awake=load(encode(brothersAt(1,70)));
+  expect(awake.state.h108c).toMatchObject({uses:3,awake:true});
+  const a=brothersDecision(awake.state);
+  if(a.type!=="play" || !a.via)throw Error("No awakened action");
+  expect(a.materials).toEqual([a.card]);
+  expect(trySubmit(awake,{...a,materials:[a.card,awake.state.players[0].hand[1]]}).accepted).toBe(false);
+  expect(submit(awake,a).state.h108c?.uses).toBe(4);
+});

@@ -1,0 +1,196 @@
+{
+  "unit_key": "msgs-2973",
+  "version_key": "msgs-2973-classic",
+  "owner": "H2",
+  "batch": "C18",
+  "handoff": "https://github.com/Hubujiu/OpenSha/pull/15#issuecomment-8117807716",
+  "ledger": "a0573b7e52b5981dfb6a335501daa52065ff1c9b",
+  "implementation": "9cd91073952c388377d773775adebc87d72b1f84",
+  "status": {
+    "source_verified": "通过",
+    "portrait_accepted": "待核",
+    "profile_accepted": "待复核",
+    "lines_accepted": "待复核",
+    "voice_accepted": "待复核",
+    "skills_tested": "待复核",
+    "integrated": "待制作",
+    "independent_review": "待复核"
+  },
+  "hero": "界周仓",
+  "version": "经典",
+  "faction": "蜀",
+  "gender": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "modes": [
+    "身份",
+    "欢乐"
+  ],
+  "page": "https://wiki.biligame.com/msgs/界周仓",
+  "revision": 27963,
+  "profile": "周仓是《三国演义》中追随关羽的勇士。卧牛山上归附之后，他常随马而行。到樊城水涨，披甲的将士在水里难以转身，周仓却能下水擒住庞德。游戏取他在乱阵中接应同伴的一面。",
+  "profile_source": "《三国演义》第二十八、七十四回，文学人物",
+  "skills": [
+    {
+      "skillId": "sk-4835",
+      "name": "忠勇",
+      "url": "https://wiki.biligame.com/msgs/忠勇/界周仓",
+      "revision": 38853,
+      "module": "engine/abilities/h2/zhongyong.ts"
+    }
+  ],
+  "portrait": {
+    "artist": "腥鱼仔",
+    "file": "https://wiki.biligame.com/msgs/文件:界周仓-经典形象.jpg",
+    "file_revision": 10874,
+    "input_1": "https://patchwiki.biligame.com/images/msgs/7/76/6sb2r6k76q9t9iqa2eeun5z200poa5n.jpg",
+    "reference_sha256": "9dd3ffd59f40509ef1db7836db26a0bb8525b3e11716c7b3b9ad8dd87dff207c",
+    "input_2": ".agents/skills/opensha-art/references/studio-sun.png",
+    "first_draft": "需修，单图自设稿废弃",
+    "review": "仅限本地，改编分发权待核，未拆人物和纸底",
+    "comparison": "恢复仰视赤膊、红带胸疤、左缰右刀、绿袍骑者与马。刀尖露出更多，肩甲纹饰和腰扣细节有差异。",
+    "layout_sha256": "d4de8044f6448ab57dbe784a5300a4a6c2cf6b47e7820e461353387dd8d80696",
+    "alpha_margins_ltrb": [
+      43,
+      158,
+      37,
+      80
+    ],
+    "local_pair": "界周仓-layout-pair.jpg",
+    "pair_sha256": "e5dc9660bfc8cd7bcc12abbba160e661c4981a9b261005e3fa02eb7052ba3a33",
+    "preview_sha256": "fb4a2f9a1fb07eddea5e5bdf2d09c0ce1d8b05acbfa6ec8bca5b6ce99e8ae65a"
+  },
+  "voice": "Sound 原创虚构声线第二轮，见 H2.md；独立听审待补",
+  "lines": [
+    {
+      "work_item": "msgs-2973-classic-intro",
+      "address": {
+        "versionKey": "msgs-2973-classic",
+        "kind": "intro",
+        "branchId": "base",
+        "sourceId": "hero"
+      },
+      "trigger": "公开入场一次",
+      "subtitle": "这趟，我来开路！",
+      "take": 1,
+      "approved": false,
+      "delivery": {
+        "audio": "art/voice/hero/msgs-2973/classic/intro__base__01.wav",
+        "sha256": "2969a06d6e0d68a76455da5fdba6d13b0e39ef31722c48d4ee72ec81346f8101"
+      }
+    },
+    {
+      "work_item": "msgs-2973-classic-sk-4835",
+      "address": {
+        "versionKey": "msgs-2973-classic",
+        "kind": "skill",
+        "branchId": "keep",
+        "sourceId": "printed",
+        "skillId": "sk-4835"
+      },
+      "trigger": "无闪收杀",
+      "subtitle": "刀还趁手，再来！",
+      "take": 1,
+      "approved": false,
+      "delivery": {
+        "audio": "art/voice/hero/msgs-2973/classic/skill__sk-4835-keep__01.wav",
+        "sha256": "555414e47c9146d0f9d5e3cb6b038b9a661adb1633ee623c75130c37ad1c2d3e"
+      }
+    },
+    {
+      "work_item": "msgs-2973-classic-sk-4835",
+      "address": {
+        "versionKey": "msgs-2973-classic",
+        "kind": "skill",
+        "branchId": "take",
+        "sourceId": "printed",
+        "skillId": "sk-4835"
+      },
+      "trigger": "收闪未赠杀",
+      "subtitle": "这几支箭，我收了！",
+      "take": 1,
+      "approved": false,
+      "delivery": {
+        "audio": "art/voice/hero/msgs-2973/classic/skill__sk-4835-take__01.wav",
+        "sha256": "4bc418051ad24ceef5813b3cc73f14df24fdcc505f7738111995dd82fb8ffd32"
+      }
+    },
+    {
+      "work_item": "msgs-2973-classic-sk-4835",
+      "address": {
+        "versionKey": "msgs-2973-classic",
+        "kind": "skill",
+        "branchId": "gift",
+        "sourceId": "printed",
+        "skillId": "sk-4835"
+      },
+      "trigger": "收闪并赠杀",
+      "subtitle": "兄弟，接稳了！",
+      "take": 1,
+      "approved": false,
+      "delivery": {
+        "audio": "art/voice/hero/msgs-2973/classic/skill__sk-4835-gift__01.wav",
+        "sha256": "de311d8efd1e0b62c6ba8a5c8ea09402de81e92ad9b98bf44bcf712b70790be9"
+      }
+    },
+    {
+      "work_item": "msgs-2973-classic-sk-4835",
+      "address": {
+        "versionKey": "msgs-2973-classic",
+        "kind": "skill",
+        "branchId": "pass",
+        "sourceId": "printed",
+        "skillId": "sk-4835"
+      },
+      "trigger": "赠闪加次数与伤害",
+      "subtitle": "替我挡着，我再冲一阵！",
+      "take": 1,
+      "approved": false,
+      "delivery": {
+        "audio": "art/voice/hero/msgs-2973/classic/skill__sk-4835-pass__01.wav",
+        "sha256": "880ee19d91ce5c008356e95881394885489c28425e02bc84f772b25e665f52e7"
+      }
+    },
+    {
+      "work_item": "msgs-2973-classic-death",
+      "address": {
+        "versionKey": "msgs-2973-classic",
+        "kind": "death",
+        "branchId": "base",
+        "sourceId": "hero"
+      },
+      "trigger": "确认阵亡",
+      "subtitle": "这双腿，走不动了……",
+      "take": 1,
+      "approved": false,
+      "delivery": {
+        "audio": "art/voice/hero/msgs-2973/classic/death__base__01.wav",
+        "sha256": "a11c04b0f3714fd1deb4b62d68b03bc26fbfcb06a378b1b82c9af009f0692d17"
+      }
+    },
+    {
+      "work_item": "msgs-2973-classic-win",
+      "address": {
+        "versionKey": "msgs-2973-classic",
+        "kind": "win",
+        "branchId": "base",
+        "sourceId": "hero"
+      },
+      "trigger": "终局胜者",
+      "subtitle": "大旗还在，咱们守住了！",
+      "take": 1,
+      "approved": false,
+      "delivery": {
+        "audio": "art/voice/hero/msgs-2973/classic/win__base__01.wav",
+        "sha256": "d0d7f3dcc271d27d8cc51130a91aefb960698534447224d04e7fbba74f131d8a"
+      }
+    }
+  ],
+  "exclusions": "仅公开、已提交且版本、来源、分支完全匹配。隐藏、取消、预选、濒死、获救、恢复历史、失败、平局与无独立状态事件均不播。",
+  "evidence": "../H2.md",
+  "blockers": [
+    "无原图改编分发凭据",
+    "未接入 E1/E2/E3、身份存档与 Lean 回放",
+    "未独立复核"
+  ]
+}

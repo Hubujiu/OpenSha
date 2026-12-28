@@ -1,30 +1,35 @@
 import { Scroll, Text, View, signal } from "nsh";
 import { pack } from "../standard/pack.ts";
-import { generals } from "../standard/identity.ts";
+import { productHeroes } from "../standard/product-heroes.ts";
 import { pip } from "../engine/cards.ts";
 import type { Card } from "../engine/cards.ts";
 import { brush, button, face, gold, hp, ivory, line, portrait, soft } from "./pieces.tsx";
-import { describe, skills } from "./labels.ts";
+import { describe, skills, skillTitle } from "./labels.ts";
 import { cardCue, heroCue } from "./feedback.ts";
 import { flourish } from "./fx.tsx";
 import type { Media } from "./media.ts";
+import { studioGallery } from "./studio.tsx";
 
 const first = new Set<string>();
+const generals = productHeroes.map(hero => hero.general);
 const prints = pack.filter(c=>!first.has(c.name) && !!first.add(c.name));
 const copies = new Map<string,Card[]>();
 for(const c of pack) {
   const group=copies.get(c.name) ?? [];
   group.push(c);copies.set(c.name,group);
 }
-const topics = ["牌面","武将","全牌堆"];
+const topics = ["牌面","武将","全牌堆","立绘"];
 
 export function gallery(media:Media) {
   const topic = signal(0), index=signal(0);
+  const studio = studioGallery();
   function select(i:number,section=topic()){
     topic.set(section);index.set(i);
+    if(section===3){studio.open();return;}
     media.show(section===1?heroCue(generals[i]):cardCue((section===2?pack:prints)[i]),1200);
   }
   function page(width:number,height:number,back:()=>void) {
+    if(topic()===3)return studio.page(width,height,()=>select(0,1));
     const kind=topic(),current=index(),hero=kind===1,physical=kind===2;
     const list=physical?pack:prints, count=hero?generals.length:list.length;
     const person=hero?generals[current]:null,card=hero?null:list[current];
@@ -51,11 +56,11 @@ export function gallery(media:Media) {
       <View class="flex-row items-center" style={{gap:10,flexWrap:"wrap"}}>
         <Text testID="gallery-name" style={{fontFamily:brush,fontSize:tight||small?24:36,color:ivory}}>{label}</Text>
         {person && hp(person.hp,person.hp,true)}
-        {!small && <Text style={{color:gold,fontSize:tight?13:16}}>{person?person.faction+"   "+person.skills.join(" · "):
+        {!small && <Text style={{color:gold,fontSize:tight?13:16}}>{person?person.faction+"   "+person.skills.map(skillTitle).join(" · "):
           pip(card!)+"   "+card!.family+"牌   ·   "+(physical?"编号 "+(current+1):"牌堆中 "+linked.length+" 张")}</Text>}
       </View>
       {person ? person.skills.map(k=>
-        <Text style={{fontSize:small||tight?12:15,color:ivory,numberOfLines:small?3:tight?1:2}}>{k+" · "+(skills[k]??"")}</Text>)
+        <Text style={{fontSize:small||tight?12:15,color:ivory,numberOfLines:small?3:tight?1:2}}>{skillTitle(k)+" · "+(skills[k]??"")}</Text>)
         : <Text style={{fontSize:small||tight?13:17,color:ivory,numberOfLines:small?5:2}}>{describe(card!)}</Text>}
       {card && small && <Text style={{color:gold,fontSize:13}}>{pip(card)+"   ·   "+(physical?"编号 "+(current+1):"共 "+linked.length+" 张")}</Text>}
       {!small&&!tight&&card && <Text style={{color:soft,fontSize:14,numberOfLines:1}}>

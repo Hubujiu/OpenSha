@@ -1,0 +1,130 @@
+{
+  "versionKey": "msgs-2468-classic",
+  "source": "https://github.com/Hubujiu/OpenSha/blob/b7ac5047c9f04f80c84da2309c3824680e59c969/docs/tasks/hero-bundles/deliveries/msgs-2468.json",
+  "deliverySha256": "7a41008d0426c0753c8f8582dcd76b8a3e8de2d9d7c6b608b5e3f4231bd51a11",
+  "mode": "identity-pilot-1-5-msgs-2468-classic",
+  "skills": [
+    "sk-2469",
+    "sk-2470"
+  ],
+  "enabledByDefault": false,
+  "verification": {
+    "identity": "node tools/verify-yizan.mjs",
+    "behavior": "nsh test tests/yizan-pilot.test.ts",
+    "application": "nsh test H108.test.tsx",
+    "seeds": [
+      1,
+      9
+    ],
+    "moves": 358,
+    "negative": [
+      "拒绝删除技能来源、重复支付",
+      "拒绝提前觉醒及伪造计数"
+    ]
+  },
+  "pending": [
+    "independent review",
+    "ranked eligibility",
+    "portrait rights",
+    "licensed clips",
+    "live playback",
+    "platform"
+  ],
+  "accepted": false,
+  "acceptance": {
+    "status": "开发中",
+    "displayName": "赵统赵广",
+    "version": "经典",
+    "sourceFaction": "蜀",
+    "identityFaction": "蜀",
+    "sourceModes": [
+      "身份"
+    ],
+    "identity": "经典五人试点",
+    "ranked": "待核，不开放",
+    "report": ".nsh/ci/reports/hero-pilots/msgs-2468-classic.json",
+    "portrait": {
+      "permission": "未获授权",
+      "referenceSha256": "25a41d129cf7968761ced75257c14d88a5db7ac192b7b54702456264a689a1b9",
+      "assetSha256": null,
+      "layers": null,
+      "cardPlacement": null,
+      "visualComparison": null
+    },
+    "skills": {
+      "sk-2469": {
+        "name": "翊赞",
+        "positive": "双材料转酒、杀及响应闪",
+        "negative": "拒绝删除技能来源、重复支付",
+        "branches": [
+          "base"
+        ],
+        "unobserved": []
+      },
+      "sk-2470": {
+        "name": "龙渊",
+        "positive": "三次后准备阶段觉醒并单材料转酒",
+        "negative": "拒绝提前觉醒及伪造计数",
+        "branches": [
+          "base"
+        ],
+        "unobserved": []
+      }
+    },
+    "derivedSkills": "未登记，待独立复核",
+    "subtitles": [
+      {
+        "pointer": "/voice/0/subtitle",
+        "address": "hero/intro/-/base",
+        "take": 1,
+        "textSha256": "732d2ae33c5f4dac5c6beaae0c898ed618e0448ccd3ba1f70f28953d2ab2ac46",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/1/subtitle",
+        "address": "hero/death/-/base",
+        "take": 1,
+        "textSha256": "2d2be660bbb28fef018858efb9e95c51da702f3925c5f30ca3738b39be2e01ec",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/2/subtitle",
+        "address": "hero/win/-/base",
+        "take": 1,
+        "textSha256": "b565bf48fe21749270e6357421523fa976e39436d9947966d64396ffd7986896",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/3/subtitle",
+        "address": "hero/loss/-/base",
+        "take": 1,
+        "textSha256": "81d5bfe7f79ed36ccc573b9aa21800b349da635c9c3570aa34cd2d33877d282e",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/4/subtitle",
+        "address": "hero/draw/-/base",
+        "take": 1,
+        "textSha256": "0e7a49ab4feaa4431557d3a9a49ce21dab20cf8067ba049bf8a355e5e6cc12b2",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/5/subtitle",
+        "address": "printed/skill/sk-2469/base",
+        "take": 1,
+        "textSha256": "14265db4f15a85e600b0b7c91e9bd8990b1106c100fc3a546ae53ecc9c00afbe",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/6/subtitle",
+        "address": "printed/skill/sk-2470/base",
+        "take": 1,
+        "textSha256": "6c49768a82c0967a774d342ac4f9285920bb945f761ef0997e73336d1e228128",
+        "review": "待审"
+      }
+    ],
+    "recordings": [],
+    "playback": "pending",
+    "reviewer": null
+  }
+}

@@ -1,18 +1,36 @@
+import {yueMatches} from "./abilities/h3-yue-check.ts";
+import {honorGate} from "./abilities/guan-check.ts";
+import {qianMatches} from "./abilities/qian-shixia-check.ts";
+import {jieDaiMatches} from "./abilities/h2-jie-dai-check.ts";
+import {yangBorrowMatches} from "./abilities/yang-borrow-check.ts";
+import {compareMatches} from "./abilities/private-compare-check.ts";
+import {chenMatches} from "./abilities/chen-judge-check.ts";
+import {sunLiuMatches} from "./abilities/h4c-sun-liu-check.ts";
+import {wuYi,benxiFlag} from "./abilities/h110-cohort-binding.ts";
+import {qingView} from "./abilities/qing-closing.ts";
+import {mouCaoMatches} from "./abilities/h4b-mou-cao-check.ts";
+import {zhenMatches} from "./abilities/h4b-zhen-check.ts";
+import {chunMatches} from "./abilities/h4b-chun-check.ts";
+import {haoMatches} from "./abilities/h4b-hao-check.ts";
+import {xiaMatches} from "./abilities/h4b-xia-check.ts";
+import {louMatches} from "./abilities/lou-check.ts";
+import {encodeAim} from "./abilities/raid-window.ts";
+import {receiptCards} from "./abilities/loyalty-window.ts";
 import { beginUse, carried, legalDelay, recognized } from "./conversions.ts";
 import { discardPlan,hasHandRules } from "./ruleset/permissions.ts";
 import { statQuery, listens, activeEvent, activeName, canInvoke } from "./ruleset/core.ts";
 import { statusMatches } from "./status.ts";
 import { actionCode, lifeCode, promptCode, results, roleCode } from "./codes.ts";
-import { catalog, phases, roster } from "./generated.ts";
+import { catalog, phases, pilotRoster, roster } from "./generated.ts";
 import type { Action, Game } from "./model.ts";
 import { rule } from "./vm.ts";
-import { hand, stored, delay, gear, trash, table, deck } from "./movement.ts";
-import { validIntent, cardTag, extended, rulesView } from "./intent.ts";
+import { attached, hand, stored, delay, gear, trash, table, deck } from "./movement.ts";
+import { atlasMultiple,validIntent, cardTag, extended, rulesView } from "./intent.ts";
 import { assistants } from "./rules.ts";
 import { windows, validWindows } from "./windows.ts";
 import { scheduled } from "./schedule.ts";
 import { nextUsage } from "./usage.ts";
-import { nextVitals } from "./health.ts";
+import { trialVitals } from "./health.ts";
 import type { Vitals } from "./health.ts";
 
 // The projection is shared by the live transaction boundary and the JSON
@@ -30,14 +48,21 @@ export function project(g: Game) {
     (q?.kind === "assist" && q.request.kind === "borrow" && q.request.actor === g.turn.seat ||
      q?.kind === "borrow" && q.actor === g.turn.seat) ? 2 : 0;
   const followUps = q?.kind === "pick" ? q.options.flatMap((opt,i) =>
-    opt.steps.some(e=>e.kind === "launch" && e.use.actor === g.turn.seat) ? [i] : []) : [];
+    opt.steps.some(e=>e.kind==="guo" && e.stage==="use" && e.action?.type==="play" &&
+      cardTag(command(e.action))===1 || e.kind === "launch" && e.use.actor === g.turn.seat || e.kind==="chun"&&e.stage==="slash"&&e.actor===g.turn.seat || e.kind==="xia"&&e.stage==="slash"&&e.actor===g.turn.seat ||
+      e.kind==="cao" && e.stage==="slash" && e.actor===g.turn.seat ||
+      e.kind==="cai" && e.stage==="commit" && e.action.type==="play" &&
+        e.action.actor===g.turn.seat && ["杀","火杀","雷杀"].includes(e.action.as??"")) ? [i] : []) : [];
   const people = g.players.map((p,i) => {
     requireRule(p.seat === i && p.role != null, "seat index or identity");
     const pending = (q?.kind === "rescue" && q.target === i) ||
       g.stack.some(e => e.kind === "rescue" && e.target === i);
     return {
-      general:p.general?.name ?? "", slots:Object.keys(p.equipment),
+      general:p.general?.versionKey ?? p.general?.name ?? "", slots:Object.keys(p.equipment),
       role:roleCode[p.role], hp:p.hp, cap:p.maxHp, life:lifeCode[p.life],
+      returned:p.spent?.includes("msgs-3004-classic/sk-3642")??false,
+      patients:g.h108a?.owner===i?g.h108a.patients:[],aiding:g.h108a?.owner===i && g.h108a.offer==="aid",
+      fields:[...p.fields??[]], awakened:p.spent?.some(k=>k==='msgs-263-classic/sk-265'||k==='msgs-3120-classic/sk-3122')??false,
       hand:p.hand, equipment:Object.values(p.equipment), storage:p.storage,
       delays:p.delays.map(d=>d.card),
       delayKinds:p.delays.map(d=>["乐不思蜀","兵粮寸断","闪电"].indexOf(d.as ?? g.scenario.cards[d.card].name)),
@@ -48,16 +73,126 @@ export function project(g: Game) {
   });
   requireRule(g.scenario.cards.length === 162, "identity deck");
   requireRule(g.winners.length === people.filter(p=>p.won).length, "winner seats");
+  const pick=q?.kind==="pick"?q.options[0]?.steps[0]:undefined;
+  const mounted=pick?.kind!=="h207"?"":pick.stage==="offer"?(g.h207?.bow?"bowOffer":"tieOffer"):
+    pick.stage==="plan"?(pick.actor===g.h207?.rider?.actor?"tiePlan":"tieDefend"):"tieLoot";
+  const death=q?.kind==="pick"?q.options[0]?.steps.find(e=>e.kind==="deathChoice"):undefined;
   const result = results.findIndex(name => name === g.result);
   const count = q?.kind === "draft" ? g.draft!.pool[q.actor].length :
     q?.kind === "pick" ? q.options.length : q?.kind === "discard" ? q.count : 0;
+  const first=q?.kind==="pick"?q.options[0]?.steps[0]:undefined;
+  const comparison=first?.kind==="privateCompare"?first.stage:"";
+  const qianComparison=first?.kind==="qianCompare"?first.stage:"";
+  const chenPay=first?.kind==="chen"&&first.stage==="pay";
+  const chenTarget=first?.kind==="chen"&&first.stage==="ding";
+  const chenRetrial=first?.kind==="swapJudge"&&g.chenDing?.card===first.old+1;
+  const supply=first?.kind==="han"&&first.stage==="supply"?first.card:undefined;
+  const sunLiuTarget=first?.kind==="sunLiu"&&first.stage==="discard"&&first.id===undefined;
+  const sunLiuPay=first?.kind==="sunLiu"&&first.stage==="discard"&&first.id!==undefined;
+  const sunLiuGui=first?.kind==="sunLiu"&&first.stage==="gui";
+  const returns=first?.kind==="guo" && first.stage==="return" && q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.card!):[];
   return {
+    qing:qingView(g),
+    pilot:{
+      yuePending:g.yuePending?[g.yuePending]:[],yueReceipt:g.yueReceipt?[g.yueReceipt]:[],
+      yueMenu:first?.kind==="yue"&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.card!):[],
+      daiTurn:g.jieDai&&g.jieDai.phase>0?g.jieDai.phase:0,daiPaid:(g.jieDaiPaid??-1)+1,
+      daiBan:g.jieDai?.ban?[g.jieDai.ban.target,g.jieDai.ban.black?0:1]:[],
+      daiMenu:first?.kind==="jieDai"&&q?.kind==="pick"?q.options.flatMap(o=>{const e=o.steps[0];return e?.kind==="jieDai"&&e.stage==="pay"?[e.card]:e?.kind==="jieDai"&&e.stage==="target"?[e.target]:[]}):[],
+      mouReady:g.players.some(p=>p.general?.versionKey==="msgs-4647-classic"&&p.mouMarks!==undefined),
+      mouMarks:g.players.find(p=>p.general?.versionKey==="msgs-4647-classic")?.mouMarks??0,
+      mouGuardRound:g.players.find(p=>p.general?.versionKey==="msgs-4647-classic")?.mouGuardRound??0,
+      mouTickets:g.mouTickets??[],mouCreated:g.mouCreated??[],mouConsumed:g.mouConsumed??[],mouDamage:g.mouDamage??[],
+      mouCards:first?.kind==="mouCao"&&first.stage==="recover"?first.cards:[],
+      mouTicket:first?.kind==="mouCao"&&first.stage==="recover"?first.ticket+1:0,
+      mouPaid:first?.kind==="mouCao"&&(first.stage==="qingLook"||first.stage==="qingSuit")?first.paid:[],
+      mouTarget:first?.kind==="mouCao"&&first.stage==="qingSuit"?first.target+1:0,
+      mouHit:first?.kind==="mouCao"&&first.stage==="guard"?{source:first.hit.source,target:first.hit.target,amount:first.hit.damage}:null,
+      mouMenus:first?.kind==="mouCao"&&q?.kind==="pick"?q.options.flatMap(o=>{const e=o.steps[0];if(e?.kind!=="mouCao")return [];
+        switch(e.stage){case "init":return [e.marks];case "recover":return [e.draw];case "qingPay":return [e.mask];
+        case "qingLook":return [e.target];case "qingSuit":return [e.suit];case "guard":return [e.target===null?0:e.target+1];default:return [];}
+      }):[],
+      zhenExempt:g.players.find(p=>p.general?.versionKey==="msgs-12405-classic")?.zhenExempt??[],
+      zhenRemaining:first?.kind==="zhen"&&first.stage==="show"?first.remaining:[],
+      chunLost:g.players.find(p=>p.general?.versionKey==="msgs-2475-classic")?.chunLost??0,
+      chunCost:first?.kind==="chun"&&first.stage==="pay"?first.cost:0,
+      chunPicked:first?.kind==="chun"&&first.stage==="pay"?first.selected.slice(0,-1):[],
+      chunTargets:first?.kind==="chun"&&first.stage==="slash"&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.target!):[],
+      haoOrders:g.players.find(p=>p.general?.versionKey==="msgs-2611-classic")?.haoOrders??[],
+      haoReceipts:g.haoReceipts??[],
+      haoCost:first?.kind==="hao"&&first.stage==="pay"?first.count:0,
+      haoPicked:first?.kind==="hao"&&first.stage==="pay"?first.selected.slice(0,-1):[],
+      louSpent:g.players.some(p=>p.general?.versionKey==="msgs-14393-classic"&&p.spent?.includes("msgs-14393-classic/sk-14394")),
+      louPending:g.lou14393??[],louMenu:first?.kind==="lou"&&q?.kind==="pick"?q.options.flatMap(o=>{const e=o.steps[0];return e?.kind==="lou"?[e.id]:[]}):[],
+      louResponse:g.players.some(p=>p.general?.versionKey==="msgs-14393-classic")&&(q?.kind==="evade"||q?.kind==="counter"||q?.kind==="borrow"||q?.kind==="rescue"),
+      xiaMask:g.xia?.mask??0,xiaNext:g.xia?.next??0,xiaPrev:(g.xia?.previous??-1)+1,
+      xiaHarm:g.turn.xiaHarm??0,xiaHits:g.xiaHits??[],
+      xiaSkips:g.xia?g.turn.skipped.map(p=>phases.indexOf(p)):[],
+      xiaMenus:first?.kind==="xia"&&q?.kind==="pick"?q.options.flatMap(o=>{const e=o.steps[0];return e?.kind==="xia"&&e.stage==="plan"?[e.mask]:e?.kind==="xia"&&e.stage==="slash"?[e.target*3+e.face]:[]}):[],
+      yizan:g.h108c?.uses??0,longyuan:g.h108c?.awake??false,
+      returns:g.guo?.use?[g.guo.use.card]:returns,
+      pangCost:death?.target==null?0:death.cost+1,
+      supplyCard:supply===undefined?0:supply+1,
+      supplyTargets:supply!==undefined&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.target!):[],
+      hanSupplies:g.hanSupplies??[],
+      sunLiuScraps:g.players[g.turn.seat]?.general?.versionKey==="msgs-1532-classic"?g.turn.scraps??[]:[],
+      sunLiuTargets:sunLiuTarget&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.target!):[],
+      sunLiuCards:sunLiuPay&&q?.kind==="pick"?q.options.map(o=>o.card!):[],
+      chenCards:chenPay&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.card!):[],
+      chenTargets:chenTarget&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.target!):[],
+      chenPaid:chenTarget?first.card+1:0,
+      chenRetrials:chenRetrial&&q?.kind==="pick"?q.options.map(o=>{const e=o.steps[0];return e?.kind==="swapJudge"?e.card+1:0;}):[],
+      chenPending:g.chenDing?[g.chenDing]:[],chenRewards:g.chenReward?[g.chenReward]:[],chenJournal:g.chenJournal??[],
+      qianShieldTargets:first?.kind==="qianShield"&&q?.kind==="pick"?q.options.map(o=>{const e=o.steps[0];return e?.kind==="qianShield"?(e.target??-1)+1:0;}):[],
+      qianAskedTurn:g.qianAskedTurn??0,qianDoneTurn:g.qianDoneTurn??0,qianShieldReceipt:g.qianShieldReceipt?[g.qianShieldReceipt]:[],
+      qianTargets:qianComparison==="target"&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.target!):[],
+      qianCards:(qianComparison==="owner"||qianComparison==="peer")&&q?.kind==="pick"?q.options.map(o=>o.card!):[],
+      qianPending:g.qianCompare?[{owner:g.qianCompare.owner,target:g.qianCompare.target,first:(g.qianCompare.first??-1)+1}]:[],
+      qianResults:g.qianOutcome?[{owner:g.qianOutcome.owner,target:g.qianOutcome.target,cards:g.qianOutcome.cards,ranks:g.qianOutcome.ranks,winner:(g.qianOutcome.winner??-1)+1,loser:(g.qianOutcome.loser??-1)+1}]:[],
+      qianWards:g.qianWards??[],qianPrevented:g.qianPrevented??[],qianExpired:g.qianExpired??[],qianLoss:g.qianLoss??[],qianDiscard:g.qianDiscard?[g.qianDiscard]:[],
+      qianRng:qianComparison==="peer"?g.rng:0,
+      yangDamage:g.yangDamage??[],yangClosed:g.yangBorrowClosed??[],yangReceipt:g.yangReceipt?[g.yangReceipt]:[],
+      yangEquipment:g.yangEquipment??[],
+      yangOpen:[...g.stack.flatMap(e=>e.kind==="afterDamage"&&!e.reaction&&e.yangSeq!==undefined?[e.yangSeq]:[]),...(first?.kind==="yangBorrow"?[first.hit.seq]:[])].sort((a,b)=>a-b),
+      yangMenuHit:first?.kind==="yangBorrow"?first.hit.seq:0,
+      yangTargets:first?.kind==="yangBorrow"&&q?.kind==="pick"?q.options.map(o=>{const e=o.steps[0];return e?.kind==="yangBorrow"?(e.target??-1)+1:0;}):[],
+      yangRng:first?.kind==="yangBorrow"?g.rng:0,
+      compareTargets:comparison==="target"&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.target!):[],
+      compareCards:(comparison==="owner"||comparison==="peer")&&q?.kind==="pick"?q.options.map(o=>o.card!):[],
+      comparePending:g.privateCompare?[{owner:g.privateCompare.owner,target:g.privateCompare.target,first:(g.privateCompare.first??-1)+1}]:[],
+      compareResults:g.compareOutcome?[{owner:g.compareOutcome.owner,target:g.compareOutcome.target,cards:g.compareOutcome.cards,ranks:g.compareOutcome.ranks,winner:(g.compareOutcome.winner??-1)+1,loser:(g.compareOutcome.loser??-1)+1}]:[],
+      tag:first?.kind==="yue"?(first.stage==="pay"?"xiaoguo":"xiaoguo-reply"):first?.kind==="jieDai"?(first.stage==="offer"?"daiOffer":first.stage==="pay"?"daiPay":"daiTarget"):first?.kind==="qianShield"?"qianShield":qianComparison==="target"?"qianTarget":qianComparison==="owner"?"qianOwner":qianComparison==="peer"?"qianPeer":first?.kind==="yangBorrow"?"yangBorrow":comparison==="target"?"compareTarget":comparison==="owner"?"compareOwner":comparison==="peer"?"comparePeer":chenPay?"chenPay":chenTarget?"chenTarget":chenRetrial?"chenRetrial":sunLiuTarget?"sunLiuTarget":sunLiuPay?"sunLiuPay":sunLiuGui?"sunLiuGui":supply!==undefined?"shenduan":first?.kind==="h4a" && first.stage==="reply" && g.manDecision?.skill==="msgs-3300-classic/sk-3301"?"manJunReply":
+        first?.kind==="xia"?(first.stage==="plan"?"xiaPlan":first.stage==="slash"?"xiaSlash":"xiaRecover"):
+        first?.kind==="mouCao"?"mou-"+first.stage:
+        first?.kind==="zhen"?(first.stage==="choose"?"zhenChoose":"zhenShow"):
+        first?.kind==="chun"?(first.stage==="pay"?"chunPay":"chunSlash"):
+        first?.kind==="hao"?(first.stage==="choose"?"haoChoose":"haoPay"):
+        first?.kind==="deng" && first.stage==="reveal"?"dengOffer":
+        first?.kind==="deng" && first.stage==="give"?"dengGive":mounted?mounted:death?(death.paid?"pangReply":death.target==null?"pangPay":"pangAim"):
+        q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="raidPay"?"raidPay":
+        q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="raidAim"?"raidAim":
+        first?.kind==="guo" && first.stage==="view"?"guoView":
+        g.guo?.bique?(g.guo.bique.names===undefined?"guoGift":"guoRefill"):
+        g.guo?.use?"guoUse":returns.length?"guoReturn":
+        q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="loyalty"?"loyalty":
+        q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="pilot"?q.options[0].steps[0].stage:"",
+      shown:(g.commandHero?.shown?.card??-1)+1,
+      spent:g.players.some(p=>p.general?.versionKey==="msgs-3670-classic" && p.spent?.includes("msgs-3670-classic/sk-3676")),
+      blocked:g.commandHero?.restricted===g.turn.number,
+      range:g.raid?.reduction??0,cost:g.raid?.cost??[],raidCard:(g.raid?.card??-1)+1,
+      hit:g.raid?.hit??0,settled:g.raid?.settled??false,
+      added:g.raid?.added.map(encodeAim)??[],candidates:g.raid?.choices.map(encodeAim)??[],
+      extra:g.loyalty?.window.quota??0,boost:g.loyalty?.window.boost??false,
+      banned:g.loyalty?.ban.cards??[],...receiptCards(g),
+    },
+    rongBranch:g.rongResult?.branch??"",rongTarget:g.rongResult?.target??0,
+    atlasRank:g.atlasRank??0,atlasWine:g.turn.atlasWine??0,borrowUse:q?.kind==="borrow",
     book:g.rules.rules, ruleMarks:g.ruleMarks, journal:g.journal,
     revision:g.revision, turn:g.turn.number, phase:phases.indexOf(g.turn.phase), owner:g.turn.seat,
     first:g.first, result, prompt:q ? promptCode[q.kind] : 0, actor:q?.actor ?? 0, count,
     aidedTarget:q?.kind==="assist" && q.request.kind==="lordAttack"?q.request.target:0,
-    demand, patient:q?.kind === "rescue" ? q.target : 0, flags:g.turn.flags, callAllowed, slashReply, followUps,
-    pool:g.draft?.pool.map(row=>row.map(h=>h.name)) ?? [],
+    demand, patient:q?.kind === "rescue" ? q.target : 0, flags:[...g.turn.flags,...(g.players[g.turn.seat].general?.versionKey==="msgs-14393-classic"?(g.players[g.turn.seat].spent??[]).filter(f=>f==="msgs-14393-classic/sk-14394"):[])], callAllowed, slashReply, followUps,
+    pool:g.draft?.pool.map(row=>row.map(h=>h.versionKey??h.name)) ?? [],
     keji:q?.kind === "pick" && q.keji === true,
     receipts:g.receipts??[],windows:windows(g), transfers:g.transfers, deaths:g.deaths, initialOrder:g.initialOrder, ticks:g.ticks, round:g.turn.round, anchor:g.turn.anchor,
     extra:g.turn.extra, extras:[...g.extraTurns].reverse(),
@@ -67,9 +202,13 @@ export function project(g: Game) {
 }
 
 export function command(a: Action) {
+  // Only choose uses a menu index. For play/reply zero denotes a legacy
+  // declaration, positive values identify an explicit conversion source.
+  const via=a.type==="play" || a.type==="respond"?a.via:undefined;
+  if(via!==undefined && via!=="msgs-2468-classic/sk-2469")throw Error("Unknown conversion source");
   return {
     name:a.type === "activate" ? a.name : a.type === "play" || a.type === "respond" ? a.as ?? "" : "",
-    stamp:a.at, actor:a.actor, kind:actionCode[a.type], choice:a.type === "choose" ? a.index : 0,
+    stamp:a.at, actor:a.actor, kind:actionCode[a.type], choice:a.type === "choose" ? a.index : via ? 2469 : 0,
     costs:a.type === "play" || a.type === "respond" ? a.materials ?? [a.card] : "card" in a ? [a.card] : [],
     targets:a.type === "play" && a.target !== null ? [a.target,...a.extra ?? []] : [],
   };
@@ -84,11 +223,16 @@ export class KernelViolation extends Error {
 function requireRule(ok: unknown, reason: string): asserts ok {
   if (!ok) throw new KernelViolation(reason);
 }
-const heroes = new Map<string,number>(roster.map(h=>[h.name,h.hp]));
+const heroes = new Map<string,number>([...roster,...pilotRoster].map(h=>[h.name,h.hp]));
 heroes.set("",0);
 const kejiOwners = new Set<string>(roster.filter(h=>h.skills.some(name=>name === "克己")).map(h=>h.name));
 const canSkip = (s:Frame) => kejiOwners.has(s.people[s.actor]?.general) && !s.flags.includes("usedAttack");
 export function checkOpening(s: Frame) {
+  requireRule(!s.pilot.mouReady&&!s.pilot.mouMarks&&!s.pilot.mouTickets.length,"initial Mou Cao ledger");
+  requireRule(!s.pilot.xiaMask&&!s.pilot.xiaHarm&&!s.pilot.xiaHits.length,"initial Xia ledger");
+  requireRule(!s.pilot.zhenExempt.length&&!s.pilot.zhenRemaining.length,"initial Zhen Ji ledger");
+  requireRule(s.pilot.chunLost===0&&s.pilot.chunCost===0&&!s.pilot.chunPicked.length&&!s.pilot.chunTargets.length,"initial Cao Chun ledger");
+  requireRule(!s.pilot.haoOrders.length&&!s.pilot.haoReceipts.length&&!s.pilot.haoPicked.length&&s.pilot.haoCost===0,"initial Hao Zhao ledger");
   checkFrame(s);
   requireRule(s.revision === 0 && s.prompt === 1 && s.actor === s.first && s.depth === 0 &&
     s.draw.length === 162 && s.draw.every((id,i)=>id===i) && s.phase === 0 && s.turn === 0 && s.result === 0 &&
@@ -100,13 +244,26 @@ const unique = (ids: number[] | string[]) => new Set<string | number>(ids).size 
 // Mirrors Cards.histogram, with an early rejection on duplicate ids.
 // The public harvest row aliases resolving cards; it never owns them.
 function allowance(s:Frame) {
-  const hp=Math.max(0,s.people[s.actor]?.hp??0);
+  const p=s.people[s.actor];
+  const hp=Math.max(0,p?.hp??0)+(p?.general==="msgs-263-classic"?p.fields.length:p?.general==="msgs-2762-classic"?p.cap:0)+(p?.general==="msgs-14393-classic"&&s.actor===s.owner?s.flags.filter(f=>f==="guansha/14393").length:0);
   const limit=listens(s.book,"@handLimit") ? statQuery(s.book,rulesView(s),"@handLimit",s.actor,hp) : hp;
-  return hasHandRules(s.book)?paymentSet(s,limit).allowance:limit;
+  return (p?.general==="msgs-12405-classic"&&s.actor===s.owner) || hasHandRules(s.book) || s.flags.some(f=>f.startsWith("andong/") || f.startsWith("msgs-4084-classic/sk-4086/"))?paymentSet(s,limit).allowance:limit;
 }
 function paymentSet(s:Frame,limit:number){
   const family=["基本","锦囊","延时","装备"] as const;
-  return discardPlan(s.book,rulesView(s),s.actor,s.people[s.actor]?.hand??[],limit,
+  const hand=s.people[s.actor]?.hand??[];
+  if(s.people[s.actor]?.general==="msgs-12405-classic"&&s.actor===s.owner){
+    const exempt=hand.filter(id=>s.pilot.zhenExempt.includes(id));
+    return {choices:hand.filter(id=>!exempt.includes(id)),allowance:limit+exempt.length};
+  }
+  if(s.flags.some(f=>f.startsWith("andong/") || f.startsWith("msgs-4084-classic/sk-4086/"))){
+    const andong=s.flags.includes("andong/"+s.actor);
+    const count=andong?hand.filter(i=>catalog[i][2]===1).length:0;
+    const choices=hand.filter(i=>!(andong && catalog[i][2]===1) &&
+      !s.flags.includes("msgs-4084-classic/sk-4086/"+s.turn+"/"+s.actor+"/"+["basic","trick","trick","equipment"][catalog[i][1]]));
+    return {choices,allowance:Math.max(limit+count,hand.length-choices.length)};
+  }
+  return discardPlan(s.book,rulesView(s),s.actor,hand,limit,
     id=>({name:catalog[id][0],family:family[catalog[id][1]]}));
 }
 export function checkFrame(s: Frame) {
@@ -160,13 +317,13 @@ export function checkFrame(s: Frame) {
   let living = 0;
   for (const p of s.people) {
     requireRule(natural(p.cap) && natural(p.status.shield) && natural(p.role) && natural(p.life),"player fields");
-    add(p.hand); add(p.equipment); add(p.storage); add(p.delays);
+    add(p.hand); add(p.fields); add(p.equipment); add(p.storage); add(p.delays);
     requireRule(p.delays.length === p.delayKinds.length && p.delayKinds.every(natural) && unique(p.delayKinds),"delays");
     requireRule(p.slots.length === p.equipment.length && unique(p.slots) && p.slots.every((slot,i) =>
       slot && slot === catalog[p.equipment[i]][4]) && p.treasure === p.slots.includes("treasure"),"equipment slots");
     requireRule(p.delays.every((id,i)=>legalDelay(s.receipts,id,p.delayKinds[i],catalog[id][0],catalog[id][2]===3)),"delay type");
     requireRule(heroes.get(p.general) === p.base,"unknown general or base HP");
-    const owned = p.hand.length + p.equipment.length + p.storage.length + p.delays.length;
+    const owned = p.hand.length + p.equipment.length + p.storage.length + p.delays.length + p.fields.length;
     requireRule(rule("person",p.hp,p.cap,p.life,owned,+(p.status.linked || p.status.faceDown || p.status.shield !== 0),+p.pending,s.result,p.role,p.storage.length,+p.treasure),"player");
     requireRule(rule("winner",s.result,p.role,p.life) === +p.won,"winner");
     counts[p.role]++;
@@ -191,7 +348,7 @@ export function authorize(s:Frame,c:Command) {
     (c.kind === 2 || c.kind === 6) ? c.costs.length > 0 : !c.costs.length,"payment size");
   requireRule(unique(c.costs) && c.costs.every(i => p.hand.includes(i) ||
     (c.kind !== 5 && (p.storage.includes(i) || p.equipment.includes(i)))),"payment ownership");
-  if(c.kind===5 && hasHandRules(s.book))
+  if(c.kind===5)
     requireRule(paymentSet(s,0).choices.includes(c.costs[0]),"protected hand");
   requireRule((c.kind === 2 || c.targets.length === 0) && unique(c.targets) &&
     c.targets.every(i => s.people[i]?.life === 0),"targets");
@@ -209,12 +366,46 @@ function locations(s: Frame) {
   mark(s.discard,trash);
   mark(s.resolving,table);
   s.people.forEach((p,i) => {
-    mark(p.hand,hand(i)); mark(p.equipment,gear(i)); mark(p.storage,stored(i)); mark(p.delays,delay(i));
+    mark(p.fields,attached(i)); mark(p.hand,hand(i)); mark(p.equipment,gear(i)); mark(p.storage,stored(i)); mark(p.delays,delay(i));
   });
   return board;
 }
 
-const category = (z: number) => z < 3 ? z : 3 + (z-3)%4;
+const category = (z: number) => z < 3 ? z : z>=43 ? 7 : 3 + (z-3)%4;
+function permitsPile(s:Frame,z:number,id:number) {
+  const p=s.people[z-43];
+  return p && (["msgs-1642-classic","msgs-263-classic","msgs-3990-classic","msgs-3998-classic","msgs-3120-classic"].includes(p.general) ||
+    p.general!=="msgs-3776-classic" && catalog[id][2]===1 && s.people.some(t=>t.general==="msgs-3776-classic"));
+}
+// A single physical black basic discarded from this seat's hand is returned
+// only through the synchronous payment hop for the exact chosen delay target.
+export function supplyUse(s:Frame,c:Command,moves:Frame["transfers"]){
+  const id=(s.pilot.supplyCard??0)-1,a=moves[0],b=moves[1],targets=s.pilot.supplyTargets??[],target=targets[c.choice];
+  return s.pilot.tag==="shenduan" && s.prompt===2 && c.kind===0 && c.choice+1<s.count &&
+    targets.length+1===s.count && unique(targets) && targets.every(t=>natural(t) && t!==s.actor && s.people[t]?.life===0 && !s.people[t].delayKinds.includes(1)) && target!==undefined && target!==s.actor &&
+    s.people[target]?.life===0 && !s.people[target].delayKinds.includes(1) &&
+    s.people[s.actor]?.general==="msgs-2731-classic" && s.people[s.actor].life===0 &&
+    s.discard.includes(id) && catalog[id]?.[1]===0 && catalog[id][2]%2===0 &&
+    s.flags.includes("supplyB/"+s.actor+"/"+id) &&
+    a?.id===id && a.src===trash && a.dst===hand(s.actor) && !a.bottom &&
+    b?.id===id && b.src===a.dst && b.dst===table && !b.bottom &&
+    moves.slice(2).every(m=>(m.src!==trash || m.dst===deck) &&
+      (m.id!==id || m.src!==table || category(m.dst)!==5 || m.dst===delay(target)));
+}
+export function supplyTargetsMatch(s:Frame,t:Frame,c:Command){
+  const old=s.pilot.hanSupplies??[];
+  const added=supplyUse(s,c,t.transfers)?[{card:(s.pilot.supplyCard??0)-1,target:s.pilot.supplyTargets![c.choice]}]:[];
+  const active=[...old,...added];
+  const next=active.filter(r=>t.resolving.includes(r.card) &&
+    !t.transfers.some(m=>m.id===r.card && m.src===table && m.dst!==table));
+  return unique(active.map(r=>r.card)) && active.every(r=>t.transfers.every(m=>
+    m.id!==r.card || m.src!==table || category(m.dst)!==5 || m.dst===delay(r.target))) &&
+    sameData(next,t.pilot.hanSupplies??[]);
+}
+export function receiptsAfter(s:Frame,c:Command,moves:Frame["transfers"]){
+  if(supplyUse(s,c,moves))return carried([...s.receipts,{id:(s.pilot.supplyCard??0)-1,kind:1}],moves.slice(1));
+  return carried(beginUse(s.receipts,c),moves);
+}
 function checkTransfers(before: Frame, next: Frame, c: Command) {
   const n = before.people.length;
   const deal = before.prompt === 1 && next.prompt !== 1;
@@ -224,13 +415,52 @@ function checkTransfers(before: Frame, next: Frame, c: Command) {
   const stock = [...(deal ? initial : before.draw)], waste = [...before.discard];
   let sweeping = false;
   const board = locations(before);
+  for(const f of next.flags)if(f.startsWith("supplyB/")){
+    const [,a,i]=f.split("/"),id=Number(i),actor=Number(a);
+    requireRule(natural(actor) && natural(id) && f==="supplyB/"+actor+"/"+id && before.people[actor]?.general==="msgs-2731-classic" && next.discard.includes(id) &&
+      catalog[id]?.[1]===0 && catalog[id][2]%2===0 &&
+      (before.turn===next.turn && before.flags.includes(f) && !next.transfers.some(m=>m.id===id) ||
+        next.transfers.some(m=>m.src===hand(actor) && m.dst===trash && m.id===id)),"unverified supply source");
+  }
+  const claims=next.transfers.filter(m=>m.src===trash && category(m.dst)===3);
+  const supply=supplyUse(before,c,next.transfers);
+  if(claims.length && supply){
+    requireRule(claims.length===1,"extra supply payment hop");
+  }else if(claims.length && before.qing.card){
+    requireRule(claims.length===1 && before.qing.eligible && before.people[before.actor]?.general==="msgs-13676-classic" &&
+      before.prompt===2 && before.phase===4 && c.kind===0 && c.choice===0 && claims[0].id===before.qing.card-1 &&
+      claims[0].dst===hand(before.owner),"Qingjian exact return");
+  }else if(claims.length && before.pilot.tag==="guoReturn"){
+    requireRule(before.people[before.actor].general==="msgs-17464-classic" && before.phase===5 &&
+      before.prompt===2 && c.kind===0 && before.count===before.pilot.returns.length+1 &&
+      next.transfers.length===1 && claims[0].id===before.pilot.returns[c.choice] &&
+      claims[0].dst===hand(before.owner),"invalid Zhongchun receipt");
+  }else if(claims.length){
+    const others=before.people.map((_,i)=>i).filter(i=>i!==before.owner &&
+      before.people[i].life===0 && !before.pilot.aims.includes(i));
+    const recipient=c.choice && c.choice%2===0?others[c.choice/2-1]:before.owner;
+    requireRule(recipient!=null && c.choice+1<before.count && claims.every(m=>m.dst===hand(recipient)) &&
+    before.pilot.tag==="loyalty" && before.people[before.actor].general==="msgs-2973-classic" &&
+    before.actor===before.owner && before.phase===3 && before.prompt===2 && c.kind===0 &&
+    sameList(claims.map(m=>m.id),before.pilot.dodges) &&
+    next.transfers.every(m=>m.src!==deck && m.dst!==deck),"move "+claims[0].id+" from "+claims[0].src+" to "+claims[0].dst+" (unverified response recovery)");
+  }
   for (const m of next.transfers) {
+    const recovery=m.src===trash && category(m.dst)===3;
     requireRule(natural(m.id) && natural(m.dst) && board[m.id] === m.src &&
-      m.src !== m.dst && m.dst < 3+4*n && rule("path",category(m.src),category(m.dst)),
+      m.src !== m.dst && (m.src>=43 ? (m.dst===trash || m.dst===table) && permitsPile(before,m.src,m.id) :
+        m.dst>=43 ? m.src===table && permitsPile(before,m.dst,m.id) :
+        m.dst < 3+4*n && (recovery || rule("path",category(m.src),category(m.dst)))),
       "move " + m.id + " from " + m.src + " to " + m.dst);
     requireRule(!m.bottom || m.src === table && m.dst === deck,"return to deck bottom");
     if (m.src === trash) {
       const index = waste.indexOf(m.id);
+      if(recovery){
+        requireRule(!sweeping && index>=0,"response unavailable");
+        waste.splice(index,1);
+        board[m.id]=m.dst;
+        continue;
+      }
       requireRule(m.dst === deck && (sweeping || !stock.length) && index >= 0,"invalid shuffle");
       waste.splice(index,1);
       stock.push(m.id);
@@ -278,7 +508,7 @@ function checkDeaths(s:Frame,t:Frame) {
       !victims.slice(0,i+1).includes(credit)),"dead source");
     if (result) for (let j=start;j<t.transfers.length;j++) {
       const m = t.transfers[j];
-      requireRule(m.dst===trash && (m.src===table || (hand(victim)<=m.src && m.src<=stored(victim))),"late transfer");
+      requireRule(m.dst===trash && (m.src===table || m.src===attached(victim) || (hand(victim)<=m.src && m.src<=stored(victim))),"late transfer");
     }
     const k = credit ?? s.people.length;
     const award = rule("reward",result,s.people[k]?.role ?? 4,s.people[victim].role);
@@ -304,12 +534,95 @@ function checkDeaths(s:Frame,t:Frame) {
   }
 }
 
+// A two-decision discard-entry window. Once it closes the normal
+// countdown is mandatory, including a newly received card.
+function dengClose(s:Frame,t:Frame,c:Command){
+  const p=s.people[s.owner],q=t.people[s.owner];
+  const seats=s.people.flatMap((r,i)=>i!==s.owner && r.life===0 && (r.hand.length || r.equipment.length)?[i]:[]);
+  const eligible=p?.general==="msgs-2797-classic" && p.hand.length>=2 && seats.length>0;
+  const tag=s.pilot.tag,next=t.pilot.tag;
+  const step=t.turn===s.turn && t.owner===s.owner && t.phase===4 && t.prompt===2 && !t.keji &&
+    !t.transfers.length && s.people.every((r,i)=>r.hp===t.people[i].hp && sameList(r.hand,t.people[i].hand) &&
+      sameList(r.equipment,t.people[i].equipment));
+  if(c.kind===4 && eligible && s.prompt===3){
+    requireRule(step && t.actor===s.owner && next==="dengOffer" && t.count===seats.length+1,"Deng offer");
+    return;
+  }
+
+  requireRule(eligible && s.phase===4 && s.prompt===2 && !s.keji && c.kind===0,"Deng phase");
+  const cards=p.hand.slice();
+  if(tag==="dengOffer"){
+    requireRule(s.actor===s.owner && s.count===seats.length+1,"Deng targets");
+    if(c.choice<seats.length){
+      const r=s.people[seats[c.choice]];
+      requireRule(step && next==="dengGive" && t.actor===seats[c.choice] &&
+        t.count===r.hand.length+r.equipment.length,"Deng giver");
+      return;
+    }
+  }else{
+    const r=s.people[s.actor],ids=[...r.hand,...r.equipment],id=ids[c.choice];
+    requireRule(seats.includes(s.actor) && s.count===ids.length && t.transfers.some(m=>m.id===id &&
+      m.src===(r.hand.includes(id)?hand(s.actor):gear(s.actor)) && m.dst===hand(s.owner)),"Deng payment");
+    cards.push(id);
+  }
+  const owed=Math.max(0,cards.length-p.hp);
+  requireRule((next!=="dengOffer" || t.turn>s.turn) && next!=="dengGive" && (owed?
+    t.turn===s.turn && t.actor===s.owner && t.phase===4 && t.prompt===4 && t.count===owed &&
+    q.hp===p.hp && sameList(q.hand,cards):t.turn>s.turn || t.turn===s.turn && t.phase>4),"Deng mandatory discard");
+}
+
 // OpenSha.Closing. No extra play step is allowed once the player ends play.
 // 克己 is a tagged choice so translated menu text never controls this gate.
+function qFields(s:Frame){
+  const q=s.qing,owner=s.people.findIndex(p=>p.general==="msgs-13676-classic"&&p.life===0);
+  requireRule(q.eligible===(s.turn!==0&&owner!==-1&&!q.used.includes(s.owner))&&natural(q.initial)&&natural(q.card)&&
+    (s.round!==0||!q.used.length)&&s.people.filter(p=>p.general==="msgs-13676-classic").length<=1&&unique(q.used)&&q.used.every(i=>natural(i)&&i<s.people.length)&&
+    (!q.card || natural(q.card)&&s.prompt===2&&s.phase===4&&!s.keji&&s.count===2&&q.initial===1&&q.eligible&&owner===s.actor&&s.discard.includes(q.card-1)),"Qingjian frame");
+}
+function qClose(s:Frame,t:Frame,c:Command){
+  qFields(s);qFields(t);
+  const q=s.qing,r=t.qing,past=t.turn>s.turn||t.turn===s.turn&&t.phase>4;
+  requireRule(sameList(r.used,s.round===t.round?(q.card&&c.choice===0?[...q.used,s.owner]:q.used):[]),"Qingjian round ledger");
+  if(r.eligible&&t.prompt===4)requireRule(r.initial===(s.prompt===4&&s.turn===t.turn?q.initial:t.count),"Qingjian initial batch");
+  if(q.card){
+    requireRule(q.eligible&&s.prompt===2&&s.phase===4&&c.kind===0&&!r.card,"Qingjian response");
+    if(c.choice===1){requireRule(past,"Qingjian decline");return true;}
+    const id=q.card-1,draws=t.transfers.filter(m=>m.src===deck&&m.dst===hand(s.actor)),available=s.draw.length>0||s.discard.some(i=>i!==id),first=t.transfers[0];
+    requireRule(c.choice===0&&t.turn===s.turn&&t.owner===s.owner&&t.actor===s.owner&&t.phase===4&&t.prompt===4&&!r.eligible&&
+      t.count===1+(s.owner===s.actor&&available?1:0)&&first?.id===id&&first.src===trash&&first.dst===hand(s.owner)&&!first.bottom&&
+      draws.length===+available&&t.transfers.slice(1).every(m=>!m.bottom&&(m.src===trash&&m.dst===deck||m.src===deck&&m.dst===hand(s.actor)))&&
+      sameList(t.people[t.actor].hand,[...s.people[s.owner].hand,id,...(s.owner===s.actor?draws.map(m=>m.id):[])]),"Qingjian exact answer");return true;
+  }
+  if(r.card){
+    const id=c.costs[0],m=t.transfers[0];
+    requireRule(s.prompt===4&&c.kind===5&&s.count===1&&q.initial===1&&q.eligible&&t.turn===s.turn&&t.owner===s.owner&&r.eligible&&r.initial===1&&r.card===id+1&&
+      t.prompt===2&&t.phase===4&&t.transfers.length===1&&m.id===id&&m.src===hand(s.owner)&&m.dst===trash&&!m.bottom&&
+      sameList(t.people[s.owner].hand,s.people[s.actor].hand.filter(i=>i!==id)),"Qingjian exact single batch");return true;
+  }
+  requireRule(!(s.prompt===4&&s.count===1&&q.initial===1&&q.eligible),"Missing Qingjian single-batch offer");
+  if((c.kind===4||s.keji||s.prompt===4||s.phase===4&&s.prompt===2&&!s.keji&&["dengOffer","dengGive"].includes(s.pilot.tag))&&!past)
+    requireRule(q.eligible===r.eligible,"Qingjian unchanged entitlement");
+  return false;
+}
 function closePhase(s: Frame,t: Frame,c: Command) {
   if (s.turn === t.turn && (s.flags.includes("usedAttack") || (c.kind === 2 && cardTag(c) === 1))) {
     requireRule(t.flags.includes("usedAttack"),"forgotten attack before 克己");
   }
+  if(qClose(s,t,c))return;
+  const owner=s.people[s.owner];
+  if(s.pilot.tag==="dengOffer" || s.pilot.tag==="dengGive" ||
+     c.kind===4 && owner.general==="msgs-2797-classic" && owner.hand.length>=2 &&
+     s.people.some((p,i)=>i!==s.owner && p.life===0 && (p.hand.length || p.equipment.length))){
+    return dengClose(s,t,c);
+  }
+  // A skipped play phase has no end command. It still enters discard,
+  // without bypassing the preceding seat's own mandatory countdown.
+  if(t.pilot.tag==="dengOffer"){
+    const p=t.people[t.owner];
+    requireRule((s.turn<t.turn || s.phase<3) && t.phase===4 && t.prompt===2 && t.actor===t.owner &&
+      p.general==="msgs-2797-classic" && p.hand.length>=2 && t.count>1,"Deng skipped play");
+  }
+  requireRule(t.pilot.tag!=="dengGive","unsolicited Deng gift");
   if (c.kind !== 4 && !s.keji && s.prompt !== 4) return;
   const p = s.people[s.actor], q = t.people[t.actor];
   const past = t.turn > s.turn || (t.turn === s.turn && t.phase > 4);
@@ -342,8 +655,21 @@ function sameData(a:unknown,b:unknown):boolean {
     sameData((a as Record<string,unknown>)[k],(b as Record<string,unknown>)[k]));
 }
 
+function benxiLedger(before:Frame,next:Frame,c:Command){
+  const old=before.flags.filter(f=>f===benxiFlag).length,now=next.flags.filter(f=>f===benxiFlag).length;
+  if(before.turn!==next.turn || next.people[next.owner]?.general!==wuYi)return now===0;
+  const used=c.actor===before.owner && (c.kind===2 || c.kind===6 && (before.demand===4||before.demand===3||before.borrowUse) ||
+    c.kind===0 && before.followUps.includes(c.choice));
+  return now===old+Number(used);
+}
 export function certify(before: Frame, next: Frame, c: Command) {
+  requireRule(benxiLedger(before,next,c),"H110 Benxi use ledger");
   requireRule(sameData(before.book,next.book),"changed rule pack");
+  const paid=(c.kind===2 || c.kind===6) && c.choice===2469;
+  const uses=before.pilot.yizan+Number(paid);
+  const wake=uses>=3 && next.people[next.owner]?.general==="msgs-2468-classic" &&
+    next.ticks.some(t=>t.kind===2 && t.value===0);
+  requireRule(next.pilot.yizan===uses && next.pilot.longyuan===(before.pilot.longyuan || wake),"翊赞/龙渊 ledger");
   if (c.kind === 1 && c.name.startsWith("rule#")) {
     const v = rulesView(before);
     const r = before.book.find(r=>activeName(r.id) === c.name && canInvoke(r,before.actor,v,before.flags));
@@ -359,8 +685,13 @@ export function certify(before: Frame, next: Frame, c: Command) {
   }
   closePhase(before,next,c);
   const k = cardTag(c);
+  const usingReturn=before.pilot.tag==="guoUse" && c.kind===0 && c.choice+1<before.count;
+  const returned=before.pilot.returns[0];
+  if(usingReturn)requireRule(before.phase===5 && before.owner===before.actor &&
+    next.transfers.some(m=>m.id===returned && m.src===hand(before.owner) && m.dst===2),"return payment");
   let debits:number[] = [];
-  if (c.kind === 2 && k === 3) debits = [0];
+  if(usingReturn && catalog[returned][6]===3)debits=[0];
+  else if (c.kind === 2 && k === 3 && !(before.usage.drank && atlasMultiple(before,before.people[c.actor],c.costs))) debits = [0];
   else if (c.kind === 2 && k === 1 || c.kind === 6 && before.slashReply === 1)
     debits = [extended(before,c) ? 2 : 1];
   else if (c.kind === 0 && before.followUps.includes(c.choice) || c.kind === 6 && before.slashReply === 2)
@@ -400,19 +731,60 @@ export function certify(before: Frame, next: Frame, c: Command) {
   const dealing = before.prompt === 1 && next.prompt !== 1;
   for (let i=0;i<before.people.length;i++) {
     const p = before.people[i], q = next.people[i];
+    requireRule(honorGate(before,next,i),"honor routes");
+    requireRule(p.awakened ? q.awakened && p.general===q.general && ["msgs-263-classic","msgs-3120-classic"].includes(q.general) :
+      !q.awakened || (["msgs-263-classic","msgs-3120-classic"].includes(q.general) && p.general===q.general &&
+        p.fields.length>=3 && q.changes.some(d=>d.kind===3 && d.amount===1)),"awakening");
     let current: Vitals = p;
     if (dealing) {
       requireRule(p.life === 0 && (q.base === 3 || q.base === 4),"draft health");
       const cap = q.base + rule("lordBonus",q.role,before.people.length);
       current = {cap,hp:cap,life:0};
     }
-    for (const d of q.changes) current = nextVitals(current,d);
+    const add=p.aiding && c.kind===0 && c.choice===0 && !p.patients.includes(before.owner) &&
+      next.transfers.some(m=>m.src===deck && m.dst===hand(before.owner));
+    requireRule(sameList(q.patients,add?[...p.patients,before.owner]:p.patients) &&
+      [p,q].every(r=>r.general==="msgs-3004-classic" || (!r.returned && !r.aiding && !r.patients.length)) &&
+      (!p.returned || q.returned),"Sun beneficiaries");
+    if(q.aiding)requireRule(!q.returned && next.prompt===2 && next.actor===i && next.phase===3 &&
+      next.people[next.owner].changes.some(d=>d.kind===2),"Sun recovery");
+    let grant=!p.returned && q.returned;
+    if(grant)requireRule(p.general===q.general && p.life===0 && next.owner===i &&
+      next.ticks.some(t=>t.kind===2 && t.value===0) && q.changes.some(d=>d.kind===2 && d.amount===1) &&
+      p.patients.some(j=>before.people[j].life===0 && before.people[j].hp<before.people[j].cap),"Sun awakening");
+    for (const d of q.changes){current=trialVitals(current,d,grant);if(d.kind===5)grant=false;}
+    requireRule(!grant,"missing growth");
     requireRule(current.hp === q.hp && current.cap === q.cap && current.life === q.life,"health ledger");
   }
   checkFrame(next);
+  requireRule(supplyTargetsMatch(before,next,c),"Han supply exact pending target");
+  requireRule(yueMatches(before,next,c),"exact Yue end window, physical cost and exclusive source outcome");
+  requireRule(jieDaiMatches(before,next,c),"Jie Dai exact prepare draw, paid physical card, post-payment distance and colour restriction");
+  requireRule(sunLiuMatches(before,next,c),"Sun Liu exact menu, discard, loss and Gui ledger");
+  requireRule(chenMatches(before,next,c),"Chen exact paid judgment, retrial, result and reward ledger");
+  requireRule(compareMatches(before,next,c),"Private comparison exact choice, physical cards and ranks");
+  requireRule(qianMatches(before,next,c),"Qian private compare, ward source/window and real discard journal");
+  requireRule(yangBorrowMatches(before,next,c),"Yang borrow wound ticket, menu, random acquisition and physical route");
   const inUse=beginUse(before.receipts,c);
-  if(inUse.length || next.receipts.length)requireRule(sameData(carried(inUse,next.transfers),next.receipts),"conversion receipt");
-  requireRule(statusMatches(before,next,inUse),"status ledger");
+  if(inUse.length || next.receipts.length || supplyUse(before,c,next.transfers))requireRule(sameData(receiptsAfter(before,c,next.transfers),next.receipts),"conversion receipt");
+  requireRule(statusMatches(before,next,inUse,c),"status ledger");
+  if(before.pilot.tag==="jushou"){
+    const eligible=before.prompt===2&&before.phase===5&&before.owner===before.actor&&
+      before.count===2&&before.people[before.owner]?.general==="msgs-1990-classic"&&
+      before.people[before.owner]?.life===0&&c.kind===0;
+    const draws=next.transfers.filter(t=>t.src===deck&&t.dst===hand(before.owner));
+    requireRule(eligible&&draws.length===(c.choice===0?Math.min(3,before.draw.length+before.discard.length):0)
+      &&(next.turn>before.turn||next.result!==0),"classic Jushou draw or close");
+  }
+  if(next.pilot.tag==="jushou")requireRule(next.prompt===2&&next.phase===5&&
+    next.owner===next.actor&&next.count===2&&next.people[next.owner]?.general==="msgs-1990-classic"&&
+    next.people[next.owner]?.life===0,"classic Jushou offer");
+  requireRule(mouCaoMatches(before,next,c),"Mou Cao Cao marks, payment and damage tickets");
+  requireRule(zhenMatches(before,next,c),"Mou Zhen Ji reveal/exempt ledger");
+  requireRule(chunMatches(before,next,c),"classic Cao Chun ledger");
+  requireRule(haoMatches(before,next,c),"classic Hao Zhao order ledger");
+  requireRule(xiaMatches(before,next,c),"Mou Xiahou Yuan phase/damage ledger");
+  requireRule(louMatches(before,next,c),"Lou Gui replacement, physical costs and one repeat ledger");
   requireRule(scheduled(before,next),"phase or turn ledger");
   checkTransfers(before,next,c);
 }

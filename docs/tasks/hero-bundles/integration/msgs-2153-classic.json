@@ -1,0 +1,147 @@
+{
+  "versionKey": "msgs-2153-classic",
+  "source": "https://github.com/Hubujiu/OpenSha/blob/6d14fec44d0359e42f0d26a6db747c6db7de1bcc/docs/tasks/hero-bundles/deliveries/msgs-2153.json",
+  "deliverySha256": "45de611dc55b34548bea9b8f8065f99ed44b3d659d3dd6fdbf03a10ac3357124",
+  "mode": "identity-pilot-1-5-msgs-2153-classic",
+  "skills": [
+    "sk-4658",
+    "sk-4660"
+  ],
+  "enabledByDefault": false,
+  "verification": {
+    "identity": "node tools/verify-h4.mjs",
+    "behavior": "nsh test tests/h4-c26.test.ts",
+    "application": "nsh test H4.test.tsx",
+    "seeds": [
+      0,
+      1
+    ],
+    "policies": [0, 1, 3],
+    "moves": 727,
+    "negative": [
+      "拒绝错席及错版激活",
+      "策略 3 在操作前修订号 141、192、200 摸后恰达上限，均不加摸"
+    ]
+  },
+  "pending": [
+    "independent review",
+    "ranked eligibility",
+    "portrait rights",
+    "licensed clips",
+    "live playback",
+    "platform"
+  ],
+  "accepted": false,
+  "acceptance": {
+    "status": "开发中",
+    "displayName": "界荀彧",
+    "version": "经典",
+    "sourceFaction": "魏",
+    "identityFaction": "魏",
+    "sourceModes": [
+      "身份"
+    ],
+    "identity": "经典五人试点",
+    "ranked": "S12 无资格，不开放",
+    "report": ".nsh/ci/reports/hero-pilots/msgs-2153-classic.json",
+    "portrait": {
+      "permission": "未获授权",
+      "referenceSha256": null,
+      "assetSha256": null,
+      "layers": null,
+      "cardPlacement": null,
+      "visualComparison": null
+    },
+    "skills": {
+      "sk-4658": {
+        "name": "驱虎",
+        "positive": "驱虎私选、赢与未赢",
+        "negative": "拒绝错席及错版激活",
+        "branches": [
+          "not-win",
+          "win"
+        ],
+        "unobserved": []
+      },
+      "sk-4660": {
+        "name": "节命",
+        "positive": "逐伤摸牌、后置加摸",
+        "negative": "策略 3 在操作前修订号 141、192、200 摸后恰达上限，均不加摸",
+        "branches": [
+          "bonus",
+          "draw"
+        ],
+        "unobserved": []
+      }
+    },
+    "derivedSkills": "未登记，待独立复核",
+    "subtitles": [
+      {
+        "pointer": "/voice/0/subtitle",
+        "address": "hero/intro/-/base",
+        "take": 1,
+        "textSha256": "7481e2f955da4b59778efb8db0200f6e3c48d1fa48c6201be6b22ae0e9c08e60",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/1/subtitle",
+        "address": "hero/death/-/base",
+        "take": 1,
+        "textSha256": "f58b34515ab6b29c67cf535a694e13319e81be89bfc3b6e35ffb5ca587450423",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/2/subtitle",
+        "address": "hero/win/-/base",
+        "take": 1,
+        "textSha256": "32a427e0ae9a14a00c96565e0b26d374b914e55310a548e43a2c7901e9d235d4",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/3/subtitle",
+        "address": "hero/loss/-/base",
+        "take": 1,
+        "textSha256": "e2a8934c5d9a53cf15c3e0f8ea3b1e49ec7fe095269474903017046383c107e0",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/4/subtitle",
+        "address": "hero/draw/-/base",
+        "take": 1,
+        "textSha256": "b604c2bb2c4c89d7aef1ce5e88e8db697f5c40fe266d30cf5015491a35e22be8",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/5/subtitle",
+        "address": "printed/skill/sk-4658/win",
+        "take": 1,
+        "textSha256": "0db99a5164e83feb772dce8cf9fae05ad2180fb4fa93e5c10a14594ad8985ed1",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/6/subtitle",
+        "address": "printed/skill/sk-4658/not-win",
+        "take": 1,
+        "textSha256": "df59f81cb24a4e6fec879bd6d6d335eef458f3d6ad12e40dfa7c2263fa79a43f",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/7/subtitle",
+        "address": "printed/skill/sk-4660/draw",
+        "take": 1,
+        "textSha256": "165a80f42296635a2082ff889df9e65a2ca04b8e8ad969276c2280db2a1515b8",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/8/subtitle",
+        "address": "printed/skill/sk-4660/bonus",
+        "take": 1,
+        "textSha256": "3da2cf0d12189c7590a08402d9d6f15dc595d0e9c58897d70af9809cb90cef82",
+        "review": "待审"
+      }
+    ],
+    "recordings": [],
+    "playback": "pending",
+    "reviewer": null
+  }
+}

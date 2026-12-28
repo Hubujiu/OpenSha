@@ -1,0 +1,286 @@
+{
+  "unit_key": "msgs-3670",
+  "owner": "H1",
+  "batch": "C15",
+  "claim": "e97e6fc35533ae04e4aabc7a1f9f04fe98a006bf",
+  "versionKey": "msgs-3670-classic",
+  "name": "羊祜",
+  "version": "经典",
+  "sex": "男",
+  "faction": "群（晋）",
+  "hp": 4,
+  "maxHp": 4,
+  "source": "https://wiki.biligame.com/msgs/羊祜",
+  "revision": 38095,
+  "modesOnPage": [
+    "身份",
+    "国战"
+  ],
+  "history": "字叔子，镇守襄阳时一面屯田积粮，一面约束边军，和吴将陆抗隔江相持。羊祜未能亲见平吴，襄阳人却记得他生前常登的岘山，在那里立碑怀念他。",
+  "historySource": "晋书·羊祜传",
+  "skills": [
+    {
+      "skillId": "sk-3674",
+      "title": "明伐",
+      "source": "https://wiki.biligame.com/msgs/明伐",
+      "revision": 11379
+    },
+    {
+      "skillId": "sk-3676",
+      "title": "戎备",
+      "source": "https://wiki.biligame.com/msgs/戎备",
+      "revision": 11375
+    }
+  ],
+  "module": "engine/abilities/msgs-3670.ts",
+  "test": "tests/msgs-3670.test.ts",
+  "rules": "原生能力独立测试，未接 E2、身份局、存档或 UI",
+  "integration": false,
+  "approved": false,
+  "art": {
+    "reference": "羊祜-经典形象.jpg",
+    "filePage": "https://wiki.biligame.com/msgs/文件:羊祜-经典形象.jpg",
+    "fileRevision": 7337,
+    "artist": "白",
+    "source": "https://patchwiki.biligame.com/images/msgs/e/e8/shbmpby3dq5ofuh3cqpldjn778kkixg.jpg",
+    "referenceSha256": "cc581480e8a4c79e587a0a1c4fdfb0425e7dfb3c0f5799ae2e195eb5023e10d7",
+    "tool": "ImageGen",
+    "inputs": [
+      "羊祜-经典形象.jpg",
+      ".agents/skills/opensha-art/references/studio-sun.png"
+    ],
+    "initial": "需修，偏离原画，弃用",
+    "revisionPrompt": "只对图一进行画风转换，严格临照图一的内容，不重新设计。图二仅参考平滑低噪点半写实国风、近3D立体设色和细金圆角内框破框方式，绝不移入图二的人物配色服装动作兵器和场景。务必保持图一的脸型五官、表情、体型、原衣甲纹样配色、武器握点方向、裁切景别、镜头倾角、位置、遮挡、背景和光向。图一羊祜，紫缨金盔短黑髯壮年，面向画面左方，紫袍兽首金肩甲，向左下递信，另一手右伸，腰间佩剑，画面左侧后景拱手随从必须保留，帐幔和前景桌上砚台笔。无字。竖版1024x1536等比放入原画，顶部完整冠缨和侧方完整衣袖自然越过细金圆角内框，裁断处藏在框内，背景止于内框，外侧纯透明，四边留白6%。",
+    "localCandidateSHA256": "bdc2a1b4f432ef856c60f78eeba8ed2a5bb74be005d375c1f43283042b2e5263",
+    "review": "短髯、紫金甲、左顾递信、佩剑与右伸手保留。随从、帘幕、桌案在位。信面按无字约束留空，盔缨补全，甲片纹样及桌上器物需复核。",
+    "marginsLTRB": [
+      44,
+      69,
+      56,
+      120
+    ],
+    "status": "双图修订，透明外框与112×160仅本地对照。改编分发权待核，人物与纸底独立层待补，未接入。",
+    "initialPrompt": "图一仅核对历史人物身份，绝不照搬造型、构图、配色或姿势。图二仅示范Studio平滑细腻低噪点半写实国风近3D立体光影和大面布料。原创独立透明人物层，无字无框无背景无景无地面，1024x1536竖版，四边完整透明留白7%。西晋儒将羊祜，稳重亲切四十多岁，浓黑修整短髯，凤目方脸，黑发高髻束白玉小冠，无盔。逆风迈步向右，转头微笑，赤赭长披风向左飘，青铜细鳞甲配米白宽袖，画面左手垂提有穗的带鞘长剑，右手举起一束金黄麦穗，暖阳勾边。全身包含完整鞋履，指尖与物件准确连接，五官清晰。"
+  },
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-3670-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-3670-classic-intro",
+      "subtitle": "此地的百姓，久盼春耕。",
+      "take": 1,
+      "approved": false,
+      "audio": "art/voice/hero/msgs-3670/classic/intro__base__01.wav",
+      "sha256": "93eb9aaa7da046406fccbe806410046beab1e902254b305ca7d5e8b50ded7106",
+      "peak": 18652,
+      "rmsDbfs": -23.39,
+      "delivery": "沉着",
+      "trigger": "首次公开入场"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3670-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "show",
+        "skillId": "sk-3674"
+      },
+      "workOrder": "msgs-3670-classic-sk-3674",
+      "subtitle": "这封战书，今日送去。",
+      "take": 1,
+      "approved": false,
+      "audio": "art/voice/hero/msgs-3670/classic/skill__sk-3674-show__01.wav",
+      "sha256": "da6efeaaa4eaad863c50346d56a532119efe840b3f20c0b7b074e879dac7aee8",
+      "peak": 16008,
+      "rmsDbfs": -23.45,
+      "delivery": "果断",
+      "trigger": "确认展示"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3670-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "duel",
+        "skillId": "sk-3674"
+      },
+      "workOrder": "msgs-3670-classic-sk-3674",
+      "subtitle": "约期已至，请君赴战。",
+      "take": 1,
+      "approved": false,
+      "audio": "art/voice/hero/msgs-3670/classic/skill__sk-3674-duel__01.wav",
+      "sha256": "a3dc781c78a0d34dc109b208c737c106268b49eb29aa3013162fe09927628a02",
+      "peak": 24823,
+      "rmsDbfs": -23.58,
+      "delivery": "果断",
+      "trigger": "确认拼点"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3670-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "boost",
+        "skillId": "sk-3674"
+      },
+      "workOrder": "msgs-3670-classic-sk-3674",
+      "subtitle": "再进两步！",
+      "take": 1,
+      "approved": false,
+      "audio": "art/voice/hero/msgs-3670/classic/skill__sk-3674-boost__01.wav",
+      "sha256": "0bb40e201fe2e2ae457d7edacc07fcd34096bf777754f295afdf73a756879bd6",
+      "peak": 18256,
+      "rmsDbfs": -23.04,
+      "delivery": "果断",
+      "trigger": "亮牌加点"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3670-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "won",
+        "skillId": "sk-3674"
+      },
+      "workOrder": "msgs-3670-classic-sk-3674",
+      "subtitle": "既胜，便取其资。",
+      "take": 1,
+      "approved": false,
+      "audio": "art/voice/hero/msgs-3670/classic/skill__sk-3674-won__01.wav",
+      "sha256": "142a650d7d1725a79359f0b85a2cedefc05eb69097d2a02b43143e0a1bffb4aa",
+      "peak": 26445,
+      "rmsDbfs": -23.41,
+      "delivery": "果断",
+      "trigger": "拼点胜"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3670-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "blocked",
+        "skillId": "sk-3674"
+      },
+      "workOrder": "msgs-3670-classic-sk-3674",
+      "subtitle": "我军失利，守住营门。",
+      "take": 1,
+      "approved": false,
+      "audio": "art/voice/hero/msgs-3670/classic/skill__sk-3674-blocked__01.wav",
+      "sha256": "eeea4a32764bed004bdf432523a7a3aa27ccd14ba99af1b03e397ed7bc975af1",
+      "peak": 24762,
+      "rmsDbfs": -22.43,
+      "delivery": "果断",
+      "trigger": "拼点未胜"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3670-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-3676"
+      },
+      "workOrder": "msgs-3670-classic-sk-3676",
+      "subtitle": "开库，把甲发到各营！",
+      "take": 1,
+      "approved": false,
+      "audio": "art/voice/hero/msgs-3670/classic/skill__sk-3676__01.wav",
+      "sha256": "b2ed8ff6d44d532a1a838a9c1023882a2a65ff026fe4612e527e5b6b1f64e37b",
+      "peak": 25804,
+      "rmsDbfs": -22.34,
+      "delivery": "果断",
+      "trigger": "确认发动"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3670-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-3670-classic-death",
+      "subtitle": "山上的路，怕是走不动了。",
+      "take": 1,
+      "approved": false,
+      "audio": "art/voice/hero/msgs-3670/classic/death__base__01.wav",
+      "sha256": "b577a19fbce72ff410948ca8130a4e3a0fd6ba92743f46b2336bae0d7ad505e5",
+      "peak": 21383,
+      "rmsDbfs": -22.61,
+      "delivery": "渐弱",
+      "trigger": "确认死亡"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3670-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-3670-classic-win",
+      "subtitle": "明春，两岸都可耕种了。",
+      "take": 1,
+      "approved": false,
+      "audio": "art/voice/hero/msgs-3670/classic/win__base__01.wav",
+      "sha256": "ce2e6beadf96941ec3f697c4edd996b8060e9f084928f56c32d1a6ff98c47900",
+      "peak": 25332,
+      "rmsDbfs": -22.01,
+      "delivery": "释然",
+      "trigger": "公开终局胜者"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3670-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-3670-classic-loss",
+      "subtitle": "先护百姓过江。",
+      "take": 1,
+      "approved": false,
+      "audio": "art/voice/hero/msgs-3670/classic/loss__base__01.wav",
+      "sha256": "89f24557430dbb1111347d8c2203f3b1924d951e09d7f4fa1bd4bd99111f2ccd",
+      "peak": 25451,
+      "rmsDbfs": -23.07,
+      "delivery": "克制",
+      "trigger": "非平局未胜者"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-3670-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-3670-classic-draw",
+      "subtitle": "今夜，各营止战。",
+      "take": 1,
+      "approved": false,
+      "audio": "art/voice/hero/msgs-3670/classic/draw__base__01.wav",
+      "sha256": "c0d4913b86d9e371684f47da136c18e147a81f9ce898751b2f309f8c40938a5b",
+      "peak": 25546,
+      "rmsDbfs": -23.12,
+      "delivery": "平静",
+      "trigger": "公开平局"
+    }
+  ],
+  "recording": "Sound 原创虚构普通话声线。经用户许可保存声线。原创新录，署名与许可见 H1.md。待逐字听审及实机验收。",
+  "masterSHA256": "f87727219f478b5e47d5843a6160684f80a112276ea7efa2b33a78c6dbf65f84",
+  "source_verified": "通过",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待复核",
+  "skills_tested": "制作中",
+  "integrated": "待制作",
+  "independent_review": "待复核",
+  "evidenceCommit": "a51970f92d093a7b1c6cfb6a59c1897b47844dc1",
+  "evidence": "../H1.md",
+  "historyUrl": "https://zh.wikisource.org/zh/晉書/卷034",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "coordReview": "a0573b7e52b5981dfb6a335501daa52065ff1c9b"
+}

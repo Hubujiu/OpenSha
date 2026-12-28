@@ -1,0 +1,138 @@
+{
+  "versionKey": "msgs-2048-classic",
+  "source": "https://github.com/Hubujiu/OpenSha/blob/6d14fec44d0359e42f0d26a6db747c6db7de1bcc/docs/tasks/hero-bundles/deliveries/msgs-2048.json",
+  "deliverySha256": "b88bd13424a27f6344e81f26b40cb944c2c70faade52199db523c46ead295e8a",
+  "mode": "identity-pilot-1-5-msgs-2048-classic",
+  "skills": [
+    "sk-3570",
+    "sk-3572"
+  ],
+  "enabledByDefault": false,
+  "verification": {
+    "identity": "node tools/verify-h4.mjs",
+    "behavior": "nsh test tests/h4-c26.test.ts",
+    "application": "nsh test H4.test.tsx",
+    "seeds": [
+      0,
+      1
+    ],
+    "moves": 715,
+    "negative": [
+      "无效牌及取消",
+      "拒绝越限、错席与过期"
+    ]
+  },
+  "pending": [
+    "independent review",
+    "ranked eligibility",
+    "portrait rights",
+    "licensed clips",
+    "live playback",
+    "platform"
+  ],
+  "accepted": false,
+  "acceptance": {
+    "status": "开发中",
+    "displayName": "界郭嘉",
+    "version": "经典",
+    "sourceFaction": "魏",
+    "identityFaction": "魏",
+    "sourceModes": [
+      "身份"
+    ],
+    "identity": "经典五人试点",
+    "ranked": "S12 名单有据，运行另由 I2 验证",
+    "report": ".nsh/ci/reports/hero-pilots/msgs-2048-classic.json",
+    "portrait": {
+      "permission": "未获授权",
+      "referenceSha256": null,
+      "assetSha256": null,
+      "layers": null,
+      "cardPlacement": null,
+      "visualComparison": null
+    },
+    "skills": {
+      "sk-3570": {
+        "name": "天妒",
+        "positive": "最终判定牌获得",
+        "negative": "无效牌及取消",
+        "branches": [
+          "base"
+        ],
+        "unobserved": []
+      },
+      "sk-3572": {
+        "name": "遗计",
+        "positive": "逐伤摸牌和转交",
+        "negative": "拒绝越限、错席与过期",
+        "branches": [
+          "draw",
+          "gift"
+        ],
+        "unobserved": []
+      }
+    },
+    "derivedSkills": "未登记，待独立复核",
+    "subtitles": [
+      {
+        "pointer": "/voice/0/subtitle",
+        "address": "hero/intro/-/base",
+        "take": 1,
+        "textSha256": "a591af0f436b1a25dda46f3e8bf75abadf6a5297798259f02f3cb792c6ad8f84",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/1/subtitle",
+        "address": "hero/death/-/base",
+        "take": 1,
+        "textSha256": "6f5f17bfee118ca903761d1d6c57a85e2531bd88fbc034563c91fc4a28566060",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/2/subtitle",
+        "address": "hero/win/-/base",
+        "take": 1,
+        "textSha256": "4a90ee761c2cb004b405e8007c541d2425ad5f778e33e5627f6d3c3d5b596e8e",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/3/subtitle",
+        "address": "hero/loss/-/base",
+        "take": 1,
+        "textSha256": "a9530bc3fc528f78e06fb069e9b36d5215fb1c71a7222faf2eed2efaafb6b4dd",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/4/subtitle",
+        "address": "hero/draw/-/base",
+        "take": 1,
+        "textSha256": "f53c008ec26867e62062c359a551540d42f15f28ea79754bfb87baa3fa70ebca",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/5/subtitle",
+        "address": "printed/skill/sk-3570/base",
+        "take": 1,
+        "textSha256": "70fba173250463b67027a96d92c7f00e8d43d9bb387238e07b79794b80c25c17",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/6/subtitle",
+        "address": "printed/skill/sk-3572/draw",
+        "take": 1,
+        "textSha256": "3d6909e3cd95e3ffc9756a273c7cad985e4f7546c79997c6a6c680545ee12ee2",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/7/subtitle",
+        "address": "printed/skill/sk-3572/gift",
+        "take": 1,
+        "textSha256": "94da182f629541cf6020c6577ecc3b8e5e12dc788217dfaa773648b7ea3483ca",
+        "review": "待审"
+      }
+    ],
+    "recordings": [],
+    "playback": "pending",
+    "reviewer": null
+  }
+}

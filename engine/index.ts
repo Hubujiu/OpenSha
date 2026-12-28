@@ -1,7 +1,7 @@
 /** Platform-independent entry points. Internal reducers are deliberately
  * omitted: external callers advance a game through validated actions only. */
 export { createGame, act } from "./game.ts";
-export { newMatch, submit, trySubmit, encode, restore } from "./match.ts";
+export { newMatch, submit, trySubmit, encode, restore, restoreAsync } from "./match.ts";
 export { perspective } from "./view.ts";
 export { chooseBotAction } from "./bot.ts";
 export { checkState } from "./invariants.ts";

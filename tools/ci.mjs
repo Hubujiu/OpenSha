@@ -109,6 +109,7 @@ for(const suite of suites){
   if(suite==="art"){
     run(node,["--test",...artTests],"art-tests");
     run(node,["tools/art/review.mjs",...(pr?[".nsh/ci/changes.json"]:[])],"art");
+    run(node,["tools/art/opening.mjs","--check"],"opening");
   }
   console.log("PASS "+suite+" "+((Date.now()-start)/1000).toFixed(1)+"s");
 }

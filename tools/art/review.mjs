@@ -6,6 +6,7 @@ import {existsSync,readFileSync,writeFileSync,mkdirSync,readdirSync,appendFileSy
 import {resolve} from "node:path";
 import sharp from "sharp";
 import {measure} from "./style.mjs";
+import {reviewStudio} from "./studio.mjs";
 
 import {records,ref,layout,control,proofs,masterDir,renderDir} from "./paths.mjs";
 
@@ -41,6 +42,7 @@ for(const c of drafts){
   assert.ok(!("portrait" in c)&&!("render" in c),c.id+" has registered art; move the record to characters");
 }
 const originals=new Map();
+const layerFiles=new Set();
 for(const c of cast){
   assert.ok(c.portrait?.trim(),c.id+" missing portrait");
   if(c.portrait!==layout)assert.match(c.portrait,/^style-review\/masters\/portraits\/[a-z0-9_-]+\.(png|jpe?g|webp)$/i);
@@ -51,13 +53,27 @@ for(const c of cast){
   }
   const h=digest(c.portrait);
   assert.ok(!originals.has(h),c.name+" duplicates "+originals.get(h)); originals.set(h,c.name);
+  if(c.layers){
+    const master=await sharp(c.portrait).metadata();
+    for(const kind of ["figure","paper"]){
+      const file=c.layers[kind];
+      assert.equal(file,masterDir+"/layers/"+c.id+"/"+kind+".png");
+      assert.ok(existsSync(file)&&!layerFiles.has(file),c.id+" invalid layer "+file);
+      layerFiles.add(file);
+      const m=await sharp(file).metadata();
+      assert.equal(m.format,"png");
+      assert.equal(m.width,master.width,c.id+" layer width differs from master");
+      assert.equal(m.height,master.height,c.id+" layer height differs from master");
+      if(kind==="figure")assert.equal(m.hasAlpha,true,c.id+" figure layer needs alpha");
+    }
+  }
 }
 for(const file of proofs)register(file,anchor);
 for(const dir of [masterDir,renderDir]){
   if(!existsSync(dir))continue;
   for(const f of readdirSync(dir,{recursive:true})){
     const file=dir+"/"+f.replaceAll("\\","/");
-    if(owners.has(file)||!statSync(file).isFile())continue;
+    if(owners.has(file)||layerFiles.has(file)||!statSync(file).isFile())continue;
     if(dir===renderDir&&legacy[file]&&(!inspect(file)||digest(file)===legacy[file]))continue;
     assert.fail("Missing character record: "+file);
   }
@@ -108,3 +124,4 @@ if(process.env.GITHUB_STEP_SUMMARY){
     "只筛查明显偏差。神态、体型与撞脸由人审。",""].join("\n"));
 }
 assert.equal(errors.length,0,errors.join("\n"));
+await reviewStudio();

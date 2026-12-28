@@ -38,12 +38,17 @@ structure Person where
   general : String
   slots : List String
   edits : List Status.Change
+  fields : List Nat := []
+  awakened : Bool := false
+  returned : Bool := false
+  patients : List Nat := []
+  aiding : Bool := false
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
 namespace Person
 def flags (p : Person) := p.status.linked || p.status.faceDown || p.status.shield != 0
 def privateCards (p : Person) := p.hand ++ p.equipment ++ p.storage
-def owned (p : Person) := p.privateCards ++ p.delays
+def owned (p : Person) := p.privateCards ++ p.delays ++ p.fields
 def alive (p : Person) := p.life != 2
 def vitals (p : Person) : Health.Vitals := ⟨p.hp,p.cap,p.life⟩
 
@@ -51,7 +56,7 @@ def loadout (p : Person) (rs : List Conversions.Receipt) : Bool :=
   (p.slots == p.equipment.map Deck.gear) && decide p.slots.Nodup &&
   decide ("" ∉ p.slots) && (p.treasure == p.slots.contains "treasure") &&
   (p.delays.zip p.delayKinds).all (fun d => Conversions.delay rs d.1 d.2) &&
-  (p.general == "" || Roster.names.contains p.general) && (p.base == Roster.base p.general)
+  (p.general == "" || Roster.identityNames.contains p.general) && (p.base == Roster.base p.general)
 
 structure Loadout (p : Person) (rs : List Conversions.Receipt) : Prop where
   correspondence : p.slots = p.equipment.map Deck.gear
@@ -59,7 +64,7 @@ structure Loadout (p : Person) (rs : List Conversions.Receipt) : Prop where
   equipped : "" ∉ p.slots
   treasure : p.treasure = p.slots.contains "treasure"
   delay : ∀ pair ∈ p.delays.zip p.delayKinds, Conversions.delay rs pair.1 pair.2 = true
-  known : p.general = "" ∨ p.general ∈ Roster.names
+  known : p.general = "" ∨ p.general ∈ Roster.identityNames
   base : p.base = Roster.base p.general
 
 theorem loadout_iff (p : Person) (rs : List Conversions.Receipt) : p.loadout rs = true ↔ p.Loadout rs := by
@@ -137,6 +142,290 @@ structure Death where
   stop : Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
+structure XiaHit where
+  source : Option Nat
+  target : Nat
+  amount : Nat
+  turn : Nat
+  index : Nat
+  deriving Lean.FromJson,Lean.ToJson,Repr,DecidableEq
+structure MouTicket where
+  id : Nat
+  amount : Nat
+  source : Option Nat
+  index : Nat
+  cards : List Nat
+  deriving Lean.FromJson,Lean.ToJson,Repr,DecidableEq
+structure MouConsume where
+  id : Nat
+  reason : String
+  deriving Lean.FromJson,Lean.ToJson,Repr,DecidableEq
+structure MouDamage where
+  target : Nat
+  source : Option Nat
+  amount : Nat
+  turn : Nat
+  index : Nat
+  deriving Lean.FromJson,Lean.ToJson,Repr,DecidableEq
+structure MouHit where
+  source : Option Nat
+  target : Nat
+  amount : Nat
+  deriving Lean.FromJson,Lean.ToJson,Repr,DecidableEq
+structure HaoOrder where
+  target : Nat
+  turn : Nat
+  ownDone : Bool
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+structure HaoReceipt where
+  target : Nat
+  orderTurn : Nat
+  turn : Nat
+  closing : Nat
+  start : Nat
+  stop : Nat
+  delta : Int
+  expired : Bool
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+structure HanSupply where
+  card : Nat
+  target : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure ChenDingState where
+  owner : Nat
+  target : Nat
+  paid : Nat
+  card : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure ChenReward where
+  owner : Nat
+  target : Nat
+  paid : Nat
+  card : Nat
+  wanted : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure ChenDingEntry where
+  owner : Nat
+  target : Nat
+  paid : Nat
+  card : Nat
+  kind : Nat
+  old : Nat
+  actor : Nat
+  draw : Nat
+  start : Nat
+  «end» : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure ComparePending where
+  owner : Nat
+  target : Nat
+  first : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure CompareResult where
+  owner : Nat
+  target : Nat
+  cards : List Nat
+  ranks : List Nat
+  winner : Nat
+  loser : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure YangDamage where
+  seq : Nat
+  actor : Nat
+  source : Nat
+  amount : Nat
+  revision : Nat
+  index : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+structure YangEquipTicket where
+  seq : Nat
+  actor : Nat
+  card : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+structure YangReceipt where
+  seq : Nat
+  actor : Nat
+  target : Nat
+  card : Nat
+  rngBefore : Nat
+  rngAfter : Nat
+  equip : Bool
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+structure QianWard where
+  owner : Nat
+  source : Nat
+  opened : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+structure QianExpire where
+  owner : Nat
+  source : Nat
+  opened : Nat
+  closed : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+structure QianPrevention where
+  owner : Nat
+  source : Nat
+  turn : Nat
+  amount : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+structure QianLoss where
+  owner : Nat
+  actor : Nat
+  turn : Nat
+  seq : Nat
+  card : Nat
+  kind : String
+  revision : Nat
+  index : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+structure QianDiscard where
+  owner : Nat
+  card : Nat
+  rngBefore : Nat
+  rngAfter : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+structure QianShieldReceipt where
+  owner : Nat
+  turn : Nat
+  target : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+structure YuePending where
+  source : Nat
+  target : Nat
+  turn : Nat
+  cost : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+structure YueReceipt where
+  source : Nat
+  target : Nat
+  turn : Nat
+  cost : Nat
+  branch : Nat
+  gear : Nat
+  drawStart : Nat
+  drawEnd : Nat
+  drawAvailable : Nat
+  drawn : Nat
+  hitIndex : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure Pilot where
+  yuePending : List YuePending := []
+  yueReceipt : List YueReceipt := []
+  yueMenu : List Nat := []
+  qianShieldTargets : List Nat := []
+  qianAskedTurn : Nat := 0
+  qianDoneTurn : Nat := 0
+  qianShieldReceipt : List QianShieldReceipt := []
+  qianTargets : List Nat := []
+  qianCards : List Nat := []
+  qianPending : List ComparePending := []
+  qianResults : List CompareResult := []
+  qianWards : List QianWard := []
+  qianPrevented : List QianPrevention := []
+  qianExpired : List QianExpire := []
+  qianLoss : List QianLoss := []
+  qianDiscard : List QianDiscard := []
+  qianRng : Nat := 0
+  daiTurn : Nat := 0
+  daiPaid : Nat := 0
+  daiBan : List Nat := []
+  daiMenu : List Nat := []
+  yangDamage : List YangDamage := []
+  yangClosed : List Nat := []
+  yangReceipt : List YangReceipt := []
+  yangOpen : List Nat := []
+  yangEquipment : List YangEquipTicket := []
+  yangMenuHit : Nat := 0
+  yangTargets : List Nat := []
+  yangRng : Nat := 0
+  compareTargets : List Nat := []
+  compareCards : List Nat := []
+  comparePending : List ComparePending := []
+  compareResults : List CompareResult := []
+  chenCards : List Nat := []
+  chenTargets : List Nat := []
+  chenPaid : Nat := 0
+  chenRetrials : List Nat := []
+  chenPending : List ChenDingState := []
+  chenRewards : List ChenReward := []
+  chenJournal : List ChenDingEntry := []
+  sunLiuScraps : List Nat := []
+  sunLiuTargets : List Nat := []
+  sunLiuCards : List Nat := []
+  supplyCard : Nat := 0
+  supplyTargets : List Nat := []
+  hanSupplies : List HanSupply := []
+  mouReady : Bool := false
+  mouMarks : Nat := 0
+  mouGuardRound : Nat := 0
+  mouTickets : List MouTicket := []
+  mouCreated : List MouTicket := []
+  mouConsumed : List MouConsume := []
+  mouDamage : List MouDamage := []
+  mouCards : List Nat := []
+  mouTicket : Nat := 0
+  mouPaid : List Nat := []
+  mouTarget : Nat := 0
+  mouHit : Option MouHit := none
+  mouMenus : List Nat := []
+  zhenExempt : List Nat := []
+  zhenRemaining : List Nat := []
+  chunLost : Nat := 0
+  chunCost : Nat := 0
+  chunPicked : List Nat := []
+  chunTargets : List Nat := []
+  haoOrders : List HaoOrder := []
+  haoReceipts : List HaoReceipt := []
+  haoCost : Nat := 0
+  haoPicked : List Nat := []
+  louSpent : Bool := false
+  louPending : List Nat := []
+  louMenu : List Nat := []
+  louResponse : Bool := false
+  xiaMask : Nat := 0
+  xiaNext : Nat := 0
+  xiaPrev : Nat := 0
+  xiaHarm : Nat := 0
+  xiaHits : List XiaHit := []
+  xiaSkips : List Nat := []
+  xiaMenus : List Nat := []
+  yizan : Nat := 0
+  longyuan : Bool := false
+  tag : String := ""
+  shown : Nat := 0
+  spent : Bool := false
+  blocked : Bool := false
+  range : Nat := 0
+  cost : List Nat := []
+  pangCost : Nat := 0
+  raidCard : Nat := 0
+  hit : Nat := 0
+  settled : Bool := false
+  added : List Nat := []
+  candidates : List Nat := []
+  extra : Nat := 0
+  boost : Bool := false
+  banned : List Nat := []
+  slash : List Nat := []
+  returns : List Nat := []
+  dodges : List Nat := []
+  aims : List Nat := []
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure Qing where
+  used : List Nat := []
+  initial : Nat := 0
+  card : Nat := 0
+  eligible : Bool := false
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
 structure Frame where
   revision : Nat
   turn : Nat
@@ -178,6 +467,13 @@ structure Frame where
   book : Ruleset.Library
   ruleMarks : List Ruleset.Key
   journal : List Ruleset.Observation
+  atlasRank : Nat
+  atlasWine : Nat
+  borrowUse : Bool
+  rongBranch : String
+  rongTarget : Nat
+  pilot : Pilot
+  qing : Qing := {}
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
 namespace Frame
@@ -207,8 +503,13 @@ def rulesView (s : Frame) : Ruleset.View :=
 
 /-- At least one card for the mandatory identity discard. This keeps
 the last-hand reaction out of the countdown. No cap is applied to damage. -/
+def pileBonus (s : Frame) : Nat :=
+  match s.people[s.actor]? with
+    | some p => if p.general == "msgs-263-classic" then p.fields.length else if p.general == "msgs-2762-classic" then p.cap else if p.general == "msgs-14393-classic" && s.actor == s.owner then (s.flags.filter (· == "guansha/14393")).length else 0
+    | none => 0
+
 def baseAllowance (s : Frame) : Int :=
-  let base := s.activeHP.toNat
+  let base := s.activeHP.toNat + s.pileBonus
   if s.book.any (·.point == "@handLimit") then
     let e := Ruleset.Signal.mk "@handLimit" s.actor none "" "" base none
     Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length) s.rulesView e ⟨1,65535⟩ base
@@ -223,8 +524,16 @@ def handGate (s : Frame) (point : String) (id : Nat) (initial : Bool) :=
       ⟨0,1⟩ initial.toNat = 1)
   else initial
 
-def exempt (s : Frame) (id : Nat) := s.handGate "@ignoredHand" id false
-def removable (s : Frame) (id : Nat) := !s.exempt id && s.handGate "@discardable" id true
+def exempt (s : Frame) (id : Nat) :=
+  (s.actor == s.owner && s.generals[s.actor]? == some "msgs-12405-classic" && s.pilot.zhenExempt.contains id) ||
+  (s.flags.contains ("andong/" ++ toString s.actor) && (Deck.card id).suit == 1) ||
+  s.handGate "@ignoredHand" id false
+
+def jilei (s : Frame) (id : Nat) :=
+  let cat := ["basic","trick","trick","equipment"][(Deck.card id).family]?.getD ""
+  s.flags.contains ("msgs-4084-classic/sk-4086/" ++ toString s.turn ++ "/" ++ toString s.actor ++ "/" ++ cat)
+
+def removable (s : Frame) (id : Nat) := !s.exempt id && s.handGate "@discardable" id true && !s.jilei id
 def choices (s : Frame) := s.activeHand.filter s.removable
 
 /-- Exempt cards do not count towards excess. Protected cards count,
@@ -254,7 +563,7 @@ order. Each seat has three disjoint candidates, and no cards are dealt yet. -/
 def validDraft (s : Frame) : Bool :=
   if s.prompt = 1 then
     s.pool.length == s.people.length && s.pool.all (fun xs => xs.length == 3) &&
-    decide s.pool.flatten.Nodup && s.pool.flatten.all Roster.names.contains &&
+    decide s.pool.flatten.Nodup && s.pool.flatten.all Roster.identityNames.contains &&
     decide (s.revision < s.people.length) && s.count == 3 &&
     s.actor == (s.first + s.revision) % s.people.length &&
     s.generals[s.actor]? == some "" && s.generals.count "" + s.revision == s.people.length &&
@@ -266,7 +575,7 @@ def validDraft (s : Frame) : Bool :=
 def DraftOK (s : Frame) : Prop :=
   if s.prompt = 1 then
     s.pool.length = s.people.length ∧ (∀ xs ∈ s.pool, xs.length = 3) ∧
-    s.pool.flatten.Nodup ∧ (∀ name ∈ s.pool.flatten, name ∈ Roster.names) ∧
+    s.pool.flatten.Nodup ∧ (∀ name ∈ s.pool.flatten, name ∈ Roster.identityNames) ∧
     s.revision < s.people.length ∧ s.count = 3 ∧
     s.actor = (s.first + s.revision) % s.people.length ∧
     s.generals[s.actor]? = some "" ∧ s.generals.count "" + s.revision = s.people.length ∧

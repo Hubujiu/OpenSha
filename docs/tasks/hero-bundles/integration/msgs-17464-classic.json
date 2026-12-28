@@ -1,0 +1,116 @@
+{
+  "versionKey": "msgs-17464-classic",
+  "source": "https://github.com/Hubujiu/OpenSha/blob/5d476da1b0bc895c717b1c429d7a0ebdea9c3875/docs/tasks/hero-bundles/deliveries/msgs-17464.json",
+  "deliverySha256": "61133bd1a65e095a8477ca2552943a66d55570140caef97765ee5f2a2e123e05",
+  "mode": "identity-pilot-1-5-msgs-17464-classic",
+  "skills": [
+    "sk-17496",
+    "sk-17498"
+  ],
+  "enabledByDefault": false,
+  "verification": {
+    "identity": "node tools/verify-guo.mjs",
+    "behavior": "nsh test tests/guo-pilot.test.ts",
+    "application": "nsh test GuoPilot.test.tsx",
+    "seeds": [
+      1
+    ],
+    "moves": 78,
+    "negative": [
+      "wrong ID",
+      "forged return order",
+      "erased phase use"
+    ]
+  },
+  "pending": [
+    "independent review",
+    "ranked eligibility",
+    "portrait rights",
+    "licensed clips",
+    "live playback",
+    "platform"
+  ],
+  "accepted": false,
+  "acceptance": {
+    "status": "开发中",
+    "displayName": "谋郭攸之",
+    "version": "经典",
+    "sourceFaction": "蜀",
+    "identityFaction": "蜀",
+    "sourceModes": [
+      "身份"
+    ],
+    "identity": "经典五人试点",
+    "ranked": "待核，不开放",
+    "report": ".nsh/ci/reports/hero-pilots/msgs-17464-classic.json",
+    "portrait": {
+      "permission": "未获授权",
+      "referenceSha256": "a8ae6c97f182df50449836236577a51129e51298b25a8981b54eb31350542ad9",
+      "assetSha256": null,
+      "layers": null,
+      "cardPlacement": null,
+      "visualComparison": null
+    },
+    "skills": {
+      "sk-17496": {
+        "name": "裨阙",
+        "positive": "私看并按牌名赠牌",
+        "negative": "取消和重复发动",
+        "branches": [
+          "view"
+        ],
+        "unobserved": []
+      },
+      "sk-17498": {
+        "name": "忠纯",
+        "positive": "归还实际弃牌并立即使用",
+        "negative": "非弃置移入、无效使用",
+        "branches": [
+          "return"
+        ],
+        "unobserved": []
+      }
+    },
+    "derivedSkills": "未登记，待独立复核",
+    "subtitles": [
+      {
+        "pointer": "/lines/0/subtitle",
+        "address": "hero/intro/-/base",
+        "take": 1,
+        "textSha256": "5ce15194d728b5b3b682358bcdfe20d77fcefc4291dd76185df0147ff5b954d0",
+        "review": "待审"
+      },
+      {
+        "pointer": "/lines/1/subtitle",
+        "address": "printed/skill/sk-17496/view",
+        "take": 1,
+        "textSha256": "978ded992d5a5bc6d49a3ae482e7ab497c7f0437ec592c6b66d3263768c41996",
+        "review": "待审"
+      },
+      {
+        "pointer": "/lines/2/subtitle",
+        "address": "printed/skill/sk-17498/return",
+        "take": 1,
+        "textSha256": "52537ca64003aa8eb546d5b3e232db033b9db0773a45803b716d76831daa04e3",
+        "review": "待审"
+      },
+      {
+        "pointer": "/lines/3/subtitle",
+        "address": "hero/death/-/base",
+        "take": 1,
+        "textSha256": "e7ae286e08af594c59204d56e98508c5cb555e1388c7196d910e1c914d88a997",
+        "review": "待审"
+      },
+      {
+        "pointer": "/lines/4/subtitle",
+        "address": "hero/win/-/base",
+        "take": 1,
+        "textSha256": "38219d0bf474b128f3b7a16a549e1e9181151addd1d50e3ff986b0e2b68b97c5",
+        "review": "待审"
+      }
+    ],
+    "recordings": [],
+    "playback": "pending",
+    "reviewer": null
+  }
+}

@@ -1,0 +1,155 @@
+{
+  "versionKey": "msgs-3101-classic",
+  "source": "https://github.com/Hubujiu/OpenSha/blob/b27aeb58a7d4739ea328c6764383255095bfa1f3/docs/tasks/hero-bundles/deliveries/msgs-3101.json",
+  "deliverySha256": "404b015d258d8e972f12cff064db3de9d2880dc9d8776c6bc81f70d9fc4c1cc2",
+  "mode": "identity-pilot-1-5-msgs-3101-classic",
+  "skills": [
+    "sk-3102",
+    "sk-3103"
+  ],
+  "enabledByDefault": false,
+  "verification": {
+    "identity": "node tools/verify-kuai.mjs",
+    "behavior": "nsh test tests/kuai-pilot.test.ts",
+    "application": "nsh test Kuai.test.tsx",
+    "seeds": [
+      0,
+      1,
+      13
+    ],
+    "moves": 670,
+    "negative": [
+      "取消、非当前席不可回答",
+      "确认前不披露，拒绝错版发动和过期命令"
+    ]
+  },
+  "pending": [
+    "independent review",
+    "ranked eligibility",
+    "portrait rights",
+    "licensed clips",
+    "live playback",
+    "platform"
+  ],
+  "accepted": false,
+  "acceptance": {
+    "status": "开发中",
+    "displayName": "蒯越蒯良",
+    "version": "经典",
+    "sourceFaction": "魏",
+    "identityFaction": "魏",
+    "sourceModes": [
+      "身份"
+    ],
+    "identity": "经典五人试点",
+    "ranked": "S12 无资格，不开放",
+    "report": ".nsh/ci/reports/hero-pilots/msgs-3101-classic.json",
+    "portrait": {
+      "permission": "未获授权",
+      "referenceSha256": null,
+      "assetSha256": null,
+      "layers": null,
+      "cardPlacement": null,
+      "visualComparison": null
+    },
+    "skills": {
+      "sk-3102": {
+        "name": "荐降",
+        "positive": "他人指定后选择最少手牌者摸牌",
+        "negative": "取消、非当前席不可回答",
+        "branches": [
+          "base"
+        ],
+        "unobserved": []
+      },
+      "sk-3103": {
+        "name": "审时",
+        "positive": "阳赠牌伤害、赏功；阴确认后私看并赠牌、回合末补牌",
+        "negative": "确认前不披露，拒绝错版发动和过期命令",
+        "branches": [
+          "retain",
+          "reward",
+          "yang",
+          "yin"
+        ],
+        "unobserved": []
+      }
+    },
+    "derivedSkills": "未登记，待独立复核",
+    "subtitles": [
+      {
+        "pointer": "/voice/0/subtitle",
+        "address": "hero/intro/-/base",
+        "take": 1,
+        "textSha256": "e7aaa2df1800f5abdcae27ca28ddaff50ae8a7bc0d7d60937b54dc3b6b5bc31b",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/1/subtitle",
+        "address": "hero/death/-/base",
+        "take": 1,
+        "textSha256": "4a35145b17cfdcc5e8f8a0f085c1656e19c810bcd5fe5b00065fe31d1cd20d68",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/2/subtitle",
+        "address": "hero/win/-/base",
+        "take": 1,
+        "textSha256": "384bb00c1ddabbda3bb0c9bc63f8b040c317e2293dda720ed13f0fc457c70814",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/3/subtitle",
+        "address": "hero/loss/-/base",
+        "take": 1,
+        "textSha256": "41ddb725c8c9f91d24fc699fc99418f339c45996d9ce7b6d997dd989a8cec26b",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/4/subtitle",
+        "address": "hero/draw/-/base",
+        "take": 1,
+        "textSha256": "ffc254a6aec30b010545e492ae44e4d789a5100725375fb06487fa2da9164389",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/5/subtitle",
+        "address": "printed/skill/sk-3102/base",
+        "take": 1,
+        "textSha256": "b88fde58687e2402d3f0dacb472de38e3641cc60eb53bb8e207b2892e9651eaa",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/6/subtitle",
+        "address": "printed/skill/sk-3103/yang",
+        "take": 1,
+        "textSha256": "fdcee9dc95aa2bb1a6619470c025cba049b66e529b8626ea9f31d389383fa46c",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/7/subtitle",
+        "address": "printed/skill/sk-3103/reward",
+        "take": 1,
+        "textSha256": "ca50192ddfe0bb423af05c26006b0d9a2d8414017e83c23fdfaea13c11fc1ba2",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/8/subtitle",
+        "address": "printed/skill/sk-3103/yin",
+        "take": 1,
+        "textSha256": "4160395e0c9ca361ea36cd1b532b4b69046f2fa1a698552c55c0c42fad60a295",
+        "review": "待审"
+      },
+      {
+        "pointer": "/voice/9/subtitle",
+        "address": "printed/skill/sk-3103/retain",
+        "take": 1,
+        "textSha256": "e662065a6d56432f487f26d7ff77a3fa7e501480b360e5a5650768aa9e9c86cd",
+        "review": "待审"
+      }
+    ],
+    "recordings": [],
+    "playback": "pending",
+    "reviewer": null
+  }
+}

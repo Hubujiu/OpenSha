@@ -13,7 +13,7 @@ structure Move where
   bottom : Bool
   deriving Lean.FromJson, Lean.ToJson, DecidableEq, Repr
 
-def kind (z : Nat) := if z < 3 then z else 3 + (z - 3) % 4
+def kind (z : Nat) := if z < 3 then z else if z ≥ 43 then 7 else 3 + (z - 3) % 4
 
 def path : Test :=
   (.eq (arg 0) 0 ⋏ (.eq (arg 1) 2 ⋎ .eq (arg 1) 3)) ⋎
@@ -34,18 +34,32 @@ def Path (a b : Int) : Prop :=
 theorem path_iff (a b : Int) : path.code.eval [a,b] = 1 ↔ Path a b := by
   rw [Test.correct]; rfl
 
+-- The position ledger checks source and destination only. The ordinary
+-- path VM is unchanged. Kernel.deckOrder requires a scoped discard receipt.
+def recovery (m : Move) := m.src = 1 ∧ kind m.dst = 3 ∧ m.bottom = false
+
+-- An attachment is a separate physical zone. Only the processing area
+-- can supply it. It never pays an action.
+def attachment (n : Nat) (m : Move) : Prop :=
+  (43 ≤ m.src ∧ m.src < 43+n ∧ (m.dst = 1 ∨ m.dst = 2)) ∨
+  (43 ≤ m.dst ∧ m.dst < 43+n ∧
+    m.src = 2)
+
+instance (n : Nat) (m : Move) : Decidable (attachment n m) := by unfold attachment; infer_instance
+
 def valid (n : Nat) (b : Array Nat) (m : Move) : Bool :=
   b[m.id]? == some m.src && m.src != m.dst &&
-  decide (m.src < 3+4*n ∧ m.dst < 3+4*n) &&
-  decide (path.code.eval [kind m.src, kind m.dst] = 1)
+  (decide (m.src < 3+4*n ∧ m.dst < 3+4*n) &&
+   decide (path.code.eval [kind m.src, kind m.dst] = 1 ∨ (m.src = 1 ∧ kind m.dst = 3 ∧ m.bottom = false)) ||
+   decide (attachment n m))
 
 def Legal (n : Nat) (b : Array Nat) (m : Move) : Prop :=
-  b[m.id]? = some m.src ∧ m.src ≠ m.dst ∧ m.src < 3+4*n ∧ m.dst < 3+4*n ∧
-    Path (kind m.src) (kind m.dst)
+  b[m.id]? = some m.src ∧ m.src ≠ m.dst ∧ ((m.src < 3+4*n ∧ m.dst < 3+4*n ∧
+    (Path (kind m.src) (kind m.dst) ∨ recovery m)) ∨ attachment n m)
 
 theorem valid_iff (n : Nat) (b : Array Nat) (m : Move) :
     valid n b m = true ↔ Legal n b m := by
-  simp only [valid,Legal, Bool.and_eq_true,beq_iff_eq,bne_iff_ne,decide_eq_true_eq,path_iff,and_assoc]
+  simp only [valid,Legal,recovery, Bool.or_eq_true, Bool.and_eq_true,beq_iff_eq,bne_iff_ne,decide_eq_true_eq,path_iff,and_assoc]
 
 def run (n : Nat) : Array Nat → List Move → Option (Array Nat)
   | b, [] => some b

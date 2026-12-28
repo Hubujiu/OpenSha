@@ -3,25 +3,26 @@ import type { Match } from "./engine/match.ts";
 import { LegacyCourtPenalty } from "./engine/contest/types.ts";
 import type { Action } from "./engine/model.ts";
 import { perspective } from "./engine/view.ts";
-import { localDecision, layoutIndex,layoutName, load, SAVE_KEY, saveQueue, serialize, startProductTable } from "./ui/session.ts";
+import { localDecision, layoutIndex,layoutName, loadAsync, SAVE_KEY, saveQueue, serialize, startProductTable, startChosenProductTable } from "./ui/session.ts";
 import { board } from "./ui/board.tsx";
 import type { Panel } from "./ui/board.tsx";
 import { empty } from "./ui/selection.ts";
 import { draft, lobby, replacement } from "./ui/setup.tsx";
 import { media } from "./ui/media.ts";
-import { button } from "./ui/pieces.tsx";
 import { gallery } from "./ui/gallery.tsx";
+import { opening } from "./ui/opening.tsx";
+import { heroPicker } from "./ui/hero-picker.tsx";
 import { heroCue, moveCue } from "./ui/feedback.ts";
 import table from "./art/ui/table.webp";
 import banquet from "./art/ui/banquet.webp";
-import title from "./art/ui/title.webp";
-import start from "./art/ui/start.webp";
 
 function App() {
   const fx = media();
   const book = gallery(fx);
+  const heroes = heroPicker();
   const pressed = signal(false);
-  const screen = signal<"title" | "lobby" | "replace" | "table" | "gallery">("title");
+  const screen = signal<"title" | "lobby" | "replace" | "table" | "gallery" | "heroes">("title");
+  const nextGame = signal<"random" | "heroes">("random");
   const match = signal<Match | null>(null);
   const saved = signal<Match | null>(null);
   const selection = signal(empty);
@@ -54,7 +55,7 @@ function App() {
     try {
       text = await Storage.getItem(SAVE_KEY);
       if (text !== null) {
-        const current = load(text);
+        const current = await loadAsync(text);
         if (current.state.result === null && !current.state.draft) {
           saved.set(current);
         }
@@ -70,6 +71,7 @@ function App() {
     }
   }
   function change(next: Match) {
+    if(!match())fx.stopPilot();
     batch(() => {
       fx.battle(!next.state.draft);
       selection.set(empty);
@@ -104,6 +106,7 @@ function App() {
         change(next);
         const shown = display && view();
         if (shown) {
+          fx.heroEvents(shown,m.state.sequence);
           const hero = shown.players[0].general;
           if(m.state.draft && hero) fx.show({ ...heroCue(hero), seat:0 },1050);
           else fx.show(moveCue(shown,m.state.sequence));
@@ -140,28 +143,44 @@ function App() {
     const previous = saved();
     const v = view();
     const begin = () => batch(() => {
+      fx.stopPilot();
       fast.set(false);
+      fault.set("");
+      if (nextGame() === "heroes") {
+        heroes.open();
+        screen.set("heroes");
+        return;
+      }
       change(startProductTable(Date.now() >>> 0));
     });
+    const requestNew = (kind: "random" | "heroes") => batch(() => {
+      nextGame.set(kind);
+      if (previous || unreadable()) screen.set("replace");
+      else begin();
+    });
+    const playHero = (versionKey: string) => {
+      try {
+        const next = startChosenProductTable(versionKey, Date.now() >>> 0);
+        batch(() => {
+          fx.quiet();
+          fast.set(false);
+          change(next);
+          const hero = view()?.players[0].general;
+          if (hero) fx.show({...heroCue(hero),seat:0},1050);
+        });
+      } catch (error) {
+        fault.set(error instanceof Error ? error.message : "无法开始所选武将的对局。");
+      }
+    };
     const saveLabel = previous
       ? layoutName(layoutIndex(previous.state.scenario)) + "局 · 第 " + previous.state.turn.round + " 轮" : "";
-    if (screen() === "title") return <>
-      <Image src={title} class="absolute object-contain" style={placement(true)} />
-      <View class="absolute flex-row" style={{right:16,top:14,gap:8}}>
-        {button("title-music",fx.music()?"配乐开":"配乐关",fx.toggleMusic,false,fx.sound(),true)}
-        {button("title-mute",fx.sound()?"声音开":"静音",fx.toggleSound,false,true,true)}
-      </View>
-      <View role="button" accessibilityLabel="启动游戏" onPress={launch}
-        class="absolute active:opacity-75" style={placement(false)}>
-        <Image src={start} class="w-full h-full object-contain" />
-      </View>
-    </>;
     if (screen() === "gallery") return book.page(w,h,exit);
+    if (screen() === "heroes") return heroes.page(w,h,playHero,exit,fault());
     if (screen() === "replace") return replacement(w, saveLabel, begin, () => screen.set("lobby"));
     if (screen() === "lobby" || !v) return lobby(w, h,
-      () => previous || unreadable() ? screen.set("replace") : begin(), () => screen.set("title"), saveLabel,
-      () => { if (previous) change(previous); }, notice() || unreadable(),
-      () => batch(()=>{screen.set("gallery");book.open()}));
+      () => requestNew("random"), () => screen.set("title"), saveLabel,
+      () => { if (previous) {fx.stopPilot();change(previous)} }, notice() || unreadable(),
+      () => batch(()=>{screen.set("gallery");book.open()}), () => requestNew("heroes"));
     if (v.prompt?.kind === "draft") return draft(v,w,h,i => send(v.actions[i]),exit,fault());
     return board(v,w,h,selection(),panel(),{
       send, media:fx, practice:false, restart:begin, select: s => {
@@ -179,27 +198,17 @@ function App() {
     const offset = width < height ? width / 2 - scaledWidth * .404 : (width - scaledWidth) / 2;
     return { width: scaledWidth, height, left: offset, top: 0 };
   };
-  const placement = (isTitle: boolean) => {
-    const { width, height } = windowSize();
-    const portrait = width < height;
-    const size = Math.min(width * (portrait ? .74 : .315), height * .78);
-    const center = height * (portrait ? .73 : .49);
-    return {
-      width: size, height: size * (isTitle ? .6 : .275),
-      left: width * (portrait ? .5 : .812) - size / 2,
-      top: center + size * (isTitle ? -.51 : .19),
-      opacity: !isTitle && pressed() ? .7 : 1,
-    };
-  };
   return (
-    <View class="flex-1 overflow-hidden bg-[#200b09]">
-      {screen()==="table" || screen()==="gallery"
-        ? <Image src={table} class="absolute inset-0 w-full h-full object-cover" />
-        : <Image src={banquet} class="absolute object-cover" style={backdrop()} />}
-      <View class="flex-1" style={{ paddingTop: safeArea().top, paddingBottom: safeArea().bottom,
-        paddingLeft: safeArea().left, paddingRight: safeArea().right }}>
-        {content()}
-      </View>
+    <View class="flex-1 overflow-hidden">
+      {screen() === "title" ? opening(fx, pressed(), launch) : <View class="flex-1 bg-[#200b09]">
+        {screen()==="table" || screen()==="gallery" || screen()==="heroes"
+          ? <Image src={table} class="absolute inset-0 w-full h-full object-cover" />
+          : <Image src={banquet} class="absolute object-cover" style={backdrop()} />}
+        <View class="flex-1" style={{ paddingTop: safeArea().top, paddingBottom: safeArea().bottom,
+          paddingLeft: safeArea().left, paddingRight: safeArea().right }}>
+          {content()}
+        </View>
+      </View>}
     </View>
   );
 }

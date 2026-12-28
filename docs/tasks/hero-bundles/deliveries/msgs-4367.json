@@ -1,0 +1,212 @@
+{
+  "unit_key": "msgs-4367",
+  "owner": "H1",
+  "batch": "C15",
+  "claim": "e97e6fc35533ae04e4aabc7a1f9f04fe98a006bf",
+  "versionKey": "msgs-4367-classic",
+  "name": "裴秀",
+  "version": "经典",
+  "sex": "男",
+  "faction": "群（晋）",
+  "hp": 3,
+  "maxHp": 3,
+  "source": "https://wiki.biligame.com/msgs/裴秀",
+  "revision": 33910,
+  "modesOnPage": [
+    "身份",
+    "国战",
+    "王者之战"
+  ],
+  "history": "字季彦，西晋大臣。裴秀编绘《禹贡地域图》，将分率、准望、道里等列入制图六体。山路有起伏曲折，两地在图上的距离，不能照搬行人脚下的里数。",
+  "historySource": "晋书·裴秀传",
+  "skills": [
+    {
+      "skillId": "sk-4369",
+      "title": "行图",
+      "source": "https://wiki.biligame.com/msgs/行图",
+      "revision": 29424
+    },
+    {
+      "skillId": "sk-4368",
+      "title": "爵制",
+      "source": "https://wiki.biligame.com/msgs/爵制",
+      "revision": 29425
+    }
+  ],
+  "module": "engine/abilities/msgs-4367.ts",
+  "test": "tests/msgs-4367.test.ts",
+  "rules": "原生能力独立测试，未接 E2、身份局、存档或 UI",
+  "integration": false,
+  "approved": false,
+  "art": {
+    "reference": "裴秀-经典形象.jpg",
+    "filePage": "https://wiki.biligame.com/msgs/文件:裴秀-经典形象.jpg",
+    "fileRevision": 32825,
+    "artist": "鬼画府",
+    "source": "https://patchwiki.biligame.com/images/msgs/6/6d/nfvdh0lnpbxt5cvz1xebpqkw8uo7vcn.jpg",
+    "referenceSha256": "7c3fba315ae45336c5da50dadf272a9d0c030f7e63bbe2ed296172e2eacfd591",
+    "tool": "ImageGen",
+    "inputs": [
+      "裴秀-经典形象.jpg",
+      ".agents/skills/opensha-art/references/studio-sun.png"
+    ],
+    "initial": "需修，偏离原画，弃用",
+    "revisionPrompt": "只对图一进行画风转换，严格临照图一的内容，不重新设计。图二仅参考平滑低噪点半写实国风、近3D立体设色和细金圆角内框破框方式，绝不移入图二的人物配色服装动作兵器和场景。务必保持图一的脸型五官、表情、体型、原衣甲纹样配色、武器握点方向、裁切景别、镜头倾角、位置、遮挡、背景和光向。图一裴秀，紫色方冠紫围巾灰蓝袖，年轻无须低头看地图，身向前俯，画面左五指张开按桌，右手持木矩压图，右下三卷地图，左书架右窗帘树景逆光。无字。竖版1024x1536等比放入原画，顶部完整冠缨和侧方完整衣袖自然越过细金圆角内框，裁断处藏在框内，背景止于内框，外侧纯透明，四边留白6%。",
+    "localCandidateSHA256": "9fc5ce059960fd82547de332caa23686cc4ad030a955b2115c0a976e5ed4c69a",
+    "review": "紫冠、交领、臂饰、俯身压图及持矩手对应，书架、窗树、卷图在位。脸占比偏大，桌面下沿较窄，手指与木矩结构需复核。",
+    "marginsLTRB": [
+      56,
+      141,
+      44,
+      174
+    ],
+    "status": "双图修订，透明外框与112×160仅本地对照。改编分发权待核，人物与纸底独立层待补，未接入。",
+    "initialPrompt": "图一仅核对历史人物身份，绝不照搬造型、构图、配色或姿势。图二仅示范Studio平滑细腻低噪点半写实国风近3D立体光影和大面布料。原创独立透明人物层，无字无框无背景无景无地面，1024x1536竖版，四边完整透明留白7%。西晋制图文臣裴秀，三十岁清瘦无须，瘦长脸细眉，若有所思抬头望向画面右上，戴墨色高进贤冠，身穿孔雀青交领长袍配黄铜几何纹，宽大袖摆被风吹向画面左边。站姿侧身，右手高举黄铜圆环对天观测，左臂抱两卷米色地图，冷白晨曦。全身包含完整鞋履，指尖与物件准确连接，五官清晰。"
+  },
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-4367-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-4367-classic-intro",
+      "subtitle": "这卷新图，还缺几笔。",
+      "take": 1,
+      "approved": false,
+      "delivery": "沉着",
+      "trigger": "首次公开入场"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4367-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "divisor",
+        "skillId": "sk-4369"
+      },
+      "workOrder": "msgs-4367-classic-sk-4369",
+      "subtitle": "分寸相合，再添一笔。",
+      "take": 1,
+      "approved": false,
+      "delivery": "果断",
+      "trigger": "仅约数"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4367-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "multiple",
+        "skillId": "sk-4369"
+      },
+      "workOrder": "msgs-4367-classic-sk-4369",
+      "subtitle": "照此放大，尽可通行。",
+      "take": 1,
+      "approved": false,
+      "delivery": "果断",
+      "trigger": "仅倍数"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4367-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "both",
+        "skillId": "sk-4369"
+      },
+      "workOrder": "msgs-4367-classic-sk-4369",
+      "subtitle": "大小相参，正合尺度。",
+      "take": 1,
+      "approved": false,
+      "delivery": "果断",
+      "trigger": "既是倍数又是约数"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4367-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "base",
+        "skillId": "sk-4368"
+      },
+      "workOrder": "msgs-4367-classic-sk-4368",
+      "subtitle": "量地授爵，须有明据。",
+      "take": 1,
+      "approved": false,
+      "delivery": "果断",
+      "trigger": "确认发动"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4367-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-4367-classic-death",
+      "subtitle": "这道山脊，还未画完。",
+      "take": 1,
+      "approved": false,
+      "delivery": "渐弱",
+      "trigger": "确认死亡"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4367-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-4367-classic-win",
+      "subtitle": "关河万里，合为一卷。",
+      "take": 1,
+      "approved": false,
+      "delivery": "释然",
+      "trigger": "公开终局胜者"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4367-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-4367-classic-loss",
+      "subtitle": "是我算错了脚程。",
+      "take": 1,
+      "approved": false,
+      "delivery": "克制",
+      "trigger": "非平局未胜者"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-4367-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "workOrder": "msgs-4367-classic-draw",
+      "subtitle": "各守一方，容后再议。",
+      "take": 1,
+      "approved": false,
+      "delivery": "平静",
+      "trigger": "公开平局"
+    }
+  ],
+  "recording": "Sound 原创虚构普通话声线。合成被拦截，未录音。",
+  "source_verified": "通过",
+  "portrait_accepted": "待核",
+  "profile_accepted": "待复核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待制作",
+  "skills_tested": "制作中",
+  "integrated": "待制作",
+  "independent_review": "待复核",
+  "evidenceCommit": "a51970f92d093a7b1c6cfb6a59c1897b47844dc1",
+  "evidence": "../H1.md",
+  "historyUrl": "https://zh.wikisource.org/zh/晉書/卷035",
+  "base": "719c7569964062ee10f5b0202f3884c00a1e38dc",
+  "coordReview": "a0573b7e52b5981dfb6a335501daa52065ff1c9b"
+}

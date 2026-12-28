@@ -8,6 +8,7 @@ export type Print = Readonly<{
 export type Imprints = Readonly<{ ink:ImageAsset; stock:ImageAsset; labels:readonly string[]; sizes:readonly number[] }>;
 export type Binding = Readonly<{
   portraits: Library; strip: ImageAsset; emblems: Library; names: Library;
+  portraitFit?: "fill" | "cover" | "contain"; portraitPosition?: string;
   filled: ImageAsset; spent: ImageAsset; shield: ImageAsset;
   roles: Imprints; teams: Imprints;
 }>;
