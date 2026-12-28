@@ -123,7 +123,9 @@ export function xcStep(g:Game,e:XcStep){
   const x=active(g,i,guyingKey);
   if(!x?.debt||g.turn.seat!==i||g.turn.phase!=="prepare"||!owned(p).includes(e.card))throw Error("Invalid Guying debt");
   x.debt--;const src=detach(g,p,e.card);discard(g,e.card,src);
-  emit(g,{type:"discard",actor:i,card:e.card});announce(g,i,guyingKey,"debt");receipt(g,"pay",i,e.card,i,[e.card],src);
+  emit(g,{type:"discard",actor:i,card:e.card});
+  if(!g.events.some(ev=>ev.turn===g.turn.number&&ev.type==="skill"&&ev.origin?.versionKey===xcVersion&&ev.origin.skillId==="sk-2902"&&ev.origin.branchId==="debt"))announce(g,i,guyingKey,"debt");
+  receipt(g,"pay",i,e.card,i,[e.card],src);
   pay(g,i);return;
  }
  const k=e.stage.startsWith("gift")?1:2;

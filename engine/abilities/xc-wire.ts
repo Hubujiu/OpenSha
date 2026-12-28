@@ -26,7 +26,7 @@ const scope=(s:Frame)=>s.people.length===5&&same(s.book,basePack.rules)&&s.pool.
 const norm=(m:Menu|null)=>m?[m.kind,m.stage,m.actor,m.at,m.target??-1,m.card??-1,m.first??-1,m.second??-1,m.choice??""]:null;
 function menu(s:Frame,x:Xc){
  const ms=x.menu as readonly (Menu|null)[];
- if(!Array.isArray(ms))return false;
+ if(!Array.isArray(ms)||!ms.every(m=>m===null||typeof m==="object"&&!Array.isArray(m)))return false;
  if(!ms.length)return !x.held;
  if(s.prompt!==2||s.count!==ms.length||!live(s,s.actor))return false;
  const i=x.owner,head=ms[0];if(!head)return false;
@@ -67,18 +67,19 @@ function menu(s:Frame,x:Xc){
 const shapePaid=(s:Frame,i:number,r:XcPaid|XcHeld)=>card(r.card)&&nat(r.turn)&&r.turn>0&&r.turn<=s.turn&&nat(r.at)&&r.at>0&&r.at<=s.revision&&own(i,r.src)&&s.resolving.includes(r.card);
 export function xcFields(s:Frame){
  const x=s.pilot.xc,owners=s.people.flatMap((p,i)=>p.general===xcVersion?[i]:[]);
- if(!x)return owners.length===0;
+ if(x===undefined)return owners.length===0;
+ if(!x||typeof x!=="object"||Array.isArray(x)||!(x.held===null||x.held&&typeof x.held==="object"&&!Array.isArray(x.held)))return false;
  if(!scope(s)||owners.length!==1||owners[0]!==x.owner||!nat(x.usedTurn)||x.usedTurn>s.turn||!nat(x.debt)||x.debt>s.turn||
   !Array.isArray(x.paid)||new Set(x.paid.map(r=>r.card)).size!==x.paid.length||!x.paid.every(r=>shapePaid(s,x.owner,r)&&["use","response"].includes(r.kind)))return false;
  if(x.held&&(!shapePaid(s,x.owner,x.held)||x.held.turn!==s.turn||x.held.at!==s.revision||x.usedTurn===s.turn||s.owner===x.owner||!live(s,x.owner)||!["use","response","discard"].includes(x.held.kind)))return false;
- if(!Array.isArray(x.receipts)||!x.receipts.every((r,i)=>r.at===s.revision&&r.actor===x.owner&&valid(s,r.target)&&card(r.card)&&nat(r.cursor)&&r.cursor<=s.transfers.length&&(i===0||r.cursor>=x.receipts[i-1].cursor)&&nat(r.turn)&&r.turn>0&&r.turn<=s.turn&&Array.isArray(r.ids)&&r.ids.every(card)))return false;
+ if(!Array.isArray(x.receipts)||new Set(x.receipts.map(r=>r.kind)).size!==x.receipts.length||!x.receipts.every((r,i)=>r.at===s.revision&&r.actor===x.owner&&valid(s,r.target)&&card(r.card)&&nat(r.cursor)&&r.cursor<=s.transfers.length&&(i===0||r.cursor>=x.receipts[i-1].cursor)&&nat(r.turn)&&r.turn>0&&r.turn<=s.turn&&Array.isArray(r.ids)&&r.ids.every(card)))return false;
  const take=x.takeMenu;
  if(take!==undefined&&(!Array.isArray(take)||!take.length||x.menu.length||s.prompt!==2||s.count!==take.length||s.actor===x.owner||
   !take.every(m=>m.actor===s.actor&&m.target===x.owner&&(m.card===null?s.people[x.owner].hand.length>0:owned(s,x.owner).includes(m.card)||s.people[x.owner].delays.includes(m.card)))))return false;
  return menu(s,x);
 }
 export function xcOpening(s:Frame){
- return !s.pilot.xc&&(!s.pool.flat().includes(xcVersion)||scope(s));
+ return s.pilot.xc===undefined&&(!s.pool.flat().includes(xcVersion)||scope(s));
 }
 const physical=(t:Frame,r:XcReceipt,id:number,src:number,dst:number)=>t.transfers.slice(0,r.cursor).some(m=>m.id===id&&m.src===src&&m.dst===dst);
 function ownedAt(s:Frame,t:Frame,i:number,cursor:number){

@@ -1,6 +1,7 @@
 import OpenSha.State
 
 namespace OpenSha.XiangChong
+open Checks
 
 def version := "msgs-2890-classic"
 def key := "msgs-2890-classic/sk-2903"
@@ -94,7 +95,7 @@ def fields (s : Frame) : Bool :=
     x.paid.all (fun p => originOK s x.owner p && (p.kind == "use" || p.kind == "response")) &&
     (x.held.isNone || x.held.any (fun h => originOK s x.owner h && h.turn == s.turn && h.«at» == s.revision &&
       x.usedTurn != s.turn && s.owner != x.owner && live s x.owner && ["use","response","discard"].contains h.kind)) &&
-    x.receipts.all (receiptOK s x.owner) && monotoneCursor x.receipts &&
+    decide (x.receipts.map XcReceipt.kind).Nodup && x.receipts.all (receiptOK s x.owner) && monotoneCursor x.receipts &&
     (x.takeMenu.isEmpty || (x.menu.isEmpty && s.prompt == 2 && s.count == x.takeMenu.length && s.actor != x.owner &&
       x.takeMenu.all (fun m => m.actor == s.actor && m.target == x.owner &&
         (s.people[x.owner]?).any (fun p => match m.card with
