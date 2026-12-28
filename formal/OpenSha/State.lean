@@ -310,6 +310,10 @@ structure Pilot where
   qianLoss : List QianLoss := []
   qianDiscard : List QianDiscard := []
   qianRng : Nat := 0
+  daiTurn : Nat := 0
+  daiPaid : Nat := 0
+  daiBan : List Nat := []
+  daiMenu : List Nat := []
   yangDamage : List YangDamage := []
   yangClosed : List Nat := []
   yangReceipt : List YangReceipt := []

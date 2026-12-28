@@ -99,10 +99,55 @@ private def normalizeQianWire (json : Json) : Except String Json := do
     return entry.setObjVal! "next" frame
   return (json.setObjVal! "initial" init).setObjVal! "moves" (Json.arr next)
 
+/-- Preserve whole old 51-version transcripts only when the exact Jie Dai
+version and its private menus are absent everywhere. The Yang and Qian
+normalizers run unchanged first. No individual partial default is permitted. -/
+private def daiWireDefaults : List (String × Json) :=
+  [("daiTurn",toJson (0 : Nat)),("daiPaid",toJson (0 : Nat)),("daiBan",Json.arr #[]),("daiMenu",Json.arr #[])]
+
+private def daiWireCount (frame : Json) : Except String Nat := do
+  let pilot ← frame.getObjVal? "pilot"
+  let _ ← pilot.getObj?
+  return (daiWireDefaults.filter fun (key,_) =>
+    match pilot.getObjVal? key with | .ok _ => true | .error _ => false).length
+
+private def legacyDaiFrame (frame : Json) : Except String Json := do
+  let pilot ← frame.getObjVal? "pilot"
+  let tag ← (← pilot.getObjVal? "tag").getStr?
+  if ["daiOffer","daiPay","daiTarget"].contains tag then
+    throw "legacy Jie Dai wire cannot contain Jie Dai prompt"
+  let people ← (← frame.getObjVal? "people").getArr?
+  for p in people do
+    if (← (← p.getObjVal? "general").getStr?) == "msgs-1556-classic" then
+      throw "legacy Jie Dai wire cannot contain Jie Dai"
+  let pools ← (← frame.getObjVal? "pool").getArr?
+  for pool in pools do
+    let generals ← pool.getArr?
+    for general in generals do
+      if (← general.getStr?) == "msgs-1556-classic" then
+        throw "legacy Jie Dai wire cannot contain Jie Dai"
+  let normalized := daiWireDefaults.foldl (fun obj (key,value) => obj.setObjVal! key value) pilot
+  return frame.setObjVal! "pilot" normalized
+
+private def normalizeDaiWire (json : Json) : Except String Json := do
+  let initial ← json.getObjVal? "initial"
+  let moves ← (← json.getObjVal? "moves").getArr?
+  let later ← moves.mapM (fun entry => entry.getObjVal? "next")
+  let frames := #[initial] ++ later
+  let counts ← frames.mapM daiWireCount
+  if counts.all (· == daiWireDefaults.length) then return json
+  unless counts.all (· == 0) do throw "mixed or partial Jie Dai wire fields"
+  let init ← legacyDaiFrame initial
+  let next ← moves.mapM fun entry => do
+    let frame ← legacyDaiFrame (← entry.getObjVal? "next")
+    return entry.setObjVal! "next" frame
+  return (json.setObjVal! "initial" init).setObjVal! "moves" (Json.arr next)
+
 instance : FromJson Transcript where
   fromJson? json := do
     let normalized ← normalizeYangWire json
     let normalized ← normalizeQianWire normalized
+    let normalized ← normalizeDaiWire normalized
     let initial : Frame ← fromJson? (← normalized.getObjVal? "initial")
     let moves : List Entry ← fromJson? (← normalized.getObjVal? "moves")
     return ⟨initial,moves⟩

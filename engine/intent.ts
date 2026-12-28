@@ -130,7 +130,8 @@ function allows(s: Frame, c: Command, tag: number, a: number, t: number) {
   const modifiers=s.book.some(r=>r.point==="@distance" || r.point==="@reach" || r.point==="@attackDistance") || rangeModified(s.book);
   const v=modifiers ? afterPayment(rulesView(s),a,p.equipment.filter(i=>!paid.includes(i)).map(i=>catalog[i][0])) : null;
   const gapValue=p.general===cao && s.flags.includes(closeTo(a,t,s.turn))?1:v?distanceQuery(s.book,v,a,t,base):base;
-  const wounded=p.general==="msgs-3170-classic"?Math.max(1,gapValue-Math.max(0,p.cap-p.hp)):gapValue;
+  const rode=p.general==="msgs-1556-classic"?Math.max(1,gapValue-1):gapValue;
+  const wounded=p.general==="msgs-3170-classic"?Math.max(1,rode-Math.max(0,p.cap-p.hp)):rode;
   const actual=a===s.owner && s.phase===3?Math.max(1,wounded-s.pilot.range):wounded;
   const count=benxiCount(s,a),d=count?Math.max(1,actual-count):actual;
   const hand = q.hand.filter(i=>s.actor !== t || !c.costs.includes(i)).length;
@@ -218,6 +219,8 @@ export function validIntent(s: Frame, c: Command) {
   if (!p) return false;
   if (c.kind === 1) return activate(s,p,c.name);
   if (!material(s,p,c)) return false;
+  const dai=s.pilot.daiBan;
+  if((c.kind===2||c.kind===6)&&dai.length===2&&dai[0]===s.actor&&c.costs.length&&c.costs.every(id=>catalog[id][2]%2===dai[1]))return false;
   if((c.kind===2 || c.kind===6 && (s.borrowUse || [1,3,4].includes(s.demand))) && c.costs.some(i=>s.flags.includes("jiyu/"+s.actor+"/"+catalog[i][2])))return false;
   if(c.kind!==3 && c.costs.some(i=>p.hand.includes(i) && s.flags.includes(
     "msgs-4084-classic/sk-4086/"+s.turn+"/"+s.actor+"/"+["basic","trick","trick","equipment"][catalog[i][1]])))return false;

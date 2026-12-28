@@ -1,4 +1,5 @@
 import {qianClose,offerQianShield} from "./abilities/h2-qian.ts";
+import {offerJieDai,resetJieDai} from "./abilities/h2-jie-dai.ts";
 import {phaseSunLiu,endDiscardSunLiu} from "./abilities/h4c-sun-liu.ts";
 import {endHan,phaseHan} from "./abilities/h4b-han.ts";
 import {jingce} from "./abilities/msgs-2846.ts";
@@ -89,6 +90,7 @@ function begin(g: Game, seat: Seat, extra = false) {
   delete g.raid;
   delete g.xia;
   delete g.lou14393;
+  resetJieDai(g);
   for(const t of g.players)if(t.zhenExempt)delete t.zhenExempt;
   g.turn = turn(seat, g.turn.number + 1, g.turn.round || 1);
   delete g.qingBatch;
@@ -222,6 +224,7 @@ function phaseBody(g: Game, phase: Phase) {
   if (p.life !== "alive") return;
   switch (phase) {
     case "prepare":
+      offerJieDai(g,p);
       if(p.general?.versionKey==="msgs-12405-classic")zhenOffer(g,p);
       for (const name of ["洛神", "观星"]) if (has(p, name)) g.stack.push({ kind: "skill", actor, name });
       break;
@@ -348,6 +351,7 @@ function fork(g: Game): Game {
     ...(g.mouCreated?{mouCreated:[]}:{}),...(g.mouConsumed?{mouConsumed:[]}:{}),...(g.mouDamage?{mouDamage:[]}:{}),
     ...(g.haoReceipts?{haoReceipts:[]}:{}),
     ...(g.chenJournal?{chenJournal:[]}:{}),
+    ...(g.jieDai?{jieDai:{...g.jieDai,...(g.jieDai.pending?{pending:{...g.jieDai.pending}}:{}),...(g.jieDai.ban?{ban:{...g.jieDai.ban}}:{})}}:{}),
     ...(g.compareOutcome?{compareOutcome:undefined}:{}),
     ...(g.qianShieldReceipt?{qianShieldReceipt:undefined}:{}),
     ...(g.qianOutcome?{qianOutcome:undefined}:{}),...(g.qianDiscard?{qianDiscard:undefined}:{}),

@@ -281,6 +281,7 @@ export type Effect =
       look?: number; keep?: number; title?: string; repeat?:boolean }
   | { kind: "bequeath"; actor: Seat; left: number; ids?: CardId[] }
   | import("./abilities/h2-yang-borrow.ts").YangBorrowStep
+  | import("./abilities/h2-jie-dai.ts").JieDaiStep
   | import("./abilities/raid-window.ts").RaidEffect
   | import("./abilities/loyalty-window.ts").LoyaltyEffect
   | import("./abilities/pilot-windows.ts").PilotEffect
@@ -353,6 +354,8 @@ export type GameEvent = EventData & { seq: number; turn: number };
 
 import type {XiaState,XiaHit} from "./abilities/h4b-xia-binding.ts";
 export interface Game {
+  jieDai?:import('./abilities/msgs-1556.ts').DaiState;
+  jieDaiPaid?:number;
   yangBorrowClosed?:number[];
   yangDamage?:import('./abilities/h2-yang-borrow.ts').YangDamage[];
   yangReceipt?:import('./abilities/h2-yang-borrow.ts').YangReceipt;
