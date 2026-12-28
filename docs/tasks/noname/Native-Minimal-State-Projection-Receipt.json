@@ -1,0 +1,140 @@
+{
+  "status": "actual code-only native minimum state-view scoped green",
+  "source": {
+    "repo": "libnoname/noname",
+    "ref": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+    "tree": "295b698d6407be077fbb1d3b25c6d5237e4f1490"
+  },
+  "candidate": {
+    "sha": "176f763a3384d61b8a492546b68a14a3aeb32750",
+    "tree": "43d980439e961350f9cb0a037f726c72003ee94a"
+  },
+  "workflow": "5441e4689c26578367693d4bc0585b30aed19373",
+  "run": 52210943154,
+  "job": 161454470527,
+  "conclusion": "success",
+  "sourcePins": {
+    "player": "4351b4824b6c4b7128d1009d9c981271734c78fe",
+    "card": "f101821002820ae957b9fd87f3297a8f2ee54713",
+    "get": "2aa678d3d8be792ec9972784fe00c9f9192797b5",
+    "identity": "15de4e8e4885e9fe0076bc39c6cfb34f84ad7799"
+  },
+  "actualOutput": {
+    "blob": "19325f960580ce78b67bc66ae0da3c91a75301d5",
+    "path": "docs/tasks/noname/Native-Minimal-State-Actual.json"
+  },
+  "observed": {
+    "sourceMode": "native identity mode, synthetic normal/single-general three-seat fixture",
+    "phase": {
+      "name": "phaseUse",
+      "actor": 2
+    },
+    "initialPublic": [
+      {
+        "seat": 0,
+        "identity": "zhu",
+        "character": "fixture_general_A",
+        "hp": 4,
+        "maxHp": 4,
+        "handCount": 2,
+        "equipment": [
+          "public_equip_A"
+        ],
+        "judgement": []
+      },
+      {
+        "seat": 1,
+        "identity": null,
+        "character": null,
+        "hp": null,
+        "maxHp": null,
+        "handCount": 2,
+        "equipment": [],
+        "judgement": [
+          {
+            "name": "public_judge_material",
+            "as": "public_delay_B"
+          }
+        ]
+      },
+      {
+        "seat": 2,
+        "identity": null,
+        "character": null,
+        "hp": 3,
+        "maxHp": 4,
+        "handCount": 2,
+        "equipment": [
+          "public_equip_C"
+        ],
+        "judgement": []
+      }
+    ],
+    "revealedIdentities": [
+      "zhu",
+      "fan",
+      "nei"
+    ],
+    "handCounts": [
+      2,
+      2,
+      2
+    ],
+    "publicPhysicalCards": 3,
+    "nativeIdentityReveal": 3,
+    "actualKnownOpponentHandExcluded": true,
+    "controlCancel": true,
+    "physicalDirectResultWithoutPayment": true,
+    "unsupportedPhysicalMenu": {
+      "kind": "hold"
+    },
+    "selectionAfterCancel": null,
+    "sourceLocalFingerprintUnchanged": true,
+    "checkpointProjectionRestored": true,
+    "sameMatchStable": true,
+    "distinctMatchTokens": true,
+    "negativeCount": 8,
+    "negative": [
+      {
+        "label": "wrong-viewer",
+        "error": "Error: invalid trusted viewer"
+      },
+      {
+        "label": "changed-revision",
+        "error": "Error: native revision changed during capture"
+      },
+      {
+        "label": "unsupported-mode",
+        "error": "Error: unsupported source mode or revision"
+      },
+      {
+        "label": "dual-general",
+        "error": "Error: unsupported dual general"
+      },
+      {
+        "label": "seat-registry-changed",
+        "error": "Error: native seat registry changed"
+      },
+      {
+        "label": "duplicate-private-physical-id",
+        "error": "Error: missing or duplicate physical identity"
+      },
+      {
+        "label": "unknown-public-face",
+        "error": "Error: unsupported visible physical card face"
+      },
+      {
+        "label": "pending-public-custody",
+        "error": "Error: unknown physical custody or pending movement"
+      }
+    ]
+  },
+  "limits": [
+    "Actual native DOM Player/Card and source getters/reveal with synthetic source state/card faces, public-general witness, synthetic phase content, scripted actual native choices; no full App bootstrap or official hero/card rules.",
+    "Only known single-general/local normal identity, actual public marker and trusted public general witness, e/j physical entities, ordinary hand count and owner hand; special/unknown zones/menu semantics held.",
+    "Direct card result is actual source physical object with no payment, not a dynamic legal-choice proof.",
+    "Deterministic re-created projection at same live source checkpoint/key, not native game save/replay or full restoration.",
+    "Source actor/owner and revision are trusted host inputs; no whole DOM/game state output, no UI connection, network/public disclosure protocol or full equivalence.",
+    "No main merge, media or user Codex."
+  ]
+}
