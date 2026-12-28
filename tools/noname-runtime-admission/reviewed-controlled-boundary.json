@@ -1,0 +1,401 @@
+{
+  "schema": "opensha-source-runtime-controlled-boundary-supplement/1",
+  "source": {
+    "commit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+    "tree": "295b698d6407be077fbb1d3b25c6d5237e4f1490"
+  },
+  "priorHead": "1253dd90316b556e19290ba5143a3a69ecbc3f91",
+  "pins": {
+    "base": "5bd3b95611b6d800e8377f778060e58e0cf7362ddeb0fb65b965524c024dd779",
+    "pair": "0ee4bcff1da4010e5321d253a157e46200b7aab54ee3e4c624bea9e02252a9f9",
+    "production": "ada8f347a92e8bdc9757d302d9aa472161c05dca4182576a595f321a33d9c74d"
+  },
+  "aggregate": {
+    "ref": "7d6ff057647368632b3a93e9c12b7e09dc3c2fd1",
+    "tree": "d7cf29d5b36bb5eb4c882c7ad23d3dc927d65e54",
+    "path": "docs/tasks/noname/Native-Controlled-Production-Boundary-Observation.json",
+    "blob": "c7cf11e93b785e8253cb77185e69d517ec7bdd5a",
+    "sha256": "0c1a860d2e4494f240bfb53caa3c09c52bf9074779e4453b069556e762b0aea1"
+  },
+  "app": [
+    {
+      "n": 7,
+      "candidate": {
+        "head": "ca1e60237b1c5c68e399e126c595fc581e04ed3e",
+        "tree": "19d8fbf98903111733a128589123f35f10a10077",
+        "checkout": "ca1e60237b1c5c68e399e126c595fc581e04ed3e",
+        "checkoutTree": "19d8fbf98903111733a128589123f35f10a10077"
+      },
+      "ci": {
+        "run": 52216560114,
+        "job": 161472420261,
+        "status": "failure"
+      },
+      "stage": "glue-before-production",
+      "reason": "glue fixture installReplay not visible; production skipped",
+      "terminalObservations": 0
+    },
+    {
+      "n": 8,
+      "candidate": {
+        "head": "de796262857bd2d75881bacdf82c05e47f430361",
+        "tree": "82faa7a8a6a5fa8e69feecb6d380fa7682bd7de5",
+        "checkout": "de796262857bd2d75881bacdf82c05e47f430361",
+        "checkoutTree": "82faa7a8a6a5fa8e69feecb6d380fa7682bd7de5"
+      },
+      "ci": {
+        "run": 52216837863,
+        "job": 161473307626,
+        "status": "failure"
+      },
+      "stage": "actual-preboot-native-interval",
+      "reason": "controlled source interval unsupported at actual arena before start; Node7/glue3/build980 green",
+      "terminalObservations": 0
+    },
+    {
+      "n": 9,
+      "candidate": {
+        "head": "e9cff5b1326e734b22a682e7d0a476136dad3ae9",
+        "tree": "8436e55658f2b64e7b5e42f68503f193b60d82c5",
+        "checkout": "e9cff5b1326e734b22a682e7d0a476136dad3ae9",
+        "checkoutTree": "8436e55658f2b64e7b5e42f68503f193b60d82c5"
+      },
+      "ci": {
+        "run": 52220421765,
+        "job": 161484783494,
+        "status": "failure"
+      },
+      "stage": "production-built-configuration-before-app",
+      "reason": "actual build and glue pass; RAF mapping environment variable absent before App boot",
+      "terminalObservations": 0
+    },
+    {
+      "n": 10,
+      "candidate": {
+        "head": "ac021a4a62c72da211dac7ef86fb9dcacb900912",
+        "tree": "a77b447835a70bfbd3e55c8959f52dfdbf115442",
+        "checkout": "ac021a4a62c72da211dac7ef86fb9dcacb900912",
+        "checkoutTree": "a77b447835a70bfbd3e55c8959f52dfdbf115442"
+      },
+      "ci": {
+        "run": 52220898859,
+        "job": 161486340827,
+        "status": "failure"
+      },
+      "stage": "actual-production-bounded-record-replay-failure",
+      "reason": "strict source Math.random import call order at ordinal74; extra seed auto window differs",
+      "terminalObservations": 1
+    }
+  ],
+  "glue": {
+    "candidate": {
+      "head": "e9cff5b1326e734b22a682e7d0a476136dad3ae9",
+      "tree": "8436e55658f2b64e7b5e42f68503f193b60d82c5",
+      "checkout": "e9cff5b1326e734b22a682e7d0a476136dad3ae9",
+      "checkoutTree": "8436e55658f2b64e7b5e42f68503f193b60d82c5"
+    },
+    "ci": {
+      "run": 52220257190,
+      "job": 161484266094,
+      "status": "success"
+    },
+    "nodeChecks": 7,
+    "browserChecks": 6,
+    "fullAppAccepted": false
+  },
+  "record": {
+    "mode": "identity",
+    "seats": 2,
+    "seed": 20261228,
+    "nodeChecks": 7,
+    "browserGlueChecks": 6,
+    "productionFiles": 980,
+    "phase": 5,
+    "onoverLocal": false,
+    "perspective": {
+      "mode": "identity",
+      "perspectiveSeat": "0",
+      "identity": "fan",
+      "resultKind": "local-boolean"
+    },
+    "historyCount": 341,
+    "historyDigest": "76e1cb4405e2cc6ad5d1bac866273b8de187e66324dac688843a2ac542bd5a41",
+    "switchCount": 673,
+    "switchDigest": "cfd9efdbd6a2e1edc43566bdae13ddde8629481c2e7a106e7b7803c09669b58b",
+    "originalResultFamilies": 14,
+    "typedUnsupported": 0,
+    "unmappedSwitches": 0,
+    "bootstrapRootWitness": {
+      "source": "initialGameEvent()",
+      "nativeRoot": true,
+      "finished": true,
+      "unstarted": true,
+      "firstAnnouncement": 1,
+      "exactTransition": true
+    },
+    "tapeCount": 2549,
+    "tapeDigest": "956dcee8632ac378efb43ac86192afedad961a6a504f3eb86dcb56a38dc1bff2",
+    "tapeCounts": {
+      "Date.constructor": 281,
+      "Math.random": 782,
+      "host-microtask-fire": 1,
+      "host-microtask-schedule": 1,
+      "host-timer-boundary": 1,
+      "host-timer-cancel": 171,
+      "host-timer-fire": 260,
+      "host-timer-schedule": 374,
+      "native-checkpoint": 1,
+      "native-event-switch": 673,
+      "native-input": 3,
+      "native-onover": 1
+    },
+    "rawStackDigest": "7f6af64ac40617c83d936c7e36e8fc2f93aee54567449a2dcab2c040c57227d2",
+    "unknownStackCount": 47,
+    "unknownSourceReads": 0,
+    "boundary": {
+      "kind": "native-onover",
+      "localResult": false,
+      "pendingCount": 15,
+      "pendingDigest": "3ce4448a7705133a638860c1d4f6bbc946cfb0adf07b38739642059df7e5cc9d",
+      "intervals": 1,
+      "timeouts": 14,
+      "microtaskPending": 0,
+      "rafPending": 0,
+      "applicationCleanup": false,
+      "fullRuntimeAccepted": false
+    },
+    "nativeMicrotaskSchedules": 1,
+    "nativeMicrotaskFires": 1,
+    "nativeRafSchedules": 0,
+    "physical": {
+      "checkpoints": 4,
+      "observedCards": 161,
+      "observedZones": 14,
+      "unknownCoverage": 2,
+      "changedLocations": [
+        0,
+        3,
+        20
+      ],
+      "moveLedgerPresent": false,
+      "globalConservationProven": false
+    },
+    "strict": {
+      "firstFault": "source call order mismatch at 74 Math.random expectedKind=Math.random source=/character/sixiang.js:7452:17",
+      "firstFaultOrdinal": 74,
+      "booted": false,
+      "terminalObservations": 0,
+      "historyCount": 0,
+      "unmappedSwitches": 1
+    },
+    "extra": {
+      "terminalObservations": 0,
+      "phase": 1,
+      "historyCount": 78,
+      "tapeDiagnosticCount": 1192,
+      "tapeError": "unconsumed pending host callbacks",
+      "inputHold": {
+        "reason": "replay auto window differs",
+        "expected": {
+          "phase": 1,
+          "active": "chooseToRespond",
+          "activePlayer": "0",
+          "rng": 727
+        },
+        "observed": {
+          "phase": 1,
+          "active": "chooseToDiscard",
+          "activePlayer": "0",
+          "rng": 740
+        }
+      },
+      "initialDifference": {
+        "path": "/players/0/zones/h/0/name",
+        "firstDigest": "f89229ae27cb9aa02af3a43a6fca6a5b8d9a702a9a39082b8f952a49826cd1c2",
+        "secondDigest": "b3485847b5413d680d4c3288559e2a436b1dfe1befbb47b7782e0d2d0767b0c0"
+      },
+      "firstSemanticRngDifference": {
+        "path": "/72/3/sourceFrames/0",
+        "firstDigest": "98a1c2c4f292f2079c9b07926b45c51564026ed99bb4d001f0b390837febf3fe",
+        "secondDigest": "ddfbc23254f571b3460b7286cd4536c8a64de85b971c7cc365a3c0b2ebb3f85c"
+      }
+    },
+    "helpers": {
+      "timer": {
+        "commit": "62e1bcfe3c002dcfc010b67c4286840618e51e76",
+        "blob": "1b0e3791328c2f7eb49f75fe9b9ba2ceaa3d8b61"
+      },
+      "microtask": {
+        "commit": "dd584d471068b4c2845b452e946bbacbcd6b6c08",
+        "blob": "648d369dd70f9a0ec4a36e658c8a8030c6695cf0"
+      },
+      "raf": {
+        "commit": "232481fdfb43622a219ec4b3bede5020dfcb46a0",
+        "blob": "98331fd66b07f863638e71ddfedc0c9c68cd1ed0"
+      }
+    },
+    "fullStrictAccepted": false,
+    "productionReady": false
+  },
+  "host": [
+    {
+      "pr": 193,
+      "kind": "native-timer",
+      "candidate": {
+        "head": "35673ae24c383da6c7db23e9301bb9f6159e76c4",
+        "tree": "beb8707b437e1c88952fd339bd380f4708ae60f3",
+        "checkout": "c53366bb690d804ee87c15919a6acfed92011b60",
+        "checkoutTree": "beb8707b437e1c88952fd339bd380f4708ae60f3"
+      },
+      "ci": {
+        "run": 52215863560,
+        "job": 161470191469,
+        "status": "success"
+      },
+      "proof": {
+        "digest": "b197da2332a00c3e4c391f11e8491071a38407b472e021a6984526bc1f8990b7",
+        "entries": 208,
+        "schedules": 7,
+        "fires": 6,
+        "cancels": 2,
+        "negative": 14
+      },
+      "fullAppAccepted": false
+    },
+    {
+      "pr": 195,
+      "kind": "native-interval",
+      "candidate": {
+        "head": "5e57fa4dc492b495b194b9d11e3e45d4a2548116",
+        "tree": "8fce2d5d9bf062bc1a9df2704ccd6b32250acccf",
+        "checkout": "0075fc61de79c9ee13d8ee584e8b30fb407c0c9e",
+        "checkoutTree": "8fce2d5d9bf062bc1a9df2704ccd6b32250acccf"
+      },
+      "ci": {
+        "run": 52218212720,
+        "job": 161477717423,
+        "status": "success"
+      },
+      "proof": {
+        "digest": "85209fcc51116ef513272ad84fa59c5cd54454763a57bdbbf0bdc4bbe62d4956",
+        "entries": 248,
+        "schedules": 16,
+        "fires": 17,
+        "intervalFires": 6,
+        "cancels": 6,
+        "negative": 25
+      },
+      "fullAppAccepted": false
+    },
+    {
+      "pr": 196,
+      "kind": "bounded-pending",
+      "candidate": {
+        "head": "62e1bcfe3c002dcfc010b67c4286840618e51e76",
+        "tree": "98d838862a4599a330658cac07a8f709a5f98e5d",
+        "checkout": "0390689082cfa2c4faa9a480f5f099d69f2e1d48",
+        "checkoutTree": "98d838862a4599a330658cac07a8f709a5f98e5d"
+      },
+      "ci": {
+        "run": 52219398985,
+        "job": 161481497659,
+        "status": "success"
+      },
+      "proof": {
+        "digest": "b9afd70d2fd5a23f44a6c1c2aadf9ca5b002dad8b0855ff64f371d3afff57cb4",
+        "entries": 246,
+        "stopOrdinal": 245,
+        "pending": 1,
+        "token": 9,
+        "handle": 10,
+        "occurrence": 2,
+        "prefixNegative": 11,
+        "strictNegative": 25,
+        "applicationCleanup": false,
+        "helperBlob": "1b0e3791328c2f7eb49f75fe9b9ba2ceaa3d8b61"
+      },
+      "fullAppAccepted": false
+    },
+    {
+      "pr": 197,
+      "kind": "microtask-fifo",
+      "candidate": {
+        "head": "ff659446b1e8e857d6cc38d235458c91df9c58eb",
+        "tree": "3d5ebe221ac2f258a85172bc9c4d68d7448840d8",
+        "checkout": "ff659446b1e8e857d6cc38d235458c91df9c58eb",
+        "checkoutTree": "3d5ebe221ac2f258a85172bc9c4d68d7448840d8"
+      },
+      "ci": {
+        "run": 52218852096,
+        "job": 161479765806,
+        "status": "success"
+      },
+      "proof": {
+        "digest": "d9c18c062df80e57132029f86351ce4f4b1dc3d720a537a769e71164b75c513c",
+        "schedules": 4,
+        "fires": 4,
+        "negative": 6,
+        "helperBlob": "648d369dd70f9a0ec4a36e658c8a8030c6695cf0",
+        "receipt": {
+          "ref": "322ad400e8fa919cdc537a102c2e2b7054a013d7",
+          "path": "docs/tasks/noname/Native-Microtask-Host-Receipt.json",
+          "blob": "1a5025a11d1b7794ecc747d894e361a77586c6c7",
+          "sha256": "ba41c841a47995301e29ca95d658c972543cdf103e129bcbc2cd8fc842b4d9a0"
+        }
+      },
+      "fullAppAccepted": false
+    },
+    {
+      "pr": 198,
+      "kind": "native-raf",
+      "candidate": {
+        "head": "232481fdfb43622a219ec4b3bede5020dfcb46a0",
+        "tree": "ecf14849da3156ef9e22fcfd1568fc21642d3c94",
+        "checkout": "232481fdfb43622a219ec4b3bede5020dfcb46a0",
+        "checkoutTree": "ecf14849da3156ef9e22fcfd1568fc21642d3c94"
+      },
+      "ci": {
+        "run": 52219449345,
+        "job": 161481663447,
+        "status": "success"
+      },
+      "proof": {
+        "artifactId": 18019237446,
+        "artifactSha256": "cc37da9c745e367f3934e0676d71a13583177b81d56c98f81eb9748b37ecee05",
+        "schedules": 9,
+        "fires": 8,
+        "cancels": 1,
+        "frameGroups": 7,
+        "browserNegative": 10,
+        "sourceNegative": 2,
+        "helperBlob": "98331fd66b07f863638e71ddfedc0c9c68cd1ed0"
+      },
+      "fullAppAccepted": false
+    },
+    {
+      "pr": 199,
+      "kind": "resolver-lexical",
+      "candidate": {
+        "head": "14b651fcdfcfbd813c87562ba23ece330e3c7b99",
+        "tree": "bde9fe0dec1451604bd29d27f2a84cd107698a08",
+        "checkout": "a0da79ca5b0fde8ecd2c93833ac184d0e8363cb7",
+        "checkoutTree": "bde9fe0dec1451604bd29d27f2a84cd107698a08"
+      },
+      "ci": {
+        "run": 52220970184,
+        "job": 161486553006,
+        "status": "success"
+      },
+      "proof": {
+        "digest": "19104f2c9609f24095431c07e8f6718036ba400ffe857330e881f574ab3f3fc4",
+        "entries": 7,
+        "actualResolver": 1,
+        "staticNegative": 12,
+        "browserNegative": 15,
+        "generatedWrapperSha256": "36e19839e9453ceb9f57d39edc9e737a77cde6e3674c4f2b674e934cbb963075",
+        "actualFullDistVerified": false
+      },
+      "fullAppAccepted": false
+    }
+  ]
+}
