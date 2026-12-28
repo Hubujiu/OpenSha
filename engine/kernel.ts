@@ -1,3 +1,5 @@
+import {giftChoice,giftMatches,requestMatches} from "./atomic/gift-check.ts";
+import {discardRequest,giftLimit,giftClose} from "./skill-dsl/gift-book.ts";
 import {collection,fieldLimit,thresholdFor} from "./skill-dsl/field-book.ts";
 import {queuedDraws} from "./atomic/distribution.ts";
 import {offerMatches,offerView} from "./atomic/offer-check.ts";
@@ -62,7 +64,7 @@ export function project(g: Game) {
     (q?.kind === "assist" && q.request.kind === "borrow" && q.request.actor === g.turn.seat ||
      q?.kind === "borrow" && q.actor === g.turn.seat) ? 2 : 0;
   const followUps = q?.kind === "pick" ? q.options.flatMap((opt,i) =>
-    opt.steps.some(e=>e.kind==="guo" && e.stage==="use" && e.action?.type==="play" &&
+    opt.steps.some(e=>e.kind==="donate" && e.stage==="use" && e.action?.type==="play" &&
       cardTag(command(e.action))===1 || e.kind === "launch" && e.use.actor === g.turn.seat || e.kind==="chun"&&e.stage==="slash"&&e.actor===g.turn.seat || e.kind==="xia"&&e.stage==="slash"&&e.actor===g.turn.seat ||
       e.kind==="offer" && e.stage==="inspect" && e.card===null && e.actor===g.turn.seat ||
       e.kind==="cai" && e.stage==="commit" && e.action.type==="play" &&
@@ -114,6 +116,7 @@ export function project(g: Game) {
       return step?.kind==="cai"&&step.stage==="commit"&&step.action.type==="play"&&step.action.as===memory.names[memory.next]?[step.action.card]:[];
     })}:undefined;
   const waiting=queuedDraws(g);
+  const request=giftChoice(g,first);
   const group=setReceipt(first),offerTicket=offerView(g,first),field=fieldView(g,first);
   const transfer=q?.kind==="pick"?transferTicket(first,q.options):undefined;
   const held=suspended(first);
@@ -127,7 +130,7 @@ export function project(g: Game) {
   const sunLiuTarget=first?.kind==="sunLiu"&&first.stage==="discard"&&first.id===undefined;
   const sunLiuPay=first?.kind==="sunLiu"&&first.stage==="discard"&&first.id!==undefined;
   const sunLiuGui=first?.kind==="sunLiu"&&first.stage==="gui";
-  const returns=first?.kind==="guo" && first.stage==="return" && q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.card!):[];
+  const returns=first?.kind==="donate" && first.stage==="return" && q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.card!):[];
   return {
     qing:qingView(g),
     pilot:{
@@ -136,6 +139,9 @@ export function project(g: Game) {
       ...(group?{group}:{}),
       ...(waiting.length?{queuedDraws:waiting}:{}),
       ...(g.visits?.length?{visits:g.visits}:{}),
+      ...(request?{giftChoice:request}:{}),
+      ...(g.giftMarks?.length?{gifts:g.giftMarks.map(({program,owner,target,id,turn})=>({program,owner,target,id,turn}))}:{}),
+      ...(g.giftRewards?.length?{giftRewards:g.giftRewards}:{}),
       ...(field?{field}:{}),
       ...(offerTicket?{offer:offerTicket}:{}),
       ...(g.inspection?{inspection:g.inspection}:{}),
@@ -182,7 +188,7 @@ export function project(g: Game) {
       xiaSkips:g.xia?g.turn.skipped.map(p=>phases.indexOf(p)):[],
       xiaMenus:first?.kind==="xia"&&q?.kind==="pick"?q.options.flatMap(o=>{const e=o.steps[0];return e?.kind==="xia"&&e.stage==="plan"?[e.mask]:e?.kind==="xia"&&e.stage==="slash"?[e.target*3+e.face]:[]}):[],
       yizan:g.h108c?.uses??0,longyuan:g.h108c?.awake??false,
-      returns:g.guo?.use?[g.guo.use.card]:returns,
+      returns:first?.kind==="donate"&&first.stage==="use"?[first.card]:returns,
       pangCost:forced&&forced.stage!=="choose"?forced.cards[0]+1:0,
       supplyCard:supply===undefined?0:supply+1,
       supplyTargets:supply!==undefined&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.target!):[],
@@ -219,13 +225,14 @@ export function project(g: Game) {
         first?.kind==="zhen"?(first.stage==="choose"?"zhenChoose":"zhenShow"):
         first?.kind==="chun"?(first.stage==="pay"?"chunPay":"chunSlash"):
         evidence==="closing"?"haoChoose":first?.kind==="handOrder"?"haoPay":
-        first?.kind==="deng" && first.stage==="reveal"?"dengOffer":
-        first?.kind==="deng" && first.stage==="give"?"dengGive":mounted?mounted:forced?(forced.stage==="reply"?"pangReply":forced.stage==="choose"?"pangPay":"pangAim"):
+        first?.kind==="donate" && first.stage==="reveal"?"dengOffer":
+        first?.kind==="donate" && first.stage==="exact" && first.giver!==first.owner?"dengGive":mounted?mounted:forced?(forced.stage==="reply"?"pangReply":forced.stage==="choose"?"pangPay":"pangAim"):
         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="raidPay"?"raidPay":
         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="raidAim"?"raidAim":
-        first?.kind==="guo" && first.stage==="view"?"guoView":
-        g.guo?.bique?(g.guo.bique.names===undefined?"guoGift":"guoRefill"):
-        g.guo?.use?"guoUse":returns.length?"guoReturn":
+        first?.kind==="donate" && first.stage==="view"?"guoView":
+        first?.kind==="donate" && (first.stage==="gift"||first.stage==="send")?"guoGift":
+        first?.kind==="donate" && first.stage==="refill"?"guoRefill":
+        first?.kind==="donate"&&first.stage==="use"?"guoUse":returns.length?"guoReturn":
         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="chooseAllocation"?"loyalty":
         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="pilot"?q.options[0].steps[0].stage:
         q?.kind==="pick"?closingTag(q.options[0]?.steps??[]):"",
@@ -280,6 +287,7 @@ const heroes = new Map<string,number>([...roster,...pilotRoster].map(h=>[h.name,
 heroes.set("",0);
 const canSkip = (s:Frame) => !!s.people[s.actor] && !!skipPhase(visible(s,s.people[s.actor],s.actor),s.flags,"discard");
 export function checkOpening(s: Frame) {
+  requireRule(!s.pilot.giftChoice&&!s.pilot.gifts&&!s.pilot.giftRewards,"initial gift ledger");
   requireRule(!s.pilot.blocked,"initial turn restriction");
   requireRule(!s.pilot.mouReady&&!s.pilot.mouMarks&&!s.pilot.mouTickets.length,"initial Mou Cao ledger");
   requireRule(!s.pilot.xiaMask&&!s.pilot.xiaHarm&&!s.pilot.xiaHits.length,"initial Xia ledger");
@@ -298,7 +306,7 @@ const unique = (ids: number[] | string[]) => new Set<string | number>(ids).size 
 // The public harvest row aliases resolving cards; it never owns them.
 function allowance(s:Frame) {
   const p=s.people[s.actor];
-  const hp=Math.max(0,p?.hp??0)+(p?.general==="msgs-2762-classic"?p.cap:fieldLimit(p?.general,p?.fields.length??0))+(p?.general==="msgs-14393-classic"&&s.actor===s.owner?s.flags.filter(f=>f==="guansha/14393").length:0);
+  const hp=Math.max(0,p?.hp??0)+(p && giftLimit(p.general)?p.cap:fieldLimit(p?.general,p?.fields.length??0))+(p?.general==="msgs-14393-classic"&&s.actor===s.owner?s.flags.filter(f=>f==="guansha/14393").length:0);
   const limit=listens(s.book,"@handLimit") ? statQuery(s.book,rulesView(s),"@handLimit",s.actor,hp) : hp;
   return (p?.general==="msgs-12405-classic"&&s.actor===s.owner) || hasHandRules(s.book) || s.flags.some(f=>f.startsWith("andong/") || f.startsWith("msgs-4084-classic/sk-4086/"))?paymentSet(s,limit).allowance:limit;
 }
@@ -477,7 +485,7 @@ function checkTransfers(before: Frame, next: Frame, c: Command) {
       before.prompt===2 && before.phase===4 && c.kind===0 && c.choice===0 && claims[0].id===before.qing.card-1 &&
       claims[0].dst===hand(before.owner),"Qingjian exact return");
   }else if(claims.length && before.pilot.tag==="guoReturn"){
-    requireRule(before.people[before.actor].general==="msgs-17464-classic" && before.phase===5 &&
+    requireRule(!!giftClose(before.people[before.actor].general) && before.phase===5 &&
       before.prompt===2 && c.kind===0 && before.count===before.pilot.returns.length+1 &&
       next.transfers.length===1 && claims[0].id===before.pilot.returns[c.choice] &&
       claims[0].dst===hand(before.owner),"invalid Zhongchun receipt");
@@ -584,10 +592,10 @@ function checkDeaths(s:Frame,t:Frame) {
 
 // A two-decision discard-entry window. Once it closes the normal
 // countdown is mandatory, including a newly received card.
-function dengClose(s:Frame,t:Frame,c:Command){
+function requestClose(s:Frame,t:Frame,c:Command){
   const p=s.people[s.owner],q=t.people[s.owner];
   const seats=s.people.flatMap((r,i)=>i!==s.owner && r.life===0 && (r.hand.length || r.equipment.length)?[i]:[]);
-  const eligible=p?.general==="msgs-2797-classic" && p.hand.length>=2 && seats.length>0;
+  const eligible=discardRequest(p?.general,p?.hand.length??0) && seats.length>0;
   const tag=s.pilot.tag,next=t.pilot.tag;
   const step=t.turn===s.turn && t.owner===s.owner && t.phase===4 && t.prompt===2 && !t.keji &&
     !t.transfers.length && s.people.every((r,i)=>r.hp===t.people[i].hp && sameList(r.hand,t.people[i].hand) &&
@@ -660,16 +668,16 @@ function closePhase(s: Frame,t: Frame,c: Command) {
   if(qClose(s,t,c))return;
   const owner=s.people[s.owner];
   if(s.pilot.tag==="dengOffer" || s.pilot.tag==="dengGive" ||
-     c.kind===4 && owner.general==="msgs-2797-classic" && owner.hand.length>=2 &&
+     c.kind===4 && discardRequest(owner.general,owner.hand.length) &&
      s.people.some((p,i)=>i!==s.owner && p.life===0 && (p.hand.length || p.equipment.length))){
-    return dengClose(s,t,c);
+    return requestClose(s,t,c);
   }
   // A skipped play phase has no end command. It still enters discard,
   // without bypassing the preceding seat's own mandatory countdown.
   if(t.pilot.tag==="dengOffer"){
     const p=t.people[t.owner];
     requireRule((s.turn<t.turn || s.phase<3) && t.phase===4 && t.prompt===2 && t.actor===t.owner &&
-      p.general==="msgs-2797-classic" && p.hand.length>=2 && t.count>1,"Deng skipped play");
+      discardRequest(p.general,p.hand.length) && t.count>1,"Deng skipped play");
   }
   requireRule(t.pilot.tag!=="dengGive","unsolicited Deng gift");
   if (c.kind !== 4 && !s.keji && s.prompt !== 4) return;
@@ -861,6 +869,8 @@ export function certify(before: Frame, next: Frame, c: Command) {
   requireRule(supplyTargetsMatch(before,next,c),"Han supply exact pending target");
   requireRule(equipmentMatches(before,next,c),"exact Yue end window, physical cost and exclusive source outcome");
   requireRule(offerMatches(before,next,c),"Paid selection, response and settlement authority");
+  requireRule(requestMatches(before,next,c),"Gift request or exact payment");
+  requireRule(giftMatches(before,next,c),"Gift history or draw recipient");
   requireRule(fieldMatches(before,next,c),"Attached card choice and settlement authority");
   requireRule(setMatches(before,next,c),"Ordered selection, price or equal return");
   requireRule(rankMatches(before,next,c),"Single-use rank history");

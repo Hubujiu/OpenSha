@@ -2,7 +2,7 @@
 // engine/abilities. These strings are presentation only, never rule input.
 // Keep different classic / 界 / 谋 versions separate even when titles match.
 export const heroSkillText: Readonly<Record<string,string>> = {
-  // msgs-2828.ts, mi-gift.ts, ma-gift.ts, skill-events.ts, skill-challenges.ts
+  // msgs-2828.ts, skill-gifts.ts, skill-events.ts, skill-challenges.ts
   "msgs-2828-classic/sk-2829":"出牌阶段使用单张牌，若为本阶段首次使用的花色：第二种可令一人摸两张，第三种可弃一人的一张牌，第四种可对其他一人造成一点伤害。效果在该牌结算后选择。",
   "msgs-2762-classic/sk-2772":"出牌阶段限一次，将点数之和恰为十三的手牌或装备交给另一名角色，并令其回复一点体力。",
   "msgs-2762-classic/sk-2773":"游戏开始发牌时，额外摸等同于自己体力上限的牌。",
@@ -12,7 +12,7 @@ export const heroSkillText: Readonly<Record<string,string>> = {
   "msgs-1065-classic/sk-4656":"出牌阶段，对每名角色限一次。失去一点体力或弃置一张武器，对支付后仍在攻击范围内的另一人造成一点伤害。",
   "msgs-2153-classic/sk-4658":"出牌阶段限一次，与体力比你多的一人拼点。赢则令其对攻击范围内另一人造成一点伤害；未赢则其对你造成一点伤害。",
   "msgs-2153-classic/sk-4660":"每受到一点伤害后，可令一人摸两张牌。其摸牌结算后，若手牌仍少于体力上限，你再摸一张。",
-  // kuai.ts, h108a.ts, h108b.ts, h108c.ts
+  // kuai.ts, h108a.ts, skill-gifts.ts, h108c.ts
   "msgs-3101-classic/sk-3102":"成为其他角色使用牌的目标后，可令当前手牌最少的一名角色摸一张牌。",
   "msgs-3101-classic/sk-3103":"转换技。阳：出牌阶段限一次，给全场手牌数最多的其他角色一张牌并造成一点伤害；若因此阵亡，可令一人补手牌至四张。阴：受伤后可查看伤害来源的手牌并给其一张牌；回合结束时若其仍保有该牌，你补手牌至四张。",
   "msgs-3004-classic/sk-3641":"一名角色在其出牌阶段回复体力后，可选择自己摸一张牌，或令回复者摸两张牌并记录该角色。",
@@ -22,7 +22,7 @@ export const heroSkillText: Readonly<Record<string,string>> = {
   "msgs-2797-classic/sk-2834":"弃牌阶段开始时，若手牌至少两张，可展示全部手牌，令另一名有牌的角色交给你一张牌，再正常计算弃牌数量。",
   "msgs-2468-classic/sk-2469":"可将两张牌当一种基本牌使用或打出，其中至少一张须为基本牌。可用于杀、闪、桃、酒等合法的使用或响应。",
   "msgs-2468-classic/sk-2470":"觉醒技。准备阶段，若已发动翊赞至少三次，之后翊赞改为只需一张基本牌。",
-  // skill-history.ts, h2/benxi.ts, msgs-17464.ts, skill-transfers.ts
+  // skill-history.ts, h2/benxi.ts, skill-gifts.ts, skill-transfers.ts
   "msgs-13406-classic/sk-13408":"使用杀不受距离限制，出牌阶段可额外使用一张杀。本阶段第一张杀不能被响应，第二张杀伤害加一。",
   "msgs-12409-classic/sk-12410":"出牌阶段开始时可弃置任意张牌，本阶段到其他人的距离减少等量。之后首张基本牌或普通锦囊可追加至多等量的距离一目标；若该牌造成伤害，摸五张。",
   "msgs-17464-classic/sk-17496":"出牌阶段限一次，查看另一人的手牌，可交给其任意张其手牌中没有对应牌名的手牌。之后可将自己的手牌补至本次送出牌的不同牌名数。",

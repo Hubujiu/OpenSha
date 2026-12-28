@@ -486,8 +486,14 @@ theorem group_owner {s : Frame} {p : Person} {a : SelectionSet.Plan} (h : groupR
   simp only [groupReady, Bool.and_eq_true, beq_iff_eq] at h
   exact ⟨h.1.1.1.1.1.1, h.1.1.1.1.1.2, h.1.1.1.1.2⟩
 
-def aidSum (ids : List Nat) :=
-  (ids.foldl (fun sums id => (sums ++ sums.map (· + (Deck.card id).rank)).filter (· <= 13) |>.eraseDups) [0]).contains 13
+def giftReady (s : Frame) (p : Person) (a : Gift.Plan) :=
+  p.general == a.version && s.owner == s.actor && s.phase == 3 && has s s.actor p a.key &&
+  (s.people.zipIdx.any fun (q,i) =>
+    i != s.actor && q.life == 0 && !s.flags.contains (Gift.paymentFlag a i)) &&
+  if a.payment == "rankSum" then
+    Gift.possible a.goal ((p.hand ++ p.equipment).map (fun i => (Deck.card i).rank))
+  else if a.payment == "single" then !(Gift.attacks p.hand (fun i => tag (Deck.face i))).isEmpty
+  else a.payment == "absentNames"
 
 def actionCards (s : Frame) (p : Person) (a : ActionProgram.Plan) :=
   if a.most == 0 then [] else
@@ -584,15 +590,9 @@ def activate (s : Frame) (p : Person) (name : String) :=
        (name == "msgs-14393-classic/sk-14394" && p.general == "msgs-14393-classic" && s.actor == s.owner && s.phase == 3 && decide (0 < p.hand.length + p.equipment.length) && decide (p.hand.length + p.equipment.length ≤ (s.draw.filter (fun id => (Deck.card id).family == 0)).length)) ||
        (name == "msgs-14393-classic/sk-14395" && p.general == "msgs-14393-classic" && s.actor == s.owner && s.phase == 3 && !p.hand.isEmpty) ||
        (name == "msgs-2475-classic/sk-2476" && p.general == "msgs-2475-classic" && s.actor == s.owner && s.phase == 3) ||
-       (name == "msgs-2762-classic/sk-2772" && p.general == "msgs-2762-classic" &&
-       s.actor == s.owner && (s.people.filter (·.life == 0)).length > 1 && aidSum (p.hand ++ p.equipment)) ||
-       (name == "msgs-3986-classic/sk-3987" && p.general == "msgs-3986-classic" &&
-       s.actor == s.owner && p.hand.any (fun i => tag (Deck.face i) == 1) &&
-       s.people.zipIdx.any (fun (q,t) => t != s.actor && q.life == 0 && !s.flags.contains ("抚蛮/" ++ toString t))) ||
+       (Gift.action name).any (giftReady s p) ||
        (name == "msgs-3670-classic/sk-3676" && p.general == "msgs-3670-classic" &&
        s.actor == s.owner && !s.pilot.spent && s.people.any (fun t => t.life == 0 && t.equipment.length < 5)) ||
-       (name == "msgs-17464-classic/sk-17496" && p.general == "msgs-17464-classic" &&
-        has s s.actor p name && s.actor == s.owner && (s.people.filter (·.life == 0)).length > 1) ||
        (name == "msgs-13237-classic/sk-13244" && p.general == "msgs-13237-classic" &&
        s.actor == s.owner && (s.people.filter (·.life == 0)).length > 1) ||
        ((Field.byGrant name).any fun a => p.general == a.version && s.actor == s.owner && s.phase == 3 &&

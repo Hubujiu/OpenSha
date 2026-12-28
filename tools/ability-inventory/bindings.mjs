@@ -25,6 +25,7 @@ export function installedBindings(program, root, skills, atomicNames) {
   const catalog = value('content/hero-catalog.ts', 'heroCatalog');
   const queries = value('content/skill-queries.ts', 'skillQueries');
   const actions = value('content/skill-actions.ts', 'skillActions');
+  const gifts = value('content/skill-gifts.ts', 'skillGifts');
   const fields = value('content/skill-fields.ts', 'skillFields');
   const offers = value('content/skill-offers.ts', 'skillOffers');
   const sets = value('content/skill-sets.ts', 'skillSets');
@@ -50,6 +51,55 @@ export function installedBindings(program, root, skills, atomicNames) {
     const custom = profile.identity.rulePack ? JSON.parse(profile.identity.rulePack).rules : [];
     for (const skill of hero.skills) for (const [index, id] of skill.dslRuleIds.entries()) {
       if ((skill.dslRuleSchemas?.[index] ?? skill.dslSchema) === 3) {
+        const gift = gifts.find(a => a.id === id);
+        if (gift) {
+          const {key,versionKey,trigger,body,before,payment,reward,target} = gift;
+          if (key !== skill.key || versionKey !== hero.versionKey) throw new Error('Foreign gift program ' + id);
+          const names = new Set(['announce']);
+          const functions = [];
+          if (trigger === 'deal') {
+            for (const [op] of body) names.add(op === 'draw' ? 'dealByCap' : 'limitByCap');
+            functions.push('startingGifts');
+          } else {
+            names.add('ask'); names.add('selectCards');
+            if (trigger === 'close') {
+              for (const op of ['discardHistory','returnDiscard','mayUsePhysical']) names.add(op);
+              functions.push('recordDiscard','returnGifts','returning','resume','uses');
+            } else {
+              names.add('selectTargets'); names.add('giftCards');
+              if (trigger === 'phase') {
+                names.add(before[0] === 'reveal' ? 'revealHand' : 'blindOrGear'); names.add('giveExact');
+                functions.push('requestGift','respond','exchange');
+              } else if (trigger === 'activate') {
+                names.add('usageFlag');
+                functions.push('activeGift','activateGift','action');
+                if (target === 'inspectOther') {
+                  for (const op of ['inspectHand','absentNames','distinctRefill']) names.add(op);
+                  functions.push('inspection','offered');
+                } else {
+                  names.add(payment[0] === 'single' ? 'singleAttack' : 'rankSum');
+                  functions.push('cardsMenu','commitGift');
+                  if (reward[0] === 'trackUse') {
+                    names.add('trackUse'); functions.push('followGifts','expireGifts');
+                  } else names.add('heal');
+                }
+              } else throw new Error('Unknown gift trigger ' + id);
+              functions.push('deliver');
+            }
+            functions.push('runGift');
+          }
+          if ([...names].some(n => !atomicNames.has(n))) throw new Error('Unknown gift operation ' + id);
+          const module = source('engine/atomic/gifts.ts');
+          const dispatchers = [...functions,'announce'].map(name => {
+            const fn = module.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === name && n.body?.statements.length);
+            if (!fn) throw new Error('Missing gift dispatcher ' + name);
+            return {...location(root,fn),function:name};
+          });
+          if (!evidence.has(key)) evidence.set(key, []);
+          evidence.get(key).push({id,point:trigger,operations:[...names].sort(),origin:'content/skill-gifts.ts',
+            dispatcher:dispatchers[0],continuations:dispatchers.slice(1)});
+          continue;
+        }
         const field = fields.find(a => a.id === id);
         if (field) {
           const {key,versionKey,form,listen,handBonus,release,reward,grant} = field;

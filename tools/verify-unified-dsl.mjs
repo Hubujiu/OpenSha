@@ -1,3 +1,5 @@
+import {giftPrograms} from "../engine/skill-dsl/installed.ts";
+import {absentNames,discardRequest,exactGift,giftLimit,giftPhase,hasSum,payRanks,refillCount,useCredit} from "../engine/skill-dsl/gift-book.ts";
 import {fieldPrograms} from "../engine/skill-dsl/installed.ts";
 import {allowedGrant,canSwap,fieldBonus,fieldLimit,fieldQuota,privateStore,readyThreshold} from "../engine/skill-dsl/field-book.ts";
 import {offerPrograms} from "../engine/skill-dsl/installed.ts";
@@ -260,6 +262,26 @@ for(let limit=1;limit<=6;limit++){
   }
 }
 
+const rankSets=[[],[1],[13],[13,13],[2,11],[2,3,7],[5,5,3],[2,2,2,2],[1,2,4,8,13],[13,1,9,12,1,13]];
+for(const ranks of rankSets)for(let n=0;n<=30;n++)
+  add({domain:"giftCost",ranks,n},()=>({any:hasSum(ranks,n),prefixes:payRanks(ranks,n)}));
+const faces=[[],["闪"],["杀"],["火杀","雷杀"],["杀","杀","闪"],["桃","酒","火杀"],["雷杀","桃","闪","雷杀"]];
+for(const names of faces)for(const held of faces)for(const left of [0,1,2,3,4,5,162])
+  add({domain:"giftNames",names,held,left},()=>({eligible:names.filter((_,i)=>absentNames(names,held)[i]),
+    refill:refillCount(names,left)}));
+for(let mask=0;mask<32;mask++){
+  const facts=Array.from({length:5},(_,i)=>!!(mask&(1<<i)));
+  add({domain:"giftCredit",facts},()=>useCredit(...facts));
+}
+for(const version of new Set([...giftPrograms.map(a=>a.versionKey),"unbound"]))
+  for(const phase of ["play","discard","prepare"])for(const hp of [0,1,2,4,8])
+    for(const n of [0,1,2,3,4,7,162])for(const fixed of [0,1,3]){
+      const amount=hp+1;
+      add({domain:"giftRequest",version,phase,hp,amount,n,fixed},()=>({
+        limit:giftLimit(version)?amount:0,discard:discardRequest(version,n),
+        count:exactGift(fixed||"hpOrAvailable",hp,n),phase:giftPhase(phase,version)?.id??null}));
+    }
+
 const fieldStores=fieldPrograms.filter(a=>a.form==="collect");
 const penalties=fieldStores.filter(a=>a.release?.[0]==="otherPlay").map(a=>a.release[4][1]);
 const raises=fieldStores.filter(a=>a.release?.[0]==="prepare").map(a=>a.release[4][1]);
@@ -466,7 +488,7 @@ writeFileSync(auditPath,["import OpenSha","import OpenSha.Unified","import OpenS
   "    | some info => unless info.isTheorem do throwError \"Contract is not a theorem: {name}\"",
   "    | none => throwError \"Missing contract: {name}\"",
   "  for (name, info) in env.constants do",
-  "    if ((`OpenSha.Unified).isPrefixOf name || (`OpenSha.UnifiedLowering).isPrefixOf name || (`OpenSha.UseHistory).isPrefixOf name || (`OpenSha.EventProgram).isPrefixOf name || (`OpenSha.Challenge).isPrefixOf name || (`OpenSha.Intercept).isPrefixOf name || (`OpenSha.Transfer).isPrefixOf name || (`OpenSha.SelectionSet).isPrefixOf name || (`OpenSha.Field).isPrefixOf name || (`OpenSha.Offer).isPrefixOf name || (`OpenSha.Distribution).isPrefixOf name || required.contains name) && info.isTheorem then",
+  "    if ((`OpenSha.Unified).isPrefixOf name || (`OpenSha.UnifiedLowering).isPrefixOf name || (`OpenSha.UseHistory).isPrefixOf name || (`OpenSha.EventProgram).isPrefixOf name || (`OpenSha.Challenge).isPrefixOf name || (`OpenSha.Intercept).isPrefixOf name || (`OpenSha.Transfer).isPrefixOf name || (`OpenSha.SelectionSet).isPrefixOf name || (`OpenSha.Gift).isPrefixOf name || (`OpenSha.Field).isPrefixOf name || (`OpenSha.Offer).isPrefixOf name || (`OpenSha.Distribution).isPrefixOf name || required.contains name) && info.isTheorem then",
   "      let axioms ← collectAxioms name","      for ax in axioms do",
   "        unless #[`propext, `Classical.choice, `Quot.sound].contains ax do",
   "          throwError \"Untrusted axiom {ax} in {name}\"",
@@ -498,6 +520,7 @@ for(let i=0;i<rows.length;i++){
 const report={schemaVersion:1,counts,total:rows.length,routingMoves,contracts,
   claim:"Finite differential observations; not a proof of all TypeScript executions.",
   paths:["engine/health.ts","engine/usage.ts","engine/ledger.ts","engine/match.ts","engine/skill-dsl/compiler.ts","engine/atomic/lower.ts","engine/atomic/actions.ts","engine/atomic/queries.ts","engine/atomic/events.ts",
+    "engine/atomic/gifts.ts","engine/atomic/gift-check.ts","engine/skill-dsl/gift-book.ts",
     "engine/atomic/fields.ts","engine/atomic/field-check.ts","engine/skill-dsl/field-book.ts",
     "engine/atomic/offers.ts","engine/atomic/offer-check.ts","engine/atomic/distribution.ts","engine/skill-dsl/offer-book.ts","engine/atomic/sets.ts","engine/atomic/set-check.ts","engine/skill-dsl/set-book.ts","engine/atomic/history.ts","engine/atomic/transfers.ts","engine/atomic/transfer-check.ts","engine/skill-dsl/transfer-book.ts","engine/atomic/intercepts.ts","engine/skill-dsl/intercept-book.ts","engine/atomic/challenges.ts","engine/atomic/records.ts","engine/ruleset/core.ts","engine/ruleset/permissions.ts","engine/intent.ts"]};
 writeFileSync(resolve(work,"differential.json"),JSON.stringify(report,null,2)+"\n");

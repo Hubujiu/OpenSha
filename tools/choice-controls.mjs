@@ -9,6 +9,8 @@ export const checkOfferChoices=(trace,label,probes)=>checkChoices(trace,label,pr
   /Paid selection, response and settlement authority/,/invalid paid selection, response or settlement/);
 export const checkFieldChoices=(trace,label,probes)=>checkChoices(trace,label,probes,"field",
   /Attached card choice and settlement authority/,/invalid attached card choice or settlement/);
+export const checkGiftChoices=(trace,label,probes)=>checkChoices(trace,label,probes,"giftChoice",
+  /Gift request or exact payment/,/invalid gift history or reward/);
 function checkChoices(trace,label,probes,slot,local,formal){
   for(const [revision,stage] of probes){
     const altered=structuredClone({initial:trace.initial,moves:trace.moves.slice(0,revision+1)});
@@ -27,4 +29,19 @@ function checkChoices(trace,label,probes,slot,local,formal){
     assert.match(r.stderr,formal);
   }
   console.log("Rejected "+probes.length+" in-range "+label+" substitutions in TS and Lean.");
+}
+
+export function checkGiftRecord(trace,label,revision,mutate,rule=/Gift history or draw recipient/){
+  const altered=structuredClone({initial:trace.initial,moves:trace.moves.slice(0,revision+1)});
+  const before=altered.moves[revision-1].next;
+  const {action,next}=altered.moves[revision];
+  assert.doesNotThrow(()=>certify(before,next,action));
+  mutate(next.pilot,before.pilot);
+  assert.throws(()=>certify(before,next,action),rule);
+  const path=".nsh/verify/gift-"+label+"-"+revision+".ndjson";
+  writeFileSync(path,JSON.stringify(altered)+"\n");
+  const r=spawnSync("formal/.lake/build/bin/rules"+(process.platform==="win32"?".exe":""),["prefix",path],{encoding:"utf8"});
+  if(r.error)throw r.error;
+  assert.equal(r.status,1,r.stderr);
+  assert.match(r.stderr,/invalid gift history or reward/);
 }

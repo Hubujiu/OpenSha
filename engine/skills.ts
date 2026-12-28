@@ -1,3 +1,4 @@
+import {activateGift} from "./atomic/gifts.ts";
 import {activateField} from "./atomic/fields.ts";
 import {activateOffer} from "./atomic/offers.ts";
 import {selectSet} from "./atomic/sets.ts";
@@ -9,10 +10,6 @@ import {activateChen} from "./abilities/h4b-chen.ts";
 import {activateSunLiu} from "./abilities/h4c-sun-liu.ts";
 import {xiaDamage} from "./abilities/xia-closing-pilot.ts";
 import {h4b2Menu,h4b2Damage} from "./abilities/kuai.ts";
-import {aidMenu,aidKey} from "./abilities/mi-gift.ts";
-import {giftMenu,fumanKey} from "./abilities/ma-gift.ts";
-import {guoMenu} from "./abilities/guo-pilot.ts";
-import {bique} from "./abilities/guo-binding.ts";
 import {musterSkill} from "./abilities/pilot-contract.ts";
 import {mouCaoAfter} from "./abilities/h4b-mou-cao.ts";
 import {startChun} from "./abilities/h4b-chun.ts";
@@ -121,11 +118,9 @@ export function selectSkill(g: Game, e: Extract<Effect, { kind: "selectSkill" }>
   if(h4b2Menu(g,actor,name))return;
   if(challengeMenu(g,actor,name))return;
   const p = g.players[actor];
-  if(name===aidKey)return aidMenu(g,e);
-  if(name===fumanKey)return giftMenu(g,e);
+  if(activateGift(g,actor,name))return;
   if(name===chunSkill.key)return startChun(g,actor);
   if(name===musterSkill.key)return musterMenu(g,actor);
-  if(name===bique)return guoMenu(g,actor);
   if(name===rongKey)return rongMenu(g,actor);
   if(recruitRule(g,{kind:"lordAttack",actor,target:actor})?.key===name){
     const choices: Option[] = lordTargets(g,p).map(target => {

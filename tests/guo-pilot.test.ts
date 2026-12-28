@@ -1,6 +1,6 @@
 import {expect,test} from "nsh/test";
 import {encode,legalActions,perspective,submit,trySubmit} from "../engine/index.ts";
-import {bique,guo} from "../engine/abilities/guo-binding.ts";
+import {bique,guo} from "./gift-fixtures.ts";
 import {load} from "../ui/session.ts";
 import {publicVoiceEvents} from "../ui/hero-voice.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
@@ -23,7 +23,7 @@ test("[sk-17496] qualified activation, cancel before view, save in private gift"
   expect(trySubmit(gift,{type:"choose",actor:0,at:8,index:999}).accepted).toBe(false);
   expect(encode(gift)).toBe(before);
   const restored=load(before);
-  expect(restored.state.guo).toEqual(gift.state.guo);
+  expect(restored.state).toEqual(gift.state);
   const stop=submit(restored,legalActions(restored.state).at(-1)!);
   expect(stop.state.players[0].hand).toEqual(m.state.players[0].hand);
   expect(legalActions(stop.state).some(x=>x.type==="activate" && x.name===bique)).toBe(false);
@@ -32,7 +32,10 @@ test("[sk-17496] qualified activation, cancel before view, save in private gift"
 });
 test("[sk-17498] returned card use belongs only to current seat and survives save",()=>{
   const m=guoAt(1,26),g=m.state;
-  expect(g.guo?.use).toMatchObject({actor:1,card:121});
+  expect(g.prompt?.kind).toBe("pick");
+  if(g.prompt?.kind!=="pick")throw Error("Missing returned-card menu");
+  expect(g.prompt.options.length>0).toBe(true);
+  for(const o of g.prompt.options)expect(o.steps[0]).toMatchObject({kind:"donate",stage:"use",actor:1,card:121});
   expect(perspective(g,0).prompt).toMatchObject({kind:"pick",title:"选择中",options:[]});
   const a=guoDecision(g),encoded=encode(m);
   expect(trySubmit(m,{...a,actor:0}).accepted).toBe(false);
@@ -40,6 +43,7 @@ test("[sk-17498] returned card use belongs only to current seat and survives sav
   expect(encode(submit(load(encoded),a))).toBe(encode(guoAt(1,27)));
   const skip=submit(m,legalActions(g).at(-1)!);
   expect(skip.state.players[1].hand.includes(121)).toBe(true);
-  expect(skip.state.guo?.use).toBe(undefined);
+  expect(skip.state.prompt?.kind==="pick"&&skip.state.prompt.options.some(o=>o.steps.some(
+    e=>e.kind==="donate"&&e.stage==="use"&&e.card===121))).toBe(false);
   expect(publicVoiceEvents("guo",perspective(g,3).events).some(e=>e.address?.branchId==="return")).toBe(true);
 });

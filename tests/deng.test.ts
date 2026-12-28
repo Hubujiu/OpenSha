@@ -1,7 +1,7 @@
 import {test,expect} from "nsh/test";
 import {encode,legalActions,perspective,restore,submit,trySubmit} from "../engine/index.ts";
 import {certify,command,project} from "../engine/kernel.ts";
-import {deng} from "../engine/abilities/deng.ts";
+import {deng} from "./gift-fixtures.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
 import {at07} from "./h207.ts";
 function offered(){

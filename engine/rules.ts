@@ -1,3 +1,5 @@
+import {giftLimit} from "./skill-dsl/gift-book.ts";
+import {activeGift} from "./atomic/gifts.ts";
 import {fieldLimit,fieldBonus} from "./skill-dsl/field-book.ts";
 import {activeField} from "./atomic/fields.ts";
 import {activeOffers} from "./atomic/offers.ts";
@@ -15,12 +17,9 @@ import {distanceReduction,nearbyTargets,closingActions} from "./atomic/history.t
 import {zhenExempt} from "./abilities/h4b-zhen.ts";
 import {canChun,freeTrick} from "./abilities/h4b-chun.ts";
 import {chunSkill} from "./abilities/h4b-chun-binding.ts";
-import {canAid,aidKey} from "./abilities/mi-gift.ts";
-import {canGive,fumanKey} from "./abilities/ma-gift.ts";
 import {yizanForms} from "./abilities/h108c.ts";
 import {liegongBlocked} from "./abilities/msgs-3525.ts";
 import {huang} from "./abilities/h207-binding.ts";
-import {guo,bique} from "./abilities/guo-binding.ts";
 import {canMuster} from "./abilities/pilot-windows.ts";
 import {musterSkill} from "./abilities/pilot-contract.ts";
 import {jileiBlocked} from "./abilities/msgs-4084.ts";
@@ -48,7 +47,7 @@ import type { Action, Game, Player, Prompt, Request } from "./model.ts";
 export const handLimit = (p: Pick<Player, "hp">) => rule("handLimit", p.hp);
 export function turnLimit(g:Game,p:Player) {
   const base=g.scenario.training ? extendedLimit(g,p) : handLimit(p) +
-    (p.general?.versionKey==="msgs-2762-classic"?p.maxHp:fieldLimit(p.general?.versionKey,p.fields?.length??0)) +
+    (giftLimit(p.general?.versionKey)?p.maxHp:fieldLimit(p.general?.versionKey,p.fields?.length??0)) +
     (p.general?.versionKey==="msgs-14393-classic"&&p.seat===g.turn.seat?g.turn.flags.filter(f=>f==="guansha/14393").length:0);
   const book=g.rules.rules;
   return listens(book,"@handLimit") ? statQuery(book,snapshot(g),"@handLimit",p.seat,base) : base;
@@ -402,13 +401,11 @@ function activeSkills(g: Game, p: Player) {
   if(canChen(g,p))out.push("msgs-3338-classic/sk-3339");
   const field=activeField(g,p);if(field)out.push(field);
   if(p.general?.versionKey)out.push(...h4b2Active(g,p));
-  if(canAid(g,p))out.push(aidKey);
-  if(canGive(g,p))out.push(fumanKey);
+  const gift=activeGift(g,p);if(gift)out.push(gift);
   if(p.general?.versionKey)out.push(...challengeActions(g,p));
   if(canChun(g,p))out.push(chunSkill.key);
   out.push(...louActive(g,p));
   if(canMuster(g,p))out.push(musterSkill.key);
-  if(g.scenario.identity && p.general?.versionKey===guo && ready(bique) && others.length)out.push(bique);
   if(rongReady(g,p))out.push(rongKey);
   out.push(...availableActions(g,p,"early"));
   if (g.scenario.training && ready("机捷") && g.drawPile.length+g.discardPile.length)out.push("机捷");

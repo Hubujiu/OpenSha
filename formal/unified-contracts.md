@@ -283,3 +283,20 @@ awakening. Eighteen substitutions of another in-range command exercise both
 the runtime and the independent checker. The finite differential covers 2,100
 budget cases, 1,120 thresholds and grants, and 4,500 exchange cases. The host
 remains responsible for scheduling the original evasion and damage notifications.
+
+## Physical gifts and compulsory returns
+
+`GiftSpec.lean` relates the finite set of reachable sums to physical
+sublists. Each displayed card must extend the selected prefix to an exact
+payment. Other contracts cover initial draws, allowance, private targets,
+eligible faces, the distinct refill bound, discard ownership and physical
+use. `GiftReplay.lean` reconstructs request menus and partial payments. A
+hidden hand contributes one opaque choice. Equipment is public. A loaded
+treasure releases its cargo first. A tracked card leaves the ledger on its
+first departure or at the end of the recipient's next turn, including turns
+crossed without an intervening decision. A draw requires a qualifying use
+and an exact physical receipt to the owner. Replay checks membership of a
+randomly obtained hand card. It does not prove uniform sampling.
+Ten legal in-range substitutions and thirteen corrupted records exercise
+the host and independent replay. Finite comparison includes 310 rank costs,
+343 face comparisons, 32 reward conditions and 1,575 request cases.

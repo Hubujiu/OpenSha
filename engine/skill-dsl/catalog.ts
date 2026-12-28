@@ -1,3 +1,6 @@
+import {skillGifts} from "../../content/skill-gifts.ts";
+import {compileGifts,giftOperations} from "./gifts.ts";
+import type {GiftProgram} from "./gifts.ts";
 import {skillFields} from "../../content/skill-fields.ts";
 import {compileFields,fieldOperations} from "./fields.ts";
 import type {FieldProgram} from "./fields.ts";
@@ -32,7 +35,7 @@ import {skillActions} from "../../content/skill-actions.ts";
 import {skillEvents} from "../../content/skill-events.ts";
 import {builtinSkillLibrary} from "../../content/skill-library.ts";
 import {wuSkillLibrary} from "../../content/wu-skill-library.ts";
-import {fieldPrograms,offerPrograms,setPrograms,transferPrograms,interceptPrograms,challengePrograms,actionPrograms,compiledQueries,eventPrograms,historyPrograms} from "./installed.ts";
+import {giftPrograms,fieldPrograms,offerPrograms,setPrograms,transferPrograms,interceptPrograms,challengePrograms,actionPrograms,compiledQueries,eventPrograms,historyPrograms} from "./installed.ts";
 import {compileQueries} from "./queries.ts";
 import {compileActions} from "./actions.ts";
 import type {ActionProgram,Instruction} from "./actions.ts";
@@ -41,10 +44,10 @@ import type {CompiledEvent} from "./events.ts";
 import {compileSkillLibrary} from "./library.ts";
 import {freezeData,invalid,list,object,plainData,text} from "./data.ts";
 
-type SourceProgram=Readonly<{kind:"rule"|"library"|"query"|"action"|"event"|"history"|"challenge"|"intercept"|"transfer"|"set"|"offer"|"field";data:unknown}>;
+type SourceProgram=Readonly<{kind:"rule"|"library"|"query"|"action"|"event"|"history"|"challenge"|"intercept"|"transfer"|"set"|"offer"|"field"|"gift";data:unknown}>;
 type SourceSkill=Readonly<{key:string;source:SkillBinding["source"];programs:readonly SourceProgram[]}>;
 type SourceHero=Readonly<{versionKey:string;profile:General;skills:readonly SourceSkill[]}>;
-type Executable=Rule|FieldProgram|Offer|SetProgram|TransferPlan|Intercept|ChallengeProgram|HistoryProgram|ActionProgram|CompiledEvent|typeof compiledQueries[number];
+type Executable=Rule|GiftProgram|FieldProgram|Offer|SetProgram|TransferPlan|Intercept|ChallengeProgram|HistoryProgram|ActionProgram|CompiledEvent|typeof compiledQueries[number];
 type CheckedProgram=Readonly<{kind:SourceProgram["kind"];executable:Executable;capabilities:readonly string[]}>;
 type CheckedHero=Readonly<{versionKey:string;profile:General;skills:readonly Readonly<{
   key:string;programs:readonly CheckedProgram[];
@@ -57,6 +60,7 @@ const receipts=new WeakSet<CatalogAdmission>();
 const rawPrograms=new Map<number,SourceProgram>();
 const installed=new Map<number,Executable>();
 for(const [kind,source,book] of [
+  ["gift",skillGifts,giftPrograms],
   ["field",skillFields,fieldPrograms],
   ["offer",skillOffers,offerPrograms],
   ["set",skillSets,setPrograms],
@@ -145,12 +149,13 @@ function recompile(program:SourceProgram,owner:SourceHero,key:string):CheckedPro
       return {kind,executable,capabilities:ruleCapabilities(executable)};
     });
   }
-  const executable=kind==="field"?compileFields([data])[0]:kind==="offer"?compileOffers([data])[0]:kind==="set"?compileSets([data])[0]:kind==="transfer"?compileTransfers([data])[0]:kind==="intercept"?compileIntercepts([data])[0]:kind==="challenge"?compileChallenges([data])[0]:kind==="query"?compileQueries([data])[0]:
+  const executable=kind==="gift"?compileGifts([data])[0]:kind==="field"?compileFields([data])[0]:kind==="offer"?compileOffers([data])[0]:kind==="set"?compileSets([data])[0]:kind==="transfer"?compileTransfers([data])[0]:kind==="intercept"?compileIntercepts([data])[0]:kind==="challenge"?compileChallenges([data])[0]:kind==="query"?compileQueries([data])[0]:
     kind==="action"?compileActions([data])[0]:kind==="history"?compileHistory([data])[0]:compileEvents([data])[0];
   if(executable.versionKey!==owner.versionKey||executable.key!==key||
       "order" in executable&&executable.order==="equipment"||
       !same(executable,installed.get(executable.id)))invalid("uninstalled program");
-  const ids="form" in executable&&(executable.form==="collect"||executable.form==="threshold")?capabilities(fieldOperations(executable)):
+  const ids="cue" in executable&&"trigger" in executable?capabilities(giftOperations(executable)):
+    "form" in executable&&(executable.form==="collect"||executable.form==="threshold")?capabilities(fieldOperations(executable)):
     "response" in executable&&"when" in executable?capabilities(offerOperations(executable)):"form" in executable?capabilities(setOperations(executable)):"trigger" in executable?capabilities(transferOperations(executable)):"scope" in executable&&"timing" in executable?capabilities(interceptOperations(executable)):"prices" in executable?capabilities(challengeOperations(executable)):"listen" in executable?capabilities(historyOperations(executable)):"blocks" in executable?capabilities([
     ...executable.blocks.flatMap(block=>block.flatMap(op=>op[0]==="recordChoice"?recordOperations(op):op[0]==="giveUpTo"?["giveUpTo","giftCards","announce"]:
       [op[0]==="pay"?"payCards":op[0]])),...executable.repeat?["nextPoint"]:[]]):

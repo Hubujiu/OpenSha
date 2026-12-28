@@ -24,12 +24,12 @@ test("3986 抚蛮 · private Slash then distinct recipient, silent cancellation"
   const key="msgs-3986-classic";
   const t=offer(key,5),u=submit(t,legalActions(t.state)[0]);
   const v=submit(u,legalActions(u.state)[0]);
-  const gift=v.state.h109c!.gifts[0];
+  const gift=v.state.giftMarks![0];
   expect(gift.target).toBe(1);
   expect(v.state.players[1].hand.includes(gift.id)).toBe(true);
   expect(v.state.players[0].hand.includes(gift.id)).toBe(false);
   expect(v.state.turn.flags.includes("抚蛮/1")).toBe(true);
-  expect(u.state.h109c).toBe(undefined);
+  expect(u.state.giftMarks).toBe(undefined);
 });
 
 test("2762 巨贾 · lord cap 4, 资援 private sum 13 and heal only injured recipient",()=>{

@@ -10,7 +10,7 @@ import {recruitment,materialFacts,prohibits,querySkills,unboundedRange} from "./
 import {challengePrograms,historyPrograms} from "./skill-dsl/installed.ts";
 import {meetsThreshold} from "./atomic/history.ts";
 import {huang} from "./abilities/h207-binding.ts";
-import {guo,bique} from "./abilities/guo-binding.ts";
+import {giftFlag,giftKey,hasSum} from "./skill-dsl/gift-book.ts";
 import {commandHero,musterSkill} from "./abilities/pilot-contract.ts";
 import {rongKey,zhangNi} from "./abilities/rong-binding.ts";
 import { aliasOf,permission,hasPolicy,decide,inRange,rangeModified,cardAllowance } from "./ruleset/permissions.ts";
@@ -260,13 +260,14 @@ function activate(s: Frame, p: Person, name: string) {
   if(name==="msgs-14393-classic/sk-14394")return p.general==="msgs-14393-classic" && s.actor===s.owner && s.phase===3 && p.hand.length+p.equipment.length>0 && s.draw.filter(i=>catalog[i][1]===0).length>=p.hand.length+p.equipment.length;
   if(name==="msgs-14393-classic/sk-14395")return p.general==="msgs-14393-classic" && s.actor===s.owner && s.phase===3 && p.hand.length>0;
   if(name==="msgs-2475-classic/sk-2476")return p.general==="msgs-2475-classic" && s.actor===s.owner && s.phase===3;
-  if(name==="msgs-2762-classic/sk-2772"){
-    const sums=[...p.hand,...p.equipment].reduce((mask,i)=>mask|(mask<<catalog[i][3]),1);
-    return p.general==="msgs-2762-classic" && s.actor===s.owner && !!(sums & 8192) &&
-      s.people.some((t,i)=>i!==s.actor && t.life===0);
+  const gift=giftKey(name);
+  if(gift){
+    if(p.general!==gift.versionKey||s.actor!==s.owner||s.phase!==3||!has(s,p,name)||
+       !s.people.some((t,i)=>i!==s.actor&&t.life===0&&!s.flags.includes(giftFlag(gift,i))))return false;
+    if(gift.payment[0]==="rankSum")return hasSum([...p.hand,...p.equipment].map(id=>catalog[id][3]),gift.payment[2]);
+    if(gift.payment[0]==="single")return p.hand.some(i=>catalog[i][6]===1);
+    return true;
   }
-  if(name==="msgs-3986-classic/sk-3987")return p.general==="msgs-3986-classic" && s.actor===s.owner &&
-    p.hand.some(i=>catalog[i][6]===1) && s.people.some((t,i)=>t.life===0 && i!==s.actor && !s.flags.includes("抚蛮/"+i));
   if(name==="msgs-3101-classic/sk-3103")return p.general==="msgs-3101-classic" && s.actor===s.owner && s.phase===3;
   if(name===musterSkill.key)return p.general===commandHero && !s.pilot.spent && s.actor===s.owner &&
     s.people.some(t=>t.life===0 && t.equipment.length<5);
@@ -277,7 +278,6 @@ function activate(s: Frame, p: Person, name: string) {
   if(group)return setAllowed(s,group);
   const offer=offerFor(name);
   if(offer)return offerAllowed(s,offer);
-  if(name===bique)return has(s,p,name) && p.general===guo && s.actor===s.owner && s.people.some(t=>t!==p && t.life===0);
   if(name===rongKey)return p.general===zhangNi && s.actor===s.owner && s.people.some(t=>t!==p && t.life===0);
   if (name.startsWith("rule#")) return s.book.some(r=>activeName(r.id) === name && canInvoke(r,s.actor,rulesView(s),s.flags));
   const program=actionProgram(name);

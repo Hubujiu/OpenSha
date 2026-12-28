@@ -1,3 +1,4 @@
+import OpenSha.GiftBook
 import OpenSha.FieldBook
 import OpenSha.OfferBook
 import OpenSha.SetBook
@@ -103,6 +104,31 @@ def rejected : Json := Json.mkObj [("accepted", toJson false)]
 def process (json : Json) : Except String Json := do
   let domain ← json.getObjValAs? String "domain"
   match domain with
+  | "giftCost" =>
+    let ranks ← json.getObjValAs? (List Nat) "ranks"
+    let n ← json.getObjValAs? Nat "n"
+    return accepted (Json.mkObj [("any",toJson (Gift.possible n ranks)),
+      ("prefixes",toJson (ranks.map fun r => Gift.usable n r (ranks.erase r)))])
+  | "giftNames" =>
+    let names ← json.getObjValAs? (List String) "names"
+    let held ← json.getObjValAs? (List String) "held"
+    let left ← json.getObjValAs? Nat "left"
+    return accepted (Json.mkObj [("eligible",toJson (Gift.eligible names held)),
+      ("refill",toJson (Gift.refill names left))])
+  | "giftCredit" =>
+    let [d,t,p,r,h] ← json.getObjValAs? (List Bool) "facts" | return rejected
+    return accepted (toJson (Gift.credit d t p r h))
+  | "giftRequest" =>
+    let version ← json.getObjValAs? String "version"
+    let phase ← json.getObjValAs? String "phase"
+    let hp ← json.getObjValAs? Nat "hp"
+    let n ← json.getObjValAs? Nat "n"
+    let amount ← json.getObjValAs? Nat "amount"
+    let fixed ← json.getObjValAs? Nat "fixed"
+    return accepted (Json.mkObj [("limit",toJson (Gift.bonus version amount)),
+      ("discard",toJson (Gift.discardRequest version n)),
+      ("count",toJson (Gift.count fixed hp n)),
+      ("phase",toJson ((Gift.byPhase version phase).map Gift.Plan.id))])
   | "fieldBudget" =>
     let v ← json.getObjValAs? String "version"
     let flags ← json.getObjValAs? (List String) "flags"

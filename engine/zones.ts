@@ -2,7 +2,7 @@ import {recordLoss} from "./atomic/records.ts";
 import {eventChen} from "./abilities/h4b-chen.ts";
 import {eventHan} from "./abilities/h4b-han.ts";
 import {distanceCue} from "./atomic/intercepts.ts";
-import {recordGuoDiscard} from "./abilities/msgs-17464.ts";
+import {recordDiscard} from "./atomic/gifts.ts";
 import { has,suppressedArmor } from "./abilities/loadout.ts";
 import type { CardId, Slot } from "./cards.ts";
 import type { EventData, Game, Option, Player, Trace, Use } from "./model.ts";
@@ -34,7 +34,7 @@ export function randomIndex(g: Game, length: number) {
 }
 
 export function emit(g: Game, data: EventData) {
-  if(g.guo && data.type==="discard")recordGuoDiscard(g,g.guo,data.actor,data.card);
+  if(data.type==="discard")recordDiscard(g,data.actor,data.card);
   if(g.scenario.training && data.type==="discard" && data.actor===g.turn.seat)g.turn.threw=true;
   // A concealed skill cannot become a public voice address later on reveal.
   if(data.type==="skill" && data.origin && g.players[data.actor]?.concealed){

@@ -288,9 +288,8 @@ export type Effect =
   | import("./abilities/li-cheng.ts").LCStep
   | import("./abilities/xi-yang.ts").XYStep
   | import("./abilities/msgs-2828.ts").BingEffect
-  | import("./abilities/deng.ts").DengEffect
+  | import("./atomic/gifts.ts").GiftStep
   | import("./abilities/du-zhong.ts").DZStep
-  | import("./abilities/guo-pilot.ts").GuoStep
   | import("./atomic/sets.ts").SetStep
   | import("./abilities/cai-pilot.ts").CaiStep
   | import("./abilities/rong.ts").RongChoice
@@ -383,12 +382,12 @@ export interface Game {
   xia?:XiaState;
   lou14393?:readonly number[];
   mao?:import("./abilities/msgs-2828.ts").MaoState;
-  h109c?:import("./abilities/ma-gift.ts").Mark;
+  giftRewards?:{id:number;owner:number;start:number;stop:number}[];
+  giftMarks?:import("./atomic/gifts.ts").GiftMark[];
   h108c?:import("./abilities/h108c.ts").State;
-  h108b?:import("./abilities/h108b.ts").State;
   h207?:import("./abilities/h207.ts").Window;
   raid?:import("./abilities/raid-window.ts").RaidState;
-  guo?:import("./abilities/msgs-17464.ts").GuoState;
+  returnHistory?:{turn:number;cards:number[]};
   useRecord?:import("./atomic/transfers.ts").UseRecord;
   commandHero?:import("./abilities/msgs-3670.ts").Command;
   duReward?:{owner:number;holder:number;cards:readonly number[]};

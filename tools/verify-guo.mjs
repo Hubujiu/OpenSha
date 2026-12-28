@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import {newMatch,encode,submit,restore,checkState} from "../engine/index.ts";
 import {command,project} from "../engine/kernel.ts";
 import {guoMode,guoDecision} from "../tests/guo-pilot.ts";
-import {guo} from "../engine/abilities/guo-binding.ts";
+import {guo} from "../tests/gift-fixtures.ts";
 process.chdir(fileURLToPath(new URL("../",import.meta.url)));
 
 mkdirSync(".nsh/verify",{recursive:true});

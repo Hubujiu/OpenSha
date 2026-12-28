@@ -1,5 +1,5 @@
 import type {Game,Player} from "../engine/model.ts";
-import {guoEnd} from "../engine/abilities/guo-pilot.ts";
+import {returnGifts} from "../engine/atomic/gifts.ts";
 import {endChoices} from "../engine/atomic/records.ts";
 import {offerExchange} from "../engine/atomic/sets.ts";
 import {caiStep} from "../engine/abilities/cai-pilot.ts";
@@ -14,7 +14,7 @@ export const phaseHooks:Record<"opening"|"closing",readonly Handler[]>={
     xiaOffer
   ],
   closing:[
-    guoEnd,
+    returnGifts,
     xiaRecover,
     (g,p)=>pilotPhase(g,p,"end"),
     endChoices,

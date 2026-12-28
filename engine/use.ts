@@ -4,7 +4,7 @@ import {fieldAfterUse,observeCard} from "./atomic/fields.ts";
 import {used14393} from "./abilities/msgs-14393.ts";
 import {h4b2Target} from "./abilities/kuai.ts";
 import {markMao} from "./abilities/msgs-2828.ts";
-import {fumanUse} from "./abilities/ma-gift.ts";
+import {followGifts} from "./atomic/gifts.ts";
 import {editCommitted,publishCommitted,observeUse,ignoresArmor} from "./atomic/history.ts";
 import {captureRaid} from "./abilities/raid-window.ts";
 import {ambushLC} from "./abilities/li-cheng.ts";
@@ -161,7 +161,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   observeCard(g);
   used14393(g,u);
   observeUse(g,actor);
-  if(g.h109c)fumanUse(g);
+  if(g.giftMarks?.length)followGifts(g);
   ambushLC(g);
   publishCommitted(g,actor,changed);
   recordCai(g,actor);

@@ -1,3 +1,4 @@
+import {runGift} from "./atomic/gifts.ts";
 import {runOffer} from "./atomic/offers.ts";
 import {runSet} from "./atomic/sets.ts";
 import {offerImpact,runImpact,runGate} from "./atomic/intercepts.ts";
@@ -22,11 +23,9 @@ import {chunStep} from "./abilities/h4b-chun.ts";
 import {xiaStep as mouXiaStep} from "./abilities/h4b-xia.ts";
 import {offerMao} from "./abilities/msgs-2828.ts";
 import {sunAnswer} from "./abilities/h108a.ts";
-import {dengStep} from "./abilities/deng.ts";
 import {onTiming,resolveH207} from "./abilities/h207.ts";
 import {raidStep} from "./abilities/raid-window.ts";
 import {scheduleRaid} from "./use.ts";
-import {resolveGuo} from "./abilities/guo-pilot.ts";
 import {xyStep,xyResult,xyTrick} from "./abilities/xi-yang.ts";
 import {lcStep} from "./abilities/li-cheng.ts";
 import {dzStep,dzBefore} from "./abilities/du-zhong.ts";
@@ -156,7 +155,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "sun":sunAnswer(g,e.choice);break;
     case "lc": lcStep(g,e); break;
     case "bingqing": offerMao(g,e); break;
-    case "deng": dengStep(g,e); break;
+    case "donate": runGift(g,e); break;
     case "dz": dzStep(g,e); break;
     case "time":
       if(e.point===useTimings[5])xyTrick(g,e.use);
@@ -228,7 +227,6 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "giftOffer": case "replyAllocation": case "finishCapture": case "chooseAllocation":
       runTransfer(g,e);break;
     case "pilot": pilotStep(g,e); break;
-    case "guo": resolveGuo(g,e); break;
     case "setStep": case "drawExchange": runSet(g,e); break;
     case "cai": caiStep(g,e); break;
     case "offer": runOffer(g,e); break;

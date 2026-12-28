@@ -1,14 +1,14 @@
-import {exactSeat} from "./h108.ts";
+import {exactSeat} from "../engine/abilities/h108.ts";
 // Private version-bound host hooks. No registration by display name.
-import type {Game,Player} from "../model.ts";
-import {isBlack} from "../cards.ts";
-import {attached,deck,discard,move,processCard,receive,table} from "../movement.ts";
-import {detach,draw,emit,randomIndex,remove,settle,takeTop} from "../zones.ts";
-import {canTake,canGift} from "../ruleset/permissions.ts";
-import {commit} from "../use.ts";
-import {lose} from "../damage.ts";
-import {owned} from "./jobs.ts";
-import {muted} from "./loadout.ts";
+import type {Game,Player} from "../engine/model.ts";
+import {isBlack} from "../engine/cards.ts";
+import {attached,deck,discard,move,processCard,receive,table} from "../engine/movement.ts";
+import {detach,draw,emit,randomIndex,remove,settle,takeTop} from "../engine/zones.ts";
+import {canTake,canGift} from "../engine/ruleset/permissions.ts";
+import {commit} from "../engine/use.ts";
+import {lose} from "../engine/damage.ts";
+import {owned} from "../engine/abilities/jobs.ts";
+import {muted} from "../engine/abilities/loadout.ts";
 
 export const bHeroes=[
   {versionKey:"msgs-2797-classic",revision:37907,hp:3,skillIds:["sk-2833","sk-2834"]},

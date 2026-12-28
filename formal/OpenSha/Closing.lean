@@ -36,8 +36,7 @@ def donors (s : Frame) := (List.range s.people.length).filter fun i =>
   i != s.owner && (s.people[i]?.map (fun p => p.life == 0 && !(p.hand ++ p.equipment).isEmpty)).getD false
 
 def ready (s : Frame) :=
-  (s.people[s.owner]?.map fun p => p.general == "msgs-2797-classic" &&
-    p.hand.length >= 2 && p.hp > 0).getD false && !(donors s).isEmpty
+  (s.people[s.owner]?.map fun p => Gift.discardRequest p.general p.hand.length && p.hp > 0).getD false && !(donors s).isEmpty
 
 def stage (s : Frame) := s.prompt == 2 && !s.keji && s.phase == 4 &&
   (s.pilot.tag == "dengOffer" || s.pilot.tag == "dengGive")

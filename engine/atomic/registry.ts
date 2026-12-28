@@ -11,6 +11,8 @@ export type EventCapability = "recordChoice"|"sampleOwned"|"useEquipment"|"shiel
   "ifHandBelow"|"turnOver"|"giveUpTo"|"choose"|"claim"|"take"|"arrangeTop"|"judge"|"turnBonus"|
   "distribute"|"nextPoint"|"again"|"resolveStrike"|"resumeUse";
 
+export type GiftCapability="rankSum"|"dealByCap"|"limitByCap"|"singleAttack"|"trackUse"|"blindOrGear"|"giveExact"|"revealHand"|"absentNames"|"distinctRefill"|"discardHistory"|"mayUsePhysical"|"returnDiscard";
+
 export type FieldCapability="afterEvade"|"deposit"|"releaseField"|"subtractAttack"|"drawPer"|"extraAttackPer"|"upToPoints"|"fieldLimit"|"fieldThreshold"|"grantAction"|"ifMoreHand"|"targetsOther"|"discardBoard"|"swapEqual";
 
 export type OfferCapability="canDuel"|"forceOwned"|"replyAttack"|"equipmentReply"|"noReply"|"otherFamily"|"usageFlag"|"discardViewed"|"distanceOne"|"hasDodge"|"inspectHand"|"postPriceHigher"|"virtualUse"|"turnTarget";
@@ -28,7 +30,7 @@ export type HistoryCapability = "countUse"|"onCount"|"atClose"|"denyResponse"|"a
 
 export type Capability = Readonly<{
   id:string;
-  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability|TransferCapability|SetCapability|OfferCapability|FieldCapability;
+  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability|TransferCapability|SetCapability|OfferCapability|FieldCapability|GiftCapability;
   reads:readonly string[];
   writes:readonly string[];
   suspends:boolean;
@@ -37,6 +39,32 @@ export type Capability = Readonly<{
 }>;
 
 const definitions:Capability[]=[
+  {id:"choice.rankSum",operation:"rankSum",reads:["cards","ranks","reserved"],writes:["choice"],suspends:true,
+    contracts:["OpenSha.Gift.prefix_possible"],boundary:"Require a subset of the unreserved cards reaching the exact remaining sum."},
+  {id:"deal.dealByCap",operation:"dealByCap",reads:["maxHp","loadout"],writes:["deck","hand","transfers"],suspends:true,
+    contracts:["OpenSha.Gift.opening_cap"],boundary:"Draw at the initial deal using the actual role-adjusted maximum."},
+  {id:"limit.limitByCap",operation:"limitByCap",reads:["maxHp","loadout"],writes:[],suspends:false,
+    contracts:["OpenSha.Gift.hand_cap"],boundary:"Contribute the current maximum, independent of current health."},
+  {id:"choice.singleAttack",operation:"singleAttack",reads:["hand","family","permissions"],writes:["choice"],suspends:true,
+    contracts:["OpenSha.Gift.attack_cost"],boundary:"Require one physical attack, including either elemental variant."},
+  {id:"history.trackUse",operation:"trackUse",reads:["play","card","turn","transfers"],writes:["tracker","hand","deck"],suspends:true,
+    contracts:["OpenSha.Gift.reward_scope","OpenSha.Gift.forget_departure"],boundary:"Reward only a printed use by the original recipient on departure from hand."},
+  {id:"choice.blindOrGear",operation:"blindOrGear",reads:["seats","equipment","hand","permissions"],writes:["choice","transfers","random"],suspends:true,
+    contracts:["OpenSha.Gift.hidden_index"],boundary:"Select by public equipment identity or a single blind hand option."},
+  {id:"cost.giveExact",operation:"giveExact",reads:["hp","owned","permissions"],writes:["choice","hand","transfers"],suspends:true,
+    contracts:["OpenSha.Gift.gift_available"],boundary:"Require distinct owned materials, capped at the available legal pool."},
+  {id:"visibility.revealHand",operation:"revealHand",reads:["hand"],writes:["events"],suspends:false,
+    contracts:["OpenSha.Gift.reveal_all"],boundary:"Publish exactly the hand of the registered owner before asking the other seat."},
+  {id:"filter.absentNames",operation:"absentNames",reads:["hand","recipient","names"],writes:[],suspends:false,
+    contracts:["OpenSha.Gift.absent_filter"],boundary:"Compare the complete batch against original card names and group elemental attacks."},
+  {id:"cards.distinctRefill",operation:"distinctRefill",reads:["names","hand"],writes:["choice","deck","transfers"],suspends:true,
+    contracts:["OpenSha.Gift.refill_bounded"],boundary:"Refill up to the number of different donated names, floored at zero."},
+  {id:"history.discardHistory",operation:"discardHistory",reads:["actor","discard","cause"],writes:["history"],suspends:false,
+    contracts:["OpenSha.Gift.discard_owner"],boundary:"Only a discard by the active seat is remembered for its current turn."},
+  {id:"use.mayUsePhysical",operation:"mayUsePhysical",reads:["history","hand","permissions"],writes:["choice","stack","transfers"],suspends:true,
+    contracts:["OpenSha.Gift.same_physical"],boundary:"Offer only the restored instance, with normal target and range gates."},
+  {id:"cards.returnDiscard",operation:"returnDiscard",reads:["discard","turn","history"],writes:["hand","discard","transfers"],suspends:true,
+    contracts:["OpenSha.Gift.return_member"],boundary:"Return one card in both the discard pile and the current turn log."},
   {id:"trigger.afterEvade",operation:"afterEvade",reads:["dodge","owner","turn","sequence","flags"],writes:["choice","flags"],suspends:true,
     contracts:["OpenSha.Field.evade_guard"],boundary:"Accept a single physical or trusted virtual evasion for its owner or the active seat."},
   {id:"cards.deposit",operation:"deposit",reads:["origin","cards"],writes:["table","fields","transfers"],suspends:false,

@@ -1,3 +1,4 @@
+import OpenSha.GiftReplay
 import OpenSha.FieldReplay
 import OpenSha.OfferReplay
 import OpenSha.HistoryBook

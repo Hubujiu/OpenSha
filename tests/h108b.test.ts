@@ -9,7 +9,7 @@ import {emit} from "../engine/zones.ts";
 import {commit} from "../engine/use.ts";
 import {perspective} from "../engine/view.ts";
 import {answerB,bHeroes,bindB,breakB,captureB,choicesB,exemptB,fateB,omenB,pactB,
-  replayB,restoreB,revealB,saveB,slashLimitB,starB} from "../engine/abilities/h108b.ts";
+  replayB,restoreB,revealB,saveB,slashLimitB,starB} from "./h108b-reference.ts";
 
 const clone=<T>(v:T):T=>JSON.parse(JSON.stringify(v));
 function start(i:number,hands:string[][]=[],training=false){

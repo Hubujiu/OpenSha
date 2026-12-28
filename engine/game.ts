@@ -1,3 +1,4 @@
+import {requestGift,startingGifts,followGifts,expireGifts} from "./atomic/gifts.ts";
 import {orderBoundary} from "./atomic/records.ts";
 import {eventRules} from "./atomic/events.ts";
 import {skipPhase} from "./atomic/queries.ts";
@@ -12,13 +13,9 @@ import {guansha} from "./abilities/msgs-14393.ts";
 import {activateLou} from "./abilities/lou-runtime.ts";
 import {qingStart,qingDiscarded,qingAnswer} from "./abilities/qing-closing.ts";
 import {h4b2Start} from "./abilities/kuai.ts";
-import {miDeal} from "./abilities/mi-gift.ts";
-import {fumanUse,fumanEnd} from "./abilities/ma-gift.ts";
 import {startYizan,awaken,recordYizan} from "./abilities/h108c.ts";
 import {bindA,fanxiang,sunWindow} from "./abilities/h108a.ts";
-import {dengPhase} from "./abilities/deng.ts";
 import {startH207} from "./abilities/h207.ts";
-import {startGuo} from "./abilities/guo-pilot.ts";
 import {xyOpen} from "./abilities/xi-yang.ts";
 import {phaseLC,damageLC} from "./abilities/li-cheng.ts";
 import {dzPhase} from "./abilities/du-zhong.ts";
@@ -83,11 +80,10 @@ function begin(g: Game, seat: Seat, extra = false) {
   if(g.players[g.turn.seat].finalBlow)delete g.players[g.turn.seat].finalBlow;
   startH207(g);
   if(g.turn.number===0 && g.scenario.identity){
-    miDeal(g);
+    startingGifts(g);
     const sun=g.players.find(t=>t.general?.versionKey==="msgs-3004-classic");
     if(sun && !bindA(g,sun.seat,"msgs-3004-classic",g.scenario.id))throw Error("Sun binding");
   }
-  startGuo(g);
   startYizan(g);
   delete g.useRecord;
   delete g.raid;
@@ -207,7 +203,7 @@ function enter(g: Game, phase: Phase, checked = false) {
   }
   if(phase==="draw" && g.scenario.training && has(p,"七星"))g.stack.push(matchCards(actor,"七星"));
   g.stack.push({ kind: "phaseBody", phase });
-  dengPhase(g,phase);
+  requestGift(g,phase);
   dzPhase(g,phase);
   scheduleThreshold(g,p,phase,"after");
   if(phase==="prepare" && g.turn.number===1)xyOpen(g);
@@ -274,7 +270,7 @@ function advance(g: Game) {
   let depth = 0;
   while (!g.prompt && g.result === null) {
     if (++depth > 10000) throw new Error("Runaway effect loop");
-    if(g.h109c)fumanUse(g);
+    if(g.giftMarks?.length)followGifts(g);
     if(g.h108a && g.stack.at(-1)?.kind!=="sun")sunWindow(g);
     if(g.prompt)break;
     if(!g.prompt)damageOffer(g);
@@ -304,7 +300,7 @@ function advance(g: Game) {
       case "next": {
         pilotPhase(g,g.players[g.turn.seat],"finish");
         closeWards(g);
-        if(g.h109c)fumanEnd(g,g.turn.seat);
+        if(g.giftMarks?.length)expireGifts(g);
         const extra = g.extraTurns.pop();
         if (extra !== undefined) {
           g.stack.push(e, { kind: "start", seat: extra, extra: true });
@@ -358,6 +354,7 @@ function fork(g: Game): Game {
     ...(g.haoReceipts?{haoReceipts:[]}:{}),
     ...(g.chenJournal?{chenJournal:[]}:{}),
     ...(g.awakeningProof?{awakeningProof:undefined}:{}),
+    ...(g.giftRewards?{giftRewards:undefined}:{}),
     ...(g.visits?{visits:undefined}:{}),
     ...(g.offerProof?{offerProof:undefined}:{}),
     ...(g.materialGate?{materialGate:{...g.materialGate,...(g.materialGate.ban?{ban:{...g.materialGate.ban}}:{})}}:{}),
@@ -374,10 +371,8 @@ function fork(g: Game): Game {
     ...(g.stratagem?{stratagem:undefined}:{}),
     ...(g.disarms?{disarms:[]}:{}),
     ...(g.mao?{mao:{...g.mao,suits:[...g.mao.suits],pending:[...g.mao.pending]}}:{}),
-    ...(g.h108b?{h108b:JSON.parse(JSON.stringify(g.h108b))}:{}),
     ...(g.h207?{h207:JSON.parse(JSON.stringify(g.h207))}:{}),
     ...(g.raid?{raid:{...g.raid}}:{}),
-    ...(g.guo?{guo:JSON.parse(JSON.stringify(g.guo))}:{}),
     ...(g.useRecord?{useRecord:{id:g.useRecord.id,window:{...g.useRecord.window},ban:{...g.useRecord.ban,cards:g.useRecord.ban.cards.slice()},
       pending:g.useRecord.pending.map(r=>({...r,targets:r.targets.slice(),responses:r.responses.slice(),invalid:r.invalid.slice()}))}}:{}),
     ...(g.xi3956?{xi3956:{...g.xi3956}}:{}),

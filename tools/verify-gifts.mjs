@@ -1,3 +1,4 @@
+import {checkGiftRecord} from "./choice-controls.mjs";
 import {trackPilot,reportPilot} from "./hero-evidence.mjs";
 import {spawnSync} from "node:child_process";
 import {mkdirSync,writeFileSync} from "node:fs";
@@ -46,8 +47,9 @@ function play(id,seed,policy=0){
     const t=m.state;
     for(const e of t.events)if(e.seq>g.sequence && e.type==="skill" && e.origin)
       seen.push([g.revision,e.origin.skillId,e.origin.branchId]);
-    if(g.h109c?.gifts.some(x=>a.type==="play" && a.actor===x.target && a.card===x.id && !a.as)){
-      assert.ok(t.transfers.some(x=>x.src===0 && x.dst===3+4*g.h109c.owner));
+    const credit=g.giftMarks?.find(x=>a.type==="play" && a.actor===x.target && a.card===x.id && !a.as);
+    if(credit){
+      assert.ok(t.transfers.some(x=>x.src===0 && x.dst===3+4*credit.owner));
       seen.push([g.revision,"reward"]);
     }
     if(id===2828 && g.revision===14){
@@ -70,9 +72,9 @@ function play(id,seed,policy=0){
       assert.ok(t.events.some(e=>e.seq>g.sequence && e.type==="discard" && e.card===x.id && e.actor===0));
     }
     if(id===3986 && [11,155,295,231,250].includes(g.revision)){
-      const gift=g.h109c.gifts.find(x=>x.target===a.actor);
+      const gift=g.giftMarks.find(x=>x.target===a.actor);
       assert.ok(gift);
-      assert.ok(!t.h109c.gifts.some(x=>x.id===gift.id));
+      assert.ok(!t.giftMarks.some(x=>x.id===gift.id));
       if(a.type==="end"){
         assert.ok(t.turn.number>g.turn.number && t.players[a.actor].hand.includes(gift.id));
       }else{
@@ -104,7 +106,19 @@ function play(id,seed,policy=0){
   assert.equal(m.state.players[0].general.versionKey,key);
   assert.deepEqual(restore(mode,encode(m)).state,m.state);
   console.log(key,seed,m.state.result,trace.moves.length,JSON.stringify(seen),anchor);
-  if(id===3986)assert.equal(seen.filter(x=>x[1]==="reward").length,5);
+  if(id===3986){
+    const rewards=seen.filter(x=>x[1]==="reward");
+    assert.equal(rewards.length,5);
+    const first=rewards[0][0];
+    checkGiftRecord(trace,"absent",7,p=>delete p.gifts);
+    checkGiftRecord(trace,"expiry",11,(p,b)=>p.gifts=b.gifts);
+    checkGiftRecord(trace,"discard",295,(p,b)=>p.gifts=b.gifts);
+    checkGiftRecord(trace,"reply",155,(p,b)=>p.gifts=b.gifts);
+    checkGiftRecord(trace,"missing",first,p=>delete p.giftRewards);
+    checkGiftRecord(trace,"recipient",first,p=>p.giftRewards[0].owner=1);
+    checkGiftRecord(trace,"origin",first,p=>p.giftRewards[0].id++);
+    checkGiftRecord(trace,"draw",first,p=>p.giftRewards[0].stop--);
+  }
   const wrong=structuredClone(trace);
   if(id===2828)wrong.moves[anchor].action.choice=wrong.moves[anchor-1].next.count;
   else wrong.moves[anchor].action.name="msgs-0-classic/sk-0";
