@@ -35,8 +35,8 @@ counts={k:sum(e["kind"]==k for e in entries) for k in sorted({e["kind"] for e in
 assert counts.get("native-event-change",0)>0 and counts.get("Math.random",0)>=2
 choice=[i for i,e in enumerate(entries) if e["kind"]=="choice-input" and "globalIdBefore" in e["value"]]
 assert len(choice)==1
-i=choice[0];v=entries[i]["value"]
-assert v["globalIdAfter"]==v["globalIdBefore"]+1 and isinstance(v["time"],int)
+i=choice[0];choice_value=entries[i]["value"]
+assert choice_value["globalIdAfter"]==choice_value["globalIdBefore"]+1 and isinstance(choice_value["time"],int)
 assert entries[i-3]["kind"]=="Math.random" and entries[i-2]["kind"]=="Date.constructor" and entries[i-1]["kind"]=="Math.random","native choice entropy order not observed"
 save("replay-tape.json",tape)
 kind,replayed=browser("?mode=replay&tape=replay-tape.json")
@@ -74,7 +74,7 @@ for j,v in intervals:
  interval_evidence.append({"site":v["source"]["site"],"token":v["token"],"handle":v["handle"],"delay":v["delay"],"args":v["args"],"occurrences":[1,2],"clear":cancels[0]["value"]["api"]})
 assert any(e["kind"]=="host-timer-cancel" and e["value"]["api"]=="clearInterval" and e["value"]["targetApi"]=="setTimeout" and e["value"]["occurrence"]==0 for e in entries),"cross clear of actual timeout missing"
 variants={}
-bad=clone(tape);bad["entries"][i-3]["value"]["value"]=.99 if v["index"]==0 else .01;variants["replay-random.json"]=rehash(bad)
+bad=clone(tape);bad["entries"][i-3]["value"]["value"]=.99 if choice_value["index"]==0 else .01;variants["replay-random.json"]=rehash(bad)
 bad=clone(tape);bad["entries"][i-2]["value"]["value"]+=17;variants["replay-clock.json"]=rehash(bad)
 bad=clone(tape);events=[j for j,e in enumerate(bad["entries"]) if e["kind"]=="native-event-change"];assert len(events)>1;a,b=events[:2];bad["entries"][a],bad["entries"][b]=bad["entries"][b],bad["entries"][a];variants["replay-order.json"]=rehash(bad)
 bad=clone(tape);bad["entries"].pop(i-3);variants["replay-missing.json"]=rehash(bad)
