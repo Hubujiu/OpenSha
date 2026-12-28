@@ -31,11 +31,12 @@ export async function installReplay(identity,expected=null,options={}){
   if(!equal(expected.identity,identity))throw Error("match/source identity mismatch");
   if(expected.digest!==await sha256(json({identity:expected.identity,entries:expected.entries})))throw Error("tape digest mismatch");
  }
- const entries=[];let pos=0,active=true,fault=null,faultDetails=null,host=null,transport=null;
+ const entries=[];let pos=0,active=true,fault=null,faultDetails=null,host=null,transport=null,bounded=null;
  const fail=(message,actual=null)=>{if(!fault){fault=message;faultDetails={ordinal:pos,actual};}throw Error(fault);};
  const mark=(kind,value)=>{
   if(!active)return value;
   if(fault)throw Error(fault);
+  if(bounded)fail("source entry after captured boundary at "+pos);
   try{strict(value);}catch(e){fail("unsupported tape value: "+e.message);}const e=clean({ordinal:pos,kind,value});
   if(expected&&!equal(e,expected.entries[pos]))fail("replay mismatch at "+pos+" "+kind+" expected="+json(expected.entries[pos])+" actual="+json(e));
   entries.push(e);pos++;host?.maybePump();return value;
@@ -43,6 +44,7 @@ export async function installReplay(identity,expected=null,options={}){
  function read(kind,provider,ok){
   if(!active)return provider();
   if(fault)throw Error(fault);
+  if(bounded)fail("source read after captured boundary at "+pos);
   const source=callsite(),next=expected?.entries[pos];
   if(expected&&(next?.kind!==kind||next.value.source!==source))fail("source call order mismatch at "+pos+" "+kind+" expected="+json(next)+" source="+source);
   const value=expected?next.value.value:provider();
@@ -99,12 +101,27 @@ export async function installReplay(identity,expected=null,options={}){
  if(options.controlledTimers){host=installHostTimer({replaying:!!expected,peek:()=>expected?.entries[pos],mark,fail,active:()=>active,fault:()=>fault,sourceFrames,captureContext:options.captureContext,allowIntervals:options.allowIntervals,maxIntervalOccurrences:options.maxIntervalOccurrences,patch});}
  else{wrapTimer("setTimeout","clearTimeout");wrapTimer("setInterval","clearInterval");wrapTimer("requestAnimationFrame","cancelAnimationFrame");wrapTimer("queueMicrotask",null);}
  function restore(){if(active){active=false;host?.stop();for(const f of swaps.reverse())f();}}
+ function captureBoundary(evidence){
+  if(fault)throw Error(fault);
+  if(!options.boundedBoundary||!host||bounded)fail("bounded boundary not enabled or already captured");
+  const snapshot=host.captureBoundary(evidence);bounded={...snapshot,stopOrdinal:pos-1};return bounded;
+ }
+ async function finishBounded(evidence){
+  if(fault){restore();throw Error(fault);}
+  if(evidence!==undefined)captureBoundary(evidence);
+  if(!bounded)fail("no authoritative bounded boundary");
+  if(expected&&pos!==expected.entries.length)fail("unconsumed tape after boundary "+pos+"/"+expected.entries.length);
+  if(expected&&!equal(expected.boundary,bounded))fail("bounded receipt pending boundary mismatch");
+  transport=host.finishBounded();restore();
+  return {identity,entries,digest:await sha256(json({identity,entries})),boundary:bounded,applicationCleanup:false,scope:"exact observed fixture tape prefix only",fullMatchAccepted:false};
+ }
  async function finish(){
+  if(bounded)fail("use finishBounded for captured boundary");
   if(fault){restore();throw Error(fault);}
   if(host)transport=host.finish();
   if(expected&&pos!==expected.entries.length){restore();throw Error("unconsumed tape entries "+pos+"/"+expected.entries.length);}
   restore();
   return {identity,entries,digest:await sha256(json({identity,entries})),scope:options.controlledTimers?"original browser scheduler fixture with controlled host timers":"original browser scheduler fixture only",fullMatchAccepted:false};
  }
- return {mark,finish,restore,firstFault:()=>fault,faultDetails:()=>faultDetails,pendingTimers:()=>host?.snapshot()??[],transport:()=>transport};
+ return {mark,finish,captureBoundary,finishBounded,restore,firstFault:()=>fault,faultDetails:()=>faultDetails,pendingTimers:()=>host?.snapshot()??[],transport:()=>transport};
 }

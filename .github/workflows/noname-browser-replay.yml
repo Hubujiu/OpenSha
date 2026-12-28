@@ -1,4 +1,4 @@
-name: Noname controlled native source interval replay
+name: Noname bounded native timer prefix with pending evidence
 on:
   pull_request:
     paths:

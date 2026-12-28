@@ -11,12 +11,12 @@ const valueTag=v=>{
 export function installHostTimer({replaying,peek,mark,fail,active,fault,sourceFrames,captureContext,patch,allowIntervals=false,maxIntervalOccurrences=64}){
  if(!integer(maxIntervalOccurrences)||maxIntervalOccurrences<=0)throw Error("invalid interval occurrence budget");
  const native={setTimeout:globalThis.setTimeout.bind(globalThis),clearTimeout:globalThis.clearTimeout.bind(globalThis),setInterval:globalThis.setInterval.bind(globalThis),clearInterval:globalThis.clearInterval.bind(globalThis)};
- let sequence=0,queued=false,pumpHandle=null,nativeFires=0,replayedFires=0,nativeIntervalFires=0,replayedIntervalFires=0;
+ let sequence=0,queued=false,pumpHandle=null,capturedBoundary=null,nativeFires=0,replayedFires=0,nativeIntervalFires=0,replayedIntervalFires=0;
  const pending=new Map(),known=new Map();
  const primitive=v=>{try{return valueTag(v);}catch(e){return fail(e.message);}};
  const context=()=>captureContext?{context:captureContext()}:{};
  const source=()=>{const frames=sourceFrames();return {site:frames.find(f=>!f.startsWith("opaque:"))??"unknown-source",frames,...context()};};
- const snapshot=()=>[...pending.values()].map(t=>({api:t.api,token:t.token,handle:t.handle,occurrence:t.occurrence,delay:t.description.delay,args:t.description.args,source:t.description.source,callbackName:t.description.callback.name}));
+ const snapshot=()=>[...pending.values()].map(t=>({api:t.api,token:t.token,handle:t.handle,occurrence:t.occurrence,delay:t.description.delay,args:t.description.args,source:t.description.source,callbackName:t.description.callback.name,callback:t.description.callback}));
  function describe(api,callback,rest){
   if(typeof callback!=="function")fail("unsupported timer callback");
   const text=Function.prototype.toString.call(callback);
@@ -40,12 +40,12 @@ export function installHostTimer({replaying,peek,mark,fail,active,fault,sourceFr
   return Reflect.apply(timer.callback,thisArg,received);
  }
  function maybePump(){
-  if(!active()||fault()||!replaying||queued||peek()?.kind!=="host-timer-fire")return;
+  if(!active()||fault()||capturedBoundary||!replaying||queued||peek()?.kind!=="host-timer-fire")return;
   const next=peek().value,timer=checkedPending(next);
   queued=true;
   // A separate real host task, not a direct in-stack game or event transition.
   pumpHandle=native.setTimeout(()=>{
-   queued=false;pumpHandle=null;if(!active()||fault())return;
+   queued=false;pumpHandle=null;if(!active()||fault()||capturedBoundary)return;
    const e=peek();
    if(e?.kind!=="host-timer-fire"||checkedPending(e.value)!==timer)fail("recorded fire moved before host delivery",{expected:next,pending:snapshot()});
    deliver(timer,timer.args,globalThis,true);
@@ -104,7 +104,17 @@ export function installHostTimer({replaying,peek,mark,fail,active,fault,sourceFr
   if(pumpHandle!==null)native.clearTimeout(pumpHandle);pumpHandle=null;queued=false;
   if(!replaying)for(const t of pending.values())native[t.api==="setInterval"?"clearInterval":"clearTimeout"](t.handle);
  }
- return {maybePump,snapshot,stop,finish(){
+ return {maybePump,snapshot,stop,captureBoundary(evidence){
+  if(capturedBoundary||queued)fail("cannot capture boundary with another boundary or queued host delivery");
+  // Snapshot holds actual observed registrations, not callbacks reconstructed from the tape.
+  capturedBoundary=JSON.parse(JSON.stringify({evidence,pending:snapshot()}));
+  mark("host-timer-boundary",capturedBoundary);
+  return capturedBoundary;
+ },finishBounded(){
+  if(!capturedBoundary)fail("no host timer boundary captured");
+  return {nativeFires,replayedFires,nativeIntervalFires,replayedIntervalFires,scheduled:sequence};
+ },finish(){
+  if(capturedBoundary)fail("bounded boundary requires separate finish");
   if(queued)fail("host delivery still queued");
   const outstanding=snapshot().map(({api,token,handle,occurrence})=>({api,token,handle,occurrence}));
   mark("host-timer-pending",outstanding);

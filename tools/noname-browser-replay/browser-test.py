@@ -127,4 +127,40 @@ negative["actual-pending-interval"]={ "error":result["error"],"pending":result["
 kind,result=browser("?mode=record&overflow=1")
 assert kind=="BROWSER_REPLAY_FAIL" and "interval occurrence budget exhausted" in result["error"],result
 negative["actual-interval-budget"]=result["error"][:160]
-print(json.dumps({"digest":tape["digest"],"entries":len(entries),"counts":counts,"baselineGitBlob":"3cda2bb35700626168b880ec3d901cf4009c524a","baselineScenarios":3,"dynamicScenario":1,"nativeTimerProbe":record["timerProbe"],"intervalProbe":record["intervalProbe"],"intervalEvidence":interval_evidence,"recordTransport":record["transport"],"replayTransport":replayed["transport"],"seedState":record["seedState"],"nativeHistories":[len(x["nativeHistory"]) for x in record["actual"]+[record["dynamic"]]],"negative":negative,"fullMatchAccepted":False},ensure_ascii=False))
+kind,prefix_record=browser("?mode=record&bounded=1")
+if kind!="BROWSER_REPLAY_OK":raise RuntimeError("actual bounded record failed: "+str(prefix_record))
+prefix=prefix_record["receipt"];b=prefix["boundary"];pe=prefix["entries"]
+assert prefix["applicationCleanup"] is False and prefix["fullMatchAccepted"] is False and b["stopOrdinal"]==len(pe)-1
+assert b["evidence"]["kind"]=="fixture-native-root-finished" and b["evidence"]["finished"] is True and b["evidence"]["fullMatch"] is False
+assert pe[-1]["kind"]=="host-timer-boundary" and pe[-1]["value"]=={"evidence":b["evidence"],"pending":b["pending"]}
+assert not any(e["kind"]=="final-trace" for e in pe),"prefix must stop at captured boundary"
+assert len(b["pending"])==1
+p=b["pending"][0];assert p["api"]=="setInterval" and p["occurrence"]==2 and p["delay"]=={"type":"number","value":"30000"}
+schedule=next(e["value"] for e in pe if e["kind"]=="host-timer-schedule" and e["value"]["token"]==p["token"])
+assert all(p[k]==schedule[k] for k in ["api","token","handle","delay","args","source","callback"])
+assert not any(e["kind"]=="host-timer-cancel" and e["value"]["token"]==p["token"] for e in pe),"no manufactured source clear"
+assert rehash(clone(prefix))["digest"]==prefix["digest"]
+save("replay-boundary.json",prefix)
+kind,prefix_replay=browser("?mode=replay&bounded=1&tape=replay-boundary.json")
+if kind!="BROWSER_REPLAY_OK":raise RuntimeError("actual bounded replay mismatch: "+str(prefix_replay))
+for k in ["receipt","actual","dynamic","timerProbe","intervalProbe","seedState","fullApplicationBootstrap"]:assert prefix_record[k]==prefix_replay[k],"prefix replay changed "+k
+assert prefix_record["transport"]["nativeIntervalFires"]==6 and prefix_replay["transport"]["replayedIntervalFires"]==6
+prefix_variants={}
+for field,newvalue in [("occurrence",1),("handle",p["handle"]+100),("token",p["token"]+100),("args",[{"type":"number","value":"1"}])]:
+ bad=clone(prefix);bad["entries"][-1]["value"]["pending"][0][field]=newvalue;prefix_variants["replay-boundary-"+field+".json"]=rehash(bad)
+bad=clone(prefix);bad["entries"][-1]["value"]["pending"][0]["callback"]["text"]+=" ";prefix_variants["replay-boundary-callback.json"]=rehash(bad)
+bad=clone(prefix);bad["entries"][-1]["value"]["pending"][0]["source"]["site"]="/wrong.js:1:1";prefix_variants["replay-boundary-source.json"]=rehash(bad)
+bad=clone(prefix);bad["entries"][-1]["value"]["pending"]=[];prefix_variants["replay-boundary-missing.json"]=rehash(bad)
+bad=clone(prefix);bad["entries"][-1]["value"]["pending"].append(clone(p));prefix_variants["replay-boundary-extra.json"]=rehash(bad)
+bad=clone(prefix);bad["boundary"]["stopOrdinal"]-=1;prefix_variants["replay-boundary-summary.json"]=rehash(bad)
+bad=clone(prefix);bad["entries"].append({"ordinal":len(pe),"kind":"extra","value":None});prefix_variants["replay-boundary-tail.json"]=rehash(bad)
+bounded_negative={}
+for name,bad in prefix_variants.items():
+ save(name,bad);kind,result=browser("?mode=replay&bounded=1&tape="+name)
+ assert kind=="BROWSER_REPLAY_FAIL" and any(k in result["error"] for k in ["replay mismatch at","bounded receipt pending boundary mismatch","unconsumed tape after boundary"]),(name,result)
+ bounded_negative[name]=result["error"][:160]
+kind,result=browser("?mode=replay&bounded=1&early-boundary=1&tape=replay-boundary.json")
+assert kind=="BROWSER_REPLAY_FAIL" and "host-timer-boundary" in result["error"],result
+bounded_negative["actual-early-boundary"]=result["error"][:160]
+prefix_summary={"digest":prefix["digest"],"entries":len(pe),"boundary":b["evidence"],"stopOrdinal":b["stopOrdinal"],"pending":[{"api":p["api"],"token":p["token"],"handle":p["handle"],"occurrence":p["occurrence"],"source":p["source"]["site"],"callbackTextSha256":hashlib.sha256(p["callback"]["text"].encode()).hexdigest()}],"recordTransport":prefix_record["transport"],"replayTransport":prefix_replay["transport"],"applicationCleanup":False,"fullMatchAccepted":False,"negative":bounded_negative}
+print(json.dumps({"digest":tape["digest"],"entries":len(entries),"counts":counts,"baselineGitBlob":"3cda2bb35700626168b880ec3d901cf4009c524a","baselineScenarios":3,"dynamicScenario":1,"nativeTimerProbe":record["timerProbe"],"intervalProbe":record["intervalProbe"],"intervalEvidence":interval_evidence,"boundedPrefix":prefix_summary,"recordTransport":record["transport"],"replayTransport":replayed["transport"],"seedState":record["seedState"],"nativeHistories":[len(x["nativeHistory"]) for x in record["actual"]+[record["dynamic"]]],"negative":negative,"fullMatchAccepted":False},ensure_ascii=False))

@@ -141,7 +141,7 @@ try{
     setTimeout(()=>{const value=u.time3.innerHTML;elapsed.push(value);mark("elapsed-native-display",{occurrence:1,value});if(replay.earlyIntervalClear)clearTimeout(u.time3.interval);},1100);
     setTimeout(()=>clearInterval(argsTimer),1500);
     setTimeout(()=>{const value=u.time3.innerHTML;elapsed.push(value);mark("elapsed-native-display",{occurrence:2,value});clearTimeout(u.time3.interval);},2100);
-    setTimeout(()=>{const value=snapshotWatch();watch.push(value);mark("watch-native-display",{occurrence:1,value});},31000);
+    setTimeout(()=>{const value=snapshotWatch();watch.push(value);mark("watch-native-display",{occurrence:1,value});if(replay.earlyBoundary)replay.captureBoundary({kind:"fixture-early-observation",finished:false});},31000);
     setTimeout(()=>{const value=snapshotWatch();watch.push(value);mark("watch-native-display",{occurrence:2,value});if(!replay.leaveIntervalPending)clearInterval(st.timeInterval);resolve();},61000);
    });
   });
@@ -151,7 +151,9 @@ try{
   check(watch.length===3&&watch.every(x=>x.text&&x.hour&&x.minute),"original watch timer DOM updates missing");
   check(root.finished&&_status.eventManager.eventStack.length===0,"native interval probe event not finished");
   const out={elapsed,watch,actualArgs,elapsedHandle:u.time3.interval,watchHandle:st.timeInterval,history:_status.globalHistory[0].everything.map(e=>({name:e.name,parent:e.parent?.name??null,finished:!!e.finished}))};
-  mark("interval-probe-trace",out);return out;
+  mark("interval-probe-trace",out);
+  if(replay.bounded)replay.captureBoundary({kind:"fixture-native-root-finished",event:root.name,finished:root.finished,history:out.history,fullMatch:false});
+  return out;
  }
  const plain=await scenario("phase-before-source");
  const changed=await scenario("recheck-and-index-cancel",{invalidate:true,cancelIndexed:true});
