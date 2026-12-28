@@ -1,36 +1,37 @@
-name: Fixed Noname full skill AST interface matrix
+name: Fixed artifact Noname callable and typed mapping breakdown
 on:
   push:
     branches: ['dot/noname-interface-matrix-ci']
     paths: ['.github/workflows/noname-interface-matrix.yml']
 permissions:
   contents: read
+  actions: read
 jobs:
-  matrix:
+  breakdown:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 396dd2e4b96ec5d82fb2a302f5ed40ad8827a82a
+          ref: 7e7b89ee9d818d8f9ffcd8ecc1ff2dee9a7a52ba
           persist-credentials: false
           sparse-checkout: tools/noname-registry
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
-        with:
-          node-version: '24.22.3'
-          package-manager-cache: false
-      - run: npm ci --prefix tools/noname-registry --ignore-scripts --no-audit --no-fund
-      - run: node tools/noname-registry/prepare-closure.mjs "$RUNNER_TEMP/noname-closure"
-      - name: Full AST matrix on exact code-only blobs
+      - name: Download exact existing matrix artifact (no source parser rerun)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          GIT_NO_LAZY_FETCH=1 node --max-old-space-size=4096 tools/noname-registry/interface-matrix.mjs "$RUNNER_TEMP/noname-closure" "$RUNNER_TEMP/matrix" | tee "$RUNNER_TEMP/matrix.log"
+          gh run download 52223191242 --repo Hubujiu/OpenSha --name noname-interface-matrix --dir "$RUNNER_TEMP/matrix"
           cd "$RUNNER_TEMP/matrix"
+          sha256sum -c SHA256SUMS
+      - name: Separate callable/member paths and mapping candidates
+        run: |
+          python3 tools/noname-registry/interface-matrix-breakdown.py "$RUNNER_TEMP/matrix" "$RUNNER_TEMP/breakdown"
+          cd "$RUNNER_TEMP/breakdown"
           sha256sum *.csv *.json > SHA256SUMS
           cat SHA256SUMS
           wc -l *.csv
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: noname-interface-matrix
-          path: ${{ runner.temp }}/matrix/
-          compression-level: 6
+          name: noname-matrix-breakdown
+          path: ${{ runner.temp }}/breakdown/
           if-no-files-found: error
