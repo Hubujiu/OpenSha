@@ -1,0 +1,326 @@
+{
+  "owner": "H3",
+  "base": "31a56a668c868b576106ac9c81da1b47be49ef3d",
+  "unit_key": "msgs-2161",
+  "claim": "5d3025301f9f3d9bb486d241",
+  "taskId": "0baa477723fafea64a22221cde680ea1218028900c5410e92a34e6276f03fd7d",
+  "batch": "C22",
+  "versionKey": "msgs-2161-classic",
+  "version": "经典",
+  "name": "荀攸",
+  "sex": "男",
+  "faction": "魏",
+  "hp": 3,
+  "maxHp": 3,
+  "source": "https://wiki.biligame.com/msgs/荀攸",
+  "revision": 24564,
+  "modesOnPage": [
+    "身份",
+    "国战",
+    "欢乐"
+  ],
+  "scope": "仅经典五人身份试点。欢乐暂缓，排位缺当前资格证据，未开放。",
+  "deferred": [
+    {
+      "versionKey": "msgs-2161-guozhan",
+      "state": "deferred",
+      "includedInAcceptance": false
+    }
+  ],
+  "skills": [
+    {
+      "skillId": "sk-2162",
+      "title": "奇策",
+      "revision": 36303,
+      "source": "https://wiki.biligame.com/msgs/奇策/荀攸",
+      "derived": []
+    },
+    {
+      "skillId": "sk-2163",
+      "title": "智愚",
+      "revision": 21162,
+      "source": "https://wiki.biligame.com/msgs/智愚",
+      "derived": []
+    }
+  ],
+  "rules": "每个出牌阶段限一次，以全部手牌为材料使用一种此时合法的普通锦囊，至少需要一张手牌。受伤后，可摸一张并展示手牌全貌。若展示的牌颜色一致，伤害来源须自行弃掉一张手牌。",
+  "history": "荀攸字公达，颍川颍阴人。袁绍的军队围攻白马，荀攸建议曹操先在延津摆出渡河的架势，引对方分兵向西，再轻装急赴白马。后来他在曹营任军师，跟随大军出征，许多谋划连身边人也不知详情。",
+  "historySource": "三国志·魏书卷十·荀攸传",
+  "historyUrl": "https://zh.wikisource.org/wiki/三國志/卷10",
+  "art": {
+    "author": "魔鬼鱼",
+    "source": "https://wiki.biligame.com/msgs/文件:荀攸-经典形象.jpg",
+    "revision": 3757,
+    "sha256": "5e172188b1ea06039cb3c6b7bc205977cb18e3cb32975868af764ca741a1f8e1",
+    "status": "只核来源及流式摘要，与 841fb45 交接一致。改编和分发权待核，未转绘、分层、制作卡位或视觉验收。"
+  },
+  "author": "OpenSha H3 / Codex 原创简介和台本，逐字字幕同台本。",
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-2161-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "公达已至，借灯一用。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开登场"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2161-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "案上那封信，烧了吧……",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开阵亡"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2161-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "白马围解，可以收兵了。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开获胜"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2161-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "撤下渡船，再寻浅滩。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开落败"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2161-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "待河水落些，再议行止。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开平局"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2161-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "dismantle",
+        "skillId": "sk-2162"
+      },
+      "subtitle": "先撤了他脚下的跳板。",
+      "take": 1,
+      "approved": false,
+      "trigger": "奇策确认并支付全部手牌使用过河拆桥"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2161-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "steal",
+        "skillId": "sk-2162"
+      },
+      "subtitle": "这一车粮，改道入我营。",
+      "take": 1,
+      "approved": false,
+      "trigger": "奇策确认并支付全部手牌使用顺手牵羊"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2161-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "duel",
+        "skillId": "sk-2162"
+      },
+      "subtitle": "激他出阵，只消几句话。",
+      "take": 1,
+      "approved": false,
+      "trigger": "奇策确认并支付全部手牌使用决斗"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2161-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "borrow",
+        "skillId": "sk-2162"
+      },
+      "subtitle": "且看这柄刀，听谁的号令。",
+      "take": 1,
+      "approved": false,
+      "trigger": "奇策确认并支付全部手牌使用借刀杀人"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2161-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "draw",
+        "skillId": "sk-2162"
+      },
+      "subtitle": "启封，第二道军令到了。",
+      "take": 1,
+      "approved": false,
+      "trigger": "奇策确认并支付全部手牌使用无中生有"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2161-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "chain",
+        "skillId": "sk-2162"
+      },
+      "subtitle": "缆绳一紧，谁也走不脱。",
+      "take": 1,
+      "approved": false,
+      "trigger": "奇策确认并支付全部手牌使用铁索连环"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2161-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "fire",
+        "skillId": "sk-2162"
+      },
+      "subtitle": "风从东南来，点火。",
+      "take": 1,
+      "approved": false,
+      "trigger": "奇策确认并支付全部手牌使用火攻"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2161-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "arrows",
+        "skillId": "sk-2162"
+      },
+      "subtitle": "听鼓放箭，莫误时辰。",
+      "take": 1,
+      "approved": false,
+      "trigger": "奇策确认并支付全部手牌使用万箭齐发"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2161-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "invasion",
+        "skillId": "sk-2162"
+      },
+      "subtitle": "南边尘起，正合我意。",
+      "take": 1,
+      "approved": false,
+      "trigger": "奇策确认并支付全部手牌使用南蛮入侵"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2161-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "peach",
+        "skillId": "sk-2162"
+      },
+      "subtitle": "开帐，先让伤兵进来。",
+      "take": 1,
+      "approved": false,
+      "trigger": "奇策确认并支付全部手牌使用桃园结义"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2161-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "harvest",
+        "skillId": "sk-2162"
+      },
+      "subtitle": "仓门已开，依次领粮。",
+      "take": 1,
+      "approved": false,
+      "trigger": "奇策确认并支付全部手牌使用五谷丰登"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2161-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "mixed",
+        "skillId": "sk-2163"
+      },
+      "subtitle": "纸上杂记，诸君随意看。",
+      "take": 1,
+      "approved": false,
+      "trigger": "亮牌后颜色不一"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2161-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "discard",
+        "skillId": "sk-2163"
+      },
+      "subtitle": "既看了我的，也请舍一张。",
+      "take": 1,
+      "approved": false,
+      "trigger": "同色且来源有手牌，进入强制弃置"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2161-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "unavailable",
+        "skillId": "sk-2163"
+      },
+      "subtitle": "笔迹虽同，落款却空着。",
+      "take": 1,
+      "approved": false,
+      "trigger": "同色但无可弃的来源手牌"
+    }
+  ],
+  "recording": "无获授权声线或录音，未录制。技能公开事件仅在分支确定后发出，其他生命周期台本仅备稿。拒绝、取消、隐私信息和恢复历史不触发。",
+  "approved": false,
+  "source_verified": "待复核",
+  "profile_accepted": "待复核",
+  "portrait_accepted": "待核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待核",
+  "skills_tested": "待复核",
+  "integrated": "制作中",
+  "independent_review": "待复核",
+  "integration": false,
+  "module": "engine/abilities/msgs-2161.ts",
+  "test": "tests/msgs-2161.test.ts",
+  "lean": "formal/OpenSha/Msgs2161.lean",
+  "acceptance_record": "../acceptance/msgs-2161-classic.json",
+  "moduleCommit": "2597da237fc7c54df5ea3e744165832798d81bf6",
+  "candidateCommit": "d6e8149cef4394cbe9d8863e110c1b548d19b23b",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "contract": "448b582906744048d9c25f67551d66cc66980e7b",
+  "blockers": [
+    "独立身份试点默认关闭，尚未正式接入，当前赛季排位资格不明。",
+    "无立绘改编和分发权、无授权录音或真实语音播放验收。",
+    "待独立签收，国战版仅保留认领，不计入验收。"
+  ]
+}

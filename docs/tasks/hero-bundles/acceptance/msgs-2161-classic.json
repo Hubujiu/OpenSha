@@ -1,0 +1,2134 @@
+{
+  "taskId": "0baa477723fafea64a22221cde680ea1218028900c5410e92a34e6276f03fd7d",
+  "claim": "5d3025301f9f3d9bb486d241",
+  "versionKey": "msgs-2161-classic",
+  "name": "荀攸",
+  "version": "经典",
+  "faction": "魏",
+  "hp": 3,
+  "maxHp": 3,
+  "sex": "男",
+  "revision": 24564,
+  "source": "https://wiki.biligame.com/msgs/荀攸",
+  "candidateCommit": "d6e8149cef4394cbe9d8863e110c1b548d19b23b",
+  "moduleCommit": "2597da237fc7c54df5ea3e744165832798d81bf6",
+  "delivery": "../deliveries/msgs-2161.json",
+  "deliverySha256": "3fed5fb4381af24f6ecb1ee2816f48748ac748cd91b6e654901eaffa1144c5c7",
+  "status": "pending",
+  "review": "review:missing",
+  "developerCheck": {
+    "tool": "cf89f7466c3b8e28fa99640d2edabdfc5f427911",
+    "roster": "448b582906744048d9c25f67551d66cc66980e7b",
+    "rows": 1010,
+    "issues": [
+      "review:missing"
+    ]
+  },
+  "portrait": {
+    "referenceSha256": "5e172188b1ea06039cb3c6b7bc205977cb18e3cb32975868af764ca741a1f8e1",
+    "sourceMatch": true,
+    "rights": "pending",
+    "master": "pending",
+    "foreground": "pending",
+    "paper": "pending",
+    "render": "pending",
+    "cardPreview": "pending",
+    "visualReview": "pending"
+  },
+  "voice": {
+    "lines": 19,
+    "script": "交付文件 voice 的地址、逐字字幕及触发条件。仅技能在试点验证公开事件，未验证任何实际声音。",
+    "files": [],
+    "rights": "pending",
+    "listening": "pending",
+    "clarity": "pending",
+    "actualPlayback": "pending",
+    "cancelSilent": "pending",
+    "hiddenSilent": "pending",
+    "restoreSilent": "pending",
+    "wrongSourceSilent": "pending"
+  },
+  "evidence": {
+    "test": "tests/msgs-2161.test.ts",
+    "lean": "formal/OpenSha/Msgs2161.lean",
+    "replayGate": "formal/OpenSha/XunYou.lean",
+    "application": "H3Fourth.test.tsx",
+    "behavior": "tests/xunyou-replay.test.ts",
+    "replay": "tools/verify-h3-fourth.mjs",
+    "schedule": "tools/h3-fourth-games.json"
+  },
+  "skills": [
+    {
+      "skillId": "sk-2162",
+      "title": "奇策",
+      "revision": 36303,
+      "source": "https://wiki.biligame.com/msgs/奇策/荀攸",
+      "derived": [],
+      "publicBranches": [
+        "arrows",
+        "borrow",
+        "chain",
+        "dismantle",
+        "draw",
+        "duel",
+        "fire",
+        "harvest",
+        "invasion",
+        "peach",
+        "steal"
+      ],
+      "directedCases": [
+        "全手牌支付、零手牌、装备和暂存区排除、次数和时机",
+        "牌名及目标两次取消、过期及越权无变更、读档、隐藏选项",
+        "铁索单双目标、借刀两人、五谷先付费、南蛮入侵两次奸雄取得全材料"
+      ]
+    },
+    {
+      "skillId": "sk-2163",
+      "title": "智愚",
+      "revision": 21162,
+      "source": "https://wiki.biligame.com/msgs/智愚",
+      "derived": [],
+      "publicBranches": [
+        "discard",
+        "mixed",
+        "unavailable"
+      ],
+      "directedCases": [
+        "受伤后摸一张再展示全手牌、同色强制来源弃手牌、异色及无可弃手牌",
+        "取消、过期、越权、读档及强制弃牌中的隐私"
+      ]
+    }
+  ],
+  "modes": {
+    "identity": {
+      "applicable": true,
+      "scenario": "identity-pilot-1-5-msgs-2161-classic",
+      "appDraft": {
+        "clock": 1,
+        "option": 3,
+        "displayName": "荀攸",
+        "selectedVersionKey": "msgs-2161-classic"
+      },
+      "appSkills": [
+        "sk-2162/dismantle",
+        "sk-2163/discard",
+        "sk-2163/mixed",
+        "sk-2163/unavailable"
+      ],
+      "appResume": "种子 1 修订 5、27、65、92 恢复后实按，核对保存的技能事件。",
+      "matches": [
+        {
+          "seed": 1,
+          "variant": 0,
+          "restoreBefore": "26dd1af4f01dc221f6b3c5b0e224762790fefbb45d5789a436eb745bedb7ed62",
+          "restoreAfter": "26dd1af4f01dc221f6b3c5b0e224762790fefbb45d5789a436eb745bedb7ed62",
+          "traceSha256": "1ba7c774947949ecdbc2f9b20f2d21d73073a657780d4e0b22cfc2a9aa9470bf",
+          "leanAccepted": true,
+          "negativeRejected": true,
+          "moves": 173,
+          "result": "反贼",
+          "winners": [
+            2,
+            3
+          ],
+          "events": [
+            {
+              "source": "printed",
+              "staleBefore": "65d537506554d6fcba0d002e4e044c2945f1ef226b505d29c91045d5b4a8c7a6",
+              "staleAfter": "65d537506554d6fcba0d002e4e044c2945f1ef226b505d29c91045d5b4a8c7a6",
+              "revision": 8,
+              "seq": 17,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "dismantle"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "2d69871c10cc6e828d16975781781b66de77e07696d9621769f889379bd2c9d5",
+              "staleAfter": "2d69871c10cc6e828d16975781781b66de77e07696d9621769f889379bd2c9d5",
+              "revision": 28,
+              "seq": 70,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "ee24155aad92d77248b87e48c8093825b99d3df99898b196f4336efb809554fb",
+              "staleAfter": "ee24155aad92d77248b87e48c8093825b99d3df99898b196f4336efb809554fb",
+              "revision": 42,
+              "seq": 98,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "dismantle"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "d61c5a5378b7ebfb3537845bf81c083377cf838a6c84bb04bf76bada2a9d5002",
+              "staleAfter": "d61c5a5378b7ebfb3537845bf81c083377cf838a6c84bb04bf76bada2a9d5002",
+              "revision": 61,
+              "seq": 133,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "ba876e4426334765e9ecd2ee4295b457ab8bfefa309f12d108d197609c140917",
+              "staleAfter": "ba876e4426334765e9ecd2ee4295b457ab8bfefa309f12d108d197609c140917",
+              "revision": 66,
+              "seq": 150,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "mixed"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "a6973018171863a33ff2502d4b5a5e56b3f812ebb0f090d2a9a262a8c49b533a",
+              "staleAfter": "a6973018171863a33ff2502d4b5a5e56b3f812ebb0f090d2a9a262a8c49b533a",
+              "revision": 72,
+              "seq": 167,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "dismantle"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "f0810d30b33c789be2849c836e642cb1ce1550fcfce992fc95552a83e2f6278b",
+              "staleAfter": "f0810d30b33c789be2849c836e642cb1ce1550fcfce992fc95552a83e2f6278b",
+              "revision": 93,
+              "seq": 212,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "unavailable"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "8b187543c9f93c4fda28057b8fe66185fd0a1fb5584128b5afddf83442e924af",
+              "staleAfter": "8b187543c9f93c4fda28057b8fe66185fd0a1fb5584128b5afddf83442e924af",
+              "revision": 110,
+              "seq": 246,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "dismantle"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "263b3f32dc649e1f6e9296623187c0b78b42eae3afbb2fd59a0c712a1c83ac46",
+              "staleAfter": "263b3f32dc649e1f6e9296623187c0b78b42eae3afbb2fd59a0c712a1c83ac46",
+              "revision": 147,
+              "seq": 311,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "dismantle"
+            }
+          ],
+          "illegalChoiceSha256": "c9427c8c84c5195f5febcf48d458849fcf47d5a610bce89ca43f8d91fcd029eb",
+          "wrongResult": [
+            {
+              "revision": 27,
+              "window": "xunyou/zhi",
+              "indexInRange": true,
+              "diagnostic": "invalid pilot continuation",
+              "sha256": "f5dcfae6ca7fcf6ef0f09100ff57f759eb6c8198b07d6542f88e1128ef6f7cf1"
+            },
+            {
+              "revision": 28,
+              "window": "xunyou/discard",
+              "indexInRange": true,
+              "diagnostic": "invalid pilot continuation",
+              "sha256": "9bf56d7c7dac46c65edbb4e862aaafb3b67525aa05eb79f443d60c78723f7684"
+            },
+            {
+              "revision": 6,
+              "window": "xunyou/face",
+              "indexInRange": true,
+              "diagnostic": "invalid pilot continuation",
+              "sha256": "9e1a11f45bb31b2f2d4b621575fb13568c4e96f23d8eab4247e08505ef7afd9a"
+            },
+            {
+              "revision": 7,
+              "window": "xunyou/confirm",
+              "indexInRange": true,
+              "diagnostic": "rejected after revision 7",
+              "sha256": "900e7594e454f4f7db4fffa4a402176853b38aed3d0d74f082f50f796e594409"
+            }
+          ]
+        },
+        {
+          "seed": 1,
+          "variant": 1,
+          "restoreBefore": "c355cd8fd974c0c71a60a73ea9953ff64a170dff446479b1c42042fcf7614410",
+          "restoreAfter": "c355cd8fd974c0c71a60a73ea9953ff64a170dff446479b1c42042fcf7614410",
+          "traceSha256": "c4f50d7086fd7e418e6262fe7edb5123ed2bfe90414635985a3503369bf2ba68",
+          "leanAccepted": true,
+          "negativeRejected": true,
+          "moves": 173,
+          "result": "反贼",
+          "winners": [
+            2,
+            3
+          ],
+          "events": [
+            {
+              "source": "printed",
+              "staleBefore": "4dc7004dbfaf136b81839277d6ddee3ea1d56cdf61b2ecf6e91db51cb3502c16",
+              "staleAfter": "4dc7004dbfaf136b81839277d6ddee3ea1d56cdf61b2ecf6e91db51cb3502c16",
+              "revision": 8,
+              "seq": 17,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "steal"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "2101b5f01a73dd4b813f7125d1d7de0d1d4a66afb73dcdbeefb4414225da253c",
+              "staleAfter": "2101b5f01a73dd4b813f7125d1d7de0d1d4a66afb73dcdbeefb4414225da253c",
+              "revision": 40,
+              "seq": 90,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "steal"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "f32f338d7929de95f0241407e33f7426a67f61eb614a53c36c40c525532dba09",
+              "staleAfter": "f32f338d7929de95f0241407e33f7426a67f61eb614a53c36c40c525532dba09",
+              "revision": 53,
+              "seq": 119,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "b243f3e86853411b51c8dd238fb1ffadf5c5b513827aade6642d9bd4a9cdab9e",
+              "staleAfter": "b243f3e86853411b51c8dd238fb1ffadf5c5b513827aade6642d9bd4a9cdab9e",
+              "revision": 66,
+              "seq": 142,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "f3574ab1db1cf5abe9fca81591a454573d8b2ddbdf27cdba6a95816d7a6de70d",
+              "staleAfter": "f3574ab1db1cf5abe9fca81591a454573d8b2ddbdf27cdba6a95816d7a6de70d",
+              "revision": 80,
+              "seq": 178,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "steal"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "dd8c3a2fa213db780f4d1c433a6e77d697b47d2d96cabebfd6ae81b8b5bcd1d4",
+              "staleAfter": "dd8c3a2fa213db780f4d1c433a6e77d697b47d2d96cabebfd6ae81b8b5bcd1d4",
+              "revision": 97,
+              "seq": 215,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "a863f74dfab7f1b3f72c6f932dc5207abf979f5629802cc347e2e217216bf44c",
+              "staleAfter": "a863f74dfab7f1b3f72c6f932dc5207abf979f5629802cc347e2e217216bf44c",
+              "revision": 110,
+              "seq": 247,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "steal"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "74287ee1e97538bceb1d60e29b70d288aaafd8f17be7d6b5651359b15eb51036",
+              "staleAfter": "74287ee1e97538bceb1d60e29b70d288aaafd8f17be7d6b5651359b15eb51036",
+              "revision": 137,
+              "seq": 296,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "unavailable"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "63e84c4c855590898b716916958d224bd8b46880aaa934a3c4efa1951a78284b",
+              "staleAfter": "63e84c4c855590898b716916958d224bd8b46880aaa934a3c4efa1951a78284b",
+              "revision": 154,
+              "seq": 330,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "steal"
+            }
+          ],
+          "illegalChoiceSha256": "a362fb9f706db9be54a62228d4358f5aaa49136a6da0bc44ae713ae0a958321b",
+          "wrongResult": [
+            {
+              "revision": 7,
+              "window": "xunyou/confirm",
+              "indexInRange": true,
+              "diagnostic": "rejected after revision 7",
+              "sha256": "542c12369b01a0ac7a41959c23ff6aede2278c201901f9a2f2597f60b620249b"
+            }
+          ]
+        },
+        {
+          "seed": 1,
+          "variant": 2,
+          "restoreBefore": "07e31d9d7c9ba000506a8ab3c3688f35a0957b0a6019b1259e9fdbd2b769e330",
+          "restoreAfter": "07e31d9d7c9ba000506a8ab3c3688f35a0957b0a6019b1259e9fdbd2b769e330",
+          "traceSha256": "7fc7903eed33246c5860a6e3867fa88099a27d759700c05db3e4bdd0e8b5494f",
+          "leanAccepted": true,
+          "negativeRejected": true,
+          "moves": 90,
+          "result": "反贼",
+          "winners": [
+            2,
+            3
+          ],
+          "events": [
+            {
+              "source": "printed",
+              "staleBefore": "826e587e1ad69fa8404119288e1d41c5a97d5ca129ea89bb757f4758282f2ad5",
+              "staleAfter": "826e587e1ad69fa8404119288e1d41c5a97d5ca129ea89bb757f4758282f2ad5",
+              "revision": 8,
+              "seq": 17,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "duel"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "97d6ea8e349227b017122c809b6bb6ae91a51da748729f80f95b178bd5b7fe03",
+              "staleAfter": "97d6ea8e349227b017122c809b6bb6ae91a51da748729f80f95b178bd5b7fe03",
+              "revision": 28,
+              "seq": 72,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "7f175af5a2658d37980786a0487fcd1c7edef2f93c3a308438b652bcc579a56b",
+              "staleAfter": "7f175af5a2658d37980786a0487fcd1c7edef2f93c3a308438b652bcc579a56b",
+              "revision": 42,
+              "seq": 100,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "duel"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "ae988a3993959dd9d6155556254f5e4313a7c228aa4a84b340d213ac36cb4660",
+              "staleAfter": "ae988a3993959dd9d6155556254f5e4313a7c228aa4a84b340d213ac36cb4660",
+              "revision": 45,
+              "seq": 106,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "f23120b02ff3456a366e28362e3bf11526282180bcb62132db29a6781e0b31d3",
+              "staleAfter": "f23120b02ff3456a366e28362e3bf11526282180bcb62132db29a6781e0b31d3",
+              "revision": 61,
+              "seq": 138,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "814fda176572e32a93b06d9d5e7c16d02e0cf1c3a0106d00079a117f63984144",
+              "staleAfter": "814fda176572e32a93b06d9d5e7c16d02e0cf1c3a0106d00079a117f63984144",
+              "revision": 75,
+              "seq": 173,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "duel"
+            }
+          ],
+          "illegalChoiceSha256": "bb9c9de1d00785f76d579d5853e1a700a17e522f5960bd71f15e9457ab7a6daa",
+          "wrongResult": [
+            {
+              "revision": 7,
+              "window": "xunyou/confirm",
+              "indexInRange": true,
+              "diagnostic": "rejected after revision 7",
+              "sha256": "ef638fa9f9610d598cc4aca8df043372e7dc18e3bf91424ca8b82ae025376296"
+            }
+          ]
+        },
+        {
+          "seed": 1,
+          "variant": 3,
+          "restoreBefore": "d99d06c055fbc437fca8785aaeb72ae30ea57bf5653ede8b060a80e3ff2a0030",
+          "restoreAfter": "d99d06c055fbc437fca8785aaeb72ae30ea57bf5653ede8b060a80e3ff2a0030",
+          "traceSha256": "eb1e9a8d7cff66618a64bfec19abe13d031c4aa1b0e3d19f7a378cb048c983f1",
+          "leanAccepted": true,
+          "negativeRejected": true,
+          "moves": 199,
+          "result": "反贼",
+          "winners": [
+            2,
+            3
+          ],
+          "events": [
+            {
+              "source": "printed",
+              "staleBefore": "65d537506554d6fcba0d002e4e044c2945f1ef226b505d29c91045d5b4a8c7a6",
+              "staleAfter": "65d537506554d6fcba0d002e4e044c2945f1ef226b505d29c91045d5b4a8c7a6",
+              "revision": 8,
+              "seq": 17,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "dismantle"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "2d69871c10cc6e828d16975781781b66de77e07696d9621769f889379bd2c9d5",
+              "staleAfter": "2d69871c10cc6e828d16975781781b66de77e07696d9621769f889379bd2c9d5",
+              "revision": 28,
+              "seq": 70,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "43e85769f8d398479582738c4897702dfdecc72dc14e7bbf2990fdf8b9d59857",
+              "staleAfter": "43e85769f8d398479582738c4897702dfdecc72dc14e7bbf2990fdf8b9d59857",
+              "revision": 42,
+              "seq": 98,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "borrow"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "6efb709374dab1f343122e772307cb0d27b731d9ac1b9e025b4d799eb331921e",
+              "staleAfter": "6efb709374dab1f343122e772307cb0d27b731d9ac1b9e025b4d799eb331921e",
+              "revision": 58,
+              "seq": 132,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "d3385334e119bb4aec7dbfe3bd6f1489f751de04e58de92aa8ee7ae9ff6614ab",
+              "staleAfter": "d3385334e119bb4aec7dbfe3bd6f1489f751de04e58de92aa8ee7ae9ff6614ab",
+              "revision": 63,
+              "seq": 149,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "mixed"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "aeceb3905570d0bd7602423d9de6ac36ddfc3f8b63e35ca7089a5f7f56841239",
+              "staleAfter": "aeceb3905570d0bd7602423d9de6ac36ddfc3f8b63e35ca7089a5f7f56841239",
+              "revision": 69,
+              "seq": 166,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "borrow"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "808eb3f251d57c06b159ece45c93d3dc1e3d06e822502583da3c3c554520c40c",
+              "staleAfter": "808eb3f251d57c06b159ece45c93d3dc1e3d06e822502583da3c3c554520c40c",
+              "revision": 90,
+              "seq": 211,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "unavailable"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "ff1d40ac8ee60be237dfa4bb4d71d19753cab3280d1dddc9ee2376ba23432316",
+              "staleAfter": "ff1d40ac8ee60be237dfa4bb4d71d19753cab3280d1dddc9ee2376ba23432316",
+              "revision": 107,
+              "seq": 245,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "borrow"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "090f894c13242961ee6e3217eac9b1c4ab4842f8593e67264489224bf407e674",
+              "staleAfter": "090f894c13242961ee6e3217eac9b1c4ab4842f8593e67264489224bf407e674",
+              "revision": 138,
+              "seq": 308,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "borrow"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "eadb3b0e8bbcf2a0cc344ce5aa335f7e7d2bc56bd99f718ff73ce4f3242c9b6e",
+              "staleAfter": "eadb3b0e8bbcf2a0cc344ce5aa335f7e7d2bc56bd99f718ff73ce4f3242c9b6e",
+              "revision": 164,
+              "seq": 362,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "dismantle"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "1c6502171d4519abe456760825ae8935a3e03a7295ae18d0b3f71a0eef93f9ad",
+              "staleAfter": "1c6502171d4519abe456760825ae8935a3e03a7295ae18d0b3f71a0eef93f9ad",
+              "revision": 182,
+              "seq": 403,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "dismantle"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "6d0895d9c06f2b7ab64f4cf1d459c3fe5cfd346b8818b3c7eac445a2db5c490d",
+              "staleAfter": "6d0895d9c06f2b7ab64f4cf1d459c3fe5cfd346b8818b3c7eac445a2db5c490d",
+              "revision": 198,
+              "seq": 442,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "borrow"
+            }
+          ],
+          "illegalChoiceSha256": "2170b27cbc3c6286aebb5b7c2b329c687f4160e5d9945d3a6d7f28acf1399627",
+          "wrongResult": [
+            {
+              "revision": 41,
+              "window": "xunyou/confirm",
+              "indexInRange": true,
+              "diagnostic": "rejected after revision 41",
+              "sha256": "c2dc8892aef0bc89f34db307a2e84bd9ea1a85b09c0f3c27990c94c3b62edf47"
+            }
+          ]
+        },
+        {
+          "seed": 1,
+          "variant": 4,
+          "restoreBefore": "acc4762938ac2d481a89584719b8eeec1e0fab85e5fdfa2b07f87375ad53afc8",
+          "restoreAfter": "acc4762938ac2d481a89584719b8eeec1e0fab85e5fdfa2b07f87375ad53afc8",
+          "traceSha256": "2571490a2d2ea27943d3c39c68be05fab82b75bc36b0e31208fad66eecea3684",
+          "leanAccepted": true,
+          "negativeRejected": true,
+          "moves": 91,
+          "result": "反贼",
+          "winners": [
+            2,
+            3
+          ],
+          "events": [
+            {
+              "source": "printed",
+              "staleBefore": "266bae69bfebbeb299ba312edaf7eb4b866f37d5045d1fe20c07127f51f174c1",
+              "staleAfter": "266bae69bfebbeb299ba312edaf7eb4b866f37d5045d1fe20c07127f51f174c1",
+              "revision": 8,
+              "seq": 17,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "draw"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "e1ec919dbdbd32d6cd0affc5d0f7ed4c1278051833fbf8bcef5e9b944e7d11c2",
+              "staleAfter": "e1ec919dbdbd32d6cd0affc5d0f7ed4c1278051833fbf8bcef5e9b944e7d11c2",
+              "revision": 27,
+              "seq": 70,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "334e39a83ad45219c8c3142b0e2fcf84a26ed996afbcad1dd18e5e1686b3136b",
+              "staleAfter": "334e39a83ad45219c8c3142b0e2fcf84a26ed996afbcad1dd18e5e1686b3136b",
+              "revision": 41,
+              "seq": 98,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "draw"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "b69e68745228eb40287baa5283217ce7de3efe9e0e2f98c24c40a0418507ef1d",
+              "staleAfter": "b69e68745228eb40287baa5283217ce7de3efe9e0e2f98c24c40a0418507ef1d",
+              "revision": 56,
+              "seq": 131,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "c7155bd5b962736e56e6e7288d39f4dc8d9204cabb9ddb4c9a1d7e8f3e3e8c93",
+              "staleAfter": "c7155bd5b962736e56e6e7288d39f4dc8d9204cabb9ddb4c9a1d7e8f3e3e8c93",
+              "revision": 61,
+              "seq": 148,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "mixed"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "ed602ebea64bead03b10a50595dd577fea0f0d8360ec8579b14a2dd9f319a533",
+              "staleAfter": "ed602ebea64bead03b10a50595dd577fea0f0d8360ec8579b14a2dd9f319a533",
+              "revision": 67,
+              "seq": 165,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "draw"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "5519979ec4105927ee2717afa13e184426d9cb17f404ae2dd787d52e97d69cfd",
+              "staleAfter": "5519979ec4105927ee2717afa13e184426d9cb17f404ae2dd787d52e97d69cfd",
+              "revision": 89,
+              "seq": 215,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            }
+          ],
+          "illegalChoiceSha256": "9dd4b72b56d4e499b4a5975bdb0307dbff1ce7ff2d176a2b99a208fb7b6410a1",
+          "wrongResult": [
+            {
+              "revision": 7,
+              "window": "xunyou/confirm",
+              "indexInRange": true,
+              "diagnostic": "rejected after revision 7",
+              "sha256": "a7ad0b468d7f8106aaa59426528c29353255c806e2a6fbd3b56db4bfa1626e42"
+            }
+          ]
+        },
+        {
+          "seed": 1,
+          "variant": 5,
+          "restoreBefore": "98928aab49efa332f6bf31413f7d07e7597d7ce9d4d824c023673fae801ac5a9",
+          "restoreAfter": "98928aab49efa332f6bf31413f7d07e7597d7ce9d4d824c023673fae801ac5a9",
+          "traceSha256": "a9b8a5a78fbd88b1073a0ddfe3d05f4dd185766f505d1595858891d95a9fcc92",
+          "leanAccepted": true,
+          "negativeRejected": true,
+          "moves": 169,
+          "result": "反贼",
+          "winners": [
+            2,
+            3
+          ],
+          "events": [
+            {
+              "source": "printed",
+              "staleBefore": "a6800da0d1c2ff367164e288662aa9da2d4d0c878bcee13672025f413fd1073f",
+              "staleAfter": "a6800da0d1c2ff367164e288662aa9da2d4d0c878bcee13672025f413fd1073f",
+              "revision": 8,
+              "seq": 17,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "chain"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "0150b64fb43b729c90f00daa0b00a44719c78169e8a365df09d2e4e0246e75db",
+              "staleAfter": "0150b64fb43b729c90f00daa0b00a44719c78169e8a365df09d2e4e0246e75db",
+              "revision": 28,
+              "seq": 71,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "d1198d5717934793f905970a35a85f5d2e281130eeea015f2778be9930bff51a",
+              "staleAfter": "d1198d5717934793f905970a35a85f5d2e281130eeea015f2778be9930bff51a",
+              "revision": 42,
+              "seq": 99,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "chain"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "8a8e250098c4204854ce26b308330586e4a92fce5aca398dbe37c3036299abc7",
+              "staleAfter": "8a8e250098c4204854ce26b308330586e4a92fce5aca398dbe37c3036299abc7",
+              "revision": 57,
+              "seq": 131,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "edfbe69ff3049e2dde5f055992985bdd1ce6961c18d479b6c94926bb5e274e1b",
+              "staleAfter": "edfbe69ff3049e2dde5f055992985bdd1ce6961c18d479b6c94926bb5e274e1b",
+              "revision": 62,
+              "seq": 148,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "mixed"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "dabcdffe96a498a14ae4b4c0f66d17f7b430a61e92e77f11ca9216660c1e9b41",
+              "staleAfter": "dabcdffe96a498a14ae4b4c0f66d17f7b430a61e92e77f11ca9216660c1e9b41",
+              "revision": 68,
+              "seq": 165,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "chain"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "0a5b8a8fff1a5b420685034e97736d1897d205e93ecb248ac32d0e7a04f186c9",
+              "staleAfter": "0a5b8a8fff1a5b420685034e97736d1897d205e93ecb248ac32d0e7a04f186c9",
+              "revision": 89,
+              "seq": 209,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "unavailable"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "c4dacb9165a414a442b289f37683821f919a7129e9edd1e7a8e9d587e1c1a1e8",
+              "staleAfter": "c4dacb9165a414a442b289f37683821f919a7129e9edd1e7a8e9d587e1c1a1e8",
+              "revision": 106,
+              "seq": 243,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "chain"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "88a65c5ac884770d903bda93e727de5ff36db391b1b47bcca0792ab483a860fe",
+              "staleAfter": "88a65c5ac884770d903bda93e727de5ff36db391b1b47bcca0792ab483a860fe",
+              "revision": 140,
+              "seq": 308,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "chain"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "51ab921d48cdc8d936e1285b6c9375464fc790fd018863e39641800c5714f0fa",
+              "staleAfter": "51ab921d48cdc8d936e1285b6c9375464fc790fd018863e39641800c5714f0fa",
+              "revision": 158,
+              "seq": 349,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "2bde70fa2930de89b84e9d2c11e0db50a0241f30e9f2496beaab74e94f6a0f7a",
+              "staleAfter": "2bde70fa2930de89b84e9d2c11e0db50a0241f30e9f2496beaab74e94f6a0f7a",
+              "revision": 162,
+              "seq": 358,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            }
+          ],
+          "illegalChoiceSha256": "14e9e57871153ebbf2b632dc5be01bde30378f3de387edd9b75c344a5f4ac769",
+          "wrongResult": [
+            {
+              "revision": 7,
+              "window": "xunyou/confirm",
+              "indexInRange": true,
+              "diagnostic": "rejected after revision 7",
+              "sha256": "31bd8054c00d6e6d50f3b000e4bf7bc93d9a257f9f4bb0a542fbc02668adec13"
+            }
+          ]
+        },
+        {
+          "seed": 2,
+          "variant": 5,
+          "restoreBefore": "c551d99f5ab78622bd85be761ba34c64a1cbeb17b589afa6178f675cddca6143",
+          "restoreAfter": "c551d99f5ab78622bd85be761ba34c64a1cbeb17b589afa6178f675cddca6143",
+          "traceSha256": "ccd88ec67316349456f3fe574e42d2f43433efb198f31bc92120860c6334f6db",
+          "leanAccepted": true,
+          "negativeRejected": true,
+          "moves": 126,
+          "result": "反贼",
+          "winners": [
+            1,
+            3
+          ],
+          "events": [
+            {
+              "source": "printed",
+              "staleBefore": "6eb58520f0bf3a30b4d0bd8cea7358651edde2afc48ca9dce679783dd02ce50e",
+              "staleAfter": "6eb58520f0bf3a30b4d0bd8cea7358651edde2afc48ca9dce679783dd02ce50e",
+              "revision": 8,
+              "seq": 17,
+              "actor": 2,
+              "skillId": "sk-2162",
+              "branch": "chain"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "20ce02447a49b3a9cb4a25d6b248c53d31e80fce5850e4732c7ff5d14feba8ed",
+              "staleAfter": "20ce02447a49b3a9cb4a25d6b248c53d31e80fce5850e4732c7ff5d14feba8ed",
+              "revision": 12,
+              "seq": 33,
+              "actor": 2,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "7d845efe9f72cdecfcf7fd538f565c3ea2dbb15d66865dcd256e2121de002bf2",
+              "staleAfter": "7d845efe9f72cdecfcf7fd538f565c3ea2dbb15d66865dcd256e2121de002bf2",
+              "revision": 35,
+              "seq": 83,
+              "actor": 2,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "61f233603f87599e300bca5498a5c6cc16b9654e9c267f86d6a0c5be5d4e132c",
+              "staleAfter": "61f233603f87599e300bca5498a5c6cc16b9654e9c267f86d6a0c5be5d4e132c",
+              "revision": 61,
+              "seq": 119,
+              "actor": 2,
+              "skillId": "sk-2162",
+              "branch": "chain"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "16355eb628088027677807f38a8cf05494ab393e57a70216bb6296071354e489",
+              "staleAfter": "16355eb628088027677807f38a8cf05494ab393e57a70216bb6296071354e489",
+              "revision": 64,
+              "seq": 134,
+              "actor": 2,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "94c5ff012b2f07909081ae4711a9a6bf08be6756c19e2cef9ad49fae97db9c07",
+              "staleAfter": "94c5ff012b2f07909081ae4711a9a6bf08be6756c19e2cef9ad49fae97db9c07",
+              "revision": 90,
+              "seq": 205,
+              "actor": 2,
+              "skillId": "sk-2163",
+              "branch": "mixed"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "bab8638086ba8b234b5584bc5e33bc8d7412600690eafc4b58f42975ca33f3f9",
+              "staleAfter": "bab8638086ba8b234b5584bc5e33bc8d7412600690eafc4b58f42975ca33f3f9",
+              "revision": 111,
+              "seq": 259,
+              "actor": 2,
+              "skillId": "sk-2163",
+              "branch": "mixed"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "cc9d660c9e911f3a9be64ba99fc4cc52b0b81b3324c31718d32fa9e0837a9b79",
+              "staleAfter": "cc9d660c9e911f3a9be64ba99fc4cc52b0b81b3324c31718d32fa9e0837a9b79",
+              "revision": 115,
+              "seq": 268,
+              "actor": 2,
+              "skillId": "sk-2162",
+              "branch": "chain"
+            }
+          ],
+          "illegalChoiceSha256": "0f4f9a5173116130cb2009dcb03f7625680e8c64c4de6c5faf26137076a435d1",
+          "wrongResult": [
+            {
+              "revision": 7,
+              "window": "xunyou/confirm",
+              "indexInRange": true,
+              "diagnostic": "rejected after revision 7",
+              "sha256": "7ebe13ae518a770621a7e3c2db2c488a45183caadd8be975a3e89bd4ea850b6c"
+            }
+          ]
+        },
+        {
+          "seed": 1,
+          "variant": 6,
+          "restoreBefore": "eb3a8950607acc31d56417b812c44333aeabf6c8a6f83f7bd4b36db12c0b2fd5",
+          "restoreAfter": "eb3a8950607acc31d56417b812c44333aeabf6c8a6f83f7bd4b36db12c0b2fd5",
+          "traceSha256": "86970a86de1f1329879587ed7f93fb3a440df2159749adf6f0277d9bed8e5a6a",
+          "leanAccepted": true,
+          "negativeRejected": true,
+          "moves": 332,
+          "result": "内奸",
+          "winners": [
+            1
+          ],
+          "events": [
+            {
+              "source": "printed",
+              "staleBefore": "898d752c5bd68bb8acc6c0d4a4416f276fe0d56e6df724ba29922368c810ba7d",
+              "staleAfter": "898d752c5bd68bb8acc6c0d4a4416f276fe0d56e6df724ba29922368c810ba7d",
+              "revision": 8,
+              "seq": 17,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "fire"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "d23a2b204b70d8f56ef3287721f5210d96c59de761b9d0404d5eef44a9511da1",
+              "staleAfter": "d23a2b204b70d8f56ef3287721f5210d96c59de761b9d0404d5eef44a9511da1",
+              "revision": 29,
+              "seq": 71,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "600531723f685c0e39a767190401c08bc66a0e5c37b1d65f7ed91f6ab25f5d05",
+              "staleAfter": "600531723f685c0e39a767190401c08bc66a0e5c37b1d65f7ed91f6ab25f5d05",
+              "revision": 43,
+              "seq": 99,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "fire"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "8be5c247b3906057fd6e59ea5ed9bd82052a8d4dc8f6eb6677ab0a4b15dda35e",
+              "staleAfter": "8be5c247b3906057fd6e59ea5ed9bd82052a8d4dc8f6eb6677ab0a4b15dda35e",
+              "revision": 59,
+              "seq": 131,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "915fd557a1bffe9866b7592147e09cc148f39bcbb1b8703139d18c1ee7f2a626",
+              "staleAfter": "915fd557a1bffe9866b7592147e09cc148f39bcbb1b8703139d18c1ee7f2a626",
+              "revision": 64,
+              "seq": 148,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "mixed"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "41a18ba7522b1495e3f818f9d10a8716c8833b7ed499f00248a4984d949d149a",
+              "staleAfter": "41a18ba7522b1495e3f818f9d10a8716c8833b7ed499f00248a4984d949d149a",
+              "revision": 70,
+              "seq": 165,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "fire"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "9b7411c4156d0bf7f85eb8de6dfaf2e9a7773ec379ae05eaabf00dc51ca2698c",
+              "staleAfter": "9b7411c4156d0bf7f85eb8de6dfaf2e9a7773ec379ae05eaabf00dc51ca2698c",
+              "revision": 92,
+              "seq": 209,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "unavailable"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "db2dc8bb254f45eb7ed734b7c940de3ebf40826e8e6eb7a760bb68672ba3e34b",
+              "staleAfter": "db2dc8bb254f45eb7ed734b7c940de3ebf40826e8e6eb7a760bb68672ba3e34b",
+              "revision": 109,
+              "seq": 243,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "fire"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "a333c95d0479e95acfb2f17ce0a5a741f38c4d0ae0ff748ab96fda4e4c756c47",
+              "staleAfter": "a333c95d0479e95acfb2f17ce0a5a741f38c4d0ae0ff748ab96fda4e4c756c47",
+              "revision": 146,
+              "seq": 307,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "fire"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "9804bfe35008e5df0adfa03848efcba4310dec7609047dcfae38def77022f1f3",
+              "staleAfter": "9804bfe35008e5df0adfa03848efcba4310dec7609047dcfae38def77022f1f3",
+              "revision": 167,
+              "seq": 349,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "2070ad18ebb14b6f84c92d945eb25492cb7ba0db29f5e1a96607dd5edb9d6c1b",
+              "staleAfter": "2070ad18ebb14b6f84c92d945eb25492cb7ba0db29f5e1a96607dd5edb9d6c1b",
+              "revision": 186,
+              "seq": 383,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "fire"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "4ed7ab4064f333ab9093ed2d1c652f1536bf30ea753fa786c3e54550adc510c0",
+              "staleAfter": "4ed7ab4064f333ab9093ed2d1c652f1536bf30ea753fa786c3e54550adc510c0",
+              "revision": 202,
+              "seq": 420,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "fire"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "d9c0842e76e15569ddb732ed66536603ca190b187a2b39750c4e8addfeea68fc",
+              "staleAfter": "d9c0842e76e15569ddb732ed66536603ca190b187a2b39750c4e8addfeea68fc",
+              "revision": 215,
+              "seq": 454,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "fire"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "5e89e6fb22bf329af41673ac77ab2e5cff3043ae70919db891c8084858b47c1e",
+              "staleAfter": "5e89e6fb22bf329af41673ac77ab2e5cff3043ae70919db891c8084858b47c1e",
+              "revision": 228,
+              "seq": 487,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "fire"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "af669d44b0663ac10e41093f0478ca42661ea6339680bb7f37c2522e58967abc",
+              "staleAfter": "af669d44b0663ac10e41093f0478ca42661ea6339680bb7f37c2522e58967abc",
+              "revision": 248,
+              "seq": 532,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "fire"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "e830b91f68f54e9d180b6e43f1a312d0e58a474ade7be178898074cc6c583d06",
+              "staleAfter": "e830b91f68f54e9d180b6e43f1a312d0e58a474ade7be178898074cc6c583d06",
+              "revision": 267,
+              "seq": 575,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "fire"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "fecc86193fb859ed9c0e67c1395d38c0a130a4ad514eff508cb5d050dbdc975a",
+              "staleAfter": "fecc86193fb859ed9c0e67c1395d38c0a130a4ad514eff508cb5d050dbdc975a",
+              "revision": 281,
+              "seq": 612,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "fire"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "f76c05f653d9074fd11c84991e7803b134088d362c62ded013f10c46905d323e",
+              "staleAfter": "f76c05f653d9074fd11c84991e7803b134088d362c62ded013f10c46905d323e",
+              "revision": 293,
+              "seq": 646,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "fire"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "9233ea95e7fb15cb641c0537f1642badb058cfe9407eca39abc1cac1f2510db2",
+              "staleAfter": "9233ea95e7fb15cb641c0537f1642badb058cfe9407eca39abc1cac1f2510db2",
+              "revision": 302,
+              "seq": 671,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "fire"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "fc87868862b32b50249c4e4fbedf6d517dfad0310e88b5fad7659a8969f09f45",
+              "staleAfter": "fc87868862b32b50249c4e4fbedf6d517dfad0310e88b5fad7659a8969f09f45",
+              "revision": 307,
+              "seq": 688,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "848ec122b1fa90a96ef1d512d29a91d10ed2ac0465296dfc127f3971224df606",
+              "staleAfter": "848ec122b1fa90a96ef1d512d29a91d10ed2ac0465296dfc127f3971224df606",
+              "revision": 313,
+              "seq": 699,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "fire"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "3e25ffec71605edca02fb92c7f25a56962428b25adf53d524046141c4c2bd344",
+              "staleAfter": "3e25ffec71605edca02fb92c7f25a56962428b25adf53d524046141c4c2bd344",
+              "revision": 321,
+              "seq": 723,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "16ce807e91e7a32668a78a126de3c075e3e169e99c0ac1cb9758a21de26d87e5",
+              "staleAfter": "16ce807e91e7a32668a78a126de3c075e3e169e99c0ac1cb9758a21de26d87e5",
+              "revision": 326,
+              "seq": 733,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "fire"
+            }
+          ],
+          "illegalChoiceSha256": "f8597505538ee3d15a030458a5abd5c883d4fea6e10f1764ac79234c6d08f804",
+          "wrongResult": [
+            {
+              "revision": 7,
+              "window": "xunyou/confirm",
+              "indexInRange": true,
+              "diagnostic": "rejected after revision 7",
+              "sha256": "a9a5957a1caedc7d3b6982ddc0bc7e6a4828c5d5f17f63359465189c5a80851a"
+            }
+          ]
+        },
+        {
+          "seed": 1,
+          "variant": 7,
+          "restoreBefore": "096fbfa418818b03142bd56b8bd293f8d72762c725949b9afa93cbcf4f292329",
+          "restoreAfter": "096fbfa418818b03142bd56b8bd293f8d72762c725949b9afa93cbcf4f292329",
+          "traceSha256": "3f8b3747d34de9fd2163dd390ba3fb22cb0fba33e9b97da131a3c1b27cf167be",
+          "leanAccepted": true,
+          "negativeRejected": true,
+          "moves": 156,
+          "result": "内奸",
+          "winners": [
+            1
+          ],
+          "events": [
+            {
+              "source": "printed",
+              "staleBefore": "62028e16f62d7029694b91e052c16794e1faf1c91af90b21a4fa24bbc232e085",
+              "staleAfter": "62028e16f62d7029694b91e052c16794e1faf1c91af90b21a4fa24bbc232e085",
+              "revision": 8,
+              "seq": 17,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "arrows"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "783d9c66f40c03ce5862cba30591526aad65623645fc3256b9cadc22380a0923",
+              "staleAfter": "783d9c66f40c03ce5862cba30591526aad65623645fc3256b9cadc22380a0923",
+              "revision": 29,
+              "seq": 72,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "3776d35bab7ef7de9c8b78033086f7480eae8d2789f09421c832ca653c6f88c4",
+              "staleAfter": "3776d35bab7ef7de9c8b78033086f7480eae8d2789f09421c832ca653c6f88c4",
+              "revision": 45,
+              "seq": 104,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "arrows"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "7fbdfb1122d61454f0cdbf0b5107449653a0275d3ea2548b0865288a0c129c85",
+              "staleAfter": "7fbdfb1122d61454f0cdbf0b5107449653a0275d3ea2548b0865288a0c129c85",
+              "revision": 50,
+              "seq": 115,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "4e07bcdd3983b4a23c09f8d328fbebfa38f6b4c00aef355a39cf0bbb1bf55386",
+              "staleAfter": "4e07bcdd3983b4a23c09f8d328fbebfa38f6b4c00aef355a39cf0bbb1bf55386",
+              "revision": 75,
+              "seq": 167,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "arrows"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "03352f5ce54da83d514651b7f786b1d43f1eb05383f1fe5b13786b308d69fd04",
+              "staleAfter": "03352f5ce54da83d514651b7f786b1d43f1eb05383f1fe5b13786b308d69fd04",
+              "revision": 100,
+              "seq": 219,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "arrows"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "bb232823f4d1e4efb3a551572b9e272f9289f1dc590701fe4bb192148053dc29",
+              "staleAfter": "bb232823f4d1e4efb3a551572b9e272f9289f1dc590701fe4bb192148053dc29",
+              "revision": 121,
+              "seq": 263,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "arrows"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "235c65641d2d9ed9e8d55bd0d19a300ec1e7546422e925cc0f3d78d47b17b808",
+              "staleAfter": "235c65641d2d9ed9e8d55bd0d19a300ec1e7546422e925cc0f3d78d47b17b808",
+              "revision": 140,
+              "seq": 305,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "arrows"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "a22742e1dccbc20e3dc68b07901352156be1289553ca0f662de1e9b24e8fa263",
+              "staleAfter": "a22742e1dccbc20e3dc68b07901352156be1289553ca0f662de1e9b24e8fa263",
+              "revision": 145,
+              "seq": 326,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "e996244f482b522e255964db2c8cb37389cc3843842b2b1e5193c673f5b8e580",
+              "staleAfter": "e996244f482b522e255964db2c8cb37389cc3843842b2b1e5193c673f5b8e580",
+              "revision": 152,
+              "seq": 339,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "arrows"
+            }
+          ],
+          "illegalChoiceSha256": "983868edeb9286c492e7f7532eea6378fa14f4cf6537be431c3ae0cea20fdcd1",
+          "wrongResult": [
+            {
+              "revision": 7,
+              "window": "xunyou/confirm",
+              "indexInRange": true,
+              "diagnostic": "rejected after revision 7",
+              "sha256": "240c1e08fc54eabae1782e0b454b60c0b6dbc79d5f31fd1ff738ca1d34e9fbc0"
+            }
+          ]
+        },
+        {
+          "seed": 1,
+          "variant": 8,
+          "restoreBefore": "7487faf24e8da8593e6067ec0ab8073fcae7b0b10915754d574308d84ca2b464",
+          "restoreAfter": "7487faf24e8da8593e6067ec0ab8073fcae7b0b10915754d574308d84ca2b464",
+          "traceSha256": "3dbce4d69abb86d9101eaf827f69ee905a3d0885525aecf857fb191da5fc1774",
+          "leanAccepted": true,
+          "negativeRejected": true,
+          "moves": 131,
+          "result": "主忠",
+          "winners": [
+            0,
+            4
+          ],
+          "events": [
+            {
+              "source": "printed",
+              "staleBefore": "00f5953f07f346a06b40c99a4bc439e8449a5d46b88617181d6ca714d9c23688",
+              "staleAfter": "00f5953f07f346a06b40c99a4bc439e8449a5d46b88617181d6ca714d9c23688",
+              "revision": 8,
+              "seq": 17,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "invasion"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "4a28c5a73834992a53a38a9f52578c186a285b0b6e14a4f08e07e8bef3c72563",
+              "staleAfter": "4a28c5a73834992a53a38a9f52578c186a285b0b6e14a4f08e07e8bef3c72563",
+              "revision": 30,
+              "seq": 74,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "b2d255cdf6c22eaf735628525015db5ecfa91f5ac19ff845c9c6653f35af5f1c",
+              "staleAfter": "b2d255cdf6c22eaf735628525015db5ecfa91f5ac19ff845c9c6653f35af5f1c",
+              "revision": 45,
+              "seq": 105,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "invasion"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "1a363591d5de134a5db9a41d25dd7eb96df4851d60f27a1e0816f647ae84ef79",
+              "staleAfter": "1a363591d5de134a5db9a41d25dd7eb96df4851d60f27a1e0816f647ae84ef79",
+              "revision": 50,
+              "seq": 116,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "b5f7f244b850f0b30dea5d07129b08bdd9bcfd884a9d70cf436cd21cba210c8c",
+              "staleAfter": "b5f7f244b850f0b30dea5d07129b08bdd9bcfd884a9d70cf436cd21cba210c8c",
+              "revision": 72,
+              "seq": 167,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "invasion"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "ae0f615e19a91132f4f5e67cddf11218016379e911b03e5dc7b36ea8ca17c774",
+              "staleAfter": "ae0f615e19a91132f4f5e67cddf11218016379e911b03e5dc7b36ea8ca17c774",
+              "revision": 106,
+              "seq": 229,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "invasion"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "a02ab1bb7a78d3e68c237f8bc9f59d90183da444a57771c5978fa3ba18fa03ef",
+              "staleAfter": "a02ab1bb7a78d3e68c237f8bc9f59d90183da444a57771c5978fa3ba18fa03ef",
+              "revision": 121,
+              "seq": 274,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "invasion"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "cb62101d77abab62dda3c55015058fd375ec6fc2790f3fdb6350b950a82e857b",
+              "staleAfter": "cb62101d77abab62dda3c55015058fd375ec6fc2790f3fdb6350b950a82e857b",
+              "revision": 125,
+              "seq": 292,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "269c41370f515d841eca56a4fe2e48fcb48328c76de92cd3c86837059d53120b",
+              "staleAfter": "269c41370f515d841eca56a4fe2e48fcb48328c76de92cd3c86837059d53120b",
+              "revision": 131,
+              "seq": 304,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "invasion"
+            }
+          ],
+          "illegalChoiceSha256": "967160d1430017d04c69d751baad527fa7026c9937a8223f9c52cded1b435b94",
+          "wrongResult": [
+            {
+              "revision": 7,
+              "window": "xunyou/confirm",
+              "indexInRange": true,
+              "diagnostic": "rejected after revision 7",
+              "sha256": "4b42b2e033847b75a5f890c61b15fe211d0de3aa14ee6fbef96d95d2d96d3756"
+            }
+          ]
+        },
+        {
+          "seed": 1,
+          "variant": 9,
+          "restoreBefore": "a3901b3cb37a867d172c4e9c940b5ace7b3fb2f484cc0ac2144d5a297e15b51b",
+          "restoreAfter": "a3901b3cb37a867d172c4e9c940b5ace7b3fb2f484cc0ac2144d5a297e15b51b",
+          "traceSha256": "51282c9a80b9965d982b04f997cdf354590929fa93de1a524aa4a607eb578756",
+          "leanAccepted": true,
+          "negativeRejected": true,
+          "moves": 169,
+          "result": "反贼",
+          "winners": [
+            2,
+            3
+          ],
+          "events": [
+            {
+              "source": "printed",
+              "staleBefore": "65d537506554d6fcba0d002e4e044c2945f1ef226b505d29c91045d5b4a8c7a6",
+              "staleAfter": "65d537506554d6fcba0d002e4e044c2945f1ef226b505d29c91045d5b4a8c7a6",
+              "revision": 8,
+              "seq": 17,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "dismantle"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "2d69871c10cc6e828d16975781781b66de77e07696d9621769f889379bd2c9d5",
+              "staleAfter": "2d69871c10cc6e828d16975781781b66de77e07696d9621769f889379bd2c9d5",
+              "revision": 28,
+              "seq": 70,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "0df08c3cb072b01c162351129b2cf5bc1e91f17a32d2977ae5603aa8445e7fa8",
+              "staleAfter": "0df08c3cb072b01c162351129b2cf5bc1e91f17a32d2977ae5603aa8445e7fa8",
+              "revision": 42,
+              "seq": 98,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "peach"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "6dd23355b0e5c3a384c6f5d4c688932370816f835c7388e365e0ac11173bdfc0",
+              "staleAfter": "6dd23355b0e5c3a384c6f5d4c688932370816f835c7388e365e0ac11173bdfc0",
+              "revision": 57,
+              "seq": 132,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "13e1ef90b8f1e6051432051074359bf6478c0c4b7bd7f54811a47fae18f8ea77",
+              "staleAfter": "13e1ef90b8f1e6051432051074359bf6478c0c4b7bd7f54811a47fae18f8ea77",
+              "revision": 62,
+              "seq": 149,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "mixed"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "b26141f44d4f6456bd11c2d4d9aea1d9c03879bc3dd440386f24f3c81cf95890",
+              "staleAfter": "b26141f44d4f6456bd11c2d4d9aea1d9c03879bc3dd440386f24f3c81cf95890",
+              "revision": 68,
+              "seq": 166,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "peach"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "4d455262879f30e5bc86ad21f9948194ea24e821eb03cacd70ae5b6ff8e5866b",
+              "staleAfter": "4d455262879f30e5bc86ad21f9948194ea24e821eb03cacd70ae5b6ff8e5866b",
+              "revision": 87,
+              "seq": 208,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "26a895b9b7e0c3c81c1cd7da2c322cc85339399946ff90082d4caa6dc9596f21",
+              "staleAfter": "26a895b9b7e0c3c81c1cd7da2c322cc85339399946ff90082d4caa6dc9596f21",
+              "revision": 105,
+              "seq": 243,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "peach"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "a71b3061d0bd6d665308d412acb1c664a99a0a41cc7124047b69b42d5bbb713b",
+              "staleAfter": "a71b3061d0bd6d665308d412acb1c664a99a0a41cc7124047b69b42d5bbb713b",
+              "revision": 127,
+              "seq": 287,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "unavailable"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "6f025de1c6b303c423bad26996abab42f4c652b47841d795367bf55ff281ff6a",
+              "staleAfter": "6f025de1c6b303c423bad26996abab42f4c652b47841d795367bf55ff281ff6a",
+              "revision": 145,
+              "seq": 322,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "peach"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "265eb23770dbcc3e27c5250924a0c55133fbd206545dee664dcc949a73994662",
+              "staleAfter": "265eb23770dbcc3e27c5250924a0c55133fbd206545dee664dcc949a73994662",
+              "revision": 164,
+              "seq": 374,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "unavailable"
+            }
+          ],
+          "illegalChoiceSha256": "e405876272ac3cb758140cd99b5564866637b7a1feba44b8857ea99f13aee4d3",
+          "wrongResult": [
+            {
+              "revision": 7,
+              "window": "xunyou/confirm",
+              "indexInRange": true,
+              "diagnostic": "rejected after revision 7",
+              "sha256": "bcf72167e741de4dc5fce55faeff976936b0f0a7fcff147c927ae0a2ee7e9d4d"
+            }
+          ]
+        },
+        {
+          "seed": 1,
+          "variant": 10,
+          "restoreBefore": "1b2d4430a1c16d2c9237599858834a41ded6288bf6b445d3d41a436c90eb8026",
+          "restoreAfter": "1b2d4430a1c16d2c9237599858834a41ded6288bf6b445d3d41a436c90eb8026",
+          "traceSha256": "ffeda5a54635f92272eb0549ada85f5d689e4ec74dec351138d7366ad20a7213",
+          "leanAccepted": true,
+          "negativeRejected": true,
+          "moves": 74,
+          "result": "反贼",
+          "winners": [
+            2,
+            3
+          ],
+          "events": [
+            {
+              "source": "printed",
+              "staleBefore": "967a3954132101332289fd218588c55c2d11093ee721f63e7038635b871ce508",
+              "staleAfter": "967a3954132101332289fd218588c55c2d11093ee721f63e7038635b871ce508",
+              "revision": 8,
+              "seq": 17,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "harvest"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "d994e4b7363f132549256c23843f72f34947cdc75aaaec676761a606d5fda3e3",
+              "staleAfter": "d994e4b7363f132549256c23843f72f34947cdc75aaaec676761a606d5fda3e3",
+              "revision": 25,
+              "seq": 55,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "e6d69e7be9f93196f707eab2793f310ff32d13c1df98c22d6604406f783c52b2",
+              "staleAfter": "e6d69e7be9f93196f707eab2793f310ff32d13c1df98c22d6604406f783c52b2",
+              "revision": 33,
+              "seq": 64,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "23992d6236a921c0a0302085c703b7f9da83bdaf93d2f37ef4ba42da04009f3c",
+              "staleAfter": "23992d6236a921c0a0302085c703b7f9da83bdaf93d2f37ef4ba42da04009f3c",
+              "revision": 39,
+              "seq": 83,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "078b39a056beb18131cab7794e7147912235eda73b52a9da6e9e765f2d2308d4",
+              "staleAfter": "078b39a056beb18131cab7794e7147912235eda73b52a9da6e9e765f2d2308d4",
+              "revision": 59,
+              "seq": 125,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "harvest"
+            }
+          ],
+          "illegalChoiceSha256": "ab182122c90413fa7a86d90eade7b5ddc3225ce497e97555920770047b855907",
+          "wrongResult": [
+            {
+              "revision": 7,
+              "window": "xunyou/confirm",
+              "indexInRange": true,
+              "diagnostic": "rejected after revision 7",
+              "sha256": "8380e484517d78d3bf9ea077c4a4c1a7d5cacd858321bc5021d670fa50d401ac"
+            }
+          ]
+        },
+        {
+          "seed": 1,
+          "variant": 11,
+          "restoreBefore": "16a9ff11d3454d1c7615411ca5f4f5cfd9365b75e674bffca306c16555388008",
+          "restoreAfter": "16a9ff11d3454d1c7615411ca5f4f5cfd9365b75e674bffca306c16555388008",
+          "traceSha256": "f21c50b4886e14de93dc4ccf1f7e6c60bc297454a61391fb289b484ed6c37b90",
+          "leanAccepted": true,
+          "negativeRejected": true,
+          "moves": 130,
+          "result": "反贼",
+          "winners": [
+            2,
+            3
+          ],
+          "events": [
+            {
+              "source": "printed",
+              "staleBefore": "65d537506554d6fcba0d002e4e044c2945f1ef226b505d29c91045d5b4a8c7a6",
+              "staleAfter": "65d537506554d6fcba0d002e4e044c2945f1ef226b505d29c91045d5b4a8c7a6",
+              "revision": 8,
+              "seq": 17,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "dismantle"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "863b11a91c59ce3f5400a02302a85ac2c4ef144d49f307c14841068f5b1baf75",
+              "staleAfter": "863b11a91c59ce3f5400a02302a85ac2c4ef144d49f307c14841068f5b1baf75",
+              "revision": 40,
+              "seq": 90,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "dismantle"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "5ae2706f992271af90c33f7fae617ca08656d93a9b613ac4a85b17a3bfccfd83",
+              "staleAfter": "5ae2706f992271af90c33f7fae617ca08656d93a9b613ac4a85b17a3bfccfd83",
+              "revision": 78,
+              "seq": 171,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "dismantle"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "d5d342717b2467f2af4e6b9cdf72ad26f593ab782e9d94e62fd76c7cd989cc67",
+              "staleAfter": "d5d342717b2467f2af4e6b9cdf72ad26f593ab782e9d94e62fd76c7cd989cc67",
+              "revision": 116,
+              "seq": 247,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "dismantle"
+            }
+          ],
+          "illegalChoiceSha256": "f1e7da7de8eff6ef95c9f37a1a69c9a3a03a558cc3ad314d1a98046630f39f1c",
+          "wrongResult": [
+            {
+              "revision": 7,
+              "window": "xunyou/confirm",
+              "indexInRange": true,
+              "diagnostic": "rejected after revision 7",
+              "sha256": "a04f1c66d6a360931ef7c845ebe11dc30886a0aa4e21fc038c875330329bea2c"
+            }
+          ]
+        },
+        {
+          "seed": 1,
+          "variant": 12,
+          "restoreBefore": "d357a2152b1b3ecc059a2f58959442ccf64ae6a5f06bee6fd7c408268b669801",
+          "restoreAfter": "d357a2152b1b3ecc059a2f58959442ccf64ae6a5f06bee6fd7c408268b669801",
+          "traceSha256": "182cfb948c67ef7fefae8affd913c36ad1fefcefe6adc663a97c46e1cb1f0da7",
+          "leanAccepted": true,
+          "negativeRejected": true,
+          "moves": 178,
+          "result": "反贼",
+          "winners": [
+            2,
+            3
+          ],
+          "events": [
+            {
+              "source": "printed",
+              "staleBefore": "57c6d09a1d45d289534b8bd1d87a4fd532f78c182d0d663d0ac41a69cd2e3960",
+              "staleAfter": "57c6d09a1d45d289534b8bd1d87a4fd532f78c182d0d663d0ac41a69cd2e3960",
+              "revision": 13,
+              "seq": 17,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "steal"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "eab8f0d9572eeb8651e595a2b1e57dd484b848e2a0d67f648fdb693f8850ddd2",
+              "staleAfter": "eab8f0d9572eeb8651e595a2b1e57dd484b848e2a0d67f648fdb693f8850ddd2",
+              "revision": 45,
+              "seq": 90,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "steal"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "3dc54f3d1585fa48293725278747af2165bea6560fad44347dc3903910050508",
+              "staleAfter": "3dc54f3d1585fa48293725278747af2165bea6560fad44347dc3903910050508",
+              "revision": 58,
+              "seq": 119,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "a64122b8ce8542265bc1a9029dbd98b3508ee232d7ad51405fd7664f63abd35e",
+              "staleAfter": "a64122b8ce8542265bc1a9029dbd98b3508ee232d7ad51405fd7664f63abd35e",
+              "revision": 71,
+              "seq": 142,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "c3363b6f3d69e4c2ec1f038c40f7bf470fb3d94b8837ade9f3bde6f1bdc0b371",
+              "staleAfter": "c3363b6f3d69e4c2ec1f038c40f7bf470fb3d94b8837ade9f3bde6f1bdc0b371",
+              "revision": 85,
+              "seq": 178,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "steal"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "a5a2628697dacdfcf5e863f761bbb3ec5fb9934c3c429dd9ea6689b71547b375",
+              "staleAfter": "a5a2628697dacdfcf5e863f761bbb3ec5fb9934c3c429dd9ea6689b71547b375",
+              "revision": 102,
+              "seq": 215,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "803b07997a4f9a15285f7c4c4e4ed3c67d296e53d8d22d7fccd0db527540efa2",
+              "staleAfter": "803b07997a4f9a15285f7c4c4e4ed3c67d296e53d8d22d7fccd0db527540efa2",
+              "revision": 115,
+              "seq": 247,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "steal"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "8579bba160b006039ece456ad3d7fdc1154c186115b369730eb7a42710657f30",
+              "staleAfter": "8579bba160b006039ece456ad3d7fdc1154c186115b369730eb7a42710657f30",
+              "revision": 142,
+              "seq": 296,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "unavailable"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "96c986e0f1694af01ff4230fcab7565f9bc2fe70817095f237fb929ed7881b04",
+              "staleAfter": "96c986e0f1694af01ff4230fcab7565f9bc2fe70817095f237fb929ed7881b04",
+              "revision": 159,
+              "seq": 330,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "steal"
+            }
+          ],
+          "illegalChoiceSha256": "ccaf197cef7a83c824d36800ff768ed6c4df9bea2e4d88abb64d0fdc1115450a",
+          "wrongResult": [
+            {
+              "revision": 6,
+              "window": "xunyou/face",
+              "indexInRange": true,
+              "diagnostic": "invalid pilot continuation",
+              "sha256": "84e25350a42a4947375a39728fe59b0a4578d5e78243c69ea5ecc1fa02cb0c77"
+            },
+            {
+              "revision": 9,
+              "window": "xunyou/confirm",
+              "indexInRange": true,
+              "diagnostic": "invalid pilot continuation",
+              "sha256": "eb9efc33b32bb563a476c19a6da3893689fd1736b3923c26fc05fad8c6c6e650"
+            }
+          ]
+        },
+        {
+          "seed": 1,
+          "variant": 13,
+          "restoreBefore": "ec9f813a0e98aa149894eff1c8546a816695455e7ad7db45467bb31648b73355",
+          "restoreAfter": "ec9f813a0e98aa149894eff1c8546a816695455e7ad7db45467bb31648b73355",
+          "traceSha256": "a7ffa26156c12ee11f97c9be708dd1039d2be8c7dfacb764f8f962fa5971c763",
+          "leanAccepted": true,
+          "negativeRejected": true,
+          "moves": 173,
+          "result": "反贼",
+          "winners": [
+            2,
+            3
+          ],
+          "events": [
+            {
+              "source": "printed",
+              "staleBefore": "a6800da0d1c2ff367164e288662aa9da2d4d0c878bcee13672025f413fd1073f",
+              "staleAfter": "a6800da0d1c2ff367164e288662aa9da2d4d0c878bcee13672025f413fd1073f",
+              "revision": 8,
+              "seq": 17,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "chain"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "c4a33ebd38f6305c3493b7465d42a7ac1d70ec8565102c57d53a00c9074525c0",
+              "staleAfter": "c4a33ebd38f6305c3493b7465d42a7ac1d70ec8565102c57d53a00c9074525c0",
+              "revision": 29,
+              "seq": 72,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "41c70ee0ae9b1f3acf8daab129221bb21376fc0ea761e7d286aa9ddd7851d189",
+              "staleAfter": "41c70ee0ae9b1f3acf8daab129221bb21376fc0ea761e7d286aa9ddd7851d189",
+              "revision": 43,
+              "seq": 100,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "chain"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "faf22ef2f98680341debc5b23d60888be4744f6a7ebc5e53a4ee2a5a4ead31dc",
+              "staleAfter": "faf22ef2f98680341debc5b23d60888be4744f6a7ebc5e53a4ee2a5a4ead31dc",
+              "revision": 59,
+              "seq": 133,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "3c6eacdc43522a7e859b6414e68a008cd88aa5f49181b00396f4ac9cc6d020b0",
+              "staleAfter": "3c6eacdc43522a7e859b6414e68a008cd88aa5f49181b00396f4ac9cc6d020b0",
+              "revision": 64,
+              "seq": 150,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "mixed"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "96ccc3f1026ce91c35c005243220d680eabd682f4fbfbb91d11a7862a81231c4",
+              "staleAfter": "96ccc3f1026ce91c35c005243220d680eabd682f4fbfbb91d11a7862a81231c4",
+              "revision": 70,
+              "seq": 167,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "chain"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "6ffd3aa539d40c0ea874e221879b22ea5e59b540cf6995d37229f085a16f70f9",
+              "staleAfter": "6ffd3aa539d40c0ea874e221879b22ea5e59b540cf6995d37229f085a16f70f9",
+              "revision": 92,
+              "seq": 212,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "unavailable"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "c3301836e2ab9642db572f8b0e9928418cee4e6750bb1ac5af4acb581bdabbd4",
+              "staleAfter": "c3301836e2ab9642db572f8b0e9928418cee4e6750bb1ac5af4acb581bdabbd4",
+              "revision": 109,
+              "seq": 246,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "chain"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "54371b88912e590f6b761968eca033fbc961e7e299733a2dcb1771767c830c99",
+              "staleAfter": "54371b88912e590f6b761968eca033fbc961e7e299733a2dcb1771767c830c99",
+              "revision": 143,
+              "seq": 312,
+              "actor": 0,
+              "skillId": "sk-2162",
+              "branch": "chain"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "dfb2aae3dd31f9e7312241c1b73bceafd1e84054a9a40b23261b8b36c0a55c5c",
+              "staleAfter": "dfb2aae3dd31f9e7312241c1b73bceafd1e84054a9a40b23261b8b36c0a55c5c",
+              "revision": 162,
+              "seq": 354,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "36be13485bc30143fefda3a3fa3ea802aabb7594f55aa851d5fd5ef0fbc264b4",
+              "staleAfter": "36be13485bc30143fefda3a3fa3ea802aabb7594f55aa851d5fd5ef0fbc264b4",
+              "revision": 166,
+              "seq": 363,
+              "actor": 0,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            }
+          ],
+          "illegalChoiceSha256": "507ebc87245672b951411e7f834fe45f775b04dec37bc4f85b5337dcf336ac2e",
+          "wrongResult": [
+            {
+              "revision": 7,
+              "window": "xunyou/confirm",
+              "indexInRange": true,
+              "diagnostic": "rejected after revision 7",
+              "sha256": "4bd2a5005f1842ee501e82ec6218ac0326214af98a7d2950d685b6271592f0db"
+            }
+          ]
+        },
+        {
+          "seed": 11,
+          "variant": 8,
+          "restoreBefore": "9c2fb76d4be8ef021d31b3e3c97e9b4531b4119597f0729a396b2989dfd30a81",
+          "restoreAfter": "9c2fb76d4be8ef021d31b3e3c97e9b4531b4119597f0729a396b2989dfd30a81",
+          "traceSha256": "a8e8b111c8e6c308d5c9eb88ec2552b367ee1a0e1ff7596755d50c13aec6bf7e",
+          "leanAccepted": true,
+          "negativeRejected": true,
+          "moves": 126,
+          "result": "反贼",
+          "winners": [
+            2,
+            3
+          ],
+          "events": [
+            {
+              "source": "printed",
+              "staleBefore": "dcf1fb67f48c5880aec788f9b11860ec1a4636e40573e117d99e743822405569",
+              "staleAfter": "dcf1fb67f48c5880aec788f9b11860ec1a4636e40573e117d99e743822405569",
+              "revision": 41,
+              "seq": 71,
+              "actor": 4,
+              "skillId": "sk-2162",
+              "branch": "invasion"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "0705cd1ddf2b55c525e636e3048b43fbf98883b86cc8fb7721343b0d63221ff8",
+              "staleAfter": "0705cd1ddf2b55c525e636e3048b43fbf98883b86cc8fb7721343b0d63221ff8",
+              "revision": 75,
+              "seq": 142,
+              "actor": 4,
+              "skillId": "sk-2162",
+              "branch": "invasion"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "f2880932337f49c61f6360f1eeaa0026990b8acc1540402cde15c7142b44b765",
+              "staleAfter": "f2880932337f49c61f6360f1eeaa0026990b8acc1540402cde15c7142b44b765",
+              "revision": 90,
+              "seq": 175,
+              "actor": 4,
+              "skillId": "sk-2163",
+              "branch": "unavailable"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "ce78ee5cb2d422ce238123cd17c16b574f18bb85835551ef0dc41f8dce9dc640",
+              "staleAfter": "ce78ee5cb2d422ce238123cd17c16b574f18bb85835551ef0dc41f8dce9dc640",
+              "revision": 98,
+              "seq": 196,
+              "actor": 4,
+              "skillId": "sk-2162",
+              "branch": "invasion"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "46d83cab8ec839518876299572f0011b1a3309cd4492e4868ed68141cff1959d",
+              "staleAfter": "46d83cab8ec839518876299572f0011b1a3309cd4492e4868ed68141cff1959d",
+              "revision": 104,
+              "seq": 216,
+              "actor": 4,
+              "skillId": "sk-2163",
+              "branch": "discard"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "50da4cb4127d9fe468f09158e722efa96ca49d5c30b716f74e53ee2d9528814c",
+              "staleAfter": "50da4cb4127d9fe468f09158e722efa96ca49d5c30b716f74e53ee2d9528814c",
+              "revision": 112,
+              "seq": 227,
+              "actor": 4,
+              "skillId": "sk-2163",
+              "branch": "mixed"
+            },
+            {
+              "source": "printed",
+              "staleBefore": "a982ee5a56fda2b9230f066ffc87da75605fb993bd52eb20763e5e68d05e0272",
+              "staleAfter": "a982ee5a56fda2b9230f066ffc87da75605fb993bd52eb20763e5e68d05e0272",
+              "revision": 126,
+              "seq": 253,
+              "actor": 4,
+              "skillId": "sk-2162",
+              "branch": "invasion"
+            }
+          ],
+          "illegalChoiceSha256": "ccd07c873ac77881e4600a6ea433b81b3838d245f909acb091b9e9ede4c9b6e8",
+          "wrongResult": [
+            {
+              "revision": 40,
+              "window": "xunyou/confirm",
+              "indexInRange": true,
+              "diagnostic": "rejected after revision 40",
+              "sha256": "eb2e8f3c62ec184fe30eaa6c6ddb721c2bab19f3f0f20c29195ba698f8913fc4"
+            }
+          ]
+        }
+      ],
+      "publicEvents": 151,
+      "staleRejected": 151,
+      "totalMoves": 2490
+    },
+    "ranked": {
+      "liveEligibility": "pending",
+      "enabled": false,
+      "reason": "无当前赛事资格证据，试点拒绝该版。"
+    }
+  },
+  "deferred": [
+    {
+      "versionKey": "msgs-2161-guozhan",
+      "state": "deferred",
+      "includedInAcceptance": false
+    }
+  ],
+  "failures": [
+    {
+      "logSha256": "cc6c95a0351d7dba652fea3fa12098f4c5611e4bc92508d04916c739cb6ac401",
+      "cause": "铁索连环种子 1/5 修订 8 和 2/5 修订 60 状态账本拒绝。",
+      "fix": "以全手牌支付和转化回执验证铁索来源，保留两条种子。"
+    },
+    {
+      "logSha256": "98ebd9fa521b6c0c9e9e79c7227a4e26439d777a980e9230901ad61defe7842e",
+      "cause": "五谷丰登先亮牌导致奇策材料校验失败。",
+      "fix": "仅奇策五谷先支付手牌再亮牌。"
+    },
+    {
+      "logSha256": "8ac78b12381bfa2242fa44b4e88fba64878aeaadef869b040191a521d2723e9b",
+      "cause": "选择伪造先被转化回执拒绝，早于预期的后续窗口校验。",
+      "fix": "有回执的确认步骤要求对应修订拒绝，其余要求窗口拒绝。"
+    },
+    {
+      "logSha256": "a7b8e2dfa4f4a3750e75569b688ab7a8623c4526d75475455cdaae4ee460d79f",
+      "cause": "断言遗漏地址类型，15 项不匹配。",
+      "fix": "明确要求 kind 为 skill 后重验。"
+    }
+  ],
+  "pending": [
+    "独立身份试点默认关闭，尚未正式接入，当前赛季排位资格不明。",
+    "无立绘改编和分发权、无授权录音或真实语音播放验收。",
+    "待独立签收，国战版仅保留认领，不计入验收。"
+  ]
+}
