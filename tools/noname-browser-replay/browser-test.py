@@ -160,7 +160,8 @@ for name,bad in prefix_variants.items():
  assert kind=="BROWSER_REPLAY_FAIL" and any(k in result["error"] for k in ["replay mismatch at","bounded receipt pending boundary mismatch","unconsumed tape after boundary"]),(name,result)
  bounded_negative[name]=result["error"][:160]
 kind,result=browser("?mode=replay&bounded=1&early-boundary=1&tape=replay-boundary.json")
-assert kind=="BROWSER_REPLAY_FAIL" and "host-timer-boundary" in result["error"],result
-bounded_negative["actual-early-boundary"]=result["error"][:160]
+assert kind=="BROWSER_REPLAY_FAIL" and result["error"]=="cannot capture boundary with another boundary or queued host delivery",result
+assert any(t["api"]=="setInterval" and t["occurrence"]==1 for t in result["pending"]),result
+bounded_negative["actual-early-boundary"]={"error":result["error"],"ordinal":result["ordinal"],"pending":result["pending"]}
 prefix_summary={"digest":prefix["digest"],"entries":len(pe),"boundary":b["evidence"],"stopOrdinal":b["stopOrdinal"],"pending":[{"api":p["api"],"token":p["token"],"handle":p["handle"],"occurrence":p["occurrence"],"source":p["source"]["site"],"callbackTextSha256":hashlib.sha256(p["callback"]["text"].encode()).hexdigest()}],"recordTransport":prefix_record["transport"],"replayTransport":prefix_replay["transport"],"applicationCleanup":False,"fullMatchAccepted":False,"negative":bounded_negative}
 print(json.dumps({"digest":tape["digest"],"entries":len(entries),"counts":counts,"baselineGitBlob":"3cda2bb35700626168b880ec3d901cf4009c524a","baselineScenarios":3,"dynamicScenario":1,"nativeTimerProbe":record["timerProbe"],"intervalProbe":record["intervalProbe"],"intervalEvidence":interval_evidence,"boundedPrefix":prefix_summary,"recordTransport":record["transport"],"replayTransport":replayed["transport"],"seedState":record["seedState"],"nativeHistories":[len(x["nativeHistory"]) for x in record["actual"]+[record["dynamic"]]],"negative":negative,"fullMatchAccepted":False},ensure_ascii=False))
