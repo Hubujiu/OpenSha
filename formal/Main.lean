@@ -9,6 +9,8 @@ structure Transcript where
   deriving FromJson
 
 def validate (t : Transcript) (complete : Bool) : Except String Frame := do
+  unless t.initial.pilot.bladeEvade.isEmpty && t.initial.pilot.bladeOffer.isEmpty && t.initial.pilot.bladeEvents.isEmpty do
+    throw "invalid initial native Blade witness"
   unless !t.initial.flags.any (fun f => f.startsWith Zuoding.mark || f.startsWith "huomo/") do
     throw "invalid initial Zhong budget or source marker"
   let result := Kernel.audited t.initial t.moves complete
