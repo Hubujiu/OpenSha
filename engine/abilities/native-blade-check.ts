@@ -59,6 +59,16 @@ export function bladePairOK(p:BladePair):boolean {
      t.pilot.zhongQueued.length===1&&z.card===id&&z.source===o.source&&z.token===c.stamp&&z.form==="printed"&&z.face==="杀"&&z.suit===0&&eq(z.targets,[o.target])&&
      w.sourceSeq>o.defense.seq&&v.sourceSeq===w.sourceSeq&&w.eligible.includes(o.target)&&event(p,"play",o.source,id,w.sourceSeq,o.target);
  }
+ if(p.stage==="nonspade"){
+   if(!o||a||b||n||!menuOK(s,o)||c.kind!==0||c.choice>=o.cards.length||c.actor!==o.source||c.costs.length||c.targets.length)return false;
+   const id=o.cards[c.choice],moves=t.transfers,damage=t.pilot.zhongDamage[0];
+   return catalog[id]?.[2]!==0&&s.turn===t.turn&&s.owner===t.owner&&s.phase===t.phase&&!t.ticks.length&&t.prompt===3&&
+     eq(moves,[{id,src:3+4*o.source,dst:2,bottom:false},{id,src:2,dst:1,bottom:false},{id:o.card,src:2,dst:1,bottom:false}])&&
+     !t.resolving.includes(id)&&!t.resolving.includes(o.card)&&
+     t.people.every((p,i)=>eq(p.changes,i===o.target?[{kind:0,amount:1}]:[]))&&
+     t.pilot.zhongDamage.length===1&&damage?.target===o.target&&damage.amount===1&&damage.index===0&&damage.turn===s.turn&&damage.phase===3&&damage.at===0&&
+     !t.pilot.zhongQueued.length&&!t.pilot.zhongOffer.length&&p.events.length===1&&p.events[0].seq>o.defense.seq&&event(p,"play",o.source,id,p.events[0].seq,o.target);
+ }
  if(p.stage==="decline"){
    return sameClock(p)&&!!o&&!a&&!b&&!n&&menuOK(s,o)&&c.kind===0&&c.choice===o.cards.length&&c.actor===o.source&&!c.costs.length&&!c.targets.length&&
      exactPay(p,o.card,2,1)&&!t.resolving.includes(o.card)&&o.cards.every(id=>t.people[o.source].hand.includes(id))&&!t.pilot.zhongQueued.length&&!p.events.length;
@@ -71,7 +81,7 @@ export function bladePairOK(p:BladePair):boolean {
  return false;
 }
 export function bladeChainOK(pairs:BladePair[]):boolean{
- const stages=pairs.map(p=>p.stage),accept=stages.at(-1)==="reward";
- return eq(stages,accept?["direct","evade","menu","launch","reward"]:["direct","evade","menu","decline"])&&pairs.every(bladePairOK)&&
+ const stages=pairs.map(p=>p.stage),last=stages.at(-1);
+ return (last==="reward"?eq(stages,["direct","evade","menu","launch","reward"]):last==="nonspade"?eq(stages,["direct","evade","menu","nonspade"]):eq(stages,["direct","evade","menu","decline"]))&&pairs.every(bladePairOK)&&
  pairs.slice(1).every((p,i)=>eq(p.before,pairs[i].after)&&eq(p.bv,pairs[i].av));
 }
