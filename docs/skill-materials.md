@@ -4,9 +4,11 @@
 
 2026-12-28 核对了用户指定的 [武将图鉴](https://wiki.biligame.com/msgs/武将图鉴) 与 [技能图鉴](https://wiki.biligame.com/msgs/技能图鉴)。武将图鉴显示 770 个武将页面，技能图鉴显示 1769 个技能页面；经典、界限、国战、1V1 筛选相互重叠，不能相加。图鉴是动态查询页，初始 HTML 中的“结果 0 个”不代表没有武将。
 
-全量 API 获取**未完成**。图鉴修订为 43539，分类接口枚举 771 个武将页，和图鉴的 770 个页面仍须逐页对账。已解析前 300 页，其中 268 个纳入、32 个排除，技能页尚未入库。后续请求遇到 HTTP 567 后停止。`content/skill-materials/manifest.json` 保留失败与缺口，状态为 `incomplete`。
+已按分页接口完整取得并解析 771 个武将分类页，纳入 698 个，按包排除 68 个，另保留 5 个资料页，未决 0 个。图鉴修订 43539 的显示计数比分类少一页。[历史表](https://github.com/Hubujiu/OpenSha/blob/edf693c9cc7ee519720523c818842034c5b2596a/docs/tasks/hero-voices/roster.csv) 共 1,010 个版本，按页面 ID 去重后与本次 771 页集合完全相同。表中只有[吕虔](https://wiki.biligame.com/msgs/index.php?oldid=41569)标注为图鉴未列出的分类增补。保留这名武将。历史表仅作为页面身份对账，不能替代技能规则来源。
 
-续采可用 `node tools/skill-materials/import.mjs --checkpoint ../bwiki-checkpoint --interval-ms 1200000 --output ../bwiki-attempt`。间隔参数单位为毫秒，示例值是保守设置，未验证站点会接受。断点目录只供同次采集使用，含原始文本，保存在仓库外。只有成功的查询可被复用。不要把失败或不完整的试采覆盖到完整快照上。
+`node tools/skill-materials/roster.mjs --history` 可在带有保全历史的工作树重算原表与页面 ID 集合指纹。常规 CI 使用已记录的指纹核对实收页面、唯一性以及增补项。
+
+技能页正在按分类分页采集，当前提交的技能数仍为 0。`content/skill-materials/manifest.json` 保留采集进度与缺口，状态为 `incomplete`。续采命令为 `node tools/skill-materials/import.mjs --checkpoint ../bwiki-checkpoint --interval-ms 300000 --output ../bwiki-attempt`。每次请求间隔以毫秒为单位。断点目录只供同次采集使用，含原始文本，保存在仓库外。只有成功的查询可被复用。
 
 `source-scope.json` 是已观察到的分类范围，`curated-examples.json` 是五组独立的机制摘要，均有精确技能来源修订。它们用于解释需求，不计入全量导入数。它们也没有获得游戏运行时准入。下一次在来源可访问的环境运行导入器，或者提供合法获取的 MediaWiki 导出档案，才能形成完整快照。
 

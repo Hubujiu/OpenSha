@@ -9,6 +9,21 @@
     "revisionTimestamp": "2026-12-25T12:17:37Z",
     "revisionUrl": "https://wiki.biligame.com/msgs/index.php?oldid=43539"
   },
+  "legacyRoster": {
+    "revision": "edf693c9cc7ee519720523c818842034c5b2596a",
+    "path": "docs/tasks/hero-voices/roster.csv",
+    "fileSha256": "3127250d4ef9f1892ae9bd927ca7ee2ee76f09ef22f453e18a206408ccbb13da",
+    "versions": 1010,
+    "pages": 771,
+    "sortedPageIdsSha256": "48c2b2e0bcaa60da6eb2f53460c8fcc2752e2af510fc199bd20ac5ec5ecf5537",
+    "supplement": [
+      {
+        "page": 2777,
+        "title": "吕虔",
+        "revision": 41569
+      }
+    ]
+  },
   "observedPageCounters": {
     "generalPages": 770,
     "classicAndBreakthrough": 745,

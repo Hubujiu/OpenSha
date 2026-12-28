@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "source": "biligame-msgs",
-  "fetchedAt": "2026-12-28T15:09:59.958Z",
+  "fetchedAt": "2026-12-28T17:03:26.895Z",
   "indexSource": {
     "site": "biligame-msgs",
     "pageId": 93,
@@ -41,11 +41,14 @@
     }
   ],
   "counts": {
-    "generalPagesFetched": 300,
-    "generalsParsed": 300,
-    "includedGenerals": 268,
-    "excludedGenerals": 32,
+    "generalPagesFetched": 771,
+    "generalsParsed": 771,
+    "includedGenerals": 698,
+    "excludedGenerals": 68,
     "unresolvedGenerals": 0,
+    "referencePages": 5,
+    "referencesWithSkills": 0,
+    "referenceVariants": 0,
     "skillPagesFetched": 0,
     "skillPagesParsed": 0,
     "skillVariants": 0,
@@ -93,11 +96,13 @@
   },
   "issues": [
     {
-      "stage": "fetch:分类:武将",
-      "message": "Source HTTP 567",
-      "action": "query",
-      "kind": "access-blocked",
-      "status": 567
+      "stage": "enumerate:分类:技能",
+      "message": "Awaiting acquisition checkpoint"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1001",
+      "message": "No skill material found"
     },
     {
       "stage": "general-coverage",
@@ -116,7 +121,17 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1022",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:1039",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1040",
       "message": "No skill material found"
     },
     {
@@ -151,12 +166,32 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1077",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:1096",
       "message": "No skill material found"
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1097",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1103",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:1107",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1108",
       "message": "No skill material found"
     },
     {
@@ -171,7 +206,32 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1142",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1144",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1163",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1164",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:1165",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1166",
       "message": "No skill material found"
     },
     {
@@ -181,7 +241,32 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1189",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1190",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1191",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:1217",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:12191",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:12198",
       "message": "No skill material found"
     },
     {
@@ -191,7 +276,22 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:12405",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:12409",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1241",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:12413",
       "message": "No skill material found"
     },
     {
@@ -201,12 +301,137 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1252",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:12521",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:12525",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:12529",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:12574",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:12576",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:12580",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:12598",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:12602",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:12608",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:12612",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1270",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:12780",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1280",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:12800",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:12848",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1285",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:12856",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1292",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1295",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:1298",
       "message": "No skill material found"
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1299",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:12997",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:13000",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:13007",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:13013",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:13017",
       "message": "No skill material found"
     },
     {
@@ -226,12 +451,27 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:13035",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:13039",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:13041",
       "message": "No skill material found"
     },
     {
       "stage": "general-coverage",
       "generalId": "biligame-msgs:general:13045",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1311",
       "message": "No skill material found"
     },
     {
@@ -256,6 +496,16 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:13247",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1327",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:13374",
       "message": "No skill material found"
     },
@@ -266,7 +516,32 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1339",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:13399",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:13406",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:13410",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:13417",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:13421",
       "message": "No skill material found"
     },
     {
@@ -276,7 +551,27 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:13459",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:13478",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:13504",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:13509",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:13510",
       "message": "No skill material found"
     },
     {
@@ -286,7 +581,22 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1352",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:1356",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:13576",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:13580",
       "message": "No skill material found"
     },
     {
@@ -301,7 +611,37 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:13603",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:13604",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:13670",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:13676",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:13677",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:1368",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1369",
       "message": "No skill material found"
     },
     {
@@ -316,6 +656,11 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:13746",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:13751",
       "message": "No skill material found"
     },
@@ -326,7 +671,122 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:13819",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:13826",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1384",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:13873",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:13874",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:13875",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:13910",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:13933",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:13937",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:13955",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:13959",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14010",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14011",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14012",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14014",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14015",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14016",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14053",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:14060",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:141",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14116",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14122",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14124",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14126",
       "message": "No skill material found"
     },
     {
@@ -336,7 +796,72 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14157",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1416",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14162",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14164",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1419",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14252",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14254",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14255",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14278",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:1428",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14292",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14298",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14304",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14315",
       "message": "No skill material found"
     },
     {
@@ -346,7 +871,117 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14336",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14338",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:1438",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14380",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14386",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14390",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14393",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14396",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14413",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14419",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14421",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14423",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14427",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14434",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14437",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14451",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1447",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14499",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1451",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14514",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1462",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14640",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14642",
       "message": "No skill material found"
     },
     {
@@ -356,7 +991,42 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14644",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:1475",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1476",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14782",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14833",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14859",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:14895",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1490",
       "message": "No skill material found"
     },
     {
@@ -381,7 +1051,17 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:15191",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:15202",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:15209",
       "message": "No skill material found"
     },
     {
@@ -391,7 +1071,47 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1532",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:1536",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:15385",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:15394",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:15398",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1541",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:15418",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1551",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:15548",
       "message": "No skill material found"
     },
     {
@@ -406,6 +1126,11 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:15701",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:1577",
       "message": "No skill material found"
     },
@@ -416,7 +1141,27 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:15840",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:1586",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:15876",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1588",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:15884",
       "message": "No skill material found"
     },
     {
@@ -426,12 +1171,37 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:15925",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:15934",
       "message": "No skill material found"
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:15993",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:16001",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:16002",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:16009",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1602",
       "message": "No skill material found"
     },
     {
@@ -456,7 +1226,32 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1609",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:1613",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:16130",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:16135",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:16143",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:16150",
       "message": "No skill material found"
     },
     {
@@ -472,6 +1267,21 @@
     {
       "stage": "general-coverage",
       "generalId": "biligame-msgs:general:1625",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:16339",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1637",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:16397",
       "message": "No skill material found"
     },
     {
@@ -506,7 +1316,52 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:16493",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1651",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:16520",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:16531",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:16560",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:16587",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:1659",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:16592",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:16607",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1663",
       "message": "No skill material found"
     },
     {
@@ -516,7 +1371,57 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1666",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:1669",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1670",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1671",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:16730",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:16746",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:16749",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:16761",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:16776",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:16779",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:16782",
       "message": "No skill material found"
     },
     {
@@ -526,7 +1431,42 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:16800",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:16860",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:16920",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:16924",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:16927",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:16930",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:16933",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:16936",
       "message": "No skill material found"
     },
     {
@@ -536,7 +1476,22 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:16985",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1700",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:17025",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:17046",
       "message": "No skill material found"
     },
     {
@@ -546,12 +1501,77 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:17052",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:17056",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:17058",
       "message": "No skill material found"
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:17063",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:17076",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:17086",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:17093",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:17099",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:17104",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1711",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1712",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1713",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:17298",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:17307",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:17310",
       "message": "No skill material found"
     },
     {
@@ -581,6 +1601,21 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:17424",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:17429",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:17464",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:17467",
       "message": "No skill material found"
     },
@@ -601,7 +1636,27 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:17475",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:17485",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:17486",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:17487",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1749",
       "message": "No skill material found"
     },
     {
@@ -616,7 +1671,57 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1751",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1752",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1753",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:17537",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:17542",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:17547",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:17554",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:17563",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:17571",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:17576",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:17581",
       "message": "No skill material found"
     },
     {
@@ -632,6 +1737,41 @@
     {
       "stage": "general-coverage",
       "generalId": "biligame-msgs:general:17584",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:17585",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:17587",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:176",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:17648",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:17663",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:17672",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:17680",
       "message": "No skill material found"
     },
     {
@@ -656,12 +1796,67 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1803",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1817",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1827",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:1835",
       "message": "No skill material found"
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1836",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1837",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:1854",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1864",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1869",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1874",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1883",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1890",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1893",
       "message": "No skill material found"
     },
     {
@@ -681,7 +1876,22 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1921",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:1928",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1931",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1932",
       "message": "No skill material found"
     },
     {
@@ -692,6 +1902,16 @@
     {
       "stage": "general-coverage",
       "generalId": "biligame-msgs:general:1955",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:196",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:1963",
       "message": "No skill material found"
     },
     {
@@ -711,12 +1931,27 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2009",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:2016",
       "message": "No skill material found"
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2017",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:2020",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2027",
       "message": "No skill material found"
     },
     {
@@ -737,6 +1972,16 @@
     {
       "stage": "general-coverage",
       "generalId": "biligame-msgs:general:2058",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2078",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:208",
       "message": "No skill material found"
     },
     {
@@ -771,6 +2016,11 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2122",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:2127",
       "message": "No skill material found"
     },
@@ -786,7 +2036,22 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2150",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:2153",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2161",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2168",
       "message": "No skill material found"
     },
     {
@@ -796,7 +2061,27 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2184",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:2191",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2200",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2206",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2211",
       "message": "No skill material found"
     },
     {
@@ -826,7 +2111,17 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2256",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:2259",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2263",
       "message": "No skill material found"
     },
     {
@@ -846,7 +2141,17 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2280",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:2287",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2293",
       "message": "No skill material found"
     },
     {
@@ -862,6 +2167,11 @@
     {
       "stage": "general-coverage",
       "generalId": "biligame-msgs:general:2325",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2326",
       "message": "No skill material found"
     },
     {
@@ -891,12 +2201,37 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2363",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:2372",
       "message": "No skill material found"
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2379",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:2381",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2391",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2404",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2410",
       "message": "No skill material found"
     },
     {
@@ -911,7 +2246,37 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2435",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:244",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2444",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2451",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2457",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2463",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2468",
       "message": "No skill material found"
     },
     {
@@ -921,7 +2286,17 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2481",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:2488",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2493",
       "message": "No skill material found"
     },
     {
@@ -931,7 +2306,42 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2512",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2520",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2529",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2530",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2531",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:2548",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2556",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2562",
       "message": "No skill material found"
     },
     {
@@ -941,7 +2351,37 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2578",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:2581",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2584",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2587",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2590",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2593",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2596",
       "message": "No skill material found"
     },
     {
@@ -956,7 +2396,32 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2605",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2608",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:2611",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2614",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:263",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2693",
       "message": "No skill material found"
     },
     {
@@ -967,6 +2432,11 @@
     {
       "stage": "general-coverage",
       "generalId": "biligame-msgs:general:2708",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2712",
       "message": "No skill material found"
     },
     {
@@ -986,6 +2456,11 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2736",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:274",
       "message": "No skill material found"
     },
@@ -996,7 +2471,37 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2752",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:2759",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2762",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2768",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2777",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2785",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2786",
       "message": "No skill material found"
     },
     {
@@ -1006,7 +2511,27 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2799",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:2800",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2808",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2812",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2828",
       "message": "No skill material found"
     },
     {
@@ -1031,6 +2556,11 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2862",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:2865",
       "message": "No skill material found"
     },
@@ -1046,12 +2576,27 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2875",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:2876",
       "message": "No skill material found"
     },
     {
       "stage": "general-coverage",
       "generalId": "biligame-msgs:general:2889",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2890",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2891",
       "message": "No skill material found"
     },
     {
@@ -1066,7 +2611,27 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2924",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2931",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:2935",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2938",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:2939",
       "message": "No skill material found"
     },
     {
@@ -1106,7 +2671,37 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3004",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:3011",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3018",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3024",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3034",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3051",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3056",
       "message": "No skill material found"
     },
     {
@@ -1116,7 +2711,27 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3073",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3078",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:3081",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3086",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3093",
       "message": "No skill material found"
     },
     {
@@ -1126,7 +2741,22 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3105",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3116",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:3120",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3125",
       "message": "No skill material found"
     },
     {
@@ -1146,7 +2776,17 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3148",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:3159",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3166",
       "message": "No skill material found"
     },
     {
@@ -1161,7 +2801,47 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3193",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3198",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3203",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3208",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:3213",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3216",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3221",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3226",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3234",
       "message": "No skill material found"
     },
     {
@@ -1201,7 +2881,17 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:328",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:3295",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3300",
       "message": "No skill material found"
     },
     {
@@ -1212,6 +2902,11 @@
     {
       "stage": "general-coverage",
       "generalId": "biligame-msgs:general:3307",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3312",
       "message": "No skill material found"
     },
     {
@@ -1241,7 +2936,37 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3345",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3349",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3354",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:3360",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3369",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3374",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3378",
       "message": "No skill material found"
     },
     {
@@ -1251,7 +2976,32 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3397",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:3403",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3408",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3412",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3417",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3432",
       "message": "No skill material found"
     },
     {
@@ -1261,7 +3011,27 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:344",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:3443",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3447",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3453",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3477",
       "message": "No skill material found"
     },
     {
@@ -1271,7 +3041,127 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:351",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3521",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3525",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3530",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3534",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3547",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:355",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3558",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3562",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:359",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3591",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3602",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3617",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3627",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:363",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3635",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3639",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3664",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:367",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3670",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3680",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3683",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3727",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3728",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3773",
       "message": "No skill material found"
     },
     {
@@ -1286,7 +3176,52 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3807",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3814",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3833",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3838",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3899",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3906",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3915",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3928",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:3931",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3956",
       "message": "No skill material found"
     },
     {
@@ -1296,7 +3231,17 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3986",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:3990",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:3994",
       "message": "No skill material found"
     },
     {
@@ -1311,7 +3256,32 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:4059",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:406",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:4067",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:4073",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:4079",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:4084",
       "message": "No skill material found"
     },
     {
@@ -1331,7 +3301,17 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:4116",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:412",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:4123",
       "message": "No skill material found"
     },
     {
@@ -1351,6 +3331,11 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:4148",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:432",
       "message": "No skill material found"
     },
@@ -1366,12 +3351,27 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:4367",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:4398",
       "message": "No skill material found"
     },
     {
       "stage": "general-coverage",
       "generalId": "biligame-msgs:general:440",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:4402",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:4408",
       "message": "No skill material found"
     },
     {
@@ -1391,12 +3391,52 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:4643",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:4647",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:467",
       "message": "No skill material found"
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:473",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:4743",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:480",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:487",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:498",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:501",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:520",
       "message": "No skill material found"
     },
     {
@@ -1411,12 +3451,47 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:5356",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:536",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:5366",
       "message": "No skill material found"
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:546",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:559",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:561",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:568",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:569",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:570",
       "message": "No skill material found"
     },
     {
@@ -1431,6 +3506,76 @@
     },
     {
       "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:599",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:621",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:624",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:628",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:632",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:639",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:644",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:649",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:662",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:665",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:666",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:671",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:673",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:679",
+      "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
       "generalId": "biligame-msgs:general:917",
       "message": "No skill material found"
     },
@@ -1438,14 +3583,19 @@
       "stage": "general-coverage",
       "generalId": "biligame-msgs:general:967",
       "message": "No skill material found"
+    },
+    {
+      "stage": "general-coverage",
+      "generalId": "biligame-msgs:general:981",
+      "message": "No skill material found"
     }
   ],
   "completenessMeaning": "Acquisition and parsing coverage only; lexical tags do not establish semantic equivalence or runtime admission.",
   "rights": "Only names, classification, revision references, fingerprints, and independently selected mechanism labels are published. Descriptions, voice lines, artwork, and audio are not redistributed.",
   "artifacts": {
     "generals.json": {
-      "sha256": "1d94a6d6ce12481f9826d1ae5671d4b1fc4e9e0485702c5821707b4db4cc3b0b",
-      "bytes": 198158
+      "sha256": "960b4fe2612044649d188cc0356c35bd97bf9580d79f001dbc042d511dfd9c09",
+      "bytes": 504038
     },
     "skills.json": {
       "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
