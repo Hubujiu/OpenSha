@@ -1,0 +1,65 @@
+name: Exact Jie Dai actual fixed host and Lean replay / old isolated controls
+on:
+  push:
+    branches: ['dot/h2-jie-dai-proof-check']
+    paths: ['.github/workflows/jie-dai-proof-readonly.yml']
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 7166a24905c0f6005d19cbb60c87bf455c3379a1
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Fast fixed real Game host before Lean
+        run: |
+          if ((git rev-parse HEAD) -ne '7166a24905c0f6005d19cbb60c87bf455c3379a1') { throw 'Unexpected source' }
+          foreach ($pair in @("1 accept","1 black","13 black","14 black","1 decline")) {
+            $items=$pair.Split(" ")
+            node tools/compare-preflight/real-jie-dai.mjs $items[0] $items[1] --host-only
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - name: Install fixed toolchain
+        run: |
+          ./tools/ci/install.ps1 -Job code
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./tools/ci/install.ps1 -Job proof
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: NSH check, original exact tests, prior roster controls, Lean build and generated
+        run: |
+          nsh.exe check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($file in @("tests/msgs-1556.test.ts","tests/caoang-pilot.test.ts","tests/h110-cohort.test.ts","tests/qingjian-migration.test.ts","tests/zhou-classic-pilot.test.ts","tests/hero-pilot.test.ts")) {
+            nsh.exe test $file --jobs 4
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          Push-Location formal
+          try {
+            lake.exe build
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            lean.exe H21556.lean
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            lake.exe env lean Audit.lean
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally { Pop-Location }
+          New-Item -ItemType Directory -Force .nsh/verify | Out-Null
+          & formal/.lake/build/bin/rules.exe generate .nsh/verify/jie-dai-generated.ts
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node -e "const a=require('node:fs');const t=p=>a.readFileSync(p,'utf8').replaceAll('\r\n','\n');require('node:assert').strictEqual(t('engine/generated.ts'),t('.nsh/verify/jie-dai-generated.ts'));console.log('EXACT_GENERATED_OK')"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: True exact complete five-seat replays and classified canonical tamper controls
+        run: |
+          foreach ($pair in @("1 accept","1 black","13 black","14 black","1 decline")) {
+            $items=$pair.Split(" ")
+            node tools/compare-preflight/real-jie-dai.mjs $items[0] $items[1]
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          git diff --exit-code HEAD
