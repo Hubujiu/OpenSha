@@ -246,3 +246,15 @@ test('faction size, matching faction and repeat resolution have distinct scopes'
     'atom.query.matchFaction','atom.query.factionSize','atom.card.repeatResolution'])assert(keys.includes(code),code);
   assert(!input(4,'若与你势力相同，摸两张牌。').terms.some(t=>t.key==='query.factionSize'));
 });
+
+test('non-locked skill suspension and missing physical materials stay distinct from compulsory triggers',()=>{
+  const labels=text=>input(101,text).terms.map(t=>t.scope+'.'+t.key);
+  const selected=labels('若没有对应实体牌，当前回合角色的非锁定技失效。');
+  for(const k of ['atom.skill.disable','state.loadout','state.turnOwner','target.current','target.skill',
+                  'condition.noMaterial','condition.nonLocked'])assert(selected.includes(k),k);
+  for(const k of ['condition.locked','trigger.continuous'])assert(!selected.includes(k),k);
+  const mixed=labels('锁定技，其他角色的非锁定技本回合无效。');
+  for(const k of ['condition.locked','condition.nonLocked','trigger.continuous','atom.skill.disable'])
+    assert(mixed.includes(k),k);
+  assert(!labels('有对应实体牌时生效。').includes('condition.noMaterial'));
+});
