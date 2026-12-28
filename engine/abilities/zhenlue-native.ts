@@ -2,12 +2,12 @@ import type {Game,Player,Use} from "../model.ts";
 import type {Card} from "../cards.ts";
 import {has} from "./loadout.ts";
 import {emit} from "../zones.ts";
-import {yongdiHero,yongdiVersion,zhenlueIdentity} from "./yongdi-binding.ts";
+import {yongdiHero,yongdiVersion,spZhenlueScope} from "./yongdi-binding.ts";
 export type ZhenOrigin=Readonly<{card:number;actor:number;name:string;family:number;stamp:number;locked:boolean}>;
 export type ZhenVeto=Readonly<{card:number;actor:number;subject:number;kind:"trick"|"counter";stamp:number}>;
 function active(g:Game,p:Player){
  const h=p.general;
- return g.scenario.id===zhenlueIdentity&&p.life==="alive"&&h?.versionKey===yongdiVersion&&h.name===yongdiHero.name&&"revision" in h&&h.revision===yongdiHero.revision&&
+ return spZhenlueScope(g.scenario.id)&&p.life==="alive"&&h?.versionKey===yongdiVersion&&h.name===yongdiHero.name&&"revision" in h&&h.revision===yongdiHero.revision&&
  h.hp===3&&h.faction==="魏"&&h.gender==="男"&&JSON.stringify(h.skills)===JSON.stringify(yongdiHero.skills)&&has(p,"缜略");
 }
 export function zhenDelayBlocked(g:Game,p:Player,face:Card){
@@ -18,7 +18,7 @@ export function zhenOriginLive(g:Game,id:number){
 }
 /** Actual ordinary/delayed use or counter reply after its physical paid move. */
 export function zhenOrigin(g:Game,actor:number,id:number,face:Card,physical:readonly number[]){
- if(g.scenario.id!==zhenlueIdentity||face.family!=="锦囊"&&face.family!=="延时")return;
+ if(!spZhenlueScope(g.scenario.id)||face.family!=="锦囊"&&face.family!=="延时")return;
  if(physical.length!==1||physical[0]!==id||!g.resolving.includes(id))throw Error("Unsupported ZhenLue physical origin");
  const family=face.family==="锦囊"?1:2,entry:ZhenOrigin=Object.freeze({card:id,actor,name:face.name,family,stamp:g.revision,
    locked:family===1&&active(g,g.players[actor])});
@@ -28,7 +28,7 @@ export function zhenOrigin(g:Game,actor:number,id:number,face:Card,physical:read
 /** Only a recorded protected ordinary trick gets bypassed. Its native use
  * provenance persists even if processing spans subsequent decisions. */
 export function zhenCounterVeto(g:Game,use:Use,face:Card,kind:"trick"|"counter"){
- if(g.scenario.id!==zhenlueIdentity||use.judging||face.family!=="锦囊")return false;
+ if(!spZhenlueScope(g.scenario.id)||use.judging||face.family!=="锦囊")return false;
  const receipt=g.zhenOrigins?.find(x=>x.card===use.card&&x.actor===use.actor&&x.name===face.name);
  if(!receipt||!receipt.locked)return false;
  const subject=use.target??use.actor;
@@ -38,7 +38,7 @@ export function zhenCounterVeto(g:Game,use:Use,face:Card,kind:"trick"|"counter")
  return true;
 }
 export function zhenlueProjection(g:Game){
- if(g.scenario.id!==zhenlueIdentity){
+ if(!spZhenlueScope(g.scenario.id)){
   if(g.zhenOrigins?.length||g.zhenCreated?.length||g.zhenVetoes?.length)throw Error("Unexpected ZhenLue state");
   return {};
  }

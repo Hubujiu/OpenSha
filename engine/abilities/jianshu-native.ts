@@ -7,7 +7,7 @@ import {receive} from "../movement.ts";
 import {detach,emit,pick} from "../zones.ts";
 import {payment,cost} from "./payment.ts";
 import {rule} from "../vm.ts";
-import {yongdiHero,yongdiVersion,jianshuIdentity} from "./yongdi-binding.ts";
+import {yongdiHero,yongdiVersion,spJianshuScope} from "./yongdi-binding.ts";
 export {jianshuIdentity} from "./yongdi-binding.ts";
 export const jianshuKey="间书";
 export type JianshuReceipt={actor:number;left:number;right:number;gift:number;at:number;first?:number;second?:number;winner?:number;discarded:number[];losses:number[];phase:"picking"|"settling"|"done"};
@@ -17,7 +17,7 @@ export type JianshuEffect={kind:"jianshu";actor:number}&(
  {stage:"penalty";remaining:number;card:number;at:number}|{stage:"loss";target:number}|{stage:"finish"});
 function source(g:Game,p:Player){
  const h=p.general;
- return g.scenario.id===jianshuIdentity&&h?.versionKey===yongdiVersion&&h.name===yongdiHero.name&&"revision" in h&&h.revision===yongdiHero.revision&&
+ return spJianshuScope(g.scenario.id)&&h?.versionKey===yongdiVersion&&h.name===yongdiHero.name&&"revision" in h&&h.revision===yongdiHero.revision&&
   h.hp===3&&h.gender==="男"&&h.faction==="魏"&&JSON.stringify(h.skills)===JSON.stringify(yongdiHero.skills);
 }
 function ready(g:Game,p:Player){
@@ -37,7 +37,7 @@ export function jianshuAvailable(g:Game,p:Player){
 }
 
 export function openJianshu(g:Game,actor:number,name:string){
- if(name!==jianshuKey||g.scenario.id!==jianshuIdentity)return false;
+ if(name!==jianshuKey||!spJianshuScope(g.scenario.id))return false;
  const p=g.players[actor];
  if(!jianshuAvailable(g,p))throw Error("Invalid Jianshu activation");
  pick(g,actor,"间书 · 选择黑色手牌",[...black(g,p).map(card=>({card,label:label(g,card),steps:[{kind:"jianshu" as const,stage:"card" as const,actor,card,at:g.revision}]})),omit]);
@@ -110,7 +110,7 @@ export function resolveJianshu(g:Game,e:JianshuEffect){
 }
 export function jianshuProjection(g:Game){
  const r=g.jianshuReceipt,q=g.prompt,e=q?.kind==="pick"?q.options[0]?.steps[0]:undefined;
- if(g.scenario.id!==jianshuIdentity){if(r)throw Error("Unexpected Jianshu state");return {};}
+ if(!spJianshuScope(g.scenario.id)){if(r)throw Error("Unexpected Jianshu state");return {};}
  const step=e?.kind==="jianshu"&&q?.kind==="pick"?e:undefined;
  const menu=step&&q?.kind==="pick"?(step.stage==="card"||step.stage==="first"||step.stage==="second"||step.stage==="penalty"?q.options.flatMap(o=>o.card===undefined?[]:[o.card]):q.options.flatMap(o=>o.target===undefined?[]:[o.target])):[];
  return {jianshu:{stage:step?.stage??"",card:step&&(step.stage==="left"||step.stage==="right")?step.card+1:0,

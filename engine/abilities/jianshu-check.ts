@@ -25,13 +25,13 @@ export function jianshuFrameAvailable(s:Frame){
 }
 export function jianshuOpening(s:Frame){
  const j=s.pilot.jianshu;
- return !j||!j.receipt&&!j.stage&&s.people.length===5&&!s.seatRing&&!s.pilot.yongdi&&!s.pilot.jinglue&&
+ return !j||!j.receipt&&!j.stage&&s.people.length===5&&!s.seatRing&&(!s.pilot.yongdi||s.pilot.spCombined===true)&&!s.pilot.jinglue&&
   same(s.book,basePack.rules)&&s.pool.flat().every(n=>n===version||roster.some(h=>h.name===n));
 }
 export function jianshuFields(s:Frame){
  const j=s.pilot.jianshu;
  if(!j)return true;
- if(s.people.length!==5||s.seatRing||s.pilot.yongdi||s.pilot.jinglue||!Array.isArray(j.menu)||!integer(j.card)||!integer(j.left))return false;
+ if(s.people.length!==5||s.seatRing||s.pilot.yongdi&&s.pilot.spCombined!==true||s.pilot.jinglue||!Array.isArray(j.menu)||!integer(j.card)||!integer(j.left))return false;
  const r=j.receipt;
  if(!r){
   if(!j.stage)return !j.menu.length&&!j.card&&!j.left;

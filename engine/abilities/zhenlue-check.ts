@@ -12,14 +12,22 @@ function shape(s:Frame,o:ZhenOrigin){
    (o.family===1||o.family===2)&&family(o.name)===o.family&&typeof o.locked==="boolean"&&
    o.locked===(o.family===1&&s.people[o.actor].general===version);
 }
+function combinedFields(s:Frame){
+ const p=s.pilot;
+ if(p.spCombined!==undefined&&typeof p.spCombined!=="boolean")return false;
+ if(p.spCombined!==true)return true;
+ return !!p.yongdi&&!!p.jianshu&&!!p.zhenlue&&s.people.length===5&&!s.seatRing&&!p.baiyi&&!p.jinglue;
+}
 export function zhenOpening(s:Frame){
+ if(!combinedFields(s))return false;
  const z=s.pilot.zhenlue;
- return !z||s.people.length===5&&!s.seatRing&&!s.pilot.yongdi&&!s.pilot.jianshu&&!s.pilot.jinglue&&same(s.book,basePack.rules)&&
+ return !z||s.people.length===5&&!s.seatRing&&(s.pilot.spCombined===true||!s.pilot.yongdi&&!s.pilot.jianshu)&&!s.pilot.jinglue&&same(s.book,basePack.rules)&&
    s.pool.flat().every(n=>n===version||roster.some(h=>h.name===n))&&[z.active,z.created,z.vetoes,z.windows].every(x=>Array.isArray(x)&&!x.length);
 }
 export function zhenFields(s:Frame){
+ if(!combinedFields(s))return false;
  const z=s.pilot.zhenlue;if(!z)return true;
- if(s.people.length!==5||s.seatRing||s.pilot.yongdi||s.pilot.jianshu||s.pilot.jinglue||
+ if(s.people.length!==5||s.seatRing||s.pilot.spCombined!==true&&(s.pilot.yongdi||s.pilot.jianshu)||s.pilot.jinglue||
     ![z.active,z.created,z.vetoes,z.windows].every(Array.isArray))return false;
  if(!z.active.every(o=>shape(s,o)&&live(s,o.card))||new Set(z.active.map(o=>o.card)).size!==z.active.length||
    !z.created.every(o=>shape(s,o)&&o.stamp===s.revision)||z.created.length>1)return false;
@@ -35,6 +43,7 @@ export function zhenFields(s:Frame){
  });
 }
 export function zhenlueMatches(s:Frame,t:Frame,c:Command){
+ if(!combinedFields(s)||!combinedFields(t)||(s.pilot.spCombined??false)!==(t.pilot.spCombined??false))return false;
  const a=s.pilot.zhenlue,b=t.pilot.zhenlue;
  if(!a&&!b)return true;
  if(!a||!b||!zhenFields(s)||!zhenFields(t))return false;

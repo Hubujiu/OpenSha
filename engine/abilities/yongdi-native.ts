@@ -1,6 +1,6 @@
 import type {Game,Player,Effect} from "../model.ts";
 import {has} from "./loadout.ts";
-import {yongdiHero,yongdiIdentity,yongdiVersion} from "./yongdi-binding.ts";
+import {yongdiHero,spYongdiScope,yongdiVersion} from "./yongdi-binding.ts";
 import {trialVitals} from "../health.ts";
 import {pick,emit} from "../zones.ts";
 import {omit} from "./jobs.ts";
@@ -9,7 +9,7 @@ export type YongdiEffect={kind:"yongdi";actor:number;target:number;at:number};
 export type YongdiGrant=Readonly<{issuer:number;recipient:number;at:number}>;
 function source(g:Game,p:Player){
  const h=p.general;
- return g.scenario.id===yongdiIdentity&&h?.versionKey===yongdiVersion&&h.name===yongdiHero.name&&"revision" in h&&h.revision===yongdiHero.revision&&
+ return spYongdiScope(g.scenario.id)&&h?.versionKey===yongdiVersion&&h.name===yongdiHero.name&&"revision" in h&&h.revision===yongdiHero.revision&&
   h.hp===3&&h.gender==="男"&&h.faction==="魏"&&JSON.stringify(h.skills)===JSON.stringify(yongdiHero.skills);
 }
 function target(g:Game,p:Player){
@@ -41,13 +41,13 @@ export function resolveYongdi(g:Game,e:YongdiEffect){
 /** Ownership does not change a participant's identity role. The normal lord
  * authority is separate; this narrowly issued grant only permits Hujia. */
 export function yongdiHujia(g:Game,p:Player){
- const r=g.yongdiGrant;if(!r||g.scenario.id!==yongdiIdentity||r.recipient!==p.seat||p.role==="主公"||p.life!=="alive")return false;
+ const r=g.yongdiGrant;if(!r||!spYongdiScope(g.scenario.id)||r.recipient!==p.seat||p.role==="主公"||p.life!=="alive")return false;
  const owner=g.players[r.issuer];
  return !!owner&&source(g,owner)&&!!owner.spent?.includes("拥嫡")&&r.at>0&&r.at<=g.revision&&target(g,owner)===p&&has(p,"护驾");
 }
 export function yongdiProjection(g:Game){
  const r=g.yongdiGrant,q=g.prompt;
- if(g.scenario.id!==yongdiIdentity){if(r)throw Error("Unexpected Yongdi grant");return {};}
+ if(!spYongdiScope(g.scenario.id)){if(r)throw Error("Unexpected Yongdi grant");return {};}
  const e=q?.kind==="pick"?q.options[0]?.steps[0]:undefined;
  return {yongdi:{grant:r?[r.issuer,r.recipient,r.at]:[],menu:e?.kind==="yongdi"?[e.target]:[]}};
 }

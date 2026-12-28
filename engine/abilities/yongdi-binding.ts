@@ -7,3 +7,10 @@ export const yongdiHero={name:"SP贾诩",versionKey:yongdiVersion,revision:yongd
 export const jianshuIdentity="identity-pilot-1-5-msgs-1190-classic-jianshu-v2";
 
 export const zhenlueIdentity="identity-pilot-1-5-msgs-1190-classic-zhenlue-v3";
+
+/** Explicit partial combination: never a normal registered hero. */
+export const spCombinedIdentity="identity-pilot-1-5-msgs-1190-classic-combined-v4";
+export const spTrialIdentities=[yongdiIdentity,jianshuIdentity,zhenlueIdentity,spCombinedIdentity] as const;
+export const spYongdiScope=(id:string)=>id===yongdiIdentity||id===spCombinedIdentity;
+export const spJianshuScope=(id:string)=>id===jianshuIdentity||id===spCombinedIdentity;
+export const spZhenlueScope=(id:string)=>id===zhenlueIdentity||id===spCombinedIdentity;

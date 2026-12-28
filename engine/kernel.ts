@@ -1,3 +1,4 @@
+import {spCombinedIdentity} from "./abilities/yongdi-binding.ts";
 import {zhenlueProjection} from "./abilities/zhenlue-native.ts";
 import {zhenFields,zhenlueMatches,zhenOpening} from "./abilities/zhenlue-check.ts";
 import {jianshuProjection} from "./abilities/jianshu-native.ts";
@@ -92,6 +93,7 @@ export function project(g: Game) {
       ...yongdiProjection(g),
       ...jianshuProjection(g),
       ...zhenlueProjection(g),
+      ...(g.scenario.id===spCombinedIdentity?{spCombined:true}:{}),
       mouReady:g.players.some(p=>p.general?.versionKey==="msgs-4647-classic"&&p.mouMarks!==undefined),
       mouMarks:g.players.find(p=>p.general?.versionKey==="msgs-4647-classic")?.mouMarks??0,
       mouGuardRound:g.players.find(p=>p.general?.versionKey==="msgs-4647-classic")?.mouGuardRound??0,
