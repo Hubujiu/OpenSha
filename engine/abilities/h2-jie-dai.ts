@@ -28,7 +28,7 @@ export function jieDaiStep(g:Game,e:JieDaiStep){
  }
  const s=g.jieDai;if(!s||s.actor!==e.actor)throw Error("Missing 潜袭 ticket");
  if(e.stage==="pay"){
-  if(!payQianxi(g,s,g.revision,e.actor,e.card))throw Error("Invalid 潜袭 payment "+JSON.stringify({stage:e.stage,actor:e.actor,card:e.card,turn:g.turn.number,phase:g.turn.phase,seat:g.turn.seat,ready:ready(g,p),state:s,costs:qianxiCosts(g,s,e.actor)}));
+  if(!payQianxi(g,s,g.revision,e.actor,e.card))throw Error("Invalid 潜袭 payment");
   g.jieDaiPaid=e.card;const targets=qianxiTargets(g,s,true);
   if(!targets.length){if(!chooseQianxi(g,s,g.revision,e.actor,null,true))throw Error("Invalid empty 潜袭 target");delete g.jieDaiPaid;return;}
   pick(g,e.actor,"潜袭 · 选择距离一角色",targets.map(target=>targetOption(g.players[target],[{kind:"jieDai",actor:e.actor,stage:"target",target}])));return;

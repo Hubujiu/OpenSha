@@ -37,7 +37,7 @@ function run(seed,policy="accept"){
    const ban=g.jieDai?.ban;
    if(ban?.turn===g.turn.number&&q.actor===ban.target){
     // Only a counterfactual copy is altered. The canonical game stays untouched.
-    const unbanned=structuredClone(g);delete unbanned.jieDai.ban;
+    const unbanned=restore(mode,encode(m)).state;delete unbanned.jieDai.ban;
     const prevented=legalActions(unbanned).filter(a=>(a.type==="play"||a.type==="respond")&&(a.materials??[a.card]).length&&(a.materials??[a.card]).every(id=>isBlack(g.scenario.cards[id])===ban.black));
     for(const x of prevented){assert.ok(!v.actions.some(y=>JSON.stringify(y)===JSON.stringify(x)));const r=trySubmit(m,x);assert.equal(r.accepted,false);assert.equal(encode(r.match),encode(m));blocked.push({at:g.revision,actor:q.actor,type:x.type,black:ban.black,card:x.card});}
     const oppositeActs=v.actions.filter(a=>(a.type==="play"||a.type==="respond")&&(a.materials??[a.card]).length&&!(a.materials??[a.card]).every(id=>isBlack(g.scenario.cards[id])===ban.black));
@@ -51,7 +51,7 @@ function run(seed,policy="accept"){
   if(tag.startsWith("dai")){
    for(const p of g.players.filter(x=>x.seat!==q.actor)){const view=perspective(g,p.seat);assert.equal(view.actions.length,0);assert.equal(view.prompt.options.length,0);}
    for(const x of [{...a,at:a.at-1},{...a,actor:(a.actor+1)%g.players.length},{...a,index:9999}]){const r=trySubmit(m,x);assert.equal(r.accepted,false);assert.equal(encode(r.match),encode(m));}
-   const restored=restore(mode,encode(m));assert.equal(encode(restored),encode(m));restores++;assert.equal(encode(submit(restored,a)),encode(submit(m,a)));
+   const restored=restore(mode,encode(m));assert.equal(encode(restored),encode(m));restores++;assert.equal(encode(submit(restored,a)),encode(submit(m,a)));assert.deepEqual(project(m.state),before,"previous true match projection is unchanged after branch");
   }
   const n=submit(m,a),after=project(n.state),cmd=command(a);assert.ok(jieDaiMatches(before,after,cmd));trace.moves.push({action:cmd,next:after});
   if(tag==="daiOffer"&&a.index===0&&after.pilot.tag==="daiPay")corrupt("omit-draw",before,after,cmd,t=>{t.transfers=t.transfers.filter(m=>!(m.src===0&&m.dst===3+4*g.turn.seat));});
