@@ -1,0 +1,11 @@
+{
+  "schema": "opensha-hero-production-handoff-input/1",
+  "productionCommit": "256b495a24452823b34425c40dd9498a6971a438",
+  "baseline": "a869c8c4a4686a2a5f13f607f5e65cc2cb94a317",
+  "reportSha256": "89946956ed8e0f093c378937ff17f3f964040b73973c5d7ceeb78b2f714e779e",
+  "rows": [
+    {"versionKey":"msgs-12405-classic", "deliverySha256":"80a7c349237792e0a2df9e12c4076e71aedf3d55503d3f431e8483303c3ca084", "patchSha256":"ee4c7db8467a61f76de9e9858df58095e9788e416844c254d2922082dafb0607", "followupSha256":"6dd862f8880405b81a05bb1a2feeda509c4dc259d954c020cc11c594211c518c", "test":"tests/h4b-zhen.test.ts", "replayCommand":"node tools/verify-h4b-zhen.mjs", "replaySummary":"report-only"},
+    {"versionKey":"msgs-14396-classic", "deliverySha256":"22f86d95eab3bffcd387ffd5b8fa859bbd673d22db582febdae44dbc61628e89", "patchSha256":"fd16f46c1cf67f92deb17e188c591d0b426dd06b1c303ccab936bdf12d00824c", "replaySha256":"5db26e396e91254bf1e48568c5c00edf120f41b70c4d12ef0bc0a9f3e7a79ea3", "test":"tests/h4b-xia.test.ts", "replayCommand":"node tools/verify-h4b-xia.mjs"},
+    {"versionKey":"msgs-4647-classic", "deliverySha256":"f10e4739a193b22bf3d8e7d2310421dd65bb7f309c545307926f6c443f561a90", "patchSha256":"aa5a2d877e2a1b558e0c0a25cd87701f0cdbdd20b9226bb3f1225de0d5ae5567", "replaySha256":"eb9f94a6dd8ccc319a9f070fdac1285030b65d43155028921be6c9ee4f1d1c81", "test":"tests/h4b-mou-cao.test.ts", "replayCommand":"node tools/verify-h4b-mou-cao.mjs"}
+  ]
+}

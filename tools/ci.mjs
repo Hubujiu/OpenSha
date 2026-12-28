@@ -1,4 +1,4 @@
-import {spawnSync} from "node:child_process";
+import {execFileSync,spawnSync} from "node:child_process";
 import {mkdirSync,readFileSync,writeFileSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 import {join} from "node:path";
@@ -18,7 +18,14 @@ assert.deepEqual(plan(["style-review/masters/portraits/new.png",".agents/skills/
 assert.deepEqual(plan(["style-review/assets/paper/portrait.webp"]),["art"]);
 assert.deepEqual(plan(["style-review/assets/paper/life.webp"]),[]);
 assert.deepEqual(plan(["README.md"]),[]);
-const cliTests=["replay-summary","voice-sheet","device-report"].map(name=>"tools/"+name+"/index.test.mjs").concat("tools/noname-bridge/journal.test.mjs");
+assert.deepEqual(plan(["docs/consolidation/branches.json"]),["code"]);
+assert.deepEqual(plan(["docs/consolidation/remote-refs-at-start.json"]),["code"]);
+assert.deepEqual(plan(["docs/consolidation/branches.csv"]),["code"]);
+const cliTests=["replay-summary","voice-sheet","device-report"].map(name=>"tools/"+name+"/index.test.mjs").concat(
+  "tools/noname-bridge/journal.test.mjs",
+  "tools/branch-consolidation/index.test.mjs",
+  "tools/hero-production-handoff/index.test.mjs",
+  "tools/hero-production-handoff/discover.test.mjs");
 const artTests=["tools/art/margins/index.test.mjs","tools/art/atlas/index.test.mjs"];
 for(const file of cliTests)assert.deepEqual(plan([file]),["code"]);
 for(const file of artTests)assert.deepEqual(plan([file]),["art"]);
@@ -40,6 +47,12 @@ function run(exe,args,log){
 for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
   const start=Date.now();
   if(suite==="code"){
+    const head=execFileSync("git",["rev-parse","HEAD"],{encoding:"utf8",windowsHide:true}).trim();
+    const history=JSON.parse(run(node,["tools/branch-consolidation/index.mjs","--candidate",head,
+      "--remote-refs","docs/consolidation/remote-refs-at-start.json"],"branch-history"));
+    assert.ok(history.verificationPassed&&history.historyPreserved&&history.objectGraphComplete);
+    assert.equal(history.deleteReady,false);
+    console.log("Preserved "+history.summary.preservedBranches+" branch histories and "+history.objectCount+" complete objects");
     assert.match(run(nsh,["--version"],"compiler"),/nsh 0\.9\.0 \(24aaed6\)/);
     run(nsh,["check"],"typecheck");
     const report=join(out,"headless.xml");

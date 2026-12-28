@@ -1,0 +1,1184 @@
+{
+  "schema": "opensha/noname-window-candidate-receipt/1",
+  "candidate": "e2d11453735af259f7e6e85bf4be673362193aa3",
+  "tree": "f59d93599d47ce629b63c95a2484e682e7e12b50",
+  "run": 52227989565,
+  "job": 161508993734,
+  "artifact": {
+    "id": 18022014895,
+    "digest": "537f4f32d8a538cf0a5d24e3018842f77786bd61b1c11170f137a507a9a4a650",
+    "size": 26174
+  },
+  "files": {
+    "window-candidates.json": "1295a500ee4f07988835498f1930c887c7ac5c9ecd9e3773e645aecbb5105169",
+    "window-summary.json": "ae6d6ef4a066ceacd6225f21915abb6cce93b2d0d2d4b7fb44936565f56b1087"
+  },
+  "actual": [
+    {
+      "role": "player",
+      "event": "phaseJieshuBegin",
+      "evidence": {
+        "native": "end",
+        "grade": "historical-native-differential-exact-biyue-only",
+        "nativeProof": "tools/noname-native/differential-receipt.json",
+        "nativeObserved": "7 actual offers/draw/decline on native plain identity biyue; source AST static, not original runtime",
+        "nativeAnchor": "engine/game.ts:140–146; engine/ruleset/core.ts:51; tools/noname-native/lowering-receipt.json",
+        "holds": [
+          "source Before/Begin actual ordering/skip",
+          "new exact skill ownership",
+          "forced/frequent source decision",
+          "actual source logSkill semantics"
+        ]
+      },
+      "allReferenceOccurrences": 340,
+      "allDefinitions": 340,
+      "singleLiteralDefinitions": 285,
+      "shapeCounts": {
+        "single-literal": 285,
+        "literal-array-or-mixed": 53,
+        "multi-role-literal": 2
+      },
+      "candidates": 10
+    },
+    {
+      "role": "player",
+      "event": "useCard",
+      "evidence": {
+        "native": "使用时",
+        "grade": "historical-native-differential-exact-jizhi-only",
+        "nativeProof": "tools/noname-native/differential-receipt.json",
+        "nativeObserved": "6 actual ordinary trick windows, 1 delayed negative; jizhi exact source only",
+        "nativeAnchor": "engine/use.ts:130–138; engine/generated.ts useTimings; tools/noname-native/lowering-receipt.json",
+        "holds": [
+          "source useCard marker relative paid physical material and targets",
+          "effective family/card modifier and response/cancel scope",
+          "source logSkill/AI/ordering"
+        ]
+      },
+      "allReferenceOccurrences": 336,
+      "allDefinitions": 336,
+      "singleLiteralDefinitions": 239,
+      "shapeCounts": {
+        "literal-array-or-mixed": 80,
+        "single-literal": 239,
+        "multi-role-literal": 17
+      },
+      "candidates": 10
+    },
+    {
+      "role": "player",
+      "event": "phaseZhunbeiBegin",
+      "evidence": {
+        "native": "prepare",
+        "grade": "native-hook-static-no-new-domain-proof",
+        "nativeAnchor": "engine/game.ts:140–146,156–163; engine/zones.ts:7; source GameEvent.loop Before/Begin",
+        "holds": [
+          "source actual phase Begin/skip/omission",
+          "native hook before body ordering and interruptions",
+          "source logSkill and usage context"
+        ]
+      },
+      "allReferenceOccurrences": 382,
+      "allDefinitions": 382,
+      "singleLiteralDefinitions": 302,
+      "shapeCounts": {
+        "single-literal": 302,
+        "literal-array-or-mixed": 64,
+        "multi-role-literal": 16
+      },
+      "candidates": 4
+    },
+    {
+      "role": "player",
+      "event": "phaseUseBegin",
+      "evidence": {
+        "native": "play",
+        "grade": "native-hook-static-no-new-domain-proof",
+        "nativeAnchor": "engine/game.ts:140–146,156–179; engine/zones.ts:7",
+        "holds": [
+          "actual source phaseUseBegin distinct Before and skipped/out",
+          "native before play legal command window",
+          "source activation/ownership/logSkill"
+        ]
+      },
+      "allReferenceOccurrences": 242,
+      "allDefinitions": 242,
+      "singleLiteralDefinitions": 217,
+      "shapeCounts": {
+        "literal-array-or-mixed": 24,
+        "single-literal": 217,
+        "multi-role-literal": 1
+      },
+      "candidates": 7
+    },
+    {
+      "role": "player",
+      "event": "damageEnd",
+      "evidence": {
+        "native": "伤害后",
+        "grade": "native-hook-static-no-new-domain-proof",
+        "nativeAnchor": "engine/generated.ts ruleTimings; engine/damage.ts; engine/triggers.ts",
+        "holds": [
+          "source damage target/source/cause and cancellation/zero damage ordering",
+          "native actual marker event equivalence not established"
+        ]
+      },
+      "allReferenceOccurrences": 359,
+      "allDefinitions": 359,
+      "singleLiteralDefinitions": 218,
+      "shapeCounts": {
+        "literal-array-or-mixed": 66,
+        "multi-role-literal": 75,
+        "single-literal": 218
+      },
+      "candidates": 4
+    },
+    {
+      "role": "player",
+      "event": "gainAfter",
+      "evidence": {
+        "native": "获得牌后",
+        "grade": "native-hook-static-aggregate-not-source-event-equivalence",
+        "nativeAnchor": "engine/movement.ts:38–41; engine/zones.ts:69–79",
+        "holds": [
+          "source exact gained physical cards/source and multi-card event vs native aggregate",
+          "draw/receive distinction, async gain and nested triggers",
+          "no broad actor alias"
+        ]
+      },
+      "allReferenceOccurrences": 80,
+      "allDefinitions": 80,
+      "singleLiteralDefinitions": 11,
+      "shapeCounts": {
+        "multi-role-literal": 54,
+        "literal-array-or-mixed": 15,
+        "single-literal": 11
+      },
+      "candidates": 0
+    },
+    {
+      "role": "global",
+      "event": "gainAfter",
+      "evidence": {
+        "native": "获得牌后",
+        "grade": "native-hook-static-aggregate-not-source-event-equivalence",
+        "nativeAnchor": "engine/movement.ts:38–41; engine/zones.ts:69–79",
+        "holds": [
+          "all gain event actors and exact custody/order witness",
+          "global owner eligibility and source multi-player gain aliases"
+        ]
+      },
+      "allReferenceOccurrences": 225,
+      "allDefinitions": 225,
+      "singleLiteralDefinitions": 8,
+      "shapeCounts": {
+        "literal-array-or-mixed": 212,
+        "single-literal": 8,
+        "multi-role-literal": 5
+      },
+      "candidates": 0
+    }
+  ],
+  "topCandidates": [
+    {
+      "key": "shiji/reshengxi@apps/core/character/shiji/skill.js:10039:4775e76ac6df99d1a6a594fee26878a887d93e3a60037ce96156da3d18e0189c",
+      "qualified": "shiji/reshengxi",
+      "closureDefinitions": 1,
+      "closureIssues": [],
+      "matchingCalls": 1,
+      "unmatchedCalls": 1,
+      "unresolved": 1,
+      "rawWrites": 0,
+      "otherReads": 1,
+      "metadata": {
+        "trigger": {
+          "kind": "object",
+          "keys": [
+            "player"
+          ]
+        },
+        "frequent": {
+          "kind": "literal",
+          "value": true
+        },
+        "filter": {
+          "kind": "FunctionExpression"
+        }
+      },
+      "unmappedCallExamples": [
+        "player.getHistory"
+      ]
+    },
+    {
+      "key": "yingbian/caiyuan@apps/core/character/yingbian/skill.js:3114:a5759ca11833e4ec26ed874e3f106eff6fb83458968be457a81dac015d41ab93",
+      "qualified": "yingbian/caiyuan",
+      "closureDefinitions": 1,
+      "closureIssues": [],
+      "matchingCalls": 1,
+      "unmatchedCalls": 2,
+      "unresolved": 8,
+      "rawWrites": 0,
+      "otherReads": 13,
+      "metadata": {
+        "trigger": {
+          "kind": "object",
+          "keys": [
+            "player"
+          ]
+        },
+        "forced": {
+          "kind": "literal",
+          "value": true
+        },
+        "filter": {
+          "kind": "FunctionExpression"
+        }
+      },
+      "unmappedCallExamples": [
+        "Math.min",
+        "_status.globalHistory.[*].changeHp.some"
+      ]
+    },
+    {
+      "key": "sp/jinqu@apps/core/character/sp/skill.js:39881:7bd5e9fa62f650504aabd70713467266618c4f02d57c6a995d955238bcd46302",
+      "qualified": "sp/jinqu",
+      "closureDefinitions": 1,
+      "closureIssues": [],
+      "matchingCalls": 1,
+      "unmatchedCalls": 7,
+      "unresolved": 7,
+      "rawWrites": 0,
+      "otherReads": 6,
+      "metadata": {
+        "trigger": {
+          "kind": "object",
+          "keys": [
+            "player"
+          ]
+        },
+        "check": {
+          "kind": "FunctionExpression"
+        },
+        "ai": {
+          "kind": "object",
+          "keys": [
+            "combo"
+          ]
+        }
+      },
+      "unmappedCallExamples": [
+        "player.getHistory",
+        "player.countCards",
+        "get.cnNumber",
+        "player.chooseToDiscard"
+      ]
+    },
+    {
+      "key": "key/yuzuru_kunfen@apps/core/character/key/skill.js:8379:f130675b35e29874074c35507b5ca6d8b46a8c145749a278d830e9b52b216e24",
+      "qualified": "key/yuzuru_kunfen",
+      "closureDefinitions": 1,
+      "closureIssues": [],
+      "matchingCalls": 1,
+      "unmatchedCalls": 8,
+      "unresolved": 6,
+      "rawWrites": 0,
+      "otherReads": 23,
+      "metadata": {
+        "trigger": {
+          "kind": "object",
+          "keys": [
+            "player"
+          ]
+        },
+        "forced": {
+          "kind": "literal",
+          "value": true
+        }
+      },
+      "unmappedCallExamples": [
+        "player.loseHp",
+        "player.countCards",
+        "player.chooseCardTarget.().forResult",
+        "player.chooseCardTarget",
+        "_status.event.player.countCards",
+        "get.unuseful",
+        "get.attitude",
+        "player.give"
+      ]
+    },
+    {
+      "key": "sp/kunfen@apps/core/character/sp/skill.js:42493:050b605af9ab7df0a0a5025718ff5be01e2bd8aceb2b6b094bec9e4127fd7953",
+      "qualified": "sp/kunfen",
+      "closureDefinitions": 1,
+      "closureIssues": [],
+      "matchingCalls": 1,
+      "unmatchedCalls": 11,
+      "unresolved": 9,
+      "rawWrites": 2,
+      "otherReads": 14,
+      "metadata": {
+        "trigger": {
+          "kind": "object",
+          "keys": [
+            "player"
+          ]
+        },
+        "locked": {
+          "kind": "FunctionExpression"
+        },
+        "direct": {
+          "kind": "literal",
+          "value": true
+        },
+        "ai": {
+          "kind": "object",
+          "keys": [
+            "threaten"
+          ]
+        }
+      },
+      "unmappedCallExamples": [
+        "get.mode",
+        "player.hiddenSkills.includes",
+        "player.chooseBool.().set.().forResult",
+        "player.chooseBool.().set",
+        "player.chooseBool",
+        "get.prompt",
+        "player.countCards",
+        "player.logSkill",
+        "player.loseHp",
+        "event.finish"
+      ]
+    },
+    {
+      "key": "sp2/dcfuning@apps/core/character/sp2/skill.js:6889:aba7ed46935f52e50ad11dee94b638c45620ce5da374cf85cc66607ebfeae114",
+      "qualified": "sp2/dcfuning",
+      "closureDefinitions": 1,
+      "closureIssues": [],
+      "matchingCalls": 1,
+      "unmatchedCalls": 5,
+      "unresolved": 6,
+      "rawWrites": 0,
+      "otherReads": 6,
+      "metadata": {
+        "trigger": {
+          "kind": "object",
+          "keys": [
+            "player"
+          ]
+        },
+        "check": {
+          "kind": "FunctionExpression"
+        }
+      },
+      "unmappedCallExamples": [
+        "player.getHistory",
+        "get.cnNumber",
+        "player.chooseToDiscard"
+      ]
+    },
+    {
+      "key": "sp2/starsujun@apps/core/character/sp2/skill.js:4689:79061bfe15ece37f45dc4e643f1d18a39b2d60e40d53e0d61d05fb6968fcea92",
+      "qualified": "sp2/starsujun",
+      "closureDefinitions": 1,
+      "closureIssues": [],
+      "matchingCalls": 1,
+      "unmatchedCalls": 7,
+      "unresolved": 1,
+      "rawWrites": 0,
+      "otherReads": 0,
+      "metadata": {
+        "trigger": {
+          "kind": "object",
+          "keys": [
+            "player"
+          ]
+        },
+        "filter": {
+          "kind": "FunctionExpression"
+        },
+        "frequent": {
+          "kind": "literal",
+          "value": true
+        },
+        "locked": {
+          "kind": "literal",
+          "value": false
+        }
+      },
+      "unmappedCallExamples": [
+        "player.countCards",
+        "Math.abs",
+        "get.type"
+      ]
+    },
+    {
+      "key": "offline/eu_zhitong@apps/core/character/offline/skill/offline_Europe.js:597:4f773066b8fe8a938ea18757fa5bcf6a260caf6057ae2a221a4c84ec52d595e6",
+      "qualified": "offline/eu_zhitong",
+      "closureDefinitions": 1,
+      "closureIssues": [],
+      "matchingCalls": 1,
+      "unmatchedCalls": 12,
+      "unresolved": 5,
+      "rawWrites": 0,
+      "otherReads": 14,
+      "metadata": {
+        "trigger": {
+          "kind": "object",
+          "keys": [
+            "player"
+          ]
+        },
+        "filter": {
+          "kind": "FunctionExpression"
+        },
+        "check": {
+          "kind": "FunctionExpression"
+        }
+      },
+      "unmappedCallExamples": [
+        "event.targets.some",
+        "event.targets.includes",
+        "event.targets.filter.().reduce",
+        "event.targets.filter",
+        "get.damageEffect",
+        "player.changeZhuanhuanji",
+        "player.recover",
+        "trigger.targets.filter.().sortBySeat",
+        "trigger.targets.filter",
+        "target.getGainableCards",
+        "player.gain",
+        "target.damage"
+      ]
+    },
+    {
+      "key": "sixiang/stdkengqiang@apps/core/character/sixiang/skill.js:662:3013bad0a40440516f55744aa51529d6457e37c526b01acb7b5158a96245196b",
+      "qualified": "sixiang/stdkengqiang",
+      "closureDefinitions": 1,
+      "closureIssues": [],
+      "matchingCalls": 1,
+      "unmatchedCalls": 15,
+      "unresolved": 7,
+      "rawWrites": 2,
+      "otherReads": 9,
+      "metadata": {
+        "usable": {
+          "kind": "literal",
+          "value": 1
+        },
+        "trigger": {
+          "kind": "object",
+          "keys": [
+            "player"
+          ]
+        },
+        "filter": {
+          "kind": "FunctionExpression"
+        },
+        "cost": {
+          "kind": "FunctionExpression"
+        }
+      },
+      "unmappedCallExamples": [
+        "get.is.damageCard",
+        "get.translation",
+        "get.effect",
+        "Math.max",
+        "trigger.targets.map",
+        "get.damageEffect",
+        "player.chooseControl.().set.().set.().set.().forResult",
+        "player.chooseControl.().set.().set.().set",
+        "player.chooseControl.().set.().set",
+        "player.chooseControl.().set",
+        "player.chooseControl",
+        "get.prompt2"
+      ]
+    },
+    {
+      "key": "mobile/mbhanyong@apps/core/character/mobile/skill.js:2312:6e1ab1fe9f17e41baeeb7e4dd45a792759f8543daf36953ae37b6b581e5b57a7",
+      "qualified": "mobile/mbhanyong",
+      "closureDefinitions": 2,
+      "closureIssues": [],
+      "matchingCalls": 1,
+      "unmatchedCalls": 17,
+      "unresolved": 12,
+      "rawWrites": 6,
+      "otherReads": 15,
+      "metadata": {
+        "trigger": {
+          "kind": "object",
+          "keys": [
+            "player"
+          ]
+        },
+        "filter": {
+          "kind": "FunctionExpression"
+        },
+        "cost": {
+          "kind": "FunctionExpression"
+        },
+        "subSkill": {
+          "kind": "object",
+          "keys": [
+            "damage"
+          ]
+        }
+      },
+      "unmappedCallExamples": [
+        "player.isDamaged",
+        "player.chooseControl.().forResult",
+        "player.chooseControl",
+        "get.prompt2",
+        "get.translation",
+        "ArrowFunctionExpression",
+        "get.is.damageCard",
+        "targets.reduce",
+        "get.effect",
+        "game.log",
+        "game.addGlobalSkill",
+        "trigger.insertAfter"
+      ]
+    },
+    {
+      "key": "sixiang/stdzhengnan@apps/core/character/sixiang/skill.js:3646:79f41e8c432c4309d180a9d17d7cf80604219e1ea73cf8e231c9fb1baf3c2608",
+      "qualified": "sixiang/stdzhengnan",
+      "closureDefinitions": 2,
+      "closureIssues": [],
+      "matchingCalls": 1,
+      "unmatchedCalls": 13,
+      "unresolved": 10,
+      "rawWrites": 0,
+      "otherReads": 5,
+      "metadata": {
+        "trigger": {
+          "kind": "object",
+          "keys": [
+            "player"
+          ]
+        },
+        "filter": {
+          "kind": "FunctionExpression"
+        },
+        "direct": {
+          "kind": "literal",
+          "value": true
+        },
+        "subSkill": {
+          "kind": "object",
+          "keys": [
+            "backup"
+          ]
+        }
+      },
+      "unmappedCallExamples": [
+        "player.countCards",
+        "player.chooseToUse",
+        "next.set",
+        "get.prompt2",
+        "next.backup",
+        "game.getGlobalHistory",
+        "evt.reason.getParent",
+        "get.itemtype",
+        "get.color",
+        "get.value"
+      ]
+    },
+    {
+      "key": "tw/twpotgongmou@apps/core/character/tw/skill.js:1351:0096d1a79c86d74af0a1d42ad1fc7bfaa4abd0118a1f96bddf670f88d2145d7f",
+      "qualified": "tw/twpotgongmou",
+      "closureDefinitions": 1,
+      "closureIssues": [
+        "closure-dynamic-reference"
+      ],
+      "matchingCalls": 1,
+      "unmatchedCalls": 16,
+      "unresolved": 9,
+      "rawWrites": 1,
+      "otherReads": 5,
+      "metadata": {
+        "trigger": {
+          "kind": "object",
+          "keys": [
+            "player"
+          ]
+        },
+        "filter": {
+          "kind": "FunctionExpression"
+        },
+        "cost": {
+          "kind": "FunctionExpression"
+        },
+        "derivation": {
+          "kind": "array",
+          "size": 1,
+          "staticStrings": [
+            "qice"
+          ]
+        },
+        "ai": {
+          "kind": "object",
+          "keys": [
+            "threaten"
+          ]
+        }
+      },
+      "unmappedCallExamples": [
+        "game.hasPlayer",
+        "target.countCards",
+        "player.countCards",
+        "player.chooseTarget.().set.().forResult",
+        "player.chooseTarget.().set",
+        "player.chooseTarget",
+        "target.prompt",
+        "get.player",
+        "get.attitude",
+        "player.swapHandcards",
+        "player.addTempSkills",
+        "get.info"
+      ]
+    },
+    {
+      "key": "sb/sbzhiji@apps/core/character/sb/skill.js:7514:1f5a0885e632758fc70c844b247c52f4398fd690c39be927e57552344b699a2f",
+      "qualified": "sb/sbzhiji",
+      "closureDefinitions": 6,
+      "closureIssues": [
+        "closure-dynamic-reference"
+      ],
+      "matchingCalls": 1,
+      "unmatchedCalls": 48,
+      "unresolved": 25,
+      "rawWrites": 0,
+      "otherReads": 52,
+      "metadata": {
+        "trigger": {
+          "kind": "object",
+          "keys": [
+            "player"
+          ]
+        },
+        "forced": {
+          "kind": "literal",
+          "value": true
+        },
+        "filter": {
+          "kind": "FunctionExpression"
+        },
+        "derivation": {
+          "kind": "literal",
+          "value": "sbbeifa"
+        }
+      },
+      "unmappedCallExamples": [
+        "player.countCards",
+        "player.awakenSkill",
+        "player.loseMaxHp",
+        "player.recover",
+        "player.addSkills",
+        "player.addCharge",
+        "get.inpileVCardList",
+        "ArrayExpression.includes",
+        "event.player.getStorage.().includes",
+        "event.player.getStorage",
+        "get.cardNameLength",
+        "event.player.countCharge"
+      ]
+    },
+    {
+      "key": "refresh/xinzili@apps/core/character/refresh/skill.js:6586:d8ec60b74d6cba117ef200eff0bf53be3650aff182029006020f8e91d100050d",
+      "qualified": "refresh/xinzili",
+      "closureDefinitions": 5,
+      "closureIssues": [
+        "closure-dynamic-reference",
+        "missing-reference"
+      ],
+      "matchingCalls": 1,
+      "unmatchedCalls": 43,
+      "unresolved": 50,
+      "rawWrites": 4,
+      "otherReads": 45,
+      "metadata": {
+        "derivation": {
+          "kind": "literal",
+          "value": "xinpaiyi"
+        },
+        "trigger": {
+          "kind": "object",
+          "keys": [
+            "player"
+          ]
+        },
+        "forced": {
+          "kind": "literal",
+          "value": true
+        },
+        "filter": {
+          "kind": "FunctionExpression"
+        },
+        "ai": {
+          "kind": "object",
+          "keys": [
+            "combo"
+          ]
+        }
+      },
+      "unmappedCallExamples": [
+        "player.getExpansions",
+        "player.awakenSkill",
+        "player.recover",
+        "player.loseMaxHp",
+        "player.addSkills",
+        "player.getStorage",
+        "game.countPlayer",
+        "get.damageEffect",
+        "ui.create.dialog",
+        "document.createElement",
+        "table.classList.add",
+        "dialog.add"
+      ]
+    },
+    {
+      "key": "refresh/xinjiangchi@apps/core/character/refresh/skill.js:7472:b6d2561a6e29011342eab1509580968d30901fdf5f5944e5515ebd624602c0bb",
+      "qualified": "refresh/xinjiangchi",
+      "closureDefinitions": 3,
+      "closureIssues": [],
+      "matchingCalls": 1,
+      "unmatchedCalls": 17,
+      "unresolved": 14,
+      "rawWrites": 0,
+      "otherReads": 9,
+      "metadata": {
+        "trigger": {
+          "kind": "object",
+          "keys": [
+            "player"
+          ]
+        },
+        "direct": {
+          "kind": "literal",
+          "value": true
+        },
+        "subSkill": {
+          "kind": "object",
+          "keys": [
+            "less",
+            "more"
+          ]
+        }
+      },
+      "unmappedCallExamples": [
+        "player.countCards",
+        "lib.filter.cardDiscardable",
+        "list.push",
+        "player.chooseControl.().set.().set.().set.().forResult",
+        "player.chooseControl.().set.().set.().set",
+        "player.chooseControl.().set.().set",
+        "player.chooseControl.().set",
+        "player.chooseControl",
+        "get.prompt",
+        "get.name",
+        "player.hasValueTarget",
+        "player.logSkill"
+      ]
+    },
+    {
+      "key": "jsrg/jsrgfushan@apps/core/character/jsrg/skill.js:6705:2b32c771e01547577cf6f80162d1ff1148e3c62d9e02486c50d2cddb5cbe565d",
+      "qualified": "jsrg/jsrgfushan",
+      "closureDefinitions": 2,
+      "closureIssues": [],
+      "matchingCalls": 1,
+      "unmatchedCalls": 37,
+      "unresolved": 27,
+      "rawWrites": 1,
+      "otherReads": 18,
+      "metadata": {
+        "trigger": {
+          "kind": "object",
+          "keys": [
+            "player"
+          ]
+        },
+        "forced": {
+          "kind": "literal",
+          "value": true
+        },
+        "locked": {
+          "kind": "literal",
+          "value": false
+        },
+        "filter": {
+          "kind": "FunctionExpression"
+        },
+        "subSkill": {
+          "kind": "object",
+          "keys": [
+            "sha"
+          ]
+        }
+      },
+      "unmappedCallExamples": [
+        "game.hasPlayer",
+        "game.filterPlayer",
+        "player.mayHaveSha",
+        "player.getCardUsable",
+        "get.attitude",
+        "target.chooseCard.().set.().set.().set.().set.().forResult",
+        "target.chooseCard.().set.().set.().set.().set",
+        "target.chooseCard.().set.().set.().set",
+        "target.chooseCard.().set.().set",
+        "target.chooseCard.().set",
+        "target.chooseCard",
+        "get.translation"
+      ]
+    },
+    {
+      "key": "clan/clanfangzhen@apps/core/character/clan/skill.js:6915:1091d8f3d656b536debe95b183350f727fa1c1b584b5c4c4b2d674a450acf078",
+      "qualified": "clan/clanfangzhen",
+      "closureDefinitions": 2,
+      "closureIssues": [],
+      "matchingCalls": 1,
+      "unmatchedCalls": 67,
+      "unresolved": 45,
+      "rawWrites": 2,
+      "otherReads": 25,
+      "metadata": {
+        "trigger": {
+          "kind": "object",
+          "keys": [
+            "player"
+          ]
+        },
+        "filter": {
+          "kind": "FunctionExpression"
+        },
+        "direct": {
+          "kind": "literal",
+          "value": true
+        },
+        "ai": {
+          "kind": "object",
+          "keys": [
+            "expose"
+          ]
+        },
+        "subSkill": {
+          "kind": "object",
+          "keys": [
+            "remove"
+          ]
+        }
+      },
+      "unmappedCallExamples": [
+        "game.hasPlayer",
+        "current.isLinked",
+        "player.chooseTarget.().set.().set.().forResult",
+        "player.chooseTarget.().set.().set",
+        "player.chooseTarget.().set",
+        "player.chooseTarget",
+        "get.prompt2",
+        "target.isLinked",
+        "target.classList.add",
+        "_status.event.player.getCards",
+        "get.name",
+        "game.hasNature"
+      ]
+    },
+    {
+      "key": "offline/zj_qingming@apps/core/character/offline/skill/offline_juedai.js:1275:45b6e4dc34f272ec6150091630e83041706c8d0a3c58cbd3b86382544f489386",
+      "qualified": "offline/zj_qingming",
+      "closureDefinitions": 3,
+      "closureIssues": [],
+      "matchingCalls": 1,
+      "unmatchedCalls": 75,
+      "unresolved": 81,
+      "rawWrites": 8,
+      "otherReads": 55,
+      "metadata": {
+        "trigger": {
+          "kind": "object",
+          "keys": [
+            "player"
+          ]
+        },
+        "filter": {
+          "kind": "FunctionExpression"
+        },
+        "cost": {
+          "kind": "FunctionExpression"
+        },
+        "derivation": {
+          "kind": "literal",
+          "value": "zj_liefa"
+        }
+      },
+      "unmappedCallExamples": [
+        "game.getAllGlobalHistory",
+        "player.getStorage.().some",
+        "player.getStorage",
+        "target.isIn",
+        "target.countCards",
+        "player.getStorage.().filter",
+        "game.getAllGlobalHistory.().slice",
+        "get.translation",
+        "player.chooseTarget.().set.().set.().forResult",
+        "player.chooseTarget.().set.().set",
+        "player.chooseTarget.().set",
+        "player.chooseTarget"
+      ]
+    },
+    {
+      "key": "xianding/yuyun@apps/core/character/xianding/skill.js:43113:d703b90f2fa4dcd2044fbcb7a965745b7781fdd26b0cec8dee4f53755fdb2c2f",
+      "qualified": "xianding/yuyun",
+      "closureDefinitions": 3,
+      "closureIssues": [],
+      "matchingCalls": 1,
+      "unmatchedCalls": 83,
+      "unresolved": 73,
+      "rawWrites": 2,
+      "otherReads": 34,
+      "metadata": {
+        "trigger": {
+          "kind": "object",
+          "keys": [
+            "player"
+          ]
+        },
+        "locked": {
+          "kind": "literal",
+          "value": true
+        },
+        "cost": {
+          "kind": "FunctionExpression"
+        },
+        "subSkill": {
+          "kind": "object",
+          "keys": [
+            114514,
+            "sha"
+          ]
+        }
+      },
+      "unmappedCallExamples": [
+        "player.chooseControl.().set.().set.().forResult",
+        "player.chooseControl.().set.().set",
+        "player.chooseControl.().set",
+        "player.chooseControl",
+        "get.player",
+        "player.getDamagedHp",
+        "player.loseMaxHp",
+        "player.loseHp",
+        "Math.min",
+        "player.chooseButton.().set.().set.().set.().forResult",
+        "player.chooseButton.().set.().set.().set",
+        "player.chooseButton.().set.().set"
+      ]
+    },
+    {
+      "key": "huicui/yachai@apps/core/character/huicui/skill.js:17016:5b148735dedfa50efeedb44038857e73264b7c6dd2433b22397a5f4f7d67db92",
+      "qualified": "huicui/yachai",
+      "closureDefinitions": 2,
+      "closureIssues": [],
+      "matchingCalls": 1,
+      "unmatchedCalls": 66,
+      "unresolved": 59,
+      "rawWrites": 3,
+      "otherReads": 26,
+      "metadata": {
+        "trigger": {
+          "kind": "object",
+          "keys": [
+            "player"
+          ]
+        },
+        "filter": {
+          "kind": "FunctionExpression"
+        },
+        "logTarget": {
+          "kind": "literal",
+          "value": "source"
+        },
+        "check": {
+          "kind": "FunctionExpression"
+        },
+        "subSkill": {
+          "kind": "object",
+          "keys": [
+            "block"
+          ]
+        }
+      },
+      "unmappedCallExamples": [
+        "event.source.isIn",
+        "get.attitude",
+        "event.source.countCards",
+        "Math.sqrt",
+        "event.source.getHp",
+        "get.translation",
+        "trigger.source.countCards",
+        "Math.ceil",
+        "get.cnNumber",
+        "trigger.source.chooseControl.().set.().set.().set.().forResult",
+        "trigger.source.chooseControl.().set.().set.().set",
+        "trigger.source.chooseControl.().set.().set"
+      ]
+    },
+    {
+      "key": "xianding/dcwoheng@apps/core/character/xianding/skill.js:22910:4f8ce60d09b6856b8da0bb9838a09346f4b04c9d2eddaf5aa5339a7998e501a3",
+      "qualified": "xianding/dcwoheng",
+      "closureDefinitions": 2,
+      "closureIssues": [],
+      "matchingCalls": 1,
+      "unmatchedCalls": 73,
+      "unresolved": 49,
+      "rawWrites": 1,
+      "otherReads": 26,
+      "metadata": {
+        "trigger": {
+          "kind": "object",
+          "keys": [
+            "player"
+          ]
+        },
+        "enable": {
+          "kind": "literal",
+          "value": "phaseUse"
+        },
+        "cost": {
+          "kind": "FunctionExpression"
+        },
+        "group": {
+          "kind": "literal",
+          "value": "dcwoheng_refresh"
+        },
+        "subSkill": {
+          "kind": "object",
+          "keys": [
+            "refresh"
+          ]
+        },
+        "ai": {
+          "kind": "object",
+          "keys": [
+            "order",
+            "result"
+          ]
+        }
+      },
+      "unmappedCallExamples": [
+        "game.getRoundHistory",
+        "get.cnNumber",
+        "player.chooseTarget.().set.().forResult",
+        "player.chooseTarget.().set",
+        "player.chooseTarget",
+        "get.prompt",
+        "get.player",
+        "get.effect",
+        "event.getParent",
+        "target.isIn",
+        "target.countCards",
+        "list.push"
+      ]
+    },
+    {
+      "key": "xianding/dcwuyan@apps/core/character/xianding/skill.js:21090:8ec8ecfafb2c635a00ea650cf30bf4bf3213caea751f83596780abb9405870af",
+      "qualified": "xianding/dcwuyan",
+      "closureDefinitions": 1,
+      "closureIssues": [],
+      "matchingCalls": 1,
+      "unmatchedCalls": 76,
+      "unresolved": 45,
+      "rawWrites": 1,
+      "otherReads": 37,
+      "metadata": {
+        "enable": {
+          "kind": "literal",
+          "value": "phaseUse"
+        },
+        "trigger": {
+          "kind": "object",
+          "keys": [
+            "player"
+          ]
+        },
+        "filter": {
+          "kind": "FunctionExpression"
+        },
+        "cost": {
+          "kind": "FunctionExpression"
+        },
+        "ai": {
+          "kind": "object",
+          "keys": [
+            "order",
+            "result"
+          ]
+        }
+      },
+      "unmappedCallExamples": [
+        "game.hasPlayer",
+        "get.info.().filterTarget",
+        "get.info",
+        "target.hasSex",
+        "ArrayExpression.includes",
+        "player.chooseTarget",
+        "get.prompt2",
+        "next.set",
+        "get.player",
+        "get.effect",
+        "next.forResult",
+        "player.line2"
+      ]
+    },
+    {
+      "key": "sp/olmiaoxin@apps/core/character/sp/skill.js:6515:d589f66890013ea4154d5a77c33492af48116abe5011aa6f1d77162930067357",
+      "qualified": "sp/olmiaoxin",
+      "closureDefinitions": 4,
+      "closureIssues": [
+        "missing-reference"
+      ],
+      "matchingCalls": 1,
+      "unmatchedCalls": 61,
+      "unresolved": 31,
+      "rawWrites": 3,
+      "otherReads": 31,
+      "metadata": {
+        "forced": {
+          "kind": "literal",
+          "value": true
+        },
+        "trigger": {
+          "kind": "object",
+          "keys": [
+            "player"
+          ]
+        }
+      },
+      "unmappedCallExamples": [
+        "player.countMark",
+        "player.hasSkill",
+        "player.addMark",
+        "game.log",
+        "player.draw",
+        "player.hasUsableCard",
+        "player.countCards",
+        "get.type",
+        "player.markSkill",
+        "player.unmarkSkill",
+        "player.chooseButton.().set.().set.().set.().forResult",
+        "player.chooseButton.().set.().set.().set"
+      ]
+    }
+  ],
+  "proposedNext": {
+    "qualified": "shiji/reshengxi",
+    "source": "apps/core/character/shiji/skill.js:10039",
+    "blob": "23bb094638ed0350b71472ea83f6aa2da117fb6d",
+    "propertySha256": "4775e76ac6df99d1a6a594fee26878a887d93e3a60037ce96156da3d18e0189c",
+    "missing": [
+      "actual source owner sourceDamage history empty current turn",
+      "durable native ordinary-identity per-turn source damage witness and reset; training turn.harm not transferable",
+      "source phaseJieshuBegin/skip/frequent/preHidden/logSkill behavior"
+    ]
+  },
+  "admitted": 0,
+  "scope": "Artifact-only candidate prioritization; no new source parser, native test, mapping or game admission."
+}

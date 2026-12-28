@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
 import {createHash} from "node:crypto";
-import {copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync} from "node:fs";
+import {readFileSync, copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
+import {crc32} from "node:zlib";
 import sharp from "sharp";
+import {overlap} from "./layers.mjs";
+import {partition, verifySplit, writeSplit, splitPng} from "./split.mjs";
 import {compile, report, roster, verifyInput, verifyPage} from "./index.mjs";
 
 const [row] = roster(["C11"]);
@@ -130,4 +133,269 @@ test("离线页面的记录安全保留原文，脚本和样式无需外部加�
   assert.ok(!block.includes("<"));
   assert.deepEqual(JSON.parse(block),rows);
   assert.doesNotMatch(html,/<script[^>]+\bsrc=|__LOGIC__|__RECORDS__/);
+});
+
+test("按实际透明度叠加计算轮廓交并比，不重复计交叠面积",()=>{
+  const m=overlap([0,128,128,129],[80,0,70,126],[80,127,90,127]);
+  assert.deepEqual(m,{common:2,missing:1,extra:1,ratio:.5});
+  assert.throws(()=>overlap([0],[0],[0]));
+  assert.throws(()=>overlap([0],[0],[]));
+});
+
+async function layerFixture(t) {
+  const {root,dir,metadata,draft}=await fixture(t);
+  const sub="layers/"+row.id+"/";
+  mkdirSync(join(dir,sub),{recursive:true});
+  const src="/local/studio-review/"+original;
+  const layerInput={...args,referenced_image_paths:[src]};
+  const sha=name=>createHash("sha256").update(readFileSync(join(dir,name+".png"))).digest("hex");
+  const run=async()=> (await compile(root,[row]))[0];
+  await draft(row.id,40);
+  write(join(dir,row.id+".record.json"),notes);
+  await draft(sub+"figure",50,layerInput);
+  await draft(sub+"paper",55,layerInput);
+  const review={id:row.id,name:row.name,source_sha256:metadata.digest,selection_sha256:sha(row.id),
+    figure_sha256:sha(sub+"figure"),paper_sha256:sha(sub+"paper"),
+    figure:"主将与前军",paper:"背景与旗帜",status:"待复核",review:"右下角待核"};
+  return {dir:join(dir,sub),review,run,layerInput,path:join(dir,sub,"review.json")};
+}
+
+test("分层记录就绪后才展示人物和纸底，读取相对路径并测量边界",async t=>{
+  const {review,run,path}=await layerFixture(t);
+  assert.equal((await run()).layers,undefined);
+  write(path,review);
+  const r=await run();
+  assert.equal(r.layers.figure.file,"layers/"+row.id+"/figure.png");
+  assert.equal(r.layers.paper.margins[0],55);
+  assert.equal(r.layers.coverage.missing,10*970);
+  assert.equal(r.layers.coverage.extra,0);
+  assert.equal(r.layers.status,"待复核");
+  assert.ok(report([r]).includes("拆看图层"));
+});
+
+test("分层试稿不允许串版、跳过原画校验或冒称已验收",async t=>{
+  const {dir,review,run,path,layerInput}=await layerFixture(t);
+  for (const changes of [{id:"其他"},{name:"起何进"},{status:"通过"},{source_sha256:"changed"},
+    {selection_sha256:"old"},{figure_sha256:"wrong"},{paper_sha256:"wrong"}]){
+    write(path,{...review,...changes});
+    await assert.rejects(run(),/分层|已变更/);
+  }
+  write(path,review);
+  write(join(dir,"paper.json"),{...layerInput,referenced_image_paths:["/local/studio-review/other.png"]});
+  await assert.rejects(run(),/分层输入/);
+  write(join(dir,"paper.json"),layerInput);
+  copyFileSync(join(dir,"figure.png"),join(dir,"paper.png"));
+  write(path,{...review,paper_sha256:review.figure_sha256});
+  await assert.rejects(run(),/重复/);
+});
+
+test("单传原图不能代替选稿，修订层须保留可核对的首稿",async t=>{
+  const {dir,review,run,path,layerInput}=await layerFixture(t);
+  const file=join(dir,"figure.json");
+  write(path,review);
+  write(file,{...layerInput,referenced_image_paths:[files[0]]});
+  await assert.rejects(run(),/未引用分层选稿/);
+  const initial="/local/studio-review/layers/"+row.id+"/first/figure.png";
+  write(file,{...layerInput,referenced_image_paths:[initial]});
+  await assert.rejects(run(),/初稿未保留/);
+  mkdirSync(join(dir,"first"));
+  copyFileSync(join(dir,"figure.png"),join(dir,"first","figure.png"));
+  const first=join(dir,"first","figure.json");
+  write(first,{...layerInput,referenced_image_paths:["/local/studio-review/another.png"]});
+  await assert.rejects(run(),/初稿选图不符/);
+  write(first,layerInput);
+  assert.equal((await run()).layers.figure.sha,review.figure_sha256);
+  write(path,{...review,status:"需修改"});
+  assert.equal((await run()).state,"待修");
+});
+
+test("独立复核绑定原画、选稿与两层，换稿后不能沿用旧意见",async t=>{
+  const {dir,review,run,path}=await layerFixture(t);
+  const sub=join(dir,"../../inspection");
+  mkdirSync(sub);
+  const file=join(sub,row.id+".json");
+  const note={...review,face:"神情",clothes:"肩甲",pose:"托颏",props:"剑",camera:"前景",
+    scene:"旗阵",layerReview:"人物右移",imageStatus:"待复核",layerStatus:"需修改",private:"不应导出"};
+  write(file,note);
+  await assert.rejects(run(),/缺分层记录/);
+  write(path,review);
+  const r=await run();
+  assert.equal(r.state,"待修");
+  assert.equal(r.inspection.props,"剑");
+  assert.equal(r.inspection.private,undefined);
+  assert.equal(r.inspection.imageStatus,"待复核");
+  for (const k of ["source_sha256","selection_sha256","paper_sha256","figure_sha256","name","id"]) {
+    write(file,{...note,[k]:"other"});
+    await assert.rejects(run(),/独立复核与当前版本或文件不符/);
+  }
+  for (const changes of [{camera:" "},{props:null},{layerReview:""},{imageStatus:"通过"},{layerStatus:"已交付"}]) {
+    write(file,{...note,...changes});
+    await assert.rejects(run(),/独立复核/);
+  }
+  write(file,{...note,layerStatus:"待复核"});
+  assert.equal((await run()).state,"待复核");
+  write(path,{...review,status:"需修改"});
+  assert.equal((await run()).state,"待修");
+});
+
+test("互补图层按原坐标保留半透明、全透明像素及隐藏 RGB",()=>{
+  const source = Buffer.from([2,3,4,0, 9,8,7,1, 255,250,228,253, 6,4,0,128]);
+  const mask = Buffer.from([255,255,0,255]);
+  const r = partition(source,mask);
+  assert.deepEqual(r.figure,Buffer.from([0,0,0,0, 9,8,7,1, 0,0,0,0, 6,4,0,128]));
+  assert.deepEqual(r.paper, Buffer.from([2,3,4,0, 0,0,0,0, 255,250,228,253, 0,0,0,0]));
+  assert.deepEqual([r.pixels,r.front,r.back],[4,1,1]);
+  assert.throws(()=>partition(source,Buffer.from([0,254,0,255])),/只能是/);
+  assert.throws(()=>partition(source,Buffer.from([0,0,255])),/大小不符/);
+  assert.throws(()=>partition(source,Buffer.alloc(4)),/可见内容/);
+  assert.throws(()=>partition(source,Buffer.alloc(4,255)),/可见内容/);
+});
+
+const maskPng = (bytes,width,height)=>sharp(bytes,{raw:{width,height,channels:1}})
+  .toColourspace("b-w").png().toBuffer();
+
+test("原位回拼按人物透明度选择原始 RGBA，仍逐点核对蒙版归属和另一层的空值",async()=>{
+  const raw = {width:4,height:1,channels:4};
+  const png = bytes=>sharp(Buffer.from(bytes),{raw}).png().toBuffer();
+  const source = await png([21,47,93,0, 9,8,7,1, 255,250,228,253, 6,4,0,128]);
+  const fg = await png([0,0,0,0, 9,8,7,1, 0,0,0,0, 6,4,0,128]);
+  const bg = await png([21,47,93,0, 0,0,0,0, 255,250,228,253, 0,0,0,0]);
+  const check = async (mask,f=fg,b=bg)=>verifySplit(source,await maskPng(Buffer.from(mask),4,1),f,b);
+  const counts = {pixels:4,front:1,back:1,mismatches:0,overlap:0};
+  assert.deepEqual(await check([255,255,0,255]),counts);
+  assert.deepEqual(await check([0,255,0,255]),counts);
+  await assert.rejects(check([255,0,0,255]),/RGBA 不符 \(1, 0\)/);
+  await assert.rejects(check([1,255,0,255]),/只能是/);
+  const stray = await png([21,47,93,0, 0,1,0,0, 255,250,228,253, 0,0,0,0]);
+  await assert.rejects(check([255,255,0,255],fg,stray),/RGBA 不符 \(1, 0\)/);
+});
+
+test("精确分层拒绝解码后有四通道的索引色和含动画控制块的 PNG",async()=>{
+  const raw = {width:3,height:1,channels:4};
+  const data = Buffer.from([12,23,34,0, 1,2,3,205, 4,5,6,255]);
+  const indexed = await sharp(data,{raw}).png({palette:true}).toBuffer();
+  const mask = await maskPng(Buffer.from([0,255,0]),3,1);
+  assert.equal(indexed[25],3);
+  await assert.rejects(splitPng(indexed,mask),/RGBA/);
+  const png = await sharp(data,{raw}).png().toBuffer();
+  const control = Buffer.alloc(20);
+  control.writeUInt32BE(8);
+  control.write("acTL",4);
+  control.writeUInt32BE(2,8);
+  control.writeUInt32BE(crc32(control.subarray(4,16)),16);
+  const animated = Buffer.concat([png.subarray(0,33),control,png.subarray(33)]);
+  await assert.rejects(splitPng(animated,mask),/单帧/);
+});
+
+test("精确分层拒绝相同轮廓内换色、重叠、漏像素、错尺寸和非灰度蒙版",async()=>{
+  const raw = {width:3,height:1,channels:4};
+  const png = bytes=>sharp(Buffer.from(bytes),{raw}).png().toBuffer();
+  const source = await png([10,20,30,0, 4,50,60,250, 50,40,30,128]);
+  const mask = await maskPng(Buffer.from([0,255,0]),3,1);
+  const {figure,paper} = await splitPng(source,mask);
+  const f = await png(figure), p = await png(paper);
+  assert.deepEqual(await verifySplit(source,mask,f,p),{pixels:3,front:1,back:1,mismatches:0,overlap:0});
+  const check = (f,p)=>assert.rejects(verifySplit(source,mask,f,p),/RGBA 不符/);
+  await check(source,p);
+  await check(f,source);
+  for(const [buffer,channel] of [[figure,4],[figure,7],[paper,0],[paper,11]]) {
+    const edit = Buffer.from(buffer);
+    edit[channel] ^= 1;
+    if (buffer === figure) await check(await png(edit),p);
+    else await check(f,await png(edit));
+  }
+  await assert.rejects(splitPng(source,source),/灰度蒙版/);
+  await assert.rejects(splitPng(source,await maskPng(Buffer.from([0,255,0]),1,3)),/尺寸/);
+  await assert.rejects(verifySplit(source,mask,p,f),/RGBA 不符/);
+});
+
+async function preciseFixture(t) {
+  const fixture = await layerFixture(t);
+  const {dir,review,path} = fixture;
+  write(path,{...review,status:"需修改"});
+  const master = readFileSync(join(dir,"../..",original));
+  const maskBytes = Buffer.alloc(720*1080);
+  for (let y=0; y<1080; y++) maskBytes.fill(255,720*y+150,720*y+475);
+  const mask = await maskPng(maskBytes,720,1080);
+  const dst = join(dir,"split");
+  await writeSplit(master,mask,dst);
+  const sha = key=>createHash("sha256").update(readFileSync(join(dst,key+".png"))).digest("hex");
+  const note = {...review, method:"rgba-partition-v1", seed_figure_sha256:review.figure_sha256,
+    underpaint_sha256:review.paper_sha256, mask_sha256:sha("mask"), figure_sha256:sha("figure"),
+    paper_sha256:sha("paper"), review:"原位拆分"};
+  return {...fixture, master, mask, dst, precise:join(dst,"review.json"), note};
+}
+
+test("精确层报告齐备才切换，补全背景独立保留，重跑不能覆盖目录",async t=>{
+  const {master,mask,run,review,note,precise,dst}=await preciseFixture(t);
+  assert.equal((await run()).layers.exact,undefined);
+  await assert.rejects(writeSplit(master,mask,dst),{code:"EEXIST"});
+  write(precise,note);
+  const r=await run();
+  assert.equal(r.layers.exact.pixels,720*1080);
+  assert.deepEqual(r.layers.coverage,{common:640*970,missing:0,extra:0,ratio:1});
+  assert.equal(r.layers.underpaint.sha,review.paper_sha256);
+  assert.equal(r.layers.trial.figure.sha,review.figure_sha256);
+  assert.equal(r.layers.mask.sha,note.mask_sha256);
+  assert.equal(r.layers.trial.status,"需修改");
+  assert.equal(r.state,"待复核");
+  write(precise,{...note,status:"需修改"});
+  assert.equal((await run()).state,"待修");
+});
+
+test("精确分层校验依据、蒙版、两层字节、补全背景及独立复核摘要",async t=>{
+  const {run,dir,path,note,precise,dst}=await preciseFixture(t);
+  for(const key of ["method","source_sha256","selection_sha256","seed_figure_sha256","underpaint_sha256",
+    "mask_sha256","figure_sha256","paper_sha256","status","paper","figure","review"]) {
+    write(precise,{...note,[key]:""});
+    await assert.rejects(run(),/精确分层/);
+  }
+  write(precise,note);
+  const inspection = join(dir,"../../inspection");
+  mkdirSync(inspection);
+  const file = join(inspection,row.id+".json");
+  const qa = {...note,face:"神情",clothes:"肩甲",pose:"托颏",props:"剑",camera:"前景",
+    scene:"旗阵",layerReview:"轮廓",imageStatus:"待复核",layerStatus:"待复核"};
+  for(const key of ["mask_sha256","underpaint_sha256","paper_sha256","figure_sha256"]) {
+    write(file,{...qa,[key]:"过期"});
+    await assert.rejects(run(),/独立复核/);
+  }
+  write(file,qa);
+  assert.equal((await run()).inspection.layerReview,"轮廓");
+  // Even a newly signed PNG cannot move a single pixel between layers.
+  const png = join(dst,"paper.png");
+  const {data,info} = await sharp(png).raw().toBuffer({resolveWithObject:true});
+  data[4*(720*70+44)] = 0;
+  const altered = await sharp(data,{raw:info}).png().toBuffer();
+  writeFileSync(png,altered);
+  write(precise,{...note,paper_sha256:createHash("sha256").update(altered).digest("hex")});
+  await assert.rejects(run(),/RGBA 不符/);
+  rmSync(path);
+  await assert.rejects(run(),/缺精确分层对应的试稿记录/);
+});
+
+test("直接标注选稿可独立拆分，禁止借用或遗留其他稿件的图层记录",async t=>{
+  const {run,path,dir,note,precise}=await preciseFixture(t);
+  const direct={...note,basis:"selection-only"};
+  delete direct.seed_figure_sha256;
+  delete direct.underpaint_sha256;
+  write(precise,direct);
+  await assert.rejects(run(),/试稿记录冲突/);
+  rmSync(path);
+  write(precise,{...direct,seed_figure_sha256:note.seed_figure_sha256});
+  await assert.rejects(run(),/精确分层依据不符/);
+  write(precise,direct);
+  const r=await run();
+  assert.equal(r.layers.underpaint,undefined);
+  assert.equal(r.layers.trial,undefined);
+  assert.equal(r.layers.exact.mismatches,0);
+  const inspection=join(dir,"../../inspection");
+  mkdirSync(inspection);
+  const file=join(inspection,row.id+".json");
+  const qa={...direct,face:"神情",clothes:"肩甲",pose:"托颏",props:"剑",camera:"前景",
+    scene:"旗阵",layerReview:"轮廓",imageStatus:"待复核",layerStatus:"待复核"};
+  write(file,qa);
+  assert.equal((await run()).inspection.layerReview,"轮廓");
+  write(file,{...qa,underpaint_sha256:note.underpaint_sha256});
+  await assert.rejects(run(),/多出补全背景/);
 });

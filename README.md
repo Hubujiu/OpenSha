@@ -4,7 +4,7 @@
 
 **五人身份局的本地开发试玩构建：你控制一席，另外四席由本机 AI 控制。** 已整合 **25 个基础武将版本＋54 个扩展版本，共 79 个选择项**，使用 162 张实体牌。保留选将、出牌、技能与响应选择、托管接管、本机存档和终局结算。大厅新局固定为五人身份局；扩展武将局由真人选择一名扩展武将，另外四席使用基础武将 AI。
 
-[成果整合与验证](docs/milestones/completed-work-integration.md) · [前一轮五人基线](docs/milestones/five-player-local.md) · [项目交接](HANDOFF.md) · [后续开发范围](docs/workstreams.md) · [既有成果归档](docs/archive/README.md)
+[成果整合与验证](docs/milestones/completed-work-integration.md) · [单主线与历史恢复](docs/consolidation/README.md) · [前一轮五人基线](docs/milestones/five-player-local.md) · [项目交接](HANDOFF.md) · [后续开发范围](docs/workstreams.md) · [既有成果归档](docs/archive/README.md)
 
 ## 先玩起来
 

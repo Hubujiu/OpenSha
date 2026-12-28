@@ -1,0 +1,3551 @@
+{
+  "schema": "opensha.remote-refs/v1",
+  "repository": "Hubujiu/OpenSha",
+  "capturedAt": "2026-12-28T10:08:16.090741+00:00",
+  "defaultBranch": "main",
+  "complete": true,
+  "branchCount": 708,
+  "source": "GitHub branches REST API, all 8 pages; exact names and SHAs also matched local refs.",
+  "branches": [
+    {
+      "name": "art/studio-handoff",
+      "sha": "75c0293955fb0d07d37e69c089eca13e84c84a5e",
+      "protected": false
+    },
+    {
+      "name": "codex/arena-review",
+      "sha": "0d962145e00c5b5ac845a168180158b776ad9a8f",
+      "protected": false
+    },
+    {
+      "name": "codex/atlas-foreground-proof",
+      "sha": "886a2e311fefe8a63752485d3ba48500581aef65",
+      "protected": false
+    },
+    {
+      "name": "codex/atlas-layers",
+      "sha": "4afd893ec8dfa7059b178c34aefe99c9e4249864",
+      "protected": false
+    },
+    {
+      "name": "codex/ci-ranked-adjacent-build-only",
+      "sha": "876e247c80bbff8adae4678f98f90c2a35d82e5e",
+      "protected": false
+    },
+    {
+      "name": "codex/ci-ranked-build-warmth-only",
+      "sha": "2a7e2925bd6a2c8aff5da11e0f4890638be539ad",
+      "protected": false
+    },
+    {
+      "name": "codex/ci-ranked-proof-timing-only",
+      "sha": "5344cdee8e83e0ca5f31bade8c831bfd0357206c",
+      "protected": false
+    },
+    {
+      "name": "codex/device-report",
+      "sha": "049852a3b5b725c44c206637b5f6d29fbe75421b",
+      "protected": false
+    },
+    {
+      "name": "codex/extra-skills",
+      "sha": "9bd6b36f9d54e3912e7aabd071e2a83c97bb236c",
+      "protected": false
+    },
+    {
+      "name": "codex/guan-voice-contract",
+      "sha": "f3a5c8ef1a29f367249851fa97513fa0bd91679b",
+      "protected": false
+    },
+    {
+      "name": "codex/h2-06-guo-isolated",
+      "sha": "8bc695ca693994d59cbe4f60c667f40d0b155233",
+      "protected": false
+    },
+    {
+      "name": "codex/h2-07-isolated",
+      "sha": "2babc1ea061a146b415df3119bbdf1a3ed01823f",
+      "protected": false
+    },
+    {
+      "name": "codex/h2-jie-liubei-236",
+      "sha": "ff076d45b0edcf600ac24dc9c880595eba0d38e0",
+      "protected": false
+    },
+    {
+      "name": "codex/h2-liushan-1753",
+      "sha": "6fa80fcf5e67769b891506f276e34a662d9b4e5e",
+      "protected": false
+    },
+    {
+      "name": "codex/h2-menghuo-1462",
+      "sha": "a156fb0e2c8bf12f5bcbc02c5306b04504ca410a",
+      "protected": false
+    },
+    {
+      "name": "codex/h2-wolong-1097",
+      "sha": "c2d7f2f0765671c47b04e2cae4bdd29eb8384d38",
+      "protected": false
+    },
+    {
+      "name": "codex/h2-zhurong-1108",
+      "sha": "9e3151e9f933b824f3098af4e6a689c4a8dc3421",
+      "protected": false
+    },
+    {
+      "name": "codex/h4b-mou-cao-wip",
+      "sha": "affaf9b88690b0594ec1a5e1fa66a75bdc8e51be",
+      "protected": false
+    },
+    {
+      "name": "codex/h4b-mou-xiahou-wip",
+      "sha": "e0e152172dbda55e739036d436480445802cc102",
+      "protected": false
+    },
+    {
+      "name": "codex/h209-shi-source-death",
+      "sha": "7d742f89167cb85f9ba88c3a2acdf66d9a2bf535",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-acceptance-gate",
+      "sha": "cf89f7466c3b8e28fa99640d2edabdfc5f427911",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-audio-audit",
+      "sha": "e33d0eb76f86b7377be3a1e2c44eedab5b728a6b",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h1-batch-02",
+      "sha": "6380af2e1aaca3d89473e356df026f8c4307fb77",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h1-batch-03",
+      "sha": "a5bf4c04be5fe1e7fb0e926d50dbd54a9d6fb6ef",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h1-batch-04",
+      "sha": "755cc4de8ab98e3cd943f3c15b0af39bd681fef8",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h1-batch-05",
+      "sha": "21467c7f63c2ff3f196d0d9ba4231ee84a2681bf",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h1-batch-06",
+      "sha": "adad37db60913b5346fc26fb655be478e8365845",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h1-batch-07",
+      "sha": "911bde4068864382dd7060c17b2a655bc264d0cb",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h1-batch-08",
+      "sha": "b7ac5047c9f04f80c84da2309c3824680e59c969",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h1-batch-09",
+      "sha": "902e299baf80a5b5608bcac7a53542a990017d7d",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h1-batch-10",
+      "sha": "48b4150c59f477413d03c3cdfea2c1c3977abf35",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h1-batch-11",
+      "sha": "b46a7c9cf659d0c80caa94a77332889d49839af2",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h1-batch-12",
+      "sha": "1c0da036236716c580e4368e5255549f77c6016e",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h1-batch-13",
+      "sha": "91dda9d39661d12d19ac989cfaa7046e06839e29",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h1-batch-16",
+      "sha": "0b38110b424e7120df4b262db4a6329d79fb845f",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h1-batch-19",
+      "sha": "c11e1306d554ac13d3f5f5fce9437154bd8db74d",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h1-batch-21",
+      "sha": "cec4679e6542ddf70db54ceaaa70baa172c37aa0",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h1-batch-24",
+      "sha": "9122791bfc11dff45a0316940046a7954eef5225",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h1-pilot",
+      "sha": "1e0637dd43d88f329f368b3306595fe83c055318",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h2-batch-02",
+      "sha": "796b72809fdaecff1f12bea1af8e78d3c1aef40a",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h2-batch-03",
+      "sha": "cf27e72cb778028217f6db4c86c15286afac6d9d",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h2-batch-04",
+      "sha": "4bc3e8edfd0c631a1c74b498fb0a77a642a20546",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h2-batch-05",
+      "sha": "5fafc7ff4ceba943a8f31b3b57abfb00559796b4",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h2-batch-06",
+      "sha": "5d476da1b0bc895c717b1c429d7a0ebdea9c3875",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h2-batch-07",
+      "sha": "e52910d2c9d97b9949ca24610c671cbd10d57b5a",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h2-batch-08",
+      "sha": "196384e1c0861a3f55653dcc8fce0f68de568247",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h2-batch-09",
+      "sha": "8fb0c9500aab98c6ec3e7099a9875e8d7acf2e3b",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h2-batch-10",
+      "sha": "be5aac8b07402e6f4dde5211b819c566fba0846a",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h2-pilot",
+      "sha": "d499d2b3b947f74f5b10d27b0aa5f228f888cbce",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h3-acceptance",
+      "sha": "ccbddd3ef07d641a6e3ae31799365557ababcb29",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h3-acceptance-03",
+      "sha": "cc87db0dbb1feed311ef20482b5b66c891061aed",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h3-acceptance-04",
+      "sha": "a21bfb1b0fb9dcf69e43bc0285b8c89ab22bdcab",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h3-acceptance-05",
+      "sha": "969b4e8099bad424de7ba853b69cc2568413c362",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h3-batch-02",
+      "sha": "c962f6d39e308c6dacb9a1e711a7cf9bf022eaec",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h3-batch-03",
+      "sha": "06619b3713692cf74240b2b2594794b7b22cd968",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h3-batch-04",
+      "sha": "bc3a2d1938bd60732e8d14a5e502a50cd9ffb1a5",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h3-batch-05",
+      "sha": "8456143b5b535b469aee972ee297f4ef5ca795b9",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h3-caohong",
+      "sha": "4aa6909bbc619601c74ae5b6e83367772b92b54d",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h3-caohong-play",
+      "sha": "e8c7eb6a861fe769e484177a218a603016cac795",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h3-isolated",
+      "sha": "4950e9e807f51ca8f22406bd6aea1c8dfcb4ca97",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h3-lidian",
+      "sha": "31a56a668c868b576106ac9c81da1b47be49ef3d",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h3-lidian-play",
+      "sha": "17aa3457b7ab9a7859e13ec2c0fa59a79aa4846d",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h3-pilot",
+      "sha": "3c812128e3a6da04fef90173154931fc99cc9aee",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h3-shenduan",
+      "sha": "5db48d51a5159e2c67aaf4a007903eac74422f10",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h3-shenduan-ci",
+      "sha": "752033ec0f7d898714686f06a19ed4f554c04624",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h3-simalang",
+      "sha": "c6c56da878e4d3f07d3a47a2a23ebd8681e7822e",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h3-xin-limit",
+      "sha": "624593ba24f0ad65634d662f4bcc855f0e0b7df5",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h3-xunyou",
+      "sha": "596de6d44ef3aef1be1123cf817f37c2d36f2903",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h3-xunyou-play",
+      "sha": "d6e8149cef4394cbe9d8863e110c1b548d19b23b",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h3-yuejin",
+      "sha": "51c9acbc1de456207a2a22ece67296f4b722f939",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h3-yuejin-play",
+      "sha": "f4bcc76eb622667459e68a1b9e9be4009a3a19b3",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h4-batch-02b",
+      "sha": "40e795ffd71e973c2789ccac28014fbb19cf13d8",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h4-batch-02",
+      "sha": "b27aeb58a7d4739ea328c6764383255095bfa1f3",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h4-batch-03b",
+      "sha": "ccbbccf87578087546b4a61970b425a26bd6f1a5",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h4-batch-03",
+      "sha": "0b79247de82b748f8d1d3d3a0a394b8edc66ec97",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-bundle-h4-pilot",
+      "sha": "6d14fec44d0359e42f0d26a6db747c6db7de1bcc",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-chen-11cd-host-receipt",
+      "sha": "72d271c78e3d1ceeebd659f2e968231929b0cce1",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-chen-faen-host-receipt",
+      "sha": "0c55f64bdd111c4d1a701bf2660fae385e69d29c",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-chen-host-experiment-receipt",
+      "sha": "7f0ac1d4bbf2ecf6e2e557083653eb0906722c9e",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-code-batch-preflight",
+      "sha": "f4804a23525480c122dda19e3c5571946fb59424",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-dispatch-checkpoint-chunks",
+      "sha": "1624771dfc5c7ea21707b9227d526107eafae0b4",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-dispatch-executor",
+      "sha": "3cd994ee6aa68b71f190896e4f2c79fef9715b99",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-dispatch-global-guard",
+      "sha": "e7dcf05906513d441772413106887890cc0ae2e9",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-dispatch-note-transport",
+      "sha": "f0e7cc72110ae3d8ff65b558a4106aed7c77f146",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-dispatch-planner",
+      "sha": "a75f45a15aa17ef1f2d25caf551b1ffe9936a247",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-dispatch-pressure",
+      "sha": "e5ecd9ef193612604773c5e34aacc662dd512352",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-dispatch-private-snapshot",
+      "sha": "06e747d2a0147687b517e815e3ddcbd3bf3a12af",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-i39-mou-xia-candidate",
+      "sha": "d7ceb79c4c2495775541b7b79dfc40db3e87330c",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-i39-verified-receipt",
+      "sha": "3b0f9d8c99b2a847f7c488b7d6853ac31f3bbcef",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-i40-hao-xia-cumulative",
+      "sha": "a21ac40060d658e16c573fac8dbe2fbb87ddd7c7",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-i41-h3-guo-cao-candidate",
+      "sha": "8c395143ee437ce99ca9c98a8e36c478d3d74527",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-i41-h3-guo-cao-v2",
+      "sha": "329da9288d3f150d1ba6f36c2c6b5c01da677dc0",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-i41-host-receipt",
+      "sha": "2c366307babc8d60202e074ebdb04983c65561a7",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-i41-lou-candidate",
+      "sha": "c3a4c2c9d7d054ddea50a5d3d4bae062807a61c8",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-i41-lou-ledger-candidate",
+      "sha": "7901d0b07b087a41f24d5d599ad4cb1cc3fea1ed",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-i41-xia-ci-receipt",
+      "sha": "3d77fb686c26a3d2e3ed07504da1d6f43e2991b4",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-i41-xia-typecheck-fix",
+      "sha": "a21ac40060d658e16c573fac8dbe2fbb87ddd7c7",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-i43-h3-explicit-bindings",
+      "sha": "67deb5c3e2c4e93dd6151aa337a98904a9f1e99f",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-i43-h3-man-candidate",
+      "sha": "903908be52a617ef15fe0532cf1d97cce89e268c",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-i44-cao-xiu-candidate",
+      "sha": "de60d4117991b2e42c372804862fd2826cbba928",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-i44-h3-explicit-bindings",
+      "sha": "7f77aff0e1d61f9167191ed213f4a3f3a47b3332",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-i44-h3-explicit-bindings-v2",
+      "sha": "51d3e6624b331b6d195935b35f23657c9b4cf69e",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-i44-structure-receipt",
+      "sha": "d966f8e13609cfec3c06529412830af63c7e55cd",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-i46-full-ci-receipt",
+      "sha": "8279fbcd2f52e09db5b2b74509c0007196861ba1",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-i46-han-candidate",
+      "sha": "a47d07b2b97ea3b183126c92516ca3a1271437e7",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-i46-han-candidate-checkpoint",
+      "sha": "6a23ae4d4b04e183869098b923b839b291ffaee4",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-i46-han-wire-candidate",
+      "sha": "31ab24bdf821793fc44c4b56759669fdca729547",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-i46-han-wire-fixture-fix",
+      "sha": "fd7d2d8ff81d701c755bd58e03bc3ab259c75bdc",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-i46-host-receipt",
+      "sha": "bfa7561fa2843f45a904e25dedc4706de32e2bd7",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-i46-lou-wire-fix",
+      "sha": "0181c96fb4f4b11a1cd6178640eee6fcfc5020d0",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-i46-structure-receipt",
+      "sha": "85498dc0c889ba249eeeba41e3a7271eab0e65f8",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-i46-wire-host-receipt",
+      "sha": "c32aef85ff113eeffc8471665fbb4b6719b2e038",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-i46-wire-receipt",
+      "sha": "1aa71463d1c6ef30a1341c8b2654f12db766d0f4",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-i46-xiu-lou-cumulative",
+      "sha": "0181c96fb4f4b11a1cd6178640eee6fcfc5020d0",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-i47-structure-receipt",
+      "sha": "a074d38bafdfdea7a93364eaf6f6121176a93d4f",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-i47-sun-liu-alias-fix",
+      "sha": "f16686462b50340b8c6b106bded2d02b8ab82970",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-i47-sun-liu-candidate",
+      "sha": "4571038066d839caba348f275261997336895972",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-i47-sun-liu-checkpoint",
+      "sha": "95f259ed8bd1b570c1dcc3924b1edc5ffbe849a8",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-i47-sun-liu-lean-guard-fix",
+      "sha": "5086acffe98bb6edad2fccadf118ae2891bb31e0",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-i47-sun-liu-status-negative",
+      "sha": "5086acffe98bb6edad2fccadf118ae2891bb31e0",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-i48-chen-judgment-checkpoint",
+      "sha": "eb696628554d196563ce8e438ee12f902669791e",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-i48-chen-ledger-negative-candidate",
+      "sha": "a566da41e10ad60bc79214d95f7bac5d953d363f",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-i48-chen-retrial-skill-type-fix",
+      "sha": "a566da41e10ad60bc79214d95f7bac5d953d363f",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-i48-chen-validation-candidate",
+      "sha": "98edd6f4d820a1aa813a13090bef0bbd7796607a",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-i48-structure-receipt",
+      "sha": "c7775cb6d9dcf78b15fbaae8b3fb59d8050e0373",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-i49-cumulative-ci-receipt",
+      "sha": "404b24263b706d058ff040a1b8dfa411be91006c",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-i49-zhong-huomo-active-checkpoint",
+      "sha": "00203146681b596468b70e2a57f907eed802c492",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-i49-zhong-zuoding-runtime-checkpoint",
+      "sha": "179ae3f8dc3ab401f3ca3724c6bc14f5ca3841d4",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-lou-ci-receipt",
+      "sha": "553701de56ecce77a8b36cf600267940d09164ca",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-lou-ledger-ci-receipt",
+      "sha": "16c531692d8310c40da51b6c42099476f4a9742f",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-matrix-staging",
+      "sha": "38b4ae74a7cc8e1914cd92ffca2027490f8d821a",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-pilot-integration",
+      "sha": "a869c8c4a4686a2a5f13f607f5e65cc2cb94a317",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-production-smoke",
+      "sha": "fd76e013090642c164e1f168ccae94430c60368f",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-production-smoke-guarded",
+      "sha": "caa530cc4bb87a7e5f921ea129097419ac19a85e",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-production-smoke-latest",
+      "sha": "73eca59a0e06d0e09fca7c2f1148dd3f09ad7caa",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-production-smoke-stage2",
+      "sha": "9cbc0516533fd1df0d98485d14299376e10ac1cf",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-pve-integration",
+      "sha": "3310f399566ce2fe2d9dbd30a82f58c983066793",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-qualification-staging",
+      "sha": "cf89f7466c3b8e28fa99640d2edabdfc5f427911",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-ranked-cao-xiu-candidate",
+      "sha": "2d289080448ac493b2c6fd9b43ae935ec4f061fe",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-ranked-chen-qun-candidate",
+      "sha": "1895bc811827fda0312c44afe83d0db9d00da90a",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-ranked-deng-zhi-candidate",
+      "sha": "e88c6923b5276f1aac33201679adefebbac3b7b0",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-ranked-du-ji-candidate",
+      "sha": "bf2841c10c1d9e04f214d17ca5235708ce59ec94",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-ranked-guo-huai-candidate",
+      "sha": "1e3c82e12090c2e6cee10f30ea6f19df8c07333b",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-ranked-integration",
+      "sha": "b6e8239a7e761c10a44788d2f343102110ecd2e1",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-ranked-li-tong-candidate",
+      "sha": "b7070fb48c4230cca69e7d53e66c64257354f58a",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-ranked-mao-jie-candidate",
+      "sha": "37490a02747b3409aa095a6eea58e590249cb4ad",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-ranked-mi-zhu-candidate",
+      "sha": "29fdc40e3cd7c823f2c05cb726b9da034c3665c8",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-ranked-self-cohort",
+      "sha": "f91e607ad49d74ba94abfaa795f06accf8a9f518",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-ranked-self-dianwei",
+      "sha": "2fe7f0f547f2d967ec0b99a70df269e98f1b8470",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-ranked-self-xunyu",
+      "sha": "2cb5ddf92620842e34056e3e144a3e3e1fdb9c07",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-ranked-sunliu-candidate",
+      "sha": "ebd8eb84ef3c4b2f8d8f0de75445fc82c9e297cb",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-ranked-wu-ban-candidate",
+      "sha": "a9136d8356076751ea992904aa5af33dff7c87b7",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-ranked-xi-zhicai-candidate",
+      "sha": "9acae4c6f460e23b524f03d9eb3543f17354410f",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-ranked-zhao-brothers-candidate",
+      "sha": "c8246ded59dfb4cd2cb2bfe6afc83ef42fed4210",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-ranked-zhong-hui-candidate",
+      "sha": "f65c19743d59d145dcb8905dd910acbafffdb816",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-roster-preflight",
+      "sha": "bd8aa13d4427739e229ed81053e18b262a962eb0",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-roster-preflight-i37-zhen-chun-receipt",
+      "sha": "3a1cdb6d01dccd0f8ce36ff0d743ffc8df7cda1f",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-roster-preflight-i37-zhen-receipt",
+      "sha": "3812891acaaa2c87e17d1906e7465c18e645d3e7",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-roster-preflight-i39-hao-receipt",
+      "sha": "e8d483d29fe85cea98b245cf673e076f193059d1",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-roster-preflight-i40-xia-receipt",
+      "sha": "f904bfd454a99b1588c6fc815c4b1ae6d5e4798c",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-roster-preflight-manifest",
+      "sha": "9db4e7b788093b0e69e5133789085d3058291473",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-roster-preflight-manifest-receipt",
+      "sha": "c61dc2808b370f4e91752f47e2b5220d29bc9ec8",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-roster-preflight-v2-admission-receipt",
+      "sha": "a00ddec9ee69d36a9b9ce44650c19399c4bb34df",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-roster-preflight-v2-experiment",
+      "sha": "72ec5ac8dd5c4f3b1a94d47de44c769ba436847f",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-roster-preflight-v2-receipt",
+      "sha": "d3e90702a5d86a40bfccdb4f3bd7f955d3a13179",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-roster-preflight-verified-receipt",
+      "sha": "d7c077ab8668bd1de6a79776063ea25c6149471a",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-self-integrate-caoang",
+      "sha": "310370bf27ba004cd39df90806fdfde156b76ecf",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-self-integrate-cohort",
+      "sha": "330b7207ff3e8be15fc05e5946d80aed01b08743",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-self-integrate-cohort-a869",
+      "sha": "bd6abc795f2ad655bdb29ff1a1bdbeba51b8e790",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-self-integrate-cohort-i2b",
+      "sha": "dc4e0bcc257a4071f100c30670a2db667dbe6e35",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-self-integrate-mou-cao",
+      "sha": "f299dfdbe0c83a69130da26a17a61fcd911f805d",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-self-integrate-mou-cao-ren",
+      "sha": "340148bf43dbdfbfe8a0a1863ba40377d64c230f",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-self-integrate-mou-cao-ren-verified-receipt",
+      "sha": "41ffb336b1f44ef6fec2335c1f3415da40d4329a",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-self-integrate-qingjian",
+      "sha": "803e829eca6afa61c1c884edd52223120c4918b4",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-self-integrate-zhou-classic",
+      "sha": "91ee298c75a7d6769b3ffd4b39b25ae726be7ac0",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-skill-bundle-foundation",
+      "sha": "ca029bdc4e50c9d01c3dd1ae4dfe048931437c67",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-source-chen-qun-binding",
+      "sha": "01229a0421d90ab6577651320ec096327f5566b9",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-source-zhong-yao-binding",
+      "sha": "2039640ff770368d7598d8ccd8f541f7870e731f",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-structural-scaffold",
+      "sha": "2515e806066b14b6012393ec08f41ec8d888c771",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-voice-routing",
+      "sha": "1bb1fd21e43c0ac2643a69b3f23cc21c2f0ca570",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-voice-routing-i94",
+      "sha": "59014f4d1117e121f1b4ad2e93a2e13112e90d3d",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-zhong-huomo-active-host-receipt",
+      "sha": "1b56c36ffae14b256c58c29ede1865d2216eca54",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-zhong-huomo-budget-host-receipt",
+      "sha": "bad56bdbc965c51bb70d21c8478022082629ed8d",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-zhong-huomo-payment-receipt",
+      "sha": "3142efd4244e94866ef74d0aa4bf1ac215e40a43",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-zhong-huomo-peach-wine-receipt",
+      "sha": "bec73a586500b99ebd65c449506841105844928e",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-zhong-zuoding-host-receipt",
+      "sha": "7220a76f230dbe011648356cedfbf881bfbc506e",
+      "protected": false
+    },
+    {
+      "name": "codex/hero-zhong-zuoding-sidecar-receipt",
+      "sha": "3414031704d0bcebe13f80008da1ee21eaec8d9d",
+      "protected": false
+    },
+    {
+      "name": "codex/i2-ranked-29",
+      "sha": "03abe9bb8f588e877a1348d014ed77c68a30ef00",
+      "protected": false
+    },
+    {
+      "name": "codex/i2-ranked-30",
+      "sha": "2927f595c21c2f6f0966c867698b2c5c43e60c9d",
+      "protected": false
+    },
+    {
+      "name": "codex/i2-ranked-result-audit",
+      "sha": "32d615d7bb82d817c2f31730aa21e373a5e1cbb7",
+      "protected": false
+    },
+    {
+      "name": "codex/i2-ranked-results-28",
+      "sha": "273bf41f405732bcdaa1fd5322b06210b9327cee",
+      "protected": false
+    },
+    {
+      "name": "codex/i50-3120",
+      "sha": "a974ce0072bec155f9eb9a7708ec1d212f9d5c0c",
+      "protected": false
+    },
+    {
+      "name": "codex/i50-17025",
+      "sha": "73639acfca74e555afd0b36ecfba131dfe8633f7",
+      "protected": false
+    },
+    {
+      "name": "codex/i52-3120",
+      "sha": "88f0d6f5d11f2d0a61a025003447b527bbb021c4",
+      "protected": false
+    },
+    {
+      "name": "codex/i52-xujing",
+      "sha": "db3ed4bc0ece30230372171659db64f8b1cd8cfd",
+      "protected": false
+    },
+    {
+      "name": "codex/i52-xujing-discard",
+      "sha": "5535a1962bd61e5cf6f1941e57c77baf771c962a",
+      "protected": false
+    },
+    {
+      "name": "codex/i52-xujing-gap",
+      "sha": "1d2091aa6613452bef2146b9fc6d7f0d92054416",
+      "protected": false
+    },
+    {
+      "name": "codex/identity-audit",
+      "sha": "6c108d18f95bb90bccb8eaff3e1ad471ee9031bd",
+      "protected": false
+    },
+    {
+      "name": "codex/identity-batch-hold-snapshot",
+      "sha": "3fdac365a75b23c729be6c7eb202d407f2579f42",
+      "protected": false
+    },
+    {
+      "name": "codex/modes-coalition",
+      "sha": "14fd47b0e2d621c11d36afa073ad537e4297803c",
+      "protected": false
+    },
+    {
+      "name": "codex/modes-factions",
+      "sha": "7fafad62bdd35ff42262e8d76656771d2d743090",
+      "protected": false
+    },
+    {
+      "name": "codex/noname-finite-choice-ir",
+      "sha": "4cf79bb7bc6d8cab21f862302f2d3efa5e69e5a5",
+      "protected": false
+    },
+    {
+      "name": "codex/noname-finite-ir",
+      "sha": "ac4acebefb2d6b4953e69c817942c5dbbb28f813",
+      "protected": false
+    },
+    {
+      "name": "codex/portrait-margins",
+      "sha": "85c38e17ae412ef894e12afcca5fe703095385e1",
+      "protected": false
+    },
+    {
+      "name": "codex/replay-summary",
+      "sha": "bc1239e8a583fe6f19b6ac74839bff3d4e71b9bb",
+      "protected": false
+    },
+    {
+      "name": "codex/studio-c11-review",
+      "sha": "5008a9699a74f364e0dce1fc32c0149e5790c2a9",
+      "protected": false
+    },
+    {
+      "name": "codex/studio-c11",
+      "sha": "17d905487a5e4575b1aec18d00c514885701c496",
+      "protected": false
+    },
+    {
+      "name": "codex/studio-c12-review",
+      "sha": "b03e907a34c0eddb64f26fe3480135e05a6e3abe",
+      "protected": false
+    },
+    {
+      "name": "codex/studio-c13-review",
+      "sha": "001cb522bd174dbcfddaf062e5c0cee718b65727",
+      "protected": false
+    },
+    {
+      "name": "codex/studio-handoff",
+      "sha": "32df0c99e4306b3a7dc64160132aed6ab52f9844",
+      "protected": false
+    },
+    {
+      "name": "codex/studio-index",
+      "sha": "7777679366f99903437933406c234c6d016c4454",
+      "protected": false
+    },
+    {
+      "name": "codex/studio-portraits",
+      "sha": "a38d337f4995312544ec7535b9bb52b4df9ec5a9",
+      "protected": false
+    },
+    {
+      "name": "codex/studio-review-workflow",
+      "sha": "cdbf6f28c407467397401c4573fcb0c7d3b3f409",
+      "protected": false
+    },
+    {
+      "name": "codex/teams-mode-audit",
+      "sha": "aefba36a4d4bba1fbc6b851a6a5ea08bfa47c348",
+      "protected": false
+    },
+    {
+      "name": "codex/voice-sheet",
+      "sha": "07ed7f6def9b0aa76730bb2a0b0f6e971453c3a0",
+      "protected": false
+    },
+    {
+      "name": "codex/wangji-ruling-probe",
+      "sha": "9f5d04a954d15af51fc56da2fea9ecbfd383fdf9",
+      "protected": false
+    },
+    {
+      "name": "collab/device-report",
+      "sha": "87283cd483a8258c7ca99bcd9fea2f4fd24e4a1b",
+      "protected": false
+    },
+    {
+      "name": "collab/hero-portraits",
+      "sha": "4d5a7f8818a6e0cbc9510f2f4c5373bc1a039a8f",
+      "protected": false
+    },
+    {
+      "name": "collab/hero-voices",
+      "sha": "edf693c9cc7ee519720523c818842034c5b2596a",
+      "protected": false
+    },
+    {
+      "name": "collab/portrait-margins",
+      "sha": "6f8e7cf9054498dddc2c09d776e4327cb067d9a9",
+      "protected": false
+    },
+    {
+      "name": "collab/replay-summary",
+      "sha": "d2f92e444892f0aa8407ff3fdd33e882cbc58106",
+      "protected": false
+    },
+    {
+      "name": "collab/voice-sheet",
+      "sha": "771a66db903e0aee3214a604051ad48e31f14ff6",
+      "protected": false
+    },
+    {
+      "name": "coord/baiyi-cross-anchor-probe",
+      "sha": "642e2309a3a5ed3086c3430090f22307213a5f99",
+      "protected": false
+    },
+    {
+      "name": "coord/baiyi-nonlord-native",
+      "sha": "9036d5f9b49aedbbe8fcab89698e363c4c5bcaef",
+      "protected": false
+    },
+    {
+      "name": "coord/baiyi-nonlord-standard-evidence",
+      "sha": "5c9c51920487fb5c3dbe8afbf18926c33a3f9fb2",
+      "protected": false
+    },
+    {
+      "name": "coord/baiyi-rule-evidence",
+      "sha": "c75206e95f8d5a4cdfc2474a1be56aaaf608229e",
+      "protected": false
+    },
+    {
+      "name": "coord/baiyi-turn-ledger-ci",
+      "sha": "34cf6e71ef7221aecc4f317bb785b7565f898c89",
+      "protected": false
+    },
+    {
+      "name": "coord/ci-failed-report-inspection",
+      "sha": "d03d5ccac8bec961fa08e0639f52d97240cefcb0",
+      "protected": false
+    },
+    {
+      "name": "coord/discard-batch-budget",
+      "sha": "7e682b03940cd6d344d6f7c54657743199ff29ac",
+      "protected": false
+    },
+    {
+      "name": "coord/hero-bundles",
+      "sha": "448b582906744048d9c25f67551d66cc66980e7b",
+      "protected": false
+    },
+    {
+      "name": "coord/hero-registry-foundation",
+      "sha": "d498b68fa7084f58cd0307f5b4b76dfc2ef7df8a",
+      "protected": false
+    },
+    {
+      "name": "coord/hero-voice-foundation",
+      "sha": "8d46dacb9d11378fd8ded07cb81d0eb9c249647a",
+      "protected": false
+    },
+    {
+      "name": "coord/i35-mou-zhen-ji-isolated",
+      "sha": "3f92330c7e1d88343f7ca57d9d89a78b89b72462",
+      "protected": false
+    },
+    {
+      "name": "coord/i37-mou-zhen-ji-cumulative",
+      "sha": "173d257778f57f9a4d3a4833e645c5c0071be028",
+      "protected": false
+    },
+    {
+      "name": "coord/i37-zhen-chun-cumulative",
+      "sha": "111ab29c1c29c81fd7dca59c2502c69ce8ae6bb5",
+      "protected": false
+    },
+    {
+      "name": "coord/i39-hao-classic-cumulative",
+      "sha": "ed33f9a02985b8fd9f8f367cba17908419ca9a66",
+      "protected": false
+    },
+    {
+      "name": "coord/jianshu-edge-ci",
+      "sha": "6d2dd2a9e59dc2691f2534f9d6d8bac83bb34fc1",
+      "protected": false
+    },
+    {
+      "name": "coord/jianshu-edge-probe",
+      "sha": "62331800c6b1dd5967fe0bfd4817caf0f5cec4f6",
+      "protected": false
+    },
+    {
+      "name": "coord/jianshu-native",
+      "sha": "73dddb230fd3978558c694fdd50ce17708c73d67",
+      "protected": false
+    },
+    {
+      "name": "coord/jianshu-native-ci",
+      "sha": "5ac10fae8fc2c5cfeb62041ba6085ba1158aff4f",
+      "protected": false
+    },
+    {
+      "name": "coord/jianshu-native-evidence",
+      "sha": "9b8244b86f5142c0b24dd79944340e931fdc4503",
+      "protected": false
+    },
+    {
+      "name": "coord/jianshu-retained-ci",
+      "sha": "51b839ba3174df7f8aa90f239c69cbf6c084deec",
+      "protected": false
+    },
+    {
+      "name": "coord/jianshu-retained-diagnosis",
+      "sha": "a94ec8f2d7011d63669a7aa9782cd1d2513127aa",
+      "protected": false
+    },
+    {
+      "name": "coord/jinglue-native",
+      "sha": "1ff319c865628db9bd18ee95025c3b9c1bdbcd46",
+      "protected": false
+    },
+    {
+      "name": "coord/jinglue-roster-evidence",
+      "sha": "c68f32fe15ab1483eb887c1d7cd0ed1864f28980",
+      "protected": false
+    },
+    {
+      "name": "coord/jinglue-roster-isolation",
+      "sha": "1ff319c865628db9bd18ee95025c3b9c1bdbcd46",
+      "protected": false
+    },
+    {
+      "name": "coord/jinglue-self-diagnostic",
+      "sha": "227d5c9da140823b6264bf00b911f6c164395772",
+      "protected": false
+    },
+    {
+      "name": "coord/jinglue-self-evidence",
+      "sha": "75bad7ca6d62b852dcb556e701a3189672cf41c1",
+      "protected": false
+    },
+    {
+      "name": "coord/jinglue-self-native",
+      "sha": "37c750e146f839146f1b0966399bd2c9302488c5",
+      "protected": false
+    },
+    {
+      "name": "coord/jinglue-targeted-evidence",
+      "sha": "a9a7d41a13124e7c146a9197fa310dc661e4f4cf",
+      "protected": false
+    },
+    {
+      "name": "coord/jingxie-bagua-native",
+      "sha": "64e31d8bf31772148014b33d6253c3c517db4762",
+      "protected": false
+    },
+    {
+      "name": "coord/jingxie-crossbow-native",
+      "sha": "e2ee23cc25630ebfbd4e064d49a6726b90631fa5",
+      "protected": false
+    },
+    {
+      "name": "coord/jingxie-host-supply",
+      "sha": "15c6fbdc75e7e00ecb4bde82c4285e82a126a222",
+      "protected": false
+    },
+    {
+      "name": "coord/jingxie-lion-evidence",
+      "sha": "d37b1da22415f85d1681a3599bb5a9bd4f6ec3b3",
+      "protected": false
+    },
+    {
+      "name": "coord/jingxie-lion-native",
+      "sha": "a5ad936315923216fdd3b8640c2a7550295b3620",
+      "protected": false
+    },
+    {
+      "name": "coord/jingxie-lion-probe",
+      "sha": "c30ab2e731d5c70014ed100f97c56614bfcc348d",
+      "protected": false
+    },
+    {
+      "name": "coord/jingxie-lion-recast-evidence",
+      "sha": "5af72efb1993e8c2a584faf23297927ef237f0c6",
+      "protected": false
+    },
+    {
+      "name": "coord/jingxie-lion-recast-native",
+      "sha": "0656639edc8e44047f426a023f87705c5ef279c0",
+      "protected": false
+    },
+    {
+      "name": "coord/jingxie-lion-recast-probe",
+      "sha": "624fb28419e1ed2aa68936ae1d5b23ea39de7158",
+      "protected": false
+    },
+    {
+      "name": "coord/jingxie-rescue-evidence",
+      "sha": "d1dfa8fb266fbedc537b333af4c8a56341253a4a",
+      "protected": false
+    },
+    {
+      "name": "coord/jingxie-rescue-lean-precheck",
+      "sha": "2e95fe9ace46e109806faeb6c2585df03dc5f50c",
+      "protected": false
+    },
+    {
+      "name": "coord/jingxie-rescue-native",
+      "sha": "0656639edc8e44047f426a023f87705c5ef279c0",
+      "protected": false
+    },
+    {
+      "name": "coord/jingxie-rescue-probe",
+      "sha": "9443392bc0fafc9a01ef42c41d4d9c324725b3a2",
+      "protected": false
+    },
+    {
+      "name": "coord/jingxie-shield-native",
+      "sha": "9f3241e36f14282aad73f9507aedc265b2981f60",
+      "protected": false
+    },
+    {
+      "name": "coord/jingxie-vine-evidence",
+      "sha": "1be19617eaa083bb8e73b505f1d5ca67142e490e",
+      "protected": false
+    },
+    {
+      "name": "coord/jingxie-vine-native",
+      "sha": "c013a7e84dc28d27b58b607710def58a7caf4083",
+      "protected": false
+    },
+    {
+      "name": "coord/jingxie-vine-probe",
+      "sha": "89167da04d7fb8e6d981f9800c5f8d8217427722",
+      "protected": false
+    },
+    {
+      "name": "coord/noname-checkpoint-oracle",
+      "sha": "defb5e80f1f0badcc07fc7ddfd17b6edbbc8a4f0",
+      "protected": false
+    },
+    {
+      "name": "coord/noname-choice-journal",
+      "sha": "b91e54ffbf853452bdfaf3e3ec68022816bb0ccf",
+      "protected": false
+    },
+    {
+      "name": "coord/noname-dynamic-character-choice",
+      "sha": "9674f72cb4af7ce8488268acb94cae8ccd600747",
+      "protected": false
+    },
+    {
+      "name": "coord/noname-eligible-closure-rank",
+      "sha": "c55480f6f87068e05d10eb3e8d2158e141e3ab2c",
+      "protected": false
+    },
+    {
+      "name": "coord/noname-identity-settlement-oracle",
+      "sha": "c32ffcff76b71abfe8d7e0dc35dbed0e3e3c124b",
+      "protected": false
+    },
+    {
+      "name": "coord/noname-interface-matrix",
+      "sha": "2cf0c29c9f625e06aad77c1903c3906341d8eda4",
+      "protected": false
+    },
+    {
+      "name": "coord/noname-minimal-state-view",
+      "sha": "176f763a3384d61b8a492546b68a14a3aeb32750",
+      "protected": false
+    },
+    {
+      "name": "coord/noname-native-activation",
+      "sha": "7d8346e956934663da916bcdc0925942fcbead7d",
+      "protected": false
+    },
+    {
+      "name": "coord/noname-native-activation-audit",
+      "sha": "435cf9fbd62476518199c1012ccac4ef37bdf08d",
+      "protected": false
+    },
+    {
+      "name": "coord/noname-native-activation-old-compat",
+      "sha": "e61f48dc777426791adc5deaf04681396d0f93f7",
+      "protected": false
+    },
+    {
+      "name": "coord/noname-native-atomic-write",
+      "sha": "bbf32784474bc9dce2a32863660865926344d8a6",
+      "protected": false
+    },
+    {
+      "name": "coord/noname-native-choice-port",
+      "sha": "56a33a62107dbcc18ccaa5fdeac8c98fae849d4b",
+      "protected": false
+    },
+    {
+      "name": "coord/noname-native-draw-stage",
+      "sha": "309a621e6d0becbcd8e3926dd6c0bf1fe7f3b1c9",
+      "protected": false
+    },
+    {
+      "name": "coord/noname-native-dying-budget",
+      "sha": "2e10f14b5bcae5dbdb211f289cb0ed52418be3a3",
+      "protected": false
+    },
+    {
+      "name": "coord/noname-native-dying-lean",
+      "sha": "b7e8763a52c7119790b2d6db79a2c7f48a82b104",
+      "protected": false
+    },
+    {
+      "name": "coord/noname-native-ir1",
+      "sha": "614dff76a986bbfaf6aecd2682853c39fe6a4b05",
+      "protected": false
+    },
+    {
+      "name": "coord/noname-native-lifecycle",
+      "sha": "973fbc293adaab1a48a0d62b7a92399278acecaa",
+      "protected": false
+    },
+    {
+      "name": "coord/noname-native-lowering",
+      "sha": "d8adbfa2f1a7c06781e9d2f156b33c09730e6732",
+      "protected": false
+    },
+    {
+      "name": "coord/noname-native-microtask",
+      "sha": "322ad400e8fa919cdc537a102c2e2b7054a013d7",
+      "protected": false
+    },
+    {
+      "name": "coord/noname-native-nonlethal-cap",
+      "sha": "a082972ad6b39084eeae3cf596123d8ee9c91988",
+      "protected": false
+    },
+    {
+      "name": "coord/noname-native-physical-cost",
+      "sha": "a69a0b65abfc4461e550c23a2bdcfe8e44dbbbeb",
+      "protected": false
+    },
+    {
+      "name": "coord/noname-native-raf-oracle",
+      "sha": "232481fdfb43622a219ec4b3bede5020dfcb46a0",
+      "protected": false
+    },
+    {
+      "name": "coord/noname-physical-evidence-gate",
+      "sha": "7f8838d0f345d3e82de854d27b17d7524f6fc205",
+      "protected": false
+    },
+    {
+      "name": "coord/noname-scheduler-oracle",
+      "sha": "16a30a451582c39547059d76393de404d2eead57",
+      "protected": false
+    },
+    {
+      "name": "coord/noname-source-invariant-gate",
+      "sha": "7d64297b16fda8022c6af14fd6f0c4fc55f60aa8",
+      "protected": false
+    },
+    {
+      "name": "coord/noname-source-observer",
+      "sha": "39804a4553028b2650c31d6e0d23ef7a45864c28",
+      "protected": false
+    },
+    {
+      "name": "coord/noname-trigger-metadata",
+      "sha": "f252ddc5bf3bbffec04ae843f66031bcaa3b6fc3",
+      "protected": false
+    },
+    {
+      "name": "coord/noname-window-candidate-join",
+      "sha": "ad158d62d5d3036760e6e15c378820d9b9dcbfb6",
+      "protected": false
+    },
+    {
+      "name": "coord/physical-card-overlay",
+      "sha": "58bbed3f80008d7af554fd039db1592bf76c18b1",
+      "protected": false
+    },
+    {
+      "name": "coord/qingjian-closing-native",
+      "sha": "8f5aaa04243b0adf2a0984d76c307d5eb45b95cb",
+      "protected": false
+    },
+    {
+      "name": "coord/seat-ring-static-evidence",
+      "sha": "8bcfeb62fa8b006493f5803c19a55462dbdf66d5",
+      "protected": false
+    },
+    {
+      "name": "coord/seat-ring-static-native",
+      "sha": "04e6561e37456cd674f00d3d993b738cc8665c8c",
+      "protected": false
+    },
+    {
+      "name": "coord/shanli-eligibility-ci",
+      "sha": "8f259ec31cc905bbfbf9d9c29f2fe3077a3dd111",
+      "protected": false
+    },
+    {
+      "name": "coord/shanli-eligibility-probe",
+      "sha": "9bb451b33fa413be8283e286f4d9b64431cb5888",
+      "protected": false
+    },
+    {
+      "name": "coord/sp-jiaxu-combined",
+      "sha": "1fb9cd787b32a5fc3580d3d39ae72bad61fd5d6f",
+      "protected": false
+    },
+    {
+      "name": "coord/sp-jiaxu-combined-ci",
+      "sha": "6dfe1b4b3f195d8f021546e9f78a68f0851f495f",
+      "protected": false
+    },
+    {
+      "name": "coord/sp-jiaxu-combined-evidence",
+      "sha": "750882f101b5ce53e8f09cb36b6d7e89bf91d843",
+      "protected": false
+    },
+    {
+      "name": "coord/xiangchong-equipment-edge-evidence",
+      "sha": "84ff699d0eed2ff9d3fa6648cf754197505c9569",
+      "protected": false
+    },
+    {
+      "name": "coord/xiangchong-equipment-edge-probe",
+      "sha": "62a7fad46b3b5f7018e4357a57991c0d7b4dfc06",
+      "protected": false
+    },
+    {
+      "name": "coord/xiangchong-equipment-edge-probe-ci",
+      "sha": "6231e30ae0b19bc61a42c9267b35e97093e92b5d",
+      "protected": false
+    },
+    {
+      "name": "coord/xiangchong-native-53-ci",
+      "sha": "3b645595ddfe74e1b74aee2b76141896b10cd2f2",
+      "protected": false
+    },
+    {
+      "name": "coord/xiangchong-native-53-evidence",
+      "sha": "a5ea6af67ac0ac953ba4c8a1a90db79689b75ca2",
+      "protected": false
+    },
+    {
+      "name": "coord/xiangchong-native-53-gear-evidence",
+      "sha": "a739a320915bdb466cab65220614f81a808ae57b",
+      "protected": false
+    },
+    {
+      "name": "coord/xiangchong-native-53",
+      "sha": "d52b901162eff5a7c999afc8d55b98642fe9b9c4",
+      "protected": false
+    },
+    {
+      "name": "coord/xiangchong-use-probe",
+      "sha": "eceb79951c48c798625be4e37f8aaad80029eda2",
+      "protected": false
+    },
+    {
+      "name": "coord/xiangchong-use-probe-ci",
+      "sha": "89fd70031df2ecf793acad3f780ab8f70c2f2879",
+      "protected": false
+    },
+    {
+      "name": "coord/yongdi-hujia-ci",
+      "sha": "5d4a4666ec509f620f864cdb3588bd726c66373d",
+      "protected": false
+    },
+    {
+      "name": "coord/yongdi-hujia-control-probe",
+      "sha": "553c89b0ca0b93cf867753644bd77bc51ea75f36",
+      "protected": false
+    },
+    {
+      "name": "coord/yongdi-hujia-controls-ci",
+      "sha": "f773698a7e113d9e762d8763eee41044e2b2f64d",
+      "protected": false
+    },
+    {
+      "name": "coord/yongdi-hujia-evidence",
+      "sha": "aaa8b44e819e7e1cca6460138b7f5f0cf532c6fe",
+      "protected": false
+    },
+    {
+      "name": "coord/yongdi-hujia-native",
+      "sha": "7e37290b80c8d35ae86565f723d9bde637392f72",
+      "protected": false
+    },
+    {
+      "name": "coord/yongdi-proof-ci",
+      "sha": "d539b4193887b3872dcc54b631526f7a5d64736a",
+      "protected": false
+    },
+    {
+      "name": "coord/zhenlue-native",
+      "sha": "53c0eea2f337befc1fa1ba2242fb9ad0d481f99c",
+      "protected": false
+    },
+    {
+      "name": "coord/zhenlue-native-ci",
+      "sha": "9ae667b44bf147d675e948c27243af5554dfe4a9",
+      "protected": false
+    },
+    {
+      "name": "coord/zhenlue-native-evidence",
+      "sha": "6692e39e109a9eba04794ed6a9710b1a12168dc8",
+      "protected": false
+    },
+    {
+      "name": "coord/zhenlue-origin-diagnosis",
+      "sha": "708c84f690e6131778d9eefbccce323bd49d5fc4",
+      "protected": false
+    },
+    {
+      "name": "docs/five-player-delivery-223",
+      "sha": "fb5db9cf94d6cbf8f6f4b7c9d6043dce3b4b2afb",
+      "protected": false
+    },
+    {
+      "name": "dot/baiyi-budget-preflight",
+      "sha": "21e84abfc0b74ebae9e4217dd1bb2c1cd1a4fcee",
+      "protected": false
+    },
+    {
+      "name": "dot/baiyi-cross-anchor-preflight",
+      "sha": "b1a026fe155ac5332fb8538174b229826ac3f226",
+      "protected": false
+    },
+    {
+      "name": "dot/baiyi-four-games-standard-ci-only",
+      "sha": "9036d5f9b49aedbbe8fcab89698e363c4c5bcaef",
+      "protected": false
+    },
+    {
+      "name": "dot/baiyi-mandatory-wire-preflight",
+      "sha": "25a9ac87099c63b28ab3cfe88897052570d7c2be",
+      "protected": false
+    },
+    {
+      "name": "dot/baiyi-nonlord-host-probe",
+      "sha": "5eaefe9cd076770e5bc987a5c3e8bfeab921d8c0",
+      "protected": false
+    },
+    {
+      "name": "dot/baiyi-nonlord-seat-preflight",
+      "sha": "b9aee95b5990d8d618209d6793b23823d372506a",
+      "protected": false
+    },
+    {
+      "name": "dot/chen-11cd-exact-short-wrapper",
+      "sha": "501c875cf3f1f0b5d07b07a60499feb7524c8087",
+      "protected": false
+    },
+    {
+      "name": "dot/chen-exact-sparse-short",
+      "sha": "fc4d158aa7cd7f3e72b17e336fce112348afb794",
+      "protected": false
+    },
+    {
+      "name": "dot/chen-faen-actual-preflight",
+      "sha": "bb00dc8167bb29c6b1516081f9be35958e0da7aa",
+      "protected": false
+    },
+    {
+      "name": "dot/chen-faen-actual-probe",
+      "sha": "b053318d658ed74122b6868127e5c76731d6f1de",
+      "protected": false
+    },
+    {
+      "name": "dot/chen-faen-lean-local",
+      "sha": "189c2e82b87bfcbe3362608222d2408e0826d05d",
+      "protected": false
+    },
+    {
+      "name": "dot/chen-faen-narrow-lean-probe",
+      "sha": "a58546a36e7480085cd897665d75f99185675fe5",
+      "protected": false
+    },
+    {
+      "name": "dot/chen-identity-experiment",
+      "sha": "2f86ff45e6bcde659c25e628628f29f88bba3014",
+      "protected": false
+    },
+    {
+      "name": "dot/chen-identity-wire-preflight",
+      "sha": "472f7e70a354ddec4262a9c135f9730776a5dea4",
+      "protected": false
+    },
+    {
+      "name": "dot/chen-lean-local-compile",
+      "sha": "bf8b39571d09186b83102e798103b2c1e4b46020",
+      "protected": false
+    },
+    {
+      "name": "dot/chen-real-identity-probe",
+      "sha": "4f762d293088cc7db454c694f1fe4c5741ca0919",
+      "protected": false
+    },
+    {
+      "name": "dot/chen-type-fix-preflight",
+      "sha": "2a0446f8941d3fde3b0e85253ce1eec2d1babf38",
+      "protected": false
+    },
+    {
+      "name": "dot/chen-type-fix-short-wrapper",
+      "sha": "6e8d8e60d2c00afcaef3d6b60ad1d9131319245c",
+      "protected": false
+    },
+    {
+      "name": "dot/chen-wire-probe",
+      "sha": "2810d20bd460a3b87d40dd2eb47c8e8234555d20",
+      "protected": false
+    },
+    {
+      "name": "dot/ci-junit-failure-summary",
+      "sha": "70078761b1deb0984eab615ab9be0c0120d25a10",
+      "protected": false
+    },
+    {
+      "name": "dot/ci-targeted-preflight-config",
+      "sha": "2406fbe0ad2761fd1948c6e5f0ab25871ae50408",
+      "protected": false
+    },
+    {
+      "name": "dot/classic-zhangni-qinglong-preflight",
+      "sha": "da5e5e123ae669b2e9e553660cf05ba3117c722b",
+      "protected": false
+    },
+    {
+      "name": "dot/classic-zhangni-shizhi-preflight",
+      "sha": "22d58552ecb3ae604392887622f7ae4388334bc0",
+      "protected": false
+    },
+    {
+      "name": "dot/gpl3-license-migration",
+      "sha": "d400ce4f8d3ca79b476b7cf4ad7d64daf0b89315",
+      "protected": false
+    },
+    {
+      "name": "dot/h2-jie-dai-host-check",
+      "sha": "b20e97a17860a294c53c9d6e07fdf68bbc9bf318",
+      "protected": false
+    },
+    {
+      "name": "dot/h2-jie-dai-mount-proof-check",
+      "sha": "3eda4671756429121d8380c58a2c8ac45ec2feae",
+      "protected": false
+    },
+    {
+      "name": "dot/h2-jie-dai-proof-check",
+      "sha": "992feb2c340fe7f6dd0a4024fd8f3c1651985447",
+      "protected": false
+    },
+    {
+      "name": "dot/h2-jie-dai-trial",
+      "sha": "7166a24905c0f6005d19cbb60c87bf455c3379a1",
+      "protected": false
+    },
+    {
+      "name": "dot/h2-private-compare-action-candidate",
+      "sha": "5f94b6bdbf3e82e933d44ba0c797b3cde07e2430",
+      "protected": false
+    },
+    {
+      "name": "dot/h2-private-compare-preflight",
+      "sha": "6e29760092e419d0dcfb5c9b7762540b7a87d2b6",
+      "protected": false
+    },
+    {
+      "name": "dot/h2-qian-dying-diagnostic",
+      "sha": "7319bfedb60b07e18ecee1bc061b84137a41a06a",
+      "protected": false
+    },
+    {
+      "name": "dot/h2-qian-dying-diagnostic-check",
+      "sha": "958f0e9dfa71394594136bf88dc87bc664ee19e0",
+      "protected": false
+    },
+    {
+      "name": "dot/h2-qian-loss-source-check",
+      "sha": "cd69eebf3ec64abfd729c5097d3f3f9555887157",
+      "protected": false
+    },
+    {
+      "name": "dot/h2-qian-loss-source-correction",
+      "sha": "5ebc604ea18fa1eb3a807bbaedb9fda7ae7e0b38",
+      "protected": false
+    },
+    {
+      "name": "dot/h2-qian-shixia-host-check",
+      "sha": "6d76f6b4991988b9b242fe538becf7986979da63",
+      "protected": false
+    },
+    {
+      "name": "dot/h2-qian-shixia-lean-check",
+      "sha": "a59bc669d31919078ad651e5dbf3065b5d26f785",
+      "protected": false
+    },
+    {
+      "name": "dot/h2-qian-shixia-proof",
+      "sha": "d5a58501c06f67db318df8ccde88c8802bfea957",
+      "protected": false
+    },
+    {
+      "name": "dot/h2-qian-shixia-proof-host-check",
+      "sha": "f5c766c826c6654a45cafb1d51ef0deb98125715",
+      "protected": false
+    },
+    {
+      "name": "dot/h2-qian-shixia-trial",
+      "sha": "2a04c39f7ced0ab24c930613c67ac936a448660c",
+      "protected": false
+    },
+    {
+      "name": "dot/h2-qian-zhenfu-host-check",
+      "sha": "aeba13e00edb7aac973015fd559dc4379904dc09",
+      "protected": false
+    },
+    {
+      "name": "dot/h2-qian-zhenfu-lean-check",
+      "sha": "2e69a41fa374e5b2d1131b5b5b4f578480b29f33",
+      "protected": false
+    },
+    {
+      "name": "dot/h2-qian-zhenfu-trial",
+      "sha": "8230202936a5a60f84435d903d0d58ab8a7a1923",
+      "protected": false
+    },
+    {
+      "name": "dot/h2-yang-borrow-diagnostic",
+      "sha": "10772fd753ba7d7b50f1f666f8db6ee4c183f637",
+      "protected": false
+    },
+    {
+      "name": "dot/h2-yang-borrow-diagnostic-check",
+      "sha": "da9eab2131cac32fd2277c87e9ec9348c5e13bd8",
+      "protected": false
+    },
+    {
+      "name": "dot/h2-yang-borrow-equip-diag-check",
+      "sha": "aa55ec544d0d75ce28db2f0b9d8c0c9fe7f99757",
+      "protected": false
+    },
+    {
+      "name": "dot/h2-yang-borrow-equip-diagnostic",
+      "sha": "1721630265f7c184937a48388408f8f2108ac03e",
+      "protected": false
+    },
+    {
+      "name": "dot/h2-yang-borrow-equip-host-check",
+      "sha": "f85a39656b8df976c3380b3e08150140c407f3f3",
+      "protected": false
+    },
+    {
+      "name": "dot/h2-yang-borrow-equip-proof",
+      "sha": "710dd491d56121a12bd82c2e7236b0eb419fc2e2",
+      "protected": false
+    },
+    {
+      "name": "dot/h2-yang-borrow-experiment",
+      "sha": "19fc1ed06c1228f89848511c55f85b5026c9259a",
+      "protected": false
+    },
+    {
+      "name": "dot/h2-yang-borrow-extra-host-check",
+      "sha": "8befca3183bcb7eb258fdb969c730d79cbca675b",
+      "protected": false
+    },
+    {
+      "name": "dot/h2-yang-borrow-final-proof-check",
+      "sha": "11562428639ee403224f151f48948e43cb065b37",
+      "protected": false
+    },
+    {
+      "name": "dot/h2-yang-borrow-host-check",
+      "sha": "a33191f30b72814a22a1afd5fc24e361dc94cedd",
+      "protected": false
+    },
+    {
+      "name": "dot/h2-yang-borrow-open-proof",
+      "sha": "267fc6e2e285db142a587b85d0ecfe1e34a24f04",
+      "protected": false
+    },
+    {
+      "name": "dot/h2-yang-borrow-proof-check",
+      "sha": "32968605ddc61e3669a9e8f8a774f9c799286b18",
+      "protected": false
+    },
+    {
+      "name": "dot/h2-yang-borrow-scope-host-check",
+      "sha": "7a673bd67089a2687bb17618cd6a93f3752c7d54",
+      "protected": false
+    },
+    {
+      "name": "dot/h4a-binding-source",
+      "sha": "6e3cedd64b03d1ba3bad9a8e7b3745129b1af497",
+      "protected": false
+    },
+    {
+      "name": "dot/h4a-man-host-preflight",
+      "sha": "08be249555b91a8d942098e88670c8cb67421394",
+      "protected": false
+    },
+    {
+      "name": "dot/h4a-man-host-receipt",
+      "sha": "81f5eb7284174d28c132fe6c11380b0d6aa65c57",
+      "protected": false
+    },
+    {
+      "name": "dot/h4a-pair-host-preflight",
+      "sha": "ec0c7abe25f395f463e7be4273f7a9530559f160",
+      "protected": false
+    },
+    {
+      "name": "dot/h4a-pair-host-receipt",
+      "sha": "fa9ac2f5593b1dc944a58749d6a0d2993f475a69",
+      "protected": false
+    },
+    {
+      "name": "dot/h4a-trio-host-preflight",
+      "sha": "db3626c61f1b03189052c2bb8c68faf45b1e8c4c",
+      "protected": false
+    },
+    {
+      "name": "dot/h4a-trio-host-receipt",
+      "sha": "5d82ea3932b153b95d1cc8882340a843f4c6e148",
+      "protected": false
+    },
+    {
+      "name": "dot/h4b-cao-xiu-binding-source",
+      "sha": "7d7ce5ec70cdca6965483884561af4c497315644",
+      "protected": false
+    },
+    {
+      "name": "dot/h4b-cao-xiu-host-preflight",
+      "sha": "e7114e4927345e8c7b189840b7e88f577dde3004",
+      "protected": false
+    },
+    {
+      "name": "dot/h4b-cao-xiu-host-receipt",
+      "sha": "7bf67cae58f73446c2ebba57072241ee507104bd",
+      "protected": false
+    },
+    {
+      "name": "dot/h4b-han-actual-lean-wire",
+      "sha": "f9d427f2604aeccf768065f85d72582b3e6e0649",
+      "protected": false
+    },
+    {
+      "name": "dot/h4b-han-binding-source",
+      "sha": "adb259cad0152a38bf77e97a70cbc09d2fedfb6d",
+      "protected": false
+    },
+    {
+      "name": "dot/h4b-han-host-preflight",
+      "sha": "f4eb339365cc894352c22957a307c6a8c8279047",
+      "protected": false
+    },
+    {
+      "name": "dot/h4b-han-host-receipt",
+      "sha": "c1ebe3cc8bb6cb76c10df38c254b3b24d4e6d995",
+      "protected": false
+    },
+    {
+      "name": "dot/h4b-han-lean-wire-decode",
+      "sha": "8f9769b3275884f57270683ada5cabf34223e867",
+      "protected": false
+    },
+    {
+      "name": "dot/h4b-han-lean-wire-decode-v2",
+      "sha": "94fff57a1ce5ba5e8c82b60ace6e635a6ac6f2a2",
+      "protected": false
+    },
+    {
+      "name": "dot/h4b-han-lean-wire-receipt",
+      "sha": "93d977c77f40d6460babf096cb6ded41f41d4981",
+      "protected": false
+    },
+    {
+      "name": "dot/h4b-han-pending-probe",
+      "sha": "01fa3e1d034b34edbebfc7d18727057ae86d3e55",
+      "protected": false
+    },
+    {
+      "name": "dot/h4b-han-pending-probe-receipt",
+      "sha": "477ccaa2c5d5eed56a20b8fe7f3f5ae05b917685",
+      "protected": false
+    },
+    {
+      "name": "dot/h4b-han-wire-fixture-preflight",
+      "sha": "e6b1d0410715db2b233da57b5de57446235c56c7",
+      "protected": false
+    },
+    {
+      "name": "dot/h4b-han-wire-fixture-receipt",
+      "sha": "715859a9707537f1ff421fcc4e98a890ed890fd0",
+      "protected": false
+    },
+    {
+      "name": "dot/h4b-han-wire-host-preflight",
+      "sha": "f9adf5e835da3528234269497c5bcf668e2137e9",
+      "protected": false
+    },
+    {
+      "name": "dot/h4b-han-wire-host-receipt",
+      "sha": "21d00149301bc0019d7542898d708b99cc9fcdcd",
+      "protected": false
+    },
+    {
+      "name": "dot/h4c-sun-liu-alias-host-preflight",
+      "sha": "f2c6b33e74c1cc245180bae6331b948e196b6040",
+      "protected": false
+    },
+    {
+      "name": "dot/h4c-sun-liu-alias-host-receipt",
+      "sha": "734375692f316961090d0ff1700ba6cb0ab02af6",
+      "protected": false
+    },
+    {
+      "name": "dot/h4c-sun-liu-binding-source",
+      "sha": "d402982bb66b9133431ba7695b9c722c5a3695cf",
+      "protected": false
+    },
+    {
+      "name": "dot/h4c-sun-liu-host-preflight",
+      "sha": "67e33f680fe6f27cd09d32cf8215e9e343f00b6d",
+      "protected": false
+    },
+    {
+      "name": "dot/h4c-sun-liu-lean-guard-preflight",
+      "sha": "a847f7790904ee4cce0c0c9b7ad40c81e0908b51",
+      "protected": false
+    },
+    {
+      "name": "dot/h4c-sun-liu-lean-wire-decode",
+      "sha": "212fbe3c117388405cae63a8fadc235f2890e33d",
+      "protected": false
+    },
+    {
+      "name": "dot/h4c-sun-liu-status-wire-preflight",
+      "sha": "d010e236f1b18640da77f902ab8e322ab50b8b6e",
+      "protected": false
+    },
+    {
+      "name": "dot/h4c-sun-liu-status-wire-receipt",
+      "sha": "a018599162ef52130f53e9d525ca91791c1d175c",
+      "protected": false
+    },
+    {
+      "name": "dot/hao-host-preflight",
+      "sha": "40571e291aa1cfa19ed1e1273a882995979dd748",
+      "protected": false
+    },
+    {
+      "name": "dot/hao-host-preflight-receipt",
+      "sha": "2efe5fd085001663dab276bdaff29475aeac7ce5",
+      "protected": false
+    },
+    {
+      "name": "dot/hao-source-verification",
+      "sha": "0051be7c7342ab0c98e7828a51e6d1b7b0715f54",
+      "protected": false
+    },
+    {
+      "name": "dot/hero-gate-combined-rights-events",
+      "sha": "7e214e0d073ab6568843e3c3d0db2ea675e0ba95",
+      "protected": false
+    },
+    {
+      "name": "dot/hero-gate-global-skill-events",
+      "sha": "621ad476a945bb7cd59578a2a713ab09b52014d3",
+      "protected": false
+    },
+    {
+      "name": "dot/hero-i49-yang-specialist-preflight",
+      "sha": "f9adf76bb25f804b82194a2fa27a5d607533e2be",
+      "protected": false
+    },
+    {
+      "name": "dot/hero-i49-yang-specialist-repair",
+      "sha": "a41d4a855a9dfc2b75c67f89de665f41709a4b63",
+      "protected": false
+    },
+    {
+      "name": "dot/hero-i50-qian-specialist-preflight",
+      "sha": "e7014c04b689274ff9c21973fa1939c381cfbdd5",
+      "protected": false
+    },
+    {
+      "name": "dot/hero-i50-yang-cumulative-candidate",
+      "sha": "39ff1cff2ecb3cb184932a857896755369216a5d",
+      "protected": false
+    },
+    {
+      "name": "dot/hero-i50-yang-short-check",
+      "sha": "950817e9145726b9c3aeb74012bbfcd24f6bc6a3",
+      "protected": false
+    },
+    {
+      "name": "dot/hero-i51-dai-specialist-preflight",
+      "sha": "d331e2b28a4f1ec5f543f8669375e201697427a1",
+      "protected": false
+    },
+    {
+      "name": "dot/hero-i51-qian-cumulative-candidate",
+      "sha": "c35283f9af954ee51771c16d2d020adb45e77ba1",
+      "protected": false
+    },
+    {
+      "name": "dot/hero-i51-qian-cumulative-check",
+      "sha": "459c6fb25f32e0894c3820310f2b713b5e26a783",
+      "protected": false
+    },
+    {
+      "name": "dot/hero-i52-qian-dai-cumulative-candidate",
+      "sha": "9e128dde8909271dd65cae3763f6bec0de022b0d",
+      "protected": false
+    },
+    {
+      "name": "dot/hero-i52-qian-dai-cumulative-check",
+      "sha": "b93cf5c86dcedcd35b10474fa15387e6798da164",
+      "protected": false
+    },
+    {
+      "name": "dot/hero-i52-yue-specialist-preflight",
+      "sha": "a9be113b284d75aa22ef043ba9b2c171fbf72f6a",
+      "protected": false
+    },
+    {
+      "name": "dot/hero-i53-guan-specialist-preflight",
+      "sha": "43ef2169c75764dd629829a8aec9a629487d5cdd",
+      "protected": false
+    },
+    {
+      "name": "dot/hero-i53-yue-cumulative-candidate",
+      "sha": "21e2fdea4113103659956a497bf85e0003de4d6e",
+      "protected": false
+    },
+    {
+      "name": "dot/hero-i53-yue-host-check",
+      "sha": "2e9cb95bd3ed2a8d5f88460e4119978cc16fea0a",
+      "protected": false
+    },
+    {
+      "name": "dot/hero-i53-yue-proof-check",
+      "sha": "3541ef70711749630a530116921ca8d561cbe255",
+      "protected": false
+    },
+    {
+      "name": "dot/hero-i54-yue-guan-cumulative-candidate",
+      "sha": "0e4568f17958e603f9d4dda75afa1f97fb6c429a",
+      "protected": false
+    },
+    {
+      "name": "dot/hero-i54-yue-guan-cumulative-check",
+      "sha": "afc1594876c3eae7fe206fdb2064e437b248388d",
+      "protected": false
+    },
+    {
+      "name": "dot/hero-production-handoff",
+      "sha": "ed20c42f021a3b999a2b6c53f5e7db947d0921e0",
+      "protected": false
+    },
+    {
+      "name": "dot/hero-resume-four-batch-replay",
+      "sha": "eafe8aaefee32a1ea85c581ccf500e8e41fce450",
+      "protected": false
+    },
+    {
+      "name": "dot/hero-rework-queue",
+      "sha": "db19e60af40047411d97326def23c0fc7cbc59af",
+      "protected": false
+    },
+    {
+      "name": "dot/hero-runtime-receipt-attempt",
+      "sha": "2c8a6df07cf8034c2a01bbf3ad1506de7bbdf6cc",
+      "protected": false
+    },
+    {
+      "name": "dot/hero-runtime-receipt-index",
+      "sha": "eda49be8eef750cb7981fd13aa6a431df4eeaa47",
+      "protected": false
+    },
+    {
+      "name": "dot/hero-v2-ordinary-approval-inputs",
+      "sha": "1257dde1d96ed2f67ba00267cba1f819452a0396",
+      "protected": false
+    },
+    {
+      "name": "dot/huban-opening-contract",
+      "sha": "2f2dd7da785877388f1a7d4240d74dc0ddf03f3b",
+      "protected": false
+    },
+    {
+      "name": "dot/i41-host-preflight",
+      "sha": "eb06db476be00d3c7ad36ce043b630f2414ff66c",
+      "protected": false
+    },
+    {
+      "name": "dot/i46-cao-xiu-host-preflight",
+      "sha": "cd6aa1be4d9d55eece947c920f6b63f80987c6f0",
+      "protected": false
+    },
+    {
+      "name": "dot/i46-cao-xiu-host-receipt",
+      "sha": "772e7752e0c129041f97daf13c238a7ed5fd74cc",
+      "protected": false
+    },
+    {
+      "name": "dot/i46-cao-xiu-wire-diagnostic",
+      "sha": "83b945534001ac5e8cc77f8f99fab4bfbd054c15",
+      "protected": false
+    },
+    {
+      "name": "dot/i46-cao-xiu-wire-host-preflight",
+      "sha": "d44b649931293595789747539813707f3f3a2a93",
+      "protected": false
+    },
+    {
+      "name": "dot/i46-cao-xiu-wire-host-receipt",
+      "sha": "30342dcc8494456717c9f4ce3308bdcf10e07272",
+      "protected": false
+    },
+    {
+      "name": "dot/i46-xiu-lou-host-preflight",
+      "sha": "a9527aab712ff596cc12f33b9157b21cd3125d74",
+      "protected": false
+    },
+    {
+      "name": "dot/i47-full-ci-receipt",
+      "sha": "9d7953ba1129b50a08348c0a03dbbb771071d5c7",
+      "protected": false
+    },
+    {
+      "name": "dot/identity-50-yang-standard-ci-only",
+      "sha": "39ff1cff2ecb3cb184932a857896755369216a5d",
+      "protected": false
+    },
+    {
+      "name": "dot/identity-navigation-readiness-experiment",
+      "sha": "fa54ada39ab1eab0edc73c68d1cde2879a07f2e6",
+      "protected": false
+    },
+    {
+      "name": "dot/identity-wangfu-zhaolei",
+      "sha": "c866a40125ac759bfe25299c437447be23822ca8",
+      "protected": false
+    },
+    {
+      "name": "dot/jianshu-six-games-standard-ci-only",
+      "sha": "73dddb230fd3978558c694fdd50ce17708c73d67",
+      "protected": false
+    },
+    {
+      "name": "dot/jinglue-lean-compat",
+      "sha": "c8a82259d1ea45b3160064ea5dba08a63224c45d",
+      "protected": false
+    },
+    {
+      "name": "dot/jinglue-real-probe",
+      "sha": "192be23a5db7938446e4f8514881990d654fa9c5",
+      "protected": false
+    },
+    {
+      "name": "dot/jinglue-roster-isolation-preflight",
+      "sha": "24d820ae1757a7cdbe771bc2c4e02724008238db",
+      "protected": false
+    },
+    {
+      "name": "dot/jinglue-self-continuation-diagnosis",
+      "sha": "78b3756ffbca7fc3c67e38e9614c92751044e0be",
+      "protected": false
+    },
+    {
+      "name": "dot/jinglue-self-endplay-preflight",
+      "sha": "2b8043b3cf68f4ec576a60d557ddbd18c4967dc3",
+      "protected": false
+    },
+    {
+      "name": "dot/jinglue-self-isolated-preflight",
+      "sha": "219a552d3ee82ae5e72458fc33639ed16b35587b",
+      "protected": false
+    },
+    {
+      "name": "dot/jinglue-self-probe",
+      "sha": "44097a67b700b8272aa4d20341b788a9f4369809",
+      "protected": false
+    },
+    {
+      "name": "dot/jingxie-identity-failed-case-comparison",
+      "sha": "b64c4f58f57f9f4dc72a40e7ab89a9cb10ea8865",
+      "protected": false
+    },
+    {
+      "name": "dot/jingxie-lion-recast-probe",
+      "sha": "e0fd14cf792e80006fb13bba54fcbf975582a60a",
+      "protected": false
+    },
+    {
+      "name": "dot/jingxie-rescue-lean-preflight",
+      "sha": "90c8cca7b9771d02f02fdb7cae550ad0d577f43d",
+      "protected": false
+    },
+    {
+      "name": "dot/lou-actual-host-preflight",
+      "sha": "6fb057c75d37cc6f4b4a24c54b86abfd3775ff18",
+      "protected": false
+    },
+    {
+      "name": "dot/lou-binding-source",
+      "sha": "ad2973ec65599c090bb640106e14902f00954832",
+      "protected": false
+    },
+    {
+      "name": "dot/lou-wire-preflight",
+      "sha": "c1049e5c868d61da7cc3422741ec1a65c3afd06e",
+      "protected": false
+    },
+    {
+      "name": "dot/mou-zhen-bounded-verification",
+      "sha": "cdd78a395da031a33bc16707a8542b3d50db311e",
+      "protected": false
+    },
+    {
+      "name": "dot/mou-zhen-privacy-verification",
+      "sha": "e61f5c268bfcd195fb010aa65ddc7b2cf4726103",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-api-coverage",
+      "sha": "4de18759d0c8b4ae8a724ec9a42ed0017f73038d",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-api-coverage-check",
+      "sha": "9390253423eb754cf3055f141cd8333e88653557",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-bounded-timer-prefix",
+      "sha": "62e1bcfe3c002dcfc010b67c4286840618e51e76",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-browser-replay",
+      "sha": "02b2ef46ee357ff515dd7e9cf93dd6b050dba141",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-canonical-qa",
+      "sha": "19a7d5235419237ca36729a5ed033503d125e92d",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-canonical-registry",
+      "sha": "7510749968d049bb0294d495863b621d2a5085da",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-choice-journal-ci",
+      "sha": "d7f0a69ebe6603085e0c56d08f2241d97050cb3a",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-choice-journal-final-ci",
+      "sha": "d7a94d4e1270765496c7535ec67ac2ad55e475f7",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-code-import-feasibility-ci",
+      "sha": "376b921a74c4b30b04959e048971f6c4a7d8546d",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-controlled-boundary-admission",
+      "sha": "9b0c47d249981ec38ebde1e481ff76749f140650",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-controlled-boundary-admission-check",
+      "sha": "9174dcc4944d9a3839f60d89b03e1b719b5d2b9b",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-controlled-host-timer",
+      "sha": "35673ae24c383da6c7db23e9301bb9f6159e76c4",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-controlled-integration-draft",
+      "sha": "e9cff5b1326e734b22a682e7d0a476136dad3ae9",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-controlled-production-receipt",
+      "sha": "7d6ff057647368632b3a93e9c12b7e09dc3c2fd1",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-eligible-closure-rank-ci",
+      "sha": "5ab493d112dea64c952ae15f6f113be3b7b0ab7d",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-explicit-bool-native",
+      "sha": "7ca65a04ab0903592f388bd913a9ed6ef8a8e575",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-global-dying-usable-source",
+      "sha": "e3aa94dee5f00a476ad873dcfb19361e25d66822",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-identity-app-oracle",
+      "sha": "ac021a4a62c72da211dac7ef86fb9dcacb900912",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-identity-observation-receipt",
+      "sha": "4a36656f2c8e20ab8089c3745cfadfed07cbe925",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-interface-matrix-ci",
+      "sha": "5ad76415f02ec647f657d05dc6712ca7d7cc61d4",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-local-voice-gate",
+      "sha": "49bd962997b356381e4fa0afe8366de6d0041558",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-logskill-lifecycle-source",
+      "sha": "5ecd35a27569c749a5130888b45fd8c537b28b66",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-minimal-state-view-ci",
+      "sha": "5441e4689c26578367693d4bc0585b30aed19373",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-minimal-state-view-receipt",
+      "sha": "218e20a6a4316533b164e736d87ea37385aeacc9",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-native-attribute-read-query",
+      "sha": "c0d8869261365a2bb51f1975779433a16a0d3e1c",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-native-choice-port-ci",
+      "sha": "486d3e3fa4d9aedc5d3fa56745e316409372d0a8",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-native-microtask-ci",
+      "sha": "cbb5b72043695872d40ce74719597d2c79ab1bed",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-native-once-per-turn",
+      "sha": "2957cf875d2da4cf9d7472ea8a6e824f5a9a0b3b",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-native-read-query",
+      "sha": "39d7daa86e05f29c481fb3aef907a4382774b698",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-native-role-read-query",
+      "sha": "e82b8b2dd2e2d51f242a280e8ed532912b348cbb",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-native-source-damage-guard",
+      "sha": "02825d36e1a85ab57c57c5b686ecb6a12670a147",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-native-static-filter-query",
+      "sha": "6075bea757e85e47d243554578786fec64fae145",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-pack-delivery-oracle",
+      "sha": "c5cb24a358e51ec1e333158e6190b94d6aca8a67",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-physical-transfer-source",
+      "sha": "641798cc5b6f02b6a6e9429882c67035e64a46cf",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-portrait-evidence-queue",
+      "sha": "e0cee9ce35459ac8d383ffacd94e26a3a2c85d1a",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-portrait-metadata-gate",
+      "sha": "9ef604235c46c935c03c9b1c7f4d37f36efcfd25",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-portrait-offline-review",
+      "sha": "5ce620f4cba480622dcc84a8a8fc71a4083aa8c7",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-printed-shape",
+      "sha": "b4e6cfdd6266c82de6dc049b2517a1669290ec43",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-printed-shape-check",
+      "sha": "150b6dc05349506a45c922d4757f84480d07179a",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-production-app-admission",
+      "sha": "1253dd90316b556e19290ba5143a3a69ecbc3f91",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-production-app-admission-check",
+      "sha": "ec1f4ac4441ede95b127d6e9d3022f5f229ca46c",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-production-observation-receipt",
+      "sha": "b52dea392c66d9cd9b3236a574bada27299924e0",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-replay-contract",
+      "sha": "34d20f48b1fc5d557fab584c6ae6237c2d82946f",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-scheduler-browser-ci",
+      "sha": "5433986c4abc436d43619ff9b4390f978295e315",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-scheduler-core-receipt",
+      "sha": "1fca1a0082154e939cb4aa251ee664c2453d8236",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-scheduler-oracle-ci",
+      "sha": "912ee501c15b4bcbdf9924bd4c68abb23c735c1f",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-scheduler-oracle-ts-ci",
+      "sha": "2cc0bef2ca3649b52591e2f290e6985d9629a99a",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-scheduler-paired-receipt",
+      "sha": "47315454709bc018c4ad8654142373fafbe28a1c",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-scheduler-source-inventory",
+      "sha": "9e9f5c74f13560dcec208251a50f838196f2b069",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-skill-closure",
+      "sha": "68bb8586bf6b404a6a72ed71b9e4ae6c1764fed9",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-source-bound-resolver-policy",
+      "sha": "14b651fcdfcfbd813c87562ba23ece330e3c7b99",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-source-damage-history",
+      "sha": "43acd4aca2d54b9c9c7da5724f4ad1a4193fbc01",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-source-hydrator",
+      "sha": "1885ea47329f19184a7807cee374058c1d18c8f2",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-source-interval-replay",
+      "sha": "5e57fa4dc492b495b194b9d11e3e45d4a2548116",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-source-observer-ci",
+      "sha": "78b9faa441e905969720d8f219364ee4de223b80",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-source-observer-receipt",
+      "sha": "8272735736f6f08fe74e50199e411ea62a64b60a",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-source-resolver-fixture",
+      "sha": "09f1fcb56a7645706b9c66990a2622afb114dd69",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-source-runtime-admission",
+      "sha": "6c6a2ccf853d0aed867bee3561dde9f8639d5908",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-source-runtime-admission-check",
+      "sha": "0169824640bf32d7411df9303b8d24936ffc9a7e",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-source-runtime-supplement",
+      "sha": "e605f6782e6797af6e2e7186cf24ad49bf96d3ab",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-source-runtime-supplement-check",
+      "sha": "816f96934d8df74cf95d4cc1ff10cb8518180907",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-toolchain-integration",
+      "sha": "198def5c2fa5c690655c1fe333597bf882571dad",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-toolchain-integration-check",
+      "sha": "5f7675a553c337bf7a809df37865441eec617029",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-trigger-metadata-ci",
+      "sha": "36716007baa8e649e0f6d64f013643c001d29af6",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-unified-admission-qa",
+      "sha": "989a9f2dfa9b822cf4cc520b1b02cca46586f369",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-unified-read-router",
+      "sha": "a37c057c097506bef32cb0b3af464102ff1ab84e",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-voice-metadata-gpl",
+      "sha": "0a7fe0d9334c0e451b563e32d4470b804ae6744b",
+      "protected": false
+    },
+    {
+      "name": "dot/noname-window-candidate-ci",
+      "sha": "0ee6ca657dc197aa42ba1cea5e563c61c60e529b",
+      "protected": false
+    },
+    {
+      "name": "dot/ranked-27-standard-ci-only",
+      "sha": "2d289080448ac493b2c6fd9b43ae935ec4f061fe",
+      "protected": false
+    },
+    {
+      "name": "dot/ranked-28-standard-ci-only",
+      "sha": "1895bc811827fda0312c44afe83d0db9d00da90a",
+      "protected": false
+    },
+    {
+      "name": "dot/seat-ring-match-compile",
+      "sha": "fce4c0b37e3ab8722324de012f5e7ff8fabadceb",
+      "protected": false
+    },
+    {
+      "name": "dot/seat-ring-static-lean-preflight",
+      "sha": "e8b458b06112f29b5a840a106f341e713b207b26",
+      "protected": false
+    },
+    {
+      "name": "dot/seat-ring-static-probe",
+      "sha": "5048489f9c8bfd86b058a7f7180c7bdf898d2713",
+      "protected": false
+    },
+    {
+      "name": "dot/sun-liu-guard-probe-type-fix",
+      "sha": "cbf2d038cfe832585ee7197e77a46505b1c0cb76",
+      "protected": false
+    },
+    {
+      "name": "dot/voice-exact-event-replay",
+      "sha": "86e7c045e9b01782960a91e29bbc5531b8600cb3",
+      "protected": false
+    },
+    {
+      "name": "dot/voice-exact-event-standard-ci-only",
+      "sha": "86e7c045e9b01782960a91e29bbc5531b8600cb3",
+      "protected": false
+    },
+    {
+      "name": "dot/voice-gate-rights-before-read",
+      "sha": "ea9704b177e775ac3c9d404049ca41900066e9f4",
+      "protected": false
+    },
+    {
+      "name": "dot/wangjing-zujin-host",
+      "sha": "6f20f88582c52945aa1ea9c13dfb09f56e8a7dbb",
+      "protected": false
+    },
+    {
+      "name": "dot/xia-host-preflight",
+      "sha": "b62237d36a385a40c234f432f8c251754a09ef5a",
+      "protected": false
+    },
+    {
+      "name": "dot/xia-host-preflight-receipt",
+      "sha": "c90ab17e59902b25269ee0319e4a23d4895b1870",
+      "protected": false
+    },
+    {
+      "name": "dot/yang-legacy-chen-diagnostic",
+      "sha": "5027a0298422ca0d2ec1cc5255341cb2180c7fe8",
+      "protected": false
+    },
+    {
+      "name": "dot/yang-legacy-chen-diagnostic-check",
+      "sha": "ea0f837adbac3924747781c43e0c61cd589bb18d",
+      "protected": false
+    },
+    {
+      "name": "dot/yang-verified-legacy-host-diagnostic",
+      "sha": "b4b1d64ee68b774cad9e1c5071b4f02750b709a1",
+      "protected": false
+    },
+    {
+      "name": "dot/yang-verified-legacy-host-diagnostic-check",
+      "sha": "49e6e95617050a5f8b449e89f1c3250b54615cae",
+      "protected": false
+    },
+    {
+      "name": "dot/yongdi-hujia-standard-ci-only",
+      "sha": "7e37290b80c8d35ae86565f723d9bde637392f72",
+      "protected": false
+    },
+    {
+      "name": "dot/yue-exact-frozen-binding-source",
+      "sha": "753fe3c354c6d0c80a32240939279336ce7c69fa",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-blade-local-lean-ci",
+      "sha": "bef0e86ed1ad1cdcdcb931105b9af41e76a45aeb",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-blade-local-lean-fix-ci",
+      "sha": "0d6448a1a789106afb99b8ef2585074497f1343e",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-blade-local-lean-three-ci",
+      "sha": "9a8d23d702a3b609d1847088b579cf406d645f5b",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-blade-local-proof-ci",
+      "sha": "adda3802205516d784c178f0e0872b60f8afcbaf",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-blade-local-proof-fix-ci",
+      "sha": "04b6c83c83bd531d6c4dac2b438cc1f913644617",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-blade-local-three-ci",
+      "sha": "177b170b17b775cac38dcba6da964dcf9a7e34ee",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-blade-main-all-replay-ci",
+      "sha": "73b628fb21654053393b1be24e68cd6a0e7183fe",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-blade-main-compile-ci",
+      "sha": "d489bf7fbed5c4804d30caf458f1b0415d3fd6ae",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-blade-main-final-nsh-ci",
+      "sha": "4a848e84ab93aee86fb6d7e58a7e011f0a7c8138",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-blade-main-frame-host-ci",
+      "sha": "e4d339af841f5b77c8dfe2721a0140f4070d370d",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-blade-main-frame-scope",
+      "sha": "74c5862d4d79b562908cd935570d5ee25cc4d8e2",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-blade-native-original-both-ci",
+      "sha": "73f9f8186ff33547b51e7b02e21f802f9a4166f3",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-blade-nonspade-frame-ci",
+      "sha": "c6ec5e5db551d351f8666e712718ca87d5270aef",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-blade-nonspade-original-ci",
+      "sha": "05752d9e8340b9060d27fedff32ac5d351e7a11d",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-blade-original-both-fix-ci",
+      "sha": "f785dc256647bd69a513999329addabf04b5044b",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-blade-original-frames-ci",
+      "sha": "4b1b11ca130e1d0e9da40628329f65e20297c07b",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-effective-suit-real-ci",
+      "sha": "fd701af68e666d8c3f79557cc750a108d7839276",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-effective-suit-real-probe",
+      "sha": "77bcccce5f6fff5afd71a5728e47fb04140efcc4",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-huomo-active-full-replay-receipt",
+      "sha": "8436e7c139d81e71cf4e1efc397411d098092adb",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-huomo-active-host",
+      "sha": "1ed56e37314ea045876320075c3f53e3011ea483",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-huomo-active-kernel-receipt",
+      "sha": "26c2ccb5569e42bf40d40dd94d29af850fdb9fbe",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-huomo-active-real-trial",
+      "sha": "2c7d07b05801d0e72dbbfe07b47357f0e88d3f39",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-huomo-availability-actual-receipt",
+      "sha": "c27be2ad20d6ed152b53d5a5e022fab4ce73b7bd",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-huomo-availability-trial",
+      "sha": "bafee5c13900dd45d4a136791c861b944f888746",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-huomo-budget-actual-probe",
+      "sha": "7d97ab53d17e9d67a23e000079f8ac8dba59f5fb",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-huomo-formal-borrow-trial",
+      "sha": "696a976abed86eb1d61230c3aff8b3f6762f1d40",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-huomo-formal-response-receipt",
+      "sha": "9c6e2a68adba6ff6fcf13fc3962a8e6c1aad39d0",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-huomo-formal-response-trial",
+      "sha": "f11fb7cd2600f422ec7f67f2f7a922452d03e819",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-huomo-full-replay-preflight",
+      "sha": "c188f1d3e46b6b8f6b05caaef8694d56a02b522c",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-huomo-full-replay-probe",
+      "sha": "5dbb4b2e55e95c38941c731bd7c5dbfe17c95bcb",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-huomo-full-response-replay-preflight",
+      "sha": "72536064312bf0e7deb4d12f0cebf722d8360723",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-huomo-kernel-active-preflight",
+      "sha": "213da6f2102069362b20bffc9cbf1b85dfd08522",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-huomo-kernel-active-probe",
+      "sha": "c5656e575a233b041d2d02e84633cc7e70ba5d1c",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-huomo-kernel-active-rebased",
+      "sha": "8779b502d5de49ecc2ddd5234c3cc92ae03b8eec",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-huomo-kernel-gate-trial",
+      "sha": "6b274d5cc50d5cc28346b4bfc0939ec6b215f4d4",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-huomo-kernel-preflight",
+      "sha": "e644b14b8e9f38df0f81af42ce1e82055171a025",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-huomo-payment-model",
+      "sha": "a5766ccfc16404ae8aa958cc1fbb23be411d1710",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-huomo-payment-probe",
+      "sha": "fb87f373c5303da3543ffa8f253c7975e440855d",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-huomo-peach-wine-real-trial",
+      "sha": "e15aa7b42f6f0d229fb5f670dc7483e9c8363825",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-huomo-response-actual-receipt",
+      "sha": "c1439f6c7027161486f0a474f0d597a9ed409e5f",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-huomo-response-full-replay-receipt",
+      "sha": "80a880c97310bce3b0a2e11d2eddfdbf1036537a",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-huomo-response-kernel-receipt",
+      "sha": "21dfdc4e180f9da447a894a50eacca1fd3c2e9e7",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-huomo-response-lean-preflight",
+      "sha": "a20542afef6cbd7d64d27bb18ee4d1261504993c",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-huomo-response-real-trial",
+      "sha": "caf503157570cf9f8e75f0a4a00252b0b5c993f3",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-integrated-36-full-green-receipt",
+      "sha": "302e3206833822c8998530648d2867b267476a03",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-integrated-36-replay-receipt",
+      "sha": "2367ed2e2382c215b87384167b5792f3e1ee9ba0",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-integrated-37-green-receipt",
+      "sha": "7f3a03d667a1708e1b94eaf126416c4fb0131b20",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-integrated-39-replay-receipt",
+      "sha": "a3e73aeb30a5e98e82717e4feeff9b920be9d100",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-integrated-48-replay-receipt",
+      "sha": "606ff9fa203fcf77e82dbf40c1765125235655fe",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-integrated-full-replay-ci",
+      "sha": "07d79e075112c057690d4262c29c8f503cc97be2",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-integrated-full-replay-trial",
+      "sha": "bb07beb085d683e50f14ee08029ec835986dc887",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-integrated-host-actual-receipt",
+      "sha": "0d0f43a47b51554966149822b6a4e2c634540b8f",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-integrated-host-hold-receipt",
+      "sha": "6452d5440c8dba5093709df8ca159450e765b79b",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-integrated-type-and-marker-repair",
+      "sha": "56ec2a6cbc3992f71eba3f41c1da82708caa50ec",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-integrated-typecheck-ci",
+      "sha": "d7f22473ebe5641e4bb5847946d75bd9356e5f72",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-jizhi-decline-proof-host",
+      "sha": "bcc0d42ec82abf4076b975f886e7243356411d73",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-jizhi-decline-real-ci",
+      "sha": "a8c15d3f9c366f32b7117897a1de7f5192f6a902",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-jizhi-decline-real-probe",
+      "sha": "86a59a53fb77b8f9be4a23348cc6d92353aabde2",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-jizhi-decline-scope",
+      "sha": "76d4111cacc14e7ae823068911e32b15062ec3e5",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-jizhi-delayed-independent-ci",
+      "sha": "8a9e9a902ab122560af58d39aca77c36d744c9d1",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-jizhi-delayed-independent-proof",
+      "sha": "61df0b9a6edf3b1c43835105be50eb625d16ddcc",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-jizhi-targeted-original-ci",
+      "sha": "7feeebe699492f599bced110b27640f6eaeecff5",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-lord-delay-hold-diag-ci",
+      "sha": "a2157b81d09d4cff62e931e5efc78c85be277663",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-lord-hold9-partial-ci",
+      "sha": "ce3fa37b30429d1b8ff4ec1fcb9edd2f88b6f68e",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-lord-immediate-final-ci",
+      "sha": "2c3cc80ed547c371e3d05d2787e373ebcb2b4fd0",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-lord-immediate-independent-candidate",
+      "sha": "e5e5f1bdf8207a2f7e1fb65b161963716465d1ad",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-lord-immediate-independent-ci",
+      "sha": "d4f9c6f05dff3eca7539b2075cb432f63e6a587a",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-lord-immediate-independent-receipt",
+      "sha": "6a360d1adb8c84fb85e36145a3ccdf146962c4a4",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-lord-integrated-final-ci",
+      "sha": "d759bcacf781932be3fbbdfca6c002d9bae103a3",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-lord-integrated-final-receipt",
+      "sha": "dd6efdffc168623c6e2824da29724bee36902073",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-lord-integrated-narrow-candidate",
+      "sha": "25e31332b683090f2cf49612ae2af2f36ba4420b",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-lord-integrated-narrow-ci",
+      "sha": "71b9857908a3644758677c60fa2463357472f9f9",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-lord-integrated-scope",
+      "sha": "107c5cbeffbbcec1d78454c0641ac403e33a868a",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-lord-jizhi-targeted-fix-ci",
+      "sha": "059095c38ce92f4f2201bdd16f1c0884ec34b660",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-lord-local-host-ci",
+      "sha": "87f15f51f25a96d7009efae8ee62756b40972956",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-lord-local-lean-ci",
+      "sha": "af281467fc3aed533749daffb19f2717d1b2a21c",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-lord-main-host-ci",
+      "sha": "36ad190564d0624016f14d0da0682e2cda55871f",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-lord-menu-decline-real-ci",
+      "sha": "675cfe60c503c262fa11fe59fba4c2af832826b4",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-lord-request-original-ci",
+      "sha": "cb864792141d2beae342f0d101d8d2c478af760d",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-lord-storedfan-partial-receipt",
+      "sha": "6d81a816f3d96f25c5abe9f8d794bec32293dfb2",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-native-blade-local-host-receipt",
+      "sha": "01d799cd3ff18148fe8af78dd0ffc0c5c3f62484",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-native-blade-local-lean-receipt",
+      "sha": "0cff5d6772719829cb87467ef7ba839d53487b2d",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-native-blade-main-host-receipt",
+      "sha": "f82c2c91a2684f27432bab101c951c16a06cab26",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-native-categories-scope",
+      "sha": "4fb5ddc16c0328fb201ecf7fe58d1de40a2e40e8",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-native-categories-scope-ci",
+      "sha": "23fb1048955cb9974076763680c6438b0177f149",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-native-delegated-storage-real-ci",
+      "sha": "525c21ba13ff0f5b1c684e62a3e8271cea194812",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-native-hold4-diagnostic-ci",
+      "sha": "a164c5a8a6d051368d4653ea9e5c477c38f7f324",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-native-source-categories-audit",
+      "sha": "ae03f1f9ebdc213e0b6f0b74abad692fc3a79ddd",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-native-source-category-real-ci",
+      "sha": "edcefb7cbdf0fb5124ad83aae8d39cd4638d6ea0",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-printed-storage-scope",
+      "sha": "6555279a15f074bde138b2608d8635cb54cc3325",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-printed-storage-scope-ci",
+      "sha": "6bc270944a7064b9bcfc2f15eb6a59c080adfb42",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-printed-storage-scope-fix-ci",
+      "sha": "3580d2af66a09f7a5ab0c2268570c99452411b29",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-qixi-equipment-real-ci",
+      "sha": "bbf83226f5e05bbac5de00d65654f9ecffe66430",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-qixi-equipment-real-probe",
+      "sha": "00fa80769b115e44e35ee9d456c1127a1939e6de",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-qixi-equipped-fixed-real-ci",
+      "sha": "10837b2c261f7a00a0b1d27e6cd07ff5478bc13e",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-qixi-equipped-fixed-real-probe",
+      "sha": "f8b169054df0df21bbdbae666d197c121e863647",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-qixi-equipped-lean-ci",
+      "sha": "01d42f86e9dc24fbc07c08fda55939602098241f",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-qixi-equipped-lean-fix-ci",
+      "sha": "4e87ff58bc2c011e420c9cc49827c861d1e3f7ee",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-qixi-equipped-scope",
+      "sha": "1af7a83ac5ab18c8f4c33db9d4cbc967aebb9a21",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-qixi-equipped-scope-ci",
+      "sha": "3e684ed1211c6713ec661e07c0bad8cd7d8792cb",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-qixi-local-replay-receipt",
+      "sha": "edd10ced5412c2e55c84cc146f452c27124d3af8",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-qixi-nsh-check-ci",
+      "sha": "fc55edc27d85c1fa080938015d233635b01f6690",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-qixi-old-diagnostic-ci",
+      "sha": "93e052218510fa921c1dc923feead787328c7e23",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-qixi-old-host-regression-ci",
+      "sha": "addac683592bbbff5b45275c78a6d84ad292b8f3",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-qixi-single-spade-host",
+      "sha": "f2a029b55cf05d6e6f9cb0b6399ea5d67f174154",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-qixi-single-spade-scope",
+      "sha": "c8dca363a84d698c56db29a31c745558d73e3b04",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-qixi-storage-original-ci",
+      "sha": "e58aca3c4db8e258563e70aaef791f24b2f710fb",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-qixi-storage-original-fix-ci",
+      "sha": "fe9857feeb9ae5e5d954938f3febdf246d0677c0",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-storage-all-replay-ci",
+      "sha": "5329e035ee010a13903f59d7969bc7b417f8a8b3",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-storage-nsh-check-ci",
+      "sha": "e187eee2b4459e897fb8fefc3b7fcd304a667100",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-stored-fan-actual-ci",
+      "sha": "249f4ac6056685d40896510eec1fa440a30e6c75",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-stored-fan-lean-ci",
+      "sha": "d1f01f2e00f0590668cccb7c6d7870df06fc0444",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-stored-fan-smallbatch-ci",
+      "sha": "7d1ae6b14eb37771039be324594e374a45d01f2f",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-stored-fan-smallbatch-receipt",
+      "sha": "07b9c3cb54606b09cee57821339c48fd3148d038",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-zuoding-actual-probe",
+      "sha": "f6a6c8255743ca19542e1f92683075b757261886",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-zuoding-dead-play-entry-receipt",
+      "sha": "14561969a27a381b620488678b33386381f241ce",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-zuoding-dead-scope",
+      "sha": "4787c90bcd04cba97aeffc8ec65ebe6efbe90dfb",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-zuoding-delayed-real-ci",
+      "sha": "7c755783503d9812fb7a02d249e130495273f1a6",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-zuoding-delayed-real-probe",
+      "sha": "807e93f19d6105e6d088c9d748606f204d847c3b",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-zuoding-formal-preflight",
+      "sha": "88a07a01beb4110f1775532d1eb13e0d572f8b2c",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-zuoding-formal-trial",
+      "sha": "46e56b99b44c3ef460d79377fb4ad0a328006ca4",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-zuoding-huomo-fusion-host",
+      "sha": "12ec33ff2904d6da747e97021d18d0b66d1210bf",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-zuoding-huomo-kernel-trial",
+      "sha": "37d55f0b4b724842de7cc3ca3f6b45c88c064665",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-zuoding-independent-lean-ledger-receipt",
+      "sha": "75d387fdcdb6d06b24bc3df1c7fb80ac32186da3",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-zuoding-independent-ledger-receipt",
+      "sha": "157ef45195653536775e5341530b3677cf3d82c6",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-zuoding-jizhi-decline-actual-receipt",
+      "sha": "e406db224f1358394fa6819a6732e3d70707e25c",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-zuoding-jizhi-delayed-kernel-receipt",
+      "sha": "87cf7f289344ff01221935489ec09429546e1430",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-zuoding-jizhi-delayed-scope",
+      "sha": "987fe6e8a10bf7267aca9cf722e2e80756afcb29",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-zuoding-jizhi-delayed-source-receipt",
+      "sha": "de0490d093aab97295ad5f1174fac8358e7e73c8",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-zuoding-ledger-preflight",
+      "sha": "d593d109a06e3df2927ba1f619bf2b2655adab01",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-zuoding-ledger-trial",
+      "sha": "4bee7641d9a0fd67065dd6f8bd1f9aae7d4e83fd",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-zuoding-local-lean",
+      "sha": "2f9c6cfc15c6427c1e922b174f920cfc89eb6ebb",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-zuoding-narrow-sidecar",
+      "sha": "d67798f583c767cce86420c5eaf9ea0de589dcbf",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-zuoding-only-trial",
+      "sha": "1250ed6008e40970082b5d11cae3abc5b6db1706",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-zuoding-play-entry-real-ci",
+      "sha": "a8fa9b91b1bdab0636827169e82e32cd8c857896",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-zuoding-play-entry-real-probe",
+      "sha": "9f5b8ff89cf1b25d30ab211fe6c87e48752714db",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-zuoding-source-completeness",
+      "sha": "1d6986a7258ea87598980d905847cd12accbdd1d",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-zuoding-source-completeness-receipt",
+      "sha": "58fffc6d95895bdf6b046dbb391126b6e63a47f2",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-zuoding-timing-scope",
+      "sha": "5d9d9ece46dcc04f34af300904350ca3298c2dee",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-zuoding-timing-scope-receipt",
+      "sha": "5c91044b510f5d391339c721e202f4c7c0a8b674",
+      "protected": false
+    },
+    {
+      "name": "dot/zhong-zuoding-trial-draft-probe-fix",
+      "sha": "7233e39d83d4a13158537335f91b213d78d7c0be",
+      "protected": false
+    },
+    {
+      "name": "feat/arena-handoff",
+      "sha": "01ae6de636fe96a7bd26266fdabdec24c816a038",
+      "protected": false
+    },
+    {
+      "name": "feat/arena-kernel-sound",
+      "sha": "2f7b278f64a3b652ee80a490615926798dada22d",
+      "protected": false
+    },
+    {
+      "name": "feat/ink-opening",
+      "sha": "29084a08e9402f9ea2e4f8d3eda649a6f729f5f2",
+      "protected": false
+    },
+    {
+      "name": "feat/paper-engine-ci",
+      "sha": "73f05837f0de45d8d4a5e00a26f3a6081acfacb4",
+      "protected": false
+    },
+    {
+      "name": "handoff/noname-mapping-20261228",
+      "sha": "f0e21832552530b82dedf38b0250eaac10e9ebfe",
+      "protected": false
+    },
+    {
+      "name": "integrate/completed-assets-ui-roster",
+      "sha": "db02d9966315ac472d72ccd99b726d1ab0a9b011",
+      "protected": false
+    },
+    {
+      "name": "integrate/completed-work-delivery",
+      "sha": "e708f994141ab45db83d6be944609c110d18db3c",
+      "protected": false
+    },
+    {
+      "name": "integrate/five-player-playable",
+      "sha": "b4e267ab9ac09ecb8ee15a4fa507dc92c3aa8024",
+      "protected": false
+    },
+    {
+      "name": "main",
+      "sha": "664943022a85cec87dc468b43997a206e8ea4045",
+      "protected": true
+    },
+    {
+      "name": "sync/OpenSha-4657e31c",
+      "sha": "4657e31c33cbbcc1dce8c02c73809b2e4b282ba9",
+      "protected": false
+    },
+    {
+      "name": "sync/OpenSha-polish-6dc0af5b",
+      "sha": "6dc0af5b87561789d7cb99be75eb57a53ac81c4f",
+      "protected": false
+    },
+    {
+      "name": "sync/OpenSha-ui-ca7135ba",
+      "sha": "ca7135ba3d32aafa0fb28ab70e00320e19a27b6a",
+      "protected": false
+    },
+    {
+      "name": "sync/studio-assets-490b528e",
+      "sha": "490b528e8aa8e197e96e7d31b9426234878a607e",
+      "protected": false
+    },
+    {
+      "name": "test/ci-bounded-junit-failures",
+      "sha": "08b91eb581ba98d91b3221ef20f22bb2be7d1384",
+      "protected": false
+    },
+    {
+      "name": "test/identity-finish-navigation-readiness",
+      "sha": "a68cbc6ff2298af4008450e9cbde39489bcd293d",
+      "protected": false
+    }
+  ]
+}
