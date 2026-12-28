@@ -1,5 +1,7 @@
 # 双人排位 · 历史入池与经典版技能
 
+[二十八版逐局复验](ranked-results-28.md)另列每版真实胜负局、恢复与语音地址对照。各历史小节描述当时进度。
+
 ## 程昱 2026 S12 试点
 
 [程昱独立记录](ranked/msgs-3998-classic.json)固定 msgs-3998-classic 修订 31044。[2026 S12 公告](https://www.sanguosha.cn/pc/news-detail-2438.html)正式池 SP 第 2 行第 3 列列有程昱，沿用下方 18 名标准将交集。复用 [#44 两局的选将和决策](https://github.com/Hubujiu/OpenSha/blob/06619b3713692cf74240b2b2594794b7b22cd968/docs/tasks/hero-bundles/acceptance/msgs-3998-classic.json)，在本分支重新开局。种子 0 的 132 步覆盖设伏、令牌无效和贲育补牌，种子 4 的 141 步覆盖设伏、令牌无效和贲育弃牌反击。两局分别恢复并结算，第二份完整轨迹另存为 .nsh/verify/msgs-3998-classic-4.ndjson。种子 7 另测阵亡清空伏兵。应用筛选 sk-3999，种子 4 从第三个候选进入。

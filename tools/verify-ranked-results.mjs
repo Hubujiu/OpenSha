@@ -1,4 +1,4 @@
-// Focused historical #39 audit. Keep private replay data out of the report.
+// Historical local pairs audit. Keep private replay data out of the report.
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
 import {isDeepStrictEqual} from "node:util";
@@ -6,17 +6,18 @@ import {existsSync,mkdtempSync,mkdirSync,readFileSync,rmSync,writeFileSync,appen
 import {tmpdir} from "node:os";
 import {resolve} from "node:path";
 import {fileURLToPath} from "node:url";
-import {encode,restore,submit,trySubmit,perspective} from "../engine/index.ts";
+import {newMatch,encode,restore,submit,trySubmit,perspective} from "../engine/index.ts";
 import {checkContest} from "../engine/contest/check.ts";
 import {resolveContest} from "../engine/contest/verdict.ts";
 import {resultVoices} from "../engine/voice-origin.ts";
 import {pilotSpeech} from "../ui/hero-voice.ts";
 import {rankedEntries,rankedPairs} from "../standard/ranked.ts";
-import {rankedTerminal,rankedBranch} from "./verify-ranked.mjs";
-import {branchRuns} from "./ranked-branches.mjs";
+import {rankedTerminal,rankedBranch,rankedPlan} from "./verify-ranked.mjs";
+import {rankedSource} from "./ranked-evidence.mjs";
+import {reference} from "./ranked-result-reference.mjs";
 import {negativeReplays} from "./negative-replays.mjs";
 
-const cohort=[ // page, revision, original seed, opposite outcome seed
+const original=[ // #39 page, revision, original seed, opposite outcome seed
   [4743,35663,1,9],[4367,33910,5,130],[13237,38562,5,135],[3670,38095,5,9],
   [3807,41430,17,2],[12409,35968,4,0],[17464,40681,4,8],[3833,41427,5,9],
   [3998,31044,0,5],[2973,27963,5,1],[3525,38004,5,9],[3521,38176,5,51],
@@ -80,6 +81,10 @@ function step(previous,m,action){
       assert.deepEqual(observe({...e,voiceOrigins:[{actor:owner.seat,...address,kind:wrong}]}),[]);
     }
     speech.reset(scenario.id,previous.state.sequence);
+    assert.deepEqual(observe({...e,winner:1-g.result}),[]);
+    speech.reset(scenario.id,previous.state.sequence);
+    assert.deepEqual(observe({...e,voiceOrigins:[...e.voiceOrigins,...e.voiceOrigins]}),[]);
+    speech.reset(scenario.id,previous.state.sequence);
     assert.deepEqual(observe(e),seat===owner.seat?[{seq:e.seq,address,available:false}]:[]);
     assert.deepEqual(observe(e),[]);
     assert.equal(speech.take(),undefined);
@@ -107,20 +112,55 @@ function line(d,address){
   return l.subtitle;
 }
 
+// Feed the same accepted inputs to a second fresh match. No state is copied
+// across games. Check every committed event and the entire final state.
+function replay(scenario,seed){
+  let other=newMatch(scenario,seed);
+  return (previous,m,action)=>{
+    other=submit(other,action);
+    assert.equal(other.state.revision,m.state.revision);
+    assert.deepEqual(other.state.events,m.state.events);
+    if(m.state.result!==null){
+      assert.deepEqual(other.state,m.state);
+      assert.equal(encode(other),encode(m));
+    }
+    step(previous,m,action);
+  };
+}
+
 function audit(dir){
   const bad=negativeReplays(runner,"ranked");
   const rows=[];
   let count=0;
-  for(const [page,revision,primary,other] of cohort){
-    const versionKey="msgs-"+page+"-classic";
-    const d=JSON.parse(readFileSync(resolve(root,"docs/tasks/hero-bundles/ranked",versionKey+".json")));
-    assert.equal(d.versionKey,versionKey);
+  const frozen=JSON.parse(readFileSync(new URL("./ranked-result-reference.json",import.meta.url)));
+  assert.equal(frozen.baseline,"32d615d7bb82d817c2f31730aa21e373a5e1cbb7");
+  assert.equal(frozen.rows.length,28);
+  assert.deepEqual(frozen.rows.map(({versionKey,revision})=>({versionKey,revision})),rankedEntries);
+  for(const expected of frozen.rows){
+    const {versionKey,revision}=expected;
+    const scenario=rankedPairs(versionKey),hero=scenario.ranked;
+    const {seed:primary,extraSeeds,branches}=rankedPlan(scenario);
+    const old=original.find(([page])=>versionKey==="msgs-"+page+"-classic");
+    const path=resolve(root,"docs/tasks/hero-bundles/ranked",versionKey+".json");
+    const d=rankedSource(hero);
     assert.equal(d.revision,revision);
-    assert.deepEqual(rankedEntries.find(r=>r.versionKey===versionKey),{versionKey,revision});
-    const hero=rankedPairs(versionKey).ranked;
-    assert.equal(d.name,hero.name);
-    assert.equal(d.faction,hero.faction);
-    assert.equal(d.run.seed,primary);
+    const receipt=existsSync(path)?JSON.parse(readFileSync(path)):null;
+    if(old || ["msgs-2048-classic","msgs-1065-classic","msgs-2153-classic"].includes(versionKey))
+      assert.ok(receipt,versionKey+" missing stable receipt");
+    if(old){
+      assert.deepEqual(old.slice(1,3),[revision,primary]);
+    }
+    if(receipt){
+      assert.equal(receipt.versionKey,versionKey);
+      assert.equal(receipt.revision,revision);
+      assert.equal(receipt.name,hero.name);
+      assert.equal(receipt.faction,hero.faction);
+      assert.equal(receipt.run.seed,primary);
+      assert.deepEqual(receipt.run.additional?.map(r=>r.seed)??[],extraSeeds);
+      assert.equal(branches.length,receipt.run.prefixes.length);
+      assert.deepEqual(receipt.voice.lines.map(({triggers,...l})=>l),
+        d.voice.lines.map(({triggers,...l})=>l));
+    }
     const draw=line(d,{versionKey,kind:"draw",sourceId:"hero",branchId:"base"});
     const runs=[],prefixes=[];
     function verify({record,run},expected,prefix=false){
@@ -135,34 +175,62 @@ function audit(dir){
       (prefix?prefixes:runs).push(run);
       if(prefix)return;
       count++;
-      record.game.steps.at(-1).next.result=1;
-      record.game.steps.at(-1).next.winners=[];
+      const final=record.game.steps.at(-1).next;
+      final.result=record.moves.at(-1).next.result=2+(1-run.winner);
+      final.winners=final.seats.flatMap((p,i)=>p.team===1-run.winner?[i]:[]);
+      bad.add(versionKey+" wrong winning team "+run.seed,record);
+      final.result=1;
+      final.winners=[];
       record.moves.at(-1).next.result=1;
       bad.add(versionKey+" illegal draw "+run.seed,record);
-      for(const p of record.game.steps.at(-1).next.seats){p.life=2;p.hp=0}
+      for(const p of final.seats){p.life=2;p.hp=0}
       bad.add(versionKey+" no team remaining "+run.seed,record);
     }
-    verify(rankedTerminal(versionKey,primary,step),d.run);
-    for(const extra of d.run.additional??[])verify(rankedTerminal(versionKey,extra.seed,step),extra);
-    verify(rankedTerminal(versionKey,other,step));
-    const scenario=rankedPairs(versionKey),branches=branchRuns(scenario);
-    assert.equal(branches.length,d.run.prefixes.length);
-    branches.forEach((b,i)=>verify(rankedBranch(scenario,b),d.run.prefixes[i],true));
+    const seeds=[primary,...extraSeeds,...(old?[old[3]]:[])];
+    assert.equal(new Set(seeds).size,seeds.length);
+    for(const [i,seed] of seeds.entries()){
+      verify(rankedTerminal(versionKey,seed,replay(scenario,seed)),
+        i===0?receipt?.run:receipt?.run.additional?.[i-1]);
+    }
+    branches.forEach((b,i)=>verify(rankedBranch(scenario,b),receipt?.run.prefixes[i],true));
+    assert.deepEqual(reference(versionKey,revision,runs,prefixes),expected,versionKey+" baseline drift");
     assert.deepEqual(new Set(runs.map(r=>r.lifecycle.at(-1).address.kind)),new Set(["win","loss"]));
-    rows.push({versionKey,revision,draw:{subtitle:draw,status:"unreachable"},runs,prefixes});
+    assert.ok(runs.some(r=>r.lifecycle.some(e=>e.address.kind==="death")));
+    const all=[...runs,...prefixes];
+    const lines=d.voice.lines.map(({address,subtitle,file})=>{
+      const triggers=all.reduce((sum,r)=>sum+(address.kind==="skill"?
+        r.events.filter(e=>isDeepStrictEqual(address,{kind:"skill",...e.origin})):
+        r.lifecycle.filter(e=>isDeepStrictEqual(address,e.address))).length,0);
+      const silent=versionKey==="msgs-3521-classic" && address.skillId==="sk-3522";
+      if(silent || address.kind==="draw")assert.equal(triggers,0);
+      else assert.ok(triggers>0,JSON.stringify(address));
+      return {address,subtitle,file,triggers,approved:false};
+    });
+    rows.push({versionKey,revision,lines,name:hero.name,faction:hero.faction,eligibility:d.eligibility,
+      publicSha256:expected.publicSha256,draw:{subtitle:draw,status:"unreachable"},runs,prefixes});
   }
-  assert.equal(count,25);
+  assert.equal(count,65);
+  assert.equal(rows.flatMap(r=>r.prefixes).length,48);
   for(const kind of ["ranked","ranked-prefix"])
     execFileSync(runner,[kind,resolve(dir,kind)],{stdio:"inherit"});
-  const rejectedDraws=bad.finish();
-  assert.equal(rejectedDraws,count*2);
+  assert.equal(bad.finish(),count*3);
+  const rejectedDraws=count*2,rejectedWrongTeam=count;
   const head=git("rev-parse","HEAD"),tree=git("rev-parse","HEAD^{tree}");
   const dirty=!!git("status","--porcelain");
   const out=resolve(root,".nsh/ci/reports");
-  mkdirSync(out,{recursive:true});
+  const folder=resolve(out,"ranked-results");
+  mkdirSync(folder,{recursive:true});
+  for(const row of rows){
+    const summary={head,tree,dirty,...row,mode:"historical-local-pairs",
+      replay:{sameInputs:true,eventsIdentical:true,saveIdentical:true,restoreSilent:true},
+      lean:{complete:row.runs.length,prefixes:row.prefixes.length,
+        rejectedDraws:2*row.runs.length,rejectedWrongTeam:row.runs.length},
+      playback:"pending",independentReview:"pending",accepted:false};
+    writeFileSync(resolve(folder,row.versionKey+".json"),JSON.stringify(summary,null,2)+"\n");
+  }
   writeFileSync(resolve(out,"ranked-results.json"),JSON.stringify({head,tree,dirty,
-    rejectedDraws,playback:"pending",rows},null,2)+"\n");
-  console.log({head,tree,dirty,rejectedDraws});
+    rejectedDraws,rejectedWrongTeam,playback:"pending",rows},null,2)+"\n");
+  console.log({head,tree,dirty,rejectedDraws,rejectedWrongTeam});
 }
 const dir=mkdtempSync(resolve(tmpdir(),"ranked-results-"));
 try{audit(dir)}finally{rmSync(dir,{recursive:true,force:true})}

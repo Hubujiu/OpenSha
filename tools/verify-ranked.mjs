@@ -473,6 +473,31 @@ export function inspectRanked(runner,work,s,save){
   execFileSync(runner,[m.state.result===null?"ranked-prefix":"ranked",path],{stdio:"inherit"});
 }
 
+// Share the actual legal decision policies and supplementary command sequences
+// with the result audit. Discovery is deterministic and specific to each version.
+export function rankedPlan(scenario){
+  const versionKey=scenario.ranked.versionKey;
+  if(versionKey===liKey)s12Runs.set(liKey,discoverLi(scenario));
+  if(versionKey===miKey)s12Runs.set(miKey,discoverMi(scenario));
+  if(versionKey===wuVersion)s12Runs.set(wuVersion,discoverWu(scenario));
+  const policy=s12Runs.get(versionKey);
+  const seed=policy?.seed??(versionKey==="msgs-4743-classic"?1:5);
+  const branches=[...branchRuns(scenario),
+    ...([liKey,miKey].includes(versionKey)?[s12Runs.get(versionKey).decline]:[]),
+    ...(versionKey===wuVersion?s12Runs.get(wuVersion).prefixes:[]),
+    ...(versionKey===maoKey?maoPrefixRuns(scenario):[]),
+    ...(versionKey===dengKey?dengPrefixRuns(scenario):[]),
+    ...(versionKey===brothersKey?brothersPrefixRuns(scenario):[]),
+    ...(versionKey===zhongKey?zhongPrefixRuns(scenario):[]),
+    ...(versionKey===duKey?duPrefixRuns(scenario):[]),
+    ...(versionKey===xiKey?xiPrefixRuns(scenario):[]),
+    ...(versionKey===guohuaiKey?guohuaiPrefixRuns(scenario):[]),
+    ...(versionKey===sunLiuKey?sunLiuPrefixes(scenario):[]),
+    ...(versionKey===caoXiuKey?caoXiuPrefixes(scenario):[]),
+    ...(versionKey===chenKey?chenPrefixes(scenario):[])];
+  return {seed,extraSeeds:policy?.extraSeeds??[],branches};
+}
+
 export function verifyRanked(runner,work){
   mkdirSync(work,{recursive:true});
   const path=resolve(work,"ranked.ndjson");
@@ -487,17 +512,15 @@ export function verifyRanked(runner,work){
     if(versionKey===sunLiuKey)verifySunLiuHost(scenario);
     if(versionKey===guohuaiKey)verifyGuohuaiHost(scenario);
     if(versionKey===xiKey)verifyXiHost(scenario);
-    if(versionKey===liKey)s12Runs.set(liKey,discoverLi(scenario));
-    if(versionKey===miKey)s12Runs.set(miKey,discoverMi(scenario));
-    if(versionKey===wuVersion)s12Runs.set(wuVersion,discoverWu(scenario));
-    const run={seed:s12Runs.get(versionKey)?.seed??(versionKey==="msgs-4743-classic"?1:5),events:[],negatives:[],prefixes:[]};
+    const {seed:primary,extraSeeds,branches}=rankedPlan(scenario);
+    const run={seed:primary,events:[],negatives:[],prefixes:[]};
     runs.push(run);
-    for(const {seed,inputs} of [...branchRuns(scenario),...([liKey,miKey].includes(versionKey)?[s12Runs.get(versionKey).decline]:[]),...(versionKey===wuVersion?s12Runs.get(wuVersion).prefixes:[]),...(versionKey===maoKey?maoPrefixRuns(scenario):[]),...(versionKey===dengKey?dengPrefixRuns(scenario):[]),...(versionKey===brothersKey?brothersPrefixRuns(scenario):[]),...(versionKey===zhongKey?zhongPrefixRuns(scenario):[]),...(versionKey===duKey?duPrefixRuns(scenario):[]),...(versionKey===xiKey?xiPrefixRuns(scenario):[]),...(versionKey===guohuaiKey?guohuaiPrefixRuns(scenario):[]),...(versionKey===sunLiuKey?sunLiuPrefixes(scenario):[]),...(versionKey===caoXiuKey?caoXiuPrefixes(scenario):[]),...(versionKey===chenKey?chenPrefixes(scenario):[])]){
+    for(const {seed,inputs} of branches){
       const prefix={seed,events:[]};
       prefixes.push(trace(scenario,seed,inputs,prefix));
       run.prefixes.push(prefix);
     }
-    for(const seed of s12Runs.get(versionKey)?.extraSeeds??[]){
+    for(const seed of extraSeeds){
       const extra={seed,events:[]};
       const replay=trace(scenario,seed,undefined,extra);
       additional.push(replay);

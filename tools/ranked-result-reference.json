@@ -1,0 +1,33 @@
+{
+  "baseline":"32d615d7bb82d817c2f31730aa21e373a5e1cbb7",
+  "rows":[
+    {"versionKey":"msgs-4743-classic","revision":35663,"games":[[1,3,131,1,"loss",301],[9,1,165,1,"win",366]],"prefixes":[],"publicSha256":"d8bf9204c4647cdfe8884ac1552636433d179a0183c5bce3663fe3d43b71b068"},
+    {"versionKey":"msgs-4367-classic","revision":33910,"games":[[5,0,325,1,"loss",724],[130,0,299,0,"win",784]],"prefixes":[],"publicSha256":"84ce102c37ec2f4d9e4853d9ef07922c32851025fd5e59a73f0696bac6e1c95b"},
+    {"versionKey":"msgs-13237-classic","revision":38562,"games":[[5,0,76,0,"win",157],[135,0,93,1,"loss",223]],"prefixes":[[101,2,24],[5,0,11],[5,0,48]],"publicSha256":"b5254dcab35a786a3e450a2086bb49d381d52541f9708b75eade9ac8f878c736"},
+    {"versionKey":"msgs-3670-classic","revision":38095,"games":[[5,0,87,0,"win",241],[9,1,314,0,"loss",998]],"prefixes":[[16,1,49]],"publicSha256":"a230108b77bed98603c60f60f86947c5e9cec6dd9b20f38191a401b27b4502e9"},
+    {"versionKey":"msgs-3807-classic","revision":41430,"games":[[17,2,118,0,"loss",254],[2,1,119,1,"win",301]],"prefixes":[],"publicSha256":"df5d4ef6615f424ca22a68f142a13cf597a3454f8bff101f4644b433ed41680b"},
+    {"versionKey":"msgs-12409-classic","revision":35968,"games":[[4,0,162,1,"loss",344],[0,0,90,0,"win",199]],"prefixes":[],"publicSha256":"b1c73f097844f59f32b8594939ef0f692d65932691a0bd7cb880a3ee749cd8bd"},
+    {"versionKey":"msgs-17464-classic","revision":40681,"games":[[4,0,136,1,"loss",249],[8,3,40,0,"win",78]],"prefixes":[[17,2,21]],"publicSha256":"040d60808f12b2ad55da73d3db769392efcab614ff5d6c5d7e1e4ce89c38b279"},
+    {"versionKey":"msgs-3833-classic","revision":41427,"games":[[5,0,129,1,"loss",274],[9,1,81,1,"win",200]],"prefixes":[],"publicSha256":"149f6e7884c5efc2f3af22b63fd3fd27d7bf59878dfc301fd6bfada95faf9d0a"},
+    {"versionKey":"msgs-3998-classic","revision":31044,"games":[[0,0,132,0,"win",305],[4,0,141,0,"win",319],[5,1,168,0,"loss",434]],"prefixes":[],"publicSha256":"f05a8710987c4988a832227f08a5d95e77ecfb8592649ddfd3a3785acf7df1bb"},
+    {"versionKey":"msgs-2973-classic","revision":27963,"games":[[5,0,61,0,"win",162],[1,3,223,1,"loss",519]],"prefixes":[[5,0,50],[5,0,50]],"publicSha256":"1c2d584fdfdf14dd7b57c2f6007bf02eb16f3b7522575a11de7fe86c082642a3"},
+    {"versionKey":"msgs-3525-classic","revision":38004,"games":[[5,0,62,0,"win",155],[9,1,75,0,"loss",189]],"prefixes":[],"publicSha256":"29e78bbee6101263ab1c96f2eda1aabc5f1fc2a1a4e119078aa9aa4e9a40c098"},
+    {"versionKey":"msgs-3521-classic","revision":38176,"games":[[5,0,133,0,"win",283],[51,0,126,1,"loss",291]],"prefixes":[[5,0,12],[5,0,13]],"publicSha256":"116710a7e3b7b3fbf213a587d80e39a32980df8ee34534e0ad10df2101a6e754"},
+    {"versionKey":"msgs-2048-classic","revision":34830,"games":[[0,0,121,0,"win",260],[20,2,242,0,"loss",601]],"prefixes":[[0,0,25],[0,0,26],[0,0,35],[0,0,76]],"publicSha256":"885db91252df76d788f3ca09826c1616d5bf75b848beb1c26ac418a1112fa078"},
+    {"versionKey":"msgs-1065-classic","revision":35226,"games":[[37,0,71,0,"win",205],[22,0,82,1,"loss",188]],"prefixes":[[37,0,39]],"publicSha256":"b25ca516b33b8e04914e578f096c570463a6117030d3665b520257d7873ff205"},
+    {"versionKey":"msgs-2153-classic","revision":34070,"games":[[5,0,293,1,"loss",689],[17,0,133,0,"win",316]],"prefixes":[[5,0,43],[5,0,47],[5,0,47]],"publicSha256":"452e5c7b4b512eaf3df6f15963f1849ece8fdebed11ebf10a592269e27be762d"},
+    {"versionKey":"msgs-3990-classic","revision":8111,"games":[[5,0,73,0,"win",188],[4,3,85,1,"loss",227]],"prefixes":[[5,0,27]],"publicSha256":"1bf63c6bf8d9f0a064d4015e822dd0036d93bdfe0933bea2d72d2922b6c33f18"},
+    {"versionKey":"msgs-2762-classic","revision":26947,"games":[[11,3,173,0,"win",380],[5,0,164,1,"loss",395],[4,3,122,1,"loss",307]],"prefixes":[[5,0,11]],"publicSha256":"7d0bf573b40aa6822e62ff1e18bd5f90345510c1038ccd58832eec799c014cdc"},
+    {"versionKey":"msgs-13406-classic","revision":41760,"games":[[5,0,74,0,"win",227],[1,3,212,1,"loss",514]],"prefixes":[[5,0,5],[5,0,37],[1,3,110],[1,3,110]],"publicSha256":"1c9aca70f30e2af5a078a3a5bbfc199daf1fbfff283580002ba8679da63b005e"},
+    {"versionKey":"msgs-2828-classic","revision":38309,"games":[[5,0,63,0,"win",169],[1,3,67,1,"loss",158]],"prefixes":[[5,0,61],[5,0,61],[5,0,61]],"publicSha256":"a9fe9e1e33ae812c4c7729a04974307d54c057bbfe2ca2bb28fc90837d02f3a0"},
+    {"versionKey":"msgs-2797-classic","revision":37907,"games":[[9,1,81,1,"win",190],[1,3,138,1,"loss",335],[4,3,112,1,"loss",287]],"prefixes":[[1,3,58],[9,1,19]],"publicSha256":"a95e30271ed09effa8e5c2b8717f7fdc35bf511c515e42b62d88604443bf5395"},
+    {"versionKey":"msgs-2468-classic","revision":24282,"games":[[5,0,104,0,"win",272],[1,3,128,1,"loss",344],[4,3,83,1,"loss",268]],"prefixes":[[5,0,11],[5,0,35],[5,0,52]],"publicSha256":"7d6510c46551329190b7b38a995e4b1d34f90596c86c13dfc67c4ca0148129b0"},
+    {"versionKey":"msgs-263-classic","revision":33703,"games":[[1,3,146,0,"win",374],[4,3,104,1,"loss",270]],"prefixes":[[1,3,31],[1,3,106]],"publicSha256":"9083a2c37ca844eec9625634dd4d0caadf7bc756c84a3d9c94a9b107b5d7dd30"},
+    {"versionKey":"msgs-3776-classic","revision":7577,"games":[[31,0,192,0,"win",495],[38,0,100,1,"loss",222],[27,2,139,1,"win",343]],"prefixes":[[31,0,64],[31,0,88],[31,0,102]],"publicSha256":"7789bbfb4dffe307a723c5f6110691afcc385511c5b9c02b5fac761acf74cf59"},
+    {"versionKey":"msgs-3956-classic","revision":22338,"games":[[91,0,129,0,"win",264],[58,3,86,0,"loss",193]],"prefixes":[[58,3,18],[58,3,16],[91,0,86]],"publicSha256":"18e4bbf9b726bfaab70ab18b9cdd102c949ec073a2a1cb48438cd091392e82e3"},
+    {"versionKey":"msgs-2846-classic","revision":33756,"games":[[11,3,158,0,"win",395],[4,3,197,1,"loss",483],[31,0,161,0,"win",420],[22,0,549,1,"loss",1279]],"prefixes":[[11,3,120]],"publicSha256":"b71023308f4bdf38ce011fe5afa833dc07a0af79d3c7c96e4ef1df498b3d2cca"},
+    {"versionKey":"msgs-1532-classic","revision":41621,"games":[[1,3,135,1,"loss",299],[80,2,142,1,"win",282]],"prefixes":[[1,3,34],[1,3,44],[103,1,99]],"publicSha256":"6e28cc18ea649d5a1cdf3e6e69184d17af99eb036a20ce82718ef0d8b99690d2"},
+    {"versionKey":"msgs-3170-classic","revision":27145,"games":[[37,0,148,0,"win",440],[82,2,92,0,"loss",225],[36,2,316,1,"win",831]],"prefixes":[[37,0,140]],"publicSha256":"b51e7f61cd0ac12a05b4d66e7ad5fc879a467dde1111c26d3ab6ff7e7c244780"},
+    {"versionKey":"msgs-3338-classic","revision":33890,"games":[[17,0,168,0,"win",402],[22,0,114,1,"loss",282],[82,2,115,0,"loss",301]],"prefixes":[[17,0,37],[17,0,38],[17,0,39],[17,0,24]],"publicSha256":"0c6e8d13cbd33d4b9a79afe02d0076f420a063fe9030119fb391572a4f57f9c9"}
+  ]
+}

@@ -99,9 +99,8 @@ function collect({seed,seat,moves,events:input},versionKey,lines,trace){
   return {seed,seat,moves,events};
 }
 
-// Called only after the verifier has checked the terminal replay, restoration
-// and negative witnesses. Never copy arbitrary caller fields into the report.
-export function evidence(hero,run){
+// Validate delivery metadata without implying that any game has been played.
+export function rankedSource(hero){
   const {versionKey,name,faction,hp,gender}=hero;
   const scenario=rankedPairs(versionKey);
   assert.deepEqual(hero,scenario.ranked);
@@ -126,6 +125,19 @@ export function evidence(hero,run){
   if(versionKey==="msgs-263-classic")assert.equal(skills.find(s=>s.skillId==="sk-273")?.derivedFrom,"sk-265");
   assert.ok(skills.every(s=>positive(s.revision)&&text(s.name)));
   const lines=voiceLines(d,versionKey,skills);
+  if(versionKey==="msgs-3521-classic")
+    lines.find(l=>l.address.skillId==="sk-3522").playback="持续距离修正，静默，不播放";
+  return {d,scenario,source,identityPath,identity,art,revision,skills,voice:{lines},
+    eligibility:{source:bundles+"ranked-sources.md",scope:"本地双人排位试点，仅证历届入池",
+      changes:history[versionKey].map(([season,id,change])=>({season,change,
+        url:"https://www.sanguosha.cn/pc/news-detail-"+id+".html"}))},
+  };
+}
+
+// Called only after checking the terminal replay, restoration and negative witnesses.
+export function evidence(hero,run){
+  const {versionKey,name,faction,hp,gender}=hero;
+  const {d,scenario,source,identityPath,identity,art,revision,skills,voice:{lines},eligibility}=rankedSource(hero);
   const {winner,negatives}=run;
   assert.ok([0,1].includes(winner));
   assert.ok(negatives.length>0&&negatives.every(text));
@@ -142,7 +154,6 @@ export function evidence(hero,run){
       for(const sample of [run,...run.prefixes])assert.deepEqual(sample.silentQuery,query);
       assert.deepEqual(skill.branches,[{branchId:"distance",triggers:0}]);
       skill.silentQuery=query;
-      lines.find(l=>l.address.skillId===skill.skillId).playback="持续距离修正，静默，不播放";
       continue;
     }
     assert.ok(skill.branches.some(b=>b.triggers>0),"No ranked skill event for "+skill.skillId);
@@ -160,9 +171,7 @@ export function evidence(hero,run){
     source,name,version:d.version,faction,sourceFaction:d.faction,gender,hp,maxHp:d.maxHp,
     page:d.source??d.page,revision,nameReview:"已与交付记录核对，待独立复核",
     profile:{text:d.history??d.profile,source:d.historySource??d.profile_source,review:"待复核"},
-    eligibility:{source:bundles+"ranked-sources.md",scope:"本地双人排位试点，仅证历届入池",
-      changes:history[versionKey].map(([season,id,change])=>({season,change,
-        url:"https://www.sanguosha.cn/pc/news-detail-"+id+".html"}))},
+    eligibility,
     identity:{source:identityPath,mode:identity.mode,review:"身份场另查，排位不代验"},
     skills,run:{...complete,winner,...(additional?{additional}:{}),prefixes,negatives:[...negatives],
       verification:"tools/verify-ranked.mjs · 本局终局、存档恢复及 Lean 回放与反例",
