@@ -195,6 +195,15 @@ export function scanRuntime(program, root, files, universe, skillKeys, atomicNam
         for (const kind of kinds) {
           const at = location(root, node);
           byKind.get(kind).producers.push({...at, function: enclosingFunction(node), precision: typed ? 'typed-effect' : 'kind-literal-candidate'});
+          if (at.file === 'engine/atomic/actions.ts') {
+            for (let parent = node.parent; parent && !fnLike(parent); parent = parent.parent) {
+              if (!ts.isCaseClause(parent) || !ts.isStringLiteralLike(parent.expression)) continue;
+              const instruction = parent.expression.text;
+              const operation = instruction === 'give' ? 'giftCards' : instruction;
+              if (atomicNames.has(operation)) byKind.get(kind).atomicOperations.push(operation);
+              break;
+            }
+          }
           if (at.file === 'engine/atomic/lower.ts') {
             for (let parent = node.parent; parent && !fnLike(parent); parent = parent.parent) {
               if (!ts.isIfStatement(parent) || node.pos < parent.thenStatement.pos || node.end > parent.thenStatement.end) continue;
@@ -205,6 +214,13 @@ export function scanRuntime(program, root, files, universe, skillKeys, atomicNam
           }
         }
       }
+    }
+    if (ts.isCallExpression(node) && node.expression.getText() === 'cost' &&
+        location(root,node).file === 'engine/atomic/actions.ts' && atomicNames.has('payCards')) {
+      const kind = checker.getReturnTypeOfSignature(checker.getResolvedSignature(node)).getProperty('kind');
+      if (!kind || !literalStrings(checker.getTypeOfSymbolAtLocation(kind, node)).includes('payment'))
+        throw new Error('Invalid typed payment backend');
+      byKind.get('payment').atomicOperations.push('payCards');
     }
     if (ts.isCaseClause(node) && ts.isSwitchStatement(node.parent.parent)) handler(node, receiver(node.parent.parent.expression), literalStrings(checker.getTypeAtLocation(node.expression)), 'switch-case');
     if (ts.isBinaryExpression(node) && [ts.SyntaxKind.EqualsEqualsEqualsToken, ts.SyntaxKind.EqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsToken].includes(node.operatorToken.kind)) {

@@ -136,7 +136,7 @@ export function markdown(report) {
     '## 原子目录到原生后端', '',
     '| 能力 | DSL 操作 | 直接降级到 Effect | 边界 |', '| --- | --- | --- | --- |',
     ...report.atomicCapabilities.map(row => `| ${row.id} | ${row.operation} | ${row.nativeBackendKinds.join(', ') || '由解释器控制或纯查询实现'} | ${row.boundary} |`), '',
-    '上述对应来自 `engine/atomic/lower.ts` 的 AST 分支。它只说明某个已检查 DSL 操作可以调用既有后端，所有 Effect 仍标记为 `legacy/native`。原子能力目录数量不代表这些原生实现已被通用契约取代。', '',
+    '上述对应来自 `engine/atomic/lower.ts` 与 `engine/atomic/actions.ts` 的 AST 分支和类型化支付返回值。它只说明某个已检查 DSL 操作可以调用既有后端，所有 Effect 仍标记为 `legacy/native`。原子能力目录数量不代表这些原生实现已被通用契约取代。', '',
     '## 产品技能到 Effect 的映射', '',
     '| 武将版本 | 技能键 | 实现声明 | Effect / 宿主调用 / 修改候选数 |', '| --- | --- | --- | ---: |',
     ...report.products.flatMap(row => row.skills.map(skill => `| ${row.name} (${row.versionKey}) | ${skill.key} | ${skill.implementation} | ${skill.effectKinds.length} / ${skill.nativeHostCalls} / ${skill.stateWriteCandidates} |`)), '',

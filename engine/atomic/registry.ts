@@ -4,9 +4,12 @@ import type { Operation, Program, Rule } from "../ruleset/language.ts";
 export type OperationName = "draw"|"heal"|"damage"|"loseHp"|"loseMaxHp"|
   "extraTurn"|"takeJudgement"|"mark"|"announce"|"signal";
 
+export type ActionCapability = "confirmAction"|"selectCards"|"selectTargets"|"payCards"|"giftCards"|"store"|
+  "duel"|"progress"|"chooseSuit"|"sampleHand"|"moveCard"|"revealCard"|"differentSuit";
+
 export type Capability = Readonly<{
   id:string;
-  operation:OperationName|"ask"|"modifier"|QueryPoint;
+  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability;
   reads:readonly string[];
   writes:readonly string[];
   suspends:boolean;
@@ -53,6 +56,32 @@ const definitions:Capability[]=[
     contracts:["OpenSha.Query.response_bounded","OpenSha.Query.authority"],boundary:"Maximum of applicable counts, followed by equipment and temporary modifiers."},
   {id:"health.bonus",operation:"recoveryBonus",reads:["skill","role","visibleFaction","source"],writes:["recoveryAmount"],suspends:false,
     contracts:["OpenSha.Query.enabled_iff","OpenSha.Health.run_preserves"],boundary:"Recovery bonus before the health cap, with no access to a concealed faction."},
+  {id:"choice.confirm",operation:"confirmAction",reads:["revision","owner","flags"],writes:["prompt","continuations"],suspends:true,
+    contracts:["OpenSha.ActionProgram.private_step_no_payment","OpenSha.ActionProgram.completed_no_choice"],boundary:"Opening and cancellation are private. The command stream reconstructs confirmation."},
+  {id:"choice.cards",operation:"selectCards",reads:["owner","zones","selected","permissions"],writes:["prompt","continuations"],suspends:true,
+    contracts:["OpenSha.ActionProgram.complete_cost","OpenSha.ActionProgram.no_stale_card","OpenSha.ActionProgram.strictly_extends"],boundary:"The ordered subset is checked against the fresh eligible pool."},
+  {id:"choice.targets",operation:"selectTargets",reads:["owner","life","predicate","selected"],writes:["prompt","continuations"],suspends:true,
+    contracts:["OpenSha.ActionProgram.complete_cost","OpenSha.ActionProgram.strictly_extends"],boundary:"A bound on distinct seats with a host-provided candidate relation."},
+  {id:"cost.discard",operation:"payCards",reads:["owner","zones","selected"],writes:["zones","events"],suspends:true,
+    contracts:["OpenSha.ActionProgram.payment_order","OpenSha.Routing.no_double_spend"],boundary:"Complete ordered price from hand and equipment before reactions."},
+  {id:"cost.give",operation:"giftCards",reads:["owner","target","hand","permissions"],writes:["zones","events"],suspends:true,
+    contracts:["OpenSha.ActionProgram.payment_order","OpenSha.Routing.run_iff"],boundary:"Whole selected price to recipient hand. Later gain windows remain separate."},
+  {id:"cost.store",operation:"store",reads:["owner","treasure","hand"],writes:["zones","events"],suspends:true,
+    contracts:["OpenSha.ActionProgram.payment_order","OpenSha.Routing.first_move"],boundary:"A single stored card before any treasure transfer."},
+  {id:"response.duel",operation:"duel",reads:["participants","responseCount"],writes:["continuations"],suspends:true,
+    contracts:["OpenSha.Query.response_bounded"],boundary:"Source and target are bound before entering the ordinary duel window."},
+  {id:"history.threshold",operation:"progress",reads:["flags","selected"],writes:["flags","continuations"],suspends:false,
+    contracts:["OpenSha.ActionProgram.progress_capped","OpenSha.ActionProgram.no_double_reward"],boundary:"The threshold branch runs only on the first crossing."},
+  {id:"choice.suit",operation:"chooseSuit",reads:["participants","revision"],writes:["prompt","continuations"],suspends:true,
+    contracts:["OpenSha.ActionProgram.suit_owned","OpenSha.ActionProgram.completed_no_choice"],boundary:"Four alternatives offered to the declared participant."},
+  {id:"card.sample",operation:"sampleHand",reads:["hand","rng"],writes:["rng","sampledCard"],suspends:false,
+    contracts:["OpenSha.ActionProgram.suit_owned"],boundary:"Membership in the sampled hand. RNG distribution is a separate obligation."},
+  {id:"card.move",operation:"moveCard",reads:["sampledCard","owner","target"],writes:["zones","events"],suspends:true,
+    contracts:["OpenSha.ActionProgram.suit_owned","OpenSha.Routing.no_double_spend"],boundary:"An owned sample enters the destination hand with ordinary triggers."},
+  {id:"card.reveal",operation:"revealCard",reads:["sampledCard","owner"],writes:["events"],suspends:false,
+    contracts:["OpenSha.ActionProgram.suit_owned"],boundary:"Reveals a held sample. Public event visibility is a host obligation."},
+  {id:"card.compareSuit",operation:"differentSuit",reads:["sampledCard","answer"],writes:["continuations"],suspends:false,
+    contracts:["OpenSha.ActionProgram.answer_bounded"],boundary:"Only a bound, valid suit can be compared after a choice."},
 ];
 export const atomicCapabilities:readonly Capability[]=Object.freeze(definitions.map(row=>Object.freeze({
   ...row,reads:Object.freeze(row.reads),writes:Object.freeze(row.writes),contracts:Object.freeze(row.contracts),

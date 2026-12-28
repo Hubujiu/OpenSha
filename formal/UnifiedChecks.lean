@@ -96,6 +96,23 @@ def rejected : Json := Json.mkObj [("accepted", toJson false)]
 def process (json : Json) : Except String Json := do
   let domain ← json.getObjValAs? String "domain"
   match domain with
+  | "selection" =>
+    let key ← json.getObjValAs? String "key"
+    let pool ← json.getObjValAs? (List Nat) "pool"
+    let available ← json.getObjValAs? (List Nat) "available"
+    let selected ← json.getObjValAs? OpenSha.ActionProgram.Selection "selected"
+    let some a := OpenSha.ActionProgram.lookup key | throw "Unknown activation"
+    return match OpenSha.ActionProgram.menu a pool available selected with
+    | some menu => accepted (toJson menu)
+    | none => rejected
+  | "threshold" =>
+    let marks ← json.getObjValAs? (List String) "marks"
+    let flags ← json.getObjValAs? (List String) "flags"
+    let increment ← json.getObjValAs? Nat "increment"
+    let prior := marks.zipIdx.foldl (fun n (k,i) => if flags.contains k then i+1 else n) 0
+    let (newIndex,crossed) := OpenSha.ActionProgram.progress prior increment marks.length
+    let flag := if newIndex > prior then marks[newIndex-1]? else none
+    return accepted (Json.mkObj [("flag",toJson flag),("crossed",toJson crossed)])
   | "query" =>
     let facts ← json.getObjValAs? OpenSha.Query.Facts "facts"
     let keys ← json.getObjValAs? (List String) "keys"

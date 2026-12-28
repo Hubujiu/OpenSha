@@ -126,6 +126,40 @@ function checkEquipment(history){
   }
 }
 
+// Keep every projected frame and every physical transfer untouched. Each
+// replacement is an in-range option, so the kernel alone cannot detect it.
+function checkActionSelection(history,seed){
+  const reject=(index,name,changes)=>{
+    const moves=history.moves.slice();
+    for(const [i,choice] of changes){
+      const row=moves[i],prompt=moves[i-1].next;
+      assert.equal(prompt.prompt,2);
+      assert(choice>=0 && choice<prompt.count && choice!==row.action.choice);
+      moves[i]={...row,action:{...row.action,choice}};
+    }
+    rejectPrefix({...history,moves},index,"action-"+name,()=>{},/invalid pilot continuation/);
+  };
+  if(seed===10007){
+    assert.equal(history.moves[109].action.name,"仁德");
+    assert.deepEqual(history.moves[113].next.transfers.map(m=>[m.id,m.dst]),[[125,7],[69,7]]);
+    reject(113,"material",[[110,2]]);
+    reject(113,"destination",[[112,5]]);
+    reject(113,"cancel",[[113,1]]);
+    reject(110,"early-cancel",[[110,6]]);
+  }
+  if(seed===10018){
+    assert.equal(history.moves[10].action.name,"反间");
+    reject(12,"answer-owner",[[11,1]]);
+    reject(12,"answer-cancel",[[12,1]]);
+  }
+  if(seed===10221){
+    assert.equal(history.moves[75].action.name,"制衡");
+    assert.deepEqual(history.moves[78].next.transfers.slice(0,2).map(m=>[m.id,m.src]),[[65,7],[158,8]]);
+    reject(78,"cost-order",[[76,3],[77,0]]);
+    reject(78,"extra-material",[[78,0]]);
+  }
+}
+
 function play(scenario,seed,varied=false,trace=false,cold=false){
   let match=newMatch(scenario,seed),r=seed+888;
   const history=trace?{initial:project(match.state),moves:[]}:null;
@@ -167,6 +201,7 @@ function play(scenario,seed,varied=false,trace=false,cold=false){
       assert.match(result.stdout,/Lean accepted 1 complete match/);
       stats.leanGames++;
       if(seed===324 && scenario===full)checkClosingRestriction(history);
+      if(matrixProof)checkActionSelection(history,seed);
       if(matrixProof && seed===10026)checkProgression(history);
       if(matrixProof && seed===10251)checkEquipment(history);
     }

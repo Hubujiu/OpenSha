@@ -1,3 +1,4 @@
+import {actionProgram} from "./atomic/actions.ts";
 import {materialFacts,prohibits,querySkills,unboundedRange} from "./atomic/queries.ts";
 import {wuYi,benxiFlag} from "./abilities/h110-cohort-binding.ts";
 import {huang} from "./abilities/h207-binding.ts";
@@ -18,6 +19,7 @@ import { rule } from "./vm.ts";
 
 type Person = Frame["people"][number];
 const skills = new Map<string,readonly string[]>([...roster,...pilotRoster].map(h=>[h.name,h.skills]));
+const genders = new Map<string,string>([...roster,...pilotRoster].map(h=>[h.name,h.gender]));
 const slots = new Map<string,string>(catalog.map(row=>[row[0],row[4]]));
 const tags = new Map<string,number>(catalog.map(row=>[row[0],row[6]]));
 const families=["基本","锦囊","延时","装备"] as const;
@@ -223,8 +225,22 @@ function activate(s: Frame, p: Person, name: string) {
   if(fleet)return p.general===wangJun.versionKey && s.actor===s.owner && has(s,p,name) &&
     s.people.filter(t=>t.life===0 && (fleet.min===2?t.equipment.length:t.status.linked)).length>=fleet.min;
   if (name.startsWith("rule#")) return s.book.some(r=>activeName(r.id) === name && canInvoke(r,s.actor,rulesView(s),s.flags));
-  if (name === "木牛流马") return p.treasure && !!p.hand.length;
-  return has(s,p,name) && ["苦肉","制衡","仁德","反间","青囊","结姻","离间"].includes(name);
+  const program=actionProgram(name);
+  if(!program || s.owner!==s.actor || s.phase!==3 || p.life!==0 || p.hand.length<program.minHand)return false;
+  if(program.order==="equipment"?!p.equipment.some(i=>catalog[i][0]===name):!has(s,p,name))return false;
+  const {cards,targets}=program;
+  let pool=cards.from==="owned"?[...p.hand,...p.equipment]:p.hand;
+  if(cards.pay==="give" && s.book.some(r=>r.point==="@canGift")){
+    const view=rulesView(s);
+    pool=pool.filter(id=>decide(s.book,view,"@canGift",s.actor,null,
+      {name:catalog[id][0],family:families[catalog[id][1]]},1,0,1));
+  }
+  if(pool.length<cards.min)return false;
+  const seats=s.people.filter(t=>t.life===0 && (!targets.other || p!==t) &&
+    (!targets.injured || t.hp<t.cap) && (targets.gender==="any" || genders.get(t.general)===targets.gender) &&
+    (!targets.freeTreasure || t===p || !t.treasure));
+  return seats.length>=targets.count && (targets.pair!=="duel" || seats.some(t=>
+    !prohibits(visible(s,t,s.people.indexOf(t)),"决斗","challenge",t.hand.length)));
 }
 
 export function validIntent(s: Frame, c: Command) {

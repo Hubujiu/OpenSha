@@ -1,3 +1,4 @@
+import {runProgram} from "./atomic/actions.ts";
 import {prohibits} from "./atomic/queries.ts";
 import {resolveYue} from "./abilities/h3-yue.ts";
 import {guanStep} from "./abilities/guan.ts";
@@ -88,7 +89,7 @@ import type { Effect, Game, Option } from "./model.ts";
 import { useTimings } from "./model.ts";
 import { ask, assist, followCounter, helped, requestHelp, resolveReply } from "./responses.ts";
 import { distance, has, attackRange } from "./rules.ts";
-import { afterDamage, bequeath, guess, retaliate, selectSkill, skill, stars } from "./skills.ts";
+import { afterDamage, bequeath, retaliate, selectSkill, skill, stars } from "./skills.ts";
 import { applyCard, beginTarget, commit, perform, validateTarget } from "./use.ts";
 import { runFrame, recordTarget } from "./triggers.ts";
 import { defend, hit, ice, miss, silver, twin } from "./weapons.ts";
@@ -258,7 +259,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "bequeath": bequeath(g, e); break;
     case "logSkill": emit(g, { type: "skill", actor: e.actor, name: e.name, ...(e.origin?{origin:e.origin}:{}) }); break;
     case "flag": g.turn.flags.push(e.name); break;
-    case "guess": guess(g, e); break;
+    case "programStep": runProgram(g,e); break;
     case "gift":
       for (const card of e.cards) {
         receive(g,g.players[e.target],card,detach(g,g.players[e.actor],card,card===e.cards[0]));

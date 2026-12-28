@@ -1,3 +1,4 @@
+import {actionProgram} from "./atomic/actions.ts";
 import type { Action } from "./model.ts";
 import type { Perspective } from "./view.ts";
 import { isBlack } from "./cards.ts";
@@ -76,8 +77,9 @@ function score(v: Perspective, a: Action): number {
     }
     if (o.target == null) return priority;
     const skill = v.prompt.title.split(" · ")[0];
-    if (skill === "青囊" || skill === "结姻") return priority - threat(v,o.target);
-    if (["反间","银月枪","流离"].includes(skill)) return priority + threat(v,o.target);
+    const preference=actionProgram(skill)?.ai.preference;
+    if(preference)return priority+preference*threat(v,o.target);
+    if (["银月枪","流离"].includes(skill)) return priority + threat(v,o.target);
     return priority;
   }
   if (a.type === "activate") {
@@ -94,20 +96,21 @@ function score(v: Perspective, a: Action): number {
       return useful?65:-1;
     }
     if(a.name==="强袭" || a.name==="奇谋")return self.hp>1?12:-1;
-    if(a.name==="反间" && !v.players.some(p=>p.life==="alive" && threat(v,p.seat)>0)) return -1;
     if(a.name==="行军") return 95;
     if(a.name==="强易") return 83;
     if(a.name==="蓄锐") return v.actions.some(x=>x.type==="play" && def(v,x).effect.kind==="attack")?85:-1;
     if(a.name==="协力") return v.hand.length>self.hp ? 4 : -1;
     if (a.name === "激将" && v.prompt?.kind === "play") return -1;
-    if (a.name === "苦肉") return self.hp > 2 && v.hand.length <= 1 ? 8 : -1;
-    if (a.name === "青囊" || a.name === "结姻") {
-      const ally = v.players.some(p => p.life === "alive" && p.hp < p.maxHp &&
-        (a.name === "青囊" || (p.seat !== self.seat && p.general?.gender === "男")) && threat(v,p.seat) < 0);
-      return ally ? 18 : -1;
-    }
-    if (a.name === "木牛流马" && (v.storage.length>=4 || v.hand.length <= self.hp && v.storage.length >= 2)) return -1;
-    return a.name === "仁德" ? -1 : 18;
+    const action=actionProgram(a.name);
+    if(!action)return 18;
+    const {ai,targets}=action;
+    if(ai.need==="surplusHp" && (self.hp<=2 || v.hand.length>1))return -1;
+    if(ai.need==="hostile" && !v.players.some(p=>p.life==="alive"&&threat(v,p.seat)>0))return -1;
+    if(ai.need==="ally" && !v.players.some(p=>p.life==="alive"&&p.hp<p.maxHp&&
+      (!targets.other||p.seat!==self.seat) && (targets.gender==="any"||p.general?.gender===targets.gender)&&
+      threat(v,p.seat)<0))return -1;
+    if(ai.need==="storage" && (v.storage.length>=4 || v.hand.length<=self.hp && v.storage.length>=2))return -1;
+    return ai.score;
   }
   if(a.type==="recast")return recycled(v,a.card)?-1:35;
   const e = def(v, a).effect;

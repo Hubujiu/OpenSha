@@ -1,3 +1,6 @@
+import {actionPrograms} from "../engine/atomic/actions.ts";
+import {skillActions} from "../content/skill-actions.ts";
+import {compileActions} from "../engine/skill-dsl/actions.ts";
 import {compiledQueries} from "../engine/atomic/queries.ts";
 import {skillQueries} from "../content/skill-queries.ts";
 import {compileQueries} from "../engine/skill-dsl/queries.ts";
@@ -32,17 +35,20 @@ assert.equal(heroSkillBindingCounts.dsl+heroSkillBindingCounts.hybrid+heroSkillB
 assert.equal(heroSkillBindingCounts.completeDslHeroes,
   heroSkillBindings.filter(row=>row.skills.every(skill=>skill.implementation==="dsl")).length);
 assert.deepEqual(compileQueries(JSON.parse(JSON.stringify(skillQueries))),compiledQueries);
-const checkedQueries=new Set();
+assert.deepEqual(compileActions(JSON.parse(JSON.stringify(skillActions))),actionPrograms);
+const installed=[...compiledQueries,...actionPrograms.filter(a=>a.order!=="equipment")];
+assert.equal(new Set(installed.map(r=>r.id)).size,installed.length);
+const checkedPrograms=new Set();
 for(const row of heroSkillBindings){
   const policy=heroCatalog.find(hero=>hero.versionKey===row.versionKey).identity;
   const pack=loadPack(true,policy.rulePack);
   assert.deepEqual(row.skills.map(skill=>skill.key),row.general.skills);
   for(const skill of row.skills)for(const id of skill.dslRuleIds){
     if(skill.dslSourceSchema===3){
-      const query=compiledQueries.find(r=>r.id===id);
-      assert.ok(query && row.versionKey===query.versionKey && skill.key===query.key,"Uninstalled or foreign query "+id);
-      assert(!checkedQueries.has(id));
-      checkedQueries.add(id);
+      const query=installed.find(r=>r.id===id);
+      assert.ok(query && row.versionKey===query.versionKey && skill.key===query.key,"Uninstalled or foreign program "+id);
+      assert(!checkedPrograms.has(id));
+      checkedPrograms.add(id);
       continue;
     }
     const rule=pack.rules.find(rule=>rule.id===id);
@@ -52,7 +58,7 @@ for(const row of heroSkillBindings){
       "general" in rule.bindTo&&rule.bindTo.general.name===(row.general.versionKey??row.general.name)));
   }
 }
-assert.deepEqual(checkedQueries,new Set(compiledQueries.map(r=>r.id)));
+assert.deepEqual(checkedPrograms,new Set(installed.map(r=>r.id)));
 assert.ok(heroSkillBindings.every(row=>row.skills.every(s=>s.implementation!=="dsl"||s.dslRuleIds.length)));
 const generated=new Map([...roster,...pilotRoster].map(row=>[row.name,row]));
 const rows=[];

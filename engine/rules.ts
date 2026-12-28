@@ -1,3 +1,4 @@
+import {availableActions} from "./atomic/actions.ts";
 import {canQingce} from "./abilities/guan.ts";
 import {canShixia} from "./abilities/h2-qian.ts";
 import {jieDaiAllowed,jieDaiDistance} from "./abilities/h2-jie-dai.ts";
@@ -40,7 +41,7 @@ import { fleetActions } from "./abilities/msgs-4743.ts";
 import { dragonForms } from "./abilities/soul.ts";
 import { aliases } from "./generated.ts";
 import { barred } from "./abilities/vows.ts";
-import { allowed,canGift,discardPlan,hasHandRules,aliasOf,permissions,inRange,rangeModified,decide,cardAllowance } from "./ruleset/permissions.ts";
+import { allowed,discardPlan,hasHandRules,aliasOf,permissions,inRange,rangeModified,decide,cardAllowance } from "./ruleset/permissions.ts";
 import { learned,has,suppressedArmor } from "./abilities/loadout.ts";
 import { afterPayment, statQuery, activeName, activeRules, distanceQuery, listens, snapshot } from "./ruleset/core.ts";
 import type { Card, Scenario, Seat, Slot } from "./cards.ts";
@@ -399,8 +400,6 @@ export function responses(g: Game, q: Prompt,inputs?:readonly Material[]): Actio
 function activeSkills(g: Game, p: Player) {
   const out: string[] = [];
   const others = g.players.filter(t => p !== t && t.life === "alive");
-  const males = others.filter(t => shownGeneral(t)?.gender === "男");
-  const own = p.hand.length + Object.keys(p.equipment).length;
   const ready = (name: string) => has(p, name) && !g.turn.flags.includes(name);
   if(canJingce(g,p.seat))out.push("msgs-2846-classic/sk-2847");
   if(canJun(g,p.seat))out.push("msgs-3300-classic/sk-3301");
@@ -424,16 +423,10 @@ function activeSkills(g: Game, p: Player) {
   if(rongReady(g,p))out.push(rongKey);
   if(grantReady(g,p))out.push(grantKey);
   if (p.general?.versionKey)out.push(...fleetActions(g,p));
-  if (ready("苦肉")) out.push("苦肉");
+  out.push(...availableActions(g,p,"early"));
   if (g.scenario.training && ready("机捷") && g.drawPile.length+g.discardPile.length)out.push("机捷");
   if(g.scenario.training)activeTalents(g,p,out);
-  if (own && ready("制衡")) out.push("制衡");
-  if (others.length && ready("仁德") && p.hand.some(id=>canGift(g,p.seat,id))) out.push("仁德");
-  if (p.hand.length && others.length && ready("反间")) out.push("反间");
-  if (p.hand.length && ready("青囊") && g.players.some(t => t.life === "alive" && t.hp < t.maxHp)) out.push("青囊");
-  if (p.hand.length >= 2 && ready("结姻") && males.some(t => t.hp < t.maxHp)) out.push("结姻");
-  if (own && ready("离间") && males.some(a => males.some(t => canInstigate(g, p.seat, a.seat, t.seat)))) out.push("离间");
-  if (p.hand.length && item(g, p, "treasure") === "木牛流马" && !g.turn.flags.includes("木牛流马")) out.push("木牛流马");
+  out.push(...availableActions(g,p,"normal"),...availableActions(g,p,"equipment"));
   if (isLord(g,p) && has(p, "激将") && lordTargets(g,p).length &&
     assistants(g,{ kind: "lordAttack", actor: p.seat, target: p.seat }).length) out.push("激将");
   return out;

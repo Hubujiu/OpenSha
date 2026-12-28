@@ -1,3 +1,4 @@
+import OpenSha.ActionBook
 import OpenSha.QueryBook
 import OpenSha.State
 import OpenSha.Targeting
@@ -442,6 +443,30 @@ def grantReady (s : Frame) (p : Person) (name : String) :=
 def aidSum (ids : List Nat) :=
   (ids.foldl (fun sums id => (sums ++ sums.map (· + (Deck.card id).rank)).filter (· <= 13) |>.eraseDups) [0]).contains 13
 
+def actionCards (s : Frame) (p : Person) (a : ActionProgram.Plan) :=
+  if a.most == 0 then [] else
+  let xs := p.hand ++ if a.includeGear then p.equipment else []
+  if a.pay == "give" then xs.filter (fun i => gate s "@canGift" (Deck.face i)) else xs
+
+def actionSeats (s : Frame) (a : ActionProgram.Plan) (chosen : List Nat) :=
+  if chosen.length >= a.count then [] else
+    let seats := s.people.zipIdx.filterMap fun (q,i) =>
+      if q.life == 0 && !chosen.contains i && (!a.other || i != s.actor) &&
+        (!a.injured || q.hp < q.cap) &&
+        (a.gender == "any" || (Roster.lookup q.general).any (fun h => h.gender == a.gender)) &&
+        (!a.freeTreasure || i == s.actor || !q.treasure)
+      then some i else none
+    let exposed := fun i => (s.people[i]?).any (fun q =>
+      !blockedBySkill s i q 7 "决斗" q.hand.length)
+    if !a.duel then seats else
+    seats.filter (fun i => if chosen.isEmpty then seats.any (fun j => i != j && exposed j) else exposed i)
+
+def canStart (s : Frame) (p : Person) (a : ActionProgram.Plan) :=
+  s.actor == s.owner && s.phase == 3 &&
+    (if a.equipment then p.equipment.any (fun i => Deck.face i == a.key) else has s s.actor p a.key) &&
+    p.hand.length >= a.minHand && (actionCards s p a).length >= a.least &&
+    (a.count == 0 || !(actionSeats s a []).isEmpty)
+
 def activate (s : Frame) (p : Person) (name : String) :=
   if s.prompt = 5 then canAsk s p name
   else if name = "激将" then p.role == 0 && has s s.actor p name && s.callAllowed
@@ -455,7 +480,7 @@ def activate (s : Frame) (p : Person) (name : String) :=
     !s.flags.contains name && p.general == "msgs-3664-classic" && s.actor == s.owner && s.phase == 3 && !p.hand.isEmpty &&
     s.people.zipIdx.any (fun (t,i) => i != s.owner && t.life == 0 && !t.hand.isEmpty && !(((Roster.lookup t.general).map (·.skills)).getD []).contains "谦节")
   else !s.flags.contains name &&
-    (if name = "木牛流马" then p.treasure && !p.hand.isEmpty
+    (if (ActionProgram.lookup name).isSome then (ActionProgram.lookup name).any (canStart s p)
      else (name == "msgs-3338-classic/sk-3339" && has s s.actor p name && s.actor == s.owner && s.phase == 3 &&
        p.hand.any (fun i => !s.flags.contains (name ++ "/" ++ (["基本","锦囊","锦囊","装备"][(Deck.card i).family]?).getD "")) &&
        s.people.zipIdx.any (fun (t,i) => t.life == 0 && t.hp < (t.cap : Int) && !s.flags.contains (name ++ "/done/" ++ toString i))) ||
@@ -492,7 +517,7 @@ def activate (s : Frame) (p : Person) (name : String) :=
            (!q.hand.isEmpty || !q.equipment.isEmpty) && distance s s.actor t p q [] <= reach s s.actor p [])) ||
        (name == "msgs-3833-classic/sk-3845" && p.general == "msgs-3833-classic" &&
         s.actor == s.owner && s.people.zipIdx.any (fun (q,t) => t != s.actor && q.life == 0 && !q.hand.isEmpty)) ||
-       grantReady s p name || fleetReady s p name || (has s s.actor p name && ["苦肉","制衡","仁德","反间","青囊","结姻","离间"].contains name) ||
+       grantReady s p name || fleetReady s p name ||
        s.book.any fun r => name == activatedName r.id && canInvoke s r.id)
 
 def permitted (s : Frame) (p : Person) (c : Command) :=

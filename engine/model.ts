@@ -308,7 +308,7 @@ export type Effect =
   | { kind: "fleetCommit"; actor:Seat; name:string; targets:Seat[] }
   | { kind: "selectSkill"; name: string; actor: Seat; cards: CardId[]; targets: Seat[] }
   | { kind: "gift"; actor: Seat; target: Seat; cards: CardId[] }
-  | { kind: "guess"; actor: Seat; target: Seat; suit?: Suit }
+  | import("./atomic/actions.ts").ProgramStep
   | { kind: "store"; actor: Seat; card: CardId; target: Seat }
   | { kind: "judgeStart"; judge: Judge }
   | { kind: "replaceJudge"; judge: Judge; revealed: CardId; seats: Seat[] }

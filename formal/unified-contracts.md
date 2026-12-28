@@ -107,6 +107,23 @@ the surrounding command boundary and actual skill transfer. These are finite
 regressions alongside the Lean contracts, not a universal proof of all native
 training interactions.
 
+## Selection and payment
+
+`OpenSha.ActionProgram` proves that every confirmed selection consists of a
+distinct owned set in the declared cost interval and the exact number of
+distinct seats. A removed card invalidates that selection. Adding an option
+strictly grows it, and the capped progress counter cannot award the same
+threshold twice. The menu theorem is parameterized by an eligible pool and
+seat relation. `Intent` supplies the public-frame observations.
+
+`ActionReplay` reconstructs the private cursor from accepted menu offsets.
+It checks no payment on private menu steps, exact order and destination on
+commit, and the responding player and sampled card when a suit is requested.
+It permits an unfinished prefix at a live prompt only. Eight negative controls
+vary legal offsets without changing any frame. The proof concerns ordered
+receipts, ownership, and threshold logic. Subsequent nested reactions and
+the distribution of sampled hand cards have separate obligations.
+
 ## Scheduling model
 
 The [TLA+ model](tla/README.md) covers the bounded scheduler abstraction and

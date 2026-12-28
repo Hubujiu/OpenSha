@@ -1,3 +1,4 @@
+import {actionPrograms,progressIndex,selectionState} from "../engine/atomic/actions.ts";
 import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
 import {mkdirSync, rmSync, writeFileSync} from "node:fs";
@@ -219,7 +220,21 @@ for(const lord of ["yes","no"])for(const other of ["yes","no"])
   for(const faction of ["魏","蜀","吴","群","hidden"])
     compareQuery(queryOwners,"recoveryBonus",{lord,other,faction});
 
-const build=spawnSync(lake,["build","OpenSha.Unified","OpenSha.UnifiedLowering","OpenSha.Intent"],{
+const selections=[[],[0],[1],[2],[3],[0,0],[0,1],[1,0],[1,3],[0,1,2],[0,1,0]];
+for(const a of actionPrograms)for(const pool of [[],[0],[1,0],[0,1,2]])for(const available of [[],[0],[1,0],[2,1,0]])
+  for(const cards of selections)for(const seats of selections){
+    add({domain:"selection",key:a.key,pool,available,selected:{cards,seats}},
+      ()=>selectionState(a,pool,available,cards,seats));
+  }
+for(let limit=1;limit<=6;limit++){
+  const marks=Array.from({length:limit},(_,i)=>"m"+i);
+  for(let mask=0;mask<2**limit;mask++)for(const increment of [0,1,2,3,4,5,6,7,162]){
+    const flags=["other",...marks.filter((_,i)=>mask&(1<<i)).reverse()];
+    add({domain:"threshold",marks,flags,increment},()=>progressIndex(flags,marks,increment));
+  }
+}
+
+const build=spawnSync(lake,["build","OpenSha.Unified","OpenSha.UnifiedLowering","OpenSha.Intent","OpenSha"],{
   cwd:formal,encoding:"utf8",windowsHide:true,timeout:120_000,
 });
 if(build.error)throw build.error;
@@ -266,7 +281,7 @@ for(let i=0;i<rows.length;i++){
 }
 const report={schemaVersion:1,counts,total:rows.length,routingMoves,contracts,
   claim:"Finite differential observations; not a proof of all TypeScript executions.",
-  paths:["engine/health.ts","engine/usage.ts","engine/ledger.ts","engine/match.ts","engine/skill-dsl/compiler.ts","engine/atomic/lower.ts",
+  paths:["engine/health.ts","engine/usage.ts","engine/ledger.ts","engine/match.ts","engine/skill-dsl/compiler.ts","engine/atomic/lower.ts","engine/atomic/actions.ts","engine/atomic/queries.ts",
     "engine/ruleset/core.ts","engine/ruleset/permissions.ts","engine/intent.ts"]};
 writeFileSync(resolve(work,"differential.json"),JSON.stringify(report,null,2)+"\n");
 console.log("Matched "+rows.length+" independent Lean/host observations: "+JSON.stringify(counts));

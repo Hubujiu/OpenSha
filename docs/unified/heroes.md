@@ -24,10 +24,10 @@ DSL-complete only when every initial skill has a complete DSL implementation.
 | --- | ---: |
 | Existing versions in the unified content catalog | 79 |
 | Initial hero-to-skill bindings | 133 |
-| Skills executed fully through the DSL | 22 |
+| Skills executed fully through the DSL | 29 |
 | Skills requiring both DSL and native code | 1 |
-| Remaining native skills | 110 |
-| Heroes with all initial skills completely in DSL | 7 |
+| Remaining native skills | 103 |
+| Heroes with all initial skills completely in DSL | 13 |
 
 The first ten DSL bindings are the seven classic base skills 咆哮、闭月、集智、连营、枭姬、英姿、马术
 and the individual 马术 bindings of 谋马超、马岱、SP庞德. The base seven have v2 content
@@ -41,6 +41,11 @@ supply target and range rules. 无双 controls response counts and 救援 suppli
 a recovery bonus. The full initial sets of 张飞、关羽、赵云、甘宁、陆逊、黄月英、吕布
 now use compiled rules. A pure query cannot mutate the stack, inspect another
 seat's hand, or itself pay a cost.
+
+The v3 action book adds seven active skills. 苦肉、制衡、仁德、反间、青囊、结姻、离间
+share selection, payment and instruction evaluation. 木牛流马 uses the same
+engine as an equipment action. It does not count toward hero coverage.
+黄盖、孙权、周瑜、华佗、孙尚香、貂蝉 now have complete initial skill sets in DSL.
 
 张飞 is the first fully migrated initial skill set: 咆哮 is rule 9, bound to the
 public skill subscription and the actor's shared Slash face. Its unlimited-use

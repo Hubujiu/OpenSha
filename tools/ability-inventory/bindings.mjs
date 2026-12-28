@@ -24,6 +24,7 @@ export function installedBindings(program, root, skills, atomicNames) {
   const stock = value('engine/generated.ts', 'basePack');
   const catalog = value('content/hero-catalog.ts', 'heroCatalog');
   const queries = value('content/skill-queries.ts', 'skillQueries');
+  const actions = value('content/skill-actions.ts', 'skillActions');
   const evidence = new Map();
   function installed(key, id, point, names, origin) {
     if (!names.size || [...names].some(name => !atomicNames.has(name))) throw new Error('Missing operation for ' + key);
@@ -41,6 +42,31 @@ export function installedBindings(program, root, skills, atomicNames) {
     const custom = profile.identity.rulePack ? JSON.parse(profile.identity.rulePack).rules : [];
     for (const skill of hero.skills) for (const id of skill.dslRuleIds) {
       if (skill.dslSchema === 3) {
+        const action = actions.find(a => a.id === id);
+        if (action) {
+          if (action.key !== skill.key || action.versionKey !== hero.versionKey || action.order === 'equipment')
+            throw new Error('Missing or foreign action ' + id);
+          const names = new Set(['confirmAction']);
+          if (action.cards.max) names.add('selectCards');
+          if (action.targets.count) names.add('selectTargets');
+          if (action.cards.pay !== 'none') names.add(({give:'giftCards', discard:'payCards', store:'store'})[action.cards.pay]);
+          function collect(body) {
+            for (const op of body) {
+              names.add(op[0]);
+              if (op[0] === 'progress' || op[0] === 'differentSuit') collect(op[2]);
+            }
+          }
+          collect(action.body);
+          if ([...names].some(name => !atomicNames.has(name))) throw new Error('Unknown action operation ' + id);
+          const module = source('engine/atomic/actions.ts');
+          const dispatcher = module.statements.find(n => ts.isFunctionDeclaration(n) &&
+            n.name?.text === 'selectAction' && n.body?.statements.length);
+          if (!dispatcher) throw new Error('Missing action dispatcher');
+          if (!evidence.has(skill.key)) evidence.set(skill.key, []);
+          evidence.get(skill.key).push({id, point:action.timing, operations:[...names].sort(),
+            origin:'content/skill-actions.ts', dispatcher:{...location(root,dispatcher),function:'selectAction'}});
+          continue;
+        }
         const hit = queries.filter(row => row.id === id);
         const row = hit[0];
         if (hit.length !== 1 || row.key !== skill.key || row.versionKey !== hero.versionKey || !atomicNames.has(row.point))

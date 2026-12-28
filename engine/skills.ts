@@ -1,4 +1,4 @@
-import {responseCount} from "./atomic/queries.ts";
+import {selectAction} from "./atomic/actions.ts";
 import {qingceMenu} from "./abilities/guan.ts";
 import {activateShixia} from "./abilities/h2-qian.ts";
 import {offerYangBorrow} from "./abilities/h2-yang-borrow.ts";
@@ -37,7 +37,6 @@ import { creditWound } from "./abilities/endurance.ts";
 import { markDream } from "./abilities/sentence.ts";
 import { gainRage } from "./abilities/rage.ts";
 import { cost } from "./abilities/payment.ts";
-import { canGift } from "./ruleset/permissions.ts";
 import { printed } from "./abilities/filters.ts";
 import { learned } from "./abilities/loadout.ts";
 import { drawCount } from "./ruleset/core.ts";
@@ -215,24 +214,9 @@ export function retaliate(g: Game, actor: Seat, target: Seat) {
   else g.stack.push(damage);
 }
 
-export function guess(g: Game, e: Extract<Effect, { kind: "guess" }>) {
-  const { actor, target, suit } = e;
-  if (!suit) {
-    pick(g, target, "反间 · 猜花色", (["♠", "♥", "♣", "♦"] as const).map(s => ({ label: s, steps: [{ ...e, suit: s }] })));
-    return;
-  }
-  const p = g.players[actor];
-  if (!p.hand.length) return;
-  const card = p.hand[randomIndex(g, p.hand.length)];
-  receive(g,g.players[target],card,detach(g,p,card));
-  emit(g, { type: "reveal", actor: target, card });
-  if (printed(g,g.players[target],card).suit !== suit) {
-    g.stack.push({ kind: "damage", source: actor, target, damage: 1, nature: "normal", spread: false });
-  }
-}
-
 export function selectSkill(g: Game, e: Extract<Effect, { kind: "selectSkill" }>) {
-  const { actor, name, cards, targets } = e;
+  if(selectAction(g,e))return;
+  const {actor,name}=e;
   if(activateSunLiu(g,g.players[actor],name))return;
   if(name==="msgs-3338-classic/sk-3339"){activateChen(g,g.players[actor]);return;}
   if(name==="msgs-3664-classic/sk-3668"){activateHannan(g,g.players[actor]);return;}
@@ -262,54 +246,5 @@ export function selectSkill(g: Game, e: Extract<Effect, { kind: "selectSkill" }>
     pick(g, actor, "激将 · 选择杀的目标", [...choices,decline]);
     return;
   }
-  const options: Option[] = [];
-  const any = name === "制衡" || name === "离间";
-  const min = name === "反间" || name === "苦肉" ? 0 : name === "结姻" ? 2 : 1;
-  const multi = name === "制衡" || name === "仁德";
-  const max = multi ? Infinity : min;
-  const seats = name === "制衡" || name === "苦肉" ? 0 : name === "离间" ? 2 : 1;
-  if (!targets.length && cards.length < max) {
-    for (const card of [...p.hand, ...any ? Object.values(p.equipment) : []]) {
-      if (cards.includes(card) || name==="仁德" && !canGift(g,actor,card)) continue;
-      options.push({ label: face(g, card), card, priority: cards.length >= min ? -1 : 1,
-        steps: [{ ...e, cards: [...cards, card] }] });
-    }
-  }
-  if (cards.length >= min && targets.length < seats) {
-    for (const t of g.players) {
-      if (t.life !== "alive" || targets.includes(t.seat)) continue;
-      if (t === p && name !== "青囊" && name !== "木牛流马") continue;
-      if (name === "木牛流马" && t !== p && (t.equipment.treasure != null || t.disabled?.includes("treasure"))) continue;
-      if ((name === "青囊" || name === "结姻") && t.hp >= t.maxHp) continue;
-      if ((name === "结姻" || name === "离间") && shownGeneral(t)?.gender !== "男") continue;
-      if (name === "离间" && !(targets.length ? canInstigate(g, actor, targets[0], t.seat)
-        : g.players.some(b => canInstigate(g, actor, t.seat, b.seat)))) continue;
-      options.push({ label: t === p ? "自己" : who(g, t.seat), target: t.seat, priority: t === p ? 5 : 2,
-        steps: [{ ...e, targets: [...targets, t.seat] }] });
-    }
-  }
-  if (cards.length >= min && targets.length === seats) {
-    const target = targets[0];
-    const steps: Effect[] = [log(actor, name)];
-    if (name !== "苦肉" && name!=="仁德") steps.push({ kind: "flag", name });
-    if (name === "苦肉") steps.push({ kind: "loseHp", target: actor, amount: 1 }, { kind: "draw", actor, count: 2 });
-    else if (name === "木牛流马") steps.push({ kind: "store", actor, card: cards[0], target });
-    else if (name === "反间") steps.push({ kind: "guess", actor, target });
-    else if (name === "仁德") {
-      steps.push({ kind: "gift", actor, target, cards });
-      const sent=g.turn.flags.includes("仁德·二")?2:g.turn.flags.includes("仁德·一")?1:0;
-      if(rule("cross",sent,cards.length,2))
-        steps.push({kind:"flag",name:"仁德·二"},{ kind: "heal", actor, amount: 1 });
-      else if(!sent)steps.push({kind:"flag",name:"仁德·一"});
-    } else {
-      steps.push(cost(actor,name,cards));
-      if (name === "制衡") steps.push({ kind: "draw", actor, count: cards.length });
-      if (name === "结姻") steps.push({ kind: "heal", actor, amount: 1 });
-      if (name === "青囊" || name === "结姻") steps.push({ kind: "heal", actor: target, amount: 1 });
-      if (name === "离间") steps.push({ kind: "duel", source: target, target: targets[1],
-        needed: responseCount(g.players[target],"duel") });
-    }
-    options.push({ label: "发动" + name, priority: 4, steps });
-  }
-  pick(g, actor, name + (cards.length ? " · 已选 " + cards.length + " 张" : ""), [...options, { label: "取消", priority: -2, steps: [] }]);
+  throw Error("Unregistered active skill "+name);
 }
