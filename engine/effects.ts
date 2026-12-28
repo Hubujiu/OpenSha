@@ -35,6 +35,7 @@ import {resolvePang} from "./abilities/pang-pilot.ts";
 import {simaStep} from "./abilities/sima-pilot.ts";
 import {resolveLoyalty} from "./abilities/loyalty-window.ts";
 import {pilotStep} from "./abilities/pilot-windows.ts";
+import {classicRongStep} from "./abilities/classic-zhangni-wurong.ts";
 import {resolveRong} from "./abilities/rong.ts";
 import {commitGrant} from "./abilities/msgs-4367.ts";
 import { commitFleet } from "./abilities/msgs-4743.ts";
@@ -236,6 +237,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "cai": caiStep(g,e); break;
     case "cao": caoStep(g,e); break;
     case "rong": resolveRong(g,e); break;
+    case "classicRong": classicRongStep(g,e); break;
     case "grantCommit": commitGrant(g,e.actor,e.cards); break;
     case "fleetCommit": commitFleet(g,e); break;
     case "selectSkill": selectSkill(g, e); break;

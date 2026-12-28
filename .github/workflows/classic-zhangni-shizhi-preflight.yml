@@ -21,6 +21,7 @@ jobs:
         with:
           node-version: '24.22.3'
           package-manager-cache: false
+      - run: node tools/classic-zhangni-shizhi-preflight/wurong.mjs
       - run: |
           node tools/classic-zhangni-shizhi-preflight/run.mjs "$RUNNER_TEMP/rows.json"
           node tools/classic-zhangni-shizhi-preflight/typed.mjs "$RUNNER_TEMP/rows.json" "$RUNNER_TEMP/ClassicShizhiActual.lean"

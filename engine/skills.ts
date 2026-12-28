@@ -24,6 +24,8 @@ import {deathKey,pang} from "./abilities/msgs-2200.ts";
 import {qu} from "./abilities/msgs-3602.ts";
 import {offerQu} from "./abilities/sima-pilot.ts";
 import {rongKey} from "./abilities/rong-binding.ts";
+import {classicRongMenu} from "./abilities/classic-zhangni-wurong.ts";
+import {classicWurongKey} from "./abilities/classic-zhangni-shizhi.ts";
 import {rongMenu} from "./abilities/rong.ts";
 import {grantKey} from "./abilities/atlas-binding.ts";
 import {grantMenu} from "./abilities/msgs-4367.ts";
@@ -247,6 +249,7 @@ export function selectSkill(g: Game, e: Extract<Effect, { kind: "selectSkill" }>
   if(name===qu.key)return offerQu(g,actor);
   if(name===feint.key)return feintMenu(g,actor);
   if(name===rongKey)return rongMenu(g,actor);
+  if(name===classicWurongKey)return classicRongMenu(g,actor);
   if(name===grantKey)return grantMenu(g,e);
   if(p.general?.versionKey && fleetMenu(g,e))return;
   if (name === "激将") {

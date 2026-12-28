@@ -295,6 +295,7 @@ export type Effect =
   | import("./abilities/cai-pilot.ts").CaiStep
   | import("./abilities/cao-pilot.ts").CaoStep
   | import("./abilities/rong.ts").RongChoice
+  | import("./abilities/classic-zhangni-wurong.ts").ClassicRongStep
   | { kind:"grantCommit"; actor:Seat; cards:number[] }
   | { kind: "fleetCommit"; actor:Seat; name:string; targets:Seat[] }
   | { kind: "selectSkill"; name: string; actor: Seat; cards: CardId[]; targets: Seat[] }

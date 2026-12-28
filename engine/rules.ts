@@ -30,6 +30,8 @@ import {deathKey,pang} from "./abilities/msgs-2200.ts";
 import {medicines,qu,sima} from "./abilities/msgs-3602.ts";
 import {rongKey,zhangNi} from "./abilities/rong-binding.ts";
 import {classicShizhiActive} from "./abilities/classic-zhangni-shizhi.ts";
+import {classicRongReady} from "./abilities/classic-zhangni-wurong.ts";
+import {classicWurongKey} from "./abilities/classic-zhangni-shizhi.ts";
 import {rongReady} from "./abilities/rong.ts";
 import {shizhi} from "./abilities/h2/wurong.ts";
 import { grantKey } from "./abilities/atlas-binding.ts";
@@ -426,6 +428,7 @@ function activeSkills(g: Game, p: Player) {
   if(p.general?.versionKey===sima && medicines(g,p).length)out.push(qu.key);
   if(p.general?.versionKey===cao && feintTargets(g,p).length)out.push(feint.key);
   if(rongReady(g,p))out.push(rongKey);
+  if(classicRongReady(g,p))out.push(classicWurongKey);
   if(grantReady(g,p))out.push(grantKey);
   if (p.general?.versionKey)out.push(...fleetActions(g,p));
   if (ready("苦肉")) out.push("苦肉");

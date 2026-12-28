@@ -19,7 +19,7 @@ import {wuBan,jinRules} from "./abilities/h109-binding.ts";
 import {ma,maRule,huang} from "./abilities/h207-binding.ts";
 import {pang,riding} from "./abilities/msgs-2200.ts";
 import { pilotRoster } from "./generated.ts";
-import {classicZhangHero,classicShizhiRow,classicShizhiScope} from "./abilities/classic-zhangni-shizhi.ts";
+import {classicZhangHero,classicShizhiRow,classicShizhiScope,classicWurongRow,classicWurongScope} from "./abilities/classic-zhangni-shizhi.ts";
 import {third} from "./abilities/h3-third.ts";
 import { definePack,loadPack } from "./ruleset/pack.ts";
 import { planFor } from "./contest/types.ts";
@@ -129,8 +129,8 @@ export function checkScenario(s: Scenario) {
   for(const h of s.identity?.generals??[]){
     if(h.versionKey==="msgs-13676-classic" && (s.seats.length!==5 || s.rulePack!==undefined || h.name!=="谋夏侯惇" || !("revision" in h) || h.revision!==39231 || s.id!=="identity-pilot-1-5-"+h.versionKey || s.identity?.generals.some(t=>t.versionKey && t.versionKey!==h.versionKey)))throw Error("Invalid Qingjian-only identity pilot");
     const classic=h.versionKey===classicZhangHero.versionKey;
-    if(classic&&(s.id!==classicShizhiScope||s.seats.length!==5||s.rulePack!==undefined||h.name!==classicZhangHero.name||!("revision" in h)||h.revision!==classicZhangHero.revision||s.identity?.generals.some(t=>t.versionKey&&t.versionKey!==h.versionKey)))throw Error("Invalid classic Shizhi-only preflight");
-    const pilot=pilotRoster.find(row=>row.name===(h.versionKey??h.name))??(classic?classicShizhiRow:undefined);
+    if(classic&&(![classicShizhiScope,classicWurongScope].includes(s.id)||s.seats.length!==5||s.rulePack!==undefined||h.name!==classicZhangHero.name||!("revision" in h)||h.revision!==classicZhangHero.revision||s.identity?.generals.some(t=>t.versionKey&&t.versionKey!==h.versionKey)))throw Error("Invalid classic Shizhi-only preflight");
+    const pilot=pilotRoster.find(row=>row.name===(h.versionKey??h.name))??(classic?(s.id===classicWurongScope?classicWurongRow:classicShizhiRow):undefined);
     if(h.versionKey==="msgs-3101-classic" && (s.seats.length!==5 || s.rulePack!==undefined || h.name!=="蒯越蒯良" || !("revision" in h) || h.revision!==35827 || s.id!=="identity-pilot-1-5-"+h.versionKey))throw Error("Invalid Kuai identity");
     const h4=[...h4Heroes,mouCao,renHero,zhenHero,chunHero,haoHero,xiaHero,guoH4a,caoH4a,manH4a,caoXiuHero,louHero,hanHero,sunLiuHero,chenHero,yangHero].find(row=>row.versionKey===h.versionKey);
     if(h4 && (s.seats.length!==5 || s.rulePack!==undefined || h.name!==h4.name || !("revision" in h) || h.revision!==h4.revision || s.id!=="identity-pilot-1-5-"+h4.versionKey))throw Error("Invalid H4 identity pilot");

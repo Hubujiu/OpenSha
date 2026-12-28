@@ -18,6 +18,7 @@ import { statQuery, listens, activeEvent, activeName, canInvoke } from "./rulese
 import { statusMatches } from "./status.ts";
 import { actionCode, lifeCode, promptCode, results, roleCode } from "./codes.ts";
 import { catalog, phases, pilotRoster, roster } from "./generated.ts";
+import {classicRongView} from "./abilities/classic-zhangni-wurong.ts";
 import {classicShizhiRow} from "./abilities/classic-zhangni-shizhi.ts";
 import type { Action, Game } from "./model.ts";
 import { rule } from "./vm.ts";
@@ -88,6 +89,7 @@ export function project(g: Game) {
   const sunLiuGui=first?.kind==="sunLiu"&&first.stage==="gui";
   const returns=first?.kind==="guo" && first.stage==="return" && q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.card!):[];
   return {
+    ...(classicRongView(g)?{classicWurong:classicRongView(g)}:{}),
     qing:qingView(g),
     pilot:{
       mouReady:g.players.some(p=>p.general?.versionKey==="msgs-4647-classic"&&p.mouMarks!==undefined),

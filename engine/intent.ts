@@ -6,7 +6,7 @@ import {cao,feint,closeTo} from "./abilities/cao-binding.ts";
 import {deathKey,pang} from "./abilities/msgs-2200.ts";
 import {qu,sima} from "./abilities/msgs-3602.ts";
 import {rongKey,zhangNi} from "./abilities/rong-binding.ts";
-import {classicZhangHero} from "./abilities/classic-zhangni-shizhi.ts";
+import {classicZhangHero,classicWurongKey} from "./abilities/classic-zhangni-shizhi.ts";
 import { aliasOf,permission,hasPolicy,decide,inRange,rangeModified } from "./ruleset/permissions.ts";
 import { afterPayment, statQuery, activeName, canInvoke, distanceQuery } from "./ruleset/core.ts";
 import type { View } from "./ruleset/language.ts";
@@ -194,6 +194,7 @@ function activate(s: Frame, p: Person, name: string) {
   }
   if(name===bique)return has(p,name) && p.general===guo && s.actor===s.owner && s.people.some(t=>t!==p && t.life===0);
   if(name===feint.key)return p.general===cao && s.actor===s.owner && s.people.some(t=>t!==p && t.life===0 && t.hand.length);
+  if(name===classicWurongKey)return s.classicWurong?.enabled===true&&p.general===classicZhangHero.versionKey&&s.actor===s.owner&&s.phase===3&&p.hand.length>0&&s.people.some((t,i)=>i!==s.owner&&t.life===0&&t.hand.length>0);
   if(name===rongKey)return p.general===zhangNi && s.actor===s.owner && s.people.some(t=>t!==p && t.life===0);
   if(name===grantKey){
     if(p.general!==peiXiu.versionKey || s.actor!==s.owner)return false;
