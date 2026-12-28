@@ -16,13 +16,13 @@ node --test tools/ability-inventory/index.test.mjs
 
 | 项目 | 数量 |
 | --- | ---: |
-| 运行时/内容源文件 | 257 |
+| 运行时/内容源文件 | 259 |
 | Effect kind | 148 |
 | Effect 结构形态（按 kind 分组后） | 315 |
-| 统一原子目录 | 225 |
+| 统一原子目录 | 238 |
 | 产品武将版本 | 79 |
 | 产品初始技能槽位 | 133 |
-| 已声明 DSL / 混合 / 原生技能 | 120 / 0 / 13 |
+| 已声明 DSL / 混合 / 原生技能 | 123 / 0 / 10 |
 | 训练武将 / 其中 probes | 93 / 60 |
 | probes 精确绑定键 | 126 |
 | 训练初始技能槽位 | 178 |
@@ -30,11 +30,11 @@ node --test tools/ability-inventory/index.test.mjs
 | 原生查询中的未分类候选值（不计为技能） | 21 |
 | 已知运行时技能键合计 | 278 |
 | 具备实际调度分支和类型化生产位置的 Effect | 148 |
-| 含已安装规则 / 返回值查询 / 已定位回调的技能键 | 125 / 43 / 4 |
+| 含已安装规则 / 返回值查询 / 已定位回调的技能键 | 128 / 43 / 4 |
 | 未定位类型化分派引用的 Effect | 0 |
 | 没有静态可达 Effect 构造的技能键 | 45 |
-| 含原生宿主调用证据的技能键 | 151 |
-| 含状态/容器修改候选的技能键 | 150 |
+| 含原生宿主调用证据的技能键 | 148 |
+| 含状态/容器修改候选的技能键 | 147 |
 | 有未解析映射事项 / 未定位可执行入口 | 0 / 0 |
 
 技能槽位、精确绑定键、同名技能和武将版本是不同计数单位，不能相加。训练内容不是产品选将池。原生 has(p, e.name) 一类查询参数的联合类型可能同时含“发动”“补牌”等内部步骤名；这些值列为未分类候选，不冒充新增技能。
@@ -43,6 +43,19 @@ node --test tools/ability-inventory/index.test.mjs
 
 | 能力 | DSL 操作 | 直接降级到 Effect | 边界 |
 | --- | --- | --- | --- |
+| history.openMeter | openMeter | 由解释器控制或纯查询实现 | The initial value is chosen once from the entire closed interval. |
+| history.issueTicket | issueTicket | 由解释器控制或纯查询实现 | Reserve only materials still resolving at the indexed health debit. |
+| history.consumeTicket | consumeTicket | 由解释器控制或纯查询实现 | Close the exact victim and ticket pair once, preserving other entries. |
+| zones.recoverMaterial | recoverMaterial | 由解释器控制或纯查询实现 | Take all and only the surviving physical materials in their original order. |
+| choice.drawInterval | drawInterval | 由解释器控制或纯查询实现 | A zero draw is available only for an empty meter with recoverable materials. |
+| history.debitMeter | debitMeter | 由解释器控制或纯查询实现 | A voluntary debit can never overdraw the active meter. |
+| cost.priceSuits | priceSuits | 由解释器控制或纯查询实现 | Choose a set of present printed suits and pay every matching hand card. |
+| choice.inspectSuit | inspectSuit | 由解释器控制或纯查询实现 | Reveal the target hand to the requester alone and discard one entire suit. |
+| query.comparePaid | comparePaid | 由解释器控制或纯查询实现 | Deal the configured amount exactly when the target paid fewer cards. |
+| history.creditMeter | creditMeter | 由解释器控制或纯查询实现 | Offer the configured gain only if it fits the active meter. |
+| target.factionDelegate | factionDelegate | 由解释器控制或纯查询实现 | Offer only another living seat of the selected faction. |
+| damage.redirectHit | redirectHit | 由解释器控制或纯查询实现 | Replace only the target, preserving the amount and original source. |
+| history.roundLock | roundLock | 由解释器控制或纯查询实现 | Lock another delegation this round only after a transfer was accepted. |
 | choice.phaseSubset | phaseSubset | 由解释器控制或纯查询实现 | Offer a nonempty ordered subset with a reachable first target and a feasible second target. |
 | turn.skipUnion | skipUnion | 由解释器控制或纯查询实现 | Skip the union of all selected phase costs, never charging a phase twice. |
 | status.overlapCost | overlapCost | 由解释器控制或纯查询实现 | Apply one turn-over cost for any overlap when that policy is selected. |
@@ -375,9 +388,9 @@ node --test tools/ability-inventory/index.test.mjs
 | 周仓 (msgs-2938-classic) | msgs-2938-classic/sk-2971 | dsl | 1 / 0 / 0 |
 | 谋夏侯惇 (msgs-13676-classic) | msgs-13676-classic/sk-13702 | legacy/native | 0 / 1 / 0 |
 | 谋夏侯惇 (msgs-13676-classic) | msgs-13676-classic/sk-13704 | legacy/native | 0 / 4 / 0 |
-| 谋曹操 (msgs-4647-classic) | msgs-4647-classic/sk-4644 | legacy/native | 3 / 14 / 12 |
-| 谋曹操 (msgs-4647-classic) | msgs-4647-classic/sk-4645 | legacy/native | 4 / 14 / 13 |
-| 谋曹操 (msgs-4647-classic) | msgs-4647-classic/sk-4646 | legacy/native | 2 / 2 / 3 |
+| 谋曹操 (msgs-4647-classic) | msgs-4647-classic/sk-4644 | dsl | 2 / 0 / 0 |
+| 谋曹操 (msgs-4647-classic) | msgs-4647-classic/sk-4645 | dsl | 4 / 0 / 0 |
+| 谋曹操 (msgs-4647-classic) | msgs-4647-classic/sk-4646 | dsl | 1 / 0 / 0 |
 | 曹仁 (msgs-1990-classic) | msgs-1990-classic/sk-1991 | dsl | 4 / 0 / 0 |
 | 谋甄姬 (msgs-12405-classic) | msgs-12405-classic/sk-12406 | dsl | 1 / 0 / 0 |
 | 谋甄姬 (msgs-12405-classic) | msgs-12405-classic/sk-12407 | dsl | 0 / 0 / 0 |
@@ -391,7 +404,7 @@ node --test tools/ability-inventory/index.test.mjs
 | 满宠 (msgs-3300-classic) | msgs-3300-classic/sk-3302 | dsl | 2 / 0 / 0 |
 | 曹休 (msgs-3170-classic) | msgs-3170-classic/sk-3173 | dsl | 1 / 0 / 0 |
 | 曹休 (msgs-3170-classic) | msgs-3170-classic/sk-3174 | dsl | 3 / 0 / 0 |
-| 势娄圭 (msgs-14393-classic) | msgs-14393-classic/sk-14394 | legacy/native | 0 / 50 / 5 |
+| 势娄圭 (msgs-14393-classic) | msgs-14393-classic/sk-14394 | legacy/native | 0 / 52 / 5 |
 | 势娄圭 (msgs-14393-classic) | msgs-14393-classic/sk-14395 | legacy/native | 1 / 15 / 10 |
 | 韩浩史涣 (msgs-2731-classic) | msgs-2731-classic/sk-2746 | legacy/native | 0 / 14 / 2 |
 | 韩浩史涣 (msgs-2731-classic) | msgs-2731-classic/sk-2747 | legacy/native | 2 / 14 / 4 |
@@ -447,6 +460,7 @@ node --test tools/ability-inventory/index.test.mjs
 | charge | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L136 |
 | chen | engine/abilities/h4b-chen.ts | 2 | 1 | engine/effects.ts#L214 |
 | chooseAllocation | engine/atomic/transfers.ts | 2 | 2 | engine/effects.ts#L218 |
+| claim | engine/atomic/claims.ts | 1 | 3 | engine/effects.ts#L127 |
 | clearDelay | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L136 |
 | closeDrink | engine/model.ts | 1 | 1 | engine/effects.ts#L145 |
 | closeOrders | engine/model.ts | 1 | 2 | engine/effects.ts#L121 |
@@ -514,7 +528,6 @@ node --test tools/ability-inventory/index.test.mjs
 | matching | engine/abilities/deposits.ts | 1 | 1 | engine/effects.ts#L93 |
 | miss | engine/model.ts | 2 | 2 | engine/effects.ts#L258 |
 | mission | engine/contest/types.ts | 1 | 2 | engine/effects.ts#L136 |
-| mouCao | engine/abilities/h4b-mou-cao.ts | 14 | 3 | engine/effects.ts#L127 |
 | next | engine/model.ts | 1 | 2 | engine/game.ts#L292 |
 | offer | engine/atomic/offers.ts | 1 | 5 | engine/effects.ts#L222 |
 | payment | engine/abilities/payment.ts | 1 | 2 | engine/effects.ts#L132 |

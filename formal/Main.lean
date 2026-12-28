@@ -210,6 +210,8 @@ def validate (t : Transcript) (complete : Bool) : Except String Frame := do
   let result := Kernel.audited t.initial t.moves complete
   if let some last := result then
     unless SelectionSet.check t.initial t.moves do throw "invalid ordered selection, rank history or repayment"
+    unless DamageLedger.check t.initial t.moves do throw "invalid applied damage ledger"
+    unless Claim.check t.initial t.moves do throw "invalid damage claim or suit payment"
     unless PhaseCost.check t.initial t.moves do throw "invalid phase costs or settlement"
     unless Collection.check t.initial t.moves do throw "invalid collection or discount ledger"
     unless Sequence.check t.initial t.moves do throw "invalid sequence ledger or declaration"
@@ -237,7 +239,8 @@ def validate (t : Transcript) (complete : Bool) : Except String Frame := do
     corresponding transition itself to reject every in-range substitution. -/
 def ballotAudit (t : Transcript) (mode : String) : Except String Nat := do
   let stages := if mode == "strikes" then Strike.stages else ["show","duel","answer","muster","raidPay","raidAim"]
-  let accept := fun s e => if mode == "phases" then PhaseCost.step s e
+  let accept := fun s e => if mode == "claims" then Claim.step s e
+    else if mode == "phases" then PhaseCost.step s e
     else if mode == "collections" then Collection.step s e
     else if mode == "sequences" then Sequence.step s e
     else if mode == "decisions" then Decision.step s e
@@ -246,7 +249,8 @@ def ballotAudit (t : Transcript) (mode : String) : Except String Nat := do
   let mut s := t.initial
   let mut n := 0
   for e in t.moves do
-    if (if mode == "phases" then PhaseCost.menu s
+    if (if mode == "claims" then (Claim.menu s).isSome
+        else if mode == "phases" then PhaseCost.menu s
         else if mode == "collections" then (Collection.menu s).isSome
         else if mode == "sequences" then (Sequence.menu s).isSome
         else if mode == "decisions" then s.pilot.decision?.isSome else stages.contains s.pilot.tag) then
@@ -288,7 +292,7 @@ def validateFile (path : System.FilePath) (complete : Bool) (mode := "") : IO Un
   let unit := if steps = 1 then "move" else "moves"
   IO.println s!"Lean accepted {games} {label}, {steps} submitted {unit}."
   if mode != "" then
-    let family := if mode == "strikes" then "strike" else if mode == "decisions" then "decision" else if mode == "sequences" then "sequence" else if mode == "collections" then "collection" else if mode == "phases" then "phase" else mode
+    let family := if mode == "strikes" then "strike" else if mode == "decisions" then "decision" else if mode == "sequences" then "sequence" else if mode == "collections" then "collection" else if mode == "phases" then "phase" else if mode == "claims" then "claim" else mode
     IO.println s!"Lean rejected {rejected} other {family} choices."
 
 def jsonFile (path : System.FilePath) : IO Json := do
@@ -349,6 +353,7 @@ def main (args : List String) : IO UInt32 := do
     | ["verify",path] => validateFile path true
     | ["prefix",path] => validateFile path false
     | ["staged",path] => validateFile path true "staged"
+    | ["claims",path] => validateFile path true "claims"
     | ["phases",path] => validateFile path true "phases"
     | ["collections",path] => validateFile path true "collections"
     | ["sequences",path] => validateFile path true "sequences"
@@ -372,7 +377,7 @@ def main (args : List String) : IO UInt32 := do
       let r : Ruleset.Request ← IO.ofExcept (fromJson? (← jsonFile path))
       let result ← IO.ofExcept (Ruleset.inspectRequest r)
       IO.println (toJson result).compress
-    | _ => throw (IO.userError "usage: rules (generate|samples|verify|prefix|staged|strikes|decisions|sequences|collections|phases|contest|contest-prefix|laboratory|selections|subscriptions|check-pack|run-pack|audit-pack) FILE")
+    | _ => throw (IO.userError "usage: rules (generate|samples|verify|prefix|staged|strikes|decisions|sequences|collections|phases|claims|contest|contest-prefix|laboratory|selections|subscriptions|check-pack|run-pack|audit-pack) FILE")
     return 0
   catch err =>
     IO.eprintln s!"OpenSha: {err}"

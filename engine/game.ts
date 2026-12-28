@@ -18,7 +18,7 @@ import {startStrikes} from "./atomic/strikes.ts";
 import {linkAtOpening} from "./atomic/reactions.ts";
 import {offerIntervention} from "./atomic/sequences.ts";
 import {visitPhase} from "./phase-hooks.ts";
-import {mouCaoPlay} from "./abilities/h4b-mou-cao.ts";
+import {offerComparison} from "./atomic/claims.ts";
 import {dingKey} from "./abilities/msgs-3338.ts";
 import {openVisit} from "./atomic/collections.ts";
 import {stagedPhase} from "./atomic/staged.ts";
@@ -238,7 +238,7 @@ function phaseBody(g: Game, phase: Phase) {
       break;
     }
     case "play":
-      if(mouCaoPlay(g,p))break;
+      if(offerComparison(g,p))break;
       if(p.general?.versionKey)stagedPhase(g,p,"play");
       if(!g.prompt)resume(g);
       break;
@@ -342,7 +342,8 @@ export function createGame(scenario: Scenario, seed: number): Game {
 function fork(g: Game): Game {
   const next:Game = {
     ...g, ruleMarks:[...g.ruleMarks], journal:[], revision: g.revision + 1, prompt: null, changes:g.players.map(()=>[]), edits:g.players.map(()=>[]), modes:[], bonuses:0, transfers:[], ticks:[], deaths:[], initialOrder:[],
-    ...(g.mouCreated?{mouCreated:[]}:{}),...(g.mouConsumed?{mouConsumed:[]}:{}),
+    ...(g.issuedTickets?{issuedTickets:[]}:{}),...(g.usedTickets?{usedTickets:[]}:{}),
+    ...(g.claimReceipt?{claimReceipt:undefined}:{}),
     ...(g.haoReceipts?{haoReceipts:[]}:{}),
     ...(g.chenJournal?{chenJournal:[]}:{}),
     ...(g.awakeningProof?{awakeningProof:undefined}:{}),

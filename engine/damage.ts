@@ -1,3 +1,4 @@
+import {issueTicket} from "./atomic/claims.ts";
 import {countDealt} from "./atomic/phase-costs.ts";
 import {queuePoints} from "./atomic/fields.ts";
 import {recordDamage} from "./atomic/records.ts";
@@ -125,15 +126,11 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
   }
   if (!amount) return;
   updateVitals(g,p,"damage",amount);
-  let mouTicket:number|undefined;
+  let injuryTicket:number|undefined;
   if(g.scenario.identity){
     const index=applied(g,e,amount);
     countDealt(g,e.source,amount);
-    if(p.general?.versionKey==="msgs-4647-classic"){
-      mouTicket=g.revision*1024+index;
-      const ticket={id:mouTicket,amount,source:e.source,index,cards:(e.materials??(e.card==null?[]:[e.card])).filter(id=>g.resolving.includes(id))};
-      g.mouTickets=[...g.mouTickets??[],ticket];(g.mouCreated??=[]).push(ticket);
-    }
+    injuryTicket=issueTicket(g,e,index,amount);
   }
   if(g.expansion && e.card!=null && g.expansion.card===e.card && !g.expansion.settled)g.expansion.hit+=amount;
   if(g.scenario.training)(g.hits??=[]).push({source:e.source,target:p.seat,amount});
@@ -155,7 +152,7 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
     g.stack.push({kind:"counsel",actor:e.source,name:"赏功",target:p.seat});
   queuePoints(g,p,amount);
   onSlashDamage(g,e,amount);
-  g.stack.push({ kind: "afterDamage", actor: p.seat, source: e.source, amount, card: e.card, materials: e.materials,...(hitSeq===undefined?{}:{hitSeq}),...(mouTicket===undefined?{}:{mouTicket}) });
+  g.stack.push({ kind: "afterDamage", actor: p.seat, source: e.source, amount, card: e.card, materials: e.materials,...(hitSeq===undefined?{}:{hitSeq}),...(injuryTicket===undefined?{}:{injuryTicket}) });
   if(g.contest) contestDamage(g,p,e.source,amount);
   if(g.scenario.training){damageTraits(g,e,amount);wounded(g,e,amount)}
   trace(g, { point: "扣减体力后", actor: p.seat, target: e.source, card: e.card, amount, nature: e.nature });

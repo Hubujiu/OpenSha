@@ -1,3 +1,4 @@
+import OpenSha.ClaimReplay
 import OpenSha.PhaseCostReplay
 import OpenSha.CollectionReplay
 import OpenSha.SequenceReplay

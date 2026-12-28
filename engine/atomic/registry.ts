@@ -11,6 +11,8 @@ export type EventCapability = "recordChoice"|"sampleOwned"|"useEquipment"|"shiel
   "ifHandBelow"|"turnOver"|"giveUpTo"|"choose"|"claim"|"take"|"arrangeTop"|"judge"|"turnBonus"|
   "distribute"|"nextPoint"|"again"|"resolveStrike"|"resumeUse";
 
+export type ClaimCapability="openMeter"|"issueTicket"|"consumeTicket"|"recoverMaterial"|"drawInterval"|"debitMeter"|"priceSuits"|"inspectSuit"|"comparePaid"|"creditMeter"|"factionDelegate"|"redirectHit"|"roundLock";
+
 export type PhaseCapability="phaseSubset"|"skipUnion"|"overlapCost"|"nextOpponent"|"orderedAttack"|"turnDamage"|"healthThreshold"|"restoreStatus";
 
 export type CollectionCapability="visitSeats"|"revealOne"|"routeBySuit"|"exemptHeld"|"countExits"|"discountPrice"|"absentFamily"|"distanceScope"|"offerAttack";
@@ -48,7 +50,7 @@ export type HistoryCapability = "countUse"|"onCount"|"atClose"|"denyResponse"|"a
 
 export type Capability = Readonly<{
   id:string;
-  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability|TransferCapability|SetCapability|OfferCapability|FieldCapability|GiftCapability|ReactionCapability|ReserveCapability|ProgressCapability|StagedCapability|StrikeCapability|DecisionCapability|SequenceCapability|CollectionCapability|PhaseCapability;
+  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability|TransferCapability|SetCapability|OfferCapability|FieldCapability|GiftCapability|ReactionCapability|ReserveCapability|ProgressCapability|StagedCapability|StrikeCapability|DecisionCapability|SequenceCapability|CollectionCapability|PhaseCapability|ClaimCapability;
   reads:readonly string[];
   writes:readonly string[];
   suspends:boolean;
@@ -57,6 +59,32 @@ export type Capability = Readonly<{
 }>;
 
 const definitions:Capability[]=[
+  {id:"history.openMeter",operation:"openMeter",reads:["owner","initial","cap"],writes:["balance"],suspends:true,
+    contracts:["OpenSha.Claim.opening_bound","OpenSha.Claim.opening_complete"],boundary:"The initial value is chosen once from the entire closed interval."},
+  {id:"history.issueTicket",operation:"issueTicket",reads:["owner","index","revision","damage","materials"],writes:["pending"],suspends:false,
+    contracts:["OpenSha.Claim.issue_scope","OpenSha.Claim.issue_unique"],boundary:"Reserve only materials still resolving at the indexed health debit."},
+  {id:"history.consumeTicket",operation:"consumeTicket",reads:["owner","id","pending","action"],writes:["pending","consumed"],suspends:false,
+    contracts:["OpenSha.Claim.spent_once","OpenSha.Claim.keep_peer"],boundary:"Close the exact victim and ticket pair once, preserving other entries."},
+  {id:"zones.recoverMaterial",operation:"recoverMaterial",reads:["issued","resolving"],writes:["cards","hand"],suspends:false,
+    contracts:["OpenSha.Claim.recover_member","OpenSha.Claim.recover_order"],boundary:"Take all and only the surviving physical materials in their original order."},
+  {id:"choice.drawInterval",operation:"drawInterval",reads:["meter","available"],writes:["draw"],suspends:true,
+    contracts:["OpenSha.Claim.interval_bound","OpenSha.Claim.interval_nonempty"],boundary:"A zero draw is available only for an empty meter with recoverable materials."},
+  {id:"history.debitMeter",operation:"debitMeter",reads:["balance","cost"],writes:["balance"],suspends:true,
+    contracts:["OpenSha.Claim.debit_safe"],boundary:"A voluntary debit can never overdraw the active meter."},
+  {id:"cost.priceSuits",operation:"priceSuits",reads:["meter","price","hand"],writes:["groups","payment"],suspends:true,
+    contracts:["OpenSha.Claim.payment_size","OpenSha.Claim.payment_member"],boundary:"Choose a set of present printed suits and pay every matching hand card."},
+  {id:"choice.inspectSuit",operation:"inspectSuit",reads:["owner","target","hand"],writes:["private","groups","discard"],suspends:true,
+    contracts:["OpenSha.Claim.inspect_member","OpenSha.Claim.inspect_all"],boundary:"Reveal the target hand to the requester alone and discard one entire suit."},
+  {id:"query.comparePaid",operation:"comparePaid",reads:["paid","removed","amount"],writes:["damage"],suspends:false,
+    contracts:["OpenSha.Claim.comparison_iff"],boundary:"Deal the configured amount exactly when the target paid fewer cards."},
+  {id:"history.creditMeter",operation:"creditMeter",reads:["balance","gain","cap"],writes:["balance"],suspends:true,
+    contracts:["OpenSha.Claim.credit_bound"],boundary:"Offer the configured gain only if it fits the active meter."},
+  {id:"target.factionDelegate",operation:"factionDelegate",reads:["active","owner","faction","living"],writes:["delegates"],suspends:true,
+    contracts:["OpenSha.Claim.delegate_live","OpenSha.Claim.delegate_others"],boundary:"Offer only another living seat of the selected faction."},
+  {id:"damage.redirectHit",operation:"redirectHit",reads:["hit","delegate"],writes:["target","source","damage"],suspends:false,
+    contracts:["OpenSha.Claim.redirect_preserves"],boundary:"Replace only the target, preserving the amount and original source."},
+  {id:"history.roundLock",operation:"roundLock",reads:["round","last","accepted"],writes:["last"],suspends:false,
+    contracts:["OpenSha.Claim.once_round","OpenSha.Claim.decline_round"],boundary:"Lock another delegation this round only after a transfer was accepted."},
   {id:"choice.phaseSubset",operation:"phaseSubset",reads:["prices","available","overlap","targets"],writes:["subsets"],suspends:true,
     contracts:["OpenSha.PhaseCost.subset_bound","OpenSha.PhaseCost.subset_live"],boundary:"Offer a nonempty ordered subset with a reachable first target and a feasible second target."},
   {id:"turn.skipUnion",operation:"skipUnion",reads:["subset","skipped"],writes:["skipped"],suspends:false,

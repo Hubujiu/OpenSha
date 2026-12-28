@@ -201,6 +201,15 @@ const previousTrace=structuredClone(trace),stock=legacyStockMigration.source;
 for(const frame of [previousTrace.initial,...previousTrace.moves.map(x=>x.next)]){
   assert.deepEqual(frame.book,[...stock.rules,...legacyStockMigration.addedRules],"#60 unexpected stock-rule delta");
   frame.book=frame.book.slice(0,stock.rules.length);
+  // The settlement and ticket ledgers share one list of actual damage.
+  assert.equal(frame.pilot.claimLedger,undefined);
+  assert.equal(frame.pilot.applied,undefined);
+  assert(!frame.people.some(p=>p.general==="msgs-4647-classic"));
+  for(const [key,value] of Object.entries({mouReady:false,mouMarks:0,mouGuardRound:0,mouTickets:[],
+    mouCreated:[],mouConsumed:[],mouDamage:[],mouCards:[],mouTicket:0,mouPaid:[],mouTarget:0,mouHit:null,mouMenus:[]})){
+    assert(!(key in frame.pilot));
+    frame.pilot[key]=value;
+  }
   // No phase prices or settlement monitor in this saved lineup.
   assert.equal(frame.pilot.phaseAccount,undefined);
   assert(!frame.people.some(p=>p.general==="msgs-14396-classic"));

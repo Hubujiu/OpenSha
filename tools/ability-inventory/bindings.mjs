@@ -25,6 +25,7 @@ export function installedBindings(program, root, skills, atomicNames) {
   const catalog = value('content/hero-catalog.ts', 'heroCatalog');
   const queries = value('content/skill-queries.ts', 'skillQueries');
   const actions = value('content/skill-actions.ts', 'skillActions');
+  const claimPrograms = value('content/skill-claims.ts', 'skillClaims');
   const phasePrograms = value('content/skill-phase-costs.ts', 'skillPhaseCosts');
   const collections = value('content/skill-collections.ts', 'skillCollections');
   const sequences = value('content/skill-sequences.ts', 'skillSequences');
@@ -60,6 +61,34 @@ export function installedBindings(program, root, skills, atomicNames) {
     const custom = profile.identity.rulePack ? JSON.parse(profile.identity.rulePack).rules : [];
     for (const skill of hero.skills) for (const [index, id] of skill.dslRuleIds.entries()) {
       if ((skill.dslRuleSchemas?.[index] ?? skill.dslSchema) === 3) {
+        const claim = claimPrograms.find(a => a.id === id);
+        if (claim) {
+          const {key,versionKey,at} = claim;
+          if (key !== skill.key || versionKey !== hero.versionKey) throw new Error('Foreign claim program ' + id);
+          const names = ['ask','announce'];
+          const handlers = ['runClaim'];
+          if (claim.claimKind === 'reclaim') {
+            names.push('openMeter','issueTicket','consumeTicket','recoverMaterial','drawInterval','draw','debitMeter');
+            handlers.unshift('openMeters','issueTicket','queueReclaim','claimMaterials','consumeTicket');
+          } else if (claim.claimKind === 'contrast') {
+            names.push('priceSuits','payCards','selectTargets','inspectSuit','comparePaid','damage','creditMeter');
+            handlers.unshift('offerComparison','compareSuits','discardGroup');
+          } else if (claim.claimKind === 'redirect') {
+            names.push('selectTargets','factionDelegate','redirectHit','roundLock');
+            handlers.unshift('offerDelegate','delegateHit');
+          } else throw new Error('Unsupported claim ' + id);
+          if (names.some(n => !atomicNames.has(n))) throw new Error('Unknown claim operation ' + id);
+          const module = source('engine/atomic/claims.ts');
+          const dispatchers = handlers.map(name => {
+            const fn = module.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === name && n.body?.statements.length);
+            if (!fn) throw new Error('Missing claim handler ' + name);
+            return {...location(root,fn),function:name};
+          });
+          if (!evidence.has(key)) evidence.set(key, []);
+          evidence.get(key).push({id,point:at,operations:[...new Set(names)].sort(),origin:'content/skill-claims.ts',
+            dispatcher:dispatchers[0],continuations:dispatchers.slice(1)});
+          continue;
+        }
         const phase = phasePrograms.find(a => a.id === id);
         if (phase) {
           const {key,versionKey,at} = phase;

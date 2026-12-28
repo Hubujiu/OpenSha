@@ -17,7 +17,7 @@ import {stepLou} from "./abilities/lou-runtime.ts";
 import {runTransfer,targetedGifts} from "./atomic/transfers.ts";
 import {xiaStep} from "./abilities/xia-closing-pilot.ts";
 import {runReserve,offerPrevention} from "./atomic/reserves.ts";
-import {mouCaoStep,mouCaoBefore} from "./abilities/h4b-mou-cao.ts";
+import {offerDelegate,runClaim} from "./atomic/claims.ts";
 import {runCollection} from "./atomic/collections.ts";
 import {runPhaseCost} from "./atomic/phase-costs.ts";
 import {runProgress} from "./atomic/progress.ts";
@@ -124,7 +124,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "control": control(g,e);break;
     case "invasionEnd": closeRaid(g,e);break;
     case "economy": economy(g,e);break;
-    case "mouCao":mouCaoStep(g,e);break;
+    case "claim":runClaim(g,e);break;
     case "collection":runCollection(g,e);break;
     case "handOrder":settleOrder(g,e);break;
     case "phaseCost":runPhaseCost(g,e);break;
@@ -193,7 +193,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
       // Each decision resumes at the next interceptor, including after a
       // redirection. Other owners retain their own right to respond.
       if(!e.accepted && e.after!=="replace"){
-        if(!e.after && mouCaoBefore(g,e.hit))break;
+        if(!e.after && offerDelegate(g,e.hit))break;
         if((!e.after||e.after==="redirect") && offerImpact(g,e.hit,"enhance"))break;
         if(e.after!=="prevent" && offerPrevention(g,e.hit))break;
       }

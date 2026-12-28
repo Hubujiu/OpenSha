@@ -10,7 +10,7 @@ import {activateChen} from "./abilities/h4b-chen.ts";
 import {activateSunLiu} from "./abilities/h4c-sun-liu.ts";
 import {xiaDamage} from "./abilities/xia-closing-pilot.ts";
 import {alternateMenu,alternateDamage} from "./atomic/reserves.ts";
-import {mouCaoAfter} from "./abilities/h4b-mou-cao.ts";
+import {queueReclaim} from "./atomic/claims.ts";
 import {startDiscount} from "./atomic/collections.ts";
 import {discountKey} from "./skill-dsl/collection-book.ts";
 import {installMenu} from "./atomic/staged.ts";
@@ -95,7 +95,7 @@ export function afterDamage(g: Game, e: Extract<Effect, { kind: "afterDamage" }>
     trace(g, { point: "伤害后", actor, target: source, amount, card });
     alternateDamage(g,p,source,amount);
     xiaDamage(g,p,source,amount);
-    mouCaoAfter(g,p,e.mouTicket);
+    queueReclaim(g,p,e.injuryTicket);
     // Each prompt suspends the resolver. Re-evaluate the next reaction
     // only after the previous choice (and all its consequences) settles.
     for(const a of eventRules(p,"injured"))g.stack.push({...e,reaction:a.id});

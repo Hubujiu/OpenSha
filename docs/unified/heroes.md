@@ -24,10 +24,10 @@ DSL-complete only when every initial skill has a complete DSL implementation.
 | --- | ---: |
 | Existing versions in the unified content catalog | 79 |
 | Initial hero-to-skill bindings | 133 |
-| Skills executed fully through the DSL | 120 |
+| Skills executed fully through the DSL | 123 |
 | Skills requiring both DSL and native code | 0 |
-| Remaining native skills | 13 |
-| Heroes with all initial skills completely in DSL | 73 |
+| Remaining native skills | 10 |
+| Heroes with all initial skills completely in DSL | 74 |
 
 The first ten DSL bindings are the seven classic base skills 咆哮、闭月、集智、连营、枭姬、英姿、马术
 and the individual 马术 bindings of 谋马超、马岱、SP庞德. The base seven have v2 content
@@ -84,6 +84,12 @@ and lost-HP distance credits, private weapon-range prices, judgement
 replacement and turn-scoped restrictions based on the final payment.
 马岱 retains the existing v1 riding rule. The other version uses its own
 distance clause and does not receive that old modifier.
+
+The claim book implements 谋曹操’s 奸雄, 清正 and 护驾. Each actual
+damage debit can issue one ticket per owner and position. The optional
+draw is recorded even when the deck is empty. A shared bounded meter
+prices full suits, and delegation preserves the original source. Four
+games reject 162 in-range alternatives and 19 further mutations.
 
 The phase cost book implements 谋夏侯渊’s 神速 and 整辎. It binds each
 selection to its ordered prices and each attack to its face, target

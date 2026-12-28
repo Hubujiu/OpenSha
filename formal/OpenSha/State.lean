@@ -177,35 +177,67 @@ structure PhaseAccount where
   prior : Option Nat
   skipped : List Nat
   harm : Nat
-  hits : List TurnHit
   menu : List Nat
   program : Nat
   note : Option PhaseReceipt
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
-structure MouTicket where
+structure PendingHit where
+  source : Option Nat
+  target : Nat
+  amount : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure DamageTicket where
+  owner : Nat
   id : Nat
   amount : Nat
   source : Option Nat
   index : Nat
   cards : List Nat
-  deriving Lean.FromJson,Lean.ToJson,Repr,DecidableEq
-structure MouConsume where
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure TicketUse where
+  owner : Nat
   id : Nat
   reason : String
-  deriving Lean.FromJson,Lean.ToJson,Repr,DecidableEq
-structure MouDamage where
-  target : Nat
-  source : Option Nat
-  amount : Nat
-  turn : Nat
-  index : Nat
-  deriving Lean.FromJson,Lean.ToJson,Repr,DecidableEq
-structure MouHit where
-  source : Option Nat
-  target : Nat
-  amount : Nat
-  deriving Lean.FromJson,Lean.ToJson,Repr,DecidableEq
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure ClaimBalance where
+  owner : Nat
+  meter : Option Nat
+  round : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure ClaimWindow where
+  id : Nat
+  owner : Nat
+  stage : String
+  choices : List Nat
+  ticket : Option Nat
+  target : Option Nat
+  cards : List Nat
+  paid : List Nat
+  hit : Option PendingHit
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure ClaimReceipt where
+  id : Nat
+  owner : Nat
+  stage : String
+  choice : Nat
+  branch : String
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure ClaimLedger where
+  seats : List ClaimBalance
+  pending : List DamageTicket
+  created : List DamageTicket
+  consumed : List TicketUse
+  window : Option ClaimWindow
+  note : Option ClaimReceipt
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
 structure HaoOrder where
   target : Nat
   turn : Nat
@@ -356,7 +388,7 @@ structure Declaration where
   cards : List Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
-structure Interruption extends MouHit where
+structure Interruption extends PendingHit where
   route : String
   index : Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
@@ -720,19 +752,8 @@ structure Pilot where
   supplyCard : Nat := 0
   supplyTargets : List Nat := []
   hanSupplies : List HanSupply := []
-  mouReady : Bool := false
-  mouMarks : Nat := 0
-  mouGuardRound : Nat := 0
-  mouTickets : List MouTicket := []
-  mouCreated : List MouTicket := []
-  mouConsumed : List MouConsume := []
-  mouDamage : List MouDamage := []
-  mouCards : List Nat := []
-  mouTicket : Nat := 0
-  mouPaid : List Nat := []
-  mouTarget : Nat := 0
-  mouHit : Option MouHit := none
-  mouMenus : List Nat := []
+  claimLedger? : Option ClaimLedger := none
+  applied? : Option (List TurnHit) := none
   haoOrders : List HaoOrder := []
   haoReceipts : List HaoReceipt := []
   haoCost : Nat := 0

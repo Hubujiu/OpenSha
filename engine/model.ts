@@ -83,8 +83,8 @@ export interface Player {
   finalBlow?:true;
   pressure?:number;
   mountedSilence?:boolean;
-  mouMarks?:number;
-  mouGuardRound?:number;
+  balance?:number;
+  delegatedRound?:number;
   heldExempt?:readonly number[];
   equipmentExits?:number;
   haoOrders?:readonly Order[];
@@ -207,14 +207,13 @@ export type Response = Exclude<Prompt, { kind: "play" | "discard" | "draft" | "p
 export type Reply = Extract<Action, { type: "respond" }>;
 
 
-import type {MouTicket,MouConsume} from "./abilities/h4b-mou-cao-binding.ts";
-import type {MouCaoStep} from "./abilities/h4b-mou-cao.ts";
+import type {DamageTicket,TicketUse,ClaimReceipt,ClaimStep} from "./atomic/claims.ts";
 export type Effect =
   | import("./atomic/transfers.ts").TransferStep
   | import("./abilities/xia-closing-pilot.ts").XiaStep
   | import("./atomic/phase-costs.ts").PhaseStep
   | LouStep
-  | MouCaoStep
+  | ClaimStep
   | import("./atomic/collections.ts").CollectionStep
   | import("./atomic/fields.ts").FieldStep
   | import("./atomic/reserves.ts").ReserveStep
@@ -272,7 +271,7 @@ export type Effect =
   | { kind: "logSkill"; actor: Seat; name: string; origin?:Extract<EventData,{type:"skill"}>["origin"] }
   | { kind: "flag"; name: string }
   | { kind: "afterDamage"; actor: Seat; source: Seat | null; amount: number; card?: CardId; materials?: CardId[];
-      reserveDone?:boolean; fieldDone?:boolean; mouTicket?:number; hitSeq?:number; reaction?: number }
+      reserveDone?:boolean; fieldDone?:boolean; injuryTicket?:number; hitSeq?:number; reaction?: number }
   | { kind: "stars"; actor: Seat; remaining: CardId[]; top: CardId[]; bottom: CardId[];
       look?: number; keep?: number; title?: string; repeat?:boolean }
   | import("./atomic/events.ts").EventEffect
@@ -364,9 +363,10 @@ export interface Game {
   chenReward?:import("./abilities/chen-judge-ledger.ts").ChenReward;
   chenJournal?:import("./abilities/chen-judge-ledger.ts").ChenDingEntry[];
   hanSupplies?:{card:number;target:number}[];
-  mouTickets?:readonly MouTicket[];
-  mouCreated?:MouTicket[];
-  mouConsumed?:MouConsume[];
+  pendingTickets?:readonly DamageTicket[];
+  issuedTickets?:DamageTicket[];
+  usedTickets?:TicketUse[];
+  claimReceipt?:ClaimReceipt & {seq:number};
   awakeningProof?:{patient:number;prefix:number};
   applied?:import("./impact.ts").Applied[];
   absorbed?:import("./impact.ts").Interruption[];

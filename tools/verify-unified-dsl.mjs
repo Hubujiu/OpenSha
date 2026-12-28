@@ -1,3 +1,6 @@
+import {claimPrograms} from "../engine/skill-dsl/installed.ts";
+import {openingCounts,drawInterval,debitMeter,creditMeter,resolvingCards,presentSuits,priceSuits,
+  paymentCards,comparePaid,roundOpen,factionDelegate} from "../engine/skill-dsl/claim-book.ts";
 import {phasePrograms} from "../engine/skill-dsl/installed.ts";
 import {phases as phaseList} from "../engine/generated.ts";
 import {phaseSubset,costs as phasePrices,nextOpponent,attackMenu as phaseMenu,healthThreshold,turnDamage}
@@ -336,6 +339,30 @@ for(const {general} of heroCatalog)for(const suppressed of [false,true])for(cons
   const version=general.versionKey??general.name;
   add({domain:"retained",version,suppressed,changed},()=>
     visible({pilot:{silenced:suppressed?[0]:[]}},{general:version,awakened:changed},0));
+}
+for(const a of claimPrograms){
+  const id=a.id;
+  const sets=Array.from({length:16},(_,m)=>[7,4,2,9].filter((_,i)=>m&(1<<i)));
+  if(a.claimKind==="reclaim"){
+    for(let n=0;n<=a.meter[1];n++)for(const active of sets)for(const issued of sets)
+      add({domain:"claimMeter",id,n,active,issued},()=>{
+        const cards=resolvingCards(issued,active);
+        return [openingCounts(a),cards,drawInterval(n,cards.length),debitMeter(a,n)??null];
+      });
+  }else if(a.claimKind==="contrast"){
+    for(let n=0;n<=a.meter[1];n++)for(const hand of [...sets,[0,4,9,7,3,8,11],[2,6,10,14]])for(let mask=0;mask<16;mask++)
+      for(const taken of [0,1,2,4,7])add({domain:"suitGroups",id,n,hand,mask,taken},()=>{
+        const suits=hand.map(k=>k%4),paid=paymentCards(hand,suits,mask);
+        return [presentSuits(suits),priceSuits(a,n,suits),paid,comparePaid(a,paid.length,taken),creditMeter(a,n)??null];
+      });
+  }else{
+    const round=3;
+    for(let owner=0;owner<5;owner++)for(let m=0;m<32;m++)for(const last of [0,2,3,4]){
+      const factions=[0,1,2,3,4].map(i=>m&(1<<i)?a.select[3]:"蜀");
+      for(const live of [[0,1,2,3,4],[0,2,3],[owner]])add({domain:"delegate",id,owner,live,factions,last,round},
+        ()=>[factionDelegate(a,owner,live,factions),roundOpen(last,round)]);
+    }
+  }
 }
 for(const a of phasePrograms){
   const id=a.id;
@@ -854,7 +881,7 @@ writeFileSync(auditPath,["import OpenSha","import OpenSha.Unified","import OpenS
   "    | some info => unless info.isTheorem do throwError \"Contract is not a theorem: {name}\"",
   "    | none => throwError \"Missing contract: {name}\"",
   "  for (name, info) in env.constants do",
-  "    if ((`OpenSha.Unified).isPrefixOf name || (`OpenSha.UnifiedLowering).isPrefixOf name || (`OpenSha.UseHistory).isPrefixOf name || (`OpenSha.EventProgram).isPrefixOf name || (`OpenSha.Challenge).isPrefixOf name || (`OpenSha.Intercept).isPrefixOf name || (`OpenSha.Transfer).isPrefixOf name || (`OpenSha.SelectionSet).isPrefixOf name || (`OpenSha.PhaseCost).isPrefixOf name || (`OpenSha.Collection).isPrefixOf name || (`OpenSha.Sequence).isPrefixOf name || (`OpenSha.Decision).isPrefixOf name || (`OpenSha.Kernel.JournalLoadout).isPrefixOf name || (`OpenSha.Roster).isPrefixOf name || (`OpenSha.Strike).isPrefixOf name || (`OpenSha.Staged).isPrefixOf name || (`OpenSha.Progress).isPrefixOf name || (`OpenSha.Reserve).isPrefixOf name || (`OpenSha.Reaction).isPrefixOf name || (`OpenSha.Gift).isPrefixOf name || (`OpenSha.Field).isPrefixOf name || (`OpenSha.Offer).isPrefixOf name || (`OpenSha.Distribution).isPrefixOf name || required.contains name) && info.isTheorem then",
+  "    if ((`OpenSha.Unified).isPrefixOf name || (`OpenSha.UnifiedLowering).isPrefixOf name || (`OpenSha.UseHistory).isPrefixOf name || (`OpenSha.EventProgram).isPrefixOf name || (`OpenSha.Challenge).isPrefixOf name || (`OpenSha.Intercept).isPrefixOf name || (`OpenSha.Transfer).isPrefixOf name || (`OpenSha.SelectionSet).isPrefixOf name || (`OpenSha.Claim).isPrefixOf name || (`OpenSha.DamageLedger).isPrefixOf name || (`OpenSha.PhaseCost).isPrefixOf name || (`OpenSha.Collection).isPrefixOf name || (`OpenSha.Sequence).isPrefixOf name || (`OpenSha.Decision).isPrefixOf name || (`OpenSha.Kernel.JournalLoadout).isPrefixOf name || (`OpenSha.Roster).isPrefixOf name || (`OpenSha.Strike).isPrefixOf name || (`OpenSha.Staged).isPrefixOf name || (`OpenSha.Progress).isPrefixOf name || (`OpenSha.Reserve).isPrefixOf name || (`OpenSha.Reaction).isPrefixOf name || (`OpenSha.Gift).isPrefixOf name || (`OpenSha.Field).isPrefixOf name || (`OpenSha.Offer).isPrefixOf name || (`OpenSha.Distribution).isPrefixOf name || required.contains name) && info.isTheorem then",
   "      let axioms ← collectAxioms name","      for ax in axioms do",
   "        unless #[`propext, `Classical.choice, `Quot.sound].contains ax do",
   "          throwError \"Untrusted axiom {ax} in {name}\"",
@@ -886,6 +913,7 @@ for(let i=0;i<rows.length;i++){
 const report={schemaVersion:1,counts,total:rows.length,routingMoves,contracts,
   claim:"Finite differential observations; not a proof of all TypeScript executions.",
   paths:["engine/health.ts","engine/usage.ts","engine/ledger.ts","engine/match.ts","engine/skill-dsl/compiler.ts","engine/atomic/lower.ts","engine/atomic/actions.ts","engine/atomic/queries.ts","engine/atomic/events.ts",
+    "engine/atomic/claims.ts","engine/atomic/claim-check.ts","engine/skill-dsl/claim-book.ts","engine/impact.ts",
     "engine/atomic/phase-costs.ts","engine/atomic/phase-check.ts","engine/skill-dsl/phase-book.ts",
     "engine/atomic/collections.ts","engine/atomic/collection-check.ts","engine/skill-dsl/collection-book.ts",
     "engine/atomic/sequences.ts","engine/atomic/sequence-check.ts","engine/skill-dsl/sequence-book.ts",

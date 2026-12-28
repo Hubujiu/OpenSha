@@ -475,3 +475,23 @@ the exact receipt for each accepted choice. Two additional theorems
 connect the status edits to `Status.step`, preserving shield values.
 The TS projection checks receipts against skill and play events. The
 four complete games exercise all 375 alternative command indices.
+
+## Applied damage, claims and comparison
+
+`DamageLedger.lean` checks complete coverage of health debits and proves
+uniqueness of the target and change index from strict per-target order.
+The same list supplies the turn total, material tickets, suit comparison
+and redirection. The host matches the source, target, amount and turn to
+actual damage events. Lean treats the source as a projected witness.
+
+`ClaimSpec.lean` proves ticket id uniqueness below the exclusive index
+bound of 1,024, removal of the spent ticket, preservation of independent
+tickets and order of surviving materials. It bounds meter changes and
+draw menus. Separate theorems verify whole-suit membership, the payment
+comparison, living delegates, unchanged damage amount and source at
+redirection, and the once-per-round lock. Later interceptors may modify
+the final debit. `ClaimBook.lean` checks links between the price and
+meter owner. `ClaimReplay.lean` verifies issued and consumed entries,
+the menu, payment transfers, meter changes and the precise receipt.
+The TS and Lean audits exercise all 162 alternative indices over 93
+choices and reject another 19 mutations, including ticket reuse.

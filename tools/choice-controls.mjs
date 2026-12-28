@@ -1,3 +1,4 @@
+import {claimMatches} from "../engine/atomic/claim-check.ts";
 import {phaseMatches} from "../engine/atomic/phase-check.ts";
 import {spawnSync} from "node:child_process";
 import {writeFileSync} from "node:fs";
@@ -94,6 +95,10 @@ export function checkCollectionChoices(runs,dir,required){
 export function checkPhaseChoices(runs,dir,required){
   return checkBallots(runs,dir,required,"phase",s=>s.pilot.phaseAccount?.program?s.pilot.tag:undefined,
     phaseMatches,/Identity kernel rejected (phase costs and damage settlement|card use charge)$/);
+}
+export function checkClaimChoices(runs,dir,required){
+  return checkBallots(runs,dir,required,"claim",s=>s.pilot.claimLedger?.window?.stage,
+    claimMatches,/Identity kernel rejected damage claims, suit comparison or redirect$/);
 }
 function checkBallots(runs,dir,required,family,point,matches,error){
   const windows={},runner="formal/.lake/build/bin/rules"+(process.platform==="win32"?".exe":"");

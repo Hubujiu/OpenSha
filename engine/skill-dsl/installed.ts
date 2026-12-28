@@ -76,3 +76,7 @@ export const collectionPrograms=compileCollections(skillCollections);
 import {skillPhaseCosts} from "../../content/skill-phase-costs.ts";
 import {compilePhaseCosts} from "./phase-costs.ts";
 export const phasePrograms=compilePhaseCosts(skillPhaseCosts);
+
+import {skillClaims} from "../../content/skill-claims.ts";
+import {compileClaims,linkClaims} from "./claims.ts";
+export const claimPrograms=linkClaims(compileClaims(skillClaims));

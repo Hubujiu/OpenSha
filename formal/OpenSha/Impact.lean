@@ -13,7 +13,8 @@ def intervened (t : Frame) (source : Option Nat) (target amount : Nat) : Bool :=
       if r.route == "shield" then p.edits[r.index]? == some ⟨3,amount⟩
       else t.prompt == 2 && r.index == 0 &&
         if r.route == "redirect" then
-          t.actor == target && t.pilot.tag == "mou-guard" && t.pilot.mouHit == some ⟨source,target,amount⟩
+          t.actor == target && t.pilot.tag == "claim-redirect" &&
+          ((t.pilot.claimLedger?.bind ClaimLedger.window).bind ClaimWindow.hit) == some ⟨source,target,amount⟩
         else t.count == 2 &&
           if r.route == "prevent" then t.actor == target && (Reserve.atPoint p.general "beforeHit").isSome
           else source == some t.actor &&

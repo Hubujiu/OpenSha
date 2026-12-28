@@ -34,7 +34,8 @@ import {sunLiuMatches} from "./abilities/h4c-sun-liu-check.ts";
 import {closingReceipt,closingTag,closingWindow,closingSettlement} from "./skill-dsl/closing.ts";
 import {historyPrograms} from "./skill-dsl/installed.ts";
 import {qingView} from "./abilities/qing-closing.ts";
-import {mouCaoMatches} from "./abilities/h4b-mou-cao-check.ts";
+import {claimView,claimMatches} from "./atomic/claim-check.ts";
+import {appliedView,appliedMatches} from "./impact.ts";
 import {collectionView,collectionMatches} from "./atomic/collection-check.ts";
 import {haoMatches} from "./abilities/h4b-hao-check.ts";
 import {phaseView,phaseMatches} from "./atomic/phase-check.ts";
@@ -177,19 +178,7 @@ export function project(g: Game) {
       daiTurn:g.materialGate?.turn??0,daiPaid:(g.materialGate?.paid??-1)+1,
       daiBan:g.materialGate?.ban?[g.materialGate.ban.target,g.materialGate.ban.black?0:1]:[],
       daiMenu:first?.kind==="gateReply"&&q?.kind==="pick"?q.options.flatMap(o=>{const e=o.steps[0];return e?.kind==="gateReply"&&e.stage==="pay"?[e.card]:e?.kind==="gateReply"&&e.stage==="target"?[e.target]:[]}):[],
-      mouReady:g.players.some(p=>p.general?.versionKey==="msgs-4647-classic"&&p.mouMarks!==undefined),
-      mouMarks:g.players.find(p=>p.general?.versionKey==="msgs-4647-classic")?.mouMarks??0,
-      mouGuardRound:g.players.find(p=>p.general?.versionKey==="msgs-4647-classic")?.mouGuardRound??0,
-      mouTickets:g.mouTickets??[],mouCreated:g.mouCreated??[],mouConsumed:g.mouConsumed??[],mouDamage:people.some(p=>p.general==="msgs-4647-classic")?g.applied??[]:[],
-      mouCards:first?.kind==="mouCao"&&first.stage==="recover"?first.cards:[],
-      mouTicket:first?.kind==="mouCao"&&first.stage==="recover"?first.ticket+1:0,
-      mouPaid:first?.kind==="mouCao"&&(first.stage==="qingLook"||first.stage==="qingSuit")?first.paid:[],
-      mouTarget:first?.kind==="mouCao"&&first.stage==="qingSuit"?first.target+1:0,
-      mouHit:first?.kind==="mouCao"&&first.stage==="guard"?{source:first.hit.source,target:first.hit.target,amount:first.hit.damage}:null,
-      mouMenus:first?.kind==="mouCao"&&q?.kind==="pick"?q.options.flatMap(o=>{const e=o.steps[0];if(e?.kind!=="mouCao")return [];
-        switch(e.stage){case "init":return [e.marks];case "recover":return [e.draw];case "qingPay":return [e.mask];
-        case "qingLook":return [e.target];case "qingSuit":return [e.suit];case "guard":return [e.target===null?0:e.target+1];default:return [];}
-      }):[],
+      ...claimView(g,first),...appliedView(g),
       haoOrders:g.players.find(p=>p.general?.versionKey===recordFor("closing")?.versionKey)?.haoOrders??[],
       haoReceipts:g.haoReceipts??[],
       haoCost:first?.kind==="handOrder"&&first.stage==="pay"?first.count:0,
@@ -232,7 +221,7 @@ export function project(g: Game) {
       compareResults:g.compareOutcome?[{owner:g.compareOutcome.owner,target:g.compareOutcome.target,cards:g.compareOutcome.cards,ranks:g.compareOutcome.ranks,winner:(g.compareOutcome.winner??-1)+1,loser:(g.compareOutcome.loser??-1)+1}]:[],
       tag:endOffer?(endOffer.stage==="pay"?"xiaoguo":"xiaoguo-reply"):first?.kind==="gateReply"?(first.stage==="offer"?"daiOffer":first.stage==="pay"?"daiPay":"daiTarget"):evidence==="discardLoss"?"qianShield":qianComparison==="target"?"qianTarget":qianComparison==="owner"?"qianOwner":qianComparison==="peer"?"qianPeer":evidence==="actualDamage"?"yangBorrow":comparison==="target"?"compareTarget":comparison==="owner"?"compareOwner":comparison==="peer"?"comparePeer":chenPay?"chenPay":chenTarget?"chenTarget":chenRetrial?"chenRetrial":sunLiuTarget?"sunLiuTarget":sunLiuPay?"sunLiuPay":sunLiuGui?"sunLiuGui":supply!==undefined?"shenduan":first?.kind==="offer" && first.stage==="reply" && offer?.spend==="handSet"?"manJunReply":
         first?.kind==="phaseCost"?(first.stage==="plan"?"phasePlan":first.stage==="attack"?"phaseAttack":"phaseSettle"):
-        first?.kind==="mouCao"?"mou-"+first.stage:
+        first?.kind==="claim"?"claim-"+first.stage:
         evidence==="closing"?"haoChoose":first?.kind==="handOrder"?"haoPay":
         first?.kind==="donate" && first.stage==="reveal"?"dengOffer":
         first?.kind==="donate" && first.stage==="exact" && first.giver!==first.owner?"dengGive":stage?stage:forced?(forced.stage==="reply"?"pangReply":forced.stage==="choose"?"pangPay":"pangAim"):
@@ -303,7 +292,7 @@ export function checkOpening(s: Frame) {
   requireRule(!s.pilot.reactionCue&&!s.pilot.reaction&&!s.pilot.relations&&!s.pilot.suitTrack,"initial reaction ledger");
   requireRule(!s.pilot.giftChoice&&!s.pilot.gifts&&!s.pilot.giftRewards,"initial gift ledger");
   requireRule(!s.pilot.blocked,"initial turn restriction");
-  requireRule(!s.pilot.mouReady&&!s.pilot.mouMarks&&!s.pilot.mouTickets.length,"initial Mou Cao ledger");
+  requireRule(!s.pilot.claimLedger&&!s.pilot.applied,"initial damage ledger");
   requireRule(!s.pilot.phaseAccount,"initial phase ledger");
   requireRule(!s.pilot.collection&&!s.pilot.collectionNotes&&
     s.people.every(p=>p.heldExempt===undefined&&p.equipmentExits===undefined),"initial collection ledger");
@@ -928,7 +917,8 @@ export function certify(before: Frame, next: Frame, c: Command) {
         next.prompt===2&&next.pilot.tag!==receipt.tag),"end-phase draw or close");
   }
   if(closingReceipt(next.pilot.tag))requireRule(!!closingWindow(next),"end-phase offer");
-  requireRule(mouCaoMatches(before,next,c),"Mou Cao Cao marks, payment and damage tickets");
+  requireRule(appliedMatches(before,next),"actual damage ledger");
+  requireRule(claimMatches(before,next,c),"damage claims, suit comparison or redirect");
   requireRule(collectionMatches(before,next,c),"ordered collection or discount ledger");
   requireRule(haoMatches(before,next,c),"classic Hao Zhao order ledger");
   requireRule(phaseMatches(before,next,c),"phase costs and damage settlement");

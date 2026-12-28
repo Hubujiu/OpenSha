@@ -1,3 +1,4 @@
+import {checkClaimChoices} from "./choice-controls.mjs";
 import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
 import {createHash} from "node:crypto";
@@ -5,7 +6,7 @@ import {mkdirSync,writeFileSync} from "node:fs";
 import {newMatch,submit,restore,encode,trySubmit,checkState,perspective} from "../engine/index.ts";
 import {project,command,certify} from "../engine/kernel.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
-import {mouCao,mouJian,mouQing,mouHu,suitMask,suits} from "../engine/abilities/h4b-mou-cao-binding.ts";
+import {mouCao,mouJian,mouQing,mouHu,suitMask,suits} from "../tests/h4b-mou-cao-data.ts";
 import {mouCaoDecision} from "../tests/h4b-mou-cao-policy.ts";
 import {publicVoiceEvents,heroVoiceQueue} from "../ui/hero-voice.ts";
 const dir=".nsh/verify/mou-cao";mkdirSync(dir,{recursive:true});
@@ -20,28 +21,28 @@ for(const [initial,approve,positive,lord] of [[2,true,true,true],[1,true,false,f
   while(m.state.prompt&&trace.moves.length<3000){
    const g=m.state,q=g.prompt,a=mouCaoDecision(g,initial,approve,positive),b=project(g),h=g.players.findIndex(p=>p.general?.versionKey===mouCao.versionKey);
    if(h>=0){score.role=g.players[h].role;if(!g.draft&&(score.role==="主公")!==lord)break;}
-   const tag=b.pilot.tag,own=tag.startsWith("mou-"),choice=b.pilot.mouMenus[a.index];
+   const tag=b.pilot.tag,own=tag.startsWith("claim-"),choice=b.pilot.claimLedger?.window?.choices[a.index];
    if(own){
     assert.equal(perspective(g,(q.actor+1)%5).actions.length,0);assert.deepEqual(restore(mode,encode(m)).state,g);score.restores++;
    }
-   if(tag==="mou-init")score.initial.push(choice);
-   if(tag==="mou-recover"){score.recoverOffers++;if(choice===undefined)score.recoveryDecline++;else {score.reclaimed+=b.pilot.mouCards.length;score.draws.push(choice);}}
-   if(tag==="mou-reduce"&&a.index===0)score.reduce++;
-   if(tag==="mou-qingPay"){if(choice!==undefined)score.qing++;else score.qingDecline++;}
-   if(tag==="mou-qingSuit"){
-    const i=b.pilot.mouTarget-1,n=g.players[i].hand.filter(id=>g.scenario.cards[id].suit===suits[choice]).length;
-    if(n<b.pilot.mouPaid.length)score.suitDamage++;else score.suitNoDamage++;
+   if(tag==="claim-initial")score.initial.push(choice);
+   if(tag==="claim-reclaim"){score.recoverOffers++;if(choice===undefined)score.recoveryDecline++;else {score.reclaimed+=b.pilot.claimLedger.window.cards.length;score.draws.push(choice);}}
+   if(tag==="claim-debit"&&a.index===0)score.reduce++;
+   if(tag==="claim-pay"){if(choice!==undefined)score.qing++;else score.qingDecline++;}
+   if(tag==="claim-suit"){
+    const i=b.pilot.claimLedger.window.target,n=g.players[i].hand.filter(id=>g.scenario.cards[id].suit===suits[choice]).length;
+    if(n<b.pilot.claimLedger.window.paid.length)score.suitDamage++;else score.suitNoDamage++;
    }
-   if(tag==="mou-qingGain"&&a.index===0)score.gained++;
-   if(tag==="mou-guard"){assert.equal(score.role,"主公");if(choice===0)score.guardDecline++;else score.guard++;}
+   if(tag==="claim-credit"&&a.index===0)score.gained++;
+   if(tag==="claim-redirect"){assert.equal(score.role,"主公");if(choice===0)score.guardDecline++;else score.guard++;}
    m=submit(m,a);checkState(m.state);const t=project(m.state);trace.moves.push({action:command(a),next:t});
    if(own){assert.equal(trySubmit(m,a).accepted,false);assert.deepEqual(restore(mode,encode(m)).state,m.state);score.restores++;}
-   if(tag==="mou-qingPay"&&choice!==undefined){
+   if(tag==="claim-pay"&&choice!==undefined){
     const ids=g.players[h].hand.filter(id=>suitMask(choice).includes(g.scenario.cards[id].suit));
-    assert.deepEqual(t.pilot.mouPaid,ids);
+    assert.deepEqual(t.pilot.claimLedger.window.paid,ids);
    }
    const events=m.state.events.filter(e=>e.seq>g.sequence),voice=events.filter(e=>e.type==="skill"&&e.origin?.versionKey===mouCao.versionKey);
-   if(h>=0)assert.deepEqual(t.pilot.mouDamage.map(r=>({source:r.source,target:r.target,amount:r.amount,turn:r.turn})),
+   if(h>=0)assert.deepEqual(t.pilot.applied.map(r=>({source:r.source,target:r.target,amount:r.amount,turn:r.turn})),
      events.filter(e=>e.type==="damage").map(e=>({source:e.source,target:e.actor,amount:e.amount,turn:e.turn})));
    for(const e of voice){assert.ok([mouJian.id,mouQing.id,mouHu.id].includes(e.origin.skillId));assert.equal(e.origin.sourceId,"printed");score.origins.push(e.origin.skillId+"/"+e.origin.branchId);}
    const queue=heroVoiceQueue([]);queue.reset("cao",g.sequence);queue.observe(publicVoiceEvents("cao",events));assert.equal(queue.take(),undefined);
@@ -59,13 +60,31 @@ for(const [initial,approve,positive,lord] of [[2,true,true,true],[1,true,false,f
  }
  assert.ok(found,"missing complete acceptance "+initial+"/"+approve);
 }
-const t0=runs[0],idx=t0.moves.findIndex(m=>m.next.pilot.tag==="mou-init"),paid=t0.moves.findIndex(m=>m.next.pilot.tag==="mou-qingLook"),
- ticket=t0.moves.findIndex(m=>m.next.pilot.mouCreated.length),guard=t0.moves.findIndex(m=>m.next.pilot.tag==="mou-guard");
+assert.deepEqual(checkClaimChoices(runs,dir,["initial","reclaim","debit","pay","inspect","suit","credit","redirect"]),
+  {windows:{initial:4,pay:25,inspect:15,suit:15,redirect:11,reclaim:13,debit:4,credit:6},count:162});
+const t0=runs[0],idx=t0.moves.findIndex(m=>m.next.pilot.tag==="claim-initial"),paid=t0.moves.findIndex(m=>m.next.pilot.tag==="claim-inspect"),
+ claim=t0.moves.findIndex(m=>m.next.pilot.claimLedger?.consumed.some(r=>r.reason==="accept")),
+ ticket=t0.moves.findIndex(m=>m.next.pilot.claimLedger?.created.length),guard=t0.moves.findIndex(m=>m.next.pilot.tag==="claim-redirect");
 for(const [name,i,mutate] of [
- ["forged-mark",idx,m=>m.next.pilot.mouMarks=2],
- ["wrong-suit-payment",paid,m=>m.next.pilot.mouPaid=[]],
- ["forged-damage-ticket",ticket,m=>m.next.pilot.mouCreated[0].amount++],
- ["guard-wrong-faction",guard,m=>m.next.pilot.mouMenus[0]=m.next.actor+1],
+ ["spent-twice",claim,m=>{const x=m.next.pilot.claimLedger.consumed;x.push({...x.find(r=>r.reason==="accept")});}],
+ ["false-decline",claim,m=>m.next.pilot.claimLedger.consumed.find(r=>r.reason==="accept").reason="decline"],
+ ["foreign-consumer",claim,m=>m.next.pilot.claimLedger.consumed.find(r=>r.reason==="accept").owner=9],
+ ["lost-consumption",claim,m=>m.next.pilot.claimLedger.consumed=[]],
+ ["changed-debit",claim,m=>m.next.pilot.claimLedger.seats[0].meter--],
+ ["wrong-credit-program",idx,m=>m.next.pilot.claimLedger.window.id++],
+ ["lost-charge",idx+1,m=>m.next.pilot.claimLedger.note=null],
+ ["foreign-ticket",ticket,m=>m.next.pilot.claimLedger.created[0].owner=9],
+ ["reused-injury",ticket,m=>m.next.pilot.applied.push({...m.next.pilot.applied[0]})],
+ ["missing-injury",ticket,m=>m.next.pilot.applied=[]],
+ ["wrong-card",ticket,m=>m.next.pilot.claimLedger.created[0].cards.push(999)],
+ ["wrong-choice",paid,m=>m.next.pilot.claimLedger.note.choice++],
+ ["forged-repayment",paid,m=>m.next.pilot.claimLedger.window.paid.reverse().push(999)],
+ ["premature-lock",guard,m=>m.next.pilot.claimLedger.seats[0].round=m.next.round],
+ ["lost-intercept",guard,m=>m.next.pilot.claimLedger.window.hit=null],
+ ["forged-mark",idx,m=>m.next.pilot.claimLedger.seats[0].meter=2],
+ ["wrong-suit-payment",paid,m=>m.next.pilot.claimLedger.window.paid=[]],
+ ["forged-damage-ticket",ticket,m=>m.next.pilot.claimLedger.created[0].amount++],
+ ["guard-wrong-faction",guard,m=>m.next.pilot.claimLedger.window.choices[0]=m.next.actor+1],
 ]){
  assert.ok(i>=0);const t=structuredClone(t0);mutate(t.moves[i]);const prev=i===0?t.initial:t.moves[i-1].next;
  assert.throws(()=>certify(prev,t.moves[i].next,t.moves[i].action));const path=dir+"/"+name+".ndjson";writeFileSync(path,JSON.stringify(t)+"\n");

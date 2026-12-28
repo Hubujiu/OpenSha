@@ -56,7 +56,7 @@ for(const [mask,recovery] of [[7,true],[5,false],[1,true],[0,false]]){
    }
    const events=m.state.events.filter(e=>e.seq>g.sequence);
    const hurt=events.filter(e=>e.type==="damage");
-   if(h>=0)assert.deepEqual(after.pilot.phaseAccount.hits.map(r=>({source:r.source,target:r.target,amount:r.amount,turn:r.turn})),
+   if(h>=0)assert.deepEqual(after.pilot.applied.map(r=>({source:r.source,target:r.target,amount:r.amount,turn:r.turn})),
     hurt.map(e=>({source:e.source,target:e.actor,amount:e.amount,turn:e.turn})));
    score.damage+=hurt.filter(e=>e.source===h).reduce((n,e)=>n+e.amount,0);
    score.skipped+=events.filter(e=>e.type==="skip"&&e.actor===h).length;
@@ -80,7 +80,7 @@ for(const [mask,recovery] of [[7,true],[5,false],[1,true],[0,false]]){
 assert.deepEqual(checkPhaseChoices(runs,dir,["phasePlan","phaseAttack","phaseSettle"]),
   {windows:{phasePlan:29,phaseAttack:24,phaseSettle:4},count:375});
 const t0=runs[0],attack=t0.moves.findIndex(m=>m.next.pilot.phaseAccount?.note?.stage==="attack"),flip=t0.moves.findIndex(m=>m.next.people.some(p=>p.edits.some(e=>e.kind===5))),
-  hurt=t0.moves.findIndex(m=>m.next.pilot.phaseAccount?.hits.length),slash=t0.moves.findIndex(m=>m.next.pilot.tag==="phaseAttack"),
+  hurt=t0.moves.findIndex(m=>m.next.pilot.applied?.length),slash=t0.moves.findIndex(m=>m.next.pilot.tag==="phaseAttack"),
   recover=t0.moves.findIndex(m=>m.next.people.some(p=>p.edits.some(e=>e.kind===6)));
 for(const [name,i,mutate] of [
  ["forged-face",attack,m=>m.next.pilot.phaseAccount.note.face="闪"],
@@ -94,7 +94,7 @@ for(const [name,i,mutate] of [
  ["missing-flip",flip,m=>{const p=m.next.people.find(p=>p.edits.some(e=>e.kind===5));p.edits=p.edits.filter(e=>e.kind!==5);p.status.faceDown=!p.status.faceDown}],
  ["forged-ren-status-code",flip,m=>{const p=m.next.people.find(p=>p.edits.some(e=>e.kind===5));p.edits.find(e=>e.kind===5).kind=4}],
  ["wrong-slash-target",slash,m=>m.next.pilot.phaseAccount.menu[0]=3*m.next.owner],
- ["forged-damage",hurt,m=>m.next.pilot.phaseAccount.hits[0].amount++],
+ ["forged-damage",hurt,m=>m.next.pilot.applied[0].amount++],
  ["missing-restore",recover,m=>{const p=m.next.people.find(p=>p.edits.some(e=>e.kind===6));p.edits=p.edits.filter(e=>e.kind!==6)}],
 ]){
  assert.ok(i>=0);const t=structuredClone(t0);mutate(t.moves[i]);

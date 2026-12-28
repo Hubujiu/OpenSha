@@ -11,8 +11,7 @@ import {emit,pick} from "../zones.ts";
 function printed(versionKey:string,id:string,title:string){
   return {versionKey,id,key:skillKey(versionKey,id),title};
 }
-import {mouCaoSkills} from "./h4b-mou-cao-binding.ts";
-export const nativeSkills=[printed("msgs-13676-classic","sk-13702","刚烈"),printed("msgs-13676-classic","sk-13704","清俭"),...mouCaoSkills,
+export const nativeSkills=[printed("msgs-13676-classic","sk-13702","刚烈"),printed("msgs-13676-classic","sk-13704","清俭"),
   ...eventPrograms.flatMap(a=>a.title?[{key:a.key,title:a.title}]:[]),
   printed("msgs-1541-classic","sk-1539","马术"),
   ...interceptPrograms.map(({key,title})=>({key,title})),

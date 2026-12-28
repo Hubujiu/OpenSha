@@ -1,6 +1,5 @@
 import type {Command,Frame} from "../kernel.ts";
 import type {Game,Effect} from "../model.ts";
-import type {Applied} from "../impact.ts";
 import type {PhaseReceipt} from "./phase-costs.ts";
 import type {PhaseExchange} from "../skill-dsl/phase-costs.ts";
 import {phases} from "../generated.ts";
@@ -10,8 +9,8 @@ import {exchangeFor,settlementFor,phaseById,phaseSubset,costs,nextOpponent,
   attackMenu,healthThreshold,turnDamage} from "../skill-dsl/phase-book.ts";
 
 type Account={mask:number;cursor:number;prior:number|null;skipped:number[];harm:number;
-  hits:Applied[];program:number;menu:number[];note:PhaseReceipt|null};
-const empty:Account={mask:0,cursor:0,prior:null,skipped:[],harm:0,hits:[],program:0,menu:[],note:null};
+  program:number;menu:number[];note:PhaseReceipt|null};
+const empty:Account={mask:0,cursor:0,prior:null,skipped:[],harm:0,program:0,menu:[],note:null};
 const current=(s:Frame):Account=>s.pilot.phaseAccount??empty;
 const isPlan=(s:Frame)=>s.pilot.tag==="phasePlan";
 const isUse=(s:Frame)=>s.pilot.tag==="phaseAttack";
@@ -40,7 +39,7 @@ export function phaseView(g:Game,first?:Effect):{phaseAccount?:Account}{
   if(!watch&&!plan&&!g.phaseReceipt&&first?.kind!=="phaseCost"&&!g.turn.dealt)return {};
   const x:Account={mask:plan?.mask??0,cursor:plan?.cursor??0,prior:plan?.prior??null,
     skipped:plan?g.turn.skipped.map(p=>phases.indexOf(p)):[],harm:g.turn.dealt??0,
-    hits:watch?g.applied??[]:[],program:0,menu:[],note:receipt(g)};
+    program:0,menu:[],note:receipt(g)};
   if(first?.kind==="phaseCost"){
     const q=g.prompt,a=phaseById(first.id);
     if(!a||q?.kind!=="pick"||q.actor!==g.turn.seat||a.versionKey!==version)throw Error("Invalid phase window");
@@ -64,6 +63,7 @@ function eligible(s:Frame,a:PhaseExchange,prior:number|null){
 }
 function valid(s:Frame){
   const x=current(s),p=s.people[s.owner],a=exchangeFor(p?.general),b=settlementFor(p?.general);
+  if(!s.pilot.phaseAccount&&s.people.some(q=>settlementFor(q.general)))return false;
   if(![x.mask,x.cursor,x.harm,x.program].every(natural)||x.harm&&!b||
     x.prior!==null&&(!natural(x.prior)||x.prior>=s.people.length||x.prior===s.owner||!x.cursor))return false;
   if(x.mask){
@@ -85,22 +85,11 @@ function valid(s:Frame){
     same(x.menu,attackMenu(a,eligible(s,a,x.prior)))&&same(s.followUps,x.menu.map((_,i)=>i));
 }
 function counted(s:Frame,t:Frame){
-  const {hits,harm}=current(t),indices=new Set<string>();
-  const watch=t.people.some(p=>settlementFor(p.general));
-  if(!watch)return !hits.length&&!harm;
-  if(!t.pilot.phaseAccount)return false;
-  let earned=0;
-  for(const r of hits){
-    const k=r.target+"/"+r.index,d=t.people[r.target]?.changes[r.index];
-    if(indices.has(k)||r.source!==null&&(!natural(r.source)||r.source>=t.people.length)||
-      ![r.turn,r.index,r.target].every(natural)||r.turn<s.turn||r.turn>t.turn||
-      d?.kind!==0||d.amount!==r.amount||r.amount<=0)return false;
-    indices.add(k);
-    if(r.turn===t.turn&&r.source===t.owner)earned+=r.amount;
-  }
-  const total=turnDamage(s.turn,t.turn,current(s).harm,earned);
-  return harm===(settlementFor(t.people[t.owner]?.general)?total:0)&&
-    t.people.every((p,i)=>p.changes.every((d,j)=>d.kind!==0||indices.has(i+"/"+j)));
+  const harm=current(t).harm;
+  if(!settlementFor(t.people[t.owner]?.general))return harm===0;
+  const earned=(t.pilot.applied??[]).filter(r=>r.turn===t.turn&&r.source===t.owner)
+    .reduce((n,r)=>n+r.amount,0);
+  return harm===turnDamage(s.turn,t.turn,current(s).harm,earned);
 }
 export function phaseMatches(s:Frame,t:Frame,c:Command){
   if(!valid(s)||!valid(t)||!counted(s,t))return false;

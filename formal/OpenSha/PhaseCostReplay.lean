@@ -4,7 +4,7 @@ import OpenSha.PhaseCostBook
 namespace OpenSha.PhaseCost
 
 def account (s : Frame) : PhaseAccount :=
-  s.pilot.phaseAccount?.getD ⟨0,0,none,[],0,[],[],0,none⟩
+  s.pilot.phaseAccount?.getD ⟨0,0,none,[],0,[],0,none⟩
 def plan (s : Frame) := s.pilot.tag == "phasePlan"
 def use (s : Frame) := s.pilot.tag == "phaseAttack"
 def finish (s : Frame) := s.pilot.tag == "phaseSettle"
@@ -27,6 +27,7 @@ def progress (s : Frame) (x : PhaseAccount) :=
 
 def valid (s : Frame) :=
   let x := account s
+  (!(s.people.any (fun p => (settle p.general).isSome)) || s.pilot.phaseAccount?.isSome) &&
   (x.harm == 0 || (paymentFor s).isSome) && progress s x &&
     if !menu s then x.program == 0 && x.menu.isEmpty
     else s.owner == s.actor && s.prompt == 2 && (s.people[s.owner]?).any fun p =>
@@ -42,22 +43,13 @@ def valid (s : Frame) :=
             x.menu == choices a (targets s a x.prior) && s.count == x.menu.length &&
             s.followUps == List.range x.menu.length
 
-def hitsOK (s t : Frame) (hits : List TurnHit) :=
-  decide (hits.map (fun r => (r.target,r.index))).Nodup &&
-    hits.all (fun r => r.source.all (· < t.people.length) &&
-      s.turn ≤ r.turn && r.turn ≤ t.turn && r.amount > 0 &&
-      (t.people[r.target]?.any (fun p => p.changes[r.index]? == some ⟨0,r.amount⟩))) &&
-    t.people.zipIdx.all (fun (p,i) => p.changes.zipIdx.all (fun (d,j) => d.kind != 0 ||
-      hits.any (fun r => r.target == i && r.index == j)))
-
 def counted (s t : Frame) :=
   let y := account t
-  if t.people.any (fun p => (settle p.general).isSome) then
-    let earned := (y.hits.filter (fun r => r.source == some t.owner && r.turn == t.turn)).foldl
+  if (paymentFor t).isSome then
+    let earned := ((t.pilot.applied?.getD []).filter (fun r => r.source == some t.owner && r.turn == t.turn)).foldl
       (fun n r => n+r.amount) 0
-    t.pilot.phaseAccount?.isSome && hitsOK s t y.hits &&
-      y.harm == (if (paymentFor t).isSome then total s.turn t.turn (account s).harm earned else 0)
-  else y.hits.isEmpty && y.harm == 0
+    y.harm == total s.turn t.turn (account s).harm earned
+  else y.harm == 0
 
 def receipt (s t : Frame) (c : Command) : Option (Option PhaseReceipt) := do
   let x := account s

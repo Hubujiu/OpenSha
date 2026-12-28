@@ -1,3 +1,4 @@
+import OpenSha.ClaimReplay
 import OpenSha.PhaseCostReplay
 import OpenSha.CollectionReplay
 import OpenSha.SequenceReplay
@@ -113,6 +114,33 @@ def rejected : Json := Json.mkObj [("accepted", toJson false)]
 def process (json : Json) : Except String Json := do
   let domain ← json.getObjValAs? String "domain"
   match domain with
+  | "claimMeter" =>
+    let some a := Claim.lookup (← json.getObjValAs? Nat "id") | return rejected
+    let n ← json.getObjValAs? Nat "n"
+    let active ← json.getObjValAs? (List Nat) "active"
+    let issued ← json.getObjValAs? (List Nat) "issued"
+    let cards := Claim.recover issued active
+    return accepted (Json.arr #[toJson (Claim.opening a),toJson cards,
+      toJson (Claim.draws n cards.length),toJson (Claim.debit a n)])
+  | "suitGroups" =>
+    let some a := Claim.lookup (← json.getObjValAs? Nat "id") | return rejected
+    let n ← json.getObjValAs? Nat "n"
+    let hand ← json.getObjValAs? (List Nat) "hand"
+    let mask ← json.getObjValAs? Nat "mask"
+    let taken ← json.getObjValAs? Nat "taken"
+    let suits := hand.map (· % 4)
+    let paid := Claim.group hand (· % 4) (Claim.bits mask)
+    return accepted (Json.arr #[toJson (Claim.present suits),toJson (Claim.masks a n suits),toJson paid,
+      toJson (Claim.comparison a paid.length taken),toJson (Claim.credit a n)])
+  | "delegate" =>
+    let some a := Claim.lookup (← json.getObjValAs? Nat "id") | return rejected
+    let owner ← json.getObjValAs? Nat "owner"
+    let live ← json.getObjValAs? (List Nat) "live"
+    let factions ← json.getObjValAs? (List String) "factions"
+    let last ← json.getObjValAs? Nat "last"
+    let round ← json.getObjValAs? Nat "round"
+    return accepted (Json.arr #[toJson (Claim.delegates a owner live factions),
+      toJson (Claim.available last round)])
   | "phaseSelection" =>
     let some a := PhaseCost.lookup (← json.getObjValAs? Nat "id") | return rejected
     let available ← json.getObjValAs? Nat "available"
