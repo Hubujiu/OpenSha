@@ -48,7 +48,8 @@ try{
 
  const {ui}=core;
  const {Control}=await import("./noname/library/element/control.js");
- game.me=C;lib.config.seperate_control=false;lib.config.button_press=false;
+ const {Button}=await import("./noname/library/element/button.js");
+ game.me=C;lib.config.seperate_control=false;lib.config.button_press=false;lib.config.auto_confirm=false;lib.config.buttoncharacter_style="simple";
  // Synthetic DOM shell, genuine native Control.add, click.control, chooseControl, pause/resume, uncheck.
  ui.arena=node("arena");ui.control=node("control");ui.canvas=document.createElement("canvas");
  document.body.append(ui.arena,ui.control,ui.canvas);
@@ -56,10 +57,10 @@ try{
  _status.noupdatec=true;_status.lastdragchange=[];_status.dragline=[];
  for(const p of seats)ui.arena.append(p);
  const revision={value:0},args={match:"command-fixture",keyHex:"33".repeat(32),seats,game,ui,readStatus:()=>_status,readRevision:()=>revision.value,
- eventKey:e=>{const n=game.getAllGlobalHistory("everything").indexOf(e);return n<0?null:String(n+1)},isEvent:e=>e instanceof GameEvent,isControl:b=>b instanceof Control};
+ eventKey:e=>{const n=game.getAllGlobalHistory("everything").indexOf(e);return n<0?null:String(n+1)},isEvent:e=>e instanceof GameEvent,isControl:b=>b instanceof Control,isButton:b=>b instanceof Button};
  const port=createNativeChoicePort(args);
  const rejected=[],reject=async(label,fn)=>{try{await fn()}catch(e){rejected.push(label);return}throw Error("unexpected accepted "+label)};
- const outcomes=[];
+ const outcomes=[],characters=[];
  const root=game.createEvent("phaseUse",false);root.player=C;
  root.setContent(async()=>{
   for(const pick of [0,1]){
@@ -88,8 +89,32 @@ try{
    equal(await port.offer(2),null,"closed menu leak");
    outcomes.push({index:result.index,control:result.control});
   }
+  // Actual source character dialog/button. Synthetic character definitions; no artwork fetched.
+  for(const spec of [{forced:false,index:0},{forced:false,index:null},{forced:true,index:1}]){
+   _status.clicked=false;revision.value++;
+   const names=seats.map(p=>p.name1);
+   const dialog=ui.create.dialog([names,"character"],"hidden");
+   check(dialog.buttons.every(b=>b instanceof Button),"actual native character buttons");
+   const event=C.chooseButton(dialog,spec.forced,1);event.filterButton=b=>b.link!==names[1];event.closeDialog=true;
+   const pending=event.forResult();
+   for(let i=0;i<100&&(!_status.paused||_status.event!==event);i++)await new Promise(r=>setTimeout(r,5));
+   check(_status.paused&&_status.event===event,"character chooser not paused");
+   const menu=await port.offer(2);equal(menu?.kind,"character","native character menu");
+   equal(menu.options,[names[0],names[2]],"native filter excluded illegal button");
+   equal(menu.cancel,!spec.forced,"native forced cancel availability");
+   equal(await port.offer(1),null,"foreign character choice");
+   const cmd={kind:"character",event:menu.event,index:spec.index};
+   await reject("character-wrong-owner",()=>port.submit(1,cmd));
+   await reject("character-illegal-index",()=>port.submit(2,{...cmd,index:2}));
+   if(spec.forced)await reject("character-forced-cancel",()=>port.submit(2,{...cmd,index:null}));
+   await port.submit(2,cmd);await reject("character-duplicate",()=>port.submit(2,cmd));
+   const result=await pending;
+   equal(result.bool,spec.index!==null,"actual native character confirm");
+   if(spec.index!==null)equal(result.links,[menu.options[spec.index]],"actual native character result links");
+   characters.push({forced:spec.forced,index:spec.index,bool:result.bool,links:result.links??[]});
+  }
  });
  await root.start();
  check(root.finished&&_status.eventManager.eventStack.length===0,"not completed");
- emit("NATIVE_CHOICE_PORT_OK",{outcomes,rejected,actualNativeDOMControl:true,actualPauseResume:true,syntheticShell:true,characterAndPhysicalMenus:"hold",fullApplicationBootstrap:false});
+ emit("NATIVE_CHOICE_PORT_OK",{outcomes,characters,rejected,actualNativeDOMControl:true,actualPauseResume:true,syntheticShell:true,physicalMenus:"hold",fullApplicationBootstrap:false});
 }catch(e){emit("NATIVE_CHOICE_PORT_FAIL",{error:String(e),stack:String(e.stack)})}

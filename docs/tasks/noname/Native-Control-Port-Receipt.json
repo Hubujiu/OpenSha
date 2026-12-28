@@ -1,0 +1,21 @@
+{
+  "candidate": "e26918cd87ea9cda7eae8ee53680a3d5b6848350",
+  "tree": "2b0410180eb19949b706fabbd2d84e855670a508",
+  "run": 52212482583,
+  "job": 161459375908,
+  "scope": "actual native control local synthetic shell only",
+  "actual": {
+    "accepted": [
+      {
+        "index": 0,
+        "control": "accept"
+      },
+      {
+        "index": 1,
+        "control": "cancel2"
+      }
+    ],
+    "negative": 14
+  },
+  "fullApp": false
+}
