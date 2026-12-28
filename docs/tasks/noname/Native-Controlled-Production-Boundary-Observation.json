@@ -1,0 +1,2876 @@
+{
+  "schema": "opensha/noname-controlled-production-boundary-observation/1",
+  "source": {
+    "repository": "libnoname/noname",
+    "commit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+    "tree": "295b698d6407be077fbb1d3b25c6d5237e4f1490",
+    "license": "GPL-3.0-only",
+    "materializedCodeStyleBuildInputs": 665,
+    "productionFiles": 980,
+    "mediaMaterialized": 0,
+    "microtask": {
+      "originalBlob": "a3cf0648a0d8760e0874b1398051eba0222c0d51",
+      "site": "/noname/ui/create/index.js:1483:7",
+      "generatedSha256": "8586dafb50fc50a59ba6e09da36f23b9efb20b157971290c966a88fe3abefe2c"
+    },
+    "raf": [
+      {
+        "originalBlob": "4104a4ef8ca604094676ee3479e897dfd142ff3c",
+        "site": "/noname/game/index.js:506:5",
+        "generatedSha256": "d8bee2fe8a515879b4c099a5c3efdfb83e6a84bd198b10a79ebb17ed3578b977"
+      },
+      {
+        "originalBlob": "4351b4824b6c4b7128d1009d9c981271734c78fe",
+        "site": "/noname/library/element/player.js:14337:19",
+        "generatedSha256": "d575be76c4699602e9bad6831d5baecfda1531317f216c2a0e2c44f28a8ad364"
+      }
+    ]
+  },
+  "candidate": {
+    "commit": "ac021a4a62c72da211dac7ef86fb9dcacb900912",
+    "tree": "a77b447835a70bfbd3e55c8959f52dfdbf115442",
+    "run": 52220898859,
+    "job": 161486340827,
+    "conclusion": "failure",
+    "nodeContractPassed": 7,
+    "controlledChromeGluePassed": 6
+  },
+  "prior": [
+    {
+      "candidate": "ca1e60237b1c5c68e399e126c595fc581e04ed3e",
+      "run": 52216560114,
+      "job": 161472420261,
+      "conclusion": "failure",
+      "reason": "glue fixture installReplay not visible; production skipped"
+    },
+    {
+      "candidate": "de796262857bd2d75881bacdf82c05e47f430361",
+      "run": 52216837863,
+      "job": 161473307626,
+      "conclusion": "failure",
+      "reason": "controlled source interval unsupported at actual arena before start; Node7/glue3/build980 green"
+    },
+    {
+      "candidate": "e9cff5b1326e734b22a682e7d0a476136dad3ae9",
+      "run": 52220257190,
+      "job": 161484266094,
+      "conclusion": "success",
+      "scope": "combined independent glue only, 7 Node and 6 actual Chrome checks"
+    },
+    {
+      "candidate": "e9cff5b1326e734b22a682e7d0a476136dad3ae9",
+      "run": 52220421765,
+      "job": 161484783494,
+      "conclusion": "failure",
+      "reason": "actual build and glue pass; RAF mapping environment variable absent before App boot"
+    }
+  ],
+  "helpers": {
+    "timer": {
+      "commit": "62e1bcfe3c002dcfc010b67c4286840618e51e76",
+      "blob": "1b0e3791328c2f7eb49f75fe9b9ba2ceaa3d8b61"
+    },
+    "microtask": {
+      "commit": "dd584d471068b4c2845b452e946bbacbcd6b6c08",
+      "blob": "648d369dd70f9a0ec4a36e658c8a8030c6695cf0"
+    },
+    "raf": {
+      "commit": "232481fdfb43622a219ec4b3bede5020dfcb46a0",
+      "blob": "98331fd66b07f863638e71ddfedc0c9c68cd1ed0"
+    }
+  },
+  "observedRecord": {
+    "booted": true,
+    "started": true,
+    "over": true,
+    "nativeLocalResult": false,
+    "perspective": {
+      "mode": "identity",
+      "perspectiveSeat": "0",
+      "identity": "fan",
+      "resultKind": "local-boolean"
+    },
+    "phase": 5,
+    "players": [
+      {
+        "seat": "1",
+        "name": "lvmeng",
+        "identity": "zhu",
+        "hp": 3,
+        "maxHp": 4,
+        "hand": 2,
+        "dead": false
+      },
+      {
+        "seat": "0",
+        "name": "diaochan",
+        "identity": "fan",
+        "hp": 0,
+        "maxHp": 3,
+        "hand": 2,
+        "dead": true
+      }
+    ],
+    "allHistory": {
+      "count": 341,
+      "digest": "76e1cb4405e2cc6ad5d1bac866273b8de187e66324dac688843a2ac542bd5a41",
+      "truncated": false,
+      "error": null,
+      "parentUnmapped": 0,
+      "originalUnknownKeyFamilies": {
+        "0": 7,
+        "1": 5,
+        "button": 1,
+        "card": 13,
+        "result": 13,
+        "used": 9,
+        "vcards": 1,
+        "color": 2,
+        "judge": 2,
+        "name": 2,
+        "node": 2,
+        "number": 2,
+        "suit": 2,
+        "show_map": 1
+      },
+      "typedUnknownDetails": {
+        "0": {
+          "draw:": 7
+        },
+        "1": {
+          "draw:": 5
+        },
+        "button": {
+          "chooseButton:": 1
+        },
+        "card": {
+          "chooseToUse:": 9,
+          "chooseToRespond:": 2,
+          "phaseJudge:": 1,
+          "judge:": 1
+        },
+        "result": {
+          "chooseToUse:": 13
+        },
+        "used": {
+          "chooseToUse:": 9
+        },
+        "vcards": {
+          "replaceEquip:": 1
+        },
+        "color": {
+          "phaseJudge:": 1,
+          "judge:": 1
+        },
+        "judge": {
+          "phaseJudge:": 1,
+          "judge:": 1
+        },
+        "name": {
+          "phaseJudge:": 1,
+          "judge:": 1
+        },
+        "node": {
+          "phaseJudge:": 1,
+          "judge:": 1
+        },
+        "number": {
+          "phaseJudge:": 1,
+          "judge:": 1
+        },
+        "suit": {
+          "phaseJudge:": 1,
+          "judge:": 1
+        },
+        "show_map": {
+          "showCards:": 1
+        }
+      },
+      "unsupportedCount": 0
+    },
+    "switches": {
+      "digest": "cfd9efdbd6a2e1edc43566bdae13ddde8629481c2e7a106e7b7803c09669b58b",
+      "unmapped": [],
+      "bootstrapRootWitness": {
+        "source": "initialGameEvent()",
+        "nativeRoot": true,
+        "finished": true,
+        "unstarted": true,
+        "firstAnnouncement": 1,
+        "exactTransition": true
+      }
+    },
+    "random": {
+      "count": 782,
+      "digest": "6ffaee1974f28f8140e1f94fca30c6999d714e3e7cdfad779212b68b0d0050c3",
+      "state": 876373626,
+      "globalId": 388
+    },
+    "observedStates": {
+      "initialBoundary": "phaseLoop",
+      "terminalBoundary": "native-onover",
+      "terminalHistoryCount": 341,
+      "terminalSwitchCount": 673,
+      "initial": {
+        "digest": "6d9e239a70d84108c212cb8cef306a7d462ae9e6e575c3025b27c215e41e7138",
+        "players": [
+          {
+            "seat": "0",
+            "name": "diaochan",
+            "identity": "fan",
+            "hp": 3,
+            "maxHp": 3,
+            "dead": false,
+            "zoneCounts": {
+              "h": 4,
+              "s": 0,
+              "e": 0,
+              "j": 0,
+              "x": 0
+            }
+          },
+          {
+            "seat": "1",
+            "name": "lvmeng",
+            "identity": "zhu",
+            "hp": 4,
+            "maxHp": 4,
+            "dead": false,
+            "zoneCounts": {
+              "h": 4,
+              "s": 0,
+              "e": 0,
+              "j": 0,
+              "x": 0
+            }
+          }
+        ],
+        "zoneCounts": {
+          "cardPile": 153,
+          "discardPile": 0,
+          "ordering": 0,
+          "special": 0
+        },
+        "missingPhysicalIds": 0,
+        "clock": {
+          "now": 1798430516793,
+          "date": 1798430515626,
+          "dateDelayed": 207,
+          "dateDelaying": null
+        },
+        "rng": 679,
+        "rngState": 3017965417,
+        "globalId": 294
+      },
+      "mulligan": {
+        "digest": "d4a52bd7101cfd67c3e2e68a4b37c7f449add9cbff753c172c86a6fea5502286",
+        "players": [
+          {
+            "seat": "0",
+            "name": "diaochan",
+            "identity": "fan",
+            "hp": 3,
+            "maxHp": 3,
+            "dead": false,
+            "zoneCounts": {
+              "h": 4,
+              "s": 0,
+              "e": 0,
+              "j": 0,
+              "x": 0
+            }
+          },
+          {
+            "seat": "1",
+            "name": "lvmeng",
+            "identity": "zhu",
+            "hp": 4,
+            "maxHp": 4,
+            "dead": false,
+            "zoneCounts": {
+              "h": 4,
+              "s": 0,
+              "e": 0,
+              "j": 0,
+              "x": 0
+            }
+          }
+        ],
+        "zoneCounts": {
+          "cardPile": 153,
+          "discardPile": 0,
+          "ordering": 0,
+          "special": 0
+        },
+        "missingPhysicalIds": 0,
+        "clock": {
+          "now": 1798430516789,
+          "date": 1798430515626,
+          "dateDelayed": 207,
+          "dateDelaying": null
+        },
+        "rng": 679,
+        "rngState": 3017965417,
+        "globalId": 294
+      },
+      "auto": {
+        "digest": "c4e7e6ea9956ac3e5b808628c91e3d2bfa74f08da6885fc56d3754480b0954ba",
+        "players": [
+          {
+            "seat": "0",
+            "name": "diaochan",
+            "identity": "fan",
+            "hp": 3,
+            "maxHp": 3,
+            "dead": false,
+            "zoneCounts": {
+              "h": 4,
+              "s": 0,
+              "e": 0,
+              "j": 0,
+              "x": 0
+            }
+          },
+          {
+            "seat": "1",
+            "name": "lvmeng",
+            "identity": "zhu",
+            "hp": 4,
+            "maxHp": 4,
+            "dead": false,
+            "zoneCounts": {
+              "h": 4,
+              "s": 0,
+              "e": 1,
+              "j": 0,
+              "x": 0
+            }
+          }
+        ],
+        "zoneCounts": {
+          "cardPile": 151,
+          "discardPile": 0,
+          "ordering": 1,
+          "special": 0
+        },
+        "missingPhysicalIds": 0,
+        "clock": {
+          "now": 1798430518365,
+          "date": 1798430515626,
+          "dateDelayed": 207,
+          "dateDelaying": "2026-12-28T04:01:58.103Z"
+        },
+        "rng": 727,
+        "rngState": 430097177,
+        "globalId": 342
+      },
+      "terminal": {
+        "digest": "32b38f64b71b2dceb4e416fac5923c811457284924eab35b857ba0e6c6fd72b3",
+        "players": [
+          {
+            "seat": "0",
+            "name": "diaochan",
+            "identity": "fan",
+            "hp": 0,
+            "maxHp": 3,
+            "dead": true,
+            "zoneCounts": {
+              "h": 2,
+              "s": 0,
+              "e": 0,
+              "j": 0,
+              "x": 0
+            }
+          },
+          {
+            "seat": "1",
+            "name": "lvmeng",
+            "identity": "zhu",
+            "hp": 3,
+            "maxHp": 4,
+            "dead": false,
+            "zoneCounts": {
+              "h": 2,
+              "s": 0,
+              "e": 0,
+              "j": 0,
+              "x": 0
+            }
+          }
+        ],
+        "zoneCounts": {
+          "cardPile": 140,
+          "discardPile": 16,
+          "ordering": 1,
+          "special": 0
+        },
+        "missingPhysicalIds": 0,
+        "clock": {
+          "now": 1798430526238,
+          "date": 1798430515626,
+          "dateDelayed": 474,
+          "dateDelaying": null
+        },
+        "rng": 782,
+        "rngState": 876373626,
+        "globalId": 388
+      }
+    },
+    "actions": [
+      {
+        "kind": "nativeCharacterButtonClick",
+        "id": "diaochan",
+        "before": {
+          "phase": 0,
+          "active": "chooseButton",
+          "activePlayer": "0",
+          "rng": 239,
+          "options": [
+            "caocao",
+            "daqiao",
+            "diaochan",
+            "ganfuren",
+            "ganning",
+            "gongsunzan",
+            "guanyu",
+            "guojia",
+            "huanggai",
+            "huangyueying",
+            "huatuo",
+            "huaxiong",
+            "liubei",
+            "luxun",
+            "lvbu",
+            "machao",
+            "old_re_lidian",
+            "re_yuanshu",
+            "simayi",
+            "std_panfeng",
+            "std_yuejin",
+            "sunquan",
+            "sunshangxiang",
+            "xf_yiji",
+            "xiahoudun",
+            "xuzhu",
+            "zhangfei",
+            "zhangliao",
+            "zhaoyun",
+            "zhenji",
+            "zhouyu",
+            "zhugeliang"
+          ]
+        }
+      },
+      {
+        "kind": "nativeMulliganDecline",
+        "before": {
+          "phase": 0,
+          "active": "gameDraw",
+          "activePlayer": "1",
+          "me": "0",
+          "rng": 679,
+          "globalId": 294
+        }
+      },
+      {
+        "kind": "nativeAutoUIClick",
+        "before": {
+          "phase": 1,
+          "active": "chooseToRespond",
+          "activePlayer": "0",
+          "rng": 727
+        }
+      }
+    ],
+    "inputHold": null,
+    "tapeSummary": {
+      "diagnostic": {
+        "count": 2549,
+        "bytes": 2228595,
+        "rawStackCount": 1609,
+        "rawStackBytes": 1901623,
+        "controlledTimers": true,
+        "microtaskPending": [],
+        "rafPending": [],
+        "hostPending": [
+          {
+            "token": 4,
+            "handle": 4,
+            "delay": {
+              "type": "number",
+              "value": "30000"
+            },
+            "source": "/noname/ui/create/index.js:2543:28",
+            "callbackName": "timeInterval"
+          },
+          {
+            "token": 350,
+            "handle": 350,
+            "delay": {
+              "type": "number",
+              "value": "1000"
+            },
+            "source": "/noname/init/polyfill.js:24:3",
+            "callbackName": ""
+          },
+          {
+            "token": 358,
+            "handle": 358,
+            "delay": {
+              "type": "number",
+              "value": "500"
+            },
+            "source": "/noname/init/polyfill.js:57:20",
+            "callbackName": ""
+          },
+          {
+            "token": 359,
+            "handle": 359,
+            "delay": {
+              "type": "number",
+              "value": "500"
+            },
+            "source": "/noname/init/polyfill.js:57:20",
+            "callbackName": ""
+          },
+          {
+            "token": 360,
+            "handle": 360,
+            "delay": {
+              "type": "number",
+              "value": "500"
+            },
+            "source": "/noname/init/polyfill.js:57:20",
+            "callbackName": ""
+          },
+          {
+            "token": 362,
+            "handle": 362,
+            "delay": {
+              "type": "number",
+              "value": "500"
+            },
+            "source": "/noname/init/polyfill.js:57:20",
+            "callbackName": ""
+          },
+          {
+            "token": 363,
+            "handle": 363,
+            "delay": {
+              "type": "number",
+              "value": "460"
+            },
+            "source": "/noname/library/skill.js:1869:11",
+            "callbackName": ""
+          },
+          {
+            "token": 365,
+            "handle": 365,
+            "delay": {
+              "type": "number",
+              "value": "1000"
+            },
+            "source": "/noname/init/polyfill.js:238:17",
+            "callbackName": "callback"
+          },
+          {
+            "token": 366,
+            "handle": 366,
+            "delay": {
+              "type": "number",
+              "value": "500"
+            },
+            "source": "/noname/library/element/player.js:15884:7",
+            "callbackName": ""
+          },
+          {
+            "token": 369,
+            "handle": 369,
+            "delay": {
+              "type": "number",
+              "value": "500"
+            },
+            "source": "/noname/init/polyfill.js:57:20",
+            "callbackName": ""
+          },
+          {
+            "token": 370,
+            "handle": 370,
+            "delay": {
+              "type": "number",
+              "value": "500"
+            },
+            "source": "/noname/init/polyfill.js:57:20",
+            "callbackName": ""
+          },
+          {
+            "token": 371,
+            "handle": 371,
+            "delay": {
+              "type": "number",
+              "value": "500"
+            },
+            "source": "/noname/library/element/dialog.js:390:5",
+            "callbackName": ""
+          },
+          {
+            "token": 372,
+            "handle": 372,
+            "delay": {
+              "type": "number",
+              "value": "100"
+            },
+            "source": "/noname/init/polyfill.js:24:3",
+            "callbackName": ""
+          },
+          {
+            "token": 373,
+            "handle": 373,
+            "delay": {
+              "type": "number",
+              "value": "500"
+            },
+            "source": "/noname/init/polyfill.js:24:3",
+            "callbackName": ""
+          },
+          {
+            "token": 374,
+            "handle": 374,
+            "delay": {
+              "type": "number",
+              "value": "500"
+            },
+            "source": "/noname/init/polyfill.js:24:3",
+            "callbackName": ""
+          }
+        ],
+        "hostTransport": {
+          "nativeFires": 260,
+          "replayedFires": 0,
+          "nativeIntervalFires": 0,
+          "replayedIntervalFires": 0,
+          "scheduled": 374
+        },
+        "microtaskTransport": null,
+        "rafTransport": null,
+        "sealed": true,
+        "fault": false,
+        "ordinal": null,
+        "faultDetail": null,
+        "nonFiniteDelays": [
+          {
+            "ordinal": 77,
+            "source": "/noname/ui/create/index.js:2078:29",
+            "numberKind": "NaN",
+            "kind": "number"
+          }
+        ],
+        "unknownStackEntryCount": 47,
+        "lastEntries": [
+          {
+            "ordinal": 2541,
+            "kind": "Math.random",
+            "source": "/noname/get/index.js:1994:40"
+          },
+          {
+            "ordinal": 2542,
+            "kind": "Date.constructor",
+            "source": "/noname/get/index.js:3011:41"
+          },
+          {
+            "ordinal": 2543,
+            "kind": "Date.constructor",
+            "source": "/noname/game/index.js:6661:42"
+          },
+          {
+            "ordinal": 2544,
+            "kind": "host-timer-schedule",
+            "source": {
+              "site": "/noname/init/polyfill.js:24:3",
+              "frames": [
+                "/noname/init/polyfill.js:24:3",
+                "/noname/library/element/control.js:33:18",
+                "/noname/ui/create/index.js:1719:12",
+                "/noname/game/index.js:6788:32",
+                "/mode/identity.js:945:16",
+                "/mode/identity.js:3075:14",
+                "/noname/library/element/content.js:11649:22",
+                "/noname/library/element/GameEvent/compilers/ArrayCompiler.js:26:34",
+                "/noname/library/element/gameEvent.js:253:11",
+                "/noname/library/element/gameEvent.js:218:7",
+                "/noname/library/element/gameEvent.js:303:9"
+              ],
+              "context": {
+                "ambient": {
+                  "active": {
+                    "id": 342,
+                    "name": "die",
+                    "seat": "0"
+                  },
+                  "started": {
+                    "id": 342,
+                    "name": "die",
+                    "seat": "0"
+                  },
+                  "root": {
+                    "id": 2,
+                    "name": "game",
+                    "seat": null
+                  },
+                  "temp": null,
+                  "stack": [
+                    {
+                      "id": 2,
+                      "name": "game",
+                      "seat": null
+                    },
+                    {
+                      "id": 8,
+                      "name": "phaseLoop",
+                      "seat": "1"
+                    },
+                    {
+                      "id": 301,
+                      "name": "phase",
+                      "seat": "1"
+                    },
+                    {
+                      "id": 310,
+                      "name": "phaseUse",
+                      "seat": "1"
+                    },
+                    {
+                      "id": 311,
+                      "name": "chooseToUse",
+                      "seat": "1"
+                    },
+                    {
+                      "id": 312,
+                      "name": "useCard",
+                      "seat": "1"
+                    },
+                    {
+                      "id": 320,
+                      "name": "huogong",
+                      "seat": "1"
+                    },
+                    {
+                      "id": 334,
+                      "name": "damage",
+                      "seat": "0"
+                    },
+                    {
+                      "id": 340,
+                      "name": "dying",
+                      "seat": "0"
+                    },
+                    {
+                      "id": 342,
+                      "name": "die",
+                      "seat": "0"
+                    }
+                  ]
+                },
+                "announced": 673
+              }
+            }
+          },
+          {
+            "ordinal": 2545,
+            "kind": "host-timer-schedule",
+            "source": {
+              "site": "/noname/init/polyfill.js:24:3",
+              "frames": [
+                "/noname/init/polyfill.js:24:3",
+                "/noname/library/element/control.js:37:15",
+                "/noname/ui/create/index.js:1719:12",
+                "/noname/game/index.js:6788:32",
+                "/mode/identity.js:945:16",
+                "/mode/identity.js:3075:14",
+                "/noname/library/element/content.js:11649:22",
+                "/noname/library/element/GameEvent/compilers/ArrayCompiler.js:26:34",
+                "/noname/library/element/gameEvent.js:253:11",
+                "/noname/library/element/gameEvent.js:218:7",
+                "/noname/library/element/gameEvent.js:303:9"
+              ],
+              "context": {
+                "ambient": {
+                  "active": {
+                    "id": 342,
+                    "name": "die",
+                    "seat": "0"
+                  },
+                  "started": {
+                    "id": 342,
+                    "name": "die",
+                    "seat": "0"
+                  },
+                  "root": {
+                    "id": 2,
+                    "name": "game",
+                    "seat": null
+                  },
+                  "temp": null,
+                  "stack": [
+                    {
+                      "id": 2,
+                      "name": "game",
+                      "seat": null
+                    },
+                    {
+                      "id": 8,
+                      "name": "phaseLoop",
+                      "seat": "1"
+                    },
+                    {
+                      "id": 301,
+                      "name": "phase",
+                      "seat": "1"
+                    },
+                    {
+                      "id": 310,
+                      "name": "phaseUse",
+                      "seat": "1"
+                    },
+                    {
+                      "id": 311,
+                      "name": "chooseToUse",
+                      "seat": "1"
+                    },
+                    {
+                      "id": 312,
+                      "name": "useCard",
+                      "seat": "1"
+                    },
+                    {
+                      "id": 320,
+                      "name": "huogong",
+                      "seat": "1"
+                    },
+                    {
+                      "id": 334,
+                      "name": "damage",
+                      "seat": "0"
+                    },
+                    {
+                      "id": 340,
+                      "name": "dying",
+                      "seat": "0"
+                    },
+                    {
+                      "id": 342,
+                      "name": "die",
+                      "seat": "0"
+                    }
+                  ]
+                },
+                "announced": 673
+              }
+            }
+          },
+          {
+            "ordinal": 2546,
+            "kind": "host-timer-schedule",
+            "source": {
+              "site": "/noname/init/polyfill.js:24:3",
+              "frames": [
+                "/noname/init/polyfill.js:24:3",
+                "/noname/ui/index.js:497:15",
+                "/noname/library/element/control.js:82:8",
+                "/noname/ui/create/index.js:1719:12",
+                "/noname/game/index.js:6788:32",
+                "/mode/identity.js:945:16",
+                "/mode/identity.js:3075:14",
+                "/noname/library/element/content.js:11649:22",
+                "/noname/library/element/GameEvent/compilers/ArrayCompiler.js:26:34",
+                "/noname/library/element/gameEvent.js:253:11",
+                "/noname/library/element/gameEvent.js:218:7",
+                "/noname/library/element/gameEvent.js:303:9"
+              ],
+              "context": {
+                "ambient": {
+                  "active": {
+                    "id": 342,
+                    "name": "die",
+                    "seat": "0"
+                  },
+                  "started": {
+                    "id": 342,
+                    "name": "die",
+                    "seat": "0"
+                  },
+                  "root": {
+                    "id": 2,
+                    "name": "game",
+                    "seat": null
+                  },
+                  "temp": null,
+                  "stack": [
+                    {
+                      "id": 2,
+                      "name": "game",
+                      "seat": null
+                    },
+                    {
+                      "id": 8,
+                      "name": "phaseLoop",
+                      "seat": "1"
+                    },
+                    {
+                      "id": 301,
+                      "name": "phase",
+                      "seat": "1"
+                    },
+                    {
+                      "id": 310,
+                      "name": "phaseUse",
+                      "seat": "1"
+                    },
+                    {
+                      "id": 311,
+                      "name": "chooseToUse",
+                      "seat": "1"
+                    },
+                    {
+                      "id": 312,
+                      "name": "useCard",
+                      "seat": "1"
+                    },
+                    {
+                      "id": 320,
+                      "name": "huogong",
+                      "seat": "1"
+                    },
+                    {
+                      "id": 334,
+                      "name": "damage",
+                      "seat": "0"
+                    },
+                    {
+                      "id": 340,
+                      "name": "dying",
+                      "seat": "0"
+                    },
+                    {
+                      "id": 342,
+                      "name": "die",
+                      "seat": "0"
+                    }
+                  ]
+                },
+                "announced": 673
+              }
+            }
+          },
+          {
+            "ordinal": 2547,
+            "kind": "native-onover",
+            "source": null
+          },
+          {
+            "ordinal": 2548,
+            "kind": "host-timer-boundary",
+            "source": null
+          }
+        ]
+      },
+      "tape": {
+        "digest": "956dcee8632ac378efb43ac86192afedad961a6a504f3eb86dcb56a38dc1bff2",
+        "count": 2549,
+        "bytes": 2228595,
+        "rawStackDigest": "7f6af64ac40617c83d936c7e36e8fc2f93aee54567449a2dcab2c040c57227d2",
+        "rawStackBytes": 1901623,
+        "rawStackCount": 1609,
+        "boundary": {
+          "kind": "native-onover",
+          "localResult": false,
+          "pendingCount": 15,
+          "pendingDigest": "3ce4448a7705133a638860c1d4f6bbc946cfb0adf07b38739642059df7e5cc9d",
+          "pending": {
+            "timers": [
+              {
+                "api": "setInterval",
+                "token": 4,
+                "handle": 4,
+                "occurrence": 0,
+                "source": "/noname/ui/create/index.js:2543:28",
+                "callbackName": "timeInterval"
+              },
+              {
+                "api": "setTimeout",
+                "token": 350,
+                "handle": 350,
+                "occurrence": 0,
+                "source": "/noname/init/polyfill.js:24:3",
+                "callbackName": ""
+              },
+              {
+                "api": "setTimeout",
+                "token": 358,
+                "handle": 358,
+                "occurrence": 0,
+                "source": "/noname/init/polyfill.js:57:20",
+                "callbackName": ""
+              },
+              {
+                "api": "setTimeout",
+                "token": 359,
+                "handle": 359,
+                "occurrence": 0,
+                "source": "/noname/init/polyfill.js:57:20",
+                "callbackName": ""
+              },
+              {
+                "api": "setTimeout",
+                "token": 360,
+                "handle": 360,
+                "occurrence": 0,
+                "source": "/noname/init/polyfill.js:57:20",
+                "callbackName": ""
+              },
+              {
+                "api": "setTimeout",
+                "token": 362,
+                "handle": 362,
+                "occurrence": 0,
+                "source": "/noname/init/polyfill.js:57:20",
+                "callbackName": ""
+              },
+              {
+                "api": "setTimeout",
+                "token": 363,
+                "handle": 363,
+                "occurrence": 0,
+                "source": "/noname/library/skill.js:1869:11",
+                "callbackName": ""
+              },
+              {
+                "api": "setTimeout",
+                "token": 365,
+                "handle": 365,
+                "occurrence": 0,
+                "source": "/noname/init/polyfill.js:238:17",
+                "callbackName": "callback"
+              },
+              {
+                "api": "setTimeout",
+                "token": 366,
+                "handle": 366,
+                "occurrence": 0,
+                "source": "/noname/library/element/player.js:15884:7",
+                "callbackName": ""
+              },
+              {
+                "api": "setTimeout",
+                "token": 369,
+                "handle": 369,
+                "occurrence": 0,
+                "source": "/noname/init/polyfill.js:57:20",
+                "callbackName": ""
+              },
+              {
+                "api": "setTimeout",
+                "token": 370,
+                "handle": 370,
+                "occurrence": 0,
+                "source": "/noname/init/polyfill.js:57:20",
+                "callbackName": ""
+              },
+              {
+                "api": "setTimeout",
+                "token": 371,
+                "handle": 371,
+                "occurrence": 0,
+                "source": "/noname/library/element/dialog.js:390:5",
+                "callbackName": ""
+              },
+              {
+                "api": "setTimeout",
+                "token": 372,
+                "handle": 372,
+                "occurrence": 0,
+                "source": "/noname/init/polyfill.js:24:3",
+                "callbackName": ""
+              },
+              {
+                "api": "setTimeout",
+                "token": 373,
+                "handle": 373,
+                "occurrence": 0,
+                "source": "/noname/init/polyfill.js:24:3",
+                "callbackName": ""
+              },
+              {
+                "api": "setTimeout",
+                "token": 374,
+                "handle": 374,
+                "occurrence": 0,
+                "source": "/noname/init/polyfill.js:24:3",
+                "callbackName": ""
+              }
+            ],
+            "microtasks": [],
+            "frames": []
+          },
+          "applicationCleanup": false,
+          "fullRuntimeAccepted": false
+        },
+        "hostTransport": {
+          "nativeFires": 260,
+          "replayedFires": 0,
+          "nativeIntervalFires": 0,
+          "replayedIntervalFires": 0,
+          "scheduled": 374
+        },
+        "microtaskTransport": null,
+        "rafTransport": null,
+        "unknownStackEntryCount": 47,
+        "unknownSourceCount": 0,
+        "counts": {
+          "Date.constructor": 281,
+          "Math.random": 782,
+          "host-microtask-fire": 1,
+          "host-microtask-schedule": 1,
+          "host-timer-boundary": 1,
+          "host-timer-cancel": 171,
+          "host-timer-fire": 260,
+          "host-timer-schedule": 374,
+          "native-checkpoint": 1,
+          "native-event-switch": 673,
+          "native-input": 3,
+          "native-onover": 1
+        }
+      }
+    },
+    "physical": {
+      "schema": "opensha/noname-physical-gate-report/1",
+      "verdict": "hold",
+      "productionEligible": false,
+      "checkpoints": [
+        {
+          "ordinal": 0,
+          "observedCards": 161,
+          "observedZones": 14,
+          "expectedZones": 14,
+          "missingZones": 0,
+          "unknownCoverage": 2,
+          "observedPhysicalIdentity": {
+            "id": "observed-physical-ids",
+            "status": "observed-pass"
+          },
+          "independentUniverseBasis": "unavailable",
+          "declaredUniverseCount": null,
+          "universeConsistency": "hold",
+          "coverageApproved": false
+        },
+        {
+          "ordinal": 1,
+          "observedCards": 161,
+          "observedZones": 14,
+          "expectedZones": 14,
+          "missingZones": 0,
+          "unknownCoverage": 2,
+          "observedPhysicalIdentity": {
+            "id": "observed-physical-ids",
+            "status": "observed-pass"
+          },
+          "independentUniverseBasis": "unavailable",
+          "declaredUniverseCount": null,
+          "universeConsistency": "hold",
+          "coverageApproved": false
+        },
+        {
+          "ordinal": 2,
+          "observedCards": 161,
+          "observedZones": 14,
+          "expectedZones": 14,
+          "missingZones": 0,
+          "unknownCoverage": 2,
+          "observedPhysicalIdentity": {
+            "id": "observed-physical-ids",
+            "status": "observed-pass"
+          },
+          "independentUniverseBasis": "unavailable",
+          "declaredUniverseCount": null,
+          "universeConsistency": "hold",
+          "coverageApproved": false
+        },
+        {
+          "ordinal": 3,
+          "observedCards": 161,
+          "observedZones": 14,
+          "expectedZones": 14,
+          "missingZones": 0,
+          "unknownCoverage": 2,
+          "observedPhysicalIdentity": {
+            "id": "observed-physical-ids",
+            "status": "observed-pass"
+          },
+          "independentUniverseBasis": "unavailable",
+          "declaredUniverseCount": null,
+          "universeConsistency": "hold",
+          "coverageApproved": false
+        }
+      ],
+      "transitions": [
+        {
+          "beforeOrdinal": 0,
+          "afterOrdinal": 1,
+          "observedCardsBefore": 161,
+          "observedCardsAfter": 161,
+          "observedIdentitySetEqual": true,
+          "observedMissingAtAfter": 0,
+          "observedAddedAtAfter": 0,
+          "observedChangedLocations": 0,
+          "declaredUniverseSetEqual": null,
+          "movementReceiptCount": 0,
+          "moveReplay": "hold",
+          "coverageApproved": false
+        },
+        {
+          "beforeOrdinal": 1,
+          "afterOrdinal": 2,
+          "observedCardsBefore": 161,
+          "observedCardsAfter": 161,
+          "observedIdentitySetEqual": true,
+          "observedMissingAtAfter": 0,
+          "observedAddedAtAfter": 0,
+          "observedChangedLocations": 3,
+          "declaredUniverseSetEqual": null,
+          "movementReceiptCount": 0,
+          "moveReplay": "hold",
+          "coverageApproved": false
+        },
+        {
+          "beforeOrdinal": 2,
+          "afterOrdinal": 3,
+          "observedCardsBefore": 161,
+          "observedCardsAfter": 161,
+          "observedIdentitySetEqual": true,
+          "observedMissingAtAfter": 0,
+          "observedAddedAtAfter": 0,
+          "observedChangedLocations": 20,
+          "declaredUniverseSetEqual": null,
+          "movementReceiptCount": 0,
+          "moveReplay": "hold",
+          "coverageApproved": false
+        }
+      ],
+      "checks": [
+        {
+          "id": "physical-card-uniqueness",
+          "status": "hold",
+          "missing": "independently approved complete native physical identity/zone capture profile"
+        },
+        {
+          "id": "physical-zone-conservation",
+          "status": "hold",
+          "missing": "approved full native state coverage and actual creation/removal/move observation; conditional calculations are not proof of collection completeness"
+        },
+        {
+          "id": "payment-idempotence",
+          "status": "hold",
+          "missing": "actual authenticated cost/command identity, exact revision, payment receipt and legality; card movement alone is insufficient"
+        },
+        {
+          "id": "authenticated-legal-command-revision",
+          "status": "hold"
+        },
+        {
+          "id": "legal-terminal-result",
+          "status": "hold"
+        },
+        {
+          "id": "formal-equivalence",
+          "status": "hold"
+        }
+      ]
+    },
+    "resources": {
+      "diagnostics": [
+        {
+          "path": "/vue",
+          "type": "script",
+          "status": 404,
+          "contentType": null
+        },
+        {
+          "path": "/vue",
+          "type": "script",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/jit-test.ts",
+          "type": "script",
+          "status": 200,
+          "contentType": "video/mp2t"
+        },
+        {
+          "path": "/vue",
+          "type": "script",
+          "status": 404,
+          "contentType": null
+        },
+        {
+          "path": "/vue",
+          "type": "script",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/jit-test.ts",
+          "type": "script",
+          "status": 200,
+          "contentType": "video/mp2t"
+        },
+        {
+          "path": "/preload.js",
+          "type": "script",
+          "status": 404,
+          "contentType": null
+        },
+        {
+          "path": "/preload.js",
+          "type": "script",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/theme/style/card",
+          "type": "stylesheet",
+          "status": 404,
+          "contentType": null
+        },
+        {
+          "path": "/theme/style/card",
+          "type": "stylesheet",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/font/xinwei.woff2",
+          "type": "font",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "path": "/font/huangcao.woff2",
+          "type": "font",
+          "failure": "net::ERR_FAILED"
+        }
+      ],
+      "externalDenied": 0,
+      "audioDenied": 0,
+      "devClientDenied": 0,
+      "placeholders": 59,
+      "fontsDenied": 2,
+      "readOnlyFsCalls": 3,
+      "deniedFsWrites": 0
+    }
+  },
+  "strictReplay": {
+    "booted": false,
+    "started": false,
+    "over": false,
+    "nativeLocalResult": null,
+    "perspective": null,
+    "phase": 0,
+    "players": [],
+    "allHistory": {
+      "count": 0,
+      "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "truncated": false,
+      "error": null,
+      "parentUnmapped": 0,
+      "originalUnknownKeyFamilies": {},
+      "typedUnknownDetails": {},
+      "unsupportedCount": 0
+    },
+    "switches": {
+      "digest": "25e04617fe7f20cb9e604293760873b1ad310f3880f280e64ba1dd399a5408b1",
+      "unmapped": [
+        {
+          "ordinal": 1,
+          "active": {
+            "name": "",
+            "parent": null,
+            "mapped": null
+          },
+          "previous": null
+        }
+      ],
+      "bootstrapRootWitness": {
+        "source": "initialGameEvent()",
+        "nativeRoot": true,
+        "finished": true,
+        "unstarted": true,
+        "firstAnnouncement": 1,
+        "exactTransition": false
+      }
+    },
+    "random": {
+      "count": 72,
+      "digest": "2ea66da809c41fd2db04f5f710eab6a764c95e6654a5bc65741d6ddea090314f",
+      "state": 3624653780,
+      "globalId": 0
+    },
+    "observedStates": {
+      "initialBoundary": null,
+      "terminalBoundary": "last-observed",
+      "terminalHistoryCount": null,
+      "terminalSwitchCount": null,
+      "initial": null,
+      "mulligan": null,
+      "auto": null,
+      "terminal": {
+        "digest": "344fc4415e935c822a163c329dad5609af261d2069a8342a8a85262187092808",
+        "players": [],
+        "zoneCounts": {
+          "cardPile": null,
+          "discardPile": null,
+          "ordering": null,
+          "special": null
+        },
+        "missingPhysicalIds": 0,
+        "clock": {
+          "now": 1798430530841,
+          "date": null,
+          "dateDelayed": null,
+          "dateDelaying": null
+        },
+        "rng": 72,
+        "rngState": 3624653780,
+        "globalId": 0
+      }
+    },
+    "actions": [],
+    "inputHold": {
+      "reason": "source tape fault or install failure"
+    },
+    "tapeSummary": {
+      "diagnostic": {
+        "count": 74,
+        "bytes": 35310,
+        "rawStackCount": 73,
+        "rawStackBytes": 51665,
+        "controlledTimers": true,
+        "microtaskPending": [],
+        "rafPending": [],
+        "hostPending": [
+          {
+            "token": 1,
+            "handle": 1,
+            "delay": {
+              "type": "number",
+              "value": "90000"
+            },
+            "source": "/noname/init/index.js:32:28",
+            "callbackName": "reset"
+          }
+        ],
+        "hostTransport": null,
+        "microtaskTransport": null,
+        "rafTransport": null,
+        "sealed": false,
+        "fault": true,
+        "ordinal": 74,
+        "faultDetail": {
+          "ordinal": 74,
+          "expected": {
+            "ordinal": 74,
+            "kind": "Math.random",
+            "api": null,
+            "token": null,
+            "source": "/character/xianding.js:53637:17"
+          },
+          "actual": null,
+          "controlled": null
+        },
+        "nonFiniteDelays": [],
+        "unknownStackEntryCount": 0,
+        "lastEntries": [
+          {
+            "ordinal": 66,
+            "kind": "Math.random",
+            "source": "/noname/init/polyfill.js:452:32"
+          },
+          {
+            "ordinal": 67,
+            "kind": "Math.random",
+            "source": "/noname/get/index.js:1413:36"
+          },
+          {
+            "ordinal": 68,
+            "kind": "Math.random",
+            "source": "/noname/init/polyfill.js:452:32"
+          },
+          {
+            "ordinal": 69,
+            "kind": "Math.random",
+            "source": "/noname/get/index.js:1413:36"
+          },
+          {
+            "ordinal": 70,
+            "kind": "Math.random",
+            "source": "/noname/init/polyfill.js:452:32"
+          },
+          {
+            "ordinal": 71,
+            "kind": "Math.random",
+            "source": "/noname/get/index.js:1413:36"
+          },
+          {
+            "ordinal": 72,
+            "kind": "Math.random",
+            "source": "/noname/init/polyfill.js:452:32"
+          },
+          {
+            "ordinal": 73,
+            "kind": "Math.random",
+            "source": "/noname/get/index.js:1413:36"
+          }
+        ]
+      },
+      "error": "source call order mismatch at 74 Math.random expectedKind=Math.random source=/character/sixiang.js:7452:17",
+      "tape": null
+    },
+    "physical": {
+      "verdict": "hold",
+      "reason": "no complete enumerated seat checkpoint",
+      "productionEligible": false
+    },
+    "resources": {
+      "diagnostics": [
+        {
+          "path": "/vue",
+          "type": "script",
+          "status": 404,
+          "contentType": null
+        },
+        {
+          "path": "/vue",
+          "type": "script",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/jit-test.ts",
+          "type": "script",
+          "status": 200,
+          "contentType": "video/mp2t"
+        },
+        {
+          "path": "/vue",
+          "type": "script",
+          "status": 404,
+          "contentType": null
+        },
+        {
+          "path": "/vue",
+          "type": "script",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/jit-test.ts",
+          "type": "script",
+          "status": 200,
+          "contentType": "video/mp2t"
+        },
+        {
+          "path": "/preload.js",
+          "type": "script",
+          "status": 404,
+          "contentType": null
+        },
+        {
+          "path": "/preload.js",
+          "type": "script",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/theme/style/card",
+          "type": "stylesheet",
+          "status": 404,
+          "contentType": null
+        },
+        {
+          "path": "/theme/style/card",
+          "type": "stylesheet",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/browser-replay-adapter.mjs",
+          "type": "xhr",
+          "status": 404,
+          "contentType": null
+        }
+      ],
+      "externalDenied": 0,
+      "audioDenied": 0,
+      "devClientDenied": 0,
+      "placeholders": 1,
+      "fontsDenied": 0,
+      "readOnlyFsCalls": 2,
+      "deniedFsWrites": 0
+    }
+  },
+  "extraSeedObservation": {
+    "booted": true,
+    "started": true,
+    "over": false,
+    "nativeLocalResult": null,
+    "perspective": null,
+    "phase": 1,
+    "players": [
+      {
+        "seat": "0",
+        "name": "diaochan",
+        "identity": "fan",
+        "hp": 3,
+        "maxHp": 3,
+        "hand": 3,
+        "dead": false
+      },
+      {
+        "seat": "1",
+        "name": "lvmeng",
+        "identity": "zhu",
+        "hp": 4,
+        "maxHp": 4,
+        "hand": 3,
+        "dead": false
+      }
+    ],
+    "allHistory": {
+      "count": 78,
+      "digest": "ad24cebbcf9b4acf920ff30cfb3490af56e28678ec387c9c87247e2271bd9f15",
+      "truncated": false,
+      "error": null,
+      "parentUnmapped": 0,
+      "originalUnknownKeyFamilies": {
+        "0": 1,
+        "1": 1,
+        "button": 1,
+        "card": 3,
+        "result": 2,
+        "used": 3,
+        "vcards": 1
+      },
+      "typedUnknownDetails": {
+        "0": {
+          "draw:": 1
+        },
+        "1": {
+          "draw:": 1
+        },
+        "button": {
+          "chooseButton:": 1
+        },
+        "card": {
+          "chooseToUse:": 3
+        },
+        "result": {
+          "chooseToUse:": 2
+        },
+        "used": {
+          "chooseToUse:": 3
+        },
+        "vcards": {
+          "replaceEquip:": 1
+        }
+      },
+      "unsupportedCount": 0
+    },
+    "switches": {
+      "digest": "f4214145e38cf71cb715f9bcb5dfc286085214145229745006112fe6abb58ea1",
+      "unmapped": [],
+      "bootstrapRootWitness": {
+        "source": "initialGameEvent()",
+        "nativeRoot": true,
+        "finished": true,
+        "unstarted": true,
+        "firstAnnouncement": 1,
+        "exactTransition": true
+      }
+    },
+    "random": {
+      "count": 740,
+      "digest": "ad7b0e63702725caa82bd7c4e6d661bf63cb625cfaa16b18040de22b2263dfb0",
+      "state": 1306595264,
+      "globalId": 351
+    },
+    "observedStates": {
+      "initialBoundary": "phaseLoop",
+      "terminalBoundary": "last-observed",
+      "terminalHistoryCount": null,
+      "terminalSwitchCount": null,
+      "initial": {
+        "digest": "f54b7520895d0951a98fd735a0d28f72a538c60c5fe4e34a7f993432d1ac12c6",
+        "players": [
+          {
+            "seat": "0",
+            "name": "diaochan",
+            "identity": "fan",
+            "hp": 3,
+            "maxHp": 3,
+            "dead": false,
+            "zoneCounts": {
+              "h": 4,
+              "s": 0,
+              "e": 0,
+              "j": 0,
+              "x": 0
+            }
+          },
+          {
+            "seat": "1",
+            "name": "lvmeng",
+            "identity": "zhu",
+            "hp": 4,
+            "maxHp": 4,
+            "dead": false,
+            "zoneCounts": {
+              "h": 4,
+              "s": 0,
+              "e": 0,
+              "j": 0,
+              "x": 0
+            }
+          }
+        ],
+        "zoneCounts": {
+          "cardPile": 153,
+          "discardPile": 0,
+          "ordering": 0,
+          "special": 0
+        },
+        "missingPhysicalIds": 0,
+        "clock": {
+          "now": 1798430533979,
+          "date": 1798430532972,
+          "dateDelayed": 207,
+          "dateDelaying": null
+        },
+        "rng": 679,
+        "rngState": 3017965417,
+        "globalId": 294
+      },
+      "mulligan": {
+        "digest": "946810316bc09e8f9efad4214e308d76ac7174e9eada236f4e07817a6320cf10",
+        "players": [
+          {
+            "seat": "0",
+            "name": "diaochan",
+            "identity": "fan",
+            "hp": 3,
+            "maxHp": 3,
+            "dead": false,
+            "zoneCounts": {
+              "h": 4,
+              "s": 0,
+              "e": 0,
+              "j": 0,
+              "x": 0
+            }
+          },
+          {
+            "seat": "1",
+            "name": "lvmeng",
+            "identity": "zhu",
+            "hp": 4,
+            "maxHp": 4,
+            "dead": false,
+            "zoneCounts": {
+              "h": 4,
+              "s": 0,
+              "e": 0,
+              "j": 0,
+              "x": 0
+            }
+          }
+        ],
+        "zoneCounts": {
+          "cardPile": 153,
+          "discardPile": 0,
+          "ordering": 0,
+          "special": 0
+        },
+        "missingPhysicalIds": 0,
+        "clock": {
+          "now": 1798430533976,
+          "date": 1798430532972,
+          "dateDelayed": 207,
+          "dateDelaying": null
+        },
+        "rng": 679,
+        "rngState": 3017965417,
+        "globalId": 294
+      },
+      "auto": null,
+      "terminal": {
+        "digest": "8a8c31b99f3ee94598f5319d28bfbec6130dde98ec02a59d5328f1fc46a36886",
+        "players": [
+          {
+            "seat": "0",
+            "name": "diaochan",
+            "identity": "fan",
+            "hp": 3,
+            "maxHp": 3,
+            "dead": false,
+            "zoneCounts": {
+              "h": 3,
+              "s": 0,
+              "e": 0,
+              "j": 0,
+              "x": 0
+            }
+          },
+          {
+            "seat": "1",
+            "name": "lvmeng",
+            "identity": "zhu",
+            "hp": 4,
+            "maxHp": 4,
+            "dead": false,
+            "zoneCounts": {
+              "h": 3,
+              "s": 0,
+              "e": 1,
+              "j": 0,
+              "x": 0
+            }
+          }
+        ],
+        "zoneCounts": {
+          "cardPile": 151,
+          "discardPile": 2,
+          "ordering": 1,
+          "special": 0
+        },
+        "missingPhysicalIds": 0,
+        "clock": {
+          "now": 1798430536577,
+          "date": 1798430532972,
+          "dateDelayed": 207,
+          "dateDelaying": "2026-12-28T04:02:16.371Z"
+        },
+        "rng": 740,
+        "rngState": 1306595264,
+        "globalId": 351
+      }
+    },
+    "actions": [
+      {
+        "kind": "nativeCharacterButtonClick",
+        "id": "diaochan",
+        "before": {
+          "phase": 0,
+          "active": "chooseButton",
+          "activePlayer": "0",
+          "rng": 239,
+          "options": [
+            "caocao",
+            "daqiao",
+            "diaochan",
+            "ganfuren",
+            "ganning",
+            "gongsunzan",
+            "guanyu",
+            "guojia",
+            "huanggai",
+            "huangyueying",
+            "huatuo",
+            "huaxiong",
+            "liubei",
+            "luxun",
+            "lvbu",
+            "machao",
+            "old_re_lidian",
+            "re_yuanshu",
+            "simayi",
+            "std_panfeng",
+            "std_yuejin",
+            "sunquan",
+            "sunshangxiang",
+            "xf_yiji",
+            "xiahoudun",
+            "xuzhu",
+            "zhangfei",
+            "zhangliao",
+            "zhaoyun",
+            "zhenji",
+            "zhouyu",
+            "zhugeliang"
+          ]
+        }
+      },
+      {
+        "kind": "nativeMulliganDecline",
+        "before": {
+          "phase": 0,
+          "active": "gameDraw",
+          "activePlayer": "1",
+          "me": "0",
+          "rng": 679,
+          "globalId": 294
+        }
+      }
+    ],
+    "inputHold": {
+      "reason": "replay auto window differs",
+      "expected": {
+        "phase": 1,
+        "active": "chooseToRespond",
+        "activePlayer": "0",
+        "rng": 727
+      },
+      "observed": {
+        "phase": 1,
+        "active": "chooseToDiscard",
+        "activePlayer": "0",
+        "rng": 740
+      }
+    },
+    "tapeSummary": {
+      "diagnostic": {
+        "count": 1192,
+        "bytes": 1156988,
+        "rawStackCount": 965,
+        "rawStackBytes": 1193710,
+        "controlledTimers": true,
+        "microtaskPending": [],
+        "rafPending": [],
+        "hostPending": [
+          {
+            "token": 4,
+            "handle": 4,
+            "delay": {
+              "type": "number",
+              "value": "30000"
+            },
+            "source": "/noname/ui/create/index.js:2543:28",
+            "callbackName": "timeInterval"
+          },
+          {
+            "token": 87,
+            "handle": 87,
+            "delay": {
+              "type": "number",
+              "value": "1000"
+            },
+            "source": "/noname/init/polyfill.js:24:3",
+            "callbackName": ""
+          },
+          {
+            "token": 103,
+            "handle": 103,
+            "delay": {
+              "type": "number",
+              "value": "1000"
+            },
+            "source": "/noname/init/polyfill.js:238:17",
+            "callbackName": "callback"
+          },
+          {
+            "token": 104,
+            "handle": 104,
+            "delay": {
+              "type": "number",
+              "value": "500"
+            },
+            "source": "/noname/library/element/player.js:15884:7",
+            "callbackName": ""
+          },
+          {
+            "token": 105,
+            "handle": 105,
+            "delay": {
+              "type": "number",
+              "value": "1000"
+            },
+            "source": "/noname/init/polyfill.js:238:17",
+            "callbackName": "callback"
+          },
+          {
+            "token": 107,
+            "handle": 107,
+            "delay": {
+              "type": "number",
+              "value": "500"
+            },
+            "source": "/noname/init/polyfill.js:24:3",
+            "callbackName": ""
+          },
+          {
+            "token": 108,
+            "handle": 108,
+            "delay": {
+              "type": "number",
+              "value": "500"
+            },
+            "source": "/noname/init/polyfill.js:24:3",
+            "callbackName": ""
+          },
+          {
+            "token": 109,
+            "handle": 109,
+            "delay": {
+              "type": "number",
+              "value": "500"
+            },
+            "source": "/noname/library/element/dialog.js:390:5",
+            "callbackName": ""
+          },
+          {
+            "token": 110,
+            "handle": 110,
+            "delay": {
+              "type": "number",
+              "value": "500"
+            },
+            "source": "/noname/init/polyfill.js:57:20",
+            "callbackName": ""
+          },
+          {
+            "token": 111,
+            "handle": 111,
+            "delay": {
+              "type": "number",
+              "value": "500"
+            },
+            "source": "/noname/init/polyfill.js:57:20",
+            "callbackName": ""
+          }
+        ],
+        "hostTransport": null,
+        "microtaskTransport": null,
+        "rafTransport": null,
+        "sealed": false,
+        "fault": false,
+        "ordinal": null,
+        "faultDetail": null,
+        "nonFiniteDelays": [
+          {
+            "ordinal": 77,
+            "source": "/noname/ui/create/index.js:2078:29",
+            "numberKind": "NaN",
+            "kind": "number"
+          }
+        ],
+        "unknownStackEntryCount": 13,
+        "lastEntries": [
+          {
+            "ordinal": 1184,
+            "kind": "Date.constructor",
+            "source": "/noname/game/PauseManager.js:30:51"
+          },
+          {
+            "ordinal": 1185,
+            "kind": "host-timer-fire",
+            "source": null
+          },
+          {
+            "ordinal": 1186,
+            "kind": "host-timer-fire",
+            "source": null
+          },
+          {
+            "ordinal": 1187,
+            "kind": "host-timer-fire",
+            "source": null
+          },
+          {
+            "ordinal": 1188,
+            "kind": "host-timer-fire",
+            "source": null
+          },
+          {
+            "ordinal": 1189,
+            "kind": "host-timer-schedule",
+            "source": {
+              "site": "/noname/init/polyfill.js:57:20",
+              "frames": [
+                "/noname/init/polyfill.js:57:20",
+                "/noname/game/index.js:5113:24"
+              ],
+              "context": {
+                "ambient": {
+                  "active": {
+                    "id": 79,
+                    "name": "chooseToDiscard",
+                    "seat": "0"
+                  },
+                  "started": {
+                    "id": 79,
+                    "name": "chooseToDiscard",
+                    "seat": "0"
+                  },
+                  "root": {
+                    "id": 2,
+                    "name": "game",
+                    "seat": null
+                  },
+                  "temp": null,
+                  "stack": [
+                    {
+                      "id": 2,
+                      "name": "game",
+                      "seat": null
+                    },
+                    {
+                      "id": 8,
+                      "name": "phaseLoop",
+                      "seat": "1"
+                    },
+                    {
+                      "id": 9,
+                      "name": "phase",
+                      "seat": "1"
+                    },
+                    {
+                      "id": 18,
+                      "name": "phaseUse",
+                      "seat": "1"
+                    },
+                    {
+                      "id": 66,
+                      "name": "chooseToUse",
+                      "seat": "1"
+                    },
+                    {
+                      "id": 67,
+                      "name": "useCard",
+                      "seat": "1"
+                    },
+                    {
+                      "id": 73,
+                      "name": "useCardToPlayered",
+                      "seat": "1"
+                    },
+                    {
+                      "id": 74,
+                      "name": "arrangeTrigger",
+                      "seat": null
+                    },
+                    {
+                      "id": 75,
+                      "name": "trigger",
+                      "seat": "1"
+                    },
+                    {
+                      "id": 78,
+                      "name": "cixiong_skill",
+                      "seat": "1"
+                    },
+                    {
+                      "id": 79,
+                      "name": "chooseToDiscard",
+                      "seat": "0"
+                    }
+                  ]
+                },
+                "announced": 146
+              }
+            }
+          },
+          {
+            "ordinal": 1190,
+            "kind": "host-timer-fire",
+            "source": null
+          },
+          {
+            "ordinal": 1191,
+            "kind": "host-timer-schedule",
+            "source": {
+              "site": "/noname/init/polyfill.js:57:20",
+              "frames": [
+                "/noname/init/polyfill.js:57:20",
+                "/noname/library/element/player.js:15880:22"
+              ],
+              "context": {
+                "ambient": {
+                  "active": {
+                    "id": 79,
+                    "name": "chooseToDiscard",
+                    "seat": "0"
+                  },
+                  "started": {
+                    "id": 79,
+                    "name": "chooseToDiscard",
+                    "seat": "0"
+                  },
+                  "root": {
+                    "id": 2,
+                    "name": "game",
+                    "seat": null
+                  },
+                  "temp": null,
+                  "stack": [
+                    {
+                      "id": 2,
+                      "name": "game",
+                      "seat": null
+                    },
+                    {
+                      "id": 8,
+                      "name": "phaseLoop",
+                      "seat": "1"
+                    },
+                    {
+                      "id": 9,
+                      "name": "phase",
+                      "seat": "1"
+                    },
+                    {
+                      "id": 18,
+                      "name": "phaseUse",
+                      "seat": "1"
+                    },
+                    {
+                      "id": 66,
+                      "name": "chooseToUse",
+                      "seat": "1"
+                    },
+                    {
+                      "id": 67,
+                      "name": "useCard",
+                      "seat": "1"
+                    },
+                    {
+                      "id": 73,
+                      "name": "useCardToPlayered",
+                      "seat": "1"
+                    },
+                    {
+                      "id": 74,
+                      "name": "arrangeTrigger",
+                      "seat": null
+                    },
+                    {
+                      "id": 75,
+                      "name": "trigger",
+                      "seat": "1"
+                    },
+                    {
+                      "id": 78,
+                      "name": "cixiong_skill",
+                      "seat": "1"
+                    },
+                    {
+                      "id": 79,
+                      "name": "chooseToDiscard",
+                      "seat": "0"
+                    }
+                  ]
+                },
+                "announced": 146
+              }
+            }
+          }
+        ]
+      },
+      "error": "unconsumed pending host callbacks",
+      "tape": null
+    },
+    "physical": {
+      "schema": "opensha/noname-physical-gate-report/1",
+      "verdict": "hold",
+      "productionEligible": false,
+      "checkpoints": [
+        {
+          "ordinal": 0,
+          "observedCards": 161,
+          "observedZones": 14,
+          "expectedZones": 14,
+          "missingZones": 0,
+          "unknownCoverage": 2,
+          "observedPhysicalIdentity": {
+            "id": "observed-physical-ids",
+            "status": "observed-pass"
+          },
+          "independentUniverseBasis": "unavailable",
+          "declaredUniverseCount": null,
+          "universeConsistency": "hold",
+          "coverageApproved": false
+        },
+        {
+          "ordinal": 1,
+          "observedCards": 161,
+          "observedZones": 14,
+          "expectedZones": 14,
+          "missingZones": 0,
+          "unknownCoverage": 2,
+          "observedPhysicalIdentity": {
+            "id": "observed-physical-ids",
+            "status": "observed-pass"
+          },
+          "independentUniverseBasis": "unavailable",
+          "declaredUniverseCount": null,
+          "universeConsistency": "hold",
+          "coverageApproved": false
+        },
+        {
+          "ordinal": 2,
+          "observedCards": 161,
+          "observedZones": 14,
+          "expectedZones": 14,
+          "missingZones": 0,
+          "unknownCoverage": 2,
+          "observedPhysicalIdentity": {
+            "id": "observed-physical-ids",
+            "status": "observed-pass"
+          },
+          "independentUniverseBasis": "unavailable",
+          "declaredUniverseCount": null,
+          "universeConsistency": "hold",
+          "coverageApproved": false
+        }
+      ],
+      "transitions": [
+        {
+          "beforeOrdinal": 0,
+          "afterOrdinal": 1,
+          "observedCardsBefore": 161,
+          "observedCardsAfter": 161,
+          "observedIdentitySetEqual": true,
+          "observedMissingAtAfter": 0,
+          "observedAddedAtAfter": 0,
+          "observedChangedLocations": 0,
+          "declaredUniverseSetEqual": null,
+          "movementReceiptCount": 0,
+          "moveReplay": "hold",
+          "coverageApproved": false
+        },
+        {
+          "beforeOrdinal": 1,
+          "afterOrdinal": 2,
+          "observedCardsBefore": 161,
+          "observedCardsAfter": 161,
+          "observedIdentitySetEqual": true,
+          "observedMissingAtAfter": 0,
+          "observedAddedAtAfter": 0,
+          "observedChangedLocations": 5,
+          "declaredUniverseSetEqual": null,
+          "movementReceiptCount": 0,
+          "moveReplay": "hold",
+          "coverageApproved": false
+        }
+      ],
+      "checks": [
+        {
+          "id": "physical-card-uniqueness",
+          "status": "hold",
+          "missing": "independently approved complete native physical identity/zone capture profile"
+        },
+        {
+          "id": "physical-zone-conservation",
+          "status": "hold",
+          "missing": "approved full native state coverage and actual creation/removal/move observation; conditional calculations are not proof of collection completeness"
+        },
+        {
+          "id": "payment-idempotence",
+          "status": "hold",
+          "missing": "actual authenticated cost/command identity, exact revision, payment receipt and legality; card movement alone is insufficient"
+        },
+        {
+          "id": "authenticated-legal-command-revision",
+          "status": "hold"
+        },
+        {
+          "id": "legal-terminal-result",
+          "status": "hold"
+        },
+        {
+          "id": "formal-equivalence",
+          "status": "hold"
+        }
+      ]
+    },
+    "resources": {
+      "diagnostics": [
+        {
+          "path": "/vue",
+          "type": "script",
+          "status": 404,
+          "contentType": null
+        },
+        {
+          "path": "/vue",
+          "type": "script",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/jit-test.ts",
+          "type": "script",
+          "status": 200,
+          "contentType": "video/mp2t"
+        },
+        {
+          "path": "/vue",
+          "type": "script",
+          "status": 404,
+          "contentType": null
+        },
+        {
+          "path": "/vue",
+          "type": "script",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/jit-test.ts",
+          "type": "script",
+          "status": 200,
+          "contentType": "video/mp2t"
+        },
+        {
+          "path": "/preload.js",
+          "type": "script",
+          "status": 404,
+          "contentType": null
+        },
+        {
+          "path": "/preload.js",
+          "type": "script",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/theme/style/card",
+          "type": "stylesheet",
+          "status": 404,
+          "contentType": null
+        },
+        {
+          "path": "/theme/style/card",
+          "type": "stylesheet",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/font/xinwei.woff2",
+          "type": "font",
+          "failure": "net::ERR_FAILED"
+        },
+        {
+          "path": "/font/huangcao.woff2",
+          "type": "font",
+          "failure": "net::ERR_FAILED"
+        }
+      ],
+      "externalDenied": 0,
+      "audioDenied": 0,
+      "devClientDenied": 0,
+      "placeholders": 49,
+      "fontsDenied": 2,
+      "readOnlyFsCalls": 3,
+      "deniedFsWrites": 0
+    }
+  },
+  "strictComparison": {
+    "boundedTerminalExact": false,
+    "applicationCleanup": false,
+    "fullRuntimeAccepted": false,
+    "over": false,
+    "result": null,
+    "tapeExact": false,
+    "businessExact": false,
+    "inputHold": {
+      "reason": "source tape fault or install failure"
+    },
+    "unknownResults": 0,
+    "unmappedSwitches": 1,
+    "firstFault": "source call order mismatch at 74 Math.random expectedKind=Math.random source=/character/sixiang.js:7452:17"
+  },
+  "seedComparison": {
+    "first": "d159b9b47e515987dd13f5faa2702f1a71ccf1961a0a0898e56eeb6ab8d7368d",
+    "second": "5c0ceaedaa4ab0f4daf8a393476853913e17989c7b91cdfa22f15e942dcb3682",
+    "byteEquivalent": false,
+    "secondOver": false,
+    "firstEvents": 341,
+    "secondEvents": 78,
+    "firstRng": 782,
+    "secondRng": 740,
+    "firstRngDifference": {
+      "ordinal": 73,
+      "first": [
+        2602773795,
+        "",
+        null,
+        {
+          "stackEvidence": {
+            "raw": [
+              "at window.__oracleStackEvidence (browser-replay-adapter.mjs:519:21)",
+              "at Math.random (browser-replay-adapter.mjs:536:154)",
+              "at browser-replay-adapter.mjs:333:42",
+              "at read (browser-replay-adapter.mjs:322:41)",
+              "at Math.random (browser-replay-adapter.mjs:333:19)",
+              "at get dclaoyan (/character/xianding.js:53637:17)",
+              "at /character/xianding.js:55896:21",
+              "at Promise.try (<anonymous>)",
+              "at Game.import (/noname/game/index.js:2670:30)",
+              "at /character/xianding.js:55867:12"
+            ],
+            "source": [
+              "at get dclaoyan (/character/xianding.js:53637:17)",
+              "at /character/xianding.js:55896:21",
+              "at Game.import (/noname/game/index.js:2670:30)",
+              "at /character/xianding.js:55867:12"
+            ],
+            "native": [
+              "at Promise.try (<anonymous>)"
+            ],
+            "harness": [
+              "at window.__oracleStackEvidence (browser-replay-adapter.mjs:519:21)",
+              "at Math.random (browser-replay-adapter.mjs:536:154)",
+              "at browser-replay-adapter.mjs:333:42",
+              "at read (browser-replay-adapter.mjs:322:41)",
+              "at Math.random (browser-replay-adapter.mjs:333:19)"
+            ],
+            "unknown": []
+          },
+          "context": {
+            "active": {
+              "id": 1,
+              "name": "",
+              "seat": null
+            },
+            "started": null,
+            "root": {
+              "id": 1,
+              "name": "",
+              "seat": null
+            },
+            "temp": null,
+            "stack": []
+          },
+          "announced": 1
+        },
+        {
+          "nativeHistoryOrdinal": null,
+          "reference": "unmapped"
+        }
+      ],
+      "second": [
+        2602773795,
+        "",
+        null,
+        {
+          "stackEvidence": {
+            "raw": [
+              "at window.__oracleStackEvidence (browser-replay-adapter.mjs:519:21)",
+              "at Math.random (browser-replay-adapter.mjs:536:154)",
+              "at browser-replay-adapter.mjs:333:42",
+              "at read (browser-replay-adapter.mjs:322:41)",
+              "at Math.random (browser-replay-adapter.mjs:333:19)",
+              "at get std_nanhualaoxian (/character/sixiang.js:7452:17)",
+              "at /character/sixiang.js:7784:21",
+              "at Promise.try (<anonymous>)",
+              "at Game.import (/noname/game/index.js:2670:30)",
+              "at /character/sixiang.js:7769:12"
+            ],
+            "source": [
+              "at get std_nanhualaoxian (/character/sixiang.js:7452:17)",
+              "at /character/sixiang.js:7784:21",
+              "at Game.import (/noname/game/index.js:2670:30)",
+              "at /character/sixiang.js:7769:12"
+            ],
+            "native": [
+              "at Promise.try (<anonymous>)"
+            ],
+            "harness": [
+              "at window.__oracleStackEvidence (browser-replay-adapter.mjs:519:21)",
+              "at Math.random (browser-replay-adapter.mjs:536:154)",
+              "at browser-replay-adapter.mjs:333:42",
+              "at read (browser-replay-adapter.mjs:322:41)",
+              "at Math.random (browser-replay-adapter.mjs:333:19)"
+            ],
+            "unknown": []
+          },
+          "context": {
+            "active": {
+              "id": 1,
+              "name": "",
+              "seat": null
+            },
+            "started": null,
+            "root": {
+              "id": 1,
+              "name": "",
+              "seat": null
+            },
+            "temp": null,
+            "stack": []
+          },
+          "announced": 1
+        },
+        {
+          "nativeHistoryOrdinal": null,
+          "reference": "unmapped"
+        }
+      ]
+    },
+    "inputHold": {
+      "reason": "replay auto window differs",
+      "expected": {
+        "phase": 1,
+        "active": "chooseToRespond",
+        "activePlayer": "0",
+        "rng": 727
+      },
+      "observed": {
+        "phase": 1,
+        "active": "chooseToDiscard",
+        "activePlayer": "0",
+        "rng": 740
+      }
+    },
+    "replayInputs": {
+      "characterId": "diaochan",
+      "characterBefore": {
+        "phase": 0,
+        "active": "chooseButton",
+        "activePlayer": "0",
+        "rng": 239,
+        "options": [
+          "caocao",
+          "daqiao",
+          "diaochan",
+          "ganfuren",
+          "ganning",
+          "gongsunzan",
+          "guanyu",
+          "guojia",
+          "huanggai",
+          "huangyueying",
+          "huatuo",
+          "huaxiong",
+          "liubei",
+          "luxun",
+          "lvbu",
+          "machao",
+          "old_re_lidian",
+          "re_yuanshu",
+          "simayi",
+          "std_panfeng",
+          "std_yuejin",
+          "sunquan",
+          "sunshangxiang",
+          "xf_yiji",
+          "xiahoudun",
+          "xuzhu",
+          "zhangfei",
+          "zhangliao",
+          "zhaoyun",
+          "zhenji",
+          "zhouyu",
+          "zhugeliang"
+        ]
+      },
+      "mulliganBefore": {
+        "phase": 0,
+        "active": "gameDraw",
+        "activePlayer": "1",
+        "me": "0",
+        "rng": 679,
+        "globalId": 294
+      },
+      "autoBefore": {
+        "phase": 1,
+        "active": "chooseToRespond",
+        "activePlayer": "0",
+        "rng": 727
+      }
+    },
+    "differences": {
+      "initial": {
+        "path": "/players/0/zones/h/0/name",
+        "firstDigest": "f89229ae27cb9aa02af3a43a6fca6a5b8d9a702a9a39082b8f952a49826cd1c2",
+        "secondDigest": "b3485847b5413d680d4c3288559e2a436b1dfe1befbb47b7782e0d2d0767b0c0"
+      },
+      "mulligan": {
+        "path": "/players/0/zones/h/0/name",
+        "firstDigest": "f89229ae27cb9aa02af3a43a6fca6a5b8d9a702a9a39082b8f952a49826cd1c2",
+        "secondDigest": "b3485847b5413d680d4c3288559e2a436b1dfe1befbb47b7782e0d2d0767b0c0"
+      },
+      "auto": {
+        "path": "",
+        "firstDigest": "d23d972167f574d046303821ebb3a5a8b928ba86966fbd3cdf10b4ec198b1a56",
+        "secondDigest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+      },
+      "history": {
+        "path": "/5/targets/0",
+        "firstDigest": "391552c099c101b131feaf24c5795a6a15bc8ec82015424e0d2b4274a369a0bf",
+        "secondDigest": "98089e6d36f78e9766c9ea34d5acb3611f3a92cd81c5eb102095d924ffc7d08b"
+      },
+      "switches": {
+        "path": "/47/2",
+        "firstDigest": "069bb049901212b187334aa20bdf3dc540c267070aa63b3e2ed387c8502642ec",
+        "secondDigest": "f89229ae27cb9aa02af3a43a6fca6a5b8d9a702a9a39082b8f952a49826cd1c2"
+      },
+      "terminal": {
+        "path": "/players/0/hp",
+        "firstDigest": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "secondDigest": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce"
+      }
+    },
+    "firstTapeDifference": {
+      "path": "/0",
+      "firstDigest": "d340ea2a67e3244a0210c3af39edd90ad9a002515a88d93780dfc250489dcbbe",
+      "secondDigest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    "tapeKindDiff": {
+      "Math.random": {
+        "first": 782,
+        "second": 0,
+        "difference": {
+          "path": "/0",
+          "firstDigest": "4263d599efdc808b88bb355c978be362deab7be54aec6785f9f1071f3457ce35",
+          "secondDigest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      },
+      "host-timer-schedule": {
+        "first": 374,
+        "second": 0,
+        "difference": {
+          "path": "/0",
+          "firstDigest": "fb6d9d5679f5b015dea77dcd0263b74014841c055ec6c262ea8b487e85509729",
+          "secondDigest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      },
+      "native-event-switch": {
+        "first": 673,
+        "second": 0,
+        "difference": {
+          "path": "/0",
+          "firstDigest": "b8992949a233ef0b432d3892d3a39ccf4f51e62e48e7a49e0c2887c61eef727f",
+          "secondDigest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      },
+      "Date.constructor": {
+        "first": 281,
+        "second": 0,
+        "difference": {
+          "path": "/0",
+          "firstDigest": "1bf8d9399c7b8483e465e67fa3df951f8b924a8d88ce29777675ec745452ec1f",
+          "secondDigest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      },
+      "host-timer-cancel": {
+        "first": 171,
+        "second": 0,
+        "difference": {
+          "path": "/0",
+          "firstDigest": "b84367234ea7bd9f9ec85025641c5c7061210e3fde7237e8125f89330d6c3d16",
+          "secondDigest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      },
+      "host-timer-fire": {
+        "first": 260,
+        "second": 0,
+        "difference": {
+          "path": "/0",
+          "firstDigest": "c1a6852a6e80a637ad7f20abd291eb9ef35a4379d77ef776477b5fcbb3b85fb4",
+          "secondDigest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      },
+      "native-input": {
+        "first": 3,
+        "second": 0,
+        "difference": {
+          "path": "/0",
+          "firstDigest": "63a5803051a30007d1aa31d20064fc9086ae126de425020a0d2bdb749726468d",
+          "secondDigest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      },
+      "native-checkpoint": {
+        "first": 1,
+        "second": 0,
+        "difference": {
+          "path": "/0",
+          "firstDigest": "11a701186c2fc1dcb6085576927bb3b46d152dfddfb603476a2b0727e490e222",
+          "secondDigest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      },
+      "host-microtask-schedule": {
+        "first": 1,
+        "second": 0,
+        "difference": {
+          "path": "/0",
+          "firstDigest": "cb72c6c7a59876c73d07fedb9f0b60f239763622a6f0f03b51d2ea72330fd52d",
+          "secondDigest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      },
+      "host-microtask-fire": {
+        "first": 1,
+        "second": 0,
+        "difference": {
+          "path": "/0",
+          "firstDigest": "bb81d91b5ce0ba9efa3946548417f114d514d28a4c90c0a34b7b0a51f16c51d3",
+          "secondDigest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      },
+      "native-onover": {
+        "first": 1,
+        "second": 0,
+        "difference": {
+          "path": "/0",
+          "firstDigest": "1b64456d67091a5639f2b10e007107f01c334d88c50e800ea7e1b69101795f12",
+          "secondDigest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      },
+      "host-timer-boundary": {
+        "first": 1,
+        "second": 0,
+        "difference": {
+          "path": "/0",
+          "firstDigest": "33c0a9da2023b0eefc64d280a3b30ef017022bced0c5a6a6bc4c445e434ca830",
+          "secondDigest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      }
+    },
+    "firstSemanticRngDifference": {
+      "path": "/72/3/sourceFrames/0",
+      "firstDigest": "98a1c2c4f292f2079c9b07926b45c51564026ed99bb4d001f0b390837febf3fe",
+      "secondDigest": "ddfbc23254f571b3460b7286cd4536c8a64de85b971c7cc365a3c0b2ebb3f85c"
+    },
+    "qualification": "canonical observed event/result replay only; other nondeterminism remains if unequal"
+  },
+  "sourceAnalysis": {
+    "qualification": "static actual source and observed stack correlation, not a replayed module schedule",
+    "anchors": [
+      {
+        "path": "apps/core/noname/init/index.ts",
+        "blob": "60c482a4c2307dddf9243f9de8d18424d2b16517",
+        "lines": "352–369",
+        "meaning": "all card and character imports pushed into concurrent promises; await allSettled; await importing promises"
+      },
+      {
+        "path": "apps/core/noname/init/import.ts",
+        "blob": "469aec77e5f64ee8f8f3f57757c0d3a9508e2171",
+        "meaning": "production runtime dynamic import /character/name.js then actual game.import(type,default)"
+      },
+      {
+        "path": "apps/core/noname/game/index.js",
+        "blob": "4104a4ef8ca604094676ee3479e897dfd142ff3c",
+        "lines": "2936–2979",
+        "meaning": "actual game.import uses Promise.try for function contents then registers result.name"
+      }
+    ],
+    "actualStrictFault": "tape zero-based ordinal74 source call order mismatch before game at Math.random: expected xianding getter, actual sixiang getter. RNG provider was not advanced for mismatching call; 72 completed RNG reads.",
+    "actualSeedFirstDifference": "random ordinal73 numeric same but different original getter stack due observed pack evaluation order. Actual initial cards differ; cannot normalize random contexts or initial state."
+  },
+  "admission": {
+    "nativeProductionTwoSeatBoundedRecord": true,
+    "strictReplayAccepted": false,
+    "applicationCleanupObserved": false,
+    "fullRuntimeAccepted": false,
+    "physicalConservationProven": false,
+    "unknownReadSourceCount": 0,
+    "unknownStackEntryCount": 47,
+    "unknownStackDetailLimitation": "Only aggregate count/raw stack digest and explicit first-difference stack were logged; all 47 raw unknown entries cannot be recovered from this public receipt.",
+    "nativeOriginRootMapped": true,
+    "typedResultUnsupportedCount": 0,
+    "pendingObservedCount": 15,
+    "notes": [
+      "Actual native onover source snapshot captured in the same callback, local losing perspective only.",
+      "Pending actual watch interval (occurrence0) and 14 timeouts preserved in exact boundary digest; no native cleanup assertion.",
+      "Full record includes actual cache microtask schedule/fire (1 each); no actual RAF in this match; separate RAF fixture cannot be counted as full App usage.",
+      "Physical gate 4 checkpoints of 161 distinct observed IDs and identical sets, but independent full universe/move ledger missing.",
+      "Strict failure occurs earlier than previous timer replay fault, source order not waived. Unknown stack entries independently prevent completion.",
+      "Production JIT/other resource diagnostics remain explicit; no source rule/UI changed, no five-seat or ranked claim."
+    ]
+  }
+}
