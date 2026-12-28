@@ -1,0 +1,48 @@
+name: Noname generated-source bound native resolver
+on:
+  pull_request:
+    paths:
+      - tools/noname-resolver-policy/**
+      - .github/workflows/noname-source-bound-resolver.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-bound-native-resolver:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - run: node tools/noname-browser-replay/prepare.mjs "$RUNNER_TEMP/noname-native"
+      - name: Install pinned workspace dependencies (no lifecycle scripts)
+        run: |
+          cd "$RUNNER_TEMP/noname-native"
+          timeout 240s npm exec --yes --package=pnpm@10.32.1 -- pnpm --filter noname... install --frozen-lockfile --ignore-scripts
+      - name: Build only original resolver expression with real pinned Vite and verify lexical AST policy
+        run: |
+          node tools/noname-resolver-policy/prepare-fixture.mjs "$RUNNER_TEMP/noname-native" "$RUNNER_TEMP/resolver-dist"
+          node tools/noname-resolver-policy/prepare-host-policy.mjs tools/noname-browser-replay "$RUNNER_TEMP/resolver-dist"
+      - name: Record and replay generated native resolver in actual fresh Chrome
+        run: |
+          dist="$RUNNER_TEMP/resolver-dist"
+          cp tools/noname-resolver-policy/browser-driver.mjs "$dist/"
+          cat > "$dist/index.html" <<'EOF'
+          <!doctype html><meta charset="utf-8"><body>POLICY_PENDING<script type="module" src="./browser-driver.mjs"></script></body>
+          EOF
+          node tools/noname-resolver-policy/static-server.mjs "$dist" > "$RUNNER_TEMP/resolver-server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 40); do curl -fsS http://127.0.0.1:8081/index.html >/dev/null && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8081/index.html >/dev/null
+          python3 tools/noname-resolver-policy/browser-test.py "$dist" google-chrome http://127.0.0.1:8081/index.html
+      - name: Reverify exact upstream and generated sources
+        run: |
+          node tools/noname-resolver-policy/prepare-fixture.mjs "$RUNNER_TEMP/noname-native" "$RUNNER_TEMP/resolver-dist" --verify-only
+          node tools/noname-resolver-policy/prepare-host-policy.mjs tools/noname-browser-replay "$RUNNER_TEMP/resolver-dist" --verify-only
+          node tools/noname-browser-replay/prepare.mjs "$RUNNER_TEMP/noname-native" --verify-only
