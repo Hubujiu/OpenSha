@@ -1,0 +1,33 @@
+name: Zhong original actual Lord request and payer menu chronology
+on:
+  push:
+    branches: ['dot/zhong-jizhi-targeted-original-ci']
+    paths: ['.github/workflows/zhong-jizhi-targeted-original.yml']
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 6baca24e712f830416e698b5aa8e6de7a05ba284
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Exact original two actual legal policies and full request chronology
+        run: |
+          test "$(git rev-parse HEAD)" = "6baca24e712f830416e698b5aa8e6de7a05ba284"
+          node --experimental-strip-types tools/probe-zhong-jizhi-targeted-original.mjs
+          git diff --exit-code HEAD
