@@ -349,7 +349,7 @@ export function createGame(scenario: Scenario, seed: number): Game {
 // All existing stack entries and events are immutable. Only the arrays that
 // hold them need copying. The same input can branch into independent games.
 function fork(g: Game): Game {
-  return {
+  const next:Game = {
     ...g, ruleMarks:[...g.ruleMarks], journal:[], revision: g.revision + 1, prompt: null, changes:g.players.map(()=>[]), edits:g.players.map(()=>[]), modes:[], bonuses:0, transfers:[], ticks:[], deaths:[], initialOrder:[],
     ...(g.mouCreated?{mouCreated:[]}:{}),...(g.mouConsumed?{mouConsumed:[]}:{}),
     ...(g.haoReceipts?{haoReceipts:[]}:{}),
@@ -362,7 +362,6 @@ function fork(g: Game): Game {
     ...(g.qianOutcome?{qianOutcome:undefined}:{}),...(g.qianDiscard?{qianDiscard:undefined}:{}),
     ...(g.qianPrevented?{qianPrevented:[]}:{}),...(g.qianExpired?{qianExpired:[]}:{}),
     ...(g.yangReceipt?{yangReceipt:undefined}:{}),
-    ...(g.applied?{applied:[]}:{}),...(g.absorbed?{absorbed:[]}:{}),
     ...(g.enduranceUse?{enduranceUse:undefined}:{}),
     ...(g.rotated!=null?{rotated:undefined}:{}),
     ...(g.camps?{camps:[]}:{}),
@@ -400,6 +399,11 @@ function fork(g: Game): Game {
     drawPile: [...g.drawPile], discardPile: [...g.discardPile], resolving: [...g.resolving],
     stack: [...g.stack], events: [...g.events], market: [...g.market], trace: [...g.trace],
   };
+  // Receipts describe this transition only. Do not retain an empty ledger
+  // in ordinary saves after the first damage of the game.
+  delete next.applied;
+  delete next.absorbed;
+  return next;
 }
 
 /** Only remember an explicitly abandoned, cost-free activation. Choosing
