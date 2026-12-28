@@ -643,8 +643,8 @@ msgs-1118,msgs-1118-duel,界祝融,1V1,蜀,D02,H2,active-C11-onward,transfer-pen
 msgs-2569,msgs-2569-classic,界伊籍,经典,蜀,C19,H2,active-C11-onward,claimed-batch-03,5,https://wiki.biligame.com/msgs/界伊籍,36226,normal
 msgs-244,msgs-244-classic,界关羽,经典,蜀,C19,H2,active-C11-onward,transfer-pending,5,https://wiki.biligame.com/msgs/界关羽,33805,normal
 msgs-244,msgs-244-duel,界关羽,1V1,蜀,D02,H2,active-C11-onward,transfer-pending,5,https://wiki.biligame.com/msgs/界关羽,33805,normal
-msgs-236,msgs-236-classic,界刘备,经典,蜀,C19,H2,active-C11-onward,transfer-pending,5,https://wiki.biligame.com/msgs/界刘备,36817,normal
-msgs-236,msgs-236-guozhan,界刘备,国战,蜀,G04,H2,active-C11-onward,transfer-pending,4,https://wiki.biligame.com/msgs/界刘备,36817,normal
+msgs-236,msgs-236-classic,界刘备,经典,蜀,C19,H2,active-C11-onward,claimed-batch-14,5,https://wiki.biligame.com/msgs/界刘备,36817,normal
+msgs-236,msgs-236-guozhan,界刘备,国战,蜀,G04,H2,active-C11-onward,claimed-deferred-mode,4,https://wiki.biligame.com/msgs/界刘备,36817,normal
 msgs-412,msgs-412-classic,界张飞,经典,蜀,C19,H2,active-C11-onward,transfer-pending,5,https://wiki.biligame.com/msgs/界张飞,36809,normal
 msgs-412,msgs-412-duel,界张飞,1V1,蜀,D02,H2,active-C11-onward,transfer-pending,5,https://wiki.biligame.com/msgs/界张飞,36809,normal
 msgs-440,msgs-440-classic,界诸葛亮,经典,蜀,C19,H2,active-C11-onward,claimed-batch-03,5,https://wiki.biligame.com/msgs/界诸葛亮,37320,normal
