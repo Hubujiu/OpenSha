@@ -1,3 +1,4 @@
+import {xcMoved} from "./abilities/xc-native.ts";
 import {h4b2Move} from "./abilities/kuai.ts";
 import {chunHero} from "./abilities/h4b-chun-binding.ts";
 import { has } from "./abilities/loadout.ts";
@@ -27,6 +28,7 @@ export function move(g: Game, id: number, src: number, dst: number, bottom = fal
     src===hand(state.actor) && !(dst===table && g.scenario.cards[id].family==="装备")))delete state.shown;
   if(src===table && g.veil?.card===id)delete g.veil;
   h4b2Move(g,id,src,dst);
+  xcMoved(g,id,src);
   g.transfers.push({id,src,dst,bottom});
   if(src===table&&g.yangEquipment?.some(x=>x.card===id))g.yangEquipment=g.yangEquipment.filter(x=>x.card!==id);
   if(src!==dst&&src>=3&&(src-3)%4===0){

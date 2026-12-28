@@ -1,3 +1,4 @@
+import {xcTrack,xcHold} from "./abilities/xc-native.ts";
 import {replyA} from "./abilities/h4a.ts";
 import {used14393} from "./abilities/msgs-14393.ts";
 import {offerZhouClassic} from "./abilities/zhou-classic.ts";
@@ -111,6 +112,7 @@ export function answer(g: Game, q: Response, reply: Reply | null,prepaid=false) 
   if(!prepaid)for (const card of costs) {
     processCard(g,card,detach(g,p,card,card===costs[0]));
   }
+  if(!prepaid)xcTrack(g,actor,costs,"response");
   emit(g, { type: "respond", actor, card: reply.card, as: reply.as }); replyA(g);
   recordBenxiCounter(g,q,reply);
   dispatch(g,{point:"打出时",actor,card:reply.card,as:reply.as});
@@ -171,7 +173,7 @@ export function resolveReply(g: Game, q: Response, reply: Reply | null) {
   if(g.scenario.training && reply?.as==="闪" && costs.length===2 && has(p,"龙魂"))
     g.stack.push({kind:"blackPair",actor});
   if(offerZhouClassic(g,q,reply))return;
-  for (const card of costs) settle(g, card);
+  for (const card of costs) if(costs.length!==1||!xcHold(g,card))settle(g, card);
 }
 
 export function followCounter(g: Game, e: Extract<Effect, { kind: "counter" }>) {

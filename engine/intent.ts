@@ -155,6 +155,7 @@ function activate(s: Frame, p: Person, name: string) {
   if (name === "激将") return lord;
   if(name==="msgs-1532-classic/sk-1550")return p.general==="msgs-1532-classic" && s.actor===s.owner && s.phase===3 &&
     !s.flags.includes("jiyu/stop") && s.people.some((t,i)=>t.life===0 && t.hand.length && !s.flags.includes("jiyu/target/"+i));
+  if(name==="msgs-2890-classic/sk-2903")return p.general==="msgs-2890-classic"&&s.actor===s.owner&&s.phase===3&&!!s.pilot.xc&&(!s.flags.includes(name+"/1")||!s.flags.includes(name+"/2"))&&p.hand.length+p.equipment.length>0&&s.people.some((t,i)=>i!==s.actor&&t.life===0);
   if (s.flags.includes(name)) return false;
   if(name==="msgs-12848-classic/sk-12853")return p.general==="msgs-12848-classic"&&s.actor===s.owner&&s.phase===3&&p.hand.length>0&&
     s.people.some((t,i)=>i!==s.owner&&t.life===0&&t.hand.length>0&&!skills.get(t.general)?.includes("谦节"));

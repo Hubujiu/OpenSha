@@ -1,3 +1,4 @@
+import {bindXc,xcPrepare,xcOpen} from "./abilities/xc-native.ts";
 import {qianClose,offerQianShield} from "./abilities/h2-qian.ts";
 import {offerJieDai,resetJieDai} from "./abilities/h2-jie-dai.ts";
 import {phaseSunLiu,endDiscardSunLiu} from "./abilities/h4c-sun-liu.ts";
@@ -224,6 +225,7 @@ function phaseBody(g: Game, phase: Phase) {
   if (p.life !== "alive") return;
   switch (phase) {
     case "prepare":
+      xcPrepare(g,p);if(g.prompt)break;
       offerJieDai(g,p);
       if(p.general?.versionKey==="msgs-12405-classic")zhenOffer(g,p);
       for (const name of ["洛神", "观星"]) if (has(p, name)) g.stack.push({ kind: "skill", actor, name });
@@ -348,6 +350,7 @@ export function createGame(scenario: Scenario, seed: number): Game {
 function fork(g: Game): Game {
   return {
     ...g, ruleMarks:[...g.ruleMarks], journal:[], revision: g.revision + 1, prompt: null, changes:g.players.map(()=>[]), edits:g.players.map(()=>[]), modes:[], bonuses:0, transfers:[], ticks:[], deaths:[], initialOrder:[],
+    ...(g.xc?{xc:{...g.xc,paid:g.xc.paid.slice(),...(g.xc.held?{held:{...g.xc.held}}:{})},xcReceipts:[]}:{}),
     ...(g.mouCreated?{mouCreated:[]}:{}),...(g.mouConsumed?{mouConsumed:[]}:{}),...(g.mouDamage?{mouDamage:[]}:{}),
     ...(g.haoReceipts?{haoReceipts:[]}:{}),
     ...(g.chenJournal?{chenJournal:[]}:{}),
@@ -455,6 +458,7 @@ export function transition(previous: Game, input: Action) {
         }
         const r = activeRules(g,actor).find(r=>activeName(r.id) === action.name);
         g.stack.push({kind:"resume"});
+        if(xcOpen(g,actor,action.name))break;
         if(activateLou(g,g.players[actor],action.name))break;
         if(g.contest && contestActivation(g,actor,action.name)) break;
         if(g.scenario.training && startTalent(g,actor,action.name))break;
@@ -471,7 +475,7 @@ export function transition(previous: Game, input: Action) {
       }
       break;
     case "choose":
-      if (q.kind === "draft") chooseGeneral(g, actor, action.index);
+      if (q.kind === "draft") {chooseGeneral(g, actor, action.index);bindXc(g,g.players[actor]);}
       else if (q.kind === "pick" && !qingAnswer(g,actor,action.index)) g.stack.push(...[...q.options[action.index].steps].reverse());
       break;
     case "play": {

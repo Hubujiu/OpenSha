@@ -1,3 +1,4 @@
+import {xcProjection} from "./abilities/xc-native.ts";
 import {qianMatches} from "./abilities/qian-shixia-check.ts";
 import {jieDaiMatches} from "./abilities/h2-jie-dai-check.ts";
 import {yangBorrowMatches} from "./abilities/yang-borrow-check.ts";
@@ -92,6 +93,7 @@ export function project(g: Game) {
   return {
     qing:qingView(g),
     pilot:{
+      ...xcProjection(g),
       daiTurn:g.jieDai&&g.jieDai.phase>0?g.jieDai.phase:0,daiPaid:(g.jieDaiPaid??-1)+1,
       daiBan:g.jieDai?.ban?[g.jieDai.ban.target,g.jieDai.ban.black?0:1]:[],
       daiMenu:first?.kind==="jieDai"&&q?.kind==="pick"?q.options.flatMap(o=>{const e=o.steps[0];return e?.kind==="jieDai"&&e.stage==="pay"?[e.card]:e?.kind==="jieDai"&&e.stage==="target"?[e.target]:[]}):[],

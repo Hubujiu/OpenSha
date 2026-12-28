@@ -1,3 +1,5 @@
+import {xcCanMuzhen} from "./abilities/xc-native.ts";
+import {muzhenKey} from "./abilities/xc-binding.ts";
 import {canShixia} from "./abilities/h2-qian.ts";
 import {jieDaiAllowed,jieDaiDistance} from "./abilities/h2-jie-dai.ts";
 import {canHannan} from "./abilities/h2-yang-compare.ts";
@@ -409,6 +411,7 @@ function activeSkills(g: Game, p: Player) {
   const males = others.filter(t => shownGeneral(t)?.gender === "男");
   const own = p.hand.length + Object.keys(p.equipment).length;
   const ready = (name: string) => has(p, name) && !g.turn.flags.includes(name);
+  if(xcCanMuzhen(g,p.seat))out.push(muzhenKey);
   if(canJingce(g,p.seat))out.push("msgs-2846-classic/sk-2847");
   if(canJun(g,p.seat))out.push("msgs-3300-classic/sk-3301");
   if(activeSunLiu(g,p))out.push("msgs-1532-classic/sk-1550");

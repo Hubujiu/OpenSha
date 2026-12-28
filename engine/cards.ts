@@ -1,3 +1,4 @@
+import {xcHero,xcVersion,xcIdentity,guyingKey,muzhenKey} from "./abilities/xc-binding.ts";
 import {qianHero} from "./abilities/h2-qian-binding.ts";
 import {jieDaiHero} from "./abilities/h2-jie-dai-binding.ts";
 import {yangHero} from "./abilities/h2-yang-binding.ts";
@@ -20,7 +21,7 @@ import {xiaHero} from "./abilities/h4b-xia-binding.ts";
 import {wuBan,jinRules} from "./abilities/h109-binding.ts";
 import {ma,maRule,huang} from "./abilities/h207-binding.ts";
 import {pang,riding} from "./abilities/msgs-2200.ts";
-import { pilotRoster } from "./generated.ts";
+import { pilotRoster,roster } from "./generated.ts";
 import {third} from "./abilities/h3-third.ts";
 import { definePack,loadPack } from "./ruleset/pack.ts";
 import { planFor } from "./contest/types.ts";
@@ -128,10 +129,13 @@ export function checkScenario(s: Scenario) {
       throw new Error("Invalid contest setup");
   }
   for(const h of s.identity?.generals??[]){
+    if(h.name===xcHero.name||h.versionKey===xcVersion){
+      if(s.id!==xcIdentity||s.seats.length!==5||s.rulePack!==undefined||s.identity?.generals.length!==roster.length+1||s.identity.generals.at(-1)!==h||JSON.stringify(s.identity.generals.slice(0,-1))!==JSON.stringify(roster)||h.name!==xcHero.name||h.versionKey!==xcVersion||!("revision" in h)||h.revision!==xcHero.revision||JSON.stringify(h.skills)!==JSON.stringify([guyingKey,muzhenKey]))throw Error("Invalid exact Xiang Chong identity");
+    }
     if(h.versionKey==="msgs-13676-classic" && (s.seats.length!==5 || s.rulePack!==undefined || h.name!=="谋夏侯惇" || !("revision" in h) || h.revision!==39231 || s.id!=="identity-pilot-1-5-"+h.versionKey || s.identity?.generals.some(t=>t.versionKey && t.versionKey!==h.versionKey)))throw Error("Invalid Qingjian-only identity pilot");
     const pilot=pilotRoster.find(row=>row.name===(h.versionKey??h.name));
     if(h.versionKey==="msgs-3101-classic" && (s.seats.length!==5 || s.rulePack!==undefined || h.name!=="蒯越蒯良" || !("revision" in h) || h.revision!==35827 || s.id!=="identity-pilot-1-5-"+h.versionKey))throw Error("Invalid Kuai identity");
-    const h4=[...h4Heroes,mouCao,renHero,zhenHero,chunHero,haoHero,xiaHero,guoH4a,caoH4a,manH4a,caoXiuHero,louHero,hanHero,sunLiuHero,chenHero,yangHero,qianHero,jieDaiHero].find(row=>row.versionKey===h.versionKey);
+    const h4=[...h4Heroes,mouCao,renHero,zhenHero,chunHero,haoHero,xiaHero,guoH4a,caoH4a,manH4a,caoXiuHero,louHero,hanHero,sunLiuHero,chenHero,yangHero,qianHero,jieDaiHero,xcHero].find(row=>row.versionKey===h.versionKey);
     if(h4 && (s.seats.length!==5 || s.rulePack!==undefined || h.name!==h4.name || !("revision" in h) || h.revision!==h4.revision || s.id!=="identity-pilot-1-5-"+h4.versionKey))throw Error("Invalid H4 identity pilot");
     if(!pilot && h.versionKey===undefined)continue;
     const member=cohort.find(x=>x.versionKey===h.versionKey);

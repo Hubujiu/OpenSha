@@ -1,3 +1,4 @@
+import {xcStep,xcHold} from "./abilities/xc-native.ts";
 import {qianStep,qianShield} from "./abilities/h2-qian.ts";
 import {jieDaiStep} from "./abilities/h2-jie-dai.ts";
 import {yangBorrow} from "./abilities/h2-yang-borrow.ts";
@@ -193,8 +194,9 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "commitPlay": commit(g, e.use); break;
     case "perform": perform(g, e.use); break;
     case "apply": applyCard(g, e.use); break;
+    case "xc": xcStep(g,e);break;
     case "settle":
-      settle(g, e.card);
+      if(!xcHold(g,e.card))settle(g, e.card);
       if (g.market.includes(e.card)) remove(g.market, e.card);
       break;
     case "damage":
@@ -322,7 +324,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
       const id = e.card ?? t.hand[randomIndex(g, t.hand.length)];
       const src = detach(g,t,id);
       if (e.obtain && g.players[e.actor].life !== "dead") receive(g,g.players[e.actor],id,src);
-      else discard(g,id,src);
+      else if(!(e.obtain===false&&xcHold(g,id,src,t.seat)))discard(g,id,src);
       emit(g, { type: "take", actor: e.actor, target: e.target, card: e.obtain ? e.card : id, obtain: e.obtain });
       break;
     }

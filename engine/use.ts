@@ -1,3 +1,4 @@
+import {xcTrack} from "./abilities/xc-native.ts";
 import {usedA} from "./abilities/h4a.ts";
 import {used14393} from "./abilities/msgs-14393.ts";
 import {h4b2Target} from "./abilities/kuai.ts";
@@ -155,6 +156,7 @@ export function commit(g: Game, input: Use, active = true, payer = input.actor, 
   if(g.scenario.training && has(owner,"急袭") && u.as==="顺手牵羊" && owner.fields?.includes(card))
     emit(g,{type:"skill",actor,name:"急袭"});
   if(!prepaid)for (const id of physical) move(g,id,detach(g,owner,id,id===physical[0]),table);
+  if(actor===payer&&!prepaid)xcTrack(g,actor,physical,"use");
   emit(g, { type: "play", actor, card, target: u.target, as: u.as, extra: u.extra });
   usedA(g);
   used14393(g,u);
