@@ -1,0 +1,92 @@
+name: Exact source API dependency closure coverage
+on:
+  push:
+    branches: [dot/noname-api-coverage-check]
+    paths: ['.github/workflows/noname-api-coverage-check.yml']
+permissions:
+  contents: read
+jobs:
+  actual-coverage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 4de18759d0c8b4ae8a724ec9a42ed0017f73038d
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: tools/noname-api-coverage/
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Reproduce exact existing source-code-only registry and matrix inputs
+        env:
+          GIT_NO_LAZY_FETCH: '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 4de18759d0c8b4ae8a724ec9a42ed0017f73038d
+          test "$(git rev-parse HEAD^{tree})" = fa6ce3b762507796a4ca01c73afa9de25afcc6c2
+          helper="$RUNNER_TEMP/source-fetch-helper"
+          matrix="$RUNNER_TEMP/matrix-reference"
+          query="$RUNNER_TEMP/query-ref"
+          inputs="$RUNNER_TEMP/api-inputs"
+          mkdir "$inputs"
+          git init "$helper"
+          git -C "$helper" remote add origin https://github.com/Hubujiu/OpenSha.git
+          git -C "$helper" sparse-checkout set --no-cone '/tools/noname-source/hydrate.mjs' '/tools/noname-source/source-lock.json'
+          env -u GIT_NO_LAZY_FETCH git -C "$helper" fetch --depth=1 --filter=blob:none --no-tags origin 1885ea47329f19184a7807cee374058c1d18c8f2
+          env -u GIT_NO_LAZY_FETCH git -C "$helper" checkout --detach FETCH_HEAD
+          test "$(git -C "$helper" rev-parse HEAD)" = 1885ea47329f19184a7807cee374058c1d18c8f2
+          env -u GIT_NO_LAZY_FETCH node "$helper/tools/noname-source/hydrate.mjs" "$RUNNER_TEMP/noname-cache" all > "$RUNNER_TEMP/source-receipt.json"
+          src=$(node -p 'require(process.argv[1]).source' "$RUNNER_TEMP/source-receipt.json"); repo=$(node -p 'require(process.argv[1]).repo' "$RUNNER_TEMP/source-receipt.json")
+          test "$(node -p 'require(process.argv[1]).seal' "$RUNNER_TEMP/source-receipt.json")" = 3f887afa06d39ebf0d9505a2d1168be5d965bc45c223381b26f90283f5173ae3
+          git init "$matrix"
+          git -C "$matrix" remote add origin https://github.com/Hubujiu/OpenSha.git
+          git -C "$matrix" sparse-checkout set --no-cone '/tools/noname-registry/'
+          env -u GIT_NO_LAZY_FETCH git -C "$matrix" fetch --depth=1 --filter=blob:none --no-tags origin 396dd2e4b96ec5d82fb2a302f5ed40ad8827a82a
+          env -u GIT_NO_LAZY_FETCH git -C "$matrix" checkout --detach FETCH_HEAD
+          test "$(git -C "$matrix" rev-parse HEAD^{tree})" = 8f3bb83878fd547a1a298632665c6d558eaf2da4
+          npm ci --prefix "$matrix/tools/noname-registry" --ignore-scripts --no-audit --no-fund
+          node "$matrix/tools/noname-registry/import.mjs" "$repo" "$src" "$inputs/registry.json"
+          node "$matrix/tools/noname-registry/closure.mjs" "$repo" "$src" "$inputs/closure.json"
+          node --max-old-space-size=4096 "$matrix/tools/noname-registry/interface-matrix.mjs" "$repo" "$inputs" > "$RUNNER_TEMP/matrix-log.txt"
+          grep '^NONAME_INTERFACE_MATRIX ' "$RUNNER_TEMP/matrix-log.txt"
+          cp tools/noname-api-coverage/atomic-observed-summary.json "$inputs/"
+          git init "$query"
+          git -C "$query" remote add origin https://github.com/Hubujiu/OpenSha.git
+          env -u GIT_NO_LAZY_FETCH git -C "$query" fetch --depth=1 --filter=blob:none --no-tags origin 39d7daa86e05f29c481fb3aef907a4382774b698
+          env -u GIT_NO_LAZY_FETCH git -C "$query" show '39d7daa86e05f29c481fb3aef907a4382774b698:docs/noname-read-query-receipt.json' > "$inputs/query-observed-summary.json"
+          test "$(git -C "$query" hash-object "$inputs/query-observed-summary.json")" = 1687c0811348b4280ef14092dcf2974f670ee8b1
+          cd "$inputs"
+          sha256sum -c <<'PINS'
+          050fcff9694a101857607bb57584b234e1996a1fa40d2c4a154c256dc169ca41  registry.json
+          db669155c88bff5a63a69fdf521e46f9f9288dfcc122d9e96bfdf7618885d0ee  closure.json
+          d071ee8d300138861f5c27f0afcf30e90244689a489c836ddf32c1593b41ec08  definitions.csv
+          e5a5267d5f0090e83c55f3fd055a65556e5c883c849212facaa814ca33845a30  occurrences.csv
+          208d75afe823ff6817a084008f25371c325698b3d020b5382ef00baff88a3437  skill-role-api.csv
+          86a50a2ddd8d3abe65c0afad5f3f9799d8c6bd270ecf37a5e32b19d998296f03  api-aggregation.csv
+          5be7415b954452e4b66cabcde01119084135ce0d8a107f299129032c2ed1a46f  source-issues.json
+          84d1631187ed9ab90eed1cf026a499753bb70d1c5bb1a30d2fd35b14b2eacf0d  summary.json
+          e91906c5e76b746a7338434f6ac3b60c11a6a8dccc403bad410be5649c0f18d2  atomic-observed-summary.json
+          8668ccd448cac3f00174e5103527a35b1ce545e7af83349404df4d395b488c20  query-observed-summary.json
+          PINS
+          echo "API_COVERAGE_INPUTS=$inputs" >> "$GITHUB_ENV"
+      - name: Exact independently reviewed gate and all real-input negative controls
+        env:
+          REVIEWED_API_COVERAGE_SHA256: 'da4f0145798ed4696b3ba62db22d29867e2e3f9ab99f3dae3a77dafc46af8386'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd tools/noname-api-coverage
+          printf '%s  reviewed-inputs.json\n' "$REVIEWED_API_COVERAGE_SHA256" | sha256sum -c -
+          node --max-old-space-size=4096 --test coverage.test.mjs
+          set +e
+          node --max-old-space-size=4096 coverage.mjs "$API_COVERAGE_INPUTS" reviewed-inputs.json "$REVIEWED_API_COVERAGE_SHA256" - --require-complete > "$RUNNER_TEMP/result-summary.json"
+          status=$?
+          set -e
+          test "$status" = 2
+          node -e 'const r=require(process.argv[1]);if(r.gate!=="HOLD"||r.summary.programReady||r.summary.wholeHeroAccepted||r.summary.actualCoveredGroups||r.summary.definitionCount!==9936||r.summary.heroes!==2589||r.summary.roleDependencyGroups!==229293)throw Error("invalid scoped receipt");console.log("ACTUAL_API_COVERAGE",JSON.stringify(r.summary));console.log("PRIORITY_NAME_ONLY",JSON.stringify(r.priority.slice(0,15)))' "$RUNNER_TEMP/result-summary.json"
+          echo 'COMPLETE_HELD_EXIT_2'
+          git diff --exit-code HEAD
