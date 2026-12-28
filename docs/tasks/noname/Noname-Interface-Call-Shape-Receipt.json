@@ -1,0 +1,419 @@
+{
+  "schema": "opensha/noname-call-shape-receipt/1",
+  "candidate": "b74a82ac738a2cdc7cd33d8fcc63f6c45fc978b1",
+  "tree": "c776c713e2d4efe12e860ed9a5b2f8b47c3413ac",
+  "run": 52224965936,
+  "job": 161499349351,
+  "artifact": {
+    "id": 18022121240,
+    "digest": "37040ed16fda2b27898b8905d64693daf9f88b802310e200829cebdd1aa62059",
+    "size": 2194007
+  },
+  "files": {
+    "call-shapes.json": "8cef6be1d6030ddec3c445df14f2ccde1ac8be22d5f6c1e488961db5de9c4134",
+    "shape-closure-candidates.json": "f5129f8dc54360975079c34a60479027f2339bb746eeaa9daf96ebdde13f3822",
+    "shape-summary.json": "0c6777c17b1bb656e8a06afeda7d4890faa48f67fec1c19f9b7a0d33de4e2cf1"
+  },
+  "actual": {
+    "schema": "opensha/noname-narrow-call-shape-inventory/1",
+    "sourceArtifact": 18019734860,
+    "sourceMatrixSha256": "e5a5267d5f0090e83c55f3fd055a65556e5c883c849212facaa814ca33845a30",
+    "upstream": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+    "definitions": 9936,
+    "selectedOccurrences": 11120,
+    "perApi": [
+      {
+        "api": "player.draw",
+        "occurrences": 1505,
+        "uniqueDefinitions": 1430,
+        "shapes": [
+          {
+            "potential": "none",
+            "occurrences": 1280,
+            "uniqueDefinitions": 1221
+          },
+          {
+            "potential": "awaited-content-literal-1-or-2",
+            "occurrences": 182,
+            "uniqueDefinitions": 181
+          },
+          {
+            "potential": "literal-1-or-2-operation",
+            "occurrences": 43,
+            "uniqueDefinitions": 43
+          }
+        ]
+      },
+      {
+        "api": "player.loseHp",
+        "occurrences": 303,
+        "uniqueDefinitions": 299,
+        "shapes": [
+          {
+            "potential": "awaited-content-literal-1-or-2",
+            "occurrences": 4,
+            "uniqueDefinitions": 4
+          },
+          {
+            "potential": "none",
+            "occurrences": 297,
+            "uniqueDefinitions": 293
+          },
+          {
+            "potential": "literal-1-or-2-operation",
+            "occurrences": 2,
+            "uniqueDefinitions": 2
+          }
+        ]
+      },
+      {
+        "api": "player.recover",
+        "occurrences": 361,
+        "uniqueDefinitions": 347,
+        "shapes": [
+          {
+            "potential": "none",
+            "occurrences": 354,
+            "uniqueDefinitions": 340
+          },
+          {
+            "potential": "explicit-1-or-2-conditional-context-hold",
+            "occurrences": 7,
+            "uniqueDefinitions": 7
+          }
+        ]
+      },
+      {
+        "api": "player.damage",
+        "occurrences": 52,
+        "uniqueDefinitions": 50,
+        "shapes": [
+          {
+            "potential": "none",
+            "occurrences": 52,
+            "uniqueDefinitions": 50
+          }
+        ]
+      },
+      {
+        "api": "player.loseMaxHp",
+        "occurrences": 154,
+        "uniqueDefinitions": 153,
+        "shapes": [
+          {
+            "potential": "none",
+            "occurrences": 147,
+            "uniqueDefinitions": 146
+          },
+          {
+            "potential": "explicit-1-or-2-conditional-context-hold",
+            "occurrences": 7,
+            "uniqueDefinitions": 7
+          }
+        ]
+      },
+      {
+        "api": "player.insertPhase",
+        "occurrences": 47,
+        "uniqueDefinitions": 47,
+        "shapes": [
+          {
+            "potential": "none",
+            "occurrences": 47,
+            "uniqueDefinitions": 47
+          }
+        ]
+      },
+      {
+        "api": "player.countCards",
+        "occurrences": 2739,
+        "uniqueDefinitions": 1654,
+        "shapes": [
+          {
+            "potential": "unfiltered-hej-zone",
+            "occurrences": 1744,
+            "uniqueDefinitions": 1145
+          },
+          {
+            "potential": "none",
+            "occurrences": 995,
+            "uniqueDefinitions": 648
+          }
+        ]
+      },
+      {
+        "api": "player.getCards",
+        "occurrences": 892,
+        "uniqueDefinitions": 626,
+        "shapes": [
+          {
+            "potential": "none",
+            "occurrences": 476,
+            "uniqueDefinitions": 348
+          },
+          {
+            "potential": "unfiltered-hej-zone",
+            "occurrences": 416,
+            "uniqueDefinitions": 321
+          }
+        ]
+      },
+      {
+        "api": "player.chooseBool",
+        "occurrences": 254,
+        "uniqueDefinitions": 235,
+        "shapes": [
+          {
+            "potential": "none",
+            "occurrences": 247,
+            "uniqueDefinitions": 228
+          },
+          {
+            "potential": "simple-bool-shape-bridge-hold",
+            "occurrences": 7,
+            "uniqueDefinitions": 7
+          }
+        ]
+      },
+      {
+        "api": "player.chooseTarget",
+        "occurrences": 1426,
+        "uniqueDefinitions": 1308,
+        "shapes": [
+          {
+            "potential": "none",
+            "occurrences": 1426,
+            "uniqueDefinitions": 1308
+          }
+        ]
+      },
+      {
+        "api": "get.owner",
+        "occurrences": 255,
+        "uniqueDefinitions": 153,
+        "shapes": [
+          {
+            "potential": "none",
+            "occurrences": 255,
+            "uniqueDefinitions": 153
+          }
+        ]
+      },
+      {
+        "api": "get.position",
+        "occurrences": 622,
+        "uniqueDefinitions": 393,
+        "shapes": [
+          {
+            "potential": "none",
+            "occurrences": 622,
+            "uniqueDefinitions": 393
+          }
+        ]
+      },
+      {
+        "api": "get.type",
+        "occurrences": 1720,
+        "uniqueDefinitions": 954,
+        "shapes": [
+          {
+            "potential": "none",
+            "occurrences": 1709,
+            "uniqueDefinitions": 947
+          },
+          {
+            "potential": "raw-card-type-shape-physical-visibility-hold",
+            "occurrences": 11,
+            "uniqueDefinitions": 10
+          }
+        ]
+      },
+      {
+        "api": "get.type2",
+        "occurrences": 790,
+        "uniqueDefinitions": 359,
+        "shapes": [
+          {
+            "potential": "none",
+            "occurrences": 688,
+            "uniqueDefinitions": 318
+          },
+          {
+            "potential": "raw-card-type-shape-physical-visibility-hold",
+            "occurrences": 102,
+            "uniqueDefinitions": 58
+          }
+        ]
+      }
+    ],
+    "rootCandidates": 185,
+    "shapeOnlyContextHeld": 1,
+    "completeAccepted": 0,
+    "scope": "Exact original call/callee span and SHA256, AST argument shape and chain. Literal candidate is not actual actor/source/trigger semantics, entire source skill or native proof. Dependency references conservative; all shape-only candidates still context held."
+  },
+  "topCandidates": [
+    {
+      "qualified": "sp2/nhguizhu",
+      "key": "sp2/nhguizhu@apps/core/character/sp2/skill.js:9518:08075224bf90858f5eebbc0402a6f3eafbbda5225aae59573b34eb335cdc21db",
+      "closureDefinitions": 1,
+      "closureIssues": [],
+      "matchingCalls": 1,
+      "unmatchedCalls": 0,
+      "unresolved": 0,
+      "rawWrites": 0,
+      "otherReads": 0,
+      "state": "shape-only-candidate-context-unproven"
+    },
+    {
+      "qualified": "shenhua/nzry_binglve",
+      "key": "shenhua/nzry_binglve@apps/core/character/shenhua/skill.js:2246:9effdab221565a7d6ac4666e678aee1ef2f5776c20b44fb1447b826849430a9e",
+      "closureDefinitions": 1,
+      "closureIssues": [],
+      "matchingCalls": 1,
+      "unmatchedCalls": 0,
+      "unresolved": 0,
+      "rawWrites": 0,
+      "otherReads": 1,
+      "state": "held-other-dependencies"
+    },
+    {
+      "qualified": "sp2/zhihu",
+      "key": "sp2/zhihu@apps/core/character/sp2/skill.js:12397:f0b4c18ca6fc3635383a8a93e261df8659590671f093ee6cd66dc658ba687852",
+      "closureDefinitions": 1,
+      "closureIssues": [],
+      "matchingCalls": 1,
+      "unmatchedCalls": 0,
+      "unresolved": 0,
+      "rawWrites": 0,
+      "otherReads": 1,
+      "state": "held-other-dependencies"
+    },
+    {
+      "qualified": "sixiang/stdshiren",
+      "key": "sixiang/stdshiren@apps/core/character/sixiang/skill.js:4777:3864e85839c3c42bce03f3e27efc463f2f7786ffa91d4ff675eb3f89270141b3",
+      "closureDefinitions": 1,
+      "closureIssues": [],
+      "matchingCalls": 1,
+      "unmatchedCalls": 1,
+      "unresolved": 0,
+      "rawWrites": 0,
+      "otherReads": 5,
+      "state": "held-other-dependencies"
+    },
+    {
+      "qualified": "shiji/reshengxi",
+      "key": "shiji/reshengxi@apps/core/character/shiji/skill.js:10039:4775e76ac6df99d1a6a594fee26878a887d93e3a60037ce96156da3d18e0189c",
+      "closureDefinitions": 1,
+      "closureIssues": [],
+      "matchingCalls": 1,
+      "unmatchedCalls": 1,
+      "unresolved": 1,
+      "rawWrites": 0,
+      "otherReads": 1,
+      "state": "held-other-dependencies"
+    },
+    {
+      "qualified": "sp2/kuimang",
+      "key": "sp2/kuimang@apps/core/character/sp2/skill.js:12499:08cf352be3d36b575d47ff47e1aaded9bdaea701529fe57202b375e0af3a3401",
+      "closureDefinitions": 1,
+      "closureIssues": [],
+      "matchingCalls": 1,
+      "unmatchedCalls": 1,
+      "unresolved": 2,
+      "rawWrites": 0,
+      "otherReads": 3,
+      "state": "held-other-dependencies"
+    },
+    {
+      "qualified": "xianding/dcsbchensheng",
+      "key": "xianding/dcsbchensheng@apps/core/character/xianding/skill.js:20100:c845913688da667ec1ece9626c87a4d0717f7275b808cdfab219792f9b59ff55",
+      "closureDefinitions": 1,
+      "closureIssues": [],
+      "matchingCalls": 1,
+      "unmatchedCalls": 2,
+      "unresolved": 0,
+      "rawWrites": 0,
+      "otherReads": 2,
+      "state": "held-other-dependencies"
+    },
+    {
+      "qualified": "sp2/huangkong",
+      "key": "sp2/huangkong@apps/core/character/sp2/skill.js:11529:150220acca78924c8b12f8f48716c37a7551beec62e4d08f7a9848419f2e4ccf",
+      "closureDefinitions": 1,
+      "closureIssues": [],
+      "matchingCalls": 1,
+      "unmatchedCalls": 2,
+      "unresolved": 0,
+      "rawWrites": 0,
+      "otherReads": 4,
+      "state": "held-other-dependencies"
+    },
+    {
+      "qualified": "yingbian/caiyuan",
+      "key": "yingbian/caiyuan@apps/core/character/yingbian/skill.js:3114:a5759ca11833e4ec26ed874e3f106eff6fb83458968be457a81dac015d41ab93",
+      "closureDefinitions": 1,
+      "closureIssues": [],
+      "matchingCalls": 1,
+      "unmatchedCalls": 2,
+      "unresolved": 8,
+      "rawWrites": 0,
+      "otherReads": 13,
+      "state": "held-other-dependencies"
+    },
+    {
+      "qualified": "offline/xy_zhangu",
+      "key": "offline/xy_zhangu@apps/core/character/offline/skill/offline_xy.js:218:fdc68576fb3dbdb0761d81ee23fcc7f8f8f26192c5c2fecd8a7762595aca2158",
+      "closureDefinitions": 1,
+      "closureIssues": [],
+      "matchingCalls": 1,
+      "unmatchedCalls": 3,
+      "unresolved": 1,
+      "rawWrites": 0,
+      "otherReads": 1,
+      "state": "held-other-dependencies"
+    },
+    {
+      "qualified": "standard/xiaoji",
+      "key": "standard/xiaoji@apps/core/character/standard/skill.js:1968:09b1b89a7593ddb69edb31da965677f44db6ab4f59399c96da9d3ca63a60f830",
+      "closureDefinitions": 1,
+      "closureIssues": [],
+      "matchingCalls": 1,
+      "unmatchedCalls": 3,
+      "unresolved": 4,
+      "rawWrites": 0,
+      "otherReads": 4,
+      "state": "held-other-dependencies"
+    },
+    {
+      "qualified": "yingbian/cheliji_sichengliangyu",
+      "key": "yingbian/cheliji_sichengliangyu@apps/core/character/yingbian/skill.js:2701:9fa62790d223209d38a73f99ceed075f93aec61f399a405c39c5946afacb7869",
+      "closureDefinitions": 1,
+      "closureIssues": [],
+      "matchingCalls": 1,
+      "unmatchedCalls": 4,
+      "unresolved": 0,
+      "rawWrites": 0,
+      "otherReads": 1,
+      "state": "held-other-dependencies"
+    }
+  ],
+  "sourceFirstCandidate": {
+    "qualified": "sp2/nhguizhu",
+    "source": "apps/core/character/sp2/skill.js:9518",
+    "blob": "8fe489477be18d6cb7b6dcb1095acd9b80b42e12",
+    "propertySha256": "08075224bf90858f5eebbc0402a6f3eafbbda5225aae59573b34eb335cdc21db",
+    "requirements": [
+      "global dying event",
+      "usable:1 actual source window and reset",
+      "frequent optional accept/decline",
+      "logTarget is actual dying player",
+      "owner draws 2 via native typed operation"
+    ],
+    "state": "context-unproven; no accepted skill"
+  },
+  "limitations": [
+    "Shape only; absolute actor/owner binding, source trigger schedule, choice and native proof still required.",
+    "Only exact direct receiver literal/await/chain shape. Nonliteral and aliases remain held; not broad language equivalence.",
+    "Closure candidates checked syntactically on all printed definitions. No full gameplay acceptance."
+  ]
+}
