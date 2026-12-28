@@ -36,7 +36,7 @@ function eligible(g:Game,owner:number,s:ZhongSource){
   const hurt=g.zhongHurt??[];
   return s.targets.filter(i=>g.players[i]?.life==="alive"&&(!hurt.includes(owner)||!hurt.includes(i)));
 }
-// Observed scope: printed sources, Ganning Qixi in owned physical zones, single hand Slash via Fan; no suitless material,
+// Observed scope: printed sources, Ganning Qixi in owned physical zones, single owned hand/stored Slash via Fan; no suitless material,
 // raid target replacement, rescue or judge. These paths remain independently unproved.
 export function queueZhong(g:Game,reversed:readonly Use[]){
   if(!present(g)||!reversed.length||g.raid)return;
@@ -46,7 +46,7 @@ export function queueZhong(g:Game,reversed:readonly Use[]){
     reversed.some(v=>v.actor!==u.actor||v.card!==u.card||v.as!==u.as||v.materials||v.virtual||v.target==null))return;
   const stored=actor.storage.includes(u.card)&&actor.equipment.treasure!==undefined&&g.scenario.cards[actor.equipment.treasure]?.name==="木牛流马";
   const qixi=u.as==="过河拆桥"&&raw.name!==u.as&&actor.general?.name==="甘宁"&&has(actor,"奇袭")&&(actor.hand.includes(u.card)||Object.values(actor.equipment).includes(u.card)||stored);
-  const fan=u.as==="火杀"&&raw.name==="杀"&&actor.hand.includes(u.card)&&actor.equipment.weapon!==undefined&&g.scenario.cards[actor.equipment.weapon]?.name==="朱雀羽扇";
+  const fan=u.as==="火杀"&&raw.name==="杀"&&(actor.hand.includes(u.card)||stored)&&actor.equipment.weapon!==undefined&&g.scenario.cards[actor.equipment.weapon]?.name==="朱雀羽扇";
   if(u.as&&!qixi&&!fan)return;
   const targets=[...new Set(reversed.slice().reverse().map(v=>v.target!))];
   if(targets.length){

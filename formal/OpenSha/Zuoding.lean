@@ -66,7 +66,7 @@ def sourceForm (s : Frame) (c : Command) : Option (String × String) :=
     else if c.name == "过河拆桥" && Deck.face id != c.name && p.general == "甘宁" &&
       (p.hand.contains id || p.equipment.contains id || (p.storage.contains id && p.equipment.any (fun i => Deck.face i == "木牛流马"))) &&
       Intent.aliasOf s p id == Deck.face id && Intent.has p "奇袭" then some ("qixi",c.name)
-    else if c.name == "火杀" && Deck.face id == "杀" && p.hand.contains id &&
+    else if c.name == "火杀" && Deck.face id == "杀" && (p.hand.contains id || (p.storage.contains id && p.equipment.any (fun i => Deck.face i == "木牛流马"))) &&
       p.equipment.any (fun i => Deck.face i == "朱雀羽扇") && Intent.aliasOf s p id == Deck.face id then some ("fan",c.name)
     else none
   | _,_ => none
@@ -89,7 +89,7 @@ def sourceZone (s : Frame) (z : ZhongSource) : Option Nat :=
   | some p =>
     if p.hand.contains z.card then some (3+4*z.source)
     else if p.equipment.contains z.card then some (4+4*z.source)
-    else if (z.form == "printed" || z.form == "qixi") && p.storage.contains z.card && p.equipment.any (fun id => Deck.gear id == "treasure") then some (6+4*z.source)
+    else if (z.form == "printed" || z.form == "qixi" || z.form == "fan") && p.storage.contains z.card && p.equipment.any (fun id => Deck.gear id == "treasure") then some (6+4*z.source)
     else none
 
 def queueOK (s t : Frame) (c : Command) (z : ZhongSource) : Bool :=
