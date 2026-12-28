@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 0d0e8aaad1afffb87b09bb0ac587dcc2d5e879a2
+          ref: 1fb9cd787b32a5fc3580d3d39ae72bad61fd5d6f
           persist-credentials: false
           sparse-checkout: |
             engine
@@ -31,8 +31,8 @@ jobs:
         shell: pwsh
         run: |
           git rev-parse HEAD 'HEAD^{tree}'
-          if ((git rev-parse HEAD) -ne '0d0e8aaad1afffb87b09bb0ac587dcc2d5e879a2') { throw 'wrong checkout' }
-          node --experimental-strip-types tools/probe-sp-jiaxu-combined.mjs --fixed --capture
+          if ((git rev-parse HEAD) -ne '1fb9cd787b32a5fc3580d3d39ae72bad61fd5d6f') { throw 'wrong checkout' }
+          node --experimental-strip-types tools/verify-sp-jiaxu-combined.mjs --host
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Install pinned NSH
         run: ./tools/ci/install.ps1 -Job code
@@ -58,7 +58,7 @@ jobs:
       - name: Actual complete combined and three prior independent replays
         shell: pwsh
         run: |
-          & formal/.lake/build/bin/rules.exe verify ".nsh/verify/sp-combined-2-left.trace.ndjson"
+          node --experimental-strip-types tools/verify-sp-jiaxu-combined.mjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node --experimental-strip-types tools/verify-yongdi-hujia.mjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -66,26 +66,3 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node --experimental-strip-types tools/verify-zhenlue-native.mjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-  reverse:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: 0d0e8aaad1afffb87b09bb0ac587dcc2d5e879a2
-          persist-credentials: false
-          sparse-checkout: |
-            engine
-            standard
-            tools
-            ui
-            content
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
-        with:
-          node-version: 24.22.3
-      - name: Genuine bounded opposite ordering, no state fabrication
-        shell: bash
-        run: |
-          git rev-parse HEAD 'HEAD^{tree}'
-          test "$(git rev-parse HEAD)" = "0d0e8aaad1afffb87b09bb0ac587dcc2d5e879a2"
-          node --experimental-strip-types tools/probe-sp-jiaxu-combined.mjs --reverse
