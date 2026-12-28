@@ -1,0 +1,51 @@
+name: Noname native lowering experiment
+on:
+  pull_request:
+    paths:
+      - 'tools/noname-native/**'
+      - '.github/workflows/noname-native-test.yml'
+  push:
+    branches: [coord/noname-native-lowering, coord/noname-native-ir1, coord/noname-native-draw-stage, coord/noname-native-physical-cost]
+    paths:
+      - 'tools/noname-native/**'
+      - '.github/workflows/noname-native-test.yml'
+permissions:
+  contents: read
+jobs:
+  native-lowering:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: /tools/noname-native/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+      - name: Fetch code-only historical reference
+        shell: bash
+        run: |
+          git init "$RUNNER_TEMP/native-reference"
+          git -C "$RUNNER_TEMP/native-reference" remote add origin https://github.com/Hubujiu/OpenSha.git
+          git -C "$RUNNER_TEMP/native-reference" sparse-checkout set --no-cone '/engine/' '/standard/'
+          git -C "$RUNNER_TEMP/native-reference" fetch --depth=1 --filter=blob:none origin 0e4568f17958e603f9d4dda75afa1f97fb6c429a
+          git -C "$RUNNER_TEMP/native-reference" checkout --detach FETCH_HEAD
+      - name: Actual native differential
+        run: node tools/noname-native/reproduce.mjs "$RUNNER_TEMP/native-reference"
+      - name: IR/1 exact mechanics adapter
+        run: node tools/noname-native/verify-ir1.mjs
+      - name: Bounded actual draw-stage trial
+        run: node tools/noname-native/draw-stage-probe.mjs "$RUNNER_TEMP/native-reference"
+
+      - name: Fetch exact choice bridge code
+        shell: bash
+        run: |
+          git init "$RUNNER_TEMP/choice-bridge-reference"
+          git -C "$RUNNER_TEMP/choice-bridge-reference" remote add origin https://github.com/Hubujiu/OpenSha.git
+          git -C "$RUNNER_TEMP/choice-bridge-reference" sparse-checkout set --no-cone '/tools/noname-bridge/'
+          git -C "$RUNNER_TEMP/choice-bridge-reference" fetch --depth=1 --filter=blob:none origin b91e54ffbf853452bdfaf3e3ec68022816bb0ccf
+          git -C "$RUNNER_TEMP/choice-bridge-reference" checkout --detach FETCH_HEAD
+      - name: Actual native physical selection and delayed cost
+        run: node tools/noname-native/physical-cost-probe.mjs "$RUNNER_TEMP/native-reference" "$RUNNER_TEMP/choice-bridge-reference"

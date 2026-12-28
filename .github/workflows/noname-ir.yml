@@ -1,0 +1,37 @@
+name: Noname finite IR source fixtures
+on:
+  pull_request:
+    paths:
+      - 'tools/noname-ir/**'
+      - '.github/workflows/noname-ir.yml'
+  workflow_dispatch:
+jobs:
+  pinned-source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Fetch exact code-only upstream fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/noname-code"
+          git init -q "$root"
+          git -C "$root" remote add origin https://github.com/libnoname/noname.git
+          git -C "$root" config remote.origin.promisor true
+          git -C "$root" config remote.origin.partialclonefilter blob:none
+          ref=$(node -p 'require("./tools/noname-ir/upstream-lock.json").commit')
+          git -C "$root" fetch --no-tags --depth=1 --filter=blob:none origin "$ref"
+          tree=$(node -p 'require("./tools/noname-ir/upstream-lock.json").tree')
+          test "$(git -C "$root" rev-parse "$ref^{tree}")" = "$tree"
+          node -e 'const l=require("./tools/noname-ir/upstream-lock.json"); for(const f of [...l.files,l.license]) console.log("/"+f.path)' | git -C "$root" sparse-checkout set --no-cone --stdin
+          git -C "$root" checkout --detach "$ref"
+          license=$(node -p 'require("./tools/noname-ir/upstream-lock.json").license.blob')
+          test "$(git -C "$root" hash-object LICENSE)" = "$license"
+          printf "NONAME_CODE_ROOT=%s\n" "$root" >> "$GITHUB_ENV"
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: tools/noname-ir
+      - run: npm test
+        working-directory: tools/noname-ir

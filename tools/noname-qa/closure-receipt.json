@@ -1,0 +1,111 @@
+{
+  "schema": "opensha-noname-closure-readiness/1",
+  "source": {
+    "commit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+    "tree": "295b698d6407be077fbb1d3b25c6d5237e4f1490"
+  },
+  "summary": {
+    "heroes": 2589,
+    "exactCompilerNodes": 9867,
+    "closureNodes": 9936,
+    "coreExtra": 69,
+    "coreTop": 57,
+    "coreNested": 12,
+    "collisions": [
+      {
+        "qualified": "tw/twgongsun_shadow",
+        "definitions": [
+          {
+            "key": "tw/twgongsun_shadow@apps/core/character/tw/skill.js:23760:72ad351579a49409217b7de140dea5c3d4ead565a665a6df32a02527e62db69e",
+            "parent": "tw/twgongsun@apps/core/character/tw/skill.js:23709:c21f4a14776d10a23c19b8e558c81e9e08f183aaf071b9abda2d2243090c08e6",
+            "source": {
+              "path": "apps/core/character/tw/skill.js",
+              "blob": "0f6c5823ea9339d159d866267b0e42e55c14fc42",
+              "sha256": "33031abeb8c37c6406b12b4c0d11a3c1e534e57b10f87c8e2c858cdeabcc05ea",
+              "line": 23760,
+              "propertySha256": "72ad351579a49409217b7de140dea5c3d4ead565a665a6df32a02527e62db69e"
+            }
+          },
+          {
+            "key": "tw/twgongsun_shadow@apps/core/character/tw/skill.js:23824:f2fdaadcb8402c91391e3a3d45c228849a713fc76417b30ba8a753b956defef4",
+            "parent": null,
+            "source": {
+              "path": "apps/core/character/tw/skill.js",
+              "blob": "0f6c5823ea9339d159d866267b0e42e55c14fc42",
+              "sha256": "33031abeb8c37c6406b12b4c0d11a3c1e534e57b10f87c8e2c858cdeabcc05ea",
+              "line": 23824,
+              "propertySha256": "f2fdaadcb8402c91391e3a3d45c228849a713fc76417b30ba8a753b956defef4"
+            }
+          }
+        ]
+      },
+      {
+        "qualified": "tw/twgongsun_shadow2",
+        "definitions": [
+          {
+            "key": "tw/twgongsun_shadow2@apps/core/character/tw/skill.js:23773:e6b577bf2a063c49630edc6ace20273897e1cd5cd497fa75c31264686b5856fa",
+            "parent": "tw/twgongsun@apps/core/character/tw/skill.js:23709:c21f4a14776d10a23c19b8e558c81e9e08f183aaf071b9abda2d2243090c08e6",
+            "source": {
+              "path": "apps/core/character/tw/skill.js",
+              "blob": "0f6c5823ea9339d159d866267b0e42e55c14fc42",
+              "sha256": "33031abeb8c37c6406b12b4c0d11a3c1e534e57b10f87c8e2c858cdeabcc05ea",
+              "line": 23773,
+              "propertySha256": "e6b577bf2a063c49630edc6ace20273897e1cd5cd497fa75c31264686b5856fa"
+            }
+          },
+          {
+            "key": "tw/twgongsun_shadow2@apps/core/character/tw/skill.js:23883:a75efaa8918889baafff0396d7322a96b87d097ddcd12c6e7311572fb1565e69",
+            "parent": null,
+            "source": {
+              "path": "apps/core/character/tw/skill.js",
+              "blob": "0f6c5823ea9339d159d866267b0e42e55c14fc42",
+              "sha256": "33031abeb8c37c6406b12b4c0d11a3c1e534e57b10f87c8e2c858cdeabcc05ea",
+              "line": 23883,
+              "propertySha256": "a75efaa8918889baafff0396d7322a96b87d097ddcd12c6e7311572fb1565e69"
+            }
+          }
+        ]
+      }
+    ],
+    "rootedPrintedAssignments": 5291,
+    "states": {
+      "held": 1101,
+      "enumerated-not-proven": 1488
+    },
+    "allPrintedSyntaxHeroes": 1,
+    "currentNativeProof": 0,
+    "programReady": 0,
+    "wholeHeroAccepted": 0
+  },
+  "pins": {
+    "batch": "6e39c5665a093e00d65f06c315f3d839a5e0d703fd17f6cd7d74e136a58d5380",
+    "catalog": "573abe064a4f58f8ace0926307cadd7d805af4159484a1606b54a852cf23a2b5",
+    "registry": "ca43ccb84268775fa49921d79df7c2d6b4c6a5d535c3c805824b5f1053494d15",
+    "registryCanonical": "050fcff9694a101857607bb57584b234e1996a1fa40d2c4a154c256dc169ca41",
+    "corpus": "e4595f7fec1bb1744575d39806149fc073521e4b58770f3f4ed0ee232d817d1e",
+    "closure": "db669155c88bff5a63a69fdf521e46f9f9288dfcc122d9e96bfdf7618885d0ee"
+  },
+  "pinSetSha256": "cfb25596c25f29fbb5892952e64eb34d9716bf5056bf746a41fad52134a30670",
+  "privateOutputSha256": "55f611634e831bafa69ca18074d2a9ae57513b1aaba0c28f2fbab16f6aa6c6ee",
+  "actualTests": {
+    "passed": 10,
+    "failed": 0,
+    "elapsedSeconds": 6.082,
+    "numericNestedFixCrossCheck": true,
+    "priorMissingNumericNestedNodes": 47,
+    "afterMissing": 0,
+    "propertyAndBlobMismatches": 0,
+    "ambiguousReferenceNarrowingRejected": true
+  },
+  "sourceOnlyRemoteQA": {
+    "candidate": "d25c198a00d7af233e74900a98886f08e59dcbd3",
+    "run": 52207536349,
+    "job": 161443422362,
+    "conclusion": "success",
+    "staticControls": 19,
+    "catalogByteIdentical": true,
+    "remoteRepeatSeconds": 2.594,
+    "privateUpload": false,
+    "scope": "source-only inventory and code syntax; six-input and closure tests were actual local independent"
+  }
+}

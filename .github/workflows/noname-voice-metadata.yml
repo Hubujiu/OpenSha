@@ -1,0 +1,25 @@
+name: Noname metadata-only voice routing
+on:
+  push:
+    branches: [dot/noname-voice-metadata-gpl]
+  pull_request:
+    paths:
+      - 'tools/noname-voice/**'
+      - '.github/workflows/noname-voice-metadata.yml'
+permissions:
+  contents: read
+jobs:
+  metadata-routing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            tools/noname-voice
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - run: node --expose-internals --test tools/noname-voice/noname-media-index.test.cjs

@@ -1,0 +1,78 @@
+{
+  "scope": "source select-only/pay/reward shape against actual historical native legal activation/pick/payment, not source changeSkillsAfter scheduling or native source grant",
+  "sourceIRDigest": "d81784a960d6f16aa00e461439a09724d7ae9d7f270ff172b8f1cbf5ce6decf6",
+  "schemaRejects": 14,
+  "rows": [
+    {
+      "target": "single-hand",
+      "seed": 1,
+      "owner": 3,
+      "branchSelect": 1,
+      "selectedZones": [
+        "hand"
+      ],
+      "paid": 1,
+      "cancelled": false,
+      "rejects": 15,
+      "restores": 5,
+      "privacy": 2,
+      "checkpointRejects": 6,
+      "portRestarts": 3,
+      "offerRevision": 28,
+      "selectedRevision": 29,
+      "endRevision": 30,
+      "steps": 151,
+      "result": "反贼",
+      "trace": "511f510b2816048f91b5ce504acdfa9525fa9693972b09468982fc493c4c17d3",
+      "save": "c84f1ce892ced90964af88d887541316792c36e4ac90bd1a83e4ebd93f0453bc"
+    },
+    {
+      "target": "mixed-two",
+      "seed": 1,
+      "owner": 3,
+      "branchSelect": 2,
+      "selectedZones": [
+        "hand",
+        "equipment"
+      ],
+      "paid": 2,
+      "cancelled": false,
+      "rejects": 19,
+      "restores": 6,
+      "privacy": 3,
+      "checkpointRejects": 6,
+      "portRestarts": 4,
+      "offerRevision": 29,
+      "selectedRevision": 31,
+      "endRevision": 32,
+      "steps": 217,
+      "result": "主忠",
+      "trace": "9e31204c9580d202583d782a893eea32a2cae88349abcfb849d965b64d29742b",
+      "save": "91f5a1d2ae9253f8cbe97d5308045f442899bdf8658193ae28027f54105759b0"
+    },
+    {
+      "target": "cancel-two",
+      "seed": 1,
+      "owner": 3,
+      "branchSelect": 2,
+      "selectedZones": [
+        "hand",
+        "hand"
+      ],
+      "paid": 0,
+      "cancelled": true,
+      "rejects": 13,
+      "restores": 5,
+      "privacy": 3,
+      "checkpointRejects": 0,
+      "portRestarts": 3,
+      "offerRevision": 28,
+      "selectedRevision": 30,
+      "endRevision": 31,
+      "steps": 136,
+      "result": "主忠",
+      "trace": "325621bd07b7620b7873b32b8ff3f3247bf18b9f205f1115b6fe8fc3f4f75a7f",
+      "save": "846ceabb9ee55ce63272d07eb01406f471b7b1266f4e09f193172a67deedeac5"
+    }
+  ]
+}

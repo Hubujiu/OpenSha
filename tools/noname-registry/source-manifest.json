@@ -1,0 +1,559 @@
+{
+  "schema": "opensha-noname-static-source-manifest/1",
+  "upstream": {
+    "repository": "https://github.com/libnoname/noname",
+    "commit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+    "tree": "295b698d6407be077fbb1d3b25c6d5237e4f1490",
+    "license": "GPL-3.0 license text; upstream attribution retained",
+    "licenseSource": {
+      "path": "LICENSE",
+      "blob": "94a9ed024d3859793618152ea559a168bbcbb5e2",
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+    }
+  },
+  "sources": [
+    {
+      "path": "LICENSE",
+      "blob": "94a9ed024d3859793618152ea559a168bbcbb5e2",
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+    },
+    {
+      "path": "apps/core/character/bingshi/character.js",
+      "blob": "3cae0a539f81819e7fed04d7f440f8ccea26f052",
+      "sha256": "70e08560367e994bf8110f6fcbd6c45e74ff6246a5e264f916872ed9ac68d2c2"
+    },
+    {
+      "path": "apps/core/character/bingshi/characterFilter.js",
+      "blob": "7ebb7eff90dc83f558a176336eaf1f7abe432ff0",
+      "sha256": "ad4091d14b41c32498bf0a5a4437bd305c0f2378b989d7b8a4a2b40fa12c3f93"
+    },
+    {
+      "path": "apps/core/character/bingshi/index.js",
+      "blob": "2cd30df9c5c249e1e88648a8117c0d58d3694166",
+      "sha256": "5ee146a3f054b0a8273b0908df1ddb21c30423a4dddde1a1550e0ff722424cb5"
+    },
+    {
+      "path": "apps/core/character/bingshi/translate.js",
+      "blob": "01d7f96dfae61713714d306e8136cb24007577ee",
+      "sha256": "6569a9ca93896e5daa1282f792d09ed39be999affeaf22be0a66b7259230eea3"
+    },
+    {
+      "path": "apps/core/character/clan/character.js",
+      "blob": "42ea2d8c383cb08f2c81d17a38b84ef3b10a490e",
+      "sha256": "f6f71e208dea6a10e889955f1fbed3992d3d39845f8fc5e409985c575c5beda7"
+    },
+    {
+      "path": "apps/core/character/clan/characterFilter.js",
+      "blob": "7ebb7eff90dc83f558a176336eaf1f7abe432ff0",
+      "sha256": "ad4091d14b41c32498bf0a5a4437bd305c0f2378b989d7b8a4a2b40fa12c3f93"
+    },
+    {
+      "path": "apps/core/character/clan/index.js",
+      "blob": "b8da3d8d141a25829606a7aad5280f64990c32a9",
+      "sha256": "290ff6cb2d8c5b0d54b3776261073b9cd8f35d62822cf329f723b4f4601ada52"
+    },
+    {
+      "path": "apps/core/character/clan/translate.js",
+      "blob": "9557d03340358e6a15bd44e68f97bafb70143e8b",
+      "sha256": "5339b4f93155bbee7c8a5dc8d1c0eb2acfaec43c990f9e366f1a0b6d95691563"
+    },
+    {
+      "path": "apps/core/character/collab/character.js",
+      "blob": "9e2dee4d5c0e8b3c82a1415a84328ac1f05f4927",
+      "sha256": "952f8f9a9f491e4ce2767436a745034783dc3e59c6b9762c82e31c980d72b350"
+    },
+    {
+      "path": "apps/core/character/collab/characterFilter.js",
+      "blob": "ed3ba406d1b3ced2300381bc7143b84a8873469a",
+      "sha256": "649f60be9937003ad81a459beed228b9911a20390ae4bc86aaf6632dbfe5ba4d"
+    },
+    {
+      "path": "apps/core/character/collab/index.js",
+      "blob": "d5c5a11e5cd035aaf0faff229a58b49b20737b99",
+      "sha256": "ad306570be3fb7aa3df9e9e6835534a54fe352f405c35656f6bc2bf8ffd9331f"
+    },
+    {
+      "path": "apps/core/character/collab/translate.js",
+      "blob": "ce89adaccb060977b2947317e98bd8ccc11dffe2",
+      "sha256": "d6ced26b99316ec9442a54e64a10f287c882115a6d9d93ad2afde196d96329bd"
+    },
+    {
+      "path": "apps/core/character/diy/character.js",
+      "blob": "5a5aa0ff16077c0bd667b08d43748bf3c4169890",
+      "sha256": "756c2df43a3c4734d6947966bd64ca292086ff2c1d31eb8cc14f3ea7faa2e49d"
+    },
+    {
+      "path": "apps/core/character/diy/characterFilter.js",
+      "blob": "3dc74a8b52e6fd35ab216ecde80fcd3909b14ba8",
+      "sha256": "c13093a0f48d709a25817e8d691a67f3c191ba28a79f34bd32ef6cb753755eec"
+    },
+    {
+      "path": "apps/core/character/diy/index.js",
+      "blob": "cce79117c26359435fd248ca35ca9d68ea2c7aa5",
+      "sha256": "f806024b66b5d88afa3306401907b013ecdac7ca022849af983c14d66f03b794"
+    },
+    {
+      "path": "apps/core/character/diy/translate.js",
+      "blob": "e62735cff300823c0a3f8b3d7550ba164b109728",
+      "sha256": "b2a8a6e677e7ef5998663df67868fd2a38ce0bccef172b124347c41d8c7558dd"
+    },
+    {
+      "path": "apps/core/character/extra/character.js",
+      "blob": "82ebc993ec038c6406c12a7da3bc860cae4e3ff9",
+      "sha256": "0d65543e9f8764683454bbfeb3de262d9b62b09192322520f7d5cc98ea5f14b6"
+    },
+    {
+      "path": "apps/core/character/extra/characterFilter.js",
+      "blob": "3fa8d3607646631faf0bc010245d9fbafa8a1b72",
+      "sha256": "7dbb36f54837dfe1122ca252f7caab4363ac58d3a0f6b554434b573e5d1ab02f"
+    },
+    {
+      "path": "apps/core/character/extra/index.js",
+      "blob": "1080b5fdefc19b40cca310632b74f98ac822cee6",
+      "sha256": "e15505ed27d300579d6a1c9d7f351ee98db8b08981a8e9b9b74d9d50a438e37f"
+    },
+    {
+      "path": "apps/core/character/extra/translate.js",
+      "blob": "509e0e4260da27ef896ac9cab2c0eb2db3d1f173",
+      "sha256": "e84b25a8b6018456c66fe750337540d33d5a24ebaea744ded2f8410988ed1c08"
+    },
+    {
+      "path": "apps/core/character/huicui/character.js",
+      "blob": "1b6319a5730ca6935f0028201855909fe8407828",
+      "sha256": "d975a1d171bf91d01015236b0532ff1b4fa59f30911bd72ff674c40dc58fa9ab"
+    },
+    {
+      "path": "apps/core/character/huicui/characterFilter.js",
+      "blob": "7ebb7eff90dc83f558a176336eaf1f7abe432ff0",
+      "sha256": "ad4091d14b41c32498bf0a5a4437bd305c0f2378b989d7b8a4a2b40fa12c3f93"
+    },
+    {
+      "path": "apps/core/character/huicui/index.js",
+      "blob": "93abe3487f91fa63cd912e43d6827bb8f9b09785",
+      "sha256": "fa1343d8b22f188a146c06d8bc0c519356676c23f12313606dccaddd4c5de3df"
+    },
+    {
+      "path": "apps/core/character/huicui/translate.js",
+      "blob": "1a07b70d84b6ba443c50936ac2cb6838d73c8b78",
+      "sha256": "8e9afd3c968b510d0057f23836b6627986d015e4ab152c7d7740da465442a0be"
+    },
+    {
+      "path": "apps/core/character/jsrg/character.js",
+      "blob": "5de0617c4d346422c833918d354647c2a82b6243",
+      "sha256": "731ecbcc2d853dda1ed91d16bc4a689fa57d52c37fd453ce93d05e0b6ea48ffc"
+    },
+    {
+      "path": "apps/core/character/jsrg/characterFilter.js",
+      "blob": "8edaf37210cabfedae92cbe41e2b74f263c5fa63",
+      "sha256": "2617e1281c12fd5aa31f99740d4461ce741f3c2e8ebd7c7e23a0c5051ba223d4"
+    },
+    {
+      "path": "apps/core/character/jsrg/index.js",
+      "blob": "de6915efce5ef0100e8bb642d562525b88a5f028",
+      "sha256": "06a59735d12186e4115b3c3843974619bbd60c18f0e314a351b6929e2de5fb76"
+    },
+    {
+      "path": "apps/core/character/jsrg/translate.js",
+      "blob": "9a6bbe98c8b4b7a18d3e80a40e48dd32f91f48ae",
+      "sha256": "1d8d9cfbd38dab7158f91fe44b05a381707964291f6b176e22d5a88e50a15276"
+    },
+    {
+      "path": "apps/core/character/key/character.js",
+      "blob": "f9e276f9fc0237c15628f9fa1e254ed402f1ad2a",
+      "sha256": "c493f3def7fdcf49760c426908e71132f3be6a8f246be0dce25d750565fa2600"
+    },
+    {
+      "path": "apps/core/character/key/index.js",
+      "blob": "4702f1cc38eefcf8de72e51906bc90bd47df8615",
+      "sha256": "78affb7d3d9f2e47db753940315547dfbb41d1ae472758f2e804e489a199c08c"
+    },
+    {
+      "path": "apps/core/character/key/translate.js",
+      "blob": "4ee2cfd4e0259db2654275960b3002ba1d41db30",
+      "sha256": "7929528e83a4df665ab38deba73437b01c771cd9b64fc13045d0ebea84fd729a"
+    },
+    {
+      "path": "apps/core/character/mobile/character.js",
+      "blob": "804c486c5a67899a4b5deac179ba0444f537c55b",
+      "sha256": "02a66407508015fa86c0b2e3534b2930b92dab7b65281ba6e222dcaa50057ee0"
+    },
+    {
+      "path": "apps/core/character/mobile/characterFilter.js",
+      "blob": "45f82ef56a904fa5075a9604dbdb23adf770b851",
+      "sha256": "8bd09b43a50255b344673c2f57482c835a463a2bda4d54a85f61f6b055d0a96d"
+    },
+    {
+      "path": "apps/core/character/mobile/index.js",
+      "blob": "64feb731e0bfd9133fa7915a7fb17b3216c77df0",
+      "sha256": "b26eec25d4a4bfceabd72be8677320d7fd8ebeb2e40158ff15dcbbde4cc404ea"
+    },
+    {
+      "path": "apps/core/character/mobile/translate.js",
+      "blob": "ec8bf10b70ca7b32cc97079a29dcbf8c48f8f440",
+      "sha256": "b68d050c71c5601bfe9f587f3d7190104ba359f9e9d07108bc670a8902ee30bf"
+    },
+    {
+      "path": "apps/core/character/newjiang/character.js",
+      "blob": "9adc673652b2d4d0038662d175c5315b2fd64100",
+      "sha256": "08a45e10a57bec0a725cd89c881a7c2fab0793bad989a193ecab34d7ab1fc6db"
+    },
+    {
+      "path": "apps/core/character/newjiang/characterFilter.js",
+      "blob": "7ebb7eff90dc83f558a176336eaf1f7abe432ff0",
+      "sha256": "ad4091d14b41c32498bf0a5a4437bd305c0f2378b989d7b8a4a2b40fa12c3f93"
+    },
+    {
+      "path": "apps/core/character/newjiang/index.js",
+      "blob": "03f4d8c34b853ea03f881efa75427b0c537a8a64",
+      "sha256": "b475cb438308dfa92673f35d2f7c37b77f6afdd8f86c960bf2111d7fc4e232da"
+    },
+    {
+      "path": "apps/core/character/newjiang/translate.js",
+      "blob": "ae90b0f2f05fb5165a0010c102fd7f9c32d8312e",
+      "sha256": "3b6fc034680f39b339fb9ef045dc5107444e869b12fee91b31847cd9462ed8ca"
+    },
+    {
+      "path": "apps/core/character/offline/character.js",
+      "blob": "5f209c6d853947406fc5b541d2cf5fb87e19c6c5",
+      "sha256": "6cb119b7df13508586dcd35eb38b0926d6f1c5d4de59f12d8fa5419788372c6e"
+    },
+    {
+      "path": "apps/core/character/offline/characterFilter.js",
+      "blob": "89e0a5663f8f22f20c6b831df1ab9f4eddb9be52",
+      "sha256": "c7a0b7601329fe2c0f56a45f2c895b72730fdd8acd07118287e712c2cbcd685f"
+    },
+    {
+      "path": "apps/core/character/offline/index.js",
+      "blob": "d637d06221489503cba407534d6f0151d9954fb3",
+      "sha256": "3d7a75ac1021f4ec76ab515b1d37e38e67ae8598ffabaddd9f31327efba88a00"
+    },
+    {
+      "path": "apps/core/character/offline/translate.js",
+      "blob": "a35065a5dfb0a36888d4928c98cb52b6d06dd552",
+      "sha256": "0126d940fc9c125532b4f5b1ee4d8f84815dd366e580b99310e27516514e068c"
+    },
+    {
+      "path": "apps/core/character/old/character.js",
+      "blob": "2c55d28a1b63cd386ecb6aae3d17238f79659e36",
+      "sha256": "ef03230410123f3916bef7887f20544e3252191225a8ebb7f74cba7555a83dfd"
+    },
+    {
+      "path": "apps/core/character/old/characterFilter.js",
+      "blob": "7ebb7eff90dc83f558a176336eaf1f7abe432ff0",
+      "sha256": "ad4091d14b41c32498bf0a5a4437bd305c0f2378b989d7b8a4a2b40fa12c3f93"
+    },
+    {
+      "path": "apps/core/character/old/index.js",
+      "blob": "228243de03ee60dbf6e1710093a4f821db6cc022",
+      "sha256": "7d0724944a333471ea011881eb15cd9c15e6a17fd8b2bd341583d78a6270fd28"
+    },
+    {
+      "path": "apps/core/character/old/translate.js",
+      "blob": "edce3f81c871371cbeb512f3f0316274627b5d4d",
+      "sha256": "e33370ac8868097e38bc329df87e2d36147d8ab6455ffb188b1a916e5b3c21b0"
+    },
+    {
+      "path": "apps/core/character/onlyOL/character.js",
+      "blob": "7338ee99a9110621c4ba3531502d503cff05dc81",
+      "sha256": "169f8914cc9b1e00a4360a47ea1bb85513871c82995bf71b966745df2e5f3f84"
+    },
+    {
+      "path": "apps/core/character/onlyOL/characterFilter.js",
+      "blob": "7ebb7eff90dc83f558a176336eaf1f7abe432ff0",
+      "sha256": "ad4091d14b41c32498bf0a5a4437bd305c0f2378b989d7b8a4a2b40fa12c3f93"
+    },
+    {
+      "path": "apps/core/character/onlyOL/index.js",
+      "blob": "f32d0d7af14dbee29774f779c5fc8bd81047d979",
+      "sha256": "b8fe58c0216bec83d24bb809e56aa10468b87fe7eaa4365738760bb4fdb85425"
+    },
+    {
+      "path": "apps/core/character/onlyOL/translate.js",
+      "blob": "434b48d6e5bd26b859a7e037073bf09012b18bb4",
+      "sha256": "98fd0ba23e93d167eab2ba9400cc55adc5cd2bf9bb9fa38b11ef9adcd6a6a665"
+    },
+    {
+      "path": "apps/core/character/refresh/character.js",
+      "blob": "fcd3754969a295c192baa182584b6ea396197c2b",
+      "sha256": "ac5045f6c9eda9a074c6e21954872fad9a017f82e6c9d34d19a94df9a33b716d"
+    },
+    {
+      "path": "apps/core/character/refresh/characterFilter.js",
+      "blob": "bcb5c789193c85ff994e8adf86721acf248dd272",
+      "sha256": "e818176ca28a4d3384598f0d6bb5c8f58b3a66396d89da05ddd552a8c0e7d5b7"
+    },
+    {
+      "path": "apps/core/character/refresh/index.js",
+      "blob": "3f832bf43a358f73c4bdc56a422089fb8d053ada",
+      "sha256": "2189ddad117154eda491003b7fc3815f933f4fc1152fc2e81c32a5e430d22e24"
+    },
+    {
+      "path": "apps/core/character/refresh/translate.js",
+      "blob": "30c8ba60c96a7c0a22732b8dedac0adc768609fd",
+      "sha256": "09215a9b584244371ee3081920e38aadcbf985b5b5d22b0f4f2959b726a859dd"
+    },
+    {
+      "path": "apps/core/character/replace.js",
+      "blob": "3924062706dc742531d875267089a5aeda2dc8f8",
+      "sha256": "4d895787100acbfb7b870750b6467d91e633f0aefb054ab90ef441a3def88d41"
+    },
+    {
+      "path": "apps/core/character/sb/character.js",
+      "blob": "5aaf2a22c6cf3dabc48f4057ead5f16071b64e59",
+      "sha256": "934d0858f80c917700ef6fed4b7d262437b881fadc0b5e6e1c74b0347c3776b6"
+    },
+    {
+      "path": "apps/core/character/sb/characterFilter.js",
+      "blob": "7ebb7eff90dc83f558a176336eaf1f7abe432ff0",
+      "sha256": "ad4091d14b41c32498bf0a5a4437bd305c0f2378b989d7b8a4a2b40fa12c3f93"
+    },
+    {
+      "path": "apps/core/character/sb/index.js",
+      "blob": "0713ed421424327f0ed3088fcc66e3a7bd7a192e",
+      "sha256": "8e5b23520fdf99eb6bce7331f4e1537b7e659c271ee2048479bbef81c95e0cbb"
+    },
+    {
+      "path": "apps/core/character/sb/translate.js",
+      "blob": "2c545208078bfc09069919b398f812b4dab52482",
+      "sha256": "29621ea59d166db6f72fbf1c126310c63d543ae2314e8e7ceb9898b73a35a907"
+    },
+    {
+      "path": "apps/core/character/shenhua/character.js",
+      "blob": "57c844d1884e07e531c58a6ab40ce2e461f8e81f",
+      "sha256": "2b615c4533ef3068a36cf234145f4908a349fe8bff430dd04acf877f58cad515"
+    },
+    {
+      "path": "apps/core/character/shenhua/characterFilter.js",
+      "blob": "48718c4b8b3acbcd30db35e416808b9f6d2782f7",
+      "sha256": "12f6fc1b9f3807a9e3d09adc45e46feeafbf86f9cd344c671a4e0fd39a19a613"
+    },
+    {
+      "path": "apps/core/character/shenhua/index.js",
+      "blob": "24d361e60e762d60a5e3161eda20ce7c18e647c8",
+      "sha256": "d0de0b6bd0690e013b92a3c5b0c856dd1c9905bfb5aaa18a7c034095d531c08d"
+    },
+    {
+      "path": "apps/core/character/shenhua/translate.js",
+      "blob": "1f5acfd43964077c89f68f8daf134ac06f9c5c77",
+      "sha256": "e2d1ef2276e804413fb36bcc58b32d0fb9dcda384bb5595c3b4ef71ab1d66247"
+    },
+    {
+      "path": "apps/core/character/shiji/character.js",
+      "blob": "28d8b08e76a3a4facda5c329985c89e1b565ff2a",
+      "sha256": "fc72a309e484e58427b719e0515b4652d4b372496c42988f122497167a986bc9"
+    },
+    {
+      "path": "apps/core/character/shiji/characterFilter.js",
+      "blob": "7ebb7eff90dc83f558a176336eaf1f7abe432ff0",
+      "sha256": "ad4091d14b41c32498bf0a5a4437bd305c0f2378b989d7b8a4a2b40fa12c3f93"
+    },
+    {
+      "path": "apps/core/character/shiji/index.js",
+      "blob": "2b2e725bf5bf1402da6d8e5d6b60d7191c22b779",
+      "sha256": "2c2c16c8d2639b302c196290b2fc09cd6ce48a83d4193208dbd4a1693ef4c371"
+    },
+    {
+      "path": "apps/core/character/shiji/translate.js",
+      "blob": "ea2eb884843f53fd64e0ec994d312c7b27264e77",
+      "sha256": "e3e183865cfd19c3139a4cd342194e7f6e28bfbb80995df8c03adb80e1dca384"
+    },
+    {
+      "path": "apps/core/character/sixiang/character.js",
+      "blob": "bd10f4097063809b6aa69c1da0bdae12257c402b",
+      "sha256": "b96bdbb9ba2af894a4e2ec9510f26db3fc41de0bf12ea58ab593965e102d8d4b"
+    },
+    {
+      "path": "apps/core/character/sixiang/characterFilter.js",
+      "blob": "7ebb7eff90dc83f558a176336eaf1f7abe432ff0",
+      "sha256": "ad4091d14b41c32498bf0a5a4437bd305c0f2378b989d7b8a4a2b40fa12c3f93"
+    },
+    {
+      "path": "apps/core/character/sixiang/index.js",
+      "blob": "be08c6f68b8e354b7a752e47dedec1b66a1b57ca",
+      "sha256": "fcbb29c1827b95fbdd6ac4f124de2a04a0728959e3b5e75214a0dbf8090d9111"
+    },
+    {
+      "path": "apps/core/character/sixiang/translate.js",
+      "blob": "d82b8d7e5b1e105a08e04d2cff5d67d6511477e6",
+      "sha256": "ee69c8cf481e2cdaf4d4e85e1c60072a59e0eaf6ef4a4d8db1a549f06374578e"
+    },
+    {
+      "path": "apps/core/character/sp/character.js",
+      "blob": "05cad261737f719d0a6c74eca973f74fd9fa37f7",
+      "sha256": "6ef0ea47fd14f00ecf8ba43fd877f18607fe1f2cdb5ead8a4f3bd5dc3180eeb2"
+    },
+    {
+      "path": "apps/core/character/sp/characterFilter.js",
+      "blob": "20174439768fc993ec3f43f03b774731c702c217",
+      "sha256": "1eff9b0bda73aaa5129239e890c9dbc50385d283ae19fb1ebeb2317b9728a3ba"
+    },
+    {
+      "path": "apps/core/character/sp/index.js",
+      "blob": "1d88f591f5421566173a6dc6fd969f2397f07cfe",
+      "sha256": "a3053a189ea76eb8d546d75a56aea4dd0ed369365266be38c32d929fbac42b84"
+    },
+    {
+      "path": "apps/core/character/sp/translate.js",
+      "blob": "f0d7e98780b95d9cbc8ed16c87adf27c10050889",
+      "sha256": "83084894df244facea21bd8deb40fcb03356aef5ebb73238ebb68dd57ecd7afc"
+    },
+    {
+      "path": "apps/core/character/sp2/character.js",
+      "blob": "2d006d8c8b81318a4a9b2c03e9b337ebe5d2ef6f",
+      "sha256": "7f7423e4d98cbaadbff51a56a5dff74631b22da5d3caaa49f579217c56ce9cbb"
+    },
+    {
+      "path": "apps/core/character/sp2/characterFilter.js",
+      "blob": "52dcfad152772192e93501eb614dc2e66155dc2a",
+      "sha256": "d8ddd290e1c96047eb2b3060101a2c99e8d1be028f4898935ef0abe60977910d"
+    },
+    {
+      "path": "apps/core/character/sp2/index.js",
+      "blob": "e04767f594b3d26710fb94f34ec668d08f31806d",
+      "sha256": "8b1a13d463fe59ad48f55301c5bbb36724db500327cb092cc6fe6918bb5f1ac5"
+    },
+    {
+      "path": "apps/core/character/sp2/translate.js",
+      "blob": "66688a52198d4fd61627a7c5962a847b8f3c80ad",
+      "sha256": "fbe3ff75276873a3fd09c59d3f9fc674163e4234a0e7642d9ca8502cbd768e2b"
+    },
+    {
+      "path": "apps/core/character/standard/character.js",
+      "blob": "64695767a3fb90dcf0c946028dc2c4c9f7473a1a",
+      "sha256": "943620d557dadb30e254d088ba1dc6cd317103007d8e362fa7788d4b440fb419"
+    },
+    {
+      "path": "apps/core/character/standard/characterFilter.js",
+      "blob": "7ebb7eff90dc83f558a176336eaf1f7abe432ff0",
+      "sha256": "ad4091d14b41c32498bf0a5a4437bd305c0f2378b989d7b8a4a2b40fa12c3f93"
+    },
+    {
+      "path": "apps/core/character/standard/index.js",
+      "blob": "e4a0c7a505216f17797a8043b0dbbcb376e25591",
+      "sha256": "a96e3c4fcd8a72785c8f07b53c84233ddc67aee0af348c7813c3686c6fcb8c09"
+    },
+    {
+      "path": "apps/core/character/standard/translate.js",
+      "blob": "e0662a1c7bab20d2b0639f78a83493b5d1a74503",
+      "sha256": "b81717e45e14a881ab3e97e2f5f0ca7ed804d78055911713da8b3c3ed11671a4"
+    },
+    {
+      "path": "apps/core/character/sxrm/character.js",
+      "blob": "30525fa9eb2d2e7e9840a43d6c52ffc68cc43360",
+      "sha256": "fca7843b02b10d7072a25977296aae1095812581b87ebc43a8e82f45a37c0d18"
+    },
+    {
+      "path": "apps/core/character/sxrm/characterFilter.js",
+      "blob": "7ebb7eff90dc83f558a176336eaf1f7abe432ff0",
+      "sha256": "ad4091d14b41c32498bf0a5a4437bd305c0f2378b989d7b8a4a2b40fa12c3f93"
+    },
+    {
+      "path": "apps/core/character/sxrm/index.js",
+      "blob": "8356013ccb4cfd9362137a05cf08300a47a8f909",
+      "sha256": "be35ed518f67037b0301b209e1739e6fa669828d3a545392c1ae9ee53a7d69c5"
+    },
+    {
+      "path": "apps/core/character/sxrm/translate.js",
+      "blob": "c5d234a66c8ddb67985a19a30e943fb4241bd973",
+      "sha256": "c0329a609621e0e80ecf4d177567bacbc2f940b88fa05ffb2db6cfb8e15ec612"
+    },
+    {
+      "path": "apps/core/character/tw/character.js",
+      "blob": "ee7f39f87b27afd6e73c258c46cd14f29d280d62",
+      "sha256": "83e1ba6e70cbf2e17ba0a487df4957be082894882bd35021be2852cd45c625fb"
+    },
+    {
+      "path": "apps/core/character/tw/characterFilter.js",
+      "blob": "94173edd19a6e201e9fd8eb588fa7809bb22c644",
+      "sha256": "2ed7217f2b923abb4e5a8773afdbfc2ddd5a0470fc1fb390cb2ca0adb50aeaa5"
+    },
+    {
+      "path": "apps/core/character/tw/index.js",
+      "blob": "43142751d8f775a8b90c3ec68d6d482c92a39ecb",
+      "sha256": "b4ec926289d4f6e1119440a540c772efa439361e11a099c0bc97130276b5d9f2"
+    },
+    {
+      "path": "apps/core/character/tw/translate.js",
+      "blob": "6306825f9bd1d2c4d4cbf027c12cdb627804e5f8",
+      "sha256": "2f666c575fba5f53a617d574eb18eb49784a8f8642eacda2550e63171ef11fea"
+    },
+    {
+      "path": "apps/core/character/xianding/character.js",
+      "blob": "8bdd70f54ab461f57352c54743437e6f02cfec0c",
+      "sha256": "792114389195bad66c643e65ef7fc763cdd83bb90b526e10f02c389a9bc30135"
+    },
+    {
+      "path": "apps/core/character/xianding/characterFilter.js",
+      "blob": "0dbdcb9043398eb15997ffaed796525d5b305342",
+      "sha256": "edd5714e5bc6bf7fac0e52203ccf4760af932c833fa3c2039a61dab5e0094832"
+    },
+    {
+      "path": "apps/core/character/xianding/index.js",
+      "blob": "461b664b0f8dbc9e882bdd8a6741193c5847a454",
+      "sha256": "d66a50c538007fc7b4e1da29fec6ff3ef9a8f387b0302393dcc408975f573d16"
+    },
+    {
+      "path": "apps/core/character/xianding/translate.js",
+      "blob": "8057d9aedaaeecb430521bc30d543024d0933bc8",
+      "sha256": "11a1fac25b5f79eabc6894375cd83d06afb174825d9440766a8a95ef638bee7b"
+    },
+    {
+      "path": "apps/core/character/yijiang/character.js",
+      "blob": "bdfa9cde3cca7a6e5ab0abab9ce459689ca84851",
+      "sha256": "1e3a6ae13bd689c2e23279e43753d98761a0e705289cea1427c3f91d6a181702"
+    },
+    {
+      "path": "apps/core/character/yijiang/characterFilter.js",
+      "blob": "7ebb7eff90dc83f558a176336eaf1f7abe432ff0",
+      "sha256": "ad4091d14b41c32498bf0a5a4437bd305c0f2378b989d7b8a4a2b40fa12c3f93"
+    },
+    {
+      "path": "apps/core/character/yijiang/index.js",
+      "blob": "0a69cad1d174809f8283bf2a1e860dd65c9688b1",
+      "sha256": "af011e3bb433bfbb1268e3c904e04c6eea96bbd2a3a142c65c422196094519a1"
+    },
+    {
+      "path": "apps/core/character/yijiang/translate.js",
+      "blob": "0396e01bbe0bd934207123fcfcd333c120dbb95b",
+      "sha256": "77488b992a4097b19b542cbbc3fea61c576b30bf6f60d0aeb5ced72e0472660e"
+    },
+    {
+      "path": "apps/core/character/yingbian/character.js",
+      "blob": "7eb893a85d366d6e917883989e8415fe3d3b580e",
+      "sha256": "e032c8ae974a3cc04dfe6c1aa357c2e6852087fb8ab6e70e8cc354de276c315f"
+    },
+    {
+      "path": "apps/core/character/yingbian/characterFilter.js",
+      "blob": "7ebb7eff90dc83f558a176336eaf1f7abe432ff0",
+      "sha256": "ad4091d14b41c32498bf0a5a4437bd305c0f2378b989d7b8a4a2b40fa12c3f93"
+    },
+    {
+      "path": "apps/core/character/yingbian/index.js",
+      "blob": "c73ebb885d88b18fca2b9bbe02edfc555fe942fa",
+      "sha256": "492bcb694cc6a4351b3175fb72b4b68ed6fc576147e45b18b9a75443c2e973e3"
+    },
+    {
+      "path": "apps/core/character/yingbian/translate.js",
+      "blob": "1cdbf3019cdd58a6b22f38b1b44fa841f3c5bb2e",
+      "sha256": "2bb27ea1b752c4c027eb405e95afc04e7d2904414aaf552a9596ef735d11c210"
+    },
+    {
+      "path": "apps/core/game/config.json",
+      "blob": "99aaa79893201aab05cb498240dcf1332521a808",
+      "sha256": "2488a94de85553fed31d8cbbe3e251c5f7b186def6544f963e02eeeafa12c77a"
+    }
+  ],
+  "summary": {
+    "packages": 26,
+    "characters": 2589,
+    "identity": {
+      "eligible-default-config-static": 2333,
+      "eligible-optional-pack-static": 225,
+      "excluded-unseen-or-ai-ban": 27,
+      "hold-dynamic-or-conflicting-filter": 2,
+      "excluded-identity-filter": 2
+    }
+  },
+  "replacementGroups": 481,
+  "registrySha256": "050fcff9694a101857607bb57584b234e1996a1fa40d2c4a154c256dc169ca41"
+}
