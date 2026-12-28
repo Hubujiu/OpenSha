@@ -1,0 +1,551 @@
+{
+  "unit_key": "msgs-2584",
+  "versionKey": "msgs-2584-classic",
+  "name": "许靖",
+  "owner": "H1",
+  "batch": "C17 / 16",
+  "version": "经典",
+  "faction": "蜀",
+  "sex": "男",
+  "hp": 3,
+  "maxHp": 3,
+  "taskId": "a680072a985517449e85a00c5388d2a9143db5bd929979b219e01b2d44df6b28",
+  "claim": "d935d9954da955767b678d0d",
+  "coordinationCommit": "beffea427a76bd668532da97e34428a7129d5235",
+  "handoff": "93d045cbe19b9a99c782611f4bd38d2e36bfce7b",
+  "source": "https://wiki.biligame.com/msgs/许靖",
+  "revision": 36611,
+  "sourceUrl": "https://wiki.biligame.com/msgs/?curid=2584",
+  "sourceHtmlSha256": "c994db896054e106ae5c19cbd2cadc6d9f2b4d335a331ad5902b7b9c45b5a637",
+  "targetModes": {
+    "identity": "身份 fa-check，四人、八人隔离试验",
+    "ranked": "页面未列排位，未核得现行赛季资格，关闭",
+    "enabled": []
+  },
+  "history": "许靖字文休，汝南平舆人。年轻时，他和从弟许劭都以品评人物闻名。后来兵乱逼近会稽，许靖带着亲友渡海避难，直到同行的人都上了船，自己才离岸。晚年他在成都官至司徒，仍喜欢与年轻人交谈，替他们引见求贤之人。",
+  "historyKind": "据《三国志·蜀书·许靖传》原创撰写",
+  "skills": [
+    {
+      "skillId": "sk-2689",
+      "title": "博名",
+      "source": "https://wiki.biligame.com/msgs/博名",
+      "revision": 43286,
+      "sourceHtmlSha256": "448390f7f09c2d8ff272bf4d5dac3b9166ea5e7e3af7573525cb2b5072202cce",
+      "role": "printed",
+      "branches": [
+        "reveal",
+        "draw",
+        "use"
+      ],
+      "cases": [
+        "[msgs-2584-classic-sk-2689] 博名 turn gate, decline, stale/forged selection, no prior overlap",
+        "[msgs-2584-classic-sk-2689] 博名 exact physical overlap, distinct seats, real draw and use after restore",
+        "[msgs-2584-classic-sk-2689] 博名 partial selection or empty deck never grants a free use",
+        "[msgs-2584-classic-sk-2689] 博名 rejects a mismatched revision, duplicate binding and old gift skill"
+      ],
+      "identityEvent": true,
+      "playback": "无录音，未验证",
+      "module": "engine/abilities/xj-boming.ts"
+    },
+    {
+      "skillId": "sk-2690",
+      "title": "恶荐",
+      "source": "https://wiki.biligame.com/msgs/恶荐",
+      "revision": 43088,
+      "sourceHtmlSha256": "7b7ca8849498931a31cbb52510c4201a96b34c10b7b9dac36e580e7cf687c69c",
+      "role": "printed",
+      "branches": [
+        "grant",
+        "loss"
+      ],
+      "cases": [
+        "[msgs-2584-classic-sk-2690] 恶荐 grants only to used targets, both piles, private identity and restored PRNG",
+        "[msgs-2584-classic-sk-2690] 恶荐 cancellation, wrong owner, forged targets, stale prompt, absent spades",
+        "[msgs-2584-classic-sk-2690] 恶荐 last marked card leaving hand loses HP once, draws after loss, no transfer of mark",
+        "[msgs-2584-classic-sk-2690] 恶荐 last mark may enter dying before Xu Jing draws"
+      ],
+      "identityEvent": true,
+      "playback": "无录音，未验证",
+      "module": "engine/abilities/xj-ejian.ts"
+    }
+  ],
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-2584-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "选将后首次公开",
+      "workOrder": "msgs-2584-classic-intro",
+      "subtitle": "老夫许文休，愿听诸君各陈所长。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2584-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "阵亡确认",
+      "workOrder": "msgs-2584-classic-death",
+      "subtitle": "案上那封荐书，还未送出……",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2584-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "获胜名单确认",
+      "workOrder": "msgs-2584-classic-win",
+      "subtitle": "今日首功，当记在那位后生名下。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2584-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "落败名单确认",
+      "workOrder": "msgs-2584-classic-loss",
+      "subtitle": "错在老夫识人不明，休怪旁人。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2584-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "终局平局",
+      "workOrder": "msgs-2584-classic-draw",
+      "subtitle": "两家各有贤才，此论且留待来日。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2584-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "reveal",
+        "skillId": "sk-2689"
+      },
+      "trigger": "确认博名展示全部手牌",
+      "workOrder": "msgs-2584-classic-sk-2689-reveal",
+      "subtitle": "诸君且看，老夫可有藏私？",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2584-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "draw",
+        "skillId": "sk-2689"
+      },
+      "trigger": "博名令所选角色实际摸牌后",
+      "workOrder": "msgs-2584-classic-sk-2689-draw",
+      "subtitle": "这几位，都值得一试。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2584-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "use",
+        "skillId": "sk-2689"
+      },
+      "trigger": "确认博名使用合法手牌",
+      "workOrder": "msgs-2584-classic-sk-2689-use",
+      "subtitle": "且容老夫再举一人。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2584-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "grant",
+        "skillId": "sk-2690"
+      },
+      "trigger": "恶荐选择生效，确定交付黑桃牌",
+      "workOrder": "msgs-2584-classic-sk-2690-grant",
+      "subtitle": "有我作保，足下尽管赴任。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2584-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "loss",
+        "skillId": "sk-2690"
+      },
+      "trigger": "最后一张恶荐标记牌离手，失去体力及摸牌进入结算",
+      "workOrder": "msgs-2584-classic-sk-2690-loss",
+      "subtitle": "当初应下的差事，如今如何交代？",
+      "approved": false,
+      "take": 1
+    }
+  ],
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:许靖-经典形象.jpg",
+    "handoffSha256": "fb3dbed535e6b716e74cfa937d4bf23824b5ed6594c5a8168e15f4a3aeae42d1",
+    "referenceSha256": "fb3dbed535e6b716e74cfa937d4bf23824b5ed6594c5a8168e15f4a3aeae42d1",
+    "referenceBasis": "仅据 #19 文件交接摘要，未下载原画。交接记录未附改编、分层或分发许可。",
+    "license": "未获改编和分发授权",
+    "portrait": null,
+    "layers": null,
+    "slot112x160": null,
+    "comparison": "未执行"
+  },
+  "recording": {
+    "authorized": false,
+    "files": [],
+    "clarity": "无录音，未试听",
+    "eventPlayback": "未核得原录音使用与分发授权，未下载或生成录音。实际发声、取消、隐私及读档不重播均待实测。"
+  },
+  "module": "engine/abilities/xj.ts",
+  "test": [
+    "tests/xj-boming.test.ts",
+    "tests/xj-ejian.test.ts"
+  ],
+  "proof": "formal/XuJing.lean",
+  "evidence": "../H1-16.md",
+  "evidenceCommit": "dcb3450e7ecc97175021d09284b471fa147349d2",
+  "trial": {
+    "versionKey": "msgs-2584-classic",
+    "seats": 4,
+    "seed": 1,
+    "owner": 0,
+    "steps": 51,
+    "result": "主忠",
+    "events": [
+      {
+        "at": 11,
+        "seq": 24,
+        "versionKey": "msgs-2584-classic",
+        "skillId": "sk-2689",
+        "sourceId": "printed",
+        "branchId": "reveal"
+      },
+      {
+        "at": 12,
+        "seq": 28,
+        "versionKey": "msgs-2584-classic",
+        "skillId": "sk-2689",
+        "sourceId": "printed",
+        "branchId": "use"
+      },
+      {
+        "at": 17,
+        "seq": 44,
+        "versionKey": "msgs-2584-classic",
+        "skillId": "sk-2689",
+        "sourceId": "printed",
+        "branchId": "reveal"
+      },
+      {
+        "at": 18,
+        "seq": 47,
+        "versionKey": "msgs-2584-classic",
+        "skillId": "sk-2689",
+        "sourceId": "printed",
+        "branchId": "draw"
+      },
+      {
+        "at": 19,
+        "seq": 48,
+        "versionKey": "msgs-2584-classic",
+        "skillId": "sk-2689",
+        "sourceId": "printed",
+        "branchId": "use"
+      },
+      {
+        "at": 36,
+        "seq": 75,
+        "versionKey": "msgs-2584-classic",
+        "skillId": "sk-2690",
+        "sourceId": "printed",
+        "branchId": "grant"
+      },
+      {
+        "at": 38,
+        "seq": 78,
+        "versionKey": "msgs-2584-classic",
+        "skillId": "sk-2690",
+        "sourceId": "printed",
+        "branchId": "loss"
+      },
+      {
+        "at": 45,
+        "seq": 86,
+        "versionKey": "msgs-2584-classic",
+        "skillId": "sk-2689",
+        "sourceId": "printed",
+        "branchId": "reveal"
+      },
+      {
+        "at": 46,
+        "seq": 88,
+        "versionKey": "msgs-2584-classic",
+        "skillId": "sk-2689",
+        "sourceId": "printed",
+        "branchId": "use"
+      }
+    ],
+    "saveSha256": "f181f1d17b9f6436a4bafda6207762f3e8306d7617a04807b28ca1dd8f123926",
+    "traceSha256": "dd6263521e78ff7d37966b95507351552045a070d291889bf16d502d98ba0624"
+  },
+  "restore": "每个技能分支初次提交、恶荐目标和博名用牌询问、终局 encode/restore，拒绝错误场景。",
+  "lean": "rules verify 8 局 1134 步，TS 与 Lean 均拒绝 7 条篡改前缀",
+  "pending": "正式接线、复杂目标与并发窗口复核、独立签收、授权立绘与卡位、录音和实际播放待核。",
+  "integrated": "未注册",
+  "independent_review": "待复核",
+  "approved": false,
+  "additionalTrials": [
+    {
+      "versionKey": "msgs-2584-classic",
+      "seats": 4,
+      "seed": 0,
+      "owner": 2,
+      "steps": 102,
+      "result": "主忠",
+      "saveSha256": "b00c70df4e556f909899746d9c85b4906241350bd102220b7c5f2555c86cbce5",
+      "traceSha256": "5a543b06145e9e2694aaa728e10a6f3bd88853df96d68f1cc645d4bfa72b02c2",
+      "branchSteps": {
+        "reveal": [
+          37
+        ],
+        "draw": [],
+        "use": [
+          38
+        ],
+        "grant": [
+          33
+        ],
+        "loss": []
+      }
+    },
+    {
+      "versionKey": "msgs-2584-classic",
+      "seats": 4,
+      "seed": 2,
+      "owner": 0,
+      "steps": 165,
+      "result": "主忠",
+      "saveSha256": "d5767eb94e0f89e2607052a3e52da30db159a0bd8a24da7bc5feaea6e92be835",
+      "traceSha256": "e0d649751c8bc8cf7e1343690af293aa0ed65aa88ede72dea6642bf43d66ce05",
+      "branchSteps": {
+        "reveal": [
+          20,
+          40
+        ],
+        "draw": [
+          41
+        ],
+        "use": [
+          21,
+          42
+        ],
+        "grant": [
+          15,
+          30,
+          43
+        ],
+        "loss": [
+          21,
+          33,
+          56
+        ]
+      }
+    },
+    {
+      "versionKey": "msgs-2584-classic",
+      "seats": 4,
+      "seed": 3,
+      "owner": 0,
+      "steps": 204,
+      "result": "主忠",
+      "saveSha256": "bfac4b43b25b626aac2778b8c5e003050c9e575ede8a22b8ad4e4a27bc332d9a",
+      "traceSha256": "03acd172089d11e771dfe49ae03e4ccb802beff79121f008e69d0143beeb0403",
+      "branchSteps": {
+        "reveal": [
+          19,
+          45,
+          49
+        ],
+        "draw": [],
+        "use": [
+          20,
+          46,
+          50
+        ],
+        "grant": [
+          16,
+          48
+        ],
+        "loss": [
+          41,
+          51
+        ]
+      }
+    },
+    {
+      "versionKey": "msgs-2584-classic",
+      "seats": 4,
+      "seed": 4,
+      "owner": 1,
+      "steps": 121,
+      "result": "主忠",
+      "saveSha256": "bc0842a28a883cd60619c7f80c67b8d58c1ca65f11fa5738a57dfee7b3789e45",
+      "traceSha256": "6aaf9d45d1b4ed3bdb5e5d0ee8ff6e8081753c815b76b0ed1c4d3d72f04b9d62",
+      "branchSteps": {
+        "reveal": [
+          30,
+          44,
+          60,
+          85,
+          103
+        ],
+        "draw": [
+          45
+        ],
+        "use": [
+          31,
+          46,
+          86
+        ],
+        "grant": [
+          73
+        ],
+        "loss": [
+          77
+        ]
+      }
+    },
+    {
+      "versionKey": "msgs-2584-classic",
+      "seats": 4,
+      "seed": 5,
+      "owner": 0,
+      "steps": 79,
+      "result": "反贼",
+      "saveSha256": "c2b67e8d3bb09ca6a39b7ab3fb289953e5ce3bf224c38cb110e0a9cc4512ae13",
+      "traceSha256": "8ae8b593bc77ebe5c92e017ba78aefbe4349040bb0864d82bba241f30b734084",
+      "branchSteps": {
+        "reveal": [
+          11,
+          16,
+          43
+        ],
+        "draw": [],
+        "use": [
+          12,
+          17,
+          44
+        ],
+        "grant": [
+          41
+        ],
+        "loss": []
+      }
+    },
+    {
+      "versionKey": "msgs-2584-classic",
+      "seats": 4,
+      "seed": 6,
+      "owner": 0,
+      "steps": 130,
+      "result": "反贼",
+      "saveSha256": "a14f1193b9eedf62173e0c03b506286dbbb02ed93e1e26c045a79aa00150f83c",
+      "traceSha256": "a8f73a635cddb2ebf34a0191eb8810662cc53839bca5f4bfb57d1603ab1d70f1",
+      "branchSteps": {
+        "reveal": [
+          25,
+          49,
+          61,
+          78,
+          106,
+          114,
+          123
+        ],
+        "draw": [
+          50,
+          63,
+          79
+        ],
+        "use": [
+          26,
+          51,
+          64,
+          80,
+          107,
+          124
+        ],
+        "grant": [
+          16,
+          76,
+          109,
+          126
+        ],
+        "loss": [
+          26,
+          99,
+          117
+        ]
+      }
+    },
+    {
+      "versionKey": "msgs-2584-classic",
+      "seats": 8,
+      "seed": 1,
+      "owner": 1,
+      "steps": 282,
+      "result": "主忠",
+      "saveSha256": "be932b084f3213eafca6d10c28c0e9d8b86c0af6355048a813dc0545157f1810",
+      "traceSha256": "0b3a66b71d311ab237979b7fb53ffd77e30842328a9bd780ff9a4f0d4f8cfbde",
+      "branchSteps": {
+        "reveal": [
+          101,
+          138,
+          148,
+          158
+        ],
+        "draw": [
+          159
+        ],
+        "use": [
+          102,
+          139,
+          149,
+          160
+        ],
+        "grant": [
+          141
+        ],
+        "loss": [
+          152
+        ]
+      }
+    }
+  ]
+}
