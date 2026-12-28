@@ -1,0 +1,58 @@
+name: Zhong new Blade Frame pinned kernel and typecheck
+on:
+  push:
+    branches: ['dot/zhong-blade-main-compile-ci']
+    paths: ['.github/workflows/zhong-blade-main-compile.yml']
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 74c5862d4d79b562908cd935570d5ee25cc4d8e2
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            formal
+            tools
+      - name: Install repository-pinned Lean
+        run: ./tools/ci/install.ps1 -Job proof
+      - name: Exact NativeBlade and Kernel compile
+        run: |
+          if ((git rev-parse HEAD) -ne '74c5862d4d79b562908cd935570d5ee25cc4d8e2') { throw "wrong candidate" }
+          cd formal
+          lake build OpenSha.Kernel
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+  nsh:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 74c5862d4d79b562908cd935570d5ee25cc4d8e2
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+            tests
+            style-review
+            art
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Install pinned NSH
+        run: ./tools/ci/install.ps1 -Job code
+      - name: Exact NSH check
+        run: |
+          if ((git rev-parse HEAD) -ne '74c5862d4d79b562908cd935570d5ee25cc4d8e2') { throw "wrong candidate" }
+          nsh.exe check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
