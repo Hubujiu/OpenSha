@@ -17,7 +17,7 @@ function fixture(){
    delete saved.qianAskedTurn; delete saved.qianDoneTurn;
    return saved;
   }
-  const q=g.prompt,v=perspective(g,q.actor),draft=v.candidates.findIndex(h=>h.versionKey===version);
+  const q=g.prompt!,v=perspective(g,q.actor),draft=v.candidates.findIndex(h=>h.versionKey===version);
   const a=g.draft&&draft>=0?v.actions[draft]:chooseBotAction({...v,actions:v.actions.filter(a=>!(a.type==="activate"&&a.name===version+"/sk-12853"))});
   m=submit(m,a);
  }
