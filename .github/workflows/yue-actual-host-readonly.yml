@@ -1,0 +1,27 @@
+name: Exact Yue candidate actual source five policy replays (host only)
+on:
+  push:
+    branches: ['dot/hero-i53-yue-host-check']
+    paths: ['.github/workflows/yue-actual-host-readonly.yml']
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 039e1f62db3b46583de0c095413fab76d9d9e7f5
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Real legal five standard identity policies and explicit exact skill witnesses
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "039e1f62db3b46583de0c095413fab76d9d9e7f5"
+          node tools/compare-preflight/real-yue.mjs --host-only
+          git diff --exit-code HEAD
