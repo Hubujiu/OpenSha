@@ -9,11 +9,10 @@ generic algorithm and independently checks the profiles against the generated
 Lean roster. The canonical catalog intentionally preserves every existing
 runtime skill key and profile field.
 
-`standard/unified-identity.ts` provides one `heroIdentity(versionKey, rulePack?, count=5)`
-factory and one `heroVersion(general)` lookup. Product selection and save restoration use
-these functions. `standard/hero-pilot.ts` is a compatibility adapter for existing
-callers. The `extended` property remains only as a legacy catalog/presentation
-label; product runtime selection no longer branches on that label.
+`unifiedIdentity()` in `standard/unified-identity.ts` builds every new five-seat
+product game from the same 79-version pool. An ordered subset of at least five
+versions can be saved and restored by its canonical ID. The prior `heroIdentity`
+and `heroPoolIdentity` factories remain available for historical layouts.
 
 ## Executable skill coverage
 
@@ -62,6 +61,13 @@ manifest refer to the general page unless another source explicitly says
 otherwise; they are not invented skill-page revisions.
 
 ## Composition and saves
+
+Run `node tools/verify-pool.mjs` for 395 complete games covering 3,081 pairs,
+79,330 submitted moves, 358,863 legal-command checks and 44 cold restores.
+This matrix covers pairs, not all five-seat combinations. The independent
+`--proof` replay currently fails on seed 324. See [handoff](HANDOFF.md).
+
+### Legacy layouts
 
 The new factory preserves the exact legacy scene contents and IDs. The legacy
 25-profile random pool also remains unchanged. 王濬、裴秀、界张嶷、羊祜、界吴懿、界周仓
@@ -171,8 +177,8 @@ against that committed report. Only the recorded Node patch version is ignored.
 `--write` refreshes the report and runs the same comparison. Rerun it after
 relevant code changes and review the resulting diff.
 
-The recorded runtime fixtures contain 79 legacy complete games, 18,334 submitted
-moves, 158 legacy cold restores, 30 additional layout opening restores, and
+The recorded runtime fixtures contain 79 unified-pool complete games, 17,571 submitted
+moves, 158 cold restores, 30 additional layout opening restores, and
 719 negative controls. The separate composition fixtures contain 12 complete
 games, 2,430 moves, 70 cold restores, 23 精策 executions and 46 据守 executions.
 The source and coverage digest is refreshed after the base-rule migration.
