@@ -1,0 +1,89 @@
+{
+  "schema": "opensha/native-microtask-host-receipt/1",
+  "base": "35673ae24c383da6c7db23e9301bb9f6159e76c4",
+  "source": {
+    "upstream": "libnoname/noname@8bacf20aa4be118c50b573678a53b12bf7e34280",
+    "file": "apps/core/noname/ui/create/index.js",
+    "blob": "a3cf0648a0d8760e0874b1398051eba0222c0d51",
+    "actualSite": "/noname/ui/create/index.js:1558:4"
+  },
+  "candidate": "ff659446b1e8e857d6cc38d235458c91df9c58eb",
+  "tree": "3d5ebe221ac2f258a85172bc9c4d68d7448840d8",
+  "workflowPush": "cbb5b72043695872d40ce74719597d2c79ab1bed",
+  "run": 52218852096,
+  "job": 161479765806,
+  "actual": {
+    "sourceSite": "/noname/ui/create/index.js:1558:4",
+    "schedules": 4,
+    "fires": 4,
+    "recorded": [
+      "source-return",
+      "micro-first",
+      "promise-before-source",
+      "promise-after-source",
+      "micro-after",
+      "micro-nested",
+      "timer"
+    ],
+    "pre": [],
+    "post": [
+      "fixture_alpha"
+    ],
+    "recordTransport": {
+      "nativeFires": 1,
+      "replayedFires": 0,
+      "scheduled": 1,
+      "microtasks": {
+        "scheduled": 4,
+        "delivered": 4,
+        "actualBrowserMicrotasks": true
+      }
+    },
+    "replayTransport": {
+      "nativeFires": 0,
+      "replayedFires": 1,
+      "scheduled": 1,
+      "microtasks": {
+        "scheduled": 4,
+        "delivered": 4,
+        "actualBrowserMicrotasks": true
+      }
+    },
+    "tapeDigest": "d9c18c062df80e57132029f86351ce4f4b1dc3d720a537a769e71164b75c513c",
+    "negative": [
+      {
+        "type": "wrong-site",
+        "error": "Error: replay mismatch at 2 host-microtask-schedule"
+      },
+      {
+        "type": "wrong-order",
+        "error": "Error: microtask order diverged"
+      },
+      {
+        "type": "extra-schedule",
+        "error": "Error: source call order mismatch at 3 Math.random"
+      },
+      {
+        "type": "duplicate-fire",
+        "error": "Error: microtask order diverged"
+      },
+      {
+        "type": "callback-drift",
+        "error": "Error: replay mismatch at 2 host-microtask-schedule"
+      },
+      {
+        "type": "unknown-live-site",
+        "error": "Error: unknown native microtask site or callable"
+      }
+    ],
+    "completeApp": false
+  },
+  "previous": {
+    "candidate": "dd584d471068b4c2845b452e946bbacbcd6b6c08",
+    "tree": "fc683024ac946374c2a9f9b6a8032fd3f0a0edd1",
+    "run": 52218542533,
+    "job": 161478778341,
+    "actual": "0ccfdc15c7632e128f0afff6c49c7ae3669437db3e4ba2c73c32aaf3af610128"
+  },
+  "scope": "Actual complete original Create.characterDialog method twice on synthetic character/skill DOM fixture, one native private skill-cache microtask, native Promise and host timer ordering; two identical actual tape passes; three fixture microtasks; six distinct semantic rejects. No full app or deterministic Promise scheduler. Only fixed production source allowSite; compiled dist mapping requires exact output hash+site. Install before actual source schedule; native queue unchanged, no pump."
+}
