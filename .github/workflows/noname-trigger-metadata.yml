@@ -1,0 +1,60 @@
+name: Fixed source trigger metadata envelopes and prior IR regression
+on:
+  push:
+    branches: ['dot/noname-trigger-metadata-ci']
+    paths: ['.github/workflows/noname-trigger-metadata.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source-trigger:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 0efb6b29090e53db091840551c9385073cd733aa
+          persist-credentials: false
+          sparse-checkout: |
+            tools/noname-registry
+            tools/noname-ir
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - run: npm ci --prefix tools/noname-registry --ignore-scripts --no-audit --no-fund && npm ci --prefix tools/noname-ir --ignore-scripts --no-audit --no-fund
+      - name: Read exact prior interface matrix definitions
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh run download 52223191242 --repo Hubujiu/OpenSha --name noname-interface-matrix --dir "$RUNNER_TEMP/matrix"
+          cd "$RUNNER_TEMP/matrix"
+          sha256sum -c SHA256SUMS
+      - run: node tools/noname-registry/prepare-closure.mjs "$RUNNER_TEMP/noname-closure"
+      - name: Fetch only three exact core source anchor blobs, no media
+        run: |
+          git -C "$RUNNER_TEMP/noname-closure" fetch --quiet --no-tags --no-filter origin 7f87dd7b19c2ab8d5e029d61e127353fdd0b81d5 b8bbd780a0085f8d6a9ae54787bf9583e8633bc0 4351b4824b6c4b7128d1009d9c981271734c78fe
+          python3 - <<'PY'
+          import json,subprocess,os,pathlib
+          lock=json.load(open('tools/noname-ir/upstream-lock.json'))
+          source=pathlib.Path(os.environ['RUNNER_TEMP'])/'noname-closure'
+          out=pathlib.Path(os.environ['RUNNER_TEMP'])/'noname-code'
+          for f in [*lock['files'],lock['license']]:
+              p=out/f['path'];p.parent.mkdir(parents=True,exist_ok=True)
+              p.write_bytes(subprocess.check_output(['git','-C',str(source),'show',lock['commit']+':'+f['path']],env={**os.environ,'GIT_NO_LAZY_FETCH':'1'}))
+          PY
+      - name: Actual source and strict metadata mutation tests
+        run: NONAME_META_REPO="$RUNNER_TEMP/noname-closure" GIT_NO_LAZY_FETCH=1 node --test tools/noname-ir/trigger-metadata.test.mjs
+      - name: Existing finite IR corpus unchanged (23 top and 7 nested)
+        run: NONAME_CODE_ROOT="$RUNNER_TEMP/noname-code" npm test --prefix tools/noname-ir
+      - name: Full pinned declaration metadata census
+        run: |
+          GIT_NO_LAZY_FETCH=1 node --max-old-space-size=4096 tools/noname-ir/trigger-metadata-inventory.mjs "$RUNNER_TEMP/noname-closure" "$RUNNER_TEMP/matrix" "$RUNNER_TEMP/metadata"
+          cd "$RUNNER_TEMP/metadata"
+          sha256sum *.json > SHA256SUMS
+          cat SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: noname-trigger-metadata
+          path: ${{ runner.temp }}/metadata/
+          if-no-files-found: error
