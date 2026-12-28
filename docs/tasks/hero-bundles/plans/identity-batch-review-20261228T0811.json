@@ -1,0 +1,285 @@
+{
+  "schema": "opensha-identity-batch-review-update/1",
+  "recordedAt": "2026-12-28T08:11:22+08:00",
+  "previousSnapshot": {
+    "commit": "d110c9ba0bce154e1ddde0684fee8f46dc535a1e",
+    "path": "docs/tasks/hero-bundles/plans/identity-batch-hold-20261228.json"
+  },
+  "verifiedPrefix": {
+    "head": "39ff1cff2ecb3cb184932a857896755369216a5d",
+    "tree": "62a48aa78086515f7cdb1673eac65270107227b9",
+    "standardPr": 138,
+    "scope": "identity50 only"
+  },
+  "candidates": [
+    {
+      "versionKey": "msgs-12848-classic",
+      "name": "牵招",
+      "revision": 31846,
+      "readiness": "ready-for-cumulative-review-only",
+      "source": {
+        "head": "c35283f9af954ee51771c16d2d020adb45e77ba1",
+        "tree": "a97b04336a1d0ffb6371a9df553bcfffa5aad3b8",
+        "parent": [
+          "90fc986a8fe09bef61328b344ea5471a1aa7b517"
+        ],
+        "compare": "ahead",
+        "files": [
+          "engine/abilities/h2-qian-binding.ts",
+          "engine/abilities/h2-qian.ts",
+          "engine/abilities/pilot-contract.ts",
+          "engine/abilities/qian-shixia-check.ts",
+          "engine/cards.ts",
+          "engine/damage.ts",
+          "engine/effects.ts",
+          "engine/game.ts",
+          "engine/generated.ts",
+          "engine/intent.ts",
+          "engine/kernel.ts",
+          "engine/model.ts",
+          "engine/rules.ts",
+          "engine/skills.ts",
+          "engine/status.ts",
+          "engine/zones.ts",
+          "formal/Main.lean",
+          "formal/OpenSha/Intent.lean",
+          "formal/OpenSha/Kernel.lean",
+          "formal/OpenSha/QianShixia.lean",
+          "formal/OpenSha/Roster.lean",
+          "formal/OpenSha/State.lean",
+          "formal/OpenSha/Status.lean",
+          "standard/hero-pilot.ts",
+          "tests/h2-qian-loss-scope.test.ts",
+          "tests/pilot-roster-contract.ts",
+          "tests/qingjian-migration.test.ts",
+          "tools/compare-preflight/legacy50-qian-wire.mjs",
+          "tools/compare-preflight/real-qian.mjs",
+          "tools/verify-h2-qian.mjs",
+          "tools/verify.mjs"
+        ]
+      },
+      "programReceipt": {
+        "ref": "459c6fb25f32e0894c3820310f2b713b5e26a783",
+        "path": "docs/tasks/hero-bundles/qian-cumulative51-targeted-proof-receipt.json",
+        "blob": "fec8657fd6c4cde2c98f3a2956a17295f494476f",
+        "targeted": {
+          "run": 52191836690,
+          "job": 161393128971,
+          "workflow": "d3d6e58fb37cf5b30cc1f0bd90b5d5706cc74701",
+          "conclusion": "success",
+          "nshCheck": true,
+          "leanBuild": true,
+          "auditedDeclarations": 2565,
+          "exactGenerated": true,
+          "qianMatches": 7,
+          "actualQianSteps": 1768,
+          "classifiedNegatives": 121,
+          "previousMandatoryYang": {
+            "actualMatchCount": 9,
+            "actualMoveCount": 2225,
+            "priorNegatives": 80
+          },
+          "old50DirectMatchesCurrentEmptyQianProjection": true,
+          "old49CurrentSaveMatches": true,
+          "constructedLifeGuardTests": 2,
+          "actualPreviousRosterTests": 27
+        },
+        "structure": {
+          "run": 52192546977,
+          "job": 161395434835,
+          "conclusion": "success",
+          "tests": 47,
+          "manifestSha256": "106cbbc36e47f2be3720715fc6fe545ec0ebe8d0d727fa9380a104bc3cbae8a1",
+          "candidateRows": 51,
+          "baselineRows": 50,
+          "qualification": "structure-only, not code/proof or hero signoff"
+        },
+        "limitation": "Constructed local fixture passes physical detach/discard/emit and life-at-end guard; not a rare canonical dying-game proof"
+      },
+      "deltaAgainst50": {
+        "pilot": {
+          "added": [
+            {
+              "key": "qianShieldTargets",
+              "value": "List Nat := []"
+            },
+            {
+              "key": "qianAskedTurn",
+              "value": "Nat := 0"
+            },
+            {
+              "key": "qianDoneTurn",
+              "value": "Nat := 0"
+            },
+            {
+              "key": "qianShieldReceipt",
+              "value": "List QianShieldReceipt := []"
+            },
+            {
+              "key": "qianTargets",
+              "value": "List Nat := []"
+            },
+            {
+              "key": "qianCards",
+              "value": "List Nat := []"
+            },
+            {
+              "key": "qianPending",
+              "value": "List ComparePending := []"
+            },
+            {
+              "key": "qianResults",
+              "value": "List CompareResult := []"
+            },
+            {
+              "key": "qianWards",
+              "value": "List QianWard := []"
+            },
+            {
+              "key": "qianPrevented",
+              "value": "List QianPrevention := []"
+            },
+            {
+              "key": "qianExpired",
+              "value": "List QianExpire := []"
+            },
+            {
+              "key": "qianLoss",
+              "value": "List QianLoss := []"
+            },
+            {
+              "key": "qianDiscard",
+              "value": "List QianDiscard := []"
+            },
+            {
+              "key": "qianRng",
+              "value": "Nat := 0"
+            }
+          ],
+          "removed": [],
+          "changed": []
+        },
+        "game": {
+          "added": [
+            {
+              "key": "qianAskedTurn",
+              "value": "number;"
+            },
+            {
+              "key": "qianDoneTurn",
+              "value": "number;"
+            },
+            {
+              "key": "qianShieldReceipt",
+              "value": "import(\"./abilities/h2-qian.ts\").QianShieldReceipt;"
+            },
+            {
+              "key": "qianCompare",
+              "value": "import(\"./abilities/private-compare.ts\").ComparePending;"
+            },
+            {
+              "key": "qianOutcome",
+              "value": "import(\"./abilities/private-compare.ts\").CompareOutcome;"
+            },
+            {
+              "key": "qianWards",
+              "value": "import(\"./abilities/h2-qian.ts\").QianWard[];"
+            },
+            {
+              "key": "qianPrevented",
+              "value": "import(\"./abilities/h2-qian.ts\").QianPrevention[];"
+            },
+            {
+              "key": "qianExpired",
+              "value": "(import(\"./abilities/h2-qian.ts\").QianWard&{closed:number})[];"
+            },
+            {
+              "key": "qianLoss",
+              "value": "import(\"./abilities/h2-qian.ts\").QianLoss[];"
+            },
+            {
+              "key": "qianDiscard",
+              "value": "{owner:number;card:number;rngBefore:number;rngAfter:number};"
+            }
+          ],
+          "removed": [],
+          "changed": []
+        },
+        "status": {
+          "added": [
+            {
+              "key": "qianGrant",
+              "value": 10
+            }
+          ],
+          "removed": [],
+          "changed": []
+        },
+        "roster": {
+          "added": [
+            "msgs-12848-classic"
+          ],
+          "removed": []
+        }
+      },
+      "remaining": [
+        "Standard exact code/proof all old and new mandatory drivers not run on c352; do not count identity51 until actual complete standard passes.",
+        "Constructed life guard fixture is not natural rare canonical dying-game proof; no false all-combination claim.",
+        "Portrait, recorded voice, actual playback, rights, native and independent whole-hero acceptance still pending."
+      ]
+    },
+    {
+      "versionKey": "msgs-2593-classic",
+      "name": "钟繇",
+      "readiness": "hold",
+      "latest": {
+        "head": "4fb5ddc16c0328fb201ecf7fe58d1de40a2e40e8",
+        "tree": "66d37a8a7023d467ef4d72c234b3828504111a9f",
+        "parents": [
+          "f4f47ce3daf322af3de6245132e4d1dec4cb64d3"
+        ]
+      },
+      "lastNarrowGreen": {
+        "head": "f4f47ce3daf322af3de6245132e4d1dec4cb64d3",
+        "tree": "9b2bca8e5365e42f3b1e29582036414dea1d95b6",
+        "receipt": "a3e73aeb30a5e98e82717e4feeff9b920be9d100:docs/tasks/hero-bundles/Zhong-Integrated-39-Replay-Green-receipt.json",
+        "scope": "independent 39 replay/8534 actual moves NSH/Lean narrow green, not cumulative registration"
+      },
+      "currentEvidence": "Lane confirms six new games complete, two feather/printed QiXi storage real examples, seventh real Qinglong follow-up holds at 4. Separate original Qinglong acceptance245/rejection135 source454bcce2ce2c99f6565834436488e6d6fcca59ea, not whole global proof.",
+      "remaining": [
+        "Latest 4fb exact not green",
+        "Selective migration from identity49-based trial onto current verified identity50 prefix and preservation of Yang",
+        "No formal cumulative or whole-hero acceptance"
+      ]
+    },
+    {
+      "versionKey": "msgs-1190-classic",
+      "name": "SP贾诩",
+      "readiness": "hold",
+      "latest": {
+        "head": "0d0e8aaad1afffb87b09bb0ac587dcc2d5e879a2",
+        "tree": "190852d434e0a88b4fb5ce80d38476ad2489507b",
+        "parents": [
+          "d86f0d9e9e994cfb96c10f9bcd7bbe53e4ce03b4"
+        ]
+      },
+      "currentEvidence": "Independent partial spCombinedIdentity three-mechanism exact candidate, actual same-game seed2 left314 and grant-first204 host passed interactions; NSH check/five scope/Lean build+audit true, original proof and two combined mandatory replay pending at observation.",
+      "remaining": [
+        "Lightning transfer, other Yongdi granted skills and post-dying damage authority still hold",
+        "Not formal cumulative registry; exact selective modules only, do not overwrite divergent tree containing partial Sima Shi/seat mechanics",
+        "Real standard cumulative and whole-hero acceptance absent"
+      ]
+    }
+  ],
+  "readyForCumulativeReview": [
+    "msgs-12848-classic"
+  ],
+  "readyForFinalAcceptance": [],
+  "candidatePairReady": false,
+  "decision": "One cumulative-review candidate only, not a batch. Preserve verified 50 count. Recheck exact other source heads and evidence when a second candidate becomes ready; do not force a batch or auto-register c352. Standard verification driven separately by authorized coordinator; no extra proof launched here.",
+  "requiredFinalGate": "If c352 goes to standard independently, all retained identity50 and new Qian mandatory actual positive/negative/restore/decoder structural paths must execute on exact source. For future batch, independently proven second candidate on exact verified prefix and one final cumulative original standard run; never substitute older receipts.",
+  "automaticMerge": false,
+  "actualClaimLedgerChanged": false,
+  "actualTaskSent": false,
+  "wholeHeroAcceptance": false
+}
