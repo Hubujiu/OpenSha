@@ -1,0 +1,418 @@
+{
+  "unit_key": "msgs-2890",
+  "versionKey": "msgs-2890-classic",
+  "name": "向宠",
+  "owner": "H1",
+  "batch": "C17 / 13",
+  "version": "经典",
+  "faction": "蜀",
+  "sex": "男",
+  "hp": 4,
+  "maxHp": 4,
+  "taskId": "59c27eed7c0bb1068956b9fff2d36320a9d00ea7257a558830f87d99ee23c646",
+  "claim": "9eeff3767a087c1bba0eb5f6",
+  "coordinationCommit": "daf8f69ff75c496519bc1889bd1b76d0a5cc887f",
+  "handoff": "ce5d2e74ab9561ba2afb67a80bdbe55557b42e20",
+  "source": "https://wiki.biligame.com/msgs/向宠",
+  "revision": 41756,
+  "sourceUrl": "https://wiki.biligame.com/msgs/?curid=2890",
+  "sourceHtmlSha256": "f9435cdacb6cf89f7a176ff689e70fd55f22b3a621ff71e4ddd23586320bdda7",
+  "targetModes": {
+    "identity": "身份 fa-check，四人隔离试点",
+    "ranked": "页面未列排位，未核得现行赛季资格，关闭",
+    "enabled": []
+  },
+  "history": "向宠是襄阳宜城人，叔父向朗在蜀汉为官。刘备兵败秭归时，向宠所领的一营仍能保全。后来他在成都统领宿卫。诸葛亮北伐前，特意在《出师表》中向刘禅推荐他，盼他能让营中将士各尽其才。",
+  "historyKind": "据《三国志·蜀书·向朗传》附向宠事迹及《出师表》原创撰写",
+  "skills": [
+    {
+      "skillId": "sk-2902",
+      "title": "固营",
+      "source": "https://wiki.biligame.com/msgs/固营",
+      "revision": 19289,
+      "sourceHtmlSha256": "66dc154bd5c39225df75d4cab99d93906bf87b92161235c906f2cbcb2fa8456b",
+      "role": "printed",
+      "branches": [
+        "give",
+        "return",
+        "debt"
+      ],
+      "cases": [
+        "[msgs-2890-classic-sk-2902] 固营 response, hidden random gift, restore and one per other turn",
+        "[msgs-2890-classic-sk-2902] 固营 discard, use, accrued payment, rejected duplicate or expired cost",
+        "[msgs-2890-classic-sk-2902] 固营 return equipment schedules actual use after dismantle",
+        "[msgs-2890-classic-sk-2902] 固营 rejects empty gift, multiple costs, wrong revision and forged history",
+        "[msgs-2890-classic-sk-2902] 固营 pending single-card choice survives a reply boundary exactly once"
+      ],
+      "identityEvent": true,
+      "playback": "无录音，未验证",
+      "module": "engine/abilities/xc-guying.ts"
+    },
+    {
+      "skillId": "sk-2903",
+      "title": "睦阵",
+      "source": "https://wiki.biligame.com/msgs/睦阵",
+      "revision": 26734,
+      "sourceHtmlSha256": "0ac033442a6335d5dde882d23204ed00f45b3ddb29b8562def0ef92027e6637d",
+      "role": "printed",
+      "branches": [
+        "give",
+        "place"
+      ],
+      "cases": [
+        "[msgs-2890-classic-sk-2903] 睦阵 each mode once per play phase, hand and equipment exchange",
+        "[msgs-2890-classic-sk-2903] 睦阵 no replacement, disabled slot, denied phase, intact treasure"
+      ],
+      "identityEvent": true,
+      "playback": "无录音，未验证",
+      "module": "engine/abilities/xc-muzhen.ts"
+    }
+  ],
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-2890-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "选将后首次公开",
+      "workOrder": "msgs-2890-classic-intro",
+      "subtitle": "向宠领命。今夜由我巡营。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2890-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "阵亡确认",
+      "workOrder": "msgs-2890-classic-death",
+      "subtitle": "把兵符……交给副将。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2890-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "获胜名单确认",
+      "workOrder": "msgs-2890-classic-win",
+      "subtitle": "点齐各营，咱们一道回成都！",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2890-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "落败名单确认",
+      "workOrder": "msgs-2890-classic-loss",
+      "subtitle": "后队掩护，先送伤兵过河！",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2890-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "trigger": "终局平局",
+      "workOrder": "msgs-2890-classic-draw",
+      "subtitle": "两军收兵，哨骑照旧。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2890-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "give",
+        "skillId": "sk-2902"
+      },
+      "trigger": "固营随机交牌公开结算后",
+      "workOrder": "msgs-2890-classic-sk-2902-give",
+      "subtitle": "这份接济，正解营中之急。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2890-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "return",
+        "skillId": "sk-2902"
+      },
+      "trigger": "固营取回原牌公开结算后",
+      "workOrder": "msgs-2890-classic-sk-2902-return",
+      "subtitle": "收拢散落的军资，接着守！",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2890-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "debt",
+        "skillId": "sk-2902"
+      },
+      "trigger": "固营下次准备阶段实际弃牌后",
+      "workOrder": "msgs-2890-classic-sk-2902-debt",
+      "subtitle": "昨日所借，今日归还。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2890-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "give",
+        "skillId": "sk-2903"
+      },
+      "trigger": "睦阵交付两牌并获得装备公开结算后",
+      "workOrder": "msgs-2890-classic-sk-2903-give",
+      "subtitle": "这两件你拿去，余下的拨给前营。",
+      "approved": false,
+      "take": 1
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2890-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "place",
+        "skillId": "sk-2903"
+      },
+      "trigger": "睦阵置入装备并获得手牌公开结算后",
+      "workOrder": "msgs-2890-classic-sk-2903-place",
+      "subtitle": "备好行装，换我来值这一班。",
+      "approved": false,
+      "take": 1
+    }
+  ],
+  "art": {
+    "filePage": "https://wiki.biligame.com/msgs/文件:向宠-经典形象.jpg",
+    "handoffSha256": "24069f60015477514e191c044f77d400f1ea21d970c0c977a027a11cd7e7f662",
+    "referenceSha256": "24069f60015477514e191c044f77d400f1ea21d970c0c977a027a11cd7e7f662",
+    "referenceBasis": "仅据 #19 文件交接摘要，未下载原画。交接记录未附改编、分层或分发许可。",
+    "license": "未获改编和分发授权",
+    "portrait": null,
+    "layers": null,
+    "slot112x160": null,
+    "comparison": "未执行"
+  },
+  "recording": {
+    "authorized": false,
+    "files": [],
+    "clarity": "无录音，未试听",
+    "eventPlayback": "未核得原录音使用与分发授权，未下载或生成录音。实际发声、取消、隐私及读档不重播均待实测。"
+  },
+  "module": "engine/abilities/xc.ts",
+  "test": [
+    "tests/xc-guying.test.ts",
+    "tests/xc-muzhen.test.ts"
+  ],
+  "proof": "formal/XiangChong.lean",
+  "evidence": "../H1-13.md",
+  "evidenceCommit": "f29a9c4d8a43b6a100a5001d8474936ace2215bf",
+  "trial": {
+    "versionKey": "msgs-2890-classic",
+    "seed": 0,
+    "owner": 2,
+    "steps": 198,
+    "result": "主忠",
+    "events": [
+      {
+        "at": 29,
+        "seq": 60,
+        "versionKey": "msgs-2890-classic",
+        "skillId": "sk-2903",
+        "sourceId": "printed",
+        "branchId": "give"
+      },
+      {
+        "at": 30,
+        "seq": 61,
+        "versionKey": "msgs-2890-classic",
+        "skillId": "sk-2903",
+        "sourceId": "printed",
+        "branchId": "place"
+      },
+      {
+        "at": 55,
+        "seq": 116,
+        "versionKey": "msgs-2890-classic",
+        "skillId": "sk-2903",
+        "sourceId": "printed",
+        "branchId": "give"
+      },
+      {
+        "at": 56,
+        "seq": 117,
+        "versionKey": "msgs-2890-classic",
+        "skillId": "sk-2903",
+        "sourceId": "printed",
+        "branchId": "place"
+      },
+      {
+        "at": 74,
+        "seq": 155,
+        "versionKey": "msgs-2890-classic",
+        "skillId": "sk-2902",
+        "sourceId": "printed",
+        "branchId": "give"
+      },
+      {
+        "at": 81,
+        "seq": 176,
+        "versionKey": "msgs-2890-classic",
+        "skillId": "sk-2902",
+        "sourceId": "printed",
+        "branchId": "debt"
+      },
+      {
+        "at": 82,
+        "seq": 182,
+        "versionKey": "msgs-2890-classic",
+        "skillId": "sk-2903",
+        "sourceId": "printed",
+        "branchId": "give"
+      },
+      {
+        "at": 83,
+        "seq": 183,
+        "versionKey": "msgs-2890-classic",
+        "skillId": "sk-2903",
+        "sourceId": "printed",
+        "branchId": "place"
+      },
+      {
+        "at": 96,
+        "seq": 214,
+        "versionKey": "msgs-2890-classic",
+        "skillId": "sk-2902",
+        "sourceId": "printed",
+        "branchId": "return"
+      },
+      {
+        "at": 102,
+        "seq": 220,
+        "versionKey": "msgs-2890-classic",
+        "skillId": "sk-2902",
+        "sourceId": "printed",
+        "branchId": "debt"
+      },
+      {
+        "at": 103,
+        "seq": 226,
+        "versionKey": "msgs-2890-classic",
+        "skillId": "sk-2903",
+        "sourceId": "printed",
+        "branchId": "give"
+      },
+      {
+        "at": 104,
+        "seq": 227,
+        "versionKey": "msgs-2890-classic",
+        "skillId": "sk-2903",
+        "sourceId": "printed",
+        "branchId": "place"
+      },
+      {
+        "at": 146,
+        "seq": 310,
+        "versionKey": "msgs-2890-classic",
+        "skillId": "sk-2903",
+        "sourceId": "printed",
+        "branchId": "give"
+      },
+      {
+        "at": 147,
+        "seq": 311,
+        "versionKey": "msgs-2890-classic",
+        "skillId": "sk-2903",
+        "sourceId": "printed",
+        "branchId": "place"
+      },
+      {
+        "at": 158,
+        "seq": 331,
+        "versionKey": "msgs-2890-classic",
+        "skillId": "sk-2902",
+        "sourceId": "printed",
+        "branchId": "return"
+      },
+      {
+        "at": 169,
+        "seq": 344,
+        "versionKey": "msgs-2890-classic",
+        "skillId": "sk-2902",
+        "sourceId": "printed",
+        "branchId": "debt"
+      },
+      {
+        "at": 170,
+        "seq": 350,
+        "versionKey": "msgs-2890-classic",
+        "skillId": "sk-2903",
+        "sourceId": "printed",
+        "branchId": "give"
+      },
+      {
+        "at": 171,
+        "seq": 351,
+        "versionKey": "msgs-2890-classic",
+        "skillId": "sk-2903",
+        "sourceId": "printed",
+        "branchId": "place"
+      },
+      {
+        "at": 183,
+        "seq": 379,
+        "versionKey": "msgs-2890-classic",
+        "skillId": "sk-2903",
+        "sourceId": "printed",
+        "branchId": "give"
+      },
+      {
+        "at": 184,
+        "seq": 380,
+        "versionKey": "msgs-2890-classic",
+        "skillId": "sk-2903",
+        "sourceId": "printed",
+        "branchId": "place"
+      },
+      {
+        "at": 192,
+        "seq": 400,
+        "versionKey": "msgs-2890-classic",
+        "skillId": "sk-2902",
+        "sourceId": "printed",
+        "branchId": "return"
+      }
+    ],
+    "saveSha256": "309a7e6ad067d0f245a6cbe2da727abf6d69438fbb642709b9cfda95fae1b9d9",
+    "traceSha256": "e6b6423fb45d454187b38ea45ac06d39af810ef6513aaaeb6c66f5d243e635e6"
+  },
+  "restore": "每种分支首次发动后及每次固营选择前、终局读档，状态相等，错误场景拒绝。",
+  "lean": "独立名册 rules verify 198 步通过，4 个篡改前缀拒绝。技能额外性质见 XiangChong.lean，未证明全部引擎语义。",
+  "pending": "立绘、分层、卡位、授权、录音、技能释放后实际播放及独立复核待补。固营多次债务累积、睦阵空手目标、联动时机待独立裁定，现行排位关闭。",
+  "integrated": "隔离试验，未注册",
+  "independent_review": "待复核",
+  "approved": false
+}
