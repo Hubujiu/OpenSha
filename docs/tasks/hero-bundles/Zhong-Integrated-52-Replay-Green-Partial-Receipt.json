@@ -1,0 +1,669 @@
+{
+  "status": "scoped runtime and actual Lean core regression green; independent unregistered Zhong compatibility reference",
+  "versionKey": "msgs-2593-classic",
+  "candidate": {
+    "sha": "25e31332b683090f2cf49612ae2af2f36ba4420b",
+    "tree": "359f2712136b52915c83af00167c80d4b036d3c4"
+  },
+  "baseline": {
+    "sha": "3684e902fa5e984ffb45eb85e98316bbc3e6c37f",
+    "tree": "2e88c6f1af5584e3b38749a549413883419cfa78"
+  },
+  "baselineReceipt": "07b9c3cb54606b09cee57821339c48fd3148d038",
+  "independentNarrowReceipt": "6a360d1adb8c84fb85e36145a3ccdf146962c4a4",
+  "workflow": "d759bcacf781932be3fbbdfca6c002d9bae103a3",
+  "run": 52205150820,
+  "job": 161435820045,
+  "conclusion": "success",
+  "canonical": {
+    "unique": 52,
+    "moves": 11026,
+    "traces": [
+      {
+        "name": "blade-accept.ndjson",
+        "raw": "33871203a81365ee64701bc707e6b9241c23658ea8abab83207bd0f7043fd012",
+        "moves": 245
+      },
+      {
+        "name": "blade-decline.ndjson",
+        "raw": "1e045b13a5d6e8c9d0d5d3ef221c62e756a414ad089f1e25d29f01b469a6a7cc",
+        "moves": 135
+      },
+      {
+        "name": "blade-nonspade.ndjson",
+        "raw": "85ddcc13eb3c866cd5763e4768b11dc5316dc66da74b7e859bcc78892f453fea",
+        "moves": 181
+      },
+      {
+        "name": "fan-12.ndjson",
+        "raw": "d468692eb7b61686442caef4daefd9e89c4357ced7a8c5104cbe3f92716f915f",
+        "moves": 325
+      },
+      {
+        "name": "fan-9.ndjson",
+        "raw": "43690b6884f56c952b15eb91f7cd0b23235e7d0fe939e91e181e5ccbad9fc0c0",
+        "moves": 119
+      },
+      {
+        "name": "negative-1.ndjson",
+        "raw": "2eafd7c1e908e7a39c32c11e29ad58c3bdc4b42dc2218a59ef602a921bb891f3",
+        "moves": 223
+      },
+      {
+        "name": "negative-2.ndjson",
+        "raw": "1a50dbf48ef8c24944dfae497a2ff608d7d0cd8483fcb571a878b5f022c69bff",
+        "moves": 194
+      },
+      {
+        "name": "spear-1.ndjson",
+        "raw": "153274be1fa98617a0c034b0cebbaf46504b057878f7110739bc788f4c132885",
+        "moves": 213
+      },
+      {
+        "name": "stored-1.ndjson",
+        "raw": "32aa0d7d587272d052d48a8e726e0f50bba851cf53778f66029fb0555d02d4d3",
+        "moves": 129
+      },
+      {
+        "name": "stored-2.ndjson",
+        "raw": "74aac3c193a985b526e4fd3b332e695bce64e8b8cbeca3776bfb0c68592ca5f5",
+        "moves": 217
+      },
+      {
+        "name": "qixi-accept.ndjson",
+        "raw": "06c0f686d875960e2a8f72ced6f95f7616bc44a9f21c3925cb77316ea9d47fe6",
+        "moves": 155
+      },
+      {
+        "name": "qixi-decline.ndjson",
+        "raw": "fcdf73be274a694d8a693a3f570fe5286ee9c8ca7273cbd4991fe34ff1070b91",
+        "moves": 77
+      },
+      {
+        "name": "zuoding-1.ndjson",
+        "raw": "0209b4785a193de067539b57fd7a4fc39036044aeaa65c8962e57a46f6b6d7e6",
+        "moves": 204
+      },
+      {
+        "name": "zuoding-10.ndjson",
+        "raw": "37f4f80743d6ea360a7b52c833af2e3b01e3d59f2293182bf2fbe5bd4b682f96",
+        "moves": 196
+      },
+      {
+        "name": "zuoding-11.ndjson",
+        "raw": "f367b42e383cd2832c6773eeccd66cfcafeb36a161f6732ec962fba3d0062348",
+        "moves": 152
+      },
+      {
+        "name": "zuoding-12.ndjson",
+        "raw": "fc0524b4936ffd458b9a9e50c08babb57fc57a178b40bea07a93c1832770b775",
+        "moves": 251
+      },
+      {
+        "name": "zuoding-13.ndjson",
+        "raw": "dbf30faa9ecfad69ef48cdb30b36ae33dc9ec56880167adb4309e4dc6194dd86",
+        "moves": 309
+      },
+      {
+        "name": "zuoding-14.ndjson",
+        "raw": "5c07882d057c8765bb2345d3db83759eedd7a28becd1cc1ab3cf0dc179f82b53",
+        "moves": 220
+      },
+      {
+        "name": "zuoding-17.ndjson",
+        "raw": "33607e1c2f148c57b95eaa4c680675e3f6bb30be0f38fb6032b6bbdbfa964b07",
+        "moves": 215
+      },
+      {
+        "name": "zuoding-18.ndjson",
+        "raw": "e53d3a0b88d06790e085923b9b19bba749aa7cd28f0f2e2e161688db0bf92df2",
+        "moves": 186
+      },
+      {
+        "name": "zuoding-20.ndjson",
+        "raw": "75c3a571911884113bc396a6721a819390cfb674a09fad3cb36bff8d7abbc79d",
+        "moves": 142
+      },
+      {
+        "name": "zuoding-24.ndjson",
+        "raw": "8d32b30bf8ff25b826d7cf1b8c84786e66ab2e67ff93b1627f6e40264b3afe0b",
+        "moves": 282
+      },
+      {
+        "name": "zuoding-25.ndjson",
+        "raw": "d082fd71f099b07007727e68afc1ccbc78cbf9f72ed5d58e59510e6d0600dbb4",
+        "moves": 361
+      },
+      {
+        "name": "zuoding-28.ndjson",
+        "raw": "538fd1fda5f15aa9c43ac636b2048ceecb0d63211e771dd38b9f991eda68b24e",
+        "moves": 242
+      },
+      {
+        "name": "zuoding-6.ndjson",
+        "raw": "5da4fda1979e31a8db7f1d8fded9bb61d301c5794f03c2761ccadd82ec134c87",
+        "moves": 330
+      },
+      {
+        "name": "zuoding-8.ndjson",
+        "raw": "2203bbbc5ab5c9d1511fd4cb948fd0ef6484d9d0ebb03fa48b81d8fb620fb28d",
+        "moves": 129
+      },
+      {
+        "name": "zuoding-9.ndjson",
+        "raw": "295e61c905ecf6ae633f86e908150e80ef88b9f909330cd4b1fbb4dd1860c5f7",
+        "moves": 205
+      },
+      {
+        "name": "active-1.ndjson",
+        "raw": "38be0a8a2caf71a1902ee1227ffc4fc9b0d3a5cd4be85717e41b0f934c8b833e",
+        "moves": 225
+      },
+      {
+        "name": "active-2.ndjson",
+        "raw": "5426983032a96b30fc99255f0d0c0da56c73f9df2df89d96c34447a01718a07c",
+        "moves": 160
+      },
+      {
+        "name": "response-1.ndjson",
+        "raw": "a06c4e4c391bdee994f1783c66dd33ab8ca85306a4978669a61fcf6affdd4ee3",
+        "moves": 141
+      },
+      {
+        "name": "response-10.ndjson",
+        "raw": "47b9d32f36aff1f32deaad1db7f5aab6ea93fc99612943b34effb881b296b63d",
+        "moves": 132
+      },
+      {
+        "name": "response-11.ndjson",
+        "raw": "3ff30943b057fe226d5378e0a88160224edab5daadab8c2eee5ae9253f8b9f93",
+        "moves": 213
+      },
+      {
+        "name": "response-12.ndjson",
+        "raw": "58245cb7e670e21e589a684205df28c727f7841850a381eaf9c4cd3ccf090ea8",
+        "moves": 221
+      },
+      {
+        "name": "response-13.ndjson",
+        "raw": "cdf831f479a83747e14e060787b460f13184c86e57c043d369a90b7b6abe603c",
+        "moves": 292
+      },
+      {
+        "name": "response-14.ndjson",
+        "raw": "df842a57c976edfa5cafd63c79fd816a42fa321dc92d8560d5d31194cae18c7a",
+        "moves": 380
+      },
+      {
+        "name": "response-17.ndjson",
+        "raw": "7df01b2b1a2f98f3924fd2cf3d0ca3f1bf682242b253c208eb78f469c5cbfb8b",
+        "moves": 123
+      },
+      {
+        "name": "response-18.ndjson",
+        "raw": "55f6fda29a5f19c9da5ff9e43c81c18e24dbe2074b669b42e9573007bb2d5fad",
+        "moves": 205
+      },
+      {
+        "name": "response-2.ndjson",
+        "raw": "f718bef4a5dd054b6117307ba87719e974e6ceea1b0b2853822b10feae15eee4",
+        "moves": 195
+      },
+      {
+        "name": "response-20.ndjson",
+        "raw": "349797705f48502d1c6e31841cf9f947427d86243b81c38236b720aba26f8fe7",
+        "moves": 162
+      },
+      {
+        "name": "response-24.ndjson",
+        "raw": "4f9c98992952220c38335252cef561a687dbe62f4726141a3f3027b4d8932407",
+        "moves": 254
+      },
+      {
+        "name": "response-25.ndjson",
+        "raw": "ab7ba7eef24692b2a04c201aae01a796573d5088e2e18b2ff829d5c07902d9f7",
+        "moves": 134
+      },
+      {
+        "name": "response-28.ndjson",
+        "raw": "69c66a6193582e376310ebf6b05b5d88d7e090b74f693519139faf265e42c97c",
+        "moves": 110
+      },
+      {
+        "name": "response-29.ndjson",
+        "raw": "acf6a6796cf96f6f7badb00e6415058f15318c2a577c530333d96705e5a4d93e",
+        "moves": 385
+      },
+      {
+        "name": "response-30.ndjson",
+        "raw": "cda7d25d2bdbe9502448a2c42eed27166f297d8d39dacce8780327e262790da8",
+        "moves": 294
+      },
+      {
+        "name": "response-6.ndjson",
+        "raw": "fdc87dccea7753f3d5f6b1f5c685850e4b0f70eba9119aa247d86ad3099b7d95",
+        "moves": 226
+      },
+      {
+        "name": "response-8.ndjson",
+        "raw": "e0e5bd1586d5238aa4a2a5239cbb32b39265630baf23927f0e6d2e9bd1c03a28",
+        "moves": 92
+      },
+      {
+        "name": "response-9.ndjson",
+        "raw": "79467fc7d0ed0dee1ccffb4352813e52164ad2f09aa738dfff36a4aac46c886b",
+        "moves": 358
+      },
+      {
+        "name": "stored-fan-94.ndjson",
+        "raw": "ec2502be06065a18573d17c10b9eb819dd9282018f5577241e2cbeda73da7c50",
+        "moves": 185
+      },
+      {
+        "name": "lord-menu-decline.ndjson",
+        "raw": "5789e2e10e3c2f8dfd149d3e94e4590bdf670037a9460b34fd1f24edbb82c6ad",
+        "moves": 144
+      },
+      {
+        "name": "lord-nonspade.ndjson",
+        "raw": "eda6b86f6f1afc4c3d47344e38ce63840084435370a1ccfd00f655bc23d56b4c",
+        "moves": 205
+      },
+      {
+        "name": "lord-request.ndjson",
+        "raw": "7ad031051a7c1ef35cbb7665775d32509d3995545f631899ab676ee24159da29",
+        "moves": 194
+      },
+      {
+        "name": "response-29.ndjson",
+        "raw": "0a30037bc6ab04339a6398fabc79c1fe68ec335ea5a94f226362b45f2d74129f",
+        "moves": 359
+      }
+    ],
+    "rawNewAll": true
+  },
+  "legacy": {
+    "expectedOldUnique": 49,
+    "actualNewUnique": 49,
+    "normalizedUnique": 49,
+    "removed": 0,
+    "added": 0,
+    "framesIncludingTwoDuplicatePolicies": 10996,
+    "explicitPayerEqualSourceWitnesses": 2684,
+    "strictProjection": "Only three necessarily empty native Lord arrays removed and payer removed after equality with ordinary source; any actual delegated form or distinct payer in legacy policies rejects. New raw digests retained, old historic raw bytes not claimed identical without projection.",
+    "traces": [
+      {
+        "path": "blade-accept.ndjson",
+        "raw": "33871203a81365ee64701bc707e6b9241c23658ea8abab83207bd0f7043fd012",
+        "normalized": "c766bf9016e753501dce7fc664dd1f31b4e82086615e27113c62f8a6ff2d57fe",
+        "moves": 245
+      },
+      {
+        "path": "blade-decline.ndjson",
+        "raw": "1e045b13a5d6e8c9d0d5d3ef221c62e756a414ad089f1e25d29f01b469a6a7cc",
+        "normalized": "b6be6742b025537ef7b6dc8f3d9493003d7e743a1eee55cddc32a0758dae6904",
+        "moves": 135
+      },
+      {
+        "path": "blade-nonspade.ndjson",
+        "raw": "85ddcc13eb3c866cd5763e4768b11dc5316dc66da74b7e859bcc78892f453fea",
+        "normalized": "bb365e123e5da79b45d4bffe24b9e3af6b26117ad2252aeb137e14c777b846d8",
+        "moves": 181
+      },
+      {
+        "path": "fan-12.ndjson",
+        "raw": "d468692eb7b61686442caef4daefd9e89c4357ced7a8c5104cbe3f92716f915f",
+        "normalized": "d70ea3e1cc078eda007fe3170c54f369b137989017c55b47e88aa6912e2bec93",
+        "moves": 325
+      },
+      {
+        "path": "fan-9.ndjson",
+        "raw": "43690b6884f56c952b15eb91f7cd0b23235e7d0fe939e91e181e5ccbad9fc0c0",
+        "normalized": "57f8f72df139b8aaa9cd3bc06912937270616de6d76bdb2c21fd0e8b0ad402fe",
+        "moves": 119
+      },
+      {
+        "path": "negative-1.ndjson",
+        "raw": "2eafd7c1e908e7a39c32c11e29ad58c3bdc4b42dc2218a59ef602a921bb891f3",
+        "normalized": "3c935cadfead291d1527918158146d38d74333bdbe5b188b2092fb1b5a58fbaf",
+        "moves": 223
+      },
+      {
+        "path": "negative-2.ndjson",
+        "raw": "1a50dbf48ef8c24944dfae497a2ff608d7d0cd8483fcb571a878b5f022c69bff",
+        "normalized": "67901acfb6d0f59535909dbdc5a1d41e1f7d051d6a1262620898aabfd9ea8d18",
+        "moves": 194
+      },
+      {
+        "path": "negative-8.ndjson",
+        "raw": "33871203a81365ee64701bc707e6b9241c23658ea8abab83207bd0f7043fd012",
+        "normalized": "c766bf9016e753501dce7fc664dd1f31b4e82086615e27113c62f8a6ff2d57fe",
+        "moves": 245
+      },
+      {
+        "path": "spear-1.ndjson",
+        "raw": "153274be1fa98617a0c034b0cebbaf46504b057878f7110739bc788f4c132885",
+        "normalized": "14de7b13e4d0613dee1cb949dc2b3b159f762bac939bf74862f0e173170d0a9d",
+        "moves": 213
+      },
+      {
+        "path": "stored-1.ndjson",
+        "raw": "32aa0d7d587272d052d48a8e726e0f50bba851cf53778f66029fb0555d02d4d3",
+        "normalized": "f131f9a9d7d329bd2a1453adacb3ebefb924510821feb2e20f7620eb79dd4d62",
+        "moves": 129
+      },
+      {
+        "path": "stored-2.ndjson",
+        "raw": "74aac3c193a985b526e4fd3b332e695bce64e8b8cbeca3776bfb0c68592ca5f5",
+        "normalized": "b12a5f1551f333de32922b6980983840ae0c29b2284873fee001e71ca90e2d46",
+        "moves": 217
+      },
+      {
+        "path": "qixi-accept.ndjson",
+        "raw": "06c0f686d875960e2a8f72ced6f95f7616bc44a9f21c3925cb77316ea9d47fe6",
+        "normalized": "b2b95315af485df528e5a31067235cbecd9b6b960dc347c0ff394f5f455a6e56",
+        "moves": 155
+      },
+      {
+        "path": "qixi-decline.ndjson",
+        "raw": "fcdf73be274a694d8a693a3f570fe5286ee9c8ca7273cbd4991fe34ff1070b91",
+        "normalized": "b9b68c77a8110b5a7ed324c0ec9e06a3eb698a85cc767f904378f890149250dd",
+        "moves": 77
+      },
+      {
+        "path": "zuoding-1.ndjson",
+        "raw": "0209b4785a193de067539b57fd7a4fc39036044aeaa65c8962e57a46f6b6d7e6",
+        "normalized": "cc576ac1bdf960187d2afaeb343f28a180a229b32fc878fc11f6dd4f0a992050",
+        "moves": 204
+      },
+      {
+        "path": "zuoding-10.ndjson",
+        "raw": "37f4f80743d6ea360a7b52c833af2e3b01e3d59f2293182bf2fbe5bd4b682f96",
+        "normalized": "4fbf7b2c8f607b847b3cf67e202864614f962a3a92473f4f9cacf9d94a129816",
+        "moves": 196
+      },
+      {
+        "path": "zuoding-11.ndjson",
+        "raw": "f367b42e383cd2832c6773eeccd66cfcafeb36a161f6732ec962fba3d0062348",
+        "normalized": "ad880bb9b42668fc8f55a7d3ea24a6cebec755877368f086642a6cc5e30435d0",
+        "moves": 152
+      },
+      {
+        "path": "zuoding-12.ndjson",
+        "raw": "fc0524b4936ffd458b9a9e50c08babb57fc57a178b40bea07a93c1832770b775",
+        "normalized": "a697b5f6bdd530b1d682e797924d3306366ac27ffb1ebb718ea495c25bed1e94",
+        "moves": 251
+      },
+      {
+        "path": "zuoding-13.ndjson",
+        "raw": "dbf30faa9ecfad69ef48cdb30b36ae33dc9ec56880167adb4309e4dc6194dd86",
+        "normalized": "af3cdecab98dcbba8e5afc212738232a1723598dc97adbf662d77ef113a11113",
+        "moves": 309
+      },
+      {
+        "path": "zuoding-14.ndjson",
+        "raw": "5c07882d057c8765bb2345d3db83759eedd7a28becd1cc1ab3cf0dc179f82b53",
+        "normalized": "1fc809f3d910796d6cf3542725637c71a62ff672c4e07044d1cfb3aaeaa71823",
+        "moves": 220
+      },
+      {
+        "path": "zuoding-17.ndjson",
+        "raw": "33607e1c2f148c57b95eaa4c680675e3f6bb30be0f38fb6032b6bbdbfa964b07",
+        "normalized": "8498a0279191d88402e3e9a5bd51493dbc73522af27eec7cf15b6f34fae42e57",
+        "moves": 215
+      },
+      {
+        "path": "zuoding-18.ndjson",
+        "raw": "e53d3a0b88d06790e085923b9b19bba749aa7cd28f0f2e2e161688db0bf92df2",
+        "normalized": "c63fe6e1407cda37c92950250b4d767800c17890b2fe4de7a6ca899b7182614c",
+        "moves": 186
+      },
+      {
+        "path": "zuoding-2.ndjson",
+        "raw": "74aac3c193a985b526e4fd3b332e695bce64e8b8cbeca3776bfb0c68592ca5f5",
+        "normalized": "b12a5f1551f333de32922b6980983840ae0c29b2284873fee001e71ca90e2d46",
+        "moves": 217
+      },
+      {
+        "path": "zuoding-20.ndjson",
+        "raw": "75c3a571911884113bc396a6721a819390cfb674a09fad3cb36bff8d7abbc79d",
+        "normalized": "b1ba514d2bb0cb5432090dc07b6c23d872bb34c4085944b8ad94428c56be6043",
+        "moves": 142
+      },
+      {
+        "path": "zuoding-24.ndjson",
+        "raw": "8d32b30bf8ff25b826d7cf1b8c84786e66ab2e67ff93b1627f6e40264b3afe0b",
+        "normalized": "ee1f5265576b0588adcc8d134c19381456ddc6c832577584617f7cf273f4b2b3",
+        "moves": 282
+      },
+      {
+        "path": "zuoding-25.ndjson",
+        "raw": "d082fd71f099b07007727e68afc1ccbc78cbf9f72ed5d58e59510e6d0600dbb4",
+        "normalized": "2e2626315321bdea918b2ff3695c626188eb585f37980f795582ae93356ed232",
+        "moves": 361
+      },
+      {
+        "path": "zuoding-28.ndjson",
+        "raw": "538fd1fda5f15aa9c43ac636b2048ceecb0d63211e771dd38b9f991eda68b24e",
+        "normalized": "5d6b8bbcd35a758d4e174163ad2de65f3b29a19054598d540cf5bb4542293afd",
+        "moves": 242
+      },
+      {
+        "path": "zuoding-6.ndjson",
+        "raw": "5da4fda1979e31a8db7f1d8fded9bb61d301c5794f03c2761ccadd82ec134c87",
+        "normalized": "638841153676ba972b50b986820d0f57aa4a46e9e9c22eee8ac4da27508c7659",
+        "moves": 330
+      },
+      {
+        "path": "zuoding-8.ndjson",
+        "raw": "2203bbbc5ab5c9d1511fd4cb948fd0ef6484d9d0ebb03fa48b81d8fb620fb28d",
+        "normalized": "eb705301bcfea1c3cb803ed79c77d0369354cd747e8d81c6971c64443f52c2c5",
+        "moves": 129
+      },
+      {
+        "path": "zuoding-9.ndjson",
+        "raw": "295e61c905ecf6ae633f86e908150e80ef88b9f909330cd4b1fbb4dd1860c5f7",
+        "normalized": "0fd304857fc0b3af74bdeffcac2230d8489ea4a1050b29b5959c77392e144b5e",
+        "moves": 205
+      },
+      {
+        "path": "active-1.ndjson",
+        "raw": "38be0a8a2caf71a1902ee1227ffc4fc9b0d3a5cd4be85717e41b0f934c8b833e",
+        "normalized": "066ba1fb4a19ed583fe19676797431d4df340710f15a1e36b4f99cfff0b6a39f",
+        "moves": 225
+      },
+      {
+        "path": "active-2.ndjson",
+        "raw": "5426983032a96b30fc99255f0d0c0da56c73f9df2df89d96c34447a01718a07c",
+        "normalized": "6bd3507e5735051e53511e98708f724dd205dfb2dc86cdb7effbdadfed58b004",
+        "moves": 160
+      },
+      {
+        "path": "response-1.ndjson",
+        "raw": "a06c4e4c391bdee994f1783c66dd33ab8ca85306a4978669a61fcf6affdd4ee3",
+        "normalized": "ba1c4c4588a03496e91801d7b90272a4362b953a771496fec764c68e8e11bf11",
+        "moves": 141
+      },
+      {
+        "path": "response-10.ndjson",
+        "raw": "47b9d32f36aff1f32deaad1db7f5aab6ea93fc99612943b34effb881b296b63d",
+        "normalized": "f620a7a0e037b005bf5abad4959cac02a54daf0cf7eba8518bb071f064ea81ef",
+        "moves": 132
+      },
+      {
+        "path": "response-11.ndjson",
+        "raw": "3ff30943b057fe226d5378e0a88160224edab5daadab8c2eee5ae9253f8b9f93",
+        "normalized": "fbb3c5437b990200746bb28e694e747f77218228c02f922e585fd7db30124065",
+        "moves": 213
+      },
+      {
+        "path": "response-12.ndjson",
+        "raw": "58245cb7e670e21e589a684205df28c727f7841850a381eaf9c4cd3ccf090ea8",
+        "normalized": "d8a4ea38c364a37d6f396a07e62c54fc047514782e9da8c23c868e7e8a20d1b0",
+        "moves": 221
+      },
+      {
+        "path": "response-13.ndjson",
+        "raw": "cdf831f479a83747e14e060787b460f13184c86e57c043d369a90b7b6abe603c",
+        "normalized": "1fce7e7f869adcfb1104e47efa8c681ecc882b1e644379078a98e9e10c19dc6d",
+        "moves": 292
+      },
+      {
+        "path": "response-14.ndjson",
+        "raw": "df842a57c976edfa5cafd63c79fd816a42fa321dc92d8560d5d31194cae18c7a",
+        "normalized": "ff5b21fd3b30a43caa0caa5de56826a92594a804b2e63005c066f507165564c9",
+        "moves": 380
+      },
+      {
+        "path": "response-17.ndjson",
+        "raw": "7df01b2b1a2f98f3924fd2cf3d0ca3f1bf682242b253c208eb78f469c5cbfb8b",
+        "normalized": "cb9c4d7c54911f40bbdff15ccf6e555eea5839675f9bbd6cffc7ceecaeeb3e97",
+        "moves": 123
+      },
+      {
+        "path": "response-18.ndjson",
+        "raw": "55f6fda29a5f19c9da5ff9e43c81c18e24dbe2074b669b42e9573007bb2d5fad",
+        "normalized": "8f77662f6ec019f372628be49eab890889841edbd75528d09e01fb2244bc57d6",
+        "moves": 205
+      },
+      {
+        "path": "response-2.ndjson",
+        "raw": "f718bef4a5dd054b6117307ba87719e974e6ceea1b0b2853822b10feae15eee4",
+        "normalized": "57e68e5d52098a551bfc3fd516a371ef276063599c9129e4a08da1b2d196350a",
+        "moves": 195
+      },
+      {
+        "path": "response-20.ndjson",
+        "raw": "349797705f48502d1c6e31841cf9f947427d86243b81c38236b720aba26f8fe7",
+        "normalized": "2e67dc8b4235aed5173b9ded2ab442b4ed21ffa418dbd3bed98e960a7754505f",
+        "moves": 162
+      },
+      {
+        "path": "response-24.ndjson",
+        "raw": "4f9c98992952220c38335252cef561a687dbe62f4726141a3f3027b4d8932407",
+        "normalized": "d9e8afe045d9efac4791ddf4626727ea9bff7e1c54a084a9c82db22012b7882e",
+        "moves": 254
+      },
+      {
+        "path": "response-25.ndjson",
+        "raw": "ab7ba7eef24692b2a04c201aae01a796573d5088e2e18b2ff829d5c07902d9f7",
+        "normalized": "6e9819aa964842ee99f24bb2315d241f1047de47bc91a6f56c8bc5a6044a67e4",
+        "moves": 134
+      },
+      {
+        "path": "response-28.ndjson",
+        "raw": "69c66a6193582e376310ebf6b05b5d88d7e090b74f693519139faf265e42c97c",
+        "normalized": "323d6250bf0d728a689004bd43bc7f4619999f0373887b2295b98b7d63a24396",
+        "moves": 110
+      },
+      {
+        "path": "response-29.ndjson",
+        "raw": "acf6a6796cf96f6f7badb00e6415058f15318c2a577c530333d96705e5a4d93e",
+        "normalized": "ef12deb7dbdfd35c1f558f4b12ea48e3671180b78bc6f8a577e5c0c32a2eb380",
+        "moves": 385
+      },
+      {
+        "path": "response-30.ndjson",
+        "raw": "cda7d25d2bdbe9502448a2c42eed27166f297d8d39dacce8780327e262790da8",
+        "normalized": "0223ed6ead37cc57dcef414ff6767276faf2c4df75a51adb8bcb955eeb3a6797",
+        "moves": 294
+      },
+      {
+        "path": "response-6.ndjson",
+        "raw": "fdc87dccea7753f3d5f6b1f5c685850e4b0f70eba9119aa247d86ad3099b7d95",
+        "normalized": "d6cba67f5d267acd3cd556af87a9ddb95d929f52ff0530b2b7bdf07480af5c9d",
+        "moves": 226
+      },
+      {
+        "path": "response-8.ndjson",
+        "raw": "e0e5bd1586d5238aa4a2a5239cbb32b39265630baf23927f0e6d2e9bd1c03a28",
+        "normalized": "343bf728929a9671fc6f84d136c174572864e35425373d6a84f98f301aa2b150",
+        "moves": 92
+      },
+      {
+        "path": "response-9.ndjson",
+        "raw": "79467fc7d0ed0dee1ccffb4352813e52164ad2f09aa738dfff36a4aac46c886b",
+        "normalized": "5aef789c6a30d3be1e75edd13c8b83ab01c9ae827e51bbf1344b0e1f1b9af5d7",
+        "moves": 358
+      },
+      {
+        "path": "stored-fan-94.ndjson",
+        "raw": "ec2502be06065a18573d17c10b9eb819dd9282018f5577241e2cbeda73da7c50",
+        "normalized": "957079d528e3c6f17c5b832553c790259f917ffc7fab5c8f5afc13691b70a4c0",
+        "moves": 185
+      },
+      {
+        "path": "response-29.ndjson",
+        "raw": "0a30037bc6ab04339a6398fabc79c1fe68ec335ea5a94f226362b45f2d74129f",
+        "normalized": "5caa9cb16e4e413db36f247501b9798e826b9e48ffe5d0c476294dd9e59fcec3",
+        "moves": 359
+      }
+    ]
+  },
+  "lordNew": {
+    "actualComplete": 3,
+    "totalMoves": 543,
+    "allExactOriginalTerminalSave": true,
+    "traces": [
+      {
+        "name": "nonspade",
+        "seed": 6,
+        "steps": 205,
+        "raw": "eda6b86f6f1afc4c3d47344e38ce63840084435370a1ccfd00f655bc23d56b4c",
+        "save": "3e0f15da205e9bc5c55b9efd46204bb8e945687dff4a8fcbe1b87ab213061173"
+      },
+      {
+        "name": "request",
+        "seed": 11,
+        "steps": 194,
+        "raw": "7ad031051a7c1ef35cbb7665775d32509d3995545f631899ab676ee24159da29",
+        "save": "9c616bf8388d7cece3b0e749cf1670990c7d1e3fa04d6a43c04e8c4ffca452f5"
+      },
+      {
+        "name": "menu-decline",
+        "seed": 11,
+        "steps": 144,
+        "raw": "5789e2e10e3c2f8dfd149d3e94e4590bdf670037a9460b34fd1f24edbb82c6ad",
+        "save": "ad1bd955f1c10a0b7955496466418f456730e123934ee0b4b144dc024a661566"
+      }
+    ],
+    "thirdOriginalReceipt": "6a360d1adb8c84fb85e36145a3ccdf146962c4a4",
+    "sourceImmediate": "actual seed11 turn11 revisions68–70, active request lord1 menu targets[0,2] allies[2,0]; choose target0 seq157, payer2 pays physical diamond Slash24 hand11→table2→trash1, respond158→lord public use159→normal damage160 target0 HP2→1, attack 0→1, no wine no Zuoding queue, target remains alive; same root original save",
+    "delayedSnatch": "actual seed6 revision31 raw spade Snatch93, source target1, Jizhi resolution rev32 single actual draw47 to payer2; unique target binding and three targeted Core negative cases from previous proof retained."
+  },
+  "sidecars": [
+    "BLADE_MAIN_LEAN actual=13 negative=28 crossRejected=1 wire=6 missingRejected=41",
+    "NATIVE_SOURCE_LEAN_LEDGER actual=1448 negative=23 wire=4 missingRejected=30",
+    "STORED_PRINTED_LEAN_LEDGER actual=217 negative=9 wire=2 missingRejected=15",
+    "QIXI_LEAN_LEDGER actual=232 negative=20 wire=5 missingRejected=42",
+    "ZUODING_LEAN_LEDGER actual=3641 negative=24 wire=6 missingRejected=48",
+    "HUOMO_LEAN_ACTIVE actual=15 negatives=7 wire=6 missingRejected=54",
+    "HUOMO_LEAN_RESPONSE actual=54 negatives=35 wire=6 missingRejected=54",
+    "HUOMO_LEAN_JIZHI_DECLINE actual=48 negatives=36 wire=6 missingRejected=54",
+    "STORED_FAN_LEAN_LEDGER actual=185 negative=10 wire=2 missingRejected=15",
+    "LORD_MAIN_LEAN actual=21 negative=59 core=4 crossRejected=2 wire=7 missingRejected=48"
+  ],
+  "initialSemanticRejected": 8,
+  "firstFailedDiagnostic": {
+    "candidate": {
+      "sha": "c020f60212bf1c0ab0f282463739343a441f5a6f",
+      "tree": "bc8eca9655699d913256011af1498833a36bc116"
+    },
+    "workflow": "71b9857908a3644758677c60fa2463357472f9f9",
+    "run": 52204179930,
+    "job": 161432726246,
+    "host": "success; three actual full matches and old49 normalized exact",
+    "typed": "actual old9 and Lord 21 positive/59 local and Core negatives/4 core negatives reached, but cross diagnostic judged adjacency alone while shared reference forged events remained structurally adjacent; full replay skipped",
+    "repair": "only formal/LordMainAudit.lean: require connected and every actual pairOK, ledger, Kernel.accepts; no runtime/guard/other evidence changes."
+  },
+  "priorOriginalHold": "75f8 third actual legal unknown nonspade immediate before now-proven branch, original partial receipt 6d81a816f3d96f25c5abe9f8d794bec32293dfb2",
+  "scope": "classic independent five seat trial with exact narrow observed ordinary printed source, single-source Qixi/Fan, native Blade and first payer Jijiang immediate normal nonspade; prior exact Huomo and Zuoding scopes. Not universal legality, not combined cumulative identity, not media acceptance.",
+  "pending": [
+    "unobserved delegated source categories remain fail-closed",
+    "other complex cross-trigger/effective-suit/nested Huomo interactions remain scoped unknown",
+    "exact full standard NSH/headless gates not run on this independent revision",
+    "no identity registration, main merge or deployment",
+    "no art/real voice authorization or playback"
+  ],
+  "handoff": "Pause handwritten hero development on this lane; reference explicit proof and source distinctions for subsequent Noname migration."
+}
