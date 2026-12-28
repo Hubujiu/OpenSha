@@ -94,6 +94,36 @@ jobs:
           console.log('NONAME_MICROTASK_SITE=/noname/ui/create/index.js:'+site.line+':'+site.column);
           console.log('NONAME_MICROTASK_GENERATED_SHA256='+createHash('sha256').update(bytes).digest('hex'));
           NODE
+          test "$(git hash-object apps/core/noname/game/index.js)" = 4104a4ef8ca604094676ee3479e897dfd142ff3c
+          test "$(git hash-object apps/core/noname/library/element/player.js)" = 4351b4824b6c4b7128d1009d9c981271734c78fe
+          node --input-type=module <<'NODE' >> "$GITHUB_ENV"
+          import {readFileSync} from 'node:fs';
+          import {createHash} from 'node:crypto';
+          import assert from 'node:assert/strict';
+          const sites=[],pins={};
+          function file(path,original){
+            const bytes=readFileSync('apps/core/dist'+path);
+            pins[path]={original,generated:createHash('sha256').update(bytes).digest('hex')};
+            return bytes.toString('utf8').split('\n');
+          }
+          const gamePath='/noname/game/index.js',game=file(gamePath,'4104a4ef8ca604094676ee3479e897dfd142ff3c');
+          const actual=game.flatMap((line,i)=>{const column=line.indexOf('requestAnimationFrame(emitAllPendingAnimations)');return column<0?[]:[{line:i,column:column+1}]});
+          assert.equal(actual.length,1,'exact generated $elementGoto RAF call must be unique');
+          const g=actual[0],context=game.slice(g.line-8,g.line+5).join('\n');
+          assert.ok(context.includes('Promise.withResolvers')&&context.includes('animationResolver')&&context.includes('await promise'),'original RAF await boundary mismatch');
+          sites.push(gamePath+':'+(g.line+1)+':'+g.column);
+          const playerPath='/noname/library/element/player.js',player=file(playerPath,'4351b4824b6c4b7128d1009d9c981271734c78fe');
+          const declarations=player.flatMap((line,i)=>line.includes('function waitForAnimationFrame(')?[i]:[]);
+          assert.ok(declarations.length<=1,'generated declared RAF helper ambiguity');
+          if(declarations.length){
+            const i=declarations[0],matches=player.slice(i,i+15).flatMap((line,j)=>{const column=line.indexOf('requestAnimationFrame(');return column<0?[]:[{line:i+j,column:column+1}]});
+            assert.equal(matches.length,1,'generated declared helper RAF call ambiguity');
+            const p=matches[0];assert.ok(player.slice(p.line-4,p.line+5).join('\n').includes('resolve()'),'generated declared Promise callback mismatch');
+            sites.push(playerPath+':'+(p.line+1)+':'+p.column);
+          }
+          console.log('NONAME_RAF_SITES='+JSON.stringify(sites));
+          console.log('NONAME_RAF_SOURCE_PINS='+JSON.stringify(pins));
+          NODE
           printf 'PRODUCTION_ARENA_TIMER_SOURCE\n'
           nl -ba apps/core/dist/noname/ui/create/index.js | sed -n '2072,2084p'
           printf 'PRODUCTION_DIST_FILES %s\n' "$(find apps/core/dist -type f | wc -l)"
@@ -111,6 +141,7 @@ jobs:
           ! grep -q '/@vite/client' "$RUNNER_TEMP/noname-production-index.html"
           export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
           test -n "$NONAME_MICROTASK_SITE" && test -n "$NONAME_MICROTASK_GENERATED_SHA256"
+          test -n "$NONAME_RAF_SITES" && test -n "$NONAME_RAF_SOURCE_PINS"
           printf 'PINNED_MICROTASK_SITE %s %s\n' "$NONAME_MICROTASK_SITE" "$NONAME_MICROTASK_GENERATED_SHA256"
           printf 'PINNED_RAF_SITES %s %s\n' "$NONAME_RAF_SITES" "$NONAME_RAF_SOURCE_PINS"
           set +e

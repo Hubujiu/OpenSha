@@ -223,3 +223,5 @@ RAF/cancel, exact bounded pending snapshot and altered input/occurrence
 rejection. It fetches no upstream game assets, builds no original App and
 does not run an identity match. Only after this exact glue gate is green
 may the original App scope run once. No gameplay or main branch is changed.
+
+Combined narrow glue actually passed at e9cff5b (run52220257190/job161484266094): seven Node checks and six actual Chrome checks. Ninth App workflow run52220421765/job161484783494 again passed the same glue and generated 980 production files, and verified the generated native cache microtask site `/noname/ui/create/index.js:1483:7` with SHA256 `8586dafb50fc50a59ba6e09da36f23b9efb20b157971290c966a88fe3abefe2c`. The actual App step then stopped before boot with `NONAME_RAF_SITES: unbound variable`: the build workflow failed to emit its already-required RAF pin environment variables. This is an infrastructure fixture defect, not evidence of any original source replay. The follow-up only inserts the explicit generated RAF source mapping and asserts the variables before consumption; the previously real-green adapter and helper bytes are unchanged.
