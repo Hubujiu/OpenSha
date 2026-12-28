@@ -1,0 +1,31 @@
+name: Native activation unchanged old-rule state
+on:
+  push:
+    branches: [coord/noname-native-activation-old-compat]
+    paths: ['tools/noname-activation/old-compat.mjs','.github/workflows/noname-activation-old.yml']
+permissions:
+  contents: read
+jobs:
+  old:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: /tools/noname-activation/
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: b4d4f4d220772b09362a5d91a15752358bebba99
+          path: native-old
+          persist-credentials: false
+          sparse-checkout: |
+            /engine/
+            /standard/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+      - name: Actual old main portable rule full trace against already recorded new tree
+        run: node tools/noname-activation/old-compat.mjs native-old
