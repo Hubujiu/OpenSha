@@ -10,6 +10,8 @@ import {createHash} from "node:crypto";
 import {execFileSync} from "node:child_process";
 import * as env from "./host-fixture.mjs";
 const root=resolve(process.argv[2]??"");
+const ts=(await import(pathToFileURL(resolve(process.env.TS_COMPILER_PATH??"")).href)).default;
+assert.equal(ts.version,"5.9.3","pinned TypeScript compiler");
 const source="8bacf20aa4be118c50b573678a53b12bf7e34280";
 assert.equal(execFileSync("git",["-C",root,"rev-parse","HEAD"],{encoding:"utf8"}).trim(),source);
 const dir=resolve(root,"apps/core/noname");
@@ -55,7 +57,7 @@ registerHooks({
  load(url,context,next){
   if(urls.has(url)&&url.endsWith(".ts")){
    const text=readFileSync(fileURLToPath(url),"utf8");
-   return {format:"module",source:stripTypeScriptTypes(text,{mode:"transform"}),shortCircuit:true};
+   return {format:"module",source:ts.transpileModule(text,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022,verbatimModuleSyntax:false}}).outputText,shortCircuit:true};
   }
   return next(url,context);
  }
