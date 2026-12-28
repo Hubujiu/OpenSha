@@ -1,0 +1,43 @@
+name: Noname identity settlement source oracle
+on:
+  push:
+    branches: [coord/noname-identity-settlement-oracle]
+    paths:
+      - 'tools/noname-settlement-oracle/**'
+      - '.github/workflows/noname-identity-settlement.yml'
+  pull_request:
+    paths:
+      - 'tools/noname-settlement-oracle/**'
+      - '.github/workflows/noname-identity-settlement.yml'
+permissions:
+  contents: read
+jobs:
+  settlement-oracle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: /tools/noname-settlement-oracle/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+      - name: Fetch exact original source methods only
+        shell: bash
+        run: |
+          git init "$RUNNER_TEMP/settlement-source"
+          git -C "$RUNNER_TEMP/settlement-source" remote add origin https://github.com/libnoname/noname.git
+          git -C "$RUNNER_TEMP/settlement-source" sparse-checkout set --no-cone '/apps/core/mode/identity.js' '/apps/core/noname/get/index.js' '/apps/core/noname/library/element/player.js'
+          git -C "$RUNNER_TEMP/settlement-source" fetch --depth=1 --filter=blob:none origin 8bacf20aa4be118c50b573678a53b12bf7e34280
+          git -C "$RUNNER_TEMP/settlement-source" checkout --detach FETCH_HEAD
+      - name: Actual original settlement method, synthetic fresh boards
+        shell: bash
+        run: |
+          SETTLEMENT_RECEIPT="$RUNNER_TEMP/settlement-receipt.json" node tools/noname-settlement-oracle/verify-identity-perspective.mjs "$RUNNER_TEMP/settlement-source"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: settlement-method-receipt
+          path: ${{ runner.temp }}/settlement-receipt.json
+          if-no-files-found: error
