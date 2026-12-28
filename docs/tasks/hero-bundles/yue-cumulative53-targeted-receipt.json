@@ -1,0 +1,2804 @@
+{
+  "schema": "opensha-cumulative-targeted-receipt/1",
+  "candidate": "21e2fdea4113103659956a497bf85e0003de4d6e",
+  "tree": "4f16987e805b64f2f9b454218b3234360fed6ca8",
+  "baseline": "9e128dde8909271dd65cae3763f6bec0de022b0d",
+  "source": {
+    "producer": "f4bcc76eb622667459e68a1b9e9be4009a3a19b3",
+    "bindingSource": "753fe3c354c6d0c80a32240939279336ce7c69fa",
+    "version": "msgs-2224-classic",
+    "revision": 41444,
+    "skill": "sk-2227",
+    "skillRevision": 33209
+  },
+  "ci": {
+    "run": 52200628487,
+    "job": 161421348012,
+    "conclusion": "success",
+    "platform": "windows-2025",
+    "nshTypecheck": true,
+    "nshTargeted": 47,
+    "leanBuild": true,
+    "auditOutputLines": 346,
+    "generatedExact": true,
+    "fullStandard": false
+  },
+  "actual": {
+    "matches": [
+      {
+        "seed": 1,
+        "variant": 0,
+        "steps": 143,
+        "result": "主忠",
+        "offers": 5,
+        "cancels": 0,
+        "payments": 5,
+        "noGear": 0,
+        "held": 2,
+        "installed": 3,
+        "treasure": 0,
+        "treasureDetails": [],
+        "damage": 0,
+        "windowChecks": 5,
+        "restores": 10,
+        "events": [
+          {
+            "at": 27,
+            "seq": 57,
+            "source": 0,
+            "target": 1,
+            "branch": "equip",
+            "paid": 53,
+            "gear": 156,
+            "drawn": 1
+          },
+          {
+            "at": 42,
+            "seq": 83,
+            "source": 0,
+            "target": 2,
+            "branch": "equip",
+            "paid": 6,
+            "gear": 154,
+            "drawn": 1
+          },
+          {
+            "at": 53,
+            "seq": 110,
+            "source": 0,
+            "target": 3,
+            "branch": "equip",
+            "paid": 78,
+            "gear": 145,
+            "drawn": 1
+          },
+          {
+            "at": 112,
+            "seq": 244,
+            "source": 0,
+            "target": 2,
+            "branch": "equip",
+            "paid": 41,
+            "gear": 140,
+            "drawn": 1
+          },
+          {
+            "at": 123,
+            "seq": 267,
+            "source": 0,
+            "target": 4,
+            "branch": "equip",
+            "paid": 76,
+            "gear": 153,
+            "drawn": 1
+          }
+        ],
+        "hostNegatives": [
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 25
+          },
+          {
+            "name": "wrong-menu-payer",
+            "at": 26
+          },
+          {
+            "name": "wrong-menu-order",
+            "at": 26
+          },
+          {
+            "name": "in-range-wrong-basic",
+            "at": 26
+          },
+          {
+            "name": "wrong-draw-count",
+            "at": 27
+          },
+          {
+            "name": "wrong-draw-transfer-span",
+            "at": 27
+          },
+          {
+            "name": "wrong-source",
+            "at": 27
+          },
+          {
+            "name": "wrong-target",
+            "at": 27
+          },
+          {
+            "name": "wrong-cost",
+            "at": 27
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 27
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 27
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 27
+          },
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 40
+          },
+          {
+            "name": "wrong-menu-payer",
+            "at": 41
+          },
+          {
+            "name": "wrong-menu-order",
+            "at": 41
+          },
+          {
+            "name": "in-range-wrong-basic",
+            "at": 41
+          },
+          {
+            "name": "wrong-draw-count",
+            "at": 42
+          },
+          {
+            "name": "wrong-draw-transfer-span",
+            "at": 42
+          },
+          {
+            "name": "wrong-source",
+            "at": 42
+          },
+          {
+            "name": "wrong-target",
+            "at": 42
+          },
+          {
+            "name": "wrong-cost",
+            "at": 42
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 42
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 42
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 42
+          },
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 51
+          },
+          {
+            "name": "wrong-menu-payer",
+            "at": 52
+          },
+          {
+            "name": "wrong-menu-order",
+            "at": 52
+          },
+          {
+            "name": "in-range-wrong-basic",
+            "at": 52
+          },
+          {
+            "name": "wrong-draw-count",
+            "at": 53
+          },
+          {
+            "name": "wrong-draw-transfer-span",
+            "at": 53
+          },
+          {
+            "name": "wrong-source",
+            "at": 53
+          },
+          {
+            "name": "wrong-target",
+            "at": 53
+          },
+          {
+            "name": "wrong-cost",
+            "at": 53
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 53
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 53
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 53
+          },
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 110
+          },
+          {
+            "name": "wrong-menu-payer",
+            "at": 111
+          },
+          {
+            "name": "wrong-menu-order",
+            "at": 111
+          },
+          {
+            "name": "in-range-wrong-basic",
+            "at": 111
+          },
+          {
+            "name": "wrong-draw-count",
+            "at": 112
+          },
+          {
+            "name": "wrong-draw-transfer-span",
+            "at": 112
+          },
+          {
+            "name": "wrong-source",
+            "at": 112
+          },
+          {
+            "name": "wrong-target",
+            "at": 112
+          },
+          {
+            "name": "wrong-cost",
+            "at": 112
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 112
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 112
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 112
+          },
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 121
+          },
+          {
+            "name": "wrong-menu-payer",
+            "at": 122
+          },
+          {
+            "name": "wrong-menu-order",
+            "at": 122
+          },
+          {
+            "name": "in-range-wrong-basic",
+            "at": 122
+          },
+          {
+            "name": "wrong-draw-count",
+            "at": 123
+          },
+          {
+            "name": "wrong-draw-transfer-span",
+            "at": 123
+          },
+          {
+            "name": "wrong-source",
+            "at": 123
+          },
+          {
+            "name": "wrong-target",
+            "at": 123
+          },
+          {
+            "name": "wrong-cost",
+            "at": 123
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 123
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 123
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 123
+          }
+        ],
+        "save": "48d72037de203aec047a6fce0e2ed233e5f56be4f2a83ec04968c068eaa7bc6e",
+        "trace": "0ed616536191b4cce75658ad6145e6c6a5c96c185cfc0a9c2435f81f48c704c8"
+      },
+      {
+        "seed": 0,
+        "variant": 0,
+        "steps": 235,
+        "result": "反贼",
+        "offers": 8,
+        "cancels": 0,
+        "payments": 8,
+        "noGear": 4,
+        "held": 0,
+        "installed": 4,
+        "treasure": 0,
+        "treasureDetails": [],
+        "damage": 4,
+        "windowChecks": 8,
+        "restores": 12,
+        "events": [
+          {
+            "at": 8,
+            "seq": 22,
+            "source": 4,
+            "target": 0,
+            "branch": "damage",
+            "paid": 24,
+            "gear": 0,
+            "drawn": 0
+          },
+          {
+            "at": 28,
+            "seq": 50,
+            "source": 4,
+            "target": 1,
+            "branch": "equip",
+            "paid": 42,
+            "gear": 156,
+            "drawn": 1
+          },
+          {
+            "at": 42,
+            "seq": 70,
+            "source": 4,
+            "target": 2,
+            "branch": "equip",
+            "paid": 5,
+            "gear": 150,
+            "drawn": 1
+          },
+          {
+            "at": 146,
+            "seq": 288,
+            "source": 4,
+            "target": 0,
+            "branch": "equip",
+            "paid": 10,
+            "gear": 157,
+            "drawn": 1
+          },
+          {
+            "at": 158,
+            "seq": 308,
+            "source": 4,
+            "target": 1,
+            "branch": "equip",
+            "paid": 81,
+            "gear": 160,
+            "drawn": 1
+          },
+          {
+            "at": 177,
+            "seq": 356,
+            "source": 4,
+            "target": 0,
+            "branch": "damage",
+            "paid": 49,
+            "gear": 0,
+            "drawn": 0
+          },
+          {
+            "at": 195,
+            "seq": 383,
+            "source": 4,
+            "target": 1,
+            "branch": "damage",
+            "paid": 23,
+            "gear": 0,
+            "drawn": 0
+          },
+          {
+            "at": 212,
+            "seq": 430,
+            "source": 4,
+            "target": 0,
+            "branch": "damage",
+            "paid": 63,
+            "gear": 0,
+            "drawn": 0
+          }
+        ],
+        "hostNegatives": [
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 7
+          },
+          {
+            "name": "wrong-damage-index",
+            "at": 8
+          },
+          {
+            "name": "wrong-source",
+            "at": 8
+          },
+          {
+            "name": "wrong-target",
+            "at": 8
+          },
+          {
+            "name": "wrong-cost",
+            "at": 8
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 8
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 8
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 8
+          },
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 26
+          },
+          {
+            "name": "wrong-menu-payer",
+            "at": 27
+          },
+          {
+            "name": "wrong-menu-order",
+            "at": 27
+          },
+          {
+            "name": "in-range-wrong-basic",
+            "at": 27
+          },
+          {
+            "name": "wrong-draw-count",
+            "at": 28
+          },
+          {
+            "name": "wrong-draw-transfer-span",
+            "at": 28
+          },
+          {
+            "name": "wrong-source",
+            "at": 28
+          },
+          {
+            "name": "wrong-target",
+            "at": 28
+          },
+          {
+            "name": "wrong-cost",
+            "at": 28
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 28
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 28
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 28
+          },
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 40
+          },
+          {
+            "name": "wrong-menu-payer",
+            "at": 41
+          },
+          {
+            "name": "wrong-menu-order",
+            "at": 41
+          },
+          {
+            "name": "in-range-wrong-basic",
+            "at": 41
+          },
+          {
+            "name": "wrong-draw-count",
+            "at": 42
+          },
+          {
+            "name": "wrong-draw-transfer-span",
+            "at": 42
+          },
+          {
+            "name": "wrong-source",
+            "at": 42
+          },
+          {
+            "name": "wrong-target",
+            "at": 42
+          },
+          {
+            "name": "wrong-cost",
+            "at": 42
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 42
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 42
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 42
+          },
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 144
+          },
+          {
+            "name": "wrong-menu-payer",
+            "at": 145
+          },
+          {
+            "name": "wrong-menu-order",
+            "at": 145
+          },
+          {
+            "name": "in-range-wrong-basic",
+            "at": 145
+          },
+          {
+            "name": "wrong-draw-count",
+            "at": 146
+          },
+          {
+            "name": "wrong-draw-transfer-span",
+            "at": 146
+          },
+          {
+            "name": "wrong-source",
+            "at": 146
+          },
+          {
+            "name": "wrong-target",
+            "at": 146
+          },
+          {
+            "name": "wrong-cost",
+            "at": 146
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 146
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 146
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 146
+          },
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 156
+          },
+          {
+            "name": "wrong-menu-payer",
+            "at": 157
+          },
+          {
+            "name": "wrong-menu-order",
+            "at": 157
+          },
+          {
+            "name": "in-range-wrong-basic",
+            "at": 157
+          },
+          {
+            "name": "wrong-draw-count",
+            "at": 158
+          },
+          {
+            "name": "wrong-draw-transfer-span",
+            "at": 158
+          },
+          {
+            "name": "wrong-source",
+            "at": 158
+          },
+          {
+            "name": "wrong-target",
+            "at": 158
+          },
+          {
+            "name": "wrong-cost",
+            "at": 158
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 158
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 158
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 158
+          },
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 176
+          },
+          {
+            "name": "wrong-damage-index",
+            "at": 177
+          },
+          {
+            "name": "wrong-source",
+            "at": 177
+          },
+          {
+            "name": "wrong-target",
+            "at": 177
+          },
+          {
+            "name": "wrong-cost",
+            "at": 177
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 177
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 177
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 177
+          },
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 194
+          },
+          {
+            "name": "wrong-damage-index",
+            "at": 195
+          },
+          {
+            "name": "wrong-source",
+            "at": 195
+          },
+          {
+            "name": "wrong-target",
+            "at": 195
+          },
+          {
+            "name": "wrong-cost",
+            "at": 195
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 195
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 195
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 195
+          },
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 211
+          },
+          {
+            "name": "wrong-damage-index",
+            "at": 212
+          },
+          {
+            "name": "wrong-source",
+            "at": 212
+          },
+          {
+            "name": "wrong-target",
+            "at": 212
+          },
+          {
+            "name": "wrong-cost",
+            "at": 212
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 212
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 212
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 212
+          }
+        ],
+        "save": "192e53b0e2ed469d3e141f3194d55efd1920862f779505a5d5d02afe227629de",
+        "trace": "e6f364ce996274d172768e28453ec7500344efbdd0bdc27b37ea8c713bf29f03"
+      },
+      {
+        "seed": 1,
+        "variant": 91,
+        "steps": 115,
+        "result": "主忠",
+        "offers": 4,
+        "cancels": 0,
+        "payments": 4,
+        "noGear": 1,
+        "held": 0,
+        "installed": 0,
+        "treasure": 0,
+        "treasureDetails": [],
+        "damage": 4,
+        "windowChecks": 4,
+        "restores": 7,
+        "events": [
+          {
+            "at": 27,
+            "seq": 56,
+            "source": 0,
+            "target": 1,
+            "branch": "damage",
+            "paid": 53,
+            "gear": 0,
+            "drawn": 0
+          },
+          {
+            "at": 32,
+            "seq": 72,
+            "source": 0,
+            "target": 2,
+            "branch": "damage",
+            "paid": 46,
+            "gear": 0,
+            "drawn": 0
+          },
+          {
+            "at": 38,
+            "seq": 88,
+            "source": 0,
+            "target": 3,
+            "branch": "damage",
+            "paid": 19,
+            "gear": 0,
+            "drawn": 0
+          },
+          {
+            "at": 79,
+            "seq": 197,
+            "source": 0,
+            "target": 1,
+            "branch": "damage",
+            "paid": 63,
+            "gear": 0,
+            "drawn": 0
+          }
+        ],
+        "hostNegatives": [
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 25
+          },
+          {
+            "name": "wrong-menu-payer",
+            "at": 26
+          },
+          {
+            "name": "wrong-menu-order",
+            "at": 26
+          },
+          {
+            "name": "in-range-wrong-basic",
+            "at": 26
+          },
+          {
+            "name": "wrong-damage-index",
+            "at": 27
+          },
+          {
+            "name": "wrong-source",
+            "at": 27
+          },
+          {
+            "name": "wrong-target",
+            "at": 27
+          },
+          {
+            "name": "wrong-cost",
+            "at": 27
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 27
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 27
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 27
+          },
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 31
+          },
+          {
+            "name": "wrong-damage-index",
+            "at": 32
+          },
+          {
+            "name": "wrong-source",
+            "at": 32
+          },
+          {
+            "name": "wrong-target",
+            "at": 32
+          },
+          {
+            "name": "wrong-cost",
+            "at": 32
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 32
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 32
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 32
+          },
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 36
+          },
+          {
+            "name": "wrong-menu-payer",
+            "at": 37
+          },
+          {
+            "name": "wrong-menu-order",
+            "at": 37
+          },
+          {
+            "name": "in-range-wrong-basic",
+            "at": 37
+          },
+          {
+            "name": "wrong-damage-index",
+            "at": 38
+          },
+          {
+            "name": "wrong-source",
+            "at": 38
+          },
+          {
+            "name": "wrong-target",
+            "at": 38
+          },
+          {
+            "name": "wrong-cost",
+            "at": 38
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 38
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 38
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 38
+          },
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 77
+          },
+          {
+            "name": "wrong-menu-payer",
+            "at": 78
+          },
+          {
+            "name": "wrong-menu-order",
+            "at": 78
+          },
+          {
+            "name": "in-range-wrong-basic",
+            "at": 78
+          },
+          {
+            "name": "wrong-damage-index",
+            "at": 79
+          },
+          {
+            "name": "wrong-source",
+            "at": 79
+          },
+          {
+            "name": "wrong-target",
+            "at": 79
+          },
+          {
+            "name": "wrong-cost",
+            "at": 79
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 79
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 79
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 79
+          }
+        ],
+        "save": "4cd202a4d597759d1c97cc0259da36a046769b60f17beb52846c323d0437ee7f",
+        "trace": "a5e5417a4782a95522405747fee5dac4eaa2366adf1aa3c6bb38b3e7446ea27a"
+      },
+      {
+        "seed": 1,
+        "variant": 92,
+        "steps": 178,
+        "result": "主忠",
+        "offers": 10,
+        "cancels": 0,
+        "payments": 10,
+        "noGear": 9,
+        "held": 1,
+        "installed": 0,
+        "treasure": 0,
+        "treasureDetails": [],
+        "damage": 9,
+        "windowChecks": 10,
+        "restores": 11,
+        "events": [
+          {
+            "at": 25,
+            "seq": 52,
+            "source": 0,
+            "target": 1,
+            "branch": "damage",
+            "paid": 53,
+            "gear": 0,
+            "drawn": 0
+          },
+          {
+            "at": 30,
+            "seq": 66,
+            "source": 0,
+            "target": 2,
+            "branch": "damage",
+            "paid": 46,
+            "gear": 0,
+            "drawn": 0
+          },
+          {
+            "at": 52,
+            "seq": 123,
+            "source": 0,
+            "target": 1,
+            "branch": "damage",
+            "paid": 78,
+            "gear": 0,
+            "drawn": 0
+          },
+          {
+            "at": 71,
+            "seq": 182,
+            "source": 0,
+            "target": 1,
+            "branch": "damage",
+            "paid": 83,
+            "gear": 0,
+            "drawn": 0
+          },
+          {
+            "at": 79,
+            "seq": 198,
+            "source": 0,
+            "target": 2,
+            "branch": "damage",
+            "paid": 70,
+            "gear": 0,
+            "drawn": 0
+          },
+          {
+            "at": 104,
+            "seq": 256,
+            "source": 0,
+            "target": 3,
+            "branch": "damage",
+            "paid": 62,
+            "gear": 0,
+            "drawn": 0
+          },
+          {
+            "at": 121,
+            "seq": 293,
+            "source": 0,
+            "target": 3,
+            "branch": "equip",
+            "paid": 57,
+            "gear": 153,
+            "drawn": 1
+          },
+          {
+            "at": 126,
+            "seq": 306,
+            "source": 0,
+            "target": 4,
+            "branch": "damage",
+            "paid": 18,
+            "gear": 0,
+            "drawn": 0
+          },
+          {
+            "at": 132,
+            "seq": 328,
+            "source": 0,
+            "target": 3,
+            "branch": "damage",
+            "paid": 49,
+            "gear": 0,
+            "drawn": 0
+          },
+          {
+            "at": 177,
+            "seq": 441,
+            "source": 0,
+            "target": 3,
+            "branch": "damage",
+            "paid": 54,
+            "gear": 0,
+            "drawn": 0
+          }
+        ],
+        "hostNegatives": [
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 24
+          },
+          {
+            "name": "wrong-damage-index",
+            "at": 25
+          },
+          {
+            "name": "wrong-source",
+            "at": 25
+          },
+          {
+            "name": "wrong-target",
+            "at": 25
+          },
+          {
+            "name": "wrong-cost",
+            "at": 25
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 25
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 25
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 25
+          },
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 29
+          },
+          {
+            "name": "wrong-damage-index",
+            "at": 30
+          },
+          {
+            "name": "wrong-source",
+            "at": 30
+          },
+          {
+            "name": "wrong-target",
+            "at": 30
+          },
+          {
+            "name": "wrong-cost",
+            "at": 30
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 30
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 30
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 30
+          },
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 51
+          },
+          {
+            "name": "wrong-damage-index",
+            "at": 52
+          },
+          {
+            "name": "wrong-source",
+            "at": 52
+          },
+          {
+            "name": "wrong-target",
+            "at": 52
+          },
+          {
+            "name": "wrong-cost",
+            "at": 52
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 52
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 52
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 52
+          },
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 70
+          },
+          {
+            "name": "wrong-damage-index",
+            "at": 71
+          },
+          {
+            "name": "wrong-source",
+            "at": 71
+          },
+          {
+            "name": "wrong-target",
+            "at": 71
+          },
+          {
+            "name": "wrong-cost",
+            "at": 71
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 71
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 71
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 71
+          },
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 78
+          },
+          {
+            "name": "wrong-damage-index",
+            "at": 79
+          },
+          {
+            "name": "wrong-source",
+            "at": 79
+          },
+          {
+            "name": "wrong-target",
+            "at": 79
+          },
+          {
+            "name": "wrong-cost",
+            "at": 79
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 79
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 79
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 79
+          },
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 103
+          },
+          {
+            "name": "wrong-damage-index",
+            "at": 104
+          },
+          {
+            "name": "wrong-source",
+            "at": 104
+          },
+          {
+            "name": "wrong-target",
+            "at": 104
+          },
+          {
+            "name": "wrong-cost",
+            "at": 104
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 104
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 104
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 104
+          },
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 119
+          },
+          {
+            "name": "wrong-menu-payer",
+            "at": 120
+          },
+          {
+            "name": "wrong-menu-order",
+            "at": 120
+          },
+          {
+            "name": "in-range-wrong-basic",
+            "at": 120
+          },
+          {
+            "name": "wrong-draw-count",
+            "at": 121
+          },
+          {
+            "name": "wrong-draw-transfer-span",
+            "at": 121
+          },
+          {
+            "name": "wrong-source",
+            "at": 121
+          },
+          {
+            "name": "wrong-target",
+            "at": 121
+          },
+          {
+            "name": "wrong-cost",
+            "at": 121
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 121
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 121
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 121
+          },
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 125
+          },
+          {
+            "name": "wrong-damage-index",
+            "at": 126
+          },
+          {
+            "name": "wrong-source",
+            "at": 126
+          },
+          {
+            "name": "wrong-target",
+            "at": 126
+          },
+          {
+            "name": "wrong-cost",
+            "at": 126
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 126
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 126
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 126
+          },
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 131
+          },
+          {
+            "name": "wrong-damage-index",
+            "at": 132
+          },
+          {
+            "name": "wrong-source",
+            "at": 132
+          },
+          {
+            "name": "wrong-target",
+            "at": 132
+          },
+          {
+            "name": "wrong-cost",
+            "at": 132
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 132
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 132
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 132
+          },
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 176
+          },
+          {
+            "name": "wrong-damage-index",
+            "at": 177
+          },
+          {
+            "name": "wrong-source",
+            "at": 177
+          },
+          {
+            "name": "wrong-target",
+            "at": 177
+          },
+          {
+            "name": "wrong-cost",
+            "at": 177
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 177
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 177
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 177
+          }
+        ],
+        "save": "ea7a2ec20857bfbbd5264433cb45cd88477180a737f6fc975327a808c72a2103",
+        "trace": "7fb6b05fc1eed0ed7ac4545f6a1a60580b58b31351f7d006357b1b6f60cfa278"
+      },
+      {
+        "seed": 1,
+        "variant": 93,
+        "steps": 110,
+        "result": "主忠",
+        "offers": 6,
+        "cancels": 1,
+        "payments": 5,
+        "noGear": 1,
+        "held": 1,
+        "installed": 3,
+        "treasure": 0,
+        "treasureDetails": [],
+        "damage": 1,
+        "windowChecks": 6,
+        "restores": 10,
+        "events": [
+          {
+            "at": 31,
+            "seq": 69,
+            "source": 0,
+            "target": 2,
+            "branch": "damage",
+            "paid": 53,
+            "gear": 0,
+            "drawn": 0
+          },
+          {
+            "at": 37,
+            "seq": 86,
+            "source": 0,
+            "target": 3,
+            "branch": "equip",
+            "paid": 46,
+            "gear": 147,
+            "drawn": 1
+          },
+          {
+            "at": 47,
+            "seq": 108,
+            "source": 0,
+            "target": 4,
+            "branch": "equip",
+            "paid": 19,
+            "gear": 149,
+            "drawn": 1
+          },
+          {
+            "at": 59,
+            "seq": 140,
+            "source": 0,
+            "target": 1,
+            "branch": "equip",
+            "paid": 79,
+            "gear": 158,
+            "drawn": 1
+          },
+          {
+            "at": 85,
+            "seq": 204,
+            "source": 0,
+            "target": 1,
+            "branch": "equip",
+            "paid": 58,
+            "gear": 156,
+            "drawn": 1
+          }
+        ],
+        "hostNegatives": [
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 25
+          },
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 30
+          },
+          {
+            "name": "wrong-damage-index",
+            "at": 31
+          },
+          {
+            "name": "wrong-source",
+            "at": 31
+          },
+          {
+            "name": "wrong-target",
+            "at": 31
+          },
+          {
+            "name": "wrong-cost",
+            "at": 31
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 31
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 31
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 31
+          },
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 35
+          },
+          {
+            "name": "wrong-menu-payer",
+            "at": 36
+          },
+          {
+            "name": "wrong-menu-order",
+            "at": 36
+          },
+          {
+            "name": "in-range-wrong-basic",
+            "at": 36
+          },
+          {
+            "name": "wrong-draw-count",
+            "at": 37
+          },
+          {
+            "name": "wrong-draw-transfer-span",
+            "at": 37
+          },
+          {
+            "name": "wrong-source",
+            "at": 37
+          },
+          {
+            "name": "wrong-target",
+            "at": 37
+          },
+          {
+            "name": "wrong-cost",
+            "at": 37
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 37
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 37
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 37
+          },
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 45
+          },
+          {
+            "name": "wrong-menu-payer",
+            "at": 46
+          },
+          {
+            "name": "wrong-menu-order",
+            "at": 46
+          },
+          {
+            "name": "in-range-wrong-basic",
+            "at": 46
+          },
+          {
+            "name": "wrong-draw-count",
+            "at": 47
+          },
+          {
+            "name": "wrong-draw-transfer-span",
+            "at": 47
+          },
+          {
+            "name": "wrong-source",
+            "at": 47
+          },
+          {
+            "name": "wrong-target",
+            "at": 47
+          },
+          {
+            "name": "wrong-cost",
+            "at": 47
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 47
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 47
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 47
+          },
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 57
+          },
+          {
+            "name": "wrong-menu-payer",
+            "at": 58
+          },
+          {
+            "name": "wrong-menu-order",
+            "at": 58
+          },
+          {
+            "name": "in-range-wrong-basic",
+            "at": 58
+          },
+          {
+            "name": "wrong-draw-count",
+            "at": 59
+          },
+          {
+            "name": "wrong-draw-transfer-span",
+            "at": 59
+          },
+          {
+            "name": "wrong-source",
+            "at": 59
+          },
+          {
+            "name": "wrong-target",
+            "at": 59
+          },
+          {
+            "name": "wrong-cost",
+            "at": 59
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 59
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 59
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 59
+          },
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 83
+          },
+          {
+            "name": "wrong-menu-payer",
+            "at": 84
+          },
+          {
+            "name": "wrong-menu-order",
+            "at": 84
+          },
+          {
+            "name": "in-range-wrong-basic",
+            "at": 84
+          },
+          {
+            "name": "wrong-draw-count",
+            "at": 85
+          },
+          {
+            "name": "wrong-draw-transfer-span",
+            "at": 85
+          },
+          {
+            "name": "wrong-source",
+            "at": 85
+          },
+          {
+            "name": "wrong-target",
+            "at": 85
+          },
+          {
+            "name": "wrong-cost",
+            "at": 85
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 85
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 85
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 85
+          }
+        ],
+        "save": "9f0bde7557b2c89c4d38dcd160b25e275cf733e04a85129add6a68b3d34dce67",
+        "trace": "c6f9115450b8969268c777f6452bc16fc0ca2b1ad4536741088ca56addad3b7a"
+      },
+      {
+        "seed": 17,
+        "variant": 95,
+        "steps": 177,
+        "result": "主忠",
+        "offers": 7,
+        "cancels": 0,
+        "payments": 7,
+        "noGear": 2,
+        "held": 0,
+        "installed": 5,
+        "treasure": 1,
+        "treasureDetails": [
+          {
+            "at": 111,
+            "source": 4,
+            "target": 1,
+            "card": 161,
+            "stored": [
+              129
+            ],
+            "prefix": [
+              {
+                "id": 129,
+                "src": 10,
+                "dst": 1,
+                "bottom": false
+              },
+              {
+                "id": 161,
+                "src": 8,
+                "dst": 1,
+                "bottom": false
+              }
+            ]
+          }
+        ],
+        "damage": 2,
+        "windowChecks": 7,
+        "restores": 12,
+        "events": [
+          {
+            "at": 15,
+            "seq": 30,
+            "source": 4,
+            "target": 1,
+            "branch": "equip",
+            "paid": 31,
+            "gear": 158,
+            "drawn": 1
+          },
+          {
+            "at": 21,
+            "seq": 46,
+            "source": 4,
+            "target": 2,
+            "branch": "damage",
+            "paid": 16,
+            "gear": 0,
+            "drawn": 0
+          },
+          {
+            "at": 29,
+            "seq": 64,
+            "source": 4,
+            "target": 3,
+            "branch": "equip",
+            "paid": 41,
+            "gear": 150,
+            "drawn": 1
+          },
+          {
+            "at": 49,
+            "seq": 106,
+            "source": 4,
+            "target": 0,
+            "branch": "equip",
+            "paid": 59,
+            "gear": 147,
+            "drawn": 1
+          },
+          {
+            "at": 53,
+            "seq": 120,
+            "source": 4,
+            "target": 1,
+            "branch": "equip",
+            "paid": 45,
+            "gear": 160,
+            "drawn": 1
+          },
+          {
+            "at": 57,
+            "seq": 133,
+            "source": 4,
+            "target": 3,
+            "branch": "damage",
+            "paid": 30,
+            "gear": 0,
+            "drawn": 0
+          },
+          {
+            "at": 111,
+            "seq": 235,
+            "source": 4,
+            "target": 1,
+            "branch": "equip",
+            "paid": 64,
+            "gear": 162,
+            "drawn": 1
+          }
+        ],
+        "hostNegatives": [
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 13
+          },
+          {
+            "name": "wrong-menu-payer",
+            "at": 14
+          },
+          {
+            "name": "wrong-menu-order",
+            "at": 14
+          },
+          {
+            "name": "in-range-wrong-basic",
+            "at": 14
+          },
+          {
+            "name": "wrong-draw-count",
+            "at": 15
+          },
+          {
+            "name": "wrong-draw-transfer-span",
+            "at": 15
+          },
+          {
+            "name": "wrong-source",
+            "at": 15
+          },
+          {
+            "name": "wrong-target",
+            "at": 15
+          },
+          {
+            "name": "wrong-cost",
+            "at": 15
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 15
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 15
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 15
+          },
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 20
+          },
+          {
+            "name": "wrong-damage-index",
+            "at": 21
+          },
+          {
+            "name": "wrong-source",
+            "at": 21
+          },
+          {
+            "name": "wrong-target",
+            "at": 21
+          },
+          {
+            "name": "wrong-cost",
+            "at": 21
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 21
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 21
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 21
+          },
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 27
+          },
+          {
+            "name": "wrong-menu-payer",
+            "at": 28
+          },
+          {
+            "name": "wrong-menu-order",
+            "at": 28
+          },
+          {
+            "name": "in-range-wrong-basic",
+            "at": 28
+          },
+          {
+            "name": "wrong-draw-count",
+            "at": 29
+          },
+          {
+            "name": "wrong-draw-transfer-span",
+            "at": 29
+          },
+          {
+            "name": "wrong-source",
+            "at": 29
+          },
+          {
+            "name": "wrong-target",
+            "at": 29
+          },
+          {
+            "name": "wrong-cost",
+            "at": 29
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 29
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 29
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 29
+          },
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 47
+          },
+          {
+            "name": "wrong-menu-payer",
+            "at": 48
+          },
+          {
+            "name": "wrong-menu-order",
+            "at": 48
+          },
+          {
+            "name": "in-range-wrong-basic",
+            "at": 48
+          },
+          {
+            "name": "wrong-draw-count",
+            "at": 49
+          },
+          {
+            "name": "wrong-draw-transfer-span",
+            "at": 49
+          },
+          {
+            "name": "wrong-source",
+            "at": 49
+          },
+          {
+            "name": "wrong-target",
+            "at": 49
+          },
+          {
+            "name": "wrong-cost",
+            "at": 49
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 49
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 49
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 49
+          },
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 51
+          },
+          {
+            "name": "wrong-menu-payer",
+            "at": 52
+          },
+          {
+            "name": "wrong-menu-order",
+            "at": 52
+          },
+          {
+            "name": "in-range-wrong-basic",
+            "at": 52
+          },
+          {
+            "name": "wrong-draw-count",
+            "at": 53
+          },
+          {
+            "name": "wrong-draw-transfer-span",
+            "at": 53
+          },
+          {
+            "name": "wrong-source",
+            "at": 53
+          },
+          {
+            "name": "wrong-target",
+            "at": 53
+          },
+          {
+            "name": "wrong-cost",
+            "at": 53
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 53
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 53
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 53
+          },
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 56
+          },
+          {
+            "name": "wrong-damage-index",
+            "at": 57
+          },
+          {
+            "name": "wrong-source",
+            "at": 57
+          },
+          {
+            "name": "wrong-target",
+            "at": 57
+          },
+          {
+            "name": "wrong-cost",
+            "at": 57
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 57
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 57
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 57
+          },
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 109
+          },
+          {
+            "name": "wrong-menu-payer",
+            "at": 110
+          },
+          {
+            "name": "wrong-menu-order",
+            "at": 110
+          },
+          {
+            "name": "in-range-wrong-basic",
+            "at": 110
+          },
+          {
+            "name": "wrong-treasure-order",
+            "at": 111
+          },
+          {
+            "name": "wrong-draw-count",
+            "at": 111
+          },
+          {
+            "name": "wrong-draw-transfer-span",
+            "at": 111
+          },
+          {
+            "name": "wrong-source",
+            "at": 111
+          },
+          {
+            "name": "wrong-target",
+            "at": 111
+          },
+          {
+            "name": "wrong-cost",
+            "at": 111
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 111
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 111
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 111
+          }
+        ],
+        "save": "2b156771d2478158cfeb4eef5fcc7725bbcc064b73332bcae5f7953699be28fd",
+        "trace": "64484d993f0be77f3120ec80f681d2726cfef0dc37e797d7392cab93ba605e44"
+      },
+      {
+        "seed": 40,
+        "variant": 95,
+        "steps": 132,
+        "result": "主忠",
+        "offers": 5,
+        "cancels": 0,
+        "payments": 5,
+        "noGear": 1,
+        "held": 0,
+        "installed": 4,
+        "treasure": 1,
+        "treasureDetails": [
+          {
+            "at": 89,
+            "source": 3,
+            "target": 1,
+            "card": 161,
+            "stored": [
+              66
+            ],
+            "prefix": [
+              {
+                "id": 66,
+                "src": 10,
+                "dst": 1,
+                "bottom": false
+              },
+              {
+                "id": 161,
+                "src": 8,
+                "dst": 1,
+                "bottom": false
+              }
+            ]
+          }
+        ],
+        "damage": 1,
+        "windowChecks": 5,
+        "restores": 9,
+        "events": [
+          {
+            "at": 16,
+            "seq": 34,
+            "source": 3,
+            "target": 2,
+            "branch": "equip",
+            "paid": 83,
+            "gear": 144,
+            "drawn": 1
+          },
+          {
+            "at": 74,
+            "seq": 148,
+            "source": 3,
+            "target": 4,
+            "branch": "equip",
+            "paid": 49,
+            "gear": 157,
+            "drawn": 1
+          },
+          {
+            "at": 79,
+            "seq": 164,
+            "source": 3,
+            "target": 0,
+            "branch": "equip",
+            "paid": 4,
+            "gear": 146,
+            "drawn": 1
+          },
+          {
+            "at": 89,
+            "seq": 180,
+            "source": 3,
+            "target": 1,
+            "branch": "equip",
+            "paid": 62,
+            "gear": 162,
+            "drawn": 1
+          },
+          {
+            "at": 93,
+            "seq": 196,
+            "source": 3,
+            "target": 2,
+            "branch": "damage",
+            "paid": 63,
+            "gear": 0,
+            "drawn": 0
+          }
+        ],
+        "hostNegatives": [
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 14
+          },
+          {
+            "name": "wrong-menu-payer",
+            "at": 15
+          },
+          {
+            "name": "wrong-menu-order",
+            "at": 15
+          },
+          {
+            "name": "in-range-wrong-basic",
+            "at": 15
+          },
+          {
+            "name": "wrong-draw-count",
+            "at": 16
+          },
+          {
+            "name": "wrong-draw-transfer-span",
+            "at": 16
+          },
+          {
+            "name": "wrong-source",
+            "at": 16
+          },
+          {
+            "name": "wrong-target",
+            "at": 16
+          },
+          {
+            "name": "wrong-cost",
+            "at": 16
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 16
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 16
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 16
+          },
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 72
+          },
+          {
+            "name": "wrong-menu-payer",
+            "at": 73
+          },
+          {
+            "name": "wrong-menu-order",
+            "at": 73
+          },
+          {
+            "name": "in-range-wrong-basic",
+            "at": 73
+          },
+          {
+            "name": "wrong-draw-count",
+            "at": 74
+          },
+          {
+            "name": "wrong-draw-transfer-span",
+            "at": 74
+          },
+          {
+            "name": "wrong-source",
+            "at": 74
+          },
+          {
+            "name": "wrong-target",
+            "at": 74
+          },
+          {
+            "name": "wrong-cost",
+            "at": 74
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 74
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 74
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 74
+          },
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 77
+          },
+          {
+            "name": "wrong-menu-payer",
+            "at": 78
+          },
+          {
+            "name": "wrong-menu-order",
+            "at": 78
+          },
+          {
+            "name": "in-range-wrong-basic",
+            "at": 78
+          },
+          {
+            "name": "wrong-draw-count",
+            "at": 79
+          },
+          {
+            "name": "wrong-draw-transfer-span",
+            "at": 79
+          },
+          {
+            "name": "wrong-source",
+            "at": 79
+          },
+          {
+            "name": "wrong-target",
+            "at": 79
+          },
+          {
+            "name": "wrong-cost",
+            "at": 79
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 79
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 79
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 79
+          },
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 87
+          },
+          {
+            "name": "wrong-menu-payer",
+            "at": 88
+          },
+          {
+            "name": "wrong-menu-order",
+            "at": 88
+          },
+          {
+            "name": "in-range-wrong-basic",
+            "at": 88
+          },
+          {
+            "name": "wrong-treasure-order",
+            "at": 89
+          },
+          {
+            "name": "wrong-draw-count",
+            "at": 89
+          },
+          {
+            "name": "wrong-draw-transfer-span",
+            "at": 89
+          },
+          {
+            "name": "wrong-source",
+            "at": 89
+          },
+          {
+            "name": "wrong-target",
+            "at": 89
+          },
+          {
+            "name": "wrong-cost",
+            "at": 89
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 89
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 89
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 89
+          },
+          {
+            "name": "omitted-retained-end-offer",
+            "at": 92
+          },
+          {
+            "name": "wrong-damage-index",
+            "at": 93
+          },
+          {
+            "name": "wrong-source",
+            "at": 93
+          },
+          {
+            "name": "wrong-target",
+            "at": 93
+          },
+          {
+            "name": "wrong-cost",
+            "at": 93
+          },
+          {
+            "name": "wrong-outcome",
+            "at": 93
+          },
+          {
+            "name": "omitted-outcome",
+            "at": 93
+          },
+          {
+            "name": "in-range-wrong-outcome",
+            "at": 93
+          }
+        ],
+        "save": "6f1a6def3323fb312d3b9747623de09e00f6a515b2528c7aa6f2b06d70d94b99",
+        "trace": "258ee12d35eb156d1fc9be1f3f0186d4f402c6d9d9d88093f07c19f1701f7bed"
+      }
+    ],
+    "lean": [
+      {
+        "name": "1-0",
+        "steps": 143,
+        "classes": [
+          "omitted-retained-end-offer",
+          "wrong-menu-payer",
+          "wrong-menu-order",
+          "in-range-wrong-basic",
+          "wrong-draw-count",
+          "wrong-draw-transfer-span",
+          "wrong-source",
+          "wrong-target",
+          "wrong-cost",
+          "wrong-outcome",
+          "omitted-outcome",
+          "in-range-wrong-outcome",
+          "out-of-range"
+        ]
+      },
+      {
+        "name": "0-0",
+        "steps": 235,
+        "classes": [
+          "omitted-retained-end-offer",
+          "wrong-damage-index",
+          "wrong-source",
+          "wrong-target",
+          "wrong-cost",
+          "wrong-outcome",
+          "omitted-outcome",
+          "in-range-wrong-outcome",
+          "wrong-menu-payer",
+          "wrong-menu-order",
+          "in-range-wrong-basic",
+          "wrong-draw-count",
+          "wrong-draw-transfer-span",
+          "out-of-range"
+        ]
+      },
+      {
+        "name": "1-91",
+        "steps": 115,
+        "classes": [
+          "omitted-retained-end-offer",
+          "wrong-menu-payer",
+          "wrong-menu-order",
+          "in-range-wrong-basic",
+          "wrong-damage-index",
+          "wrong-source",
+          "wrong-target",
+          "wrong-cost",
+          "wrong-outcome",
+          "omitted-outcome",
+          "in-range-wrong-outcome",
+          "out-of-range"
+        ]
+      },
+      {
+        "name": "1-92",
+        "steps": 178,
+        "classes": [
+          "omitted-retained-end-offer",
+          "wrong-damage-index",
+          "wrong-source",
+          "wrong-target",
+          "wrong-cost",
+          "wrong-outcome",
+          "omitted-outcome",
+          "in-range-wrong-outcome",
+          "wrong-menu-payer",
+          "wrong-menu-order",
+          "in-range-wrong-basic",
+          "wrong-draw-count",
+          "wrong-draw-transfer-span",
+          "out-of-range"
+        ]
+      },
+      {
+        "name": "1-93",
+        "steps": 110,
+        "classes": [
+          "omitted-retained-end-offer",
+          "wrong-damage-index",
+          "wrong-source",
+          "wrong-target",
+          "wrong-cost",
+          "wrong-outcome",
+          "omitted-outcome",
+          "in-range-wrong-outcome",
+          "wrong-menu-payer",
+          "wrong-menu-order",
+          "in-range-wrong-basic",
+          "wrong-draw-count",
+          "wrong-draw-transfer-span",
+          "out-of-range"
+        ]
+      },
+      {
+        "name": "17-95",
+        "steps": 177,
+        "classes": [
+          "omitted-retained-end-offer",
+          "wrong-menu-payer",
+          "wrong-menu-order",
+          "in-range-wrong-basic",
+          "wrong-draw-count",
+          "wrong-draw-transfer-span",
+          "wrong-source",
+          "wrong-target",
+          "wrong-cost",
+          "wrong-outcome",
+          "omitted-outcome",
+          "in-range-wrong-outcome",
+          "wrong-damage-index",
+          "wrong-treasure-order",
+          "out-of-range"
+        ]
+      },
+      {
+        "name": "40-95",
+        "steps": 132,
+        "classes": [
+          "omitted-retained-end-offer",
+          "wrong-menu-payer",
+          "wrong-menu-order",
+          "in-range-wrong-basic",
+          "wrong-draw-count",
+          "wrong-draw-transfer-span",
+          "wrong-source",
+          "wrong-target",
+          "wrong-cost",
+          "wrong-outcome",
+          "omitted-outcome",
+          "in-range-wrong-outcome",
+          "wrong-treasure-order",
+          "wrong-damage-index",
+          "out-of-range"
+        ]
+      }
+    ],
+    "steps": 1090,
+    "publicSkillCues": 44,
+    "hostNegatives": 456,
+    "leanFullReplayNegatives": 97,
+    "midRestore": 71,
+    "firstHostReportsRepeat": true
+  },
+  "legacy52": {
+    "newSha": "6183d876a6502cda45f03404f86879d6ab0bbcff7d5def7924ab0aaf0d9cb22a",
+    "oldSha": "3f30419256e9294a1d014e75ce0064760e2d338ff722cff64574aacfc1f82320",
+    "directOld": "3f30419256e9294a1d014e75ce0064760e2d338ff722cff64574aacfc1f82320",
+    "save": "23080a64d0d15eaec968027ce28e2aa59f82b3cd4417ccd2d8efc86f8154b815",
+    "steps": 271,
+    "positives": 3,
+    "negatives": 9,
+    "scope": "only all three empty Yue fields on whole transcripts where exact Yue cannot be present; earlier required guards retained"
+  },
+  "previous": {
+    "QIAN_REAL": [
+      {
+        "seed": 6,
+        "policy": "win",
+        "steps": 239,
+        "save": "2a1a7778c46de3f4d51924e8cedc7430d6baee86caa3bc95b62b5b9dbca69fd8",
+        "trace": "abf5d0be0a2acd82f3a18fe609988c14ff92f026c9625d6e4893cb9ce017fff2",
+        "oldSaveMatches": true
+      },
+      {
+        "seed": 0,
+        "policy": "lose",
+        "steps": 230,
+        "save": "fc745bf9f08154ac58b343583d401db5dcf6bbde8bec144170351ebb5c8ca579",
+        "trace": "9f383176321cd246a3377a57a1438e04888cdfbf7bc008949760c7292873dd08",
+        "oldSaveMatches": true
+      },
+      {
+        "seed": 0,
+        "policy": "tie",
+        "steps": 231,
+        "save": "a36839fa013598cef1a0b7a5aa8e09492e70d9e6a2fb8d150cdd12d6e87507ff",
+        "trace": "ec7981c9448c45f1d5450161fc73b208a174574cece5d614ac8ecbe3fbb94c3e",
+        "oldSaveMatches": true
+      },
+      {
+        "seed": 1,
+        "policy": "win",
+        "steps": 162,
+        "save": "47b6ee3b50891fd5a9f2f4576a79270be23d7c0b21949618d04a0d7378ff93b0",
+        "trace": "8ac1b8813e80f083dc41f4f646fc7003b95eb1b309a281268ff4a7b6b3a2c964",
+        "oldSaveMatches": true
+      },
+      {
+        "seed": 0,
+        "policy": "lose",
+        "steps": 365,
+        "save": "8b414706151a76142a4f881b7ded7d341a720dda57abab3347e451feb27c7dc4",
+        "trace": "e44b2da2f9d7c9398847aad07e99a1388c90c616ded2994c354312fe3b566ee1",
+        "oldSaveMatches": true
+      },
+      {
+        "seed": 0,
+        "policy": "win",
+        "steps": 304,
+        "save": "0c0cc22041e61426dda870929c5143d6bfb29fc05c99d5e1b36511be056acf55",
+        "trace": "148f0f0849b45adb8f52489c69a955bb7b1d6116a14c63cb64de9a61f6aae7eb",
+        "oldSaveMatches": true
+      },
+      {
+        "seed": 100,
+        "policy": "lose",
+        "steps": 237,
+        "save": "cdc5671ff2377380449c4255ead1ea2a91998e83b5e8cbdaf43fef50078d3f27",
+        "trace": "8792d762a3e6ed9d9f75e36f573698e0b5abcb9e741fc2164145fb77a37dea2d",
+        "oldSaveMatches": true
+      }
+    ],
+    "JIE_DAI_ACTUAL": [
+      {
+        "seed": 1,
+        "policy": "accept",
+        "steps": 211,
+        "save": "5b76b7a086a73b7d8c849148d7b304c6853db782e0bc418139a94ed446ef0072",
+        "trace": "50f0bcab369b536e9c9eb7dded674d6a0f94ed3606989397942a7769fa966174",
+        "oldSaveMatches": true
+      },
+      {
+        "seed": 1,
+        "policy": "black",
+        "steps": 194,
+        "save": "5e70a3cb0b81aed060401c7a06c2a0ad90e13f625ea3e7ccfdda8d31286d8e55",
+        "trace": "ab100e90cfb6a2e508953faeb1266eb7fd75766851bb61fb87fa1ce04da10826",
+        "oldSaveMatches": true
+      },
+      {
+        "seed": 13,
+        "policy": "black",
+        "steps": 337,
+        "save": "9f2e5169e0f03d528e1fa91152af69d5c45bbbc895e7f524a248c20888e51b6a",
+        "trace": "fe3eca86520be5809607888c4affdaad0b1f833f50e57af210417344dd43bd5b",
+        "oldSaveMatches": true
+      },
+      {
+        "seed": 14,
+        "policy": "black",
+        "steps": 155,
+        "save": "e9a8b64fd08fcbbb32cbbe99e148ef51fe8223c1d1d5053381341e9b341d7825",
+        "trace": "f80e1fea9456a9833f1d1f6f2cee2f372b3ee00d656074cc0817db2f24145dda",
+        "oldSaveMatches": true
+      },
+      {
+        "seed": 1,
+        "policy": "decline",
+        "steps": 219,
+        "save": "8c2dea2b55a6ed625dc738318e020384c58e5cdf367bbb18f936539542c64ad4",
+        "trace": "aa14ffa35a4276ccf8d0e868003f07f985e174caeab48ef56259d3c015f36a68",
+        "oldSaveMatches": true
+      },
+      {
+        "seed": 32,
+        "policy": "mount",
+        "steps": 271,
+        "save": "23080a64d0d15eaec968027ce28e2aa59f82b3cd4417ccd2d8efc86f8154b815",
+        "trace": "6183d876a6502cda45f03404f86879d6ab0bbcff7d5def7924ab0aaf0d9cb22a",
+        "oldSaveMatches": true
+      }
+    ],
+    "oldQianWire": [
+      {
+        "sourceShape": "actual current Yang game with explicit removal of only Qian empty fields",
+        "oldTrace": "d95cb6a70791f83617a4cbefbd66cfdde38a17862d1c79175acd755a78e4c25f",
+        "currentTrace": "80fb96bdc9c29767d23ba0253e6a906e02374730a060943eb8307b845061185b",
+        "save": "91e310e94964cf0e5a888059878c8da86829fd0442a2cdf0cdfd30dd87bf4eee",
+        "sourceTrace": "80fb96bdc9c29767d23ba0253e6a906e02374730a060943eb8307b845061185b",
+        "steps": 269,
+        "result": 3,
+        "positives": 2,
+        "negatives": 7,
+        "scope": "whole old shape only; exact Qian presence/mixed shape and old Yang omission reject"
+      }
+    ],
+    "all13SaveHashesEqual": true
+  },
+  "olderSourceReceipt": {
+    "separatePriorCandidate": "f4bcc76eb622667459e68a1b9e9be4009a3a19b3",
+    "fiveMatches": 871,
+    "events": 31,
+    "notIdenticalCurrent": true
+  },
+  "treasureSearch": {
+    "run": 52200131335,
+    "job": 161419781181,
+    "tested": 41,
+    "withoutOffer": 17,
+    "matched": 2
+  },
+  "limitations": [
+    "Five-seat exact classic identity only; no ranked/other-mode registration.",
+    "End-phase retained offer witness checks observed transition only; not exhaustive arbitrary phase-skipping, every interaction, or independent full standard.",
+    "No approved art, source rights, audio recording, device playback or independent whole-hero signoff. No formally completed hero."
+  ],
+  "fullStandardPending": true
+}
