@@ -67,3 +67,5 @@ required.
 Run `node --expose-internals tools/noname-native/static-filter-read-query-probe.mjs SOURCE_BARE_REPO NATIVE_CODE_CHECKOUT`.
 No image/audio access, state mutation, full production registration or
 publication.
+
+The oracle runs the actual pinned `Game.checkMod` method as well (game/index.js blob 4104a4ef8ca604094676ee3479e897dfd142ff3c). Source fixture no-mod uses an empty modable-skill list; the explicit synthetic modifier fixture uses a single test-only skill. This preserves original variable-arity owner-mod arguments instead of assuming a fixed signature. Initial mismatches in a synthetic modifier shim were not accepted by weakening production gating.

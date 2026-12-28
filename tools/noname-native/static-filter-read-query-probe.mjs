@@ -14,6 +14,7 @@ const paths={
  "apps/core/noname/get/index.js":"2aa678d3d8be792ec9972784fe00c9f9192797b5",
  "apps/core/noname/library/element/player.js":"4351b4824b6c4b7128d1009d9c981271734c78fe",
  "apps/core/noname/library/index.js":"7f87dd7b19c2ab8d5e029d61e127353fdd0b81d5",
+ "apps/core/noname/game/index.js":"4104a4ef8ca604094676ee3479e897dfd142ff3c",
  "apps/core/card/standard.js":"2a01668b8d45ca5d0ced2ba5e91fc9d63dd54af8",
  "apps/core/card/extra.js":"720fb12ba4ecccd52aa8799a6ec51e39a1ebed51"
 };
@@ -33,6 +34,7 @@ for(const p of ["apps/core/card/standard.js","apps/core/card/extra.js"]){
  for(const c of prop(o,"card").properties){if(c.type!=="Property"||c.value.type!=="ObjectExpression")continue;const type=literal(prop(c.value,"type"));if(["basic","trick","delay","equip"].includes(type))lib.card[key(c)]={type};}
 }
 const getMethods=methods(src["apps/core/noname/get/index.js"],"Get",["type","name","suit","color","number","position","owner","iterableChildNodes"]);
+const checkModMethods=methods(src["apps/core/noname/game/index.js"],"Game",["checkMod"]);
 const playerMethods=methods(src["apps/core/noname/library/element/player.js"],"Player",["iterableGetCards","getCards","countCards","hasCards","hasCard"]);
 const api=await import(pathToFileURL(resolve(roots[1],"engine/index.ts"))),{identity}=await import(pathToFileURL(resolve(roots[1],"standard/identity.ts")));
 const SC=identity(),secret="a".repeat(64),matchKey="static-filter-native";
@@ -42,12 +44,14 @@ const SCOPE={schema:"noname-printed-physical-face/1",sourceCommit:SOURCE,noRawFa
 const stats={games:0,moves:0,snapshots:0,restores:0,sourceComparisons:0,unfilteredExists:0,hiddenHolds:0,filteredHandHolds:0,unboundHolds:0,viewAsHolds:0,dynamicHolds:0,modifierHolds:0,scopeHolds:0,fixtureNegatives:0,actualViewAsSnapshots:0,actualUnboundSnapshots:0,perShape:{}};
 const klass=xs=>({contains:x=>xs.includes(x)});
 function fixture(g){
- const game={players:[],dead:[],checkMod:(card,p,value,kind)=>card.fixtureMod?(kind==="cardnumber"?2:kind==="suit"||kind==="cardsuit"?"club":kind==="cardname"?"shan":value):value};
- const get={itemtype:x=>x?.kind};
+ const game={players:[],dead:[]};
+ const fixtureMod={mod:{suit:card=>card.fixtureMod?"club":undefined,cardsuit:card=>card.fixtureMod?"club":undefined,cardnumber:card=>card.fixtureMod?2:undefined,cardname:card=>card.fixtureMod?"shan":undefined}};
+ const get={itemtype:x=>x?.kind,info:id=>id==="fixture-mod"?fixtureMod:undefined};
+ Object.assign(game,Function("get","game","lib","return ({"+checkModMethods+"});")(get,game,lib));
  Object.assign(get,Function("get","game","lib","return ({"+getMethods+"});")(get,game,lib));
  const pm=Function("get","game","lib","return ({"+playerMethods+"});")(get,game,lib);
  const node=name=>({classList:klass([name]),children:[]});
- const players=g.players.map(p=>Object.assign({id:p.seat,judging:[],node:{handcards1:node("handcards"),handcards2:node("handcards"),equips:node("equips"),judges:node("judges"),expansions:node("expansions")}},pm));
+ const players=g.players.map(p=>Object.assign({id:p.seat,judging:[],getModableSkills:()=>[],node:{handcards1:node("handcards"),handcards2:node("handcards"),equips:node("equips"),judges:node("judges"),expansions:node("expansions")}},pm));
  game.players=g.players.filter(p=>p.life!=="dead").map(p=>players[p.seat]);game.dead=g.players.filter(p=>p.life==="dead").map(p=>players[p.seat]);
  const cards=new Map();
  const place=(id,n,as)=>{const b=bindings.get(id),c={id,kind:"card",name:b?.sourceCardId??"unbound",suit:b?.suit??"none",number:b?.number??0,parentNode:n,classList:klass([]),classListContains:()=>false};if(as)c.viewAs="fixture-converted-delay";n.children.push(c);cards.set(id,c);};
@@ -131,6 +135,7 @@ for(const seed of [0,1,2,3,4,5]){
 }
 // Real source method negative controls in separate fixture: implicit owner mods and j viewAs.
 const F=fixture(api.newMatch(SC,13).state),p=F.players[0];
+p.getModableSkills=()=>["fixture-mod"];
 const n=p.node.judges,c={kind:"card",name:"sha",suit:"heart",number:12,viewAs:"lebu",parentNode:n,classList:klass([]),classListContains:()=>false,fixtureMod:true};n.children.push(c);
 assert.ok(p.hasCard("lebu","j")&&!p.hasCard("sha","j"));stats.fixtureNegatives++;
 assert.ok(p.hasCards("j",{type:"basic"})&&!p.hasCards("j",{type:"delay"}));stats.fixtureNegatives++;
