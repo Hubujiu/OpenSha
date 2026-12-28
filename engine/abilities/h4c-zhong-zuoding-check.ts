@@ -151,7 +151,10 @@ export function zuodingHold(s:Frame,t:Frame,c:Command):ZuodingScopeHold{
  if(t.phase===3&&(s.phase!==3||s.turn!==t.turn)&&p.zhongDamage.length&&!deadZuodingQuiescent(s,t))return 1;
  if(p.zhongChecked.some(w=>w.token!==c.stamp&&!delayedZuodingOK(s,t,c,w)))return 2;
  if(p.zhongChecked.some(w=>w.damageCount>0||w.vitals.some(n=>n>0)))return 3;
- if(p.zhongQueued.length&&!sourceForm(s,c))return 4;
+ if(p.zhongQueued.length&&!sourceForm(s,c)){
+   if(c.actor===4&&c.stamp===66)console.error("NATIVE_HOLD4_FRAME "+JSON.stringify({c,s:{actor:s.actor,owner:s.owner,phase:s.phase,turn:s.turn,prompt:s.prompt,people:s.people.map(p=>({general:p.general,life:p.life,hand:p.hand,equipment:p.equipment,storage:p.storage})),rules:s.ruleJournal,pilot:s.pilot},next:{transfers:t.transfers,queue:p.zhongQueued,checked:p.zhongChecked,offer:p.zhongOffer,ruleJournal:t.ruleJournal,prompt:t.prompt,actor:t.actor}}));
+   return 4;
+ }
  if(p.zhongConsumed.length>p.zhongChecked.length)return 5;
  return 0;
 }
