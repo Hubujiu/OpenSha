@@ -1,0 +1,183 @@
+{
+  "owner": "H3",
+  "base": "4aa6909bbc619601c74ae5b6e83367772b92b54d",
+  "unit_key": "msgs-2217",
+  "claim": "b83c5937c1e48015b9dda290",
+  "taskId": "d6ac61dce8efb54f1d690020d01cf2716de123d9a2e86e8e1764efb75187d7d6",
+  "batch": "C22",
+  "versionKey": "msgs-2217-classic",
+  "version": "经典",
+  "name": "李典",
+  "sex": "男",
+  "faction": "魏",
+  "hp": 3,
+  "maxHp": 3,
+  "source": "https://wiki.biligame.com/msgs/李典",
+  "revision": 38079,
+  "modesOnPage": [
+    "身份",
+    "国战",
+    "欢乐"
+  ],
+  "scope": "仅经典五人身份试点。欢乐暂缓，排位缺当前资格证据，未开放。",
+  "deferred": [
+    {
+      "versionKey": "msgs-2217-guozhan",
+      "state": "deferred",
+      "includedInAcceptance": false
+    }
+  ],
+  "skills": [
+    {
+      "skillId": "sk-2220",
+      "title": "恂恂",
+      "revision": 22447,
+      "source": "https://wiki.biligame.com/msgs/恂恂/李典",
+      "derived": []
+    },
+    {
+      "skillId": "sk-2221",
+      "title": "忘隙",
+      "revision": 22448,
+      "source": "https://wiki.biligame.com/msgs/忘隙",
+      "derived": []
+    }
+  ],
+  "rules": "摸牌阶段开始时可私下查看牌堆顶四张，自定顺序把两张放回顶端，其余两张放到底端，再按正常规则摸牌。对他人造成或受到来自他人的伤害后，每一点均可独立决定是否与对方各摸一张。依据李典页面问答，从当前回合角色起按座次结算。",
+  "history": "李典字曼成，山阳钜野人。少年时他跟随老师读《左传》，后来领兵，仍爱读书。官渡相持之际，前线缺粮，他带着族人和部曲把谷物、布帛送往军中。曹军进至黎阳，他又与程昱一道走水路运粮。",
+  "historySource": "三国志·魏书卷十八·李典传及裴注",
+  "historyUrl": "https://zh.wikisource.org/zh/三國志/卷18",
+  "art": {
+    "author": "张帅",
+    "source": "https://wiki.biligame.com/msgs/文件:李典-经典形象.jpg",
+    "revision": 3829,
+    "sha256": "98ca85d89f0f48b522144020be2d3eb79466827a68cc52347127132c3354c400",
+    "status": "只核来源及流式摘要，与 841fb45 交接一致。改编和分发权待核，未转绘、分层、制作卡位或视觉验收。"
+  },
+  "author": "OpenSha H3 / Codex 原创简介和台本，逐字字幕同台本。",
+  "voice": [
+    {
+      "address": {
+        "versionKey": "msgs-2217-classic",
+        "kind": "intro",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "曼成领命，先查粮道。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开登场"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2217-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "order",
+        "skillId": "sk-2220"
+      },
+      "subtitle": "把舆图铺开，容我细看。",
+      "take": 1,
+      "approved": false,
+      "trigger": "接受恂恂，未公开所见牌"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2217-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "dealt",
+        "skillId": "sk-2221"
+      },
+      "subtitle": "既分高下，且歇刀兵。",
+      "take": 1,
+      "approved": false,
+      "trigger": "对他人造成伤害后接受本次忘隙"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2217-classic",
+        "kind": "skill",
+        "sourceId": "printed",
+        "branchId": "received",
+        "skillId": "sk-2221"
+      },
+      "subtitle": "这一箭，抵了旧账。",
+      "take": 1,
+      "approved": false,
+      "trigger": "受到他人伤害后接受本次忘隙"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2217-classic",
+        "kind": "death",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "灯油尽了，书还没读完……",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开阵亡"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2217-classic",
+        "kind": "win",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "渡口已通，明日便可运粮。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开获胜"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2217-classic",
+        "kind": "loss",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "船往上游走，我来收兵。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开落败"
+    },
+    {
+      "address": {
+        "versionKey": "msgs-2217-classic",
+        "kind": "draw",
+        "sourceId": "hero",
+        "branchId": "base"
+      },
+      "subtitle": "各遣一使，到桥上来说话。",
+      "take": 1,
+      "approved": false,
+      "trigger": "公开平局"
+    }
+  ],
+  "recording": "无获授权声线或录音，未录制。技能公开事件仅在分支确定后发出，其他生命周期台本仅备稿。拒绝、取消、隐私信息和恢复历史不触发。",
+  "approved": false,
+  "source_verified": "待复核",
+  "profile_accepted": "待复核",
+  "portrait_accepted": "待核",
+  "lines_accepted": "待复核",
+  "voice_accepted": "待核",
+  "skills_tested": "待复核",
+  "integrated": "制作中",
+  "independent_review": "待复核",
+  "integration": false,
+  "module": "engine/abilities/msgs-2217.ts",
+  "test": "tests/msgs-2217.test.ts",
+  "lean": "formal/OpenSha/Msgs2217.lean",
+  "acceptance_record": "../acceptance/msgs-2217-classic.json",
+  "moduleCommit": "aa9a675d17a56ff66483601806c123abcf8a7630",
+  "candidateCommit": "17aa3457b7ab9a7859e13ec2c0fa59a79aa4846d",
+  "handoff": "841fb458191023460e47ecfea16c640baaaeba5b",
+  "contract": "b745dfd64a73a224ec64127442d84367b148b64b",
+  "blockers": [
+    "独立身份试点默认关闭，尚未正式接入，当前赛季排位资格不明。",
+    "无立绘改编和分发权、无授权录音或真实语音播放验收。",
+    "待独立签收，国战版仅保留认领，不计入验收。"
+  ]
+}
