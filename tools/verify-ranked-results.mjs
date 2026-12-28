@@ -150,7 +150,7 @@ function audit(dir){
     const d=rankedSource(hero);
     assert.equal(d.revision,revision);
     const receipt=existsSync(path)?JSON.parse(readFileSync(path)):null;
-    if(old || ["msgs-2048-classic","msgs-1065-classic","msgs-2153-classic"].includes(versionKey))
+    if(old || ["msgs-3004-classic","msgs-2048-classic","msgs-1065-classic","msgs-2153-classic"].includes(versionKey))
       assert.ok(receipt,versionKey+" missing stable receipt");
     if(old){
       assert.deepEqual(old.slice(1,3),[revision,primary]);

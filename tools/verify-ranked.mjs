@@ -951,7 +951,7 @@ export function verifyRanked(runner,work){
     if(import.meta.main && process.argv.includes("--write-evidence")){
       mkdirSync(dir,{recursive:true});
       writeFileSync(resolve(dir,name),body);
-    }else if([sun,liKey,miKey,wuVersion,maoKey,dengKey,brothersKey,zhongKey,duKey,xiKey,guohuaiKey,sunLiuKey,caoXiuKey,chenKey].includes(versionKey) && !existsSync(resolve(dir,name))){
+    }else if([liKey,miKey,wuVersion,maoKey,dengKey,brothersKey,zhongKey,duKey,xiKey,guohuaiKey,sunLiuKey,caoXiuKey,chenKey].includes(versionKey) && !existsSync(resolve(dir,name))){
       // Candidate still needs its first independently inspected stable receipt.
       // Actual complete/prefix/negative Lean checks above are mandatory.
       console.log(versionKey,"new draft receipt generated under CI reports; no committed acceptance receipt yet");

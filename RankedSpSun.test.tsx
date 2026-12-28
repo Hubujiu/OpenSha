@@ -18,7 +18,7 @@ test("S12 SP孙尚香 · resume the same real table at 良助 and post-awakening
     await app.waitUntil(()=>JSON.parse(app.storage()[SAVE_KEY]).moves.length>step);
     const saved=load(app.storage()[SAVE_KEY]).state;
     expect(saved.scenario.id).toBe(m.state.scenario.id);
-    expect(saved.events.filter(e=>e.seq>m.state.sequence && e.origin?.versionKey===sun)[0]).toMatchObject({
+    expect(saved.events.filter(e=>e.seq>m.state.sequence && e.type==="skill" && e.origin?.versionKey===sun)[0]).toMatchObject({
       actor:0,origin:{versionKey:sun,skillId:step===11?"sk-3641":"sk-3007",sourceId:step===11?"printed":"derived"},
     });
     if(step===116)expect(saved.players[0].maxHp).toBe(4);
