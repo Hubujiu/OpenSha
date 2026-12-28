@@ -50,11 +50,11 @@ test("actual Chromium decode and WebAudio graph start/end/stop, restore and miss
   const clipped=noiseWav({clipped:true});fs.writeFileSync(path.join(f.root,"clipped.wav"),clipped);const k={...f.entry,localFile:"clipped.wav",recordingSha256:digest(clipped)};
   const bad=createLocalVoiceController(createLocalVoiceAdmission({...options,entries:[k],grants:[{...f.grant,...k}]}));bad.reset("fixture-match",4);
   assert.equal((await bad.start(event(5))).status,"clipping-or-level-rejected");
-  assert.equal(await b.evaluate("graphPlays"),2);assert.equal(b.adapter.prepares,4);
+  assert.equal(await b.evaluate("graphPlays"),2);assert.equal(b.adapter.prepares,3);
   const encoded=spawnSync("ffmpeg",["-hide_banner","-loglevel","error","-i","pipe:0","-f","mp3","-codec:a","libmp3lame","-b:a","64k","pipe:1"],{input:noiseWav(),maxBuffer:1024*1024,timeout:10000});
   let mp3Actual=false;
   if(encoded.status===0&&encoded.stdout?.length){const mp3=encoded.stdout;fs.writeFileSync(path.join(f.root,"fixture.mp3"),mp3);const m={...f.entry,format:"mp3",localFile:"fixture.mp3",recordingSha256:digest(mp3)};const player=createLocalVoiceController(createLocalVoiceAdmission({...options,entries:[m],grants:[{...f.grant,...m}]}));player.reset("fixture-match",5);const played=await player.start(event(6));assert.equal(played.status,"started");assert.equal(played.receipt.format,"mp3");assert.equal(played.receipt.actualPlayback,true);const done=await played.ended;assert.equal(done.status,"ended");mp3Actual=true;assert.equal(await b.evaluate("graphPlays"),3);}
   else if(process.env.REQUIRE_FFMPEG==="1")throw Error("Synthetic MP3 encoder unavailable");
-  console.log(JSON.stringify({actualGraphStarts:mp3Actual?3:2,actualGraphNaturalEnds:mp3Actual?2:1,actualGraphCancels:1,skippedMissing:1,silentRejected:1,clippedRejected:1,metrics:first.receipt.metrics,fullElapsed:end.graphElapsed,cancelElapsed:stopped.graphElapsed,syntheticMp3Graph:mp3Actual,syntheticFixture:true,realHeroAudio:false,physicalSpeakerVerified:false}));
+  console.log(JSON.stringify({actualGraphStarts:mp3Actual?3:2,actualGraphNaturalEnds:mp3Actual?2:1,actualGraphCancels:1,skippedMissing:1,silentRejected:1,sourcePcmClippingRejected:1,metrics:first.receipt.metrics,fullElapsed:end.graphElapsed,cancelElapsed:stopped.graphElapsed,syntheticMp3Graph:mp3Actual,syntheticFixture:true,realHeroAudio:false,physicalSpeakerVerified:false}));
  }finally{await b.close();f.cleanup();}
 });

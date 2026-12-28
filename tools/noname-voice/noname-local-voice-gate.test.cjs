@@ -34,6 +34,8 @@ test("quality bounds reject zero/clipped/duration/invalid decoding without playb
   assert.equal((await createLocalVoiceAdmission(config(f,a)).admit(event(1))).status,status);
  }
  assert.equal(quality(metrics),"decoded-signal-pass");
+ const clipped=noiseWav({clipped:true}),entry={...f.entry,recordingSha256:digest(clipped),localFile:"clipped.wav"};fs.writeFileSync(path.join(f.root,"clipped.wav"),clipped);const forbidden={async prepare(){throw Error("PCM clipping should be blocked before decoding")}};
+ assert.equal((await createLocalVoiceAdmission(config(f,forbidden,{entries:[entry],grants:[{...f.grant,...entry}]})).admit(event(1))).status,"clipping-or-level-rejected");
  assert.equal((await createLocalVoiceAdmission(config(f,{async prepare(){throw Error("private filename")}})).admit(event(1))).status,"local-decode-failed");
  }finally{f.cleanup()}
 });

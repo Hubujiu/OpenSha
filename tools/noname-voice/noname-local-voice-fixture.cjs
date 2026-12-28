@@ -6,7 +6,7 @@ const rights={userAttested:true,redistributionScope:"pending-verification",allow
 function noiseWav({silent=false,clipped=false,seconds=0.42}={}){
  const rate=16000,count=Math.round(rate*seconds),b=Buffer.alloc(44+count*2);
  b.write("RIFF",0);b.writeUInt32LE(b.length-8,4);b.write("WAVEfmt ",8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(rate,24);b.writeUInt32LE(rate*2,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write("data",36);b.writeUInt32LE(count*2,40);
- let state=123456789;for(let i=0;i<count;i++){state=(Math.imul(1664525,state)+1013904223)>>>0;const fade=Math.min(1,i/160,(count-i)/160),v=silent?0:clipped?(i%2?32767:-32768):Math.round((state/4294967296*2-1)*4500*fade);b.writeInt16LE(v,44+i*2);}return b;
+ let state=123456789;for(let i=0;i<count;i++){state=(Math.imul(1664525,state)+1013904223)>>>0;const fade=Math.min(1,i/160,(count-i)/160),v=silent?0:clipped?(state<2147483648?32767:-32768):Math.round((state/4294967296*2-1)*4500*fade);b.writeInt16LE(v,44+i*2);}return b;
 }
 const digest=b=>createHash("sha256").update(b).digest("hex");
 const base={sourceCommit,characterPack:"fixture",characterId:"fixture_hero",kind:"skill",skillId:"fixture",branchId:"base"};

@@ -33,6 +33,24 @@ function secureRead(root,relative,maxBytes,io=fs){
    return {status:"read",bytes:b};
  }catch(e){return fail(e?.code==="ENOENT"?"local-file-missing":"local-read-rejected");}finally{if(fd!==undefined)io.closeSync(fd);}
 }
+// Browser decode may resample PCM before exposing channel data. In particular
+// short source clipping can disappear after resampling; check plain PCM16 WAV
+// source samples separately, while all formats still undergo decoded metrics.
+function pcm16ClippedFraction(bytes){
+ if(!formatHeader(bytes,"wav"))return null;
+ const end=bytes.readUInt32LE(4)+8;if(end>bytes.length||end<44)return null;
+ let fmt=null,data=null;
+ for(let offset=12;offset+8<=end;){
+  const kind=bytes.toString("ascii",offset,offset+4),size=bytes.readUInt32LE(offset+4),start=offset+8;
+  if(start+size>end)return null;
+  if(kind==="fmt "&&size>=16&&fmt===null)fmt={format:bytes.readUInt16LE(start),channels:bytes.readUInt16LE(start+2),align:bytes.readUInt16LE(start+12),bits:bytes.readUInt16LE(start+14)};
+  if(kind==="data"&&data===null)data={start,size};
+  offset=start+size+(size%2);
+ }
+ if(!fmt||!data||fmt.format!==1||fmt.bits!==16||![1,2].includes(fmt.channels)||fmt.align!==fmt.channels*2||!data.size||data.size%fmt.align!==0)return null;
+ let total=0,clipped=0;for(let i=data.start;i<data.start+data.size;i+=2){total++;clipped+=Number(Math.abs(bytes.readInt16LE(i))>=32735);}
+ return clipped/total;
+}
 function quality(m){
  if(!m||![m.duration,m.sampleRate,m.channels,m.frames,m.rms,m.peak,m.clippedFraction].every(Number.isFinite))return "decode-metrics-invalid";
  if(m.duration<0.08||m.duration>12||m.sampleRate<8000||m.sampleRate>96000||![1,2].includes(m.channels)||!Number.isSafeInteger(m.frames)||m.frames<=0)return "decode-shape-rejected";
@@ -59,12 +77,14 @@ function createLocalVoiceAdmission({index,root,rootId,entries,grants,adapter,max
   const raw=secureRead(root,entry.localFile,maxBytes,io);if(raw.status!=="read")return raw;
   if(hash(raw.bytes)!==entry.recordingSha256)return fail("local-recording-digest-mismatch");
   if(!formatHeader(raw.bytes,entry.format))return fail("local-format-mismatch");
+  const sourcePcm16ClippedFraction=entry.format==="wav"?pcm16ClippedFraction(raw.bytes):null;
+  if(sourcePcm16ClippedFraction!==null&&sourcePcm16ClippedFraction>0.01)return fail("clipping-or-level-rejected");
   let prepared;
   try{prepared=await adapter.prepare(raw.bytes,{format:entry.format});}catch{return fail("local-decode-failed");}
   const verdict=quality(prepared?.metrics);
   if(verdict!=="decoded-signal-pass"){try{prepared?.dispose?.();}catch{}return fail(verdict);}
   // Internal prepared playback handle never exposes path or bytes in receipts.
-  return {status:"admitted",prepared,receipt:{sourceCommit:event.sourceCommit,characterPack:event.characterPack,characterId:event.characterId,kind:event.kind,skillId:event.skillId??null,branchId:event.branchId,takeId:entry.takeId,recordingSha256:entry.recordingSha256,format:entry.format,authorizationId:entry.authorizationId,syntheticFixture:entry.syntheticFixture===true,localPlaybackAuthorized:true,redistributionAuthorized:false,metrics:Object.fromEntries(["duration","sampleRate","channels","frames","rms","peak","clippedFraction"].map(k=>[k,prepared.metrics[k]])),quality:"decoded-signal-pass",actualPlayback:false,formalAcceptance:false}};
+  return {status:"admitted",prepared,receipt:{sourceCommit:event.sourceCommit,characterPack:event.characterPack,characterId:event.characterId,kind:event.kind,skillId:event.skillId??null,branchId:event.branchId,takeId:entry.takeId,recordingSha256:entry.recordingSha256,format:entry.format,authorizationId:entry.authorizationId,syntheticFixture:entry.syntheticFixture===true,localPlaybackAuthorized:true,redistributionAuthorized:false,metrics:Object.fromEntries(["duration","sampleRate","channels","frames","rms","peak","clippedFraction"].map(k=>[k,prepared.metrics[k]])),sourcePcm16ClippedFraction,quality:"decoded-signal-pass",actualPlayback:false,formalAcceptance:false}};
  }
  return {admit};
 }
