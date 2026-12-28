@@ -1,0 +1,99 @@
+{
+  "schema": "opensha/noname-api-coverage-review/1",
+  "source": {
+    "commit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+    "tree": "295b698d6407be077fbb1d3b25c6d5237e4f1490"
+  },
+  "matrix": {
+    "candidate": "396dd2e4b96ec5d82fb2a302f5ed40ad8827a82a",
+    "tree": "8f3bb83878fd547a1a298632665c6d558eaf2da4",
+    "run": 52223191242,
+    "job": 161493679975,
+    "artifactId": 18019734860,
+    "artifactSha256": "f186c3eddda16e71bac921c933a754502b47058e5c64497f31bd577f6e2ebb55"
+  },
+  "pins": {
+    "registry": "050fcff9694a101857607bb57584b234e1996a1fa40d2c4a154c256dc169ca41",
+    "closure": "db669155c88bff5a63a69fdf521e46f9f9288dfcc122d9e96bfdf7618885d0ee",
+    "definitions": "d071ee8d300138861f5c27f0afcf30e90244689a489c836ddf32c1593b41ec08",
+    "occurrences": "e5a5267d5f0090e83c55f3fd055a65556e5c883c849212facaa814ca33845a30",
+    "roleGroups": "208d75afe823ff6817a084008f25371c325698b3d020b5382ef00baff88a3437",
+    "aggregation": "86a50a2ddd8d3abe65c0afad5f3f9799d8c6bd270ecf37a5e32b19d998296f03",
+    "sourceIssues": "5be7415b954452e4b66cabcde01119084135ce0d8a107f299129032c2ed1a46f",
+    "matrixSummary": "84d1631187ed9ab90eed1cf026a499753bb70d1c5bb1a30d2fd35b14b2eacf0d",
+    "atomicObserved": "e91906c5e76b746a7338434f6ac3b60c11a6a8dccc403bad410be5649c0f18d2",
+    "queryObserved": "8668ccd448cac3f00174e5103527a35b1ce545e7af83349404df4d395b488c20"
+  },
+  "atomic": {
+    "candidate": "bbf32784474bc9dce2a32863660865926344d8a6",
+    "tree": "cfe96402475b92289118d44269ec2a8dcb757ff5",
+    "run": 52223733582,
+    "job": 161495410344,
+    "artifactId": 18021362275,
+    "artifactSha256": "065f8676d8b05c30d0ee796662d2adfc3c5d27a88f6e98f2cfb35554346fd5c0",
+    "native": {
+      "commit": "b4d4f4d220772b09362a5d91a15752358bebba99",
+      "tree": "625874c3a23bdf984891e8ad59e27e9ff52ce360"
+    },
+    "typedDomain": {
+      "schema": "opensha/noname-atomic-operation/1",
+      "sourceActors": [
+        "owner",
+        "eventTarget"
+      ],
+      "testedLiteralAmounts": [
+        1,
+        2
+      ]
+    },
+    "candidates": [
+      {
+        "api": "player.draw",
+        "method": "draw",
+        "sourceEvidence": "actual-event-proposal-only"
+      },
+      {
+        "api": "player.loseHp",
+        "method": "loseHp",
+        "sourceEvidence": "ordinary-synthetic-content-and-boundary-only"
+      }
+    ],
+    "actualExactOccurrences": 0,
+    "actualWholeSkillComparisons": 0
+  },
+  "media": {
+    "voiceRouter": {
+      "head": "49bd962997b356381e4fa0afe8366de6d0041558",
+      "run": 52207525586,
+      "job": 161443389007,
+      "scope": "metadata routing and synthetic graph; no actual per-source public occurrence or hero playback",
+      "actualExactOccurrences": 0
+    },
+    "presentationCallsNeverExempt": true
+  },
+  "applicationReviews": [],
+  "query": {
+    "candidate": "60d797dd50623f7cffee846379c1cb198363992a",
+    "tree": "44d0bd2e0086bdedff1cabedc74a640649e8179c",
+    "run": 52224437440,
+    "job": 161497684390,
+    "receipt": {
+      "ref": "39d7daa86e05f29c481fb3aef907a4382774b698",
+      "path": "docs/noname-read-query-receipt.json",
+      "blob": "1687c0811348b4280ef14092dcf2974f670ee8b1"
+    },
+    "apis": [
+      "player.countCards",
+      "player.getCards",
+      "get.owner",
+      "get.position",
+      "get.type",
+      "get.type2"
+    ],
+    "native": {
+      "commit": "b4d4f4d220772b09362a5d91a15752358bebba99",
+      "tree": "625874c3a23bdf984891e8ad59e27e9ff52ce360"
+    },
+    "exactSourceOccurrences": 0
+  }
+}
