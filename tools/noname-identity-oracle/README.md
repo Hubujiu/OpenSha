@@ -86,3 +86,21 @@ actual private enumerated zones at native checkpoints. Only its aggregate
 report is emitted. No complete physical universe/creation/movement
 ledger is assumed, so global conservation and production remain HOLD.
 The borrowed tool is GPL; repository license and authorship retained.
+
+## Production-runtime packaging follow-up
+
+Fourth run 52212542295, exact 44e40a1, job 161459565379: the five
+small tape checks passed. Actual App bootstrap stopped before play
+at four tape entries/3727 bytes due to unsupported entropy from Vite's
+injected development client (`/@vite/client:745:27`, crypto.getRandomValues).
+That is a genuine infrastructure HOLD, not an engine discrepancy.
+This follow-up attempts the original pinned package build (JIT and core)
+with code/style/typing/build dependencies only; dependency lock and
+source blobs are checked. An original text fixture substitutes the
+missing font-directory copy target, not a font. The actual build is
+served by production Vite preview, and the HTML and browser route
+explicitly reject a dev client. The strict crypto guard, source timer
+tape, native event and physical HOLD are unchanged. Production JIT or
+other build behavior can still legitimately fail this isolated harness.
+No service-worker network operation, media access, or compatibility
+claim is authorized simply because a package builds.

@@ -10,7 +10,7 @@ permissions:
 jobs:
   identity-source:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
@@ -36,9 +36,9 @@ jobs:
               mode,kind,blob=header.split()
               if kind!="blob": continue
               root=path in {"package.json","pnpm-lock.yaml","pnpm-workspace.yaml","tsconfig.json","LICENSE"}
-              app=path in {"apps/core/index.html","apps/core/noname.js","apps/core/package.json","apps/core/pnpm-lock.yaml","apps/core/vite.config.ts","apps/core/tsconfig.json"}
-              code=bool(re.match(r"^apps/core/(noname|card|character|mode|game|layout|theme|scripts)/.*\.(js|ts|vue|css|html|json)$",path))
-              package=bool(re.match(r"^packages/(fs|jit)/(package\.json|pnpm-lock\.yaml|tsup\.config\.ts|src/.*\.(js|ts|json))$",path))
+              app=path in {"apps/core/index.html","apps/core/noname.js","apps/core/package.json","apps/core/pnpm-lock.yaml","apps/core/vite.config.ts","apps/core/tsconfig.json","apps/core/tsconfig.types.json"}
+              code=bool(re.match(r"^apps/core/(noname|card|character|mode|game|layout|theme|scripts|typings)/.*\.(js|ts|vue|css|html|json)$",path))
+              package=bool(re.match(r"^packages/(fs|jit)/(package\.json|pnpm-lock\.yaml|tsup\.config\.ts|tsconfig\.json|build\.ts|public/[^/]+\.ts|src/.*\.(js|ts|json))$",path))
               if root or app or code or package: print(blob,path)' > "$lock"
           awk '{print "/"$2}' "$lock" | git -C "$native" sparse-checkout set --no-cone --stdin
           git -C "$native" checkout --detach "$ref"
@@ -50,7 +50,7 @@ jobs:
         shell: bash
         run: |
           cd "$SOURCE_ROOT"
-          timeout 240s npm exec --yes --package=pnpm@10.32.1 -- pnpm --filter noname... install --frozen-lockfile --ignore-scripts
+          timeout 240s npm exec --yes --package=pnpm@10.32.1 -- pnpm --filter . --filter noname... install --frozen-lockfile --ignore-scripts
       - name: Install pinned isolated browser driver
         shell: bash
         run: |
@@ -61,17 +61,33 @@ jobs:
           node --check run.mjs
           node --check browser-replay-adapter.mjs
           node tape-contract.test.mjs
+      - name: Build original pinned production source packages, no protected media
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$SOURCE_ROOT"
+          # Actual upstream package scripts. No source game-rule edits. The
+          # original build copies font/ even for this code-only fixture.
+          mkdir -p apps/core/font
+          printf 'Original synthetic placeholder: no font data.\n' > apps/core/font/fixture.txt
+          timeout 180s npm exec --yes --package=pnpm@10.32.1 -- pnpm --filter @noname/jit build
+          timeout 180s npm exec --yes --package=pnpm@10.32.1 -- pnpm --filter noname build
+          test -f apps/core/dist/index.html
+          test -f apps/core/dist/noname.js
+          ! grep -q '/@vite/client' apps/core/dist/index.html
+          printf 'PRODUCTION_DIST_FILES %s\n' "$(find apps/core/dist -type f | wc -l)"
       - name: Attempt actual identity boot, native UI selection and built-in AI to terminal
         shell: bash
         run: |
           set -euo pipefail
           cd "$CORE_SOURCE_ROOT"
-          printf '<!doctype html><meta charset="utf-8"><body>config fixture</body>' > identity-oracle-config.html
-          npm exec --yes --package=pnpm@10.32.1 -- pnpm exec vite --host 127.0.0.1 --port 8081 > "$RUNNER_TEMP/noname-identity-vite.log" 2>&1 &
+          printf '<!doctype html><meta charset="utf-8"><body>config fixture</body>' > dist/identity-oracle-config.html
+          npm exec --yes --package=pnpm@10.32.1 -- pnpm exec vite preview --host 127.0.0.1 --port 8081 --strictPort > "$RUNNER_TEMP/noname-identity-vite.log" 2>&1 &
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
           for i in $(seq 1 40); do curl -fsS http://127.0.0.1:8081/index.html >/dev/null && break; sleep 1; done
-          curl -fsS http://127.0.0.1:8081/index.html >/dev/null || { tail -80 "$RUNNER_TEMP/noname-identity-vite.log"; exit 1; }
+          curl -fsS http://127.0.0.1:8081/index.html > "$RUNNER_TEMP/noname-production-index.html" || { tail -80 "$RUNNER_TEMP/noname-identity-vite.log"; exit 1; }
+          ! grep -q '/@vite/client' "$RUNNER_TEMP/noname-production-index.html"
           export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
           set +e
           timeout 510s node "$RUNNER_TEMP/noname-identity-driver/run.mjs"
