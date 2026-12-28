@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 647d0ce3cdb854dc102e2d86ec0ea9824414e413
+          ref: 9b0c47d249981ec38ebde1e481ff76749f140650
           fetch-depth: 1
           persist-credentials: false
           sparse-checkout: tools/noname-runtime-admission/
@@ -24,8 +24,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = 647d0ce3cdb854dc102e2d86ec0ea9824414e413
-          test "$(git rev-parse HEAD^{tree})" = 85062a1036c19f533af43644d047127e69080753
+          test "$(git rev-parse HEAD)" = 9b0c47d249981ec38ebde1e481ff76749f140650
+          test "$(git rev-parse HEAD^{tree})" = 2c79f8e8805d0e1b7e927b24bc739f0ef5f4a675
           repo="$RUNNER_TEMP/refs"
           git init "$repo"
           git -C "$repo" remote add origin https://github.com/Hubujiu/OpenSha.git
