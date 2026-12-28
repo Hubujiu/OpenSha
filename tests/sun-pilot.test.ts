@@ -13,14 +13,15 @@ test("SP孙尚香 · 良助私选、弃权、自摸与登记受助者",()=>{
   expect(g.players[0].general?.versionKey).toBe(sun);
   expect(perspective(g,1).prompt).toMatchObject({title:"选择中",options:[]});
   expect("h108a" in perspective(g,1)).toBe(false);
+  expect("rewards" in perspective(g,1)).toBe(false);
   expect(trySubmit(m,{...actions[0],actor:1}).accepted).toBe(false);
   const refused=submit(m,actions[2]).state,self=submit(m,actions[1]).state;
   expect(refused.events.some(e=>e.seq>g.sequence && e.type==="skill" && e.origin)).toBe(false);
   expect(self.players[0].hand.length-g.players[0].hand.length).toBe(1);
-  expect(self.h108a?.patients).toEqual([]);
+  expect(self.rewards?.patients).toEqual([]);
   const aid=submit(restore(sunMode,save),actions[0]).state;
   expect(aid.players[1].hand.length-g.players[1].hand.length).toBe(2);
-  expect(aid.h108a?.patients).toEqual([1]);
+  expect(aid.rewards?.patients).toEqual([1]);
   expect(encode(m)).toBe(save);
 });
 test("SP孙尚香 · 返乡加上限必须消耗一次觉醒，失去良助并获得枭姬",()=>{

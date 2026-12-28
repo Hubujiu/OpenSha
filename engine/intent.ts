@@ -1,3 +1,4 @@
+import {paidForm,tagged} from "./skill-dsl/progress-book.ts";
 import {alternateRows} from "./atomic/reserve-check.ts";
 import {reserveFor} from "./skill-dsl/reserve-book.ts";
 import {restricted} from "./skill-dsl/reaction-book.ts";
@@ -50,12 +51,13 @@ const effective = (c: Command) => c.name || catalog[c.costs[0]]?.[0] || "";
 export const cardTag = (c: Command) => tags.get(effective(c)) ?? 0;
 
 // Verify an actual submitted card without relying on the menu of legal moves.
-function material(s: Frame, p: Person, c: Command): boolean {
+export function material(s: Frame, p: Person, c: Command): boolean {
   // A skill-tagged payment must never acquire ordinary spear authority.
-  if(c.choice!==0)return c.choice===2469 && p.general==="msgs-2468-classic" &&
-    (c.kind===2 || c.kind===6) && familyByName.get(c.name)==="基本" &&
-    c.costs.length===(s.pilot.longyuan?1:2) && c.costs.every(i=>p.hand.includes(i)||p.equipment.includes(i)) &&
-    c.costs.some(i=>catalog[i][1]===0);
+  if(c.choice!==0){
+    const a=tagged(c.choice);
+    return !!a&&c.actor===s.actor&&p.general===a.versionKey&&has(s,p,a.key)&&(c.kind===2||c.kind===6)&&familyByName.get(c.name)==="基本"&&
+      paidForm(a,s.pilot.longyuan,[...p.hand,...p.equipment],c.costs,id=>catalog[id][1]===0);
+  }
   if (c.costs.length === 2) return equipped(p) === "丈八蛇矛" && c.name === "杀" && c.costs.every(i=>held(p,i));
   if (c.costs.length !== 1) return false;
   const i = c.costs[0];

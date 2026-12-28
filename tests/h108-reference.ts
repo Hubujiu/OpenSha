@@ -1,5 +1,6 @@
-import {skillKey} from "./skill-bundles.ts";
-import type {Game} from "../model.ts";
+// Isolated training reference. Production identity uses compiled progression programs.
+import {skillKey} from "../engine/abilities/skill-bundles.ts";
+import type {Game} from "../engine/model.ts";
 export const versions=([
   [3004,"SP孙尚香","女",3,41422,["sk-3641", "sk-3642"]],[3931,"傅肜","男",4,41681,["sk-3935", "sk-3939"]],[3899,"周群","男",3,41762,["sk-3902"]],
   [2797,"邓芝","男",3,37907,["sk-2833", "sk-2834"]],[3486,"傅佥","男",4,41682,["sk-3487", "sk-3488"]],[3562,"谯周","男",3,35626,["sk-3563", "sk-3564"]],

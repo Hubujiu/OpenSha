@@ -1,15 +1,15 @@
-import {exactSeat} from "./h108.ts";
+// Isolated training reference. Production identity uses compiled progression programs.
+import {exactSeat} from "./h108-reference.ts";
 // SP Sun also binds at first turn after the five-seat identity draft.
-import type {Game,Effect} from "../model.ts";
-import {trialVitals} from "../health.ts";
-import {heal,damage} from "../damage.ts";
-import {pick} from "../zones.ts";
-import {detach,draw,emit,randomIndex} from "../zones.ts";
-import {gear,receive} from "../movement.ts";
-import {canTake} from "../ruleset/permissions.ts";
-import {owned} from "./jobs.ts";
-import {muted} from "./loadout.ts";
-import {cost,payment} from "./payment.ts";
+import type {Game,Effect} from "../engine/model.ts";
+import {trialVitals} from "../engine/health.ts";
+import {heal,damage} from "../engine/damage.ts";
+import {detach,draw,emit,randomIndex} from "../engine/zones.ts";
+import {gear,receive} from "../engine/movement.ts";
+import {canTake} from "../engine/ruleset/permissions.ts";
+import {owned} from "../engine/abilities/jobs.ts";
+import {muted} from "../engine/abilities/loadout.ts";
+import {cost,payment} from "../engine/abilities/payment.ts";
 
 const sp="msgs-3004-classic",fu="msgs-3931-classic",zhou="msgs-3899-classic";
 export const profilesA=[
@@ -130,42 +130,6 @@ export function xiaoji(g:Board,actor:number,index:number,accept:boolean){
 function rewardLoss(g:Game,s:State){
   announce(g,s,"枭姬","sk-3007");
   draw(g,g.players[s.owner],2);
-}
-
-// Reserve the host receipt before crossing a prompt/revision boundary.
-export function aidWindow(g:Game){
-  const s=g.h108a;
-  if(g.scenario.identity && s?.versionKey===sp && !s.offer && liangzhu(g,s.owner,g.sequence,"pass"))
-    g.h108a={...g.h108a!,offer:"aid"};
-}
-export function sunWindow(g:Game){
-  const s=g.h108a;
-  if(!g.scenario.identity || s?.versionKey!==sp || g.prompt)return;
-  if(!s.offer && s.awake){
-    let losses=s.losses??0;
-    const from=s.lossRevision===g.revision?s.lossIndex+1:0;
-    for(let i=from;i<g.transfers.length;i++){
-      if(xiaoji(g,s.owner,i,false))losses++;
-    }
-    if(losses)g.h108a={...g.h108a!,offer:"loss",losses:losses-1};
-  }
-  const offer=g.h108a?.offer;
-  if(!offer)return;
-  const option=(choice:"self"|"patient"|"draw"|"pass",label:string,priority:number)=>
-    ({label,priority,steps:[{kind:"sun" as const,choice}]});
-  pick(g,s.owner,offer==="aid"?"良助":"枭姬",[
-    ...(offer==="aid"?[option("patient","令回复者摸两张牌",3),option("self","自己摸一张牌",2)]:
-      [option("draw","摸两张牌",3)]),option("pass","放弃",0)]);
-}
-export function sunAnswer(g:Game,choice:"self"|"patient"|"draw"|"pass"){
-  const s=g.h108a;
-  if(!s?.offer)throw Error("Missing Sun receipt");
-  const {offer,...next}=s;
-  g.h108a=next;
-  if(choice==="pass")return;
-  if(offer==="loss" && choice==="draw")rewardLoss(g,next);
-  else if(offer==="aid" && choice!=="draw")award(g,next,g.turn.seat,choice);
-  else throw Error("Wrong Sun answer");
 }
 
 function current(g:Board,owner:number,a:{turn:number;seq:number}){

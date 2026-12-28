@@ -48,3 +48,7 @@ export const reactionPrograms=bindReactions(skillReactions);
 import {skillReserves} from "../../content/skill-reserves.ts";
 import {compileReserves} from "./reserves.ts";
 export const reservePrograms=compileReserves(skillReserves);
+
+import {skillProgress} from "../../content/skill-progress.ts";
+import {bindProgress} from "./progress.ts";
+export const progressPrograms=bindProgress(skillProgress);

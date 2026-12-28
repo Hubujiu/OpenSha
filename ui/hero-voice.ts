@@ -1,3 +1,4 @@
+import {growthFor} from "../engine/skill-dsl/progress-book.ts";
 // Presentation-only contract. Adapt *committed public* engine events here;
 // never derive a version, skill ID or source from a display name or hidden state.
 export type VoiceAddress = Readonly<{
@@ -152,11 +153,9 @@ function committedAddress(v:Pick<import("../engine/view.ts").Perspective,"player
     const printed=sourceId==="printed" && p.general.skills.includes(versionKey+"/"+skillId);
     const granted=sourceId==="sk-265" && versionKey==="msgs-263-classic" && skillId==="sk-273" &&
       p.general.skills.includes(versionKey+"/"+sourceId) && p.spent?.includes(versionKey+"/"+sourceId);
-    // Latest I publishes the consumed Fanxiang marker as an additional guard.
-    // Require both the exact origin and that public awakening marker.
-    const derived=sourceId==="derived" && versionKey==="msgs-3004-classic" &&
-      skillId==="sk-3007" && event.origin.branchId==="base" &&
-      p.general.skills.includes(versionKey+"/sk-3642") && p.spent?.includes(versionKey+"/sk-3642");
+    const growth=growthFor(versionKey);
+    const derived=growth && sourceId===growth.grant.origin && versionKey+"/"+skillId===growth.grant.key &&
+      event.origin.branchId==="base" && p.general.skills.includes(growth.key) && p.spent?.includes(growth.key);
     if(printed || granted || derived)return {kind:"skill",...event.origin};
     return;
   }

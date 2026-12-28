@@ -1,3 +1,4 @@
+import OpenSha.ProgressBook
 import OpenSha.ReserveBook
 import OpenSha.ReactionBook
 import OpenSha.GiftBook
@@ -106,6 +107,47 @@ def rejected : Json := Json.mkObj [("accepted", toJson false)]
 def process (json : Json) : Except String Json := do
   let domain ← json.getObjValAs? String "domain"
   match domain with
+  | "actualHeal" =>
+    let phase ← json.getObjValAs? Nat "phase"
+    let actor ← json.getObjValAs? Nat "actor"
+    let owner ← json.getObjValAs? Nat "owner"
+    let turn ← json.getObjValAs? Nat "turn"
+    let amount ← json.getObjValAs? Nat "amount"
+    return accepted (toJson (Progress.actual phase owner actor turn amount))
+  | "rememberDraw" =>
+    let past ← json.getObjValAs? (List Nat) "past"
+    let actor ← json.getObjValAs? Nat "actor"
+    let chose ← json.getObjValAs? Bool "chose"
+    let drew ← json.getObjValAs? Bool "drew"
+    return accepted (toJson (Progress.remember past actor chose drew))
+  | "livingWound" =>
+    let life ← json.getObjValAs? Nat "life"
+    let hp ← json.getObjValAs? Int "hp"
+    let cap ← json.getObjValAs? Nat "cap"
+    return accepted (toJson (Progress.eligible life hp cap))
+  | "lossIndex" =>
+    let src ← json.getObjValAs? Nat "src"
+    let dst ← json.getObjValAs? Nat "dst"
+    let slot ← json.getObjValAs? Nat "slot"
+    return accepted (toJson (Progress.exit src dst slot))
+  | "commitLimit" =>
+    let uses ← json.getObjValAs? Nat "uses"
+    let minimum ← json.getObjValAs? Nat "minimum"
+    let prepare ← json.getObjValAs? Bool "prepare"
+    return accepted (toJson (Progress.earned uses minimum prepare))
+  | "taggedPair" =>
+    let command ← json.getObjValAs? OpenSha.Command "command"
+    let awake ← json.getObjValAs? Bool "awake"
+    let owned ← json.getObjValAs? (List Nat) "owned"
+    let paid := Progress.paid 1 awake owned command
+    return accepted (Json.mkObj [("paid",toJson paid),
+      ("receipts",toJson (if paid then Progress.receipts command else []))])
+  | "taggedAuthority" =>
+    let state ← json.getObjValAs? Frame "state"
+    let command ← json.getObjValAs? OpenSha.Command "command"
+    let some p := state.people[state.actor]? | return rejected
+    return accepted (Json.mkObj [("paid", toJson (Intent.material state p command)),
+      ("valid", toJson (Intent.check state command))])
   | "balanceHands" =>
     let id ← json.getObjValAs? Nat "id"
     let some a := Reserve.byId id | return rejected

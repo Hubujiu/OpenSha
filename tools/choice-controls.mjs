@@ -18,6 +18,20 @@ export function checkReserveChoices(trace,label,probes){
   for(const [revision,stage] of probes)assert(windows.some(([i,k])=>i===revision&&k===stage),label+"/"+stage);
   checkChoices(trace,label,windows,"reserve",/Reserve choice or history/,/invalid reserve choice or history/);
 }
+export function checkRewardChoices(trace,label,probes){
+  const windows=trace.moves.flatMap(({next},i)=>next.pilot.reward?.stage?[[i+1,next.pilot.reward.stage]]:[]);
+  for(const [revision,stage] of probes)assert(windows.some(([i,k])=>i===revision&&k===stage),label+"/"+stage);
+  for(const [revision,stage] of windows){
+    const s=trace.moves[revision-1].next,t=trace.moves[revision].next;
+    const first=t.people[s.actor].patients.length>s.people[s.actor].patients.length;
+    // A changed list of beneficiaries is rejected by the base kernel first.
+    checkChoices(trace,label,[[revision,stage]],"reward",first?/Recovery beneficiaries/:/Recovery and equipment rewards/,
+      first?new RegExp("rejected after revision "+revision+", actor "+s.actor+", action 0"):/invalid recovery or equipment reward/);
+  }
+}
+export function checkRewardRecord(trace,label,revision,mutate){
+  return checkRecord(trace,label,revision,mutate,"reward",/Recovery and equipment rewards/,/invalid recovery or equipment reward/);
+}
 function checkChoices(trace,label,probes,slot,local,formal){
   let rejected=0;
   for(const [revision,stage] of probes){
@@ -28,7 +42,7 @@ function checkChoices(trace,label,probes,slot,local,formal){
     assert(before.count>1);assert.equal(action.kind,0);
     assert.doesNotThrow(()=>certify(before,next,action));
     const base=action.choice;
-    const alternatives=slot==="reserve"?before.count-1:1;
+    const alternatives=slot==="reserve"||slot==="reward"?before.count-1:1;
     for(let step=1;step<=alternatives;step++){
       action.choice=(base+step)%before.count;
       assert.throws(()=>certify(before,next,action),local);

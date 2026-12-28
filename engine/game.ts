@@ -13,8 +13,7 @@ import {guansha} from "./abilities/msgs-14393.ts";
 import {activateLou} from "./abilities/lou-runtime.ts";
 import {qingStart,qingDiscarded,qingAnswer} from "./abilities/qing-closing.ts";
 import {atTurnClose,offerBalance,offerRecord,postAtPlay} from "./atomic/reserves.ts";
-import {startYizan,awaken,recordYizan} from "./abilities/h108c.ts";
-import {bindA,fanxiang,sunWindow} from "./abilities/h108a.ts";
+import {startProgress,prepareProgress,rewardWindow,countPayment} from "./atomic/progress.ts";
 import {startH207} from "./abilities/h207.ts";
 import {linkAtOpening} from "./atomic/reactions.ts";
 import {askCai} from "./abilities/cai-pilot.ts";
@@ -79,10 +78,8 @@ function begin(g: Game, seat: Seat, extra = false) {
   startH207(g);
   if(g.turn.number===0 && g.scenario.identity){
     startingGifts(g);
-    const sun=g.players.find(t=>t.general?.versionKey==="msgs-3004-classic");
-    if(sun && !bindA(g,sun.seat,"msgs-3004-classic",g.scenario.id))throw Error("Sun binding");
+    startProgress(g);
   }
-  startYizan(g);
   delete g.useRecord;
   delete g.raid;
   delete g.xia;
@@ -194,8 +191,7 @@ function enter(g: Game, phase: Phase, checked = false) {
   }
   emit(g, { type: "phase", actor, phase });
   scheduleThreshold(g,p,phase,"before");
-  if(phase==="prepare" && g.h108c?.owner===actor)awaken(g,actor);
-  if(phase==="prepare" && g.scenario.identity && g.h108a)fanxiang(g,g.sequence);
+  if(phase==="prepare" && g.scenario.identity)prepareProgress(g,p);
   if(phase==="prepare"||phase==="judge"||phase==="draw"){
     dispatch(g,{actor,point:phase==="prepare"?"准备阶段结束时":phase==="judge"?"判定阶段结束时":"摸牌阶段结束时"});
   }
@@ -269,7 +265,7 @@ function advance(g: Game) {
   while (!g.prompt && g.result === null) {
     if (++depth > 10000) throw new Error("Runaway effect loop");
     if(g.giftMarks?.length)followGifts(g);
-    if(g.h108a && g.stack.at(-1)?.kind!=="sun")sunWindow(g);
+    if(g.rewards && g.stack.at(-1)?.kind!=="progress")rewardWindow(g);
     if(g.prompt)break;
     if(!g.prompt)damageOffer(g);
     if(!g.prompt)fieldWindow(g);
@@ -352,6 +348,9 @@ function fork(g: Game): Game {
     ...(g.haoReceipts?{haoReceipts:[]}:{}),
     ...(g.chenJournal?{chenJournal:[]}:{}),
     ...(g.awakeningProof?{awakeningProof:undefined}:{}),
+    ...(g.rewardStart!==undefined?{rewardStart:undefined}:{}),
+    ...(g.rewardNotice?{rewardNotice:undefined}:{}),
+    ...(g.rewardExits?{rewardExits:undefined}:{}),
     ...(g.reserveNotice?{reserveNotice:undefined}:{}),
     ...(g.reactionNotice?{reactionNotice:undefined}:{}),
     ...(g.giftRewards?{giftRewards:undefined}:{}),
@@ -443,7 +442,7 @@ export function transition(previous: Game, input: Action) {
   }
   const g = fork(previous);
   const actor = action.actor;
-  if((action.type==="play" || action.type==="respond") && action.via)recordYizan(g,actor);
+  if((action.type==="play" || action.type==="respond") && action.via)countPayment(g,actor,action.via);
   switch (action.type) {
     case "activate":
       if(g.scenario.training && action.name==="蛊惑"){beginBluff(g,q);break}

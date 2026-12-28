@@ -1,5 +1,5 @@
 import {test,expect} from "nsh/test";
-import {exactSeat,trialGeneral,versions} from "../engine/abilities/h108.ts";
+import {exactSeat,trialGeneral,versions} from "./h108-reference.ts";
 import {laboratory} from "../standard/lab.ts";
 import {createGame} from "../engine/index.ts";
 for(const {versionKey} of versions)test(versionKey+" · reject empty, foreign, derived or partial loadouts",()=>{

@@ -1,17 +1,18 @@
-import {exactSeat} from "./h108.ts";
+// Isolated training reference. Production identity uses compiled progression programs.
+import {exactSeat} from "./h108-reference.ts";
 // Isolated classic identity fixtures. A trusted host owns binding and choice
 // checkpoints. Never serialize this extension into a public perspective.
-import type {Action,DamageEffect,Game} from "../model.ts";
-import {isBlack} from "../cards.ts";
-import {playChoices,legalActions,responses,sameAction} from "../rules.ts";
-import {canGift} from "../ruleset/permissions.ts";
-import {deck,gear,hand,move,processCard,receive,table} from "../movement.ts";
-import {detach,draw,emit,remove} from "../zones.ts";
-import {heal,lose} from "../damage.ts";
-import {commit} from "../use.ts";
-import {answer} from "../responses.ts";
-import {owned} from "./jobs.ts";
-import {muted} from "./loadout.ts";
+import type {Action,DamageEffect,Game} from "../engine/model.ts";
+import {isBlack} from "../engine/cards.ts";
+import {playChoices,legalActions,responses,sameAction} from "../engine/rules.ts";
+import {canGift} from "../engine/ruleset/permissions.ts";
+import {deck,gear,hand,move,processCard,receive,table} from "../engine/movement.ts";
+import {detach,draw,emit,remove} from "../engine/zones.ts";
+import {heal,lose} from "../engine/damage.ts";
+import {commit} from "../engine/use.ts";
+import {answer} from "../engine/responses.ts";
+import {owned} from "../engine/abilities/jobs.ts";
+import {muted} from "../engine/abilities/loadout.ts";
 
 export const h108c=[
   {versionKey:"msgs-2213-classic",revision:35799,hp:2,maxHp:6,skills:{"仁释":"sk-2240","武缘":"sk-2241","怀子":"sk-2242"}},
@@ -156,13 +157,7 @@ export function preventSlash(g:Trial,hit:DamageEffect){
 }
 
 const via="msgs-2468-classic/sk-2469";
-export function startYizan(g:Game){
-  if(!g.scenario.identity || g.h108c)return;
-  const p=g.players.find(p=>p.general?.versionKey==="msgs-2468-classic");
-  if(p && !bindC(g,p.seat,"msgs-2468-classic",g.scenario.id))throw Error("Unbound 翊赞");
-}
-
-export function recordYizan(g:Game,actor:number){
+export function recordYizan(g:Trial,actor:number){
   const s=gate(g,actor,"翊赞");
   if(!s)throw Error("Invalid 翊赞 owner");
   g.h108c={...s,uses:s.uses+1};
@@ -172,7 +167,7 @@ export function recordYizan(g:Game,actor:number){
 // Include actual equipment costs in the normal card/response legality pass.
 // Hand pairs use the opposite order from Spear, so even the existing
 // material-based selection menu keeps the two otherwise identical uses apart.
-export function yizanForms(g:Game,actor:number){
+export function yizanForms(g:Trial,actor:number){
   const s=gate(g,actor,"翊赞"),p=g.players[actor];
   if(!s || g.turn.lockedHand===actor)return [];
   const pool=owned(p),basics=[...new Set(g.scenario.cards.filter(c=>c.family==="基本").map(c=>c.name))];

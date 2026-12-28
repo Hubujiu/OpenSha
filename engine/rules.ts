@@ -18,7 +18,7 @@ import {distanceReduction,nearbyTargets,closingActions} from "./atomic/history.t
 import {zhenExempt} from "./abilities/h4b-zhen.ts";
 import {canChun,freeTrick} from "./abilities/h4b-chun.ts";
 import {chunSkill} from "./abilities/h4b-chun-binding.ts";
-import {yizanForms} from "./abilities/h108c.ts";
+import {conversionForms} from "./atomic/progress.ts";
 import {liegongBlocked} from "./abilities/msgs-3525.ts";
 import {huang} from "./abilities/h207-binding.ts";
 import {canMuster} from "./abilities/pilot-windows.ts";
@@ -362,7 +362,7 @@ function materials(g: Game, p: Player, q: Prompt) {
     for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++)
       if(sameSuit(g,p,ids[i],ids[j]))list.push({card:ids[i],as:"万箭齐发",materials:[ids[i],ids[j]]});
   }
-  if(g.scenario.identity && g.h108c?.owner===p.seat)list.push(...yizanForms(g,p.seat));
+  if(g.conversion?.owner===p.seat)list.push(...conversionForms(g,p));
   return list;
 }
 

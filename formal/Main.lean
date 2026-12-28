@@ -217,6 +217,7 @@ def validate (t : Transcript) (complete : Bool) : Except String Frame := do
     unless Gift.check t.initial t.moves do throw "invalid gift history or reward"
     unless Reaction.check t.initial t.moves do throw "invalid reaction choice or history"
     unless Reserve.check t.initial t.moves do throw "invalid reserve choice or history"
+    unless Progress.check t.initial t.moves do throw "invalid recovery or equipment reward"
     return last
   -- Only the failure path is replayed for a human-readable diagnostic.
   unless Kernel.opening t.initial do

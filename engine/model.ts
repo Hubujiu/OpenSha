@@ -195,11 +195,11 @@ export type Prompt =
 export type Action = { actor: Seat; at: number } & (
   | { type: "choose"; index: number }
   | { type: "activate"; name: string }
-  | { type: "play"; card: CardId; target: Seat | null; extra?: Seat[]; as?: string; materials?: CardId[]; via?: "msgs-2468-classic/sk-2469" }
+  | { type: "play"; card: CardId; target: Seat | null; extra?: Seat[]; as?: string; materials?: CardId[]; via?: import("./skill-dsl/progress-book.ts").ConversionKey }
   | { type: "recast"; card: CardId }
   | { type: "end" }
   | { type: "discard"; card: CardId }
-  | { type: "respond"; card: CardId; as?: string; materials?: CardId[]; via?: "msgs-2468-classic/sk-2469" }
+  | { type: "respond"; card: CardId; as?: string; materials?: CardId[]; via?: import("./skill-dsl/progress-book.ts").ConversionKey }
   | { type: "pass" }
 );
 
@@ -285,7 +285,7 @@ export type Effect =
   | import("./abilities/raid-window.ts").RaidEffect
   | import("./abilities/pilot-windows.ts").PilotEffect
   | import("./abilities/h207.ts").Choice
-  | {kind:"sun"; choice:"self"|"patient"|"draw"|"pass"}
+  | import("./atomic/progress.ts").ProgressStep
   | import("./atomic/reactions.ts").ReactionStep
   | import("./atomic/gifts.ts").GiftStep
   | import("./atomic/sets.ts").SetStep
@@ -327,7 +327,7 @@ export type EventData =
   | { type: "death" | "selected"; actor: Seat; voiceOrigins?:readonly import("./voice-origin.ts").LifecycleVoiceOrigin[] }
   | { type: "skill"; actor: Seat; name: string;
       origin?:{versionKey:string;skillId:string;sourceId:"printed"|`sk-${number}`;branchId:string} |
-        {versionKey:"msgs-3004-classic";skillId:"sk-3007";sourceId:"derived";branchId:"base"} }
+        import("./skill-dsl/progress-book.ts").GrantedOrigin }
   | { type: "take"; actor: Seat; target: Seat; card: CardId | null; obtain: boolean }
   | { type: "judge"; actor: Seat; name: string; card: CardId }
   | { type: "phase" | "skip"; actor: Seat; phase: Phase }
@@ -383,7 +383,7 @@ export interface Game {
   suitTrack?:import("./atomic/reactions.ts").SuitTrack;
   giftRewards?:{id:number;owner:number;start:number;stop:number}[];
   giftMarks?:import("./atomic/gifts.ts").GiftMark[];
-  h108c?:import("./abilities/h108c.ts").State;
+  conversion?:import("./atomic/progress.ts").PaymentState;
   h207?:import("./abilities/h207.ts").Window;
   raid?:import("./abilities/raid-window.ts").RaidState;
   returnHistory?:{turn:number;cards:number[]};
@@ -391,7 +391,10 @@ export interface Game {
   commandHero?:import("./abilities/msgs-3670.ts").Command;
   reserveStock?:import("./atomic/reserves.ts").ReserveStock;
   reserveNotice?:number;
-  h108a?:import("./abilities/h108a.ts").State;
+  rewardStart?:number;
+  rewardNotice?:number;
+  rewardExits?:number[];
+  rewards?:import("./atomic/progress.ts").RewardState;
   reactionNotice?:number;
   relations?:import("./atomic/reactions.ts").Relation[];
   hiddenNames?:readonly import("./atomic/reserves.ts").RecordName[];

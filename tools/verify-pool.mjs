@@ -123,6 +123,21 @@ function checkNestedSuits(history,seed){
   reject("branch",row=>delete row.next.pilot.reactionCue,index+1);
 }
 
+// A tagged basic cannot bypass suppression in a dying window. The only
+// physical card is an ordinary Slash. This used to produce an illegal
+// tenth payment, followed by a rescue.
+function checkSuppression(history){
+  assert.equal(history.moves.length,254);
+  const s=history.moves[252].next,t=history.moves[253].next;
+  assert.equal(s.people[1].general,"msgs-2468-classic");
+  assert.deepEqual([s.people[1].hand,s.pilot.silenced,s.pilot.yizan,s.pilot.longyuan],[[19],[1],9,true]);
+  assert.deepEqual([t.prompt,t.people[1].life,t.people[1].hp,t.pilot.yizan,t.pilot.longyuan],[0,2,0,9,true]);
+  for(const field of ["yizan","longyuan"]){
+    rejectPrefix(history,253,"silence-"+field,row=>row.next.pilot[field]=field==="yizan"?10:false,
+      /invalid pilot continuation/,/Tagged payment progression/);
+  }
+}
+
 function checkProgression(history){
   const index=history.moves.findIndex(({next})=>next.revision===83);
   const event=({next})=>next.journal.find(r=>r.begin?.event.point==="draw").begin;
@@ -271,6 +286,7 @@ function play(scenario,seed,varied=false,trace=false,cold=false){
       if(matrixProof && seed===10026)checkProgression(history);
       if(matrixProof && seed===10141)checkSelfGift(history);
       if(matrixProof && seed===10251)checkEquipment(history);
+      if(matrixProof && seed===10328)checkSuppression(history);
     }
   }catch(e){
     const g=match.state;

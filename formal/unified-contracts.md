@@ -326,3 +326,21 @@ reconstructs the menu and checks the chosen physical route, owner, public
 cue, subsequent authorization, retained mode and per-turn suit exception.
 Eight finite domains add 1,758 observations. The full command log is needed
 to validate a private continuation across a cold restore.
+
+## Recovery, grants and tagged payments
+
+`ProgressSpec.lean` specifies the actual recovery window, insertion of a
+unique beneficiary, living wounds, one-time growth, revocation, grants,
+equipment departures and tagged payments. Theorems cover ownership and
+distinctness of the materials, the masked secondary receipt and the
+preparation threshold. `Intent.tagged_owner` also requires the skill to be
+available to the paying actor at that instant.
+
+`ProgressReplay.lean` checks the menu, draw route, origin and transfer
+indices. Its conservation equation credits each eligible departure once
+and consumes one credit per completed equipment choice, including a pass.
+When death or suppression changes within a command, the projected indices
+are required to be an ordered subsequence of physical departures. The
+finite differential adds 4,273 observations, including both sides of the
+rescue in mixed seed 10328. The independent replay rejects nine alternative
+menu indices and six changes to the reward record.

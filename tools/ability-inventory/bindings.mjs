@@ -25,6 +25,7 @@ export function installedBindings(program, root, skills, atomicNames) {
   const catalog = value('content/hero-catalog.ts', 'heroCatalog');
   const queries = value('content/skill-queries.ts', 'skillQueries');
   const actions = value('content/skill-actions.ts', 'skillActions');
+  const progressions = value('content/skill-progress.ts', 'skillProgress');
   const reserves = value('content/skill-reserves.ts', 'skillReserves');
   const reactions = value('content/skill-reactions.ts', 'skillReactions');
   const gifts = value('content/skill-gifts.ts', 'skillGifts');
@@ -53,6 +54,39 @@ export function installedBindings(program, root, skills, atomicNames) {
     const custom = profile.identity.rulePack ? JSON.parse(profile.identity.rulePack).rules : [];
     for (const skill of hero.skills) for (const [index, id] of skill.dslRuleIds.entries()) {
       if ((skill.dslRuleSchemas?.[index] ?? skill.dslSchema) === 3) {
+        const progress = progressions.find(a => a.id === id);
+        if (progress) {
+          const {key,versionKey,watch,grant,revoke} = progress;
+          if (key !== skill.key || versionKey !== hero.versionKey) throw new Error('Foreign progression ' + id);
+          const clauses = {
+            healed: ['ask draw trackRecipient actualRecovery','recordRecovery rewardWindow runProgress'],
+            conversion: ['selectCards materialSets conversionTag maskSecondary countPayment','conversionForms countPayment'],
+            prepare: grant ? ['livingRecipient raiseCap heal grantAndRevoke eachGearExit ask draw','prepareProgress countExits ownsGrant rewardWindow runProgress'] :
+              ['testProgress overridePrice','prepareProgress conversionForms']
+          };
+          const [ops,fns] = clauses[watch];
+          const names = ['announce',...ops.split(' ')];
+          if (names.some(n => !atomicNames.has(n))) throw new Error('Unknown progression operation ' + id);
+          const module = source('engine/atomic/progress.ts');
+          const dispatcher = name => {
+            const fn = module.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === name && n.body?.statements.length);
+            if (!fn) throw new Error('Missing progression dispatcher ' + name);
+            return {...location(root,fn),function:name};
+          };
+          const dispatchers = [...fns.split(' '),'startProgress','publish'].map(dispatcher);
+          if (grant) {
+            const edges = skills.grants.filter(r => r.key === grant.key && r.requiresSpent === key && r.revoke === revoke);
+            if (edges.length !== 1 || evidence.has(grant.key) || progress.require[2] !== revoke)
+              throw new Error('Unlicensed progression ' + grant.key);
+            evidence.set(grant.key,[{id,point:grant.watch,requiresSpent:key,operations:['announce','ask','draw','eachGearExit'],
+              origin:'content/skill-progress.ts',dispatcher:dispatcher('countExits'),
+              continuations:['ownsGrant','rewardWindow','runProgress','publish'].map(dispatcher)}]);
+          }
+          if (!evidence.has(key)) evidence.set(key, []);
+          evidence.get(key).push({id,point:watch,operations:names.sort(),origin:'content/skill-progress.ts',
+            dispatcher:dispatchers[0],continuations:dispatchers.slice(1)});
+          continue;
+        }
         const reserve = reserves.find(a => a.id === id);
         if (reserve) {
           const {key,versionKey,trigger} = reserve;

@@ -11,6 +11,8 @@ export type EventCapability = "recordChoice"|"sampleOwned"|"useEquipment"|"shiel
   "ifHandBelow"|"turnOver"|"giveUpTo"|"choose"|"claim"|"take"|"arrangeTop"|"judge"|"turnBonus"|
   "distribute"|"nextPoint"|"again"|"resolveStrike"|"resumeUse";
 
+export type ProgressCapability="actualRecovery"|"trackRecipient"|"livingRecipient"|"raiseCap"|"grantAndRevoke"|"eachGearExit"|"materialSets"|"conversionTag"|"maskSecondary"|"countPayment"|"testProgress"|"overridePrice";
+
 export type ReserveCapability="recordName"|"cancelTargets"|"compareHands"|"inspectOptIn"|"suitException"|"postAll"|"claimOne"|"returnOnDeath"|"rankHands"|"alternate"|"killCredit"|"watchPossession";
 
 export type ReactionCapability="firstSuit"|"afterUse"|"discardZone"|"linkSeat"|"mirrorActual"|"effectiveColor"|"linkedCount"|"originalTargets"|"cancelSelf"|"familyChoice"|"restrictHand";
@@ -34,7 +36,7 @@ export type HistoryCapability = "countUse"|"onCount"|"atClose"|"denyResponse"|"a
 
 export type Capability = Readonly<{
   id:string;
-  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability|TransferCapability|SetCapability|OfferCapability|FieldCapability|GiftCapability|ReactionCapability|ReserveCapability;
+  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability|InterceptCapability|TransferCapability|SetCapability|OfferCapability|FieldCapability|GiftCapability|ReactionCapability|ReserveCapability|ProgressCapability;
   reads:readonly string[];
   writes:readonly string[];
   suspends:boolean;
@@ -43,6 +45,30 @@ export type Capability = Readonly<{
 }>;
 
 const definitions:Capability[]=[
+  {id:"events.actualRecovery",operation:"actualRecovery",reads:["health","event","phase","turn"],writes:["request"],suspends:true,
+    contracts:["OpenSha.Progress.recovery_scope"],boundary:"Reserve only the positive recovery of the current play-phase seat."},
+  {id:"history.trackRecipient",operation:"trackRecipient",reads:["request","movement"],writes:["recipients"],suspends:false,
+    contracts:["OpenSha.Progress.beneficiary_iff","OpenSha.Progress.remember_once"],boundary:"Record a distinct beneficiary only for an actual draw on their branch."},
+  {id:"filter.livingRecipient",operation:"livingRecipient",reads:["recipients","health"],writes:[],suspends:false,
+    contracts:["OpenSha.Progress.wounded_iff"],boundary:"Test for a living wounded recipient at the exact prefix before growth."},
+  {id:"health.raiseCap",operation:"raiseCap",reads:["health","entitlement"],writes:["health"],suspends:false,
+    contracts:["OpenSha.Progress.growth_once"],boundary:"Raise maximum health by the authorized amount once before healing."},
+  {id:"skills.grantAndRevoke",operation:"grantAndRevoke",reads:["progression","entitlement"],writes:["spent","skills"],suspends:false,
+    contracts:["OpenSha.Progress.revoked","OpenSha.Progress.granted"],boundary:"Remove the old key and grant the derived key on the same transition."},
+  {id:"events.eachGearExit",operation:"eachGearExit",reads:["movements","entitlement"],writes:["request","cursor"],suspends:true,
+    contracts:["OpenSha.Progress.exit_iff"],boundary:"Count each equipment departure after the exact acquisition index, once."},
+  {id:"conversion.materialSets",operation:"materialSets",reads:["hand","equipment","family","threshold"],writes:["choice"],suspends:true,
+    contracts:["OpenSha.Progress.material_scope"],boundary:"Select distinct owned materials and require at least one of the stated family."},
+  {id:"conversion.conversionTag",operation:"conversionTag",reads:["source","reply","action"],writes:["command"],suspends:false,
+    contracts:["OpenSha.Progress.tag_only"],boundary:"A declared conversion cannot be charged through an ordinary use of the same materials."},
+  {id:"conversion.maskSecondary",operation:"maskSecondary",reads:["materials","declaration"],writes:["receipts"],suspends:false,
+    contracts:["OpenSha.Progress.mask_secondary"],boundary:"One virtual face is represented by the first card while secondary faces stay masked."},
+  {id:"history.countPayment",operation:"countPayment",reads:["command","source"],writes:["count"],suspends:false,
+    contracts:["OpenSha.Progress.committed_once"],boundary:"Each committed play or reply with the exact source increments its receipt ledger once."},
+  {id:"filter.testProgress",operation:"testProgress",reads:["count","phase"],writes:["spent"],suspends:false,
+    contracts:["OpenSha.Progress.progress_iff"],boundary:"Check the count only on entering the required phase."},
+  {id:"conversion.overridePrice",operation:"overridePrice",reads:["spent","price"],writes:[],suspends:false,
+    contracts:["OpenSha.Progress.price_before","OpenSha.Progress.price_after"],boundary:"A recorded threshold substitutes the declared material count for later uses."},
   {id:"history.recordName",operation:"recordName",reads:["printedNames","fields","private"],writes:["private","fields"],suspends:true,
     contracts:["OpenSha.Reserve.fresh_record"],boundary:"Associate one unused non-equipment card name with a private physical deposit."},
   {id:"use.cancelTargets",operation:"cancelTargets",reads:["stack","use","record"],writes:["stack","discard"],suspends:false,

@@ -1,3 +1,5 @@
+import {rewardState,rewardMatches} from "./atomic/progress-check.ts";
+import {conversionKey,earned,promotionFor,growthFor,tagged,recoveryFor} from "./skill-dsl/progress-book.ts";
 import {reserveState,reserveView,reserveMatches} from "./atomic/reserve-check.ts";
 import {reserveFor,exceptionFlag,suitExempt,postSuit} from "./skill-dsl/reserve-book.ts";
 import {reactionCue,reactionView,reactionMatches,trackView} from "./atomic/reaction-check.ts";
@@ -80,8 +82,8 @@ export function project(g: Game) {
     return {
       general:ruleIdentity(p.general), slots:Object.keys(p.equipment),
       role:roleCode[p.role], hp:p.hp, cap:p.maxHp, life:lifeCode[p.life],
-      returned:p.spent?.includes("msgs-3004-classic/sk-3642")??false,
-      patients:g.h108a?.owner===i?g.h108a.patients:[],aiding:g.h108a?.owner===i && g.h108a.offer==="aid",
+      returned:p.spent?.some(key=>key===growthFor(p.general?.versionKey)?.key)??false,
+      patients:g.rewards?.owner===i?g.rewards.patients:[],aiding:g.rewards?.owner===i && g.rewards.offer==="aid",
       ...(p.escrow?.length?{escrow:[...p.escrow]}:{}),
       fields:[...p.fields??[]], awakened:p.spent?.some(k=>k===thresholdFor(p.general?.versionKey)?.key)??false,
       hand:p.hand, equipment:Object.values(p.equipment), storage:p.storage,
@@ -120,7 +122,7 @@ export function project(g: Game) {
       return step?.kind==="cai"&&step.stage==="commit"&&step.action.type==="play"&&step.action.as===memory.names[memory.next]?[step.action.card]:[];
     })}:undefined;
   const waiting=queuedDraws(g);
-  const reserve=reserveView(g,first);
+  const reserve=reserveView(g,first),reward=rewardState(g);
   const reaction=reactionView(g,first),suitTrack=trackView(g);
   const request=giftChoice(g,first);
   const group=setReceipt(first),offerTicket=offerView(g,first),field=fieldView(g,first);
@@ -145,6 +147,7 @@ export function project(g: Game) {
       ...(group?{group}:{}),
       ...(waiting.length?{queuedDraws:waiting}:{}),
       ...(g.visits?.length?{visits:g.visits}:{}),
+      ...(reward?{reward}:{}),
       ...reserveState(g),
       ...(reserve?{reserve}:{}),
       ...(g.reactionNotice?{reactionCue:reactionCue(g)}:{}),
@@ -199,7 +202,7 @@ export function project(g: Game) {
       xiaHarm:g.turn.xiaHarm??0,xiaHits:people.some(p=>p.general==="msgs-14396-classic")?g.applied??[]:[],
       xiaSkips:g.xia?g.turn.skipped.map(p=>phases.indexOf(p)):[],
       xiaMenus:first?.kind==="xia"&&q?.kind==="pick"?q.options.flatMap(o=>{const e=o.steps[0];return e?.kind==="xia"&&e.stage==="plan"?[e.mask]:e?.kind==="xia"&&e.stage==="slash"?[e.target*3+e.face]:[]}):[],
-      yizan:g.h108c?.uses??0,longyuan:g.h108c?.awake??false,
+      yizan:g.conversion?.uses??0,longyuan:g.conversion?.awake??false,
       returns:first?.kind==="donate"&&first.stage==="use"?[first.card]:returns,
       pangCost:forced&&forced.stage!=="choose"?forced.cards[0]+1:0,
       supplyCard:supply===undefined?0:supply+1,
@@ -277,10 +280,10 @@ export function command(a: Action) {
   // Only choose uses a menu index. For play/reply zero denotes a legacy
   // declaration, positive values identify an explicit conversion source.
   const via=a.type==="play" || a.type==="respond"?a.via:undefined;
-  if(via!==undefined && via!=="msgs-2468-classic/sk-2469")throw Error("Unknown conversion source");
+  const source=via===undefined?undefined:conversionKey(via);
   return {
     name:a.type === "activate" ? a.name : a.type === "play" || a.type === "respond" ? a.as ?? "" : "",
-    stamp:a.at, actor:a.actor, kind:actionCode[a.type], choice:a.type === "choose" ? a.index : via ? 2469 : 0,
+    stamp:a.at, actor:a.actor, kind:actionCode[a.type], choice:a.type === "choose" ? a.index : source?.wire.choice??0,
     costs:a.type === "play" || a.type === "respond" ? a.materials ?? [a.card] : "card" in a ? [a.card] : [],
     targets:a.type === "play" && a.target !== null ? [a.target,...a.extra ?? []] : [],
   };
@@ -299,6 +302,7 @@ const heroes = new Map<string,number>([...roster,...pilotRoster].map(h=>[h.name,
 heroes.set("",0);
 const canSkip = (s:Frame) => !!s.people[s.actor] && !!skipPhase(visible(s,s.people[s.actor],s.actor),s.flags,"discard");
 export function checkOpening(s: Frame) {
+  requireRule(!s.pilot.reward,"initial reward ledger");
   requireRule(!s.pilot.reserve&&!s.pilot.reserveCue&&!s.pilot.namedCards&&!s.pilot.pledges&&!s.pilot.polarity,"initial reserve ledger");
   requireRule(!s.pilot.reactionCue&&!s.pilot.reaction&&!s.pilot.relations&&!s.pilot.suitTrack,"initial reaction ledger");
   requireRule(!s.pilot.giftChoice&&!s.pilot.gifts&&!s.pilot.giftRewards,"initial gift ledger");
@@ -774,10 +778,13 @@ export function certify(before: Frame, next: Frame, c: Command) {
   }else requireRule(next.pilot.blocked===(before.pilot.blocked && next.turn===before.turn),"turn restriction lifetime");
   requireRule(useLedger(before,next,c),"turn use ledger");
   requireRule(sameData(before.book,next.book),"changed rule pack");
-  const paid=(c.kind===2 || c.kind===6) && c.choice===2469;
+  const paid=(c.kind===2 || c.kind===6) && !!tagged(c.choice);
   const uses=before.pilot.yizan+Number(paid);
-  const wake=uses>=3 && next.people.some((p,i)=>p.general==="msgs-2468-classic" && prepared(before,next,i));
-  requireRule(next.pilot.yizan===uses && next.pilot.longyuan===(before.pilot.longyuan || wake),"翊赞/龙渊 ledger");
+  const wake=next.people.some((p,i)=>{
+    const promotion=promotionFor(p.general);
+    return promotion&&earned(uses,promotion.require[1],prepared(before,next,i));
+  });
+  requireRule(next.pilot.yizan===uses && next.pilot.longyuan===(before.pilot.longyuan || wake),"Tagged payment progression");
   if (c.kind === 1 && c.name.startsWith("rule#")) {
     const v = rulesView(before);
     const r = before.book.find(r=>activeName(r.id) === c.name && canInvoke(r,before.actor,v,before.flags));
@@ -866,14 +873,14 @@ export function certify(before: Frame, next: Frame, c: Command) {
     const add=p.aiding && c.kind===0 && c.choice===0 && !p.patients.includes(before.owner) &&
       next.transfers.some(m=>m.src===deck && m.dst===hand(before.owner));
     requireRule(sameList(q.patients,add?[...p.patients,before.owner]:p.patients) &&
-      [p,q].every(r=>r.general==="msgs-3004-classic" || (!r.returned && !r.aiding && !r.patients.length)) &&
-      (!p.returned || q.returned),"Sun beneficiaries");
+      [p,q].every(r=>!!recoveryFor(r.general) || (!r.returned && !r.aiding && !r.patients.length)) &&
+      (!p.returned || q.returned),"Recovery beneficiaries");
     if(q.aiding)requireRule(!q.returned && next.prompt===2 && next.actor===i && next.phase===3 &&
-      next.people[next.owner].changes.some(d=>d.kind===2),"Sun recovery");
+      next.people[next.owner].changes.some(d=>d.kind===2),"Recovery trigger");
     let grant=!p.returned && q.returned;
     if(grant)requireRule(p.general===q.general && p.life===0 && prepared(before,next,i) &&
       q.changes.some((d,j)=>d.kind===2 && d.amount===1 && q.changes[j-1]?.kind===5) &&
-      patientAtGrowth(before,next,p.patients),"Sun awakening");
+      patientAtGrowth(before,next,p.patients),"Recovery progression");
     for (const d of q.changes){current=trialVitals(current,d,grant);if(d.kind===5)grant=false;}
     requireRule(!grant,"missing growth");
     requireRule(current.hp === q.hp && current.cap === q.cap && current.life === q.life,"health ledger");
@@ -882,6 +889,7 @@ export function certify(before: Frame, next: Frame, c: Command) {
   requireRule(supplyTargetsMatch(before,next,c),"Han supply exact pending target");
   requireRule(equipmentMatches(before,next,c),"exact Yue end window, physical cost and exclusive source outcome");
   requireRule(offerMatches(before,next,c),"Paid selection, response and settlement authority");
+  requireRule(rewardMatches(before,next,c),"Recovery and equipment rewards");
   requireRule(reserveMatches(before,next,c),"Reserve choice or history");
   requireRule(reactionMatches(before,next,c),"Reaction choice or history");
   requireRule(requestMatches(before,next,c),"Gift request or exact payment");

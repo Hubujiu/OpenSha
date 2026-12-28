@@ -1,4 +1,4 @@
-import {exactSeat} from "../engine/abilities/h108.ts";
+import {exactSeat} from "./h108-reference.ts";
 // Private version-bound host hooks. No registration by display name.
 import type {Game,Player} from "../engine/model.ts";
 import {isBlack} from "../engine/cards.ts";

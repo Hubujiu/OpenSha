@@ -21,7 +21,7 @@ import {mouCaoStep,mouCaoBefore} from "./abilities/h4b-mou-cao.ts";
 import {zhenStep} from "./abilities/h4b-zhen.ts";
 import {chunStep} from "./abilities/h4b-chun.ts";
 import {xiaStep as mouXiaStep} from "./abilities/h4b-xia.ts";
-import {sunAnswer} from "./abilities/h108a.ts";
+import {runProgress} from "./atomic/progress.ts";
 import {onTiming,resolveH207} from "./abilities/h207.ts";
 import {raidStep} from "./abilities/raid-window.ts";
 import {scheduleRaid} from "./use.ts";
@@ -149,7 +149,7 @@ export function resolveEffect(g: Game, e: CardEffect) {
     case "targetCheck": recordTarget(g,e.use); break;
     case "h207":resolveH207(g,e);break;
     case "reaction":runReaction(g,e);break;
-    case "sun":sunAnswer(g,e.choice);break;
+    case "progress": runProgress(g,e); break;
     case "donate": runGift(g,e); break;
     case "time":
       if(e.point===useTimings[5])watchTarget(g,e.use);

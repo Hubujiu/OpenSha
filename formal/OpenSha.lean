@@ -1,3 +1,4 @@
+import OpenSha.ProgressReplay
 import OpenSha.ReserveReplay
 import OpenSha.ReactionReplay
 import OpenSha.GiftReplay

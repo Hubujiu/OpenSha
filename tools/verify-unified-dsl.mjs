@@ -1,3 +1,8 @@
+import {progressPrograms} from "../engine/skill-dsl/installed.ts";
+import {paidForm,earned,actualRecovery,eligibleRecipient,newBeneficiary,equipmentExit} from "../engine/skill-dsl/progress-book.ts";
+import {material} from "../engine/intent.ts";
+import {beginUse} from "../engine/conversions.ts";
+import {unifiedIdentity} from "../standard/unified-identity.ts";
 import {reservePrograms} from "../engine/skill-dsl/installed.ts";
 import {balance,ranked,suitExempt,departed,canAlternate,privateView,credit,escrowWindow} from "../engine/skill-dsl/reserve-book.ts";
 import {reactionPrograms} from "../engine/skill-dsl/installed.ts";
@@ -296,6 +301,53 @@ for(const total of [0,1,2,3,4,8,255])for(const spent of [0,1,2,3,4,8,254,255,256
 for(const seats of [[],[1],[1,1],[0,2],[1,0,1],[0,1,2,3],[1,2,3,4,0]])for(let actor=0;actor<5;actor++)
   for(const minimum of [2,3,4,5,6])add({domain:"originalSet",seats,actor,minimum},()=>originalSet(seats,actor,minimum));
 
+for(let actor=0;actor<5;actor++){
+  for(const past of [[],[0],[1,2],[4,0,2],[0,1,2,3,4]])for(const chose of [false,true])for(const drew of [false,true])
+    add({domain:"rememberDraw",past,actor,chose,drew},()=>newBeneficiary(past,actor,chose,drew));
+  for(const owner of [0,1,3,4])for(const [phase,name] of ["prepare","judge","draw","play","discard","end"].entries())
+    for(const turn of [0,1,73])for(const amount of [0,1,3])
+      add({domain:"actualHeal",phase,actor,owner,turn,amount},()=>actualRecovery(name,owner,actor,turn,amount));
+  const slot=4+4*actor;
+  for(let src=0;src<23;src++)for(let dst=0;dst<23;dst++)
+    add({domain:"lossIndex",src,dst,slot},()=>equipmentExit(src,dst,slot));
+}
+for(const life of [0,1,2])for(let hp=-2;hp<8;hp++)for(const cap of [1,3,4,5,6])
+  add({domain:"livingWound",life,hp,cap},()=>eligibleRecipient(life,hp,cap));
+for(const minimum of [1,3,5,255])for(const uses of [0,1,2,3,4,5,255,256])for(const prepare of [false,true])
+  add({domain:"commitLimit",minimum,uses,prepare},()=>earned(uses,minimum,prepare));
+for(const a of progressPrograms.filter(a=>a.watch==="conversion")){
+  const j=catalog.findIndex(row=>row[1]!==0),k=catalog.findIndex((row,i)=>i!==j&&row[1]!==0);
+  const owned=[19,j,k,slash].filter((id,i,ids)=>ids.indexOf(id)===i);
+  for(const awake of [false,true])for(const kind of [2,6])
+    for(const costs of [[],[19],[j],[19,j],[j,19],[j,k],[19,19],[19,j,k],[19,162]])
+      for(const name of ["杀","雷杀","火杀","酒","桃","闪"]){
+        const command={kind,choice:a.wire.choice,costs,name,stamp:2,actor:1,targets:[]};
+        add({domain:"taggedPair",command,awake,owned},()=>{
+          const paid=paidForm(a,awake,owned,costs,id=>catalog[id][1]===0);
+          return {paid,receipts:paid?beginUse([],command):[]};
+        });
+      }
+}
+// Reconstruct the formerly offered self-save from the last legal command.
+// The same payment must work after lifting temporary skill suppression.
+{
+  const ids=[363,2468,228,13676,3521].map(id=>"msgs-"+id+"-classic");
+  let m=newMatch(unifiedIdentity(ids),10328);
+  while(m.state.revision<253)m=submit(m,chooseBotAction(perspective(m.state,m.state.prompt.actor)));
+  const base=project(m.state);
+  assert.deepEqual([base.pilot.silenced,base.people[1].hand,base.pilot.yizan,base.pilot.longyuan],[[1],[19],9,true]);
+  for(const silenced of [[],[1],[2]])for(const choice of [0,2469,2470])for(const awake of [false,true]){
+    const state=structuredClone(base);
+    Object.assign(state,{revision:254,actor:1,prompt:5,demand:4,patient:1});
+    Object.assign(state.people[1],{hp:0,life:1});
+    Object.assign(state.pilot,{silenced,longyuan:awake});
+    const command={kind:6,choice,costs:[19],name:"桃",stamp:254,actor:1,targets:[]};
+    const ok=choice===2469&&awake&&!silenced.includes(1);
+    assert.equal(material(state,state.people[1],command),ok);
+    assert.equal(validIntent(state,command),ok);
+    add({domain:"taggedAuthority",state,command},()=>({paid:material(state,state.people[1],command),valid:validIntent(state,command)}));
+  }
+}
 for(const a of reservePrograms){
   if(a.trigger==="afterDamage")for(const held of [0,1,2,3,4,5,6,7,12,162])
     for(const source of [0,1,2,3,4,5,6,7,12,162])for(const payable of [...new Set([0,1,2,3,4,5,6,7,12,162,held])])
@@ -548,7 +600,7 @@ writeFileSync(auditPath,["import OpenSha","import OpenSha.Unified","import OpenS
   "    | some info => unless info.isTheorem do throwError \"Contract is not a theorem: {name}\"",
   "    | none => throwError \"Missing contract: {name}\"",
   "  for (name, info) in env.constants do",
-  "    if ((`OpenSha.Unified).isPrefixOf name || (`OpenSha.UnifiedLowering).isPrefixOf name || (`OpenSha.UseHistory).isPrefixOf name || (`OpenSha.EventProgram).isPrefixOf name || (`OpenSha.Challenge).isPrefixOf name || (`OpenSha.Intercept).isPrefixOf name || (`OpenSha.Transfer).isPrefixOf name || (`OpenSha.SelectionSet).isPrefixOf name || (`OpenSha.Reserve).isPrefixOf name || (`OpenSha.Reaction).isPrefixOf name || (`OpenSha.Gift).isPrefixOf name || (`OpenSha.Field).isPrefixOf name || (`OpenSha.Offer).isPrefixOf name || (`OpenSha.Distribution).isPrefixOf name || required.contains name) && info.isTheorem then",
+  "    if ((`OpenSha.Unified).isPrefixOf name || (`OpenSha.UnifiedLowering).isPrefixOf name || (`OpenSha.UseHistory).isPrefixOf name || (`OpenSha.EventProgram).isPrefixOf name || (`OpenSha.Challenge).isPrefixOf name || (`OpenSha.Intercept).isPrefixOf name || (`OpenSha.Transfer).isPrefixOf name || (`OpenSha.SelectionSet).isPrefixOf name || (`OpenSha.Progress).isPrefixOf name || (`OpenSha.Reserve).isPrefixOf name || (`OpenSha.Reaction).isPrefixOf name || (`OpenSha.Gift).isPrefixOf name || (`OpenSha.Field).isPrefixOf name || (`OpenSha.Offer).isPrefixOf name || (`OpenSha.Distribution).isPrefixOf name || required.contains name) && info.isTheorem then",
   "      let axioms ← collectAxioms name","      for ax in axioms do",
   "        unless #[`propext, `Classical.choice, `Quot.sound].contains ax do",
   "          throwError \"Untrusted axiom {ax} in {name}\"",
@@ -580,6 +632,7 @@ for(let i=0;i<rows.length;i++){
 const report={schemaVersion:1,counts,total:rows.length,routingMoves,contracts,
   claim:"Finite differential observations; not a proof of all TypeScript executions.",
   paths:["engine/health.ts","engine/usage.ts","engine/ledger.ts","engine/match.ts","engine/skill-dsl/compiler.ts","engine/atomic/lower.ts","engine/atomic/actions.ts","engine/atomic/queries.ts","engine/atomic/events.ts",
+    "engine/atomic/progress.ts","engine/atomic/progress-check.ts","engine/skill-dsl/progress-book.ts",
     "engine/atomic/reserves.ts","engine/atomic/reserve-check.ts","engine/skill-dsl/reserve-book.ts",
     "engine/atomic/reactions.ts","engine/atomic/reaction-check.ts","engine/skill-dsl/reaction-book.ts",
     "engine/atomic/gifts.ts","engine/atomic/gift-check.ts","engine/skill-dsl/gift-book.ts",

@@ -1,3 +1,4 @@
+import {wireCode,decodeTag} from "./skill-dsl/progress-book.ts";
 import { legacyCourtIdentity, saveIdentity, scenarioId } from "./ruleset/pack.ts";
 import { legacyStockIdentity } from "./legacy-stock-save.ts";
 import type { Scenario } from "./cards.ts";
@@ -75,27 +76,26 @@ function row(a:Action) {
   switch(a.type) {
     case "choose": return [a.at,a.actor,0,a.index];
     case "activate": return [a.at,a.actor,1,a.name];
-    case "play": return [a.at,a.actor,a.via?8:2,a.card,a.target,a.as??null,a.extra??null,a.materials??null];
+    case "play": return [a.at,a.actor,wireCode(a.type,a.via),a.card,a.target,a.as??null,a.extra??null,a.materials??null];
     case "recast": return [a.at,a.actor,3,a.card];
     case "end": return [a.at,a.actor,4];
     case "discard": return [a.at,a.actor,5,a.card];
-    case "respond": return [a.at,a.actor,a.via?9:6,a.card,a.as??null,a.materials??null];
+    case "respond": return [a.at,a.actor,wireCode(a.type,a.via),a.card,a.as??null,a.materials??null];
     case "pass": return [a.at,a.actor,7];
   }
 }
 function unpack(v:unknown):Action {
   if (!Array.isArray(v) || v.length<3 || v.length>8) throw new Error("Invalid move");
   const [at,actor,tag,card,target,as,extra,materials]=v;
-  switch(tag) {
+  const source=decodeTag(tag);
+  switch(source?(source.kind==="play"?2:6):tag) {
     case 0:return {at,actor,type:"choose",index:card};
     case 1:return {at,actor,type:"activate",name:card};
-    case 8:
-    case 2:return {at,actor,type:"play",...(tag===8?{via:"msgs-2468-classic/sk-2469" as const}:{}),card,target,as:as??undefined,extra:extra??undefined,materials:materials??undefined};
+    case 2:return {at,actor,type:"play",...(source?{via:source.via}:{}),card,target,as:as??undefined,extra:extra??undefined,materials:materials??undefined};
     case 3:return {at,actor,type:"recast",card};
     case 4:return {at,actor,type:"end"};
     case 5:return {at,actor,type:"discard",card};
-    case 9:
-    case 6:return {at,actor,type:"respond",...(tag===9?{via:"msgs-2468-classic/sk-2469" as const}:{}),card,as:target??undefined,materials:as??undefined};
+    case 6:return {at,actor,type:"respond",...(source?{via:source.via}:{}),card,as:target??undefined,materials:as??undefined};
     case 7:return {at,actor,type:"pass"};
     default: throw new Error("Invalid command kind");
   }

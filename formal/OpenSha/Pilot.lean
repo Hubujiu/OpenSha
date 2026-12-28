@@ -367,12 +367,12 @@ def mountedStep (s : Frame) (e : Entry) :=
        else t.transfers.all (fun m => m.src != 0 || m.dst != 2))
   else after
 
-def yizanStep (s : Frame) (e : Entry) :=
+def conversionStep (s : Frame) (e : Entry) :=
   let c := e.action
   let t := e.next
-  let uses := s.pilot.yizan + (if (c.kind == 2 || c.kind == 6) && c.choice == 2469 then 1 else 0)
-  let ready := uses >= 3 && t.people.zipIdx.any (fun (p,i) =>
-    p.general == "msgs-2468-classic" && Kernel.enteredPrepare s t i)
+  let uses := Progress.charge s.pilot.yizan ((c.kind == 2 || c.kind == 6) && Progress.registered c.choice)
+  let ready := t.people.zipIdx.any fun (p,i) =>
+    (Progress.promotion p.general).any fun a => Progress.earned uses a.threshold (Kernel.enteredPrepare s t i)
   t.pilot.yizan == uses && t.pilot.longyuan == (s.pilot.longyuan || ready)
 
 def mouHero := "msgs-4647-classic"
@@ -844,7 +844,7 @@ def louStep (s : Frame) (e : Entry) :=
 
 def walk (s : Frame) (tickets : Tickets) : List Entry → Bool
   | [] => true
-  | e :: es => louStep s e && xiaStep s e && closingStep s e && mouStep s e && zhenStep s e && chunStep s e && haoStep s e && yizanStep s e && mountedStep s e && commandStep s e && forcedReplyStep s e && raidStep s e && allocationStep s e tickets && Transfer.accepts s e.next e.action && walk e.next (issue s e tickets) es
+  | e :: es => louStep s e && xiaStep s e && closingStep s e && mouStep s e && zhenStep s e && chunStep s e && haoStep s e && conversionStep s e && mountedStep s e && commandStep s e && forcedReplyStep s e && raidStep s e && allocationStep s e tickets && Transfer.accepts s e.next e.action && walk e.next (issue s e tickets) es
 
 def giftName (i : Nat) := Gift.normalized (Deck.face i)
 

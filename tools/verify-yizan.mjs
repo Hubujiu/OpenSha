@@ -36,8 +36,8 @@ for(const seed of [1,9]){
   }
   assert.ok(m.state.result);
   assert.deepEqual(restore(mode,encode(m)).state,m.state);
-  assert.equal(m.state.h108c.uses,paid.length);
-  assert.equal(m.state.h108c.awake,seed===1);
+  assert.equal(m.state.conversion.uses,paid.length);
+  assert.equal(m.state.conversion.awake,seed===1);
   if(seed===1){
     assert.deepEqual(paid.map(x=>x[3]),[2,2,2,1]);
     const early=structuredClone(trace);

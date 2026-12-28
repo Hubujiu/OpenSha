@@ -1,3 +1,4 @@
+import OpenSha.ProgressBook
 import OpenSha.OfferBook
 import OpenSha.SetBook
 import OpenSha.TransferBook
@@ -21,21 +22,29 @@ structure Command where
   name : String
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
-namespace Yizan
+namespace Progress
 open Conversions
+
 def paid (owner : Nat) (awake : Bool) (owned : List Nat) (c : Command) : Bool :=
-  c.actor == owner && c.choice == 2469 && (c.kind == 2 || c.kind == 6) &&
-  ["杀","火杀","雷杀","闪","桃","酒"].contains c.name &&
-  c.costs.length == (if awake then 1 else 2) && decide c.costs.Nodup &&
-  c.costs.all (fun id => id < Deck.table.size && owned.contains id) &&
-  c.costs.any (fun id => (Deck.card id).family == 0)
+  (tagged c.choice).any fun a =>
+    classify c.actor owner c.choice a.wire c.kind && basic c.name &&
+    c.costs.all (· < Deck.table.size) &&
+    material (price a awake) owned c.costs (fun id => (Deck.card id).family == 0)
+
+theorem paid_nodup {owner awake owned c} (h : paid owner awake owned c) : c.costs.Nodup := by
+  unfold paid at h
+  cases eq : tagged c.choice with
+  | none => simp [eq] at h
+  | some a =>
+    rw [eq] at h
+    exact (material_scope ((Bool.and_eq_true _ _).mp h).2).2.1
 
 def receipts (c : Command) : List Receipt :=
   match c.costs with
-  | [a,b] => [⟨a,code c.name⟩,⟨b,6⟩]
+  | [a,b] => issuePair c.name a b
   | _ => issue c.kind c.name c.costs
 
-end Yizan
+end Progress
 
 namespace Intent
 open Targeting
@@ -186,8 +195,18 @@ theorem physical_or_spear {s : Frame} {p : Person} {c : Command}
   · contradiction
 
 def material (s : Frame) (p : Person) (c : Command) :=
-  ordinaryMaterial s p c || (p.general == "msgs-2468-classic" &&
-    Yizan.paid s.actor s.pilot.longyuan (p.hand ++ p.equipment) c)
+  ordinaryMaterial s p c || (Progress.tagged c.choice).any fun a =>
+    p.general == a.version && has s s.actor p a.key &&
+    Progress.paid s.actor s.pilot.longyuan (p.hand ++ p.equipment) c
+
+theorem tagged_owner {s : Frame} {p : Person} {c : Command} {a : Progress.Plan}
+    (source : Progress.tagged c.choice = some a) (valid : material s p c) :
+    p.general = a.version ∧ has s s.actor p a.key := by
+  have nonzero : c.choice ≠ 0 := by
+    intro h
+    simp [h,Progress.no_default] at source
+  simp [material,source,ordinaryMaterial,nonzero] at valid
+  exact valid.1
 
 def atlasRank : List Nat → Nat
   | [i] => (Deck.card i).rank

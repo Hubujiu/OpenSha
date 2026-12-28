@@ -23,7 +23,7 @@ theorem receipt_origin {s t : Frame} {es : List Entry} {r : Conversions.Receipt}
     r ∈ s.receipts ∨ ∃ e ∈ es, ∃ atFrame : Frame, accepts atFrame e = true ∧
       ((e.action.costs = [r.id] ∧ (e.action.kind = 2 ∨ e.action.kind = 6) ∧
         e.action.name ≠ "" ∧ r.kind = Conversions.code e.action.name) ∨
-       (e.action.choice = 2469 ∧ e.action.costs.length = 2 ∧ r ∈ Yizan.receipts e.action) ∨
+       (Progress.registered e.action.choice = true ∧ e.action.costs.length = 2 ∧ r ∈ Progress.receipts e.action) ∨
        (supplyUse atFrame e = true ∧ r.id = atFrame.pilot.supplyCard-1 ∧ r.kind = 1) ∨
        (declarationOK atFrame e.next e.action = true ∧ e.action.kind = 0 ∧
          ∃ m, atFrame.pilot.declaration = some m ∧ m.cards[e.action.choice]? = some r.id ∧

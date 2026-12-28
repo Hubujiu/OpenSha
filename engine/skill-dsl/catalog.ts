@@ -1,3 +1,6 @@
+import {skillProgress} from "../../content/skill-progress.ts";
+import {compileProgress,progressOperations} from "./progress.ts";
+import type {ProgressProgram} from "./progress.ts";
 import {skillReserves} from "../../content/skill-reserves.ts";
 import {compileReserves,reserveOperations} from "./reserves.ts";
 import type {ReserveProgram} from "./reserves.ts";
@@ -41,7 +44,7 @@ import {skillActions} from "../../content/skill-actions.ts";
 import {skillEvents} from "../../content/skill-events.ts";
 import {builtinSkillLibrary} from "../../content/skill-library.ts";
 import {wuSkillLibrary} from "../../content/wu-skill-library.ts";
-import {reservePrograms,reactionPrograms,giftPrograms,fieldPrograms,offerPrograms,setPrograms,transferPrograms,interceptPrograms,challengePrograms,actionPrograms,compiledQueries,eventPrograms,historyPrograms} from "./installed.ts";
+import {progressPrograms,reservePrograms,reactionPrograms,giftPrograms,fieldPrograms,offerPrograms,setPrograms,transferPrograms,interceptPrograms,challengePrograms,actionPrograms,compiledQueries,eventPrograms,historyPrograms} from "./installed.ts";
 import {compileQueries} from "./queries.ts";
 import {compileActions} from "./actions.ts";
 import type {ActionProgram,Instruction} from "./actions.ts";
@@ -50,10 +53,10 @@ import type {CompiledEvent} from "./events.ts";
 import {compileSkillLibrary} from "./library.ts";
 import {freezeData,invalid,list,object,plainData,text} from "./data.ts";
 
-type SourceProgram=Readonly<{kind:"rule"|"library"|"query"|"action"|"event"|"history"|"challenge"|"intercept"|"transfer"|"set"|"offer"|"field"|"gift"|"reaction"|"reserve";data:unknown}>;
+type SourceProgram=Readonly<{kind:"rule"|"library"|"query"|"action"|"event"|"history"|"challenge"|"intercept"|"transfer"|"set"|"offer"|"field"|"gift"|"reaction"|"reserve"|"progress";data:unknown}>;
 type SourceSkill=Readonly<{key:string;source:SkillBinding["source"];programs:readonly SourceProgram[]}>;
 type SourceHero=Readonly<{versionKey:string;profile:General;skills:readonly SourceSkill[]}>;
-type Executable=Rule|ReserveProgram|ReactionProgram|GiftProgram|FieldProgram|Offer|SetProgram|TransferPlan|Intercept|ChallengeProgram|HistoryProgram|ActionProgram|CompiledEvent|typeof compiledQueries[number];
+type Executable=Rule|ProgressProgram|ReserveProgram|ReactionProgram|GiftProgram|FieldProgram|Offer|SetProgram|TransferPlan|Intercept|ChallengeProgram|HistoryProgram|ActionProgram|CompiledEvent|typeof compiledQueries[number];
 type CheckedProgram=Readonly<{kind:SourceProgram["kind"];executable:Executable;capabilities:readonly string[]}>;
 type CheckedHero=Readonly<{versionKey:string;profile:General;skills:readonly Readonly<{
   key:string;programs:readonly CheckedProgram[];
@@ -66,6 +69,7 @@ const receipts=new WeakSet<CatalogAdmission>();
 const rawPrograms=new Map<number,SourceProgram>();
 const installed=new Map<number,Executable>();
 for(const [kind,source,book] of [
+  ["progress",skillProgress,progressPrograms],
   ["reserve",skillReserves,reservePrograms],
   ["reaction",skillReactions,reactionPrograms],
   ["gift",skillGifts,giftPrograms],
@@ -157,12 +161,13 @@ function recompile(program:SourceProgram,owner:SourceHero,key:string):CheckedPro
       return {kind,executable,capabilities:ruleCapabilities(executable)};
     });
   }
-  const executable=kind==="reserve"?compileReserves([data])[0]:kind==="reaction"?compileReactions([data])[0]:kind==="gift"?compileGifts([data])[0]:kind==="field"?compileFields([data])[0]:kind==="offer"?compileOffers([data])[0]:kind==="set"?compileSets([data])[0]:kind==="transfer"?compileTransfers([data])[0]:kind==="intercept"?compileIntercepts([data])[0]:kind==="challenge"?compileChallenges([data])[0]:kind==="query"?compileQueries([data])[0]:
+  const executable=kind==="progress"?compileProgress([data])[0]:kind==="reserve"?compileReserves([data])[0]:kind==="reaction"?compileReactions([data])[0]:kind==="gift"?compileGifts([data])[0]:kind==="field"?compileFields([data])[0]:kind==="offer"?compileOffers([data])[0]:kind==="set"?compileSets([data])[0]:kind==="transfer"?compileTransfers([data])[0]:kind==="intercept"?compileIntercepts([data])[0]:kind==="challenge"?compileChallenges([data])[0]:kind==="query"?compileQueries([data])[0]:
     kind==="action"?compileActions([data])[0]:kind==="history"?compileHistory([data])[0]:compileEvents([data])[0];
   if(executable.versionKey!==owner.versionKey||executable.key!==key||
       "order" in executable&&executable.order==="equipment"||
       !same(executable,installed.get(executable.id)))invalid("uninstalled program");
-  const ids="trigger" in executable&&"cues" in executable?capabilities(reserveOperations(executable)):
+  const ids="watch" in executable&&!("trigger" in executable)&&!("on" in executable)?capabilities(progressOperations(executable)):
+    "trigger" in executable&&"cues" in executable?capabilities(reserveOperations(executable)):
     "on" in executable&&executable.on!=="attack"?capabilities(reactionOperations(executable)):
     "cue" in executable&&"trigger" in executable?capabilities(giftOperations(executable)):
     "form" in executable&&(executable.form==="collect"||executable.form==="threshold")?capabilities(fieldOperations(executable)):

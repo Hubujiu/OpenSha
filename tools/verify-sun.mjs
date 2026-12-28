@@ -1,3 +1,4 @@
+import {checkRewardChoices,checkRewardRecord} from "./choice-controls.mjs";
 import {trackPilot,reportPilot} from "./hero-evidence.mjs";
 import {spawnSync} from "node:child_process";
 import {mkdirSync,writeFileSync} from "node:fs";
@@ -33,4 +34,11 @@ for(const t of [forged,trace]){
   if(t===forged)assert.ok(r.stderr.includes("rejected after revision "+at+","),r.stderr);
   console.log((r.stderr+r.stdout).trim());
 }
+checkRewardChoices(trace,"progress",[[21,"aid"],[140,"loss"]]);
+checkRewardRecord(trace,"menu",20,p=>p.reward.menu.reverse());
+checkRewardRecord(trace,"printed",21,p=>p.reward.cue="");
+checkRewardRecord(trace,"growth",71,p=>delete p.reward.start);
+checkRewardRecord(trace,"exits",139,p=>p.reward.exits=[]);
+checkRewardRecord(trace,"pending",139,p=>p.reward.pending++);
+checkRewardRecord(trace,"derived",140,p=>p.reward.cue="");
 reportPilot(sunMode,[trace]);

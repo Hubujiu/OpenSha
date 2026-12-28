@@ -1,4 +1,4 @@
-import {trialGeneral} from "../engine/abilities/h108.ts";
+import {trialGeneral} from "./h108-reference.ts";
 import {expect,test} from "nsh/test";
 import {bench} from "./lab.ts";
 import {setup,take,dead} from "./position.ts";

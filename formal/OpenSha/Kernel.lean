@@ -104,15 +104,15 @@ def awakenedOK (p q : Person) :=
   else !q.awakened || (p.general == q.general && src.any fun a =>
     decide (a.minimum ≤ p.fields.length) && q.changes.any (fun d => d.kind == 3 && d.amount == a.cost))
 
-def grantSun (p q : Person) : Bool :=
-  p.general == "msgs-3004-classic" && q.general == p.general && p.life == 0 && !p.returned && q.returned
+def grantsGrowth (p q : Person) : Bool :=
+  (Progress.growth p.general).isSome && q.general == p.general && p.life == 0 && !p.returned && q.returned
 
 def balanced (deal : Bool) (size : Nat) (p q : Person) : Bool :=
   awakenedOK p q && (!deal || (p.life == 0 && (q.base == 3 || q.base == 4))) &&
-  (Endowment.run (startingVitals deal size p q) q.changes (grantSun p q) == some q.vitals)
+  (Endowment.run (startingVitals deal size p q) q.changes (grantsGrowth p q) == some q.vitals)
 
 theorem ledger_exact {deal : Bool} {size : Nat} {p q : Person} (ok : balanced deal size p q) :
-    Endowment.run (startingVitals deal size p q) q.changes (grantSun p q) = some q.vitals :=
+    Endowment.run (startingVitals deal size p q) q.changes (grantsGrowth p q) = some q.vitals :=
   by
     simp only [balanced, Bool.and_eq_true, beq_iff_eq] at ok
     exact ok.2
@@ -131,7 +131,7 @@ theorem no_revival {deal : Bool} {size : Nat} {p q : Person} (ok : balanced deal
   | true => simp [balanced,dead] at ok
   | false =>
     have h := ledger_exact ok
-    have deny : grantSun p q = false := by simp [grantSun,dead]
+    have deny : grantsGrowth p q = false := by simp [grantsGrowth,dead]
     rw [deny, Endowment.ordinary] at h
     change Health.run p.vitals q.changes = some q.vitals at h
     have life := congrArg Health.Vitals.life (Health.death_stable (v := p.vitals)
@@ -157,8 +157,8 @@ def activeCards (s t : Frame) :=
   s.resolving ++ (t.transfers.filter (fun m => m.dst == 2)).map Routing.Move.id
 
 def extraReceipts (c : Command) : List Conversions.Receipt :=
-  if (c.kind == 2 || c.kind == 6) && c.choice == 2469 && c.costs.length == 2
-    then Yizan.receipts c else []
+  if (c.kind == 2 || c.kind == 6) && Progress.registered c.choice && c.costs.length == 2
+    then Progress.receipts c else []
 
 def menuReceipts (s : Frame) (c : Command) : List Conversions.Receipt :=
   match s.pilot.declaration with
@@ -421,12 +421,12 @@ def sunWitness (s t : Frame) (c : Command) : Bool :=
       let add := p.aiding && c.kind == 0 && c.choice == 0 && !p.patients.contains s.owner &&
         t.transfers.any (fun m => m.src == 0 && m.dst == 3 + 4*s.owner)
       let xs := if add then p.patients ++ [s.owner] else p.patients
-      (p.general == "msgs-3004-classic" || (!p.returned && !p.aiding && p.patients.isEmpty)) &&
-      (q.general == "msgs-3004-classic" || (!q.returned && !q.aiding && q.patients.isEmpty)) &&
+      (Progress.recovery p.general || (!p.returned && !p.aiding && p.patients.isEmpty)) &&
+      (Progress.recovery q.general || (!q.returned && !q.aiding && q.patients.isEmpty)) &&
       q.patients == xs && (!p.returned || q.returned) &&
       (!q.aiding || (!q.returned && t.prompt == 2 && t.actor == i && t.phase == 3 &&
         (t.people[t.owner]?).any fun a => a.changes.any (·.kind == 2))) &&
-      (p.returned || !q.returned || (grantSun p q && enteredPrepare s t i &&
+      (p.returned || !q.returned || (grantsGrowth p q && enteredPrepare s t i &&
         q.changes.zipIdx.any (fun (d,j) => d.kind == 2 && d.amount == 1 && j > 0 &&
           (q.changes[j-1]?).any (·.kind == 5)) && injuredAtGrowth s t p.patients))
     | _, _ => false

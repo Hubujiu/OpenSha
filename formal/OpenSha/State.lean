@@ -360,6 +360,16 @@ structure SetTicket where
   targets : List Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
+structure RewardLedger where
+  owner : Nat
+  pending : Nat
+  stage : String
+  menu : List Nat
+  cue : String
+  exits : List Nat
+  start? : Option Nat := none
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
 structure ReserveWindow where
   id : Nat
   stage : String
@@ -471,6 +481,7 @@ set_option maxRecDepth 2048 in
 structure Pilot where
   queuedDraws? : Option (List DrawTask) := none
   visits? : Option (List DistributionVisit) := none
+  reward? : Option RewardLedger := none
   reserve? : Option ReserveWindow := none
   reserveCue? : Option String := none
   namedCards? : Option (List (List Nat)) := none
