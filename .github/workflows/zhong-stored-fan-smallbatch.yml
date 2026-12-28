@@ -1,0 +1,106 @@
+name: Exact Zhong Stored Fan narrow batch 49 canonical regression
+on:
+  push:
+    branches: ['dot/zhong-stored-fan-smallbatch-ci']
+    paths: ['.github/workflows/zhong-stored-fan-smallbatch.yml']
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 3684e902fa5e984ffb45eb85e98316bbc3e6c37f
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            engine
+            standard
+            tools
+            ui
+            content
+            formal
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Actual full Host inputs, all distinct source categories
+        run: |
+          if ((git rev-parse HEAD) -ne '3684e902fa5e984ffb45eb85e98316bbc3e6c37f') { throw "wrong candidate" }
+          git rev-parse HEAD 'HEAD^{tree}'
+          node --experimental-strip-types tools/probe-zhong-blade-certified-main.mjs blade-main-wire.json blade-replay
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --experimental-strip-types tools/probe-zhong-native-source-categories.mjs native-wire.json native-replay
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --experimental-strip-types tools/probe-zuoding-printed-storage-real.mjs stored-wire.json stored-replay
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --experimental-strip-types tools/probe-zuoding-qixi-real.mjs qixi-wire.json qixi-replay
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --experimental-strip-types tools/probe-zhong-zuoding-ledger.mjs zuoding-ledger.json zuoding-replay
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --experimental-strip-types tools/probe-zhong-huomo-formal-active.mjs huomo-active-wire.json huomo-active
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --experimental-strip-types tools/probe-zhong-huomo-formal-response.mjs huomo-response-wire.json huomo-response
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --experimental-strip-types tools/probe-zhong-jizhi-decline-proof.mjs huomo-decline-wire.json zuoding-decline
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --experimental-strip-types tools/probe-zhong-stored-fan-real.mjs stored-fan-wire.json stored-fan-replay
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install pinned Lean
+        run: ./tools/ci/install.ps1 -Job proof
+      - name: Actual Core and local sidecar proof and wire negatives
+        run: |
+          cd formal
+          lake build rules
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          lake env lean --run BladeMainAudit.lean ../blade-main-wire.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          lake env lean --run ZuodingNativeCategoriesProbe.lean ../native-wire.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          lake env lean --run ZuodingStoredPrintedProbe.lean ../stored-wire.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          lake env lean --run ZuodingQixiProbe.lean ../qixi-wire.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          lake env lean --run ZuodingLedgerProbe.lean ../zuoding-ledger.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          lake env lean --run HuomoActiveProbe.lean ../huomo-active-wire.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          lake env lean --run HuomoResponseProbe.lean ../huomo-response-wire.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          lake env lean --run HuomoJizhiDeclineProbe.lean ../huomo-decline-wire.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          lake env lean --run ZuodingStoredFanProbe.lean ../stored-fan-wire.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Actual 49 different canonical full match replays
+        run: |
+          $blade=@(Get-ChildItem blade-replay/blade-*.ndjson)
+          $native=@(Get-ChildItem native-replay/*.ndjson)
+          $stored=@(Get-ChildItem stored-replay/stored-*.ndjson)
+          $qixi=@(Get-ChildItem qixi-replay/qixi-*.ndjson)
+          $zuoding=@(Get-ChildItem zuoding-replay/zuoding-*.ndjson)
+          $active=@(Get-ChildItem huomo-active/active-*.ndjson)
+          $response=@(Get-ChildItem huomo-response/response-*.ndjson)
+          if ($blade.Count -ne 3 -or $native.Count -ne 7 -or $stored.Count -ne 1 -or $qixi.Count -ne 2 -or $zuoding.Count -ne 16 -or $active.Count -ne 2 -or $response.Count -ne 18) { throw "missing exact real policy files" }
+          $storedFan=@(Get-ChildItem stored-fan-replay/stored-fan-*.ndjson)
+          if ($storedFan.Count -ne 1) { throw "missing actual stored Fan policy file" }
+          $seen=@{}
+          $traces=@($blade+$native+$stored+$qixi+$zuoding+$active+$response+$storedFan+@(Get-Item zuoding-decline/response-29.ndjson))
+          foreach($trace in $traces){
+            $hash=(Get-FileHash $trace.FullName -Algorithm SHA256).Hash
+            if($seen.ContainsKey($hash)){Write-Output "DUPLICATE_ACTUAL $($trace.Name) $hash";continue}
+            $seen[$hash]=$trace.Name
+            Write-Output "VERIFY_ACTUAL $($trace.Name) $hash"
+            ./formal/.lake/build/bin/rules.exe verify $trace.FullName
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          if($seen.Count -ne 49) { throw "unexpected distinct real canonical count: $($seen.Count)" }
+          git diff --exit-code HEAD
+      - name: Actual semantic initial forged marker and native Blade field negatives
+        run: |
+          node tools/probe-zhong-opening-markers.mjs huomo-active/active-1.ndjson
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/probe-zhong-blade-opening-fields.mjs blade-replay/blade-accept.ndjson blade-main-wire.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git diff --exit-code HEAD
