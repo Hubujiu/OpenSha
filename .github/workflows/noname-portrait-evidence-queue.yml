@@ -1,0 +1,21 @@
+name: Noname portrait evidence queue
+on:
+  push:
+    paths:
+      - "tools/noname-portrait/noname-portrait-queue*"
+      - ".github/workflows/noname-portrait-evidence-queue.yml"
+  pull_request:
+    paths:
+      - "tools/noname-portrait/noname-portrait-queue*"
+      - ".github/workflows/noname-portrait-evidence-queue.yml"
+jobs:
+  queue:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: node --test tools/noname-portrait/noname-portrait-queue.test.cjs
