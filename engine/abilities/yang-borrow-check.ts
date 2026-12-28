@@ -1,7 +1,8 @@
+import {recordFor} from "../skill-dsl/record-book.ts";
 import type {Frame,Command} from "../kernel.ts";
 import {catalog} from "../generated.ts";
 import {hand,gear,table,trash} from "../movement.ts";
-const version="msgs-3664-classic",same=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b),unique=(xs:number[])=>new Set(xs).size===xs.length;
+const version=recordFor("actualDamage")!.versionKey,same=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b),unique=(xs:number[])=>new Set(xs).size===xs.length;
 const pool=(s:Frame,t:number)=>[...s.people[t].hand,...s.people[t].equipment];
 const scope=(s:Frame)=>s.revision!==0&&s.people.some(p=>p.general===version)||(!s.pilot.yangDamage.length&&!s.pilot.yangClosed.length&&!s.pilot.yangReceipt.length&&!s.pilot.yangOpen.length&&!s.pilot.yangEquipment.length&&s.pilot.tag!=="yangBorrow"&&s.pilot.yangMenuHit===0&&s.pilot.yangRng===0&&!s.pilot.yangTargets.length);
 const menu=(s:Frame)=>{

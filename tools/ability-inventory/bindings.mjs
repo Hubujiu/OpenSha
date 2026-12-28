@@ -100,6 +100,13 @@ export function installedBindings(program, root, skills, atomicNames) {
           function collect(body) {
             for (const op of body) {
               names.add(op[0] === 'pay' ? 'payCards' : op[0]);
+              if (op[0] === 'recordChoice') {
+                names.add('selectTargets');
+                for (const child of op[6]) {
+                  names.add(child[0]);
+                  if (child[0] === 'schedule') for (const k of [child[3][0],'selectCards','draw','payCards']) names.add(k);
+                }
+              }
               if (op[0] === 'choose') { collect(op[5]); collect(op[6]); }
               if (op[0] === 'judge') { collect(op[2]); collect(op[3]); }
               if (op[0] === 'ifHandBelow') collect(op[3]);
@@ -109,13 +116,21 @@ export function installedBindings(program, root, skills, atomicNames) {
           if (trigger.repeat === 'point') names.add('nextPoint');
           if (names.has('giveUpTo')) { names.add('giftCards'); names.add('announce'); }
           if (!names.size || [...names].some(name => !atomicNames.has(name))) throw new Error('Unknown event operation ' + id);
-          const module = source('engine/atomic/events.ts');
-          const dispatcher = module.statements.find(n => ts.isFunctionDeclaration(n) &&
-            n.name?.text === 'startEvent' && n.body?.statements.length);
-          if (!dispatcher) throw new Error('Missing event dispatcher');
+          const tracked = names.has('recordChoice');
+          const module = source(tracked ? 'engine/atomic/records.ts' : 'engine/atomic/events.ts');
+          const functions = tracked ? {
+            actualDamage:['recordDamage','damageChoice','recordedReply'],
+            discardLoss:['recordLoss','endChoices','recordedReply'],
+            closing:['endChoices','recordedReply','orderBoundary','settleOrder'],
+          }[trigger.body[0][1]] : ['startEvent'];
+          const dispatchers = functions.map(name => {
+            const fn = module.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === name && n.body?.statements.length);
+            if (!fn) throw new Error('Missing event dispatcher ' + name);
+            return {...location(root,fn),function:name};
+          });
           if (!evidence.has(skill.key)) evidence.set(skill.key, []);
           evidence.get(skill.key).push({id, point:trigger.point, operations:[...names].sort(),
-            origin:'content/skill-events.ts', dispatcher:{...location(root,dispatcher),function:'startEvent'}});
+            origin:'content/skill-events.ts', dispatcher:dispatchers[0],...(tracked ? {continuations:dispatchers.slice(1)} : {})});
           continue;
         }
         const action = actions.find(a => a.id === id);

@@ -18,7 +18,19 @@ def book : List Plan := [
   ⟨300012,"msgs-1990-classic/sk-1991","end",false,false,false,[],0,[]⟩,
   ⟨300013,"msgs-2048-classic/sk-3570","judged",false,false,true,[],0,[]⟩,
   ⟨300014,"msgs-2048-classic/sk-3572","injured",false,false,false,[],0,[]⟩,
-  ⟨300015,"msgs-2153-classic/sk-4660","injured",false,false,false,[],0,[]⟩]
+  ⟨300015,"msgs-2153-classic/sk-4660","injured",false,false,false,[],0,[]⟩,
+  ⟨300016,"msgs-3664-classic/sk-3667","recorded",false,false,false,[],0,[]⟩,
+  ⟨300017,"msgs-12848-classic/sk-12854","recorded",false,false,false,[],0,[]⟩,
+  ⟨300018,"msgs-2611-classic/sk-2649","recorded",false,false,false,[],0,[]⟩]
+
+def records : List RecordPlan := [
+  ⟨300016,"msgs-3664-classic","msgs-3664-classic/sk-3667","actualDamage",true,true,["sampleOwned","moveCard","revealCard","announce","useEquipment"],0,0⟩,
+  ⟨300017,"msgs-12848-classic","msgs-12848-classic/sk-12854","discardLoss",false,false,["shield","announce"],0,1⟩,
+  ⟨300018,"msgs-2611-classic","msgs-2611-classic/sk-2649","closing",false,false,["schedule","matchHand","announce"],5,0⟩]
+
+def subscription (e : String) := records.find? (·.evidence == e)
+
+theorem unique_evidence : (records.map RecordPlan.evidence).Nodup := by decide
 
 def closing : List Closing := [
   ⟨300012,"jushou","msgs-1990-classic",3,true⟩]

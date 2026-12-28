@@ -7,7 +7,8 @@ export type OperationName = "draw"|"heal"|"damage"|"loseHp"|"loseMaxHp"|
 export type ActionCapability = "confirmAction"|"selectCards"|"selectTargets"|"payCards"|"giftCards"|"store"|
   "duel"|"progress"|"chooseSuit"|"sampleHand"|"moveCard"|"revealCard"|"differentSuit";
 
-export type EventCapability = "ifHandBelow"|"turnOver"|"giveUpTo"|"choose"|"claim"|"take"|"arrangeTop"|"judge"|"turnBonus"|
+export type EventCapability = "recordChoice"|"sampleOwned"|"useEquipment"|"shield"|"schedule"|"matchHand"|
+  "ifHandBelow"|"turnOver"|"giveUpTo"|"choose"|"claim"|"take"|"arrangeTop"|"judge"|"turnBonus"|
   "distribute"|"nextPoint"|"again"|"resolveStrike"|"resumeUse";
 
 export type ChallengeCapability = "afterCostRange"|"higherHp"|"comparable"|"compareRanks"|"chooseInRange"|"preventFrom"|"discardRandom";
@@ -26,6 +27,18 @@ export type Capability = Readonly<{
 }>;
 
 const definitions:Capability[]=[
+  {id:"choice.record",operation:"recordChoice",reads:["healthDeltas","transfers","eventSequence","turn"],writes:["receipts","continuations"],suspends:true,
+    contracts:["OpenSha.EventProgram.other_living","OpenSha.EventProgram.source_excluded"],boundary:"The prompt binds an actual damage, discarded card or turn boundary. Revalidate actor and target on reply."},
+  {id:"card.sampleOwned",operation:"sampleOwned",reads:["hand","equipment","permission","rng"],writes:["rng","selection"],suspends:false,
+    contracts:["OpenSha.Challenge.sample_owned","OpenSha.Challenge.empty_pool"],boundary:"Randomly choose one physical card from the target's current eligible hand and gear."},
+  {id:"use.heldEquipment",operation:"useEquipment",reads:["selection","hand","equipment","permission"],writes:["events","use","transfers"],suspends:true,
+    contracts:["OpenSha.EventProgram.use_authority"],boundary:"A newly held and revealed equipment card must pass ordinary use and replacement checks before commitment."},
+  {id:"status.shield",operation:"shield",reads:["recipient","choice"],writes:["shield","edits"],suspends:false,
+    contracts:["OpenSha.Status.qian_credit_exact","OpenSha.Status.qian_credit_wrong_amount"],boundary:"Credit one armor point to the selected seat with a matching status edit."},
+  {id:"turn.schedule",operation:"schedule",reads:["owner","turn","recipient","living"],writes:["orders","receipts"],suspends:true,
+    contracts:["OpenSha.EventProgram.no_early_return","OpenSha.EventProgram.expired_order"],boundary:"Bind an order to the current closing boundary and a later closing of its recipient. Death expires it."},
+  {id:"hand.match",operation:"matchHand",reads:["hand","draw","discard","orders"],writes:["hand","draw","discard","transfers"],suspends:true,
+    contracts:["OpenSha.EventProgram.match_excess","OpenSha.EventProgram.match_no_excess","OpenSha.EventProgram.match_cap"],boundary:"Recompute both hands at settlement. Draw only up to the cap. Discard only the true excess over the owner."},
   {id:"filter.afterCostRange",operation:"afterCostRange",reads:["equipment","price","living","modifiers"],writes:[],suspends:false,
     contracts:["OpenSha.Challenge.range_required"],boundary:"Range is recomputed after removing the proposed price from equipment."},
   {id:"filter.higherHp",operation:"higherHp",reads:["hp"],writes:[],suspends:false,

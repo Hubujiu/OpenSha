@@ -9,7 +9,7 @@ import type { Frame,Command } from "./kernel.ts";
 import { catalog } from "./generated.ts";
 
 export type Edit = {kind:number; value:number};
-const code = {chain:0, release:1, faceUp:2, absorb:3, eventTurnOver:4, xiaFlip:5, xiaRestore:6, manFlip:7, chenFlip:8, sunLiuFlip:9, qianGrant:10} as const;
+const code = {chain:0, release:1, faceUp:2, absorb:3, eventTurnOver:4, xiaFlip:5, xiaRestore:6, manFlip:7, chenFlip:8, sunLiuFlip:9, eventShield:10} as const;
 
 export function statusChange(g: Game, p: Player, op: keyof typeof code, value: number) {
   switch (op) {
@@ -19,7 +19,7 @@ export function statusChange(g: Game, p: Player, op: keyof typeof code, value: n
     case "xiaFlip":case "manFlip":case "chenFlip":case "sunLiuFlip":p.faceDown=!p.faceDown;break;
     case "xiaRestore":p.faceDown=false;p.linked=false;break;
     case "absorb": p.shield -= value; break;
-    case "qianGrant": if(value!==1)throw Error("Invalid Qian shield credit");p.shield += value;break;
+    case "eventShield": if(value!==1)throw Error("Invalid shield credit");p.shield += value;break;
     case "eventTurnOver": p.faceDown = !p.faceDown; break;
   }
   g.edits[p.seat].push({kind:code[op],value});

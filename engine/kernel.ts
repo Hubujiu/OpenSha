@@ -1,3 +1,4 @@
+import {recordFor,evidenceOf} from "./skill-dsl/record-book.ts";
 import {challengeChannel} from "./atomic/challenges.ts";
 import {skipPhase} from "./atomic/queries.ts";
 import {visible} from "./intent.ts";
@@ -90,6 +91,11 @@ export function project(g: Game) {
   const count = q?.kind === "draft" ? g.draft!.pool[q.actor].length :
     q?.kind === "pick" ? q.options.length : q?.kind === "discard" ? q.count : 0;
   const first=q?.kind==="pick"?q.options[0]?.steps[0]:undefined;
+  const evidence=first?.kind==="recordReply"?evidenceOf(first.id):undefined;
+  const hit=first?.kind==="recordReply"?first.hit:undefined;
+  const recordTargets=evidence&&q?.kind==="pick"?q.options.map(o=>{
+    const reply=o.steps[0];return reply?.kind==="recordReply"?(reply.target??-1)+1:0;
+  }):[];
   const comparison=first?.kind==="challenge"&&challengeChannel(first.id)===1?first.stage:"";
   const qianComparison=first?.kind==="challenge"&&challengeChannel(first.id)===2?first.stage:"";
   const memory=g.cai?.memory;
@@ -145,10 +151,10 @@ export function project(g: Game) {
       chunCost:first?.kind==="chun"&&first.stage==="pay"?first.cost:0,
       chunPicked:first?.kind==="chun"&&first.stage==="pay"?first.selected.slice(0,-1):[],
       chunTargets:first?.kind==="chun"&&first.stage==="slash"&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.target!):[],
-      haoOrders:g.players.find(p=>p.general?.versionKey==="msgs-2611-classic")?.haoOrders??[],
+      haoOrders:g.players.find(p=>p.general?.versionKey===recordFor("closing")?.versionKey)?.haoOrders??[],
       haoReceipts:g.haoReceipts??[],
-      haoCost:first?.kind==="hao"&&first.stage==="pay"?first.count:0,
-      haoPicked:first?.kind==="hao"&&first.stage==="pay"?first.selected.slice(0,-1):[],
+      haoCost:first?.kind==="handOrder"&&first.stage==="pay"?first.count:0,
+      haoPicked:first?.kind==="handOrder"&&first.stage==="pay"?first.selected.slice(0,-1):[],
       louSpent:g.players.some(p=>p.general?.versionKey==="msgs-14393-classic"&&p.spent?.includes("msgs-14393-classic/sk-14394")),
       louPending:g.lou14393??[],louMenu:first?.kind==="lou"&&q?.kind==="pick"?q.options.flatMap(o=>{const e=o.steps[0];return e?.kind==="lou"?[e.id]:[]}):[],
       louResponse:g.players.some(p=>p.general?.versionKey==="msgs-14393-classic")&&(q?.kind==="evade"||q?.kind==="counter"||q?.kind==="borrow"||q?.kind==="rescue"),
@@ -170,7 +176,7 @@ export function project(g: Game) {
       chenPaid:chenTarget?first.card+1:0,
       chenRetrials:chenRetrial&&q?.kind==="pick"?q.options.map(o=>{const e=o.steps[0];return e?.kind==="swapJudge"?e.card+1:0;}):[],
       chenPending:g.chenDing?[g.chenDing]:[],chenRewards:g.chenReward?[g.chenReward]:[],chenJournal:g.chenJournal??[],
-      qianShieldTargets:first?.kind==="qianShield"&&q?.kind==="pick"?q.options.map(o=>{const e=o.steps[0];return e?.kind==="qianShield"?(e.target??-1)+1:0;}):[],
+      qianShieldTargets:evidence==="discardLoss"?recordTargets:[],
       qianAskedTurn:g.qianAskedTurn??0,qianDoneTurn:g.qianDoneTurn??0,qianShieldReceipt:g.qianShieldReceipt?[g.qianShieldReceipt]:[],
       qianTargets:qianComparison==="target"&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.target!):[],
       qianCards:(qianComparison==="owner"||qianComparison==="peer")&&q?.kind==="pick"?q.options.map(o=>o.card!):[],
@@ -180,20 +186,20 @@ export function project(g: Game) {
       qianRng:qianComparison==="peer"?g.rng:0,
       yangDamage:g.yangDamage??[],yangClosed:g.yangBorrowClosed??[],yangReceipt:g.yangReceipt?[g.yangReceipt]:[],
       yangEquipment:g.yangEquipment??[],
-      yangOpen:[...g.stack.flatMap(e=>e.kind==="afterDamage"&&!e.reaction&&e.yangSeq!==undefined?[e.yangSeq]:[]),...(first?.kind==="yangBorrow"?[first.hit.seq]:[])].sort((a,b)=>a-b),
-      yangMenuHit:first?.kind==="yangBorrow"?first.hit.seq:0,
-      yangTargets:first?.kind==="yangBorrow"&&q?.kind==="pick"?q.options.map(o=>{const e=o.steps[0];return e?.kind==="yangBorrow"?(e.target??-1)+1:0;}):[],
-      yangRng:first?.kind==="yangBorrow"?g.rng:0,
+      yangOpen:[...g.stack.flatMap(e=>e.kind==="afterDamage"&&!e.reaction&&e.hitSeq!==undefined?[e.hitSeq]:[]),...(hit?[hit.seq]:[])].sort((a,b)=>a-b),
+      yangMenuHit:hit?.seq??0,
+      yangTargets:evidence==="actualDamage"?recordTargets:[],
+      yangRng:hit?g.rng:0,
       compareTargets:comparison==="target"&&q?.kind==="pick"?q.options.slice(0,-1).map(o=>o.target!):[],
       compareCards:(comparison==="owner"||comparison==="peer")&&q?.kind==="pick"?q.options.map(o=>o.card!):[],
       comparePending:g.privateCompare?[{owner:g.privateCompare.owner,target:g.privateCompare.target,first:(g.privateCompare.first??-1)+1}]:[],
       compareResults:g.compareOutcome?[{owner:g.compareOutcome.owner,target:g.compareOutcome.target,cards:g.compareOutcome.cards,ranks:g.compareOutcome.ranks,winner:(g.compareOutcome.winner??-1)+1,loser:(g.compareOutcome.loser??-1)+1}]:[],
-      tag:first?.kind==="yue"?(first.stage==="pay"?"xiaoguo":"xiaoguo-reply"):first?.kind==="jieDai"?(first.stage==="offer"?"daiOffer":first.stage==="pay"?"daiPay":"daiTarget"):first?.kind==="qianShield"?"qianShield":qianComparison==="target"?"qianTarget":qianComparison==="owner"?"qianOwner":qianComparison==="peer"?"qianPeer":first?.kind==="yangBorrow"?"yangBorrow":comparison==="target"?"compareTarget":comparison==="owner"?"compareOwner":comparison==="peer"?"comparePeer":chenPay?"chenPay":chenTarget?"chenTarget":chenRetrial?"chenRetrial":sunLiuTarget?"sunLiuTarget":sunLiuPay?"sunLiuPay":sunLiuGui?"sunLiuGui":supply!==undefined?"shenduan":first?.kind==="h4a" && first.stage==="reply" && g.manDecision?.skill==="msgs-3300-classic/sk-3301"?"manJunReply":
+      tag:first?.kind==="yue"?(first.stage==="pay"?"xiaoguo":"xiaoguo-reply"):first?.kind==="jieDai"?(first.stage==="offer"?"daiOffer":first.stage==="pay"?"daiPay":"daiTarget"):evidence==="discardLoss"?"qianShield":qianComparison==="target"?"qianTarget":qianComparison==="owner"?"qianOwner":qianComparison==="peer"?"qianPeer":evidence==="actualDamage"?"yangBorrow":comparison==="target"?"compareTarget":comparison==="owner"?"compareOwner":comparison==="peer"?"comparePeer":chenPay?"chenPay":chenTarget?"chenTarget":chenRetrial?"chenRetrial":sunLiuTarget?"sunLiuTarget":sunLiuPay?"sunLiuPay":sunLiuGui?"sunLiuGui":supply!==undefined?"shenduan":first?.kind==="h4a" && first.stage==="reply" && g.manDecision?.skill==="msgs-3300-classic/sk-3301"?"manJunReply":
         first?.kind==="xia"?(first.stage==="plan"?"xiaPlan":first.stage==="slash"?"xiaSlash":"xiaRecover"):
         first?.kind==="mouCao"?"mou-"+first.stage:
         first?.kind==="zhen"?(first.stage==="choose"?"zhenChoose":"zhenShow"):
         first?.kind==="chun"?(first.stage==="pay"?"chunPay":"chunSlash"):
-        first?.kind==="hao"?(first.stage==="choose"?"haoChoose":"haoPay"):
+        evidence==="closing"?"haoChoose":first?.kind==="handOrder"?"haoPay":
         first?.kind==="deng" && first.stage==="reveal"?"dengOffer":
         first?.kind==="deng" && first.stage==="give"?"dengGive":mounted?mounted:death?(death.paid?"pangReply":death.target==null?"pangPay":"pangAim"):
         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="raidPay"?"raidPay":

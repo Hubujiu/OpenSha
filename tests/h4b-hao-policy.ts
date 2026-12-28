@@ -1,6 +1,6 @@
 import type {Game} from "../engine/model.ts";
 import {chooseBotAction,perspective} from "../engine/index.ts";
-import {haoHero,haoDelta} from "../engine/abilities/h4b-hao-binding.ts";
+import {haoHero,haoDelta} from "./h4b-hao-reference.ts";
 export function haoDecision(g:Game,policy:"draw"|"discard"|"zero"|"decline"){
   const q=g.prompt!,v=perspective(g,q.actor),p=g.players[q.actor];
   const i=v.candidates.findIndex(h=>h.versionKey===haoHero.versionKey);

@@ -686,7 +686,8 @@ def xiaStep (s : Frame) (e : Entry) :=
         (t.pilot.xiaNext == s.pilot.xiaNext || t.pilot.xiaNext == (xiaOpts mask).length && ((xiaEligible t h s.pilot.xiaPrev).isEmpty || !(t.people[h]?.any (·.life == 0)))) &&
         (!xiaPlan s || !xiaPlan t)
 
-def haoHero := "msgs-2611-classic"
+def handOrder := EventProgram.subscription "closing"
+def haoHero := (handOrder.map EventProgram.RecordPlan.versionKey).getD ""
 def haoChoose (s : Frame) := s.pilot.tag == "haoChoose"
 def haoPay (s : Frame) := s.pilot.tag == "haoPay"
 def haoTargets (s : Frame) (h : Nat) := (available s (fun _ => true)).filter (· != h)
@@ -720,7 +721,7 @@ def haoStockAt (s t : Frame) (pos : Nat) : Int :=
     (fun n m => n + bit (m.dst == 0 || m.dst == 1) - bit (m.src == 0 || m.src == 1)) 0
 
 def haoDelta (owner target : Int) : Int :=
-  if target > owner then owner-target else max 0 (min 5 owner-target)
+  EventProgram.handDelta owner target ((handOrder.map EventProgram.RecordPlan.cap).getD 0)
 
 theorem hao_above_cap_discards_only_excess : haoDelta 7 8 = -1 := by decide
 theorem hao_above_cap_no_forced_discard : haoDelta 7 6 = 0 := by decide
@@ -731,8 +732,9 @@ def haoOrdered (s t : Frame) (h : Nat) (bounds : List (Nat × Nat))
   | [] => some (orders,pending)
   | r :: rs => do
     let o ← orders.find? (fun o => o.turn == r.orderTurn && o.target == r.target)
-    let own := !o.ownDone && r.closing == h && r.turn == o.turn
-    let other := o.ownDone && r.closing == o.target && r.turn > o.turn
+    let stage := EventProgram.orderStage h o.target o.turn r.closing r.turn o.ownDone (!r.expired)
+    let own := stage == "first"
+    let other := stage == "last"
     let dead := [s.people[h]?,t.people[h]?,s.people[r.target]?,t.people[r.target]?].any
       (fun p => p.any (·.life == 2))
     if !(r.target < t.people.length && r.start >= stop && r.stop >= r.start &&

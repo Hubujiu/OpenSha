@@ -1,3 +1,4 @@
+import {orderBoundary} from "./atomic/records.ts";
 import {eventRules} from "./atomic/events.ts";
 import {skipPhase} from "./atomic/queries.ts";
 import {queueYuePilot} from "./abilities/h3-yue.ts";
@@ -111,7 +112,7 @@ function begin(g: Game, seat: Seat, extra = false) {
   if(g.masks?.owner===seat)g.stack.push({kind:"mask",actor:seat,name:"回合结束"});
   if(g.camp?.holder===seat && g.camp.owner!==seat)g.stack.push({kind:"camp",actor:seat,collect:true});
   if(g.scenario.training)g.stack.push({kind:"closeOrders",actor:seat});
-  if(g.scenario.identity && g.players.some(p=>p.general?.versionKey==="msgs-2611-classic"))g.stack.push({kind:"hao",stage:"close",actor:seat});
+  orderBoundary(g,seat);
   if(g.scenario.training && has(p,"放权"))g.stack.push({kind:"legacy",actor:seat,name:"放权"});
   dispatch(g,{point:"回合结束时",actor:seat});
   if (p.faceDown) {

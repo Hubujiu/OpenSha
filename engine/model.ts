@@ -1,3 +1,4 @@
+import type {Order,HandReceipt,OrderStep,RecordReply,Acquisition,UseTicket,TurnChoice,LossRecord,DamageRecord} from "./atomic/records.ts";
 import type {LouStep} from "./abilities/lou-runtime.ts";
 import type { Loan,Exchange,Clash,Seizure } from "./abilities/seizure.ts";
 import type { Endurance,EnduranceDecision } from "./abilities/endurance.ts";
@@ -54,7 +55,6 @@ export const phaseName: Record<Phase, string> = {
 };
 export type Result = Team | "draw" | "主忠" | "反贼" | "内奸";
 
-import type {HaoOrder,HaoReceipt} from "./abilities/h4b-hao-binding.ts";
 export interface Player {
   seat: Seat;
   team: Team;
@@ -86,7 +86,7 @@ export interface Player {
   mouGuardRound?:number;
   zhenExempt?:readonly number[];
   chunLost?:number;
-  haoOrders?:readonly HaoOrder[];
+  haoOrders?:readonly Order[];
   raided?: readonly Seat[];
   orders?: readonly {target:Seat;turn:number}[];
   spent?: readonly string[];
@@ -210,7 +210,6 @@ import type {MouTicket,MouConsume} from "./abilities/h4b-mou-cao-binding.ts";
 import type {MouCaoStep} from "./abilities/h4b-mou-cao.ts";
 import type {ZhenStep} from "./abilities/h4b-zhen.ts";
 import type {ChunStep} from "./abilities/h4b-chun.ts";
-import type {HaoStep} from "./abilities/h4b-hao.ts";
 export type Effect =
   | import("./abilities/zhou-classic.ts").ZhouClassicStep
   | import("./abilities/caoang.ts").CaoAngStep
@@ -222,14 +221,13 @@ export type Effect =
   | import("./abilities/guan.ts").GuanStep
   | import("./abilities/kuai.ts").H4B2Step
   | ChunStep
-  | HaoStep
+  | OrderStep | RecordReply
   | import("./atomic/challenges.ts").ChallengeStep
   | import("./abilities/h4a.ts").H4AStep
   | import("./abilities/h4b-cao-xiu.ts").CaoXiuStep
   | import("./abilities/h4b-han.ts").HanStep
   | import("./abilities/h4c-sun-liu.ts").SunLiuStep
   | import("./abilities/h4b-chen.ts").ChenStep
-  | import("./abilities/h2-qian.ts").QianShieldStep
   | Endurance
   | Rage
   | Economy | Payment | Invasion | Seizure
@@ -278,11 +276,10 @@ export type Effect =
   | { kind: "logSkill"; actor: Seat; name: string; origin?:Extract<EventData,{type:"skill"}>["origin"] }
   | { kind: "flag"; name: string }
   | { kind: "afterDamage"; actor: Seat; source: Seat | null; amount: number; card?: CardId; materials?: CardId[];
-      mouTicket?:number; yangSeq?:number; reaction?: number }
+      mouTicket?:number; hitSeq?:number; reaction?: number }
   | { kind: "stars"; actor: Seat; remaining: CardId[]; top: CardId[]; bottom: CardId[];
       look?: number; keep?: number; title?: string; repeat?:boolean }
   | import("./atomic/events.ts").EventEffect
-  | import("./abilities/h2-yang-borrow.ts").YangBorrowStep
   | import("./abilities/h2-jie-dai.ts").JieDaiStep
   | import("./abilities/h3-yue.ts").YueStep
   | import("./abilities/raid-window.ts").RaidEffect
@@ -362,18 +359,18 @@ export interface Game {
   jieDai?:import('./abilities/msgs-1556.ts').DaiState;
   jieDaiPaid?:number;
   yangBorrowClosed?:number[];
-  yangDamage?:import('./abilities/h2-yang-borrow.ts').YangDamage[];
-  yangReceipt?:import('./abilities/h2-yang-borrow.ts').YangReceipt;
-  yangEquipment?:import('./abilities/h2-yang-borrow.ts').YangEquipTicket[];
+  yangDamage?:DamageRecord[];
+  yangReceipt?:Acquisition;
+  yangEquipment?:UseTicket[];
   qianAskedTurn?:number;
   qianDoneTurn?:number;
-  qianShieldReceipt?:import("./abilities/h2-qian.ts").QianShieldReceipt;
+  qianShieldReceipt?:TurnChoice;
   qianCompare?:import("./abilities/private-compare.ts").ComparePending;
   qianOutcome?:import("./abilities/private-compare.ts").CompareOutcome;
   qianWards?:import("./atomic/challenges.ts").Ward[];
   qianPrevented?:import("./atomic/challenges.ts").Prevention[];
   qianExpired?:(import("./atomic/challenges.ts").Ward&{closed:number})[];
-  qianLoss?:import("./abilities/h2-qian.ts").QianLoss[];
+  qianLoss?:LossRecord[];
   qianDiscard?:{owner:number;card:number;rngBefore:number;rngAfter:number};
   privateCompare?:import("./abilities/private-compare.ts").ComparePending;
   compareOutcome?:import("./abilities/private-compare.ts").CompareOutcome;
@@ -446,7 +443,7 @@ export interface Game {
   modes: number[];
   bonuses: number;
   transfers: Transfer[];
-  haoReceipts?: HaoReceipt[];
+  haoReceipts?: HandReceipt[];
   manDecision?:import("./abilities/msgs-3300.ts").ManDecision;
   initialOrder: number[];
   ticks: Tick[];

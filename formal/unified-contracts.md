@@ -179,6 +179,19 @@ The executable contracts cover the installed programs. The theorem for
 private-step preservation depends on the full frame comparison. It does
 not assert that every possible host callback preserves private state.
 
+## Choices backed by event records
+
+The event book encodes a witness type, the seat relation, the pool and a
+sequence of instructions. Selection is scoped to a specific record. The
+equipment permission theorem requires ownership, disclosure, the matching
+equipment kind, a live user, a replaceable or free slot and permission.
+The seat theorem excludes the originating seat when required. Delayed
+hand matching checks the original turn before it can settle on a later
+recipient turn. Its draw branch is bounded both by the owner and by the
+declared cap. The excess branch uses the full difference. The host supplies
+the authenticated event and physical zones. The replay checks the installed
+book against those records and compares the projected result.
+
 ## Scheduling model
 
 The [TLA+ model](tla/README.md) covers the bounded scheduler abstraction and

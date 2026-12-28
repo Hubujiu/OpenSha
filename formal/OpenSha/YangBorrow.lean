@@ -1,12 +1,15 @@
+import OpenSha.EventBook
 import OpenSha.State
 import OpenSha.Intent
 namespace OpenSha.YangBorrow
-def version := "msgs-3664-classic"
+def observed := EventProgram.subscription "actualDamage"
+def version := (observed.map EventProgram.RecordPlan.versionKey).getD ""
 def pool (p : Person) := p.hand ++ p.equipment
 def ticket (s : Frame) := s.pilot.yangDamage.find? (fun h => h.seq == s.pilot.yangMenuHit)
 def targets (s : Frame) (h : YangDamage) : List Nat :=
   s.people.zipIdx.filterMap fun (p,i) =>
-    if p.life == 0 && i != h.actor && i+1 != h.source && !(pool p).isEmpty then some (i+1) else none
+    if observed.any (fun a => EventProgram.eligible a.excludeSource (p.life == 0) h.actor h.source i &&
+      (!a.needsPool || !(pool p).isEmpty)) then some (i+1) else none
 def orderedOpen (xs : List Nat) (last : Nat) : Bool :=
   match xs with
   | [] => true
@@ -45,11 +48,9 @@ def acquire (s t : Frame) (h : YangDamage) (target : Nat) (r : YangReceipt) : Bo
   match s.people[target-1]? with
   | none => false
   | some donor =>
-    let rng := (1664525*s.pilot.yangRng + 1013904223) % 4294967296
-    let cards := pool donor
-    match cards[rng * cards.length / 4294967296]? with
+    match Challenge.sample (pool donor) s.pilot.yangRng with
     | none => false
-    | some card =>
+    | some (card,rng) =>
       let src := (if donor.hand.contains card then 3 else 4) + 4*(target-1)
       let moves := t.transfers.dropWhile (fun m => !(m.id == card && m.src == src && m.dst == 3+4*h.actor && !m.bottom))
       let later := moves.drop 1

@@ -163,4 +163,72 @@ theorem bonus_insensitive_to_duplicate (as : List Plan) (flags : List String) (f
   intro a _
   by_cases same : a.key = key <;> simp [same]
 
+structure RecordPlan where
+  id : Nat
+  versionKey : String
+  key : String
+  evidence : String
+  excludeSource : Bool
+  needsPool : Bool
+  operations : List String
+  cap : Nat
+  credit : Nat
+  deriving Repr, DecidableEq
+
+def eligible (exclude alive : Bool) (owner source target : Nat) :=
+  alive && owner != target && (!exclude || target+1 != source)
+
+theorem other_living {e a : Bool} {i j k : Nat} (h : eligible e a i j k) :
+    a = true ∧ i ≠ k := by
+  simp [eligible] at h
+  exact h.1
+
+theorem source_excluded {a : Bool} {i j k : Nat} (h : eligible true a i j k) :
+    k + 1 ≠ j := by
+  simp [eligible] at h
+  exact h.2
+
+def admissibleEquipment (held revealed gear active free replace permitted : Bool) :=
+  held && revealed && gear && active && (free || replace) && permitted
+
+theorem use_authority {a b c d e f g : Bool} (h : admissibleEquipment a b c d e f g) :
+    a = true ∧ b = true ∧ c = true ∧ d = true ∧ (e = true ∨ f = true) ∧ g = true := by
+  simpa [admissibleEquipment,and_assoc] using h
+
+def orderStage (owner recipient opened seat turn : Nat) (firstDone live : Bool) : String :=
+  if !live then "expire"
+  else if !firstDone && owner == seat && opened == turn then "first"
+  else if firstDone && recipient == seat && opened < turn then "last"
+  else "wait"
+
+theorem no_early_return {owner recipient opened seat turn : Nat} {firstDone live : Bool}
+    (h : orderStage owner recipient opened seat turn firstDone live = "last") :
+    firstDone = true ∧ recipient = seat ∧ opened < turn := by
+  unfold orderStage at h
+  split at h
+  · contradiction
+  split at h
+  · contradiction
+  split at h
+  · rename_i ready
+    simpa [and_assoc] using ready
+  · contradiction
+
+theorem expired_order (owner recipient opened seat turn : Nat) (firstDone : Bool) :
+    orderStage owner recipient opened seat turn firstDone false = "expire" := by rfl
+
+def handDelta (owner target cap : Int) :=
+  if target > owner then owner - target else max 0 (min cap owner - target)
+
+theorem match_excess {a b cap : Int} (h : a < b) :
+    handDelta a b cap = a - b := by simp [handDelta,show b > a from h]
+
+theorem match_no_excess {a b cap : Int} (h : b ≤ a) :
+    0 ≤ handDelta a b cap := by unfold handDelta; split <;> omega
+
+theorem match_cap (a b cap : Int) (h : 0 < handDelta a b cap) :
+    b + handDelta a b cap ≤ cap ∧ b + handDelta a b cap ≤ a := by
+  unfold handDelta at *
+  split at * <;> omega
+
 end OpenSha.EventProgram

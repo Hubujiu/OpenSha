@@ -133,6 +133,7 @@ function lower(g:Game,a:CompiledEvent,ctx:EventContext,body:EventBody,b:Binding=
   for(let pc=start;pc<body.length;pc++){
     const op=body[pc];
     switch(op[0]){
+      case "recordChoice":throw Error("Missing physical evidence");
       case "announce":result.push(announcement(a,actor,op[1]));break;
       case "ifHandBelow":
         result.push({...ctx,kind:"eventCondition",block:index,index:pc,recipient:b.seats?.[0]});break;
@@ -246,6 +247,7 @@ export function judgementName(judge:Judge){
 export function startEvent(g:Game,ctx:EventContext){
   const a=byId.get(ctx.id);
   if(!a || !g.players[ctx.actor])throw Error("Unknown event");
+  if(a.record)throw Error("Missing physical evidence");
   if(!has(g.players[ctx.actor],a.key))throw Error("Unowned event");
   if(a.title&&(!g.scenario.identity||g.draft||g.result!==null||g.players[ctx.actor].general?.versionKey!==a.versionKey))
     throw Error("Invalid printed event owner");

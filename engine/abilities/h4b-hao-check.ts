@@ -1,5 +1,7 @@
 import type {Command,Frame} from "../kernel.ts";
-import {haoHero,haoDelta} from "./h4b-hao-binding.ts";
+import {recordFor,scheduleOp} from "../skill-dsl/record-book.ts";
+const plan=recordFor("closing")!,limit=scheduleOp(plan)![3][3];
+const expectedDelta=(owner:number,target:number)=>target>owner?owner-target:Math.max(0,Math.min(limit,owner)-target);
 import {deck,trash,hand} from "../movement.ts";
 const same=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b);
 const choose=(f:Frame)=>f.pilot.tag==="haoChoose";
@@ -27,7 +29,7 @@ function countAt(s:Frame,t:Frame,i:number,at:number){
   return s.people[i].hand.length+t.transfers.slice(0,at).reduce((n,m)=>n+Number(m.dst===zone)-Number(m.src===zone),0);
 }
 export function haoMatches(s:Frame,t:Frame,c:Command){
-  const h=t.people.findIndex(p=>p.general===haoHero.versionKey),b=s.people.findIndex(p=>p.general===haoHero.versionKey);
+  const h=t.people.findIndex(p=>p.general===plan.versionKey),b=s.people.findIndex(p=>p.general===plan.versionKey);
   if(!validWindow(s,b)||!validWindow(t,h))return false;
   if(h<0)return !s.pilot.haoOrders.length&&!t.pilot.haoOrders.length&&!t.pilot.haoReceipts.length;
   let orders=s.pilot.haoOrders.slice();
@@ -62,7 +64,7 @@ export function haoMatches(s:Frame,t:Frame,c:Command){
     const other=order.ownDone&&r.closing===order.target&&r.turn>order.turn;
     const dead=[s.people[h],t.people[h],s.people[r.target],t.people[r.target]].some(p=>p?.life===2);
     if(r.expired?!dead:!self&&!other)return false;
-    const d=r.expired?0:haoDelta(countAt(s,t,h,r.start),countAt(s,t,r.target,r.start));
+    const d=r.expired?0:expectedDelta(countAt(s,t,h,r.start),countAt(s,t,r.target,r.start));
     if(d!==r.delta)return false;
     const slice=t.transfers.slice(r.start,r.stop);
     const stock=s.draw.length+s.discard.length+t.transfers.slice(0,r.start).reduce((n,m)=>

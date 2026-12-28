@@ -3,7 +3,7 @@ import {newMatch,submit,restore,encode,perspective,chooseBotAction} from "../eng
 import {pilotIdentity} from "../standard/hero-pilot.ts";
 import {detach,emit} from "../engine/zones.ts";
 import {discard} from "../engine/movement.ts";
-import {offerQianShield} from "../engine/abilities/h2-qian.ts";
+import {endChoices} from "../engine/atomic/records.ts";
 import type {Game} from "../engine/model.ts";
 const version="msgs-12848-classic",mode=pilotIdentity(5,version);
 function fixture(){
@@ -29,8 +29,8 @@ test("镇抚 source guard records own-turn physical discard during constructed d
  const g=fixture(),p=g.players[g.turn.seat];p.life="dying";p.hp=0;
  actualLoss(g);expect(g.qianLoss?.length).toBe(1);
  expect(g.qianLoss?.[0]).toMatchObject({owner:p.seat,actor:p.seat,turn:g.turn.number,kind:"discard"});
- g.turn.phase="end";offerQianShield(g,p);expect(prompt(g)).toBe(null);
- p.life="alive";p.hp=1;offerQianShield(g,p);
+ g.turn.phase="end";endChoices(g,p);expect(prompt(g)).toBe(null);
+ p.life="alive";p.hp=1;endChoices(g,p);
  expect(prompt(g)).toMatchObject({title:"镇抚 · 选择获得护甲角色",actor:p.seat});
 });
 test("镇抚 event without physical transfer and off-turn physical discard are not credited",()=>{

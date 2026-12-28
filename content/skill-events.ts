@@ -86,4 +86,17 @@ export const skillEvents=[
         ["ifHandBelow","recipient","maxHp",[["announce","bonus"],["draw","owner",1,0]]],
       ],[]],
     ]},
+  {id:300016,versionKey:"msgs-3664-classic",key:"msgs-3664-classic/sk-3667",title:"借兵",point:"recorded",when:[],
+    body:[["recordChoice","actualDamage","nonParticipants","obtainable","选择其他角色","放弃",[
+      ["sampleOwned","recipient"],["moveCard","recipient","owner"],["revealCard","owner"],
+      ["announce","take"],["useEquipment","owner"],
+    ]]]},
+  {id:300017,versionKey:"msgs-12848-classic",key:"msgs-12848-classic/sk-12854",title:"镇抚",point:"recorded",when:[],
+    body:[["recordChoice","discardLoss","others","any","选择获得护甲角色","放弃",[
+      ["shield","recipient",1],["announce","shield"],
+    ]]]},
+  {id:300018,versionKey:"msgs-2611-classic",key:"msgs-2611-classic/sk-2649",title:"镇骨",point:"recorded",when:[],
+    body:[["recordChoice","closing","others","any","选择其他角色","放弃",[
+      ["schedule","ownClose","nextRecipientClose",["matchHand","owner","recipient",5,"弃置手牌"]],["announce","base"],
+    ]]]},
 ] as const satisfies readonly EventProgram[];

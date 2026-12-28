@@ -245,3 +245,52 @@ test("recipient checks run after a nested draw and use the live maximum, includi
   assert.deepEqual(g.stack.pop(),{kind:"draw",actor:0,count:1});
   assert.throws(()=>eventCondition(g,{...test,recipient:2}),/Unbound/);
 });
+
+test("observed choices reject unscoped sources, out-of-order card use and forged receipts",async()=>{
+  const {plans,recordFor,scheduleOp}=await import("../engine/skill-dsl/record-book.ts");
+  const {recordOperations}=await import("../engine/skill-dsl/records.ts");
+  const {atomicCapabilities}=await import("../engine/atomic/registry.ts");
+  const [hit,loss,closing]=["actualDamage","discardLoss","closing"].map(recordFor);
+  assert.equal(plans.length,3);
+  for(const plan of plans){
+    assert(Object.isFrozen(plan.record[6]));
+    for(const op of recordOperations(plan.record))assert(atomicCapabilities.some(row=>row.operation===op));
+    assert.throws(()=>startEvent({players:[{}]},{id:plan.id,actor:0}),/evidence/);
+  }
+  assert.equal(scheduleOp(closing)[3][3],5);
+  const source=plan=>structuredClone(skillEvents.find(a=>a.id===plan.id));
+  for(const [plan,mutate] of [
+    [hit,a=>a[1]="closing"],[loss,a=>a[2]="nonParticipants"],[loss,a=>a[6][0][2]=2],
+    [hit,a=>a[6].shift()],[hit,a=>a[6].reverse()],[hit,a=>a[6].splice(2,1)],
+    [hit,a=>a[6][1][1]="owner"],[hit,a=>a[6].push(["callback",()=>{}])],
+    [closing,a=>a[6][0][3][3]=0],[closing,a=>a[6][0][3][3]=163],[closing,a=>a[6][0][2]="now"],
+    [closing,a=>a[6][0][3][0]="run"],[loss,a=>a[6].push(["shield","recipient",1])],
+  ]){
+    const row=source(plan);mutate(row.body[0]);
+    assert.throws(()=>compileEvents([row]),/Invalid skill DSL/,String(mutate));
+  }
+  const row=source(hit);
+  assert.throws(()=>compileEvents([row,{...row,id:300199,key:row.versionKey+"/sk-123456"}]),/duplicate evidence/);
+  assert.throws(()=>compileEvents([{...row,point:"injured"}]),/record/);
+});
+
+test("ordered hand adjustment distinguishes death, own close, foreign and later recipient turns",async()=>{
+  const {boundary,handDelta,eligibleSeat,admissibleEquipment}=await import("../engine/atomic/records.ts");
+  const order={target:4,turn:5,ownDone:false};
+  assert.equal(boundary(order,2,2,5,true),"first");
+  assert.equal(boundary(order,2,4,6,true),"wait");
+  order.ownDone=true;
+  assert.equal(boundary(order,2,4,5,true),"wait");
+  assert.equal(boundary(order,2,3,6,true),"wait");
+  assert.equal(boundary(order,2,4,6,true),"last");
+  assert.equal(boundary(order,2,4,6,false),"expire");
+  for(const [own,their,amount] of [[8,4,1],[7,8,-1],[6,6,0],[0,4,-4],[8,6,0]])
+    assert.equal(handDelta(own,their,5),amount);
+  assert.equal(eligibleSeat("nonParticipants",true,2,4,4),false);
+  assert.equal(eligibleSeat("nonParticipants",true,2,null,4),true);
+  assert.equal(admissibleEquipment(true,true,true,true,false,true,true),true);
+  for(const i of [0,1,2,3,5,6]){
+    const facts=[true,true,true,true,false,true,true];facts[i]=false;
+    assert.equal(admissibleEquipment(...facts),false);
+  }
+});

@@ -5,7 +5,7 @@ import {createHash} from "node:crypto";
 import {newMatch,submit,restore,encode,checkState} from "../engine/index.ts";
 import {project,command} from "../engine/kernel.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
-import {haoHero,haoDelta} from "../engine/abilities/h4b-hao-binding.ts";
+import {haoHero,haoDelta} from "../tests/h4b-hao-reference.ts";
 import {haoHighDecision,haoDecision} from "../tests/h4b-hao-policy.ts";
 const mode=pilotIdentity(5,haoHero.versionKey),dir=".nsh/verify/hao";
 mkdirSync(dir,{recursive:true});

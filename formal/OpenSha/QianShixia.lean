@@ -1,3 +1,4 @@
+import OpenSha.EventBook
 import OpenSha.Intent
 namespace OpenSha.QianShixia
 def version := ((Challenge.channel 2).map Challenge.Plan.versionKey).getD ""
@@ -94,13 +95,15 @@ def settled (s t : Frame) (a : ComparePending) (card : Nat) : Bool :=
         | [r] => r.owner == a.owner && r.card == chosen && r.rngBefore == p.qianRng && r.rngAfter == rng &&
           (q.qianLoss.drop p.qianLoss.length).any (fun x => x.owner == a.owner && x.card == chosen && x.turn == s.turn && x.kind == "discard")
         | _ => false))
+def lossRecord := EventProgram.subscription "discardLoss"
 def shieldTargets (s : Frame) : List Nat :=
   s.people.zipIdx.filterMap (fun (p,i) => if i != s.owner && p.life == 0 then some (i+1) else none)
 def shieldMenu (s : Frame) : Bool :=
   let p := s.pilot
   if p.tag != "qianShield" then p.qianShieldTargets.isEmpty
   else s.phase == 5 && s.actor == s.owner && s.prompt == 2 &&
-    (s.people[s.owner]?).any (fun p => p.general == version && p.life == 0) &&
+    (s.people[s.owner]?).any (fun p => p.general == version && p.life == 0 &&
+      lossRecord.any (fun a => p.general == a.versionKey && a.credit == 1)) &&
     p.qianAskedTurn == s.turn && p.qianDoneTurn != s.turn &&
     p.qianLoss.any (fun x => x.owner == s.owner && x.turn == s.turn) && !(shieldTargets s).isEmpty &&
     p.qianShieldTargets == shieldTargets s ++ [0] && s.count == p.qianShieldTargets.length

@@ -7,7 +7,7 @@ import {newMatch,submit,trySubmit,restore,encode,perspective,chooseBotAction,che
 import {project,command,certify} from "../../engine/kernel.ts";
 import {randomIndex} from "../../engine/zones.ts";
 import {yangBorrowMatches} from "../../engine/abilities/yang-borrow-check.ts";
-import {pool} from "../../engine/abilities/h2-yang-borrow.ts";
+import {obtainable as pool} from "../../engine/atomic/records.ts";
 const version="msgs-3664-classic",mode=pilotIdentity(5,version);
 const sha=x=>createHash("sha256").update(x).digest("hex");
 const out=".nsh/verify/yang-borrow",hostOnly=process.argv.includes("--host-only"),runner="formal/.lake/build/bin/rules"+(process.platform==="win32"?".exe":"");mkdirSync(out,{recursive:true});
@@ -28,7 +28,7 @@ function run(seed,policy){
   const borrow=q.title==="借兵 · 选择其他角色";
   let step,expected;
   if(borrow){
-   const all=q.options.flatMap((o,index)=>o.steps[0]?.kind==="yangBorrow"?[{...o.steps[0],index}]:[]);
+   const all=q.options.flatMap((o,index)=>o.steps[0]?.kind==="recordReply"&&o.steps[0].hit?[{...o.steps[0],index}]:[]);
    assert.equal(all.length,q.options.length);
    const hit=all[0].hit;
    const source=g.events.find(e=>e.seq===hit.seq);

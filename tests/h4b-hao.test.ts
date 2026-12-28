@@ -2,7 +2,7 @@ import {test,expect} from "nsh/test";
 import {newMatch,submit,trySubmit,encode,restore,perspective} from "../engine/index.ts";
 import {project,certify,command} from "../engine/kernel.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
-import {haoHero,haoSkill,haoDelta} from "../engine/abilities/h4b-hao-binding.ts";
+import {haoHero,haoSkill,haoDelta} from "./h4b-hao-reference.ts";
 import {haoDecision} from "./h4b-hao-policy.ts";
 import {rule} from "../engine/vm.ts";
 const mode=pilotIdentity(5,haoHero.versionKey);

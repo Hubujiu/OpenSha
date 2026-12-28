@@ -1,3 +1,4 @@
+import {recordOperations} from "./records.ts";
 import {skillChallenges} from "../../content/skill-challenges.ts";
 import {compileChallenges,challengeOperations} from "./challenges.ts";
 import type {ChallengeProgram} from "./challenges.ts";
@@ -130,7 +131,7 @@ function recompile(program:SourceProgram,owner:SourceHero,key:string):CheckedPro
       "order" in executable&&executable.order==="equipment"||
       !same(executable,installed.get(executable.id)))invalid("uninstalled program");
   const ids="prices" in executable?capabilities(challengeOperations(executable)):"listen" in executable?capabilities(historyOperations(executable)):"blocks" in executable?capabilities([
-    ...executable.blocks.flatMap(block=>block.flatMap(op=>op[0]==="giveUpTo"?["giveUpTo","giftCards","announce"]:
+    ...executable.blocks.flatMap(block=>block.flatMap(op=>op[0]==="recordChoice"?recordOperations(op):op[0]==="giveUpTo"?["giveUpTo","giftCards","announce"]:
       [op[0]==="pay"?"payCards":op[0]])),...executable.repeat?["nextPoint"]:[]]):
     "cards" in executable?actionCapabilities(executable):capabilities([executable.point]);
   return [{kind,executable,capabilities:ids}];

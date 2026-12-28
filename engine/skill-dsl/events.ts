@@ -1,7 +1,9 @@
+import {compileRecord} from "./records.ts";
+import type {RecordChoice} from "./records.ts";
 import {freezeData,integer,invalid,list,object,plainData,text} from "./data.ts";
 import type {Suit} from "../cards.ts";
 
-const timing=["prepare","replaceDraw","injured","judged","beforeEvasion","targeted","end"] as const;
+const timing=["prepare","replaceDraw","injured","judged","beforeEvasion","targeted","end","recorded"] as const;
 const guards=["livingSource","processingCosts","unclaimed"] as const;
 export type EventPoint=typeof timing[number];
 export type EventGuard=typeof guards[number];
@@ -16,7 +18,7 @@ export type Selection=
   | readonly ["cardSeat","hand"|"owned","afterPaymentReach",number];
 
 export type EventBody=readonly EventInstruction[];
-export type EventInstruction=
+export type EventInstruction=RecordChoice
   | readonly ["choose",Subject,string,Selection,string,EventBody,EventBody]
   | readonly ["announce"|"again"|"nextPoint"]
   | readonly ["announce",string]
@@ -42,6 +44,7 @@ export type EventProgram=Readonly<{
 }>;
 export type CompiledEvent=EventProgram & Readonly<{
   blocks:readonly EventBody[];
+  record?:RecordChoice;
   closing?:Readonly<{tag:string;draw:number;flip:boolean}>;
   bonus?:Extract<EventInstruction,readonly ["turnBonus",...unknown[]]>;
 }>;
@@ -117,7 +120,11 @@ function read(input:unknown,s:Scope,budget:Limit,depth=0):EventBody{
     const width=(n:number)=>arity(a,n);
     const who=(x:unknown)=>participant(x,s);
     const bound=(x:unknown)=>x==="recipient"&&s.select?.[0]==="living"?"recipient" as const:who(x);
+    if(s.point==="recorded"&&op!=="recordChoice")invalid("missing recorded choice");
     switch(op){
+      case "recordChoice":
+        if(!s.qualified||s.point!=="recorded"||ops.length!==1||depth!==0)invalid("unbound record");
+        body.push(compileRecord(a));break;
       case "choose":{
         width(7);
         const chooser=who(a[1]),selection=select(a[3],s);
@@ -268,6 +275,11 @@ export function compileEvents(input:unknown):readonly CompiledEvent[]{
     const body=read(x.body,{point,source:when.includes("livingSource"),costs:when.includes("processingCosts"),
       judged:point==="judged",judging:false,canRepeat:point==="injured"&&!x.repeat,qualified},budget);
     if(!body.length)invalid("empty event");
+    const receipt=body[0][0]==="recordChoice"?body[0]:undefined;
+    if(receipt){
+      if(tags.has(receipt[1]))invalid("duplicate evidence channel");
+      tags.add(receipt[1]);
+    }
     const closing=point==="end"?closingPlan(body,x.witness):undefined;
     if(closing){
       if(tags.has(closing.tag))invalid("duplicate closing witness");
@@ -284,7 +296,7 @@ export function compileEvents(input:unknown):readonly CompiledEvent[]{
     }
     record(body);
     return {id,key,versionKey,point,when,body,blocks,
-      ...(title?{title}:{}),...(closing?{closing,witness:closing.tag}:{}),...(x.repeat?{repeat:"point" as const}:{}),
+      ...(title?{title}:{}),...(receipt?{record:receipt}:{}),...(closing?{closing,witness:closing.tag}:{}),...(x.repeat?{repeat:"point" as const}:{}),
       ...(preference===undefined?{}:{preference}),
       ...(budget.bonus?{bonus:budget.bonus}:{})};
   });

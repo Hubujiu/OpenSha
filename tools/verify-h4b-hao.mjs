@@ -5,7 +5,7 @@ import {mkdirSync,writeFileSync} from "node:fs";
 import {newMatch,submit,restore,encode,trySubmit,checkState,perspective} from "../engine/index.ts";
 import {project,command,certify} from "../engine/kernel.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
-import {haoHero,haoSkill,haoDelta} from "../engine/abilities/h4b-hao-binding.ts";
+import {haoHero,haoSkill,haoDelta} from "../tests/h4b-hao-reference.ts";
 import {haoDecision} from "../tests/h4b-hao-policy.ts";
 import {publicVoiceEvents,heroVoiceQueue} from "../ui/hero-voice.ts";
 const dir=".nsh/verify/hao";

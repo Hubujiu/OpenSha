@@ -1,3 +1,5 @@
+import {plans as records,scheduleOp} from "../engine/skill-dsl/record-book.ts";
+import {admissibleEquipment,eligibleSeat,boundary,handDelta} from "../engine/atomic/records.ts";
 import {challengePrograms} from "../engine/skill-dsl/installed.ts";
 import {matchesOutcome,rankResult,targetAllows,wardExpires} from "../engine/atomic/challenges.ts";
 import {randomIndex} from "../engine/zones.ts";
@@ -281,6 +283,29 @@ for(const a of historyPrograms)for(const count of [0,1,2,3,4,8,32,162])for(const
     });
   }
 
+for(let n=0;n<128;n++){
+  const facts=Array.from({length:7},(_,i)=>!!(n&(1<<i)));
+  add({domain:"heldGear",facts},()=>admissibleEquipment(...facts));
+}
+for(const a of records){
+  const id=a.id;
+  for(const owner of [0,1,4])for(const target of [0,1,2,3,4])for(const source of [0,1,2,3,4,5])for(const alive of [false,true]){
+    add({domain:"recordSeat",id,owner,target,source,alive},()=>
+      eligibleSeat(a.record[2],alive,owner,source===0?null:source-1,target));
+  }
+  const schedule=scheduleOp(a);
+  if(!schedule)continue;
+  for(let x=0;x<=16;x++)for(let y=0;y<=16;y++){
+    add({domain:"matchHand",id,ownerHand:x,targetHand:y},()=>handDelta(x,y,schedule[3][3]));
+  }
+}
+for(const owner of [0,1,4])for(const target of [0,1,3,4])for(const seat of [0,1,2,3,4])
+  for(const turn of [1,2,3,99])for(const ownDone of [false,true])for(const live of [false,true]){
+    const opened=2;
+    add({domain:"orderBoundary",owner,target,seat,turn,opened,ownDone,live},
+      ()=>boundary({turn:opened,target,ownDone},owner,seat,turn,live));
+  }
+
 const triggerKeys=eventPrograms.map(a=>a.key);
 for(const point of new Set(eventPrograms.map(a=>a.point)))
   for(const keys of [[],triggerKeys,...triggerKeys.map(k=>[k]),...triggerKeys.map(k=>triggerKeys.filter(x=>x!==k))])
@@ -330,7 +355,7 @@ writeFileSync(auditPath,["import OpenSha","import OpenSha.Unified","import OpenS
   "    | some info => unless info.isTheorem do throwError \"Contract is not a theorem: {name}\"",
   "    | none => throwError \"Missing contract: {name}\"",
   "  for (name, info) in env.constants do",
-  "    if ((`OpenSha.Unified).isPrefixOf name || (`OpenSha.UnifiedLowering).isPrefixOf name || (`OpenSha.UseHistory).isPrefixOf name || (`OpenSha.Challenge).isPrefixOf name || required.contains name) && info.isTheorem then",
+  "    if ((`OpenSha.Unified).isPrefixOf name || (`OpenSha.UnifiedLowering).isPrefixOf name || (`OpenSha.UseHistory).isPrefixOf name || (`OpenSha.EventProgram).isPrefixOf name || (`OpenSha.Challenge).isPrefixOf name || required.contains name) && info.isTheorem then",
   "      let axioms ← collectAxioms name","      for ax in axioms do",
   "        unless #[`propext, `Classical.choice, `Quot.sound].contains ax do",
   "          throwError \"Untrusted axiom {ax} in {name}\"",
@@ -362,7 +387,7 @@ for(let i=0;i<rows.length;i++){
 const report={schemaVersion:1,counts,total:rows.length,routingMoves,contracts,
   claim:"Finite differential observations; not a proof of all TypeScript executions.",
   paths:["engine/health.ts","engine/usage.ts","engine/ledger.ts","engine/match.ts","engine/skill-dsl/compiler.ts","engine/atomic/lower.ts","engine/atomic/actions.ts","engine/atomic/queries.ts","engine/atomic/events.ts",
-    "engine/atomic/history.ts","engine/atomic/challenges.ts","engine/ruleset/core.ts","engine/ruleset/permissions.ts","engine/intent.ts"]};
+    "engine/atomic/history.ts","engine/atomic/challenges.ts","engine/atomic/records.ts","engine/ruleset/core.ts","engine/ruleset/permissions.ts","engine/intent.ts"]};
 writeFileSync(resolve(work,"differential.json"),JSON.stringify(report,null,2)+"\n");
 console.log("Matched "+rows.length+" independent Lean/host observations: "+JSON.stringify(counts));
 console.log("Checked "+routingMoves+" physical transfers and actual reply rollback/cold recovery.");

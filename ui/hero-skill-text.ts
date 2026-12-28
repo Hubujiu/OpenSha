@@ -72,7 +72,7 @@ export const heroSkillText: Readonly<Record<string,string>> = {
   "msgs-2938-classic/sk-2971":"出牌阶段，你的杀被实体闪抵消后，可将该闪交给闪的使用者以外的一人。若交给另一人，可再对收到闪的人使用一张手牌中的杀。",
   "msgs-13676-classic/sk-13702":"受伤后可弃置自己或伤害来源的一张牌，或对来源造成一点伤害。先弃黑色牌，则再对来源造成一点伤害；先造成伤害后，若双方手牌数相同，则再弃置一张牌。",
   "msgs-13676-classic/sk-13704":"每轮对每名角色限一次。其弃牌阶段本来只需弃一张手牌时，可在该牌弃置后交还给其，并由你摸一张；不会因此要求重复弃回同一张牌。",
-  // h4b-mou-cao.ts, pilot-windows.ts, h4b-zhen.ts, h4b-chun.ts, h4b-hao.ts, h4b-xia.ts
+  // h4b-mou-cao.ts, pilot-windows.ts, h4b-zhen.ts, h4b-chun.ts, skill-events.ts, h4b-xia.ts
   "msgs-4647-classic/sk-4644":"开局选择零至两个治世。受伤后可获得造成伤害且仍在结算区的牌，并摸至多治世数量的牌，之后可移去一个治世。",
   "msgs-4647-classic/sk-4645":"出牌阶段开始时，可弃置三减治世数量种花色的全部手牌，再查看另一人手牌并弃掉其中一种花色。其弃牌数少于你时受一点伤害；之后可获得一个治世，至多两个。",
   "msgs-4647-classic/sk-4646":"主公技，每轮限一次。受到伤害前，可将本次伤害转移给另一名魏势力角色。",
@@ -92,7 +92,7 @@ export const heroSkillText: Readonly<Record<string,string>> = {
   "msgs-3170-classic/sk-3174":"装备武器且以杀造成伤害前，可令目标弃置等同于武器范围的手牌。其弃牌则你弃置武器，否则本次伤害加一。",
   "msgs-14393-classic/sk-14394":"限定技。出牌阶段结束时可将全部手牌和装备换成牌堆中等量的基本牌。本回合手牌上限增加获得牌的不同牌名数。",
   "msgs-14393-classic/sk-14395":"出牌阶段弃一张手牌，分别从牌堆获得另外两类牌各一张。用完首次获得的牌后，本阶段可再发动一次。",
-  // msgs-2731.ts, msgs-1532.ts, msgs-3338.ts, h2-yang-*.ts, h2-qian.ts, msgs-1556.ts
+  // msgs-2731.ts, msgs-1532.ts, msgs-3338.ts, skill-challenges.ts, msgs-1556.ts
   "msgs-2731-classic/sk-2746":"手牌中的黑色基本牌被弃置后，可将该牌当兵粮寸断对另一人使用，不受距离限制。",
   "msgs-2731-classic/sk-2747":"攻击范围内另一人的判定阶段，可弃置其一张判定区的牌，视为对其使用杀；若未造成伤害，你摸一张牌。",
   "msgs-1532-classic/sk-1549":"弃牌阶段弃了至少两张且花色各不相同的牌后，可回复一点体力或摸一张牌。",

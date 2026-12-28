@@ -24,10 +24,10 @@ DSL-complete only when every initial skill has a complete DSL implementation.
 | --- | ---: |
 | Existing versions in the unified content catalog | 79 |
 | Initial hero-to-skill bindings | 133 |
-| Skills executed fully through the DSL | 55 |
+| Skills executed fully through the DSL | 58 |
 | Skills requiring both DSL and native code | 0 |
-| Remaining native skills | 78 |
-| Heroes with all initial skills completely in DSL | 32 |
+| Remaining native skills | 75 |
+| Heroes with all initial skills completely in DSL | 35 |
 
 The first ten DSL bindings are the seven classic base skills 咆哮、闭月、集智、连营、枭姬、英姿、马术
 and the individual 马术 bindings of 谋马超、马岱、SP庞德. The base seven have v2 content
@@ -71,9 +71,13 @@ optional hand delivery rechecks the actual giver, recipient and card. Hand
 thresholds run after nested draw windows have settled.
 
 The payment and comparison book covers 强袭、驱虎、扞难、势吓. This
-completes 界典韦 and 界荀彧. 杨阜 and 牵招 still have one native reaction
-each. Each menu is reconstructed from seat order and current zones. Six
+completes 界典韦 and 界荀彧. Each menu is reconstructed from seat order and current zones. Six
 in-range changes to accepted choice indices must fail independent replay.
+
+The recorded event choices for 杨阜、牵招、郝昭 use physical loss, damage
+and end-of-turn evidence. These complete all three profiles. The installed
+program defines who selects, what they can select, and the operations applied
+to the result. The replay checks actual cards, seats and delayed orders.
 
 The history book implements 进讨、精策、奔袭 for 吴班、郭淮、吴懿.
 It separates shared-use ordinals, deduplicated public sequence numbers and
@@ -114,7 +118,7 @@ retain their prior 4–8 seat factory layouts; the other 48 qualified versions
 retain the five-seat limit. The product default remains five seats. A templated
 legacy scenario ID preserves the seat count during construction and restoration.
 
-There is one additional, explicitly bounded native composition contract in
+There is one additional, explicitly bounded legacy composition contract in
 `content/hero-compositions.ts`. Calling
 `heroPoolIdentity("guohuai-caoren-five-v1")` creates a five-seat identity scene
 whose fixed candidate pool is the original 25 versions plus 郭淮 and 曹仁. It has
@@ -129,9 +133,8 @@ programmatic entry point; it does not change the product's default random pool.
 | 郭淮 / 精策 | Current-turn owner checked on use; usage flags have the complete skill key as their prefix and expire with the turn/play phase |
 | 曹仁 / 据守 | Actor-indexed continuations; draw and face-down status apply to that actor; the existing kernel checks the status ledger |
 
-These two implementations have no shared singleton owner slot and need no
-additional DSL rules, so this composition introduces no rule-ID collision.
-Both skills remain native in the coverage manifest. The runtime draft requires
+These programs have separate IDs and actor-indexed state. The preserved
+composition fixture exercises the same two DSL skills as the full pool. The runtime draft requires
 three candidates per seat; a pool containing only the five eventual players
 does not satisfy that existing kernel contract. The verification selects both
 qualified participants through their real shuffled draft choices from the

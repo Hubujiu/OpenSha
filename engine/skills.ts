@@ -2,7 +2,7 @@ import {challengeMenu} from "./atomic/challenges.ts";
 import {eventProgram,eventRules,startEvent} from "./atomic/events.ts";
 import {selectAction} from "./atomic/actions.ts";
 import {qingceMenu} from "./abilities/guan.ts";
-import {offerYangBorrow} from "./abilities/h2-yang-borrow.ts";
+import {damageChoice} from "./atomic/records.ts";
 import {activateChen} from "./abilities/h4b-chen.ts";
 import {activateSunLiu} from "./abilities/h4c-sun-liu.ts";
 import {startJun} from "./abilities/h4a.ts";
@@ -114,7 +114,7 @@ export function afterDamage(g: Game, e: Extract<Effect, { kind: "afterDamage" }>
     // Each prompt suspends the resolver. Re-evaluate the next reaction
     // only after the previous choice (and all its consequences) settles.
     for(const a of eventRules(p,"injured"))g.stack.push({...e,reaction:a.id});
-    offerYangBorrow(g,e);
+    damageChoice(g,e);
     return;
   }
   const costs=e.materials??(card==null?[]:[card]);

@@ -119,6 +119,33 @@ def process (json : Json) : Except String Json := do
     let pool ← json.getObjValAs? (List Nat) "pool"
     return accepted (Json.mkObj [("expired",toJson (Challenge.expires source opened actor turn)),
       ("sample",toJson (Challenge.sample pool rng))])
+  | "heldGear" =>
+    let flags ← json.getObjValAs? (List Bool) "facts"
+    let [a,b,c,d,e,f,g] := flags | return rejected
+    return accepted (toJson (EventProgram.admissibleEquipment a b c d e f g))
+  | "recordSeat" =>
+    let id ← json.getObjValAs? Nat "id"
+    let some a := EventProgram.records.find? (·.id == id) | return rejected
+    let alive ← json.getObjValAs? Bool "alive"
+    let actor ← json.getObjValAs? Nat "owner"
+    let source ← json.getObjValAs? Nat "source"
+    let target ← json.getObjValAs? Nat "target"
+    return accepted (toJson (EventProgram.eligible a.excludeSource alive actor source target))
+  | "matchHand" =>
+    let id ← json.getObjValAs? Nat "id"
+    let some a := EventProgram.records.find? (·.id == id) | return rejected
+    let x ← json.getObjValAs? Nat "ownerHand"
+    let y ← json.getObjValAs? Nat "targetHand"
+    return accepted (toJson (EventProgram.handDelta x y a.cap))
+  | "orderBoundary" =>
+    let actor ← json.getObjValAs? Nat "owner"
+    let target ← json.getObjValAs? Nat "target"
+    let opened ← json.getObjValAs? Nat "opened"
+    let seat ← json.getObjValAs? Nat "seat"
+    let turn ← json.getObjValAs? Nat "turn"
+    let ownDone ← json.getObjValAs? Bool "ownDone"
+    let live ← json.getObjValAs? Bool "live"
+    return accepted (toJson (EventProgram.orderStage actor target opened seat turn ownDone live))
   | "history" =>
     let id ← json.getObjValAs? Nat "id"
     let some a := UseHistory.book.find? (·.id == id) | return rejected

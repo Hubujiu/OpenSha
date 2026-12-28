@@ -1,6 +1,6 @@
 import type {Game,Player} from "../engine/model.ts";
 import {guoEnd} from "../engine/abilities/guo-pilot.ts";
-import {offerQianShield} from "../engine/abilities/h2-qian.ts";
+import {endChoices} from "../engine/atomic/records.ts";
 import {offerJun} from "../engine/abilities/sima-pilot.ts";
 import {caiStep} from "../engine/abilities/cai-pilot.ts";
 import {mouCaoOpening} from "../engine/abilities/h4b-mou-cao.ts";
@@ -17,7 +17,7 @@ export const phaseHooks:Record<"opening"|"closing",readonly Handler[]>={
     guoEnd,
     xiaRecover,
     (g,p)=>pilotPhase(g,p,"end"),
-    offerQianShield,
+    endChoices,
     offerJun,
     (g,p)=>{if(g.cai?.actor===p.seat)caiStep(g,{kind:"cai",stage:"recall"})}
   ]
