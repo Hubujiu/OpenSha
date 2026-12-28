@@ -1,3 +1,4 @@
+import {yuan,jue,supplies,availableMounts,fly} from "./abilities/msgs-1983.ts";
 import {canJingce} from "./abilities/msgs-2846.ts";
 import {lostB} from "./abilities/msgs-3170.ts";
 import {activeC,formsC,blockedC} from "./abilities/h4c.ts";
@@ -130,7 +131,7 @@ export function distances(g:Game) {
     if(!changed && !field && cache[index]!=null) return cache[index];
     const board=g.scenario.contest && planFor(g.scenario.contest).grid ? g.contest!.cells : null;
     const gap=board ? gridDistance(board[from],board[to]) : (b-a+alive)%alive;
-    const base=rule("distance",gap,board?gap:alive-gap,Number(g.players[to].equipment.defensive!=null),bonus);
+    const base=rule("distance",gap,board?gap:alive-gap,Number(g.players[to].equipment.defensive!=null)+Number(!!g.players[to].spent?.includes(fly)),bonus);
     const v=modified ? view??=snapshot(g) : undefined;
     let d=v ? distanceQuery(book,changed?afterPayment(v,from,payment(g,g.players[from],cost)):v,from,to,base) : base;
     if(g.scenario.training){
@@ -246,6 +247,7 @@ function targets(g: Game, p: Player, card: Card, cost?:Price,measure=distances(g
     if(over && !extraSlash(g,p,card,t.seat,cost))return false;
     if(g.scenario.training && forbidden(g,p,t,card,ids))return false;
     if (e.kind === "fireAttack") return t.hand.length > Number(t === p && ids.some(id=>p.hand.includes(id)));
+    if(e.kind==="delay" && t.spent?.includes(fly))return false;
     if (e.kind === "delay" && e.lightning) return t === p && !p.delays.some(d => def(g,d).name === card.name);
     if (t.seat === p.seat && !((e.kind === "status" || e.kind === "program") && e.aim === "any")) return false;
     if (e.kind === "remove" && !t.hand.length && !t.delays.length && !Object.keys(t.equipment).length) return false;
@@ -383,6 +385,8 @@ function activeSkills(g: Game, p: Player) {
   const ready = (name: string) => has(p, name) && !g.turn.flags.includes(name);
   if(canJingce(g,p.seat))out.push("msgs-2846-classic/sk-2847");
   if(canJun(g,p.seat))out.push("msgs-3300-classic/sk-3301");
+  if(supplies(g,p).length)out.push(yuan);
+  if(availableMounts(g,p).length)out.push(jue);
   if(canB(g,p))out.push("msgs-3338-classic/sk-3339");
   out.push(...activeC(g,p));
   if(dzCan(g,p))out.push(expel);

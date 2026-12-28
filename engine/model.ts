@@ -244,6 +244,7 @@ export type Effect =
   | import("./abilities/loyalty-window.ts").LoyaltyEffect
   | import("./abilities/pilot-windows.ts").PilotEffect
   | import("./abilities/h4a.ts").H4AStep
+  | import("./abilities/hong-window.ts").HongStep
   | import("./abilities/h4b.ts").H4BStep
   | import("./abilities/h4c.ts").H4CStep
   | import("./abilities/li-cheng.ts").LCStep

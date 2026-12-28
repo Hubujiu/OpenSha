@@ -1,3 +1,5 @@
+import {openHong} from "./abilities/hong-window.ts";
+import {yuan} from "./abilities/msgs-1983.ts";
 import {queueYue} from "./abilities/msgs-2224.ts";
 import {beginUse} from "./conversions.ts";
 import {jingce} from "./abilities/msgs-2846.ts";
@@ -172,6 +174,7 @@ function enter(g: Game, phase: Phase, checked = false) {
   g.stack.push({ kind: "phaseBody", phase });
   phaseC(g,phase);
   if(phase==="end")queueYue(g);
+  if(phase==="end")openHong(g,p,yuan);
   dzPhase(g,phase);
   if(phase==="prepare" && g.turn.number===1)xyOpen(g);
   trace(g, { point: phase, actor });

@@ -34,6 +34,7 @@ export function transfer(g: Game, use: Use) {
   if (e.kind !== "delay" || !e.lightning) return;
   const next = seatOrder(g, use.target! + 1).find(i => i !== use.target &&
     (!g.scenario.training || eligible(g,use,def(g,use),i)) &&
+    !g.players[i].spent?.includes("hong/feiying") &&
     !g.players[i].delays.some(d => def(g, d).name === def(g, use).name));
   if (next === undefined) return;
   remove(g.resolving, use.card);

@@ -55,8 +55,8 @@ function material(s: Frame, p: Person, c: Command): boolean {
 }
 
 export function rulesView(s:Frame): View {
-  const people = s.people.map(p=>({alive:p.life!==2,hp:p.hp,cap:p.cap,hand:p.hand.length,
-    general:p.general,skills:skills.get(p.general)??[],silenced:false,equipment:p.equipment.map(id=>catalog[id][0]),linked:p.status.linked,faceDown:p.status.faceDown,partner:""}));
+  const people = s.people.map((p,i)=>({alive:p.life!==2,hp:p.hp,cap:p.cap,hand:p.hand.length,
+    general:p.general,skills:[...skills.get(p.general)??[],...s.flags.includes("hong/fly/"+i)?["飞影"]:[]],silenced:false,equipment:p.equipment.map(id=>catalog[id][0]),linked:p.status.linked,faceDown:p.status.faceDown,partner:""}));
   return {people,anchor:s.owner,turn:s.turn,extra:s.extra,marks:s.ruleMarks,stopped:s.result!==0,
     stock:s.draw.length+s.discard.length,processing:s.resolving,extras:s.extras};
 }
@@ -106,13 +106,13 @@ function allows(s: Frame, c: Command, tag: number, a: number, t: number) {
   const gap = Math.abs(seats.indexOf(a)-seats.indexOf(t));
   const paid = a === s.actor ? c.costs : [];
   const mount = p.equipment.some(i=>catalog[i][4] === "offensive" && !paid.includes(i));
-  const base = Math.max(1,rule("distance",gap,seats.length-gap,+q.slots.includes("defensive"),+mount)-
+  const base = Math.max(1,rule("distance",gap,seats.length-gap,+q.slots.includes("defensive")+Number(s.flags.includes("hong/fly/"+t)),+mount)-
     (p.general==="msgs-3170-classic"?Math.max(0,p.cap-p.hp):0));
   const modifiers=s.book.some(r=>r.point==="@distance" || r.point==="@reach" || r.point==="@attackDistance") || rangeModified(s.book);
   const v=modifiers ? afterPayment(rulesView(s),a,p.equipment.filter(i=>!paid.includes(i)).map(i=>catalog[i][0])) : null;
   const d=p.general===cao && s.flags.includes(closeTo(a,t,s.turn))?1:v?distanceQuery(s.book,v,a,t,base):base;
   const hand = q.hand.filter(i=>s.actor !== t || !c.costs.includes(i)).length;
-  const dup = tag === 11 && q.delayKinds.includes(2) || tag === 12 && q.delayKinds.includes(0) ||
+  const dup = [11,12,13].includes(tag) && s.flags.includes("hong/fly/"+t) || tag === 11 && q.delayKinds.includes(2) || tag === 12 && q.delayKinds.includes(0) ||
     tag === 13 && q.delayKinds.includes(1);
   const weaponRange = catalog[weapon(p,paid) ?? -1]?.[5] ?? 1;
   const range=v?statQuery(s.book,v,"@reach",a,weaponRange):weaponRange;
@@ -133,6 +133,13 @@ function activate(s: Frame, p: Person, name: string) {
   if(name==="msgs-1532-classic/sk-1550")return p.general==="msgs-1532-classic" && s.actor===s.owner &&
     !s.flags.includes("jiyu/stop") && s.people.some((t,i)=>t.life===0 && t.hand.length && !s.flags.includes("jiyu/target/"+i));
   if (s.flags.includes(name)) return false;
+  if(name==="msgs-1983-classic/sk-15409" || name==="msgs-1983-classic/sk-15408"){
+    if(p.general!=="msgs-1983-classic" || s.actor!==s.owner || !has(p,name))return false;
+    if(name.endsWith("15409"))return !s.flags.includes("hong/used/"+s.actor) &&
+      ["offensive","defensive"].some(slot=>!s.flags.includes("hong/closed/"+s.actor+"/"+slot));
+    return [...p.hand,...p.equipment].some(id=>catalog[id][1]===3 && s.people.some((t,i)=>
+      t.life===0 && !t.slots.includes(catalog[id][4]) && !s.flags.includes("hong/closed/"+i+"/"+catalog[id][4])));
+  }
   if(name==="msgs-2325-classic/sk-2348" || name==="msgs-3300-classic/sk-3301")
     return has(p,name) && s.actor===s.owner && p.hand.length>0 && s.people.some((t,i)=>i!==s.actor && t.life===0);
   if(name==="msgs-2846-classic/sk-2847")return has(p,name) && s.actor===s.owner && s.flags.filter(f=>f.startsWith(name+"/")).length>=p.hp;
@@ -193,6 +200,7 @@ export function validIntent(s: Frame, c: Command) {
       {name,family},{card:c.costs[0],materials:c.costs}))return false;
   }
   const k = cardTag(c);
+  if(c.kind===2 && s.flags.includes("hong/closed/"+s.actor+"/"+slots.get(effective(c))))return false;
   if(c.kind===2 && s.book.some(r=>r.point==="@canReplace") && !replaceable(s,p,c))return false;
   if(c.kind===6 && s.slashReply===1 && s.book.some(r=>r.point==="@canUse") &&
       !decide(s.book,rulesView(s),"@canUse",s.owner,null,{name:effective(c),family:"基本"},1,0,1))return false;

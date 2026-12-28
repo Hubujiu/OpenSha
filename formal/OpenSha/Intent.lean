@@ -47,9 +47,9 @@ def gate (s : Frame) := gateFor s s.actor
 /-- A protected item can block replacement only in its own slot. -/
 def replacement (s : Frame) (name : String) :=
   let slot := Deck.slot name
-  slot.isEmpty || !s.book.any (·.point == "@canReplace") ||
+  slot.isEmpty || (!s.flags.contains ("hong/closed/" ++ toString s.actor ++ "/" ++ slot) && (!s.book.any (·.point == "@canReplace") ||
     ((s.people[s.actor]?.map Person.equipment).getD []).all fun id =>
-      Deck.gear id != slot || gate s "@canReplace" (Deck.face id)
+      Deck.gear id != slot || gate s "@canReplace" (Deck.face id)))
 
 def policy (s : Frame) (c : Command) : Bool :=
   let name := if c.kind = 3 then "铁索连环" else effective c
@@ -249,7 +249,7 @@ def distance (s : Frame) (a t : Nat) (p q : Person) (paid : List Nat) : Int :=
   let j := seats.idxOf t
   let gap := max i j - min i j
   let horse := p.equipment.any (fun id => Deck.gear id == "offensive" && !paid.contains id)
-  let base := Rules.distance.eval [gap,seats.length - gap,bit (q.slots.contains "defensive"),
+  let base := Rules.distance.eval [gap,seats.length - gap,bit (q.slots.contains "defensive") + bit (s.flags.contains ("hong/fly/" ++ toString t)),
     bit horse]
   let base := if p.general == "msgs-3170-classic" then max 1 (base - max 0 ((p.cap : Int)-p.hp)) else base
   let e := Ruleset.Signal.mk "@distance" a (some t) "" "" base.toNat none
@@ -297,7 +297,7 @@ def targetArgs (s : Frame) (c : Command) (k a t : Nat) (p q : Person) : List Int
     (effective c) (has p "奇才" || decide (d ≤ 1))
   [k,bit (a == t),hand,q.hand.length + q.equipment.length + q.delays.length,
    bit (q.slots.contains "weapon"),bit (has q "空城" && hand == 0),bit (has q "谦逊"),
-   bit allowed,(if limited then 2 else d),attackReach s c a t p q paid,bit (duplicate q k)]
+   bit allowed,(if limited then 2 else d),attackReach s c a t p q paid,bit (duplicate q k || [11,12,13].contains k && s.flags.contains ("hong/fly/" ++ toString t))]
 
 def allows (s : Frame) (c : Command) (k a t : Nat) : Bool :=
   match s.people[a]?, s.people[t]? with
@@ -353,6 +353,15 @@ def activate (s : Frame) (p : Person) (name : String) :=
   else if !name.startsWith "rule#" && name == "msgs-1532-classic/sk-1550" then
     p.general == "msgs-1532-classic" && s.actor == s.owner && !s.flags.contains "jiyu/stop" &&
     s.people.zipIdx.any (fun (t,i) => t.life == 0 && !t.hand.isEmpty && !s.flags.contains ("jiyu/target/" ++ toString i))
+  else if ["msgs-1983-classic/sk-15408","msgs-1983-classic/sk-15409"].contains name then
+    p.general == "msgs-1983-classic" && has p name && s.actor == s.owner && !s.flags.contains name &&
+    if name.endsWith "15409" then
+      !s.flags.contains ("hong/used/" ++ toString s.actor) && ["offensive","defensive"].any fun slot =>
+        !s.flags.contains ("hong/closed/" ++ toString s.actor ++ "/" ++ slot)
+    else (p.hand ++ p.equipment).any fun id =>
+      (Deck.card id).family == 3 && s.people.zipIdx.any fun (t,i) =>
+        t.life == 0 && !t.slots.contains (Deck.gear id) &&
+          !s.flags.contains ("hong/closed/" ++ toString i ++ "/" ++ Deck.gear id)
   else !s.flags.contains name &&
     (if name = "木牛流马" then p.treasure && !p.hand.isEmpty
      else (["msgs-2325-classic/sk-2348","msgs-3300-classic/sk-3301"].contains name &&

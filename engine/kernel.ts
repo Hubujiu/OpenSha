@@ -67,12 +67,16 @@ export function project(g: Game) {
         const e=o.steps[0];
         return e?.kind==="h4b" && e.stage==="supply"?[e.target]:[];
       }):[],
-      tag:xiao?"xiaoguo":reply?"xiaoguo-reply":supply!==undefined?"shenduan":q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="loyalty"?"loyalty":
+      hongOptions:firstB?.kind==="hong" && q?.kind==="pick"?q.options.map(o=>{
+        const e=o.steps[0];
+        return e?.kind!=="hong"?999:e.stage==="pay"?(e.slot==="offensive"?0:1):e.stage==="split"?e.target:o.card??o.target??999;
+      }):[],
+      tag:firstB?.kind==="hong"?"hong/"+firstB.stage:xiao?"xiaoguo":reply?"xiaoguo-reply":supply!==undefined?"shenduan":q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="loyalty"?"loyalty":
         q?.kind==="pick" && q.options[0]?.steps[0]?.kind==="pilot"?q.options[0].steps[0].stage:"",
       shown:(g.commandHero?.shown?.card??-1)+1,
       spent:g.players.some(p=>p.general?.versionKey==="msgs-3670-classic" && p.spent?.includes("msgs-3670-classic/sk-3676")),
       blocked:g.commandHero?.restricted===g.turn.number,
-      range:supply!==undefined?supply+1:0,extra:g.loyalty?.window.quota??0,boost:g.loyalty?.window.boost??false,
+      range:firstB?.kind==="hong" && firstB.stage==="place"?firstB.card+1:supply!==undefined?supply+1:0,extra:g.loyalty?.window.quota??0,boost:g.loyalty?.window.boost??false,
       banned:g.loyalty?.ban.cards??[],...receiptCards(g),
     },
     rongBranch:g.rongResult?.branch??"",rongTarget:g.rongResult?.target??0,
@@ -81,7 +85,11 @@ export function project(g: Game) {
     revision:g.revision, turn:g.turn.number, phase:phases.indexOf(g.turn.phase), owner:g.turn.seat,
     first:g.first, result, prompt:q ? promptCode[q.kind] : 0, actor:q?.actor ?? 0, count,
     aidedTarget:q?.kind==="assist" && q.request.kind==="lordAttack"?q.request.target:0,
-    demand, patient:q?.kind === "rescue" ? q.target : 0, flags:g.turn.flags, callAllowed, slashReply, followUps,
+    demand, patient:q?.kind === "rescue" ? q.target : 0, flags:g.turn.flags.concat(g.players.flatMap((p,i)=>[
+      ...p.spent?.includes("hong/feiying")?["hong/fly/"+i]:[],
+      ...p.spent?.includes("msgs-1983-classic/sk-15409")?["hong/used/"+i]:[],
+      ...(p.disabled??[]).map(slot=>"hong/closed/"+i+"/"+slot)
+    ])), callAllowed, slashReply, followUps,
     pool:g.draft?.pool.map(row=>row.map(h=>h.versionKey??h.name)) ?? [],
     keji:q?.kind === "pick" && q.keji === true,
     receipts:g.receipts??[],windows:windows(g), transfers:g.transfers, deaths:g.deaths, initialOrder:g.initialOrder, ticks:g.ticks, round:g.turn.round, anchor:g.turn.anchor,

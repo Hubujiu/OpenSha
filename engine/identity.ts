@@ -1,3 +1,4 @@
+import {restoreMount} from "./abilities/msgs-1983.ts";
 import {dzDeath} from "./abilities/du-zhong.ts";
 import { returnSkill } from "./abilities/seizure.ts";
 import { creditDeath } from "./abilities/endurance.ts";
@@ -117,6 +118,7 @@ export function fall(g: Game, p: Player, source: Seat | null) {
   p.faceDown = p.linked = false;
   p.shield = 0;
   emit(g, { type: "death", actor: p.seat });
+  restoreMount(g,p);
   dzDeath(g,p);
   if(g.contest) contestDeath(g,p,source);
   if (g.scenario.identity) {

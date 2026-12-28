@@ -10,6 +10,17 @@ export function decideFourth(g:Game,version:string,variant=0){
   const v=perspective(g,g.prompt!.actor),index=v.candidates.findIndex(h=>h.versionKey===version);
   if(g.draft && index>=0)return v.actions[index];
   const q=v.prompt;
+  if(version==="msgs-1983-classic" && q?.kind==="pick"){
+    if((variant===21 && g.revision===16) || (variant===23 && g.revision===17) ||
+      (variant===24 && [6,9,13,15].includes(g.revision)))return v.actions.at(-1)!;
+    if(q.title==="决助 · 坐骑栏" || q.title==="援护 · 宝物")return v.actions[variant%2];
+    if(q.title==="决助 · 飞影" || q.title==="援护 · 目标")return v.actions[q.options[1]?.target!=null?1:0];
+    if(q.title==="援护 · 装备"){
+      const i=q.options.findIndex(o=>o.card===161);
+      return v.actions[i<0?0:i];
+    }
+    if(q.title.startsWith("援护"))return v.actions[0];
+  }
   if(version==="msgs-2224-classic"){
     if(variant===92 && q?.kind==="play" && g.players[q.actor].general?.versionKey!==version)
       return v.actions.find(a=>a.type==="end")!;

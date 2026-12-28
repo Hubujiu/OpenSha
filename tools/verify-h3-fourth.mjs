@@ -99,6 +99,19 @@ for(const {name,versionKey:version,mode,pairs} of cases){
     assert.equal(encode(load(encode(m))),encode(m));
     console.log(version,seed,m.state.revision,[...seen]);
     label=id+"-"+seed+"-"+variant;
+    if(unit==="msgs-1983"){
+      const checks=variant===24?[9,12,17]:seed===1?[7,10,11]:seed===11?[97]:[7];
+      for(const at of (seed===18?[21]:checks)){
+        const forged=structuredClone(trace),row=forged.moves[at],prior=forged.moves[at-1].next;
+        assert.equal(row.action.kind,0);
+        assert.ok(prior.pilot.tag.startsWith("hong/"));
+        row.action.choice=row.action.choice===0?1:0;
+        assert.ok(row.action.choice<prior.count && prior.pilot.hongOptions[row.action.choice]!==999);
+        label=id+"-"+seed+"-"+variant+"-wrong-choice-"+at;
+        run(forged,"verify",true,undefined,"invalid pilot continuation");
+      }
+      label=id+"-"+seed+"-"+variant;
+    }
     if(unit==="msgs-2224" && seed===1){
       // Keep the command in range. Changing its private index must no longer
       // agree with the real paid card, reward or damage on the recorded path.

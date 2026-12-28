@@ -140,6 +140,7 @@ structure Death where
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
 structure Pilot where
+  hongOptions : List Nat := []
   supplySeats : List Nat := []
   tag : String := ""
   shown : Nat := 0
@@ -221,10 +222,10 @@ def activeHand (s : Frame) := (s.people[s.actor]?.map Person.hand).getD []
 def activeHP (s : Frame) := (s.people[s.actor]?.map Person.hp).getD 0
 
 def rulesView (s : Frame) : Ruleset.View :=
-  let players := s.people.map fun p =>
+  let players := s.people.zipIdx.map fun (p,i) =>
     Ruleset.PublicSeat.mk p.alive p.hp p.cap p.hand.length p.general
       (p.equipment.map Deck.face) p.status.linked p.status.faceDown ""
-      (((Roster.lookup p.general).map (·.skills)).getD []) false
+      ((((Roster.lookup p.general).map (·.skills)).getD []) ++ (if s.flags.contains ("hong/fly/" ++ toString i) then ["飞影"] else [])) false
   ⟨players,s.owner,s.turn,s.extra,s.ruleMarks,s.result != 0,
     s.draw.length + s.discard.length,s.resolving,s.extras⟩
 

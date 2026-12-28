@@ -5,6 +5,7 @@ import type { Game,Player } from "../model.ts";
 type Bearer = Pick<Player,"general"|"concealed"|"spent"|"silenced"|"benefit"|"resent"|"hp"|"seized"|"withheld"|"breaches"|
   "pressure"|"finalBlow">;
 const grants = [
+  ["hong/feiying","飞影"],
   ["msgs-263-classic/sk-265","msgs-263-classic/sk-273"],
   ["拜印","极略"],["志继","观星"],["魂姿","英姿"],["魂姿","英魂"],["若愚","激将"],["凿险","急袭"],["鸿举","清侧"],["破势","怀柔"],
 ] as const;
@@ -12,6 +13,7 @@ const none:readonly string[]=Object.freeze([]);
 
 // During the empowered rescue window, bystanders keep compulsory abilities.
 const locked = new Set([
+  "飞影",
   "咆哮","空城","马术","奇才","救援","谦逊","无双","狂斧","耀武","义从","妄尊","八阵","截辎","血裔","完杀","帷幕",
   "肉林","崩坏","红颜","祸首","巨象","志继","魂姿","享乐","若愚","凿险","断肠","兵略","怀橘","父荫","庸肆","掣政",
   "存目","鸿举","谦节","破势","缠怨","武神","武魂","绝境","飞影","龙怒","结营","军略","狂暴","无谋","止啼","忍戒","拜印",
