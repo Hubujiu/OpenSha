@@ -1,0 +1,26 @@
+name: Private checkpoint chunk transport mock regression
+on:
+  pull_request:
+    branches: [codex/hero-dispatch-private-snapshot]
+    paths: ['tools/hero-dispatch-checkpoint/**', '.github/workflows/dispatch-checkpoint-chunks.yml']
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Exact existing guard and private checkpoint synthetic regression
+        run: |
+          before="$(git status --porcelain)"
+          node --test tools/hero-dispatch-executor/guard.test.mjs tools/hero-dispatch-checkpoint/index.test.mjs
+          git diff --exit-code HEAD
+          test "$(git status --porcelain)" = "$before"
