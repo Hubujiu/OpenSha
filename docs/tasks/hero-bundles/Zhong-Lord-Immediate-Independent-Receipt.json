@@ -1,0 +1,1061 @@
+{
+  "status": "independent reusable narrow delegated-payment witness; not integrated or registered",
+  "candidate": {
+    "sha": "e5e5f1bdf8207a2f7e1fb65b161963716465d1ad",
+    "tree": "1fd7ff013fe621123dc557943648c180f7bc39cf"
+  },
+  "base": "92ab29de3cd5bd0f47c5e218af195fb75237be20",
+  "workflow": "2c3cc80ed547c371e3d05d2787e373ebcb2b4fd0",
+  "run": 52203362577,
+  "job": 161430059452,
+  "conclusion": "success",
+  "oldScope": {
+    "actual": 16,
+    "negative": 26,
+    "crossRejected": 1,
+    "chains": [
+      "nonspade then evade prompt",
+      "spade reward",
+      "all allies pass",
+      "first payer pass then subsequent payer spade reward"
+    ]
+  },
+  "newScope": {
+    "actual": 5,
+    "negative": [
+      "cancel-forged-skill",
+      "cancel-fake-payment",
+      "cancel-chooses-target",
+      "hit-wrong-payer",
+      "hit-wrong-command-actor",
+      "hit-wrong-user",
+      "hit-wrong-respond-actor",
+      "hit-wrong-target",
+      "hit-missing-owner",
+      "hit-pay-from-lord",
+      "hit-missing-settlement",
+      "hit-wrong-settlement",
+      "hit-reversed-payment",
+      "hit-wrong-public-order",
+      "hit-damage-before-use",
+      "hit-wrong-source",
+      "hit-wrong-damage-target",
+      "hit-wrong-damage-amount",
+      "hit-omitted-damage",
+      "hit-forged-health",
+      "hit-missing-health-change",
+      "hit-missing-ledger",
+      "hit-forged-spade-source",
+      "hit-unsettled-table",
+      "hit-missing-trash",
+      "hit-missing-attack-budget",
+      "hit-double-attack-budget",
+      "hit-forged-wine",
+      "hit-gap-in-public-sequence"
+    ],
+    "crossRejected": 2,
+    "terminal": {
+      "steps": 144,
+      "save": "ad1bd955f1c10a0b7955496466418f456730e123934ee0b4b144dc024a661566",
+      "result": "反贼"
+    },
+    "originalTerminal": {
+      "run": 52197890698,
+      "job": 161412597092,
+      "steps": 144,
+      "save": "ad1bd955f1c10a0b7955496466418f456730e123934ee0b4b144dc024a661566",
+      "raw": "not captured in original run"
+    },
+    "records": [
+      {
+        "stage": "activate",
+        "revision": 5,
+        "command": {
+          "name": "激将",
+          "stamp": 5,
+          "actor": 1,
+          "kind": 1,
+          "choice": 0,
+          "costs": [],
+          "targets": []
+        },
+        "bv": {
+          "menu": [],
+          "ask": []
+        },
+        "av": {
+          "menu": [
+            {
+              "lord": 1,
+              "turn": 1,
+              "targets": [
+                0,
+                2
+              ],
+              "allies": [
+                2,
+                0
+              ]
+            }
+          ],
+          "ask": []
+        },
+        "events": [],
+        "pre": [
+          {
+            "hp": 3,
+            "life": 0,
+            "cap": 3,
+            "hand": [
+              22,
+              67,
+              85,
+              81
+            ]
+          },
+          {
+            "hp": 5,
+            "life": 0,
+            "cap": 5,
+            "hand": [
+              149,
+              129,
+              116,
+              153,
+              58,
+              35
+            ]
+          },
+          {
+            "hp": 4,
+            "life": 0,
+            "cap": 4,
+            "hand": [
+              7,
+              56,
+              120,
+              4
+            ]
+          },
+          {
+            "hp": 3,
+            "life": 0,
+            "cap": 3,
+            "hand": [
+              33,
+              131,
+              26,
+              42
+            ]
+          },
+          {
+            "hp": 3,
+            "life": 0,
+            "cap": 3,
+            "hand": [
+              130,
+              111,
+              138,
+              106
+            ]
+          }
+        ],
+        "post": [
+          {
+            "hp": 3,
+            "life": 0,
+            "cap": 3,
+            "hand": [
+              22,
+              67,
+              85,
+              81
+            ],
+            "changes": []
+          },
+          {
+            "hp": 5,
+            "life": 0,
+            "cap": 5,
+            "hand": [
+              149,
+              129,
+              116,
+              153,
+              58,
+              35
+            ],
+            "changes": []
+          },
+          {
+            "hp": 4,
+            "life": 0,
+            "cap": 4,
+            "hand": [
+              7,
+              56,
+              120,
+              4
+            ],
+            "changes": []
+          },
+          {
+            "hp": 3,
+            "life": 0,
+            "cap": 3,
+            "hand": [
+              33,
+              131,
+              26,
+              42
+            ],
+            "changes": []
+          },
+          {
+            "hp": 3,
+            "life": 0,
+            "cap": 3,
+            "hand": [
+              130,
+              111,
+              138,
+              106
+            ],
+            "changes": []
+          }
+        ],
+        "damage": [],
+        "transfers": [],
+        "usage": [
+          {
+            "attacks": 0,
+            "drank": false,
+            "wine": false,
+            "pending": false
+          },
+          {
+            "attacks": 0,
+            "drank": false,
+            "wine": false,
+            "pending": false
+          }
+        ],
+        "queue": [],
+        "checked": [],
+        "offer": [],
+        "consumed": [],
+        "demand": 0,
+        "slashReply": 0,
+        "afterPrompt": 2,
+        "afterActor": 1
+      },
+      {
+        "stage": "menu-decline",
+        "revision": 6,
+        "command": {
+          "name": "",
+          "stamp": 6,
+          "actor": 1,
+          "kind": 0,
+          "choice": 2,
+          "costs": [],
+          "targets": []
+        },
+        "bv": {
+          "menu": [
+            {
+              "lord": 1,
+              "turn": 1,
+              "targets": [
+                0,
+                2
+              ],
+              "allies": [
+                2,
+                0
+              ]
+            }
+          ],
+          "ask": []
+        },
+        "av": {
+          "menu": [],
+          "ask": []
+        },
+        "events": [],
+        "pre": [
+          {
+            "hp": 3,
+            "life": 0,
+            "cap": 3,
+            "hand": [
+              22,
+              67,
+              85,
+              81
+            ]
+          },
+          {
+            "hp": 5,
+            "life": 0,
+            "cap": 5,
+            "hand": [
+              149,
+              129,
+              116,
+              153,
+              58,
+              35
+            ]
+          },
+          {
+            "hp": 4,
+            "life": 0,
+            "cap": 4,
+            "hand": [
+              7,
+              56,
+              120,
+              4
+            ]
+          },
+          {
+            "hp": 3,
+            "life": 0,
+            "cap": 3,
+            "hand": [
+              33,
+              131,
+              26,
+              42
+            ]
+          },
+          {
+            "hp": 3,
+            "life": 0,
+            "cap": 3,
+            "hand": [
+              130,
+              111,
+              138,
+              106
+            ]
+          }
+        ],
+        "post": [
+          {
+            "hp": 3,
+            "life": 0,
+            "cap": 3,
+            "hand": [
+              22,
+              67,
+              85,
+              81
+            ],
+            "changes": []
+          },
+          {
+            "hp": 5,
+            "life": 0,
+            "cap": 5,
+            "hand": [
+              149,
+              129,
+              116,
+              153,
+              58,
+              35
+            ],
+            "changes": []
+          },
+          {
+            "hp": 4,
+            "life": 0,
+            "cap": 4,
+            "hand": [
+              7,
+              56,
+              120,
+              4
+            ],
+            "changes": []
+          },
+          {
+            "hp": 3,
+            "life": 0,
+            "cap": 3,
+            "hand": [
+              33,
+              131,
+              26,
+              42
+            ],
+            "changes": []
+          },
+          {
+            "hp": 3,
+            "life": 0,
+            "cap": 3,
+            "hand": [
+              130,
+              111,
+              138,
+              106
+            ],
+            "changes": []
+          }
+        ],
+        "damage": [],
+        "transfers": [],
+        "usage": [
+          {
+            "attacks": 0,
+            "drank": false,
+            "wine": false,
+            "pending": false
+          },
+          {
+            "attacks": 0,
+            "drank": false,
+            "wine": false,
+            "pending": false
+          }
+        ],
+        "queue": [],
+        "checked": [],
+        "offer": [],
+        "consumed": [],
+        "demand": 0,
+        "slashReply": 0,
+        "afterPrompt": 3,
+        "afterActor": 1
+      },
+      {
+        "stage": "activate",
+        "revision": 68,
+        "command": {
+          "name": "激将",
+          "stamp": 68,
+          "actor": 1,
+          "kind": 1,
+          "choice": 0,
+          "costs": [],
+          "targets": []
+        },
+        "bv": {
+          "menu": [],
+          "ask": []
+        },
+        "av": {
+          "menu": [
+            {
+              "lord": 1,
+              "turn": 11,
+              "targets": [
+                0,
+                2
+              ],
+              "allies": [
+                2,
+                0
+              ]
+            }
+          ],
+          "ask": []
+        },
+        "events": [],
+        "pre": [
+          {
+            "hp": 2,
+            "life": 0,
+            "cap": 3,
+            "hand": [
+              110,
+              3
+            ]
+          },
+          {
+            "hp": 5,
+            "life": 0,
+            "cap": 5,
+            "hand": [
+              129,
+              153,
+              63,
+              34,
+              40,
+              28,
+              123
+            ]
+          },
+          {
+            "hp": 4,
+            "life": 0,
+            "cap": 4,
+            "hand": [
+              6,
+              24,
+              65
+            ]
+          },
+          {
+            "hp": 3,
+            "life": 0,
+            "cap": 3,
+            "hand": [
+              53,
+              56,
+              72
+            ]
+          },
+          {
+            "hp": 1,
+            "life": 0,
+            "cap": 3,
+            "hand": [
+              45
+            ]
+          }
+        ],
+        "post": [
+          {
+            "hp": 2,
+            "life": 0,
+            "cap": 3,
+            "hand": [
+              110,
+              3
+            ],
+            "changes": []
+          },
+          {
+            "hp": 5,
+            "life": 0,
+            "cap": 5,
+            "hand": [
+              129,
+              153,
+              63,
+              34,
+              40,
+              28,
+              123
+            ],
+            "changes": []
+          },
+          {
+            "hp": 4,
+            "life": 0,
+            "cap": 4,
+            "hand": [
+              6,
+              24,
+              65
+            ],
+            "changes": []
+          },
+          {
+            "hp": 3,
+            "life": 0,
+            "cap": 3,
+            "hand": [
+              53,
+              56,
+              72
+            ],
+            "changes": []
+          },
+          {
+            "hp": 1,
+            "life": 0,
+            "cap": 3,
+            "hand": [
+              45
+            ],
+            "changes": []
+          }
+        ],
+        "damage": [],
+        "transfers": [],
+        "usage": [
+          {
+            "attacks": 0,
+            "drank": false,
+            "wine": false,
+            "pending": false
+          },
+          {
+            "attacks": 0,
+            "drank": false,
+            "wine": false,
+            "pending": false
+          }
+        ],
+        "queue": [],
+        "checked": [],
+        "offer": [],
+        "consumed": [],
+        "demand": 0,
+        "slashReply": 0,
+        "afterPrompt": 2,
+        "afterActor": 1
+      },
+      {
+        "stage": "choose",
+        "revision": 69,
+        "command": {
+          "name": "",
+          "stamp": 69,
+          "actor": 1,
+          "kind": 0,
+          "choice": 0,
+          "costs": [],
+          "targets": []
+        },
+        "bv": {
+          "menu": [
+            {
+              "lord": 1,
+              "turn": 11,
+              "targets": [
+                0,
+                2
+              ],
+              "allies": [
+                2,
+                0
+              ]
+            }
+          ],
+          "ask": []
+        },
+        "av": {
+          "menu": [],
+          "ask": [
+            {
+              "lord": 1,
+              "target": 0,
+              "turn": 11,
+              "payer": 2,
+              "rest": [
+                0
+              ]
+            }
+          ]
+        },
+        "events": [
+          {
+            "type": "skill",
+            "actor": 1,
+            "target": null,
+            "card": 0,
+            "name": "激将",
+            "as": "",
+            "seq": 157,
+            "turn": 11,
+            "source": null,
+            "amount": null,
+            "nature": null
+          }
+        ],
+        "pre": [
+          {
+            "hp": 2,
+            "life": 0,
+            "cap": 3,
+            "hand": [
+              110,
+              3
+            ]
+          },
+          {
+            "hp": 5,
+            "life": 0,
+            "cap": 5,
+            "hand": [
+              129,
+              153,
+              63,
+              34,
+              40,
+              28,
+              123
+            ]
+          },
+          {
+            "hp": 4,
+            "life": 0,
+            "cap": 4,
+            "hand": [
+              6,
+              24,
+              65
+            ]
+          },
+          {
+            "hp": 3,
+            "life": 0,
+            "cap": 3,
+            "hand": [
+              53,
+              56,
+              72
+            ]
+          },
+          {
+            "hp": 1,
+            "life": 0,
+            "cap": 3,
+            "hand": [
+              45
+            ]
+          }
+        ],
+        "post": [
+          {
+            "hp": 2,
+            "life": 0,
+            "cap": 3,
+            "hand": [
+              110,
+              3
+            ],
+            "changes": []
+          },
+          {
+            "hp": 5,
+            "life": 0,
+            "cap": 5,
+            "hand": [
+              129,
+              153,
+              63,
+              34,
+              40,
+              28,
+              123
+            ],
+            "changes": []
+          },
+          {
+            "hp": 4,
+            "life": 0,
+            "cap": 4,
+            "hand": [
+              6,
+              24,
+              65
+            ],
+            "changes": []
+          },
+          {
+            "hp": 3,
+            "life": 0,
+            "cap": 3,
+            "hand": [
+              53,
+              56,
+              72
+            ],
+            "changes": []
+          },
+          {
+            "hp": 1,
+            "life": 0,
+            "cap": 3,
+            "hand": [
+              45
+            ],
+            "changes": []
+          }
+        ],
+        "damage": [],
+        "transfers": [],
+        "usage": [
+          {
+            "attacks": 0,
+            "drank": false,
+            "wine": false,
+            "pending": false
+          },
+          {
+            "attacks": 0,
+            "drank": false,
+            "wine": false,
+            "pending": false
+          }
+        ],
+        "queue": [],
+        "checked": [],
+        "offer": [],
+        "consumed": [],
+        "demand": 2,
+        "slashReply": 1,
+        "afterPrompt": 5,
+        "afterActor": 2
+      },
+      {
+        "stage": "nonspade-immediate",
+        "revision": 70,
+        "command": {
+          "name": "",
+          "stamp": 70,
+          "actor": 2,
+          "kind": 6,
+          "choice": 0,
+          "costs": [
+            24
+          ],
+          "targets": []
+        },
+        "bv": {
+          "menu": [],
+          "ask": [
+            {
+              "lord": 1,
+              "target": 0,
+              "turn": 11,
+              "payer": 2,
+              "rest": [
+                0
+              ]
+            }
+          ]
+        },
+        "av": {
+          "menu": [],
+          "ask": []
+        },
+        "events": [
+          {
+            "type": "respond",
+            "actor": 2,
+            "target": null,
+            "card": 24,
+            "name": "",
+            "as": "",
+            "seq": 158,
+            "turn": 11,
+            "source": null,
+            "amount": null,
+            "nature": null
+          },
+          {
+            "type": "play",
+            "actor": 1,
+            "target": 0,
+            "card": 24,
+            "name": "",
+            "as": "",
+            "seq": 159,
+            "turn": 11,
+            "source": null,
+            "amount": null,
+            "nature": null
+          },
+          {
+            "type": "damage",
+            "actor": 0,
+            "target": null,
+            "card": 0,
+            "name": "",
+            "as": "",
+            "seq": 160,
+            "turn": 11,
+            "source": 1,
+            "amount": 1,
+            "nature": "normal"
+          }
+        ],
+        "pre": [
+          {
+            "hp": 2,
+            "life": 0,
+            "cap": 3,
+            "hand": [
+              110,
+              3
+            ]
+          },
+          {
+            "hp": 5,
+            "life": 0,
+            "cap": 5,
+            "hand": [
+              129,
+              153,
+              63,
+              34,
+              40,
+              28,
+              123
+            ]
+          },
+          {
+            "hp": 4,
+            "life": 0,
+            "cap": 4,
+            "hand": [
+              6,
+              24,
+              65
+            ]
+          },
+          {
+            "hp": 3,
+            "life": 0,
+            "cap": 3,
+            "hand": [
+              53,
+              56,
+              72
+            ]
+          },
+          {
+            "hp": 1,
+            "life": 0,
+            "cap": 3,
+            "hand": [
+              45
+            ]
+          }
+        ],
+        "post": [
+          {
+            "hp": 1,
+            "life": 0,
+            "cap": 3,
+            "hand": [
+              110,
+              3
+            ],
+            "changes": [
+              {
+                "kind": 0,
+                "amount": 1
+              }
+            ]
+          },
+          {
+            "hp": 5,
+            "life": 0,
+            "cap": 5,
+            "hand": [
+              129,
+              153,
+              63,
+              34,
+              40,
+              28,
+              123
+            ],
+            "changes": []
+          },
+          {
+            "hp": 4,
+            "life": 0,
+            "cap": 4,
+            "hand": [
+              6,
+              65
+            ],
+            "changes": []
+          },
+          {
+            "hp": 3,
+            "life": 0,
+            "cap": 3,
+            "hand": [
+              53,
+              56,
+              72
+            ],
+            "changes": []
+          },
+          {
+            "hp": 1,
+            "life": 0,
+            "cap": 3,
+            "hand": [
+              45
+            ],
+            "changes": []
+          }
+        ],
+        "damage": [
+          {
+            "target": 0,
+            "index": 0,
+            "amount": 1,
+            "turn": 11,
+            "phase": 3,
+            "at": 0
+          }
+        ],
+        "transfers": [
+          {
+            "id": 24,
+            "src": 11,
+            "dst": 2,
+            "bottom": false
+          },
+          {
+            "id": 24,
+            "src": 2,
+            "dst": 1,
+            "bottom": false
+          }
+        ],
+        "usage": [
+          {
+            "attacks": 0,
+            "drank": false,
+            "wine": false,
+            "pending": false
+          },
+          {
+            "attacks": 1,
+            "drank": false,
+            "wine": false,
+            "pending": false
+          }
+        ],
+        "queue": [],
+        "checked": [],
+        "offer": [],
+        "consumed": [],
+        "demand": 0,
+        "slashReply": 0,
+        "afterPrompt": 3,
+        "afterActor": 1
+      }
+    ]
+  },
+  "previousNarrow": {
+    "candidate": {
+      "sha": "d7f31244091c2d07a0d9af3b9398956808d803c4",
+      "tree": "27bf0f9f417198702755d95f62baf2a8029f3633"
+    },
+    "run": 52202996657,
+    "job": 161428899534,
+    "actual": 5,
+    "negative": 25,
+    "crossRejected": 1
+  },
+  "failedMainPrior": {
+    "candidate": "75f8f902876cdec24ae21a146c4dce3f91d82fb4",
+    "run": 52198732788,
+    "job": 161415329570,
+    "receipt": "6d81a816f3d96f25c5abe9f8d794bec32293dfb2",
+    "reason": "actual legal rev70 nonspade immediate damage from lord, distinct physical payer, hand→table→trash had no narrow checker; main integration remains unmodified"
+  },
+  "storedFanBaselineUnchanged": {
+    "candidate": {
+      "sha": "3684e902fa5e984ffb45eb85e98316bbc3e6c37f",
+      "tree": "2e88c6f1af5584e3b38749a549413883419cfa78"
+    },
+    "receipt": "07b9c3cb54606b09cee57821339c48fd3148d038"
+  },
+  "caveat": "This is an original real Game independent local proof, not a main Kernel hook or full canonical replay of the previously failing integrated third branch, no main/registration/media or delegated other types. Prior 49 green ordinary and native Blade scope unchanged. Nonspade instant normal damage only, exact one physical hand Slash, different living payer and Liu Bei, actual public sequential source/use/damage, no wine, no additional effects or dying reaction; broader delegated conversion, chained, deferred or other request categories require separate proof."
+}
