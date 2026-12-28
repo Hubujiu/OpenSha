@@ -133,6 +133,8 @@ export interface Turn {
 
 export interface Use {
   actor: Seat;
+  paymentActor?:Seat;
+  lordAttack?:true;
   card: CardId;
   target: Seat | null;
   extra?: Seat[];
@@ -358,6 +360,7 @@ export type GameEvent = EventData & { seq: number; turn: number };
 import type {XiaState,XiaHit} from "./abilities/h4b-xia-binding.ts";
 export interface Game {
   nativeBladeEvents?:import("./abilities/native-blade-check.ts").BladeEvent[];
+  nativeLordEvents?:import("./abilities/native-lord-check.ts").LordEvent[];
   huomoActive?:import("./abilities/h4c-zhong-huomo-active.ts").HuomoReceipt;
   huomoIssued?:import("./abilities/h4c-zhong-huomo-active.ts").HuomoReceipt[];
   huomoClosed?:number[];

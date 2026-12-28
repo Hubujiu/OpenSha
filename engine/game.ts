@@ -1,3 +1,4 @@
+import { zhongLordView } from "./abilities/native-lord-source.ts";
 import {openHuomoUse,closeHuomoSlash} from "./abilities/h4c-zhong-huomo-active.ts";
 import {phaseZhong} from "./abilities/h4c-zhong-zuoding.ts";
 import {phaseSunLiu,endDiscardSunLiu} from "./abilities/h4c-sun-liu.ts";
@@ -518,6 +519,10 @@ export function transition(previous: Game, input: Action) {
   if(g.players.some(p=>p.general?.versionKey==="msgs-2593-classic")){
     g.nativeBladeEvents=g.events.flatMap(e=>e.seq>previous.sequence&&(e.type==="play"||e.type==="respond")?[{type:e.type,actor:e.actor,card:e.card,target:e.type==="play"?e.target??null:null,as:e.as??"",seq:e.seq,turn:e.turn}]:[]);
   }else delete g.nativeBladeEvents;
+  const lordBefore=zhongLordView(previous);
+  if(g.players.some(p=>p.general?.versionKey==="msgs-2593-classic")&&(lordBefore.menu.length||lordBefore.ask.length||action.type==="activate"&&action.name==="激将")){
+    g.nativeLordEvents=g.events.flatMap(e=>e.seq>previous.sequence&&(e.type==="play"||e.type==="respond"||e.type==="skill")?[{type:e.type,actor:e.actor,target:e.type==="play"?e.target??null:null,card:e.type==="skill"?0:e.card,name:e.type==="skill"?e.name:"",as:e.type==="skill"?"":e.as??"",seq:e.seq,turn:e.turn}]:[]);
+  }else delete g.nativeLordEvents;
   if(previous.attempts || action.type==="activate")rememberDecline(previous,g,action);
   if (before) {
     const c=command(action);

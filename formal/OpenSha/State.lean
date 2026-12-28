@@ -252,6 +252,7 @@ structure HuomoEffect where
 structure ZhongSource where
   owner : Nat
   source : Nat
+  payer : Nat
   card : Nat
   targets : List Nat
   token : Nat
@@ -273,6 +274,7 @@ structure ZhongDamage where
 structure ZhongOffer where
   owner : Nat
   source : Nat
+  payer : Nat
   card : Nat
   targets : List Nat
   token : Nat
@@ -287,6 +289,7 @@ structure ZhongOffer where
 structure ZhongChecked where
   owner : Nat
   source : Nat
+  payer : Nat
   card : Nat
   targets : List Nat
   token : Nat
@@ -309,6 +312,7 @@ structure ZhongChecked where
 structure ZhongJournal where
   owner : Nat
   source : Nat
+  payer : Nat
   card : Nat
   targets : List Nat
   token : Nat
@@ -365,7 +369,41 @@ structure BladeEvent where
   turn : Nat
   deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
 
+structure LordMenu where
+  lord : Nat
+  turn : Nat
+  targets : List Nat
+  allies : List Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure LordAsk where
+  lord : Nat
+  target : Nat
+  turn : Nat
+  payer : Nat
+  rest : List Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure LordView where
+  menu : List LordMenu
+  ask : List LordAsk
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
+structure LordEvent where
+  «type» : String
+  actor : Nat
+  target : Option Nat
+  card : Nat
+  name : String
+  «as» : String
+  seq : Nat
+  turn : Nat
+  deriving Lean.FromJson, Lean.ToJson, Repr, DecidableEq
+
 structure Pilot where
+  lordMenu : List LordMenu := []
+  lordAsk : List LordAsk := []
+  lordEvents : List LordEvent := []
   bladeEvade : List BladeOrigin := []
   bladeOffer : List BladeOffer := []
   bladeEvents : List BladeEvent := []

@@ -1,6 +1,7 @@
 import type {Frame,Command} from "../kernel.ts";
 import {catalog} from "../generated.ts";
 import {nextVitals} from "../health.ts";
+import {lordLedger,lordSourceRequired} from "./native-lord-check.ts";
 import {bladeLedger,bladeSourceCommand} from "./native-blade-check.ts";
 import {rulesView} from "../intent.ts";
 import {decide,aliasOf} from "../ruleset/permissions.ts";
@@ -10,7 +11,7 @@ const eq=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b);
 const natural=(n:number)=>Number.isSafeInteger(n)&&n>=0;
 const setEq=(a:readonly number[],b:readonly number[])=>new Set(a).size===a.length&&new Set(b).size===b.length&&a.length===b.length&&a.every(i=>b.includes(i));
 const key=(s:ZhongSource)=>s.token+"/"+s.source+"/"+s.card;
-const src=(s:ZhongSource):ZhongSource=>({owner:s.owner,source:s.source,card:s.card,targets:s.targets,token:s.token,turn:s.turn,face:s.face,form:s.form,suit:s.suit});
+const src=(s:ZhongSource):ZhongSource=>({owner:s.owner,source:s.source,payer:s.payer,card:s.card,targets:s.targets,token:s.token,turn:s.turn,face:s.face,form:s.form,suit:s.suit});
 const offer=(s:ZhongOffer):ZhongOffer=>({...src(s),sourceSeq:s.sourceSeq,eligible:s.eligible});
 const hasZhong=(s:Frame)=>s.people.some(p=>p.general===ver);
 function clockAt(s:Frame,t:Frame,at:number){
@@ -80,11 +81,17 @@ function sourceZone(s:Frame,z:ZhongSource){
 }
 function queueOK(s:Frame,t:Frame,c:Command,z:ZhongSource){
  const form=sourceForm(s,c);
- return !!form&&queueRequired(s,c)&&z.form===form.form&&z.face===form.face&&z.suit===0&&
+ return z.payer===z.source&&!!form&&queueRequired(s,c)&&z.form===form.form&&z.face===form.face&&z.suit===0&&
   z.turn===s.turn&&s.phase===3&&s.owner===c.actor&&z.source===c.actor&&z.owner!==z.source&&
   s.people[z.owner]?.general===ver&&s.people[z.owner]?.life===0&&z.token===c.stamp&&c.costs[0]===z.card&&
   t.transfers.some(m=>m.id===z.card&&m.src===sourceZone(s,z)&&m.dst===2&&!m.bottom)&&
   z.targets.length>0&&setEq(z.targets,targets(s,c,z.card));
+}
+function lordQueueOK(s:Frame,t:Frame,c:Command,z:ZhongSource){
+ const a=s.pilot.lordAsk[0];return !!a&&lordSourceRequired(s,c)&&z.form==="lord"&&z.face==="杀"&&z.suit===0&&
+   z.source===a.lord&&z.payer===a.payer&&z.owner!==a.lord&&s.people[z.owner]?.general===ver&&s.people[z.owner]?.life===0&&
+   z.token===c.stamp&&z.turn===s.turn&&z.card===c.costs[0]&&setEq(z.targets,[a.target])&&
+   t.transfers.some(m=>m.id===z.card&&m.src===3+4*z.payer&&m.dst===2&&!m.bottom);
 }
 function lifeAt(s:Frame,t:Frame,target:number,n:number){
  const p=s.people[target],q=t.people[target];if(!p||!q||!natural(n)||n>q.changes.length)return -1;
@@ -132,7 +139,7 @@ export function delayedZuodingOK(s:Frame,t:Frame,c:Command,w:Frame["pilot"]["zho
    struct(after[3],note({execute:{key,effect:{draw:{who:"owner",n:1}}}}))&&isOutput(after[4])&&
    struct(after[5],note({returned:{key}}))&&struct(after[6],note({closed:{event}}))&&after[7]==="finish";
 }
-export type ZuodingScopeHold=0|1|2|3|4|5|6|7|8;
+export type ZuodingScopeHold=0|1|2|3|4|5|6|7|8|9;
 // 0 is supported by the current immediate-source proof. Other codes are
 // unresolved legal-interaction classes, not declarations that a game rule is invalid.
 export function deadZuodingQuiescent(s:Frame,t:Frame):boolean{
@@ -140,11 +147,12 @@ export function deadZuodingQuiescent(s:Frame,t:Frame):boolean{
  return old.length===1&&now.length===1&&old[0].i===now[0].i&&old[0].p.life===2&&now[0].p.life===2&&
   old[0].p.hp===0&&now[0].p.hp===0&&now[0].p.changes.length===0&&
   !s.pilot.bladeEvade.length&&!s.pilot.bladeOffer.length&&!t.pilot.bladeEvade.length&&!t.pilot.bladeOffer.length&&
+  !s.pilot.lordMenu.length&&!s.pilot.lordAsk.length&&!t.pilot.lordMenu.length&&!t.pilot.lordAsk.length&&
   !s.pilot.zhongSources.length&&!s.pilot.zhongOffer.length&&!t.pilot.zhongSources.length&&!t.pilot.zhongOffer.length&&
   !t.pilot.zhongQueued.length&&!t.pilot.zhongConsumed.length&&!t.pilot.zhongChecked.length&&!t.pilot.zhongJournal.length;
 }
 export function zuodingHold(s:Frame,t:Frame,c:Command):ZuodingScopeHold{
- const p=t.pilot;if(!bladeLedger(s,t,c))return 8;if(!hasZhong(t))return 0;
+ const p=t.pilot;if(!lordLedger(s,t,c))return 9;if(!bladeLedger(s,t,c))return 8;if(!hasZhong(t))return 0;
  const use=bladeSourceCommand(s,c);
  if(relevantSingle(s,use)){
    const raw=catalog[use.costs[0]]?.[2],eff=effectiveSuit(s,use.costs[0]);
@@ -154,16 +162,16 @@ export function zuodingHold(s:Frame,t:Frame,c:Command):ZuodingScopeHold{
  if(t.phase===3&&(s.phase!==3||s.turn!==t.turn)&&p.zhongDamage.length&&!deadZuodingQuiescent(s,t))return 1;
  if(p.zhongChecked.some(w=>w.token!==c.stamp&&!delayedZuodingOK(s,t,c,w)))return 2;
  if(p.zhongChecked.some(w=>w.damageCount>0||w.vitals.some(n=>n>0)))return 3;
- if(p.zhongQueued.length&&!sourceForm(s,use))return 4;
+ if(p.zhongQueued.length&&!sourceForm(s,use)&&!lordSourceRequired(s,c))return 4;
  if(p.zhongConsumed.length>p.zhongChecked.length)return 5;
  return 0;
 }
 export function zuodingLedger(s:Frame,t:Frame,c:Command):boolean{
  if(zuodingHold(s,t,c)!==0||!damageOK(s,t))return false;
  const before=s.pilot,after=t.pilot,use=bladeSourceCommand(s,c);
- if(after.zhongQueued.length!==Number(queueRequired(s,use))||after.zhongConsumed.length>1||after.zhongChecked.length!==after.zhongConsumed.length||
+ if(after.zhongQueued.length!==Number(queueRequired(s,use)||lordSourceRequired(s,c))||after.zhongConsumed.length>1||after.zhongChecked.length!==after.zhongConsumed.length||
    before.zhongOffer.length>1||after.zhongOffer.length>1||after.zhongJournal.length>1)return false;
- if(!after.zhongQueued.every(z=>queueOK(s,t,use,z)))return false;
+ if(!after.zhongQueued.every(z=>z.form==="lord"?lordQueueOK(s,t,c,z):queueOK(s,t,use,z)))return false;
  let pending=[...before.zhongSources,...after.zhongQueued];
  if(new Set(pending.map(key)).size!==pending.length)return false;
  let menu:ZhongOffer|undefined=before.zhongOffer[0];
