@@ -49,12 +49,13 @@ try{
  const {ui}=core;
  const {Control}=await import("./noname/library/element/control.js");
  const {Button}=await import("./noname/library/element/button.js");
- game.me=C;lib.config.seperate_control=false;lib.config.button_press=false;lib.config.auto_confirm=false;lib.config.buttoncharacter_style="simple";
+ game.me=C;lib.config.seperate_control=false;lib.config.button_press=false;lib.config.auto_confirm=false;lib.config.buttoncharacter_style="simple";lib.config.skin={};lib.config.intro="";lib.characterPack={};lib.characterReplace={};
  // Synthetic DOM shell, genuine native Control.add, click.control, chooseControl, pause/resume, uncheck.
  ui.arena=node("arena");ui.control=node("control");ui.canvas=document.createElement("canvas");
  document.body.append(ui.arena,ui.control,ui.canvas);
- ui.controls=[];ui.selected={buttons:[],cards:[],targets:[]};ui.touchlines=[];
- _status.noupdatec=true;_status.lastdragchange=[];_status.dragline=[];
+ ui.controls=[];ui.dialogs=[];ui.selected={buttons:[],cards:[],targets:[]};ui.touchlines=[];
+ _status.noupdatec=true;ui.update=()=>{}; // layout-only shell hook; chooser/check/click remain native
+_status.lastdragchange=[];_status.dragline=[];
  for(const p of seats)ui.arena.append(p);
  const revision={value:0},args={match:"command-fixture",keyHex:"33".repeat(32),seats,game,ui,readStatus:()=>_status,readRevision:()=>revision.value,
  eventKey:e=>{const n=game.getAllGlobalHistory("everything").indexOf(e);return n<0?null:String(n+1)},isEvent:e=>e instanceof GameEvent,isControl:b=>b instanceof Control,isButton:b=>b instanceof Button};
