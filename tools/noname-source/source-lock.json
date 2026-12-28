@@ -1,0 +1,2063 @@
+{
+  "schema": "opensha-noname-source-lock/1",
+  "upstream": "https://github.com/libnoname/noname.git",
+  "commit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+  "tree": "295b698d6407be077fbb1d3b25c6d5237e4f1490",
+  "profiles": {
+    "registry": {
+      "paths": 106,
+      "uniqueBlobs": 94,
+      "consumerRepository": "Hubujiu/OpenSha",
+      "consumerCommit": "7510749968d049bb0294d495863b621d2a5085da",
+      "consumerPR": 172
+    },
+    "closure": {
+      "paths": 172,
+      "uniqueBlobs": 160,
+      "consumerRepository": "Hubujiu/OpenSha",
+      "consumerCommit": "68bb8586bf6b404a6a72ed71b9e4ae6c1764fed9",
+      "consumerPR": 174
+    },
+    "qa": {
+      "paths": 205,
+      "uniqueBlobs": 191,
+      "consumerRepository": "Hubujiu/OpenSha",
+      "consumerCommit": "19a7d5235419237ca36729a5ed033503d125e92d",
+      "consumerPR": 170
+    },
+    "ast": {
+      "paths": 66,
+      "uniqueBlobs": 66,
+      "consumerRepository": "Hubujiu/OpenSha",
+      "consumerCommit": "ac4acebefb2d6b4953e69c817942c5dbbb28f813",
+      "consumerPR": 168
+    },
+    "media": {
+      "paths": 77,
+      "uniqueBlobs": 76,
+      "consumerRepository": "Hubujiu/OpenSha",
+      "consumerCommit": "0a7fe0d9334c0e451b563e32d4470b804ae6744b",
+      "consumerPR": 167
+    }
+  },
+  "files": [
+    {
+      "path": "LICENSE",
+      "blob": "94a9ed024d3859793618152ea559a168bbcbb5e2",
+      "consumers": [
+        "registry",
+        "closure",
+        "ast"
+      ]
+    },
+    {
+      "path": "apps/core/character/bingshi/character.js",
+      "blob": "3cae0a539f81819e7fed04d7f440f8ccea26f052",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/bingshi/characterFilter.js",
+      "blob": "7ebb7eff90dc83f558a176336eaf1f7abe432ff0",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/bingshi/dynamicTranslate.js",
+      "blob": "8d0e843ed542b73fa2f8abf4b9c05fede77e2778",
+      "consumers": [
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/bingshi/index.js",
+      "blob": "2cd30df9c5c249e1e88648a8117c0d58d3694166",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/bingshi/skill.js",
+      "blob": "63b337ee1d70767cd432a71cd1da807e91c52ebc",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/bingshi/translate.js",
+      "blob": "01d7f96dfae61713714d306e8136cb24007577ee",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/bingshi/voices.js",
+      "blob": "4fd71be23e84c019b38372bc5416200ce87c0b19",
+      "consumers": [
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/clan/character.js",
+      "blob": "42ea2d8c383cb08f2c81d17a38b84ef3b10a490e",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/clan/characterFilter.js",
+      "blob": "7ebb7eff90dc83f558a176336eaf1f7abe432ff0",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/clan/dynamicTranslate.js",
+      "blob": "3864bcfe4afd7ced6866dad1fde0992c697e8b8b",
+      "consumers": [
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/clan/index.js",
+      "blob": "b8da3d8d141a25829606a7aad5280f64990c32a9",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/clan/skill.js",
+      "blob": "ad407d7f09b8ddb58da30e0323f0d0ed8817cdc8",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/clan/translate.js",
+      "blob": "9557d03340358e6a15bd44e68f97bafb70143e8b",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/clan/voices.js",
+      "blob": "805aa82c6d98a65048c5d46c60d77c6a54b4a4ef",
+      "consumers": [
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/collab/character.js",
+      "blob": "9e2dee4d5c0e8b3c82a1415a84328ac1f05f4927",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/collab/characterFilter.js",
+      "blob": "ed3ba406d1b3ced2300381bc7143b84a8873469a",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/collab/dynamicTranslate.js",
+      "blob": "305528b16a90cbb993a7baeda1e30e971d090c49",
+      "consumers": [
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/collab/index.js",
+      "blob": "d5c5a11e5cd035aaf0faff229a58b49b20737b99",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/collab/skill.js",
+      "blob": "0cb29c52011a3e23296fa8b9465ef646491ed6bc",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/collab/translate.js",
+      "blob": "ce89adaccb060977b2947317e98bd8ccc11dffe2",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/collab/voices.js",
+      "blob": "c3f6c81c6787dc8f211cadd05cad0535a44c510c",
+      "consumers": [
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/diy/character.js",
+      "blob": "5a5aa0ff16077c0bd667b08d43748bf3c4169890",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/diy/characterFilter.js",
+      "blob": "3dc74a8b52e6fd35ab216ecde80fcd3909b14ba8",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/diy/dynamicTranslate.js",
+      "blob": "754f69ed50d61133575d4fdab96a31d23273910e",
+      "consumers": [
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/diy/index.js",
+      "blob": "cce79117c26359435fd248ca35ca9d68ea2c7aa5",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/diy/skill.js",
+      "blob": "2e43437c8da3bb0d57c8f438a7661e3f90f0ac5c",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/diy/translate.js",
+      "blob": "e62735cff300823c0a3f8b3d7550ba164b109728",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/diy/voices.js",
+      "blob": "ff8b4c56321a3362fc00224b01800f62466f9a1f",
+      "consumers": [
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/extra/character.js",
+      "blob": "82ebc993ec038c6406c12a7da3bc860cae4e3ff9",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/extra/characterFilter.js",
+      "blob": "3fa8d3607646631faf0bc010245d9fbafa8a1b72",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/extra/dynamicTranslate.js",
+      "blob": "e3eec7b15a5b2556f33fef70fe33e425993c4b1d",
+      "consumers": [
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/extra/index.js",
+      "blob": "1080b5fdefc19b40cca310632b74f98ac822cee6",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/extra/skill.js",
+      "blob": "36a6f906082447add0fb3a5a5e850cd40f59ae89",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/extra/translate.js",
+      "blob": "509e0e4260da27ef896ac9cab2c0eb2db3d1f173",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/extra/voices.js",
+      "blob": "bbbb2a1fce43e9e861bfcfd0bb4894db2435494b",
+      "consumers": [
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/huicui/character.js",
+      "blob": "1b6319a5730ca6935f0028201855909fe8407828",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/huicui/characterFilter.js",
+      "blob": "7ebb7eff90dc83f558a176336eaf1f7abe432ff0",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/huicui/dynamicTranslate.js",
+      "blob": "4680cc38343a974316f473f65c06dfd5a26ff4bb",
+      "consumers": [
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/huicui/index.js",
+      "blob": "93abe3487f91fa63cd912e43d6827bb8f9b09785",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/huicui/skill.js",
+      "blob": "a2d7bdc57f166a8e2e78b4a6880d995f8e543369",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/huicui/translate.js",
+      "blob": "1a07b70d84b6ba443c50936ac2cb6838d73c8b78",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/huicui/voices.js",
+      "blob": "5f49fe723a8ad6ea9462c64b42486aa842d1ceae",
+      "consumers": [
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/jsrg/character.js",
+      "blob": "5de0617c4d346422c833918d354647c2a82b6243",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/jsrg/characterFilter.js",
+      "blob": "8edaf37210cabfedae92cbe41e2b74f263c5fa63",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/jsrg/dynamicTranslate.js",
+      "blob": "40f321f0a672d6a497814b1b23bec67919b5fb78",
+      "consumers": [
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/jsrg/index.js",
+      "blob": "de6915efce5ef0100e8bb642d562525b88a5f028",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/jsrg/skill.js",
+      "blob": "0c94b4bea845cfcc0c978523c67b400e7eb47904",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/jsrg/translate.js",
+      "blob": "9a6bbe98c8b4b7a18d3e80a40e48dd32f91f48ae",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/jsrg/voices.js",
+      "blob": "9c3a470b8df0d336fa9468df9fbea7e2e9291e30",
+      "consumers": [
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/key/character.js",
+      "blob": "f9e276f9fc0237c15628f9fa1e254ed402f1ad2a",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/key/index.js",
+      "blob": "4702f1cc38eefcf8de72e51906bc90bd47df8615",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/key/skill.js",
+      "blob": "329aeab432a216faeb41d11a5dfd9977cd1d1261",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/key/translate.js",
+      "blob": "4ee2cfd4e0259db2654275960b3002ba1d41db30",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/key/voices.js",
+      "blob": "75628c217c09182a41bed2d4d27105700bfaba03",
+      "consumers": [
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/mobile/character.js",
+      "blob": "804c486c5a67899a4b5deac179ba0444f537c55b",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/mobile/characterFilter.js",
+      "blob": "45f82ef56a904fa5075a9604dbdb23adf770b851",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/mobile/dynamicTranslate.js",
+      "blob": "4592f00fa889b3d90ef70c70e43c9bb4996401f9",
+      "consumers": [
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/mobile/index.js",
+      "blob": "64feb731e0bfd9133fa7915a7fb17b3216c77df0",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/mobile/skill.js",
+      "blob": "7b1a5190146c9ab178ac86815881feae735ad52e",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/mobile/translate.js",
+      "blob": "ec8bf10b70ca7b32cc97079a29dcbf8c48f8f440",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/mobile/voices.js",
+      "blob": "c1f223f6f4b1bf7821d0ae156dc1dbfc72807118",
+      "consumers": [
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/newjiang/character.js",
+      "blob": "9adc673652b2d4d0038662d175c5315b2fd64100",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/newjiang/characterFilter.js",
+      "blob": "7ebb7eff90dc83f558a176336eaf1f7abe432ff0",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/newjiang/dynamicTranslate.js",
+      "blob": "e3896e6e5ce8de92ed60eb978f77c55072e12f56",
+      "consumers": [
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/newjiang/index.js",
+      "blob": "03f4d8c34b853ea03f881efa75427b0c537a8a64",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/newjiang/skill.js",
+      "blob": "dd4748eba91faf704954c6ecfa77c4ece1eb3a8f",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/newjiang/translate.js",
+      "blob": "ae90b0f2f05fb5165a0010c102fd7f9c32d8312e",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/newjiang/voices.js",
+      "blob": "70815c3592a2c71a70d0b10704a7c4a738050c13",
+      "consumers": [
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/character.js",
+      "blob": "5f209c6d853947406fc5b541d2cf5fb87e19c6c5",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/characterFilter.js",
+      "blob": "89e0a5663f8f22f20c6b831df1ab9f4eddb9be52",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/dynamicTranslate.js",
+      "blob": "e517d804c320f4e6a4fa49678dda593798f8b61f",
+      "consumers": [
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/index.js",
+      "blob": "d637d06221489503cba407534d6f0151d9954fb3",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/skill/extra_offline.js",
+      "blob": "43f2c180acb84b85ddcbae053c6e5b093389ac41",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/skill/index.ts",
+      "blob": "5963922d9d9673f9d2222dcf87b8bf116b02f6cd",
+      "consumers": [
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_Europe.js",
+      "blob": "8aa976daee2d8b8fda25e4b8b72deb0e1c0aa2f6",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_changan.js",
+      "blob": "144385bfc5ee624e7b8a935495968185ac2e88a9",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_chunqiu.js",
+      "blob": "70cbc3474222fe2a5d9f99c89ce80046059a612d",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_fengyun.js",
+      "blob": "d15e83e3641581fbdaf00247de4468d19fdf4266",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_guansuo.js",
+      "blob": "56703775845d1918683f0971f2efc233fcb02969",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_hanmo.js",
+      "blob": "5d0c0e94ba448d76637aa48c9a91930722e6a840",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_jingxiang.js",
+      "blob": "df910dddb0760254755c6f736da827fc50b9ab67",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_jingyang.js",
+      "blob": "925e4a285beb262e8d104d91890fd1c89645098d",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_jiudin.js",
+      "blob": "dc71a779289a22cd8a13fbb617bcec88df180b73",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_juedai.js",
+      "blob": "3ca23a0c96b2b02cdd63e1e601ee3395190ceaf2",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_longxuexuanhuang.js",
+      "blob": "fa08675c5d211c75f81ba0271a4bcc3017c60309",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_longyutao.js",
+      "blob": "144dae41f94a78293ef3158b34468b903a7ff461",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_luanwu.js",
+      "blob": "5c4e162d5b91840c78cc972a55e054e177f4baa6",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_piracyE.js",
+      "blob": "1efe3335e06283a21999873d2a7c7a4842696e51",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_piracyE_hl.js",
+      "blob": "880f1860fa72ee99d82839433f9895ea8e57eac5",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_piracyE_jb.js",
+      "blob": "f3a889d1c7ce7e6137d0c76c858a1fe31b7905d9",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_piracyE_shenmo.js",
+      "blob": "d7a55267ebee0b8420bf23c1b0197745d1534c64",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_piracyE_xk.js",
+      "blob": "1c89854c4ee83bdf2d0ff1d5f0beb0f823be2089",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_piracyE_zy.js",
+      "blob": "68e08572334e62f171993db543821ef7c8131102",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_piracyK.js",
+      "blob": "2092744c933633b27b993b9b44b98e18da787144",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_piracyS.js",
+      "blob": "2ff5ff1bdfb442903b7ea92eb1e018db1ca1f1a2",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_piracyS_shenmo.js",
+      "blob": "f6338138bec3fe367c6901d1492a253f32d9d5e2",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_prettyDerby.js",
+      "blob": "c7a291e544776f208987354c49da5885fed5a6f0",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_qingshi.js",
+      "blob": "9b49618a1dcfe42819ca54082b68079aa19ada91",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_scl.js",
+      "blob": "87a36eb2537a9d342a7ef541ef9c6819f1ed0f76",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_shichangshi.js",
+      "blob": "2dbb390c55ea49df6acdb18c2655ae062294c4b2",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_shiningGrils.js",
+      "blob": "007a3d31687f4ad3c4a4f190ea7575e86100016d",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_star.js",
+      "blob": "3dab615b17bccd62bd44e0153e6cceeadcbfdcba",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_sticker.js",
+      "blob": "4233bb015f1a2e628fd994a10eec2075ec18c26a",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_taoyuan.js",
+      "blob": "230a7eb35b8a335490ea02c6a4fb98c8b338f088",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_vtuber.js",
+      "blob": "d8ad9aa22a73075f1d97431f4f6e8b8f193ad4aa",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_weinan.js",
+      "blob": "52cacc1a936ed2bd0477dfa3abfef0ca73872fdd",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_wenxindiaolong.js",
+      "blob": "deab94567f15c75e6f1f742fafd646abefe98708",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_xy.js",
+      "blob": "204cfe53b52020f621ccbebdbfef0f48db3bd58a",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_yanling.js",
+      "blob": "29d8ebcf93bc1f2202a29bec4936f03308da7de6",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_yanyou.js",
+      "blob": "5c9d74e93826cd21dec2cf53986a0f02dbcebc64",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_yongjian.js",
+      "blob": "94a63b06427ff4d6f2013c7b753f295869403fb6",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_zc26.js",
+      "blob": "f14baab10c001e2922a0cb7d410a0ebe9ba59cf9",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/skill/offline_zongheng.js",
+      "blob": "fd46c9a2f894c612d4ce5a1bc1e04100b223d316",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/translate.js",
+      "blob": "a35065a5dfb0a36888d4928c98cb52b6d06dd552",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/offline/voices.js",
+      "blob": "afa9c1d2a75e9b6f5862449985138925459ad26f",
+      "consumers": [
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/old/character.js",
+      "blob": "2c55d28a1b63cd386ecb6aae3d17238f79659e36",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/old/characterFilter.js",
+      "blob": "7ebb7eff90dc83f558a176336eaf1f7abe432ff0",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/old/dynamicTranslate.js",
+      "blob": "d00023ce8079c3ae6cbe776b78b8ac989f2ab733",
+      "consumers": [
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/old/index.js",
+      "blob": "228243de03ee60dbf6e1710093a4f821db6cc022",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/old/skill.js",
+      "blob": "f9940f87813cdbd57625438457be0aeb26b8b885",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/old/translate.js",
+      "blob": "edce3f81c871371cbeb512f3f0316274627b5d4d",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/old/voices.js",
+      "blob": "fee9b6624b80cbb7c2bb7e0a2a014ad467a9406f",
+      "consumers": [
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/onlyOL/character.js",
+      "blob": "7338ee99a9110621c4ba3531502d503cff05dc81",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/onlyOL/characterFilter.js",
+      "blob": "7ebb7eff90dc83f558a176336eaf1f7abe432ff0",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/onlyOL/dynamicTranslate.js",
+      "blob": "76f5c7831f9fb76ec790c3d371c4e0b62e277017",
+      "consumers": [
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/onlyOL/index.js",
+      "blob": "f32d0d7af14dbee29774f779c5fc8bd81047d979",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/onlyOL/skill.js",
+      "blob": "66e73bcdd5b98041078494cd2da70c175306a165",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/onlyOL/translate.js",
+      "blob": "434b48d6e5bd26b859a7e037073bf09012b18bb4",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/onlyOL/voices.js",
+      "blob": "b708640d16c576052d7ae362c1351d424eac16ec",
+      "consumers": [
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/rank.js",
+      "blob": "30fe26ac2849733a8780dfd895617880d6de1676",
+      "consumers": [
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/refresh/character.js",
+      "blob": "fcd3754969a295c192baa182584b6ea396197c2b",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/refresh/characterFilter.js",
+      "blob": "bcb5c789193c85ff994e8adf86721acf248dd272",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/refresh/dynamicTranslate.js",
+      "blob": "1f0fec6b4655abe03c164d278f974f82d91f02e6",
+      "consumers": [
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/refresh/index.js",
+      "blob": "3f832bf43a358f73c4bdc56a422089fb8d053ada",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/refresh/skill.js",
+      "blob": "62259b44b3a28e5ce0f8ec83657b3ec743761542",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/refresh/translate.js",
+      "blob": "30c8ba60c96a7c0a22732b8dedac0adc768609fd",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/refresh/voices.js",
+      "blob": "031594e6fa9622897ecfe8c36ff2b35f30a117fe",
+      "consumers": [
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/replace.js",
+      "blob": "3924062706dc742531d875267089a5aeda2dc8f8",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/sb/character.js",
+      "blob": "5aaf2a22c6cf3dabc48f4057ead5f16071b64e59",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/sb/characterFilter.js",
+      "blob": "7ebb7eff90dc83f558a176336eaf1f7abe432ff0",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/sb/dynamicTranslate.js",
+      "blob": "2197ad4b2c6ab3a24edc44cc0fe3dae75582f04d",
+      "consumers": [
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/sb/index.js",
+      "blob": "0713ed421424327f0ed3088fcc66e3a7bd7a192e",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/sb/skill.js",
+      "blob": "b347a9ec0dc21ad90f2534ff42c34ed229a9c757",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/sb/translate.js",
+      "blob": "2c545208078bfc09069919b398f812b4dab52482",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/sb/voices.js",
+      "blob": "99f553a698f284cc5eac6dd35ae24aee1043c376",
+      "consumers": [
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/shenhua/character.js",
+      "blob": "57c844d1884e07e531c58a6ab40ce2e461f8e81f",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/shenhua/characterFilter.js",
+      "blob": "48718c4b8b3acbcd30db35e416808b9f6d2782f7",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/shenhua/dynamicTranslate.js",
+      "blob": "c241fabc25da958d8220917236a9befa2e3c060f",
+      "consumers": [
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/shenhua/index.js",
+      "blob": "24d361e60e762d60a5e3161eda20ce7c18e647c8",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/shenhua/skill.js",
+      "blob": "a6baa41fb369cfe3afcf69d1bee53ded852cef90",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/shenhua/translate.js",
+      "blob": "1f5acfd43964077c89f68f8daf134ac06f9c5c77",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/shenhua/voices.js",
+      "blob": "641a8225f070819aa1d5f37dd93fbc1c66f91728",
+      "consumers": [
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/shiji/character.js",
+      "blob": "28d8b08e76a3a4facda5c329985c89e1b565ff2a",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/shiji/characterFilter.js",
+      "blob": "7ebb7eff90dc83f558a176336eaf1f7abe432ff0",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/shiji/dynamicTranslate.js",
+      "blob": "6b08a72ea03cefb6322dfdf1810834774c97e13c",
+      "consumers": [
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/shiji/index.js",
+      "blob": "2b2e725bf5bf1402da6d8e5d6b60d7191c22b779",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/shiji/skill.js",
+      "blob": "23bb094638ed0350b71472ea83f6aa2da117fb6d",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/shiji/translate.js",
+      "blob": "ea2eb884843f53fd64e0ec994d312c7b27264e77",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/shiji/voices.js",
+      "blob": "b0b040e76c89b98553a8391b3725d10802797767",
+      "consumers": [
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/sixiang/character.js",
+      "blob": "bd10f4097063809b6aa69c1da0bdae12257c402b",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/sixiang/characterFilter.js",
+      "blob": "7ebb7eff90dc83f558a176336eaf1f7abe432ff0",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/sixiang/dynamicTranslate.js",
+      "blob": "84eb7b05b00a5e840bb93219e574b130e834d74c",
+      "consumers": [
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/sixiang/index.js",
+      "blob": "be08c6f68b8e354b7a752e47dedec1b66a1b57ca",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/sixiang/skill.js",
+      "blob": "90a4f5a927255c01cb3fc1ce65c5659aa30b94e4",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/sixiang/translate.js",
+      "blob": "d82b8d7e5b1e105a08e04d2cff5d67d6511477e6",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/sixiang/voices.js",
+      "blob": "ff8b4c56321a3362fc00224b01800f62466f9a1f",
+      "consumers": [
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/sp/character.js",
+      "blob": "05cad261737f719d0a6c74eca973f74fd9fa37f7",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/sp/characterFilter.js",
+      "blob": "20174439768fc993ec3f43f03b774731c702c217",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/sp/dynamicTranslate.js",
+      "blob": "bdd1fee318c0bc05174d4007757aad8d98b5c6f0",
+      "consumers": [
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/sp/index.js",
+      "blob": "1d88f591f5421566173a6dc6fd969f2397f07cfe",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/sp/skill.js",
+      "blob": "4815097be27bc5e75be4c5b40e5581474d99fd6d",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/sp/translate.js",
+      "blob": "f0d7e98780b95d9cbc8ed16c87adf27c10050889",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/sp/voices.js",
+      "blob": "614a022398fc62807e4576b091f16d4904fcfbe3",
+      "consumers": [
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/sp2/character.js",
+      "blob": "2d006d8c8b81318a4a9b2c03e9b337ebe5d2ef6f",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/sp2/characterFilter.js",
+      "blob": "52dcfad152772192e93501eb614dc2e66155dc2a",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/sp2/dynamicTranslate.js",
+      "blob": "d4c890fc309838d17b88c582d8737e1adf36064a",
+      "consumers": [
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/sp2/index.js",
+      "blob": "e04767f594b3d26710fb94f34ec668d08f31806d",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/sp2/skill.js",
+      "blob": "8fe489477be18d6cb7b6dcb1095acd9b80b42e12",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/sp2/translate.js",
+      "blob": "66688a52198d4fd61627a7c5962a847b8f3c80ad",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/sp2/voices.js",
+      "blob": "9d5750dbcf7f50eb2509fe2811abe91e6249f0f9",
+      "consumers": [
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/standard/character.js",
+      "blob": "64695767a3fb90dcf0c946028dc2c4c9f7473a1a",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/standard/characterFilter.js",
+      "blob": "7ebb7eff90dc83f558a176336eaf1f7abe432ff0",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/standard/dynamicTranslate.js",
+      "blob": "84eb7b05b00a5e840bb93219e574b130e834d74c",
+      "consumers": [
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/standard/index.js",
+      "blob": "e4a0c7a505216f17797a8043b0dbbcb376e25591",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/standard/skill.js",
+      "blob": "13991a191bdad451b68f453cc519349cca335236",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/standard/translate.js",
+      "blob": "e0662a1c7bab20d2b0639f78a83493b5d1a74503",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/standard/voices.js",
+      "blob": "344259543587dd05e21ce129dcbfab704c83c56a",
+      "consumers": [
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/sxrm/character.js",
+      "blob": "30525fa9eb2d2e7e9840a43d6c52ffc68cc43360",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/sxrm/characterFilter.js",
+      "blob": "7ebb7eff90dc83f558a176336eaf1f7abe432ff0",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/sxrm/dynamicTranslate.js",
+      "blob": "e4c1bf079338bacf66f446cf118faf0552ec3b9d",
+      "consumers": [
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/sxrm/index.js",
+      "blob": "8356013ccb4cfd9362137a05cf08300a47a8f909",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/sxrm/skill.js",
+      "blob": "3978a42fc666ad07ebe9af5ca00b5b362aed15ac",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/sxrm/translate.js",
+      "blob": "c5d234a66c8ddb67985a19a30e943fb4241bd973",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/sxrm/voices.js",
+      "blob": "bbe5fb17b9cca17630151313ff1be8a006841012",
+      "consumers": [
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/tw/character.js",
+      "blob": "ee7f39f87b27afd6e73c258c46cd14f29d280d62",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/tw/characterFilter.js",
+      "blob": "94173edd19a6e201e9fd8eb588fa7809bb22c644",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/tw/dynamicTranslate.js",
+      "blob": "382bdc1f4d1e6bc42b04dea8bbfc1e3d4088b796",
+      "consumers": [
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/tw/index.js",
+      "blob": "43142751d8f775a8b90c3ec68d6d482c92a39ecb",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/tw/skill.js",
+      "blob": "0f6c5823ea9339d159d866267b0e42e55c14fc42",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/tw/translate.js",
+      "blob": "6306825f9bd1d2c4d4cbf027c12cdb627804e5f8",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/tw/voices.js",
+      "blob": "f1bb64cad5ec2534bd0746d0c66ef05c7ad81edf",
+      "consumers": [
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/xianding/character.js",
+      "blob": "8bdd70f54ab461f57352c54743437e6f02cfec0c",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/xianding/characterFilter.js",
+      "blob": "0dbdcb9043398eb15997ffaed796525d5b305342",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/xianding/dynamicTranslate.js",
+      "blob": "f7e4bb01e0a9782d212fc3fca27cc1dac5e7df97",
+      "consumers": [
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/xianding/index.js",
+      "blob": "461b664b0f8dbc9e882bdd8a6741193c5847a454",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/xianding/skill.js",
+      "blob": "e6307da373a7e21097acd8510e02507acbeff336",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/xianding/translate.js",
+      "blob": "8057d9aedaaeecb430521bc30d543024d0933bc8",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/xianding/voices.js",
+      "blob": "376b4f9ea3657ec69dcd749e6d2d419c74cc330c",
+      "consumers": [
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/yijiang/character.js",
+      "blob": "bdfa9cde3cca7a6e5ab0abab9ce459689ca84851",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/yijiang/characterFilter.js",
+      "blob": "7ebb7eff90dc83f558a176336eaf1f7abe432ff0",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/yijiang/dynamicTranslate.js",
+      "blob": "30b2db2b2799f68c928c0e2f3eccd957a5e1b28b",
+      "consumers": [
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/yijiang/index.js",
+      "blob": "0a69cad1d174809f8283bf2a1e860dd65c9688b1",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/yijiang/skill.js",
+      "blob": "48dc08faa2905de0f9dba3f21b6a93560d14c33a",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/yijiang/translate.js",
+      "blob": "0396e01bbe0bd934207123fcfcd333c120dbb95b",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/yijiang/voices.js",
+      "blob": "93249f5da334e18507d9d8b9e593df794514420d",
+      "consumers": [
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/yingbian/character.js",
+      "blob": "7eb893a85d366d6e917883989e8415fe3d3b580e",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/yingbian/characterFilter.js",
+      "blob": "7ebb7eff90dc83f558a176336eaf1f7abe432ff0",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/yingbian/dynamicTranslate.js",
+      "blob": "84eb7b05b00a5e840bb93219e574b130e834d74c",
+      "consumers": [
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/yingbian/index.js",
+      "blob": "c73ebb885d88b18fca2b9bbe02edfc555fe942fa",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/yingbian/skill.js",
+      "blob": "9d276f2b5bc27c3b35a61666f1fc421d13d10863",
+      "consumers": [
+        "closure",
+        "qa",
+        "ast",
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/character/yingbian/translate.js",
+      "blob": "1cdbf3019cdd58a6b22f38b1b44fa841f3c5bb2e",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/character/yingbian/voices.js",
+      "blob": "7186383469d07961357aa54a160963c997c279b7",
+      "consumers": [
+        "media"
+      ]
+    },
+    {
+      "path": "apps/core/game/config.js",
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "consumers": [
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/game/config.json",
+      "blob": "99aaa79893201aab05cb498240dcf1332521a808",
+      "consumers": [
+        "registry",
+        "closure",
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/mode/identity.js",
+      "blob": "15de4e8e4885e9fe0076bc39c6cfb34f84ad7799",
+      "consumers": [
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/mode/versus.js",
+      "blob": "837d2f35cea16bb329aa30b4806c00ef8d844d55",
+      "consumers": [
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/noname/game/index.js",
+      "blob": "4104a4ef8ca604094676ee3479e897dfd142ff3c",
+      "consumers": [
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/noname/get/index.js",
+      "blob": "2aa678d3d8be792ec9972784fe00c9f9192797b5",
+      "consumers": [
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/noname/library/element/character.js",
+      "blob": "aae6e2777f8a58b9eb049744475132e1f9d6963e",
+      "consumers": [
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/noname/library/index.js",
+      "blob": "7f87dd7b19c2ab8d5e029d61e127353fdd0b81d5",
+      "consumers": [
+        "qa"
+      ]
+    },
+    {
+      "path": "apps/core/noname/library/skill.js",
+      "blob": "7076548d0e1425b8e74feb476b4fc718ac3ad46a",
+      "consumers": [
+        "closure",
+        "qa"
+      ]
+    }
+  ]
+}

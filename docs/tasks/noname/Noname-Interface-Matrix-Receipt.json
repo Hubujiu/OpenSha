@@ -1,0 +1,332 @@
+{
+  "schema": "opensha/noname-interface-matrix-receipt/1",
+  "base": {
+    "sha": "b4d4f4d220772b09362a5d91a15752358bebba99",
+    "tree": "625874c3a23bdf984891e8ad59e27e9ff52ce360"
+  },
+  "full": {
+    "candidate": "396dd2e4b96ec5d82fb2a302f5ed40ad8827a82a",
+    "tree": "8f3bb83878fd547a1a298632665c6d558eaf2da4",
+    "run": 52223191242,
+    "job": 161493679975,
+    "artifact": {
+      "id": 18019734860,
+      "digest": "f186c3eddda16e71bac921c933a754502b47058e5c64497f31bd577f6e2ebb55",
+      "size": 10542419
+    },
+    "files": {
+      "api-aggregation.csv": "86a50a2ddd8d3abe65c0afad5f3f9799d8c6bd270ecf37a5e32b19d998296f03",
+      "definitions.csv": "d071ee8d300138861f5c27f0afcf30e90244689a489c836ddf32c1593b41ec08",
+      "occurrences.csv": "e5a5267d5f0090e83c55f3fd055a65556e5c883c849212facaa814ca33845a30",
+      "skill-role-api.csv": "208d75afe823ff6817a084008f25371c325698b3d020b5382ef00baff88a3437",
+      "source-issues.json": "5be7415b954452e4b66cabcde01119084135ce0d8a107f299129032c2ed1a46f",
+      "summary.json": "84d1631187ed9ab90eed1cf026a499753bb70d1c5bb1a30d2fd35b14b2eacf0d"
+    },
+    "actual": {
+      "schema": "opensha/noname-interface-matrix/1",
+      "upstream": {
+        "commit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+        "tree": "295b698d6407be077fbb1d3b25c6d5237e4f1490"
+      },
+      "sourceFiles": 66,
+      "definitions": {
+        "all": 9936,
+        "topNonCore": 6223,
+        "nestedNonCore": 3644,
+        "core": 69
+      },
+      "sourceIssues": 6,
+      "occurrences": 297515,
+      "qualifiedSyntacticReferences": 165324,
+      "distinctQualifiedSyntacticAPI": 7414,
+      "qualifiedAggregateRows": 23806,
+      "skillRoleRows": 229293,
+      "byAccess": {
+        "alias": 5030,
+        "call": 151250,
+        "control": 15315,
+        "delete": 650,
+        "read": 117292,
+        "read-write": 1161,
+        "write": 6817
+      },
+      "byQualification": {
+        "const-alias": 5013,
+        "derived-receiver": 21570,
+        "dynamic-member": 3056,
+        "named-parameter": 85842,
+        "named-root": 74469,
+        "syntax-only": 15315,
+        "unknown-receiver": 92250
+      },
+      "byCategory": {
+        "control-candidate": 23821,
+        "control-write": 3620,
+        "presentation-candidate": 11672,
+        "query-candidate": 48655,
+        "state-read": 57992,
+        "state-write": 1570,
+        "unknown": 141188,
+        "write-candidate": 8997
+      },
+      "byRoot": {
+        "_status": 10587,
+        "ai": 5,
+        "event": 31971,
+        "game": 10349,
+        "get": 35247,
+        "lib": 12085,
+        "player": 44709,
+        "trigger": 12813,
+        "ui": 7558
+      },
+      "semanticWarning": "Occurrences are static AST references, not runtime call counts; direct named roots/immutable alias are syntactic candidates, not actual receiver or operation equivalence. Nested path intermediates are also read occurrences. Dynamic/unknown/derived rows held. No skill playability implied."
+    }
+  },
+  "breakdown": {
+    "candidate": "7e7b89ee9d818d8f9ffcd8ecc1ff2dee9a7a52ba",
+    "tree": "65a5ccdc8e96c3056d34e2cf59b1008634b04990",
+    "run": 52224267071,
+    "job": 161497136280,
+    "artifact": {
+      "id": 18020903944,
+      "digest": "303541c4ae2127b712c85f399c0b2e8ca68f2003a407a475640771194286afbe",
+      "size": 2669059
+    },
+    "files": {
+      "interface-mapping.csv": "1edec2360358af84957af983dd4eaf9dd1b6eca3d805f7974b99ea07d9fc7bf8",
+      "qualified-api-coverage.csv": "4ff9e254ab5aa1382b50eceb80879d744e6514f255e4c273da243cb5441e530b",
+      "reference-breakdown.json": "d1ed453c4741e265e478a41adbaa4c9039ce5a5120490c57a80ad1587c9f7920"
+    },
+    "actual": {
+      "schema": "opensha/noname-actual-reference-breakdown/1",
+      "sourceArtifact": 18019734860,
+      "rows": 297515,
+      "definitions": 9936,
+      "distinctQualifiedPaths": 7414,
+      "qualifiedCallablePaths": 3193,
+      "directRootCallablePaths": 589,
+      "nestedCallablePaths": 2604,
+      "noncallMemberPaths": 4287,
+      "callAndMemberOverlap": 66,
+      "groups": {
+        "direct-root-method:const-alias": {
+          "occurrences": 21,
+          "distinctPaths": 10,
+          "uniqueDefinitions": 11,
+          "uniqueRoles": 2
+        },
+        "direct-root-method:named": {
+          "occurrences": 81949,
+          "distinctPaths": 588,
+          "uniqueDefinitions": 8437,
+          "uniqueRoles": 340
+        },
+        "held:derived-receiver": {
+          "occurrences": 21570,
+          "distinctPaths": 2788,
+          "uniqueDefinitions": 5372,
+          "uniqueRoles": 163
+        },
+        "held:dynamic-member": {
+          "occurrences": 3056,
+          "distinctPaths": 545,
+          "uniqueDefinitions": 961,
+          "uniqueRoles": 86
+        },
+        "held:syntax-only": {
+          "occurrences": 15315,
+          "distinctPaths": 2,
+          "uniqueDefinitions": 5600,
+          "uniqueRoles": 56
+        },
+        "held:unknown-receiver": {
+          "occurrences": 92250,
+          "distinctPaths": 10767,
+          "uniqueDefinitions": 6945,
+          "uniqueRoles": 338
+        },
+        "member-noncall:delete:const-alias": {
+          "occurrences": 4,
+          "distinctPaths": 2,
+          "uniqueDefinitions": 4,
+          "uniqueRoles": 2
+        },
+        "member-noncall:delete:named": {
+          "occurrences": 373,
+          "distinctPaths": 237,
+          "uniqueDefinitions": 284,
+          "uniqueRoles": 18
+        },
+        "member-noncall:read-write:const-alias": {
+          "occurrences": 21,
+          "distinctPaths": 13,
+          "uniqueDefinitions": 15,
+          "uniqueRoles": 1
+        },
+        "member-noncall:read-write:named": {
+          "occurrences": 660,
+          "distinctPaths": 94,
+          "uniqueDefinitions": 591,
+          "uniqueRoles": 20
+        },
+        "member-noncall:read:const-alias": {
+          "occurrences": 1464,
+          "distinctPaths": 438,
+          "uniqueDefinitions": 487,
+          "uniqueRoles": 35
+        },
+        "member-noncall:read:named": {
+          "occurrences": 63071,
+          "distinctPaths": 3623,
+          "uniqueDefinitions": 7457,
+          "uniqueRoles": 264
+        },
+        "member-noncall:write:const-alias": {
+          "occurrences": 123,
+          "distinctPaths": 74,
+          "uniqueDefinitions": 48,
+          "uniqueRoles": 8
+        },
+        "member-noncall:write:named": {
+          "occurrences": 4030,
+          "distinctPaths": 944,
+          "uniqueDefinitions": 2570,
+          "uniqueRoles": 58
+        },
+        "nested-qualified-call:const-alias": {
+          "occurrences": 3380,
+          "distinctPaths": 889,
+          "uniqueDefinitions": 1203,
+          "uniqueRoles": 39
+        },
+        "nested-qualified-call:named": {
+          "occurrences": 10228,
+          "distinctPaths": 2029,
+          "uniqueDefinitions": 3978,
+          "uniqueRoles": 162
+        }
+      },
+      "byRootCallable": {
+        "_status": {
+          "occurrences": 1722,
+          "distinctPaths": 278,
+          "uniqueDefinitions": 856
+        },
+        "ai": {
+          "occurrences": 4,
+          "distinctPaths": 2,
+          "uniqueDefinitions": 3
+        },
+        "event": {
+          "occurrences": 6732,
+          "distinctPaths": 727,
+          "uniqueDefinitions": 3279
+        },
+        "game": {
+          "occurrences": 9091,
+          "distinctPaths": 113,
+          "uniqueDefinitions": 3971
+        },
+        "get": {
+          "occurrences": 34785,
+          "distinctPaths": 146,
+          "uniqueDefinitions": 6238
+        },
+        "lib": {
+          "occurrences": 3175,
+          "distinctPaths": 741,
+          "uniqueDefinitions": 1578
+        },
+        "player": {
+          "occurrences": 35398,
+          "distinctPaths": 669,
+          "uniqueDefinitions": 7704
+        },
+        "trigger": {
+          "occurrences": 3677,
+          "distinctPaths": 418,
+          "uniqueDefinitions": 1944
+        },
+        "ui": {
+          "occurrences": 994,
+          "distinctPaths": 99,
+          "uniqueDefinitions": 660
+        }
+      },
+      "families": {
+        "choice": {
+          "occurrences": 3916,
+          "distinctPaths": 10,
+          "uniqueDefinitions": 2952,
+          "uniqueRoles": 53
+        },
+        "event-context": {
+          "occurrences": 30473,
+          "distinctPaths": 17,
+          "uniqueDefinitions": 6692,
+          "uniqueRoles": 146
+        },
+        "physical-query": {
+          "occurrences": 12201,
+          "distinctPaths": 11,
+          "uniqueDefinitions": 4168,
+          "uniqueRoles": 142
+        },
+        "physical-transfer": {
+          "occurrences": 2012,
+          "distinctPaths": 11,
+          "uniqueDefinitions": 1542,
+          "uniqueRoles": 18
+        },
+        "presentation-ai": {
+          "occurrences": 19685,
+          "distinctPaths": 12,
+          "uniqueDefinitions": 5191,
+          "uniqueRoles": 140
+        },
+        "skill-lifecycle": {
+          "occurrences": 4049,
+          "distinctPaths": 11,
+          "uniqueDefinitions": 2628,
+          "uniqueRoles": 56
+        },
+        "storage-mark-history": {
+          "occurrences": 8936,
+          "distinctPaths": 12,
+          "uniqueDefinitions": 3539,
+          "uniqueRoles": 116
+        },
+        "vitals": {
+          "occurrences": 2799,
+          "distinctPaths": 11,
+          "uniqueDefinitions": 2183,
+          "uniqueRoles": 38
+        }
+      },
+      "mappingOccurrences": {
+        "unknown": 264783,
+        "partial": 27521,
+        "no-direct-typed-rule-api": 5211
+      },
+      "correctedCategories": {
+        "unknown": 141188,
+        "query-candidate": 33039,
+        "presentation-candidate": 16856,
+        "state-read": 57992,
+        "control-candidate": 24537,
+        "write-candidate": 9956,
+        "ai-query-candidate": 8757,
+        "control-write": 3620,
+        "state-write": 1570
+      },
+      "exactAcceptedWholeAPI": 0,
+      "warning": "Distinct callable paths are syntactic direct/nested member call names, not proven declared interfaces or atomic primitives. Families overlap and do not imply whole definitions supported. Mapping partial strictly bounded by source/native proof; exact whole API zero."
+    }
+  },
+  "limitations": [
+    "Static AST references not runtime call counts, source-qualified names not method declarations or equivalent primitives.",
+    "Direct root.method display paths are dot-delimited; nested raw property paths may be ambiguous; held aliases/derived/dynamic are not normalized away.",
+    "Partial mapping is source/native anchor candidate, not accepted semantics. No full API accepted; no full source hero coverage."
+  ]
+}

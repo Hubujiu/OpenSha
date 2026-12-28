@@ -1,0 +1,631 @@
+{
+  "schema": "opensha/noname-trigger-metadata-receipt/1",
+  "base": {
+    "sha": "b4d4f4d220772b09362a5d91a15752358bebba99",
+    "tree": "625874c3a23bdf984891e8ad59e27e9ff52ce360"
+  },
+  "candidate": "0efb6b29090e53db091840551c9385073cd733aa",
+  "tree": "ba14fb9f1578fd426fa19c561bc50a7c67e850ed",
+  "actual": {
+    "run": 52227064720,
+    "job": 161506038189,
+    "workflowPush": "36716007baa8e649e0f6d64f013643c001d29af6",
+    "artifact": {
+      "id": 18023155680,
+      "digest": "ad308e0080114d87c740d1333c034f41a59d3b99941c78c25d9ec425ad6c9b2b",
+      "size": 2516468
+    },
+    "files": {
+      "metadata-fields.json": "7e66a3e4207d2fbf89bbff08a299ad63932383523cada50f3d9b6956bea97b03",
+      "trigger-envelopes.json": "2aadfa37355e37bee4bd0672439825cf838c812711c38f6fb5eef19d148beeb5",
+      "trigger-held.json": "9d8526a0e7eb424b1620a2118c1f8527e3838d2bdd323d7a9735fefe219323f8",
+      "trigger-metadata-summary.json": "8ac1938c71fdd3e9e2c6cc13683a6d089bd87d7cb8a8603963468cb9ca9255dc",
+      "trigger-references.json": "50924e08331d3f3082baef96c4a99589b4a5113bff854e270995434ae8b46f34"
+    },
+    "metadata": {
+      "schema": "opensha/noname-trigger-metadata-inventory/1",
+      "upstream": {
+        "commit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+        "tree": "295b698d6407be077fbb1d3b25c6d5237e4f1490"
+      },
+      "definitions": 9936,
+      "fieldOccurrences": 33359,
+      "triggerReferences": 9053,
+      "fieldFrequency": [
+        {
+          "key": "filter",
+          "occurrences": 6472,
+          "uniqueDefinitions": 6471,
+          "top": 4592,
+          "nested": 1846,
+          "core": 33
+        },
+        {
+          "key": "trigger",
+          "occurrences": 6284,
+          "uniqueDefinitions": 6284,
+          "top": 4198,
+          "nested": 2046,
+          "core": 40
+        },
+        {
+          "key": "forced",
+          "occurrences": 3003,
+          "uniqueDefinitions": 3003,
+          "top": 1553,
+          "nested": 1427,
+          "core": 23
+        },
+        {
+          "key": "ai",
+          "occurrences": 2862,
+          "uniqueDefinitions": 2861,
+          "top": 2545,
+          "nested": 307,
+          "core": 9
+        },
+        {
+          "key": "subSkill",
+          "occurrences": 2201,
+          "uniqueDefinitions": 2201,
+          "top": 2196,
+          "nested": 0,
+          "core": 5
+        },
+        {
+          "key": "onremove",
+          "occurrences": 1702,
+          "uniqueDefinitions": 1702,
+          "top": 557,
+          "nested": 1136,
+          "core": 9
+        },
+        {
+          "key": "enable",
+          "occurrences": 1521,
+          "uniqueDefinitions": 1521,
+          "top": 1406,
+          "nested": 113,
+          "core": 2
+        },
+        {
+          "key": "cost",
+          "occurrences": 1419,
+          "uniqueDefinitions": 1419,
+          "top": 1224,
+          "nested": 192,
+          "core": 3
+        },
+        {
+          "key": "check",
+          "occurrences": 1238,
+          "uniqueDefinitions": 1238,
+          "top": 1047,
+          "nested": 189,
+          "core": 2
+        },
+        {
+          "key": "usable",
+          "occurrences": 1090,
+          "uniqueDefinitions": 1090,
+          "top": 1031,
+          "nested": 59,
+          "core": 0
+        },
+        {
+          "key": "logTarget",
+          "occurrences": 1073,
+          "uniqueDefinitions": 1073,
+          "top": 805,
+          "nested": 267,
+          "core": 1
+        },
+        {
+          "key": "group",
+          "occurrences": 939,
+          "uniqueDefinitions": 939,
+          "top": 892,
+          "nested": 45,
+          "core": 2
+        },
+        {
+          "key": "locked",
+          "occurrences": 852,
+          "uniqueDefinitions": 852,
+          "top": 590,
+          "nested": 261,
+          "core": 1
+        },
+        {
+          "key": "direct",
+          "occurrences": 548,
+          "uniqueDefinitions": 548,
+          "top": 413,
+          "nested": 134,
+          "core": 1
+        },
+        {
+          "key": "derivation",
+          "occurrences": 404,
+          "uniqueDefinitions": 404,
+          "top": 404,
+          "nested": 0,
+          "core": 0
+        },
+        {
+          "key": "sourceSkill",
+          "occurrences": 340,
+          "uniqueDefinitions": 340,
+          "top": 322,
+          "nested": 18,
+          "core": 0
+        },
+        {
+          "key": "silent",
+          "occurrences": 323,
+          "uniqueDefinitions": 323,
+          "top": 62,
+          "nested": 250,
+          "core": 11
+        },
+        {
+          "key": "frequent",
+          "occurrences": 322,
+          "uniqueDefinitions": 321,
+          "top": 299,
+          "nested": 22,
+          "core": 0
+        },
+        {
+          "key": "firstDo",
+          "occurrences": 260,
+          "uniqueDefinitions": 260,
+          "top": 51,
+          "nested": 197,
+          "core": 12
+        },
+        {
+          "key": "inherit",
+          "occurrences": 226,
+          "uniqueDefinitions": 226,
+          "top": 164,
+          "nested": 62,
+          "core": 0
+        },
+        {
+          "key": "forceDie",
+          "occurrences": 125,
+          "uniqueDefinitions": 125,
+          "top": 43,
+          "nested": 77,
+          "core": 5
+        },
+        {
+          "key": "priority",
+          "occurrences": 63,
+          "uniqueDefinitions": 63,
+          "top": 26,
+          "nested": 29,
+          "core": 8
+        },
+        {
+          "key": "round",
+          "occurrences": 53,
+          "uniqueDefinitions": 53,
+          "top": 49,
+          "nested": 4,
+          "core": 0
+        },
+        {
+          "key": "lastDo",
+          "occurrences": 33,
+          "uniqueDefinitions": 33,
+          "top": 9,
+          "nested": 20,
+          "core": 4
+        },
+        {
+          "key": "forceOut",
+          "occurrences": 6,
+          "uniqueDefinitions": 6,
+          "top": 1,
+          "nested": 3,
+          "core": 2
+        }
+      ],
+      "targetMetadataDefinitions": 291,
+      "metadataShapeAccepted": 2,
+      "bodyShapeAccepted": 2,
+      "admitted": 0,
+      "productionEligible": 0,
+      "heldReasons": [
+        {
+          "key": "unsupported trigger metadata field cost",
+          "occurrences": 34,
+          "uniqueDefinitions": 34,
+          "top": 32,
+          "nested": 2,
+          "core": 0
+        },
+        {
+          "key": "unsupported trigger metadata field charlotte",
+          "occurrences": 30,
+          "uniqueDefinitions": 30,
+          "top": 3,
+          "nested": 27,
+          "core": 0
+        },
+        {
+          "key": "unsupported trigger metadata field check",
+          "occurrences": 28,
+          "uniqueDefinitions": 28,
+          "top": 25,
+          "nested": 3,
+          "core": 0
+        },
+        {
+          "key": "explicit trigger, usable and content required",
+          "occurrences": 25,
+          "uniqueDefinitions": 25,
+          "top": 13,
+          "nested": 12,
+          "core": 0
+        },
+        {
+          "key": "unsupported trigger metadata field locked",
+          "occurrences": 22,
+          "uniqueDefinitions": 22,
+          "top": 13,
+          "nested": 9,
+          "core": 0
+        },
+        {
+          "key": "unsupported trigger metadata field popup",
+          "occurrences": 14,
+          "uniqueDefinitions": 14,
+          "top": 5,
+          "nested": 9,
+          "core": 0
+        },
+        {
+          "key": "unsupported trigger metadata field direct",
+          "occurrences": 11,
+          "uniqueDefinitions": 11,
+          "top": 9,
+          "nested": 2,
+          "core": 0
+        },
+        {
+          "key": "unsupported trigger metadata field group",
+          "occurrences": 9,
+          "uniqueDefinitions": 9,
+          "top": 8,
+          "nested": 1,
+          "core": 0
+        },
+        {
+          "key": "unsupported trigger metadata field ai",
+          "occurrences": 8,
+          "uniqueDefinitions": 8,
+          "top": 8,
+          "nested": 0,
+          "core": 0
+        },
+        {
+          "key": "unsupported trigger metadata field init",
+          "occurrences": 8,
+          "uniqueDefinitions": 8,
+          "top": 7,
+          "nested": 1,
+          "core": 0
+        },
+        {
+          "key": "unsupported trigger metadata field mod",
+          "occurrences": 8,
+          "uniqueDefinitions": 8,
+          "top": 7,
+          "nested": 1,
+          "core": 0
+        },
+        {
+          "key": "unsupported trigger metadata field round",
+          "occurrences": 7,
+          "uniqueDefinitions": 7,
+          "top": 7,
+          "nested": 0,
+          "core": 0
+        },
+        {
+          "key": "unsupported trigger metadata field subSkill",
+          "occurrences": 7,
+          "uniqueDefinitions": 7,
+          "top": 7,
+          "nested": 0,
+          "core": 0
+        },
+        {
+          "key": "unsupported trigger metadata field equipSkill",
+          "occurrences": 6,
+          "uniqueDefinitions": 6,
+          "top": 5,
+          "nested": 1,
+          "core": 0
+        },
+        {
+          "key": "unsupported trigger metadata field prompt2",
+          "occurrences": 6,
+          "uniqueDefinitions": 6,
+          "top": 2,
+          "nested": 4,
+          "core": 0
+        },
+        {
+          "key": "unsupported trigger metadata field limited",
+          "occurrences": 5,
+          "uniqueDefinitions": 5,
+          "top": 5,
+          "nested": 0,
+          "core": 0
+        },
+        {
+          "key": "unsupported trigger metadata field preHidden",
+          "occurrences": 5,
+          "uniqueDefinitions": 5,
+          "top": 5,
+          "nested": 0,
+          "core": 0
+        },
+        {
+          "key": "unsupported trigger metadata field getIndex",
+          "occurrences": 4,
+          "uniqueDefinitions": 4,
+          "top": 4,
+          "nested": 0,
+          "core": 0
+        },
+        {
+          "key": "unsupported trigger metadata field marktext",
+          "occurrences": 4,
+          "uniqueDefinitions": 4,
+          "top": 4,
+          "nested": 0,
+          "core": 0
+        },
+        {
+          "key": "unsupported trigger metadata field silent",
+          "occurrences": 4,
+          "uniqueDefinitions": 4,
+          "top": 1,
+          "nested": 3,
+          "core": 0
+        }
+      ],
+      "scope": "Static printed metadata declarations and exact source property pins; actor/event names, usage, frequent, logTarget source contracts only. No source runtime or native admission."
+    },
+    "priorIR": {
+      "files": 65,
+      "top": 6223,
+      "nested": 3644,
+      "oldTopAccepted": 8,
+      "previousTopAccepted": 21,
+      "newTopAccepted": 23,
+      "newNestedAccepted": 7,
+      "dependencies": {
+        "resolved": 6107,
+        "missing": 111,
+        "ambiguous": 2
+      },
+      "topUnsupportedFields": [
+        [
+          "charlotte",
+          2319
+        ],
+        [
+          "subSkill",
+          2196
+        ],
+        [
+          "onremove",
+          1693
+        ],
+        [
+          "mod",
+          1351
+        ],
+        [
+          "logTarget",
+          1072
+        ],
+        [
+          "group",
+          937
+        ],
+        [
+          "filterCard",
+          708
+        ],
+        [
+          "popup",
+          677
+        ],
+        [
+          "mark",
+          615
+        ],
+        [
+          "position",
+          502
+        ],
+        [
+          "init",
+          418
+        ],
+        [
+          "derivation",
+          404
+        ],
+        [
+          "selectCard",
+          370
+        ],
+        [
+          "sourceSkill",
+          340
+        ],
+        [
+          "silent",
+          312
+        ]
+      ],
+      "topBehaviorCalls": [
+        [
+          "forResult",
+          3474
+        ],
+        [
+          "set",
+          2862
+        ],
+        [
+          "includes",
+          2493
+        ],
+        [
+          "countCards",
+          2263
+        ],
+        [
+          "translation",
+          2079
+        ],
+        [
+          "draw",
+          1844
+        ],
+        [
+          "getParent",
+          1650
+        ],
+        [
+          "attitude",
+          1564
+        ],
+        [
+          "addTempSkill",
+          1493
+        ],
+        [
+          "hasPlayer",
+          1476
+        ],
+        [
+          "chooseTarget",
+          1331
+        ],
+        [
+          "event",
+          1307
+        ],
+        [
+          "value",
+          1252
+        ],
+        [
+          "player",
+          1249
+        ],
+        [
+          "filter",
+          1173
+        ]
+      ],
+      "elapsedMs": 2457.60473,
+      "productionEligible": 0
+    },
+    "negativeMutations": 31,
+    "envelopes": [
+      {
+        "qualified": "sp2/nhguizhu",
+        "key": "sp2/nhguizhu@apps/core/character/sp2/skill.js:9518:08075224bf90858f5eebbc0402a6f3eafbbda5225aae59573b34eb335cdc21db",
+        "trigger": {
+          "actor": "global",
+          "event": "dying",
+          "ownerBinding": "allEligibleSkillOwners",
+          "eventPlayer": "actualDyingPlayer",
+          "eventSource": "actualSourceOrNull"
+        },
+        "activation": "optional",
+        "filter": {
+          "op": "always"
+        },
+        "usage": {
+          "max": 1,
+          "counter": "sourcePlayer.getStat(triggerSkill)[skill]",
+          "reset": "after-phaseBefore-before-phaseBeforeStart",
+          "scope": "all-seats-current-source-turn",
+          "increment": "accepted-before-content",
+          "declineConsumes": false
+        },
+        "log": {
+          "target": "eventPlayer",
+          "requiresActualLogSkillEvent": true,
+          "timing": "call-before-usage-and-content-creation"
+        },
+        "bodyShapeAccepted": true,
+        "bodyBlocker": null,
+        "admitted": false
+      },
+      {
+        "qualified": "sp2/zhihu",
+        "key": "sp2/zhihu@apps/core/character/sp2/skill.js:12397:f0b4c18ca6fc3635383a8a93e261df8659590671f093ee6cd66dc658ba687852",
+        "trigger": {
+          "actor": "source",
+          "event": "damageSource",
+          "ownerBinding": "actualDamageSource",
+          "eventPlayer": "actualDamagedPlayer",
+          "eventSource": "actualDamageSource"
+        },
+        "activation": "forced",
+        "filter": {
+          "op": "ownerIsNotEventPlayer",
+          "sourceOperator": "!=",
+          "requiresActualPlayerObjectIdentity": true
+        },
+        "usage": {
+          "max": 2,
+          "counter": "sourcePlayer.getStat(triggerSkill)[skill]",
+          "reset": "after-phaseBefore-before-phaseBeforeStart",
+          "scope": "all-seats-current-source-turn",
+          "increment": "accepted-before-content",
+          "declineConsumes": false
+        },
+        "log": {
+          "target": null,
+          "requiresActualLogSkillEvent": true,
+          "timing": "call-before-usage-and-content-creation"
+        },
+        "bodyShapeAccepted": true,
+        "bodyBlocker": null,
+        "admitted": false
+      }
+    ]
+  },
+  "sourceAnchors": [
+    {
+      "path": "apps/core/noname/library/index.js",
+      "blob": "7f87dd7b19c2ab8d5e029d61e127353fdd0b81d5",
+      "lines": "441–448,10679–10775"
+    },
+    {
+      "path": "apps/core/noname/library/element/content.ts",
+      "blob": "b8bbd780a0085f8d6a9ae54787bf9583e8633bc0",
+      "lines": "4100–4330,4685–4772,8391–8435"
+    },
+    {
+      "path": "apps/core/noname/library/element/player.js",
+      "blob": "4351b4824b6c4b7128d1009d9c981271734c78fe",
+      "lines": "12611–12617"
+    }
+  ],
+  "scope": "Actual fixed source static AST and code anchors, never source execution. New strict metadata envelope holds unknown fields, runtime dispatch order, human/auto decision and usage/reset until native/source proof. Original IR converter unmodified."
+}

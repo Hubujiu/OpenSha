@@ -18,7 +18,7 @@ const batch = $("#batch"), state = $("#state"), query = $("#query"), nav = $("na
 const color = s => s === "待修" || s === "待核" ? "warn" : s === "待复核" ? "good" : "";
 const byId = new Map(rows.map(r=>[r.id,r]));
 const start = byId.get(location.hash.slice(1)) || rows.find(r=>r.record) || rows[0];
-let active = start, shown = [], mode = "pair", background = "grid";
+let active = start, shown = [], mode = "pair", background = "grid", part = "both";
 function options(control, all, values) {
   control.add(new Option(all,""));
   for (const s of new Set(values)) control.add(new Option(s,s));
@@ -30,24 +30,78 @@ total.append("已记录 ",element("strong",rows.filter(r=>r.record).length)," / 
   "　·　待核 ",element("strong",rows.filter(r=>r.state==="待核").length));
 const dialog = $("dialog");
 $("dialog button").onclick = () => dialog.close();
-$("dialog img").onclick = () => dialog.close();
+$("#zoom").onclick = () => dialog.close();
+dialog.onclose = () => $("#zoom").replaceChildren();
+const layersButton = $('#view [data-v="layers"]');
+layersButton.hidden = !rows.some(r=>r.layers);
+if (!layersButton.hidden) total.append("　·　分层试稿 ",element("strong",rows.filter(r=>r.layers).length));
+// Composite before scaling so adjacent pixels do not leave a translucent seam.
+// Give both panes the same sampling filter, including on high-DPI screens.
+const fullSize = new WeakMap();
+function fitPreview(canvas) {
+  const full = fullSize.get(canvas);
+  const box = canvas.getBoundingClientRect();
+  if (!box.width || !box.height) return;
+  const scale = Math.min(box.width / full.width, box.height / full.height) * devicePixelRatio;
+  const width = Math.min(full.width, Math.max(2, Math.round(full.width * scale / 2) * 2));
+  if (canvas.width === width) return;
+  canvas.width = width;
+  canvas.height = Math.round(width * full.height / full.width);
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(full,0,0,canvas.width,canvas.height);
+}
+const previewSize = new ResizeObserver(entries=>{
+  for (const {target} of entries) {
+    if (target.isConnected) fitPreview(target);
+    else previewSize.unobserve(target);
+  }
+});
+function stackImages(holder, compare=false) {
+  const images = Array.from(holder.querySelectorAll("img"));
+  if (images.length !== 2 && !compare) return;
+  for (const img of images) img.style.visibility = "hidden";
+  Promise.all(images.map(img=>img.decode())).then(()=>{
+    if (!images.every(img=>img.parentElement === holder) || !holder.isConnected) return;
+    const full = document.createElement("canvas");
+    full.width = images[0].naturalWidth;
+    full.height = images[0].naturalHeight;
+    const context = full.getContext("2d");
+    for (const img of images) context.drawImage(img,0,0);
+    const preview = document.createElement("canvas");
+    preview.width = 1;
+    preview.setAttribute("aria-hidden","true");
+    fullSize.set(preview,full);
+    holder.append(preview);
+    fitPreview(preview);
+    previewSize.observe(preview);
+  }).catch(()=>{
+    if (!images.every(img=>img.parentElement === holder)) return;
+    holder.textContent = "图片无法显示，请检查本地 PNG 是否齐全。";
+  });
+}
 function panel(label, desc, src, css, note) {
   const figure = element("figure"), head = element("figcaption");
   head.append(element("b",label),element("small",desc));
   const holder = element(src ? "button" : "div","","plate " + css);
   if (src) {
-    const im = element("img");
-    im.alt = active.name + " · " + label;
-    im.src = src;
-    if (mode === "mini" && css.includes("generated")) im.className = "fitted";
-    holder.setAttribute("aria-label","放大" + im.alt);
+    const alt = active.name + " · " + label;
+    holder.setAttribute("aria-label","放大" + alt);
+    const compare = mode === "layers" && part === "both" && css.includes("generated") && !!active.layers;
     holder.onclick = () => {
-      $("dialog img").src = src;
-      $("dialog img").alt = im.alt;
+      $("#zoom").replaceChildren(...Array.from(holder.querySelectorAll("img"), im=>im.cloneNode()));
+      stackImages($("#zoom"),compare);
       dialog.showModal();
     };
-    im.onerror = () => {holder.textContent = "本地文件不可用"; holder.disabled = true};
-    holder.append(im);
+    for (const path of [src].flat()) {
+      const im = element("img");
+      im.alt = alt;
+      if (mode === "mini" && css.includes("generated")) im.className = "fitted";
+      im.onerror = () => {holder.textContent = "本地文件不可用"; holder.disabled = true};
+      im.src = path;
+      holder.append(im);
+    }
+    stackImages(holder,compare);
   } else holder.textContent = desc;
   figure.append(head,holder,element("p",note,"note"));
   return figure;
@@ -69,6 +123,40 @@ function paint() {
     const note = mode==="history" ? d.review : "左、上、右、下留白　"+d.margins.join(" / ")+" px　·　α ≥ 128";
     area.append(panel(label,names[d.status],d.file,"generated "+background,note));
   });
+  const layerMode = mode === "layers";
+  $("#layer-tools").hidden = !layerMode;
+  $("#layer-note").hidden = !layerMode;
+  if (layerMode) {
+    const layers = r.layers;
+    if (part === "underpaint" && !layers?.underpaint) part = "both";
+    for (const button of $("#stack").children) {
+      button.hidden = button.dataset.part === "underpaint" && !layers?.underpaint;
+      if (button.dataset.part === "paper") button.textContent = layers?.exact ? "原位纸底" : "纸底";
+      button.disabled = !layers;
+      button.setAttribute("aria-pressed",String(button.dataset.part === part));
+    }
+    $("#coverage").textContent = "";
+    $("#layer-note").textContent = "这一版尚无配对的分层记录。";
+    if (layers) {
+      const d = r.drafts[r.chosen], {paper,figure,coverage} = layers;
+      const separate = layers[part];
+      const label = {figure:"透明人物",paper:layers.exact ? "原位纸底" : "纸底",
+        underpaint:"补全背景",both:"纸底与人物叠放"}[part];
+      const images = separate ? separate.file : [paper.file,figure.file];
+      const verdict = layers.exact ? layers.exact.pixels.toLocaleString("zh-CN") + " 个像素逐通道一致" : "";
+      $("#coverage").textContent = verdict || "轮廓交并比 " + (coverage.ratio*100).toFixed(2) + "%　·　α ≥ 128";
+      const needsWork = layers.status === "需修改" || r.inspection?.layerStatus === "需修改";
+      $("#layer-note").replaceChildren(element("strong",needsWork ? "需修改　" : "待复核　",needsWork ? "warn":"good"),
+        r.inspection?.layerReview || layers.review);
+      area.replaceChildren(
+        panel("当前选稿","第 "+(r.chosen+1)+" 稿",d.file,"generated "+background,r.note),
+        panel(label, separate ? names[separate.status] : "原坐标",images,"generated "+background,
+          separate ? separate.note : layers.exact ? "按原尺寸合成人物与原位纸底，保留选稿的颜色和透明度。" +
+            (layers.underpaint ? "补全背景仅供单独查看。" : "人物遮住的区域在纸底上透明。") :
+            "与选稿相比，叠放后轮廓少 "+coverage.missing+" 像素，多 "+coverage.extra+" 像素。另需目检面容、器物、边框和光影。")
+      );
+    }
+  }
   trace.replaceChildren();
   trace.append(element("p",r.id+"　·　图鉴修订 "+r.rev+"　·　"+r.task));
   if (src) {
@@ -81,6 +169,25 @@ function paint() {
     trace.append(detail,element("p",d.width+" × "+d.height+"　·　"+names[d.status]+"　·　四边余量 "+d.margins.join(" / ")+" px　·　四角 α "+d.corners.join(" / ")),
       element("p","PNG SHA-256　"+d.sha));
   });
+  if (r.layers) {
+    const parts = [["figure","透明人物"],["paper",r.layers.exact ? "原位纸底" : "纸底"]];
+    if (r.layers.exact) {
+      const {mask,trial} = r.layers;
+      trace.append(link(mask.file,"二值蒙版"),element("p","PNG SHA-256　"+mask.sha));
+      if (trial) {
+        trace.append(link(trial.figure.file,"分层前的人物试稿"),link(trial.figure.args,"　试稿输入与提示词"),
+          element("p","初次分层记录　"+trial.review));
+        parts.push(["underpaint","补全背景"]);
+      }
+    }
+    for (const [k,label] of parts) {
+      const d=r.layers[k], detail=element("p");
+      detail.append(link(d.file,label),"　",names[d.status]);
+      if (d.args) detail.append("　",link(d.args,"分层输入与提示词"));
+      trace.append(detail,element("p","左上右下余量 "+d.margins.join(" / ")+" px"),
+        element("p","PNG SHA-256　"+d.sha));
+    }
+  }
 }
 function select(r,scroll=false) {
   active = r;
@@ -104,13 +211,24 @@ function select(r,scroll=false) {
   $("#notes").replaceChildren(element("span",r.state,"state "+color(r.state)),r.note);
   $("#source").replaceChildren(link(r.article+"?oldid="+r.rev, "图鉴修订 "+r.rev+" ↗"));
   if (r.source) $("#source").append("　",link(r.source.url,"原画文件 ↗"));
-  $("dl").replaceChildren();
-  const fields = {face:"骨相与神情",build:"身量与轮廓",pose:"动作与握点",palette:"主色与光向",scene:"场景与遮挡",contrast:"近似角色辨识"};
-  if (r.record) for (const [k,label] of Object.entries(fields)) {
-    const entry = element("div");
-    entry.append(element("dt",label),element("dd",r.record[k]));
-    $("dl").append(entry);
+  function describe(selector, data, fields) {
+    const list = $(selector);
+    list.replaceChildren();
+    if (!data) return;
+    for (const [k,label] of Object.entries(fields)) {
+      const entry = element("div");
+      entry.append(element("dt",label),element("dd",data[k]));
+      list.append(entry);
+    }
   }
+  describe("#portrait",r.record,{face:"骨相与神情",build:"身量与轮廓",pose:"动作与握点",
+    palette:"主色与光向",scene:"场景与遮挡",contrast:"近似角色辨识"});
+  const audit = r.inspection;
+  $("#inspection").hidden = !audit;
+  $("#inspection summary").textContent = audit ?
+    "独立复核　·　选稿" + audit.imageStatus + "　·　分层" + audit.layerStatus : "";
+  describe("#inspection dl",audit,{face:"相貌与体态",clothes:"冠服",pose:"姿势",props:"器物与握持",
+    camera:"构图与裁切",scene:"背景与光向",review:"选稿意见",layerReview:"分层意见"});
   paint();
   if (location.hash !== "#"+r.id) history.replaceState(null,"","#"+r.id);
 }
@@ -135,6 +253,7 @@ const move = step => {const r=shown[shown.indexOf(active)+step];if(r)select(r,tr
 $("#prev").onclick = () => move(-1);
 $("#next").onclick = () => move(1);
 $("#view").onclick = e => {if(e.target.dataset.v){mode=e.target.dataset.v;paint()}};
+$("#stack").onclick = e => {if(e.target.dataset.part){part=e.target.dataset.part;paint()}};
 $("#background").onclick = e => {if(e.target.dataset.v){background=e.target.dataset.v;paint()}};
 document.addEventListener("keydown",e=>{
   if (!active || dialog.open || e.target.matches("input,select") || e.altKey || e.ctrlKey || e.metaKey) return;

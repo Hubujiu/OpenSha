@@ -2,7 +2,9 @@
 
 当前产品统一在 main：1 名玩家与 4 名本机 AI 的五人身份局，25 个基础武将版本和 54 个扩展版本，共 79 个可选项，162 张实体牌。既有水墨启动页、第五稿牌桌和立绘图鉴接入应用。
 
-[运行与下载](README.md) · [整合验证](docs/milestones/completed-work-integration.md) · [开发范围](docs/workstreams.md) · [原迁移归档](docs/archive/README.md)
+[运行与下载](README.md) · [整合验证](docs/milestones/completed-work-integration.md) · [单主线与全部历史恢复](docs/consolidation/README.md) · [开发范围](docs/workstreams.md) · [原迁移归档](docs/archive/README.md)
+
+708 个旧分支已建立精确名称、提交与文件树索引，并通过显式历史保全合并保留原始内容。Noname 静态工具、只读生产交接和图集分层工具接回当前文件树；未启用的规则、模式与素材选择见[待定决策](docs/consolidation/decisions.md)。旧提交成为主线祖先不表示功能已经接入，后续应从最新 main 按具体改动继续开发。
 
 ## 已接入的成果
 
