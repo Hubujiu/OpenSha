@@ -25,7 +25,7 @@
     ]
   },
   "summary": {
-    "sourceFiles": 261,
+    "sourceFiles": 263,
     "effectKinds": 161,
     "effectShapes": 329,
     "atomicCapabilities": 44,
@@ -46,7 +46,7 @@
     "skillsWithQueryReturns": 58,
     "skillsWithResolvedCallbacks": 5,
     "runtimeDispatchCases": 161,
-    "analyzedFunctions": 3488,
+    "analyzedFunctions": 3525,
     "analyzedRegions": 1593,
     "unresolvedEffectDispatch": 0,
     "skillsWithoutStaticEffects": 80,
@@ -10075,13 +10075,13 @@
         },
         {
           "file": "engine/atomic/actions.ts",
-          "line": 102,
+          "line": 101,
           "function": "lower",
           "precision": "typed-effect"
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 166,
+          "line": 165,
           "function": "lower",
           "precision": "typed-effect"
         },
@@ -10604,7 +10604,7 @@
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 176,
+          "line": 175,
           "function": "lower",
           "precision": "typed-effect"
         },
@@ -10787,7 +10787,7 @@
       "declarations": [
         {
           "file": "engine/atomic/events.ts",
-          "line": 32
+          "line": 31
         }
       ],
       "shapes": [
@@ -10814,7 +10814,7 @@
       "producers": [
         {
           "file": "engine/atomic/events.ts",
-          "line": 179,
+          "line": 178,
           "function": "lower",
           "precision": "typed-effect"
         }
@@ -10914,13 +10914,13 @@
         },
         {
           "file": "engine/atomic/actions.ts",
-          "line": 96,
+          "line": 95,
           "function": "lower",
           "precision": "typed-effect"
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 163,
+          "line": 162,
           "function": "lower",
           "precision": "typed-effect"
         },
@@ -11062,7 +11062,7 @@
       "producers": [
         {
           "file": "engine/atomic/actions.ts",
-          "line": 105,
+          "line": 104,
           "function": "lower",
           "precision": "typed-effect"
         },
@@ -11829,7 +11829,7 @@
       "declarations": [
         {
           "file": "engine/atomic/events.ts",
-          "line": 30
+          "line": 29
         }
       ],
       "shapes": [
@@ -11860,7 +11860,7 @@
       "producers": [
         {
           "file": "engine/atomic/events.ts",
-          "line": 120,
+          "line": 119,
           "function": "lower",
           "precision": "typed-effect"
         }
@@ -11907,7 +11907,7 @@
       "declarations": [
         {
           "file": "engine/atomic/events.ts",
-          "line": 31
+          "line": 30
         }
       ],
       "shapes": [
@@ -11936,19 +11936,19 @@
       "producers": [
         {
           "file": "engine/atomic/events.ts",
-          "line": 130,
+          "line": 129,
           "function": "lower",
           "precision": "typed-effect"
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 133,
+          "line": 132,
           "function": "lower",
           "precision": "typed-effect"
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 262,
+          "line": 261,
           "function": "<callback>",
           "precision": "typed-effect"
         }
@@ -12175,19 +12175,19 @@
         },
         {
           "file": "engine/atomic/actions.ts",
-          "line": 109,
+          "line": 108,
           "function": "lower",
           "precision": "typed-effect"
         },
         {
           "file": "engine/atomic/actions.ts",
-          "line": 166,
+          "line": 165,
           "function": "commit",
           "precision": "typed-effect"
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 121,
+          "line": 120,
           "function": "lower",
           "precision": "typed-effect"
         },
@@ -12653,13 +12653,13 @@
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 150,
+          "line": 149,
           "function": "lower",
           "precision": "typed-effect"
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 260,
+          "line": 259,
           "function": "<callback>",
           "precision": "typed-effect"
         },
@@ -12847,7 +12847,7 @@
         },
         {
           "file": "engine/atomic/actions.ts",
-          "line": 169,
+          "line": 168,
           "function": "commit",
           "precision": "typed-effect"
         },
@@ -14484,7 +14484,7 @@
         },
         {
           "file": "engine/atomic/actions.ts",
-          "line": 98,
+          "line": 97,
           "function": "lower",
           "precision": "typed-effect"
         },
@@ -14646,7 +14646,7 @@
       "producers": [
         {
           "file": "engine/atomic/events.ts",
-          "line": 141,
+          "line": 140,
           "function": "lower",
           "precision": "typed-effect"
         },
@@ -15946,7 +15946,7 @@
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 136,
+          "line": 135,
           "function": "lower",
           "precision": "typed-effect"
         },
@@ -16533,13 +16533,13 @@
         },
         {
           "file": "engine/atomic/actions.ts",
-          "line": 165,
+          "line": 164,
           "function": "commit",
           "precision": "typed-effect"
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 118,
+          "line": 117,
           "function": "lower",
           "precision": "typed-effect"
         },
@@ -16705,7 +16705,7 @@
         },
         {
           "file": "engine/atomic/actions.ts",
-          "line": 100,
+          "line": 99,
           "function": "lower",
           "precision": "typed-effect"
         },
@@ -19178,7 +19178,7 @@
       "declarations": [
         {
           "file": "engine/atomic/actions.ts",
-          "line": 23
+          "line": 22
         }
       ],
       "shapes": [
@@ -19210,7 +19210,7 @@
       "producers": [
         {
           "file": "engine/atomic/actions.ts",
-          "line": 79,
+          "line": 78,
           "function": "continuation",
           "precision": "typed-effect"
         }
@@ -21250,7 +21250,7 @@
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 246,
+          "line": 245,
           "function": "distribute",
           "precision": "typed-effect"
         },
@@ -22194,7 +22194,7 @@
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 157,
+          "line": 156,
           "function": "lower",
           "precision": "typed-effect"
         },
@@ -22360,7 +22360,7 @@
       "producers": [
         {
           "file": "engine/atomic/actions.ts",
-          "line": 170,
+          "line": 169,
           "function": "commit",
           "precision": "typed-effect"
         }
@@ -23535,7 +23535,7 @@
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 171,
+          "line": 170,
           "function": "lower",
           "precision": "typed-effect"
         },
@@ -23772,7 +23772,7 @@
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 146,
+          "line": 145,
           "function": "lower",
           "precision": "typed-effect"
         },
@@ -27476,7 +27476,7 @@
       "hostCalls": [
         {
           "file": "content/identity-pool.ts",
-          "line": 42,
+          "line": 47,
           "target": "engine/ruleset/pack.ts",
           "function": "readPack",
           "precision": "resolved-native-host-call"
@@ -27541,14 +27541,14 @@
       "stateWriteCandidates": [
         {
           "file": "content/identity-pool.ts",
-          "line": 45,
+          "line": 50,
           "target": "packs",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "content/identity-pool.ts",
-          "line": 76,
+          "line": 81,
           "target": "admitted",
           "operation": "set",
           "precision": "syntactic-mutation-candidate"
@@ -27697,7 +27697,7 @@
       "hostCalls": [
         {
           "file": "content/identity-pool.ts",
-          "line": 42,
+          "line": 47,
           "target": "engine/ruleset/pack.ts",
           "function": "readPack",
           "precision": "resolved-native-host-call"
@@ -27727,14 +27727,14 @@
       "stateWriteCandidates": [
         {
           "file": "content/identity-pool.ts",
-          "line": 45,
+          "line": 50,
           "target": "packs",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "content/identity-pool.ts",
-          "line": 76,
+          "line": 81,
           "target": "admitted",
           "operation": "set",
           "precision": "syntactic-mutation-candidate"
@@ -30227,7 +30227,7 @@
       "hostCalls": [
         {
           "file": "content/identity-pool.ts",
-          "line": 42,
+          "line": 47,
           "target": "engine/ruleset/pack.ts",
           "function": "readPack",
           "precision": "resolved-native-host-call"
@@ -30243,14 +30243,14 @@
       "stateWriteCandidates": [
         {
           "file": "content/identity-pool.ts",
-          "line": 45,
+          "line": 50,
           "target": "packs",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "content/identity-pool.ts",
-          "line": 76,
+          "line": 81,
           "target": "admitted",
           "operation": "set",
           "precision": "syntactic-mutation-candidate"
@@ -30372,7 +30372,7 @@
       "hostCalls": [
         {
           "file": "content/identity-pool.ts",
-          "line": 42,
+          "line": 47,
           "target": "engine/ruleset/pack.ts",
           "function": "readPack",
           "precision": "resolved-native-host-call"
@@ -30388,14 +30388,14 @@
       "stateWriteCandidates": [
         {
           "file": "content/identity-pool.ts",
-          "line": 45,
+          "line": 50,
           "target": "packs",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "content/identity-pool.ts",
-          "line": 76,
+          "line": 81,
           "target": "admitted",
           "operation": "set",
           "precision": "syntactic-mutation-candidate"
@@ -30517,7 +30517,7 @@
       "hostCalls": [
         {
           "file": "content/identity-pool.ts",
-          "line": 42,
+          "line": 47,
           "target": "engine/ruleset/pack.ts",
           "function": "readPack",
           "precision": "resolved-native-host-call"
@@ -30547,14 +30547,14 @@
       "stateWriteCandidates": [
         {
           "file": "content/identity-pool.ts",
-          "line": 45,
+          "line": 50,
           "target": "packs",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "content/identity-pool.ts",
-          "line": 76,
+          "line": 81,
           "target": "admitted",
           "operation": "set",
           "precision": "syntactic-mutation-candidate"
@@ -35581,7 +35581,7 @@
       "hostCalls": [
         {
           "file": "content/identity-pool.ts",
-          "line": 42,
+          "line": 47,
           "target": "engine/ruleset/pack.ts",
           "function": "readPack",
           "precision": "resolved-native-host-call"
@@ -35590,14 +35590,14 @@
       "stateWriteCandidates": [
         {
           "file": "content/identity-pool.ts",
-          "line": 45,
+          "line": 50,
           "target": "packs",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "content/identity-pool.ts",
-          "line": 76,
+          "line": 81,
           "target": "admitted",
           "operation": "set",
           "precision": "syntactic-mutation-candidate"
@@ -39481,7 +39481,7 @@
       "hostCalls": [
         {
           "file": "content/identity-pool.ts",
-          "line": 42,
+          "line": 47,
           "target": "engine/ruleset/pack.ts",
           "function": "readPack",
           "precision": "resolved-native-host-call"
@@ -39504,14 +39504,14 @@
       "stateWriteCandidates": [
         {
           "file": "content/identity-pool.ts",
-          "line": 45,
+          "line": 50,
           "target": "packs",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "content/identity-pool.ts",
-          "line": 76,
+          "line": 81,
           "target": "admitted",
           "operation": "set",
           "precision": "syntactic-mutation-candidate"
@@ -39602,7 +39602,7 @@
       "hostCalls": [
         {
           "file": "content/identity-pool.ts",
-          "line": 42,
+          "line": 47,
           "target": "engine/ruleset/pack.ts",
           "function": "readPack",
           "precision": "resolved-native-host-call"
@@ -39611,14 +39611,14 @@
       "stateWriteCandidates": [
         {
           "file": "content/identity-pool.ts",
-          "line": 45,
+          "line": 50,
           "target": "packs",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "content/identity-pool.ts",
-          "line": 76,
+          "line": 81,
           "target": "admitted",
           "operation": "set",
           "precision": "syntactic-mutation-candidate"
@@ -40551,7 +40551,7 @@
       "hostCalls": [
         {
           "file": "content/identity-pool.ts",
-          "line": 42,
+          "line": 47,
           "target": "engine/ruleset/pack.ts",
           "function": "readPack",
           "precision": "resolved-native-host-call"
@@ -40637,14 +40637,14 @@
       "stateWriteCandidates": [
         {
           "file": "content/identity-pool.ts",
-          "line": 45,
+          "line": 50,
           "target": "packs",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "content/identity-pool.ts",
-          "line": 76,
+          "line": 81,
           "target": "admitted",
           "operation": "set",
           "precision": "syntactic-mutation-candidate"
@@ -40932,7 +40932,7 @@
       "hostCalls": [
         {
           "file": "content/identity-pool.ts",
-          "line": 42,
+          "line": 47,
           "target": "engine/ruleset/pack.ts",
           "function": "readPack",
           "precision": "resolved-native-host-call"
@@ -40976,14 +40976,14 @@
       "stateWriteCandidates": [
         {
           "file": "content/identity-pool.ts",
-          "line": 45,
+          "line": 50,
           "target": "packs",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "content/identity-pool.ts",
-          "line": 76,
+          "line": 81,
           "target": "admitted",
           "operation": "set",
           "precision": "syntactic-mutation-candidate"
@@ -47597,7 +47597,7 @@
       "entrypoints": [
         {
           "file": "engine/atomic/actions.ts",
-          "line": 175,
+          "line": 174,
           "function": "selectAction"
         }
       ],
@@ -47616,7 +47616,7 @@
           "origin": "content/skill-actions.ts",
           "dispatcher": {
             "file": "engine/atomic/actions.ts",
-            "line": 175,
+            "line": 174,
             "function": "selectAction"
           }
         }
@@ -49168,7 +49168,7 @@
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 223,
+          "line": 222,
           "function": "startEvent"
         }
       ],
@@ -49186,7 +49186,7 @@
           "origin": "content/skill-events.ts",
           "dispatcher": {
             "file": "engine/atomic/events.ts",
-            "line": 223,
+            "line": 222,
             "function": "startEvent"
           }
         }
@@ -49423,7 +49423,7 @@
         },
         {
           "file": "engine/atomic/actions.ts",
-          "line": 175,
+          "line": 174,
           "function": "selectAction"
         }
       ],
@@ -49440,7 +49440,7 @@
           "origin": "content/skill-actions.ts",
           "dispatcher": {
             "file": "engine/atomic/actions.ts",
-            "line": 175,
+            "line": 174,
             "function": "selectAction"
           }
         }
@@ -50291,7 +50291,7 @@
       "entrypoints": [
         {
           "file": "engine/atomic/actions.ts",
-          "line": 175,
+          "line": 174,
           "function": "selectAction"
         }
       ],
@@ -50312,7 +50312,7 @@
           "origin": "content/skill-actions.ts",
           "dispatcher": {
             "file": "engine/atomic/actions.ts",
-            "line": 175,
+            "line": 174,
             "function": "selectAction"
           }
         }
@@ -50376,7 +50376,7 @@
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 223,
+          "line": 222,
           "function": "startEvent"
         }
       ],
@@ -50391,7 +50391,7 @@
           "origin": "content/skill-events.ts",
           "dispatcher": {
             "file": "engine/atomic/events.ts",
-            "line": 223,
+            "line": 222,
             "function": "startEvent"
           }
         }
@@ -51389,7 +51389,7 @@
       "entrypoints": [
         {
           "file": "engine/atomic/events.ts",
-          "line": 223,
+          "line": 222,
           "function": "startEvent"
         }
       ],
@@ -51404,7 +51404,7 @@
           "origin": "content/skill-events.ts",
           "dispatcher": {
             "file": "engine/atomic/events.ts",
-            "line": 223,
+            "line": 222,
             "function": "startEvent"
           }
         }
@@ -52518,7 +52518,7 @@
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 223,
+          "line": 222,
           "function": "startEvent"
         }
       ],
@@ -52534,7 +52534,7 @@
           "origin": "content/skill-events.ts",
           "dispatcher": {
             "file": "engine/atomic/events.ts",
-            "line": 223,
+            "line": 222,
             "function": "startEvent"
           }
         }
@@ -60904,7 +60904,7 @@
       "entrypoints": [
         {
           "file": "engine/atomic/events.ts",
-          "line": 223,
+          "line": 222,
           "function": "startEvent"
         }
       ],
@@ -60922,7 +60922,7 @@
           "origin": "content/skill-events.ts",
           "dispatcher": {
             "file": "engine/atomic/events.ts",
-            "line": 223,
+            "line": 222,
             "function": "startEvent"
           }
         }
@@ -60990,7 +60990,7 @@
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 223,
+          "line": 222,
           "function": "startEvent"
         }
       ],
@@ -61007,7 +61007,7 @@
           "origin": "content/skill-events.ts",
           "dispatcher": {
             "file": "engine/atomic/events.ts",
-            "line": 223,
+            "line": 222,
             "function": "startEvent"
           }
         }
@@ -64306,7 +64306,7 @@
       "entrypoints": [
         {
           "file": "engine/atomic/actions.ts",
-          "line": 175,
+          "line": 174,
           "function": "selectAction"
         }
       ],
@@ -64324,7 +64324,7 @@
           "origin": "content/skill-actions.ts",
           "dispatcher": {
             "file": "engine/atomic/actions.ts",
-            "line": 175,
+            "line": 174,
             "function": "selectAction"
           }
         }
@@ -64478,7 +64478,7 @@
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 223,
+          "line": 222,
           "function": "startEvent"
         }
       ],
@@ -64495,7 +64495,7 @@
           "origin": "content/skill-events.ts",
           "dispatcher": {
             "file": "engine/atomic/events.ts",
-            "line": 223,
+            "line": 222,
             "function": "startEvent"
           }
         }
@@ -64933,7 +64933,7 @@
       "entrypoints": [
         {
           "file": "engine/atomic/actions.ts",
-          "line": 175,
+          "line": 174,
           "function": "selectAction"
         }
       ],
@@ -64951,7 +64951,7 @@
           "origin": "content/skill-actions.ts",
           "dispatcher": {
             "file": "engine/atomic/actions.ts",
-            "line": 175,
+            "line": 174,
             "function": "selectAction"
           }
         }
@@ -67163,7 +67163,7 @@
       "entrypoints": [
         {
           "file": "engine/atomic/actions.ts",
-          "line": 175,
+          "line": 174,
           "function": "selectAction"
         }
       ],
@@ -67179,7 +67179,7 @@
           "origin": "content/skill-actions.ts",
           "dispatcher": {
             "file": "engine/atomic/actions.ts",
-            "line": 175,
+            "line": 174,
             "function": "selectAction"
           }
         }
@@ -68097,7 +68097,7 @@
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 223,
+          "line": 222,
           "function": "startEvent"
         }
       ],
@@ -68114,7 +68114,7 @@
           "origin": "content/skill-events.ts",
           "dispatcher": {
             "file": "engine/atomic/events.ts",
-            "line": 223,
+            "line": 222,
             "function": "startEvent"
           }
         }
@@ -68233,7 +68233,7 @@
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 223,
+          "line": 222,
           "function": "startEvent"
         }
       ],
@@ -68249,7 +68249,7 @@
           "origin": "content/skill-events.ts",
           "dispatcher": {
             "file": "engine/atomic/events.ts",
-            "line": 223,
+            "line": 222,
             "function": "startEvent"
           }
         }
@@ -69654,7 +69654,7 @@
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 223,
+          "line": 222,
           "function": "startEvent"
         }
       ],
@@ -69671,7 +69671,7 @@
           "origin": "content/skill-events.ts",
           "dispatcher": {
             "file": "engine/atomic/events.ts",
-            "line": 223,
+            "line": 222,
             "function": "startEvent"
           }
         }
@@ -69916,7 +69916,7 @@
         },
         {
           "file": "engine/atomic/events.ts",
-          "line": 223,
+          "line": 222,
           "function": "startEvent"
         }
       ],
@@ -69932,7 +69932,7 @@
           "origin": "content/skill-events.ts",
           "dispatcher": {
             "file": "engine/atomic/events.ts",
-            "line": 223,
+            "line": 222,
             "function": "startEvent"
           }
         }
@@ -70995,7 +70995,7 @@
         },
         {
           "file": "engine/atomic/actions.ts",
-          "line": 175,
+          "line": 174,
           "function": "selectAction"
         }
       ],
@@ -71013,7 +71013,7 @@
           "origin": "content/skill-actions.ts",
           "dispatcher": {
             "file": "engine/atomic/actions.ts",
-            "line": 175,
+            "line": 174,
             "function": "selectAction"
           }
         }
@@ -71736,7 +71736,7 @@
       "hostCalls": [
         {
           "file": "content/identity-pool.ts",
-          "line": 42,
+          "line": 47,
           "target": "engine/ruleset/pack.ts",
           "function": "readPack",
           "precision": "resolved-native-host-call"
@@ -71752,14 +71752,14 @@
       "stateWriteCandidates": [
         {
           "file": "content/identity-pool.ts",
-          "line": 45,
+          "line": 50,
           "target": "packs",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "content/identity-pool.ts",
-          "line": 76,
+          "line": 81,
           "target": "admitted",
           "operation": "set",
           "precision": "syntactic-mutation-candidate"
@@ -72363,7 +72363,7 @@
       "hostCalls": [
         {
           "file": "content/identity-pool.ts",
-          "line": 42,
+          "line": 47,
           "target": "engine/ruleset/pack.ts",
           "function": "readPack",
           "precision": "resolved-native-host-call"
@@ -72414,14 +72414,14 @@
       "stateWriteCandidates": [
         {
           "file": "content/identity-pool.ts",
-          "line": 45,
+          "line": 50,
           "target": "packs",
           "operation": "push",
           "precision": "syntactic-mutation-candidate"
         },
         {
           "file": "content/identity-pool.ts",
-          "line": 76,
+          "line": 81,
           "target": "admitted",
           "operation": "set",
           "precision": "syntactic-mutation-candidate"
@@ -75366,22 +75366,22 @@
       },
       {
         "file": "engine/atomic/actions.ts",
-        "line": 45,
+        "line": 44,
         "expression": "a.key"
       },
       {
         "file": "engine/atomic/events.ts",
-        "line": 38,
+        "line": 37,
         "expression": "row.key"
       },
       {
         "file": "engine/atomic/events.ts",
-        "line": 155,
+        "line": 154,
         "expression": "a.key"
       },
       {
         "file": "engine/atomic/events.ts",
-        "line": 226,
+        "line": 225,
         "expression": "a.key"
       },
       {
@@ -75402,7 +75402,7 @@
     "content/hero-compositions.ts": "2a8b43b08d666f2321ed14ab6b5cac25387683b9ccd351964b52d07579cddb1e",
     "content/hero-pilot.ts": "9fd5d6cfcf26a739da154d0447de1d7c03758b9e738c246e01094a3bc53c50c9",
     "content/hero-skill-bindings.ts": "cca60690351138ad9c993b0235e90aae1684a4aa3555601db184ffa5230cc486",
-    "content/identity-pool.ts": "d33b5d1178bb26e2e3d1ca71aec456e4718ad8612fbfc58b4539ecb078702470",
+    "content/identity-pool.ts": "5a7251e3a25ee64ceb758df61c30b50ec5f56afb9f8b0926c1c2cad05b33955e",
     "content/legacy-stock-pack.ts": "ca549cba19f1f6e93344c0a5ef84a98a4548cda20a12e540cf2eabf930ff9cc5",
     "content/phase-hooks.ts": "d6b3068af1d835b2f8872663390cfce3d585776bb1f043618e397ba5d5e151a0",
     "content/selected.ts": "0c67c522b27670f9d1614674750b060e92e997fa23e95c329a47de6acf195860",
@@ -75583,10 +75583,10 @@
     "engine/abilities/yang-borrow-check.ts": "95835518150c8d773d2b4b004aa7c615462e7e93c9646fc981850aa81efa059b",
     "engine/abilities/zhou-classic-binding.ts": "4074186c3af1bd9d58b2a0145be927b593fd375bd642b91a63067c4e8af03e04",
     "engine/abilities/zhou-classic.ts": "ce2a988de244ef9e30eddce04dcb5c97b91bf6298dbfb7f1f358b6b803b5ebcb",
-    "engine/atomic/actions.ts": "a4134f5b8a17fd4f66bee24c13e8bef30aa74e54e4eac93559957abf74be4046",
-    "engine/atomic/events.ts": "d41a2a31603834e5e7f6aa2a7f48befb91a1969efc04988fd1c516ad20a17f52",
+    "engine/atomic/actions.ts": "20ce4be00140423bf93a073f76b4e4fc4e35451280a25719cac3558dcbc329fa",
+    "engine/atomic/events.ts": "47aafcba713f2345a64ec0509f9afd2a51d4732d24c5506d9434e8fe17347f0f",
     "engine/atomic/lower.ts": "5afd76e262f5e5f164eb3902207c186fdb6950976e4f77666d3cf7577d7c25d6",
-    "engine/atomic/queries.ts": "4bee0c9a726a89ce347097a5be0c4a7fe8885c54eb0abc95867843741f145650",
+    "engine/atomic/queries.ts": "421ee31c05f74b7d774f3cefaf00cd8b742de5d17c80bad6faefb5ea29212129",
     "engine/atomic/registry.ts": "8cac5f02924b3bfd2f0a091f900d36b9f9d867110f49764819ebeee33c0864d4",
     "engine/bot.ts": "dcd2afaa37de2927ea32f54f08e837f123b14eb73d6d1d4b2f902bfdac2fbca6",
     "engine/cards.ts": "f8fda5c40bc31e824908adc0f4c1f5247ad81aee8361981e281a162dc12cae88",
@@ -75631,9 +75631,11 @@
     "engine/schedule.ts": "aa6b6351af86cf9579af5b3e6783ab8b85de6b1daaa45c5520d2baf71939efd6",
     "engine/skill-dsl/actions.ts": "82dc376dc3d576d507b2258bdc09653696b8a94dc4293e2f7286c00cfdec177f",
     "engine/skill-dsl/admission.ts": "a6f7a5ea5b61188d1ca55b80e1457bc71fac3f1662cbf565122599a5d76bd3eb",
+    "engine/skill-dsl/catalog.ts": "57b5c8a377099f3a5605e758dc03afaa3da014fbd3a9c56c367dd007c3b239d7",
     "engine/skill-dsl/compiler.ts": "25cfa37985a056a91a09e2c138fe19fdbcb3f1ac02bb5695e369e1737d6145e3",
     "engine/skill-dsl/data.ts": "9e8ac0d5d6d4261bda61f2456dba2bba96b36c5c9215e3800a1af4ac0a0bfc24",
     "engine/skill-dsl/events.ts": "8f5e9596de02a837903a7c824e68fa67f4fbdd1427dfd4c6c96cf1b251bdcda1",
+    "engine/skill-dsl/installed.ts": "41b35f9c648c321d5dbd07bbed20e621670e1d30b8b8b74213e1bbdacb7e7431",
     "engine/skill-dsl/language.ts": "a36a1e616935d42ce5e024784984606a2a4c960c9a3a4e5f2842499024edb904",
     "engine/skill-dsl/library.ts": "9919e2d91de2cc4a058dd58e9661c4e9ced627c3303e4ad38f8ae1513ed7ab2f",
     "engine/skill-dsl/queries.ts": "80d6a00b1dc19c74a5f9105547a3b201a081c99a020c5ac57a8100e4c8660ad5",
@@ -75657,6 +75659,6 @@
     "standard/pack.ts": "dc5a55ff2c1246836b27fb65cb018206acfe0a71bcae1fd14e20038713d23721",
     "standard/probes.ts": "8a11bbefa31d5b7364fdc41b17d7df814d14f8cd5d1e40920e6969bc5a4b2c91",
     "standard/product-heroes.ts": "25c1ba7079889c11549e4de88e78434e508682fb630f1352342ab37763e64218",
-    "standard/unified-identity.ts": "5d55594d435748d822ebaa9f08283f71d5d84e536f39179c64d5f07d240491fc"
+    "standard/unified-identity.ts": "b6c4008e8d241b97a9ad3b14aadc3f880e73bfbfdcc102651e21261403ff888d"
   }
 }

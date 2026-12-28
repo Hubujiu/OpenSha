@@ -14,7 +14,7 @@
 | P5 对应关系 | 独立 Lean 参考程序与真实 TS 编译器/宿主逐项比较；包括实际卡牌移动及回复拒绝、回滚、冷恢复 | 有限差分是证据，尚不是所有 TS 执行路径相对于 Lean 的完整精化证明 |
 | P6 79 将迁移 | 79 个版本、133 个初始技能绑定统一进入内容目录；7 个基础 DSL 技能由 v2 内容编译，另有 16 个精确技能由 v3 查询驱动，7 个主动技与 11 个事件技由 v3 指令驱动，吴班的四条修正仍为混合实现 | 完整 DSL 技能 44 个、混合 1 个、原生 88 个。标准 25 将已完整迁移，全池为 25/79，剩余 54 个尚未完成 |
 | P7 统一池与场景 | 五人新局共用 79 个版本的选将池和场景工厂，保留历史布局解码。395 局覆盖全部 3,081 对版本 | 两两覆盖不能证明所有五人组合正确。种子 324 已修复，34 局独立 Lean 回放与覆盖全部版本对的 395 局均通过 |
-| P8 自动编译准入 | 纯 DSL 内容可自动编译、校验、实例化、实际对局和冷恢复；拒绝用部分技能冒充完整官方武将 | 对旧原生武将的自动准入和“文字材料自动转成正确规则”尚未成立 |
+| P8 自动编译准入 | v3 从已安装的完整技能重编译生产目录，核对来源、顺序、效果与属主，五人池直接使用准入档案。已测试每个合规版本整局对战与冷恢复 | 其余版本保留原有玩法，完整准入门槛仍未通过。文字材料不能直接作为可执行规则 |
 
 机器可复算的规模、位置与缺口见 [ability-inventory.json](ability-inventory.json)，阅读版见 [ability-inventory.md](ability-inventory.md)。完整武将验收结果见 [hero-validation.json](hero-validation.json)。这些统计仅描述当前代码，不表示额外武将已经接入。
 
@@ -76,6 +76,20 @@ node tools/compile-skills.mjs --input /path/to/skill-library.json --output /path
 
 输出 `pack.json` 与 `admission.json`。运行时使用 `admitSkillLibrary` 后，调用 `instantiateSkillTable` 构建可移植场景，或 `admittedGeneral` 得到经过属性检查的角色档案。这个路径已经用实际游戏运行、属主选择、错误回复拒绝、冷恢复和整局结束验证。
 
+### 生产目录准入
+
+`admitCatalog` 接受闭合的 v3 JSON。目录中每个完整版本都按初始技能的顺序带上来源与实际程序。编译器重新解析规则，逐一核对程序 ID、选择、付款、触发分支、归属和安装内容。规则运行时与准入器共用不可变程序表。任何已标注完整的版本一旦编译失败，生产池即拒绝构建。迁移中的版本继续用历史玩法，并列入遗漏清单。
+
+`admittedIdentity` 只接受本进程校验生成的凭证，且只能从凭证所列版本中选择至少五个不同条目。新局与恢复都经过统一五人场景工厂。静态报告不可作为凭证。以下命令分别导出、从文件重编译、强制检查全部 79 个版本。
+
+```sh
+node tools/compile-skills.mjs --catalog --output .nsh/catalog
+node tools/compile-skills.mjs --input .nsh/catalog/catalog.json --output .nsh/recompiled
+node tools/compile-skills.mjs --catalog --require-all --output .nsh/all
+```
+
+输出文件中，`catalog.json` 是可复核的源，`programs.json` 是重编译结果，`admission.json` 列出准入、未覆盖的版本及能力。最后一条命令在存在未迁移版本或缺少任一版本时应失败。
+
 DSL v2 使用以下组合方式：
 
 | 表达式 | 语义与边界 |
@@ -135,7 +149,7 @@ node tools/compile-skills.mjs --check
 node tools/compile-queries.mjs --check
 node tools/compile-actions.mjs --check
 node tools/compile-events.mjs --check
-node --test tools/skill-dsl.test.mjs tools/skill-queries.test.mjs tools/skill-actions.test.mjs tools/skill-events.test.mjs tools/skill-dsl-review.test.mjs tools/skill-dsl-portable-isolation.test.mjs tools/skill-materials/index.test.mjs tools/ability-inventory/index.test.mjs
+node --test tools/skill-dsl.test.mjs tools/skill-catalog.test.mjs tools/skill-queries.test.mjs tools/skill-actions.test.mjs tools/skill-events.test.mjs tools/skill-dsl-review.test.mjs tools/skill-dsl-portable-isolation.test.mjs tools/skill-materials/index.test.mjs tools/ability-inventory/index.test.mjs
 node tools/skill-materials/verify.mjs
 node tools/verify-unified-heroes.mjs
 node tools/verify.mjs

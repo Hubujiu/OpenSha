@@ -3,6 +3,8 @@ import { catalogHero, heroCatalog, heroLegacyId } from "../content/hero-catalog.
 import { heroComposition, heroCompositions } from "../content/hero-compositions.ts";
 import type { General, Scenario } from "../engine/cards.ts";
 import { sealScenario } from "../engine/ruleset/pack.ts";
+import { admittedProfile } from "../engine/skill-dsl/catalog.ts";
+import type { CatalogAdmission } from "../engine/skill-dsl/catalog.ts";
 import { identity } from "./identity.ts";
 
 export function heroVersion(general:General):string | undefined {
@@ -16,6 +18,14 @@ export function unifiedIdentity(keys?:readonly string[]):Scenario {
   const {id,generals,rulePack}=poolDefinition(keys), base=identity(5);
   return sealScenario({...base,id,identity:{...base.identity!,generals},
     ...(rulePack===undefined?{}:{rulePack})});
+}
+
+/** Build a game from an authentic, potentially restricted admission. The
+ * serialized report is deliberately insufficient to construct a match. */
+export function admittedIdentity(admission:CatalogAdmission,keys?:readonly string[]):Scenario {
+  const versions=keys===undefined?admission.heroes.map(row=>row.versionKey):Array.from(keys);
+  for(const key of versions)admittedProfile(admission,key);
+  return unifiedIdentity(versions);
 }
 
 /** Historical layout decoder. New matches use unifiedIdentity. */

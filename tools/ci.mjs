@@ -26,6 +26,7 @@ const cliTests=["replay-summary","voice-sheet","device-report"].map(name=>"tools
   "tools/hero-production-handoff/index.test.mjs",
   "tools/hero-production-handoff/discover.test.mjs",
   "tools/skill-dsl.test.mjs",
+  "tools/skill-catalog.test.mjs",
   "tools/skill-actions.test.mjs",
   "tools/skill-events.test.mjs",
   "tools/skill-queries.test.mjs",

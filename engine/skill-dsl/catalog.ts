@@ -1,0 +1,165 @@
+import type {General} from "../cards.ts";
+import type {Rule} from "../ruleset/language.ts";
+import {loadPack,readPack} from "../ruleset/pack.ts";
+import {atomicCapabilities,ruleCapabilities} from "../atomic/registry.ts";
+import {catalogHero} from "../../content/hero-catalog.ts";
+import {heroSkillBindings} from "../../content/hero-skill-bindings.ts";
+import type {HeroSkillBinding,SkillBinding} from "../../content/hero-skill-bindings.ts";
+import {skillQueries} from "../../content/skill-queries.ts";
+import {skillActions} from "../../content/skill-actions.ts";
+import {skillEvents} from "../../content/skill-events.ts";
+import {builtinSkillLibrary} from "../../content/skill-library.ts";
+import {wuSkillLibrary} from "../../content/wu-skill-library.ts";
+import {actionPrograms,compiledQueries,eventPrograms} from "./installed.ts";
+import {compileQueries} from "./queries.ts";
+import {compileActions} from "./actions.ts";
+import type {ActionProgram,Instruction} from "./actions.ts";
+import {compileEvents} from "./events.ts";
+import type {CompiledEvent} from "./events.ts";
+import {compileSkillLibrary} from "./library.ts";
+import {freezeData,invalid,list,object,plainData,text} from "./data.ts";
+
+type SourceProgram=Readonly<{kind:"rule"|"library"|"query"|"action"|"event";data:unknown}>;
+type SourceSkill=Readonly<{key:string;source:SkillBinding["source"];programs:readonly SourceProgram[]}>;
+type SourceHero=Readonly<{versionKey:string;profile:General;skills:readonly SourceSkill[]}>;
+type Executable=Rule|ActionProgram|CompiledEvent|typeof compiledQueries[number];
+type CheckedProgram=Readonly<{kind:SourceProgram["kind"];executable:Executable;capabilities:readonly string[]}>;
+type CheckedHero=Readonly<{versionKey:string;profile:General;skills:readonly Readonly<{
+  key:string;programs:readonly CheckedProgram[];
+}>[]}>;
+export type CatalogAdmission=Readonly<{
+  scope:"installed-identity-pool";heroes:readonly CheckedHero[];capabilities:readonly string[];
+}>;
+
+const receipts=new WeakSet<CatalogAdmission>();
+const rawPrograms=new Map<number,SourceProgram>();
+const installed=new Map<number,Executable>();
+for(const [kind,source,book] of [
+  ["query",skillQueries,compiledQueries],["action",skillActions,actionPrograms],["event",skillEvents,eventPrograms],
+] as const){
+  for(const data of source){
+    if(rawPrograms.has(data.id))invalid("duplicate program");
+    rawPrograms.set(data.id,{kind,data});
+  }
+  for(const row of book)installed.set(row.id,row);
+}
+
+function sourceFor(row:HeroSkillBinding,skill:SkillBinding):SourceSkill {
+  const {versionKey}=row,{key,source,dslRuleIds:ids}=skill;
+  if(skill.implementation!=="dsl"||!ids.length)invalid("incomplete skill "+key);
+  if(skill.dslSourceSchema===2){
+    const hero=[...builtinSkillLibrary.heroes,...wuSkillLibrary.heroes].find(h=>h.versionKey===versionKey);
+    const data=hero?.skills.find(s=>s.key===key);
+    if(!hero||!data)invalid("missing library skill");
+    return {key,source,programs:[{kind:"library",data:{...hero,skills:[data]}}]};
+  }
+  const rules=loadPack(true,catalogHero(versionKey).identity.rulePack).rules;
+  const programs=ids.map((id):SourceProgram=>{
+    if(skill.dslSourceSchema===3)return rawPrograms.get(id)??invalid("missing program "+id);
+    if(skill.dslSourceSchema!==1)invalid("schema");
+    return {kind:"rule",data:rules.find(r=>r.id===id)??invalid("missing rule")};
+  });
+  return {key,source,programs};
+}
+
+const complete=heroSkillBindings.filter(row=>row.executableDslComplete);
+const trusted:readonly SourceHero[]=freezeData(JSON.parse(JSON.stringify(complete.map(row=>({
+  versionKey:row.versionKey,profile:{...row.general,versionKey:row.versionKey},
+  skills:row.skills.map(skill=>sourceFor(row,skill)),
+})))));
+const byVersion=new Map(trusted.map(row=>[row.versionKey,row]));
+export const catalogSource=JSON.stringify({version:3,heroes:trusted});
+
+// Object field order has no meaning. Selection order, clause priority, costs,
+// and the relative order of skills and their alternatives do.
+function same(x:unknown,y:unknown):boolean{
+  if(x===y)return true;
+  if(!x||!y||typeof x!=="object"||typeof y!=="object"||Array.isArray(x)!==Array.isArray(y))return false;
+  const keys=Object.keys(x);
+  return keys.length===Object.keys(y).length && keys.every(k=>Object.hasOwn(y,k)&&
+    same((x as Record<string,unknown>)[k],(y as Record<string,unknown>)[k]));
+}
+
+function capabilities(names:Iterable<string>){
+  return [...new Set(names)].map(name=>atomicCapabilities.find(a=>a.operation===name)?.id??
+    invalid("operation "+name)).sort();
+}
+function actionCapabilities(row:ActionProgram){
+  const names=["confirmAction"];
+  if(row.targets.count)names.push("selectTargets");
+  if(row.cards.max)names.push("selectCards");
+  if(row.cards.pay!=="none")names.push(({discard:"payCards",give:"giftCards",store:"store"})[row.cards.pay]);
+  const visit=(body:readonly Instruction[])=>{
+    for(const op of body){
+      names.push(op[0]);
+      if(op[0]==="progress"||op[0]==="differentSuit")visit(op[2]);
+    }
+  };
+  visit(row.body);
+  return capabilities(names);
+}
+
+function recompile(program:SourceProgram,owner:SourceHero,key:string):CheckedProgram[]{
+  const {kind,data}=program;
+  if(kind==="rule"||kind==="library"){
+    const rules=kind==="rule"?readPack(JSON.stringify({version:1,rules:[data],labels:[]})).rules:
+      compileSkillLibrary(JSON.stringify({version:2,heroes:[data]})).pack.rules;
+    const book=loadPack(true,catalogHero(owner.versionKey).identity.rulePack);
+    return rules.map(executable=>{
+      const binding=executable.bindTo;
+      const profile=catalogHero(owner.versionKey).general;
+      if(typeof binding!=="object"||!("skill" in binding&&binding.skill.name===key||
+          "general" in binding&&binding.general.name===(profile.versionKey??profile.name))||
+          !same(executable,book.rules.find(row=>row.id===executable.id)))invalid("uninstalled rule");
+      return {kind,executable,capabilities:ruleCapabilities(executable)};
+    });
+  }
+  const executable=kind==="query"?compileQueries([data])[0]:
+    kind==="action"?compileActions([data])[0]:compileEvents([data])[0];
+  if(executable.versionKey!==owner.versionKey||executable.key!==key||
+      "order" in executable&&executable.order==="equipment"||
+      !same(executable,installed.get(executable.id)))invalid("uninstalled program");
+  const ids="blocks" in executable?capabilities(executable.blocks.flatMap(block=>
+    block.map(op=>op[0]==="pay"?"payCards":op[0]))):
+    "cards" in executable?actionCapabilities(executable):capabilities([executable.point]);
+  return [{kind,executable,capabilities:ids}];
+}
+
+/** Only installed executable content can claim a production version. Portable
+ * extensions continue to use the separate, non-canonical v2 table admission. */
+export function admitCatalog(source:string,requireAll=false):CatalogAdmission{
+  if(typeof source!=="string"||source.length>2_000_000)invalid("catalog size");
+  const input=object(JSON.parse(source),"heroes version");
+  plainData(input,131072);
+  if(input.version!==3)invalid("catalog version");
+  const keys=new Set<string>(),ids=new Set<number>();
+  const heroes=list(input.heroes,heroSkillBindings.length).map(value=>{
+    const hero=object(value,"profile skills versionKey"),versionKey=text(hero.versionKey);
+    const known=byVersion.get(versionKey),bindings=complete.find(row=>row.versionKey===versionKey);
+    if(!known||!bindings||keys.has(versionKey)||!same(known,hero))invalid("incomplete or altered version "+versionKey);
+    keys.add(versionKey);
+    const skills=(hero.skills as SourceSkill[]).map(({key,programs},index)=>{
+      const checked=programs.flatMap(p=>recompile(p,known,key));
+      if(!checked.length||!same(checked.map(p=>p.executable.id),bindings.skills[index].dslRuleIds))invalid("skill order");
+      for(const p of checked){
+        if(ids.has(p.executable.id)||!p.capabilities.length||
+          p.capabilities.some(id=>!atomicCapabilities.some(a=>a.id===id)))invalid("duplicate or unregistered program");
+        ids.add(p.executable.id);
+      }
+      return {key,programs:checked};
+    });
+    if(!same(skills.map(s=>s.key),known.profile.skills))invalid("skill identity");
+    return {versionKey,profile:known.profile,skills};
+  });
+  if(!heroes.length||requireAll&&keys.size!==heroSkillBindings.length)invalid("incomplete catalog");
+  const capabilities=[...new Set(heroes.flatMap(h=>h.skills.flatMap(s=>s.programs.flatMap(p=>p.capabilities))))].sort();
+  const receipt:CatalogAdmission=freezeData({scope:"installed-identity-pool",heroes,capabilities});
+  receipts.add(receipt);
+  return receipt;
+}
+
+export const productionCatalog=admitCatalog(catalogSource);
+export function admittedProfile(admission:CatalogAdmission,key:string):General{
+  if(!receipts.has(admission))invalid("catalog admission");
+  return admission.heroes.find(row=>row.versionKey===key)?.profile??invalid("unadmitted version "+key);
+}

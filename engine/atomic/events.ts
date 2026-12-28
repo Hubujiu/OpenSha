@@ -1,5 +1,5 @@
-import {skillEvents} from "../../content/skill-events.ts";
-import {compileEvents} from "../skill-dsl/events.ts";
+import {eventPrograms} from "../skill-dsl/installed.ts";
+export {eventPrograms};
 import type {CompiledEvent,EventBody,EventInstruction,EventPoint,FaceClass,Selection,Subject} from "../skill-dsl/events.ts";
 import type {Attack,Effect,Game,Judge,Option,Player,Use} from "../model.ts";
 import type {Suit} from "../cards.ts";
@@ -14,7 +14,6 @@ import {zoneSelections} from "../use.ts";
 import {deck,processCard} from "../movement.ts";
 import {rule} from "../vm.ts";
 
-export const eventPrograms=compileEvents(skillEvents);
 const byKey=new Map(eventPrograms.map(row=>[row.key,row]));
 const byId=new Map(eventPrograms.map(row=>[row.id,row]));
 export const eventProgram=(name:string)=>byKey.get(name);

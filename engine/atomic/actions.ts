@@ -1,5 +1,5 @@
-import {skillActions} from "../../content/skill-actions.ts";
-import {compileActions} from "../skill-dsl/actions.ts";
+import {actionPrograms} from "../skill-dsl/installed.ts";
+export {actionPrograms};
 import type {ActionProgram,Instruction,Participant} from "../skill-dsl/actions.ts";
 import {cost} from "../abilities/payment.ts";
 import {has} from "../abilities/loadout.ts";
@@ -14,7 +14,6 @@ import {receive} from "../movement.ts";
 import {responseCount} from "./queries.ts";
 import {rule} from "../vm.ts";
 
-export const actionPrograms=compileActions(skillActions);
 const byKey=new Map(actionPrograms.map(p=>[p.key,p]));
 export const actionProgram=(key:string)=>byKey.get(key);
 const byId=new Map(actionPrograms.map(p=>[p.id,p]));

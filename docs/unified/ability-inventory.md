@@ -16,7 +16,7 @@ node --test tools/ability-inventory/index.test.mjs
 
 | 项目 | 数量 |
 | --- | ---: |
-| 运行时/内容源文件 | 261 |
+| 运行时/内容源文件 | 263 |
 | Effect kind | 161 |
 | Effect 结构形态（按 kind 分组后） | 329 |
 | 统一原子目录 | 44 |

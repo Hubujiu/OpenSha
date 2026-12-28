@@ -1,11 +1,11 @@
-import {skillQueries} from "../../content/skill-queries.ts";
-import {compileQueries,matchesQuery} from "../skill-dsl/queries.ts";
+import {compiledQueries} from "../skill-dsl/installed.ts";
+export {compiledQueries};
+import {matchesQuery} from "../skill-dsl/queries.ts";
 import type {CompiledQuery,QueryPoint,QueryFacts} from "../skill-dsl/queries.ts";
 import type {Card,Suit} from "../cards.ts";
 import type {Player} from "../model.ts";
 import {has} from "../abilities/loadout.ts";
 
-export const compiledQueries=compileQueries(skillQueries);
 const groups=new Map<QueryPoint,CompiledQuery[]>();
 for(const row of compiledQueries){
   const group=groups.get(row.point);

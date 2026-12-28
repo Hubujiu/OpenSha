@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import {mkdirSync,readFileSync,writeFileSync} from "node:fs";
 import {dirname,resolve} from "node:path";
 import {fileURLToPath} from "node:url";
+import {admitCatalog,catalogSource,productionCatalog} from "../engine/skill-dsl/catalog.ts";
+import {heroSkillBindings} from "../content/hero-skill-bindings.ts";
 import {compileSkillLibrary} from "../engine/skill-dsl/library.ts";
 import {admitSkillLibrary} from "../engine/skill-dsl/admission.ts";
 import {builtinSkillLibrary,builtinCardRules,builtinCaptions} from "../content/skill-library.ts";
@@ -13,23 +15,47 @@ import {readPack} from "../engine/ruleset/pack.ts";
 const root=fileURLToPath(new URL("../",import.meta.url));
 const args=process.argv.slice(2);
 const inputIndex=args.indexOf("--input");
-if(inputIndex>=0){
-  assert.ok(args[inputIndex+1],"--input requires a local JSON file");
-  const source=readFileSync(resolve(args[inputIndex+1]),"utf8");
-  const admission=admitSkillLibrary(source);
+if(inputIndex>=0||args.includes("--catalog")){
+  assert.notEqual(inputIndex>=0,args.includes("--catalog"),"Choose either a local input or the installed catalog");
   const outputIndex=args.indexOf("--output");
-  assert.ok(outputIndex<0||args[outputIndex+1],"--output requires a directory");
+  for(let i=0;i<args.length;i++){
+    if(args[i]==="--input"||args[i]==="--output"){
+      assert.ok(args[i+1]&&!args[i+1].startsWith("--"),"A local path is required");
+      i++;
+    }else assert.ok(["--catalog","--require-all"].includes(args[i]),"Unknown option "+args[i]);
+  }
   const output=resolve(outputIndex>=0?args[outputIndex+1]:resolve(root,".nsh/compiled-skills"));
-  mkdirSync(output,{recursive:true});
-  const {library}=admission;
-  writeFileSync(resolve(output,"pack.json"),JSON.stringify(library.pack,null,2)+"\n");
-  writeFileSync(resolve(output,"admission.json"),JSON.stringify({
-    scope:admission.scope,guarantees:admission.guarantees,heroes:library.heroes,capabilities:library.capabilities,
-    identity:library.identity,naturalLanguageEquivalence:"not established by syntax checking",
-  },null,2)+"\n");
-  console.log("Admitted "+library.heroes.length+" heroes and "+library.pack.rules.length+" closed rules to "+output);
+  const source=inputIndex>=0?readFileSync(resolve(args[inputIndex+1]),"utf8"):catalogSource;
+  if(JSON.parse(source)?.version===3){
+    const receipt=admitCatalog(source,args.includes("--require-all"));
+    const versions=new Set(receipt.heroes.map(hero=>hero.versionKey));
+    const omitted=heroSkillBindings.filter(hero=>!versions.has(hero.versionKey)).map(hero=>({
+      versionKey:hero.versionKey,incomplete:hero.skills.filter(s=>s.implementation!=="dsl").map(s=>s.key),
+    }));
+    mkdirSync(output,{recursive:true});
+    for(const [file,data] of [["catalog",JSON.parse(source)],["programs",receipt.heroes],["admission",{
+      scope:receipt.scope,versions:[...versions],omitted,capabilities:receipt.capabilities,
+      naturalLanguageEquivalence:"not established by syntax checking",
+    }]])writeFileSync(resolve(output,file+".json"),JSON.stringify(data,null,2)+"\n");
+    console.log("Admitted "+versions.size+"/"+heroSkillBindings.length+" installed versions to "+output);
+  }else{
+    assert.ok(!args.includes("--require-all"),"A complete installation requires v3");
+    const admission=admitSkillLibrary(source);
+    mkdirSync(output,{recursive:true});
+    const {library}=admission;
+    writeFileSync(resolve(output,"pack.json"),JSON.stringify(library.pack,null,2)+"\n");
+    writeFileSync(resolve(output,"admission.json"),JSON.stringify({
+      scope:admission.scope,guarantees:admission.guarantees,heroes:library.heroes,capabilities:library.capabilities,
+      identity:library.identity,naturalLanguageEquivalence:"not established by syntax checking",
+    },null,2)+"\n");
+    console.log("Admitted "+library.heroes.length+" heroes and "+library.pack.rules.length+" closed rules to "+output);
+  }
 }else{
   assert.ok(args.every(arg=>["--check","--write"].includes(arg)),"Use --check, --write, or --input FILE --output DIR");
+  assert.deepEqual(productionCatalog.heroes.map(h=>h.versionKey),
+    heroSkillBindings.filter(h=>h.executableDslComplete).map(h=>h.versionKey));
+  console.log("Verified installed skill sources and programs for "+productionCatalog.heroes.length+
+    "/"+heroSkillBindings.length+" complete versions.");
   const library=compileSkillLibrary(JSON.stringify(builtinSkillLibrary));
   const compiled=readPack(JSON.stringify({version:1,rules:[...library.pack.rules,...builtinCardRules],labels:builtinCaptions}));
   assert.deepEqual(compiled,basePack,"Content DSL and independent Lean export disagree");
