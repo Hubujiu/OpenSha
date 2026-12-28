@@ -14,7 +14,14 @@
       "digest": "f186c3eddda16e71bac921c933a754502b47058e5c64497f31bd577f6e2ebb55",
       "size": 10542419
     },
-    "files": {},
+    "files": {
+      "api-aggregation.csv": "86a50a2ddd8d3abe65c0afad5f3f9799d8c6bd270ecf37a5e32b19d998296f03",
+      "definitions.csv": "d071ee8d300138861f5c27f0afcf30e90244689a489c836ddf32c1593b41ec08",
+      "occurrences.csv": "e5a5267d5f0090e83c55f3fd055a65556e5c883c849212facaa814ca33845a30",
+      "skill-role-api.csv": "208d75afe823ff6817a084008f25371c325698b3d020b5382ef00baff88a3437",
+      "source-issues.json": "5be7415b954452e4b66cabcde01119084135ce0d8a107f299129032c2ed1a46f",
+      "summary.json": "84d1631187ed9ab90eed1cf026a499753bb70d1c5bb1a30d2fd35b14b2eacf0d"
+    },
     "actual": {
       "schema": "opensha/noname-interface-matrix/1",
       "upstream": {
@@ -86,7 +93,11 @@
       "digest": "303541c4ae2127b712c85f399c0b2e8ca68f2003a407a475640771194286afbe",
       "size": 2669059
     },
-    "files": {},
+    "files": {
+      "interface-mapping.csv": "1edec2360358af84957af983dd4eaf9dd1b6eca3d805f7974b99ea07d9fc7bf8",
+      "qualified-api-coverage.csv": "4ff9e254ab5aa1382b50eceb80879d744e6514f255e4c273da243cb5441e530b",
+      "reference-breakdown.json": "d1ed453c4741e265e478a41adbaa4c9039ce5a5120490c57a80ad1587c9f7920"
+    },
     "actual": {
       "schema": "opensha/noname-actual-reference-breakdown/1",
       "sourceArtifact": 18019734860,
