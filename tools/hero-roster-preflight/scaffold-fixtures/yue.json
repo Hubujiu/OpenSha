@@ -1,0 +1,30 @@
+{
+  "schema": "opensha-append-scaffold/1",
+  "scopeRef": "5ebcce89aaf856ad8df8f977307facfb0fab8436",
+  "scopePath": "docs/tasks/hero-bundles/i52-yue-structural-scope.json",
+  "scopeSha256": "d12851d99a1f4e83cca93205286d65ba53f6a0ff0afc96792ceb75356544cb34",
+  "entries": [
+    {
+      "row": {
+        "skills": [
+          "msgs-2224-classic/sk-2227"
+        ],
+        "name": "msgs-2224-classic",
+        "hp": 4,
+        "gender": "男",
+        "faction": "魏"
+      },
+      "displayName": "乐进",
+      "revision": 41444,
+      "bindingCommit": "753fe3c354c6d0c80a32240939279336ce7c69fa",
+      "printedSymbols": [
+        "xiaoguoSkill"
+      ],
+      "registryMode": "explicit-symbols",
+      "derived": [],
+      "driver": "h3-yue",
+      "driverCommit": "21e2fdea4113103659956a497bf85e0003de4d6e",
+      "driverBlob": "2b8ddfb06caf790e22513a58a96a880e93192403"
+    }
+  ]
+}

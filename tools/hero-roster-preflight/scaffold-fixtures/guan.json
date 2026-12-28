@@ -1,0 +1,37 @@
+{
+  "schema": "opensha-append-scaffold/1",
+  "scopeRef": "d2b0a35ce49561bb7c7a53ac9e2b44bc642a554e",
+  "scopePath": "docs/tasks/hero-bundles/i53-guan-structural-scope.json",
+  "scopeSha256": "2a1f44890f51057ceada71d30093a09001420854f1d632c61fa78f7fa05f7c64",
+  "entries": [
+    {
+      "row": {
+        "skills": [
+          "msgs-3120-classic/sk-3121",
+          "msgs-3120-classic/sk-3122"
+        ],
+        "name": "msgs-3120-classic",
+        "hp": 4,
+        "gender": "男",
+        "faction": "魏"
+      },
+      "displayName": "毌丘俭",
+      "revision": 26745,
+      "bindingCommit": "88f0d6f5d11f2d0a61a025003447b527bbb021c4",
+      "printedSymbols": [
+        "zhengrong",
+        "hongju"
+      ],
+      "registryMode": "bound-hero",
+      "derived": [
+        {
+          "symbol": "qingce",
+          "key": "msgs-3120-classic/sk-3123"
+        }
+      ],
+      "driver": "guan",
+      "driverCommit": "0e4568f17958e603f9d4dda75afa1f97fb6c429a",
+      "driverBlob": "789139fd8f0ae6ae0c9866028ee9c6d291cdcfed"
+    }
+  ]
+}

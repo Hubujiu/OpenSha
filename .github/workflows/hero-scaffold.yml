@@ -1,0 +1,19 @@
+name: Hero scaffold exact-source fixtures
+on:
+  pull_request:
+    paths:
+      - 'tools/hero-roster-preflight/scaffold*'
+      - '.github/workflows/hero-scaffold.yml'
+  workflow_dispatch:
+jobs:
+  exact-source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Fetch exact public fixture objects
+        run: |
+          git fetch --no-tags --depth=1 origin 9e128dde8909271dd65cae3763f6bec0de022b0d 21e2fdea4113103659956a497bf85e0003de4d6e 88f0d6f5d11f2d0a61a025003447b527bbb021c4 0e4568f17958e603f9d4dda75afa1f97fb6c429a 5ebcce89aaf856ad8df8f977307facfb0fab8436 d2b0a35ce49561bb7c7a53ac9e2b44bc642a554e 753fe3c354c6d0c80a32240939279336ce7c69fa
+      - run: node --test tools/hero-roster-preflight/scaffold.test.mjs
