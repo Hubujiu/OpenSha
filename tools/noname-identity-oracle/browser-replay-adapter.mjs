@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // A synthetic, isolated browser recording boundary; not an application security layer.
 import {installHostTimer} from './controlled-host-timer.mjs';
+import {installHostMicrotask} from './controlled-host-microtask.mjs';
 const json=v=>JSON.stringify(v);
 const clean=v=>JSON.parse(json(v));
 const equal=(a,b)=>json(a)===json(b);
@@ -23,13 +24,13 @@ function callsite(){
  }
  return "unknown-source";
 }
-export async function installReplay(identity,expected=null,{preverified=false,shadowSeed=false,controlledTimers=false,maxEntries=200000,maxBytes=64*1024*1024}={}){
+export async function installReplay(identity,expected=null,{preverified=false,shadowSeed=false,controlledTimers=false,allowIntervals=false,allowMicrotaskSite=null,maxIntervalOccurrences=256,maxEntries=200000,maxBytes=64*1024*1024}={}){
  if(expected){
   if(!equal(expected.identity,identity))throw Error("match/source identity mismatch");
   if(!preverified&&expected.digest!==await sha256(json({identity:expected.identity,entries:expected.entries})))throw Error("tape digest mismatch");
  }
  const entries=[];let pos=0,active=true,fault=null,faultDetail=null,bytes=0; const utf8=new TextEncoder();
- let activeTimer=null,hostTimer=null,hostTransport=null;
+ let activeTimer=null,hostTimer=null,hostTransport=null,hostMicrotask=null,microtaskTransport=null;
  const rawStackObservations=[];let rawStackBytes=0;
  const observeStack=()=>{
   const e=globalThis.__oracleStackEvidence?.()??{raw:globalThis.__oracleSourceFrames?.()??[],source:[],native:[],harness:[],unknown:[]};
@@ -119,20 +120,64 @@ export async function installReplay(identity,expected=null,{preverified=false,sh
   });
  }
  if(controlledTimers){
-  hostTimer=installHostTimer({replaying:!!expected,peek:()=>expected?.entries[pos],mark,fail,active:()=>active,fault:()=>fault,
-   sourceFrames:()=>{const evidence=observeStack();return [...evidence.sourceFrames,...evidence.nativeFrames.map(f=>'opaque:native:'+f),...evidence.unknownFrames.map(f=>'opaque:unknown:'+f)]},
-   captureContext:()=>({ambient:globalThis.__oracleAmbient?.()??null,announced:globalThis.__nativeSwitches?.length??0}),patch});
+  const sourceFrames=()=>{
+   const evidence=observeStack();
+   const locations=evidence.sourceFrames.map(frame=>{const m=frame.match(/(\/[^()\s]+:\d+:\d+)(?:\)|$)/);return m?m[1]:'opaque:unknown:'+frame});
+   return [...locations,...evidence.nativeFrames.map(f=>'opaque:native:'+f),...evidence.unknownFrames.map(f=>'opaque:unknown:'+f)];
+  };
+  const shared={replaying:!!expected,peek:()=>expected?.entries[pos],mark,fail,active:()=>active,fault:()=>fault,sourceFrames,captureContext:()=>({ambient:globalThis.__oracleAmbient?.()??null,announced:globalThis.__nativeSwitches?.length??0})};
+  // Exact helper remains unmodified. Delegate queueMicrotask patch only to
+  // the independently validated source-site-gated helper, preserving native FIFO.
+  const timerPatch=(obj,key,value)=>{if(allowMicrotaskSite&&obj===globalThis&&key==='queueMicrotask')return;return patch(obj,key,value)};
+  hostTimer=installHostTimer({...shared,patch:timerPatch,allowIntervals,maxIntervalOccurrences});
+  if(allowMicrotaskSite)hostMicrotask=installHostMicrotask({...shared,patch,allowSite:site=>site===allowMicrotaskSite});
  }else{
   wrapTimer("setTimeout","clearTimeout");wrapTimer("setInterval","clearInterval");wrapTimer("requestAnimationFrame","cancelAnimationFrame");wrapTimer("queueMicrotask",null);
  }
  function restore(){if(active){active=false;for(const f of swaps.reverse())f();}}
- async function finish(){
-  if(fault){restore();throw Error(fault);}
-  if(hostTimer){try{hostTransport=hostTimer.finish()}catch(e){restore();throw e}}
-  if(expected&&pos!==expected.entries.length){restore();throw Error("unconsumed tape entries "+pos+"/"+expected.entries.length);}
-  restore();
+ let sealed=null;
+ async function receipt(boundary){
   const rawStackDigest=await sha256(json(rawStackObservations));
-  return {identity,entries,rawStackDigest,rawStackBytes,rawStackCount:rawStackObservations.length,hostTransport,digest:await sha256(json({identity,entries})),bytes,scope:"full app observed boundary; strict replay gate independent",fullMatchAccepted:false};
+  return {identity,entries,rawStackDigest,rawStackBytes,rawStackCount:rawStackObservations.length,hostTransport,microtaskTransport,boundary,digest:await sha256(json({identity,entries})),bytes,scope:"full app observed boundary; strict replay gate independent",fullMatchAccepted:false};
  }
- return {mark,finish,restore,firstFault:()=>fault,diagnostic:()=>({count:pos,bytes,rawStackCount:rawStackObservations.length,rawStackBytes,controlledTimers,hostPending:hostTimer?.snapshot?.().map(p=>({token:p.token,handle:p.handle,delay:p.delay,source:p.source?.site??null,callbackName:p.callbackName}))??null,hostTransport,fault:!!fault,ordinal:fault?faultDetail?.ordinal:null,faultDetail,nonFiniteDelays:entries.filter(e=>e.kind==='schedule'&&e.value?.delay&&e.value.delay.numberKind!=='finite'||e.kind==='host-timer-schedule'&&['NaN','Infinity','-Infinity','-0'].includes(e.value?.delay?.value)).slice(0,30).map(e=>({ordinal:e.ordinal,source:typeof e.value.source==='string'?e.value.source:e.value.source?.site,numberKind:e.value.delay.numberKind??e.value.delay.value,kind:e.value.delay.kind??e.value.delay.type})),unknownStackEntryCount:entries.filter(e=>e.value?.unknownFrames?.length||e.value?.source?.frames?.some(f=>f.startsWith('opaque:unknown:'))).length,lastEntries:entries.slice(-8).map(e=>({ordinal:e.ordinal,kind:e.kind,source:e.value?.source??null}))})};
+ function pendingAtBoundary(){
+  const scheduleRows=entries.filter(e=>e.kind==='host-timer-schedule');
+  const schedules=new Map(scheduleRows.map(e=>[e.value.token,e.value]));
+  if(schedules.size!==scheduleRows.length)fail('duplicate host schedule token at terminal boundary');
+  const timers=(hostTimer?.snapshot()??[]).map(p=>{
+   const s=schedules.get(p.token);
+   const fires=entries.filter(e=>e.kind==='host-timer-fire'&&e.value.token===p.token&&e.value.handle===p.handle&&e.value.api===p.api);
+   if(fires.length!==p.occurrence||fires.some((e,i)=>e.value.occurrence!==i+1))fail('pending occurrence chain mismatch token '+p.token);
+   if(!s||s.api!==p.api||s.handle!==p.handle||s.callback.name!==p.callbackName||!equal(s.delay,p.delay)||!equal(s.args,p.args)||!equal(s.source,p.source))fail('pending source schedule identity mismatch token '+p.token);
+   // The helper's actual pending pointer is associated with the original
+   // exact schedule record. No callback is synthesized or executed here.
+   return {...p,callback:s.callback};
+  });
+  const microScheduleRows=entries.filter(e=>e.kind==='host-microtask-schedule');const microSchedules=new Map(microScheduleRows.map(e=>[e.value.token,e.value]));if(microSchedules.size!==microScheduleRows.length)fail('duplicate microtask schedule token');
+  const microtasks=(hostMicrotask?.snapshot()??[]).map(p=>{const s=microSchedules.get(p.token);if(!s||s.callback.name!==p.callbackName||!equal(s.source,p.source)||entries.some(e=>e.kind==='host-microtask-fire'&&e.value.token===p.token))fail('pending microtask source mismatch token '+p.token);return {...p,api:'queueMicrotask',callback:s.callback}});
+  return {timers,microtasks};
+ }
+ function sealNativeResult(result,perspective){
+  if(sealed||!active||fault||typeof result!=='boolean'||!hostTimer)fail('invalid or repeated native result boundary');
+  const pending=pendingAtBoundary();
+  const boundary={kind:'native-onover',localResult:result,perspective,pending,applicationCleanup:false,fullRuntimeAccepted:false};
+  mark('native-terminal-pending',boundary);
+  if(expected&&pos!==expected.entries.length)fail('unconsumed tape entries at native-onover '+pos+'/'+expected.entries.length);
+  // Bounded evidence ends synchronously at the real callback. The private
+  // pending set is recorded, not source-cleared. Later host transport close
+  // is infrastructure teardown only; no post-onover cleanup is claimed.
+  restore();
+  sealed=receipt(boundary);
+  return sealed;
+ }
+ async function finish(){
+  if(sealed)return sealed;
+  if(fault){restore();hostTimer?.stop?.();hostMicrotask?.stop?.();throw Error(fault);}
+  if(hostMicrotask){try{microtaskTransport=hostMicrotask.finish()}catch(e){restore();hostTimer?.stop?.();hostMicrotask.stop?.();throw e}}
+  if(hostTimer){try{hostTransport=hostTimer.finish()}catch(e){restore();hostTimer.stop?.();hostMicrotask?.stop?.();throw e}}
+  if(expected&&pos!==expected.entries.length){restore();hostTimer?.stop?.();hostMicrotask?.stop?.();throw Error("unconsumed tape entries "+pos+"/"+expected.entries.length);}
+  restore();
+  return receipt({kind:'empty-pending-finish',applicationCleanup:false,fullRuntimeAccepted:false});
+ }
+ return {mark,finish,sealNativeResult,restore,firstFault:()=>fault,diagnostic:()=>({count:pos,bytes,rawStackCount:rawStackObservations.length,rawStackBytes,controlledTimers,microtaskPending:hostMicrotask?.snapshot?.()??null,hostPending:hostTimer?.snapshot?.().map(p=>({token:p.token,handle:p.handle,delay:p.delay,source:p.source?.site??null,callbackName:p.callbackName}))??null,hostTransport,microtaskTransport,sealed:!!sealed,fault:!!fault,ordinal:fault?faultDetail?.ordinal:null,faultDetail,nonFiniteDelays:entries.filter(e=>e.kind==='schedule'&&e.value?.delay&&e.value.delay.numberKind!=='finite'||e.kind==='host-timer-schedule'&&['NaN','Infinity','-Infinity','-0'].includes(e.value?.delay?.value)).slice(0,30).map(e=>({ordinal:e.ordinal,source:typeof e.value.source==='string'?e.value.source:e.value.source?.site,numberKind:e.value.delay.numberKind??e.value.delay.value,kind:e.value.delay.kind??e.value.delay.type})),unknownStackEntryCount:entries.filter(e=>e.value?.unknownFrames?.length||e.value?.source?.frames?.some(f=>f.startsWith('opaque:unknown:'))).length,lastEntries:entries.slice(-8).map(e=>({ordinal:e.ordinal,kind:e.kind,source:e.value?.source??null}))})};
 }

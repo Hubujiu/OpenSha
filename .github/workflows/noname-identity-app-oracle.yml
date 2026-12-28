@@ -57,11 +57,12 @@ jobs:
           mkdir -p "$RUNNER_TEMP/noname-identity-driver"
           cd "$RUNNER_TEMP/noname-identity-driver"
           npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.51.1
-          cp "$GITHUB_WORKSPACE/tools/noname-identity-oracle/"{run,browser-replay-adapter,tape-contract.test,physical-checker,controlled-host-timer,controlled-glue.test}.mjs .
+          cp "$GITHUB_WORKSPACE/tools/noname-identity-oracle/"{run,browser-replay-adapter,tape-contract.test,physical-checker,controlled-host-timer,controlled-host-microtask,controlled-glue.test}.mjs .
           node --check run.mjs
           node --check browser-replay-adapter.mjs
           node tape-contract.test.mjs
           node --check controlled-host-timer.mjs
+          node --check controlled-host-microtask.mjs
           export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
           node controlled-glue.test.mjs
       - name: Build original pinned production source packages, no protected media
@@ -78,6 +79,20 @@ jobs:
           test -f apps/core/dist/index.html
           test -f apps/core/dist/noname.js
           ! grep -q '/@vite/client' apps/core/dist/index.html
+          test "$(git hash-object apps/core/noname/ui/create/index.js)" = a3cf0648a0d8760e0874b1398051eba0222c0d51
+          node --input-type=module <<'NODE' >> "$GITHUB_ENV"
+          import {readFileSync} from 'node:fs';
+          import {createHash} from 'node:crypto';
+          import assert from 'node:assert/strict';
+          const bytes=readFileSync('apps/core/dist/noname/ui/create/index.js');
+          const lines=bytes.toString('utf8').split('\n');
+          const sites=lines.flatMap((line,index)=>{const column=line.indexOf('queueMicrotask(');return column<0?[]:[{line:index+1,column:column+1}]});
+          assert.equal(sites.length,1,'generated microtask source site must be unique');
+          const site=sites[0],body=lines.slice(site.line-4,site.line+24).join('\n');
+          assert.ok(body.includes('#skillCacheReady')&&body.includes('#skillCaching')&&body.includes('lib.skill')&&body.includes('#skillMaps')&&body.includes('#skillCacheReady = true'),'generated original cache guard/body mismatch');
+          console.log('NONAME_MICROTASK_SITE=/noname/ui/create/index.js:'+site.line+':'+site.column);
+          console.log('NONAME_MICROTASK_GENERATED_SHA256='+createHash('sha256').update(bytes).digest('hex'));
+          NODE
           printf 'PRODUCTION_ARENA_TIMER_SOURCE\n'
           nl -ba apps/core/dist/noname/ui/create/index.js | sed -n '2072,2084p'
           printf 'PRODUCTION_DIST_FILES %s\n' "$(find apps/core/dist -type f | wc -l)"
@@ -94,6 +109,8 @@ jobs:
           curl -fsS http://127.0.0.1:8081/index.html > "$RUNNER_TEMP/noname-production-index.html" || { tail -80 "$RUNNER_TEMP/noname-identity-vite.log"; exit 1; }
           ! grep -q '/@vite/client' "$RUNNER_TEMP/noname-production-index.html"
           export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          test -n "$NONAME_MICROTASK_SITE" && test -n "$NONAME_MICROTASK_GENERATED_SHA256"
+          printf 'PINNED_MICROTASK_SITE %s %s\n' "$NONAME_MICROTASK_SITE" "$NONAME_MICROTASK_GENERATED_SHA256"
           set +e
           timeout 510s node "$RUNNER_TEMP/noname-identity-driver/run.mjs"
           rc=$?

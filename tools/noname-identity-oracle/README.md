@@ -182,3 +182,33 @@ and App execution were skipped. Follow-up only exposes the fixture's
 own installed function explicitly to its subsequent `page.evaluate`
 call and checks the injection before proceeding. The App runner and
 validated helper are unchanged; the failure is not reclassified.
+
+## Unexecuted combined scheduler draft after eighth run
+
+The eighth actual run 52216837863 (de796262, job 161473307626) passed
+seven Node checks, three real Chrome glue checks, and original source
+production build (980 files). Original App boot reached the identity
+arena, 75 RNG calls and 79 tape entries, then deliberately held on the
+first unsupported `setInterval` at compiled Create.arena 2543:28.
+No additional game/replay passed. The source-only inventory is separately
+fixed at 92e6402 with actual 8-assertion scoped CI and 665 exact inputs.
+
+This non-running draft prepares the independently real-tested interval
+helper #195 exact5e57fa4d/blobc44d97024acb5ad3e9b4c8a124092b5a2ea43342
+and source-site-gated microtask helper #194-context exact dd584d47/blob
+648d369dd70f9a0ec4a36e658c8a8030c6695cf0. The generated cache microtask
+callsite is explicitly bound to the pinned original source and actual
+generated JS hash; no other microtask site is admitted. Controlled timer
+source callback, primitive arguments, source site, handle and repeated
+occurrence remain exact. Unknown RAF/native resolver and other scheduler
+APIs are still held until independent original-source evidence.
+
+A bounded native result receipt captures actual onover local perspective,
+source history and private state in the same native callback; the pending
+actual timer/microtask descriptors are joined to their exact original
+schedule records and checked occurrence-by-occurrence before sealing. No
+source clear is fabricated; application cleanup and full runtime remain
+HOLD. The empty-pending strict finish is unchanged for standalone tests.
+This draft adds combined real-Chrome glue/cancellation/microtask and
+bounded-pending tamper tests, but those changes have not yet been run.
+Await the other validated scheduler modules and one final scoped test.
