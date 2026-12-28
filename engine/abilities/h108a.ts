@@ -27,7 +27,12 @@ export type State={
   round?:number;lot?:{face:Lot;turn:number;seq:number;target?:number;done:boolean};
 };
 type Board=Game & {h108a?:State};
+export function sunTable(g:Game){
+  return !!g.scenario.identity || (g.scenario.contest==="pairs" && g.scenario.ranked?.versionKey===sp);
+}
 function profile(g:Board,owner:number,key:string){
+  if(key===sp && g.scenario.ranked)return sunTable(g) && !g.draft && g.result===null &&
+    g.players[owner]?.seat===owner && g.players[owner].general===g.scenario.ranked && exactSeat(g,owner,key);
   if(!Number.isSafeInteger(owner) || g.players[owner]?.seat!==owner || g.scenario.contest ||
     (!g.scenario.training && !g.scenario.identity) || g.draft || g.result)return false;
   const row=profilesA.find(r=>r.versionKey===key);
@@ -133,12 +138,12 @@ function rewardLoss(g:Game,s:State){
 // Reserve the host receipt before crossing a prompt/revision boundary.
 export function aidWindow(g:Game){
   const s=g.h108a;
-  if(g.scenario.identity && s?.versionKey===sp && !s.offer && liangzhu(g,s.owner,g.sequence,"pass"))
+  if(sunTable(g) && s?.versionKey===sp && !s.offer && liangzhu(g,s.owner,g.sequence,"pass"))
     g.h108a={...g.h108a!,offer:"aid"};
 }
 export function sunWindow(g:Game){
   const s=g.h108a;
-  if(!g.scenario.identity || s?.versionKey!==sp || g.prompt)return;
+  if(!sunTable(g) || s?.versionKey!==sp || g.prompt)return;
   if(!s.offer && s.awake){
     let losses=s.losses??0;
     const from=s.lossRevision===g.revision?s.lossIndex+1:0;

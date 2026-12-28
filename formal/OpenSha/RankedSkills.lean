@@ -1207,12 +1207,60 @@ def chenRankCheck (s : Frame) (e : Entry) :=
     decide (s.book = Ruleset.standard.rules ∧ t.book = Ruleset.standard.rules) &&
     Chen.ledgerMatches s t e.action && chenStatus s e && chenFaen s e
 
+-- SP Sun's two optional answers have different draw counts and recipients.
+-- The current owner after an automatic turn advance may differ from the
+-- awakening seat. Check the ordered turn and preparation tickets instead.
+def spSun := "msgs-3004-classic"
+
+def sunPrepared (s t : Frame) (a : Nat) : Bool :=
+  (s.owner == a && s.phase == 0 && t.ticks.contains ⟨2,0⟩) ||
+  (t.ticks.zip (t.ticks.drop 1)).any fun (x,y) => x == ⟨0,a⟩ && y == ⟨2,0⟩
+
+def sunCheck (s : Frame) (e : Entry) (ledger : Contest.Replay.Snapshot) : Bool :=
+  let t := e.next
+  let c := e.action
+  let a := t.generals.idxOf spSun
+  let aid := s.pilot.tag == "spSunAid"
+  let loss := s.pilot.tag == "spSunLoss"
+  let offer := t.pilot.tag == "spSunAid"
+  let gear := t.pilot.tag == "spSunLoss"
+  if !t.generals.contains spSun || t.prompt == 1 then !offer && !gear &&
+    t.people.all (fun q => !q.returned && !q.aiding && q.patients.isEmpty)
+  else match s.people[a]?, t.people[a]? with
+  | some p, some q =>
+    let awake := !p.returned && q.returned
+    let add := aid && c.choice == 0 && !p.patients.contains s.owner && zhongDraw t s.owner > 0
+    let n := if aid then (if c.choice == 0 then 2 else if c.choice == 1 then 1 else 0)
+             else if loss && c.choice == 0 then 2 else 0
+    let target := if aid && c.choice == 0 then s.owner else a
+    let dropped := t.transfers.any (fun m => m.src == 4+4*a && m.dst != m.src)
+    let healed := t.phase == 3 && (t.people[t.owner]?).any (fun v => v.changes.any (·.kind == 2))
+    (t.people.zip ledger.seats).all (fun (v,w) => v.changes == w.changes) &&
+    t.people.zipIdx.all (fun (v,i) => i == a || !v.aiding && !v.returned && v.patients.isEmpty) &&
+    q.patients == (if add then p.patients ++ [s.owner] else p.patients) &&
+    q.aiding == offer && (s.prompt != 1 || !q.returned) && (!p.returned || q.returned) &&
+    (offer == (healed && !q.returned && q.life == 0 && t.result == 0)) &&
+    (gear == (p.returned && dropped && q.life == 0 && t.result == 0)) &&
+    (!(offer || gear) || (t.prompt == 2 && t.actor == a && t.count == (if offer then 3 else 2))) &&
+    (if aid || loss then s.actor == a && c.kind == 0 && c.choice < s.count &&
+      ((aid && p.aiding && !p.returned) || (loss && p.returned)) &&
+      zhongDraw t target == min n (s.draw.length + s.discard.length) &&
+      t.transfers.all (fun m => m.src != 0 || m.dst == 3+4*target) &&
+      Kernel.deckOrder s t
+    else true) &&
+    (if s.prompt == 1 then true else
+      Kernel.balanced false s.people.length p q &&
+      (awake == (p.life == 0 && !p.returned && sunPrepared s t a &&
+        p.patients.any fun j => (s.people[j]?).any fun v => v.life == 0 && v.hp < (v.cap : Int))) &&
+      (!awake || Contest.Replay.growthPair q.changes))
+  | _, _ => false
+
 def aligned (s : Frame) : List Entry → List Contest.Replay.Step → Bool
   | [], [] => true
   | e :: es, t :: ts =>
     e.action.actor == t.actor && e.action.stamp == t.stamp &&
     (if s.prompt == 1 then t.pick == some e.action.choice else t.pick.isNone) &&
-    Kernel.authorizes s e.action && e.next.transfers == t.moves && slashDisposition s e && guojiaCheck s e && dianCheck s e && xunCheck s e && fengDepositCheck s e && miOpeningCheck s e && wuCheck s e && maoCheck s e && dengCheck s e && brothersCheck s e && zhongCheck s e && duCheck s e && xiCheck s e && jingceCheck s e && sunLiuCheck s e && caoxiuCheck s e && chenRankCheck s e &&
+    Kernel.authorizes s e.action && e.next.transfers == t.moves && slashDisposition s e && guojiaCheck s e && dianCheck s e && xunCheck s e && fengDepositCheck s e && miOpeningCheck s e && wuCheck s e && maoCheck s e && dengCheck s e && brothersCheck s e && zhongCheck s e && duCheck s e && xiCheck s e && jingceCheck s e && sunLiuCheck s e && caoxiuCheck s e && chenRankCheck s e && sunCheck s e t.next &&
     t.moves.all (fun m => !(m.src == 1 && Routing.kind m.dst == 3) ||
       -- PilotReplay.selection separately binds every dodge to the preceding
       -- physical response ticket, ballot index and eligible recipient.

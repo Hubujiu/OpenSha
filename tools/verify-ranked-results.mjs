@@ -135,8 +135,13 @@ function audit(dir){
   const frozen=JSON.parse(readFileSync(new URL("./ranked-result-reference.json",import.meta.url)));
   assert.equal(frozen.baseline,"32d615d7bb82d817c2f31730aa21e373a5e1cbb7");
   assert.equal(frozen.rows.length,28);
-  assert.deepEqual(frozen.rows.map(({versionKey,revision})=>({versionKey,revision})),rankedEntries);
-  for(const expected of frozen.rows){
+  // Keep all 28 reference rows immutable. This new row was captured from
+  // separate real games in the SP Sun branch, never from the #147 baseline.
+  const sun=JSON.parse(readFileSync(new URL("./ranked-sp-sun-reference.json",import.meta.url)));
+  assert.deepEqual([sun.versionKey,sun.revision],["msgs-3004-classic",41422]);
+  const targets=[...frozen.rows,sun];
+  assert.deepEqual(targets.map(({versionKey,revision})=>({versionKey,revision})),rankedEntries);
+  for(const expected of targets){
     const {versionKey,revision}=expected;
     const scenario=rankedPairs(versionKey),hero=scenario.ranked;
     const {seed:primary,extraSeeds,branches}=rankedPlan(scenario);
@@ -209,8 +214,11 @@ function audit(dir){
     rows.push({versionKey,revision,lines,name:hero.name,faction:hero.faction,eligibility:d.eligibility,
       publicSha256:expected.publicSha256,draw:{subtitle:draw,status:"unreachable"},runs,prefixes});
   }
-  assert.equal(count,65);
-  assert.equal(rows.flatMap(r=>r.prefixes).length,48);
+  const legacy=rows.slice(0,28);
+  assert.equal(legacy.flatMap(r=>r.runs).length,65);
+  assert.equal(legacy.flatMap(r=>r.prefixes).length,48);
+  assert.equal(count,68);
+  assert.equal(rows.flatMap(r=>r.prefixes).length,51);
   for(const kind of ["ranked","ranked-prefix"])
     execFileSync(runner,[kind,resolve(dir,kind)],{stdio:"inherit"});
   assert.equal(bad.finish(),count*3);

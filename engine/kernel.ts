@@ -148,7 +148,8 @@ function privateFrame(g:Game,ranked:boolean){
         cards:sunLiuTag==="sunLiuPay"&&q?.kind==="pick"?q.options.map(o=>o.card!):[],
         pending:g.stack.some(e=>e.kind==="sunLiu"&&e.stage==="budget")
       }}:{}),
-      tag:chenPay?"chenPay":chenTarget?"chenTarget":chenRetrial?"chenRetrial":chenFaen?"chenFaen":caoXiuTag?caoXiuTag:sunLiuTag?sunLiuTag:ranked && g.scenario.ranked?.versionKey==="msgs-2846-classic" && first?.kind==="jingce"?"jingce2846":xiTag?xiTag:duTag?duTag:zhongTag?zhongTag:dengTag?dengTag:maoTag?maoTag:xunTag?xunTag:ranked && g.scenario.ranked?.versionKey==="msgs-1065-classic" && first?.kind==="h4" && first.stage==="assault"?"h4Assault":
+      tag:ranked && g.scenario.ranked?.versionKey==="msgs-3004-classic" && first?.kind==="sun" ?
+        (first.choice==="patient"?"spSunAid":"spSunLoss"):chenPay?"chenPay":chenTarget?"chenTarget":chenRetrial?"chenRetrial":chenFaen?"chenFaen":caoXiuTag?caoXiuTag:sunLiuTag?sunLiuTag:ranked && g.scenario.ranked?.versionKey==="msgs-2846-classic" && first?.kind==="jingce"?"jingce2846":xiTag?xiTag:duTag?duTag:zhongTag?zhongTag:dengTag?dengTag:maoTag?maoTag:xunTag?xunTag:ranked && g.scenario.ranked?.versionKey==="msgs-1065-classic" && first?.kind==="h4" && first.stage==="assault"?"h4Assault":
         ranked && g.scenario.ranked?.versionKey==="msgs-2048-classic" && first?.kind==="h4"?
         first.stage==="envy"?"h4Envy":first.stage==="giftMenu"&&first.given===-1?"h4Draw":first.stage==="gift"?"h4Gift"+first.given:"":
         first?.kind==="deng" && first.stage==="reveal"?"dengOffer":

@@ -4,7 +4,7 @@ import {offerJingce} from "./abilities/msgs-2846.ts";
 import {miDeal} from "./abilities/mi-gift.ts";
 import {fumanUse,fumanEnd} from "./abilities/ma-gift.ts";
 import {startYizan,awaken,recordYizan} from "./abilities/h108c.ts";
-import {bindA,fanxiang,sunWindow} from "./abilities/h108a.ts";
+import {bindA,fanxiang,sunWindow,sunTable} from "./abilities/h108a.ts";
 import {dengPhase} from "./abilities/deng.ts";
 import {startH207} from "./abilities/h207.ts";
 import {guoEnd,startGuo} from "./abilities/guo-pilot.ts";
@@ -70,7 +70,7 @@ function begin(g: Game, seat: Seat, extra = false) {
   if(g.players[g.turn.seat].finalBlow)delete g.players[g.turn.seat].finalBlow;
   startH207(g);
   if(g.turn.number===0 && (g.scenario.identity || g.scenario.contest==="pairs" && g.scenario.ranked?.versionKey==="msgs-2762-classic"))miDeal(g);
-  if(g.turn.number===0 && g.scenario.identity){
+  if(g.turn.number===0 && sunTable(g)){
     const sun=g.players.find(t=>t.general?.versionKey==="msgs-3004-classic");
     if(sun && !bindA(g,sun.seat,"msgs-3004-classic",g.scenario.id))throw Error("Sun binding");
   }
@@ -178,7 +178,7 @@ function enter(g: Game, phase: Phase, checked = false) {
   }
   emit(g, { type: "phase", actor, phase });
   if(phase==="prepare" && g.h108c?.owner===actor)awaken(g,actor);
-  if(phase==="prepare" && g.scenario.identity && g.h108a)fanxiang(g,g.sequence);
+  if(phase==="prepare" && sunTable(g) && g.h108a)fanxiang(g,g.sequence);
   if(phase==="prepare"||phase==="judge"||phase==="draw"){
     dispatch(g,{actor,point:phase==="prepare"?"准备阶段结束时":phase==="judge"?"判定阶段结束时":"摸牌阶段结束时"});
   }

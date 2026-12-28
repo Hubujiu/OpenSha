@@ -31,6 +31,8 @@ import {caiDecision} from "../tests/cai-pilot.ts";
 import {guoDecision} from "../tests/guo-pilot.ts";
 import {windowDecision} from "../tests/window-pilot.ts";
 import {caiFrame} from "./ranked-cai.mjs";
+import {sun,sunDecision} from "../tests/sun-pilot.ts";
+import {spSunSeeds,sunPrefixes,checkSun,rejectSun} from "./ranked-sp-sun.mjs";
 import {rankedDecision} from "../tests/ranked-pilot.ts";
 import {negativeReplays} from "./negative-replays.mjs";
 
@@ -43,6 +45,7 @@ const sha=bytes=>createHash("sha256").update(bytes).digest("hex");
 const stateHash=g=>sha(JSON.stringify(g));
 
 const s12Runs=new Map([
+  [sun,{seed:spSunSeeds[0],extraSeeds:spSunSeeds.slice(1),decide:sunDecision}],
   [chenKey,{seed:chenSeeds[0],extraSeeds:chenSeeds.slice(1),decide:decideChen}],
   [caoXiuKey,{seed:caoXiuSeeds[0],extraSeeds:caoXiuSeeds.slice(1),decide:decideCaoXiu}],
   [sunLiuKey,{seed:sunLiuSeeds[0],extraSeeds:sunLiuSeeds.slice(1),decide:decideSunLiu}],
@@ -319,6 +322,7 @@ function trace(scenario,seed,inputs,run,onStep){
     checkState(m.state);
     const t=m.state;
     onStep?.(previous,m,action);
+    if(versionKey===sun)checkSun(g,t,action);
     if(versionKey===dengKey)checkDeng(g,t,action);
     if(versionKey===brothersKey)checkBrothers(g,t,action);
     if(versionKey===zhongKey)checkZhong(g,t,action);
@@ -405,7 +409,7 @@ function trace(scenario,seed,inputs,run,onStep){
     }
     for(const e of t.events)if(e.seq>g.sequence && e.type==="skill" && e.origin){
       assert.equal(e.origin.versionKey,versionKey);
-      assert.equal(e.origin.sourceId,versionKey===zhongKey&&e.origin.skillId==="sk-273"?"sk-265":"printed");
+      assert.equal(e.origin.sourceId,versionKey===sun&&e.origin.skillId==="sk-3007"?"derived":versionKey===zhongKey&&e.origin.skillId==="sk-273"?"sk-265":"printed");
       if(versionKey===zhongKey&&e.origin.skillId==="sk-273"){
         assert.ok(t.players[e.actor].spent.includes(zhongKey+"/sk-265"));
         const view=perspective(t,e.actor),bare=view.players.map(p=>p.seat===e.actor?{...p,spent:[]}:p);
@@ -446,7 +450,7 @@ function trace(scenario,seed,inputs,run,onStep){
       assert.equal(run.silentQuery.skill,"sk-3522");
       covered.add(versionKey+"/"+run.silentQuery.skill);
     }
-    assert.deepEqual(covered,new Set([...scenario.ranked.skills,...(versionKey===zhongKey?[zhongKey+"/sk-273"]:[])]));
+    assert.deepEqual(covered,new Set([...scenario.ranked.skills,...(versionKey===sun?[sun+"/sk-3007"]:versionKey===zhongKey?[zhongKey+"/sk-273"]:[])]));
 
     console.log(versionKey,"seed",seed,"moves",m.state.revision,"winner",m.state.result);
   }
@@ -483,6 +487,7 @@ export function rankedPlan(scenario){
   const policy=s12Runs.get(versionKey);
   const seed=policy?.seed??(versionKey==="msgs-4743-classic"?1:5);
   const branches=[...branchRuns(scenario),
+    ...(versionKey===sun?sunPrefixes(scenario):[]),
     ...([liKey,miKey].includes(versionKey)?[s12Runs.get(versionKey).decline]:[]),
     ...(versionKey===wuVersion?s12Runs.get(wuVersion).prefixes:[]),
     ...(versionKey===maoKey?maoPrefixRuns(scenario):[]),
@@ -916,6 +921,7 @@ export function verifyRanked(runner,work){
   reject(index("msgs-13237-classic"),"fabricated order result",r=>r.moves.find(e=>e.next.rongBranch).next.rongBranch="skip");
   reject(index("msgs-3670-classic"),"muster reused",r=>r.moves[5].next.pilot.spent=false);
   reject(index("msgs-4743-classic"),"missing fleet use",r=>r.moves.find(e=>e.next.flags.some(f=>f.startsWith("msgs-4743"))).next.flags=[]);
+  rejectSun(reject,index(sun));
   console.log("Lean rejected",bad.finish(),"ranked counterexamples.");
   const dir=fileURLToPath(new URL("../docs/tasks/hero-bundles/ranked/",import.meta.url));
   const reports=resolve(work,"../ci/reports/ranked");
@@ -945,7 +951,7 @@ export function verifyRanked(runner,work){
     if(import.meta.main && process.argv.includes("--write-evidence")){
       mkdirSync(dir,{recursive:true});
       writeFileSync(resolve(dir,name),body);
-    }else if([liKey,miKey,wuVersion,maoKey,dengKey,brothersKey,zhongKey,duKey,xiKey,guohuaiKey,sunLiuKey,caoXiuKey,chenKey].includes(versionKey) && !existsSync(resolve(dir,name))){
+    }else if([sun,liKey,miKey,wuVersion,maoKey,dengKey,brothersKey,zhongKey,duKey,xiKey,guohuaiKey,sunLiuKey,caoXiuKey,chenKey].includes(versionKey) && !existsSync(resolve(dir,name))){
       // Candidate still needs its first independently inspected stable receipt.
       // Actual complete/prefix/negative Lean checks above are mandatory.
       console.log(versionKey,"new draft receipt generated under CI reports; no committed acceptance receipt yet");

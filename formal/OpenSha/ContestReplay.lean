@@ -2,6 +2,7 @@ import OpenSha.Contest
 import OpenSha.Routing
 import OpenSha.Roster
 import OpenSha.Health
+import OpenSha.Endowment
 import OpenSha.Physical
 
 /-!
@@ -97,10 +98,10 @@ def Ranked.versions : List (String × Nat) := [
   ("msgs-13237-classic",38562), ("msgs-3670-classic",38095),
   ("msgs-3807-classic",41430), ("msgs-12409-classic",35968), ("msgs-17464-classic",40681), ("msgs-3833-classic",41427),
   ("msgs-3998-classic",31044), ("msgs-2973-classic",27963), ("msgs-3525-classic",38004),
-  ("msgs-3521-classic",38176), ("msgs-2048-classic",34830), ("msgs-1065-classic",35226), ("msgs-2153-classic",34070), ("msgs-3990-classic",8111), ("msgs-2762-classic",26947), ("msgs-13406-classic",41760), ("msgs-2828-classic",38309), ("msgs-2797-classic",37907), ("msgs-2468-classic",24282), ("msgs-263-classic",33703), ("msgs-3776-classic",7577), ("msgs-3956-classic",22338), ("msgs-2846-classic",33756), ("msgs-1532-classic",41621), ("msgs-3170-classic",27145), ("msgs-3338-classic",33890)]
+  ("msgs-3521-classic",38176), ("msgs-2048-classic",34830), ("msgs-1065-classic",35226), ("msgs-2153-classic",34070), ("msgs-3990-classic",8111), ("msgs-2762-classic",26947), ("msgs-13406-classic",41760), ("msgs-2828-classic",38309), ("msgs-2797-classic",37907), ("msgs-2468-classic",24282), ("msgs-263-classic",33703), ("msgs-3776-classic",7577), ("msgs-3956-classic",22338), ("msgs-2846-classic",33756), ("msgs-1532-classic",41621), ("msgs-3170-classic",27145), ("msgs-3338-classic",33890), ("msgs-3004-classic",41422)]
 
 -- Fixed intersection from H3 ccbddd3. Never repool existing ranked saves.
-def Ranked.s12Keys := ["msgs-3807-classic","msgs-12409-classic","msgs-17464-classic","msgs-3998-classic","msgs-2048-classic"]
+def Ranked.s12Keys := ["msgs-3807-classic","msgs-12409-classic","msgs-17464-classic","msgs-3998-classic","msgs-2048-classic","msgs-3004-classic"]
 def Ranked.s12Standard := ["刘备","关羽","张飞","诸葛亮","赵云","司马懿","夏侯惇","张辽",
   "许褚","郭嘉","甄姬","孙权","甘宁","黄盖","周瑜","孙尚香","吕布","貂蝉"]
 def Ranked.poolNames (key : String) :=
@@ -387,12 +388,22 @@ def initialVitals (p : Plan) (s : Snapshot) (i : Nat) (f : Fighter) : Health.Vit
     else base + max 1 p.hostBonus
   ⟨cap,cap,0⟩
 
+-- The private ranked projection additionally checks the patient list and
+-- preparation tick. No other fighter or game can use a growth instruction.
+def growthPair (ds : List Health.Delta) :=
+  ((ds.dropWhile (·.kind != 5)).take 2) == [⟨5,1⟩,⟨2,1⟩]
+
+def returnGrant (p : Scope) (a b : Fighter) : Bool :=
+  p.key == "pairs" && p.ranked.any (·.versionKey == "msgs-3004-classic") &&
+  a.general == "msgs-3004-classic" && a.life == 0 && a.cap == 3 && b.cap == 4 &&
+  growthPair b.changes
+
 /-- A substitution may occur partway through one decision. The prefix
 belongs to the previous occupant up to and including its death. -/
-def healthy (p : Plan) (s t : Snapshot) (i : Nat) (a b : Fighter) : Bool :=
+def healthy (p : Scope) (s t : Snapshot) (i : Nat) (a b : Fighter) : Bool :=
   let fresh := initialVitals p t i b
   if s.draft && !t.draft then decide (Health.run fresh b.changes = some b.vitals)
-  else if a.general == b.general || s.draft then decide (Health.run a.vitals b.changes = some b.vitals)
+  else if a.general == b.general || s.draft then decide (Endowment.run a.vitals b.changes (returnGrant p a b) = some b.vitals)
   else
     let count := if a.life == 2 then 0 else b.changes.findIdx (·.kind == 4) + 1
     (Health.run a.vitals (b.changes.take count)).any (·.life == 2) &&
@@ -421,7 +432,7 @@ def settled (s t : Snapshot) :=
     (t.seats.flatMap Fighter.roster).all (s.seats.flatMap Fighter.roster).contains &&
     (s.seats.zip t.seats).all (fun (a,b) => substitute s t a b)
 
-def stable (p : Plan) (s t : Snapshot) :=
+def stable (p : Scope) (s t : Snapshot) :=
   (s.seats.map Fighter.team) == (t.seats.map Fighter.team) &&
     (s.first == t.first && s.leaders == t.leaders && motion p s t &&
     s.offers == t.offers && t.bonds ≤ s.bonds &&
@@ -495,23 +506,30 @@ theorem reserve_history {p : Scope} {s t : Snapshot} {es : List Step}
 theorem health_ledger {p : Scope} {s : Snapshot} {e : Step} {a b : Fighter} {i : Nat}
     (h : accepts p s e) (started : s.draft = false)
     (seat : ((a,b),i) ∈ (s.seats.zip e.next.seats).zipIdx) (same : a.general = b.general) :
-    Health.run a.vitals b.changes = some b.vitals := by
+    Endowment.run a.vitals b.changes (returnGrant p a b) = some b.vitals := by
   simp only [accepts,stable,Bool.and_eq_true] at h
   have hb := List.all_eq_true.mp h.1.1.2.2.1.2 _ seat
   simp [healthy,started,same] at hb
   exact hb.2
 
+theorem ordinary_health_ledger {p : Scope} {s : Snapshot} {e : Step} {a b : Fighter} {i : Nat}
+    (h : accepts p s e) (started : s.draft = false)
+    (seat : ((a,b),i) ∈ (s.seats.zip e.next.seats).zipIdx) (same : a.general = b.general)
+    (ordinary : returnGrant p a b = false) :
+    Health.run a.vitals b.changes = some b.vitals := by
+  simpa [ordinary,Endowment.ordinary] using health_ledger h started seat same
+
 theorem no_unlogged_change {p : Scope} {s : Snapshot} {e : Step} {a b : Fighter} {i : Nat}
     (h : accepts p s e) (started : s.draft = false)
     (seat : ((a,b),i) ∈ (s.seats.zip e.next.seats).zipIdx) (same : a.general = b.general)
     (empty : b.changes = []) : a.vitals = b.vitals := by
-  simpa [empty,Health.run] using health_ledger h started seat same
+  simpa [empty,Health.run] using ordinary_health_ledger h started seat same (by simp [returnGrant,growthPair,empty])
 
 theorem no_revival {p : Scope} {s : Snapshot} {e : Step} {a b : Fighter} {i : Nat}
     (h : accepts p s e) (started : s.draft = false)
     (seat : ((a,b),i) ∈ (s.seats.zip e.next.seats).zipIdx) (same : a.general = b.general)
     (dead : a.life = 2) : b.changes = [] ∧ b.vitals = a.vitals := by
-  exact Health.death_stable (by simp [Fighter.vitals,dead]) (health_ledger h started seat same)
+  exact Health.death_stable (by simp [Fighter.vitals,dead]) (ordinary_health_ledger h started seat same (by simp [returnGrant,dead]))
 
 theorem history {p : Scope} {s t : Snapshot} {es : List Step}
     (ok : ∃ b, valid p s b) (h : run p s es = some t) :

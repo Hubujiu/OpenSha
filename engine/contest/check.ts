@@ -1,7 +1,7 @@
 import { rule } from "../vm.ts";
 import type { Game, Action } from "../model.ts";
 import { lifeCode } from "../codes.ts";
-import { nextVitals } from "../health.ts";
+import { nextVitals, trialVitals } from "../health.ts";
 import { startingHp } from "./opening.ts";
 import { auction } from "./auction.ts";
 import { formation,reachable } from "./grid.ts";
@@ -110,7 +110,18 @@ function checkFighters(before:Game,next:Game){
       const cap=startingHp(next,q);
       v={hp:cap,cap,life:0};
     }
-    for(let i=start;i<ds.length;i++)v=nextVitals(v,ds[i]);
+    // A single accepted command may advance through preparation and
+    // judgement into another seat. Bind growth to the preparation event,
+    // not to the seat which happens to own the next prompt.
+    const growth=ds.findIndex(d=>d.kind===5);
+    const grant=growth>=0 && before.scenario.ranked?.versionKey==="msgs-3004-classic" &&
+      p.general===before.scenario.ranked && p.life==="alive" && p.maxHp===3 && q.maxHp===4 &&
+      before.h108a?.owner===s && !before.h108a.awake && next.h108a?.awake &&
+      before.h108a.patients.some(i=>before.players[i].life==="alive" && before.players[i].hp<before.players[i].maxHp) &&
+      next.events.some(e=>e.seq>before.sequence && e.type==="phase" && e.phase==="prepare" && e.actor===s) &&
+      next.events.some(e=>e.seq>before.sequence && e.type==="skill" && e.actor===s && e.origin?.skillId==="sk-3642") &&
+      ds[growth+1]?.kind===2 && ds[growth+1].amount===1;
+    for(let i=start;i<ds.length;i++)v=trialVitals(v,ds[i],!!grant && i===growth);
     insist(q.hp===v.hp && q.maxHp===v.cap && lifeCode[q.life]===v.life,"unexplained health change");
   }
   const reserves=(g:Game)=>g.contest!.benches.reduce((sum,row,i)=>sum+row.length+Number(!!g.contest!.entering[i]),0);

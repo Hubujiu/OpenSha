@@ -70,6 +70,7 @@ run_cmd do
 #print axioms OpenSha.Contest.Replay.paid_step
 #print axioms OpenSha.Contest.Replay.reserve_history
 #print axioms OpenSha.Contest.Replay.health_ledger
+#print axioms OpenSha.Contest.Replay.ordinary_health_ledger
 #print axioms OpenSha.Contest.Replay.no_unlogged_change
 #print axioms OpenSha.Contest.Replay.no_revival
 #print axioms OpenSha.Contest.Replay.history
