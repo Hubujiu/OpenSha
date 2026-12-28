@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: a72328c9d199a485ade75a5e63841b7cffe8d5f4
+          ref: 2d172ba3604245b8a45405a8adc8be957e1c68e4
           persist-credentials: false
           sparse-checkout: |
             engine
@@ -26,5 +26,5 @@ jobs:
         shell: bash
         run: |
           git rev-parse HEAD 'HEAD^{tree}'
-          test "$(git rev-parse HEAD)" = "a72328c9d199a485ade75a5e63841b7cffe8d5f4"
-          node --experimental-strip-types tools/probe-xc-native.mjs
+          test "$(git rev-parse HEAD)" = "2d172ba3604245b8a45405a8adc8be957e1c68e4"
+          node --experimental-strip-types tools/probe-xc-native.mjs --fixed
