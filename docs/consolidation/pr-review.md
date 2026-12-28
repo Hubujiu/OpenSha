@@ -1,6 +1,8 @@
-# OpenSha：开放 PR、CI 与非草稿成果审计
+# OpenSha：历史 PR 与 CI 审计
 
-本次只读快照的主干：`664943022a85cec87dc468b43997a206e8ea4045`。GitHub 逐页读取 199 个开放 PR 与全部 936 次 Actions 运行。下面的“覆盖”区分文件树实现与 Git 提交祖先；15 个非草稿 PR 的 head 均尚非该 main 的祖先，不能仅据“功能已有”直接认定历史已保全。
+本页保留 PR #227 前的历史审计，不作为当前待办；最新范围见[本地 MVP 状态](../mvp-status.md)。已取消路线的专项失败不再列为当前项目缺口。
+
+当时只读快照的主干：`664943022a85cec87dc468b43997a206e8ea4045`。GitHub 逐页读取 199 个开放 PR 与全部 936 次 Actions 运行。下面的“覆盖”区分文件树实现与 Git 提交祖先；15 个非草稿 PR 的 head 均尚非该 main 的祖先，不能仅据“功能已有”直接认定历史已保全。
 
 ## 数量与检查约束
 
@@ -14,7 +16,7 @@
 
 ## 15 个非草稿 PR 的具体覆盖
 
-文件级明细见同目录 `non-draft-pr-diff.json`；PR 正文、固定 SHA、工作流 URL 见 `pr-ci-audit.json`。
+固定 SHA 与工作流状态见同目录 [pull-requests.json](pull-requests.json)；具体采用范围以当前 MVP 为准。
 
 | PR | 原成果 | main 文件树对照与具体证据 | 本次建议 |
 | --- | --- | --- | --- |
@@ -40,7 +42,7 @@
 
 新增规则：原画/选稿/两层摘要必须绑定当前版本；蒙版必须二值灰度；RGBA逐像素互补并保留全透明像素下RGB；输出目录必须不存在；独立复核只能记录“待复核/需修改”，不能自动变成批准。现有测试新增误配版本、过期摘要、蒙版、位深、透明RGB、分层覆盖/漏失、旧目录兼容等检查。工具级合并无需选择新的美术风格。仍待人工决策的是哪些缺原图或待修稿可正式采用，以及是否采用后续 #58 的可选前景层，这些不应由工具合并自动决定。
 
-后续按根代理授权已将#23固定4afd893的7文件接回：5个原有文件的当前blob与分叉基线719c756逐字节一致，2个新增路径原不存在，因此无main后续演进被覆盖。7个结果blob全部等于原PR。node tools/ci.mjs art完整通过（59.2秒），30/30工具测试包含9个原始无layers图集回归、12个新增分层用例与9个透明边用例；素材核对和启动贴图重印--check通过。未修改现有图像、规范、名单，也未启用#58。详见atlas-layers-import-receipt.json。
+后续按根代理授权已将#23固定4afd893的7文件接回：5个原有文件的当前blob与分叉基线719c756逐字节一致，2个新增路径原不存在，因此无main后续演进被覆盖。7个结果blob全部等于原PR。node tools/ci.mjs art完整通过（59.2秒），30/30工具测试包含9个原始无layers图集回归、12个新增分层用例与9个透明边用例；素材核对和启动贴图重印--check通过。未修改现有图像、规范、名单，也未启用#58。详见 [validation.json](validation.json) 的 `atlasLayers`。
 
 ## 失败原因与是否已在后续修复
 
@@ -48,9 +50,6 @@
 | --- | --- | --- |
 | [#81](https://github.com/Hubujiu/OpenSha/pull/81) | [52139112072](https://github.com/Hubujiu/OpenSha/actions/runs/52139112072) 的4项失败；历史[诊断52139727964](https://github.com/Hubujiu/OpenSha/actions/runs/52139727964)从 headless.xml 读出：caoang-pilot:12、h110-cohort:11、zhou-classic-pilot:15 将36个版本断言为35；qingjian-migration:9 将最后一项仍断言为 msgs-13676-classic，实际追加 msgs-4647-classic | 原head f299dfd 没有新运行；后续340148b修成精确前缀/顺序与统一 roster contract，main包含修复并通过#225全量。应标“后续实现已修复并集成”，不是“当前旧head通过” |
 | [#80](https://github.com/Hubujiu/OpenSha/pull/80) | 原[52138547480](https://github.com/Hubujiu/OpenSha/actions/runs/52138547480)的一项失败由[诊断52139524031](https://github.com/Hubujiu/OpenSha/actions/runs/52139524031)读取：h4b-zhen.test.ts 的谋洛神实际 reveal/material/discard/decline组合案例为 interrupted。后续该分支只改诊断workflow，当前e61f5c2的52139727906仍1失败 | cdd78a3随后拆分有界测试，并将完整隐私整局检查纳入verify-h4b-zhen；main包含后续实现且#225通过。原PR固定失败记录保留，不视为未解决的当前main故障 |
-| [#204](https://github.com/Hubujiu/OpenSha/pull/204) | [52224728173](https://github.com/Hubujiu/OpenSha/actions/runs/52224728173)的NSH类型检查报 tools/noname-native/read-query.ts:2 TS2591 Cannot find name node:crypto | 最新下游#221仍是同一read-query.ts，Node专项通过不覆盖NSH全库检查；未修复。需要确定Node-only工具隔离方式并重新验证整合树 |
-| [#222](https://github.com/Hubujiu/OpenSha/pull/222) | [52230053337](https://github.com/Hubujiu/OpenSha/actions/runs/52230053337) Lean Match.lean:51的Frame构造40/41参数；[52230053395](https://github.com/Hubujiu/OpenSha/actions/runs/52230053395) tools/noname-source-damage/kernel.mjs:68 assert(end)失败 | 尚需补齐状态构造与实际测试终局证据，暂不启用 |
-| [#197](https://github.com/Hubujiu/OpenSha/pull/197) | [52219120751](https://github.com/Hubujiu/OpenSha/actions/runs/52219120751) Vite无法解析browser-replay-adapter.mjs的 ./controlled-host-microtask.mjs，浏览器只返回错误覆盖层 | 是交付/复制缺文件，尚不能据此认为调度语义失败或已经正确；修复后重跑 |
 
 ## 历史保全和删除的边界
 

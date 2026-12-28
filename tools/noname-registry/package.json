@@ -1,8 +1,0 @@
-{
-  "name": "opensha-noname-registry-import",
-  "private": true,
-  "version": "1.0.0",
-  "type": "module",
-  "license": "GPL-3.0-only",
-  "dependencies": {"acorn": "8.15.0"}
-}
