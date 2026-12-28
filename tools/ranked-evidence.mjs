@@ -10,6 +10,7 @@ const bundles="docs/tasks/hero-bundles/";
 const read=path=>JSON.parse(readFileSync(new URL(path,root),"utf8"));
 const resultLines=read(bundles+"ranked-result-lines.json");
 const history={
+  "msgs-1990-classic":[["2026 S12",2438,"正式将池 神话再临 曹仁"]],
   "msgs-3004-classic":[["2026 S12",2438,"正式将池 SP孙尚香"]],
   "msgs-3338-classic":[["2019 第19赛季",629,"换上陈群"],["2019 第22赛季",681,"移除陈群"]],
   "msgs-3170-classic":[["2018 第8赛季",441,"换上曹休"],["2018-09-28 公告",471,"移除曹休；公告标题与内文赛季编号不同"]],
@@ -171,8 +172,8 @@ export function evidence(hero,run){
   const referenceSha256=art.referenceSha256??art.reference_sha256??(["msgs-263-classic","msgs-3776-classic","msgs-3956-classic","msgs-1532-classic","msgs-3170-classic","msgs-3338-classic"].includes(versionKey)?art.sha256:null);
   const candidateSha256=art.localCandidateSHA256??art.layout_sha256??art.candidate_sha256??null;
   if(["msgs-3004-classic","msgs-2797-classic","msgs-2468-classic"].includes(versionKey))assert.ok(digest.test(art.handoffSha256)&&referenceSha256==null);
-  const missing=["msgs-3004-classic","msgs-3338-classic","msgs-3170-classic","msgs-1532-classic","msgs-2846-classic","msgs-3956-classic","msgs-3776-classic","msgs-263-classic","msgs-2468-classic","msgs-2797-classic","msgs-2828-classic","msgs-13406-classic","msgs-2762-classic","msgs-3990-classic","msgs-2153-classic","msgs-1065-classic","msgs-2048-classic","msgs-3521-classic","msgs-3525-classic","msgs-3998-classic","msgs-3833-classic","msgs-3807-classic","msgs-17464-classic"].includes(versionKey);
-  assert.ok((["msgs-3004-classic","msgs-2468-classic","msgs-2797-classic","msgs-2048-classic","msgs-1065-classic","msgs-2153-classic"].includes(versionKey)?referenceSha256==null:digest.test(referenceSha256))&&(missing?candidateSha256===null:digest.test(candidateSha256)));
+  const missing=["msgs-1990-classic","msgs-3004-classic","msgs-3338-classic","msgs-3170-classic","msgs-1532-classic","msgs-2846-classic","msgs-3956-classic","msgs-3776-classic","msgs-263-classic","msgs-2468-classic","msgs-2797-classic","msgs-2828-classic","msgs-13406-classic","msgs-2762-classic","msgs-3990-classic","msgs-2153-classic","msgs-1065-classic","msgs-2048-classic","msgs-3521-classic","msgs-3525-classic","msgs-3998-classic","msgs-3833-classic","msgs-3807-classic","msgs-17464-classic"].includes(versionKey);
+  assert.ok((["msgs-1990-classic","msgs-3004-classic","msgs-2468-classic","msgs-2797-classic","msgs-2048-classic","msgs-1065-classic","msgs-2153-classic"].includes(versionKey)?referenceSha256==null:digest.test(referenceSha256))&&(missing?candidateSha256===null:digest.test(candidateSha256)));
   return {
     versionKey,mode:scenario.id,status:"开发中",accepted:false,enabledByDefault:false,
     source,name,version:d.version,faction,sourceFaction:d.faction,gender,hp,maxHp:d.maxHp,

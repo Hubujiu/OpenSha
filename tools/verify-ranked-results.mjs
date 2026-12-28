@@ -139,7 +139,9 @@ function audit(dir){
   // separate real games in the SP Sun branch, never from the #147 baseline.
   const sun=JSON.parse(readFileSync(new URL("./ranked-sp-sun-reference.json",import.meta.url)));
   assert.deepEqual([sun.versionKey,sun.revision],["msgs-3004-classic",41422]);
-  const targets=[...frozen.rows,sun];
+  const ren=JSON.parse(readFileSync(new URL("./ranked-ren-reference.json",import.meta.url)));
+  assert.deepEqual([ren.versionKey,ren.revision],["msgs-1990-classic",34822]);
+  const targets=[...frozen.rows,sun,ren];
   assert.deepEqual(targets.map(({versionKey,revision})=>({versionKey,revision})),rankedEntries);
   for(const expected of targets){
     const {versionKey,revision}=expected;
@@ -150,7 +152,7 @@ function audit(dir){
     const d=rankedSource(hero);
     assert.equal(d.revision,revision);
     const receipt=existsSync(path)?JSON.parse(readFileSync(path)):null;
-    if(old || ["msgs-3004-classic","msgs-2048-classic","msgs-1065-classic","msgs-2153-classic"].includes(versionKey))
+    if(old || ["msgs-1990-classic","msgs-3004-classic","msgs-2048-classic","msgs-1065-classic","msgs-2153-classic"].includes(versionKey))
       assert.ok(receipt,versionKey+" missing stable receipt");
     if(old){
       assert.deepEqual(old.slice(1,3),[revision,primary]);
@@ -217,8 +219,10 @@ function audit(dir){
   const legacy=rows.slice(0,28);
   assert.equal(legacy.flatMap(r=>r.runs).length,65);
   assert.equal(legacy.flatMap(r=>r.prefixes).length,48);
-  assert.equal(count,68);
-  assert.equal(rows.flatMap(r=>r.prefixes).length,51);
+  assert.equal(rows.slice(0,29).flatMap(r=>r.runs).length,68);
+  assert.equal(count,70);
+  assert.equal(rows.slice(0,29).flatMap(r=>r.prefixes).length,51);
+  assert.equal(rows.flatMap(r=>r.prefixes).length,52);
   for(const kind of ["ranked","ranked-prefix"])
     execFileSync(runner,[kind,resolve(dir,kind)],{stdio:"inherit"});
   assert.equal(bad.finish(),count*3);

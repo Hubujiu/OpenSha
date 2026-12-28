@@ -1,3 +1,4 @@
+import {renKey,renSeeds,renDecision,renPrefixes,checkRen,rejectRen} from "./ranked-ren.mjs";
 // Private double projection: the team ledger and the shared skill validators
 // must accept the same sequence of real commands. Never ship these traces.
 import {createHash} from "node:crypto";
@@ -45,6 +46,7 @@ const sha=bytes=>createHash("sha256").update(bytes).digest("hex");
 const stateHash=g=>sha(JSON.stringify(g));
 
 const s12Runs=new Map([
+  [renKey,{seed:renSeeds[0],extraSeeds:renSeeds.slice(1),decide:renDecision}],
   [sun,{seed:spSunSeeds[0],extraSeeds:spSunSeeds.slice(1),decide:sunDecision}],
   [chenKey,{seed:chenSeeds[0],extraSeeds:chenSeeds.slice(1),decide:decideChen}],
   [caoXiuKey,{seed:caoXiuSeeds[0],extraSeeds:caoXiuSeeds.slice(1),decide:decideCaoXiu}],
@@ -322,6 +324,7 @@ function trace(scenario,seed,inputs,run,onStep){
     checkState(m.state);
     const t=m.state;
     onStep?.(previous,m,action);
+    if(versionKey===renKey)checkRen(g,t,action);
     if(versionKey===sun)checkSun(g,t,action);
     if(versionKey===dengKey)checkDeng(g,t,action);
     if(versionKey===brothersKey)checkBrothers(g,t,action);
@@ -487,6 +490,7 @@ export function rankedPlan(scenario){
   const policy=s12Runs.get(versionKey);
   const seed=policy?.seed??(versionKey==="msgs-4743-classic"?1:5);
   const branches=[...branchRuns(scenario),
+    ...(versionKey===renKey?renPrefixes(scenario):[]),
     ...(versionKey===sun?sunPrefixes(scenario):[]),
     ...([liKey,miKey].includes(versionKey)?[s12Runs.get(versionKey).decline]:[]),
     ...(versionKey===wuVersion?s12Runs.get(wuVersion).prefixes:[]),
@@ -921,6 +925,7 @@ export function verifyRanked(runner,work){
   reject(index("msgs-13237-classic"),"fabricated order result",r=>r.moves.find(e=>e.next.rongBranch).next.rongBranch="skip");
   reject(index("msgs-3670-classic"),"muster reused",r=>r.moves[5].next.pilot.spent=false);
   reject(index("msgs-4743-classic"),"missing fleet use",r=>r.moves.find(e=>e.next.flags.some(f=>f.startsWith("msgs-4743"))).next.flags=[]);
+  rejectRen(reject,index(renKey));
   rejectSun(reject,index(sun));
   console.log("Lean rejected",bad.finish(),"ranked counterexamples.");
   const dir=fileURLToPath(new URL("../docs/tasks/hero-bundles/ranked/",import.meta.url));

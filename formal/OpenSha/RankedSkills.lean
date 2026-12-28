@@ -1255,12 +1255,48 @@ def sunCheck (s : Frame) (e : Entry) (ledger : Contest.Replay.Snapshot) : Bool :
       (!awake || Contest.Replay.growthPair q.changes))
   | _, _ => false
 
+-- H4B 34822 / 20562. The accepted answer drains before the next seat draws.
+def renWindow (s : Frame) :=
+  s.prompt == 2 && s.phase == 5 && s.owner == s.actor && s.count == 2 &&
+    s.generals[s.owner]? == some "msgs-1990-classic" &&
+    s.people[s.owner]?.any (fun p => p.life == 0 && !p.status.faceDown)
+
+def renRun (rs : List Conversions.Receipt) (cards : List Nat) : Status.Flags → List Status.Change → Option Status.Flags
+  | p, [] => some p
+  | p, m::ms =>
+    if m.kind == 4 then renRun rs cards {p with faceDown := !p.faceDown} ms
+    else (Status.step rs cards p m).bind (fun q => renRun rs cards q ms)
+
+def renCheck (s : Frame) (e : Entry) : Bool :=
+  let t := e.next
+  let a := t.generals.idxOf "msgs-1990-classic"
+  let answer := s.pilot.tag == "jushou"
+  let accept := answer && e.action.choice == 0
+  let n := if accept then min 3 (s.draw.length+s.discard.length) else 0
+  if !t.generals.contains "msgs-1990-classic" || t.prompt == 1 then
+    !answer && t.pilot.tag != "jushou" && t.people.all (fun p => p.edits.all (·.kind != 4))
+  else
+    (s.prompt == 1 || Kernel.scheduled s t) &&
+    (t.pilot.tag == "jushou") == renWindow t &&
+    (!answer || (renWindow s && e.action.actor == a && e.action.kind == 0 && e.action.choice < 2 &&
+      Kernel.deckOrder s t && (t.turn > s.turn || t.result != 0) &&
+      (t.transfers.take n).all (fun m => m.src == 0 && m.dst == 3+4*a) &&
+      s.people[a]?.any (fun p => t.people[a]?.any (fun q =>
+        q.hand == p.hand ++ ((t.transfers.filter (·.src == 0)).take n).map (·.id))) &&
+      (t.transfers.filter (fun m => m.src == 0 && m.dst == 3+4*a)).length == n)) &&
+    (s.people.zip t.people).zipIdx.all (fun ((p,q),i) =>
+      let skip := i == a && p.status.faceDown && t.ticks.contains ⟨0,a⟩
+      (q.edits.filter (·.kind == 4)).map Status.Change.value == (if accept && i == a then [0] else []) &&
+      (q.edits.filter (·.kind == 2)).map Status.Change.value == (if skip then [0] else []) &&
+      (!skip || ((t.ticks.dropWhile (· != ⟨0,a⟩)).drop 1).take 6 == (List.range 6).map (fun j => ⟨2,j⟩)) &&
+      (renRun (Kernel.inUse s e.action) (Kernel.activeCards s t) p.status q.edits).map (Status.final q.life) == some q.status)
+
 def aligned (s : Frame) : List Entry → List Contest.Replay.Step → Bool
   | [], [] => true
   | e :: es, t :: ts =>
     e.action.actor == t.actor && e.action.stamp == t.stamp &&
     (if s.prompt == 1 then t.pick == some e.action.choice else t.pick.isNone) &&
-    Kernel.authorizes s e.action && e.next.transfers == t.moves && slashDisposition s e && guojiaCheck s e && dianCheck s e && xunCheck s e && fengDepositCheck s e && miOpeningCheck s e && wuCheck s e && maoCheck s e && dengCheck s e && brothersCheck s e && zhongCheck s e && duCheck s e && xiCheck s e && jingceCheck s e && sunLiuCheck s e && caoxiuCheck s e && chenRankCheck s e && sunCheck s e t.next &&
+    Kernel.authorizes s e.action && e.next.transfers == t.moves && slashDisposition s e && guojiaCheck s e && dianCheck s e && xunCheck s e && fengDepositCheck s e && miOpeningCheck s e && wuCheck s e && maoCheck s e && dengCheck s e && brothersCheck s e && zhongCheck s e && duCheck s e && xiCheck s e && jingceCheck s e && sunLiuCheck s e && caoxiuCheck s e && chenRankCheck s e && renCheck s e && sunCheck s e t.next &&
     t.moves.all (fun m => !(m.src == 1 && Routing.kind m.dst == 3) ||
       -- PilotReplay.selection separately binds every dodge to the preceding
       -- physical response ticket, ballot index and eligible recipient.
@@ -1269,6 +1305,11 @@ def aligned (s : Frame) : List Entry → List Contest.Replay.Step → Bool
        s.pilot.returns[e.action.choice]? == some m.id && m.dst == 3+4*s.owner)) &&
     same e.next t.next && aligned e.next es ts
   | _, _ => false
+
+theorem ren_checked {s : Frame} {e : Entry} {es : List Entry} {t : Contest.Replay.Step}
+    {ts : List Contest.Replay.Step} (h : aligned s (e :: es) (t :: ts)) : renCheck s e := by
+  simp only [aligned,Bool.and_eq_true] at h
+  exact h.1.1.1.1.2
 
 def verify (r : Record) (complete : Bool) :=
   let s := r.initial

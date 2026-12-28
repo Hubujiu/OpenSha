@@ -30,6 +30,7 @@ run_cmd do
 #print axioms OpenSha.Contest.Replay.ranked_frozen
 #print axioms OpenSha.Contest.Replay.legacy_roster
 #print axioms OpenSha.RankedSkills.contest_verified
+#print axioms OpenSha.RankedSkills.ren_checked
 #print axioms OpenSha.Ruleset.Replay.callback_exact
 #print axioms OpenSha.Ruleset.Replay.one_delivery
 #print axioms OpenSha.Ruleset.Subscription.recipients
