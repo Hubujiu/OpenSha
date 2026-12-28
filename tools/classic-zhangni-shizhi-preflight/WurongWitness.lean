@@ -46,9 +46,8 @@ structure Witness where
   gainActor : Nat
   gainTarget : Nat
   obtain : Nat
-def decode : List Nat → Option Witness
-  | [v0,v1,v2,v3,v4,v5,v6,v7,v8,v9,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44] => some ⟨v0,v1,v2,v3,v4,v5,v6,v7,v8,v9,v10,v11,v12,v13,v14,v15,v16,v17,v18,v19,v20,v21,v22,v23,v24,v25,v26,v27,v28,v29,v30,v31,v32,v33,v34,v35,v36,v37,v38,v39,v40,v41,v42,v43,v44⟩
-  | _ => none
+def decode (r : List Nat) : Option Witness :=
+  if r.length == 45 then some ⟨r[0]!,r[1]!,r[2]!,r[3]!,r[4]!,r[5]!,r[6]!,r[7]!,r[8]!,r[9]!,r[10]!,r[11]!,r[12]!,r[13]!,r[14]!,r[15]!,r[16]!,r[17]!,r[18]!,r[19]!,r[20]!,r[21]!,r[22]!,r[23]!,r[24]!,r[25]!,r[26]!,r[27]!,r[28]!,r[29]!,r[30]!,r[31]!,r[32]!,r[33]!,r[34]!,r[35]!,r[36]!,r[37]!,r[38]!,r[39]!,r[40]!,r[41]!,r[42]!,r[43]!,r[44]!⟩ else none
 def common (w : Witness) : Bool :=
   decide (w.owner < 5) && decide (w.target < 5) && w.owner != w.target &&
   decide (w.hp > 0) && w.first != w.second && w.ownedA == 1 && w.ownedB == 1 &&
