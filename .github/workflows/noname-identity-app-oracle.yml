@@ -1,0 +1,78 @@
+name: Noname full identity source-only attempt
+on:
+  push:
+    branches: ['dot/noname-identity-app-oracle']
+    paths:
+      - '.github/workflows/noname-identity-app-oracle.yml'
+      - 'tools/noname-identity-oracle/**'
+permissions:
+  contents: read
+jobs:
+  identity-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Materialize exact upstream source and style paths, no media
+        shell: bash
+        run: |
+          set -euo pipefail
+          native="$RUNNER_TEMP/noname-identity-source"
+          lock="$RUNNER_TEMP/noname-identity-code-lock.txt"
+          git init -q "$native"
+          git -C "$native" remote add origin https://github.com/libnoname/noname.git
+          git -C "$native" config remote.origin.promisor true
+          git -C "$native" config remote.origin.partialclonefilter blob:none
+          ref=8bacf20aa4be118c50b573678a53b12bf7e34280
+          git -C "$native" fetch --no-tags --depth=1 --filter=blob:none origin "$ref"
+          test "$(git -C "$native" rev-parse "$ref^{tree}")" = 295b698d6407be077fbb1d3b25c6d5237e4f1490
+          git -C "$native" ls-tree -r "$ref" | python3 -c 'import re,sys
+          for line in sys.stdin:
+              header,path=line.rstrip("\n").split("\t",1)
+              mode,kind,blob=header.split()
+              if kind!="blob": continue
+              root=path in {"package.json","pnpm-lock.yaml","pnpm-workspace.yaml","tsconfig.json","LICENSE"}
+              app=path in {"apps/core/index.html","apps/core/noname.js","apps/core/package.json","apps/core/pnpm-lock.yaml","apps/core/vite.config.ts","apps/core/tsconfig.json"}
+              code=bool(re.match(r"^apps/core/(noname|card|character|mode|game|layout|theme|scripts)/.*\.(js|ts|vue|css|html|json)$",path))
+              package=bool(re.match(r"^packages/(fs|jit)/(package\.json|pnpm-lock\.yaml|tsup\.config\.ts|src/.*\.(js|ts|json))$",path))
+              if root or app or code or package: print(blob,path)' > "$lock"
+          awk '{print "/"$2}' "$lock" | git -C "$native" sparse-checkout set --no-cone --stdin
+          git -C "$native" checkout --detach "$ref"
+          while read -r blob path; do test "$(git -C "$native" hash-object "$path")" = "$blob" || { echo "blob mismatch $path"; exit 1; }; done < "$lock"
+          test -z "$(find "$native/apps/core" -type f \( -iname '*.mp3' -o -iname '*.wav' -o -iname '*.ogg' -o -iname '*.m4a' -o -iname '*.png' -o -iname '*.jpg' -o -iname '*.webp' \) -print)"
+          printf 'SOURCE_ROOT=%s\nCORE_SOURCE_ROOT=%s/apps/core\nCORE_SOURCE_LOCK=%s\n' "$native" "$native" "$lock" >> "$GITHUB_ENV"
+          echo "PINNED_CODE_FILES $(wc -l < "$lock")"
+      - name: Install locked upstream dependency graph, no install scripts
+        shell: bash
+        run: |
+          cd "$SOURCE_ROOT"
+          timeout 240s npm exec --yes --package=pnpm@10.32.1 -- pnpm --filter noname... install --frozen-lockfile --ignore-scripts
+      - name: Install pinned isolated browser driver
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/noname-identity-driver"
+          cd "$RUNNER_TEMP/noname-identity-driver"
+          npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.51.1
+          cp "$GITHUB_WORKSPACE/tools/noname-identity-oracle/run.mjs" ./run.mjs
+      - name: Attempt actual identity boot, native UI selection and built-in AI to terminal
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$CORE_SOURCE_ROOT"
+          printf '<!doctype html><meta charset="utf-8"><body>config fixture</body>' > identity-oracle-config.html
+          npm exec --yes --package=pnpm@10.32.1 -- pnpm exec vite --host 127.0.0.1 --port 8081 > "$RUNNER_TEMP/noname-identity-vite.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 40); do curl -fsS http://127.0.0.1:8081/index.html >/dev/null && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8081/index.html >/dev/null || { tail -80 "$RUNNER_TEMP/noname-identity-vite.log"; exit 1; }
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          set +e
+          timeout 360s node "$RUNNER_TEMP/noname-identity-driver/run.mjs"
+          rc=$?
+          set -e
+          tail -100 "$RUNNER_TEMP/noname-identity-vite.log"
+          exit "$rc"
