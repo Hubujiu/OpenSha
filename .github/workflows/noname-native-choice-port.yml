@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 08fc4c9ed79fad3503d389a2cf3e53b34854161d
+          ref: 79e504c9c6b3debe586bc85f7ff497e5c6c820d7
           fetch-depth: 1
           persist-credentials: false
           sparse-checkout: tools/noname-native-choice
@@ -66,6 +66,15 @@ jobs:
           test "$(git hash-object --no-filters mode/identity.js)" = '15de4e8e4885e9fe0076bc39c6cfb34f84ad7799'
           cp ../../../tools/noname-native-choice/browser-choice-port-oracle.mjs oracle-probe.mjs
           cp ../../../tools/noname-native-choice/native-choice-port.mjs native-choice-port.mjs
+          python3 - <<'PY'
+          from pathlib import Path
+          needle = 'game.me.chooseButton(dialog, true).set("onfree", true).selectButton = '
+          matches = [line.strip() for line in Path("mode/identity.js").read_text().splitlines() if needle in line]
+          assert len(matches) == 1
+          expr = matches[0].split(needle)[1]
+          assert expr.endswith(";")
+          Path("native-identity-range.mjs").write_text('import {get,_status} from "./noname.js";\nexport const normalIdentityRange = ' + expr + '\n')
+          PY
           cat > oracle-probe.html <<'EOF'
           <!doctype html><meta charset="utf-8"><body>ORACLE_PENDING<script type="module" src="./oracle-probe.mjs"></script></body>
           EOF
