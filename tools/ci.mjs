@@ -37,7 +37,7 @@ function run(exe,args,log){
   return output;
 }
 
-for(const suite of suites){
+for(const suite of ["code","art","proof"].filter(key=>suites.includes(key))){
   const start=Date.now();
   if(suite==="code"){
     assert.match(run(nsh,["--version"],"compiler"),/nsh 0\.9\.0 \(24aaed6\)/);

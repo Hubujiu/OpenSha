@@ -106,7 +106,7 @@ for(const {seed,ordinary} of [{seed:1},{seed:2},{seed:6},{seed:1,ordinary:true}]
   assert.ok(m.state.result!==null);assert.deepEqual(restore(mode,encode(m)).state,m.state);
   totals.games++;totals.steps+=trace.moves.length;
   const row={seed,ordinary:!!ordinary,steps:trace.moves.length,entries,hostRejected:otherRejects,tags:tagCounts,raw:sha(JSON.stringify(trace)+"\n"),save:sha(encode(m))};
-  console.log("CHEN_REAL_GAME "+JSON.stringify(row));
+  console.log((ordinary?"CHEN_ORDINARY_GAME ":"CHEN_REAL_GAME ")+JSON.stringify(row));
   assert.ok(entries>0);certifyLean((ordinary?"ordinary-seed":"seed")+seed,trace);
   for(const n of negatives.filter(n=>n.trace===trace)){
     const modified=structuredClone(trace);modified.moves[n.index].next=n.bad;
