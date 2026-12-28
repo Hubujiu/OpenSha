@@ -1,0 +1,393 @@
+{
+  "schema": "opensha-roster-scope/1",
+  "scope": "i50-qian",
+  "baseline": {
+    "commit": "39ff1cff2ecb3cb184932a857896755369216a5d",
+    "tree": "62a48aa78086515f7cdb1673eac65270107227b9",
+    "rows": 50,
+    "rosterSha256": "0ba4ac922e977c5e2e4fa55ad02fad528be4c6f04f9b0da95db0b575ffb0999c",
+    "active": [
+      "msgs-2828-classic",
+      "msgs-2762-classic",
+      "msgs-3986-classic",
+      "msgs-2048-classic",
+      "msgs-1065-classic",
+      "msgs-2153-classic",
+      "msgs-3101-classic",
+      "msgs-3004-classic",
+      "msgs-2797-classic",
+      "msgs-2468-classic",
+      "msgs-13406-classic",
+      "msgs-12409-classic",
+      "msgs-17464-classic",
+      "msgs-2973-classic",
+      "msgs-3670-classic",
+      "msgs-3990-classic",
+      "msgs-3998-classic",
+      "msgs-3956-classic",
+      "msgs-4084-classic",
+      "msgs-3776-classic",
+      "msgs-263-classic",
+      "msgs-3521-classic",
+      "msgs-3525-classic",
+      "msgs-3602-classic",
+      "msgs-3833-classic",
+      "msgs-3807-classic",
+      "msgs-2200-classic",
+      "msgs-13237-classic",
+      "msgs-4367-classic",
+      "msgs-4743-classic",
+      "msgs-1541-classic",
+      "msgs-3345-classic",
+      "msgs-3439-classic",
+      "msgs-2938-classic",
+      "msgs-13676-classic",
+      "msgs-4647-classic",
+      "msgs-1990-classic",
+      "msgs-12405-classic",
+      "msgs-2475-classic",
+      "msgs-2611-classic",
+      "msgs-14396-classic",
+      "msgs-2846-classic",
+      "msgs-1642-classic",
+      "msgs-3300-classic",
+      "msgs-3170-classic",
+      "msgs-14393-classic",
+      "msgs-2731-classic",
+      "msgs-1532-classic",
+      "msgs-3338-classic",
+      "msgs-3664-classic"
+    ],
+    "profiles": [
+      {
+        "path": "engine/abilities/h4b-mou-cao-binding.ts",
+        "blob": "81dec23321ead24c7503fac09e47c1434efcd3bc",
+        "hero": "mouCao",
+        "skills": {
+          "collection": "mouCaoSkills"
+        }
+      },
+      {
+        "path": "engine/abilities/h4b-ren.ts",
+        "blob": "b84396b5c17ad67463e1c837876dd1171c13a244",
+        "hero": "renHero",
+        "skills": {
+          "symbols": [
+            "renSkill"
+          ]
+        }
+      },
+      {
+        "path": "engine/abilities/h4b-zhen-binding.ts",
+        "blob": "2b3d04f9547528ca61da1f0cd3d4dcc65ce5431d",
+        "hero": "zhenHero",
+        "skills": {
+          "symbols": [
+            "luoSkill",
+            "qingguoSkill"
+          ]
+        }
+      },
+      {
+        "path": "engine/abilities/h4b-chun-binding.ts",
+        "blob": "abba7b68f5dcdf5d5ada5705cd6a7cd1b39c9590",
+        "hero": "chunHero",
+        "skills": {
+          "symbols": [
+            "chunSkill"
+          ]
+        }
+      },
+      {
+        "path": "engine/abilities/h4b-hao-binding.ts",
+        "blob": "9ecdf87441b28c51473f4f7aff38c035d2c06285",
+        "hero": "haoHero",
+        "skills": {
+          "symbols": [
+            "haoSkill"
+          ]
+        }
+      },
+      {
+        "path": "engine/abilities/h4b-xia-binding.ts",
+        "blob": "f006ebe91df8ed79a7a1845b9970ccef545dc712",
+        "hero": "xiaHero",
+        "alias": "mouXiaHero",
+        "skills": {
+          "symbols": [
+            "shensu",
+            "zhengzi"
+          ]
+        }
+      },
+      {
+        "path": "engine/abilities/h4a-guo-binding.ts",
+        "blob": "449a478bf2c73df90420e9a9b81dd6f4e2d3c883",
+        "hero": "guoH4a",
+        "skills": {
+          "symbols": [
+            "jingceSkill"
+          ]
+        }
+      },
+      {
+        "path": "engine/abilities/h4a-cao-binding.ts",
+        "blob": "5ee1d1828ddaa4d657f24592f8cbb32ce6cfac7c",
+        "hero": "caoH4a",
+        "skills": {
+          "symbols": [
+            "sidiSkill"
+          ]
+        }
+      },
+      {
+        "path": "engine/abilities/h4a-man-binding.ts",
+        "blob": "79a6fddcd437ac0dcc66c6cf8efc42d343ed1a78",
+        "hero": "manH4a",
+        "skills": {
+          "symbols": [
+            "junxingSkill",
+            "yuceSkill"
+          ]
+        }
+      },
+      {
+        "path": "engine/abilities/h4b-cao-xiu-binding.ts",
+        "blob": "f85eef54958dbbc1dee8e71ed1e66240b1b6abbb",
+        "hero": "caoXiuHero",
+        "skills": {
+          "symbols": [
+            "qianjuSkill",
+            "qingxiSkill"
+          ]
+        }
+      },
+      {
+        "path": "engine/abilities/lou-binding.ts",
+        "blob": "280a5cf1eb5a6f4c79f36b05f99d0d525244902b",
+        "hero": "louHero",
+        "skills": {
+          "symbols": [
+            "sandSkill",
+            "jiyuSkill"
+          ]
+        }
+      },
+      {
+        "path": "engine/abilities/h4b-han-binding.ts",
+        "blob": "3ac74d5e37cbf19334977386cc2c2e9a874c453c",
+        "hero": "hanHero",
+        "skills": {
+          "symbols": [
+            "shenduanSkill",
+            "yonglueSkill"
+          ]
+        }
+      },
+      {
+        "path": "engine/abilities/h4c-sun-liu-binding.ts",
+        "blob": "0a85041c3af85dfaa32e8c7abd4eed3c84ae3d85",
+        "hero": "sunLiuHero",
+        "skills": {
+          "symbols": [
+            "guizaoSkill",
+            "jiyuSkill"
+          ]
+        },
+        "skillAliases": [
+          {
+            "symbol": "jiyuSkill",
+            "alias": "sunLiuJiyuSkill"
+          }
+        ]
+      },
+      {
+        "path": "engine/abilities/h4b-chen-binding.ts",
+        "blob": "4f1e1d034fe7ce5b7cd87b31ee5e12d1738ea550",
+        "hero": "chenHero",
+        "skills": {
+          "symbols": [
+            "dingpinSkill",
+            "faenSkill"
+          ]
+        }
+      },
+      {
+        "path": "engine/abilities/h2-yang-binding.ts",
+        "blob": "fed7cc5b2b95af56a3438e186b1e5bda0e0a178f",
+        "hero": "yangHero",
+        "skills": {
+          "symbols": [
+            "jiebingSkill",
+            "hannanSkill"
+          ]
+        }
+      }
+    ]
+  },
+  "candidate": {
+    "commit": "c35283f9af954ee51771c16d2d020adb45e77ba1",
+    "tree": "a97b04336a1d0ffb6371a9df553bcfffa5aad3b8"
+  },
+  "append": [
+    {
+      "row": {
+        "skills": [
+          "msgs-12848-classic/sk-12853",
+          "msgs-12848-classic/sk-12854"
+        ],
+        "name": "msgs-12848-classic",
+        "hp": 4,
+        "gender": "男",
+        "faction": "魏"
+      },
+      "displayName": "牵招",
+      "revision": 31846,
+      "profile": {
+        "path": "engine/abilities/h2-qian-binding.ts",
+        "blob": "6f1b07a7190bc8f7df5a599b462c64f647a1da68",
+        "hero": "qianHero",
+        "skills": {
+          "symbols": [
+            "shixiaSkill",
+            "zhenfuSkill"
+          ]
+        }
+      },
+      "source": {
+        "commit": "5ebc604ea18fa1eb3a807bbaedb9fda7ae7e0b38"
+      }
+    }
+  ],
+  "fixtureComment": {
+    "from": "// Fixed 35-row verified I3 prefix bf10c65, plus the two verified cumulative and one proposed producer versions. Intentionally independent of the runtime registry.",
+    "to": "// Fixed 35-row verified I3 prefix bf10c65, plus the two verified cumulative and one proposed producer versions. Intentionally independent of the runtime registry."
+  },
+  "registryImportPlacement": "file-start",
+  "qianEvidence": [
+    {
+      "path": "engine/abilities/h2-qian-binding.ts",
+      "blob": "6f1b07a7190bc8f7df5a599b462c64f647a1da68"
+    },
+    {
+      "path": "engine/abilities/h2-qian.ts",
+      "blob": "9e18da0994b239a6b85e5b781da7ee6321e3063d"
+    },
+    {
+      "path": "engine/abilities/pilot-contract.ts",
+      "blob": "ad7b08aada500da09908394e09580a356973e360"
+    },
+    {
+      "path": "engine/abilities/qian-shixia-check.ts",
+      "blob": "105fa6f189c2811d680c81c4aa677be4a96d02dd"
+    },
+    {
+      "path": "engine/cards.ts",
+      "blob": "1b4e0362369d617e5c9e580649e9b5608fc738d7"
+    },
+    {
+      "path": "engine/damage.ts",
+      "blob": "792fb21e11c49769cfdc204f8ca951c86f18746a"
+    },
+    {
+      "path": "engine/effects.ts",
+      "blob": "e7e0c3ee8606f0633e3bba4bcc5264e8d1f35b7c"
+    },
+    {
+      "path": "engine/game.ts",
+      "blob": "6a75b0a4bd7bff7c0d0d1fd196df3ed6d93b413c"
+    },
+    {
+      "path": "engine/generated.ts",
+      "blob": "14d8d14656a11b005f33fcba8de6fad7fab0159c"
+    },
+    {
+      "path": "engine/intent.ts",
+      "blob": "2e051ea7b3aee2c87ed299c0bbb3021c796b2e40"
+    },
+    {
+      "path": "engine/kernel.ts",
+      "blob": "11a0d6a4db1e3ff56c9f8541feb4effb07302610"
+    },
+    {
+      "path": "engine/model.ts",
+      "blob": "191e1bf9444474e2b8886955fe4b010049867215"
+    },
+    {
+      "path": "engine/rules.ts",
+      "blob": "d24d5eeeef9db2bab2042ed1f9ca3a77652634ad"
+    },
+    {
+      "path": "engine/skills.ts",
+      "blob": "1948ad3993516eaaf14a296329c639d9cafa6f92"
+    },
+    {
+      "path": "engine/status.ts",
+      "blob": "e17a9af617b67ded3012d6278ce472c23e0a2f2a"
+    },
+    {
+      "path": "engine/zones.ts",
+      "blob": "e00b3ceae0a6c1935b4ad4ef760d9a7e480b3d50"
+    },
+    {
+      "path": "formal/Main.lean",
+      "blob": "4adbd6e549eeaa7fae6d1c8445104559de8bff59"
+    },
+    {
+      "path": "formal/OpenSha/Intent.lean",
+      "blob": "c0fcf6d54f083170d2cb3bead832e2ca64be2c4c"
+    },
+    {
+      "path": "formal/OpenSha/Kernel.lean",
+      "blob": "1d0aa3a6933bb37c969888977ca53eeb9c62180e"
+    },
+    {
+      "path": "formal/OpenSha/QianShixia.lean",
+      "blob": "1b6276439779b5b2d4aee4ca7f62b80f9fb52698"
+    },
+    {
+      "path": "formal/OpenSha/Roster.lean",
+      "blob": "67cea1732c8fb6c29f20c8d8e89da7dd73811abb"
+    },
+    {
+      "path": "formal/OpenSha/State.lean",
+      "blob": "1aceaa621c402b629b1aecb2b95e3d96c2c39879"
+    },
+    {
+      "path": "formal/OpenSha/Status.lean",
+      "blob": "823341a2d1ad370ecc3b765bce1c1a6c756cc569"
+    },
+    {
+      "path": "standard/hero-pilot.ts",
+      "blob": "57c167871080b2068ab9f41259d118a4bfabecbb"
+    },
+    {
+      "path": "tests/h2-qian-loss-scope.test.ts",
+      "blob": "9973334d29e56640a216ea86b97e5d531aeddad8"
+    },
+    {
+      "path": "tests/pilot-roster-contract.ts",
+      "blob": "c3672f7b2d360fc6433683bc2fabd307851a8362"
+    },
+    {
+      "path": "tests/qingjian-migration.test.ts",
+      "blob": "7e9d1b2385c2cbd8fad984be6be972d741c5fc68"
+    },
+    {
+      "path": "tools/compare-preflight/legacy50-qian-wire.mjs",
+      "blob": "7f973088c8b94147ad1e94437635fac81053d079"
+    },
+    {
+      "path": "tools/compare-preflight/real-qian.mjs",
+      "blob": "836b2752a7c430c27ee243e938b1582825600749"
+    },
+    {
+      "path": "tools/verify-h2-qian.mjs",
+      "blob": "e466dba07aa59a9ab8f60a87128eb4dfb946a48b"
+    },
+    {
+      "path": "tools/verify.mjs",
+      "blob": "6087baf651d16994e4088881f63a7bfad8bb1c07"
+    }
+  ]
+}
