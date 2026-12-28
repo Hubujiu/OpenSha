@@ -52,4 +52,3 @@ def shanCosts (s t : Frame) (c : Command) : Bool :=
           if s.turn == t.turn then t.flags.contains "放权" && t.phase != 3
           else (s.people[s.actor]?.map (fun p => p.hand.isEmpty)) == some true
         else s.turn == t.turn && t.phase == 3 && !t.flags.contains "放权")))
-

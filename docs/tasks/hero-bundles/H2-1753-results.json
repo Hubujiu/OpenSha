@@ -1,0 +1,2115 @@
+{
+  "versionKey": "msgs-1753-classic",
+  "games": [
+    {
+      "seed": 6,
+      "size": 8,
+      "normal": 1,
+      "owner": 2,
+      "lord": true,
+      "steps": 253,
+      "result": "反贼",
+      "save": "4ca3f846b6ca6d17340ec34bd7386eb640fc5af864e6a29a76e7e9904f35c656",
+      "rejected": 601,
+      "checks": [
+        "cancel-放权 · 跳过出牌阶段",
+        "cancel-激将 · 选择杀的目标",
+        "decline",
+        "cancel-享乐 · 追加基本牌",
+        "no-basic",
+        "cancel-放权 · 指定额外回合",
+        "refused"
+      ],
+      "events": [
+        {
+          "at": 8,
+          "seq": 19,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1769",
+          "sourceId": "printed",
+          "branchId": "awaken"
+        },
+        {
+          "at": 12,
+          "seq": 28,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1770",
+          "sourceId": "sk-1769",
+          "branchId": "use"
+        },
+        {
+          "at": 18,
+          "seq": 42,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        },
+        {
+          "at": 38,
+          "seq": 76,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 52,
+          "seq": 114,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 59,
+          "seq": 122,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1770",
+          "sourceId": "sk-1769",
+          "branchId": "respond"
+        },
+        {
+          "at": 66,
+          "seq": 148,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "skip"
+        },
+        {
+          "at": 67,
+          "seq": 153,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "grant"
+        },
+        {
+          "at": 69,
+          "seq": 161,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 91,
+          "seq": 226,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        },
+        {
+          "at": 104,
+          "seq": 259,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 117,
+          "seq": 296,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        },
+        {
+          "at": 123,
+          "seq": 309,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 128,
+          "seq": 324,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        },
+        {
+          "at": 130,
+          "seq": 333,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "skip"
+        },
+        {
+          "at": 133,
+          "seq": 340,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "grant"
+        },
+        {
+          "at": 140,
+          "seq": 368,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1770",
+          "sourceId": "sk-1769",
+          "branchId": "respond"
+        },
+        {
+          "at": 153,
+          "seq": 401,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 157,
+          "seq": 412,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1770",
+          "sourceId": "sk-1769",
+          "branchId": "respond"
+        },
+        {
+          "at": 160,
+          "seq": 423,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 201,
+          "seq": 506,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        },
+        {
+          "at": 206,
+          "seq": 520,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 211,
+          "seq": 532,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "skip"
+        },
+        {
+          "at": 214,
+          "seq": 539,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "grant"
+        },
+        {
+          "at": 225,
+          "seq": 573,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        },
+        {
+          "at": 233,
+          "seq": 597,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        }
+      ],
+      "traceHash": "a60e4a302578b1f100b7a651fc7602561b2637330f31236e4e65fb39aeb904ef",
+      "bad": [
+        {
+          "branch": "awaken",
+          "at": 8
+        },
+        {
+          "branch": "use",
+          "at": 12
+        },
+        {
+          "branch": "pay",
+          "at": 18
+        },
+        {
+          "branch": "void",
+          "at": 38
+        },
+        {
+          "branch": "respond",
+          "at": 59
+        },
+        {
+          "branch": "skip",
+          "at": 66
+        },
+        {
+          "branch": "grant",
+          "at": 67
+        }
+      ]
+    },
+    {
+      "seed": 21,
+      "size": 8,
+      "normal": 1,
+      "owner": 2,
+      "lord": true,
+      "steps": 490,
+      "result": "反贼",
+      "save": "3f3af00e4abd0cf080a0fe226a74aef1ae5a9648d6f59564ffb5e00be898b88d",
+      "rejected": 1266,
+      "checks": [
+        "cancel-放权 · 跳过出牌阶段",
+        "pre-awake",
+        "cancel-享乐 · 追加基本牌",
+        "cancel-放权 · 指定额外回合",
+        "refused",
+        "no-basic",
+        "cancel-激将 · 选择杀的目标",
+        "decline",
+        "converted-assist"
+      ],
+      "events": [
+        {
+          "at": 19,
+          "seq": 40,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        },
+        {
+          "at": 60,
+          "seq": 139,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "skip"
+        },
+        {
+          "at": 61,
+          "seq": 144,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "grant"
+        },
+        {
+          "at": 70,
+          "seq": 154,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 103,
+          "seq": 238,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 119,
+          "seq": 283,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        },
+        {
+          "at": 148,
+          "seq": 334,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 161,
+          "seq": 349,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1769",
+          "sourceId": "printed",
+          "branchId": "awaken"
+        },
+        {
+          "at": 165,
+          "seq": 358,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1770",
+          "sourceId": "sk-1769",
+          "branchId": "use"
+        },
+        {
+          "at": 175,
+          "seq": 379,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        },
+        {
+          "at": 182,
+          "seq": 394,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 203,
+          "seq": 425,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "skip"
+        },
+        {
+          "at": 204,
+          "seq": 430,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "grant"
+        },
+        {
+          "at": 211,
+          "seq": 440,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        },
+        {
+          "at": 216,
+          "seq": 453,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 221,
+          "seq": 460,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1770",
+          "sourceId": "sk-1769",
+          "branchId": "respond"
+        },
+        {
+          "at": 224,
+          "seq": 471,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        },
+        {
+          "at": 238,
+          "seq": 495,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1770",
+          "sourceId": "sk-1769",
+          "branchId": "use"
+        },
+        {
+          "at": 241,
+          "seq": 515,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 255,
+          "seq": 539,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "skip"
+        },
+        {
+          "at": 257,
+          "seq": 545,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "grant"
+        },
+        {
+          "at": 263,
+          "seq": 554,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 265,
+          "seq": 564,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 287,
+          "seq": 604,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1770",
+          "sourceId": "sk-1769",
+          "branchId": "use"
+        },
+        {
+          "at": 300,
+          "seq": 640,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 305,
+          "seq": 651,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "skip"
+        },
+        {
+          "at": 307,
+          "seq": 657,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "grant"
+        },
+        {
+          "at": 315,
+          "seq": 675,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 335,
+          "seq": 712,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1770",
+          "sourceId": "sk-1769",
+          "branchId": "use"
+        },
+        {
+          "at": 352,
+          "seq": 740,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1770",
+          "sourceId": "sk-1769",
+          "branchId": "respond"
+        },
+        {
+          "at": 362,
+          "seq": 753,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1770",
+          "sourceId": "sk-1769",
+          "branchId": "respond"
+        },
+        {
+          "at": 366,
+          "seq": 764,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "skip"
+        },
+        {
+          "at": 368,
+          "seq": 770,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "grant"
+        },
+        {
+          "at": 379,
+          "seq": 792,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        },
+        {
+          "at": 382,
+          "seq": 803,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 387,
+          "seq": 814,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1770",
+          "sourceId": "sk-1769",
+          "branchId": "use"
+        },
+        {
+          "at": 395,
+          "seq": 828,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        },
+        {
+          "at": 398,
+          "seq": 839,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 403,
+          "seq": 851,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "skip"
+        },
+        {
+          "at": 404,
+          "seq": 856,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "grant"
+        },
+        {
+          "at": 405,
+          "seq": 864,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 407,
+          "seq": 874,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 410,
+          "seq": 885,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        },
+        {
+          "at": 416,
+          "seq": 899,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1770",
+          "sourceId": "sk-1769",
+          "branchId": "use"
+        },
+        {
+          "at": 424,
+          "seq": 916,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 429,
+          "seq": 938,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 432,
+          "seq": 947,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "skip"
+        },
+        {
+          "at": 435,
+          "seq": 954,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "grant"
+        },
+        {
+          "at": 436,
+          "seq": 962,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 439,
+          "seq": 973,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 450,
+          "seq": 996,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 455,
+          "seq": 1007,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "skip"
+        },
+        {
+          "at": 457,
+          "seq": 1013,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "grant"
+        },
+        {
+          "at": 467,
+          "seq": 1033,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 480,
+          "seq": 1056,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 482,
+          "seq": 1064,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "skip"
+        },
+        {
+          "at": 484,
+          "seq": 1070,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "grant"
+        },
+        {
+          "at": 486,
+          "seq": 1078,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 490,
+          "seq": 1091,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        }
+      ],
+      "traceHash": "31996ac2b1c54d44af948c966d7ead601e96daa90f9ceacb05ee4079500cf023",
+      "bad": [
+        {
+          "branch": "pay",
+          "at": 19
+        },
+        {
+          "branch": "skip",
+          "at": 60
+        },
+        {
+          "branch": "grant",
+          "at": 61
+        },
+        {
+          "branch": "void",
+          "at": 70
+        },
+        {
+          "branch": "awaken",
+          "at": 161
+        },
+        {
+          "branch": "use",
+          "at": 165
+        },
+        {
+          "branch": "respond",
+          "at": 221
+        }
+      ]
+    },
+    {
+      "seed": 8,
+      "size": 4,
+      "normal": 1,
+      "owner": 3,
+      "lord": true,
+      "steps": 118,
+      "result": "主忠",
+      "save": "18127d71a1e822456b3e53fdd8ce62876d69e32f2d14e466af834d4071288d0a",
+      "rejected": 333,
+      "checks": [
+        "cancel-放权 · 跳过出牌阶段",
+        "cancel-激将 · 选择杀的目标",
+        "decline",
+        "no-basic",
+        "cancel-放权 · 指定额外回合",
+        "cancel-享乐 · 追加基本牌",
+        "refused",
+        "converted-assist"
+      ],
+      "events": [
+        {
+          "at": 4,
+          "seq": 11,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1769",
+          "sourceId": "printed",
+          "branchId": "awaken"
+        },
+        {
+          "at": 8,
+          "seq": 20,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1770",
+          "sourceId": "sk-1769",
+          "branchId": "use"
+        },
+        {
+          "at": 30,
+          "seq": 50,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1770",
+          "sourceId": "sk-1769",
+          "branchId": "respond"
+        },
+        {
+          "at": 37,
+          "seq": 68,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 41,
+          "seq": 78,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "skip"
+        },
+        {
+          "at": 42,
+          "seq": 83,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "grant"
+        },
+        {
+          "at": 49,
+          "seq": 114,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 61,
+          "seq": 142,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        },
+        {
+          "at": 63,
+          "seq": 151,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "skip"
+        },
+        {
+          "at": 64,
+          "seq": 156,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "grant"
+        },
+        {
+          "at": 65,
+          "seq": 164,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 70,
+          "seq": 177,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 80,
+          "seq": 201,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        },
+        {
+          "at": 82,
+          "seq": 210,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "skip"
+        },
+        {
+          "at": 83,
+          "seq": 215,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "grant"
+        },
+        {
+          "at": 85,
+          "seq": 223,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 89,
+          "seq": 236,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        },
+        {
+          "at": 98,
+          "seq": 258,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 101,
+          "seq": 267,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "skip"
+        },
+        {
+          "at": 102,
+          "seq": 272,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "grant"
+        },
+        {
+          "at": 104,
+          "seq": 280,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 108,
+          "seq": 292,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        },
+        {
+          "at": 117,
+          "seq": 307,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1770",
+          "sourceId": "sk-1769",
+          "branchId": "use"
+        }
+      ],
+      "traceHash": "60a1b1d69b22a4ba133ff0b0c4dad8cd1606971b819ef01b6ea8631479adf797",
+      "bad": [
+        {
+          "branch": "awaken",
+          "at": 4
+        },
+        {
+          "branch": "use",
+          "at": 8
+        },
+        {
+          "branch": "respond",
+          "at": 30
+        },
+        {
+          "branch": "void",
+          "at": 37
+        },
+        {
+          "branch": "skip",
+          "at": 41
+        },
+        {
+          "branch": "grant",
+          "at": 42
+        },
+        {
+          "branch": "pay",
+          "at": 61
+        }
+      ]
+    },
+    {
+      "seed": 5,
+      "size": 5,
+      "normal": 1,
+      "owner": 2,
+      "lord": true,
+      "steps": 450,
+      "result": "反贼",
+      "save": "b52931e93d2452377c36459f60fb671b202b78d03ac2293787fc022b572d3186",
+      "rejected": 1184,
+      "checks": [
+        "cancel-放权 · 跳过出牌阶段",
+        "pre-awake",
+        "cancel-放权 · 指定额外回合",
+        "cancel-享乐 · 追加基本牌",
+        "refused",
+        "no-basic",
+        "cancel-激将 · 选择杀的目标",
+        "decline",
+        "converted-assist"
+      ],
+      "events": [
+        {
+          "at": 42,
+          "seq": 83,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "skip"
+        },
+        {
+          "at": 44,
+          "seq": 89,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "grant"
+        },
+        {
+          "at": 86,
+          "seq": 186,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        },
+        {
+          "at": 89,
+          "seq": 195,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "skip"
+        },
+        {
+          "at": 90,
+          "seq": 200,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "grant"
+        },
+        {
+          "at": 92,
+          "seq": 208,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 105,
+          "seq": 235,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 120,
+          "seq": 273,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        },
+        {
+          "at": 135,
+          "seq": 304,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1769",
+          "sourceId": "printed",
+          "branchId": "awaken"
+        },
+        {
+          "at": 136,
+          "seq": 321,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 148,
+          "seq": 338,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 151,
+          "seq": 348,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 153,
+          "seq": 356,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "skip"
+        },
+        {
+          "at": 155,
+          "seq": 362,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "grant"
+        },
+        {
+          "at": 157,
+          "seq": 371,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        },
+        {
+          "at": 163,
+          "seq": 386,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 171,
+          "seq": 397,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 173,
+          "seq": 407,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 179,
+          "seq": 418,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1770",
+          "sourceId": "sk-1769",
+          "branchId": "use"
+        },
+        {
+          "at": 184,
+          "seq": 433,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 195,
+          "seq": 464,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "skip"
+        },
+        {
+          "at": 196,
+          "seq": 469,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "grant"
+        },
+        {
+          "at": 207,
+          "seq": 495,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1770",
+          "sourceId": "sk-1769",
+          "branchId": "respond"
+        },
+        {
+          "at": 232,
+          "seq": 549,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 238,
+          "seq": 564,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        },
+        {
+          "at": 243,
+          "seq": 577,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "skip"
+        },
+        {
+          "at": 244,
+          "seq": 582,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "grant"
+        },
+        {
+          "at": 249,
+          "seq": 601,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 263,
+          "seq": 631,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1770",
+          "sourceId": "sk-1769",
+          "branchId": "use"
+        },
+        {
+          "at": 270,
+          "seq": 647,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        },
+        {
+          "at": 282,
+          "seq": 670,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 291,
+          "seq": 686,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "skip"
+        },
+        {
+          "at": 294,
+          "seq": 693,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "grant"
+        },
+        {
+          "at": 296,
+          "seq": 702,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        },
+        {
+          "at": 301,
+          "seq": 714,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 317,
+          "seq": 733,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1770",
+          "sourceId": "sk-1769",
+          "branchId": "respond"
+        },
+        {
+          "at": 322,
+          "seq": 750,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        },
+        {
+          "at": 327,
+          "seq": 756,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1770",
+          "sourceId": "sk-1769",
+          "branchId": "respond"
+        },
+        {
+          "at": 349,
+          "seq": 797,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 351,
+          "seq": 800,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        },
+        {
+          "at": 357,
+          "seq": 813,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "skip"
+        },
+        {
+          "at": 359,
+          "seq": 819,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "grant"
+        },
+        {
+          "at": 371,
+          "seq": 841,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 389,
+          "seq": 883,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        },
+        {
+          "at": 391,
+          "seq": 892,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "skip"
+        },
+        {
+          "at": 393,
+          "seq": 898,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "grant"
+        },
+        {
+          "at": 395,
+          "seq": 906,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 396,
+          "seq": 908,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 403,
+          "seq": 920,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        },
+        {
+          "at": 415,
+          "seq": 955,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 421,
+          "seq": 970,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 428,
+          "seq": 984,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1770",
+          "sourceId": "sk-1769",
+          "branchId": "use"
+        },
+        {
+          "at": 440,
+          "seq": 1009,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 445,
+          "seq": 1020,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "skip"
+        },
+        {
+          "at": 448,
+          "seq": 1027,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "grant"
+        },
+        {
+          "at": 450,
+          "seq": 1036,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        }
+      ],
+      "traceHash": "b2459508bde7625c49ebbdff3cba5a22e2d0a63e98134879c48e85ec03211b66",
+      "bad": [
+        {
+          "branch": "skip",
+          "at": 42
+        },
+        {
+          "branch": "grant",
+          "at": 44
+        },
+        {
+          "branch": "pay",
+          "at": 86
+        },
+        {
+          "branch": "void",
+          "at": 92
+        },
+        {
+          "branch": "awaken",
+          "at": 135
+        },
+        {
+          "branch": "use",
+          "at": 179
+        },
+        {
+          "branch": "respond",
+          "at": 207
+        }
+      ]
+    },
+    {
+      "seed": 10,
+      "size": 4,
+      "normal": 1,
+      "owner": 3,
+      "lord": true,
+      "steps": 101,
+      "result": "反贼",
+      "save": "2e172d31b2ffa5e91e444de069d767b3fb8db17111a97c9015eb896bef823897",
+      "rejected": 258,
+      "checks": [
+        "cancel-放权 · 跳过出牌阶段",
+        "cancel-激将 · 选择杀的目标",
+        "decline",
+        "cancel-享乐 · 追加基本牌",
+        "refused",
+        "cancel-放权 · 指定额外回合",
+        "extra-finished",
+        "no-basic"
+      ],
+      "events": [
+        {
+          "at": 4,
+          "seq": 11,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1769",
+          "sourceId": "printed",
+          "branchId": "awaken"
+        },
+        {
+          "at": 8,
+          "seq": 20,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1770",
+          "sourceId": "sk-1769",
+          "branchId": "use"
+        },
+        {
+          "at": 14,
+          "seq": 34,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        },
+        {
+          "at": 20,
+          "seq": 48,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 22,
+          "seq": 51,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        },
+        {
+          "at": 29,
+          "seq": 65,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 33,
+          "seq": 75,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "skip"
+        },
+        {
+          "at": 36,
+          "seq": 82,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "grant"
+        },
+        {
+          "at": 38,
+          "seq": 100,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        },
+        {
+          "at": 40,
+          "seq": 111,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 44,
+          "seq": 121,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 56,
+          "seq": 140,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1770",
+          "sourceId": "sk-1769",
+          "branchId": "use"
+        },
+        {
+          "at": 66,
+          "seq": 160,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 68,
+          "seq": 170,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 75,
+          "seq": 185,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        },
+        {
+          "at": 80,
+          "seq": 208,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 88,
+          "seq": 229,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 90,
+          "seq": 237,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "skip"
+        },
+        {
+          "at": 93,
+          "seq": 244,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "grant"
+        },
+        {
+          "at": 96,
+          "seq": 255,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 98,
+          "seq": 265,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 101,
+          "seq": 276,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        }
+      ],
+      "traceHash": "9cfb2b716130073e4104b4df701da8507965c202ee969d6b228e8dda6ed73d1c",
+      "bad": [
+        {
+          "branch": "awaken",
+          "at": 4
+        },
+        {
+          "branch": "use",
+          "at": 8
+        },
+        {
+          "branch": "pay",
+          "at": 14
+        },
+        {
+          "branch": "void",
+          "at": 20
+        },
+        {
+          "branch": "skip",
+          "at": 33
+        },
+        {
+          "branch": "grant",
+          "at": 36
+        }
+      ]
+    },
+    {
+      "seed": 3,
+      "size": 5,
+      "normal": 1,
+      "owner": 1,
+      "lord": false,
+      "steps": 242,
+      "result": "主忠",
+      "save": "93a426463d882a74ae959c3089f8cfa75e0ba691ce3e81dd6af5c803089a4ea5",
+      "rejected": 576,
+      "checks": [
+        "cancel-享乐 · 追加基本牌",
+        "cancel-放权 · 跳过出牌阶段",
+        "non-lord",
+        "refused",
+        "empty-skip"
+      ],
+      "events": [
+        {
+          "at": 7,
+          "seq": 19,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        },
+        {
+          "at": 33,
+          "seq": 68,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 48,
+          "seq": 100,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        },
+        {
+          "at": 51,
+          "seq": 111,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 59,
+          "seq": 125,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "skip"
+        },
+        {
+          "at": 62,
+          "seq": 139,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        },
+        {
+          "at": 70,
+          "seq": 163,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 84,
+          "seq": 201,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        }
+      ],
+      "traceHash": "cc86710ff030c013ccd8884d5f9d7a5ffeae69888750f36f70b1be8c0c1e12dc",
+      "bad": [
+        {
+          "branch": "pay",
+          "at": 7
+        },
+        {
+          "branch": "void",
+          "at": 33
+        },
+        {
+          "branch": "skip",
+          "at": 59
+        }
+      ]
+    },
+    {
+      "seed": 6,
+      "size": 5,
+      "normal": 1,
+      "owner": 0,
+      "lord": true,
+      "steps": 187,
+      "result": "反贼",
+      "save": "c2569c06e6e991f78297b06f4f67b13345786beccc50b96701f29958c0e66d8c",
+      "rejected": 495,
+      "checks": [
+        "cancel-放权 · 跳过出牌阶段",
+        "pre-awake",
+        "cancel-享乐 · 追加基本牌",
+        "no-basic",
+        "refused",
+        "cancel-放权 · 指定额外回合",
+        "extra-finished",
+        "decline",
+        "converted-assist",
+        "cancel-激将 · 选择杀的目标"
+      ],
+      "events": [
+        {
+          "at": 14,
+          "seq": 32,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        },
+        {
+          "at": 16,
+          "seq": 35,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 45,
+          "seq": 74,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 47,
+          "seq": 77,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        },
+        {
+          "at": 52,
+          "seq": 91,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 55,
+          "seq": 98,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1769",
+          "sourceId": "printed",
+          "branchId": "awaken"
+        },
+        {
+          "at": 56,
+          "seq": 104,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "skip"
+        },
+        {
+          "at": 57,
+          "seq": 109,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "grant"
+        },
+        {
+          "at": 59,
+          "seq": 127,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        },
+        {
+          "at": 65,
+          "seq": 135,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1770",
+          "sourceId": "sk-1769",
+          "branchId": "respond"
+        },
+        {
+          "at": 75,
+          "seq": 147,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 80,
+          "seq": 167,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        },
+        {
+          "at": 86,
+          "seq": 180,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1770",
+          "sourceId": "sk-1769",
+          "branchId": "use"
+        },
+        {
+          "at": 93,
+          "seq": 198,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 108,
+          "seq": 230,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 111,
+          "seq": 240,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "skip"
+        },
+        {
+          "at": 114,
+          "seq": 247,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "grant"
+        },
+        {
+          "at": 115,
+          "seq": 255,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 118,
+          "seq": 266,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 134,
+          "seq": 303,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        },
+        {
+          "at": 144,
+          "seq": 321,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1770",
+          "sourceId": "sk-1769",
+          "branchId": "use"
+        },
+        {
+          "at": 167,
+          "seq": 373,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "void"
+        },
+        {
+          "at": 170,
+          "seq": 383,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "skip"
+        },
+        {
+          "at": 173,
+          "seq": 390,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1768",
+          "sourceId": "printed",
+          "branchId": "grant"
+        },
+        {
+          "at": 187,
+          "seq": 410,
+          "versionKey": "msgs-1753-classic",
+          "skillId": "sk-1767",
+          "sourceId": "printed",
+          "branchId": "pay"
+        }
+      ],
+      "traceHash": "a7b07004065b813ad77b1dcc942c305f34c0e0c9d526a37fe43ba8be163262b9",
+      "bad": [
+        {
+          "branch": "pay",
+          "at": 14
+        },
+        {
+          "branch": "void",
+          "at": 16
+        },
+        {
+          "branch": "awaken",
+          "at": 55
+        },
+        {
+          "branch": "skip",
+          "at": 56
+        },
+        {
+          "branch": "grant",
+          "at": 57
+        },
+        {
+          "branch": "respond",
+          "at": 65
+        },
+        {
+          "branch": "use",
+          "at": 86
+        }
+      ]
+    }
+  ]
+}

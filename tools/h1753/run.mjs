@@ -8,6 +8,9 @@ import {perspective,checkState,chooseBotAction} from "../../.nsh/h1753/engine/in
 import {submit,newMatch,encode,restore,trySubmit} from "../../.nsh/h1753/engine/match.ts";
 import {command,project,certify,authorize} from "../../.nsh/h1753/engine/kernel.ts";
 import {shan,key1753,shanCue} from "../../engine/abilities/msgs-1753.ts";
+import {resolve} from "node:path";
+import {pathToFileURL} from "node:url";
+const e3=process.argv[2]?await import(pathToFileURL(resolve(process.argv[2],"ui/hero-voice.ts")).href):null;
 const hash=s=>createHash("sha256").update(s).digest("hex");
 function decide(v,mode,called){
   const a=v.actions,q=v.prompt;
@@ -42,6 +45,8 @@ function decide(v,mode,called){
 function play(seed,size,normal){
   const base=identity(size),pool=base.identity.generals.slice(0,size*3-1);
   const scenario=sealScenario({...base,id:"h1753-identity-41723-"+size,identity:{roles:base.identity.roles,generals:[...pool,shan]}});
+  const speech=e3?.pilotSpeech();
+  speech?.reset(scenario.id,0);
   const mode={normal,pay:0};
   let m=newMatch(scenario,seed),owner;
   const resumed=new Set(),checks=new Set();
@@ -61,6 +66,9 @@ function play(seed,size,normal){
     }
     reject({...a,at:s.revision-1});
     reject({...a,actor:(a.actor+1)%size});
+    if(q.kind==="play" && q.actor===owner){
+      for(const name of ["享乐","若愚","放权"])reject({type:"activate",actor:owner,at:s.revision,name});
+    }
     if(q.kind==="pick"){
       reject({...a,index:q.options.length});
       const other=perspective(s,(q.actor+1)%size);
@@ -70,6 +78,11 @@ function play(seed,size,normal){
 
       if(/^(放权|享乐|激将)/.test(q.title)){
         const title=q.title;
+        if(!checks.has("cancel-"+title)){
+          const resumedState=restore(scenario,encode(m)).state;
+          assert.deepEqual(perspective(resumedState,(q.actor+1)%size),other);
+          assert.deepEqual(perspective(resumedState,q.actor),v);
+        }
         const fork=submit(m,v.actions.at(-1)).state;
         assert.ok(!fork.events.some(e=>e.seq>s.sequence && ["grant","skip","use"].includes(e.origin?.branchId)));
         if(title.startsWith("享乐")){
@@ -119,6 +132,18 @@ function play(seed,size,normal){
     }
     const releases=seen.events.filter(e=>e.seq>s.sequence && e.origin?.versionKey);
 
+    if(speech){
+      const expected=e3.publicVoiceEvents(scenario.id,releases);
+      assert.deepEqual(expected.map(x=>x.address),releases.map(e=>({kind:"skill",...e.origin})));
+      // #24 only binds printed skills. Never forge printed provenance for the derived skill.
+      assert.deepEqual(speech.observe(seen,s.sequence),expected.filter(x=>x.address.sourceId==="printed")
+        .map(({seq,address})=>({seq,address,available:false})));
+      assert.equal(speech.take(),undefined);
+      assert.deepEqual(speech.observe(seen,s.sequence),[]);
+      speech.reset(scenario.id,t.sequence);
+      assert.deepEqual(speech.observe(seen,0),[]);
+      assert.equal(speech.take(),undefined);
+    }
     for(const e of releases){
       assert.equal(e.actor,owner);
       const b=e.origin.branchId;
@@ -129,6 +154,7 @@ function play(seed,size,normal){
         resumed.add(b);
       }
       if(b==="awaken"){
+        assert.equal(t.players[owner].hp,(s.draft?t.players[owner].maxHp-1:s.players[owner].hp)+1);
         assert.ok(awake && owner===t.first && !s.players[owner].spent?.includes("若愚"));
         assert.deepEqual(t.changes[owner].slice(0,2),[{kind:5,amount:1},{kind:2,amount:1}]);
       }else if(b==="skip"){
@@ -212,12 +238,12 @@ function verify(seed,size){
   console.log(size,seed,result.steps,result.result,result.checks);
   return {...result,traceHash:hash(data),bad};
 }
-const games=[[6,8],[8,4],[5,5],[10,4],[3,5],[6,5]].map(([seed,size])=>verify(seed,size));
+const games=[[6,8],[21,8],[8,4],[5,5],[10,4],[3,5],[6,5]].map(([seed,size])=>verify(seed,size));
 for(const check of ["pre-awake","non-lord","decline","converted-assist","refused","no-basic",
   "empty-skip","extra-finished","cancel-放权 · 指定额外回合","cancel-放权 · 跳过出牌阶段",
   "cancel-享乐 · 追加基本牌","cancel-激将 · 选择杀的目标"])
   assert.ok(games.some(g=>g.checks.includes(check)),check);
-for(const g of games.slice(0,3)){
+for(const g of games.slice(0,4)){
   assert.ok(g.lord);
   for(const b of ["skip","grant","pay","void","awaken","use","respond"])assert.ok(g.bad.some(x=>x.branch===b),b);
 }

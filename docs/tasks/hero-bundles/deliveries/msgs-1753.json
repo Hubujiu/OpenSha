@@ -1,0 +1,265 @@
+{
+  "taskId": "4c60206d8293e172398dd779f2cf1d6f78566314a8932b5029bd712f503e1685",
+  "claim": "56456957a50c46f837abe045",
+  "owner": "H2",
+  "unit_key": "msgs-1753",
+  "version_key": "msgs-1753-classic",
+  "hero": "刘禅",
+  "version": "经典",
+  "faction": "蜀",
+  "gender": "男",
+  "hp": 3,
+  "maxHp": 3,
+  "initial_shield": 0,
+  "batch": "C19",
+  "page": "https://wiki.biligame.com/msgs/刘禅",
+  "revision": 41723,
+  "modes": [
+    "身份"
+  ],
+  "mode_icons": {
+    "身份": "check",
+    "国战": "check",
+    "欢乐": "check"
+  },
+  "companion": {
+    "versionKey": "msgs-1753-guozhan",
+    "status": "claimed-deferred-mode"
+  },
+  "ranked": "未核当期名单，不开放",
+  "profile": "刘禅字公嗣。《后主传》记载，他在成都继位时年十七。诸葛亮北驻汉中时，成都与前线之间常有奏章往返。后来诸葛亮病逝五丈原，蒋琬、费祎先后接掌军政。景耀六年，魏军越过阴平，诸葛瞻战死绵竹。刘禅采纳谯周的建议，遣使向邓艾送去降书，又传令各处守军放下兵器。次年，他离开成都，迁往洛阳，受封安乐县公。",
+  "profile_source": "https://zh.wikisource.org/wiki/三國志/卷33",
+  "profile_revision": 14160221,
+  "difference": "刘禅经典版跳过出牌不改手牌上限，若愚只加一点上限并回复一点。激将来自若愚，不继承界刘禅的思蜀或界刘备的印刷激将。",
+  "skills": [
+    {
+      "name": "享乐",
+      "skillId": "sk-1767",
+      "revision": 38720,
+      "page": "https://wiki.biligame.com/msgs/享乐/刘禅",
+      "binding": "msgs-1753-classic/sk-1767",
+      "sourceId": "printed"
+    },
+    {
+      "name": "放权",
+      "skillId": "sk-1768",
+      "revision": 20737,
+      "page": "https://wiki.biligame.com/msgs/放权/刘禅",
+      "binding": "msgs-1753-classic/sk-1768",
+      "sourceId": "printed"
+    },
+    {
+      "name": "若愚",
+      "skillId": "sk-1769",
+      "revision": 26610,
+      "page": "https://wiki.biligame.com/msgs/若愚/刘禅",
+      "binding": "msgs-1753-classic/sk-1769",
+      "sourceId": "printed"
+    },
+    {
+      "name": "激将",
+      "skillId": "sk-1770",
+      "revision": 38985,
+      "page": "https://wiki.biligame.com/msgs/激将/刘禅",
+      "binding": "msgs-1753-classic/sk-1770",
+      "sourceId": "sk-1769"
+    }
+  ],
+  "module": "engine/abilities/msgs-1753.ts",
+  "adapter": "tools/h1753/prepare.mjs",
+  "tests": "tests/msgs-1753.test.ts",
+  "lean": "formal/H21753.lean",
+  "portrait": {
+    "page": "https://wiki.biligame.com/msgs/文件:刘禅-经典形象.jpg",
+    "pageId": 1748,
+    "revision": 3130,
+    "reference_sha256": "c67436d0c5c23608d07725ceeb703f277c2feafa2adc56221abd73870673f17b",
+    "reference_review": "原图 530×750，画师 LiuHeng。红袍戴冕，侧身逗鸟，后方两位侍臣与悬笼。仅私下核对原图。",
+    "handoff_revision": "b7659d56ca9ee707a6c4bf27192fc0ec3e9fec96",
+    "rights": "pending",
+    "candidate": null,
+    "layers": null,
+    "slot112x160": null,
+    "comparison": null
+  },
+  "voice_manifest_revision": "edf693c9cc7ee519720523c818842034c5b2596a",
+  "lines": [
+    {
+      "work_item": "msgs-1753-classic-intro",
+      "address": {
+        "versionKey": "msgs-1753-classic",
+        "sourceId": "hero",
+        "kind": "intro",
+        "branchId": "base"
+      },
+      "speaker": "刘禅",
+      "trigger": "首次公开登场",
+      "subtitle": "殿门开着，今日谁有话要说？",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1753/classic/intro__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1753-classic-sk-1767",
+      "address": {
+        "versionKey": "msgs-1753-classic",
+        "sourceId": "printed",
+        "kind": "skill",
+        "branchId": "pay",
+        "skillId": "sk-1767"
+      },
+      "speaker": "刘禅",
+      "trigger": "杀的使用者已付基本牌",
+      "subtitle": "肯下这份本钱，倒是小瞧你了。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1753/classic/skill__sk-1767-pay__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1753-classic-sk-1767",
+      "address": {
+        "versionKey": "msgs-1753-classic",
+        "sourceId": "printed",
+        "kind": "skill",
+        "branchId": "void",
+        "skillId": "sk-1767"
+      },
+      "speaker": "刘禅",
+      "trigger": "未付基本牌，此杀对刘禅无效",
+      "subtitle": "脚步轻些，莫惊了架上的鸟儿。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1753/classic/skill__sk-1767-void__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1753-classic-sk-1768",
+      "address": {
+        "versionKey": "msgs-1753-classic",
+        "sourceId": "printed",
+        "kind": "skill",
+        "branchId": "skip",
+        "skillId": "sk-1768"
+      },
+      "speaker": "刘禅",
+      "trigger": "确认跳过出牌阶段",
+      "subtitle": "这封奏章，容朕再想一想。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1753/classic/skill__sk-1768-skip__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1753-classic-sk-1768",
+      "address": {
+        "versionKey": "msgs-1753-classic",
+        "sourceId": "printed",
+        "kind": "skill",
+        "branchId": "grant",
+        "skillId": "sk-1768"
+      },
+      "speaker": "刘禅",
+      "trigger": "回合末弃手牌并指定他人",
+      "subtitle": "印绶交与你，眼下便可行事。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1753/classic/skill__sk-1768-grant__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1753-classic-sk-1769",
+      "address": {
+        "versionKey": "msgs-1753-classic",
+        "sourceId": "printed",
+        "kind": "skill",
+        "branchId": "awaken",
+        "skillId": "sk-1769"
+      },
+      "speaker": "刘禅",
+      "trigger": "准备阶段满足条件并觉醒",
+      "subtitle": "案头这些急报，朕要亲自看完。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1753/classic/skill__sk-1769-awaken__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1753-classic-sk-1770",
+      "address": {
+        "versionKey": "msgs-1753-classic",
+        "sourceId": "sk-1769",
+        "kind": "skill",
+        "branchId": "use",
+        "skillId": "sk-1770"
+      },
+      "speaker": "刘禅",
+      "trigger": "他人打出杀，刘禅视为使用杀",
+      "subtitle": "蜀中儿郎，随朕破阵！",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1753/classic/skill__sk-1770-use__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1753-classic-sk-1770",
+      "address": {
+        "versionKey": "msgs-1753-classic",
+        "sourceId": "sk-1769",
+        "kind": "skill",
+        "branchId": "respond",
+        "skillId": "sk-1770"
+      },
+      "speaker": "刘禅",
+      "trigger": "他人打出杀，刘禅视为打出杀",
+      "subtitle": "幸有诸卿，替朕挡这一阵。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1753/classic/skill__sk-1770-respond__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1753-classic-death",
+      "address": {
+        "versionKey": "msgs-1753-classic",
+        "sourceId": "hero",
+        "kind": "death",
+        "branchId": "base"
+      },
+      "speaker": "刘禅",
+      "trigger": "阵亡公开",
+      "subtitle": "成都的城门，今夜还关得上么……",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1753/classic/death__base__01.wav",
+      "recording": null
+    },
+    {
+      "work_item": "msgs-1753-classic-win",
+      "address": {
+        "versionKey": "msgs-1753-classic",
+        "sourceId": "hero",
+        "kind": "win",
+        "branchId": "base"
+      },
+      "speaker": "刘禅",
+      "trigger": "终局获胜",
+      "subtitle": "传令各营，今夜可以卸甲了。",
+      "take": 1,
+      "approved": false,
+      "planned_path": "art/voice/hero/msgs-1753/classic/win__base__01.wav",
+      "recording": null
+    }
+  ],
+  "status": "开发中",
+  "acceptance": {
+    "identity": "隔离实局，见 H2-1753-results.json",
+    "sharedRegistration": "pending",
+    "art": "pending",
+    "recordings": "pending",
+    "audioRights": "pending",
+    "playback": "pending",
+    "review": "pending"
+  }
+}
