@@ -106,7 +106,7 @@ try{
    },50,"foreground",7));
    await foreground;await result;
    // The native onfree code schedules one final no-op loop after the second callback.
-   await new Promise(resolve=>setTimeout(resolve,200));
+   await new Promise(resolve=>setTimeout(()=>resolve(),200));
    equal(queue.length,0,"original onfree queue drained");
    check(!lib.onfree,"original onfree detached");
   });
