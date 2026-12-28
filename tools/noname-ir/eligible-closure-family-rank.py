@@ -30,7 +30,9 @@ def matcher(s):
     if p=="awaited-content-literal-1-or-2":return api+"/literal-owner-1-or-2/ordinary"
     if p=="explicit-1-or-2-conditional-context-hold" and api=="player.loseMaxHp":return api+"/literal-nonlethal-cap"
     if p=="unfiltered-hej-zone":return api+"/unfiltered-hej/current-authority"
-    if p=="raw-card-type-shape-physical-visibility-hold":return api+"/physical-explicit-false/current-authority"
+    if p=="raw-card-type-shape-physical-visibility-hold" and api=="get.type2":return api+"/physical-explicit-false/current-authority"
+    # get.type(obj, method?, player=false): old two-argument false shape is NOT the verified raw overload.
+    # Its exact three-argument shape must be re-scanned by the source importer.
     if api=="player.chooseBool" and p=="simple-bool-shape-bridge-hold" and s["argCount"]==1 and s["awaited"] and [c["method"] for c in s["chain"]]==["forResult"]:return api+"/local-explicit-human-forResult"
     if api in ["get.owner","get.position"] and s["argCount"]==1 and not s["chain"] and s["receiver"]=="get" and s["qualification"]!="const-alias":return api+"/physical-current-authority"
     return None

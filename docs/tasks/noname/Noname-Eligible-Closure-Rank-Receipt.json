@@ -1,0 +1,101 @@
+{
+  "schema": "opensha/noname-eligible-closure-family-rank-receipt/1",
+  "actualCandidate": "336000b1a9e72dfe2b0f9d420173bf9b1eee5a62",
+  "actualTree": "51ee0dd04b46c12a6c63b15488103b5e5043aa45",
+  "run": 52229638987,
+  "job": 161514274384,
+  "workflowPush": "5ab493d112dea64c952ae15f6f113be3b7b0ab7d",
+  "artifacts": [
+    {
+      "id": 18023023024,
+      "name": "noname-verified-registry-closure",
+      "digest": "f08b1bfec12b102e0af38afc4a106a68d5a36a1d86bcabb7fa9eab78b2395bb5",
+      "size": 2936074
+    },
+    {
+      "id": 18022639830,
+      "name": "noname-eligible-closure-rank",
+      "digest": "5e7dce68ad932f24ac27097fbfeb0b1493de14dfb271035d4214d22994d18358",
+      "size": 4417726
+    }
+  ],
+  "files": {
+    "closure.json": "db669155c88bff5a63a69fdf521e46f9f9288dfcc122d9e96bfdf7618885d0ee",
+    "printed-shape-full.json": "84a39ec69965bb03d703467bda8a5f404c8da3425192a33a3642c041aef63ba9",
+    "registry.json": "050fcff9694a101857607bb57584b234e1996a1fa40d2c4a154c256dc169ca41",
+    "eligible-family-ranking.json": "ed9ae161af4f89b08d80dea7a794d11c577fee86276b8905acda061e4eae1efb",
+    "eligible-role-family-rows.json": "47ae67e7ba1a12f4eda65c3f4b45e6951514e3dd0bd18e02021348be3ea245e1"
+  },
+  "actual": {
+    "schema": "opensha/noname-eligible-closure-family-ranking/1",
+    "source": {
+      "commit": "8bacf20aa4be118c50b573678a53b12bf7e34280",
+      "tree": "295b698d6407be077fbb1d3b25c6d5237e4f1490"
+    },
+    "eligibleIdentityRoles": 2558,
+    "defaultPackEligible": 2333,
+    "allRankedUnknown": true,
+    "eligibleRolesWithShapeProposal": 1414,
+    "measuredHardBlockerFreeRoles": 3,
+    "oneOrTwoFamilyMeasuredHardFreeRoles": 1,
+    "zeroMissingFamilyMeasuredHardFreeRoles": 0,
+    "oneOrTwoFamilyMeasuredHardFree": [
+      {
+        "hero": "offline/wn_chengyi",
+        "printedRoots": [
+          {
+            "id": "wn_dutan",
+            "state": "resolved",
+            "candidates": [
+              "offline/wn_dutan@apps/core/character/offline/skill/offline_weinan.js:860:6713bf87853b64640f0956458b25ccee0cc471bf47943eafeaa558b5387bb866"
+            ]
+          }
+        ],
+        "missingFamilies": [
+          "active-use-policy",
+          "usage-budget"
+        ],
+        "domainProposals": []
+      }
+    ],
+    "hardBlockerCounts": {
+      "printed-root-unresolved": 1,
+      "optional-pack-not-approved": 225,
+      "unclassified-static-path": 2538,
+      "unknown-receiver": 2520,
+      "raw-write-or-alias": 1878,
+      "derived-receiver": 2402,
+      "multi-or-dynamic-trigger": 1135,
+      "dynamic-member": 773,
+      "closure:unknown-dynamic-reference": 1015,
+      "closure:dependency-missing": 131,
+      "closure:roster-qualification-hold": 1,
+      "profile-unknown": 1,
+      "closure:core-specialist": 72,
+      "source-definition-issue": 2,
+      "closure:dependency-ambiguous": 1
+    },
+    "admitted": 0,
+    "warning": "All source domain matches are proposals requiring machine context facts, independent capability proofs, complete printed closure and composition. Family coverage is hypothetical ceiling and never resolves dynamic/unclassified/raw writes, optional pack or current rank. Metadata census is watched fields only; remaining declared fields require full AST importer independently, not proven absent. All roles remain HOLD."
+  },
+  "status": "actual static rank success, preliminary measured ceiling only; superseded for raw get.type mapping by untested correction",
+  "priorFailed": {
+    "run": 52229388800,
+    "job": 161513490176,
+    "reason": "single-family Python set indexing TypeError; QA exact join had passed"
+  },
+  "correction": {
+    "api": "get.type",
+    "sourceSignature": "type(obj,method?,player)",
+    "oldPotential": "second argument false (not the actual verified raw-face overload)",
+    "newStatus": "held; requires explicit third argument player=false, second null/trick according to registry. Correction code saved, not rerun per user stop."
+  },
+  "nearestCandidateDisqualification": {
+    "hero": "offline/wn_chengyi",
+    "source": "apps/core/character/offline/skill/offline_weinan.js:860",
+    "blob": "52cacc1a936ed2bd0477dfa3abfef0ca73872fdd",
+    "skill": "wn_dutan",
+    "reason": "actual viewAs virtual duel no material, filterCard false, selectCard -1, selectTarget [1,Infinity] outside watched metadata. Not a true two-family complete closure."
+  },
+  "accepted": 0
+}
