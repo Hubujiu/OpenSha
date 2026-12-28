@@ -1,9 +1,8 @@
+import {challengeMenu} from "./atomic/challenges.ts";
 import {eventProgram,eventRules,startEvent} from "./atomic/events.ts";
 import {selectAction} from "./atomic/actions.ts";
 import {qingceMenu} from "./abilities/guan.ts";
-import {activateShixia} from "./abilities/h2-qian.ts";
 import {offerYangBorrow} from "./abilities/h2-yang-borrow.ts";
-import {activateHannan} from "./abilities/h2-yang-compare.ts";
 import {activateChen} from "./abilities/h4b-chen.ts";
 import {activateSunLiu} from "./abilities/h4c-sun-liu.ts";
 import {startJun} from "./abilities/h4a.ts";
@@ -11,7 +10,6 @@ import {xiaDamage} from "./abilities/xia-closing-pilot.ts";
 import {h4b2Menu,h4b2Damage} from "./abilities/kuai.ts";
 import {aidMenu,aidKey} from "./abilities/mi-gift.ts";
 import {giftMenu,fumanKey} from "./abilities/ma-gift.ts";
-import {h4Menu} from "./abilities/h4-pilot.ts";
 import {guoMenu} from "./abilities/guo-pilot.ts";
 import {bique} from "./abilities/guo-binding.ts";
 import {musterSkill} from "./abilities/pilot-contract.ts";
@@ -128,12 +126,10 @@ export function selectSkill(g: Game, e: Extract<Effect, { kind: "selectSkill" }>
   const {actor,name}=e;
   if(activateSunLiu(g,g.players[actor],name))return;
   if(name==="msgs-3338-classic/sk-3339"){activateChen(g,g.players[actor]);return;}
-  if(name==="msgs-3664-classic/sk-3668"){activateHannan(g,g.players[actor]);return;}
-  if(name==="msgs-12848-classic/sk-12853"){activateShixia(g,g.players[actor]);return;}
   if(name==="msgs-3300-classic/sk-3301"){startJun(g,actor);return;}
   if(qingceMenu(g,actor,name))return;
   if(h4b2Menu(g,actor,name))return;
-  if(h4Menu(g,actor,name))return;
+  if(challengeMenu(g,actor,name))return;
   const p = g.players[actor];
   if(name===aidKey)return aidMenu(g,e);
   if(name===fumanKey)return giftMenu(g,e);

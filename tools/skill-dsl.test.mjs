@@ -127,6 +127,7 @@ test("a complete canonical hero requires the trusted rules and profile",()=>{
 test("atomic lowering keeps suspension boundaries and host-specific no-ops explicit",()=>{
   assert.deepEqual(atomicCapabilities.map(row=>row.operation).sort(),[
     "draw","heal","damage","loseHp","loseMaxHp","extraTurn","takeJudgement","mark","announce","signal","ask","modifier",
+    "afterCostRange","higherHp","comparable","compareRanks","chooseInRange","preventFrom","discardRandom",
     "countUse","onCount","atClose","denyResponse","addUseDamage","reduceDistance","allNear","ignoreArmor","moreTargets",
     "confirmAction","selectCards","selectTargets","payCards","giftCards","store",
     "duel","progress","chooseSuit","sampleHand","moveCard","revealCard","differentSuit",

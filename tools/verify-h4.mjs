@@ -5,14 +5,29 @@ import {createHash} from "node:crypto";
 import {newMatch,encode,restore,submit,trySubmit,perspective,checkState} from "../engine/index.ts";
 import {command,project} from "../engine/kernel.ts";
 import {pilotIdentity} from "../standard/hero-pilot.ts";
-import {h4Heroes,h4Skills} from "../engine/abilities/h4-c26.ts";
+import {h4Heroes,h4Skills} from "../tests/h4-reference.ts";
 
 import {decide} from "../tests/h4.ts";
 import {trackPilot,reportPilot} from "./hero-evidence.mjs";
 mkdirSync(".nsh/verify",{recursive:true});
 const runner="formal/.lake/build/bin/rules"+(process.platform==="win32"?".exe":"");
 const hash=x=>createHash("sha256").update(x).digest("hex");
-const out=[],negative=[];
+const out=[],negative=[],offsets=[];
+// Keep the frames, card zones, cost, actor and all menu sizes intact. Only
+// substitute another in-bounds index. The new private cursor must reject
+// the stale settlement even though the generic index validator accepts it.
+function forgedOffset(trace,path,at,tag){
+  const forged=structuredClone(trace),before=forged.moves[at-1].next,choice=forged.moves[at].action;
+  assert.equal(choice.kind,0);assert(before.count>1);
+  choice.choice=(choice.choice+1)%before.count;
+  assert(choice.choice>=0&&choice.choice<before.count);
+  const badPath=path.replace(".ndjson","-offset-"+tag+".ndjson");
+  writeFileSync(badPath,JSON.stringify(forged)+"\n");
+  const bad=spawnSync(runner,["verify",badPath],{encoding:"utf8"});
+  assert.equal(bad.status,1,tag+" legal offset was accepted");
+  assert.match(bad.stderr,/invalid pilot continuation/);
+  offsets.push({tag,at,choice:choice.choice,count:before.count});
+}
 for(const hero of h4Heroes){
   const key=hero.versionKey,mode=pilotIdentity(5,key),seen=new Set(),evidence=[],traces=[];
   const wanted=hero.skills.flatMap(s=>s===h4Skills[0]?["sk-3570/base"]:s===h4Skills[1]?["sk-3572/draw","sk-3572/gift"]:
@@ -90,6 +105,19 @@ for(const hero of h4Heroes){
       assert.match(bad.stderr,/rejected after revision 141\b/);
     }
     const activate=trace.moves.find(m=>m.action.kind===1&&m.action.name.startsWith(key+"/"));
+    if(activate&&key==="msgs-1065-classic"){
+      const starts=trace.moves.flatMap(({action},i)=>action.name===activate.action.name?[i+1]:[]);
+      const paid=starts.find(i=>trace.moves[i].next.transfers.some(t=>t.dst===1));
+      const lost=starts.find(i=>trace.moves[i].next.people[activate.action.actor].changes.some(d=>d.kind===1));
+      assert(paid&&lost);
+      forgedOffset(trace,path,paid,"weapon");
+      forgedOffset(trace,path,lost,"hp");
+    }
+    if(activate&&key==="msgs-2153-classic"&&policy===1){
+      const start=trace.moves.indexOf(activate);
+      for(const [i,tag] of ["peer","own-card","peer-card","recipient"].entries())
+        forgedOffset(trace,path,start+1+i,tag);
+    }
     if(activate && !negative.some(n=>n.key===key)){
       const wrongKey=key==="msgs-1065-classic"?"msgs-2153-classic/sk-4658":"msgs-1065-classic/sk-4656";
       const name=activate.action.name;
@@ -112,5 +140,7 @@ for(const hero of h4Heroes){
 }
 writeFileSync(".nsh/verify/h4-summary.json",JSON.stringify(out,null,2)+"\n");
 assert.equal(negative.length,2);
+assert.equal(offsets.length,6);
+writeFileSync(".nsh/verify/h4-offset-summary.json",JSON.stringify(offsets,null,2)+"\n");
 writeFileSync(".nsh/verify/h4-negative-summary.json",JSON.stringify(negative,null,2)+"\n");
 console.log(JSON.stringify(out));

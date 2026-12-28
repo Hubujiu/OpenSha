@@ -204,7 +204,6 @@ export type Action = { actor: Seat; at: number } & (
 export type Response = Exclude<Prompt, { kind: "play" | "discard" | "draft" | "pick" }>;
 export type Reply = Extract<Action, { type: "respond" }>;
 
-import type {H4Step} from "./abilities/h4-pilot.ts";
 
 import type {XiaStep} from "./abilities/h4b-xia.ts";
 import type {MouTicket,MouConsume} from "./abilities/h4b-mou-cao-binding.ts";
@@ -224,14 +223,12 @@ export type Effect =
   | import("./abilities/kuai.ts").H4B2Step
   | ChunStep
   | HaoStep
-  | H4Step
+  | import("./atomic/challenges.ts").ChallengeStep
   | import("./abilities/h4a.ts").H4AStep
   | import("./abilities/h4b-cao-xiu.ts").CaoXiuStep
   | import("./abilities/h4b-han.ts").HanStep
   | import("./abilities/h4c-sun-liu.ts").SunLiuStep
   | import("./abilities/h4b-chen.ts").ChenStep
-  | import("./abilities/h2-yang-compare.ts").CompareStep
-  | import("./abilities/h2-qian.ts").QianStep
   | import("./abilities/h2-qian.ts").QianShieldStep
   | Endurance
   | Rage
@@ -373,9 +370,9 @@ export interface Game {
   qianShieldReceipt?:import("./abilities/h2-qian.ts").QianShieldReceipt;
   qianCompare?:import("./abilities/private-compare.ts").ComparePending;
   qianOutcome?:import("./abilities/private-compare.ts").CompareOutcome;
-  qianWards?:import("./abilities/h2-qian.ts").QianWard[];
-  qianPrevented?:import("./abilities/h2-qian.ts").QianPrevention[];
-  qianExpired?:(import("./abilities/h2-qian.ts").QianWard&{closed:number})[];
+  qianWards?:import("./atomic/challenges.ts").Ward[];
+  qianPrevented?:import("./atomic/challenges.ts").Prevention[];
+  qianExpired?:(import("./atomic/challenges.ts").Ward&{closed:number})[];
   qianLoss?:import("./abilities/h2-qian.ts").QianLoss[];
   qianDiscard?:{owner:number;card:number;rngBefore:number;rngAfter:number};
   privateCompare?:import("./abilities/private-compare.ts").ComparePending;

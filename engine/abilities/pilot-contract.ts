@@ -1,13 +1,13 @@
 import {zhengrong,hongju,qingce} from "./guan-binding.ts";
 import {xiaoguoSkill} from "./h3-yue-binding.ts";
-import {shixiaSkill,zhenfuSkill} from "./h2-qian-binding.ts";
+import {zhenfuSkill} from "./h2-qian-binding.ts";
 import {jieDaiRide,jieDaiAmbush} from "./h2-jie-dai-binding.ts";
-import {jiebingSkill,hannanSkill} from "./h2-yang-binding.ts";
+import {jiebingSkill} from "./h2-yang-binding.ts";
 import {dingpinSkill,faenSkill} from "./h4b-chen-binding.ts";
 import {guizaoSkill,jiyuSkill as sunLiuJiyuSkill} from "./h4c-sun-liu-binding.ts";
 import {shenduanSkill,yonglueSkill} from "./h4b-han-binding.ts";
 import {qianjuSkill,qingxiSkill} from "./h4b-cao-xiu-binding.ts";
-import {eventPrograms,historyPrograms} from "../skill-dsl/installed.ts";
+import {challengePrograms,eventPrograms,historyPrograms} from "../skill-dsl/installed.ts";
 import {sidiSkill} from "./h4a-cao-binding.ts";
 import {junxingSkill,yuceSkill} from "./h4a-man-binding.ts";
 import {sandSkill,jiyuSkill} from "./lou-binding.ts";
@@ -31,16 +31,16 @@ export const musterSkill=printed(commandHero,"sk-3676","戎备");
 export const loyalty=printed("msgs-2973-classic","sk-4835","忠勇");
 export const raid=printed("msgs-12409-classic","sk-12410","奔袭");
 export const commandSkills=[ming,musterSkill];
-import {qiangxi,quhu} from "./h4-c26.ts";
 import {jianxiang,shenshi} from "./kuai-binding.ts";
 import {mouCaoSkills} from "./h4b-mou-cao-binding.ts";
 import {luoSkill,qingguoSkill} from "./h4b-zhen-binding.ts";
 import {chunSkill} from "./h4b-chun-binding.ts";
 import {haoSkill} from "./h4b-hao-binding.ts";
 import {shensu,zhengzi} from "./h4b-xia-binding.ts";
-export const nativeSkills=[printed("msgs-13676-classic","sk-13702","刚烈"),printed("msgs-13676-classic","sk-13704","清俭"),jianxiang,shenshi,qiangxi,quhu,...mouCaoSkills,
+export const nativeSkills=[printed("msgs-13676-classic","sk-13702","刚烈"),printed("msgs-13676-classic","sk-13704","清俭"),jianxiang,shenshi,...mouCaoSkills,
   ...eventPrograms.flatMap(a=>a.title?[{key:a.key,title:a.title}]:[]),
   printed("msgs-1541-classic","sk-1539","马术"),printed("msgs-1541-classic","sk-1540","潜袭"),
+  ...challengePrograms.map(({key,title})=>({key,title})),
   ...historyPrograms.map(({key,title})=>({key,title})),
   printed("msgs-3439-classic","sk-3440","慷忾"),
   printed("msgs-2938-classic","sk-2971","忠勇"),
@@ -50,7 +50,7 @@ export const nativeSkills=[printed("msgs-13676-classic","sk-13702","刚烈"),pri
   printed("msgs-3004-classic","sk-3641","良助"),printed("msgs-3004-classic","sk-3642","返乡"),
   printed("msgs-3004-classic","sk-3007","枭姬"),printed("msgs-2797-classic","sk-2833","急盟"),
   printed("msgs-2797-classic","sk-2834","率言"),
-  printed("msgs-2468-classic","sk-2469","翊赞"),printed("msgs-2468-classic","sk-2470","龙渊"),...commandSkills,loyalty,raid,...third.flatMap(h=>[...h.skills]),{key:expel,title:"排异"},...caoSkills,...caiSkills,...simaSkills,...guoSkills,...riders.flatMap(h=>h.skills),luoSkill,qingguoSkill,chunSkill,haoSkill,shensu,zhengzi,sidiSkill,junxingSkill,yuceSkill,qianjuSkill,qingxiSkill,sandSkill,jiyuSkill,shenduanSkill,yonglueSkill,guizaoSkill,sunLiuJiyuSkill,dingpinSkill,faenSkill,jiebingSkill,hannanSkill,shixiaSkill,zhenfuSkill,jieDaiRide,jieDaiAmbush,xiaoguoSkill,zhengrong,hongju,qingce];
+  printed("msgs-2468-classic","sk-2469","翊赞"),printed("msgs-2468-classic","sk-2470","龙渊"),...commandSkills,loyalty,raid,...third.flatMap(h=>[...h.skills]),{key:expel,title:"排异"},...caoSkills,...caiSkills,...simaSkills,...guoSkills,...riders.flatMap(h=>h.skills),luoSkill,qingguoSkill,chunSkill,haoSkill,shensu,zhengzi,sidiSkill,junxingSkill,yuceSkill,qianjuSkill,qingxiSkill,sandSkill,jiyuSkill,shenduanSkill,yonglueSkill,guizaoSkill,sunLiuJiyuSkill,dingpinSkill,faenSkill,jiebingSkill,zhenfuSkill,jieDaiRide,jieDaiAmbush,xiaoguoSkill,zhengrong,hongju,qingce];
 type Skill=ReturnType<typeof printed>;
 
 export function owner(g:Game,p:Player,skill:Skill){

@@ -1,6 +1,6 @@
 import {actionProgram} from "./atomic/actions.ts";
 import {recruitment,materialFacts,prohibits,querySkills,unboundedRange} from "./atomic/queries.ts";
-import {historyPrograms} from "./skill-dsl/installed.ts";
+import {challengePrograms,historyPrograms} from "./skill-dsl/installed.ts";
 import {meetsThreshold} from "./atomic/history.ts";
 import {huang} from "./abilities/h207-binding.ts";
 import {guo,bique} from "./abilities/guo-binding.ts";
@@ -139,12 +139,16 @@ function extraNearTargets(s:Frame,p:Person,c:Command){
     return Math.max(1,d-rangeCredit(s,s.actor))===1;
   })?extra:0;
 }
-function allows(s: Frame, c: Command, tag: number, a: number, t: number) {
-  const p = s.people[a], q = s.people[t];
-  if (!p || !q) return false;
+export function comparisonRank(s:Frame,actor:number,id:number){
+  const [name,family,,rank]=catalog[id];
+  return s.book.some(r=>r.point==="@rank")?decide(s.book,rulesView(s),"@rank",actor,null,
+    {name,family:families[family]},rank,1,13):rank;
+}
+
+function rangeProfile(s:Frame,a:number,t:number,paid:number[]){
+  const p=s.people[a],q=s.people[t];
   const seats = s.people.map((_,i)=>i).filter(i=>s.people[i].life !== 2);
   const gap = Math.abs(seats.indexOf(a)-seats.indexOf(t));
-  const paid = a === s.actor ? c.costs : [];
   const mount = p.equipment.some(i=>catalog[i][4] === "offensive" && !paid.includes(i));
   const base = rule("distance", gap, seats.length-gap, +q.slots.includes("defensive"), +mount);
   const modifiers=s.book.some(r=>r.point==="@distance" || r.point==="@reach" || r.point==="@attackDistance") || rangeModified(s.book);
@@ -154,11 +158,24 @@ function allows(s: Frame, c: Command, tag: number, a: number, t: number) {
   const wounded=p.general==="msgs-3170-classic"?Math.max(1,rode-Math.max(0,p.cap-p.hp)):rode;
   const actual=a===s.owner && s.phase===3?Math.max(1,wounded-s.pilot.range):wounded;
   const count=rangeCredit(s,a),d=count?Math.max(1,actual-count):actual;
+  const weaponRange = catalog[weapon(p,paid) ?? -1]?.[5] ?? 1;
+  const range=v?statQuery(s.book,v,"@reach",a,weaponRange):weaponRange;
+  return {v,d,range};
+}
+
+function threatensAfter(s:Frame,a:number,t:number,paid:number[]){
+  const {v,d,range}=rangeProfile(s,a,t,paid);
+  const gap=v?decide(s.book,v,"@attackDistance",a,t,{name:""},d,1,65535):d;
+  return v?!!decide(s.book,v,"@inRange",a,t,{name:""},+(gap<=range),0,1):gap<=range;
+}
+
+function allows(s: Frame, c: Command, tag: number, a: number, t: number) {
+  const p = s.people[a], q = s.people[t];
+  if (!p || !q) return false;
+  const {v,d,range}=rangeProfile(s,a,t,a===s.actor?c.costs:[]);
   const hand = q.hand.filter(i=>s.actor !== t || !c.costs.includes(i)).length;
   const dup = tag === 11 && q.delayKinds.includes(2) || tag === 12 && q.delayKinds.includes(0) ||
     tag === 13 && q.delayKinds.includes(1);
-  const weaponRange = catalog[weapon(p,paid) ?? -1]?.[5] ?? 1;
-  const range=v?statQuery(s.book,v,"@reach",a,weaponRange):weaponRange;
   const limited=tag===6 || tag===13,name=a===s.actor?effective(c):"杀";
   const genius=unboundedRange(visible(s,p,a),name,limited) ||
     p.general==="msgs-2475-classic" && a===s.owner && s.phase===3 && s.flags.includes(chunRange);
@@ -179,10 +196,17 @@ function activate(s: Frame, p: Person, name: string) {
   if(name==="msgs-1532-classic/sk-1550")return p.general==="msgs-1532-classic" && s.actor===s.owner && s.phase===3 &&
     !s.flags.includes("jiyu/stop") && s.people.some((t,i)=>t.life===0 && t.hand.length && !s.flags.includes("jiyu/target/"+i));
   if (s.flags.includes(name)) return false;
-  if(name==="msgs-12848-classic/sk-12853")return p.general==="msgs-12848-classic"&&s.actor===s.owner&&s.phase===3&&p.hand.length>0&&
-    s.people.some((t,i)=>i!==s.owner&&t.life===0&&t.hand.length>0&&!skills.get(t.general)?.includes("谦节"));
-  if(name==="msgs-3664-classic/sk-3668")return p.general==="msgs-3664-classic"&&s.actor===s.owner&&s.phase===3&&p.hand.length>0&&
-    s.people.some((t,i)=>i!==s.owner&&t.life===0&&t.hand.length>0&&!skills.get(t.general)?.includes("谦节"));
+  const challenge=challengePrograms.find(a=>a.key===name);
+  if(challenge){
+    if(p.general!==challenge.versionKey||p.life!==0||s.actor!==s.owner||s.phase!==3||!has(s,p,name))return false;
+    return challenge.prices.some(price=>{
+      const costs=price[0]==="discardSlot"?[...p.hand,...p.equipment].filter(id=>catalog[id][4]===price[1]).map(i=>[i]):[[]];
+      return costs.some(paid=>s.people.some((t,i)=>i!==s.owner&&t.life===0&&
+        !(challenge.frequency==="target"&&s.flags.includes(name+"-"+i))&&
+        challenge.filters.every(k=>k==="comparable"?p.hand.length>0&&t.hand.length>0&&!has(s,t,"谦节"):
+          k==="higherHp"?t.hp>p.hp:threatensAfter(s,s.owner,i,paid))));
+    });
+  }
   if(name==="msgs-3338-classic/sk-3339")return has(s,p,name) && s.actor===s.owner && s.phase===3 &&
     p.hand.some(i=>!s.flags.includes(name+"/"+["基本","锦囊","锦囊","装备"][catalog[i][1]])) &&
     s.people.some((t,i)=>t.life===0 && t.hp<t.cap && !s.flags.includes(name+"/done/"+i));
@@ -201,8 +225,6 @@ function activate(s: Frame, p: Person, name: string) {
   if(name==="msgs-3986-classic/sk-3987")return p.general==="msgs-3986-classic" && s.actor===s.owner &&
     p.hand.some(i=>catalog[i][6]===1) && s.people.some((t,i)=>t.life===0 && i!==s.actor && !s.flags.includes("抚蛮/"+i));
   if(name==="msgs-3101-classic/sk-3103")return p.general==="msgs-3101-classic" && s.actor===s.owner && s.phase===3;
-  if(name==="msgs-1065-classic/sk-4656")return p.general==="msgs-1065-classic" && s.actor===s.owner && s.phase===3;
-  if(name==="msgs-2153-classic/sk-4658")return p.general==="msgs-2153-classic" && s.actor===s.owner && s.phase===3 && p.hand.length>0 && s.people.some(t=>t!==p && t.life===0 && t.hp>p.hp && t.hand.length>0);
   if(name===musterSkill.key)return p.general===commandHero && !s.pilot.spent && s.actor===s.owner &&
     s.people.some(t=>t.life===0 && t.equipment.length<5);
   if(name==="msgs-3120-classic/sk-3123")return p.general==="msgs-3120-classic" && s.actor===s.owner && s.phase===3 && p.awakened && p.fields.length>0 &&

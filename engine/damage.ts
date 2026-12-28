@@ -6,7 +6,7 @@ import {dzAfter} from "./abilities/du-zhong.ts";
 import { sealRescue } from "./abilities/endurance.ts";
 import { releaseChain,linkUp } from "./abilities/chain.ts";
 import {applied,absorbed as shieldReceipt} from "./impact.ts";
-import {qianPrevent} from "./abilities/h2-qian.ts";
+import {preventFrom} from "./atomic/challenges.ts";
 import { weatherDamage } from "./abilities/weather.ts";
 import { brink } from "./abilities/soul.ts";
 import { tryDefiance } from "./abilities/defiance.ts";
@@ -97,7 +97,7 @@ export function damage(g: Game, e: Extract<Effect, { kind: "damage" }>) {
   }
   if(g.sky)amount=weatherDamage(g,p.seat,amount,e.nature);
   if(g.scenario.training && amount>0 && protect(g,p))return;
-  if(qianPrevent(g,e,amount))return;
+  if(preventFrom(g,e,amount))return;
   const absorbed = Math.min(amount, p.shield);
   if (absorbed > 0) {
     statusChange(g,p,"absorb",absorbed);

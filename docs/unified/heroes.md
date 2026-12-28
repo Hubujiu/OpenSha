@@ -24,10 +24,10 @@ DSL-complete only when every initial skill has a complete DSL implementation.
 | --- | ---: |
 | Existing versions in the unified content catalog | 79 |
 | Initial hero-to-skill bindings | 133 |
-| Skills executed fully through the DSL | 51 |
+| Skills executed fully through the DSL | 55 |
 | Skills requiring both DSL and native code | 0 |
-| Remaining native skills | 82 |
-| Heroes with all initial skills completely in DSL | 30 |
+| Remaining native skills | 78 |
+| Heroes with all initial skills completely in DSL | 32 |
 
 The first ten DSL bindings are the seven classic base skills 咆哮、闭月、集智、连营、枭姬、英姿、马术
 and the individual 马术 bindings of 谋马超、马岱、SP庞德. The base seven have v2 content
@@ -69,6 +69,11 @@ skill of 界荀彧. The declared branches retain their printed skill origins.
 The independent replay checks closing draw supply and orientation. Each
 optional hand delivery rechecks the actual giver, recipient and card. Hand
 thresholds run after nested draw windows have settled.
+
+The payment and comparison book covers 强袭、驱虎、扞难、势吓. This
+completes 界典韦 and 界荀彧. 杨阜 and 牵招 still have one native reaction
+each. Each menu is reconstructed from seat order and current zones. Six
+in-range changes to accepted choice indices must fail independent replay.
 
 The history book implements 进讨、精策、奔袭 for 吴班、郭淮、吴懿.
 It separates shared-use ordinals, deduplicated public sequence numbers and

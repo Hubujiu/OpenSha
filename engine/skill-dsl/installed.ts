@@ -1,3 +1,5 @@
+import {skillChallenges} from "../../content/skill-challenges.ts";
+import {compileChallenges} from "./challenges.ts";
 import {skillQueries} from "../../content/skill-queries.ts";
 import {skillActions} from "../../content/skill-actions.ts";
 import {skillEvents} from "../../content/skill-events.ts";
@@ -12,4 +14,5 @@ import {compileHistory} from "./history.ts";
 export const compiledQueries=compileQueries(skillQueries);
 export const actionPrograms=compileActions(skillActions);
 export const eventPrograms=compileEvents(skillEvents);
+export const challengePrograms=compileChallenges(skillChallenges);
 export const historyPrograms=compileHistory(skillHistory);

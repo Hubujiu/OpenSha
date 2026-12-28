@@ -98,6 +98,27 @@ def rejected : Json := Json.mkObj [("accepted", toJson false)]
 def process (json : Json) : Except String Json := do
   let domain ← json.getObjValAs? String "domain"
   match domain with
+  | "challenge" =>
+    let id ← json.getObjValAs? Nat "id"
+    let some a := Challenge.book.find? (·.id == id) | return rejected
+    let flags ← json.getObjValAs? (List Bool) "facts"
+    let [alive,other,spent,peer,higher,near] := flags | return rejected
+    let left ← json.getObjValAs? Nat "left"
+    let right ← json.getObjValAs? Nat "right"
+    if left < 1 || left > 13 || right < 1 || right > 13 then return rejected
+    let r := if a.settle.isEmpty then "paid" else Challenge.rank left right
+    return accepted (Json.mkObj [
+      ("allowed",toJson (Challenge.allowed a alive other spent peer higher near)),
+      ("result",toJson r),("program",toJson (Challenge.program a r))])
+  | "relation" =>
+    let source ← json.getObjValAs? Nat "source"
+    let opened ← json.getObjValAs? Nat "opened"
+    let actor ← json.getObjValAs? Nat "actor"
+    let turn ← json.getObjValAs? Nat "turn"
+    let rng ← json.getObjValAs? Nat "rng"
+    let pool ← json.getObjValAs? (List Nat) "pool"
+    return accepted (Json.mkObj [("expired",toJson (Challenge.expires source opened actor turn)),
+      ("sample",toJson (Challenge.sample pool rng))])
   | "history" =>
     let id ← json.getObjValAs? Nat "id"
     let some a := UseHistory.book.find? (·.id == id) | return rejected

@@ -2,7 +2,7 @@ import {eventRules} from "./atomic/events.ts";
 import {skipPhase} from "./atomic/queries.ts";
 import {queueYuePilot} from "./abilities/h3-yue.ts";
 import {guanPhase} from "./abilities/guan.ts";
-import {qianClose} from "./abilities/h2-qian.ts";
+import {closeWards} from "./atomic/challenges.ts";
 import {offerJieDai,resetJieDai} from "./abilities/h2-jie-dai.ts";
 import {phaseSunLiu,endDiscardSunLiu} from "./abilities/h4c-sun-liu.ts";
 import {endHan,phaseHan} from "./abilities/h4b-han.ts";
@@ -300,7 +300,7 @@ function advance(g: Game) {
       case "resume": resume(g); break;
       case "next": {
         pilotPhase(g,g.players[g.turn.seat],"finish");
-        qianClose(g);
+        closeWards(g);
         if(g.h109c)fumanEnd(g,g.turn.seat);
         const extra = g.extraTurns.pop();
         if (extra !== undefined) {

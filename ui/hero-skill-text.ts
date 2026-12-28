@@ -2,7 +2,7 @@
 // engine/abilities. These strings are presentation only, never rule input.
 // Keep different classic / 界 / 谋 versions separate even when titles match.
 export const heroSkillText: Readonly<Record<string,string>> = {
-  // msgs-2828.ts, mi-gift.ts, ma-gift.ts, h4-pilot.ts
+  // msgs-2828.ts, mi-gift.ts, ma-gift.ts, skill-events.ts, skill-challenges.ts
   "msgs-2828-classic/sk-2829":"出牌阶段使用单张牌，若为本阶段首次使用的花色：第二种可令一人摸两张，第三种可弃一人的一张牌，第四种可对其他一人造成一点伤害。效果在该牌结算后选择。",
   "msgs-2762-classic/sk-2772":"出牌阶段限一次，将点数之和恰为十三的手牌或装备交给另一名角色，并令其回复一点体力。",
   "msgs-2762-classic/sk-2773":"游戏开始发牌时，额外摸等同于自己体力上限的牌。",

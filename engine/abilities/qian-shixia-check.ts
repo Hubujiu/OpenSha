@@ -1,11 +1,14 @@
+import {comparisonRank} from "../intent.ts";
+import {challengePrograms} from "../skill-dsl/installed.ts";
 import type {Frame,Command} from "../kernel.ts";
-import {catalog,roster,pilotRoster} from "../generated.ts";
+import {roster,pilotRoster} from "../generated.ts";
 import {hand,gear,delay,table,trash} from "../movement.ts";
-import type {QianWard} from "./h2-qian.ts";
-const version="msgs-12848-classic",key=version+"/sk-12853",tags=["qianTarget","qianOwner","qianPeer"],same=(x:unknown,y:unknown)=>JSON.stringify(x)===JSON.stringify(y);
+import type {Ward as QianWard} from "../atomic/challenges.ts";
+const {versionKey:version,key}=challengePrograms.find(a=>a.compare?.channel===2)!;
+const tags=["qianTarget","qianOwner","qianPeer"],same=(x:unknown,y:unknown)=>JSON.stringify(x)===JSON.stringify(y);
 const skills=new Map<string,readonly string[]>([...roster,...pilotRoster].map(h=>[h.name,h.skills]));
 const targets=(s:Frame)=>s.people.flatMap((p,i)=>i!==s.owner&&p.life===0&&p.hand.length&&!skills.get(p.general)?.includes("谦节")?[i]:[]);
-const isQian=(s:Frame)=>s.people[s.owner]?.general===version&&s.people[s.owner].life===0&&!!s.people[s.owner].hand.length&&s.phase===3;
+const ownsComparison=(s:Frame)=>s.people[s.owner]?.general===version&&s.people[s.owner].life===0&&!!s.people[s.owner].hand.length&&s.phase===3;
 const quiet=(s:Frame,t:Frame)=>!t.transfers.length&&s.people.every((p,i)=>same(p.hand,t.people[i].hand)&&p.hp===t.people[i].hp);
 const empty=(s:Frame)=>!s.pilot.qianTargets.length&&!s.pilot.qianCards.length&&!s.pilot.qianPending.length&&!s.pilot.qianResults.length;
 const noCompare=(s:Frame)=>!tags.includes(s.pilot.tag)&&empty(s)&&s.pilot.qianRng===0;
@@ -62,11 +65,11 @@ export function qianMatches(s:Frame,t:Frame,c:Command){
  const p=s.pilot,q=t.pilot,tag=p.tag,next=q.tag,sameTurn=s.turn===t.turn&&s.owner===t.owner&&t.phase===3;
  if(!scope(s)||!scope(t)||!losses(s,t)||!shieldMatches(s,t,c))return false;
  const stable=()=>wards(s,t,null)&&q.qianDiscard.length===0;
- if(c.kind===1&&c.name===key)return stable()&&isQian(s)&&s.actor===s.owner&&!s.flags.includes(key)&&targets(s).length>0&&
+ if(c.kind===1&&c.name===key)return stable()&&ownsComparison(s)&&s.actor===s.owner&&!s.flags.includes(key)&&targets(s).length>0&&
     p.qianPending.length===0&&quiet(s,t)&&sameTurn&&next==="qianTarget"&&t.actor===s.owner&&t.prompt===2&&
     same(q.qianTargets,targets(s))&&t.count===q.qianTargets.length+1&&!q.qianCards.length&&!q.qianPending.length&&!q.qianResults.length&&q.qianRng===0&&!t.flags.includes(key);
  if(tag==="qianTarget"){
-  if(!stable()||!isQian(s)||s.actor!==s.owner||s.prompt!==2||s.flags.includes(key)||c.kind!==0||
+  if(!stable()||!ownsComparison(s)||s.actor!==s.owner||s.prompt!==2||s.flags.includes(key)||c.kind!==0||
     !same(p.qianTargets,targets(s))||s.count!==p.qianTargets.length+1||p.qianPending.length!==0||!quiet(s,t)||!sameTurn)return false;
   if(c.choice===s.count-1)return noCompare(t)&&!t.flags.includes(key);
   const target=p.qianTargets[c.choice];
@@ -76,7 +79,7 @@ export function qianMatches(s:Frame,t:Frame,c:Command){
  }
  if(tag==="qianOwner"||tag==="qianPeer"){
   const a=p.qianPending[0];
-  if(!a||p.qianPending.length!==1||!isQian(s)||a.owner!==s.owner||!targets(s).includes(a.target)||!s.flags.includes(key)||s.prompt!==2||
+  if(!a||p.qianPending.length!==1||!ownsComparison(s)||a.owner!==s.owner||!targets(s).includes(a.target)||!s.flags.includes(key)||s.prompt!==2||
     c.kind!==0||s.actor!==(tag==="qianOwner"?s.owner:a.target)||!same(p.qianCards,s.people[s.actor].hand)||s.count!==p.qianCards.length)return false;
   const card=p.qianCards[c.choice];if(card===undefined)return false;
   if(tag==="qianOwner")return stable()&&a.first===0&&quiet(s,t)&&sameTurn&&next==="qianPeer"&&t.actor===a.target&&t.prompt===2&&
@@ -84,7 +87,7 @@ export function qianMatches(s:Frame,t:Frame,c:Command){
     t.count===q.qianCards.length&&!q.qianResults.length&&Number.isSafeInteger(q.qianRng)&&q.qianRng>=0&&q.qianRng<4294967296;
   const first=a.first-1;if(a.first<=0||first===card||!s.people[a.owner].hand.includes(first)||tags.includes(next)||q.qianPending.length||q.qianTargets.length||q.qianCards.length||q.qianRng!==0||
    !Number.isSafeInteger(p.qianRng)||p.qianRng<0||p.qianRng>=4294967296)return false;
-  const ar=catalog[first][3],br=catalog[card][3];
+  const ar=comparisonRank(s,a.owner,first),br=comparisonRank(s,a.target,card);
   const result={owner:a.owner,target:a.target,cards:[first,card],ranks:[ar,br],winner:ar===br?0:(ar>br?a.owner:a.target)+1,loser:ar===br?0:(ar>br?a.target:a.owner)+1};
   const move=(id:number,src:number,dst:number)=>({id,src,dst,bottom:false});
   if(!same(q.qianResults,[result])||!same(t.transfers.slice(0,4),[move(first,hand(a.owner),table),move(card,hand(a.target),table),move(first,table,trash),move(card,table,trash)])||

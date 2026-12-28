@@ -1,3 +1,6 @@
+import {skillChallenges} from "../../content/skill-challenges.ts";
+import {compileChallenges,challengeOperations} from "./challenges.ts";
+import type {ChallengeProgram} from "./challenges.ts";
 import type {General} from "../cards.ts";
 import type {Rule} from "../ruleset/language.ts";
 import {loadPack,readPack} from "../ruleset/pack.ts";
@@ -13,7 +16,7 @@ import {skillActions} from "../../content/skill-actions.ts";
 import {skillEvents} from "../../content/skill-events.ts";
 import {builtinSkillLibrary} from "../../content/skill-library.ts";
 import {wuSkillLibrary} from "../../content/wu-skill-library.ts";
-import {actionPrograms,compiledQueries,eventPrograms,historyPrograms} from "./installed.ts";
+import {challengePrograms,actionPrograms,compiledQueries,eventPrograms,historyPrograms} from "./installed.ts";
 import {compileQueries} from "./queries.ts";
 import {compileActions} from "./actions.ts";
 import type {ActionProgram,Instruction} from "./actions.ts";
@@ -22,10 +25,10 @@ import type {CompiledEvent} from "./events.ts";
 import {compileSkillLibrary} from "./library.ts";
 import {freezeData,invalid,list,object,plainData,text} from "./data.ts";
 
-type SourceProgram=Readonly<{kind:"rule"|"library"|"query"|"action"|"event"|"history";data:unknown}>;
+type SourceProgram=Readonly<{kind:"rule"|"library"|"query"|"action"|"event"|"history"|"challenge";data:unknown}>;
 type SourceSkill=Readonly<{key:string;source:SkillBinding["source"];programs:readonly SourceProgram[]}>;
 type SourceHero=Readonly<{versionKey:string;profile:General;skills:readonly SourceSkill[]}>;
-type Executable=Rule|HistoryProgram|ActionProgram|CompiledEvent|typeof compiledQueries[number];
+type Executable=Rule|ChallengeProgram|HistoryProgram|ActionProgram|CompiledEvent|typeof compiledQueries[number];
 type CheckedProgram=Readonly<{kind:SourceProgram["kind"];executable:Executable;capabilities:readonly string[]}>;
 type CheckedHero=Readonly<{versionKey:string;profile:General;skills:readonly Readonly<{
   key:string;programs:readonly CheckedProgram[];
@@ -38,6 +41,7 @@ const receipts=new WeakSet<CatalogAdmission>();
 const rawPrograms=new Map<number,SourceProgram>();
 const installed=new Map<number,Executable>();
 for(const [kind,source,book] of [
+  ["challenge",skillChallenges,challengePrograms],
   ["history",skillHistory,historyPrograms],["query",skillQueries,compiledQueries],["action",skillActions,actionPrograms],["event",skillEvents,eventPrograms],
 ] as const){
   for(const data of source){
@@ -120,12 +124,12 @@ function recompile(program:SourceProgram,owner:SourceHero,key:string):CheckedPro
       return {kind,executable,capabilities:ruleCapabilities(executable)};
     });
   }
-  const executable=kind==="query"?compileQueries([data])[0]:
+  const executable=kind==="challenge"?compileChallenges([data])[0]:kind==="query"?compileQueries([data])[0]:
     kind==="action"?compileActions([data])[0]:kind==="history"?compileHistory([data])[0]:compileEvents([data])[0];
   if(executable.versionKey!==owner.versionKey||executable.key!==key||
       "order" in executable&&executable.order==="equipment"||
       !same(executable,installed.get(executable.id)))invalid("uninstalled program");
-  const ids="listen" in executable?capabilities(historyOperations(executable)):"blocks" in executable?capabilities([
+  const ids="prices" in executable?capabilities(challengeOperations(executable)):"listen" in executable?capabilities(historyOperations(executable)):"blocks" in executable?capabilities([
     ...executable.blocks.flatMap(block=>block.flatMap(op=>op[0]==="giveUpTo"?["giveUpTo","giftCards","announce"]:
       [op[0]==="pay"?"payCards":op[0]])),...executable.repeat?["nextPoint"]:[]]):
     "cards" in executable?actionCapabilities(executable):capabilities([executable.point]);

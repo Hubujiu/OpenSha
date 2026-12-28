@@ -1,8 +1,8 @@
 import OpenSha.Intent
 namespace OpenSha.PrivateCompare
-def version := "msgs-3664-classic"
-def key := version ++ "/sk-3668"
-def isYang (s : Frame) :=
+def version := ((Challenge.channel 1).map Challenge.Plan.versionKey).getD ""
+def key := ((Challenge.channel 1).map Challenge.Plan.key).getD ""
+def ownsComparison (s : Frame) :=
   (s.people[s.owner]?).any (fun p => p.general == version && p.life == 0 && !p.hand.isEmpty) && s.phase == 3
 def targets (s : Frame) : List Nat :=
   s.people.zipIdx.filterMap fun (p,i) =>
@@ -16,10 +16,10 @@ def noCompare (t : Frame) := !tags.contains t.pilot.tag && empty t
 def sameTurn (s t : Frame) := s.turn == t.turn && s.owner == t.owner && t.phase == 3
 def selected (s : Frame) (c : Command) :=
   (s.pilot.compareCards[c.choice]?)
-def result (a : ComparePending) (card : Nat) : CompareResult :=
+def result (s : Frame) (a : ComparePending) (card : Nat) : CompareResult :=
   let first := a.first-1
-  let ar := (Deck.card first).rank
-  let br := (Deck.card card).rank
+  let ar := Intent.comparisonRank s a.owner first
+  let br := Intent.comparisonRank s a.target card
   ⟨a.owner,a.target,[first,card],[ar,br],if ar == br then 0 else (if ar > br then a.owner else a.target)+1,
     if ar == br then 0 else (if ar > br then a.target else a.owner)+1⟩
 def moves (a : ComparePending) (card : Nat) : List Routing.Move :=
@@ -28,12 +28,12 @@ def accepts (s t : Frame) (c : Command) : Bool :=
   let p := s.pilot
   let q := t.pilot
   if c.kind == 1 && c.name == key then
-    isYang s && s.actor == s.owner && !s.flags.contains key && !(targets s).isEmpty &&
+    ownsComparison s && s.actor == s.owner && !s.flags.contains key && !(targets s).isEmpty &&
     p.comparePending.isEmpty && quiet s t && sameTurn s t && q.tag == "compareTarget" && t.actor == s.owner && t.prompt == 2 &&
     q.compareTargets == targets s && t.count == q.compareTargets.length+1 && q.compareCards.isEmpty &&
     q.comparePending.isEmpty && q.compareResults.isEmpty && !t.flags.contains key
   else if p.tag == "compareTarget" then
-    isYang s && s.actor == s.owner && s.prompt == 2 && !s.flags.contains key && c.kind == 0 &&
+    ownsComparison s && s.actor == s.owner && s.prompt == 2 && !s.flags.contains key && c.kind == 0 &&
     p.compareTargets == targets s && s.count == p.compareTargets.length+1 && p.comparePending.isEmpty && quiet s t && sameTurn s t &&
     (if c.choice+1 == s.count then noCompare t && !t.flags.contains key
      else (p.compareTargets[c.choice]?).any (fun target =>
@@ -43,7 +43,7 @@ def accepts (s t : Frame) (c : Command) : Bool :=
   else if p.tag == "compareOwner" || p.tag == "comparePeer" then
     match p.comparePending with
     | [a] =>
-      isYang s && a.owner == s.owner && (targets s).contains a.target && s.flags.contains key && s.prompt == 2 &&
+      ownsComparison s && a.owner == s.owner && (targets s).contains a.target && s.flags.contains key && s.prompt == 2 &&
       c.kind == 0 && s.actor == (if p.tag == "compareOwner" then s.owner else a.target) &&
       (s.people[s.actor]?).any (fun viewer => p.compareCards == viewer.hand) && s.count == p.compareCards.length &&
       (selected s c).any (fun card =>
@@ -53,7 +53,7 @@ def accepts (s t : Frame) (c : Command) : Bool :=
           (s.people[a.target]?).any (fun peer => q.compareCards == peer.hand) && t.count == q.compareCards.length && q.compareResults.isEmpty
         else a.first > 0 && a.first-1 != card && (s.people[s.owner]?).any (fun owner => owner.hand.contains (a.first-1)) &&
           !tags.contains q.tag && q.comparePending.isEmpty && q.compareTargets.isEmpty && q.compareCards.isEmpty &&
-          q.compareResults == [result a card] && t.transfers.take 4 == moves a card &&
+          q.compareResults == [result s a card] && t.transfers.take 4 == moves a card &&
           (s.turn != t.turn || t.flags.contains key))
     | _ => false
   else p.comparePending.isEmpty && p.compareTargets.isEmpty && p.compareCards.isEmpty && noCompare t &&

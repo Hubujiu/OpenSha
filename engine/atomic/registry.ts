@@ -10,12 +10,14 @@ export type ActionCapability = "confirmAction"|"selectCards"|"selectTargets"|"pa
 export type EventCapability = "ifHandBelow"|"turnOver"|"giveUpTo"|"choose"|"claim"|"take"|"arrangeTop"|"judge"|"turnBonus"|
   "distribute"|"nextPoint"|"again"|"resolveStrike"|"resumeUse";
 
+export type ChallengeCapability = "afterCostRange"|"higherHp"|"comparable"|"compareRanks"|"chooseInRange"|"preventFrom"|"discardRandom";
+
 export type HistoryCapability = "countUse"|"onCount"|"atClose"|"denyResponse"|"addUseDamage"|
   "reduceDistance"|"allNear"|"ignoreArmor"|"moreTargets";
 
 export type Capability = Readonly<{
   id:string;
-  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability;
+  operation:OperationName|"ask"|"modifier"|QueryPoint|ActionCapability|EventCapability|HistoryCapability|ChallengeCapability;
   reads:readonly string[];
   writes:readonly string[];
   suspends:boolean;
@@ -24,6 +26,20 @@ export type Capability = Readonly<{
 }>;
 
 const definitions:Capability[]=[
+  {id:"filter.afterCostRange",operation:"afterCostRange",reads:["equipment","price","living","modifiers"],writes:[],suspends:false,
+    contracts:["OpenSha.Challenge.range_required"],boundary:"Range is recomputed after removing the proposed price from equipment."},
+  {id:"filter.higherHp",operation:"higherHp",reads:["hp"],writes:[],suspends:false,
+    contracts:["OpenSha.Challenge.higher_required"],boundary:"Compare the current HP of the two participants before commitment."},
+  {id:"filter.comparable",operation:"comparable",reads:["hand","living","permission"],writes:[],suspends:false,
+    contracts:["OpenSha.Challenge.peer_required","OpenSha.Challenge.unspent"],boundary:"Both participants must have a legal hand card and an unused quota."},
+  {id:"choice.compareRanks",operation:"compareRanks",reads:["hand","rank","actor"],writes:["hand","events","discard","continuations"],suspends:true,
+    contracts:["OpenSha.Challenge.tie_not_win","OpenSha.Challenge.win_iff","OpenSha.Challenge.sealed_owned"],boundary:"The second seat sees only its own hand. Reveal both committed cards before applying the selected outcome."},
+  {id:"choice.chooseInRange",operation:"chooseInRange",reads:["living","equipment","modifiers"],writes:["continuations"],suspends:true,
+    contracts:["OpenSha.Challenge.chosen_in_range"],boundary:"Re-evaluate the source seat's reach after both cards leave their hands."},
+  {id:"relation.preventFrom",operation:"preventFrom",reads:["source","target","turn"],writes:["prevention","events"],suspends:false,
+    contracts:["OpenSha.Challenge.ward_expiry","OpenSha.Challenge.foreign_source"],boundary:"A source-specific prevention relation expires at the end of that source's next turn."},
+  {id:"card.discardRandom",operation:"discardRandom",reads:["hand","equipment","permission","rng"],writes:["rng","discard","events"],suspends:false,
+    contracts:["OpenSha.Challenge.sample_owned","OpenSha.Challenge.empty_pool"],boundary:"Sample once from the current discardable set and record the generator transition."},
   {id:"guard.handBelow",operation:"ifHandBelow",reads:["hand","life","hp","maxHp"],writes:["continuations"],suspends:false,
     contracts:["OpenSha.EventProgram.below_iff"],boundary:"Measure a living bound recipient's hand after earlier draw effects and their nested windows settle."},
   {id:"status.turnOver",operation:"turnOver",reads:["owner","phase","choice","orientation"],writes:["orientation","edits"],suspends:false,

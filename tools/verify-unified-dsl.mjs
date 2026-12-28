@@ -1,3 +1,6 @@
+import {challengePrograms} from "../engine/skill-dsl/installed.ts";
+import {matchesOutcome,rankResult,targetAllows,wardExpires} from "../engine/atomic/challenges.ts";
+import {randomIndex} from "../engine/zones.ts";
 import {historyPrograms} from "../engine/skill-dsl/installed.ts";
 import {committedEdit,distanceCredit,meetsThreshold,allNear} from "../engine/atomic/history.ts";
 import {closingSettlement} from "../engine/skill-dsl/closing.ts";
@@ -243,6 +246,29 @@ for(let limit=1;limit<=6;limit++){
   }
 }
 
+for(const a of challengePrograms)for(let mask=0;mask<64;mask++){
+  const facts=Array.from({length:6},(_,bit)=>!!(mask&(1<<bit)));
+  const ranks=mask===59?Array.from({length:13*13},(_,i)=>[1+Math.floor(i/13),1+i%13]):
+    [[1,13],[13,1],[5,5],[0,2],[1,14]];
+  for(const [left,right] of ranks)add({domain:"challenge",id:a.id,facts,left,right},()=>{
+    const compared=rankResult(left,right),result=a.compare?compared:"paid";
+    const body=a.body.find(([condition])=>matchesOutcome(condition,result))?.[1]??[];
+    const flat=body.flatMap(op=>op[0]==="chooseInRange"?[op,...op[3]]:[op]);
+    const program=flat.map(([name,actor,target,amount])=>
+      ({name,actor,target:name==="damage"?target:"",amount:name==="damage"?amount:0}));
+    return {allowed:targetAllows(a.filters,...facts),result,program};
+  });
+}
+for(const source of [0,1,4])for(const actor of [0,1,4])for(const turn of [1,2,3,8,20])
+  for(const pool of [[],[7],[5,3,2,1,0],[59,102,39,92,128,161,0]])for(const rng of [0,1,91,65536,2147483648,4294967295]){
+    const opened=2;
+    add({domain:"relation",actor,source,opened,turn,pool,rng},()=>{
+      const g={rng};
+      const sample=pool.length?[pool[randomIndex(g,pool.length)],g.rng]:null;
+      return {expired:wardExpires({owner:3,source,opened},actor,turn),sample};
+    });
+  }
+
 for(const a of historyPrograms)for(const count of [0,1,2,3,4,8,32,162])for(const hp of [1,2,3,4,8,32])
   for(const spent of [false,true])for(const distances of [[],[1],[2],[1,1,1,1],[1,2,1,1],[4,1,1,1]]){
     const cap=Math.max(4,hp);
@@ -304,7 +330,7 @@ writeFileSync(auditPath,["import OpenSha","import OpenSha.Unified","import OpenS
   "    | some info => unless info.isTheorem do throwError \"Contract is not a theorem: {name}\"",
   "    | none => throwError \"Missing contract: {name}\"",
   "  for (name, info) in env.constants do",
-  "    if ((`OpenSha.Unified).isPrefixOf name || (`OpenSha.UnifiedLowering).isPrefixOf name || (`OpenSha.UseHistory).isPrefixOf name || required.contains name) && info.isTheorem then",
+  "    if ((`OpenSha.Unified).isPrefixOf name || (`OpenSha.UnifiedLowering).isPrefixOf name || (`OpenSha.UseHistory).isPrefixOf name || (`OpenSha.Challenge).isPrefixOf name || required.contains name) && info.isTheorem then",
   "      let axioms ← collectAxioms name","      for ax in axioms do",
   "        unless #[`propext, `Classical.choice, `Quot.sound].contains ax do",
   "          throwError \"Untrusted axiom {ax} in {name}\"",
@@ -336,7 +362,7 @@ for(let i=0;i<rows.length;i++){
 const report={schemaVersion:1,counts,total:rows.length,routingMoves,contracts,
   claim:"Finite differential observations; not a proof of all TypeScript executions.",
   paths:["engine/health.ts","engine/usage.ts","engine/ledger.ts","engine/match.ts","engine/skill-dsl/compiler.ts","engine/atomic/lower.ts","engine/atomic/actions.ts","engine/atomic/queries.ts","engine/atomic/events.ts",
-    "engine/ruleset/core.ts","engine/ruleset/permissions.ts","engine/intent.ts"]};
+    "engine/atomic/history.ts","engine/atomic/challenges.ts","engine/ruleset/core.ts","engine/ruleset/permissions.ts","engine/intent.ts"]};
 writeFileSync(resolve(work,"differential.json"),JSON.stringify(report,null,2)+"\n");
 console.log("Matched "+rows.length+" independent Lean/host observations: "+JSON.stringify(counts));
 console.log("Checked "+routingMoves+" physical transfers and actual reply rollback/cold recovery.");

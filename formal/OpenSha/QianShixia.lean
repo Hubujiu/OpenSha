@@ -1,12 +1,12 @@
 import OpenSha.Intent
 namespace OpenSha.QianShixia
-def version := "msgs-12848-classic"
-def key := version ++ "/sk-12853"
+def version := ((Challenge.channel 2).map Challenge.Plan.versionKey).getD ""
+def key := ((Challenge.channel 2).map Challenge.Plan.key).getD ""
 def tags := ["qianTarget","qianOwner","qianPeer"]
 def targets (s : Frame) : List Nat :=
   s.people.zipIdx.filterMap fun (p,i) => if i != s.owner && p.life == 0 && !p.hand.isEmpty &&
     !(((Roster.lookup p.general).map (·.skills)).getD []).contains "谦节" then some i else none
-def isQian (s : Frame) :=
+def ownsComparison (s : Frame) :=
   (s.people[s.owner]?).any (fun p => p.general == version && p.life == 0 && !p.hand.isEmpty) && s.phase == 3
 def quiet (s t : Frame) :=
   t.transfers.isEmpty && (s.people.zip t.people).all (fun (p,q) => p.hand == q.hand && p.hp == q.hp)
@@ -24,7 +24,7 @@ structure WardClock where
   live : List Bool
   active : List QianWard
   expired : List QianExpire
-def ends (owner turn : Nat) (w : QianWard) := w.source == owner && w.opened < turn
+def ends (owner turn : Nat) (w : QianWard) := Challenge.expires w.source w.opened owner turn
 def walk : WardClock → List Schedule.Tick → WardClock
   | s, [] => s
   | s, x::xs =>
@@ -69,10 +69,10 @@ def losses (s t : Frame) : Bool :=
     (t.people[r.owner]?).any (fun p => p.general == version) && r.actor < t.people.length &&
     ((r.kind == "discard" && r.actor == r.owner) || r.kind == "take") &&
     (t.transfers[r.index]?).any (fun m => m.id == r.card && m.dst == 1 && [3+4*r.owner,4+4*r.owner,5+4*r.owner].contains m.src))
-def result (a : ComparePending) (card : Nat) : CompareResult :=
+def result (s : Frame) (a : ComparePending) (card : Nat) : CompareResult :=
   let first := a.first-1
-  let ar := (Deck.card first).rank
-  let br := (Deck.card card).rank
+  let ar := Intent.comparisonRank s a.owner first
+  let br := Intent.comparisonRank s a.target card
   ⟨a.owner,a.target,[first,card],[ar,br],if ar == br then 0 else (if ar > br then a.owner else a.target)+1,
     if ar == br then 0 else (if ar > br then a.target else a.owner)+1⟩
 def moves (a : ComparePending) (card : Nat) : List Routing.Move :=
@@ -81,16 +81,15 @@ def stable (s t : Frame) := wards s t none && t.pilot.qianDiscard.isEmpty
 def settled (s t : Frame) (a : ComparePending) (card : Nat) : Bool :=
   let p := s.pilot
   let q := t.pilot
-  let ar := (Deck.card (a.first-1)).rank
-  let br := (Deck.card card).rank
+  let ar := Intent.comparisonRank s a.owner (a.first-1)
+  let br := Intent.comparisonRank s a.target card
   if ar > br then wards s t (some ⟨a.owner,a.target,s.turn⟩) && q.qianDiscard.isEmpty
   else
     wards s t none && !(s.book.any (fun r => r.point == "@discardable")) &&
     (s.people[a.owner]?).any (fun owner =>
       let pool := owner.hand.filter (· != a.first-1) ++ owner.equipment
       if pool.isEmpty then q.qianDiscard.isEmpty else
-      let rng := (1664525*p.qianRng+1013904223)%4294967296
-      (pool[rng*pool.length/4294967296]?).any (fun chosen =>
+      (Challenge.sample pool p.qianRng).any (fun (chosen,rng) =>
         match q.qianDiscard with
         | [r] => r.owner == a.owner && r.card == chosen && r.rngBefore == p.qianRng && r.rngAfter == rng &&
           (q.qianLoss.drop p.qianLoss.length).any (fun x => x.owner == a.owner && x.card == chosen && x.turn == s.turn && x.kind == "discard")
@@ -124,12 +123,12 @@ def accepts (s t : Frame) (c : Command) : Bool :=
   let sameTurn := s.turn == t.turn && s.owner == t.owner && t.phase == 3
   scope s && scope t && losses s t && shieldMatches s t c &&
   (if c.kind == 1 && c.name == key then
-    stable s t && isQian s && s.actor == s.owner && !s.flags.contains key && !(targets s).isEmpty &&
+    stable s t && ownsComparison s && s.actor == s.owner && !s.flags.contains key && !(targets s).isEmpty &&
     p.qianPending.isEmpty && quiet s t && sameTurn && q.tag == "qianTarget" && t.actor == s.owner && t.prompt == 2 &&
     q.qianTargets == targets s && t.count == q.qianTargets.length+1 && q.qianCards.isEmpty && q.qianPending.isEmpty &&
     q.qianResults.isEmpty && q.qianRng == 0 && !t.flags.contains key
   else if p.tag == "qianTarget" then
-    stable s t && isQian s && s.actor == s.owner && s.prompt == 2 && !s.flags.contains key && c.kind == 0 &&
+    stable s t && ownsComparison s && s.actor == s.owner && s.prompt == 2 && !s.flags.contains key && c.kind == 0 &&
     p.qianTargets == targets s && s.count == p.qianTargets.length+1 && p.qianPending.isEmpty && quiet s t && sameTurn &&
     (if c.choice+1 == s.count then noCompare t && !t.flags.contains key
      else (p.qianTargets[c.choice]?).any (fun target =>
@@ -139,7 +138,7 @@ def accepts (s t : Frame) (c : Command) : Bool :=
       t.count == q.qianCards.length && q.qianResults.isEmpty && q.qianRng == 0))
   else if p.tag == "qianOwner" || p.tag == "qianPeer" then
     match p.qianPending with
-    | [a] => isQian s && a.owner == s.owner && (targets s).contains a.target && s.flags.contains key && s.prompt == 2 &&
+    | [a] => ownsComparison s && a.owner == s.owner && (targets s).contains a.target && s.flags.contains key && s.prompt == 2 &&
       c.kind == 0 && s.actor == (if p.tag == "qianOwner" then s.owner else a.target) &&
       (s.people[s.actor]?).any (fun viewer => p.qianCards == viewer.hand) && s.count == p.qianCards.length &&
       (p.qianCards[c.choice]?).any (fun card =>
@@ -150,7 +149,7 @@ def accepts (s t : Frame) (c : Command) : Bool :=
           q.qianResults.isEmpty && q.qianRng < 4294967296
         else a.first > 0 && a.first-1 != card && (s.people[a.owner]?).any (fun owner => owner.hand.contains (a.first-1)) &&
           !tags.contains q.tag && q.qianPending.isEmpty && q.qianTargets.isEmpty && q.qianCards.isEmpty && q.qianRng == 0 &&
-          p.qianRng < 4294967296 && q.qianResults == [result a card] && t.transfers.take 4 == moves a card &&
+          p.qianRng < 4294967296 && q.qianResults == [result s a card] && t.transfers.take 4 == moves a card &&
           (s.turn != t.turn || t.flags.contains key) && settled s t a card)
     | _ => false
   else stable s t && p.qianPending.isEmpty && p.qianTargets.isEmpty && p.qianCards.isEmpty && noCompare t &&

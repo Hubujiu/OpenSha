@@ -164,6 +164,21 @@ and target expansion. Differential cases include full and partial thresholds,
 foreign flags, spent flags, distance after payment and empty neighborhoods.
 The host still supplies the public event stream and the timing of fan-out.
 
+## Private comparison and paid alternatives
+
+The checked plan contains price alternatives, seat filters, a quota scope
+and branches over the result. `Challenge.lean` proves compulsory eligibility
+facts, ownership of sealed hand cards, the tie rule, reach, ward expiry
+and membership of a sampled discard. `ChallengeReplay.lean` reconstructs
+the payment channel from accepted indices and projected zones. It checks
+the private prompts, ordered charges, injury target or intervention, and
+final absence of pending choices. A lethal HP cost may suspend for rescue.
+The processing channels retain their explicit private and transfer
+certificates. All three use rank modifiers at the correct actor.
+The executable contracts cover the installed programs. The theorem for
+private-step preservation depends on the full frame comparison. It does
+not assert that every possible host callback preserves private state.
+
 ## Scheduling model
 
 The [TLA+ model](tla/README.md) covers the bounded scheduler abstraction and

@@ -1,3 +1,4 @@
+import {challengeChannel} from "./atomic/challenges.ts";
 import {skipPhase} from "./atomic/queries.ts";
 import {visible} from "./intent.ts";
 import {ruleIdentity} from "../content/identity-pool.ts";
@@ -89,8 +90,8 @@ export function project(g: Game) {
   const count = q?.kind === "draft" ? g.draft!.pool[q.actor].length :
     q?.kind === "pick" ? q.options.length : q?.kind === "discard" ? q.count : 0;
   const first=q?.kind==="pick"?q.options[0]?.steps[0]:undefined;
-  const comparison=first?.kind==="privateCompare"?first.stage:"";
-  const qianComparison=first?.kind==="qianCompare"?first.stage:"";
+  const comparison=first?.kind==="challenge"&&challengeChannel(first.id)===1?first.stage:"";
+  const qianComparison=first?.kind==="challenge"&&challengeChannel(first.id)===2?first.stage:"";
   const memory=g.cai?.memory;
   const declaration=first?.kind==="cai"&&first.stage==="commit"&&q?.kind==="pick"&&memory&&first.action.type==="play"
     ? {name:first.action.as??"",prior:memory.names,position:memory.next,cards:q.options.flatMap(o=>{

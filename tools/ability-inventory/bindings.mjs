@@ -25,6 +25,7 @@ export function installedBindings(program, root, skills, atomicNames) {
   const catalog = value('content/hero-catalog.ts', 'heroCatalog');
   const queries = value('content/skill-queries.ts', 'skillQueries');
   const actions = value('content/skill-actions.ts', 'skillActions');
+  const challenges = value('content/skill-challenges.ts', 'skillChallenges');
   const histories = value('content/skill-history.ts', 'skillHistory');
   const events = value('content/skill-events.ts', 'skillEvents');
   const evidence = new Map();
@@ -44,6 +45,30 @@ export function installedBindings(program, root, skills, atomicNames) {
     const custom = profile.identity.rulePack ? JSON.parse(profile.identity.rulePack).rules : [];
     for (const skill of hero.skills) for (const [index, id] of skill.dslRuleIds.entries()) {
       if ((skill.dslRuleSchemas?.[index] ?? skill.dslSchema) === 3) {
+        const challenge = challenges.find(a => a.id === id);
+        if (challenge) {
+          if (challenge.key !== skill.key || challenge.versionKey !== hero.versionKey) throw new Error('Foreign challenge ' + id);
+          const names = new Set(['selectTargets','announce','mark',...challenge.filters]);
+          for (const price of challenge.prices) if (price[0] !== 'free') names.add(price[0] === 'hp' ? 'loseHp' : 'payCards');
+          if (challenge.compare) for (const n of ['selectCards','revealCard','compareRanks','payCards']) names.add(n);
+          for (const [,ops] of challenge.body) for (const op of ops) {
+            names.add(op[0]);
+            if (op[0] === 'chooseInRange') for (const hit of op[3]) names.add(hit[0]);
+          }
+          if (!challenge.body.length || [...names].some(n => !atomicNames.has(n))) throw new Error('Unknown challenge operation ' + id);
+          const module = source('engine/atomic/challenges.ts');
+          const functions = ['challengeActions','challengeMenu','runChallenge','resolve'];
+          if (names.has('preventFrom')) functions.push('preventFrom','closeWards');
+          const dispatchers = functions.map(name => {
+            const fn = module.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === name && n.body?.statements.length);
+            if (!fn) throw new Error('Missing challenge dispatcher ' + name);
+            return {...location(root,fn),function:name};
+          });
+          if (!evidence.has(skill.key)) evidence.set(skill.key, []);
+          evidence.get(skill.key).push({id,point:challenge.timing,operations:[...names].sort(),origin:'content/skill-challenges.ts',
+            dispatcher:dispatchers[0],continuations:dispatchers.slice(1)});
+          continue;
+        }
         const history = histories.find(a => a.id === id);
         if (history) {
           if (history.key !== skill.key || history.versionKey !== hero.versionKey) throw new Error('Foreign history ' + id);

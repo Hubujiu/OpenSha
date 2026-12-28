@@ -1,3 +1,4 @@
+import OpenSha.ChallengeBook
 import OpenSha.HistoryBook
 import OpenSha.ActionBook
 import OpenSha.QueryBook
@@ -96,6 +97,14 @@ def suit (s : Frame) (id : Nat) : Int :=
     Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length)
       s.rulesView e ⟨0,3⟩ c.suit
   else c.suit
+
+def comparisonRank (s : Frame) (seat id : Nat) : Nat :=
+  let c := Deck.card id
+  if s.book.any (·.point == "@rank") then
+    let e := Ruleset.Signal.mk "@rank" seat none c.name (family c.name) c.rank none
+    (Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length)
+      s.rulesView e ⟨1,13⟩ c.rank).toNat
+  else c.rank
 
 def red (s : Frame) (id : Nat) := suit s id == 1 || suit s id == 3
 
@@ -498,20 +507,39 @@ def canStart (s : Frame) (p : Person) (a : ActionProgram.Plan) :=
     p.hand.length >= a.minHand && (actionCards s p a).length >= a.least &&
     (a.count == 0 || !(actionSeats s a []).isEmpty)
 
+/-- Ordinary attack reach for a skill, before any card-specific target
+    override. The equipment view has already been debited for this price. -/
+def threatensAfter (s : Frame) (a t : Nat) (p q : Person) (paid : List Nat) :=
+  let d := distance s a t p q paid
+  let v := afterPayment s a p paid
+  let e := Ruleset.Signal.mk "@attackDistance" a (some t) "" "" d.toNat none
+  let gap := Ruleset.Modifiers.query s.book (Ruleset.pool s.book s.people.length) v e ⟨1,65535⟩ d
+  rangeGate s v a t "@inRange" "" (decide (gap ≤ reach s a p paid))
+
+def challengeOffers (s : Frame) (p : Person) (a : Challenge.Plan) :
+    List (Challenge.Price × List Nat × Nat) :=
+  if p.general != a.versionKey || p.life != 0 || s.actor != s.owner || s.phase != 3 ||
+    !has s s.actor p a.key || s.flags.contains a.key then [] else
+  a.prices.flatMap fun price =>
+    let costs := if price.kind == "discardSlot" then
+      ((p.hand ++ p.equipment).filter (fun k => Deck.gear k == price.slot)).map (fun k => [k])
+      else [[]]
+    costs.flatMap fun paid =>
+      s.people.zipIdx.filterMap fun (q,i) =>
+        let peer := !p.hand.isEmpty && !q.hand.isEmpty && !has s i q "谦节"
+        let near := !a.filters.contains "afterCostRange" || threatensAfter s s.owner i p q paid
+        if Challenge.allowed a (q.life == 0) (i != s.owner) (s.flags.contains (Challenge.mark a i))
+            peer (decide (q.hp > p.hp)) near then some (price,paid,i) else none
+
 def activate (s : Frame) (p : Person) (name : String) :=
   if s.prompt = 5 then canAsk s p name
   else if canAsk s p name then true
   else if !name.startsWith "rule#" && name == "msgs-1532-classic/sk-1550" then
     p.general == "msgs-1532-classic" && s.actor == s.owner && s.phase == 3 && !s.flags.contains "jiyu/stop" &&
     s.people.zipIdx.any (fun (t,i) => t.life == 0 && !t.hand.isEmpty && !s.flags.contains ("jiyu/target/" ++ toString i))
-  else if !name.startsWith "rule#" && name == "msgs-12848-classic/sk-12853" then
-    !s.flags.contains name && p.general == "msgs-12848-classic" && s.actor == s.owner && s.phase == 3 && !p.hand.isEmpty &&
-    s.people.zipIdx.any (fun (t,i) => i != s.owner && t.life == 0 && !t.hand.isEmpty && !(((Roster.lookup t.general).map (·.skills)).getD []).contains "谦节")
-  else if !name.startsWith "rule#" && name == "msgs-3664-classic/sk-3668" then
-    !s.flags.contains name && p.general == "msgs-3664-classic" && s.actor == s.owner && s.phase == 3 && !p.hand.isEmpty &&
-    s.people.zipIdx.any (fun (t,i) => i != s.owner && t.life == 0 && !t.hand.isEmpty && !(((Roster.lookup t.general).map (·.skills)).getD []).contains "谦节")
   else !s.flags.contains name &&
-    (if (ActionProgram.lookup name).isSome then (ActionProgram.lookup name).any (canStart s p)
+    (if let some a := Challenge.book.find? (·.key == name) then !(challengeOffers s p a).isEmpty
+     else if (ActionProgram.lookup name).isSome then (ActionProgram.lookup name).any (canStart s p)
      else (name == "msgs-3338-classic/sk-3339" && has s s.actor p name && s.actor == s.owner && s.phase == 3 &&
        p.hand.any (fun i => !s.flags.contains (name ++ "/" ++ (["基本","锦囊","锦囊","装备"][(Deck.card i).family]?).getD "")) &&
        s.people.zipIdx.any (fun (t,i) => t.life == 0 && t.hp < (t.cap : Int) && !s.flags.contains (name ++ "/done/" ++ toString i))) ||
@@ -528,9 +556,6 @@ def activate (s : Frame) (p : Person) (name : String) :=
        (name == "msgs-3986-classic/sk-3987" && p.general == "msgs-3986-classic" &&
        s.actor == s.owner && p.hand.any (fun i => tag (Deck.face i) == 1) &&
        s.people.zipIdx.any (fun (q,t) => t != s.actor && q.life == 0 && !s.flags.contains ("抚蛮/" ++ toString t))) ||
-       (name == "msgs-1065-classic/sk-4656" && p.general == "msgs-1065-classic" && s.actor == s.owner && s.phase == 3) ||
-       (name == "msgs-2153-classic/sk-4658" && p.general == "msgs-2153-classic" &&
-        s.actor == s.owner && s.phase == 3 && !p.hand.isEmpty && s.people.zipIdx.any (fun (t,i) => i != s.actor && t.life == 0 && t.hp > p.hp && !t.hand.isEmpty)) ||
        (name == "msgs-3670-classic/sk-3676" && p.general == "msgs-3670-classic" &&
        s.actor == s.owner && !s.pilot.spent && s.people.any (fun t => t.life == 0 && t.equipment.length < 5)) ||
        (name == "msgs-17464-classic/sk-17496" && p.general == "msgs-17464-classic" &&
